@@ -3322,12 +3322,12 @@ begin
     'user_state', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from moapet.user_state where user_id = me) t)
   ));
   out := out || jsonb_build_object('resume_archive', jsonb_build_object(
-    'profile', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from resume_archive.profile where owner_id = me) t),
-    'sections', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from resume_archive.sections where owner_id = me) t),
-    'items', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from resume_archive.items where owner_id = me) t),
-    'access_codes', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from resume_archive.access_codes where owner_id = me) t),
-    'access_logs', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from resume_archive.access_logs where owner_id = me) t),
-    'info_requests', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from resume_archive.info_requests where owner_id = me) t)
+    'profile', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from resume_archive.profile where (owner_id = me or owner_id is null)) t),
+    'sections', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from resume_archive.sections where (owner_id = me or owner_id is null)) t),
+    'items', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from resume_archive.items where (owner_id = me or owner_id is null)) t),
+    'access_codes', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from resume_archive.access_codes where (owner_id = me or owner_id is null)) t),
+    'access_logs', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from resume_archive.access_logs where (owner_id = me or owner_id is null)) t),
+    'info_requests', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from resume_archive.info_requests where (owner_id = me or owner_id is null)) t)
   ));
   return out;
 end $$;
@@ -3360,10 +3360,10 @@ begin
   begin delete from moapet.walks where user_id = me; exception when others then null; end;
   begin delete from moapet.feed_logs where user_id = me; exception when others then null; end;
   begin delete from moapet.pet_members where user_id = me; exception when others then null; end;
-  begin delete from resume_archive.info_requests where owner_id = me; exception when others then null; end;
-  begin delete from resume_archive.access_logs where owner_id = me; exception when others then null; end;
-  begin delete from resume_archive.access_codes where owner_id = me; exception when others then null; end;
-  begin delete from resume_archive.items where owner_id = me; exception when others then null; end;
+  begin delete from resume_archive.info_requests where (owner_id = me or owner_id is null); exception when others then null; end;
+  begin delete from resume_archive.access_logs where (owner_id = me or owner_id is null); exception when others then null; end;
+  begin delete from resume_archive.access_codes where (owner_id = me or owner_id is null); exception when others then null; end;
+  begin delete from resume_archive.items where (owner_id = me or owner_id is null); exception when others then null; end;
   begin delete from livfolio.notifications where user_id = me; exception when others then null; end;
   begin delete from livfolio.community_replies where user_id = me; exception when others then null; end;
   begin delete from livfolio.community_posts where user_id = me; exception when others then null; end;
@@ -3380,8 +3380,8 @@ begin
   begin delete from livfolio.disposals where owner_id = me; exception when others then null; end;
   begin delete from livfolio.assets where owner_id = me; exception when others then null; end;
   begin delete from livfolio.workspace_members where user_id = me; exception when others then null; end;
-  begin delete from resume_archive.sections where owner_id = me; exception when others then null; end;
-  begin delete from resume_archive.profile where owner_id = me; exception when others then null; end;
+  begin delete from resume_archive.sections where (owner_id = me or owner_id is null); exception when others then null; end;
+  begin delete from resume_archive.profile where (owner_id = me or owner_id is null); exception when others then null; end;
   begin delete from moapet.pets where owner_id = me; exception when others then null; end;
   begin delete from moapet.profiles where id = me; exception when others then null; end;
   begin delete from livfolio.workspaces where owner_id = me; exception when others then null; end;
