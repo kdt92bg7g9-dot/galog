@@ -47,7 +47,7 @@ button:disabled{opacity:.45;cursor:default}
 .warn{font-size:11px;color:var(--mid);line-height:1.8;margin-top:8px}
 #lbl-allimp{font:inherit;font-size:12px;font-weight:600;letter-spacing:.14em;text-indent:.14em;padding:11px 16px;border-radius:0;cursor:pointer;border:1px solid var(--hair);background:transparent;color:var(--white);transition:border-color .2s,background .2s,color .2s;display:inline-flex;align-items:center}
 #lbl-allimp:hover{border-color:var(--white)}
-.row button,.row #lbl-allimp{flex:1 1 0;min-width:0;justify-content:center;text-align:center}
+.row>button,.row>#lbl-allimp{flex:1 1 0 !important;min-width:0;width:auto;height:41px;display:inline-flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;padding:0 12px}
 </style>
 </head>
 <body>
@@ -150,11 +150,10 @@ $('btn-del').onclick=async function(){
   <p class="sub">세 서비스(리브폴리오 · 모아펫 · 레쥬메 아카이브)의 내 데이터를 JSON 한 파일로 내려받거나, 백업 파일로 한 번에 복원합니다. 복원하면 현재 데이터가 백업 시점 내용으로 교체됩니다.</p>
   <div class="row"><button id="btn-allexp">통합 백업 JSON 다운로드</button><label for="file-allimp" id="lbl-allimp">통합 백업 JSON 업로드 (복원)</label><input type="file" id="file-allimp" accept="application/json,.json" style="display:none"></div>
   <p id="allio-msg" style="font-size:12px;line-height:1.8;margin-top:10px;color:#8FE3B0;white-space:pre-wrap"></p>
-  <a id="allio-help" href="mailto:itsgibum@gmail.com" style="display:none;font-size:12px;line-height:1.8;margin-top:6px;color:#8FBFE3;text-decoration:underline">레쥬메 아카이브 항목 일부가 복원되지 않았습니다. 백업 파일은 보관해 주시고 관리팀에 문의 바랍니다 (itsgibum@gmail.com)</a>
 </div>
 <script>
 (function(){
-  var m=function(t,ok){var e=document.getElementById('allio-msg');if(e){e.textContent=t;e.style.color=ok?'#8FE3B0':'#FF9B8F';}};
+  var m=function(t,ok){var e=document.getElementById('allio-msg');if(e){e.innerHTML=t;e.style.color=ok?'#8FE3B0':'#FF9B8F';}};
   var b=document.getElementById('btn-allexp');
   if(b) b.onclick=async function(){
     m('내보내는 중…',true);
@@ -185,17 +184,16 @@ $('btn-del').onclick=async function(){
       if(r.error){m('복원 실패 — '+r.error.message,false);return}
       var d=(r.data&&r.data.detail)||{};
       var sum=function(o){var t=0,ok=0;Object.keys(o||{}).forEach(function(k){var v=o[k];if(v&&typeof v==='object'){if('inserted' in v){t+=(v.inserted||0)+(v.skipped||0);ok+=(v.inserted||0);}else{var s3=sum(v);t+=s3[0];ok+=s3[1];}}});return [t,ok];};
-      var svc=[['livfolio','리브폴리오'],['moapet','모아펫'],['resume_archive','레쥬메 아카이브']];
-      var pcts={},rows={},hasRes=false;
-      svc.forEach(function(pr){var rr=sum(d[pr[0]]||{});var pct=rr[0]?Math.round(rr[1]/rr[0]*100):100;pcts[pr[0]]=pct;rows[pr[0]]=rr;if(pr[0]==='resume_archive'&&rr[0]>0)hasRes=true;});
-      var prog=svc.map(function(pr){return pr[1]+': '+pcts[pr[0]]+'% 완료 ('+rows[pr[0]][1]+'/'+rows[pr[0]][0]+'건)';});
-      var flat=function(o,pre,acc){Object.keys(o).forEach(function(k){var v=o[k];if(v&&typeof v==='object'&&!Array.isArray(v)&&('inserted' in v||'skipped' in v)){if((v.skipped||0)>0)acc.push(pre+k+': '+(v.inserted||0)+'건 복원 · 건너뜀 '+v.skipped);}else if(v&&typeof v==='object'){flat(v,pre+k+'.',acc);}});return acc;};
-      var lines=flat(d,'',[]);
-      var msg='복원 완료\n'+prog.join('\n');
-      if(lines.length) msg+='\n\n건너뜀 항목:\n'+lines.join('\n');
-      m(msg,true);
-      var hp=document.getElementById('allio-help');
-      if(hp) hp.style.display=((hasRes&&pcts.resume_archive<100)||(!hasRes&&(cnt(ra.sections)>0||cnt(ra.items)>0)))?'inline':'none';
+      var name={livfolio:'리브폴리오',moapet:'모아펫',resume_archive:'레쥬메 아카이브'};
+      var res={};['livfolio','moapet','resume_archive'].forEach(function(k2){res[k2]=sum(d[k2]||{});});
+      var badS=['livfolio','moapet','resume_archive'].filter(function(k2){return res[k2][0]>0&&res[k2][1]<res[k2][0];});
+      var tot=res.livfolio[1]+res.moapet[1]+res.resume_archive[1];
+      var LINK=' <a href="mailto:itsgibum@gmail.com" style="color:#8FBFE3;font-weight:700;text-decoration:underline">관리팀</a>';
+      var msg, okFlag;
+      if(!badS.length){msg='복원이 완료되었습니다.'+(tot?' ('+tot+'건)':'');okFlag=true;}
+      else if(badS.length===1&&badS[0]==='resume_archive'){msg='리브폴리오와 모아펫의 데이터 복원이 완료되었으나, 레쥬메 아카이브의 데이터가 복원되지 않았습니다. 백업 파일은 보관해 주시고'+LINK+'에 문의 바랍니다.';okFlag=false;}
+      else{var bn=badS.map(function(k2){return name[k2]}).join(', ');msg=bn+'의 데이터 복원이 완료되지 않았습니다. 백업 파일은 보관해 주시고'+LINK+'에 문의 바랍니다.';okFlag=false;}
+      m(msg,okFlag);
     }catch(e){m('복원 실패 — '+e.message,false);}
   };
 })();
