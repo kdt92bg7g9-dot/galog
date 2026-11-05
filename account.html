@@ -45,6 +45,8 @@ button:disabled{opacity:.45;cursor:default}
 .svcs a span{display:block;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:9px;font-weight:400;color:var(--mid);margin-top:4px;letter-spacing:.18em;text-transform:uppercase}
 .svcs a:hover{border-color:var(--white)}
 .warn{font-size:11px;color:var(--mid);line-height:1.8;margin-top:8px}
+#lbl-allimp{font:inherit;font-size:12px;font-weight:600;letter-spacing:.14em;text-indent:.14em;padding:11px 16px;border-radius:0;cursor:pointer;border:1px solid var(--hair);background:transparent;color:var(--white);transition:border-color .2s,background .2s,color .2s;display:inline-flex;align-items:center}
+#lbl-allimp:hover{border-color:var(--white)}
 </style>
 </head>
 <body>
@@ -142,18 +144,16 @@ $('btn-del').onclick=async function(){
 };
 </script>
 
-<div style="margin-top:32px;padding:18px;border:1px solid #E5E0D5;border-radius:10px">
-  <h2 style="margin:0 0 6px;font-size:16px">통합 백업 · 복원</h2>
-  <p style="margin:0 0 14px;font-size:12.5px;color:#6E6558;line-height:1.7">세 서비스(자산관리 · 이력서 · 모아펫)에 등록된 내 데이터를 JSON 한 파일로 내려받거나, 백업 파일로 한 번에 복원합니다. 복원하면 현재 데이터가 백업 시점 내용으로 교체됩니다.</p>
-  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-    <button id="btn-allexp" style="padding:9px 14px;border:1px solid #DDD6C8;background:#FCFBF6;border-radius:6px;font-size:12.5px;cursor:pointer">통합 백업 JSON 다운로드</button>
-    <label style="padding:9px 14px;border:1px solid #DDD6C8;background:#FCFBF6;border-radius:6px;font-size:12.5px;cursor:pointer">통합 백업 JSON 업로드 (복원)<input type="file" id="file-allimp" accept="application/json,.json" style="display:none"></label>
-  </div>
-  <p id="allio-msg" style="margin:10px 0 0;font-size:12px;color:#6E6558;white-space:pre-wrap"></p>
+<div class="card rise d2">
+  <h2>통합 백업 · 복원</h2>
+  <p class="sub">세 서비스(자산관리 · 이력서 · 모아펫)의 내 데이터를 JSON 한 파일로 내려받거나, 백업 파일로 한 번에 복원합니다. 복원하면 현재 데이터가 백업 시점 내용으로 교체됩니다.</p>
+  <div class="row"><button id="btn-allexp">통합 백업 JSON 다운로드</button><label for="file-allimp" id="lbl-allimp">통합 백업 JSON 업로드 (복원)</label><input type="file" id="file-allimp" accept="application/json,.json" style="display:none"></div>
+  <p id="allio-msg" style="font-size:12px;line-height:1.8;margin-top:10px;color:#8FE3B0;white-space:pre-wrap"></p>
+  <a id="allio-help" href="mailto:itsgibum@gmail.com" style="display:none;font-size:12px;line-height:1.8;margin-top:6px;color:#8FBFE3;text-decoration:underline">레쥬메 아카이브 항목 일부가 복원되지 않았습니다. 백업 파일은 보관해 주시고 관리팀에 문의 바랍니다 (itsgibum@gmail.com)</a>
 </div>
 <script>
 (function(){
-  var m=function(t,ok){var e=document.getElementById('allio-msg');if(e){e.textContent=t;e.style.color=ok?'#2F7A52':'#B4483A';}};
+  var m=function(t,ok){var e=document.getElementById('allio-msg');if(e){e.textContent=t;e.style.color=ok?'#8FE3B0':'#FF9B8F';}};
   var b=document.getElementById('btn-allexp');
   if(b) b.onclick=async function(){
     m('내보내는 중…',true);
@@ -172,13 +172,23 @@ $('btn-del').onclick=async function(){
     var file=this.files&&this.files[0];if(!file)return;
     var obj=null;try{obj=JSON.parse(await file.text())}catch(e){m('JSON 형식이 아닙니다.',false);return}
     if(!obj||obj.app!=='livera-integrated'){m('통합 백업 파일이 아닙니다.',false);this.value='';return}
+    var cnt=function(x){return Array.isArray(x)?x.length:0};
+    var ra=obj.resume_archive||{};
+    var summary='파일 내용 — 리브폴리오 '+cnt((obj.livfolio||{}).assets)+'자산 · 모아펫 '+cnt((obj.moapet||{}).pets)+'반려동물 · 레쥬메 섹션 '+cnt(ra.sections)+'개/항목 '+cnt(ra.items)+'개';
+    if(!cnt(ra.sections)&&!cnt(ra.items)){m(summary+'\n⚠ 이 파일에는 레쥬메 데이터가 없습니다. v7 SQL 실행 후 새로 백업을 받아 다시 시도해 주세요.',false);this.value='';return}
+    m(summary,false);
     if(!confirm('현재 세 서비스의 데이터를 백업 파일 내용으로 교체합니다. 계속할까요?')){this.value='';return}
     m('복원 중… 데이터 양에 따라 시간이 걸릴 수 있습니다.',true);
     try{
       var r=await sb.rpc('import_all_my_data',{p_json:obj});
       if(r.error){m('복원 실패 — '+r.error.message,false);return}
       var d=(r.data&&r.data.detail)||{};
-      var lines=[];Object.keys(d).forEach(function(k){lines.push(k+': '+(d[k].inserted||0)+'건 복원'+(d[k].skipped?('(건너뜀 '+d[k].skipped+')'):''))});
+      var flat=function(o,pre,acc){Object.keys(o).forEach(function(k){var v=o[k];if(v&&typeof v==='object'&&!Array.isArray(v)&&('inserted' in v||'skipped' in v)){acc.push(pre+k+': '+(v.inserted||0)+'건 복원'+(v.skipped?(' · 건너뜀 '+v.skipped):''));}else if(v&&typeof v==='object'){flat(v,pre+k+'.',acc);}});return acc;};
+      var lines=flat(d,'',[]);
+      var rf=lines.filter(function(L){return L.indexOf('resume_archive')===0&&/건너뜀 [1-9]/.test(L)});
+      var rl=lines.filter(function(L){return L.indexOf('resume_archive')===0});
+      var hp=document.getElementById('allio-help');
+      if(hp) hp.style.display=((rf.length||(!rl.length&&cnt(ra.sections)>0))?'inline':'none');
       m('복원 완료\n'+lines.join('\n'),true);
     }catch(e){m('복원 실패 — '+e.message,false);}
   };

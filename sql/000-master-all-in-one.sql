@@ -3322,12 +3322,12 @@ begin
     'user_state', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from moapet.user_state where user_id = me) t)
   ));
   out := out || jsonb_build_object('resume_archive', jsonb_build_object(
-    'profile', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from resume_archive.profile where owner_id = me) t),
-    'sections', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from resume_archive.sections where owner_id = me) t),
-    'items', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from resume_archive.items where owner_id = me) t),
-    'access_codes', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from resume_archive.access_codes where owner_id = me) t),
-    'access_logs', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from resume_archive.access_logs where owner_id = me) t),
-    'info_requests', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from resume_archive.info_requests where owner_id = me) t)
+    'profile', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from resume_archive.profile where (owner_id = me or owner_id is null)) t),
+    'sections', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from resume_archive.sections where (owner_id = me or owner_id is null)) t),
+    'items', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from resume_archive.items where (owner_id = me or owner_id is null)) t),
+    'access_codes', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from resume_archive.access_codes where (owner_id = me or owner_id is null)) t),
+    'access_logs', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from resume_archive.access_logs where (owner_id = me or owner_id is null)) t),
+    'info_requests', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from resume_archive.info_requests where (owner_id = me or owner_id is null)) t)
   ));
   return out;
 end $$;
@@ -3342,7 +3342,7 @@ as $$
 declare
   me uuid := auth.uid();
   rep jsonb := '{}'::jsonb;
-  arr jsonb; r jsonb; ok int; bad int;
+  arr jsonb; r jsonb; ok int; bad int; tbl record; secmap jsonb := '{}'::jsonb; rec record; old_key text;
 begin
   if me is null then raise exception 'not_authenticated'; end if;
   if p_json is null or p_json->>'app' is distinct from 'livera-integrated' then
@@ -3360,10 +3360,10 @@ begin
   begin delete from moapet.walks where user_id = me; exception when others then null; end;
   begin delete from moapet.feed_logs where user_id = me; exception when others then null; end;
   begin delete from moapet.pet_members where user_id = me; exception when others then null; end;
-  begin delete from resume_archive.info_requests where owner_id = me; exception when others then null; end;
-  begin delete from resume_archive.access_logs where owner_id = me; exception when others then null; end;
-  begin delete from resume_archive.access_codes where owner_id = me; exception when others then null; end;
-  begin delete from resume_archive.items where owner_id = me; exception when others then null; end;
+  begin delete from resume_archive.info_requests where (owner_id = me or owner_id is null); exception when others then null; end;
+  begin delete from resume_archive.access_logs where (owner_id = me or owner_id is null); exception when others then null; end;
+  begin delete from resume_archive.access_codes where (owner_id = me or owner_id is null); exception when others then null; end;
+  begin delete from resume_archive.items where (owner_id = me or owner_id is null); exception when others then null; end;
   begin delete from livfolio.notifications where user_id = me; exception when others then null; end;
   begin delete from livfolio.community_replies where user_id = me; exception when others then null; end;
   begin delete from livfolio.community_posts where user_id = me; exception when others then null; end;
@@ -3380,8 +3380,8 @@ begin
   begin delete from livfolio.disposals where owner_id = me; exception when others then null; end;
   begin delete from livfolio.assets where owner_id = me; exception when others then null; end;
   begin delete from livfolio.workspace_members where user_id = me; exception when others then null; end;
-  begin delete from resume_archive.sections where owner_id = me; exception when others then null; end;
-  begin delete from resume_archive.profile where owner_id = me; exception when others then null; end;
+  begin delete from resume_archive.sections where (owner_id = me or owner_id is null); exception when others then null; end;
+  begin delete from resume_archive.profile where (owner_id = me or owner_id is null); exception when others then null; end;
   begin delete from moapet.pets where owner_id = me; exception when others then null; end;
   begin delete from moapet.profiles where id = me; exception when others then null; end;
   begin delete from livfolio.workspaces where owner_id = me; exception when others then null; end;
@@ -3470,10 +3470,12 @@ begin
   arr := coalesce(p_json->'resume_archive'->'profile', '[]'::jsonb);
   for r in select jsonb_array_elements(arr) loop
     begin
+      if (r->>'id') is not null and exists (select 1 from resume_archive.profile t where t.id::text = r->>'id') then r := r - 'id'; end if;
       execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'resume_archive', 'profile', 'resume_archive', 'profile') using jsonb_set(r, '{owner_id}', to_jsonb(me));
       ok := ok + 1;
     exception when others then bad := bad + 1;
     end;
+    if ok >= 1 then exit; end if;
   end loop;
   rep := jsonb_set(rep, '{resume_archive.profile.inserted}', to_jsonb(ok));
   rep := jsonb_set(rep, '{resume_archive.profile.skipped}', to_jsonb(bad));
@@ -3481,7 +3483,10 @@ begin
   arr := coalesce(p_json->'resume_archive'->'sections', '[]'::jsonb);
   for r in select jsonb_array_elements(arr) loop
     begin
-      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'resume_archive', 'sections', 'resume_archive', 'sections') using jsonb_set(r, '{owner_id}', to_jsonb(me));
+      old_key := r->>'id';
+      if (r->>'id') is not null and exists (select 1 from resume_archive.sections t where t.id::text = r->>'id') then r := r - 'id'; end if;
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1) returning id', 'resume_archive', 'sections', 'resume_archive', 'sections') into rec using jsonb_set(r, '{owner_id}', to_jsonb(me));
+      if old_key is not null then secmap := secmap || jsonb_build_object(old_key, to_jsonb(rec.id)); end if;
       ok := ok + 1;
     exception when others then bad := bad + 1;
     end;
@@ -3668,7 +3673,8 @@ begin
   arr := coalesce(p_json->'resume_archive'->'items', '[]'::jsonb);
   for r in select jsonb_array_elements(arr) loop
     begin
-      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'resume_archive', 'items', 'resume_archive', 'items') using jsonb_set(r, '{owner_id}', to_jsonb(me));
+      if (r->>'id') is not null and exists (select 1 from resume_archive.items t where t.id::text = r->>'id') then r := r - 'id'; end if;
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'resume_archive', 'items', 'resume_archive', 'items') using jsonb_set(jsonb_set(r, '{owner_id}', to_jsonb(me)), '{section_id}', coalesce(secmap->(r->>'section_id'), r->'section_id'));
       ok := ok + 1;
     exception when others then bad := bad + 1;
     end;
@@ -3679,6 +3685,7 @@ begin
   arr := coalesce(p_json->'resume_archive'->'access_codes', '[]'::jsonb);
   for r in select jsonb_array_elements(arr) loop
     begin
+      if (r->>'id') is not null and exists (select 1 from resume_archive.access_codes t where t.id::text = r->>'id') then r := r - 'id'; end if;
       execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'resume_archive', 'access_codes', 'resume_archive', 'access_codes') using jsonb_set(r, '{owner_id}', to_jsonb(me));
       ok := ok + 1;
     exception when others then bad := bad + 1;
@@ -3690,6 +3697,7 @@ begin
   arr := coalesce(p_json->'resume_archive'->'access_logs', '[]'::jsonb);
   for r in select jsonb_array_elements(arr) loop
     begin
+      if (r->>'id') is not null and exists (select 1 from resume_archive.access_logs t where t.id::text = r->>'id') then r := r - 'id'; end if;
       execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'resume_archive', 'access_logs', 'resume_archive', 'access_logs') using jsonb_set(r, '{owner_id}', to_jsonb(me));
       ok := ok + 1;
     exception when others then bad := bad + 1;
@@ -3701,6 +3709,7 @@ begin
   arr := coalesce(p_json->'resume_archive'->'info_requests', '[]'::jsonb);
   for r in select jsonb_array_elements(arr) loop
     begin
+      if (r->>'id') is not null and exists (select 1 from resume_archive.info_requests t where t.id::text = r->>'id') then r := r - 'id'; end if;
       execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'resume_archive', 'info_requests', 'resume_archive', 'info_requests') using jsonb_set(r, '{owner_id}', to_jsonb(me));
       ok := ok + 1;
     exception when others then bad := bad + 1;
@@ -3840,9 +3849,83 @@ begin
   end loop;
   rep := jsonb_set(rep, '{moapet.user_state.inserted}', to_jsonb(ok));
   rep := jsonb_set(rep, '{moapet.user_state.skipped}', to_jsonb(bad));
+  -- [SEQ FIX v5] 시퀀스(serial) id 테이블: 복원 후 시퀀스를 최대 id로 재조정
+  -- (uuid 테이블은 자동 건너뜀) → /resume/고유id 링크 보존 + 신규 생성 충돌 방지
+  for tbl in
+    select 'resume_archive' sch, t.tbl, 'id' col from (values ('profile'),('sections'),('items'),('access_codes'),('access_logs'),('info_requests')) as t(tbl)
+    union all
+    select 'livfolio', t.tbl, 'id' from (values ('workspaces'),('assets'),('disposals'),('transactions'),('xp_entries'),('evidence'),('community_posts'),('community_replies'),('notifications'),('comment_notifications'),('asset_comments'),('shared_items'),('household_links'),('household_invites'),('audit_logs'),('market_samples')) as t(tbl)
+    union all
+    select 'moapet', t.tbl, 'id' from (values ('profiles'),('pets'),('pet_members'),('feed_logs'),('walks'),('activities'),('user_state')) as t(tbl)
+  loop
+    begin
+      if pg_get_serial_sequence(format('%I.%I', tbl.sch, tbl.tbl), tbl.col) is not null then
+        execute format('select setval(%L, coalesce((select max(%I) from %I.%I), 1))',
+          pg_get_serial_sequence(format('%I.%I', tbl.sch, tbl.tbl), tbl.col), tbl.col, tbl.sch, tbl.tbl);
+      end if;
+    exception when others then null;
+    end;
+  end loop;
   return jsonb_build_object('ok', true, 'detail', rep);
 end $$;
 revoke all on function public.import_all_my_data(jsonb) from public;
 grant execute on function public.import_all_my_data(jsonb) to authenticated;
 commit;
+notify pgrst, 'reload schema';
+
+-- ============================================================
+-- [RESUME OWNER BACKFILL v1] 2026-11-06 (000-master 편의 포함분)
+-- ============================================================
+-- ============================================================
+-- [RESUME OWNER BACKFILL v1] 2026-11-06
+-- 문제: resume_archive 테이블들의 owner_id 가 비어 있어
+--       통합 백업(export_all_my_data)에서 레쥬메 데이터가 빈 배열로 나옴.
+-- 해결: 1) 기존 NULL owner_id 행을 관리자 계정으로 일괄 등록
+--       2) 이후 INSERT 시 owner_id 자동 채움 트리거 (비로그인 열람 요청도 관리자 소속으로)
+-- 주의: 관리자 이메일이 바뀌면 아래 'gibum.hyun@glion.ch' 를 새 이메일로 바꿔 다시 실행.
+-- ============================================================
+
+create or replace function public.resume_set_owner() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  new.owner_id := coalesce(
+    new.owner_id,
+    auth.uid(),
+    (select id from auth.users where email = 'gibum.hyun@glion.ch' limit 1)
+  );
+  return new;
+end $$;
+
+do $$
+declare uid uuid;
+begin
+  select id into uid from auth.users where email = 'gibum.hyun@glion.ch' limit 1;
+  if uid is null then raise exception 'admin user not found (gibum.hyun@glion.ch)'; end if;
+  update resume_archive.profile       set owner_id = uid where owner_id is null;
+  update resume_archive.sections      set owner_id = uid where owner_id is null;
+  update resume_archive.items         set owner_id = uid where owner_id is null;
+  update resume_archive.access_codes  set owner_id = uid where owner_id is null;
+  update resume_archive.access_logs   set owner_id = uid where owner_id is null;
+  update resume_archive.info_requests set owner_id = uid where owner_id is null;
+end $$;
+
+drop trigger if exists trg_profile_owner on resume_archive.profile;
+create trigger trg_profile_owner before insert on resume_archive.profile
+  for each row execute function public.resume_set_owner();
+drop trigger if exists trg_sections_owner on resume_archive.sections;
+create trigger trg_sections_owner before insert on resume_archive.sections
+  for each row execute function public.resume_set_owner();
+drop trigger if exists trg_items_owner on resume_archive.items;
+create trigger trg_items_owner before insert on resume_archive.items
+  for each row execute function public.resume_set_owner();
+drop trigger if exists trg_codes_owner on resume_archive.access_codes;
+create trigger trg_codes_owner before insert on resume_archive.access_codes
+  for each row execute function public.resume_set_owner();
+drop trigger if exists trg_logs_owner on resume_archive.access_logs;
+create trigger trg_logs_owner before insert on resume_archive.access_logs
+  for each row execute function public.resume_set_owner();
+drop trigger if exists trq_requests_owner on resume_archive.info_requests;
+create trigger trq_requests_owner before insert on resume_archive.info_requests
+  for each row execute function public.resume_set_owner();
+
 notify pgrst, 'reload schema';
