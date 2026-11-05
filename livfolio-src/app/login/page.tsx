@@ -30,7 +30,7 @@ export default function LoginPage() {
     const sb=getSupabase();if(!sb)return;
     const query=new URLSearchParams(window.location.search);
     if(query.has('code')||window.location.hash.includes('access_token')){
-      void (async()=>{const {data,error}=await sb.auth.getUser();if(!error&&data.user?.email_confirmed_at)window.location.replace('/');else setError('가입 확인 링크를 처리하지 못했습니다. 로그인하거나 새 링크를 요청하십시오.');})();
+      void (async()=>{const {data,error}=await sb.auth.getUser();if(!error&&data.user?.email_confirmed_at)window.location.replace((process.env.NEXT_PUBLIC_BASE_PATH||'')+'/');else setError('가입 확인 링크를 처리하지 못했습니다. 로그인하거나 새 링크를 요청하십시오.');})();
     }else{void sb.auth.signOut({scope:'local'});}
 
   }, []);
@@ -71,7 +71,7 @@ export default function LoginPage() {
       } else if (mode === 'up') {
         const r = await signUp(email, password, name);
         if (!r.ok) setError(r.message);
-        else {setMessage(r.message);const s=await currentSession();if(s)window.location.replace('/');}
+        else {setMessage(r.message);const s=await currentSession();if(s)window.location.replace((process.env.NEXT_PUBLIC_BASE_PATH||'')+'/');}
       } else {
         const r = await sendResetLink(email);
         if (!r.ok) setError(r.message);

@@ -68,7 +68,7 @@ export default function ResetPage() {
       return;
     }
     setMessage(r.message + ' 잠시 뒤 홈으로 이동합니다.');
-    setTimeout(() => router.push('/'), 1200);
+    setTimeout(() => router.push((process.env.NEXT_PUBLIC_BASE_PATH||'')+'/'), 1200);
   }
 
   return (
