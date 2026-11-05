@@ -506,3 +506,23 @@ notify pgrst, 'reload schema';
 --   → on_auth_user_created_ra / on_auth_user_created_livfolio /
 --     on_auth_user_created_moapet / on_auth_user_created_svc (4개)
 -- select * from public.svc_overview;
+
+
+-- [FIX] moapet.user_state — 클라우드 저장용 상태 테이블 (기존 SQL에 누락됨)
+create table if not exists moapet.user_state (
+  user_id    uuid not null references auth.users(id) on delete cascade,
+  payload    jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now(),
+  primary key (user_id)
+);
+alter table moapet.user_state enable row level security;
+drop policy if exists user_state_self on moapet.user_state;
+create policy user_state_self on moapet.user_state
+  for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+grant select, insert, update, delete on moapet.user_state to authenticated;
+
+create or replace function moapet.touch_user_state() returns trigger language plpgsql as $$
+begin new.updated_at = now(); return new; end $$;
+drop trigger if exists user_state_touch on moapet.user_state;
+create trigger user_state_touch before update on moapet.user_state
+  for each row execute function moapet.touch_user_state();

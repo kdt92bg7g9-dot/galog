@@ -188,7 +188,8 @@ function syncFailBanner(msg) {
   el.innerHTML = '<div class="sf-txt"><b>실시간 저장에 실패했습니다</b>' +
     '<span>지금까지 입력한 내용을 파일로 내려받아 두세요. 연결이 복구되면 자동으로 다시 저장됩니다.</span>' +
     (msg ? '<i>' + esc(String(msg)) + '</i>' : '') + '</div>' +
-    '<button class="btn btn-sm sf-btn" data-act="sync-download">JSON 다운로드</button>';
+    '<button class="btn btn-sm sf-btn" data-act="sync-download">JSON 다운로드</button>' +
+        '<button class="btn btn-sm sf-btn" data-act="sync-upload" style="margin-left:8px">JSON 불러오기</button>';
   el.classList.add('on');
   clearTimeout(el._t);
   el._t = setTimeout(() => el.classList.remove('on'), 15000);
@@ -197,7 +198,25 @@ function syncFailHide() {
   const el = $('#syncFail');
   if (el) el.classList.remove('on');
 }
-function downloadBackupJSON() {
+function importBackupJSON(file) {
+    const rd = new FileReader();
+    rd.onload = () => {
+      try {
+        const obj = JSON.parse(String(rd.result || ''));
+        const keys = Object.keys(obj || {});
+        if (!obj || typeof obj !== 'object' || Array.isArray(obj) || keys.length < 2) {
+          toast('올바른 모아펫 백업 파일이 아닙니다'); return;
+        }
+        if (!confirm('불러온 내용으로 현재 기록을 덮어씁니다. 계속할까요?')) return;
+        const keep = { accountId: S.accountId, user: S.user };
+        S = obj; S.accountId = keep.accountId; S.user = keep.user;
+        save();
+        location.reload();
+      } catch (e) { toast('파일을 읽지 못했습니다: ' + ((e && e.message) || '')); }
+    };
+    rd.readAsText(file);
+  }
+  function downloadBackupJSON() {
   try {
     const d = new Date();
     const name = 'moapet-' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + '.json';
@@ -2175,6 +2194,11 @@ document.addEventListener('click', (e) => {
     case 'reset-soft': location.reload(); break;
     case 'scan-shortcut': S.route = 'scan'; render(); paintScan(); break;
     case 'sync-download': downloadBackupJSON(); break;
+        case 'sync-upload': {
+          const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'application/json,.json';
+          inp.onchange = () => { const fl = inp.files && inp.files[0]; if (fl) importBackupJSON(fl); };
+          inp.click(); break;
+        }
     case 'copy-scan-prompt': {
       const t = $('#scanAiPrompt');
       if (t && navigator.clipboard) navigator.clipboard.writeText(t.value).then(() => toast('요청 문구를 복사했습니다'), () => toast('복사에 실패했습니다'));

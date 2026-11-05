@@ -2834,6 +2834,26 @@ create table if not exists moapet.pet_state (
   updated_at timestamptz not null default now()
 );
 
+-- [FIX] moapet.user_state — 클라우드 저장용 상태 테이블 (기존 SQL에 누락됨)
+create table if not exists moapet.user_state (
+  user_id    uuid not null references auth.users(id) on delete cascade,
+  payload    jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now(),
+  primary key (user_id)
+);
+alter table moapet.user_state enable row level security;
+drop policy if exists user_state_self on moapet.user_state;
+create policy user_state_self on moapet.user_state
+  for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+grant select, insert, update, delete on moapet.user_state to authenticated;
+
+create or replace function moapet.touch_user_state() returns trigger language plpgsql as $$
+begin new.updated_at = now(); return new; end $$;
+drop trigger if exists user_state_touch on moapet.user_state;
+create trigger user_state_touch before update on moapet.user_state
+  for each row execute function moapet.touch_user_state();
+
+
 -- 인덱스 ---------------------------------------------------------
 create index if not exists idx_moapet_feed_pet_ts on moapet.feed_logs (pet_id, ts desc);
 create index if not exists idx_moapet_walks_pet_start on moapet.walks (pet_id, start_at desc);

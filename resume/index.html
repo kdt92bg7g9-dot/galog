@@ -1636,7 +1636,9 @@ async function boot() {
   if (location.hash === "#/admin" || /[?&]admin\b/.test(location.search)) {
     const s2 = await sb.auth.getSession();
     if (!(s2 && s2.data && s2.data.session)) { location.replace("/login.html?next=" + encodeURIComponent("/resume/#/admin")); return; }
-    ui.screen = "admin"; await refreshAdmin(); return render();
+    ui.screen = "admin";
+    try { await refreshAdmin(); } catch (e2) { ui.err = (e2 && e2.message) || String(e2); ui.screen = "denied"; }
+    return render();
   }
   ui.screen = "gate";
   render();
