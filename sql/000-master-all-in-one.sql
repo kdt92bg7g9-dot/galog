@@ -3128,3 +3128,13 @@ notify pgrst, 'reload schema';
 alter database postgres set "app.settings.db_schema" = 'public,livfolio,resume_archive,moapet';
 notify pgrst, 'reload config';
 select pg_reload_conf();
+
+-- ============================================================
+-- [GRANT-FIX] 어떤 실행 순서에서도 표 권한이 빠지지 않도록 마지막에 재부여
+-- ============================================================
+grant usage on schema resume_archive to anon, authenticated;
+grant select, insert, update, delete on all tables in schema resume_archive to authenticated;
+grant select on all tables in schema resume_archive to anon;
+grant usage, select on all sequences in schema resume_archive to authenticated;
+alter default privileges in schema resume_archive grant all on tables to anon, authenticated;
+alter default privileges in schema resume_archive grant all on sequences to authenticated;

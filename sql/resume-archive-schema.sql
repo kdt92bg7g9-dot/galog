@@ -540,3 +540,13 @@ notify pgrst, 'reload schema';
 -- select table_schema, table_name from information_schema.tables
 --  where table_schema='public' and table_type='BASE TABLE' order by 2;
 -- select * from public.svc_overview;
+
+-- ============================================================
+-- [GRANT-FIX] 어떤 실행 순서에서도 표 권한이 빠지지 않도록 마지막에 재부여
+-- ============================================================
+grant usage on schema resume_archive to anon, authenticated;
+grant select, insert, update, delete on all tables in schema resume_archive to authenticated;
+grant select on all tables in schema resume_archive to anon;
+grant usage, select on all sequences in schema resume_archive to authenticated;
+alter default privileges in schema resume_archive grant all on tables to anon, authenticated;
+alter default privileges in schema resume_archive grant all on sequences to authenticated;

@@ -2939,6 +2939,24 @@ async function handleAction(act, el) {
   switch (act) {
     case "modal-close": return closeModal();
     case "export-json": return exportResumeJSON();
+    case "import-json": {
+      const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'application/json,.json';
+      inp.onchange = () => {
+        const fl = inp.files && inp.files[0]; if (!fl) return;
+        const rd = new FileReader();
+        rd.onload = async () => {
+          try {
+            const obj = JSON.parse(String(rd.result || ''));
+            if (!obj || obj.app !== 'resume-archive' || !obj.profile) { toast('레쥬메 아카이브 백업 파일이 아닙니다'); return; }
+            if (!confirm('불러온 내용으로 현재 이력서를 덮어씁니다. 계속할까요?')) return;
+            await importResumeJSON(obj);
+            toast('불러오기 완료');
+          } catch (e) { toast('불러오기 실패: ' + ((e && e.message) || e)); }
+        };
+        rd.readAsText(fl);
+      };
+      inp.click(); return;
+    }
     case "copy": return copyText(el.dataset.copy || "");
     case "en-panel":
       return openModal('<div class="modal__head"><h2>English version</h2><button class="xbtn" data-act="modal-close">×</button></div>' +
