@@ -2379,12 +2379,20 @@ document.addEventListener('click', (e) => {
       const typed = ($('#acctDelWord') ? $('#acctDelWord').value.trim() : '');
       if (typed !== '탈퇴') { toast('확인 문구를 정확히 입력해 주세요'); break; }
       (async () => {
+        let err = '';
+        try {
+          // [REENTRY] 탈퇴 기록을 먼저 별도 확정 — 삭제가 실패해도 잠금은 확실히 남는다
+          if (window.Auth && window.Auth.rest) await window.Auth.rest('/rest/v1/rpc/record_my_deletion', { method: 'POST', body: '{}' });
+        } catch (e) { err = (e && e.message) || ''; }
         try {
           if (window.Auth && window.Auth.deleteAccount) await window.Auth.deleteAccount();
-        } catch (e) {}
+        } catch (e) { err = (e && e.message) || err; }
         try { localStorage.removeItem('moapet.v1.' + ((S.user && S.user.email) || 'guest')); } catch (e) {}
         try { if (window.Cloud && Cloud.clear) Cloud.clear(); } catch (e) {}
-        closeModal(); toast('탈퇴 처리했습니다'); setTimeout(() => location.reload(), 900);
+        try { localStorage.removeItem('moapet.session.v2'); localStorage.removeItem('sb-rnyfvhttbqkuaixotloc-auth-token'); } catch (e) {}
+        closeModal();
+        toast(err ? ('탈퇴 처리 중 오류 — ' + err + ' (이 이메일은 7일간 재가입·로그인이 차단됩니다)') : '탈퇴 처리했습니다');
+        setTimeout(() => location.reload(), 1400);
       })();
       break;
     }

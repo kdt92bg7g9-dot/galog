@@ -160,9 +160,15 @@ exports.handler = async (event) => {
     const reqMail = String(p.requester_email || "").trim();
     const replyTo = kind === "admin" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(reqMail) ? reqMail : undefined;
 
+    // [BCC] 모든 발송 메일을 관리자 주소(ADMIN_NOTIFY_TO, 없으면 SMTP_USER)에 숨은참조로도 발송 —
+    // 요청 접수·접수 확인·보완 완료 어느 메일이든 관리자 사서함에 사본이 남습니다.
+    const adminBcc = (String(process.env.ADMIN_NOTIFY_TO || "").split(",").map((x) => x.trim()).filter(Boolean)[0]) || String(process.env.SMTP_USER || "").trim();
+    const bccList = adminBcc && adminBcc.toLowerCase() !== String(to).toLowerCase() ? [adminBcc] : undefined;
+
     await transporter.sendMail({
       from: fromName + " <" + process.env.SMTP_USER + ">",
       to,
+      bcc: bccList,
       replyTo,
       subject: mail.subject,
       html: mail.html

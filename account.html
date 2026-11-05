@@ -132,9 +132,13 @@ $('btn-del').onclick=async function(){
   say('탈퇴 처리 중…',true);
   var s=await sb.auth.getSession();var u=s&&s.data&&s.data.session&&s.data.session.user;
   if(!u){location.replace('/login.html');return}
+  var rec=await sb.rpc('record_my_deletion');
+  if(rec.error){say('탈퇴 실패 — '+rec.error.message,false);return}
   var r=await sb.rpc('purge_account_services',{p_uid:u.id});
-  if(r.error){say('탈퇴 실패 — '+r.error.message+' (계정 데이터는 안전하게 남아 있습니다)',false);return}
-  await sb.auth.signOut();alert('탈퇴가 완료되었습니다.');location.replace('/');
+  if(r.error){say('탈퇴 실패 — '+r.error.message+' (다만 이 이메일은 7일간 재가입·로그인이 차단되었습니다)',false);return}
+  var hd=await sb.rpc('hard_delete_auth_user',{p_uid:u.id});
+  if(hd.error){say('계정 삭제 실패 — '+hd.error.message+' (기록은 남아 이 이메일 로그인·재가입은 7일간 차단됩니다)',false);return}
+  await sb.auth.signOut();localStorage.removeItem('moapet.session.v2');alert('탈퇴가 완료되었습니다.');location.replace('/');
 };
 </script>
 </body>
