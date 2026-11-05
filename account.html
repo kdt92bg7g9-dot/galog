@@ -97,7 +97,7 @@ function say(t,ok){msg.textContent=t;msg.className='msg '+(ok?'ok':'bad')}
   var u=sess.user;
   $('email').textContent=u.email||'(이메일 없음)';
   var md=u.user_metadata||{};
-  var apps=(md.app?'가입 시점: '+(md.app==='livera'?'LIVERA 포털':md.app):'가입 경로: 서비스')+(u.email_confirmed_at?' · 확인 완료':' · 미확인');
+  var apps=(u.email_confirmed_at?'이메일 확인 완료':'이메일 미확인');
   $('meta').textContent=apps+(md.display_name?' · 이름: '+md.display_name:'');
   if(!u.email_confirmed_at)say('이메일 확인이 남아 있습니다. 확인 메일의 링크를 눌러 주세요.',false);
 })();
@@ -128,6 +128,5 @@ $('btn-del').onclick=async function(){
   await sb.auth.signOut();alert('탈퇴가 완료되었습니다.');location.replace('/');
 };
 </script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>

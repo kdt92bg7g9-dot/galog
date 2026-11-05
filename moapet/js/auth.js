@@ -121,6 +121,7 @@
     },
 
     async buildAccount(id, email, name) {
+      try { sessionStorage.removeItem('moapet.portalLoop'); } catch (e) {}
       let profile = null;
       try {
         const rows = await this.rest('/rest/v1/profiles?id=eq.' + id + '&select=id,display_name,invite_code');
@@ -274,6 +275,7 @@
     },
 
     forcePortalLogin() {
+    try { if (sessionStorage.getItem('moapet.portalLoop')) return null; sessionStorage.setItem('moapet.portalLoop', '1'); } catch (e) {}
     try { location.replace('/login.html?next=' + encodeURIComponent(location.pathname + location.search + location.hash)); } catch (e) {}
     return null;
   },
