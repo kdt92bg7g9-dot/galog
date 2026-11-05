@@ -1187,6 +1187,30 @@ textarea.input,.input--area{
 .relpick__i--lock input{cursor:not-allowed}
 .relpick__lock{margin-left:auto;font-size:10.5px;color:var(--muted);text-align:right;line-height:1.4;padding-left:8px}
 
+
+/* ---------- v68: 연결 잠금 행 · 정리 버튼 ---------- */
+.relpick__unlock{margin-left:auto;font-size:10.5px;color:var(--danger);background:none;border:none;cursor:pointer;text-decoration:underline;padding:2px 4px;flex:none}
+
+/* ---------- v69: 열람 기록 전문 테이블 ---------- */
+.logstats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.logstat{background:var(--surface);border:1px solid var(--line);padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.logstat__k{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.logstat__v{font-family:var(--mono);font-size:20px;font-weight:600;color:var(--ink);line-height:1.2}
+.logtable td{padding:10px}
+.logtable tbody tr{transition:background .12s}
+.logtable tbody tr:hover{background:var(--paper-2)}
+.logcell--dt{white-space:nowrap}
+.logdate{font-family:var(--mono);font-size:12.5px;color:var(--ink)}
+.logtime{font-family:var(--mono);font-size:11px;color:var(--muted);margin-left:8px}
+.logdim{color:var(--muted)}
+.logempty{text-align:center;padding:34px 0;font-size:12.5px;color:var(--ink2)}
+.logempty span{display:block;margin-top:6px;font-size:11.5px;color:var(--muted)}
+@media(max-width:640px){
+  .logstats{grid-template-columns:repeat(2,1fr)}
+  .logtable th:nth-child(3),.logtable td:nth-child(3){display:table-cell}
+  .logtable th:nth-child(2),.logtable td:nth-child(2){display:none}
+}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@300;400;500;600&family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -2545,7 +2569,7 @@ function panelSettings() {
     '<div class="panel"><div class="panel__head"><div><p class="panel__title">기본 언어</p><p class="panel__note">이력서를 처음 열었을 때 보여질 언어입니다. 방문자는 열람 화면에서 다른 언어로 바꿀 수 있습니다.</p></div></div>' +
       '<select class="input" id="set-lang" style="max-width:220px"><option value="ko"' + (LANG === "ko" ? " selected" : "") + '>한국어</option><option value="en"' + (LANG === "en" ? " selected" : "") + '>English</option></select></div>' +
     '<div class="panel"><div class="panel__head"><div><p class="panel__title">버전</p><p class="panel__note">배포 확인용 표식입니다. 아래 값이 최신 빌드와 같으면 새 파일이 적용된 상태입니다.</p></div></div>' +
-      '<p style="margin:0;font-family:var(--mono);font-size:12px">BUILD v68</p></div>' +
+      '<p style="margin:0;font-family:var(--mono);font-size:12px">BUILD v69</p></div>' +
     '<div class="panel"><div class="panel__head"><div><p class="panel__title">연결 정보</p><p class="panel__note">anon 키는 공개되어도 안전합니다. 쓰기 권한은 RLS가 관리자 이메일로 제한합니다.</p></div></div>' +
       '<dl class="kv"><dt>Project URL</dt><dd style="font-family:var(--mono);font-size:11.5px;word-break:break-all">' + esc(normalizeUrl(CONFIG.SUPABASE_URL)) + "</dd></dl></div>" +
     '<div class="panel"><div class="panel__head"><div><p class="panel__title">계정</p><p class="panel__note">탈퇴하면 이 계정의 이력서·섹션·열람 코드가 모두 삭제됩니다. 되돌릴 수 없습니다.</p></div></div>' +
@@ -2716,7 +2740,7 @@ function itemModal(secId, itemId) {
       '<div class="field"><label for="it-link">링크 (선택)</label><input class="input" id="it-link" value="' + esc(it.link) + '" placeholder="https://" /></div>';
 
   const relIds = it.related || [];
-  // [v67] 중복 연결 방지: 상대 항목이 이미 나를 연결했다면 여기서는 선택 못하게 잠급니다.
+  // [v68] 중복 연결 방지: 상대 항목이 이미 나를 연결했다면 이 화면에서는 체크·해제 모두 불가(완전 잠금).
   const declaresMe = {};
   admin.sections.forEach((s2) => (s2.items || []).forEach((x) => {
     if (!x.id || x.id === it.id) return;
@@ -2732,17 +2756,32 @@ function itemModal(secId, itemId) {
         relCands.map((c) => {
           const mine = relIds.indexOf(c.id) > -1;
           const theirs = !!declaresMe[c.id];
-          const lock = theirs && !mine;
-          const both = mine && theirs;
+          const lock = theirs;
           return '<label class="relpick__i' + (lock ? ' relpick__i--lock' : '') + '">' +
             '<input type="checkbox" data-rel value="' + esc(c.id) + '"' + (mine ? " checked" : "") + (lock ? " disabled" : "") + ' />' +
             '<span class="relpick__n">' + esc(c.name) + '</span><span class="relpick__s">' + esc(c.sec) + '</span>' +
-            (lock ? '<span class="relpick__lock" title="이 항목에서 이미 연결했습니다. 연결을 바꾸려면 그 항목의 편집 화면에서 수정하세요.">상대가 연결함 · 수정은 상대 항목에서</span>'
-                  : (both ? '<span class="relpick__lock" title="양쪽에서 모두 연결되어 있습니다. 하나만 남기려면 상대 항목 편집에서 해제하세요.">양쪽 모두 연결됨</span>' : '')) +
+            (lock
+              ? '<span class="relpick__lock" title="상대 항목에서 설정한 연결입니다. 이 화면에서는 바꿀 수 없습니다 — 해제·변경은 상대 항목의 편집 화면에서 하세요.">' + (mine ? "양쪽에 저장됨 · 해제는 상대 항목에서" : "상대가 연결함 · 수정은 상대 항목에서") + "</span>" +
+                (mine ? '<button type="button" class="relpick__unlock" data-unrel="' + esc(c.id) + '" title="양쪽에 저장된 연결을 정리합니다. 이 항목 쪽 연결만 해제됩니다(저장 시 반영).">여기서 연결 해제</button>' : "")
+              : "") +
           '</label>';
         }).join("") +
-      '</div><span class="hint">연결은 한쪽에서 한 번만 설정하면 됩니다 — 상대 항목이 이미 연결했다면 여기서는 선택할 수 없고, 열람 화면에는 양쪽에 각 한 번씩 표시됩니다.</span></div>'
+      '</div><span class="hint">연결은 한쪽에서 한 번만 설정하면 됩니다 — 상대 항목이 연결한 경우 이 화면에서는 잠기고, 열람 화면에는 양쪽에 각 한 번씩 표시됩니다.</span></div>'
     : "";
+  // [v68] 기존 양쪽 선언 정리용 버튼 — 체크박스는 잠긴 채 유지하고, 누르면 이 항목 쪽 연결만 해제(저장 시 반영)
+  if (!window.__relUnlockBound) {
+    window.__relUnlockBound = true;
+    document.addEventListener("click", (e) => {
+      const u = e.target && e.target.closest ? e.target.closest("[data-unrel]") : null;
+      if (!u) return;
+      e.preventDefault();
+      const cb = document.querySelector('input[data-rel][value="' + u.getAttribute("data-unrel") + '"]');
+      if (cb) { cb.checked = false; cb.disabled = true; }
+      const rowEl = u.closest(".relpick__i");
+      if (rowEl) { rowEl.classList.add("relpick__i--lock"); const lk = rowEl.querySelector(".relpick__lock"); if (lk) lk.textContent = "상대가 연결함 · 수정은 상대 항목에서"; }
+      u.parentNode.removeChild(u);
+    });
+  }
   const itTr = trGet(it, TR_LANG) || {};
   const trField = '<details class="enbox" open><summary>번역본 직접 편집 · ' + esc(langLabel(TR_LANG)) + '</summary>' +
     '<div class="field"><label for="tr-lang-item">언어</label>' +
@@ -3217,6 +3256,18 @@ async function handleAction(act, el) {
         if (error) throw error;
       }, "항목을 삭제했습니다.");
 
+    case "logs-csv": {
+      const lr = [["일시", "코드", "라벨"]].concat((admin.logs || []).map(function (l) {
+        const c = (admin.codes || []).find(function (x) { return x.code === l.code; });
+        return [isNaN(new Date(l.created_at)) ? "—" : fmtDateTime(new Date(l.created_at)), l.code || "", (c && c.label) || ""];
+      }));
+      const csv = "\uFEFF" + lr.map(function (r) { return r.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(","); }).join("\r\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+      a.download = "열람기록_" + new Date().toISOString().slice(0, 10) + ".csv";
+      a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 500);
+      return;
+    }
     case "code-quick": {
       let res = null;
       await persist(async () => { res = await issueCode(7, ""); }, null);
@@ -4146,21 +4197,40 @@ function panelLogs() {
   const logs = admin.logs || [];
   const labelOf = function (code) {
     const c = (admin.codes || []).find(function (x) { return x.code === code; });
-    return c && c.label ? c.label : "—";
+    return c && c.label ? c.label : "";
+  };
+  const now = new Date();
+  const t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const w0 = new Date(t0.getTime() - 6 * 864e5);
+  const uniq = {}; let cToday = 0, cWeek = 0;
+  logs.forEach(function (l) {
+    const d = new Date(l.created_at);
+    if (!isNaN(d)) { if (d >= t0) cToday++; if (d >= w0) cWeek++; }
+    if (l.code) uniq[l.code] = 1;
+  });
+  const stat = function (k, v) {
+    return '<div class="logstat"><span class="logstat__k">' + k + '</span><span class="logstat__v">' + v + '</span></div>';
   };
   const rows = logs.length
     ? logs.map(function (l) {
         const d = new Date(l.created_at);
-        const rel = isNaN(d) ? "—" : timeAgo(d);
-        return '<tr><td style="font-family:var(--mono);font-size:12px">' + esc(fmtDateTime(d)) + '</td>' +
-          '<td>' + esc(rel) + '</td>' +
-          '<td style="font-family:var(--mono);font-size:12px">' + esc(l.code || "—") + '</td>' +
-          '<td>' + esc(labelOf(l.code)) + '</td></tr>';
+        const ok = !isNaN(d);
+        const dt = ok ? fmtDateTime(d).split(" ") : ["—", ""];
+        const rel = ok ? timeAgo(d) : "—";
+        const lab = labelOf(l.code);
+        return '<tr>' +
+          '<td class="logcell--dt"><span class="logdate">' + esc(dt[0]) + '</span><span class="logtime">' + esc(dt[1] || "") + '</span></td>' +
+          '<td><span class="pill pill--off">' + esc(rel) + '</span></td>' +
+          '<td><span class="codecell">' + esc(l.code || "—") + '</span></td>' +
+          '<td>' + (lab ? esc(lab) : '<span class="logdim">—</span>') + '</td></tr>';
       }).join("")
-    : '<tr><td colspan="4" style="color:var(--muted);font-size:12px;padding:18px 0">' + L("아직 열람 기록이 없습니다.", "No access logs yet.") + '</td></tr>';
-  return '<div class="panel__head"><div><p class="eyebrow">Admin</p><h1 class="panel__h1">열람 기록</h1>' +
-    '<p class="panel__note">발급한 코드로 이력서를 연 내역입니다. 최근 200건까지 표시됩니다.</p></div></div>' +
-    '<div class="panel"><table class="tbl"><thead><tr><th>일시</th><th>경과</th><th>코드</th><th>라벨</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+    : '<tr><td colspan="4"><div class="logempty">기록된 열람이 없습니다.<span>코드로 이력서가 열리면 이 곳에 기록이 쌓입니다.</span></div></td></tr>';
+  return pageHead("열람 기록", "발급한 코드로 이력서를 연 내역입니다. 최근 200건까지 표시됩니다.",
+      '<button class="btn btn--sm" data-act="logs-csv"' + (logs.length ? "" : " disabled") + '>CSV 내보내기</button>') +
+    '<div class="logstats">' + stat("총 열람", logs.length) + stat("오늘", cToday) + stat("최근 7일", cWeek) + stat("사용된 코드", Object.keys(uniq).length) + '</div>' +
+    '<div class="panel"><div class="panel__head"><div><p class="panel__title">열람 내역</p><p class="panel__note">최근 열람 순</p></div>' +
+      '<span class="pill pill--on"><i></i>' + logs.length + '건</span></div>' +
+      '<div style="overflow-x:auto"><table class="codetable logtable"><thead><tr><th>일시</th><th>경과</th><th>코드</th><th>라벨</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
 }
 
 function fmtDateTime(d) {
