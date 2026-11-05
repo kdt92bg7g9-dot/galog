@@ -1181,6 +1181,12 @@ textarea.input,.input--area{
 .field .input,.field input,.field select,.field textarea{max-width:100%;min-width:0}
 .actions{flex-wrap:wrap}
 
+
+/* ---------- v67: 관련 연결 중복 방지 ---------- */
+.relpick__i--lock{opacity:.62;cursor:not-allowed}
+.relpick__i--lock input{cursor:not-allowed}
+.relpick__lock{margin-left:auto;font-size:10.5px;color:var(--muted);text-align:right;line-height:1.4;padding-left:8px}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@300;400;500;600&family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -2156,15 +2162,17 @@ function relBlock(it) {
   (it.related || []).forEach((id) => { const x = REL_MAP[id]; if (x && x.id !== it.id && !seen[x.id]++) all.push(x); });
   (REL_BACK[it.id] || []).forEach((x) => { if (x.id !== it.id && !seen[x.id]++) all.push(x); });
   if (!all.length) return "";
-  const isCareer = (x) => REL_SEC[x.id] && REL_SEC[x.id].kind === "timeline";
-  const careers = all.filter(isCareer);
-  const portfolios = all.filter((x) => !isCareer(x));
-  const row = (arr, label) => arr.length
-    ? '<div class="rel"><span class="rel__k">' + label + "</span>" +
-      arr.map((x) => '<a class="rel__a" href="#item-' + esc(x.id) + '">' + esc(relName(x)) + "</a>").join("") + "</div>"
-    : "";
-  return row(careers, LANG === "en" ? "Related experience" : "관련 경력") +
-         row(portfolios, LANG === "en" ? "Related portfolio" : "관련 포트폴리오");
+  // [v66] 라벨은 종류 기준(경력/포트폴리오)이 아니라, 연결된 항목이 속한 섹션 이름을 그대로 씁니다 — "관련 {항목명}"
+  const groups = {}, order = [];
+  all.forEach((x) => {
+    const name = String((REL_SEC[x.id] || {}).title || "").trim() || "항목";
+    const label = (LANG === "en" ? "Related " : "관련 ") + name;
+    if (!groups[label]) { groups[label] = []; order.push(label); }
+    groups[label].push(x);
+  });
+  const row = (arr, label) => '<div class="rel"><span class="rel__k">' + esc(label) + "</span>" +
+    arr.map((x) => '<a class="rel__a" href="#item-' + esc(x.id) + '">' + esc(relName(x)) + "</a>").join("") + "</div>";
+  return order.map((label) => row(groups[label], label)).join("");
 }
 
 function hlList(arr) {
@@ -2708,6 +2716,12 @@ function itemModal(secId, itemId) {
       '<div class="field"><label for="it-link">링크 (선택)</label><input class="input" id="it-link" value="' + esc(it.link) + '" placeholder="https://" /></div>';
 
   const relIds = it.related || [];
+  // [v67] 중복 연결 방지: 상대 항목이 이미 나를 연결했다면 여기서는 선택 못하게 잠급니다.
+  const declaresMe = {};
+  admin.sections.forEach((s2) => (s2.items || []).forEach((x) => {
+    if (!x.id || x.id === it.id) return;
+    if ((x.related || []).indexOf(it.id) > -1) declaresMe[x.id] = x;
+  }));
   const relCands = [];
   admin.sections.forEach((s2) => {
     if (s2.id === secId) return;
@@ -2715,9 +2729,19 @@ function itemModal(secId, itemId) {
   });
   const relField = relCands.length
     ? '<div class="field"><label>연결할 내역</label><div class="relpick">' +
-        relCands.map((c) => '<label class="relpick__i"><input type="checkbox" data-rel value="' + esc(c.id) + '"' +
-          (relIds.indexOf(c.id) > -1 ? " checked" : "") + ' /><span class="relpick__n">' + esc(c.name) + '</span><span class="relpick__s">' + esc(c.sec) + "</span></label>").join("") +
-      '</div><span class="hint">경력 항목을 선택하면 포트폴리오에서 서로 연결되어 표시됩니다.</span></div>'
+        relCands.map((c) => {
+          const mine = relIds.indexOf(c.id) > -1;
+          const theirs = !!declaresMe[c.id];
+          const lock = theirs && !mine;
+          const both = mine && theirs;
+          return '<label class="relpick__i' + (lock ? ' relpick__i--lock' : '') + '">' +
+            '<input type="checkbox" data-rel value="' + esc(c.id) + '"' + (mine ? " checked" : "") + (lock ? " disabled" : "") + ' />' +
+            '<span class="relpick__n">' + esc(c.name) + '</span><span class="relpick__s">' + esc(c.sec) + '</span>' +
+            (lock ? '<span class="relpick__lock" title="이 항목에서 이미 연결했습니다. 연결을 바꾸려면 그 항목의 편집 화면에서 수정하세요.">상대가 연결함 · 수정은 상대 항목에서</span>'
+                  : (both ? '<span class="relpick__lock" title="양쪽에서 모두 연결되어 있습니다. 하나만 남기려면 상대 항목 편집에서 해제하세요.">양쪽 모두 연결됨</span>' : '')) +
+          '</label>';
+        }).join("") +
+      '</div><span class="hint">연결은 한쪽에서 한 번만 설정하면 됩니다 — 상대 항목이 이미 연결했다면 여기서는 선택할 수 없고, 열람 화면에는 양쪽에 각 한 번씩 표시됩니다.</span></div>'
     : "";
   const itTr = trGet(it, TR_LANG) || {};
   const trField = '<details class="enbox" open><summary>번역본 직접 편집 · ' + esc(langLabel(TR_LANG)) + '</summary>' +
