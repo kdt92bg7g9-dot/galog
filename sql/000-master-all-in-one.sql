@@ -3233,3 +3233,32 @@ end $$;
 revoke all on function public.record_my_deletion() from public;
 grant execute on function public.record_my_deletion() to authenticated;
 commit;
+
+-- ============================================================
+-- [REENTRY v6] auth 계정 하드 삭제 함수 정의 (public 스키마)
+-- ============================================================
+begin;
+create or replace function public.hard_delete_auth_user(p_uid uuid)
+returns jsonb
+language plpgsql
+security definer
+set search_path = livfolio, public, auth
+as $$
+begin
+  begin delete from auth.refresh_tokens where user_id = p_uid; exception when others then null; end;
+  begin delete from auth.sessions       where user_id = p_uid; exception when others then null; end;
+  begin delete from auth.identities     where user_id = p_uid; exception when others then null; end;
+  begin delete from auth.mfa_challenges where user_id = p_uid; exception when others then null; end;
+  begin delete from auth.mfa_factors    where user_id = p_uid; exception when others then null; end;
+  delete from auth.users where id = p_uid;
+  if not found then
+    return jsonb_build_object('ok', false, 'reason', 'not_found');
+  end if;
+  return jsonb_build_object('ok', true);
+end $$;
+revoke all on function public.hard_delete_auth_user(uuid) from public;
+grant execute on function public.hard_delete_auth_user(uuid) to authenticated;
+commit;
+
+-- 스키마 캐시 즉시 갱신 (PostgREST가 함수를 바로 알아보게 한다)
+notify pgrst, 'reload schema';

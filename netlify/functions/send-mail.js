@@ -135,38 +135,20 @@ exports.handler = async (event) => {
     // v64: 관리자 알림 수신자 결정
     //   ADMIN_NOTIFY_TO 가 설정되어 있으면 kind=admin 일 때 클라이언트가 보낸 to_email 을 무시하고
     //   서버 설정 주소로만 발송합니다(오픈 엔드포인트 악용 방지). 미설정 시 클라이언트 값 사용.
-    let to = String(p.to_email || "").trim();
-
-    // [OWNER] 이력서 주인(관리자) 이메일 결정:
-    //   ① ADMIN_NOTIFY_TO (수동 지정, 최우선)
-    //   ② 열람 코드로 소유자 자동 조회 — SUPABASE_URL + SUPABASE_SERVICE_ROLE 필요
-    //   ③ SMTP_USER (서비스 프로바이더 계정, 최후 폴백)
-    let ownerMail = "";
+    // [RECIPIENTS] 받는 사람 = 요청자 + 이력서 주인. 숨은참조는 쓰지 않는다.
+    //   이력서 주인 이메일 결정: ① ADMIN_NOTIFY_TO(수동) ② 이력서 프로필의 메일(p.owner_email) ③ SMTP_USER(최후)
+    const EM = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const reqMail = String(p.requester_email || "").trim();
+    const profMail = String(p.owner_email || "").trim();
     const forceList = String(process.env.ADMIN_NOTIFY_TO || "").split(",").map((x) => x.trim()).filter(Boolean);
-    if (forceList.length) {
-      ownerMail = forceList[0];
-    } else if (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE) {
-      try {
-        const lk = String(p.code || "").trim();
-        const ah = { apikey: process.env.SUPABASE_SERVICE_ROLE, Authorization: "Bearer " + process.env.SUPABASE_SERVICE_ROLE };
-        if (lk) {
-          const cr = await fetch(process.env.SUPABASE_URL + "/rest/v1/access_codes?code=eq." + encodeURIComponent(lk) + "&select=owner_id", { headers: ah });
-          const cj = await cr.json();
-          const oid = Array.isArray(cj) && cj[0] && cj[0].owner_id;
-          if (oid) {
-            const ur = await fetch(process.env.SUPABASE_URL + "/auth/v1/admin/users/" + oid, { headers: ah });
-            if (ur.ok) { const ud = await ur.json(); ownerMail = String((ud && ud.email) || "").trim(); }
-          }
-        }
-      } catch (e) { console.error("owner lookup failed:", e && (e.message || e)); }
-    }
-    if (!ownerMail) ownerMail = String(process.env.SMTP_USER || "").trim();
+    const ownerMail = forceList[0] || (EM.test(profMail) ? profMail : "") || String(process.env.SMTP_USER || "").trim();
 
-    if (kind === "admin") {
-      // 열람자 화면은 로그인이 없어 수신자가 비므로, 이력서 주인에게 발송한다
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) to = ownerMail;
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) {
+    const seen = new Set();
+    const recipients = [];
+    const push = (m2) => { const v = String(m2 || "").trim(); if (EM.test(v) && !seen.has(v.toLowerCase())) { recipients.push(v); seen.add(v.toLowerCase()); } };
+    if (kind === "admin") push(ownerMail);
+    else { push(reqMail); push(ownerMail); }
+    if (!recipients.length) {
       return { statusCode: 400, headers: cors, body: JSON.stringify({ error: "\uc218\uc2e0\uc790 \uc774\uba54\uc77c\uc774 \uc62c\ubc14\ub974\uc9c0 \uc54a\uc2b5\ub2c8\ub2e4." }) };
     }
 
@@ -182,22 +164,12 @@ exports.handler = async (event) => {
     // 발신자 표시 이름은 환경 변수로 바꿀 수 있고, 실제 발신 주소는 SMTP_USER(인증 계정)로 고정됩니다.
     // Gmail 은 인증 계정과 다른 주소를 From 으로 쓰는 것을 허용하지 않습니다(별칭 등록 필요).
     const fromName = process.env.MAIL_FROM_NAME || "R\u00c9SUM\u00c9 ARCHIVE";
-    const reqMail = String(p.requester_email || "").trim();
     const replyTo = kind === "admin" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(reqMail) ? reqMail : undefined;
 
-    // [BCC] 요청자 + 이력서 주인(관리자)에게 숨은참조 사본 발송 — 수신자 본인과 중복되는 주소는 제외
-    const bccSet = [];
-    const seen = new Set([String(to).toLowerCase()]);
-    [reqMail, ownerMail].forEach((m) => {
-      const v = String(m || "").trim();
-      if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) && !seen.has(v.toLowerCase())) { bccSet.push(v); seen.add(v.toLowerCase()); }
-    });
-    const bccList = bccSet.length ? bccSet : undefined;
 
     await transporter.sendMail({
       from: fromName + " <" + process.env.SMTP_USER + ">",
-      to,
-      bcc: bccList,
+      to: recipients,
       replyTo,
       subject: mail.subject,
       html: mail.html
