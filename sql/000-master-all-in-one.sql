@@ -3133,7 +3133,11 @@ notify pgrst, 'reload schema';
 -- ============================================================
 -- PostgREST 에 스키마 3개 노출 (대시보드에서 설정했다면 실행 안 해도 됨)
 -- ============================================================
-alter database postgres set "app.settings.db_schema" = 'public,livfolio,resume_archive,moapet';
+-- [v71 주의] Supabase 보안 정책 변경으로 SQL에서 아래 설정이 막혔습니다 (42501 permission denied).
+-- 이 줄은 실행하지 않습니다. 이미 운영 중인 프로젝트는 스키마 노출이 되어 있으므로 불필요합니다.
+-- 신규 프로젝트일 때만: Dashboard > Settings > API > Exposed schemas 에
+-- public, livfolio, resume_archive, moapet 을 직접 추가하세요.
+-- alter database postgres set "app.settings.db_schema" = 'public,livfolio,resume_archive,moapet';
 notify pgrst, 'reload config';
 select pg_reload_conf();
 

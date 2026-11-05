@@ -316,11 +316,11 @@
       if (!host) return;
       document.body.classList.add('locked');
       host.hidden = false;
-      let view = mode || 'signin';
+      let view = mode || 'signin'; if (view === 'signup') view = 'signin'; // [REENTRY]
       const err = '';
 
       const draw = (message) => {
-        const tab = (view === 'signup') ? 'signup' : 'signin';
+        const tab = 'signin'; // [REENTRY] 회원가입은 포털 전용
         host.innerHTML = `
 <div class="auth">
   <section class="auth-side">
@@ -338,7 +338,6 @@
     ${view === 'verify' ? verifyBox() : view === 'reset' ? resetBox() : `
     <a class="btn btn-primary auth-submit" style="display:block;text-align:center;margin-bottom:12px;text-decoration:none" href="/login.html?next=/moapet/">LIVERA 계정으로 계속</a>
       <div class="auth-tabs" style="opacity:.55">
-      <button type="button" data-go="signup" class="${tab === 'signup' ? 'on' : ''}">회원가입</button>
       <button type="button" data-go="signin" class="${tab === 'signin' ? 'on' : ''}">로그인</button>
     </div>
     <form class="auth-form" id="authForm" novalidate>
