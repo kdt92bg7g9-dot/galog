@@ -109,15 +109,15 @@
             }
           }
         } catch (e) {}
-        return null;
+        return this.forcePortalLogin();
       }
       this.session = saved;
       try {
         await this.ensureToken();
         const user = await this.rest('/auth/v1/user');
-        if (!user || !user.email_confirmed_at) { this.clearSession(); return null; }
+        if (!user || !user.email_confirmed_at) { this.clearSession(); return this.forcePortalLogin(); }
         return await this.buildAccount(user.id, user.email, user.user_metadata && user.user_metadata.display_name);
-      } catch (e) { this.clearSession(); return null; }
+      } catch (e) { this.clearSession(); return this.forcePortalLogin(); }
     },
 
     async buildAccount(id, email, name) {
@@ -273,7 +273,11 @@
       };
     },
 
-    showGate(mode) {
+    forcePortalLogin() {
+    try { location.replace('/login.html?next=' + encodeURIComponent(location.pathname + location.search + location.hash)); } catch (e) {}
+    return null;
+  },
+  showGate(mode) {
       const host = document.getElementById('auth');
       if (!host) return;
       document.body.classList.add('locked');
