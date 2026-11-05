@@ -1226,7 +1226,7 @@ function noticeHTML() { return LANG === "ko" ? NOTICE_KO : NOTICE_EN; }
    ─ SMTP_USER(보내는 계정)와는 완전히 별개입니다.
    ─ 관리자 알림의 '받는 사람'은 로그인한 계정의 이메일(me.email)을 우선 사용하고,
      로그인 정보가 없는 경우(열람자의 익명 요청 등)에만 이 값으로 보냅니다. */
-const ADMIN_EMAIL = "resume.archive.notifications@gmail.com";
+const ADMIN_EMAIL = "livera.project.notifications@gmail.com";
 function notifyEmail() {
   const live = me && me.email ? String(me.email).trim() : "";
   return live || String(ADMIN_EMAIL || "").trim();
