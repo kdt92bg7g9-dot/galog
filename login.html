@@ -153,6 +153,15 @@ $('f-in').onsubmit=async function(e){
 $('f-up').onsubmit=async function(e){
   e.preventDefault();
   if($('up-pw').value!==$('up-pw2').value){say('비밀번호가 일치하지 않습니다.',false);return}
+  try{
+    var _st=await sb.rpc('account_reentry_state',{p_email:$('up-email').value.trim().toLowerCase()});
+    var _d=(_st&&_st.data)||{};
+    if(_d && _d.locked){
+      var _du=_d.until?new Date(_d.until):null;
+      var _df=_du&&!isNaN(_du)?(_du.getFullYear()+'.'+String(_du.getMonth()+1).padStart(2,'0')+'.'+String(_du.getDate()).padStart(2,'0')):'7일 후';
+      say('탈퇴한 이메일은 '+_df+'까지 재가입할 수 없습니다.',false);return;
+    }
+  }catch(e){}
   say('가입 처리 중…',true);
   var r=await sb.auth.signUp({
     email:$('up-email').value.trim(),password:$('up-pw').value,
