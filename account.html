@@ -48,7 +48,7 @@ button:disabled{opacity:.45;cursor:default}
 #lbl-allimp{font:inherit;font-size:12px;font-weight:600;letter-spacing:.14em;text-indent:.14em;padding:11px 16px;border-radius:0;cursor:pointer;border:1px solid var(--hair);background:transparent;color:var(--white);transition:border-color .2s,background .2s,color .2s;display:inline-flex;align-items:center}
 #lbl-allimp:hover{border-color:var(--white)}
 .row>button,.row>#lbl-allimp{flex:1 1 0 !important;min-width:0;width:auto;height:41px;line-height:1;display:inline-flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
-.row{flex-wrap:nowrap;align-items:stretch}
+.row{flex-wrap:nowrap;align-items:center;justify-content:center}
 </style>
 </head>
 <body>
@@ -148,7 +148,7 @@ $('btn-del').onclick=async function(){
 
 <div class="card rise d2">
   <h2>통합 백업 · 복원</h2>
-  <p class="sub">세 서비스(리브폴리오 · 모아펫 · 레쥬메 아카이브)의 내 데이터를 JSON 한 파일로 내려받거나, 백업 파일로 한 번에 복원합니다. 복원하면 현재 데이터가 백업 시점 내용으로 교체됩니다.</p>
+  <p class="sub">세 서비스(리브폴리오 · 모아펫 · 레쥬메 아카이브)의 내 데이터를 JSON 한 파일로 내려받거나, 백업 파일로 한 번에 복원합니다. 복원하면 현재 데이터가 백업 시점 내용으로 교체됩니다.<br><span style="color:#E45B5B">*단, 레쥬메 아카이브의 데이터 복원은 <a href="mailto:itsgibum@gmail.com" style="color:#E45B5B;font-weight:700;text-decoration:underline">관리팀</a>에 문의 바랍니다.</span></p>
   <div class="row"><button id="btn-allexp">통합 백업 JSON 다운로드</button><label for="file-allimp" id="lbl-allimp">통합 백업 JSON 업로드 (복원)</label><input type="file" id="file-allimp" accept="application/json,.json" style="display:none"></div>
   <p id="allio-msg" style="font-size:12px;line-height:1.8;margin-top:10px;color:#8FE3B0;white-space:pre-wrap"></p>
 </div>
