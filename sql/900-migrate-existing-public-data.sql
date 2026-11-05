@@ -20,6 +20,11 @@ drop function if exists public.handle_new_user() cascade;
 do $$
 declare t text;
 begin
+  -- [가드] legacy public livfolio 테이블이 없으면(통합 신규 프로젝트면) 이전할 것이 없으니 아무 것도 하지 않음
+  if to_regclass('public.profiles') is null then
+    raise notice '이전할 legacy 데이터가 없습니다 — 안전하게 종료합니다.';
+    return;
+  end if;
   foreach t in array array[
     'profiles',
     'workspaces',
@@ -46,7 +51,7 @@ begin
   ] loop
     if to_regclass(format('public.%I', t)) is not null
        and to_regclass(format('livfolio.%I', t)) is not null then
-      execute format('truncate livfolio.%I', t);
+      execute format('truncate livfolio.%I cascade', t);
       execute format('insert into livfolio.%I select * from public.%I', t, t);
       raise notice 'migrated %', t;
     end if;

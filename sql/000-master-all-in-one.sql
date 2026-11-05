@@ -2283,6 +2283,7 @@ begin
 end $$;
 
 drop trigger if exists on_auth_user_created on auth.users;
+drop trigger if exists on_auth_user_created_ra on auth.users;
 create trigger on_auth_user_created_ra after insert on auth.users
 for each row execute function resume_archive.ensure_profile();
 
