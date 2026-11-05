@@ -1140,3 +1140,15 @@ h1,h2,h3,h4{text-wrap:balance}
 .vf-chip{border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:12.5px;padding:6px 11px;border-radius:999px;cursor:pointer;white-space:nowrap}
 .vf-chip:hover{border-color:var(--navy)}
 .vf-chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+
+/* ===== v-mobile: 모바일 박스·버튼 정합 ===== */
+.btn{height:40px}
+.btn-sm{height:34px}
+@media(max-width:600px){
+  .hl{white-space:normal}
+  .sec-head h2{white-space:normal}
+  .sec-head{flex-wrap:wrap;row-gap:6px}
+  .btn{height:42px}
+  .btn-sm{height:36px}
+  .card-head h3{white-space:normal}
+}
