@@ -245,7 +245,7 @@
       if (!host) return;
       document.body.classList.add('locked');
       host.hidden = false;
-      const cfg = `window.MOAPET_CONFIG = {\n  supabaseUrl: 'https://xxxx.supabase.co',\n  supabaseAnonKey: 'eyJ...'\n};`;
+      const cfg = `window.MOAPET_CONFIG = {\n  supabaseUrl: 'https://rnyfvhttbqkuaixotloc.supabase.co',\n  supabaseAnonKey: 'eyJ...'\n};`;
       host.innerHTML = `
 <div class="auth auth-setup">
   <section class="auth-panel" style="max-width:720px">
