@@ -43,6 +43,16 @@ const html = (title, body) =>
 
 function buildMail(kind, p) {
   const item = String(p.item_title || "").trim();
+  if (kind === "receipt") {
+    return {
+      subject: "[RÉSUMÉ ARCHIVE] 추가 정보 요청이 접수되었습니다 · " + (item || "이력석 항목"),
+      html: html(
+        "추가 정보 요청 접수 (Request Received)",
+        "<p><b>" + esc(item || "이력석 항목") + "</b> 항목에 대한 추가 정보 요청이 정상적으로 접수되었습니다.</p>" +
+        "<p>관리자가 확인 후 보완이 완료되면 다시 안내 메일을 보내드립니다.</p>"
+      )
+    };
+  }
   if (kind === "admin") {
     return {
       subject: "[R\u00c9SUM\u00c9 ARCHIVE] \ucd94\uac00 \uc815\ubcf4 \uc694\uccad\uc774 \ub3c4\ucc29\ud588\uc2b5\ub2c8\ub2e4 \u00b7 " + (item || "\uc774\ub825\uc11d \ud56d\ubaa9"),
@@ -120,7 +130,7 @@ exports.handler = async (event) => {
 
   try {
     const p = JSON.parse(event.body || "{}");
-    const kind = p.kind === "requester" ? "requester" : "admin";
+    const kind = p.kind === "requester" ? "requester" : (p.kind === "receipt" ? "receipt" : "admin");
 
     // v64: 관리자 알림 수신자 결정
     //   ADMIN_NOTIFY_TO 가 설정되어 있으면 kind=admin 일 때 클라이언트가 보낸 to_email 을 무시하고
@@ -129,6 +139,7 @@ exports.handler = async (event) => {
     if (kind === "admin") {
       const force = String(process.env.ADMIN_NOTIFY_TO || "").split(",").map((x) => x.trim()).filter(Boolean);
       if (force.length) to = force[0];
+      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) to = String(process.env.SMTP_USER || "").trim();
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) {
       return { statusCode: 400, headers: cors, body: JSON.stringify({ error: "\uc218\uc2e0\uc790 \uc774\uba54\uc77c\uc774 \uc62c\ubc14\ub974\uc9c0 \uc54a\uc2b5\ub2c8\ub2e4." }) };
