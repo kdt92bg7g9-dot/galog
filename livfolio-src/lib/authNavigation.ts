@@ -6,5 +6,5 @@ export function safeReturnPath(raw:string|null|undefined){
 export function goToLogin(reason:'login_required'|'logged_out'|'account_deleted',next?:string){
  if(navigating||typeof window==='undefined')return;
  const query=new URLSearchParams({reason});if(next)query.set('next',safeReturnPath(next));
- navigating=true;try{window.location.replace((process.env.NEXT_PUBLIC_BASE_PATH || '') + '/auth-login.html?'+query.toString());}catch(e){navigating=false;throw e;}
+ navigating=true;try{const base=process.env.NEXT_PUBLIC_BASE_PATH||'';let nx=safeReturnPath(next);if(nx==='/'||!nx.startsWith(base+'/'))nx=base+nx;query.set('next',nx);window.location.replace('/login.html?'+query.toString());}catch(e){navigating=false;throw e;}
 }

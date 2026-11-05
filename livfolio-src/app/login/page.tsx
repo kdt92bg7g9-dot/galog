@@ -31,7 +31,7 @@ export default function LoginPage() {
     const query=new URLSearchParams(window.location.search);
     if(query.has('code')||window.location.hash.includes('access_token')){
       void (async()=>{const {data,error}=await sb.auth.getUser();if(!error&&data.user?.email_confirmed_at)window.location.replace((process.env.NEXT_PUBLIC_BASE_PATH||'')+'/');else setError('가입 확인 링크를 처리하지 못했습니다. 로그인하거나 새 링크를 요청하십시오.');})();
-    }else{void sb.auth.signOut({scope:'local'});}
+    }else{void (async()=>{const s=await currentSession();const base=process.env.NEXT_PUBLIC_BASE_PATH||'';if(s)window.location.replace(base+'/');else window.location.replace('/login.html?next='+encodeURIComponent(base+'/'));})();}
 
   }, []);
 

@@ -94,7 +94,23 @@
         return { recovery: true };
       }
       const saved = read(LS_SES, null);
-      if (!saved || !saved.access_token) return null;
+      if (!saved || !saved.access_token) {
+        // [SSO] LIVERA 포털 세션을 그대로 이어받습니다 (별도 로그인 불필요).
+        try {
+          var shared = JSON.parse(localStorage.getItem('sb-rnyfvhttbqkuaixotloc-auth-token') || 'null');
+          if (shared && shared.access_token) {
+            var ur = await fetch(BASE + '/auth/v1/user', { headers: { apikey: C.supabaseAnonKey, Authorization: 'Bearer ' + shared.access_token } });
+            if (ur.ok) {
+              var ud = await ur.json();
+              if (ud && ud.email_confirmed_at) {
+                this.setSession({ access_token: shared.access_token, refresh_token: shared.refresh_token || '', expires_in: Number(shared.expires_in || 3600) });
+                return await this.buildAccount(ud.id, ud.email, ud.user_metadata && ud.user_metadata.display_name);
+              }
+            }
+          }
+        } catch (e) {}
+        return null;
+      }
       this.session = saved;
       try {
         await this.ensureToken();
@@ -282,7 +298,8 @@
   </section>
   <section class="auth-panel">
     ${view === 'verify' ? verifyBox() : view === 'reset' ? resetBox() : `
-    <div class="auth-tabs">
+    <a class="btn btn-primary auth-submit" style="display:block;text-align:center;margin-bottom:12px;text-decoration:none" href="/login.html?next=/moapet/">LIVERA 계정으로 계속</a>
+      <div class="auth-tabs" style="opacity:.55">
       <button type="button" data-go="signup" class="${tab === 'signup' ? 'on' : ''}">회원가입</button>
       <button type="button" data-go="signin" class="${tab === 'signin' ? 'on' : ''}">로그인</button>
     </div>

@@ -1633,7 +1633,11 @@ async function boot() {
     } catch (e) {}
     SESS.removeItem(UNLOCK_KEY);
   }
-  if (location.hash === "#/admin" || /[?&]admin\b/.test(location.search)) { ui.screen = "auth"; return render(); }
+  if (location.hash === "#/admin" || /[?&]admin\b/.test(location.search)) {
+    const s2 = await sb.auth.getSession();
+    if (!(s2 && s2.data && s2.data.session)) { location.replace("/login.html?next=" + encodeURIComponent("/resume/#/admin")); return; }
+    ui.screen = "auth"; return render();
+  }
   ui.screen = "gate";
   render();
 }
