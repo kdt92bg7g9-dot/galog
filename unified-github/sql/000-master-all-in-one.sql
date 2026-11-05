@@ -3470,7 +3470,8 @@ begin
   arr := coalesce(p_json->'resume_archive'->'profile', '[]'::jsonb);
   for r in select jsonb_array_elements(arr) loop
     begin
-      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'resume_archive', 'profile', 'resume_archive', 'profile') using jsonb_set(r - 'id', '{owner_id}', to_jsonb(me));
+      if (r->>'id') is not null and exists (select 1 from resume_archive.profile t where t.id::text = r->>'id') then r := r - 'id'; end if;
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'resume_archive', 'profile', 'resume_archive', 'profile') using jsonb_set(r, '{owner_id}', to_jsonb(me));
       ok := ok + 1;
     exception when others then bad := bad + 1;
     end;
@@ -3482,9 +3483,10 @@ begin
   arr := coalesce(p_json->'resume_archive'->'sections', '[]'::jsonb);
   for r in select jsonb_array_elements(arr) loop
     begin
-      old_key := r->>'id'; r := r - 'id';
+      old_key := r->>'id';
+      if (r->>'id') is not null and exists (select 1 from resume_archive.sections t where t.id::text = r->>'id') then r := r - 'id'; end if;
       execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1) returning id', 'resume_archive', 'sections', 'resume_archive', 'sections') into rec using jsonb_set(r, '{owner_id}', to_jsonb(me));
-      secmap := secmap || jsonb_build_object(old_key, to_jsonb(rec.id));
+      if old_key is not null then secmap := secmap || jsonb_build_object(old_key, to_jsonb(rec.id)); end if;
       ok := ok + 1;
     exception when others then bad := bad + 1;
     end;
@@ -3671,7 +3673,8 @@ begin
   arr := coalesce(p_json->'resume_archive'->'items', '[]'::jsonb);
   for r in select jsonb_array_elements(arr) loop
     begin
-      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'resume_archive', 'items', 'resume_archive', 'items') using jsonb_set(jsonb_set(r - 'id', '{owner_id}', to_jsonb(me)), '{section_id}', coalesce(secmap->(r->>'section_id'), r->'section_id'));
+      if (r->>'id') is not null and exists (select 1 from resume_archive.items t where t.id::text = r->>'id') then r := r - 'id'; end if;
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'resume_archive', 'items', 'resume_archive', 'items') using jsonb_set(jsonb_set(r, '{owner_id}', to_jsonb(me)), '{section_id}', coalesce(secmap->(r->>'section_id'), r->'section_id'));
       ok := ok + 1;
     exception when others then bad := bad + 1;
     end;
@@ -3682,7 +3685,8 @@ begin
   arr := coalesce(p_json->'resume_archive'->'access_codes', '[]'::jsonb);
   for r in select jsonb_array_elements(arr) loop
     begin
-      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'resume_archive', 'access_codes', 'resume_archive', 'access_codes') using jsonb_set(r - 'id', '{owner_id}', to_jsonb(me));
+      if (r->>'id') is not null and exists (select 1 from resume_archive.access_codes t where t.id::text = r->>'id') then r := r - 'id'; end if;
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'resume_archive', 'access_codes', 'resume_archive', 'access_codes') using jsonb_set(r, '{owner_id}', to_jsonb(me));
       ok := ok + 1;
     exception when others then bad := bad + 1;
     end;
@@ -3693,7 +3697,8 @@ begin
   arr := coalesce(p_json->'resume_archive'->'access_logs', '[]'::jsonb);
   for r in select jsonb_array_elements(arr) loop
     begin
-      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'resume_archive', 'access_logs', 'resume_archive', 'access_logs') using jsonb_set(r - 'id', '{owner_id}', to_jsonb(me));
+      if (r->>'id') is not null and exists (select 1 from resume_archive.access_logs t where t.id::text = r->>'id') then r := r - 'id'; end if;
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'resume_archive', 'access_logs', 'resume_archive', 'access_logs') using jsonb_set(r, '{owner_id}', to_jsonb(me));
       ok := ok + 1;
     exception when others then bad := bad + 1;
     end;
@@ -3704,7 +3709,8 @@ begin
   arr := coalesce(p_json->'resume_archive'->'info_requests', '[]'::jsonb);
   for r in select jsonb_array_elements(arr) loop
     begin
-      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'resume_archive', 'info_requests', 'resume_archive', 'info_requests') using jsonb_set(r - 'id', '{owner_id}', to_jsonb(me));
+      if (r->>'id') is not null and exists (select 1 from resume_archive.info_requests t where t.id::text = r->>'id') then r := r - 'id'; end if;
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'resume_archive', 'info_requests', 'resume_archive', 'info_requests') using jsonb_set(r, '{owner_id}', to_jsonb(me));
       ok := ok + 1;
     exception when others then bad := bad + 1;
     end;

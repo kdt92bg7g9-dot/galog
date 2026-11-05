@@ -45,6 +45,8 @@ button:disabled{opacity:.45;cursor:default}
 .svcs a span{display:block;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:9px;font-weight:400;color:var(--mid);margin-top:4px;letter-spacing:.18em;text-transform:uppercase}
 .svcs a:hover{border-color:var(--white)}
 .warn{font-size:11px;color:var(--mid);line-height:1.8;margin-top:8px}
+#lbl-allimp{font:inherit;font-size:12px;font-weight:600;letter-spacing:.14em;text-indent:.14em;padding:11px 16px;border-radius:0;cursor:pointer;border:1px solid var(--hair);background:transparent;color:var(--white);transition:border-color .2s,background .2s,color .2s;display:inline-flex;align-items:center}
+#lbl-allimp:hover{border-color:var(--white)}
 </style>
 </head>
 <body>
@@ -142,14 +144,11 @@ $('btn-del').onclick=async function(){
 };
 </script>
 
-<div style="margin-top:32px;padding:20px;border:1px solid rgba(255,255,255,.16);border-radius:12px;background:rgba(255,255,255,.04)">
-  <h2 style="margin:0 0 8px;font-size:16px;color:#F5F2EB">통합 백업 · 복원</h2>
-  <p style="margin:0 0 16px;font-size:12.5px;color:#B8B2A4;line-height:1.75">세 서비스(자산관리 · 이력서 · 모아펫)의 내 데이터를 JSON 한 파일로 내려받거나, 백업 파일로 한 번에 복원합니다. 복원하면 현재 데이터가 백업 시점 내용으로 교체됩니다.</p>
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px">
-    <button id="btn-allexp" style="height:44px;min-width:0;width:100%;box-sizing:border-box;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.25);color:#F5F2EB;font-size:13px;font-weight:500;border-radius:8px;cursor:pointer">통합 백업 JSON 다운로드</button>
-    <label for="file-allimp" style="height:44px;min-width:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.25);color:#F5F2EB;font-size:13px;font-weight:500;border-radius:8px;cursor:pointer">통합 백업 JSON 업로드 (복원)<input type="file" id="file-allimp" accept="application/json,.json" style="display:none"></label>
-  </div>
-  <p id="allio-msg" style="margin:12px 0 0;font-size:12.5px;color:#8FE3B0;white-space:pre-wrap;line-height:1.7"></p>
+<div class="card rise d2">
+  <h2>통합 백업 · 복원</h2>
+  <p class="sub">세 서비스(자산관리 · 이력서 · 모아펫)의 내 데이터를 JSON 한 파일로 내려받거나, 백업 파일로 한 번에 복원합니다. 복원하면 현재 데이터가 백업 시점 내용으로 교체됩니다.</p>
+  <div class="row"><button id="btn-allexp">통합 백업 JSON 다운로드</button><label for="file-allimp" id="lbl-allimp">통합 백업 JSON 업로드 (복원)</label><input type="file" id="file-allimp" accept="application/json,.json" style="display:none"></div>
+  <p id="allio-msg" style="font-size:12px;line-height:1.8;margin-top:10px;color:#8FE3B0;white-space:pre-wrap"></p>
 </div>
 <script>
 (function(){
