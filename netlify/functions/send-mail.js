@@ -34,11 +34,11 @@ const html = (title, body) =>
   '<div style="font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,\'Malgun Gothic\',sans-serif;' +
   'max-width:560px;margin:0 auto;padding:32px 24px;background:#F7F8FA;">' +
   '<div style="background:#fff;border:1px solid #E5E9F1;border-radius:12px;padding:28px;">' +
-  '<p style="margin:0 0 4px;font-size:11px;letter-spacing:.2em;color:#8A94A6;">R\u00c9SUM\u00c9 ARCHIVE</p>' +
+  '<p style="margin:0 0 4px;font-size:11px;letter-spacing:.2em;color:#8A94A6;">RÉSUMÉ ARCHIVE</p>' +
   '<h2 style="margin:0 0 16px;font-size:18px;color:#0F172A;">' + title + '</h2>' +
   '<div style="font-size:14px;line-height:1.7;color:#475569;">' + body + '</div>' +
   '<hr style="border:none;border-top:1px solid #E5E9F1;margin:24px 0 12px;" />' +
-  '<p style="margin:0;font-size:11px;color:#8A94A6;">\uc774 \uba54\uc77c\uc740 R\u00c9SUM\u00c9 ARCHIVE \uc11c\ube44\uc2a4\uc5d0\uc11c \uc790\ub3d9 \ubc1c\uc1a1\ub418\uc5c8\uc2b5\ub2c8\ub2e4.</p>' +
+  '<p style="margin:0;font-size:11px;color:#8A94A6;">이 메일은 RÉSUMÉ ARCHIVE 서비스에서 자동 발송되었습니다.</p>' +
   '</div></div>';
 
 function buildMail(kind, p) {
@@ -55,22 +55,22 @@ function buildMail(kind, p) {
   }
   if (kind === "admin") {
     return {
-      subject: "[R\u00c9SUM\u00c9 ARCHIVE] \ucd94\uac00 \uc815\ubcf4 \uc694\uccad\uc774 \ub3c4\ucc29\ud588\uc2b5\ub2c8\ub2e4 \u00b7 " + (item || "\uc774\ub825\uc11d \ud56d\ubaa9"),
+      subject: "[RÉSUMÉ ARCHIVE] 추가 정보 요청이 도착했습니다 · " + (item || "이력석 항목"),
       html: html(
-        "\ucd94\uac00 \uc815\ubcf4 \uc694\uccad (Request Additional Information)",
-        "<p><b>" + esc(item || "\uc774\ub825\uc11d \ud56d\ubaa9") + "</b> \ud56d\ubaa9\uc5d0 \ub300\ud574 \uc5f4\ub9bc\uc790\uac00 \ucd94\uac00 \uc815\ubcf4\ub97c \uc694\uccad\ud588\uc2b5\ub2c8\ub2e4.</p>" +
-        "<p><b>\uc694\uccad\uc790:</b> " + esc(p.requester_email || "") + "<br/>" +
-        "<b>\uc694\uccad \ub0b4\uc6a9:</b></p><p style=\"background:#F7F8FA;border:1px solid #E5E9F1;border-radius:8px;padding:12px;white-space:pre-wrap;\">" + esc(p.message || "") + "</p>" +
-        "<p>\ucd94\uac00 \uc815\ubcf4\ub97c \ubcf4\uc644\ud55c \ub4a4 \uad00\ub9ac\uc790 \ucf58\uc1a4 \u25b8 \uc815\ubcf4 \uc694\uccad\uc5d0\uc11c \u201c\ucd94\uac00 \uc815\ubcf4 \ubcf4\uc644 \uc644\ub8cc\u201d\ub97c \ub20c\ub7ec \uc694\uccad\uc790\uc5d0\uac8c \uc54c\ub9bc\ud574 \uc8fc\uc138\uc694.</p>"
+        "추가 정보 요청 (Request Additional Information)",
+        "<p><b>" + esc(item || "이력석 항목") + "</b> 항목에 대해 열림자가 추가 정보를 요청했습니다.</p>" +
+        "<p><b>요청자:</b> " + esc(p.requester_email || "") + "<br/>" +
+        "<b>요청 내용:</b></p><p style=\"background:#F7F8FA;border:1px solid #E5E9F1;border-radius:8px;padding:12px;white-space:pre-wrap;\">" + esc(p.message || "") + "</p>" +
+        "<p>추가 정보를 보완한 뒤 관리자 콘솤 ▸ 정보 요청에서 “추가 정보 보완 완료”를 눌러 요청자에게 알림해 주세요.</p>"
       )
     };
   }
   return {
-    subject: "[R\u00c9SUM\u00c9 ARCHIVE] \uc694\uccad\ud55c \ucd94\uac00 \uc815\ubcf4 \ubcf4\uc644\uc774 \uc644\ub8cc\ub418\uc5c8\uc2b5\ub2c8\ub2e4 \u00b7 " + (item || "\uc774\ub825\uc11d \ud56d\ubaa9"),
+    subject: "[RÉSUMÉ ARCHIVE] 요청한 추가 정보 보완이 완료되었습니다 · " + (item || "이력석 항목"),
     html: html(
-      "\ucd94\uac00 \uc815\ubcf4 \ubcf4\uc644 \uc644\ub8cc (Additional Information Provided)",
-      "<p>\uc694\uccad\ud558\uc168\ub358 <b>" + esc(item || "\uc774\ub825\uc11d \ud56d\ubaa9") + "</b> \ud56d\ubaa9\uc758 \ucd94\uac00 \uc815\ubcf4 \ubcf4\uc644\uc774 \uc644\ub8cc\ub418\uc5c8\uc2b5\ub2c8\ub2e4.</p>" +
-      "<p>\uc774\ub825\uc11c\ub97c \ub2e4\uc2dc \uc5f4\uc5b4 \ubcf4\uc2ed\uc2dc\uc628 \ud6c4 \uad00\ub828 \uc0ac\ud56d\uc744 \ud655\uc778\ud574 \uc8fc\uc138\uc694.</p>"
+      "추가 정보 보완 완료 (Additional Information Provided)",
+      "<p>요청하셨던 <b>" + esc(item || "이력석 항목") + "</b> 항목의 추가 정보 보완이 완료되었습니다.</p>" +
+      "<p>이력서를 열람하시어 관련 사항을 확인해 주세요.</p>"
     )
   };
 }
@@ -102,7 +102,7 @@ exports.handler = async (event) => {
       admin_to: process.env.ADMIN_NOTIFY_TO ? String(process.env.ADMIN_NOTIFY_TO).split(",").map((x) => x.trim()).filter(Boolean).map((x) => x.replace(/^(.).*(@.*)$/, "$1***$2")).join(", ") : null
     };
     if (!configured) {
-      info.error = "SMTP \ud658\uacbd \ubcc0\uc218(SMTP_USER\u00b7SMTP_PASS)\uac00 \uc124\uc815\ub418\uc9c0 \uc54a\uc558\uc2b5\ub2c8\ub2e4.";
+      info.error = "SMTP 환경 변수(SMTP_USER·SMTP_PASS)가 설정되지 않았습니다.";
       return { statusCode: 503, headers: cors, body: JSON.stringify(info) };
     }
     try {
@@ -119,13 +119,13 @@ exports.handler = async (event) => {
       console.error("send-mail verify failed:", err && (err.message || err));
       info.ok = false;
       info.verified = false;
-      info.error = "SMTP \uc778\uc99d/\uc5f0\uacb0 \uc2e4\ud328: " + (err && err.message ? err.message : "unknown");
+      info.error = "SMTP 인증/연결 실패: " + (err && err.message ? err.message : "unknown");
       return { statusCode: 200, headers: cors, body: JSON.stringify(info) };
     }
   }
 
   if (!configured) {
-    return { statusCode: 503, headers: cors, body: JSON.stringify({ error: "SMTP \ud658\uacbd \ubcc0\uc218(SMTP_USER\u00b7SMTP_PASS)\uac00 \uc124\uc815\ub418\uc9c0 \uc54a\uc558\uc2b5\ub2c8\ub2e4." }) };
+    return { statusCode: 503, headers: cors, body: JSON.stringify({ error: "SMTP 환경 변수(SMTP_USER·SMTP_PASS)가 설정되지 않았습니다." }) };
   }
 
   try {
@@ -149,7 +149,7 @@ exports.handler = async (event) => {
     if (kind === "admin") push(ownerMail);
     else { push(reqMail); push(ownerMail); }
     if (!recipients.length) {
-      return { statusCode: 400, headers: cors, body: JSON.stringify({ error: "\uc218\uc2e0\uc790 \uc774\uba54\uc77c\uc774 \uc62c\ubc14\ub974\uc9c0 \uc54a\uc2b5\ub2c8\ub2e4." }) };
+      return { statusCode: 400, headers: cors, body: JSON.stringify({ error: "수신자 이메일이 올바르지 않습니다." }) };
     }
 
     const mail = buildMail(kind, p);
@@ -163,7 +163,7 @@ exports.handler = async (event) => {
 
     // 발신자 표시 이름은 환경 변수로 바꿀 수 있고, 실제 발신 주소는 SMTP_USER(인증 계정)로 고정됩니다.
     // Gmail 은 인증 계정과 다른 주소를 From 으로 쓰는 것을 허용하지 않습니다(별칭 등록 필요).
-    const fromName = process.env.MAIL_FROM_NAME || "R\u00c9SUM\u00c9 ARCHIVE";
+    const fromName = process.env.MAIL_FROM_NAME || "RÉSUMÉ ARCHIVE";
     const replyTo = kind === "admin" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(reqMail) ? reqMail : undefined;
 
 
@@ -179,6 +179,6 @@ exports.handler = async (event) => {
   } catch (err) {
     console.error("send-mail error:", err && (err.stack || err.message || err));
     // v65: 실패 원인(예: 535 인증 오류)을 프런트 토스트까지 전달해서 진단이 바로 보이게 합니다.
-    return { statusCode: 500, headers: cors, body: JSON.stringify({ error: "\uba54\uc77c \ubc1c\uc1a1\uc5d0 \uc2e4\ud328\ud588\uc2b5\ub2c8\ub2e4. (" + ((err && err.message) || "SMTP \uc624\ub958") + ")" }) };
+    return { statusCode: 500, headers: cors, body: JSON.stringify({ error: "메일 발송에 실패했습니다. (" + ((err && err.message) || "SMTP 오류") + ")" }) };
   }
 };

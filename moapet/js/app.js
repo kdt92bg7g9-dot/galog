@@ -2345,7 +2345,7 @@ document.addEventListener('click', (e) => {
       (async () => {
         try {
           await window.Auth.updateEmail(v);
-          closeModal(); toast('새 주소로 확인 메일을 보냈습니다');
+          closeModal(); toast('새 주소로 확인 메일을 보냈습니다. 받은 메일함을 확인하고, 없다면 스팸 메일함도 확인해 주세요');
         } catch (e) { toast(e.message || '이메일을 변경하지 못했습니다'); }
       })();
       break;

@@ -373,7 +373,7 @@
               done(await Auth.signIn({ email: fd.get('email'), pw: fd.get('pw') }));
             } else if (view === 'forgot') {
               await Auth.sendReset((fd.get('email') || '').trim().toLowerCase());
-              view = 'signin'; draw('재설정 링크를 메일로 보냈습니다. 메일함을 확인해 주세요.'); return;
+              view = 'signin'; draw('재설정 링크를 메일로 보냈습니다. 받은 메일함을 확인하고, 없다면 스팸 메일함도 확인해 주세요.'); return;
             }
           } catch (ex) {
             errEl.textContent = human(ex.message);

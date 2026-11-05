@@ -3262,3 +3262,587 @@ commit;
 
 -- 스키마 캐시 즉시 갱신 (PostgREST가 함수를 바로 알아보게 한다)
 notify pgrst, 'reload schema';
+
+-- ============================================================
+
+-- ============================================================
+
+-- ============================================================
+-- [INTEGRATED BACKUP] 세 서비스 통합 백업 · 복원 (v4)
+-- ============================================================
+begin;
+create or replace function public.export_all_my_data()
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  me uuid := auth.uid();
+  out jsonb := jsonb_build_object('app', 'livera-integrated', 'version', 1, 'exported_at', to_char(now(), 'YYYY-MM-DD"T"HH24:MI:SS'));
+begin
+  if me is null then raise exception 'not_authenticated'; end if;
+  out := out || jsonb_build_object('livfolio', jsonb_build_object(
+    'profiles', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.profiles where id = me) t),
+    'user_prefs', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.user_prefs where user_id = me) t),
+    'account_sync_state', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.account_sync_state where user_id = me) t),
+    'research_usage', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.research_usage where user_id = me) t),
+    'workspaces', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.workspaces where owner_id = me) t),
+    'workspace_members', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.workspace_members where user_id = me) t),
+    'assets', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.assets where owner_id = me) t),
+    'disposals', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.disposals where owner_id = me) t),
+    'transactions', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.transactions where owner_id = me) t),
+    'evidence', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.evidence where owner_id = me) t),
+    'xp_entries', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.xp_entries where owner_id = me) t),
+    'audit_logs', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.audit_logs where actor_id = me) t),
+    'market_samples', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.market_samples where owner_id = me) t),
+    'household_invites', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.household_invites where owner_id = me) t),
+    'household_links', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.household_links where owner_id = me) t),
+    'shared_items', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.shared_items where owner_id = me) t),
+    'asset_comments', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.asset_comments where owner_id = me) t),
+    'comment_notifications', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.comment_notifications where owner_id = me) t),
+    'community_posts', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.community_posts where user_id = me) t),
+    'community_replies', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.community_replies where user_id = me) t),
+    'notifications', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.notifications where user_id = me) t)
+  ));
+  out := out || jsonb_build_object('moapet', jsonb_build_object(
+    'profiles', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from moapet.profiles where id = me) t),
+    'pets', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from moapet.pets where owner_id = me) t),
+    'pet_members', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from moapet.pet_members where user_id = me) t),
+    'feed_logs', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from moapet.feed_logs where user_id = me) t),
+    'walks', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from moapet.walks where user_id = me) t),
+    'activities', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from moapet.activities where user_id = me) t),
+    'vaccinations', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from moapet.vaccinations where user_id = me) t),
+    'weights', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from moapet.weights where user_id = me) t),
+    'ingredient_scans', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from moapet.ingredient_scans where user_id = me) t),
+    'posts', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from moapet.posts where author_id = me) t),
+    'post_answers', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from moapet.post_answers where author_id = me) t),
+    'care_checks', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from moapet.care_checks where user_id = me) t),
+    'pet_state', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from moapet.pet_state where pet_id in (select id from moapet.pets where owner_id = me)) t),
+    'user_state', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from moapet.user_state where user_id = me) t)
+  ));
+  out := out || jsonb_build_object('resume_archive', jsonb_build_object(
+    'profile', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from resume_archive.profile where owner_id = me) t),
+    'sections', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from resume_archive.sections where owner_id = me) t),
+    'items', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from resume_archive.items where owner_id = me) t),
+    'access_codes', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from resume_archive.access_codes where owner_id = me) t),
+    'access_logs', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from resume_archive.access_logs where owner_id = me) t),
+    'info_requests', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from resume_archive.info_requests where owner_id = me) t)
+  ));
+  return out;
+end $$;
+revoke all on function public.export_all_my_data() from public;
+grant execute on function public.export_all_my_data() to authenticated;
+create or replace function public.import_all_my_data(p_json jsonb)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  me uuid := auth.uid();
+  rep jsonb := '{}'::jsonb;
+  arr jsonb; r jsonb; ok int; bad int;
+begin
+  if me is null then raise exception 'not_authenticated'; end if;
+  if p_json is null or p_json->>'app' is distinct from 'livera-integrated' then
+    raise exception 'not a livera-integrated backup';
+  end if;
+  begin delete from moapet.user_state where user_id = me; exception when others then null; end;
+  begin delete from moapet.pet_state where pet_id in (select id from moapet.pets where owner_id = me); exception when others then null; end;
+  begin delete from moapet.care_checks where user_id = me; exception when others then null; end;
+  begin delete from moapet.post_answers where author_id = me; exception when others then null; end;
+  begin delete from moapet.posts where author_id = me; exception when others then null; end;
+  begin delete from moapet.ingredient_scans where user_id = me; exception when others then null; end;
+  begin delete from moapet.weights where user_id = me; exception when others then null; end;
+  begin delete from moapet.vaccinations where user_id = me; exception when others then null; end;
+  begin delete from moapet.activities where user_id = me; exception when others then null; end;
+  begin delete from moapet.walks where user_id = me; exception when others then null; end;
+  begin delete from moapet.feed_logs where user_id = me; exception when others then null; end;
+  begin delete from moapet.pet_members where user_id = me; exception when others then null; end;
+  begin delete from resume_archive.info_requests where owner_id = me; exception when others then null; end;
+  begin delete from resume_archive.access_logs where owner_id = me; exception when others then null; end;
+  begin delete from resume_archive.access_codes where owner_id = me; exception when others then null; end;
+  begin delete from resume_archive.items where owner_id = me; exception when others then null; end;
+  begin delete from livfolio.notifications where user_id = me; exception when others then null; end;
+  begin delete from livfolio.community_replies where user_id = me; exception when others then null; end;
+  begin delete from livfolio.community_posts where user_id = me; exception when others then null; end;
+  begin delete from livfolio.comment_notifications where owner_id = me; exception when others then null; end;
+  begin delete from livfolio.asset_comments where owner_id = me; exception when others then null; end;
+  begin delete from livfolio.shared_items where owner_id = me; exception when others then null; end;
+  begin delete from livfolio.household_links where owner_id = me; exception when others then null; end;
+  begin delete from livfolio.household_invites where owner_id = me; exception when others then null; end;
+  begin delete from livfolio.market_samples where owner_id = me; exception when others then null; end;
+  begin delete from livfolio.audit_logs where actor_id = me; exception when others then null; end;
+  begin delete from livfolio.xp_entries where owner_id = me; exception when others then null; end;
+  begin delete from livfolio.evidence where owner_id = me; exception when others then null; end;
+  begin delete from livfolio.transactions where owner_id = me; exception when others then null; end;
+  begin delete from livfolio.disposals where owner_id = me; exception when others then null; end;
+  begin delete from livfolio.assets where owner_id = me; exception when others then null; end;
+  begin delete from livfolio.workspace_members where user_id = me; exception when others then null; end;
+  begin delete from resume_archive.sections where owner_id = me; exception when others then null; end;
+  begin delete from resume_archive.profile where owner_id = me; exception when others then null; end;
+  begin delete from moapet.pets where owner_id = me; exception when others then null; end;
+  begin delete from moapet.profiles where id = me; exception when others then null; end;
+  begin delete from livfolio.workspaces where owner_id = me; exception when others then null; end;
+  begin delete from livfolio.research_usage where user_id = me; exception when others then null; end;
+  begin delete from livfolio.account_sync_state where user_id = me; exception when others then null; end;
+  begin delete from livfolio.user_prefs where user_id = me; exception when others then null; end;
+  begin delete from livfolio.profiles where id = me; exception when others then null; end;
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'livfolio'->'profiles', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'livfolio', 'profiles', 'livfolio', 'profiles') using jsonb_set(r, '{id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{livfolio.profiles.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{livfolio.profiles.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'livfolio'->'user_prefs', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'livfolio', 'user_prefs', 'livfolio', 'user_prefs') using jsonb_set(r, '{user_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{livfolio.user_prefs.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{livfolio.user_prefs.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'livfolio'->'account_sync_state', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'livfolio', 'account_sync_state', 'livfolio', 'account_sync_state') using jsonb_set(r, '{user_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{livfolio.account_sync_state.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{livfolio.account_sync_state.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'livfolio'->'research_usage', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'livfolio', 'research_usage', 'livfolio', 'research_usage') using jsonb_set(r, '{user_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{livfolio.research_usage.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{livfolio.research_usage.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'livfolio'->'workspaces', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'livfolio', 'workspaces', 'livfolio', 'workspaces') using jsonb_set(r, '{owner_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{livfolio.workspaces.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{livfolio.workspaces.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'moapet'->'profiles', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'moapet', 'profiles', 'moapet', 'profiles') using jsonb_set(r, '{id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{moapet.profiles.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{moapet.profiles.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'moapet'->'pets', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'moapet', 'pets', 'moapet', 'pets') using jsonb_set(r, '{owner_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{moapet.pets.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{moapet.pets.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'resume_archive'->'profile', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'resume_archive', 'profile', 'resume_archive', 'profile') using jsonb_set(r, '{owner_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{resume_archive.profile.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{resume_archive.profile.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'resume_archive'->'sections', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'resume_archive', 'sections', 'resume_archive', 'sections') using jsonb_set(r, '{owner_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{resume_archive.sections.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{resume_archive.sections.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'livfolio'->'workspace_members', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'livfolio', 'workspace_members', 'livfolio', 'workspace_members') using jsonb_set(r, '{user_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{livfolio.workspace_members.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{livfolio.workspace_members.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'livfolio'->'assets', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'livfolio', 'assets', 'livfolio', 'assets') using jsonb_set(r, '{owner_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{livfolio.assets.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{livfolio.assets.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'livfolio'->'disposals', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'livfolio', 'disposals', 'livfolio', 'disposals') using jsonb_set(r, '{owner_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{livfolio.disposals.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{livfolio.disposals.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'livfolio'->'transactions', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'livfolio', 'transactions', 'livfolio', 'transactions') using jsonb_set(r, '{owner_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{livfolio.transactions.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{livfolio.transactions.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'livfolio'->'evidence', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'livfolio', 'evidence', 'livfolio', 'evidence') using jsonb_set(r, '{owner_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{livfolio.evidence.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{livfolio.evidence.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'livfolio'->'xp_entries', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'livfolio', 'xp_entries', 'livfolio', 'xp_entries') using jsonb_set(r, '{owner_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{livfolio.xp_entries.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{livfolio.xp_entries.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'livfolio'->'audit_logs', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'livfolio', 'audit_logs', 'livfolio', 'audit_logs') using jsonb_set(r, '{actor_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{livfolio.audit_logs.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{livfolio.audit_logs.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'livfolio'->'market_samples', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'livfolio', 'market_samples', 'livfolio', 'market_samples') using jsonb_set(r, '{owner_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{livfolio.market_samples.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{livfolio.market_samples.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'livfolio'->'household_invites', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'livfolio', 'household_invites', 'livfolio', 'household_invites') using jsonb_set(r, '{owner_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{livfolio.household_invites.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{livfolio.household_invites.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'livfolio'->'household_links', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'livfolio', 'household_links', 'livfolio', 'household_links') using jsonb_set(r, '{owner_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{livfolio.household_links.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{livfolio.household_links.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'livfolio'->'shared_items', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'livfolio', 'shared_items', 'livfolio', 'shared_items') using jsonb_set(r, '{owner_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{livfolio.shared_items.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{livfolio.shared_items.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'livfolio'->'asset_comments', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'livfolio', 'asset_comments', 'livfolio', 'asset_comments') using jsonb_set(r, '{owner_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{livfolio.asset_comments.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{livfolio.asset_comments.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'livfolio'->'comment_notifications', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'livfolio', 'comment_notifications', 'livfolio', 'comment_notifications') using jsonb_set(r, '{owner_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{livfolio.comment_notifications.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{livfolio.comment_notifications.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'livfolio'->'community_posts', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'livfolio', 'community_posts', 'livfolio', 'community_posts') using jsonb_set(r, '{user_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{livfolio.community_posts.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{livfolio.community_posts.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'livfolio'->'community_replies', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'livfolio', 'community_replies', 'livfolio', 'community_replies') using jsonb_set(r, '{user_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{livfolio.community_replies.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{livfolio.community_replies.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'livfolio'->'notifications', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'livfolio', 'notifications', 'livfolio', 'notifications') using jsonb_set(r, '{user_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{livfolio.notifications.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{livfolio.notifications.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'resume_archive'->'items', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'resume_archive', 'items', 'resume_archive', 'items') using jsonb_set(r, '{owner_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{resume_archive.items.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{resume_archive.items.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'resume_archive'->'access_codes', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'resume_archive', 'access_codes', 'resume_archive', 'access_codes') using jsonb_set(r, '{owner_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{resume_archive.access_codes.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{resume_archive.access_codes.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'resume_archive'->'access_logs', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'resume_archive', 'access_logs', 'resume_archive', 'access_logs') using jsonb_set(r, '{owner_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{resume_archive.access_logs.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{resume_archive.access_logs.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'resume_archive'->'info_requests', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'resume_archive', 'info_requests', 'resume_archive', 'info_requests') using jsonb_set(r, '{owner_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{resume_archive.info_requests.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{resume_archive.info_requests.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'moapet'->'pet_members', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'moapet', 'pet_members', 'moapet', 'pet_members') using jsonb_set(r, '{user_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{moapet.pet_members.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{moapet.pet_members.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'moapet'->'feed_logs', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'moapet', 'feed_logs', 'moapet', 'feed_logs') using jsonb_set(r, '{user_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{moapet.feed_logs.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{moapet.feed_logs.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'moapet'->'walks', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'moapet', 'walks', 'moapet', 'walks') using jsonb_set(r, '{user_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{moapet.walks.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{moapet.walks.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'moapet'->'activities', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'moapet', 'activities', 'moapet', 'activities') using jsonb_set(r, '{user_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{moapet.activities.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{moapet.activities.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'moapet'->'vaccinations', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'moapet', 'vaccinations', 'moapet', 'vaccinations') using jsonb_set(r, '{user_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{moapet.vaccinations.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{moapet.vaccinations.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'moapet'->'weights', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'moapet', 'weights', 'moapet', 'weights') using jsonb_set(r, '{user_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{moapet.weights.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{moapet.weights.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'moapet'->'ingredient_scans', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'moapet', 'ingredient_scans', 'moapet', 'ingredient_scans') using jsonb_set(r, '{user_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{moapet.ingredient_scans.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{moapet.ingredient_scans.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'moapet'->'posts', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'moapet', 'posts', 'moapet', 'posts') using jsonb_set(r, '{author_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{moapet.posts.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{moapet.posts.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'moapet'->'post_answers', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'moapet', 'post_answers', 'moapet', 'post_answers') using jsonb_set(r, '{author_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{moapet.post_answers.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{moapet.post_answers.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'moapet'->'care_checks', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'moapet', 'care_checks', 'moapet', 'care_checks') using jsonb_set(r, '{user_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{moapet.care_checks.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{moapet.care_checks.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'moapet'->'pet_state', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'moapet', 'pet_state', 'moapet', 'pet_state') using r;
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{moapet.pet_state.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{moapet.pet_state.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'moapet'->'user_state', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'moapet', 'user_state', 'moapet', 'user_state') using jsonb_set(r, '{user_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{moapet.user_state.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{moapet.user_state.skipped}', to_jsonb(bad));
+  return jsonb_build_object('ok', true, 'detail', rep);
+end $$;
+revoke all on function public.import_all_my_data(jsonb) from public;
+grant execute on function public.import_all_my_data(jsonb) to authenticated;
+commit;
+notify pgrst, 'reload schema';
