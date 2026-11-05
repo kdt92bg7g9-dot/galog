@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>로그인 — LIVERA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;600;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--era:#A67C2E;--ink:#161513;--ink2:#5c5a55;--line:#e4e0d8;--bg:#faf9f6;--card:#ffffff;--err:#b3261e;--ok:#1b6b3a}
+*{box-sizing:border-box;margin:0}
+body{font-family:'IBM Plex Mono',ui-monospace,monospace;background:var(--bg);color:var(--ink);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:48px 20px}
+.brand{font-family:'Hahmlet',serif;font-weight:800;font-size:34px;letter-spacing:.14em;text-transform:uppercase}
+.brand em{color:var(--era);font-style:normal}
+.tag{font-size:11px;letter-spacing:.28em;color:var(--ink2);margin-top:8px;text-transform:uppercase}
+h1{font-family:'Hahmlet',serif;font-size:20px;font-weight:600;margin:36px 0 4px;letter-spacing:-.01em}
+p.sub{font-size:12px;color:var(--ink2);line-height:1.8}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px;width:100%;max-width:400px;margin-top:22px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;max-width:400px;margin-top:26px}
+.tabs button{font:inherit;font-size:12.5px;font-weight:600;padding:10px 0;border:1px solid var(--line);background:transparent;border-radius:9px;cursor:pointer;color:var(--ink2)}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+label{display:block;font-size:11.5px;font-weight:600;color:var(--ink2);margin:14px 0 5px}
+input{width:100%;font:inherit;font-size:14px;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;outline:none}
+input:focus{border-color:var(--era)}
+button.primary{width:100%;font:inherit;font-size:13.5px;font-weight:700;padding:12px 0;margin-top:20px;border:0;border-radius:9px;background:var(--ink);color:#fff;cursor:pointer}
+button.primary:disabled{opacity:.5;cursor:default}
+.note{font-size:11px;color:var(--ink2);line-height:1.8;margin-top:14px}
+.msg{border-radius:9px;padding:10px 12px;font-size:11.5px;line-height:1.7;margin-top:14px;display:none}
+.msg.ok{display:block;background:#eef7f0;border:1px solid #bfe3c8;color:var(--ok)}
+.msg.bad{display:block;background:#fdf0ef;border:1px solid #f0c4c0;color:var(--err)}
+.hidden{display:none}
+.foot{margin-top:28px;font-size:10.5px;color:var(--ink2);letter-spacing:.12em}
+a{color:var(--era)}
+</style>
+</head>
+<body>
+<div><div class="brand">LIVER<em>A</em></div><div class="tag">Your life, your era.</div></div>
+<h1 id="h-title">계정으로 통합니다</h1>
+<p class="sub" id="h-sub">하나의 LIVERA 계정으로 세 서비스 — 자산관리 · 이력서 · 모아펫 — 을 이용합니다. 서비스마다 따로 가입하지 않습니다.</p>
+
+<div class="tabs" id="tabs">
+  <button type="button" id="tab-in" aria-pressed="true">로그인</button>
+  <button type="button" id="tab-up" aria-pressed="false">회원가입</button>
+</div>
+
+<div class="card">
+  <div id="form-in" class="hidden">
+    <form id="f-in">
+      <label>이메일</label>
+      <input type="email" id="in-email" autocomplete="email" required>
+      <label>비밀번호</label>
+      <input type="password" id="in-pw" autocomplete="current-password" required>
+      <button class="primary" type="submit" id="in-btn">로그인</button>
+      <p class="note">비밀번호를 잊으셨나요? 로그인 화면에서 가입한 이메일을 넣고 <a href="#" id="to-reset">재설정 링크</a>를 받으세요.</p>
+    </form>
+  </div>
+
+  <div id="form-up" class="hidden">
+    <form id="f-up">
+      <label>이름 (선택)</label>
+      <input type="text" id="up-name" autocomplete="nickname" placeholder="표시될 이름">
+      <label>이메일</label>
+      <input type="email" id="up-email" autocomplete="email" required>
+      <label>비밀번호 (8자 이상)</label>
+      <input type="password" id="up-pw" autocomplete="new-password" minlength="8" required>
+      <label>비밀번호 확인</label>
+      <input type="password" id="up-pw2" autocomplete="new-password" minlength="8" required>
+      <button class="primary" type="submit" id="up-btn">가입하기</button>
+      <p class="note">가입하면 확인 메일을 보냅니다. 메일의 링크를 누르면 계정이 활성화되고, 세 서비스에 바로 로그인된 상태로 연결됩니다.</p>
+    </form>
+  </div>
+
+  <div id="msg" class="msg" role="status"></div>
+</div>
+
+<div class="foot">LIVERA ACCOUNT — 계정의 원천은 이 페이지입니다</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+var SUPABASE_URL='https://rnyfvhttbqkuaixotloc.supabase.co';
+var SUPABASE_KEY='sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
+var sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+var $=function(id){return document.getElementById(id)};
+var msg=$('msg');
+function say(t,ok){msg.textContent=t;msg.className='msg '+(ok?'ok':'bad')}
+function nextPath(){
+  var raw=new URLSearchParams(location.search).get('next')||'/account.html';
+  if(raw.startsWith('/')&&!raw.startsWith('//')&&!raw.includes('\\'))return raw;
+  return '/account.html';
+}
+$('tab-in').onclick=function(){setMode('in')};
+$('tab-up').onclick=function(){setMode('up')};
+function setMode(m){
+  $('tab-in').setAttribute('aria-pressed',m==='in');
+  $('tab-up').setAttribute('aria-pressed',m==='up');
+  $('form-in').classList.toggle('hidden',m!=='in');
+  $('form-up').classList.toggle('hidden',m!=='up');
+  msg.className='msg';
+}
+$('to-reset').onclick=function(e){
+  e.preventDefault();
+  var em=$('in-email').value.trim();
+  if(!em.includes('@')){say('먼저 이메일을 입력한 뒤 눌러 주세요.',false);return}
+  sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+'/login.html?next='+encodeURIComponent(nextPath())})
+    .then(function(r){say(r.error?('발송 실패: '+r.error.message):'재설정 링크를 보냈습니다. 메일을 확인해 주세요.',!r.error)});
+};
+$('f-in').onsubmit=async function(e){
+  e.preventDefault();say('로그인 중…',true);
+  var r=await sb.auth.signInWithPassword({email:$('in-email').value.trim(),password:$('in-pw').value});
+  if(r.error){say('로그인 실패 — '+r.message,false);return}
+  location.replace(nextPath());
+};
+$('f-up').onsubmit=async function(e){
+  e.preventDefault();
+  if($('up-pw').value!==$('up-pw2').value){say('비밀번호가 일치하지 않습니다.',false);return}
+  say('가입 처리 중…',true);
+  var r=await sb.auth.signUp({
+    email:$('up-email').value.trim(),password:$('up-pw').value,
+    options:{data:{app:'livera',display_name:$('up-name').value.trim()||$('up-email').value.split('@')[0]},
+             emailRedirectTo:location.origin+'/login.html?next='+encodeURIComponent(nextPath())}
+  });
+  if(r.error){say('가입 실패 — '+r.message,false);return}
+  if(!r.data.session){say('확인 메일을 보냈습니다. 메일의 링크를 누른 뒤 로그인해 주세요.',true);setMode('in')}
+  else location.replace(nextPath());
+};
+(async function boot(){
+  var q=new URLSearchParams(location.search);
+  if(q.get('reset')==='1')say('새 비밀번호는 메일 링크 안내에 따라 설정한 뒤 로그인해 주세요.',true);
+  var s=await sb.auth.getSession();
+  if(s&&s.data&&s.data.session){location.replace(nextPath());return}   // 이미 로그인 → 곧장
+  if(q.get('mode')==='up')setMode('up');else setMode('in');
+})();
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
