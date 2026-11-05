@@ -43,6 +43,18 @@
       write(LS_SES, this.session);
     },
     clearSession() { this.session = null; try { localStorage.removeItem(LS_SES); } catch (e) {} },
+    /* [REENTRY] 탈퇴 후 7일간 재가입·로그인 잠금 확인 */
+    async reentryState(email) {
+      try {
+        const em = String(email || '').trim().toLowerCase();
+        if (!em) return { locked: false };
+        return await this.authFetch('/rest/v1/rpc/account_reentry_state', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ p_email: em })
+        }) || { locked: false };
+      } catch (e) { return { locked: false }; }
+    },
     async ensureToken() {
       if (!this.session) throw new Error('not_authenticated');
       if (this.session.expires_at && Date.now() < this.session.expires_at - 60000) return;
@@ -132,6 +144,15 @@
     },
 
     async buildAccount(id, email, name) {
+    try {
+      const st = await this.reentryState(email);
+      if (st && st.locked) {
+        this.clearSession();
+        const d = st.until ? new Date(st.until) : null;
+        const df = d && !isNaN(d) ? (d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0')) : '7일 후';
+        throw new Error('탈퇴 처리된 계정입니다. ' + df + '부터 다시 가입할 수 있습니다.');
+      }
+    } catch (e) { if (/탈퇴 처리된/.test(e && e.message)) throw e; }
       try { sessionStorage.removeItem('moapet.portalLoop'); } catch (e) {}
       let profile = null;
       try {

@@ -1903,6 +1903,10 @@ begin
   -- ② [통합·탈퇴] 계정은 하나 — 어느 서비스에서 탈퇴하든 세 서비스의 데이터를
   --    모두 지우고 auth 계정까지 삭제합니다.
   perform public.purge_account_services(who);
+    -- [REENTRY] 탈퇴 이메일 기록 — 7일간 재가입·로그인 잠금
+  insert into livfolio.account_deletions (email, user_id, deleted_at)
+  select lower(u.email), u.id, now() from auth.users u where u.id = auth.uid()
+  on conflict (email) do update set deleted_at = excluded.deleted_at, user_id = excluded.user_id;
   delete from auth.users where id = who;
   if not found then
     raise exception 'account not found';
@@ -3058,6 +3062,10 @@ begin
   -- [통합·탈퇴] 계정은 하나 — 어느 서비스에서 탈퇴하든 세 서비스의 데이터를
   --        모두 지우고 auth 계정까지 삭제합니다.
   perform public.purge_account_services(auth.uid());
+    -- [REENTRY] 탈퇴 이메일 기록 — 7일간 재가입·로그인 잠금
+  insert into livfolio.account_deletions (email, user_id, deleted_at)
+  select lower(u.email), u.id, now() from auth.users u where u.id = auth.uid()
+  on conflict (email) do update set deleted_at = excluded.deleted_at, user_id = excluded.user_id;
   delete from auth.users where id = auth.uid();
 end $$;
 
@@ -3138,3 +3146,36 @@ grant select on all tables in schema resume_archive to anon;
 grant usage, select on all sequences in schema resume_archive to authenticated;
 alter default privileges in schema resume_archive grant all on tables to anon, authenticated;
 alter default privileges in schema resume_archive grant all on sequences to authenticated;
+
+-- ============================================================
+-- [REENTRY] 재가입 잠금 — 탈퇴한 이메일은 7일간 재가입·로그인 불가
+-- ============================================================
+begin;
+create table if not exists livfolio.account_deletions (
+  email text primary key,
+  user_id uuid,
+  deleted_at timestamptz not null default now()
+);
+alter table livfolio.account_deletions enable row level security;
+
+create or replace function public.account_reentry_state(p_email text)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = livfolio, public
+as $$
+  select jsonb_build_object(
+    'locked', exists(
+      select 1 from livfolio.account_deletions d
+      where d.email = lower(p_email) and d.deleted_at > now() - interval '7 days'),
+    'until', (
+      select d.deleted_at + interval '7 days'
+      from livfolio.account_deletions d
+      where d.email = lower(p_email) and d.deleted_at > now() - interval '7 days'
+      limit 1)
+  );
+$$;
+revoke all on function public.account_reentry_state(text) from public;
+grant execute on function public.account_reentry_state(text) to anon, authenticated;
+commit;
