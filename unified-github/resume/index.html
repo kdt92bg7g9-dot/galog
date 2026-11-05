@@ -2644,8 +2644,8 @@ async function importResumeJSON(input) {
   if (!data || !Array.isArray(data.sections)) { toast("이력서 백업 파일이 아닙니다"); input.value = ""; return; }
   if (!confirm("현재 이력서를 모두 지우고 이 파일로 교체합니다. 계속할까요?")) { input.value = ""; return; }
   try {
-    const d1 = await sb.from("items").delete().eq("owner_id", me.id); if (d1.error) throw d1.error;
-    const d2 = await sb.from("sections").delete().eq("owner_id", me.id); if (d2.error) throw d2.error;
+    const d1 = await sb.from("items").delete().or("owner_id.is.null,owner_id.eq." + me.id); if (d1.error) throw d1.error;
+    const d2 = await sb.from("sections").delete().or("owner_id.is.null,owner_id.eq." + me.id); if (d2.error) throw d2.error;
     if (data.profile) {
       const pr = Object.assign({}, data.profile, { owner_id: me.id });
       delete pr.id;
@@ -2664,7 +2664,7 @@ async function importResumeJSON(input) {
       }).select("id").single();
       if (r.error) throw r.error;
       const rows = (sec.items || []).map(function (it, k) {
-        const p = cleanPayload(it); delete p.visible;
+        const p = cleanPayload(it); delete p.visible; ["id","owner_id","section_id","created_at","updated_at"].forEach(function (k2) { delete p[k2]; });
         return Object.assign(p, { section_id: r.data.id, position: k, owner_id: me.id });
       });
       if (rows.length) { const ri = await sb.from("items").insert(rows); if (ri.error) throw ri.error; }
@@ -2756,7 +2756,7 @@ function itemModal(secId, itemId) {
     ? '<div class="field"><label for="it-desc">본문</label><textarea id="it-desc" rows="7" placeholder="문단을 입력하세요">' + esc(it.description) + "</textarea></div>"
     : '<div class="field"><label for="it-title">제목</label><input class="input" id="it-title" value="' + esc(it.title) + '" placeholder="' + (sec.kind === "grid" ? "프로젝트 · 활동 이름" : "직무 · 전공") + '" /></div>' +
       '<div class="row row--2">' +
-        '<div class="field"><label for="it-org">회사 · 학교</label><input class="input" id="it-org" value="' + esc(it.org) + '" placeholder="쿼타랩 주식회사 · ○○대학교" /></div>' +
+        '<div class="field"><label for="it-org">회사 · 학교</label><input class="input" id="it-org" value="' + esc(it.org) + '" placeholder="예시: 쿼타랩 주식회사 · ○○대학교" /></div>' +
         '<div class="field"><label for="it-period">기간</label><input class="input" id="it-period" value="' + esc(it.period) + '" placeholder="2021.03 — 현재" /></div>' +
       "</div>" +
       '<div class="field"><label for="it-desc">설명</label><textarea id="it-desc" rows="4" placeholder="무엇을 했고 어떤 결과를 냈는지">' + esc(it.description) + "</textarea>" +
@@ -3964,7 +3964,7 @@ Object.assign(CHROME_EN, {
   "제목 아래 작은 설명": "Short description under the title",
   "경력, 학력, 활동, 자격증…": "Experience, education, activities…",
   "디자인 시스템, 리서치": "Design system, research",
-  "쿼타랩 주식회사 · ○○대학교": "Company · University",
+  "예시: 쿼타랩 주식회사 · ○○대학교": "e.g. Company · University",
   "줄바꿈으로 구분하면": "Separate with line breaks",
   "주요 성과 (한 줄에 하나씩)": "Highlights (one per line)",
   "주요 성과 (한 줄에 하나)": "Highlights (one per line)",

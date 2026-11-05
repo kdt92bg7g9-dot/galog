@@ -149,6 +149,7 @@ $('btn-del').onclick=async function(){
   <p class="sub">세 서비스(자산관리 · 이력서 · 모아펫)의 내 데이터를 JSON 한 파일로 내려받거나, 백업 파일로 한 번에 복원합니다. 복원하면 현재 데이터가 백업 시점 내용으로 교체됩니다.</p>
   <div class="row"><button id="btn-allexp">통합 백업 JSON 다운로드</button><label for="file-allimp" id="lbl-allimp">통합 백업 JSON 업로드 (복원)</label><input type="file" id="file-allimp" accept="application/json,.json" style="display:none"></div>
   <p id="allio-msg" style="font-size:12px;line-height:1.8;margin-top:10px;color:#8FE3B0;white-space:pre-wrap"></p>
+  <a id="allio-help" href="mailto:itsgibum@gmail.com" style="display:none;font-size:12px;line-height:1.8;margin-top:6px;color:#8FBFE3;text-decoration:underline">레쥬메 아카이브 항목 일부가 복원되지 않았습니다. 백업 파일은 보관해 주시고 관리팀에 문의 바랍니다 (itsgibum@gmail.com)</a>
 </div>
 <script>
 (function(){
@@ -184,6 +185,10 @@ $('btn-del').onclick=async function(){
       var d=(r.data&&r.data.detail)||{};
       var flat=function(o,pre,acc){Object.keys(o).forEach(function(k){var v=o[k];if(v&&typeof v==='object'&&!Array.isArray(v)&&('inserted' in v||'skipped' in v)){acc.push(pre+k+': '+(v.inserted||0)+'건 복원'+(v.skipped?(' · 건너뜀 '+v.skipped):''));}else if(v&&typeof v==='object'){flat(v,pre+k+'.',acc);}});return acc;};
       var lines=flat(d,'',[]);
+      var rf=lines.filter(function(L){return L.indexOf('resume_archive')===0&&/건너뜀 [1-9]/.test(L)});
+      var rl=lines.filter(function(L){return L.indexOf('resume_archive')===0});
+      var hp=document.getElementById('allio-help');
+      if(hp) hp.style.display=((rf.length||(!rl.length&&cnt(ra.sections)>0))?'inline':'none');
       m('복원 완료\n'+lines.join('\n'),true);
     }catch(e){m('복원 실패 — '+e.message,false);}
   };
