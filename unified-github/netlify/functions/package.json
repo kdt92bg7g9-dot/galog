@@ -1,0 +1,9 @@
+{
+  "name": "resume-archive-send-mail",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Netlify Function: SMTP mail notifications for info requests",
+  "dependencies": {
+    "nodemailer": "^6.9.13"
+  }
+}
