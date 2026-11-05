@@ -82,18 +82,36 @@ exports.handler = async (event) => {
   const configured = !!(process.env.SMTP_USER && process.env.SMTP_PASS);
 
   // 상태 점검 전용 (프런트의 "메일 설정 점검" 버튼이 GET 으로 호출)
+  // v65: 환경 변수 존재만 보지 않고, 실제 SMTP 로그인(verify)까지 검증해서
+  // "정상"이 곧 "발송 가능"을 의미하도록 바꿨습니다.
   if (event.httpMethod === "GET") {
-    return {
-      statusCode: configured ? 200 : 503,
-      headers: cors,
-      body: JSON.stringify({
-        ok: configured,
-        smtp: configured,
-        user: process.env.SMTP_USER ? String(process.env.SMTP_USER).replace(/^(.).*(@.*)$/, "$1***$2") : null,
-        admin_to: process.env.ADMIN_NOTIFY_TO ? String(process.env.ADMIN_NOTIFY_TO).split(",").map((x) => x.trim()).filter(Boolean).map((x) => x.replace(/^(.).*(@.*)$/, "$1***$2")).join(", ") : null,
-        error: configured ? undefined : "SMTP \ud658\uacbd \ubcc0\uc218(SMTP_USER\u00b7SMTP_PASS)\uac00 \uc124\uc815\ub418\uc9c0 \uc54a\uc558\uc2b5\ub2c8\ub2e4."
-      })
+    const info = {
+      ok: configured,
+      smtp: configured,
+      user: process.env.SMTP_USER ? String(process.env.SMTP_USER).replace(/^(.).*(@.*)$/, "$1***$2") : null,
+      admin_to: process.env.ADMIN_NOTIFY_TO ? String(process.env.ADMIN_NOTIFY_TO).split(",").map((x) => x.trim()).filter(Boolean).map((x) => x.replace(/^(.).*(@.*)$/, "$1***$2")).join(", ") : null
     };
+    if (!configured) {
+      info.error = "SMTP \ud658\uacbd \ubcc0\uc218(SMTP_USER\u00b7SMTP_PASS)\uac00 \uc124\uc815\ub418\uc9c0 \uc54a\uc558\uc2b5\ub2c8\ub2e4.";
+      return { statusCode: 503, headers: cors, body: JSON.stringify(info) };
+    }
+    try {
+      const t = nodemailer.createTransport({
+        host: HOST,
+        port: PORT,
+        secure: PORT === 465,
+        auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
+      });
+      await t.verify();
+      info.verified = true;
+      return { statusCode: 200, headers: cors, body: JSON.stringify(info) };
+    } catch (err) {
+      console.error("send-mail verify failed:", err && (err.message || err));
+      info.ok = false;
+      info.verified = false;
+      info.error = "SMTP \uc778\uc99d/\uc5f0\uacb0 \uc2e4\ud328: " + (err && err.message ? err.message : "unknown");
+      return { statusCode: 200, headers: cors, body: JSON.stringify(info) };
+    }
   }
 
   if (!configured) {
@@ -142,6 +160,7 @@ exports.handler = async (event) => {
     return { statusCode: 200, headers: cors, body: JSON.stringify({ ok: true }) };
   } catch (err) {
     console.error("send-mail error:", err && (err.stack || err.message || err));
-    return { statusCode: 500, headers: cors, body: JSON.stringify({ error: "\uba54\uc77c \ubc1c\uc1a1\uc5d0 \uc2e4\ud328\ud588\uc2b5\ub2c8\ub2e4." }) };
+    // v65: 실패 원인(예: 535 인증 오류)을 프런트 토스트까지 전달해서 진단이 바로 보이게 합니다.
+    return { statusCode: 500, headers: cors, body: JSON.stringify({ error: "\uba54\uc77c \ubc1c\uc1a1\uc5d0 \uc2e4\ud328\ud588\uc2b5\ub2c8\ub2e4. (" + ((err && err.message) || "SMTP \uc624\ub958") + ")" }) };
   }
 };

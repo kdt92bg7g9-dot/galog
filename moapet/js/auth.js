@@ -84,14 +84,25 @@
     /* ---------------- 부팅 ---------------- */
     async init() {
       if (!CLOUD) return { setup: true };
-      if (location.hash && /access_token=/.test(location.hash) && /type=recovery/.test(location.hash)) {
+      if (location.hash && /access_token=/.test(location.hash)) {
         const p = new URLSearchParams(location.hash.slice(1));
-        this.setSession({
-          access_token: p.get('access_token'), refresh_token: p.get('refresh_token'),
-          expires_in: Number(p.get('expires_in') || 3600)
-        });
-        history.replaceState(null, '', location.pathname + location.search);
-        return { recovery: true };
+        const type = p.get('type') || '';
+        // [MP] 회원가입 확인(type=signup)·재설정(type=recovery)·마법 링크 모두 처리 —
+        // 레쥬메/리브폴리오(supabase-js)처럼 이메일 링크 클릭 즉시 로그인됩니다.
+        if (type === 'recovery' || type === 'signup' || type === 'magiclink' || type === 'invite') {
+          this.setSession({
+            access_token: p.get('access_token'), refresh_token: p.get('refresh_token'),
+            expires_in: Number(p.get('expires_in') || 3600)
+          });
+          history.replaceState(null, '', location.pathname + location.search);
+          if (type === 'recovery') return { recovery: true };
+          try {
+            const user = await this.rest('/auth/v1/user');
+            if (user && (user.email_confirmed_at || user.confirmed_at)) return await this.buildAccount(user.id, user.email, user.user_metadata && user.user_metadata.display_name);
+            this.clearSession();
+            return null;
+          } catch (e) { this.clearSession(); }
+        }
       }
       const saved = read(LS_SES, null);
       if (!saved || !saved.access_token) {

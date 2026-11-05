@@ -1172,6 +1172,15 @@ textarea.input,.input--area{
 .btn--danger{background:#B4483A;border-color:#B4483A;color:#fff}
 .btn--danger:hover{background:#9E3D31;border-color:#9E3D31;color:#fff}
 .actions{gap:10px;align-items:stretch}
+
+/* ---------- v65: 관련 항목 박스 크기 통일 ---------- */
+.rel{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px;align-items:stretch}
+.rel__k{grid-column:1/-1;margin-right:0;align-self:center}
+.rel__a{display:flex;align-items:center;justify-content:center;text-align:center;width:100%;box-sizing:border-box;padding:6px 8px;line-height:1.45}
+.field{min-width:0}
+.field .input,.field input,.field select,.field textarea{max-width:100%;min-width:0}
+.actions{flex-wrap:wrap}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@300;400;500;600&family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -1256,14 +1265,18 @@ async function sendMail(templateId, params) {
    Netlify Functions 가 배포되지 않은 사이트(Drag & Drop 배포)에서는
    /.netlify/functions/send-mail 이 404 를 돌려줍니다. 그 경우를 명확히 구분합니다.
    상태값: "up"(정상) | "noconf"(함수는 있으나 SMTP 환경 변수 없음) | "nodep"(함수 미배포, 404) */
-let _mailFnState = null;
+let _mailFnState = null, _mailFnErr = "";
 async function mailFnStatus(force) {
   if (_mailFnState && !force) return _mailFnState;
   try {
     const r = await fetch("/.netlify/functions/send-mail", { method: "GET", cache: "no-store" });
     if (r.status === 404) _mailFnState = "nodep";
     else if (r.status === 503) _mailFnState = "noconf";
-    else if (r.ok) { let j = {}; try { j = await r.json(); } catch (e) {} _mailFnState = (j && j.smtp === false) ? "noconf" : "up"; }
+    else if (r.ok) {
+      let j = {}; try { j = await r.json(); } catch (e) {}
+      _mailFnErr = (j && j.error) || "";
+      _mailFnState = (j && j.verified === false) ? "authfail" : ((j && j.smtp === false) ? "noconf" : "up");
+    }
     else _mailFnState = "up";
   } catch (e) { _mailFnState = "nodep"; }
   return _mailFnState;
@@ -2124,10 +2137,10 @@ function localized(doc) {
   };
 }
 
-let REL_MAP = {}, REL_BACK = {};
+let REL_MAP = {}, REL_BACK = {}, REL_SEC = {};
 function buildRelMaps(secs) {
-  REL_MAP = {}; REL_BACK = {};
-  (secs || []).forEach((s) => (s.items || []).forEach((it) => { if (it && it.id) REL_MAP[it.id] = it; }));
+  REL_MAP = {}; REL_BACK = {}; REL_SEC = {};
+  (secs || []).forEach((s) => (s.items || []).forEach((it) => { if (it && it.id) { REL_MAP[it.id] = it; REL_SEC[it.id] = s; } }));
   (secs || []).forEach((s) => (s.items || []).forEach((it) => {
     (it.related || []).forEach((rid) => {
       if (REL_MAP[rid]) (REL_BACK[rid] = REL_BACK[rid] || []).push(it);
@@ -2138,15 +2151,20 @@ function relName(x) {
   return [x.org, x.role].filter(Boolean).join(" · ") || x.title || "항목";
 }
 function relBlock(it) {
-  const fwd = (it.related || []).map((id) => REL_MAP[id]).filter(Boolean).filter((x) => x.id !== it.id);
-  const back = (REL_BACK[it.id] || []).filter((x) => x.id !== it.id);
-  if (!fwd.length && !back.length) return "";
+  const seen = {};
+  const all = [];
+  (it.related || []).forEach((id) => { const x = REL_MAP[id]; if (x && x.id !== it.id && !seen[x.id]++) all.push(x); });
+  (REL_BACK[it.id] || []).forEach((x) => { if (x.id !== it.id && !seen[x.id]++) all.push(x); });
+  if (!all.length) return "";
+  const isCareer = (x) => REL_SEC[x.id] && REL_SEC[x.id].kind === "timeline";
+  const careers = all.filter(isCareer);
+  const portfolios = all.filter((x) => !isCareer(x));
   const row = (arr, label) => arr.length
     ? '<div class="rel"><span class="rel__k">' + label + "</span>" +
       arr.map((x) => '<a class="rel__a" href="#item-' + esc(x.id) + '">' + esc(relName(x)) + "</a>").join("") + "</div>"
     : "";
-  return row(fwd, LANG === "en" ? "Related experience" : "관련 경력") +
-         row(back, LANG === "en" ? "Related portfolio" : "관련 포트폴리오");
+  return row(careers, LANG === "en" ? "Related experience" : "관련 경력") +
+         row(portfolios, LANG === "en" ? "Related portfolio" : "관련 포트폴리오");
 }
 
 function hlList(arr) {
@@ -3253,6 +3271,8 @@ async function handleAction(act, el) {
         ? L("<p style=\"margin:0\">메일 서버(Netlify Function + SMTP)가 <b>정상</b>입니다. 알림 메일이 자동 발송됩니다.</p>", "<p style=\"margin:0\">The email server (Netlify Function + SMTP) is <b>working</b>. Notifications will be sent automatically.</p>")
         : st === "noconf"
         ? L("<p style=\"margin:0 0 10px\">함수는 배포되어 있지만 <b>SMTP 환경 변수가 없습니다.</b></p><p style=\"margin:0;font-size:12.5px;color:var(--ink2)\">Netlify 대시보드 ▸ Site configuration ▸ Environment variables 에 <b>SMTP_USER</b>(Gmail 주소)와 <b>SMTP_PASS</b>(Gmail 앱 비밀번호)를 추가한 뒤 <b>Deploys ▸ Trigger deploy ▸ Clear cache and deploy site</b> 를 실행하세요.</p>", "<p style=\"margin:0 0 10px\">The function is deployed, but <b>SMTP environment variables are missing.</b></p><p style=\"margin:0;font-size:12.5px;color:var(--ink2)\">Add <b>SMTP_USER</b> (Gmail address) and <b>SMTP_PASS</b> (Gmail app password) in Netlify ▸ Site configuration ▸ Environment variables, then run <b>Deploys ▸ Trigger deploy ▸ Clear cache and deploy site</b>.</p>")
+        : st === "authfail"
+        ? L('<p style="margin:0 0 10px">SMTP <b>\uc778\uc99d/\uc5f0\uacb0\uc5d0 \uc2e4\ud328\ud588\uc2b5\ub2c8\ub2e4.</b> \ud658\uacbd \ubcc0\uc218\ub294 \uc788\uc9c0\ub9cc \uc2e4\uc81c \ubc1c\uc1a1\uc774 \uc2e4\ud328\ud569\ub2c8\ub2e4.</p><p style="margin:0 0 10px;font-size:12.5px;color:var(--ink2)">' + esc(_mailFnErr || "SMTP \uc778\uc99d \uc624\ub958") + '</p><p style="margin:0;font-size:12.5px;color:var(--ink2)">Gmail \uc571 \ube44\ubc00\ubc88\ud638\uac00 \uc720\ud6a8\ud55c\uc9c0 \ud655\uc778\ud558\uc138\uc694(2\ub2e8\uacc4 \uc778\uc99d \u2192 app-passwords.google.com). \ubcc0\uacbd\ud588\ub2e4\uba74 Netlify \u25b8 Site configuration \u25b8 Environment variables \uc758 SMTP_PASS \ub97c \uac31\uc2e0\ud55c \ub4a4 Deploys \u25b8 Trigger deploy \u25b8 Clear cache and deploy site \ub97c \uc2e4\ud589\ud558\uc138\uc694.</p>', '<p style="margin:0 0 10px">SMTP <b>authentication/connection failed.</b> The variables exist, but actual sending fails.</p><p style="margin:0 0 10px;font-size:12.5px;color:var(--ink2)">' + esc(_mailFnErr || "SMTP auth error") + '</p><p style="margin:0;font-size:12.5px;color:var(--ink2)">Check the Gmail app password (2-step verification \u2192 app-passwords.google.com). If it changed, update SMTP_PASS in Netlify \u25b8 Environment variables and run Deploys \u25b8 Trigger deploy \u25b8 Clear cache and deploy site.</p>')
         : L("<p style=\"margin:0 0 10px\">메일 함수가 <b>배포되지 않았습니다(HTTP 404).</b></p><p style=\"margin:0 0 10px;font-size:12.5px;color:var(--ink2)\">Netlify Functions 는 <b>Drag &amp; Drop 배포에 포함되지 않습니다.</b> 사이트를 Git 저장소에 연결해 배포하거나, 터미널에서 <b>netlify deploy --build --prod</b> 로 배포해야 함수가 함께 올라갑니다.</p><p style=\"margin:0;font-size:12.5px;color:var(--muted)\">그때까지 알림은 ‘메일 앱으로 보내기’로 수동 발송할 수 있습니다.</p>", "<p style=\"margin:0 0 10px\">The email function is <b>not deployed (HTTP 404).</b></p><p style=\"margin:0 0 10px;font-size:12.5px;color:var(--ink2)\">Netlify Functions are <b>not included in drag-and-drop deploys.</b> Connect the site to a Git repository, or deploy with <b>netlify deploy --build --prod</b>, so the function is uploaded too.</p><p style=\"margin:0;font-size:12.5px;color:var(--muted)\">Until then, use ‘Open in mail app’ to notify manually.</p>");
       openModal(
         '<div class="modal__head"><h2>' + L("메일 설정 점검", "Email setup check") + '</h2><button class="xbtn" data-act="modal-close">×</button></div>' +
