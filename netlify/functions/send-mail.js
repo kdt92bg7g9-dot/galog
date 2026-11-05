@@ -136,10 +136,35 @@ exports.handler = async (event) => {
     //   ADMIN_NOTIFY_TO 가 설정되어 있으면 kind=admin 일 때 클라이언트가 보낸 to_email 을 무시하고
     //   서버 설정 주소로만 발송합니다(오픈 엔드포인트 악용 방지). 미설정 시 클라이언트 값 사용.
     let to = String(p.to_email || "").trim();
+
+    // [OWNER] 이력서 주인(관리자) 이메일 결정:
+    //   ① ADMIN_NOTIFY_TO (수동 지정, 최우선)
+    //   ② 열람 코드로 소유자 자동 조회 — SUPABASE_URL + SUPABASE_SERVICE_ROLE 필요
+    //   ③ SMTP_USER (서비스 프로바이더 계정, 최후 폴백)
+    let ownerMail = "";
+    const forceList = String(process.env.ADMIN_NOTIFY_TO || "").split(",").map((x) => x.trim()).filter(Boolean);
+    if (forceList.length) {
+      ownerMail = forceList[0];
+    } else if (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE) {
+      try {
+        const lk = String(p.code || "").trim();
+        const ah = { apikey: process.env.SUPABASE_SERVICE_ROLE, Authorization: "Bearer " + process.env.SUPABASE_SERVICE_ROLE };
+        if (lk) {
+          const cr = await fetch(process.env.SUPABASE_URL + "/rest/v1/access_codes?code=eq." + encodeURIComponent(lk) + "&select=owner_id", { headers: ah });
+          const cj = await cr.json();
+          const oid = Array.isArray(cj) && cj[0] && cj[0].owner_id;
+          if (oid) {
+            const ur = await fetch(process.env.SUPABASE_URL + "/auth/v1/admin/users/" + oid, { headers: ah });
+            if (ur.ok) { const ud = await ur.json(); ownerMail = String((ud && ud.email) || "").trim(); }
+          }
+        }
+      } catch (e) { console.error("owner lookup failed:", e && (e.message || e)); }
+    }
+    if (!ownerMail) ownerMail = String(process.env.SMTP_USER || "").trim();
+
     if (kind === "admin") {
-      const force = String(process.env.ADMIN_NOTIFY_TO || "").split(",").map((x) => x.trim()).filter(Boolean);
-      if (force.length) to = force[0];
-      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) to = String(process.env.SMTP_USER || "").trim();
+      // 열람자 화면은 로그인이 없어 수신자가 비므로, 이력서 주인에게 발송한다
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) to = ownerMail;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) {
       return { statusCode: 400, headers: cors, body: JSON.stringify({ error: "\uc218\uc2e0\uc790 \uc774\uba54\uc77c\uc774 \uc62c\ubc14\ub974\uc9c0 \uc54a\uc2b5\ub2c8\ub2e4." }) };
@@ -160,10 +185,14 @@ exports.handler = async (event) => {
     const reqMail = String(p.requester_email || "").trim();
     const replyTo = kind === "admin" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(reqMail) ? reqMail : undefined;
 
-    // [BCC] 모든 발송 메일을 관리자 주소(ADMIN_NOTIFY_TO, 없으면 SMTP_USER)에 숨은참조로도 발송 —
-    // 요청 접수·접수 확인·보완 완료 어느 메일이든 관리자 사서함에 사본이 남습니다.
-    const adminBcc = (String(process.env.ADMIN_NOTIFY_TO || "").split(",").map((x) => x.trim()).filter(Boolean)[0]) || String(process.env.SMTP_USER || "").trim();
-    const bccList = adminBcc && adminBcc.toLowerCase() !== String(to).toLowerCase() ? [adminBcc] : undefined;
+    // [BCC] 요청자 + 이력서 주인(관리자)에게 숨은참조 사본 발송 — 수신자 본인과 중복되는 주소는 제외
+    const bccSet = [];
+    const seen = new Set([String(to).toLowerCase()]);
+    [reqMail, ownerMail].forEach((m) => {
+      const v = String(m || "").trim();
+      if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) && !seen.has(v.toLowerCase())) { bccSet.push(v); seen.add(v.toLowerCase()); }
+    });
+    const bccList = bccSet.length ? bccSet : undefined;
 
     await transporter.sendMail({
       from: fromName + " <" + process.env.SMTP_USER + ">",

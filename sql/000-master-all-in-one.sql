@@ -1907,7 +1907,7 @@ begin
   -- ② [통합·탈퇴] 계정은 하나 — 어느 서비스에서 탈퇴하든 세 서비스의 데이터를
   --    모두 지우고 auth 계정까지 삭제합니다.
   perform public.purge_account_services(who);
-    perform livfolio.hard_delete_auth_user(who);
+    perform public.hard_delete_auth_user(who);
   if not found then
     raise exception 'account not found';
   end if;
@@ -3066,7 +3066,7 @@ begin
   -- [통합·탈퇴] 계정은 하나 — 어느 서비스에서 탈퇴하든 세 서비스의 데이터를
   --        모두 지우고 auth 계정까지 삭제합니다.
   perform public.purge_account_services(auth.uid());
-    perform livfolio.hard_delete_auth_user(auth.uid());
+    perform public.hard_delete_auth_user(auth.uid());
 end $$;
 
 create or replace view moapet.vax_due as
@@ -3212,7 +3212,7 @@ create trigger trg_block_reentry
 -- [REENTRY v3] 탈퇴 기록 확정 — 삭제와 별개 호출로 먼저 확정한다
 -- ============================================================
 begin;
-create or replace function livfolio.record_my_deletion()
+create or replace function public.record_my_deletion()
 returns jsonb
 language plpgsql
 security definer
@@ -3230,6 +3230,6 @@ begin
   on conflict (email) do update set deleted_at = excluded.deleted_at, user_id = excluded.user_id;
   return jsonb_build_object('ok', true, 'email', em, 'until', now() + interval '7 days');
 end $$;
-revoke all on function livfolio.record_my_deletion() from public;
-grant execute on function livfolio.record_my_deletion() to authenticated;
+revoke all on function public.record_my_deletion() from public;
+grant execute on function public.record_my_deletion() to authenticated;
 commit;
