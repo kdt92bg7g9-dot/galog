@@ -2573,7 +2573,8 @@ async function importResumeJSON(input) {
       }).select("id").single();
       if (r.error) throw r.error;
       const rows = (sec.items || []).map(function (it, k) {
-        return Object.assign(cleanPayload(it), { section_id: r.data.id, position: k, owner_id: me.id });
+        const p = cleanPayload(it); delete p.visible;
+        return Object.assign(p, { section_id: r.data.id, position: k, owner_id: me.id });
       });
       if (rows.length) { const ri = await sb.from("items").insert(rows); if (ri.error) throw ri.error; }
     }
