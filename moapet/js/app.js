@@ -721,8 +721,8 @@ function logSheet(preset) {
         </div>
       </div>
       <div class="field">
-        <label>시간</label>
-        <input class="input" type="time" id="ql-time" value="${edit ? hhmm(new Date(edit.ts)) : hhmm()}" style="font-family:var(--mono)">
+        <label>날짜 · 시간</label>
+        <input class="input" type="datetime-local" id="ql-time" value="${edit ? dtLocal(new Date(edit.ts)) : dtLocal(new Date())}" style="font-family:var(--mono)">
       </div>
     </div>
 
@@ -763,6 +763,8 @@ function humanError(m) {
   return '연결에 실패했습니다';
 }
 
+function dtLocal(d){const p=function(n){return String(n).padStart(2,'0')};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes());}
+
 function saveLogFromSheet() {
   const name = ($('#ql-name').value || '').trim();
   if (!name) { toast('무엇을 먹였는지 먼저 적어주세요'); $('#ql-name').focus(); return; }
@@ -774,8 +776,11 @@ function saveLogFromSheet() {
   const note = ($('#ql-note') ? $('#ql-note').value : '').trim();
   const reaction = $$('.rchip.on').map(b => b.dataset.v).filter(r => r !== '없음');
   const reactionFinal = reaction.length ? reaction : ($('.rchip.on') ? ['없음'] : []);
-  const time = ($('#ql-time').value || hhmm()).split(':').map(Number);
-  const d = new Date(); d.setHours(time[0] || 0, time[1] || 0, 0, 0);
+  const tv = ($('#ql-time').value || '').trim();
+  let d;
+  const dm = tv.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+  if (dm) d = new Date(+dm[1], +dm[2] - 1, +dm[3], +dm[4], +dm[5], 0, 0);
+  else { const t2 = hhmm().split(':').map(Number); d = new Date(); d.setHours(t2[0] || 0, t2[1] || 0, 0, 0); }
   const an = analyzeIngredients(ingredients || name);
   const risk = ingredients ? an.pct : Math.round(an.pct * 0.9);
   const editId = $('#ql-edit').value;
