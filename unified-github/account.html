@@ -172,13 +172,19 @@ $('btn-del').onclick=async function(){
     var file=this.files&&this.files[0];if(!file)return;
     var obj=null;try{obj=JSON.parse(await file.text())}catch(e){m('JSON 형식이 아닙니다.',false);return}
     if(!obj||obj.app!=='livera-integrated'){m('통합 백업 파일이 아닙니다.',false);this.value='';return}
+    var cnt=function(x){return Array.isArray(x)?x.length:0};
+    var ra=obj.resume_archive||{};
+    var summary='파일 내용 — 리브폴리오 '+cnt((obj.livfolio||{}).assets)+'자산 · 모아펫 '+cnt((obj.moapet||{}).pets)+'반려동물 · 레쥬메 섹션 '+cnt(ra.sections)+'개/항목 '+cnt(ra.items)+'개';
+    if(!cnt(ra.sections)&&!cnt(ra.items)){m(summary+'\n⚠ 이 파일에는 레쥬메 데이터가 없습니다. v7 SQL 실행 후 새로 백업을 받아 다시 시도해 주세요.',false);this.value='';return}
+    m(summary,false);
     if(!confirm('현재 세 서비스의 데이터를 백업 파일 내용으로 교체합니다. 계속할까요?')){this.value='';return}
     m('복원 중… 데이터 양에 따라 시간이 걸릴 수 있습니다.',true);
     try{
       var r=await sb.rpc('import_all_my_data',{p_json:obj});
       if(r.error){m('복원 실패 — '+r.error.message,false);return}
       var d=(r.data&&r.data.detail)||{};
-      var lines=[];Object.keys(d).forEach(function(k){lines.push(k+': '+(d[k].inserted||0)+'건 복원'+(d[k].skipped?('(건너뜀 '+d[k].skipped+')'):''))});
+      var flat=function(o,pre,acc){Object.keys(o).forEach(function(k){var v=o[k];if(v&&typeof v==='object'&&!Array.isArray(v)&&('inserted' in v||'skipped' in v)){acc.push(pre+k+': '+(v.inserted||0)+'건 복원'+(v.skipped?(' · 건너뜀 '+v.skipped):''));}else if(v&&typeof v==='object'){flat(v,pre+k+'.',acc);}});return acc;};
+      var lines=flat(d,'',[]);
       m('복원 완료\n'+lines.join('\n'),true);
     }catch(e){m('복원 실패 — '+e.message,false);}
   };
