@@ -1970,6 +1970,7 @@ function viewProfile() {
         <div class="kv"><span class="k">커뮤니티 글</span><span class="v">${S.posts.length}건</span></div>
         <div style="display:flex;flex-direction:column;gap:6px;margin-top:12px">
           <button class="btn btn-line btn-sm btn-block" data-act="export">JSON으로 내보내기</button>
+        <button class="btn btn-line btn-sm btn-block" data-act="sync-upload" style="margin-top:8px">JSON 불러오기 (덮어쓰기)</button>
           <button class="btn btn-line btn-sm btn-block" data-act="replay-onboarding">가입 화면 다시 보기</button>
           <div style="padding:14px 0;border-bottom:1px solid var(--line)">
           <div class="eyebrow">Account</div>
