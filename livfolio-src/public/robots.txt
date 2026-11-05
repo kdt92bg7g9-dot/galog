@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /disposals/
+Disallow: /assets/
+Disallow: /settings/
+Disallow: /login/
+Disallow: /reset/
+
+Sitemap: /sitemap.xml

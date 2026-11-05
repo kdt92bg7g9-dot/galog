@@ -1,0 +1,1 @@
+const fs=require('fs');for(const path of ['supabase/migrations/202610310002_autosave.sql','supabase/SQL_EDITOR_v1.7_AUTOSAVE.sql']){let s=fs.readFileSync(path,'utf8');s=s.replace("op->>'change_id));","op->>'change_id'));\n");fs.writeFileSync(path,s);}

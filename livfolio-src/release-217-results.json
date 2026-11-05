@@ -1,0 +1,27 @@
+{
+  "detailPageOverflow": 0,
+  "detailOffscreen": [],
+  "dateCentering": {
+    "boxHeight": 44,
+    "textOffset": 0,
+    "inputInBox": true,
+    "text": "2026. 11. 2."
+  },
+  "dateInsideBox": {
+    "inside": true,
+    "elTop": 1409,
+    "gridTop": 1321
+  },
+  "noteInDraft": false,
+  "settingsOverflow": 0,
+  "settingsOffscreen": [],
+  "inviteButton": {
+    "right": 342,
+    "cardRight": 359,
+    "viewport": 375,
+    "insideCard": true,
+    "insideViewport": true
+  },
+  "logoHref": "http://127.0.0.1:42729/",
+  "errors": []
+}

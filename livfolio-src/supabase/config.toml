@@ -1,0 +1,5 @@
+project_id = "assetly"
+
+[functions.delete-account]
+verify_jwt = false
+# 함수 내부에서 Auth 서버 검증 + 현재 비밀번호 재인증 + 명시적 삭제 확인을 수행합니다.

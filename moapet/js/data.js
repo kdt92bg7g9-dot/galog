@@ -1,0 +1,285 @@
+/* 모아펫 · 정적 데이터 (종·품종·알러전 사전·시드)
+   데이터만 수정하면 앱 전체 기준이 바뀝니다. */
+
+/* =========================================================
+   모아펫 — 반려동물 종합 케어 다이어리 (prototype)
+   Single-file app. All state in localStorage.
+   ========================================================= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const dkey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const hhmm = (d = new Date()) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const uid = () => Math.random().toString(36).slice(2, 9);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const daysAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return d; };
+const DOW = ['일', '월', '화', '수', '목', '금', '토'];
+const fmtDate = (d) => `${d.getMonth() + 1}월 ${d.getDate()}일`;
+const rel = (iso) => {
+  const diff = (Date.now() - new Date(iso).getTime()) / 60000;
+  if (diff < 1) return '방금';
+  if (diff < 60) return Math.round(diff) + '분 전';
+  if (diff < 1440) return Math.round(diff / 60) + '시간 전';
+  return Math.round(diff / 1440) + '일 전';
+};
+
+/* ---------------- species ---------------- */
+const ICON = {
+  dog: `<svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 11.2a4 4 0 0 1 8 0v2.9a4 4 0 0 1-8 0z"/><path d="M8 10.6C6.2 9.5 4.6 10.7 4.9 12.9c.2 1.6 1.5 2.8 2.9 2.3"/><path d="M16 10.6c1.8-1.1 3.4.1 3.1 2.3-.2 1.6-1.5 2.8-2.9 2.3"/><path d="M10.9 14.2h2.2"/></svg>`,
+  cat: `<svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.6" r="5.1"/><path d="M8.5 10.4 7.2 5.4l4 2.5"/><path d="M15.5 10.4l1.3-5-4 2.5"/><path d="M10.2 13.4h.01M13.8 13.4h.01"/><path d="M11.2 15.9h1.6"/></svg>`,
+  bird: `<svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11.6" cy="10" r="4.3"/><path d="M15.9 9.2 20 10.7l-3.9 1.7"/><path d="M10.2 14.1v3.4M13.2 14.1v3.4"/><path d="M9.1 17.5h1.4M12.1 17.5h1.4"/><path d="M10.2 9.7h.01"/></svg>`,
+  rabbit: `<svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="15.2" rx="4.5" ry="4.6"/><path d="M9.7 11C8.9 7.7 9.3 5.1 10.3 5.1s1.4 2.6 1.2 5.7"/><path d="M14.3 11c.8-3.3.4-5.9-.6-5.9s-1.4 2.6-1.2 5.7"/><path d="M11.2 15.4h1.6"/></svg>`,
+  hamster: `<svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14.2a6 6 0 0 1 12 0c0 3.1-2.7 4.9-6 4.9s-6-1.8-6-4.9z"/><circle cx="8.2" cy="7.6" r="1.7"/><circle cx="15.8" cy="7.6" r="1.7"/><path d="M9.7 12.4h.01M14.3 12.4h.01"/><path d="M11.2 15.2h1.6"/><path d="M4.4 15.6 5.7 14M19.6 15.6 18.3 14"/></svg>`,
+  reptile: `<svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="11.6" cy="13" rx="5.2" ry="2.7"/><circle cx="17.9" cy="11.9" r="1.8"/><path d="M6.6 13.8 3.9 16.2M10 15.4 9 18.2M13.6 15.4l1 2.8"/><path d="M18.3 11.3h.01"/></svg>`,
+  fish: `<svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="9.6" cy="12" rx="5.6" ry="3.9"/><path d="M15.2 12 20 8.8v6.4L15.2 12z"/><path d="M7.4 11.2h.01"/><path d="M8.6 9.4c1 1.7 1 3.5 0 5.2"/></svg>`,
+  other: `<svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="15" r="3.1"/><circle cx="7.5" cy="10.6" r="1.5"/><circle cx="10.6" cy="8.6" r="1.5"/><circle cx="13.6" cy="8.6" r="1.5"/><circle cx="16.6" cy="10.6" r="1.5"/></svg>`
+};
+
+const SPECIES = {
+  dog: {
+    label: '강아지', en: 'DOG',
+    breeds: ['말티즈', '푸들', '포메라니안', '꼬뚱 드 툴레아', '비숑 프리제', '시츄', '요크셔테리어', '웰시코기', '골든리트리버', '진돗개', '프렌치 불독', '시바견', '비글', '닥스훈트', '믹스견'],
+    members: ['닭고기', '소고기', '유제품', '밀', '옥수수', '대두', '계란', '양고기', '생선', '땅콩'],
+    care: [
+      { k: 'walk', label: '산책 다녀오기', hint: '20분' },
+      { k: 'water', label: '물그릇 세척·교체', hint: '1일 1회' },
+      { k: 'stool', label: '배변 상태 확인', hint: '오늘' },
+      { k: 'skin', label: '피부·귀 상태 확인', hint: '가려움 체크' }
+    ],
+    careNote: '산책은 급여 30분 후가 소화에 좋습니다.'
+  },
+  cat: {
+    label: '고양이', en: 'CAT',
+    breeds: ['코리안 숏헤어', '러시안 블루', '페르시안', '스코티시 폴드', '먼치킨', '벵갈', '믹스'],
+    members: ['닭고기', '생선', '유제품', '소고기', '밀', '옥수수', '계란', '대두', '갑각류'],
+    care: [
+      { k: 'litter', label: '화장실 정리·배변 확인', hint: '2회' },
+      { k: 'water', label: '물그릇 세척·교체', hint: '1일 1회' },
+      { k: 'play', label: '놀이 10분', hint: '활동량' },
+      { k: 'groom', label: '그루밍·털 상태', hint: '헤어볼' }
+    ],
+    careNote: '고양이는 물 섭취가 적어 습식 비중을 함께 보세요.'
+  },
+  bird: {
+    label: '조류', en: 'BIRD',
+    breeds: ['앵무새', '코뉴어', '호금조', '금강앵무', '모란앵무', '카나리아', '직접 입력'],
+    members: ['씨앗·곡물', '견과류', '계란', '유제품', '과일', '닭고기', '첨가물'],
+    care: [
+      { k: 'cage', label: '케이지 청소', hint: '1일 1회' },
+      { k: 'feather', label: '깃털 상태 확인', hint: '자해·탈모' },
+      { k: 'bath', label: '목욕·분무', hint: '주 2회' },
+      { k: 'voice', label: '발성·활동량', hint: '컨디션' }
+    ],
+    careNote: '아보카도·초콜릿·양파는 조류에게 독성입니다.'
+  },
+  rabbit: {
+    label: '토끼', en: 'RABBIT',
+    breeds: ['네덜란드 드워프', '라이언헤드', '미니 렉스', '앙고라', '믹스'],
+    members: ['건초(알팔파)', '건초(티모시)', '곡물', '과일', '채소', '유제품', '첨가물'],
+    care: [
+      { k: 'hay', label: '건초 보충', hint: '무제한' },
+      { k: 'poop', label: '배변 구슬 확인', hint: '크기·수' },
+      { k: 'teeth', label: '치아·이빨 길이', hint: '주 1회' },
+      { k: 'water', label: '물그릇 교체', hint: '1일 1회' }
+    ],
+    careNote: '건초는 하루 체적의 70% 이상이 이상적입니다.'
+  },
+  hamster: {
+    label: '햄스터', en: 'HAMSTER',
+    breeds: ['시리아', '드워프', '로보로브스키', '중국햄스터', '믹스'],
+    members: ['씨앗·곡물', '견과류', '채소', '과일', '계란', '유제품', '첨가물'],
+    care: [
+      { k: 'wheel', label: '쳇바퀴 활동 확인', hint: '야행성' },
+      { k: 'pouch', label: '볼주머니 상태', hint: '부종 체크' },
+      { k: 'bedding', label: '베딩 교체', hint: '주 1회' },
+      { k: 'teeth', label: '앞니 길이', hint: '주 1회' }
+    ],
+    careNote: '볼주머니에 음식을 오래 보관하면 부패할 수 있습니다.'
+  },
+  reptile: {
+    label: '파충류', en: 'REPTILE',
+    breeds: ['레오파드 게코', '크레스티드 게코', '비어디 드래곤', '볼파이톤', '거북', '직접 입력'],
+    members: ['곤충(귀뚜라미)', '생먹이', '채소', '과일', '유제품', '첨가물'],
+    care: [
+      { k: 'temp', label: '온도·습도 기록', hint: '아침/저녁' },
+      { k: 'shed', label: '탈피 상태', hint: '주 1회' },
+      { k: 'feed', label: '급여 후 소화 확인', hint: '48시간' },
+      { k: 'clean', label: '사육장 청소', hint: '주 1회' }
+    ],
+    careNote: '종마다 적정 온도가 달라 반드시 종별 기준을 확인하세요.'
+  },
+  fish: {
+    label: '물고기', en: 'FISH',
+    breeds: ['구피', '베타', '금붕어', '네온테트라', '코리도라스', '직접 입력'],
+    members: ['어분', '새우·갑각류', '곡물', '첨가물'],
+    care: [
+      { k: 'water', label: '수온 확인', hint: '1일 2회' },
+      { k: 'change', label: '부분 환수', hint: '주 1회' },
+      { k: 'feed', label: '잔여 사료 제거', hint: '급여 후' },
+      { k: 'check', label: '유영·지느러미 상태', hint: '컨디션' }
+    ],
+    careNote: '과잉 급여는 수질 악화의 가장 큰 원인입니다.'
+  },
+  other: {
+    label: '직접 입력', en: 'OTHER',
+    breeds: [],
+    members: ['닭고기', '소고기', '유제품', '곡물', '계란', '생선', '첨가물'],
+    care: [
+      { k: 'feed', label: '급여 기록', hint: '1일 1회' },
+      { k: 'water', label: '물 교체', hint: '1일 1회' },
+      { k: 'state', label: '컨디션 확인', hint: '활동량' }
+    ],
+    careNote: ''
+  }
+};
+
+/* ---------------- allergen dictionary ---------------- */
+/* risk = 해당 성분 자체의 알러지 유발 기저 위험도(0-100) */
+const ALLERGENS = {
+  chicken: { label: '닭고기', group: '단백질', risk: 95, keys: ['닭고기', '가수분해닭', '닭간', '닭지방', '닭연골', '닭뼈', '계육', '치킨', 'chicken', '닭'] },
+  beef: { label: '소고기', group: '단백질', risk: 92, keys: ['소고기', '쇠고기', '우육', '비프', '가수분해소', '소간', 'beef'] },
+  lamb: { label: '양고기', group: '단백질', risk: 88, keys: ['양고기', '양육', '램', 'lamb'] },
+  duck: { label: '오리고기', group: '단백질', risk: 84, keys: ['오리고기', '오리지방', '오리', 'duck'] },
+  turkey: { label: '칠면조', group: '단백질', risk: 83, keys: ['칠면조', '터키', 'turkey'] },
+  fish: { label: '생선·어류', group: '단백질', risk: 90, keys: ['연어', '참치', '명태', '대구', '어유', '어분', '어류', '생선', '고등어', '멸치', '폴락', '청어', 'salmon', 'tuna', 'fish'] },
+  egg: { label: '계란', group: '단백질', risk: 88, keys: ['계란', '난백', '난황', '알부민', 'egg'] },
+  dairy: { label: '유제품', group: '단백질', risk: 86, keys: ['우유', '유청', '카제인', '치즈', '버터', '탈지분유', '전지분유', '유당', '요구르트', 'milk', 'cheese', 'whey', 'casein'] },
+  shellfish: { label: '갑각류', group: '단백질', risk: 88, keys: ['새우', '꽃게', '홍게', '게살', '갑각', '크릴', 'shrimp', 'crab', 'krill'] },
+  wheat: { label: '밀·글루텐', group: '곡물', risk: 82, keys: ['밀가루', '소맥', '글루텐', '밀기울', '듀럼', 'wheat', 'gluten', '밀'] },
+  corn: { label: '옥수수', group: '곡물', risk: 77, keys: ['옥수수전분', '옥수수글루텐', '옥수수', '콘', 'corn', 'maize'] },
+  soybean: { label: '대두·콩', group: '곡물', risk: 80, keys: ['대두유', '대두박', '대두', '콩', '소이', 'soy', 'soya', 'soybean'] },
+  rice: { label: '쌀', group: '곡물', risk: 62, keys: ['현미', '백미', '쌀겨', '쌀', 'rice'] },
+  potato: { label: '감자', group: '곡물', risk: 58, keys: ['감자', 'potato'] },
+  peanut: { label: '땅콩·견과', group: '기타', risk: 86, keys: ['땅콩', '피칸', '호두', '아몬드', '캐슈', '견과', '피넛', 'peanut', 'pecan', 'walnut', 'almond'] },
+  beet: { label: '비트펄프', group: '기타', risk: 40, keys: ['비트', '사탕무', 'beet'] },
+  yeast: { label: '효모', group: '기타', risk: 46, keys: ['효모', '이스트', 'yeast'] },
+  additive: { label: '인공 첨가물', group: '첨가물', risk: 54, keys: ['착색', '색소', '보존료', '산화방지', '합성향', '에톡시퀸', '프로필렌글리콜', '글루타민산'] },
+  flavor: { label: '착향료', group: '첨가물', risk: 34, keys: ['착향료', '향료', 'flavor'] }
+};
+
+/* 교차 반응: 보유 알러지 -> {성분키: 계수} */
+const CROSS = {
+  chicken: { turkey: 0.55, duck: 0.28, egg: 0.22 },
+  beef: { dairy: 0.42, lamb: 0.28 },
+  dairy: { beef: 0.42 },
+  fish: { shellfish: 0.22 },
+  wheat: { corn: 0.18 },
+  peanut: { soybean: 0.2 },
+  egg: { chicken: 0.25 },
+  lamb: { beef: 0.3 },
+  salmon: { fish: 0.5 }
+};
+
+const MEMBER_KEY = {
+  '닭고기': 'chicken', '소고기': 'beef', '양고기': 'lamb', '오리고기': 'duck',
+  '생선': 'fish', '계란': 'egg', '유제품': 'dairy', '갑각류': 'shellfish',
+  '밀': 'wheat', '옥수수': 'corn', '대두': 'soybean', '쌀': 'rice',
+  '땅콩': 'peanut', '땅콩·견과': 'peanut', '견과류': 'peanut', '곡물': 'wheat',
+  '씨앗·곡물': 'wheat', '건초(알팔파)': 'wheat', '건초(티모시)': 'wheat',
+  '채소': 'beet', '과일': 'beet', '첨가물': 'additive', '인공첨가물': 'additive',
+  '생선·어류': 'fish', '소고기·유제품': 'beef', '어분': 'fish', '새우·갑각류': 'shellfish',
+  '곤충(귀뚜라미)': 'chicken', '생먹이': 'chicken'
+};
+
+/* ---------------- plan fields ---------------- */
+const PLAN_FIELDS = [
+  { k: 'mealsPerDay', label: '하루 급여 횟수', unit: '회', better: 'up', step: 1 },
+  { k: 'portionG', label: '1회 급여량', unit: 'g', better: 'flat', step: 5 },
+  { k: 'treatPct', label: '간식 비중', unit: '%', better: 'down', step: 1 },
+  { k: 'proteinCount', label: '단백질원 종류', unit: '종', better: 'down', step: 1 },
+  { k: 'exposureWeek', label: '알러지 노출', unit: '회/주', better: 'down', step: 1 },
+  { k: 'observeDays', label: '관찰 기간', unit: '일', better: 'up', step: 1 }
+];
+
+/* ---------------- seed ---------------- */
+function seed() {
+  const now = new Date();
+  const iso = (h, m = 0, ago = 0) => { const d = new Date(now); d.setDate(d.getDate() - ago); d.setHours(h, m, 0, 0); return d.toISOString(); };
+  const d = daysAgo;
+  const logs = [
+    { id: uid(), ts: iso(7, 40, 0), type: '사료', name: '하이포알러제닉 독', brand: '로얄캐닌', amount: 42, unit: 'g', ingredients: '쌀,가수분해깃털단백질,동물성지방,비트펄프,미네랄,어유', reaction: [], note: '', risk: 6 },
+    { id: uid(), ts: iso(12, 20, 0), type: '간식', name: '오리 목뼈', brand: '네추럴코어', amount: 1, unit: '개', ingredients: '오리고기,오리연골', reaction: [], note: '', risk: 4 },
+    { id: uid(), ts: iso(8, 10, 1), type: '사료', name: '하이포알러제닉 독', brand: '로얄캐닌', amount: 45, unit: 'g', ingredients: '쌀,가수분해깃털단백질,동물성지방,비트펄프,미네랄,어유', reaction: [], note: '', risk: 6 },
+    { id: uid(), ts: iso(19, 30, 1), type: '간식', name: '닭가슴살 육포', brand: '바우와우', amount: 2, unit: '개', ingredients: '닭가슴살', reaction: ['가려움'], note: '저녁 산책 후 발바닥을 계속 핥음', risk: 82 },
+    { id: uid(), ts: iso(8, 5, 2), type: '사료', name: '하이포알러제닉 독', brand: '로얄캐닌', amount: 45, unit: 'g', ingredients: '쌀,가수분해깃털단백질,동물성지방,비트펄프,미네랄,어유', reaction: [], note: '', risk: 6 },
+    { id: uid(), ts: iso(18, 45, 2), type: '수제', name: '닭가슴살 + 현미', brand: '직접 조리', amount: 60, unit: 'g', ingredients: '닭가슴살,현미,당근', reaction: ['가려움', '발진'], note: '귀 뒤쪽 발진 발견', risk: 88 },
+    { id: uid(), ts: iso(8, 0, 3), type: '사료', name: '하이포알러제닉 독', brand: '로얄캐닌', amount: 45, unit: 'g', ingredients: '쌀,가수분해깃털단백질,동물성지방,비트펄프,미네랄,어유', reaction: [], note: '', risk: 6 },
+    { id: uid(), ts: iso(12, 30, 3), type: '간식', name: '오리 목뼈', brand: '네추럴코어', amount: 1, unit: '개', ingredients: '오리고기,오리연골', reaction: [], note: '', risk: 4 },
+    { id: uid(), ts: iso(19, 10, 3), type: '간식', name: '연어 트릿', brand: '피쉬4독', amount: 3, unit: '개', ingredients: '연어,감자,글리세린', reaction: [], note: '', risk: 12 },
+    { id: uid(), ts: iso(8, 15, 4), type: '사료', name: '하이포알러제닉 독', brand: '로얄캐닌', amount: 45, unit: 'g', ingredients: '쌀,가수분해깃털단백질,동물성지방,비트펄프,미네랄,어유', reaction: [], note: '', risk: 6 },
+    { id: uid(), ts: iso(18, 20, 4), type: '습식', name: '오리 파테', brand: '네추럴코어', amount: 40, unit: 'g', ingredients: '오리고기,오리간,물,전분', reaction: [], note: '', risk: 5 },
+    { id: uid(), ts: iso(8, 0, 5), type: '사료', name: '하이포알러제닉 독', brand: '로얄캐닌', amount: 45, unit: 'g', ingredients: '쌀,가수분해깃털단백질,동물성지방,비트펄프,미네랄,어유', reaction: [], note: '', risk: 6 },
+    { id: uid(), ts: iso(13, 0, 5), type: '간식', name: '치즈 큐브', brand: '독&델리', amount: 2, unit: '개', ingredients: '우유,치즈,밀가루', reaction: [], note: '', risk: 64 },
+    { id: uid(), ts: iso(8, 20, 6), type: '사료', name: '하이포알러제닉 독', brand: '로얄캐닌', amount: 45, unit: 'g', ingredients: '쌀,가수분해깃털단백질,동물성지방,비트펄프,미네랄,어유', reaction: [], note: '', risk: 6 },
+    { id: uid(), ts: iso(21, 0, 6), type: '영양제', name: '오메가3', brand: '펫메디', amount: 1, unit: '캡슐', ingredients: '어유,비타민E', reaction: [], note: '', risk: 8 }
+  ];
+
+  const posts = [
+    {
+      id: 'p1', author: '몽치보호자', petName: '몽치', species: 'dog', mine: true,
+      ts: new Date(Date.now() - 3 * 3600e3).toISOString(),
+      title: '닭고기·밀 알러지인데 간식 비중이 38%예요. 이대로 가도 될까요?',
+      body: '하이포알러제닉 사료로 바꾼 지 2주 됐는데, 산책 후 간식을 자꾸 달라고 해서 육포를 자주 줬어요. 그런데 이틀 전부터 발바닥을 핥고 귀 뒤에 발진이 생겼습니다. 기록을 보면 간식이 하루 4번까지 올라갔어요.',
+      snapshot: { mealsPerDay: 3, portionG: 45, treatPct: 38, proteinCount: 4, exposureWeek: 3, observeDays: 14 },
+      likes: 12,
+      answers: [
+        {
+          id: 'a1', author: '보더콜리 라떼', role: '보호자 3년', ts: new Date(Date.now() - 2 * 3600e3).toISOString(),
+          text: '간식은 훈련용으로만 쓰고, 하루 총량의 10% 안으로 줄여보세요. 단백질원은 오리 하나로 8주 고정하면 원인 파악이 훨씬 빨라집니다. 급여 횟수는 늘리되 1회량을 줄이면 공복 구토도 줄어요.',
+          plan: { mealsPerDay: 4, portionG: 34, treatPct: 10, proteinCount: 2, exposureWeek: 0, observeDays: 56 }
+        },
+        {
+          id: 'a2', author: '고양이집사 9년차', role: '보호자 9년', ts: new Date(Date.now() - 1 * 3600e3).toISOString(),
+          text: '발진이 귀 뒤라면 닭 지방이 들어간 간식도 의심해보세요. 성분표에 "가수분해닭고기"가 있어도 완전히 안전하진 않습니다. 기록에 반응을 꼭 같이 남기면 다음 진료 때 큰 도움이 돼요.',
+          plan: { mealsPerDay: 4, portionG: 38, treatPct: 15, proteinCount: 2, exposureWeek: 0, observeDays: 42 }
+        }
+      ]
+    },
+    {
+      id: 'p2', author: '치즈누나', petName: '치즈', species: 'cat', mine: false,
+      ts: new Date(Date.now() - 9 * 3600e3).toISOString(),
+      title: '해산물 알러지 고양이, 습식만 바꿔도 될까요?',
+      body: '치즈가 참치 습식을 먹고 3일 연속 토했어요. 지금은 닭고기 건식만 주고 있는데 물을 거의 안 마셔서 습식을 다시 넣고 싶습니다. 대체 단백질 추천 부탁드려요.',
+      snapshot: { mealsPerDay: 2, portionG: 35, treatPct: 22, proteinCount: 3, exposureWeek: 2, observeDays: 10 },
+      likes: 8,
+      answers: [
+        {
+          id: 'a3', author: '냥박사', role: '보호자 6년', ts: new Date(Date.now() - 6 * 3600e3).toISOString(),
+          text: '오리나 돼지 단백질 습식으로 바꾸고 2주만 관찰해보세요. 물 섭취는 습식 30g만 더해도 크게 달라집니다. 급여 횟수를 3회로 나누면 구토도 줄어요.',
+          plan: { mealsPerDay: 3, portionG: 28, treatPct: 10, proteinCount: 1, exposureWeek: 0, observeDays: 28 }
+        }
+      ]
+    },
+    {
+      id: 'p3', author: '토끼와 나', petName: '모카', species: 'rabbit', mine: false,
+      ts: new Date(Date.now() - 26 * 3600e3).toISOString(),
+      title: '건초를 거의 안 먹어요. 알러지인지 그냥 입맛인지 모르겠습니다',
+      body: '티모시 건초로 바꾼 뒤부터 먹는 양이 절반으로 줄었어요. 알팔파는 잘 먹습니다. 배변 구슬은 작아졌고 숫자는 비슷해요.',
+      snapshot: { mealsPerDay: 2, portionG: 20, treatPct: 30, proteinCount: 2, exposureWeek: 1, observeDays: 7 },
+      likes: 5, answers: []
+    },
+    {
+      id: 'p4', author: '앵무새 삼촌', petName: '코코', species: 'bird', mine: false,
+      ts: new Date(Date.now() - 40 * 3600e3).toISOString(),
+      title: '씨앗 사료만 주는데 깃털이 빠져요',
+      body: '코뉴어 3살입니다. 씨앗 위주로 주고 있었는데 가슴 깃털이 비어요. 펠릿으로 바꾸는 방법과 알러지 체크 포인트 알려주세요.',
+      snapshot: { mealsPerDay: 2, portionG: 15, treatPct: 40, proteinCount: 3, exposureWeek: 2, observeDays: 21 },
+      likes: 15, answers: []
+    }
+  ];
+
+  return {
+    v: 1, onboarded: false, route: 'today',
+    user: { name: '보호자', email: 'guardian@hankki.app' },
+    pet: {
+      name: '몽치', species: 'dog', breed: '말티즈', birth: '2022-03-14', weight: 5.2,
+      sex: '남아', neutered: true, allergies: ['닭고기', '밀', '유제품'], custom: [],
+      conditions: ['아토피성 피부염'], avatar: 'M'
+    },
+    prefs: { alertOn: true, weeklyReport: true, communityPublic: true },
+    logs, care: {}, posts,
+    scans: []
+  };
+}
+
