@@ -1,6 +1,6 @@
 {
   "name": "datasmith-site",
-  "version": "2.27.2",
+  "version": "2.28.0",
   "private": true,
   "description": "DATASMITH 통합 사이트 — Netlify Functions 번들링용 최상위 의존성 선언",
   "dependencies": {

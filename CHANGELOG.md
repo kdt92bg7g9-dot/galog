@@ -1,4 +1,10 @@
-## v2.27.3 — 2026-11-07
+## v2.28.0 — 2026-11-07
+
+- [신규] 모바일 메뉴 통일 — DATASMITH Asset 방식(공통 상단바 햄버거로 여는 왼쪽 슬라이드 드로어, 767px 경계)을 Pet·CV에 동일 적용. Pet: 하단바(mobile-bar) 은퇴 + 레일 드로어 전환, 768~940px 구간은 레일 복귀(Asset의 768px 경계와 정렬). CV: v2.27.0 자체 햄버거(.cv-burger)를 공통 햄버거로 교체, 기본 CSS .rail{display:none}(≤1080px)을 이기지 못해 드로어가 작동하지 않던 결함을 display Override로 근본 수정, 모바일에서 가로 스크롤 내비(mobilebar) 은퇴.
+- [개선] DATASMITH CV 모바일 사용성 전면 개선 — 모든 입력 폼(기본정보·경력·학력·프로젝트·자격증·추가 정보 요청)을 640px 이하에서 세로형 1열 강제(.row--2/.row--3/.kv/.grid2 → 1fr), 입력 폰트 16px(iOS 포커스 확대 방지)·입력 높이 46px·모달 하단 저장/취소 버튼 풀폭 고정, 이미지 선택·연결 선택 세로 스택, 긴 텍스트 줄바꿈(overflow-wrap:anywhere) 적용. PC(≥768px) 레이아웃·디자인은 기존 그대로.
+- [비고] 데이터·스키마·인증·알림·PDF·백업 등 기능 변경 없음 — UI 레이어만 수정. SQL 변경 없음.
+
+## v2.27.3 — 2026-11-07## v2.27.3 — 2026-11-07
 
 - [수정] Netlify Functions 번들링 연쇄 오류 정리 — 최상위 package.json 도입 후 Netlify가 함수 폴더 자동 설치를 건너뛰며 nodemailer(send-mail.js·notify-channels.js)가 해석되지 않은 문제. 함수 3개가 요구하는 모듈(nodemailer·@supabase/supabase-js·web-push)을 최상위 package.json·lock에 모두 선언하여 종결.
 - [비고] 화면·기능·SQL 변경 없음 — v2.27.2와 동일.
