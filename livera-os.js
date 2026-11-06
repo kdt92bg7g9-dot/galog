@@ -288,11 +288,19 @@
     });
     $('os-slist').innerHTML = out || '<div class="empty" style="color:var(--mid);font-size:12.5px;padding:8px 0">검색 결과가 없습니다.</div>';
   }
+  /* v2.7.0: 위젯 추가 — 기존 WIDGETS 목록과 P.widgets 저장 구조만 그대로 사용하는 선택 UI */
+  function renderWidgetPick() {
+    var box = $('os-wopts'); if (!box) return;
+    box.innerHTML = WIDGETS.map(function (w) {
+      var on = !(P.widgets && P.widgets[w.key] === false);
+      return '<button type="button" class="opt' + (on ? ' on' : '') + '" data-wpick="' + w.key + '" aria-pressed="' + on + '" style="display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;width:100%;box-sizing:border-box"><span>' + esc(w.tag) + '</span><span style="font-size:10.5px;color:' + (on ? 'var(--os-accent,#E3C98F)' : 'var(--mid)') + '">' + (on ? '표시 중 — 누르면 숨김' : '숨김 — 누르면 추가') + '</span></button>';
+    }).join('');
+  }
   function renderAll() { renderBar(); renderWidgets(); renderDock(); renderLauncher($('os-q') ? $('os-q').value : ''); renderNotifs(); renderSettings(); }
 
   /* ---------- 패널 열기/닫기 ---------- */
   function openPanel(id) { closePanels(); var p = $(id); if (p) p.classList.add('show'); }
-  function closePanels() { ['os-launcher', 'os-notif', 'os-settings', 'os-search'].forEach(function (id) { var p = $(id); if (p) p.classList.remove('show'); }); }
+  function closePanels() { ['os-launcher', 'os-notif', 'os-settings', 'os-search', 'os-wpick'].forEach(function (id) { var p = $(id); if (p) p.classList.remove('show'); }); }
 
   /* ---------- 데이터 로드 ---------- */
   function load() {
@@ -356,7 +364,19 @@
         if (i >= 0 && j >= 0 && j < order.length) { order.splice(j, 0, order.splice(i, 1)[0]); savePrefs({ widgetOrder: order }); }
       }
     });
-    $('os-wedit').onclick = function () { $('os-widgets').classList.toggle('editing'); };
+    /* v2.7.0: 편집 모드의 대표 액션 — 편집 완료. 변경(순서·숨김)은 누를 때마다 즉시 저장되므로 별도 저장 버튼은 없습니다. */
+    $('os-wedit').onclick = function () {
+      var on = $('os-widgets').classList.toggle('editing');
+      this.textContent = on ? '편집 완료' : '위젯 편집';
+      this.setAttribute('aria-pressed', String(on));
+      this.classList.toggle('on', on);
+    };
+    $('os-wadd').onclick = function () { renderWidgetPick(); openPanel('os-wpick'); };
+    $('os-wpick').addEventListener('click', function (e) {
+      var p = e.target.closest('[data-wpick]'); if (!p) return;
+      var wgt = clone(P.widgets); wgt[p.dataset.wpick] = wgt[p.dataset.wpick] === false;
+      savePrefs({ widgets: wgt }); renderWidgetPick();
+    });
     $('os-dock').addEventListener('click', function (e) {
       var b = e.target.closest('.dk'); if (!b) return;
       if (b.dataset.open) { openPanel(b.dataset.open); return; }

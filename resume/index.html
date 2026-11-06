@@ -1226,6 +1226,20 @@ textarea.input,.input--area{
   .logstats{grid-template-columns:repeat(2,1fr)}
 }
 
+/* v2.7.0 — 관리자 사이드바 모바일 접기/펼치기 (데스크톱 >1080px 는 기존 구조 그대로) */
+.side__toggle{display:none}
+@media (max-width:1080px){
+  .side__toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;padding:0 12px;margin:10px 0 2px;background:#fff;border:1px solid var(--line-2);font:inherit;font-size:12.5px;cursor:pointer;box-sizing:border-box}
+  .side__toggle .side__cur{display:inline-flex;align-items:baseline;gap:8px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:var(--ink)}
+  .side__toggle .side__cur i{font-family:var(--mono);font-style:normal;font-size:10px;color:#8B97AB}
+  .side__toggle .side__toggle-lbl{flex:0 0 auto;font-size:11px;color:var(--ink2);white-space:nowrap}
+  .side .side__nav{max-height:0;overflow:hidden;margin-top:0;transition:max-height .22s ease}
+  .side.open .side__nav{max-height:min(56vh,420px);overflow-y:auto;-webkit-overflow-scrolling:touch;margin-top:12px}
+}
+/* v2.7.0 — 「사용 가능 N개」 박스를 「7일 코드 발급」 버튼과 같은 크기로 통일 (숫자가 바뀌어도 박스 크기 불변) */
+.pagehead .actions .pill{height:36px;padding:0 14px;font-size:11.5px;line-height:1}
+@media (max-width:640px){.pagehead .actions .pill{height:32px}}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@300;400;500;600&family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="/service-gate.js" data-service="resume"></script>
@@ -2477,8 +2491,12 @@ function viewAdmin() {
   if (ui.tab === "requests" && !isSuperAdmin()) ui.tab = "profile";
   const tabs = [["profile", "01", "프로필"], ["sections", "02", "섹션 구성"], ["codes", "03", "열람 코드"], ["logs", "04", "열람 기록"], ["inforeq", "05", "정보 요청"], ["settings", "06", "설정"], ["bulk", "07", "일괄 관리"]];
   if (isSuperAdmin()) tabs.push(["requests", "08", "가입 요청"]);
+  /* v2.7.0: 모바일에서는 메뉴를 접고 현재 탭만 먼저 보여 줍니다 — 새로고침·직접 URL 진입에도 ui.tab 기준으로 표시됩니다. */
+  const cur = tabs.find(([k]) => k === ui.tab) || tabs[0];
   return '<div class="admin">' +
-    '<aside class="side"><div>' +
+    '<aside class="side">' +
+      '<button type="button" class="side__toggle" data-act="side-toggle" aria-expanded="false"><span class="side__cur"><i>' + esc(cur[1]) + "</i>" + esc(LANG === "ko" ? cur[2] : (CHROME_EN[cur[2]] || cur[2])) + '</span><span class="side__toggle-lbl">메뉴 열기</span></button>' +
+      '<div>' +
       '<div class="brand"><span class="brand__mark">R</span><span>' + APP_NAME + '<small>Admin Console</small></span></div>' +
       '<nav class="side__nav">' + tabs.map(([k, n, label]) => '<button data-tab="' + k + '" class="' + (ui.tab === k ? "is-on" : "") + '"><i>' + n + "</i>" + (LANG === "ko" ? label : (CHROME_EN[label] || label)) + "</button>").join("") + "</nav>" +
     "</div>" +
@@ -2921,6 +2939,24 @@ document.addEventListener("change", function (e) {
     const i = Number(e.target.dataset.bulkck);
     if (bulkRows[i]) bulkRows[i].include = !!e.target.checked;
   }
+});
+/* v2.7.0 — 모바일 관리자 메뉴 접기/펼치기: 현재 탭 + 메뉴 버튼 → 펼침 → 선택/이동 시 자동 접힘(다시 렌더되며 open 이 사라짐) → 밖을 눌러도 접힘 */
+document.addEventListener("click", function (e) {
+  if (!(e.target && e.target.closest)) return;
+  const tg = e.target.closest("[data-act='side-toggle']");
+  if (tg) {
+    e.preventDefault();
+    const side = tg.closest(".side");
+    if (side) {
+      const open = side.classList.toggle("open");
+      tg.setAttribute("aria-expanded", open ? "true" : "false");
+      const lbl = tg.querySelector(".side__toggle-lbl");
+      if (lbl) lbl.textContent = open ? "메뉴 닫기" : "메뉴 열기";
+    }
+    return;
+  }
+  const openSide = document.querySelector(".side.open");
+  if (openSide && !e.target.closest(".side")) openSide.classList.remove("open");
 });
 window.importResumeJSON = importResumeJSON;
 
@@ -4704,7 +4740,7 @@ Object.assign(CHROME_EN, {
 function render(){ __render(); }
 </script>
 <div style="position:fixed;left:12px;bottom:8px;z-index:40;font-size:10px;opacity:.5"><a href="/policies/privacy.html" style="color:inherit;text-decoration:none">LIVERA 개인정보 처리방침</a> · <a href="/policies/terms.html" style="color:inherit;text-decoration:none">LIVERA 이용약관</a></div>
-<script src="/global-nav.js?v=2.5.0" defer></script>
+<script src="/global-nav.js?v=2.7.0" defer></script>
 <script>
 /* LIVERA 공통 헤더 연동 */
 document.addEventListener('livera:logout', function () { location.reload(); });

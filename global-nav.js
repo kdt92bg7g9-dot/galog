@@ -1,4 +1,7 @@
-/* LIVERA 공통 레이아웃 레이어 (v2.5.0)
+/* LIVERA 공통 레이아웃 레이어 (v2.7.0)
+   · v2.7.0: 모바일(767px 이하)에서 공통 상단 바를 compact 하게 — 높이 40px, 여백·간격 축소.
+     로그인 환영 알림의 「이용 중인 서비스」 개수를 my_service_access(실제 접근 권한) 기준으로 계산해
+     만료·회수된 권한은 개수에서 제외하고, 조회 전에는 잘못된 문구를 보여주지 않습니다.
    · v2.5.0: 공통 상단 바가 화면 전체 폭을 차지하도록 body 왼쪽 여백(--livera-body-pad)을 상쇄해 full-bleed 로 렌더하고,
      좌측 메뉴 드로어가 있는 서비스(window.LIVERA_NAV_DRAWER=1)에는 모바일용 햄버거(#cb-menu)를 제공하며,
      알림 배지에 서비스 자체 알림 수 병합(window.__liveraCbBadgeOverride)을 지원합니다.
@@ -161,21 +164,26 @@
     if (flag !== '1' || !sb) return;
     function basic() { showToast('<b style="font-weight:600">LIVERA</b> · 로그인되었습니다.', 5000); }
     try {
-      sb.rpc('my_membership').then(function (rm) {
-        var m = (rm && rm.data) || null;
-        sb.rpc('my_entitlements').then(function (re) {
-          var es = Array.isArray(re && re.data) ? re.data : [];
-          if (!m || !m.tier) { showToast('<b style="font-weight:600">LIVERA</b> · 로그인되었습니다. 이용 중인 멤버십이 없습니다.', 5000); return; }
-          var col = TIER_COL[m.tier] || '#F4F3EF';
-          var stTxt = m.status === 'grandfathered' ? ' · 기존 이용자 (전체 서비스 이용)' : m.status === 'revoked' ? ' · 권한 회수됨' : m.status === 'canceled' ? ' · 해지됨' : '';
-          var svc = es.map(function (e) { return SVC_KO[e.service_key] || e.service_key; });
-          var expTxt = '';
-          es.forEach(function (e) { if (e.expires_at) { var d = Math.ceil((new Date(e.expires_at) - Date.now()) / 864e5); expTxt = '만료까지 약 ' + d + '일'; } });
-          var html = '<span style="display:inline-block;border:1px solid ' + col + ';color:' + col + ';font-size:10px;font-weight:600;letter-spacing:.14em;padding:2px 8px;margin-right:8px;vertical-align:1px">' + (TIER_KO[m.tier] || m.tier) + '</span>'
-            + '<b style="font-weight:600">멤버십 이용 중' + stTxt + '</b>'
-            + '<br><span style="color:rgba(244,243,239,.75)">' + (svc.length ? ('이용 서비스 — ' + svc.join(' · ')) : '이용 중인 서비스가 없습니다') + (expTxt ? (' · ' + expTxt) : '') + '</span>';
-          showToast(html, 5000);
-        }).catch(basic);
+      // v2.7.0: 개수는 my_service_access(실제 접근 권한) 기준 — 만료·회수된 권한은 allowed=false 라서 제외됩니다.
+      Promise.all([sb.rpc('my_membership'), sb.rpc('my_service_access'), sb.rpc('my_entitlements')]).then(function (rs) {
+        var m = (rs[0] && rs[0].data) || null;
+        var acc = Array.isArray(rs[1] && rs[1].data) ? rs[1].data : [];
+        var es = Array.isArray(rs[2] && rs[2].data) ? rs[2].data : [];
+        if (!m || !m.tier) { showToast('<b style="font-weight:600">LIVERA</b> · 로그인되었습니다. 이용 중인 멤버십이 없습니다.', 5000); return; }
+        var col = TIER_COL[m.tier] || '#F4F3EF';
+        var stTxt = m.status === 'grandfathered' ? ' · 기존 이용자 (전체 서비스 이용)' : m.status === 'revoked' ? ' · 권한 회수됨' : m.status === 'canceled' ? ' · 해지됨' : '';
+        var svc = acc.filter(function (r) { return r && r.allowed === true; }).map(function (r) { return SVC_KO[r.service_key] || r.service_key; });
+        var expTxt = '';
+        es.forEach(function (en) {
+          if (!en || !en.expires_at) return;
+          var on = acc.some(function (r) { return r && r.allowed === true && r.service_key === en.service_key; });
+          if (on) { var d = Math.ceil((new Date(en.expires_at) - Date.now()) / 864e5); expTxt = '만료까지 약 ' + d + '일'; }
+        });
+        var cntTxt = svc.length ? ('현재 이용 중인 서비스 ' + svc.length + '개 — ' + svc.join(' · ')) : '현재 이용 중인 서비스가 없습니다.';
+        var html = '<span style="display:inline-block;border:1px solid ' + col + ';color:' + col + ';font-size:10px;font-weight:600;letter-spacing:.14em;padding:2px 8px;margin-right:8px;vertical-align:1px">' + (TIER_KO[m.tier] || m.tier) + '</span>'
+          + '<b style="font-weight:600">멤버십 이용 중' + stTxt + '</b>'
+          + '<br><span style="color:rgba(244,243,239,.75)">' + cntTxt + (expTxt ? (' · ' + expTxt) : '') + '</span>';
+        showToast(html, 5000);
       }).catch(basic);
     } catch (e) { basic(); }
   }
@@ -231,6 +239,7 @@ function __liveraMountCbar() {
     '#livera-cbar .cb-unread{position:absolute;top:1px;right:0;min-width:14px;height:14px;padding:0 3px;box-sizing:border-box;border-radius:7px;background:#E3C98F;color:#0A0A0B;font-size:9px;font-weight:700;line-height:14px;text-align:center}',
     '#livera-cbar .cb-menu{display:none}',
     '@media (max-width:767px){html[data-livera-drawer="1"] #livera-cbar .cb-menu{display:inline-flex}}',
+    '@media (max-width:767px){html{--livera-cbar-h:40px}#livera-cbar{gap:6px;padding-left:10px;padding-right:10px}#livera-cbar .cb-brand{font-size:11.5px;letter-spacing:.1em}}',
     '@media (max-width:620px){#livera-cbar .cb-loc{display:none}}'
   ].join('\n');
   document.head.appendChild(css);

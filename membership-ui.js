@@ -9,7 +9,7 @@
     resume: '\uacbd\ub825 \u00b7 \uc804\ubb38\uc131 \uc544\uce74\uc774\ube0c',
   };
   var PLANS = {
-    free:    { name: 'Free',    svc: 1, desc: '\uc11c\ube44\uc2a4 1\uac1c \uc120\ud0dd \u00b7 \uacc0\uc7ac \ub2f9 1\ud68c', price: '\ubb34\ub8cc \u00b7 7\uc77c' },
+    free:    { name: 'Free',    svc: 1, desc: '서비스 1개 선택 · 계정당 1회', price: '\ubb34\ub8cc \u00b7 7\uc77c' },
     plus:    { name: 'Plus',    svc: 1, desc: '\uc11c\ube44\uc2a4 1\uac1c \uc120\ud0dd', price: 'Redeem Code \ud65c\uc131\ud654' },
     premium: { name: 'Premium', svc: 2, desc: '\uc11c\ube44\uc2a4 2\uac1c \uc120\ud0dd', price: 'Redeem Code \ud65c\uc131\ud654' },
     elite:   { name: 'Elite',   svc: 3, desc: '\uc804\uccb4 3\uac1c \uc11c\ube44\uc2a4 \uc774\uc6a9', price: 'Redeem Code \ud65c\uc131\ud654' },
@@ -128,10 +128,10 @@
 
   var css = document.createElement('style');
   css.textContent = [
-    '.lvp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}',
+    '.lvp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:760px}',
     '.lvp-card{font:inherit;text-align:left;cursor:pointer;border:1px solid rgba(244,243,239,.16);background:transparent;color:inherit;padding:16px 14px;display:flex;flex-direction:column;gap:6px;white-space:normal;word-break:keep-all}',
     '.lvp-card.lvp-pick,.lvp-card:hover{border-color:currentColor}',
-    '.lvp-name{font-weight:600;font-size:15px}.lvp-price{font-size:12px;font-weight:500;opacity:.85}.lvp-desc{font-size:12px;opacity:.65;line-height:1.6}',
+    '.lvp-name{font-weight:700;font-size:16px;letter-spacing:-.01em}.lvp-price{font-size:12.5px;font-weight:600;opacity:.85;margin-top:2px}.lvp-desc{font-size:12px;opacity:.65;line-height:1.6;margin-top:2px}',
     '.lvp-cur{font-size:9px;letter-spacing:.1em;border:1px solid currentColor;padding:2px 6px;width:fit-content}',
     '.lvp-svc{display:flex;align-items:baseline;gap:8px;font-size:12.5px;padding:9px 10px;border:1px solid rgba(128,128,128,.3);margin-top:6px;cursor:pointer}',
     '.lvp-svc i{font-style:normal;opacity:.6;font-size:11px}.lvp-hint{font-size:11px;opacity:.6;margin-top:6px}',
@@ -146,7 +146,7 @@
     '.lvp-rd-btn:disabled{opacity:.5;cursor:default}',
     '.lvp-rd-msg{font-size:12px;line-height:1.7;margin-top:10px;min-height:1em}',
     '.lvp-rd-help{font-size:11.5px;opacity:.75;margin-top:10px;line-height:1.7}.lvp-rd-help a{color:inherit;font-weight:700}',
-    '@media (max-width:700px){.lvp-grid{grid-template-columns:1fr 1fr}}'
+    '@media (max-width:700px){.lvp-grid{grid-template-columns:1fr}}'
   ].join('');
   document.head.appendChild(css);
 })();

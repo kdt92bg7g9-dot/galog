@@ -132,3 +132,7 @@ html[data-theme="light"] .os-panel{background:rgba(10,10,11,.4)}
 .nfilter .nf.has i{background:var(--os-accent,#E3C98F);color:#0A0A0B;font-weight:700}
 .nsvc{font-size:10px;letter-spacing:.08em;border:1px solid var(--hair2);padding:1px 6px;margin-right:6px}
 #os-toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#2A2A2E;color:#F4F3EF;font-size:12px;padding:10px 16px;z-index:120;max-width:80vw;word-break:keep-all}
+
+/* --- v2.7.0: 위젯 편집(편집 완료) 상태 · 모바일에서 버튼 터치 영역 확보 --- */
+#os-wedit.on{border-color:var(--os-accent,#E3C98F);color:var(--os-accent,#E3C98F)}
+@media (max-width:560px){#os-wadd,#os-wedit{flex:1 1 auto;min-height:40px}}

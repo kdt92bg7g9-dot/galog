@@ -57,7 +57,10 @@ body{min-height:100vh;background:var(--bg);color:var(--white);font-family:'Prete
   <h1 id="os-greet" class="rise d1"></h1>
   <p id="os-mail" class="rise d1"></p>
   <p id="os-lede" class="rise d2">LIVERA OS는 하나의 계정 아래 세 개의 애플리케이션을 실행하는 개인 통합 홈입니다. 아래 위젯에서 멤버십과 알림, 앱을 한곳에서 관리하세요.</p>
-  <div style="margin-top:14px"><button type="button" id="os-wedit" style="font-size:11px;min-height:34px;padding:0 14px;border:1px solid var(--hair);background:none;color:var(--white);cursor:pointer">위젯 편집</button></div>
+  <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+    <button type="button" id="os-wadd" style="font-size:11px;min-height:34px;padding:0 14px;border:1px solid var(--hair2);background:none;color:var(--white);cursor:pointer">+ 위젯 추가</button>
+    <button type="button" id="os-wedit" aria-pressed="false" style="font-size:11px;min-height:34px;padding:0 14px;border:1px solid var(--hair);background:none;color:var(--white);cursor:pointer">위젯 편집</button>
+  </div>
   <div id="os-err" role="alert" hidden><span id="os-errtxt"></span><button type="button" id="os-errretry">다시 시도</button></div>
 <div id="os-widgets" class="rise d2" aria-live="polite"></div>
   <div class="foot">
@@ -98,6 +101,14 @@ body{min-height:100vh;background:var(--bg);color:var(--white);font-family:'Prete
       <button type="button" class="opt" data-dock="false">숨김</button>
     </div></div>
     <div class="grp"><h3>위젯</h3><div class="opts" style="font-size:11.5px;color:var(--mid);line-height:1.7">홈 화면의 「위젯 편집」에서 표시·숨김과 순서를 변경할 수 있습니다. 설정은 계정에 저장됩니다.</div></div>
+  </div>
+</div>
+
+<div class="os-panel" id="os-wpick" role="dialog" aria-label="위젯 추가">
+  <div class="os-sheet">
+    <div class="sh-head"><h2>위젯 추가</h2><button type="button" class="x">✕</button></div>
+    <p style="font-size:11.5px;color:var(--mid);line-height:1.7;margin:0">대시보드에 표시할 위젯을 고르세요. 순서 바꾸기·숨기기는 「위젯 편집」에서 할 수 있습니다. 설정은 계정에 저장됩니다.</p>
+    <div id="os-wopts" style="display:flex;flex-direction:column;gap:8px"></div>
   </div>
 </div>
 

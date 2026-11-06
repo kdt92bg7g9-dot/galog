@@ -7,6 +7,8 @@
 //   - 모바일(768px 미만): 공통 상단 바의 햄버거(#cb-menu)로 여는 그룹형 드로어. 본문은 전체 폭을 사용합니다.
 //   - 「LIVERA로 돌아가기」는 공통 상단 바의 로고가 담당하므로 메뉴에 없습니다.
 //   - 메뉴는 실제 존재하는 라우트만 연결합니다 (/, /assets/, /assets/new/, /metrics/, /reports/, /disposals/, /community/, /shared/, /settings/).
+//   v2.8.1: 로고·그룹 제목·메뉴·설정이 모두 같은 왼쪽 기준선(좌우 16px)에서 시작하도록 정렬을 통일했습니다.
+//   v2.8.2: 모바일 드로어에서는 항목(아이콘 위·텍스트 아래)을 화면 기준 중앙에 정렬하고, 데스크톱(768px 이상)은 왼쪽 기준선을 유지합니다.
 //   - 파일 이름은 그대로 BottomNav 입니다(다른 화면에서 부르는 이름을 바꾸지 않으려고).
 import { Fragment, useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -83,7 +85,7 @@ export default function BottomNav() {
     return base === '' ? pathname === '/' : pathname === base || pathname.startsWith(base + '/');
   };
   const itemClass = (active: boolean) =>
-    `flex min-h-[48px] flex-col items-center justify-center gap-[4px] md:min-h-[40px] md:flex-row md:gap-[10px] md:px-4 ${
+    `flex min-h-[52px] flex-col items-center justify-center gap-[4px] px-4 md:min-h-[40px] md:flex-row md:gap-[10px] ${
       active ? 'bg-slate-100' : ''
     }`;
   const labelClass = (active: boolean) =>
@@ -122,7 +124,7 @@ export default function BottomNav() {
         <Link
           href="/"
           aria-label="LIVFOLIO 홈으로"
-          className="flex h-[60px] shrink-0 items-center justify-center gap-[9px] border-b border-slate-200 px-3 md:h-auto md:flex-col md:gap-[6px] md:py-[10px]"
+          className="flex min-h-[60px] shrink-0 flex-col items-center justify-center gap-[6px] border-b border-slate-200 px-4 py-[10px] md:items-start"
         >
           <span className="flex items-center gap-[9px]">
             <span
@@ -137,8 +139,8 @@ export default function BottomNav() {
             </span>
             <span className="text-[11.5px] font-extrabold tracking-[-0.01em] text-slate-800">LIVFOLIO</span>
           </span>
-          <span className="hidden text-[8px] font-bold uppercase leading-none tracking-[0.14em] text-slate-400 md:block">
-            Personal Asset Record
+          <span className="text-[8px] font-bold uppercase leading-none tracking-[0.14em] text-slate-400">
+            MY ASSET RECORD
           </span>
         </Link>
 

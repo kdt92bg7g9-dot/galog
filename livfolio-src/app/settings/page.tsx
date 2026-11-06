@@ -121,17 +121,6 @@ export default function SettingsPage() {
       <ErrorLogPanel />
       <DeleteAccountPanel />
 
-      <Link
-        href="/community/"
-        className="flex min-h-[54px] items-center justify-between rounded-[12px] bg-[#0C1E36] px-4 text-white shadow-[0_3px_12px_rgba(12,30,54,0.3)]"
-      >
-        <span>
-          <span className="block text-[13.5px] font-extrabold">커뮤니티 — 자산 상담 · 기록 공유</span>
-          <span className="mt-0.5 block text-[11px] text-slate-300">자산에 대한 조언을 주고받고, 목표 기록을 공유합니다</span>
-        </span>
-        <span aria-hidden className="text-[15px] text-slate-400">›</span>
-      </Link>
-
       <section className="card card-pad">
         <h3 className="h-sec">약관 · 방침</h3>
         <ul className="mt-1.5">
