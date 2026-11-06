@@ -1,0 +1,2028 @@
+-- ============================================================
+-- DATASMITH Asset 스키마 설치 (통합 Supabase 프로젝트용)
+-- 스키마: livfolio  |  원본: supabase/sql-editor/DATASMITH Asset_SQL_00_전체_한번에.sql
+-- 여러 번 실행해도 안전합니다. 실행 후
+-- Settings > API > Exposed schemas 에 'livfolio' 이 포함되어야 합니다.
+-- ============================================================
+create extension if not exists pgcrypto;
+create schema if not exists livfolio;
+grant usage on schema livfolio to anon, authenticated;
+alter default privileges in schema livfolio grant all on tables to anon, authenticated;
+alter default privileges in schema livfolio grant all on functions to anon, authenticated;
+alter default privileges in schema livfolio grant all on sequences to anon, authenticated;
+
+-- =====================================================================
+-- DATASMITH Asset 서버 준비 — 전체를 한 번에 (1~10단계)
+--
+-- 이 파일 하나만 실행하면 서버 준비가 끝납니다.
+-- 순서를 섞으면 안 되므로 01 → 10 을 그대로 이어 붙였습니다.
+-- 8단계(사용자간 양도)는 03단계(자동 저장 통)를 쓰므로 반드시 뒤에 와야 합니다.
+-- 여러 번 실행해도 되고, 기존 기록을 지우지 않습니다.
+-- =====================================================================
+
+-- ─────────────────────────────────────────────────────────────
+-- 01단계 · 기본표
+-- ─────────────────────────────────────────────────────────────
+-- =====================================================================
+-- DATASMITH Asset v1.1 · Supabase 초기 스키마 + RLS(행 단위 접근 제어)
+--
+-- 실행 방법 (둘 중 하나)
+--   A) Supabase 대시보드 → SQL Editor → 이 파일 전체 복사 → Run
+--   B) 터미널에서  supabase link --project-ref <ref>  &&  supabase db push
+--
+-- ⚠️ 왜 RLS 가 반드시 필요한가
+--    브라우저에 들어가는 publishable/anon 키는 "누구나 볼 수 있는" 값입니다.
+--    그 키만으로 남의 데이터를 읽지 못하게 막는 장치가 RLS 입니다.
+--    이 파일은 모든 표에 RLS 를 켜고, "내 것만" 보이도록 정책을 겁니다.
+--
+-- ⚠️ 여러 번 실행해도 안전하도록(멱등) 작성했습니다.
+-- =====================================================================
+
+begin;
+
+create extension if not exists pgcrypto;
+
+-- ---------------------------------------------------------------------
+-- 0. 공통: updated_at 자동 갱신
+-- ---------------------------------------------------------------------
+create or replace function livfolio.touch_updated_at()
+returns trigger language plpgsql as $$
+begin
+  new.updated_at = now();
+  return new;
+end $$;
+
+-- ---------------------------------------------------------------------
+-- 1. profiles (가입하면 자동 1줄)
+-- ---------------------------------------------------------------------
+create table if not exists livfolio.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  email text,
+  display_name text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create or replace function livfolio.handle_new_user()
+returns trigger language plpgsql security definer set search_path = livfolio, public as $$
+begin
+  -- 통합 프로젝트: 다른 서비스(moapet/datasmith-cv) 가입은 건드리지 않음
+  if coalesce(new.raw_user_meta_data->>'app', '') not in ('', 'livfolio') then return new; end if;
+  insert into livfolio.profiles (id, email, display_name)
+  values (
+    new.id,
+    new.email,
+    coalesce(new.raw_user_meta_data->>'display_name', split_part(coalesce(new.email, ''), '@', 1))
+  )
+  on conflict (id) do update set email = excluded.email, updated_at = now();
+  return new;
+end $$;
+
+drop trigger if exists on_auth_user_created_livfolio on auth.users;
+create trigger on_auth_user_created_livfolio
+  after insert on auth.users
+  for each row execute function livfolio.handle_new_user();
+
+-- ---------------------------------------------------------------------
+-- 2. 워크스페이스 (개인 / 가정 / 기업)
+--    id 를 text 로 두는 이유: 앱이 기기에서 만든 id 를 그대로 쓰기 때문에
+--    기기 저장 → 서버 이전 때 id 를 바꾸지 않아도 됩니다.
+-- ---------------------------------------------------------------------
+create table if not exists livfolio.workspaces (
+  id text primary key,
+  owner_id uuid not null references auth.users(id) on delete cascade,
+  type text not null default 'personal' check (type in ('personal', 'home', 'business')),
+  name text not null,
+  legal_name text,
+  business_number text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  deleted_at timestamptz
+);
+
+create table if not exists livfolio.workspace_members (
+  workspace_id text not null references livfolio.workspaces(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  role text not null default 'member' check (role in ('owner', 'admin', 'member', 'viewer')),
+  joined_at timestamptz not null default now(),
+  primary key (workspace_id, user_id)
+);
+
+-- "이 사람이 이 공간의 구성원인가"를 확인하는 함수.
+-- security definer 로 두어야 workspace_members 의 RLS 에 막히지 않습니다.
+create or replace function livfolio.is_workspace_member(ws text)
+returns boolean language sql stable security definer set search_path = livfolio, public as $$
+  select exists (
+    select 1 from livfolio.workspace_members m
+    where m.workspace_id = ws and m.user_id = auth.uid()
+  );
+$$;
+
+create or replace function livfolio.can_write_workspace(ws text)
+returns boolean language sql stable security definer set search_path = livfolio, public as $$
+  select exists (
+    select 1 from livfolio.workspace_members m
+    where m.workspace_id = ws and m.user_id = auth.uid()
+      and m.role in ('owner', 'admin', 'member')
+  );
+$$;
+
+create or replace function livfolio.is_workspace_admin(ws text)
+returns boolean language sql stable security definer set search_path = livfolio, public as $$
+  select exists (
+    select 1 from livfolio.workspace_members m
+    where m.workspace_id = ws and m.user_id = auth.uid()
+      and m.role in ('owner', 'admin')
+  );
+$$;
+
+-- ---------------------------------------------------------------------
+-- 3. 자산
+-- ---------------------------------------------------------------------
+create table if not exists livfolio.assets (
+  id text primary key,
+  workspace_id text not null references livfolio.workspaces(id) on delete cascade,
+  owner_id uuid not null references auth.users(id) on delete cascade,
+  name text not null,
+  category text not null default 'other',
+  sub_category text,
+  brand text,
+  model text,
+  serial_number text,
+  purchase_date date,
+  purchase_price numeric(14, 0),
+  purchase_vendor text,
+  warranty_end_date date,
+  use_start_date date,
+  quantity int not null default 1 check (quantity > 0),
+  location text,
+  assignee_email text,
+  status text not null default 'in_use',
+  useful_life_years numeric(4, 1),
+  residual_value numeric(14, 0),
+  is_package boolean not null default false,
+  parent_asset_id text references livfolio.assets(id) on delete set null,
+  memo text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  created_by uuid,
+  updated_by uuid,
+  deleted_at timestamptz
+);
+
+create index if not exists assets_ws_idx on livfolio.assets (workspace_id) where deleted_at is null;
+create index if not exists assets_owner_idx on livfolio.assets (owner_id);
+
+drop trigger if exists assets_touch on livfolio.assets;
+create trigger assets_touch before update on livfolio.assets
+  for each row execute function livfolio.touch_updated_at();
+
+-- ---------------------------------------------------------------------
+-- 4. 처분 기록 (진행 과정)
+--    금액은 방향이 4가지라 컬럼을 나누지 않고 money jsonb 로 둡니다.
+--    수정 이력도 edit_history jsonb 로 남깁니다.
+-- ---------------------------------------------------------------------
+create table if not exists livfolio.disposals (
+  id text primary key,
+  workspace_id text not null references livfolio.workspaces(id) on delete cascade,
+  asset_id text references livfolio.assets(id) on delete cascade,
+  owner_id uuid not null references auth.users(id) on delete cascade,
+  method text not null,
+  stage text not null default 'draft',
+  reason text,
+  reason_note text,
+  transfer_kind text,
+  money jsonb not null default '{}'::jsonb,
+  recipient_name text,
+  recipient_type text,
+  channel text,
+  pickup_method text,
+  scheduled_at date,
+  proof_type text,
+  proof_note text,
+  condition_score int check (condition_score is null or (condition_score between 1 and 10)),
+  condition_notes text,
+  listing_draft text,
+  purchase_channel text,
+  owner_stage text,
+  includes text,
+  place text,
+  trade_method text,
+  delivery_note text,
+  keep_instead boolean not null default false,
+  new_asset_id text,
+  approved_by_user boolean not null default false,
+  approved_at timestamptz,
+  completed_at timestamptz,
+  memo text,
+  edit_history jsonb not null default '[]'::jsonb,
+  edited_at timestamptz,
+  edit_count int not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  deleted_at timestamptz
+);
+
+create index if not exists disposals_ws_idx on livfolio.disposals (workspace_id) where deleted_at is null;
+create index if not exists disposals_asset_idx on livfolio.disposals (asset_id);
+
+drop trigger if exists disposals_touch on livfolio.disposals;
+create trigger disposals_touch before update on livfolio.disposals
+  for each row execute function livfolio.touch_updated_at();
+
+-- ---------------------------------------------------------------------
+-- 5. 거래 기록 (돈의 결과) — 대시보드 합계는 이 표만 봅니다
+-- ---------------------------------------------------------------------
+create table if not exists livfolio.transactions (
+  id text primary key,
+  disposal_id text references livfolio.disposals(id) on delete cascade,
+  asset_id text references livfolio.assets(id) on delete set null,
+  workspace_id text not null references livfolio.workspaces(id) on delete cascade,
+  owner_id uuid not null references auth.users(id) on delete cascade,
+  method text not null,
+  transfer_kind text,
+  occurred_at timestamptz not null default now(),
+  income numeric(14, 0) not null default 0 check (income >= 0),
+  cost numeric(14, 0) not null default 0 check (cost >= 0),
+  deposit numeric(14, 0) not null default 0 check (deposit >= 0),
+  refund numeric(14, 0) not null default 0 check (refund >= 0),
+  net numeric(14, 0) not null default 0,
+  purchase_price numeric(14, 0),
+  realized_amount numeric(14, 0),
+  realized_kind text not null default 'unknown',
+  created_at timestamptz not null default now()
+);
+
+create unique index if not exists transactions_one_per_disposal
+  on livfolio.transactions (disposal_id) where disposal_id is not null;
+create index if not exists transactions_ws_idx on livfolio.transactions (workspace_id);
+
+-- ---------------------------------------------------------------------
+-- 6. 증빙 사진 (사진 자체는 Storage 의 evidence 버킷에, 정보만 여기에)
+-- ---------------------------------------------------------------------
+create table if not exists livfolio.evidence (
+  id text primary key,
+  disposal_id text references livfolio.disposals(id) on delete cascade,
+  asset_id text references livfolio.assets(id) on delete set null,
+  workspace_id text not null references livfolio.workspaces(id) on delete cascade,
+  owner_id uuid not null references auth.users(id) on delete cascade,
+  file_name text,
+  mime text,
+  bytes int,
+  width int,
+  height int,
+  sha256 text,
+  storage_path text,
+  captured_at timestamptz not null default now()
+);
+
+create index if not exists evidence_disposal_idx on livfolio.evidence (disposal_id);
+
+-- ---------------------------------------------------------------------
+-- 7. 사용자 설정 · 경험치
+-- ---------------------------------------------------------------------
+create table if not exists livfolio.user_prefs (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  primary_mode text not null default 'light',
+  secondary_modes text[] not null default '{}',
+  notifications_enabled boolean not null default false,
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists livfolio.xp_entries (
+  id text primary key,
+  owner_id uuid not null references auth.users(id) on delete cascade,
+  amount int not null default 0,
+  reason text,
+  created_at timestamptz not null default now()
+);
+
+-- ---------------------------------------------------------------------
+-- 8. 감사 로그 (권한 변경·삭제 같은 중요한 행동 기록)
+--    기획 원칙: 운영자도 개인정보를 무제한 열람하지 않는다, 중요 접근은 기록한다
+-- ---------------------------------------------------------------------
+create table if not exists livfolio.audit_logs (
+  id bigserial primary key,
+  actor_id uuid,
+  workspace_id text,
+  action text not null,
+  target_table text,
+  target_id text,
+  detail jsonb not null default '{}'::jsonb,
+  at timestamptz not null default now()
+);
+
+-- =====================================================================
+-- 9. RLS 활성화 + 정책
+--    "내 것만 보이고 내 것만 고친다"가 기본값입니다.
+-- =====================================================================
+alter table livfolio.profiles          enable row level security;
+alter table livfolio.workspaces        enable row level security;
+alter table livfolio.workspace_members enable row level security;
+alter table livfolio.assets            enable row level security;
+alter table livfolio.disposals         enable row level security;
+alter table livfolio.transactions      enable row level security;
+alter table livfolio.evidence          enable row level security;
+alter table livfolio.user_prefs        enable row level security;
+alter table livfolio.xp_entries        enable row level security;
+alter table livfolio.audit_logs        enable row level security;
+
+-- profiles: 내 것만 읽고 고친다
+drop policy if exists profiles_select_own on livfolio.profiles;
+create policy profiles_select_own on livfolio.profiles for select using (id = auth.uid());
+drop policy if exists profiles_update_own on livfolio.profiles;
+create policy profiles_update_own on livfolio.profiles for update using (id = auth.uid()) with check (id = auth.uid());
+drop policy if exists profiles_insert_own on livfolio.profiles;
+create policy profiles_insert_own on livfolio.profiles for insert with check (id = auth.uid());
+
+-- workspaces: 내가 만든 것 + 내가 구성원인 것만 보인다
+drop policy if exists workspaces_select on livfolio.workspaces;
+create policy workspaces_select on livfolio.workspaces for select
+  using (owner_id = auth.uid() or livfolio.is_workspace_member(id));
+drop policy if exists workspaces_insert on livfolio.workspaces;
+create policy workspaces_insert on livfolio.workspaces for insert with check (owner_id = auth.uid());
+drop policy if exists workspaces_update on livfolio.workspaces;
+create policy workspaces_update on livfolio.workspaces for update
+  using (livfolio.is_workspace_admin(id)) with check (livfolio.is_workspace_admin(id));
+drop policy if exists workspaces_delete on livfolio.workspaces;
+create policy workspaces_delete on livfolio.workspaces for delete using (owner_id = auth.uid());
+
+-- workspace_members: 같은 공간 구성원끼리만 보인다. 추가·삭제는 관리자만.
+drop policy if exists members_select on livfolio.workspace_members;
+create policy members_select on livfolio.workspace_members for select
+  using (user_id = auth.uid() or livfolio.is_workspace_member(workspace_id));
+drop policy if exists members_insert on livfolio.workspace_members;
+create policy members_insert on livfolio.workspace_members for insert
+  with check (
+    -- 공간을 처음 만들 때 본인을 owner 로 넣는 경우 + 관리자가 남을 추가하는 경우
+    (user_id = auth.uid() and role = 'owner' and exists (
+      select 1 from livfolio.workspaces w where w.id = workspace_id and w.owner_id = auth.uid()
+    ))
+    or livfolio.is_workspace_admin(workspace_id)
+  );
+drop policy if exists members_update on livfolio.workspace_members;
+create policy members_update on livfolio.workspace_members for update
+  using (livfolio.is_workspace_admin(workspace_id)) with check (livfolio.is_workspace_admin(workspace_id));
+drop policy if exists members_delete on livfolio.workspace_members;
+create policy members_delete on livfolio.workspace_members for delete
+  using (livfolio.is_workspace_admin(workspace_id) or user_id = auth.uid());
+
+-- 자산 · 처분 · 거래 · 증빙: 공간 구성원은 읽기, 쓰기는 관리자·구성원만
+do $$
+declare t text;
+begin
+  foreach t in array array['assets', 'disposals', 'transactions', 'evidence'] loop
+    execute format('drop policy if exists %I_select on public.%I', t, t);
+    execute format(
+      'create policy %I_select on public.%I for select using (livfolio.is_workspace_member(workspace_id))', t, t);
+    execute format('drop policy if exists %I_insert on public.%I', t, t);
+    execute format(
+      'create policy %I_insert on public.%I for insert with check (livfolio.can_write_workspace(workspace_id))', t, t);
+    execute format('drop policy if exists %I_update on public.%I', t, t);
+    execute format(
+      'create policy %I_update on public.%I for update using (livfolio.can_write_workspace(workspace_id)) with check (livfolio.can_write_workspace(workspace_id))', t, t);
+    execute format('drop policy if exists %I_delete on public.%I', t, t);
+    execute format(
+      'create policy %I_delete on public.%I for delete using (livfolio.is_workspace_admin(workspace_id))', t, t);
+  end loop;
+end $$;
+
+-- user_prefs / xp_entries: 본인 것만
+drop policy if exists prefs_all on livfolio.user_prefs;
+create policy prefs_all on livfolio.user_prefs for all
+  using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+drop policy if exists xp_all on livfolio.xp_entries;
+create policy xp_all on livfolio.xp_entries for all
+  using (owner_id = auth.uid()) with check (owner_id = auth.uid());
+
+-- audit_logs: 본인 행동 기록만 볼 수 있고, 앱에서 직접 쓰지 않습니다(서버 함수 전용)
+drop policy if exists audit_select_own on livfolio.audit_logs;
+create policy audit_select_own on livfolio.audit_logs for select using (actor_id = auth.uid());
+
+-- =====================================================================
+-- 10. 사진 저장소 (Storage)
+--     경로 규칙: <내 user id>/<처분 id>/<사진 id>.jpg
+--     → 첫 칸이 내 id 인 폴더만 읽고 쓸 수 있습니다.
+-- =====================================================================
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('evidence', 'evidence', false, 5242880, array['image/jpeg', 'image/png', 'image/webp'])
+on conflict (id) do update
+  set public = false,
+      file_size_limit = 5242880,
+      allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp'];
+
+drop policy if exists evidence_read_own on storage.objects;
+create policy evidence_read_own on storage.objects for select
+  using (bucket_id = 'evidence' and (storage.foldername(name))[1] = auth.uid()::text);
+
+drop policy if exists evidence_write_own on storage.objects;
+create policy evidence_write_own on storage.objects for insert
+  with check (bucket_id = 'evidence' and (storage.foldername(name))[1] = auth.uid()::text);
+
+drop policy if exists evidence_delete_own on storage.objects;
+create policy evidence_delete_own on storage.objects for delete
+  using (bucket_id = 'evidence' and (storage.foldername(name))[1] = auth.uid()::text);
+
+commit;
+
+-- =====================================================================
+-- 확인용 (선택): 아래 세 줄을 따로 실행하면 표가 만들어졌는지 볼 수 있습니다.
+--   select tablename, rowsecurity from pg_tables where schemaname = 'public' order by tablename;
+--   select count(*) from pg_policies where schemaname = 'public';
+--   select id, public from storage.buckets where id = 'evidence';
+-- =====================================================================
+
+-- ---------- 중고 시세 샘플 (프로 기능) ----------
+create table if not exists livfolio.market_samples (
+  id text primary key,
+  asset_id text not null references livfolio.assets(id) on delete cascade,
+  workspace_id text not null references livfolio.workspaces(id) on delete cascade,
+  owner_id uuid not null references auth.users(id) on delete cascade,
+  basis text not null,
+  price numeric(14,0) not null check (price >= 0),
+  source_label text not null default '',
+  source_url text,
+  condition_note text,
+  excluded boolean not null default false,
+  exclude_reason text,
+  collected_at timestamptz not null default now(),
+  created_at timestamptz not null default now()
+);
+
+alter table livfolio.market_samples enable row level security;
+
+drop policy if exists "market_samples_select_member" on livfolio.market_samples;
+create policy "market_samples_select_member" on livfolio.market_samples
+  for select using (livfolio.is_workspace_member(workspace_id));
+drop policy if exists "market_samples_write_member" on livfolio.market_samples;
+create policy "market_samples_write_member" on livfolio.market_samples
+  for all using (livfolio.can_write_workspace(workspace_id)) with check (livfolio.can_write_workspace(workspace_id));
+
+
+-- ─────────────────────────────────────────────────────────────
+-- 02단계 · 시세와 조회한도
+-- ─────────────────────────────────────────────────────────────
+-- DATASMITH Asset v1.5 추가 설정. 기존 행은 삭제하지 않습니다.
+begin;
+
+create table if not exists livfolio.market_samples (
+  id text primary key,
+  asset_id text not null references livfolio.assets(id) on delete cascade,
+  workspace_id text not null references livfolio.workspaces(id) on delete cascade,
+  owner_id uuid not null references auth.users(id) on delete cascade,
+  basis text not null,
+  price numeric(14,0) not null check (price >= 0),
+  source_label text not null default '',
+  source_url text,
+  condition_note text,
+  excluded boolean not null default false,
+  exclude_reason text,
+  collected_at timestamptz not null default now(),
+  created_at timestamptz not null default now()
+);
+
+alter table livfolio.market_samples enable row level security;
+
+drop policy if exists "market_samples_select_member" on livfolio.market_samples;
+create policy "market_samples_select_member" on livfolio.market_samples
+  for select using (livfolio.is_workspace_member(workspace_id));
+drop policy if exists "market_samples_write_member" on livfolio.market_samples;
+create policy "market_samples_write_member" on livfolio.market_samples
+  for all using (livfolio.can_write_workspace(workspace_id)) with check (livfolio.can_write_workspace(workspace_id));
+
+-- 이미 표를 만든 뒤 판매 글 항목을 추가할 때만 실행하세요.
+-- (새로 설치하는 경우 202610300001_init.sql 에 이미 들어 있어 필요 없습니다.)
+alter table livfolio.disposals add column if not exists purchase_channel text;
+alter table livfolio.disposals add column if not exists owner_stage text;
+alter table livfolio.disposals add column if not exists includes text;
+alter table livfolio.disposals add column if not exists place text;
+alter table livfolio.disposals add column if not exists trade_method text;
+alter table livfolio.disposals add column if not exists delivery_note text;
+
+alter table livfolio.assets add column if not exists is_package boolean not null default false;
+alter table livfolio.assets add column if not exists parent_asset_id text references livfolio.assets(id) on delete set null;
+
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
+values ('assetly-backups','assetly-backups',false,26214400,array['application/json'])
+on conflict(id) do update set public=false,file_size_limit=26214400,allowed_mime_types=array['application/json'];
+drop policy if exists assetly_backups_read on storage.objects;
+create policy assetly_backups_read on storage.objects for select to authenticated
+using(bucket_id='assetly-backups' and (storage.foldername(name))[1]=auth.uid()::text);
+drop policy if exists assetly_backups_insert on storage.objects;
+create policy assetly_backups_insert on storage.objects for insert to authenticated
+with check(bucket_id='assetly-backups' and (storage.foldername(name))[1]=auth.uid()::text);
+drop policy if exists assetly_backups_delete on storage.objects;
+create policy assetly_backups_delete on storage.objects for delete to authenticated
+using(bucket_id='assetly-backups' and (storage.foldername(name))[1]=auth.uid()::text);
+-- 개인 공간만 신규 생성. 기존 공간 행은 삭제하거나 변환하지 않습니다.
+drop policy if exists workspaces_insert on livfolio.workspaces;
+create policy workspaces_insert on livfolio.workspaces for insert to authenticated
+with check(owner_id=auth.uid() and type='personal');
+-- 기존 공유 공간도 이 출시판에서는 본인 소유만 접근하도록 좁힙니다.
+create or replace function livfolio.is_workspace_member(ws text)
+returns boolean language sql stable security definer set search_path= livfolio, public as $$
+ select exists(select 1 from livfolio.workspaces where id=ws and owner_id=auth.uid());
+$$;
+create or replace function livfolio.can_write_workspace(ws text)
+returns boolean language sql stable security definer set search_path= livfolio, public as $$
+ select exists(select 1 from livfolio.workspaces where id=ws and owner_id=auth.uid());
+$$;
+create or replace function livfolio.is_workspace_admin(ws text)
+returns boolean language sql stable security definer set search_path= livfolio, public as $$
+ select exists(select 1 from livfolio.workspaces where id=ws and owner_id=auth.uid());
+$$;
+
+create table if not exists livfolio.research_usage (
+ user_id uuid not null references auth.users(id) on delete cascade,
+ day date not null default current_date, used int not null default 0,
+ primary key(user_id,day)
+);
+alter table livfolio.research_usage enable row level security;
+drop policy if exists research_usage_own on livfolio.research_usage;
+create policy research_usage_own on livfolio.research_usage for select to authenticated using(user_id=auth.uid());
+create or replace function livfolio.consume_research_quota()
+returns boolean language plpgsql security definer set search_path= livfolio, public as $$
+declare n int;
+begin
+ if auth.uid() is null then return false; end if;
+ insert into livfolio.research_usage(user_id,day,used) values(auth.uid(),current_date,1)
+ on conflict(user_id,day) do update set used=research_usage.used+1 where research_usage.used<20
+ returning used into n;
+ return n is not null;
+end; $$;
+revoke all on function livfolio.consume_research_quota() from public;
+grant execute on function livfolio.consume_research_quota() to authenticated;
+
+commit;
+
+
+-- ─────────────────────────────────────────────────────────────
+-- 03단계 · 자동저장 보안강화
+-- ─────────────────────────────────────────────────────────────
+-- DATASMITH Asset v1.8 자동 저장: 기존 데이터 삭제 없는 추가 설정.
+begin;
+create table if not exists livfolio.account_sync_state (
+ user_id uuid primary key references auth.users(id) on delete cascade,
+ revision bigint not null default 0,
+ entries jsonb not null default '{}'::jsonb,
+ updated_at timestamptz not null default now()
+);
+alter table livfolio.account_sync_state enable row level security;
+drop policy if exists account_sync_select_own on livfolio.account_sync_state;
+create policy account_sync_select_own on livfolio.account_sync_state for select to authenticated using(user_id=auth.uid());
+revoke insert,update,delete on livfolio.account_sync_state from anon,authenticated;
+grant select on livfolio.account_sync_state to authenticated;
+create or replace function livfolio.sync_account_changes(ops jsonb default '[]'::jsonb)
+returns jsonb language plpgsql security definer set search_path= livfolio, public as $$
+declare who uuid:=auth.uid(); st livfolio.account_sync_state; op jsonb; old jsonb; k text; rev bigint; conflicts jsonb:='[]'::jsonb;
+begin
+ if who is null then raise exception 'authentication required' using errcode='42501'; end if;
+ if jsonb_typeof(ops) is distinct from 'array' or jsonb_array_length(ops)>200 then raise exception 'invalid operations'; end if;
+ insert into livfolio.account_sync_state(user_id) values(who) on conflict do nothing;
+ select * into st from livfolio.account_sync_state where user_id=who for update;
+ rev:=st.revision;
+ -- Reject conflicting batches before any accepted operation is applied.
+ -- A disposal, its asset status and its ledger record stay in the same submitted batch.
+ for op in select value from jsonb_array_elements(ops) loop
+  if jsonb_typeof(op) is distinct from 'object' or jsonb_typeof(op->'deleted') is distinct from 'boolean' or jsonb_typeof(op->'base') is distinct from 'number' then raise exception 'invalid operation'; end if;
+  if coalesce(op->>'collection','') not in ('assets','disposals','tx','prefs','workspace','xp','market','templates','photos') or coalesce(length(op->>'id'),0) not between 1 and 180 or coalesce(length(op->>'change_id'),0) not between 1 and 100 or octet_length(coalesce(op->'value','null'::jsonb)::text)>524288 then raise exception 'invalid operation'; end if;
+  if not (op->>'deleted')::boolean and (jsonb_typeof(op->'value') is distinct from 'object' or (op->>'collection' not in ('prefs','workspace') and op->'value'->>'id' is distinct from op->>'id')) then raise exception 'invalid record'; end if;
+  k:=(op->>'collection')||'/'||(op->>'id');old:=st.entries->k;
+  if old->>'change_id'=op->>'change_id' then continue;end if;
+  if coalesce((old->>'revision')::bigint,0)<>coalesce((op->>'base')::bigint,0) then conflicts:=conflicts||jsonb_build_array(jsonb_build_object('key',k,'remote',old));end if;
+ end loop;
+ if jsonb_array_length(conflicts)>0 then return jsonb_build_object('revision',rev,'entries',st.entries,'conflicts',conflicts);end if;
+ for op in select value from jsonb_array_elements(ops) loop
+  if coalesce(op->>'collection','') not in ('assets','disposals','tx','prefs','workspace','xp','market','templates','photos') or coalesce(length(op->>'id'),0) not between 1 and 180 or coalesce(length(op->>'change_id'),0) not between 1 and 100 or octet_length(coalesce(op->'value','null'::jsonb)::text)>524288 then raise exception 'invalid operation'; end if;
+  k:=(op->>'collection')||'/'||(op->>'id'); old:=st.entries->k;
+  if old->>'change_id'=op->>'change_id' then continue; end if;
+  if coalesce((old->>'revision')::bigint,0)<>coalesce((op->>'base')::bigint,0) then
+   conflicts:=conflicts||jsonb_build_array(jsonb_build_object('key',k,'remote',old)); continue;
+  end if;
+  rev:=rev+1;
+  st.entries:=jsonb_set(st.entries,array[k],jsonb_build_object('collection',op->>'collection','id',op->>'id','value',op->'value','deleted',coalesce((op->>'deleted')::boolean,false),'revision',rev,'change_id',op->>'change_id'));
+
+ end loop;
+ if octet_length(st.entries::text)>20971520 then raise exception 'account data exceeds 20MB; photos must use private storage'; end if;
+ if rev<>st.revision then
+  update livfolio.account_sync_state set entries=st.entries,revision=rev,updated_at=now() where user_id=who;
+ end if;
+ return jsonb_build_object('revision',rev,'entries',st.entries,'conflicts',conflicts);
+end; $$;
+revoke all on function livfolio.sync_account_changes(jsonb) from public;
+grant execute on function livfolio.sync_account_changes(jsonb) to authenticated;
+-- Storage files remain private and are stored under <authenticated uid>/...
+drop policy if exists evidence_update_own on storage.objects;
+create policy evidence_update_own on storage.objects for update to authenticated
+ using(bucket_id='evidence' and (storage.foldername(name))[1]=auth.uid()::text)
+ with check(bucket_id='evidence' and (storage.foldername(name))[1]=auth.uid()::text);
+-- Best-effort realtime notifications; polling remains the fallback.
+do $$ begin
+ if exists(select 1 from pg_publication where pubname='supabase_realtime') and not exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='livfolio' and tablename='account_sync_state') then
+  alter publication supabase_realtime add table livfolio.account_sync_state;
+ end if;
+end $$;
+commit;
+
+
+-- ─────────────────────────────────────────────────────────────
+-- 04단계 · 가정 공유
+-- ─────────────────────────────────────────────────────────────
+-- =====================================================================
+-- DATASMITH Asset v2.1.0 · 함께 쓰기(가족 공유)
+-- 실행 위치: Supabase 대시보드 → SQL Editor → New query → 붙여넣기 → Run
+--
+-- 이 SQL이 하는 일
+--   1) 가정 연결표(household_links), 초대표(household_invites), 공유 항목표(shared_items) 추가
+--   2) 초대·수락·공유·해제·조회·수정을 모두 "함수(RPC)"로만 하게 제한
+--   3) 행 단위 보안(RLS)으로 남의 기록은 애초에 읽히지 않게 차단
+--
+-- 지우는 것은 없습니다. 기존 자산·처분·거래·사진 기록은 그대로 남습니다.
+-- 여러 번 실행해도 안전합니다(if not exists / or replace).
+-- =====================================================================
+begin;
+
+create table if not exists livfolio.household_invites (
+  id uuid primary key default gen_random_uuid(),
+  owner_id uuid not null references auth.users(id) on delete cascade,
+  email text not null,
+  token text not null unique,
+  status text not null default 'pending'
+    check (status in ('pending', 'accepted', 'revoked', 'expired')),
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null default now() + interval '7 days',
+  accepted_by uuid references auth.users(id) on delete set null,
+  accepted_at timestamptz
+);
+create index if not exists household_invites_owner_idx on livfolio.household_invites (owner_id, status);
+
+create table if not exists livfolio.household_links (
+  id uuid primary key default gen_random_uuid(),
+  owner_id uuid not null references auth.users(id) on delete cascade,
+  member_id uuid not null references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  unique (owner_id, member_id),
+  check (owner_id <> member_id)
+);
+create index if not exists household_links_member_idx on livfolio.household_links (member_id);
+
+-- 공유는 "항목 하나" 단위입니다. 자산으로 공유할지, 고정비로 공유할지 따로 켤 수 있습니다.
+create table if not exists livfolio.shared_items (
+  owner_id uuid not null references auth.users(id) on delete cascade,
+  member_id uuid not null references auth.users(id) on delete cascade,
+  record_id text not null check (length(record_id) between 1 and 180),
+  share_asset boolean not null default true,
+  share_fixed_cost boolean not null default false,
+  updated_at timestamptz not null default now(),
+  primary key (member_id, record_id)
+);
+
+alter table livfolio.household_invites enable row level security;
+alter table livfolio.household_links   enable row level security;
+alter table livfolio.shared_items      enable row level security;
+
+drop policy if exists household_invite_select on livfolio.household_invites;
+create policy household_invite_select on livfolio.household_invites for select to authenticated
+  using (owner_id = auth.uid() or lower(email) = lower(coalesce(auth.jwt() ->> 'email', '')));
+
+drop policy if exists household_link_select on livfolio.household_links;
+create policy household_link_select on livfolio.household_links for select to authenticated
+  using (owner_id = auth.uid() or member_id = auth.uid());
+
+drop policy if exists shared_item_select on livfolio.shared_items;
+create policy shared_item_select on livfolio.shared_items for select to authenticated
+  using (owner_id = auth.uid() or member_id = auth.uid());
+
+-- 쓰기는 전부 아래 함수로만 합니다(직접 insert/update/delete 금지).
+revoke insert, update, delete on livfolio.household_invites from anon, authenticated;
+revoke insert, update, delete on livfolio.household_links   from anon, authenticated;
+revoke insert, update, delete on livfolio.shared_items      from anon, authenticated;
+grant select on livfolio.household_invites to authenticated;
+grant select on livfolio.household_links   to authenticated;
+grant select on livfolio.shared_items      to authenticated;
+
+-- ── 1. 초대 만들기 ───────────────────────────────────────────────
+create or replace function livfolio.household_invite(p_email text)
+returns jsonb language plpgsql security definer set search_path = livfolio, public, auth as $$
+declare
+  who uuid := auth.uid();
+  target text := lower(btrim(coalesce(p_email, '')));
+  tok text;
+  new_id uuid;
+  members int;
+  my_mail text;
+begin
+  if who is null then raise exception 'authentication required' using errcode = '42501'; end if;
+  if target !~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$' then raise exception 'invalid email'; end if;
+  select lower(coalesce(email, '')) into my_mail from auth.users where id = who;
+  if target = my_mail then raise exception 'you cannot invite yourself'; end if;
+  select count(*) into members from livfolio.household_links where owner_id = who;
+  if members >= 3 then raise exception 'household member limit reached'; end if;
+  if exists (
+    select 1 from livfolio.household_links l join auth.users u on u.id = l.member_id
+    where l.owner_id = who and lower(u.email) = target
+  ) then raise exception 'already a member'; end if;
+
+  update livfolio.household_invites set status = 'revoked'
+    where owner_id = who and lower(email) = target and status = 'pending';
+
+  tok := replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', '');
+  insert into livfolio.household_invites (owner_id, email, token) values (who, target, tok)
+    returning id into new_id;
+  return jsonb_build_object(
+    'id', new_id, 'token', tok, 'email', target,
+    'expires_at', (select expires_at from livfolio.household_invites where id = new_id));
+end $$;
+
+-- ── 2. 초대 받기(상대 계정으로 로그인한 상태에서 코드 입력) ──────────
+create or replace function livfolio.household_accept(p_token text)
+returns jsonb language plpgsql security definer set search_path = livfolio, public, auth as $$
+declare
+  who uuid := auth.uid();
+  me text;
+  inv livfolio.household_invites;
+  owner_mail text;
+begin
+  if who is null then raise exception 'authentication required' using errcode = '42501'; end if;
+  select lower(coalesce(email, '')) into me from auth.users where id = who;
+  select * into inv from livfolio.household_invites
+    where token = btrim(coalesce(p_token, '')) for update;
+  if inv.id is null then raise exception 'invite not found'; end if;
+  if inv.owner_id = who then raise exception 'you cannot join your own household'; end if;
+
+  if inv.status = 'accepted' then
+    if inv.accepted_by = who then
+      select lower(coalesce(u.email, '')) into owner_mail from auth.users u where u.id = inv.owner_id;
+      return jsonb_build_object('owner_id', inv.owner_id, 'owner_email', owner_mail, 'already', true);
+    end if;
+    raise exception 'invite is not usable';
+  end if;
+  if inv.status <> 'pending' then raise exception 'invite is not usable'; end if;
+  if inv.expires_at < now() then
+    update livfolio.household_invites set status = 'expired' where id = inv.id;
+    raise exception 'invite expired';
+  end if;
+  if lower(inv.email) <> me then raise exception 'invite email does not match this account'; end if;
+
+  insert into livfolio.household_links (owner_id, member_id) values (inv.owner_id, who)
+    on conflict do nothing;
+  update livfolio.household_invites
+    set status = 'accepted', accepted_by = who, accepted_at = now() where id = inv.id;
+  select lower(coalesce(u.email, '')) into owner_mail from auth.users u where u.id = inv.owner_id;
+  return jsonb_build_object('owner_id', inv.owner_id, 'owner_email', owner_mail, 'already', false);
+end $$;
+
+-- ── 3. 우리 집 현황(함께 쓰는 사람 · 내가 참여한 집 · 초대 목록) ──────
+create or replace function livfolio.household_list()
+returns jsonb language plpgsql security definer set search_path = livfolio, public, auth as $$
+declare
+  who uuid := auth.uid();
+  result jsonb;
+begin
+  if who is null then raise exception 'authentication required' using errcode = '42501'; end if;
+  select jsonb_build_object(
+    'members', coalesce((
+      select jsonb_agg(jsonb_build_object(
+        'member_id', l.member_id, 'email', lower(coalesce(u.email, '')), 'since', l.created_at)
+        order by l.created_at)
+      from livfolio.household_links l left join auth.users u on u.id = l.member_id
+      where l.owner_id = who), '[]'::jsonb),
+    'joined', coalesce((
+      select jsonb_agg(jsonb_build_object(
+        'owner_id', l.owner_id, 'email', lower(coalesce(u.email, '')), 'since', l.created_at)
+        order by l.created_at)
+      from livfolio.household_links l left join auth.users u on u.id = l.owner_id
+      where l.member_id = who), '[]'::jsonb),
+    'invites', coalesce((
+      select jsonb_agg(jsonb_build_object(
+        'id', i.id, 'email', i.email, 'token', i.token, 'status', i.status, 'expires_at', i.expires_at)
+        order by i.created_at desc)
+      from livfolio.household_invites i
+      where i.owner_id = who and i.status in ('pending', 'accepted')), '[]'::jsonb)
+  ) into result;
+  return result;
+end $$;
+
+-- ── 4. 항목 공유 켜기 (자산 / 고정비 각각) ──────────────────────────
+create or replace function livfolio.household_share(p_record_id text, p_asset boolean, p_fixed_cost boolean)
+returns jsonb language plpgsql security definer set search_path = livfolio, public, auth as $$
+declare
+  who uuid := auth.uid();
+  m uuid;
+  n int := 0;
+begin
+  if who is null then raise exception 'authentication required' using errcode = '42501'; end if;
+  if length(btrim(coalesce(p_record_id, ''))) not between 1 and 180 then
+    raise exception 'invalid record'; end if;
+  for m in select member_id from livfolio.household_links where owner_id = who loop
+    insert into livfolio.shared_items (owner_id, member_id, record_id, share_asset, share_fixed_cost, updated_at)
+    values (who, m, btrim(p_record_id), coalesce(p_asset, true), coalesce(p_fixed_cost, false), now())
+    on conflict (member_id, record_id) do update
+      set owner_id = excluded.owner_id,
+          share_asset = excluded.share_asset,
+          share_fixed_cost = excluded.share_fixed_cost,
+          updated_at = now();
+    n := n + 1;
+  end loop;
+  if n = 0 then raise exception 'no household member yet'; end if;
+  return jsonb_build_object('members', n);
+end $$;
+
+create or replace function livfolio.household_unshare(p_record_id text)
+returns jsonb language plpgsql security definer set search_path = livfolio, public, auth as $$
+declare who uuid := auth.uid(); n int;
+begin
+  if who is null then raise exception 'authentication required' using errcode = '42501'; end if;
+  delete from livfolio.shared_items where owner_id = who and record_id = btrim(coalesce(p_record_id, ''));
+  get diagnostics n = row_count;
+  return jsonb_build_object('deleted', n);
+end $$;
+
+-- ── 5. 내가 공유 중인 항목 지도(체크박스 상태 표시용) ────────────────
+create or replace function livfolio.household_share_map()
+returns jsonb language sql security definer set search_path = livfolio, public as $$
+  select coalesce(jsonb_object_agg(record_id, jsonb_build_object('asset', share_asset, 'fixedCost', share_fixed_cost)), '{}'::jsonb)
+  from (
+    select record_id, bool_or(share_asset) as share_asset, bool_or(share_fixed_cost) as share_fixed_cost
+    from livfolio.shared_items where owner_id = auth.uid() group by record_id
+  ) t;
+$$;
+
+-- ── 6. 나에게 공유된 항목(상대 계정의 실제 값) ──────────────────────
+create or replace function livfolio.household_shared_snapshot()
+returns jsonb language plpgsql security definer set search_path = livfolio, public, auth as $$
+declare
+  who uuid := auth.uid();
+  result jsonb;
+begin
+  if who is null then raise exception 'authentication required' using errcode = '42501'; end if;
+  select coalesce(jsonb_agg(jsonb_build_object(
+      'owner_id', s.owner_id,
+      'owner_email', lower(coalesce(u.email, '')),
+      'record_id', s.record_id,
+      'asset', s.share_asset,
+      'fixed_cost', s.share_fixed_cost,
+      'value', st.entries -> ('assets/' || s.record_id) -> 'value',
+      'updated_at', s.updated_at) order by s.updated_at desc), '[]'::jsonb)
+    into result
+  from livfolio.shared_items s
+  left join livfolio.account_sync_state st on st.user_id = s.owner_id
+  left join auth.users u on u.id = s.owner_id
+  where s.member_id = who and (s.share_asset or s.share_fixed_cost);
+  return result;
+end $$;
+
+-- ── 7. 공유받은 항목 고치기 (공유된 항목만 · 번호/소유자는 못 바꿈) ────
+create or replace function livfolio.household_update_shared(p_record_id text, p_patch jsonb)
+returns jsonb language plpgsql security definer set search_path = livfolio, public, auth as $$
+declare
+  who uuid := auth.uid();
+  own uuid;
+  st livfolio.account_sync_state;
+  k text;
+  cur jsonb;
+  nxt jsonb;
+begin
+  if who is null then raise exception 'authentication required' using errcode = '42501'; end if;
+  if jsonb_typeof(p_patch) is distinct from 'object' then raise exception 'invalid record'; end if;
+  if octet_length(p_patch::text) > 20000 then raise exception 'invalid record'; end if;
+  select s.owner_id into own from livfolio.shared_items s
+    where s.member_id = who and s.record_id = p_record_id
+      and (s.share_asset or s.share_fixed_cost);
+  if own is null then raise exception 'this item is not shared with you'; end if;
+
+  insert into livfolio.account_sync_state (user_id) values (own) on conflict do nothing;
+  select * into st from livfolio.account_sync_state where user_id = own for update;
+  k := 'assets/' || p_record_id;
+  cur := st.entries -> k -> 'value';
+  if cur is null or jsonb_typeof(cur) is distinct from 'object' then
+    raise exception 'shared item not found'; end if;
+
+  nxt := cur || (p_patch - 'id' - 'workspaceId' - 'createdBy' - 'createdAt');
+  if jsonb_typeof(nxt -> 'name') is distinct from 'string' or length(btrim(nxt ->> 'name')) = 0 then
+    raise exception 'invalid record'; end if;
+  if length(nxt ->> 'name') > 120 then raise exception 'invalid record'; end if;
+
+  update livfolio.account_sync_state
+    set entries = jsonb_set(entries, array[k],
+        (entries -> k) || jsonb_build_object(
+          'value', nxt,
+          'revision', st.revision + 1,
+          'change_id', replace(gen_random_uuid()::text, '-', '')), true),
+        revision = st.revision + 1,
+        updated_at = now()
+    where user_id = own;
+  return jsonb_build_object('revision', st.revision + 1);
+end $$;
+
+-- ── 권한: 로그인한 사람만, 함수 이름으로만 호출 ──────────────────────
+revoke all on function livfolio.household_invite(text)                          from public;
+revoke all on function livfolio.household_accept(text)                          from public;
+revoke all on function livfolio.household_list()                                from public;
+revoke all on function livfolio.household_share(text, boolean, boolean)         from public;
+revoke all on function livfolio.household_unshare(text)                         from public;
+revoke all on function livfolio.household_share_map()                            from public;
+revoke all on function livfolio.household_shared_snapshot()                      from public;
+revoke all on function livfolio.household_update_shared(text, jsonb)             from public;
+
+grant execute on function livfolio.household_invite(text)                        to authenticated;
+grant execute on function livfolio.household_accept(text)                        to authenticated;
+grant execute on function livfolio.household_list()                              to authenticated;
+grant execute on function livfolio.household_share(text, boolean, boolean)       to authenticated;
+grant execute on function livfolio.household_unshare(text)                       to authenticated;
+grant execute on function livfolio.household_share_map()                         to authenticated;
+grant execute on function livfolio.household_shared_snapshot()                   to authenticated;
+grant execute on function livfolio.household_update_shared(text, jsonb)           to authenticated;
+
+commit;
+
+
+-- ─────────────────────────────────────────────────────────────
+-- 05단계 · 코멘트
+-- ─────────────────────────────────────────────────────────────
+-- =====================================================================
+-- DATASMITH Asset v2.1.12 · 함께 쓰기 코멘트 (대표 코멘트 포함)
+--
+-- 실행 위치: Supabase → SQL Editor → New query → 아래 전체 붙여넣기 → Run
+--
+-- 안전한 이유
+--   - 기존 표를 지우지 않습니다. 새 표 asset_comments 하나만 더 만듭니다.
+--   - 기존 자산·처분·거래·공유 설정은 그대로입니다.
+--   - 이 표는 RLS 로 잠그고, 아래 함수(security definer)로만 읽고 씁니다.
+--     → 남의 항목 코멘트를 직접 조회할 수 없습니다.
+--
+-- 한 번만 실행하면 됩니다. 여러 번 실행해도 오류가 나지 않습니다.
+-- =====================================================================
+
+begin;
+
+-- ── 0. 표 ────────────────────────────────────────────────────────────
+create table if not exists livfolio.asset_comments (
+  id uuid primary key default gen_random_uuid(),
+  owner_id uuid not null references auth.users(id) on delete cascade,
+  record_id text not null,
+  body text not null,
+  author_id uuid not null references auth.users(id) on delete cascade,
+  pinned boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists asset_comments_lookup_idx
+  on livfolio.asset_comments (owner_id, record_id, created_at desc);
+
+alter table livfolio.asset_comments enable row level security;
+
+-- 표에 직접 접근하는 길을 막습니다(함수로만).
+revoke all on livfolio.asset_comments from anon;
+revoke all on livfolio.asset_comments from authenticated;
+revoke all on livfolio.asset_comments from public;
+
+-- ── 1. 이 항목의 주인 찾기 ───────────────────────────────────────────
+--   내 자산이면 나, 공유받은 항목이면 그 항목의 주인.
+--   둘 다 아니면 null → 코멘트를 쓸 수 없습니다.
+create or replace function livfolio.comments_owner_of(p_record_id text)
+returns uuid language plpgsql security definer set search_path = livfolio, public, auth as $$
+declare
+  who uuid := auth.uid();
+  own uuid;
+  rid text := btrim(coalesce(p_record_id, ''));
+begin
+  if who is null then return null; end if;
+  if rid = '' or length(rid) > 180 then return null; end if;
+
+  -- 내 기록인가 (동기화 저장소에 assets/<번호> 가 있는지)
+  perform 1 from livfolio.account_sync_state st
+    where st.user_id = who and st.entries ? ('assets/' || rid);
+  if found then return who; end if;
+
+  -- 나에게 공유된 항목인가
+  select s.owner_id into own from livfolio.shared_items s
+    where s.member_id = who and s.record_id = rid
+      and (s.share_asset or s.share_fixed_cost)
+    limit 1;
+  return own;
+end $$;
+
+-- ── 2. 코멘트 목록 (대표 먼저, 그다음 최근) ──────────────────────────
+create or replace function livfolio.comments_list(p_record_id text)
+returns jsonb language plpgsql security definer set search_path = livfolio, public, auth as $$
+declare
+  who uuid := auth.uid();
+  own uuid;
+begin
+  if who is null then raise exception 'authentication required' using errcode = '42501'; end if;
+  own := livfolio.comments_owner_of(p_record_id);
+  if own is null then return '[]'::jsonb; end if;
+
+  return coalesce((
+    select jsonb_agg(jsonb_build_object(
+      'id', c.id,
+      'record_id', c.record_id,
+      'body', c.body,
+      'author_id', c.author_id,
+      'author_email', lower(coalesce(u.email, '')),
+      'pinned', c.pinned,
+      'created_at', c.created_at,
+      'updated_at', c.updated_at) order by c.pinned desc, c.created_at desc)
+    from livfolio.asset_comments c
+    left join auth.users u on u.id = c.author_id
+    where c.owner_id = own and c.record_id = btrim(p_record_id)
+  ), '[]'::jsonb);
+end $$;
+
+-- ── 3. 코멘트 남기기 ─────────────────────────────────────────────────
+create or replace function livfolio.comments_add(p_record_id text, p_body text)
+returns jsonb language plpgsql security definer set search_path = livfolio, public, auth as $$
+declare
+  who uuid := auth.uid();
+  own uuid;
+  txt text := btrim(coalesce(p_body, ''));
+  new_id uuid;
+  n int;
+begin
+  if who is null then raise exception 'authentication required' using errcode = '42501'; end if;
+  own := livfolio.comments_owner_of(p_record_id);
+  if own is null then raise exception 'this item is not shared with you' using errcode = '42501'; end if;
+  if txt = '' then raise exception 'comment body required'; end if;
+  if length(txt) > 500 then raise exception 'comment too long'; end if;
+
+  select count(*) into n from livfolio.asset_comments
+    where owner_id = own and record_id = btrim(p_record_id);
+  if n >= 60 then raise exception 'too many comments'; end if;
+
+  insert into livfolio.asset_comments (owner_id, record_id, body, author_id)
+    values (own, btrim(p_record_id), txt, who)
+    returning id into new_id;
+  return jsonb_build_object('id', new_id);
+end $$;
+
+-- ── 4. 고치기 (쓴 사람만) ────────────────────────────────────────────
+create or replace function livfolio.comments_edit(p_id uuid, p_body text)
+returns jsonb language plpgsql security definer set search_path = livfolio, public, auth as $$
+declare
+  who uuid := auth.uid();
+  row_author uuid;
+  txt text := btrim(coalesce(p_body, ''));
+begin
+  if who is null then raise exception 'authentication required' using errcode = '42501'; end if;
+  select author_id into row_author from livfolio.asset_comments where id = p_id;
+  if row_author is null then raise exception 'comment not found'; end if;
+  if row_author <> who then raise exception 'only the author can edit' using errcode = '42501'; end if;
+  if txt = '' then raise exception 'comment body required'; end if;
+  if length(txt) > 500 then raise exception 'comment too long'; end if;
+
+  update livfolio.asset_comments
+    set body = txt, updated_at = now() where id = p_id;
+  return jsonb_build_object('ok', true);
+end $$;
+
+-- ── 5. 지우기 (쓴 사람 또는 항목 주인) ───────────────────────────────
+create or replace function livfolio.comments_delete(p_id uuid)
+returns jsonb language plpgsql security definer set search_path = livfolio, public, auth as $$
+declare
+  who uuid := auth.uid();
+  row_author uuid;
+  row_owner uuid;
+begin
+  if who is null then raise exception 'authentication required' using errcode = '42501'; end if;
+  select author_id, owner_id into row_author, row_owner
+    from livfolio.asset_comments where id = p_id;
+  if row_owner is null then raise exception 'comment not found'; end if;
+  if who <> row_author and who <> row_owner then
+    raise exception 'only the author can delete' using errcode = '42501';
+  end if;
+
+  delete from livfolio.asset_comments where id = p_id;
+  return jsonb_build_object('ok', true);
+end $$;
+
+-- ── 6. 대표 코멘트 (한 항목에 하나만) ────────────────────────────────
+create or replace function livfolio.comments_pin(p_id uuid, p_pinned boolean)
+returns jsonb language plpgsql security definer set search_path = livfolio, public, auth as $$
+declare
+  who uuid := auth.uid();
+  row_author uuid;
+  row_owner uuid;
+  row_record text;
+begin
+  if who is null then raise exception 'authentication required' using errcode = '42501'; end if;
+  select author_id, owner_id, record_id into row_author, row_owner, row_record
+    from livfolio.asset_comments where id = p_id;
+  if row_owner is null then raise exception 'comment not found'; end if;
+  if who <> row_author and who <> row_owner then
+    raise exception 'this item is not shared with you' using errcode = '42501';
+  end if;
+
+  if coalesce(p_pinned, false) then
+    -- 같은 항목의 다른 대표 코멘트는 먼저 내립니다.
+    update livfolio.asset_comments
+      set pinned = false, updated_at = now()
+      where owner_id = row_owner and record_id = row_record and pinned and id <> p_id;
+  end if;
+
+  update livfolio.asset_comments
+    set pinned = coalesce(p_pinned, false), updated_at = now() where id = p_id;
+  return jsonb_build_object('ok', true);
+end $$;
+
+-- ── 7. 권한: 로그인한 사람만, 함수 이름으로만 호출 ───────────────────
+revoke all on function livfolio.comments_owner_of(text)        from public;
+revoke all on function livfolio.comments_list(text)            from public;
+revoke all on function livfolio.comments_add(text, text)       from public;
+revoke all on function livfolio.comments_edit(uuid, text)      from public;
+revoke all on function livfolio.comments_delete(uuid)          from public;
+revoke all on function livfolio.comments_pin(uuid, boolean)    from public;
+
+grant execute on function livfolio.comments_list(text)         to authenticated;
+grant execute on function livfolio.comments_add(text, text)    to authenticated;
+grant execute on function livfolio.comments_edit(uuid, text)   to authenticated;
+grant execute on function livfolio.comments_delete(uuid)       to authenticated;
+grant execute on function livfolio.comments_pin(uuid, boolean) to authenticated;
+
+commit;
+
+-- 확인용 (선택): 아래 한 줄을 따로 실행하면 표가 만들어졌는지 볼 수 있습니다.
+-- select count(*) from livfolio.asset_comments;
+
+
+-- ─────────────────────────────────────────────────────────────
+-- 06단계 · 코멘트 알림
+-- ─────────────────────────────────────────────────────────────
+-- =====================================================================
+-- DATASMITH Asset v2.1.12 · 코멘트 알림 (덧글 알림)
+--
+-- 실행 순서
+--   ① 202611020001_asset_comments.sql  (코멘트 표·함수)
+--   ② 이 파일 (알림 표·자동 생성 규칙)
+--
+-- 안전한 이유
+--   - 기존 표를 지우지 않습니다. 새 표 comment_notifications 하나만 만듭니다.
+--   - 자산·처분·거래·공유 설정은 그대로입니다.
+--
+-- 동작
+--   누군가 코멘트를 남기면 → 그 항목을 함께 보는 사람들에게 알림이 자동으로 쌓입니다.
+--   코멘트를 쓴 사람에게는 알림이 가지 않습니다(자기 덧글에 자기가 알림 받지 않음).
+--
+-- 여러 번 실행해도 오류가 나지 않습니다.
+-- =====================================================================
+
+begin;
+
+-- ── 0. 알림 표 ───────────────────────────────────────────────────────
+create table if not exists livfolio.comment_notifications (
+  id uuid primary key default gen_random_uuid(),
+  recipient_id uuid not null references auth.users(id) on delete cascade,
+  comment_id uuid not null references livfolio.asset_comments(id) on delete cascade,
+  owner_id uuid not null,
+  record_id text not null,
+  author_id uuid not null,
+  author_email text,
+  body_preview text not null,
+  created_at timestamptz not null default now(),
+  read_at timestamptz
+);
+
+create index if not exists comment_notifications_unread_idx
+  on livfolio.comment_notifications (recipient_id, created_at desc)
+  where read_at is null;
+
+-- 같은 사람에게 같은 코멘트 알림이 두 번 쌓이지 않게
+create unique index if not exists comment_notifications_once_idx
+  on livfolio.comment_notifications (recipient_id, comment_id);
+
+alter table livfolio.comment_notifications enable row level security;
+
+-- 표를 직접 열어도 '내 알림'만 보이고, '내 알림'만 확인 처리할 수 있습니다.
+--   (남의 알림은 select 결과에 아예 나오지 않습니다)
+drop policy if exists comment_notifications_select_own on livfolio.comment_notifications;
+create policy comment_notifications_select_own on livfolio.comment_notifications
+  for select to authenticated
+  using (recipient_id = (select auth.uid()));
+
+drop policy if exists comment_notifications_update_own on livfolio.comment_notifications;
+create policy comment_notifications_update_own on livfolio.comment_notifications
+  for update to authenticated
+  using (recipient_id = (select auth.uid()))
+  with check (recipient_id = (select auth.uid()));
+
+-- 새 알림을 직접 만들거나(insert) 지우는(delete) 길은 열지 않습니다. (트리거·함수만)
+revoke insert, delete on livfolio.comment_notifications from anon;
+revoke insert, delete on livfolio.comment_notifications from authenticated;
+grant select, update on livfolio.comment_notifications to authenticated;
+
+-- ── 1. 코멘트가 달리면 알림 만들기 (자동 실행) ───────────────────────
+create or replace function livfolio.comment_fanout() returns trigger
+language plpgsql security definer set search_path = livfolio, public, auth as $$
+declare
+  mail text;
+begin
+  select lower(coalesce(email, '')) into mail from auth.users where id = NEW.author_id;
+
+  insert into livfolio.comment_notifications
+    (recipient_id, comment_id, owner_id, record_id, author_id, author_email, body_preview)
+  select r.uid, NEW.id, NEW.owner_id, NEW.record_id, NEW.author_id, mail, left(NEW.body, 120)
+  from (
+    -- ① 항목 주인
+    select NEW.owner_id as uid
+    union
+    -- ② 이 항목을 함께 보기로 한 사람
+    select s.member_id
+      from livfolio.shared_items s
+     where s.owner_id = NEW.owner_id
+       and s.record_id = NEW.record_id
+       and (s.share_asset or s.share_fixed_cost)
+  ) r
+  where r.uid is not null
+    and r.uid <> NEW.author_id          -- 쓴 사람에게는 보내지 않습니다
+  on conflict (recipient_id, comment_id) do nothing;
+
+  return NEW;
+end $$;
+
+drop trigger if exists asset_comments_notify on livfolio.asset_comments;
+create trigger asset_comments_notify
+  after insert on livfolio.asset_comments
+  for each row execute function livfolio.comment_fanout();
+
+-- ── 2. 내 미확인 알림 목록 ───────────────────────────────────────────
+create or replace function livfolio.comments_unread()
+returns jsonb language plpgsql security definer set search_path = livfolio, public, auth as $$
+declare
+  who uuid := auth.uid();
+begin
+  if who is null then raise exception 'authentication required' using errcode = '42501'; end if;
+  return coalesce((
+    select jsonb_agg(jsonb_build_object(
+      'id', n.id,
+      'comment_id', n.comment_id,
+      'record_id', n.record_id,
+      'author_id', n.author_id,
+      'author_email', n.author_email,
+      'body_preview', n.body_preview,
+      'created_at', n.created_at) order by n.created_at desc)
+    from livfolio.comment_notifications n
+    where n.recipient_id = who and n.read_at is null
+  ), '[]'::jsonb);
+end $$;
+
+-- ── 3. 확인 표시 (내 알림만) ─────────────────────────────────────────
+create or replace function livfolio.comments_mark_read(p_id uuid)
+returns jsonb language plpgsql security definer set search_path = livfolio, public, auth as $$
+declare
+  who uuid := auth.uid();
+begin
+  if who is null then raise exception 'authentication required' using errcode = '42501'; end if;
+  update livfolio.comment_notifications
+     set read_at = now()
+   where id = p_id and recipient_id = who and read_at is null;
+  return jsonb_build_object('ok', true);
+end $$;
+
+create or replace function livfolio.comments_mark_all_read()
+returns jsonb language plpgsql security definer set search_path = livfolio, public, auth as $$
+declare
+  who uuid := auth.uid();
+begin
+  if who is null then raise exception 'authentication required' using errcode = '42501'; end if;
+  update livfolio.comment_notifications
+     set read_at = now()
+   where recipient_id = who and read_at is null;
+  return jsonb_build_object('ok', true);
+end $$;
+
+-- ── 4. 권한: 로그인한 사람만, 자기 알림만 ────────────────────────────
+revoke all on function livfolio.comments_unread()        from public;
+revoke all on function livfolio.comments_mark_read(uuid) from public;
+revoke all on function livfolio.comments_mark_all_read() from public;
+
+grant execute on function livfolio.comments_unread()        to authenticated;
+grant execute on function livfolio.comments_mark_read(uuid) to authenticated;
+grant execute on function livfolio.comments_mark_all_read() to authenticated;
+
+commit;
+
+-- 확인용 (선택)
+-- select count(*) from livfolio.comment_notifications;
+
+
+-- ─────────────────────────────────────────────────────────────
+-- 07단계 · 사람별 공유
+-- ─────────────────────────────────────────────────────────────
+-- =====================================================================
+-- DATASMITH Asset v2.1.5 — 물건마다 '함께 볼 사람'을 골라 공유 (서버 준비)
+--
+-- 왜 필요한가
+--   화면(lib/household.ts)은 예전부터 household_share_to 라는 함수를 부르고 있었습니다.
+--   그런데 그 함수를 만드는 SQL이 migrations 폴더에 없어서, 실제 서버에는
+--   함수가 생기지 않았습니다. 그래서 화면에는
+--   "사람을 골라 공유하려면 서버 준비(SQL v2.1.5)가 필요합니다"라는 안내가 떴습니다.
+--
+-- 이 파일이 하는 일
+--   1) household_share_to 함수를 만듭니다. 고른 사람에게만 공유 행을 남깁니다.
+--   2) household_share_map 함수를 새로 만듭니다. 이제 '누구에게 보냈는지'까지 돌려줍니다.
+--      (예전에는 참/거짓만 돌려줘서, 새로고침하면 누구에게 보냈는지 화면이 잊었습니다.)
+--
+-- 안전
+--   · 여러 번 실행해도 됩니다(create or replace).
+--   · 기존 데이터를 지우지 않습니다. 예전에 전원에게 공유한 기록은 그대로 남고,
+--     '전원'으로 읽히므로 화면에서 사라지지 않습니다.
+--   · 표 구조 변경이 없습니다. shared_items 는 v2.1 가정 공유 SQL에서 이미 만들어졌습니다.
+-- =====================================================================
+begin;
+
+-- ── 1. 고른 사람에게만 공유 ──────────────────────────────────────────
+create or replace function livfolio.household_share_to(
+  p_record_id text,
+  p_asset boolean,
+  p_fixed_cost boolean,
+  p_members uuid[] default null
+) returns jsonb language plpgsql security definer set search_path = livfolio, public, auth as $$
+declare
+  who uuid := auth.uid();
+  m uuid;
+  targets uuid[];
+  n int := 0;
+begin
+  if who is null then raise exception 'authentication required' using errcode = '42501'; end if;
+  if length(btrim(coalesce(p_record_id, ''))) not between 1 and 180 then
+    raise exception 'invalid record';
+  end if;
+
+  -- p_members 가 비어 있으면 '함께 쓰는 사람 전원'
+  if p_members is null or coalesce(array_length(p_members, 1), 0) = 0 then
+    select array_agg(member_id) into targets
+      from livfolio.household_links where owner_id = who;
+  else
+    -- 내가 초대한 사람 중에서만 고를 수 있습니다(남의 계정 번호를 넣어도 걸러집니다).
+    select array_agg(l.member_id) into targets
+      from livfolio.household_links l
+     where l.owner_id = who and l.member_id = any (p_members);
+  end if;
+
+  if targets is null then raise exception 'no household member yet'; end if;
+
+  -- 이 물건을 보던 사람 중 새 명단에 없는 사람은 공유를 끕니다(상대 화면에서 사라짐).
+  delete from livfolio.shared_items
+   where owner_id = who
+     and record_id = btrim(p_record_id)
+     and member_id <> all (targets);
+
+  foreach m in array targets loop
+    insert into livfolio.shared_items (owner_id, member_id, record_id, share_asset, share_fixed_cost, updated_at)
+    values (who, m, btrim(p_record_id), coalesce(p_asset, true), coalesce(p_fixed_cost, false), now())
+    on conflict (member_id, record_id) do update
+      set owner_id = excluded.owner_id,
+          share_asset = excluded.share_asset,
+          share_fixed_cost = excluded.share_fixed_cost,
+          updated_at = now();
+    n := n + 1;
+  end loop;
+
+  return jsonb_build_object('members', n);
+end $$;
+
+revoke all on function livfolio.household_share_to(text, boolean, boolean, uuid[]) from public;
+grant execute on function livfolio.household_share_to(text, boolean, boolean, uuid[]) to authenticated;
+
+-- ── 2. 공유 지도에 '받는 사람'까지 담기 ─────────────────────────────
+-- 예전 함수는 {"asset":true,"fixedCost":false} 만 돌려줬습니다.
+-- 이제 {"asset":true,"fixedCost":false,"members":["uuid",...]} 형태로 돌려줍니다.
+create or replace function livfolio.household_share_map()
+returns jsonb language sql security definer set search_path = livfolio, public, auth as $$
+  select coalesce(jsonb_object_agg(record_id, jsonb_build_object(
+      'asset', share_asset,
+      'fixedCost', share_fixed_cost,
+      'members', members)), '{}'::jsonb)
+  from (
+    select record_id,
+           bool_or(share_asset)      as share_asset,
+           bool_or(share_fixed_cost) as share_fixed_cost,
+           jsonb_agg(member_id::text order by member_id::text) as members
+      from livfolio.shared_items
+     where owner_id = auth.uid()
+     group by record_id
+  ) t;
+$$;
+
+revoke all on function livfolio.household_share_map() from public;
+grant execute on function livfolio.household_share_map() to authenticated;
+
+commit;
+
+-- 확인용 (선택). 두 줄 모두 ok 가 나오면 준비 완료입니다.
+--   select proname from pg_proc
+--    where proname in ('household_share_to','household_share_map') order by proname;
+
+
+-- ─────────────────────────────────────────────────────────────
+-- 08단계 · 사용자간 양도
+-- ─────────────────────────────────────────────────────────────
+-- =====================================================================
+-- DATASMITH Asset v2.2.0 — DATASMITH Asset 사용자끼리 물건 정보 넘기기 (양도)
+--
+-- 무엇을 하나
+--   1) asset_transfers 표를 만듭니다. "누가 누구에게 무엇을 보냈는지" 한 줄씩 쌓입니다.
+--   2) 함수 5개를 만듭니다.
+--        transfer_send    보내기 (내 물건 → 상대 이메일)
+--        transfer_list    내 앞으로 온 것 + 내가 보낸 것
+--        transfer_accept  받기 (상대 계정에 새 자산 생성)
+--        transfer_decline 거절
+--        transfer_cancel  보낸 사람이 취소
+--
+-- 안전
+--   · 표를 직접 읽고 쓰지 않습니다. 읽기는 RLS로 제한하고, 쓰기는 함수로만 합니다.
+--   · RLS: 보낸 사람 / 받는 사람(계정 번호 또는 이메일 일치)만 그 줄을 볼 수 있습니다.
+--     제3자는 같은 표를 조회해도 0건입니다.
+--   · 구매 가격·구매처·메모·일련번호는 넘기지 않습니다(개인 정보 보호).
+--   · 대여·기부·폐기·재활용·반품은 넘길 수 없습니다(함수가 거절).
+--   · 여러 번 실행해도 됩니다. 기존 기록을 지우지 않습니다.
+-- =====================================================================
+begin;
+
+-- ── 0. 준비물 확인: 계정 자동 저장 통이 있어야 상대 계정에 넣을 수 있습니다 ──
+do $$
+begin
+  if to_regclass('livfolio.account_sync_state') is null then
+    raise exception 'run the earlier ASSETLY SQL first (account_sync_state is missing)';
+  end if;
+end $$;
+
+-- ── 1. 양도 표 ──────────────────────────────────────────────────────
+create table if not exists livfolio.asset_transfers (
+  id uuid primary key default gen_random_uuid(),
+  from_user uuid not null references auth.users(id) on delete cascade,
+  from_email text not null default '',
+  to_email text not null check (length(to_email) between 3 and 200),
+  to_user uuid references auth.users(id) on delete set null,
+  record_id text not null check (length(record_id) between 1 and 180),
+  asset_name text not null default '',
+  snapshot jsonb not null default '{}'::jsonb,
+  note text,
+  status text not null default 'pending' check (status in ('pending', 'accepted', 'declined', 'cancelled')),
+  created_at timestamptz not null default now(),
+  responded_at timestamptz
+);
+
+create index if not exists asset_transfers_inbox_idx
+  on livfolio.asset_transfers (lower(to_email), status, created_at desc);
+create index if not exists asset_transfers_sent_idx
+  on livfolio.asset_transfers (from_user, created_at desc);
+
+alter table livfolio.asset_transfers enable row level security;
+
+drop policy if exists asset_transfer_select on livfolio.asset_transfers;
+create policy asset_transfer_select on livfolio.asset_transfers for select to authenticated
+  using (
+    from_user = auth.uid()
+    or to_user = auth.uid()
+    or lower(to_email) = lower(coalesce(auth.jwt() ->> 'email', ''))
+  );
+
+-- 읽기만 허용, 쓰기는 아래 함수로만 (직접 insert/update/delete 금지)
+revoke all on livfolio.asset_transfers from anon, authenticated;
+grant select on livfolio.asset_transfers to authenticated;
+
+-- ── 2. 보내기 ───────────────────────────────────────────────────────
+create or replace function livfolio.transfer_send(
+  p_record_id text,
+  p_email text,
+  p_note text default null
+) returns jsonb language plpgsql security definer set search_path = livfolio, public, auth as $$
+declare
+  who uuid := auth.uid();
+  my_email text;
+  row_value jsonb;
+  made uuid;
+  clean_email text := lower(btrim(coalesce(p_email, '')));
+  target uuid;
+begin
+  if who is null then raise exception 'authentication required' using errcode = '42501'; end if;
+  if length(btrim(coalesce(p_record_id, ''))) not between 1 and 180 then
+    raise exception 'asset not found';
+  end if;
+  if clean_email !~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$' or length(clean_email) > 200 then
+    raise exception 'invalid email';
+  end if;
+
+  select lower(coalesce(u.email, '')) into my_email from auth.users u where u.id = who;
+  if clean_email = coalesce(my_email, '') then raise exception 'cannot send to yourself'; end if;
+
+  -- 내 계정의 그 물건 (지워진 기록이면 없음)
+  select st.entries -> ('assets/' || btrim(p_record_id)) -> 'value'
+    into row_value
+    from livfolio.account_sync_state st
+   where st.user_id = who
+     and st.entries -> ('assets/' || btrim(p_record_id)) -> 'deleted' is distinct from 'true'::jsonb;
+
+  if row_value is null then raise exception 'asset not found'; end if;
+
+  -- 받은 사람 계정이 이미 있으면 번호를 미리 붙여 둡니다
+  select u.id into target from auth.users u where lower(u.email) = clean_email limit 1;
+
+  insert into livfolio.asset_transfers (from_user, from_email, to_email, to_user, record_id, asset_name, snapshot, note)
+  values (
+    who,
+    coalesce(my_email, ''),
+    clean_email,
+    target,
+    btrim(p_record_id),
+    coalesce(row_value ->> 'name', '이름 없는 물건'),
+    -- 넘길 것만 골라 담습니다. 구매 가격·구매처·메모·일련번호는 넣지 않습니다.
+    jsonb_build_object(
+      'name', coalesce(row_value ->> 'name', ''),
+      'category', coalesce(row_value ->> 'category', 'other'),
+      'subCategory', row_value -> 'subCategory',
+      'brand', row_value -> 'brand',
+      'model', row_value -> 'model',
+      'description', row_value -> 'description',
+      'quantity', coalesce(row_value -> 'quantity', '1'::jsonb),
+      'usefulLifeYears', row_value -> 'usefulLifeYears',
+      'residualValue', row_value -> 'residualValue'
+    ),
+    nullif(btrim(coalesce(p_note, '')), '')
+  )
+  returning id into made;
+
+  return jsonb_build_object('id', made);
+end $$;
+
+revoke all on function livfolio.transfer_send(text, text, text) from public;
+grant execute on function livfolio.transfer_send(text, text, text) to authenticated;
+
+-- ── 3. 목록 (내 앞으로 온 것 + 내가 보낸 것) ─────────────────────────
+create or replace function livfolio.transfer_list()
+returns jsonb language plpgsql security definer set search_path = livfolio, public, auth as $$
+declare
+  who uuid := auth.uid();
+  my_email text;
+  result jsonb;
+begin
+  if who is null then raise exception 'authentication required' using errcode = '42501'; end if;
+  select lower(coalesce(u.email, '')) into my_email from auth.users u where u.id = who;
+
+  select coalesce(jsonb_agg(jsonb_build_object(
+      'id', t.id,
+      'from_email', t.from_email,
+      'to_email', t.to_email,
+      'asset_name', t.asset_name,
+      'note', t.note,
+      'status', t.status,
+      'created_at', t.created_at) order by t.created_at desc), '[]'::jsonb)
+    into result
+    from livfolio.asset_transfers t
+   where t.from_user = who
+      or t.to_user = who
+      or lower(t.to_email) = coalesce(my_email, '')
+   limit 100;
+
+  return result;
+end $$;
+
+revoke all on function livfolio.transfer_list() from public;
+grant execute on function livfolio.transfer_list() to authenticated;
+
+-- ── 4. 받기 — 상대 계정에 새 자산 한 개 생성 ────────────────────────
+create or replace function livfolio.transfer_accept(p_id uuid)
+returns jsonb language plpgsql security definer set search_path = livfolio, public, auth as $$
+declare
+  who uuid := auth.uid();
+  my_email text;
+  row_t livfolio.asset_transfers;
+  new_id text;
+  value jsonb;
+  rev bigint;
+begin
+  if who is null then raise exception 'authentication required' using errcode = '42501'; end if;
+  select lower(coalesce(u.email, '')) into my_email from auth.users u where u.id = who;
+
+  select * into row_t from livfolio.asset_transfers where id = p_id for update;
+  if row_t.id is null then raise exception 'transfer not found'; end if;
+  -- 받는 사람 본인만 (계정 번호 또는 이메일 일치)
+  if not (row_t.to_user = who or lower(row_t.to_email) = coalesce(my_email, '')) then
+    raise exception 'transfer not found';
+  end if;
+  if row_t.status <> 'pending' then raise exception 'no pending transfer'; end if;
+
+  new_id := 'tr_' || replace(p_id::text, '-', '');
+
+  -- 받는 사람의 저장 통이 없으면 만듭니다
+  insert into livfolio.account_sync_state (user_id) values (who) on conflict do nothing;
+  select revision into rev from livfolio.account_sync_state where user_id = who for update;
+  rev := coalesce(rev, 0) + 1;
+
+  value := row_t.snapshot || jsonb_build_object(
+    'id', new_id,
+    'workspaceId', 'ws_personal_demo',
+    'status', 'in_use',
+    'createdAt', to_char(now() at time zone 'utc', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
+    'transferFrom', row_t.from_email
+  );
+
+  update livfolio.account_sync_state
+     set entries = jsonb_set(
+           entries,
+           array['assets/' || new_id],
+           jsonb_build_object(
+             'collection', 'assets',
+             'id', new_id,
+             'value', value,
+             'deleted', false,
+             'revision', rev,
+             'change_id', 'transfer_' || replace(p_id::text, '-', '')
+           ),
+           true
+         ),
+         revision = rev,
+         updated_at = now()
+   where user_id = who;
+
+  update livfolio.asset_transfers
+     set status = 'accepted', to_user = who, responded_at = now()
+   where id = p_id;
+
+  return jsonb_build_object('id', new_id);
+end $$;
+
+revoke all on function livfolio.transfer_accept(uuid) from public;
+grant execute on function livfolio.transfer_accept(uuid) to authenticated;
+
+-- ── 5. 거절 · 보내기 취소 ───────────────────────────────────────────
+create or replace function livfolio.transfer_decline(p_id uuid)
+returns jsonb language plpgsql security definer set search_path = livfolio, public, auth as $$
+declare
+  who uuid := auth.uid();
+  my_email text;
+  row_t livfolio.asset_transfers;
+begin
+  if who is null then raise exception 'authentication required' using errcode = '42501'; end if;
+  select lower(coalesce(u.email, '')) into my_email from auth.users u where u.id = who;
+  select * into row_t from livfolio.asset_transfers where id = p_id for update;
+  if row_t.id is null then raise exception 'transfer not found'; end if;
+  if not (row_t.to_user = who or lower(row_t.to_email) = coalesce(my_email, '')) then
+    raise exception 'transfer not found';
+  end if;
+  if row_t.status <> 'pending' then raise exception 'no pending transfer'; end if;
+  update livfolio.asset_transfers set status = 'declined', to_user = who, responded_at = now() where id = p_id;
+  return jsonb_build_object('ok', true);
+end $$;
+
+create or replace function livfolio.transfer_cancel(p_id uuid)
+returns jsonb language plpgsql security definer set search_path = livfolio, public, auth as $$
+declare
+  who uuid := auth.uid();
+  row_t livfolio.asset_transfers;
+begin
+  if who is null then raise exception 'authentication required' using errcode = '42501'; end if;
+  select * into row_t from livfolio.asset_transfers where id = p_id for update;
+  if row_t.id is null or row_t.from_user <> who then raise exception 'transfer not found'; end if;
+  if row_t.status <> 'pending' then raise exception 'no pending transfer'; end if;
+  update livfolio.asset_transfers set status = 'cancelled', responded_at = now() where id = p_id;
+  return jsonb_build_object('ok', true);
+end $$;
+
+revoke all on function livfolio.transfer_decline(uuid) from public;
+revoke all on function livfolio.transfer_cancel(uuid) from public;
+grant execute on function livfolio.transfer_decline(uuid) to authenticated;
+grant execute on function livfolio.transfer_cancel(uuid) to authenticated;
+
+commit;
+
+-- 확인용 (선택). 아래 두 줄이 나오면 준비 완료입니다.
+--   select proname from pg_proc where proname like 'transfer_%' order by proname;
+
+-- ─────────────────────────────────────────────────────────────
+-- 09단계 · 함께 보는 사람 삭제(연결 해제)
+-- ─────────────────────────────────────────────────────────────
+-- =====================================================================
+-- DATASMITH Asset v2.2.2 — 함께 보는 사람 삭제(연결 해제) · 서버 준비
+--
+-- 왜 필요한가
+--   지금은 한 번 연결하면 화면에서 지울 방법이 없었습니다.
+--   "누가 내 물건을 보고 있는지"를 내가 정리할 수 있어야 합니다.
+--
+-- 이 파일이 하는 일
+--   1) household_remove_member(uuid)
+--      → 집주인(공유해 준 사람)이 함께 보는 사람을 내보냅니다.
+--        연결(household_links)과 공유 기록(shared_items)을 함께 지웁니다.
+--        공유 기록을 지우지 않으면 그 사람이 계속 내 물건을 볼 수 있습니다.
+--   2) household_leave(uuid)
+--      → 함께 보던 사람이 스스로 나갑니다. 나간 사람의 공유 기록도 함께 지웁니다.
+--
+-- 안전
+--   · 여러 번 실행해도 됩니다(create or replace).
+--   · 지우는 범위는 (내가 집주인인 연결) 또는 (내가 구성원인 연결) 뿐입니다.
+--     남의 집 연결은 건드릴 수 없습니다.
+--   · 자산 데이터(assets) 자체는 지우지 않습니다. 공유만 끊깁니다.
+-- =====================================================================
+begin;
+
+-- ── 1. 집주인이 구성원을 내보내기 ────────────────────────────────────
+create or replace function livfolio.household_remove_member(p_member uuid)
+returns jsonb language plpgsql security definer set search_path = livfolio, public, auth as $$
+declare
+  who uuid := auth.uid();
+  links int := 0;
+  shares int := 0;
+begin
+  if who is null then raise exception 'authentication required' using errcode = '42501'; end if;
+  if p_member is null then raise exception 'invalid member'; end if;
+  if p_member = who then raise exception 'use household_leave to leave your own seat'; end if;
+
+  -- ① 공유 기록부터 지웁니다(이것을 남기면 그 사람이 계속 내 물건을 봅니다).
+  delete from livfolio.shared_items
+    where owner_id = who and member_id = p_member;
+  get diagnostics shares = row_count;
+
+  -- ② 연결을 끊습니다.
+  delete from livfolio.household_links
+    where owner_id = who and member_id = p_member;
+  get diagnostics links = row_count;
+
+  if links = 0 and shares = 0 then
+    raise exception 'member not found';
+  end if;
+
+  return jsonb_build_object('removed', links, 'unshared', shares);
+end $$;
+
+-- ── 2. 구성원이 스스로 나가기 ───────────────────────────────────────
+create or replace function livfolio.household_leave(p_owner uuid)
+returns jsonb language plpgsql security definer set search_path = livfolio, public, auth as $$
+declare
+  who uuid := auth.uid();
+  links int := 0;
+  shares int := 0;
+begin
+  if who is null then raise exception 'authentication required' using errcode = '42501'; end if;
+  if p_owner is null then raise exception 'invalid member'; end if;
+
+  delete from livfolio.shared_items
+    where member_id = who and owner_id = p_owner;
+  get diagnostics shares = row_count;
+
+  delete from livfolio.household_links
+    where member_id = who and owner_id = p_owner;
+  get diagnostics links = row_count;
+
+  if links = 0 and shares = 0 then
+    raise exception 'member not found';
+  end if;
+
+  return jsonb_build_object('removed', links, 'unshared', shares);
+end $$;
+
+-- ── 3. 권한: 로그인한 사람만 ─────────────────────────────────────────
+revoke all on function livfolio.household_remove_member(uuid) from public;
+revoke all on function livfolio.household_leave(uuid)         from public;
+grant execute on function livfolio.household_remove_member(uuid) to authenticated;
+grant execute on function livfolio.household_leave(uuid)         to authenticated;
+
+commit;
+
+-- ─────────────────────────────────────────────────────────────
+-- 10단계 · 회원 탈퇴
+-- ─────────────────────────────────────────────────────────────
+-- =====================================================================
+-- DATASMITH Asset v2.2.4 — 회원 탈퇴 (서버 준비, v2.2.3에서 수정)
+--
+-- 왜 필요한가
+--   화면이 부르는 함수(delete_my_account)를 데이터베이스에 직접 만듭니다.
+--   → Edge Function 배포 없이 탈퇴가 동작합니다.
+--
+-- v2.2.4 수정
+--   이전 버전은 storage.objects를 SQL로 직접 지우려다 서버 가드
+--   ("Direct deletion from storage tables is not allowed")에 막아 탈퇴가
+--   실패했습니다. 저장소 파일(사진·백업)은 앱이 Storage API로 먼저 지우고,
+--   이 함수는 감사 기록과 계정만 지웁니다.
+--
+-- 동작
+--   1) 로그인한 본인(auth.uid())만 실행할 수 있습니다.
+--   2) 확인 문구가 정확히 '계정 영구 삭제'일 때만 삭제합니다.
+--   3) 감사 기록(audit_logs) → 계정(auth.users) 순서로 지웁니다.
+--      profiles·workspaces·assets·disposals·transactions·evidence·xp·market_samples·
+--      user_prefs·shared_items·household_links·asset_comments·comment_notifications·
+--      asset_transfers 는 auth.users 삭제 시 함께 지워집니다(on delete cascade).
+--   4) 남의 자료는 건드리지 않습니다(모든 조건이 auth.uid() 기준).
+--
+-- 안전
+--   · 여러 번 실행해도 됩니다(create or replace).
+--   · 이미 삭제된 계정이면 'account not found'로 실패를 돌려줍니다(완료로 꾸미지 않음).
+-- =====================================================================
+begin;
+
+-- ============================================================
+-- [통합·탈퇴] 계정은 하나, 탈퇴도 하나
+--   어느 서비스에서 탈퇴하든 이 함수가 세 서비스의 데이터를 모두 지웁니다.
+--   (스키마가 아직 설치되지 않은 서비스는 자동으로 건너뜁니다)
+-- ============================================================
+create or replace function public.purge_account_services(p_uid uuid)
+returns void language plpgsql security definer set search_path = public as $$
+declare v_mail text;
+begin
+  select lower(coalesce(email, '')) into v_mail from auth.users where id = p_uid;
+
+  -- livfolio
+  if to_regclass('livfolio.audit_logs') is not null then
+    delete from livfolio.audit_logs
+      where actor_id = p_uid
+         or workspace_id in (select w.id from livfolio.workspaces w where w.owner_id = p_uid);
+  end if;
+    delete from livfolio.asset_transfers where from_user = p_uid or to_user = p_uid;
+  -- resume_archive
+  if to_regclass('resume_archive.profile') is not null then
+    delete from resume_archive.access_logs    where owner_id = p_uid;
+    delete from resume_archive.info_requests  where owner_id = p_uid;
+    delete from resume_archive.items          where owner_id = p_uid;
+    delete from resume_archive.sections       where owner_id = p_uid;
+    delete from resume_archive.access_codes   where owner_id = p_uid;
+    delete from resume_archive.profile        where owner_id = p_uid;
+    if v_mail is not null then
+      delete from resume_archive.signup_requests where lower(email) = v_mail;
+    end if;
+  end if;
+
+  -- moapet
+  if to_regclass('moapet.profiles') is not null then
+    delete from moapet.pet_members  where user_id = p_uid;
+    delete from moapet.pets         where owner_id = p_uid;
+    delete from moapet.posts        where author_id = p_uid;
+    delete from moapet.post_answers where author_id = p_uid;
+    delete from moapet.user_state   where user_id = p_uid;
+    delete from moapet.profiles     where id = p_uid;
+  end if;
+
+  -- 공용 태그 정리
+  delete from public.svc_users where user_id = p_uid;
+end $$;
+
+create or replace function livfolio.delete_my_account(p_confirm text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = livfolio, public, auth
+as $$
+declare
+  who uuid := auth.uid();
+  audits int := 0;
+begin
+  if who is null then
+    raise exception 'authentication required' using errcode = '42501';
+  end if;
+  if btrim(coalesce(p_confirm, '')) <> '계정 영구 삭제' then
+    raise exception 'confirmation text does not match';
+  end if;
+
+  -- ① 내가 남긴 감사 기록 (소유 공간의 기록도 함께)
+  --    저장소 파일(storage.objects)은 여기서 지우지 않습니다. SQL 직접 삭제가
+  --    서버에서 금지되어 있으므로, 앱이 Storage API로 먼저 지웁니다.
+  delete from livfolio.audit_logs
+    where actor_id = who
+       or workspace_id in (select w.id from livfolio.workspaces w where w.owner_id = who);
+  get diagnostics audits = row_count;
+
+  -- ② [통합·탈퇴] 계정은 하나 — 어느 서비스에서 탈퇴하든 세 서비스의 데이터를
+  --    모두 지우고 auth 계정까지 삭제합니다.
+  perform public.purge_account_services(who);
+  delete from auth.users where id = who;
+  if not found then
+    raise exception 'account not found';
+  end if;
+
+  return jsonb_build_object('ok', true, 'audits', audits);
+end $$;
+
+revoke all on function livfolio.delete_my_account(text) from public;
+grant execute on function livfolio.delete_my_account(text) to authenticated;
+
+commit;
+
+-- =====================================================================
+-- DATASMITH Asset_SQL_12 — 커뮤니티(토론장) 서버 준비          v2.4.0
+--   (산재 파일 SQL_12 · livfolio 스키마판)
+--   읽기: 로그인한 누구나 / 쓰기·삭제: 본인 글만 / 이메일·자산명·사진 미저장
+-- =====================================================================
+create extension if not exists pgcrypto;
+
+-- 1) 게시글 -------------------------------------------------------------
+create table if not exists livfolio.community_posts (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  nickname text not null default '익명',
+  body text not null,
+  snapshot jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now()
+);
+
+-- 2) 답글 ---------------------------------------------------------------
+create table if not exists livfolio.community_replies (
+  id uuid primary key default gen_random_uuid(),
+  post_id uuid not null references livfolio.community_posts(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  nickname text not null default '익명',
+  body text not null,
+  created_at timestamptz not null default now()
+);
+
+-- 3) 행 수준 보안(RLS) ---------------------------------------------------
+alter table livfolio.community_posts enable row level security;
+alter table livfolio.community_replies enable row level security;
+
+drop policy if exists community_posts_read on livfolio.community_posts;
+create policy community_posts_read on livfolio.community_posts
+  for select to authenticated using (true);
+
+drop policy if exists community_posts_insert on livfolio.community_posts;
+create policy community_posts_insert on livfolio.community_posts
+  for insert to authenticated with check (auth.uid() = user_id);
+
+drop policy if exists community_posts_delete on livfolio.community_posts;
+create policy community_posts_delete on livfolio.community_posts
+  for delete to authenticated using (auth.uid() = user_id);
+
+drop policy if exists community_replies_read on livfolio.community_replies;
+create policy community_replies_read on livfolio.community_replies
+  for select to authenticated using (true);
+
+drop policy if exists community_replies_insert on livfolio.community_replies;
+create policy community_replies_insert on livfolio.community_replies
+  for insert to authenticated with check (auth.uid() = user_id);
+
+drop policy if exists community_replies_delete on livfolio.community_replies;
+create policy community_replies_delete on livfolio.community_replies
+  for delete to authenticated using (auth.uid() = user_id);
+
+-- 4) 정렬 속도 -----------------------------------------------------------
+create index if not exists community_posts_created_idx
+  on livfolio.community_posts (created_at desc);
+create index if not exists community_replies_post_idx
+  on livfolio.community_replies (post_id, created_at);
+
+-- =====================================================================
+-- DATASMITH Asset_SQL_13 — 커뮤니티 자산 첨부 + 새 글 알림      v2.5.0
+--   (산재 파일 SQL_13 · livfolio 스키마판)
+--   1) 게시글에 첨부 자산 정보 칸(asset_card) 추가
+--   2) 알림 표(notifications) — 본인 것만 보이고 읽음·삭제도 본인만
+--   3) 새 글이 올라오면 글쓴이를 제외한 모든 사용자에게 알림 생성(트리거)
+-- =====================================================================
+create extension if not exists pgcrypto;
+
+-- 1) 첨부 자산 정보 칸 ---------------------------------------------------
+alter table livfolio.community_posts add column if not exists asset_card jsonb;
+
+-- 2) 알림 테이블 ---------------------------------------------------------
+create table if not exists livfolio.notifications (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  type text not null default 'community_post',
+  post_id uuid references livfolio.community_posts(id) on delete cascade,
+  title text not null,
+  body text not null default '',
+  read boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+alter table livfolio.notifications enable row level security;
+
+drop policy if exists notifications_read on livfolio.notifications;
+create policy notifications_read on livfolio.notifications
+  for select to authenticated using (auth.uid() = user_id);
+
+drop policy if exists notifications_update on livfolio.notifications;
+create policy notifications_update on livfolio.notifications
+  for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+drop policy if exists notifications_delete on livfolio.notifications;
+create policy notifications_delete on livfolio.notifications
+  for delete to authenticated using (auth.uid() = user_id);
+
+create index if not exists notifications_user_idx
+  on livfolio.notifications (user_id, created_at desc);
+
+-- 3) 새 글 알림 트리거 ----------------------------------------------------
+create or replace function livfolio.assetly_notify_new_post()
+returns trigger
+language plpgsql
+security definer
+set search_path = livfolio
+as $$
+begin
+  insert into livfolio.notifications (user_id, type, post_id, title, body)
+  select u.id, 'community_post', new.id,
+         new.nickname || '님이 토론장에 새 글을 올렸습니다.',
+         left(new.body, 60)
+  from auth.users u
+  where u.id <> new.user_id;
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_assetly_notify_new_post on livfolio.community_posts;
+create trigger trg_assetly_notify_new_post
+  after insert on livfolio.community_posts
+  for each row execute function livfolio.assetly_notify_new_post();
+
+-- 확인용 (선택)
+-- select count(*) from livfolio.community_posts;
+-- select count(*) from livfolio.notifications;

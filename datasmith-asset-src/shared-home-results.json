@@ -1,0 +1,9 @@
+{
+  "hasSharedCard": true,
+  "showsPhone": true,
+  "showsLoan": true,
+  "showsOwner": true,
+  "showsMonthly": true,
+  "showsSharedFixedLine": true,
+  "errors": []
+}

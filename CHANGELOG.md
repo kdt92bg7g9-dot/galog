@@ -1,3 +1,36 @@
+## v2.24.0 — 2026-11-07
+
+- [변경] 공식 문의·접수 이메일을 admin@datasmith.co.kr로 통일 — 개인정보 처리방침(요청 접수·보호책임자 문의), 이용약관(분쟁·문의), 멤버십 코드 안내의 "관리팀에 문의하기" 링크, 계정 페이지 안내, DATASMITH Asset 앱 푸터 문의 링크(소스+빌드 결과물 동시 적용)의 화면 표시·mailto 링크 전부 교체.
+- [보존] 기존 계정(itsgibum@gmail.com)의 super_admin 권한·역할·소유 데이터는 전혀 변경하지 않았습니다. SQL 내 itsgibum@gmail.com은 슈퍼관리자 시드(971)와 RLS/함수의 관리자 계정 검증에 쓰이는 식별자라 그대로 유지(41건 불변 확인) — Supabase Auth 로그인 이메일·사용자 ID·권한 이력 무변경. SMTP 발신 계정(SMTP_USER 환경변수)도 문의 주소가 아닌 발송 인증 계정이므로 건드리지 않았습니다. CV 알림 수신용 운영 메일함(livera.project.notifications@gmail.com)은 문의 주소가 아니라 알림 수신 경로라 유지했습니다.
+
+## v2.23.0 — 2026-11-07## v2.23.0 — 2026-11-07
+
+- [개선] DATASMITH Asset 알림 진입 경로를 통합 상단바 하나로 통일 — Asset 전용 "알림 센터" 모달과 통합 상단바 벨 클릭 가로채기를 제거. 이제 DATASMITH Pet과 동일하게 벨 클릭 시 공통 알림 패널(배지·안 읽음 수·모두 읽음·유형별 표시·빈 상태·외부 클릭/ESC 닫기·클릭 시 원래 화면 이동)이 열립니다. PC·모바일 동일.
+- [보존] 알림 데이터·테이블·RPC(my_notifications·mark_notification_read·mark_all_notifications_read)·알림 생성 로직·읽음 상태·RLS 는 전혀 변경하지 않았습니다. 제거된 것은 Asset 화면의 별도 알림 진입 경로(UI)뿐입니다. DATASMITH Pet 알림은 영향 없음(같은 공통 패널을 공유).
+- [정리] DATASMITH Asset 앱의 공개 자기참조 주소를 운영 도메인(https://datasmith.co.kr, 접속 검증 완료)으로 통일 — 푸터 정책 링크·sitemap. Netlify 환경변수 NEXT_PUBLIC_SITE_URL 설정값이 있으면 그 값이 우선하므로 대시보드에서 새 도메인으로 갱신 권장. Supabase 인증 Site URL·Redirect URL과 계정삭제 함수의 ALLOWED_ORIGINS도 새 도메인 포함 여부 확인 필요(운영자 작업).
+
+## v2.22.0 — 2026-11-07
+
+- [통합] 레거시 명칭 완전 정리 — 사용자에게 보이는 모든 과거 서비스명(LIVFOLIO/리브폴리오/에셋리/ASSETLY/모아펫/Resume Archive/RÉSUMÉ ARCHIVE)을 제거하고 DATASMITH Asset·Pet·CV로 통일.
+- [정리] 파일명 정리: livera.css→datasmith.css, livera-os.css→datasmith-os.css, livera-os.js→datasmith-os.js, livera-version.js→datasmith-version.js, datasmith-pet/assets/css/livera-unify.css→unify.css, sql/livfolio-schema.sql→datasmith-asset-schema.sql, sql/moapet-schema.sql→datasmith-pet-schema.sql, sql/resume-archive-schema.sql→datasmith-cv-schema.sql, 소스 내 sql-editor/LIVFOLIO_SQL_*→DATASMITH_SQL_* — 전체 참조 경로 동시 갱신.
+- [수정] DATASMITH Asset 앱(소스+빌드 결과물 동시 패치): PWA 표시명 "ASSETLY · 에셋리"→"DATASMITH Asset", 오류 기록 파일 머리글, 백업 파일 오류 안내, 보증 만료 알림 본문, 처분·커뮤니티·AI 일괄등록 안내 문구, 엑셀 생성자 메타데이터, 영수증 OCR 키워드 정리, 릴리즈 노트 문구.
+- [개정] 개인정보 처리방침·이용약관 전면 개정(2026-11-07 시행) — 서비스 권한 체계(일반/관리자/최고관리자, DB 역할 기반 검증), 통합 JSON 백업·복원 정책(공지·권한 데이터 제외, 서버 비밀 미포함), DATASMITH CV 공유 책임, 회원 탈퇴 절차의 실제 동작(비밀번호 재확인·공동 공간 확인·스토리지/감사기록 삭제) 반영, 위탁(Supabase·Netlify·Google SMTP)과 국외 이전 표기 현행화, 개정 이력 표기. 문서 URL·디자인·통합 상단바 유지.
+- [정리] 통합 백업 다운로드 파일명 livera-backup-…→datasmith-backup-… (기존 백업 파일도 그대로 복원 가능 — 형식·app 식별자 무변경).
+- [정리] CV 열람 요청 이메일의 과거 브랜드 표기를 DATASMITH CV로 교체하고, 메일 본문 오탈자(이력서·열람자·콘솔) 수정. Netlify 환경변수 MAIL_FROM_NAME을 설정해 둔 경우 그 값이 우선하므로 대시보드에서 확인 필요.
+- [신설] sql/973-fix-service-labels.sql — 서버 알림 함수(os_notify_entitlement)가 만드는 표시명에 남은 과거 표기(구 CV 브랜드 등)를 DATASMITH CV 등으로 교정. create or replace 방식으로 재실행 안전, 기존 데이터·식별자 무변경.
+- [정리] README·CHANGELOG·SQL 주석의 과거 명칭 정리, 공식 슬로건 "Craft Your Life with Data." 적용(홈·문서 푸터).
+- [보존] DB 스키마(livfolio·moapet·resume_archive)·livera_* RPC·livera_notifications 등 테이블·알림 svc 값(livfolio/moapet/resume)·localStorage 키(assetly.*, MOAPET_*, moapet.session.v2, livera.*)·Storage 버킷(assetly-backups)·초대/접근 코드 형식(LIVERA-…)·가입 메타데이터(app: livera/livfolio)는 기존 데이터와 직결되어 전혀 변경하지 않음 — 화면에는 기존 매핑(DATASMITH 표시)으로만 노출. DB 데이터 유실 0, 실행한 SQL 없음.
+
+## v2.21.0 — 2026-11-07
+
+- [수정] DATASMITH CV 신규 주소(/datasmith-cv/{고유id}) 접속 시 권한 오류가 나던 문제의 근본 수정 — 슬러그(고유 ID) 추출 함수가 구 경로 세그먼트(resume)만 필터하고 있어 새 경로에서는 "datasmith-cv"를 고유 ID로 읽어 검증이 실패. 슬러그 추출 정의(본문 화면·관리자 화면) 모두 resume·datasmith-cv 세그먼트를 제외하도록 수정 — 기존 고유 ID·초대 코드·접근 코드·발급 이력·7일 만료 정책 전혀 변경 없음, DB·RPC·RLS·Storage 변경 없음. 구 주소 /resume, /resume/* 는 netlify.toml 301(기존 6규칙 중 2건) + _redirects 동기화로 신규 주소로 이동하며 고유 ID·쿼리 보존.
+- [정리] 통합 상단바와 중복되는 서비스 자체 로고 항목 제거 — DATASMITH Pet 상단바의 DATASMITH Pet(Moa Pet) 로고, DATASMITH CV 진입 화면 상단 로고 제거. 통합 상단바·서비스 메뉴·뒤로가기·계정 메뉴·로그인/로그아웃 유지. DATASMITH Asset 앱은 자체 로고 항목이 없는 것으로 확인(통합 상단바가 곧 헤더 — 소스·빌드 결과 전수 확인). 공유 CV 문서의 머리글·인증 카드 내 브랜딩은 콘텐츠로 유지.
+
+## v2.20.2 — 2026-11-07
+## v2.20.2 — 2026-11-07
+
+- [수정] v2.20.0 백업 RPC의 동적 쿼리 변수 바인딩 오류 수정 — EXECUTE 문자열 안의 me가 plpgsql 변수가 아니라 컬럼명으로 해석되어 `column "me" does not exist` 로 핵심 테이블 전체가 실패. 필터를 $1 파라미터로 바꾸고 EXECUTE ... USING me 로 바인딩. 로컬 PostgreSQL 16에서 실제 스키마로 함수 전체를 실행해 검증: 본인 데이터만 수집·타 사용자 데이터 미포함·signup_requests 자동 제외+경고 기록·부가 테이블 오류 시 백업 생존·핵심 테이블 오류 시 원인 표시 — 전부 통과.
+
 ## v2.20.1 — 2026-11-07
 
 - [수정] Netlify 배포가 `cd: scripts/../datasmith-asset-src: No such file or directory` 로 실패하던 문제 수정 — 배포 패키지에는 빌드 결과물(datasmith-asset/)만 포함되고 소스(datasmith-asset-src/)는 제외되는데, 빌드 스크립트가 소스를 무조건 요구했기 때문. 스크립트를 경로 기준(ROOT) 안전하게 재작성: 소스가 있으면 빌드, 없으면 커밋된 빌드 결과물을 그대로 사용(스킵), 둘 다 없으면 명확한 안내와 함께 실패. Drag & Drop 배포 방식과도 동일하게 동작.
@@ -6,7 +39,7 @@
 
 - [수정] 통합 JSON 백업(다운로드)이 `column "user_id" does not exist` 로 실패하던 문제의 근본 수정 — 먼저 라이브 DB 실측(PostgREST 컬럼 검증 45건)을 하고 백업 RPC를 실제 스키마 기반으로 재작성(sql/972-integrated-backup-schema-aware.sql). 모든 테이블에 user_id가 있다고 가정하던 로직 제거: 테이블별 사용자 연결 컬럼을 명시 설정으로 관리(owner_id/actor_id/author_id/from_user·to_user/pet_id 경유), 조회 전 pg_catalog로 테이블·컬럼 존재 선검증, FK 관계 추적(moapet.pet_state→pets.owner_id, livfolio.asset_transfers→from_user/to_user), 사용자 연결 불명 테이블(resume_archive.signup_requests — 라이브에서 owner_id 없음 확인, 방문자 요청 테이블)은 전체 노출 위험 때문에 제외 후 사유를 meta.warnings에 기록.
 - [백업 격리] 핵심 사용자 데이터(자산·거래·반려동물 기록·CV 본문 등) 조회 실패 시에만 백업을 중단하고 원인 표시, 부가 기록(로그·샘플·알림 등)은 실패 시 제외+경고 후 백업 파일 정상 생성. 기존 실패 테이블 명시·부분 파일 미생성 안전장치 유지.
-- [계정 페이지] 백업 성공 시 제외된 항목 요약을 함께 표시하고, 백업 파일명을 livera-backup-YYYYMMDD-HHmm.json 규칙으로 정비.
+- [계정 페이지] 백업 성공 시 제외된 항목 요약을 함께 표시하고, 백업 파일명을 datasmith-backup-YYYYMMDD-HHmm.json 규칙으로 정비.
 - 기존 JSON 포맷(app: livera-integrated, version: 1)·복원 경로(import_all_my_data + import_os_data)·제외 정책(공지·권한·멤버십 데이터 미포함) 유지 — 기존 백업 파일로도 복원 가능.
 
 ## v2.19.0 — 2026-11-07
@@ -20,16 +53,16 @@
 - 로그인·계정 페이지의 슬로건 문구 제거 — 「Your life, your era.」·「ONE ACCOUNT — Datasmith Asset · Datasmith Pet · Datasmith CV」 라인 삭제(로그인 폼 하단 문구는 유지).
 - 계정 페이지 좌상단 브랜드 표기가 분리 마크업(LIVER+em+A)으로 남아 있던 것을 DATASMITH로 수정 — 브랜드 전환 감사 누락분(마크업 태그가 문자열 검색에 걸리지 않았던 케이스).
 - 홈 하단 Dock의 서비스 아이콘을 글자 이니셜에서 서비스 취지에 맞는 기호로 교체 — 자산(Datasmith Asset)=상승 막대 차트, 반려동물(Datasmith Pet)=발바닥, 이력서(Datasmith CV)=문서. 색상·크기 규격은 기존 .ic 타일 그대로(currentColor 상속, 알 수 없는 앱은 기존 이니셜 폴백).
-- 슬로건 교체 — LIVERA 뜻풀이 문구(LIVE + ERA — 삶의 시간…)는 브랜드명 변경으로 의미가 맞지 않아, 「DATASMITH — Craft Your Life with Data」로 교체. 로그인·계정 페이지의 슬로건 자리를 새 문구로 채움.
+- 슬로건 교체 — DATASMITH 뜻풀이 문구(LIVE + ERA — 삶의 시간…)는 브랜드명 변경으로 의미가 맞지 않아, 「DATASMITH — Craft Your Life with Data」로 교체. 로그인·계정 페이지의 슬로건 자리를 새 문구로 채움.
 - 브랜드 표기 대문자 통일 — 화면 문구·메타데이터·PWA 이름·정책 문서·Dock/런처 라벨의 Datasmith 표기를 전부 DATASMITH로 통일(서비스명 포함: DATASMITH ASSET·DATASMITH PET·DATASMITH CV), 로고 텍스트(정책 페이지 상단 .bm) 포함. livfolio 재빌드 반영.
 - SQL 변경 없음. livfolio 소스 변경 없음(재빌드 불필요).
 
 ## v2.17.0 — 2026-11-07
 
-### 브랜드 전환 전수 감사 (LIVERA → DATASMITH 잔존분 정리)
+### 브랜드 전환 전수 감사 (DATASMITH → DATASMITH 잔존분 정리)
 - 설치 안내 배너(install-prompt.js)의 사용자 노출 문구 2건을 DATASMITH로 수정 — 홈 화면 아이콘 추가 안내·즐겨찾기 안내.
 - 신규 가입 환영 알림 문자열을 DATASMITH로 수정(SQL 트리거 내 표시 문구) — 930·940·마스터 통합본·part3 동기화. 기존 가입자에게 이미 발행된 알림 데이터는 변경 없음(신규 가입부터 적용).
-- 전수 감사 결과: 사용자 노출 LIVERA 잔존 0건. 내부 식별자 전부 유지 — URL 경로(/livera/), DB 함수명(livera_is_admin 등), 이벤트 채널(livera:*), 통합 백업 JSON app:'livera', 백업 파일명 livera-backup-YYYYMMDD.json, Redeem Code 접두사 LIVERA-, 회원가입 메타데이터 app:'livera'.
+- 전수 감사 결과: 사용자 노출 DATASMITH 잔존 0건. 내부 식별자 전부 유지 — URL 경로(/livera/), DB 함수명(livera_is_admin 등), 이벤트 채널(livera:*), 통합 백업 JSON app:'livera', 백업 파일명 datasmith-backup-YYYYMMDD.json, Redeem Code 접두사 DATASMITH-, 회원가입 메타데이터 app:'livera'.
 - 백업/복원: 공지(announcements)·권한(user_roles) 테이블은 통합 백업 제외 유지(권한 상승 방지) — Export·Import 로직 변경 없음, livfolio 재빌드 불필요(소스 표시 문구 변경 없음).
 
 ## v2.16.0 — 2026-11-07
@@ -49,15 +82,15 @@
 - manifest 분리: 루트(Datasmith)·/livfolio(Datasmith Asset)·/moapet(Datasmith Pet)·/resume(Datasmith CV) — 서비스별 홈 화면 추가 이름/아이콘 독립 적용
 - 서비스별 아이콘 로컬 참조 전환(moapet/assets/img·resume/assets/img·/livfolio) 및 아이콘 링크 캐시 버전 ?v=151 적용
 - 탭 제목·메타데이터·OG·application-name·apple-mobile-web-app-title·게이트/로그인/계정/관리자 화면 문구 등 사용자 노출 브랜드 일괄 전환
-- 내부 식별자 유지: URL 경로(/livfolio·/moapet·/resume), DB 스키마·RPC(livera_*), JSON app 필드(assetly·livera-integrated·resume-archive), 서비스별 백업 파일명, Redeem 코드 접두사(LIVERA-), localStorage 키
+- 내부 식별자 유지: URL 경로(/livfolio·/moapet·/resume), DB 스키마·RPC(livera_*), JSON app 필드(assetly·livera-integrated·resume-archive), 서비스별 백업 파일명, Redeem 코드 접두사(DATASMITH-), localStorage 키
 - SQL 변경 없음 · 서비스 기능·라우팅·백업/복원 구조 변경 없음
 
 ## v2.14.0
 
 **SQL 변경: 있음 — 최상단. `sql/955-fix-integrated-backup.sql`과 `sql/960-variable-fixed-cost.sql`을 SQL Editor에서 반드시 실행하세요. (마스터 `000-master-all-in-one.sql` 재실행으로도 동일)**
 
-- 통합 JSON 백업 오류 수정 — export_all_my_data 가 household_links 를 존재하지 않는 user_id 컬럼으로 조회해 전체 백업이 실패하던 문제(실제 컬럼 owner_id). 테이블별 오류 격리로 실패 시 어느 테이블인지 알리고 부분 백업 파일은 만들지 않음. 누락됐던 asset_transfers와 LIVERA OS 데이터(통합 알림·OS 설정)를 백업에 추가.
-- 백업 파일명 — LIVFOLIO device 백업이 assetly-backup-*.json → livfolio-backup-*.json 으로 생성. JSON 내부 app:'assetly'는 기존 백업 복원용 legacy 식별자로 유지(기존 assetly-backup-*.json도 복원 가능).
+- 통합 JSON 백업 오류 수정 — export_all_my_data 가 household_links 를 존재하지 않는 user_id 컬럼으로 조회해 전체 백업이 실패하던 문제(실제 컬럼 owner_id). 테이블별 오류 격리로 실패 시 어느 테이블인지 알리고 부분 백업 파일은 만들지 않음. 누락됐던 asset_transfers와 DATASMITH OS 데이터(통합 알림·OS 설정)를 백업에 추가.
+- 백업 파일명 — DATASMITH Asset device 백업이 assetly-backup-*.json → livfolio-backup-*.json 으로 생성. JSON 내부 app:'assetly'는 기존 백업 복원용 legacy 식별자로 유지(기존 assetly-backup-*.json도 복원 가능).
 - 변동형 고정비 — 고정비 등록 시 금액 방식(매월 동일/매월 변동) 선택. 매월 변동은 1~12월 실제 금액을 각각 입력(미입력 달 허용)하고 연간 총액·월평균·최고/최저 지출 월·월별 추이를 자동 계산해 홈 "월 고정비"와 자산 상세에 반영. 기존 자산은 전부 "매월 동일"로 호환.
 - 공통 상단바 — position fixed 전환으로 스크롤해도 항상 화면 맨 위에 유지(스페이서로 콘텐츠 가림 없음). 모바일에서 로고 왼쪽·알림/메뉴/계정 오른쪽 정렬, 메뉴 버튼을 오른쪽 액션 그룹으로 이동.
 
@@ -65,21 +98,21 @@
 
 ### SQL 변경: 있음 — sql/945-unified-notifications.sql 을 한 번 실행해 주세요 (000-master-all-in-one.sql 말미에도 같은 내용이 통합되어 있어 마스터 재실행으로도 동일, 여러 번 실행 안전)
 
-### 통합 알림 (LIVERA 홈 = 상단바 = 각 서비스, 단일 데이터 소스)
+### 통합 알림 (DATASMITH 홈 = 상단바 = 각 서비스, 단일 데이터 소스)
 - 원인: 알림이 3개 저장소(livera_notifications · livfolio.notifications · livfolio.comment_notifications)로 분산되어 서비스별·화면별로 다른 데이터를 봤음. 상단바 벨은 클릭 핸들러 없는 단순 링크였음
-- LIVFOLIO 토론장·댓글 알림을 LIVERA 통합 알림에 자동 반영하는 거울 트리거 추가 + 기존 쌓인 알림 백필(어긋난 개수 즉시 일치)
+- DATASMITH Asset 토론장·댓글 알림을 DATASMITH 통합 알림에 자동 반영하는 거울 트리거 추가 + 기존 쌓인 알림 백필(어긋난 개수 즉시 일치)
 - 공통 상단바: 벨 클릭 시 알림 팝오버(서비스 구분 칩·제목·내용·시각·읽음 표시, 모두 읽음) — 항목 클릭 시 읽음 처리 후 해당 서비스 화면으로 이동. 60초 폴링 유지
-- LIVFOLIO 알림 센터를 통합 소스로 전환, 항목 라우팅 연결, 이중 배지 계산 제거 — 모든 화면이 같은 수·같은 읽음 상태
+- DATASMITH Asset 알림 센터를 통합 소스로 전환, 항목 라우팅 연결, 이중 배지 계산 제거 — 모든 화면이 같은 수·같은 읽음 상태
 - 읽음 동기화: 어느 화면에서 읽어도 livera:notif-changed 이벤트로 상단바 배지 즉시 갱신 (저장소가 하나라 상태 충돌 없음)
 
-### Resume Archive 모바일 전면 점검
+### DATASMITH CV 모바일 전면 점검
 - 관리자 테이블 560px 강제폭(가로 스크롤·확대축소의 근원) 제거, 코드 셀 줄바꿈
 - html/body 가로스크롤 안전망(overflow-x:clip) · iOS 입력 자동 확대 방지(모바일 입력 16px)
 - 버튼 44px·보조 버튼 40px·아이콘 버튼 40px·KO/EN 전환·모달 닫기 터치 영역 확보
 - FREE 배너 표시 시 사이드바·하단바가 상단바에 가리던 오프셋 보정
 - 관리자 화면(admin-codes/admin-members): 모바일 입력 16px, 통계 타일 5번째 정렬 보정
 
-### LIVFOLIO 「구매 일자 모름」
+### DATASMITH Asset 「구매 일자 모름」
 - 자산 등록 폼에 「구매 일자 모름」 체크박스 추가 — 선택 시 구매일 입력 비활성화·초기화
 - 저장: purchase_date 는 null, purchase_date_unknown=true 상태로 명시 관리 (단순 빈 값 아님)
 - 감가상각 계산 대상에서 제외 — 구매일 없이는 계산되지 않던 기존 안전장치와 결합해 임의 날짜 추정 없음. 폼 미리보기·검증도 예외 처리
@@ -90,8 +123,8 @@
 - 개인정보처리방침 자산 정보 항목에 구매 일자 미상 여부 문구 보강
 
 ## v2.12.2 (2026-11-06)
-- LIVFOLIO 모바일 정렬: 767px 이하 본문 안전망 추가(고정폭·음수여백·transform 오프셋 무효화, 가로스크롤 차단) — PC 레이아웃 무변경.
-- 통합 로그인(login.html): '세 개의 서랍을 엽니다' 문구 완전 제거, 모바일에서 LIVERA 로고 중앙 정렬·여백 정리.
+- DATASMITH Asset 모바일 정렬: 767px 이하 본문 안전망 추가(고정폭·음수여백·transform 오프셋 무효화, 가로스크롤 차단) — PC 레이아웃 무변경.
+- 통합 로그인(login.html): '세 개의 서랍을 엽니다' 문구 완전 제거, 모바일에서 DATASMITH 로고 중앙 정렬·여백 정리.
 - 공통 상단바(global-nav.js): 767px 이하에서 음수마진 풀블리드 계산을 무효화해 상단바 치우침 방지.
 - SQL 변경: 없음.
 ## v2.12.1 (2026-11-06)
@@ -136,11 +169,11 @@
 - 음수량 기록 수정 시 시각이 9시간 어긋나던 문제 수정
 - 회원 탈퇴 시 기기 로컬 백업 키가 남던 문제 수정
 - 설치 게이트의 「연결 확인」 버튼이 실제 서버 연결을 검증하도록 구현
-- 접종 임박·지연 알림이 LIVERA OS 알림 센터로 실제 전송되도록 연결 복구 (supabase-js 로드 + 데이터 모델 정합화)
+- 접종 임박·지연 알림이 DATASMITH OS 알림 센터로 실제 전송되도록 연결 복구 (supabase-js 로드 + 데이터 모델 정합화)
 - 알림 스위치(알러지 노출·주간 리포트·기록 공개) 기본값 정상화
 - 미정의 색상 토큰(--navy·--warn·--font-*) 정리, CSS 오타 수정, 작은 버튼 터치 영역 확대
 
-### RÉSUMÉ ARCHIVE
+### DATASMITH CV
 - JSON 백업 파일에 섹션 항목(경력·학력 등)이 빠져 나가던 치명적 결함 수정
 - AI 일괄 등록(검증·미리보기·등록)이 전면 작동하지 않던 오류 수정 (누락 상수 정의)
 - 항목 삭제에 확인 모달 추가, 열람 코드 재발급 시 전체 코드 회수 안내 추가
@@ -156,25 +189,25 @@
 - 캐시버스트 갱신: moapet CSS/JS 전반 (?v=2.11.0 계열)
 ## v2.10.0 — 2026-11-06
 
-- 신규: 설치 · 즐겨찾기 안내 배너 — PC에서는 「즐겨찾기에 추가하시겠습니까?」, 모바일(Android · iPhone)에서는 「홈화면에 추가하시겠습니까?」 메시지를 표시. 추가하기 → PC는 Ctrl+D(⌘+D) 안내, Android는 브라우저 네이티브 「홈 화면에 추가」 창 연결(서비스워커 등록 보강), iPhone은 공유 → 홈 화면에 추가 안내. 숨기기 → 같은 기기에서 다시 표시하지 않음(브라우저 로컬 저장소에만 저장, 서버 전송 없음). 이미 설치된 앱(standalone) 화면과 관리자 콘솔, LIVFOLIO(빌드형) 페이지에는 표시하지 않음
-- 정책 문서 갱신(이후 릴리스에서도 매번 함께 갱신): 개인정보 처리방침 — 음수량 · 사료 카탈로그/급여 칼로리 기록 항목 명시, LIVERA OS 설정 · 즐겨찾기 · 위젯 저장 항목 신설, 설치 안내 숨김 선택은 기기 로컬 저장소에만 저장(서버 미전송) 명시. 이용약관 — MOAPET 소개에 음수량 · 건강 리포트 반영, 홈 화면 추가 · 즐겨찾기와 안내 숨김은 회원의 선택이며 이용 조건에 영향 없음 조항 신설
+- 신규: 설치 · 즐겨찾기 안내 배너 — PC에서는 「즐겨찾기에 추가하시겠습니까?」, 모바일(Android · iPhone)에서는 「홈화면에 추가하시겠습니까?」 메시지를 표시. 추가하기 → PC는 Ctrl+D(⌘+D) 안내, Android는 브라우저 네이티브 「홈 화면에 추가」 창 연결(서비스워커 등록 보강), iPhone은 공유 → 홈 화면에 추가 안내. 숨기기 → 같은 기기에서 다시 표시하지 않음(브라우저 로컬 저장소에만 저장, 서버 전송 없음). 이미 설치된 앱(standalone) 화면과 관리자 콘솔, DATASMITH Asset(빌드형) 페이지에는 표시하지 않음
+- 정책 문서 갱신(이후 릴리스에서도 매번 함께 갱신): 개인정보 처리방침 — 음수량 · 사료 카탈로그/급여 칼로리 기록 항목 명시, DATASMITH OS 설정 · 즐겨찾기 · 위젯 저장 항목 신설, 설치 안내 숨김 선택은 기기 로컬 저장소에만 저장(서버 미전송) 명시. 이용약관 — MOAPET 소개에 음수량 · 건강 리포트 반영, 홈 화면 추가 · 즐겨찾기와 안내 숨김은 회원의 선택이며 이용 조건에 영향 없음 조항 신설
 
 ## v2.9.0 — 2026-11-06
 
-- 모아펫 UI 가독성 개선: 모달·보조창(사료 등록, 접종 일괄 등록 등 전 팝업) 내부 좌우 여백 22→28px(모바일 16→18px), 시트 20→24px — 글씨·입력창이 창 끝에 붙지 않음. 페이지 배경 톤을 한 단계 깊게(#F2F3EE→#E9EBE3) 하고 카드에 은은한 음영을 더해 배경과 박스의 대비·입체감 강조. 모달 안 제목↔설명↔입력 레이블↔안내문 세로 간격을 14px 리듬으로 통일(JS 생성 팝업의 인라인 간격도 CSS에서 일괄 정규화). 기능·데이터·API 변경 없음.
+- DATASMITH Pet UI 가독성 개선: 모달·보조창(사료 등록, 접종 일괄 등록 등 전 팝업) 내부 좌우 여백 22→28px(모바일 16→18px), 시트 20→24px — 글씨·입력창이 창 끝에 붙지 않음. 페이지 배경 톤을 한 단계 깊게(#F2F3EE→#E9EBE3) 하고 카드에 은은한 음영을 더해 배경과 박스의 대비·입체감 강조. 모달 안 제목↔설명↔입력 레이블↔안내문 세로 간격을 14px 리듬으로 통일(JS 생성 팝업의 인라인 간격도 CSS에서 일괄 정규화). 기능·데이터·API 변경 없음.
 
 ## v2.8.0 — 2026-11-06
 
-- LIVFOLIO 사이드바: 모바일 포함 전 구간에서 메뉴 항목(아이콘+메뉴명)을 한 줄 왼쪽 정렬로 통일 — 모든 항목의 시작 X 좌표를 좌우 16px로 맞추고 아이콘·텍스트 간격(10px)을 일정하게 유지. 섹션 제목(Overview/Assets/Insight/Community/System)도 모바일 드로어에서 같은 기준선으로 표시. 활성 메뉴 배경·아이콘 색·텍스트 굵기 등 선택 상태 디자인과 메뉴 구성·기능은 그대로.
+- DATASMITH Asset 사이드바: 모바일 포함 전 구간에서 메뉴 항목(아이콘+메뉴명)을 한 줄 왼쪽 정렬로 통일 — 모든 항목의 시작 X 좌표를 좌우 16px로 맞추고 아이콘·텍스트 간격(10px)을 일정하게 유지. 섹션 제목(Overview/Assets/Insight/Community/System)도 모바일 드로어에서 같은 기준선으로 표시. 활성 메뉴 배경·아이콘 색·텍스트 굵기 등 선택 상태 디자인과 메뉴 구성·기능은 그대로.
 
 ## v2.7.0 — 2026-11-06
 
-- LIVERA OS 위젯: 편집 모드의 대표 액션을 「편집 완료」로 정리(버튼이 상태 전환, accent 표시) — 기존 이동·숨기기 컨트롤 유지. 홈에 「+ 위젯 추가」 버튼과 위젯 선택 패널 추가(기존 WIDGETS 목록·P.widgets 저장 구조를 그대로 사용하며 계정 prefs 에 저장)
+- DATASMITH OS 위젯: 편집 모드의 대표 액션을 「편집 완료」로 정리(버튼이 상태 전환, accent 표시) — 기존 이동·숨기기 컨트롤 유지. 홈에 「+ 위젯 추가」 버튼과 위젯 선택 패널 추가(기존 WIDGETS 목록·P.widgets 저장 구조를 그대로 사용하며 계정 prefs 에 저장)
 - 공통 상단 바: 모바일(767px 이하) compact — 높이 44→40px, 좌우 여백·간격 축소, 브랜드 축소. sticky 동작과 safe-area 대응은 유지
 - 로그인 환영 알림: 「이용 중인 서비스 N개」를 my_service_access(실제 접근 권한) 기준으로 계산 — 만료·회수된 권한은 개수에서 제외, 조회가 끝나기 전에는 잘못된 문구를 보여주지 않음
-- LIVFOLIO 모바일 드로어: 항목(아이콘 위·텍스트 아래)을 화면 기준 중앙 정렬로 되돌려 균형 회복 — 데스크톱(768px 이상)의 왼쪽 기준선은 유지
-- RÉSUMÉ ARCHIVE: 모바일(1080px 이하) 관리자 메뉴 접기/펼치기 — 접힘 시 현재 탭 + 「메뉴 열기」, 펼침 시 기존 전체 메뉴(max-height 스크롤), 메뉴 선택·이동 시 자동 접힘, 메뉴 밖 클릭 시 접힘, 새로고침·직접 URL 진입에서도 현재 탭 인식. 데스크톱 사이드바는 무변경
-- RÉSUMÉ ARCHIVE 열람 코드: 「사용 가능 N개」 박스를 「7일 코드 발급」 버튼과 동일 크기(36px, 모바일 32px)·패딩·타이포로 통일 — 숫자가 바뀌어도 박스 크기 불변
+- DATASMITH Asset 모바일 드로어: 항목(아이콘 위·텍스트 아래)을 화면 기준 중앙 정렬로 되돌려 균형 회복 — 데스크톱(768px 이상)의 왼쪽 기준선은 유지
+- DATASMITH CV: 모바일(1080px 이하) 관리자 메뉴 접기/펼치기 — 접힘 시 현재 탭 + 「메뉴 열기」, 펼침 시 기존 전체 메뉴(max-height 스크롤), 메뉴 선택·이동 시 자동 접힘, 메뉴 밖 클릭 시 접힘, 새로고침·직접 URL 진입에서도 현재 탭 인식. 데스크톱 사이드바는 무변경
+- DATASMITH CV 열람 코드: 「사용 가능 N개」 박스를 「7일 코드 발급」 버튼과 동일 크기(36px, 모바일 32px)·패딩·타이포로 통일 — 숫자가 바뀌어도 박스 크기 불변
 
 ## v2.6.0 — 2026-11-06
 
@@ -183,33 +216,33 @@
 - 사이드바: 로고·그룹 제목·메뉴·설정이 모두 같은 왼쪽 기준선(좌우 16px)에서 시작하도록 정렬 통일
 - 설정: 커뮤니티 중복 안내 링크 제거 (커뮤니티 메뉴와 route 는 유지)
 - 브랜딩: 사이드바 태그라인 'Personal Asset Record' → 'MY ASSET RECORD'
-- 멤버십 카드(LIVERA 공통 UI): 4열 → 2×2 그리드(모바일 1열)로 전환해 카드 폭 확보, 플랜명→상태→이용 범위 세로 위계 강화, Free 문구 오탈자 수정('곀재 당'→'계정당')
+- 멤버십 카드(DATASMITH 공통 UI): 4열 → 2×2 그리드(모바일 1열)로 전환해 카드 폭 확보, 플랜명→상태→이용 범위 세로 위계 강화, Free 문구 오탈자 수정('곀재 당'→'계정당')
 
 ## v2.5.0 — 2026-11-06
 
-- 레이아웃: 공통 상단 바(LIVERA Header)가 화면 전체 폭을 차지하도록 변경 — 좌측 메뉴(사이드바)는 상단 바 아래에서 시작. Header 왼쪽 빈 영역 문제 해소 (본문 여백을 --livera-body-pad 변수로 전환, 다른 서비스 페이지는 여백이 없어 영향 없음)
-- LIVFOLIO 로고: 「L」글자 타일 대신 기록이 쌓이는 심볼(세로 축 + 항목선, 단색·16px 식별 가능) 적용 + Personal Asset Record 태그라인 — 서비스명·텍스트 LIVFOLIO 유지
-- LIVFOLIO 메뉴: 그룹 라벨 Overview / Assets / Insight / Community / System 으로 재정리 — 실제 존재하는 화면만 연결하고, 기존에 메뉴에 없던 처분 리포트(/reports)를 Insight 에 추가, 알림은 메뉴에서 제외
-- LIVFOLIO 알림: 공통 상단 바의 벨이 LIVFOLIO 알림 센터(기기 기록 + 토론장)를 열도록 연결 — 읽음/안읽음·시간·모두 읽음·기기 알림 삭제·LIVERA 전체 알림 센터 이동 유지, 벨 배지는 공통 알림 수 + LIVFOLIO 알림 수 합산
-- LIVFOLIO 모바일: 좌측 56px 아이콘 바를 공통 상단 바 햄버거의 그룹형 드로어로 전환 — 본문이 전체 폭을 사용하고, 라우트 이동 시 자동으로 닫힘
-- 기능 보존: 라우트·인증·RLS·API·알림 데이터 구조·백업 구조 변경 없음 (UI 재배치만). JS 미동작 시 공통 바 벨은 기존처럼 LIVERA 알림 센터로 이동(폴백 유지)
+- 레이아웃: 공통 상단 바(DATASMITH Header)가 화면 전체 폭을 차지하도록 변경 — 좌측 메뉴(사이드바)는 상단 바 아래에서 시작. Header 왼쪽 빈 영역 문제 해소 (본문 여백을 --livera-body-pad 변수로 전환, 다른 서비스 페이지는 여백이 없어 영향 없음)
+- DATASMITH Asset 로고: 「L」글자 타일 대신 기록이 쌓이는 심볼(세로 축 + 항목선, 단색·16px 식별 가능) 적용 + Personal Asset Record 태그라인 — 서비스명·텍스트 DATASMITH Asset 유지
+- DATASMITH Asset 메뉴: 그룹 라벨 Overview / Assets / Insight / Community / System 으로 재정리 — 실제 존재하는 화면만 연결하고, 기존에 메뉴에 없던 처분 리포트(/reports)를 Insight 에 추가, 알림은 메뉴에서 제외
+- DATASMITH Asset 알림: 공통 상단 바의 벨이 DATASMITH Asset 알림 센터(기기 기록 + 토론장)를 열도록 연결 — 읽음/안읽음·시간·모두 읽음·기기 알림 삭제·DATASMITH 전체 알림 센터 이동 유지, 벨 배지는 공통 알림 수 + DATASMITH Asset 알림 수 합산
+- DATASMITH Asset 모바일: 좌측 56px 아이콘 바를 공통 상단 바 햄버거의 그룹형 드로어로 전환 — 본문이 전체 폭을 사용하고, 라우트 이동 시 자동으로 닫힘
+- 기능 보존: 라우트·인증·RLS·API·알림 데이터 구조·백업 구조 변경 없음 (UI 재배치만). JS 미동작 시 공통 바 벨은 기존처럼 DATASMITH 알림 센터로 이동(폴백 유지)
 
 ## v2.4.0 — 2026-11-06
 
-- LIVERA 홈: 시계 위젯이 초(HH:mm:ss)까지 실시간 표시 — 1초 갱신, 기존 크기·정렬 유지
-- LIVERA 홈: 알림 센터 필터를 독립 flex 항목으로 분리 — 서비스명과 알림 수 사이 간격을 CSS로 확보하고 알림 수를 pill 로 표기(0은 중립, 있으면 포인트 컬러 강조)
+- DATASMITH 홈: 시계 위젯이 초(HH:mm:ss)까지 실시간 표시 — 1초 갱신, 기존 크기·정렬 유지
+- DATASMITH 홈: 알림 센터 필터를 독립 flex 항목으로 분리 — 서비스명과 알림 수 사이 간격을 CSS로 확보하고 알림 수를 pill 로 표기(0은 중립, 있으면 포인트 컬러 강조)
 - 계정: 멤버십 플랜 카드 반응형 규칙 적용 — 화면 폭에 따라 4열/2×2/1열 자동 전환, 카드 폭 최소 230px 확보로 문장 억지 줄바꿈 해소
-- 정책: 처리방침에 LIVFOLIO OCR·첨부 이미지 처리 기준, 알림 센터 데이터 항목, 백업 파일 보관 책임은 기존 약관 제17조 규정 유지 / 약관에 AI 변환 결과의 확인·수정 책임 고지 추가
-- LIVFOLIO: 주요 아이콘 규격 통일 — 메뉴·알림 20px/stroke 1.5, 등록 FAB 20px/1.75, 즐겨찾기 핀 14px/1.5, 선 끝·모서리 round 일관 (기능·메뉴 구조 변경 없음)
+- 정책: 처리방침에 DATASMITH Asset OCR·첨부 이미지 처리 기준, 알림 센터 데이터 항목, 백업 파일 보관 책임은 기존 약관 제17조 규정 유지 / 약관에 AI 변환 결과의 확인·수정 책임 고지 추가
+- DATASMITH Asset: 주요 아이콘 규격 통일 — 메뉴·알림 20px/stroke 1.5, 등록 FAB 20px/1.75, 즐겨찾기 핀 14px/1.5, 선 끝·모서리 round 일관 (기능·메뉴 구조 변경 없음)
 
 ## v2.3.0 — 2026-11-06
 
 - MOAPET: bulk.js 문법 오류(객체 리터럴 쉼표 누락) 수정 — 일괄관리 페이지가 열리지 않던 근본 원인 제거 (메뉴 클릭·직접 URL·새로고침 모두 정상화)
-- MOAPET: 모아펫 로고를 topbar 왼쪽으로 이동 — 모바일에서도 항상 표시, 사이드바는 메뉴 전용으로 구조 정리 (비율·크기 유지)
+- MOAPET: DATASMITH Pet 로고를 topbar 왼쪽으로 이동 — 모바일에서도 항상 표시, 사이드바는 메뉴 전용으로 구조 정리 (비율·크기 유지)
 - MOAPET: 공통 Modal 규격 도입 — 모든 팝업이 통과하는 #modalIn/#sheetIn 에 여백·간격·크기 토큰 적용, 모바일 하단 시트 전환, 560/720px 크기 토큰
-- LIVFOLIO: React 하이드레이션에 지워지던 공통 상단 바를 감시 복원하도록 구조 수정 (30초 루프 + MutationObserver) — 모든 라우트·새로고침에서 헤더 유지
-- LIVFOLIO: 좌측 메뉴 「LIVERA로 돌아가기」 제거(소스·주입 양쪽 모두) — LIVERA 이동은 공통 상단 바 로고가 담당
-- LIVFOLIO: 좌측 메뉴를 실제 라우트 기준으로 기능 중심 그룹화 (대시보드 / 자산[목록·등록] / 분석[가치·비용, 처분] / 소통[커뮤니티, 함께 관리] / 설정), 데스크톱 184px 라벨 메뉴 + 모바일 56px 아이콘, 공통 body padding 으로 폭 관리
+- DATASMITH Asset: React 하이드레이션에 지워지던 공통 상단 바를 감시 복원하도록 구조 수정 (30초 루프 + MutationObserver) — 모든 라우트·새로고침에서 헤더 유지
+- DATASMITH Asset: 좌측 메뉴 「DATASMITH로 돌아가기」 제거(소스·주입 양쪽 모두) — DATASMITH 이동은 공통 상단 바 로고가 담당
+- DATASMITH Asset: 좌측 메뉴를 실제 라우트 기준으로 기능 중심 그룹화 (대시보드 / 자산[목록·등록] / 분석[가치·비용, 처분] / 소통[커뮤니티, 함께 관리] / 설정), 데스크톱 184px 라벨 메뉴 + 모바일 56px 아이콘, 공통 body padding 으로 폭 관리
 
 # v2.2.0 — 2026-11-06
 
@@ -226,13 +259,13 @@
 # v2.1.0 — 2026-11-06
 
 ## 긴급 수정: 공통 상단 바 복구
-- 원인 확인: 라이브 배포가 v1.8.0(공통 바 도입 이전) 상태였습니다 — 라이브 global-nav.js 는 상단 바 코드가 없는 구버전(11.8KB)이었고 livera-version.js 도 1.8.0 표시. 즉 바가 지워진 것이 아니라 v2.0.0 패키지가 배포에 반영되지 않은 상태였습니다.
+- 원인 확인: 라이브 배포가 v1.8.0(공통 바 도입 이전) 상태였습니다 — 라이브 global-nav.js 는 상단 바 코드가 없는 구버전(11.8KB)이었고 datasmith-version.js 도 1.8.0 표시. 즉 바가 지워진 것이 아니라 v2.0.0 패키지가 배포에 반영되지 않은 상태였습니다.
 - 재발 방지 보강: global-nav.js 를 defer 없이 head 에서 불러도 동작하도록 마운트를 DOM 준비 후로 보장
-- 공통 바 z-index 999 — 모아펫 topbar(30)·리쥬메 사이드바(20)가 스크롤 때 바를 덮는 문제 사전 차단
-- 모아펫 .rail/.topbar, 리쥬메 fixed 사이드바를 공통 바 높이(--livera-cbar-h:44px)만큼 아래로 정렬
+- 공통 바 z-index 999 — DATASMITH Pet topbar(30)·리쥬메 사이드바(20)가 스크롤 때 바를 덮는 문제 사전 차단
+- DATASMITH Pet .rail/.topbar, 리쥬메 fixed 사이드바를 공통 바 높이(--livera-cbar-h:44px)만큼 아래로 정렬
 - resume·policies 페이지까지 global-nav.js 포함 보장, /global-nav.js 캐시 must-revalidate
 
-## PART 1: LIVERA 홈 서비스 진입 무반응 제거
+## PART 1: DATASMITH 홈 서비스 진입 무반응 제거
 - launch(): 권한 판정이 없거나 실패하면 has_service_access 로 서버 재확인 후 진입. 그래도 권한이 없으면 런처를 열고 "멤버십 업그레이드 또는 코드 활성화" 안내 토스트 표시 — 클릭 무반응 상태 제거
 - 기존 원인: 권한 판정이 false/미확정이면 런처만 열리고(이미 열려 있으면 화면 변화 없음) 이유 안내가 없어 "아무 반응 없음"으로 보였음
 - openPanel/closePanels 널 가드로 개별 요소 오류가 다른 바인딩을 죽이지 않게 방어
@@ -245,11 +278,11 @@
 - 취소/기록하기 등 하단 버튼 균등 폭·동일 높이, 스테퍼 -/+ 동일 폭·숫자 중앙·단위 select 높이 정렬
 - 수치 tabular-nums·단위 간격 표준화, 모바일 760/600px 거터·카드 패딩 자동 축소, 표 min-width 해제로 가로 넘침 방지
 
-# LIVERA 버전 기록
+# DATASMITH 버전 기록
 
 ## v2.0.0 (2026-11-06) — 공통 상단 바 전면 적용 + 음수량·급여 칼로리 관리
 
-- LIVERA OS 전체 페이지 공통 상단 바 정책: global-nav.js 가 sticky 공통 바(#livera-cbar)를 자동 주입 — 로고(홈 이동)·현재 위치·알림(읽지 않은 수)·계정·로그아웃. OS 홈은 자체 #os-bar 가 공통 바 역할(이중 주입 없음). login·admin 페이지에도 내비 포함, 신규 페이지는 global-nav.js 한 줄로 자동 적용. 인증 확인 전에도 바는 즉시 렌더되고 숨겨지지 않음.
+- DATASMITH OS 전체 페이지 공통 상단 바 정책: global-nav.js 가 sticky 공통 바(#livera-cbar)를 자동 주입 — 로고(홈 이동)·현재 위치·알림(읽지 않은 수)·계정·로그아웃. OS 홈은 자체 #os-bar 가 공통 바 역할(이중 주입 없음). login·admin 페이지에도 내비 포함, 신규 페이지는 global-nav.js 한 줄로 자동 적용. 인증 확인 전에도 바는 즉시 렌더되고 숨겨지지 않음.
 - 공통 바 알림 클릭 시 홈 `/?panel=notif` 로 이동해 알림 센터가 바로 열립니다.
 - MOAPET 음수량 관리: 체중 기반 참고 목표(개 55·고양이 50 ml/kg 참고 범위 중간값, 수분 함량 등록 사료는 음식 수분 제외, 산책 활동량 보정), 시간별 기록·하루 합산, 부족·초과·달성률, 7/30일 평균·추이·연속일수·급변·산책 동반 변화 분석(기록 부족 시 분석 생략), 기록 없는 날 0ml 확정 금지.
 - MOAPET 사료 카탈로그 + 칼로리 자동 계산: 총중량·총칼로리 → 1g당 칼로리 자동 계산, 급여 기록의 양(g)과 사료명 일치 시 섭취 칼로리 자동 계산·기록에 계산 스냅샷 보존(사료 수정 후에도 과거값 유지), 수분 함량 선택 입력(모르면 추정하지 않음), 참고 권장 칼로리(RER/MER — 체중·중성화가 있을 때만).
@@ -262,17 +295,17 @@
 - 홈 화면 앱 실행 권한 판정 이중화: my_service_access 가 실패·불완전하면 앱별 has_service_access 로 서버 권한을 다시 확인 — 권한이 있는데 진입이 막히는 문제 제거
 - 패키지에 livfolio/ 빌드 산출물과 scripts/ 포함 — 드래그&드롭 배포의 /livfolio/ 404, Git 배포의 빌드 스크립트 누락 문제 해소
 - 즐겨찾기: 런처·위젯에 눈에 보이는 핀 버튼, 클릭 즉시 반영, 서버 저장 실패 시 토스트 오류 안내 (성공 위장 없음)
-- 알림 센터: 서비스별 필터(전체/LIVFOLIO/MOAPET/RÉSUMÉ ARCHIVE)와 알림 행 서비스 배지
+- 알림 센터: 서비스별 필터(전체/DATASMITH Asset/MOAPET/DATASMITH CV)와 알림 행 서비스 배지
 - 알림 중복 방지: dedupe_key 고유 인덱스 + push_service_notification RPC, 기존 권한·멤버십 트리거에도 중복 키 적용
-- 서비스 → OS 실이벤트 알림: MOAPET 예방접종 임박·지연, LIVFOLIO 보증기간 임박·만료, RÉSUMÉ 초대 코드 만료 임박
+- 서비스 → OS 실이벤트 알림: MOAPET 예방접종 임박·지연, DATASMITH Asset 보증기간 임박·만료, RÉSUMÉ 초대 코드 만료 임박
 - 통합 JSON 백업/복원에 OS 데이터(즐겨찾기·알림, 읽음 상태 포함) 추가 — export 'os' 키 + import_os_data RPC, ID·중복 키 보존
 - 무한 로딩 방지 감시자(12초)와 원인별 오류 안내·재시도는 v1.8.0 구조 그대로 유지
 
 ## v1.8.0 (2026-11-06)
 - 신규: MOAPET 공통 일괄 데이터 관리 — 강아지 프로필·산책·몸무게·대변·소변·소변 pH 기록을 CSV 업로드, 엑셀(XLSX) 다운로드·재업로드, AI 데이터 붙여넣기로 한 번에 등록·수정. 반영 전 미리보기·검증(신규/수정/변경 없음/중복 의심/연결 필요/오류 구분, 오류 행 내용 펼쳐 수정 가능), 승인한 항목만 반영, ID 기준 기존 기록 수정, 삭제는 삭제 표시 행만 처리, 처리 이력과 되돌리기(복구) 제공
 - 신규: 편집용 엑셀 파일(데이터 시트 + 안내 시트 + 코드·선택값 시트, 전체 데이터 한 파일 다운로드 포함)과 CSV 템플릿 내려받기, 각 기록 화면·건강 리포트의 '일괄 관리' 진입 버튼, 강아지 열로 다른 강아지 기록에 연결(강아지별 데이터 분리 유지)
-- 신규: RÉSUMÉ ARCHIVE 일괄 관리 탭 — 현재 데이터 구조에 맞춘 AI 데이터 변환 지시문 복사, JSON/CSV/표/백업 형태 붙여넣기, 검증·미리보기(중복 의심·오류·미지원 항목 표시) 후 섹션·항목 일괄 등록
-- 신규: LIVFOLIO 일괄 등록에 AI 데이터 변환 지시문 복사와 AI JSON 붙여넣기 지원 추가 — 기존 검증·미리보기·중복 검사 흐름 그대로 사용, 지원하지 않는 정보는 메모에 확인필요 표시로 보존
+- 신규: DATASMITH CV 일괄 관리 탭 — 현재 데이터 구조에 맞춘 AI 데이터 변환 지시문 복사, JSON/CSV/표/백업 형태 붙여넣기, 검증·미리보기(중복 의심·오류·미지원 항목 표시) 후 섹션·항목 일괄 등록
+- 신규: DATASMITH Asset 일괄 등록에 AI 데이터 변환 지시문 복사와 AI JSON 붙여넣기 지원 추가 — 기존 검증·미리보기·중복 검사 흐름 그대로 사용, 지원하지 않는 정보는 메모에 확인필요 표시로 보존
 - 통합 백업·복원: 일괄 처리 이력·레거시 변환 메타데이터가 백업 파일에 포함됨을 계정 페이지에 명시 (기존 백업 범위에 이미 포함되어 그대로 백업·복원됩니다)
 - SQL 변경 없음 — 일괄 데이터·처리 이력은 기존 계정 연동 저장 구조로 저장되며 새 테이블·RLS 정책 변경이 없습니다
 
@@ -285,8 +318,8 @@
 - SQL 변경 없음 — 건강 기록은 기존 계정 연동 저장 방식으로 저장되며 새 테이블·RLS 정책 변경이 없습니다
 
 ## v1.6.0 (2026-11-06)
-- 수정: LIVERA OS 무한 로딩 — 시작 오버레이가 완료 후에도 사라지지 않던 근본 원인 제거(오버레이 해제 코드 부재), 오류 원인별 안내(네트워크/인증/서버 구분) + 다시 시도 버튼, 초기화 중복 실행 방지, 12초 감시자로 무한 로딩 원천 차단, 일부 데이터 조회 실패 시에도 시작되도록 개별 요청 격리
-- 수정: 공통 상단바 이중 렌더링 제거 — 구형 LIVERA 상단바(로고·돌아가기 링크·로그아웃 버튼) 전면 삭제, 각 화면의 자체 상단바를 공통 규격(높이 52px·좌우 여백 20px·하단 헤어라인·동일 타이포)으로 통일, 로그아웃은 기존 경로(OS 상단바·계정 페이지·각 서비스 자체 메뉴)로 유지
+- 수정: DATASMITH OS 무한 로딩 — 시작 오버레이가 완료 후에도 사라지지 않던 근본 원인 제거(오버레이 해제 코드 부재), 오류 원인별 안내(네트워크/인증/서버 구분) + 다시 시도 버튼, 초기화 중복 실행 방지, 12초 감시자로 무한 로딩 원천 차단, 일부 데이터 조회 실패 시에도 시작되도록 개별 요청 격리
+- 수정: 공통 상단바 이중 렌더링 제거 — 구형 DATASMITH 상단바(로고·돌아가기 링크·로그아웃 버튼) 전면 삭제, 각 화면의 자체 상단바를 공통 규격(높이 52px·좌우 여백 20px·하단 헤어라인·동일 타이포)으로 통일, 로그아웃은 기존 경로(OS 상단바·계정 페이지·각 서비스 자체 메뉴)로 유지
 - 디자인: 폰트를 Pretendard 단일 패밀리로 통일(한글·영문 공통, Regular/Medium/Semibold), 아이콘 아웃라인 SVG 규격화(1.75 stroke·단색), 컬러 토큰 체계와 타이포 스케일(대제목 21/소제목 15.5/본문 13.5/보조 12px) 정비
 - 멤버십: 메뉴 문구 '플랜 변경 · 업그레이드'→'플랜 변경', 등급 카드 문구 정리(Free 무료·7일/서비스 1개 선택·계정당 1회, Plus/Premium Redeem Code 활성화, Elite 전체 3개 서비스 이용), '현재 이용 중' 표시 단순화(중복 배지 제거), 카드 여백·정렬 통일
 - SQL 변경 없음 · 개인정보 처리방침·이용약관 변경 없음
@@ -297,7 +330,7 @@
 - 개인정보 처리방침에 홈 화면 아이콘 저장 안내 행 추가
 
 ## v1.5.0 (2026-11-06)
-- LIVERA OS 홈 전환 — 위젯(시계·멤버십·알림·즐겨찾기·최근 실행·설치된 앱), 하단 앱 Dock, 전체 앱 런처, 통합 검색, OS 설정(테마·포인트 컬러·Dock·위젯)
+- DATASMITH OS 홈 전환 — 위젯(시계·멤버십·알림·즐겨찾기·최근 실행·설치된 앱), 하단 앱 Dock, 전체 앱 런처, 통합 검색, OS 설정(테마·포인트 컬러·Dock·위젯)
 - 통합 알림 센터 — 실제 이벤트 기반(가입 · 무료 체험 시작 · 코드/운영자 권한 부여 · 등급 변경) DB 트리거 연동
 - sql/930-os.sql 신설 — livera_notifications · livera_user_prefs 테이블 + 본인 전용 RLS + OS RPC (SQL 변경 있음)
 - 개인 설정·실행 기록 회원별 저장, 권한 없는 앱 잠금 표시
@@ -309,19 +342,19 @@
 - Free 플랜 상시 안내 배너 — 로그인 중 계속 표시, 실제 멤버십 데이터 기준 판정
 - 모바일 상단 헤더 전체 폭 수정(고정 구조), 관리자 콘솔 모바일 메뉴·폼 레이아웃 최적화
 - 개인정보 처리방침 · 이용약관 갱신 — 서비스 접근 권한 판정 · Free 플랜 이용 제한 반영
-- 하단 버전 표기 도입 (모든 LIVERA 페이지)
+- 하단 버전 표기 도입 (모든 DATASMITH 페이지)
 
 ## v1.3.0
 - 전면 UI/UX 개선 · 반응형 최적화(관리자 테이블 모바일 카드 전환, 버튼 가독성 수정)
 - 로그인 직후 멤버십 상태 환영 알림(5초), 멤버십 로딩 오류 처리 강화
-- LIVFOLIO 세로 메뉴 하단 「LIVERA로 돌아가기」 항목 추가
+- DATASMITH Asset 세로 메뉴 하단 「DATASMITH로 돌아가기」 항목 추가
 - 개인정보 처리방침 · 이용약관 멤버십 조항 갱신 (시행일자 2026-11-06)
 
 ## v1.2.0
 - 관리자 회원 관리 · 코드 관리 콘솔, Redeem Code 체계, 계정당 1회 7일 무료 체험
 
 ## v1.1.0
-- LIVFOLIO · MOAPET · RÉSUMÉ ARCHIVE 통합 계정(SSO) 연결
+- DATASMITH Asset · MOAPET · DATASMITH CV 통합 계정(SSO) 연결
 
 ## v1.0.0
-- LIVERA 통합 플랫폼 최초 공개
+- DATASMITH 통합 플랫폼 최초 공개

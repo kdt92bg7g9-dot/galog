@@ -90,10 +90,10 @@
       + '<p class="lvp-rd-scope">' + scope + '</p>'
       + (tier === 'elite' ? '' : '<div class="lvp-svcbox"></div>')
       + '<label class="lvp-rd-label">Redeem Code</label>'
-      + '<input type="text" class="lvp-rd-input" placeholder="LIVERA-XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false">'
+      + '<input type="text" class="lvp-rd-input" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false">'
       + '<button type="button" class="lvp-rd-btn">\ucf54\ub4dc \uc778\uc99d</button>'
       + '<p class="lvp-rd-msg" role="status"></p>'
-      + '<p class="lvp-rd-help">\uba64\ubc84\uc2ed \uc774\uc6a9\uc744 \uc704\ud55c Redeem Code\uac00 \ud544\uc694\ud558\uc2e0\uac00\uc694? <a href="mailto:itsgibum@gmail.com">\uad00\ub9ac\ud300\uc5d0 \ubb38\uc758\ud558\uae30</a></p>'
+      + '<p class="lvp-rd-help">\uba64\ubc84\uc2ed \uc774\uc6a9\uc744 \uc704\ud55c Redeem Code\uac00 \ud544\uc694\ud558\uc2e0\uac00\uc694? <a href="mailto:admin@datasmith.co.kr">\uad00\ub9ac\ud300\uc5d0 \ubb38\uc758\ud558\uae30</a></p>'
       + '</div>';
     var box = el.querySelector('.lvp-svcbox');
     var get = function () { return []; };

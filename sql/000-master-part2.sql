@@ -94,7 +94,7 @@ grant execute on function livfolio.delete_my_account(text) to authenticated;
 commit;
 
 -- =====================================================================
--- ASSETLY_SQL_12 — 커뮤니티(토론장) 서버 준비          v2.4.0
+-- DATASMITH Asset_SQL_12 — 커뮤니티(토론장) 서버 준비          v2.4.0
 --   (산재 파일 SQL_12 · livfolio 스키마판)
 --   읽기: 로그인한 누구나 / 쓰기·삭제: 본인 글만 / 이메일·자산명·사진 미저장
 -- =====================================================================
@@ -155,7 +155,7 @@ create index if not exists community_replies_post_idx
   on livfolio.community_replies (post_id, created_at);
 
 -- =====================================================================
--- ASSETLY_SQL_13 — 커뮤니티 자산 첨부 + 새 글 알림      v2.5.0
+-- DATASMITH Asset_SQL_13 — 커뮤니티 자산 첨부 + 새 글 알림      v2.5.0
 --   (산재 파일 SQL_13 · livfolio 스키마판)
 --   1) 게시글에 첨부 자산 정보 칸(asset_card) 추가
 --   2) 알림 표(notifications) — 본인 것만 보이고 읽음·삭제도 본인만
@@ -223,9 +223,9 @@ create trigger trg_assetly_notify_new_post
 -- select count(*) from livfolio.notifications;
 
 
--- ########## 2) RÉSUMÉ ARCHIVE ##########
+-- ########## 2) DATASMITH CV ##########
 -- ============================================================
--- 【RA】 RÉSUMÉ ARCHIVE · Supabase 설치 (v5.0 · 통합 프로젝트용)
+-- 【RA】 DATASMITH CV · Supabase 설치 (v5.0 · 통합 프로젝트용)
 --  ------------------------------------------------------------
 --  통합 프로젝트(rnyfvhttbqkuaixotloc)에 설치합니다. 테이블은
 --  resume_archive 스키마로 옮겨져 있습니다 (svc_users/svc_overview 만 public).
@@ -774,7 +774,7 @@ notify pgrst, 'reload schema';
 --  ------------------------------------------------------------
 --  통합 프로젝트(rnyfvhttbqkuaixotloc)에 설치합니다. 스키마는 moapet.
 --  원본(v5.0 · 단독 프로젝트용)에서 바꾼 곳은 딱 한 곳:
---    delete_my_account() — 모아펫만 쓴 계정은 계정까지 삭제하고,
+--    delete_my_account() — DATASMITH Pet만 쓴 계정은 계정까지 삭제하고,
 --    resume·livfolio 를 함께 쓰는 계정은 auth 계정을 보존합니다.
 --    (단독 프로젝트용 "무조건 계정 삭제"는 통합 프로젝트에서 위험)
 --
@@ -783,11 +783,11 @@ notify pgrst, 'reload schema';
 -- ============================================================
 
 -- ============================================================
--- 8. [MP] 모아펫 (moapet 스키마) — 안전 패치본
+-- 8. [MP] DATASMITH Pet (moapet 스키마) — 안전 패치본
 --    원본에서 전역 auth 트리거를 지우던 두 줄을 제거했습니다.
 -- ============================================================
 -- ============================================================
--- 모아펫(MOA PET) · Supabase 통합 설치 v3.1-multi  ([MP] 전용 스키마 moapet)
+-- DATASMITH Pet(MOA PET) · Supabase 통합 설치 v3.1-multi  ([MP] 전용 스키마 moapet)
 -- 멀티서비스 패치 · 공용 auth 트리거 삭제 제거 · 탈퇴 시 [RA] 계정 보존
 -- 1) SQL Editor 에 이 파일 전체를 붙여넣고 Run
 -- 2) Project Settings > API > Exposed schemas 에 "moapet" 추가
@@ -795,7 +795,7 @@ notify pgrst, 'reload schema';
 -- ============================================================
 
 -- ============================================================
--- 모아펫(MOA PET) · Supabase 스키마 v3.1  (전용 스키마: moapet)
+-- DATASMITH Pet(MOA PET) · Supabase 스키마 v3.1  (전용 스키마: moapet)
 -- 같은 Supabase 프로젝트에 다른 서비스를 함께 두어도 충돌하지 않습니다.
 -- Supabase Dashboard > SQL Editor 에 01 → 02 순서로 붙여넣으세요.
 -- 설치 후 Project Settings > API > Exposed schemas 에 `moapet` 추가 필수.
@@ -1229,7 +1229,7 @@ begin
   insert into livfolio.account_deletions (email, user_id, deleted_at)
   select lower(u.email), u.id, now() from auth.users u where u.id = auth.uid()
   on conflict (email) do update set deleted_at = excluded.deleted_at, user_id = excluded.user_id;
-  -- [통합·탈퇴] 모아펫 데이터를 지운 뒤, 세 서비스 전체를 정리하고 계정까지 삭제합니다.
+  -- [통합·탈퇴] DATASMITH Pet 데이터를 지운 뒤, 세 서비스 전체를 정리하고 계정까지 삭제합니다.
   delete from moapet.pet_members  where user_id = auth.uid();
   delete from moapet.pets         where owner_id = auth.uid();
   delete from moapet.posts        where author_id = auth.uid();
@@ -1257,7 +1257,7 @@ grant execute on function moapet.delete_my_account() to authenticated;
 
 -- ============================================================
 -- 9. [MP] 기존 계정 프로필 보정
---    모아펫 트리거는 신규 가입에만 돕니다. 이미 [RA]로 가입한 계정은
+--    DATASMITH Pet 트리거는 신규 가입에만 돕니다. 이미 [RA]로 가입한 계정은
 --    로그인해도 moapet.profiles 행이 없어 초대코드가 null 이 됩니다.
 -- ============================================================
 create or replace function moapet.ensure_my_profile()

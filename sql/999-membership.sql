@@ -1,5 +1,5 @@
 -- =====================================================================
--- LIVERA 통합 멤버십 v3 — Redeem Code + 관리자 직접 권한 부여  (999-membership.sql)
+-- DATASMITH 통합 멤버십 v3 — Redeem Code + 관리자 직접 권한 부여  (999-membership.sql)
 -- · 실행 위치: Supabase SQL Editor (전체 실행, 재실행 안전/idempotent)
 -- · 주의: 900-migrate는 실행하지 않습니다. 이 파일만 실행하면 됩니다.
 -- · 결제 연동 없음 — 유료 멤버십은 Redeem Code 검증으로만 활성화됩니다.

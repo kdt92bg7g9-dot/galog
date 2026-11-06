@@ -6,7 +6,7 @@
 --   수정: ① household_links → owner_id 기준
 --         ② 테이블별 오류 격리 — 실패 테이블을 명시하고 부분 백업 파일은 만들지 않음
 --         ③ 누락됐던 livfolio.asset_transfers 추가
---         ④ LIVERA OS 데이터(통합 알림·OS 설정)를 os 섹션으로 추가(복원은 import_os_data가 처리)
+--         ④ DATASMITH OS 데이터(통합 알림·OS 설정)를 os 섹션으로 추가(복원은 import_os_data가 처리)
 --   JSON 포맷(app: livera-integrated, version: 1) 유지 — 기존 복원 경로와 호환.
 --   여러 번 실행해도 안전합니다.
 -- ============================================================

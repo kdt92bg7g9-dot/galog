@@ -16,10 +16,10 @@ create schema if not exists resume_archive;
 create schema if not exists moapet;
 grant usage on schema livfolio, resume_archive, moapet to anon, authenticated;
 
--- ########## 1) LIVFOLIO ##########
+-- ########## 1) DATASMITH Asset ##########
 -- ============================================================
--- LIVFOLIO 스키마 설치 (통합 Supabase 프로젝트용)
--- 스키마: livfolio  |  원본: supabase/sql-editor/LIVFOLIO_SQL_00_전체_한번에.sql
+-- DATASMITH Asset 스키마 설치 (통합 Supabase 프로젝트용)
+-- 스키마: livfolio  |  원본: supabase/sql-editor/DATASMITH Asset_SQL_00_전체_한번에.sql
 -- 여러 번 실행해도 안전합니다. 실행 후
 -- Settings > API > Exposed schemas 에 'livfolio' 이 포함되어야 합니다.
 -- ============================================================
@@ -31,7 +31,7 @@ alter default privileges in schema livfolio grant all on functions to anon, auth
 alter default privileges in schema livfolio grant all on sequences to anon, authenticated;
 
 -- =====================================================================
--- ASSETLY 서버 준비 — 전체를 한 번에 (1~10단계)
+-- DATASMITH Asset 서버 준비 — 전체를 한 번에 (1~10단계)
 --
 -- 이 파일 하나만 실행하면 서버 준비가 끝납니다.
 -- 순서를 섞으면 안 되므로 01 → 10 을 그대로 이어 붙였습니다.
@@ -43,7 +43,7 @@ alter default privileges in schema livfolio grant all on sequences to anon, auth
 -- 01단계 · 기본표
 -- ─────────────────────────────────────────────────────────────
 -- =====================================================================
--- ASSETLY v1.1 · Supabase 초기 스키마 + RLS(행 단위 접근 제어)
+-- DATASMITH Asset v1.1 · Supabase 초기 스키마 + RLS(행 단위 접근 제어)
 --
 -- 실행 방법 (둘 중 하나)
 --   A) Supabase 대시보드 → SQL Editor → 이 파일 전체 복사 → Run
@@ -482,7 +482,7 @@ create policy "market_samples_write_member" on livfolio.market_samples
 -- ─────────────────────────────────────────────────────────────
 -- 02단계 · 시세와 조회한도
 -- ─────────────────────────────────────────────────────────────
--- ASSETLY v1.5 추가 설정. 기존 행은 삭제하지 않습니다.
+-- DATASMITH Asset v1.5 추가 설정. 기존 행은 삭제하지 않습니다.
 begin;
 
 create table if not exists livfolio.market_samples (
@@ -579,7 +579,7 @@ commit;
 -- ─────────────────────────────────────────────────────────────
 -- 03단계 · 자동저장 보안강화
 -- ─────────────────────────────────────────────────────────────
--- ASSETLY v1.8 자동 저장: 기존 데이터 삭제 없는 추가 설정.
+-- DATASMITH Asset v1.8 자동 저장: 기존 데이터 삭제 없는 추가 설정.
 begin;
 create table if not exists livfolio.account_sync_state (
  user_id uuid primary key references auth.users(id) on delete cascade,
@@ -649,7 +649,7 @@ commit;
 -- 04단계 · 가정 공유
 -- ─────────────────────────────────────────────────────────────
 -- =====================================================================
--- ASSETLY v2.1.0 · 함께 쓰기(가족 공유)
+-- DATASMITH Asset v2.1.0 · 함께 쓰기(가족 공유)
 -- 실행 위치: Supabase 대시보드 → SQL Editor → New query → 붙여넣기 → Run
 --
 -- 이 SQL이 하는 일
@@ -961,7 +961,7 @@ commit;
 -- 05단계 · 코멘트
 -- ─────────────────────────────────────────────────────────────
 -- =====================================================================
--- ASSETLY v2.1.12 · 함께 쓰기 코멘트 (대표 코멘트 포함)
+-- DATASMITH Asset v2.1.12 · 함께 쓰기 코멘트 (대표 코멘트 포함)
 --
 -- 실행 위치: Supabase → SQL Editor → New query → 아래 전체 붙여넣기 → Run
 --
@@ -1170,7 +1170,7 @@ commit;
 -- 06단계 · 코멘트 알림
 -- ─────────────────────────────────────────────────────────────
 -- =====================================================================
--- ASSETLY v2.1.12 · 코멘트 알림 (덧글 알림)
+-- DATASMITH Asset v2.1.12 · 코멘트 알림 (덧글 알림)
 --
 -- 실행 순서
 --   ① 202611020001_asset_comments.sql  (코멘트 표·함수)
@@ -1330,7 +1330,7 @@ commit;
 -- 07단계 · 사람별 공유
 -- ─────────────────────────────────────────────────────────────
 -- =====================================================================
--- ASSETLY v2.1.5 — 물건마다 '함께 볼 사람'을 골라 공유 (서버 준비)
+-- DATASMITH Asset v2.1.5 — 물건마다 '함께 볼 사람'을 골라 공유 (서버 준비)
 --
 -- 왜 필요한가
 --   화면(lib/household.ts)은 예전부터 household_share_to 라는 함수를 부르고 있었습니다.
@@ -1439,7 +1439,7 @@ commit;
 -- 08단계 · 사용자간 양도
 -- ─────────────────────────────────────────────────────────────
 -- =====================================================================
--- ASSETLY v2.2.0 — 에셋리 사용자끼리 물건 정보 넘기기 (양도)
+-- DATASMITH Asset v2.2.0 — DATASMITH Asset 사용자끼리 물건 정보 넘기기 (양도)
 --
 -- 무엇을 하나
 --   1) asset_transfers 표를 만듭니다. "누가 누구에게 무엇을 보냈는지" 한 줄씩 쌓입니다.
@@ -1715,7 +1715,7 @@ commit;
 -- 09단계 · 함께 보는 사람 삭제(연결 해제)
 -- ─────────────────────────────────────────────────────────────
 -- =====================================================================
--- ASSETLY v2.2.2 — 함께 보는 사람 삭제(연결 해제) · 서버 준비
+-- DATASMITH Asset v2.2.2 — 함께 보는 사람 삭제(연결 해제) · 서버 준비
 --
 -- 왜 필요한가
 --   지금은 한 번 연결하면 화면에서 지울 방법이 없었습니다.
@@ -1804,7 +1804,7 @@ commit;
 -- 10단계 · 회원 탈퇴
 -- ─────────────────────────────────────────────────────────────
 -- =====================================================================
--- ASSETLY v2.2.4 — 회원 탈퇴 (서버 준비, v2.2.3에서 수정)
+-- DATASMITH Asset v2.2.4 — 회원 탈퇴 (서버 준비, v2.2.3에서 수정)
 --
 -- 왜 필요한가
 --   화면이 부르는 함수(delete_my_account)를 데이터베이스에 직접 만듭니다.
@@ -1922,7 +1922,7 @@ grant execute on function livfolio.delete_my_account(text) to authenticated;
 commit;
 
 -- =====================================================================
--- ASSETLY_SQL_12 — 커뮤니티(토론장) 서버 준비          v2.4.0
+-- DATASMITH Asset_SQL_12 — 커뮤니티(토론장) 서버 준비          v2.4.0
 --   (산재 파일 SQL_12 · livfolio 스키마판)
 --   읽기: 로그인한 누구나 / 쓰기·삭제: 본인 글만 / 이메일·자산명·사진 미저장
 -- =====================================================================
@@ -1983,7 +1983,7 @@ create index if not exists community_replies_post_idx
   on livfolio.community_replies (post_id, created_at);
 
 -- =====================================================================
--- ASSETLY_SQL_13 — 커뮤니티 자산 첨부 + 새 글 알림      v2.5.0
+-- DATASMITH Asset_SQL_13 — 커뮤니티 자산 첨부 + 새 글 알림      v2.5.0
 --   (산재 파일 SQL_13 · livfolio 스키마판)
 --   1) 게시글에 첨부 자산 정보 칸(asset_card) 추가
 --   2) 알림 표(notifications) — 본인 것만 보이고 읽음·삭제도 본인만
@@ -2051,9 +2051,9 @@ create trigger trg_assetly_notify_new_post
 -- select count(*) from livfolio.notifications;
 
 
--- ########## 2) RÉSUMÉ ARCHIVE ##########
+-- ########## 2) DATASMITH CV ##########
 -- ============================================================
--- 【RA】 RÉSUMÉ ARCHIVE · Supabase 설치 (v5.0 · 통합 프로젝트용)
+-- 【RA】 DATASMITH CV · Supabase 설치 (v5.0 · 통합 프로젝트용)
 --  ------------------------------------------------------------
 --  통합 프로젝트(rnyfvhttbqkuaixotloc)에 설치합니다. 테이블은
 --  resume_archive 스키마로 옮겨져 있습니다 (svc_users/svc_overview 만 public).
@@ -2602,7 +2602,7 @@ notify pgrst, 'reload schema';
 --  ------------------------------------------------------------
 --  통합 프로젝트(rnyfvhttbqkuaixotloc)에 설치합니다. 스키마는 moapet.
 --  원본(v5.0 · 단독 프로젝트용)에서 바꾼 곳은 딱 한 곳:
---    delete_my_account() — 모아펫만 쓴 계정은 계정까지 삭제하고,
+--    delete_my_account() — DATASMITH Pet만 쓴 계정은 계정까지 삭제하고,
 --    resume·livfolio 를 함께 쓰는 계정은 auth 계정을 보존합니다.
 --    (단독 프로젝트용 "무조건 계정 삭제"는 통합 프로젝트에서 위험)
 --
@@ -2611,11 +2611,11 @@ notify pgrst, 'reload schema';
 -- ============================================================
 
 -- ============================================================
--- 8. [MP] 모아펫 (moapet 스키마) — 안전 패치본
+-- 8. [MP] DATASMITH Pet (moapet 스키마) — 안전 패치본
 --    원본에서 전역 auth 트리거를 지우던 두 줄을 제거했습니다.
 -- ============================================================
 -- ============================================================
--- 모아펫(MOA PET) · Supabase 통합 설치 v3.1-multi  ([MP] 전용 스키마 moapet)
+-- DATASMITH Pet(MOA PET) · Supabase 통합 설치 v3.1-multi  ([MP] 전용 스키마 moapet)
 -- 멀티서비스 패치 · 공용 auth 트리거 삭제 제거 · 탈퇴 시 [RA] 계정 보존
 -- 1) SQL Editor 에 이 파일 전체를 붙여넣고 Run
 -- 2) Project Settings > API > Exposed schemas 에 "moapet" 추가
@@ -2623,7 +2623,7 @@ notify pgrst, 'reload schema';
 -- ============================================================
 
 -- ============================================================
--- 모아펫(MOA PET) · Supabase 스키마 v3.1  (전용 스키마: moapet)
+-- DATASMITH Pet(MOA PET) · Supabase 스키마 v3.1  (전용 스키마: moapet)
 -- 같은 Supabase 프로젝트에 다른 서비스를 함께 두어도 충돌하지 않습니다.
 -- Supabase Dashboard > SQL Editor 에 01 → 02 순서로 붙여넣으세요.
 -- 설치 후 Project Settings > API > Exposed schemas 에 `moapet` 추가 필수.
@@ -3057,7 +3057,7 @@ begin
   insert into livfolio.account_deletions (email, user_id, deleted_at)
   select lower(u.email), u.id, now() from auth.users u where u.id = auth.uid()
   on conflict (email) do update set deleted_at = excluded.deleted_at, user_id = excluded.user_id;
-  -- [통합·탈퇴] 모아펫 데이터를 지운 뒤, 세 서비스 전체를 정리하고 계정까지 삭제합니다.
+  -- [통합·탈퇴] DATASMITH Pet 데이터를 지운 뒤, 세 서비스 전체를 정리하고 계정까지 삭제합니다.
   delete from moapet.pet_members  where user_id = auth.uid();
   delete from moapet.pets         where owner_id = auth.uid();
   delete from moapet.posts        where author_id = auth.uid();
@@ -3085,7 +3085,7 @@ grant execute on function moapet.delete_my_account() to authenticated;
 
 -- ============================================================
 -- 9. [MP] 기존 계정 프로필 보정
---    모아펫 트리거는 신규 가입에만 돕니다. 이미 [RA]로 가입한 계정은
+--    DATASMITH Pet 트리거는 신규 가입에만 돕니다. 이미 [RA]로 가입한 계정은
 --    로그인해도 moapet.profiles 행이 없어 초대코드가 null 이 됩니다.
 -- ============================================================
 create or replace function moapet.ensure_my_profile()
@@ -3944,7 +3944,7 @@ notify pgrst, 'reload schema';
 -- =====================================================================
 
 -- =====================================================================
--- LIVERA 940 — 즐겨찾기 · 통합 알림 고도화 (v1.9.0)
+-- DATASMITH 940 — 즐겨찾기 · 통합 알림 고도화 (v1.9.0)
 -- 사전 조건: 999-membership → 920-service-access-rls → 930-os 적용된 프로젝트.
 -- 멱등 — 여러 번 실행해도 안전합니다.
 -- 기존 테이블·RLS·데이터를 삭제·초기화하지 않습니다 (추가와 치환(create or replace)만).
@@ -4178,7 +4178,7 @@ grant execute on function moapet.household_owner_state() to authenticated;
 -- ============================================================
 
 -- =====================================================================
--- LIVERA 통합 멤버십 v3 — Redeem Code + 관리자 직접 권한 부여  (999-membership.sql)
+-- DATASMITH 통합 멤버십 v3 — Redeem Code + 관리자 직접 권한 부여  (999-membership.sql)
 -- · 실행 위치: Supabase SQL Editor (전체 실행, 재실행 안전/idempotent)
 -- · 주의: 900-migrate는 실행하지 않습니다. 이 파일만 실행하면 됩니다.
 -- · 결제 연동 없음 — 유료 멤버십은 Redeem Code 검증으로만 활성화됩니다.
@@ -4677,7 +4677,7 @@ begin
   return json_build_object('status', 'revoked');
 end $$;
 
--- LIVERA 서비스별 접근 권한 RLS 강화 (920) ======================================
+-- DATASMITH 서비스별 접근 권한 RLS 강화 (920) ======================================
 -- 관리자가 허용한 서비스의 데이터만 읽고 쓸 수 있도록 기존 RLS 정책을 교체합니다.
 -- · 먼저 sql/999-membership.sql 을 실행해야 합니다 (has_service_access 함수 사용).
 -- · 멱등: 몇 번을 다시 실행해도 동일한 결과입니다. 서비스 해제 시 데이터 접근이 즉시 차단됩니다.
@@ -4708,7 +4708,7 @@ do $$ declare t text; begin
   end loop;
 end $$;
 
--- ========== RÉSUMÉ ARCHIVE (경력 · 전문성 아카이브) ==========
+-- ========== DATASMITH CV (경력 · 전문성 아카이브) ==========
 drop policy if exists profile_owner on resume_archive.profile;
 create policy profile_owner on resume_archive.profile for all to authenticated
   using (owner_id = auth.uid() and public.has_service_access('resume') or resume_archive.is_admin())
@@ -4729,7 +4729,7 @@ drop policy if exists logs_owner on resume_archive.access_logs;
 create policy logs_owner on resume_archive.access_logs for select to authenticated
   using (owner_id = auth.uid() and public.has_service_access('resume') or resume_archive.is_admin());
 
--- ========== LIVFOLIO (개인 자산 · 가치 관리) ==========
+-- ========== DATASMITH Asset (개인 자산 · 가치 관리) ==========
 drop policy if exists profiles_select_own on livfolio.profiles;
 create policy profiles_select_own on livfolio.profiles for select using ((id = auth.uid()) and public.has_service_access('livfolio'));
 drop policy if exists profiles_update_own on livfolio.profiles;
@@ -4765,17 +4765,17 @@ end $$;
 -- ============================================================================
 
 -- =====================================================================
--- LIVERA 945 — 통합 알림 레이어 + 자산 「구매 일자 모름」 (v2.13.0)
+-- DATASMITH 945 — 통합 알림 레이어 + 자산 「구매 일자 모름」 (v2.13.0)
 -- 사전 조건: 000-master-all-in-one.sql 적용된 프로젝트.
 -- 멱등 — 여러 번 실행해도 안전합니다.
 -- 기존 테이블·RLS·데이터를 삭제·초기화하지 않습니다 (추가와 치환(create or replace)만).
 -- 같은 내용이 000-master-all-in-one.sql 말미에도 통합되어 있습니다.
 -- =====================================================================
 
--- 1) LIVFOLIO 알림 → LIVERA 통합 알림 거울(mirror) 트리거 ---------------
+-- 1) DATASMITH Asset 알림 → DATASMITH 통합 알림 거울(mirror) 트리거 ---------------
 -- 토론장 새 글 알림(livfolio.notifications)과 댓글 알림(livfolio.comment_notifications)이
 -- 만들어질 때 같은 내용을 public.livera_notifications 에 한 부 더 기록해
--- LIVERA 홈 · 공통 상단바 · LIVFOLIO 알림 센터가 모두 같은 데이터를 보게 만듭니다.
+-- DATASMITH 홈 · 공통 상단바 · DATASMITH Asset 알림 센터가 모두 같은 데이터를 보게 만듭니다.
 create or replace function public.livera_mirror_lf_notif() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
@@ -4806,7 +4806,7 @@ drop trigger if exists trg_livera_mirror_lf_comment on livfolio.comment_notifica
 create trigger trg_livera_mirror_lf_comment after insert on livfolio.comment_notifications
   for each row execute function public.livera_mirror_lf_comment();
 
--- 2) 기존 알림 백필 — 이미 쌓인 LIVFOLIO 알림도 통합 알림에 한 번 반영 ----
+-- 2) 기존 알림 백필 — 이미 쌓인 DATASMITH Asset 알림도 통합 알림에 한 번 반영 ----
 -- dedupe_key 조건으로 이미 반영된 행은 다시 만들지 않습니다 (재실행 안전).
 insert into public.livera_notifications(user_id, svc, notification_type, title, body, href, important, read_at, dedupe_key)
 select n.user_id, 'livfolio', coalesce(n.type, 'community_post'), n.title, coalesce(n.body, ''),
@@ -4853,7 +4853,7 @@ alter table livfolio.assets add column if not exists purchase_date_unknown boole
 --   수정: ① household_links → owner_id 기준
 --         ② 테이블별 오류 격리 — 실패 테이블을 명시하고 부분 백업 파일은 만들지 않음
 --         ③ 누락됐던 livfolio.asset_transfers 추가
---         ④ LIVERA OS 데이터(통합 알림·OS 설정)를 os 섹션으로 추가(복원은 import_os_data가 처리)
+--         ④ DATASMITH OS 데이터(통합 알림·OS 설정)를 os 섹션으로 추가(복원은 import_os_data가 처리)
 --   JSON 포맷(app: livera-integrated, version: 1) 유지 — 기존 복원 경로와 호환.
 --   여러 번 실행해도 안전합니다.
 -- ============================================================
@@ -5159,6 +5159,7 @@ insert into public.user_roles(user_id, role)
 select id, 'super_admin' from auth.users where lower(email) = 'itsgibum@gmail.com'
 on conflict (user_id) do nothing;
 
+
 -- ================= [972] 이하 내용은 sql/972-integrated-backup-schema-aware.sql 과 동일 =================
 -- [972] 통합 JSON 백업 근본 수정 — 실제 스키마 기반(schema-aware) 백업
 --   실행 위치: Supabase SQL Editor (전체 실행, 재실행 안전/idempotent)
@@ -5314,19 +5315,21 @@ begin
 
     -- [3] 조회 — FK 경유 필터(관계 추적) 포함, 실패는 테이블 단위로 격리
     if jrows is null then
+      -- 동적 쿼리(EXECUTE) 안에서는 plpgsql 변수(me)를 볼 수 없으므로
+      -- 반드시 $1 파라미터로 바인딩한다 — 그렇지 않으면 "column me does not exist".
       filt := case cfg.mode
-        when 'id' then 'id = me'
-        when 'user_id' then 'user_id = me'
-        when 'owner_id' then 'owner_id = me'
-        when 'actor_id' then 'actor_id = me'
-        when 'author_id' then 'author_id = me'
-        when 'transfer' then '(from_user = me or to_user = me)'
-        when 'pet_owner' then 'pet_id in (select id from ' || cfg.sch || '.pets where owner_id = me)'
-        else '(owner_id = me or owner_id is null)'
+        when 'id' then 'id = $1'
+        when 'user_id' then 'user_id = $1'
+        when 'owner_id' then 'owner_id = $1'
+        when 'actor_id' then 'actor_id = $1'
+        when 'author_id' then 'author_id = $1'
+        when 'transfer' then '(from_user = $1 or to_user = $1)'
+        when 'pet_owner' then 'pet_id in (select id from ' || cfg.sch || '.pets where owner_id = $1)'
+        else '(owner_id = $1 or owner_id is null)'
       end;
       begin
         execute format('select coalesce(jsonb_agg(t), ''[]''::jsonb) from (select * from %I.%I where %s) t',
-                       cfg.sch, cfg.tbl, filt) into jrows;
+                       cfg.sch, cfg.tbl, filt) into jrows using me;
       exception when others then
         if cfg.core then
           errors := errors || jsonb_build_object('table', cfg.sch || '.' || cfg.tbl, 'error', sqlerrm);
@@ -5375,3 +5378,332 @@ end $$;
 
 revoke all on function public.export_all_my_data() from public;
 grant execute on function public.export_all_my_data() to authenticated;
+
+
+-- ===================== 973 — 서비스 표시명 통일 =====================
+-- =====================================================================
+-- 973 — 서버 생성 문구의 서비스 표시명 통일 (DATASMITH)
+-- · 목적: 알림 등 서버 함수가 만드는 "표시용 문자열"에 남은 과거 명칭을
+--   DATASMITH Asset / DATASMITH Pet / DATASMITH CV 로 교정합니다.
+-- · 기존 데이터 변경 없음 — 함수 본문의 표시 문자열만 수정되며,
+--   테이블·컬럼·RLS·기존 알림 행은 그대로입니다(백업 JSON의 app 식별자도 무관).
+-- · 실행: Supabase SQL Editor에서 1회. 970→971→972 실행 전후 어느 때든 가능.
+-- · create or replace 방식이라 재실행해도 안전합니다.
+-- =====================================================================
+create or replace function public.os_notify_entitlement() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare lbl text;
+begin
+  select case new.service_key when 'livfolio' then 'DATASMITH Asset' when 'moapet' then 'DATASMITH Pet'
+         when 'resume' then 'DATASMITH CV' else new.service_key end into lbl;
+  insert into public.livera_notifications(user_id, svc, notification_type, title, body, href, important, dedupe_key)
+  values (new.user_id, new.service_key, 'entitlement',
+    lbl || ' 이용 권한이 추가되었습니다.',
+    case new.source when 'free7' then '7일 무료 체험이 시작되었습니다.'
+                    when 'admin' then '운영자가 이용 권한을 부여했습니다.'
+                    else '이용 권한이 활성화되었습니다.' end
+    || case when new.expires_at is null then '' else ' · 만료: ' || to_char(new.expires_at, 'YYYY-MM-DD HH24:MI') end,
+    '/', new.source = 'admin',
+    'svc:' || new.user_id || ':' || new.service_key || ':' || coalesce(new.source, 'x'))
+  on conflict do nothing;
+  return new;
+end $$;
+
+create or replace function public.os_notify_membership_upd() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare lbl text; st text;
+begin
+  if new.tier is not distinct from old.tier and new.status is not distinct from old.status then return new; end if;
+  lbl := case new.tier when 'free' then 'Free' when 'plus' then 'Plus' when 'premium' then 'Premium'
+         when 'elite' then 'Elite' else coalesce(new.tier, '-') end;
+  st := case new.status when 'active' then '활성' when 'grandfathered' then '기존 이용자'
+        when 'revoked' then '권한 회수' when 'canceled' then '해지' else coalesce(new.status, '-') end;
+  insert into public.livera_notifications(user_id, svc, notification_type, title, body, href, important, dedupe_key)
+  values (new.user_id, 'os', 'membership',
+    '멤버십 등급이 ' || lbl || ' (' || st || ') 상태로 변경되었습니다.',
+    '계정 페이지에서 상세 내용을 확인할 수 있습니다.', '/account.html', true,
+    'mem:' || new.user_id || ':' || coalesce(new.tier, '-') || ':' || coalesce(new.status, '-'))
+  on conflict do nothing;
+  return new;
+end $$;
+
+create or replace function public.os_notify_membership_ins() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.livera_notifications(user_id, svc, notification_type, title, body, href, important, dedupe_key)
+  values (new.user_id, 'os', 'welcome', 'DATASMITH에 가입하신 것을 환영합니다.',
+    '홈 화면에서 세 개의 서비스를 확인해 보세요.', '/', false, 'welcome:' || new.user_id)
+  on conflict do nothing;
+  return new;
+end $$;
+
+-- 4) 통합 JSON 백업에 OS 데이터(즐겨찾기·알림) 추가 --------------------
+-- 원본(000) 로직을 그대로 유지하고 'os' 키만 추가합니다.
+create or replace function public.export_all_my_data()
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  me uuid := auth.uid();
+  out jsonb := jsonb_build_object('app', 'livera-integrated', 'version', 1, 'exported_at', to_char(now(), 'YYYY-MM-DD"T"HH24:MI:SS'));
+begin
+  if me is null then raise exception 'not_authenticated'; end if;
+  out := out || jsonb_build_object('livfolio', jsonb_build_object(
+    'profiles', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.profiles where id = me) t),
+    'user_prefs', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.user_prefs where user_id = me) t),
+    'account_sync_state', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.account_sync_state where user_id = me) t),
+    'research_usage', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.research_usage where user_id = me) t),
+    'workspaces', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.workspaces where owner_id = me) t),
+    'workspace_members', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.workspace_members where user_id = me) t),
+    'assets', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.assets where owner_id = me) t),
+    'disposals', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.disposals where owner_id = me) t),
+    'transactions', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.transactions where owner_id = me) t),
+    'evidence', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.evidence where owner_id = me) t),
+    'xp_entries', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.xp_entries where owner_id = me) t),
+    'audit_logs', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.audit_logs where actor_id = me) t),
+    'market_samples', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.market_samples where owner_id = me) t),
+    'household_invites', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.household_invites where owner_id = me) t),
+    'household_links', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.household_links where user_id = me) t),
+    'shared_items', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.shared_items where owner_id = me) t),
+    'asset_comments', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.asset_comments where owner_id = me) t),
+    'comment_notifications', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.comment_notifications where owner_id = me) t),
+    'community_posts', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.community_posts where user_id = me) t),
+    'community_replies', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.community_replies where user_id = me) t),
+    'notifications', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.notifications where user_id = me) t)
+  ));
+  out := out || jsonb_build_object('moapet', jsonb_build_object(
+    'profiles', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from moapet.profiles where id = me) t),
+    'pets', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from moapet.pets where owner_id = me) t),
+    'pet_members', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from moapet.pet_members where user_id = me) t),
+    'feed_logs', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from moapet.feed_logs where user_id = me) t),
+    'walks', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from moapet.walks where user_id = me) t),
+    'activities', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from moapet.activities where user_id = me) t),
+    'vaccinations', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from moapet.vaccinations where user_id = me) t),
+    'weights', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from moapet.weights where user_id = me) t),
+    'ingredient_scans', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from moapet.ingredient_scans where user_id = me) t),
+    'posts', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from moapet.posts where author_id = me) t),
+    'post_answers', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from moapet.post_answers where author_id = me) t),
+    'care_checks', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from moapet.care_checks where user_id = me) t),
+    'pet_state', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from moapet.pet_state where pet_id in (select id from moapet.pets where owner_id = me)) t),
+    'user_state', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from moapet.user_state where user_id = me) t)
+  ));
+  out := out || jsonb_build_object('resume_archive', jsonb_build_object(
+    'profile', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from resume_archive.profile where (owner_id = me or owner_id is null)) t),
+    'sections', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from resume_archive.sections where (owner_id = me or owner_id is null)) t),
+    'items', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from resume_archive.items where (owner_id = me or owner_id is null)) t),
+    'access_codes', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from resume_archive.access_codes where (owner_id = me or owner_id is null)) t),
+    'access_logs', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from resume_archive.access_logs where (owner_id = me or owner_id is null)) t),
+    'info_requests', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from resume_archive.info_requests where (owner_id = me or owner_id is null)) t)
+  ));
+  out := out || jsonb_build_object('os', jsonb_build_object(
+    'prefs', (select prefs from public.livera_user_prefs where user_id = me),
+    'notifications', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select id, user_id, svc, notification_type, title, body, href, important, read_at, created_at, dedupe_key from public.livera_notifications where user_id = me) t)
+  ));
+  return out;
+end $$;
+revoke all on function public.export_all_my_data() from public;
+grant execute on function public.export_all_my_data() to authenticated;
+
+-- 5) 복원 — OS 부분 전용 (기존 import_all_my_data 는 그대로, ID 보존 + 중복 무시)
+create or replace function public.import_os_data(p_os jsonb)
+returns jsonb
+language plpgsql security invoker set search_path = public as $$
+declare
+  me uuid := auth.uid();
+  r jsonb; ok int := 0; bad int := 0; skipped int := 0;
+begin
+  if me is null then raise exception 'not_authenticated'; end if;
+  if p_os is null then return jsonb_build_object('prefs', false, 'notifications_ok', 0, 'notifications_bad', 0, 'notifications_skipped', 0); end if;
+  if (p_os ? 'prefs') and jsonb_typeof(p_os->'prefs') = 'object' then
+    insert into public.livera_user_prefs(user_id, prefs) values (me, p_os->'prefs')
+    on conflict (user_id) do update set prefs = excluded.prefs, updated_at = now();
+  end if;
+  if (p_os ? 'notifications') and jsonb_typeof(p_os->'notifications') = 'array' then
+    for r in select * from jsonb_array_elements(p_os->'notifications') loop
+      begin
+        if r->>'title' is null or r->>'title' = '' then skipped := skipped + 1; continue; end if;
+        insert into public.livera_notifications(id, user_id, svc, notification_type, title, body, href, important, read_at, created_at, dedupe_key)
+        values (coalesce((r->>'id')::uuid, gen_random_uuid()), me, coalesce(nullif(r->>'svc',''), 'os'),
+                coalesce(nullif(r->>'notification_type',''), 'event'), r->>'title', coalesce(r->>'body',''),
+                coalesce(nullif(r->>'href',''), '/'), coalesce((r->>'important')::boolean, false),
+                (r->>'read_at')::timestamptz, coalesce((r->>'created_at')::timestamptz, now()), r->>'dedupe_key')
+        on conflict do nothing;   -- 같은 ID·같은 중복 키는 무시 — 복원해도 중복 알림이 생기지 않습니다
+        ok := ok + 1;
+      exception when others then bad := bad + 1;
+      end;
+    end loop;
+  end if;
+  return jsonb_build_object('prefs', (p_os ? 'prefs'), 'notifications_ok', ok, 'notifications_bad', bad, 'notifications_skipped', skipped);
+end $$;
+
+
+-- ============================================================
+-- [950] MOAPET 함께 쓰기 — 연결된 공동 보호자가 반려동물 기록을 조회하도록 수정
+--   · 데이터(테이블·행)는 전혀 변경하지 않습니다 — 함수 생성만 포함되어 즉시 실행·재실행 안전.
+--   · 기존 RLS 정책을 바꾸지 않습니다 — user_state 는 본인 것만, 나머지 테이블은 기존 is_member 기준 유지.
+--   · household_owner_state(): 내가 공동 보호자(pet_members)로 연결된 반려동물의
+--     주 보호자가 저장한 최신 상태 스냅샷(payload)을 반환합니다. 연결이 없으면 null.
+--   · 롤백: drop function moapet.household_owner_state();
+-- ============================================================
+create or replace function moapet.household_owner_state()
+returns jsonb
+language plpgsql
+security definer
+set search_path = moapet
+as $$
+declare
+  _owner uuid;
+  _name text;
+  _payload jsonb;
+  _updated timestamptz;
+begin
+  if auth.uid() is null then
+    return null;
+  end if;
+  select p.owner_id, coalesce(pr.display_name, '공동 보호자')
+    into _owner, _name
+    from moapet.pet_members m
+    join moapet.pets p on p.id = m.pet_id
+    left join moapet.profiles pr on pr.id = p.owner_id
+   where m.user_id = auth.uid()
+   order by p.created_at asc
+   limit 1;
+  if _owner is null then
+    return null;
+  end if;
+  select payload, updated_at into _payload, _updated
+    from moapet.user_state
+   where user_id = _owner
+   order by updated_at desc
+   limit 1;
+  return jsonb_build_object(
+    'owner_id', _owner,
+    'owner_name', _name,
+    'updated_at', _updated,
+    'payload', _payload
+  );
+end $$;
+
+grant execute on function moapet.household_owner_state() to authenticated;
+
+
+-- ============================================================
+-- [통합] 개별 마이그레이션(999 -> 920)을 의존성 순서로 통합한 구간.
+--   · 900 은 일회성 데이터 이행이라 여기에 넣지 않음 (sql/900-... 별도 유지).
+--   · 이 파일 전체는 여러 번 실행해도 안전(멱등)합니다.
+-- ============================================================
+
+-- =====================================================================
+-- DATASMITH 통합 멤버십 v3 — Redeem Code + 관리자 직접 권한 부여  (999-membership.sql)
+-- · 실행 위치: Supabase SQL Editor (전체 실행, 재실행 안전/idempotent)
+-- · 주의: 900-migrate는 실행하지 않습니다. 이 파일만 실행하면 됩니다.
+-- · 결제 연동 없음 — 유료 멤버십은 Redeem Code 검증으로만 활성화됩니다.
+-- · 기존 테이블·RLS·인증 구조는 변경하지 않습니다 (추가만 함).
+-- =====================================================================
+
+-- 0) 관리자 판별 (서버·RLS에서 사용 — 프론트 이메일 비교만으로는 부족) --
+create or replace function public.livera_is_admin()
+returns boolean language sql stable security definer set search_path = public as
+$$ select coalesce(auth.jwt()->>'email','') = 'itsgibum@gmail.com' $$;
+
+-- 1) 멤버십 (계정당 1행) -------------------------------------------------
+create table if not exists public.livera_memberships(
+  user_id                uuid primary key references auth.users(id) on delete cascade,
+  tier                   text not null default 'free'
+                         check (tier in ('free','plus','premium','elite')),
+  status                 text not null default 'active'
+                         check (status in ('active','grandfathered','canceled','past_due')),
+  billing_cycle          text check (billing_cycle in ('month','year')),
+  stripe_customer_id     text,
+  current_period_end     timestamptz,
+  created_at             timestamptz not null default now(),
+  updated_at             timestamptz not null default now()
+);
+
+-- 2) 서비스 이용 권한 (계정×서비스당 1행) --------------------------------
+--    source: 'membership'(코드 활성화) | 'free7'(7일 무료 체험)
+--    expires_at: null이면 멤버십이 유지되는 동안 무기한
+create table if not exists public.livera_entitlements(
+  user_id     uuid not null references auth.users(id) on delete cascade,
+  service_key text not null check (service_key in ('livfolio','moapet','resume')),
+  source      text not null default 'membership',
+  expires_at  timestamptz,
+  created_at  timestamptz not null default now(),
+  primary key (user_id, service_key)
+);
+
+-- 3) 7일 무료 혜택 사용 이력 (계정당 1회 보장) ---------------------------
+create table if not exists public.livera_free_used(
+  user_id  uuid primary key references auth.users(id) on delete cascade,
+  used_at  timestamptz not null default now()
+);
+
+-- 4) Redeem Code --------------------------------------------------------
+create table if not exists public.livera_redeem_codes(
+  id            uuid primary key default gen_random_uuid(),
+  code          text unique not null,
+  tier          text not null check (tier in ('plus','premium','elite')),
+  max_uses      int  not null default 1 check (max_uses >= 1),
+  used_count    int  not null default 0,
+  duration_days int  check (duration_days is null or duration_days >= 1), -- null = 기간 무제한
+  expires_at    timestamptz,                                              -- 코드 사용 가능 기한
+  status        text not null default 'active' check (status in ('active','revoked')),
+  note          text,
+  created_by    uuid,
+  created_at    timestamptz not null default now()
+);
+
+-- 5) 코드 사용 내역 ------------------------------------------------------
+create table if not exists public.livera_redeem_uses(
+  id        uuid primary key default gen_random_uuid(),
+  code_id   uuid not null references public.livera_redeem_codes(id) on delete cascade,
+  user_id   uuid not null references auth.users(id) on delete cascade,
+  tier      text not null,
+  services  jsonb not null default '[]'::jsonb,
+  used_at   timestamptz not null default now()
+);
+
+-- 6) RLS ----------------------------------------------------------------
+alter table public.livera_memberships   enable row level security;
+alter table public.livera_entitlements  enable row level security;
+alter table public.livera_free_used     enable row level security;
+alter table public.livera_redeem_codes  enable row level security;
+alter table public.livera_redeem_uses   enable row level security;
+
+do $$ begin
+  drop policy if exists "mship_read_own" on public.livera_memberships;
+  create policy "mship_read_own" on public.livera_memberships
+    for select using (auth.uid() = user_id);
+
+  drop policy if exists "ent_read_own" on public.livera_entitlements;
+  create policy "ent_read_own" on public.livera_entitlements
+    for select using (auth.uid() = user_id);
+
+  drop policy if exists "freeu_read_own" on public.livera_free_used;
+  create policy "freeu_read_own" on public.livera_free_used
+    for select using (auth.uid() = user_id);
+
+  -- 코드·사용내역: 관리자 계정(itsgibum@gmail.com)만 서버에서 접근 허용
+  drop policy if exists "codes_admin_all" on public.livera_redeem_codes;
+  create policy "codes_admin_all" on public.livera_redeem_codes
+    for all using (public.livera_is_admin()) with check (public.livera_is_admin());
+
+  drop policy if exists "uses_admin_read" on public.livera_redeem_uses;
+  create policy "uses_admin_read" on public.livera_redeem_uses
+    for select using (public.livera_is_admin());
+end $$;
+
+-- 7) 기존 계정 그랜드파더 (전체 이용) -----------------------------------
+--    ※ 원하시면 이 블록을 빼고 실행한 뒤 각 계정 등급을 직접 지정하세요.
+insert into public.livera_memberships(user_id, tier, status)
+select id, 'elite', 'grandfathered' from auth.users
+where not exists (select 1 from public.livera_memberships m where m.user_id = auth.users.id)
+on conflict (user_id) do nothing;
+
+-- 8) RPC : 내 멤버십 / 내 권한 / 접근 가능 여부 -------------------------
+create or replace function public.my_membership()
+returns json language sql stable security invoker set search_path = public as $$
+  select to_json(m) from public.livera_memberships m where m.user_id = auth.uid();
+$$;;

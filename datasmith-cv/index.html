@@ -1886,7 +1886,7 @@ function viewSetup() {
 function viewGate() {
   if (ui.invite) return viewInvite();
   return '<div class="gate">' +
-    '<header class="gate__bar">' + BRAND() +
+    '<header class="gate__bar">'  +
       '<button class="linkbtn" data-act="go-auth">관리자 로그인</button>' +
     '</header>' +
     '<main class="gate__main"><div class="seal">' +
@@ -4049,7 +4049,7 @@ function slugifyEmail(email) {
 }
 function mySlug() { return me && me.email ? slugifyEmail(me.email) : ""; }
 function routeSlug() {
-  try { return decodeURIComponent(location.pathname.split("/").filter(Boolean)[0] || "").toLowerCase(); }
+  try { return decodeURIComponent(location.pathname.split("/").filter(Boolean).filter(function(s){return s!=="resume" && s!=="datasmith-cv";})[0] || "").toLowerCase(); }
   catch (e) { return ""; }
 }
 function myLink() { return location.origin + SITE_BASE + "/" + encodeURIComponent(mySlug()); }
@@ -4087,7 +4087,7 @@ function _slugDeniedUnused() {
 
 function slugifyEmail(email){ const l=String(email||"").split("@")[0].toLowerCase(); return l.replace(/[^a-z0-9._-]/g,"-").replace(/-+/g,"-").replace(/^[-.]+|[-.]+$/g,"")||"user"; }
 function mySlug(){ return me && me.email ? slugifyEmail(me.email) : ""; }
-function routeSlug(){ try{ return decodeURIComponent(location.pathname.split("/").filter(Boolean).filter(function(s){return s!=="resume";})[0]||"").toLowerCase(); }catch(e){ return ""; } }
+function routeSlug(){ try{ return decodeURIComponent(location.pathname.split("/").filter(Boolean).filter(function(s){return s!=="resume" && s!=="datasmith-cv";})[0]||"").toLowerCase(); }catch(e){ return ""; } }
 function myLink(){ return location.origin + SITE_BASE + "/" + encodeURIComponent(mySlug()); }
 function myLinkPanel(){ return '<div class="panel"><div class="panel__head"><div><p class="panel__title">내 이력서 링크</p><p class="panel__note">이 링크로 들어오면 본인 이력서만 열립니다.</p></div></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><code style="font-family:var(--mono);font-size:12px;word-break:break-all">'+esc(myLink())+'</code><button class="btn btn--ghost btn--sm" data-act="copy-mylink">복사</button></div></div>'; }
 function viewDenied(){ return '<div class="auth"><div class="auth__card"><div class="auth__brand">'+BRAND(false)+'</div><h1 class="auth__title">권한이 없습니다</h1><p class="auth__desc">'+(ui.err?esc(ui.err):'이 링크는 다른 계정의 이력서에 연결되어 있습니다. 본인 계정의 이력서로 이동합니다.')+'</p><a class="btn btn--block" href="'+esc(myLink())+'">내 이력서로 이동</a><div class="auth__alt"><button class="linkbtn" data-act="logout">로그아웃</button></div></div></div>'; }

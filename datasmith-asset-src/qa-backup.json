@@ -1,0 +1,178 @@
+{
+  "app": "assetly",
+  "schema": 2,
+  "exportedAt": "2026-10-31T04:15:29.680Z",
+  "counts": {
+    "assets": 2,
+    "disposals": 2,
+    "transactions": 1,
+    "photos": 1
+  },
+  "data": {
+    "assets": [
+      {
+        "id": "a",
+        "workspaceId": "ws_personal_demo",
+        "name": "아이폰 연계 테스트",
+        "brand": "Apple",
+        "model": "iPhone 15",
+        "category": "electronics",
+        "quantity": 1,
+        "status": "in_use",
+        "isPackage": false,
+        "purchaseDate": "2025-10-31",
+        "purchasePrice": 1000000,
+        "purchaseVendor": "공식몰",
+        "warrantyEndDate": "2026-11-05",
+        "usefulLifeYears": 5,
+        "createdAt": "2026-10-31T00:00:00.000Z",
+        "updatedAt": "2026-10-31T00:00:00.000Z",
+        "createdBy": "test",
+        "updatedBy": "test"
+      },
+      {
+        "id": "sold",
+        "workspaceId": "ws_personal_demo",
+        "name": "이미 판매한 물건",
+        "brand": "Apple",
+        "model": "iPhone 15",
+        "category": "electronics",
+        "quantity": 1,
+        "status": "sold",
+        "isPackage": false,
+        "purchaseDate": "2025-10-31",
+        "purchasePrice": 9000000,
+        "purchaseVendor": "공식몰",
+        "warrantyEndDate": "2026-11-05",
+        "usefulLifeYears": 5,
+        "createdAt": "2026-10-31T00:00:00.000Z",
+        "updatedAt": "2026-10-31T00:00:00.000Z",
+        "createdBy": "test",
+        "updatedBy": "test"
+      }
+    ],
+    "disposals": [
+      {
+        "id": "d",
+        "assetId": "a",
+        "workspaceId": "ws_personal_demo",
+        "method": "sell",
+        "stage": "terms",
+        "approvedByUser": false,
+        "conditionScore": 10,
+        "conditionNotes": "생활흠집 있음",
+        "money": {
+          "incomeExpected": 630000
+        },
+        "createdAt": "2026-10-31T00:00:00.000Z",
+        "updatedAt": "2026-10-31T04:15:23.940Z",
+        "scheduledAt": "2026-11-02",
+        "listingDraft": "[판매] 아이폰 연계 테스트\n브랜드/모델: Apple iPhone 15\n구매 시기: 2025-10-31\n구매 채널: 공식몰\n상태: 10/10\n상태 설명: 생활흠집 있음\n구성품: 확인 필요\n가격: 630,000원\n거래 방식: 직거래\n\n※ 확인하지 않은 기능·배터리 상태는 쓰지 않았습니다. 게시 전에 직접 확인해 주세요."
+      },
+      {
+        "id": "done",
+        "assetId": "a",
+        "workspaceId": "ws_personal_demo",
+        "method": "sell",
+        "stage": "complete",
+        "approvedByUser": true,
+        "conditionScore": 10,
+        "conditionNotes": "생활흠집 있음",
+        "money": {
+          "incomeExpected": 550000,
+          "incomeActual": 500000,
+          "costActual": 5000,
+          "costExpected": 3000
+        },
+        "createdAt": "2026-10-31T00:00:00.000Z",
+        "updatedAt": "2026-10-31T00:00:00.000Z",
+        "scheduledAt": "2026-11-02",
+        "completedAt": "2026-10-31T00:00:00.000Z"
+      }
+    ],
+    "transactions": [
+      {
+        "id": "tx_done",
+        "assetId": "a",
+        "disposalId": "done",
+        "workspaceId": "ws_personal_demo",
+        "method": "sell",
+        "occurredAt": "2026-10-31T00:00:00.000Z",
+        "income": 500000,
+        "cost": 5000,
+        "deposit": 0,
+        "refund": 0,
+        "net": 495000,
+        "purchasePrice": 1000000,
+        "realizedAmount": -505000,
+        "realizedKind": "loss"
+      }
+    ],
+    "xp": [],
+    "prefs": {
+      "primaryMode": "light",
+      "secondaryModes": [
+        "saver"
+      ],
+      "notificationsEnabled": false,
+      "plan": "pro",
+      "updatedAt": "2026-10-31T00:00:00.000Z"
+    },
+    "workspace": {
+      "id": "ws_personal_demo",
+      "type": "personal",
+      "name": "내 개인 공간",
+      "createdAt": "2026-10-30T00:00:00.000Z"
+    },
+    "evidence": [
+      {
+        "meta": {
+          "id": "ev_1793420126688_2jgvt2",
+          "disposalId": "done",
+          "assetId": "a",
+          "fileName": "evidence.png",
+          "mime": "image/jpeg",
+          "bytes": 759,
+          "originalBytes": 68,
+          "width": 1,
+          "height": 1,
+          "sha256": "80d7cd1c48055495174668dabe081b4bb81a37f635449b0ca05c78e160e77355",
+          "capturedAt": "2026-10-31T04:15:26.688Z"
+        },
+        "dataUrl": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAkGBwgHBgkIBwgKCgkLDRYPDQwMDRsUFRAWIB0iIiAdHx8kKDQsJCYxJx8fLT0tMTU3Ojo6Iys/RD84QzQ5Ojf/2wBDAQoKCg0MDRoPDxo3JR8lNzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzf/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAf/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFAEBAAAAAAAAAAAAAAAAAAAAAP/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/ALiAD//Z"
+      }
+    ],
+    "market": [
+      {
+        "id": "m0",
+        "assetId": "a",
+        "price": 580000,
+        "basis": "asking_price",
+        "sourceLabel": "수동 검사",
+        "collectedAt": "2026-10-31T00:00:00.000Z"
+      },
+      {
+        "id": "m1",
+        "assetId": "a",
+        "price": 600000,
+        "basis": "asking_price",
+        "sourceLabel": "수동 검사",
+        "collectedAt": "2026-10-31T00:00:00.000Z"
+      },
+      {
+        "id": "m2",
+        "assetId": "a",
+        "price": 620000,
+        "basis": "asking_price",
+        "sourceLabel": "수동 검사",
+        "collectedAt": "2026-10-31T00:00:00.000Z"
+      }
+    ],
+    "templates": [
+      {
+        "id": "tpl_1793420123844_7rl3kr",
+        "name": "직거래 서식"
+      }
+    ]
+  }
+}

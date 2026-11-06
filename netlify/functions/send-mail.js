@@ -9,7 +9,7 @@
 //   SMTP_USER  = '보내는' Gmail 계정 (예: resume.archive.notifications@gmail.com) — 사이트 전체 공통 1개
 //                ※ 받는 사람이 아닙니다. 수신자는 요청 본문의 to_email 또는 ADMIN_NOTIFY_TO 입니다.
 //   ADMIN_NOTIFY_TO = (선택) kind=admin 알림을 이 주소로 강제 (쉼표 구분). 미설정 시 클라이언트 to_email 사용
-//   MAIL_FROM_NAME  = (선택) 발신자 표시 이름 (기본 RÉSUMÉ ARCHIVE)
+//   MAIL_FROM_NAME  = (선택) 발신자 표시 이름 (기본 DATASMITH CV)
 //   SMTP_PASS  = Gmail 앱 비밀번호 (2단계 인증 후 app-passwords.google.com 에서 발급)
 //   SMTP_HOST  = (선택, 기본 smtp.gmail.com)
 //   SMTP_PORT  = (선택, 기본 465)
@@ -34,18 +34,18 @@ const html = (title, body) =>
   '<div style="font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,\'Malgun Gothic\',sans-serif;' +
   'max-width:560px;margin:0 auto;padding:32px 24px;background:#F7F8FA;">' +
   '<div style="background:#fff;border:1px solid #E5E9F1;border-radius:12px;padding:28px;">' +
-  '<p style="margin:0 0 4px;font-size:11px;letter-spacing:.2em;color:#8A94A6;">RÉSUMÉ ARCHIVE</p>' +
+  '<p style="margin:0 0 4px;font-size:11px;letter-spacing:.2em;color:#8A94A6;">DATASMITH CV</p>' +
   '<h2 style="margin:0 0 16px;font-size:18px;color:#0F172A;">' + title + '</h2>' +
   '<div style="font-size:14px;line-height:1.7;color:#475569;">' + body + '</div>' +
   '<hr style="border:none;border-top:1px solid #E5E9F1;margin:24px 0 12px;" />' +
-  '<p style="margin:0;font-size:11px;color:#8A94A6;">이 메일은 RÉSUMÉ ARCHIVE 서비스에서 자동 발송되었습니다.</p>' +
+  '<p style="margin:0;font-size:11px;color:#8A94A6;">이 메일은 DATASMITH CV 서비스에서 자동 발송되었습니다.</p>' +
   '</div></div>';
 
 function buildMail(kind, p) {
   const item = String(p.item_title || "").trim();
   if (kind === "receipt") {
     return {
-      subject: "[RÉSUMÉ ARCHIVE] 추가 정보 요청이 접수되었습니다 · " + (item || "이력서 항목"),
+      subject: "[DATASMITH CV] 추가 정보 요청이 접수되었습니다 · " + (item || "이력서 항목"),
       html: html(
         "추가 정보 요청 접수 (Request Received)",
         "<p><b>" + esc(item || "이력서 항목") + "</b> 항목에 대한 추가 정보 요청이 정상적으로 접수되었습니다.</p>" +
@@ -55,21 +55,21 @@ function buildMail(kind, p) {
   }
   if (kind === "admin") {
     return {
-      subject: "[RÉSUMÉ ARCHIVE] 추가 정보 요청이 도착했습니다 · " + (item || "이력서 항목"),
+      subject: "[DATASMITH CV] 추가 정보 요청이 도착했습니다 · " + (item || "이력서 항목"),
       html: html(
         "추가 정보 요청 (Request Additional Information)",
-        "<p><b>" + esc(item || "이력석 항목") + "</b> 항목에 대해 열림자가 추가 정보를 요청했습니다.</p>" +
+        "<p><b>" + esc(item || "이력서 항목") + "</b> 항목에 대해 열람자가 추가 정보를 요청했습니다.</p>" +
         "<p><b>요청자:</b> " + esc(p.requester_email || "") + "<br/>" +
         "<b>요청 내용:</b></p><p style=\"background:#F7F8FA;border:1px solid #E5E9F1;border-radius:8px;padding:12px;white-space:pre-wrap;\">" + esc(p.message || "") + "</p>" +
-        "<p>추가 정보를 보완한 뒤 관리자 콘솤 ▸ 정보 요청에서 “추가 정보 보완 완료”를 눌러 요청자에게 알림해 주세요.</p>"
+        "<p>추가 정보를 보완한 뒤 관리자 콘솔 ▸ 정보 요청에서 “추가 정보 보완 완료”를 눌러 요청자에게 알림해 주세요.</p>"
       )
     };
   }
   return {
-    subject: "[RÉSUMÉ ARCHIVE] 요청한 추가 정보 보완이 완료되었습니다 · " + (item || "이력석 항목"),
+    subject: "[DATASMITH CV] 요청한 추가 정보 보완이 완료되었습니다 · " + (item || "이력서 항목"),
     html: html(
       "추가 정보 보완 완료 (Additional Information Provided)",
-      "<p>요청하셨던 <b>" + esc(item || "이력석 항목") + "</b> 항목의 추가 정보 보완이 완료되었습니다.</p>" +
+      "<p>요청하셨던 <b>" + esc(item || "이력서 항목") + "</b> 항목의 추가 정보 보완이 완료되었습니다.</p>" +
       "<p>이력서를 열람하시어 관련 사항을 확인해 주세요.</p>"
     )
   };
@@ -163,7 +163,7 @@ exports.handler = async (event) => {
 
     // 발신자 표시 이름은 환경 변수로 바꿀 수 있고, 실제 발신 주소는 SMTP_USER(인증 계정)로 고정됩니다.
     // Gmail 은 인증 계정과 다른 주소를 From 으로 쓰는 것을 허용하지 않습니다(별칭 등록 필요).
-    const fromName = process.env.MAIL_FROM_NAME || "RÉSUMÉ ARCHIVE";
+    const fromName = process.env.MAIL_FROM_NAME || "DATASMITH CV";
     const replyTo = kind === "admin" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(reqMail) ? reqMail : undefined;
 
 

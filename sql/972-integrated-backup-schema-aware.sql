@@ -153,19 +153,21 @@ begin
 
     -- [3] 조회 — FK 경유 필터(관계 추적) 포함, 실패는 테이블 단위로 격리
     if jrows is null then
+      -- 동적 쿼리(EXECUTE) 안에서는 plpgsql 변수(me)를 볼 수 없으므로
+      -- 반드시 $1 파라미터로 바인딩한다 — 그렇지 않으면 "column me does not exist".
       filt := case cfg.mode
-        when 'id' then 'id = me'
-        when 'user_id' then 'user_id = me'
-        when 'owner_id' then 'owner_id = me'
-        when 'actor_id' then 'actor_id = me'
-        when 'author_id' then 'author_id = me'
-        when 'transfer' then '(from_user = me or to_user = me)'
-        when 'pet_owner' then 'pet_id in (select id from ' || cfg.sch || '.pets where owner_id = me)'
-        else '(owner_id = me or owner_id is null)'
+        when 'id' then 'id = $1'
+        when 'user_id' then 'user_id = $1'
+        when 'owner_id' then 'owner_id = $1'
+        when 'actor_id' then 'actor_id = $1'
+        when 'author_id' then 'author_id = $1'
+        when 'transfer' then '(from_user = $1 or to_user = $1)'
+        when 'pet_owner' then 'pet_id in (select id from ' || cfg.sch || '.pets where owner_id = $1)'
+        else '(owner_id = $1 or owner_id is null)'
       end;
       begin
         execute format('select coalesce(jsonb_agg(t), ''[]''::jsonb) from (select * from %I.%I where %s) t',
-                       cfg.sch, cfg.tbl, filt) into jrows;
+                       cfg.sch, cfg.tbl, filt) into jrows using me;
       exception when others then
         if cfg.core then
           errors := errors || jsonb_build_object('table', cfg.sch || '.' || cfg.tbl, 'error', sqlerrm);

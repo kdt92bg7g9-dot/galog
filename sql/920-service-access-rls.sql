@@ -1,4 +1,4 @@
--- LIVERA 서비스별 접근 권한 RLS 강화 (920) ======================================
+-- DATASMITH 서비스별 접근 권한 RLS 강화 (920) ======================================
 -- 관리자가 허용한 서비스의 데이터만 읽고 쓸 수 있도록 기존 RLS 정책을 교체합니다.
 -- · 먼저 sql/999-membership.sql 을 실행해야 합니다 (has_service_access 함수 사용).
 -- · 멱등: 몇 번을 다시 실행해도 동일한 결과입니다. 서비스 해제 시 데이터 접근이 즉시 차단됩니다.
@@ -29,7 +29,7 @@ do $$ declare t text; begin
   end loop;
 end $$;
 
--- ========== RÉSUMÉ ARCHIVE (경력 · 전문성 아카이브) ==========
+-- ========== DATASMITH CV (경력 · 전문성 아카이브) ==========
 drop policy if exists profile_owner on resume_archive.profile;
 create policy profile_owner on resume_archive.profile for all to authenticated
   using (owner_id = auth.uid() and public.has_service_access('resume') or resume_archive.is_admin())
@@ -50,7 +50,7 @@ drop policy if exists logs_owner on resume_archive.access_logs;
 create policy logs_owner on resume_archive.access_logs for select to authenticated
   using (owner_id = auth.uid() and public.has_service_access('resume') or resume_archive.is_admin());
 
--- ========== LIVFOLIO (개인 자산 · 가치 관리) ==========
+-- ========== DATASMITH Asset (개인 자산 · 가치 관리) ==========
 drop policy if exists profiles_select_own on livfolio.profiles;
 create policy profiles_select_own on livfolio.profiles for select using ((id = auth.uid()) and public.has_service_access('livfolio'));
 drop policy if exists profiles_update_own on livfolio.profiles;

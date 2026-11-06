@@ -1,0 +1,41 @@
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https:; connect-src 'self' https://rnyfvhttbqkuaixotloc.supabase.co wss://rnyfvhttbqkuaixotloc.supabase.co; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(self), geolocation=(), microphone=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/login/*
+  Cache-Control: no-store
+  Vary: RSC, Next-Router-State-Tree, Next-Router-Prefetch, Next-Url
+
+/reset/*
+  Cache-Control: no-store
+  Vary: RSC, Next-Router-State-Tree, Next-Router-Prefetch, Next-Url
+
+/*.txt
+  Cache-Control: no-store
+
+/*/index.txt
+  Cache-Control: no-store
+  Content-Type: text/plain; charset=utf-8
+
+/auth-login.html
+  Cache-Control: no-store, max-age=0
+  Content-Type: text/html; charset=utf-8
+  X-Content-Type-Options: nosniff
+
+/auth-login
+  Cache-Control: no-store, max-age=0
+  Content-Type: text/html; charset=utf-8
+
+/auth-login/
+  Cache-Control: no-store, max-age=0
+  Content-Type: text/html; charset=utf-8
