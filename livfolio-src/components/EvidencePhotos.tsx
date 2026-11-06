@@ -190,7 +190,7 @@ export default function EvidencePhotos({
       )}
 
       <p className="sub-2 mt-2.5 border-t border-slate-200 pt-2">
-        사진은 먼저 이 기기에 저장되며 설정의 사진 포함 서버 백업으로 따로 보관할 수 있습니다. 지문(SHA-256)은 사진이 바뀌지 않았는지 확인하는 값이며, 법적 효력을
+        사진은 먼저 이 기기에 저장되며 설정의 사진 포함 계정 백업으로 따로 보관할 수 있습니다. 지문(SHA-256)은 사진이 바뀌지 않았는지 확인하는 값이며, 법적 효력을
         보증하지는 않습니다.
         {usage ? ` 저장 공간 ${usage.usedMB}MB / ${usage.quotaMB}MB 사용 중.` : ''}
       </p>

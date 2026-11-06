@@ -211,29 +211,42 @@ $('btn-del').onclick=async function(){
 })();
 </script>
 <footer style="margin-top:36px;font-size:11px;color:var(--mid);display:flex;gap:18px;align-items:center"><a href="/policies/privacy.html" style="color:inherit">개인정보 처리방침</a><a href="/policies/terms.html" style="color:inherit">이용약관</a><span style="letter-spacing:.1em">© LIVERA</span></footer>
-<script src="/membership-ui.js" defer></script>
+<script src="/membership-ui.js"></script>
 <script>
 (function(){
   var ADMIN='itsgibum@gmail.com';
   var M=window.LIVERA_MEMBERSHIP;var $=function(id){return document.getElementById(id)};
-  var sb2=null,curTier=null;
+  var curTier=null;
+  var sb2=(function(){try{return window.__liveraSb||(window.__liveraSb=window.supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co','sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-'))}catch(e){return null}})();
   function mmsg(t,ok){var e=$('ms-msg');if(e){e.textContent=t;e.className='msg '+(ok?'ok':'bad');e.style.display='block'}}
+  var TIER_LABEL={free:'Free',plus:'Plus',premium:'Premium',elite:'Elite'};
+  var SVC_LABEL={livfolio:'LIVFOLIO',moapet:'MOAPET',resume:'RÉSUMÉ ARCHIVE'};
   async function loadMembership(){
-    var r=await sb2.rpc('my_membership');var m=(r&&r.data)||null;
-    var ent=await sb2.rpc('my_entitlements');var es=(ent&&ent.data)||[];
-    var lines=es.map(function(e2){
-      var s2='· '+M.LABEL[e2.service_key]+' — '+(e2.source==='free7'?'7일 무료 체험':'멤버십 이용');
-      if(e2.expires_at){var d=Math.ceil((new Date(e2.expires_at)-Date.now())/864e5);s2+=' · 남은 '+d+'일'}
-      return s2;
-    });
-    $('ms-sub').textContent = m
-      ? ({free:'Free',plus:'Plus',premium:'Premium',elite:'Elite'}[m.tier]||m.tier)
-        + (m.status==='grandfathered'?' · 기존 이용자 (전체 서비스 이용)':m.status==='canceled'?' · 해지됨':'')
-      : '이용 중인 멤버십이 없습니다';
-    $('ms-ent').innerHTML=lines.join('<br>')||'&nbsp;';
-    return m;
+    try{
+      var r=await sb2.rpc('my_membership');
+      if(r&&r.error){$('ms-sub').textContent='멤버십 정보를 불러오지 못했습니다 — 새로고침해 주세요. ('+r.error.message+')';return null}
+      var m=(r&&r.data)||null;
+      var ent=await sb2.rpc('my_entitlements');
+      if(ent&&ent.error){$('ms-sub').textContent='이용 권한을 불러오지 못했습니다 — 새로고침해 주세요. ('+ent.error.message+')';return m}
+      var es=Array.isArray(ent&&ent.data)?ent.data:[];
+      var lines=es.map(function(e2){
+        var s2='· '+(SVC_LABEL[e2.service_key]||e2.service_key)+' — '+(e2.source==='free7'?'7일 무료 체험':'멤버십 이용');
+        if(e2.expires_at){var d=Math.ceil((new Date(e2.expires_at)-Date.now())/864e5);s2+=' · 남은 '+d+'일'}
+        return s2;
+      });
+      $('ms-sub').textContent = m
+        ? (TIER_LABEL[m.tier]||m.tier)
+          + (m.status==='grandfathered'?' · 기존 이용자 (전체 서비스 이용)':m.status==='canceled'?' · 해지됨':'')
+        : '이용 중인 멤버십이 없습니다';
+      $('ms-ent').innerHTML=lines.join('<br>')||'&nbsp;';
+      return m;
+    }catch(e){
+      $('ms-sub').textContent='멤버십 정보를 불러오지 못했습니다. 네트워크 상태를 확인하고 새로고침해 주세요.';
+      return null;
+    }
   }
   function openRedeem(tier){
+    if(!window.LIVERA_MEMBERSHIP)return;
     $('ms-plans').style.display='none';
     var w=$('ms-redeem');w.style.display='block';
     M.renderRedeemPanel(w,tier,{onSuccess:function(){loadMembership();}});
@@ -249,6 +262,7 @@ $('btn-del').onclick=async function(){
     }});
   }
   $('btn-plans').onclick=function(){
+    if(!M){mmsg('멤버십 화면을 불러오지 못했습니다. 페이지를 새로고침해 주세요.',false);return}
     var w=$('ms-plans');var open=w.style.display==='none';
     w.style.display=open?'block':'none';
     if(open){$('ms-redeem').style.display='none';renderPlans();}
@@ -258,7 +272,7 @@ $('btn-del').onclick=async function(){
     if(svc.length!==1){mmsg('이용할 서비스 1개를 선택해 주세요.',false);return}
     try{
       var r=await sb2.rpc('start_free_trial',{p_service:svc[0]});
-      if(r.error){mmsg(r.error.message==='FREE_ALREADY_USED'?'무료 이용 혜택은 계정당 1회입니다. 유료 멤버십은 Redeem Code로 활성화할 수 있습니다.':(M.ERR[r.error.message]||('무료 이용을 시작하지 못했습니다 — '+r.error.message)),false);return}
+      if(r.error){mmsg(r.error.message==='FREE_ALREADY_USED'?'무료 이용 혜택은 계정당 1회입니다. 유료 멤버십은 Redeem Code로 활성화할 수 있습니다.':((M&&M.ERR&&M.ERR[r.error.message])||('무료 이용을 시작하지 못했습니다 — '+r.error.message)),false);return}
       mmsg('7일 무료 이용이 시작되었습니다. 만료일: '+new Date(r.data.expires_at).toLocaleDateString('ko-KR'),true);
       loadMembership();
     }catch(e){mmsg('요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.',false)}
@@ -266,23 +280,24 @@ $('btn-del').onclick=async function(){
   $('btn-admin').onclick=function(){location.href='/admin-codes.html'};
   $('btn-admin2').onclick=function(){location.href='/admin-members.html'};
   (async function boot(){
-    if(!window.LIVERA_MEMBERSHIP){setTimeout(boot,300);return}
-    sb2=M.sbClient();
-    var s=await sb2.auth.getSession();if(!(s&&s.data&&s.data.session))return;
-    var u=s.data.session.user;
-    if(u.email&&u.email.toLowerCase()===ADMIN)$('btn-admin').style.display=$('btn-admin2').style.display='';
-    var pend=null;try{pend=JSON.parse(localStorage.getItem('livera.pending')||'null')}catch(e){}
-    if(pend){
-      localStorage.removeItem('livera.pending');
-      if(pend.plan==='free'){
-        try{
-          var r=await sb2.rpc('start_free_trial',{p_service:pend.services&&pend.services[0]});
-          if(!r.error)mmsg('7일 무료 이용이 시작되었습니다.',true);
-          else mmsg(M.ERR[r.error.message]||'무료 이용을 시작하지 못했습니다.',false);
-        }catch(e){}
-      } else openRedeem(pend.plan);
-    }
-    loadMembership().then(function(m){curTier=m?m.tier:null});
+    try{
+      var s=await sb2.auth.getSession();if(!(s&&s.data&&s.data.session))return;
+      var u=s.data.session.user;
+      if(u.email&&u.email.toLowerCase()===ADMIN)$('btn-admin').style.display=$('btn-admin2').style.display='';
+      var pend=null;try{pend=JSON.parse(localStorage.getItem('livera.pending')||'null')}catch(e){}
+      if(pend){
+        localStorage.removeItem('livera.pending');
+        if(pend.plan==='free'){
+          try{
+            var r=await sb2.rpc('start_free_trial',{p_service:pend.services&&pend.services[0]});
+            if(!r.error)mmsg('7일 무료 이용이 시작되었습니다.',true);
+            else mmsg((M&&M.ERR&&M.ERR[r.error.message])||'무료 이용을 시작하지 못했습니다.',false);
+          }catch(e){}
+        } else openRedeem(pend.plan);
+      }
+      if(window.LIVERA_MEMBERSHIP)loadMembership().then(function(m){curTier=m?m.tier:null});
+      else $('ms-sub').textContent='멤버십 화면을 불러오지 못했습니다. 새로고침해 주세요.';
+    }catch(e){mmsg('페이지 초기화 중 문제가 발생했습니다. 새로고침해 주세요. ('+e.message+')',false)}
   })();
 })();
 </script>

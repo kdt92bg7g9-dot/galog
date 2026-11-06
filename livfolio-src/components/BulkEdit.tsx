@@ -171,13 +171,13 @@ export default function BulkEdit() {
           const res = await setShare(s.assetId, { asset: s.share, fixedCost: false });
           if (!res.ok) failed += 1;
         }
-        if (failed) setMessage(`자산 ${fresh.changes.length}건 반영 · 공유 ${failed}건은 서버에 저장하지 못했습니다.`);
+        if (failed) setMessage(`자산 ${fresh.changes.length}건 반영 · 공유 ${failed}건은 계정에 저장하지 못했습니다.`);
         else void loadShareMap();
       })();
       setDone(true);
       setText('');
       setPlan(null);
-      setMessage(`${fresh.changes.length}건을 기기에 반영했습니다. 서버 저장 상태는 오른쪽 하단에 일시적으로 표시됩니다.`);
+      setMessage(`${fresh.changes.length}건을 기기에 반영했습니다. 계정 저장 상태는 오른쪽 하단에 일시적으로 표시됩니다.`);
       localStorage.removeItem(snapshotKey());
     } catch (err) {
       setMessage(err instanceof Error ? err.message : '반영에 실패했습니다.');
@@ -191,7 +191,7 @@ export default function BulkEdit() {
       <section className="card card-pad space-y-3">
         <h3 className="h-sec">1. 현재 기록 내려받기</h3>
         <p className="sub">
-          서버 동기화가 끝난 뒤 내려받으십시오. 파일을 받은 기기·같은 계정에서 업로드해야 합니다.
+          계정 저장이 끝난 뒤 내려받으십시오. 파일을 받은 기기·같은 계정에서 업로드해야 합니다.
         </p>
         <div className="flex flex-wrap gap-1.5">
           <button className="btn-mini" type="button" onClick={() => void downloadXlsx()} disabled={busy}>

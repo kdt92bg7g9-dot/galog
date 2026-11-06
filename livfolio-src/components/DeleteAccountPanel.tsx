@@ -63,7 +63,7 @@ export default function DeleteAccountPanel() {
     }
     if (
       !window.confirm(
-        '계정과 서버 기록, 첨부 사진, 백업이 영구히 삭제됩니다. 되돌릴 수 없습니다. 계속하시겠습니까?',
+        '계정, 계정에 저장된 기록, 첨부 사진, 백업이 영구히 삭제됩니다. 되돌릴 수 없습니다. 계속하시겠습니까?',
       )
     ) {
       return;
@@ -120,7 +120,7 @@ export default function DeleteAccountPanel() {
         purgedFiles = await purgeServerFiles();
       } catch (purgeError) {
         setMessage(
-          `서버 사진·백업 파일 정리에 실패하여 삭제를 멈추었습니다: ${
+          `계정에 저장된 사진·백업 파일 정리에 실패하여 삭제를 멈추었습니다: ${
             purgeError instanceof Error ? purgeError.message : '알 수 없는 오류'
           }. 계정과 기록은 그대로 유지됩니다.`,
         );
@@ -143,7 +143,7 @@ export default function DeleteAccountPanel() {
 
       const payload = (call.data ?? {}) as { ok?: boolean; photos?: number; audits?: number };
       if (payload.ok !== true) {
-        setMessage('서버가 삭제 완료를 확인하지 못했습니다. 계정과 기록은 그대로 유지됩니다.');
+        setMessage('삭제 완료를 확인하지 못했습니다. 계정과 기록은 그대로 유지됩니다.');
         return;
       }
 
@@ -163,7 +163,7 @@ export default function DeleteAccountPanel() {
       await sb.auth.signOut({ scope: 'local' });
       setDataScope(null);
       window.alert(
-        `회원 탈퇴가 완료되었습니다. 서버의 계정과 기록, 사진·백업 파일 ${purgedFiles}개가 삭제되었습니다.` +
+        `회원 탈퇴가 완료되었습니다. 계정과 기록, 사진·백업 파일 ${purgedFiles}개가 삭제되었습니다.` +
           (cacheFailed ? ' 이 기기의 자료 일부를 정리하지 못하였으니 브라우저 사이트 데이터를 삭제하십시오.' : '') +
           ' 내려받은 파일과 다른 기기의 사본은 직접 삭제하십시오.',
       );
@@ -183,7 +183,7 @@ export default function DeleteAccountPanel() {
     <section className="card card-pad">
       <h3 className="h-sec">회원 탈퇴</h3>
       <p className="sub mt-2">
-        계정, 서버 기록, 첨부 사진 목록, 서버 백업이 삭제됩니다. 내려받은 파일과 다른 기기의 사본은 직접
+        계정, 계정에 저장된 기록, 첨부 사진 목록, 계정 백업이 삭제됩니다. 내려받은 파일과 다른 기기의 사본은 직접
         삭제하십시오.
       </p>
       <button
@@ -202,7 +202,7 @@ export default function DeleteAccountPanel() {
       {open ? (
         <div className="mt-3 space-y-3">
           <p className="sub leading-5 text-red-700">
-            진행 전에 파일 백업을 보관하십시오. 서버 삭제를 확인하지 못한 경우 완료로 표시하지 않으며, 계정은
+            진행 전에 파일 백업을 보관하십시오. 계정 삭제를 확인하지 못한 경우 완료로 표시하지 않으며, 계정은
             유지됩니다. 서비스 제공자의 재해 복구용 백업 보관 기간은 별도 정책을 따릅니다.
           </p>
           <label className="block text-xs font-semibold text-slate-700">
@@ -233,7 +233,7 @@ export default function DeleteAccountPanel() {
             className="btn-primary w-full disabled:opacity-40"
             onClick={() => void remove()}
           >
-            {busy ? '처리 중…' : '회원 탈퇴 실행'}
+            {busy ? '처리 중입니다.' : '회원 탈퇴 실행'}
           </button>
           {needsServerSetup ? (
             <p className="sub-2 leading-5">

@@ -28,7 +28,7 @@ export default function AppFooter() {
   return (
     <footer className="border-t border-slate-200 pt-3">
       <p className="sub-2 leading-4">
-        변경은 사용자의 개인 계정 서버에 자동 저장됩니다. 저장 상태는 오른쪽 하단에 일시적으로 표시되고, 전송이 제한되거나 불가한 경우 지속적으로 표시됩니다.
+        변경은 사용자의 계정에 자동 저장됩니다. 저장 상태는 오른쪽 하단에 일시적으로 표시되고, 전송이 제한되거나 불가한 경우 지속적으로 표시됩니다.
       </p>
       <p className="sub-2 mt-1 leading-4">
         모든 금액은 참고용 계산값이며 실제 거래가·회계·세무 기준과 다릅니다. 현금·투자자산은 감가상각과 합계에서
@@ -37,13 +37,13 @@ export default function AppFooter() {
 
       <ul className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] font-bold text-[#0C1E36]">
         <li>
-          <Link href="/privacy/" className="underline underline-offset-2">
-            개인정보 처리방침
+          <Link href="https://livera-project.netlify.app/policies/privacy.html" className="underline underline-offset-2">
+            LIVERA 개인정보 처리방침
           </Link>
         </li>
         <li>
-          <Link href="/terms/" className="underline underline-offset-2">
-            이용약관
+          <Link href="https://livera-project.netlify.app/policies/terms.html" className="underline underline-offset-2">
+            LIVERA 이용약관
           </Link>
         </li>
         <li>

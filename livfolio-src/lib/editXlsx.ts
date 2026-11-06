@@ -75,7 +75,7 @@ export async function buildEditXlsx(
     if (reason) {
       // 칸 위에 마우스를 올리면 설명이 뜹니다 (메모).
       cell.note = {
-        texts: [{ text: `${locked ? '🔒 수정 금지 — ' : '✏️ 수정 가능 — '}${reason}` }],
+        texts: [{ text: `${locked ? '수정 금지 — ' : '수정 가능 — '}${reason}` }],
         margins: { insetmode: 'custom', inset: [0.13, 0.13, 0.13, 0.13] },
       };
     }
@@ -131,7 +131,7 @@ export async function buildEditXlsx(
 
   guide.addRow([]);
 
-  const lockHead = guide.addRow(['', '🔒 수정 금지', '이유']);
+  const lockHead = guide.addRow(['', '수정 금지', '이유']);
   lockHead.font = { bold: true, size: 11, color: { argb: RED_TEXT } };
   lockHead.eachCell((c) => {
     c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: RED_FILL } };
@@ -145,7 +145,7 @@ export async function buildEditXlsx(
   });
 
   guide.addRow([]);
-  const freeHead = guide.addRow(['', '✏️ 수정 가능', '설명']);
+  const freeHead = guide.addRow(['', '수정 가능', '설명']);
   freeHead.font = { bold: true, size: 11, color: { argb: FREE_TEXT } };
   freeHead.eachCell((c) => {
     c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: FREE_FILL } };

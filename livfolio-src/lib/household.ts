@@ -74,7 +74,7 @@ export const MAX_HOUSEHOLD_MEMBERS = 3;
 export function validateInviteEmail(value: string): Result<string> {
   const email = value.trim().toLowerCase();
   if (!email) return { ok: false, message: '초대할 사람의 이메일을 입력하십시오.' };
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false, message: '이메일 형식을 확인하십시오.' };
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false, message: '이메일 주소 형식을 확인하십시오.' };
   if (email.length > 200) return { ok: false, message: '이메일이 너무 깁니다.' };
   return { ok: true, data: email };
 }
@@ -169,7 +169,7 @@ const MESSAGES: [string, string][] = [
   ['Could not find the function', '서버 준비(SQL)가 아직 적용되지 않았습니다. 안내한 SQL을 먼저 실행하십시오.'],
   ['does not exist', '서버 준비(SQL)가 아직 적용되지 않았습니다. 안내한 SQL을 먼저 실행하십시오.'],
   ['authentication required', '로그인이 필요합니다.'],
-  ['invalid email', '이메일 형식을 확인하십시오.'],
+  ['invalid email', '이메일 주소 형식을 확인하십시오.'],
   ['you cannot invite yourself', '내 계정은 초대할 수 없습니다.'],
   ['household member limit reached', '함께 쓰는 사람은 최대 3명까지입니다.'],
   ['already a member', '이미 함께 쓰는 사람입니다.'],
@@ -217,7 +217,7 @@ async function rpc<T>(fn: string, args?: Record<string, unknown>): Promise<{ ok:
 
 async function call<T>(fn: string, args?: Record<string, unknown>): Promise<Result<T>> {
   const sb = getSupabase();
-  if (!sb) return { ok: false, message: '서버 연결 설정이 없어 함께 쓰기를 쓸 수 없습니다.' };
+  if (!sb) return { ok: false, message: '계정 연결이 없어 함께 쓰기를 쓸 수 없습니다.' };
   const { data, error } = await sb.rpc(fn, args ?? {});
   if (error) return { ok: false, message: friendlyHouseholdError(error.message) };
   return { ok: true, data: data as T };
@@ -361,7 +361,7 @@ export async function setShare(assetId: string, scope: ShareScope): Promise<Resu
         ok: true,
         data: next,
         warning:
-          '사람을 선택하여 공유하려면 서버 준비(SQL v2.1.5)가 필요합니다. 지금은 함께 쓰는 사람 전원에게 공유되었습니다.',
+          '사람을 선택하여 공유하려면 서비스 준비가 필요합니다. 지금은 함께 쓰는 사람 전원에게 공유되었습니다.',
       };
     } else {
       return { ok: false, message: friendlyHouseholdError(raw.raw) };

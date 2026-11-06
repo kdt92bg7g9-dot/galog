@@ -11,7 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: `${base}/`, lastModified, changeFrequency: 'monthly', priority: 1 },
     { url: `${base}/disposals/methods/`, lastModified, changeFrequency: 'monthly', priority: 0.6 },
-    { url: `${base}/privacy/`, lastModified, changeFrequency: 'yearly', priority: 0.3 },
-    { url: `${base}/terms/`, lastModified, changeFrequency: 'yearly', priority: 0.3 },
+    { url: 'https://livera-project.netlify.app/policies/privacy.html', lastModified, changeFrequency: 'yearly', priority: 0.3 },
+    { url: 'https://livera-project.netlify.app/policies/terms.html', lastModified, changeFrequency: 'yearly', priority: 0.3 },
   ];
 }

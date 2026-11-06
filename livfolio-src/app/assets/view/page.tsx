@@ -48,7 +48,7 @@ function AssetDetail() {
     setReady(true);
   });
 
-  if (!ready) return <p className="sub">불러오는 중…</p>;
+  if (!ready) return <p className="sub">불러오는 중입니다.</p>;
 
   if (!asset) {
     return (
@@ -148,7 +148,7 @@ function AssetDetail() {
 
       {confirmDelete ? (
         <p className="rounded-[8px] border border-red-200 bg-red-50 px-3 py-2 text-[11.5px] leading-5 text-red-700">
-          삭제는 서버와 다른 기기에도 반영됩니다. 연결된 처분·장부가 있으면 먼저 정리해야 합니다.
+          삭제는 계정과 다른 기기에도 반영됩니다. 연결된 처분·장부가 있으면 먼저 정리해야 합니다.
         </p>
       ) : null}
 
@@ -342,7 +342,7 @@ function Row({ label, value, tone }: { label: string; value: string; tone?: stri
 
 export default function AssetDetailPage() {
   return (
-    <Suspense fallback={<p className="sub">불러오는 중…</p>}>
+    <Suspense fallback={<p className="sub">불러오는 중입니다.</p>}>
       <AssetDetail />
     </Suspense>
   );

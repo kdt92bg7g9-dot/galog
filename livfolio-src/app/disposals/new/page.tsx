@@ -46,7 +46,7 @@ function MethodPicker() {
     router.push(`/disposals/view/?id=${encodeURIComponent(record.id)}`);
   }
 
-  if (!ready) return <p className="text-[13px] text-slate-500">불러오는 중…</p>;
+  if (!ready) return <p className="text-[13px] text-slate-500">불러오는 중입니다.</p>;
   if (!asset) {
     return (
       <main className="space-y-3">
@@ -133,7 +133,7 @@ function MethodPicker() {
 
 export default function NewDisposalPage() {
   return (
-    <Suspense fallback={<p className="text-[13px] text-slate-500">불러오는 중…</p>}>
+    <Suspense fallback={<p className="text-[13px] text-slate-500">불러오는 중입니다.</p>}>
       <MethodPicker />
     </Suspense>
   );

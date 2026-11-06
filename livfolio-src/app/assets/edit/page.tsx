@@ -23,7 +23,7 @@ function EditAsset() {
     setReady(true);
   });
 
-  if (!ready) return <p className="text-[13px] text-slate-500">불러오는 중…</p>;
+  if (!ready) return <p className="text-[13px] text-slate-500">불러오는 중입니다.</p>;
   if (!asset) {
     return (
       <main className="space-y-3">
@@ -55,7 +55,7 @@ function EditAsset() {
 
 export default function EditAssetPage() {
   return (
-    <Suspense fallback={<p className="text-[13px] text-slate-500">불러오는 중…</p>}>
+    <Suspense fallback={<p className="text-[13px] text-slate-500">불러오는 중입니다.</p>}>
       <EditAsset />
     </Suspense>
   );

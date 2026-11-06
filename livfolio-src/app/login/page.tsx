@@ -41,7 +41,7 @@ export default function LoginPage() {
     setMessage('');
 
     if (!email.includes('@')) {
-      setError('이메일 형식이 올바르지 않습니다.');
+      setError('이메일 주소 형식이 올바르지 않습니다.');
       return;
     }
     if (mode !== 'reset') {
@@ -78,7 +78,7 @@ export default function LoginPage() {
         else setMessage(r.message);
       }
     } catch(e) {
-      setError(e instanceof Error?e.message:'서버 요청에 실패했습니다.');
+      setError(e instanceof Error?e.message:'요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.');
     } finally {
       setBusy(false);
     }
@@ -102,9 +102,9 @@ export default function LoginPage() {
       <p className="sub">로그인이 필요합니다. 가입한 계정으로 로그인하십시오.</p>
       {problem || !isConfigured() ? (
         <p className="rounded-[10px] border border-amber-200 bg-amber-50 px-3.5 py-3 text-[11.5px] leading-5 text-amber-900">
-          <strong>서버 연결 설정이 없습니다.</strong> {problem ?? 'URL·공개 키가 비어 있습니다.'}
+          <strong>연결 설정이 없습니다.</strong> {problem ?? 'URL·공개 키가 비어 있습니다.'}
           <br />
-          서버 설정을 확인하기 전에는 로그인과 기록 화면을 이용할 수 없습니다.
+          연결 설정을 확인하기 전에는 로그인과 기록 화면을 이용할 수 없습니다.
         </p>
       ) : null}
 
@@ -196,7 +196,7 @@ export default function LoginPage() {
         ) : null}
 
         <button type="submit" className="btn-primary w-full" disabled={busy}>
-          {busy ? '처리 중…' : mode === 'in' ? '로그인' : mode === 'up' ? '가입하기' : '재설정 링크 받기'}
+          {busy ? '처리 중입니다.' : mode === 'in' ? '로그인' : mode === 'up' ? '가입하기' : '재설정 링크 받기'}
         </button>
       </form>
 

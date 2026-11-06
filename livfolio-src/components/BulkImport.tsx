@@ -221,8 +221,8 @@ export default function BulkImport() {
     setMessage(
       `${targets.length}건을 등록했습니다.` +
         (shareTargets.length ? ` 함께 보기 ${shareTargets.length - shareFailed}건 설정.` : '') +
-        (shareFailed ? ` 공유 설정 ${shareFailed}건은 서버에 저장하지 못했습니다(로그인·연결 확인 필요).` : '') +
-        ' 서버 저장 상태는 오른쪽 하단에 일시적으로 표시됩니다.',
+        (shareFailed ? ` 공유 설정 ${shareFailed}건은 계정에 저장하지 못했습니다(로그인·연결 확인 필요).` : '') +
+        ' 계정 저장 상태는 오른쪽 하단에 일시적으로 표시됩니다.',
     );
     setText('');
     setFileName('');

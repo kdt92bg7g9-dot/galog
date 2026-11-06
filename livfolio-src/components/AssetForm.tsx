@@ -290,7 +290,7 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
       return;
     }
     clearDraft();
-    setSavedMessage('기기에 저장했습니다. 서버 저장 상태는 오른쪽 하단에 일시적으로 표시됩니다.');
+    setSavedMessage('기기에 저장했습니다. 계정 저장 상태는 오른쪽 하단에 일시적으로 표시됩니다.');
     router.push(`/assets/view/?id=${encodeURIComponent(record.id)}`);
   }
 

@@ -27,7 +27,7 @@ import {
 } from '@/lib/household';
 import { pushNotice } from '@/lib/notifications';
 
-const STORAGE_NOTE = '함께 쓰기는 계정 서버에 저장됩니다. 상대가 로그인해야 보입니다.';
+const STORAGE_NOTE = '함께 쓰기는 계정에 저장됩니다. 상대가 로그인해야 보입니다.';
 
 function expiryText(iso: string): string {
   const t = new Date(iso).getTime();
@@ -180,7 +180,7 @@ export default function HouseholdPanel() {
     return (
       <section className="card card-pad">
         <h3 className="h-sec">함께 쓰기</h3>
-        <p className="sub mt-1">서버 연결 설정이 없어 함께 쓰기를 쓸 수 없습니다.</p>
+        <p className="sub mt-1">계정 연결이 없어 함께 쓰기를 쓸 수 없습니다.</p>
       </section>
     );
   }
@@ -203,7 +203,7 @@ export default function HouseholdPanel() {
         있습니다. 체크하지 않은 항목은 상대 화면으로 전혀 전송되지 않습니다.
       </p>
 
-      {loading ? <p className="sub-2">불러오는 중…</p> : null}
+      {loading ? <p className="sub-2">불러오는 중입니다.</p> : null}
       {error ? (
         <p className="rounded-[9px] bg-amber-50 px-3 py-2.5 text-[11.5px] leading-5 text-amber-800">{error}</p>
       ) : null}
@@ -344,7 +344,7 @@ export default function HouseholdPanel() {
       ) : null}
 
       <p className="sub-2 leading-4">
-        삭제하면 그 사람은 더 이상 보유 자산·고정비를 볼 수 없습니다(서버에서 공유 기록까지 삭제합니다). 자산 데이터 자체는 삭제하지
+        삭제하면 그 사람은 더 이상 보유 자산·고정비를 볼 수 없습니다(계정에서 공유 기록까지 삭제합니다). 자산 데이터 자체는 삭제하지
         않습니다.
       </p>
       <p className="sub-2 leading-4">{STORAGE_NOTE}</p>

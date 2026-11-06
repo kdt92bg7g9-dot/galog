@@ -325,7 +325,7 @@ export default function BulkAssetsPanel({
           disabled={busy || !disposePlan || disposePlan.ids.length === 0}
           className="btn-primary mt-2 text-[13px]"
         >
-          {busy ? '처리 중…' : now ? `${disposePlan?.ids.length ?? 0}개 즉시 완료하기` : `${disposePlan?.ids.length ?? 0}개 처분 기록 생성`}
+          {busy ? '처리 중입니다.' : now ? `${disposePlan?.ids.length ?? 0}개 즉시 완료하기` : `${disposePlan?.ids.length ?? 0}개 처분 기록 생성`}
         </button>
         <p className="sub-2 mt-1 leading-4">
           {now

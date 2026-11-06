@@ -129,7 +129,7 @@ export default function AutoSync({ uid }: { uid: string }) {
                     className="min-h-[32px] flex-1 rounded-[7px] border border-slate-300 px-2 text-[11px] font-bold text-slate-800"
                     onClick={() => resolveSyncConflict(uid, key, 'server')}
                   >
-                    서버 내용
+                    계정 내용
                   </button>
                 </div>
               </div>

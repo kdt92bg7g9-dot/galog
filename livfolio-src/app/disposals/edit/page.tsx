@@ -71,7 +71,7 @@ function Editor() {
     [draft, spec, asset],
   );
 
-  if (!ready) return <p className="sub">불러오는 중…</p>;
+  if (!ready) return <p className="sub">불러오는 중입니다.</p>;
   if (!draft || !original || !spec) {
     return (
       <main className="space-y-3">
@@ -430,7 +430,7 @@ function Line({ label, value, strong }: { label: string; value: string; strong?:
 
 export default function DisposalEditPage() {
   return (
-    <Suspense fallback={<p className="sub">불러오는 중…</p>}>
+    <Suspense fallback={<p className="sub">불러오는 중입니다.</p>}>
       <Editor />
     </Suspense>
   );

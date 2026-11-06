@@ -102,7 +102,7 @@ export default function SharedPage() {
       {/* 나에게 온 양도가 있으면 여기서 바로 받습니다. */}
       <TransferPanel />
 
-      {loading ? <p className="sub">불러오는 중…</p> : null}
+      {loading ? <p className="sub">불러오는 중입니다.</p> : null}
 
       {message ? (
         <p role="status" className="card card-pad text-[12px] leading-5 text-slate-700">
@@ -224,7 +224,7 @@ export default function SharedPage() {
       )}
 
       <p className="sub-2 leading-4">
-        공유받은 항목은 상대가 공유를 끄면 이 화면에서 사라집니다. 공유하지 않은 항목은 서버에서 전송되지 않습니다.
+        공유받은 항목은 상대가 공유를 끄면 이 화면에서 사라집니다. 공유하지 않은 항목은 계정에서 전송되지 않습니다.
       </p>
     </main>
   );

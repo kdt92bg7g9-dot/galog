@@ -34,7 +34,7 @@ export function startAutoSync(uid:string){
   if(Object.keys(snapshot.entries).length===0){
    // Import previous manual cloud rows once, without overwriting nonempty local records.
    const [a,d,t]=await Promise.all([sb!.from('assets').select('*'),sb!.from('disposals').select('*'),sb!.from('transactions').select('*')]);assert();
-   if(a.error||d.error||t.error)throw new Error('이전 서버 기록 조회에 실패해 초기 자동 저장을 보류했습니다.');
+   if(a.error||d.error||t.error)throw new Error('이전 계정 기록 조회에 실패해 초기 자동 저장을 보류했습니다.');
    for(const [c,values]of [['assets',(a.data??[]).map(assetFromRow)],['disposals',(d.data??[]).map(disposalFromRow)],['tx',(t.data??[]).map(txFromRow)]] as [Collection,{id:string}[]][]){
     const ids=new Set((local[c] as {id:string}[]).map(x=>x.id));enqueueDiff(uid,c,[],values.filter(x=>!ids.has(x.id)));
    }
@@ -62,7 +62,7 @@ export function startAutoSync(uid:string){
   assert();if(isMaintenance(uid))return;const j=readJournal(uid);const combined={...entries};
   for(const [key,op]of Object.entries(j.pending))combined[key]={...op,revision:op.base};
   const data:Record<string,unknown>={};for(const c of COLLECTIONS){const rows=Object.values(combined).filter(e=>e.collection===c&&!e.deleted).map(e=>e.value);data[c]=(c==='prefs'||c==='workspace')?rows[0]??null:rows;}
-  for(const c of COLLECTIONS){const rows=(c==='prefs'||c==='workspace')?[data[c]]:data[c] as unknown[];for(const row of rows){if(row!==null&&!validateRecord(c,row))throw new Error('서버 기록 형식이 올바르지 않습니다. 기기 원본을 보관하고 파일 백업을 만들어 주십시오.');}}
+  for(const c of COLLECTIONS){const rows=(c==='prefs'||c==='workspace')?[data[c]]:data[c] as unknown[];for(const row of rows){if(row!==null&&!validateRecord(c,row))throw new Error('계정 기록 형식이 올바르지 않습니다. 기기 원본을 보관하고 파일 백업을 만들어 주십시오.');}}
   let photosChanged=false;
   const changed=COLLECTIONS.filter(c=>c!=='photos').some(c=>data[c]!==null&&!equivalent(JSON.parse(localStorage.getItem(`assetly.u.${uid}.${c}`)??'null'),data[c]));
   const editing=document.activeElement instanceof HTMLInputElement||document.activeElement instanceof HTMLTextAreaElement||document.activeElement instanceof HTMLSelectElement;
@@ -74,7 +74,7 @@ export function startAutoSync(uid:string){
     if(!raw.storagePath)continue;const existing=await getEvidence(raw.id);assert();
     if(existing&&(raw.sha256?existing.sha256===raw.sha256:(existing as EvidencePhoto&{storagePath?:string}).storagePath===raw.storagePath))continue;
     if(!raw.storagePath.startsWith(uid+'/'))throw new Error('다른 계정의 사진 경로를 거부했습니다.');
-    const r=await sb!.storage.from('evidence').download(raw.storagePath);assert();if(r.error)throw new Error('서버 사진 내려받기 실패');
+    const r=await sb!.storage.from('evidence').download(raw.storagePath);assert();if(r.error)throw new Error('사진을 불러오지 못했습니다');
     const newest=readJournal(uid);if(newest.pending[keyOf('photos',raw.id)]||isMaintenance(uid))continue;
     if(!await saveEvidence(raw,r.data,true))throw new Error('사진 기기 저장 실패');photosChanged=true;
    }
@@ -88,7 +88,7 @@ export function startAutoSync(uid:string){
  }
  async function flushLocked(){
   if(!valid()||isMaintenance(uid))return;if(busy){again=true;return;}if(!navigator.onLine){notify({state:'offline',message:'인터넷 연결을 기다리는 중 · 변경은 기기에 보관됩니다.',pending:Object.keys(readJournal(uid).pending).length});return;}
-  busy=true;const waiting=Object.keys(readJournal(uid).pending).length;notify({state:waiting?'saving':status.lastSaved?'saved':'starting',pending:waiting,message:waiting?'서버에 자동 저장 중':status.lastSaved?'서버 저장 완료':'서버 기록 확인 중'});
+  busy=true;const waiting=Object.keys(readJournal(uid).pending).length;notify({state:waiting?'saving':status.lastSaved?'saved':'starting',pending:waiting,message:waiting?'계정에 자동 저장 중':status.lastSaved?'계정 저장 완료':'계정 기록 확인 중'});
   try{
    await initialize();assert();await preparePhotos();assert();
    const sent=Object.values(readJournal(uid).pending).slice(0,200);const response=await rpc(sent);assert();
@@ -100,12 +100,12 @@ export function startAutoSync(uid:string){
    const cleanupPaths=readJournal(uid).cleanup;
    if(cleanupPaths.length){if(cleanupPaths.some(path=>!path.startsWith(uid+'/')))throw new Error('잘못된 사진 정리 경로를 거부했습니다.');const removed=await sb!.storage.from('evidence').remove(cleanupPaths);assert();if(removed.error)throw new Error('사진 변경은 저장했지만 이전 사진 파일 정리를 재시도해야 합니다.');const latest=readJournal(uid);latest.cleanup=latest.cleanup.filter(p=>!cleanupPaths.includes(p));writeJournal(uid,latest);}
    const conflicts=response.conflicts.map(c=>c.key);const pending=Object.keys(readJournal(uid).pending).length;
-   notify({state:conflicts.length?'conflict':pending?'saving':'saved',pending,conflicts,lastSaved:pending?status.lastSaved:new Date().toISOString(),message:conflicts.length?'동일한 기록이 다른 기기에서 바뀌었습니다. 저장할 내용을 선택하십시오.':pending?'남은 변경 자동 전송 중':remoteDeferred?'다른 기기 변경은 입력을 마치면 반영됩니다.':'서버 저장 완료'});
+   notify({state:conflicts.length?'conflict':pending?'saving':'saved',pending,conflicts,lastSaved:pending?status.lastSaved:new Date().toISOString(),message:conflicts.length?'동일한 기록이 다른 기기에서 바뀌었습니다. 저장할 내용을 선택하십시오.':pending?'남은 변경 자동 전송 중':remoteDeferred?'다른 기기 변경은 입력을 마치면 반영됩니다.':'계정 저장 완료'});
    if(pending&&!conflicts.length)again=true;
   }catch(e){if(valid())notify({state:navigator.onLine?'error':'offline',pending:Object.keys(readJournal(uid).pending).length,message:e instanceof Error?e.message:'자동 저장 실패 · 다시 시도합니다.'});}
   finally{busy=false;if(again&&valid()){again=false;schedule(300);}}
  }
- const changed=()=>{if(!syncIsMuted()&&valid()){const pending=Object.keys(readJournal(uid).pending).length;if(pending)notify({state:navigator.onLine?'saving':'offline',pending,message:navigator.onLine?'서버 저장 대기 중':'인터넷 연결 대기 · 미전송 변경 보관 중'});schedule();}};const online=()=>schedule(0);const focus=()=>schedule(0);const blur=()=>{if(remoteDeferred)schedule(0);};
+ const changed=()=>{if(!syncIsMuted()&&valid()){const pending=Object.keys(readJournal(uid).pending).length;if(pending)notify({state:navigator.onLine?'saving':'offline',pending,message:navigator.onLine?'계정 저장 대기 중':'인터넷 연결 대기 · 미전송 변경 보관 중'});schedule();}};const online=()=>schedule(0);const focus=()=>schedule(0);const blur=()=>{if(remoteDeferred)schedule(0);};
  window.addEventListener('assetly-data-change',changed);window.addEventListener('assetly-sync-retry',online);window.addEventListener('online',online);window.addEventListener('focus',focus);window.addEventListener('storage',changed);window.addEventListener('focusout',blur);
  // The notification is only a hint; every download remains protected by RLS and the RPC.
  const channel=sb.channel(`account-autosave-${uid}`).on('postgres_changes',{event:'UPDATE',schema:'public',table:'account_sync_state',filter:`user_id=eq.${uid}`},()=>schedule(300)).subscribe();

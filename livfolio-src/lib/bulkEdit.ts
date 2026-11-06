@@ -107,7 +107,7 @@ export function prepareBulkEdit(text:string,ctx:EditContext):EditPlan{
    if(DATES.has(c.key)){
     if(!/^\d{4}-\d{2}-\d{2}$/.test(value)||!parseDateStrict(value))fail(row,c.header,'실제로 존재하는 날짜를 YYYY-MM-DD 형식으로 입력하십시오.');else updated[c.key]=value;return;
    }
-   if(c.key==='assigneeEmail'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)){fail(row,c.header,'이메일 형식을 확인하십시오.');return;}
+   if(c.key==='assigneeEmail'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)){fail(row,c.header,'이메일 주소 형식을 확인하십시오.');return;}
    if(value.length>(c.key==='name'?120:10000)){fail(row,c.header,'입력한 내용이 너무 깁니다.');return;}
    updated[c.key]=value;
   });

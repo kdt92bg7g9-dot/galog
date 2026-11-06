@@ -207,7 +207,7 @@ export default function CommentPanel({
 
       {localOnly ? (
         <p className="mt-2 rounded-[8px] bg-amber-50 px-2.5 py-2 text-[11px] leading-4 text-amber-800">
-          {notice || '이 기기에만 저장됩니다.'} 상대 계정과 주고받으려면 함께 쓰기 서버 설정이 필요합니다.
+          {notice || '이 기기에만 저장됩니다.'} 상대 계정과 주고받으려면 함께 쓰기 준비가 필요합니다.
         </p>
       ) : notice ? (
         <p role="status" className="mt-2 rounded-[8px] bg-slate-50 px-2.5 py-2 text-[11px] leading-4 text-slate-700">

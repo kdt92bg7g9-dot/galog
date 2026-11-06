@@ -232,7 +232,7 @@ export default function NotificationBell({ uid }: { uid: string }) {
             </div>
 
             <p className="sub-2 mt-2 leading-4">
-              토론장 알림은 로그인 서버에 저장되어 기기와 관계없이 도착합니다. 이 기기 기록은 이 기기의 사용자 계정에만 저장됩니다.
+              토론장 알림은 계정에 저장되어 기기와 관계없이 도착합니다. 이 기기 기록은 이 기기의 사용자 계정에만 저장됩니다.
             </p>
           </div>
         </div>

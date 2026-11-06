@@ -152,7 +152,7 @@ export default function AssetSharePanel({
         </div>
 
         {loadingMembers ? (
-          <p className="sub-2 mt-1">불러오는 중…</p>
+          <p className="sub-2 mt-1">불러오는 중입니다.</p>
         ) : members.length === 0 ? (
           <p className="sub-2 mt-1 leading-4">
             아직 함께 쓰는 사람이 없습니다. 설정에서 초대하면 여기에서 사람을 고를 수 있습니다.

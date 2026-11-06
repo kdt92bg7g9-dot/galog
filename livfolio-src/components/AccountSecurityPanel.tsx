@@ -57,7 +57,7 @@ export default function AccountSecurityPanel() {
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(target)) {
-      setEmailError('이메일 형식이 올바르지 않습니다. 예: name@example.com');
+      setEmailError('이메일 주소 형식이 올바르지 않습니다. 예: name@example.com');
       return;
     }
     if (target === email.toLowerCase()) {

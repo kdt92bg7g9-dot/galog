@@ -326,7 +326,7 @@ export default function MarketPanel({ asset }: { asset: Asset }) {
       ) : null}
 
       <p className="sub-2 mt-2 leading-4">
-        직접 확인한 가격을 기록해 비교하십시오. 시세 기록은 사진 포함 서버 백업에도 담깁니다.
+        직접 확인한 가격을 기록해 비교하십시오. 시세 기록은 사진 포함 계정 백업에도 담깁니다.
       </p>
     </section>
   );

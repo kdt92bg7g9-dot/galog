@@ -278,7 +278,7 @@ export default function CommunityPage() {
         </section>
       ) : (
         <section className="space-y-2">
-          {posts === null && !error ? <p className="sub">불러오는 중…</p> : null}
+          {posts === null && !error ? <p className="sub">불러오는 중입니다.</p> : null}
           {posts !== null && posts.length === 0 ? (
             <p className="card px-4 py-6 text-center text-[12.5px] leading-5 text-slate-500">
               아직 글이 없습니다. 첫 글로 나의 기록을 소개해 보십시오.

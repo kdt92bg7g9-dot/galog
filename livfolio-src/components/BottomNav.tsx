@@ -142,6 +142,22 @@ export default function BottomNav() {
           );
         })}
       </ul>
+
+      {/* 맨 하단: LIVERA 메인으로 돌아가기 */}
+      <a
+        id="livera-return-item"
+        href="https://livera-project.netlify.app/"
+        className="flex shrink-0 flex-col items-center justify-center gap-[4px] border-t border-slate-100 py-[10px]"
+      >
+        <svg width="19" height="19" viewBox="0 0 20 20" fill="none" aria-hidden>
+          <path d="M16 10H4m0 0 4-4m-4 4 4 4" stroke="#94A0AE" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        <span className="text-center text-[8px] font-semibold leading-[1.35] text-slate-400">
+          LIVERA로
+          <br />
+          돌아가기
+        </span>
+      </a>
     </nav>
   );
 }

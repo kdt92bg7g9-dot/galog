@@ -164,7 +164,7 @@ export async function loadComments(recordId: string): Promise<CommentResult<Comm
   const { data, error } = await sb.rpc('comments_list', { p_record_id: recordId });
   if (error) {
     if (MISSING.test(error.message ?? '')) {
-      return { ok: false, message: '함께 쓰기 코멘트 서버 설정이 아직 없어 이 기기에만 저장됩니다.', server: false };
+      return { ok: false, message: '함께 쓰기 준비가 아직 되지 않아 이 기기에만 저장됩니다.', server: false };
     }
     if (NOT_ALLOWED.test(error.message ?? '')) {
       return { ok: false, message: '이 항목을 공유받은 사람만 코멘트를 볼 수 있습니다.', server: false };
@@ -180,11 +180,11 @@ async function mutate(
   args: Record<string, unknown>,
 ): Promise<CommentResult<null>> {
   const sb = client();
-  if (!sb) return { ok: false, message: '함께 쓰기 서버에 연결되어 있지 않습니다.', server: false };
+  if (!sb) return { ok: false, message: '함께 쓰기가 연결되어 있지 않습니다.', server: false };
   const { error } = await sb.rpc(fn, args);
   if (error) {
     if (MISSING.test(error.message ?? '')) {
-      return { ok: false, message: '함께 쓰기 코멘트 서버 설정이 아직 없습니다.', server: false };
+      return { ok: false, message: '함께 쓰기 준비가 아직 되지 않았습니다.', server: false };
     }
     if (NOT_ALLOWED.test(error.message ?? '')) {
       return { ok: false, message: '이 작업을 할 수 있는 사람이 아닙니다.', server: true };

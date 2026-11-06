@@ -169,7 +169,7 @@ export default function MetricPage() {
     <Suspense
       fallback={
         <div className="card card-pad mt-3">
-          <p className="sub-2">불러오는 중…</p>
+          <p className="sub-2">불러오는 중입니다.</p>
         </div>
       }
     >

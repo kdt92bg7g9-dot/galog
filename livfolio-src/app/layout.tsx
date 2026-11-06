@@ -40,6 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="ko">
       <body className="min-h-screen">
+        <script src="/global-nav.js" defer />
         <GlobalErrorCatcher />
         <AuthGate>{children}</AuthGate>
       </body>

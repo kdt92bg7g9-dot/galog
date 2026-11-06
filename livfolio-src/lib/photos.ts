@@ -94,7 +94,7 @@ export async function deleteEvidence(id:string,silent=false):Promise<boolean>{
 export async function deleteEvidenceForDisposal(disposalId:string):Promise<number>{
  const uid=currentScope();if(!uid)return 0;
  const rows=await listEvidence(disposalId);if(currentScope()!==uid)throw new Error('계정이 바뀌어 사진 삭제를 중단했습니다.');
- let count=0;for(const row of rows){if(currentScope()!==uid)throw new Error('계정이 바뀌어 사진 삭제를 중단했습니다.');if(!await deleteEvidence(row.id))throw new Error('사진 삭제 실패. 다시 시도하십시오.');count++;}return count;
+ let count=0;for(const row of rows){if(currentScope()!==uid)throw new Error('계정이 바뀌어 사진 삭제를 중단했습니다.');if(!await deleteEvidence(row.id))throw new Error('사진을 삭제하지 못했습니다. 다시 시도해 주십시오.');count++;}return count;
 }
 
 /** 기기에 남은 공간을 참고로 알려 줍니다. */

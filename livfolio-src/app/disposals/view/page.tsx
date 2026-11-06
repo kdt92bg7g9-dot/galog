@@ -83,7 +83,7 @@ function Wizard() {
   const totals = useMemo(() => (d ? moneyTotals(d) : null), [d]);
   const realized = useMemo(() => (d && spec ? realizedOutcome(spec, d, asset?.purchasePrice) : null), [d, spec, asset]);
 
-  if (!ready) return <p className="text-[13px] text-slate-500">불러오는 중…</p>;
+  if (!ready) return <p className="text-[13px] text-slate-500">불러오는 중입니다.</p>;
   if (!d || !spec) {
     return (
       <main className="space-y-3">
@@ -153,12 +153,12 @@ function Wizard() {
 
   async function onDelete() {
     if(!d)return;
-    if(!window.confirm('이 처분 기록·장부·첨부 사진을 삭제합니다. 서버와 다른 기기에도 반영됩니다. 자산의 실제 보유 상태는 자동으로 되돌리지 않으므로 자산 수정에서 확인하십시오. 계속하시겠습니까?'))return;
+    if(!window.confirm('이 처분 기록·장부·첨부 사진을 삭제합니다. 계정과 다른 기기에도 반영됩니다. 자산의 실제 보유 상태는 자동으로 되돌리지 않으므로 자산 수정에서 확인하십시오. 계속하시겠습니까?'))return;
     const uid=currentScope();try{
      await deleteEvidenceForDisposal(d.id);if(!uid||currentScope()!==uid)throw new Error('계정이 바뀌어 중단했습니다.');
-     if(!commitRecords({disposals:loadDisposals().filter(x=>x.id!==d.id),tx:loadTransactions().filter(x=>x.disposalId!==d.id)}))throw new Error('기록 삭제 실패. 다시 시도하십시오.');
+     if(!commitRecords({disposals:loadDisposals().filter(x=>x.id!==d.id),tx:loadTransactions().filter(x=>x.disposalId!==d.id)}))throw new Error('기록을 삭제하지 못했습니다. 다시 시도해 주십시오.');
      router.push('/disposals/');
-    }catch(e){setErrors([e instanceof Error?e.message:'삭제 실패']);}
+    }catch(e){setErrors([e instanceof Error?e.message:'삭제하지 못했습니다. 다시 시도해 주십시오.']);}
   }
 
   const done = d.stage === 'complete';
@@ -314,7 +314,7 @@ function Wizard() {
                       : 'border-slate-200 bg-white text-slate-600'
                   }`}
                 >
-                  💰 유상 양도
+                  유상 양도
                   <span className="mt-0.5 block text-[10px] font-normal">받은 금액 기록</span>
                 </button>
               </div>
@@ -650,7 +650,7 @@ function Wizard() {
       {done && totals && realized ? (
         <section className="space-y-3 rounded-[10px] border border-green-200 bg-green-50 px-4 py-4">
           <div className="text-center">
-            <p className="text-2xl">✅</p>
+            <p className="text-2xl">✓</p>
             <h3 className="mt-1 text-[15px] font-extrabold text-green-900">기록을 마쳤습니다</h3>
             <p className="mt-1 text-[12px] leading-5 text-green-800">
               {asset?.name ?? '자산'}은(는) &ldquo;{STATUS_META[asset?.status ?? 'other']?.label ?? '-'}&rdquo; 상태가 되었습니다.
@@ -746,7 +746,7 @@ function Row({ label, value, tone }: { label: string; value: string; tone?: stri
 
 export default function DisposalWizardPage() {
   return (
-    <Suspense fallback={<p className="text-[13px] text-slate-500">불러오는 중…</p>}>
+    <Suspense fallback={<p className="text-[13px] text-slate-500">불러오는 중입니다.</p>}>
       <Wizard />
     </Suspense>
   );

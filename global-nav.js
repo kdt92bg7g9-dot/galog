@@ -33,11 +33,27 @@
     if (document.body.firstChild) document.body.insertBefore(bar, document.body.firstChild);
     else document.body.appendChild(bar);
   }
-  mount();
+  // LIVFOLIO(왼쪽 세로 메뉴)에서는 상단바 대신 메뉴 맨 하단에 「LIVERA로 돌아가기」를 넣습니다.
+  function injectSide(){
+    var nv = document.querySelector('nav[aria-label="주요 메뉴"]');
+    if (!nv) return false;
+    if (document.getElementById('livera-return-item')) return true;
+    var a = document.createElement('a');
+    a.id = 'livera-return-item';
+    a.href = 'https://livera-project.netlify.app/';
+    a.setAttribute('style','display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px 0 12px;border-top:1px solid #E2E8F0;text-decoration:none;flex-shrink:0;background:#FFFFFF');
+    a.innerHTML = '<svg width="19" height="19" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M16 10H4m0 0 4-4m-4 4 4 4" stroke="#94A0AE" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+      + '<span style="font-size:8px;font-weight:600;line-height:1.35;color:#94A0AE;text-align:center">LIVERA로<br>돌아가기</span>';
+    nv.appendChild(a);
+    return true;
+  }
+  var side = injectSide();
+  if (!side) mount();
   var t0 = Date.now();
-  (function chk(){                                  // 하이드레이션 재렌더링으로 지워져도 즉시 복원 (6초간 감시)
-    if (!document.getElementById('livera-gnav')) mount();
-    if (Date.now() - t0 < 6000) setTimeout(chk, 150);
+  (function chk(){                                  // 하이드레이션 재렌더링 대비 복원 (8초간 감시)
+    if (injectSide()) { if (!side) { side = true; bar.remove(); } }
+    else if (!side && !document.getElementById('livera-gnav')) mount();
+    if (Date.now() - t0 < 15000) setTimeout(chk, 200);
   })();
   var acts = bar.querySelector('.lg-acts');
 

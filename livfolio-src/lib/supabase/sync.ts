@@ -265,7 +265,7 @@ export async function pushToCloud(): Promise<SyncResult> {
 
   return {
     ok: true,
-    message: '서버에 업로드했습니다.',
+    message: '계정에 저장했습니다.',
     counts: { assets: assets.length, disposals: disposals.length, transactions: txs.length },
   };
 }
@@ -289,11 +289,11 @@ export async function pullFromCloud(): Promise<SyncResult> {
   const txs = (t.data ?? []).map(txFromRow);
 
   if(currentScope()!==uid)return {ok:false,message:'계정이 바뀌어 내려받기를 중단했습니다.'};
-  if(!saveAssets(assets)||!saveDisposals(disposals)||!saveTransactions(txs))return {ok:false,message:'기기 저장 실패. 서버 데이터는 남아 있습니다.'};
+  if(!saveAssets(assets)||!saveDisposals(disposals)||!saveTransactions(txs))return {ok:false,message:'기기 저장에 실패했습니다. 계정 기록은 남아 있습니다.'};
 
   return {
     ok: true,
-    message: '서버 내용을 이 기기로 내려받았습니다.',
+    message: '계정 내용을 이 기기로 내려받았습니다.',
     counts: { assets: assets.length, disposals: disposals.length, transactions: txs.length },
   };
 }

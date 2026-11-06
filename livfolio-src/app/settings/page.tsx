@@ -136,14 +136,14 @@ export default function SettingsPage() {
         <h3 className="h-sec">약관 · 방침</h3>
         <ul className="mt-1.5">
           <li>
-            <Link href="/privacy/" className="stmt-row">
-              <span className="stmt-label">개인정보 처리방침</span>
+            <Link href="https://livera-project.netlify.app/policies/privacy.html" className="stmt-row">
+              <span className="stmt-label">LIVERA 개인정보 처리방침</span>
               <span className="stmt-value text-slate-400">›</span>
             </Link>
           </li>
           <li>
-            <Link href="/terms/" className="stmt-row">
-              <span className="stmt-label">이용약관</span>
+            <Link href="https://livera-project.netlify.app/policies/terms.html" className="stmt-row">
+              <span className="stmt-label">LIVERA 이용약관</span>
               <span className="stmt-value text-slate-400">›</span>
             </Link>
           </li>

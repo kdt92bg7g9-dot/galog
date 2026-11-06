@@ -192,7 +192,7 @@ type RawReply = {
 /** 글 목록(최근 50건). 서버 준비가 없으면 needsSetup 안내를 돌려 줍니다. */
 export async function listPosts(): Promise<CommunityResult<CommunityPost[]>> {
   const sb = getSupabase();
-  if (!sb) return { ok: false, message: '커뮤니티는 로그인 서버 설정이 있어야 사용할 수 있습니다.', needsSetup: true };
+  if (!sb) return { ok: false, message: '커뮤니티는 로그인이 필요합니다.', needsSetup: true };
   const { data, error } = await sb.from('community_posts').select('*').order('created_at', { ascending: false }).limit(50);
   if (error) return { ok: false, ...friendly(error.message) };
   const rows = (data ?? []) as RawPost[];
@@ -224,7 +224,7 @@ export async function listPosts(): Promise<CommunityResult<CommunityPost[]>> {
 /** 글 올리기 — 나의 목표·지표 스냅샷과 (선택한) 자산 첨부 카드를 함께 저장합니다. */
 export async function createPost(input: { nickname: string; body: string; snapshot: CommunitySnapshot; assetCard?: CommunityAssetCard | null }): Promise<CommunityResult<null>> {
   const sb = getSupabase();
-  if (!sb) return { ok: false, message: '커뮤니티는 로그인 서버 설정이 있어야 사용할 수 있습니다.', needsSetup: true };
+  if (!sb) return { ok: false, message: '커뮤니티는 로그인이 필요합니다.', needsSetup: true };
   const body = clampBody(input.body, POST_MAX);
   if (body.length === 0) return { ok: false, message: '내용을 입력하십시오.' };
   const { data, error: uErr } = await sb.auth.getUser();
@@ -249,7 +249,7 @@ export async function createPost(input: { nickname: string; body: string; snapsh
 /** 답글 목록 */
 export async function listReplies(postId: string): Promise<CommunityResult<CommunityReply[]>> {
   const sb = getSupabase();
-  if (!sb) return { ok: false, message: '커뮤니티는 로그인 서버 설정이 있어야 사용할 수 있습니다.', needsSetup: true };
+  if (!sb) return { ok: false, message: '커뮤니티는 로그인이 필요합니다.', needsSetup: true };
   const { data, error } = await sb
     .from('community_replies')
     .select('*')
@@ -272,7 +272,7 @@ export async function listReplies(postId: string): Promise<CommunityResult<Commu
 /** 답글 달기 */
 export async function createReply(postId: string, input: { nickname: string; body: string }): Promise<CommunityResult<null>> {
   const sb = getSupabase();
-  if (!sb) return { ok: false, message: '커뮤니티는 로그인 서버 설정이 있어야 사용할 수 있습니다.', needsSetup: true };
+  if (!sb) return { ok: false, message: '커뮤니티는 로그인이 필요합니다.', needsSetup: true };
   const body = clampBody(input.body, REPLY_MAX);
   if (body.length === 0) return { ok: false, message: '내용을 입력하십시오.' };
   const { data, error: uErr } = await sb.auth.getUser();
@@ -290,7 +290,7 @@ export async function createReply(postId: string, input: { nickname: string; bod
 /** 내 글 삭제 (서버 규칙에서 본인 글만 허용) */
 export async function deletePost(id: string): Promise<CommunityResult<null>> {
   const sb = getSupabase();
-  if (!sb) return { ok: false, message: '커뮤니티는 로그인 서버 설정이 있어야 사용할 수 있습니다.', needsSetup: true };
+  if (!sb) return { ok: false, message: '커뮤니티는 로그인이 필요합니다.', needsSetup: true };
   const { error } = await sb.from('community_posts').delete().eq('id', id);
   if (error) return { ok: false, message: '내가 쓴 글만 삭제할 수 있습니다.' };
   return { ok: true, data: null };
@@ -299,7 +299,7 @@ export async function deletePost(id: string): Promise<CommunityResult<null>> {
 /** 내 답글 삭제 */
 export async function deleteReply(id: string): Promise<CommunityResult<null>> {
   const sb = getSupabase();
-  if (!sb) return { ok: false, message: '커뮤니티는 로그인 서버 설정이 있어야 사용할 수 있습니다.', needsSetup: true };
+  if (!sb) return { ok: false, message: '커뮤니티는 로그인이 필요합니다.', needsSetup: true };
   const { error } = await sb.from('community_replies').delete().eq('id', id);
   if (error) return { ok: false, message: '내가 쓴 답글만 삭제할 수 있습니다.' };
   return { ok: true, data: null };
@@ -327,7 +327,7 @@ type RawNotification = {
 /** 토론장 알림 목록 (최근 30건). 서버 준비가 없으면 ok:false. */
 export async function listNotifications(): Promise<CommunityResult<CommunityNotification[]>> {
   const sb = getSupabase();
-  if (!sb) return { ok: false, message: '커뮤니티는 로그인 서버 설정이 있어야 사용할 수 있습니다.', needsSetup: true };
+  if (!sb) return { ok: false, message: '커뮤니티는 로그인이 필요합니다.', needsSetup: true };
   const { data, error } = await sb.from('notifications').select('*').order('created_at', { ascending: false }).limit(30);
   if (error) return { ok: false, message: error.message, needsSetup: /does not exist|schema cache|42P01/i.test(error.message ?? '') };
   return {
