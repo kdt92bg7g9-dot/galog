@@ -1,4 +1,9 @@
-## v2.24.0 — 2026-11-07
+## v2.24.1 — 2026-11-07
+
+- [수정] Netlify 배포 실패 조치(`next: not found`, exit 127) — scripts/build-datasmith-asset.sh 가 소스 폴더가 있을 때 의존성 설치 없이 바로 next build를 실행하던 문제. Netlify 환경에서는 항상 npm ci로 lockfile 기반 새로 설치하고, 로컬에서는 node_modules 가 없을 때만 설치하도록 변경. 빌드에 NODE_OPTIONS=--max-old-space-size=3072 적용(로컬 검증 빌드와 동일 조건).
+- [비고] 사이트 내용 자체는 v2.24.0과 동일 — 이번 패치는 배포 파이프라인(빌드 스크립트)뿐.
+
+## v2.24.0 — 2026-11-07## v2.24.0 — 2026-11-07
 
 - [변경] 공식 문의·접수 이메일을 admin@datasmith.co.kr로 통일 — 개인정보 처리방침(요청 접수·보호책임자 문의), 이용약관(분쟁·문의), 멤버십 코드 안내의 "관리팀에 문의하기" 링크, 계정 페이지 안내, DATASMITH Asset 앱 푸터 문의 링크(소스+빌드 결과물 동시 적용)의 화면 표시·mailto 링크 전부 교체.
 - [보존] 기존 계정(itsgibum@gmail.com)의 super_admin 권한·역할·소유 데이터는 전혀 변경하지 않았습니다. SQL 내 itsgibum@gmail.com은 슈퍼관리자 시드(971)와 RLS/함수의 관리자 계정 검증에 쓰이는 식별자라 그대로 유지(41건 불변 확인) — Supabase Auth 로그인 이메일·사용자 ID·권한 이력 무변경. SMTP 발신 계정(SMTP_USER 환경변수)도 문의 주소가 아닌 발송 인증 계정이므로 건드리지 않았습니다. CV 알림 수신용 운영 메일함(livera.project.notifications@gmail.com)은 문의 주소가 아니라 알림 수신 경로라 유지했습니다.

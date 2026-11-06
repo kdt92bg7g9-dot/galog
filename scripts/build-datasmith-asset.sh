@@ -8,7 +8,13 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 # (배포 패키지에는 빌드 결과물만 포함됩니다 — Netlify에서도 이 경우 빌드를 건너뜁니다)
 if [ -d "$ROOT/datasmith-asset-src" ]; then
   cd "$ROOT/datasmith-asset-src"
-  NEXT_PUBLIC_BASE_PATH=/datasmith-asset npm run build
+  # Netlify 등 CI 환경에서는 lockfile 기반으로 항상 새로 설치하고,
+  # 로컬에서는 node_modules 가 없을 때만 설치합니다. (next: not found, exit 127 방지)
+  if [ -n "$NETLIFY" ] || [ ! -d node_modules ]; then
+    echo "[설치] datasmith-asset-src 의존성 설치(npm ci)..."
+    npm ci --no-audit --no-fund
+  fi
+  NODE_OPTIONS=--max-old-space-size=3072 NEXT_PUBLIC_BASE_PATH=/datasmith-asset npm run build
   rm -rf "$ROOT/datasmith-asset"
   cp -r out "$ROOT/datasmith-asset"
   echo "[OK] datasmith-asset 소스 빌드 완료"
