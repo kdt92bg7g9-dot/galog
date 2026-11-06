@@ -136,3 +136,6 @@ html[data-theme="light"] .os-panel{background:rgba(10,10,11,.4)}
 /* --- v2.7.0: 위젯 편집(편집 완료) 상태 · 모바일에서 버튼 터치 영역 확보 --- */
 #os-wedit.on{border-color:var(--os-accent,#E3C98F);color:var(--os-accent,#E3C98F)}
 @media (max-width:560px){#os-wadd,#os-wedit{flex:1 1 auto;min-height:40px}}
+
+/* v2.28.2: 상단바 우측 빈칸 제거 — 버튼 그룹을 오른쪽 끝에 붙임 */
+#os-bar-right-gap-fix{}#os-bar>*:last-child{margin-right:0!important}#os-bar .os-ic:last-of-type{margin-right:0!important}

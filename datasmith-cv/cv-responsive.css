@@ -1,4 +1,4 @@
-/* DATASMITH CV 반응형 개선 레이어 (v2.28.1) — 기존 디자인 시스템(내비·서클·페이퍼 톤)을 유지하며 얹는 보정 레이어
+/* DATASMITH CV 반응형 개선 레이어 (v2.28.2) — 기존 디자인 시스템(내비·서클·페이퍼 톤)을 유지하며 얹는 보정 레이어
    · v2.28.1: 관리(편집) 화면의 좌측 내비(.admin .side)도 동일한 드로어로 통일 — 상단바 아래 펼치기
      토글(.side__toggle) 스트립은 767px 이하에서 제거. CV 전 화면(열람·관리)에서 Asset·Pet과 같은 단일 메뉴.
    · v2.28.0: 모바일 메뉴를 Asset 방식(공통 상단바 햄버거 + 왼쪽 슬라이드 드로어, 767px 경계)으로 통일.
@@ -74,6 +74,14 @@ html,body{max-width:100%;overflow-x:hidden}
   .btn{height:46px;min-width:0}
   .btn--sm{height:42px}
   .doc,.main{padding-left:10px!important;padding-right:10px!important}
+  /* ── v2.28.2: 목록 행 세로 쌓임 — 항목명(위)→부가정보(아래) 순, 말줄임 없이 전체 표시 ── */
+  .itemrow{flex-direction:column;align-items:stretch;gap:6px;padding:12px 0}
+  .itemrow__t{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;font-size:14px;line-height:1.6}
+  .itemrow__s{white-space:normal;overflow-wrap:anywhere}
+  .itemrow .btn,.itemrow .iconbtn{flex:none}
+  .pill{white-space:normal;overflow-wrap:anywhere}
+  .admin .panel td,.admin .panel th{white-space:normal}
+  .seccard__title{overflow-wrap:anywhere}
 }
 /* PC: 콘텐츠 최대 폭 + 중앙 정렬 (기존 유지) */
 @media (min-width:1024px){
