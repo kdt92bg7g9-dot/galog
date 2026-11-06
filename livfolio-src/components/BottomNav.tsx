@@ -1,11 +1,12 @@
 'use client';
 
 // 왼쪽 세로 메뉴.
-// v2.7.2: 메뉴를 기능 중심 그룹(대시보드 / 자산 / 분석 / 소통 / 설정)으로 재구성했습니다.
-//   - 데스크톱(768px 이상): 섹션 라벨 + 아이콘 + 메뉴명 (폭 184px, 폭은 globals.css 의 body padding-left 가 관리)
-//   - 모바일(768px 미만): 아이콘 전용 56px 유지 — 화면을 침범하지 않게
-//   - 「LIVERA로 돌아가기」는 공통 상단 바(LIVERA Header)의 로고가 담당하므로 메뉴에서 제거했습니다.
-//   - 메뉴는 실제 존재하는 라우트만 연결합니다 (/, /assets/, /assets/new/, /metrics/, /disposals/, /community/, /shared/, /settings/).
+// v2.8.0: 메뉴를 사용 목적 그룹(Overview / Assets / Insight / Community / System)으로 정리하고,
+//   알림을 메뉴에서 분리해 공통 상단 바(#livera-cbar)의 벨로 옮겼습니다.
+//   - 데스크톱(768px 이상): 섹션 라벨 + 아이콘 + 메뉴명 (폭 184px, 여백은 globals.css 의 body padding-left 가 관리)
+//   - 모바일(768px 미만): 공통 상단 바의 햄버거(#cb-menu)로 여는 그룹형 드로어. 본문은 전체 폭을 사용합니다.
+//   - 「LIVERA로 돌아가기」는 공통 상단 바의 로고가 담당하므로 메뉴에 없습니다.
+//   - 메뉴는 실제 존재하는 라우트만 연결합니다 (/, /assets/, /assets/new/, /metrics/, /reports/, /disposals/, /community/, /shared/, /settings/).
 //   - 파일 이름은 그대로 BottomNav 입니다(다른 화면에서 부르는 이름을 바꾸지 않으려고).
 import { Fragment, useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -23,21 +24,28 @@ type Group = { label: string; items: Tab[] };
 // 실제 구현된 페이지만 메뉴로 연결합니다 (존재하지 않는 기능을 만들지 않습니다).
 const GROUPS: Group[] = [
   {
-    label: '자산',
+    label: 'Overview',
+    items: [
+      { href: '/', label: '대시보드', path: 'M3 10.5 10 4l7 6.5V17a1 1 0 0 1-1 1h-4v-5H8v5H4a1 1 0 0 1-1-1z' },
+    ],
+  },
+  {
+    label: 'Assets',
     items: [
       { href: '/assets/', label: '자산 목록', path: 'M3 7.5 10 4l7 3.5v5L10 16l-7-3.5zM3 7.5 10 11l7-3.5M10 11v5' },
       { href: '/assets/new/', label: '자산 등록', path: 'M10 5.5v9M5.5 10h9' },
     ],
   },
   {
-    label: '분석',
+    label: 'Insight',
     items: [
       { href: '/metrics/', label: '가치·비용 분석', path: 'M4 16v-6m6 6V4m6 12v-4' },
+      { href: '/reports/', label: '처분 리포트', path: 'M5.5 3.5H11l4 4v9a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5v-12a.5.5 0 0 1 .5-.5zM11 3.5V7h4M7.5 10.5h5M7.5 13h5' },
       { href: '/disposals/', label: '처분 관리', path: 'M4 7h9M10 4l3 3-3 3M16 13H7M10 10l-3 3 3 3' },
     ],
   },
   {
-    label: '소통',
+    label: 'Community',
     items: [
       { href: '/community/', label: '커뮤니티', path: 'M16 5.5v5a1.5 1.5 0 0 1-1.5 1.5H9l-3.2 3v-3H5.5A1.5 1.5 0 0 1 4 10.5v-5A1.5 1.5 0 0 1 5.5 4h9a1.5 1.5 0 0 1 1.5 1.5z' },
       { href: '/shared/', label: '함께 관리', path: 'M13 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM3.5 17a5 5 0 0 1 10 0M15.5 6.2a2.5 2.5 0 0 1 0 4.9M16.5 17a4.6 4.6 0 0 0-2.3-3.6' },
@@ -47,10 +55,28 @@ const GROUPS: Group[] = [
 
 export default function BottomNav() {
   const pathname = usePathname();
-  // 알림은 로그인한 계정에만 쌓입니다. 로그인 전에는 벨을 그리지 않습니다.
+  // 알림은 로그인한 계정에만 쌓입니다. 로그인 전에는 벨 연결을 만들지 않습니다.
   const [uid, setUid] = useState<string | null>(null);
+  // 모바일 드로어 열림 상태 — 공통 상단 바의 햄버거(#cb-menu)가 livera:drawer-toggle 이벤트로 토글합니다.
+  const [drawer, setDrawer] = useState(false);
   useEffect(() => {
     setUid(currentScope());
+  }, []);
+  useEffect(() => {
+    const toggle = () => setDrawer((v) => !v);
+    document.addEventListener('livera:drawer-toggle', toggle);
+    return () => document.removeEventListener('livera:drawer-toggle', toggle);
+  }, []);
+  // 화면 이동 시에는 드로어를 닫습니다.
+  useEffect(() => {
+    setDrawer(false);
+  }, [pathname]);
+  // 드로어가 실제로 존재하는 화면에서만 햄버거를 표시합니다(로그인 화면 등에서는 숨김).
+  useEffect(() => {
+    document.documentElement.setAttribute('data-livera-drawer', '1');
+    return () => {
+      document.documentElement.removeAttribute('data-livera-drawer');
+    };
   }, []);
   const isActive = (href: string) => {
     const base = href.replace(/\/$/, '');
@@ -77,75 +103,85 @@ export default function BottomNav() {
     </svg>
   );
   return (
-    <nav
-      aria-label="주요 메뉴"
-      className="fixed bottom-0 left-0 top-0 z-20 flex w-[56px] flex-col border-r border-slate-200 bg-white md:w-[184px]"
-      style={{
-        // 공통 LIVERA 상단 바 아래에서 시작합니다 (아이폰 상태 표시줄 포함).
-        paddingTop: 'calc(var(--livera-cbar-h, 44px) + env(safe-area-inset-top))',
-        paddingBottom: 'env(safe-area-inset-bottom)',
-      }}
-    >
-      {/* 최상단: 리브폴리오 로고 (누르면 홈) */}
-      <Link
-        href="/"
-        aria-label="홈으로"
-        className="flex h-[60px] shrink-0 flex-col items-center justify-center gap-[3px] border-b border-slate-200 md:h-[64px] md:flex-row md:gap-[9px] md:px-4"
-      >
-        <span
-          aria-hidden
-          className="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-[7px] bg-[#0C1E36]"
-        >
-          <span className="num text-[13px] font-extrabold leading-none text-white">L</span>
-        </span>
-        <span className="hidden text-[11.5px] font-extrabold tracking-[-0.01em] text-slate-800 md:block">LIVFOLIO</span>
-        <span className="text-[7.5px] font-bold leading-none tracking-[-0.02em] text-slate-600 md:hidden">LIVFOLIO</span>
-      </Link>
-
-      {uid ? (
-        <div className="flex shrink-0 items-center justify-center py-1 md:justify-start md:px-3">
-          <NotificationBell uid={uid} />
-        </div>
+    <>
+      {drawer ? (
+        <div aria-hidden className="fixed inset-0 z-30 bg-black/40 md:hidden" onClick={() => setDrawer(false)} />
       ) : null}
-
-      <ul className="flex flex-1 flex-col overflow-y-auto py-1">
-        <li className="shrink-0">
-          <Link href="/" aria-current={isActive('/') ? 'page' : undefined} className={itemClass(isActive('/'))}>
-            {icon({ href: '/', label: '', path: 'M3 10.5 10 4l7 6.5V17a1 1 0 0 1-1 1h-4v-5H8v5H4a1 1 0 0 1-1-1z' }, isActive('/'))}
-            <span className={labelClass(isActive('/'))}>대시보드</span>
-          </Link>
-        </li>
-        {GROUPS.map((group) => (
-          <Fragment key={group.label}>
-            <li aria-hidden className="hidden px-4 pb-[2px] pt-3 md:block">
-              <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">{group.label}</span>
-            </li>
-            {group.items.map((tab) => {
-              const active = isActive(tab.href);
-              return (
-                <li key={tab.href} className="shrink-0">
-                  <Link href={tab.href} aria-current={active ? 'page' : undefined} className={itemClass(active)}>
-                    {icon(tab, active)}
-                    <span className={labelClass(active)}>{tab.label}</span>
-                  </Link>
-                </li>
-              );
-            })}
-          </Fragment>
-        ))}
-      </ul>
-
-      {/* 맨 아래 고정: 설정 — 실제 존재하는 데이터 관리·백업 기능 화면 */}
-      <div className="shrink-0 border-t border-slate-100">
+      <nav
+        aria-label="주요 메뉴"
+        className={`fixed bottom-0 left-0 top-0 z-40 flex w-[min(82vw,300px)] flex-col border-r border-slate-200 bg-white transition-transform duration-200 md:w-[184px] md:translate-x-0 md:shadow-none md:transition-none ${
+          drawer ? 'translate-x-0 shadow-[0_0_40px_rgba(12,30,54,0.25)]' : '-translate-x-full'
+        }`}
+        style={{
+          // 공통 LIVERA 상단 바 아래에서 시작합니다 (아이폰 상태 표시줄 포함).
+          paddingTop: 'calc(var(--livera-cbar-h, 44px) + env(safe-area-inset-top))',
+          paddingBottom: 'env(safe-area-inset-bottom)',
+        }}
+      >
+        {/* 최상단: 리브폴리오 심볼 + 로고 (누르면 홈) */}
         <Link
-          href="/settings/"
-          aria-current={isActive('/settings/') ? 'page' : undefined}
-          className={itemClass(isActive('/settings/'))}
+          href="/"
+          aria-label="LIVFOLIO 홈으로"
+          className="flex h-[60px] shrink-0 items-center justify-center gap-[9px] border-b border-slate-200 px-3 md:h-auto md:flex-col md:gap-[6px] md:py-[10px]"
         >
-          {icon({ href: '/settings/', label: '설정', path: GEAR_PATH }, isActive('/settings/'))}
-          <span className={labelClass(isActive('/settings/'))}>설정</span>
+          <span className="flex items-center gap-[9px]">
+            <span
+              aria-hidden
+              className="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-[7px] bg-[#0C1E36]"
+            >
+              {/* 심볼: 세로 축 위에 항목이 한 줄씩 쌓이는 기록 — 기록·소유·축적 */}
+              <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden>
+                <path d="M5 3.5v13" stroke="#F4F3EF" strokeWidth="1.75" strokeLinecap="round" />
+                <path d="M8.5 6.5H15M8.5 10H15M8.5 13.5H12" stroke="#F4F3EF" strokeWidth="1.75" strokeLinecap="round" />
+              </svg>
+            </span>
+            <span className="text-[11.5px] font-extrabold tracking-[-0.01em] text-slate-800">LIVFOLIO</span>
+          </span>
+          <span className="hidden text-[8px] font-bold uppercase leading-none tracking-[0.14em] text-slate-400 md:block">
+            Personal Asset Record
+          </span>
         </Link>
-      </div>
-    </nav>
+
+        {/* 알림은 사이드바 메뉴가 아니라 공통 상단 바의 벨이 담당합니다.
+            이 컴포넌트는 벨 클릭을 가로채 알림 센터를 열고, 여기에는 아무것도 그리지 않습니다. */}
+        {uid ? <NotificationBell uid={uid} /> : null}
+
+        <ul className="flex flex-1 flex-col overflow-y-auto py-1">
+          {GROUPS.map((group) => (
+            <Fragment key={group.label}>
+              <li aria-hidden className="hidden px-4 pb-[2px] pt-3 md:block">
+                <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">{group.label}</span>
+              </li>
+              {group.items.map((tab) => {
+                const active = isActive(tab.href);
+                return (
+                  <li key={tab.href} className="shrink-0">
+                    <Link href={tab.href} aria-current={active ? 'page' : undefined} className={itemClass(active)}>
+                      {icon(tab, active)}
+                      <span className={labelClass(active)}>{tab.label}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </Fragment>
+          ))}
+        </ul>
+
+        {/* 맨 아래 고정: System — 설정 (실제 존재하는 데이터 관리·백업 기능 화면) */}
+        <div className="shrink-0 border-t border-slate-100">
+          <p aria-hidden className="hidden px-4 pb-[2px] pt-3 md:block">
+            <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">System</span>
+          </p>
+          <Link
+            href="/settings/"
+            aria-current={isActive('/settings/') ? 'page' : undefined}
+            className={itemClass(isActive('/settings/'))}
+          >
+            {icon({ href: '/settings/', label: '설정', path: GEAR_PATH }, isActive('/settings/'))}
+            <span className={labelClass(isActive('/settings/'))}>설정</span>
+          </Link>
+        </div>
+      </nav>
+    </>
   );
 }

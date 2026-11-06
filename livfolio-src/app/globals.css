@@ -431,7 +431,9 @@ h4 {
 }
 .btn-mini-ghost:disabled { opacity: 0.55; }
 
-/* v2.3.0: 공통 Layout 이 Sidebar 폭을 한 곳에서 관리 — 페이지별 임의 보정(margin-left:280px 등) 금지.
-   왼쪽 고정 메뉴(56px 아이콘 / 768px 이상 184px 라벨 메뉴)만큼 본문을 밀어냅니다. */
-@media (min-width: 768px) { body { padding-left: 184px; } }
-@media (max-width: 767px) { body { padding-left: 56px; } }
+/* v2.5.0: 공통 Header(화면 전체 폭 상단 바) 아래에서 Sidebar/본문이 시작되는 구조.
+   본문 왼쪽 여백을 --livera-body-pad 로 내어 global-nav.js 의 #livera-cbar 가 이를 상쇄해
+   화면 전체 폭으로 렌더합니다. 모바일(767px 이하)은 좌측 56px 아이콘 바 대신
+   상단 바 햄버거(#cb-menu) 드로어를 사용하므로 여백이 없습니다. */
+:root { --livera-body-pad: 0px; }
+@media (min-width: 768px) { body { --livera-body-pad: 184px; padding-left: 184px; } }

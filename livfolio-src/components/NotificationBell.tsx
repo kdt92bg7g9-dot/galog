@@ -1,7 +1,12 @@
 'use client';
 
 // =====================================================================
-// 알림 벨 (v2.5.0)
+// 알림 센터 (v2.6.0)
+//
+// v2.6.0: 트리거가 사이드바 안의 버튼에서 공통 상단 바(#livera-cbar)의 알림 벨로 바뀌었습니다.
+//   이 컴포넌트는 열려 있지 않으면 아무것도 그리지 않고, 공통 바의 벨 클릭을 가로채
+//   아래 알림 패널(알림 센터)을 엽니다. 공통 바는 global-nav.js 가 주입/복원하므로
+//   벨 클릭은 document 캡처 위임으로 받습니다(노드가 갱신되어도 동작).
 //
 // 두 종류의 알림을 한 곳에서 보여 줍니다.
 //  1) 토론장 알림 — 다른 사용자가 새 글을 올리면 로그인 서버에서 도착합니다.
@@ -65,10 +70,38 @@ export default function NotificationBell({ uid }: { uid: string }) {
   const serverUnread = server.filter((n) => !n.read).length;
   const unread = unreadCount(items) + serverUnread;
 
-  function openSheet() {
-    setOpen(true);
-    refresh();
-  }
+  // 공통 상단 바의 알림 벨(#cb-bell) 클릭을 가로채 이 알림 센터를 엽니다.
+  // 기본 동작(LIVERA OS 홈의 알림 패널로 이동)은 JS 가 망가진 경우의 폴백으로 남겨둡니다.
+  useEffect(() => {
+    if (!uid) return;
+    const onDocClick = (e: MouseEvent) => {
+      const t = e.target as Element | null;
+      if (t && typeof t.closest === 'function' && t.closest('#cb-bell')) {
+        e.preventDefault();
+        e.stopPropagation();
+        setOpen(true);
+        refresh();
+      }
+    };
+    document.addEventListener('click', onDocClick, true);
+    return () => document.removeEventListener('click', onDocClick, true);
+  }, [uid, refresh]);
+
+  // 벨 배지 — LIVERA 공통 알림 수(global-nav 폴링 값)와 LIVFOLIO 알림 수를 합쳐 표시합니다.
+  // 컴포넌트가 내려가면 플래그를 해제해 공통 폴링이 배지를 다시 관리합니다.
+  useEffect(() => {
+    const w = window as unknown as { __liveraCbBadgeOverride?: boolean; __liveraCommonUnread?: number };
+    w.__liveraCbBadgeOverride = true;
+    const total = unread + (w.__liveraCommonUnread || 0);
+    const badge = document.getElementById('cb-unread');
+    if (badge) {
+      badge.hidden = total <= 0;
+      badge.textContent = total > 99 ? '99+' : String(total);
+    }
+    return () => {
+      w.__liveraCbBadgeOverride = false;
+    };
+  }, [unread]);
 
   function goLocal(notice: Notice) {
     markNoticeRead(notice.id);
@@ -90,153 +123,127 @@ export default function NotificationBell({ uid }: { uid: string }) {
     refresh();
   }
 
+  if (!open) return null;
+
   return (
-    <>
-      <button
-        type="button"
-        onClick={openSheet}
-        aria-label={unread > 0 ? `알림 ${unread}개 읽지 않음` : '알림'}
-        className={`relative flex h-full min-h-[52px] w-full flex-col items-center justify-center gap-[4px] ${
-          unread > 0 ? 'bg-[#FFF8E1]' : ''
-        }`}
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/30 sm:items-center" role="dialog" aria-modal="true" aria-label="알림">
+      <button type="button" aria-label="닫기" onClick={() => setOpen(false)} className="absolute inset-0 cursor-default" />
+      <div
+        className="relative max-h-[78vh] w-full max-w-xl overflow-y-auto rounded-t-[14px] border border-slate-200 bg-white px-4 pb-4 sm:rounded-[14px] sm:mx-4"
+        style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 16px)' }}
       >
-        <span className="relative">
-          <svg width="19" height="19" viewBox="0 0 20 20" fill="none" aria-hidden>
-            <path
-              d="M5.5 8.2a4.5 4.5 0 0 1 9 0v2.4l1.2 2.1H4.3l1.2-2.1zM8 14.6a2 2 0 0 0 4 0"
-              stroke={unread > 0 ? '#0C1E36' : '#94A0AE'}
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-          {unread > 0 ? (
-            <span
-              aria-hidden
-              className="num absolute -right-[7px] -top-[5px] flex h-[14px] min-w-[14px] items-center justify-center rounded-full bg-[#C2410C] px-[3px] text-[8.5px] font-bold leading-none text-white"
-            >
-              {unread > 9 ? '9+' : unread}
-            </span>
-          ) : null}
-        </span>
-        <span className={`text-[9.5px] leading-none ${unread > 0 ? 'font-bold text-[#0C1E36]' : 'font-semibold text-slate-400'}`}>
-          알림
-        </span>
-      </button>
-
-      {open ? (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/30 sm:items-center" role="dialog" aria-modal="true" aria-label="알림">
-          <button type="button" aria-label="닫기" onClick={() => setOpen(false)} className="absolute inset-0 cursor-default" />
-          <div
-            className="relative max-h-[78vh] w-full max-w-xl overflow-y-auto rounded-t-[14px] border border-slate-200 bg-white px-4 pb-4 sm:rounded-[14px] sm:mx-4"
-            style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 16px)' }}
-          >
-            <div className="sticky top-0 -mx-4 flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3">
-              <div className="flex items-baseline gap-2">
-                <h2 className="h-sec">알림</h2>
-                <span className="num text-[11px] text-slate-500">안 읽음 {unread}개</span>
-              </div>
-              <button type="button" onClick={() => setOpen(false)} className="btn-mini-ghost">
-                닫기
-              </button>
-            </div>
-
-            {items.length === 0 && server.length === 0 ? (
-              <p className="sub-2 py-6 text-center leading-5">
-                아직 알림이 없습니다. 자산을 등록하거나 처분을 마치면, 토론장에 새 글이 올라오면 여기에 표시됩니다.
-              </p>
-            ) : null}
-
-            {/* ── 토론장 알림 (서버) ── */}
-            {server.length > 0 ? (
-              <div className="mt-1">
-                <p className="mt-2 px-1 text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">토론장</p>
-                <ul>
-                  {server.map((n) => (
-                    <li key={`s_${n.id}`} className="border-b border-slate-100 last:border-b-0">
-                      <button type="button" onClick={() => void goServer(n)} className="flex w-full items-start gap-2 py-2.5 text-left">
-                        <span
-                          aria-hidden
-                          className={`mt-[6px] h-[6px] w-[6px] shrink-0 rounded-full ${n.read ? 'bg-slate-200' : 'bg-[#C2410C]'}`}
-                        />
-                        <span className="min-w-0 flex-1">
-                          <span className="flex items-baseline gap-1.5">
-                            <span className="chip shrink-0">커뮤니티</span>
-                            <span className={`min-w-0 flex-1 truncate text-[13px] ${n.read ? 'font-medium text-slate-500' : 'font-bold text-slate-800'}`}>
-                              {n.title}
-                            </span>
-                          </span>
-                          {n.body ? <span className="mt-[2px] block truncate text-[11.5px] text-slate-500">{n.body}</span> : null}
-                          <span className="num mt-[2px] block text-[10.5px] text-slate-400">{timeAgo(n.createdAt)}</span>
-                        </span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
-
-            {/* ── 이 기기 알림 ── */}
-            {items.length > 0 ? (
-              <div className="mt-1">
-                <p className="mt-2 px-1 text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">이 기기 기록</p>
-                <ul>
-                  {items.map((n) => (
-                    <li key={n.id} className="border-b border-slate-100 last:border-b-0">
-                      <button
-                        type="button"
-                        onClick={() => goLocal(n)}
-                        className="flex w-full items-start gap-2 py-2.5 text-left"
-                      >
-                        <span
-                          aria-hidden
-                          className={`mt-[6px] h-[6px] w-[6px] shrink-0 rounded-full ${n.read ? 'bg-slate-200' : 'bg-[#C2410C]'}`}
-                        />
-                        <span className="min-w-0 flex-1">
-                          <span className="flex items-baseline gap-1.5">
-                            <span className="chip shrink-0">{NOTICE_TYPE_LABEL[n.type]}</span>
-                            <span className={`min-w-0 flex-1 truncate text-[13px] ${n.read ? 'font-medium text-slate-500' : 'font-bold text-slate-800'}`}>
-                              {n.title}
-                            </span>
-                          </span>
-                          {n.detail ? <span className="mt-[2px] block truncate text-[11.5px] text-slate-500">{n.detail}</span> : null}
-                          <span className="num mt-[2px] block text-[10.5px] text-slate-400">{timeAgo(n.createdAt)}</span>
-                        </span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
-
-            <div className="mt-3 flex gap-1.5">
-              <button
-                type="button"
-                onClick={() => void readAll()}
-                disabled={unread === 0}
-                className="btn-mini-ghost flex-1"
-              >
-                모두 읽음
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  clearNotices();
-                  refresh();
-                }}
-                disabled={items.length === 0}
-                className="btn-mini-ghost flex-1"
-              >
-                기기 알림 삭제
-              </button>
-            </div>
-
-            <p className="sub-2 mt-2 leading-4">
-              토론장 알림은 계정에 저장되어 기기와 관계없이 도착합니다. 이 기기 기록은 이 기기의 사용자 계정에만 저장됩니다.
-            </p>
+        <div className="sticky top-0 -mx-4 flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3">
+          <div className="flex items-baseline gap-2">
+            <h2 className="h-sec">알림</h2>
+            <span className="num text-[11px] text-slate-500">안 읽음 {unread}개</span>
           </div>
+          <button type="button" onClick={() => setOpen(false)} className="btn-mini-ghost">
+            닫기
+          </button>
         </div>
-      ) : null}
-    </>
+
+        {items.length === 0 && server.length === 0 ? (
+          <p className="sub-2 py-6 text-center leading-5">
+            아직 알림이 없습니다. 자산을 등록하거나 처분을 마치면, 토론장에 새 글이 올라오면 여기에 표시됩니다.
+          </p>
+        ) : null}
+
+        {/* ── 토론장 알림 (서버) ── */}
+        {server.length > 0 ? (
+          <div className="mt-1">
+            <p className="mt-2 px-1 text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">토론장</p>
+            <ul>
+              {server.map((n) => (
+                <li key={`s_${n.id}`} className="border-b border-slate-100 last:border-b-0">
+                  <button type="button" onClick={() => void goServer(n)} className="flex w-full items-start gap-2 py-2.5 text-left">
+                    <span
+                      aria-hidden
+                      className={`mt-[6px] h-[6px] w-[6px] shrink-0 rounded-full ${n.read ? 'bg-slate-200' : 'bg-[#C2410C]'}`}
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-baseline gap-1.5">
+                        <span className="chip shrink-0">커뮤니티</span>
+                        <span className={`min-w-0 flex-1 truncate text-[13px] ${n.read ? 'font-medium text-slate-500' : 'font-bold text-slate-800'}`}>
+                          {n.title}
+                        </span>
+                      </span>
+                      {n.body ? <span className="mt-[2px] block truncate text-[11.5px] text-slate-500">{n.body}</span> : null}
+                      <span className="num mt-[2px] block text-[10.5px] text-slate-400">{timeAgo(n.createdAt)}</span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+
+        {/* ── 이 기기 알림 ── */}
+        {items.length > 0 ? (
+          <div className="mt-1">
+            <p className="mt-2 px-1 text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">이 기기 기록</p>
+            <ul>
+              {items.map((n) => (
+                <li key={n.id} className="border-b border-slate-100 last:border-b-0">
+                  <button
+                    type="button"
+                    onClick={() => goLocal(n)}
+                    className="flex w-full items-start gap-2 py-2.5 text-left"
+                  >
+                    <span
+                      aria-hidden
+                      className={`mt-[6px] h-[6px] w-[6px] shrink-0 rounded-full ${n.read ? 'bg-slate-200' : 'bg-[#C2410C]'}`}
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-baseline gap-1.5">
+                        <span className="chip shrink-0">{NOTICE_TYPE_LABEL[n.type]}</span>
+                        <span className={`min-w-0 flex-1 truncate text-[13px] ${n.read ? 'font-medium text-slate-500' : 'font-bold text-slate-800'}`}>
+                          {n.title}
+                        </span>
+                      </span>
+                      {n.detail ? <span className="mt-[2px] block truncate text-[11.5px] text-slate-500">{n.detail}</span> : null}
+                      <span className="num mt-[2px] block text-[10.5px] text-slate-400">{timeAgo(n.createdAt)}</span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+
+        <div className="mt-3 flex gap-1.5">
+          <button
+            type="button"
+            onClick={() => void readAll()}
+            disabled={unread === 0}
+            className="btn-mini-ghost flex-1"
+          >
+            모두 읽음
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              clearNotices();
+              refresh();
+            }}
+            disabled={items.length === 0}
+            className="btn-mini-ghost flex-1"
+          >
+            기기 알림 삭제
+          </button>
+        </div>
+
+        <a
+          href="/?panel=notif"
+          onClick={() => setOpen(false)}
+          className="btn-mini-ghost mt-1.5 flex w-full items-center justify-center"
+        >
+          전체 알림 보기 · LIVERA 알림 센터
+        </a>
+
+        <p className="sub-2 mt-2 leading-4">
+          토론장 알림은 계정에 저장되어 기기와 관계없이 도착합니다. 이 기기 기록은 이 기기의 사용자 계정에만 저장됩니다.
+        </p>
+      </div>
+    </div>
   );
 }

@@ -1,4 +1,7 @@
-/* LIVERA 공통 레이아웃 레이어 (v2.1.0)
+/* LIVERA 공통 레이아웃 레이어 (v2.5.0)
+   · v2.5.0: 공통 상단 바가 화면 전체 폭을 차지하도록 body 왼쪽 여백(--livera-body-pad)을 상쇄해 full-bleed 로 렌더하고,
+     좌측 메뉴 드로어가 있는 서비스(window.LIVERA_NAV_DRAWER=1)에는 모바일용 햄버거(#cb-menu)를 제공하며,
+     알림 배지에 서비스 자체 알림 수 병합(window.__liveraCbBadgeOverride)을 지원합니다.
    · 이 파일이 모든 페이지(계정·관리·로그인·정책·LIVFOLIO·MOAPET·RÉSUMÉ ARCHIVE·향후 신규 포함)에
      공통 상단 바(#livera-cbar)를 자동 주입합니다. LIVERA OS 홈만 자체 #os-bar 가 공통 바 역할을 하며
      이중 주입하지 않습니다(window.__LIVERA_NAV_NOBAR=1). 규격은 파일 말단 공통 상단 바 섹션 참고.
@@ -205,7 +208,10 @@ function __liveraMountCbar() {
   bar.id = 'livera-cbar';
   bar.setAttribute('role', 'navigation');
   bar.innerHTML =
-    '<a class="cb-brand" href="/">LIVERA <b>OS</b></a>'
+    (window.LIVERA_NAV_DRAWER
+      ? '<button type="button" class="cb-ic cb-menu" id="cb-menu" aria-label="메뉴 열기"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button>'
+      : '')
+    + '<a class="cb-brand" href="/">LIVERA <b>OS</b></a>'
     + '<span class="cb-loc" id="cb-loc"></span>'
     + '<span class="cb-sp"></span>'
     + '<a class="cb-ic" href="/?panel=notif" id="cb-bell" aria-label="알림 센터로 이동"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="cb-unread" id="cb-unread" hidden></span></a>'
@@ -214,7 +220,7 @@ function __liveraMountCbar() {
   var css = document.createElement('style');
   css.textContent = [
     'html{--livera-cbar-h:44px}',
-    '#livera-cbar{position:sticky;top:0;left:0;right:0;z-index:999;display:flex;align-items:center;gap:12px;height:calc(44px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 16px 0 16px;box-sizing:border-box;background:#0A0A0B;border-bottom:1px solid rgba(244,243,239,.14);color:#F4F3EF;font-family:' + FONT + '}',
+    '#livera-cbar{position:sticky;top:0;left:0;right:0;z-index:999;display:flex;align-items:center;gap:12px;height:calc(44px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 16px 0 16px;box-sizing:border-box;margin-left:calc(-1 * var(--livera-body-pad, 0px));width:calc(100% + var(--livera-body-pad, 0px));background:#0A0A0B;border-bottom:1px solid rgba(244,243,239,.14);color:#F4F3EF;font-family:' + FONT + '}',
     'body.livera-has-banner #livera-cbar{top:var(--livera-banner-h,0px)}',
     '#livera-cbar .cb-brand{font-weight:700;font-size:12.5px;letter-spacing:.14em;color:#F4F3EF;text-decoration:none;white-space:nowrap}',
     '#livera-cbar .cb-brand b{color:#E3C98F}',
@@ -223,18 +229,32 @@ function __liveraMountCbar() {
     '#livera-cbar .cb-ic{position:relative;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:none;background:none;color:rgba(244,243,239,.85);cursor:pointer;text-decoration:none}',
     '#livera-cbar .cb-ic:hover{color:#fff}',
     '#livera-cbar .cb-unread{position:absolute;top:1px;right:0;min-width:14px;height:14px;padding:0 3px;box-sizing:border-box;border-radius:7px;background:#E3C98F;color:#0A0A0B;font-size:9px;font-weight:700;line-height:14px;text-align:center}',
+    '#livera-cbar .cb-menu{display:none}',
+    '@media (max-width:767px){html[data-livera-drawer="1"] #livera-cbar .cb-menu{display:inline-flex}}',
     '@media (max-width:620px){#livera-cbar .cb-loc{display:none}}'
   ].join('\n');
   document.head.appendChild(css);
   document.body.insertBefore(bar, document.body.firstChild);
+  var menuBtn = bar.querySelector('#cb-menu');
+  if (menuBtn) menuBtn.addEventListener('click', function () { document.dispatchEvent(new CustomEvent('livera:drawer-toggle')); });
 
   var locEl = bar.querySelector('#cb-loc');
   function setLoc(t) { if (locEl && t) locEl.textContent = t; }
   setLoc(base);
   window.LIVERA_NAV = {
     setLoc: function (t) { setLoc(base + (t ? ' — ' + t : '')); },
+    /* 드로어 햄버거 — 플래그가 뒤늦게 설정된 경우를 위한 재주입 API */
+    enableDrawer: function () {
+      if (bar.querySelector('#cb-menu') || !window.LIVERA_NAV_DRAWER) return;
+      var b = document.createElement('button');
+      b.type = 'button'; b.id = 'cb-menu'; b.className = 'cb-ic cb-menu'; b.setAttribute('aria-label', '메뉴 열기');
+      b.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>';
+      b.addEventListener('click', function () { document.dispatchEvent(new CustomEvent('livera:drawer-toggle')); });
+      bar.insertBefore(b, bar.firstChild);
+    },
     refresh: null
   };
+  window.LIVERA_NAV.enableDrawer();
   // 현재 메뉴 추적 — 모아펫 좌측 메뉴 · 리쥬메 해시 · 그 외 페이지는 서비스명 유지
   if (path.indexOf('/moapet') === 0) {
     setInterval(function () {
@@ -261,11 +281,12 @@ function __liveraMountCbar() {
       var s = r && r.data && r.data.session;
       var out = bar.querySelector('#cb-out');
       if (out) out.hidden = !s;
-      if (!s) { var u = bar.querySelector('#cb-unread'); if (u) u.hidden = true; return; }
+      if (!s) { var u = bar.querySelector('#cb-unread'); if (u) u.hidden = true; window.__liveraCommonUnread = 0; return; }
       return sb2.rpc('my_unread_count').then(function (ru) {
         var n = (ru && ru.data) || 0;
+        window.__liveraCommonUnread = n;
         var u = bar.querySelector('#cb-unread');
-        if (u) { u.hidden = !n; u.textContent = n > 99 ? '99+' : n; }
+        if (u && !window.__liveraCbBadgeOverride) { u.hidden = !n; u.textContent = n > 99 ? '99+' : n; }
       });
     }).catch(function () {});
   }
