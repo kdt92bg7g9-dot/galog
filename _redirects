@@ -1,10 +1,10 @@
 # 통합 사이트 리다이렉트 (Netlify)
 # --- livfolio (하위 경로) ---
-/livfolio/login/ /livfolio/login/index.html 200!
-/livfolio/login /livfolio/login/index.html 200!
-/livfolio/reset/ /livfolio/reset/index.html 200!
-/livfolio/reset /livfolio/reset/index.html 200!
-/livfolio/auth-login/ /livfolio/auth-login.html 200!
-/livfolio/auth-login /livfolio/auth-login.html 200!
-# --- resume: 이력서 열람 슬라그(/resume/{코드}) 폴백 ---
-/resume/* /resume/index.html 200
+/datasmith-asset/login/ /datasmith-asset/login/index.html 200!
+/datasmith-asset/login /datasmith-asset/login/index.html 200!
+/datasmith-asset/reset/ /datasmith-asset/reset/index.html 200!
+/datasmith-asset/reset /datasmith-asset/reset/index.html 200!
+/datasmith-asset/auth-login/ /datasmith-asset/auth-login.html 200!
+/datasmith-asset/auth-login /datasmith-asset/auth-login.html 200!
+# --- resume: 이력서 열람 슬라그(/datasmith-cv/{코드}) 폴백 ---
+/datasmith-cv/* /datasmith-cv/index.html 200

@@ -1,3 +1,25 @@
+## v2.20.0 — 2026-11-07
+
+- [수정] 통합 JSON 백업(다운로드)이 `column "user_id" does not exist` 로 실패하던 문제의 근본 수정 — 먼저 라이브 DB 실측(PostgREST 컬럼 검증 45건)을 하고 백업 RPC를 실제 스키마 기반으로 재작성(sql/972-integrated-backup-schema-aware.sql). 모든 테이블에 user_id가 있다고 가정하던 로직 제거: 테이블별 사용자 연결 컬럼을 명시 설정으로 관리(owner_id/actor_id/author_id/from_user·to_user/pet_id 경유), 조회 전 pg_catalog로 테이블·컬럼 존재 선검증, FK 관계 추적(moapet.pet_state→pets.owner_id, livfolio.asset_transfers→from_user/to_user), 사용자 연결 불명 테이블(resume_archive.signup_requests — 라이브에서 owner_id 없음 확인, 방문자 요청 테이블)은 전체 노출 위험 때문에 제외 후 사유를 meta.warnings에 기록.
+- [백업 격리] 핵심 사용자 데이터(자산·거래·반려동물 기록·CV 본문 등) 조회 실패 시에만 백업을 중단하고 원인 표시, 부가 기록(로그·샘플·알림 등)은 실패 시 제외+경고 후 백업 파일 정상 생성. 기존 실패 테이블 명시·부분 파일 미생성 안전장치 유지.
+- [계정 페이지] 백업 성공 시 제외된 항목 요약을 함께 표시하고, 백업 파일명을 livera-backup-YYYYMMDD-HHmm.json 규칙으로 정비.
+- 기존 JSON 포맷(app: livera-integrated, version: 1)·복원 경로(import_all_my_data + import_os_data)·제외 정책(공지·권한·멤버십 데이터 미포함) 유지 — 기존 백업 파일로도 복원 가능.
+
+## v2.19.0 — 2026-11-07
+
+- 서비스 디렉토리명 변경 — livfolio→datasmith-asset, moapet→datasmith-pet, resume→datasmith-cv(빌드 워크스페이스→datasmith-asset-src, 빌드 스크립트 build-datasmith-asset.sh). 전체 참조 경로 동기 수정(네비게이션·서비스 게이트·manifest id/scope/start_url/아이콘·파비콘·_headers·_redirects·SQL 신규 알림 href), 구 URL은 netlify.toml에 301 리다이렉트 6규칙 추가로 기존 링크·설치 PWA·기존 알림 호환.
+- 내부 식별자 무변경 — DB 스키마(livfolio.* 스키마·테이블·컬럼), 알림 svc 값(livfolio/moapet/resume), 통합 백업 JSON 키·app 필드, MOAPET_* JS 네임스페이스, Dock 앱 key·즐겨찾기·최근 실행 저장 키 전부 유지(기존 데이터·설정 100% 호환).
+- [수정] 회원관리 페이지에서 시스템 권한(role) 관리 코드가 화면에 소스 텍스트로 그대로 노출되던 문제 수정 — </html> 태그 밖에 잘못 부착됐던 스크립트 블록을 본문 <script> 안으로 구조적으로 이동해 실제 실행되게 함. UI는 회원 검색 박스 바로 아래 같은 규격(.card)의 「시스템 권한」 박스(회원·현재 권한·권한 변경·저장 테이블, 모바일은 카드형)로 재구성 — super_admin 전용 표시, RPC(livera_my_role·admin_list_roles·livera_grant_role)·역할값(user/admin/super_admin)·성공/실패 문구 기존 그대로 유지.
+- [수정] 홈페이지 공지 관리 페이지 접근 제어를 DB role(livera_my_role) 기반 super_admin 전용으로 정리 — 권한 확인 RPC가 오류를 반환하면 차단 화면에 원인(오류 메시지·sql/970 확인 안내)을 표시. 계정 페이지의 「홈페이지 공지」 버튼은 super_admin에게만 노출되도록 게이트 분리(코드 관리·회원 관리는 기존 admin 게이트 유지).
+- [SQL 추가] sql/971-super-admin-bootstrap.sql — 최초 super_admin 부여·검증용 1회 실행 스크립트(마스터 미포함; 마스터 시드는 기존 정책대로 on conflict do nothing 유지).
+### 브랜드 문구 정리 · Dock 서비스 아이콘 교체
+- 로그인·계정 페이지의 슬로건 문구 제거 — 「Your life, your era.」·「ONE ACCOUNT — Datasmith Asset · Datasmith Pet · Datasmith CV」 라인 삭제(로그인 폼 하단 문구는 유지).
+- 계정 페이지 좌상단 브랜드 표기가 분리 마크업(LIVER+em+A)으로 남아 있던 것을 DATASMITH로 수정 — 브랜드 전환 감사 누락분(마크업 태그가 문자열 검색에 걸리지 않았던 케이스).
+- 홈 하단 Dock의 서비스 아이콘을 글자 이니셜에서 서비스 취지에 맞는 기호로 교체 — 자산(Datasmith Asset)=상승 막대 차트, 반려동물(Datasmith Pet)=발바닥, 이력서(Datasmith CV)=문서. 색상·크기 규격은 기존 .ic 타일 그대로(currentColor 상속, 알 수 없는 앱은 기존 이니셜 폴백).
+- 슬로건 교체 — LIVERA 뜻풀이 문구(LIVE + ERA — 삶의 시간…)는 브랜드명 변경으로 의미가 맞지 않아, 「DATASMITH — Craft Your Life with Data」로 교체. 로그인·계정 페이지의 슬로건 자리를 새 문구로 채움.
+- 브랜드 표기 대문자 통일 — 화면 문구·메타데이터·PWA 이름·정책 문서·Dock/런처 라벨의 Datasmith 표기를 전부 DATASMITH로 통일(서비스명 포함: DATASMITH ASSET·DATASMITH PET·DATASMITH CV), 로고 텍스트(정책 페이지 상단 .bm) 포함. livfolio 재빌드 반영.
+- SQL 변경 없음. livfolio 소스 변경 없음(재빌드 불필요).
+
 ## v2.17.0 — 2026-11-07
 
 ### 브랜드 전환 전수 감사 (LIVERA → DATASMITH 잔존분 정리)

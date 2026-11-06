@@ -1,4 +1,4 @@
-/* Datasmith 공통 레이아웃 레이어 (v2.14.0)
+/* DATASMITH 공통 레이아웃 레이어 (v2.14.0)
    · v2.13.0: 알림 벨 클릭 시 통합 알림 팝오버(모든 서비스 공용, my_notifications 단일 소스) —
      항목 클릭 시 읽음 처리 후 해당 서비스로 이동. 모바일 터치 영역 확대.
    · v2.7.0: 모바일(767px 이하)에서 공통 상단 바를 compact 하게 — 높이 40px, 여백·간격 축소.
@@ -7,12 +7,12 @@
    · v2.5.0: 공통 상단 바가 화면 전체 폭을 차지하도록 body 왼쪽 여백(--livera-body-pad)을 상쇄해 full-bleed 로 렌더하고,
      좌측 메뉴 드로어가 있는 서비스(window.LIVERA_NAV_DRAWER=1)에는 모바일용 햄버거(#cb-menu)를 제공하며,
      알림 배지에 서비스 자체 알림 수 병합(window.__liveraCbBadgeOverride)을 지원합니다.
-   · 이 파일이 모든 페이지(계정·관리·로그인·정책·Datasmith Asset·Datasmith Pet·Datasmith CV·향후 신규 포함)에
-     공통 상단 바(#livera-cbar)를 자동 주입합니다. Datasmith 홈만 자체 #os-bar 가 공통 바 역할을 하며
+   · 이 파일이 모든 페이지(계정·관리·로그인·정책·DATASMITH Asset·DATASMITH Pet·DATASMITH CV·향후 신규 포함)에
+     공통 상단 바(#livera-cbar)를 자동 주입합니다. DATASMITH 홈만 자체 #os-bar 가 공통 바 역할을 하며
      이중 주입하지 않습니다(window.__LIVERA_NAV_NOBAR=1). 규격은 파일 말단 공통 상단 바 섹션 참고.
    · 이 파일이 모든 페이지에서 수행하는 공통 역할:
      1) 단일 폰트(Pretendard)·디자인 토큰 주입  2) Free 플랜 상시 안내 배너
-     3) 로그인 직후 멤버십 환영 알림  4) Datasmith Asset 사이드바의 「Datasmith로 돌아가기」 유지
+     3) 로그인 직후 멤버십 환영 알림  4) DATASMITH Asset 사이드바의 「DATASMITH로 돌아가기」 유지
    · 기존 인증 시스템·로그아웃 로직은 변경하지 않습니다. */
 (function () {
   var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co';
@@ -31,8 +31,8 @@
     document.head.appendChild(css);
   }
 
-  /* v2.3.0: 사이드바 「Datasmith로 돌아가기」 주입을 제거했습니다 — Datasmith 이동은 공통 상단 바의 로고가 담당합니다.
-     Datasmith Asset(Next.js)는 하이드레이션 때 body 를 다시 그리며 주입 노드를 지울 수 있어,
+  /* v2.3.0: 사이드바 「DATASMITH로 돌아가기」 주입을 제거했습니다 — DATASMITH 이동은 공통 상단 바의 로고가 담당합니다.
+     DATASMITH Asset(Next.js)는 하이드레이션 때 body 를 다시 그리며 주입 노드를 지울 수 있어,
      공통 상단 바·배너가 사라지면 즉시 복원하는 감시를 돌립니다(구조적 복원 — z-index 회피책이 아님). */
   function ensureCommon() {
     if (window.__LIVERA_NAV_NOBAR) return;
@@ -145,7 +145,7 @@
   /* ===== 로그인 직후 멤버십 상태 알림 (실제 DB 기준 · 5초 후 자동 소멸) ===== */
   var TIER_KO = { free:'Free', plus:'Plus', premium:'Premium', elite:'Elite' };
   var TIER_COL = { elite:'#E3C98F', premium:'#C9B8E8', plus:'#8FBFE3', free:'#8E8D8A' };
-  var SVC_KO = { livfolio:'Datasmith Asset', moapet:'Datasmith Pet', resume:'Datasmith CV' };
+  var SVC_KO = { livfolio:'DATASMITH Asset', moapet:'DATASMITH Pet', resume:'DATASMITH CV' };
   function showToast(html, ms) {
     try {
       var prev = document.getElementById('livera-toast');
@@ -164,14 +164,14 @@
     var flag = null;
     try { flag = sessionStorage.getItem('livera.welcome'); sessionStorage.removeItem('livera.welcome'); } catch (e) {}
     if (flag !== '1' || !sb) return;
-    function basic() { showToast('<b style="font-weight:600">Datasmith</b> · 로그인되었습니다.', 5000); }
+    function basic() { showToast('<b style="font-weight:600">DATASMITH</b> · 로그인되었습니다.', 5000); }
     try {
       // v2.7.0: 개수는 my_service_access(실제 접근 권한) 기준 — 만료·회수된 권한은 allowed=false 라서 제외됩니다.
       Promise.all([sb.rpc('my_membership'), sb.rpc('my_service_access'), sb.rpc('my_entitlements')]).then(function (rs) {
         var m = (rs[0] && rs[0].data) || null;
         var acc = Array.isArray(rs[1] && rs[1].data) ? rs[1].data : [];
         var es = Array.isArray(rs[2] && rs[2].data) ? rs[2].data : [];
-        if (!m || !m.tier) { showToast('<b style="font-weight:600">Datasmith</b> · 로그인되었습니다. 이용 중인 멤버십이 없습니다.', 5000); return; }
+        if (!m || !m.tier) { showToast('<b style="font-weight:600">DATASMITH</b> · 로그인되었습니다. 이용 중인 멤버십이 없습니다.', 5000); return; }
         var col = TIER_COL[m.tier] || '#F4F3EF';
         var stTxt = m.status === 'grandfathered' ? ' · 기존 이용자 (전체 서비스 이용)' : m.status === 'revoked' ? ' · 권한 회수됨' : m.status === 'canceled' ? ' · 해지됨' : '';
         var svc = acc.filter(function (r) { return r && r.allowed === true; }).map(function (r) { return SVC_KO[r.service_key] || r.service_key; });
@@ -193,9 +193,9 @@
 
 
 /* ============================================================
-   Datasmith 공통 상단 바 (v2.0.0) — OS 전체 페이지 공통 레이아웃 정책
-   · Datasmith 홈(window.__LIVERA_NAV_NOBAR=1)은 자체 #os-bar 가 공통 바 역할을 하므로 이중 주입하지 않습니다.
-   · 그 외 모든 페이지(계정 · 관리 · 로그인 · 정책 · Datasmith Asset · Datasmith Pet · Datasmith CV · 향후 신규 포함)에
+   DATASMITH 공통 상단 바 (v2.0.0) — OS 전체 페이지 공통 레이아웃 정책
+   · DATASMITH 홈(window.__LIVERA_NAV_NOBAR=1)은 자체 #os-bar 가 공통 바 역할을 하므로 이중 주입하지 않습니다.
+   · 그 외 모든 페이지(계정 · 관리 · 로그인 · 정책 · DATASMITH Asset · DATASMITH Pet · DATASMITH CV · 향후 신규 포함)에
      sticky 공통 바를 자동 주입합니다 — 페이지가 global-nav.js 만 넣으면 됩니다.
    · 로고=홈 이동 · 현재 위치 표시 · 알림(읽지 않은 수) · 계정 · 로그아웃.
      인증 확인 전에도 바는 즉시 렌더되고, 세션 확인 후 알림 수만 채웁니다(전체가 숨어지지 않음).
@@ -207,18 +207,18 @@ function __liveraMountCbar() {
   var FONT = "'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif";
   var path = location.pathname;
   var LOCS = [
-    ['/moapet', 'Datasmith Pet'], ['/resume', 'Datasmith CV'], ['/livfolio', 'Datasmith Asset'],
+    ['/datasmith-pet', 'DATASMITH Pet'], ['/datasmith-cv', 'DATASMITH CV'], ['/datasmith-asset', 'DATASMITH Asset'],
     ['/account.html', '내 계정 · 멤버십'], ['/admin-codes.html', 'Redeem Code 관리'],
     ['/admin-members.html', '회원 권한 관리'], ['/login.html', '로그인'], ['/policies/', '정책·약관']
   ];
-  var base = 'Datasmith';
+  var base = 'DATASMITH';
   for (var i = 0; i < LOCS.length; i++) { if (path.indexOf(LOCS[i][0]) === 0) { base = LOCS[i][1]; break; } }
   var isLogin = path.indexOf('/login.html') === 0;
   var bar = document.createElement('div');
   bar.id = 'livera-cbar';
   bar.setAttribute('role', 'navigation');
   bar.innerHTML =
-    '<a class="cb-brand" href="/">Datasmith</a>'
+    '<a class="cb-brand" href="/">DATASMITH</a>'
     + '<span class="cb-loc" id="cb-loc"></span>'
     + '<span class="cb-sp"></span>'
     + (window.LIVERA_NAV_DRAWER
@@ -271,15 +271,15 @@ function __liveraMountCbar() {
     refresh: null
   };
   window.LIVERA_NAV.enableDrawer();
-  // 현재 메뉴 추적 — Datasmith Pet 좌측 메뉴 · 리쥬메 해시 · 그 외 페이지는 서비스명 유지
-  if (path.indexOf('/moapet') === 0) {
+  // 현재 메뉴 추적 — DATASMITH Pet 좌측 메뉴 · 리쥬메 해시 · 그 외 페이지는 서비스명 유지
+  if (path.indexOf('/datasmith-pet') === 0) {
     setInterval(function () {
       try {
         var on = document.querySelector('.nav-item.on');
         setLoc(base + (on ? ' — ' + (on.textContent || '').trim() : ''));
       } catch (e) {}
     }, 1200);
-  } else if (path.indexOf('/resume') === 0) {
+  } else if (path.indexOf('/datasmith-cv') === 0) {
     var RMAP = { '#/admin': '관리자', '#/share': '이력서 열람' };
     function rsync() { var h = location.hash || ''; var hit = null; Object.keys(RMAP).forEach(function (k) { if (h.indexOf(k) === 0) hit = RMAP[k]; }); setLoc(base + (hit ? ' — ' + hit : '')); }
     rsync(); window.addEventListener('hashchange', rsync);
@@ -311,7 +311,7 @@ function __liveraMountCbar() {
     if (window.LIVERA_NAV && !window.LIVERA_NAV.refresh) window.LIVERA_NAV.refresh = poll;
     poll(); setInterval(poll, 60000);
   }
-  /* v2.13.0: 어떤 화면(홈·Datasmith Asset 센터)에서 알림을 읽음 처리해도 상단바 배지가 즉시 다시 셉니다. */
+  /* v2.13.0: 어떤 화면(홈·DATASMITH Asset 센터)에서 알림을 읽음 처리해도 상단바 배지가 즉시 다시 셉니다. */
   document.addEventListener('livera:notif-changed', function () { setTimeout(poll, 400); });
   startBar();
   var outBtn = bar.querySelector('#cb-out');
@@ -324,11 +324,11 @@ function __liveraMountCbar() {
   });
 
   /* ===== v2.13.0: 통합 알림 팝오버 — 벨 클릭이 어느 화면에서나 같은 알림 목록을 엽니다 =====
-     · 데이터는 my_notifications(RPC) 한 곳 — Datasmith 홈·Datasmith Asset 알림 센터와 같은 저장소(public.livera_notifications)입니다.
+     · 데이터는 my_notifications(RPC) 한 곳 — DATASMITH 홈·DATASMITH Asset 알림 센터와 같은 저장소(public.livera_notifications)입니다.
      · 항목 클릭 → 읽음 처리 후 해당 서비스 화면(href)으로 이동. 「모두 읽음」 지원.
      · 벨은 원래 <a href="/?panel=notif"> (JS 미동작 시 폴백 링크로 남깁니다). */
   var pop = null, popOpen = false, popItems = null, popLoaded = false;
-  function popSvc(s) { return ({ livfolio: 'Datasmith Asset', moapet: 'Datasmith Pet', resume: 'Datasmith CV', os: 'Datasmith' })[s] || 'Datasmith'; }
+  function popSvc(s) { return ({ livfolio: 'DATASMITH Asset', moapet: 'DATASMITH Pet', resume: 'DATASMITH CV', os: 'DATASMITH' })[s] || 'DATASMITH'; }
   function popEsc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];

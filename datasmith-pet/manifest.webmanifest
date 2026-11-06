@@ -1,0 +1,28 @@
+{
+  "name": "DATASMITH Pet",
+  "short_name": "DATASMITH Pet",
+  "id": "/datasmith-pet/",
+  "start_url": "/datasmith-pet/",
+  "scope": "/datasmith-pet/",
+  "display": "standalone",
+  "background_color": "#0F4A3F",
+  "theme_color": "#0F4A3F",
+  "icons": [
+    {
+      "src": "/datasmith-pet/assets/img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/datasmith-pet/assets/img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/datasmith-pet/assets/img/icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,499 @@
+/* =============================================================
+   DATASMITH Pet · 음수량 관리 + 급여 칼로리 자동 계산 + 통합 건강 분석 (v2.0.0)
+   · 물 섭취는 기록한 만큼만 계산합니다 — 기록 없는 날을 0ml로 확정하지 않습니다.
+   · 사료 카탈로그(S.foods, 사용자 공유) — 총중량·총칼로리로 1g당 칼로리 자동 계산.
+   · 급여 기록(S.logs)에 사료가 연결되면 급여량(g) × 1g당 칼로리로 섭취 칼로리를 자동 계산하고,
+     기록에 당시 계산 스냅샷(perG·kcal)을 저장해 사료 정보가 바뀌어도 과거값은 보존됩니다.
+   · 모든 수치는 기록에 기반한 참고치이며 진단·처방이 아닙니다.
+   ============================================================= */
+window.MOAPET_INTAKE = (function () {
+  const WATER_METHODS = ['물그릇', '급수기', '기타'];
+  const FOOD_TYPES = ['건식', '습식', '간식', '기타'];
+  const DAY = 864e5;
+
+  /* ---------- 순수 계산 코어 (__test 로 검증) ---------- */
+  function dayKey(ts) { const d = new Date(ts); const z = (n) => (n < 10 ? '0' : '') + n; return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); }
+  function latestWeight(weights) {
+    const ws = (weights || []).filter((w) => w && w.kg > 0).slice().sort((a, b) => new Date(b.date) - new Date(a.date));
+    return ws.length ? { kg: ws[0].kg, date: ws[0].date } : null;
+  }
+  function perGram(totalG, totalKcal) {
+    if (!(totalG > 0) || totalKcal == null || !(totalKcal >= 0)) return null;
+    return Math.round((totalKcal / totalG) * 100) / 100;
+  }
+  function kcalFor(grams, perG) { return (grams > 0 && perG > 0) ? Math.round(grams * perG * 10) / 10 : null; }
+  // 물 기반 참고 섭취량 — 개 50~60, 고양이 40~60 ml/kg 의 일반 참고 범위에서 중간값(개 55·고양이 50) 사용
+  function waterBase(species, kg) {
+    if (!(kg > 0)) return null;
+    const perKg = species === 'cat' ? 50 : 55;
+    return { totalMl: Math.round(kg * perKg), perKg };
+  }
+  // 음식 수분 — 수분 함량을 등록한 사료를 실제 급여한 만큼만 계산 (모르면 추정하지 않음)
+  function foodWaterMl(logs, foods) {
+    const fmap = {}; (foods || []).forEach((f) => { fmap[f.id] = f; });
+    let ml = 0, known = false;
+    (logs || []).forEach((l) => {
+      if (!l || !l.foodId || !(l.grams > 0)) return;
+      const f = fmap[l.foodId];
+      if (f && f.moisture != null && f.moisture !== '') { ml += l.grams * (Number(f.moisture) / 100); known = true; }
+    });
+    return known ? Math.round(ml) : null;
+  }
+  function waterTarget(species, weights, logs, foods, walkMinAvg7) {
+    const lw = latestWeight(weights);
+    if (!lw) return { goal: null, basis: null, reason: '체중 기록이 먼저 필요합니다.' };
+    const base = waterBase(species, lw.kg);
+    let total = base.totalMl;
+    const fw = foodWaterMl(logs, foods);
+    const adj = [];
+    if (fw != null) { total -= fw; adj.push('음식 수분 -' + fw + 'ml'); }
+    if (walkMinAvg7 != null && walkMinAvg7 >= 60) { total = total * 1.1; adj.push('활동량 보정 +10%'); }
+    return { goal: Math.max(Math.round(total), 0), basis: { weightKg: lw.kg, weightDate: lw.date, perKg: base.perKg, foodWaterMl: fw, adj } };
+  }
+  function sumByDay(recs, val) {
+    const m = {};
+    (recs || []).forEach((r) => { if (!r) return; const ts = r.ts || r.date; if (!ts) return; const k = dayKey(ts); m[k] = (m[k] || 0) + (val(r) || 0); });
+    return m;
+  }
+  const waterByDay = (ws) => sumByDay(ws, (r) => Number(r.ml) || 0);
+  const kcalByDay = (ls) => sumByDay((ls || []).filter((l) => l.kcal != null), (l) => Number(l.kcal));
+  const gramsByDay = (ls) => sumByDay((ls || []).filter((l) => l.grams != null), (l) => Number(l.grams));
+  const walkMinByDay = (ws) => sumByDay(ws, (w) => Number(w.durationMin) || 0);
+  // 최근 offsetDays 일 전부터 len일 창의 평균 — 기록이 있는 날만 평균 (없는 날 0 확정 금지)
+  function windowAvg(byDay, offsetDays, len) {
+    let sum = 0, cnt = 0;
+    for (let i = offsetDays; i < offsetDays + len; i++) {
+      const k = dayKey(Date.now() - i * DAY);
+      if (byDay[k] != null) { sum += byDay[k]; cnt++; }
+    }
+    return cnt ? { avg: Math.round(sum / cnt), days: cnt } : null;
+  }
+  function achievement(dayMl, goal) {
+    if (goal == null || !(goal > 0) || dayMl == null) return null;
+    return { rate: Math.round((dayMl / goal) * 100), lack: Math.max(goal - dayMl, 0), over: Math.max(dayMl - goal, 0) };
+  }
+  function streak(byDay, goal, dir) { // dir: 'under'|'over' — 오늘부터 기록이 있는 날만 연속 계산
+    if (goal == null) return 0;
+    let n = 0;
+    for (let i = 0; i < 90; i++) {
+      const k = dayKey(Date.now() - i * DAY);
+      const v = byDay[k];
+      if (v == null) break;
+      if (dir === 'under' ? v < goal : v > goal) n++; else break;
+    }
+    return n;
+  }
+  function mealSplit(logs, dkeyStr) {
+    const rows = (logs || []).filter((l) => l && l.kcal != null && dayKey(l.ts) === dkeyStr);
+    const m = {};
+    rows.forEach((l) => { const lb = l.type || l.name || '급여'; m[lb] = (m[lb] || 0) + Number(l.kcal); });
+    return Object.keys(m).map((k) => ({ label: k, kcal: Math.round(m[k]) }));
+  }
+  function mer(pet, weights) {
+    const lw = latestWeight(weights);
+    if (!lw || !pet) return null;
+    const rer = Math.round(70 * Math.pow(lw.kg, 0.75));
+    if (pet.neutered !== true && pet.neutered !== false) return { rer, mer: null, note: '중성화 여부를 프로필에 등록하면 참고 권장 칼로리를 계산할 수 있습니다.' };
+    const factor = pet.neutered ? 1.6 : 1.8;
+    return { rer, mer: Math.round(rer * factor), note: '' };
+  }
+  function analyses(o) {
+    const out = [];
+    const w = waterByDay(o.waters || []);
+    const w7 = windowAvg(w, 0, 7), p7 = windowAvg(w, 7, 7);
+    if (w7 && w7.days >= 3 && p7 && p7.days >= 3) {
+      const diff = Math.round((w7.avg - p7.avg) / p7.avg * 100);
+      if (Math.abs(diff) >= 15) out.push('최근 7일 평균 음수량은 하루 ' + w7.avg + 'ml입니다. 이전 7일 평균보다 ' + Math.abs(diff) + '% ' + (diff < 0 ? '감소' : '증가') + '했습니다.');
+    }
+    const t = o.target;
+    if (t != null && t > 0) {
+      const under = streak(w, t, 'under');
+      if (under >= 3) out.push('최근 ' + under + '일 연속 참고 목표량(' + t + 'ml)보다 적게 기록되었습니다. 기록상의 참고이며, 갈증·배뇨·식욕·무기력 등 보호자님이 관찰한 증상과 함께 해석해 주세요.');
+      const over = streak(w, t, 'over');
+      if (over >= 3) out.push('최근 ' + over + '일 연속 평소 참고 목표량보다 많이 기록되었습니다. 지속적인 갈증이나 배뇨량 변화가 함께 보이면 수의사 상담을 권장합니다.');
+    }
+    const w2 = windowAvg(w, 0, 2), wp = windowAvg(w, 2, 7);
+    if (w2 && w2.days >= 2 && wp && wp.days >= 3) {
+      const d = (w2.avg - wp.avg) / wp.avg;
+      if (d <= -0.4) out.push('최근 이틀 평균 음수량이 평소보다 ' + Math.round(-d * 100) + '% 낮게 관찰됩니다. 물을 마시지 못하거나 탈수가 의심되면 수의사 상담을 권장합니다.');
+      if (d >= 0.6) out.push('최근 이틀 평균 음수량이 평소보다 ' + Math.round(d * 100) + '% 높게 관찰됩니다. 갑작스러운 과도한 갈증과 배뇨 변화가 지속되면 수의사 상담을 권장합니다.');
+    }
+    // 산책·활동량과의 동반 변화 (관찰 표현만)
+    const wm = walkMinByDay(o.walks || []);
+    const days14 = Object.keys(w).filter((k) => k >= dayKey(Date.now() - 14 * DAY));
+    if (days14.length >= 6 && Object.keys(wm).length >= 4) {
+      const vals = days14.map((k) => wm[k] || 0).sort((a, b) => a - b);
+      const med = vals[Math.floor(vals.length / 2)];
+      const hi = days14.filter((k) => (wm[k] || 0) > med), lo = days14.filter((k) => (wm[k] || 0) <= med);
+      if (hi.length >= 2 && lo.length >= 2) {
+        const ah = hi.reduce((s, k) => s + w[k], 0) / hi.length, al = lo.reduce((s, k) => s + w[k], 0) / lo.length;
+        if (ah - al >= 60) out.push('산책 활동량이 많은 날에 음수량도 함께 많은 경향이 관찰됩니다.');
+      }
+    }
+    // 체중 변화 따라 음수량 — 체중 기록 기준 단순 비교
+    const lw = latestWeight(o.weights || []);
+    const first = (o.weights || []).slice().sort((a, b) => new Date(a.date) - new Date(b.date))[0];
+    if (lw && first && (o.weights || []).length >= 2 && Math.abs(lw.kg - first.kg) >= 0.5) {
+      out.push('체중이 ' + (lw.kg > first.kg ? '+' : '') + (lw.kg - first.kg).toFixed(1) + 'kg 변했습니다. 체중이 바뀌면 참고 목표 음수량도 함께 갱신됩니다.');
+    }
+    return out;
+  }
+
+  /* ---------- 런타임 바로가기 ---------- */
+  const G = () => ({ S, ensurePets, save, toast, esc, openModal, closeModal, dkey, dparse, fmtLong, pad, hhmm, uid });
+  function active() { ensurePets(); return S; }
+  const foods = () => (S.foods = S.foods || []);
+  const waters = () => (S.waters = S.waters || []);
+
+  /* ---------- 급여 기록 자동 연결 (logSheet 저장 직전에 호출) ---------- */
+  function linkLog(rec) {
+    try {
+      if (!rec || !rec.name) return;
+      const f = foods().filter((x) => x.name === rec.name)[0];
+      if (!f) return;
+      rec.foodId = f.id;
+      if (rec.unit === 'g' && rec.amount > 0) {
+        rec.grams = rec.amount;
+        rec.perG = f.perG;
+        rec.kcal = kcalFor(rec.grams, f.perG);
+      }
+    } catch (e) {}
+  }
+
+  /* ---------- 공통 UI 조각 ---------- */
+  let cssIn = false;
+  function css() {
+    if (cssIn) return; cssIn = true;
+    const st = document.createElement('style');
+    st.textContent = [
+      '.mi-bars{display:flex;align-items:flex-end;gap:6px;height:120px;padding:14px 4px 4px}',
+      '.mi-bars .mb{flex:1 1 0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;min-width:0}',
+      '.mi-bars .mb i{display:block;width:100%;max-width:34px;background:var(--green,#0F4A3F);border-radius:4px 4px 0 0}',
+      '.mi-bars .mb span{font-size:9.5px;color:var(--ink-3);white-space:nowrap}',
+      '.mi-bars .mb b{font-size:10px;color:var(--ink-2);font-weight:600}',
+      '.mi-goal{border-top:1px dashed var(--line);position:relative}',
+      '.mi-list .act-row{align-items:center;padding:11px 16px;gap:10px;border-bottom:1px solid var(--line,#DEE3DC)}',
+      '.mi-list .act-row:last-child{border-bottom:0}',
+      '.mi-list .act-row>div{min-width:0}',
+      '.mi-list .act-row .tiny{margin-top:2px;line-height:1.55}',
+      '.mi-list .linkbtn{padding:7px 8px;flex:none}',
+      '.mi-list .act-ic{flex:none}',
+      '@media(max-width:480px){.mi-list .act-row{padding:10px 12px}}'
+    ].join('');
+    document.head.appendChild(st);
+  }
+  function bars(byDay, len, unit, goal) {
+    const keys = [];
+    for (let i = len - 1; i >= 0; i--) keys.push(dayKey(Date.now() - i * DAY));
+    const vals = keys.map((k) => byDay[k]).filter((v) => v != null);
+    const max = Math.max.apply(null, vals.concat(goal || [])) || 1;
+    return '<div class="mi-bars">' + keys.map((k) => {
+      const v = byDay[k];
+      return '<div class="mb">' + (v == null ? '<b>·</b>' : '<b>' + v + '</b>') +
+        (v == null ? '' : '<i style="height:' + Math.max(Math.round(v / max * 100), 2) + '%"></i>') +
+        '<span>' + k.slice(5).replace('-', '/') + '</span></div>';
+    }).join('') + '</div>' +
+    (vals.length ? '' : '<div class="empty" style="padding:18px"><p>이 구간 기록이 아직 없습니다.</p></div>');
+  }
+  function stat(k, v) { return '<div class="statline"><span class="k">' + k + '</span><span class="v">' + v + '</span></div>'; }
+  function targetInfo() {
+    const s = active();
+    const w7 = windowAvg(walkMinByDay(s.walks || []), 0, 7);
+    const t = waterTarget(s.pet.species, s.weights, s.logs, foods(), w7 ? w7.avg : null);
+    return t;
+  }
+  function todayWater() {
+    const k = dkey();
+    const recs = waters().filter((w) => dkey(new Date(w.ts)) === k);
+    return { recs, ml: recs.reduce((s2, r) => s2 + (Number(r.ml) || 0), 0) };
+  }
+  function todayKcal() {
+    const k = dkey();
+    const recs = (S.logs || []).filter((l) => l.kcal != null && dkey(new Date(l.ts)) === k);
+    return { recs, kcal: recs.reduce((s2, r) => s2 + Number(r.kcal), 0), grams: recs.reduce((s2, r) => s2 + (Number(r.grams) || 0), 0) };
+  }
+
+  /* ---------- 홈 화면 카드 ---------- */
+  function homeCards() {
+    css();
+    const s = active();
+    const t = targetInfo();
+    const tw = todayWater();
+    const ach = achievement(tw.ml, tw.recs.length ? t.goal : (t.goal != null ? t.goal : null));
+    const tk = todayKcal();
+    const m = mer(s.pet, s.weights);
+    const w7 = windowAvg(waterByDay(waters()), 0, 7);
+    const k7 = windowAvg(kcalByDay(s.logs || []), 0, 7);
+    const an = analyses({ waters: waters(), logs: s.logs || [], walks: s.walks || [], weights: s.weights || [], target: t.goal });
+    const wLine = tw.recs.length
+      ? ('오늘 ' + tw.ml + 'ml 기록' + (t.goal != null ? ' · 참고 목표 ' + t.goal + 'ml · 달성률 ' + (ach ? ach.rate : '-') + '%' : ''))
+      : '아직 기록되지 않았어요' + (t.goal != null ? ' (참고 목표 ' + t.goal + 'ml)' : '');
+    const split = mealSplit(s.logs || [], dkey());
+    const fLine = tk.recs.length
+      ? ('오늘 총 ' + Math.round(tk.kcal) + 'kcal · ' + Math.round(tk.grams) + 'g · ' + tk.recs.length + '회' + (split.length ? ' — ' + split.map((x) => esc(x.label) + ' ' + x.kcal).join(' · ') : ''))
+      : '아직 기록되지 않았어요' + (m && m.mer ? ' (참고 권장 ' + m.mer + 'kcal)' : '');
+    return '' +
+      '<div class="sec-head"><h2>오늘의 수분</h2><span class="rule"></span><span class="side"><button class="linkbtn" data-act="route" data-v="water">상세 보기</button></span></div>' +
+      '<div class="card" style="padding:14px 18px;cursor:pointer" data-act="route" data-v="water">' +
+      stat('오늘 음수량', (tw.recs.length ? tw.ml + '<small>ml</small>' : '—') ) +
+      stat('참고 목표', t.goal != null ? t.goal + '<small>ml</small>' : '—') +
+      '<div class="tiny" style="color:var(--ink-3);line-height:1.6">' + esc(wLine) + (w7 ? ' · 최근 7일 평균 ' + w7.avg + 'ml' : '') + '</div>' +
+      (an.length ? '<div class="tiny" style="margin-top:6px;color:var(--ink-2)">' + esc(an[0]) + '</div>' : '') +
+      '</div>' +
+      '<div class="sec-head"><h2>오늘의 급여 · 칼로리</h2><span class="rule"></span><span class="side"><button class="linkbtn" data-act="route" data-v="food">상세 보기</button></span></div>' +
+      '<div class="card" style="padding:14px 18px;cursor:pointer" data-act="route" data-v="food">' +
+      stat('오늘 섭취 칼로리', (tk.recs.length ? Math.round(tk.kcal) + '<small>kcal</small>' : '—')) +
+      stat('참고 권장', m && m.mer ? m.mer + '<small>kcal</small>' : '—') +
+      '<div class="tiny" style="color:var(--ink-3);line-height:1.6">' + fLine + (k7 ? ' · 최근 7일 평균 ' + k7.avg + 'kcal' : '') + '</div>' +
+      '</div>';
+  }
+
+  /* ---------- 음수량 상세 ---------- */
+  function viewWater() {
+    css();
+    const s = active();
+    const t = targetInfo();
+    const tw = todayWater();
+    const ach = achievement(tw.ml, tw.recs.length ? t.goal : null);
+    const wd = waterByDay(waters());
+    const w7 = windowAvg(wd, 0, 7), w30 = windowAvg(wd, 0, 30);
+    const an = analyses({ waters: waters(), logs: s.logs || [], walks: s.walks || [], weights: s.weights || [], target: t.goal });
+    const groups = {};
+    waters().slice().sort((a, b) => new Date(b.ts) - new Date(a.ts)).forEach((w) => { const k = dkey(new Date(w.ts)); (groups[k] = groups[k] || []).push(w); });
+    return '' +
+      '<div class="sec-head"><h2>음수량</h2><span class="rule"></span><span class="side"><button class="btn btn-primary btn-sm" data-iact="w-add">＋ 기록 추가</button></span></div>' +
+      '<div class="card" style="padding:14px 18px">' +
+      stat('오늘 실제 음수량', tw.recs.length ? tw.ml + '<small>ml</small>' : '기록 없음') +
+      stat('오늘 참고 목표', t.goal != null ? t.goal + '<small>ml</small>' : '—') +
+      (t.goal == null ? '<div class="tiny" style="color:var(--ink-3)">' + esc(t.reason || '') + ' — 몸무게 기록을 먼저 등록해 주세요. 임의의 체중·음수량은 만들어 내지 않습니다.</div>' : '') +
+      (ach ? stat('목표 대비', (ach.lack ? '−' + ach.lack : '+' + ach.over) + '<small>ml · 달성률 ' + ach.rate + '%</small>') : '') +
+      (t.basis ? '<div class="tiny" style="color:var(--ink-3);line-height:1.7">참고 기준 — 체중 ' + t.basis.weightKg + 'kg(' + esc(fmtLong(t.basis.weightDate)) + ' 측정) × ' + t.basis.perKg + 'ml/kg' + (t.basis.foodWaterMl != null ? ' · 음식 수분 ' + t.basis.foodWaterMl + 'ml 제외' : ' · 사료 수분 함량 미등록(추정하지 않음)') + (t.basis.adj && t.basis.adj.length ? ' · ' + esc(t.basis.adj.join(', ')) : '') + '. 수의학적 일반 참고 범위이며 처방이 아닙니다.</div>' : '') +
+      stat('최근 7일 평균', w7 ? w7.avg + '<small>ml · 기록 ' + w7.days + '일</small>' : '—') +
+      stat('최근 30일 평균', w30 ? w30.avg + '<small>ml · 기록 ' + w30.days + '일</small>' : '—') +
+      '</div>' +
+      '<div class="sec-head"><h2>최근 7일</h2><span class="rule"></span></div><div class="card">' + bars(wd, 7, 'ml', t.goal) + '</div>' +
+      '<div class="sec-head"><h2>최근 30일</h2><span class="rule"></span></div><div class="card">' + bars(wd, 30, 'ml', t.goal) + '</div>' +
+      '<div class="sec-head"><h2>기록 목록</h2><span class="rule"></span></div>' +
+      '<div class="card mi-list">' + (Object.keys(groups).length ?
+        Object.keys(groups).map((k) => '<div style="padding:8px 16px 2px;border-bottom:1px solid var(--line)"><div class="tiny" style="font-weight:700;color:var(--ink-2)">' + esc(k) + ' · 합계 ' + groups[k].reduce((s2, r) => s2 + (Number(r.ml) || 0), 0) + 'ml</div>' +
+          groups[k].map((w) => '<div class="act-row"><div class="act-ic">물</div><div style="flex:1"><div style="font-size:13px;font-weight:600">' + (w.ml || 0) + 'ml · ' + esc(w.method || '물그릇') + '</div><div class="tiny" style="color:var(--ink-3)">' + esc(hhmm(new Date(w.ts))) + (w.memo ? ' · ' + esc(w.memo) : '') + '</div></div><button class="linkbtn" data-iact="w-edit" data-v="' + w.id + '">수정</button><button class="linkbtn" data-iact="w-del" data-v="' + w.id + '">삭제</button></div>').join('') + '</div>').join('')
+        : '<div class="empty" style="padding:22px"><p>아직 음수량 기록이 없습니다.</p></div>') + '</div>' +
+      '<div class="sec-head"><h2>분석 · 참고 안내</h2><span class="rule"></span></div>' +
+      '<div class="card" style="padding:14px 18px">' + (an.length ? an.map((x) => '<div class="tiny" style="line-height:1.8;color:var(--ink-2)">· ' + esc(x) + '</div>').join('') : '<div class="tiny" style="color:var(--ink-3)">기록이 더 쌓이면 음수량 추이·산책과의 동반 변화 등을 분석해 드립니다.</div>') +
+      '<div class="tiny" style="margin-top:8px;color:var(--ink-3);line-height:1.7">음수량 변화는 기록에 기반한 관찰이며 원인·진단이 아닙니다. 물을 제한하거나 억지로 먹이지 말고, 탈수가 의심되거나 갈증·배뇨 변화가 지속되면 수의사와 상담해 주세요.</div></div>';
+  }
+
+  /* ---------- 급여·칼로리 상세 ---------- */
+  function viewFood() {
+    css();
+    const s = active();
+    const tk = todayKcal();
+    const m = mer(s.pet, s.weights);
+    const kd = kcalByDay(s.logs || []);
+    const k7 = windowAvg(kd, 0, 7), k30 = windowAvg(kd, 0, 30);
+    const split = mealSplit(s.logs || [], dkey());
+    const splitMax = Math.max.apply(null, split.map((x) => x.kcal).concat(1));
+    const linked = (s.logs || []).filter((l) => l.kcal != null).sort((a, b) => new Date(b.ts) - new Date(a.ts)).slice(0, 40);
+    const unlinked = (s.logs || []).filter((l) => l.kcal == null && l.unit === 'g' && l.amount > 0).slice(-10);
+    return '' +
+      '<div class="sec-head"><h2>급여 · 칼로리</h2><span class="rule"></span><span class="side"><button class="btn btn-primary btn-sm" data-iact="f-add">＋ 사료 등록</button></span></div>' +
+      '<div class="card" style="padding:14px 18px">' +
+      stat('오늘 총 섭취 칼로리', tk.recs.length ? Math.round(tk.kcal) + '<small>kcal</small>' : '기록 없음') +
+      stat('오늘 총 급여량', tk.recs.length ? Math.round(tk.grams) + '<small>g · ' + tk.recs.length + '회</small>' : '—') +
+      stat('참고 권장 칼로리', m ? (m.mer ? m.mer + '<small>kcal · RER ' + m.rer + '</small>' : '—') : '—') +
+      (m && !m.mer ? '<div class="tiny" style="color:var(--ink-3)">' + esc(m.note) + '</div>' : '') +
+      (k7 ? stat('최근 7일 평균', k7.avg + '<small>kcal · 기록 ' + k7.days + '일</small>') : '') +
+      (k30 ? stat('최근 30일 평균', k30.avg + '<small>kcal · 기록 ' + k30.days + '일</small>') : '') +
+      '<div class="tiny" style="color:var(--ink-3);line-height:1.7">참고 권장 칼로리는 체중·중성화 여부가 있을 때만 RER/MER 일반식으로 계산한 참고치입니다. 성장기·임신·수유·질환 관리에는 맞지 않을 수 있으니 급여량 조절은 수의사와 상담해 주세요.</div>' +
+      '</div>' +
+      '<div class="sec-head"><h2>오늘 사료별 비중</h2><span class="rule"></span></div>' +
+      '<div class="card" style="padding:14px 18px">' + (split.length ? split.map((x) =>
+        '<div style="margin-bottom:8px"><div class="row" style="justify-content:space-between"><span class="tiny" style="font-weight:600">' + esc(x.label) + '</span><span class="mono" style="font-size:12px">' + x.kcal + 'kcal</span></div><div style="height:6px;background:var(--line);border-radius:3px;margin-top:4px"><div style="height:6px;border-radius:3px;background:var(--green,#0F4A3F);width:' + Math.max(Math.round(x.kcal / splitMax * 100), 3) + '%"></div></div></div>').join('') : '<div class="tiny" style="color:var(--ink-3)">아직 칼로리가 계산된 급여 기록이 없습니다. 아래 사료를 등록하고 급여 기록의 양(g)과 사료명을 일치시키면 자동 계산됩니다.</div>') + '</div>' +
+      '<div class="sec-head"><h2>급여 기록 · 칼로리 연결</h2><span class="rule"></span></div>' +
+      '<div class="card mi-list">' + (linked.length ? linked.map((l) =>
+        '<div class="act-row"><div class="act-ic">kcal</div><div style="flex:1"><div style="font-size:13px;font-weight:600">' + esc(l.name) + ' · ' + Math.round(l.kcal) + 'kcal</div><div class="tiny" style="color:var(--ink-3)">' + esc(fmtLong(l.ts)) + ' ' + esc(hhmm(new Date(l.ts))) + ' · ' + (l.grams || l.amount || '?') + 'g × ' + (l.perG || '?') + 'kcal/g (당시 기준 보존)</div></div><button class="linkbtn" data-iact="l-detach" data-v="' + l.id + '">연결 해제</button></div>').join('')
+        : '<div class="empty" style="padding:22px"><p>칼로리가 계산된 급여 기록이 없습니다.</p></div>') +
+        (unlinked.length ? '<div style="padding:8px 16px 2px;border-top:1px solid var(--line)"><div class="tiny" style="margin-bottom:6px;color:var(--ink-3)">사료 카탈로그와 연결되지 않은 최근 급여 기록 — 계산 기준(g당 칼로리)이 없으면 자동 계산하지 않습니다.</div>' +
+          unlinked.map((l) => '<div class="act-row"><div class="act-ic">?</div><div style="flex:1"><div style="font-size:13px;font-weight:600">' + esc(l.name) + '</div><div class="tiny" style="color:var(--ink-3)">' + esc(fmtLong(l.ts)) + ' · ' + l.amount + 'g</div></div><button class="linkbtn" data-iact="l-attach" data-v="' + l.id + '">사료 연결</button></div>').join('') + '</div>' : '') + '</div>' +
+      '<div class="sec-head"><h2>사료 카탈로그</h2><span class="rule"></span><span class="side"><button class="linkbtn" data-iact="f-add">＋ 추가</button></span></div>' +
+      '<div class="card mi-list">' + (foods().length ? foods().map((f) =>
+        '<div class="act-row"><div class="act-ic">' + esc((f.type || '사료').slice(0, 1)) + '</div><div style="flex:1"><div style="font-size:13px;font-weight:600">' + esc(f.name) + (f.maker ? ' <span class="tiny" style="color:var(--ink-3)">· ' + esc(f.maker) + '</span>' : '') + '</div><div class="tiny" style="color:var(--ink-3)">' + esc(f.type || '') + ' · 총 ' + f.totalG + 'g / ' + f.totalKcal + 'kcal → <b>1g당 ' + f.perG + 'kcal</b>' + (f.moisture != null && f.moisture !== '' ? ' · 수분 ' + f.moisture + '%' : '') + '</div></div><button class="linkbtn" data-iact="f-edit" data-v="' + f.id + '">수정</button><button class="linkbtn" data-iact="f-del" data-v="' + f.id + '">삭제</button></div>').join('')
+        : '<div class="empty" style="padding:22px"><p>등록된 사료가 없습니다.<br>총중량과 총칼로리를 등록하면 1g당 칼로리가 자동 계산됩니다.</p></div>') + '</div>';
+  }
+
+  /* ---------- 모달 ---------- */
+  function wModal(editId) {
+    const s = active();
+    const e = editId ? waters().filter((w) => w.id === editId)[0] : null;
+    const d = new Date();
+    openModal('' +
+      '<h3 style="font-size:15px;font-weight:700">' + (e ? '음수량 수정' : '음수량 기록') + '</h3>' +
+      '<div class="field" style="margin-top:10px"><label>날짜 · 시간</label><input class="input" id="iw-ts" type="datetime-local" value="' + (e ? new Date(new Date(e.ts).getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16) : new Date(Date.now() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16)) + '"></div>' +
+      '<div class="grid2" style="margin-top:10px"><div class="field"><label>음수량 (ml)</label><input class="input" id="iw-ml" type="number" min="0" step="1" inputmode="numeric" value="' + (e ? e.ml : '') + '" placeholder="예: 80"></div>' +
+      '<div class="field"><label>음수 방식</label><select class="input" id="iw-mt">' + WATER_METHODS.map((x) => '<option ' + (e && e.method === x ? 'selected' : '') + '>' + x + '</option>').join('') + '</select></div></div>' +
+      '<div class="field" style="margin-top:10px"><label>메모</label><input class="input" id="iw-memo" value="' + (e ? esc(e.memo || '') : '') + '" placeholder="선택"></div>' +
+      '<div class="tiny" style="margin-top:8px;color:var(--ink-3)">하루 중 여러 번 나누어 기록하면 자동 합산됩니다. 측정하지 않은 양은 임의로 채우지 않습니다.</div>' +
+      '<div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn btn-line btn-sm" data-iact="close">취소</button><button class="btn btn-primary btn-sm" data-iact="w-save" data-v="' + (e ? e.id : '') + '">저장</button></div>');
+  }
+  function foodModal(editId) {
+    const e = editId ? foods().filter((f) => f.id === editId)[0] : null;
+    openModal('' +
+      '<h3 style="font-size:15px;font-weight:700">' + (e ? '사료 정보 수정' : '사료 등록') + '</h3>' +
+      '<div class="grid2" style="margin-top:10px"><div class="field"><label>사료명</label><input class="input" id="if-name" value="' + (e ? esc(e.name) : '') + '" placeholder="예: A 사료"></div>' +
+      '<div class="field"><label>제조사 (선택)</label><input class="input" id="if-maker" value="' + (e ? esc(e.maker || '') : '') + '"></div></div>' +
+      '<div class="field" style="margin-top:10px"><label>사료 종류</label><div class="seg" id="if-type">' + FOOD_TYPES.map((x) => '<button class="' + ((e ? e.type : '건식') === x ? 'on' : '') + '" data-iact="f-type" data-v="' + x + '">' + x + '</button>').join('') + '</div></div>' +
+      '<div class="grid2" style="margin-top:10px"><div class="field"><label>총중량 (g)</label><input class="input" id="if-g" type="number" min="1" inputmode="numeric" value="' + (e ? e.totalG : '') + '" placeholder="예: 2000"></div>' +
+      '<div class="field"><label>총칼로리 (kcal)</label><input class="input" id="if-k" type="number" min="1" inputmode="numeric" value="' + (e ? e.totalKcal : '') + '" placeholder="예: 7600"></div></div>' +
+      '<div class="statline"><span class="k">1g당 칼로리</span><span class="v" id="if-perg">' + (e ? e.perG + '<small>kcal</small>' : '—') + '</span></div>' +
+      '<div class="field" style="margin-top:10px"><label>수분 함량 % (선택 — 아는 경우만)</label><input class="input" id="if-mo" type="number" min="0" max="100" inputmode="numeric" value="' + (e && e.moisture != null ? e.moisture : '') + '" placeholder="예: 10 (건식) / 80 (습식)"></div>' +
+      '<div class="field" style="margin-top:10px"><label>메모</label><input class="input" id="if-memo" value="' + (e ? esc(e.memo || '') : '') + '"></div>' +
+      '<div class="tiny" style="margin-top:8px;color:var(--ink-3)">급여 기록의 항목명을 사료명과 같게 쓰면 급여량(g)에 따라 칼로리가 자동 계산됩니다. 사료 정보를 수정해도 과거 기록의 계산값은 그대로 보존됩니다.</div>' +
+      '<div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn btn-line btn-sm" data-iact="close">취소</button><button class="btn btn-primary btn-sm" data-iact="f-save" data-v="' + (e ? e.id : '') + '">저장</button></div>');
+  }
+  function attachModal(logId) {
+    const l = (S.logs || []).filter((x) => x.id === logId)[0];
+    if (!l) return;
+    if (!foods().length) { toast('먼저 사료를 등록해 주세요'); foodModal(); return; }
+    openModal('' +
+      '<h3 style="font-size:15px;font-weight:700">사료 연결 · 칼로리 계산</h3>' +
+      '<div class="tiny" style="margin-top:6px;color:var(--ink-3)">' + esc(fmtLong(l.ts)) + ' · ' + esc(l.name) + '</div>' +
+      '<div class="field" style="margin-top:10px"><label>사료</label><select class="input" id="ia-food">' + foods().map((f) => '<option value="' + f.id + '">' + esc(f.name) + ' (1g당 ' + f.perG + 'kcal)</option>').join('') + '</select></div>' +
+      '<div class="field" style="margin-top:10px"><label>급여량 (g)</label><input class="input" id="ia-g" type="number" min="1" inputmode="numeric" value="' + (l.unit === 'g' && l.amount > 0 ? l.amount : '') + '"></div>' +
+      '<div class="statline"><span class="k">자동 계산된 섭취 칼로리</span><span class="v" id="ia-kcal">—</span></div>' +
+      '<div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn btn-line btn-sm" data-iact="close">취소</button><button class="btn btn-primary btn-sm" data-iact="a-save" data-v="' + l.id + '">저장</button></div>');
+    updAttach();
+  }
+  function updAttach() {
+    const el = document.getElementById('ia-kcal');
+    const g = Number((document.getElementById('ia-g') || {}).value);
+    const fid = (document.getElementById('ia-food') || {}).value;
+    const f = foods().filter((x) => x.id === fid)[0];
+    if (el) el.innerHTML = (g > 0 && f) ? kcalFor(g, f.perG) + '<small>kcal</small>' : '—';
+  }
+  function updFood() {
+    const el = document.getElementById('if-perg');
+    const g = Number((document.getElementById('if-g') || {}).value);
+    const k = Number((document.getElementById('if-k') || {}).value);
+    const pg = perGram(g, k);
+    if (el) el.innerHTML = pg ? pg + '<small>kcal</small>' : '—';
+  }
+
+  /* ---------- 저장 액션 ---------- */
+  function saveWater(editId) {
+    const ts = (document.getElementById('iw-ts') || {}).value;
+    const ml = Number((document.getElementById('iw-ml') || {}).value);
+    const mt = (document.getElementById('iw-mt') || {}).value;
+    const memo = ((document.getElementById('iw-memo') || {}).value || '').trim();
+    if (!ts || !(ml > 0)) { toast('날짜·시간과 음수량(ml)을 확인해 주세요'); return; }
+    const s = active();
+    if (editId) { const w = waters().filter((x) => x.id === editId)[0]; if (w) { Object.assign(w, { ts: new Date(ts).toISOString(), ml, method: mt, memo }); } }
+    else waters().push({ id: uid(), ts: new Date(ts).toISOString(), ml, method: mt, memo });
+    save(); closeModal(); render(); toast('음수량 기록을 저장했습니다');
+  }
+  function saveFood(editId) {
+    const name = ((document.getElementById('if-name') || {}).value || '').trim();
+    const g = Number((document.getElementById('if-g') || {}).value);
+    const k = Number((document.getElementById('if-k') || {}).value);
+    const pg = perGram(g, k);
+    if (!name || !pg) { toast('사료명·총중량·총칼로리를 확인해 주세요'); return; }
+    const typeBtn = document.querySelector('#if-type .on');
+    const vals = {
+      name, maker: ((document.getElementById('if-maker') || {}).value || '').trim(), type: typeBtn ? typeBtn.dataset.v : '건식',
+      totalG: g, totalKcal: k, perG: pg,
+      moisture: (document.getElementById('if-mo') || {}).value === '' ? null : Number(document.getElementById('if-mo').value),
+      memo: ((document.getElementById('if-memo') || {}).value || '').trim()
+    };
+    if (editId) { const f = foods().filter((x) => x.id === editId)[0]; if (f) Object.assign(f, vals); }
+    else foods().push(Object.assign({ id: uid() }, vals));
+    save(); closeModal(); render(); toast('사료 정보를 저장했습니다 — 과거 기록 계산값은 보존됩니다');
+  }
+  function saveAttach(logId) {
+    const l = (S.logs || []).filter((x) => x.id === logId)[0];
+    const g = Number((document.getElementById('ia-g') || {}).value);
+    const fid = (document.getElementById('ia-food') || {}).value;
+    const f = foods().filter((x) => x.id === fid)[0];
+    if (!l || !f || !(g > 0)) { toast('사료와 급여량(g)을 확인해 주세요'); return; }
+    l.foodId = f.id; l.grams = g; l.perG = f.perG; l.kcal = kcalFor(g, f.perG);
+    save(); closeModal(); render(); toast('급여 기록에 칼로리를 계산해 저장했습니다');
+  }
+  function detach(logId) {
+    const l = (S.logs || []).filter((x) => x.id === logId)[0];
+    if (!l) return;
+    delete l.foodId; delete l.grams; delete l.perG; delete l.kcal;
+    save(); render(); toast('칼로리 연결을 해제했습니다');
+  }
+
+  /* ---------- 이벤트 ---------- */
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-iact]');
+    if (!b) return;
+    const a = b.dataset.iact, v = b.dataset.v;
+    if (a === 'w-add') wModal();
+    else if (a === 'w-edit') wModal(v);
+    else if (a === 'w-del') { const s = active(); const i = waters().findIndex((x) => x.id === v); if (i >= 0 && window.confirm('이 음수량 기록을 삭제할까요?')) { waters().splice(i, 1); save(); render(); toast('기록을 삭제했습니다'); } }
+    else if (a === 'w-save') saveWater(v || null);
+    else if (a === 'f-add') foodModal();
+    else if (a === 'f-edit') foodModal(v);
+    else if (a === 'f-del') { const i = foods().findIndex((x) => x.id === v); if (i >= 0 && window.confirm('이 사료를 삭제할까요? — 급여 기록의 과거 계산값은 보존됩니다')) { foods().splice(i, 1); save(); render(); toast('사료를 삭제했습니다 — 급여 기록의 과거 계산값은 보존됩니다'); } }
+    else if (a === 'f-save') saveFood(v || null);
+    else if (a === 'f-type') { document.querySelectorAll('#if-type .seg button, #if-type button').forEach((x) => x.classList.remove('on')); b.classList.add('on'); }
+    else if (a === 'l-attach') attachModal(v);
+    else if (a === 'l-detach') detach(v);
+    else if (a === 'a-save') saveAttach(v);
+    else if (a === 'close') closeModal();
+  });
+  document.addEventListener('input', (e) => {
+    if (['if-g', 'if-k'].indexOf(e.target.id) >= 0) updFood();
+    if (['ia-g', 'ia-food'].indexOf(e.target.id) >= 0) updAttach();
+  });
+
+  /* ---------- 실이벤트 알림 (하루 1회 · 로그인 시에만 · 중복 키 서버 처리) ---------- */
+  let notified = false;
+  function notifyRules() {
+    if (notified) return;
+    try {
+      const today = 'inr.' + dayKey(Date.now());
+      if (localStorage.getItem(today)) return;
+      const CFG = window.MOAPET_CONFIG || {};
+      if (!CFG.supabaseUrl || !window.supabase || !window.supabase.createClient) return;
+      const sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey);
+      sb.auth.getSession().then((r) => {
+        if (!r || !r.data || !r.data.session) return;
+        const s = active();
+        if (!s.pet || !s.pet.name) return;
+        const t = targetInfo();
+        const w = waterByDay(waters());
+        const kd = kcalByDay(s.logs || []);
+        const push = (type, title, body, key, imp) => sb.rpc('push_service_notification', { p_svc: 'moapet', p_type: type, p_title: title, p_body: body || '', p_href: '/datasmith-pet/', p_dedupe: key, p_important: !!imp })
+          .then((x) => { if (x && x.error) console.warn('[moapet-intake]', x.error.message); }).catch(() => {});
+        const w2 = windowAvg(w, 0, 2), wp = windowAvg(w, 2, 7);
+        if (w2 && w2.days >= 2 && wp && wp.days >= 3) {
+          const d = (w2.avg - wp.avg) / wp.avg;
+          if (d <= -0.4) push('water_drop', s.pet.name + '의 음수량이 평소보다 적게 기록됩니다', '최근 이틀 평균 ' + w2.avg + 'ml (평소 ' + wp.avg + 'ml). 탈수가 의심되면 수의사 상담을 권장합니다.', 'moapet:water:low:' + dayKey(Date.now()), false);
+          if (d >= 0.6) push('water_spike', s.pet.name + '의 음수량이 평소보다 많게 기록됩니다', '최근 이틀 평균 ' + w2.avg + 'ml (평소 ' + wp.avg + 'ml). 과도한 갈증·배뇨 변화가 지속되면 수의사 상담을 권장합니다.', 'moapet:water:high:' + dayKey(Date.now()), false);
+        }
+        const k2 = windowAvg(kd, 0, 2), kp = windowAvg(kd, 2, 7);
+        if (k2 && k2.days >= 2 && kp && kp.days >= 3) {
+          const d2 = (k2.avg - kp.avg) / kp.avg;
+          if (Math.abs(d2) >= 0.5) push('kcal_shift', s.pet.name + '의 급여 칼로리가 평소와 크게 다릅니다', '최근 이틀 평균 ' + k2.avg + 'kcal (평소 ' + kp.avg + 'kcal). 기록상 참고입니다.', 'moapet:kcal:shift:' + dayKey(Date.now()), false);
+        }
+        let miss = 0;
+        for (let i = 1; i <= 3; i++) { if (w[dayKey(Date.now() - i * DAY)] == null) miss++; else break; }
+        if (miss >= 3) push('water_missing', s.pet.name + '의 음수량 기록이 3일간 없습니다', '기록이 있어야 음수량 변화를 분석할 수 있습니다. 측정하지 않은 날은 임의로 채우지 않아도 됩니다.', 'moapet:water:miss:' + dayKey(Date.now()), false);
+        try { localStorage.setItem(today, '1'); } catch (e) {}
+        notified = true;
+      }).catch(() => {});
+    } catch (e) {}
+  }
+  setTimeout(notifyRules, 9000);
+
+  return {
+    viewWater, viewFood, homeCards, linkLog,
+    view: function () { return S.route === 'water' ? viewWater() : viewFood(); },
+    __test: {
+      dayKey, latestWeight, perGram, kcalFor, waterBase, foodWaterMl, waterTarget,
+      waterByDay, kcalByDay, gramsByDay, walkMinByDay, windowAvg, achievement, streak, mealSplit, mer, analyses,
+      WATER_METHODS, FOOD_TYPES
+    }
+  };
+})();

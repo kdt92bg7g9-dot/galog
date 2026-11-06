@@ -1,5 +1,5 @@
 /* ============================================================
-   Datasmith 엔진 — 홈 위젯 · Dock · 앱 런처 · 통합 알림 · 통합 검색 · 개인화 설정
+   DATASMITH 엔진 — 홈 위젯 · Dock · 앱 런처 · 통합 알림 · 통합 검색 · 개인화 설정
    · 모든 데이터는 로그인한 회원 본인 것만 조회합니다 (RLS + security invoker RPC).
    · 앱 실행 권한은 서버 함수(my_service_access)로 판정하고, 없는 앱은 잠금 상태로 표시합니다.
    · 개인 설정/실행 기록은 livera_user_prefs 에 회원별로 저장되어 기기와 관계없이 유지됩니다.
@@ -8,9 +8,9 @@
   var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co';
   var SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
   var APPS = [
-    { key: 'livfolio', name: 'Datasmith Asset', ko: 'Datasmith Asset', desc: '개인 자산 · 가치 관리', url: '/livfolio/' },
-    { key: 'moapet', name: 'Datasmith Pet', ko: 'Datasmith Pet', desc: '반려동물 라이프 · 케어 기록', url: '/moapet/' },
-    { key: 'resume', name: 'Datasmith CV', ko: '경력 아카이브', desc: '경력 · 전문성 아카이브', url: '/resume/#/admin' }
+    { key: 'livfolio', name: 'DATASMITH Asset', ko: 'DATASMITH Asset', desc: '개인 자산 · 가치 관리', url: '/datasmith-asset/' },
+    { key: 'moapet', name: 'DATASMITH Pet', ko: 'DATASMITH Pet', desc: '반려동물 라이프 · 케어 기록', url: '/datasmith-pet/' },
+    { key: 'resume', name: 'DATASMITH CV', ko: '경력 아카이브', desc: '경력 · 전문성 아카이브', url: '/datasmith-cv/#/admin' }
   ];
   var TIER_KO = { free: 'Free', plus: 'Plus', premium: 'Premium', elite: 'Elite' };
   var ACCENTS = ['#E3C98F', '#C9B8E8', '#8FBFE3', '#8FE3B0', '#E4A3A3'];
@@ -29,7 +29,7 @@
     favs: [], recent: {}
   };
   var sb = null, P = null, mem = null, access = {}, notifs = [], unread = 0, email = '';
-  var SVC_KO = { livfolio: 'Datasmith Asset', moapet: 'Datasmith Pet', resume: 'Datasmith CV', os: 'Datasmith' };
+  var SVC_KO = { livfolio: 'DATASMITH Asset', moapet: 'DATASMITH Pet', resume: 'DATASMITH CV', os: 'DATASMITH' };
   var nfilter = 'all';
   function toast(msg) {
     var t = document.getElementById('os-toast'); if (!t) return;
@@ -57,7 +57,7 @@
   function ovError(kind, detail) {        // 무한 로딩 금지 — 원인별 안내 + 재시도
     var ov = $('ov'); if (!ov) return;
     var sp = $('ov-spin'); if (sp) sp.style.display = 'none';
-    $('ov-msg').textContent = kind === 'auth' ? '로그인 상태를 확인하지 못했습니다' : 'Datasmith를 시작하지 못했습니다';
+    $('ov-msg').textContent = kind === 'auth' ? '로그인 상태를 확인하지 못했습니다' : 'DATASMITH를 시작하지 못했습니다';
     var e = $('ov-err'); if (e) e.hidden = false;
     var d = $('ov-errdetail');
     if (d) d.textContent = detail || (kind === 'auth' ? '다시 로그인해 주세요.' : '인터넷 연결 상태를 확인해 주세요.');
@@ -216,6 +216,11 @@
   function ctl(k) {
     return '<div class="wctl"><button type="button" data-wup="' + k + '">↑ 위로</button><button type="button" data-wdown="' + k + '">↓ 아래로</button><button type="button" data-whide="' + k + '">숨기기</button></div>';
   }
+  var APPICO = {
+    livfolio: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><rect x="4" y="12.5" width="4.4" height="8" rx="1"/><rect x="9.8" y="8" width="4.4" height="12.5" rx="1"/><rect x="15.6" y="3.5" width="4.4" height="17" rx="1"/></svg>',
+    moapet: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><ellipse cx="12" cy="15.8" rx="4.6" ry="3.9"/><circle cx="6.2" cy="11.2" r="2"/><circle cx="9.9" cy="8.2" r="2.1"/><circle cx="14.1" cy="8.2" r="2.1"/><circle cx="17.8" cy="11.2" r="2"/></svg>',
+    resume: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M6 2h8l5 5v15H6V2zm2.5 10.2h7v1.8h-7v-1.8zm0 3.6h7v1.8h-7v-1.8z"/></svg>'
+  };
   function renderDock() {
     var d = $('os-dock');
     d.classList.toggle('hide', P.dock === false);
@@ -226,7 +231,7 @@
       var ran = P.recent && P.recent[a.key] && (Date.now() - new Date(P.recent[a.key]).getTime() < 30 * 60000);
       return '<button type="button" class="dk' + (st.ok ? '' : ' lk') + (pinned ? ' pinned' : '') + (ran ? ' running' : '') + '" data-app="' + a.key + '">'
         + (pinned ? '<span class="pin">◆</span>' : '')
-        + '<span class="ic">' + esc(a.ko.charAt(0)) + '</span><span class="lbl">' + esc(a.name) + '</span><span class="run"></span></button>';
+        + '<span class="ic">' + (APPICO[a.key] || esc(a.ko.charAt(0))) + '</span><span class="lbl">' + esc(a.name) + '</span><span class="run"></span></button>';
     }).join('')
       + '<button type="button" class="dk" data-open="os-launcher"><span class="ic">' + ICO.grid + '</span><span class="lbl">전체 앱</span><span class="run"></span></button>'
       + '<button type="button" class="dk" data-open="os-settings"><span class="ic">' + ICO.gear + '</span><span class="lbl">설정</span><span class="run"></span></button>';
@@ -257,7 +262,7 @@
       return '<button type="button" class="nrow' + (n.read_at ? '' : ' unread') + '" data-notif="' + n.id + '" data-href="' + esc(n.href || '/') + '">'
         + '<div class="nb"><div class="nt">' + esc(n.title) + '</div>'
         + (n.body ? '<div class="nbody">' + esc(n.body) + '</div>' : '')
-        + '<div class="nmeta"><span class="nsvc">' + esc(SVC_KO[n.svc] || n.svc || 'Datasmith') + '</span>' + (n.important ? '<span class="imp">중요</span>' : '') + '<span>' + esc(dateTxt2(n.created_at)) + ' · ' + rel(n.created_at) + '</span></div></div>'
+        + '<div class="nmeta"><span class="nsvc">' + esc(SVC_KO[n.svc] || n.svc || 'DATASMITH') + '</span>' + (n.important ? '<span class="imp">중요</span>' : '') + '<span>' + esc(dateTxt2(n.created_at)) + ' · ' + rel(n.created_at) + '</span></div></div>'
         + '<span class="ndel" data-del="' + n.id + '">삭제</span></button>';
     }).join('');
     $('os-nlist').innerHTML = rows || '<div class="empty" style="color:var(--mid);font-size:12.5px;padding:10px 0">알림이 아직 없습니다.</div>';

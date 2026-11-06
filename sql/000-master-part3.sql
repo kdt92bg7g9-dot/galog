@@ -586,7 +586,7 @@ begin
   rep := jsonb_set(rep, '{moapet.user_state.inserted}', to_jsonb(ok));
   rep := jsonb_set(rep, '{moapet.user_state.skipped}', to_jsonb(bad));
   -- [SEQ FIX v5] 시퀀스(serial) id 테이블: 복원 후 시퀀스를 최대 id로 재조정
-  -- (uuid 테이블은 자동 건너뜀) → /resume/고유id 링크 보존 + 신규 생성 충돌 방지
+  -- (uuid 테이블은 자동 건너뜀) → /datasmith-cv/고유id 링크 보존 + 신규 생성 충돌 방지
   for tbl in
     select 'resume_archive' sch, t.tbl, 'id' col from (values ('profile'),('sections'),('items'),('access_codes'),('access_logs'),('info_requests')) as t(tbl)
     union all

@@ -1,4 +1,4 @@
-/* Datasmith Service Gate — 서비스별 접근 권한 검사
+/* DATASMITH Service Gate — 서비스별 접근 권한 검사
    · 모든 접근 경로(메뉴 클릭, URL 직접 입력, 새로고침, 복사한 URL)에서 페이지 진입 시 검증합니다.
    · 검증이 끝날 때까지 서비스 화면을 숨기고, 권한이 없으면 전용 안내 화면만 표시합니다.
    · Free 플랜 회원에게는 멤버십 업그레이드 안내 화면을, 그 외(만료·미부여 등)에는 권한 없음 화면을 표시합니다.
@@ -39,7 +39,7 @@
     document.body.innerHTML =
       '<div id="livera-gate-block" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;padding-top:calc(24px + env(safe-area-inset-top));margin:0;background:#0A0A0B;color:#F4F3EF;font-family:\'IBM Plex Sans KR\',\'Apple SD Gothic Neo\',\'Malgun Gothic\',system-ui,sans-serif;box-sizing:border-box">'
       + '<div style="max-width:430px;width:100%;text-align:center">'
-      + '<div style="font-family:\'Hahmlet\',serif;font-weight:800;font-size:13px;letter-spacing:.3em;color:#8E8D8A">Datasmith</div>'
+      + '<div style="font-family:\'Hahmlet\',serif;font-weight:800;font-size:13px;letter-spacing:.3em;color:#8E8D8A">DATASMITH</div>'
       + '<h1 style="font-family:\'Hahmlet\',serif;font-size:22px;font-weight:700;margin:18px 0 10px;letter-spacing:-.01em;color:#F4F3EF;word-break:keep-all">' + h1 + '</h1>'
       + '<p style="font-size:13px;color:#B9B8B4;line-height:1.9;margin:0 0 6px;word-break:keep-all">' + p1 + '</p>'
       + '<p style="font-size:12.5px;color:#8E8D8A;line-height:1.9;margin:0 0 26px;word-break:keep-all">' + p2 + '</p>'

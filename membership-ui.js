@@ -1,8 +1,8 @@
-/* Datasmith 멤버십 공통 UI — 가입 마법사·계정 페이지가 함께 사용합니다.
+/* DATASMITH 멤버십 공통 UI — 가입 마법사·계정 페이지가 함께 사용합니다.
    현재는 결제 없음: 유료 멤버십(Plus/Premium/Elite)은 Redeem Code로만 활성화됩니다. */
 (function () {
   var ALL = ['livfolio', 'moapet', 'resume'];
-  var LABEL = { livfolio: 'Datasmith Asset', moapet: 'Datasmith Pet', resume: 'Datasmith CV' };
+  var LABEL = { livfolio: 'DATASMITH Asset', moapet: 'DATASMITH Pet', resume: 'DATASMITH CV' };
   var CAT = {
     livfolio: '\uac1c\uc778 \uc790\uc0b0 \u00b7 \uac00\uce58 \uad00\ub9ac',
     moapet: '\ubc18\ub824\ub3d9\ubb3c \ub77c\uc774\ud504 \u00b7 \ucf00\uc5b4 \uae30\ub85d',
@@ -81,9 +81,9 @@
   function renderRedeemPanel(el, tier, opts) {
     opts = opts || {};
     var p = PLANS[tier] || PLANS.plus;
-    var scope = tier === 'elite' ? '\uc804\uccb4 3\uac1c \uc11c\ube44\uc2a4 (Datasmith Asset \u00b7 Datasmith Pet \u00b7 Datasmith CV)'
-      : tier === 'premium' ? '\uc11c\ube44\uc2a4 2\uac1c \uc120\ud0dd (Datasmith Asset / Datasmith Pet / Datasmith CV \uc911)'
-      : '\uc11c\ube44\uc2a4 1\uac1c \uc120\ud0dd (Datasmith Asset / Datasmith Pet / Datasmith CV \uc911)';
+    var scope = tier === 'elite' ? '\uc804\uccb4 3\uac1c \uc11c\ube44\uc2a4 (DATASMITH Asset \u00b7 DATASMITH Pet \u00b7 DATASMITH CV)'
+      : tier === 'premium' ? '\uc11c\ube44\uc2a4 2\uac1c \uc120\ud0dd (DATASMITH Asset / DATASMITH Pet / DATASMITH CV \uc911)'
+      : '\uc11c\ube44\uc2a4 1\uac1c \uc120\ud0dd (DATASMITH Asset / DATASMITH Pet / DATASMITH CV \uc911)';
     el.innerHTML =
       '<div class="lvp-redeem">'
       + '<p class="lvp-rd-title">' + p.name + ' \uba64\ubc84\uc2ed \ud65c\uc131\ud654</p>'

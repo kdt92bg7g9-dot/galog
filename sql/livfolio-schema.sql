@@ -66,7 +66,7 @@ create table if not exists livfolio.profiles (
 create or replace function livfolio.handle_new_user()
 returns trigger language plpgsql security definer set search_path = livfolio, public as $$
 begin
-  -- 통합 프로젝트: 다른 서비스(moapet/resume) 가입은 건드리지 않음
+  -- 통합 프로젝트: 다른 서비스(moapet/datasmith-cv) 가입은 건드리지 않음
   if coalesce(new.raw_user_meta_data->>'app', '') not in ('', 'livfolio') then return new; end if;
   insert into livfolio.profiles (id, email, display_name)
   values (

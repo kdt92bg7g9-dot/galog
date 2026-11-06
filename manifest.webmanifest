@@ -1,6 +1,6 @@
 {
-  "name": "Datasmith",
-  "short_name": "Datasmith",
+  "name": "DATASMITH",
+  "short_name": "DATASMITH",
   "id": "/",
   "start_url": "/",
   "scope": "/",
@@ -27,16 +27,16 @@
   ],
   "shortcuts": [
     {
-      "name": "Datasmith Asset",
-      "url": "/livfolio/"
+      "name": "DATASMITH Asset",
+      "url": "/datasmith-asset/"
     },
     {
-      "name": "Datasmith Pet",
-      "url": "/moapet/"
+      "name": "DATASMITH Pet",
+      "url": "/datasmith-pet/"
     },
     {
-      "name": "Datasmith CV",
-      "url": "/resume/"
+      "name": "DATASMITH CV",
+      "url": "/datasmith-cv/"
     },
     {
       "name": "멤버십",

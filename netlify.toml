@@ -1,9 +1,9 @@
-# LIVERA 통합 사이트 (포털 + livfolio + moapet + resume)
-# · Git 연동 배포: 아래 build.command 가 livfolio 를 /livfolio/ 로 빌드합니다.
-# · Drag & Drop 배포: build 명령은 무시되고, 폴더에 포함된 livfolio/ 정적물이 그대로 올라갑니다.
+# DATASMITH 통합 사이트 (포털 + datasmith-asset + datasmith-pet + datasmith-cv)
+# · Git 연동 배포: 아래 build.command 가 livfolio 를 /datasmith-asset/ 로 빌드합니다.
+# · Drag & Drop 배포: build 명령은 무시되고, 폴더에 포함된 datasmith-asset/ 정적물이 그대로 올라갑니다.
 [build]
   publish = "."
-  command = "bash scripts/build-livfolio.sh"
+  command = "bash scripts/build-datasmith-asset.sh"
   functions = "netlify/functions"
 
 [build.environment]
@@ -16,3 +16,35 @@
   for = "/*"
   [headers.values]
     X-Content-Type-Options = "nosniff"
+
+# ── 구 서비스 URL → 신규 디렉토리 301 (기존 링크·PWA·알림 호환) ──
+[[redirects]]
+  from = "/livfolio"
+  to = "/datasmith-asset"
+  status = 301
+
+[[redirects]]
+  from = "/livfolio/*"
+  to = "/datasmith-asset/:splat"
+  status = 301
+
+[[redirects]]
+  from = "/moapet"
+  to = "/datasmith-pet"
+  status = 301
+
+[[redirects]]
+  from = "/moapet/*"
+  to = "/datasmith-pet/:splat"
+  status = 301
+
+[[redirects]]
+  from = "/resume"
+  to = "/datasmith-cv"
+  status = 301
+
+[[redirects]]
+  from = "/resume/*"
+  to = "/datasmith-cv/:splat"
+  status = 301
+

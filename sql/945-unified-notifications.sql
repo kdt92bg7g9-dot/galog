@@ -15,7 +15,7 @@ language plpgsql security definer set search_path = public as $$
 begin
   insert into public.livera_notifications(user_id, svc, notification_type, title, body, href, important, read_at, dedupe_key)
   values (new.user_id, 'livfolio', coalesce(new.type, 'community_post'), new.title, coalesce(new.body, ''),
-          '/livfolio/community', false, case when new.read then now() else null end,
+          '/datasmith-asset/community', false, case when new.read then now() else null end,
           'lf-notif:' || new.id)
   on conflict do nothing;   -- 같은 원본 알림은 두 번 거울에 담지 않습니다
   return new;
@@ -30,7 +30,7 @@ language plpgsql security definer set search_path = public as $$
 begin
   insert into public.livera_notifications(user_id, svc, notification_type, title, body, href, important, read_at, dedupe_key)
   values (new.recipient_id, 'livfolio', 'comment', '자산 기록에 새 댓글이 달렸습니다.',
-          coalesce(new.body_preview, ''), '/livfolio/shared', false, new.read_at,
+          coalesce(new.body_preview, ''), '/datasmith-asset/shared', false, new.read_at,
           'lf-comment:' || new.id)
   on conflict do nothing;
   return new;
@@ -44,7 +44,7 @@ create trigger trg_livera_mirror_lf_comment after insert on livfolio.comment_not
 -- dedupe_key 조건으로 이미 반영된 행은 다시 만들지 않습니다 (재실행 안전).
 insert into public.livera_notifications(user_id, svc, notification_type, title, body, href, important, read_at, dedupe_key)
 select n.user_id, 'livfolio', coalesce(n.type, 'community_post'), n.title, coalesce(n.body, ''),
-       '/livfolio/community', false, case when n.read then now() else null end, 'lf-notif:' || n.id
+       '/datasmith-asset/community', false, case when n.read then now() else null end, 'lf-notif:' || n.id
 from livfolio.notifications n
 where not exists (
   select 1 from public.livera_notifications m
@@ -53,7 +53,7 @@ where not exists (
 
 insert into public.livera_notifications(user_id, svc, notification_type, title, body, href, important, read_at, dedupe_key)
 select c.recipient_id, 'livfolio', 'comment', '자산 기록에 새 댓글이 달렸습니다.',
-       coalesce(c.body_preview, ''), '/livfolio/shared', false, c.read_at, 'lf-comment:' || c.id
+       coalesce(c.body_preview, ''), '/datasmith-asset/shared', false, c.read_at, 'lf-comment:' || c.id
 from livfolio.comment_notifications c
 where not exists (
   select 1 from public.livera_notifications m
