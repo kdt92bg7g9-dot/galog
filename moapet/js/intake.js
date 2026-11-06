@@ -168,7 +168,7 @@ window.MOAPET_INTAKE = (function () {
     st.textContent = [
       '.mi-bars{display:flex;align-items:flex-end;gap:6px;height:120px;padding:14px 4px 4px}',
       '.mi-bars .mb{flex:1 1 0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;min-width:0}',
-      '.mi-bars .mb i{display:block;width:100%;max-width:34px;background:var(--accent,#5B8DEF);border-radius:4px 4px 0 0}',
+      '.mi-bars .mb i{display:block;width:100%;max-width:34px;background:var(--green,#0F4A3F);border-radius:4px 4px 0 0}',
       '.mi-bars .mb span{font-size:9.5px;color:var(--ink-3);white-space:nowrap}',
       '.mi-bars .mb b{font-size:10px;color:var(--ink-2);font-weight:600}',
       '.mi-goal{border-top:1px dashed var(--line);position:relative}',
@@ -302,7 +302,7 @@ window.MOAPET_INTAKE = (function () {
       '</div>' +
       '<div class="sec-head"><h2>오늘 사료별 비중</h2><span class="rule"></span></div>' +
       '<div class="card" style="padding:14px 18px">' + (split.length ? split.map((x) =>
-        '<div style="margin-bottom:8px"><div class="row" style="justify-content:space-between"><span class="tiny" style="font-weight:600">' + esc(x.label) + '</span><span class="mono" style="font-size:12px">' + x.kcal + 'kcal</span></div><div style="height:6px;background:var(--line);border-radius:3px;margin-top:4px"><div style="height:6px;border-radius:3px;background:var(--accent,#5B8DEF);width:' + Math.max(Math.round(x.kcal / splitMax * 100), 3) + '%"></div></div></div>').join('') : '<div class="tiny" style="color:var(--ink-3)">아직 칼로리가 계산된 급여 기록이 없습니다. 아래 사료를 등록하고 급여 기록의 양(g)과 사료명을 일치시키면 자동 계산됩니다.</div>') + '</div>' +
+        '<div style="margin-bottom:8px"><div class="row" style="justify-content:space-between"><span class="tiny" style="font-weight:600">' + esc(x.label) + '</span><span class="mono" style="font-size:12px">' + x.kcal + 'kcal</span></div><div style="height:6px;background:var(--line);border-radius:3px;margin-top:4px"><div style="height:6px;border-radius:3px;background:var(--green,#0F4A3F);width:' + Math.max(Math.round(x.kcal / splitMax * 100), 3) + '%"></div></div></div>').join('') : '<div class="tiny" style="color:var(--ink-3)">아직 칼로리가 계산된 급여 기록이 없습니다. 아래 사료를 등록하고 급여 기록의 양(g)과 사료명을 일치시키면 자동 계산됩니다.</div>') + '</div>' +
       '<div class="sec-head"><h2>급여 기록 · 칼로리 연결</h2><span class="rule"></span></div>' +
       '<div class="card mi-list">' + (linked.length ? linked.map((l) =>
         '<div class="act-row"><div class="act-ic">kcal</div><div style="flex:1"><div style="font-size:13px;font-weight:600">' + esc(l.name) + ' · ' + Math.round(l.kcal) + 'kcal</div><div class="tiny" style="color:var(--ink-3)">' + esc(fmtLong(l.ts)) + ' ' + esc(hhmm(new Date(l.ts))) + ' · ' + (l.grams || l.amount || '?') + 'g × ' + (l.perG || '?') + 'kcal/g (당시 기준 보존)</div></div><button class="linkbtn" data-iact="l-detach" data-v="' + l.id + '">연결 해제</button></div>').join('')
@@ -322,7 +322,7 @@ window.MOAPET_INTAKE = (function () {
     const d = new Date();
     openModal('' +
       '<h3 style="font-size:15px;font-weight:700">' + (e ? '음수량 수정' : '음수량 기록') + '</h3>' +
-      '<div class="field" style="margin-top:10px"><label>날짜 · 시간</label><input class="input" id="iw-ts" type="datetime-local" value="' + (e ? new Date(e.ts).toISOString().slice(0, 16) : new Date(Date.now() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16)) + '"></div>' +
+      '<div class="field" style="margin-top:10px"><label>날짜 · 시간</label><input class="input" id="iw-ts" type="datetime-local" value="' + (e ? new Date(new Date(e.ts).getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16) : new Date(Date.now() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16)) + '"></div>' +
       '<div class="grid2" style="margin-top:10px"><div class="field"><label>음수량 (ml)</label><input class="input" id="iw-ml" type="number" min="0" step="1" inputmode="numeric" value="' + (e ? e.ml : '') + '" placeholder="예: 80"></div>' +
       '<div class="field"><label>음수 방식</label><select class="input" id="iw-mt">' + WATER_METHODS.map((x) => '<option ' + (e && e.method === x ? 'selected' : '') + '>' + x + '</option>').join('') + '</select></div></div>' +
       '<div class="field" style="margin-top:10px"><label>메모</label><input class="input" id="iw-memo" value="' + (e ? esc(e.memo || '') : '') + '" placeholder="선택"></div>' +
@@ -424,11 +424,11 @@ window.MOAPET_INTAKE = (function () {
     const a = b.dataset.iact, v = b.dataset.v;
     if (a === 'w-add') wModal();
     else if (a === 'w-edit') wModal(v);
-    else if (a === 'w-del') { const s = active(); const i = waters().findIndex((x) => x.id === v); if (i >= 0) { waters().splice(i, 1); save(); render(); toast('기록을 삭제했습니다'); } }
+    else if (a === 'w-del') { const s = active(); const i = waters().findIndex((x) => x.id === v); if (i >= 0 && window.confirm('이 음수량 기록을 삭제할까요?')) { waters().splice(i, 1); save(); render(); toast('기록을 삭제했습니다'); } }
     else if (a === 'w-save') saveWater(v || null);
     else if (a === 'f-add') foodModal();
     else if (a === 'f-edit') foodModal(v);
-    else if (a === 'f-del') { const i = foods().findIndex((x) => x.id === v); if (i >= 0) { foods().splice(i, 1); save(); render(); toast('사료를 삭제했습니다 — 급여 기록의 과거 계산값은 보존됩니다'); } }
+    else if (a === 'f-del') { const i = foods().findIndex((x) => x.id === v); if (i >= 0 && window.confirm('이 사료를 삭제할까요? — 급여 기록의 과거 계산값은 보존됩니다')) { foods().splice(i, 1); save(); render(); toast('사료를 삭제했습니다 — 급여 기록의 과거 계산값은 보존됩니다'); } }
     else if (a === 'f-save') saveFood(v || null);
     else if (a === 'f-type') { document.querySelectorAll('#if-type .seg button, #if-type button').forEach((x) => x.classList.remove('on')); b.classList.add('on'); }
     else if (a === 'l-attach') attachModal(v);

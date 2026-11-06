@@ -302,7 +302,14 @@
       const btn = host.querySelector('#setupCheck');
       btn.onclick = async () => {
         const err = host.querySelector('#setupErr');
-        err.textContent = '설정 파일을 저장한 뒤 페이지를 새로고침하세요.';
+        btn.disabled = true;
+        err.textContent = '연결을 확인하는 중입니다';
+        try {
+          var C = window.MOAPET_CONFIG || {};
+          var r = await fetch((C.supabaseUrl || '') + '/rest/v1/', { headers: { apikey: C.supabaseAnonKey || '', Authorization: 'Bearer ' + (C.supabaseAnonKey || '') } });
+          err.textContent = r.ok ? '연결 성공입니다. 설정이 올바르게 저장되어 있습니다.' : '서버가 응답 코드 ' + r.status + '를 반환했습니다. URL과 키를 다시 확인해 주세요.';
+        } catch (ex) { err.textContent = '연결하지 못했습니다 — 네트워크 상태와 설정 값을 확인해 주세요.'; }
+        btn.disabled = false;
       };
     },
 
@@ -367,7 +374,7 @@
           try {
             if (view === 'signup') {
               const res = await Auth.signUp({ email: fd.get('email'), pw: fd.get('pw'), name: fd.get('name'), petName: fd.get('petName') });
-              if (res && res.verify) { Auth.pendingEmail = res.email; view = 'verify'; draw(''); return; }
+              if (res && res.verify) { Auth.pendingEmail = res.email; view = 'verify'; draw(''); bindSpecial(); return; }
               done(res);
             } else if (view === 'signin') {
               done(await Auth.signIn({ email: fd.get('email'), pw: fd.get('pw') }));

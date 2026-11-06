@@ -190,6 +190,7 @@ window.MOAPET_HEALTH = (function () {
 
   /* ---------- 기록 폼 ---------- */
   function poopModal(editId, pre) {
+    window.__hPhoto = null;
     const p = editId ? (S.poops || []).find(x => x.id === editId) : null;
     const d = p ? dtl(p.ts) : dtl((pre && pre.ts) || new Date().toISOString());
     openModal(`<div class="m-head"><div><h3>${p ? '대변 기록 수정' : '대변 기록'}</h3><div class="s">형태는 수의학 7단계 척도를 참고합니다</div></div>
@@ -280,7 +281,7 @@ window.MOAPET_HEALTH = (function () {
     else { for (let i = 29; i >= 0; i--) { const d = ago(i), k = dts(d.toISOString()); walkDays.push({ label: i % 5 === 0 ? String(d.getMonth() + 1) + '.' + String(d.getDate()).slice(-2) : '', v: (S.walks || []).filter(x => dts(x.start) === k).reduce((s, x) => s + (x.durationMin || 0), 0) }); } }
     return `<div class="page-head"><div><div class="eyebrow">Health report · ${esc(S.pet.name)}</div><h1>건강 리포트</h1></div>
       <div class="ph-right"><div class="chip-wrap">
-        ${[['7', 7], ['30', 30], ['전체', 0]].map(x => `<button class="chip sm ${PERIOD === x[1] ? 'on' : ''}" data-act="h-period" data-v="${x[1]}">${x[0]}일</button>`).join('')}
+        ${[['7', 7], ['30', 30], ['전체', 0]].map(x => `<button class="chip sm ${PERIOD === x[1] ? 'on' : ''}" data-act="h-period" data-v="${x[1]}">${x[0]}${x[1] ? "일" : ""}</button>`).join('')}
       </div>
         <button class="btn btn-line" data-act="route" data-v="bulk">일괄 등록</button>
         <button class="btn btn-primary" data-act="h-add-menu">＋ 기록 추가</button>

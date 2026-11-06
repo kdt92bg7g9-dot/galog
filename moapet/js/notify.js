@@ -27,12 +27,10 @@
   function scan() {
     try {
       var S = window.S;
-      if (!S || !S.pets || !S.store) return false;
+      if (!S || !S.pet || !S.pet.name || !S.vax) return false;
       var add = function (d) { var x = new Date(d.getTime()); x.setMonth(x.getMonth() + (d._m || 0)); return x; };
-      S.pets.forEach(function (pet) {
-        if (!pet || !pet.id || !pet.name) return;
-        var bucket = S.store && S.store[pet.id] ? S.store[pet.id] : {};
-        (bucket.vax || []).forEach(function (v) {
+      var pet = { id: S.activePetId || 'pet', name: S.pet.name, species: S.pet.species };
+      (S.vax || []).forEach(function (v) {
           if (!v || !v.date) return;
           var months = v.months || 12;
           try {
@@ -53,7 +51,6 @@
           push({ type: days < 0 ? 'vax_overdue' : 'vax_soon', title: title,
             body: '예정일 ' + fmt(next) + (v.hospital ? ' · ' + v.hospital : '') + ' — 모아펫 건강 탭에서 확인하세요.',
             href: '/moapet/', dedupe: key, important: days < 0 });
-        });
       });
       return true;
     } catch (e) { return false; }

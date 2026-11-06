@@ -9,11 +9,12 @@ const MOAPET_DEVICE = (function () {
   } catch (e) { return 'd' + Math.random().toString(36).slice(2); }
 })();
 let S = emptyState();
+try { if (!Object.getOwnPropertyDescriptor(window, 'S')) Object.defineProperty(window, 'S', { get: function () { return S; }, configurable: true }); } catch (e) {}
 let PREVIEW = false;
 function emptyState() {
   return {
     pet: { name: '', species: 'dog', breed: '', birth: '', weight: null, targetWeight: null, allergies: [], custom: [], conditions: [], careOff: [], walkSpeed: 4.2 },
-    user: { name: '나' }, prefs: { shareLive: true, shareAlert: true },
+    user: { name: '나' }, prefs: { shareLive: true, shareAlert: true, alertOn: true, weeklyReport: true, communityPublic: true },
     logs: [], walks: [], acts: [], poops: [], pees: [], utests: [], vax: [], weights: [], posts: [], members: [], checks: {}, visits: [], deletedVisitKeys: [], deletedLogKeys: [],
     care: {}, scans: [], pets: [], activePetId: null, store: {}, foods: [], waters: [],
     route: 'today', onboarded: false
@@ -445,16 +446,18 @@ function viewToday() {
   const kmToday = wToday.reduce((s, w) => s + (w.distanceKm || 0), 0);
   const wWeek = (S.walks || []).filter(w => new Date(w.start) >= daysAgo(7));
   const kmWeek = wWeek.reduce((s, w) => s + (w.distanceKm || 0), 0);
+  const vaxCare = [];
   (S.vax || []).forEach(v => {
     const h = (Date.now() - dparse(v.date).getTime()) / 36e5;
-    if (h >= 0 && h < 48 && !out.some(o => o.title.indexOf(v.name) >= 0)) {
-      out.push({ t: 'a', title: `오늘 ${v.name} 접종`, body: '접종 후 24시간은 격한 산책과 목욕을 피하고, 평소 사료량의 80% 정도로 나누어 급여해 주세요.', route: 'health' });
+    if (h >= 0 && h < 48 && !vaxCare.some(o => o.title.indexOf(v.name) >= 0)) {
+      vaxCare.push({ t: 'a', title: `오늘 ${v.name} 접종`, body: '접종 후 24시간은 격한 산책과 목욕을 피하고, 평소 사료량의 80% 정도로 나누어 급여해 주세요.', route: 'health' });
     }
   });
   const ws = (S.weights || []).slice().sort((a, b) => dparse(b.date) - dparse(a.date));
   const curW = ws[0];
   const nx = vaxNext();
   const alerts = careAlerts();
+  if (Array.isArray(alerts)) vaxCare.forEach(o => alerts.push(o));
   const vaxLabel = nx ? (nx.st.state === 'overdue' ? `+${-nx.st.days}일` : `${nx.st.days}일`) : '—';
   const actToday = (S.acts || []).filter(a => dkey(new Date(a.ts)) === dkey());
 
@@ -1157,7 +1160,7 @@ function viewCommunity() {
     ${posts.length ? posts.map(p => `
       <div class="post" data-act="open-post" data-id="${p.id}">
         <div class="post-top">
-          <span class="av">${ICON[p.species] ? '' : ''}${esc(p.author.slice(0, 1))}</span>
+          <span class="av">${esc(p.author.slice(0, 1))}</span>
           <span class="who">${esc(p.author)}</span>
           <span class="tag n" style="height:18px;font-size:10px">${esc(SPECIES[p.species] ? SPECIES[p.species].label : '기타')} · ${esc(p.petName)}</span>
           <span class="when">${rel(p.ts)}</span>
@@ -1732,7 +1735,7 @@ function visitModal(id) {
         <div class="field"><label>진료비 (원)</label><input class="input" type="number" id="viCost" value="${v && v.cost ? v.cost : ''}" placeholder="0"></div>
       </div>
       <div class="field" style="margin-top:12px"><label>병원</label><input class="input" id="viHospital" value="${esc(v ? v.hospital : '')}" placeholder="예: 내방동물병원(서초)"></div>
-      <div class="field" style="margin-top:12px"><label>진료 사유</label><input class="input" id="viReason" value="${esc(v ? v.reason : '')}" placeholder="예: 예방접종, 피부 발진, 정기검진"></div>
+      <div class="field" style="margin-top:12px"><label>진료 사유 <b style="color:#C0453B;font-weight:600">필수</b></label><input class="input" id="viReason" value="${esc(v ? v.reason : '')}" placeholder="예: 예방접종, 피부 발진, 정기검진"></div>
       <div class="field" style="margin-top:12px"><label>진단 · 처치</label><input class="input" id="viDiag" value="${esc(v ? v.diagnosis : '')}" placeholder="예: 심장사상충 예방 1차"></div>
       <div class="field" style="margin-top:12px"><label>메모</label><textarea class="input" id="viNote" rows="3" style="height:auto;font-family:inherit;line-height:1.6;padding:10px" placeholder="처방약, 다음 내원일, 특이사항">${esc(v ? v.note || '' : '')}</textarea></div>
     </div>
@@ -2297,10 +2300,9 @@ document.addEventListener('click', (e) => {
       break;
     }
     case 'visit-filter': {
-      VISIT_FILTER = btn.getAttribute('data-f') || '';
+      VISIT_FILTER = el.getAttribute('data-f') || '';
       VISIT_SEL = new Set();
       S.route = 'visits';
-      if (window.Cloud && Cloud.schedule) Cloud.schedule();
       render();
       window.scrollTo({ top: 0, behavior: 'smooth' });
       break;
@@ -2539,7 +2541,7 @@ document.addEventListener('click', (e) => {
       const blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `hankki-log-${dkey()}.json`;
+      a.download = `moapet-log-${dkey()}.json`;
       a.click(); URL.revokeObjectURL(a.href);
       toast('내보내기가 완료되었습니다');
       break;
@@ -3781,7 +3783,7 @@ document.addEventListener('click', (e) => {
       bulkResultSheet(ok, fail);
       break;
     }
-    case 'bulk-close': closeModal(); render(); break;
+    case 'bulk-close': closeSheet(); closeModal(); render(); break;
     case 'add-vax': vaxModal({ key: v }); break;
     case 'open-vax': openVax(id); break;
     case 'aftercare': aftercareModal(id); break;
@@ -3825,6 +3827,7 @@ document.addEventListener('click', (e) => {
         cost: Number(($('#viCost') ? $('#viCost').value : '') || 0),
         note: ($('#viNote') ? $('#viNote').value.trim() : '')
       };
+      if (!rec.reason) { toast('진료 사유를 입력해 주세요'); const rf = $('#viReason'); if (rf) rf.focus(); break; }
       S.visits = S.visits || [];
       if (id) { const i = S.visits.findIndex(x => x.id === id); if (i >= 0) S.visits[i] = rec; }
       else {
@@ -3957,6 +3960,7 @@ document.addEventListener('click', (e) => {
       break;
     }
     case 'del-weight': {
+      if (!window.confirm('이 몸무게 기록을 삭제할까요?')) break;
       S.weights = S.weights.filter(w => w.id !== id); render(); toast('삭제되었습니다'); break;
     }
     case 'save-walk': {
@@ -4025,6 +4029,7 @@ document.addEventListener('click', (e) => {
       const mid = e.target.dataset.id;
       const mem = (S.members || []).find(x => x.id === mid);
       if (!mem) break;
+      if (!window.confirm('이 멤버와의 연결을 해제할까요?')) break;
       S.members = (S.members || []).filter(x => x.id !== mid);
       save(); render(); toast('연결이 해제되었습니다');
       if (Auth.cloud) Auth.leaveHousehold().catch(() => {});
@@ -4053,20 +4058,7 @@ document.addEventListener('change', (e) => {
       if (th.tagName === 'IMG') th.src = data;
       else { const img = document.createElement('img'); img.className = 'thumb'; img.id = 'vaxThumb'; img.src = data; th.replaceWith(img); }
       const msg = $('#vaxScanMsg');
-      if (msg) msg.textContent = '사진에서 접종 정보를 읽는 중입니다';
-      setTimeout(() => {
-        const defs = VAX_DB[S.pet.species] || [];
-        const pick = defs[0];
-        if (pick && $('#vaxKey')) {
-          $('#vaxKey').value = pick.key; $('#vaxName').value = pick.name;
-          $('#vaxMonths').value = pick.months;
-          $('#vaxHosp').value = '서울 24시 동물병원';
-          $('#vaxDose').value = pick.series || 1;
-          syncVaxNext();
-        }
-        if (msg) msg.textContent = '예시 내용으로 채웠습니다 · 실제 환경에서는 사진 인식으로 처리됩니다';
-        toast('사진에서 정보를 채웠습니다');
-      }, 1200);
+      if (msg) msg.textContent = '사진이 첨부되었습니다 — 사진 자동 인식은 제공되지 않으므로 접종 정보를 직접 확인해 입력해 주세요';
     });
   }
 });

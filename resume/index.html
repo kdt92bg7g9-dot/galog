@@ -1759,7 +1759,7 @@ async function boot() {
     }
     try { await sb.auth.signOut(); } catch (e) {}
     me = null;
-  } catch (e) { me = null; }
+  } catch (e) { me = null; try { toast("관리자 데이터를 불러오지 못했습니다 — " + ((e && e.message) || e)); } catch (e2) {} }
 
   const saved = SESS.getItem(UNLOCK_KEY);
   if (saved) {
@@ -1821,15 +1821,17 @@ async function signIn(email, password) {
 function __render(){
   const app = $("#app");
   const s = ui.screen;
+  __render._last = __render._last || null;
+  const __screenChanged = __render._last !== s;
+  __render._last = s;
   if (s === "setup") app.innerHTML = viewSetup();
-  else if (s === "denied") app.innerHTML = viewDenied();
   else if (s === "denied") app.innerHTML = viewDenied();
   else if (s === "auth") app.innerHTML = chrome(viewAuth());
   else if (s === "recover") app.innerHTML = chrome(viewRecover());
   else if (s === "admin") app.innerHTML = chrome(viewAdmin());
   else if (s === "doc") app.innerHTML = viewDoc();
   else app.innerHTML = chrome(viewGate());
-  window.scrollTo(0, 0);
+  if (__screenChanged) window.scrollTo(0, 0);
   if (s === "gate") { const i = $("#gate-code"); if (i) setTimeout(() => i.focus(), 60); }
   if (s === "doc") setupDocNav();
   try { applyChrome(app); } catch (e) {}
@@ -1937,8 +1939,11 @@ window.__setLang = function (v) {
 window.__setEditLang = function (v) {
   TR_LANG = isLang(v) && v !== "ko" ? v : "en";
   try { localStorage.setItem("ra.editLang", TR_LANG); } catch (e) {}
+  const keep = {};
+  try { document.querySelectorAll("#modal-root input[id], #modal-root textarea[id]").forEach(function (el) { if (el.id && el.id.indexOf("-en-") < 0 && el.type !== "file") keep[el.id] = el.value; }); } catch (e) {}
   if (admin && typeof admin.reopen === "function") admin.reopen();
   else render();
+  try { Object.keys(keep).forEach(function (id) { const el = document.getElementById(id); if (el) el.value = keep[id]; }); } catch (e) {}
 };
 const EN = {
   "PDF로 저장": "Save as PDF", "열람 문서": "Document",
@@ -2350,7 +2355,7 @@ function renderSection(sec, i) {
     body = '<div class="grid2">' + items.map((it) =>
       '<article class="card' + (it.image_url ? " has-img" : "") + '" id="item-' + esc(it.id) + '">' +
         (it.image_url ? '<div class="card__media"><img src="' + esc(it.image_url) + '" alt="" loading="lazy" /></div>' : "") +
-        (it.period ? '<p class="card__meta">' + fmtPeriod(it.period) + "</p>" : "") +
+        (it.period ? '<p class="card__meta">' + esc(fmtPeriod(it.period)) + "</p>" : "") +
         (it.title ? "<h3>" + esc(it.title) + "</h3>" : "") +
         (it.org ? '<p class="card__org">' + esc(it.org) + (it.role ? '<span class="role">' + esc(it.role) + "</span>" : "") + "</p>" : "") +
         (it.description ? '<p class="card__desc">' + rich(it.description) + "</p>" : "") +
@@ -2364,7 +2369,7 @@ function renderSection(sec, i) {
     body = '<div class="tl">' + items.map((it) =>
       '<div class="tl__item' + (it.image_url ? " has-img" : "") + '" id="item-' + esc(it.id) + '">' +
         (it.image_url ? '<div class="tl__media"><img src="' + esc(it.image_url) + '" alt="" loading="lazy" /></div>' : "") +
-        '<div class="tl__period">' + fmtPeriod(it.period) + "</div>" +
+        '<div class="tl__period">' + esc(fmtPeriod(it.period)) + "</div>" +
         '<div class="tl__body">' +
           (it.title ? "<h3>" + esc(it.title) + "</h3>" : "") +
           (it.org ? '<p class="tl__org">' + esc(it.org) + (it.role ? '<span class="role">' + esc(it.role) + "</span>" : "") + "</p>" : "") +
@@ -2443,25 +2448,7 @@ function viewDoc() {
     "</article></div>");
 }
 
-/* ---------- 한 페이지 인쇄 ---------- */
-const PAGE = { w: 718, h: 1062 }; // A4 - 여백 10mm/8mm (96dpi 기준 px)
-function fitOnePage() {
-  const art = document.querySelector(".doc");
-  if (!art) return;
-  const clone = art.cloneNode(true);
-  clone.style.cssText = "position:absolute!important;left:-99999px;top:0;width:" + PAGE.w + "px;max-width:" + PAGE.w +
-    "px;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:#fff;height:auto";
-  clone.querySelectorAll(".rail,.mobilebar,.doc__tools").forEach((n) => n.remove());
-  clone.querySelectorAll('[data-kind="text"]').forEach((n) => n.remove());
-  document.body.appendChild(clone);
-  const h = clone.getBoundingClientRect().height;
-  document.body.removeChild(clone);
-  if (!h) return;
-  const scale = Math.min(1, PAGE.h / h);
-  document.documentElement.style.setProperty("--print-scale", String(Math.max(scale, 0.25)));
-}
-window.addEventListener("beforeprint", fitOnePage);
-
+/* ---------- 한 페이지 인쇄: 미사용 축소 로직(--print-scale 소비부 부재) 제거 — 인쇄는 A4 규칙 그대로 ---------- */
 function setupDocNav() {
   const links = $$("[data-nav]");
   const secs = $$(".sec");
@@ -2693,7 +2680,7 @@ async function exportResumeJSON() {
     const secs = (admin.sections || []).slice().sort(function (a, b) { return a.position - b.position; }).map(function (s) {
       const o = Object.assign({}, s);
       ["id", "owner_id", "created_at"].forEach(function (k) { delete o[k]; });
-      o.items = (admin.items || []).filter(function (i) { return i.section_id === s.id; })
+      o.items = (s.items || []).slice()
         .sort(function (a, b) { return a.position - b.position; })
         .map(function (i) { const x = Object.assign({}, i); ["id", "section_id", "owner_id", "created_at"].forEach(function (k) { delete x[k]; }); return x; });
       return o;
@@ -2821,6 +2808,8 @@ function findSection(title) {
   if (!t) return null;
   return (admin.sections || []).find(function (s) { return String(s.title || "").trim().toLowerCase() === t; }) || null;
 }
+const RESUME_ITEM_KEYS = ["title", "org", "role", "period", "description", "tags", "link", "link_label", "image_url", "highlights", "en", "related"];
+
 function bulkClassify(objects) {
   bulkRows = objects.map(function (raw) {
     const row = { raw: raw, status: "new", errs: [], include: true, unknown: [] };
@@ -2848,15 +2837,15 @@ function bulkCounts() {
 }
 function panelBulk() {
   return pageHead("일괄 관리", "기존에 관리하던 이력서·경력 자료를 AI로 변환해 붙여넣어 한 번에 등록합니다. 등록 전 미리보기에서 검증하며, 기존 항목을 임의로 덮어쓰거나 삭제하지 않습니다.") +
-    '<div class="card card-pad" style="margin-top:12px">' +
+    '<div class="panel" style="margin-top:12px">' +
       '<h3 class="h-sec" style="margin:0 0 8px">1 · AI 데이터 변환 지시문 복사</h3>' +
       '<p class="sub" style="margin:0 0 10px">기존 이력서 PDF·Word·엑셀·CSV를 AI에 전달하고, 아래 지시문을 함께 붙여 넣으면 현재 서비스 구조에 맞는 JSON으로 정리해 줍니다. 지시문은 현재 데이터 구조(섹션·항목 필드)에 맞춰 작성되어 있습니다.</p>' +
-      '<button class="btn btn-line" data-act="bulkCopyPrompt">AI 데이터 변환 지시문 복사</button>' +
+      '<button class="btn btn--ghost" data-act="bulkCopyPrompt">AI 데이터 변환 지시문 복사</button>' +
     "</div>" +
-    '<div class="card card-pad" style="margin-top:12px">' +
+    '<div class="panel" style="margin-top:12px">' +
       '<h3 class="h-sec" style="margin:0 0 8px">2 · AI가 정리한 데이터 붙여넣기</h3>' +
       '<textarea id="bulkPaste" rows="8" style="width:100%;font:12px/1.6 ui-monospace,SFMono-Regular,monospace;padding:10px;border:1px solid var(--line);border-radius:8px" placeholder=\'[{"section_title":"경력","title":"…","org":"…","period":"2019.03 ~ 2023.02","description":"…"}]\'></textarea>' +
-      '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-line" data-act="bulkParse">검증 · 미리보기</button></div>' +
+      '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn--ghost" data-act="bulkParse">검증 · 미리보기</button></div>' +
       '<div id="bulkPrev" style="margin-top:12px"></div>' +
     "</div>" +
     '<p class="sub" style="margin-top:12px">JSON 외에 CSV·탭으로 구분된 표, 백업 JSON({sections:[…]}) 형태도 붙여넣을 수 있습니다. 현재 서비스가 지원하지 않는 정보는 임의로 버리지 않고 미리보기에 [미지원] 표시와 함께 항목 설명 끝에 남겨 확인할 수 있게 합니다.</p>';
@@ -3346,24 +3335,6 @@ async function handleAction(act, el) {
   switch (act) {
     case "modal-close": return closeModal();
     case "export-json": return exportResumeJSON();
-    case "import-json": {
-      const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'application/json,.json';
-      inp.onchange = () => {
-        const fl = inp.files && inp.files[0]; if (!fl) return;
-        const rd = new FileReader();
-        rd.onload = async () => {
-          try {
-            const obj = JSON.parse(String(rd.result || ''));
-            if (!obj || obj.app !== 'resume-archive' || !obj.profile) { toast('이력서 아카이브 백업 파일이 아닙니다.'); return; }
-            if (!confirm('불러온 내용으로 현재 이력서를 덮어씁니다. 계속할까요?')) return;
-            await importResumeJSON(obj);
-            toast('불러오기가 완료되었습니다.');
-          } catch (e) { toast('불러오기에 실패했습니다: ' + ((e && e.message) || e)); }
-        };
-        rd.readAsText(fl);
-      };
-      inp.click(); return;
-    }
     case "copy": return copyText(el.dataset.copy || "");
     case "en-panel":
       return openModal('<div class="modal__head"><h2>English version</h2><button class="xbtn" data-act="modal-close">×</button></div>' +
@@ -3565,11 +3536,17 @@ async function handleAction(act, el) {
       }, "순서가 변경되었습니다.");
     }
     case "item-edit": return itemModal(el.dataset.sec, el.dataset.id);
-    case "item-del":
-      return persist(async () => {
-        const { error } = await sb.from("items").delete().eq("id", el.dataset.id);
-        if (error) throw error;
-      }, "항목이 삭제되었습니다.");
+    case "item-del": {
+      const sec0 = (admin.sections || []).find((s) => (s.items || []).some((x) => x.id === el.dataset.id));
+      const it0 = sec0 && (sec0.items || []).find((x) => x.id === el.dataset.id);
+      return confirmModal("항목을 삭제할까요?", ((it0 && (it0.title || it0.org)) || "이 항목") + " 항목을 목록에서 완전히 지웁니다. 되돌릴 수 없습니다.", "삭제", async () => {
+        closeModal();
+        await persist(async () => {
+          const { error } = await sb.from("items").delete().eq("id", el.dataset.id);
+          if (error) throw error;
+        }, "항목이 삭제되었습니다.");
+      }, true);
+    }
 
     case "logs-csv": {
       const lr = [["일시", "코드", "라벨"]].concat((admin.logs || []).map(function (l) {
@@ -3591,6 +3568,7 @@ async function handleAction(act, el) {
     }
     case "code-reissue": {
       const old = (admin.codes || []).find((x) => x.id === el.dataset.id);
+      if (!confirm("재발급하면 발급된 모든 활성 코드가 회수되고 새 코드만 유효해집니다. 계속할까요?")) return;
       let res = null;
       await persist(async () => {
         res = await issueCode(7, old ? old.label : "");
@@ -3810,7 +3788,7 @@ async function submitInfoRequest(form) {
         receipt = rr && rr.ok ? " " + L("요청자에게 접수 확인 메일도 보냈습니다.", "A receipt email was also sent to the requester.") : "";
       } catch (e) {}
     }
-    closeModal();
+    if (res && res.ok) closeModal();
     toast(res.ok
       ? L("요청이 접수되었습니다. 이력서 관리자에게 메일 알림을 보냈습니다.", "Request received. The resume owner has been notified by email.")
       : L("요청은 접수되었습니다. ", "Request received. ") + res.note);
@@ -3867,21 +3845,6 @@ function viewInvite() {
     '<div class="auth__alt"><button class="linkbtn" data-act="withdraw-signup">가입 철회</button></div></div></div>';
 }
 
-function openSignupRequest() {
-  openModal(
-    '<div class="modal__head"><h2>회원가입</h2><button class="xbtn" data-act="modal-close">×</button></div>' +
-    '<form id="signup-form"><div class="modal__body">' +
-      '<p class="hint" style="margin:0 0 14px">승인 절차 없이 바로 계정이 만들어집니다.</p>' +
-      '<div class="field"><label for="sg-name">이름</label><input class="input" id="sg-name" placeholder="홍길동" /></div>' +
-      '<div class="field"><label for="sg-email">이메일</label><input class="input" id="sg-email" type="email" autocomplete="username" placeholder="name@example.com" /></div>' +
-      '<div class="field"><label for="sg-pw">비밀번호</label><input class="input" id="sg-pw" type="password" autocomplete="new-password" placeholder="6자 이상" /></div>' +
-      '<div class="field"><label for="sg-pw2">비밀번호 확인</label><input class="input" id="sg-pw2" type="password" autocomplete="new-password" /></div>' +
-      '<div class="field"><label for="sg-lang">기본 언어</label><select class="input" id="sg-lang"><option value="ko">한국어</option><option value="en">English</option></select></div>' +
-    '</div><div class="modal__foot"><button type="button" class="btn btn--ghost" data-act="modal-close">취소</button>' +
-    '<button class="btn" type="submit">가입하기</button></div></form>'
-  );
-}
-
 function panelRequests() {
   const rows = admin.requests || [];
   const body = rows.length
@@ -3925,32 +3888,6 @@ async function approveRequest(id) {
 document.addEventListener("submit", async (e) => {
   const f = e.target;
   if (!f || !f.id) return;
-  if (f.id === "signup-form") {
-    e.preventDefault(); e.stopPropagation();
-    const name = ($("#sg-name") || {}).value || "";
-    const email = ($("#sg-email") || {}).value || "";
-    const pw = ($("#sg-pw") || {}).value || "";
-    const pw2 = ($("#sg-pw2") || {}).value || "";
-    if (!name.trim() || !email.trim()) { toast("이름과 이메일을 입력해 주세요."); return; }
-    if (pw.length < 6) { toast("비밀번호는 6자 이상이어야 합니다."); return; }
-    if (pw !== pw2) { toast("비밀번호가 일치하지 않습니다."); return; }
-    const langEl = document.getElementById("sg-lang");
-    const lang = langEl && langEl.value === "en" ? "en" : "ko";
-    const btn = f.querySelector('button[type="submit"]');
-    if (btn) { btn.disabled = true; btn.textContent = "가입 중…"; }
-    const { data, error } = await sb.auth.signUp({
-      email: email.trim(), password: pw,
-      options: { data: { name: name.trim(), lang: lang, app: "resume" }, emailRedirectTo: location.origin + location.pathname }
-    });
-    if (btn) { btn.disabled = false; btn.textContent = "가입하기"; }
-    if (error) { toast(friendly(error)); return; }
-    if (data && data.session) {
-      try { await sb.rpc("ensure_profile"); } catch (err) {}
-      closeModal(); ui.note = "가입이 완료되었습니다."; await boot(); return;
-    }
-    closeModal(); ui.note = "가입되었습니다. 메일함의 확인 링크를 누른 뒤 로그인해 주세요. 받은 메일함에 없으면 스팸 메일함도 확인해 주세요."; render();
-    return;
-  }
   if (f.id === "invite-form") {
     e.preventDefault(); e.stopPropagation();
     const email = ($("#iv-email") || {}).value || "";
@@ -3973,13 +3910,11 @@ document.addEventListener("click", (e) => {
   const t = e.target.closest("[data-act]");
   if (!t) return;
   const act = t.getAttribute("data-act");
-  if (act === "signup-request") { e.preventDefault(); e.stopPropagation(); openSignupRequest(); }
   if (act === "req-approve") { e.preventDefault(); e.stopPropagation(); approveRequest(t.getAttribute("data-id")); }
   if (act === "copy-invite") {
     e.preventDefault(); e.stopPropagation();
     const link = t.getAttribute("data-link") || "";
-    if (navigator.clipboard) navigator.clipboard.writeText(link);
-    toast("링크가 복사되었습니다.");
+    copyText(link);
   }
 }, true);
 
@@ -4064,16 +3999,27 @@ document.addEventListener("click", (e) => {
 /* 세션 재검증: 탭 복귀 시 서버에 계정 존재 여부를 다시 확인 */
 document.addEventListener("visibilitychange", async () => {
   if (document.visibilityState !== "visible" || !me || !sb) return;
+  let okSession = false, softFail = false;
   try {
     const { data, error } = await sb.auth.getUser();
-    if (!error && data && data.user) return;
-  } catch (e) {}
+    if (!error && data && data.user) okSession = true;
+    else if (error && /fetch|network|Failed/i.test(String(error.message || ""))) softFail = true;
+  } catch (e) {
+    if (/fetch|network|Failed/i.test(String((e && e.message) || e))) softFail = true;
+  }
+  if (okSession) return;
+  if (softFail) { toast("네트워크가 잠시 불안정합니다. 연결이 회복되면 다시 확인합니다."); return; }
   me = null; doc = null;
   admin.profile = null; admin.sections = []; admin.codes = []; admin.requests = [];
   try { await sb.auth.signOut(); } catch (e) {}
   ui.screen = "gate"; ui.err = "";
   render();
   toast("로그아웃되었습니다. 다시 로그인해 주세요.");
+});
+
+/* 편집 모달이 열려 있는 동안에는 새로고침·이탈 시 확인을 요청합니다 */
+window.addEventListener("beforeunload", function (e) {
+  if (document.querySelector("#modal-root .modal")) { e.preventDefault(); e.returnValue = ""; }
 });
 
 /* ---------- 계정별 고유 링크 ---------- */
@@ -4127,7 +4073,7 @@ function myLink(){ return location.origin + SITE_BASE + "/" + encodeURIComponent
 function myLinkPanel(){ return '<div class="panel"><div class="panel__head"><div><p class="panel__title">내 이력서 링크</p><p class="panel__note">이 링크로 들어오면 본인 이력서만 열립니다.</p></div></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><code style="font-family:var(--mono);font-size:12px;word-break:break-all">'+esc(myLink())+'</code><button class="btn btn--ghost btn--sm" data-act="copy-mylink">복사</button></div></div>'; }
 function viewDenied(){ return '<div class="auth"><div class="auth__card"><div class="auth__brand">'+BRAND(false)+'</div><h1 class="auth__title">권한이 없습니다</h1><p class="auth__desc">'+(ui.err?esc(ui.err):'이 링크는 다른 계정의 이력서에 연결되어 있습니다. 본인 계정의 이력서로 이동합니다.')+'</p><a class="btn btn--block" href="'+esc(myLink())+'">내 이력서로 이동</a><div class="auth__alt"><button class="linkbtn" data-act="logout">로그아웃</button></div></div></div>'; }
 function applySlugRoute(){ try{ if(!me) return; const m=mySlug(); if(!m) return; const w=routeSlug(); if(w && w!==m){ ui.screen="denied"; return; } if(!w) history.replaceState(null,"",SITE_BASE+"/"+encodeURIComponent(m)); }catch(e){} }
-document.addEventListener("click", function(e){ var t=e.target && e.target.closest ? e.target.closest("[data-act='copy-mylink']") : null; if(!t) return; e.preventDefault(); try{ navigator.clipboard.writeText(myLink()); toast("링크가 복사되었습니다."); }catch(err){ toast(myLink()); } }, true);
+document.addEventListener("click", function(e){ var t=e.target && e.target.closest ? e.target.closest("[data-act='copy-mylink']") : null; if(!t) return; e.preventDefault(); try{ copyText(myLink()); }catch(err){ toast(myLink()); } }, true);
 
 document.addEventListener("change", async function (e) {
   if (!e.target || e.target.id !== "set-lang") return;

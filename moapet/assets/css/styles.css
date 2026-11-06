@@ -1,7 +1,7 @@
 /* 모아펫 · 디자인 시스템 */
 
 /* ============ tokens ============ */
-:root{
+:root{--warn:#C98F2C;--font-display:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   --paper:#F2F3EE;
   --card:#FFFFFF;
   --ink:#101917;
@@ -565,7 +565,7 @@ img{display:block;max-width:100%}
 .vax-hero{border:1px solid var(--line);border-radius:9px;background:#fff;overflow:hidden}
 .vh-top{display:flex;align-items:flex-start;gap:16px;padding:18px 20px 16px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#FCFCF8,#F7F8F3)}
 .vh-day{font-family:var(--mono);font-size:40px;font-weight:600;letter-spacing:-.06em;line-height:1;white-space:nowrap}
-.vh-day small{font-size:12px;font-weight:500;letter-spacing:0;color alkalinity:inherit}
+.vh-day small{font-size:12px;font-weight:500;letter-spacing:0;color:inherit}
 .vh-t{font-size:14px;font-weight:600;letter-spacing:-.02em}
 .vh-s{font-size:12px;color:var(--ink-3);line-height:1.6;margin-top:3px;max-width:52ch}
 .vh-right{margin-left:auto;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
@@ -851,7 +851,7 @@ body.preview .rail,body.preview .main{top:0}
 .act-row{position:relative}
 .walk-acts{display:flex;gap:4px;margin-left:10px;flex-shrink:0;opacity:0;transition:opacity .15s}
 .act-row:hover .walk-acts,.act-row:focus-within .walk-acts{opacity:1}
-.wk-btn{font-size:10.5px;font-weight:600;letter-spacing:-.01em;color:var(--ink-3);background:#fff;border:1px solid var(--line,#E2E2DA);border-radius:99px;padding:4px 9px;cursor:pointer;transition:.15s;white-space:nowrap}
+.wk-btn{font-size:10.5px;font-weight:600;letter-spacing:-.01em;color:var(--ink-3);background:#fff;border:1px solid var(--line,#E2E2DA);border-radius:99px;padding:7px 11px;cursor:pointer;transition:.15s;white-space:nowrap}
 .wk-btn:hover{color:var(--ink);border-color:var(--ink-3)}
 .wk-btn.del:hover{color:#C0453B;border-color:#C0453B}
 @media (hover:none){.walk-acts{opacity:1}}
@@ -960,7 +960,7 @@ h1,h2,h3,h4{text-wrap:balance}
 .focus-k{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--ink-3);text-transform:uppercase}
 .focus-head b{font-size:14px;letter-spacing:-.02em}
 .focus-c{font-size:11px;color:var(--ink-3);margin-left:2px}
-.focus-x{margin-left:auto;border:0;background:none;color:var(--ink-3);font-size:13px;cursor:pointer;padding:2px 4px}
+.focus-x{margin-left:auto;border:0;background:none;color:var(--ink-3);font-size:13px;cursor:pointer;padding:6px 10px}
 .focus-x:hover{color:var(--ink)}
 .focus-body{margin-top:9px;max-height:180px;overflow:auto;display:flex;flex-direction:column;gap:6px}
 .focus-line{font-size:12.5px;line-height:1.7;color:var(--ink-2);word-break:break-word;padding-left:9px;border-left:1px solid var(--line,#E2E2DA)}
@@ -973,7 +973,7 @@ h1,h2,h3,h4{text-wrap:balance}
 .post-own{font-size:10.5px;font-weight:600;color:var(--ink-3);cursor:pointer;border-bottom:1px solid transparent}
 .post-own:hover{color:var(--ink);border-color:var(--line-2)}
 .post-own.del:hover{color:#B4483A;border-color:#B4483A}
-.post:hover .post-own{color:var(--ink2)}
+.post:hover .post-own{color:var(--ink-2)}
 
 /* ---------- 모바일 회원가입 로고 ---------- */
 .auth-brand{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
@@ -1129,7 +1129,7 @@ h1,h2,h3,h4{text-wrap:balance}
 
 /* 내원 기록 바로가기·필터 */
 .vi-go{border:0;background:none;font:inherit;color:inherit;cursor:pointer;padding:0;text-align:left}
-.vi-go:hover{color:var(--navy);text-decoration:underline;text-underline-offset:3px}
+.vi-go:hover{color:var(--green);text-decoration:underline;text-underline-offset:3px}
 .vi-stat{border:0;background:none;font:inherit;text-align:left;cursor:pointer;padding:6px 4px;border-radius:6px;transition:background .15s}
 .vi-stat:hover{background:rgba(140,58,38,.06)}
 .vi-last{cursor:pointer;transition:background .15s;border-radius:6px}
@@ -1138,8 +1138,8 @@ h1,h2,h3,h4{text-wrap:balance}
 .vi-frow:hover{background:rgba(140,58,38,.06)}
 .vf-chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
 .vf-chip{border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:12.5px;padding:6px 11px;border-radius:999px;cursor:pointer;white-space:nowrap}
-.vf-chip:hover{border-color:var(--navy)}
-.vf-chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.vf-chip:hover{border-color:var(--green)}
+.vf-chip.on{background:var(--green);border-color:var(--green);color:#fff}
 
 /* ===== v-mobile: 모바일 박스·버튼 정합 ===== */
 .btn{height:40px}
