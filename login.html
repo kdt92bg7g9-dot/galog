@@ -85,16 +85,23 @@ button.primary:disabled{opacity:.45;cursor:default}
         </div>
         <div id="form-up" class="hidden">
           <form id="f-up">
-            <label>이름 (선택)</label>
-            <input type="text" id="up-name" autocomplete="nickname" placeholder="표시될 이름">
-            <label>이메일</label>
-            <input type="email" id="up-email" autocomplete="email" required>
-            <label>비밀번호 (8자 이상)</label>
-            <input type="password" id="up-pw" autocomplete="new-password" minlength="8" required>
-            <label>비밀번호 확인</label>
-            <input type="password" id="up-pw2" autocomplete="new-password" minlength="8" required>
-            <button class="primary" type="submit" id="up-btn">가입하기</button>
-            <p class="note">가입 후 입력한 이메일 주소로 계정 확인 메일이 전송됩니다. 이메일 인증을 완료하면 세 서비스를 모두 이용할 수 있습니다.<br>가입하면 <a href="/policies/terms.html">LIVERA 이용약관</a>과 <a href="/policies/privacy.html">LIVERA 개인정보 처리방침</a>에 동의하는 것으로 간주됩니다.</p>
+            <label>멤버십 선택</label>
+            <div id="up-plans"></div>
+            <div id="up-extra" style="display:none">
+              <div id="up-paid-note" class="note" style="display:none;border:1px solid var(--hair);padding:10px 12px;margin-top:12px"></div>
+              <div id="up-svc-wrap" style="display:none"><label>이용할 서비스 선택</label><div id="up-svcs"></div></div>
+              <label>이름 (선택)</label>
+              <input type="text" id="up-name" autocomplete="nickname" placeholder="표시될 이름">
+              <label>이메일</label>
+              <input type="email" id="up-email" autocomplete="email" required>
+              <label>비밀번호 (8자 이상)</label>
+              <input type="password" id="up-pw" autocomplete="new-password" minlength="8" required>
+              <label>비밀번호 확인</label>
+              <input type="password" id="up-pw2" autocomplete="new-password" minlength="8" required>
+            </div>
+            <button class="primary" type="submit" id="up-btn">계속 — 계정 만들기</button>
+            <button type="button" id="up-google" style="font:inherit;font-size:12px;font-weight:600;letter-spacing:.14em;padding:12px 0;margin-top:8px;width:100%;border:1px solid var(--hair);background:transparent;color:var(--white);cursor:pointer">Google로 계속하기</button>
+            <p class="note" id="up-note">가입 후 입력한 이메일 주소로 계정 확인 메일이 전송됩니다. 이메일 인증을 완료하면 선택한 멤버십 이용이 시작됩니다.<br>가입하면 <a href="/policies/terms.html">LIVERA 이용약관</a>과 <a href="/policies/privacy.html">LIVERA 개인정보 처리방침</a>에 동의하는 것으로 간주됩니다.</p>
           </form>
         </div>
         <div id="msg" class="msg" role="status"></div>
@@ -125,6 +132,22 @@ function setMode(m){
   $('form-up').classList.toggle('hidden',m!=='up');
   msg.className='msg';
 }
+var PL=null;
+function upRender(){
+  if(!window.LIVERA_MEMBERSHIP)return;
+  PL=window.LIVERA_MEMBERSHIP;
+  PL.renderPlanCards(document.getElementById('up-plans'),{currentTier:null,onPick:function(k){
+    window.__upPlan=k;
+    document.getElementById('up-extra').style.display='block';
+    var isFree=k==='free';
+    document.getElementById('up-svc-wrap').style.display=isFree?'block':'none';
+    window.__upSvcGet=isFree?PL.renderServicePicker(document.getElementById('up-svcs'),{max:1,selected:[]}).get:null;
+    var n=document.getElementById('up-paid-note');
+    n.style.display=isFree?'none':'block';
+    n.innerHTML='선택한 멤버십: <b>'+PL.PLANS[k].name+'</b> — '+PL.PLANS[k].desc+'. 계정 생성 후 Redeem Code를 입력하면 활성화됩니다.';
+  }});
+}
+if(window.LIVERA_MEMBERSHIP)upRender();else window.addEventListener('load',upRender);
 $('to-reset').onclick=function(e){
   e.preventDefault();
   var em=$('in-email').value.trim();
@@ -150,8 +173,13 @@ $('f-in').onsubmit=async function(e){
   if(r.error){say('로그인하지 못했습니다 — '+(r.error.message||'알 수 없는 오류'),false);return}
   location.replace(nextPath());
 };
+window.__upPlan=null;window.__upSvcGet=null;
 $('f-up').onsubmit=async function(e){
   e.preventDefault();
+  var plan=window.__upPlan;
+  if(!plan){say('멤버십을 먼저 선택해 주세요.',false);return}
+  var svc=window.__upSvcGet?window.__upSvcGet():[];
+  if(plan==='free'&&svc.length!==1){say('이용할 서비스 1개를 선택해 주세요.',false);return}
   if($('up-pw').value!==$('up-pw2').value){say('비밀번호가 일치하지 않습니다.',false);return}
   try{
     var _st=await sb.rpc('account_reentry_state',{p_email:$('up-email').value.trim().toLowerCase()});
@@ -170,8 +198,17 @@ $('f-up').onsubmit=async function(e){
   });
   if(r.error){say('가입하지 못했습니다 — '+(r.error.message||'알 수 없는 오류'),false);return}
   if(r.data&&r.data.user&&r.data.user.identities&&!r.data.user.identities.length){say('이미 가입된 이메일 주소입니다. 로그인 탭에서 로그인해 주세요.',false);return}
-  if(!r.data.session){say('계정 확인 메일이 전송되었습니다. 메일함에서 링크를 누른 뒤 로그인해 주세요. 메일이 도착하지 않으면 스팸 메일함을 확인해 주세요.',true);setMode('in')}
+  try{localStorage.setItem('livera.pending',JSON.stringify({plan:plan,services:plan==='free'?svc:[]}))}catch(e){}
+  if(!r.data.session){
+    say(plan==='free'
+      ?'계정 확인 메일이 전송되었습니다. 메일함에서 링크를 누르면 7일 무료 이용이 자동으로 시작됩니다. 메일이 도착하지 않으면 스팸 메일함을 확인해 주세요.'
+      :'계정 확인 메일이 전송되었습니다. 메일함에서 링크를 눌러 인증한 뒤 로그인하면 Redeem Code 입력 화면이 열립니다. 메일이 도착하지 않으면 스팸 메일함을 확인해 주세요.',true);
+    setMode('in');
+  }
   else location.replace(nextPath());
+};
+$('up-google').onclick=async function(){
+  await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/account.html'}});
 };
 (async function boot(){
   var q=new URLSearchParams(location.search);
@@ -181,5 +218,6 @@ $('f-up').onsubmit=async function(e){
   if(q.get('mode')==='up')setMode('up');else setMode('in');
 })();
 </script>
+<script src="/membership-ui.js" defer></script>
 </body>
 </html>

@@ -27,17 +27,17 @@
 
   var bar = document.createElement('div');
   bar.id = 'livera-gnav';
-  bar.innerHTML = '<a class="lg-home" href="/"><span class="lg-brand">LIVERA</span><span class="lg-label">&#8592; LIVERA&#47204; &#46024;&#50500;&#44032;&#44592;</span></a><div class="lg-acts"></div>';
+  bar.innerHTML = '<a class="lg-home" href="/"><span class="lg-brand">LIVERA</span><span class="lg-label">&#8592; LIVERA&#47196; &#46028;&#50500;&#44032;&#44592;</span></a><div class="lg-acts"></div>';
   if (document.body.firstChild) document.body.insertBefore(bar, document.body.firstChild);
   else document.body.appendChild(bar);
   var acts = bar.querySelector('.lg-acts');
 
   function render(state) {
     if (state) {
-      acts.innerHTML = '<button type="button" class="lg-btn" id="lg-out">' + '\ub85c\uadf4\uc544\uc6c3' + '</button>';
+      acts.innerHTML = '<button type="button" class="lg-btn" id="lg-out">' + '\ub85c\uadf8\uc544\uc6c3' + '</button>';
       acts.querySelector('#lg-out').onclick = doLogout;
     } else {
-      acts.innerHTML = '<a href="/login.html">' + '\ub85c\uadf4\uc778' + '</a><a href="/login.html?mode=up">' + '\ud68c\uc6d0\uac00\uc785' + '</a>';
+      acts.innerHTML = '<a href="/login.html">' + '\ub85c\uadf8\uc778' + '</a><a href="/login.html?mode=up">' + '\ud68c\uc6d0\uac00\uc785' + '</a>';
     }
   }
 
