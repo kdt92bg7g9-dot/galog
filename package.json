@@ -1,8 +1,10 @@
 {
-  "name": "datasmith-unified",
+  "name": "datasmith-site",
+  "version": "2.27.2",
   "private": true,
-  "description": "DATASMITH unified portal (datasmith-asset + datasmith-pet + datasmith-cv archive). Root deps are for Netlify Functions bundling (netlify/functions/send-mail.js).",
+  "description": "DATASMITH 통합 사이트 — Netlify Functions 번들링용 최상위 의존성 선언",
   "dependencies": {
-    "nodemailer": "^6.9.16"
+    "@supabase/supabase-js": "^2.45.0",
+    "web-push": "^3.6.7"
   }
 }

@@ -1,4 +1,9 @@
-## v2.27.1 — 2026-11-07
+## v2.27.2 — 2026-11-07
+
+- [수정] Netlify Functions 번들링 실패(`Could not resolve "@supabase/supabase-js"`) 조치 — 알림 채널 함수(notify-channels·membership-reminders)가 요구하는 의존성을 함수 폴더 package.json만으로는 설치하지 않는 Netlify 기본 동작 때문. Netlify 권고대로 최상위 package.json을 새로 만들어 @supabase/supabase-js·web-push를 선언하고 package-lock.json까지 커밋 — 빌드 시 자동 설치되어 번들러가 해석합니다. send-mail.js(nodemailer)는 기존 경로 그대로 유지.
+- [비고] 화면·기능·SQL 변경 없음 — v2.27.1과 동일.
+
+## v2.27.1 — 2026-11-07## v2.27.1 — 2026-11-07
 
 - [수정] sql/980 실행 오류(`"v_tbl" is not a known variable`) 조치 — 서비스 활동 트리거 함수 3곳(공용·Pet·CV)에서 v_tbl 변수를 DECLARE에 선언하지 않은 누락. 전 함수 대상 미선언 변수 기계 검증 추가로 재확인. SQL은 create or replace / if not exists 구조라 파일 전체를 다시 실행하면 안전하게 적용됩니다(부분 실행 상태였어도 재실행으로 완전 적용).
 - [비고] 화면·기능 변경 없음 — v2.27.0과 동일.
