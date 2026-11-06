@@ -3,11 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LIVERA</title>
+<title>LIVERA — 삶의 시간을 기록하고, 가치를 이어가다</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/livera.css">
 <style>
 :root{--bg:#0A0A0B;--coal:#121214;--white:#F4F3EF;--mid:#8E8D8A;--hair:rgba(244,243,239,.16);--hair2:rgba(244,243,239,.42)}
 *{margin:0;padding:0;box-sizing:border-box}
@@ -21,30 +22,38 @@ body{min-height:100vh;background:var(--bg);color:var(--white);font-family:'IBM P
 .brandmark em{font-style:normal}
 .links a{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--mid);text-decoration:none;margin-left:26px;transition:color .2s}
 .links a:hover{color:var(--white)}
-.hero{padding:72px 48px 54px;max-width:1080px;width:100%;margin:0 auto}
+.hero{padding:64px 48px 44px;max-width:1080px;width:100%;margin:0 auto}
 .eyebrow{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:10.5px;letter-spacing:.34em;color:var(--mid);text-transform:uppercase}
-.greet{font-family:'Hahmlet','Nanum Myeongjo',serif;font-weight:600;font-size:clamp(30px,4.2vw,52px);letter-spacing:-.01em;line-height:1.3;margin:18px 0 0;word-break:keep-all}
+.greet{font-family:'Hahmlet','Nanum Myeongjo',serif;font-weight:600;font-size:clamp(28px,3.6vw,46px);letter-spacing:-.01em;line-height:1.32;margin:16px 0 0;word-break:keep-all}
 .greet b{font-weight:800}
-.lede{font-size:13.5px;color:var(--mid);line-height:1.9;margin-top:16px;word-break:keep-all}
-.hub{display:none;max-width:1080px;width:100%;margin:0 auto;padding:0 48px 40px}
+.lede{font-size:13.5px;color:var(--mid);line-height:1.9;margin-top:14px;word-break:keep-all;max-width:64ch}
+.story{max-width:1080px;width:100%;margin:0 auto;padding:0 48px 8px}
+.storyline{display:flex;gap:22px;align-items:baseline;flex-wrap:wrap}
+.storyline .live{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px;letter-spacing:.3em;color:var(--white)}
+.storyline .msg{font-family:'Hahmlet','Nanum Myeongjo',serif;font-weight:600;font-size:15.5px;letter-spacing:-.01em;word-break:keep-all}
+.hub{display:none;max-width:1080px;width:100%;margin:0 auto;padding:26px 48px 40px}
 .hub.show{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .card{background:transparent;border:1px solid var(--hair);padding:30px 26px 26px;min-height:300px;display:flex;flex-direction:column;cursor:pointer;transition:background .28s,border-color .28s}
 .card h2{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:10px;font-weight:500;letter-spacing:.3em;text-transform:uppercase;color:var(--mid);transition:color .28s}
 .card .ko{font-family:'Hahmlet','Nanum Myeongjo',serif;font-weight:600;font-size:29px;letter-spacing:-.01em;line-height:1.3;margin-top:96px;transition:color .28s}
-.card p{font-size:12.5px;color:var(--mid);line-height:1.75;margin-top:12px;word-break:keep-all;transition:color .28s}
-.card .go{margin-top:auto;padding-top:26px;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px;letter-spacing:.18em;color:var(--white);display:flex;align-items:center;gap:8px;transition:color .28s}
+.card .pos{font-size:12.5px;color:var(--white);line-height:1.75;margin-top:10px;word-break:keep-all;opacity:.92;transition:color .28s}
+.card p{font-size:12px;color:var(--mid);line-height:1.75;margin-top:8px;word-break:keep-all;transition:color .28s}
+.card .go{margin-top:auto;padding-top:24px;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px;letter-spacing:.18em;color:var(--white);display:flex;align-items:center;gap:8px;transition:color .28s}
 .card .go i{font-style:normal;display:inline-block;transition:transform .28s}
 .card:hover{background:var(--white);border-color:var(--white)}
 .card:hover h2{color:rgba(10,10,11,.55)}
-.card:hover .ko,.card:hover p,.card:hover .go{color:#0A0A0B}
+.card:hover .ko,.card:hover .pos,.card:hover p,.card:hover .go{color:#0A0A0B}
 .card:hover .go i{transform:translateX(6px)}
 .overlay{position:fixed;inset:0;background:rgba(10,10,11,.94);display:none;align-items:center;justify-content:center;flex-direction:column;gap:20px;z-index:9}
 .overlay.show{display:flex}
 .spin{width:34px;height:34px;border:2px solid rgba(244,243,239,.2);border-top-color:var(--white);border-radius:50%;animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 .overlay .msg{font-family:'Hahmlet',serif;font-size:15px;color:var(--white);letter-spacing:-.01em}
-.footer{margin-top:auto;padding:26px 48px;border-top:1px solid var(--hair);font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:10px;color:var(--mid);letter-spacing:.24em;text-transform:uppercase}
-@media (max-width:900px){.hub.show{grid-template-columns:1fr}.card{min-height:0}.card .ko{margin-top:56px}.top{padding:22px 24px}.hero{padding:48px 24px 36px}.hub{padding:0 24px 32px}.footer{padding:22px 24px}}
+.footer{margin-top:auto;padding:26px 48px;border-top:1px solid var(--hair);display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.footer .bm{font-family:'Hahmlet','Nanum Myeongjo',serif;font-weight:700;font-size:13px;letter-spacing:.08em}
+.footer .tag{font-family:'Hahmlet','Nanum Myeongjo',serif;font-weight:600;font-size:13.5px;letter-spacing:-.01em;color:var(--white)}
+.footer .meta{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:10px;color:var(--mid);letter-spacing:.24em;text-transform:uppercase}
+@media (max-width:900px){.hub.show{grid-template-columns:1fr}.card{min-height:0}.card .ko{margin-top:56px}.top{padding:22px 24px}.hero{padding:44px 24px 32px}.hub{padding:22px 24px 32px}.story{padding:0 24px}.footer{padding:22px 24px}}
 </style>
 </head>
 <body>
@@ -57,19 +66,23 @@ body{min-height:100vh;background:var(--bg);color:var(--white);font-family:'IBM P
 </header>
 
 <main class="hero">
-  <p class="eyebrow rise">Your life, your era</p>
+  <p class="eyebrow rise">LIVE + ERA — 삶의 시간, 그 안에 쌓이는 모든 것</p>
   <h1 class="greet rise d1" id="mail"></h1>
-  <p class="lede rise d2">세 개의 서랍이 이 계정 하나로 열립니다. 아래에서 서비스로 이동하세요.</p>
+  <p class="lede rise d2">LIVERA는 삶의 시간 속에 쌓이는 중요한 것들을 기록하고 관리하며, 그 가치를 다음 순간으로 이어가는 서비스 플랫폼입니다. 하나의 계정 아래 세 개의 서비스가 열립니다.</p>
 </main>
 
+<div class="story rise d2">
+  <div class="storyline"><span class="live">LIVERA</span><span class="msg">삶의 시간을 기록하고, 가치를 이어가다.</span></div>
+</div>
+
 <div class="hub" id="hub">
-  <div class="card rise" data-url="/livfolio/"><h2>LIVFOLIO</h2><div class="ko">리브폴리오</div><p>자산과 현금흐름을 기록하고 한눈에 관리하는 개인 자산관리 도구</p><span class="go">열기 <i>→</i></span></div>
-  <div class="card rise d1" data-url="/moapet/"><h2>MOAPET</h2><div class="ko">모아펫</div><p>반려동물의 건강기록 · 체중 · 접종 · 일정을 모아 관리하는 반려 케어 노트</p><span class="go">열기 <i>→</i></span></div>
-  <div class="card rise d2" data-url="/resume/#/admin"><h2>RÉSUMÉ ARCHIVE</h2><div class="ko">레쥬메 아카이브</div><p>이력서를 작성 · 보관하고 고유 링크로 공유하는 커리어 아카이브</p><span class="go">열기 <i>→</i></span></div>
+  <div class="card rise" data-url="/livfolio/"><h2>LIVFOLIO</h2><div class="ko">리브폴리오</div><p class="pos">내가 소유한 것들의 시간과 가치</p><p>자산 · 현금흐름 · 사용 · 처분까지 소유의 전 과정을 기록하고 관리합니다.</p><span class="go">열기 <i>→</i></span></div>
+  <div class="card rise d1" data-url="/moapet/"><h2>MOAPET</h2><div class="ko">모아펫</div><p class="pos">반려동물과 함께 쌓아가는 시간과 기록</p><p>건강기록 · 체중 · 접종 · 일정을 한곳에서 관리하는 반려 케어 노트.</p><span class="go">열기 <i>→</i></span></div>
+  <div class="card rise d2" data-url="/resume/#/admin"><h2>RÉSUMÉ ARCHIVE</h2><div class="ko">레쥬메 아카이브</div><p class="pos">내가 살아온 시간 속에서 쌓아온 경험과 경력</p><p>이력서를 작성 · 보관하고 고유 링크로 필요한 사람에게 선택적으로 공유합니다.</p><span class="go">열기 <i>→</i></span></div>
 </div>
 
 <div class="overlay" id="ov"><div class="spin"></div><div class="msg" id="ovmsg">로그인 중입니다…</div></div>
-<footer class="footer">LIVERA — 하나의 계정으로 모든 서비스를 이용합니다</footer>
+<footer class="footer"><span class="bm">LIVERA</span><span class="tag">삶의 시간을 기록하고, 가치를 이어가다.</span><span class="meta">LIVFOLIO · MOAPET · RÉSUMÉ ARCHIVE</span></footer>
 
 <script>
 const sb = supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co','sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-');
