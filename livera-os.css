@@ -115,3 +115,17 @@ html[data-theme="light"] .os-panel{background:rgba(10,10,11,.4)}
   .os-sheet{max-height:92vh;border-left:0;border-right:0}
 }
 @media (prefers-reduced-motion:reduce){#os-widgets *{transition:none!important}}
+
+/* --- v1.9.0: 즐겨찾기 핀 · 알림 필터 · 서비스 배지 · 토스트 --- */
+.wrowwrap{position:relative}
+.wrowwrap .wrow{padding-right:40px}
+.pinbtn{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:28px;height:28px;display:flex;align-items:center;justify-content:center;border:none;background:none;color:var(--mid);cursor:pointer;padding:0}
+.pinbtn.on{color:var(--os-accent,#E3C98F)}
+.pinbtn.card{position:static;transform:none;margin-left:auto}
+.app .pinbtn{opacity:.85}
+.nfilter{display:flex;gap:6px;padding:10px 2px;flex-wrap:wrap}
+.nfilter .nf{font:inherit;font-size:11px;letter-spacing:.02em;border:1px solid var(--hair);background:none;color:var(--white);cursor:pointer;min-height:30px;padding:2px 10px}
+.nfilter .nf.on{border-color:var(--os-accent,#E3C98F);color:var(--os-accent,#E3C98F)}
+.nfilter .nf i{font-style:normal;opacity:.6}
+.nsvc{font-size:10px;letter-spacing:.08em;border:1px solid var(--hair2);padding:1px 6px;margin-right:6px}
+#os-toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#2A2A2E;color:#F4F3EF;font-size:12px;padding:10px 16px;z-index:120;max-width:80vw;word-break:keep-all}

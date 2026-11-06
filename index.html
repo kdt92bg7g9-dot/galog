@@ -79,6 +79,7 @@ body{min-height:100vh;background:var(--bg);color:var(--white);font-family:'Prete
 <div class="os-panel" id="os-notif" role="dialog" aria-label="알림 센터">
   <div class="os-sheet">
     <div class="sh-head"><h2>알림 센터</h2><div class="acts"><button type="button" id="os-nall">전체 읽음</button><button type="button" class="x">✕</button></div></div>
+    <div class="nfilter" id="os-nfilter"></div>
     <div id="os-nlist"></div>
   </div>
 </div>
@@ -107,6 +108,8 @@ body{min-height:100vh;background:var(--bg);color:var(--white);font-family:'Prete
     <div class="sr" id="os-slist"></div>
   </div>
 </div>
+
+<div id="os-toast" role="status" hidden></div>
 
 <div id="ov"><div class="spin" id="ov-spin"></div><div class="msg" id="ov-msg">LIVERA OS를 시작하는 중입니다</div><div class="err" id="ov-err" hidden><p id="ov-errdetail"></p><button type="button" id="ov-retry">다시 시도</button></div></div>
 

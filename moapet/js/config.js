@@ -1,7 +1,7 @@
 /* 모아펫 · 런타임 설정
    Supabase 프로젝트에 연결되어 있습니다. 스키마는 moapet 전용입니다. */
 window.MOAPET_CONFIG = {
-  version: '3.3.0-bulk',
+  version: '4.2.0-health',
   supabaseUrl: 'https://rnyfvhttbqkuaixotloc.supabase.co',
   supabaseAnonKey: 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-',  // public anon key (service_role 키는 절대 넣지 마세요)
 };

@@ -209,6 +209,7 @@ $('btn-del').onclick=async function(){
     m('복원하는 중입니다 — LIVFOLIO · MOAPET · RÉSUMÉ ARCHIVE 순으로 진행됩니다.',true);
     try{
       var r=await sb.rpc('import_all_my_data',{p_json:obj});
+      try { if (obj && obj.os) { await sb.rpc('import_os_data', { p_os: obj.os }); } } catch (eOs) {}
       if(r.error){m('복원하지 못했습니다 — '+r.error.message,false);return}
       var LINK=' <a href="mailto:itsgibum@gmail.com" style="color:#8FBFE3;font-weight:700;text-decoration:underline">관리팀</a>';
       var hadRes=cnt(ra.sections)>0||cnt(ra.items)>0||(ra.profile&&ra.profile.length>0);
@@ -312,7 +313,7 @@ $('btn-del').onclick=async function(){
 })();
 </script>
 <script>window.__LIVERA_NAV_NOBAR=1</script>
-<script src="/global-nav.js" defer></script>
+<script src="/global-nav.js?v=2.1.0" defer></script>
 <script src="/livera-version.js" defer></script>
 </body>
 </html>

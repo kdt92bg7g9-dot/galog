@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import type { Asset, DisposalCase, DisposalTransaction, MarketSample } from '@/lib/types';
 import { loadAssets, loadDisposals, loadMarketSamples, loadPrefs, loadTransactions } from '@/lib/storage';
+import { warrantyAlerts } from '@/lib/notify';
 import { cachedShareMap, loadShareMap, loadSharedWithMe, sharedFixedCostTotal, type ShareMap, type SharedItem } from '@/lib/household';
 import { computeDepreciation } from '@/lib/depreciation';
 import { CATEGORY_META, NON_DEPRECIATING_CATEGORIES } from '@/lib/categories';
@@ -38,6 +39,7 @@ export default function HomePage() {
 
   function load() {
     setAssets(loadAssets());
+    void warrantyAlerts(loadAssets());
     setDisposals(loadDisposals());
     setTx(loadTransactions());
     setMarket(loadMarketSamples());

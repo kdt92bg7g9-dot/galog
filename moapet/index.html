@@ -71,12 +71,14 @@
 <script src="js/app.js?v=3"></script>
 <script src="js/vendor/exceljs.min.js"></script>
 <script src="js/bulk.js?v=1"></script>
+<script src="js/notify.js?v=1"></script>
+<script src="js/intake.js?v=1"></script>
 
-<style>/* LIVERA Global Navigation 보정 — 상단바(44px) 아래로 스티키 요소 정렬 */
-  .rail{top:0;height:100vh}
-  .topbar{top:0}
+<style>/* LIVERA Global Navigation 보정 — 공통 상단 바(44px) 아래로 스티키 요소 정렬 */
+  .rail{top:var(--livera-cbar-h,44px);height:calc(100vh - var(--livera-cbar-h,44px))}
+  .topbar{top:var(--livera-cbar-h,44px)}
 </style>
-<script src="/global-nav.js" defer></script>
+<script src="/global-nav.js?v=2.1.0" defer></script>
 <script>
 /* LIVERA 공통 헤더 연동: 서비스 자체 로그아웃(세션 캐시 정리)을 먼저 수행하고,
    로그아웃 완료 이벤트가 오면 현재 보화면을 초기 상태로 다시 그립니다. */

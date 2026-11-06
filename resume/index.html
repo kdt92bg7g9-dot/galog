@@ -142,7 +142,7 @@ textarea{resize:vertical;min-height:96px;line-height:1.7}
 /* ---------- document (resume) ---------- */
 .docwrap{min-height:100svh}
 .rail{
-  position:fixed;top:0;left:0;bottom:0;width:278px;z-index:20;
+  position:fixed;top:var(--livera-cbar-h,44px);left:0;bottom:0;width:278px;z-index:20;
   padding:40px 30px 32px;border-right:1px solid var(--line);background:var(--paper);
   display:flex;flex-direction:column;justify-content:space-between;gap:30px;overflow:auto;
 }
@@ -223,7 +223,7 @@ textarea{resize:vertical;min-height:96px;line-height:1.7}
 /* ---------- admin ---------- */
 .admin{display:grid;grid-template-columns:242px 1fr;min-height:100svh}
 .side{
-  position:sticky;top:0;height:100svh;border-right:1px solid var(--line);background:var(--paper);
+  position:sticky;top:var(--livera-cbar-h,44px);height:calc(100svh - var(--livera-cbar-h,44px));border-right:1px solid var(--line);background:var(--paper);
   padding:32px 22px 24px;display:flex;flex-direction:column;justify-content:space-between;gap:24px;
 }
 .side__nav{display:flex;flex-direction:column;margin-top:34px;gap:2px}
@@ -1612,6 +1612,27 @@ async function refreshAdmin() {
   const items = i.data || [];
   admin.sections = (s.data || []).map((sec) => Object.assign({}, sec, { items: items.filter((x) => x.section_id === sec.id) }));
   admin.codes = c.data || [];
+  try { (function (codes) {
+    try {
+      var sbN = (window.__liveraSb && window.__liveraSb.auth) ? window.__liveraSb : (window.supabase && window.supabase.createClient ? window.supabase.createClient("https://rnyfvhttbqkuaixotloc.supabase.co", "sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-") : null);
+      if (!sbN) return;
+      sbN.auth.getSession().then(function (s) {
+        if (!s || !s.data || !s.data.session) return;
+        (codes || []).forEach(function (c0) {
+          try {
+            if (!c0 || c0.revoked || !c0.expires_at) return;
+            var d = new Date(c0.expires_at); if (isNaN(d.getTime())) return;
+            var t0 = new Date(); t0.setHours(0, 0, 0, 0); d.setHours(0, 0, 0, 0);
+            var days = Math.round((d - t0) / 864e5);
+            if (days > 7) return;
+            var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+            var key = "resume:code:" + c0.code + ":" + d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+            sbN.rpc("push_service_notification", { p_svc: "resume", p_type: days < 0 ? "code_expired" : "code_expiry", p_title: days < 0 ? "초대 코드가 만료되었습니다" : "초대 코드가 " + days + "일 후 만료됩니다", p_body: "코드 " + c0.code + (c0.label ? " · " + c0.label : "") + " — 관리자 화면에서 갱신할 수 있습니다.", p_href: "/resume/#/admin", p_dedupe: key, p_important: false });
+          } catch (e2) {}
+        });
+      });
+    } catch (e1) {}
+  })(c.data || []); } catch (e0) {}
   try {
     const lg = await sb.from("access_logs").select("*").eq("owner_id", me.id).order("created_at", { ascending: false }).limit(200);
     admin.logs = (lg && lg.data) || [];
@@ -4683,7 +4704,7 @@ Object.assign(CHROME_EN, {
 function render(){ __render(); }
 </script>
 <div style="position:fixed;left:12px;bottom:8px;z-index:40;font-size:10px;opacity:.5"><a href="/policies/privacy.html" style="color:inherit;text-decoration:none">LIVERA 개인정보 처리방침</a> · <a href="/policies/terms.html" style="color:inherit;text-decoration:none">LIVERA 이용약관</a></div>
-<script src="/global-nav.js" defer></script>
+<script src="/global-nav.js?v=2.1.0" defer></script>
 <script>
 /* LIVERA 공통 헤더 연동 */
 document.addEventListener('livera:logout', function () { location.reload(); });

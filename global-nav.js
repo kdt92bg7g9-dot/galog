@@ -1,6 +1,7 @@
-/* LIVERA 공통 레이아웃 레이어 (v1.6.0)
-   · 공통 상단바는 각 화면의 자체 상단바로 통합되었습니다 — 이 파일은 상단바를 만들지 않습니다.
-     (OS=#os-bar / 계정·관리 페이지 자체 헤더 / LIVFOLIO·MOAPET·RÉSUMÉ ARCHIVE 각 앱 헤더 — 동일 규격 적용)
+/* LIVERA 공통 레이아웃 레이어 (v2.1.0)
+   · 이 파일이 모든 페이지(계정·관리·로그인·정책·LIVFOLIO·MOAPET·RÉSUMÉ ARCHIVE·향후 신규 포함)에
+     공통 상단 바(#livera-cbar)를 자동 주입합니다. LIVERA OS 홈만 자체 #os-bar 가 공통 바 역할을 하며
+     이중 주입하지 않습니다(window.__LIVERA_NAV_NOBAR=1). 규격은 파일 말단 공통 상단 바 섹션 참고.
    · 이 파일이 모든 페이지에서 수행하는 공통 역할:
      1) 단일 폰트(Pretendard)·디자인 토큰 주입  2) Free 플랜 상시 안내 배너
      3) 로그인 직후 멤버십 환영 알림  4) LIVFOLIO 사이드바의 「LIVERA로 돌아가기」 유지
@@ -180,3 +181,107 @@
     } catch (e) { basic(); }
   }
 })();
+
+
+/* ============================================================
+   LIVERA 공통 상단 바 (v2.0.0) — OS 전체 페이지 공통 레이아웃 정책
+   · LIVERA OS 홈(window.__LIVERA_NAV_NOBAR=1)은 자체 #os-bar 가 공통 바 역할을 하므로 이중 주입하지 않습니다.
+   · 그 외 모든 페이지(계정 · 관리 · 로그인 · 정책 · LIVFOLIO · MOAPET · RÉSUMÉ ARCHIVE · 향후 신규 포함)에
+     sticky 공통 바를 자동 주입합니다 — 페이지가 global-nav.js 만 넣으면 됩니다.
+   · 로고=홈 이동 · 현재 위치 표시 · 알림(읽지 않은 수) · 계정 · 로그아웃.
+     인증 확인 전에도 바는 즉시 렌더되고, 세션 확인 후 알림 수만 채웁니다(전체가 숨어지지 않음).
+   · 현재 위치는 window.LIVERA_NAV.setLoc('표시명') 으로 페이지가 직접 갱신할 수도 있습니다.
+   ============================================================ */
+function __liveraMountCbar() {
+  if (window.__LIVERA_NAV_NOBAR) return;
+  if (document.getElementById('livera-cbar')) return;
+  var FONT = "'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif";
+  var path = location.pathname;
+  var LOCS = [
+    ['/moapet', 'MOAPET · 모아펫'], ['/resume', 'RÉSUMÉ ARCHIVE'], ['/livfolio', 'LIVFOLIO'],
+    ['/account.html', '내 계정 · 멤버십'], ['/admin-codes.html', 'Redeem Code 관리'],
+    ['/admin-members.html', '회원 권한 관리'], ['/login.html', '로그인'], ['/policies/', '정책·약관']
+  ];
+  var base = 'LIVERA OS';
+  for (var i = 0; i < LOCS.length; i++) { if (path.indexOf(LOCS[i][0]) === 0) { base = LOCS[i][1]; break; } }
+  var isLogin = path.indexOf('/login.html') === 0;
+  var bar = document.createElement('div');
+  bar.id = 'livera-cbar';
+  bar.setAttribute('role', 'navigation');
+  bar.innerHTML =
+    '<a class="cb-brand" href="/">LIVERA <b>OS</b></a>'
+    + '<span class="cb-loc" id="cb-loc"></span>'
+    + '<span class="cb-sp"></span>'
+    + '<a class="cb-ic" href="/?panel=notif" id="cb-bell" aria-label="알림 센터로 이동"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="cb-unread" id="cb-unread" hidden></span></a>'
+    + '<a class="cb-ic" href="/account.html" aria-label="내 계정"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></a>'
+    + (isLogin ? '' : '<button type="button" class="cb-ic" id="cb-out" aria-label="로그아웃"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></button>');
+  var css = document.createElement('style');
+  css.textContent = [
+    'html{--livera-cbar-h:44px}',
+    '#livera-cbar{position:sticky;top:0;left:0;right:0;z-index:999;display:flex;align-items:center;gap:12px;height:calc(44px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 16px 0 16px;box-sizing:border-box;background:#0A0A0B;border-bottom:1px solid rgba(244,243,239,.14);color:#F4F3EF;font-family:' + FONT + '}',
+    'body.livera-has-banner #livera-cbar{top:var(--livera-banner-h,0px)}',
+    '#livera-cbar .cb-brand{font-weight:700;font-size:12.5px;letter-spacing:.14em;color:#F4F3EF;text-decoration:none;white-space:nowrap}',
+    '#livera-cbar .cb-brand b{color:#E3C98F}',
+    '#livera-cbar .cb-loc{flex:0 1 auto;min-width:0;font-size:11px;color:rgba(244,243,239,.72);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;word-break:keep-all}',
+    '#livera-cbar .cb-sp{flex:1 1 auto}',
+    '#livera-cbar .cb-ic{position:relative;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:none;background:none;color:rgba(244,243,239,.85);cursor:pointer;text-decoration:none}',
+    '#livera-cbar .cb-ic:hover{color:#fff}',
+    '#livera-cbar .cb-unread{position:absolute;top:1px;right:0;min-width:14px;height:14px;padding:0 3px;box-sizing:border-box;border-radius:7px;background:#E3C98F;color:#0A0A0B;font-size:9px;font-weight:700;line-height:14px;text-align:center}',
+    '@media (max-width:620px){#livera-cbar .cb-loc{display:none}}'
+  ].join('\n');
+  document.head.appendChild(css);
+  document.body.insertBefore(bar, document.body.firstChild);
+
+  var locEl = bar.querySelector('#cb-loc');
+  function setLoc(t) { if (locEl && t) locEl.textContent = t; }
+  setLoc(base);
+  window.LIVERA_NAV = {
+    setLoc: function (t) { setLoc(base + (t ? ' — ' + t : '')); },
+    refresh: null
+  };
+  // 현재 메뉴 추적 — 모아펫 좌측 메뉴 · 리쥬메 해시 · 그 외 페이지는 서비스명 유지
+  if (path.indexOf('/moapet') === 0) {
+    setInterval(function () {
+      try {
+        var on = document.querySelector('.nav-item.on');
+        setLoc(base + (on ? ' — ' + (on.textContent || '').trim() : ''));
+      } catch (e) {}
+    }, 1200);
+  } else if (path.indexOf('/resume') === 0) {
+    var RMAP = { '#/admin': '관리자', '#/share': '이력서 열람' };
+    function rsync() { var h = location.hash || ''; var hit = null; Object.keys(RMAP).forEach(function (k) { if (h.indexOf(k) === 0) hit = RMAP[k]; }); setLoc(base + (hit ? ' — ' + hit : '')); }
+    rsync(); window.addEventListener('hashchange', rsync);
+  }
+
+  // 알림 수 · 로그아웃 (기존 인증 로직을 바꾸지 않고 자체 클라이언트로만 조회)
+  function bootSb() {
+    if (!window.supabase || !window.supabase.createClient) return null;
+    try { return window.supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co', 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-'); } catch (e) { return null; }
+  }
+  var sb2 = null;
+  function poll() {
+    if (!sb2) return;
+    sb2.auth.getSession().then(function (r) {
+      var s = r && r.data && r.data.session;
+      var out = bar.querySelector('#cb-out');
+      if (out) out.hidden = !s;
+      if (!s) { var u = bar.querySelector('#cb-unread'); if (u) u.hidden = true; return; }
+      return sb2.rpc('my_unread_count').then(function (ru) {
+        var n = (ru && ru.data) || 0;
+        var u = bar.querySelector('#cb-unread');
+        if (u) { u.hidden = !n; u.textContent = n > 99 ? '99+' : n; }
+      });
+    }).catch(function () {});
+  }
+  function startBar() { sb2 = bootSb(); if (!sb2) { setTimeout(startBar, 600); return; } poll(); setInterval(poll, 60000); }
+  startBar();
+  var outBtn = bar.querySelector('#cb-out');
+  if (outBtn) outBtn.addEventListener('click', function () {
+    if (!sb2) { location.replace('/login.html'); return; }
+    sb2.auth.signOut().then(function () {
+      try { window.dispatchEvent(new CustomEvent('livera:signedout')); } catch (e) {}
+      location.replace('/login.html');
+    });
+  });
+}
+if (document.body) __liveraMountCbar(); else document.addEventListener('DOMContentLoaded', __liveraMountCbar);

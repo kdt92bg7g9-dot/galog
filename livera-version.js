@@ -2,7 +2,7 @@
    버전을 올릴 때는 VERSION 파일과 이 파일의 VERSION 값을 함께 갱신하고
    CHANGELOG.md 에 변경 내용을 기록합니다. */
 (function () {
-  var VERSION = '1.8.0';
+  var VERSION = '2.2.0';
   var BUILD_DATE = '2026-11-06';
   function mount() {
     if (document.getElementById('livera-ver')) return;

@@ -33,8 +33,13 @@ DB는 스키마 3개로 분리해 충돌 없이 한 프로젝트에 함께 살�
 | `sql/resume-archive-schema.sql` | 리쥬메 아카이브 전체 + 공용 계정 태그 `public.svc_users` | `resume_archive` |
 | `sql/moapet-schema.sql` | 모아펫 전체 (기존 moapet 스키마 그대로) | `moapet` |
 | `sql/900-migrate-existing-public-data.sql` | (선택) 통합 프로젝트 `public` 에 예전 리브폴리오 데이터가 있을 때 이동 | — |
+| `sql/999-membership.sql` | 멤버십 · 서비스 권한(`has_service_access`) · 관리자 기능 | public |
+| `sql/920-service-access-rls.sql` | 서비스별 RLS 이중 보호 — 권한 없으면 데이터 접근도 차단 | 전체 |
+| `sql/930-os.sql` | LIVERA OS — 개인화 설정 · 통합 알림 기반 | public |
+| `sql/940-favorites-notifications.sql` | v1.9.0 — 알림 중복 방지 · 서비스→OS 알림 푸시 · 백업에 즐겨찾기/알림 포함 | public |
 
 **실행 순서**: `000-master-all-in-one.sql` 하나만 붙여넣고 Run (여러 번 실행해도 안전).
+이미 구축된 프로젝트를 v1.9.0 으로 올릴 때는 `sql/940-favorites-notifications.sql` 만 추가 실행하면 됩니다 (999·920·930 은 재실행 불필요).
 개별 관리를 원하면 livfolio → resume-archive → moapet 순서로 각각 실행해도 됩니다.
 
 **⚠ 스키마 노출(필수)**: Project Settings → API → **Exposed schemas** 에 다음 4개가 모두 있는지 확인하세요:
@@ -52,6 +57,7 @@ DB는 스키마 3개로 분리해 충돌 없이 한 프로젝트에 함께 살�
 이 폴더 전체를 하나의 Netlify 사이트로 올리면 끝입니다.
 
 - **드래그&드롭**: 이 폴더 내용물을 통째로 Netlify Deploy 화면에 끌어다 놓기 (메일 함수 포함하려면 `netlify/functions` 가 함께 있어야 하므로 Git 연동 또는 CLI 배포 권장)
+- **패키지(sso-step5.zip)에는 `livfolio/` 빌드 산출물과 `scripts/` 가 함께 들어 있습니다** — 드래그&드롭 배포에서도 `/livfolio/` 가 바로 열리고, Git 연동 배포에서도 `scripts/build-livfolio.sh` 를 찾아 빌드합니다. (이전 패키지에서 `livfolio/` 가 빠져 `/livfolio/` 404 가 나올 수 있었습니다)
 - **Git 연동**: 저장소 루트에 올리면 `netlify.toml` 이 함수 디렉터리를 인식합니다.
 - 환경 변수 입력 불필요 — 각 앱에 통합 프로젝트 URL/키가 기본값으로 들어 있습니다.
 

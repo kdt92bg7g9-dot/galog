@@ -1,6 +1,88 @@
-/* LIVERA 공통 규격 오버레이 (v1.6.0) — 폰트 통일 + 상단바 규격(높이 52px·좌우 여백) */
+/* LIVERA 공통 규격 오버레이 (v2.1.0) — 폰트 통일 + 공통 상단 바 + MOAPET 정렬 토큰 */
 :root{--font:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif}
 body,button,input,select,textarea,.topbar,.rail,.mobile-bar,.fab,.modal,.sheet,.toast{font-family:var(--font)}
 .topbar-in{height:52px}
 .tb-title{font-size:14px;font-weight:600}
 .tb-btn{border-radius:0}
+
+/* =========================================================
+   MOAPET 좌우 정렬 시스템 (v2.1.0)
+   · 모든 화면이 하나의 좌우 기준선(--mx-gutter)과 카드 패딩(--mx-card-x/y)을 공유
+   · 카드마다 제각각이던 margin/padding 을 토큰으로 통일 — 기능·데이터 변경 없음
+   ========================================================= */
+:root{
+  --mx-gutter:34px;      /* 페이지 콘텐츠 좌우 여백 */
+  --mx-card-x:22px;      /* 카드 내부 좌우 패딩 */
+  --mx-card-y:20px;      /* 카드 내부 상하 패딩 */
+  --mx-gap:12px;         /* 카드·그리드 공통 간격 */
+  --mx-ctl:40px;         /* 버튼·입력 기본 높이 */
+  --mx-ctl-sm:34px;      /* 보조 컨트롤 높이 */
+  --mx-maxw:1012px;      /* 콘텐츠 최대 폭 */
+}
+@media (max-width:760px){:root{--mx-gutter:20px;--mx-card-x:16px;--mx-card-y:16px}}
+@media (max-width:600px){:root{--mx-gutter:16px;--mx-card-x:14px;--mx-card-y:14px}}
+
+/* 1) 콘텐츠 기준선 — 페이지 제목·본문·카드가 같은 왼쪽 선에서 시작 */
+.wrap,.topbar-in{max-width:var(--mx-maxw);padding-left:var(--mx-gutter);padding-right:var(--mx-gutter)}
+.page-head,.sec-head,.wrap>.card,.dash-grid{margin-left:0;margin-right:0}
+
+/* 2) 카드 내부 패딩 단일화 — card-head 와 card-pad 의 텍스트 시작선 일치 */
+.card-pad{padding:var(--mx-card-y) var(--mx-card-x)}
+.card-head{padding:14px var(--mx-card-x)}
+.led{padding:14px var(--mx-card-x)}
+.post{padding:16px var(--mx-card-x)}
+.vh-top{padding:var(--mx-card-y) var(--mx-card-x) 16px}
+.vax-card{padding:var(--mx-card-y) var(--mx-card-x)}
+.pet-hero,.wt-hero,.walk-timer,.label-sheet{padding:var(--mx-card-y) var(--mx-card-x)}
+.hero-main{padding:var(--mx-card-y) var(--mx-card-x)}
+.hero-side{padding:var(--mx-card-y)}
+.tile{padding:14px 16px}
+.stat4 .s{padding:14px 16px}
+.visit-row{padding:13px var(--mx-card-x)}
+.m-head{padding:16px var(--mx-card-x) 14px}
+.m-body{padding:16px var(--mx-card-x) 18px}
+.m-foot{padding:12px var(--mx-card-x)}
+.sheet-head{padding:10px 20px 12px}
+.sheet-body{padding:14px 20px 8px}
+.sheet-foot{padding:10px 20px calc(14px + env(safe-area-inset-bottom))}
+
+/* 3) 간격 통일 */
+.grid2,.grid3,.dash-grid,.stat-tiles{gap:var(--mx-gap)}
+
+/* 4) 모달 이중 거터 제거 — m-head 하단 보더가 모달 전폭을 그리도록 */
+.modal{padding:0}
+
+/* 5) 수치·단위 — 숫자 폭 일정(tabular) + 단위는 숫자에 자연스럽게 붙임 */
+.num,.mono,.tile .v,.stat4 .v,.snap .s .v,.vh-day,.wt-num,.clock,.code-val,.score-big,.vi-stats b,.care3-v{font-variant-numeric:tabular-nums}
+.tile .v small,.stat4 .v small,.snap .s .v small,.wt-num small,.vi-stats small,.score-big small,.care3-v small{margin-left:1px}
+
+/* 6) 버튼·입력 높이 기준 — 같은 행이면 같은 높이 */
+.btn{height:var(--mx-ctl)}
+.input,.select{min-height:var(--mx-ctl)}
+.tb-btn{height:var(--mx-ctl-sm)}
+.stepper{height:var(--mx-ctl)}
+.stepper button{flex:0 0 36px;width:36px}
+.stepper input{flex:1 1 auto;width:auto;min-width:0;text-align:center}
+.row .stepper{flex:1 1 auto;min-width:0}
+.row .select{min-height:var(--mx-ctl)}
+
+/* 7) 하단 액션 버튼 — 취소/기록하기 같은 높이·균형 잡힌 폭 */
+.m-foot .btn,.sheet-foot .btn{flex:1 1 0;min-width:0}
+
+/* 8) 아이콘·텍스트 세로 중앙 정렬 */
+.btn,.tb-btn,.chip,.qc,.qbtn,.nav-item,.tb-title,.card-head,.sec-head{align-items:center}
+.btn svg,.tb-btn svg,.chip svg,.qc svg{flex:0 0 auto}
+
+/* 9) 오른쪽 액션 버튼 기준 통일 */
+.card-head .side{margin-left:auto}
+.led .right{align-items:flex-end}
+
+/* 10) 모바일 — 넘침 방지 */
+@media (max-width:760px){
+  .diff-table{min-width:0}
+  .m-foot{flex-wrap:wrap}
+}
+@media (max-width:600px){
+  .wtable,.diff-table{min-width:0}
+  .card-head{padding:13px var(--mx-card-x)}
+}

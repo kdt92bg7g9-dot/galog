@@ -18,6 +18,7 @@ window.MOAPET_HEALTH = (function () {
   const UT_METHODS = ['시험지', '측정 기기', '동물병원', '기타'];
   const DISCLAIMER = '건강 분석은 기록된 데이터를 바탕으로 한 참고용 인사이트이며 수의학적 진단을 대체하지 않습니다.';
   let PERIOD = 7;
+  let SEL = Object.create(null); // 내역 다중 선택 상태 — UI 전용 휘발성 값(백업 스키마 불변)
 
   const H = {}; // helpers (앱 전역 함수는 호출 시점에 접근)
   const dt = (iso) => new Date(iso);
@@ -280,7 +281,10 @@ window.MOAPET_HEALTH = (function () {
     return `<div class="page-head"><div><div class="eyebrow">Health report · ${esc(S.pet.name)}</div><h1>건강 리포트</h1></div>
       <div class="ph-right"><div class="chip-wrap">
         ${[['7', 7], ['30', 30], ['전체', 0]].map(x => `<button class="chip sm ${PERIOD === x[1] ? 'on' : ''}" data-act="h-period" data-v="${x[1]}">${x[0]}일</button>`).join('')}
-      </div></div></div>
+      </div>
+        <button class="btn btn-line" data-act="route" data-v="bulk">일괄 등록</button>
+        <button class="btn btn-primary" data-act="h-add-menu">＋ 기록 추가</button>
+      </div></div>
 
     <div class="card" style="margin-top:12px"><div class="h-grid">
       <div class="h-cell"><div class="k">활동량 (${PERIOD === 0 ? '전체' : '최근 ' + PERIOD + '일'})</div><div class="v">${w.n ? `${w.n}회 · ${w.min}분 · ${w.km.toFixed(1)}km` : '아직 기록이 없습니다'}</div>
@@ -312,21 +316,137 @@ window.MOAPET_HEALTH = (function () {
     <div class="card">${ins.map(i => `<div class="alert ${i.t === 'r' ? 'r' : i.t === 'a' ? 'a' : i.t === 'g' ? 'g' : 'n'}" style="margin-bottom:8px"><span class="ai">${i.t === 'r' ? '▲' : i.t === 'a' ? '!' : 'i'}</span><div>${esc(i.m)}</div></div>`).join('') || '<div class="h-empty">기록이 더 쌓이면 건강 분석을 제공해 드릴게요.</div>'}
       <div class="tiny" style="color:var(--ink-3);margin-top:6px">${esc(DISCLAIMER)} 품종·나이·체형 정보가 부족해 정상 체중이나 비만 여부를 판단하지 않습니다.</div></div>
 
-    <div class="sec-head"><h2>날짜별 통합 기록</h2><span class="rule"></span></div>
-    <div class="card">${merged.length ? `<div class="h-rows">${merged.map(x => rowHtml(x.k, x.r)).join('')}</div>` : '<div class="h-empty">이 기간의 기록이 없습니다.</div>'}</div>`;
+    <div class="sec-head"><h2>건강 기록 내역</h2><span class="rule"></span><span class="side"><label class="h-check" style="margin-right:10px"><input type="checkbox" id="hSelAll" data-act="h-sel-all"> 전체 선택</label><span class="mono">${merged.length}건</span></span></div>
+    <div class="card">${merged.length ? `<div class="h-rows">${merged.map(x => rowHtml(x.k, x.r, true)).join('')}</div>` : '<div class="h-empty">이 기간의 기록이 없습니다.</div>'}</div>`;
   }
-  function rowHtml(kind, r) {
+  function rowHtml(kind, r, selOn) {
     const d = dt(r.ts);
     const label = kind === 'poop' ? `대변 · ${shapeOf(r.shape).v}단계 ${shapeOf(r.shape).t}` : kind === 'pee' ? `소변 · ${esc(r.color || '')}` : `소변 pH 검사 · ${r.ph}`;
     const sub = kind === 'poop' ? `${esc(r.color || '')}${r.blood ? ' · 혈액' : ''}${r.mucus ? ' · 점액' : ''}${r.straining ? ' · 힘줌' : ''}${r.diarrhea ? ' · 설사' : ''}${r.walkId ? ' · 산책 중' : ''}` :
       kind === 'pee' ? `${esc(r.status || '')}${r.amount ? ' · 양 ' + esc(r.amount) : ''}${r.discomfort ? ' · 불편함' : ''}${r.walkId ? ' · 산책 중' : ''}` :
       `${esc(r.method || '')}${r.kit ? ' · ' + esc(r.kit) : ''}`;
     const acts = { poop: ['h-poop-edit', 'h-poop-del'], pee: ['h-pee-edit', 'h-pee-del'], utest: ['h-utest-edit', 'h-utest-del'] }[kind];
-    return `<div class="act-row"><div class="act-ic">${kind === 'poop' ? '변' : kind === 'pee' ? '뇨' : 'pH'}</div>
+    const on = !!SEL[kind + ':' + r.id];
+    return `<div class="act-row${selOn && on ? ' sel' : ''}">${selOn ? `<input type="checkbox" class="h-sel" data-act="h-sel" data-kind="${kind}" data-v="${r.id}"${on ? ' checked' : ''} aria-label="기록 선택">` : ''}<div class="act-ic">${kind === 'poop' ? '변' : kind === 'pee' ? '뇨' : 'pH'}</div>
       <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600">${label}</div>
         <div class="tiny" style="color:var(--ink-3)">${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())} ${hhmm(d)} · ${sub}${r.memo ? ` · ${esc(r.memo)}` : ''}</div>
         ${r.photo ? `<img src="${r.photo}" alt="기록 사진" style="max-width:120px;border-radius:6px;border:1px solid var(--line);margin-top:6px">` : ''}</div>
       <div style="display:flex;gap:6px"><button class="linkbtn" data-act="${acts[0]}" data-v="${r.id}">수정</button><button class="linkbtn" data-act="${acts[1]}" data-v="${r.id}" style="color:var(--signal)">삭제</button></div></div>`;
+  }
+
+  /* ---------- 개별 등록 메뉴 · 내역 다중 선택 · 일괄 작업 (v2.2.0) ---------- */
+  function selCount() { return Object.keys(SEL).length; }
+  function partitionKeys() {
+    const out = { poops: [], pees: [], utests: [] };
+    Object.keys(SEL).forEach(k => { const i = k.indexOf(':'), kind = k.slice(0, i), id = k.slice(i + 1);
+      if (kind === 'poop') out.poops.push(id); else if (kind === 'pee') out.pees.push(id); else if (kind === 'utest') out.utests.push(id); });
+    return out;
+  }
+  function bulkDelete(arrs, keys) {            // 지정 유형 배열에서 해당 id 만 제거 — 다른 유형·없는 id 는 무시
+    let n = 0;
+    ['poops', 'pees', 'utests'].forEach(key => {
+      const ids = new Set(keys[key] || []); if (!ids.size) return;
+      const before = (arrs[key] || []).length;
+      arrs[key] = (arrs[key] || []).filter(x => !ids.has(x.id));
+      n += before - arrs[key].length;
+    });
+    return n;
+  }
+  function bulkEditApply(arrs, keys, patch) {  // 체크된 필드만 변경 — 나머지는 각 기록의 원래 값 보존
+    let n = 0;
+    ['poops', 'pees', 'utests'].forEach(key => {
+      const ids = new Set(keys[key] || []); if (!ids.size) return;
+      (arrs[key] || []).forEach(rec => {
+        if (!ids.has(rec.id)) return;
+        let ch = false;
+        if (patch.ts) { rec.ts = patch.ts; ch = true; }
+        if (patch.memo !== null && patch.memo !== undefined) { rec.memo = patch.memo; ch = true; }
+        if (ch) n++;
+      });
+    });
+    return n;
+  }
+  function addMenuModal() {
+    openModal(`<div class="m-head"><div><h3>기록 추가</h3><div class="s">기록 유형을 선택하면 해당 입력 화면만 열립니다</div></div>
+      <button class="icon-btn x" data-act="close-modal">✕</button></div>
+    <div class="m-body"><div class="quick-grid">
+      <button class="qbtn" data-act="walk-start"><div class="t">활동 · 산책</div><div class="d">타이머로 시작 · 종료 시 자동 기록</div></button>
+      <button class="qbtn" data-act="add-weight"><div class="t">체중</div><div class="d">kg · BCS</div></button>
+      <button class="qbtn" data-act="h-poop-add"><div class="t">배변</div><div class="d">형태 7단계 · 색상 · 사진</div></button>
+      <button class="qbtn" data-act="h-pee-add"><div class="t">소변</div><div class="d">색상 · 배뇨 상태</div></button>
+      <button class="qbtn" data-act="h-utest-add"><div class="t">소변 pH</div><div class="d">측정값 · 검사 방법</div></button>
+    </div>
+    <div class="tiny" style="color:var(--ink-3);margin-top:12px">여러 날짜의 기록을 한 번에 입력할 때는 <b>일괄 등록</b>을 사용해 주세요.</div></div>`, true);
+  }
+  function toggleSelAll() {
+    const all = Array.prototype.slice.call(document.querySelectorAll('#view .h-sel'));
+    if (!all.length) return;
+    const every = all.every(c => c.checked);
+    all.forEach(c => { c.checked = !every; const k = c.dataset.kind + ':' + c.dataset.v; if (!every) SEL[k] = 1; else delete SEL[k]; });
+    syncSelUi();
+  }
+  function syncSelUi() {
+    const live = {};
+    document.querySelectorAll('#view .h-sel').forEach(c => {
+      const k = c.dataset.kind + ':' + c.dataset.v; live[k] = 1;
+      const row = c.closest('.act-row');
+      if (SEL[k]) { c.checked = true; if (row) row.classList.add('sel'); }
+      else if (row) row.classList.remove('sel');
+    });
+    Object.keys(SEL).forEach(k => { if (!live[k]) delete SEL[k]; });
+    const all = document.getElementById('hSelAll');
+    if (all) { const total = Object.keys(live).length, n = selCount(); all.checked = total > 0 && n === total; all.indeterminate = n > 0 && n < total; }
+    let bar = document.getElementById('h-selbar');
+    const n = selCount();
+    if (n > 0) {
+      if (!bar) {
+        bar = document.createElement('div'); bar.id = 'h-selbar';
+        bar.innerHTML = '<span class="h-selbar-n"></span><div class="h-selbar-acts"><button class="btn btn-line btn-sm" data-act="h-clear-sel">선택 해제</button><button class="btn btn-line btn-sm" data-act="h-bulk-edit">일괄 수정</button><button class="btn btn-line btn-sm" data-act="h-bulk-del" style="color:var(--signal)">삭제</button></div>';
+        document.body.appendChild(bar);
+      }
+      bar.querySelector('.h-selbar-n').textContent = n + '개 선택됨';
+      bar.hidden = false;
+    } else if (bar) bar.hidden = true;
+  }
+  function watchView() {
+    const v = document.getElementById('view');
+    if (!v) { setTimeout(watchView, 300); return; }
+    new MutationObserver(() => setTimeout(syncSelUi, 0)).observe(v, { childList: true });
+    syncSelUi();
+  }
+  function bulkEditModal() {
+    const n = selCount();
+    openModal(`<div class="m-head"><div><h3>${n}개 기록 일괄 수정</h3><div class="s">체크한 항목만 변경됩니다 — 체크하지 않으면 각 기록의 값이 그대로 보존됩니다</div></div>
+      <button class="icon-btn x" data-act="close-modal">✕</button></div>
+    <div class="m-body">
+      <div class="field"><label class="h-check"><input type="checkbox" id="heTsOn"> 날짜·시간 변경</label>
+        <input class="input" type="datetime-local" id="heTs" style="margin-top:6px;font-family:var(--mono)" disabled></div>
+      <div class="field" style="margin-top:12px"><label class="h-check"><input type="checkbox" id="heMemoOn"> 메모 변경</label>
+        <input class="input" id="heMemo" placeholder="변경할 메모" style="margin-top:6px" disabled></div>
+      <div class="tiny" style="color:var(--ink-3);margin-top:10px">형태·색상·pH 처럼 기록마다 다른 값은 일괄 수정하지 않습니다 — 각 행의 수정 버튼을 사용해 주세요.</div>
+    </div>
+    <div class="m-foot"><button class="btn btn-line" data-act="close-modal">취소</button><button class="btn btn-primary" data-act="h-bulk-edit-save">저장</button></div>`, true);
+  }
+  function bulkEditGo() {
+    const patch = {};
+    if ((ph('heTsOn') || {}).checked) { const v = (ph('heTs') || {}).value; if (!v) { toast('변경할 날짜·시간을 입력해 주세요'); return; } patch.ts = new Date(v).toISOString(); }
+    if ((ph('heMemoOn') || {}).checked) patch.memo = ((ph('heMemo') || {}).value || '').trim();
+    if (!patch.ts && patch.memo === undefined) { toast('변경할 항목을 체크해 주세요'); return; }
+    const n = bulkEditApply({ poops: S.poops || [], pees: S.pees || [], utests: S.utests || [] }, partitionKeys(), patch);
+    SEL = Object.create(null); closeModal(); save(); render(); toast(n + '개 기록이 수정되었습니다');
+  }
+  function bulkDelModal() {
+    const n = selCount();
+    openModal(`<div class="m-head"><div><h3>기록 삭제 확인</h3></div><button class="icon-btn x" data-act="close-modal">✕</button></div>
+    <div class="m-body"><div class="alert r"><span class="ai">▲</span><div>선택한 <b>${n}개</b>의 기록을 삭제하시겠습니까? 삭제된 기록은 복구할 수 없습니다.</div></div>
+    <div class="tiny" style="color:var(--ink-3);margin-top:10px">선택한 기록만 삭제됩니다 — 다른 종류의 기록이나 다른 반려동물의 기록은 영향을 받지 않습니다.</div></div>
+    <div class="m-foot"><button class="btn btn-line" data-act="close-modal">취소</button><button class="btn btn-sig" data-act="h-bulk-del-go">삭제</button></div>`, true);
+  }
+  function bulkDelGo() {
+    const arrs = { poops: S.poops || [], pees: S.pees || [], utests: S.utests || [] };
+    const n = bulkDelete(arrs, partitionKeys());
+    S.poops = arrs.poops; S.pees = arrs.pees; S.utests = arrs.utests;
+    SEL = Object.create(null); closeModal(); save(); render(); toast(n + '개 기록이 삭제되었습니다 — 건강 분석에 즉시 반영됩니다');
   }
 
   /* ---------- 저장 · 삭제 · 이벤트 ---------- */
@@ -378,6 +498,7 @@ window.MOAPET_HEALTH = (function () {
   document.addEventListener('click', (e) => {
     const el = e.target.closest('[data-act]'); if (!el) return;
     const act = el.dataset.act, v = el.dataset.v;
+    if (act === 'walk-start' || act === 'add-weight') { try { closeModal(); } catch (e2) {} }
     switch (act) {
       case 'h-poop-add': e.preventDefault(); poopModal('', null); break;
       case 'h-pee-add': e.preventDefault(); peeModal('', null); break;
@@ -390,6 +511,14 @@ window.MOAPET_HEALTH = (function () {
       case 'h-utest-del': del('utest', v); break;
       case 'h-pick-shape': document.querySelectorAll('#hpShapes .chip').forEach(b => b.classList.toggle('on', b === el)); const sd = ph('hpShapeDesc'); if (sd) sd.textContent = shapeOf(Number(el.dataset.v)).d; break;
       case 'h-period': PERIOD = Number(v); render(); break;
+      case 'h-add-menu': e.preventDefault(); addMenuModal(); break;
+      case 'h-sel': { if (el.dataset.kind) { const kk = el.dataset.kind + ':' + v; if (SEL[kk]) delete SEL[kk]; else SEL[kk] = 1; syncSelUi(); } break; }
+      case 'h-sel-all': e.preventDefault(); toggleSelAll(); break;
+      case 'h-clear-sel': e.preventDefault(); SEL = Object.create(null); syncSelUi(); break;
+      case 'h-bulk-edit': e.preventDefault(); if (selCount()) bulkEditModal(); break;
+      case 'h-bulk-del': e.preventDefault(); if (selCount()) bulkDelModal(); break;
+      case 'h-bulk-del-go': e.preventDefault(); bulkDelGo(); break;
+      case 'h-bulk-edit-save': e.preventDefault(); bulkEditGo(); break;
       case 'h-walk-end-save': {
         const w = (S.walks || []).find(x => x.id === v); if (!w) break;
         const src = applyWalkWeight(w, ((ph('hwKg') || {}).value || '').trim());
@@ -417,6 +546,11 @@ window.MOAPET_HEALTH = (function () {
     }
   });
   document.addEventListener('change', (e) => {
+    if (e.target && (e.target.id === 'heTsOn' || e.target.id === 'heMemoOn')) {
+      const inp = ph(e.target.id === 'heTsOn' ? 'heTs' : 'heMemo');
+      if (inp) { inp.disabled = !e.target.checked; if (e.target.checked) inp.focus(); }
+      return;
+    }
     if (e.target && e.target.id === 'hpPhoto' && e.target.files && e.target.files[0] && typeof shrinkImage === 'function') {
       shrinkImage(e.target.files[0], (data) => {
         window.__hPhoto = data;
@@ -440,10 +574,19 @@ window.MOAPET_HEALTH = (function () {
     '.h-bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%}',
     '.h-bar i{display:block;width:100%;max-width:26px;background:#CFE3DC;border-radius:4px 4px 0 0;min-height:2px}',
     '.h-bar span{font-size:9.5px;color:var(--ink-3)}',
-    '@media (max-width:900px){.h-grid{grid-template-columns:1fr 1fr}}'
+    '@media (max-width:900px){.h-grid{grid-template-columns:1fr 1fr}}',
+    '.h-sel{width:17px;height:17px;flex:0 0 17px;accent-color:var(--green);margin-top:2px;cursor:pointer}',
+    '.act-row.sel{background:#F4F8F4}',
+    '#h-selbar{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:85;display:flex;align-items:center;gap:14px;box-sizing:border-box;width:calc(100% - 24px);max-width:min(680px,calc(100vw - 24px));padding:10px 14px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(20,20,20,.14)}',
+    '#h-selbar[hidden]{display:none}',
+    '#h-selbar .h-selbar-n{font-size:12.5px;font-weight:600;white-space:nowrap}',
+    '#h-selbar .h-selbar-acts{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}',
+    '@media (max-width:940px){#h-selbar{bottom:calc(76px + env(safe-area-inset-bottom))}}'
   ].join('');
   document.head.appendChild(css);
 
   H.homeCard = homeCard; H.viewReport = viewReport; H.walkEndModal = walkEndModal; H.applyWalkWeight = applyWalkWeight;
+  H.__test = { bulkDelete: bulkDelete, bulkEditApply: bulkEditApply, partitionKeys: partitionKeys };
+  watchView();
   return H;
 })();

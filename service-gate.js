@@ -14,7 +14,7 @@
   if (!document.getElementById('livera-gate-style')) {
     var st = document.createElement('style');
     st.id = 'livera-gate-style';
-    st.textContent = 'body.livera-gate-wait{visibility:hidden!important}';
+    st.textContent = 'body.livera-gate-wait{visibility:hidden!important}body.livera-gate-wait #livera-cbar{visibility:visible!important}';
     document.head.appendChild(st);
   }
   function waitHide(){ if (document.body) document.body.classList.add('livera-gate-wait'); else setTimeout(waitHide, 8); }
@@ -44,6 +44,7 @@
       + '<p style="font-size:13px;color:#B9B8B4;line-height:1.9;margin:0 0 6px;word-break:keep-all">' + p1 + '</p>'
       + '<p style="font-size:12.5px;color:#8E8D8A;line-height:1.9;margin:0 0 26px;word-break:keep-all">' + p2 + '</p>'
       + '<div style="display:flex;flex-direction:column;gap:10px">' + btns + '</div></div></div>';
+    try { var kb = document.getElementById('livera-cbar'); if (kb && !document.body.contains(kb)) document.body.insertBefore(kb, document.body.firstChild); } catch (e) {}
     document.body.classList.remove('livera-gate-wait');
     var back = document.getElementById('livera-gate-back');
     if (back) back.onclick = function () { if (history.length > 1) history.back(); else location.replace('/'); };

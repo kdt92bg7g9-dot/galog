@@ -15,7 +15,7 @@ function emptyState() {
     pet: { name: '', species: 'dog', breed: '', birth: '', weight: null, targetWeight: null, allergies: [], custom: [], conditions: [], careOff: [], walkSpeed: 4.2 },
     user: { name: '나' }, prefs: { shareLive: true, shareAlert: true },
     logs: [], walks: [], acts: [], poops: [], pees: [], utests: [], vax: [], weights: [], posts: [], members: [], checks: {}, visits: [], deletedVisitKeys: [], deletedLogKeys: [],
-    care: {}, scans: [], pets: [], activePetId: null, store: {},
+    care: {}, scans: [], pets: [], activePetId: null, store: {}, foods: [], waters: [],
     route: 'today', onboarded: false
   };
 }
@@ -83,7 +83,7 @@ function pctTag(name) {
 }
 
 /* ---------- 멀티 프로필 ---------- */
-const PET_KEYS = ['logs','walks','acts','poops','pees','utests','vax','weights','posts','members','checks','care','scans','visits'];
+const PET_KEYS = ['logs','walks','acts','poops','pees','utests','vax','weights','posts','members','checks','care','scans','visits','waters'];
 function ensurePets() {
   if (!Array.isArray(S.pets)) S.pets = [];
   if (!S.pets.length) {
@@ -268,6 +268,8 @@ const NAV = [
   { k: 'community', label: '커뮤니티', en: 'COMMUNITY' },
   { k: 'share', label: '함께 관리', en: 'SHARE' },
   { k: 'profile', label: '반려동물', en: 'PET' },
+  { k: 'water', label: '음수량', en: 'WATER' },
+  { k: 'food', label: '급여·칼로리', en: 'FOOD' },
   { k: 'bulk', label: '일괄 관리', en: 'BULK' }
 ];
 
@@ -328,6 +330,8 @@ function render() {
   else if (S.route === 'log') v.innerHTML = viewLog();
   else if (S.route === 'scan') v.innerHTML = viewScan();
   else if (S.route === 'bulk') v.innerHTML = (window.MOAPET_BULK ? window.MOAPET_BULK.view() : '');
+  else if (S.route === 'water') v.innerHTML = (window.MOAPET_INTAKE ? window.MOAPET_INTAKE.viewWater() : '');
+  else if (S.route === 'food') v.innerHTML = (window.MOAPET_INTAKE ? window.MOAPET_INTAKE.viewFood() : '');
   else if (S.route === 'community') v.innerHTML = viewCommunity();
   else v.innerHTML = viewProfile();
   v.classList.remove('fade-in'); void v.offsetWidth; v.classList.add('fade-in');
@@ -469,6 +473,7 @@ function viewToday() {
   ${impactCard()}
   ${visitInsightCard()}
   ${(window.MOAPET_HEALTH && window.MOAPET_HEALTH.homeCard()) || ''}
+  ${(window.MOAPET_INTAKE ? window.MOAPET_INTAKE.homeCards() : '')}
 
   <div class="hero">
     <div class="hero-main">
@@ -796,6 +801,7 @@ function saveLogFromSheet() {
     if (l) Object.assign(l, { name, type, amount, unit, brand, ingredients, note, reaction: reactionFinal, risk, ts: d.toISOString() });
   } else {
     const rec = { id: uid(), ts: d.toISOString(), type, name, brand, amount, unit, ingredients, note, reaction: reactionFinal, risk };
+    try { if (window.MOAPET_INTAKE) window.MOAPET_INTAKE.linkLog(rec); } catch (eLnk) {}
     S.logs.push(rec); lastSavedId = rec.id;
   }
   closeSheet(); render();

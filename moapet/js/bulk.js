@@ -10,6 +10,7 @@ window.MOAPET_BULK = (function () {
   const PEE_COLORS = ['매우 옅은 노란색', '옅은 노란색', '일반적인 노란색', '진한 노란색', '붉은색 또는 분홍색', '갈색', '기타'];
   const PEE_STATUS = ['정상적으로 배뇨', '소변량이 적음', '평소보다 자주 배뇨', '배뇨 시 힘을 줌', '배뇨 시 불편해 보임', '기타'];
   const UT_METHODS = ['시험지', '측정 기기', '동물병원', '기타'];
+  const WATER_METHODS = ['물그릇', '급수기', '기타'];
   const SPECIES_KEYS = [['dog', '강아지'], ['cat', '고양이'], ['bird', '조류'], ['rabbit', '토끼'], ['hamster', '햄스터'], ['reptile', '파충류'], ['fish', '물고기'], ['other', '기타']];
   const SCHEMA_VERSION = 'bulk-1';
 
@@ -101,8 +102,33 @@ window.MOAPET_BULK = (function () {
       rows: function () { return S.utests || []; },
       label3: function (r) { return 'pH ' + r.ph; }
     }
+    waters: {
+      label: '음수량 기록', key: 'waters', scope: 'pet',
+      fields: [
+        F('ts', '음수시간', 'datetime', { required: true, alias: ['음수시간', '날짜·시간', '날짜', 'ts'] }),
+        F('ml', '음수량ml', 'number', { required: true, min: 0, alias: ['음수량ml', '음수량', 'ml', 'amount_ml'] }),
+        F('method', '음수방식', 'select', { options: WATER_METHODS, alias: ['음수방식', '방식', 'method'] }),
+        F('memo', '메모', 'text', { alias: ['메모', '특이사항', 'memo', 'note'] })
+      ],
+      rows: function () { return S.waters || []; },
+      label3: function (r) { return (r.ml || 0) + 'ml' + (r.method ? ' · ' + r.method : ''); }
+    },
+    logs: {
+      label: '급여 기록', key: 'logs', scope: 'pet',
+      fields: [
+        F('ts', '급여시간', 'datetime', { required: true, alias: ['급여시간', '날짜·시간', '날짜', 'ts'] }),
+        F('name', '급여항목', 'text', { required: true, alias: ['급여항목', '이름', '사료명', 'name'] }),
+        F('type', '종류', 'text', { alias: ['종류', '구분', 'type'] }),
+        F('amount', '양', 'number', { min: 0, alias: ['양', '급여량', 'amount'] }),
+        F('unit', '단위', 'text', { alias: ['단위', 'unit'] }),
+        F('grams', '급여량g', 'number', { min: 0, alias: ['급여량g', '그램', 'grams'] }),
+        F('memo', '메모', 'text', { alias: ['메모', 'memo', 'note'] })
+      ],
+      rows: function () { return S.logs || []; },
+      label3: function (r) { return [r.name, r.amount != null ? (r.amount + (r.unit || 'g')) : ''].filter(Boolean).join(' · '); }
+    },
   };
-  const TYPE_ORDER = ['pets', 'walks', 'weights', 'poops', 'pees', 'utests'];
+  const TYPE_ORDER = ['pets', 'walks', 'weights', 'poops', 'pees', 'utests', 'waters', 'logs'];
 
   /* ---------- 파서: JSON / CSV / 탭 구분 표 ---------- */
   function parseDelimited(text) {
