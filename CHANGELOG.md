@@ -1,3 +1,6 @@
+## v2.12.1 (2026-11-06)
+- SQL: 000-master-all-in-one.sql 을 SQL Editor용 3분할로도 제공 — 000-master-part1/2/3.sql (part1→2→3 순서로 실행). psql 실행은 기존대로 마스터 하나만.
+- 기타 코드·DB 변경 없음 (v2.12.0과 동일 내용).
 ## v2.12.0 — 2026-11-06
 
 ### SQL 변경: 있음 — sql/000-master-all-in-one.sql 이 파일 하나만 실행해 주세요 (여러 번 실행 안전)

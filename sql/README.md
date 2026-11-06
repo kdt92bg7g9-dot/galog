@@ -16,3 +16,10 @@ Supabase 대시보드 → rnyfvhttbqkuaixotloc 프로젝트 → SQL Editor 에�
    변경 이력 참고용이고 master 에 통합되어 있으므로 따로 실행하지 않습니다.
 
 각 서비스 코드는 자기 스키마로만 요청합니다(supabase-js `db.schema` 옵션 / REST `Accept-Profile` 헤더).
+
+## SQL Editor로 실행할 때 (스니펫 저장 크기 제한 회피)
+마스터 하나가 너무 커서 Supabase SQL Editor에서 "Failed to rename snippet: request entity too large"가 뜨면, 아래 3분할 파일을 part1 → part2 → part3 순서로 각각 새 쿼리 탭에 붙여넣어 실행합니다. 세 파일을 이어 붙이면 마스터와 정확히 같습니다(재조립 검증 완료).
+- 000-master-part1.sql (1/3)
+- 000-master-part2.sql (2/3)
+- 000-master-part3.sql (3/3)
+psql로 실행할 때는 이 파일들을 쓰지 말고 000-master-all-in-one.sql 하나만 쓰면 됩니다.
