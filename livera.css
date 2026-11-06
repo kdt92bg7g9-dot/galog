@@ -36,3 +36,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .row{display:flex;gap:8px;align-items:center}
 /* Reduced motion */
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* LIVERA v1.5.0 — 미디어가 부모 영역을 벗어나지 않도록 */
+img,svg,video,canvas{max-width:100%;height:auto}

@@ -39,6 +39,22 @@ th{background:#F4F3EF;font-weight:600;font-size:12.5px}
 strong{font-weight:600}
 @media (max-width:640px){.top{padding:16px 20px}.doc{padding:40px 20px 64px}h1{font-size:25px}h2{margin-top:44px}}
 </style>
+
+<style id="livera-docfix">
+@media (max-width:640px){
+  .doc table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .doc th,.doc td{word-break:keep-all;overflow-wrap:anywhere;white-space:normal}
+}
+</style>
+<!-- livera-fav -->
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0A0A0B">
+<meta name="application-name" content="LIVERA">
+<meta name="apple-mobile-web-app-title" content="LIVERA">
 </head>
 <body>
 <header class="top">
@@ -92,6 +108,8 @@ strong{font-weight:600}
     <li>유료 등급(Plus · Premium · Elite)은 현재 별도의 온라인 결제 절차 없이 Redeem Code 입력 또는 운영자의 권한 부여로만 활성화됩니다. 결제 절차를 도입하는 경우 그 방법과 조건을 사전에 안내합니다.</li>
     <li>등급에는 만료일이 정해지며, 만료되면 해당 등급이 제공하는 서비스 접근이 제한됩니다. 만료로 인해 기록이 삭제되지는 않으며, 등급을 다시 활성화하면 기록을 이어서 사용할 수 있습니다.</li>
     <li>운영자는 회원 문의 처리, 기록 복원, 운영상 필요에 따라 등급과 이용 기간을 부여·변경·회수할 수 있으며, 그 처리 이력(일자·사유 등)이 기록됩니다. 부정한 방법으로 부여된 등급은 사전 안내 없이 회수될 수 있습니다.</li>
+    <li>Free 등급 회원은 이용할 수 있는 서비스와 기능에 제한이 있으며, LIVERA는 제한 사실을 회원이 상시 확인할 수 있도록 화면 상단에 안내 배너를 표시합니다. 제한된 서비스나 기능에 접근하려는 경우 안내 화면과 함께 멤버십 업그레이드 방법을 제공합니다.</li>
+    <li>회원은 멤버십 등급과 운영자가 부여한 서비스별 이용 권한에 따라 접근할 수 있는 서비스가 정해지며, 주소 직접 입력을 포함한 모든 접근 경로에서 권한이 확인됩니다. 권한이 없는 서비스는 접근이 차단되고, 권한 부여·변경은 즉시 반영됩니다.</li>
   </ul>
 
   <h2><span class="no">제7조</span>Redeem Code의 사용과 제한</h2>
@@ -175,5 +193,6 @@ strong{font-weight:600}
   <span>© LIVERA — 삶의 시간을 기록하고, 가치를 이어가다.</span>
   <span><a href="/">LIVERA 홈</a> · <a href="/policies/privacy.html">개인정보 처리방침</a></span>
 </footer>
+<script src="/livera-version.js" defer></script>
 </body>
 </html>

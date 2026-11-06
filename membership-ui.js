@@ -129,7 +129,7 @@
   var css = document.createElement('style');
   css.textContent = [
     '.lvp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}',
-    '.lvp-card{font:inherit;text-align:left;cursor:pointer;border:1px solid rgba(244,243,239,.16);background:transparent;color:inherit;padding:14px 12px;display:flex;flex-direction:column;gap:6px}',
+    '.lvp-card{font:inherit;text-align:left;cursor:pointer;border:1px solid rgba(244,243,239,.16);background:transparent;color:inherit;padding:14px 12px;display:flex;flex-direction:column;gap:6px;white-space:normal;word-break:keep-all}',
     '.lvp-card.lvp-pick,.lvp-card:hover{border-color:currentColor}',
     '.lvp-name{font-weight:700;font-size:14px}.lvp-price{font-size:12px;font-weight:600}.lvp-desc{font-size:10.5px;opacity:.7;line-height:1.6}',
     '.lvp-cur{font-size:9px;letter-spacing:.1em;border:1px solid currentColor;padding:2px 6px;width:fit-content}',
@@ -140,7 +140,9 @@
     '.lvp-rd-label{display:block;font-size:11.5px;font-weight:600;opacity:.75;margin:14px 0 6px;letter-spacing:.06em}',
     '.lvp-rd-input{width:100%;font:inherit;font-size:14px;padding:11px 12px;border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;outline:none}',
     '.lvp-rd-input:focus{border-color:currentColor}',
-    '.lvp-rd-btn{font:inherit;font-size:12px;font-weight:600;letter-spacing:.1em;padding:11px 18px;margin-top:10px;border:1px solid currentColor;background:currentColor;cursor:pointer}',
+    '.lvp-rd-btn{font:inherit;font-size:12px;font-weight:700;letter-spacing:.1em;padding:11px 18px;margin-top:10px;border:1px solid #F4F3EF;background:#F4F3EF;color:#0A0A0B;cursor:pointer;white-space:normal;word-break:keep-all;text-align:center}',
+    '.lvp-rd-btn:hover{background:transparent;color:inherit}',
+    '.lvp-rd-input{word-break:break-all}',
     '.lvp-rd-btn:disabled{opacity:.5;cursor:default}',
     '.lvp-rd-msg{font-size:12px;line-height:1.7;margin-top:10px;min-height:1em}',
     '.lvp-rd-help{font-size:11.5px;opacity:.75;margin-top:10px;line-height:1.7}.lvp-rd-help a{color:inherit;font-weight:700}',

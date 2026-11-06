@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>내 계정 — LIVERA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -52,7 +52,17 @@ button:disabled{opacity:.45;cursor:default}
 @media (max-width:419px){.bk-btn{flex:1 1 100%}}
 .row>button,.row>#lbl-allimp{flex:1 1 0 !important;min-width:0;width:auto;height:41px;line-height:1;display:inline-flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
 .row{flex-wrap:nowrap;align-items:center;justify-content:center}
+@media (max-width:560px){.row{flex-wrap:wrap}.row>button,.row>#lbl-allimp{flex:1 1 100%;height:auto;min-height:43px;white-space:normal;word-break:keep-all;text-overflow:clip}}
 </style>
+<!-- livera-fav -->
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0A0A0B">
+<meta name="application-name" content="LIVERA">
+<meta name="apple-mobile-web-app-title" content="LIVERA">
 </head>
 <body>
 <a class="brand rise" href="/">LIVER<em>A</em></a>
@@ -301,5 +311,8 @@ $('btn-del').onclick=async function(){
   })();
 })();
 </script>
+<script>window.__LIVERA_NAV_NOBAR=1</script>
+<script src="/global-nav.js" defer></script>
+<script src="/livera-version.js" defer></script>
 </body>
 </html>

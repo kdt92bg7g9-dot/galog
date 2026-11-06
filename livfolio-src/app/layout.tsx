@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import Script from 'next/script';
 import AuthGate from '@/components/AuthGate';
 import GlobalErrorCatcher from '@/components/GlobalErrorCatcher';
 import './globals.css';
@@ -41,6 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="ko">
       <body className="min-h-screen">
         <script src="/global-nav.js" defer />
+        <Script src="/service-gate.js" data-service="livfolio" strategy="beforeInteractive" />
         <GlobalErrorCatcher />
         <AuthGate>{children}</AuthGate>
       </body>

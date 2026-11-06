@@ -39,6 +39,22 @@ th{background:#F4F3EF;font-weight:600;font-size:12.5px}
 strong{font-weight:600}
 @media (max-width:640px){.top{padding:16px 20px}.doc{padding:40px 20px 64px}h1{font-size:25px}h2{margin-top:44px}}
 </style>
+
+<style id="livera-docfix">
+@media (max-width:640px){
+  .doc table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .doc th,.doc td{word-break:keep-all;overflow-wrap:anywhere;white-space:normal}
+}
+</style>
+<!-- livera-fav -->
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0A0A0B">
+<meta name="application-name" content="LIVERA">
+<meta name="apple-mobile-web-app-title" content="LIVERA">
 </head>
 <body>
 <header class="top">
@@ -75,6 +91,8 @@ strong{font-weight:600}
     <tr><td>Redeem Code 입력 (등급 활성화)</td><td>입력한 코드, 계정 이메일 주소, 코드 사용 기록</td><td>멤버십 자격 확인·적용, 코드 중복 사용 방지, 만료일 관리</td></tr>
     <tr><td>무료 체험 시작</td><td>계정 이메일 주소, 체험 사용 이력, 만료일</td><td>계정당 1회 7일 무료 체험 제공, 중복 사용 방지</td></tr>
     <tr><td>멤버십 운영 (운영자 처리)</td><td>이메일 주소, 가입 상태, 등급·이용 중인 서비스·만료일, 등급 부여·변경·회수 이력(일자·사유·처리자)</td><td>회원 문의 대응, 권한 조정 처리, 운영 이력 보관</td></tr>
+    <tr><td>서비스 접근 권한 판정</td><td>계정 이메일 주소, 멤버십 등급·상태, 서비스별 이용 권한·만료일</td><td>회원이 이용할 수 있는 서비스·기능 판정, 권한 없는 접근 차단, Free 등급 이용 제한 안내 표시</td></tr>
+<tr><td>홈 화면 아이콘(앱 로고) 저장</td><td>표시용 아이콘 이미지 파일(기기 저장소)</td><td>홈 화면 바로가기 아이콘 표시. 아이콘 파일은 회원 식별 정보로 사용되지 않습니다</td></tr>
   </table>
   <p class="small">운영자가 멤버십 운영 목적으로 확인하는 정보는 위 항목으로 한정됩니다. LIVFOLIO·MOAPET·RÉSUMÉ ARCHIVE에 입력한 기록 내용(자산, 반려동물, 이력서 등)은 멤버십 운영 화면에 표시되지 않습니다.</p>
 
@@ -166,5 +184,6 @@ strong{font-weight:600}
   <span>© LIVERA — 삶의 시간을 기록하고, 가치를 이어가다.</span>
   <span><a href="/">LIVERA 홈</a> · <a href="/policies/terms.html">이용약관</a></span>
 </footer>
+<script src="/livera-version.js" defer></script>
 </body>
 </html>

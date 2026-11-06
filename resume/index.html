@@ -1228,6 +1228,39 @@ textarea.input,.input--area{
 
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@300;400;500;600&family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="/service-gate.js" data-service="resume"></script>
+
+<style id="livera-mfix">
+/* LIVERA 모바일 관리자 콘솔 보강 — 상단바·배너 높이 연동 + 360~430px 대응 */
+@media (min-width:1081px){
+  .side{top:var(--livera-gnav-h,0px)!important;height:calc(100svh - var(--livera-gnav-h,0px))!important}
+}
+@media (max-width:1080px){
+  .side__nav{flex-wrap:nowrap;-webkit-overflow-scrolling:touch}
+  .side__nav button{white-space:nowrap;word-break:keep-all;min-height:38px;flex:0 0 auto}
+  .pagehead h1,.pagehead p,.panel__title,.panel__note{word-break:keep-all}
+  .side{padding-bottom:8px}
+}
+@media (max-width:640px){
+  .panel{padding:18px 16px}
+  .input,textarea{min-height:44px}
+  textarea{min-height:120px}
+  .row--2{grid-template-columns:1fr!important}
+  .pagehead__acts{width:100%}
+  .pagehead__acts .btn,.actions .btn{flex:1 1 auto;min-width:0;height:42px;white-space:normal;word-break:keep-all}
+  .pagehead .pagehead__acts .btn{height:42px}
+  .main{padding:20px 16px 72px}
+}
+</style>
+<!-- livera-fav -->
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0A0A0B">
+<meta name="application-name" content="LIVERA">
+<meta name="apple-mobile-web-app-title" content="LIVERA">
 </head>
 <body>
 <div id="app"></div>

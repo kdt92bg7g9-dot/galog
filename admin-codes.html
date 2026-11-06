@@ -24,7 +24,7 @@ input:focus,select:focus{border-color:var(--white)}
 select{appearance:none;-webkit-appearance:none}
 select option{background:var(--coal);color:var(--white)}
 .row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-button{font:inherit;font-size:12px;font-weight:600;letter-spacing:.08em;padding:10px 16px;border:1px solid var(--hair);background:transparent;color:var(--white);cursor:pointer;transition:border-color .2s,background .2s,color .2s}
+button{font:inherit;font-size:12px;font-weight:600;letter-spacing:.08em;padding:10px 16px;border:1px solid var(--hair);background:transparent;color:var(--white);cursor:pointer;transition:border-color .2s,background .2s,color .2s;display:inline-flex;align-items:center;justify-content:center;min-height:41px;white-space:normal;word-break:keep-all}
 button:hover{border-color:var(--white)}
 button.primary{background:var(--white);border-color:var(--white);color:#0A0A0B}
 button.primary:hover{background:transparent;color:var(--white)}
@@ -37,22 +37,36 @@ button:disabled{opacity:.45;cursor:default}
 .stat b{display:block;font-family:'IBM Plex Mono',monospace;font-size:18px}
 .stat span{font-size:10.5px;color:var(--mid);letter-spacing:.08em}
 table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:12px}
-th,td{border:1px solid var(--hair);padding:8px 10px;text-align:left;vertical-align:top}
+th,td{border:1px solid var(--hair);padding:8px 10px;text-align:left;vertical-align:top;word-break:keep-all;overflow-wrap:anywhere}
 th{background:#1B1B1D;font-size:11px;letter-spacing:.06em;color:var(--mid);font-weight:600}
 code.cd{font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.04em;word-break:break-all}
-.badge{display:inline-block;font-size:10px;letter-spacing:.08em;padding:2px 8px;border:1px solid var(--hair2)}
+.badge{display:inline-block;font-size:10px;letter-spacing:.08em;padding:2px 8px;border:1px solid var(--hair2);white-space:nowrap;word-break:keep-all}
 .badge.active{color:var(--ok);border-color:var(--ok)}
 .badge.used{color:#E3C98F;border-color:#E3C98F}
 .badge.expired,.badge.revoked{color:var(--bad);border-color:var(--bad)}
 .uses{font-size:11px;color:var(--mid);line-height:1.7}
 .linkbtn{border:0;padding:4px 6px;text-decoration:underline;text-underline-offset:3px;letter-spacing:0}
+.m-cards{display:none}
+.mcard{border:1px solid var(--hair);padding:14px;margin-top:10px}
+.mcard .mrow{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.mcard .mlabel{font-size:10px;color:var(--mid);letter-spacing:.08em}
+.mcard .mbtn2{flex:1 1 auto;min-height:41px;font-size:11.5px;padding:10px 10px}
 #blocked{display:none;text-align:center;padding:60px 20px}
 .toolbar{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .toolbar input,.toolbar select{width:auto;flex:1 1 160px}
 .created{margin-top:10px}
 .created .cd{display:inline-block;margin:2px 6px 2px 0}
-@media (max-width:720px){.grid2{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.lvp-hide-m{display:none}}
+@media (max-width:720px){.grid2{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.lvp-hide-m{display:none}.m-tbl{display:none}.m-cards{display:block}}
 </style>
+<!-- livera-fav -->
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0A0A0B">
+<meta name="application-name" content="LIVERA">
+<meta name="apple-mobile-web-app-title" content="LIVERA">
 </head>
 <body>
 <div class="wrap">
@@ -110,7 +124,7 @@ code.cd{font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.0
         <button id="q-refresh">새로고침</button>
       </div>
       <div style="overflow-x:auto">
-      <table id="tbl">
+      <table id="tbl" class="m-tbl">
         <thead><tr>
           <th>Redeem Code</th><th class="lvp-hide-m">등급</th><th>발급일</th><th class="lvp-hide-m">코드 만료</th>
           <th>사용</th><th class="lvp-hide-m">사용자 · 사용 일시</th><th>상태</th><th>관리</th>
@@ -118,6 +132,7 @@ code.cd{font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.0
         <tbody id="tbody"><tr><td colspan="8">불러오는 중입니다</td></tr></tbody>
       </table>
       </div>
+      <div class="m-cards" id="ccards"></div>
       <p class="msg" id="list-msg" role="status"></p>
     </div>
   </div>
@@ -192,7 +207,17 @@ function render(){
     + '<div class="stat"><b>'+st.used+'</b><span>Used</span></div>'
     + '<div class="stat"><b>'+st.expired+'</b><span>Expired</span></div>'
     + '<div class="stat"><b>'+st.revoked+'</b><span>Revoked</span></div>';
-  if(!view.length){ $('tbody').innerHTML='<tr><td colspan="8">조건에 맞는 코드가 없습니다</td></tr>'; return; }
+  if(!view.length){ $('tbody').innerHTML='<tr><td colspan="8">조건에 맞는 코드가 없습니다</td></tr>'; $('ccards').innerHTML='<p class="sub">조건에 맞는 코드가 없습니다</p>'; return; }
+  $('ccards').innerHTML = view.map(function(c,i){
+    var s2 = stateOf(c);
+    var usesM = (c.users||[]).map(function(u){ return '<div class="uses">'+(u.email||'—')+' · '+fmtDate(u.used_at)+'</div>'; }).join('') || '';
+    return '<div class="mcard">'
+      + '<div class="mrow"><code class="cd">'+c.code+'</code><span class="badge '+s2+'">'+STATE_KO[s2]+'</span></div>'
+      + '<div style="margin-top:8px"><span class="uses">'+c.tier.toUpperCase()+' · '+(c.duration_days?('이용 '+c.duration_days+'일'):'기간 무제한')+' · 사용 '+c.used_count+' / '+c.max_uses+' · 발급 '+fmtDate(c.created_at)+'</span></div>'
+      + (usesM?('<div style="margin-top:8px"><span class="mlabel">사용자</span>'+usesM+'</div>'):'')
+      + '<div class="mrow" style="margin-top:12px"><button class="mbtn2" data-copy="'+c.code+'">복사</button><button class="mbtn2" data-tog="'+c.id+'" data-to="'+(c.status==='active'?'revoked':'active')+'">'+(c.status==='active'?'비활성화':'다시 활성화')+'</button><button class="mbtn2" data-del="'+c.id+'">폐기(삭제)</button></div>'
+      + '</div>';
+  }).join('') || '<p class="sub">조건에 맞는 코드가 없습니다</p>';
   $('tbody').innerHTML = view.map(function(c,i){
     var s = stateOf(c);
     var uses = (c.users||[]).map(function(u){
@@ -217,6 +242,18 @@ function render(){
     load();
   };});
   $('tbody').querySelectorAll('[data-del]').forEach(function(b){ b.onclick=async function(){
+    if(!confirm('이 코드를 삭제합니다. 삭제 후 복구할 수 없습니다. 계속하시겠습니까?')) return;
+    var r = await sb.rpc('admin_delete_code',{p_id:b.getAttribute('data-del')});
+    if(r.error){ $('list-msg').textContent='삭제하지 못했습니다 — '+r.error.message; $('list-msg').className='msg bad'; return; }
+    load();
+  };});
+  $('ccards').querySelectorAll('[data-copy]').forEach(function(b){ b.onclick=function(){ copy(b.getAttribute('data-copy')); $('list-msg').textContent='코드가 복사되었습니다.'; $('list-msg').className='msg ok'; }; });
+  $('ccards').querySelectorAll('[data-tog]').forEach(function(b){ b.onclick=async function(){
+    var r = await sb.rpc('admin_set_code_status',{p_id:b.getAttribute('data-tog'),p_status:b.getAttribute('data-to')});
+    if(r.error){ $('list-msg').textContent='반영하지 못했습니다 — '+r.error.message; $('list-msg').className='msg bad'; return; }
+    load();
+  };});
+  $('ccards').querySelectorAll('[data-del]').forEach(function(b){ b.onclick=async function(){
     if(!confirm('이 코드를 삭제합니다. 삭제 후 복구할 수 없습니다. 계속하시겠습니까?')) return;
     var r = await sb.rpc('admin_delete_code',{p_id:b.getAttribute('data-del')});
     if(r.error){ $('list-msg').textContent='삭제하지 못했습니다 — '+r.error.message; $('list-msg').className='msg bad'; return; }
