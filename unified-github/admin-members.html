@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>회원 권한 관리 — LIVERA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--bg:#0A0A0B;--coal:#121214;--white:#F4F3EF;--mid:#8E8D8A;--hair:rgba(244,243,239,.16);--hair2:rgba(244,243,239,.42);--ok:#8FE3B0;--bad:#FF9B8F}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--white);font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-size:14px;line-height:1.8;-webkit-font-smoothing:antialiased;min-height:100vh;padding:40px 24px 80px}
+.wrap{max-width:980px;margin:0 auto}
+.tag{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-size:10px;letter-spacing:.3em;color:var(--mid);text-transform:uppercase}
+h1{font-family:inherit;font-size:21px;font-weight:700;letter-spacing:-.01em;margin:10px 0 4px}
+.sub{font-size:12px;color:var(--mid);line-height:1.8}
+.card{background:var(--coal);border:1px solid var(--hair);padding:22px 20px;margin-top:16px}
+h2{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-size:15px;font-weight:600;margin-bottom:12px;letter-spacing:-.01em}
+label{display:block;font-size:11.5px;font-weight:600;color:var(--mid);letter-spacing:.06em;margin:12px 0 6px}
+input,select,textarea{width:100%;font:inherit;font-size:13.5px;padding:10px 12px;border:1px solid var(--hair);border-radius:0;background:transparent;color:var(--white);outline:none}
+input:focus,select:focus{border-color:var(--white)}
+select{appearance:none;-webkit-appearance:none}
+select option{background:var(--coal);color:var(--white)}
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+button{font:inherit;font-size:12px;font-weight:600;letter-spacing:.08em;padding:10px 16px;border:1px solid var(--hair);background:transparent;color:var(--white);cursor:pointer;transition:border-color .2s,background .2s,color .2s;display:inline-flex;align-items:center;justify-content:center;min-height:41px;white-space:normal;word-break:keep-all}
+button:hover{border-color:var(--white)}
+button.primary{background:var(--white);border-color:var(--white);color:#0A0A0B}
+button.primary:hover{background:transparent;color:var(--white)}
+button.danger{border-color:var(--bad);color:var(--bad)}
+button.danger:hover{background:var(--bad);color:#0A0A0B}
+button:disabled{opacity:.45;cursor:default}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.msg{font-size:12px;line-height:1.7;margin-top:10px;min-height:1em}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:12px}
+th,td{border:1px solid var(--hair);padding:8px 10px;text-align:left;vertical-align:top;word-break:keep-all;overflow-wrap:anywhere}
+th{background:#1B1B1D;font-size:11px;letter-spacing:.06em;color:var(--mid);font-weight:600}
+.badge{display:inline-block;font-size:10px;letter-spacing:.08em;padding:2px 8px;border:1px solid var(--hair2);white-space:nowrap;word-break:keep-all}
+.badge.active{color:var(--ok);border-color:var(--ok)}
+.badge.grandfathered{color:#E3C98F;border-color:#E3C98F}
+.badge.revoked,.badge.expired{color:var(--bad);border-color:var(--bad)}
+.uses{font-size:11px;color:var(--mid);line-height:1.7}
+.linkbtn{border:0;padding:4px 6px;text-decoration:underline;text-underline-offset:3px;letter-spacing:0}
+.svc{display:flex;flex-wrap:wrap;gap:2px 18px;margin-top:4px}
+.cb{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:400;color:var(--white);letter-spacing:0;margin:6px 0}
+.cb input{width:auto;accent-color:#F4F3EF}
+.hint{font-size:11px;color:var(--mid);margin-top:2px}
+.m-cards{display:none}
+.mcard{border:1px solid var(--hair);padding:14px;margin-top:10px}
+.mcard .mrow{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.mcard .memail{font-size:13px;font-weight:600;word-break:break-all}
+.mcard .mlabel{font-size:10px;color:var(--mid);letter-spacing:.08em}
+.mcard .mbtn{width:100%;margin-top:12px;min-height:44px}
+.mcard .mbtn2{flex:1 1 auto;min-height:41px}
+.mhist{border:1px solid var(--hair);padding:12px;margin-top:10px;font-size:12px;line-height:1.8}
+#blocked{display:none;text-align:center;padding:60px 20px}
+.toolbar{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.toolbar input{flex:1 1 260px;width:auto}
+.toolbar button{flex:0 0 auto}
+@media (max-width:720px){.grid2{grid-template-columns:1fr}.lvp-hide-m{display:none}.m-tbl{display:none}.m-cards{display:block}}
+</style>
+<!-- livera-fav -->
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0A0A0B">
+<meta name="application-name" content="LIVERA">
+<meta name="apple-mobile-web-app-title" content="LIVERA">
+</head>
+<body>
+<div class="wrap">
+  <p class="tag">LIVERA ADMIN</p>
+  <h1>회원 권한 관리</h1>
+  <p class="sub">관리자 전용 페이지 — 가입 회원에게 멤버십과 서비스 이용 권한을 Redeem Code 없이 직접 부여·변경·연장·회수합니다. 일반 계정은 접근할 수 없습니다.</p>
+  <div class="row" style="margin-top:6px"><button type="button" class="primary" disabled>회원 권한 관리</button><a href="/admin-codes.html"><button type="button">Redeem Code 관리</button></a></div>
+
+  <div id="blocked" class="card">
+    <h2>권한이 없습니다</h2>
+    <p class="sub">이 페이지는 지정된 관리자 계정에서만 사용할 수 있습니다.</p>
+    <div class="row" style="justify-content:center"><a href="/" style="color:var(--white)"><button>LIVERA 메인으로</button></a></div>
+  </div>
+
+  <div id="app" style="display:none">
+    <div class="card">
+      <h2>회원 검색</h2>
+      <div class="toolbar">
+        <input type="text" id="q" placeholder="이메일 또는 회원 ID(UUID) 검색 — 비우고 검색하면 전체">
+        <button class="primary" id="q-btn">검색</button>
+      </div>
+      <div style="overflow-x:auto">
+      <table class="m-tbl">
+        <thead><tr>
+          <th>이메일</th><th class="lvp-hide-m">가입일</th><th>등급 · 출처</th><th>상태</th><th class="lvp-hide-m">이용중 서비스</th><th>관리</th>
+        </tr></thead>
+        <tbody id="tbody"><tr><td colspan="6">검색해 주세요</td></tr></tbody>
+      </table>
+      </div>
+      <div class="m-cards" id="mcards"><p class="sub" style="margin-top:12px">검색해 주세요</p></div>
+      <p class="msg" id="q-msg" role="status"></p>
+    </div>
+
+    <div class="card" id="editor" style="display:none">
+      <h2>권한 지정 — <span id="ed-email"></span></h2>
+      <p class="sub" id="ed-cur"></p>
+      <div class="grid2">
+        <div><label>멤버십 등급</label>
+          <select id="ed-tier">
+            <option value="free">Free — 기본 무료 정책</option>
+            <option value="plus">Plus — 서비스 1개</option>
+            <option value="premium">Premium — 서비스 2개</option>
+            <option value="elite">Elite — 전체 3개</option>
+          </select></div>
+        <div><label>이용 만료일 — 비우면 무제한</label><input type="date" id="ed-exp"></div>
+      </div>
+      <label>허용할 서비스 — 등급과 별개로 직접 선택할 수 있습니다</label>
+      <div class="svc">
+        <label class="cb"><input type="checkbox" value="livfolio" class="ed-svc"> LIVFOLIO</label>
+        <label class="cb"><input type="checkbox" value="moapet" class="ed-svc"> MOAPET</label>
+        <label class="cb"><input type="checkbox" value="resume" class="ed-svc"> RÉSUMÉ ARCHIVE</label>
+      </div>
+      <p class="hint">Plus는 1개, Premium은 2개가 일반적이며, 필요하면 등급과 별개로 직접 조정할 수 있습니다. Elite는 전체 3개, Free는 선택할 수 없습니다.</p>
+      <div><label>변경 사유 (필수)</label><input type="text" id="ed-reason" placeholder="예: 고객 문의 대응, 이벤트 보상"></div>
+      <div><label>관리자 메모 (선택)</label><input type="text" id="ed-note" placeholder="예: 2026-11 프로모션"></div>
+      <div class="row">
+        <button class="primary" id="ed-save">저장 (부여 · 변경 · 연장)</button>
+        <button class="danger" id="ed-revoke">권한 회수</button>
+        <button id="ed-refresh">이력 새로고침</button>
+      </div>
+      <p class="msg" id="ed-msg" role="status"></p>
+
+      <h2 style="margin-top:22px">권한 변경 이력</h2>
+      <div style="overflow-x:auto">
+      <table class="m-tbl">
+        <thead><tr>
+          <th>일시</th><th>작업</th><th class="lvp-hide-m">변경 전</th><th>변경 후</th><th class="lvp-hide-m">만료</th><th class="lvp-hide-m">사유 · 메모</th><th class="lvp-hide-m">관리자</th>
+        </tr></thead>
+        <tbody id="hist"><tr><td colspan="7">이력이 없습니다</td></tr></tbody>
+      </table>
+      </div>
+      <div class="m-cards" id="hcards"></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+"use strict";
+var ADMIN_EMAIL = 'itsgibum@gmail.com';
+var sb = supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co','sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-');
+var $ = function(id){return document.getElementById(id)};
+var TIER = { free:'Free', plus:'Plus', premium:'Premium', elite:'Elite' };
+var SVC  = { livfolio:'LIVFOLIO', moapet:'MOAPET', resume:'RÉSUMÉ ARCHIVE' };
+var SRC  = { admin_grant:'관리자 직접', membership:'Redeem Code', free7:'무료 체험', grandfathered:'그랜드파더', redeem_code:'Redeem Code' };
+var ACT  = { grant:'부여', change:'변경', extend:'연장', revoke:'회수' };
+var ST   = { active:'Active', grandfathered:'그랜드파더', revoked:'회수됨', canceled:'Canceled', past_due:'Past Due' };
+var cur = null, curEmail = '';
+
+function esc(t){ return (t==null?'':String(t)).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function fmtD(x){ return x ? new Date(x).toLocaleDateString('ko-KR') : '—'; }
+function fmtDT(x){ return x ? new Date(x).toLocaleString('ko-KR') : '—'; }
+function isActive(e){ return e && (!e.expires_at || new Date(e.expires_at) > new Date()); }
+function svcLine(list){ return (list||[]).map(function(e){ return (SVC[e.service_key]||e.service_key) + (e.expires_at ? ' · ' + fmtD(e.expires_at) : ' · 무제한'); }).join('<br>') || '—'; }
+
+function showBlocked(){ $('blocked').style.display='block'; $('app').style.display='none'; }
+
+async function boot(){
+  var s = await sb.auth.getSession();
+  if(!(s && s.data && s.data.session)){ location.replace('/login.html?next='+encodeURIComponent('/admin-members.html')); return; }
+  var u = s.data.session.user;
+  if(!u.email || u.email.toLowerCase() !== ADMIN_EMAIL){ showBlocked(); return; }
+  var ia = await sb.rpc('livera_is_admin');
+  if(!(ia && ia.data === true)){ showBlocked(); return; }
+  $('app').style.display='block';
+  search();
+}
+
+async function search(){
+  var msg=$('q-msg'); msg.className='msg'; msg.textContent='검색하는 중입니다';
+  var r = await sb.rpc('admin_search_members', { p_query: $('q').value.trim() || null });
+  if(r.error){ msg.className='msg bad'; msg.textContent='검색하지 못했습니다 — '+r.error.message; return; }
+  var rows = r.data || [];
+  msg.className='msg'; msg.textContent = rows.length + '명의 회원이 일치합니다. 관리할 회원의 [권한 관리]를 눌러 주세요.';
+  if(!rows.length){ $('tbody').innerHTML = '<tr><td colspan="6">일치하는 회원이 없습니다</td></tr>'; $('mcards').innerHTML = '<p class="sub">일치하는 회원이 없습니다</p>'; return; }
+  $('mcards').innerHTML = rows.map(function(u){
+    var tierTxt = u.tier ? TIER[u.tier] : '미설정';
+    var srcTxt = u.source ? (SRC[u.source]||u.source) : '—';
+    return '<div class="mcard">'
+      + '<div class="mrow"><span class="memail">'+esc(u.email||u.id)+'</span><span class="badge '+(u.status||'')+'">'+esc(ST[u.status]||u.status||'미설정')+'</span></div>'
+      + '<div style="margin-top:10px"><span class="mlabel">등급 · 출처</span><br><b>'+tierTxt+'</b> <span class="uses">'+esc(srcTxt)+'</span></div>'
+      + '<div style="margin-top:8px"><span class="mlabel">이용중 서비스</span><br><span class="uses">'+svcLine(u.services)+'</span></div>'
+      + '<button class="mbtn" data-uid="'+u.id+'" data-email="'+esc(u.email||'')+'">권한 관리</button>'
+      + '</div>';
+  }).join('');
+  $('tbody').innerHTML = rows.map(function(u){
+    var tierTxt = u.tier ? TIER[u.tier] : '미설정';
+    var srcTxt = u.source ? (SRC[u.source]||u.source) : '—';
+    return '<tr>'
+      + '<td>'+esc(u.email||u.id)+'</td>'
+      + '<td class="lvp-hide-m">'+fmtD(u.created_at)+'</td>'
+      + '<td>'+tierTxt+'<br><span class="uses">'+esc(srcTxt)+'</span></td>'
+      + '<td><span class="badge '+(u.status||'')+'">'+esc(ST[u.status]||u.status||'미설정')+'</span></td>'
+      + '<td class="lvp-hide-m">'+svcLine(u.services)+'</td>'
+      + '<td><button class="linkbtn" data-uid="'+u.id+'" data-email="'+esc(u.email||'')+'">권한 관리</button></td>'
+      + '</tr>';
+  }).join('');
+  $('mcards').querySelectorAll('[data-uid]').forEach(function(b){
+    b.onclick = function(){ open({ id: b.getAttribute('data-uid'), email: b.getAttribute('data-email') }, true); };
+  });
+  $('tbody').querySelectorAll('[data-uid]').forEach(function(b){
+    b.onclick = function(){ open({ id: b.getAttribute('data-uid'), email: b.getAttribute('data-email') }, true); };
+  });
+}
+
+async function open(u, scroll){
+  cur = u.id; curEmail = u.email || u.id;
+  $('editor').style.display='block';
+  $('ed-email').textContent = curEmail;
+  $('ed-msg').className='msg'; $('ed-msg').textContent='';
+  var r = await sb.rpc('admin_member_detail', { p_user: cur });
+  if(r.error){ $('ed-msg').className='msg bad'; $('ed-msg').textContent='회원 정보를 불러오지 못했습니다 — '+r.error.message; return; }
+  var d = r.data || {};
+  var m = d.membership || {};
+  var active = (d.services||[]).filter(isActive);
+  $('ed-cur').innerHTML = '현재: ' + (m.tier ? TIER[m.tier] : '미설정')
+    + ' · ' + esc(ST[m.status]||m.status||'—')
+    + ' · 출처 ' + esc(m.source ? (SRC[m.source]||m.source) : '—')
+    + ' · 서비스 ' + (active.length ? active.map(function(e){ return (SVC[e.service_key]||e.service_key) + (e.expires_at ? '('+fmtD(e.expires_at)+')' : '(무제한)'); }).join(', ') : '없음');
+  $('ed-tier').value = m.tier || 'free';
+  var boxes = document.querySelectorAll('.ed-svc');
+  boxes.forEach(function(c){
+    c.disabled = false;
+    c.checked = active.some(function(e){ return e.service_key === c.value; });
+  });
+  applyTier();
+  $('ed-exp').value = '';
+  $('ed-reason').value = '';
+  $('ed-note').value = m.note || '';
+  renderHist(d.history || []);
+  if(scroll) $('editor').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+function applyTier(){
+  var t = $('ed-tier').value;
+  document.querySelectorAll('.ed-svc').forEach(function(c){
+    if(t === 'elite'){ c.checked = true; c.disabled = true; }
+    else if(t === 'free'){ c.checked = false; c.disabled = true; }
+    else { c.disabled = false; }
+  });
+}
+
+function renderHist(list){
+  if(!list || !list.length){ $('hist').innerHTML = '<tr><td colspan="7">이력이 없습니다</td></tr>'; $('hcards').innerHTML = '<p class="sub">이력이 없습니다</p>'; return; }
+  $('hcards').innerHTML = list.map(function(g){
+    function stc(tier, svcs){ return (tier ? TIER[tier] : '—') + ' / ' + ((svcs&&svcs.length) ? svcs.map(function(x){ return SVC[x]||x; }).join(', ') : '서비스 없음'); }
+    return '<div class="mhist">'
+      + '<div class="mrow"><b>'+fmtDT(g.created_at)+'</b><span class="badge">'+esc(ACT[g.action]||g.action)+'</span></div>'
+      + '<div style="margin-top:8px"><span class="mlabel">변경 후</span><br>'+stc(g.after_tier, g.after_services)+(g.after_status?' <span class="uses">'+esc(g.after_status)+'</span>':'')+(g.after_expires?' <span class="uses">· 만료 '+fmtD(g.after_expires)+'</span>':'')+'</div>'
+      + '<div style="margin-top:6px"><span class="mlabel">사유 · 메모</span><br><span class="uses">'+esc(g.reason||'—')+(g.note?' · '+esc(g.note):'')+'</span></div>'
+      + '<div style="margin-top:6px"><span class="mlabel">관리자</span> <span class="uses">'+esc(g.admin_email||'—')+'</span></div>'
+      + '</div>';
+  }).join('');
+  $('hist').innerHTML = list.map(function(g){
+    function st(tier, svcs, exp){ return (tier ? TIER[tier] : '—') + ' / ' + ((svcs&&svcs.length) ? svcs.map(function(s){ return SVC[s]||s; }).join(', ') : '서비스 없음'); }
+    return '<tr>'
+      + '<td>'+fmtDT(g.created_at)+'</td>'
+      + '<td>'+esc(ACT[g.action]||g.action)+'</td>'
+      + '<td class="lvp-hide-m">'+st(g.before_tier, g.before_services, g.before_expires)+'</td>'
+      + '<td>'+st(g.after_tier, g.after_services, g.after_expires)
+      + '<br><span class="uses">'+esc(g.after_status||'')+'</span></td>'
+      + '<td class="lvp-hide-m">'+fmtD(g.after_expires)+'</td>'
+      + '<td class="lvp-hide-m">'+esc(g.reason||'')+(g.note ? ' · '+esc(g.note) : '')+'</td>'
+      + '<td class="lvp-hide-m">'+esc(g.admin_email||'')+'</td>'
+      + '</tr>';
+  }).join('');
+}
+
+$('ed-tier').onchange = applyTier;
+
+$('ed-save').onclick = async function(){
+  if(!cur) return;
+  var btn=$('ed-save'), msg=$('ed-msg');
+  var tier=$('ed-tier').value, reason=$('ed-reason').value.trim(), note=$('ed-note').value.trim() || null;
+  if(reason.length < 2){ msg.className='msg bad'; msg.textContent='변경 사유를 입력해 주세요.'; return; }
+  var svc = [].slice.call(document.querySelectorAll('.ed-svc')).filter(function(c){ return c.checked; }).map(function(c){ return c.value; });
+  if(tier === 'elite') svc = ['livfolio','moapet','resume'];
+  if(tier === 'free') svc = [];
+  if(tier !== 'free' && tier !== 'elite' && !svc.length){ msg.className='msg bad'; msg.textContent='허용할 서비스를 선택해 주세요.'; return; }
+  var exp = $('ed-exp').value ? new Date($('ed-exp').value + 'T23:59:59+09:00').toISOString() : null;
+  btn.disabled=true; msg.className='msg'; msg.textContent='반영하는 중입니다';
+  var r = await sb.rpc('admin_set_membership', { p_user:cur, p_tier:tier, p_services:svc, p_expires:exp, p_reason:reason, p_note:note });
+  btn.disabled=false;
+  if(r.error){ msg.className='msg bad'; msg.textContent='저장하지 못했습니다 — '+r.error.message; return; }
+  msg.className='msg ok';
+  msg.textContent = '권한이 저장되었습니다 — ' + TIER[tier] + ', 서비스 ' + (svc.length ? svc.map(function(s){return SVC[s];}).join(', ') : '없음') + (exp ? ', 만료 ' + fmtD(exp) : ', 기간 무제한') + '.';
+  search(); open({ id:cur, email:curEmail }, false);
+};
+
+$('ed-revoke').onclick = async function(){
+  if(!cur) return;
+  var btn=$('ed-revoke'), msg=$('ed-msg');
+  var reason=$('ed-reason').value.trim();
+  if(reason.length < 2){ msg.className='msg bad'; msg.textContent='회수 사유를 입력해 주세요.'; return; }
+  if(!confirm('이 회원의 서비스 이용 권한을 회수합니다. 회원 계정과 기존 데이터는 삭제되지 않습니다. 계속하시겠습니까?')) return;
+  btn.disabled=true; msg.className='msg'; msg.textContent='처리하는 중입니다';
+  var r = await sb.rpc('admin_revoke_membership', { p_user:cur, p_reason:reason, p_note:$('ed-note').value.trim() || null });
+  btn.disabled=false;
+  if(r.error){ msg.className='msg bad'; msg.textContent='회수하지 못했습니다 — '+r.error.message; return; }
+  msg.className='msg ok'; msg.textContent='권한이 회수되었습니다. 회원 계정과 기존 데이터는 그대로 유지됩니다.';
+  search(); open({ id:cur, email:curEmail }, false);
+};
+
+$('ed-refresh').onclick = function(){ if(cur) open({ id:cur, email:curEmail }, false); };
+$('q-btn').onclick = search;
+$('q').addEventListener('keydown', function(e){ if(e.key==='Enter') search(); });
+
+boot();
+</script>
+<script src="/global-nav.js" defer></script>
+</body>
+</html>

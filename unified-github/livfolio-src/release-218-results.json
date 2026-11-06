@@ -1,0 +1,30 @@
+{
+  "filters": [
+    "전체\n3",
+    "공동\n0",
+    "개인\n3"
+  ],
+  "barBeforePick": true,
+  "barCount": "2개 선택",
+  "disposeBtnVisible": true,
+  "deleteBtnVisible": true,
+  "disposeHeading": true,
+  "disposeCta": "2개 처분 기록 만들기",
+  "afterMethodPick": "2개 처분 기록 만들기",
+  "disposeResult": "처분 기록 2건을 만들었습니다",
+  "createdRecords": 2,
+  "createdMethods": [
+    "donation:condition",
+    "donation:condition"
+  ],
+  "deleteFirstLabel": "지우기",
+  "deleteSecondLabel": "한 번 더 누르면 지웁니다",
+  "deleteResult": "1개를 지웠습니다",
+  "assetsLeft": [
+    "휴대폰",
+    "가방"
+  ],
+  "pricePlaceholder": "예: 1,990,000",
+  "typedShown": "1,550,000",
+  "errors": []
+}

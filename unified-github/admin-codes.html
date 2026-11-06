@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Redeem Code 관리 — LIVERA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--bg:#0A0A0B;--coal:#121214;--white:#F4F3EF;--mid:#8E8D8A;--hair:rgba(244,243,239,.16);--hair2:rgba(244,243,239,.42);--ok:#8FE3B0;--bad:#FF9B8F}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--white);font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-size:14px;line-height:1.8;-webkit-font-smoothing:antialiased;min-height:100vh;padding:40px 24px 80px}
+.wrap{max-width:980px;margin:0 auto}
+.tag{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-size:10px;letter-spacing:.3em;color:var(--mid);text-transform:uppercase}
+h1{font-family:inherit;font-size:21px;font-weight:700;letter-spacing:-.01em;margin:10px 0 4px}
+.sub{font-size:12px;color:var(--mid);line-height:1.8}
+.card{background:var(--coal);border:1px solid var(--hair);padding:22px 20px;margin-top:16px}
+h2{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-size:15px;font-weight:600;margin-bottom:12px;letter-spacing:-.01em}
+label{display:block;font-size:11.5px;font-weight:600;color:var(--mid);letter-spacing:.06em;margin:12px 0 6px}
+input,select,textarea{width:100%;font:inherit;font-size:13.5px;padding:10px 12px;border:1px solid var(--hair);border-radius:0;background:transparent;color:var(--white);outline:none}
+input:focus,select:focus{border-color:var(--white)}
+select{appearance:none;-webkit-appearance:none}
+select option{background:var(--coal);color:var(--white)}
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+button{font:inherit;font-size:12px;font-weight:600;letter-spacing:.08em;padding:10px 16px;border:1px solid var(--hair);background:transparent;color:var(--white);cursor:pointer;transition:border-color .2s,background .2s,color .2s;display:inline-flex;align-items:center;justify-content:center;min-height:41px;white-space:normal;word-break:keep-all}
+button:hover{border-color:var(--white)}
+button.primary{background:var(--white);border-color:var(--white);color:#0A0A0B}
+button.primary:hover{background:transparent;color:var(--white)}
+button:disabled{opacity:.45;cursor:default}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.msg{font-size:12px;line-height:1.7;margin-top:10px;min-height:1em}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:8px}
+.stat{border:1px solid var(--hair);padding:10px 12px}
+.stat b{display:block;font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-size:18px}
+.stat span{font-size:10.5px;color:var(--mid);letter-spacing:.08em}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:12px}
+th,td{border:1px solid var(--hair);padding:8px 10px;text-align:left;vertical-align:top;word-break:keep-all;overflow-wrap:anywhere}
+th{background:#1B1B1D;font-size:11px;letter-spacing:.06em;color:var(--mid);font-weight:600}
+code.cd{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-size:11.5px;letter-spacing:.04em;word-break:break-all}
+.badge{display:inline-block;font-size:10px;letter-spacing:.08em;padding:2px 8px;border:1px solid var(--hair2);white-space:nowrap;word-break:keep-all}
+.badge.active{color:var(--ok);border-color:var(--ok)}
+.badge.used{color:#E3C98F;border-color:#E3C98F}
+.badge.expired,.badge.revoked{color:var(--bad);border-color:var(--bad)}
+.uses{font-size:11px;color:var(--mid);line-height:1.7}
+.linkbtn{border:0;padding:4px 6px;text-decoration:underline;text-underline-offset:3px;letter-spacing:0}
+.m-cards{display:none}
+.mcard{border:1px solid var(--hair);padding:14px;margin-top:10px}
+.mcard .mrow{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.mcard .mlabel{font-size:10px;color:var(--mid);letter-spacing:.08em}
+.mcard .mbtn2{flex:1 1 auto;min-height:41px;font-size:11.5px;padding:10px 10px}
+#blocked{display:none;text-align:center;padding:60px 20px}
+.toolbar{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.toolbar input,.toolbar select{width:auto;flex:1 1 160px}
+.created{margin-top:10px}
+.created .cd{display:inline-block;margin:2px 6px 2px 0}
+@media (max-width:720px){.grid2{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.lvp-hide-m{display:none}.m-tbl{display:none}.m-cards{display:block}}
+</style>
+<!-- livera-fav -->
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0A0A0B">
+<meta name="application-name" content="LIVERA">
+<meta name="apple-mobile-web-app-title" content="LIVERA">
+</head>
+<body>
+<div class="wrap">
+  <p class="tag">LIVERA ADMIN</p>
+  <h1>Redeem Code 관리</h1>
+  <p class="sub">관리자 전용 페이지 — 코드 생성 · 발급 현황 · 사용 내역을 관리합니다. 일반 계정은 접근할 수 없습니다.</p>
+  <div class="row" style="margin-top:6px"><a href="/admin-members.html"><button type="button">회원 권한 관리</button></a><button type="button" class="primary" disabled>Redeem Code 관리</button></div>
+
+  <div id="blocked" class="card">
+    <h2>권한이 없습니다</h2>
+    <p class="sub">이 페이지는 지정된 관리자 계정에서만 사용할 수 있습니다.</p>
+    <div class="row" style="justify-content:center"><a href="/" style="color:var(--white)"><button>LIVERA 메인으로</button></a></div>
+  </div>
+
+  <div id="app" style="display:none">
+    <div class="card">
+      <h2>코드 생성</h2>
+      <div class="grid2">
+        <div><label>멤버십 등급</label>
+          <select id="gen-tier">
+            <option value="plus">Plus — 서비스 1개 선택</option>
+            <option value="premium">Premium — 서비스 2개 선택</option>
+            <option value="elite">Elite — 전체 3개 서비스</option>
+          </select></div>
+        <div><label>사용 가능 횟수</label><input type="number" id="gen-max" value="1" min="1" max="9999"></div>
+        <div><label>이용 가능 기간(일) — 비우면 기간 무제한</label><input type="number" id="gen-days" placeholder="예: 30" min="1"></div>
+        <div><label>코드 만료일 — 비우면 만료 없음</label><input type="date" id="gen-exp"></div>
+        <div><label>한 번에 생성할 수량</label><input type="number" id="gen-count" value="1" min="1" max="100"></div>
+        <div><label>메모 (선택)</label><input type="text" id="gen-note" placeholder="예: 3월 프로모션"></div>
+      </div>
+      <div class="row"><button class="primary" id="gen-btn">코드 생성</button></div>
+      <p class="msg" id="gen-msg" role="status"></p>
+      <div class="created" id="gen-out"></div>
+    </div>
+
+    <div class="card">
+      <h2>발급된 코드 전체 목록</h2>
+      <div class="stats" id="stats"></div>
+      <div class="toolbar">
+        <input type="text" id="q-code" placeholder="코드 또는 사용자 이메일 검색">
+        <select id="q-tier">
+          <option value="">전체 등급</option>
+          <option value="plus">Plus</option>
+          <option value="premium">Premium</option>
+          <option value="elite">Elite</option>
+        </select>
+        <select id="q-status">
+          <option value="">전체 상태</option>
+          <option value="active">Active</option>
+          <option value="used">Used</option>
+          <option value="expired">Expired</option>
+          <option value="revoked">Revoked</option>
+        </select>
+        <button id="q-btn">검색</button>
+        <button id="q-refresh">새로고침</button>
+      </div>
+      <div style="overflow-x:auto">
+      <table id="tbl" class="m-tbl">
+        <thead><tr>
+          <th>Redeem Code</th><th class="lvp-hide-m">등급</th><th>발급일</th><th class="lvp-hide-m">코드 만료</th>
+          <th>사용</th><th class="lvp-hide-m">사용자 · 사용 일시</th><th>상태</th><th>관리</th>
+        </tr></thead>
+        <tbody id="tbody"><tr><td colspan="8">불러오는 중입니다</td></tr></tbody>
+      </table>
+      </div>
+      <div class="m-cards" id="ccards"></div>
+      <p class="msg" id="list-msg" role="status"></p>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+"use strict";
+var ADMIN_EMAIL = 'itsgibum@gmail.com';
+var ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+var sb = supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co','sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-');
+var $ = function(id){return document.getElementById(id)};
+var data = [];
+
+function randCode(){
+  var b = new Uint32Array(16); crypto.getRandomValues(b);
+  var s=''; for(var i=0;i<16;i++) s += ALPHA[b[i]%ALPHA.length];
+  return 'LIVERA-'+s.slice(0,4)+'-'+s.slice(4,8)+'-'+s.slice(8,12)+'-'+s.slice(12,16);
+}
+function fmtDate(x){ return x ? new Date(x).toLocaleDateString('ko-KR') : '—'; }
+function stateOf(c){
+  if(c.status==='revoked') return 'revoked';
+  if(c.expires_at && new Date(c.expires_at) < new Date()) return 'expired';
+  if(c.used_count >= c.max_uses) return 'used';
+  return 'active';
+}
+var STATE_KO = { active:'Active', used:'Used', expired:'Expired', revoked:'Revoked' };
+function copy(t){
+  if(navigator.clipboard) navigator.clipboard.writeText(t);
+  else { var ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+}
+
+async function boot(){
+  var s = await sb.auth.getSession();
+  if(!(s && s.data && s.data.session)){ location.replace('/login.html?next='+encodeURIComponent('/admin-codes.html')); return; }
+  var u = s.data.session.user;
+  if(!u.email || u.email.toLowerCase() !== ADMIN_EMAIL){
+    $('blocked').style.display='block'; $('app').style.display='none'; return;
+  }
+  var ia = await sb.rpc('livera_is_admin');
+  if(!(ia && ia.data === true)){ $('blocked').style.display='block'; $('app').style.display='none'; return; }
+  $('app').style.display='block';
+  load();
+}
+
+async function load(){
+  $('tbody').innerHTML = '<tr><td colspan="8">불러오는 중입니다</td></tr>';
+  var r = await sb.rpc('admin_list_codes');
+  if(r.error){ $('list-msg').textContent='목록을 불러오지 못했습니다 — '+r.error.message; $('list-msg').className='msg bad'; return; }
+  data = r.data || [];
+  render();
+}
+
+function render(){
+  var qc=($('q-code').value||'').toLowerCase(), qt=$('q-tier').value, qs=$('q-status').value;
+  var view = data.filter(function(c){
+    var st = stateOf(c);
+    if(qt && c.tier!==qt) return false;
+    if(qs && st!==qs) return false;
+    if(qc){
+      var hit = c.code.toLowerCase().indexOf(qc)>=0;
+      (c.users||[]).forEach(function(u){ if((u.email||'').toLowerCase().indexOf(qc)>=0) hit=true; });
+      if(!hit) return false;
+    }
+    return true;
+  });
+  var st = { active:0, used:0, expired:0, revoked:0 };
+  data.forEach(function(c){ st[stateOf(c)]++; });
+  $('stats').innerHTML =
+    '<div class="stat"><b>'+data.length+'</b><span>전체 코드</span></div>'
+    + '<div class="stat"><b>'+st.active+'</b><span>Active</span></div>'
+    + '<div class="stat"><b>'+st.used+'</b><span>Used</span></div>'
+    + '<div class="stat"><b>'+st.expired+'</b><span>Expired</span></div>'
+    + '<div class="stat"><b>'+st.revoked+'</b><span>Revoked</span></div>';
+  if(!view.length){ $('tbody').innerHTML='<tr><td colspan="8">조건에 맞는 코드가 없습니다</td></tr>'; $('ccards').innerHTML='<p class="sub">조건에 맞는 코드가 없습니다</p>'; return; }
+  $('ccards').innerHTML = view.map(function(c,i){
+    var s2 = stateOf(c);
+    var usesM = (c.users||[]).map(function(u){ return '<div class="uses">'+(u.email||'—')+' · '+fmtDate(u.used_at)+'</div>'; }).join('') || '';
+    return '<div class="mcard">'
+      + '<div class="mrow"><code class="cd">'+c.code+'</code><span class="badge '+s2+'">'+STATE_KO[s2]+'</span></div>'
+      + '<div style="margin-top:8px"><span class="uses">'+c.tier.toUpperCase()+' · '+(c.duration_days?('이용 '+c.duration_days+'일'):'기간 무제한')+' · 사용 '+c.used_count+' / '+c.max_uses+' · 발급 '+fmtDate(c.created_at)+'</span></div>'
+      + (usesM?('<div style="margin-top:8px"><span class="mlabel">사용자</span>'+usesM+'</div>'):'')
+      + '<div class="mrow" style="margin-top:12px"><button class="mbtn2" data-copy="'+c.code+'">복사</button><button class="mbtn2" data-tog="'+c.id+'" data-to="'+(c.status==='active'?'revoked':'active')+'">'+(c.status==='active'?'비활성화':'다시 활성화')+'</button><button class="mbtn2" data-del="'+c.id+'">폐기(삭제)</button></div>'
+      + '</div>';
+  }).join('') || '<p class="sub">조건에 맞는 코드가 없습니다</p>';
+  $('tbody').innerHTML = view.map(function(c,i){
+    var s = stateOf(c);
+    var uses = (c.users||[]).map(function(u){
+      return '<div class="uses">'+(u.email||'—')+' · '+fmtDate(u.used_at)+'<br>'+(u.services||[]).join(', ')+'</div>';
+    }).join('') || '<span class="uses">아직 사용 기록이 없습니다</span>';
+    return '<tr>'
+      + '<td><code class="cd">'+c.code+'</code><br><button class="linkbtn" data-copy="'+c.code+'">복사</button></td>'
+      + '<td class="lvp-hide-m">'+c.tier.toUpperCase()+(c.duration_days?'<br><span class="uses">이용 '+c.duration_days+'일</span>':'<br><span class="uses">기간 무제한</span>')+'</td>'
+      + '<td>'+fmtDate(c.created_at)+'</td>'
+      + '<td class="lvp-hide-m">'+(c.expires_at?fmtDate(c.expires_at):'—')+'</td>'
+      + '<td>'+c.used_count+' / '+c.max_uses+'</td>'
+      + '<td class="lvp-hide-m">'+uses+'</td>'
+      + '<td><span class="badge '+s+'">'+STATE_KO[s]+'</span></td>'
+      + '<td><button class="linkbtn" data-tog="'+c.id+'" data-to="'+(c.status==='active'?'revoked':'active')+'">'+(c.status==='active'?'비활성화':'다시 활성화')+'</button><br>'
+      + '<button class="linkbtn" data-del="'+c.id+'">폐기(삭제)</button></td>'
+      + '</tr>';
+  }).join('');
+  $('tbody').querySelectorAll('[data-copy]').forEach(function(b){ b.onclick=function(){ copy(b.getAttribute('data-copy')); $('list-msg').textContent='코드가 복사되었습니다.'; $('list-msg').className='msg ok'; }; });
+  $('tbody').querySelectorAll('[data-tog]').forEach(function(b){ b.onclick=async function(){
+    var r = await sb.rpc('admin_set_code_status',{p_id:b.getAttribute('data-tog'),p_status:b.getAttribute('data-to')});
+    if(r.error){ $('list-msg').textContent='반영하지 못했습니다 — '+r.error.message; $('list-msg').className='msg bad'; return; }
+    load();
+  };});
+  $('tbody').querySelectorAll('[data-del]').forEach(function(b){ b.onclick=async function(){
+    if(!confirm('이 코드를 삭제합니다. 삭제 후 복구할 수 없습니다. 계속하시겠습니까?')) return;
+    var r = await sb.rpc('admin_delete_code',{p_id:b.getAttribute('data-del')});
+    if(r.error){ $('list-msg').textContent='삭제하지 못했습니다 — '+r.error.message; $('list-msg').className='msg bad'; return; }
+    load();
+  };});
+  $('ccards').querySelectorAll('[data-copy]').forEach(function(b){ b.onclick=function(){ copy(b.getAttribute('data-copy')); $('list-msg').textContent='코드가 복사되었습니다.'; $('list-msg').className='msg ok'; }; });
+  $('ccards').querySelectorAll('[data-tog]').forEach(function(b){ b.onclick=async function(){
+    var r = await sb.rpc('admin_set_code_status',{p_id:b.getAttribute('data-tog'),p_status:b.getAttribute('data-to')});
+    if(r.error){ $('list-msg').textContent='반영하지 못했습니다 — '+r.error.message; $('list-msg').className='msg bad'; return; }
+    load();
+  };});
+  $('ccards').querySelectorAll('[data-del]').forEach(function(b){ b.onclick=async function(){
+    if(!confirm('이 코드를 삭제합니다. 삭제 후 복구할 수 없습니다. 계속하시겠습니까?')) return;
+    var r = await sb.rpc('admin_delete_code',{p_id:b.getAttribute('data-del')});
+    if(r.error){ $('list-msg').textContent='삭제하지 못했습니다 — '+r.error.message; $('list-msg').className='msg bad'; return; }
+    load();
+  };});
+}
+
+$('gen-btn').onclick = async function(){
+  var btn=$('gen-btn'), msg=$('gen-msg'), out=$('gen-out');
+  var tier=$('gen-tier').value, maxU=parseInt($('gen-max').value,10)||1;
+  var daysRaw=$('gen-days').value, days=daysRaw?parseInt(daysRaw,10):null;
+  var exp=$('gen-exp').value ? new Date($('gen-exp').value+'T23:59:59+09:00').toISOString() : null;
+  var count=parseInt($('gen-count').value,10)||1, note=$('gen-note').value.trim()||null;
+  msg.className='msg'; msg.textContent='생성하는 중입니다';
+  btn.disabled=true;
+  var made=[];
+  for(var i=0;i<count;i++){
+    var ok=false, tries=0;
+    while(!ok && tries<5){
+      tries++;
+      var code=randCode();
+      var r=await sb.rpc('admin_create_code',{p_code:code,p_tier:tier,p_max_uses:maxU,p_duration_days:days,p_expires_at:exp,p_note:note});
+      if(r.error){ if(r.error.message==='DUPLICATE_CODE') continue; msg.className='msg bad'; msg.textContent='생성하지 못했습니다 — '+r.error.message; btn.disabled=false; return; }
+      made.push(code); ok=true;
+    }
+    if(!ok){ msg.className='msg bad'; msg.textContent='코드 중복으로 생성에 실패했습니다. 다시 시도해 주세요.'; btn.disabled=false; return; }
+  }
+  msg.className='msg ok';
+  msg.textContent = made.length+'개의 '+tier.toUpperCase()+' 코드가 생성되었습니다'+(days?' · 이용 '+days+'일':'')+(exp?' · 코드 만료 '+fmtDate(exp):'')+'.';
+  out.innerHTML = '<p class="sub">생성된 코드 — 전체 복사: </p><p>' + made.map(function(c){return '<code class="cd">'+c+'</code><button class="linkbtn" data-copy="'+c+'">복사</button>';}).join(' ') + '</p>'
+    + '<button class="linkbtn" id="copyall">전체 복사</button>';
+  out.querySelectorAll('[data-copy]').forEach(function(b){ b.onclick=function(){ copy(b.getAttribute('data-copy')); msg.textContent='코드가 복사되었습니다.'; msg.className='msg ok'; }; });
+  $('copyall').onclick=function(){ copy(made.join('\n')); msg.textContent='전체 코드가 복사되었습니다.'; msg.className='msg ok'; };
+  btn.disabled=false;
+  load();
+};
+
+$('q-btn').onclick = render;
+$('q-refresh').onclick = load;
+$('q-code').addEventListener('keydown', function(e){ if(e.key==='Enter') render(); });
+
+boot();
+</script>
+<script src="/global-nav.js" defer></script>
+</body>
+</html>

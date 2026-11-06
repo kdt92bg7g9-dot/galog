@@ -1,0 +1,24 @@
+{
+  "reminders": 1,
+  "heldSummary": 1,
+  "suggestionApplied": 630000,
+  "draftUsesSuggestion": true,
+  "draftUsesVendor": true,
+  "draftUsesActualCondition": true,
+  "templatePersisted": 1,
+  "completedComposer": 1,
+  "reportActual": 2,
+  "reportDiff": 1,
+  "csvBytes": 204,
+  "captureRemoved": true,
+  "photoDownload": 1,
+  "cloudBackupPanel": 1,
+  "backup": {
+    "photos": 1,
+    "market": 3,
+    "templates": 1,
+    "schema": 2
+  },
+  "notLoggedInHandled": true,
+  "errors": []
+}
