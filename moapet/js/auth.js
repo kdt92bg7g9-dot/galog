@@ -265,6 +265,7 @@
     async joinByCode(code) {
       return await this.rest('/rest/v1/rpc/join_household_by_code', { method: 'POST', body: JSON.stringify({ _code: (code || '').trim().toUpperCase() }) });
     },
+    async ownerState() { return await this.rest('/rest/v1/rpc/household_owner_state', { method: 'POST', body: '{}' }); },
     async leaveHousehold() { return await this.rest('/rest/v1/rpc/leave_household', { method: 'POST', body: '{}' }); },
     async rotateCode() {
       const rows = await this.rest('/rest/v1/rpc/rotate_invite_code', { method: 'POST', body: '{}' });

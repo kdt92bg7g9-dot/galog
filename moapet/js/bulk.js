@@ -535,29 +535,39 @@ window.MOAPET_BULK = (function () {
   }
 
   /* ---------- 일괄 관리 화면 ---------- */
+  function ensureCss() {
+    if (window.__moapetBulkCss) return; window.__moapetBulkCss = 1;
+    const st = document.createElement('style');
+    st.textContent = [
+      '/* 일괄관리: 박스 배경을 페이지 배경과 통일 — 구분은 테두리·여백·타이포로 */',
+      '.bp-card{background:var(--paper,#E9EBE3)!important;box-shadow:none!important}',
+      '@media(max-width:480px){.bp-card{border-radius:10px}}'
+    ].join('');
+    document.head.appendChild(st);
+  }
   function view() {
-    ensurePets();
-    if (!S.pets.length || !(S.pet && (S.pet.name || '').trim())) return '<div class="page-head"><div><h1>일괄 관리</h1></div></div><div class="card"><div class="h-empty">먼저 반려동물 프로필을 만들어 주세요.</div><div style="margin-top:10px"><button class="btn btn-line btn-sm" data-act="route" data-v="profile">프로필로 가기</button></div></div>';
+    ensurePets(); ensureCss();
+    if (!S.pets.length || !(S.pet && (S.pet.name || '').trim())) return '<div class="page-head"><div><h1>일괄 관리</h1></div></div><div class="card bp-card"><div class="h-empty">먼저 반려동물 프로필을 만들어 주세요.</div><div style="margin-top:10px"><button class="btn btn-line btn-sm" data-act="route" data-v="profile">프로필로 가기</button></div></div>';
     const hist = (S.bulkHistory || []).map(h => {
       const c = h.counts || {};
       return '<div class="act-row"><div class="act-ic">일괄</div><div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600">' + esc(h.typeLabel) + ' · ' + esc(h.method || '') + '</div><div class="tiny" style="color:var(--ink-3)">' + esc(new Date(h.ts).toLocaleString()) + ' · ' + esc(h.file || '붙여넣기') + ' · 신규 ' + (c.ins || 0) + ' · 수정 ' + (c.upd || 0) + ' · 삭제 ' + (c.del || 0) + (c.skip ? ' · 제외 ' + c.skip : '') + '</div></div><button class="linkbtn" data-act="b-rollback" data-v="' + h.id + '" style="color:var(--signal)">되돌리기</button></div>';
     }).join('');
     return '<div class="page-head"><div><div class="eyebrow">Bulk data · ' + esc(S.pet.name || '') + '</div><h1>일괄 관리</h1></div></div>'
-      + '<div class="card"><div class="tiny" style="color:var(--ink-3);line-height:1.8">반려동물 프로필 · 산책 · 몸무게 · 대변 · 소변 · 소변 pH 검사 기록을 한 번에 등록하거나 수정합니다. 반영 대상 유형을 고르고, CSV 업로드 / 엑셀 내려받기·재업로드 / AI 붙여넣기 중 한 가지 방법을 사용하세요. 어떤 방법이든 미리보기에서 검증한 뒤 승인해야 반영되며, 기존 기록이 임의로 덮이거나 삭제되지 않습니다.</div></div>'
+      + '<div class="card bp-card"><div class="tiny" style="color:var(--ink-3);line-height:1.8">반려동물 프로필 · 산책 · 몸무게 · 대변 · 소변 · 소변 pH 검사 기록을 한 번에 등록하거나 수정합니다. 반영 대상 유형을 고르고, CSV 업로드 / 엑셀 내려받기·재업로드 / AI 붙여넣기 중 한 가지 방법을 사용하세요. 어떤 방법이든 미리보기에서 검증한 뒤 승인해야 반영되며, 기존 기록이 임의로 덮이거나 삭제되지 않습니다.</div></div>'
       + '<div class="sec-head"><h2>반영 대상 유형</h2><span class="rule"></span></div>'
-      + '<div class="card"><div class="field"><label>유형 선택</label><select class="select" id="bTypeSel">' + TYPE_ORDER.map(k => '<option value="' + k + '">' + TYPES[k].label + '</option>').join('') + '</select>'
+      + '<div class="card bp-card"><div class="field"><label>유형 선택</label><select class="select" id="bTypeSel">' + TYPE_ORDER.map(k => '<option value="' + k + '">' + TYPES[k].label + '</option>').join('') + '</select>'
       + '<div class="tiny muted" style="margin-top:6px">현재 선택: <b>' + esc(S.pet.name || '') + '</b> — 각 행의 강아지 열로 다른 강아지에 연결할 수 있고, 강아지별 기록은 섞이지 않습니다.</div></div></div>'
       + '<div class="sec-head"><h2>1 · CSV 파일 업로드</h2><span class="rule"></span></div>'
-      + '<div class="card"><div class="chip-wrap"><button class="chip" data-act="b-csv">CSV 파일 선택</button><button class="chip" data-act="b-tpl">빈 템플릿 내려받기 (CSV)</button></div><input type="file" accept=".csv,text/csv" id="bCsvFile" style="display:none"><div class="tiny muted" style="margin-top:8px">UTF-8(한글 포함) · 여러 행 한 번에 등록 · 날짜·숫자·선택값 자동 검증</div></div>'
+      + '<div class="card bp-card"><div class="chip-wrap"><button class="chip" data-act="b-csv">CSV 파일 선택</button><button class="chip" data-act="b-tpl">빈 템플릿 내려받기 (CSV)</button></div><input type="file" accept=".csv,text/csv" id="bCsvFile" style="display:none"><div class="tiny muted" style="margin-top:8px">UTF-8(한글 포함) · 여러 행 한 번에 등록 · 날짜·숫자·선택값 자동 검증</div></div>'
       + '<div class="sec-head"><h2>2 · 엑셀(XLSX) 다운로드 · 재업로드</h2><span class="rule"></span></div>'
-      + '<div class="card"><div class="chip-wrap"><button class="chip" data-act="b-dl-xlsx">현재 데이터 엑셀로 내려받기 (편집용)</button><button class="chip" data-act="b-dl-xlsx-all">전체 데이터 엑셀로 내려받기</button><button class="chip" data-act="b-xlsx">엑셀 파일 재업로드</button></div><input type="file" accept=".xlsx" id="bXlsxFile" style="display:none"><div class="tiny muted" style="margin-top:8px">파일 구성: 데이터 시트(기록) + 안내 시트 + 코드·선택값 시트 · ID로 기존 기록을 정확히 수정하며, ID 없는 행은 신규 등록됩니다. 행 삭제만으로는 기록이 지워지지 않습니다(삭제 열에 "예").</div></div>'
+      + '<div class="card bp-card"><div class="chip-wrap"><button class="chip" data-act="b-dl-xlsx">현재 데이터 엑셀로 내려받기 (편집용)</button><button class="chip" data-act="b-dl-xlsx-all">전체 데이터 엑셀로 내려받기</button><button class="chip" data-act="b-xlsx">엑셀 파일 재업로드</button></div><input type="file" accept=".xlsx" id="bXlsxFile" style="display:none"><div class="tiny muted" style="margin-top:8px">파일 구성: 데이터 시트(기록) + 안내 시트 + 코드·선택값 시트 · ID로 기존 기록을 정확히 수정하며, ID 없는 행은 신규 등록됩니다. 행 삭제만으로는 기록이 지워지지 않습니다(삭제 열에 "예").</div></div>'
       + '<div class="sec-head"><h2>3 · AI 데이터 붙여넣기</h2><span class="rule"></span></div>'
-      + '<div class="card"><div class="chip-wrap"><button class="chip" data-act="b-copy-prompt">AI 데이터 변환 지시문 복사</button></div>'
+      + '<div class="card bp-card"><div class="chip-wrap"><button class="chip" data-act="b-copy-prompt">AI 데이터 변환 지시문 복사</button></div>'
       + '<div class="field" style="margin-top:10px"><label>AI가 정리한 데이터 붙여넣기 (JSON · CSV · 탭 표)</label><textarea class="input" id="bPaste" rows="7" style="font-family:var(--mono);font-size:12px" placeholder=\'[{"강아지":"몽치","산책시작":"2026-11-01 07:30","시간(분)":35,"거리km":2.4,"몸무게kg":5.2}]\'></textarea></div>'
       + '<div style="margin-top:8px"><button class="btn btn-primary btn-sm" data-act="b-parse">데이터 검증 · 미리보기</button></div>'
       + '<div class="tiny muted" style="margin-top:8px">기존 엑셀·CSV·문서를 AI에 전달해 위 지시문과 함께 정리하면, 그 결과를 붙여넣어 미리보기 후 일괄 등록할 수 있습니다. 붙여넣는 것만으로 저장되지 않습니다.</div></div>'
       + '<div class="sec-head"><h2>처리 이력</h2><span class="rule"></span></div>'
-      + '<div class="card">' + (hist || '<div class="h-empty">아직 일괄 처리 이력이 없습니다.</div>') + '</div>';
+      + '<div class="card bp-card">' + (hist || '<div class="h-empty">아직 일괄 처리 이력이 없습니다.</div>') + '</div>';
   }
 
   /* ---------- 이벤트 ---------- */

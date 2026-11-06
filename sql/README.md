@@ -2,14 +2,17 @@
 
 Supabase 대시보드 → rnyfvhttbqkuaixotloc 프로젝트 → SQL Editor 에서:
 
-1. **간단한 방법**: `000-master-all-in-one.sql` 하나를 열어 전체 붙여넣기 → Run (여러 번 실행 안전)
-2. **개별 관리 방법**: 아래 순서로 각각 실행
-   - `livfolio-schema.sql` — 리브폴리오 (스키마 `livfolio`)
-   - `resume-archive-schema.sql` — 리쥬메 아카이브 (스키마 `resume_archive`, 공용 태그 `public.svc_users` 포함)
-   - `moapet-schema.sql` — 모아펫 (스키마 `moapet`)
-3. **스키마 노출 확인(필수)**: Project Settings → API → Exposed schemas 에
+1. **이 파일 하나만 실행**: `000-master-all-in-one.sql` 전체 붙여넣기 → Run
+   - livfolio / resume_archive / moapet 스키마 + 공용 public.svc_users
+     + 멤버십·서비스 접근(999) + 서비스별 RLS(920) + 함께 쓰기(950) 전부 포함.
+   - 여러 번 실행해도 안전(멱등): 테이블·인덱스·컬럼은 `if not exists`,
+     함수는 `create or replace`, 정책·트리거는 `drop ... if exists` 후 생성.
+2. **스키마 노출 확인(필수)**: Project Settings → API → Exposed schemas 에
    `public, livfolio, resume_archive, moapet` 이 모두 있는지 확인 (없으면 추가 후 Save).
    master 파일의 ALTER DATABASE 문이 자동으로 넣어주지만, 대시보드에서 확인하는 게 확실합니다.
-4. **(선택)** 통합 프로젝트 public 스키마에 예전 livfolio 데이터가 있으면 `900-migrate-existing-public-data.sql` 실행.
+3. **주의**: `900-migrate-existing-public-data.sql` 은 일회성 데이터 이행 파일입니다 —
+   이미 이행을 마친 프로젝트에서 다시 실행하면 livfolio 데이터를 구(public) 스냅샷으로
+   되돌리므로 절대 다시 실행하지 마세요. 나머지 개별 번호 파일(920/950/999)은
+   변경 이력 참고용이고 master 에 통합되어 있으므로 따로 실행하지 않습니다.
 
 각 서비스 코드는 자기 스키마로만 요청합니다(supabase-js `db.schema` 옵션 / REST `Accept-Profile` 헤더).

@@ -1659,6 +1659,25 @@ function addVisitTombstones(items) {
   S.deletedVisitKeys = [...new Set(S.deletedVisitKeys)].slice(-400);
 }
 
+function mergeShared(mine, owner) {
+  /* 함께 쓰기 — 주 보호자 스냅샷(owner)을 기준으로 내 기록(mine)을 id 기반 무손실 유니온 병합 */
+  const LISTS = ['logs', 'walks', 'acts', 'poops', 'pees', 'utests', 'vax', 'weights', 'waters', 'foods', 'scans', 'posts'];
+  const cp = (o) => JSON.parse(JSON.stringify(o || {}));
+  const next = cp(owner);
+  LISTS.forEach(k => {
+    const a = (owner[k] || []).slice(), b = (mine[k] || []);
+    const ids = new Set(a.filter(x => x && x.id).map(x => x.id));
+    next[k] = a.concat(b.filter(x => x && x.id && !ids.has(x.id)));
+  });
+  next.care = Object.assign({}, mine.care || {}, owner.care || {});
+  next.deletedVisitKeys = [...new Set((mine.deletedVisitKeys || []).concat(owner.deletedVisitKeys || []))];
+  next.deletedLogKeys = [...new Set((mine.deletedLogKeys || []).concat(owner.deletedLogKeys || []))];
+  next.prefs = Object.assign({}, mine.prefs || {}, owner.prefs || {});
+  next.pets = (owner.pets && owner.pets.length) ? cp(owner.pets) : (mine.pets && mine.pets.length ? cp(mine.pets) : []);
+  next.store = owner.store ? cp(owner.store) : (mine.store || {});
+  return next;
+}
+
 function visitsSorted() {
   return (S.visits || []).slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
 }
@@ -2793,6 +2812,19 @@ function startSession(acc) {
       render(); paintScan();
       if (msg) toast(msg);
     };
+    const adoptOwner = () => {
+      if (!Auth.ownerState) return;
+      Auth.ownerState().then(os => {
+        const p = os && os.payload;
+        if (!(p && p.pet && String(p.pet.name || '').trim())) return;
+        const ownHasPet = !!(S.pet && String(S.pet.name || '').trim());
+        const oTs = os.updated_at ? Date.parse(os.updated_at) : 0;
+        const myTs = S.lastSavedAt || 0;
+        if (ownHasPet && oTs && myTs && myTs >= oTs - 500) return;
+        const merged = mergeShared(ownHasPet ? S : emptyState(), p);
+        adopt(merged, Math.max(oTs, myTs) || Date.now(), ownHasPet ? '연결된 보호자의 최신 기록을 반영했습니다' : '연결된 보호자의 반려동물 기록을 불러왔습니다');
+      }).catch(() => {});
+    };
     const goOut = () => {
       try { Cloud.stopWatch(); } catch (e) {}
       S.activeSession = null; S.dirty = false;
@@ -2812,6 +2844,7 @@ function startSession(acc) {
       } else if (needOnboard) {
         showOnboarding();
       }
+      adoptOwner();
       /* 이 기기를 '현재 활성 기기'로 등록 → 다른 기기는 다음 확인 때 로그아웃됩니다 */
       S.activeSession = { d: MOAPET_DEVICE, at: Date.now() };
       S.dirty = true;
@@ -4019,6 +4052,17 @@ document.addEventListener('click', (e) => {
         S.members.push({ id: uid(), name: nm, role: '공동 보호자', code, avatar: nm.slice(0, 1), joined: new Date().toISOString().slice(0, 10) });
         save(); render();
         toast(nm + '님과 연결되었습니다');
+        if (!S.pet || !String(S.pet.name || '').trim()) {
+          if (Auth.ownerState) Auth.ownerState().then(os => {
+            const p = os && os.payload;
+            if (!(p && p.pet && String(p.pet.name || '').trim())) return;
+            const next = mergeShared(S, p);
+            next.accountId = S.accountId; next.user = S.user; next.invite = S.invite; next.members = S.members;
+            next.onboarded = true; next.lastSavedAt = Date.now();
+            S = next; ensureState(); save(); render();
+            toast('연결된 보호자의 반려동물 기록을 불러왔습니다');
+          }).catch(() => {});
+        }
       }).catch(err => {
         toast(humanError(err.message));
         if (btn) { btn.disabled = false; btn.textContent = '연결'; }

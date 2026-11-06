@@ -172,7 +172,13 @@ window.MOAPET_INTAKE = (function () {
       '.mi-bars .mb span{font-size:9.5px;color:var(--ink-3);white-space:nowrap}',
       '.mi-bars .mb b{font-size:10px;color:var(--ink-2);font-weight:600}',
       '.mi-goal{border-top:1px dashed var(--line);position:relative}',
-      '.mi-list .act-row{align-items:center}'
+      '.mi-list .act-row{align-items:center;padding:11px 16px;gap:10px;border-bottom:1px solid var(--line,#DEE3DC)}',
+      '.mi-list .act-row:last-child{border-bottom:0}',
+      '.mi-list .act-row>div{min-width:0}',
+      '.mi-list .act-row .tiny{margin-top:2px;line-height:1.55}',
+      '.mi-list .linkbtn{padding:7px 8px;flex:none}',
+      '.mi-list .act-ic{flex:none}',
+      '@media(max-width:480px){.mi-list .act-row{padding:10px 12px}}'
     ].join('');
     document.head.appendChild(st);
   }
@@ -269,7 +275,7 @@ window.MOAPET_INTAKE = (function () {
       '<div class="sec-head"><h2>최근 30일</h2><span class="rule"></span></div><div class="card">' + bars(wd, 30, 'ml', t.goal) + '</div>' +
       '<div class="sec-head"><h2>기록 목록</h2><span class="rule"></span></div>' +
       '<div class="card mi-list">' + (Object.keys(groups).length ?
-        Object.keys(groups).map((k) => '<div style="padding:10px 18px;border-bottom:1px solid var(--line)"><div class="tiny" style="font-weight:700;color:var(--ink-2)">' + esc(k) + ' · 합계 ' + groups[k].reduce((s2, r) => s2 + (Number(r.ml) || 0), 0) + 'ml</div>' +
+        Object.keys(groups).map((k) => '<div style="padding:8px 16px 2px;border-bottom:1px solid var(--line)"><div class="tiny" style="font-weight:700;color:var(--ink-2)">' + esc(k) + ' · 합계 ' + groups[k].reduce((s2, r) => s2 + (Number(r.ml) || 0), 0) + 'ml</div>' +
           groups[k].map((w) => '<div class="act-row"><div class="act-ic">물</div><div style="flex:1"><div style="font-size:13px;font-weight:600">' + (w.ml || 0) + 'ml · ' + esc(w.method || '물그릇') + '</div><div class="tiny" style="color:var(--ink-3)">' + esc(hhmm(new Date(w.ts))) + (w.memo ? ' · ' + esc(w.memo) : '') + '</div></div><button class="linkbtn" data-iact="w-edit" data-v="' + w.id + '">수정</button><button class="linkbtn" data-iact="w-del" data-v="' + w.id + '">삭제</button></div>').join('') + '</div>').join('')
         : '<div class="empty" style="padding:22px"><p>아직 음수량 기록이 없습니다.</p></div>') + '</div>' +
       '<div class="sec-head"><h2>분석 · 참고 안내</h2><span class="rule"></span></div>' +
@@ -307,7 +313,7 @@ window.MOAPET_INTAKE = (function () {
       '<div class="card mi-list">' + (linked.length ? linked.map((l) =>
         '<div class="act-row"><div class="act-ic">kcal</div><div style="flex:1"><div style="font-size:13px;font-weight:600">' + esc(l.name) + ' · ' + Math.round(l.kcal) + 'kcal</div><div class="tiny" style="color:var(--ink-3)">' + esc(fmtLong(l.ts)) + ' ' + esc(hhmm(new Date(l.ts))) + ' · ' + (l.grams || l.amount || '?') + 'g × ' + (l.perG || '?') + 'kcal/g (당시 기준 보존)</div></div><button class="linkbtn" data-iact="l-detach" data-v="' + l.id + '">연결 해제</button></div>').join('')
         : '<div class="empty" style="padding:22px"><p>칼로리가 계산된 급여 기록이 없습니다.</p></div>') +
-        (unlinked.length ? '<div style="padding:10px 18px;border-top:1px solid var(--line)"><div class="tiny" style="margin-bottom:6px;color:var(--ink-3)">사료 카탈로그와 연결되지 않은 최근 급여 기록 — 계산 기준(g당 칼로리)이 없으면 자동 계산하지 않습니다.</div>' +
+        (unlinked.length ? '<div style="padding:8px 16px 2px;border-top:1px solid var(--line)"><div class="tiny" style="margin-bottom:6px;color:var(--ink-3)">사료 카탈로그와 연결되지 않은 최근 급여 기록 — 계산 기준(g당 칼로리)이 없으면 자동 계산하지 않습니다.</div>' +
           unlinked.map((l) => '<div class="act-row"><div class="act-ic">?</div><div style="flex:1"><div style="font-size:13px;font-weight:600">' + esc(l.name) + '</div><div class="tiny" style="color:var(--ink-3)">' + esc(fmtLong(l.ts)) + ' · ' + l.amount + 'g</div></div><button class="linkbtn" data-iact="l-attach" data-v="' + l.id + '">사료 연결</button></div>').join('') + '</div>' : '') + '</div>' +
       '<div class="sec-head"><h2>사료 카탈로그</h2><span class="rule"></span><span class="side"><button class="linkbtn" data-iact="f-add">＋ 추가</button></span></div>' +
       '<div class="card mi-list">' + (foods().length ? foods().map((f) =>
