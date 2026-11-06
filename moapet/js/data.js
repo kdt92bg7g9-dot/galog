@@ -59,7 +59,7 @@ const SPECIES = {
       { k: 'play', label: '놀이 10분', hint: '활동량' },
       { k: 'groom', label: '그루밍·털 상태', hint: '헤어볼' }
     ],
-    careNote: '고양이는 물 섭취가 적어 습식 비중을 함께 보세요.'
+    careNote: '고양이는 물 섭취가 적어 습식 비중을 함께 확인해 주세요.'
   },
   bird: {
     label: '조류', en: 'BIRD',
@@ -107,7 +107,7 @@ const SPECIES = {
       { k: 'feed', label: '급여 후 소화 확인', hint: '48시간' },
       { k: 'clean', label: '사육장 청소', hint: '주 1회' }
     ],
-    careNote: '종마다 적정 온도가 달라 반드시 종별 기준을 확인하세요.'
+    careNote: '종마다 적정 온도가 달라 반드시 종별 기준을 확인해 주세요.'
   },
   fish: {
     label: '물고기', en: 'FISH',

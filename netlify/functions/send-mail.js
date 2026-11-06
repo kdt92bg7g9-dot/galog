@@ -45,17 +45,17 @@ function buildMail(kind, p) {
   const item = String(p.item_title || "").trim();
   if (kind === "receipt") {
     return {
-      subject: "[RÉSUMÉ ARCHIVE] 추가 정보 요청이 접수되었습니다 · " + (item || "이력석 항목"),
+      subject: "[RÉSUMÉ ARCHIVE] 추가 정보 요청이 접수되었습니다 · " + (item || "이력서 항목"),
       html: html(
         "추가 정보 요청 접수 (Request Received)",
-        "<p><b>" + esc(item || "이력석 항목") + "</b> 항목에 대한 추가 정보 요청이 정상적으로 접수되었습니다.</p>" +
+        "<p><b>" + esc(item || "이력서 항목") + "</b> 항목에 대한 추가 정보 요청이 정상적으로 접수되었습니다.</p>" +
         "<p>관리자가 확인 후 보완이 완료되면 다시 안내 메일을 보내드립니다.</p>"
       )
     };
   }
   if (kind === "admin") {
     return {
-      subject: "[RÉSUMÉ ARCHIVE] 추가 정보 요청이 도착했습니다 · " + (item || "이력석 항목"),
+      subject: "[RÉSUMÉ ARCHIVE] 추가 정보 요청이 도착했습니다 · " + (item || "이력서 항목"),
       html: html(
         "추가 정보 요청 (Request Additional Information)",
         "<p><b>" + esc(item || "이력석 항목") + "</b> 항목에 대해 열림자가 추가 정보를 요청했습니다.</p>" +

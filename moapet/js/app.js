@@ -132,12 +132,12 @@ function addPet(name, species) {
   S.activePetId = id; S.pet = pet;
   PET_KEYS.forEach(k => { S[k] = (k === 'care' ? {} : []); });
   S.route = 'profile'; S.onboarded = true;
-  render(); paintScan(); toast(name + ' 프로필을 만들었습니다');
+  render(); paintScan(); toast(name + ' 프로필이 생성되었습니다');
 }
 function petPicker() {
   ensurePets();
   openModal('<div class="pp">' +
-    '<div class="pp-head"><div class="eyebrow">Profiles</div><h2>누구의 기록을 볼까요?</h2>' +
+    '<div class="pp-head"><div class="eyebrow">Profiles</div><h2>프로필 선택</h2>' +
     '<p>프로필마다 기록·알러지·접종이 따로 쌓입니다.</p></div>' +
     '<div class="pp-grid">' +
     S.pets.map(p =>
@@ -153,7 +153,7 @@ function petPicker() {
   '</div>', true);
 }
 function petAddForm() {
-  openModal('<div class="pp-head"><div class="eyebrow">New profile</div><h2>새 반려동물</h2><p>이름과 종류만 정하면 바로 시작할 수 있어요.</p></div>' +
+  openModal('<div class="pp-head"><div class="eyebrow">New profile</div><h2>새 반려동물</h2><p>이름과 종류만 정하면 바로 시작할 수 있습니다.</p></div>' +
     '<div class="field"><label>이름</label><input class="input" id="npName" placeholder="예: 모아" maxlength="24"></div>' +
     '<div class="field" style="margin-top:12px"><label>종류</label><select class="select" id="npSpecies">' +
       rankByPop('species', Object.keys(SPECIES)).map(k => '<option value="' + k + '">' + SPECIES[k].label + '</option>').join('') +
@@ -175,7 +175,7 @@ let _syncToastAt = 0;
 function syncOkToast() {
   if (Date.now() - _syncToastAt < 2500) return;
   _syncToastAt = Date.now();
-  toast('실시간 저장됨');
+  toast('실시간으로 저장되었습니다');
 }
 function syncFailBanner(msg) {
   let el = $('#syncFail');
@@ -188,8 +188,8 @@ function syncFailBanner(msg) {
   el.innerHTML = '<div class="sf-txt"><b>실시간 저장에 실패했습니다</b>' +
     '<span>지금까지 입력한 내용을 파일로 내려받아 두세요. 연결이 복구되면 자동으로 다시 저장됩니다.</span>' +
     (msg ? '<i>' + esc(String(msg)) + '</i>' : '') + '</div>' +
-    '<button class="btn btn-sm sf-btn" data-act="sync-download">JSON 다운로드</button>' +
-        '<button class="btn btn-sm sf-btn" data-act="sync-upload" style="margin-left:8px">JSON 불러오기</button>';
+    '<button class="btn btn-sm sf-btn" data-act="sync-download">백업 파일 내려받기</button>' +
+        '<button class="btn btn-sm sf-btn" data-act="sync-upload" style="margin-left:8px">백업 파일 불러오기</button>';
   el.classList.add('on');
   clearTimeout(el._t);
   el._t = setTimeout(() => el.classList.remove('on'), 15000);
@@ -205,7 +205,7 @@ function importBackupJSON(file) {
         const obj = JSON.parse(String(rd.result || ''));
         const keys = Object.keys(obj || {});
         if (!obj || typeof obj !== 'object' || Array.isArray(obj) || keys.length < 2) {
-          toast('올바른 모아펫 백업 파일이 아닙니다'); return;
+          toast('올바른 모아펫 백업 파일이 아닙니다.'); return;
         }
         if (!confirm('불러온 내용으로 현재 기록을 덮어씁니다. 계속할까요?')) return;
         const keep = { accountId: S.accountId, user: S.user };
@@ -227,7 +227,7 @@ function importBackupJSON(file) {
     document.body.appendChild(a); a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1200);
     toast('백업 파일을 내려받았습니다');
-  } catch (e) { toast('다운로드에 실패했습니다'); }
+  } catch (e) { toast('백업 파일을 내려받지 못했습니다'); }
 }
 window.addEventListener('moapet:sync', function (e) {
   const d = (e && e.detail) || {};
@@ -330,7 +330,7 @@ function render() {
   save();
   } catch (err) {
     const v = $('#view');
-    if (v) v.innerHTML = '<div class="card card-pad" style="margin:20px 0"><h2 style="margin-bottom:8px">화면을 그리지 못했습니다</h2><p class="tiny muted">' + esc(err && err.message ? err.message : String(err)) + '</p><button class="btn btn-primary btn-sm" style="margin-top:12px" data-act="reset-soft">화면 새로고침</button></div>';
+    if (v) v.innerHTML = '<div class="card card-pad" style="margin:20px 0"><h2 style="margin-bottom:8px">화면을 불러오지 못했습니다</h2><p class="tiny muted">' + esc(err && err.message ? err.message : String(err)) + '</p><button class="btn btn-primary btn-sm" style="margin-top:12px" data-act="reset-soft">화면 새로고침</button></div>';
     try { console.error(err); } catch (e) {}
   }
 }
@@ -366,7 +366,7 @@ function heroHeadline() {
   if (ex.length) {
     const names = ex.slice(0, 4).map(e => `<button class="hl sig hl-btn" data-act="scan-focus" data-v="${esc(e.name)}">${esc(e.name)}</button> ${e.n}회`).join(', ')
       + (ex.length > 4 ? ` 외 ${ex.length - 4}종` : '');
-    return `${name}는 오늘 ${names} 검출됐어요.`;
+    return `${name}는 오늘 ${names} 검출되었습니다.`;
   }
   return `${name}의 오늘 ${today.length}끼, 등록된 알러지 성분은 <span class="hl">없음</span>입니다.`;
 }
@@ -439,7 +439,7 @@ function viewToday() {
   (S.vax || []).forEach(v => {
     const h = (Date.now() - dparse(v.date).getTime()) / 36e5;
     if (h >= 0 && h < 48 && !out.some(o => o.title.indexOf(v.name) >= 0)) {
-      out.push({ t: 'a', title: `오늘 ${v.name} 접종`, body: '접종 후 24시간은 격한 산책과 목욕을 피하고, 평소 사료를 80% 정도로 나눠 급여하세요.', route: 'health' });
+      out.push({ t: 'a', title: `오늘 ${v.name} 접종`, body: '접종 후 24시간은 격한 산책과 목욕을 피하고, 평소 사료량의 80% 정도로 나누어 급여해 주세요.', route: 'health' });
     }
   });
   const ws = (S.weights || []).slice().sort((a, b) => dparse(b.date) - dparse(a.date));
@@ -472,12 +472,12 @@ function viewToday() {
         ${nx ? `<span class="tag ${nx.st.state === 'overdue' ? 'r' : 'g'}">${esc(nx.v.name)} ${nx.st.state === 'overdue' ? '지연' : 'D-' + nx.st.days}</span>` : ''}
       </div>
       <p class="lede">${risky.length
-        ? (() => { const ex = exposedList(today); const nm = ex.map(e => esc(e.name)).join(', ') || '위험 성분'; return `오늘 기록에서 <b>${nm}</b>이(가) 확인됐습니다. 48시간 동안 피부·배변을 관찰하세요.`; })()
+        ? (() => { const ex = exposedList(today); const nm = ex.map(e => esc(e.name)).join(', ') || '위험 성분'; return `오늘 기록에서 <b>${nm}</b>이(가) 확인되었습니다. 48시간 동안 피부·배변을 관찰해 주세요.`; })()
         : (() => {
             const ex2 = exposedList(today);
             if (ex2.length) {
               const nm = ex2.slice(0, 5).map(e => `<b>${esc(e.name)} ${e.n}회</b>`).join(', ');
-              return `오늘 기록에서 ${nm}가 검출됐습니다. 위험도는 낮게 계산됐지만 48시간 동안 피부·배변을 관찰하세요.`;
+              return `오늘 기록에서 ${nm}가 검출되었습니다. 위험도는 낮게 계산되었지만 48시간 동안 피부·배변을 관찰해 주세요.`;
             }
             return `오늘 기록된 ${today.length}건 모두 등록된 알러지 성분과 일치하지 않습니다. 급여 후 2시간 안에 가려움이나 구토가 있으면 바로 기록해 주세요.`;
           })()}</p>
@@ -516,7 +516,7 @@ function viewToday() {
       <div class="sec-head"><h2>오늘의 급여</h2><span class="rule"></span><span class="side"><b>${today.length}</b>건</span></div>
       <div class="card">
         ${today.length ? `<div class="ledger">${today.map(l => ledRow(l)).join('')}</div>` : `
-          <div class="empty"><div class="ic">＋</div><p>아직 오늘 기록이 없습니다.<br>먹인 것을 그때그때 남기면 알러지 패턴이 보입니다.</p>
+          <div class="empty"><div class="ic">＋</div><p>아직 오늘 기록이 없습니다.<br>급여 기록을 그때그때 남기면 알러지 패턴이 보입니다.</p>
             <button class="btn btn-primary btn-sm" style="margin-top:12px" data-act="quick-add">한 끼 기록</button></div>`}
         ${today.length ? `<div style="padding:10px 20px;border-top:1px solid var(--line)"><button class="linkbtn" data-act="quick-add">＋ 급여 추가</button></div>` : ''}
       </div>
@@ -633,7 +633,7 @@ function viewLog() {
 
   <div class="card card-pad" style="padding:16px 18px 14px;margin-bottom:16px">
     <div class="row" style="gap:8px">
-      <input class="input" id="quickInput" placeholder="무엇을 먹였나요? Enter로 바로 기록" style="height:42px">
+      <input class="input" id="quickInput" placeholder="급여 항목 입력 · Enter로 바로 기록" style="height:42px">
       <button class="btn btn-primary" style="height:42px" data-act="quick-save">기록</button>
     </div>
     <div class="quick-chips" style="margin-top:10px">
@@ -697,7 +697,7 @@ function logSheet(preset) {
     <input type="hidden" id="ql-edit" value="${edit ? edit.id : ''}">
     <input type="hidden" id="ql-type-val" value="${esc(sheetType)}">
     <div class="field">
-      <label>무엇을 먹였나요</label>
+      <label>급여 항목</label>
       <input class="input" id="ql-name" placeholder="예: 하이포알러제닉 독" value="${esc(nm)}" autocomplete="off">
     </div>
     <div class="field" style="margin-top:12px">
@@ -755,19 +755,19 @@ function logSheet(preset) {
 
 function humanError(m) {
   const s = String(m || '');
-  if (/invalid_code/.test(s)) return '존재하지 않는 코드입니다';
-  if (/own_code/.test(s)) return '내 계정 코드입니다';
-  if (/no_pet/.test(s)) return '상대 계정에 반려동물이 없습니다';
-  if (/not_authenticated/.test(s)) return '로그인이 만료되었습니다';
-  if (/Failed to fetch|NetworkError/.test(s)) return '서버에 연결하지 못했습니다';
-  return '연결에 실패했습니다';
+  if (/invalid_code/.test(s)) return '존재하지 않는 코드입니다.';
+  if (/own_code/.test(s)) return '내 계정 코드입니다.';
+  if (/no_pet/.test(s)) return '상대 계정에 등록된 반려동물이 없습니다.';
+  if (/not_authenticated/.test(s)) return '로그인이 만료되었습니다. 다시 로그인해 주세요.';
+  if (/Failed to fetch|NetworkError/.test(s)) return '연결에 문제가 있습니다. 네트워크 상태를 확인해 주세요.';
+  return '요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.';
 }
 
 function dtLocal(d){const p=function(n){return String(n).padStart(2,'0')};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes());}
 
 function saveLogFromSheet() {
   const name = ($('#ql-name').value || '').trim();
-  if (!name) { toast('무엇을 먹였는지 먼저 적어주세요'); $('#ql-name').focus(); return; }
+  if (!name) { toast('급여 항목을 먼저 입력해 주세요'); $('#ql-name').focus(); return; }
   const type = $('#ql-type-val').value || '사료';
   const amount = Number($('#ql-amt').value) || 0;
   const unit = $('#ql-unit').value;
@@ -889,14 +889,14 @@ function viewScan() {
             <li><i>3</i><span>나온 답변을 <b>성분표 칸에 붙여넣고</b> 분석합니다.</span></li>
           </ol>
           <div class="sg-prompt">
-            <textarea id="scanAiPrompt" readonly rows="3">첨부한 사료 봉투 사진에서 원재료명만 순서대로 뽑아줘.
-설명, 인사말, 번호 없이 쉼표로 구분한 한 줄로만 출력해.
+            <textarea id="scanAiPrompt" readonly rows="3">첨부한 사료 봉투 사진에서 원재료명만 순서대로 뽑아 주세요.
+설명, 인사말, 번호 없이 쉼표로 구분한 한 줄로만 출력해 주세요.
 예: 닭고기, 옥수수, 밀, 대두박, 닭지방, 비타민E</textarea>
             <button class="btn btn-line btn-sm" data-act="copy-scan-prompt">문구 복사</button>
           </div>
         </div>
         <div class="paste-box">
-          <textarea class="textarea" id="ingText" spellcheck="false" placeholder="사료 봉투의 원료명을 그대로 붙여넣으세요. 쉼표·줄바꿈 모두 인식합니다.">${esc(scanText)}</textarea>
+          <textarea class="textarea" id="ingText" spellcheck="false" placeholder="사료 봉투 원재료명 입력 · 쉼표·줄바꿈 모두 인식">${esc(scanText)}</textarea>
           <div class="paste-foot">
             <span class="mono" id="ingCount">${scanText.length}자</span>
             <span class="mono" style="color:var(--line-2)">|</span>
@@ -939,7 +939,7 @@ function viewScan() {
       </div>
       <div class="alert a" style="margin-top:12px">
         <span class="ai">!</span>
-        <div>이 결과는 <b>참고용 추정치</b>입니다. 진단과 처방은 수의사와 상담하세요.</div>
+        <div>이 결과는 <b>참고용 추정치</b>입니다. 진단과 처방은 수의사와 상담해 주세요.</div>
       </div>
     </div>
   </div>`;
@@ -1032,7 +1032,7 @@ function scanResultHTML(res, text) {
 
     <div style="padding:14px 22px;border-top:1px solid var(--line);background:#FAFBF7;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
       <button class="btn btn-primary btn-sm" data-act="use-scan">이 성분표로 급여 기록</button>
-      <button class="btn btn-line btn-sm" data-act="scan-advice">집사들에게 물어보기</button>
+      <button class="btn btn-line btn-sm" data-act="scan-advice">커뮤니티에 물어보기</button>
       <span class="tiny muted" style="margin-left:auto">${new Date().toLocaleDateString('ko-KR')} 분석</span>
     </div>
   </div>`;
@@ -1050,7 +1050,7 @@ function runScan(text, silent) {
   S.scans.push({ ts: new Date().toISOString(), pct: res.pct, hits: res.hits.length, title: res.hits.length ? res.hits[0].label + ' 외 ' + (res.hits.length - 1) + '개' : '일치 없음' });
   S.scans = S.scans.slice(-8);
   save(); renderRail();
-  if (!silent) toast(res.pct >= 40 ? `위험도 ${res.pct}% · 급여를 피하세요` : `분석 완료 · 위험도 ${res.pct}%`, res.pct >= 40 ? 'sig' : '');
+  if (!silent) toast(res.pct >= 40 ? `위험도 ${res.pct}% · 급여를 피해 주세요` : `분석 완료 · 위험도 ${res.pct}%`, res.pct >= 40 ? 'sig' : '');
 }
 
 /* =========================================================
@@ -1122,7 +1122,7 @@ function viewCommunity() {
   <div class="page-head">
     <div>
       <div class="eyebrow">Community · ${S.posts.length} threads</div>
-      <h1>같은 알러지를 겪는 집사들의 기록.</h1>
+      <h1>같은 알러지를 겪는 보호자들의 기록.</h1>
       <p class="ph-sub">내 기록을 그대로 올리면, 답변자는 같은 양식에 숫자를 넣어 개선안을 제안합니다.</p>
     </div>
   </div>
@@ -1130,7 +1130,7 @@ function viewCommunity() {
   <div class="card" style="padding:16px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;border-color:#CFE3D6;background:linear-gradient(180deg,#FBFDFA,#F4F8F4)">
     <div style="flex:1;min-width:220px">
       <div class="row" style="gap:6px"><span class="tag g">내 기록</span><span class="tiny muted">최근 7일 자동 요약</span></div>
-      <div style="font-size:13.5px;font-weight:600;margin-top:6px;letter-spacing:-.02em">내 일지로 조언을 요청해 보세요</div>
+      <div style="font-size:13.5px;font-weight:600;margin-top:6px;letter-spacing:-.02em">내 일지로 조언을 요청할 수 있습니다</div>
       <div class="tiny" style="color:var(--ink-3);margin-top:2px">급여 ${snap.mealsPerDay}회/일 · 간식 ${snap.treatPct}% · 알러지 노출 ${snap.exposureWeek}회/주</div>
     </div>
     <button class="btn btn-primary btn-sm" data-act="ask-advice">기록으로 질문 만들기</button>
@@ -1189,7 +1189,7 @@ function accountDeleteModal() {
       <button class="icon-btn x" data-act="close-modal">✕</button></div>
     <div class="m-body">
       <div class="alert r" style="margin:0"><span class="ai">!</span><div>계정과 함께 <b>급여·산책·접종·알러지·커뮤니티 글</b>이 모두 삭제됩니다. 함께 쓰기로 연결된 보호자에게서도 기록이 빠집니다.</div></div>
-      <div class="field" style="margin-top:14px"><label>확인을 위해 <b>탈퇴</b>를 입력하세요</label>
+      <div class="field" style="margin-top:14px"><label>확인을 위해 <b>탈퇴</b>를 입력해 주세요</label>
         <input class="input" id="acctDelWord" placeholder="탈퇴" autocomplete="off"></div>
     </div>
     <div class="m-foot"><button class="btn btn-line" data-act="close-modal">취소</button>
@@ -1255,7 +1255,7 @@ function openPostModal(id) {
             <div class="ph">제안 플랜 · 기존 → 변경</div>
             <div class="pb">${diffTable(a.plan, p.snapshot)}</div>
           </div>` : ''}
-        </div>`).join('') : `<div class="tiny muted" style="padding:14px 0">아직 답변이 없습니다. 첫 번째 제안을 남겨 보세요.</div>`}
+        </div>`).join('') : `<div class="tiny muted" style="padding:14px 0">아직 답변이 없습니다. 첫 번째 제안을 남겨 주세요.</div>`}
 
       <div style="margin-top:18px">
         <div class="row" style="justify-content:space-between;margin-bottom:8px">
@@ -1280,7 +1280,7 @@ function openPostModal(id) {
             <div id="planPreview">${diffTable(p.snapshot, p.snapshot)}</div>
           </div>
         </div>
-        <textarea class="textarea" id="ansText" placeholder="왜 이렇게 바꾸는 게 좋은지 적어주세요. (예: 8주 단백질 고정 후 재도전)" style="margin-top:10px;min-height:78px;font-size:13px"></textarea>
+        <textarea class="textarea" id="ansText" placeholder="답변 입력 · (예: 8주 단백질 고정 후 재도전)" style="margin-top:10px;min-height:78px;font-size:13px"></textarea>
         <div class="row" style="margin-top:10px;gap:8px">
           <button class="btn btn-primary btn-sm" data-act="submit-answer" data-id="${p.id}">답변 등록</button>
           <button class="btn btn-line btn-sm" data-act="like-post" data-id="${p.id}">♡ ${p.likes}</button>${p.mine ? `<button class="btn btn-line btn-sm" data-act="post-edit" data-id="${p.id}">수정</button><button class="btn btn-line btn-sm" data-act="post-del" data-id="${p.id}" style="color:#B4483A;border-color:#E3BDB6">삭제</button>` : ''}
@@ -1453,7 +1453,7 @@ function allergyBulkModal() {
 function applyAllergyBulk() {
   const txt = $('#bulkAllergy') ? $('#bulkAllergy').value : '';
   const rows = parseAllergyText(txt);
-  if (!rows.length) { toast('인식된 항목이 없습니다. 이름과 수치를 한 줄로 적어 주세요'); return; }
+  if (!rows.length) { toast('인식된 항목이 없습니다. 이름과 수치를 한 줄에 하나씩 입력해 주세요'); return; }
   syncProfileForm();
   S.pet.allergies = S.pet.allergies || [];
   S.pet.custom = S.pet.custom || [];
@@ -1564,7 +1564,7 @@ function visitInsightCard() {
       <div class="vi-note">${v.daysSince !== null && v.daysSince <= 30
         ? `최근 ${v.daysSince}일 안에 진료를 받았습니다. 처방 후 경과를 기록해 두면 다음 진료에 도움이 됩니다.`
         : v.gap && v.daysSince > v.gap * 1.5
-          ? `평균 내원 간격(${v.gap}일)보다 ${Math.round(v.daysSince - v.gap)}일 지났습니다. 정기 검진 시기를 확인해 보세요.`
+          ? `평균 내원 간격(${v.gap}일)보다 ${Math.round(v.daysSince - v.gap)}일 지났습니다. 정기 검진 시기를 확인해 주세요.`
           : `기록된 진료 패턴이 안정적입니다. 다음 내원 시 사유와 처방을 남겨 주세요.`}</div>
     </div>
   </div>`;
@@ -1974,8 +1974,8 @@ function viewProfile() {
         <div class="kv"><span class="k">성분 분석</span><span class="v">${S.scans.length}건</span></div>
         <div class="kv"><span class="k">커뮤니티 글</span><span class="v">${S.posts.length}건</span></div>
         <div style="display:flex;flex-direction:column;gap:6px;margin-top:12px">
-          <button class="btn btn-line btn-sm btn-block" data-act="export">JSON으로 내보내기</button>
-        <button class="btn btn-line btn-sm btn-block" data-act="sync-upload" style="margin-top:8px">JSON 불러오기 (덮어쓰기)</button>
+          <button class="btn btn-line btn-sm btn-block" data-act="export">백업 파일로 내보내기</button>
+        <button class="btn btn-line btn-sm btn-block" data-act="sync-upload" style="margin-top:8px">백업 파일 불러오기 (덮어쓰기)</button>
           <button class="btn btn-line btn-sm btn-block" data-act="replay-onboarding">가입 화면 다시 보기</button>
           <div style="padding:14px 0;border-bottom:1px solid var(--line)">
           <div class="eyebrow">Account</div>
@@ -2031,7 +2031,7 @@ function renderOnb() {
     body = `
       <div class="field"><label>아이 이름</label>
         <input class="input" id="onbName" value="${esc(d.name)}" placeholder="예: 몽치" autocomplete="off"></div>
-      <div class="field" style="margin-top:18px"><label>어떤 아이인가요?</label>
+      <div class="field" style="margin-top:18px"><label>종류</label>
         <div class="species-grid" style="margin-top:4px">
           ${rankByPop('species', Object.keys(SPECIES)).map(k => `
             <button class="sp ${d.species === k ? 'on' : ''}" data-act="onb-species" data-v="${k}">
@@ -2059,7 +2059,7 @@ function renderOnb() {
   } else {
     body = `
       <div class="field">
-        <label>알러지가 있나요? <span style="font-weight:400;color:var(--ink-3);font-size:11px">여러 개 선택 가능 · 나중에 언제든 수정</span></label>
+        <label>알러지 <span style="font-weight:400;color:var(--ink-3);font-size:11px">여러 개 선택 가능 · 나중에 언제든 수정</span></label>
         <div class="chip-wrap" style="margin-top:6px">
           ${members.map(m => `<button class="chip sig ${d.allergies.includes(m) ? 'on' : ''}" data-act="onb-allergy" data-v="${esc(m)}">${esc(m)}</button>`).join('')}
         </div>
@@ -2195,7 +2195,7 @@ document.addEventListener('click', (e) => {
       S.activePetId = S.pets[0].id; S.pet = S.pets[0];
       const b = S.store[S.activePetId] || {};
       PET_KEYS.forEach(k => { S[k] = b[k] !== undefined ? b[k] : (k === 'care' ? {} : []); });
-      S.route = 'today'; closeModal(); render(); toast('프로필을 삭제했습니다'); break;
+      S.route = 'today'; closeModal(); render(); toast('프로필이 삭제되었습니다'); break;
     }
     case 'reset-soft': location.reload(); break;
     case 'scan-shortcut': S.route = 'scan'; render(); paintScan(); break;
@@ -2207,7 +2207,7 @@ document.addEventListener('click', (e) => {
         }
     case 'copy-scan-prompt': {
       const t = $('#scanAiPrompt');
-      if (t && navigator.clipboard) navigator.clipboard.writeText(t.value).then(() => toast('요청 문구를 복사했습니다'), () => toast('복사에 실패했습니다'));
+      if (t && navigator.clipboard) navigator.clipboard.writeText(t.value).then(() => toast('요청 문구가 복사되었습니다'), () => toast('복사하지 못했습니다'));
       else toast('문구를 직접 선택해 복사해 주세요');
       break;
     }
@@ -2256,7 +2256,7 @@ document.addEventListener('click', (e) => {
     case 'quick-save': {
       const inp = $('#quickInput');
       const name = inp ? inp.value.trim() : '';
-      if (!name) { toast('먹인 것을 먼저 적어주세요'); if (inp) inp.focus(); break; }
+      if (!name) { toast('급여 항목을 먼저 입력해 주세요'); if (inp) inp.focus(); break; }
       const last = S.logs.slice().sort((a, b) => new Date(b.ts) - new Date(a.ts))[0];
       quickSave(name, last ? last.type : '사료', last ? last.amount : 40, last ? last.unit : 'g', '', last ? last.brand : '');
       break;
@@ -2295,7 +2295,7 @@ document.addEventListener('click', (e) => {
     }
     case 'del-log': {
       const l = S.logs.find(x => x.id === el.dataset.id);
-      if (l && confirm('이 기록을 삭제할까요?')) { addLogTombstones([l]); S.logs = S.logs.filter(x => x.id !== l.id); closeSheet(); render(); toast('기록을 삭제했습니다'); }
+      if (l && confirm('이 기록을 삭제할까요?')) { addLogTombstones([l]); S.logs = S.logs.filter(x => x.id !== l.id); closeSheet(); render(); toast('기록이 삭제되었습니다'); }
       break;
     }
     case 'toggle-care': {
@@ -2315,7 +2315,7 @@ document.addEventListener('click', (e) => {
     case 'clear': {
       const t = $('#ingText'); if (t) t.value = '';
       scanText = ''; scanState = null;
-      const b = $('#scanResult'); if (b) b.innerHTML = `<div class="card"><div class="empty"><div class="ic">⌫</div><p>성분표를 붙여넣고 <b>분석하기</b>를 눌러주세요.</p></div></div>`;
+      const b = $('#scanResult'); if (b) b.innerHTML = `<div class="card"><div class="empty"><div class="ic">⌫</div><p>성분표를 붙여넣고 <b>분석하기</b>를 눌러 주세요.</p></div></div>`;
       break;
     }
     case 'use-scan': logSheet({ ingredients: scanText, type: '사료', name: '' }); break;
@@ -2334,7 +2334,7 @@ document.addEventListener('click', (e) => {
         ts: new Date().toISOString(), title: t.value.trim() || '알러지 관리 조언을 구합니다', body: b.value.trim(),
         snapshot: snap, likes: 0, answers: []
       });
-      closeModal(); S.route = 'community'; commTab = '전체'; render(); toast('커뮤니티에 올렸습니다');
+      closeModal(); S.route = 'community'; commTab = '전체'; render(); toast('커뮤니티에 등록되었습니다');
       openPostModal(S.posts[0].id);
       break;
     }
@@ -2345,7 +2345,7 @@ document.addEventListener('click', (e) => {
       (async () => {
         try {
           await window.Auth.updateEmail(v);
-          closeModal(); toast('새 주소로 확인 메일을 보냈습니다. 받은 메일함을 확인하고, 없다면 스팸 메일함도 확인해 주세요');
+          closeModal(); toast('새 주소로 확인 메일을 보냈습니다. 받은 메일함을 확인하고, 없다면 스팸 메일함도 확인해 주세요.');
         } catch (e) { toast(e.message || '이메일을 변경하지 못했습니다'); }
       })();
       break;
@@ -2355,11 +2355,11 @@ document.addEventListener('click', (e) => {
       const a = ($('#acctPw') ? $('#acctPw').value : '');
       const b = ($('#acctPw2') ? $('#acctPw2').value : '');
       if (a.length < 6) { toast('비밀번호는 6자 이상이어야 합니다'); break; }
-      if (a !== b) { toast('두 비밀번호가 같지 않습니다'); break; }
+      if (a !== b) { toast('비밀번호가 일치하지 않습니다'); break; }
       (async () => {
         try {
           await window.Auth.updatePassword(a);
-          closeModal(); toast('비밀번호를 변경했습니다. 다시 로그인해 주세요');
+          closeModal(); toast('비밀번호가 변경되었습니다. 다시 로그인해 주세요');
           setTimeout(() => location.reload(), 900);
         } catch (e) { toast(e.message || '비밀번호를 변경하지 못했습니다'); }
       })();
@@ -2391,7 +2391,7 @@ document.addEventListener('click', (e) => {
         try { if (window.Cloud && Cloud.clear) Cloud.clear(); } catch (e) {}
         try { localStorage.removeItem('moapet.session.v2'); localStorage.removeItem('sb-rnyfvhttbqkuaixotloc-auth-token'); } catch (e) {}
         closeModal();
-        toast(err ? ('탈퇴 처리 중 오류 — ' + err + ' (이 이메일은 7일간 재가입·로그인이 차단됩니다)') : '탈퇴 처리했습니다');
+        toast(err ? ('탈퇴 처리 중 문제가 발생했습니다 — ' + err + ' (이 이메일은 7일간 재가입·로그인이 차단됩니다)') : '탈퇴가 처리되었습니다');
         setTimeout(() => location.reload(), 1400);
       })();
       break;
@@ -2405,7 +2405,7 @@ document.addEventListener('click', (e) => {
       const b = ($('#peBody') ? $('#peBody').value.trim() : '');
       if (!t) { toast('제목을 입력해 주세요'); break; }
       p.title = t; p.body = b; p.edited = new Date().toISOString();
-      closeModal(); save(); render(); toast('글을 수정했습니다');
+      closeModal(); save(); render(); toast('글이 수정되었습니다');
       openPostModal(p.id);
       break;
     }
@@ -2414,7 +2414,7 @@ document.addEventListener('click', (e) => {
       if (!p) break;
       if (!window.confirm('이 글을 삭제할까요?\n달린 답변도 함께 사라집니다.')) break;
       S.posts = (S.posts || []).filter(x => x.id !== p.id);
-      closeModal(); save(); render(); toast('글을 삭제했습니다');
+      closeModal(); save(); render(); toast('글이 삭제되었습니다');
       break;
     }
     case 'close-modal': closeModal(); break;
@@ -2435,19 +2435,19 @@ document.addEventListener('click', (e) => {
         text: text || '기록을 바탕으로 수치를 조정해 보았습니다.', plan
       });
       openPostModal(p.id);
-      toast('답변을 등록했습니다');
+      toast('답변이 등록되었습니다');
       save();
       break;
     }
 
     case 'save-profile': {
-      syncProfileForm(); save(); render(); toast('프로필을 저장했습니다'); break;
+      syncProfileForm(); save(); render(); toast('프로필이 저장되었습니다'); break;
     }
     case 'set-species': {
       syncProfileForm();
       S.pet.species = v;
       if (!(SPECIES[v].breeds || []).includes(S.pet.breed)) S.pet.breed = '';
-      save(); render(); toast(`${SPECIES[v].label} 맞춤 메뉴로 바꿨습니다`);
+      save(); render(); toast(`${SPECIES[v].label} 맞춤 메뉴로 변경되었습니다`);
       break;
     }
     case 'toggle-allergen': {
@@ -2465,7 +2465,7 @@ document.addEventListener('click', (e) => {
       const nm = el.dataset.nm || '';
       const val = Number(($('#apPct') && $('#apPct').value) || 100);
       setAllergyPct(nm, val);
-      closeModal(); save(); render(); toast(`'${nm}' 민감도를 ${allergyPct(nm)}%로 저장했습니다`);
+      closeModal(); save(); render(); toast(`'${nm}' 민감도가 ${allergyPct(nm)}%로 저장되었습니다`);
       break;
     }
     case 'allergy-pct-quick': {
@@ -2478,14 +2478,14 @@ document.addEventListener('click', (e) => {
       S.pet.allergies = (S.pet.allergies || []).filter(x => x !== nm);
       S.pet.custom = (S.pet.custom || []).filter(x => x !== nm);
       if (S.pet.allergyPct) delete S.pet.allergyPct[nm];
-      closeModal(); save(); render(); toast(`'${nm}'을(를) 목록에서 뺐습니다`);
+      closeModal(); save(); render(); toast(`'${nm}' 항목이 목록에서 제거되었습니다`);
       break;
     }
     case 'allergy-bulk': allergyBulkModal(); break;
     case 'allergy-bulk-apply': applyAllergyBulk(); break;
     case 'copy-ai-prompt': {
       const txt = $('#aiPrompt') ? $('#aiPrompt').value : '';
-      if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => toast('요청 문구를 복사했습니다'), () => toast('복사에 실패했습니다'));
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => toast('요청 문구가 복사되었습니다'), () => toast('복사하지 못했습니다'));
       else toast('아래 문구를 직접 선택해 복사해 주세요');
       break;
     }
@@ -2496,7 +2496,7 @@ document.addEventListener('click', (e) => {
       syncProfileForm();
       S.pet.custom = S.pet.custom || [];
       if (!S.pet.custom.includes(val) && !S.pet.allergies.includes(val)) S.pet.custom.push(val);
-      save(); render(); toast(`'${val}' 알러지를 추가했습니다`);
+      save(); render(); toast(`'${val}' 알러지가 등록되었습니다`);
       break;
     }
     case 'toggle-caremenu': {
@@ -2529,11 +2529,11 @@ document.addEventListener('click', (e) => {
       a.href = URL.createObjectURL(blob);
       a.download = `hankki-log-${dkey()}.json`;
       a.click(); URL.revokeObjectURL(a.href);
-      toast('내보냈습니다');
+      toast('내보내기가 완료되었습니다');
       break;
     }
     case 'rotate-code': {
-      if (!Auth.cloud) { toast('서버 연결 후 사용할 수 있습니다'); break; }
+      if (!Auth.cloud) { toast('계정 연결 후 사용할 수 있습니다'); break; }
       Auth.rotateCode().then(code => {
         if (code) { S.invite = code; save(); render(); toast('새 코드가 발급되었습니다'); }
       }).catch(err => toast(humanError(err.message)));
@@ -2599,7 +2599,7 @@ document.addEventListener('click', (e) => {
       if (onbStep === 0) {
         const nm = $('#onbName');
         if (nm) onbDraft.name = nm.value.trim();
-        if (!onbDraft.name) { toast('아이 이름을 먼저 적어주세요'); if (nm) nm.focus(); break; }
+        if (!onbDraft.name) { toast('아이 이름을 먼저 입력해 주세요'); if (nm) nm.focus(); break; }
         onbStep = 1;
       } else if (onbStep === 1) {
         const g = id => { const e = $('#' + id); return e ? e.value : ''; };
@@ -2862,7 +2862,7 @@ function vaxNext() {
 function vaxMsg(v) {
   const st = vaxStatus(v);
   const hosp = v.hospital || '연계 병원';
-  if (st.state === 'overdue') return `${S.pet.name}의 ${v.name} 권장 접종일(${fmtLong(st.next)})이 <b>${-st.days}일</b> 지났습니다. 마지막 접종은 ${fmtLong(v.date)}. ${hosp}에 항체가 확인 또는 추가 접종 일정을 문의하세요.`;
+  if (st.state === 'overdue') return `${S.pet.name}의 ${v.name} 권장 접종일(${fmtLong(st.next)})이 <b>${-st.days}일</b> 지났습니다. 마지막 접종은 ${fmtLong(v.date)}. ${hosp}에 항체가 확인 또는 추가 접종 일정을 문의해 주세요.`;
   if (st.state === 'soon') return `${S.pet.name}의 ${v.name} 접종일이 <b>${st.days}일</b> 남았습니다(${fmtLong(st.next)}). ${hosp} 예약 여부를 미리 확인해 두세요.`;
   return `${v.name} 접종까지 ${st.days}일 남았습니다. 다음 예정일 ${fmtLong(st.next)}.`;
 }
@@ -2982,11 +2982,11 @@ function bulkOcrFile(input) {
   if (!f) return;
   const msg = document.getElementById('bulkOcrMsg');
   const set = function (t) { if (msg) msg.textContent = t; };
-  set('사진을 읽는 중…');
+  set('사진을 읽는 중입니다');
   const run = function () {
     Tesseract.recognize(f, 'kor+eng', {
       logger: function (m) {
-        if (m.status === 'recognizing text') set('인식 중… ' + Math.round((m.progress || 0) * 100) + '%');
+        if (m.status === 'recognizing text') set('인식 중입니다 · ' + Math.round((m.progress || 0) * 100) + '%');
       }
     }).then(function (res) {
       const lines = ocrTextToBulk(res.data.text);
@@ -2996,7 +2996,7 @@ function bulkOcrFile(input) {
         const pre = ta.value.trim();
         ta.value = (pre ? pre + '\n' : '') + lines.join('\n');
       }
-      set(lines.length + '건을 인식했습니다. 내용을 확인한 뒤 등록하세요.');
+      set(lines.length + '건을 인식했습니다. 내용을 확인한 뒤 등록해 주세요.');
     }).catch(function () {
       set('사진 인식에 실패했습니다. 아래에 직접 붙여넣어 주세요.');
     });
@@ -3005,7 +3005,7 @@ function bulkOcrFile(input) {
   const sc = document.createElement('script');
   sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
   sc.onload = run;
-  sc.onerror = function () { set('인식 모듈을 불러오지 못했습니다. 직접 입력해 주세요.'); };
+  sc.onerror = function () { set('사진 인식을 사용할 수 없습니다. 직접 입력해 주세요.'); };
   document.head.appendChild(sc);
 }
 
@@ -3052,13 +3052,13 @@ function viewHealth() {
     </div>
     <div class="ph-right">
       <button class="btn btn-line" data-act="bulk-vax">일괄 등록</button>
-      <button class="btn btn-line" data-act="add-weight">몸무게 기록</button>
+      <button class="btn btn-line" data-act="add-weight">체중 기록</button>
       <button class="btn btn-primary" data-act="add-vax">＋ 접종 기록</button>
     </div>
   </div>
   <div class="tabs">
     <button class="${healthTab === 'vax' ? 'on' : ''}" data-act="health-tab" data-v="vax">접종 <span class="c">${(S.vax || []).length}</span></button>
-    <button class="${healthTab === 'weight' ? 'on' : ''}" data-act="health-tab" data-v="weight">몸무게 <span class="c">${(S.weights || []).length}</span></button>
+    <button class="${healthTab === 'weight' ? 'on' : ''}" data-act="health-tab" data-v="weight">체중 <span class="c">${(S.weights || []).length}</span></button>
   </div>
   ${healthTab === 'vax' ? healthVax() : healthWeight()}`;
 }
@@ -3160,7 +3160,7 @@ function healthWeight() {
             }).join('')}
           </tbody>
         </table>
-        ${!all.length ? `<div class="empty"><div class="ic">＋</div><p>첫 체중을 기록해 보세요.<br>변화 추이가 건강 신호입니다.</p></div>` : ''}
+        ${!all.length ? `<div class="empty"><div class="ic">＋</div><p>첫 체중을 기록해 주세요.<br>변화 추이가 건강 신호입니다.</p></div>` : ''}
       </div>
     </div>
     <div class="alert g" style="margin-top:12px"><span class="ai">i</span><div>한 달에 <b>5% 이상</b> 체중이 변하면 알러지·소화기·갑상선 문제의 신호일 수 있습니다. 수의사 상담을 권장합니다.</div></div>
@@ -3295,7 +3295,7 @@ function viewActivity() {
           </div>
           <div class="mono" style="font-size:11px;color:var(--ink-3)">${a.durationMin || 0}분</div>
         </div>`;
-      }).join('') : `<div class="empty"><div class="ic">＋</div><p>병원·미용·놀이터 같은 외부 활동을 남겨 보세요.</p></div>`}
+      }).join('') : `<div class="empty"><div class="ic">＋</div><p>병원·미용·놀이터 같은 외부 활동을 남겨 주세요.</p></div>`}
     </div>
   `}`;
 }
@@ -3308,7 +3308,7 @@ function activityFeed(n) {
   (S.logs || []).forEach(l => items.push({ ts: l.ts, who: l.by || '나', what: '급여', detail: `${l.name} ${l.amount}${l.unit}`, tab: 'log' }));
   (S.walks || []).forEach(w => items.push({ ts: w.start, who: w.by || '나', what: '산책', detail: `${w.distanceKm}km · ${w.durationMin}분`, tab: 'activity' }));
   (S.vax || []).forEach(v => items.push({ ts: dparse(v.date).toISOString(), who: v.by || '나', what: '접종', detail: v.name, tab: 'health' }));
-  (S.weights || []).forEach(w => items.push({ ts: dparse(w.date).toISOString(), who: w.by || '나', what: '몸무게', detail: `${w.kg}kg`, tab: 'health' }));
+  (S.weights || []).forEach(w => items.push({ ts: dparse(w.date).toISOString(), who: w.by || '나', what: '체중', detail: `${w.kg}kg`, tab: 'health' }));
   (S.acts || []).forEach(a => items.push({ ts: a.ts, who: a.by || '나', what: a.type, detail: a.title, tab: 'activity' }));
   return items.sort((a, b) => new Date(b.ts) - new Date(a.ts)).slice(0, n);
 }
@@ -3343,7 +3343,7 @@ function viewShare() {
         <div class="nm" style="font-size:19px">${esc(S.pet.name)}를 함께 관리 중</div>
         <div class="meta">${[['나', me], ...members.map(m => [m.name, memberStats(m.name)])].map(([n, c]) => `${esc(n)} ${c}건`).join(' · ')}</div>
       </div>
-      <span class="tag ${Auth.cloud ? 'g' : 'n'}">${Auth.cloud ? '서버 동기화' : '기기 저장'}</span>
+      <span class="tag ${Auth.cloud ? 'g' : 'n'}">${Auth.cloud ? '계정 동기화' : '기기 저장'}</span>
     </div>
   </div>
 
@@ -3425,7 +3425,7 @@ function careAlerts() {
     const a = ws[0], b = ws.find(w => dparse(w.date) <= daysAgo(30));
     if (b) {
       const ch = (a.kg - b.kg) / b.kg * 100;
-      if (Math.abs(ch) >= 5) out.push({ t: 'a', title: `한 달 새 체중이 ${Math.abs(ch).toFixed(1)}% ${ch > 0 ? '늘었습니다' : '줄었습니다'}`, body: `${b.kg}kg → ${a.kg}kg. 급여량과 활동량을 함께 확인하고, 지속되면 수의사와 상담하세요.`, route: 'health' });
+      if (Math.abs(ch) >= 5) out.push({ t: 'a', title: `한 달 새 체중이 ${Math.abs(ch).toFixed(1)}% ${ch > 0 ? '늘었습니다' : '줄었습니다'}`, body: `${b.kg}kg → ${a.kg}kg. 급여량과 활동량을 함께 확인하고, 지속되면 수의사와 상담해 주세요.`, route: 'health' });
     }
   }
   return out.slice(0, 2);
@@ -3442,7 +3442,7 @@ function vaxMini() {
         <div class="num" style="font-size:30px;font-weight:600;line-height:1;color:${st.state === 'overdue' ? 'var(--signal)' : st.state === 'soon' ? 'var(--amber)' : 'var(--ink)'}">${st.state === 'overdue' ? '+' + (-st.days) : st.days}</div>
         <div class="tiny" style="color:var(--ink-3);padding-bottom:3px">${st.state === 'overdue' ? '일 지남' : '일 남음'} · ${fmtShort(st.next)}</div>
       </div>
-      <div class="tiny" style="color:var(--ink-3);margin-top:7px;line-height:1.55">${st.state === 'overdue' ? '권장 주기가 지났습니다. 연계 병원에 확인하세요.' : '권장 주기 기준 예정일입니다.'}</div>
+      <div class="tiny" style="color:var(--ink-3);margin-top:7px;line-height:1.55">${st.state === 'overdue' ? '권장 주기가 지났습니다. 연계 병원에 확인해 주세요.' : '권장 주기 기준 예정일입니다.'}</div>
       <button class="btn btn-line btn-sm btn-block" style="margin-top:9px" data-act="route" data-v="health">건강 기록 보기</button>
     </div></div>`;
 }
@@ -3452,14 +3452,14 @@ function weightMini() {
   const cur = ws[0], prev = ws[1];
   const d = cur && prev ? +(cur.kg - prev.kg).toFixed(2) : 0;
   return `<div class="card">
-    <div class="card-head"><h3>몸무게</h3><span class="side">${ws.length}회 측정</span></div>
+    <div class="card-head"><h3>체중</h3><span class="side">${ws.length}회 측정</span></div>
     <div class="card-pad" style="padding:14px 16px">
       <div class="row" style="align-items:flex-end;gap:8px">
         <div class="num" style="font-size:30px;font-weight:600;line-height:1">${cur ? cur.kg : '—'}<small style="font-size:11px;color:var(--ink-3);font-weight:400">kg</small></div>
         <span class="tag ${d === 0 ? 'n' : d > 0 ? 'a' : 'g'}" style="margin-bottom:3px">${d > 0 ? '+' : d < 0 ? '−' : ''}${Math.abs(d)}kg</span>
       </div>
       <div class="tiny" style="color:var(--ink-3);margin-top:6px">목표 ${S.pet.targetWeight || '—'}kg · 최근 ${cur ? rel(dparse(cur.date).toISOString()) : '—'}</div>
-      <button class="btn btn-line btn-sm btn-block" style="margin-top:9px" data-act="add-weight">몸무게 기록</button>
+      <button class="btn btn-line btn-sm btn-block" style="margin-top:9px" data-act="add-weight">체중 기록</button>
     </div></div>`;
 }
 
@@ -3564,7 +3564,7 @@ function vaxModal(preset) {
           ${vaxPhotoData ? `<img class="thumb" id="vaxThumb" src="${vaxPhotoData}" alt="접종 증명서">` : `<span class="ph" id="vaxThumb">＋</span>`}
           <div style="flex:1">
             <div style="font-size:12.5px;font-weight:600">사진 첨부 · 자동 인식</div>
-            <div class="tiny" style="color:var(--ink-3)" id="vaxScanMsg">JPG/PNG · 촬영한 접종 기록을 첨부하세요</div>
+            <div class="tiny" style="color:var(--ink-3)" id="vaxScanMsg">JPG/PNG · 촬영한 접종 기록을 첨부해 주세요</div>
           </div>
           <span class="btn btn-line btn-sm" style="pointer-events:none">파일 선택</span>
         </label>
@@ -3607,7 +3607,7 @@ function openVax(id) {
 
 function weightModal() {
   openModal(`
-    <div class="m-head"><div><h3>몸무게 기록</h3><div class="s">추이를 함께 보면 건강 신호가 보입니다</div></div>
+    <div class="m-head"><div><h3>체중 기록</h3><div class="s">추이를 함께 보면 건강 신호가 보입니다</div></div>
       <button class="icon-btn x" data-act="close-modal">✕</button></div>
     <div class="m-body">
       <div class="grid2">
@@ -3670,7 +3670,7 @@ function walkNoteModal(id) {
         </div>
       </div>
       <div class="field" style="margin-top:12px"><label>메모</label>
-        <textarea class="input" id="wnNote" rows="4" style="height:auto;font-family:inherit;line-height:1.55;padding:10px" placeholder="오늘 산책에서 있었던 일을 자유롭게 남겨 두세요.">${esc(w.note || '')}</textarea>
+        <textarea class="input" id="wnNote" rows="4" style="height:auto;font-family:inherit;line-height:1.55;padding:10px" placeholder="산책 메모 입력">${esc(w.note || '')}</textarea>
       </div>
       <div class="tiny muted" style="margin-top:8px">메모는 이 산책 기록에만 저장됩니다.</div>
     </div>
@@ -3705,12 +3705,12 @@ function actModal() {
 function quickMenu() {
   openSheet(`
     <div class="sheet-grab"></div>
-    <div class="sheet-head"><div class="t">무엇을 기록할까요</div><button class="icon-btn" style="margin-left:auto" data-act="close-sheet">✕</button></div>
+    <div class="sheet-head"><div class="t">기록 유형 선택</div><button class="icon-btn" style="margin-left:auto" data-act="close-sheet">✕</button></div>
     <div class="sheet-body" style="padding-bottom:18px">
       <div class="quick-grid">
         <button class="qbtn" data-act="quick-add"><div class="t">급여</div><div class="d">사료·간식·수제</div></button>
         <button class="qbtn" data-act="walk-start"><div class="t">산책 시작</div><div class="d">타이머 자동 기록</div></button>
-        <button class="qbtn" data-act="add-weight"><div class="t">몸무게</div><div class="d">kg · BCS</div></button>
+        <button class="qbtn" data-act="add-weight"><div class="t">체중</div><div class="d">kg · BCS</div></button>
         <button class="qbtn" data-act="add-vax"><div class="t">접종</div><div class="d">사진 인식 · 수기</div></button>
         <button class="qbtn" data-act="add-act"><div class="t">외부 활동</div><div class="d">병원·미용·놀이터</div></button>
         <button class="qbtn" data-act="route" data-v="scan"><div class="t">성분 분석</div><div class="d">알러지 위험도</div></button>
@@ -3780,14 +3780,14 @@ document.addEventListener('click', (e) => {
       const set = new Set(VISIT_SEL);
       addVisitTombstones((S.visits || []).filter(x => set.has(x.id)));
       S.visits = (S.visits || []).filter(x => !set.has(x.id));
-      VISIT_SEL.clear(); save(); render(); toast(set.size + '건을 삭제했습니다'); break;
+      VISIT_SEL.clear(); save(); render(); toast(set.size + '건이 삭제되었습니다'); break;
     }
     case 'visits-del-all': {
       const n = (S.visits || []).length;
       if (!n) break;
       if (!window.confirm('내원 기록 ' + n + '건을 모두 삭제할까요?\n되돌릴 수 없습니다.')) break;
       addVisitTombstones(S.visits);
-      S.visits = []; VISIT_SEL.clear(); save(); render(); toast(n + '건을 모두 삭제했습니다'); break;
+      S.visits = []; VISIT_SEL.clear(); save(); render(); toast(n + '건이 모두 삭제되었습니다'); break;
     }
     case 'edit-visit': visitModal(v); break;
     case 'save-visit': {
@@ -3812,7 +3812,7 @@ document.addEventListener('click', (e) => {
         }
         S.visits.push(rec);
       }
-      closeModal(); save(); render(); toast('내원 기록을 저장했습니다'); break;
+      closeModal(); save(); render(); toast('내원 기록이 저장되었습니다'); break;
     }
     case 'visit-del': {
       const vv = (S.visits || []).find(x => x.id === v);
@@ -3820,12 +3820,12 @@ document.addEventListener('click', (e) => {
       if (!window.confirm((vv.date || '') + ' ' + (vv.hospital || '') + ' 내원 기록을 삭제할까요?')) break;
       addVisitTombstones([vv]);
       S.visits = (S.visits || []).filter(x => x.id !== v);
-      save(); render(); toast('삭제했습니다'); break;
+      save(); render(); toast('삭제되었습니다'); break;
     }
     case 'visits-bulk': visitsBulkModal(); break;
     case 'copy-visit-prompt': {
       const t = $('#visitPrompt');
-      if (t && navigator.clipboard) navigator.clipboard.writeText(t.value).then(() => toast('요청 문구를 복사했습니다'), () => toast('복사에 실패했습니다'));
+      if (t && navigator.clipboard) navigator.clipboard.writeText(t.value).then(() => toast('요청 문구가 복사되었습니다'), () => toast('복사하지 못했습니다'));
       break;
     }
     case 'visits-bulk-apply': {
@@ -3838,7 +3838,7 @@ document.addEventListener('click', (e) => {
       closeModal(); save(); render();
       visitBulkResult(res);
       if (res.dup.length) toast('중복 ' + res.dup.length + '건은 등록하지 않았습니다');
-      else if (res.ok.length) toast(res.ok.length + '건을 등록했습니다');
+      else if (res.ok.length) toast(res.ok.length + '건이 등록되었습니다');
       break;
     }
     case 'visits-bulk-undo': {
@@ -3847,7 +3847,7 @@ document.addEventListener('click', (e) => {
       S.visits = (S.visits || []).filter(v => !set.has(v.id));
       const n = LAST_VISIT_BATCH.length;
       LAST_VISIT_BATCH = [];
-      closeModal(); save(); render(); toast(n + '건을 철회했습니다');
+      closeModal(); save(); render(); toast(n + '건이 철회되었습니다');
       break;
     }
     case 'visits-dup-approve': {
@@ -3874,7 +3874,7 @@ document.addEventListener('click', (e) => {
       if (!w) { toast('산책 기록을 찾을 수 없습니다'); break; }
       w.met = ($('#wnMet') ? $('#wnMet').value.trim() : '');
       w.note = ($('#wnNote') ? $('#wnNote').value.trim() : '');
-      closeModal(); render(); toast('메모를 저장했습니다'); break;
+      closeModal(); render(); toast('메모가 저장되었습니다'); break;
     }
     case 'walk-del': {
       const w = (S.walks || []).find(x => x.id === v);
@@ -3882,7 +3882,7 @@ document.addEventListener('click', (e) => {
       const d = new Date(w.start);
       if (!window.confirm(fmtDate(d) + ' ' + hhmm(d) + ' 산책 기록을 삭제할까요?\n메모도 함께 지워집니다.')) break;
       S.walks = (S.walks || []).filter(x => x.id !== v);
-      closeModal(); render(); toast('산책 기록을 삭제했습니다'); break;
+      closeModal(); render(); toast('산책 기록이 삭제되었습니다'); break;
     }
     case 'add-act': actModal(); break;
     case 'pick-act-type': $$('#acTypeWrap .chip').forEach(b => b.classList.toggle('on', b === el)); break;
@@ -3902,12 +3902,12 @@ document.addEventListener('click', (e) => {
         note: $('#vaxNote').value.trim(), by: '나', photo: vaxPhotoData
       };
       S.vax = S.vax || []; S.vax.push(rec);
-      closeModal(); render(); toast(`${name} 접종을 기록했습니다`);
+      closeModal(); render(); toast(`${name} 접종이 기록되었습니다`);
       if (Math.abs(Date.now() - dparse(rec.date).getTime()) < 72 * 36e5) setTimeout(() => aftercareModal(rec.id), 320);
       break;
     }
     case 'del-vax': {
-      if (confirm('이 접종 기록을 삭제할까요?')) { S.vax = S.vax.filter(x => x.id !== id); closeModal(); render(); toast('삭제했습니다'); }
+      if (confirm('이 접종 기록을 삭제할까요?')) { S.vax = S.vax.filter(x => x.id !== id); closeModal(); render(); toast('삭제되었습니다'); }
       break;
     }
     case 'vax-parse': {
@@ -3928,11 +3928,11 @@ document.addEventListener('click', (e) => {
       if (!kg) { toast('체중을 입력해 주세요'); break; }
       S.weights = S.weights || [];
       S.weights.push({ id: uid(), date: $('#wtDate').value || dkey(), kg, bcs: Number($('#wtBcs').value), memo: $('#wtMemo').value.trim(), by: '나' });
-      closeModal(); render(); toast(`${kg}kg 기록 완료`);
+      closeModal(); render(); toast(`${kg}kg 기록이 저장되었습니다`);
       break;
     }
     case 'del-weight': {
-      S.weights = S.weights.filter(w => w.id !== id); render(); toast('삭제했습니다'); break;
+      S.weights = S.weights.filter(w => w.id !== id); render(); toast('삭제되었습니다'); break;
     }
     case 'save-walk': {
       const date = $('#wkDate').value || dkey();
@@ -3941,7 +3941,7 @@ document.addEventListener('click', (e) => {
       const min = Number($('#wkMin').value) || 0;
       S.walks = S.walks || [];
       S.walks.push({ id: uid(), start: st.toISOString(), end: new Date(st.getTime() + min * 60000).toISOString(), durationMin: min, distanceKm: Number($('#wkKm').value) || 0, place: $('#wkPlace').value.trim(), intensity: '보통', met: ($('#wkMet') ? $('#wkMet').value.trim() : ''), note: $('#wkNote').value.trim(), by: '나' });
-      closeModal(); render(); toast('산책을 기록했습니다');
+      closeModal(); render(); toast('산책 기록이 저장되었습니다');
       break;
     }
     case 'walk-start': {
@@ -3965,7 +3965,7 @@ document.addEventListener('click', (e) => {
       const title = $('#acTitle').value.trim() || type;
       S.acts = S.acts || [];
       S.acts.push({ id: uid(), ts: new Date(dparse($('#acDate').value || dkey())).toISOString(), type, title, place: $('#acPlace').value.trim(), durationMin: Number($('#acMin').value) || 0, note: $('#acNote').value.trim(), by: '나' });
-      closeModal(); render(); toast('외부 활동을 기록했습니다');
+      closeModal(); render(); toast('외부 활동이 기록되었습니다');
       break;
     }
     case 'copy-code': {
@@ -3976,12 +3976,12 @@ document.addEventListener('click', (e) => {
     }
     case 'link-member': {
       const code = (($('#partnerCode') || {}).value || '').trim().toUpperCase();
-      if (!code) { toast('상대방 코드를 입력하세요'); break; }
+      if (!code) { toast('상대방 코드를 입력해 주세요'); break; }
       if (code === (S.invite || '')) { toast('내 계정 코드입니다'); break; }
-      if (!Auth.cloud) { toast('함께 쓰기는 서버 연결 후 사용할 수 있습니다'); break; }
+      if (!Auth.cloud) { toast('함께 쓰기는 계정 연결 후 사용할 수 있습니다'); break; }
       if ((S.members || []).some(m => m.code === code)) { toast('이미 연결된 코드입니다'); break; }
       const btn = $('[data-act="link-member"]');
-      if (btn) { btn.disabled = true; btn.textContent = '연결 중'; }
+      if (btn) { btn.disabled = true; btn.textContent = '연결 중입니다'; }
       Auth.joinByCode(code).then(res => {
         const nm = (res && res.name) || '공동 보호자';
         S.members = S.members || [];
@@ -3999,7 +3999,7 @@ document.addEventListener('click', (e) => {
       const mem = (S.members || []).find(x => x.id === mid);
       if (!mem) break;
       S.members = (S.members || []).filter(x => x.id !== mid);
-      save(); render(); toast('연결을 해제했습니다');
+      save(); render(); toast('연결이 해제되었습니다');
       if (Auth.cloud) Auth.leaveHousehold().catch(() => {});
       break;
     }
@@ -4026,7 +4026,7 @@ document.addEventListener('change', (e) => {
       if (th.tagName === 'IMG') th.src = data;
       else { const img = document.createElement('img'); img.className = 'thumb'; img.id = 'vaxThumb'; img.src = data; th.replaceWith(img); }
       const msg = $('#vaxScanMsg');
-      if (msg) msg.textContent = '사진에서 접종 정보를 읽는 중…';
+      if (msg) msg.textContent = '사진에서 접종 정보를 읽는 중입니다';
       setTimeout(() => {
         const defs = VAX_DB[S.pet.species] || [];
         const pick = defs[0];
@@ -4037,7 +4037,7 @@ document.addEventListener('change', (e) => {
           $('#vaxDose').value = pick.series || 1;
           syncVaxNext();
         }
-        if (msg) msg.textContent = '예시 인식 결과를 채웠습니다 · 실제 서비스에서는 OCR이 대체합니다';
+        if (msg) msg.textContent = '예시 내용으로 채웠습니다 · 실제 환경에서는 사진 인식으로 처리됩니다';
         toast('사진에서 정보를 채웠습니다');
       }, 1200);
     });

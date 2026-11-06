@@ -61,12 +61,12 @@ button.primary:disabled{opacity:.45;cursor:default}
     <div class="rise d2">
       <p class="lede">하나의 계정으로<br><b>개인 자산 · 가치 관리 / 반려동물 라이프 · 케어 기록 / 경력 · 전문성 아카이브</b><br>세 개의 서랍을 엽니다.</p>
     </div>
-    <div class="meta rise d3">LIVERA ACCOUNT — 모든 서비스의 원천 계정</div>
+    <div class="meta rise d3">ONE ACCOUNT — LIVFOLIO · MOAPET · RÉSUMÉ ARCHIVE</div>
     <div class="watermark" aria-hidden="true">LIVERA</div>
   </section>
   <section class="formside">
     <div class="formcol">
-      <h1 id="h-title" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">계정으로 통합니다</h1>
+      <h1 id="h-title" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">LIVERA 계정 로그인</h1>
       <p id="h-sub" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">하나의 LIVERA 계정으로 세 서비스 — LIVFOLIO · MOAPET · RÉSUMÉ ARCHIVE — 를 이용합니다. 서비스마다 따로 가입하지 않습니다.</p>
       <div class="tabs rise d1" id="tabs">
         <button type="button" id="tab-in" aria-pressed="true">로그인</button>
@@ -80,7 +80,7 @@ button.primary:disabled{opacity:.45;cursor:default}
             <label>비밀번호</label>
             <input type="password" id="in-pw" autocomplete="current-password" required>
             <button class="primary" type="submit" id="in-btn">로그인</button>
-            <p class="note">비밀번호를 잊으셨나요? 가입한 이메일을 넣고 <a href="#" id="to-reset">재설정 링크</a>를 받으세요.</p>
+            <p class="note">가입한 이메일 주소를 입력하고 <a href="#" id="to-reset">비밀번호 재설정</a>을 누르면 재설정 링크가 전송됩니다.</p>
           </form>
         </div>
         <div id="form-up" class="hidden">
@@ -94,12 +94,12 @@ button.primary:disabled{opacity:.45;cursor:default}
             <label>비밀번호 확인</label>
             <input type="password" id="up-pw2" autocomplete="new-password" minlength="8" required>
             <button class="primary" type="submit" id="up-btn">가입하기</button>
-            <p class="note">가입하면 확인 메일을 보냅니다. 메일의 링크를 누르면 계정이 활성화되고, 세 서비스에 바로 로그인된 상태로 연결됩니다.</p>
+            <p class="note">가입 후 입력한 이메일 주소로 계정 확인 메일이 전송됩니다. 이메일 인증을 완료하면 세 서비스를 모두 이용할 수 있습니다.<br>가입하면 <a href="/policies/terms.html">LIVERA 이용약관</a>과 <a href="/policies/privacy.html">LIVERA 개인정보 처리방침</a>에 동의하는 것으로 간주됩니다.</p>
           </form>
         </div>
         <div id="msg" class="msg" role="status"></div>
       </div>
-      <div class="foot rise d3">LIVERA ACCOUNT — 계정의 원천은 이 페이지입니다</div>
+      <div class="foot rise d3">LIVERA — ONE ACCOUNT, THREE SERVICES</div>
     </div>
   </section>
 </main>
@@ -128,12 +128,12 @@ function setMode(m){
 $('to-reset').onclick=function(e){
   e.preventDefault();
   var em=$('in-email').value.trim();
-  if(!em.includes('@')){say('먼저 이메일을 입력한 뒤 눌러 주세요.',false);return}
+  if(!em.includes('@')){say('이메일 주소를 먼저 입력해 주세요.',false);return}
   sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+'/login.html?next='+encodeURIComponent(nextPath())})
-    .then(function(r){say(r.error?('발송 실패: '+r.error.message):'재설정 링크를 보냈습니다. 메일을 확인해 주세요.',!r.error)});
+    .then(function(r){say(r.error?('메일을 보내지 못했습니다 — '+r.error.message):'비밀번호 재설정 링크가 전송되었습니다. 메일함을 확인해 주세요.',!r.error)});
 };
 $('f-in').onsubmit=async function(e){
-  e.preventDefault();say('로그인 중…',true);
+  e.preventDefault();say('로그인하는 중입니다',true);
   var r=await sb.auth.signInWithPassword({email:$('in-email').value.trim(),password:$('in-pw').value});
   if(r && r.data && r.data.session){
     try{
@@ -147,7 +147,7 @@ $('f-in').onsubmit=async function(e){
       }
     }catch(e){}
   }
-  if(r.error){say('로그인 실패 — '+(r.error.message||'알 수 없는 오류'),false);return}
+  if(r.error){say('로그인하지 못했습니다 — '+(r.error.message||'알 수 없는 오류'),false);return}
   location.replace(nextPath());
 };
 $('f-up').onsubmit=async function(e){
@@ -162,20 +162,20 @@ $('f-up').onsubmit=async function(e){
       say('탈퇴한 이메일은 '+_df+'까지 재가입할 수 없습니다.',false);return;
     }
   }catch(e){}
-  say('가입 처리 중…',true);
+  say('가입을 처리하는 중입니다',true);
   var r=await sb.auth.signUp({
     email:$('up-email').value.trim(),password:$('up-pw').value,
     options:{data:{app:'livera',display_name:$('up-name').value.trim()||$('up-email').value.split('@')[0]},
              emailRedirectTo:location.origin+'/login.html?next='+encodeURIComponent(nextPath())}
   });
-  if(r.error){say('가입 실패 — '+(r.error.message||'알 수 없는 오류'),false);return}
-  if(r.data&&r.data.user&&r.data.user.identities&&!r.data.user.identities.length){say('이미 가입된 이메일입니다 — 아래 로그인 탭에서 로그인해 주세요.',false);return}
-  if(!r.data.session){say('확인 메일을 보냈습니다. 받은 메일함을 확인하고, 없다면 스팸 메일함도 확인해 주세요. 메일의 링크를 누른 뒤 로그인해 주세요. 받은 메일함에 없으면 스팸 메일함도 확인해 주세요.',true);setMode('in')}
+  if(r.error){say('가입하지 못했습니다 — '+(r.error.message||'알 수 없는 오류'),false);return}
+  if(r.data&&r.data.user&&r.data.user.identities&&!r.data.user.identities.length){say('이미 가입된 이메일 주소입니다. 로그인 탭에서 로그인해 주세요.',false);return}
+  if(!r.data.session){say('계정 확인 메일이 전송되었습니다. 메일함에서 링크를 누른 뒤 로그인해 주세요. 메일이 도착하지 않으면 스팸 메일함을 확인해 주세요.',true);setMode('in')}
   else location.replace(nextPath());
 };
 (async function boot(){
   var q=new URLSearchParams(location.search);
-  if(q.get('reset')==='1')say('새 비밀번호는 메일 링크 안내에 따라 설정한 뒤 로그인해 주세요.',true);
+  if(q.get('reset')==='1')say('메일 링크의 안내에 따라 새 비밀번호를 설정한 뒤 로그인해 주세요.',true);
   var s=await sb.auth.getSession();
   if(s&&s.data&&s.data.session){location.replace(nextPath());return}   // 이미 로그인 → 곧장
   if(q.get('mode')==='up')setMode('up');else setMode('in');

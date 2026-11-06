@@ -28,7 +28,8 @@
     <nav class="nav" id="railNav"></nav>
     <div class="rail-foot">
       <div class="pet-mini" id="railPet"></div>
-      <div class="rail-note">기록·분석은 참고용이며<br>진단과 처방은 수의사와 상담하세요.</div>
+      <div class="rail-note">기록·분석은 참고용이며<br>진단과 처방은 수의사와 상담해 주세요.</div>
+      <div style="margin-top:10px;font-size:10px;line-height:1.9;color:var(--ink-3)"><a href="/policies/privacy.html" style="color:inherit">개인정보 처리방침</a> · <a href="/policies/terms.html" style="color:inherit">이용약관</a></div>
     </div>
   </aside>
   <div class="main">
@@ -56,5 +57,17 @@
 <script src="js/engine.js"></script>
 <script src="js/aftercare.js"></script>
 <script src="js/app.js?v=3"></script>
+
+<style>/* LIVERA Global Navigation 보정 — 상단바(44px) 아래로 스티키 요소 정렬 */
+  .rail{top:44px;height:calc(100vh - 44px)}
+  .topbar{top:44px}
+</style>
+<script src="/global-nav.js" defer></script>
+<script>
+/* LIVERA 공통 헤더 연동: 서비스 자체 로그아웃(세션 캐시 정리)을 먼저 수행하고,
+   로그아웃 완료 이벤트가 오면 현재 보화면을 초기 상태로 다시 그립니다. */
+window.LIVERA_NAV_LOGOUT = function () { try { return window.Auth.signOut(); } catch (e) {} };
+document.addEventListener('livera:logout', function () { location.reload(); });
+</script>
 </body>
 </html>

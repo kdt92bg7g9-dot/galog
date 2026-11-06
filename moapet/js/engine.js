@@ -115,7 +115,7 @@ function analyzeIngredients(text) {
 function levelOf(pct) {
   if (pct >= 70) return { key: 'avoid', label: '회피 권장', short: '회피', color: 'var(--signal)', bg: 'var(--signal-soft)', desc: '등록된 알러지 성분이 확인되었습니다. 급여하지 마세요.' };
   if (pct >= 40) return { key: 'warn', label: '주의 필요', short: '주의', color: '#C2600F', bg: 'var(--amber-soft)', desc: '알러지 유발 가능성이 있습니다. 소량 테스트도 피하는 편이 안전합니다.' };
-  if (pct >= 15) return { key: 'watch', label: '관찰 필요', short: '관찰', color: '#8A6A1E', bg: 'var(--amber-soft)', desc: '직접 성분은 아니지만 교차 반응 가능성이 있습니다. 급여 후 48시간 관찰하세요.' };
+  if (pct >= 15) return { key: 'watch', label: '관찰 필요', short: '관찰', color: '#8A6A1E', bg: 'var(--amber-soft)', desc: '직접 성분은 아니지만 교차 반응 가능성이 있습니다. 급여 후 48시간 관찰해 주세요.' };
   return { key: 'low', label: '낮음', short: '낮음', color: 'var(--ok)', bg: 'var(--ok-soft)', desc: '등록된 알러지와 일치하는 성분을 찾지 못했습니다.' };
 }
 

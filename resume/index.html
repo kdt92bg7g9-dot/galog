@@ -1333,7 +1333,7 @@ function mailFallbackText(kind, o) {
   const item = String(o.item_title || "").trim() || "이력서 항목";
   const who = String(o.requester_email || "").trim();
   if (kind === "requester")
-    return "요청하신 ‘" + item + "’ 항목의 추가 정보 보완이 완료되었습니다.\n이력서를 열람하시어 관련 사항을 확인해 주세요.";
+    return "요청하신 ‘" + item + "’ 항목의 추가 정보 보완이 완료되었습니다.\n이력서를 열람하여 관련 사항을 확인해 주세요.";
   return "‘" + item + "’ 항목에 대해 열람자가 추가 정보를 요청했습니다.\n\n"
     + "요청자: " + who + "\n\n요청 내용:\n" + String(o.message || "");
 }
@@ -1353,7 +1353,7 @@ function openMailFallback(kind, params, res) {
   const hint = st === "nodep"
     ? L("메일 발송 함수가 이 사이트에 배포되지 않았습니다(HTTP 404). Netlify Functions 는 Drag & Drop 배포에 포함되지 않습니다. 아래 내용을 메일로 보내거나, Git 연동·Netlify CLI 로 다시 배포하면 자동 발송이 켜집니다.",
         "The email function isn't deployed on this site (HTTP 404). Netlify Functions are not included in drag-and-drop deploys. Send the message below manually, or redeploy via Git/Netlify CLI to enable automatic sending.")
-    : L("서버 메일 발송 설정(SMTP_USER·SMTP_PASS)이 아직 완료되지 않았습니다. 아래 내용을 메일로 보내거나, 관리자 ▸ 정보 요청 화면에서 ‘메일 재발송’을 눌러 다시 시도하세요.",
+    : L("메일 자동 발송 설정(SMTP_USER·SMTP_PASS)이 아직 완료되지 않았습니다. 아래 내용을 메일로 보내거나, 관리자 ▸ 정보 요청 화면에서 ‘메일 재발송’을 눌러 다시 시도해 주세요.",
         "Server email (SMTP_USER / SMTP_PASS) is not configured yet. Send the message below manually, or use ‘Resend email’ in Admin ▸ Info Requests after setup.");
   openModal(
     '<div class="modal__head"><h2>' + L("메일 자동 발송 불가", "Automatic email unavailable") + '</h2><button class="xbtn" data-act="modal-close">×</button></div>' +
@@ -1387,7 +1387,7 @@ async function notifyMail(kind, params) {
   const tpl = kind === "requester" ? EMAILCFG.TPL_REQUESTER : EMAILCFG.TPL_ADMIN;
   if (emailConfigured() && tpl) {
     try { await sendMail(tpl, params); return { ok: true, via: "emailjs" }; }
-    catch (e2) { return { ok: false, http: http, note: "메일 발송에 실패했습니다. EmailJS 설정을 확인하세요." }; }
+    catch (e2) { return { ok: false, http: http, note: "메일 발송에 실패했습니다. EmailJS 설정을 확인해 주세요." }; }
   }
   return {
     ok: false, http: http || 404, mailto: true,
@@ -1507,7 +1507,7 @@ async function copyText(t) {
   try {
     if (navigator.clipboard && window.isSecureContext) {
       await navigator.clipboard.writeText(t);
-      toast("복사했습니다.");
+      toast("복사되었습니다.");
       return;
     }
   } catch (e) {}
@@ -1517,13 +1517,13 @@ async function copyText(t) {
   let ok = false;
   try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
   ta.remove();
-  toast(ok ? "복사했습니다." : 복사실패);
+  toast(ok ? "복사되었습니다." : 복사실패);
 }
 const 복사실패 = "복사하지 못했습니다. 직접 선택해 주세요.";
 
 function friendly(e) {
   const m = (e && (e.message || e.error_description || e.hint)) || "";
-  if (/row-level security|permission denied/i.test(m)) return "권한이 없습니다. 최고관리자 계정으로 로그인했는지 확인하세요.";
+  if (/row-level security|permission denied/i.test(m)) return "권한이 없습니다. 최고관리자 계정으로 로그인했는지 확인해 주세요.";
   if (/duplicate key/i.test(m)) return "이미 존재하는 값입니다. 다시 시도해 주세요.";
   if (/JWT|token/i.test(m)) return "로그인이 만료되었습니다. 다시 로그인해 주세요.";
   return m || "요청을 처리하지 못했습니다.";
@@ -1531,10 +1531,10 @@ function friendly(e) {
 function friendlyAuth(e) {
   const m = (e && (e.message || e.error_description)) || "";
   if (/Invalid login credentials/i.test(m)) return "이메일 또는 비밀번호가 올바르지 않습니다.";
-  if (/Email not confirmed/i.test(m)) return "메일 확인이 필요합니다. 받은편지함의 확인 링크를 눌러주세요.";
+  if (/Email not confirmed/i.test(m)) return "메일 확인이 필요합니다. 받은편지함의 확인 링크를 눌러 주세요.";
   if (/User already registered/i.test(m)) return "이미 등록된 계정입니다. 로그인해 주세요.";
   if (/Password should be at least/i.test(m)) return "비밀번호는 6자 이상이어야 합니다.";
-  if (/Database error saving new user|restrict/i.test(m)) return "이 주소로는 가입할 수 없습니다. 관리자에게 초대를 요청하세요.";
+  if (/Database error saving new user|restrict/i.test(m)) return "이 주소로는 가입할 수 없습니다. 관리자에게 초대를 요청해 주세요.";
   return m || "요청을 처리하지 못했습니다.";
 }
 
@@ -1666,7 +1666,7 @@ async function boot() {
   const SB_URL = normalizeUrl(CONFIG.SUPABASE_URL);
   const SB_KEY = CONFIG.SUPABASE_KEY || CONFIG.SUPABASE_ANON_KEY || "";
   if (!/^https?:\/\//i.test(SB_URL) || !SB_KEY) { ui.screen = "setup"; return render(); }
-  if (!window.supabase) { ui.screen = "setup"; ui.err = "라이브러리를 불러오지 못했습니다. 네트워크를 확인하세요."; return render(); }
+  if (!window.supabase) { ui.screen = "setup"; ui.err = "페이지를 불러오지 못했습니다. 네트워크 연결 상태를 확인해 주세요."; return render(); }
 
   sb = window.supabase.createClient(SB_URL, SB_KEY, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
@@ -1736,7 +1736,7 @@ async function signIn(email, password) {
   if (got && want && got !== want) {
     try { await sb.auth.signOut(); } catch (e) {}
     me = null;
-    throw new Error("세션이 다른 계정(" + got + ")으로 열렸습니다. 다시 로그인해 주세요.");
+    throw new Error("다른 계정(" + got + ")으로 로그인되어 있습니다. 다시 로그인해 주세요.");
   }
   me = data.user;
   admin.profile = null; admin.sections = []; admin.codes = []; admin.requests = [];
@@ -1884,7 +1884,7 @@ const EN = {
   "등록된 항목이 없습니다.": "No entries yet.",
   "아직 공개된 섹션이 없습니다.": "No sections published yet.",
   "자세히 보기": "View details", "링크 열기": "Open link",
-  "이름": "Name", "이름을 입력하세요": "Your name"
+  "이름": "Name", "이름 입력": "Your name"
 };
 function T(s) { return LANG === "en" ? (EN[s] || s) : s; }
 async function trRich(s, tl) {
@@ -2358,7 +2358,7 @@ function viewDoc() {
         '<button class="btn btn--ghost btn--sm" data-act="print">' + T("PDF로 저장") + '</button></div></div>' +
       '<header class="hero">' +
         '<div class="hero__eyebrow"><span class="eyebrow">Curriculum Vitae</span><span class="line"></span><span style="font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:.08em">' + new Date().getFullYear() + "</span></div>" +
-        '<div class="hero__top"><div><h1>' + esc(p.full_name || "이름을 입력하세요") + "</h1>" +
+        '<div class="hero__top"><div><h1>' + esc(p.full_name || "이름 입력") + "</h1>" +
           (p.role ? '<p class="hero__role">' + esc(p.role) + "</p>" : "") + "</div>" +
           (p.photo_url ? '<img class="hero__photo" src="' + esc(p.photo_url) + '" alt="프로필 사진" />' : "") + "</div>" +
         (p.summary ? '<p class="hero__summary">' + rich(p.summary) + "</p>" : "") +
@@ -2532,7 +2532,7 @@ function panelSections() {
           "</div></div>";
       }).join("")
     : '<div class="panel" style="text-align:center;padding:44px 24px"><p style="margin:0 0 6px;font-size:13.5px;font-weight:600">섹션이 없습니다</p>' +
-      '<p style="margin:0 0 18px;font-size:12.5px;color:var(--muted)">경력, 학력, 활동 등 원하는 항목을 직접 만들어 보세요.</p>' +
+      '<p style="margin:0 0 18px;font-size:12.5px;color:var(--muted)">경력, 학력, 활동 등 원하는 항목을 직접 추가할 수 있습니다.</p>' +
       '<button class="btn btn--sm" data-act="seed">기본 섹션 4개 만들기</button></div>';
 
   return pageHead("섹션 구성", "이력서의 목차를 직접 설계합니다. 순서·이름·형식을 자유롭게 바꾸세요.",
@@ -2593,10 +2593,10 @@ function panelSettings() {
       "<dt>비밀번호</dt><dd><button class=\"linkbtn\" data-act=\"auth-reset\">재설정 메일 보내기</button></dd></dl></div>" +
     myLinkPanel() +
     '<div class="panel"><div class="panel__head"><div><p class="panel__title">계정 진단</p><p class="panel__note">로그인 계정과 데이터 소유자가 일치하는지 확인합니다.</p></div></div><dl class="kv"><dt>로그인 계정</dt><dd>'+esc((me&&me.email)||"—")+'</dd><dt>프로필 소유자</dt><dd>'+esc((admin.profile&&admin.profile.owner_id)||"—")+'</dd><dt>내 계정 ID</dt><dd>'+esc((me&&me.id)||"—")+'</dd></dl></div>' +
-    '<div class="panel"><div class="panel__head"><div><p class="panel__title">기본 언어</p><p class="panel__note">이력서를 처음 열었을 때 보여질 언어입니다. 방문자는 열람 화면에서 다른 언어로 바꿀 수 있습니다.</p></div></div>' +
+    '<div class="panel"><div class="panel__head"><div><p class="panel__title">기본 언어</p><p class="panel__note">이력서를 처음 열었을 때 표시되는 언어입니다. 방문자는 열람 화면에서 다른 언어로 바꿀 수 있습니다.</p></div></div>' +
       '<select class="input" id="set-lang" style="max-width:220px"><option value="ko"' + (LANG === "ko" ? " selected" : "") + '>한국어</option><option value="en"' + (LANG === "en" ? " selected" : "") + '>English</option></select></div>' +
     '<div class="panel"><div class="panel__head"><div><p class="panel__title">버전</p><p class="panel__note">배포 확인용 표식입니다. 아래 값이 최신 빌드와 같으면 새 파일이 적용된 상태입니다.</p></div></div>' +
-      '<p style="margin:0;font-family:var(--mono);font-size:12px">BUILD v77</p></div>' +
+      '<p style="margin:0;font-family:var(--mono);font-size:12px">BUILD v78</p></div>' +
     '<div class="panel"><div class="panel__head"><div><p class="panel__title">연결 정보</p><p class="panel__note">anon 키는 공개되어도 안전합니다. 쓰기 권한은 RLS가 관리자 이메일로 제한합니다.</p></div></div>' +
       '<dl class="kv"><dt>Project URL</dt><dd style="font-family:var(--mono);font-size:11.5px;word-break:break-all">' + esc(normalizeUrl(CONFIG.SUPABASE_URL)) + "</dd></dl></div>" +
     '<div class="panel"><div class="panel__head"><div><p class="panel__title">계정</p><p class="panel__note">탈퇴하면 이 계정의 이력서·섹션·열람 코드가 모두 삭제됩니다. 되돌릴 수 없습니다.</p></div></div>' +
@@ -2632,16 +2632,16 @@ async function exportResumeJSON() {
     a.href = url; a.download = "resume-archive-" + dkey() + ".json";
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
-    toast("백업 파일을 내려받았습니다");
-  } catch (e) { toast("내보내기에 실패했습니다"); }
+    toast("백업 파일을 내려받았습니다.");
+  } catch (e) { toast("내보내기에 실패했습니다."); }
 }
 
 async function importResumeJSON(input) {
   const f = input && input.files && input.files[0];
   if (!f) return;
   let data = null;
-  try { data = JSON.parse(await f.text()); } catch (e) { toast("JSON 형식이 아닙니다"); input.value = ""; return; }
-  if (!data || !Array.isArray(data.sections)) { toast("이력서 백업 파일이 아닙니다"); input.value = ""; return; }
+  try { data = JSON.parse(await f.text()); } catch (e) { toast("JSON 형식이 아닙니다."); input.value = ""; return; }
+  if (!data || !Array.isArray(data.sections)) { toast("이력서 백업 파일이 아닙니다."); input.value = ""; return; }
   if (!confirm("현재 이력서를 모두 지우고 이 파일로 교체합니다. 계속할까요?")) { input.value = ""; return; }
   try {
     const d1 = await sb.from("items").delete().or("owner_id.is.null,owner_id.eq." + me.id); if (d1.error) throw d1.error;
@@ -2671,8 +2671,8 @@ async function importResumeJSON(input) {
     }
     input.value = "";
     await refreshAdmin(); render();
-    toast("이력서를 복원했습니다");
-  } catch (e) { input.value = ""; toast("복원 실패: " + (e.message || "")); }
+    toast("이력서가 복원되었습니다.");
+  } catch (e) { input.value = ""; toast("복원에 실패했습니다: " + (e.message || "")); }
 }
 window.importResumeJSON = importResumeJSON;
 
@@ -2753,7 +2753,7 @@ function itemModal(secId, itemId) {
   admin.itemImage = it.image_url || "";
   const tags = Array.isArray(it.tags) ? it.tags.join(", ") : (it.tags || "");
   const body = sec.kind === "text"
-    ? '<div class="field"><label for="it-desc">본문</label><textarea id="it-desc" rows="7" placeholder="문단을 입력하세요">' + esc(it.description) + "</textarea></div>"
+    ? '<div class="field"><label for="it-desc">본문</label><textarea id="it-desc" rows="7" placeholder="본문 입력">' + esc(it.description) + "</textarea></div>"
     : '<div class="field"><label for="it-title">제목</label><input class="input" id="it-title" value="' + esc(it.title) + '" placeholder="' + (sec.kind === "grid" ? "프로젝트 · 활동 이름" : "직무 · 전공") + '" /></div>' +
       '<div class="row row--2">' +
         '<div class="field"><label for="it-org">회사 · 학교</label><input class="input" id="it-org" value="' + esc(it.org) + '" placeholder="예시: 쿼타랩 주식회사 · ○○대학교" /></div>' +
@@ -2792,7 +2792,7 @@ function itemModal(secId, itemId) {
             '<input type="checkbox" data-rel value="' + esc(c.id) + '"' + (mine ? " checked" : "") + (lock ? " disabled" : "") + ' />' +
             '<span class="relpick__n">' + esc(c.name) + '</span><span class="relpick__s">' + esc(c.sec) + '</span>' +
             (lock
-              ? '<span class="relpick__lock" title="상대 항목에서 설정한 연결입니다. 이 화면에서는 바꿀 수 없습니다 — 해제·변경은 상대 항목의 편집 화면에서 하세요.">' + (mine ? "양쪽에 저장됨 · 해제는 상대 항목에서" : "상대가 연결함 · 수정은 상대 항목에서") + "</span>" +
+              ? '<span class="relpick__lock" title="상대 항목에서 설정한 연결입니다. 이 화면에서는 바꿀 수 없습니다 — 해제·변경은 상대 항목의 편집 화면에서 해 주세요.">' + (mine ? "양쪽에 저장됨 · 해제는 상대 항목에서" : "상대가 연결함 · 수정은 상대 항목에서") + "</span>" +
                 (mine ? '<button type="button" class="relpick__unlock" data-unrel="' + esc(c.id) + '" title="양쪽에 저장된 연결을 정리합니다. 이 항목 쪽 연결만 해제됩니다(저장 시 반영).">여기서 연결 해제</button>' : "")
               : "") +
           '</label>';
@@ -2817,7 +2817,7 @@ function itemModal(secId, itemId) {
   const trField = '<details class="enbox" open><summary>번역본 직접 편집 · ' + esc(langLabel(TR_LANG)) + '</summary>' +
     '<div class="field"><label for="tr-lang-item">언어</label>' +
       langSelect("tr-lang-item", TR_LANG, ' onchange="window.__setEditLang(this.value)"') +
-      '<span class="hint">번역이 어색하면 여기서 바로 고치세요. 저장하면 열람 화면에 반영됩니다.</span></div>' +
+      '<span class="hint">번역이 어색하면 여기서 바로 수정할 수 있습니다. 저장하면 열람 화면에 반영됩니다.</span></div>' +
     '<div class="field"><label for="it-en-title">제목 (' + esc(langLabel(TR_LANG)) + ')</label><input class="input" id="it-en-title" value="' + esc(itTr.title || "") + '" /></div>' +
     '<div class="row row--2"><div class="field"><label for="it-en-org">회사 · 학교 (' + esc(langLabel(TR_LANG)) + ')</label><input class="input" id="it-en-org" value="' + esc(itTr.org || "") + '" /></div>' +
     '<div class="field"><label for="it-en-role">직책 (' + esc(langLabel(TR_LANG)) + ')</label><input class="input" id="it-en-role" value="' + esc(itTr.role || "") + '" /></div></div>' +
@@ -2860,7 +2860,7 @@ async function submitSection(form) {
       const { error } = await sb.from("sections").insert({ title, kind, description, position: admin.sections.length, en: en || {}, owner_id: me.id });
       if (error) throw error;
     }
-  }, id ? "섹션을 수정했습니다." : "섹션을 추가했습니다.");
+  }, id ? "섹션이 수정되었습니다." : "섹션이 추가되었습니다.");
 }
 
 const OPTIONAL_ITEM_KEYS = ["image_url", "role", "link_label", "highlights", "en", "related"];
@@ -2924,7 +2924,7 @@ async function submitItem(form) {
       const { error } = await itemWriteItem("insert", Object.assign({ section_id: secId, position: (sec ? sec.items.length : 0) }, row));
       if (error) throw error;
     }
-  }, id ? "항목을 저장했습니다." : "항목을 추가했습니다.");
+  }, id ? "항목이 저장되었습니다." : "항목이 추가되었습니다.");
 }
 
 async function issueCode(days, label, customUntil) {
@@ -3006,7 +3006,7 @@ function readItemPhoto(file) {
     admin.itemImage = cv.toDataURL("image/jpeg", 0.8);
     const box = $(".imgpick__box");
     if (box) box.innerHTML = '<img src="' + admin.itemImage + '" alt="" />';
-    toast("사진을 첨부했습니다. 저장을 눌러 반영하세요.");
+    toast("사진이 첨부되었습니다. 저장을 누르면 반영됩니다.");
   };
   img.onerror = () => { URL.revokeObjectURL(url); toast("이미지를 읽을 수 없습니다."); };
   img.src = url;
@@ -3026,7 +3026,7 @@ function readPhoto(file) {
     cv.getContext("2d").drawImage(img, 0, 0, w, h);
     URL.revokeObjectURL(url);
     if (w * h > 0) admin.profile.photo_url = cv.toDataURL("image/jpeg", 0.82);
-    await persist(saveProfileRow, "사진을 저장했습니다.");
+    await persist(saveProfileRow, "사진이 저장되었습니다.");
   };
   img.onerror = () => { URL.revokeObjectURL(url); toast("이미지를 읽을 수 없습니다."); };
   img.src = url;
@@ -3052,7 +3052,7 @@ async function seedSections() {
         if (e2) throw e2;
       }
     }
-  }, "기본 섹션을 만들었습니다.");
+  }, "기본 섹션이 추가되었습니다.");
 }
 
 /* ============================================================
@@ -3070,11 +3070,11 @@ async function handleAction(act, el) {
         rd.onload = async () => {
           try {
             const obj = JSON.parse(String(rd.result || ''));
-            if (!obj || obj.app !== 'resume-archive' || !obj.profile) { toast('레쥬메 아카이브 백업 파일이 아닙니다'); return; }
+            if (!obj || obj.app !== 'resume-archive' || !obj.profile) { toast('이력서 아카이브 백업 파일이 아닙니다.'); return; }
             if (!confirm('불러온 내용으로 현재 이력서를 덮어씁니다. 계속할까요?')) return;
             await importResumeJSON(obj);
-            toast('불러오기 완료');
-          } catch (e) { toast('불러오기 실패: ' + ((e && e.message) || e)); }
+            toast('불러오기가 완료되었습니다.');
+          } catch (e) { toast('불러오기에 실패했습니다: ' + ((e && e.message) || e)); }
         };
         rd.readAsText(fl);
       };
@@ -3085,7 +3085,7 @@ async function handleAction(act, el) {
       return openModal('<div class="modal__head"><h2>English version</h2><button class="xbtn" data-act="modal-close">×</button></div>' +
         '<div class="modal__body">' +
           '<p class="hint" style="margin:0 0 6px">한국어 내용을 자동으로 영어로 번역해 저장합니다.</p>' +
-          '<p class="hint" style="margin:0 0 16px">번역 시 입력한 텍스트가 Google 번역으로 전송됩니다. 비공개가 중요하면 아래 내보내기/붙여넣기를 사용하세요.</p>' +
+          '<p class="hint" style="margin:0 0 16px">번역 시 입력한 텍스트가 Google 번역으로 전송됩니다. 비공개가 중요하면 아래 내보내기/붙여넣기를 사용해 주세요.</p>' +
           '<div class="field"><label for="tr-target">번역할 언어</label>' + langSelect("tr-target", TR_LANG) + '</div>' +
           '<div class="actions" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="en-auto">자동 번역 실행</button>' +
           '<button class="btn btn--ghost" data-act="en-export">원문 내보내기</button>' +
@@ -3121,7 +3121,7 @@ async function handleAction(act, el) {
               setTr(it, TR_LANG, iEn);
             }
           }
-          toast((langLabel(TR_LANG) + " 번역을 저장했습니다. 상단 언어 선택에서 확인하세요."));
+          toast((langLabel(TR_LANG) + " 번역이 저장되었습니다. 상단 언어 선택에서 확인하세요."));
         } catch (e) {
           const m = String((e && e.message) || e);
           toast(/column|schema|does not exist/i.test(m) ? "Supabase에서 05-supabase-english.sql을 먼저 실행해 주세요." : ("번역 실패: " + m));
@@ -3181,7 +3181,7 @@ async function handleAction(act, el) {
           if (/column|schema cache|does not exist/i.test(m)) throw new Error("Supabase에서 05-supabase-english.sql을 먼저 실행해 주세요.");
           throw e;
         }
-      }, "영어 번역을 적용했습니다.");
+      }, "영어 번역이 적용되었습니다.");
     }
     case "lang": {
       LANG = el.dataset.lang === "en" ? "en" : "ko";
@@ -3211,9 +3211,9 @@ async function handleAction(act, el) {
     case "back-admin": ui.screen = "admin"; return render();
     case "lock":
       SESS.removeItem(UNLOCK_KEY); doc = null; ui.screen = "gate"; ui.gateErr = ""; return render();
-    case "refresh": return persist(async () => {}, "새로고침했습니다.");
+    case "refresh": return persist(async () => {}, "새로고침되었습니다.");
 
-    case "save-profile": collectProfile(); return persist(saveProfileRow, "프로필을 저장했습니다.");
+    case "save-profile": collectProfile(); return persist(saveProfileRow, "프로필이 저장되었습니다.");
     case "link-add":
       collectProfile(); admin.profile.links = admin.profile.links || [];
       admin.profile.links.push({ label: "", url: "" });
@@ -3221,7 +3221,7 @@ async function handleAction(act, el) {
     case "link-del":
       collectProfile(); admin.profile.links.splice(+el.dataset.idx, 1);
       return persist(saveProfileRow, null);
-    case "photo-remove": admin.profile.photo_url = ""; return persist(saveProfileRow, "사진을 삭제했습니다.");
+    case "photo-remove": admin.profile.photo_url = ""; return persist(saveProfileRow, "사진이 삭제되었습니다.");
     case "item-photo-remove": admin.itemImage = ""; {
       const box = $(".imgpick__box"); if (box) box.innerHTML = "<span>NO IMG</span>";
       return;
@@ -3238,7 +3238,7 @@ async function handleAction(act, el) {
         await persist(async () => {
           const { error } = await sb.from("sections").delete().eq("id", s.id);
           if (error) throw error;
-        }, "섹션을 삭제했습니다.");
+        }, "섹션이 삭제되었습니다.");
       }, true);
     }
     case "sec-toggle": {
@@ -3247,7 +3247,7 @@ async function handleAction(act, el) {
       return persist(async () => {
         const { error } = await sb.from("sections").update({ visible: s.visible === false }).eq("id", s.id);
         if (error) throw error;
-      }, s.visible === false ? "다시 표시합니다." : "열람 화면에서 숨겼습니다.");
+      }, s.visible === false ? "열람 화면에 다시 표시됩니다." : "열람 화면에서 숨겼습니다.");
     }
     case "sec-up":
     case "sec-down": {
@@ -3278,14 +3278,14 @@ async function handleAction(act, el) {
         const res = await Promise.all(sec.items.map((x, k) => sb.from("items").update({ position: k }).eq("id", x.id)));
         const bad = res.find((r) => r && r.error);
         if (bad) throw bad.error;
-      }, "순서를 변경했습니다.");
+      }, "순서가 변경되었습니다.");
     }
     case "item-edit": return itemModal(el.dataset.sec, el.dataset.id);
     case "item-del":
       return persist(async () => {
         const { error } = await sb.from("items").delete().eq("id", el.dataset.id);
         if (error) throw error;
-      }, "항목을 삭제했습니다.");
+      }, "항목이 삭제되었습니다.");
 
     case "logs-csv": {
       const lr = [["일시", "코드", "라벨"]].concat((admin.logs || []).map(function (l) {
@@ -3313,7 +3313,7 @@ async function handleAction(act, el) {
         const { error } = await sb.from("access_codes").update({ revoked: true }).eq("revoked", false);
         if (error) throw error;
       }, null);
-      if (res) showCodeModal(res.code, res.until, "새 코드를 발급하고 이전 코드는 모두 회수했습니다. 이 코드만 유효합니다.");
+      if (res) showCodeModal(res.code, res.until, "새 코드가 발급되고 이전 코드는 모두 회수되었습니다. 이 코드만 유효합니다.");
       return;
     }
     case "code-copy": return copyText(el.dataset.code || "");
@@ -3321,12 +3321,12 @@ async function handleAction(act, el) {
       return persist(async () => {
         const { error } = await sb.from("access_codes").update({ revoked: true }).eq("id", el.dataset.id);
         if (error) throw error;
-      }, "코드를 회수했습니다.");
+      }, "코드가 회수되었습니다.");
     case "code-restore":
       return persist(async () => {
         const { error } = await sb.from("access_codes").update({ revoked: false }).eq("id", el.dataset.id);
         if (error) throw error;
-      }, "코드를 다시 사용할 수 있게 했습니다.");
+      }, "코드가 복구되었습니다.");
     case "code-del": {
       const c = (admin.codes || []).find((x) => x.id === el.dataset.id);
       if (!c) return;
@@ -3335,7 +3335,7 @@ async function handleAction(act, el) {
         await persist(async () => {
           const { error } = await sb.from("access_codes").delete().eq("id", c.id);
           if (error) throw error;
-        }, "코드를 삭제했습니다.");
+        }, "코드가 삭제되었습니다.");
       }, true);
     }
     case "ir-resolve": {
@@ -3354,7 +3354,7 @@ async function handleAction(act, el) {
           try { await refreshAdmin(); } catch (e3) {}
           render();
           toast(res.ok
-            ? L("완료 처리했습니다. 열람자에게 메일 알림을 보냈습니다.", "Resolved. The viewer has been notified by email.")
+            ? L("완료 처리되었습니다. 열람자에게 메일 알림을 보냈습니다.", "Resolved. The viewer has been notified by email.")
             : L("완료 처리되었지만 메일 발송은 실패했습니다. ", "Resolved, but the email failed. ") + res.note);
         });
     }
@@ -3366,7 +3366,7 @@ async function handleAction(act, el) {
         ? { to_email: notifyEmail(), item_title: r.item_title || "", requester_email: r.requester_email || "", message: r.message || "" }
         : { to_email: r.requester_email || "", item_title: r.item_title || "", admin_email: notifyEmail() });
       toast(res.ok
-        ? L("메일을 재발송했습니다.", "Email resent.")
+        ? L("메일이 재발송되었습니다.", "Email resent.")
         : L("메일 발송에 실패했습니다. ", "Email failed. ") + res.note);
       return;
     }
@@ -3419,7 +3419,7 @@ document.addEventListener("submit", async (e) => {
     if (f.id === "gate-form") return await submitGate();
     if (f.id === "auth-form") return await submitAuth(f);
     if (f.id === "recover-form") return await submitRecover();
-    if (f.id === "profile-form") { collectProfile(); return await persist(saveProfileRow, "프로필을 저장했습니다."); }
+    if (f.id === "profile-form") { collectProfile(); return await persist(saveProfileRow, "프로필이 저장되었습니다."); }
     if (f.id === "section-form") return await submitSection(f);
     if (f.id === "item-form") return await submitItem(f);
     if (f.id === "code-form") return await submitCode(f);
@@ -3439,8 +3439,8 @@ async function submitGate() {
     if (!res) throw new Error("응답이 비어 있습니다.");
     if (!res.ok) {
       errEl.textContent =
-        res.reason === "revoked" ? "회수된 코드입니다. 담당자에게 새 코드를 요청하세요." :
-        res.reason === "expired" ? "유효기간이 지난 코드입니다. 담당자에게 새 코드를 요청하세요." :
+        res.reason === "revoked" ? "회수된 코드입니다. 담당자에게 새 코드를 요청해 주세요." :
+        res.reason === "expired" ? "유효기간이 지난 코드입니다. 담당자에게 새 코드를 요청해 주세요." :
         "사용할 수 없는 코드입니다. 코드를 다시 확인해 주세요.";
       return;
     }
@@ -3462,7 +3462,7 @@ async function submitAuth(form) {
   if (btn) btn.disabled = true;
   try {
     const liEmail = ($("#li-email") ? $("#li-email").value : "").trim();
-    if (!liEmail) { ui.err = "이메일을 입력하세요."; return render(); }
+    if (!liEmail) { ui.err = "이메일을 입력해 주세요."; return render(); }
     await signIn(liEmail, $("#li-pw").value);
   } catch (err) {
     ui.err = friendlyAuth(err);
@@ -3476,7 +3476,7 @@ async function submitRecover() {
   const pw = $("#rc-pw").value, pw2 = $("#rc-pw2").value;
   ui.err = "";
   if (pw.length < 6) { ui.err = "비밀번호는 6자 이상이어야 합니다."; return render(); }
-  if (pw !== pw2) { ui.err = "비밀번호가 서로 일치하지 않습니다."; return render(); }
+  if (pw !== pw2) { ui.err = "비밀번호가 일치하지 않습니다."; return render(); }
   try {
     const { data, error } = await sb.auth.updateUser({ password: pw });
     if (error) throw error;
@@ -3484,7 +3484,7 @@ async function submitRecover() {
     await refreshAdmin();
     ui.screen = "admin";
     render();
-    toast("비밀번호를 변경했습니다.");
+    toast("비밀번호가 변경되었습니다.");
   } catch (err) {
     ui.err = friendlyAuth(err);
     render();
@@ -3499,7 +3499,7 @@ function openInfoRequest(itemTitle, itemId) {
       '<p style="margin:0 0 4px;font-size:12.5px;color:var(--ink2);line-height:1.7">' + L("‘<b>" + esc(itemTitle) + "</b>’ 항목에 대해 이력서 관리자에게 추가 정보를 요청합니다.", "Request additional information about ‘<b>" + esc(itemTitle) + "</b>’ from the resume owner.") + '</p>' +
       '<p style="margin:0 0 14px;font-size:11.5px;color:var(--muted);line-height:1.7">' + L("보완이 완료되면 아래 이메일로 알림을 받습니다.", "You will be notified at this email once the information is provided.") + '</p>' +
       '<div class="field"><label for="ir-email">이메일</label><input class="input" id="ir-email" type="email" autocomplete="email" placeholder="name@example.com" /></div>' +
-      '<div class="field"><label for="ir-msg">요청 내용</label><textarea id="ir-msg" rows="4" placeholder="궁금한 점을 적어주세요. 예: 이 프로젝트에서 맡은 역할과 결과 지표"></textarea></div>' +
+      '<div class="field"><label for="ir-msg">요청 내용</label><textarea id="ir-msg" rows="4" placeholder="내용 입력. 예: 이 프로젝트에서 맡은 역할과 결과 지표"></textarea></div>' +
     '</div><div class="modal__foot"><button type="button" class="btn btn--ghost" data-act="modal-close">' + L("취소", "Cancel") + '</button>' +
     '<button class="btn" type="submit">' + L("요청 보내기", "Send request") + '</button></div></form>'
   );
@@ -3633,7 +3633,7 @@ async function approveRequest(id) {
   try { await refreshAdmin(); } catch (e) {}
   render();
   openModal('<div class="modal__head"><h2>가입 링크</h2><button class="xbtn" data-act="modal-close">×</button></div><div class="modal__body">' +
-    '<p style="margin:0 0 12px;font-size:13px;color:var(--ink2)">' + esc(r.email || "") + " 님에게 아래 링크를 전달하세요. 한 번만 사용할 수 있습니다.</p>" +
+    '<p style="margin:0 0 12px;font-size:13px;color:var(--ink2)">' + esc(r.email || "") + " 님에게 아래 링크를 전달해 주세요. 한 번만 사용할 수 있습니다.</p>" +
     '<div style="font-family:var(--mono);font-size:11.5px;word-break:break-all;background:var(--paper);border:1px solid var(--line);padding:12px">' + esc(link) + "</div></div>" +
     '<div class="modal__foot"><button class="btn btn--ghost" data-act="modal-close">닫기</button><button class="btn" data-act="copy-invite" data-link="' + esc(link) + '">링크 복사</button></div>');
 }
@@ -3695,7 +3695,7 @@ document.addEventListener("click", (e) => {
     e.preventDefault(); e.stopPropagation();
     const link = t.getAttribute("data-link") || "";
     if (navigator.clipboard) navigator.clipboard.writeText(link);
-    toast("링크를 복사했습니다.");
+    toast("링크가 복사되었습니다.");
   }
 }, true);
 
@@ -3749,7 +3749,7 @@ document.addEventListener("submit", async (e) => {
   if (!email) { toast("이메일을 입력해 주세요."); return; }
   const { error } = await sb.rpc("withdraw_signup", { p_email: email });
   if (error) { toast(friendly(error)); return; }
-  closeModal(); toast("요청을 철회했습니다.");
+  closeModal(); toast("요청이 철회되었습니다.");
 }, true);
 
 document.addEventListener("click", (e) => {
@@ -3766,7 +3766,7 @@ async function revokeInvite(id) {
     const { error } = await sb.rpc("revoke_invite", { p_id: id });
     if (error) { toast(friendly(error)); return; }
     try { await refreshAdmin(); } catch (e) {}
-    render(); toast("초대를 철회했습니다.");
+    render(); toast("초대가 철회되었습니다.");
   }, true);
 }
 
@@ -3789,7 +3789,7 @@ document.addEventListener("visibilitychange", async () => {
   try { await sb.auth.signOut(); } catch (e) {}
   ui.screen = "gate"; ui.err = "";
   render();
-  toast("세션이 종료되었습니다. 다시 로그인해 주세요.");
+  toast("로그아웃되었습니다. 다시 로그인해 주세요.");
 });
 
 /* ---------- 계정별 고유 링크 ---------- */
@@ -3809,7 +3809,7 @@ function viewDenied() {
   return '<div class="auth"><div class="auth__card">' +
     '<div class="auth__brand">' + BRAND(false) + '</div>' +
     '<h1 class="auth__title">권한이 없습니다</h1>' +
-    '<p class="auth__desc">이 링크는 다른 계정의 이력서입니다. 본인 계정의 이력서로 이동합니다.</p>' +
+    '<p class="auth__desc">이 링크는 다른 계정의 이력서에 연결되어 있습니다. 본인 계정의 이력서로 이동합니다.</p>' +
     '<a class="btn btn--block" href="' + esc(myLink()) + '">내 이력서로 이동</a>' +
     '<div class="auth__alt"><button class="linkbtn" data-act="logout">로그아웃</button></div>' +
     '</div></div>';
@@ -3841,9 +3841,9 @@ function mySlug(){ return me && me.email ? slugifyEmail(me.email) : ""; }
 function routeSlug(){ try{ return decodeURIComponent(location.pathname.split("/").filter(Boolean).filter(function(s){return s!=="resume";})[0]||"").toLowerCase(); }catch(e){ return ""; } }
 function myLink(){ return location.origin + SITE_BASE + "/" + encodeURIComponent(mySlug()); }
 function myLinkPanel(){ return '<div class="panel"><div class="panel__head"><div><p class="panel__title">내 이력서 링크</p><p class="panel__note">이 링크로 들어오면 본인 이력서만 열립니다.</p></div></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><code style="font-family:var(--mono);font-size:12px;word-break:break-all">'+esc(myLink())+'</code><button class="btn btn--ghost btn--sm" data-act="copy-mylink">복사</button></div></div>'; }
-function viewDenied(){ return '<div class="auth"><div class="auth__card"><div class="auth__brand">'+BRAND(false)+'</div><h1 class="auth__title">권한이 없습니다</h1><p class="auth__desc">'+(ui.err?esc(ui.err):'이 링크는 다른 계정의 이력서입니다. 본인 계정의 이력서로 이동합니다.')+'</p><a class="btn btn--block" href="'+esc(myLink())+'">내 이력서로 이동</a><div class="auth__alt"><button class="linkbtn" data-act="logout">로그아웃</button></div></div></div>'; }
+function viewDenied(){ return '<div class="auth"><div class="auth__card"><div class="auth__brand">'+BRAND(false)+'</div><h1 class="auth__title">권한이 없습니다</h1><p class="auth__desc">'+(ui.err?esc(ui.err):'이 링크는 다른 계정의 이력서에 연결되어 있습니다. 본인 계정의 이력서로 이동합니다.')+'</p><a class="btn btn--block" href="'+esc(myLink())+'">내 이력서로 이동</a><div class="auth__alt"><button class="linkbtn" data-act="logout">로그아웃</button></div></div></div>'; }
 function applySlugRoute(){ try{ if(!me) return; const m=mySlug(); if(!m) return; const w=routeSlug(); if(w && w!==m){ ui.screen="denied"; return; } if(!w) history.replaceState(null,"",SITE_BASE+"/"+encodeURIComponent(m)); }catch(e){} }
-document.addEventListener("click", function(e){ var t=e.target && e.target.closest ? e.target.closest("[data-act='copy-mylink']") : null; if(!t) return; e.preventDefault(); try{ navigator.clipboard.writeText(myLink()); toast("링크를 복사했습니다."); }catch(err){ toast(myLink()); } }, true);
+document.addEventListener("click", function(e){ var t=e.target && e.target.closest ? e.target.closest("[data-act='copy-mylink']") : null; if(!t) return; e.preventDefault(); try{ navigator.clipboard.writeText(myLink()); toast("링크가 복사되었습니다."); }catch(err){ toast(myLink()); } }, true);
 
 document.addEventListener("change", async function (e) {
   if (!e.target || e.target.id !== "set-lang") return;
@@ -3858,7 +3858,7 @@ document.addEventListener("change", async function (e) {
     admin.profile.lang = v;
     try { await sb.from("profile").update({ lang: v }).eq("owner_id", me.id); } catch (err) {}
   }
-  render(); toast(v === "en" ? "기본 언어를 English로 설정했습니다." : "기본 언어를 한국어로 설정했습니다.");
+  render(); toast(v === "en" ? "기본 언어가 English로 설정되었습니다." : "기본 언어가 한국어로 설정되었습니다.");
 }, true);
 
 document.addEventListener("change", function (e) {
@@ -3945,7 +3945,7 @@ Object.assign(CHROME_EN, {
   "인사담당자가 바로 연락할 수 있는 정보만 남기세요.": "Keep only what a recruiter needs to reach you.",
   "이력서의 목차를 직접 설계합니다. 순서·이름·형식을 자유롭게 바꾸세요.": "Design your own table of contents. Reorder, rename, restyle freely.",
   "고른 형태 그대로 열람 화면에 표시됩니다.": "Sections appear exactly as chosen.",
-  "경력, 학력, 활동 등 원하는 항목을 직접 만들어 보세요.": "Add your own entries: experience, education, activities.",
+  "경력, 학력, 활동 등 원하는 항목을 직접 추가할 수 있습니다.": "Add your own entries: experience, education, activities.",
   "계정과 연결 상태를 관리합니다.": "Manage your account and connections.",
   "로그인 계정과 데이터 소유자가 일치하는지 확인합니다.": "Verify the signed-in account owns this data.",
   "이 링크로 들어오면 본인 이력서만 열립니다.": "This link opens only your own resume.",
@@ -3958,7 +3958,7 @@ Object.assign(CHROME_EN, {
   "이 계정의 이력서·섹션·열람 코드가 모두 삭제됩니다. 계속할까요?": "This deletes the resume, sections, and codes for this account.",
   "저장은 되었지만 사진·성과는 반영되지 않았습니다. Supabase에서 04 SQL을 실행해 주세요.": "Saved, but photo/highlights need the 04 SQL migration.",
   "한국어 내용을 자동으로 영어로 번역해 저장합니다.": "Translates your content into English and saves it.",
-  "번역을 저장했습니다. 상단 언어 선택에서 확인하세요.": "Translation saved. Check it in the language selector.",
+  "번역이 저장되었습니다. 상단 언어 선택에서 확인하세요.": "Translation saved. Check it in the language selector.",
   "줄바꿈으로 구분하면 문서에 불릿 목록으로 표시됩니다.": "Line breaks become bullet points in the document.",
   "경력 항목을 선택하면 포트폴리오에서 서로 연결되어 표시됩니다.": "Linked entries appear connected in the portfolio.",
   "제목 아래 작은 설명": "Short description under the title",
@@ -3987,7 +3987,7 @@ Object.assign(CHROME_EN, {
   "초대 코드가 발급되었습니다": "Invite code issued",
   "가입 요청 철회": "Cancel request",
   "가입 링크": "Signup link",
-  "새 코드를 발급하고 이전 코드는 모두 회수했습니다. 이 코드만 유효합니다.": "A new code was issued and all previous ones were revoked.",
+  "새 코드가 발급되고 이전 코드는 모두 회수되었습니다. 이 코드만 유효합니다.": "A new code was issued and all previous ones were revoked.",
   "아래 코드를 인사담당자에게 전달하세요.": "Share this code with the recruiter.",
   "발급된 코드가 없습니다.": "No codes issued yet.",
   "아직 가입 요청이 없습니다.": "No requests yet.",
@@ -4014,7 +4014,7 @@ Object.assign(CHROME_EN, {
   "유효기간": "Valid until",
   "일 남음": "days left",
   "확인": "Done",
-  "이력서를 처음 열었을 때 보여질 언어입니다. 방문자는 열람 화면에서 다른 언어로 바꿀 수 있습니다.": "Language shown when your resume first opens. Visitors can switch it in the viewer.",
+  "이력서를 처음 열었을 때 표시되는 언어입니다. 방문자는 열람 화면에서 다른 언어로 바꿀 수 있습니다.": "Language shown when your resume first opens. Visitors can switch it in the viewer.",
   "배포 확인용 표식입니다. 아래 값이 최신 빌드와 같으면 새 파일이 적용된 상태입니다.": "Deployment marker. If the value matches the latest build, the newest file is live.",
   "anon 키는 공개되어도 안전합니다. 쓰기 권한은 RLS가 관리자 이메일로 제한합니다.": "The anon key is safe to expose; write access is restricted by RLS.",
   "탈퇴하면 이 계정의 이력서·섹션·열람 코드가 모두 삭제됩니다. 되돌릴 수 없습니다.": "Deleting removes this account's resume, sections, and codes. This cannot be undone.",
@@ -4060,7 +4060,7 @@ Object.assign(CHROME_EN, {
   "학력": "Education",
   "경력": "Experience",
   "활동": "Activities",
-  "문단을 입력하세요": "Write a paragraph",
+  "본문 입력": "Write a paragraph",
   "내 이력서 링크": "My resume link",
   "기본 언어": "Default language",
   "변경사항 저장": "Save changes",
@@ -4200,7 +4200,7 @@ async function switchBaseLang(target) {
   await refreshAdmin();
   TR_LANG = target === "en" ? "ko" : "en";
   render();
-  toast(target === "en" ? "영어를 기준 언어로 설정했습니다." : "한국어를 기준 언어로 설정했습니다.");
+  toast(target === "en" ? "기준 언어가 영어로 설정되었습니다." : "기준 언어가 한국어로 설정되었습니다.");
 }
 
 document.addEventListener("click", function (e) {
@@ -4370,54 +4370,54 @@ Object.assign(CHROME_EN, {
   "디자인 시스템": "Design system",
   "디자인 시스템, 리서치": "Design system, research",
   "리드 디자이너": "Lead designer",
-  "링크를 복사했습니다.": "Link copied.",
-  "프로필을 저장했습니다.": "Profile saved.",
-  "섹션을 추가했습니다.": "Section added.",
-  "섹션을 수정했습니다.": "Section updated.",
-  "섹션을 삭제했습니다.": "Section deleted.",
+  "링크가 복사되었습니다.": "Link copied.",
+  "프로필이 저장되었습니다.": "Profile saved.",
+  "섹션이 추가되었습니다.": "Section added.",
+  "섹션이 수정되었습니다.": "Section updated.",
+  "섹션이 삭제되었습니다.": "Section deleted.",
   "섹션을 삭제할까요?": "Delete this section?",
   "이미 섹션이 있습니다. 기존 구성을 확인해 주세요.": "Sections already exist. Review the current structure.",
-  "기본 섹션을 만들었습니다.": "Default sections created.",
-  "항목을 추가했습니다.": "Entry added.",
-  "항목을 저장했습니다.": "Entry saved.",
-  "항목을 삭제했습니다.": "Entry deleted.",
-  "순서를 변경했습니다.": "Order updated.",
+  "기본 섹션이 추가되었습니다.": "Default sections created.",
+  "항목이 추가되었습니다.": "Entry added.",
+  "항목이 저장되었습니다.": "Entry saved.",
+  "항목이 삭제되었습니다.": "Entry deleted.",
+  "순서가 변경되었습니다.": "Order updated.",
   "열람 화면에서 숨겼습니다.": "Hidden from the viewer.",
-  "다시 표시합니다.": "Visible again.",
+  "열람 화면에 다시 표시됩니다.": "Visible again.",
   "코드를 삭제할까요?": "Delete this code?",
-  "코드를 삭제했습니다.": "Code deleted.",
-  "코드를 회수했습니다.": "Code revoked.",
-  "코드를 다시 사용할 수 있게 했습니다.": "Code restored.",
+  "코드가 삭제되었습니다.": "Code deleted.",
+  "코드가 회수되었습니다.": "Code revoked.",
+  "코드가 복구되었습니다.": "Code restored.",
   "코드를 목록에서 완전히 지웁니다.": "Permanently removes the code from the list.",
-  "초대를 철회했습니다.": "Invite revoked.",
-  "요청을 철회했습니다.": "Request cancelled.",
-  "사진을 저장했습니다.": "Photo saved.",
+  "초대가 철회되었습니다.": "Invite revoked.",
+  "요청이 철회되었습니다.": "Request cancelled.",
+  "사진이 저장되었습니다.": "Photo saved.",
   "이미지를 읽을 수 없습니다.": "Could not read the image.",
   "이미지 파일만 등록할 수 있습니다.": "Only image files can be uploaded.",
   "이미지 파일만 첨부할 수 있습니다.": "Only image files can be attached.",
-  "비밀번호가 서로 일치하지 않습니다.": "Passwords do not match.",
-  "비밀번호를 변경했습니다.": "Password changed.",
+  "비밀번호가 일치하지 않습니다.": "Passwords do not match.",
+  "비밀번호가 변경되었습니다.": "Password changed.",
   "재설정 메일을 보냈습니다. 받은편지함을 확인하세요.": "Reset email sent. Check your inbox.",
   "가입 요청을 보냈습니다. 승인되면 링크를 받게 됩니다.": "Request sent. You will receive a link once approved.",
   "계정이 만들어졌습니다. 로그인해 주세요.": "Account created. Please sign in.",
-  "영어 번역을 적용했습니다.": "English translation applied.",
+  "영어 번역이 적용되었습니다.": "English translation applied.",
   "번역 중입니다. 잠시만 기다려 주세요…": "Translating. Please wait…",
-  "번역을 저장했습니다. 상단 언어 선택에서 확인하세요.": "Translation saved. Check it in the language selector.",
+  "번역이 저장되었습니다. 상단 언어 선택에서 확인하세요.": "Translation saved. Check it in the language selector.",
   "응답이 비어 있습니다.": "Empty response.",
   "연결에 문제가 있습니다. 잠시 후 다시 시도해 주세요.": "Connection problem. Try again shortly.",
   "이름과 이메일을 입력해 주세요.": "Enter your name and email.",
-  "유효기간이 지난 코드입니다. 담당자에게 새 코드를 요청하세요.": "This code has expired. Ask the owner for a new one.",
-  "회수된 코드입니다. 담당자에게 새 코드를 요청하세요.": "This code was revoked. Ask the owner for a new one.",
+  "유효기간이 지난 코드입니다. 담당자에게 새 코드를 요청해 주세요.": "This code has expired. Ask the owner for a new one.",
+  "회수된 코드입니다. 담당자에게 새 코드를 요청해 주세요.": "This code was revoked. Ask the owner for a new one.",
   "사용할 수 없는 코드입니다. 코드를 다시 확인해 주세요.": "Invalid code. Please check it again.",
   "최고관리자만 이력서를 수정하고 초대 코드를 발급할 수 있습니다.": "Only the owner can edit the resume and issue codes.",
   "이력서의 목차를 직접 설계합니다. 순서·이름·형식을 자유롭게 바꾸세요.": "Design your own table of contents. Reorder, rename, restyle freely.",
   "원문을 영어로 바꾸고 기존 원문은 한국어 번역본으로 이동합니다.": "Make English the source and move the current text to Korean translation.",
   "원문을 한국어로 바꾸고 기존 원문은 영어 번역본으로 이동합니다.": "Make Korean the source and move the current text to English translation.",
   "기준 언어 변경": "Change base language",
-  "기본 언어를 English로 설정했습니다.": "Default language set to English.",
-  "기본 언어를 한국어로 설정했습니다.": "Default language set to Korean.",
-  "영어를 기준 언어로 설정했습니다.": "English is now the base language.",
-  "한국어를 기준 언어로 설정했습니다.": "Korean is now the base language.",
+  "기본 언어가 English로 설정되었습니다.": "Default language set to English.",
+  "기본 언어가 한국어로 설정되었습니다.": "Default language set to Korean.",
+  "기준 언어가 영어로 설정되었습니다.": "English is now the base language.",
+  "기준 언어가 한국어로 설정되었습니다.": "Korean is now the base language.",
   "발급일로부터 7일간 유효한 코드입니다. 인사담당자에게 전달하세요.": "Valid for 7 days from issue. Share it with the recruiter.",
   "이 계정의 이력서·섹션·열람 코드가 모두 삭제됩니다. 계속할까요?": "This deletes the resume, sections, and codes for this account. Continue?",
   "이 초대를 철회하면 해당 링크로는 더 이상 가입할 수 없습니다.": "Revoking disables this signup link.",
@@ -4445,7 +4445,7 @@ Object.assign(CHROME_EN, {
   "열람자가 특정 항목에 대해 요청한 추가 정보 목록입니다. 보완을 마치면 아래 버튼으로 열람자에게 메일 알림을 보냅니다.": "Requests from viewers for more details on specific entries. Once you complete the information, notify the requester by email.",
   "완료 처리하면 요청자 이메일로 알림 메일이 발송됩니다.": "Resolving sends a notification email to the requester.",
   "요청이 접수되었습니다. 이력서 관리자에게 메일 알림을 보냈습니다.": "Request received. The resume owner has been notified by email.",
-  "완료 처리했습니다. 열람자에게 메일 알림을 보냈습니다.": "Resolved. The viewer has been notified by email.",
+  "완료 처리되었습니다. 열람자에게 메일 알림을 보냈습니다.": "Resolved. The viewer has been notified by email.",
   "올바른 이메일 주소를 입력해 주세요.": "Please enter a valid email address.",
   "요청 내용을 입력해 주세요.": "Please enter your request.",
   "보완 완료": "Provided"
@@ -4454,6 +4454,22 @@ Object.assign(CHROME_EN, {
 
 /* v67.1: 요약 주입 훅 */
 function render(){ __render(); }
+</script>
+<div style="position:fixed;left:12px;bottom:8px;z-index:40;font-size:10px;opacity:.5"><a href="/policies/privacy.html" style="color:inherit;text-decoration:none">LIVERA 개인정보 처리방침</a> · <a href="/policies/terms.html" style="color:inherit;text-decoration:none">LIVERA 이용약관</a></div>
+<script src="/global-nav.js" defer></script>
+<script>
+/* LIVERA 공통 헤더 연동 */
+document.addEventListener('livera:logout', function () { location.reload(); });
+document.addEventListener('click', function (e) {
+  var t = e.target;
+  while (t && t !== document) {
+    if (t.getAttribute && t.getAttribute('data-act') === 'logout') {
+      setTimeout(function () { try { document.dispatchEvent(new Event('livera:signedout')); } catch (e) {} }, 60);
+      break;
+    }
+    t = t.parentNode;
+  }
+}, true);
 </script>
 </body>
 </html>

@@ -17,16 +17,16 @@
 
   function human(msg) {
     const m = String(msg || '');
-    if (/already registered|already been registered|User already exists/i.test(m)) return '이미 가입된 이메일입니다. 로그인하거나 비밀번호를 재설정하세요.';
-    if (/Invalid login credentials/i.test(m)) return '이메일 또는 비밀번호가 맞지 않습니다.';
+    if (/already registered|already been registered|User already exists/i.test(m)) return '이미 가입된 이메일입니다. 로그인하거나 비밀번호를 재설정해 주세요.';
+    if (/Invalid login credentials/i.test(m)) return '이메일 또는 비밀번호가 일치하지 않습니다.';
     if (/Email not confirmed/i.test(m)) return '메일 인증이 아직 완료되지 않았습니다. 받은 편지함을 확인해 주세요.';
     if (/Password should be at least/i.test(m)) return '비밀번호는 6자 이상이어야 합니다.';
     if (/invalid_code/i.test(m)) return '존재하지 않는 코드입니다.';
     if (/own_code/i.test(m)) return '내 계정 코드입니다.';
     if (/no_pet/i.test(m)) return '상대 계정에 등록된 반려동물이 없습니다.';
     if (/not_authenticated/i.test(m)) return '로그인이 만료되었습니다. 다시 로그인해 주세요.';
-    if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return '서버에 연결하지 못했습니다. 네트워크를 확인해 주세요.';
-    if (/rate limit|too many/i.test(m)) return '요청이 너무 잦습니다. 잠시 후 다시 시도해 주세요.';
+    if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return '연결에 문제가 있습니다. 네트워크 상태를 확인해 주세요.';
+    if (/rate limit|too many/i.test(m)) return '요청이 많습니다. 잠시 후 다시 시도해 주세요.';
     if (/PGRST106|schema/i.test(m)) return 'API Settings > Exposed schemas 에 moapet 을 추가해야 합니다.';
     return m || '문제가 발생했습니다.';
   }
@@ -168,7 +168,7 @@
           profile = rows && rows[0];
         } catch (e) {}
       }
-      if (!profile) throw new Error('프로필을 불러오지 못했습니다. SQL 설치 여부를 확인해 주세요.');
+      if (!profile) throw new Error('계정 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.');
       let pet = null;
       try {
         const pets = await this.rest('/rest/v1/pets?select=id,name&order=created_at.asc&limit=1');
@@ -188,7 +188,7 @@
     async signUp(f) {
       const email = (f.email || '').trim().toLowerCase();
       const pw = f.pw || '';
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('이메일 형식을 확인해 주세요.');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('이메일 주소 형식이 올바르지 않습니다.');
       if (pw.length < 6) throw new Error('비밀번호는 6자 이상이어야 합니다.');
       const data = await this.authFetch('/auth/v1/signup', {
         email, password: pw,
@@ -244,7 +244,7 @@
     },
     async updateEmail(email) {
       const v = String(email || '').trim();
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) throw new Error('올바른 이메일 주소를 입력해 주세요.');
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) throw new Error('이메일 주소 형식이 올바르지 않습니다.');
       await this.ensureToken();
       const r = await fetch(BASE + '/auth/v1/user', {
         method: 'PUT',
@@ -363,7 +363,7 @@
           const fd = new FormData(form);
           const btn = form.querySelector('.auth-submit');
           const errEl = host.querySelector('#authErr');
-          btn.disabled = true; btn.textContent = '처리 중…';
+          btn.disabled = true; btn.textContent = '처리 중입니다.';
           try {
             if (view === 'signup') {
               const res = await Auth.signUp({ email: fd.get('email'), pw: fd.get('pw'), name: fd.get('name'), petName: fd.get('petName') });
@@ -395,7 +395,7 @@
         <h2 class="auth-h2">새 비밀번호 설정</h2>
         <form class="auth-form" id="authForm" novalidate>
           <label class="af"><span>새 비밀번호</span><input class="input" name="pw" type="password" placeholder="6자 이상" autocomplete="new-password" required></label>
-          <label class="af"><span>한 번 더</span><input class="input" name="pw2" type="password" placeholder="같은 비밀번호" autocomplete="new-password" required></label>
+          <label class="af"><span>비밀번호 확인</span><input class="input" name="pw2" type="password" placeholder="비밀번호 재입력" autocomplete="new-password" required></label>
           <div class="auth-err" id="authErr"></div>
           <button class="btn btn-primary auth-submit" type="submit">변경하고 로그인</button>
         </form>`;
@@ -410,7 +410,7 @@
       const bindSpecial = () => {
         const resend = host.querySelector('#resend');
         if (resend) resend.onclick = async () => {
-          try { await Auth.resendVerify(Auth.pendingEmail); host.querySelector('#authErr').textContent = '재발송했습니다.'; }
+          try { await Auth.resendVerify(Auth.pendingEmail); host.querySelector('#authErr').textContent = '인증 메일을 재발송했습니다.'; }
           catch (e) { host.querySelector('#authErr').textContent = human(e.message); }
         };
       };
@@ -429,7 +429,7 @@
         ev.preventDefault();
         const fd = new FormData(form);
         const errEl = host.querySelector('#authErr');
-        if (fd.get('pw') !== fd.get('pw2')) { errEl.textContent = '두 비밀번호가 다릅니다.'; return; }
+        if (fd.get('pw') !== fd.get('pw2')) { errEl.textContent = '두 비밀번호가 일치하지 않습니다.'; return; }
         try {
           await Auth.updatePassword(fd.get('pw'));
           location.href = location.pathname;

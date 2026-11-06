@@ -239,7 +239,7 @@ function aftercareModal(id) {
         </div>
       </div>
 
-      <div class="tiny" style="color:var(--ink-4);margin-top:14px;line-height:1.6">${esc(r.care.note)} 백신 종류·아이 상태에 따라 다를 수 있으니 담당 수의사의 안내를 우선하세요.</div>
+      <div class="tiny" style="color:var(--ink-4);margin-top:14px;line-height:1.6">${esc(r.care.note)} 백신 종류·아이 상태에 따라 다를 수 있으니 담당 수의사의 안내를 우선해 주세요.</div>
     </div>
     <div class="m-foot">
       <button class="btn btn-line" data-act="close-modal">닫기</button>
