@@ -1,4 +1,6 @@
-/* DATASMITH CV 반응형 개선 레이어 (v2.28.0) — 기존 디자인 시스템(내비·서클·페이퍼 톤)을 유지하며 얹는 보정 레이어
+/* DATASMITH CV 반응형 개선 레이어 (v2.28.1) — 기존 디자인 시스템(내비·서클·페이퍼 톤)을 유지하며 얹는 보정 레이어
+   · v2.28.1: 관리(편집) 화면의 좌측 내비(.admin .side)도 동일한 드로어로 통일 — 상단바 아래 펼치기
+     토글(.side__toggle) 스트립은 767px 이하에서 제거. CV 전 화면(열람·관리)에서 Asset·Pet과 같은 단일 메뉴.
    · v2.28.0: 모바일 메뉴를 Asset 방식(공통 상단바 햄버거 + 왼쪽 슬라이드 드로어, 767px 경계)으로 통일.
      v2.27.0의 자체 햄버거(.cv-burger)는 제거 — 기본 CSS의 .rail{display:none}을 이기지 못해
      드로어가 작동하지 않던 결함을 display Override로 근본 수정.
@@ -29,6 +31,20 @@ html,body{max-width:100%;overflow-x:hidden}
   .rail__nav a{min-height:48px}
   /* 이 구간에서는 가로 스크롤 내비(mobilebar)를 은퇴 — 드로어가 메뉴를 담당 */
   .mobilebar{display:none!important}
+  /* v2.28.1: 관리(편집) 화면 좌측 내비도 동일한 왼쪽 슬라이드 드로어로 — 펼치기 토글 스트립 제거 */
+  .admin{display:block!important}
+  .admin .side{
+    display:flex!important;position:fixed!important;left:0!important;top:0!important;bottom:0!important;
+    width:min(82vw,300px)!important;height:auto!important;margin:0!important;
+    transform:translateX(-105%);transition:transform .2s ease;
+    z-index:80!important;background:var(--paper,#F6F5F1);box-shadow:0 0 40px rgba(11,23,43,.25);
+    overflow-y:auto;-webkit-overflow-scrolling:touch;
+    padding:calc(max(44px,var(--livera-cbar-h,44px)) + env(safe-area-inset-top) + 12px) 16px calc(16px + env(safe-area-inset-bottom))!important;
+  }
+  body.cv-drawer-open .admin .side{transform:none}
+  .admin .side__nav{flex-direction:column!important;overflow:visible!important;margin-top:14px}
+  .admin .side__nav button{white-space:normal;word-break:keep-all;min-height:48px;width:100%;flex:0 0 auto}
+  .admin .side__toggle{display:none!important}
   .doc,.main{width:100%!important;max-width:860px!important;margin:64px auto 0!important;padding-left:12px!important;padding-right:12px!important;float:none!important}
   .doc table,.main table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
   .doc td,.doc th,.main td,.main th{white-space:normal}
