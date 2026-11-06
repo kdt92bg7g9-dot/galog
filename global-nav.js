@@ -239,7 +239,7 @@ function __liveraMountCbar() {
     '#livera-cbar .cb-unread{position:absolute;top:1px;right:0;min-width:14px;height:14px;padding:0 3px;box-sizing:border-box;border-radius:7px;background:#E3C98F;color:#0A0A0B;font-size:9px;font-weight:700;line-height:14px;text-align:center}',
     '#livera-cbar .cb-menu{display:none}',
     '@media (max-width:767px){html[data-livera-drawer="1"] #livera-cbar .cb-menu{display:inline-flex}}',
-    '@media (max-width:767px){html{--livera-cbar-h:40px}#livera-cbar{gap:6px;padding-left:10px;padding-right:10px}#livera-cbar .cb-brand{font-size:11.5px;letter-spacing:.1em}}',
+    '@media (max-width:767px){html{--livera-cbar-h:40px}#livera-cbar{gap:6px;padding-left:10px;padding-right:10px;margin-left:0;width:100%;max-width:100vw;left:0;right:0}#livera-cbar .cb-brand{font-size:11.5px;letter-spacing:.1em}}',
     '@media (max-width:620px){#livera-cbar .cb-loc{display:none}}'
   ].join('\n');
   document.head.appendChild(css);

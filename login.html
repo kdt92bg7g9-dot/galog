@@ -48,14 +48,17 @@ button.primary:disabled{opacity:.45;cursor:default}
 .foot{margin-top:26px;font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif,monospace;font-size:10px;color:var(--mid);letter-spacing:.24em;text-transform:uppercase;text-align:center}
 @media (max-width:860px){
   .wrap{grid-template-columns:1fr}
-  .brandside{border-right:0;border-bottom:1px solid var(--hair);padding:44px 28px 120px}
-  .brandmark{font-size:clamp(44px,11vw,72px)}
-  .formside{padding:40px 24px 64px}
+  .brandside{border-right:0;border-bottom:1px solid var(--hair);padding:38px 24px 30px;justify-content:center;align-items:center;text-align:center;min-height:30vh}
+  .brandmark{font-size:clamp(40px,10vw,60px)}
+  .brandside .rule{margin:16px auto 12px}
+  .brandside .meta{display:none}
+  .watermark{display:none}
+  .formside{padding:26px 24px 56px}
 }
 </style>
 
 <style id="livera-loginfix">
-@media (max-width:480px){.formcol{max-width:100%;padding:0 18px;box-sizing:border-box}.brandside{padding:0 18px}}
+@media (max-width:480px){.formside{padding:22px 16px 48px}.formcol{max-width:100%}.brandside{padding:28px 16px 22px}}
 </style>
 <!-- livera-fav -->
 <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -71,9 +74,7 @@ button.primary:disabled{opacity:.45;cursor:default}
 <main class="wrap">
   <section class="brandside">
     <div class="rise"><div class="brandmark">LIVERA</div><div class="rule"></div><div class="tag">Your life, your era.</div></div>
-    <div class="rise d2">
-      <p class="lede">하나의 계정으로<br><b>개인 자산 · 가치 관리 / 반려동물 라이프 · 케어 기록 / 경력 · 전문성 아카이브</b><br>세 개의 서랍을 엽니다.</p>
-    </div>
+    <div class="rise d2"></div>
     <div class="meta rise d3">ONE ACCOUNT — LIVFOLIO · MOAPET · RÉSUMÉ ARCHIVE</div>
     <div class="watermark" aria-hidden="true">LIVERA</div>
   </section>
