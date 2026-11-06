@@ -1,0 +1,66 @@
+// DATASMITH 알림 채널 발송기 (v2.26.0) — 15분마다 실행되는 예약 함수.
+//  · 서비스 내 알림은 DB 트리거가 즉시 생성하고, 이 함수는 이메일·브라우저 푸시 채널을 담당합니다.
+//  · 개인 설정(livera_notif_prefs)과 카탈로그(livera_notif_events)를 반드시 거쳐 허용된 경우만 발송.
+//  · 필수 환경변수(Netlify 대시보드에 등록): SUPABASE_URL, SUPABASE_SERVICE_KEY,
+//    VAPID_PRIVATE_KEY, VAPID_SUBJECT (예: mailto:admin@datasmith.co.kr)
+//    SMTP_USER·SMTP_PASS 는 기존 send-mail.js와 동일 값을 재사용합니다.
+//  · 환경변수가 없으면 오류를 내지 않고 조용히 건너뜁니다(스킵).
+const nodemailer = require("nodemailer");
+
+exports.config = { schedule: "*/15 * * * *" };
+
+exports.handler = async function () {
+  const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_SERVICE_KEY;
+  if (!url || !key) return { statusCode: 200, body: JSON.stringify({ skipped: "SUPABASE_URL/SUPABASE_SERVICE_KEY 미설정" }) };
+  const { createClient } = require("@supabase/supabase-js");
+  const sb = createClient(url, key, { auth: { persistSession: false } });
+  const summary = { email: 0, push: 0, fail: 0 };
+
+  const { data: rows, error } = await sb.from("livera_notifications")
+    .select("*").or("emailed_at.is.null,pushed_at.is.null")
+    .order("created_at", { ascending: false }).limit(100);
+  if (error) return { statusCode: 200, body: JSON.stringify({ error: error.message }) };
+
+  for (const n of rows || []) {
+    // event_id 형식: service:event_key:entity
+    const parts = String(n.event_id || "").split(":");
+    const svc = n.svc || parts[0] || "os";
+    const evt = parts[1] || "*";
+    const cat = n.category || "*";
+    const gate = async (ch) => {
+      const r = await sb.rpc("livera_notif_channel_ok", { p_user: n.user_id, p_service: svc, p_category: cat, p_event: evt, p_channel: ch });
+      return !(r.error) ? !!r.data : false;
+    };
+    const patch = {};
+    if (!n.emailed_at && (await gate("email"))) {
+      try {
+        if (process.env.SMTP_USER && process.env.SMTP_PASS) {
+          const u = await sb.auth.admin.getUserById(n.user_id);
+          const mail = u && u.data && u.data.user && u.data.user.email;
+          if (mail) {
+            const t = nodemailer.createTransport({ host: process.env.SMTP_HOST || "smtp.gmail.com", port: Number(process.env.SMTP_PORT || 465), secure: true, auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } });
+            await t.sendMail({ from: (process.env.MAIL_FROM_NAME || "DATASMITH") + " <" + process.env.SMTP_USER + ">", to: mail, subject: n.title || "DATASMITH 알림", text: (n.body ? n.body + "\n\n" : "") + (n.url ? "바로 가기: " + n.url : "") });
+            patch.emailed_at = new Date().toISOString(); summary.email++;
+          }
+        }
+      } catch (e) { summary.fail++; }
+    }
+    if (!n.pushed_at && (await gate("push"))) {
+      try {
+        if (process.env.VAPID_PRIVATE_KEY) {
+          const webpush = require("web-push");
+          webpush.setVapidKeys ? webpush.setVapidKeys(process.env.VAPID_PUBLIC_KEY || "", process.env.VAPID_PRIVATE_KEY, process.env.VAPID_SUBJECT || "mailto:admin@datasmith.co.kr") : null;
+          const { data: subs } = await sb.from("livera_push_subs").select("*").eq("user_id", n.user_id);
+          for (const s of subs || []) {
+            try {
+              await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth_key } }, JSON.stringify({ title: n.title || "DATASMITH", body: n.body || "", url: n.url || "/" }));
+            } catch (e) { if (e && e.statusCode === 410) await sb.from("livera_push_subs").delete().eq("endpoint", s.endpoint); }
+          }
+          patch.pushed_at = new Date().toISOString(); summary.push++;
+        }
+      } catch (e) { summary.fail++; }
+    }
+    if (Object.keys(patch).length) await sb.from("livera_notifications").update(patch).eq("id", n.id);
+  }
+  return { statusCode: 200, body: JSON.stringify(summary) };
+};

@@ -1,0 +1,34 @@
+/* DATASMITH CV 반응형 개선 레이어 (v2.27.0) — 기존 디자인 시스템(내비·서클·페이퍼 톤)을 유지하며 얹는 보정 레이어 */
+html,body{max-width:100%;overflow-x:hidden}
+.docwrap,.main,.doc{max-width:100%}
+.doc,.main,.rail,.mobilebar,.rail__name,.rail__role,.mobilebar__name{min-width:0;overflow-wrap:anywhere;word-break:break-word}
+.doc svg,.main svg{max-width:100%;height:auto}
+.rail__nav a{min-height:44px;display:flex;align-items:center}
+/* CV 자체 서비스 로고(심볼+레일 브랜드 블록) 제거 — 공통 상단바의 DATASMITH 브랜드는 그대로 */
+.brand__mark{display:none!important}
+.rail .brand{display:none!important}
+.rail__nav{margin-top:14px}
+/* ≤900px: 레일을 슬라이드 드로어로 전환 (햄버거는 cv-ui.js가 제공) */
+@media (max-width:900px){
+  .rail{position:fixed!important;left:0!important;top:0!important;bottom:0!important;width:min(82vw,300px)!important;z-index:80;transform:translateX(-105%);transition:transform .22s ease;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--surface,#FFFFFF);box-shadow:0 0 40px rgba(11,23,43,.25);padding:calc(max(44px,var(--livera-cbar-h,44px)) + env(safe-area-inset-top) + 12px) 16px calc(16px + env(safe-area-inset-bottom))!important;margin:0!important}
+  body.cv-drawer-open .rail{transform:none}
+  body.cv-drawer-open::after{content:'';position:fixed;inset:0;background:rgba(11,23,43,.42);z-index:70}
+  .cv-burger{position:fixed;top:calc(max(44px,var(--livera-cbar-h,44px)) + env(safe-area-inset-top) + 8px);left:10px;z-index:66;width:44px;height:44px;border-radius:10px;border:1px solid var(--line-2,#D3DAE6);background:rgba(255,255,255,.94);box-shadow:0 6px 18px rgba(11,23,43,.14);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+  .cv-burger svg{display:block}
+  body:not(.has-rail) .cv-burger{display:none}
+  .doc,.main{width:100%!important;max-width:860px!important;margin:64px auto 0!important;padding-left:12px!important;padding-right:12px!important;float:none!important}
+  .doc table,.main table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .doc td,.doc th,.main td,.main th{white-space:normal}
+  .docwrap{display:block!important}
+}
+@media (max-width:640px){
+  .doc,.main{padding-left:10px!important;padding-right:10px!important}
+  .btn{height:46px}
+  .btn--sm{height:42px}
+  .input,textarea,select{max-width:100%}
+}
+/* PC: 콘텐츠 최대 폭 + 중앙 정렬 */
+@media (min-width:1024px){
+  .doc{max-width:860px;margin-left:auto;margin-right:auto}
+  .main{max-width:1080px;margin-left:auto;margin-right:auto}
+}

@@ -121,29 +121,8 @@ export default function BottomNav() {
           paddingBottom: 'env(safe-area-inset-bottom)',
         }}
       >
-        {/* 최상단: DATASMITH Asset 심볼 + 로고 (누르면 홈) */}
-        <Link
-          href="/"
-          aria-label="DATASMITH Asset 홈으로"
-          className="flex min-h-[60px] shrink-0 flex-col items-start justify-center gap-[6px] border-b border-slate-200 px-4 py-[10px]"
-        >
-          <span className="flex items-center gap-[9px]">
-            <span
-              aria-hidden
-              className="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-[7px] bg-[#0C1E36]"
-            >
-              {/* 심볼: 세로 축 위에 항목이 한 줄씩 쌓이는 기록 — 기록·소유·축적 */}
-              <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden>
-                <path d="M5 3.5v13" stroke="#F4F3EF" strokeWidth="1.75" strokeLinecap="round" />
-                <path d="M8.5 6.5H15M8.5 10H15M8.5 13.5H12" stroke="#F4F3EF" strokeWidth="1.75" strokeLinecap="round" />
-              </svg>
-            </span>
-            <span className="text-[11.5px] font-extrabold tracking-[-0.01em] text-slate-800">DATASMITH Asset</span>
-          </span>
-          <span className="text-[8px] font-bold uppercase leading-none tracking-[0.14em] text-slate-400">
-            MY ASSET RECORD
-          </span>
-        </Link>
+        {/* v2.25.0: DATASMITH Asset 전용 로고 블록(심볼+워드마크)은 제거 — 서비스 진입 표시와 홈 이동은
+            공통 상단 바(로고=홈, DATASMITH)가 담당하고, 메뉴는 로고가 있던 자리부터 자연스럽게 시작합니다. */}
 
         {/* 알림 진입은 통합 상단바의 벨 하나로 통일합니다(v2.23.0) — 별도 알림 센터 모달과 벨 클릭 가로채기는 제거.
             알림 데이터·RPC(my_notifications·mark_notification_read·mark_all_notifications_read)·읽음 상태 로직은 그대로 유지됩니다. */}

@@ -1,0 +1,11 @@
+DATASMITH 알림 채널 설정 (v2.26.0) — Netlify 대시보드 > Site configuration > Environment variables 에 등록하세요.
+
+SUPABASE_URL         = https://rnyfvhttbqkuaixotloc.supabase.co
+SUPABASE_SERVICE_KEY = Supabase 대시보드 > Settings > API > service_role 키 (서버 전용 — 절대 클라이언트에 노출 금지)
+VAPID_PUBLIC_KEY     = 
+VAPID_PRIVATE_KEY    = kbbTfAAZUtFPsJHVXRFEf3dfaoq09GQ35gPwkRrakkU
+VAPID_SUBJECT        = mailto:admin@datasmith.co.kr
+SMTP_USER / SMTP_PASS / MAIL_FROM_NAME = 기존 send-mail.js와 동일 값 재사용
+
+· 예약 함수: notify-channels(15분마다 — 이메일·푸시 발송), membership-reminders(매일 09:00 KST — 만료 예정 D-30/14/7/3/1/0)
+· 환경변수가 없으면 함수는 조용히 건너뛰고(오류 없음), 서비스 내 알림은 DB 트리거가 즉시 처리하므로 영향이 없습니다.
