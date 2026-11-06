@@ -11,8 +11,9 @@
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="assets/css/styles.css">
+<link rel="stylesheet" href="assets/css/livera-unify.css">
 <script src="/service-gate.js" data-service="moapet"></script>
 <!-- livera-fav -->
 <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -39,7 +40,7 @@
     <div class="rail-foot">
       <div class="pet-mini" id="railPet"></div>
       <div class="rail-note">기록·분석은 참고용이며<br>진단과 처방은 수의사와 상담해 주세요.</div>
-      <div style="margin-top:10px;font-size:10px;line-height:1.9;color:var(--ink-3)"><a href="/policies/privacy.html" style="color:inherit">개인정보 처리방침</a> · <a href="/policies/terms.html" style="color:inherit">이용약관</a></div>
+      <div style="margin-top:10px;font-size:10px;line-height:1.9;color:var(--ink-3)"><a href="/" style="color:inherit">LIVERA OS</a> · <a href="/policies/privacy.html" style="color:inherit">개인정보 처리방침</a> · <a href="/policies/terms.html" style="color:inherit">이용약관</a></div>
     </div>
   </aside>
   <div class="main">
@@ -66,11 +67,14 @@
 <script src="js/data.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/aftercare.js"></script>
+<script src="js/health.js"></script>
 <script src="js/app.js?v=3"></script>
+<script src="js/vendor/exceljs.min.js"></script>
+<script src="js/bulk.js?v=1"></script>
 
 <style>/* LIVERA Global Navigation 보정 — 상단바(44px) 아래로 스티키 요소 정렬 */
-  .rail{top:44px;height:calc(100vh - 44px)}
-  .topbar{top:44px}
+  .rail{top:0;height:100vh}
+  .topbar{top:0}
 </style>
 <script src="/global-nav.js" defer></script>
 <script>

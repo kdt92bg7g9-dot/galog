@@ -69,6 +69,58 @@ export function buildTemplateCsv(): string {
   return `\uFEFF${lines.join('\r\n')}\r\n`;
 }
 
+/** LIVFOLIO 데이터 구조를 안내하는 AI 데이터 변환 지시문입니다.
+ *  기존 자산 자료(엑셀·CSV·영수증·문서)를 AI에 전달할 때 함께 붙여넣습니다. */
+export function buildAiPrompt(): string {
+  const L: string[] = [];
+  L.push('당신은 사용자의 기존 자산 자료를 정리하는 도우미입니다. 사용자가 제공한 자료(엑셀·CSV·영수증·문서)에서 아래 규칙에 따라 LIVFOLIO 일괄 등록용 JSON 배열만 출력하세요. 설명 없이 JSON만 출력합니다.');
+  L.push('');
+  L.push('[출력 형식] JSON 배열. 각 행은 아래 열 이름을 그대로 키로 사용합니다.');
+  L.push('[필드 정의]');
+  BULK_COLUMNS.forEach((c) => L.push(`- ${c.header} (${c.required ? '필수' : '선택'}): ${c.help}`));
+  L.push('');
+  L.push('[규칙]');
+  L.push('1. 원본 자료에 실제로 있는 값만 옮기세요. 없는 값을 추정해 채우지 마세요.');
+  L.push('2. 카테고리·상태는 위에 나열된 값 중 가장 가까운 것으로 표기하고, 대응값이 없으면 비워 두세요.');
+  L.push('3. 구매일 등 날짜는 2026-01-31 형식으로 통일하세요.');
+  L.push('4. 판단이 어려운 값은 비워 두고 메모에 "확인필요: 내용"을 남기세요.');
+  L.push('5. 위 열에 없는 정보는 버리지 말고 메모 끝에 "(확인필요 열이름=값)"으로 남기세요.');
+  L.push('6. 개인 식별 정보(이메일·전화번호 등)는 제거하세요.');
+  return L.join('\n');
+}
+
+/** AI가 돌려준 JSON 배열을 일괄 등록 표(CSV 본문)로 바꿉니다. JSON이 아니면 원본을 그대로 돌려줍니다.
+ *  지원하지 않는 키는 버리지 않고 메모에 "(확인필요 …)"로 남겨 미리보기에서 확인할 수 있게 합니다. */
+export function normalizeAiJson(text: string): string {
+  const t = text.trim();
+  if (!(t.startsWith('[') || t.startsWith('{'))) return text;
+  let arr: unknown;
+  try { arr = JSON.parse(t); } catch { return text; }
+  if (!Array.isArray(arr)) arr = [arr];
+  const rows = (arr as unknown[]).filter((r): r is Record<string, unknown> => typeof r === 'object' && r !== null && !Array.isArray(r));
+  if (!rows.length) return text;
+  const headers = BULK_COLUMNS.map((c) => c.header);
+  const memoIdx = BULK_COLUMNS.findIndex((c) => c.key === 'memo');
+  const lines = [headers.join(',')];
+  for (const row of rows) {
+    const extra: string[] = [];
+    const vals: string[] = BULK_COLUMNS.map((c) => {
+      const v = row[c.header] !== undefined ? row[c.header] : row[c.key];
+      return v === undefined || v === null ? '' : String(v);
+    });
+    Object.keys(row).forEach((k) => {
+      const known = BULK_COLUMNS.some((c) => c.header === k || c.key === k);
+      if (!known && k !== '확인필요' && row[k] !== null && row[k] !== undefined && String(row[k]).trim() !== '') extra.push(`${k}=${String(row[k]).trim()}`);
+    });
+    if (extra.length && memoIdx >= 0) {
+      const memoBase = vals[memoIdx] ? vals[memoIdx] + ' ' : '';
+      vals[memoIdx] = `${memoBase}(확인필요 ${extra.join(', ')})`;
+    }
+    lines.push(vals.map((v) => csvCell(v)).join(','));
+  }
+  return lines.join('\r\n');
+}
+
 /**
  * 표 글자를 줄/칸으로 나눕니다.
  * - 쉼표(CSV)와 탭(엑셀에서 복사-붙여넣기) 둘 다 알아서 판단합니다.

@@ -412,7 +412,7 @@ code{font-family:var(--mono);font-size:11px;background:var(--paper-2);padding:1p
 .brand__mark{width:20px;height:20px;border:0;border-radius:4px;background:var(--navy);color:#fff;font-size:10px;font-weight:700;letter-spacing:0}
 
 .gate{min-height:100svh;display:flex;flex-direction:column;background:var(--paper)}
-.gate__bar{display:flex;align-items:center;justify-content:space-between;padding:20px clamp(20px,4vw,40px);border-bottom:1px solid var(--line);background:#fff}
+.gate__bar{display:flex;align-items:center;justify-content:space-between;padding:0 clamp(20px,4vw,40px);min-height:52px;border-bottom:1px solid var(--line);background:#fff}
 .gate__main{flex:1;display:grid;place-items:center;padding:clamp(28px,6vw,60px) 20px}
 .seal{width:100%;max-width:408px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:32px 32px 26px;box-shadow:none}
 .seal__perf{display:none}
@@ -811,9 +811,9 @@ code{font-family:var(--mono);font-size:11px;background:var(--paper-2);padding:1p
   --navy-soft:#F4E7E0;
   --line:#D9D2C1;
   --line-2:#C3BAA6;
-  --sans:'IBM Plex Sans KR','IBM Plex Sans',system-ui,-apple-system,sans-serif;
+  --sans:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
   --serif:'Noto Serif KR',Georgia,'Times New Roman',serif;
-  --mono:'IBM Plex Mono','SFMono-Regular',Consolas,monospace;
+  --mono:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
 }
 body{
   background:var(--paper);
@@ -1015,8 +1015,8 @@ label,.field label{
    원칙 3 · 버튼은 높이 40/32px 두 종류만, 모서리 2px
    ========================================================= */
 :root{
-  --serif:'IBM Plex Sans KR','IBM Plex Sans',system-ui,-apple-system,sans-serif;
-  --mono:'IBM Plex Mono','IBM Plex Sans KR',ui-monospace,monospace;
+  --serif:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
+  --mono:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif,monospace;
   --ui:12.5px;
 }
 /* 제목도 같은 서체로 — 명조/고딕 혼용 제거 */
@@ -2454,8 +2454,8 @@ const ICON = {
 
 function viewAdmin() {
   if (ui.tab === "requests" && !isSuperAdmin()) ui.tab = "profile";
-  const tabs = [["profile", "01", "프로필"], ["sections", "02", "섹션 구성"], ["codes", "03", "열람 코드"], ["logs", "04", "열람 기록"], ["inforeq", "05", "정보 요청"], ["settings", "06", "설정"]];
-  if (isSuperAdmin()) tabs.push(["requests", "07", "가입 요청"]);
+  const tabs = [["profile", "01", "프로필"], ["sections", "02", "섹션 구성"], ["codes", "03", "열람 코드"], ["logs", "04", "열람 기록"], ["inforeq", "05", "정보 요청"], ["settings", "06", "설정"], ["bulk", "07", "일괄 관리"]];
+  if (isSuperAdmin()) tabs.push(["requests", "08", "가입 요청"]);
   return '<div class="admin">' +
     '<aside class="side"><div>' +
       '<div class="brand"><span class="brand__mark">R</span><span>' + APP_NAME + '<small>Admin Console</small></span></div>' +
@@ -2480,6 +2480,7 @@ function adminPanel() {
   if (ui.tab === "requests") return panelRequests();
   if (ui.tab === "codes") return panelCodes();
   if (ui.tab === "settings") return panelSettings();
+  if (ui.tab === "bulk") return panelBulk();
   return panelProfile();
 }
 
@@ -2707,6 +2708,199 @@ async function importResumeJSON(input) {
     toast("이력서가 복원되었습니다.");
   } catch (e) { input.value = ""; toast("복원에 실패했습니다: " + (e.message || "")); }
 }
+/* ---------- 일괄 관리 (AI 붙여넣기 · CSV/표) — 기존 항목을 임의로 덮거나 지우지 않습니다 ---------- */
+const BULK_SCHEMA = "bulk-1";
+let bulkRows = [];
+function buildResumePrompt() {
+  const L = [];
+  L.push("당신은 사용자의 기존 이력서·경력 자료를 정리하는 도우미입니다. 사용자가 제공한 자료(PDF·Word·엑셀·CSV·문서)에서 아래 규칙에 따라 RÉSUMÉ ARCHIVE 등록용 JSON 배열만 출력하세요. 설명 없이 JSON만 출력합니다.");
+  L.push("");
+  L.push('[출력 형식] JSON 배열. 각 행 예시: {"section_title":"경력","title":"…","org":"…","role":"…","period":"…","description":"…"}');
+  L.push("");
+  L.push("[필드 정의]");
+  L.push('- section_title (필수): 행이 속할 섹션 제목. 자료 구조에 맞게 "경력/학력/프로젝트/보유기술/자격증" 등으로 지어 주세요.');
+  L.push("- title (필수): 항목 제목 (회사명·학교명·자격증명·프로젝트명 등)");
+  L.push("- org (선택): 조직·소격 · role (선택): 직책·역할");
+  L.push("- period (선택): 재직·학업 기간. 원본 표기를 그대로 문자열로 (예: 2019.03 ~ 2023.02)");
+  L.push("- description (선택): 담당 업무·성과. 수치는 원본의 실제 수치만 옮기세요.");
+  L.push("- image_url, link_label (선택): 원본에 명시된 링크·사진이 있을 때만.");
+  L.push('- en (선택): {"title":"…","description":"…"} 형태의 영문 내용. 원본에 영문이 있을 때만.');
+  L.push("");
+  L.push("[규칙]");
+  L.push("1. 원본 자료에 실제로 있는 내용만 옮기세요. 회사명·기간·직책·수치를 창작하거나 추정하지 마세요.");
+  L.push("2. 국문과 영문을 섞지 말고, 영문은 en 키에 따로 보존하세요.");
+  L.push('3. 판단이 어려운 행은 description 맨 앞에 "[확인필요]"를 붙여 남기세요.');
+  L.push("4. 연락처 등 개인 식별 정보는 제거하세요.");
+  L.push("5. 항목을 임의로 요약·삭제하지 말고 원본의 표현을 최대한 보존하세요.");
+  return L.join("\n");
+}
+function parseBulkDelimited(text) {
+  const clean = String(text || "").replace(/^\uFEFF/, "");
+  const firstLine = clean.split(/\r?\n/)[0] || "";
+  const delim = firstLine.indexOf("\t") >= 0 ? "\t" : ",";
+  const rows = []; let row = [], cell = "", q = false;
+  for (let i = 0; i < clean.length; i++) {
+    const ch = clean[i];
+    if (q) { if (ch === '"') { if (clean[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; continue; }
+    if (ch === '"') { q = true; continue; }
+    if (ch === delim) { row.push(cell); cell = ""; continue; }
+    if (ch === "\r") continue;
+    if (ch === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; continue; }
+    cell += ch;
+  }
+  if (cell.length > 0 || row.length) { row.push(cell); rows.push(row); }
+  return rows.filter(function (r) { return r.some(function (c) { return String(c).trim() !== ""; }); });
+}
+function parseBulkInput(text) {
+  const t = String(text || "").trim();
+  if (t[0] === "[" || t[0] === "{") {
+    try {
+      let o = JSON.parse(t);
+      if (!Array.isArray(o)) o = [o];
+      if (o.length && typeof o[0] === "object" && o[0] !== null) {
+        const flat = [];
+        o.forEach(function (r) {
+          if (r && Array.isArray(r.sections)) {
+            (r.sections || []).forEach(function (s) {
+              ((s && s.items) || []).forEach(function (it) { flat.push(Object.assign({}, it, { section_title: (it && it.section_title) || (s && s.title) || "" })); });
+            });
+          } else flat.push(r);
+        });
+        return { kind: "json", objects: flat };
+      }
+    } catch (e) {}
+  }
+  const grid = parseBulkDelimited(t);
+  if (grid.length >= 2) {
+    const head = grid[0].map(function (h) { return String(h).trim(); });
+    return { kind: "table", objects: grid.slice(1).map(function (r) { const o = {}; head.forEach(function (h, i) { o[h] = (r[i] || "").trim(); }); return o; }) };
+  }
+  return { kind: "empty", objects: [] };
+}
+function findSection(title) {
+  const t = String(title || "").trim().toLowerCase();
+  if (!t) return null;
+  return (admin.sections || []).find(function (s) { return String(s.title || "").trim().toLowerCase() === t; }) || null;
+}
+function bulkClassify(objects) {
+  bulkRows = objects.map(function (raw) {
+    const row = { raw: raw, status: "new", errs: [], include: true, unknown: [] };
+    const st = String(raw.section_title ?? raw["섹션"] ?? raw["섹션제목"] ?? "").trim();
+    const title = String(raw.title ?? raw["제목"] ?? "").trim();
+    if (!st) row.errs.push("section_title 누락");
+    if (!title) row.errs.push("title 누락");
+    Object.keys(raw).forEach(function (k) {
+      if (RESUME_ITEM_KEYS.indexOf(k) < 0 && ["section_title", "섹션", "섹션제목", "id", "section_id", "position"].indexOf(k) < 0 && String(raw[k]).trim() !== "") row.unknown.push(k);
+    });
+    if (row.errs.length) { row.status = "error"; row.include = false; }
+    const sec = findSection(st);
+    if (sec && title) {
+      const items = sec.items || [];
+      if (items.some(function (it) { return String(it.title || "").trim() === title; })) row.status = "dup";
+    }
+    return row;
+  });
+  return bulkRows;
+}
+function bulkCounts() {
+  const c = { "new": 0, "dup": 0, "error": 0, apply: 0 };
+  bulkRows.forEach(function (r) { c[r.status] = (c[r.status] || 0) + 1; if (r.include && r.status !== "error") c.apply++; });
+  return c;
+}
+function panelBulk() {
+  return pageHead("일괄 관리", "기존에 관리하던 이력서·경력 자료를 AI로 변환해 붙여넣어 한 번에 등록합니다. 등록 전 미리보기에서 검증하며, 기존 항목을 임의로 덮어쓰거나 삭제하지 않습니다.") +
+    '<div class="card card-pad" style="margin-top:12px">' +
+      '<h3 class="h-sec" style="margin:0 0 8px">1 · AI 데이터 변환 지시문 복사</h3>' +
+      '<p class="sub" style="margin:0 0 10px">기존 이력서 PDF·Word·엑셀·CSV를 AI에 전달하고, 아래 지시문을 함께 붙여 넣으면 현재 서비스 구조에 맞는 JSON으로 정리해 줍니다. 지시문은 현재 데이터 구조(섹션·항목 필드)에 맞춰 작성되어 있습니다.</p>' +
+      '<button class="btn btn-line" data-act="bulkCopyPrompt">AI 데이터 변환 지시문 복사</button>' +
+    "</div>" +
+    '<div class="card card-pad" style="margin-top:12px">' +
+      '<h3 class="h-sec" style="margin:0 0 8px">2 · AI가 정리한 데이터 붙여넣기</h3>' +
+      '<textarea id="bulkPaste" rows="8" style="width:100%;font:12px/1.6 ui-monospace,SFMono-Regular,monospace;padding:10px;border:1px solid var(--line);border-radius:8px" placeholder=\'[{"section_title":"경력","title":"…","org":"…","period":"2019.03 ~ 2023.02","description":"…"}]\'></textarea>' +
+      '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-line" data-act="bulkParse">검증 · 미리보기</button></div>' +
+      '<div id="bulkPrev" style="margin-top:12px"></div>' +
+    "</div>" +
+    '<p class="sub" style="margin-top:12px">JSON 외에 CSV·탭으로 구분된 표, 백업 JSON({sections:[…]}) 형태도 붙여넣을 수 있습니다. 현재 서비스가 지원하지 않는 정보는 임의로 버리지 않고 미리보기에 [미지원] 표시와 함께 항목 설명 끝에 남겨 확인할 수 있게 합니다.</p>';
+}
+function renderBulkPrev() {
+  const el = document.getElementById("bulkPrev");
+  if (!el) return;
+  const c = bulkCounts();
+  el.innerHTML = '<p class="sub" style="margin:0 0 8px">신규 등록 ' + (c["new"] || 0) + '건 · 중복 의심 ' + (c["dup"] || 0) + '건 · 오류 ' + (c["error"] || 0) + '건 — 오류가 없는 항목만 반영됩니다.</p>' +
+    bulkRows.map(function (r, i) {
+      const label = [r.raw.org, r.raw.title].filter(Boolean).join(" · ") || "(빈 행)";
+      const badge = r.status === "error" ? '<b style="color:#E45B5B">오류</b>' : r.status === "dup" ? '<b style="color:#C98F2C">중복 의심</b>' : '<b style="color:#3F8F6B">신규</b>';
+      return '<label style="display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line);font-size:12.5px;line-height:1.6"><input type="checkbox" data-bulkck="' + i + '" ' + (r.include ? "checked" : "") + "> " + badge + " <span>" + esc(String(r.raw.section_title || "")) + " — " + esc(label) + (r.unknown.length ? ' <span style="color:#C98F2C">[미지원: ' + esc(r.unknown.join(", ")) + ']</span>' : "") + (r.errs.length ? ' <span style="color:#E45B5B">' + esc(r.errs.join(" · ")) + "</span>" : "") + "</span></label>";
+    }).join("") +
+    (c.apply ? '<div style="margin-top:10px"><button class="btn btn-primary" data-act="bulkApply">선택 항목 등록 (' + c.apply + '건)</button></div>' : "");
+}
+async function bulkApply() {
+  if (!bulkRows.length) return;
+  try {
+    let insSec = 0, insItem = 0;
+    for (let i = 0; i < bulkRows.length; i++) {
+      const r = bulkRows[i];
+      if (!r.include || r.status === "error") continue;
+      const stTitle = String(r.raw.section_title ?? r.raw["섹션"] ?? r.raw["섹션제목"] ?? "").trim() || "기타";
+      let sec = findSection(stTitle);
+      if (!sec) {
+        const born = await sb.from("sections").insert({ title: stTitle, kind: String(r.raw.kind || "timeline"), description: "", en: {}, position: admin.sections.length, owner_id: me.id }).select("id").single();
+        if (born.error) throw born.error;
+        sec = born.data;
+        admin.sections.push(Object.assign({}, sec, { items: [] }));
+        insSec++;
+      }
+      const payload = {};
+      RESUME_ITEM_KEYS.forEach(function (k) { if (r.raw[k] !== undefined && r.raw[k] !== null && String(r.raw[k]).trim() !== "") payload[k] = r.raw[k]; });
+      if (r.unknown.length) payload.description = ((payload.description ? payload.description + " " : "") + "[미지원 항목] " + r.unknown.map(function (k) { return k + "=" + String(r.raw[k]).trim(); }).join(", "));
+      delete payload.section_id;
+      const found = admin.sections.find(function (s) { return s.id === sec.id; });
+      const pos = (found && found.items && found.items.length) || 0;
+      const run = function (obj) { return sb.from("items").insert(Object.assign({}, cleanPayload(obj), { section_id: sec.id, position: pos, owner_id: me.id })); };
+      let rr = await run(payload);
+      if (rr.error && /schema cache|does not exist|column/i.test(String(rr.error.message || ""))) {
+        const slim = {};
+        Object.keys(payload).forEach(function (k) { if (OPTIONAL_ITEM_KEYS.indexOf(k) === -1) slim[k] = payload[k]; });
+        rr = await run(slim);
+      }
+      if (rr.error) throw rr.error;
+      if (found) { found.items = found.items || []; found.items.push(Object.assign({}, payload, { section_id: sec.id, position: pos })); }
+      insItem++;
+    }
+    bulkRows = [];
+    const ta = document.getElementById("bulkPaste");
+    if (ta) ta.value = "";
+    const prev = document.getElementById("bulkPrev");
+    if (prev) prev.innerHTML = "";
+    await refreshAdmin();
+    render();
+    toast("일괄 등록 완료 — 섹션 " + insSec + "개 · 항목 " + insItem + "건");
+  } catch (e) { toast("일괄 등록 실패: " + (e.message || "")); }
+}
+document.addEventListener("click", async function (e) {
+  const t = e.target.closest('[data-act="bulkCopyPrompt"],[data-act="bulkParse"],[data-act="bulkApply"]');
+  if (!t) return;
+  e.preventDefault();
+  const act = t.dataset.act;
+  if (act === "bulkCopyPrompt") {
+    try { await copyText(buildResumePrompt()); } catch (err) { toast("복사하지 못했습니다."); }
+  }
+  if (act === "bulkParse") {
+    const ta = document.getElementById("bulkPaste");
+    const parsed = parseBulkInput(ta ? ta.value : "");
+    if (!parsed.objects.length) { toast("붙여넣은 데이터를 읽지 못했습니다 — JSON 배열 또는 표 형식을 확인해 주세요."); return; }
+    bulkClassify(parsed.objects);
+    renderBulkPrev();
+    toast("검증 완료 — 미리보기를 확인해 주세요.");
+  }
+  if (act === "bulkApply") { t.disabled = true; await bulkApply(); }
+});
+document.addEventListener("change", function (e) {
+  if (e.target && e.target.dataset && e.target.dataset.bulkck !== undefined) {
+    const i = Number(e.target.dataset.bulkck);
+    if (bulkRows[i]) bulkRows[i].include = !!e.target.checked;
+  }
+});
 window.importResumeJSON = importResumeJSON;
 
 /* ============================================================

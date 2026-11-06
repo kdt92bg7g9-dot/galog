@@ -14,7 +14,7 @@ function emptyState() {
   return {
     pet: { name: '', species: 'dog', breed: '', birth: '', weight: null, targetWeight: null, allergies: [], custom: [], conditions: [], careOff: [], walkSpeed: 4.2 },
     user: { name: '나' }, prefs: { shareLive: true, shareAlert: true },
-    logs: [], walks: [], acts: [], vax: [], weights: [], posts: [], members: [], checks: {}, visits: [], deletedVisitKeys: [], deletedLogKeys: [],
+    logs: [], walks: [], acts: [], poops: [], pees: [], utests: [], vax: [], weights: [], posts: [], members: [], checks: {}, visits: [], deletedVisitKeys: [], deletedLogKeys: [],
     care: {}, scans: [], pets: [], activePetId: null, store: {},
     route: 'today', onboarded: false
   };
@@ -83,7 +83,7 @@ function pctTag(name) {
 }
 
 /* ---------- 멀티 프로필 ---------- */
-const PET_KEYS = ['logs','walks','acts','vax','weights','posts','members','checks','care','scans','visits'];
+const PET_KEYS = ['logs','walks','acts','poops','pees','utests','vax','weights','posts','members','checks','care','scans','visits'];
 function ensurePets() {
   if (!Array.isArray(S.pets)) S.pets = [];
   if (!S.pets.length) {
@@ -260,13 +260,15 @@ function closeSheet() {
 const NAV = [
   { k: 'today', label: '오늘', en: 'TODAY' },
   { k: 'health', label: '건강 기록', en: 'HEALTH' },
+  { k: 'report', label: '건강 리포트', en: 'REPORT' },
   { k: 'visits', label: '내원 기록', en: 'VISITS' },
   { k: 'activity', label: '산책·활동', en: 'ACTIVITY' },
   { k: 'log', label: '급여 기록', en: 'FEED' },
   { k: 'scan', label: '성분 분석', en: 'SCAN' },
   { k: 'community', label: '커뮤니티', en: 'COMMUNITY' },
   { k: 'share', label: '함께 관리', en: 'SHARE' },
-  { k: 'profile', label: '반려동물', en: 'PET' }
+  { k: 'profile', label: '반려동물', en: 'PET' },
+  { k: 'bulk', label: '일괄 관리', en: 'BULK' }
 ];
 
 function renderRail() {
@@ -277,6 +279,7 @@ function renderRail() {
   const badge = {
     today: todayLogs || '',
     health: ((S.vax || []).length + (S.weights || []).length) || '',
+    report: ((S.poops || []).length + (S.pees || []).length + (S.utests || []).length) || '',
     activity: (S.walks || []).length || '',
     log: cleanLogs(S.logs, S.deletedLogKeys).length, scan: (S.scans || []).length || '', community: unread || '',
     share: (S.members || []).length || '', profile: '',
@@ -318,11 +321,13 @@ function render() {
   const v = $('#view');
   if (S.route === 'today') v.innerHTML = viewToday();
   else if (S.route === 'health') v.innerHTML = viewHealth();
+  else if (S.route === 'report') v.innerHTML = (window.MOAPET_HEALTH ? window.MOAPET_HEALTH.viewReport() : '');
   else if (S.route === 'visits') v.innerHTML = viewVisits();
   else if (S.route === 'activity') v.innerHTML = viewActivity();
   else if (S.route === 'share') v.innerHTML = viewShare();
   else if (S.route === 'log') v.innerHTML = viewLog();
   else if (S.route === 'scan') v.innerHTML = viewScan();
+  else if (S.route === 'bulk') v.innerHTML = (window.MOAPET_BULK ? window.MOAPET_BULK.view() : '');
   else if (S.route === 'community') v.innerHTML = viewCommunity();
   else v.innerHTML = viewProfile();
   v.classList.remove('fade-in'); void v.offsetWidth; v.classList.add('fade-in');
@@ -463,6 +468,7 @@ function viewToday() {
 
   ${impactCard()}
   ${visitInsightCard()}
+  ${(window.MOAPET_HEALTH && window.MOAPET_HEALTH.homeCard()) || ''}
 
   <div class="hero">
     <div class="hero-main">
@@ -2697,7 +2703,9 @@ function ensureState() {
     { id: uid(), key: 'kennel', name: '기관지염 (켄넬코프)', date: '2026-03-30', nextDue: '2027-03-30', hospital: '내방동물병원(서초)', vet: '박내과', dose: 3, note: '', by: '나', photo: null },
     { id: uid(), key: 'heartworm', name: '심장사상충 예방', date: '2026-10-25', nextDue: '2026-11-25', hospital: '내방동물병원(서초)', vet: '', dose: 4, note: '월 1회 구충', by: '지수', photo: null }
   ];
-  if (!S.walks) S.walks = [];
+  if (!S.poops) S.poops = (() => { const mk = (ago2, h, shape, color, ex) => { const d = new Date(); d.setDate(d.getDate() - ago2); d.setHours(h, 0, 0, 0); return Object.assign({ id: uid(), ts: d.toISOString(), shape, color, mucus: false, blood: false, straining: false, diarrhea: false, photo: '', memo: '', walkId: '', by: '나' }, ex || {}); }; return [mk(0, 8, 4, '갈색(정상)'), mk(1, 8, 3, '갈색(정상)', { memo: '환절기 특이사항 없음' }), mk(2, 19, 5, '갈색(정상)'), mk(4, 9, 6, '노란색', { diarrhea: true, memo: '간식 과식 후' })]; })();
+  if (!S.pees) S.pees = (() => { const mk = (ago2, h, color, status, ex) => { const d = new Date(); d.setDate(d.getDate() - ago2); d.setHours(h, 0, 0, 0); return Object.assign({ id: uid(), ts: d.toISOString(), color, status, amount: '', discomfort: false, memo: '', walkId: '', by: '나' }, ex || {}); }; return [mk(0, 8, '옅은 노란색', '정상적으로 배뇨'), mk(1, 19, '일반적인 노란색', '정상적으로 배뇨'), mk(3, 8, '진한 노란색', '정상적으로 배뇨', { memo: '장시간 산책 후' })]; })();
+  if (!S.utests) S.utests = (() => { const mk = (ago2, h, phv, method, kit) => { const d = new Date(); d.setDate(d.getDate() - ago2); d.setHours(h, 0, 0, 0); return { id: uid(), ts: d.toISOString(), ph: phv, method, kit: kit || '', memo: '', by: '나' }; }; return [mk(6, 9, 6.8, '시험지', '가정 요가드 시험지'), mk(20, 9, 6.4, '시험지', '가정 요가드 시험지')]; })();
   if (!S.route) S.route = 'today';
 }
 
@@ -3637,6 +3645,10 @@ function walkModal() {
         <div class="field"><label>시간 (분)</label><input class="input" type="number" id="wkMin" value="30" style="font-family:var(--mono)"></div>
         <div class="field"><label>거리 (km)</label><input class="input" type="number" step="0.1" id="wkKm" value="2.0" style="font-family:var(--mono)"></div>
       </div>
+      <div class="field" style="margin-top:10px"><label>몸무게 (kg) — 선택</label>
+        <input class="input" type="number" step="0.05" id="wkWeight" value="${(S.weights || []).slice().sort((a, b) => (a.date < b.date ? 1 : -1))[0] ? (S.weights || []).slice().sort((a, b) => (a.date < b.date ? 1 : -1))[0].kg : ''}" style="font-family:var(--mono)">
+        <div class="tiny muted" style="margin-top:6px">직접 측정했다면 수정하세요. 측정하지 않았다면 표시된 값(이전 측정값)이 “재사용”으로 기록됩니다. 비우면 몸무게 없이 저장됩니다.</div>
+      </div>
       <div class="field" style="margin-top:10px"><label>장소</label>
         <input class="input" id="wkPlace" list="walkPlaces" placeholder="예: 근린공원, 애견카페">
         <datalist id="walkPlaces">
@@ -3669,10 +3681,14 @@ function walkNoteModal(id) {
           ${['혼자 산책', '단골 친구', '애견카페', '놀이터 친구', '처음 만난 아이'].map(t => `<button class="chip" data-act="wn-quick" data-v="${t}">${t}</button>`).join('')}
         </div>
       </div>
+      <div class="field" style="margin-top:12px"><label>몸무게 (kg) — 선택 · 이 산책 기록의 몸무게</label>
+        <input class="input" type="number" step="0.05" id="wnKg" value="${w.weightKg || ''}" style="font-family:var(--mono)" placeholder="${(S.weights || []).slice().sort((a, b) => (a.date < b.date ? 1 : -1))[0] ? (S.weights || []).slice().sort((a, b) => (a.date < b.date ? 1 : -1))[0].kg : ''}">
+        <div class="tiny muted" style="margin-top:6px">${w.weightKg ? (w.weightSrc === 'carried' ? '현재 “이전 측정값 재사용”으로 기록되어 있습니다.' : '현재 “직접 측정”으로 기록되어 있습니다.') : '비워 두면 몸무게 없는 산책 기록으로 유지됩니다.'} 직접 측정한 새 값은 체중 기록에도 자동 추가됩니다.</div>
+      </div>
       <div class="field" style="margin-top:12px"><label>메모</label>
         <textarea class="input" id="wnNote" rows="4" style="height:auto;font-family:inherit;line-height:1.55;padding:10px" placeholder="산책 메모 입력">${esc(w.note || '')}</textarea>
       </div>
-      <div class="tiny muted" style="margin-top:8px">메모는 이 산책 기록에만 저장됩니다.</div>
+      <div class="tiny muted" style="margin-top:8px">메모와 몸무게는 이 산책 기록에만 저장됩니다.</div>
     </div>
     <div class="m-foot"><button class="btn btn-line" data-act="walk-del" data-v="${w.id}">기록 삭제</button>
       <button class="btn btn-primary" style="flex:1" data-act="save-walk-note" data-v="${w.id}">저장</button></div>`, true);
@@ -3711,6 +3727,8 @@ function quickMenu() {
         <button class="qbtn" data-act="quick-add"><div class="t">급여</div><div class="d">사료·간식·수제</div></button>
         <button class="qbtn" data-act="walk-start"><div class="t">산책 시작</div><div class="d">타이머 자동 기록</div></button>
         <button class="qbtn" data-act="add-weight"><div class="t">체중</div><div class="d">kg · BCS</div></button>
+        <button class="qbtn" data-act="h-poop-add"><div class="t">대변</div><div class="d">형태 7단계 · 색상</div></button>
+        <button class="qbtn" data-act="h-pee-add"><div class="t">소변</div><div class="d">색상 · 상태 · pH</div></button>
         <button class="qbtn" data-act="add-vax"><div class="t">접종</div><div class="d">사진 인식 · 수기</div></button>
         <button class="qbtn" data-act="add-act"><div class="t">외부 활동</div><div class="d">병원·미용·놀이터</div></button>
         <button class="qbtn" data-act="route" data-v="scan"><div class="t">성분 분석</div><div class="d">알러지 위험도</div></button>
@@ -3874,7 +3892,8 @@ document.addEventListener('click', (e) => {
       if (!w) { toast('산책 기록을 찾을 수 없습니다'); break; }
       w.met = ($('#wnMet') ? $('#wnMet').value.trim() : '');
       w.note = ($('#wnNote') ? $('#wnNote').value.trim() : '');
-      closeModal(); render(); toast('메모가 저장되었습니다'); break;
+      if (window.MOAPET_HEALTH) { const src = window.MOAPET_HEALTH.applyWalkWeight(w, ($('#wnKg') ? $('#wnKg').value : '').trim()); if (w.weightKg) toast('몸무게 ' + w.weightKg + 'kg' + (src === 'carried' ? ' (이전 값 재사용)' : ' (직접 측정)') + ' 반영'); }
+      closeModal(); render(); toast('산책 기록이 저장되었습니다'); break;
     }
     case 'walk-del': {
       const w = (S.walks || []).find(x => x.id === v);
@@ -3940,7 +3959,9 @@ document.addEventListener('click', (e) => {
       const st = new Date(dparse(date)); st.setHours(h, m, 0, 0);
       const min = Number($('#wkMin').value) || 0;
       S.walks = S.walks || [];
-      S.walks.push({ id: uid(), start: st.toISOString(), end: new Date(st.getTime() + min * 60000).toISOString(), durationMin: min, distanceKm: Number($('#wkKm').value) || 0, place: $('#wkPlace').value.trim(), intensity: '보통', met: ($('#wkMet') ? $('#wkMet').value.trim() : ''), note: $('#wkNote').value.trim(), by: '나' });
+      const wrec = { id: uid(), start: st.toISOString(), end: new Date(st.getTime() + min * 60000).toISOString(), durationMin: min, distanceKm: Number($('#wkKm').value) || 0, place: $('#wkPlace').value.trim(), intensity: '보통', met: ($('#wkMet') ? $('#wkMet').value.trim() : ''), note: $('#wkNote').value.trim(), by: '나' };
+      if (window.MOAPET_HEALTH) window.MOAPET_HEALTH.applyWalkWeight(wrec, ($('#wkWeight') ? $('#wkWeight').value : '').trim());
+      S.walks.push(wrec);
       closeModal(); render(); toast('산책 기록이 저장되었습니다');
       break;
     }
@@ -3957,7 +3978,7 @@ document.addEventListener('click', (e) => {
       S.walks.push({ id: uid(), start: S.walkActive.start, end: new Date().toISOString(), durationMin: min, distanceKm: km, place: '실시간 산책', intensity: '보통', note: '', by: '나' });
       const rec = S.walks[S.walks.length - 1];
       S.walkActive = null; render(); toast(`${min}분 · ${km}km 기록 완료`);
-      setTimeout(() => walkNoteModal(rec.id), 260);
+      setTimeout(() => { if (window.MOAPET_HEALTH) window.MOAPET_HEALTH.walkEndModal(rec.id); else walkNoteModal(rec.id); }, 260);
       break;
     }
     case 'save-act': {

@@ -6,8 +6,10 @@ import { useRouter } from 'next/navigation';
 import {
   BULK_COLUMNS,
   MAX_BULK_ROWS,
+  buildAiPrompt,
   buildTemplateCsv,
   duplicateKey,
+  normalizeAiJson,
   prepareBulkImport,
   type BulkIssue,
   type BulkRow,
@@ -132,7 +134,7 @@ export default function BulkImport() {
 
   const result = useMemo(() => {
     if (!text.trim()) return null;
-    return prepareBulkImport(text, {
+    return prepareBulkImport(normalizeAiJson(text), {
       workspaceId: loadWorkspace().id,
       userId: currentScope() ?? '',
       now: new Date().toISOString(),
@@ -154,6 +156,18 @@ export default function BulkImport() {
     link.click();
     link.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+
+  /** 기존 자료를 AI로 정리할 때 쓰는 지시문을 복사합니다. */
+  async function copyAiPrompt() {
+    try {
+      await navigator.clipboard.writeText(buildAiPrompt());
+      setFailed(false);
+      setMessage('AI 데이터 변환 지시문을 복사했습니다. 기존 자료와 함께 AI에 전달하고, 돌아온 JSON을 아래 표 입력 칸에 붙여넣으십시오. 붙여넣은 데이터는 미리보기에서 검증한 뒤에만 저장됩니다.');
+    } catch {
+      setFailed(true);
+      setMessage('복사하지 못했습니다. 브라우저 클립보드 설정을 확인하십시오.');
+    }
   }
 
   async function onPickFile(event: React.ChangeEvent<HTMLInputElement>) {
@@ -244,6 +258,18 @@ export default function BulkImport() {
         >
           {TEMPLATE_NAME} 내려받기
         </button>
+
+        <button
+          type="button"
+          onClick={copyAiPrompt}
+          className="mt-2 flex min-h-[46px] w-full items-center justify-center rounded-[9px] border border-slate-300 bg-white text-[13px] font-semibold text-slate-700"
+        >
+          AI 데이터 변환 지시문 복사
+        </button>
+        <p className="mt-2 text-[11.5px] leading-5 text-slate-500">
+          기존에 관리하던 엑셀·CSV·문서 자료를 AI에 전달해 위 지시문과 함께 정리하면, 돌아온 JSON을 아래 표 입력 칸에 그대로
+          붙여넣어 등록할 수 있습니다. AI가 임의로 만든 값은 저장되지 않고, 검증 결과가 미리보기로 표시됩니다.
+        </p>
 
         <div className="mt-3 rounded-[9px] bg-slate-50 p-2.5">
           <p className="text-[11.5px] font-bold text-slate-700">필수 입력 항목</p>

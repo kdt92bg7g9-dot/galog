@@ -7,13 +7,13 @@
 drop policy if exists profiles_self on moapet.profiles;
 create policy profiles_self on moapet.profiles for all to authenticated using ((id = auth.uid()) and public.has_service_access('moapet')) with check ((id = auth.uid()) and public.has_service_access('moapet'));
 drop policy if exists pets_select on moapet.pets;
-create policy pets_select on moapet.pets for select to authenticated using (moapet.is_member(id)) and public.has_service_access('moapet');
+create policy pets_select on moapet.pets for select to authenticated using ((moapet.is_member(id)) and public.has_service_access('moapet'));
 drop policy if exists pets_insert on moapet.pets;
-create policy pets_insert on moapet.pets for insert to authenticated with check (owner_id = auth.uid()) and public.has_service_access('moapet');
+create policy pets_insert on moapet.pets for insert to authenticated with check ((owner_id = auth.uid()) and public.has_service_access('moapet'));
 drop policy if exists pets_update on moapet.pets;
-create policy pets_update on moapet.pets for update to authenticated using (moapet.is_member(id)) and public.has_service_access('moapet');
+create policy pets_update on moapet.pets for update to authenticated using ((moapet.is_member(id)) and public.has_service_access('moapet'));
 drop policy if exists pets_delete on moapet.pets;
-create policy pets_delete on moapet.pets for delete to authenticated using (owner_id = auth.uid()) and public.has_service_access('moapet');
+create policy pets_delete on moapet.pets for delete to authenticated using ((owner_id = auth.uid()) and public.has_service_access('moapet'));
 drop policy if exists state_all on moapet.pet_state;
 create policy state_all on moapet.pet_state for all to authenticated using ((moapet.is_member(pet_id)) and public.has_service_access('moapet')) with check ((moapet.is_member(pet_id)) and public.has_service_access('moapet'));
 do $$ declare t text; begin
@@ -52,21 +52,21 @@ create policy logs_owner on resume_archive.access_logs for select to authenticat
 
 -- ========== LIVFOLIO (개인 자산 · 가치 관리) ==========
 drop policy if exists profiles_select_own on livfolio.profiles;
-create policy profiles_select_own on livfolio.profiles for select using (id = auth.uid()) and public.has_service_access('livfolio');
+create policy profiles_select_own on livfolio.profiles for select using ((id = auth.uid()) and public.has_service_access('livfolio'));
 drop policy if exists profiles_update_own on livfolio.profiles;
-create policy profiles_update_own on livfolio.profiles for update using (id = auth.uid()) and public.has_service_access('livfolio') with check (id = auth.uid()) and public.has_service_access('livfolio');
+create policy profiles_update_own on livfolio.profiles for update using ((id = auth.uid()) and public.has_service_access('livfolio')) with check ((id = auth.uid()) and public.has_service_access('livfolio'));
 drop policy if exists profiles_insert_own on livfolio.profiles;
-create policy profiles_insert_own on livfolio.profiles for insert with check (id = auth.uid()) and public.has_service_access('livfolio');
+create policy profiles_insert_own on livfolio.profiles for insert with check ((id = auth.uid()) and public.has_service_access('livfolio'));
 drop policy if exists workspaces_select on livfolio.workspaces;
-create policy workspaces_select on livfolio.workspaces for select using (owner_id = auth.uid() or livfolio.is_workspace_member(id)) and public.has_service_access('livfolio');
+create policy workspaces_select on livfolio.workspaces for select using ((owner_id = auth.uid() or livfolio.is_workspace_member(id)) and public.has_service_access('livfolio'));
 drop policy if exists workspaces_insert on livfolio.workspaces;
-create policy workspaces_insert on livfolio.workspaces for insert with check (owner_id = auth.uid()) and public.has_service_access('livfolio');
+create policy workspaces_insert on livfolio.workspaces for insert with check ((owner_id = auth.uid()) and public.has_service_access('livfolio'));
 drop policy if exists prefs_all on livfolio.user_prefs;
-create policy prefs_all on livfolio.user_prefs for all using (user_id = auth.uid()) and public.has_service_access('livfolio') with check (user_id = auth.uid()) and public.has_service_access('livfolio');
+create policy prefs_all on livfolio.user_prefs for all using ((user_id = auth.uid()) and public.has_service_access('livfolio')) with check ((user_id = auth.uid()) and public.has_service_access('livfolio'));
 drop policy if exists xp_all on livfolio.xp_entries;
-create policy xp_all on livfolio.xp_entries for all using (owner_id = auth.uid()) and public.has_service_access('livfolio') with check (owner_id = auth.uid()) and public.has_service_access('livfolio');
+create policy xp_all on livfolio.xp_entries for all using ((owner_id = auth.uid()) and public.has_service_access('livfolio')) with check ((owner_id = auth.uid()) and public.has_service_access('livfolio'));
 drop policy if exists audit_select_own on livfolio.audit_logs;
-create policy audit_select_own on livfolio.audit_logs for select using (actor_id = auth.uid()) and public.has_service_access('livfolio');
+create policy audit_select_own on livfolio.audit_logs for select using ((actor_id = auth.uid()) and public.has_service_access('livfolio'));
 do $$ declare t text; begin
   foreach t in array array['assets', 'disposals', 'transactions', 'evidence'] loop
     execute format('drop policy if exists %I_select on public.%I', t, t);

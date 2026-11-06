@@ -23,9 +23,9 @@
   --blue:#2B4C86;
   --blue-soft:#E6ECF7;
   --highlight:#E9F87A;
-  --sans:'IBM Plex Sans KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
-  --mono:'IBM Plex Mono','SFMono-Regular',ui-monospace,monospace;
-  --serif:'Hahmlet','Nanum Myeongjo',serif;
+  --sans:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
+  --mono:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif,monospace;
+  --serif:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
   --sh:0 1px 2px rgba(16,25,23,.04), 0 12px 28px -18px rgba(16,25,23,.28);
 }
 *{box-sizing:border-box}

@@ -29,7 +29,43 @@
     favs: [], recent: {}
   };
   var sb = null, P = null, mem = null, access = {}, notifs = [], unread = 0, email = '';
+  var ICO = {
+    pin: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg>',
+    play: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>',
+    dot: '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="12" cy="12" r="4"/></svg>',
+    grid: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>',
+    gear: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>'
+  };
   var $ = function (id) { return document.getElementById(id); };
+  var booted = false, loadSeq = 0;
+  function hideOv() { var ov = $('ov'); if (ov) ov.classList.add('hide'); }
+  function ovError(kind, detail) {        // 무한 로딩 금지 — 원인별 안내 + 재시도
+    var ov = $('ov'); if (!ov) return;
+    var sp = $('ov-spin'); if (sp) sp.style.display = 'none';
+    $('ov-msg').textContent = kind === 'auth' ? '로그인 상태를 확인하지 못했습니다' : 'LIVERA OS를 시작하지 못했습니다';
+    var e = $('ov-err'); if (e) e.hidden = false;
+    var d = $('ov-errdetail');
+    if (d) d.textContent = detail || (kind === 'auth' ? '다시 로그인해 주세요.' : '인터넷 연결 상태를 확인해 주세요.');
+    var r = $('ov-retry'); if (r) r.onclick = function () { location.reload(); };
+  }
+  function errKind(err) {                 // 네트워크 오류와 인증·서버 오류를 구분
+    var m = String((err && (err.message || err.error_description || err)) || '');
+    if (/Failed to fetch|NetworkError|network|fetch/i.test(m)) return 'net';
+    if (/PGRST202|404|Not Found|schema cache/i.test(m)) return 'rpc';
+    if (/JWT|401|403|auth|token/i.test(m)) return 'auth';
+    return 'generic';
+  }
+  function showDataError(err) {           // 초기화 후 데이터 조회 실패 — 화면 위 배너로 안내
+    var b = $('os-err'); if (!b) return;
+    var k = errKind(err), m = String((err && err.message) || '');
+    $('os-errtxt').textContent =
+      k === 'net' ? '네트워크 문제로 멤버십·권한 정보를 불러오지 못했습니다. 연결 상태를 확인해 주세요.' :
+      k === 'rpc' ? '필요한 데이터베이스 함수가 아직 준비되지 않았습니다. 잠시 후 다시 시도해 주세요.' :
+      k === 'auth' ? '로그인 상태가 만료되었습니다. 다시 로그인해 주세요.' :
+      '멤버십·권한 정보를 불러오지 못했습니다 — ' + m;
+    b.hidden = false;
+    $('os-errretry').onclick = function () { b.hidden = true; load(); };
+  }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function merge(a, b) { var r = clone(a); Object.keys(b || {}).forEach(function (k) { r[k] = b[k]; }); return r; }
@@ -109,11 +145,11 @@
         var stTxt = !mem ? '정보 없음' : mem.status === 'grandfathered' ? '기존 이용자 · 전체 서비스' : mem.status === 'revoked' ? '권한 회수됨' : mem.status === 'canceled' ? '해지됨' : '활성';
         html += '<div class="os-w" data-w="member"><span class="wtag">멤버십</span><div class="wbig">' + esc(mem && mem.tier ? (TIER_KO[mem.tier] || mem.tier) : '-') + '</div>'
           + '<div class="wsub">' + esc(stTxt) + ' · 이용 가능 앱 ' + APPS.filter(function (a) { return access[a.key]; }).length + '/3</div>'
-          + '<button type="button" class="wrow" data-href="/account.html"><em>멤버십 관리 · 업그레이드</em><small>→</small></button>'
+          + '<button type="button" class="wrow" data-href="/account.html"><em>멤버십 관리</em><small>→</small></button>'
           + ctl(k) + '</div>';
       } else if (k === 'notif') {
         var rows = notifs.slice(0, 4).map(function (n) {
-          return wRow(n.read_at ? '' : '●', n.title, rel(n.created_at), 'n:' + n.id);
+          return wRow(n.read_at ? '' : ICO.dot, n.title, rel(n.created_at), 'n:' + n.id);
         }).join('');
         html += '<div class="os-w" data-w="notif"><span class="wtag">알림</span>'
           + (rows || '<div class="empty">새로운 알림이 없습니다.</div>')
@@ -122,7 +158,7 @@
       } else if (k === 'fav') {
         var frows = (P.favs || []).map(function (key) {
           var a = APPS.filter(function (x) { return x.key === key; })[0]; if (!a) return '';
-          return wRow('◆', a.name, appState(key).ok ? '실행' : '잠금', 'a:' + key);
+          return wRow(ICO.pin, a.name, appState(key).ok ? '실행' : '잠금', 'a:' + key);
         }).join('');
         html += '<div class="os-w" data-w="fav"><span class="wtag">즐겨찾는 앱</span>'
           + (frows || '<div class="empty">전체 앱 보기에서 핀을 눌러 즐겨찾기를 추가할 수 있습니다.</div>') + ctl(k) + '</div>';
@@ -130,13 +166,13 @@
         var rkeys = Object.keys(P.recent || {}).sort(function (a, b) { return new Date(P.recent[b]) - new Date(P.recent[a]); }).slice(0, 4);
         var rrows = rkeys.map(function (key) {
           var a = APPS.filter(function (x) { return x.key === key; })[0]; if (!a) return '';
-          return wRow('▷', a.name, rel(P.recent[key]), 'a:' + key);
+          return wRow(ICO.play, a.name, rel(P.recent[key]), 'a:' + key);
         }).join('');
         html += '<div class="os-w" data-w="recent"><span class="wtag">최근 실행한 앱</span>'
           + (rrows || '<div class="empty">아직 실행 기록이 없습니다.</div>') + ctl(k) + '</div>';
       } else if (k === 'apps') {
         var arows = APPS.map(function (a) {
-          return wRow('◆', a.name, appState(a.key).label, 'a:' + a.key);
+          return wRow(ICO.pin, a.name, appState(a.key).label, 'a:' + a.key);
         }).join('');
         html += '<div class="os-w" data-w="apps"><span class="wtag">설치된 앱</span>' + arows + ctl(k) + '</div>';
       }
@@ -159,8 +195,8 @@
         + (pinned ? '<span class="pin">◆</span>' : '')
         + '<span class="ic">' + esc(a.ko.charAt(0)) + '</span><span class="lbl">' + esc(a.name) + '</span><span class="run"></span></button>';
     }).join('')
-      + '<button type="button" class="dk" data-open="os-launcher"><span class="ic">⊞</span><span class="lbl">전체 앱</span><span class="run"></span></button>'
-      + '<button type="button" class="dk" data-open="os-settings"><span class="ic">⚙</span><span class="lbl">설정</span><span class="run"></span></button>';
+      + '<button type="button" class="dk" data-open="os-launcher"><span class="ic">' + ICO.grid + '</span><span class="lbl">전체 앱</span><span class="run"></span></button>'
+      + '<button type="button" class="dk" data-open="os-settings"><span class="ic">' + ICO.gear + '</span><span class="lbl">설정</span><span class="run"></span></button>';
   }
   function renderLauncher(q) {
     q = (q || '').toLowerCase();
@@ -201,7 +237,7 @@
       if ((a.name + ' ' + a.ko + ' ' + a.desc).toLowerCase().indexOf(q) >= 0)
         out += '<button type="button" class="srow" data-app="' + a.key + '"><em>APP</em><b>' + esc(a.name) + ' — ' + esc(a.desc) + '</b><small style="color:var(--mid)">' + esc(appState(a.key).label) + '</small></button>';
     });
-    [['멤버십 관리 · 업그레이드', '/account.html'], ['개인정보 처리방침', '/policies/privacy.html'], ['이용약관', '/policies/terms.html']].forEach(function (p) {
+    [['멤버십 관리', '/account.html'], ['개인정보 처리방침', '/policies/privacy.html'], ['이용약관', '/policies/terms.html']].forEach(function (p) {
       if (p[0].toLowerCase().indexOf(q) >= 0) out += '<button type="button" class="srow" data-href="' + p[1] + '"><em>PAGE</em><b>' + esc(p[0]) + '</b></button>';
     });
     notifs.forEach(function (n) {
@@ -218,18 +254,21 @@
 
   /* ---------- 데이터 로드 ---------- */
   function load() {
+    var seq = ++loadSeq;
+    function part(p) { return p.then(function (v) { return { d: v && v.data, err: v && v.error || null }; }).catch(function (e) { return { d: null, err: e }; }); }
     return Promise.all([
-      sb.rpc('my_membership'), sb.rpc('my_service_access'),
-      sb.rpc('my_os_prefs'), sb.rpc('my_notifications'), sb.rpc('my_unread_count')
+      part(sb.rpc('my_membership')), part(sb.rpc('my_service_access')),
+      part(sb.rpc('my_os_prefs')), part(sb.rpc('my_notifications')), part(sb.rpc('my_unread_count'))
     ]).then(function (rs) {
-      mem = rs[0] && rs[0].data ? rs[0].data : null;
+      if (seq !== loadSeq) return;
+      mem = rs[0].d || null;
       access = {};
-      (rs[1] && rs[1].data ? rs[1].data : []).forEach(function (r) { access[r.service_key] = r.allowed; });
-      var saved = rs[2] && rs[2].data ? rs[2].data : {};
+      (rs[1].d || []).forEach(function (r) { access[r.service_key] = r.allowed; });
+      var saved = rs[2].d || {};
       P = merge(merge(DEFAULTS, saved), { widgets: merge(DEFAULTS.widgets, saved.widgets || {}) });
-      notifs = rs[3] && rs[3].data ? rs[3].data : [];
-      unread = rs[4] && rs[4].data || 0;
+      notifs = rs[3].d || []; unread = rs[4].d || 0;
       applyTheme(); renderAll();
+      if (rs[0].err || rs[1].err) showDataError(rs[0].err || rs[1].err);   // 부분 실패 알림 — 시작은 계속
     });
   }
   function refreshNotifs() {
@@ -304,16 +343,26 @@
 
   /* ---------- 시작 ---------- */
   function init(session) {
+    if (booted) return;                   // 초기화 중복 실행 방지
+    booted = true;
     if (!session) { location.replace('/login.html?next=' + encodeURIComponent('/')); return; }
     email = session.user.email || '';
     $('os-greet').textContent = '안녕하세요';
     bind();
-    load().catch(function () { renderAll(); });
+    hideOv();                             // UI 준비 완료 — 오버레이 제거(데이터는 도착 대로 채움)
+    load().catch(function () {});
     setInterval(function () { var c = $('os-clock'); if (c) c.textContent = clockTxt(); }, 15000);
     setInterval(refreshNotifs, 60000);
   }
+
   document.addEventListener('DOMContentLoaded', function () {
-    sb = supabase.createClient(SB_URL, SB_KEY);
-    sb.auth.getSession().then(function (r) { init(r && r.data && r.data.session); });
+    try { sb = supabase.createClient(SB_URL, SB_KEY); }
+    catch (e) { ovError('net', '초기화 모듈을 불러오지 못했습니다. 연결 상태를 확인해 주세요.'); return; }
+    setTimeout(function () {              // 감시자 — 12초 후에도 시작하지 못하면 무한 로딩 중단
+      var ov = $('ov');
+      if (ov && !ov.classList.contains('hide')) ovError('net', '응답이 지연되고 있습니다. 연결 상태를 확인하고 다시 시도해 주세요.');
+    }, 12000);
+    sb.auth.getSession().then(function (r) { init(r && r.data && r.data.session); })
+      .catch(function (e) { ovError('net', String(e && e.message || e)); });
   });
 })();
