@@ -1,1 +1,1 @@
-window.LIVERA_VERSION = '2.9.0';
+window.LIVERA_VERSION = '2.10.0';
