@@ -208,7 +208,7 @@ begin
       if not (s = any(svc)) then svc := array_append(svc, s); end if;
     end loop;
     have := coalesce(array_length(svc, 1), 0);
-    if have <> need then raise exception 'SERVICE_COUNT_' || upper(c.tier); end if;
+    if have <> need then raise exception 'SERVICE_COUNT_%', upper(c.tier); end if;
   end if;
 
   update public.livera_redeem_codes set used_count = used_count + 1 where id = c.id;

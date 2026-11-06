@@ -46,8 +46,10 @@ button:disabled{opacity:.45;cursor:default}
 .svcs a span{display:block;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:9px;font-weight:400;color:var(--mid);margin-top:4px;letter-spacing:.18em;text-transform:uppercase}
 .svcs a:hover{border-color:var(--white)}
 .warn{font-size:11px;color:var(--mid);line-height:1.8;margin-top:8px}
-#lbl-allimp{font:inherit;font-size:12px;font-weight:600;letter-spacing:.14em;text-indent:.14em;padding:11px 16px;border-radius:0;cursor:pointer;border:1px solid var(--hair);background:transparent;color:var(--white);transition:border-color .2s,background .2s,color .2s;display:inline-flex;align-items:center}
-#lbl-allimp:hover{border-color:var(--white)}
+.bk-row{display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:10px;margin-top:14px}
+.bk-btn{font:inherit;font-size:12px;font-weight:600;letter-spacing:.14em;text-indent:.14em;margin:0;padding:11px 10px;border-radius:0;cursor:pointer;border:1px solid var(--hair);background:transparent;color:var(--white);transition:border-color .2s,background .2s,color .2s;display:flex;align-items:center;justify-content:center;text-align:center;flex:1 1 0;max-width:380px;min-height:43px;line-height:1.5;white-space:normal;word-break:keep-all;box-sizing:border-box}
+.bk-btn:hover{border-color:var(--white)}
+@media (max-width:419px){.bk-btn{flex:1 1 100%}}
 .row>button,.row>#lbl-allimp{flex:1 1 0 !important;min-width:0;width:auto;height:41px;line-height:1;display:inline-flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
 .row{flex-wrap:nowrap;align-items:center;justify-content:center}
 </style>
@@ -164,7 +166,7 @@ $('btn-del').onclick=async function(){
 <div class="card rise d2">
   <h2>통합 백업 · 복원</h2>
   <p class="sub">세 서비스(LIVFOLIO · MOAPET · RÉSUMÉ ARCHIVE)의 데이터를 백업 파일 한 개로 내려받거나, 백업 파일로 한 번에 복원할 수 있습니다. 복원하면 현재 데이터가 백업 시점의 내용으로 교체됩니다.<br><span style="color:#E45B5B">*단, RÉSUMÉ ARCHIVE의 데이터 복원은 <a href="mailto:itsgibum@gmail.com" style="color:#E45B5B;font-weight:700;text-decoration:underline">관리팀</a>에 문의 바랍니다.</span></p>
-  <div class="row"><button id="btn-allexp">통합 백업 JSON 다운로드</button><label for="file-allimp" id="lbl-allimp">통합 백업 JSON 업로드 (복원)</label><input type="file" id="file-allimp" accept="application/json,.json" style="display:none"></div>
+  <div class="bk-row"><button id="btn-allexp" class="bk-btn">통합 백업 JSON 다운로드</button><label for="file-allimp" id="lbl-allimp" class="bk-btn">통합 백업 JSON 업로드 (복원)</label><input type="file" id="file-allimp" accept="application/json,.json" style="display:none"></div>
   <p id="allio-msg" style="font-size:12px;line-height:1.8;margin-top:10px;color:#8FE3B0;white-space:pre-wrap"></p>
 </div>
 <script>

@@ -1,5 +1,5 @@
 /* LIVERA Global Navigation — 모든 서비스 공통 상단바
-   · 좌측: LIVERA로 돌아가기(메인 이동)  · 우측: 로그인/회원가입 또는 로그아웃
+   · 좌측: 돌아가기(메인 이동)  · 우측: 로그인/회원가입 또는 로그아웃
    · 기존 인증 시스템을 변경하지 않고, 같은 계정 저장소의 세션 상태만 읽어 표시합니다. */
 (function () {
   if (document.getElementById('livera-gnav')) return;
@@ -27,9 +27,18 @@
 
   var bar = document.createElement('div');
   bar.id = 'livera-gnav';
-  bar.innerHTML = '<a class="lg-home" href="/"><span class="lg-brand">LIVERA</span><span class="lg-label">&#8592; LIVERA&#47196; &#46028;&#50500;&#44032;&#44592;</span></a><div class="lg-acts"></div>';
-  if (document.body.firstChild) document.body.insertBefore(bar, document.body.firstChild);
-  else document.body.appendChild(bar);
+  bar.innerHTML = '<a class="lg-home" href="/"><span class="lg-brand">LIVERA</span><span class="lg-label">&#8592; &#46028;&#50500;&#44032;&#44592;</span></a><div class="lg-acts"></div>';
+  function mount(){                                 // React 등이 재렌더링으로 제거해도 다시 삽입
+    if (document.getElementById('livera-gnav')) return;
+    if (document.body.firstChild) document.body.insertBefore(bar, document.body.firstChild);
+    else document.body.appendChild(bar);
+  }
+  mount();
+  var t0 = Date.now();
+  (function chk(){                                  // 하이드레이션 재렌더링으로 지워져도 즉시 복원 (6초간 감시)
+    if (!document.getElementById('livera-gnav')) mount();
+    if (Date.now() - t0 < 6000) setTimeout(chk, 150);
+  })();
   var acts = bar.querySelector('.lg-acts');
 
   function render(state) {
