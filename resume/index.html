@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>RÉSUMÉ ARCHIVE — PRIVATE DOCUMENT</title>
+<title>Datasmith CV — PRIVATE DOCUMENT</title>
 <meta name="description" content="초대 코드로만 열람할 수 있는 온라인 이력서 · 포트폴리오" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1217,7 +1217,7 @@ textarea.input,.input--area{
 .pill{height:22px}
 .panel__head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 @media(max-width:640px){
-  .codetable,.tbl{min-width:560px}
+  .codetable{min-width:0}
   .panel{overflow-x:auto}
   .row{grid-template-columns:1fr!important}
   .panel__head{flex-direction:column;align-items:flex-start;gap:8px}
@@ -1245,7 +1245,7 @@ textarea.input,.input--area{
 <script src="/service-gate.js" data-service="resume"></script>
 
 <style id="livera-mfix">
-/* LIVERA 모바일 관리자 콘솔 보강 — 상단바·배너 높이 연동 + 360~430px 대응 */
+/* Datasmith 모바일 관리자 콘솔 보강 — 상단바·배너 높이 연동 + 360~430px 대응 */
 @media (min-width:1081px){
   .side{top:var(--livera-gnav-h,0px)!important;height:calc(100svh - var(--livera-gnav-h,0px))!important}
 }
@@ -1267,14 +1267,33 @@ textarea.input,.input--area{
 }
 </style>
 <!-- livera-fav -->
-<link rel="icon" href="/favicon.ico" sizes="48x48">
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
-<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/resume/assets/img/favicon.svg?v=151" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico?v=151" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/resume/assets/img/favicon-32.png?v=151">
+<link rel="icon" type="image/png" sizes="192x192" href="/resume/assets/img/icon-192.png?v=151">
+<link rel="apple-touch-icon" href="/resume/assets/img/apple-touch-icon.png?v=151">
+<link rel="manifest" href="/resume/assets/manifest.webmanifest?v=151">
 <meta name="theme-color" content="#0A0A0B">
-<meta name="application-name" content="LIVERA">
-<meta name="apple-mobile-web-app-title" content="LIVERA">
+<meta name="application-name" content="Datasmith CV">
+<meta name="apple-mobile-web-app-title" content="Datasmith CV">
+<style id="livera-mfix2">
+  /* v2.13.0 모바일 사용성 보강 — 가로 스크롤 근원 차단, iOS 자동 확대 방지, 터치 영역 확보 */
+  html,body{overflow-x:clip}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  img,svg,video,canvas{max-width:100%}
+  @media (max-width:640px){
+    .input,textarea,select.input{font-size:16px}
+    .btn{height:44px}
+    .btn--sm{height:40px;font-size:12.5px}
+    .iconbtn{width:40px;height:40px}
+    .langsw__b{height:38px;padding:0 12px;font-size:11.5px}
+    .xbtn{font-size:20px;padding:8px 10px}
+    .codecell,.logcell--dt{white-space:normal;word-break:break-all}
+    .codetable{font-size:12px}
+    .side,.rail,.mobilebar{top:calc(var(--livera-cbar-h,44px) + var(--livera-banner-h,0px))}
+    .gate-foot,.foot,.footer,doc__foot,gate__foot,modal__foot,rail__foot{flex-wrap:wrap;row-gap:6px;column-gap:10px}
+  }
+</style>
 </head>
 <body>
 <div id="app"></div>
@@ -1286,7 +1305,7 @@ textarea.input,.input--area{
 "use strict";
 
 /* ============================================================
-   RÉSUMÉ ARCHIVE — Supabase 연동 버전
+   Datasmith CV — Supabase 연동 버전
    ------------------------------------------------------------
    ① 아래 두 값을 Supabase 프로젝트 값으로 채우세요.
       Dashboard → Settings → API Keys
@@ -1302,7 +1321,7 @@ const CONFIG = {
 };
 
 /* 서비스명 — 이 값 하나만 바꾸면 전체 브랜드/타이틀이 함께 바뀝니다. */
-const APP_NAME = "RÉSUMÉ ARCHIVE";
+const APP_NAME = "Datasmith CV";
 
 /* ---------- v62: 추가 정보 요청 · 메일 알림 ----------
    발송 우선순위:
@@ -1389,8 +1408,8 @@ function mailFallbackURL(kind, o) {
   const item = String(o.item_title || "").trim() || "이력서 항목";
   const to = kind === "requester" ? String(o.to_email || "").trim() : notifyEmail();
   const subj = kind === "requester"
-    ? "[RÉSUMÉ ARCHIVE] 요청한 추가 정보 보완이 완료되었습니다 · " + item
-    : "[RÉSUMÉ ARCHIVE] 추가 정보 요청이 도착했습니다 · " + item;
+    ? "[Datasmith CV] 요청한 추가 정보 보완이 완료되었습니다 · " + item
+    : "[Datasmith CV] 추가 정보 요청이 도착했습니다 · " + item;
   return "mailto:" + to + "?subject=" + encodeURIComponent(subj) + "&body=" + encodeURIComponent(mailFallbackText(kind, o));
 }
 function openMailFallback(kind, params, res) {
@@ -2739,7 +2758,7 @@ const BULK_SCHEMA = "bulk-1";
 let bulkRows = [];
 function buildResumePrompt() {
   const L = [];
-  L.push("당신은 사용자의 기존 이력서·경력 자료를 정리하는 도우미입니다. 사용자가 제공한 자료(PDF·Word·엑셀·CSV·문서)에서 아래 규칙에 따라 RÉSUMÉ ARCHIVE 등록용 JSON 배열만 출력하세요. 설명 없이 JSON만 출력합니다.");
+  L.push("당신은 사용자의 기존 이력서·경력 자료를 정리하는 도우미입니다. 사용자가 제공한 자료(PDF·Word·엑셀·CSV·문서)에서 아래 규칙에 따라 Datasmith CV 등록용 JSON 배열만 출력하세요. 설명 없이 JSON만 출력합니다.");
   L.push("");
   L.push('[출력 형식] JSON 배열. 각 행 예시: {"section_title":"경력","title":"…","org":"…","role":"…","period":"…","description":"…"}');
   L.push("");
@@ -4685,11 +4704,11 @@ Object.assign(CHROME_EN, {
 /* v67.1: 요약 주입 훅 */
 function render(){ __render(); }
 </script>
-<div style="position:fixed;left:12px;bottom:8px;z-index:40;font-size:10px;opacity:.5"><a href="/policies/privacy.html" style="color:inherit;text-decoration:none">LIVERA 개인정보 처리방침</a> · <a href="/policies/terms.html" style="color:inherit;text-decoration:none">LIVERA 이용약관</a></div>
+<div style="position:fixed;left:12px;bottom:8px;z-index:40;font-size:10px;opacity:.5"><a href="/policies/privacy.html" style="color:inherit;text-decoration:none">Datasmith 개인정보 처리방침</a> · <a href="/policies/terms.html" style="color:inherit;text-decoration:none">Datasmith 이용약관</a></div>
 <script src="/global-nav.js?v=2.10.0" defer></script>
 <script src="/install-prompt.js?v=2.10.0" defer></script>
 <script>
-/* LIVERA 공통 헤더 연동 */
+/* Datasmith 공통 헤더 연동 */
 document.addEventListener('livera:logout', function () { location.reload(); });
 document.addEventListener('click', function (e) {
   var t = e.target;

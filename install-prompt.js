@@ -61,8 +61,8 @@
   function askView() {
     var t = isMobile ? '홈화면에 추가하시겠습니까?' : '즐겨찾기에 추가하시겠습니까?';
     var d = isMobile
-      ? '홈 화면에 LIVERA 아이콘을 추가하고 앱처럼 바로 실행할 수 있습니다.'
-      : '브라우저 즐겨찾기에 추가해 두면 언제든 바로 LIVERA를 열 수 있습니다.';
+      ? '홈 화면에 DATASMITH 아이콘을 추가하고 앱처럼 바로 실행할 수 있습니다.'
+      : '브라우저 즐겨찾기에 추가해 두면 언제든 바로 DATASMITH를 열 수 있습니다.';
     var wrap = mount(
       '<p class="lvp-t">' + t + '</p><p class="lvp-d">' + d + '</p>',
       '<button type="button" class="lvp-btn pri" data-act="add">추가하기</button>' +

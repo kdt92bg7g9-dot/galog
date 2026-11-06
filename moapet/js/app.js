@@ -1,4 +1,4 @@
-/* 모아펫 · 상태·라우팅·뷰·이벤트 */
+/* Datasmith Pet · 상태·라우팅·뷰·이벤트 */
 /* ---------------- state ---------------- */
 const KEY = 'moapet.v1';
 const MOAPET_DEVICE = (function () {
@@ -206,7 +206,7 @@ function importBackupJSON(file) {
         const obj = JSON.parse(String(rd.result || ''));
         const keys = Object.keys(obj || {});
         if (!obj || typeof obj !== 'object' || Array.isArray(obj) || keys.length < 2) {
-          toast('올바른 모아펫 백업 파일이 아닙니다.'); return;
+          toast('올바른 Datasmith Pet 백업 파일이 아닙니다.'); return;
         }
         if (!confirm('불러온 내용으로 현재 기록을 덮어씁니다. 계속할까요?')) return;
         const keep = { accountId: S.accountId, user: S.user };

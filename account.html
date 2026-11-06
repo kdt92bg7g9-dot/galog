@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>내 계정 — LIVERA</title>
+<title>내 계정 — Datasmith</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -55,14 +55,15 @@ button:disabled{opacity:.45;cursor:default}
 @media (max-width:560px){.row{flex-wrap:wrap}.row>button,.row>#lbl-allimp{flex:1 1 100%;height:auto;min-height:43px;white-space:normal;word-break:keep-all;text-overflow:clip}}
 </style>
 <!-- livera-fav -->
-<link rel="icon" href="/favicon.ico" sizes="48x48">
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
-<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/favicon.svg?v=151" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico?v=151" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=151">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=151">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=151">
+<link rel="manifest" href="/manifest.webmanifest?v=151">
 <meta name="theme-color" content="#0A0A0B">
-<meta name="application-name" content="LIVERA">
-<meta name="apple-mobile-web-app-title" content="LIVERA">
+<meta name="application-name" content="Datasmith">
+<meta name="apple-mobile-web-app-title" content="Datasmith">
 </head>
 <body>
 <a class="brand rise" href="/">LIVER<em>A</em></a>
@@ -76,9 +77,9 @@ button:disabled{opacity:.45;cursor:default}
     <span class="meta" id="meta"></span>
   </div>
   <div class="svcs">
-    <a href="/livfolio/">LIVFOLIO<span>개인 자산 · 가치 관리</span></a>
-    <a href="/moapet/">MOAPET<span>반려동물 라이프 · 케어 기록</span></a>
-    <a href="/resume/">RÉSUMÉ ARCHIVE<span>경력 · 전문성 아카이브</span></a>
+    <a href="/livfolio/">Datasmith Asset<span>개인 자산 · 가치 관리</span></a>
+    <a href="/moapet/">Datasmith Pet<span>반려동물 라이프 · 케어 기록</span></a>
+    <a href="/resume/">Datasmith CV<span>경력 · 전문성 아카이브</span></a>
   </div>
   <div class="msg" id="msg" role="status"></div>
 </div>
@@ -87,7 +88,7 @@ button:disabled{opacity:.45;cursor:default}
   <h2>멤버십</h2>
   <p class="sub" id="ms-sub">불러오는 중입니다</p>
   <div id="ms-ent" class="warn"></div>
-  <div class="row"><button class="primary" id="btn-plans">플랜 변경</button><button id="btn-admin" style="display:none">코드 관리</button><button id="btn-admin2" style="display:none">회원 권한 관리</button></div>
+  <div class="row"><button class="primary" id="btn-plans">플랜 변경</button><button id="btn-admin" style="display:none">코드 관리</button><button id="btn-admin2" style="display:none">회원 권한 관리</button><button id="btn-admin3" style="display:none">홈페이지 공지</button></div>
   <div id="ms-plans" style="display:none;margin-top:14px">
     <div id="ms-cards"></div>
     <div id="ms-svc-wrap" style="display:none"><p class="warn" style="margin-top:12px">이용할 서비스 선택</p><div id="ms-svcs"></div></div>
@@ -116,7 +117,7 @@ button:disabled{opacity:.45;cursor:default}
 
 <div class="card rise d2">
   <h2>계정 탈퇴</h2>
-  <p class="warn">세 서비스(LIVFOLIO · MOAPET · RÉSUMÉ ARCHIVE)의 모든 기록과 계정이 영구 삭제되며 되돌릴 수 없습니다. 삭제 전 각 서비스에서 백업 파일을 내려받는 것을 권장합니다.</p>
+  <p class="warn">세 서비스(Datasmith Asset · Datasmith Pet · Datasmith CV)의 모든 기록과 계정이 영구 삭제되며 되돌릴 수 없습니다. 삭제 전 각 서비스에서 백업 파일을 내려받는 것을 권장합니다.</p>
   <label>진행하려면 <b>계정 영구 삭제</b>라고 입력하세요</label>
   <input type="text" id="confirm" autocomplete="off" placeholder="계정 영구 삭제">
   <div class="row"><button class="danger" id="btn-del">탈퇴 진행</button></div>
@@ -175,7 +176,7 @@ $('btn-del').onclick=async function(){
 
 <div class="card rise d2">
   <h2>통합 백업 · 복원</h2>
-  <p class="sub">세 서비스(LIVFOLIO · MOAPET · RÉSUMÉ ARCHIVE)의 데이터를 백업 파일 한 개로 내려받거나, 백업 파일로 한 번에 복원할 수 있습니다. 복원하면 현재 데이터가 백업 시점의 내용으로 교체됩니다. 백업 파일에는 서비스별 전체 데이터와 함께 일괄 등록·수정 처리 이력, 레거시 데이터 변환 메타데이터(출처·변환 방식·스키마 버전)도 포함되며 복원 시 함께 되돌아갑니다.<br><span style="color:#E45B5B">*단, RÉSUMÉ ARCHIVE의 데이터 복원은 <a href="mailto:itsgibum@gmail.com" style="color:#E45B5B;font-weight:700;text-decoration:underline">관리팀</a>에 문의 바랍니다.</span></p>
+  <p class="sub">세 서비스(Datasmith Asset · Datasmith Pet · Datasmith CV)의 데이터를 백업 파일 한 개로 내려받거나, 백업 파일로 한 번에 복원할 수 있습니다. 복원하면 현재 데이터가 백업 시점의 내용으로 교체됩니다. 백업 파일에는 서비스별 전체 데이터와 함께 일괄 등록·수정 처리 이력, 레거시 데이터 변환 메타데이터(출처·변환 방식·스키마 버전)도 포함되며 복원 시 함께 되돌아갑니다.<br><span style="color:#E45B5B">*단, Datasmith CV의 데이터 복원은 <a href="mailto:itsgibum@gmail.com" style="color:#E45B5B;font-weight:700;text-decoration:underline">관리팀</a>에 문의 바랍니다.</span></p>
   <div class="bk-row"><button id="btn-allexp" class="bk-btn">통합 백업 JSON 다운로드</button><label for="file-allimp" id="lbl-allimp" class="bk-btn">통합 백업 JSON 업로드 (복원)</label><input type="file" id="file-allimp" accept="application/json,.json" style="display:none"></div>
   <p id="allio-msg" style="font-size:12px;line-height:1.8;margin-top:10px;color:#8FE3B0;white-space:pre-wrap"></p>
 </div>
@@ -199,14 +200,14 @@ $('btn-del').onclick=async function(){
   if(f) f.onchange=async function(){
     var file=this.files&&this.files[0];if(!file)return;
     var obj=null;try{obj=JSON.parse(await file.text())}catch(e){m('백업 파일 형식이 올바르지 않습니다.',false);return}
-    if(!obj||obj.app!=='livera-integrated'){m('LIVERA 통합 백업 파일이 아닙니다.',false);this.value='';return}
+    if(!obj||obj.app!=='livera-integrated'){m('Datasmith 통합 백업 파일이 아닙니다.',false);this.value='';return}
     var cnt=function(x){return Array.isArray(x)?x.length:0};
     var ra=obj.resume_archive||{};
-    var summary='백업 파일 내용 — LIVFOLIO 자산 '+cnt((obj.livfolio||{}).assets)+'개 · MOAPET 반려동물 '+cnt((obj.moapet||{}).pets)+'마리 · RÉSUMÉ ARCHIVE 섹션 '+cnt(ra.sections)+'개 · 항목 '+cnt(ra.items)+'개';
-    if(!cnt(ra.sections)&&!cnt(ra.items)){m(summary+'\n이 백업 파일에는 RÉSUMÉ ARCHIVE 데이터가 포함되어 있지 않습니다. 해당 데이터가 포함된 백업 파일로 다시 시도해 주세요.',false);this.value='';return}
+    var summary='백업 파일 내용 — Datasmith Asset 자산 '+cnt((obj.livfolio||{}).assets)+'개 · Datasmith Pet 반려동물 '+cnt((obj.moapet||{}).pets)+'마리 · Datasmith CV 섹션 '+cnt(ra.sections)+'개 · 항목 '+cnt(ra.items)+'개';
+    if(!cnt(ra.sections)&&!cnt(ra.items)){m(summary+'\n이 백업 파일에는 Datasmith CV 데이터가 포함되어 있지 않습니다. 해당 데이터가 포함된 백업 파일로 다시 시도해 주세요.',false);this.value='';return}
     m(summary,false);
     if(!confirm('현재 데이터가 백업 파일 시점의 내용으로 교체됩니다. 계속하시겠습니까?')){this.value='';return}
-    m('복원하는 중입니다 — LIVFOLIO · MOAPET · RÉSUMÉ ARCHIVE 순으로 진행됩니다.',true);
+    m('복원하는 중입니다 — Datasmith Asset · Datasmith Pet · Datasmith CV 순으로 진행됩니다.',true);
     try{
       var r=await sb.rpc('import_all_my_data',{p_json:obj});
       try { if (obj && obj.os) { await sb.rpc('import_os_data', { p_os: obj.os }); } } catch (eOs) {}
@@ -214,24 +215,24 @@ $('btn-del').onclick=async function(){
       var LINK=' <a href="mailto:itsgibum@gmail.com" style="color:#8FBFE3;font-weight:700;text-decoration:underline">관리팀</a>';
       var hadRes=cnt(ra.sections)>0||cnt(ra.items)>0||(ra.profile&&ra.profile.length>0);
       var msg,okFlag;
-      if(hadRes){msg='LIVFOLIO와 MOAPET의 데이터 복원은 완료되었지만, RÉSUMÉ ARCHIVE의 데이터는 복원되지 않았습니다. 백업 파일은 보관해 주시고'+LINK+'에 문의해 주세요.';okFlag=false;}
+      if(hadRes){msg='Datasmith Asset와 Datasmith Pet의 데이터 복원은 완료되었지만, Datasmith CV의 데이터는 복원되지 않았습니다. 백업 파일은 보관해 주시고'+LINK+'에 문의해 주세요.';okFlag=false;}
       else{msg='복원이 완료되었습니다.';okFlag=true;}
       m(msg,okFlag);
     }catch(e){m('복원 실패 — '+e.message,false);}
   };
 })();
 </script>
-<footer style="margin-top:36px;font-size:11px;color:var(--mid);display:flex;gap:18px;align-items:center"><a href="/policies/privacy.html" style="color:inherit">개인정보 처리방침</a><a href="/policies/terms.html" style="color:inherit">이용약관</a><span style="letter-spacing:.1em">© LIVERA</span></footer>
+<footer style="margin-top:36px;font-size:11px;color:var(--mid);display:flex;gap:18px;align-items:center"><a href="/policies/privacy.html" style="color:inherit">개인정보 처리방침</a><a href="/policies/terms.html" style="color:inherit">이용약관</a><span style="letter-spacing:.1em">© Datasmith</span></footer>
 <script src="/membership-ui.js"></script>
 <script>
 (function(){
-  var ADMIN='itsgibum@gmail.com';
+  
   var M=window.LIVERA_MEMBERSHIP;var $=function(id){return document.getElementById(id)};
   var curTier=null;
   var sb2=(function(){try{return window.__liveraSb||(window.__liveraSb=window.supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co','sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-'))}catch(e){return null}})();
   function mmsg(t,ok){var e=$('ms-msg');if(e){e.textContent=t;e.className='msg '+(ok?'ok':'bad');e.style.display='block'}}
   var TIER_LABEL={free:'Free',plus:'Plus',premium:'Premium',elite:'Elite'};
-  var SVC_LABEL={livfolio:'LIVFOLIO',moapet:'MOAPET',resume:'RÉSUMÉ ARCHIVE'};
+  var SVC_LABEL={livfolio:'Datasmith Asset',moapet:'Datasmith Pet',resume:'Datasmith CV'};
   async function loadMembership(){
     try{
       var r=await sb2.rpc('my_membership');
@@ -290,11 +291,14 @@ $('btn-del').onclick=async function(){
   };
   $('btn-admin').onclick=function(){location.href='/admin-codes.html'};
   $('btn-admin2').onclick=function(){location.href='/admin-members.html'};
+  $('btn-admin3').onclick=function(){location.href='/admin-notice.html'};
   (async function boot(){
     try{
       var s=await sb2.auth.getSession();if(!(s&&s.data&&s.data.session))return;
       var u=s.data.session.user;
-      if(u.email&&u.email.toLowerCase()===ADMIN)$('btn-admin').style.display=$('btn-admin2').style.display='';
+      sb.rpc('livera_is_admin').then(function(iaR){
+        if(iaR && iaR.data === true){ ['btn-admin','btn-admin2','btn-admin3'].forEach(function(id){ var b = document.getElementById(id); if(b) b.style.display=''; }); }
+      });
       var pend=null;try{pend=JSON.parse(localStorage.getItem('livera.pending')||'null')}catch(e){}
       if(pend){
         localStorage.removeItem('livera.pending');

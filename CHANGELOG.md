@@ -1,3 +1,68 @@
+## v2.17.0 — 2026-11-07
+
+### 브랜드 전환 전수 감사 (LIVERA → DATASMITH 잔존분 정리)
+- 설치 안내 배너(install-prompt.js)의 사용자 노출 문구 2건을 DATASMITH로 수정 — 홈 화면 아이콘 추가 안내·즐겨찾기 안내.
+- 신규 가입 환영 알림 문자열을 DATASMITH로 수정(SQL 트리거 내 표시 문구) — 930·940·마스터 통합본·part3 동기화. 기존 가입자에게 이미 발행된 알림 데이터는 변경 없음(신규 가입부터 적용).
+- 전수 감사 결과: 사용자 노출 LIVERA 잔존 0건. 내부 식별자 전부 유지 — URL 경로(/livera/), DB 함수명(livera_is_admin 등), 이벤트 채널(livera:*), 통합 백업 JSON app:'livera', 백업 파일명 livera-backup-YYYYMMDD.json, Redeem Code 접두사 LIVERA-, 회원가입 메타데이터 app:'livera'.
+- 백업/복원: 공지(announcements)·권한(user_roles) 테이블은 통합 백업 제외 유지(권한 상승 방지) — Export·Import 로직 변경 없음, livfolio 재빌드 불필요(소스 표시 문구 변경 없음).
+
+## v2.16.0 — 2026-11-07
+관리자 권한 DB 전환 + 홈페이지 공지 시스템
+- SQL(970): `user_roles` 테이블(user/admin/super_admin) 추가, `livera_is_admin()`을 role 기반으로 재정의 — Redeem Code·멤버십 RLS/RPC 전반이 자동 전환. `resume_archive.is_admin()` 동일 전환, 이메일 직접 비교 정책(sr_admin)·`revoke_invite` 교체
+- `announcements` 테이블 + RLS(익명은 활성 공지 읽기만, 쓰기는 super_admin만 서버 강제) + super_admin 전용 RPC(`livera_my_role`·`admin_list_roles`·`livera_grant_role`, 자기 강등 방지)
+- 초기 시드: 기존 관리자 계정에 super_admin 1회 부여 — 이메일은 시드에서만 사용, 실행 로직은 전부 role 기반
+- 관리자 페이지(admin-codes·admin-members)·계정 페이지의 이메일 하드코딩 권한 체크 제거 → `livera_is_admin`/`livera_my_role` RPC 기반 (회원 관리에 시스템 권한 변경 UI 추가)
+- 신규 관리자 페이지 `admin-notice.html`: 공지 작성·수정·게시/중지·삭제(샘플 미리보기 `?sample=1`)
+- 홈 공지 `os-notice.js`: 최신 활성 공지 1건 표시, [숨기기]=당 화면만(새로고침 시 재표시), [7일 동안 숨기기]=공지 ID별 만료 저장, 공지 변경 시 새 ID로 재표시
+- 공지 메시지 마크다운 지원: 작성 화면 실시간 미리보기 + 홈/관리 화면 렌더링(`md-lite.js` — 원문 HTML 전체 이스케이프 후 마크다운만 변환, 스크립트 주입 불가, 링크는 http/https/mailto만 허용)
+- 내부 식별자(URL 경로·DB 스키마·JSON app 필드·백업 파일명·Redeem 코드 접두사) 유지, 정책·멤버십 안내의 문의 이메일은 연락처로 유지
+
+## v2.15.0 — 2026-11-07
+브랜드 체계 전환: 통합 OS **Datasmith** · 현물자산 **Datasmith Asset** · 반려동물 **Datasmith Pet** · 이력서 **Datasmith CV**
+- 파비콘·브라우저 탭 아이콘·Apple Touch Icon·PWA 아이콘(192/512/마스커블)·manifest 전면 교체 — 공통 D 모노그램 + 서비스 배지(Asset 골드·Pet 라임·CV 틸) 패밀리 구조
+- manifest 분리: 루트(Datasmith)·/livfolio(Datasmith Asset)·/moapet(Datasmith Pet)·/resume(Datasmith CV) — 서비스별 홈 화면 추가 이름/아이콘 독립 적용
+- 서비스별 아이콘 로컬 참조 전환(moapet/assets/img·resume/assets/img·/livfolio) 및 아이콘 링크 캐시 버전 ?v=151 적용
+- 탭 제목·메타데이터·OG·application-name·apple-mobile-web-app-title·게이트/로그인/계정/관리자 화면 문구 등 사용자 노출 브랜드 일괄 전환
+- 내부 식별자 유지: URL 경로(/livfolio·/moapet·/resume), DB 스키마·RPC(livera_*), JSON app 필드(assetly·livera-integrated·resume-archive), 서비스별 백업 파일명, Redeem 코드 접두사(LIVERA-), localStorage 키
+- SQL 변경 없음 · 서비스 기능·라우팅·백업/복원 구조 변경 없음
+
+## v2.14.0
+
+**SQL 변경: 있음 — 최상단. `sql/955-fix-integrated-backup.sql`과 `sql/960-variable-fixed-cost.sql`을 SQL Editor에서 반드시 실행하세요. (마스터 `000-master-all-in-one.sql` 재실행으로도 동일)**
+
+- 통합 JSON 백업 오류 수정 — export_all_my_data 가 household_links 를 존재하지 않는 user_id 컬럼으로 조회해 전체 백업이 실패하던 문제(실제 컬럼 owner_id). 테이블별 오류 격리로 실패 시 어느 테이블인지 알리고 부분 백업 파일은 만들지 않음. 누락됐던 asset_transfers와 LIVERA OS 데이터(통합 알림·OS 설정)를 백업에 추가.
+- 백업 파일명 — LIVFOLIO device 백업이 assetly-backup-*.json → livfolio-backup-*.json 으로 생성. JSON 내부 app:'assetly'는 기존 백업 복원용 legacy 식별자로 유지(기존 assetly-backup-*.json도 복원 가능).
+- 변동형 고정비 — 고정비 등록 시 금액 방식(매월 동일/매월 변동) 선택. 매월 변동은 1~12월 실제 금액을 각각 입력(미입력 달 허용)하고 연간 총액·월평균·최고/최저 지출 월·월별 추이를 자동 계산해 홈 "월 고정비"와 자산 상세에 반영. 기존 자산은 전부 "매월 동일"로 호환.
+- 공통 상단바 — position fixed 전환으로 스크롤해도 항상 화면 맨 위에 유지(스페이서로 콘텐츠 가림 없음). 모바일에서 로고 왼쪽·알림/메뉴/계정 오른쪽 정렬, 메뉴 버튼을 오른쪽 액션 그룹으로 이동.
+
+## v2.13.0 (2026-11-07)
+
+### SQL 변경: 있음 — sql/945-unified-notifications.sql 을 한 번 실행해 주세요 (000-master-all-in-one.sql 말미에도 같은 내용이 통합되어 있어 마스터 재실행으로도 동일, 여러 번 실행 안전)
+
+### 통합 알림 (LIVERA 홈 = 상단바 = 각 서비스, 단일 데이터 소스)
+- 원인: 알림이 3개 저장소(livera_notifications · livfolio.notifications · livfolio.comment_notifications)로 분산되어 서비스별·화면별로 다른 데이터를 봤음. 상단바 벨은 클릭 핸들러 없는 단순 링크였음
+- LIVFOLIO 토론장·댓글 알림을 LIVERA 통합 알림에 자동 반영하는 거울 트리거 추가 + 기존 쌓인 알림 백필(어긋난 개수 즉시 일치)
+- 공통 상단바: 벨 클릭 시 알림 팝오버(서비스 구분 칩·제목·내용·시각·읽음 표시, 모두 읽음) — 항목 클릭 시 읽음 처리 후 해당 서비스 화면으로 이동. 60초 폴링 유지
+- LIVFOLIO 알림 센터를 통합 소스로 전환, 항목 라우팅 연결, 이중 배지 계산 제거 — 모든 화면이 같은 수·같은 읽음 상태
+- 읽음 동기화: 어느 화면에서 읽어도 livera:notif-changed 이벤트로 상단바 배지 즉시 갱신 (저장소가 하나라 상태 충돌 없음)
+
+### Resume Archive 모바일 전면 점검
+- 관리자 테이블 560px 강제폭(가로 스크롤·확대축소의 근원) 제거, 코드 셀 줄바꿈
+- html/body 가로스크롤 안전망(overflow-x:clip) · iOS 입력 자동 확대 방지(모바일 입력 16px)
+- 버튼 44px·보조 버튼 40px·아이콘 버튼 40px·KO/EN 전환·모달 닫기 터치 영역 확보
+- FREE 배너 표시 시 사이드바·하단바가 상단바에 가리던 오프셋 보정
+- 관리자 화면(admin-codes/admin-members): 모바일 입력 16px, 통계 타일 5번째 정렬 보정
+
+### LIVFOLIO 「구매 일자 모름」
+- 자산 등록 폼에 「구매 일자 모름」 체크박스 추가 — 선택 시 구매일 입력 비활성화·초기화
+- 저장: purchase_date 는 null, purchase_date_unknown=true 상태로 명시 관리 (단순 빈 값 아님)
+- 감가상각 계산 대상에서 제외 — 구매일 없이는 계산되지 않던 기존 안전장치와 결합해 임의 날짜 추정 없음. 폼 미리보기·검증도 예외 처리
+- 구매가·보유 상태·처분(처분가 포함) 기록은 정상 저장·표시. 날짜 기반 계산값은 기존「계산 불가」표시 유지
+- 기존 자산 무영향: 신규 체크한 자산만 새 로직 적용, 로컬·자동동기화(jsonb)·수동 동기화(컬럼 매핑+ALTER 추가) 모두 호환
+
+### 정책 문서
+- 개인정보처리방침 자산 정보 항목에 구매 일자 미상 여부 문구 보강
+
 ## v2.12.2 (2026-11-06)
 - LIVFOLIO 모바일 정렬: 767px 이하 본문 안전망 추가(고정폭·음수여백·transform 오프셋 무효화, 가로스크롤 차단) — PC 레이아웃 무변경.
 - 통합 로그인(login.html): '세 개의 서랍을 엽니다' 문구 완전 제거, 모바일에서 LIVERA 로고 중앙 정렬·여백 정리.

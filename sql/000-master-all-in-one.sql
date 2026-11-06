@@ -4013,7 +4013,7 @@ create or replace function public.os_notify_membership_ins() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
   insert into public.livera_notifications(user_id, svc, notification_type, title, body, href, important, dedupe_key)
-  values (new.user_id, 'os', 'welcome', 'LIVERA에 가입하신 것을 환영합니다.',
+  values (new.user_id, 'os', 'welcome', 'DATASMITH에 가입하신 것을 환영합니다.',
     '홈 화면에서 세 개의 서비스를 확인해 보세요.', '/', false, 'welcome:' || new.user_id)
   on conflict do nothing;
   return new;
@@ -4758,3 +4758,403 @@ do $$ declare t text; begin
     execute format('create policy %I_delete on public.%I for delete using (public.has_service_access(''livfolio'') and livfolio.is_workspace_admin(workspace_id))', t, t);
   end loop;
 end $$;
+
+
+-- ============================================================================
+-- v2.13.0 통합 — 945-unified-notifications (통합 알림 레이어 + 구매 일자 모름)
+-- ============================================================================
+
+-- =====================================================================
+-- LIVERA 945 — 통합 알림 레이어 + 자산 「구매 일자 모름」 (v2.13.0)
+-- 사전 조건: 000-master-all-in-one.sql 적용된 프로젝트.
+-- 멱등 — 여러 번 실행해도 안전합니다.
+-- 기존 테이블·RLS·데이터를 삭제·초기화하지 않습니다 (추가와 치환(create or replace)만).
+-- 같은 내용이 000-master-all-in-one.sql 말미에도 통합되어 있습니다.
+-- =====================================================================
+
+-- 1) LIVFOLIO 알림 → LIVERA 통합 알림 거울(mirror) 트리거 ---------------
+-- 토론장 새 글 알림(livfolio.notifications)과 댓글 알림(livfolio.comment_notifications)이
+-- 만들어질 때 같은 내용을 public.livera_notifications 에 한 부 더 기록해
+-- LIVERA 홈 · 공통 상단바 · LIVFOLIO 알림 센터가 모두 같은 데이터를 보게 만듭니다.
+create or replace function public.livera_mirror_lf_notif() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.livera_notifications(user_id, svc, notification_type, title, body, href, important, read_at, dedupe_key)
+  values (new.user_id, 'livfolio', coalesce(new.type, 'community_post'), new.title, coalesce(new.body, ''),
+          '/livfolio/community', false, case when new.read then now() else null end,
+          'lf-notif:' || new.id)
+  on conflict do nothing;   -- 같은 원본 알림은 두 번 거울에 담지 않습니다
+  return new;
+end $$;
+
+drop trigger if exists trg_livera_mirror_lf_notif on livfolio.notifications;
+create trigger trg_livera_mirror_lf_notif after insert on livfolio.notifications
+  for each row execute function public.livera_mirror_lf_notif();
+
+create or replace function public.livera_mirror_lf_comment() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.livera_notifications(user_id, svc, notification_type, title, body, href, important, read_at, dedupe_key)
+  values (new.recipient_id, 'livfolio', 'comment', '자산 기록에 새 댓글이 달렸습니다.',
+          coalesce(new.body_preview, ''), '/livfolio/shared', false, new.read_at,
+          'lf-comment:' || new.id)
+  on conflict do nothing;
+  return new;
+end $$;
+
+drop trigger if exists trg_livera_mirror_lf_comment on livfolio.comment_notifications;
+create trigger trg_livera_mirror_lf_comment after insert on livfolio.comment_notifications
+  for each row execute function public.livera_mirror_lf_comment();
+
+-- 2) 기존 알림 백필 — 이미 쌓인 LIVFOLIO 알림도 통합 알림에 한 번 반영 ----
+-- dedupe_key 조건으로 이미 반영된 행은 다시 만들지 않습니다 (재실행 안전).
+insert into public.livera_notifications(user_id, svc, notification_type, title, body, href, important, read_at, dedupe_key)
+select n.user_id, 'livfolio', coalesce(n.type, 'community_post'), n.title, coalesce(n.body, ''),
+       '/livfolio/community', false, case when n.read then now() else null end, 'lf-notif:' || n.id
+from livfolio.notifications n
+where not exists (
+  select 1 from public.livera_notifications m
+  where m.user_id = n.user_id and m.dedupe_key = 'lf-notif:' || n.id
+);
+
+insert into public.livera_notifications(user_id, svc, notification_type, title, body, href, important, read_at, dedupe_key)
+select c.recipient_id, 'livfolio', 'comment', '자산 기록에 새 댓글이 달렸습니다.',
+       coalesce(c.body_preview, ''), '/livfolio/shared', false, c.read_at, 'lf-comment:' || c.id
+from livfolio.comment_notifications c
+where not exists (
+  select 1 from public.livera_notifications m
+  where m.user_id = c.recipient_id and m.dedupe_key = 'lf-comment:' || c.id
+);
+
+-- 3) 방어: 통합 알림 테이블에 「본인 추가」 정책이 없으면 보완 ------------
+-- 서비스 알림 푸시 RPC(push_service_notification)가 RLS 아래에서도 동작하도록 합니다.
+do $$
+begin
+  if not exists (
+    select 1 from pg_policies
+    where schemaname = 'public' and tablename = 'livera_notifications' and policyname = 'notif_insert_own'
+  ) then
+    create policy notif_insert_own on public.livera_notifications
+      for insert to authenticated with check (user_id = auth.uid());
+  end if;
+end $$;
+
+-- 4) 자산 「구매 일자 모름」 상태 컬럼 ------------------------------------
+-- 추가만 하는 ALTER — 기존 자산 데이터·쿼리·RLS에 영향이 없습니다.
+-- purchase_date 는 그대로 null 로 두고, 상태만 명시합니다.
+alter table livfolio.assets add column if not exists purchase_date_unknown boolean not null default false;
+
+-- ================= [955] 이하 내용은 sql/955-fix-integrated-backup.sql 과 동일 =================
+-- ============================================================
+-- [955] 통합 JSON 백업 수정 — 테이블별 사용자 관계 컬럼을 실제 스키마에 맞춤
+--   오류 원인: export_all_my_data 가 livfolio.household_links 를 user_id 로 조회.
+--   실제 컬럼은 owner_id / member_id (user_id 없음) → Postgres 42703
+--   "column "user_id" does not exist" 로 전체 백업 실패.
+--   수정: ① household_links → owner_id 기준
+--         ② 테이블별 오류 격리 — 실패 테이블을 명시하고 부분 백업 파일은 만들지 않음
+--         ③ 누락됐던 livfolio.asset_transfers 추가
+--         ④ LIVERA OS 데이터(통합 알림·OS 설정)를 os 섹션으로 추가(복원은 import_os_data가 처리)
+--   JSON 포맷(app: livera-integrated, version: 1) 유지 — 기존 복원 경로와 호환.
+--   여러 번 실행해도 안전합니다.
+-- ============================================================
+create or replace function public.export_all_my_data()
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  me uuid := auth.uid();
+  errors jsonb := '[]'::jsonb;
+  warnings jsonb := '[]'::jsonb;
+  svc_liv jsonb := '{}'::jsonb;
+  svc_pet jsonb := '{}'::jsonb;
+  svc_res jsonb := '{}'::jsonb;
+  svc_os jsonb := '{}'::jsonb;
+  cfg record;
+  filt text;
+  has_col boolean;
+  jrows jsonb;
+begin
+  if me is null then raise exception 'not_authenticated'; end if;
+
+  for cfg in select * from (values
+    ('livfolio','profiles','livfolio','profiles','id'),
+    ('livfolio','user_prefs','livfolio','user_prefs','user_id'),
+    ('livfolio','account_sync_state','livfolio','account_sync_state','user_id'),
+    ('livfolio','research_usage','livfolio','research_usage','user_id'),
+    ('livfolio','workspaces','livfolio','workspaces','owner_id'),
+    ('livfolio','workspace_members','livfolio','workspace_members','user_id'),
+    ('livfolio','assets','livfolio','assets','owner_id'),
+    ('livfolio','disposals','livfolio','disposals','owner_id'),
+    ('livfolio','transactions','livfolio','transactions','owner_id'),
+    ('livfolio','evidence','livfolio','evidence','owner_id'),
+    ('livfolio','xp_entries','livfolio','xp_entries','owner_id'),
+    ('livfolio','audit_logs','livfolio','audit_logs','actor_id'),
+    ('livfolio','market_samples','livfolio','market_samples','owner_id'),
+    ('livfolio','household_invites','livfolio','household_invites','owner_id'),
+    ('livfolio','household_links','livfolio','household_links','owner_id'),
+    ('livfolio','shared_items','livfolio','shared_items','owner_id'),
+    ('livfolio','asset_comments','livfolio','asset_comments','owner_id'),
+    ('livfolio','comment_notifications','livfolio','comment_notifications','owner_id'),
+    ('livfolio','community_posts','livfolio','community_posts','user_id'),
+    ('livfolio','community_replies','livfolio','community_replies','user_id'),
+    ('livfolio','notifications','livfolio','notifications','user_id'),
+    ('livfolio','asset_transfers','livfolio','asset_transfers','transfer'),
+    ('moapet','profiles','moapet','profiles','id'),
+    ('moapet','pets','moapet','pets','owner_id'),
+    ('moapet','pet_members','moapet','pet_members','user_id'),
+    ('moapet','feed_logs','moapet','feed_logs','user_id'),
+    ('moapet','walks','moapet','walks','user_id'),
+    ('moapet','activities','moapet','activities','user_id'),
+    ('moapet','vaccinations','moapet','vaccinations','user_id'),
+    ('moapet','weights','moapet','weights','user_id'),
+    ('moapet','ingredient_scans','moapet','ingredient_scans','user_id'),
+    ('moapet','posts','moapet','posts','author_id'),
+    ('moapet','post_answers','moapet','post_answers','author_id'),
+    ('moapet','care_checks','moapet','care_checks','user_id'),
+    ('moapet','pet_state','moapet','pet_state','pet_owner'),
+    ('moapet','user_state','moapet','user_state','user_id'),
+    ('resume_archive','profile','resume_archive','profile','owner_or_null'),
+    ('resume_archive','sections','resume_archive','sections','owner_or_null'),
+    ('resume_archive','items','resume_archive','items','owner_or_null'),
+    ('resume_archive','access_codes','resume_archive','access_codes','owner_or_null'),
+    ('resume_archive','access_logs','resume_archive','access_logs','owner_or_null'),
+    ('resume_archive','info_requests','resume_archive','info_requests','owner_or_null'),
+    ('resume_archive','signup_requests','resume_archive','signup_requests','owner_or_null'),
+    ('os','notifications','public','livera_notifications','user_id')
+  ) as c(svc,sec,sch,tbl,mode) loop
+
+    if not exists (select 1 from pg_class c join pg_namespace n on n.oid = c.relnamespace
+                   where n.nspname = cfg.sch and c.relname = cfg.tbl) then
+      errors := errors || jsonb_build_object('table', cfg.sch || '.' || cfg.tbl, 'error', 'table_not_found');
+      continue;
+    end if;
+
+    filt := case cfg.mode
+      when 'id' then 'id = me'
+      when 'user_id' then 'user_id = me'
+      when 'owner_id' then 'owner_id = me'
+      when 'actor_id' then 'actor_id = me'
+      when 'author_id' then 'author_id = me'
+      when 'transfer' then '(from_user = me or to_user = me)'
+      when 'pet_owner' then 'pet_id in (select id from ' || cfg.sch || '.pets where owner_id = me)'
+      else '(owner_id = me or owner_id is null)'
+    end;
+
+    has_col := true;
+    if cfg.mode <> 'id' then
+      select count(*) > 0 into has_col
+        from pg_attribute a
+        join pg_class c on c.oid = a.attrelid
+        join pg_namespace n on n.oid = c.relnamespace
+        where n.nspname = cfg.sch and c.relname = cfg.tbl
+          and a.attname = case cfg.mode
+            when 'user_id' then 'user_id'
+            when 'owner_id' then 'owner_id'
+            when 'actor_id' then 'actor_id'
+            when 'author_id' then 'author_id'
+            when 'transfer' then 'from_user'
+            when 'pet_owner' then 'pet_id'
+            else 'owner_id' end
+          and a.attnum > 0 and not a.attisdropped;
+      if not has_col then
+        if cfg.mode = 'owner_or_null' then
+          -- 이력서 테이블에 소유자 컬럼이 없으면 "내 것만" 남길 방법이 없으므로
+          -- 다른 사용자 데이터가 새어 나가지 않게 내보내지 않고 기록만 남깁니다.
+          warnings := warnings || jsonb_build_object('table', cfg.sch || '.' || cfg.tbl, 'note', 'owner_id 컬럼 없음 — 내보내기에서 제외');
+          jrows := '[]'::jsonb;
+        else
+          errors := errors || jsonb_build_object('table', cfg.sch || '.' || cfg.tbl, 'error', 'required_user_column_missing');
+          continue;
+        end if;
+      end if;
+    end if;
+
+    if jrows is null then
+      begin
+        execute format('select coalesce(jsonb_agg(t), ''[]''::jsonb) from (select * from %I.%I where %s) t', cfg.sch, cfg.tbl, filt) into jrows;
+      exception when others then
+        errors := errors || jsonb_build_object('table', cfg.sch || '.' || cfg.tbl, 'error', sqlerrm);
+        continue;
+      end;
+    end if;
+
+    case cfg.svc
+      when 'livfolio' then svc_liv := svc_liv || jsonb_build_object(cfg.sec, jrows);
+      when 'moapet' then svc_pet := svc_pet || jsonb_build_object(cfg.sec, jrows);
+      when 'resume_archive' then svc_res := svc_res || jsonb_build_object(cfg.sec, jrows);
+      else svc_os := svc_os || jsonb_build_object(cfg.sec, jrows);
+    end case;
+    jrows := null;
+  end loop;
+
+  if jsonb_array_length(errors) > 0 then
+    raise exception '백업하지 못한 데이터가 있습니다 — % (파일은 만들지 않았습니다. 이 메시지를 관리팀에 전해 주십시오)',
+      (select string_agg(e->>'table' || ': ' || coalesce(e->>'error',''), ', ') from jsonb_array_elements(errors) e);
+  end if;
+
+  svc_os := svc_os || jsonb_build_object('prefs',
+    (select jp.prefs from public.livera_user_prefs jp where jp.user_id = me));
+
+  return jsonb_build_object(
+    'app', 'livera-integrated',
+    'version', 1,
+    'exported_at', to_char(now(), 'YYYY-MM-DD"T"HH24:MI:SS'),
+    'livfolio', svc_liv,
+    'moapet', svc_pet,
+    'resume_archive', svc_res,
+    'os', svc_os,
+    'meta', jsonb_build_object('warnings', warnings)
+  );
+end $$;
+
+revoke all on function public.export_all_my_data() from public;
+grant execute on function public.export_all_my_data() to authenticated;
+
+-- ================= [960] 이하 내용은 sql/960-variable-fixed-cost.sql 과 동일 =================
+-- ============================================================
+-- [960] 변동형 고정비 — 고정비 자산에 "금액 방식"과 "월별 금액" 추가
+--   · 고정성(발생 주기)과 변동성(금액이 동일한지)을 분리합니다.
+--   · 기존 자산은 전부 'same'(매월 동일)로 취급 → 기존 화면·계산 그대로 호환.
+--   · monthly_amounts 예: {"01":52000,"02":67000} — 입력 없은 달은 키 자체가 없음.
+--   · 데이터 삭제 없음. 여러 번 실행해도 안전합니다.
+-- ============================================================
+alter table livfolio.assets add column if not exists amount_variability text not null default 'same';
+alter table livfolio.assets add column if not exists monthly_amounts jsonb not null default '{}'::jsonb;
+
+do $$
+begin
+  if not exists (select 1 from pg_constraint where conname = 'assets_amount_variability_chk'
+                 and conrelid = 'livfolio.assets'::regclass) then
+    alter table livfolio.assets add constraint assets_amount_variability_chk
+      check (amount_variability in ('same','variable'));
+  end if;
+end $$;
+
+comment on column livfolio.assets.amount_variability is '고정비 금액 방식 — same: 매월 동일(정액형), variable: 매월 변동(변동형 고정비)';
+comment on column livfolio.assets.monthly_amounts is '변동형 고정비의 월별 금액(원) — 키 01~12, 미입력 달은 키 없음';
+-- =====================================================================
+-- Datasmith v2.16.0 — 970-role-based-admin.sql
+-- 관리자 판별 이메일 하드코딩 제거 → DB 권한(role) 기반 전환 + 홈페이지 공지 시스템
+-- · 실행 위치: Supabase SQL Editor (전체 실행, 재실행 안전/idempotent)
+-- · 기존 테이블·데이터·인증 구조는 변경하지 않습니다 (추가만 함).
+-- · 이메일('itsgibum@gmail.com')은 [6] 초기 시드에서 딱 한 번만 사용됩니다.
+--   실행 로직은 전부 role 기반이며, 이메일로 권한을 판단하지 않습니다.
+-- =====================================================================
+
+-- [1] 사용자 권한 테이블 -------------------------------------------------
+-- role: user(일반) / admin(관리자) / super_admin(최고관리자)
+create table if not exists public.user_roles(
+  id         uuid primary key default gen_random_uuid(),
+  user_id    uuid not null unique references auth.users(id) on delete cascade,
+  role       text not null default 'user' check (role in ('user','admin','super_admin')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.user_roles enable row level security;
+grant select on public.user_roles to anon, authenticated;
+-- 쓰기 정책은 의도적으로 두지 않음 — 권한 변경은 [5] RPC(livera_grant_role)로만 가능
+
+-- [2] 권한 헬퍼 (security definer — RLS 재귀 방지) ------------------------
+create or replace function public.livera_is_super_admin()
+returns boolean language sql stable security definer set search_path = public as
+$$ select exists(select 1 from public.user_roles ur where ur.user_id = auth.uid() and ur.role = 'super_admin') $$;
+
+create or replace function public.livera_is_admin()
+returns boolean language sql stable security definer set search_path = public as
+$$ select exists(select 1 from public.user_roles ur where ur.user_id = auth.uid() and ur.role in ('admin','super_admin')) $$;
+
+create or replace function public.livera_my_role()
+returns text language sql stable security definer set search_path = public as
+$$ select (select ur.role from public.user_roles ur where ur.user_id = auth.uid()) $$;
+grant execute on function public.livera_my_role() to anon, authenticated;
+
+-- user_roles 읽기 정책 (헬퍼 함수가 필요하므로 [2] 이후 생성)
+drop policy if exists "user_roles read" on public.user_roles;
+create policy "user_roles read" on public.user_roles
+  for select using (user_id = auth.uid() or public.livera_is_super_admin());
+
+-- [3] 기존 이메일 기반 관리자 함수 전환 -----------------------------------
+-- · public.livera_is_admin() : Redeem Code·멤버십 RLS/RPC 전반이 호출 — 본문만 교체하면 전체가 자동 전환
+-- · resume_archive.is_admin() : 이력서 스키마 RLS가 호출
+create or replace function resume_archive.is_admin()
+returns boolean language sql stable security definer set search_path = public as
+$$ select exists(select 1 from public.user_roles ur where ur.user_id = auth.uid() and ur.role in ('admin','super_admin')) $$;
+
+-- 이메일 직접 비교 정책/함수 → role 기반으로 교체
+drop policy if exists sr_admin on resume_archive.signup_requests;
+create policy sr_admin on resume_archive.signup_requests for all to authenticated
+  using (resume_archive.is_admin())
+  with check (resume_archive.is_admin());
+
+create or replace function resume_archive.revoke_invite(p_id uuid)
+returns void language plpgsql security definer set search_path = resume_archive, public as $$
+begin
+  if not resume_archive.is_admin() then raise exception 'ADMIN_ONLY'; end if;
+  update resume_archive.signup_requests
+     set status = 'rejected', invite_token = null, used_at = coalesce(used_at, now())
+   where id = p_id;
+end $$;
+grant execute on function resume_archive.revoke_invite(uuid) to authenticated;
+
+-- [4] 홈페이지 공지 (announcements) --------------------------------------
+-- · 익명/회원 누구나 "활성" 공지를 읽을 수 있고, 쓰기는 super_admin만 가능(서버 RLS 강제)
+create table if not exists public.announcements(
+  id           uuid primary key default gen_random_uuid(),
+  title        text not null,
+  message      text not null,
+  is_active    boolean not null default true,
+  published_at timestamptz,
+  created_by   uuid references auth.users(id),
+  created_at   timestamptz not null default now(),
+  updated_at   timestamptz not null default now()
+);
+create index if not exists announcements_pub_idx on public.announcements (published_at desc);
+alter table public.announcements enable row level security;
+grant select on public.announcements to anon, authenticated;
+grant insert, update, delete on public.announcements to authenticated;
+
+drop policy if exists "announcements read" on public.announcements;
+create policy "announcements read" on public.announcements
+  for select using (is_active = true or public.livera_is_super_admin());
+drop policy if exists "announcements write" on public.announcements;
+create policy "announcements write" on public.announcements
+  for insert to authenticated with check (public.livera_is_super_admin());
+drop policy if exists "announcements update" on public.announcements;
+create policy "announcements update" on public.announcements
+  for update to authenticated using (public.livera_is_super_admin()) with check (public.livera_is_super_admin());
+drop policy if exists "announcements delete" on public.announcements
+;
+create policy "announcements delete" on public.announcements
+  for delete to authenticated using (public.livera_is_super_admin());
+
+-- [5] 권한 관리 RPC (최고관리자 전용) -------------------------------------
+create or replace function public.admin_list_roles()
+returns json language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.livera_is_super_admin() then raise exception 'SUPER_ADMIN_ONLY'; end if;
+  return (select coalesce(json_agg(json_build_object('user_id', r.user_id, 'role', r.role, 'email', u.email) order by u.email), '[]'::json)
+            from public.user_roles r left join auth.users u on u.id = r.user_id);
+end $$;
+grant execute on function public.admin_list_roles() to authenticated;
+
+create or replace function public.livera_grant_role(p_user_id uuid, p_role text)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not public.livera_is_super_admin() then raise exception 'SUPER_ADMIN_ONLY'; end if;
+  if p_role not in ('user','admin','super_admin') then raise exception 'INVALID_ROLE'; end if;
+  if p_user_id = auth.uid() and p_role <> 'super_admin' then
+    raise exception 'CANNOT_DEMOTE_SELF';   -- 자기 자신의 최고관리자 권한 실수 제거 방지
+  end if;
+  insert into public.user_roles(user_id, role) values (p_user_id, p_role)
+    on conflict (user_id) do update set role = excluded.role, updated_at = now();
+end $$;
+grant execute on function public.livera_grant_role(uuid, text) to authenticated;
+
+-- [6] 초기 시드 — 기존 관리자 계정에 super_admin 부여 (이메일은 여기 한 번만) ----
+-- · 재실행해도 기존 권한을 덮어쓰지 않습니다(on conflict do nothing).
+-- · 이후 권한 변경은 [회원 권한 관리]의 시스템 권한 UI 또는 livera_grant_role RPC로 수행합니다.
+insert into public.user_roles(user_id, role)
+select id, 'super_admin' from auth.users where lower(email) = 'itsgibum@gmail.com'
+on conflict (user_id) do nothing;

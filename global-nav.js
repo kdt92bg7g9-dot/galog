@@ -1,16 +1,18 @@
-/* LIVERA 공통 레이아웃 레이어 (v2.7.0)
+/* Datasmith 공통 레이아웃 레이어 (v2.14.0)
+   · v2.13.0: 알림 벨 클릭 시 통합 알림 팝오버(모든 서비스 공용, my_notifications 단일 소스) —
+     항목 클릭 시 읽음 처리 후 해당 서비스로 이동. 모바일 터치 영역 확대.
    · v2.7.0: 모바일(767px 이하)에서 공통 상단 바를 compact 하게 — 높이 40px, 여백·간격 축소.
      로그인 환영 알림의 「이용 중인 서비스」 개수를 my_service_access(실제 접근 권한) 기준으로 계산해
      만료·회수된 권한은 개수에서 제외하고, 조회 전에는 잘못된 문구를 보여주지 않습니다.
    · v2.5.0: 공통 상단 바가 화면 전체 폭을 차지하도록 body 왼쪽 여백(--livera-body-pad)을 상쇄해 full-bleed 로 렌더하고,
      좌측 메뉴 드로어가 있는 서비스(window.LIVERA_NAV_DRAWER=1)에는 모바일용 햄버거(#cb-menu)를 제공하며,
      알림 배지에 서비스 자체 알림 수 병합(window.__liveraCbBadgeOverride)을 지원합니다.
-   · 이 파일이 모든 페이지(계정·관리·로그인·정책·LIVFOLIO·MOAPET·RÉSUMÉ ARCHIVE·향후 신규 포함)에
-     공통 상단 바(#livera-cbar)를 자동 주입합니다. LIVERA OS 홈만 자체 #os-bar 가 공통 바 역할을 하며
+   · 이 파일이 모든 페이지(계정·관리·로그인·정책·Datasmith Asset·Datasmith Pet·Datasmith CV·향후 신규 포함)에
+     공통 상단 바(#livera-cbar)를 자동 주입합니다. Datasmith 홈만 자체 #os-bar 가 공통 바 역할을 하며
      이중 주입하지 않습니다(window.__LIVERA_NAV_NOBAR=1). 규격은 파일 말단 공통 상단 바 섹션 참고.
    · 이 파일이 모든 페이지에서 수행하는 공통 역할:
      1) 단일 폰트(Pretendard)·디자인 토큰 주입  2) Free 플랜 상시 안내 배너
-     3) 로그인 직후 멤버십 환영 알림  4) LIVFOLIO 사이드바의 「LIVERA로 돌아가기」 유지
+     3) 로그인 직후 멤버십 환영 알림  4) Datasmith Asset 사이드바의 「Datasmith로 돌아가기」 유지
    · 기존 인증 시스템·로그아웃 로직은 변경하지 않습니다. */
 (function () {
   var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co';
@@ -29,8 +31,8 @@
     document.head.appendChild(css);
   }
 
-  /* v2.3.0: 사이드바 「LIVERA로 돌아가기」 주입을 제거했습니다 — LIVERA 이동은 공통 상단 바의 로고가 담당합니다.
-     LIVFOLIO(Next.js)는 하이드레이션 때 body 를 다시 그리며 주입 노드를 지울 수 있어,
+  /* v2.3.0: 사이드바 「Datasmith로 돌아가기」 주입을 제거했습니다 — Datasmith 이동은 공통 상단 바의 로고가 담당합니다.
+     Datasmith Asset(Next.js)는 하이드레이션 때 body 를 다시 그리며 주입 노드를 지울 수 있어,
      공통 상단 바·배너가 사라지면 즉시 복원하는 감시를 돌립니다(구조적 복원 — z-index 회피책이 아님). */
   function ensureCommon() {
     if (window.__LIVERA_NAV_NOBAR) return;
@@ -143,7 +145,7 @@
   /* ===== 로그인 직후 멤버십 상태 알림 (실제 DB 기준 · 5초 후 자동 소멸) ===== */
   var TIER_KO = { free:'Free', plus:'Plus', premium:'Premium', elite:'Elite' };
   var TIER_COL = { elite:'#E3C98F', premium:'#C9B8E8', plus:'#8FBFE3', free:'#8E8D8A' };
-  var SVC_KO = { livfolio:'LIVFOLIO', moapet:'MOAPET', resume:'RÉSUMÉ ARCHIVE' };
+  var SVC_KO = { livfolio:'Datasmith Asset', moapet:'Datasmith Pet', resume:'Datasmith CV' };
   function showToast(html, ms) {
     try {
       var prev = document.getElementById('livera-toast');
@@ -162,14 +164,14 @@
     var flag = null;
     try { flag = sessionStorage.getItem('livera.welcome'); sessionStorage.removeItem('livera.welcome'); } catch (e) {}
     if (flag !== '1' || !sb) return;
-    function basic() { showToast('<b style="font-weight:600">LIVERA</b> · 로그인되었습니다.', 5000); }
+    function basic() { showToast('<b style="font-weight:600">Datasmith</b> · 로그인되었습니다.', 5000); }
     try {
       // v2.7.0: 개수는 my_service_access(실제 접근 권한) 기준 — 만료·회수된 권한은 allowed=false 라서 제외됩니다.
       Promise.all([sb.rpc('my_membership'), sb.rpc('my_service_access'), sb.rpc('my_entitlements')]).then(function (rs) {
         var m = (rs[0] && rs[0].data) || null;
         var acc = Array.isArray(rs[1] && rs[1].data) ? rs[1].data : [];
         var es = Array.isArray(rs[2] && rs[2].data) ? rs[2].data : [];
-        if (!m || !m.tier) { showToast('<b style="font-weight:600">LIVERA</b> · 로그인되었습니다. 이용 중인 멤버십이 없습니다.', 5000); return; }
+        if (!m || !m.tier) { showToast('<b style="font-weight:600">Datasmith</b> · 로그인되었습니다. 이용 중인 멤버십이 없습니다.', 5000); return; }
         var col = TIER_COL[m.tier] || '#F4F3EF';
         var stTxt = m.status === 'grandfathered' ? ' · 기존 이용자 (전체 서비스 이용)' : m.status === 'revoked' ? ' · 권한 회수됨' : m.status === 'canceled' ? ' · 해지됨' : '';
         var svc = acc.filter(function (r) { return r && r.allowed === true; }).map(function (r) { return SVC_KO[r.service_key] || r.service_key; });
@@ -191,9 +193,9 @@
 
 
 /* ============================================================
-   LIVERA 공통 상단 바 (v2.0.0) — OS 전체 페이지 공통 레이아웃 정책
-   · LIVERA OS 홈(window.__LIVERA_NAV_NOBAR=1)은 자체 #os-bar 가 공통 바 역할을 하므로 이중 주입하지 않습니다.
-   · 그 외 모든 페이지(계정 · 관리 · 로그인 · 정책 · LIVFOLIO · MOAPET · RÉSUMÉ ARCHIVE · 향후 신규 포함)에
+   Datasmith 공통 상단 바 (v2.0.0) — OS 전체 페이지 공통 레이아웃 정책
+   · Datasmith 홈(window.__LIVERA_NAV_NOBAR=1)은 자체 #os-bar 가 공통 바 역할을 하므로 이중 주입하지 않습니다.
+   · 그 외 모든 페이지(계정 · 관리 · 로그인 · 정책 · Datasmith Asset · Datasmith Pet · Datasmith CV · 향후 신규 포함)에
      sticky 공통 바를 자동 주입합니다 — 페이지가 global-nav.js 만 넣으면 됩니다.
    · 로고=홈 이동 · 현재 위치 표시 · 알림(읽지 않은 수) · 계정 · 로그아웃.
      인증 확인 전에도 바는 즉시 렌더되고, 세션 확인 후 알림 수만 채웁니다(전체가 숨어지지 않음).
@@ -205,31 +207,32 @@ function __liveraMountCbar() {
   var FONT = "'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif";
   var path = location.pathname;
   var LOCS = [
-    ['/moapet', 'MOAPET · 모아펫'], ['/resume', 'RÉSUMÉ ARCHIVE'], ['/livfolio', 'LIVFOLIO'],
+    ['/moapet', 'Datasmith Pet'], ['/resume', 'Datasmith CV'], ['/livfolio', 'Datasmith Asset'],
     ['/account.html', '내 계정 · 멤버십'], ['/admin-codes.html', 'Redeem Code 관리'],
     ['/admin-members.html', '회원 권한 관리'], ['/login.html', '로그인'], ['/policies/', '정책·약관']
   ];
-  var base = 'LIVERA OS';
+  var base = 'Datasmith';
   for (var i = 0; i < LOCS.length; i++) { if (path.indexOf(LOCS[i][0]) === 0) { base = LOCS[i][1]; break; } }
   var isLogin = path.indexOf('/login.html') === 0;
   var bar = document.createElement('div');
   bar.id = 'livera-cbar';
   bar.setAttribute('role', 'navigation');
   bar.innerHTML =
-    (window.LIVERA_NAV_DRAWER
-      ? '<button type="button" class="cb-ic cb-menu" id="cb-menu" aria-label="메뉴 열기"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button>'
-      : '')
-    + '<a class="cb-brand" href="/">LIVERA <b>OS</b></a>'
+    '<a class="cb-brand" href="/">Datasmith</a>'
     + '<span class="cb-loc" id="cb-loc"></span>'
     + '<span class="cb-sp"></span>'
+    + (window.LIVERA_NAV_DRAWER
+      ? '<button type="button" class="cb-ic cb-menu" id="cb-menu" aria-label="메뉴 열기"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button>'
+      : '')
     + '<a class="cb-ic" href="/?panel=notif" id="cb-bell" aria-label="알림 센터로 이동"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="cb-unread" id="cb-unread" hidden></span></a>'
     + '<a class="cb-ic" href="/account.html" aria-label="내 계정"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></a>'
     + (isLogin ? '' : '<button type="button" class="cb-ic" id="cb-out" aria-label="로그아웃"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></button>');
   var css = document.createElement('style');
   css.textContent = [
     'html{--livera-cbar-h:44px}',
-    '#livera-cbar{position:sticky;top:0;left:0;right:0;z-index:999;display:flex;align-items:center;gap:12px;height:calc(44px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 16px 0 16px;box-sizing:border-box;margin-left:calc(-1 * var(--livera-body-pad, 0px));width:calc(100% + var(--livera-body-pad, 0px));background:#0A0A0B;border-bottom:1px solid rgba(244,243,239,.14);color:#F4F3EF;font-family:' + FONT + '}',
+    '#livera-cbar{position:fixed;top:0;left:0;right:0;z-index:999;display:flex;align-items:center;gap:12px;height:calc(var(--livera-cbar-h,44px) + env(safe-area-inset-top));padding:env(safe-area-inset-top) 16px 0 16px;box-sizing:border-box;margin-left:0;width:auto;background:#0A0A0B;border-bottom:1px solid rgba(244,243,239,.14);color:#F4F3EF;font-family:' + FONT + '}',
     'body.livera-has-banner #livera-cbar{top:var(--livera-banner-h,0px)}',
+    '#livera-cbar-sp{height:calc(var(--livera-cbar-h,44px) + env(safe-area-inset-top) + var(--livera-banner-h,0px))}',
     '#livera-cbar .cb-brand{font-weight:700;font-size:12.5px;letter-spacing:.14em;color:#F4F3EF;text-decoration:none;white-space:nowrap}',
     '#livera-cbar .cb-brand b{color:#E3C98F}',
     '#livera-cbar .cb-loc{flex:0 1 auto;min-width:0;font-size:11px;color:rgba(244,243,239,.72);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;word-break:keep-all}',
@@ -239,11 +242,15 @@ function __liveraMountCbar() {
     '#livera-cbar .cb-unread{position:absolute;top:1px;right:0;min-width:14px;height:14px;padding:0 3px;box-sizing:border-box;border-radius:7px;background:#E3C98F;color:#0A0A0B;font-size:9px;font-weight:700;line-height:14px;text-align:center}',
     '#livera-cbar .cb-menu{display:none}',
     '@media (max-width:767px){html[data-livera-drawer="1"] #livera-cbar .cb-menu{display:inline-flex}}',
-    '@media (max-width:767px){html{--livera-cbar-h:40px}#livera-cbar{gap:6px;padding-left:10px;padding-right:10px;margin-left:0;width:100%;max-width:100vw;left:0;right:0}#livera-cbar .cb-brand{font-size:11.5px;letter-spacing:.1em}}',
+    '@media (max-width:767px){html{--livera-cbar-h:40px}#livera-cbar{gap:6px;padding-left:10px;padding-right:10px;width:auto;max-width:100vw}#livera-cbar .cb-brand{font-size:11.5px;letter-spacing:.1em}#livera-cbar .cb-ic{width:38px;height:38px}}',
     '@media (max-width:620px){#livera-cbar .cb-loc{display:none}}'
   ].join('\n');
   document.head.appendChild(css);
   document.body.insertBefore(bar, document.body.firstChild);
+  /* fixed 전환 — 스크롤해도 상단바가 항상 화면 맨 위에 있습니다. 뒤 콘텐츠는 같은 높이의 스페이서가 밀어냅니다. */
+  var spacer = document.createElement('div');
+  spacer.id = 'livera-cbar-sp';
+  document.body.insertBefore(spacer, bar.nextSibling);
   var menuBtn = bar.querySelector('#cb-menu');
   if (menuBtn) menuBtn.addEventListener('click', function () { document.dispatchEvent(new CustomEvent('livera:drawer-toggle')); });
 
@@ -259,12 +266,12 @@ function __liveraMountCbar() {
       b.type = 'button'; b.id = 'cb-menu'; b.className = 'cb-ic cb-menu'; b.setAttribute('aria-label', '메뉴 열기');
       b.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>';
       b.addEventListener('click', function () { document.dispatchEvent(new CustomEvent('livera:drawer-toggle')); });
-      bar.insertBefore(b, bar.firstChild);
+      bar.insertBefore(b, bar.querySelector('#cb-bell'));
     },
     refresh: null
   };
   window.LIVERA_NAV.enableDrawer();
-  // 현재 메뉴 추적 — 모아펫 좌측 메뉴 · 리쥬메 해시 · 그 외 페이지는 서비스명 유지
+  // 현재 메뉴 추적 — Datasmith Pet 좌측 메뉴 · 리쥬메 해시 · 그 외 페이지는 서비스명 유지
   if (path.indexOf('/moapet') === 0) {
     setInterval(function () {
       try {
@@ -299,7 +306,13 @@ function __liveraMountCbar() {
       });
     }).catch(function () {});
   }
-  function startBar() { sb2 = bootSb(); if (!sb2) { setTimeout(startBar, 600); return; } poll(); setInterval(poll, 60000); }
+  function startBar() {
+    sb2 = bootSb(); if (!sb2) { setTimeout(startBar, 600); return; }
+    if (window.LIVERA_NAV && !window.LIVERA_NAV.refresh) window.LIVERA_NAV.refresh = poll;
+    poll(); setInterval(poll, 60000);
+  }
+  /* v2.13.0: 어떤 화면(홈·Datasmith Asset 센터)에서 알림을 읽음 처리해도 상단바 배지가 즉시 다시 셉니다. */
+  document.addEventListener('livera:notif-changed', function () { setTimeout(poll, 400); });
   startBar();
   var outBtn = bar.querySelector('#cb-out');
   if (outBtn) outBtn.addEventListener('click', function () {
@@ -309,5 +322,123 @@ function __liveraMountCbar() {
       location.replace('/login.html');
     });
   });
+
+  /* ===== v2.13.0: 통합 알림 팝오버 — 벨 클릭이 어느 화면에서나 같은 알림 목록을 엽니다 =====
+     · 데이터는 my_notifications(RPC) 한 곳 — Datasmith 홈·Datasmith Asset 알림 센터와 같은 저장소(public.livera_notifications)입니다.
+     · 항목 클릭 → 읽음 처리 후 해당 서비스 화면(href)으로 이동. 「모두 읽음」 지원.
+     · 벨은 원래 <a href="/?panel=notif"> (JS 미동작 시 폴백 링크로 남깁니다). */
+  var pop = null, popOpen = false, popItems = null, popLoaded = false;
+  function popSvc(s) { return ({ livfolio: 'Datasmith Asset', moapet: 'Datasmith Pet', resume: 'Datasmith CV', os: 'Datasmith' })[s] || 'Datasmith'; }
+  function popEsc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function popAgo(iso) {
+    try {
+      var d = new Date(iso), s = (Date.now() - d.getTime()) / 1000;
+      if (!(s >= 0)) return '';
+      if (s < 60) return '방금';
+      if (s < 3600) return Math.floor(s / 60) + '분 전';
+      if (s < 86400) return Math.floor(s / 3600) + '시간 전';
+      if (s < 86400 * 7) return Math.floor(s / 86400) + '일 전';
+      return d.toISOString().slice(0, 10);
+    } catch (e) { return ''; }
+  }
+  function closePop() { popOpen = false; if (pop && pop.parentNode) pop.parentNode.removeChild(pop); var b = bar.querySelector('#cb-bell'); if (b) b.setAttribute('aria-expanded', 'false'); }
+  function renderPop() {
+    if (!pop) return;
+    var box = pop.querySelector('.cnp-box'); if (!box) return;
+    var s = null;
+    try { s = window.__liveraSession === undefined ? null : window.__liveraSession; } catch (e) {}
+    if (popItems === null) box.innerHTML = '<p class="cnp-empty">알림을 불러오는 중…</p>';
+    else if (!popItems.length) box.innerHTML = '<p class="cnp-empty">아직 알림이 없습니다.</p>';
+    else {
+      box.innerHTML = '<ul class="cnp-list">' + popItems.map(function (n) {
+        var unread = !n.read_at;
+        return '<li><button type="button" class="cnp-item" data-nid="' + popEsc(n.id) + '" data-href="' + popEsc(n.href || '/') + '">'
+          + '<span class="cnp-dot"' + (unread ? '' : ' style="visibility:hidden"') + '></span>'
+          + '<span class="cnp-main"><span class="cnp-row"><span class="cnp-svc">' + popSvc(n.svc) + '</span>'
+          + '<span class="cnp-title' + (unread ? ' unread' : '') + '">' + popEsc(n.title) + '</span></span>'
+          + (n.body ? '<span class="cnp-body">' + popEsc(n.body) + '</span>' : '')
+          + '<span class="cnp-time">' + popAgo(n.created_at) + '</span></span></button></li>';
+      }).join('') + '</ul>';
+    }
+  }
+  function popLoad() {
+    if (!sb2) { popItems = []; renderPop(); return; }
+    sb2.auth.getSession().then(function (r) {
+      var sess = r && r.data && r.data.session;
+      if (!sess) { popItems = []; renderPop(); pop && (pop.querySelector('.cnp-box').innerHTML = '<p class="cnp-empty">로그인 후 사용할 수 있습니다.</p>'); return; }
+      return sb2.rpc('my_notifications').then(function (rr) { popItems = (rr && rr.data) || []; renderPop(); });
+    }).catch(function () { popItems = []; renderPop(); });
+  }
+  function openPop() {
+    if (!pop) {
+      pop = document.createElement('div');
+      pop.id = 'livera-cnpop';
+      pop.innerHTML = '<div class="cnp-head"><b>알림</b>'
+        + '<button type="button" class="cnp-all">모두 읽음</button>'
+        + '<button type="button" class="cnp-x" aria-label="알림 닫기">×</button></div>'
+        + '<div class="cnp-box"><p class="cnp-empty">알림을 불러오는 중…</p></div>'
+        + '<a class="cnp-foot" href="/?panel=notif">전체 알림 센터 열기</a>';
+      document.body.appendChild(pop);
+      pop.querySelector('.cnp-x').addEventListener('click', closePop);
+      pop.querySelector('.cnp-all').addEventListener('click', function () {
+        if (!sb2) return;
+        sb2.rpc('mark_all_notifications_read').then(function () { popItems = null; popLoad(); poll(); });
+      });
+      pop.addEventListener('click', function (e) {
+        var it = e.target.closest('[data-nid]'); if (!it) return;
+        e.preventDefault();
+        var href = it.getAttribute('data-href') || '/';
+        if (sb2) sb2.rpc('mark_notification_read', { p_id: it.getAttribute('data-nid') }).catch(function () {});
+        closePop(); poll();
+        if (href.indexOf('/?panel=notif') === 0) location.href = href;   // 홈 알림 센터 폴백
+        else location.href = href;
+      });
+    }
+    popOpen = true;
+    var b = bar.querySelector('#cb-bell'); if (b) b.setAttribute('aria-expanded', 'true');
+    popItems = null; renderPop(); popLoad(); poll();
+    pop.style.display = 'block';
+  }
+  var bellBtn = bar.querySelector('#cb-bell');
+  if (bellBtn) bellBtn.addEventListener('click', function (e) {
+    e.preventDefault(); e.stopPropagation();
+    if (popOpen) closePop(); else openPop();
+  });
+  document.addEventListener('click', function (e) {
+    if (!popOpen) return;
+    var t = e.target;
+    if (t && typeof t.closest === 'function' && (t.closest('#livera-cnpop') || t.closest('#cb-bell'))) return;
+    closePop();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && popOpen) closePop(); });
+  window.addEventListener('livera:signedout', function () { closePop(); popLoaded = false; });
+  var popCss = document.createElement('style');
+  popCss.textContent = [
+    '#livera-cnpop{display:none;position:fixed;z-index:1001;right:8px;top:calc(var(--livera-cbar-h,44px) + var(--livera-banner-h,0px) + env(safe-area-inset-top) + 8px);width:min(400px,calc(100vw - 16px));max-height:min(70dvh,560px);display:flex;flex-direction:column;background:#101013;color:#F4F3EF;border:1px solid rgba(244,243,239,.18);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.5);overflow:hidden;font-family:' + FONT + '}',
+    '#livera-cnpop .cnp-head{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid rgba(244,243,239,.14);flex:0 0 auto}',
+    '#livera-cnpop .cnp-head b{flex:1 1 auto;font-size:13px;font-weight:700;letter-spacing:.04em}',
+    '#livera-cnpop .cnp-all{border:1px solid rgba(244,243,239,.3);background:none;color:#F4F3EF;font:inherit;font-size:11.5px;min-height:34px;padding:0 12px;border-radius:8px;cursor:pointer;white-space:nowrap}',
+    '#livera-cnpop .cnp-x{border:none;background:none;color:rgba(244,243,239,.8);font-size:20px;width:38px;height:38px;cursor:pointer;line-height:1}',
+    '#livera-cnpop .cnp-box{overflow-y:auto;flex:1 1 auto;-webkit-overflow-scrolling:touch}',
+    '#livera-cnpop .cnp-empty{padding:26px 16px;text-align:center;font-size:12px;color:rgba(244,243,239,.6)}',
+    '#livera-cnpop .cnp-list{list-style:none;margin:0;padding:4px 0}',
+    '#livera-cnpop .cnp-item{display:flex;align-items:flex-start;gap:9px;width:100%;padding:11px 14px;border:none;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:44px;box-sizing:border-box}',
+    '#livera-cnpop .cnp-item:hover{background:rgba(244,243,239,.07)}',
+    '#livera-cnpop .cnp-dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:#E3C98F;margin-top:6px}',
+    '#livera-cnpop .cnp-main{flex:1 1 auto;min-width:0}',
+    '#livera-cnpop .cnp-row{display:flex;align-items:baseline;gap:6px;min-width:0}',
+    '#livera-cnpop .cnp-svc{flex:0 0 auto;font-size:9px;font-weight:700;letter-spacing:.08em;color:#0A0A0B;background:rgba(227,201,143,.9);border-radius:4px;padding:2px 5px;white-space:nowrap}',
+    '#livera-cnpop .cnp-title{flex:1 1 auto;min-width:0;font-size:12.5px;line-height:1.5;color:rgba(244,243,239,.78);word-break:keep-all}',
+    '#livera-cnpop .cnp-title.unread{font-weight:700;color:#F4F3EF}',
+    '#livera-cnpop .cnp-body{display:block;margin-top:2px;font-size:11px;line-height:1.55;color:rgba(244,243,239,.6);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;word-break:break-all}',
+    '#livera-cnpop .cnp-time{display:block;margin-top:2px;font-size:10px;color:rgba(244,243,239,.45)}',
+    '#livera-cnpop .cnp-foot{flex:0 0 auto;display:flex;align-items:center;justify-content:center;min-height:42px;border-top:1px solid rgba(244,243,239,.14);color:#E3C98F;font-size:11.5px;font-weight:600;letter-spacing:.05em;text-decoration:none}',
+    '@media (max-width:560px){#livera-cnpop{left:8px;right:8px;width:auto;top:calc(var(--livera-cbar-h,40px) + var(--livera-banner-h,0px) + env(safe-area-inset-top) + 6px);max-height:74dvh}}'
+  ].join('\n');
+  document.head.appendChild(popCss);
 }
 if (document.body) __liveraMountCbar(); else document.addEventListener('DOMContentLoaded', __liveraMountCbar);

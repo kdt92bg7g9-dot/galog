@@ -748,7 +748,7 @@ create or replace function public.os_notify_membership_ins() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
   insert into public.livera_notifications(user_id, svc, notification_type, title, body, href, important, dedupe_key)
-  values (new.user_id, 'os', 'welcome', 'LIVERA에 가입하신 것을 환영합니다.',
+  values (new.user_id, 'os', 'welcome', 'DATASMITH에 가입하신 것을 환영합니다.',
     '홈 화면에서 세 개의 서비스를 확인해 보세요.', '/', false, 'welcome:' || new.user_id)
   on conflict do nothing;
   return new;

@@ -1,0 +1,84 @@
+/* Datasmith 홈 공지 (v2.16.0) — 본문 마크다운 렌더링(md-lite.js)
+   · 최신 활성 공지 1건을 홈 화면 상단 카드로 표시 (announcements, RLS: 익명 활성 읽기 허용)
+   · [숨기기] = 이번 화면에서만 닫음(메모리 상태) → 새로고침하면 다시 표시
+   · [7일 동안 숨기기] = 공지 ID별 localStorage 만료 시각 저장, 7일 경과 후 자동 재표시
+   · 공지가 수정/신규 게시되면 announcement id가 달라져 숨김과 무관하게 정상 표시 */
+(function () {
+  "use strict";
+  var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co';
+  var SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
+  var HKEY = 'datasmith.notice.hidden';
+  var box = null, sessionClosed = false;
+
+  function client() { try { return window.supabase && window.supabase.createClient(SB_URL, SB_KEY); } catch (e) { return null; } }
+  function store() { try { return JSON.parse(localStorage.getItem(HKEY) || 'null'); } catch (e) { return null; } }
+  function hideFor7(id) {
+    try { localStorage.setItem(HKEY, JSON.stringify({ id: id, hiddenUntil: new Date(Date.now() + 7 * 864e5).toISOString() })); } catch (e) {}
+  }
+  function fmtD(x) { try { return x ? new Date(x).toLocaleDateString('ko-KR') : ''; } catch (e) { return ''; } }
+
+  var CSS = ''
+    + '.livera-notice{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 72px);transform:translate(-50%,-10px);z-index:60;width:min(560px,calc(100vw - 28px));box-sizing:border-box;background:#121214;border:1px solid rgba(244,243,239,.16);border-left:3px solid #F4F3EF;box-shadow:0 18px 48px rgba(0,0,0,.55);padding:18px 18px 14px;opacity:0;transition:opacity .28s ease,transform .28s ease;color:#F4F3EF;font-family:\'Pretendard Variable\',Pretendard,\'Apple SD Gothic Neo\',\'Malgun Gothic\',system-ui,sans-serif}'
+    + '.livera-notice.in{opacity:1;transform:translate(-50%,0)}'
+    + '.livera-notice.out{opacity:0;transform:translate(-50%,-10px)}'
+    + '.livera-notice .nk{display:flex;align-items:center;gap:7px;font-size:10px;letter-spacing:.28em;color:#8E8D8A;text-transform:uppercase}'
+    + '.livera-notice .nt{font-size:15px;font-weight:700;margin-top:8px;letter-spacing:-.01em;word-break:keep-all}'
+    + '.livera-notice .nm{font-size:13px;line-height:1.75;margin-top:6px;word-break:keep-all;overflow-wrap:anywhere;color:rgba(244,243,239,.86)}'
++ '.livera-notice .nm p{margin:0 0 8px}.livera-notice .nm p:last-child{margin-bottom:0}'
++ '.livera-notice .nm .md-h{font-weight:700;font-size:13.5px;margin:10px 0 4px;word-break:keep-all}'
++ '.livera-notice .nm a{color:#F4F3EF;text-decoration:underline;text-underline-offset:3px}'
++ '.livera-notice .nm code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;background:rgba(244,243,239,.1);padding:1px 5px;border:1px solid rgba(244,243,239,.16)}'
++ '.livera-notice .nm pre{background:rgba(244,243,239,.07);border:1px solid rgba(244,243,239,.16);padding:10px 12px;overflow-x:auto;margin:8px 0}'
++ '.livera-notice .nm pre code{background:none;border:0;padding:0}'
++ '.livera-notice .nm ul,.livera-notice .nm ol{margin:8px 0;padding-left:20px}.livera-notice .nm li{margin:2px 0}'
++ '.livera-notice .nm blockquote{margin:8px 0;padding:4px 12px;border-left:2px solid rgba(244,243,239,.42);color:rgba(244,243,239,.72)}'
++ '.livera-notice .nm hr{border:0;border-top:1px solid rgba(244,243,239,.16);margin:10px 0}'
+    + '.livera-notice .nd{font-size:10.5px;color:#8E8D8A;margin-top:10px;letter-spacing:.06em}'
+    + '.livera-notice .nb{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}'
+    + '.livera-notice button{font:inherit;font-size:12px;font-weight:600;letter-spacing:.06em;min-height:44px;padding:8px 14px;cursor:pointer;flex:1 1 auto;white-space:normal;word-break:keep-all}'
+    + '.livera-notice .b7{background:#F4F3EF;color:#0A0A0B;border:1px solid #F4F3EF}'
+    + '.livera-notice .b1{background:transparent;color:#F4F3EF;border:1px solid rgba(244,243,239,.16)}'
+    + '@media (max-width:420px){.livera-notice{width:calc(100vw - 24px);padding:16px 14px 12px}.livera-notice button{flex:1 1 100%}}';
+
+  function dismiss() {
+    sessionClosed = true;
+    if (box) { var b = box; b.classList.add('out'); setTimeout(function () { b.remove(); }, 300); box = null; }
+  }
+
+  function show(n) {
+    if (!document.getElementById('livera-notice-style')) {
+      var st = document.createElement('style'); st.id = 'livera-notice-style'; st.textContent = CSS; document.head.appendChild(st);
+    }
+    box = document.createElement('aside');
+    box.className = 'livera-notice';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-label', '공지');
+    var bell = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8E8D8A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
+    box.innerHTML = '<div class="nk">' + bell + '<span>공지</span></div>'
+      + '<div class="nt"></div><div class="nm"></div><div class="nd"></div>'
+      + '<div class="nb"><button type="button" class="b7">7일 동안 숨기기</button><button type="button" class="b1">숨기기</button></div>';
+    box.querySelector('.nt').textContent = n.title || '공지';
+    var nmEl = box.querySelector('.nm');
+    if (window.datasmithMd) nmEl.innerHTML = window.datasmithMd(n.message || '');
+    else { nmEl.textContent = n.message || ''; nmEl.style.whiteSpace = 'pre-wrap'; }
+    box.querySelector('.nd').textContent = fmtD(n.published_at) ? '게시 ' + fmtD(n.published_at) : '';
+    box.querySelector('.b7').onclick = function () { hideFor7(n.id); dismiss(); };
+    box.querySelector('.b1').onclick = dismiss;
+    document.body.appendChild(box);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { if (box) box.classList.add('in'); }); });
+  }
+
+  async function boot() {
+    var sb = client(); if (!sb) return;
+    var r = await sb.from('announcements').select('id,title,message,published_at')
+      .eq('is_active', true).order('published_at', { ascending: false }).limit(1);
+    var n = r && r.data && r.data[0];
+    if (!n || sessionClosed) return;
+    var h = store();
+    if (h && h.id === n.id && h.hiddenUntil && new Date(h.hiddenUntil) > new Date()) return;   // 7일 미경과
+    if (h && (!h.hiddenUntil || new Date(h.hiddenUntil) <= new Date())) { try { localStorage.removeItem(HKEY); } catch (e) {} }
+    show(n);
+  }
+
+  setTimeout(boot, 900);   // 인증 오버레이 정리 이후 자연스럽게 등장
+})();

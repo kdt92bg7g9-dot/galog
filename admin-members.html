@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>회원 권한 관리 — LIVERA</title>
+<title>회원 권한 관리 — Datasmith</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -62,18 +62,26 @@ th{background:#1B1B1D;font-size:11px;letter-spacing:.06em;color:var(--mid);font-
 @media (max-width:720px){.grid2{grid-template-columns:1fr}.lvp-hide-m{display:none}.m-tbl{display:none}.m-cards{display:block}}
 </style>
 <!-- livera-fav -->
-<link rel="icon" href="/favicon.ico" sizes="48x48">
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
-<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/favicon.svg?v=151" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico?v=151" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=151">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=151">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=151">
+<link rel="manifest" href="/manifest.webmanifest?v=151">
 <meta name="theme-color" content="#0A0A0B">
-<meta name="application-name" content="LIVERA">
-<meta name="apple-mobile-web-app-title" content="LIVERA">
+<meta name="application-name" content="Datasmith">
+<meta name="apple-mobile-web-app-title" content="Datasmith">
+<style>
+  /* v2.13.0 모바일 보강 — iOS 자동 확대 방지 · 통계 타일 정렬 */
+  @media (max-width:720px){
+    input,select,textarea{font-size:16px !important}
+    .stats > :nth-child(5){grid-column:1/-1}
+  }
+</style>
 </head>
 <body>
 <div class="wrap">
-  <p class="tag">LIVERA ADMIN</p>
+  <p class="tag">Datasmith ADMIN</p>
   <h1>회원 권한 관리</h1>
   <p class="sub">관리자 전용 페이지 — 가입 회원에게 멤버십과 서비스 이용 권한을 Redeem Code 없이 직접 부여·변경·연장·회수합니다. 일반 계정은 접근할 수 없습니다.</p>
   <div class="row" style="margin-top:6px"><button type="button" class="primary" disabled>회원 권한 관리</button><a href="/admin-codes.html"><button type="button">Redeem Code 관리</button></a></div>
@@ -81,7 +89,7 @@ th{background:#1B1B1D;font-size:11px;letter-spacing:.06em;color:var(--mid);font-
   <div id="blocked" class="card">
     <h2>권한이 없습니다</h2>
     <p class="sub">이 페이지는 지정된 관리자 계정에서만 사용할 수 있습니다.</p>
-    <div class="row" style="justify-content:center"><a href="/" style="color:var(--white)"><button>LIVERA 메인으로</button></a></div>
+    <div class="row" style="justify-content:center"><a href="/" style="color:var(--white)"><button>Datasmith 메인으로</button></a></div>
   </div>
 
   <div id="app" style="display:none">
@@ -118,9 +126,9 @@ th{background:#1B1B1D;font-size:11px;letter-spacing:.06em;color:var(--mid);font-
       </div>
       <label>허용할 서비스 — 등급과 별개로 직접 선택할 수 있습니다</label>
       <div class="svc">
-        <label class="cb"><input type="checkbox" value="livfolio" class="ed-svc"> LIVFOLIO</label>
-        <label class="cb"><input type="checkbox" value="moapet" class="ed-svc"> MOAPET</label>
-        <label class="cb"><input type="checkbox" value="resume" class="ed-svc"> RÉSUMÉ ARCHIVE</label>
+        <label class="cb"><input type="checkbox" value="livfolio" class="ed-svc"> Datasmith Asset</label>
+        <label class="cb"><input type="checkbox" value="moapet" class="ed-svc"> Datasmith Pet</label>
+        <label class="cb"><input type="checkbox" value="resume" class="ed-svc"> Datasmith CV</label>
       </div>
       <p class="hint">Plus는 1개, Premium은 2개가 일반적이며, 필요하면 등급과 별개로 직접 조정할 수 있습니다. Elite는 전체 3개, Free는 선택할 수 없습니다.</p>
       <div><label>변경 사유 (필수)</label><input type="text" id="ed-reason" placeholder="예: 고객 문의 대응, 이벤트 보상"></div>
@@ -149,11 +157,11 @@ th{background:#1B1B1D;font-size:11px;letter-spacing:.06em;color:var(--mid);font-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 "use strict";
-var ADMIN_EMAIL = 'itsgibum@gmail.com';
+var myRole='user', ROLES={}, ROLE_KO={user:'일반 사용자',admin:'관리자',super_admin:'최고관리자'};
 var sb = supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co','sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-');
 var $ = function(id){return document.getElementById(id)};
 var TIER = { free:'Free', plus:'Plus', premium:'Premium', elite:'Elite' };
-var SVC  = { livfolio:'LIVFOLIO', moapet:'MOAPET', resume:'RÉSUMÉ ARCHIVE' };
+var SVC  = { livfolio:'Datasmith Asset', moapet:'Datasmith Pet', resume:'Datasmith CV' };
 var SRC  = { admin_grant:'관리자 직접', membership:'Redeem Code', free7:'무료 체험', grandfathered:'그랜드파더', redeem_code:'Redeem Code' };
 var ACT  = { grant:'부여', change:'변경', extend:'연장', revoke:'회수' };
 var ST   = { active:'Active', grandfathered:'그랜드파더', revoked:'회수됨', canceled:'Canceled', past_due:'Past Due' };
@@ -171,7 +179,6 @@ async function boot(){
   var s = await sb.auth.getSession();
   if(!(s && s.data && s.data.session)){ location.replace('/login.html?next='+encodeURIComponent('/admin-members.html')); return; }
   var u = s.data.session.user;
-  if(!u.email || u.email.toLowerCase() !== ADMIN_EMAIL){ showBlocked(); return; }
   var ia = await sb.rpc('livera_is_admin');
   if(!(ia && ia.data === true)){ showBlocked(); return; }
   $('app').style.display='block';
@@ -189,7 +196,7 @@ async function search(){
     var tierTxt = u.tier ? TIER[u.tier] : '미설정';
     var srcTxt = u.source ? (SRC[u.source]||u.source) : '—';
     return '<div class="mcard">'
-      + '<div class="mrow"><span class="memail">'+esc(u.email||u.id)+'</span><span class="badge '+(u.status||'')+'">'+esc(ST[u.status]||u.status||'미설정')+'</span></div>'
+      + '<div class="mrow"><span class="memail">'+esc(u.email||u.id)+'</span>'+(ROLES[u.id]?' <span class="badge" style="color:#8FE3B0;border-color:#8FE3B0">'+ROLE_KO[ROLES[u.id]]+'</span>':'')+'<span class="badge '+(u.status||'')+'">'+esc(ST[u.status]||u.status||'미설정')+'</span></div>'
       + '<div style="margin-top:10px"><span class="mlabel">등급 · 출처</span><br><b>'+tierTxt+'</b> <span class="uses">'+esc(srcTxt)+'</span></div>'
       + '<div style="margin-top:8px"><span class="mlabel">이용중 서비스</span><br><span class="uses">'+svcLine(u.services)+'</span></div>'
       + '<button class="mbtn" data-uid="'+u.id+'" data-email="'+esc(u.email||'')+'">권한 관리</button>'
@@ -199,7 +206,7 @@ async function search(){
     var tierTxt = u.tier ? TIER[u.tier] : '미설정';
     var srcTxt = u.source ? (SRC[u.source]||u.source) : '—';
     return '<tr>'
-      + '<td>'+esc(u.email||u.id)+'</td>'
+      + '<td>'+esc(u.email||u.id)+(ROLES[u.id]?' <span class="badge" style="color:#8FE3B0;border-color:#8FE3B0">'+ROLE_KO[ROLES[u.id]]+'</span>':'')+'</td>'
       + '<td class="lvp-hide-m">'+fmtD(u.created_at)+'</td>'
       + '<td>'+tierTxt+'<br><span class="uses">'+esc(srcTxt)+'</span></td>'
       + '<td><span class="badge '+(u.status||'')+'">'+esc(ST[u.status]||u.status||'미설정')+'</span></td>'
@@ -229,6 +236,12 @@ async function open(u, scroll){
     + ' · ' + esc(ST[m.status]||m.status||'—')
     + ' · 출처 ' + esc(m.source ? (SRC[m.source]||m.source) : '—')
     + ' · 서비스 ' + (active.length ? active.map(function(e){ return (SVC[e.service_key]||e.service_key) + (e.expires_at ? '('+fmtD(e.expires_at)+')' : '(무제한)'); }).join(', ') : '없음');
+  roleSection();
+  if(myRole === 'super_admin'){
+    try { var rr = await sb.rpc('admin_list_roles'); (rr.data||[]).forEach(function(x){ ROLES[x.user_id] = x.role; }); } catch(eR) {}
+    $('ed-role').value = ROLES[cur] || 'user';
+    $('ed-role').disabled = false; $('ed-role-save').style.display = '';
+  } else { $('ed-role').disabled = true; $('ed-role-save').style.display = 'none'; }
   $('ed-tier').value = m.tier || 'free';
   var boxes = document.querySelectorAll('.ed-svc');
   boxes.forEach(function(c){
@@ -322,3 +335,38 @@ boot();
 <script src="/global-nav.js?v=2.1.0" defer></script>
 </body>
 </html>
+
+/* ── v2.16.0 시스템 권한(role) 관리 — super_admin 전용 ────────────────── */
+function roleSection(){
+  if(document.getElementById('ed-role-wrap')) return;
+  var w = document.createElement('div');
+  w.id = 'ed-role-wrap';
+  w.style.cssText = 'margin-top:14px;border-top:1px solid var(--hair);padding-top:12px';
+  w.innerHTML = '<label>시스템 권한 (role)</label>'
+    + '<div class="row"><select id="ed-role" style="flex:1;min-height:44px">'
+    + '<option value="user">일반 사용자</option><option value="admin">관리자</option><option value="super_admin">최고관리자</option>'
+    + '</select><button id="ed-role-save" class="primary">권한 저장</button></div>'
+    + '<p class="msg" id="ed-role-msg" role="status"></p>';
+  var msg = $('ed-msg');
+  if(msg && msg.parentNode) msg.parentNode.insertBefore(w, msg);
+  else if($('editor')) $('editor').appendChild(w);
+  $('ed-role-save').onclick = saveRole;
+}
+async function saveRole(){
+  if(myRole !== 'super_admin') return;
+  var m = $('ed-role-msg'); m.className='msg'; m.textContent='권한을 변경하는 중입니다';
+  var r = await sb.rpc('livera_grant_role', { p_user_id: cur, p_role: $('ed-role').value });
+  if(r.error){ m.className='msg bad'; m.textContent='변경하지 못했습니다 — '+r.error.message; return; }
+  ROLES[cur] = $('ed-role').value;
+  m.className='msg ok'; m.textContent='권한이 변경되었습니다 ('+ROLE_KO[ROLES[cur]]+')';
+}
+(async function(){
+  try {
+    var mr = await sb.rpc('livera_my_role');
+    myRole = (mr && mr.data) || 'user';
+    if(myRole === 'super_admin' && sb.rpc){
+      var rr = await sb.rpc('admin_list_roles');
+      (rr.data||[]).forEach(function(x){ ROLES[x.user_id] = x.role; });
+    }
+  } catch(e) {}
+})();

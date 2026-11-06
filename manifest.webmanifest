@@ -1,6 +1,6 @@
 {
-  "name": "LIVERA",
-  "short_name": "LIVERA",
+  "name": "Datasmith",
+  "short_name": "Datasmith",
   "id": "/",
   "start_url": "/",
   "scope": "/",
@@ -27,15 +27,15 @@
   ],
   "shortcuts": [
     {
-      "name": "LIVFOLIO",
+      "name": "Datasmith Asset",
       "url": "/livfolio/"
     },
     {
-      "name": "MOAPET",
+      "name": "Datasmith Pet",
       "url": "/moapet/"
     },
     {
-      "name": "RESUME ARCHIVE",
+      "name": "Datasmith CV",
       "url": "/resume/"
     },
     {

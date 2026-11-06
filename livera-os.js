@@ -1,5 +1,5 @@
 /* ============================================================
-   LIVERA OS 엔진 — 홈 위젯 · Dock · 앱 런처 · 통합 알림 · 통합 검색 · 개인화 설정
+   Datasmith 엔진 — 홈 위젯 · Dock · 앱 런처 · 통합 알림 · 통합 검색 · 개인화 설정
    · 모든 데이터는 로그인한 회원 본인 것만 조회합니다 (RLS + security invoker RPC).
    · 앱 실행 권한은 서버 함수(my_service_access)로 판정하고, 없는 앱은 잠금 상태로 표시합니다.
    · 개인 설정/실행 기록은 livera_user_prefs 에 회원별로 저장되어 기기와 관계없이 유지됩니다.
@@ -8,9 +8,9 @@
   var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co';
   var SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
   var APPS = [
-    { key: 'livfolio', name: 'LIVFOLIO', ko: '리브폴리오', desc: '개인 자산 · 가치 관리', url: '/livfolio/' },
-    { key: 'moapet', name: 'MOAPET', ko: '모아펫', desc: '반려동물 라이프 · 케어 기록', url: '/moapet/' },
-    { key: 'resume', name: 'RÉSUMÉ ARCHIVE', ko: '레쥬메 아카이브', desc: '경력 · 전문성 아카이브', url: '/resume/#/admin' }
+    { key: 'livfolio', name: 'Datasmith Asset', ko: 'Datasmith Asset', desc: '개인 자산 · 가치 관리', url: '/livfolio/' },
+    { key: 'moapet', name: 'Datasmith Pet', ko: 'Datasmith Pet', desc: '반려동물 라이프 · 케어 기록', url: '/moapet/' },
+    { key: 'resume', name: 'Datasmith CV', ko: '경력 아카이브', desc: '경력 · 전문성 아카이브', url: '/resume/#/admin' }
   ];
   var TIER_KO = { free: 'Free', plus: 'Plus', premium: 'Premium', elite: 'Elite' };
   var ACCENTS = ['#E3C98F', '#C9B8E8', '#8FBFE3', '#8FE3B0', '#E4A3A3'];
@@ -29,7 +29,7 @@
     favs: [], recent: {}
   };
   var sb = null, P = null, mem = null, access = {}, notifs = [], unread = 0, email = '';
-  var SVC_KO = { livfolio: 'LIVFOLIO', moapet: 'MOAPET', resume: 'RÉSUMÉ ARCHIVE', os: 'LIVERA OS' };
+  var SVC_KO = { livfolio: 'Datasmith Asset', moapet: 'Datasmith Pet', resume: 'Datasmith CV', os: 'Datasmith' };
   var nfilter = 'all';
   function toast(msg) {
     var t = document.getElementById('os-toast'); if (!t) return;
@@ -57,7 +57,7 @@
   function ovError(kind, detail) {        // 무한 로딩 금지 — 원인별 안내 + 재시도
     var ov = $('ov'); if (!ov) return;
     var sp = $('ov-spin'); if (sp) sp.style.display = 'none';
-    $('ov-msg').textContent = kind === 'auth' ? '로그인 상태를 확인하지 못했습니다' : 'LIVERA OS를 시작하지 못했습니다';
+    $('ov-msg').textContent = kind === 'auth' ? '로그인 상태를 확인하지 못했습니다' : 'Datasmith를 시작하지 못했습니다';
     var e = $('ov-err'); if (e) e.hidden = false;
     var d = $('ov-errdetail');
     if (d) d.textContent = detail || (kind === 'auth' ? '다시 로그인해 주세요.' : '인터넷 연결 상태를 확인해 주세요.');
@@ -257,7 +257,7 @@
       return '<button type="button" class="nrow' + (n.read_at ? '' : ' unread') + '" data-notif="' + n.id + '" data-href="' + esc(n.href || '/') + '">'
         + '<div class="nb"><div class="nt">' + esc(n.title) + '</div>'
         + (n.body ? '<div class="nbody">' + esc(n.body) + '</div>' : '')
-        + '<div class="nmeta"><span class="nsvc">' + esc(SVC_KO[n.svc] || n.svc || 'LIVERA OS') + '</span>' + (n.important ? '<span class="imp">중요</span>' : '') + '<span>' + esc(dateTxt2(n.created_at)) + ' · ' + rel(n.created_at) + '</span></div></div>'
+        + '<div class="nmeta"><span class="nsvc">' + esc(SVC_KO[n.svc] || n.svc || 'Datasmith') + '</span>' + (n.important ? '<span class="imp">중요</span>' : '') + '<span>' + esc(dateTxt2(n.created_at)) + ' · ' + rel(n.created_at) + '</span></div></div>'
         + '<span class="ndel" data-del="' + n.id + '">삭제</span></button>';
     }).join('');
     $('os-nlist').innerHTML = rows || '<div class="empty" style="color:var(--mid);font-size:12.5px;padding:10px 0">알림이 아직 없습니다.</div>';
@@ -393,9 +393,9 @@
       var del = e.target.closest('[data-del]');
       if (del) { e.stopPropagation(); sb.rpc('delete_notification', { p_id: del.dataset.del }).then(refreshNotifs); return; }
       var b = e.target.closest('[data-notif]'); if (!b) return;
-      sb.rpc('mark_notification_read', { p_id: b.dataset.notif }).then(function () { refreshNotifs(); go(b.dataset.href); });
+      sb.rpc('mark_notification_read', { p_id: b.dataset.notif }).then(function () { try { document.dispatchEvent(new CustomEvent('livera:notif-changed')); } catch (e) {} refreshNotifs(); go(b.dataset.href); });
     });
-    $('os-nall').onclick = function () { sb.rpc('mark_all_notifications_read').then(refreshNotifs); };
+    $('os-nall').onclick = function () { sb.rpc('mark_all_notifications_read').then(function () { try { document.dispatchEvent(new CustomEvent('livera:notif-changed')); } catch (e) {} refreshNotifs(); }); };
     var nfx = $('os-nfilter');
     if (nfx) nfx.addEventListener('click', function (e) { var b = e.target.closest('[data-nf]'); if (b) { nfilter = b.dataset.nf; renderNotifs(); } });
     $('os-themes').addEventListener('click', function (e) { var b = e.target.closest('[data-theme]'); if (b) savePrefs({ theme: b.dataset.theme }); });
