@@ -1,3 +1,7 @@
+## v2.20.1 — 2026-11-07
+
+- [수정] Netlify 배포가 `cd: scripts/../datasmith-asset-src: No such file or directory` 로 실패하던 문제 수정 — 배포 패키지에는 빌드 결과물(datasmith-asset/)만 포함되고 소스(datasmith-asset-src/)는 제외되는데, 빌드 스크립트가 소스를 무조건 요구했기 때문. 스크립트를 경로 기준(ROOT) 안전하게 재작성: 소스가 있으면 빌드, 없으면 커밋된 빌드 결과물을 그대로 사용(스킵), 둘 다 없으면 명확한 안내와 함께 실패. Drag & Drop 배포 방식과도 동일하게 동작.
+
 ## v2.20.0 — 2026-11-07
 
 - [수정] 통합 JSON 백업(다운로드)이 `column "user_id" does not exist` 로 실패하던 문제의 근본 수정 — 먼저 라이브 DB 실측(PostgREST 컬럼 검증 45건)을 하고 백업 RPC를 실제 스키마 기반으로 재작성(sql/972-integrated-backup-schema-aware.sql). 모든 테이블에 user_id가 있다고 가정하던 로직 제거: 테이블별 사용자 연결 컬럼을 명시 설정으로 관리(owner_id/actor_id/author_id/from_user·to_user/pet_id 경유), 조회 전 pg_catalog로 테이블·컬럼 존재 선검증, FK 관계 추적(moapet.pet_state→pets.owner_id, livfolio.asset_transfers→from_user/to_user), 사용자 연결 불명 테이블(resume_archive.signup_requests — 라이브에서 owner_id 없음 확인, 방문자 요청 테이블)은 전체 노출 위험 때문에 제외 후 사유를 meta.warnings에 기록.

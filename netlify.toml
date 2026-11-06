@@ -1,5 +1,6 @@
 # DATASMITH 통합 사이트 (포털 + datasmith-asset + datasmith-pet + datasmith-cv)
-# · Git 연동 배포: 아래 build.command 가 livfolio 를 /datasmith-asset/ 로 빌드합니다.
+# · Git 연동 배포: datasmith-asset-src 가 있으면 빌드하고, 없으면 커밋된
+#   datasmith-asset/ 정적물을 그대로 사용합니다(소스 없는 배포 패키지도 안전).
 # · Drag & Drop 배포: build 명령은 무시되고, 폴더에 포함된 datasmith-asset/ 정적물이 그대로 올라갑니다.
 [build]
   publish = "."
