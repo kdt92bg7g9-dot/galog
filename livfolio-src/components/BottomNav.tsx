@@ -9,6 +9,8 @@
 //   - 메뉴는 실제 존재하는 라우트만 연결합니다 (/, /assets/, /assets/new/, /metrics/, /reports/, /disposals/, /community/, /shared/, /settings/).
 //   v2.8.1: 로고·그룹 제목·메뉴·설정이 모두 같은 왼쪽 기준선(좌우 16px)에서 시작하도록 정렬을 통일했습니다.
 //   v2.8.2: 모바일 드로어에서는 항목(아이콘 위·텍스트 아래)을 화면 기준 중앙에 정렬하고, 데스크톱(768px 이상)은 왼쪽 기준선을 유지합니다.
+//   v2.8.3: 모바일 포함 전 구간에서 메뉴 항목을 아이콘+텍스트 한 줄 왼쪽 정렬로 통일했습니다 — 시작 X 좌표를 좌우 16px(px-4)로 통일하고
+//   아이콘·텍스트 간격(10px)을 일정하게 유지합니다. 섹션 제목(Overview/Assets/Insight/Community/System)도 모바일에서 같은 기준선으로 표시합니다.
 //   - 파일 이름은 그대로 BottomNav 입니다(다른 화면에서 부르는 이름을 바꾸지 않으려고).
 import { Fragment, useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -85,11 +87,11 @@ export default function BottomNav() {
     return base === '' ? pathname === '/' : pathname === base || pathname.startsWith(base + '/');
   };
   const itemClass = (active: boolean) =>
-    `flex min-h-[52px] flex-col items-center justify-center gap-[4px] px-4 md:min-h-[40px] md:flex-row md:gap-[10px] ${
+    `flex min-h-[52px] items-center gap-[10px] px-4 md:min-h-[40px] ${
       active ? 'bg-slate-100' : ''
     }`;
   const labelClass = (active: boolean) =>
-    `text-[9.5px] leading-none md:text-[12.5px] ${
+    `text-[12.5px] leading-none ${
       active ? 'font-bold text-[#0C1E36]' : 'font-semibold text-slate-400'
     }`;
   const icon = (tab: Tab, active: boolean) => (
@@ -124,7 +126,7 @@ export default function BottomNav() {
         <Link
           href="/"
           aria-label="LIVFOLIO 홈으로"
-          className="flex min-h-[60px] shrink-0 flex-col items-center justify-center gap-[6px] border-b border-slate-200 px-4 py-[10px] md:items-start"
+          className="flex min-h-[60px] shrink-0 flex-col items-start justify-center gap-[6px] border-b border-slate-200 px-4 py-[10px]"
         >
           <span className="flex items-center gap-[9px]">
             <span
@@ -151,7 +153,7 @@ export default function BottomNav() {
         <ul className="flex flex-1 flex-col overflow-y-auto py-1">
           {GROUPS.map((group) => (
             <Fragment key={group.label}>
-              <li aria-hidden className="hidden px-4 pb-[2px] pt-3 md:block">
+              <li aria-hidden className="px-4 pb-[2px] pt-3">
                 <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">{group.label}</span>
               </li>
               {group.items.map((tab) => {
@@ -171,7 +173,7 @@ export default function BottomNav() {
 
         {/* 맨 아래 고정: System — 설정 (실제 존재하는 데이터 관리·백업 기능 화면) */}
         <div className="shrink-0 border-t border-slate-100">
-          <p aria-hidden className="hidden px-4 pb-[2px] pt-3 md:block">
+          <p aria-hidden className="px-4 pb-[2px] pt-3">
             <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">System</span>
           </p>
           <Link
