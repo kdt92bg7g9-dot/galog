@@ -101,7 +101,7 @@ window.MOAPET_BULK = (function () {
       ],
       rows: function () { return S.utests || []; },
       label3: function (r) { return 'pH ' + r.ph; }
-    }
+    },
     waters: {
       label: '음수량 기록', key: 'waters', scope: 'pet',
       fields: [

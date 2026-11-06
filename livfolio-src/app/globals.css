@@ -430,3 +430,8 @@ h4 {
   white-space: nowrap;
 }
 .btn-mini-ghost:disabled { opacity: 0.55; }
+
+/* v2.3.0: 공통 Layout 이 Sidebar 폭을 한 곳에서 관리 — 페이지별 임의 보정(margin-left:280px 등) 금지.
+   왼쪽 고정 메뉴(56px 아이콘 / 768px 이상 184px 라벨 메뉴)만큼 본문을 밀어냅니다. */
+@media (min-width: 768px) { body { padding-left: 184px; } }
+@media (max-width: 767px) { body { padding-left: 56px; } }

@@ -78,14 +78,14 @@ export default function RegisterFab() {
         className="flex h-14 w-14 items-center justify-center rounded-full bg-[#0C1E36] text-white shadow-[0_6px_20px_rgba(12,30,54,0.35)] active:opacity-85"
       >
         <svg
-          width="22"
-          height="22"
+          width="20"
+          height="20"
           viewBox="0 0 20 20"
           fill="none"
           aria-hidden
           className={`transition-transform duration-200 ${open ? 'rotate-45' : ''}`}
         >
-          <path d="M10 3.5v13M3.5 10h13" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          <path d="M10 3.5v13M3.5 10h13" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
         </svg>
       </button>
     </div>

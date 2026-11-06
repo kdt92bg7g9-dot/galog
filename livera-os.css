@@ -123,9 +123,12 @@ html[data-theme="light"] .os-panel{background:rgba(10,10,11,.4)}
 .pinbtn.on{color:var(--os-accent,#E3C98F)}
 .pinbtn.card{position:static;transform:none;margin-left:auto}
 .app .pinbtn{opacity:.85}
-.nfilter{display:flex;gap:6px;padding:10px 2px;flex-wrap:wrap}
-.nfilter .nf{font:inherit;font-size:11px;letter-spacing:.02em;border:1px solid var(--hair);background:none;color:var(--white);cursor:pointer;min-height:30px;padding:2px 10px}
+.nfilter{display:flex;gap:8px;padding:10px 2px;flex-wrap:wrap}
+/* v2.4.0: 서비스명과 알림 수를 flex item 으로 분리 — 이름·숫자가 붙어 보이지 않게 간격을 CSS 로 확보 */
+.nfilter .nf{font:inherit;font-size:11px;letter-spacing:.02em;border:1px solid var(--hair);background:none;color:var(--white);cursor:pointer;min-height:32px;padding:4px 12px;display:inline-flex;align-items:center;gap:9px}
+.nfilter .nf .nfl{white-space:nowrap;word-break:keep-all}
+.nfilter .nf i{font-style:normal;display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:19px;padding:0 7px;border-radius:10px;background:rgba(127,127,127,.16);color:var(--mid);font-variant-numeric:tabular-nums;font-size:10.5px;font-weight:600;box-sizing:border-box}
 .nfilter .nf.on{border-color:var(--os-accent,#E3C98F);color:var(--os-accent,#E3C98F)}
-.nfilter .nf i{font-style:normal;opacity:.6}
+.nfilter .nf.has i{background:var(--os-accent,#E3C98F);color:#0A0A0B;font-weight:700}
 .nsvc{font-size:10px;letter-spacing:.08em;border:1px solid var(--hair2);padding:1px 6px;margin-right:6px}
 #os-toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#2A2A2E;color:#F4F3EF;font-size:12px;padding:10px 16px;z-index:120;max-width:80vw;word-break:keep-all}

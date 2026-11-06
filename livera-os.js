@@ -112,7 +112,7 @@
   function clockTxt() {
     var d = new Date(), z = function (n) { return (n < 10 ? '0' : '') + n; };
     var wk = ['일', '월', '화', '수', '목', '금', '토'][d.getDay()];
-    return z(d.getHours()) + ':' + z(d.getMinutes());
+    return z(d.getHours()) + ':' + z(d.getMinutes()) + ':' + z(d.getSeconds());
   }
   function dateTxt() {
     var d = new Date(), wk = ['일', '월', '화', '수', '목', '금', '토'][d.getDay()];
@@ -249,7 +249,7 @@
     if (fbox) {
       fbox.innerHTML = ['all', 'livfolio', 'moapet', 'resume'].map(function (k) {
         var cnt = k === 'all' ? notifs.length : notifs.filter(function (n) { return n.svc === k; }).length;
-        return '<button type="button" class="nf' + (nfilter === k ? ' on' : '') + '" data-nf="' + k + '">' + (k === 'all' ? '전체' : SVC_KO[k]) + ' <i>' + cnt + '</i></button>';
+        return '<button type="button" class="nf' + (nfilter === k ? ' on' : '') + (cnt > 0 ? ' has' : '') + '" data-nf="' + k + '"><span class="nfl">' + (k === 'all' ? '전체' : SVC_KO[k]) + '</span><i>' + cnt + '</i></button>';
       }).join('');
     }
     var list = notifs.filter(function (n) { return nfilter === 'all' || n.svc === nfilter; });
@@ -411,7 +411,7 @@
     try { if (new URLSearchParams(location.search).get('panel') === 'notif') setTimeout(function () { openPanel('os-notif'); }, 150); } catch (e) {}
     hideOv();                             // UI 준비 완료 — 오버레이 제거(데이터는 도착 대로 채움)
     load().catch(function () {});
-    setInterval(function () { var c = $('os-clock'); if (c) c.textContent = clockTxt(); }, 15000);
+    setInterval(function () { var c = $('os-clock'); if (c) c.textContent = clockTxt(); }, 1000);
     setInterval(refreshNotifs, 60000);
   }
 

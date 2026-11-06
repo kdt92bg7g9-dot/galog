@@ -40,3 +40,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* 미디어가 부모 영역을 벗어나지 않도록 */
 img,svg,video,canvas{max-width:100%;height:auto}
+
+/* ===== v2.4.0: 멤버십 플랜 카드 반응형 (계정 화면) — 4열 강제 나열을 화면 폭에 따라 4/2×2/1열로 전환 ===== */
+#ms-plans{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))!important;gap:12px!important}
+#ms-plans>*{min-width:0;box-sizing:border-box}
+#ms-plans div{overflow-wrap:break-word}

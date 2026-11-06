@@ -86,3 +86,52 @@ body,button,input,select,textarea,.topbar,.rail,.mobile-bar,.fab,.modal,.sheet,.
   .wtable,.diff-table{min-width:0}
   .card-head{padding:13px var(--mx-card-x)}
 }
+
+/* =========================================================
+   MOAPET 공통 Modal 규격 (v2.3.0)
+   · 모든 팝업(기록·사료·반려동물·배변/소변/체중/활동/pH/내원·삭제 확인·일괄 수정/삭제·가져오기·공유)
+     는 openModal/openSheet → #modalIn/#sheetIn 한 곳을 지나므로 아래 규칙이 전체에 공통 적용됩니다.
+   · 모달 바깥 여백(.modal padding:0) ≠ 내부 여백(--mx-modal-*) — 둘을 분리
+   · 세로 리듬: 제목 ↔ 설명 ↔ 필드 ↔ footer 간격을 토큰으로 통일
+   · 크기 토큰: 기본 560px(일반 기록 폼) / .wide 720px(긴 폼·표) — 페이지별 임의 크기 금지
+   ========================================================= */
+:root{
+  --mx-modal-pad-x:22px;   /* 모달 내부 좌우 여백 */
+  --mx-modal-pad-y:18px;   /* 모달 내부 상하 여백 */
+  --mx-modal-gap:12px;     /* 기본 세로 간격 */
+  --mx-modal-md:560px;     /* 일반 기록 폼 */
+  --mx-modal-lg:720px;     /* 긴 폼·데이터 표 */
+}
+#modalIn .m-head{padding:var(--mx-modal-pad-y) var(--mx-modal-pad-x) 14px}
+#modalIn .m-body{padding:16px var(--mx-modal-pad-x) 20px}
+#modalIn .m-foot{padding:12px var(--mx-modal-pad-x) calc(12px + env(safe-area-inset-bottom))}
+#sheetIn .sheet-head{padding:12px 20px}
+#sheetIn .sheet-body{padding:14px 20px 10px}
+#sheetIn .sheet-foot{padding:10px 20px calc(14px + env(safe-area-inset-bottom))}
+#modalIn .m-head .s{margin-top:4px;line-height:1.6}
+#modalIn .m-body label{display:block;font-size:12px;font-weight:600;color:var(--ink-2);margin:0 0 6px}
+#modalIn .m-body .row{margin-top:10px}
+.modal{width:min(var(--mx-modal-md),calc(100vw - 32px))}
+.modal.wide{width:min(var(--mx-modal-lg),calc(100vw - 32px))}
+
+/* 모바일(≤600px): 모달을 하단 시트로 — Header(제목) / 스크롤 본문 / 버튼 고정 구조 */
+@media (max-width:600px){
+  :root{--mx-modal-pad-x:16px;--mx-modal-pad-y:16px}
+  .modal{left:0;right:0;bottom:0;top:auto;width:100%;max-width:100vw;transform:translateY(102%);border-radius:14px 14px 0 0;max-height:92dvh}
+  .modal.on{transform:translateY(0)}
+}
+
+/* ===== MOAPET 로고 — topbar 왼쪽으로 이동 (v2.3.0) =====
+   · 로고가 사이드바 내부에 있어 모바일에서 사라지고 좁게 말리던 문제를 구조적으로 해소:
+     Header = [모아펫 로고 | 현재 페이지 | 오른쪽 액션], Sidebar = 메뉴 전용 */
+.topbar-in .brand{flex-direction:row;align-items:baseline;gap:8px;padding:0;overflow:visible;flex:0 0 auto}
+.topbar-in .brand .ko{font-size:19px;letter-spacing:-.04em;white-space:nowrap}
+.topbar-in .brand .ko span{color:var(--green-2)}
+.topbar-in .brand .en{font-size:9px;letter-spacing:.24em}
+.topbar-in .brand .bar{display:none}
+.topbar-in .tb-title{padding-left:14px;border-left:1px solid var(--line-2)}
+.rail{padding-top:22px}
+@media (max-width:760px){
+  .topbar-in .tb-title{padding-left:10px}
+  .topbar-in .brand .ko{font-size:17px}
+}

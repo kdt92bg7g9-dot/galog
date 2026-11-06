@@ -101,12 +101,12 @@ export default function AssetCard({ asset, shareScope }: { asset: Asset; shareSc
               aria-label={fav ? `${asset.name} 즐겨찾기 해제` : `${asset.name} 즐겨찾기`}
               className="-ml-1 flex h-[20px] w-[20px] items-center justify-center rounded-[5px] active:bg-slate-100"
             >
-              <svg width="13" height="13" viewBox="0 0 20 20" aria-hidden>
+              <svg width="14" height="14" viewBox="0 0 20 20" aria-hidden>
                 <path
                   d="M10 2.5l2.35 4.76 5.25.77-3.8 3.7.9 5.23L10 14.5l-4.7 2.46.9-5.23-3.8-3.7 5.25-.77z"
                   fill={fav ? '#C9A227' : 'none'}
                   stroke={fav ? '#C9A227' : '#AEB6C2'}
-                  strokeWidth="1.4"
+                  strokeWidth="1.5"
                   strokeLinejoin="round"
                 />
               </svg>

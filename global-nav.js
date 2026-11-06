@@ -23,27 +23,23 @@
     document.head.appendChild(css);
   }
 
-  /* LIVFOLIO(왼쪽 세로 메뉴)에는 메뉴 맨 하단에 「LIVERA로 돌아가기」를 유지합니다. */
-  function injectSide() {
-    var nv = document.querySelector('nav[aria-label="주요 메뉴"]');
-    if (!nv) return false;
-    if (document.getElementById('livera-return-item')) return true;
-    var a = document.createElement('a');
-    a.id = 'livera-return-item';
-    a.href = 'https://livera-project.netlify.app/';
-    a.setAttribute('style', 'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px 0 12px;border-top:1px solid #E2E8F0;text-decoration:none;flex-shrink:0;background:#FFFFFF');
-    a.innerHTML = '<svg width="19" height="19" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M16 10H4m0 0 4-4m-4 4 4 4" stroke="#94A0AE" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-      + '<span style="font-size:8px;font-weight:600;line-height:1.35;color:#94A0AE;text-align:center">LIVERA로<br>돌아가기</span>';
-    nv.appendChild(a);
-    return true;
-  }
-  var side = injectSide();
-  var t0 = Date.now();
-  (function chk() {                                 // 하이드레이션 재렌더링 대비 복원 (15초간 감시)
-    if (injectSide()) side = true;
+  /* v2.3.0: 사이드바 「LIVERA로 돌아가기」 주입을 제거했습니다 — LIVERA 이동은 공통 상단 바의 로고가 담당합니다.
+     LIVFOLIO(Next.js)는 하이드레이션 때 body 를 다시 그리며 주입 노드를 지울 수 있어,
+     공통 상단 바·배너가 사라지면 즉시 복원하는 감시를 돌립니다(구조적 복원 — z-index 회피책이 아님). */
+  function ensureCommon() {
+    if (window.__LIVERA_NAV_NOBAR) return;
+    if (document.body && !document.getElementById('livera-cbar') && typeof __liveraMountCbar === 'function') __liveraMountCbar();
     if (bnWanted && !document.getElementById('livera-freebn')) ensureBn();
-    if (Date.now() - t0 < 15000) setTimeout(chk, 200);
+  }
+  var t0 = Date.now();
+  (function chk() {
+    ensureCommon();
+    if (Date.now() - t0 < 30000) setTimeout(chk, 300);
   })();
+  if (typeof MutationObserver !== 'undefined' && document.documentElement) {
+    new MutationObserver(function () { ensureCommon(); })
+      .observe(document.documentElement, { childList: true, subtree: true });
+  }
 
   /* ===== Free 플랜 상시 안내 배너 (로그인 중 계속 표시 · 실제 멤버십 데이터 기준) ===== */
   var bn = null, bnWanted = false, lastBnKey = undefined;
