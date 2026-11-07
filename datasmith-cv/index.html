@@ -1859,7 +1859,7 @@ function __render(){
   document.title = s === "admin" ? "관리자 — " + APP_NAME : s === "doc" ? ((doc && doc.profile && doc.profile.full_name) || "이력서") + " — " + APP_NAME : APP_NAME;
 }
 
-const BRAND = (sub) => '<a class="brand" href="#" data-act="home"><span class="brand__mark">R</span><span>' + APP_NAME + (sub === false ? "" : "<small>이력서 · 포트폴리오</small>") + "</span></a>";
+const BRAND = (sub) => '<a class="brand" href="#" data-act="home"><span>' + APP_NAME + (sub === false ? "" : "<small>이력서 · 포트폴리오</small>") + "</span></a>";
 
 /* ---------- 1. 설정 필요 ---------- */
 function viewSetup() {
@@ -2433,7 +2433,7 @@ function viewDoc() {
       '<span class="eyebrow" style="font-size:9px">' + (adminMode ? "미리보기" : "열람 중") + "</span></div>" +
       '<nav class="mobilebar__nav">' + nav + "</nav></div>" +
     '<aside class="rail"><div>' +
-      '<div class="brand"><span class="brand__mark">R</span><span>' + APP_NAME + '<small>Private Document</small></span></div>' +
+      '<div class="brand"><span>' + APP_NAME + '<small>Private Document</small></span></div>' +
       '<div class="rail__id"><p class="rail__name">' + esc(p.full_name || "이름") + '</p><p class="rail__role">' + esc(p.role || "") + "</p></div>" +
       '<nav class="rail__nav">' + nav + "</nav></div>" +
       '<div class="rail__foot">' +
@@ -2503,7 +2503,7 @@ function viewAdmin() {
     '<aside class="side">' +
       '<button type="button" class="side__toggle" data-act="side-toggle" aria-expanded="false"><span class="side__cur"><i>' + esc(cur[1]) + "</i>" + esc(LANG === "ko" ? cur[2] : (CHROME_EN[cur[2]] || cur[2])) + '</span><span class="side__toggle-lbl">메뉴 열기</span></button>' +
       '<div>' +
-      '<div class="brand"><span class="brand__mark">R</span><span>' + APP_NAME + '<small>Admin Console</small></span></div>' +
+      '<div class="brand"><span>' + APP_NAME + '<small>Admin Console</small></span></div>' +
       '<nav class="side__nav">' + tabs.map(([k, n, label]) => '<button data-tab="' + k + '" class="' + (ui.tab === k ? "is-on" : "") + '"><i>' + n + "</i>" + (LANG === "ko" ? label : (CHROME_EN[label] || label)) + "</button>").join("") + "</nav>" +
     "</div>" +
     '<div class="side__meta"><b>' + esc((me && me.email) || "—") + "</b>" + (isSuperAdmin() ? "최고관리자 계정" : "계정") + "<br>마지막 저장 " + fmtDate(admin.profile && admin.profile.updated_at) +
@@ -4722,7 +4722,7 @@ document.addEventListener('click', function (e) {
   }
 }, true);
 </script>
-<link rel="stylesheet" href="cv-responsive.css?v=2.28.2" />
+<link rel="stylesheet" href="cv-responsive.css?v=2.28.2" /><link rel="stylesheet" href="/datasmith-tokens.css?v=2.29.0"><link rel="stylesheet" href="/datasmith-cv/premium.css?v=2.29.0">
 <script src="cv-ui.js?v=2.28.2" defer></script>
 </body>
 </html>

@@ -1,0 +1,29 @@
+/* ============================================================
+   DATASMITH Asset — Premium Minimalism 오버레이 (v2.29.0)
+   Next.js 정적 빌드 HTML에 링크로 주입됩니다 (빌드 재생성 없이 적용).
+   요소 수준의 터치·포커스·타이포 리듬만 통일합니다 (유틸리티 클래스 비침입).
+   ============================================================ */
+:root{--ds-lav:#C3B4F2;--ds-lav-ink:#6E58B8}
+
+/* 터치 영역 — 모든 상호작용 요소 (표 내부 등 조밀 컨텍스트는 유지) */
+button:not([disabled]){touch-action:manipulation}
+input,select,textarea{font-size:16px;min-height:44px}
+textarea{min-height:104px;line-height:1.7}
+a[role="button"],label[role="button"]{min-height:44px}
+
+/* 상태 · 포커스 */
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--ds-lav);outline-offset:2px}
+input:focus:not(:focus-visible),select:focus:not(:focus-visible){outline:none}
+button{transition:filter .22s cubic-bezier(.25,.6,.25,1),transform .22s cubic-bezier(.25,.6,.25,1)}
+button:active:not(:disabled){filter:brightness(.94)}
+
+/* 타이포 리듬 (폰트 패밀리 변경 없음) */
+h1,h2,h3{letter-spacing:-.015em}
+p,li{word-break:keep-all}
+
+/* 모션 배려 */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+/* 모바일 가로 스크롤 방지 */
+html,body{overflow-x:clip}

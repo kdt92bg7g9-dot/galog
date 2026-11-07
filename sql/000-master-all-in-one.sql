@@ -3070,7 +3070,7 @@ begin
     perform public.hard_delete_auth_user(auth.uid());
 end $$;
 
-create or replace view moapet.vax_due as
+create or replace view moapet.vax_due with (security_invoker = true) as
 select v.id, v.pet_id, v.name, v.vaccinated_on, v.next_due,
        (v.next_due - current_date) as days_left
 from moapet.vaccinations v

@@ -3512,6 +3512,24 @@ function weightMini() {
     </div></div>`;
 }
 
+async function pullSharedFlow() {
+  if (!Auth.cloud) { toast('함께 쓰기는 계정 연결 후 사용할 수 있습니다'); return false; }
+  try {
+    const os = await Auth.ownerState();
+    const p = os && os.payload;
+    if (!p) { toast('공유 기록 조회에 실패했습니다. 잠시 후 함께 관리 화면에서 다시 시도해 주세요'); return false; }
+    const pets = (p.pets && p.pets.length ? p.pets : (p.pet ? [p.pet] : []));
+    const hasPet = pets.some(x => x && String((x && x.name) || '').trim());
+    if (!hasPet) { toast('연결은 완료되었지만 상대 계정에 아직 등록된 반려동물이 없습니다'); return false; }
+    if (S.pet && String(S.pet.name || '').trim()) { toast('내 반려동물 기록이 있어 상대 기록을 자동으로 합치지 않았습니다'); return false; }
+    const next = mergeShared(S, p);
+    next.accountId = S.accountId; next.user = S.user; next.invite = S.invite; next.members = S.members;
+    next.onboarded = true; next.lastSavedAt = Date.now();
+    S = next; ensureState(); save(); render();
+    return true;
+  } catch (err) { toast(humanError((err && err.message) || '공유 기록을 불러오지 못했습니다')); return false; }
+}
+
 function shareMini() {
   const m = S.members || [];
   return `<div class="card">
@@ -3522,6 +3540,7 @@ function shareMini() {
         <div class="tiny" style="color:var(--ink-3);line-height:1.4">${m.length ? esc(m.map(x => x.name).join(', ')) + '님과 공유 중' : '아직 초대한 보호자가 없습니다'}</div>
       </div>
       <button class="btn btn-line btn-sm btn-block" style="margin-top:10px" data-act="route" data-v="share">${m.length ? '공유 관리' : '초대 코드 보기'}</button>
+      <button class="btn btn-line btn-sm btn-block" style="margin-top:8px" data-act="pull-shared">연결된 기록 다시 불러오기</button>
     </div></div>`;
 }
 
@@ -4052,21 +4071,15 @@ document.addEventListener('click', (e) => {
         S.members.push({ id: uid(), name: nm, role: '공동 보호자', code, avatar: nm.slice(0, 1), joined: new Date().toISOString().slice(0, 10) });
         save(); render();
         toast(nm + '님과 연결되었습니다');
-        if (!S.pet || !String(S.pet.name || '').trim()) {
-          if (Auth.ownerState) Auth.ownerState().then(os => {
-            const p = os && os.payload;
-            if (!(p && p.pet && String(p.pet.name || '').trim())) return;
-            const next = mergeShared(S, p);
-            next.accountId = S.accountId; next.user = S.user; next.invite = S.invite; next.members = S.members;
-            next.onboarded = true; next.lastSavedAt = Date.now();
-            S = next; ensureState(); save(); render();
-            toast('연결된 보호자의 반려동물 기록을 불러왔습니다');
-          }).catch(() => {});
-        }
+        pullSharedFlow().then(function (ok) { if (ok) toast('연결된 보호자의 반려동물 기록을 불러왔습니다'); });
       }).catch(err => {
         toast(humanError(err.message));
         if (btn) { btn.disabled = false; btn.textContent = '연결'; }
       });
+      break;
+    }
+    case 'pull-shared': {
+      pullSharedFlow().then(function (ok) { if (ok) toast('연결된 보호자의 반려동물 기록을 불러왔습니다'); });
       break;
     }
     case 'unlink-member': {

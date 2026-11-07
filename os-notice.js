@@ -1,7 +1,9 @@
-/* DATASMITH 홈 공지 (v2.16.0) — 본문 마크다운 렌더링(md-lite.js)
+/* DATASMITH 홈 공지 (v2.29.0) — 본문 마크다운 렌더링(md-lite.js)
    · 최신 활성 공지 1건을 홈 화면 상단 카드로 표시 (announcements, RLS: 익명 활성 읽기 허용)
    · [숨기기] = 이번 화면에서만 닫음(메모리 상태) → 새로고침하면 다시 표시
-   · [7일 동안 숨기기] = 공지 ID별 localStorage 만료 시각 저장, 7일 경과 후 자동 재표시
+   · [7일 동안 숨기기] = 사용자별 · 공지 ID별 독립 저장, 7일 경과 후 자동 재표시
+       - 로그인 상태: Supabase notice_dismissals 테이블 저장 → 기기 간 동기화, 재로그인 후에도 유지
+       - 비로그인/실패: 기기별 localStorage 폴백(사용자 스코프 키) — 오류와 무관하게 동작
    · 공지가 수정/신규 게시되면 announcement id가 달라져 숨김과 무관하게 정상 표시 */
 (function () {
   "use strict";
@@ -11,14 +13,35 @@
   var box = null, sessionClosed = false;
 
   function client() { try { return window.supabase && window.supabase.createClient(SB_URL, SB_KEY); } catch (e) { return null; } }
-  function store() { try { return JSON.parse(localStorage.getItem(HKEY) || 'null'); } catch (e) { return null; } }
-  function hideFor7(id) {
-    try { localStorage.setItem(HKEY, JSON.stringify({ id: id, hiddenUntil: new Date(Date.now() + 7 * 864e5).toISOString() })); } catch (e) {}
-  }
+  function uidKey(uid) { return HKEY + '.' + (uid || 'anon'); }
+  function localGet(uid) { try { return JSON.parse(localStorage.getItem(uidKey(uid)) || 'null') || {}; } catch (e) { return {}; } }
+  function localSet(uid, map) { try { localStorage.setItem(uidKey(uid), JSON.stringify(map)); } catch (e) {} }
+  function localDropLegacy() { try { localStorage.removeItem(HKEY); } catch (e) {} }
+  function stillHidden(untilIso) { return !!(untilIso && new Date(untilIso) > new Date()); }
   function fmtD(x) { try { return x ? new Date(x).toLocaleDateString('ko-KR') : ''; } catch (e) { return ''; } }
 
-    var CSS = ''
-    + '.livera-notice{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 72px);transform:translate(-50%,-10px);z-index:60;width:min(560px,calc(100vw - 28px));box-sizing:border-box;display:flex;flex-direction:column;max-height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 88px);max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 88px);background:#121214;border:1px solid rgba(244,243,239,.16);border-left:3px solid #F4F3EF;box-shadow:0 18px 48px rgba(0,0,0,.55);padding:18px 18px 14px;opacity:0;transition:opacity .28s ease,transform .28s ease;color:#F4F3EF;font-family:\'Pretendard Variable\',Pretendard,\'Apple SD Gothic Neo\',\'Malgun Gothic\',system-ui,sans-serif}'
+  /* ----- 클라우드 동기화 (기기 간) ----- */
+  async function cloudLoad(uid) {
+    var sb = client(); if (!uid || !sb) return null;
+    try {
+      var r = await sb.from('notice_dismissals').select('notice_id,hidden_until').eq('user_id', uid);
+      if (r && r.error) return null;
+      var map = {};
+      ((r && r.data) || []).forEach(function (x) { map[x.notice_id] = x.hidden_until; });
+      return map;
+    } catch (e) { return null; }
+  }
+  async function cloudSave(uid, id, untilIso) {
+    var sb = client(); if (!uid || !sb) return false;
+    try {
+      var r = await sb.from('notice_dismissals')
+        .upsert({ user_id: uid, notice_id: id, hidden_until: untilIso }, { on_conflict: 'user_id,notice_id' });
+      return !(r && r.error);
+    } catch (e) { return false; }
+  }
+
+  var CSS = ''
+    + '.livera-notice{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 72px);transform:translate(-50%,-10px);z-index:60;width:min(560px,calc(100vw - 28px));box-sizing:border-box;display:flex;flex-direction:column;max-height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 88px);max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 88px);background:#121214;border:1px solid rgba(244,243,239,.16);border-left:3px solid #C3B4F2;box-shadow:0 18px 48px rgba(0,0,0,.55);padding:18px 18px 14px;border-radius:16px;opacity:0;transition:opacity .28s ease,transform .28s ease;color:#F4F3EF;font-family:\'Pretendard Variable\',Pretendard,\'Apple SD Gothic Neo\',\'Malgun Gothic\',system-ui,sans-serif}'
     + '.livera-notice.in{opacity:1;transform:translate(-50%,0)}'
     + '.livera-notice.out{opacity:0;transform:translate(-50%,-10px)}'
     + '.livera-notice .nk{display:flex;flex-shrink:0;align-items:center;gap:7px;font-size:10px;letter-spacing:.28em;color:#8E8D8A;text-transform:uppercase}'
@@ -36,8 +59,9 @@
     + '.livera-notice .nm hr{border:0;border-top:1px solid rgba(244,243,239,.16);margin:10px 0}'
     + '.livera-notice .nd{flex-shrink:0;font-size:10.5px;color:#8E8D8A;margin-top:10px;letter-spacing:.06em}'
     + '.livera-notice .nb{display:flex;flex-shrink:0;gap:8px;margin-top:14px;flex-wrap:wrap}'
-    + '.livera-notice button{font:inherit;font-size:12px;font-weight:600;letter-spacing:.06em;min-height:44px;padding:8px 14px;cursor:pointer;flex:1 1 auto;white-space:normal;word-break:keep-all}'
-    + '.livera-notice .b7{background:#F4F3EF;color:#0A0A0B;border:1px solid #F4F3EF}'
+    + '.livera-notice button{font:inherit;font-size:12px;font-weight:600;letter-spacing:.06em;min-height:44px;padding:8px 14px;cursor:pointer;flex:1 1 auto;white-space:normal;word-break:keep-all;border-radius:12px;transition:filter .22s ease,transform .22s ease}'
+    + '.livera-notice button:active{transform:scale(.98)}'
+    + '.livera-notice .b7{background:#C3B4F2;color:#0A0A0B;border:1px solid #C3B4F2}'
     + '.livera-notice .b1{background:transparent;color:#F4F3EF;border:1px solid rgba(244,243,239,.16)}'
     + '@media (max-width:420px){.livera-notice{width:calc(100vw - 24px);padding:16px 14px 12px}.livera-notice button{flex:1 1 100%}}';
 
@@ -46,7 +70,7 @@
     if (box) { var b = box; b.classList.add('out'); setTimeout(function () { b.remove(); }, 300); box = null; }
   }
 
-  function show(n) {
+  function show(n, uid) {
     if (!document.getElementById('livera-notice-style')) {
       var st = document.createElement('style'); st.id = 'livera-notice-style'; st.textContent = CSS; document.head.appendChild(st);
     }
@@ -63,22 +87,40 @@
     if (window.datasmithMd) nmEl.innerHTML = window.datasmithMd(n.message || '');
     else { nmEl.textContent = n.message || ''; nmEl.style.whiteSpace = 'pre-wrap'; }
     box.querySelector('.nd').textContent = fmtD(n.published_at) ? '게시 ' + fmtD(n.published_at) : '';
-    box.querySelector('.b7').onclick = function () { hideFor7(n.id); dismiss(); };
+    box.querySelector('.b7').onclick = function () {
+      var untilIso = new Date(Date.now() + 7 * 864e5).toISOString();
+      /* 기기 저장은 항상 (폴백 보장), 클라우드 저장은 로그인 시 시도 — 실패해도 조용히 폴백 */
+      var map = localGet(uid); map[String(n.id)] = untilIso; localSet(uid, map);
+      if (uid) cloudSave(uid, String(n.id), untilIso);
+      dismiss();
+    };
     box.querySelector('.b1').onclick = dismiss;
     document.body.appendChild(box);
     requestAnimationFrame(function () { requestAnimationFrame(function () { if (box) box.classList.add('in'); }); });
   }
 
+  async function currentUser() {
+    var sb = client(); if (!sb) return null;
+    try { var r = await sb.auth.getUser(); return (r && r.data && r.data.user) ? r.data.user.id : null; }
+    catch (e) { return null; }
+  }
+
   async function boot() {
     var sb = client(); if (!sb) return;
+    var uid = await currentUser();
     var r = await sb.from('announcements').select('id,title,message,published_at')
       .eq('is_active', true).order('published_at', { ascending: false }).limit(1);
     var n = r && r.data && r.data[0];
     if (!n || sessionClosed) return;
-    var h = store();
-    if (h && h.id === n.id && h.hiddenUntil && new Date(h.hiddenUntil) > new Date()) return;   // 7일 미경과
-    if (h && (!h.hiddenUntil || new Date(h.hiddenUntil) <= new Date())) { try { localStorage.removeItem(HKEY); } catch (e) {} }
-    show(n);
+    localDropLegacy();
+    /* 기기 저장 + 클라우드 저장을 합쳐 판정 — 어느 쪽에 7일 숨김이 살아 있어도 숨김 유지 */
+    var merged = localGet(uid);
+    if (uid) {
+      var cloud = await cloudLoad(uid);
+      if (cloud) for (var k in cloud) { if (!(merged[k] && String(merged[k]) > String(cloud[k]))) merged[k] = cloud[k]; }
+    }
+    if (stillHidden(merged[String(n.id)])) return;   // 7일 미경과 — 새로고침·재로그인·다른 기기 모두 유지
+    show(n, uid);
   }
 
   setTimeout(boot, 900);   // 인증 오버레이 정리 이후 자연스럽게 등장
