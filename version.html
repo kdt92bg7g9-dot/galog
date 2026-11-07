@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DATASMITH 버전 관리</title>
+<meta name="description" content="DATASMITH의 현재 버전과 업데이트(릴리스) 내역입니다.">
+<meta name="robots" content="index, follow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;600;700;800&family=IBM+Plex+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#FBFBF9;--ink:#1A1A1D;--mid:#6B6B6E;--hair:#E4E3DF;--dark:#0A0A0B}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-size:15px;line-height:1.9;-webkit-font-smoothing:antialiased}
+.top{border-bottom:1px solid var(--hair);padding:20px 32px;display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.top .bm{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-weight:800;font-size:18px;letter-spacing:.16em;color:var(--dark);text-decoration:none}
+.top .links a{font-size:12px;color:var(--mid);text-decoration:none;margin-left:20px}
+.top .links a:hover{color:var(--dark);text-decoration:underline;text-underline-offset:3px}
+.doc{max-width:760px;margin:0 auto;padding:56px 28px 80px}
+.kicker{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--mid);font-weight:600}
+h1{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-size:30px;font-weight:700;letter-spacing:-.01em;margin:14px 0 8px;line-height:1.35}
+.meta-line{font-size:12.5px;color:var(--mid);line-height:1.9}
+.meta-line b{color:var(--ink);font-weight:600}
+.scope{border-left:2px solid var(--ink);padding:2px 0 2px 16px;margin:26px 0 8px;font-size:13.5px;color:var(--mid)}
+h2{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-size:19px;font-weight:700;margin:52px 0 14px;letter-spacing:-.01em}
+h2 .no{display:inline-block;font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-size:11px;font-weight:500;letter-spacing:.18em;color:var(--mid);margin-right:10px;transform:translateY(-2px)}
+h3{font-size:14.5px;font-weight:600;margin:24px 0 8px}
+p{margin:10px 0}
+ul{margin:10px 0 10px 20px}
+li{margin:6px 0}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13.5px;line-height:1.8}
+th,td{border:1px solid var(--hair);padding:10px 12px;text-align:left;vertical-align:top}
+th{background:#F4F3EF;font-weight:600;font-size:12.5px}
+.small{font-size:12.5px;color:var(--mid)}
+.notice{border:1px solid var(--hair);background:#F4F3EF;padding:14px 16px;font-size:13px;line-height:1.9;margin:16px 0}
+.foot{border-top:1px solid var(--hair);margin-top:64px;padding:22px 32px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mid)}
+.foot a{color:var(--mid)}
+strong{font-weight:600}
+@media (max-width:640px){.top{padding:16px 20px}.doc{padding:40px 20px 64px}h1{font-size:25px}h2{margin-top:44px}}
+.ver-now{display:inline-block;margin-top:16px;border:1px solid var(--hair);background:#F4F3EF;padding:10px 16px;font-size:14px}.ver-now b{font-size:20px;letter-spacing:.02em;margin-left:6px}.rel{border-top:1px solid var(--hair);padding:26px 0 6px}.rel h2{margin:0 0 4px;font-size:17px}.rel .tag{display:inline-block;font-size:10.5px;letter-spacing:.14em;background:var(--dark);color:#fff;padding:1px 8px;margin-left:8px;vertical-align:middle}.rel ul{margin:10px 0 10px 20px}.rel li{font-size:13.5px;line-height:1.8}.rel,.rel *{overflow-wrap:anywhere;word-break:keep-all;max-width:100%}.rel pre{white-space:pre-wrap}.rel code{white-space:normal}
+</style>
+
+<style id="livera-docfix">
+@media (max-width:640px){
+  .doc table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .doc th,.doc td{word-break:keep-all;overflow-wrap:anywhere;white-space:normal}
+}
+</style>
+<!-- livera-fav -->
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0A0A0B">
+<meta name="application-name" content="DATASMITH">
+<meta name="apple-mobile-web-app-title" content="DATASMITH">
+</head>
+<body>
+<header class="top">
+  <a class="bm" href="/">DATASMITH</a>
+  <nav class="links"><a href="/policies/privacy.html">개인정보 처리방침</a><a href="/policies/terms.html">이용약관</a><a href="/version.html" aria-current="page" style="color:var(--dark)">버전 관리</a></nav>
+</header>
+
+<main class="doc">
+  <p class="kicker">Version History</p>
+  <h1>DATASMITH 버전 관리</h1>
+  <p class="meta-line">DATASMITH 홈과 Asset · Pet · CV 서비스는 하나의 버전으로 함께 관리됩니다.</p>
+  <div class="ver-now">현재 버전 <b id="cur">-</b></div>
+  <div id="list"><p class="small" style="margin-top:28px">업데이트 내역을 불러오는 중…</p></div>
+</main>
+
+<footer class="foot">
+  <span>© DATASMITH</span>
+  <span><a href="/">DATASMITH 홈</a> · <a href="/policies/privacy.html">개인정보 처리방침</a> · <a href="/policies/terms.html">이용약관</a></span>
+</footer>
+<script src="/datasmith-version.js" defer></script>
+<script src="/md-lite.js" defer></script>
+<script>
+window.addEventListener('load', function () {
+  var cur = document.getElementById('cur');
+  cur.textContent = 'v' + (window.DATASMITH_VERSION || '');
+  var list = document.getElementById('list');
+  fetch('/CHANGELOG.md?_=' + (window.DATASMITH_VERSION || ''), { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (txt) {
+    var parts = txt.split(/^## /m).slice(1, 41), html = '';
+    parts.forEach(function (p, i) {
+      var lines = p.split('\n'), title = lines.shift();
+      var body = lines.filter(function (l) { return !/SQL/.test(l); }).join('\n').trim();
+      html += '<section class="rel"><h2>' + window.datasmithMd('**' + title + '**').replace(/<\/?p>/g, '') + (i === 0 ? '<span class="tag">LATEST</span>' : '') + '</h2>' + window.datasmithMd(body) + '</section>';
+    });
+    list.innerHTML = html || '<p class="small">표시할 내역이 없습니다.</p>';
+  }).catch(function () { list.innerHTML = '<p class="small" style="margin-top:28px">업데이트 내역을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>'; });
+});
+</script>
+</body>
+</html>

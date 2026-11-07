@@ -4,3 +4,15 @@
 .rail{background:#FFFFFF;box-shadow:none}
 body.pet-drawer-open .rail{box-shadow:0 0 40px rgba(15,74,63,.22)}
 .main{padding-bottom:32px}
+
+/* v2.34.5: 프로필 선택 팝업 — 안쪽 여백·좌우 전폭·카드 정렬 (모달 내부 여백 토큰 사용) */
+#modalIn .pp{width:100%;max-width:none;margin:0;box-sizing:border-box;padding:var(--mx-modal-pad-y,20px) var(--mx-modal-pad-x,22px) calc(var(--mx-modal-pad-y,20px) + env(safe-area-inset-bottom,0px))}
+#modalIn .pp-head{margin-bottom:16px}
+#modalIn .pp-head .eyebrow{margin-bottom:2px}
+#modalIn .pp-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px;justify-content:stretch}
+#modalIn .pp-card{flex:none!important;width:auto!important;min-width:0;min-height:156px;padding:22px 10px 16px;justify-content:center;border-radius:14px;overflow:hidden}
+#modalIn .pp-card .pp-nm,#modalIn .pp-card .pp-mt{max-width:100%;word-break:keep-all;overflow-wrap:anywhere}
+#modalIn .pp-card.add{min-height:156px}
+#modalIn .pp-foot{justify-content:stretch}
+#modalIn .pp-foot .btn{width:100%}
+@media (max-width:520px){#modalIn .pp-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}

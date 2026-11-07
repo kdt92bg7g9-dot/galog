@@ -30,7 +30,7 @@
     var st = document.createElement('style');
     st.textContent =
       '.lvp-wrap{position:fixed;left:0;right:0;bottom:0;z-index:2147483000;display:flex;justify-content:center;' +
-      'padding:0 16px calc(16px + env(safe-area-inset-bottom));pointer-events:none;' +
+      'padding:0 16px calc(76px + env(safe-area-inset-bottom));pointer-events:none;' +
       'font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Segoe UI",Roboto,sans-serif}' +
       '.lvp-card{pointer-events:auto;width:100%;max-width:420px;background:#FFFFFF;color:#101917;border:1px solid #DEE3DC;' +
       'border-radius:14px;box-shadow:0 8px 40px -12px rgba(16,25,23,.35);padding:16px 18px;box-sizing:border-box;' +
@@ -38,19 +38,19 @@
       '.lvp-t{font-size:14px;font-weight:700;line-height:1.5;margin:0}' +
       '.lvp-d{font-size:12.5px;color:#3B4744;line-height:1.65;margin:6px 0 0;word-break:keep-all}' +
       '.lvp-row{display:flex;gap:8px;margin-top:12px}' +
-      '.lvp-btn{flex:1;height:38px;border-radius:9px;border:1px solid #DEE3DC;background:#FFFFFF;color:#101917;' +
+      '.lvp-btn{flex:1;height:42px;min-width:0;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;padding:0 10px;margin:0;width:auto;letter-spacing:0;text-transform:none;border-radius:9px;border:1px solid #DEE3DC;background:#FFFFFF;color:#101917;' +
       'font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}' +
       '.lvp-btn:hover{border-color:#C7D0C8}' +
       '.lvp-btn.pri{background:#0F4A3F;border-color:#0F4A3F;color:#FFFFFF}' +
       '.lvp-btn.pri:hover{background:#17604F}' +
-      '@media (min-width:900px){.lvp-wrap{justify-content:flex-end;padding:0 24px 24px calc(16px + env(safe-area-inset-bottom))}.lvp-card{max-width:360px}}';
+      '@media (min-width:900px){.lvp-wrap{justify-content:flex-end;padding:0 24px 24px 16px}.lvp-card{max-width:360px}}';
     document.head.appendChild(st);
     var wrap = document.createElement('div');
     wrap.className = 'lvp-wrap';
     wrap.setAttribute('role', 'dialog');
     wrap.setAttribute('aria-label', '설치 · 즐겨찾기 안내');
     wrap.innerHTML = '<div class="lvp-card">' + cardHTML + '<div class="lvp-row">' + btn + '</div></div>';
-    document.body.appendChild(wrap);
+    (document.documentElement).appendChild(wrap);
     state.wrap = wrap;
     requestAnimationFrame(function () {
       var c = wrap.querySelector('.lvp-card');

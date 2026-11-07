@@ -77,3 +77,7 @@ html,body{max-width:100%;overflow-x:hidden}
 .codetable td[data-label=""]::before,.codetable td:not([data-label])::before{content:none}
 .codetable td .btn,.codetable td .iconbtn{flex:none}
 .panel{overflow-x:visible}
+
+/* v2.34.7: 페이지 헤더 액션 버튼은 같은 크기(높이·폭 균등) */
+.page-head .actions .btn,.pagehead .actions .btn{height:40px;flex:1 1 0;min-width:0;white-space:nowrap}
+@media (min-width:641px){.page-head .actions .btn,.pagehead .actions .btn{flex:0 0 auto;padding:0 18px}}

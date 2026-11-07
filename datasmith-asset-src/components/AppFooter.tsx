@@ -47,6 +47,11 @@ export default function AppFooter() {
           </Link>
         </li>
         <li>
+          <Link href="https://datasmith.co.kr/version.html" className="underline underline-offset-2">
+            버전 관리
+          </Link>
+        </li>
+        <li>
           <a href={MAILTO} className="underline underline-offset-2">
             관리자에게 문의
           </a>

@@ -58,3 +58,33 @@ body.cv-drawer-open::after{content:'';position:fixed;inset:0;z-index:var(--ds-ov
 .rail,.admin .side{justify-content:flex-start!important;gap:0!important}
 .rail__foot,.rail-foot,.admin .side__meta{margin-top:auto!important}
 .rail .brand{display:none!important}
+
+/* ═══ v2.34.5: Drawer 메뉴 디자인 통일 (Asset 규격 기준) ═══
+   · 바탕 흰색 · 항목 높이 44px+ · 둥근 10px · 좌우 12px · 활성 = 서비스 색 연한 배경 + 굵은 글씨
+   · 섹션 라벨 10px 대문자 · 구분선 1px · CV 의 왼쪽 보라 막대·종이색 바탕·번호 줄바꿈 제거 */
+.rail,.admin .side{--ds-acc-tint:rgba(15,23,42,.07);background:#fff!important;padding-left:12px!important;padding-right:12px!important}
+.rail{--ds-acc-tint:rgba(15,74,63,.09)}
+.admin .side,.docwrap .rail{--ds-acc-tint:rgba(107,91,181,.11)}
+.nav,.rail__nav,.admin .side__nav{display:flex!important;flex-direction:column!important;gap:2px!important;margin:0!important;border:0!important;padding:0!important}
+.nav-label,.rail__nav::before,.admin .side__nav::before{
+  display:block;font-family:inherit!important;font-size:10px!important;font-weight:700;letter-spacing:.08em!important;text-transform:uppercase;
+  color:#98A1B0!important;padding:14px 12px 4px!important;margin:0}
+.rail__nav::before{content:'MENU'}.admin .side__nav::before{content:'EDITOR'}
+.nav-item,.rail__nav a,.admin .side__nav button{
+  display:flex!important;align-items:center!important;gap:12px!important;width:100%;box-sizing:border-box;min-height:44px;
+  padding:0 12px!important;border:0!important;border-radius:10px!important;background:none;box-shadow:none!important;
+  font:inherit;font-size:14px!important;font-weight:500!important;color:#475569!important;text-align:left;text-decoration:none;cursor:pointer;
+  transition:background .15s,color .15s}
+.nav-item:hover,.rail__nav a:hover,.admin .side__nav button:hover{background:rgba(15,23,42,.05)!important;padding-left:12px!important;color:#0f172a!important}
+.nav-item.on,.rail__nav a.is-on,.admin .side__nav button.is-on{background:var(--ds-acc-tint)!important;color:#0f172a!important;font-weight:700!important;box-shadow:none!important}
+.nav-item .dot{width:6px;height:6px;flex:0 0 20px;background:transparent!important;opacity:1!important;position:relative}
+.nav-item .dot::before{content:'';position:absolute;left:7px;top:0;width:6px;height:6px;border-radius:50%;background:#94A3B8}
+.nav-item.on .dot::before{background:#0F4A3F}
+.nav-item .cnt{margin-left:auto;font-family:inherit!important;font-size:12px!important;color:#94A3B8!important}
+.rail__nav a i,.admin .side__nav button i{flex:0 0 20px;width:20px;padding:0!important;font-size:10.5px!important;color:#94A3B8!important;text-align:left}
+.rail__nav a.is-on i,.admin .side__nav button.is-on i{color:#6B5BB5!important}
+/* 서비스 전환 블록도 동일 규격 */
+#ds-svc{border-bottom:1px solid #E5E8EE!important;margin-bottom:6px!important}
+#ds-svc .t{padding:2px 12px 4px!important}
+#ds-svc a,#ds-svc button{padding:0 12px!important;border-radius:10px!important;gap:12px!important;min-height:48px!important}
+#ds-svc .on{background:rgba(15,23,42,.07)!important}

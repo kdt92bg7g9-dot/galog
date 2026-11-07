@@ -60,9 +60,29 @@
   function svcOn(s) { return pref(s, '*', '*').in_app_enabled !== false; }
   function catOn(s, c) { return pref(s, c, '*').in_app_enabled !== false; }
 
+  function injectCss() {
+    if (document.getElementById('np-css')) return;
+    var st = document.createElement('style'); st.id = 'np-css';
+    st.textContent = '#notif-prefs-root input[type=checkbox]{width:20px!important;height:20px!important;min-height:0!important;padding:0!important;margin:0!important;flex:0 0 auto;accent-color:#F4F3EF;border-radius:4px;cursor:pointer}'
+      + '#notif-prefs-root label{white-space:nowrap;word-break:keep-all;min-height:32px}'
+      + '#notif-prefs-root details>summary{list-style:none;display:flex;align-items:center;min-height:36px}'
+      + '#notif-prefs-root details>summary::-webkit-details-marker{display:none}'
+      + '#notif-prefs-root .np-evt{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:8px 0;border-top:1px dashed rgba(244,243,239,.08)}'
+      + '#notif-prefs-root .np-evt>span.np-lbl{flex:1 1 100%;min-width:0;word-break:keep-all;line-height:1.4}'
+      + '#notif-prefs-root .np-evt>label{flex:0 0 auto;gap:6px!important;font-size:12px!important}'
+      + '@media(min-width:640px){#notif-prefs-root .np-evt>span.np-lbl{flex:1 1 0}}'
+      + '@media(max-width:480px){#notif-prefs-root section{padding:16px 14px!important}#notif-prefs-root details{margin-left:4px!important}#notif-prefs-root details>div{margin-left:4px!important}}';
+    document.head.appendChild(st);
+  }
+  function b64u(b) {
+    var p = '='.repeat((4 - b.length % 4) % 4), r = atob((b + p).replace(/-/g, '+').replace(/_/g, '/')), o = new Uint8Array(r.length);
+    for (var i = 0; i < r.length; i++) o[i] = r.charCodeAt(i);
+    return o;
+  }
   function render() {
     var svcs = [], seen = {};
     catalog.forEach(function (e) { if (!seen[e.service]) { seen[e.service] = 1; svcs.push(e.service); } });
+    injectCss();
     var h = '<section style="border:1px solid rgba(244,243,239,.16);border-radius:14px;background:#121214;color:#F4F3EF;padding:20px;margin:18px 0;font-family:\'Pretendard Variable\',Pretendard,system-ui,sans-serif">'
       + '<h2 style="margin:0 0 4px;font-size:15px;letter-spacing:-.01em">알림 받기 설정</h2>'
       + '<p style="margin:0 0 12px;font-size:12px;color:#8E8D8A">받고 싶은 활동만 선택하세요. 설정은 계정에 저장되어 모든 기기에서 유지됩니다. 변경 즉시 저장됩니다. <span id="np-status" style="margin-left:6px"></span></p>'
@@ -86,8 +106,8 @@
         catalog.forEach(function (e) {
           if (e.service !== s || e.category !== c) return;
           var p = pref(s, c, e.event_key);
-          h += '<div style="display:flex;align-items:center;gap:10px;padding:4px 0;font-size:12px;color:' + (con ? '#F4F3EF' : '#5f5e5c') + '">'
-            + '<span style="flex:1;min-width:0">' + e.label + '</span>'
+          h += '<div class="np-evt" style="font-size:12px;color:' + (con ? '#F4F3EF' : '#5f5e5c') + '">'
+            + '<span class="np-lbl">' + e.label + '</span>'
             + ['in_app_enabled', 'push_enabled', 'email_enabled'].map(function (ch) {
                 return '<label style="display:inline-flex;align-items:center;gap:3px;font-size:11px;color:#8E8D8A;cursor:' + (con ? 'pointer' : 'not-allowed') + '">'
                   + '<input type="checkbox" data-svc="' + s + '" data-cat="' + c + '" data-evt="' + e.event_key + '" data-ch="' + ch + '"' + (p[ch] ? ' checked' : '') + (con ? '' : ' disabled') + '> ' + CH_NAME[ch] + '</label>';
@@ -116,11 +136,14 @@
       var perm = await Notification.requestPermission();
       if (perm !== 'granted') { alert('푸시 권한이 거부되었습니다. 서비스 내 알림은 계속 동작합니다.'); return; }
       try {
-        var reg = await navigator.serviceWorker.register('/sw.js');
-        var sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: VAPID_PUBLIC });
+        setStatus('푸시 구독 중…');
+        await navigator.serviceWorker.register('/sw.js');
+        var reg = await navigator.serviceWorker.ready;
+        var sub = await reg.pushManager.getSubscription();
+        if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID_PUBLIC) });
         var j = sub.toJSON();
         var r = await sb.from('livera_push_subs').upsert({ user_id: uid, endpoint: sub.endpoint, p256dh: j.keys && j.keys.p256dh, auth_key: j.keys && j.keys.auth });
-        if (r.error) { setStatus('푸시 구독 저장 실패 — ' + r.message, true); return; }
+        if (r.error) { setStatus('푸시 구독 저장 실패 — ' + r.error.message, true); return; }
         setStatus('푸시 구독 완료');
         alert('브라우저 푸시가 켜졌습니다. 이벤트별 "푸시"를 선택한 알림이 이 브라우저로 전송됩니다.');
       } catch (e) { setStatus('푸시 구독 실패 — ' + e.message, true); }

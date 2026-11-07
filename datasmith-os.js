@@ -147,9 +147,10 @@
     // 권한 판정이 없거나 실패했으면 서버에 다시 확인 — 클릭이 조용히 죽는 일이 없게 한다
     sb.rpc('has_service_access', { p_service: key }).then(function (r) {
       launch._busy = false;
+      if (r && r.error) { proceed(); return; }   // 네트워크·서버 오류는 '권한 없음'이 아님 — 서비스 화면의 권한 검사가 재시도·안내를 담당
       access[key] = (r && r.data) === true;
       if (access[key] === true) proceed(); else denied();
-    }).catch(function () { launch._busy = false; denied(); });
+    }).catch(function () { launch._busy = false; proceed(); });
   }
 
   /* ---------- 렌더링 ---------- */
@@ -284,7 +285,7 @@
       if ((a.name + ' ' + a.ko + ' ' + a.desc).toLowerCase().indexOf(q) >= 0)
         out += '<button type="button" class="srow" data-app="' + a.key + '"><em>APP</em><b>' + esc(a.name) + ' — ' + esc(a.desc) + '</b><small style="color:var(--mid)">' + esc(appState(a.key).label) + '</small></button>';
     });
-    [['멤버십 관리', '/account.html'], ['개인정보 처리방침', '/policies/privacy.html'], ['이용약관', '/policies/terms.html']].forEach(function (p) {
+    [['멤버십 관리', '/account.html'], ['개인정보 처리방침', '/policies/privacy.html'], ['이용약관', '/policies/terms.html'], ['버전 관리', '/version.html']].forEach(function (p) {
       if (p[0].toLowerCase().indexOf(q) >= 0) out += '<button type="button" class="srow" data-href="' + p[1] + '"><em>PAGE</em><b>' + esc(p[0]) + '</b></button>';
     });
     notifs.forEach(function (n) {

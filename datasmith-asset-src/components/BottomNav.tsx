@@ -102,12 +102,12 @@ export default function BottomNav() {
     return base === '' ? pathname === '/' : pathname === base || pathname.startsWith(base + '/');
   };
   const itemClass = (active: boolean) =>
-    `flex min-h-[52px] items-center gap-[10px] px-4 ${
-      active ? 'bg-slate-100' : ''
+    `mx-3 flex min-h-[44px] items-center gap-3 rounded-[10px] px-3 ${
+      active ? 'bg-[rgba(30,64,120,.09)]' : 'hover:bg-slate-50'
     }`;
   const labelClass = (active: boolean) =>
-    `text-[12.5px] leading-none ${
-      active ? 'font-bold text-[#0C1E36]' : 'font-semibold text-slate-400'
+    `text-[14px] leading-none ${
+      active ? 'font-bold text-[#0f172a]' : 'font-medium text-slate-600'
     }`;
   const icon = (tab: Tab, active: boolean) => (
     <svg width="19" height="19" viewBox={tab.href === '/settings/' ? '0 0 24 24' : '0 0 20 20'} fill="none" aria-hidden>
@@ -148,7 +148,7 @@ export default function BottomNav() {
             알림 데이터·RPC(my_notifications·mark_notification_read·mark_all_notifications_read)·읽음 상태 로직은 그대로 유지됩니다. */}
 
         <div className="shrink-0 border-b border-slate-100 pb-2">
-          <p aria-hidden className="px-4 pb-[2px] pt-3">
+          <p aria-hidden className="px-6 pb-1 pt-[14px]">
             <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">서비스</span>
           </p>
           {SERVICES.map((svc) => {
@@ -157,7 +157,7 @@ export default function BottomNav() {
               <>
                 <span aria-hidden className="h-2 w-2 shrink-0 rounded-full" style={{ background: svc.color }} />
                 <span className="min-w-0">
-                  <span className={`block text-[13px] leading-tight ${current ? 'font-bold text-[#0C1E36]' : 'font-semibold text-slate-600'}`}>
+                  <span className={`block text-[14px] leading-tight ${current ? 'font-bold text-[#0f172a]' : 'font-medium text-slate-600'}`}>
                     {svc.name}
                   </span>
                   <span className="block text-[11px] leading-tight text-slate-400">{svc.desc}</span>
@@ -170,12 +170,12 @@ export default function BottomNav() {
                 type="button"
                 aria-current="page"
                 onClick={() => setDrawer(false)}
-                className="flex min-h-[48px] w-full items-center gap-[10px] bg-slate-100 px-4 text-left"
+                className="mx-3 flex min-h-[48px] w-[calc(100%-24px)] items-center gap-3 rounded-[10px] bg-slate-100 px-3 text-left"
               >
                 {inner}
               </button>
             ) : (
-              <a key={svc.key} href={svc.href} className="flex min-h-[48px] items-center gap-[10px] px-4">
+              <a key={svc.key} href={svc.href} className="mx-3 flex min-h-[48px] items-center gap-3 rounded-[10px] px-3 hover:bg-slate-50">
                 {inner}
               </a>
             );
@@ -185,7 +185,7 @@ export default function BottomNav() {
         <ul className="flex flex-1 flex-col overflow-y-auto py-1">
           {GROUPS.map((group) => (
             <Fragment key={group.label}>
-              <li aria-hidden className="px-4 pb-[2px] pt-3">
+              <li aria-hidden className="px-6 pb-1 pt-[14px]">
                 <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">{group.label}</span>
               </li>
               {group.items.map((tab) => {
@@ -205,7 +205,7 @@ export default function BottomNav() {
 
         {/* 맨 아래 고정: System — 설정 (실제 존재하는 데이터 관리·백업 기능 화면) */}
         <div className="shrink-0 border-t border-slate-100">
-          <p aria-hidden className="px-4 pb-[2px] pt-3">
+          <p aria-hidden className="px-6 pb-1 pt-[14px]">
             <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">System</span>
           </p>
           <Link

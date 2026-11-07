@@ -31,7 +31,7 @@
       + '<button type="button" class="dr-i" data-go="os-bell"><span>알림 센터</span></button>'
       + '<button type="button" class="dr-i" data-go="os-gear"><span>통합 설정</span></button>'
       + '<a href="/account.html"><span>내 계정 · 멤버십</span></a>'
-      + '<div class="dr-foot"><a href="/policies/privacy.html">개인정보 처리방침</a><a href="/policies/terms.html">이용약관</a></div>';
+      + '<div class="dr-foot"><a href="/policies/privacy.html">개인정보 처리방침</a><a href="/policies/terms.html">이용약관</a><a href="/version.html">버전 관리</a></div>';
     nav.innerHTML = h;
   }
   function init() {
