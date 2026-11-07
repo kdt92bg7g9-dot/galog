@@ -1288,6 +1288,9 @@ textarea.input,.input--area{
 .infsub__f>span{font-size:11px;color:var(--muted);line-height:1.2}
 .infsub__f--wide{grid-column:1/-1}
 .infsub__n{grid-column:1/-1;margin:2px 0 0;font-size:11.5px;line-height:1.5;color:var(--muted)}
+/* 학력 학위·졸업 여부 묶음 */
+.edubox{display:flex;flex-direction:column;gap:14px;padding:14px;border:1px solid var(--line-2);border-radius:6px;background:rgba(0,0,0,.02)}
+.edubox .field{margin:0}
 @media (max-width:640px){.infsub{grid-template-columns:repeat(2,minmax(0,1fr))}.infsub__f:first-child{grid-column:1/-1}}
 @media (max-width:640px){.infrow{grid-template-columns:minmax(0,1fr) auto;padding-bottom:12px;border-bottom:1px dashed var(--line-2)}.infrow>:nth-child(1){grid-column:1/-1}}
 </style>
@@ -1675,6 +1678,19 @@ const INFO_FIELDS = [
   { k: "custom", ko: "직접 입력", en: "Other", type: "text" }
 ];
 const infoDef = (k) => INFO_FIELDS.find((f) => f.k === k) || INFO_FIELDS[INFO_FIELDS.length - 1];
+/* 학력 항목의 학위·졸업 상태: 기존 「직책·역할」 칸에 「학사 · 졸업」처럼 저장(서버 구조 변경 없음) */
+const EDU_DEG = [["고등학교", "High school"], ["전문학사", "Associate degree"], ["학사", "Bachelor's"], ["석사", "Master's"], ["박사", "Ph.D."], ["석박사 통합", "Integrated M.S./Ph.D."]];
+const EDU_STA = [["졸업", "Graduated"], ["졸업 예정", "Expected graduation"], ["재학 중", "Enrolled"], ["휴학 중", "On leave"], ["수료", "Coursework completed"], ["중퇴", "Withdrawn"], ["편입", "Transferred"]];
+const isEduSec = (sec) => !!(sec && sec.kind !== "text" && /학력|education/i.test(String(sec.title || "")));
+const eduParse = (role) => {
+  const parts = String(role || "").split(/\s*·\s*/).filter(Boolean); let deg = "", sta = "", rest = [];
+  parts.forEach((t) => { if (!deg && EDU_DEG.some((x) => x[0] === t)) deg = t; else if (!sta && EDU_STA.some((x) => x[0] === t)) sta = t; else rest.push(t); });
+  return { deg: deg, sta: sta, rest: rest.join(" · ") };
+};
+const eduShow = (role, lang) => {
+  if (lang !== "en" || !role) return role || "";
+  return String(role).split(/\s*·\s*/).map((t) => { const m = EDU_DEG.concat(EDU_STA).find((x) => x[0] === t); return m ? m[1] : t; }).join(" · ");
+};
 const isInfoEntry = (l) => !!(l && l.kind === "info");
 const profLinks = (p) => ((p && p.links) || []).filter((l) => !isInfoEntry(l));
 const profInfo = (p) => (p && Array.isArray(p.info)) ? p.info : ((p && p.links) || []).filter(isInfoEntry).map((l) => ({ key: l.key || "custom", label: l.label || "", value: l.value || "", br: l.br || "", from: l.from || "", to: l.to || "" }));
@@ -2452,7 +2468,7 @@ function summaryHTML(secs){
     const items=(s.items||[]).filter(Boolean);
     const rows=items.map(function(it){
       const title=plainText(it.title);
-      const org=plainText([it.org,it.role].filter(Boolean).join(' · '));
+      const org=plainText([it.org,eduShow(it.role,LANG)].filter(Boolean).join(' · '));
       const period=it.period?plainText(fmtPeriod(it.period)):'';
       if(!title&&!org&&!period) return '';
       return '<div class="sum__row"><span class="sum__t">'+esc(title)+'</span><span class="sum__o">'+esc(org)+'</span><span class="sum__p">'+esc(period)+'</span></div>';
@@ -2474,7 +2490,7 @@ function renderSection(sec, i) {
         (it.image_url ? '<div class="card__media"><img src="' + esc(it.image_url) + '" alt="" loading="lazy" /></div>' : "") +
         (it.period ? '<p class="card__meta">' + esc(fmtPeriod(it.period)) + "</p>" : "") +
         (it.title ? "<h3>" + esc(it.title) + "</h3>" : "") +
-        (it.org ? '<p class="card__org">' + esc(it.org) + (it.role ? '<span class="role">' + esc(it.role) + "</span>" : "") + "</p>" : "") +
+        (it.org ? '<p class="card__org">' + esc(it.org) + (it.role ? '<span class="role">' + esc(eduShow(it.role, LANG)) + "</span>" : "") + "</p>" : "") +
         (it.description ? '<p class="card__desc">' + rich(it.description) + "</p>" : "") +
         hlList(it.highlights) +
         tagList(it.tags) + safeLink(it.link, it.link_label || T("링크 열기")) +
@@ -2489,7 +2505,7 @@ function renderSection(sec, i) {
         '<div class="tl__period">' + esc(fmtPeriod(it.period)) + "</div>" +
         '<div class="tl__body">' +
           (it.title ? "<h3>" + esc(it.title) + "</h3>" : "") +
-          (it.org ? '<p class="tl__org">' + esc(it.org) + (it.role ? '<span class="role">' + esc(it.role) + "</span>" : "") + "</p>" : "") +
+          (it.org ? '<p class="tl__org">' + esc(it.org) + (it.role ? '<span class="role">' + esc(eduShow(it.role, LANG)) + "</span>" : "") + "</p>" : "") +
           (it.description ? '<p class="tl__desc">' + rich(it.description) + "</p>" : "") +
           hlList(it.highlights) +
           tagList(it.tags) + safeLink(it.link, it.link_label || T("자세히 보기")) +
@@ -3352,11 +3368,19 @@ function itemModal(secId, itemId) {
         '<div class="field"><label for="it-org">회사 · 학교</label><input class="input" id="it-org" value="' + esc(it.org) + '" placeholder="예시: 주식회사 ○○○ · ○○대학교" /></div>' +
         '<div class="field"><label for="it-period">기간</label><input class="input" id="it-period" value="' + esc(it.period) + '" placeholder="2021.03 — 현재" /></div>' +
       "</div>" +
+      (isEduSec(sec) ? (function () {
+        const e = eduParse(it.role), opt = (list, cur, ph) => '<option value="">' + ph + "</option>" + list.map((x) => '<option value="' + esc(x[0]) + '"' + (x[0] === cur ? " selected" : "") + ">" + esc(x[0]) + "</option>").join("");
+        return '<div class="edubox"><div class="row row--2">' +
+          '<div class="field"><label for="it-deg">학위</label><select class="input" id="it-deg">' + opt(EDU_DEG, e.deg, "선택 안 함") + "</select></div>" +
+          '<div class="field"><label for="it-sta">졸업 여부</label><select class="input" id="it-sta">' + opt(EDU_STA, e.sta, "선택 안 함") + "</select></div></div>" +
+          '<div class="field"><label for="it-edux">직접 입력 (선택)</label><input class="input" id="it-edux" value="' + esc(e.rest) + '" maxlength="40" placeholder="예: 복수전공 · 편입 · 4.0/4.5" />' +
+          '<span class="hint">위 목록에 없는 표기는 여기에 적으세요. 이력서에는 「학사 · 졸업 · 직접 입력」 순서로 학교명 옆에 표시됩니다.</span></div></div>';
+      })() : "") +
       '<div class="field"><label for="it-desc">설명</label><textarea id="it-desc" rows="4" placeholder="무엇을 했고 어떤 결과를 냈는지">' + esc(it.description) + "</textarea>" +
         '<span class="hint"><code>**굵게**</code> · <code>__기울임__</code> · Ctrl+B / Ctrl+I · Shift+Enter 줄바꿈</span></div>' +
       '<div class="field"><label for="it-tags">태그 (쉼표로 구분)</label><input class="input" id="it-tags" value="' + esc(tags) + '" placeholder="디자인 시스템, 리서치" /></div>' +
       '<div class="row row--2">' +
-        '<div class="field"><label for="it-role">직책 · 역할 (선택)</label><input class="input" id="it-role" value="' + esc(it.role || "") + '" placeholder="리드 디자이너" /></div>' +
+        (isEduSec(sec) ? "" : '<div class="field"><label for="it-role">직책 · 역할 (선택)</label><input class="input" id="it-role" value="' + esc(it.role || "") + '" placeholder="리드 디자이너" /></div>') +
         '<div class="field"><label for="it-linklabel">링크 표시 이름 (선택)</label><input class="input" id="it-linklabel" value="' + esc(it.link_label || "") + '" placeholder="사례 보기" /></div>' +
       "</div>" +
       '<div class="field"><label for="it-hl">주요 성과 (한 줄에 하나씩)</label><textarea id="it-hl" rows="4" placeholder="결제 전환율 12% → 19%&#10;디자인 시스템 120개 컴포넌트 구축">' + esc((Array.isArray(it.highlights) ? it.highlights : String(it.highlights || "").split("\n")).join("\n")) + "</textarea>" +
@@ -3504,7 +3528,7 @@ async function submitItem(form) {
       if (!en.highlights.length) delete en.highlights;
       return en;
     })(),
-    role: g("it-role").trim(),
+    role: isEduSec(sec) ? [g("it-deg"), g("it-sta"), g("it-edux").trim()].filter(Boolean).join(" · ") : g("it-role").trim(),
     highlights: g("it-hl").split("\n").map((t) => t.trim()).filter(Boolean),
     image_url: admin.itemImage || ""
   };
