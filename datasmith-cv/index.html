@@ -1273,6 +1273,16 @@ textarea.input,.input--area{
   .ds-ps{height:12mm}
   #livera-cbar,#livera-cbar-sp,#ds-svc,#livera-freebn,#livera-toast,#livera-cnpop,.ds-legal{display:none!important}
 }
+
+/* 추가 정보(선택) 입력 줄: 종류 | 값 | 삭제 를 한 줄로 정렬, 좁은 화면에서는 종류가 위·값과 삭제가 아래 */
+.infostack{gap:10px}
+.infrow{display:grid;grid-template-columns:minmax(120px,176px) minmax(0,1fr) auto;gap:8px;align-items:center}
+.infrow .input{width:100%;min-width:0;height:42px}
+.infrow .btn{height:42px;white-space:nowrap}
+.infoempty{margin:0;padding:14px 16px;border:1px dashed var(--line-2);border-radius:6px;color:var(--muted);font-size:12.5px;line-height:1.6;text-align:center}
+.panel__opt{display:inline-block;margin-left:6px;padding:1px 7px;border:1px solid var(--line-2);border-radius:99px;font-size:10px;font-weight:500;color:var(--muted);vertical-align:2px}
+.hero__info{margin-top:10px!important}
+@media (max-width:640px){.infrow{grid-template-columns:minmax(0,1fr) auto;padding-bottom:12px;border-bottom:1px dashed var(--line-2)}.infrow>:nth-child(1){grid-column:1/-1}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@300;400;500;600&family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="/service-gate.js?v=2.34.12" data-service="resume"></script>
@@ -1647,9 +1657,37 @@ let doc = null;
 const ui = { screen: "gate", tab: "profile", auth: "login", err: "", note: "", gateErr: "", busy: false, preview: false };
 const admin = { profile: null, sections: [], codes: [], inforeqs: [] };
 
+/* ---- 추가 정보(선택): 생년월일·병역 등. 서버 구조를 바꾸지 않도록 기존 links(JSON) 안에 kind:"info" 항목으로 함께 저장합니다. ---- */
+const INFO_FIELDS = [
+  { k: "birth", ko: "생년월일", en: "Date of birth", type: "date" },
+  { k: "military", ko: "병역", en: "Military service", type: "select", opts: [["군필", "Completed"], ["미필", "Not completed"], ["면제", "Exempted"], ["복무 중", "Currently serving"], ["해당 없음", "N/A"]] },
+  { k: "gender", ko: "성별", en: "Gender", type: "select", opts: [["남성", "Male"], ["여성", "Female"]] },
+  { k: "nationality", ko: "국적", en: "Nationality", type: "text", ph: "대한민국" },
+  { k: "license", ko: "운전면허", en: "Driver's license", type: "text", ph: "1종 보통" },
+  { k: "visa", ko: "비자·체류 자격", en: "Visa status", type: "text", ph: "예: F-4, 해당 없음" },
+  { k: "custom", ko: "직접 입력", en: "Other", type: "text" }
+];
+const infoDef = (k) => INFO_FIELDS.find((f) => f.k === k) || INFO_FIELDS[INFO_FIELDS.length - 1];
+const isInfoEntry = (l) => !!(l && l.kind === "info");
+const profLinks = (p) => ((p && p.links) || []).filter((l) => !isInfoEntry(l));
+const profInfo = (p) => (p && Array.isArray(p.info)) ? p.info : ((p && p.links) || []).filter(isInfoEntry).map((l) => ({ key: l.key || "custom", label: l.label || "", value: l.value || "" }));
+/* 입력 날짜를 YYYY-MM-DD 로 정리(숫자 8자리만 입력해도 됨) */
+function normBirth(v) {
+  const d = String(v || "").replace(/[^0-9]/g, "");
+  if (d.length === 8) return d.slice(0, 4) + "-" + d.slice(4, 6) + "-" + d.slice(6, 8);
+  return String(v || "").trim();
+}
+function infoShow(it, lang) {
+  const f = infoDef(it.key), en = lang === "en";
+  let label = f.k === "custom" ? (it.label || "") : (en ? f.en : f.ko), val = String(it.value || "").trim();
+  if (f.type === "select") { const o = f.opts.find((x) => x[0] === val); if (o && en) val = o[1]; }
+  if (f.k === "birth") { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(val); if (m) val = en ? new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" }) : m[1] + ". " + (+m[2]) + ". " + (+m[3]) + "."; }
+  return { label, val };
+}
+
 const blankProfile = () => ({
   full_name: "", role: "", summary: "", email: "", phone: "", location: "", photo_url: "",
-  links: [], updated_at: null
+  links: [], info: [], updated_at: null
 });
 
 /* ============================================================
@@ -1668,6 +1706,7 @@ async function refreshAdmin() {
     throw err;
   }
   admin.profile = p.data || blankProfile();
+  if (admin.profile) { admin.profile.info = profInfo(admin.profile); admin.profile.links = profLinks(admin.profile); }
   if (admin.profile) {
     const base = admin.profile.base_lang === "en" ? "en" : "ko";
     if (TR_LANG === base) TR_LANG = base === "en" ? "ko" : "en";
@@ -1746,7 +1785,7 @@ async function saveProfileRow() {
     phone: p.phone || "",
     location: p.location || "",
     photo_url: p.photo_url || "",
-    links: p.links || [],
+    links: profLinks(p).concat((p.info || []).map((i) => ({ kind: "info", key: i.key || "custom", label: i.label || "", value: i.value || "" }))),
     en: (p.en && Object.keys(p.en).length ? p.en : (window.__raProfileEn || {}))
   }, { onConflict: "owner_id" });
   if (error) throw error;
@@ -2307,8 +2346,10 @@ function localized(doc) {
     });
     return LANG === "en" ? polish(r) : r;
   };
+  const prof = one(d.profile);
+  if (d.profile && Array.isArray(d.profile.links) && !prof.info) prof.links = (prof.links || []).filter((l) => !isInfoEntry(l)).concat(d.profile.links.filter(isInfoEntry)); /* 추가 정보는 번역본에서도 유지 */
   return {
-    profile: one(d.profile),
+    profile: prof,
     sections: (d.sections || [])
       .filter((s) => trHas(s, LANG) || (s.items || []).some((it) => trHas(it, LANG)))
       .map((s) => {
@@ -2455,9 +2496,11 @@ function viewDoc() {
   if (p.email) contacts.push('<span><em>mail</em><a href="mailto:' + esc(p.email) + '">' + esc(p.email) + "</a></span>");
   if (p.phone) contacts.push('<span><em>tel</em><a href="tel:' + esc(String(p.phone).replace(/\s/g, "")) + '">' + esc(p.phone) + "</a></span>");
   if (p.location) contacts.push("<span><em>base</em>" + esc(p.location) + "</span>");
-  (p.links || []).forEach((l) => {
+  profLinks(p).forEach((l) => {
     if (l && l.url) contacts.push('<span><em>link</em><a href="' + esc(/^https?:\/\//i.test(l.url) ? l.url : "https://" + l.url) + '" target="_blank" rel="noopener noreferrer">' + esc(l.label || l.url) + "</a></span>");
   });
+
+  const infoRows = profInfo(p).map((it) => infoShow(it, LANG)).filter((x) => x.label && x.val).map((x) => "<span><em>" + esc(x.label) + "</em>" + esc(x.val) + "</span>");
 
   const nav = secs.map((s, i) => '<a href="#sec-' + esc(s.id) + '" data-nav><i>' + String(i + 1).padStart(2, "0") + "</i><span>" + esc(s.title) + "</span></a>").join("");
 
@@ -2489,6 +2532,7 @@ function viewDoc() {
           (p.photo_url ? '<img class="hero__photo" src="' + esc(p.photo_url) + '" alt="프로필 사진" />' : "") + "</div>" +
         (p.summary ? '<p class="hero__summary">' + rich(p.summary) + "</p>" : "") +
         (contacts.length ? '<div class="hero__contact">' + contacts.join('<span class="sep"></span>') + "</div>" : "") +
+        (infoRows.length ? '<div class="hero__contact hero__info">' + infoRows.join('<span class="sep"></span>') + "</div>" : "") +
       "</header>" +
       summaryHTML(secs) +
       (secs.length ? secs.map(renderSection).join("") : '<p class="empty-inline" style="padding:40px 0">아직 공개된 섹션이 없습니다.</p>') +
@@ -2687,6 +2731,23 @@ function adminPanel() {
   return panelProfile();
 }
 
+function infoRowHtml(it, i) {
+  const f = infoDef(it.key), used = (admin.profile.info || []).map((x) => x.key);
+  const head = f.k === "custom"
+    ? '<input class="input" data-info-label="' + i + '" value="' + esc(it.label || "") + '" placeholder="항목 이름 (예: 희망 근무지)" aria-label="항목 이름" maxlength="30" />'
+    : '<select class="input" data-info-key="' + i + '" aria-label="항목 종류" onchange="window.__infoKey(this)">' +
+        INFO_FIELDS.map((o) => '<option value="' + o.k + '"' + (o.k === f.k ? " selected" : "") + (o.k !== "custom" && o.k !== f.k && used.indexOf(o.k) >= 0 ? " disabled" : "") + ">" + esc(o.ko) + "</option>").join("") + "</select>";
+  let val;
+  if (f.type === "select") val = '<select class="input" data-info-val="' + i + '" aria-label="' + esc(f.ko) + '"><option value="">선택</option>' + f.opts.map((o) => '<option value="' + esc(o[0]) + '"' + (o[0] === it.value ? " selected" : "") + ">" + esc(o[0]) + "</option>").join("") + "</select>";
+  else if (f.type === "date") val = '<input class="input" data-info-val="' + i + '" value="' + esc(it.value || "") + '" inputmode="numeric" maxlength="10" placeholder="YYYY-MM-DD (숫자 8자리도 가능)" aria-label="생년월일" />';
+  else val = '<input class="input" data-info-val="' + i + '" value="' + esc(it.value || "") + '" placeholder="' + esc(f.ph || "내용") + '" aria-label="' + esc(f.k === "custom" ? "내용" : f.ko) + '" maxlength="60" />';
+  return '<div class="infrow">' + head + val + '<button type="button" class="btn btn--ghost btn--sm" data-act="info-del" data-idx="' + i + '">삭제</button></div>';
+}
+window.__infoKey = function (el) {
+  collectProfile(); const i = +el.dataset.infoKey, row = admin.profile.info[i]; if (!row) return;
+  row.key = el.value; row.value = ""; row.label = ""; render();
+};
+
 function panelProfile() {
   const p = admin.profile || blankProfile();
   const links = p.links || [];
@@ -2719,6 +2780,11 @@ function panelProfile() {
           '<button type="button" class="btn btn--ghost btn--sm" data-act="link-add" style="align-self:flex-start">링크 추가</button>' +
         "</div></div></div>" +
       "</div>" +
+      '<div class="panel"><div class="panel__head"><div><p class="panel__title">추가 정보 <span class="panel__opt">선택</span></p><p class="panel__note">생년월일·병역처럼 꼭 넣을 필요는 없지만 원하는 항목만 골라 문서 상단에 표시할 수 있습니다. 열람 코드를 가진 사람에게만 보입니다.</p></div></div>' +
+        '<div class="stack infostack">' +
+          ((p.info || []).length ? (p.info || []).map((it, i) => infoRowHtml(it, i)).join("") : '<p class="infoempty">아직 추가한 항목이 없습니다. 필요한 항목만 아래 버튼으로 추가하세요.</p>') +
+          '<button type="button" class="btn btn--ghost btn--sm" data-act="info-add" style="align-self:flex-start">항목 추가</button>' +
+        "</div></div>" +
       '<div class="panel"><div class="panel__head"><div><p class="panel__title">번역본</p><p class="panel__note">언어를 고르고 직접 수정할 수 있습니다. 비워두면 한국어 원문이 그대로 표시됩니다.</p></div></div>' +
         '<div class="stack"><div class="field"><label for="pf-tr-lang">언어</label>' + langSelect("pf-tr-lang", TR_LANG, ' onchange="window.__setEditLang(this.value)"') + '</div>' +
         '<div class="row row--2">' +
@@ -3147,6 +3213,12 @@ function collectProfile() {
   p.email = v("pf-email").trim();
   p.phone = v("pf-phone").trim();
   p.location = v("pf-location").trim();
+  p.info = p.info || [];
+  $$("[data-info-val]").forEach((el) => {
+    const i = +el.dataset.infoVal, row = p.info[i]; if (!row) return;
+    row.value = infoDef(row.key).type === "date" ? normBirth(el.value) : el.value.trim();
+    const lb = $('[data-info-label="' + i + '"]'); if (lb) row.label = lb.value.trim();
+  });
   $$("[data-link-label]").forEach((el) => { const i = +el.dataset.linkLabel; if (p.links[i]) p.links[i].label = el.value.trim(); });
   $$("[data-link-url]").forEach((el) => { const i = +el.dataset.linkUrl; if (p.links[i]) p.links[i].url = el.value.trim(); });
   if ($("#pf-tr-name")) {
@@ -3660,6 +3732,19 @@ async function handleAction(act, el) {
     case "refresh": return persist(async () => {}, "새로고침되었습니다.");
 
     case "save-profile": collectProfile(); return persist(saveProfileRow, "프로필이 저장되었습니다.");
+    case "info-add": {
+      collectProfile(); admin.profile.info = admin.profile.info || [];
+      const used = admin.profile.info.map((x) => x.key), next = INFO_FIELDS.find((f) => f.k !== "custom" && used.indexOf(f.k) < 0) || INFO_FIELDS[INFO_FIELDS.length - 1];
+      admin.profile.info.push({ key: next.k, label: "", value: "" });
+      return render();
+    }
+    case "info-del": {
+      const ii = +el.dataset.idx;
+      return confirmModal("추가 정보를 삭제할까요?", "이 항목을 목록에서 지웁니다. 되돌릴 수 없습니다.", "삭제", async () => {
+        closeModal(); collectProfile(); admin.profile.info.splice(ii, 1);
+        await persist(saveProfileRow, null);
+      }, true);
+    }
     case "link-add":
       collectProfile(); admin.profile.links = admin.profile.links || [];
       admin.profile.links.push({ label: "", url: "" });
