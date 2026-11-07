@@ -269,6 +269,7 @@
     async previewHousehold(code) {
       return await this.rest('/rest/v1/rpc/household_preview_by_code', { method: 'POST', body: JSON.stringify({ _code: (code || '').trim().toUpperCase() }) });
     },
+    async partnerStates(seen) { return await this.rest('/rest/v1/rpc/household_partner_states', { method: 'POST', body: JSON.stringify({ _seen: seen || {} }) }); },
     async householdLinks() { return await this.rest('/rest/v1/rpc/household_links', { method: 'POST', body: '{}' }); },
     async ownerState() { return await this.rest('/rest/v1/rpc/household_owner_state', { method: 'POST', body: '{}' }); },
     async leaveHousehold() { return await this.rest('/rest/v1/rpc/leave_household', { method: 'POST', body: '{}' }); },

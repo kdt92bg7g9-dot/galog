@@ -33,7 +33,7 @@ function loadState(id){
 const save = () => {
   if (PREVIEW) { if (!window.__pvToast) { window.__pvToast = 1; toast('예시 화면입니다 · 저장되지 않았습니다'); } return; }
   S.lastSavedAt = Date.now(); S.dirty = true;
-  try { if (S.activePetId) capturePet(); localStorage.setItem(KEY + '.' + (S.accountId || 'guest'), JSON.stringify(S)); } catch (e) {}
+  try { if (S.activePetId) capturePet(); hhStamp(); localStorage.setItem(KEY + '.' + (S.accountId || 'guest'), JSON.stringify(S)); } catch (e) {}
   if (window.Cloud) Cloud.schedule(S);
 };
 
@@ -1693,6 +1693,179 @@ function mergeShared(mine, owner) {
   return next;
 }
 
+
+/* =========================================================
+   함께 쓰기 · 양방향 자동 동기화 (v2.34.39)
+   - 연결된 보호자끼리 서로의 기록을 주기적으로 병합합니다. 추가한 기록은 절대 사라지지 않고,
+     같은 기록을 서로 다르게 고치면 마지막에 수정한 쪽이 이깁니다. 삭제는 양쪽에 반영됩니다.
+   - 기록마다 수정 시각(_u)을 남기고, 지운 기록은 삭제표시(S.tomb)로 남겨 되살아나지 않게 합니다.
+   - 서버 함수(sql/990)가 없거나 연결된 보호자가 없으면 아무 일도 하지 않습니다.
+   ========================================================= */
+const HH_LISTS = ['logs', 'walks', 'acts', 'poops', 'pees', 'utests', 'vax', 'weights', 'posts', 'scans', 'visits', 'waters'];
+const HH_OBJS = ['care', 'checks'];
+let HH_SIG = null;
+const hhClone = (o) => JSON.parse(JSON.stringify(o));
+function hhJson(o) {
+  return JSON.stringify(o, function (k, v) { return (typeof v === 'string' && v.length > 1000) ? v.length + ':' + v.slice(0, 64) + v.slice(-64) : v; });
+}
+function hhStrip(o) { const r = {}; Object.keys(o || {}).forEach(k => { if (k !== '_u') r[k] = o[k]; }); return r; }
+function hhPetKey(p) { return String((p && p.name) || '').trim().toLowerCase() + '|' + String((p && p.species) || 'dog'); }
+function hhBucketOf(state, pid) {
+  const b = (state.store && state.store[pid]) || null;
+  if (b && Object.keys(b).length) return b;
+  if (pid === state.activePetId) { const o = {}; PET_KEYS.forEach(k => { o[k] = state[k]; }); return o; }
+  return b || {};
+}
+function hhSigOf(state) {
+  const cur = {};
+  (state.pets || []).forEach(p => {
+    if (!p || !p.id) return;
+    cur['pets:' + p.id] = hhJson(hhStrip(p));
+    const b = hhBucketOf(state, p.id);
+    HH_LISTS.forEach(k => (b[k] || []).forEach(x => { if (x && x.id) cur[k + ':' + x.id] = hhJson(hhStrip(x)); }));
+  });
+  return cur;
+}
+function hhResetSig() {
+  try { ensurePets(); capturePet(); HH_SIG = hhSigOf(S); } catch (e) { HH_SIG = null; }
+}
+/* save() 가 호출: 바뀐 기록에 수정 시각을 남기고, 사라진 기록은 삭제표시 */
+function hhStamp() {
+  if (!HH_SIG) return;
+  const now = Date.now();
+  S.tomb = S.tomb || {};
+  const cur = {};
+  (S.pets || []).forEach(p => {
+    if (!p || !p.id) return;
+    const touch = (key, obj) => {
+      const sg = hhJson(hhStrip(obj)); cur[key] = sg;
+      if (HH_SIG[key] !== sg) { obj._u = now; if (S.tomb[key]) delete S.tomb[key]; }
+    };
+    touch('pets:' + p.id, p);
+    const b = (S.store && S.store[p.id]) || {};
+    HH_LISTS.forEach(k => (b[k] || []).forEach(x => { if (x && x.id) touch(k + ':' + x.id, x); }));
+  });
+  Object.keys(HH_SIG).forEach(key => { if (!(key in cur) && key.indexOf('pets:') !== 0) S.tomb[key] = now; });
+  HH_SIG = cur;
+  const ks = Object.keys(S.tomb);
+  if (ks.length > 5000) ks.sort((a, b) => S.tomb[a] - S.tomb[b]).slice(0, ks.length - 5000).forEach(k => { delete S.tomb[k]; });
+}
+/* 상대 기록(theirs)을 내 기록에 병합. 바뀐 게 있으면 true */
+function hhMerge(theirs) {
+  ensurePets(); capturePet();
+  let changed = false;
+  const mineTomb = Object.assign({}, S.tomb || {});
+  const tomb = Object.assign({}, mineTomb);
+  const tt = theirs.tomb || {};
+  Object.keys(tt).forEach(k => { if (!tomb[k] || tomb[k] < tt[k]) tomb[k] = tt[k]; });
+  const keyToId = {};
+  S.pets.forEach(p => { if (p && String(p.name || '').trim()) keyToId[hhPetKey(p)] = p.id; });
+  (theirs.pets || []).forEach(tp => {
+    if (!tp || !tp.id || !String(tp.name || '').trim()) return;
+    const pk = hhPetKey(tp);
+    let lid = keyToId[pk];
+    if (!lid) {
+      if ((mineTomb['pets:' + tp.id] || 0) > (tp._u || 0)) return;
+      lid = S.pets.some(p => p.id === tp.id) ? 'p' + uid() : tp.id;
+      const np = hhClone(tp); np.id = lid;
+      S.pets.push(np); S.store[lid] = {}; keyToId[pk] = lid; changed = true;
+    } else {
+      const mp = S.pets.find(p => p.id === lid);
+      if (mp && (tp._u || 0) > (mp._u || 0) && hhJson(hhStrip(tp)) !== hhJson(hhStrip(mp))) {
+        const keep = mp.id; Object.keys(mp).forEach(f => { delete mp[f]; }); Object.assign(mp, hhClone(tp), { id: keep }); changed = true;
+        if (lid === S.activePetId) S.pet = mp;
+      }
+    }
+    const mb = S.store[lid] = S.store[lid] || {};
+    const tb = hhBucketOf(theirs, tp.id);
+    HH_LISTS.forEach(k => {
+      if (!Array.isArray(mb[k])) mb[k] = [];
+      const mine = mb[k], idx = new Map();
+      mine.forEach((x, i) => { if (x && x.id) idx.set(x.id, i); });
+      (tb[k] || []).forEach(t => {
+        if (!t || !t.id) return;
+        const dt = tomb[k + ':' + t.id] || 0;
+        const i = idx.get(t.id);
+        if (i === undefined) {
+          if (dt > (t._u || 0)) return;
+          mine.push(hhClone(t)); idx.set(t.id, mine.length - 1); changed = true;
+        } else {
+          const m = mine[i], ms = hhJson(hhStrip(m)), ts = hhJson(hhStrip(t));
+          if (ms !== ts) {
+            const mu = m._u || 0, tu = t._u || 0;
+            if (tu > mu || (tu === mu && ts > ms)) { mine[i] = hhClone(t); changed = true; }
+          }
+        }
+      });
+    });
+    HH_OBJS.forEach(k => {
+      const tv = tb[k]; if (!tv || typeof tv !== 'object') return;
+      const mv = mb[k] = (mb[k] && typeof mb[k] === 'object') ? mb[k] : {};
+      Object.keys(tv).forEach(f => { if (!(f in mv)) { mv[f] = hhClone(tv[f]); changed = true; } });
+    });
+  });
+  /* 삭제 반영: 삭제표시가 기록의 마지막 수정보다 나중이면 제거 */
+  S.pets.forEach(p => {
+    const b = S.store[p.id]; if (!b) return;
+    HH_LISTS.forEach(k => {
+      if (!Array.isArray(b[k])) return;
+      const keep = b[k].filter(x => !(x && x.id && (tomb[k + ':' + x.id] || 0) > (x._u || 0)));
+      if (keep.length !== b[k].length) { b[k] = keep; changed = true; }
+    });
+  });
+  const dl = [...new Set((S.deletedLogKeys || []).concat(theirs.deletedLogKeys || []))].slice(-600);
+  const dv = [...new Set((S.deletedVisitKeys || []).concat(theirs.deletedVisitKeys || []))].slice(-400);
+  if (dl.length !== (S.deletedLogKeys || []).length || dv.length !== (S.deletedVisitKeys || []).length) {
+    S.deletedLogKeys = dl; S.deletedVisitKeys = dv;
+    S.pets.forEach(p => { const b = S.store[p.id]; if (!b) return; if (Array.isArray(b.logs)) b.logs = cleanLogs(b.logs, dl); if (Array.isArray(b.visits)) b.visits = cleanVisits(b.visits, dv); });
+    changed = true;
+  }
+  S.tomb = tomb;
+  if (changed) {
+    const b = S.store[S.activePetId] || {};
+    PET_KEYS.forEach(k => { S[k] = b[k] !== undefined ? b[k] : (k === 'care' || k === 'checks' ? {} : []); });
+    S.pet = S.pets.find(p => p.id === S.activePetId) || S.pets[0];
+  }
+  return changed;
+}
+const HH_SYNC = { seen: {}, busy: false, timer: null, skip: 0 };
+function hhUiBusy() {
+  const m = document.getElementById('modal'), sh = document.getElementById('sheet');
+  if (m && m.classList.contains('on')) return true;
+  if (sh && sh.classList.contains('on')) return true;
+  const a = document.activeElement;
+  return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
+}
+async function hhSyncPartners(force) {
+  if (PREVIEW || !window.Auth || !Auth.cloud || !Auth.partnerStates || HH_SYNC.busy) return;
+  if (!force) { if (document.hidden) return; if (HH_SYNC.skip > 0) { HH_SYNC.skip--; return; } }
+  HH_SYNC.busy = true;
+  try {
+    const rows = await Auth.partnerStates(HH_SYNC.seen);
+    if (!Array.isArray(rows) || !rows.length) { HH_SYNC.skip = 2; return; }
+    const todo = rows.filter(r => r && r.payload && typeof r.payload === 'object');
+    if (!todo.length) return;
+    if (hhUiBusy()) return;                       /* 입력 중에는 다음 확인 때 반영 */
+    let any = false;
+    todo.forEach(r => {
+      try { if (hhMerge(r.payload)) any = true; HH_SYNC.seen[r.owner_id] = r.updated_at; } catch (e) {}
+    });
+    if (any) {
+      hhResetSig();
+      save(); render(); paintScan();
+      toast('연결된 보호자의 기록을 반영했습니다');
+    }
+  } catch (e) { HH_SYNC.skip = 10; }
+  finally { HH_SYNC.busy = false; }
+}
+function hhStartSync() {
+  clearInterval(HH_SYNC.timer);
+  HH_SYNC.seen = {}; HH_SYNC.skip = 0;
+  setTimeout(() => hhSyncPartners(true), 2500);
+  HH_SYNC.timer = setInterval(() => hhSyncPartners(false), 20000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) hhSyncPartners(false); });
+}
+
 function visitsSorted() {
   return (S.visits || []).slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
 }
@@ -2837,6 +3010,7 @@ function startSession(acc) {
   S.invite = dsCode(acc.code || S.invite || '');
   if (!S.members) S.members = [];
   ensureState();
+  hhResetSig();
   const q = new URLSearchParams(location.search);
   if (q.get('route')) S.route = q.get('route');
   const hasPet = !!(S.pet && String(S.pet.name || '').trim()) || (Array.isArray(S.pets) && S.pets.some(x => x && String(x.name || '').trim()));
@@ -2867,6 +3041,7 @@ function startSession(acc) {
       next.onboarded = true;
       S = next;
       ensureState();
+      hhResetSig();
       const ob = $('#onb'); if (ob) { ob.className = 'onb'; }
       render(); paintScan();
       if (msg) toast(msg);
@@ -2923,6 +3098,7 @@ function startSession(acc) {
         }
         if (ts > (S.lastSavedAt || 0) + 800) adopt(rp, ts, '다른 기기의 최신 기록을 반영했습니다');
       }, 10000);
+      hhStartSync();
     }).catch(() => {});
   }
 }
@@ -3451,8 +3627,12 @@ function hhLinksHtml() {
     + '<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600">' + esc(x.name || '공동 보호자') + ' <span class="tag ' + tagCls + '" style="margin-left:4px;font-size:9px">' + tag + '</span></div>'
     + '<div class="tiny" style="color:var(--ink-3)">' + esc((x.pets || []).join(', ')) + (x.joined_at ? ' · ' + hhDate(x.joined_at) + ' 연결' : '') + note + '</div></div></div>';
   let h = '';
-  inc.forEach(x => { h += row(x, 'g', '내 코드로 연결됨', ' · 내 반려동물 기록을 함께 봅니다'); });
-  out.forEach(x => { h += row(x, 'n', '내가 연결함', ' · 상대 반려동물 기록을 함께 봅니다'); });
+  const nm = x => String(x.name || '공동 보호자');
+  const both = {};
+  inc.forEach(x => { out.forEach(y => { if (nm(x) === nm(y)) both[nm(x)] = { name: nm(x), pets: (x.pets || []).concat((y.pets || []).filter(q => (x.pets || []).indexOf(q) < 0)), joined_at: x.joined_at && y.joined_at ? (x.joined_at < y.joined_at ? x.joined_at : y.joined_at) : (x.joined_at || y.joined_at) }; }); });
+  Object.keys(both).forEach(k => { h += row(both[k], 'g', '서로 연결됨', ' · 서로의 기록이 자동으로 함께 반영됩니다'); });
+  inc.filter(x => !both[nm(x)]).forEach(x => { h += row(x, 'g', '내 코드로 연결됨', ' · 내 반려동물 기록을 함께 봅니다'); });
+  out.filter(x => !both[nm(x)]).forEach(x => { h += row(x, 'n', '내가 연결함', ' · 상대 반려동물 기록을 함께 봅니다'); });
   if (!inc.length && !out.length) h = '<div class="tiny" style="color:var(--ink-3);padding:10px 0">' + (d.unavailable ? '연결 정보를 불러오지 못했습니다.' : '아직 서버에 연결된 보호자가 없습니다.') + '</div>';
   return h;
 }
@@ -3465,7 +3645,7 @@ function viewShare() {
   <div class="page-head">
     <div><div class="eyebrow">Shared care · ${members.length + 1} guardians</div>
       <h1>한 아이를, 둘이서<br>같이 기록합니다.</h1>
-      <p class="ph-sub">초대 코드를 주고받으면 같은 기록을 함께 보고, 누가 무엇을 했는지 남습니다.</p></div>
+      <p class="ph-sub">한쪽에서 코드를 입력하면 서로 연결되어, 누가 기록하든 양쪽에 자동 반영됩니다.</p></div>
   </div>
 
   <div class="card" style="margin-bottom:14px">
@@ -4169,7 +4349,7 @@ document.addEventListener('click', (e) => {
           + '<span style="font-weight:600;font-size:14px">' + esc(p.name) + '</span></label>').join('');
         openModal('<div class="m-head"><div><h3>연결할 반려동물 선택</h3><div class="s">' + esc(nm) + '님 계정에서 함께 관리할 아이를 선택하세요</div></div><button class="icon-btn x">✕</button></div>'
           + '<div class="m-body"><div style="display:flex;flex-direction:column;gap:8px">' + rows + '</div>'
-          + '<div class="tiny" style="color:var(--ink-3);margin-top:10px">선택한 반려동물의 기록을 함께 보고 남길 수 있습니다.</div>'
+          + '<div class="tiny" style="color:var(--ink-3);margin-top:10px">연결하면 상대도 내 반려동물에 자동으로 연결되어, 서로 기록한 내용이 양쪽에 자동 반영됩니다.</div>'
           + '<div class="actions" style="justify-content:flex-end;margin-top:14px"><button class="btn btn-primary" data-act="join-confirm" data-code="' + esc(code) + '">연결</button></div></div>', true);
       }).catch(err => {
         if (btn) { btn.disabled = false; btn.textContent = '연결'; }
@@ -4190,7 +4370,7 @@ document.addEventListener('click', (e) => {
         S.members.push({ id: uid(), name: nm, role: '공동 보호자', code: jcode, avatar: nm.slice(0, 1), joined: new Date().toISOString().slice(0, 10) });
         save(); render(); HH.at = 0;
         toast(nm + '님과 연결되었습니다');
-        pullSharedFlow().then(function (ok) { if (ok) toast('연결된 보호자의 반려동물 기록을 불러왔습니다'); });
+        pullSharedFlow().then(function (ok) { if (ok) toast('연결된 보호자의 반려동물 기록을 불러왔습니다'); HH_SYNC.seen = {}; HH_SYNC.skip = 0; hhSyncPartners(true); });
       }).catch(err => {
         jbtn.disabled = false; jbtn.textContent = '연결';
         toast(humanError(err.message));
