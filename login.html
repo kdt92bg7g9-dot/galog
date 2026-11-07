@@ -57,6 +57,14 @@ button.primary:disabled{opacity:.45;cursor:default}
 }
 </style>
 
+<style id="ds-svc-list">
+.svc-list{display:grid;gap:8px;max-width:420px;margin:22px auto 0;position:relative;z-index:1;text-align:left}
+.svc-k{font-size:10px;letter-spacing:.28em;opacity:.55;margin-bottom:2px;text-align:center}
+.svc-i{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.03)}
+.svc-i b{font-size:13px;font-weight:600;letter-spacing:.04em;white-space:nowrap}
+.svc-i span{font-size:11.5px;opacity:.65;text-align:right}
+@media (max-width:480px){.svc-list{margin-top:16px;padding:0 4px}.svc-i{padding:10px 12px}.svc-i span{font-size:11px}}
+</style>
 <style id="livera-loginfix">
 @media (max-width:480px){.formside{padding:22px 16px 48px}.formcol{max-width:100%}.brandside{padding:28px 16px 22px}}
 </style>
@@ -75,7 +83,12 @@ button.primary:disabled{opacity:.45;cursor:default}
 <main class="wrap">
   <section class="brandside">
     <div class="rise"><div class="brandmark">DATASMITH</div><div class="rule"></div><div class="tag">DATASMITH — Craft Your Life with Data</div></div>
-    <div class="rise d2"></div>
+    <div class="rise d2 svc-list" aria-label="제공 서비스">
+      <div class="svc-k">SERVICES</div>
+      <div class="svc-i"><b>DATASMITH Asset</b><span>개인 자산 · 가치 관리</span></div>
+      <div class="svc-i"><b>DATASMITH Pet</b><span>반려동물 라이프 · 케어 기록</span></div>
+      <div class="svc-i"><b>DATASMITH CV</b><span>경력 · 전문성 아카이브</span></div>
+    </div>
     <div class="watermark" aria-hidden="true">DATASMITH</div>
   </section>
   <section class="formside">

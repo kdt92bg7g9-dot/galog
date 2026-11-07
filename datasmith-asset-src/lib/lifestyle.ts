@@ -1,4 +1,4 @@
-// 생활 방식 모드 10가지 — 개인 사용자 기준, 서로 배타적이지 않고 조합 가능
+// 생활 방식 모드 11가지 — 개인 사용자 기준, 서로 배타적이지 않고 조합 가능
 import type { LifestyleModeKey } from './types';
 
 export type LifestyleMode = {
@@ -79,6 +79,13 @@ export const LIFESTYLE_MODES: LifestyleMode[] = [
     emoji: '🌱',
     goal: '재사용·수리·기부·재활용으로 자원 낭비를 줄입니다.',
     focus: ['수리 우선 검토', '기부 가능성 확인', '재활용 정보'],
+  },
+  {
+    key: 'business_owner',
+    name: 'Business Owner Mode · 자영업자',
+    emoji: '🏪',
+    goal: '매장·사업 장비와 고정비를 한곳에서 관리하고, 교체·처분 시점을 비용과 손익으로 판단합니다.',
+    focus: ['월 고정비 총액', '장비 일일 비용', '보증 만료·교체 시점'],
   },
 ];
 

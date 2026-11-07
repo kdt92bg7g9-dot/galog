@@ -64,7 +64,7 @@ const GOODS: CategoryProfile = {
   modelLabel: '모델명',
   modelPlaceholder: '예: M3 Pro',
   vendorLabel: '구매처',
-  vendorPlaceholder: '예: 애플스토어, 쿠팡',
+  vendorPlaceholder: '예: ○○스토어, ○○몰',
   vendorHelp: '산 곳을 적어 두면 나중에 가격을 비교하기 쉽습니다.',
   showWarranty: false,
   showUseStart: true,

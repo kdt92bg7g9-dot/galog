@@ -37,13 +37,13 @@ type Column = { key: BulkFieldKey; header: string; help: string; sample: string;
  * required: true 인 칸이 비면 그 줄은 등록되지 않습니다.
  */
 export const BULK_COLUMNS: Column[] = [
-  { key: 'name', header: '자산이름', help: '필수. 자산 이름', sample: '아이폰 16 프로', required: true },
+  { key: 'name', header: '자산이름', help: '필수. 자산 이름', sample: '스마트폰 A', required: true },
   { key: 'category', header: '카테고리', help: '필수. 전자기기 · 패션잡화 · 가전제품 · 가구 · 현금·예금 · 투자자산 · 고정비 · 대출 · 문구류 · 기타', sample: '전자기기', required: true },
-  { key: 'brand', header: '브랜드', help: '선택. 제조사나 브랜드 이름', sample: 'Apple', required: false },
-  { key: 'model', header: '모델명', help: '선택. 정확한 제품 이름 (시세 검색에 쓰입니다)', sample: 'iPhone 16 Pro', required: false },
+  { key: 'brand', header: '브랜드', help: '선택. 제조사나 브랜드 이름', sample: '○○전자', required: false },
+  { key: 'model', header: '모델명', help: '선택. 정확한 제품 이름 (시세 검색에 쓰입니다)', sample: '모델 A', required: false },
   { key: 'purchaseDate', header: '구매일', help: '선택. 2026-01-31 형식', sample: '2025-09-20', required: false },
   { key: 'purchasePrice', header: '구매가격', help: '선택. 숫자만 (쉼표·"원" 있어도 됨)', sample: '1550000', required: false },
-  { key: 'purchaseVendor', header: '구매처', help: '선택. 산 곳 (매장·사이트 이름)', sample: '애플스토어', required: false },
+  { key: 'purchaseVendor', header: '구매처', help: '선택. 산 곳 (매장·사이트 이름)', sample: '○○스토어', required: false },
   { key: 'warrantyEndDate', header: '보증종료일', help: '선택. 2026-01-31 형식', sample: '2027-09-19', required: false },
   { key: 'useStartDate', header: '사용시작일', help: '선택. 2026-01-31 형식', sample: '2025-09-20', required: false },
   { key: 'quantity', header: '수량', help: '필수. 1 이상의 숫자', sample: '1', required: true },
@@ -57,7 +57,7 @@ export const REQUIRED_HEADERS = BULK_COLUMNS.filter((c) => c.required).map((c) =
 
 /** 양식 CSV에 들어가는 예시 두 줄 (사용자가 삭제하고 자기 자산을 적습니다) */
 const SAMPLE_ROWS: string[][] = [
-  ['아이폰 16 프로', '전자기기', 'Apple', 'iPhone 16 Pro', '2025-09-20', '1550000', '애플스토어', '2027-09-19', '2025-09-20', '1', '거실 서랍', '사용 중', '통신사 약정 2년', '1'],
+  ['스마트폰 A', '전자기기', '○○전자', '모델 A', '2025-09-20', '1550000', '○○스토어', '2027-09-19', '2025-09-20', '1', '거실 서랍', '사용 중', '통신사 약정 2년', '1'],
   ['가죽 토트백', '패션잡화', 'COACH', '', '2024-03-02', '480000', '신세계백화점', '', '2024-03-05', '1', '옷장', '보관 중', '', '0'],
 ];
 

@@ -287,7 +287,7 @@ window.MOAPET_HEALTH = (function () {
         <button class="btn btn-primary" data-act="h-add-menu">＋ 기록 추가</button>
       </div></div>
 
-    <div class="card" style="margin-top:12px"><div class="h-grid">
+    <div class="card h-card" style="margin-top:12px"><div class="h-grid">
       <div class="h-cell"><div class="k">활동량 (${PERIOD === 0 ? '전체' : '최근 ' + PERIOD + '일'})</div><div class="v">${w.n ? `${w.n}회 · ${w.min}분 · ${w.km.toFixed(1)}km` : '아직 기록이 없습니다'}</div>
         <div class="tiny" style="color:var(--ink-3);margin-top:4px">${wm.n && wmPrev.n ? (wm.min > wmPrev.min ? '이전 주보다 산책 시간이 증가했어요.' : wm.min < wmPrev.min ? '이전 주보다 산책 시간이 줄었어요.' : '이전 주와 비슷해요.') : ''}</div></div>
       <div class="h-cell"><div class="k">몸무게</div><div class="v">${wst.cur ? `${wst.cur.kg}kg` : '아직 기록이 없습니다'}</div>
@@ -314,7 +314,7 @@ window.MOAPET_HEALTH = (function () {
     <div class="card">${pe.rows.length ? `<div class="h-rows">${pe.rows.slice(0, 12).map(p => rowHtml('pee', p)).join('')}</div>` : '<div class="h-empty">아직 기록이 없습니다.</div>'}</div>
 
     <div class="sec-head"><h2>건강 인사이트</h2><span class="rule"></span></div>
-    <div class="card">${ins.map(i => `<div class="alert ${i.t === 'r' ? 'r' : i.t === 'a' ? 'a' : i.t === 'g' ? 'g' : 'n'}" style="margin-bottom:8px"><span class="ai">${i.t === 'r' ? '▲' : i.t === 'a' ? '!' : 'i'}</span><div>${esc(i.m)}</div></div>`).join('') || '<div class="h-empty">기록이 더 쌓이면 건강 분석을 제공해 드릴게요.</div>'}
+    <div class="card h-card">${ins.map(i => `<div class="alert ${i.t === 'r' ? 'r' : i.t === 'a' ? 'a' : i.t === 'g' ? 'g' : 'n'}" style="margin-bottom:8px"><span class="ai">${i.t === 'r' ? '▲' : i.t === 'a' ? '!' : 'i'}</span><div>${esc(i.m)}</div></div>`).join('') || '<div class="h-empty">기록이 더 쌓이면 건강 분석을 제공해 드릴게요.</div>'}
       <div class="tiny" style="color:var(--ink-3);margin-top:6px">${esc(DISCLAIMER)} 품종·나이·체형 정보가 부족해 정상 체중이나 비만 여부를 판단하지 않습니다.</div></div>
 
     <div class="sec-head"><h2>건강 기록 내역</h2><span class="rule"></span><span class="side"><label class="h-check" style="margin-right:10px"><input type="checkbox" id="hSelAll" data-act="h-sel-all"> 전체 선택</label><span class="mono">${merged.length}건</span></span></div>
@@ -563,8 +563,11 @@ window.MOAPET_HEALTH = (function () {
 
   const css = document.createElement('style');
   css.textContent = [
+    '.h-card{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}',
+    '.alert.n{background:#fff;border-color:var(--line);color:var(--ink)}',
+    '.h-card>.tiny{padding:0 4px}',
     '.h-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}',
-    '.h-cell{border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-width:0}',
+    '.h-cell{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}',
     '.h-cell .k{font-size:11px;color:var(--ink-3);letter-spacing:.04em}',
     '.h-cell .v{font-size:14px;font-weight:600;margin-top:4px;word-break:keep-all;line-height:1.5}',
     '.h-cell .v small{font-size:11px;color:var(--ink-3);font-weight:400}',

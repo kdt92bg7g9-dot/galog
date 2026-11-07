@@ -11,7 +11,7 @@
 import Link from 'next/link';
 import type { Asset } from '@/lib/types';
 import { formatKrw } from '@/lib/format';
-import { fixedCostSummary, fixedCostYearStats } from '@/lib/fixedCost';
+import { contractInfo, fixedCostSummary, fixedCostYearStats } from '@/lib/fixedCost';
 import type { ShareMap } from '@/lib/household';
 import ShareBadge from '@/components/ShareBadge';
 import { isHighShare, lastCostChange, sharePercent } from '@/lib/fixedCostInsights';
@@ -102,6 +102,9 @@ export default function FixedCostPanel({
                     <ShareBadge scope={shareMap?.[it.assetId]} field="fixedCost" />
                     <span className="min-w-0 truncate">{it.name}</span>
                       <span className="ml-1 shrink-0 text-slate-400">{it.kind === 'loan' ? '대출' : '고정비'}</span>
+                      {it.variability === 'yearly' ? (
+                        <span className="shrink-0 rounded-[4px] bg-[#F4EEF9] px-1 py-[1px] text-[10px] font-bold text-[#7A3E9D]">매년 변동</span>
+                      ) : null}
                       {it.variability === 'variable' ? (
                         <span
                           className={
@@ -124,6 +127,16 @@ export default function FixedCostPanel({
                     <span className="text-[10.5px] font-semibold text-slate-400">{pct}%</span>
                   </span>
                 </Link>
+                {(() => {
+                  const ci = contractInfo(byId.get(it.assetId) as Asset);
+                  if (!ci) return null;
+                  return (
+                    <p className="mb-1.5 px-0.5 text-[11px] leading-4 text-slate-500">
+                      약정 {ci.months}개월 · 총 {formatKrw(ci.total)}
+                      {ci.started ? ` · ${ci.elapsed}개월 경과, 잔여 ${ci.remaining}개월(${formatKrw(ci.remainingAmount)})` : ''}
+                    </p>
+                  );
+                })()}
                 {high ? (
                   <Link
                     href={`/assets/view/?id=${encodeURIComponent(it.assetId)}`}

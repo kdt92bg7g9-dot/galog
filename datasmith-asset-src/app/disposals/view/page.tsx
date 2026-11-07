@@ -395,7 +395,7 @@ function Wizard() {
               <input
                 value={d.recipientName ?? ''}
                 onChange={(e) => patch({ recipientName: e.target.value })}
-                placeholder={spec.recipientType === 'individual' ? '예: 당근 구매자 (닉네임)' : '예: OO복지관'}
+                placeholder={spec.recipientType === 'individual' ? '예: 중고거래 구매자 (닉네임)' : '예: OO복지관'}
                 className="w-full rounded-[9px] border border-slate-300 px-3 py-2.5 text-[15px] outline-none focus:border-blue-500"
               />
             </label>

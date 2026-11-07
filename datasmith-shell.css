@@ -69,7 +69,10 @@ body.cv-drawer-open::after{content:'';position:fixed;inset:0;z-index:var(--ds-ov
 .nav-label,.rail__nav::before,.admin .side__nav::before{
   display:block;font-family:inherit!important;font-size:10px!important;font-weight:700;letter-spacing:.08em!important;text-transform:uppercase;
   color:#98A1B0!important;padding:14px 12px 4px!important;margin:0}
-.rail__nav::before{content:'MENU'}.admin .side__nav::before{content:'EDITOR'}
+.rail__nav::before{content:'MENU'}.admin .side__nav::before{content:none!important;display:none!important}
+.side__grp{display:block;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#98A1B0;padding:14px 12px 4px}
+.side__nav .side__grp:first-child{padding-top:4px}
+@media (max-width:900px){.admin .side__nav .side__grp{flex:0 0 auto}}
 .nav-item,.rail__nav a,.admin .side__nav button{
   display:flex!important;align-items:center!important;gap:12px!important;width:100%;box-sizing:border-box;min-height:44px;
   padding:0 12px!important;border:0!important;border-radius:10px!important;background:none;box-shadow:none!important;
@@ -88,3 +91,10 @@ body.cv-drawer-open::after{content:'';position:fixed;inset:0;z-index:var(--ds-ov
 #ds-svc .t{padding:2px 12px 4px!important}
 #ds-svc a,#ds-svc button{padding:0 12px!important;border-radius:10px!important;gap:12px!important;min-height:48px!important}
 #ds-svc .on{background:rgba(15,23,42,.07)!important}
+
+/* v2.34.31: 메뉴 아이콘 — Asset과 동일 규격(19px · 선 1.5), 평소 #94A0AE, 선택 시 서비스 색 */
+.nav-ic{width:19px;height:19px;flex:0 0 19px;color:#94A0AE;display:block}
+.nav-item.on .nav-ic{color:#0F4A3F}
+.admin .side__nav button.is-on .nav-ic{color:#6B5BB5}
+.nav-item:hover .nav-ic,.admin .side__nav button:hover .nav-ic{color:#64748B}
+.nav-item.on:hover .nav-ic{color:#0F4A3F}.admin .side__nav button.is-on:hover .nav-ic{color:#6B5BB5}

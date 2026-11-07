@@ -99,7 +99,9 @@ export type Asset = {
   purchaseDate?: string; // YYYY-MM-DD
   purchaseDateUnknown?: boolean;
   /** 고정비 금액 방식 — 'same': 매월 동일(정액형), 'variable': 매월 변동(변동형 고정비) */
-  amountVariability?: 'same' | 'variable';
+  amountVariability?: 'same' | 'variable' | 'yearly';
+  /** 매년 변동일 때 연도별 결제 금액(원). 키는 'YYYY'. 서버에는 기존 monthly_amounts(JSON)에 'y_mode'·'yYYYY' 키로 함께 저장(DB 구조 변경 없음) */
+  yearlyAmounts?: Record<string, number>;
   /** 매월 변동일 때 1~12월 실제 금액(원). 키는 '01'~'12', 미입력 달은 키 없음 */
   monthlyAmounts?: Record<string, number>; // 구매 일자 모름 — 날짜 기준 계산(감가상각 등)에서 제외
   purchasePrice?: number; // 원 단위
@@ -126,6 +128,8 @@ export type Asset = {
   annualRate?: number;
   /** 대출 상환 기간(개월) */
   loanTermMonths?: number;
+  /** 고정비(렌탈·구독·할부형) 약정(계약) 기간 개월 수 — 월 고정비 × 개월 수 = 총 부담액 */
+  contractMonths?: number;
   /** 대출 상환 방식. 비어 있으면 원리금균등 */
   loanRepayment?: LoanRepaymentKey;
 
@@ -417,7 +421,8 @@ export type LifestyleModeKey =
   | 'long_life'
   | 'life_curator'
   | 'resell_master'
-  | 'eco_life';
+  | 'eco_life'
+  | 'business_owner';
 
 export type LifestylePreference = {
   primaryMode: LifestyleModeKey;

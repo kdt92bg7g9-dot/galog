@@ -81,13 +81,13 @@ const market: MarketSample[] = [
 
 const data = { assets, disposals, tx, market, today: TODAY };
 
-function progressOf(mode: 'minimalist' | 'saver' | 'collector' | 'smart_consumer' | 'maximizer' | 'long_life' | 'life_curator' | 'resell_master' | 'eco_life' | 'light') {
+function progressOf(mode: 'minimalist' | 'saver' | 'collector' | 'smart_consumer' | 'maximizer' | 'long_life' | 'life_curator' | 'resell_master' | 'eco_life' | 'light' | 'business_owner') {
   return computeModeProgress(mode, data);
 }
 
 describe('홈 지표를 누르면 상세 목록이 나온다', () => {
   it('모든 모드의 큰 숫자·보조 지표에 metricKey 가 붙어 있다', () => {
-    const modes = ['light', 'minimalist', 'smart_consumer', 'maximizer', 'saver', 'collector', 'long_life', 'life_curator', 'resell_master', 'eco_life'] as const;
+    const modes = ['light', 'minimalist', 'smart_consumer', 'maximizer', 'saver', 'collector', 'long_life', 'life_curator', 'resell_master', 'eco_life', 'business_owner'] as const;
     for (const m of modes) {
       const p = progressOf(m);
       expect(p.hero.metricKey, `${m} hero`).toBeTruthy();

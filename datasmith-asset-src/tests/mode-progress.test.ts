@@ -74,9 +74,9 @@ const data = {
 const keys = LIFESTYLE_MODES.map((m) => m.key);
 
 describe('목표 모드별 진행 구조', () => {
-  it('10개 모드 모두 계산되고 값이 서로 다르다', () => {
+  it('11개 모드 모두 계산되고 값이 서로 다르다', () => {
     const results = keys.map((k) => computeModeProgress(k as LifestyleModeKey, data));
-    expect(results).toHaveLength(10);
+    expect(results).toHaveLength(11);
     for (const r of results) {
       expect(Number.isFinite(r.xp)).toBe(true);
       expect(r.xp).toBeGreaterThanOrEqual(0);
@@ -169,5 +169,20 @@ describe('목표 모드별 진행 구조', () => {
     expect(low.rank).toBe('기록 시작');
     expect(high.level).toBeGreaterThan(low.level);
     expect(high.rank).not.toBe(low.rank);
+  });
+});
+
+describe('자영업자 모드', () => {
+  it('고정비가 없으면 월 고정비는 "-"이고, 고정비를 등록하면 합계가 나온다', () => {
+    const empty = computeModeProgress('business_owner', { assets: [], disposals: [], tx: [], market: [], today: '2026-11-07' });
+    expect(empty.hero.label).toBe('월 고정비');
+    expect(empty.hero.value).toBe('-');
+    expect(empty.xp).toBe(0);
+    const withFixed = computeModeProgress('business_owner', {
+      assets: [{ id: 'f1', workspaceId: 'w', name: '매장 임대료', category: 'fixedcost', quantity: 1, status: 'in_use', purchasePrice: 1000000 } as never],
+      disposals: [], tx: [], market: [], today: '2026-11-07',
+    });
+    expect(withFixed.hero.value).not.toBe('-');
+    expect(withFixed.xp).toBeGreaterThan(0);
   });
 });

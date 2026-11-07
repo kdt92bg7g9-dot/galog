@@ -278,7 +278,7 @@ describe('일괄 등록 — 양식 파일', () => {
     expect(result.fatal).toBeNull();
     expect(result.issues.length).toBe(0);
     expect(result.rows.length).toBe(2);
-    expect(result.rows[0].asset?.name).toBe('아이폰 16 프로');
+    expect(result.rows[0].asset?.name).toBe('스마트폰 A');
     expect(result.rows[1].asset?.category).toBe('fashion');
   });
 });

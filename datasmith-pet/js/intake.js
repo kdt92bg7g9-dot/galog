@@ -95,7 +95,7 @@ window.MOAPET_INTAKE = (function () {
     const rer = Math.round(70 * Math.pow(lw.kg, 0.75));
     if (pet.neutered !== true && pet.neutered !== false) return { rer, mer: null, note: '중성화 여부를 프로필에 등록하면 참고 권장 칼로리를 계산할 수 있습니다.' };
     const factor = pet.neutered ? 1.6 : 1.8;
-    return { rer, mer: Math.round(rer * factor), note: '' };
+    return { rer, mer: Math.round(rer * factor), note: pet.neutered ? '중성화 완료 기준 계수(1.6)를 적용했습니다. 중성화 후에는 체중이 늘기 쉬우니 체중 변화를 함께 확인하세요.' : '미중성화 기준 계수(1.8)를 적용했습니다.' };
   }
   function analyses(o) {
     const out = [];

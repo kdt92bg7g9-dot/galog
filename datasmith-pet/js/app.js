@@ -156,14 +156,14 @@ function petPicker() {
   '</div>');
 }
 function petAddForm() {
-  openModal('<div class="pp-head"><div class="eyebrow">New profile</div><h2>새 반려동물</h2><p>이름과 종류만 정하면 바로 시작할 수 있습니다.</p></div>' +
-    '<div class="field"><label>이름</label><input class="input" id="npName" placeholder="예: 모아" maxlength="24"></div>' +
+  openModal('<div class="pp"><div class="pp-head"><div class="eyebrow">New profile</div><h2>새 반려동물</h2><p>이름과 종류만 정하면 바로 시작할 수 있습니다.</p></div>' +
+    '<div class="field"><label>이름</label><input class="input" id="npName" placeholder="예: ○○" maxlength="24"></div>' +
     '<div class="field" style="margin-top:12px"><label>종류</label><select class="select" id="npSpecies">' +
       rankByPop('species', Object.keys(SPECIES)).map(k => '<option value="' + k + '">' + SPECIES[k].label + '</option>').join('') +
     '</select></div>' +
     '<div class="row" style="justify-content:flex-end;gap:8px;margin-top:20px">' +
       '<button class="btn btn-line" data-act="pet-picker">취소</button>' +
-      '<button class="btn btn-primary" data-act="pet-add-save">만들기</button></div>', true);
+      '<button class="btn btn-primary" data-act="pet-add-save">만들기</button></div></div>', true);
 }
 
 /* ---------------- ui helpers ---------------- */
@@ -290,11 +290,23 @@ function renderRail() {
     share: (S.members || []).length || '', profile: '',
     visits: (S.visits || []).length || ''
   };
-  $('#railNav').innerHTML = `<div class="nav-label">Workspace</div>` + NAV.map(n => `
+  const NAV_IC = {"today": "M3 10.5 10 4l7 6.5V17a1 1 0 0 1-1 1h-4v-5H8v5H4a1 1 0 0 1-1-1z", "health": "M3 10h3l2-4 3 8 2-4h4", "visits": "M4 4h12v12H4zM10 7v6M7 10h6", "activity": "M3 14l4-5 3 3 4-6 3 4", "log": "M3 10h14a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zM7 6c0-1 1-1 1-2M12 6c0-1 1-1 1-2", "water": "M10 3s5 5.5 5 9a5 5 0 0 1-10 0c0-3.5 5-9 5-9z", "report": "M4 16v-6m6 6V4m6 12v-4", "scan": "M9 3a6 6 0 1 0 0 12A6 6 0 0 0 9 3zM13.5 13.5 17 17", "food": "M10 3c1 3 4 4 4 8a4 4 0 0 1-8 0c0-2 1-3 2-4 0 1 1 2 2 2 0-2-1-3 0-6z", "community": "M4 5h12v8H9l-3 3v-3H4z", "share": "M7.5 9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM2.5 16c0-3 2.2-4.5 5-4.5s5 1.5 5 4.5M14 8.5a2 2 0 1 0 0-4M14.5 11.8c2 .3 3 1.6 3 4.2", "profile": "M10 16s-6-3.6-6-8a3.2 3.2 0 0 1 6-1.5A3.2 3.2 0 0 1 16 8c0 4.4-6 8-6 8z", "bulk": "M10 3l7 3.5-7 3.5-7-3.5zM3 10l7 3.5 7-3.5M3 13.5 10 17l7-3.5"};
+  const navIcon = k => `<svg class="nav-ic" width="19" height="19" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="${NAV_IC[k] || ''}" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const NAV_GROUPS = [
+    ['Overview', ['today']],
+    ['Records', ['health', 'visits', 'activity', 'log', 'water']],
+    ['Insight', ['report', 'scan', 'food']],
+    ['Community', ['community', 'share']],
+    ['System', ['profile', 'bulk']]
+  ];
+  const navBtn = n => `
     <button class="nav-item ${S.route === n.k ? 'on' : ''}" data-act="route" data-v="${n.k}">
-      <span class="dot"></span>${n.label}
+      ${navIcon(n.k)}${n.label}
       ${(badge[n.k] || '') !== '' && badge[n.k] !== 0 ? `<span class="cnt">${badge[n.k]}</span>` : ''}
-    </button>`).join('');
+    </button>`;
+  $('#railNav').innerHTML = NAV_GROUPS.map(([label, keys]) =>
+    `<div class="nav-label">${label}</div>` + keys.map(k => NAV.find(n => n.k === k)).filter(Boolean).map(navBtn).join('')
+  ).join('');
   const p = S.pet;
   $('#railPet').innerHTML = `
     <button class="pet-mini-btn" data-act="pet-picker" title="프로필 전환">
@@ -745,7 +757,7 @@ function logSheet(preset) {
     <button class="linkbtn" style="margin-top:14px;display:inline-block" data-act="toggle-detail">＋ 상세 입력 (브랜드 · 성분 · 반응)</button>
     <div id="ql-detail" style="display:${edit || p.ingredients ? 'block' : 'none'};margin-top:12px">
       <div class="grid2">
-        <div class="field"><label>브랜드</label><input class="input" id="ql-brand" placeholder="예: 로얄캐닌" value="${esc(edit ? edit.brand : (p.brand || ''))}"></div>
+        <div class="field"><label>브랜드</label><input class="input" id="ql-brand" placeholder="예: ○○사료" value="${esc(edit ? edit.brand : (p.brand || ''))}"></div>
         <div class="field"><label>반응</label>
           <div class="chip-wrap" style="gap:5px">
             ${['없음', '가려움', '구토', '설사', '발진'].map(r => `<button class="chip sm rchip ${rvals.includes(r) ? 'on' : ''}" data-v="${r}">${r}</button>`).join('')}
@@ -1756,7 +1768,7 @@ function visitModal(id) {
         <div class="field"><label>날짜</label><input class="input" type="date" id="viDate" value="${esc(v ? v.date : dkey())}"></div>
         <div class="field"><label>진료비 (원)</label><input class="input" type="number" id="viCost" value="${v && v.cost ? v.cost : ''}" placeholder="0"></div>
       </div>
-      <div class="field" style="margin-top:12px"><label>병원</label><input class="input" id="viHospital" value="${esc(v ? v.hospital : '')}" placeholder="예: 내방동물병원(서초)"></div>
+      <div class="field" style="margin-top:12px"><label>병원</label><input class="input" id="viHospital" value="${esc(v ? v.hospital : '')}" placeholder="예: ○○동물병원"></div>
       <div class="field" style="margin-top:12px"><label>진료 사유 <b style="color:#C0453B;font-weight:600">필수</b></label><input class="input" id="viReason" value="${esc(v ? v.reason : '')}" placeholder="예: 예방접종, 피부 발진, 정기검진"></div>
       <div class="field" style="margin-top:12px"><label>진단 · 처치</label><input class="input" id="viDiag" value="${esc(v ? v.diagnosis : '')}" placeholder="예: 심장사상충 예방 1차"></div>
       <div class="field" style="margin-top:12px"><label>메모</label><textarea class="input" id="viNote" rows="3" style="height:auto;font-family:inherit;line-height:1.6;padding:10px" placeholder="처방약, 다음 내원일, 특이사항">${esc(v ? v.note || '' : '')}</textarea></div>
@@ -1765,7 +1777,7 @@ function visitModal(id) {
       <button class="btn btn-primary" style="flex:1" data-act="save-visit" data-v="${v ? v.id : ''}">저장</button></div>`, true);
 }
 
-const VISIT_PROMPT = "첨부한 동물병원 진료 기록(영수증·진료비 내역서·처방전)을 읽고 아래 형식으로만 정리해줘.\n설명이나 인사말 없이 한 줄에 한 번의 내원만.\n\n2026.07.25 | 내방동물병원(서초) | 심장사상충 예방 | 심장사상충 예방 1차 | 32000\n\n날짜 | 병원 | 진료 사유 | 진단·처치 | 진료비(숫자만)";
+const VISIT_PROMPT = "첨부한 동물병원 진료 기록(영수증·진료비 내역서·처방전)을 읽고 아래 형식으로만 정리해줘.\n설명이나 인사말 없이 한 줄에 한 번의 내원만.\n\n2026.07.25 | ○○동물병원 | 심장사상충 예방 | 심장사상충 예방 1차 | 32000\n\n날짜 | 병원 | 진료 사유 | 진단·처치 | 진료비(숫자만)";
 
 function visitsBulkModal() {
   openModal(`
@@ -1785,7 +1797,7 @@ function visitsBulkModal() {
         </div>
       </div>
       <div class="field" style="margin-top:14px"><label>붙여넣기 <span style="font-weight:400;color:var(--ink-3);font-size:11px">— 한 줄에 한 번 · | 로 구분</span></label>
-        <textarea class="input" id="visitBulk" rows="7" style="font-family:var(--mono);font-size:12px" placeholder="2026.07.25 | 내방동물병원(서초) | 심장사상충 예방 | 심장사상충 예방 1차 | 32000"></textarea>
+        <textarea class="input" id="visitBulk" rows="7" style="font-family:var(--mono);font-size:12px" placeholder="2026.07.25 | ○○동물병원 | 심장사상충 예방 | 심장사상충 예방 1차 | 32000"></textarea>
       </div>
       <div class="tiny muted" style="margin-top:8px">구분자가 없어도 날짜로 시작하면 인식합니다. 금액은 숫자만 읽습니다.</div>
     </div>
@@ -1949,6 +1961,8 @@ function viewProfile() {
             </select>
           </div>
         </div>
+        <div class="tiny" style="color:var(--ink-3);margin-top:10px;line-height:1.55">${esc(sexNeuterSummary(p))}</div>
+        <button class="btn btn-primary btn-block" data-act="save-profile" style="margin-top:12px">저장하기</button>
       </div>
 
       <div class="sec-head"><h2>알러지 체크리스트</h2><span class="rule"></span><span class="side">${petAllergens().length}개 선택</span></div>
@@ -2067,7 +2081,7 @@ function renderOnb() {
   if (onbStep === 0) {
     body = `
       <div class="field"><label>아이 이름</label>
-        <input class="input" id="onbName" value="${esc(d.name)}" placeholder="예: 몽치" autocomplete="off"></div>
+        <input class="input" id="onbName" value="${esc(d.name)}" placeholder="예: ○○" autocomplete="off"></div>
       <div class="field" style="margin-top:18px"><label>종류</label>
         <div class="species-grid" style="margin-top:4px">
           ${rankByPop('species', Object.keys(SPECIES)).map(k => `
@@ -2193,7 +2207,49 @@ function syncProfileForm() {
   if (val('pBirth') != null) S.pet.birth = val('pBirth');
   if (val('pWeight') != null) S.pet.weight = Number(val('pWeight')) || S.pet.weight;
   if (val('pSex') != null) S.pet.sex = val('pSex');
-  if (val('pNeutered') != null) S.pet.neutered = val('pNeutered') === '1';
+  if (val('pNeutered') != null) {
+    const nv = val('pNeutered') === '1';
+    if (nv && !S.pet.neutered) S.pet.neuteredAt = dkey();
+    if (!nv) S.pet.neuteredAt = null;
+    S.pet.neutered = nv;
+  }
+}
+
+/* 성별·중성화 기반 파생 분석 (참고용) */
+function sexNeuterSummary(p) {
+  const sx = p.sex === '여아' ? '여아' : '남아';
+  const n = p.neutered ? '중성화 완료' : '중성화 미완료';
+  const kcal = p.neutered ? '권장 칼로리 계수 1.6 (중성화 기준)' : '권장 칼로리 계수 1.8 (미중성화 기준)';
+  const tail = p.neutered
+    ? '중성화 후에는 호르몬 변화로 대사량이 줄고 식욕이 늘어 체중이 증가하기 쉬워, 체중 변화 분석에 반영됩니다.'
+    : (sx === '여아' ? '미중성화 여아는 발정 주기 전후 식욕·활동 변화가 있을 수 있습니다.' : '미중성화 남아는 활동량과 영역 행동이 더 많을 수 있습니다.');
+  return `${sx} · ${n} → ${kcal}. ${tail} 참고용이며 정확한 판단은 수의사와 상담하세요.`;
+}
+
+/* 체중 증가 시 중성화 영향 메시지. 증가가 아니면 null */
+function neuterWeightInsight() {
+  const p = S.pet || {};
+  const ws = (S.weights || []).slice().sort((a, b) => dparse(b.date) - dparse(a.date));
+  if (ws.length < 2) return null;
+  const cur = ws[0];
+  const base = ws.find(w => dparse(w.date) <= daysAgo(30)) || ws[ws.length - 1];
+  if (!base || base === cur || !base.kg) return null;
+  const pct = (cur.kg - base.kg) / base.kg * 100;
+  if (pct < 3) return null;
+  const since = p.neuteredAt ? Math.floor((Date.now() - dparse(p.neuteredAt)) / 864e5) : null;
+  const recent = p.neutered && since != null && since <= 180;
+  let body;
+  if (p.neutered) {
+    body = `${base.kg}kg → ${cur.kg}kg (+${pct.toFixed(1)}%). 중성화 후에는 호르몬 변화로 대사량이 줄고 식욕이 늘어 체중이 늘 수 있어요${recent ? ` (중성화 ${since}일 경과)` : ''}. 급여량을 중성화 기준(1.6)으로 점검하고 활동량을 늘려 보세요.`;
+  } else {
+    body = `${base.kg}kg → ${cur.kg}kg (+${pct.toFixed(1)}%). 미중성화 상태 기준 체중이 늘고 있어요. 급여량(계수 1.8)과 활동량을 점검해 주세요.`;
+  }
+  return { pct, title: p.neutered ? '체중 증가 — 중성화 영향 가능성' : '체중이 늘고 있습니다', body: body + ' (참고용, 수의사 상담 우선)' };
+}
+function neuterInsightCard() {
+  const i = neuterWeightInsight();
+  if (!i) return '';
+  return `<div class="card card-pad" style="margin-bottom:14px;border-left:3px solid var(--amber)"><div style="font-weight:600;font-size:13px">${esc(i.title)}</div><div class="tiny" style="color:var(--ink-3);margin-top:5px;line-height:1.6">${esc(i.body)}</div></div>`;
 }
 
 /* =========================================================
@@ -2723,15 +2779,15 @@ function ensureState() {
     ];
   }
   if (!S.acts) S.acts = [
-    { id: uid(), ts: new Date(Date.now() - 3 * 864e5).toISOString(), type: '미용', title: '목욕 + 발바닥 미용', place: '멍멍살롱', durationMin: 90, note: '귀 뒤 발진 관찰됨', by: '지수' },
-    { id: uid(), ts: new Date(Date.now() - 12 * 864e5).toISOString(), type: '병원', title: '정기 검진 · 접종', place: '서울 24시 동물병원', durationMin: 60, note: '광견병 접종', by: '나' },
+    { id: uid(), ts: new Date(Date.now() - 3 * 864e5).toISOString(), type: '미용', title: '목욕 + 발바닥 미용', place: '○○살롱', durationMin: 90, note: '귀 뒤 발진 관찰됨', by: '지수' },
+    { id: uid(), ts: new Date(Date.now() - 12 * 864e5).toISOString(), type: '병원', title: '정기 검진 · 접종', place: '○○ 24시 동물병원', durationMin: 60, note: '광견병 접종', by: '나' },
     { id: uid(), ts: new Date(Date.now() - 19 * 864e5).toISOString(), type: '놀이터', title: '애견 놀이터 1시간', place: '망원 유기견보호소', durationMin: 60, note: '', by: '지수' }
   ];
   if (!S.vax) S.vax = [
-    { id: uid(), key: 'rabies', name: '광견병', date: '2025-09-12', nextDue: '2026-09-12', hospital: '서울 24시 동물병원', vet: '김수의', dose: 2, note: '법정 예방접종', by: '나', photo: null },
-    { id: uid(), key: 'dhpp', name: '종합백신 (DHPPL)', date: '2026-03-18', nextDue: '2027-03-18', hospital: '서울 24시 동물병원', vet: '김수의', dose: 6, note: '연간 부스터', by: '지수', photo: null },
-    { id: uid(), key: 'kennel', name: '기관지염 (켄넬코프)', date: '2026-03-30', nextDue: '2027-03-30', hospital: '내방동물병원(서초)', vet: '박내과', dose: 3, note: '', by: '나', photo: null },
-    { id: uid(), key: 'heartworm', name: '심장사상충 예방', date: '2026-10-25', nextDue: '2026-11-25', hospital: '내방동물병원(서초)', vet: '', dose: 4, note: '월 1회 구충', by: '지수', photo: null }
+    { id: uid(), key: 'rabies', name: '광견병', date: '2025-09-12', nextDue: '2026-09-12', hospital: '○○ 24시 동물병원', vet: '○○○', dose: 2, note: '법정 예방접종', by: '나', photo: null },
+    { id: uid(), key: 'dhpp', name: '종합백신 (DHPPL)', date: '2026-03-18', nextDue: '2027-03-18', hospital: '○○ 24시 동물병원', vet: '○○○', dose: 6, note: '연간 부스터', by: '지수', photo: null },
+    { id: uid(), key: 'kennel', name: '기관지염 (켄넬코프)', date: '2026-03-30', nextDue: '2027-03-30', hospital: '○○동물병원', vet: '○○○', dose: 3, note: '', by: '나', photo: null },
+    { id: uid(), key: 'heartworm', name: '심장사상충 예방', date: '2026-10-25', nextDue: '2026-11-25', hospital: '○○동물병원', vet: '', dose: 4, note: '월 1회 구충', by: '지수', photo: null }
   ];
   if (!S.poops) S.poops = (() => { const mk = (ago2, h, shape, color, ex) => { const d = new Date(); d.setDate(d.getDate() - ago2); d.setHours(h, 0, 0, 0); return Object.assign({ id: uid(), ts: d.toISOString(), shape, color, mucus: false, blood: false, straining: false, diarrhea: false, photo: '', memo: '', walkId: '', by: '나' }, ex || {}); }; return [mk(0, 8, 4, '갈색(정상)'), mk(1, 8, 3, '갈색(정상)', { memo: '환절기 특이사항 없음' }), mk(2, 19, 5, '갈색(정상)'), mk(4, 9, 6, '노란색', { diarrhea: true, memo: '간식 과식 후' })]; })();
   if (!S.pees) S.pees = (() => { const mk = (ago2, h, color, status, ex) => { const d = new Date(); d.setDate(d.getDate() - ago2); d.setHours(h, 0, 0, 0); return Object.assign({ id: uid(), ts: d.toISOString(), color, status, amount: '', discomfort: false, memo: '', walkId: '', by: '나' }, ex || {}); }; return [mk(0, 8, '옅은 노란색', '정상적으로 배뇨'), mk(1, 19, '일반적인 노란색', '정상적으로 배뇨'), mk(3, 8, '진한 노란색', '정상적으로 배뇨', { memo: '장시간 산책 후' })]; })();
@@ -2997,7 +3053,7 @@ function bulkVaxModal() {
         '<input type="file" accept="image/*" style="display:none" onchange="bulkOcrFile(this)">' +
       '</label>' +
       '<div id="bulkOcrMsg" class="tiny" style="color:var(--ink-3);margin:8px 0 0;min-height:16px"></div>' +
-      '<textarea id="bulkText" class="input" rows="10" style="width:100%;margin-top:10px;font-family:var(--mono);font-size:12px;line-height:1.7" placeholder="2026.07.25 심장사상충예방 1차 내방동물병원(서초)"></textarea>' +
+      '<textarea id="bulkText" class="input" rows="10" style="width:100%;margin-top:10px;font-family:var(--mono);font-size:12px;line-height:1.7" placeholder="2026.07.25 심장사상충예방 1차 ○○동물병원"></textarea>' +
       '<button class="btn btn-primary btn-block" style="margin-top:12px" data-act="bulk-vax-save">등록</button>' +
       '<div class="tiny" style="color:var(--ink-3);margin-top:8px;text-align:center">이미 등록된 기록은 중복 등록되지 않습니다</div>' +
     '</div>'
@@ -3172,7 +3228,7 @@ function healthWeight() {
   const target = S.pet.targetWeight;
   const diff = cur && target ? +(cur.kg - target).toFixed(1) : 0;
 
-  return `
+  return neuterInsightCard() + `
     <div class="card" style="margin-bottom:14px">
       <div class="wt-hero">
         <div>
@@ -3507,7 +3563,8 @@ function careAlerts() {
     const a = ws[0], b = ws.find(w => dparse(w.date) <= daysAgo(30));
     if (b) {
       const ch = (a.kg - b.kg) / b.kg * 100;
-      if (Math.abs(ch) >= 5) out.push({ t: 'a', title: `한 달 새 체중이 ${Math.abs(ch).toFixed(1)}% ${ch > 0 ? '늘었습니다' : '줄었습니다'}`, body: `${b.kg}kg → ${a.kg}kg. 급여량과 활동량을 함께 확인하고, 지속되면 수의사와 상담해 주세요.`, route: 'health' });
+      if (ch >= 3 && neuterWeightInsight()) { const ni = neuterWeightInsight(); out.push({ t: 'a', title: ni.title, body: ni.body, route: 'health' }); }
+      else if (Math.abs(ch) >= 5) out.push({ t: 'a', title: `한 달 새 체중이 ${Math.abs(ch).toFixed(1)}% ${ch > 0 ? '늘었습니다' : '줄었습니다'}`, body: `${b.kg}kg → ${a.kg}kg. 급여량과 활동량을 함께 확인하고, 지속되면 수의사와 상담해 주세요.`, route: 'health' });
     }
   }
   return out.slice(0, 2);
@@ -3540,6 +3597,7 @@ function weightMini() {
         <div class="num" style="font-size:30px;font-weight:600;line-height:1">${cur ? cur.kg : '—'}<small style="font-size:11px;color:var(--ink-3);font-weight:400">kg</small></div>
         <span class="tag ${d === 0 ? 'n' : d > 0 ? 'a' : 'g'}" style="margin-bottom:3px">${d > 0 ? '+' : d < 0 ? '−' : ''}${Math.abs(d)}kg</span>
       </div>
+      ${(() => { const i = neuterWeightInsight(); return i ? `<div class="tiny" style="color:var(--amber);margin-top:6px;line-height:1.5">${esc(i.title)}</div>` : ''; })()}
       <div class="tiny" style="color:var(--ink-3);margin-top:6px">목표 ${S.pet.targetWeight || '—'}kg · 최근 ${cur ? rel(dparse(cur.date).toISOString()) : '—'}</div>
       <button class="btn btn-line btn-sm btn-block" style="margin-top:9px" data-act="add-weight">체중 기록</button>
     </div></div>`;
@@ -3655,7 +3713,7 @@ function vaxModal(preset) {
       </div>
       <div class="grid2" style="margin-top:10px">
         <div class="field"><label>다음 접종 예정일</label><input class="input" type="date" id="vaxNext" value="${nextDue}" style="font-family:var(--mono)"></div>
-        <div class="field"><label>병원</label><input class="input" id="vaxHosp" value="${esc(p.hospital || '')}" placeholder="예: 서울 24시 동물병원"></div>
+        <div class="field"><label>병원</label><input class="input" id="vaxHosp" value="${esc(p.hospital || '')}" placeholder="예: ○○ 24시 동물병원"></div>
       </div>
       <div class="field" style="margin-top:10px"><label>메모</label><input class="input" id="vaxNote" value="${esc(p.note || '')}" placeholder="예: 연간 부스터, 이상 반응 없음"></div>
 
@@ -3673,7 +3731,7 @@ function vaxModal(preset) {
           <span class="btn btn-line btn-sm" style="pointer-events:none">파일 선택</span>
         </label>
         <input type="file" id="vaxPhoto" accept="image/*" style="display:none">
-        <textarea class="textarea" id="vaxText" placeholder="접종 내역을 붙여넣어도 자동으로 채웁니다. 예) 2026.03.18 종합백신 6차 서울24시동물병원" style="margin-top:8px;min-height:56px;font-size:12px"></textarea>
+        <textarea class="textarea" id="vaxText" placeholder="접종 내역을 붙여넣어도 자동으로 채웁니다. 예) 2026.03.18 종합백신 6차 ○○24시동물병원" style="margin-top:8px;min-height:56px;font-size:12px"></textarea>
         <button class="linkbtn" style="margin-top:6px" data-act="vax-parse">텍스트에서 자동 입력</button>
       </div>
     </div>
@@ -3802,7 +3860,7 @@ function actModal() {
       </div>
       <div class="field" style="margin-top:12px"><label>제목</label><input class="input" id="acTitle" placeholder="예: 목욕 + 발바닥 미용"></div>
       <div class="grid2" style="margin-top:10px">
-        <div class="field"><label>장소</label><input class="input" id="acPlace" placeholder="예: 멍멍살롱"></div>
+        <div class="field"><label>장소</label><input class="input" id="acPlace" placeholder="예: ○○살롱"></div>
         <div class="field"><label>날짜</label><input class="input" type="date" id="acDate" value="${dkey()}" style="font-family:var(--mono)"></div>
       </div>
       <div class="grid2" style="margin-top:10px">
@@ -4185,6 +4243,15 @@ setInterval(() => {
   const el = document.getElementById('walkClock');
   if (el && S.walkActive && S.walkActive.start) el.textContent = elapsedStr(S.walkActive.start);
 }, 1000);
+
+/* 프로필 입력은 값을 바꾸는 즉시 자동 저장(재렌더로 선택이 사라지지 않도록) */
+document.addEventListener('change', (e) => {
+  const id = e.target && e.target.id;
+  if (S.route !== 'profile' || !['pName', 'pBreed', 'pBirth', 'pWeight', 'pSex', 'pNeutered'].includes(id)) return;
+  syncProfileForm(); save();
+  if (id === 'pSex' || id === 'pNeutered') render();
+  toast('자동 저장되었습니다');
+});
 
 init();
 

@@ -119,7 +119,7 @@ export default function ListingComposer({
           type="text"
           value={record.purchaseChannel ?? ''}
           onChange={(e) => onChange({ purchaseChannel: e.target.value })}
-          placeholder="예: 쿠팡, 당근, 오프라인 매장"
+          placeholder="예: 온라인 쇼핑몰, 중고거래 앱, 오프라인 매장"
           className="w-full rounded-[9px] border border-slate-300 px-3 py-2.5 text-[15px]"
         />
       </label>
@@ -159,7 +159,7 @@ export default function ListingComposer({
           type="text"
           value={record.place ?? ''}
           onChange={(e) => onChange({ place: e.target.value })}
-          placeholder="예: 강남역 2번 출구, 서울 송파구"
+          placeholder="예: ○○역 ○번 출구, ○○시 ○○구"
           className="w-full rounded-[9px] border border-slate-300 px-3 py-2.5 text-[15px]"
         />
       </label>

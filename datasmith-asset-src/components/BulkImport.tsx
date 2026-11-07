@@ -401,7 +401,7 @@ export default function BulkImport() {
             }}
             rows={6}
             aria-label="표 붙여넣기"
-            placeholder={'자산이름\t카테고리\t수량\t상태\n아이폰 16 프로\t전자기기\t1\t사용 중'}
+            placeholder={'자산이름\t카테고리\t수량\t상태\n스마트폰 A\t전자기기\t1\t사용 중'}
             className="mt-2 w-full rounded-[9px] border border-slate-300 p-2.5 text-[12.5px] leading-5 outline-none focus:border-blue-500"
           />
           <p className="mt-1 text-[11.5px] text-slate-400">엑셀에서 표를 복사해 그대로 붙여입력해도 됩니다.</p>

@@ -354,7 +354,7 @@
       <button type="button" data-go="signin" class="${tab === 'signin' ? 'on' : ''}">로그인</button>
     </div>
     <form class="auth-form" id="authForm" novalidate>
-      ${view === 'signup' ? `<label class="af"><span>보호자 이름</span><input class="input" name="name" placeholder="김보호" autocomplete="name"></label>` : ''}
+      ${view === 'signup' ? `<label class="af"><span>보호자 이름</span><input class="input" name="name" placeholder="홍길동" autocomplete="name"></label>` : ''}
       <label class="af"><span>이메일</span><input class="input" name="email" type="email" placeholder="you@example.com" autocomplete="email" required></label>
       ${view !== 'forgot' ? `<label class="af"><span>비밀번호</span><input class="input" name="pw" type="password" placeholder="6자 이상" autocomplete="${view === 'signup' ? 'new-password' : 'current-password'}" required></label>` : ''}
       ${view === 'signup' ? `<label class="af"><span>반려동물 이름 <em>선택</em></span><input class="input" name="petName" placeholder="몽치"></label>` : ''}

@@ -24,6 +24,7 @@ import { computeDepreciation } from './depreciation';
 import { daysSince, formatKrw, formatKrwShort } from './format';
 import { getMode } from './lifestyle';
 import { summarizeLedger } from './ledger';
+import { fixedCostSummary } from './fixedCost';
 
 // ---------------------------------------------------------------- 타입
 export type ModeSection = 'statement' | 'reminders' | 'categories' | 'recent' | 'holdings';
@@ -160,6 +161,13 @@ const RANKS: Record<LifestyleModeKey, [number, string][]> = {
     [800, '자원 순환'],
     [1600, '에코 마스터'],
   ],
+  business_owner: [
+    [0, '장부 시작'],
+    [100, '비용 파악'],
+    [350, '운영 루틴'],
+    [800, '원가 설계자'],
+    [1600, '사장님 마스터'],
+  ],
 };
 
 const RANK_EMOJI = ['•', '◆', '◆◆', '★', '★★'];
@@ -177,6 +185,7 @@ const SECTIONS: Record<LifestyleModeKey, ModeSection[]> = {
   life_curator: ['recent', 'holdings', 'categories', 'statement'],
   resell_master: ['statement', 'holdings', 'categories', 'recent'],
   eco_life: ['statement', 'holdings', 'categories', 'recent'],
+  business_owner: ['statement', 'reminders', 'holdings', 'categories'],
 };
 
 // ---------------------------------------------------------------- 계산 도우미
@@ -620,6 +629,49 @@ export function computeModeProgress(
       quests = [
         { key: 'q1', label: '기부·재활용으로 보내기', done: doneEco.length > 0, detail: '폐기 대신 다시 쓰기', href: '/disposals/methods/' },
         { key: 'q2', label: '수리 후 사용', done: keptInstead.length > 0, detail: '재활용에서 "계속 보유" 선택', href: '/disposals/' },
+      ];
+      break;
+    }
+
+    // ─────────────────────────── 자영업자
+    case 'business_owner': {
+      const fixed = fixedCostSummary(assets);
+      const realizedCount = tx.filter((t) => t.realizedAmount !== undefined).length;
+      add('fixed', '고정비 등록', fixed.items.length, 15, '월 고정비(임대·렌탈·보험·구독)를 등록하면');
+      add('warranty', '보증 기한 입력', withWarranty.length, 10, '장비 보증 종료일을 입력하면');
+      add('price', '구매가 입력', priceFilled, 5, '장비 구매가를 입력하면');
+      add('realized', '손익 확정', realizedCount, 20, '장비를 팔고 실제 받은 금액을 확정하면');
+      earnLine = '고정비 등록 = 15점 · 보증 기한 입력 = 10점 · 손익 확정 = 20점 · 구매가 입력 = 5점';
+      hero = {
+        label: '월 고정비',
+        metricKey: 'fixed-cost',
+        value: fixed.items.length === 0 ? '-' : formatKrw(fixed.total),
+        sub:
+          fixed.items.length === 0
+            ? '고정비를 등록하면 매달 나가는 총액이 계산됩니다.'
+            : `${fixed.items.length}건 합계${fixed.incomplete > 0 ? ` · 금액 미입력 ${fixed.incomplete}건 제외` : ''}`,
+        tone: 'plain',
+      };
+      sub = [
+        {
+          label: '장비 일일 비용',
+          metricKey: 'daily',
+          value: dailyCost === null ? '-' : `${Math.round(dailyCost).toLocaleString('ko-KR')}원`,
+          sub: dailyCost === null ? '구매일이 있는 자산이 없습니다.' : '평균 (구매가 ÷ 사용일)',
+          tone: 'plain',
+        },
+        { label: '보증 관리',
+        metricKey: 'warranty-filled', value: `${withWarranty.length}개`, sub: '보증 종료일 입력 기준', tone: withWarranty.length > 0 ? 'good' : 'plain' },
+      ];
+      badges = [
+        { key: 'b1', label: '첫 고정비', earned: fixed.items.length >= 1, detail: '고정비 1건 등록' },
+        { key: 'b2', label: '보증 5건', earned: withWarranty.length >= 5, detail: '보증 종료일 5건 입력' },
+        { key: 'b3', label: '흑자 정리', earned: ledger.realizedNet > 0, detail: '장비 처분 손익 플러스' },
+      ];
+      quests = [
+        { key: 'q1', label: '월 고정비 등록', done: fixed.items.length > 0, detail: '임대료·렌탈·보험·구독', href: '/assets/' },
+        { key: 'q2', label: '장비 보증 종료일 입력', done: withWarranty.length > 0, detail: '고장 전에 만료 알림 받기', href: '/assets/' },
+        { key: 'q3', label: '장비 구매가 입력', done: priceFilled > 0, detail: '일일 비용 계산의 기준', href: '/assets/' },
       ];
       break;
     }

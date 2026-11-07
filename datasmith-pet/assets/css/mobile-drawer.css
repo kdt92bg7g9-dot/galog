@@ -34,3 +34,9 @@ body.pet-drawer-open .rail{box-shadow:0 0 40px rgba(15,74,63,.22)}
 /* v2.34.17: 메뉴명 양옆의 세로 막대(|) 제거 */
 .topbar-in .tb-title{padding-left:0!important;border-left:0!important}
 .tb-title .sep{display:none!important}
+
+/* v2.34.23: 새 반려동물 모달 — 입력/버튼 간격 정돈 */
+#modalIn .pp .field label{display:block;margin-bottom:6px}
+#modalIn .pp .row{gap:8px}
+#modalIn .pp .row .btn{min-width:88px}
+@media (max-width:520px){#modalIn .pp .row .btn{flex:1 1 0}}

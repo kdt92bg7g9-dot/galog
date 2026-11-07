@@ -22,6 +22,7 @@ import {
   loanPlan,
   monthlyAmountForCycle,
   MONTH_KEYS,
+  contractInfo,
 } from '@/lib/fixedCost';
 import type { BillingCycle, CashKind, LoanRepaymentKey } from '@/lib/types';
 
@@ -44,12 +45,14 @@ type FormState = {
   purchaseVendor:string;
   // 구독
   billingCycle: BillingCycle;
-  amountVariability: 'same' | 'variable';
+  amountVariability: 'same' | 'variable' | 'yearly';
+  yearlyAmounts: Record<string, number>;
   monthlyAmounts: Record<string, number>;
   billingDay: string;
   // 대출 · 예금
   annualRate: string;
   loanTermMonths: string;
+  contractMonths: string;
   loanRepayment: LoanRepaymentKey;
   // 현금·예금
   cashKind: CashKind | '';
@@ -74,11 +77,13 @@ function toForm(asset?: Asset): FormState {
     warrantyEndDate:asset?.warrantyEndDate??'',
     purchaseVendor:asset?.purchaseVendor??'',
     billingCycle: asset?.billingCycle ?? DEFAULT_BILLING_CYCLE,
-    amountVariability: asset?.amountVariability === 'variable' ? 'variable' : 'same',
+    amountVariability: asset?.amountVariability === 'variable' ? 'variable' : asset?.amountVariability === 'yearly' ? 'yearly' : 'same',
+    yearlyAmounts: (asset?.yearlyAmounts ?? {}) as Record<string, number>,
     monthlyAmounts: (asset?.monthlyAmounts ?? {}) as Record<string, number>,
     billingDay: asset?.billingDay != null ? String(asset.billingDay) : '',
     annualRate: asset?.annualRate != null ? String(asset.annualRate) : '',
     loanTermMonths: asset?.loanTermMonths != null ? String(asset.loanTermMonths) : '',
+    contractMonths: asset?.contractMonths != null ? String(asset.contractMonths) : '',
     loanRepayment: asset?.loanRepayment ?? DEFAULT_LOAN_REPAYMENT,
     cashKind: asset?.cashKind ?? '',
   };
@@ -173,6 +178,16 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
     else next[k] = n;
     set('monthlyAmounts', next);
   };
+  const setYearAmount = (y: string, raw: string) => {
+    const digits = raw.replace(/[^0-9]/g, '');
+    const n = Number(digits);
+    const next = { ...form.yearlyAmounts };
+    if (!digits || !n) delete next[y];
+    else next[y] = n;
+    set('yearlyAmounts', next);
+  };
+  const thisYear = new Date().getFullYear();
+  const yearRows = [thisYear + 1, thisYear, thisYear - 1, thisYear - 2].map(String);
   const isLoan = form.category === 'loan';
   const isCash = form.category === 'cash';
   // 카테고리에 따라 같은 칸의 이름이 달라집니다(금액 하나를 서로 다른 뜻으로 쓰기 때문).
@@ -213,6 +228,11 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
     return { total, count: entered.length, avg: entered.length ? Math.round(total / entered.length) : 0, max, min };
   }, [isSubscription, form.amountVariability, form.monthlyAmounts]);
 
+  const contractPreview = useMemo(() => {
+    if (!isSubscription) return null;
+    return contractInfo({ category: 'fixedcost', purchasePrice: num(form.purchasePrice) ?? undefined, billingCycle: form.billingCycle, amountVariability: form.amountVariability, yearlyAmounts: form.yearlyAmounts, purchaseDate: form.purchaseDateUnknown ? undefined : form.purchaseDate || undefined, contractMonths: num(form.contractMonths) ?? undefined } as unknown as Asset);
+  }, [isSubscription, form.purchasePrice, form.billingCycle, form.amountVariability, form.yearlyAmounts, form.purchaseDate, form.purchaseDateUnknown, form.contractMonths]);
+
   const preview = useMemo(() => {
     if (noDepreciation) return null;
     return computeDepreciation({
@@ -247,6 +267,10 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
       if (day === null || !Number.isInteger(day) || day < 1 || day > 31) {
         list.push('결제일은 1~31 사이의 숫자로 입력하십시오.');
       }
+    }
+    if (isSubscription && form.contractMonths.trim() !== '') {
+      const cm = num(form.contractMonths);
+      if (cm === null || !Number.isInteger(cm) || cm < 1 || cm > 600) list.push('약정 기간은 1~600 사이의 개월 수로 입력하십시오.');
     }
     if (isLoan) {
       if (form.annualRate.trim() !== '') {
@@ -305,12 +329,17 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
       warrantyEndDate:form.warrantyEndDate||undefined,
       purchaseVendor:form.purchaseVendor.trim()||undefined,
       // 구독·대출·현금에서만 쓰는 값입니다. 다른 카테고리로 변경하면 삭제하서 섞이지 않게 합니다.
-      billingCycle: isSubscription ? form.billingCycle : undefined,
+      billingCycle: isSubscription ? (form.amountVariability === 'yearly' ? 'yearly' : form.billingCycle) : undefined,
       amountVariability: isSubscription ? form.amountVariability : undefined,
       monthlyAmounts:
         isSubscription && form.amountVariability === 'variable'
           ? Object.fromEntries(MONTH_KEYS.map((k) => [k, form.monthlyAmounts[k]]).filter(([, v]) => typeof v === 'number' && (v as number) > 0))
           : undefined,
+      yearlyAmounts:
+        isSubscription && form.amountVariability === 'yearly'
+          ? Object.fromEntries(Object.entries(form.yearlyAmounts).filter(([y, v]) => /^\d{4}$/.test(y) && typeof v === 'number' && v > 0))
+          : undefined,
+      contractMonths: isSubscription && form.amountVariability !== 'variable' ? (num(form.contractMonths) ?? undefined) : undefined,
       billingDay: isSubscription ? (num(form.billingDay) ?? undefined) : undefined,
       annualRate: isLoan || isCash ? (num(form.annualRate) ?? undefined) : undefined,
       loanTermMonths: isLoan ? (num(form.loanTermMonths) ?? undefined) : undefined,
@@ -529,10 +558,11 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
         <section className="space-y-3 card card-pad">
           <h2 className="h-sec">고정비 정보</h2>
           <Field label="금액 방식">
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2" role="radiogroup" aria-label="금액 방식">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3" role="radiogroup" aria-label="금액 방식">
               {([
                 ['same', '매월 동일', '매달 같은 금액. 월세·인터넷·구독료 등'],
                 ['variable', '매월 변동', '매달 나오지만 금액이 달라짐. 가스비·수도세·전기료·관리비 등'],
+                ['yearly', '매년 변동', '1년에 한 번 내며 해마다 금액이 달라짐. 자동차세·보험료·재산세 등'],
               ] as const).map(([v, label, help]) => (
                 <label
                   key={v}
@@ -572,11 +602,30 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
               <span className="sub-2">실제로 낸 달에만 적으면 됩니다. 모바일에서는 세로로, PC에서는 격자로 배치됩니다.</span>
             </Field>
           ) : null}
+          {form.amountVariability === 'yearly' ? (
+            <Field label="연도별 결제 금액">
+              <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                {yearRows.map((y) => (
+                  <label key={y} className="flex items-center gap-2">
+                    <span className="w-12 shrink-0 text-[12px] font-semibold text-slate-600">{y}년</span>
+                    <input
+                      inputMode="numeric"
+                      value={form.yearlyAmounts[y] ?? ''}
+                      onChange={(e) => setYearAmount(y, e.target.value)}
+                      placeholder="미입력"
+                      className="num w-full rounded-[8px] border border-slate-300 px-2.5 py-2 text-[15px]"
+                    />
+                  </label>
+                ))}
+              </div>
+              <span className="sub-2">그 해에 실제로 낸(낼) 금액을 적으세요. 올해 금액 ÷ 12가 월 고정비로 계산되고, 입력하지 않은 해는 계산에서 빠집니다.</span>
+            </Field>
+          ) : null}
           <Field label="결제 주기">
             <select
-              value={form.amountVariability === 'variable' ? 'monthly' : form.billingCycle}
+              value={form.amountVariability === 'variable' ? 'monthly' : form.amountVariability === 'yearly' ? 'yearly' : form.billingCycle}
               onChange={(e) => set('billingCycle', e.target.value as BillingCycle)}
-              disabled={form.amountVariability === 'variable'}
+              disabled={form.amountVariability === 'variable' || form.amountVariability === 'yearly'}
               className="w-full rounded-[9px] border border-slate-300 px-3 py-2.5 text-[15px] disabled:bg-slate-100 disabled:text-slate-400"
             >
               {BILLING_CYCLES.map((c) => (
@@ -586,6 +635,18 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
               ))}
             </select>
           </Field>
+          {form.amountVariability !== 'variable' ? (
+            <Field label="약정(계약) 기간 · 선택">
+              <input
+                inputMode="numeric"
+                value={form.contractMonths}
+                onChange={(e) => set('contractMonths', e.target.value.replace(/[^0-9]/g, ''))}
+                placeholder="예: 36 (개월)"
+                className="w-full rounded-[9px] border border-slate-300 px-3 py-2.5 text-[15px]"
+              />
+              <span className="sub-2">렌탈·약정 구독처럼 기간이 정해진 경우에 적으세요. 월 고정비 × 전체 개월 수로 총 부담액을 계산합니다. 시작일은 위의 날짜를 씁니다.</span>
+            </Field>
+          ) : null}
           <Field label="결제일 · 선택">
             <input
               inputMode="numeric"
@@ -623,8 +684,40 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
               ) : (
                 <p className="sub">매월 실제 금액을 입력하면 연간 총액·월평균·최고·최저 달을 자동으로 계산합니다. 모든 달을 채울 필요는 없습니다.</p>
               )
+            ) : form.amountVariability === 'yearly' ? (
+              (form.yearlyAmounts[String(thisYear)] ?? 0) > 0 ? (
+                <>
+                  <div className="flex items-baseline justify-between">
+                    <span className="text-[12px] text-slate-600">{thisYear}년 결제 금액</span>
+                    <span className="num text-[13.5px] font-bold text-slate-900">{formatKrw(form.yearlyAmounts[String(thisYear)])}</span>
+                  </div>
+                  <div className="mt-1 flex items-baseline justify-between">
+                    <span className="text-[12px] text-slate-600">월 기준 (÷ 12)</span>
+                    <span className="num text-[12px] font-semibold text-slate-700">{formatKrw(Math.round(form.yearlyAmounts[String(thisYear)] / 12))}</span>
+                  </div>
+                </>
+              ) : (
+                <p className="sub">올해({thisYear}년) 금액을 입력하면 월 기준 금액을 계산합니다. 다른 해 금액은 기록용으로 저장됩니다.</p>
+              )
             ) : subscriptionMonthly > 0 ? (
               <>
+                {contractPreview ? (
+                  <>
+                    <div className="flex items-baseline justify-between">
+                      <span className="text-[12px] text-slate-600">약정 {contractPreview.months}개월 총 부담액</span>
+                      <span className="num text-[13.5px] font-bold text-slate-900">{formatKrw(contractPreview.total)}</span>
+                    </div>
+                    {contractPreview.started ? (
+                      <div className="mt-1 flex items-baseline justify-between">
+                        <span className="text-[12px] text-slate-600">{contractPreview.elapsed}개월 경과 · 잔여 {contractPreview.remaining}개월</span>
+                        <span className="num text-[12px] font-semibold text-slate-700">남은 {formatKrw(contractPreview.remainingAmount)}</span>
+                      </div>
+                    ) : (
+                      <p className="sub-2 mt-1">시작일을 입력하면 경과·잔여 개월과 남은 금액을 보여 드립니다.</p>
+                    )}
+                    <div className="my-2 border-t border-slate-200" />
+                  </>
+                ) : null}
                 <div className="flex items-baseline justify-between">
                   <span className="text-[12px] text-slate-600">월 기준</span>
                   <span className="num text-[13.5px] font-bold text-slate-900">{formatKrw(subscriptionMonthly)}</span>

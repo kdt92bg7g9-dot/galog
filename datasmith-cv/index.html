@@ -1966,7 +1966,7 @@ window.__setEditLang = function (v) {
 };
 const EN = {
   "PDF로 저장": "Save as PDF", "열람 문서": "Document",
-  "관리자로 돌아가기": "Back to admin", "관리자 로그인": "Admin login", "나가기": "Leave",
+  "관리자로 돌아가기": "Back to admin", "← 관리자로 돌아가기": "← Back to admin", "관리자 미리보기 중": "Admin preview", "관리자 로그인": "Admin login", "나가기": "Leave",
   "관리자 미리보기": "Admin preview", "코드 열람": "Code access",
   "미리보기": "Preview", "열람 중": "Viewing",
   "이 문서는 열람 권한을 부여받은 개인에게만 제공됩니다. ": "This document is provided only to the individual granted access. ",
@@ -2427,7 +2427,7 @@ function viewDoc() {
 
   const nav = secs.map((s, i) => '<a href="#sec-' + esc(s.id) + '" data-nav><i>' + String(i + 1).padStart(2, "0") + "</i><span>" + esc(s.title) + "</span></a>").join("");
 
-  return chrome('<div class="docwrap"' + (isRTL(LANG) ? ' dir="rtl"' : "") + '>' +
+  return chrome((adminMode ? '<div class="pv-bar ir-btn" role="region" aria-label="관리자 미리보기"><span class="pv-bar__t">관리자 미리보기 중</span><button type="button" class="pv-bar__b" data-act="back-admin">← 관리자로 돌아가기</button></div>' : "") + '<div class="docwrap"' + (isRTL(LANG) ? ' dir="rtl"' : "") + '>' +
     '<div class="mobilebar"><div class="mobilebar__top">' +
       '<span class="mobilebar__name">' + esc(p.full_name || "이력서") + "</span>" +
       '<span class="eyebrow" style="font-size:9px">' + (adminMode ? "미리보기" : "열람 중") + "</span></div>" +
@@ -2495,15 +2495,18 @@ const ICON = {
 
 function viewAdmin() {
   if (ui.tab === "requests" && !isSuperAdmin()) ui.tab = "profile";
-  const tabs = [["profile", "01", "프로필"], ["sections", "02", "섹션 구성"], ["codes", "03", "열람 코드"], ["logs", "04", "열람 기록"], ["inforeq", "05", "정보 요청"], ["settings", "06", "설정"], ["bulk", "07", "일괄 관리"]];
-  if (isSuperAdmin()) tabs.push(["requests", "08", "가입 요청"]);
+  const NAV_IC = {"profile": "M10 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM4 17c0-3.3 2.7-5 6-5s6 1.7 6 5", "sections": "M4 5h12M4 10h12M4 15h8", "bulk": "M10 3l7 3.5-7 3.5-7-3.5zM3 10l7 3.5 7-3.5M3 13.5 10 17l7-3.5", "codes": "M5 9h10v8H5zM7 9V6.5a3 3 0 0 1 6 0V9", "logs": "M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10zM10 12.2a2.2 2.2 0 1 0 0-4.4", "inforeq": "M4 5h12v9H9l-3 3v-3H4zM8.5 8.5a1.5 1.5 0 1 1 2 1.4c-.4.2-.5.5-.5.9", "settings": "M4 6h12M4 14h12M7 4v4M13 12v4", "requests": "M8 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2.5 17c0-3 2.4-4.5 5.5-4.5M14 11v5M11.5 13.5h5"};
+  const navIcon = (k) => '<svg class="nav-ic" width="19" height="19" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="' + (NAV_IC[k] || "") + '" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const groupDefs = [["Content", [["profile", "프로필"], ["sections", "섹션 구성"], ["bulk", "일괄 관리"]]], ["Sharing", [["codes", "열람 코드"], ["logs", "열람 기록"], ["inforeq", "정보 요청"]]], ["System", [["settings", "설정"]].concat(isSuperAdmin() ? [["requests", "가입 요청"]] : [])]];
+  const tabs = []; const tabGroupAt = {};
+  groupDefs.forEach(([gl, items]) => items.forEach(([k, label], gi) => { if (gi === 0) tabGroupAt[k] = gl; tabs.push([k, String(tabs.length + 1).padStart(2, "0"), label]); }));
   /* v2.7.0: 모바일에서는 메뉴를 접고 현재 탭만 먼저 보여 줍니다 — 새로고침·직접 URL 진입에도 ui.tab 기준으로 표시됩니다. */
   const cur = tabs.find(([k]) => k === ui.tab) || tabs[0];
   return '<div class="admin">' +
     '<aside class="side">' +
       '<button type="button" class="side__toggle" data-act="side-toggle" aria-expanded="false"><span class="side__cur"><i>' + esc(cur[1]) + "</i>" + esc(LANG === "ko" ? cur[2] : (CHROME_EN[cur[2]] || cur[2])) + '</span><span class="side__toggle-lbl">메뉴 열기</span></button>' +
       '<div>' +
-      '<nav class="side__nav">' + tabs.map(([k, n, label]) => '<button data-tab="' + k + '" class="' + (ui.tab === k ? "is-on" : "") + '"><i>' + n + "</i>" + (LANG === "ko" ? label : (CHROME_EN[label] || label)) + "</button>").join("") + "</nav>" +
+      '<nav class="side__nav">' + tabs.map(([k, n, label]) => (tabGroupAt[k] ? '<span class="side__grp">' + tabGroupAt[k] + '</span>' : "") + '<button data-tab="' + k + '" class="' + (ui.tab === k ? "is-on" : "") + '">' + navIcon(k) + (LANG === "ko" ? label : (CHROME_EN[label] || label)) + "</button>").join("") + "</nav>" +
     "</div>" +
     '<div class="side__meta"><b>' + esc((me && me.email) || "—") + "</b>" + (isSuperAdmin() ? "최고관리자 계정" : "계정") + "<br>마지막 저장 " + fmtDate(admin.profile && admin.profile.updated_at) +
       '<div class="actions" style="margin-top:12px"><button class="linkbtn" data-act="preview">미리보기</button><button class="linkbtn" data-act="logout">로그아웃</button></div>' +
@@ -2534,7 +2537,17 @@ async function savePdfMobile() {
     try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) {}
     const canvas = await window.html2canvas(el, {
       scale: 2, useCORS: true, backgroundColor: "#ffffff", windowWidth: 860,
-      ignoreElements: (n) => n.classList && (n.classList.contains("doc__tools") || n.classList.contains("ir-btn"))
+      scrollX: 0, scrollY: 0,
+      ignoreElements: (n) => {
+        if (!n || !n.classList) return false;
+        if (n.classList.contains("doc__tools") || n.classList.contains("ir-btn") || n.classList.contains("mobilebar") || n.classList.contains("topbar") || n.classList.contains("rail")) return true;
+        if (n.id === "os-bar" || n.id === "livera-cbar" || (n.className && /cb-bar|cbar|livera-cbar|os-bar/.test(String(n.className)))) return true;
+        try { const cs = getComputedStyle(n); if ((cs.position === "fixed" || cs.position === "sticky") && n !== el && !el.contains(n)) return true; } catch (e) {}
+        return false;
+      },
+      onclone: (doc) => {
+        doc.querySelectorAll(".mobilebar,.topbar,.rail,.doc__tools,.ir-btn,#os-bar,#livera-cbar,[class*='cbar'],[class*='cb-bar']").forEach((x) => { x.style.display = "none"; });
+      }
     });
     const { jsPDF } = window.jspdf;
     const pdf = new jsPDF({ unit: "mm", format: "a4", compress: true });
@@ -2668,7 +2681,7 @@ function panelSections() {
                   '<button class="iconbtn" data-act="item-edit" data-sec="' + s.id + '" data-id="' + it.id + '" aria-label="항목 수정">' + ICON.pen + "</button>" +
                   '<button class="iconbtn" data-act="item-del" data-sec="' + s.id + '" data-id="' + it.id + '" aria-label="항목 삭제">' + ICON.trash + "</button></div>").join("")
               : '<p class="empty-inline">아직 항목이 없습니다.</p>') +
-            '<div><button class="btn btn--ghost btn--sm" data-act="item-add" data-sec="' + s.id + '">+ 항목 추가</button></div>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn--ghost btn--sm" data-act="item-add" data-sec="' + s.id + '">+ 항목 추가</button><button class="btn btn--ghost btn--sm" data-tab="bulk" data-bulksec="' + esc(s.title || "") + '">항목 일괄 추가 (AI·JSON)</button></div>' +
           "</div></div>";
       }).join("")
     : '<div class="panel" style="text-align:center;padding:44px 24px"><p style="margin:0 0 6px;font-size:13.5px;font-weight:600">섹션이 없습니다</p>' +
@@ -2676,6 +2689,7 @@ function panelSections() {
       '<button class="btn btn--sm" data-act="seed">기본 섹션 4개 만들기</button></div>';
 
   return pageHead("섹션 구성", "이력서의 목차를 직접 설계합니다. 순서·이름·형식을 자유롭게 바꾸세요.",
+      (admin.sections.length ? '<button class="btn btn--ghost btn--sm" data-tab="bulk" data-bulksec="">항목 일괄 추가</button> ' : "") +
       '<button class="btn btn--sm" data-act="sec-add">+ 섹션 추가</button>') +
     '<div class="seclist">' + list + "</div>" +
     '<p class="panel__note" style="margin-top:16px">눈 아이콘으로 열람 화면에서 잠시 감출 수 있습니다. 섹션을 삭제하면 안의 항목도 함께 삭제됩니다.</p>';
@@ -2823,13 +2837,22 @@ function buildResumePrompt() {
   L.push("");
   L.push('[출력 형식] JSON 배열. 각 행 예시: {"section_title":"경력","title":"…","org":"…","role":"…","period":"…","description":"…"}');
   L.push("");
+  const secs = (admin.sections || []).filter(function (x) { return !ui.bulkSec || x.title === ui.bulkSec; });
+  if (secs.length) {
+    L.push("[현재 등록된 섹션] 아래 섹션 제목을 section_title 에 글자 그대로 사용하세요.");
+    secs.forEach(function (x) { L.push("- " + x.title + " (형식: " + (x.kind === "text" ? "본문형 — description 에 본문만" : x.kind === "grid" ? "카드형 — 프로젝트·활동 등" : "타임라인형 — 경력·학력 등, period 중요") + ", 현재 항목 " + ((x.items || []).length) + "개)"); });
+    if (ui.bulkSec) L.push("이번에는 위 섹션(" + ui.bulkSec + ")에 들어갈 항목만 출력하세요.");
+    L.push("");
+  }
   L.push("[필드 정의]");
-  L.push('- section_title (필수): 행이 속할 섹션 제목. 자료 구조에 맞게 "경력/학력/프로젝트/보유기술/자격증" 등으로 지어 주세요.');
+  L.push('- section_title (필수): 행이 속할 섹션 제목. ' + (secs.length ? "위 등록된 섹션 중에서 고르고, 맞는 섹션이 없을 때만 새 제목을 지으세요." : '자료 구조에 맞게 "경력/학력/프로젝트/보유기술/자격증" 등으로 지어 주세요.'));
   L.push("- title (필수): 항목 제목 (회사명·학교명·자격증명·프로젝트명 등)");
   L.push("- org (선택): 조직·소격 · role (선택): 직책·역할");
   L.push("- period (선택): 재직·학업 기간. 원본 표기를 그대로 문자열로 (예: 2019.03 ~ 2023.02)");
   L.push("- description (선택): 담당 업무·성과. 수치는 원본의 실제 수치만 옮기세요.");
-  L.push("- image_url, link_label (선택): 원본에 명시된 링크·사진이 있을 때만.");
+  L.push("- tags (선택): 문자열 배열, 예 [\"Python\",\"SQL\"]");
+  L.push("- highlights (선택): 주요 성과 문자열 배열 (한 성과당 한 문장)");
+  L.push("- link, link_label, image_url (선택): 원본에 명시된 링크·사진이 있을 때만.");
   L.push('- en (선택): {"title":"…","description":"…"} 형태의 영문 내용. 원본에 영문이 있을 때만.');
   L.push("");
   L.push("[규칙]");
@@ -2893,7 +2916,7 @@ const RESUME_ITEM_KEYS = ["title", "org", "role", "period", "description", "tags
 function bulkClassify(objects) {
   bulkRows = objects.map(function (raw) {
     const row = { raw: raw, status: "new", errs: [], include: true, unknown: [] };
-    const st = String(raw.section_title ?? raw["섹션"] ?? raw["섹션제목"] ?? "").trim();
+    const st = String(raw.section_title ?? raw["섹션"] ?? raw["섹션제목"] ?? ui.bulkSec ?? "").trim();
     const title = String(raw.title ?? raw["제목"] ?? "").trim();
     if (!st) row.errs.push("section_title 누락");
     if (!title) row.errs.push("title 누락");
@@ -2917,6 +2940,7 @@ function bulkCounts() {
 }
 function panelBulk() {
   return pageHead("일괄 관리", "기존에 관리하던 이력서·경력 자료를 AI로 변환해 붙여넣어 한 번에 등록합니다. 등록 전 미리보기에서 검증하며, 기존 항목을 임의로 덮어쓰거나 삭제하지 않습니다.") +
+    '<p class="sub" style="margin:12px 0 0">대상: <b>' + (ui.bulkSec ? esc(ui.bulkSec) + " 섹션" : "모든 섹션") + '</b> · 지시문에 현재 섹션 구성이 자동 포함됩니다. ' + (ui.bulkSec ? '<button class="btn btn--ghost btn--sm" data-tab="bulk" data-bulksec="">모든 섹션으로 변경</button>' : "") + '</p>' +
     '<div class="panel" style="margin-top:12px">' +
       '<h3 class="h-sec" style="margin:0 0 8px">1 · AI 데이터 변환 지시문 복사</h3>' +
       '<p class="sub" style="margin:0 0 10px">기존 이력서 PDF·Word·엑셀·CSV를 AI에 전달하고, 아래 지시문을 함께 붙여 넣으면 현재 서비스 구조에 맞는 JSON으로 정리해 줍니다. 지시문은 현재 데이터 구조(섹션·항목 필드)에 맞춰 작성되어 있습니다.</p>' +
@@ -2949,7 +2973,7 @@ async function bulkApply() {
     for (let i = 0; i < bulkRows.length; i++) {
       const r = bulkRows[i];
       if (!r.include || r.status === "error") continue;
-      const stTitle = String(r.raw.section_title ?? r.raw["섹션"] ?? r.raw["섹션제목"] ?? "").trim() || "기타";
+      const stTitle = String(r.raw.section_title ?? r.raw["섹션"] ?? r.raw["섹션제목"] ?? ui.bulkSec ?? "").trim() || "기타";
       let sec = findSection(stTitle);
       if (!sec) {
         const born = await sb.from("sections").insert({ title: stTitle, kind: String(r.raw.kind || "timeline"), description: "", en: {}, position: admin.sections.length, owner_id: me.id }).select("id").single();
@@ -2960,6 +2984,8 @@ async function bulkApply() {
       }
       const payload = {};
       RESUME_ITEM_KEYS.forEach(function (k) { if (r.raw[k] !== undefined && r.raw[k] !== null && String(r.raw[k]).trim() !== "") payload[k] = r.raw[k]; });
+      if (typeof payload.tags === "string") payload.tags = payload.tags.split(/[,，]/).map(function (x) { return x.trim(); }).filter(Boolean);
+      if (typeof payload.highlights === "string") payload.highlights = payload.highlights.split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean);
       if (r.unknown.length) payload.description = ((payload.description ? payload.description + " " : "") + "[미지원 항목] " + r.unknown.map(function (k) { return k + "=" + String(r.raw[k]).trim(); }).join(", "));
       delete payload.section_id;
       const found = admin.sections.find(function (s) { return s.id === sec.id; });
@@ -3109,7 +3135,7 @@ function itemModal(secId, itemId) {
     ? '<div class="field"><label for="it-desc">본문</label><textarea id="it-desc" rows="7" placeholder="본문 입력">' + esc(it.description) + "</textarea></div>"
     : '<div class="field"><label for="it-title">제목</label><input class="input" id="it-title" value="' + esc(it.title) + '" placeholder="' + (sec.kind === "grid" ? "프로젝트 · 활동 이름" : "직무 · 전공") + '" /></div>' +
       '<div class="row row--2">' +
-        '<div class="field"><label for="it-org">회사 · 학교</label><input class="input" id="it-org" value="' + esc(it.org) + '" placeholder="예시: 쿼타랩 주식회사 · ○○대학교" /></div>' +
+        '<div class="field"><label for="it-org">회사 · 학교</label><input class="input" id="it-org" value="' + esc(it.org) + '" placeholder="예시: 주식회사 ○○○ · ○○대학교" /></div>' +
         '<div class="field"><label for="it-period">기간</label><input class="input" id="it-period" value="' + esc(it.period) + '" placeholder="2021.03 — 현재" /></div>' +
       "</div>" +
       '<div class="field"><label for="it-desc">설명</label><textarea id="it-desc" rows="4" placeholder="무엇을 했고 어떤 결과를 냈는지">' + esc(it.description) + "</textarea>" +
@@ -3751,7 +3777,7 @@ async function handleAction(act, el) {
 document.addEventListener("click", (e) => {
   const t = e.target.closest("[data-act],[data-tab]");
   if (!t) return;
-  if (t.dataset.tab) { ui.tab = t.dataset.tab; render(); return; }
+  if (t.dataset.tab) { ui.tab = t.dataset.tab; if (t.dataset.bulksec !== undefined) { ui.bulkSec = t.dataset.bulksec || ""; bulkRows = []; } render(); return; }
   e.preventDefault();
   Promise.resolve(handleAction(t.dataset.act, t)).catch((err) => toast(friendly(err)));
 });
@@ -4276,7 +4302,7 @@ Object.assign(CHROME_EN, {
   "제목 아래 작은 설명": "Short description under the title",
   "경력, 학력, 활동, 자격증…": "Experience, education, activities…",
   "디자인 시스템, 리서치": "Design system, research",
-  "예시: 쿼타랩 주식회사 · ○○대학교": "e.g. Company · University",
+  "예시: 주식회사 ○○○ · ○○대학교": "e.g. Company · University",
   "줄바꿈으로 구분하면": "Separate with line breaks",
   "주요 성과 (한 줄에 하나씩)": "Highlights (one per line)",
   "주요 성과 (한 줄에 하나)": "Highlights (one per line)",
@@ -4613,16 +4639,16 @@ function panelInfoReq() {
   const pending = list.filter((r) => r.status !== "resolved");
   const done = list.filter((r) => r.status === "resolved");
   const row = (r, isPending) => '<tr><td style="font-family:var(--mono);font-size:11.5px;white-space:nowrap">' + esc(fmtDateTime(new Date(r.created_at))) + "</td>" +
-    '<td style="max-width:160px">' + esc(r.item_title || "—") + "</td>" +
-    "<td>" + esc(r.requester_email || "—") + "</td>" +
-    '<td style="max-width:280px"><span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(r.message || "") + "</span></td>" +
+    '<td class="ir-v">' + esc(r.item_title || "—") + "</td>" +
+    '<td class="ir-v">' + esc(r.requester_email || "—") + "</td>" +
+    '<td class="ir-v ir-msg">' + esc(r.message || "") + "</td>" +
     '<td>' + (isPending ? '<span class="pill pill--exp"><i></i>' + L("대기", "Pending") + '</span>' : '<span class="pill pill--on"><i></i>' + L("완료", "Provided") + '</span>') + "</td>" +
-    '<td style="text-align:right;white-space:nowrap">' +
+    '<td class="ir-actions">' +
       (isPending ? '<button class="btn btn--sm" data-act="ir-resolve" data-id="' + esc(r.id) + '">' + L("추가 정보 보완 완료", "Additional Information Provided") + '</button> ' : '') +
       '<button class="btn btn--ghost btn--sm" data-act="ir-resend" data-id="' + esc(r.id) + '">' + L("메일 재발송", "Resend email") + '</button>' +
     "</td></tr>";
   const table = (rows, emptyMsg, isPending) =>
-    '<div style="overflow-x:auto"><table class="codetable"><thead><tr><th>' + L("일시", "Time") + '</th><th>' + L("항목", "Entry") + '</th><th>' + L("요청자", "Requester") + '</th><th>' + L("요청 내용", "Request details") + '</th><th>' + L("상태", "Status") + '</th><th></th></tr></thead><tbody>' +
+    '<div style="overflow-x:auto"><table class="codetable irtable"><thead><tr><th>' + L("일시", "Time") + '</th><th>' + L("항목", "Entry") + '</th><th>' + L("요청자", "Requester") + '</th><th>' + L("요청 내용", "Request details") + '</th><th>' + L("상태", "Status") + '</th><th></th></tr></thead><tbody>' +
     (rows.length ? rows.map((r) => row(r, isPending)).join("") : '<tr><td colspan="6"><p class="empty-inline" style="margin:0">' + emptyMsg + "</p></td></tr>") +
     "</tbody></table></div>";
   return pageHead(L("정보 요청", "Info Requests"), L("열람자가 특정 항목에 대해 요청한 추가 정보 목록입니다. 보완을 마치면 아래 버튼으로 열람자에게 메일 알림을 보냅니다.", "Requests from viewers for more details on specific entries. Once you complete the information, notify the requester by email."),
@@ -4785,7 +4811,7 @@ document.addEventListener('click', function (e) {
   }
 }, true);
 </script>
-<link rel="stylesheet" href="cv-responsive.css?v=2.34.7" /><link rel="stylesheet" href="/datasmith-tokens.css?v=2.34.5"><link rel="stylesheet" href="/datasmith-cv/premium.css?v=2.34.5"><link rel="stylesheet" href="/datasmith-shell.css?v=2.34.5">
+<link rel="stylesheet" href="cv-responsive.css?v=2.34.28" /><link rel="stylesheet" href="/datasmith-tokens.css?v=2.34.5"><link rel="stylesheet" href="/datasmith-cv/premium.css?v=2.34.5"><link rel="stylesheet" href="/datasmith-shell.css?v=2.34.31">
 <script src="cv-ui.js?v=2.34.5" defer></script>
 </body>
 </html>

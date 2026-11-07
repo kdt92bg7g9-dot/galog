@@ -50,8 +50,7 @@ export function assetRow(a: Asset, uid: string) {
     purchase_date: a.purchaseDate ?? null,
     purchase_date_unknown: a.purchaseDateUnknown === true,
     amount_variability: a.amountVariability === 'variable' ? 'variable' : 'same',
-    monthly_amounts:
-      a.monthlyAmounts && Object.keys(a.monthlyAmounts).length > 0 ? a.monthlyAmounts : {},
+    monthly_amounts: encodeAmounts(a),
     purchase_price: a.purchasePrice ?? null,
     purchase_vendor: a.purchaseVendor ?? null,
     warranty_end_date: a.warrantyEndDate ?? null,
@@ -72,6 +71,32 @@ export function assetRow(a: Asset, uid: string) {
   };
 }
 
+/** 매년 변동 금액·약정 개월 수는 DB 구조를 바꾸지 않기 위해 기존 monthly_amounts(JSON)에 'y_mode'·'yYYYY'·'c_months' 키로 함께 담습니다. */
+function encodeAmounts(a: Asset): Record<string, number> {
+  const out: Record<string, number> = {};
+  if (a.amountVariability === 'variable' && a.monthlyAmounts) Object.assign(out, a.monthlyAmounts);
+  if (typeof a.contractMonths === 'number' && a.contractMonths > 0) out.c_months = a.contractMonths;
+  if (a.amountVariability === 'yearly') {
+    out.y_mode = 1;
+    for (const [y, v] of Object.entries(a.yearlyAmounts ?? {})) if (/^\d{4}$/.test(y) && Number.isFinite(v) && v > 0) out['y' + y] = v;
+  }
+  return out;
+}
+function decodeAmounts(variability: unknown, raw: unknown): Pick<Asset, 'amountVariability' | 'monthlyAmounts' | 'yearlyAmounts' | 'contractMonths'> {
+  const obj = raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Record<string, number>) : undefined;
+  const contractMonths = obj && typeof obj.c_months === 'number' && obj.c_months > 0 ? obj.c_months : undefined;
+  if (obj && obj.y_mode === 1) {
+    const yearly: Record<string, number> = {};
+    for (const [k, v] of Object.entries(obj)) if (/^y\d{4}$/.test(k) && typeof v === 'number') yearly[k.slice(1)] = v;
+    return { amountVariability: 'yearly', yearlyAmounts: yearly, monthlyAmounts: undefined, contractMonths };
+  }
+  let monthly: Record<string, number> | undefined;
+  if (obj) {
+    const rest = Object.fromEntries(Object.entries(obj).filter(([k]) => /^(0[1-9]|1[0-2])$/.test(k)));
+    monthly = Object.keys(rest).length ? rest : (variability === 'variable' ? {} : undefined);
+  }
+  return { amountVariability: variability === 'variable' ? 'variable' : undefined, monthlyAmounts: monthly, contractMonths };
+}
 export function assetFromRow(r: Record<string, unknown>): Asset {
   return {
     id: String(r.id),
@@ -85,11 +110,7 @@ export function assetFromRow(r: Record<string, unknown>): Asset {
     purchaseDate: (r.purchase_date as string) ?? undefined,
     purchasePrice: r.purchase_price === null ? undefined : Number(r.purchase_price),
     purchaseVendor: (r.purchase_vendor as string) ?? undefined,
-    amountVariability: r.amount_variability === 'variable' ? ('variable' as const) : undefined,
-    monthlyAmounts:
-      r.monthly_amounts && typeof r.monthly_amounts === 'object' && !Array.isArray(r.monthly_amounts)
-        ? (r.monthly_amounts as Record<string, number>)
-        : undefined,
+    ...decodeAmounts(r.amount_variability, r.monthly_amounts),
     warrantyEndDate: (r.warranty_end_date as string) ?? undefined,
     useStartDate: (r.use_start_date as string) ?? undefined,
     quantity: Number(r.quantity ?? 1),

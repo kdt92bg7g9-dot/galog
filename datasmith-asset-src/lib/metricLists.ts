@@ -20,6 +20,7 @@ import {
 } from './categories';
 import { computeDepreciation } from './depreciation';
 import { daysSince, formatKrw } from './format';
+import { fixedCostSummary } from './fixedCost';
 
 // ---------------------------------------------------------------- 타입
 export type MetricItem = {
@@ -407,6 +408,19 @@ export function listEco(data: MetricData): MetricItem[] {
     );
 }
 
+export function listFixedCost(data: MetricData): MetricItem[] {
+  return fixedCostSummary(data.assets).items.map((it) => {
+    const a = data.assets.find((x) => x.id === it.assetId);
+    return {
+      id: it.assetId,
+      name: it.name,
+      reason: `${it.kind === 'loan' ? '대출 상환' : '고정비'} · ${it.variability === 'variable' ? '월별 변동' : it.variability === 'yearly' ? '매년 변동' : '정액'}`,
+      amount: `월 ${formatKrw(it.monthly)}`,
+      href: a ? assetHref(a) : '/assets/',
+    };
+  });
+}
+
 export function listKeptInstead(data: MetricData): MetricItem[] {
   return doneList(data)
     .filter((d) => d.keepInstead === true)
@@ -731,6 +745,15 @@ export const METRIC_RECIPES: Record<string, Recipe> = {
     emptyText: '기부·재활용으로 보낸 자산이 없습니다.',
     action: { label: '처분 방법 보기', href: '/disposals/methods/' },
     build: listEco,
+  },
+  'fixed-cost': {
+    title: '월 고정비',
+    definition: '매달 나가는 고정비(임대·렌탈·보험·구독·대출 상환)의 월 환산 합계입니다.',
+    rule: '보유 중인 고정비·대출 항목 중 금액이 입력된 것',
+    countsAs: 'money',
+    emptyText: '등록된 고정비가 없습니다.',
+    action: { label: '고정비 등록', href: '/assets/' },
+    build: listFixedCost,
   },
   'keep-instead': {
     title: '수리 후 사용 계속 쓴 자산',

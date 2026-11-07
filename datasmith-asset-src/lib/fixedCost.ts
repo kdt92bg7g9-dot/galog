@@ -156,6 +156,8 @@ export const FIXED_COST_PRESETS = [
 /** 자산 하나가 한 달에 차지하는 고정비 */
 export function monthlyFixedCost(asset: Asset): number {
   if (asset.category === 'fixedcost' || asset.category === 'subscription') {
+    // 매년 변동: 연 1회 결제하며 금액이 해마다 다름 — "올해" 결제 금액 ÷ 12 (올해 금액이 없으면 0원, 지어내지 않음)
+    if (asset.amountVariability === 'yearly') return yearlyMonthly(asset, new Date().getFullYear());
     // 변동형 고정비는 "이번 달"의 실제 금액을 씁니다(입력 없은 달은 0원).
     if (asset.amountVariability === 'variable') {
       return fixedMonthAmount(asset, new Date().getMonth() + 1);
@@ -174,7 +176,32 @@ export function monthlyFixedCost(asset: Asset): number {
   return 0;
 }
 
-export type FixedCostItem = { assetId: string; name: string; kind: 'subscription' | 'loan'; monthly: number; variability: 'same' | 'variable'; monthFilled: boolean };
+/** 약정(계약) 기간이 있는 고정비 — 월 고정비 × 전체 개월 수 = 총 부담액. 시작일(구매·결제 시작일)로 경과·잔여를 계산합니다. */
+export type ContractInfo = { months: number; monthly: number; total: number; elapsed: number; remaining: number; paid: number; remainingAmount: number; endDate: string | null; started: boolean };
+export function contractInfo(asset: Asset, now: Date = new Date()): ContractInfo | null {
+  const months = Number(asset.contractMonths ?? 0);
+  if (!Number.isInteger(months) || months < 1) return null;
+  if (asset.category !== 'fixedcost' && asset.category !== 'subscription') return null;
+  if (asset.amountVariability === 'variable') return null;
+  const monthly = monthlyFixedCost(asset);
+  if (monthly <= 0) return null;
+  let elapsed = 0;
+  let started = false;
+  let endDate: string | null = null;
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(asset.purchaseDate ?? '');
+  if (m && !asset.purchaseDateUnknown) {
+    const sy = Number(m[1]), sm = Number(m[2]) - 1, sd = Number(m[3]);
+    started = true;
+    elapsed = (now.getFullYear() - sy) * 12 + (now.getMonth() - sm) + (now.getDate() >= sd ? 1 : 0);
+    elapsed = Math.min(months, Math.max(0, elapsed));
+    const end = new Date(sy, sm + months, sd);
+    endDate = `${end.getFullYear()}-${String(end.getMonth() + 1).padStart(2, '0')}-${String(end.getDate()).padStart(2, '0')}`;
+  }
+  const total = monthly * months;
+  return { months, monthly, total, elapsed, remaining: months - elapsed, paid: monthly * elapsed, remainingAmount: total - monthly * elapsed, endDate, started };
+}
+
+export type FixedCostItem = { assetId: string; name: string; kind: 'subscription' | 'loan'; monthly: number; variability: 'same' | 'variable' | 'yearly'; monthFilled: boolean };
 export type FixedCostSummary = {
   subscriptions: number;
   loans: number;
@@ -201,6 +228,7 @@ export function fixedCostSummary(assets: Asset[]): FixedCostSummary {
       incomplete += 1;
       continue;
     }
+    const yearly = kind === 'subscription' && a.amountVariability === 'yearly';
     const monthly = monthlyFixedCost(a);
     if (monthly <= 0 && !variable) {
       incomplete += 1;
@@ -208,7 +236,7 @@ export function fixedCostSummary(assets: Asset[]): FixedCostSummary {
     }
     if (kind === 'subscription') subscriptions += monthly;
     else loans += monthly;
-    items.push({ assetId: a.id, name: a.name, kind, monthly, variability: variable ? 'variable' : 'same', monthFilled: !variable || hasMonthAmount(a, nowM) });
+    items.push({ assetId: a.id, name: a.name, kind, monthly, variability: variable ? 'variable' : yearly ? 'yearly' : 'same', monthFilled: !variable || hasMonthAmount(a, nowM) });
   }
 
   items.sort((a, b) => b.monthly - a.monthly);
@@ -221,6 +249,17 @@ export function fixedCostSummary(assets: Asset[]): FixedCostSummary {
 // 전기료·관리비처럼 매달 나오지만 금액이 다른 비용도 고정비로 유지하고,
 // 달마다 실제 낸 금액을 저장합니다. 입력 없은 달은 지어내지 않고 0원으로 뺍니다.
 // =====================================================================
+
+/** 매년 변동 — 그 해 결제 금액(원). 입력 없으면 0 */
+export function yearlyAmountFor(asset: Asset, year: number): number {
+  const v = asset.yearlyAmounts?.[String(year)];
+  return typeof v === 'number' && Number.isFinite(v) && v > 0 ? Math.round(v) : 0;
+}
+
+/** 매년 변동 — 그 해 금액을 월 기준으로 환산 */
+export function yearlyMonthly(asset: Asset, year: number): number {
+  return Math.round(yearlyAmountFor(asset, year) / 12);
+}
 
 /** 월 키 '01'~'12' */
 export const MONTH_KEYS = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
@@ -246,6 +285,7 @@ export function hasAnyMonthAmount(asset: Asset): boolean {
 /** 자산의 특정 달(1~12) 고정비 금액. 변동형은 입력값, 정액형은 환산 월액, 대출은 상환 계획의 월액. */
 export function fixedMonthAmount(asset: Asset, month1to12: number): number {
   if (asset.category === 'fixedcost' || asset.category === 'subscription') {
+    if (asset.amountVariability === 'yearly') return yearlyMonthly(asset, new Date().getFullYear());
     if (asset.amountVariability === 'variable') {
       const v = asset.monthlyAmounts?.[monthKey(month1to12)];
       return typeof v === 'number' && Number.isFinite(v) && v > 0 ? Math.round(v) : 0;
@@ -286,6 +326,12 @@ export function fixedCostYearStats(assets: Asset[]): FixedCostYearStats {
     if (!isFixedCost(a)) continue;
     if (NOT_HELD_STATUSES.includes(a.status)) continue;
     if (a.category === 'fixedcost' || a.category === 'subscription') {
+      if (a.amountVariability === 'yearly') {
+        const mm = yearlyMonthly(a, new Date().getFullYear());
+        if (mm <= 0) continue;
+        for (let m = 1; m <= 12; m++) { totals[m - 1] += mm; entered[m - 1] = true; }
+        continue;
+      }
       if (a.amountVariability === 'variable') {
         if (!hasAnyMonthAmount(a)) continue;
         for (let m = 1; m <= 12; m++) {
