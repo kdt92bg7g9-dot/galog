@@ -130,6 +130,7 @@ function addPet(name, species) {
   const id = 'p' + Date.now().toString(36);
   const pet = { id: id, name: name, species: species, breed: '', birth: '', weight: null, targetWeight: null,
     allergies: [], custom: [], conditions: [], careOff: [], walkSpeed: 4.2 };
+  if (S.tomb) delete S.tomb['petk:' + hhPetKey(pet)];
   S.pets.push(pet);
   S.store[id] = {};
   S.activePetId = id; S.pet = pet;
@@ -1808,7 +1809,7 @@ function hhMerge(theirs) {
     const pk = hhPetKey(tp);
     let lid = keyToId[pk];
     if (!lid) {
-      if ((mineTomb['pets:' + tp.id] || 0) > (tp._u || 0)) return;
+      if (mineTomb['pets:' + tp.id] || mineTomb['petk:' + pk]) return;   /* 내가 삭제한 프로필은 다시 들이지 않음 */
       lid = S.pets.some(p => p.id === tp.id) ? 'p' + uid() : tp.id;
       const np = hhClone(tp); np.id = lid;
       S.pets.push(np); S.store[lid] = {}; keyToId[pk] = lid; changed = true;
@@ -2497,14 +2498,19 @@ document.addEventListener('click', (e) => {
     case 'pet-del': {
       if (S.pets.length < 2) { toast('프로필이 하나면 삭제할 수 없습니다'); break; }
       const cur = S.activePetId, nm = S.pet.name || '';
-      if (!window.confirm('‘' + nm + '’ 프로필과 기록을 모두 삭제할까요?')) break;
+      if (!window.confirm('⚠ ‘' + nm + '’ 프로필을 삭제할까요?\n\n이 아이의 모든 기록(급여·산책·건강·체중 등)이 함께 삭제되며, 삭제하면 복원할 수 없습니다.')) break;
+      if (!window.confirm('정말 삭제할까요?\n\n‘' + nm + '’의 프로필과 모든 기록이 영구 삭제됩니다. 이 작업은 되돌릴 수 없습니다.')) break;
       capturePet();
+      S.tomb = S.tomb || {};
+      S.tomb['pets:' + cur] = Date.now(); S.tomb['petk:' + hhPetKey(S.pet)] = Date.now();
       S.pets = S.pets.filter(p => p.id !== cur);
       delete S.store[cur];
       S.activePetId = S.pets[0].id; S.pet = S.pets[0];
       const b = S.store[S.activePetId] || {};
       PET_KEYS.forEach(k => { S[k] = b[k] !== undefined ? b[k] : (k === 'care' ? {} : []); });
-      S.route = 'today'; closeModal(); render(); toast('프로필이 삭제되었습니다'); break;
+      S.route = 'today'; closeModal(); hhResetSig(); S.dirty = true; save(); render(); toast('프로필이 삭제되었습니다');
+      try { if (window.Cloud && Cloud.enabled) Cloud.push(S).then(ok => { if (ok) S.dirty = false; }).catch(() => {}); } catch (e) {}
+      break;
     }
     case 'reset-soft': location.reload(); break;
     case 'scan-shortcut': S.route = 'scan'; render(); paintScan(); break;
@@ -3075,6 +3081,18 @@ function startSession(acc) {
       const deadLogs = (S.deletedLogKeys || []).concat(next.deletedLogKeys || []);
       next.deletedLogKeys = [...new Set(deadLogs)];
       next.logs = cleanLogs(next.logs, next.deletedLogKeys);
+      try {
+        const tb = S.tomb || {};
+        next.tomb = Object.assign({}, next.tomb || {}, tb);
+        if (Array.isArray(next.pets)) {
+          const keepPets = next.pets.filter(pp => pp && !tb['pets:' + pp.id] && !tb['petk:' + hhPetKey(pp)]);  /* 이 기기에서 삭제한 것만 반영 */
+          if (keepPets.length && keepPets.length !== next.pets.length) {
+            next.pets.forEach(pp => { if (pp && keepPets.indexOf(pp) < 0 && next.store) delete next.store[pp.id]; });
+            next.pets = keepPets;
+            if (!keepPets.some(pp => pp.id === next.activePetId)) { next.activePetId = keepPets[0].id; next.pet = keepPets[0]; }
+          }
+        }
+      } catch (e) {}
       next.accountId = acc.id;
       next.user = S.user;
       next.invite = dsCode(acc.code || next.invite || S.invite);

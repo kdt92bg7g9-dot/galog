@@ -1,4 +1,5 @@
 'use client';
+import { confirmTwice } from '@/lib/confirmTwice';
 import MoneyInput from '@/components/MoneyInput';
 import {useRemoteRefresh} from '@/lib/useRemoteRefresh';
 
@@ -109,6 +110,7 @@ export default function MarketPanel({ asset }: { asset: Asset }) {
   }
 
   function remove(id: string) {
+    if (!confirmTwice('이 시세 기록')) return;
     removeMarketSample(id);
     load();
   }

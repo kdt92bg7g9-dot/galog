@@ -3390,8 +3390,12 @@ async function submitCode(form) {
 }
 
 let pendingConfirm = null;
-function confirmModal(title, body, okLabel, fn, danger) {
+let pendingConfirmArgs = null;
+let confirmStep = 0;
+function confirmModal(title, body, okLabel, fn, danger, second) {
   pendingConfirm = fn;
+  confirmStep = (danger && !second) ? 1 : 0;
+  pendingConfirmArgs = { title: title, okLabel: okLabel, danger: danger };
   openModal(
     '<div class="modal__head"><h2>' + esc(title) + '</h2><button class="xbtn" data-act="modal-close">×</button></div>' +
     '<div class="modal__body"><p style="margin:0;font-size:13px;color:var(--ink2);line-height:1.85">' + esc(body) + "</p></div>" +
@@ -3614,10 +3618,17 @@ async function handleAction(act, el) {
       collectProfile(); admin.profile.links = admin.profile.links || [];
       admin.profile.links.push({ label: "", url: "" });
       return persist(saveProfileRow, null);
-    case "link-del":
-      collectProfile(); admin.profile.links.splice(+el.dataset.idx, 1);
-      return persist(saveProfileRow, null);
-    case "photo-remove": admin.profile.photo_url = ""; return persist(saveProfileRow, "사진이 삭제되었습니다.");
+    case "link-del": {
+      const li = +el.dataset.idx;
+      return confirmModal("링크를 삭제할까요?", "이 링크를 목록에서 지웁니다. 되돌릴 수 없습니다.", "삭제", async () => {
+        closeModal(); collectProfile(); admin.profile.links.splice(li, 1);
+        await persist(saveProfileRow, null);
+      }, true);
+    }
+    case "photo-remove":
+      return confirmModal("사진을 삭제할까요?", "프로필 사진을 지웁니다. 되돌릴 수 없습니다.", "삭제", async () => {
+        closeModal(); admin.profile.photo_url = ""; await persist(saveProfileRow, "사진이 삭제되었습니다.");
+      }, true);
     case "item-photo-remove": admin.itemImage = ""; {
       const box = $(".imgpick__box"); if (box) box.innerHTML = "<span>NO IMG</span>";
       return;
@@ -3797,6 +3808,11 @@ async function handleAction(act, el) {
     }
     case "confirm-ok": {
       const fn = pendingConfirm;
+      if (confirmStep === 1 && typeof fn === "function") {
+        /* 삭제류는 한 번 더 확인: 되돌릴 수 없음을 다시 알린다 */
+        const a = pendingConfirmArgs || {};
+        return confirmModal("정말 삭제할까요?", "⚠ ‘" + (a.title || "") + "’ 에 대한 마지막 확인입니다. 삭제하면 복원할 수 없습니다. 정말 진행할까요?", "예, 삭제합니다", fn, true, true);
+      }
       pendingConfirm = null;
       if (typeof fn === "function") await fn();
       return;

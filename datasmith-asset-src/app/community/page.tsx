@@ -8,6 +8,7 @@
 // 가 자동으로 함께 담깁니다. 조언을 받고 싶은 자산 하나를 직접 첨부할 수도 있습니다.
 // 새 글이 올라오면 모든 사용자의 알림함에 표시됩니다.
 
+import { confirmTwice } from '@/lib/confirmTwice';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import type { Asset } from '@/lib/types';
@@ -130,7 +131,7 @@ export default function CommunityPage() {
   }
 
   async function removePost(post: CommunityPost) {
-    if (!window.confirm('이 글과 답글 전체를 삭제합니다. 계속하시겠습니까?')) return;
+    if (!confirmTwice('이 글과 답글 전체')) return;
     const res = await deletePost(post.id);
     if (!res.ok) {
       setNote(res.message);
@@ -141,7 +142,7 @@ export default function CommunityPage() {
   }
 
   async function removeReply(reply: CommunityReply) {
-    if (!window.confirm('이 답글을 삭제합니다. 계속하시겠습니까?')) return;
+    if (!confirmTwice('이 답글')) return;
     const res = await deleteReply(reply.id);
     if (!res.ok) {
       setNote(res.message);

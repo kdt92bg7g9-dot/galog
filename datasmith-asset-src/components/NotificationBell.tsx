@@ -22,6 +22,7 @@
 //  - 통합 알림을 누르면 읽음 처리 후 해당 서비스 화면(href)으로 이동합니다.
 //  - 알림이 없으면 '알림이 없습니다'라고만 적습니다(지어내지 않음).
 // =====================================================================
+import { confirmTwice } from '@/lib/confirmTwice';
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { getSupabase } from '@/lib/supabase/client';
@@ -236,6 +237,7 @@ export default function NotificationBell({ uid }: { uid: string }) {
           <button
             type="button"
             onClick={() => {
+              if (!window.confirm('알림을 모두 지울까요? 지운 알림은 복원할 수 없습니다.')) return;
               clearNotices();
               refresh();
             }}

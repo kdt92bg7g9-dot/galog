@@ -1,4 +1,5 @@
 'use client';
+import { confirmTwice } from '@/lib/confirmTwice';
 import MoneyInput from '@/components/MoneyInput';
 import {useRemoteRefresh} from '@/lib/useRemoteRefresh';
 
@@ -154,6 +155,7 @@ function Wizard() {
   async function onDelete() {
     if(!d)return;
     if(!window.confirm('이 처분 기록·장부·첨부 사진을 삭제합니다. 계정과 다른 기기에도 반영됩니다. 자산의 실제 보유 상태는 자동으로 되돌리지 않으므로 자산 수정에서 확인하십시오. 계속하시겠습니까?'))return;
+    if(!confirmTwice('이 처분 기록·장부·첨부 사진'))return;
     const uid=currentScope();try{
      await deleteEvidenceForDisposal(d.id);if(!uid||currentScope()!==uid)throw new Error('계정이 바뀌어 중단했습니다.');
      if(!commitRecords({disposals:loadDisposals().filter(x=>x.id!==d.id),tx:loadTransactions().filter(x=>x.disposalId!==d.id)}))throw new Error('기록을 삭제하지 못했습니다. 다시 시도해 주십시오.');

@@ -7,6 +7,7 @@
 //     상대에게 전달된 것처럼 보이게 하지 않습니다.
 //   - 대표 코멘트는 한 항목에 하나만 켜집니다(새로 켜면 이전 것은 자동으로 꺼짐).
 //   - 내가 쓴 코멘트에만 '수정'이 보입니다. 삭제는 쓴 사람만.
+import { confirmTwice } from '@/lib/confirmTwice';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   MAX_COMMENT_LENGTH,
@@ -165,6 +166,7 @@ export default function CommentPanel({
   }
 
   async function remove(id: string) {
+    if (!confirmTwice('이 댓글')) return;
     const res = await deleteComment(id);
     if (!res.ok && res.server) {
       setNotice(res.message);

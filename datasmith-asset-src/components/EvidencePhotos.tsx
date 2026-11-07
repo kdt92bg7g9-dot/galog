@@ -1,4 +1,5 @@
 'use client';
+import { confirmTwice } from '@/lib/confirmTwice';
 import {useRemoteRefresh} from '@/lib/useRemoteRefresh';
 
 // 증빙 사진 첨부 화면
@@ -101,6 +102,7 @@ export default function EvidencePhotos({
   }
 
   async function onRemove(id: string) {
+    if (!confirmTwice('이 증빙 사진')) return;
     await deleteEvidence(id);
     await load();
   }

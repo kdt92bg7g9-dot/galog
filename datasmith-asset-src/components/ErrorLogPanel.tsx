@@ -1,5 +1,6 @@
 'use client';
 
+import { confirmTwice } from '@/lib/confirmTwice';
 import { useEffect, useState } from 'react';
 import { clearLogs, loadLogs, logsAsText } from '@/lib/logs';
 
@@ -42,6 +43,7 @@ export default function ErrorLogPanel() {
         <button
           type="button"
           onClick={() => {
+            if (!window.confirm('오류 기록을 모두 지울까요? 복원할 수 없습니다.')) return;
             clearLogs();
             setCount(0);
             setOpen(false);
