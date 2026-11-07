@@ -8,7 +8,7 @@
   "use strict";
   var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co';
   var SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
-  var VAPID_PUBLIC = '';
+  var VAPID_PUBLIC = 'BPGhdHPd7fLkTLb2EF52NT2rczqvwxlfjueGF0L796MV_B4yNwiBJSnGCoY0zTez69sxYtmQnD5jhlN_-kTXh9w';
   var SVC_NAME = { livfolio: 'DATASMITH Asset', moapet: 'DATASMITH Pet', resume: 'DATASMITH CV', os: 'DATASMITH 공통' };
   var CH_NAME = { in_app_enabled: '앱 내', push_enabled: '푸시', email_enabled: '이메일' };
   var sb = null, uid = null, catalog = [], prefs = {}, root = null, statusEl = null;

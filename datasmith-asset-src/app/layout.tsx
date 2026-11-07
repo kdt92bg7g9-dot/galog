@@ -5,13 +5,13 @@ import GlobalErrorCatcher from '@/components/GlobalErrorCatcher';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'DATASMITH Asset',
+  title: 'DATASMITH',
   description: 'Every Asset. One Place. 구매부터 처분까지, 모든 자산을 한곳에서 관리합니다.',
-  applicationName: 'DATASMITH Asset',
+  applicationName: 'DATASMITH',
   manifest: '/datasmith-asset/manifest.webmanifest?v=151',
   appleWebApp: {
     capable: true,
-    title: 'DATASMITH Asset',
+    title: 'DATASMITH',
     statusBarStyle: 'default',
   },
   icons: {
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     apple: [{ url: '/datasmith-asset/apple-touch-icon.png?v=151', sizes: '180x180' }],
   },
   openGraph: {
-    title: 'DATASMITH Asset',
+    title: 'DATASMITH',
     description: 'Every Asset. One Place. 구매부터 처분까지, 모든 자산을 한곳에서.',
     type: 'website',
     locale: 'ko_KR',
@@ -42,7 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="ko">
       <body className="min-h-screen">
-        {/* DATASMITH Asset 는 좌측 메뉴를 그룹형 드로어로 제공 — 공통 상단 바가 햄버거(#cb-menu)를 만들도록 플래그를 먼저 설정 */}
+        {/* DATASMITH 는 좌측 메뉴를 그룹형 드로어로 제공 — 공통 상단 바가 햄버거(#cb-menu)를 만들도록 플래그를 먼저 설정 */}
         <script dangerouslySetInnerHTML={{ __html: 'window.LIVERA_NAV_DRAWER=1' }} />
         <script src="/global-nav.js" defer />
         <Script src="/service-gate.js" data-service="livfolio" strategy="beforeInteractive" />

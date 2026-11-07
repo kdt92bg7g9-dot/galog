@@ -75,9 +75,9 @@ html,body{max-width:100%;overflow-x:hidden}
   .btn--sm{height:42px}
   .doc,.main{padding-left:10px!important;padding-right:10px!important}
   /* ── v2.28.2: 목록 행 세로 쌓임 — 항목명(위)→부가정보(아래) 순, 말줄임 없이 전체 표시 ── */
-  .itemrow{flex-direction:column;align-items:stretch;gap:6px;padding:12px 0}
-  .itemrow__t{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;font-size:14px;line-height:1.6}
-  .itemrow__s{white-space:normal;overflow-wrap:anywhere}
+  .itemrow{flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:12px 0}
+  .itemrow__t{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;font-size:14px;line-height:1.6;flex:1 1 100%}
+  .itemrow__s{white-space:normal;overflow-wrap:anywhere;flex:1 1 auto;margin-right:auto}
   .itemrow .btn,.itemrow .iconbtn{flex:none}
   .pill{white-space:normal;overflow-wrap:anywhere}
   .admin .panel td,.admin .panel th{white-space:normal}
