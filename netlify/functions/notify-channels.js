@@ -38,7 +38,7 @@ exports.handler = async function () {
           const u = await sb.auth.admin.getUserById(n.user_id);
           const mail = u && u.data && u.data.user && u.data.user.email;
           if (mail) {
-            const t = nodemailer.createTransport({ host: process.env.SMTP_HOST || "smtp.gmail.com", port: Number(process.env.SMTP_PORT || 465), secure: true, auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } });
+            const t = nodemailer.createTransport({ host: process.env.SMTP_HOST || "smtppro.zoho.com", port: Number(process.env.SMTP_PORT || 465), secure: true, auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } });
             await t.sendMail({ from: (process.env.MAIL_FROM_NAME || "DATASMITH") + " <" + process.env.SMTP_USER + ">", to: mail, subject: n.title || "DATASMITH 알림", text: (n.body ? n.body + "\n\n" : "") + (n.url ? "바로 가기: " + n.url : "") });
             patch.emailed_at = new Date().toISOString(); summary.email++;
           }

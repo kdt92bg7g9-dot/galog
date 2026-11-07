@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://rnyfvhttbqkuaixotloc.supabase.co wss://rnyfvhttbqkuaixotloc.supabase.co https://cdn.jsdelivr.net https://api.emailjs.com https://translate.googleapis.com https://clients5.google.com https://api.mymemory.translated.net; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <script>
 /* GitHub Pages: /datasmith-cv/{열람코드} 는 404.html 이 받아 여기로 보냅니다. 앱이 주소에서 코드를 읽기 전에 원래 주소로 복원합니다. */
 (function(){try{var s=sessionStorage.getItem('ds-spa-path');if(s){sessionStorage.removeItem('ds-spa-path');if(/^\/datasmith-cv\//.test(s))history.replaceState(null,'',s);}}catch(e){}})();
@@ -1333,11 +1334,11 @@ const APP_NAME = "DATASMITH CV";
    ① Supabase Edge Function + SMTP (권장 · 서버에서 직접 발송, 키 노출 없음)
       datasmith-asset-src/supabase/functions/send-mail 사용. Supabase 대시보드 → Edge Functions →
       Secrets 에 설정:
-         SMTP_USER = '보내는' Gmail 계정 (예: resume.archive.notifications@gmail.com) — 사이트 전체 공통 1개
+         SMTP_USER = '보내는' 메일 계정 (admin@datasmith.co.kr · Zoho) — 사이트 전체 공통 1개
          ※ 받는 사람(수신자)은 SMTP_USER 가 아닙니다. 관리자 알림은 로그인 계정(notifyEmail()),
            열람자 알림은 요청자 이메일로 갑니다.
-         SMTP_PASS = Gmail 앱 비밀번호 (계정 2단계 인증 후 app-passwords.google.com 에서 발급)
-         SMTP_HOST = (선택, 기본 smtp.gmail.com)   SMTP_PORT = (선택, 기본 465)
+         SMTP_PASS = Zoho 앱 비밀번호 (Zoho 계정 ▸ Security ▸ App Passwords)
+         SMTP_HOST = (기본 smtppro.zoho.com)   SMTP_PORT = (선택, 기본 465)
    ② EmailJS (대안) — 아래 네 값을 채우면 클라이언트에서 직접 발송합니다.
    둘 다 없으면 요청은 Supabase 에 저장되고, 관리자 ▸ 정보 요청 화면의
    '메일 재발송' 버튼으로 설정 완료 후 다시 보낼 수 있습니다.
@@ -1346,7 +1347,7 @@ const APP_NAME = "DATASMITH CV";
 const EMAILCFG = {
   PUBLIC_KEY: "",     // EmailJS Account → API Keys → Public Key
   SERVICE_ID: "",     // Email Services → Service ID (예: service_xxxxxxx)
-  TPL_ADMIN: "",      // 관리자 알림 템플릿 ID (추가 정보 요청 접수 시 → ADMIN_EMAIL 로 발송)
+  TPL_ADMIN: "",      // 관리자 알림 템플릿 ID (추가 정보 요청 접수 시 → NOTIFY_FALLBACK_EMAIL 로 발송)
   TPL_REQUESTER: ""   // 열람자 알림 템플릿 ID (보완 완료 시 → 요청자 이메일로 발송)
 };
 
@@ -1361,10 +1362,11 @@ function noticeHTML() { return LANG === "ko" ? NOTICE_KO : NOTICE_EN; }
    ─ SMTP_USER(보내는 계정)와는 완전히 별개입니다.
    ─ 관리자 알림의 '받는 사람'은 로그인한 계정의 이메일(me.email)을 우선 사용하고,
      로그인 정보가 없는 경우(열람자의 익명 요청 등)에만 이 값으로 보냅니다. */
-const ADMIN_EMAIL = "livera.project.notifications@gmail.com";
+const ADMIN_EMAIL = "livera.project.notifications@gmail.com";   // ※ 최고관리자 판별(isSuperAdmin)에 쓰이는 계정 — 메일 발송 주소가 아닙니다(권한 변경 방지를 위해 그대로 둠)
+const NOTIFY_FALLBACK_EMAIL = "admin@datasmith.co.kr";        // 알림 메일 기본 수신 주소(로그인 계정 메일이 없을 때)
 function notifyEmail() {
   const live = me && me.email ? String(me.email).trim() : "";
-  return live || String(ADMIN_EMAIL || "").trim();
+  return live || String(NOTIFY_FALLBACK_EMAIL || "").trim();
 }
 const UNLOCK_KEY = "resume_unlock";
 

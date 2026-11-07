@@ -8,20 +8,37 @@
 //   · 열람자는 로그인하지 않으므로 JWT 검증을 끕니다. ADMIN_NOTIFY_TO 를 설정하면 수신자를 서버 값으로 고정해 악용을 막습니다.
 import nodemailer from 'npm:nodemailer@6.9.13';
 
-const HOST = Deno.env.get('SMTP_HOST') || 'smtp.gmail.com';
+const HOST = Deno.env.get('SMTP_HOST') || 'smtppro.zoho.com';
 const PORT = Number(Deno.env.get('SMTP_PORT') || 465);
 const USER = Deno.env.get('SMTP_USER') || '';
 const PASS = Deno.env.get('SMTP_PASS') || '';
 const EM = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const mask = (v: string) => String(v).replace(/^(.).*(@.*)$/, '$1***$2');
 
-const cors: Record<string, string> = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'content-type, authorization, apikey, x-client-info',
+// [보안] 허용된 사이트 주소에서 온 요청만 받습니다(기본: datasmith.co.kr). 다른 주소를 쓰려면 ALLOWED_ORIGINS 비밀값을 설정하세요.
+const ORIGINS = (Deno.env.get('ALLOWED_ORIGINS') || 'https://datasmith.co.kr,https://www.datasmith.co.kr').split(',').map((x) => x.trim()).filter(Boolean);
+let cors: Record<string, string> = {};
+const buildCors = (origin: string): Record<string, string> => ({
+  ...(origin && ORIGINS.includes(origin) ? { 'Access-Control-Allow-Origin': origin } : {}),
+  'Vary': 'Origin',
+  'Access-Control-Allow-Headers': 'content-type',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Cache-Control': 'no-store',
   'Content-Type': 'application/json',
-};
+});
 const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: cors });
+
+// [보안] 메일 폭탄·스팸 중계 악용 방지 — 같은 접속지/같은 받는 사람에게 짧은 시간에 반복 발송을 제한합니다(인스턴스 단위, 최선 노력).
+const hits = new Map<string, number[]>();
+function limited(key: string, max: number, windowMs: number): boolean {
+  const now = Date.now();
+  const arr = (hits.get(key) || []).filter((t) => now - t < windowMs);
+  if (arr.length >= max) { hits.set(key, arr); return true; }
+  arr.push(now); hits.set(key, arr);
+  if (hits.size > 5000) { for (const [k, v] of hits) if (!v.length || now - v[v.length - 1] > windowMs) hits.delete(k); }
+  return false;
+}
+const clip = (v: unknown, n: number) => String(v == null ? '' : v).slice(0, n);
 
 const esc = (v: unknown) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => (
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as Record<string, string>)[c]
@@ -69,7 +86,12 @@ function buildMail(kind: string, p: any) {
 const transport = () => nodemailer.createTransport({ host: HOST, port: PORT, secure: PORT === 465, auth: { user: USER, pass: PASS } });
 
 Deno.serve(async (req: Request) => {
-  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+  const origin = req.headers.get('Origin') || '';
+  cors = buildCors(origin);
+  if (req.method === 'OPTIONS') return new Response(null, { status: origin && ORIGINS.includes(origin) ? 204 : 403, headers: cors });
+  // 브라우저가 보낸 허용 주소의 요청만 처리(주소 확인 없이 직접 호출하는 스크립트는 차단)
+  if (!origin || !ORIGINS.includes(origin)) return reply({ error: '허용되지 않은 요청 출처입니다.' }, 403);
+  const ip = (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'unknown';
   const configured = !!(USER && PASS);
 
   // 상태 점검(GET): 실제 SMTP 로그인까지 검증
@@ -93,9 +115,13 @@ Deno.serve(async (req: Request) => {
   if (!configured) return reply({ error: 'SMTP 비밀값(SMTP_USER·SMTP_PASS)이 설정되지 않았습니다.' }, 503);
 
   try {
+    if (limited('ip:' + ip, 8, 10 * 60_000) || limited('ip-h:' + ip, 40, 60 * 60_000)) return reply({ error: '요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.' }, 429);
     const text = await req.text();
     if (text.length > 20000) return reply({ error: '요청이 너무 큽니다.' }, 413);
     const p = JSON.parse(text || '{}');
+    // 입력 길이 제한(메일 본문 악용·과대 요청 방지)
+    p.item_title = clip(p.item_title, 200); p.message = clip(p.message, 2000);
+    p.requester_email = clip(p.requester_email, 254); p.owner_email = clip(p.owner_email, 254);
     const kind = p.kind === 'requester' ? 'requester' : (p.kind === 'receipt' ? 'receipt' : 'admin');
 
     // 받는 사람 = 요청자 + 이력서 주인. 이력서 주인: ① ADMIN_NOTIFY_TO ② 프로필 메일(owner_email) ③ SMTP_USER
@@ -108,6 +134,8 @@ Deno.serve(async (req: Request) => {
     const push = (m: string) => { const v = String(m || '').trim(); if (EM.test(v) && !seen.has(v.toLowerCase())) { recipients.push(v); seen.add(v.toLowerCase()); } };
     if (kind === 'admin') push(ownerMail); else { push(reqMail); push(ownerMail); }
     if (!recipients.length) return reply({ error: '수신자 이메일이 올바르지 않습니다.' }, 400);
+    // 같은 받는 사람에게 1시간에 5통까지만
+    for (const r of recipients) if (limited('to:' + r.toLowerCase(), 5, 60 * 60_000)) return reply({ error: '같은 받는 사람에게 짧은 시간에 너무 많이 발송되었습니다.' }, 429);
 
     const mail = buildMail(kind, p);
     const fromName = Deno.env.get('MAIL_FROM_NAME') || 'DATASMITH CV';

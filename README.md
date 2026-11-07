@@ -103,10 +103,10 @@ rm -rf ../datasmith-asset && cp -r out ../datasmith-asset     # 통합 사이트
 통합 사이트에서 SMTP 를 새로 설정하는 절차:
 
 1. Netlify 대시보드 → 통합 사이트 → Site configuration → Environment variables → Add variable
-   - `SMTP_USER` = `resume.archive.notifications@gmail.com` (발신 전용 계정, 수신자 아님)
+   - `SMTP_USER` = `admin@datasmith.co.kr` (Zoho 발신 계정)
    - `SMTP_PASS` = Gmail 앱 비밀번호 (기존 사이트에서 쓰던 16자 값을 그대로 재사용 가능.
      메모해 둔 값이 없으면 myaccount.google.com → 보안 → 2단계 인증 → 앱 비밀번호 에서 새로 발급)
-   - 선택: `SMTP_HOST`=smtp.gmail.com, `SMTP_PORT`=465, `MAIL_FROM_NAME`, `ADMIN_NOTIFY_TO`
+   - 선택: `SMTP_HOST`=smtppro.zoho.com, `SMTP_PORT`=465, `MAIL_FROM_NAME`, `ADMIN_NOTIFY_TO`
 2. 저장 후 Deploys → Trigger deploy (환경변수는 재배포해야 함수에 반영됩니다)
 3. 확인: 브라우저에서 `https://사이트주소/.netlify/functions/send-mail` 접속 →
    `"configured": true` 가 나오면 연결 완료 (발신 주소는 Gmail 정책상 SMTP_USER 로 고정)

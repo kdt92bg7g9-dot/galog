@@ -6,12 +6,12 @@
 // 서버 측 메일 발송 (SMTP) — Gmail 앱 비밀번호 기준
 // ------------------------------------------------------------
 // Netlify 대시보드 → Site configuration → Environment variables:
-//   SMTP_USER  = '보내는' Gmail 계정 (예: resume.archive.notifications@gmail.com) — 사이트 전체 공통 1개
+//   SMTP_USER  = '보내는' 메일 계정 (admin@datasmith.co.kr · Zoho) — 사이트 전체 공통 1개
 //                ※ 받는 사람이 아닙니다. 수신자는 요청 본문의 to_email 또는 ADMIN_NOTIFY_TO 입니다.
 //   ADMIN_NOTIFY_TO = (선택) kind=admin 알림을 이 주소로 강제 (쉼표 구분). 미설정 시 클라이언트 to_email 사용
 //   MAIL_FROM_NAME  = (선택) 발신자 표시 이름 (기본 DATASMITH CV)
 //   SMTP_PASS  = Gmail 앱 비밀번호 (2단계 인증 후 app-passwords.google.com 에서 발급)
-//   SMTP_HOST  = (선택, 기본 smtp.gmail.com)
+//   SMTP_HOST  = (기본 smtppro.zoho.com)
 //   SMTP_PORT  = (선택, 기본 465)
 //
 // 프런트엔드(index.html)가 아래 형식으로 POST 합니다:
@@ -27,7 +27,7 @@
 
 const nodemailer = require("nodemailer");
 
-const HOST = process.env.SMTP_HOST || "smtp.gmail.com";
+const HOST = process.env.SMTP_HOST || "smtppro.zoho.com";
 const PORT = Number(process.env.SMTP_PORT || 465);
 
 const html = (title, body) =>

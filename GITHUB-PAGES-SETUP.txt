@@ -13,19 +13,26 @@ DATASMITH — GitHub Pages 설정 안내 (v2.34.34)
      SMTP_HOST = smtppro.zoho.com     SMTP_PORT = 465
      SMTP_USER = admin@datasmith.co.kr
      SMTP_PASS = (Zoho 앱 비밀번호)
-     MAIL_FROM_NAME = DATASMITH CV    ADMIN_NOTIFY_TO = (관리자 알림 받을 주소)
+     MAIL_FROM_NAME = DATASMITH CV    ADMIN_NOTIFY_TO = admin@datasmith.co.kr
      ALLOWED_ORIGINS = https://datasmith.co.kr,https://www.datasmith.co.kr   (계정 삭제 함수 허용 주소)
  · 메일 함수 배포(둘 중 하나)
      a) CLI:  cd datasmith-asset-src && supabase functions deploy send-mail --no-verify-jwt --project-ref rnyfvhttbqkuaixotloc
      b) 대시보드: Edge Functions ▸ Deploy a new function ▸ 이름 send-mail ▸ supabase/functions/send-mail/index.ts 내용 붙여넣기 ▸ "Verify JWT" 끄기
  · delete-account 함수도 허용 주소가 바뀌었으므로 다시 배포하세요(위 CLI 에서 send-mail → delete-account).
 
+[2-1] Supabase 인증 메일(가입 확인·비밀번호 재설정)도 같은 주소로 보내기
+ · Supabase ▸ Authentication ▸ SMTP Settings ▸ Enable custom SMTP
+     Sender email = admin@datasmith.co.kr, Sender name = DATASMITH
+     Host = smtppro.zoho.com, Port = 465, Username = admin@datasmith.co.kr, Password = Zoho 앱 비밀번호
+   (기본 메일러는 보낸 사람이 supabase 주소이고 시간당 발송 수가 매우 적습니다)
+
 [3] 예약 알림 (이메일·푸시 15분마다, 멤버십 만료 알림 매일 09:00 KST)
  · 저장소 Settings ▸ Secrets and variables ▸ Actions ▸ New repository secret 으로 등록
      SUPABASE_URL           = https://rnyfvhttbqkuaixotloc.supabase.co
      SUPABASE_SERVICE_KEY   = Supabase ▸ Settings ▸ API ▸ service_role 키 (절대 공개 금지)
      VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY / VAPID_SUBJECT(mailto:admin@datasmith.co.kr)
-     SMTP_HOST / SMTP_PORT / SMTP_USER / SMTP_PASS / MAIL_FROM_NAME   (위 [2] 와 같은 값)
+     SMTP_HOST / SMTP_PORT / SMTP_USER / SMTP_PASS   (위 [2] 와 같은 값)
+     MAIL_FROM_NAME = DATASMITH   (Asset·Pet 알림 메일의 보낸 사람 이름)
  · Actions 탭 ▸ "Scheduled notifications" ▸ Run workflow 로 한 번 수동 실행해 초록색(성공)인지 확인
  · GitHub 예약 실행은 몇 분 늦어질 수 있고, 60일간 저장소 활동이 없으면 자동 중지됩니다.
 
