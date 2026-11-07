@@ -3208,9 +3208,9 @@ function vaxNext() {
 function vaxMsg(v) {
   const st = vaxStatus(v);
   const hosp = v.hospital || '연계 병원';
-  if (st.state === 'overdue') return `${S.pet.name}의 ${v.name} 권장 접종일(${fmtLong(st.next)})이 <b>${-st.days}일</b> 지났습니다. 마지막 접종은 ${fmtLong(v.date)}. ${hosp}에 항체가 확인 또는 추가 접종 일정을 문의해 주세요.`;
-  if (st.state === 'soon') return `${S.pet.name}의 ${v.name} 접종일이 <b>${st.days}일</b> 남았습니다(${fmtLong(st.next)}). ${hosp} 예약 여부를 미리 확인해 두세요.`;
-  return `${v.name} 접종까지 ${st.days}일 남았습니다. 다음 예정일 ${fmtLong(st.next)}.`;
+  if (st.state === 'overdue') return `${S.pet.name}의 ${v.name} 권장 접종일(${fmtLong(st.next)})이 <b>${-st.days}일</b> 지났습니다.<br>마지막 접종은 ${fmtLong(v.date)}.<br>${hosp}에 항체가 확인 또는 추가 접종 일정을 문의해 주세요.`;
+  if (st.state === 'soon') return `${S.pet.name}의 ${v.name} 접종일이 <b>${st.days}일</b> 남았습니다(${fmtLong(st.next)}).<br>${hosp} 예약 여부를 미리 확인해 두세요.`;
+  return `${v.name} 접종까지 ${st.days}일 남았습니다.<br>다음 예정일 ${fmtLong(st.next)}.`;
 }
 
 /* =========================================================
@@ -3394,7 +3394,7 @@ function viewHealth() {
     <div>
       <div class="eyebrow">Health record · ${(S.vax || []).length} vaccines · ${(S.weights || []).length} weights</div>
       <h1>접종과 몸무게,<br>한 아이의 건강 이력.</h1>
-      <p class="ph-sub">사진 한 장으로 접종을 기록하고, 권장 주기가 지나면 먼저 알려드립니다.</p>
+      <p class="ph-sub">사진 한 장으로 접종을 기록하고,<br>권장 주기가 지나면 먼저 알려드립니다.</p>
     </div>
     <div class="ph-right">
       <button class="btn btn-line" data-act="bulk-vax">일괄 등록</button>

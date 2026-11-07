@@ -491,3 +491,44 @@ function __liveraMountCbar() {
   document.head.appendChild(popCss);
 }
 if (document.body) __liveraMountCbar(); else document.addEventListener('DOMContentLoaded', __liveraMountCbar);
+
+
+/* ============================================================
+   DATASMITH 공통 문장 줄바꿈 (v2.34.61) — Datasmith · Asset · Pet · CV 모두 적용
+   · 한글 단어 중간에서 끊기지 않게(word-break: keep-all), 마지막 줄에 한두 글자만 남지 않게(text-wrap: pretty/balance).
+   · 안내 문구(UI 설명)에 한해, 문장이 끝나는 자리(…다. …요. …!)에서 자연스럽게 줄을 바꿉니다(Shift+Enter 와 같은 효과).
+     이용자가 쓴 글(메모·게시물·입력창)에는 적용하지 않습니다.
+   ============================================================ */
+(function () {
+  if (window.__dsWrap) return; window.__dsWrap = 1;
+  try {
+    var st = document.createElement('style');
+    st.textContent = [
+      'html{word-break:keep-all;overflow-wrap:break-word;line-break:strict}',
+      'p,li,dd,small,label,.tiny,.hint,.ph-sub,.panel__note,.s,.d{text-wrap:pretty}',
+      'h1,h2,h3,h4,.eyebrow,.panel__title,.pagehead h1{text-wrap:balance}',
+      'input,textarea,code,pre,.mono,.codecell{word-break:normal;overflow-wrap:anywhere}'
+    ].join('\n');
+    document.head.appendChild(st);
+  } catch (e) {}
+  var SEL = '.ph-sub,.panel__note,.pagehead p,.auth-lead,.alert>div,.empty p,.hero__sub,.vc-meta,[data-wrap]';
+  var RE = /([가-힣][.!?])[ \t]+(?=[가-힣A-Z0-9「‘“(])/g;
+  function fix(el) {
+    if (el.getAttribute('data-dsw')) return; el.setAttribute('data-dsw', '1');
+    if (el.querySelector('textarea,input,[contenteditable]')) return;
+    var nodes = [], w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), n;
+    while ((n = w.nextNode())) nodes.push(n);
+    nodes.forEach(function (t) {
+      var v = t.nodeValue; if (!v || v.length < 12 || !RE.test(v)) { RE.lastIndex = 0; return; } RE.lastIndex = 0;
+      if (t.parentNode && /^(CODE|PRE|TEXTAREA|SCRIPT|STYLE|BUTTON)$/.test(t.parentNode.nodeName)) return;
+      var parts = v.split(/(?<=[가-힣][.!?])[ \t]+(?=[가-힣A-Z0-9「‘“(])/), frag = document.createDocumentFragment();
+      parts.forEach(function (p, i) { if (i) frag.appendChild(document.createElement('br')); frag.appendChild(document.createTextNode(p)); });
+      t.parentNode.replaceChild(frag, t);
+    });
+  }
+  var q = 0;
+  function scan() { q = 0; try { document.querySelectorAll(SEL).forEach(fix); } catch (e) {} }
+  function queue() { if (!q) q = (window.requestAnimationFrame || setTimeout)(scan, 30); }
+  function start() { scan(); try { new MutationObserver(queue).observe(document.body, { childList: true, subtree: true }); } catch (e) {} }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
