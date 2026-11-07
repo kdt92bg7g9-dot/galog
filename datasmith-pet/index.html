@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-ds-service="pet">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -24,7 +24,7 @@
 <link rel="manifest" href="/datasmith-pet/assets/manifest.webmanifest?v=2.33.0">
 <meta name="application-name" content="DATASMITH Pet">
 <meta name="apple-mobile-web-app-title" content="DATASMITH Pet">
-</head>
+<link rel="stylesheet" href="/datasmith-ds.css?v=3.0.0"><link rel="stylesheet" href="/datasmith-pet/assets/css/ds-pet.css?v=3.0.0"></head>
 <body>
 
 <div class="auth" id="auth" hidden></div>
@@ -97,5 +97,5 @@ document.addEventListener('click', function (e) {
 }, true);
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') petDrawer(false); });
 </script>
-</body>
+<script src="/datasmith-ds.js?v=3.0.0" defer></script></body>
 </html>
