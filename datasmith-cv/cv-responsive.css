@@ -14,41 +14,12 @@ html,body{max-width:100%;overflow-x:hidden}
 .brand__mark{display:none!important}
 .rail .brand{display:none!important}
 .rail__nav{margin-top:14px}
-/* ≤767px: 레일을 왼쪽 슬라이드 드로어로 전환 — Asset과 동일한 768px 경계.
-   기본 CSS(@media max-width:1080px .rail{display:none})를 display:flex!important로 이겨서
-   드로어가 실제로 작동하게 합니다(v2.27.0 결함 수정). 오버레이 클릭·링크 클릭·ESC·해시 이동 시 닫힘. */
+/* v2.34.0: 레일·관리 사이드 드로어는 모든 화면 폭 공통 → /datasmith-shell.css 로 이관.
+   여기에는 좁은 화면의 본문 폭 보정만 남깁니다. */
 @media (max-width:767px){
-  .rail{
-    display:flex!important;position:fixed!important;left:0!important;top:0!important;bottom:0!important;
-    width:min(82vw,300px)!important;z-index:80;transform:translateX(-105%);transition:transform .2s ease;
-    overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--surface,#FFFFFF);
-    box-shadow:0 0 40px rgba(11,23,43,.25);
-    padding:calc(max(44px,var(--livera-cbar-h,44px)) + env(safe-area-inset-top) + 12px) 16px calc(16px + env(safe-area-inset-bottom))!important;
-    margin:0!important;
-  }
-  body.cv-drawer-open .rail{transform:none}
-  body.cv-drawer-open::after{content:'';position:fixed;inset:0;background:rgba(11,23,43,.42);z-index:70}
-  .rail__nav a{min-height:48px}
-  /* 이 구간에서는 가로 스크롤 내비(mobilebar)를 은퇴 — 드로어가 메뉴를 담당 */
-  .mobilebar{display:none!important}
-  /* v2.28.1: 관리(편집) 화면 좌측 내비도 동일한 왼쪽 슬라이드 드로어로 — 펼치기 토글 스트립 제거 */
-  .admin{display:block!important}
-  .admin .side{
-    display:flex!important;position:fixed!important;left:0!important;top:0!important;bottom:0!important;
-    width:min(82vw,300px)!important;height:auto!important;margin:0!important;
-    transform:translateX(-105%);transition:transform .2s ease;
-    z-index:80!important;background:var(--paper,#F6F5F1);box-shadow:0 0 40px rgba(11,23,43,.25);
-    overflow-y:auto;-webkit-overflow-scrolling:touch;
-    padding:calc(max(44px,var(--livera-cbar-h,44px)) + env(safe-area-inset-top) + 12px) 16px calc(16px + env(safe-area-inset-bottom))!important;
-  }
-  body.cv-drawer-open .admin .side{transform:none}
-  .admin .side__nav{flex-direction:column!important;overflow:visible!important;margin-top:14px}
-  .admin .side__nav button{white-space:normal;word-break:keep-all;min-height:48px;width:100%;flex:0 0 auto}
-  .admin .side__toggle{display:none!important}
   .doc,.main{width:100%!important;max-width:860px!important;margin:64px auto 0!important;padding-left:12px!important;padding-right:12px!important;float:none!important}
   .doc table,.main table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
   .doc td,.doc th,.main td,.main th{white-space:normal}
-  .docwrap{display:block!important}
 }
 @media (max-width:640px){
   /* ── 모든 입력 폼 세로형 강제 (가로 나열 금지) ── */

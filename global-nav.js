@@ -218,12 +218,12 @@ function __liveraMountCbar() {
   bar.id = 'livera-cbar';
   bar.setAttribute('role', 'navigation');
   bar.innerHTML =
-    '<a class="cb-brand" href="/">DATASMITH</a>'
-    + '<span class="cb-loc" id="cb-loc"></span>'
-    + '<span class="cb-sp"></span>'
-    + (window.LIVERA_NAV_DRAWER
+    (window.LIVERA_NAV_DRAWER
       ? '<button type="button" class="cb-ic cb-menu" id="cb-menu" aria-label="메뉴 열기"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button>'
       : '')
+    + '<a class="cb-brand" href="/">DATASMITH</a>'
+    + '<span class="cb-loc" id="cb-loc"></span>'
+    + '<span class="cb-sp"></span>'
     + '<a class="cb-ic" href="/?panel=notif" id="cb-bell" aria-label="알림 센터로 이동"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="cb-unread" id="cb-unread" hidden></span></a>'
     + '<a class="cb-ic" href="/account.html" aria-label="내 계정"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></a>'
     + (isLogin ? '' : '<button type="button" class="cb-ic" id="cb-out" aria-label="로그아웃"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></button>');
@@ -241,7 +241,7 @@ function __liveraMountCbar() {
     '#livera-cbar .cb-ic:hover{color:#fff}',
     '#livera-cbar .cb-unread{position:absolute;top:1px;right:0;min-width:14px;height:14px;padding:0 3px;box-sizing:border-box;border-radius:7px;background:#E3C98F;color:#0A0A0B;font-size:9px;font-weight:700;line-height:14px;text-align:center}',
     '#livera-cbar .cb-menu{display:none}',
-    '@media (max-width:767px){html[data-livera-drawer="1"] #livera-cbar .cb-menu{display:inline-flex}}',
+    'html[data-livera-drawer="1"] #livera-cbar .cb-menu{display:inline-flex;margin-left:-6px}',
     '@media (max-width:767px){html{--livera-cbar-h:40px}#livera-cbar{gap:6px;padding-left:10px;padding-right:10px;width:auto;max-width:100vw}#livera-cbar .cb-brand{font-size:11.5px;letter-spacing:.1em}#livera-cbar .cb-ic{width:38px;height:38px}}',
     '@media (max-width:620px){#livera-cbar .cb-loc{display:none}}'
   ].join('\n');
@@ -266,7 +266,7 @@ function __liveraMountCbar() {
       b.type = 'button'; b.id = 'cb-menu'; b.className = 'cb-ic cb-menu'; b.setAttribute('aria-label', '메뉴 열기');
       b.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>';
       b.addEventListener('click', function () { document.dispatchEvent(new CustomEvent('livera:drawer-toggle')); });
-      bar.insertBefore(b, bar.querySelector('#cb-bell'));
+      bar.insertBefore(b, bar.firstChild);
     },
     refresh: null
   };

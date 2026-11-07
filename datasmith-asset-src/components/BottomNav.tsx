@@ -3,8 +3,8 @@
 // 왼쪽 세로 메뉴.
 // v2.8.0: 메뉴를 사용 목적 그룹(Overview / Assets / Insight / Community / System)으로 정리하고,
 //   알림을 메뉴에서 분리해 공통 상단 바(#livera-cbar)의 벨로 옮겼습니다.
-//   - 데스크톱(768px 이상): 섹션 라벨 + 아이콘 + 메뉴명 (폭 184px, 여백은 globals.css 의 body padding-left 가 관리)
-//   - 모바일(768px 미만): 공통 상단 바의 햄버거(#cb-menu)로 여는 그룹형 드로어. 본문은 전체 폭을 사용합니다.
+//   - v2.34.0: 모든 화면 폭(PC 포함)에서 공통 상단 바의 햄버거(#cb-menu)로 여는 그룹형 드로어 하나만 사용합니다.
+//     PC 상시 사이드바(184px)와 본문 좌측 여백은 제거 — 본문은 항상 전체 폭을 사용합니다.
 //   - 「DATASMITH로 돌아가기」는 공통 상단 바의 로고가 담당하므로 메뉴에 없습니다.
 //   - 메뉴는 실제 존재하는 라우트만 연결합니다 (/, /assets/, /assets/new/, /metrics/, /reports/, /disposals/, /community/, /shared/, /settings/).
 //   v2.8.1: 로고·그룹 제목·메뉴·설정이 모두 같은 왼쪽 기준선(좌우 16px)에서 시작하도록 정렬을 통일했습니다.
@@ -70,6 +70,14 @@ export default function BottomNav() {
     document.addEventListener('livera:drawer-toggle', toggle);
     return () => document.removeEventListener('livera:drawer-toggle', toggle);
   }, []);
+  // ESC 로 닫기 (Pet·CV 와 동일)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setDrawer(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
   // 화면 이동 시에는 드로어를 닫습니다.
   useEffect(() => {
     setDrawer(false);
@@ -86,7 +94,7 @@ export default function BottomNav() {
     return base === '' ? pathname === '/' : pathname === base || pathname.startsWith(base + '/');
   };
   const itemClass = (active: boolean) =>
-    `flex min-h-[52px] items-center gap-[10px] px-4 md:min-h-[40px] ${
+    `flex min-h-[52px] items-center gap-[10px] px-4 ${
       active ? 'bg-slate-100' : ''
     }`;
   const labelClass = (active: boolean) =>
@@ -108,14 +116,18 @@ export default function BottomNav() {
   return (
     <>
       {drawer ? (
-        <div aria-hidden className="fixed inset-0 z-30 bg-black/40 md:hidden" onClick={() => setDrawer(false)} />
+        <div aria-hidden className="fixed inset-0 z-30 bg-black/40" onClick={() => setDrawer(false)} />
       ) : null}
       <nav
         aria-label="주요 메뉴"
-        className={`fixed bottom-0 left-0 top-0 z-40 flex w-[min(82vw,300px)] flex-col border-r border-slate-200 bg-white transition-transform duration-200 md:w-[184px] md:translate-x-0 md:shadow-none md:transition-none ${
+        aria-hidden={drawer ? undefined : true}
+        className={`fixed bottom-0 left-0 top-0 z-40 flex w-[min(82vw,300px)] flex-col border-r border-slate-200 bg-white ${
           drawer ? 'translate-x-0 shadow-[0_0_40px_rgba(12,30,54,0.25)]' : '-translate-x-full'
         }`}
         style={{
+          // v2.34.0: 모든 화면 폭에서 동일한 좌측 슬라이드 Drawer (PC 상시 사이드바 제거) — 닫힌 동안은 포커스에서도 제외
+          visibility: drawer ? 'visible' : 'hidden',
+          transition: `transform 200ms ease, visibility 0s linear ${drawer ? '0s' : '200ms'}`,
           // 공통 DATASMITH 상단 바 아래에서 시작합니다 (아이폰 상태 표시줄 포함).
           paddingTop: 'calc(var(--livera-cbar-h, 44px) + env(safe-area-inset-top))',
           paddingBottom: 'env(safe-area-inset-bottom)',

@@ -1,0 +1,55 @@
+/* DATASMITH 통합 셸 (v2.34.0) — 모바일 UI = 기본 UI
+   · Asset / Pet / CV 공통: 어느 화면 폭에서도 좌측 메뉴는 "상단 ☰ → 왼쪽 슬라이드 Drawer + 오버레이" 하나뿐입니다.
+   · PC 전용 상시 사이드바·가로 내비(mobilebar)는 사용하지 않습니다. 기능·메뉴 항목·데이터는 그대로입니다.
+   · Asset은 BottomNav.tsx(Tailwind)에서 동일 규격을 직접 적용합니다 (폭 min(82vw,300px) · z-index 40 · 오버레이 z-30).
+   · 이 파일은 Pet·CV 페이지의 모든 CSS 뒤에 로드되어 기존 폭별 규칙을 !important 로 통일합니다. */
+:root{
+  --ds-drawer-w:min(82vw,300px);
+  --ds-drawer-z:80;
+  --ds-overlay-z:70;
+  --ds-overlay:rgba(15,23,42,.45);
+  --ds-drawer-shadow:0 0 40px rgba(15,23,42,.25);
+  --ds-drawer-top:calc(var(--livera-cbar-h,44px) + env(safe-area-inset-top,0px));
+}
+
+/* ── 공통 Drawer 형태 (모든 폭) ── */
+.rail,
+.admin .side{
+  display:flex!important;flex-direction:column!important;
+  position:fixed!important;left:0!important;top:0!important;bottom:0!important;
+  width:var(--ds-drawer-w)!important;max-width:var(--ds-drawer-w)!important;height:auto!important;margin:0!important;
+  transform:translateX(-105%);transition:transform .2s ease;
+  z-index:var(--ds-drawer-z)!important;
+  overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+  box-shadow:none;
+  padding:calc(var(--ds-drawer-top) + 14px) 18px calc(18px + env(safe-area-inset-bottom,0px))!important;
+  border-right:1px solid var(--line,rgba(15,23,42,.12));
+  visibility:hidden;
+  background:#fff;
+}
+.admin .side{background:var(--paper,#F6F5F1)}
+body.pet-drawer-open .rail,
+body.cv-drawer-open .rail,
+body.cv-drawer-open .admin .side{transform:none;visibility:visible;box-shadow:var(--ds-drawer-shadow)}
+/* 닫힘 애니메이션 동안만 보이고, 닫힌 뒤에는 포커스·스크린리더에서도 빠지게 */
+.rail,.admin .side{transition:transform .2s ease,visibility 0s linear .2s}
+body.pet-drawer-open .rail,body.cv-drawer-open .rail,body.cv-drawer-open .admin .side{transition:transform .2s ease,visibility 0s}
+
+/* ── 오버레이 (공통 상단바 z-999 아래 · Drawer 위) ── */
+body.pet-drawer-open::after,
+body.cv-drawer-open::after{content:'';position:fixed;inset:0;z-index:var(--ds-overlay-z);background:var(--ds-overlay)}
+
+/* ── 메뉴 항목 터치 영역 ── */
+.nav-item,.rail__nav a,.admin .side__nav button{min-height:48px}
+.admin .side__nav{flex-direction:column!important;overflow:visible!important;margin-top:14px}
+.admin .side__nav button{white-space:normal;word-break:keep-all;width:100%;flex:0 0 auto}
+.admin .side__toggle,.admin .side__meta+.side__toggle{display:none!important}
+
+/* ── 본문은 Drawer 자리를 비우지 않음 — 항상 전체 폭 사용 (Pet: .app flex · CV: .docwrap/.admin) ── */
+.app{display:block!important}
+.docwrap{display:block!important;padding-left:0!important;grid-template-columns:none!important}
+.admin{display:block!important;grid-template-columns:none!important}
+
+/* ── 하단바·가로 스크롤 내비 은퇴 (모바일에서 이미 쓰지 않는 구조를 PC에서도 쓰지 않음) ── */
+.mobile-bar,.mobilebar{display:none!important}
+.fab{bottom:24px!important}

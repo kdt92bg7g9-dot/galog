@@ -1,27 +1,6 @@
-/* DATASMITH Pet 모바일 메뉴 통일 (v2.28.0)
-   · DATASMITH Asset과 동일한 방식: 공통 상단바의 햄버거(#cb-menu)로 여는 왼쪽 슬라이드 드로어.
-   · ≤767px: 하단바(mobile-bar)를 완전히 은퇴시키고 레일(.rail)을 왼쪽 슬라이드 드로어로 사용.
-   · 768~940px: 레일을 다시 표시(Asset의 768px 경계와 동일) — 그 구간에서도 하단바는 은퇴.
-   · PC(≥768px) 레이아웃·사용성은 기존 그대로 유지. */
+/* DATASMITH Pet 메뉴 (v2.34.0) — Drawer 규칙은 모든 화면 폭 공통이므로 /datasmith-shell.css 로 이관했습니다.
+   · 여기에는 Pet 고유 보정만 남깁니다. */
 .mobile-bar{display:none!important}
-@media (max-width:940px){.fab{bottom:24px!important}}
-@media (min-width:768px) and (max-width:940px){
-  /* 940px에서 숨겨지던 레일을 Asset 경계(768px)에 맞춰 다시 표시 */
-  .rail{display:flex!important;transform:none!important}
-}
-@media (max-width:767px){
-  .rail{
-    display:flex!important;position:fixed!important;left:0!important;top:0!important;bottom:0!important;
-    width:min(82vw,300px)!important;height:auto!important;margin:0!important;
-    transform:translateX(-105%);transition:transform .2s ease;
-    z-index:80!important;background:#FFFFFF;box-shadow:0 0 40px rgba(15,74,63,.22);
-    overflow-y:auto;-webkit-overflow-scrolling:touch;
-    padding:calc(var(--livera-cbar-h,44px) + env(safe-area-inset-top) + 14px) 18px calc(18px + env(safe-area-inset-bottom))!important;
-  }
-  body.pet-drawer-open .rail{transform:none}
-  /* 오버레이 — 메뉴 바깥 영역 클릭 시 닫힘 (공통 상단바 z-999 아래, 레일 z-80 위) */
-  body.pet-drawer-open::after{content:'';position:fixed;inset:0;z-index:70;background:rgba(15,23,42,.45)}
-  /* 터치 영역 확보 */
-  .nav-item{min-height:48px}
-  .main{padding-bottom:32px}
-}
+.rail{background:#FFFFFF;box-shadow:none}
+body.pet-drawer-open .rail{box-shadow:0 0 40px rgba(15,74,63,.22)}
+.main{padding-bottom:32px}
