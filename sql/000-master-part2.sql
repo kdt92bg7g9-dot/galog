@@ -1133,21 +1133,61 @@ drop policy if exists answers_write on moapet.post_answers;
 create policy answers_write on moapet.post_answers for insert to authenticated with check (author_id = auth.uid());
 
 -- 계정 코드로 함께 쓰기 ------------------------------------------
-create or replace function moapet.join_household_by_code(_code text)
+create or replace function moapet.ensure_owner_pets(_owner uuid)
+returns integer language plpgsql security definer set search_path = moapet as $$
+declare _payload jsonb; _item jsonb; _nm text; _created int := 0;
+begin
+  if _owner is null then return 0; end if;
+  if exists (select 1 from moapet.pets p where p.owner_id = _owner) then return 0; end if;
+  select payload into _payload from moapet.user_state where user_id = _owner order by updated_at desc limit 1;
+  if _payload is null or jsonb_typeof(_payload->'pets') <> 'array' then return 0; end if;
+  for _item in select * from jsonb_array_elements(_payload->'pets') loop
+    _nm := nullif(trim(coalesce(_item->>'name', '')), '');
+    if _nm is not null then
+      insert into moapet.pets (owner_id, name, species) values (_owner, _nm, coalesce(nullif(_item->>'species', ''), 'dog'));
+      _created := _created + 1;
+    end if;
+  end loop;
+  return _created;
+end $$;
+
+create or replace function moapet.household_preview_by_code(_code text)
 returns jsonb language plpgsql security definer set search_path = moapet as $$
-declare _owner uuid; _name text; _pet uuid;
+declare _owner uuid; _name text; _pets jsonb;
 begin
   if auth.uid() is null then raise exception 'not_authenticated'; end if;
   select id, coalesce(display_name, '공동 보호자') into _owner, _name
     from moapet.profiles where invite_code = upper(trim(_code));
   if _owner is null then raise exception 'invalid_code'; end if;
   if _owner = auth.uid() then raise exception 'own_code'; end if;
+  perform moapet.ensure_owner_pets(_owner);
+  select coalesce(jsonb_agg(jsonb_build_object('pet_id', p.id, 'name', p.name) order by p.created_at), '[]'::jsonb) into _pets
+    from moapet.pets p where p.owner_id = _owner;
+  return jsonb_build_object('owner_id', _owner, 'owner_name', _name, 'pets', _pets);
+end $$;
+
+create or replace function moapet.join_household_by_code(_code text, _pet_ids uuid[] default null)
+returns jsonb language plpgsql security definer set search_path = moapet as $$
+declare _owner uuid; _name text; _n int := 0;
+begin
+  if auth.uid() is null then raise exception 'not_authenticated'; end if;
+  select id, coalesce(display_name, '공동 보호자') into _owner, _name
+    from moapet.profiles where invite_code = upper(trim(_code));
+  if _owner is null then raise exception 'invalid_code'; end if;
+  if _owner = auth.uid() then raise exception 'own_code'; end if;
+  perform moapet.ensure_owner_pets(_owner);
+  if not exists (select 1 from moapet.pets p where p.owner_id = _owner) then raise exception 'no_pet'; end if;
   insert into moapet.pet_members (pet_id, user_id, role)
-  select p.id, auth.uid(), 'co-guardian' from moapet.pets p where p.owner_id = _owner
+  select p.id, auth.uid(), 'co-guardian' from moapet.pets p
+   where p.owner_id = _owner
+     and (_pet_ids is null or array_length(_pet_ids, 1) is null or p.id = any(_pet_ids))
   on conflict (pet_id, user_id) do nothing;
-  select p.id into _pet from moapet.pets p where p.owner_id = _owner order by p.created_at asc limit 1;
-  if _pet is null then raise exception 'no_pet'; end if;
-  return jsonb_build_object('pet_id', _pet, 'name', _name);
+  get diagnostics _n = row_count;
+  if _n = 0 then raise exception 'no_selection'; end if;
+  return jsonb_build_object('owner_id', _owner, 'owner_name', _name,
+    'pets', (select coalesce(jsonb_agg(jsonb_build_object('pet_id', p.id, 'name', p.name) order by p.created_at), '[]'::jsonb)
+               from moapet.pets p
+              where p.owner_id = _owner and (_pet_ids is null or array_length(_pet_ids, 1) is null or p.id = any(_pet_ids))));
 end $$;
 
 create or replace function moapet.leave_household()
@@ -1249,7 +1289,8 @@ from moapet.vaccinations v
 where v.next_due is not null;
 
 grant select on moapet.vax_due to authenticated;
-grant execute on function moapet.join_household_by_code(text) to authenticated;
+grant execute on function moapet.join_household_by_code(text, uuid[]) to authenticated;
+grant execute on function moapet.household_preview_by_code(text) to authenticated;
 grant execute on function moapet.leave_household() to authenticated;
 grant execute on function moapet.rotate_invite_code() to authenticated;
 grant execute on function moapet.my_invite_code() to authenticated;

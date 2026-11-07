@@ -5,7 +5,7 @@
    · 로그인 세션이 없으면 서버 전송을 하지 않습니다(화면 표시는 기존 기능이 담당).
    ============================================================= */
 (function () {
-  var CFG = window.MOAPET_CONFIG || {};
+  var CFG = window.DATASMITH_CONFIG || {};
   if (!CFG.supabaseUrl || !CFG.supabaseAnonKey) return;
   var sb = null;
   function client() {

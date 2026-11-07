@@ -377,7 +377,7 @@ window.MOAPET_HEALTH = (function () {
       <button class="qbtn" data-act="h-pee-add"><div class="t">소변</div><div class="d">색상 · 배뇨 상태</div></button>
       <button class="qbtn" data-act="h-utest-add"><div class="t">소변 pH</div><div class="d">측정값 · 검사 방법</div></button>
     </div>
-    <div class="tiny" style="color:var(--ink-3);margin-top:12px">여러 날짜의 기록을 한 번에 입력할 때는 <b>일괄 등록</b>을 사용해 주세요.</div></div>`, true);
+    <div class="tiny" style="color:var(--ink-3);margin-top:12px">여러 날짜의 기록을 한 번에 입력할 때는 <b>일괄 등록</b>을 사용해 주세요.</div></div>`);
   }
   function toggleSelAll() {
     const all = Array.prototype.slice.call(document.querySelectorAll('#view .h-sel'));

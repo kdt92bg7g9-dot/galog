@@ -56,3 +56,7 @@ textarea.input{min-height:120px;line-height:1.7}
   .card-pad{padding:14px 16px}
   .m-body{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 }
+
+/* 기록 추가 메뉴 모달 — 표준 폭에서 2열 구성 정돈 (v2.32.0) */
+.modal .quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.modal .quick-grid .qbtn:last-child:nth-child(odd){grid-column:1/-1}

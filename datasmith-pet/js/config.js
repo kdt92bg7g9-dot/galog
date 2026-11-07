@@ -1,6 +1,6 @@
 /* DATASMITH Pet · 런타임 설정
    Supabase 프로젝트에 연결되어 있습니다. 스키마는 moapet 전용입니다. */
-window.MOAPET_CONFIG = {
+window.DATASMITH_CONFIG = {
   version: '4.3.0-ui',
   supabaseUrl: 'https://rnyfvhttbqkuaixotloc.supabase.co',
   supabaseAnonKey: 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-',  // public anon key (service_role 키는 절대 넣지 마세요)
@@ -10,7 +10,7 @@ window.MOAPET_CONFIG = {
    DATASMITH Pet 테이블은 moapet 스키마에 있으므로 모든 REST 요청에 프로필 헤더를 붙입니다. */
 (function () {
   if (typeof window === 'undefined' || !window.fetch) return;
-  var BASE = (window.MOAPET_CONFIG.supabaseUrl || '') + '/rest/v1';
+  var BASE = (window.DATASMITH_CONFIG.supabaseUrl || '') + '/rest/v1';
   var orig = window.fetch;
   window.fetch = function (input, init) {
     try {

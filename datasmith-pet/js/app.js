@@ -151,7 +151,7 @@ function petPicker() {
     '<button class="pp-card add" data-act="pet-add"><span class="pp-av">＋</span><span class="pp-nm">반려동물 추가</span><span class="pp-mt">새 프로필 만들기</span></button>' +
     '</div>' +
     (S.pets.length > 1 ? '<div class="pp-foot"><button class="btn btn-line btn-sm" data-act="pet-del">‘' + esc(S.pet.name || '') + '’ 프로필 삭제</button></div>' : '') +
-  '</div>', true);
+  '</div>');
 }
 function petAddForm() {
   openModal('<div class="pp-head"><div class="eyebrow">New profile</div><h2>새 반려동물</h2><p>이름과 종류만 정하면 바로 시작할 수 있습니다.</p></div>' +
@@ -220,7 +220,7 @@ function importBackupJSON(file) {
   function downloadBackupJSON() {
   try {
     const d = new Date();
-    const name = 'moapet-' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + '.json';
+    const name = 'datasmith-pet-' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + '.json';
     const blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -771,7 +771,8 @@ function humanError(m) {
   const s = String(m || '');
   if (/invalid_code/.test(s)) return '존재하지 않는 코드입니다.';
   if (/own_code/.test(s)) return '내 계정 코드입니다.';
-  if (/no_pet/.test(s)) return '상대 계정에 등록된 반려동물이 없습니다.';
+  if (/no_pet/.test(s)) return '상대 계정에 서버에 등록된 반려동물이 없습니다. 상대가 앱에서 반려동물을 만든 뒤 다시 시도해 주세요.';
+  if (/no_selection/.test(s)) return '선택된 반려동물이 없습니다. 1마리 이상 선택해 주세요.';
   if (/not_authenticated/.test(s)) return '로그인이 만료되었습니다. 다시 로그인해 주세요.';
   if (/Failed to fetch|NetworkError/.test(s)) return '연결에 문제가 있습니다. 네트워크 상태를 확인해 주세요.';
   return '요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.';
@@ -2111,7 +2112,7 @@ function renderOnb() {
     <div class="onb-top">
       <div class="brand" style="padding:0">
         <div class="ko">모아<span>펫</span></div>
-        <div class="en">MOA PET</div>
+        <div class="en">DATASMITH PET</div>
       </div>
       <div class="onb-steps">${[0, 1, 2].map(i => `<i class="${i <= onbStep ? 'on' : ''}"></i>`).join('')}</div>
     </div>
@@ -2560,7 +2561,7 @@ document.addEventListener('click', (e) => {
       const blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `moapet-log-${dkey()}.json`;
+      a.download = `datasmith-pet-log-${dkey()}.json`;
       a.click(); URL.revokeObjectURL(a.href);
       toast('내보내기가 완료되었습니다');
       break;
@@ -2752,7 +2753,7 @@ function startPreview() {
   S = seed();
   S.accountId = 'preview';
   S.user = { name: '나', email: '' };
-  S.invite = 'MOA-7K2F';
+  S.invite = 'DS-0000';
   S.onboarded = true;
   ensureState();
   document.body.classList.add('preview');
@@ -3415,7 +3416,7 @@ function viewShare() {
       <div class="sec-head"><h2>상대 코드로 연결</h2><span class="rule"></span></div>
       <div class="card card-pad">
         <div class="row" style="gap:8px">
-          <input class="input code-in" id="partnerCode" placeholder="MOA-XXXX" maxlength="9" style="flex:1">
+          <input class="input code-in" id="partnerCode" placeholder="DS-XXXX" maxlength="9" style="flex:1">
           <button class="btn btn-primary" style="height:46px" data-act="link-member">연결</button>
         </div>
         <div class="tiny" style="color:var(--ink-3);margin-top:8px">상대 계정의 코드를 입력하면 같은 아이의 기록에 연결됩니다. 코드는 상대 계정에서 확인할 수 있습니다.</div>
@@ -4067,17 +4068,42 @@ document.addEventListener('click', (e) => {
       if (!Auth.cloud) { toast('함께 쓰기는 계정 연결 후 사용할 수 있습니다'); break; }
       if ((S.members || []).some(m => m.code === code)) { toast('이미 연결된 코드입니다'); break; }
       const btn = $('[data-act="link-member"]');
-      if (btn) { btn.disabled = true; btn.textContent = '연결 중입니다'; }
-      Auth.joinByCode(code).then(res => {
-        const nm = (res && res.name) || '공동 보호자';
+      if (btn) { btn.disabled = true; btn.textContent = '확인 중'; }
+      Auth.previewHousehold(code).then(res => {
+        if (btn) { btn.disabled = false; btn.textContent = '연결'; }
+        const pets = (res && res.pets) || [];
+        if (!pets.length) { toast('상대 계정에 서버에 등록된 반려동물이 없습니다. 상대가 앱에서 반려동물을 만든 뒤 다시 시도해 주세요'); return; }
+        const nm = (res && res.owner_name) || '공동 보호자';
+        const rows = pets.map(p => '<label style="display:flex;align-items:center;gap:10px;padding:11px 14px;border:1px solid var(--line);border-radius:10px;cursor:pointer">'
+          + '<input type="checkbox" class="join-pet" value="' + esc(p.pet_id) + '" checked style="width:18px;height:18px;flex:0 0 18px;accent-color:#6E58B8">'
+          + '<span style="font-weight:600;font-size:14px">' + esc(p.name) + '</span></label>').join('');
+        openModal('<div class="m-head"><div><h3>연결할 반려동물 선택</h3><div class="s">' + esc(nm) + '님 계정에서 함께 관리할 아이를 선택하세요</div></div><button class="icon-btn x">✕</button></div>'
+          + '<div class="m-body"><div style="display:flex;flex-direction:column;gap:8px">' + rows + '</div>'
+          + '<div class="tiny" style="color:var(--ink-3);margin-top:10px">선택한 반려동물의 기록을 함께 보고 남길 수 있습니다.</div>'
+          + '<div class="actions" style="justify-content:flex-end;margin-top:14px"><button class="btn btn-primary" data-act="join-confirm" data-code="' + esc(code) + '">연결</button></div></div>', true);
+      }).catch(err => {
+        if (btn) { btn.disabled = false; btn.textContent = '연결'; }
+        toast(humanError(err.message));
+      });
+      break;
+    }
+    case 'join-confirm': {
+      const jcode = e.target.dataset.code || '';
+      const ids = Array.prototype.slice.call(document.querySelectorAll('.join-pet')).filter(c => c.checked).map(c => c.value);
+      if (!ids.length) { toast('반려동물을 1마리 이상 선택해 주세요'); break; }
+      const jbtn = e.target;
+      jbtn.disabled = true; jbtn.textContent = '연결 중입니다';
+      Auth.joinByCode(jcode, ids).then(res => {
+        closeModal();
+        const nm = (res && res.owner_name) || '공동 보호자';
         S.members = S.members || [];
-        S.members.push({ id: uid(), name: nm, role: '공동 보호자', code, avatar: nm.slice(0, 1), joined: new Date().toISOString().slice(0, 10) });
+        S.members.push({ id: uid(), name: nm, role: '공동 보호자', code: jcode, avatar: nm.slice(0, 1), joined: new Date().toISOString().slice(0, 10) });
         save(); render();
         toast(nm + '님과 연결되었습니다');
         pullSharedFlow().then(function (ok) { if (ok) toast('연결된 보호자의 반려동물 기록을 불러왔습니다'); });
       }).catch(err => {
+        jbtn.disabled = false; jbtn.textContent = '연결';
         toast(humanError(err.message));
-        if (btn) { btn.disabled = false; btn.textContent = '연결'; }
       });
       break;
     }

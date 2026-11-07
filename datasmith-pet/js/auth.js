@@ -7,7 +7,7 @@
    로컬 가짜 계정은 없습니다. 서버 미설정 시 설정 안내 화면만 뜹니다.
    ========================================================= */
 (function () {
-  const C = window.MOAPET_CONFIG || {};
+  const C = window.DATASMITH_CONFIG || {};
   const CLOUD = !!(C.supabaseUrl && C.supabaseAnonKey);
   const BASE = (C.supabaseUrl || '').replace(/\/$/, '');
   const LS_SES = 'moapet.session.v2';
@@ -23,7 +23,8 @@
     if (/Password should be at least/i.test(m)) return '비밀번호는 6자 이상이어야 합니다.';
     if (/invalid_code/i.test(m)) return '존재하지 않는 코드입니다.';
     if (/own_code/i.test(m)) return '내 계정 코드입니다.';
-    if (/no_pet/i.test(m)) return '상대 계정에 등록된 반려동물이 없습니다.';
+    if (/no_pet/i.test(m)) return '상대 계정에 서버에 등록된 반려동물이 없습니다. 상대가 앱에서 반려동물을 만든 뒤 다시 시도해 주세요.';
+    if (/no_selection/i.test(m)) return '선택된 반려동물이 없습니다. 1마리 이상 선택해 주세요.';
     if (/not_authenticated/i.test(m)) return '로그인이 만료되었습니다. 다시 로그인해 주세요.';
     if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return '연결에 문제가 있습니다. 네트워크 상태를 확인해 주세요.';
     if (/rate limit|too many/i.test(m)) return '요청이 많습니다. 잠시 후 다시 시도해 주세요.';
@@ -262,8 +263,11 @@
     },
 
     /* ---------------- 함께 쓰기 / 계정 관리 ---------------- */
-    async joinByCode(code) {
-      return await this.rest('/rest/v1/rpc/join_household_by_code', { method: 'POST', body: JSON.stringify({ _code: (code || '').trim().toUpperCase() }) });
+    async joinByCode(code, petIds) {
+      return await this.rest('/rest/v1/rpc/join_household_by_code', { method: 'POST', body: JSON.stringify({ _code: (code || '').trim().toUpperCase(), _pet_ids: (petIds && petIds.length) ? petIds : null }) });
+    },
+    async previewHousehold(code) {
+      return await this.rest('/rest/v1/rpc/household_preview_by_code', { method: 'POST', body: JSON.stringify({ _code: (code || '').trim().toUpperCase() }) });
     },
     async ownerState() { return await this.rest('/rest/v1/rpc/household_owner_state', { method: 'POST', body: '{}' }); },
     async leaveHousehold() { return await this.rest('/rest/v1/rpc/leave_household', { method: 'POST', body: '{}' }); },
@@ -279,11 +283,11 @@
       if (!host) return;
       document.body.classList.add('locked');
       host.hidden = false;
-      const cfg = `window.MOAPET_CONFIG = {\n  supabaseUrl: 'https://rnyfvhttbqkuaixotloc.supabase.co',\n  supabaseAnonKey: 'eyJ...'\n};`;
+      const cfg = `window.DATASMITH_CONFIG = {\n  supabaseUrl: 'https://rnyfvhttbqkuaixotloc.supabase.co',\n  supabaseAnonKey: 'eyJ...'\n};`;
       host.innerHTML = `
 <div class="auth auth-setup">
   <section class="auth-panel" style="max-width:720px">
-    <div class="auth-brand" style="margin-bottom:24px"><div class="ko">모아<span>펫</span></div><div class="en">MOA PET</div></div>
+    <div class="auth-brand" style="margin-bottom:24px"><div class="ko">DATASMITH<span>PET</span></div><div class="en">DATASMITH PET</div></div>
     <h1 style="font-size:26px;line-height:1.35;margin:0 0 10px">서버 연결이 필요합니다</h1>
     <p class="auth-lead" style="color:var(--ink-3);max-width:none">DATASMITH Pet은 실제 계정·기기 간 동기화를 위해 Supabase를 사용합니다. 아래 4단계를 마치면 이메일 인증 기반 회원가입이 바로 동작합니다.</p>
     <ol class="setup-steps">
@@ -306,7 +310,7 @@
         btn.disabled = true;
         err.textContent = '연결을 확인하는 중입니다';
         try {
-          var C = window.MOAPET_CONFIG || {};
+          var C = window.DATASMITH_CONFIG || {};
           var r = await fetch((C.supabaseUrl || '') + '/rest/v1/', { headers: { apikey: C.supabaseAnonKey || '', Authorization: 'Bearer ' + (C.supabaseAnonKey || '') } });
           err.textContent = r.ok ? '연결 성공입니다. 설정이 올바르게 저장되어 있습니다.' : '서버가 응답 코드 ' + r.status + '를 반환했습니다. URL과 키를 다시 확인해 주세요.';
         } catch (ex) { err.textContent = '연결하지 못했습니다 — 네트워크 상태와 설정 값을 확인해 주세요.'; }
@@ -332,7 +336,7 @@
         host.innerHTML = `
 <div class="auth">
   <section class="auth-side">
-    <div class="auth-brand"><div class="ko">모아<span>펫</span></div><div class="en">MOA PET</div></div>
+    <div class="auth-brand"><div class="ko">DATASMITH<span>PET</span></div><div class="en">DATASMITH PET</div></div>
     <h1>한 아이의 하루를<br>한 곳에 모읍니다.</h1>
     <p class="auth-lead">급여·산책·접종·몸무게·알러지까지. 기록이 쌓이면 무엇을 조심해야 하는지 먼저 알려드립니다.</p>
     <ul class="auth-list">

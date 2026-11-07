@@ -454,7 +454,7 @@ window.MOAPET_INTAKE = (function () {
     try {
       const today = 'inr.' + dayKey(Date.now());
       if (localStorage.getItem(today)) return;
-      const CFG = window.MOAPET_CONFIG || {};
+      const CFG = window.DATASMITH_CONFIG || {};
       if (!CFG.supabaseUrl || !window.supabase || !window.supabase.createClient) return;
       const sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey);
       sb.auth.getSession().then((r) => {

@@ -478,7 +478,7 @@ window.MOAPET_BULK = (function () {
     TYPE_ORDER.forEach(k => TYPES[k].fields.forEach(f => code.addRow([TYPES[k].label, f.header, f.type === 'select' ? (f.options || []).join(' / ') : f.type === 'shape' ? '1~7 (7단계 분변 점수)' : f.type === 'bool' ? '예 / 아니오' : f.type === 'datetime' ? 'YYYY-MM-DD HH:MM' : f.type === 'date' ? 'YYYY-MM-DD' : f.type === 'species' ? '강아지 / 고양이 / 조류 / 토끼 / 햄스터 / 파충류 / 물고기 / 기타' : f.type === 'array' ? '쉼표로 구분' : '자유 입력'])));
     const guide = wb.addWorksheet('안내');
     [['DATASMITH Pet 일괄 편집 파일 안내'], ['1. 데이터 시트의 기존 행을 수정하면 해당 기록이 업데이트됩니다 (ID 기준).'], ['2. 새로운 행을 추가하면 신규 기록으로 등록됩니다 (ID 비움).'], ['3. 삭제는 데이터 시트의 삭제 열에 "예"라고 표시한 행만 이루어집니다. 행 삭제만으로는 기록이 지워지지 않습니다.'], ['4. ID는 임의로 바꾸거나 지우지 마세요.'], ['5. 강아지 열에 현재 선택 중인 강아지가 아닌 다른 이름을 적으면 그 강아지의 기록으로 연결합니다.'], ['6. 측정하지 않은 값은 비워 두세요. 비어 있는 값으로 추정하지 않습니다.'], ['7. 반영 전 미리보기에서 검증 결과를 확인한 뒤 승인해야 저장됩니다.'], ['생성: ' + new Date().toISOString().slice(0, 10) + ' · 스키마 ' + SCHEMA_VERSION]].forEach(r => guide.addRow(r));
-    wb.xlsx.writeBuffer().then(buf => dlBlob('moapet-' + type + '-' + new Date().toISOString().slice(0, 10) + '.xlsx', new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })));
+    wb.xlsx.writeBuffer().then(buf => dlBlob('datasmith-pet-' + type + '-' + new Date().toISOString().slice(0, 10) + '.xlsx', new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })));
   }
   function readXlsx(file, typeHint) {
     if (!hasXlsx()) { toast('엑셀 모듈을 불러오지 못했습니다 — CSV로 시도해 주세요'); return; }
@@ -577,7 +577,7 @@ window.MOAPET_BULK = (function () {
     switch (act) {
       case 'b-open': e.preventDefault(); S.route = 'bulk'; save(); render(); if (v) setTimeout(function () { const s = document.getElementById('bTypeSel'); if (s) s.value = v; }, 30); break;
       case 'b-csv': e.preventDefault(); { const f = document.getElementById('bCsvFile'); if (f) f.click(); } break;
-      case 'b-tpl': e.preventDefault(); { const t = curType(); dlBlob('moapet-' + t + '-template.csv', new Blob([templateCsv(t)], { type: 'text/csv;charset=utf-8' })); } break;
+      case 'b-tpl': e.preventDefault(); { const t = curType(); dlBlob('datasmith-pet-' + t + '-template.csv', new Blob([templateCsv(t)], { type: 'text/csv;charset=utf-8' })); } break;
       case 'b-dl-xlsx': e.preventDefault(); downloadXlsx(curType()); break;
       case 'b-dl-xlsx-all': e.preventDefault(); downloadAllXlsx(); break;
       case 'b-xlsx': e.preventDefault(); { const f = document.getElementById('bXlsxFile'); if (f) f.click(); } break;
@@ -621,7 +621,7 @@ window.MOAPET_BULK = (function () {
     });
     const code = wb.addWorksheet('코드·선택값'); code.addRow(['기록 유형', '필드', '허용값 / 형식']);
     TYPE_ORDER.forEach(k => TYPES[k].fields.forEach(f => code.addRow([TYPES[k].label, f.header, f.type === 'select' ? (f.options || []).join(' / ') : '...'])));
-    wb.xlsx.writeBuffer().then(buf => dlBlob('moapet-all-' + new Date().toISOString().slice(0, 10) + '.xlsx', new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })));
+    wb.xlsx.writeBuffer().then(buf => dlBlob('datasmith-pet-all-' + new Date().toISOString().slice(0, 10) + '.xlsx', new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })));
   }
 
   H.parseInput = parseInput; H.classify = classify; H.TYPES = TYPES; H.TYPE_ORDER = TYPE_ORDER; H.SCHEMA_VERSION = SCHEMA_VERSION;
