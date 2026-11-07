@@ -322,11 +322,21 @@ window.MOAPET_INTAKE = (function () {
   }
 
   /* ---------- 모달 ---------- */
+  /* 표준 모달 틀(m-head/m-body/m-foot)로 감싸 여백·스크롤·하단 버튼 고정을 다른 입력 창과 동일하게 맞춥니다 */
+  function openStd(html) {
+    var h3 = html.match(/<h3[^>]*>([\s\S]*?)<\/h3>/);
+    var foot = html.match(/<div class="row"[^>]*>(<button[\s\S]*?)<\/div>$/);
+    var body = html.replace(h3 ? h3[0] : '', '');
+    if (foot) body = body.slice(0, body.lastIndexOf(foot[0]));
+    var btns = foot ? foot[1].replace(/ btn-sm/g, '') : '';
+    openModal('<div class="m-head"><div><h3>' + (h3 ? h3[1] : '') + '</h3></div><button class="icon-btn x" data-iact="close">✕</button></div>' +
+      '<div class="m-body">' + body + '</div>' + (btns ? '<div class="m-foot">' + btns + '</div>' : ''));
+  }
   function wModal(editId) {
     const s = active();
     const e = editId ? waters().filter((w) => w.id === editId)[0] : null;
     const d = new Date();
-    openModal('' +
+    openStd('' +
       '<h3 style="font-size:15px;font-weight:700">' + (e ? '음수량 수정' : '음수량 기록') + '</h3>' +
       '<div class="field" style="margin-top:10px"><label>날짜 · 시간</label><input class="input" id="iw-ts" type="datetime-local" value="' + (e ? new Date(new Date(e.ts).getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16) : new Date(Date.now() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16)) + '"></div>' +
       '<div class="grid2" style="margin-top:10px"><div class="field"><label>음수량 (ml)</label><input class="input" id="iw-ml" type="number" min="0" step="1" inputmode="numeric" value="' + (e ? e.ml : '') + '" placeholder="예: 80"></div>' +
@@ -337,7 +347,7 @@ window.MOAPET_INTAKE = (function () {
   }
   function foodModal(editId) {
     const e = editId ? foods().filter((f) => f.id === editId)[0] : null;
-    openModal('' +
+    openStd('' +
       '<h3 style="font-size:15px;font-weight:700">' + (e ? '사료 정보 수정' : '사료 등록') + '</h3>' +
       '<div class="grid2" style="margin-top:10px"><div class="field"><label>사료명</label><input class="input" id="if-name" value="' + (e ? esc(e.name) : '') + '" placeholder="예: A 사료"></div>' +
       '<div class="field"><label>제조사 (선택)</label><input class="input" id="if-maker" value="' + (e ? esc(e.maker || '') : '') + '"></div></div>' +
@@ -354,7 +364,7 @@ window.MOAPET_INTAKE = (function () {
     const l = (S.logs || []).filter((x) => x.id === logId)[0];
     if (!l) return;
     if (!foods().length) { toast('먼저 사료를 등록해 주세요'); foodModal(); return; }
-    openModal('' +
+    openStd('' +
       '<h3 style="font-size:15px;font-weight:700">사료 연결 · 칼로리 계산</h3>' +
       '<div class="tiny" style="margin-top:6px;color:var(--ink-3)">' + esc(fmtLong(l.ts)) + ' · ' + esc(l.name) + '</div>' +
       '<div class="field" style="margin-top:10px"><label>사료</label><select class="input" id="ia-food">' + foods().map((f) => '<option value="' + f.id + '">' + esc(f.name) + ' (1g당 ' + f.perG + 'kcal)</option>').join('') + '</select></div>' +

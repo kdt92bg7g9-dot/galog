@@ -37,3 +37,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--ds-accent);box-shadow
   .modal,.sheet{border-radius:0}
   .sheet{border-radius:var(--ds-r-lg) var(--ds-r-lg) 0 0}
 }
+
+/* 입력 창: 길어도 저장·취소 버튼이 항상 화면 아래에 보이도록 고정 */
+#modal #modalIn{overflow:visible}
+#modalIn .m-foot{position:sticky;bottom:0;z-index:2;background:var(--surface,#fff);border-top:1px solid var(--line,#e6e8e6)}
