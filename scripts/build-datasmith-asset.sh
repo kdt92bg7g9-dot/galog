@@ -3,6 +3,15 @@
 set -e
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
+# 배포 파일명 검사 — Netlify 는 '#' 등 URL 예약문자가 포함된 파일명을 거부합니다.
+BAD="$(find "$ROOT" -path "*/node_modules" -prune -o -name '*#*' -print | head -5)"
+if [ -n "$BAD" ]; then
+  echo "[ERROR] 배포할 수 없는 파일명이 있습니다 (Netlify: Invalid filename):" >&2
+  echo "$BAD" >&2
+  echo "        파일명에서 '#' 과 비ASCII 문자를 제거하세요." >&2
+  exit 1
+fi
+
 # 소스(datasmith-asset-src)가 저장소에 있으면 빌드하고,
 # 없으면 저장소에 커밋된 빌드 결과물(datasmith-asset/)을 그대로 사용합니다.
 # (배포 패키지에는 빌드 결과물만 포함됩니다 — Netlify에서도 이 경우 빌드를 건너뜁니다)
