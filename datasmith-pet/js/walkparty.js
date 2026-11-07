@@ -1,0 +1,202 @@
+/* DATASMITH Pet · 산책 파티 (파티 만들기 · 가입/추가 자리 요청 · 파티 게시판 · 산책 기록 공유)
+   - 서버 함수는 sql/993-walk-parties.sql (선택 실행, 선행: sql/992). 실행 전에는 "곧 열립니다" 안내만 보입니다.
+   - 파티에서 보이는 정보는 산책 친구 프로필의 별명·반려동물 이름뿐(보호자 이름·이메일·위치 없음). */
+(function () {
+  var st = { tab: 'my', my: [], found: null, q: '', profile: null, loaded: false, off: false, cur: null, detail: null, busy: false, timer: null, shareId: '' };
+  var ERR = {
+    need_profile: '먼저 「산책 친구」에서 내 프로필을 만들어 주세요.', bad_title: '파티 이름은 2~30자로 적어 주세요.',
+    too_many_parties: '파티장은 최대 5개 파티를 열 수 있습니다.', not_found: '찾을 수 없는 파티입니다.',
+    already_member: '이미 가입한 파티입니다.', already_requested: '이미 요청했습니다. 파티장의 수락을 기다려 주세요.',
+    too_many: '대기 중인 요청이 너무 많습니다.', not_leader: '파티장만 할 수 있습니다.', capacity_low: '현재 인원보다 정원을 작게 할 수 없습니다.',
+    capacity_max: '정원은 최대 60명입니다.', not_member: '파티원만 볼 수 있습니다.', bad_body: '내용을 확인해 주세요.',
+    rate_limited: '잠시 후 다시 올려 주세요(짧은 시간에 너무 많이 올렸습니다).'
+  };
+  function msg(e) {
+    var m = (e && e.message) || '';
+    if (/Could not find the function|PGRST202|does not exist|schema cache/i.test(m)) { st.off = true; return '산책 파티는 곧 열립니다.'; }
+    for (var k in ERR) if (m.indexOf(k) >= 0) return ERR[k];
+    return '처리하지 못했습니다. 잠시 후 다시 시도해 주세요.';
+  }
+  function rpc(fn, body) { return Auth.rest('/rest/v1/rpc/' + fn, { method: 'POST', body: JSON.stringify(body || {}) }); }
+  function signed() { return !!(window.Auth && Auth.session); }
+  function sp(s) { return s === 'cat' ? '고양이' : s === 'other' ? '기타' : '강아지'; }
+  function tag(t, c) { return '<span class="tag ' + (c || 'n') + '" style="margin-left:4px;font-size:10px">' + t + '</span>'; }
+  function when(iso) {
+    var d = new Date(iso), n = new Date();
+    var hm = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+    return d.toDateString() === n.toDateString() ? '오늘 ' + hm : (d.getMonth() + 1) + '/' + d.getDate() + ' ' + hm;
+  }
+  function root() { return document.getElementById('partyRoot'); }
+
+  function load() {
+    if (!signed()) { st.loaded = true; return Promise.resolve(); }
+    return Promise.all([rpc('walk_profile_get'), rpc('walk_party_my')]).then(function (r) {
+      st.profile = r[0] || null; st.my = r[1] || []; st.loaded = true; st.off = false;
+    }).catch(function (e) { msg(e); st.loaded = true; });
+  }
+
+  /* ---------------- 화면 ---------------- */
+  function partyCard(p, btns) {
+    return '<div class="act-row" style="padding:12px 16px;align-items:center"><div style="flex:1;min-width:0">' +
+      '<div style="font-weight:600;font-size:14px">' + esc(p.title) + (p.visibility === 'private' ? tag('비공개') : '') + (p.role === 'leader' ? tag('파티장', 'g') : '') + (p.closed ? tag('모집 종료') : '') + (p.pending ? tag('요청 ' + p.pending, 'r') : '') + '</div>' +
+      '<div class="tiny muted" style="margin-top:3px">' + (p.descr ? esc(p.descr) + ' · ' : '') + '<b>' + p.count + '/' + p.capacity + '명</b>' + (p.leader ? ' · 파티장 @' + esc(p.leader) : '') + '</div></div>' + (btns || '') + '</div>';
+  }
+  function body() {
+    if (!signed()) return '<div class="card"><div class="empty"><p>산책 파티는 로그인 후 사용할 수 있습니다.</p></div></div>';
+    if (!st.loaded) return '<div class="card"><div class="empty"><p>불러오는 중…</p></div></div>';
+    if (st.off) return '<div class="card"><div class="empty"><p>산책 파티는 곧 열립니다.</p></div></div>';
+    var h = '';
+    if (!st.profile) {
+      h += '<div class="alert" style="margin-bottom:14px"><span class="ai">i</span><div>파티를 만들거나 가입하려면 먼저 <b>산책 친구 프로필</b>(별명·반려동물 이름)이 필요합니다. 보호자 이름·이메일·위치는 공개되지 않습니다. <button class="linkbtn" data-wf="open">프로필 만들기</button></div></div>';
+    }
+    h += '<div class="tabs" style="margin-bottom:12px"><button class="' + (st.tab === 'my' ? 'on' : '') + '" data-wp="tab" data-v="my">내 파티 <span class="c">' + st.my.length + '</span></button>' +
+      '<button class="' + (st.tab === 'find' ? 'on' : '') + '" data-wp="tab" data-v="find">파티 찾기</button>' +
+      '<button class="' + (st.tab === 'code' ? 'on' : '') + '" data-wp="tab" data-v="code">초대 코드</button></div>';
+    if (st.tab === 'my') {
+      h += '<div class="row" style="justify-content:flex-end;margin-bottom:10px"><button class="btn btn-primary btn-sm" data-wp="new">＋ 파티 만들기</button></div><div class="card">' +
+        (st.my.length ? st.my.map(function (p) { return '<div data-wp="open" data-id="' + p.id + '" style="cursor:pointer">' + partyCard(p, '<span class="tiny" style="color:var(--ink-3)">열기 ›</span>') + '</div>'; }).join('')
+          : '<div class="empty"><p>아직 가입한 파티가 없습니다.<br>파티를 만들거나 「파티 찾기」에서 가입을 요청해 보세요.</p></div>') + '</div>';
+    } else if (st.tab === 'find') {
+      h += '<div class="row" style="gap:8px"><input class="input" id="wpQ" style="flex:1" placeholder="파티 이름·소개 검색 (비우면 최신순)" value="' + esc(st.q) + '"><button class="btn btn-line btn-sm" data-wp="search">검색</button></div>' +
+        '<div class="card" style="margin-top:10px">' + (st.found === null ? '<div class="empty"><p>검색 버튼을 눌러 공개 파티를 찾아보세요.</p></div>' : st.found.length ? st.found.map(function (p) {
+          var full = p.count >= p.capacity;
+          var b = p.state === 'member' ? '<span class="tag g">가입함</span>' : p.state === 'requested' ? '<span class="tag n">요청함</span>'
+            : '<button class="btn ' + (full ? 'btn-line' : 'btn-primary') + ' btn-sm" data-wp="req" data-id="' + p.id + '">' + (full ? '추가 자리 요청' : '가입 요청') + '</button>';
+          return partyCard(p, b);
+        }).join('') : '<div class="empty"><p>공개 파티가 없습니다. 직접 만들어 보세요.</p></div>') + '</div>';
+    } else {
+      h += '<div class="card card-pad"><div class="field"><label>초대 코드 (비공개 파티)</label><input class="input" id="wpCode" maxlength="6" placeholder="예: A1B2C3" style="text-transform:uppercase;font-family:var(--mono)"></div>' +
+        '<div class="field" style="margin-top:10px"><label>파티장에게 한마디 (선택)</label><input class="input" id="wpMsg" maxlength="100" placeholder="예: 초코(소형견)와 함께 가고 싶어요"></div>' +
+        '<div class="row" style="margin-top:12px"><button class="btn btn-primary" data-wp="code-req">가입 요청</button></div>' +
+        '<div class="tiny muted" style="margin-top:10px">비공개 파티는 목록에 나오지 않고, 초대 코드를 아는 사람만 요청할 수 있습니다. 가입은 파티장이 수락해야 성립합니다.</div></div>';
+    }
+    return h;
+  }
+  function view() {
+    setTimeout(function () { var r = root(); if (r) { r.innerHTML = body(); } load().then(function () { var r2 = root(); if (r2) r2.innerHTML = body(); }); }, 0);
+    return '<div class="page-head"><div><div class="eyebrow">Walk party</div><h1>같이 걷는 산책 파티</h1>' +
+      '<p class="ph-sub">몇 명이 모여 함께 산책하고, 파티 게시판과 산책 기록을 같이 관리하세요. 파티장이 가입을 수락하고 인원을 조정합니다.</p></div>' +
+      '<div class="ph-right"><button class="btn btn-line" data-wf="open">산책 친구</button></div></div><div id="partyRoot"></div>';
+  }
+  function redraw() { var r = root(); if (r) r.innerHTML = body(); }
+  function reload() { return load().then(redraw); }
+  function act(fn, args, ok, after) {
+    if (st.busy) return; st.busy = true;
+    rpc(fn, args).then(function (r) { st.busy = false; if (ok) toast(ok); return after ? after(r) : reload(); })
+      .catch(function (e) { st.busy = false; toast(msg(e), 'err'); });
+  }
+
+  /* ---------------- 파티 만들기 / 설정 ---------------- */
+  function formModal(p) {
+    var cap = p ? p.capacity : 4;
+    openModal('<div class="m-head"><div><h3>' + (p ? '파티 설정' : '새 산책 파티') + '</h3><div class="s">이름·정원·공개 여부는 언제든 바꿀 수 있습니다</div></div><button class="icon-btn x" data-act="close-modal">✕</button></div><div class="m-body">' +
+      '<div class="field"><label>파티 이름</label><input class="input" id="wpTitle" maxlength="30" placeholder="예: 천변 저녁 7시 산책" value="' + esc(p ? p.title : '') + '"></div>' +
+      '<div class="field" style="margin-top:10px"><label>소개 (선택, 200자)</label><textarea class="input" id="wpDescr" rows="3" maxlength="200" style="height:auto;font-family:inherit;line-height:1.5;padding:10px" placeholder="예: 소형견 위주, 평일 저녁 천변 코스. 순한 아이들 환영">' + esc(p ? p.descr || '' : '') + '</textarea></div>' +
+      '<div class="grid2" style="margin-top:10px"><div class="field"><label>정원 (파티장 포함)</label><select class="input" id="wpCap">' + [2, 3, 4, 5, 6, 8, 10, 15, 20, 30, 60].map(function (n) { return '<option value="' + n + '"' + (n === cap ? ' selected' : '') + '>' + n + '명</option>'; }).join('') + '</select></div>' +
+      '<div class="field"><label>공개 설정</label><select class="input" id="wpVis"><option value="public"' + (!p || p.visibility === 'public' ? ' selected' : '') + '>공개 (목록에 보임)</option><option value="private"' + (p && p.visibility === 'private' ? ' selected' : '') + '>비공개 (초대 코드로만)</option></select></div></div>' +
+      (p ? '<label class="tiny" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="wpClosed"' + (p.closed ? ' checked' : '') + '> 모집 종료(새 가입 요청을 받지 않음)</label>' : '') +
+      '</div><div class="m-foot"><button class="btn btn-line" data-act="close-modal">취소</button><button class="btn btn-primary" data-wp="' + (p ? 'save-set' : 'save-new') + '" data-id="' + (p ? p.id : '') + '">' + (p ? '저장' : '파티 만들기') + '</button></div>');
+  }
+
+  /* ---------------- 파티 상세 ---------------- */
+  function stopPoll() { if (st.timer) { clearInterval(st.timer); st.timer = null; } }
+  function postHtml(po) {
+    var who = '<b>' + esc(po.pet_name) + '</b> <span class="tiny muted">@' + esc(po.handle) + ' · ' + when(po.at) + '</span>';
+    var del = po.mine || (st.detail && st.detail.leader_me) ? '<button class="wk-btn del" data-wp="post-del" data-id="' + po.id + '" title="삭제">✕</button>' : '';
+    if (po.kind === 'walk' && po.data) {
+      var d = po.data;
+      return '<div style="padding:10px 0;border-top:1px solid var(--line)"><div class="row" style="justify-content:space-between">' + who + del + '</div>' +
+        '<div style="margin-top:6px;padding:10px 12px;border-radius:10px;background:var(--bg-2,#f1f3f1);font-size:13px;line-height:1.6"><b>산책 기록</b> · ' + esc(d.date || '') + '<br>' +
+        (d.km != null ? esc(d.km) + 'km' : '') + (d.min ? ' · ' + esc(d.min) + '분' : '') + (d.place ? ' · ' + esc(d.place) : '') +
+        ((d.pets || []).length ? '<br>함께: ' + d.pets.map(esc).join(', ') : '') + (po.body ? '<br>' + esc(po.body) : '') + '</div></div>';
+    }
+    return '<div style="padding:10px 0;border-top:1px solid var(--line)"><div class="row" style="justify-content:space-between">' + who + del + '</div><div style="margin-top:4px;font-size:13.5px;line-height:1.6;white-space:pre-wrap;word-break:break-word">' + esc(po.body || '') + '</div></div>';
+  }
+  function detailHtml(d) {
+    var lead = d.leader_me, h = '<div class="m-head"><div><h3>' + esc(d.title) + (d.visibility === 'private' ? tag('비공개') : tag('공개', 'g')) + '</h3><div class="s">' + d.members.length + '/' + d.capacity + '명' + (d.closed ? ' · 모집 종료' : '') + (d.descr ? ' · ' + esc(d.descr) : '') + '</div></div><button class="icon-btn x" data-wp="close">✕</button></div><div class="m-body">';
+    if (lead && d.code) h += '<div class="alert" style="margin:0 0 12px"><span class="ai">i</span><div>초대 코드 <b style="font-family:var(--mono);letter-spacing:.08em">' + esc(d.code) + '</b> — ' + (d.visibility === 'private' ? '이 코드를 아는 사람만 가입을 요청할 수 있습니다.' : '공개 파티는 목록에서도 찾을 수 있습니다.') + '</div></div>';
+    if (lead && d.requests.length) {
+      h += '<div class="sec-head"><h2>가입 요청 <b>' + d.requests.length + '</b></h2><span class="rule"></span></div><div class="card">' + d.requests.map(function (r) {
+        return '<div class="act-row" style="padding:10px 14px"><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:13.5px">' + esc(r.pet_name) + ' <span class="tiny muted">@' + esc(r.handle) + '</span>' + (r.kind === 'extra' ? tag('추가 자리 요청', 'a') : '') + '</div>' +
+          '<div class="tiny muted">' + sp(r.species) + (r.msg ? ' · “' + esc(r.msg) + '”' : '') + (r.kind === 'extra' ? ' · 수락하면 정원이 1명 늘어납니다' : '') + '</div></div>' +
+          '<button class="btn btn-primary btn-sm" data-wp="acc" data-id="' + r.id + '">수락</button> <button class="btn btn-line btn-sm" data-wp="rej" data-id="' + r.id + '">거절</button></div>';
+      }).join('') + '</div>';
+    }
+    h += '<div class="sec-head" style="margin-top:16px"><h2>파티원 <b>' + d.members.length + '</b></h2><span class="rule"></span></div><div class="card">' + d.members.map(function (m) {
+      return '<div class="act-row" style="padding:9px 14px"><div style="flex:1;font-size:13.5px"><b>' + esc(m.pet_name) + '</b> <span class="tiny muted">@' + esc(m.handle) + ' · ' + sp(m.species) + '</span>' + (m.role === 'leader' ? tag('파티장', 'g') : '') + (m.me ? tag('나') : '') + '</div>' +
+        (lead && !m.me ? '<button class="wk-btn del" data-wp="kick" data-h="' + esc(m.handle) + '" title="내보내기">내보내기</button>' : '') + '</div>';
+    }).join('') + '</div>';
+    h += '<div class="sec-head" style="margin-top:16px"><h2>파티 게시판</h2><span class="rule"></span></div>' +
+      '<div class="row" style="gap:8px;align-items:flex-start"><textarea class="input" id="wpPost" rows="2" maxlength="500" style="flex:1;height:auto;font-family:inherit;line-height:1.5;padding:10px" placeholder="공지·일정·후기를 남겨 보세요 (500자). 전화번호·주소 등 개인정보는 적지 마세요."></textarea><button class="btn btn-primary" data-wp="post">올리기</button></div>' +
+      '<div style="margin-top:6px">' + (d.posts.length ? d.posts.map(postHtml).join('') : '<div class="empty" style="padding:16px"><p>아직 글이 없습니다. 첫 글이나 산책 기록을 올려 보세요.<br><span class="tiny muted">산책 기록 입력 화면에서 「파티에 공유」를 고르면 이곳에 함께 쌓입니다.</span></p></div>') + '</div></div>' +
+      '<div class="m-foot">' + (lead ? '<button class="btn btn-line" data-wp="settings">파티 설정</button><button class="btn btn-line" data-wp="del-party">파티 삭제</button>' : '<button class="btn btn-line" data-wp="leave">파티 탈퇴</button>') + '</div>';
+    return h;
+  }
+  function openParty(id, keepScroll) {
+    st.cur = id;
+    rpc('walk_party_get', { _id: id }).then(function (d) {
+      st.detail = d;
+      var box = document.getElementById('modalIn'), top = box ? box.scrollTop : 0, m = document.getElementById('modal');
+      openModal(detailHtml(d), true);
+      if (keepScroll && box) box.scrollTop = top;
+      stopPoll(); st.timer = setInterval(function () { if (st.cur && document.getElementById('wpPost') && !document.getElementById('wpPost').value) refreshQuiet(); }, 20000);
+    }).catch(function (e) { toast(msg(e), 'err'); });
+  }
+  function refreshQuiet() { if (st.cur) openParty(st.cur, true); }
+  function closeParty() { stopPoll(); st.cur = null; st.detail = null; closeModal(); reload(); }
+
+  /* ---------------- 산책 기록 입력 화면: 파티에 공유 ---------------- */
+  function mountShare() {
+    var box = document.getElementById('wpShare'); if (!box || !signed()) return;
+    st.shareId = '';
+    rpc('walk_party_my').then(function (list) {
+      st.my = list || [];
+      if (!st.my.length) { box.innerHTML = ''; return; }
+      box.innerHTML = '<div class="field" style="margin-top:10px"><label>파티에 공유 <span style="font-weight:400;color:var(--ink-3);font-size:11px">— 선택</span></label><select class="input" id="wpShareSel"><option value="">공유 안 함</option>' +
+        st.my.map(function (p) { return '<option value="' + p.id + '">' + esc(p.title) + '</option>'; }).join('') + '</select></div>';
+    }).catch(function () { box.innerHTML = ''; });
+  }
+  function shareWalk(w) {
+    var sel = document.getElementById('wpShareSel'); var id = sel && sel.value; if (!id || !w) return;
+    var d = new Date(w.start), pets = [(S.pet && S.pet.name) || ''].concat(w.alsoPets || []).concat((w.with || []).map(function (x) { return x.p || x.h; })).filter(Boolean);
+    var data = { date: d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2), km: w.distanceKm || 0, min: w.durationMin || 0, place: w.place || '', pets: pets };
+    rpc('walk_party_post', { _id: id, _kind: 'walk', _body: (w.note || '').slice(0, 200), _data: data }).then(function () { toast('파티에 산책 기록을 공유했습니다'); }).catch(function (e) { toast(msg(e), 'err'); });
+  }
+
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-wp]'); if (!el) return;
+    var a = el.dataset.wp, id = el.dataset.id, v = el.dataset.v;
+    if (a === 'tab') { st.tab = v; redraw(); }
+    else if (a === 'new') { if (!st.profile) { toast('먼저 산책 친구 프로필을 만들어 주세요'); if (window.WalkFriends) WalkFriends.open(); return; } formModal(null); }
+    else if (a === 'save-new') {
+      act('walk_party_create', { _title: $('#wpTitle').value, _descr: $('#wpDescr').value, _capacity: Number($('#wpCap').value), _visibility: $('#wpVis').value }, '파티를 만들었습니다', function (r) { closeModal(); return load().then(function () { redraw(); if (r && r.id) openParty(r.id); }); });
+    }
+    else if (a === 'save-set') {
+      act('walk_party_set', { _id: id, _title: $('#wpTitle').value, _descr: $('#wpDescr').value, _capacity: Number($('#wpCap').value), _visibility: $('#wpVis').value, _closed: $('#wpClosed').checked }, '저장했습니다', function () { return load().then(function () { redraw(); openParty(id); }); });
+    }
+    else if (a === 'settings') { var d = st.detail; formModal({ id: d.id, title: d.title, descr: d.descr, capacity: d.capacity, visibility: d.visibility, closed: d.closed }); }
+    else if (a === 'open') openParty(id);
+    else if (a === 'close') closeParty();
+    else if (a === 'search') { st.q = ($('#wpQ').value || '').trim(); rpc('walk_party_browse', { _q: st.q }).then(function (r) { st.found = r || []; redraw(); }).catch(function (er) { toast(msg(er), 'err'); }); }
+    else if (a === 'req') {
+      var m = window.prompt('파티장에게 한마디 (선택, 100자)', '') || '';
+      act('walk_party_request', { _id: id, _msg: m }, '요청을 보냈습니다. 파티장이 수락하면 가입됩니다', function () { return rpc('walk_party_browse', { _q: st.q }).then(function (r) { st.found = r || []; redraw(); }); });
+    }
+    else if (a === 'code-req') {
+      act('walk_party_request_by_code', { _code: $('#wpCode').value, _msg: $('#wpMsg').value }, '요청을 보냈습니다. 파티장이 수락하면 가입됩니다', function () { st.tab = 'my'; return reload(); });
+    }
+    else if (a === 'acc') act('walk_party_respond', { _request_id: Number(id), _accept: true }, '수락했습니다', function () { return reload().then(function () { openParty(st.cur, true); }); });
+    else if (a === 'rej') act('walk_party_respond', { _request_id: Number(id), _accept: false }, '거절했습니다', function () { return reload().then(function () { openParty(st.cur, true); }); });
+    else if (a === 'kick') { if (window.confirm('이 파티원을 내보낼까요?')) act('walk_party_kick', { _id: st.cur, _handle: el.dataset.h }, '내보냈습니다', function () { openParty(st.cur, true); }); }
+    else if (a === 'leave') { if (window.confirm('파티에서 탈퇴할까요?')) act('walk_party_leave', { _id: st.cur }, '탈퇴했습니다', function () { closeParty(); }); }
+    else if (a === 'del-party') { if (window.confirm('파티를 삭제할까요? 파티원·게시글이 모두 삭제됩니다.')) act('walk_party_delete', { _id: st.cur }, '파티를 삭제했습니다', function () { closeParty(); }); }
+    else if (a === 'post') {
+      var t = ($('#wpPost').value || '').trim(); if (!t) return;
+      act('walk_party_post', { _id: st.cur, _kind: 'post', _body: t }, '', function () { openParty(st.cur, true); });
+    }
+    else if (a === 'post-del') { if (window.confirm('이 글을 삭제할까요?')) act('walk_party_post_delete', { _post_id: Number(id) }, '', function () { openParty(st.cur, true); }); }
+  });
+  document.addEventListener('click', function (e) { if (e.target.closest('[data-act="close-modal"]')) { stopPoll(); st.cur = null; } });
+
+  window.WalkParty = { view: view, mountShare: mountShare, shareWalk: shareWalk };
+})();
