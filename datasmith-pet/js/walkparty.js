@@ -179,21 +179,22 @@
   }
   function detailHtml(d) {
     var lead = d.leader_me, h = '<div class="m-head"><div><h3>' + esc(d.title) + (d.visibility === 'private' ? tag('비공개') : tag('공개', 'g')) + '</h3><div class="s">' + (d.seats != null ? d.seats : d.members.length) + '/' + d.capacity + '자리' + (d.closed ? ' · 모집 종료' : '') + (d.descr ? ' · ' + esc(d.descr) : '') + '</div></div><button class="icon-btn x" data-wp="close">✕</button></div><div class="m-body">';
-    if (lead && d.code) h += '<div class="alert" style="margin:0 0 12px"><span class="ai">i</span><div>초대 코드 <b style="font-family:var(--mono);letter-spacing:.08em">' + esc(d.code) + '</b> — ' + (d.visibility === 'private' ? '이 코드를 아는 사람만 가입을 요청할 수 있습니다.' : '공개 파티는 목록에서도 찾을 수 있습니다.') + '</div></div>';
+    if (lead && d.code) h += '<div class="alert g wp-code"><span class="ai">i</span><div><div>초대 코드 <b class="wp-chip">' + esc(d.code) + '</b></div><div class="wp-sub">' + (d.visibility === 'private' ? '이 코드를 아는 사람만 가입을 요청할 수 있습니다.' : '공개 파티는 목록에서도 찾을 수 있습니다.') + '</div></div></div>';
     if (lead && d.requests.length) {
-      h += '<div class="sec-head"><h2>가입 요청 <b>' + d.requests.length + '</b></h2><span class="rule"></span></div><div class="card">' + d.requests.map(function (r) {
-        return '<div class="act-row" style="padding:10px 14px"><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:13.5px">' + esc(r.pet_name) + ' <span class="tiny muted">@' + esc(r.handle) + '</span>' + (r.kind === 'extra' ? tag('추가 자리 요청', 'a') : '') + '</div>' +
+      h += '<div class="sec-head wp-h"><h2>가입 요청 <b>' + d.requests.length + '</b></h2><span class="rule"></span></div><div class="card">' + d.requests.map(function (r) {
+        return '<div class="act-row wp-row"><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:13.5px">' + esc(r.pet_name) + ' <span class="tiny muted">@' + esc(r.handle) + '</span>' + (r.kind === 'extra' ? tag('추가 자리 요청', 'a') : '') + '</div>' +
           '<div class="tiny muted">' + sp(r.species) + (r.msg ? ' · “' + esc(r.msg) + '”' : '') + (r.kind === 'extra' ? ' · 수락하면 정원이 1명 늘어납니다' : '') + '</div></div>' +
-          '<button class="btn btn-primary btn-sm" data-wp="acc" data-id="' + r.id + '">수락</button> <button class="btn btn-line btn-sm" data-wp="rej" data-id="' + r.id + '">거절</button></div>';
+          '<span class="wp-btns"><button class="btn btn-primary btn-sm" data-wp="acc" data-id="' + r.id + '">수락</button><button class="btn btn-line btn-sm" data-wp="rej" data-id="' + r.id + '">거절</button></span></div>';
       }).join('') + '</div>';
     }
-    h += '<div class="sec-head" style="margin-top:16px"><h2>파티원 <b>' + d.members.length + '</b></h2><span class="rule"></span></div><div class="card">' + d.members.map(function (m) {
-      return '<div class="act-row" style="padding:9px 14px"><div style="flex:1;font-size:13.5px"><b>' + esc(m.pets && m.pets.length ? m.pets.map(function (x) { return x.name; }).join(' · ') : m.pet_name) + '</b> <span class="tiny muted">@' + esc(m.handle) + ' · ' + (m.pets && m.pets.length > 1 ? m.pets.length + '마리' : sp(m.species)) + '</span>' + (m.role === 'leader' ? tag('파티장', 'g') : '') + (m.me ? tag('나') : '') + '</div>' +
+    h += '<div class="sec-head wp-h"><h2>파티원 <b>' + d.members.length + '</b></h2><span class="rule"></span></div><div class="card">' + d.members.map(function (m) {
+      return '<div class="act-row wp-row"><div style="flex:1;min-width:0"><div class="wp-name"><b>' + esc(m.pets && m.pets.length ? m.pets.map(function (x) { return x.name; }).join(' · ') : m.pet_name) + '</b>' + (m.role === 'leader' ? tag('파티장', 'g') : '') + (m.me ? tag('나') : '') + '</div><div class="tiny muted wp-sub2">@' + esc(m.handle) + ' · ' + (m.pets && m.pets.length > 1 ? m.pets.length + '마리' : sp(m.species)) + '</div></div>' +
         (lead && !m.me ? '<button class="wk-btn del" data-wp="kick" data-h="' + esc(m.handle) + '" title="내보내기">내보내기</button>' : '') + '</div>';
     }).join('') + '</div>';
-    h += '<div class="sec-head" style="margin-top:16px"><h2>파티 게시판</h2><span class="rule"></span></div>' +
-      '<div class="row" style="gap:8px;align-items:flex-start"><textarea class="input" id="wpPost" rows="2" maxlength="500" style="flex:1;height:auto;font-family:inherit;line-height:1.5;padding:10px" placeholder="공지·일정·후기를 남겨 보세요 (500자). 전화번호·주소 등 개인정보는 적지 마세요."></textarea><button class="btn btn-primary" data-wp="post">올리기</button></div>' + (window.WalkMulti ? WalkMulti.photoHtml('wpp') : '') +
-      '<div style="margin-top:6px">' + (d.posts.length ? d.posts.map(postHtml).join('') : '<div class="empty" style="padding:16px"><p>아직 글이 없습니다. 첫 글이나 산책 기록을 올려 보세요.<br><span class="tiny muted">산책 기록 입력 화면에서 「파티에 공유」를 고르면 이곳에 함께 쌓입니다.</span></p></div>') + '</div></div>' +
+    h += '<div class="sec-head wp-h"><h2>파티 게시판</h2><span class="rule"></span></div>' +
+      '<div class="wp-compose"><textarea class="input" id="wpPost" rows="3" maxlength="500" placeholder="공지·일정·후기를 남겨 보세요 (500자). 전화번호·주소 등 개인정보는 적지 마세요."></textarea>' + (window.WalkMulti ? WalkMulti.photoHtml('wpp') : '') +
+      '<button class="btn btn-primary wp-post" data-wp="post">올리기</button></div>' +
+      '<div class="wp-feed">' + (d.posts.length ? d.posts.map(postHtml).join('') : '<div class="empty wp-empty"><p>아직 글이 없습니다. 첫 글이나 산책 기록을 올려 보세요.<br><span class="tiny muted">산책 기록 입력 화면에서 「파티에 공유」를 고르면 이곳에 함께 쌓입니다.</span></p></div>') + '</div></div>' +
       '<div class="m-foot wp-foot"><button class="btn btn-primary" data-wp="walk">▶ 산책하기</button><button class="btn btn-line" data-wp="pets">내 반려동물 참여</button>' + (lead ? '<button class="btn btn-line" data-wp="settings">파티 설정</button><button class="btn btn-line" data-wp="del-party">파티 삭제</button>' : '<button class="btn btn-line" data-wp="leave">파티 탈퇴</button>') + '</div>';
     return h;
   }
