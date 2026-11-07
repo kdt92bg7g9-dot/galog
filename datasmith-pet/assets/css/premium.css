@@ -130,3 +130,33 @@ html .modal,html .modal.wide{max-height:calc(100dvh - 48px)!important;height:aut
 #modalIn .wp-empty{padding:22px 8px 30px!important;line-height:1.75}
 #modalIn .wp-empty .tiny{display:inline-block;margin-top:8px;line-height:1.7}
 #modalIn .m-body{padding-bottom:24px}
+
+/* v2.34.68 기능 창(모달) 크기 정리: 입력칸·여백·글자를 적당한 크기로, 날짜·시간 입력 정렬 */
+#modalIn .m-head{padding:14px var(--mx-modal-pad-x) 12px}
+#modalIn .m-head h3{font-size:16px;line-height:1.35}
+#modalIn .m-head .s{margin-top:3px;font-size:12px;line-height:1.5}
+#modalIn .m-body{padding:14px var(--mx-modal-pad-x) 16px}
+#modalIn .m-body .field,#modalIn .m-body .grid2{margin-top:12px !important}
+#modalIn .m-body>.field:first-child,#modalIn .m-body>.grid2:first-child{margin-top:0 !important}
+#modalIn .field{gap:5px}
+#modalIn .field>label{font-size:12px}
+#modalIn .input,#modalIn .select{min-height:42px;padding-top:8px;padding-bottom:8px;border-radius:10px}
+#modalIn textarea.input{min-height:84px;line-height:1.6}
+#modalIn .m-foot{padding:12px var(--mx-modal-pad-x) calc(12px + env(safe-area-inset-bottom))}
+#modalIn .m-foot .btn{height:42px;font-size:14px}
+#modalIn .grid2{grid-template-columns:1fr 1fr !important;gap:10px}
+#modalIn .grid2>*{min-width:0}
+#modalIn input[type=date],#modalIn input[type=time],#modalIn input[type=month],#modalIn input[type=datetime-local]{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;text-align:left;line-height:1.2}
+#modalIn input[type=date]::-webkit-date-and-time-value,#modalIn input[type=time]::-webkit-date-and-time-value,#modalIn input[type=month]::-webkit-date-and-time-value{text-align:left;min-height:1.2em}
+#modalIn .tiny{line-height:1.55}
+@media (max-width:600px){
+  :root{--mx-modal-pad-x:16px;--mx-modal-pad-y:14px}
+  #modalIn .m-body .field,#modalIn .m-body .grid2{margin-top:10px !important}
+}
+#modalIn .grid2 .field{margin-top:0 !important}
+#modalIn .field>label{line-height:1.3}
+#modalIn .m-body .field,#modalIn .m-body .grid2{margin-top:16px !important}
+#modalIn .m-body .chip-wrap{margin-top:10px}
+@media (max-width:600px){#modalIn .m-body .field,#modalIn .m-body .grid2{margin-top:15px !important}}
+#modalIn .grid2 .field{margin-top:0 !important}
+#modalIn .m-body>.field:first-child,#modalIn .m-body>.grid2:first-child{margin-top:0 !important}
