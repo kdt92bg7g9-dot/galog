@@ -78,13 +78,13 @@ button.primary:disabled{opacity:.45;cursor:default}
 @keyframes svcGlow{0%,100%{opacity:.55;box-shadow:0 0 0 rgba(255,255,255,0)}50%{opacity:1;box-shadow:0 0 14px var(--svc-c,#5B7BD5)}}
 .brandside>.rise{position:relative;z-index:1}
 .svc-bg{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;user-select:none}
-.svc-bg span{position:absolute;left:0;white-space:nowrap;font-weight:800;letter-spacing:.04em;line-height:1;font-size:clamp(34px,11vw,92px);color:rgba(244,243,239,.045);animation:bgDrift 24s ease-in-out infinite alternate,bgBob 9s ease-in-out infinite}
+.svc-bg span{position:absolute;left:0;white-space:nowrap;font-weight:800;letter-spacing:.04em;line-height:1;font-size:clamp(34px,11vw,92px);color:rgba(244,243,239,.07);animation:bgDrift 24s ease-in-out infinite alternate,bgBob 9s ease-in-out infinite}
 .svc-bg span:nth-child(1){top:6%;--x0:-6%;--x1:8%}
 .svc-bg span:nth-child(2){top:44%;--x0:10%;--x1:-4%;animation-duration:30s,11s;animation-delay:-8s,-3s}
 .svc-bg span:nth-child(3){top:78%;--x0:-8%;--x1:6%;animation-duration:27s,10s;animation-delay:-14s,-6s}
 @keyframes bgDrift{from{transform:translateX(var(--x0))}to{transform:translateX(var(--x1))}}
 @keyframes bgBob{0%,100%{margin-top:0}50%{margin-top:-14px}}
-@media (prefers-reduced-motion:reduce){.svc-i,.svc-i::before,.svc-bg span{animation:none}}
+/* 배경 큰 글자는 아주 느리고 은은해서 '동작 줄이기' 설정에서도 유지(모바일에서 멈춰 보이던 원인) */
 </style>
 <style id="livera-loginfix">
 @media (max-width:480px){.formside{padding:22px 16px 48px}.formcol{max-width:100%}.brandside{padding:28px 16px 22px}}
@@ -105,12 +105,6 @@ button.primary:disabled{opacity:.45;cursor:default}
   <section class="brandside">
     <div class="svc-bg" aria-hidden="true"><span>DATASMITH ASSET</span><span>DATASMITH PET</span><span>DATASMITH CV</span></div>
     <div class="rise"><div class="brandmark">DATASMITH</div><div class="rule"></div><div class="tag">DATASMITH — Craft Your Life with Data</div></div>
-    <div class="rise d2 svc-list" aria-label="제공 서비스">
-      <div class="svc-k">SERVICES</div>
-      <div class="svc-i asset"><div class="svc-t"><b>DATASMITH Asset</b><span class="d">개인 자산 · 가치 관리</span></div><i aria-hidden="true">›</i></div>
-      <div class="svc-i pet"><div class="svc-t"><b>DATASMITH Pet</b><span class="d">반려동물 라이프 · 케어 기록</span></div><i aria-hidden="true">›</i></div>
-      <div class="svc-i cv"><div class="svc-t"><b>DATASMITH CV</b><span class="d">경력 · 전문성 아카이브</span></div><i aria-hidden="true">›</i></div>
-    </div>
     <div class="watermark" aria-hidden="true">DATASMITH</div>
   </section>
   <section class="formside">
