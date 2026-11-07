@@ -8,7 +8,7 @@
   "use strict";
   var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co';
   var SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
-  var VAPID_PUBLIC = 'BPGhdHPd7fLkTLb2EF52NT2rczqvwxlfjueGF0L796MV_B4yNwiBJSnGCoY0zTez69sxYtmQnD5jhlN_-kTXh9w';
+  var VAPID_PUBLIC = 'BHB0raJJKss_mwywRSTJrTFRQUX_LY1vbKGlwRgOoPavLgAm6JIw__MIF3Ttb-YVkwAEBJIfNkis9u8xOxWY5J4';
   var SVC_NAME = { livfolio: 'DATASMITH Asset', moapet: 'DATASMITH Pet', resume: 'DATASMITH CV', os: 'DATASMITH 공통' };
   var CH_NAME = { in_app_enabled: '앱 내', push_enabled: '푸시', email_enabled: '이메일' };
   var sb = null, uid = null, catalog = [], prefs = {}, root = null, statusEl = null;
@@ -140,6 +140,12 @@
         await navigator.serviceWorker.register('/sw.js');
         var reg = await navigator.serviceWorker.ready;
         var sub = await reg.pushManager.getSubscription();
+        if (sub && sub.options && sub.options.applicationServerKey) {
+          // 서버 키가 교체된 경우 이전 구독은 무효 → 해지 후 새 키로 재구독
+          var cur = new Uint8Array(sub.options.applicationServerKey), want = b64u(VAPID_PUBLIC);
+          var same = cur.length === want.length && cur.every(function (v, i) { return v === want[i]; });
+          if (!same) { try { await sb.from('livera_push_subs').delete().eq('endpoint', sub.endpoint); } catch (_) {} await sub.unsubscribe(); sub = null; }
+        }
         if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID_PUBLIC) });
         var j = sub.toJSON();
         var r = await sb.from('livera_push_subs').upsert({ user_id: uid, endpoint: sub.endpoint, p256dh: j.keys && j.keys.p256dh, auth_key: j.keys && j.keys.auth });
