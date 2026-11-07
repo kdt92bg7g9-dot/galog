@@ -199,7 +199,7 @@ function __dsMountSvc() {
       if (prev && prev.parentNode) prev.parentNode.removeChild(prev);
       var t = document.createElement('div');
       t.id = 'livera-toast';
-      t.setAttribute('style', 'position:fixed;top:calc(var(--livera-banner-h,0px) + 10px);left:50%;transform:translateX(-50%) translateY(-8px);z-index:120;max-width:min(440px,calc(100vw - 24px));background:rgba(10,10,11,.96);color:#F4F3EF;border:1px solid rgba(244,243,239,.28);padding:12px 18px;font-family:' + FONT + ';font-size:12.5px;line-height:1.75;box-shadow:0 10px 30px rgba(0,0,0,.45);opacity:0;transition:opacity .3s ease,transform .3s ease;pointer-events:none;text-align:center;white-space:normal;word-break:keep-all');
+      t.setAttribute('style', 'position:fixed;top:calc(var(--livera-banner-h,0px) + var(--livera-cbar-h,44px) + env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%) translateY(-8px);z-index:1000;max-width:min(440px,calc(100vw - 24px));background:rgba(10,10,11,.96);color:#F4F3EF;border:1px solid rgba(244,243,239,.28);padding:12px 18px;font-family:' + FONT + ';font-size:12.5px;line-height:1.75;box-shadow:0 10px 30px rgba(0,0,0,.45);opacity:0;transition:opacity .3s ease,transform .3s ease;pointer-events:none;text-align:center;white-space:normal;word-break:keep-all');
       t.innerHTML = html;
       document.body.appendChild(t);
       requestAnimationFrame(function () { t.style.opacity = '1'; t.style.transform = 'translateX(-50%) translateY(0)'; });
