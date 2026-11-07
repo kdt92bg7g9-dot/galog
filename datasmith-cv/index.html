@@ -1282,6 +1282,13 @@ textarea.input,.input--area{
 .infoempty{margin:0;padding:14px 16px;border:1px dashed var(--line-2);border-radius:6px;color:var(--muted);font-size:12.5px;line-height:1.6;text-align:center}
 .panel__opt{display:inline-block;margin-left:6px;padding:1px 7px;border:1px solid var(--line-2);border-radius:99px;font-size:10px;font-weight:500;color:var(--muted);vertical-align:2px}
 .hero__info{margin-top:10px!important}
+/* 병역 세부(복무 종류·기간): 줄 아래에 라벨이 붙은 칸을 가지런히 배치 */
+.infsub{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:8px 8px;padding:12px;border:1px solid var(--line-2);border-radius:6px;background:rgba(0,0,0,.02)}
+.infsub__f{display:flex;flex-direction:column;gap:5px;min-width:0}
+.infsub__f>span{font-size:11px;color:var(--muted);line-height:1.2}
+.infsub__f--wide{grid-column:1/-1}
+.infsub__n{grid-column:1/-1;margin:2px 0 0;font-size:11.5px;line-height:1.5;color:var(--muted)}
+@media (max-width:640px){.infsub{grid-template-columns:repeat(2,minmax(0,1fr))}.infsub__f:first-child{grid-column:1/-1}}
 @media (max-width:640px){.infrow{grid-template-columns:minmax(0,1fr) auto;padding-bottom:12px;border-bottom:1px dashed var(--line-2)}.infrow>:nth-child(1){grid-column:1/-1}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@300;400;500;600&family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -1670,18 +1677,34 @@ const INFO_FIELDS = [
 const infoDef = (k) => INFO_FIELDS.find((f) => f.k === k) || INFO_FIELDS[INFO_FIELDS.length - 1];
 const isInfoEntry = (l) => !!(l && l.kind === "info");
 const profLinks = (p) => ((p && p.links) || []).filter((l) => !isInfoEntry(l));
-const profInfo = (p) => (p && Array.isArray(p.info)) ? p.info : ((p && p.links) || []).filter(isInfoEntry).map((l) => ({ key: l.key || "custom", label: l.label || "", value: l.value || "" }));
+const profInfo = (p) => (p && Array.isArray(p.info)) ? p.info : ((p && p.links) || []).filter(isInfoEntry).map((l) => ({ key: l.key || "custom", label: l.label || "", value: l.value || "", br: l.br || "", from: l.from || "", to: l.to || "" }));
 /* 입력 날짜를 YYYY-MM-DD 로 정리(숫자 8자리만 입력해도 됨) */
 function normBirth(v) {
   const d = String(v || "").replace(/[^0-9]/g, "");
   if (d.length === 8) return d.slice(0, 4) + "-" + d.slice(4, 6) + "-" + d.slice(6, 8);
   return String(v || "").trim();
 }
+const MIL_BRANCH = [["육군", "Army"], ["해군", "Navy"], ["공군", "Air Force"], ["해병대", "Marine Corps"], ["의무경찰", "Conscripted Police"], ["의무소방", "Conscripted Firefighter"], ["사회복무요원", "Social Service Agent"], ["산업기능요원", "Industrial Technical Personnel"], ["전문연구요원", "Professional Research Personnel"], ["공중보건의사", "Public Health Doctor"]];
+/* 복무 기간(년-월) 정리: 201403 · 2014.3 · 2014-03 모두 2014-03 으로 */
+function normMonth(v) {
+  const m = /^\s*(\d{4})\D?(\d{1,2})\s*$/.exec(String(v || ""));
+  return m && +m[2] >= 1 && +m[2] <= 12 ? m[1] + "-" + String(+m[2]).padStart(2, "0") : String(v || "").trim();
+}
+function milExtra(it, lang) {
+  const en = lang === "en", out = [];
+  const br = String(it.br || "").trim(), b = MIL_BRANCH.find((x) => x[0] === br);
+  if (br) out.push(b && en ? b[1] : br);
+  const fm = (v) => { const m = /^(\d{4})-(\d{2})$/.exec(v || ""); return m ? (en ? ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][+m[2] - 1] + " " + m[1] : m[1] + "." + m[2]) : String(v || "").trim(); };
+  const a = fm(it.from), z = fm(it.to);
+  if (a || z) out.push((a + " – " + z).trim());
+  return out;
+}
 function infoShow(it, lang) {
   const f = infoDef(it.key), en = lang === "en";
   let label = f.k === "custom" ? (it.label || "") : (en ? f.en : f.ko), val = String(it.value || "").trim();
   if (f.type === "select") { const o = f.opts.find((x) => x[0] === val); if (o && en) val = o[1]; }
   if (f.k === "birth") { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(val); if (m) val = en ? new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" }) : m[1] + ". " + (+m[2]) + ". " + (+m[3]) + "."; }
+  if (f.k === "military") { const ex = milExtra(it, lang); if (val || ex.length) val = [val].concat(ex).filter(Boolean).join(" · "); }
   return { label, val };
 }
 
@@ -1785,7 +1808,7 @@ async function saveProfileRow() {
     phone: p.phone || "",
     location: p.location || "",
     photo_url: p.photo_url || "",
-    links: profLinks(p).concat((p.info || []).map((i) => ({ kind: "info", key: i.key || "custom", label: i.label || "", value: i.value || "" }))),
+    links: profLinks(p).concat((p.info || []).map((i) => { const o = { kind: "info", key: i.key || "custom", label: i.label || "", value: i.value || "" }; if (i.key === "military") { o.br = i.br || ""; o.from = i.from || ""; o.to = i.to || ""; } return o; })),
     en: (p.en && Object.keys(p.en).length ? p.en : (window.__raProfileEn || {}))
   }, { onConflict: "owner_id" });
   if (error) throw error;
@@ -2741,11 +2764,27 @@ function infoRowHtml(it, i) {
   if (f.type === "select") val = '<select class="input" data-info-val="' + i + '" aria-label="' + esc(f.ko) + '"><option value="">선택</option>' + f.opts.map((o) => '<option value="' + esc(o[0]) + '"' + (o[0] === it.value ? " selected" : "") + ">" + esc(o[0]) + "</option>").join("") + "</select>";
   else if (f.type === "date") val = '<input class="input" data-info-val="' + i + '" value="' + esc(it.value || "") + '" inputmode="numeric" maxlength="10" placeholder="YYYY-MM-DD (숫자 8자리도 가능)" aria-label="생년월일" />';
   else val = '<input class="input" data-info-val="' + i + '" value="' + esc(it.value || "") + '" placeholder="' + esc(f.ph || "내용") + '" aria-label="' + esc(f.k === "custom" ? "내용" : f.ko) + '" maxlength="60" />';
-  return '<div class="infrow">' + head + val + '<button type="button" class="btn btn--ghost btn--sm" data-act="info-del" data-idx="' + i + '">삭제</button></div>';
+  let sub = "";
+  if (f.k === "military") {
+    const br = String(it.br || ""), known = MIL_BRANCH.some((x) => x[0] === br), custom = it.brCustom || (br && !known);
+    sub = '<div class="infsub"><label class="infsub__f"><span>복무 종류</span><select class="input" data-info-brsel="' + i + '" onchange="window.__infoBr(this)"><option value="">선택 안 함</option>' +
+      MIL_BRANCH.map((x) => '<option value="' + esc(x[0]) + '"' + (x[0] === br ? " selected" : "") + ">" + esc(x[0]) + "</option>").join("") +
+      '<option value="__custom"' + (custom ? " selected" : "") + ">직접 입력</option></select></label>" +
+      '<label class="infsub__f"><span>복무 시작</span><input class="input" data-info-from="' + i + '" value="' + esc(it.from || "") + '" inputmode="numeric" maxlength="7" placeholder="2014-03" /></label>' +
+      '<label class="infsub__f"><span>복무 종료</span><input class="input" data-info-to="' + i + '" value="' + esc(it.to || "") + '" inputmode="numeric" maxlength="7" placeholder="2016-01" /></label>' +
+      (custom ? '<label class="infsub__f infsub__f--wide"><span>복무 종류 직접 입력</span><input class="input" data-info-brtxt="' + i + '" value="' + esc(known ? "" : br) + '" maxlength="30" placeholder="예: 상근예비역" /></label>' : "") +
+      '<p class="infsub__n">시작·종료는 년-월(예: 2014-03 또는 201403)로 입력하세요. 복무 중이면 종료는 비워 두세요.</p></div>';
+  }
+  return '<div class="infrow">' + head + val + '<button type="button" class="btn btn--ghost btn--sm" data-act="info-del" data-idx="' + i + '">삭제</button>' + sub + "</div>";
 }
+window.__infoBr = function (el) {
+  collectProfile(); const i = +el.dataset.infoBrsel, row = admin.profile.info[i]; if (!row) return;
+  if (el.value === "__custom") { row.brCustom = true; row.br = ""; } else { row.brCustom = false; row.br = el.value; }
+  render();
+};
 window.__infoKey = function (el) {
   collectProfile(); const i = +el.dataset.infoKey, row = admin.profile.info[i]; if (!row) return;
-  row.key = el.value; row.value = ""; row.label = ""; render();
+  row.key = el.value; row.value = ""; row.label = ""; row.br = ""; row.from = ""; row.to = ""; row.brCustom = false; render();
 };
 
 function panelProfile() {
@@ -3218,6 +3257,13 @@ function collectProfile() {
     const i = +el.dataset.infoVal, row = p.info[i]; if (!row) return;
     row.value = infoDef(row.key).type === "date" ? normBirth(el.value) : el.value.trim();
     const lb = $('[data-info-label="' + i + '"]'); if (lb) row.label = lb.value.trim();
+  });
+  p.info.forEach((row, i) => {
+    if (row.key !== "military") return;
+    const sel = $('[data-info-brsel="' + i + '"]'), tx = $('[data-info-brtxt="' + i + '"]'), fr = $('[data-info-from="' + i + '"]'), to = $('[data-info-to="' + i + '"]');
+    if (sel) row.br = sel.value === "__custom" ? (tx ? tx.value.trim() : "") : sel.value;
+    if (fr) row.from = normMonth(fr.value);
+    if (to) row.to = normMonth(to.value);
   });
   $$("[data-link-label]").forEach((el) => { const i = +el.dataset.linkLabel; if (p.links[i]) p.links[i].label = el.value.trim(); });
   $$("[data-link-url]").forEach((el) => { const i = +el.dataset.linkUrl; if (p.links[i]) p.links[i].url = el.value.trim(); });
