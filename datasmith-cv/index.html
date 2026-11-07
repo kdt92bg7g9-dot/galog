@@ -1246,6 +1246,17 @@ textarea.input,.input--area{
 .pagehead .actions .pill{height:36px;padding:0 14px;font-size:11.5px;line-height:1}
 @media (max-width:640px){.pagehead .actions .pill{height:32px}}
 
+
+/* v2.34.40: 인쇄·PDF 저장 깔끔하게 — 브라우저 머리글/바닥글(날짜·제목·주소·쪽번호)이 찍히지 않도록
+   페이지 여백을 0 으로 두고, 쪽마다 반복되는 여백(thead/tfoot)과 좌우 여백으로 대신합니다. 사이트 공통 막대·하단 링크는 인쇄에서 제외 */
+@media print{
+  @page{size:A4 portrait;margin:0}
+  html,body{margin:0!important;padding:0!important;background:#fff!important}
+  .ds-pw{width:calc(100% - 26mm);margin:0 13mm;border-collapse:collapse;border:0}
+  .ds-pw>thead>tr>td,.ds-pw>tfoot>tr>td,.ds-pw>tbody>tr>td{padding:0;border:0}
+  .ds-ps{height:12mm}
+  #livera-cbar,#livera-cbar-sp,#ds-svc,#livera-freebn,#livera-toast,#livera-cnpop,.ds-legal{display:none!important}
+}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@300;400;500;600&family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="/service-gate.js?v=2.34.12" data-service="resume"></script>
@@ -4802,7 +4813,29 @@ Object.assign(CHROME_EN, {
 /* v67.1: 요약 주입 훅 */
 function render(){ __render(); }
 </script>
-<div style="position:fixed;left:12px;bottom:8px;z-index:40;font-size:10px;opacity:.5"><a href="/policies/privacy.html" style="color:inherit;text-decoration:none">DATASMITH 개인정보 처리방침</a> · <a href="/policies/terms.html" style="color:inherit;text-decoration:none">DATASMITH 이용약관</a> · <a href="/version.html" style="color:inherit;text-decoration:none">버전 관리</a></div>
+<div class="ds-legal" style="position:fixed;left:12px;bottom:8px;z-index:40;font-size:10px;opacity:.5"><a href="/policies/privacy.html" style="color:inherit;text-decoration:none">DATASMITH 개인정보 처리방침</a> · <a href="/policies/terms.html" style="color:inherit;text-decoration:none">DATASMITH 이용약관</a> · <a href="/version.html" style="color:inherit;text-decoration:none">버전 관리</a></div>
+<script>
+/* v2.34.40: 인쇄 직전에만 문서를 표로 감싸 쪽마다 위·아래 여백을 줌 (인쇄 후 원래대로) */
+(function(){
+  var wrap=null, home=null;
+  function before(){
+    var app=document.getElementById('app'); if(!app||wrap) return;
+    wrap=document.createElement('table'); wrap.className='ds-pw';
+    wrap.innerHTML='<thead><tr><td><div class="ds-ps"></div></td></tr></thead><tbody><tr><td></td></tr></tbody><tfoot><tr><td><div class="ds-ps"></div></td></tr></tfoot>';
+    home=document.createComment('app-home');
+    app.parentNode.insertBefore(home,app); app.parentNode.insertBefore(wrap,app);
+    wrap.querySelector('tbody td').appendChild(app);
+  }
+  function after(){
+    if(!wrap) return;
+    var app=document.getElementById('app');
+    if(app&&home.parentNode) home.parentNode.insertBefore(app,home);
+    wrap.remove(); home.remove(); wrap=home=null;
+  }
+  window.addEventListener('beforeprint',before);
+  window.addEventListener('afterprint',after);
+})();
+</script>
 <script>window.LIVERA_NAV_DRAWER = 1;</script>
 <script src="/global-nav.js?v=2.34.5" defer></script>
 <script src="/install-prompt.js?v=804e932ad9" defer></script>
