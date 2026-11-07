@@ -3,6 +3,14 @@
 set -e
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
+# [v2.34.4] 배포 안전장치: Netlify 는 '#' 또는 비ASCII(한글 깨짐 등) 파일명이 하나라도 있으면 배포 전체를 거부합니다.
+# (zip 을 덮어 풀면 옛 파일이 남을 수 있어) 빌드 시작 전에 해당 파일을 제거합니다 — 소스·문서용 파일이며 사이트 동작과 무관합니다.
+BAD=$(LC_ALL=C find "$ROOT" \( -path '*/node_modules' -o -path '*/.git' \) -prune -o -type f \( -name '*#*' -o -name '*[! -~]*' \) -print 2>/dev/null || true)
+if [ -n "$BAD" ]; then
+  echo "[정리] 배포 불가 파일명 제거:"
+  echo "$BAD" | while IFS= read -r f; do echo "  - ${f#$ROOT/}"; rm -f -- "$f"; done
+fi
+
 # 소스(datasmith-asset-src)가 저장소에 있으면 빌드하고,
 # 없으면 저장소에 커밋된 빌드 결과물(datasmith-asset/)을 그대로 사용합니다.
 # (배포 패키지에는 빌드 결과물만 포함됩니다 — Netlify에서도 이 경우 빌드를 건너뜁니다)
