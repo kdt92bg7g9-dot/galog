@@ -50,25 +50,25 @@ export default function AmountHistoryEditor({
       <div className="rounded-[10px] border border-slate-200 bg-slate-50 p-2.5">
         <div className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] gap-2">
           <label className="block min-w-0">
-            <span className="h-cap block">날짜</span>
+            <span className="lbl">날짜</span>
             <input
               type="date"
               value={date}
               max={todayKey()}
               disabled={disabled}
               onChange={(e) => { setDate(e.target.value); setMsg(''); }}
-              className="mt-1 w-full min-w-0 rounded-[8px] border border-slate-300 bg-white px-2.5 py-2 text-[15px]"
+              className="w-full min-w-0"
             />
           </label>
           <label className="block min-w-0">
-            <span className="h-cap block">{amountLabel}</span>
+            <span className="lbl">{amountLabel}</span>
             <MoneyInput
               value={amount}
               onChange={(d) => { setAmount(d); setMsg(''); }}
               ariaLabel={amountLabel}
               placeholder="금액"
               disabled={disabled}
-              className="mt-1 w-full min-w-0 rounded-[8px] border border-slate-300 bg-white px-2.5 py-2 text-[15px]"
+              className="w-full min-w-0"
             />
           </label>
         </div>
@@ -76,7 +76,7 @@ export default function AmountHistoryEditor({
           type="button"
           onClick={add}
           disabled={disabled}
-          className="mt-2 min-h-[44px] w-full rounded-[8px] bg-[#17324F] px-3 text-[13px] font-bold text-white disabled:opacity-50"
+          className="act-btn act-primary mt-2 w-full"
         >
           {addLabel}
         </button>

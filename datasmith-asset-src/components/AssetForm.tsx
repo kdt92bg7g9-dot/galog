@@ -405,7 +405,7 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
               value={form.purchaseVendor}
               onChange={(e) => set('purchaseVendor', e.target.value)}
               placeholder={profile.vendorPlaceholder}
-              className="w-full rounded-[9px] border border-slate-300 px-3 py-2.5 text-[15px] outline-none focus:border-blue-500"
+              className="w-full"
             />
             <span className="sub-2">{profile.vendorHelp}</span>
           </Field>
@@ -416,7 +416,7 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
                 type="date"
                 value={form.warrantyEndDate}
                 onChange={(e) => set('warrantyEndDate', e.target.value)}
-                className="w-full rounded-[9px] border border-slate-300 px-3 py-2.5 text-[15px] outline-none focus:border-blue-500"
+                className="w-full"
               />
               <span className="sub-2">입력하면 홈에 보증 종료 30일 전부터 표시됩니다.</span>
             </Field>
@@ -431,7 +431,7 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
             value={form.name}
             onChange={(e) => set('name', e.target.value)}
             placeholder={profile.namePlaceholder}
-            className="w-full rounded-[9px] border border-slate-300 px-3 py-2.5 text-[15px] outline-none focus:border-blue-500"
+            className="w-full"
             autoComplete="off"
           />
           {isSubscription ? (
@@ -491,7 +491,7 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
               inputMode="numeric"
               value={form.quantity}
               onChange={(e) => set('quantity', e.target.value)}
-              className="w-full rounded-[9px] border border-slate-300 px-3 py-2.5 text-[15px] outline-none focus:border-blue-500"
+              className="w-full"
             />
           </Field>
         ) : null}
@@ -543,7 +543,7 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
           <Field label="사용 시작일 · 선택">
             <input aria-label="사용 시작일" type="date" value={form.useStartDate}
               onChange={(e) => set('useStartDate', e.target.value)}
-              className="w-full rounded-[9px] border border-slate-300 px-3 py-2.5 text-[15px]" />
+              className="w-full" />
             <span className="sub-2">실제로 사용하기 시작한 날짜입니다. 모르면 비워 두십시오.</span>
           </Field>
         ) : null}
@@ -554,7 +554,7 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
               value={form.brand}
               onChange={(e) => set('brand', e.target.value)}
               placeholder={profile.brandPlaceholder}
-              className="w-full rounded-[9px] border border-slate-300 px-3 py-2.5 text-[13.5px] outline-none focus:border-blue-500"
+              className="w-full"
             />
           </Field>
           <Field label={profile.modelLabel}>
@@ -562,7 +562,7 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
               value={form.model}
               onChange={(e) => set('model', e.target.value)}
               placeholder={profile.modelPlaceholder}
-              className="w-full rounded-[9px] border border-slate-300 px-3 py-2.5 text-[13.5px] outline-none focus:border-blue-500"
+              className="w-full"
             />
           </Field>
         </div>
@@ -617,12 +617,12 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
                     {MONTH_KEYS.map((k, i) => (
                       <label key={k} className="flex items-center gap-2">
                         <span className="w-8 shrink-0 text-[12px] font-semibold text-slate-600">{i + 1}월</span>
-                        <input
-                          inputMode="numeric"
-                          value={form.monthlyAmounts[k] ?? ''}
-                          onChange={(e) => setMonthAmount(k, e.target.value)}
+                        <MoneyInput
+                          value={String(form.monthlyAmounts[k] ?? '')}
+                          onChange={(d) => setMonthAmount(k, d)}
+                          ariaLabel={`${i + 1}월 금액`}
                           placeholder="미입력"
-                          className="num w-full rounded-[8px] border border-slate-300 px-2.5 py-2 text-[15px]"
+                          className="num w-full min-w-0"
                         />
                       </label>
                     ))}
@@ -638,12 +638,12 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
                 {yearRows.map((y) => (
                   <label key={y} className="flex items-center gap-2">
                     <span className="w-12 shrink-0 text-[12px] font-semibold text-slate-600">{y}년</span>
-                    <input
-                      inputMode="numeric"
-                      value={form.yearlyAmounts[y] ?? ''}
-                      onChange={(e) => setYearAmount(y, e.target.value)}
+                    <MoneyInput
+                      value={String(form.yearlyAmounts[y] ?? '')}
+                      onChange={(d) => setYearAmount(y, d)}
+                      ariaLabel={`${y}년 금액`}
                       placeholder="미입력"
-                      className="num w-full rounded-[8px] border border-slate-300 px-2.5 py-2 text-[15px]"
+                      className="num w-full min-w-0"
                     />
                   </label>
                 ))}
@@ -672,7 +672,7 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
                 value={form.contractMonths}
                 onChange={(e) => set('contractMonths', e.target.value.replace(/[^0-9]/g, ''))}
                 placeholder="예: 36 (개월)"
-                className="w-full rounded-[9px] border border-slate-300 px-3 py-2.5 text-[15px]"
+                className="w-full"
               />
               <span className="sub-2">렌탈·약정 구독처럼 기간이 정해진 경우에 적으세요. 월 고정비 × 전체 개월 수로 총 부담액을 계산합니다. 시작일은 위의 날짜를 씁니다.</span>
             </Field>
@@ -683,7 +683,7 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
               value={form.billingDay}
               onChange={(e) => set('billingDay', e.target.value)}
               placeholder="예: 15"
-              className="w-full rounded-[9px] border border-slate-300 px-3 py-2.5 text-[15px]"
+              className="w-full"
             />
             <span className="sub-2">매달 며칠에 결제되는지 적어 두면 놓치지 않습니다.</span>
           </Field>
@@ -776,7 +776,7 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
                 value={form.annualRate}
                 onChange={(e) => set('annualRate', e.target.value)}
                 placeholder="예: 5.2"
-                className="w-full rounded-[9px] border border-slate-300 px-3 py-2.5 text-[15px]"
+                className="w-full"
               />
             </Field>
             <Field label="상환 기간 (개월)">
@@ -785,7 +785,7 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
                 value={form.loanTermMonths}
                 onChange={(e) => set('loanTermMonths', e.target.value)}
                 placeholder="예: 36"
-                className="w-full rounded-[9px] border border-slate-300 px-3 py-2.5 text-[15px]"
+                className="w-full"
               />
             </Field>
           </div>
@@ -793,7 +793,7 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
             <select
               value={form.loanRepayment}
               onChange={(e) => set('loanRepayment', e.target.value as LoanRepaymentKey)}
-              className="w-full rounded-[9px] border border-slate-300 px-3 py-2.5 text-[15px]"
+              className="w-full"
             >
               {LOAN_REPAYMENTS.map((m) => (
                 <option key={m.key} value={m.key}>
@@ -831,7 +831,7 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
             <select
               value={form.cashKind}
               onChange={(e) => set('cashKind', e.target.value as CashKind | '')}
-              className="w-full rounded-[9px] border border-slate-300 px-3 py-2.5 text-[15px]"
+              className="w-full"
             >
               <option value="">지정 안 함</option>
               {CASH_KINDS.map((k) => (
@@ -847,7 +847,7 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
               value={form.annualRate}
               onChange={(e) => set('annualRate', e.target.value)}
               placeholder="예: 3.5"
-              className="w-full rounded-[9px] border border-slate-300 px-3 py-2.5 text-[15px]"
+              className="w-full"
             />
             <span className="sub-2">위의 날짜 칸은 잔액을 확인한 날로 씁니다.</span>          </Field>
         </section>
@@ -872,7 +872,7 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
                   inputMode="decimal"
                   value={form.usefulLifeYears}
                   onChange={(e) => set('usefulLifeYears', e.target.value)}
-                  className="w-full rounded-[9px] border border-slate-300 px-3 py-2.5 text-[13.5px] outline-none focus:border-blue-500"
+                  className="w-full"
                 />
               </Field>
               <Field label="잔존가치 (원)">
@@ -922,7 +922,7 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
           <select
             value={form.status}
             onChange={(e) => set('status', e.target.value as AssetStatus)}
-            className="w-full rounded-[9px] border border-slate-300 px-3 py-2.5 text-[15px] outline-none focus:border-blue-500"
+            className="w-full"
           >
             {STATUS_KEYS.map((key) => (
               <option key={key} value={key}>
@@ -937,7 +937,7 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
             value={form.location}
             onChange={(e) => set('location', e.target.value)}
             placeholder="예: 거실, 사무실 3층"
-            className="w-full rounded-[9px] border border-slate-300 px-3 py-2.5 text-[13.5px] outline-none focus:border-blue-500"
+            className="w-full"
           />
         </Field>
         ) : null}
@@ -946,7 +946,7 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
             value={form.memo}
             onChange={(e) => set('memo', e.target.value)}
             rows={3}
-            className="w-full rounded-[9px] border border-slate-300 px-3 py-2.5 text-[13.5px] outline-none focus:border-blue-500"
+            className="w-full"
           />
         </Field>
       </section>
@@ -987,7 +987,7 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
 function Field({ label, required, children }: { label: string; required?: boolean; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-[12px] font-medium text-slate-600">
+      <span className="lbl">
         {label}
         {required ? <span className="text-red-500"> *</span> : null}
       </span>

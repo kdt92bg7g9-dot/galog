@@ -42,7 +42,7 @@ export default function LoadExistingPanel() {
 
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="flex min-h-[52px] w-full flex-col items-center justify-center rounded-[10px] border border-[#17324F] bg-white px-3 text-[13px] font-bold text-[#17324F]">
+      <button type="button" onClick={() => setOpen(true)} className="act-btn act-line w-full flex-col">
         기존 항목 불러오기
         <span className="mt-0.5 text-[11px] font-medium text-slate-500">관리비·잔액 등 이미 있는 항목에 이번 금액을 이어서 쌓기</span>
       </button>
@@ -65,7 +65,7 @@ export default function LoadExistingPanel() {
               <div className="truncate text-[13.5px] font-extrabold text-slate-800">{sel.name}</div>
               <div className="sub-2">{CATEGORY_META[sel.category]?.label ?? ''} · 최근 {amountText(sel)}</div>
             </div>
-            <button type="button" onClick={() => setSel(null)} className="min-h-[36px] shrink-0 rounded-[8px] border border-slate-300 px-3 text-[12px] font-bold text-slate-600">
+            <button type="button" onClick={() => setSel(null)} className="act-btn act-sub shrink-0">
               다른 항목
             </button>
           </div>

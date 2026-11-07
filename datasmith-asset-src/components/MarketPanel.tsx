@@ -220,29 +220,29 @@ export default function MarketPanel({ asset }: { asset: Asset }) {
 
       {/* 5. 가격 추가 */}
       <div className="mt-3 border-t border-slate-200 pt-2.5">
-        <div className="h-cap">확인한 가격 추가</div>
-        <div className="mt-1.5 flex gap-1.5">
+        <div className="h-sec">확인한 가격 추가</div>
+        <div className="mt-2 flex items-center gap-2">
           <MoneyInput
             ariaLabel="확인한 가격"
             value={price}
             onChange={setPrice}
             placeholder="예: 450,000"
-            className="num min-h-[42px] min-w-0 flex-1 rounded-[9px] border border-slate-300 px-3 text-[15px]"
+            className="num min-w-0 flex-1"
           />
           <button
             type="button"
             onClick={add}
-            className="min-h-[44px] shrink-0 rounded-[9px] bg-blue-700 px-4 text-[12.5px] font-bold text-white"
+            className="act-btn act-primary shrink-0"
           >
             추가
           </button>
         </div>
 
-        <div className="mt-1.5 grid grid-cols-2 gap-1.5">
+        <div className="mt-2 grid grid-cols-2 gap-2">
           <select
             value={basis}
             onChange={(e) => setBasis(e.target.value as PriceBasis)}
-            className="min-h-[40px] rounded-[9px] border border-slate-300 px-2 text-[12.5px]"
+            className="w-full min-w-0"
           >
             {PRICE_BASIS_META.map((b) => (
               <option key={b.key} value={b.key}>
@@ -253,7 +253,7 @@ export default function MarketPanel({ asset }: { asset: Asset }) {
           <select
             value={source}
             onChange={(e) => setSource(e.target.value)}
-            className="min-h-[40px] rounded-[9px] border border-slate-300 px-2 text-[12.5px]"
+            className="w-full min-w-0"
           >
             {SOURCE_OPTIONS.map((s) => (
               <option key={s} value={s}>

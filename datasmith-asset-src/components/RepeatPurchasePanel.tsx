@@ -4,6 +4,7 @@
 // 같은 묶음의 구매 기록·누적 지출 금액·평균 교체 주기를 이 화면에서 볼 수 있습니다.
 
 import { useMemo, useState } from 'react';
+import MoneyInput from '@/components/MoneyInput';
 import Link from 'next/link';
 import type { Asset } from '@/lib/types';
 import { STATUS_META } from '@/lib/categories';
@@ -207,36 +208,36 @@ export default function RepeatPurchasePanel({
       ) : null}
 
       <div className="mt-3 space-y-2 border-t border-slate-200 pt-3">
-        <p className="h-cap">새 구매 내역</p>
+        <p className="h-sec">새 구매 내역</p>
         <div className="grid grid-cols-2 gap-2">
           <label className="block">
-            <span className="mb-1 block text-[11px] font-medium text-slate-600">구매 가격 (원)</span>
-            <input
-              inputMode="numeric"
+            <span className="lbl">구매 가격 (원)</span>
+            <MoneyInput
               value={price}
-              onChange={(e) => setPrice(e.target.value)}
+              onChange={setPrice}
+              ariaLabel="구매 가격"
               placeholder="예: 39,800"
-              className="num w-full rounded-[9px] border border-slate-300 px-3 py-2.5 text-[14px]"
+              className="num w-full min-w-0"
             />
           </label>
           <label className="block">
-            <span className="mb-1 block text-[11px] font-medium text-slate-600">구매일</span>
+            <span className="lbl">구매일</span>
             <input
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="w-full rounded-[9px] border border-slate-300 px-3 py-2.5 text-[14px]"
+              className="w-full"
             />
           </label>
         </div>
         <label className="block">
-          <span className="mb-1 block text-[11px] font-medium text-slate-600">교체 주기 (개월) · 선택</span>
+          <span className="lbl">교체 주기 (개월) · 선택</span>
           <input
             inputMode="numeric"
             value={cycle}
-            onChange={(e) => setCycle(e.target.value)}
+            onChange={(e) => setCycle(e.target.value.replace(/[^0-9]/g, ''))}
             placeholder="예: 6"
-            className="num w-full rounded-[9px] border border-slate-300 px-3 py-2.5 text-[14px]"
+            className="num w-full"
           />
           <span className="sub-2 mt-0.5 block">
             적어 두면 구매 간격을 바탕으로 다음 교체 예정일을 계산합니다.
@@ -245,7 +246,7 @@ export default function RepeatPurchasePanel({
         <button
           type="button"
           onClick={createNext}
-          className="min-h-[46px] w-full rounded-[9px] bg-blue-700 text-[13.5px] font-bold text-white"
+          className="act-btn act-primary w-full"
         >
           새 구매 내역 생성 · 지금 기록은 사용 완료
         </button>

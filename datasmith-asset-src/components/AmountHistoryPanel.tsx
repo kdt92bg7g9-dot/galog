@@ -67,12 +67,12 @@ export default function AmountHistoryPanel({ asset, onSaved }: { asset: Asset; o
                 매월 변동으로 바꿉니다. 지금 금액({formatKrw(asset.purchasePrice)})이 첫 내역으로 남고, 이후 가장 최근 금액이 월 고정비가 됩니다.
               </p>
               <div className="flex gap-2">
-                <button type="button" onClick={convert} className="min-h-[44px] flex-1 rounded-[8px] bg-[#17324F] px-3 text-[13px] font-bold text-white">바꾸기</button>
-                <button type="button" onClick={() => setConfirming(false)} className="min-h-[44px] flex-1 rounded-[8px] border border-slate-300 px-3 text-[13px] font-bold text-slate-600">취소</button>
+                <button type="button" onClick={convert} className="act-btn act-primary flex-1">바꾸기</button>
+                <button type="button" onClick={() => setConfirming(false)} className="act-btn act-sub flex-1">취소</button>
               </div>
             </div>
           ) : (
-            <button type="button" onClick={() => setConfirming(true)} className="min-h-[44px] w-full rounded-[8px] border border-[#17324F] px-3 text-[13px] font-bold text-[#17324F]">
+            <button type="button" onClick={() => setConfirming(true)} className="act-btn act-line w-full">
               매월 변동으로 바꾸고 내역 쌓기
             </button>
           )
