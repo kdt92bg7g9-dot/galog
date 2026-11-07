@@ -88,3 +88,7 @@ html,body{max-width:100%;overflow-x:hidden}
   .doc{max-width:860px;margin-left:auto;margin-right:auto}
   .main{max-width:1080px;margin-left:auto;margin-right:auto}
 }
+
+/* 버튼·배지 글자 세로 쪼개짐 방지 — 줄 꽉 차면 다음 줄로 내려가고, 버튼은 글자 폭 유지 (v2.33.0) */
+.btn,.btn--sm,.btn--ghost,.btn--block,.chip,.badge,.tab{word-break:keep-all;white-space:nowrap;min-width:fit-content;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.actions,.modal__foot,[class*="btn-row"]{flex-wrap:wrap}

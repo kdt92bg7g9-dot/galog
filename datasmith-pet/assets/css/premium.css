@@ -60,3 +60,13 @@ textarea.input{min-height:120px;line-height:1.7}
 /* 기록 추가 메뉴 모달 — 표준 폭에서 2열 구성 정돈 (v2.32.0) */
 .modal .quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .modal .quick-grid .qbtn:last-child:nth-child(odd){grid-column:1/-1}
+
+/* 모달 여백 최종 보장 — 어떤 규칙과 충돌해도 유지 (v2.33.0) */
+html .modal,html .modal.wide{max-height:calc(100dvh - 48px)!important;height:auto!important}
+@media (max-width:767px){
+  html .modal,html .modal.wide{left:50%!important;right:auto!important;top:50%!important;bottom:auto!important;margin:0!important;transform:translate(-50%,-50%)!important}
+}
+
+/* 상단바 우측 정렬 — 로고 왼쪽, 버튼群 오른쪽 (v2.33.0) */
+.topbar .tb-right{margin-left:auto}
+@media (max-width:767px){ .topbar .tb-btn{display:inline-flex} .topbar .tb-right .tb-btn[style*="pointer-events"], .topbar .tb-right span.tb-btn{display:none} }

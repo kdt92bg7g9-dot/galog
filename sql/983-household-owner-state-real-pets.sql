@@ -3,7 +3,7 @@
 --   문제: household_owner_state() 가 주 보호자의 user_state 스냅샷만 읽어서,
 --         주인이 앱을 저장한 적이 없으면 연동돼 있어도 "반려동물 없음"으로 나옴.
 --   수정: 실제 moapet.pets 테이블(고유값 pet_id)을 직접 조회해 pets 배열로 반환.
---         MOA-XXXX 코드 → join_household_by_code 가 이미 pet_members 에
+--         DS-XXXX 코드 → join_household_by_code 가 이미 pet_members 에
 --         주인의 '모든' 반려동물을 매핑하므로, 기존 사용자도 그대로 연동됩니다.
 --   실행: Supabase SQL Editor 에 전체 붙여넣고 Run. (재실행 안전)
 -- ============================================================

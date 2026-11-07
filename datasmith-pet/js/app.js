@@ -314,7 +314,8 @@ function renderTopbar() {
   $('#tbRight').innerHTML = `
     <button class="tb-btn" data-act="scan-shortcut">성분 빠른 분석</button>
     <span class="tb-btn" style="pointer-events:none;font-family:var(--mono);font-size:11px">${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())} ${DOW[d.getDay()]}</span>
-    <button class="tb-avatar" data-act="pet-picker" title="프로필 전환">${esc((S.pet.name || 'P').slice(0, 1))}</button>`;
+    <button class="tb-avatar" data-act="pet-picker" title="프로필 전환">${esc((S.pet.name || 'P').slice(0, 1))}</button>
+    <button class="tb-btn" data-act="logout" style="margin-left:2px">로그아웃</button>`;
 }
 
 function render() {

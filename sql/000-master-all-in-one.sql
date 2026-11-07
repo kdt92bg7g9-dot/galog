@@ -2638,7 +2638,7 @@ create or replace function moapet.gen_invite_code()
 returns text language plpgsql volatile as $$
 declare
   alphabet text := 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  out_code text := 'MOA-';
+  out_code text := 'DS-';
   i int;
 begin
   for i in 1..4 loop
