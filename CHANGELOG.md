@@ -1,4 +1,9 @@
-## v2.29.1 — 2026-11-07
+## v2.29.2 — 2026-11-07
+
+- [수정] sql/981-notice-dismissals.sql 구문 오류 제거 (drop policy 문에 on 절 중복 — 실행 시 42601 오류 유발) 및 정책에 to authenticated 명시.
+- [비고] 그 외 코드 변경 없음.
+
+## v2.29.1 — 2026-11-07## v2.29.1 — 2026-11-07
 
 - [보안/P0] moapet.vax_due 뷰를 security_invoker 로 전환 (Supabase Security Advisor CRITICAL 해제) — 뷰가 조회하는 사용자의 RLS를 적용하도록 수정. 소유자·공동 보호자 조회 동작은 기존과 동일(moapet.is_member 가구 RLS 유지). 신규 마이그레이션 sql/982-vax-due-security-invoker.sql 및 스키마 소스 3개 파일 보정.
 - [비고] 그 외 코드 변경 없음.

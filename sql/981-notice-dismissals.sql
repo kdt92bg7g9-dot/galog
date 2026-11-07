@@ -1,5 +1,5 @@
 -- ============================================================
--- DATASMITH v2.29.0 — 공지사항 7일 숨기기: 기기 간 동기화용 테이블
+-- DATASMITH v2.29.2 — 공지사항 7일 숨기기: 기기 간 동기화용 테이블
 -- (P0-1) 사용자별·공지 ID별 독립 저장, 7일 만료는 클라이언트가
 --        hidden_until 비교로 처리. 로그인 전(익명)은 기기별
 --        localStorage 폴백으로 동작합니다.
@@ -18,20 +18,19 @@ alter table public.notice_dismissals enable row level security;
 
 drop policy if exists "notice_dismissals_select_own" on public.notice_dismissals;
 create policy "notice_dismissals_select_own" on public.notice_dismissals
-  for select using (auth.uid() = user_id);
+  for select to authenticated using (auth.uid() = user_id);
 
-drop policy if exists "notice_dismissals_insert_own" on public.notice_dismissals
-  on public.notice_dismissals;
+drop policy if exists "notice_dismissals_insert_own" on public.notice_dismissals;
 create policy "notice_dismissals_insert_own" on public.notice_dismissals
-  for insert with check (auth.uid() = user_id);
+  for insert to authenticated with check (auth.uid() = user_id);
 
 drop policy if exists "notice_dismissals_update_own" on public.notice_dismissals;
 create policy "notice_dismissals_update_own" on public.notice_dismissals
-  for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+  for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
 
 drop policy if exists "notice_dismissals_delete_own" on public.notice_dismissals;
 create policy "notice_dismissals_delete_own" on public.notice_dismissals
-  for delete using (auth.uid() = user_id);
+  for delete to authenticated using (auth.uid() = user_id);
 
 -- 만료된 숨김은 주기적으로 정리 (선택: 며칠에 한 번 실행해도 무방)
 -- delete from public.notice_dismissals where hidden_until < now();
