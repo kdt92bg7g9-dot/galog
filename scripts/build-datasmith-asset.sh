@@ -17,6 +17,8 @@ if [ -d "$ROOT/datasmith-asset-src" ]; then
   NODE_OPTIONS=--max-old-space-size=3072 NEXT_PUBLIC_BASE_PATH=/datasmith-asset npm run build
   rm -rf "$ROOT/datasmith-asset"
   cp -r out "$ROOT/datasmith-asset"
+  # 재생성된 HTML 에 디자인 시스템 링크를 다시 주입 (주입 누락 방지)
+  node "$ROOT/scripts/inject-ds.mjs" "$ROOT/datasmith-asset"
   echo "[OK] datasmith-asset 소스 빌드 완료"
 elif [ -f "$ROOT/datasmith-asset/index.html" ] || [ -d "$ROOT/datasmith-asset/_next" ]; then
   echo "[SKIP] datasmith-asset-src 가 저장소에 없어, 커밋된 빌드 결과물(datasmith-asset/)을 그대로 사용합니다."
