@@ -175,6 +175,20 @@
     return h;
   }
 
+  /* 기록 화면용: 한 번 누르면 즉시 저장되는 행동 버튼 줄 + 오늘 기록 */
+  function quickRow() {
+    var today = list().filter(function (e) { return sameDay(new Date(e.ts), new Date()); }).sort(function (a, b) { return new Date(b.ts) - new Date(a.ts); });
+    var h = '<div class="card card-pad" style="padding:14px 18px;margin-bottom:16px"><div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px"><b style="font-size:14px">행동 기록</b><span class="tiny muted">누르면 지금 시각으로 바로 저장</span></div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">' +
+      KINDS.map(function (x) { return '<button type="button" class="btn btn-line" style="min-height:44px" data-bh="kind" data-k="' + esc(x.k) + '">' + esc(x.k) + '</button>'; }).join('') + '</div>';
+    if (today.length) {
+      h += '<div class="tiny muted" style="margin-top:12px">오늘 ' + today.length + '건</div>' + today.slice(0, 5).map(function (e) {
+        return '<div style="font-size:12.5px;margin-top:4px">' + clock(new Date(e.ts)) + ' · ' + esc(e.kind) + ((e.parts || []).length ? ' · ' + esc(e.parts.join('·')) : '') + '</div>';
+      }).join('') + '<div class="row" style="gap:8px;margin-top:10px"><button class="linkbtn" data-bh="history">전체 기록 보기</button><button class="linkbtn" data-bh="detail">알러지 분석</button></div>';
+    }
+    return h + '</div>';
+  }
+
   /* ---------------- 기록 시트 ---------------- */
   var cur = null; // 방금 저장한 기록 id
   function chip(label, on, attrs) { return '<button type="button" class="btn btn-sm ' + (on ? 'btn-primary' : 'btn-line') + '" ' + attrs + '>' + label + '</button>'; }
@@ -247,5 +261,5 @@
     else if (a === 'detail') detailModal();
   });
 
-  window.PetBehavior = { open: kindSheet, homeCard: homeCard, analyze: analyze, _tw: tw, _foods: foods };
+  window.PetBehavior = { open: kindSheet, quickRow: quickRow, homeCard: homeCard, analyze: analyze, _tw: tw, _foods: foods };
 })();

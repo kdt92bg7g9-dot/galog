@@ -266,7 +266,7 @@ const NAV = [
   { k: 'report', label: '건강 리포트', en: 'REPORT' },
   { k: 'visits', label: '내원 기록', en: 'VISITS' },
   { k: 'activity', label: '산책·활동', en: 'ACTIVITY' },
-  { k: 'log', label: '급여 기록', en: 'FEED' },
+  { k: 'log', label: '급여·행동', en: 'LOG' },
   { k: 'scan', label: '성분 분석', en: 'SCAN' },
   { k: 'community', label: '커뮤니티', en: 'COMMUNITY' },
   { k: 'share', label: '함께 관리', en: 'SHARE' },
@@ -655,6 +655,8 @@ function viewLog() {
     </div>
     <div class="ph-right"><button class="btn btn-primary" data-act="quick-add">＋ 한 끼 기록</button></div>
   </div>
+
+  ${window.PetBehavior ? window.PetBehavior.quickRow() : ''}
 
   <div class="stat-tiles" style="margin-bottom:14px">
     <div class="tile"><div class="k">최근 7일 급여</div><div class="v">${week.length}<small>건</small></div><div class="d">하루 평균 ${(week.length / 7).toFixed(1)}건</div></div>
@@ -3592,6 +3594,7 @@ function viewActivity() {
    ========================================================= */
 function activityFeed(n) {
   const items = [];
+  (S.behaviors || []).forEach(b => items.push({ ts: b.ts, who: b.by || '나', what: '행동', detail: `${b.kind}${(b.parts || []).length ? ' · ' + b.parts.join('·') : ''}`, tab: 'log' }));
   (S.logs || []).forEach(l => items.push({ ts: l.ts, who: l.by || '나', what: '급여', detail: `${l.name} ${l.amount}${l.unit}`, tab: 'log' }));
   (S.walks || []).forEach(w => items.push({ ts: w.start, who: w.by || '나', what: '산책', detail: `${w.distanceKm}km · ${w.durationMin}분`, tab: 'activity' }));
   (S.vax || []).forEach(v => items.push({ ts: dparse(v.date).toISOString(), who: v.by || '나', what: '접종', detail: v.name, tab: 'health' }));
