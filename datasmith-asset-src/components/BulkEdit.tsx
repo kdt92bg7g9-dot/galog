@@ -36,7 +36,7 @@ export default function BulkEdit() {
     const assets = loadAssets();
     if (!assets.length) throw new Error('내려받을 자산이 없습니다.');
     const snapshot: EditSnapshot = {
-      token: crypto.randomUUID(),
+      token: typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`,
       userId: uid,
       assets,
       exportedAt: new Date().toISOString(),

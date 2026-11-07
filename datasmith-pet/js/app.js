@@ -314,10 +314,9 @@ function renderTopbar() {
   $('#tbTitle').innerHTML = `<span>${n.label}</span><span class="sep"></span><span class="sm">${n.en}</span>`;
   const d = new Date();
   $('#tbRight').innerHTML = `
-    <button class="tb-btn" data-act="scan-shortcut">성분 빠른 분석</button>
+    <button class="tb-btn tb-primary" data-act="scan-shortcut" title="성분 빠른 분석"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10"/></svg><span class="tb-lbl">성분 빠른 분석</span></button>
     <span class="tb-btn" style="pointer-events:none;font-family:var(--mono);font-size:11px">${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())} ${DOW[d.getDay()]}</span>
-    <button class="tb-avatar" data-act="pet-picker" title="프로필 전환">${esc((S.pet.name || 'P').slice(0, 1))}</button>
-    <button class="tb-btn" data-act="logout" style="margin-left:2px">로그아웃</button>`;
+    <button class="tb-avatar" data-act="pet-picker" title="프로필 전환">${esc((S.pet.name || 'P').slice(0, 1))}</button>`;
 }
 
 function render() {
@@ -3375,7 +3374,34 @@ function memberStats(name) {
   return n;
 }
 
+/* 함께 관리: 서버에 저장된 연결 관계(누가 내 코드로 연결했는지 / 내가 누구에게 연결했는지) */
+const HH = { data: null, loading: false, at: 0 };
+function loadHouseholdLinks(force) {
+  if (!Auth.cloud || HH.loading) return;
+  if (!force && HH.data && Date.now() - HH.at < 30000) return;
+  HH.loading = true;
+  Promise.resolve(Auth.householdLinks()).then(function (r) {
+    HH.data = (r && typeof r === 'object') ? r : { incoming: [], outgoing: [] }; HH.at = Date.now();
+  }).catch(function () { HH.data = HH.data || { incoming: [], outgoing: [], unavailable: true }; HH.at = Date.now(); })
+    .then(function () { HH.loading = false; if (S.route === 'share') render(); });
+}
+function hhDate(v) { return v ? String(v).slice(0, 10) : ''; }
+function hhLinksHtml() {
+  const d = HH.data;
+  if (!d) return '<div class="tiny" style="color:var(--ink-3);padding:10px 0">연결 정보를 불러오는 중입니다…</div>';
+  const inc = d.incoming || [];
+  const out = d.outgoing || [];
+  const row = (x, tagCls, tag, note) => '<div class="member-row"><div class="mavatar b">' + esc(String(x.name || '?').slice(0, 1)) + '</div>'
+    + '<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600">' + esc(x.name || '공동 보호자') + ' <span class="tag ' + tagCls + '" style="margin-left:4px;font-size:9px">' + tag + '</span></div>'
+    + '<div class="tiny" style="color:var(--ink-3)">' + esc((x.pets || []).join(', ')) + (x.joined_at ? ' · ' + hhDate(x.joined_at) + ' 연결' : '') + note + '</div></div></div>';
+  let h = '';
+  inc.forEach(x => { h += row(x, 'g', '내 코드로 연결됨', ' · 내 반려동물 기록을 함께 봅니다'); });
+  out.forEach(x => { h += row(x, 'n', '내가 연결함', ' · 상대 반려동물 기록을 함께 봅니다'); });
+  if (!inc.length && !out.length) h = '<div class="tiny" style="color:var(--ink-3);padding:10px 0">' + (d.unavailable ? '연결 정보를 불러오지 못했습니다.' : '아직 서버에 연결된 보호자가 없습니다.') + '</div>';
+  return h;
+}
 function viewShare() {
+  loadHouseholdLinks(false);
   const members = S.members || [];
   const feed = activityFeed(7);
   const me = memberStats('나');
@@ -3451,6 +3477,9 @@ function viewShare() {
         </div>`).join('')}
         ${!members.length ? `<div class="tiny" style="color:var(--ink-3);padding:10px 0">아직 연결된 보호자가 없습니다.</div>` : ''}
       </div>
+
+      <div class="sec-head"><h2>연결된 보호자 <span class="tiny" style="font-weight:400;color:var(--ink-3)">· 누가 누구와 연결되어 있는지</span></h2><span class="rule"></span></div>
+      <div class="card card-pad" style="padding:8px 16px">${hhLinksHtml()}</div>
 
       <div class="sec-head"><h2>공유 설정</h2><span class="rule"></span></div>
       <div class="card card-pad" style="padding:4px 16px">
@@ -4101,7 +4130,7 @@ document.addEventListener('click', (e) => {
         const nm = (res && res.owner_name) || '공동 보호자';
         S.members = S.members || [];
         S.members.push({ id: uid(), name: nm, role: '공동 보호자', code: jcode, avatar: nm.slice(0, 1), joined: new Date().toISOString().slice(0, 10) });
-        save(); render();
+        save(); render(); HH.at = 0;
         toast(nm + '님과 연결되었습니다');
         pullSharedFlow().then(function (ok) { if (ok) toast('연결된 보호자의 반려동물 기록을 불러왔습니다'); });
       }).catch(err => {
@@ -4120,7 +4149,7 @@ document.addEventListener('click', (e) => {
       if (!mem) break;
       if (!window.confirm('이 멤버와의 연결을 해제할까요?')) break;
       S.members = (S.members || []).filter(x => x.id !== mid);
-      save(); render(); toast('연결이 해제되었습니다');
+      save(); render(); HH.at = 0; toast('연결이 해제되었습니다');
       if (Auth.cloud) Auth.leaveHousehold().catch(() => {});
       break;
     }

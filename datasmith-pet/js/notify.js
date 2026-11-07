@@ -28,6 +28,10 @@
     try {
       var S = window.S;
       if (!S || !S.pet || !S.pet.name || !S.vax) return false;
+      // 기본 샘플 데이터(몽치·guardian@hankki.app)가 화면에 떠 있는 동안에는 알림을 만들지 않는다.
+      // 실제 계정 기록이 불러와진 뒤(사용자가 저장한 반려동물 이름)에만 서버 알림을 기록한다.
+      if (S.pet.name === '몽치' && S.pet.breed === '말티즈' && S.user && S.user.email === 'guardian@hankki.app') return false;
+      if (S.onboarded === false && !S.accountId) return false;
       var add = function (d) { var x = new Date(d.getTime()); x.setMonth(x.getMonth() + (d._m || 0)); return x; };
       var pet = { id: S.activePetId || 'pet', name: S.pet.name, species: S.pet.species };
       (S.vax || []).forEach(function (v) {
@@ -60,7 +64,8 @@
       var c = client(); if (!c) return;
       c.auth.getSession().then(function (r) {
         if (!r || !r.data || !r.data.session) return;   // 미로그인 — 서버 알림 없음
-        if (!scan()) setTimeout(function () { try { scan(); } catch (e) {} }, 8000);
+        var tries = 0;
+        (function loop() { if (scan() || ++tries > 6) return; setTimeout(loop, 6000); })();
       }).catch(function () {});
     } catch (e) {}
   }

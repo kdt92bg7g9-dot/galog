@@ -2511,6 +2511,68 @@ function viewAdmin() {
     '<main class="main">' + adminPanel() + "</main></div>";
 }
 
+/* 모바일 PDF 저장 — 모바일 브라우저는 window.print() 로 파일 저장이 되지 않으므로
+   화면의 문서를 A4 PDF 로 직접 만들어 공유/다운로드합니다 (데스크톱은 기존 인쇄 방식 유지). */
+function loadScriptOnce(src) {
+  return new Promise((ok, no) => {
+    if (document.querySelector('script[data-lib="' + src + '"]')) { setTimeout(ok, 50); return; }
+    const sc = document.createElement("script"); sc.src = src; sc.async = true; sc.setAttribute("data-lib", src);
+    sc.onload = ok; sc.onerror = () => no(new Error("load"));
+    document.head.appendChild(sc);
+  });
+}
+async function savePdfMobile() {
+  const el = document.querySelector("article.doc");
+  if (!el) return;
+  const note = document.createElement("div");
+  note.style.cssText = "position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:2147483000;background:#101917;color:#fff;padding:12px 18px;border-radius:12px;font:600 13px system-ui,sans-serif;max-width:86vw;text-align:center";
+  note.textContent = "PDF를 만드는 중입니다…";
+  document.body.appendChild(note);
+  try {
+    await loadScriptOnce("https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js");
+    await loadScriptOnce("https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js");
+    try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) {}
+    const canvas = await window.html2canvas(el, {
+      scale: 2, useCORS: true, backgroundColor: "#ffffff", windowWidth: 860,
+      ignoreElements: (n) => n.classList && (n.classList.contains("doc__tools") || n.classList.contains("ir-btn"))
+    });
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ unit: "mm", format: "a4", compress: true });
+    const pw = 210, ph = 297, m = 8;
+    const iw = pw - m * 2;
+    const pxPerMm = canvas.width / iw;
+    const pageH = Math.floor((ph - m * 2) * pxPerMm);
+    let y = 0, page = 0;
+    while (y < canvas.height) {
+      const h = Math.min(pageH, canvas.height - y);
+      const part = document.createElement("canvas");
+      part.width = canvas.width; part.height = h;
+      part.getContext("2d").drawImage(canvas, 0, y, canvas.width, h, 0, 0, canvas.width, h);
+      if (page > 0) pdf.addPage();
+      pdf.addImage(part.toDataURL("image/jpeg", 0.92), "JPEG", m, m, iw, h / pxPerMm);
+      y += h; page++;
+    }
+    const h1 = el.querySelector("h1");
+    const nm = ((h1 && h1.textContent) || "CV").replace(/[\\/:*?"<>|]+/g, "").trim() || "CV";
+    const fname = nm + "_CV.pdf";
+    const blob = pdf.output("blob");
+    const file = new File([blob], fname, { type: "application/pdf" });
+    note.remove();
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: fname }); return; } catch (e) { if (e && e.name === "AbortError") return; }
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = fname; a.rel = "noopener";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => { try { window.open(url, "_blank"); } catch (e) {} }, 400);
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } catch (e) {
+    note.remove();
+    alert("PDF를 만들지 못했습니다. 네트워크를 확인한 뒤 다시 시도해 주세요.");
+  }
+}
+
 function pageHead(title, desc, acts) {
   return '<div class="pagehead"><div><p class="eyebrow" style="margin:0">Admin</p><h1>' + title + "</h1>" +
     (desc ? "<p>" + desc + "</p>" : "") + "</div>" +
@@ -3461,7 +3523,9 @@ async function handleAction(act, el) {
       try { localStorage.setItem("ra.lang", LANG); } catch (e) {}
       return render();
     }
-    case "print": ui.printing = true; render(); setTimeout(() => window.print(), 80); return;
+    case "print":
+      if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform))) { savePdfMobile(); return; }
+      ui.printing = true; render(); setTimeout(() => window.print(), 80); return;
     case "info-req": return openInfoRequest(el.dataset.title || "", el.dataset.item || "");
     case "home": ui.screen = "gate"; ui.err = ""; ui.gateErr = ""; return render();
     case "go-auth": ui.screen = "auth"; ui.auth = "login"; ui.err = ""; ui.note = ""; return render();
