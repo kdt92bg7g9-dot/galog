@@ -3510,7 +3510,7 @@ function viewActivity() {
     <div><div class="eyebrow">Activity · ${walks.length} walks · ${acts.length} outings</div>
       <h1>밖에서의 하루도<br>기록으로 남습니다.</h1>
       <p class="ph-sub">산책은 실시간으로, 병원·미용·놀이터는 외부 활동으로 남겨 두세요.</p></div>
-    <div class="ph-right"><button class="btn btn-line" data-act="add-act">＋ 외부 활동</button><button class="btn btn-primary" data-act="add-walk">＋ 산책 기록</button></div>
+    <div class="ph-right"><button class="btn btn-line" data-wf="open">산책 친구</button><button class="btn btn-line" data-act="add-act">＋ 외부 활동</button><button class="btn btn-primary" data-act="add-walk">＋ 산책 기록</button></div>
   </div>
 
   <div class="tabs">
@@ -3547,7 +3547,7 @@ function viewActivity() {
         return `<div class="act-row" style="padding:13px 18px">
           <div class="act-ic">${w.distanceKm >= 2.5 ? '장' : '산'}</div>
           <div style="flex:1;min-width:0">
-            <div style="font-size:13.5px;font-weight:600;letter-spacing:-.02em">${esc(w.place || '산책')} ${w.met ? `<span class="tag n" style="margin-left:4px">${esc(w.met)}</span>` : ''} ${w.distanceKm >= 2.5 ? '<span class="tag g" style="margin-left:4px">장거리</span>' : ''}</div>
+            <div style="font-size:13.5px;font-weight:600;letter-spacing:-.02em">${esc(w.place || '산책')} ${w.met ? `<span class="tag n" style="margin-left:4px">${esc(w.met)}</span>` : ''}${window.WalkFriends ? window.WalkFriends.tags(w) : ''} ${w.distanceKm >= 2.5 ? '<span class="tag g" style="margin-left:4px">장거리</span>' : ''}</div>
             <div class="tiny" style="color:var(--ink-3);margin-top:2px">${fmtDate(d)} ${DOW[d.getDay()]} · ${hhmm(d)} · ${esc(w.by || '나')}${w.note ? ' · ' + esc(w.note) : ''}</div>
           </div>
           <div style="text-align:right">
@@ -3993,12 +3993,14 @@ function walkModal() {
       <div class="field" style="margin-top:10px"><label>누구를 만났나요 <span style="font-weight:400;color:var(--ink-3);font-size:11px">— 선택</span></label>
         <input class="input" id="wkMet" placeholder="예: 단골 골든이, 카페 사장님">
       </div>
+      <div id="wfPick"></div>
       <div class="field" style="margin-top:10px"><label>메모</label>
         <textarea class="input" id="wkNote" rows="3" style="height:auto;font-family:inherit;line-height:1.5;padding:10px" placeholder="예: 애견카페 갔다가 소형견 3마리와 인사. 배변 1회, 물 잘 마심."></textarea>
       </div>
     </div>
     <div class="m-foot"><button class="btn btn-line" data-act="close-modal">취소</button>
       <button class="btn btn-primary" style="flex:1" data-act="save-walk">저장</button></div>`);
+  if (window.WalkFriends) window.WalkFriends.mountPicker();
 }
 
 function walkNoteModal(id) {
@@ -4296,6 +4298,7 @@ document.addEventListener('click', (e) => {
       const min = Number($('#wkMin').value) || 0;
       S.walks = S.walks || [];
       const wrec = { id: uid(), start: st.toISOString(), end: new Date(st.getTime() + min * 60000).toISOString(), durationMin: min, distanceKm: Number($('#wkKm').value) || 0, place: $('#wkPlace').value.trim(), intensity: '보통', met: ($('#wkMet') ? $('#wkMet').value.trim() : ''), note: $('#wkNote').value.trim(), by: '나' };
+      if (window.WalkFriends) { const wf = window.WalkFriends.picked(); if (wf.length) wrec.with = wf; }
       if (window.MOAPET_HEALTH) window.MOAPET_HEALTH.applyWalkWeight(wrec, ($('#wkWeight') ? $('#wkWeight').value : '').trim());
       S.walks.push(wrec);
       closeModal(); render(); toast('산책 기록이 저장되었습니다');
