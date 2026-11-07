@@ -48,7 +48,7 @@ export default function AmountHistoryEditor({
   return (
     <div className="space-y-2">
       <div className="rounded-[10px] border border-slate-200 bg-slate-50 p-2.5">
-        <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-2">
+        <div className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] gap-2">
           <label className="block min-w-0">
             <span className="h-cap block">날짜</span>
             <input
