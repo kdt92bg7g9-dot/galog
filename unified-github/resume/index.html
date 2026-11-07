@@ -1980,9 +1980,6 @@ async function trChunk(c, tl) {
   const t = tl && tl !== "ko" ? tl : "en";
   const q = encodeURIComponent(c);
   const urls = [
-    "https://translate.googleapis.com/translate_a/single?client=gtx&dj=1&sl=ko&tl=" + t + "&dt=t&q=" + q,
-    "https://translate.googleapis.com/translate_a/single?client=gtx&sl=ko&tl=" + t + "&dt=t&q=" + q,
-    "https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=ko&tl=" + t + "&q=" + q,
     "https://api.mymemory.translated.net/get?langpair=ko%7C" + t + "&q=" + q
   ];
   const ck = t + "|" + c;
