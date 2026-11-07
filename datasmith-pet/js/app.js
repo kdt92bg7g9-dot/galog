@@ -3516,13 +3516,16 @@ async function pullSharedFlow() {
   if (!Auth.cloud) { toast('함께 쓰기는 계정 연결 후 사용할 수 있습니다'); return false; }
   try {
     const os = await Auth.ownerState();
-    const p = os && os.payload;
-    if (!p) { toast('공유 기록 조회에 실패했습니다. 잠시 후 함께 관리 화면에서 다시 시도해 주세요'); return false; }
-    const pets = (p.pets && p.pets.length ? p.pets : (p.pet ? [p.pet] : []));
+    let p = (os && os.payload) ? JSON.parse(JSON.stringify(os.payload)) : null;
+    /* 백엔드 실제 pets 테이블 기준(고유값 pet_id) — 스냅샷 유무와 무관하게 반려동물 인식 */
+    const realPets = ((os && os.pets) || []).map(x => ({ id: x.pet_id || x.id, name: x.name }));
+    if (!p && !realPets.length) { toast('공유 기록 조회에 실패했습니다. 잠시 후 함께 관리 화면에서 다시 시도해 주세요'); return false; }
+    const pets = realPets.length ? realPets : ((p.pets && p.pets.length) ? p.pets : (p.pet ? [p.pet] : []));
     const hasPet = pets.some(x => x && String((x && x.name) || '').trim());
     if (!hasPet) { toast('연결은 완료되었지만 상대 계정에 아직 등록된 반려동물이 없습니다'); return false; }
+    if (realPets.length && !(p && p.pet && String(p.pet.name || '').trim())) { p = p || {}; p.pets = realPets; p.pet = realPets[0]; }
     if (S.pet && String(S.pet.name || '').trim()) { toast('내 반려동물 기록이 있어 상대 기록을 자동으로 합치지 않았습니다'); return false; }
-    const next = mergeShared(S, p);
+    const next = mergeShared(S, p || {});
     next.accountId = S.accountId; next.user = S.user; next.invite = S.invite; next.members = S.members;
     next.onboarded = true; next.lastSavedAt = Date.now();
     S = next; ensureState(); save(); render();
