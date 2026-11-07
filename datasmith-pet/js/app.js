@@ -355,6 +355,7 @@ function render() {
   v.classList.remove('fade-in'); void v.offsetWidth; v.classList.add('fade-in');
   window.scrollTo({ top: 0, behavior: 'instant' });
   if (window.WalkParty && document.getElementById('wpFeed')) window.WalkParty.mountFeed();
+  if (window.WalkGps) window.WalkGps.tick();
   save();
   } catch (err) {
     const v = $('#view');
@@ -3584,7 +3585,7 @@ function viewActivity() {
       <div>
         <div class="eyebrow">${active ? '산책 중' : '산책 타이머'}</div>
         <div class="clock" style="margin-top:6px"><span id="walkClock">${active ? elapsedStr(active) : '00:00:00'}</span>
-          <small>${active ? '시작 ' + hhmm(new Date(active)) + ' · 종료를 누르면 기록됩니다' : '시작을 누르면 시간과 거리를 자동 계산합니다'}</small></div>
+          <small>${active ? '시작 ' + hhmm(new Date(active)) + ' · 종료를 누르면 기록됩니다' : '시작을 누르면 시간과 거리를 자동 계산합니다'}</small>${active && window.WalkGps ? window.WalkGps.liveHtml() : ''}</div>
       </div>
       <div style="margin-left:auto;display:flex;gap:8px">
         ${active
@@ -3616,6 +3617,7 @@ function viewActivity() {
             <div class="mono" style="font-size:10px;color:var(--ink-3)">${w.durationMin || 0}분</div>
           </div>
           <div class="walk-acts">
+            ${w.gps && window.WalkGps && window.WalkGps.hasRoute(w.id) ? `<button class="wk-btn" data-wg="route" data-id="${w.id}" title="경로 보기">경로</button>` : ''}
             <button class="wk-btn" data-act="walk-note" data-v="${w.id}" title="메모">메모${(w.note || w.met) ? '' : '＋'}</button>
             <button class="wk-btn del" data-act="walk-del" data-v="${w.id}" title="삭제">✕</button>
           </div>
@@ -4302,7 +4304,9 @@ document.addEventListener('click', (e) => {
       const w = (S.walks || []).find(x => x.id === v);
       if (!w) break;
       const d = new Date(w.start);
-      if (!window.confirm(fmtDate(d) + ' ' + hhmm(d) + ' 산책 기록을 삭제할까요?\n메모도 함께 지워집니다.')) break;
+      if (!window.confirm('⚠ ' + fmtDate(d) + ' ' + hhmm(d) + ' 산책 기록을 삭제할까요?\n메모와 저장된 경로도 함께 지워지며 복원할 수 없습니다.')) break;
+      if (!window.confirm('정말 삭제할까요?\n이 산책 기록은 영구 삭제되며 되돌릴 수 없습니다.')) break;
+      if (window.WalkGps) window.WalkGps.dropRoute(v);
       S.walks = (S.walks || []).filter(x => x.id !== v);
       closeModal(); render(); toast('산책 기록이 삭제되었습니다'); break;
     }
@@ -4372,18 +4376,26 @@ document.addEventListener('click', (e) => {
       break;
     }
     case 'walk-start': {
-      S.walkActive = { start: new Date().toISOString() };
-      closeSheet(); S.route = 'activity'; actTab = 'walk'; render(); toast('산책을 시작합니다');
+      const go = (useGps) => {
+        S.walkActive = { start: new Date().toISOString() };
+        if (useGps && window.WalkGps) window.WalkGps.start();
+        closeSheet(); S.route = 'activity'; actTab = 'walk'; render(); toast(useGps ? '산책을 시작합니다 · 위치 기록 중' : '산책을 시작합니다');
+      };
+      if (window.WalkGps) window.WalkGps.ask(go); else go(false);
       break;
     }
     case 'walk-stop': {
       if (!S.walkActive) break;
       const min = Math.max(1, Math.round((Date.now() - new Date(S.walkActive.start).getTime()) / 60000));
-      const km = +((min / 60) * (S.pet.walkSpeed || 4.2)).toFixed(2);
+      let km = +((min / 60) * (S.pet.walkSpeed || 4.2)).toFixed(2);
+      const g = window.WalkGps ? window.WalkGps.finish() : null;   /* 위치 기록: 거리만 계정에, 경로는 이 기기에만 */
+      const useG = !!(g && g.km >= 0.05);
+      if (useG) km = g.km;
       S.walks = S.walks || [];
-      S.walks.push({ id: uid(), start: S.walkActive.start, end: new Date().toISOString(), durationMin: min, distanceKm: km, place: '실시간 산책', intensity: '보통', note: '', by: '나' });
+      S.walks.push({ id: uid(), start: S.walkActive.start, end: new Date().toISOString(), durationMin: min, distanceKm: km, place: '실시간 산책', intensity: '보통', note: '', by: '나', gps: useG || undefined });
       const rec = S.walks[S.walks.length - 1];
-      S.walkActive = null; render(); toast(`${min}분 · ${km}km 기록 완료`);
+      if (useG) window.WalkGps.saveRoute(rec.id, g.pts);
+      S.walkActive = null; render(); toast(`${min}분 · ${km}km 기록 완료${useG ? ' (위치 기준)' : ''}`);
       setTimeout(() => { if (window.MOAPET_HEALTH) window.MOAPET_HEALTH.walkEndModal(rec.id); else walkNoteModal(rec.id); }, 260);
       break;
     }
