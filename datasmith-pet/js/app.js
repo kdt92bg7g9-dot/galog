@@ -353,6 +353,7 @@ function render() {
   else v.innerHTML = viewProfile();
   v.classList.remove('fade-in'); void v.offsetWidth; v.classList.add('fade-in');
   window.scrollTo({ top: 0, behavior: 'instant' });
+  if (window.WalkParty && document.getElementById('wpFeed')) window.WalkParty.mountFeed();
   save();
   } catch (err) {
     const v = $('#view');
@@ -3603,6 +3604,7 @@ function viewActivity() {
         </div>`;
       }).join('') : `<div class="empty"><div class="ic">＋</div><p>아직 산책 기록이 없습니다.<br>타이머를 켜고 다녀오면 자동으로 남습니다.</p></div>`}
     </div>
+    <div id="wpFeed"></div>
   ` : `
     <div class="stat4" style="margin-bottom:14px">
       <div class="s"><div class="k">이번 달 외부 활동</div><div class="v">${acts.filter(a => new Date(a.ts) >= daysAgo(30)).length}<small>회</small></div></div>

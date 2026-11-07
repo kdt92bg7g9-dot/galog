@@ -105,12 +105,12 @@
     var del = po.mine || (st.detail && st.detail.leader_me) ? '<button class="wk-btn del" data-wp="post-del" data-id="' + po.id + '" title="삭제">✕</button>' : '';
     if (po.kind === 'walk' && po.data) {
       var d = po.data;
-      return '<div style="padding:10px 0;border-top:1px solid var(--line)"><div class="row" style="justify-content:space-between">' + who + del + '</div>' +
+      return '<div id="wpPo' + po.id + '" style="padding:10px 0;border-top:1px solid var(--line)"><div class="row" style="justify-content:space-between">' + who + del + '</div>' +
         '<div style="margin-top:6px;padding:10px 12px;border-radius:10px;background:var(--bg-2,#f1f3f1);font-size:13px;line-height:1.6"><b>산책 기록</b> · ' + esc(d.date || '') + '<br>' +
         (d.km != null ? esc(d.km) + 'km' : '') + (d.min ? ' · ' + esc(d.min) + '분' : '') + (d.place ? ' · ' + esc(d.place) : '') +
         ((d.pets || []).length ? '<br>함께: ' + d.pets.map(esc).join(', ') : '') + (po.body ? '<br>' + esc(po.body) : '') + '</div></div>';
     }
-    return '<div style="padding:10px 0;border-top:1px solid var(--line)"><div class="row" style="justify-content:space-between">' + who + del + '</div><div style="margin-top:4px;font-size:13.5px;line-height:1.6;white-space:pre-wrap;word-break:break-word">' + esc(po.body || '') + '</div></div>';
+    return '<div id="wpPo' + po.id + '" style="padding:10px 0;border-top:1px solid var(--line)"><div class="row" style="justify-content:space-between">' + who + del + '</div><div style="margin-top:4px;font-size:13.5px;line-height:1.6;white-space:pre-wrap;word-break:break-word">' + esc(po.body || '') + '</div></div>';
   }
   function detailHtml(d) {
     var lead = d.leader_me, h = '<div class="m-head"><div><h3>' + esc(d.title) + (d.visibility === 'private' ? tag('비공개') : tag('공개', 'g')) + '</h3><div class="s">' + d.members.length + '/' + d.capacity + '명' + (d.closed ? ' · 모집 종료' : '') + (d.descr ? ' · ' + esc(d.descr) : '') + '</div></div><button class="icon-btn x" data-wp="close">✕</button></div><div class="m-body">';
@@ -139,6 +139,7 @@
       var box = document.getElementById('modalIn'), top = box ? box.scrollTop : 0, m = document.getElementById('modal');
       openModal(detailHtml(d), true);
       if (keepScroll && box) box.scrollTop = top;
+      if (st.focus) { var fe = document.getElementById('wpPo' + st.focus); st.focus = null; if (fe) { fe.scrollIntoView({ block: 'center' }); fe.style.background = 'var(--accent-soft, #e6f2ea)'; setTimeout(function () { fe.style.background = ''; }, 2400); } }
       stopPoll(); st.timer = setInterval(function () { if (st.cur && document.getElementById('wpPost') && !document.getElementById('wpPost').value) refreshQuiet(); }, 20000);
     }).catch(function (e) { toast(msg(e), 'err'); });
   }
@@ -163,6 +164,43 @@
     rpc('walk_party_post', { _id: id, _kind: 'walk', _body: (w.note || '').slice(0, 200), _data: data }).then(function () { toast('파티에 산책 기록을 공유했습니다'); }).catch(function (e) { toast(msg(e), 'err'); });
   }
 
+
+  /* ---------------- 산책 기록 화면: 내가 속한 파티의 산책 활동 ---------------- */
+  var feedCache = { at: 0, items: null };
+  function feedRows(items) {
+    return items.map(function (x) {
+      var d = x.data || {}, pets = (d.pets || []).join(', ');
+      return '<div class="act-row" style="padding:12px 18px;cursor:pointer" data-wp="goto" data-id="' + x.party + '" data-post="' + x.id + '" title="파티 게시판에서 원본 보기">' +
+        '<div class="act-ic">파</div><div style="flex:1;min-width:0"><div style="font-size:13.5px;font-weight:600;letter-spacing:-.02em">' + esc(d.place || '산책') + tag(esc(x.title), 'g') + '</div>' +
+        '<div class="tiny" style="color:var(--ink-3);margin-top:2px">' + esc(d.date || '') + ' · ' + esc(x.pet) + (pets ? ' · 함께: ' + esc(pets) : '') + ' · 눌러서 원본 보기</div></div>' +
+        '<div style="text-align:right"><div class="mono" style="font-size:13px;font-weight:600">' + (d.km || 0) + 'km</div><div class="mono" style="font-size:10px;color:var(--ink-3)">' + (d.min || 0) + '분</div></div></div>';
+    }).join('');
+  }
+  function drawFeed(items) {
+    var box = document.getElementById('wpFeed'); if (!box) return;
+    box.innerHTML = items && items.length ? '<div class="sec-head"><h2>파티 산책 활동</h2><span class="rule"></span><span class="side">최근 30일 <b>' + items.length + '</b>건</span></div><div class="card">' + feedRows(items.slice(0, 12)) + '</div>' : '';
+  }
+  function mountFeed() {
+    var box = document.getElementById('wpFeed'); if (!box || !signed()) return;
+    if (feedCache.items && Date.now() - feedCache.at < 60000) { drawFeed(feedCache.items); return; }
+    rpc('walk_party_my').then(function (list) {
+      list = (list || []).slice(0, 8);
+      return Promise.all(list.map(function (p) { return rpc('walk_party_get', { _id: p.id }).then(function (d) { return { p: p, d: d }; }).catch(function () { return null; }); }));
+    }).then(function (all) {
+      var since = Date.now() - 30 * 86400000, out = [];
+      all.forEach(function (r) {
+        if (!r || !r.d) return;
+        (r.d.posts || []).forEach(function (po) {
+          if (po.kind !== 'walk' || po.mine || !po.data) return;
+          if (new Date(po.at).getTime() < since) return;
+          out.push({ id: po.id, party: r.p.id, title: r.d.title, pet: po.pet_name, at: po.at, data: po.data });
+        });
+      });
+      out.sort(function (a, b) { return new Date(b.at) - new Date(a.at); });
+      feedCache = { at: Date.now(), items: out }; drawFeed(out);
+    }).catch(function () {});
+  }
+
   document.addEventListener('click', function (e) {
     var el = e.target.closest('[data-wp]'); if (!el) return;
     var a = el.dataset.wp, id = el.dataset.id, v = el.dataset.v;
@@ -176,6 +214,7 @@
     }
     else if (a === 'settings') { var d = st.detail; formModal({ id: d.id, title: d.title, descr: d.descr, capacity: d.capacity, visibility: d.visibility, closed: d.closed }); }
     else if (a === 'open') openParty(id);
+    else if (a === 'goto') { st.focus = el.dataset.post; openParty(id); }
     else if (a === 'close') closeParty();
     else if (a === 'search') { st.q = ($('#wpQ').value || '').trim(); rpc('walk_party_browse', { _q: st.q }).then(function (r) { st.found = r || []; redraw(); }).catch(function (er) { toast(msg(er), 'err'); }); }
     else if (a === 'req') {
@@ -198,5 +237,5 @@
   });
   document.addEventListener('click', function (e) { if (e.target.closest('[data-act="close-modal"]')) { stopPoll(); st.cur = null; } });
 
-  window.WalkParty = { view: view, mountShare: mountShare, shareWalk: shareWalk };
+  window.WalkParty = { view: view, mountShare: mountShare, shareWalk: shareWalk, mountFeed: mountFeed, resetFeed: function () { feedCache = { at: 0, items: null }; } };
 })();

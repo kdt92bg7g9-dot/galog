@@ -47,6 +47,8 @@
     if (!p) {
       h += '<p class="tiny muted" style="margin-bottom:8px">프로필을 만들면 다른 이용자가 별명으로 나를 찾을 수 있습니다(기본은 검색 노출 ON, 아래에서 끌 수 있어요).</p>';
     }
+    var mine = (window.S && Array.isArray(S.pets) ? S.pets : []).filter(function (x) { return x && x.id; });
+    if (mine.length) h += '<div class="field" style="margin:0 0 10px"><label>내 반려동물에서 불러오기 <span style="font-weight:400;color:var(--ink-3);font-size:11px">— 눌러서 아래 칸을 채웁니다</span></label><div class="wf-tags">' + mine.map(function (x) { return '<button type="button" class="wf-tag" data-wf="fillpet" data-id="' + esc(x.id) + '">+ ' + esc(x.name || '이름 없음') + '</button>'; }).join('') + '</div></div>';
     h += '<div class="grid2"><div class="field"><label>별명 (검색에 쓰임)</label><input class="input" id="wfHandle" maxlength="20" value="' + esc(p ? p.handle : '') + '" placeholder="예: 초코네"></div>' +
       '<div class="field"><label>반려동물 이름</label><input class="input" id="wfPet" maxlength="20" value="' + esc(p ? p.pet_name : (S.pet && S.pet.name) || '') + '"></div></div>';
     h += '<div class="grid2" style="margin-top:8px"><div class="field"><label>종류</label><select class="input" id="wfSp">' +
@@ -126,15 +128,18 @@
     return (window.S && Array.isArray(S.pets) ? S.pets : []).filter(function (p) { return p && p.id && p.id !== S.activePetId; });
   }
   function pickerHtml() {
-    var h = '', own = ownOthers();
-    if (own.length) {
-      h += '<div class="field" style="margin-top:10px"><label>함께 산책한 우리 아이 <span style="font-weight:400;color:var(--ink-3);font-size:11px">— 선택 · 고른 아이 기록에도 같은 산책이 남습니다</span></label><div style="display:flex;flex-wrap:wrap;gap:6px">' +
-        own.map(function (p) { return '<button type="button" class="btn btn-line btn-sm" data-wf="own" data-id="' + esc(p.id) + '" data-p="' + esc(p.name || '이름 없음') + '" aria-pressed="false">' + esc(p.name || '이름 없음') + '</button>'; }).join('') + '</div></div>';
-    }
+    var h = '', own = ownOthers(), me = (S.pet && S.pet.name) || '이 아이';
+    var chip = function (attrs, label, on, lock) {
+      return '<button type="button" class="wf-tag' + (on ? ' on' : '') + '"' + (lock ? ' disabled' : '') + ' ' + attrs + ' aria-pressed="' + (on ? 'true' : 'false') + '">' + (on ? '✓ ' : '+ ') + esc(label) + '</button>';
+    };
+    h += '<div class="field" style="margin-top:10px"><label>함께한 반려동물 <span style="font-weight:400;color:var(--ink-3);font-size:11px">— 태그를 눌러 고르세요 · 고른 아이 모두의 산책 기록에 남습니다</span></label><div class="wf-tags">' +
+      chip('', me + ' (이 기록)', true, true) +
+      own.map(function (p) { return chip('data-wf="own" data-id="' + esc(p.id) + '" data-p="' + esc(p.name || '이름 없음') + '"', p.name || '이름 없음', false); }).join('') + '</div>' +
+      (own.length ? '' : '<div class="tiny muted" style="margin-top:6px">프로필에 다른 반려동물을 추가하면 여기서 함께 고를 수 있습니다.</div>') + '</div>';
     var fri = st.friends.filter(function (f) { return f.state === 'friend'; });
     if (fri.length) {
-      h += '<div class="field" style="margin-top:10px"><label>함께한 산책 친구 <span style="font-weight:400;color:var(--ink-3);font-size:11px">— 선택</span></label><div style="display:flex;flex-wrap:wrap;gap:6px">' +
-        fri.map(function (f) { return '<button type="button" class="btn btn-line btn-sm" data-wf="pick" data-h="' + esc(f.handle) + '" data-p="' + esc(f.pet_name) + '" aria-pressed="false">' + esc(f.pet_name) + '</button>'; }).join('') + '</div></div>';
+      h += '<div class="field" style="margin-top:10px"><label>함께한 산책 친구 <span style="font-weight:400;color:var(--ink-3);font-size:11px">— 선택 · 친구의 기록에는 남지 않고, 파티에 공유하면 파티원에게 보입니다</span></label><div class="wf-tags">' +
+        fri.map(function (f) { return chip('data-wf="pick" data-h="' + esc(f.handle) + '" data-p="' + esc(f.pet_name) + '"', f.pet_name, false); }).join('') + '</div></div>';
     }
     return h;
   }
@@ -192,15 +197,19 @@
       else if (c === '3') { var rs = window.prompt('신고 사유를 간단히 적어 주세요', '') || ''; act('walk_report', { _handle: h, _reason: rs }, '신고했고 자동으로 차단했습니다'); }
     }
     else if (a === 'unblock') { act('walk_unblock', { _handle: h }, '차단을 해제했습니다'); }
+    else if (a === 'fillpet') {
+      var pp = (S.pets || []).filter(function (x) { return x.id === el.dataset.id; })[0];
+      if (pp) { var fn = $('#wfPet'), fs = $('#wfSp'); if (fn) fn.value = pp.name || ''; if (fs) fs.value = pp.species === 'cat' ? 'cat' : pp.species === 'other' ? 'other' : 'dog'; toast((pp.name || '') + ' 정보를 불러왔습니다. 저장을 눌러 주세요'); }
+    }
     else if (a === 'own') {
       var onO = el.getAttribute('aria-pressed') !== 'true';
-      el.setAttribute('aria-pressed', onO ? 'true' : 'false'); el.className = 'btn btn-sm ' + (onO ? 'btn-primary' : 'btn-line');
+      el.setAttribute('aria-pressed', onO ? 'true' : 'false'); el.className = 'wf-tag' + (onO ? ' on' : ''); el.textContent = (onO ? '✓ ' : '+ ') + el.dataset.p;
       st.ownPicked = (st.ownPicked || []).filter(function (x) { return x.id !== el.dataset.id; });
       if (onO) st.ownPicked.push({ id: el.dataset.id, p: el.dataset.p });
     }
     else if (a === 'pick') {
       var on = el.getAttribute('aria-pressed') !== 'true';
-      el.setAttribute('aria-pressed', on ? 'true' : 'false'); el.className = 'btn btn-sm ' + (on ? 'btn-primary' : 'btn-line');
+      el.setAttribute('aria-pressed', on ? 'true' : 'false'); el.className = 'wf-tag' + (on ? ' on' : ''); el.textContent = (on ? '✓ ' : '+ ') + el.dataset.p;
       st.picked = st.picked.filter(function (x) { return x.h !== h; });
       if (on) st.picked.push({ h: h, p: el.dataset.p });
     }

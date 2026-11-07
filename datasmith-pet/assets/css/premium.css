@@ -69,4 +69,20 @@ html .modal,html .modal.wide{max-height:calc(100dvh - 48px)!important;height:aut
 
 /* 상단바 우측 정렬 — 로고 왼쪽, 버튼群 오른쪽 (v2.33.0) */
 .topbar .tb-right{margin-left:auto}
-@media (max-width:767px){ .topbar .tb-btn{display:inline-flex} .topbar .tb-right .tb-btn[style*="pointer-events"], .topbar .tb-right span.tb-btn{display:none} }
+@media (max-width:767px){ .topbar .tb-btn{display:inline-flex} .topbar .tb-right .tb-btn[style*="pointer-events"], .topbar .tb-right span.tb-btn{display:none} }/* 입력 창: 길어도 저장·취소 버튼이 항상 화면 아래에 보이도록 고정 */
+#modal #modalIn{overflow:visible}
+#modalIn .m-foot{position:sticky;bottom:0;z-index:2;background:var(--surface,#fff);border-top:1px solid var(--line,#e6e8e6)}
+
+/* 박스 간 간격 넉넉하게 (v2.34.54) */
+.dash-grid{column-gap:28px;row-gap:28px}
+.card + .card,.dash-grid > div > .card + .card{margin-top:20px}
+.dash-grid > div > .card:not(:last-child){margin-bottom:20px}
+.sec-head{margin-top:40px;margin-bottom:16px}
+.card + .alert,.alert + .card,.card + .stat4,.stat4 + .card{margin-top:20px}
+@media (max-width:640px){.card + .card{margin-top:16px}.sec-head{margin-top:32px}.dash-grid{row-gap:20px}}
+
+/* 산책 기록: 반려동물·친구 태그 선택 */
+.wf-tags{display:flex;flex-wrap:wrap;gap:8px}
+.wf-tag{font:inherit;font-size:13px;line-height:1;padding:9px 14px;border-radius:999px;border:1px solid var(--line,#dfe3df);background:var(--card,#fff);color:var(--ink,#222);cursor:pointer}
+.wf-tag.on{background:var(--accent-soft,#e6f2ea);border-color:var(--accent,#2f6f4f);color:var(--accent-ink,#1f4d36);font-weight:600}
+.wf-tag:disabled{cursor:default;opacity:.85}
