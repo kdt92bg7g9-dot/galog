@@ -18,7 +18,7 @@ function emptyState() {
     pet: { name: '', species: 'dog', breed: '', birth: '', weight: null, targetWeight: null, allergies: [], custom: [], conditions: [], careOff: [], walkSpeed: 4.2 },
     user: { name: '나' }, prefs: { shareLive: true, shareAlert: true, alertOn: true, weeklyReport: true, communityPublic: true },
     logs: [], walks: [], acts: [], poops: [], pees: [], utests: [], vax: [], weights: [], posts: [], members: [], checks: {}, visits: [], deletedVisitKeys: [], deletedLogKeys: [],
-    care: {}, scans: [], pets: [], activePetId: null, store: {}, foods: [], waters: [],
+    care: {}, scans: [], pets: [], activePetId: null, store: {}, foods: [], waters: [], behaviors: [],
     route: 'today', onboarded: false
   };
 }
@@ -86,7 +86,7 @@ function pctTag(name) {
 }
 
 /* ---------- 멀티 프로필 ---------- */
-const PET_KEYS = ['logs','walks','acts','poops','pees','utests','vax','weights','posts','members','checks','care','scans','visits','waters'];
+const PET_KEYS = ['logs','walks','acts','poops','pees','utests','vax','weights','posts','members','checks','care','scans','visits','waters','behaviors'];
 function ensurePets() {
   if (!Array.isArray(S.pets)) S.pets = [];
   if (!S.pets.length) {
@@ -511,6 +511,7 @@ function viewToday() {
           })()}</p>
       <div class="row wrap" style="margin-top:16px;gap:8px">
         <button class="btn btn-primary btn-sm" data-act="quick-add">급여 기록</button>
+        <button class="btn btn-line btn-sm" data-bh="open">행동 기록</button>
         <button class="btn btn-line btn-sm" data-act="walk-start">산책 시작</button>
         <button class="btn btn-line btn-sm" data-act="log-advice">내 기록 진단</button>
       </div>
@@ -538,6 +539,8 @@ function viewToday() {
     <div><b>${esc(a.title)}.</b> ${a.body}
     <span class="linkbtn" style="margin-left:4px" data-act="route" data-v="${a.route}">확인</span></div>
   </div>`).join('')}
+
+  ${window.PetBehavior ? window.PetBehavior.homeCard() : ''}
 
   <div class="dash-grid">
     <div>
@@ -1676,7 +1679,7 @@ function addVisitTombstones(items) {
 
 function mergeShared(mine, owner) {
   /* 함께 쓰기 — 주 보호자 스냅샷(owner)을 기준으로 내 기록(mine)을 id 기반 무손실 유니온 병합 */
-  const LISTS = ['logs', 'walks', 'acts', 'poops', 'pees', 'utests', 'vax', 'weights', 'waters', 'foods', 'scans', 'posts'];
+  const LISTS = ['logs', 'walks', 'acts', 'poops', 'pees', 'utests', 'vax', 'weights', 'waters', 'foods', 'scans', 'posts', 'behaviors'];
   const cp = (o) => JSON.parse(JSON.stringify(o || {}));
   const next = cp(owner);
   LISTS.forEach(k => {
@@ -1701,7 +1704,7 @@ function mergeShared(mine, owner) {
    - 기록마다 수정 시각(_u)을 남기고, 지운 기록은 삭제표시(S.tomb)로 남겨 되살아나지 않게 합니다.
    - 서버 함수(sql/990)가 없거나 연결된 보호자가 없으면 아무 일도 하지 않습니다.
    ========================================================= */
-const HH_LISTS = ['logs', 'walks', 'acts', 'poops', 'pees', 'utests', 'vax', 'weights', 'posts', 'scans', 'visits', 'waters'];
+const HH_LISTS = ['logs', 'walks', 'acts', 'poops', 'pees', 'utests', 'vax', 'weights', 'posts', 'scans', 'visits', 'waters', 'behaviors'];
 const HH_OBJS = ['care', 'checks'];
 let HH_SIG = null;
 const hhClone = (o) => JSON.parse(JSON.stringify(o));
@@ -4061,6 +4064,7 @@ function quickMenu() {
     <div class="sheet-body" style="padding-bottom:18px">
       <div class="quick-grid">
         <button class="qbtn" data-act="quick-add"><div class="t">급여</div><div class="d">사료·간식·수제</div></button>
+        <button class="qbtn" data-bh="open"><div class="t">행동</div><div class="d">긁기·핥기 · 부위</div></button>
         <button class="qbtn" data-act="walk-start"><div class="t">산책 시작</div><div class="d">타이머 자동 기록</div></button>
         <button class="qbtn" data-act="add-weight"><div class="t">체중</div><div class="d">kg · BCS</div></button>
         <button class="qbtn" data-act="h-poop-add"><div class="t">대변</div><div class="d">형태 7단계 · 색상</div></button>
