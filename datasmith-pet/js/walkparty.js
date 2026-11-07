@@ -13,7 +13,7 @@
   };
   function msg(e) {
     var m = (e && e.message) || '';
-    if (/Could not find the function|PGRST202|does not exist|schema cache/i.test(m)) { st.off = true; return '산책 파티는 곧 열립니다.'; }
+    if (/Could not find the function|PGRST202|does not exist|schema cache/i.test(m)) return st.off ? '산책 파티는 곧 열립니다.' : '이 기능은 서버 설정(SQL 994)이 적용된 뒤에 사용할 수 있습니다.';
     for (var k in ERR) if (m.indexOf(k) >= 0) return ERR[k];
     return '처리하지 못했습니다. 잠시 후 다시 시도해 주세요.';
   }
@@ -32,7 +32,7 @@
     if (!signed()) { st.loaded = true; return Promise.resolve(); }
     return Promise.all([rpc('walk_profile_get'), rpc('walk_party_my')]).then(function (r) {
       st.profile = r[0] || null; st.my = r[1] || []; st.loaded = true; st.off = false;
-    }).catch(function (e) { msg(e); st.loaded = true; });
+    }).catch(function (e) { if (/Could not find the function|PGRST202|does not exist|schema cache/i.test((e && e.message) || '')) st.off = true; st.loaded = true; });
   }
 
   /* ---------------- 화면 ---------------- */
@@ -115,7 +115,7 @@
     var d = st.detail; if (!d) return;
     var html = window.WalkMulti ? WalkMulti.petsHtml(myPartyPetIds(), 'wpm').replace('함께 산책한 반려동물', '이 파티에 참여시킬 내 반려동물').replace('체크한 아이 모두의 산책 기록에 남습니다', '체크한 마리 수만큼 정원 자리를 차지합니다') : '';
     if (!html) html = '<p class="tiny muted">등록된 반려동물이 1마리라 이 아이가 참여합니다. 반려동물 프로필을 더 추가하면 여기서 함께 고를 수 있습니다.</p>';
-    openModal('<div class="m-head"><div><h3>내 반려동물 참여</h3><div class="s">' + d.seats + '/' + d.capacity + '자리 사용 중</div></div><button class="icon-btn x" data-wp="back">✕</button></div><div class="m-body">' + html + '</div>' +
+    openModal('<div class="m-head"><div><h3>내 반려동물 참여</h3><div class="s">' + (d.seats != null ? d.seats : d.members.length) + '/' + d.capacity + '자리 사용 중</div></div><button class="icon-btn x" data-wp="back">✕</button></div><div class="m-body">' + html + '</div>' +
       '<div class="m-foot"><button class="btn btn-line" data-wp="back">취소</button><button class="btn btn-primary" data-wp="pets-save">저장</button></div>');
   }
   var phCache = {};
@@ -194,7 +194,7 @@
     h += '<div class="sec-head" style="margin-top:16px"><h2>파티 게시판</h2><span class="rule"></span></div>' +
       '<div class="row" style="gap:8px;align-items:flex-start"><textarea class="input" id="wpPost" rows="2" maxlength="500" style="flex:1;height:auto;font-family:inherit;line-height:1.5;padding:10px" placeholder="공지·일정·후기를 남겨 보세요 (500자). 전화번호·주소 등 개인정보는 적지 마세요."></textarea><button class="btn btn-primary" data-wp="post">올리기</button></div>' + (window.WalkMulti ? WalkMulti.photoHtml('wpp') : '') +
       '<div style="margin-top:6px">' + (d.posts.length ? d.posts.map(postHtml).join('') : '<div class="empty" style="padding:16px"><p>아직 글이 없습니다. 첫 글이나 산책 기록을 올려 보세요.<br><span class="tiny muted">산책 기록 입력 화면에서 「파티에 공유」를 고르면 이곳에 함께 쌓입니다.</span></p></div>') + '</div></div>' +
-      '<div class="m-foot"><button class="btn btn-primary" data-wp="walk">▶ 산책하기</button><button class="btn btn-line" data-wp="pets">내 반려동물 참여</button>' + (lead ? '<button class="btn btn-line" data-wp="settings">파티 설정</button><button class="btn btn-line" data-wp="del-party">파티 삭제</button>' : '<button class="btn btn-line" data-wp="leave">파티 탈퇴</button>') + '</div>';
+      '<div class="m-foot wp-foot"><button class="btn btn-primary" data-wp="walk">▶ 산책하기</button><button class="btn btn-line" data-wp="pets">내 반려동물 참여</button>' + (lead ? '<button class="btn btn-line" data-wp="settings">파티 설정</button><button class="btn btn-line" data-wp="del-party">파티 삭제</button>' : '<button class="btn btn-line" data-wp="leave">파티 탈퇴</button>') + '</div>';
     return h;
   }
   function openParty(id, keepScroll) {

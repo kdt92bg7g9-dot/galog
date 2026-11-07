@@ -97,6 +97,26 @@
   }
   function hasRoute(id) { return !!lsGet(RK + id); }
   function dropRoute(id) { lsDel(RK + id); }
+  /* 백업 파일에 경로 함께 담기/복원: 이 기기에 저장된 경로를 파일(walkRoutes)로 내보내고, 불러올 때 다시 이 기기에 저장 */
+  function allWalkIds() {
+    var ids = [], add = function (l) { (l || []).forEach(function (w) { if (w && w.id) ids.push(w.id); }); };
+    if (window.S) { add(S.walks); Object.keys(S.store || {}).forEach(function (k) { add(S.store[k] && S.store[k].walks); }); }
+    return ids;
+  }
+  function exportRoutes() {
+    var out = {}; allWalkIds().forEach(function (id) { var v = lsGet(RK + id); if (v) { try { out[id] = JSON.parse(v); } catch (e) {} } });
+    return out;
+  }
+  function importRoutes(obj) {
+    var n = 0; if (!obj || typeof obj !== 'object') return 0;
+    Object.keys(obj).forEach(function (id) {
+      var pts = obj[id];
+      if (!Array.isArray(pts) || pts.length < 2 || pts.length > 2000) return;
+      var ok = pts.every(function (p) { return Array.isArray(p) && isFinite(p[0]) && isFinite(p[1]); });
+      if (ok) { lsSet(RK + String(id).slice(0, 80), JSON.stringify(pts.map(function (p) { return [+p[0], +p[1]]; }))); n++; }
+    });
+    return n;
+  }
 
   function showRoute(id) {
     var pts = null; try { pts = JSON.parse(lsGet(RK + id) || 'null'); } catch (e) {}
@@ -117,5 +137,5 @@
       '<div class="m-foot"><button class="btn btn-line" data-act="close-modal">닫기</button></div>');
   }
 
-  window.WalkGps = { ask: ask, start: start, finish: finish, saveRoute: saveRoute, hasRoute: hasRoute, dropRoute: dropRoute, tick: tick, liveHtml: liveHtml, supported: supported, pref: pref };
+  window.WalkGps = { ask: ask, start: start, finish: finish, saveRoute: saveRoute, hasRoute: hasRoute, dropRoute: dropRoute, exportRoutes: exportRoutes, importRoutes: importRoutes, tick: tick, liveHtml: liveHtml, supported: supported, pref: pref };
 })();

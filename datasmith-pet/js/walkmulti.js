@@ -65,6 +65,7 @@
     box.innerHTML = (st[key] || []).map(function (d, i) { return '<span class="wm-th"><img src="' + d + '" alt=""><button type="button" data-wm="rm" data-key="' + key + '" data-i="' + i + '" aria-label="사진 삭제">✕</button></span>'; }).join('');
   }
   function reset(key) { st[key] = []; draw(key); }
+  function setPhotos(key, arr) { st[key] = (arr || []).slice(0, 2); draw(key); }
   function photos(key) { return (st[key] || []).slice(); }
   document.addEventListener('change', function (e) {
     var f = e.target.closest && e.target.closest('[data-wmfile]'); if (!f) return;
@@ -103,5 +104,5 @@
     S.walkActive.petIds = out;
   });
 
-  window.WalkMulti = { petsHtml: petsHtml, selected: selected, place: place, photoHtml: photoHtml, photos: photos, reset: reset, draw: draw, thumbs: thumbs, liveHtml: liveHtml, shrink: shrink };
+  window.WalkMulti = { petsHtml: petsHtml, selected: selected, place: place, photoHtml: photoHtml, photos: photos, reset: reset, set: setPhotos, draw: draw, thumbs: thumbs, liveHtml: liveHtml, shrink: shrink };
 })();

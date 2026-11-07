@@ -213,6 +213,8 @@ function importBackupJSON(file) {
         }
         if (!confirm('불러온 내용으로 현재 기록을 덮어씁니다. 계속할까요?')) return;
         const keep = { accountId: S.accountId, user: S.user };
+        const wr = obj.walkRoutes; delete obj.walkRoutes;
+        if (wr && window.WalkGps) window.WalkGps.importRoutes(wr);
         S = obj; S.accountId = keep.accountId; S.user = keep.user;
         save();
         location.reload();
@@ -224,7 +226,7 @@ function importBackupJSON(file) {
   try {
     const d = new Date();
     const name = 'datasmith-pet-' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + '.json';
-    const blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify(window.WalkGps ? Object.assign({}, S, { walkRoutes: window.WalkGps.exportRoutes() }) : S, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = name;
@@ -2839,7 +2841,7 @@ document.addEventListener('click', (e) => {
       save(); render(); break;
     }
     case 'export': {
-      const blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify(window.WalkGps ? Object.assign({}, S, { walkRoutes: window.WalkGps.exportRoutes() }) : S, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = `datasmith-pet-log-${dkey()}.json`;
@@ -3619,7 +3621,7 @@ function viewActivity() {
           </div>
           <div class="walk-acts">
             ${w.gps && window.WalkGps && window.WalkGps.hasRoute(w.id) ? `<button class="wk-btn" data-wg="route" data-id="${w.id}" title="경로 보기">경로</button>` : ''}
-            <button class="wk-btn" data-act="walk-note" data-v="${w.id}" title="메모">메모${(w.note || w.met) ? '' : '＋'}</button>
+            <button class="wk-btn" data-act="walk-note" data-v="${w.id}" title="수정">수정</button>
             <button class="wk-btn del" data-act="walk-del" data-v="${w.id}" title="삭제">✕</button>
           </div>
         </div>`;
@@ -4077,10 +4079,19 @@ function walkNoteModal(id) {
   if (!w) { toast('산책 기록을 찾을 수 없습니다'); return; }
   const d = new Date(w.start);
   openModal(`
-    <div class="m-head"><div><h3>산책 메모</h3><div class="s">${fmtDate(d)} ${DOW[d.getDay()]} ${hhmm(d)} · ${esc(w.place || '산책')}</div></div>
+    <div class="m-head"><div><h3>산책 기록 수정</h3><div class="s">${fmtDate(d)} ${DOW[d.getDay()]} ${hhmm(d)} · ${esc(w.place || '산책')}${w.grp ? ' · 함께한 아이들 기록에도 같이 반영됩니다' : ''}</div></div>
       <button class="icon-btn x" data-act="close-modal">✕</button></div>
     <div class="m-body">
-      <div class="field"><label>누구를 만났나요</label>
+      <div class="grid2">
+        <div class="field"><label>날짜</label><input class="input" type="date" id="wnDate" value="${dkey(d)}" style="font-family:var(--mono)"></div>
+        <div class="field"><label>시작 시간</label><input class="input" type="time" id="wnTime" value="${hhmm(d)}" style="font-family:var(--mono)"></div>
+      </div>
+      <div class="grid2" style="margin-top:10px">
+        <div class="field"><label>시간 (분)</label><input class="input" type="number" id="wnMin" value="${w.durationMin || 0}" style="font-family:var(--mono)"></div>
+        <div class="field"><label>거리 (km)</label><input class="input" type="number" step="0.1" id="wnKm" value="${w.distanceKm || 0}" style="font-family:var(--mono)"></div>
+      </div>
+      <div class="field" style="margin-top:10px"><label>장소</label><input class="input" id="wnPlace" value="${esc(w.place || '')}" placeholder="예: 근린공원, 애견카페"></div>
+      <div class="field" style="margin-top:10px"><label>누구를 만났나요</label>
         <input class="input" id="wnMet" value="${esc(w.met || '')}" placeholder="예: 단골 골든이, 카페 사장님">
         <div class="chip-wrap" style="margin-top:8px">
           ${['혼자 산책', '단골 친구', '애견카페', '놀이터 친구', '처음 만난 아이'].map(t => `<button class="chip" data-act="wn-quick" data-v="${t}">${t}</button>`).join('')}
@@ -4090,13 +4101,15 @@ function walkNoteModal(id) {
         <input class="input" type="number" step="0.05" id="wnKg" value="${w.weightKg || ''}" style="font-family:var(--mono)" placeholder="${(S.weights || []).slice().sort((a, b) => (a.date < b.date ? 1 : -1))[0] ? (S.weights || []).slice().sort((a, b) => (a.date < b.date ? 1 : -1))[0].kg : ''}">
         <div class="tiny muted" style="margin-top:6px">${w.weightKg ? (w.weightSrc === 'carried' ? '현재 “이전 측정값 재사용”으로 기록되어 있습니다.' : '현재 “직접 측정”으로 기록되어 있습니다.') : '비워 두면 몸무게 없는 산책 기록으로 유지됩니다.'} 직접 측정한 새 값은 체중 기록에도 자동 추가됩니다.</div>
       </div>
+      ${window.WalkMulti ? window.WalkMulti.photoHtml('wn') : ''}
       <div class="field" style="margin-top:12px"><label>메모</label>
         <textarea class="input" id="wnNote" rows="4" style="height:auto;font-family:inherit;line-height:1.55;padding:10px" placeholder="산책 메모 입력">${esc(w.note || '')}</textarea>
       </div>
-      <div class="tiny muted" style="margin-top:8px">메모와 몸무게는 이 산책 기록에만 저장됩니다.</div>
+      <div class="tiny muted" style="margin-top:8px">${w.grp ? '날짜·시간·거리·장소·만난 친구·메모·사진은 함께한 아이들의 같은 산책 기록에도 반영됩니다. 몸무게는 이 아이 기록에만 저장됩니다.' : '수정한 내용은 이 산책 기록에 저장됩니다.'}</div>
     </div>
     <div class="m-foot"><button class="btn btn-line" data-act="walk-del" data-v="${w.id}">기록 삭제</button>
       <button class="btn btn-primary" style="flex:1" data-act="save-walk-note" data-v="${w.id}">저장</button></div>`, true);
+  if (window.WalkMulti) window.WalkMulti.set('wn', w.photos || []);
 }
 
 function actModal() {
@@ -4297,8 +4310,22 @@ document.addEventListener('click', (e) => {
     case 'save-walk-note': {
       const w = (S.walks || []).find(x => x.id === v);
       if (!w) { toast('산책 기록을 찾을 수 없습니다'); break; }
+      if ($('#wnDate')) {
+        const dd = $('#wnDate').value || dkey(new Date(w.start));
+        const tm = ($('#wnTime').value || hhmm(new Date(w.start))).split(':').map(Number);
+        const st2 = new Date(dparse(dd)); st2.setHours(tm[0] || 0, tm[1] || 0, 0, 0);
+        const mn = Math.max(0, Math.min(1440, Number($('#wnMin').value) || 0));
+        const kmv = Math.max(0, Math.min(500, Number($('#wnKm').value) || 0));
+        w.start = st2.toISOString(); w.durationMin = mn; w.end = new Date(st2.getTime() + mn * 60000).toISOString();
+        w.distanceKm = +kmv.toFixed(2); w.place = $('#wnPlace').value.trim();
+      }
       w.met = ($('#wnMet') ? $('#wnMet').value.trim() : '');
       w.note = ($('#wnNote') ? $('#wnNote').value.trim() : '');
+      if (window.WalkMulti) { const ph = window.WalkMulti.photos('wn'); if (ph.length) w.photos = ph; else delete w.photos; }
+      if (w.grp) {   /* 함께 걸은 아이들의 같은 산책 기록에도 공통 내용 반영 */
+        const lists = [S.walks || []]; Object.keys(S.store || {}).forEach(k => { if (S.store[k] && Array.isArray(S.store[k].walks)) lists.push(S.store[k].walks); });
+        lists.forEach(l => l.forEach(x => { if (x !== w && x.grp === w.grp) { ['start', 'end', 'durationMin', 'distanceKm', 'place', 'met', 'note'].forEach(f => { x[f] = w[f]; }); if (w.photos) x.photos = w.photos.slice(); else delete x.photos; } }));
+      }
       if (window.MOAPET_HEALTH) { const src = window.MOAPET_HEALTH.applyWalkWeight(w, ($('#wnKg') ? $('#wnKg').value : '').trim()); if (w.weightKg) toast('몸무게 ' + w.weightKg + 'kg' + (src === 'carried' ? ' (이전 값 재사용)' : ' (직접 측정)') + ' 반영'); }
       closeModal(); render(); toast('산책 기록이 저장되었습니다'); break;
     }

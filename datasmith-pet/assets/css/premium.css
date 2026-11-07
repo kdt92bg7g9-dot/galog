@@ -98,3 +98,10 @@ html .modal,html .modal.wide{max-height:calc(100dvh - 48px)!important;height:aut
 .wm-th.sm{width:44px;height:44px;margin-right:6px;border-radius:8px}
 .wm-phs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .wm-phs img{width:120px;height:120px;object-fit:cover;border-radius:10px;cursor:pointer;background:var(--bg-2,#eef1ee)}
+
+/* v2.34.64 산책 파티 하단 버튼: 2열로 정렬, 글자 줄바꿈 금지 / 사진 추가 버튼 가운데 정렬 */
+.m-foot.wp-foot{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:12px}
+.m-foot.wp-foot .btn{white-space:nowrap;word-break:keep-all;min-width:0;padding-left:8px;padding-right:8px;display:flex;align-items:center;justify-content:center;text-align:center}
+#modalIn .wm-ph + label.btn,#modalIn label.btn.btn-sm{display:inline-flex;align-items:center;justify-content:center;line-height:1.2;min-height:40px}
+#modalIn .wm-ph + label.btn{width:100%}
+#modalIn .empty{padding-bottom:28px}
