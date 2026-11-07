@@ -1,4 +1,5 @@
-/* DATASMITH Pet · 산책 친구 (공개 프로필 검색 · 친구 요청 · 쪽지)
+/* DATASMITH Pet · 파티 프로필 (산책 파티에서 쓰는 별명·반려동물 소개). 친구 검색·쪽지 화면은 v2.34.60 에서 제거됨(서버 데이터는 삭제하지 않음) */
+/* (이전 설명) 산책 친구 (공개 프로필 검색 · 친구 요청 · 쪽지)
    - 서버 함수는 sql/992-walk-friends.sql (선택 실행). 실행 전에는 "준비 중" 안내만 보이고 기존 기능은 그대로입니다.
    - 서버에는 본인이 직접 적은 별명·반려동물 이름·종류·크기·한 줄 소개만 올라갑니다(보호자 이름·이메일·위치 없음).
    - 산책 기록의 w.with 에는 친구의 별명·반려동물 이름만 저장됩니다(내 기록 안에서만 사용). */
@@ -27,25 +28,25 @@
 
   function load() {
     if (!signed()) { st.loaded = true; return Promise.resolve(); }
-    return Promise.all([rpc('walk_profile_get'), rpc('walk_friends')]).then(function (r) {
-      st.profile = r[0] || null; st.friends = r[1] || []; st.loaded = true; st.off = false;
+    return rpc('walk_profile_get').then(function (r) {
+      st.profile = r || null; st.friends = []; st.loaded = true; st.off = false;
     }).catch(function (e) { msg(e); st.loaded = true; });
   }
 
   function sheet() {
     if (!signed()) return '<div class="m-body"><div class="empty"><p>산책 친구는 로그인 후 사용할 수 있습니다.</p></div></div>';
     if (!st.loaded) return '<div class="m-body"><div class="empty"><p>불러오는 중…</p></div></div>';
-    if (st.off) return '<div class="m-body"><div class="empty"><p>산책 친구 기능은 곧 열립니다.<br>그 전에는 산책 기록의 「누구를 만났나요」에 직접 적어 두세요.</p></div></div>';
+    if (st.off) return '<div class="m-body"><div class="empty"><p>산책 파티 기능은 곧 열립니다.</p></div></div>';
     var p = st.profile, fr = st.friends;
     var recv = fr.filter(function (f) { return f.state === 'received'; });
     var sent = fr.filter(function (f) { return f.state === 'sent'; });
     var fri = fr.filter(function (f) { return f.state === 'friend'; });
     var blk = fr.filter(function (f) { return f.state === 'blocked'; });
     var h = '<div class="m-body">';
-    h += '<div class="alert" style="margin:0 0 12px"><span class="ai">i</span><div>이름·이메일·위치 등 보호자 정보는 공개되지 않습니다. 아래에 직접 적은 별명과 반려동물 정보만 보이고, 켜기·끄기·삭제는 언제든 가능합니다.</div></div>';
-    h += '<div class="sec-head"><h2>내 산책 친구 프로필</h2><span class="rule"></span></div>';
+    h += '<div class="alert" style="margin:0 0 12px"><span class="ai">i</span><div>이름·이메일·위치 등 보호자 정보는 공개되지 않습니다. 파티에는 아래에 직접 적은 별명과 반려동물 정보만 보이며, 프로필은 언제든 삭제할 수 있습니다.</div></div>';
+    h += '<div class="sec-head"><h2>내 파티 프로필</h2><span class="rule"></span></div>';
     if (!p) {
-      h += '<p class="tiny muted" style="margin-bottom:8px">프로필을 만들면 다른 이용자가 별명으로 나를 찾을 수 있습니다(기본은 검색 노출 ON, 아래에서 끌 수 있어요).</p>';
+      h += '<p class="tiny muted" style="margin-bottom:8px">프로필을 만들면 산책 파티를 만들거나 가입할 수 있습니다.</p>';
     }
     var mine = (window.S && Array.isArray(S.pets) ? S.pets : []).filter(function (x) { return x && x.id; });
     if (mine.length) h += '<div class="field" style="margin:0 0 10px"><label>내 반려동물에서 불러오기 <span style="font-weight:400;color:var(--ink-3);font-size:11px">— 눌러서 아래 칸을 채웁니다</span></label><div class="wf-tags">' + mine.map(function (x) { return '<button type="button" class="wf-tag" data-wf="fillpet" data-id="' + esc(x.id) + '">+ ' + esc(x.name || '이름 없음') + '</button>'; }).join('') + '</div></div>';
@@ -56,11 +57,10 @@
       '<div class="field"><label>크기 (선택)</label><select class="input" id="wfSize">' +
       ['', '소형', '중형', '대형'].map(function (o) { return '<option value="' + o + '"' + ((p && p.size || '') === o ? ' selected' : '') + '>' + (o || '선택 안 함') + '</option>'; }).join('') + '</select></div></div>';
     h += '<div class="field" style="margin-top:8px"><label>한 줄 소개 (선택, 80자)</label><input class="input" id="wfBio" maxlength="80" value="' + esc(p && p.bio || '') + '" placeholder="예: 저녁 7시 천변 산책, 순한 아이들 환영"></div>';
-    h += '<label class="tiny" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="wfListed"' + (!p || p.listed ? ' checked' : '') + '> 다른 이용자가 검색할 수 있게 공개</label>';
     h += '<div class="row" style="gap:8px;margin-top:10px"><button class="btn btn-primary btn-sm" data-wf="save">' + (p ? '프로필 저장' : '프로필 만들기') + '</button>' +
       (p ? '<button class="btn btn-line btn-sm" data-wf="del-profile">프로필 삭제</button>' : '') + '</div>';
 
-    if (p) {
+    if (p && false) {
       h += '<div class="sec-head" style="margin-top:20px"><h2>친구 찾기</h2><span class="rule"></span></div>' +
         '<div class="row" style="gap:8px"><input class="input" id="wfQ" style="flex:1" placeholder="별명 2자 이상" value="' + esc(st.q) + '"><button class="btn btn-line btn-sm" data-wf="search">검색</button></div>';
       if (st.results) {
@@ -87,7 +87,7 @@
   }
 
   function open() {
-    var draw = function () { openModal('<div class="m-head"><div><h3>산책 친구</h3><div class="s">공개 프로필로 만나는 이웃 반려동물</div></div><button class="icon-btn x" data-act="close-modal">✕</button></div>' + sheet(), true); };
+    var draw = function () { openModal('<div class="m-head"><div><h3>파티 프로필</h3><div class="s">산책 파티에서 보이는 내 소개</div></div><button class="icon-btn x" data-act="close-modal">✕</button></div>' + sheet(), true); };
     stopPoll(); st.chat = null; draw();
     load().then(draw);
   }
@@ -172,9 +172,9 @@
     if (a === 'unblock') e.preventDefault();
     if (a === 'open') { open(); }
     else if (a === 'save') {
-      act('walk_profile_save', { _handle: ($('#wfHandle').value || '').trim(), _pet_name: ($('#wfPet').value || '').trim(), _species: $('#wfSp').value, _size: $('#wfSize').value, _bio: $('#wfBio').value, _listed: $('#wfListed').checked }, '프로필을 저장했습니다');
+      act('walk_profile_save', { _handle: ($('#wfHandle').value || '').trim(), _pet_name: ($('#wfPet').value || '').trim(), _species: $('#wfSp').value, _size: $('#wfSize').value, _bio: $('#wfBio').value, _listed: false }, '프로필을 저장했습니다', function () { return load().then(function () { open(); try { window.dispatchEvent(new Event('wf:profile')); } catch (e) {} }); });
     }
-    else if (a === 'del-profile') { if (window.confirm('프로필을 삭제할까요? 친구 목록과 쪽지도 함께 삭제됩니다.')) act('walk_profile_delete', {}, '프로필을 삭제했습니다'); }
+    else if (a === 'del-profile') { if (window.confirm('프로필을 삭제할까요? 친구 목록과 쪽지도 함께 삭제됩니다.')) act('walk_profile_delete', {}, '프로필을 삭제했습니다', function () { return load().then(function () { open(); try { window.dispatchEvent(new Event('wf:profile')); } catch (e) {} }); }); }
     else if (a === 'search') {
       var q = ($('#wfQ').value || '').trim(); st.q = q;
       if (q.length < 2) { toast('별명을 2자 이상 입력해 주세요'); return; }

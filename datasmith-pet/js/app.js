@@ -3572,7 +3572,7 @@ function viewActivity() {
     <div><div class="eyebrow">Activity · ${walks.length} walks · ${acts.length} outings</div>
       <h1>밖에서의 하루도<br>기록으로 남습니다.</h1>
       <p class="ph-sub">산책은 실시간으로, 병원·미용·놀이터는 외부 활동으로 남겨 두세요.</p></div>
-    <div class="ph-right"><button class="btn btn-line" data-wf="open">산책 친구</button><button class="btn btn-line" data-act="add-act">＋ 외부 활동</button><button class="btn btn-primary" data-act="add-walk">＋ 산책 기록</button></div>
+    <div class="ph-right"><button class="btn btn-line" data-act="add-act">＋ 외부 활동</button><button class="btn btn-primary" data-act="add-walk">＋ 산책 기록</button></div>
   </div>
 
   <div class="tabs">
@@ -3585,7 +3585,7 @@ function viewActivity() {
       <div>
         <div class="eyebrow">${active ? '산책 중' : '산책 타이머'}</div>
         <div class="clock" style="margin-top:6px"><span id="walkClock">${active ? elapsedStr(active) : '00:00:00'}</span>
-          <small>${active ? '시작 ' + hhmm(new Date(active)) + ' · 종료를 누르면 기록됩니다' : '시작을 누르면 시간과 거리를 자동 계산합니다'}</small>${active && window.WalkGps ? window.WalkGps.liveHtml() : ''}</div>
+          <small>${active ? '시작 ' + hhmm(new Date(active)) + ' · 종료를 누르면 기록됩니다' : '시작을 누르면 시간과 거리를 자동 계산합니다'}</small>${active && window.WalkGps ? window.WalkGps.liveHtml() : ''}${active && window.WalkMulti ? window.WalkMulti.liveHtml() : ''}</div>
       </div>
       <div style="margin-left:auto;display:flex;gap:8px">
         ${active
@@ -3611,6 +3611,7 @@ function viewActivity() {
           <div style="flex:1;min-width:0">
             <div style="font-size:13.5px;font-weight:600;letter-spacing:-.02em">${esc(w.place || '산책')} ${w.met ? `<span class="tag n" style="margin-left:4px">${esc(w.met)}</span>` : ''}${window.WalkFriends ? window.WalkFriends.tags(w) : ''} ${w.distanceKm >= 2.5 ? '<span class="tag g" style="margin-left:4px">장거리</span>' : ''}</div>
             <div class="tiny" style="color:var(--ink-3);margin-top:2px">${fmtDate(d)} ${DOW[d.getDay()]} · ${hhmm(d)} · ${esc(w.by || '나')}${w.note ? ' · ' + esc(w.note) : ''}</div>
+            ${w.photos && w.photos.length && window.WalkMulti ? `<div style="margin-top:6px">${window.WalkMulti.thumbs(w)}</div>` : ''}
           </div>
           <div style="text-align:right">
             <div class="mono" style="font-size:13px;font-weight:600">${w.distanceKm || 0}km</div>
@@ -4058,7 +4059,8 @@ function walkModal() {
       <div class="field" style="margin-top:10px"><label>누구를 만났나요 <span style="font-weight:400;color:var(--ink-3);font-size:11px">— 선택</span></label>
         <input class="input" id="wkMet" placeholder="예: 단골 골든이, 카페 사장님">
       </div>
-      <div id="wfPick"></div>
+      ${window.WalkMulti ? window.WalkMulti.petsHtml() : ''}
+      ${window.WalkMulti ? window.WalkMulti.photoHtml('walk') : ''}
       <div id="wpShare"></div>
       <div class="field" style="margin-top:10px"><label>메모</label>
         <textarea class="input" id="wkNote" rows="3" style="height:auto;font-family:inherit;line-height:1.5;padding:10px" placeholder="예: 애견카페 갔다가 소형견 3마리와 인사. 배변 1회, 물 잘 마심."></textarea>
@@ -4066,7 +4068,7 @@ function walkModal() {
     </div>
     <div class="m-foot"><button class="btn btn-line" data-act="close-modal">취소</button>
       <button class="btn btn-primary" style="flex:1" data-act="save-walk">저장</button></div>`);
-  if (window.WalkFriends) window.WalkFriends.mountPicker();
+  if (window.WalkMulti) window.WalkMulti.reset('walk');
   if (window.WalkParty) window.WalkParty.mountShare();
 }
 
@@ -4368,9 +4370,11 @@ document.addEventListener('click', (e) => {
       const min = Number($('#wkMin').value) || 0;
       S.walks = S.walks || [];
       const wrec = { id: uid(), start: st.toISOString(), end: new Date(st.getTime() + min * 60000).toISOString(), durationMin: min, distanceKm: Number($('#wkKm').value) || 0, place: $('#wkPlace').value.trim(), intensity: '보통', met: ($('#wkMet') ? $('#wkMet').value.trim() : ''), note: $('#wkNote').value.trim(), by: '나' };
-      if (window.WalkFriends) { const wf = window.WalkFriends.picked(); if (wf.length) wrec.with = wf; window.WalkFriends.applyOwn(wrec); }
+      const wmIds = window.WalkMulti ? window.WalkMulti.selected() : [S.activePetId];
+      if (!wmIds.length) { toast('함께 산책한 반려동물을 1마리 이상 선택해 주세요'); break; }
+      if (window.WalkMulti) { const ph = window.WalkMulti.photos('walk'); if (ph.length) wrec.photos = ph; }
       if (window.MOAPET_HEALTH) window.MOAPET_HEALTH.applyWalkWeight(wrec, ($('#wkWeight') ? $('#wkWeight').value : '').trim());
-      S.walks.push(wrec);
+      if (window.WalkMulti) window.WalkMulti.place(wrec, wmIds); else S.walks.push(wrec);
       if (window.WalkParty) window.WalkParty.shareWalk(wrec);
       closeModal(); render(); toast('산책 기록이 저장되었습니다');
       break;
@@ -4378,6 +4382,8 @@ document.addEventListener('click', (e) => {
     case 'walk-start': {
       const go = (useGps) => {
         S.walkActive = { start: new Date().toISOString() };
+        const pw = window.__partyWalk; window.__partyWalk = null;
+        if (pw) { S.walkActive.party = { id: pw.id, title: pw.title }; if (pw.petIds && pw.petIds.length) S.walkActive.petIds = pw.petIds; }
         if (useGps && window.WalkGps) window.WalkGps.start();
         closeSheet(); S.route = 'activity'; actTab = 'walk'; render(); toast(useGps ? '산책을 시작합니다 · 위치 기록 중' : '산책을 시작합니다');
       };
@@ -4392,11 +4398,13 @@ document.addEventListener('click', (e) => {
       const useG = !!(g && g.km >= 0.05);
       if (useG) km = g.km;
       S.walks = S.walks || [];
-      S.walks.push({ id: uid(), start: S.walkActive.start, end: new Date().toISOString(), durationMin: min, distanceKm: km, place: '실시간 산책', intensity: '보통', note: '', by: '나', gps: useG || undefined });
-      const rec = S.walks[S.walks.length - 1];
+      const rec = { id: uid(), start: S.walkActive.start, end: new Date().toISOString(), durationMin: min, distanceKm: km, place: S.walkActive.party ? ('파티 산책 · ' + S.walkActive.party.title) : '실시간 산책', intensity: '보통', note: '', by: '나', gps: useG || undefined };
+      const pw = S.walkActive.party, ids = (S.walkActive.petIds && S.walkActive.petIds.length) ? S.walkActive.petIds : [S.activePetId];
+      if (window.WalkMulti) window.WalkMulti.place(rec, ids); else S.walks.push(rec);
       if (useG) window.WalkGps.saveRoute(rec.id, g.pts);
+      if (pw && window.WalkParty) window.WalkParty.shareWalk(rec, pw.id);
       S.walkActive = null; render(); toast(`${min}분 · ${km}km 기록 완료${useG ? ' (위치 기준)' : ''}`);
-      setTimeout(() => { if (window.MOAPET_HEALTH) window.MOAPET_HEALTH.walkEndModal(rec.id); else walkNoteModal(rec.id); }, 260);
+      if ((S.walks || []).some(x => x.id === rec.id)) setTimeout(() => { if (window.MOAPET_HEALTH) window.MOAPET_HEALTH.walkEndModal(rec.id); else walkNoteModal(rec.id); }, 260);
       break;
     }
     case 'save-act': {
