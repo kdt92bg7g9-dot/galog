@@ -980,6 +980,39 @@ function viewScan() {
   </div>`;
 }
 
+/* 가수분해 원료 안내 — 알러지 일치 성분 중 「가수분해」 표기가 있으면 단백질별로 설명합니다 */
+function hydroCard(res) {
+  const m = new Map();
+  (res.hits || []).forEach(h => {
+    if (!h.hydro) return;
+    const k = (h.key || h.label) + '|' + h.kind;
+    const cur = m.get(k);
+    if (!cur || h.pct > cur.pct) m.set(k, h);
+  });
+  if (!m.size) return '';
+  const rows = [...m.values()].sort((a, b) => b.pct - a.pct).map(h => {
+    const lv = hydroLevel(h.kind);
+    const raw = Math.min(98, Math.round(h.pct / (h.formF || 1)));
+    const note = (typeof HYDRO_NOTES !== 'undefined' && HYDRO_NOTES[h.key]) || `${h.label} 단백질을 잘게 쪼갠 원료입니다.`;
+    return `<div style="padding:12px 0;border-top:1px solid var(--line)">
+      <div class="row" style="justify-content:space-between;gap:8px;align-items:center">
+        <div style="font-size:13px;font-weight:600">가수분해 ${esc(h.label)} <span class="tiny muted">· ${esc(h.raw)}</span></div>
+        <span class="tag a" style="font-size:10px;white-space:nowrap">${lv.label}</span>
+      </div>
+      <div class="tiny" style="margin-top:6px;line-height:1.65;color:var(--ink-2)">
+        <b>알러지 가능성</b> — 가수분해 전 형태라면 약 ${raw}%로 계산되지만, 가수분해로 낮아져 약 <b>${h.pct}%</b>로 반영했습니다.<br>
+        <b>위험도</b> — ${esc(lv.text)}<br>
+        <b>이 원료는</b> — ${esc(note)}
+      </div></div>`;
+  }).join('');
+  return `<div style="padding:0 22px 14px">
+    <div class="eyebrow" style="margin-bottom:6px">가수분해 원료 안내</div>
+    <div class="tiny" style="line-height:1.7;color:var(--ink-2)">가수분해 원료는 단백질을 효소 등으로 아주 잘게 쪼갠 것(보통 1만 달톤 이하)이라 면역계가 알러지 원인으로 알아보기 어려워 <b>반응 가능성이 낮아집니다.</b> 다만 분해 정도가 제품마다 달라 <b>완전히 차단되지는 않고</b>, 매우 민감한 아이는 반응할 수 있습니다. 또 삼투압이 높아져 <b>일시적인 구토·설사</b>가 생길 수 있고, 같은 사료의 다른 원료(탄수화물·첨가물)가 원인일 수도 있어 전체 성분표를 함께 확인해야 합니다.</div>
+    ${rows}
+    <div class="tiny muted" style="margin-top:6px">참고용 안내이며 수의사의 진단·처방을 대체하지 않습니다.</div>
+  </div>`;
+}
+
 function scanResultHTML(res, text) {
   const lv = res.lv;
   const hitN = res.hits.length;
@@ -1038,6 +1071,7 @@ function scanResultHTML(res, text) {
       </div>
     </div>
 
+    ${hydroCard(res)}
     ${res.hits.length ? `
     <div style="padding:0 22px 18px">
       <div class="eyebrow" style="margin-bottom:4px">일치 성분 ${groups.length}개</div>
@@ -1049,6 +1083,7 @@ function scanResultHTML(res, text) {
               <div class="what">${esc(g.label)}
                 ${g.kind === 'cross' ? `<span class="tag a" style="margin-left:4px;font-size:9.5px">교차 반응</span>` : ''}
                 ${g.maxPct >= 70 ? `<span class="tag r" style="margin-left:4px;font-size:9.5px">회피</span>` : ''}
+                ${g.hydro ? `<span class="tag g" style="margin-left:4px;font-size:9.5px">가수분해</span>` : ''}
                 ${g.count > 1 ? `<span class="mono" style="margin-left:6px;font-size:10px;color:var(--ink-3);font-weight:400">${g.count}회 표기</span>` : ''}
               </div>
               <div class="why">

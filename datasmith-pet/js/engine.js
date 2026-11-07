@@ -93,7 +93,7 @@ function analyzeIngredients(text) {
     const hit = {
       num: hits.length + 1, key: found.key, raw: tk.raw, label: found.a.label === found.name ? found.a.label : found.a.label,
       petLabel: found.name, pct: Math.round(p * 100), kind: found.kind,
-      formNote, strength: found.strength, crossF: found.crossF, sens: Math.round(sens * 100)
+      formNote, formF, hydro: /가수분해|hydrolyz/i.test(tk.raw), strength: found.strength, crossF: found.crossF, sens: Math.round(sens * 100)
     };
     hits.push(hit);
     return { ...tk, hit };

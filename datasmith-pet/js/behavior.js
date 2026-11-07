@@ -55,14 +55,15 @@
     (S.logs || []).forEach(function (l) {
       var t = new Date(l.ts).getTime(); if (!isFinite(t)) return;
       var text = (l.ingredients || '') + ',' + (l.name || '');
-      var keys = {};
+      var keys = {}, plain = {};
       try {
         tokenize(text).forEach(function (tk) {
-          var n = norm(tk.raw);
-          for (var k in ALLERGENS) { if (bestMatch(n, ALLERGENS[k].keys)) keys[k] = true; }
+          var n = norm(tk.raw), hy = /가수분해|hydrolyz/i.test(tk.raw);
+          for (var k in ALLERGENS) { if (bestMatch(n, ALLERGENS[k].keys)) { keys[k] = true; if (!hy) plain[k] = true; } }
         });
       } catch (e) {}
-      out.push({ t: t, name: l.name || l.type || '급여', keys: Object.keys(keys) });
+      var hydro = {}; Object.keys(keys).forEach(function (k) { if (!plain[k]) hydro[k] = true; });
+      out.push({ t: t, name: l.name || l.type || '급여', keys: Object.keys(keys), hydro: hydro });
     });
     out.sort(function (a, b) { return a.t - b.t; });
     cache = { sig: sig, foods: out };
@@ -95,13 +96,16 @@
     foods().forEach(function (f) {
       var h = (t - f.t) / 36e5, w = tw(h); if (w <= 0) return;
       f.keys.forEach(function (k) {
-        if (!cand[k] || w > cand[k].w) cand[k] = { k: k, w: w, food: f.name, h: h };
+        var hy = !!(f.hydro && f.hydro[k]);
+        /* 가수분해 원료만 먹은 경우는 반응 가능성을 낮춰 계산(0은 아님) */
+        var ww = hy ? w * 0.6 : w;
+        if (!cand[k] || ww > cand[k].w) cand[k] = { k: k, w: ww, food: f.name, h: h, hydro: hy };
       });
     });
     var out = Object.keys(cand).map(function (k) {
       var c = cand[k], pr = priorOf(k, owned), E = (L.by[k] && L.by[k].E) || 0;
       var s = 1 - (1 - pr.p * c.w) * (1 - E * Math.min(1, c.w + 0.25));
-      return { key: k, label: ALLERGENS[k].label, pct: Math.round(Math.min(0.92, s) * 100), food: c.food, h: c.h, why: pr.why, lift: L.by[k] };
+      return { key: k, label: ALLERGENS[k].label, pct: Math.round(Math.min(0.92, s) * 100), food: c.food, h: c.h, hydro: c.hydro, why: pr.why + (c.hydro ? ' · 가수분해 원료라 가능성이 낮아지지만 0은 아님' : ''), lift: L.by[k] };
     }).sort(function (a, b) { return b.pct - a.pct; });
     return out;
   }
