@@ -6,19 +6,36 @@
 import { useState } from 'react';
 import type { Asset } from '@/lib/types';
 import { upsertAsset } from '@/lib/storage';
-import { latestEntry } from '@/lib/amountHistory';
+import { isValidDateKey, latestEntry, todayKey, withEntry } from '@/lib/amountHistory';
 import AmountHistoryEditor from '@/components/AmountHistoryEditor';
 import { formatKrw } from '@/lib/format';
 
 export function usesAmountHistory(asset: Asset): boolean {
   if (asset.category === 'cash' || asset.category === 'investment') return true;
-  return (asset.category === 'fixedcost' || asset.category === 'subscription') && asset.amountVariability === 'variable';
+  // 고정비는 모두 카드가 보입니다. 매월 변동이 아니면 「매월 변동으로 바꾸기」 안내가 먼저 나옵니다.
+  return asset.category === 'fixedcost' || asset.category === 'subscription';
 }
 
 export default function AmountHistoryPanel({ asset, onSaved }: { asset: Asset; onSaved: (a: Asset) => void }) {
   const [error, setError] = useState('');
   const isValueAsset = asset.category === 'cash' || asset.category === 'investment';
   const last = latestEntry(asset);
+
+  const isFixed = asset.category === 'fixedcost' || asset.category === 'subscription';
+  const notVariable = isFixed && asset.amountVariability !== 'variable';
+  const [confirming, setConfirming] = useState(false);
+
+  /** 매월 동일 → 매월 변동. 지금 금액이 있으면 그 값을 첫 내역으로 남깁니다(없는 값은 지어내지 않음). */
+  function convert() {
+    const price = Number(asset.purchasePrice ?? 0);
+    const date = isValidDateKey(asset.purchaseDate) && !asset.purchaseDateUnknown && (asset.purchaseDate as string) <= todayKey() ? (asset.purchaseDate as string) : todayKey();
+    const seed = asset.billingCycle === 'monthly' || !asset.billingCycle ? withEntry(undefined, date, price) : null;
+    const updated: Asset = { ...asset, amountVariability: 'variable', amountHistory: seed ?? {}, updatedAt: new Date().toISOString() };
+    const res = upsertAsset(updated);
+    if (!res.saved) { setError('저장하지 못했습니다. 잠시 후 다시 시도하십시오.'); return; }
+    setError(''); setConfirming(false);
+    onSaved(res.assets.find((a) => a.id === asset.id) ?? updated);
+  }
 
   function change(next: Record<string, number>) {
     let updated: Asset = { ...asset, amountHistory: next, updatedAt: new Date().toISOString() };
@@ -30,6 +47,40 @@ export default function AmountHistoryPanel({ asset, onSaved }: { asset: Asset; o
     if (!res.saved) { setError('저장하지 못했습니다. 잠시 후 다시 시도하십시오.'); return; }
     setError('');
     onSaved(res.assets.find((a) => a.id === asset.id) ?? updated);
+  }
+
+  if (notVariable) {
+    const yearly = asset.amountVariability === 'yearly';
+    const hasContract = Number(asset.contractMonths ?? 0) > 0;
+    return (
+      <section className="card card-pad">
+        <h3 className="h-sec">월 납부액 내역</h3>
+        <p className="sub-2 mb-2 mt-1">
+          {yearly
+            ? '이 항목은 「매년 변동」 방식입니다. 해마다 낸 금액은 자산 수정 화면의 연도별 금액에 적습니다.'
+            : '이 항목은 「매월 동일」 방식이라 금액이 항상 같습니다. 관리비·전기료처럼 매달 달라지는 비용이라면 「매월 변동」으로 바꾸고, 낸 금액을 날짜별로 쌓아 가세요.'}
+        </p>
+        {!yearly && !hasContract ? (
+          confirming ? (
+            <div className="space-y-2 rounded-[10px] bg-slate-50 p-2.5">
+              <p className="text-[12px] leading-5 text-slate-700">
+                매월 변동으로 바꿉니다. 지금 금액({formatKrw(asset.purchasePrice)})이 첫 내역으로 남고, 이후 가장 최근 금액이 월 고정비가 됩니다.
+              </p>
+              <div className="flex gap-2">
+                <button type="button" onClick={convert} className="min-h-[44px] flex-1 rounded-[8px] bg-[#17324F] px-3 text-[13px] font-bold text-white">바꾸기</button>
+                <button type="button" onClick={() => setConfirming(false)} className="min-h-[44px] flex-1 rounded-[8px] border border-slate-300 px-3 text-[13px] font-bold text-slate-600">취소</button>
+              </div>
+            </div>
+          ) : (
+            <button type="button" onClick={() => setConfirming(true)} className="min-h-[44px] w-full rounded-[8px] border border-[#17324F] px-3 text-[13px] font-bold text-[#17324F]">
+              매월 변동으로 바꾸고 내역 쌓기
+            </button>
+          )
+        ) : null}
+        {hasContract && !yearly ? <p className="sub-2">약정 기간이 있는 항목은 금액이 정해져 있어 바꾸지 않습니다.</p> : null}
+        {error ? <p className="mt-2 text-[12px] font-bold text-red-600" role="alert">{error}</p> : null}
+      </section>
+    );
   }
 
   return (
