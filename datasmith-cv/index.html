@@ -2565,6 +2565,7 @@ async function savePdfMobile() {
   note.style.cssText = "position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:2147483000;background:#101917;color:#fff;padding:12px 18px;border-radius:12px;font:600 13px system-ui,sans-serif;max-width:86vw;text-align:center";
   note.textContent = "PDF를 만드는 중입니다…";
   document.body.appendChild(note);
+  let h2cFix = null;
   try {
     await loadScriptOnce("https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js");
     await loadScriptOnce("https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js");
@@ -2603,12 +2604,18 @@ async function savePdfMobile() {
         } catch (e) {}
       }
     };
+    /* 글자가 상자 아래로 밀려 그려지던 문제: 전역 CSS(img{display:block})가 html2canvas 의 글꼴 측정용 1px 이미지까지 바꿔
+       글자 기준선이 틀어졌습니다. 측정용 이미지(body > div > img 1x1)만 원래대로 돌려 캡처하는 동안에만 적용합니다. */
+    h2cFix = document.createElement("style");
+    h2cFix.textContent = 'body > div > img[width="1"][height="1"]{display:inline !important}';
+    document.head.appendChild(h2cFix);
     const probe = await window.html2canvas(el, Object.assign({ scale: 0.4 }, shotOpts));
     const MAXPX = 12000000;
     const area1 = (probe.width / 0.4) * (probe.height / 0.4);
     const scale = Math.max(0.9, Math.min(2, Math.sqrt(MAXPX / area1)));
     probe.width = probe.height = 1;
     const canvas = await window.html2canvas(el, Object.assign({ scale: scale }, shotOpts));
+    try { h2cFix.remove(); h2cFix = null; } catch (e) {}
     const { jsPDF } = window.jspdf;
     const pdf = new jsPDF({ unit: "mm", format: "a4", compress: true });
     /* 한 쪽 = 테두리(바깥 6mm) 안의 네모 칸. 쪽마다 같은 크기의 테두리를 그리고, 1쪽은 머리글+요약만, 2쪽부터 섹션이 시작합니다. */
@@ -2657,6 +2664,7 @@ async function savePdfMobile() {
     setTimeout(() => { try { window.open(url, "_blank"); } catch (e) {} }, 400);
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   } catch (e) {
+    try { if (h2cFix) h2cFix.remove(); } catch (e2) {}
     note.remove();
     alert("PDF를 만들지 못했습니다. 네트워크를 확인한 뒤 다시 시도해 주세요.");
   }

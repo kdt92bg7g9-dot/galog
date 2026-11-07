@@ -1,4 +1,5 @@
 'use client';
+import DateField from '@/components/DateField';
 import {useSessionDraft} from '@/lib/sessionDraft';
 import {currentScope} from '@/lib/storage';
 
@@ -411,13 +412,7 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
           </Field>
           {profile.showWarranty ? (
             <Field label="보증 종료일">
-              <input
-                aria-label="보증 종료일"
-                type="date"
-                value={form.warrantyEndDate}
-                onChange={(e) => set('warrantyEndDate', e.target.value)}
-                className="w-full"
-              />
+              <DateField ariaLabel="보증 종료일" value={form.warrantyEndDate} onChange={(e) => set('warrantyEndDate', e.target.value)} />
               <span className="sub-2">입력하면 홈에 보증 종료 30일 전부터 표시됩니다.</span>
             </Field>
           ) : null}
@@ -514,13 +509,7 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
         </Field>
 
         <Field label={profile.dateLabel}>
-          <input
-            type="date"
-            value={form.purchaseDate}
-            disabled={form.purchaseDateUnknown}
-            onChange={(e) => set('purchaseDate', e.target.value)}
-            className={'w-full rounded-[9px] border border-slate-300 px-3 py-2.5 text-[15px] outline-none focus:border-blue-500 ' + (form.purchaseDateUnknown ? 'bg-slate-100 text-slate-400' : '')}
-          />
+          <DateField ariaLabel={profile.dateLabel} value={form.purchaseDate} disabled={form.purchaseDateUnknown} onChange={(e) => set('purchaseDate', e.target.value)} />
           <label className="mt-1.5 flex min-h-[44px] items-start gap-2 text-[13px] leading-5 text-slate-700">
             <input
               type="checkbox"
@@ -541,9 +530,7 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
 
         {profile.showUseStart ? (
           <Field label="사용 시작일 · 선택">
-            <input aria-label="사용 시작일" type="date" value={form.useStartDate}
-              onChange={(e) => set('useStartDate', e.target.value)}
-              className="w-full" />
+            <DateField ariaLabel="사용 시작일" value={form.useStartDate} onChange={(e) => set('useStartDate', e.target.value)} />
             <span className="sub-2">실제로 사용하기 시작한 날짜입니다. 모르면 비워 두십시오.</span>
           </Field>
         ) : null}

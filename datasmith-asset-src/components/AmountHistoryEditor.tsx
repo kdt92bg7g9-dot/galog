@@ -2,6 +2,7 @@
 
 // 금액 내역(날짜별 누적) 입력·목록 — 변동형 고정비(월 납부액)와 현금·투자자산(잔액)에서 같이 씁니다.
 // 값을 부모가 보관하고(onChange), 저장은 부모가 합니다. 같은 날짜에 다시 넣으면 그 날짜 값을 덮어씁니다.
+import DateField from '@/components/DateField';
 import { useState } from 'react';
 import MoneyInput from '@/components/MoneyInput';
 import { formatKrw } from '@/lib/format';
@@ -51,13 +52,12 @@ export default function AmountHistoryEditor({
         <div className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] gap-2">
           <label className="block min-w-0">
             <span className="lbl">날짜</span>
-            <input
-              type="date"
+            <DateField
+              ariaLabel="날짜"
               value={date}
               max={todayKey()}
               disabled={disabled}
               onChange={(e) => { setDate(e.target.value); setMsg(''); }}
-              className="w-full min-w-0"
             />
           </label>
           <label className="block min-w-0">

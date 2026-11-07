@@ -14,8 +14,9 @@ import AmountHistoryPanel, { usesAmountHistory } from '@/components/AmountHistor
 
 const GONE = new Set(['sold', 'gifted', 'traded_in', 'returned', 'donated', 'disposed', 'lost']);
 
-export default function LoadExistingPanel() {
+export default function LoadExistingPanel({ onOpenChange }: { onOpenChange?: (open: boolean) => void } = {}) {
   const [open, setOpen] = useState(false);
+  useEffect(() => { onOpenChange?.(open); }, [open, onOpenChange]);
   const [items, setItems] = useState<Asset[]>([]);
   const [q, setQ] = useState('');
   const [sel, setSel] = useState<Asset | null>(null);
