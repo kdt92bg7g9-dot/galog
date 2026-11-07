@@ -32,6 +32,7 @@ import {
   saveWorkspace,
   saveXp,
 } from './storage';
+import { loadLocalComments, saveLocalComments, type Comment } from './comments';
 import { deleteEvidence, listAllEvidence, deleteEvidenceForDisposal, listEvidence, saveEvidence } from './photos';
 
 export const BACKUP_APP = 'assetly';
@@ -54,6 +55,7 @@ export type BackupPayload = {
     evidence: BackupPhoto[];
     market?: import('./types').MarketSample[];
     templates?: import('./storage').ListingTemplate[];
+    comments?: Record<string, Comment[]>;
   };
 };
 
@@ -92,6 +94,15 @@ export function parseBackup(text: string): { ok: true; payload: BackupPayload } 
   if(d.evidence!==undefined&&!Array.isArray(d.evidence))return {ok:false,error:'사진 목록 형식이 올바르지 않습니다.'};
   const photoIds=new Set<string>();
   for(const e of d.evidence??[]){if(!e||!validateRecord('photos',e.meta)||!safePhotoDataUrl(e.dataUrl)||photoIds.has(e.meta.id))return {ok:false,error:'사진 파일이 손상되었거나 지원하지 않는 형식입니다. 복원하지 않았습니다.'};photoIds.add(e.meta.id);}
+  const comments: Record<string, Comment[]> = {};
+  if (d.comments && typeof d.comments === 'object' && !Array.isArray(d.comments)) {
+    let total = 0;
+    for (const [rid, rows] of Object.entries(d.comments)) {
+      if (rid.length > 100 || !Array.isArray(rows)) continue;
+      const ok = rows.filter((r): r is Comment => Boolean(r) && typeof (r as Comment).id === 'string' && typeof (r as Comment).body === 'string' && typeof (r as Comment).createdAt === 'string').slice(0, 200);
+      if (ok.length && total + ok.length <= 5000) { comments[rid] = ok; total += ok.length; }
+    }
+  }
   const payload: BackupPayload = {
     app: BACKUP_APP,
     schema: obj.schema,
@@ -112,6 +123,7 @@ export function parseBackup(text: string): { ok: true; payload: BackupPayload } 
       evidence: Array.isArray(d.evidence) ? d.evidence : [],
       market: Array.isArray(d.market) ? d.market : [],
       templates: Array.isArray(d.templates) ? d.templates : [],
+      comments,
     },
   };
   return { ok: true, payload };
@@ -164,6 +176,12 @@ export async function collectBackup(): Promise<BackupPayload> {
     }
   }
 
+  const comments: Record<string, Comment[]> = {};
+  for (const id of [...assets.map((a) => a.id), ...disposals.map((x) => x.id), ...transactions.map((t) => t.id)]) {
+    const list = loadLocalComments(id);
+    if (list.length) comments[id] = list;
+  }
+
   return {
     app: BACKUP_APP,
     schema: BACKUP_SCHEMA,
@@ -174,7 +192,7 @@ export async function collectBackup(): Promise<BackupPayload> {
       transactions: transactions.length,
       photos: evidence.length,
     },
-    data: { assets, disposals, transactions, xp, prefs, workspace, evidence, market:loadMarketSamples(),templates:loadListingTemplates() },
+    data: { assets, disposals, transactions, xp, prefs, workspace, evidence, market:loadMarketSamples(),templates:loadListingTemplates(), comments },
   };
 }
 
@@ -211,6 +229,7 @@ export async function restoreBackup(payload:BackupPayload,mode:'replace'|'merge'
   enqueueDiff(uid,'photos',before.map(({blob,...meta})=>meta),after.map(({blob,...meta})=>meta));
   const ok=commitRecords({assets,disposals,tx:transactions,xp:mode==='merge'?merge(loadXp(),d.xp):d.xp,market:mode==='merge'?merge(loadMarketSamples(),d.market??[]):d.market??[],templates:mode==='merge'?merge(loadListingTemplates(),d.templates??[]):d.templates??[],prefs:d.prefs,workspace:d.workspace});
   if(!ok)throw new Error('복원 기록 저장하지 못했습니다. 원본 백업을 보관하십시오.');
+  for(const [rid,list] of Object.entries(d.comments??{})){const cur=mode==='merge'?loadLocalComments(rid):[];saveLocalComments(rid,merge(cur,list).slice(0,200));}
   return {assets:assets.length,disposals:disposals.length,transactions:transactions.length,photos:d.evidence.length,photoFailures:0};
  }catch(e){
   if(currentScope()===uid){

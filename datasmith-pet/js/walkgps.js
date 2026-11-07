@@ -95,6 +95,8 @@
     if (!walkId || !pts || pts.length < 2) return;
     lsSet(RK + walkId, JSON.stringify(simplify(pts, 500).map(function (p) { return [+p[0].toFixed(5), +p[1].toFixed(5)]; })));
   }
+  function getPref() { var v = pref(); return v === 'on' || v === 'off' ? v : null; }
+  function setPref(v) { if (v === 'on' || v === 'off') lsSet(PREF, v); }
   function hasRoute(id) { return !!lsGet(RK + id); }
   function dropRoute(id) { lsDel(RK + id); }
   /* 백업 파일에 경로 함께 담기/복원: 이 기기에 저장된 경로를 파일(walkRoutes)로 내보내고, 불러올 때 다시 이 기기에 저장 */
@@ -137,5 +139,5 @@
       '<div class="m-foot"><button class="btn btn-line" data-act="close-modal">닫기</button></div>');
   }
 
-  window.WalkGps = { ask: ask, start: start, finish: finish, saveRoute: saveRoute, hasRoute: hasRoute, dropRoute: dropRoute, exportRoutes: exportRoutes, importRoutes: importRoutes, tick: tick, liveHtml: liveHtml, supported: supported, pref: pref };
+  window.WalkGps = { ask: ask, start: start, finish: finish, saveRoute: saveRoute, hasRoute: hasRoute, dropRoute: dropRoute, getPref: getPref, setPref: setPref, exportRoutes: exportRoutes, importRoutes: importRoutes, tick: tick, liveHtml: liveHtml, supported: supported, pref: pref };
 })();

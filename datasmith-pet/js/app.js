@@ -202,6 +202,25 @@ function syncFailHide() {
   const el = $('#syncFail');
   if (el) el.classList.remove('on');
 }
+/* 백업(JSON) 구성: 계정에 쌓이는 모든 기록(S) + 이 기기에만 있는 데이터(산책 경로·위치 설정·인기 통계) + 산책 파티 사본.
+   새 기능이 데이터를 쌓게 되면 여기에 반드시 추가합니다(운영 원칙 9). */
+function buildBackup() {
+  const out = Object.assign({}, S);
+  try { if (window.WalkGps) { out.walkRoutes = window.WalkGps.exportRoutes(); } } catch (e) {}
+  try { out.deviceSettings = { walkGpsPref: window.WalkGps ? window.WalkGps.getPref() : null, pop: localStorage.getItem(POP_KEY) }; } catch (e) {}
+  out.exportMeta = { app: 'DATASMITH Pet', version: window.DATASMITH_VERSION || '', at: new Date().toISOString() };
+  const wp = (window.WalkParty && window.WalkParty.exportData) ? Promise.race([window.WalkParty.exportData(), new Promise(r => setTimeout(() => r(null), 6000))]).catch(() => null) : Promise.resolve(null);
+  return wp.then(d => { if (d) out.walkPartyCopy = d; return out; });
+}
+function restoreDeviceExtras(obj) {
+  try {
+    if (obj.walkRoutes && window.WalkGps) window.WalkGps.importRoutes(obj.walkRoutes);
+    const ds = obj.deviceSettings || {};
+    if (window.WalkGps && (ds.walkGpsPref === 'on' || ds.walkGpsPref === 'off')) window.WalkGps.setPref(ds.walkGpsPref);
+    if (typeof ds.pop === 'string' && ds.pop.length < 200000) { try { JSON.parse(ds.pop); localStorage.setItem(POP_KEY, ds.pop); } catch (e) {} }
+  } catch (e) {}
+  ['walkRoutes', 'deviceSettings', 'exportMeta', 'walkPartyCopy'].forEach(k => { delete obj[k]; });
+}
 function importBackupJSON(file) {
     const rd = new FileReader();
     rd.onload = () => {
@@ -213,8 +232,7 @@ function importBackupJSON(file) {
         }
         if (!confirm('불러온 내용으로 현재 기록을 덮어씁니다. 계속할까요?')) return;
         const keep = { accountId: S.accountId, user: S.user };
-        const wr = obj.walkRoutes; delete obj.walkRoutes;
-        if (wr && window.WalkGps) window.WalkGps.importRoutes(wr);
+        restoreDeviceExtras(obj);
         S = obj; S.accountId = keep.accountId; S.user = keep.user;
         save();
         location.reload();
@@ -223,17 +241,17 @@ function importBackupJSON(file) {
     rd.readAsText(file);
   }
   function downloadBackupJSON() {
-  try {
+  buildBackup().then(obj => {
     const d = new Date();
     const name = 'datasmith-pet-' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + '.json';
-    const blob = new Blob([JSON.stringify(window.WalkGps ? Object.assign({}, S, { walkRoutes: window.WalkGps.exportRoutes() }) : S, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = name;
     document.body.appendChild(a); a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1200);
     toast('백업 파일을 내려받았습니다');
-  } catch (e) { toast('백업 파일을 내려받지 못했습니다'); }
+  }).catch(() => toast('백업 파일을 내려받지 못했습니다'));
 }
 window.addEventListener('moapet:sync', function (e) {
   const d = (e && e.detail) || {};
@@ -2841,12 +2859,14 @@ document.addEventListener('click', (e) => {
       save(); render(); break;
     }
     case 'export': {
-      const blob = new Blob([JSON.stringify(window.WalkGps ? Object.assign({}, S, { walkRoutes: window.WalkGps.exportRoutes() }) : S, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `datasmith-pet-log-${dkey()}.json`;
-      a.click(); URL.revokeObjectURL(a.href);
-      toast('내보내기가 완료되었습니다');
+      buildBackup().then(obj => {
+        const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `datasmith-pet-log-${dkey()}.json`;
+        a.click(); URL.revokeObjectURL(a.href);
+        toast('내보내기가 완료되었습니다');
+      }).catch(() => toast('내보내기에 실패했습니다'));
       break;
     }
     case 'rotate-code': {

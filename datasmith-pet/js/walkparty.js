@@ -9,11 +9,12 @@
     already_member: '이미 가입한 파티입니다.', already_requested: '이미 요청했습니다. 파티장의 수락을 기다려 주세요.',
     too_many: '대기 중인 요청이 너무 많습니다.', not_leader: '파티장만 할 수 있습니다.', capacity_low: '현재 인원보다 정원을 작게 할 수 없습니다.',
     capacity_max: '정원은 최대 60명입니다.', not_member: '파티원만 볼 수 있습니다.', bad_body: '내용을 확인해 주세요.',
+    not_author: '내가 올린 글만 수정할 수 있습니다.',
     rate_limited: '잠시 후 다시 올려 주세요(짧은 시간에 너무 많이 올렸습니다).'
   };
   function msg(e) {
     var m = (e && e.message) || '';
-    if (/Could not find the function|PGRST202|does not exist|schema cache/i.test(m)) return st.off ? '산책 파티는 곧 열립니다.' : '이 기능은 서버 설정(SQL 994)이 적용된 뒤에 사용할 수 있습니다.';
+    if (/Could not find the function|PGRST202|does not exist|schema cache/i.test(m)) return st.off ? '산책 파티는 곧 열립니다.' : '이 기능은 서버 설정(SQL 994·996)이 적용된 뒤에 사용할 수 있습니다.';
     for (var k in ERR) if (m.indexOf(k) >= 0) return ERR[k];
     return '처리하지 못했습니다. 잠시 후 다시 시도해 주세요.';
   }
@@ -162,11 +163,67 @@
     if (typeof render === 'function') render();
   }
 
+  /* ---------------- 내가 올린 산책 기록 수정 → 내 산책 기록에도 반영 ---------------- */
+  function allMyWalkLists() { var ls = [S.walks || []]; Object.keys(S.store || {}).forEach(function (k) { if (S.store[k] && Array.isArray(S.store[k].walks)) ls.push(S.store[k].walks); }); return ls; }
+  function myLinkedWalks(d) {
+    var seeds = [], out = [];
+    allMyWalkLists().forEach(function (l) { l.forEach(function (w) { if ((d.wid && w.id === d.wid) || (d.start && w.start === d.start && !w.pp)) seeds.push(w); }); });
+    allMyWalkLists().forEach(function (l) { l.forEach(function (w) { if (seeds.indexOf(w) >= 0 || (w.grp && seeds.some(function (x) { return x.grp === w.grp; }))) out.push(w); }); });
+    return out;
+  }
+  function editPostModal(postId) {
+    var po = ((st.detail && st.detail.posts) || []).filter(function (x) { return String(x.id) === String(postId); })[0]; if (!po || !po.data || !po.mine) return;
+    var d = po.data, s0 = new Date(d.start || (d.date ? d.date + 'T09:00:00' : po.at));
+    var pad = function (n) { return ('0' + n).slice(-2); };
+    st.pe = { id: po.id, ready: !po.ph_n };
+    openModal('<div class="m-head"><div><h3>파티 산책 기록 수정</h3><div class="s">수정하면 내 산책 기록에도 같이 반영됩니다</div></div><button class="icon-btn x" data-wp="back">✕</button></div><div class="m-body">' +
+      '<div class="grid2"><div class="field"><label>날짜</label><input class="input" type="date" id="peDate" value="' + s0.getFullYear() + '-' + pad(s0.getMonth() + 1) + '-' + pad(s0.getDate()) + '"></div>' +
+      '<div class="field"><label>시작 시간</label><input class="input" type="time" id="peTime" value="' + pad(s0.getHours()) + ':' + pad(s0.getMinutes()) + '"></div></div>' +
+      '<div class="grid2"><div class="field"><label>시간 (분)</label><input class="input" type="number" id="peMin" value="' + (Number(d.min) || 0) + '"></div>' +
+      '<div class="field"><label>거리 (km)</label><input class="input" type="number" step="0.1" id="peKm" value="' + (Number(d.km) || 0) + '"></div></div>' +
+      '<div class="field"><label>장소</label><input class="input" id="pePlace" value="' + esc(d.place || '') + '" maxlength="60"></div>' +
+      (window.WalkMulti ? WalkMulti.photoHtml('wpe') : '') +
+      '<div class="field"><label>메모</label><textarea class="input" id="peNote" rows="3" maxlength="200">' + esc(po.body || '') + '</textarea></div>' +
+      '<div class="tiny muted" style="margin-top:12px">함께한 반려동물 목록은 수정할 수 없습니다. 몸무게 등 개인 기록은 그대로 유지됩니다.</div></div>' +
+      '<div class="m-foot"><button class="btn btn-line" data-wp="back">취소</button><button class="btn btn-primary" data-wp="pe-save" data-id="' + po.id + '">저장</button></div>');
+    if (window.WalkMulti) WalkMulti.reset('wpe');
+    if (po.ph_n) {
+      var jobs = []; for (var i = 0; i < po.ph_n; i++) (function (i) {
+        var k = po.id + ':' + i;
+        jobs.push(phCache[k] ? Promise.resolve(phCache[k]) : rpc('walk_party_photo', { _post_id: Number(po.id), _i: i }).then(function (x) { if (x) phCache[k] = x; return x; }));
+      })(i);
+      Promise.all(jobs).then(function (arr) { if (st.pe && st.pe.id === po.id) { WalkMulti.set('wpe', arr.filter(Boolean)); st.pe.ready = true; } }).catch(function () { toast('사진을 불러오지 못했습니다. 닫고 다시 열어 주세요', 'err'); });
+    }
+  }
+  function editPostSave(postId) {
+    var po = ((st.detail && st.detail.posts) || []).filter(function (x) { return String(x.id) === String(postId); })[0]; if (!po || !po.data) return;
+    if (!st.pe || !st.pe.ready) { toast('사진을 불러오는 중입니다. 잠시 후 다시 눌러 주세요'); return; }
+    var old = po.data, date = $('#peDate').value, tm = ($('#peTime').value || '09:00').split(':').map(Number);
+    if (!date) { toast('날짜를 입력해 주세요'); return; }
+    var p3 = date.split('-').map(Number), st2 = new Date(p3[0], p3[1] - 1, p3[2], tm[0] || 0, tm[1] || 0, 0, 0);
+    var mn = Math.max(0, Math.min(1440, Number($('#peMin').value) || 0)), km = +Math.max(0, Math.min(500, Number($('#peKm').value) || 0)).toFixed(2);
+    var place = ($('#pePlace').value || '').trim().slice(0, 60), note = ($('#peNote').value || '').trim().slice(0, 200), ph = window.WalkMulti ? WalkMulti.photos('wpe') : [];
+    var data = Object.assign({}, old, { date: date, start: st2.toISOString(), km: km, min: mn, place: place, ph: ph });
+    act('walk_party_post_edit', { _post_id: Number(po.id), _body: note, _data: data }, '수정했습니다. 내 산책 기록에도 반영됩니다', function () {
+      var n = 0;
+      myLinkedWalks(old).forEach(function (w) {
+        w.start = data.start; w.end = new Date(st2.getTime() + mn * 60000).toISOString(); w.durationMin = mn; w.distanceKm = km; w.place = place; w.note = note;
+        if (ph.length) w.photos = ph.slice(); else delete w.photos; n++;
+      });
+      Object.keys(phCache).forEach(function (k) { if (k.indexOf(po.id + ':') === 0) delete phCache[k]; });
+      if (typeof save === 'function') save();
+      if (typeof render === 'function') render();
+      feedCache = { at: 0, items: null };
+      st.pe = null; openParty(st.cur, true);
+    });
+  }
+
   /* ---------------- 파티 상세 ---------------- */
   function stopPoll() { if (st.timer) { clearInterval(st.timer); st.timer = null; } }
   function postHtml(po) {
     var who = '<b>' + esc(po.pet_name) + '</b> <span class="tiny muted">@' + esc(po.handle) + ' · ' + when(po.at) + '</span>';
-    var del = po.mine || (st.detail && st.detail.leader_me) ? '<button class="wk-btn del" data-wp="post-del" data-id="' + po.id + '" title="삭제">✕</button>' : '';
+    var del = (po.mine && po.kind === 'walk' ? '<button class="wk-btn" data-wp="post-edit" data-id="' + po.id + '" title="수정">수정</button>' : '') + (po.mine || (st.detail && st.detail.leader_me) ? '<button class="wk-btn del" data-wp="post-del" data-id="' + po.id + '" title="삭제">✕</button>' : '');
+    if (del) del = '<span class="wp-btns">' + del + '</span>';
     if (po.kind === 'walk' && po.data) {
       var d = po.data;
       var ph = po.ph_n ? '<div class="wm-phs" data-wpph="' + po.id + '" data-n="' + po.ph_n + '"></div>' : '';
@@ -228,7 +285,7 @@
   function shareWalk(w, forceId) {
     var sel = document.getElementById('wpShareSel'); var id = forceId || (sel && sel.value); if (!id || !w) return;
     var d = new Date(w.start), pets = ((w.alsoPets && w.alsoPets.length) ? w.alsoPets : [(S.pet && S.pet.name) || '']).filter(Boolean);
-    var data = { date: d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2), start: w.start, km: w.distanceKm || 0, min: w.durationMin || 0, place: w.place || '', pets: pets };
+    var data = { date: d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2), start: w.start, km: w.distanceKm || 0, min: w.durationMin || 0, place: w.place || '', pets: pets, wid: w.id };
     if (w.photos && w.photos.length) data.ph = w.photos.slice(0, 2);
     rpc('walk_party_post', { _id: id, _kind: 'walk', _body: (w.note || '').slice(0, 200), _data: data }).then(function () { toast('파티에 산책 기록을 공유했습니다'); feedCache = { at: 0, items: null }; }).catch(function (e) { toast(w.photos && w.photos.length ? '사진 첨부는 새 SQL(994) 실행 후 사용할 수 있습니다' : msg(e), 'err'); });
   }
@@ -314,10 +371,27 @@
       var t = ($('#wpPost').value || '').trim(), ph = window.WalkMulti ? WalkMulti.photos('wpp') : []; if (!t && !ph.length) return;
       act('walk_party_post', { _id: st.cur, _kind: 'post', _body: t, _data: ph.length ? { ph: ph } : null }, '', function () { if (window.WalkMulti) WalkMulti.reset('wpp'); openParty(st.cur, false); });
     }
-    else if (a === 'post-del') { if (window.confirm('이 글을 삭제할까요?')) act('walk_party_post_delete', { _post_id: Number(id) }, '', function () { openParty(st.cur, true); }); }
+    else if (a === 'post-edit') editPostModal(id);
+    else if (a === 'pe-save') editPostSave(id);
+    else if (a === 'post-del') { if (window.confirm('⚠ 이 글을 삭제할까요?\n첨부 사진도 함께 지워지며 복원할 수 없습니다.') && window.confirm('정말 삭제할까요?\n삭제한 글은 되돌릴 수 없습니다.')) act('walk_party_post_delete', { _post_id: Number(id) }, '', function () { openParty(st.cur, true); }); }
   });
   document.addEventListener('click', function (e) { if (e.target.closest('[data-act="close-modal"]')) { stopPoll(); st.cur = null; } });
 
   window.addEventListener('wf:profile', function () { reload(); });
-  window.WalkParty = { view: view, mountShare: mountShare, shareWalk: shareWalk, mountFeed: mountFeed, resetFeed: function () { feedCache = { at: 0, items: null }; } };
+  /* 백업 파일에 담을 산책 파티 사본(읽기 전용 참고용): 내 파티 프로필·가입한 파티·내가 올린 글. 사진 본문은 제외하고 장수만 기록 */
+  function exportData() {
+    if (!signed()) return Promise.resolve(null);
+    return Promise.all([rpc('walk_profile_get'), rpc('walk_party_my')]).then(function (r) {
+      var my = r[1] || [];
+      return Promise.all(my.map(function (p) {
+        return rpc('walk_party_get', { _id: p.id }).then(function (d) {
+          var me = ((d && d.members) || []).filter(function (m) { return m.me; })[0] || null;
+          return { id: p.id, title: p.title, descr: p.descr, capacity: p.capacity, visibility: p.visibility, role: p.role, myPets: me && me.pets || [],
+            myPosts: ((d && d.posts) || []).filter(function (x) { return x.mine; }).map(function (x) { return { id: x.id, kind: x.kind, body: x.body, data: x.data, photos: x.ph_n || 0, at: x.at }; }) };
+        }).catch(function () { return { id: p.id, title: p.title, role: p.role }; });
+      })).then(function (parties) { return { note: '읽기용 사본입니다. 파티 가입·글은 서버에 있으며 불러오기로 복원되지 않습니다.', profile: r[0] || null, parties: parties }; });
+    }).catch(function () { return null; });
+  }
+
+  window.WalkParty = { exportData: exportData, view: view, mountShare: mountShare, shareWalk: shareWalk, mountFeed: mountFeed, resetFeed: function () { feedCache = { at: 0, items: null }; } };
 })();
