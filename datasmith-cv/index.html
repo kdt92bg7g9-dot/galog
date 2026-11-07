@@ -1247,6 +1247,14 @@ textarea.input,.input--area{
 @media (max-width:640px){.pagehead .actions .pill{height:32px}}
 
 
+/* v2.34.41: 관련 항목(연결) 표기 정리 — 큰 상자 격자 대신 작고 가벼운 알약 모양, 왼쪽 정렬 */
+.rel{display:flex!important;flex-wrap:wrap;align-items:center;gap:6px 6px;margin-top:14px}
+.rel__k{flex:0 0 100%;font-family:inherit!important;font-size:11.5px!important;letter-spacing:0!important;text-transform:none!important;color:var(--muted);margin:0 0 2px!important}
+.rel__a{display:inline-flex!important;align-items:center;justify-content:flex-start!important;width:auto!important;max-width:100%;text-align:left!important;padding:5px 12px!important;border:1px solid var(--line)!important;border-radius:999px!important;background:var(--paper,#faf8f2)!important;font-size:12px!important;line-height:1.4!important;color:var(--ink2,#444)!important;word-break:keep-all}
+.rel__a::after{content:"\203A";margin-left:7px;font-size:14px;line-height:1;color:var(--muted)}
+.rel__a:hover{border-color:var(--navy)!important;background:var(--navy-soft)!important;color:var(--navy)!important}
+@media print{.rel__a::after{display:none}.rel__a{border-radius:3px!important;padding:2px 7px!important}}
+
 /* v2.34.40: 인쇄·PDF 저장 깔끔하게 — 브라우저 머리글/바닥글(날짜·제목·주소·쪽번호)이 찍히지 않도록
    페이지 여백을 0 으로 두고, 쪽마다 반복되는 여백(thead/tfoot)과 좌우 여백으로 대신합니다. 사이트 공통 막대·하단 링크는 인쇄에서 제외 */
 @media print{
