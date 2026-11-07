@@ -24,7 +24,7 @@ function Row({ label, value, tone }: { label: string; value: string; tone?: stri
 
 function EditLink({ id }: { id: string }) {
   return (
-    <Link href={`/assets/edit/?id=${encodeURIComponent(id)}`} className="btn-ghost mt-2.5 w-full">
+    <Link prefetch={false} href={`/assets/edit/?id=${encodeURIComponent(id)}`} className="btn-ghost mt-2.5 w-full">
       정보 수정
     </Link>
   );

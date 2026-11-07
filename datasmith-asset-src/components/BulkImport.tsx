@@ -515,7 +515,7 @@ export default function BulkImport() {
         한 번에 최대 {MAX_BULK_ROWS}줄까지 등록할 수 있습니다.
       </p>
 
-      <Link href="/assets/" className="btn-ghost w-full">
+      <Link prefetch={false} href="/assets/" className="btn-ghost w-full">
         자산 목록으로
       </Link>
     </div>

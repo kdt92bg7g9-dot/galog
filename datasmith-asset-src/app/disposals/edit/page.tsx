@@ -76,7 +76,7 @@ function Editor() {
     return (
       <main className="space-y-3">
         <p className="card px-4 py-6 text-center text-[12.5px] text-slate-600">처분 기록을 찾을 수 없습니다.</p>
-        <Link href="/disposals/" className="block text-center text-[12.5px] font-bold text-blue-600">
+        <Link prefetch={false} href="/disposals/" className="block text-center text-[12.5px] font-bold text-blue-600">
           처분 목록으로
         </Link>
       </main>
@@ -133,7 +133,7 @@ function Editor() {
       {(draft.method==='sell'||draft.method==='private_transfer'&&draft.transferKind==='paid')?<section className="card card-pad"><label className="block"><span className="text-xs font-semibold">대금 받은 날</span><input aria-label="대금 받은 날" type="date" min={asset?.purchaseDate} max={todayString()} className="w-full border rounded-lg p-2 mt-1" value={draft.recoveredAt??''} onChange={e=>patch({recoveredAt:e.target.value||undefined})}/><span className="sub-2 block mt-1">실제로 입금받은 날짜를 입력하십시오. 수정하면 일일 사용 비용도 다시 계산됩니다.</span></label></section>:null}
       {spec.requires.listing ? <ListingComposer record={draft} asset={asset??undefined} onChange={patch} /> : null}
       <div className="flex items-center justify-between">
-        <Link
+        <Link prefetch={false}
           href={`/disposals/view/?id=${encodeURIComponent(draft.id)}`}
           aria-label="뒤로"
           className="flex h-9 w-9 items-center justify-center rounded-[9px] border border-slate-300 bg-white text-[13.5px] text-slate-600"
@@ -165,7 +165,7 @@ function Editor() {
               </li>
             ))}
           </ul>
-          <Link
+          <Link prefetch={false}
             href={`/disposals/view/?id=${encodeURIComponent(draft.id)}`}
             className="mt-2 inline-block text-[11.5px] font-bold text-green-900 underline"
           >

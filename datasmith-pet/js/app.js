@@ -520,8 +520,8 @@ function viewToday() {
       <div class="statline"><span class="k">오늘 급여</span><span class="v">${today.length}<small>회</small></span></div>
       <div class="statline"><span class="k">오늘 산책</span><span class="v">${kmToday.toFixed(1)}<small>km</small></span></div>
       <div class="statline"><span class="k">현재 체중</span><span class="v">${curW ? curW.kg : '—'}<small>kg</small></span></div>
-      <div class="statline"><span class="k">다음 접종</span><span class="v" style="color:${nx && nx.st.state === 'overdue' ? 'var(--signal)' : 'var(--ink)'};font-size:13px">${vaxLabel}</span></div>
-      <div style="margin-top:auto;padding-top:10px">
+      <div class="statline"><span class="k">다음 접종</span><span class="v" style="color:${nx && nx.st.state === 'overdue' ? 'var(--signal)' : 'var(--ink)'}">${vaxLabel}</span></div>
+      <div style="margin-top:6px;padding-top:10px">
         <div class="tiny" style="color:var(--ink-3);line-height:1.5">${esc(S.pet.name)} · ${esc(sp().label)} · ${esc(S.pet.breed || '품종 미입력')} · ${esc(String(S.pet.weight || '—'))}kg</div>
       </div>
     </div>

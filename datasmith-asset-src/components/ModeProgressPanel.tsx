@@ -24,7 +24,7 @@ function MetricLink({
 }) {
   if (!metricKey) return <div className={className}>{children}</div>;
   return (
-    <Link
+    <Link prefetch={false}
       href={`/metrics/?key=${encodeURIComponent(metricKey)}`}
       className={`${className} transition-colors active:bg-slate-100`}
       aria-label="상세 목록 보기"
@@ -163,7 +163,7 @@ export default function ModeProgressPanel({ progress }: { progress: ModeProgress
       <ul className="mt-1">
         {progress.quests.map((q) => (
           <li key={q.key} className="border-t border-slate-100 first:border-0">
-            <Link href={q.href} className="flex min-h-[40px] items-center justify-between gap-2 py-1.5">
+            <Link prefetch={false} href={q.href} className="flex min-h-[40px] items-center justify-between gap-2 py-1.5">
               <span className="flex min-w-0 items-center gap-1.5">
                 <span
                   aria-hidden

@@ -74,7 +74,7 @@ export default function ResetPage() {
   return (
     <main className="space-y-3">
       <div className="flex items-center gap-2">
-        <Link
+        <Link prefetch={false}
           href="/login/"
           aria-label="뒤로"
           className="flex h-9 w-9 items-center justify-center rounded-[9px] border border-slate-300 bg-white text-[13.5px] text-slate-600"
@@ -92,7 +92,7 @@ export default function ResetPage() {
             링크가 만료되었거나 이미 사용되었습니다. 재설정 링크는 <strong>한 번만</strong> 쓸 수 있고, 시간이 지나면
             만료됩니다.
           </p>
-          <Link href="/login/" className="btn-primary mt-2.5 w-full">
+          <Link prefetch={false} href="/login/" className="btn-primary mt-2.5 w-full">
             재설정 링크 다시 받기
           </Link>
         </section>

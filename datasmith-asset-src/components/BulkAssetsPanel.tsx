@@ -175,7 +175,7 @@ export default function BulkAssetsPanel({
           >
             닫기
           </button>
-          <Link href="/disposals/" className="btn-primary btn-inline flex-1 text-[12.5px]">
+          <Link prefetch={false} href="/disposals/" className="btn-primary btn-inline flex-1 text-[12.5px]">
             처분 기록 보기
           </Link>
         </div>

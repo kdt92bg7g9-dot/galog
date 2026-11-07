@@ -94,7 +94,7 @@ export default function SharedPage() {
     <main className="space-y-3">
       <div className="flex items-baseline justify-between">
         <h2 className="text-[16px] font-extrabold tracking-[-0.02em]">함께 보는 항목</h2>
-        <Link href="/settings/" className="text-[11px] font-bold text-[#0C1E36]">
+        <Link prefetch={false} href="/settings/" className="text-[11px] font-bold text-[#0C1E36]">
           함께 쓰기 설정
         </Link>
       </div>

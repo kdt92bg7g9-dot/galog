@@ -6,7 +6,7 @@ export default function NewAssetPage() {
   return (
     <main className="space-y-4">
       <div className="flex items-center gap-2">
-        <Link href="/assets" className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-slate-600">
+        <Link prefetch={false} href="/assets" className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-slate-600">
           ←
         </Link>
         <h2 className="text-[16px] font-extrabold tracking-[-0.02em]">자산 등록</h2>

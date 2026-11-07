@@ -87,14 +87,14 @@ export default function AssetsPage() {
           >
             {selectMode ? '선택 종료' : '선택'}
           </button>
-          <Link href="/assets/bulk-edit/" className="flex min-h-[36px] items-center rounded-[9px] border border-slate-300 bg-white px-2 text-[12px] font-bold text-slate-700">일괄 수정</Link>
-          <Link
+          <Link prefetch={false} href="/assets/bulk-edit/" className="flex min-h-[36px] items-center rounded-[9px] border border-slate-300 bg-white px-2 text-[12px] font-bold text-slate-700">일괄 수정</Link>
+          <Link prefetch={false}
             href="/assets/bulk/"
             className="flex min-h-[36px] items-center rounded-[9px] border border-slate-300 bg-white px-2.5 text-[12.5px] font-bold text-slate-700"
           >
             일괄 등록
           </Link>
-          <Link
+          <Link prefetch={false}
             href="/assets/new/"
             className="flex min-h-[36px] items-center rounded-[9px] bg-blue-700 px-3 text-[12.5px] font-bold text-white"
           >

@@ -82,7 +82,7 @@ export default function AssetCard({ asset, shareScope }: { asset: Asset; shareSc
   }
 
   return (
-    <Link
+    <Link prefetch={false}
       href={`/assets/view/?id=${encodeURIComponent(asset.id)}`}
       className="card relative block overflow-hidden py-3 pl-[15px] pr-4 active:bg-slate-50"
     >

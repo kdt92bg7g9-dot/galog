@@ -178,7 +178,7 @@ export default function RepeatPurchasePanel({
           <ul className="mt-2 space-y-1.5">
             {group.map((a, i) => (
               <li key={a.id}>
-                <Link
+                <Link prefetch={false}
                   href={`/assets/view/?id=${encodeURIComponent(a.id)}`}
                   className={`flex items-center justify-between rounded-[8px] border px-3 py-2.5 active:bg-slate-50 ${
                     a.id === asset.id ? 'border-blue-200 bg-blue-50/60' : 'border-slate-200'

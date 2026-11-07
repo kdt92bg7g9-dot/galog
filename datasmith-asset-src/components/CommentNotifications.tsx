@@ -81,7 +81,7 @@ export default function CommentNotifications({ uid }: { uid: string }) {
               <p className="mt-0.5 line-clamp-2 whitespace-pre-wrap text-[12px] leading-5 text-slate-800">
                 {n.bodyPreview}
               </p>
-              <Link
+              <Link prefetch={false}
                 href={noticeHref(n)}
                 onClick={() => void onOpen(n)}
                 className="mt-1 flex min-h-[34px] items-center justify-center rounded-[8px] border border-[#0C1E36] bg-white text-[12px] font-bold text-[#0C1E36]"
@@ -104,7 +104,7 @@ export default function CommentNotifications({ uid }: { uid: string }) {
           >
             모두 확인
           </button>
-          <Link href="/shared/" onClick={close} className="btn-primary btn-inline flex-1 text-[12px]">
+          <Link prefetch={false} href="/shared/" onClick={close} className="btn-primary btn-inline flex-1 text-[12px]">
             함께 보는 항목
           </Link>
         </div>

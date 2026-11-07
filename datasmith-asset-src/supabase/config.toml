@@ -3,3 +3,7 @@ project_id = "assetly"
 [functions.delete-account]
 verify_jwt = false
 # 함수 내부에서 Auth 서버 검증 + 현재 비밀번호 재인증 + 명시적 삭제 확인을 수행합니다.
+
+[functions.send-mail]
+verify_jwt = false
+# 열람자는 로그인하지 않은 상태에서 요청을 보냅니다. 수신자는 ADMIN_NOTIFY_TO/프로필 메일로 서버가 결정합니다.

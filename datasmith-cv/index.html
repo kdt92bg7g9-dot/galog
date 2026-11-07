@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<script>
+/* GitHub Pages: /datasmith-cv/{열람코드} 는 404.html 이 받아 여기로 보냅니다. 앱이 주소에서 코드를 읽기 전에 원래 주소로 복원합니다. */
+(function(){try{var s=sessionStorage.getItem('ds-spa-path');if(s){sessionStorage.removeItem('ds-spa-path');if(/^\/datasmith-cv\//.test(s))history.replaceState(null,'',s);}}catch(e){}})();
+</script>
+
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>DATASMITH</title>
@@ -1267,11 +1272,11 @@ textarea.input,.input--area{
 }
 </style>
 <!-- livera-fav -->
-<link rel="icon" href="/datasmith-cv/assets/img/favicon.svg?v=2.34.5" type="image/svg+xml">
-<link rel="icon" href="/favicon.ico?v=2.34.5" sizes="48x48">
-<link rel="icon" type="image/png" sizes="32x32" href="/datasmith-cv/assets/img/favicon-32.png?v=2.34.5">
-<link rel="icon" type="image/png" sizes="192x192" href="/datasmith-cv/assets/img/icon-192.png?v=2.34.5">
-<link rel="apple-touch-icon" href="/datasmith-cv/assets/img/apple-touch-icon.png?v=2.34.5">
+<link rel="icon" href="/datasmith-cv/assets/img/favicon.svg?v=c62fe2d9d6" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico?v=b0460ff68a" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/datasmith-cv/assets/img/favicon-32.png?v=a16990c027">
+<link rel="icon" type="image/png" sizes="192x192" href="/datasmith-cv/assets/img/icon-192.png?v=015c4eac95">
+<link rel="apple-touch-icon" href="/datasmith-cv/assets/img/apple-touch-icon.png?v=837c299488">
 <link rel="manifest" href="/datasmith-cv/assets/manifest.webmanifest?v=2.34.5">
 <meta name="theme-color" content="#0A0A0B">
 <meta name="application-name" content="DATASMITH CV">
@@ -1325,9 +1330,9 @@ const APP_NAME = "DATASMITH CV";
 
 /* ---------- v62: 추가 정보 요청 · 메일 알림 ----------
    발송 우선순위:
-   ① Netlify Functions + SMTP (권장 · 서버에서 직접 발송, 키 노출 없음)
-      netlify/functions/send-mail.js 사용. Netlify 대시보드 → Site configuration →
-      Environment variables 에 설정:
+   ① Supabase Edge Function + SMTP (권장 · 서버에서 직접 발송, 키 노출 없음)
+      datasmith-asset-src/supabase/functions/send-mail 사용. Supabase 대시보드 → Edge Functions →
+      Secrets 에 설정:
          SMTP_USER = '보내는' Gmail 계정 (예: resume.archive.notifications@gmail.com) — 사이트 전체 공통 1개
          ※ 받는 사람(수신자)은 SMTP_USER 가 아닙니다. 관리자 알림은 로그인 계정(notifyEmail()),
            열람자 알림은 요청자 이메일로 갑니다.
@@ -1363,6 +1368,8 @@ function notifyEmail() {
 }
 const UNLOCK_KEY = "resume_unlock";
 
+/* 메일 발송 서버: Supabase Edge Function (GitHub Pages 는 서버 코드를 실행하지 못하므로) */
+const MAIL_FN_URL = "https://rnyfvhttbqkuaixotloc.supabase.co/functions/v1/send-mail";
 /* ---------- v62: 메일 발송 헬퍼 ---------- */
 function emailConfigured() {
   return !!(window.emailjs && EMAILCFG.PUBLIC_KEY && EMAILCFG.SERVICE_ID);
@@ -1373,14 +1380,14 @@ async function sendMail(templateId, params) {
   return window.emailjs.send(EMAILCFG.SERVICE_ID, templateId, params);
 }
 /* ---------- v63: 서버 메일 상태 진단 ----------
-   Netlify Functions 가 배포되지 않은 사이트(Drag & Drop 배포)에서는
-   /.netlify/functions/send-mail 이 404 를 돌려줍니다. 그 경우를 명확히 구분합니다.
+   메일 발송 함수(Supabase Edge Function send-mail)가 배포되지 않았으면
+   404 를 돌려줍니다. 그 경우를 명확히 구분합니다.
    상태값: "up"(정상) | "noconf"(함수는 있으나 SMTP 환경 변수 없음) | "nodep"(함수 미배포, 404) */
 let _mailFnState = null, _mailFnErr = "";
 async function mailFnStatus(force) {
   if (_mailFnState && !force) return _mailFnState;
   try {
-    const r = await fetch("/.netlify/functions/send-mail", { method: "GET", cache: "no-store" });
+    const r = await fetch(MAIL_FN_URL, { method: "GET", cache: "no-store" });
     if (r.status === 404) _mailFnState = "nodep";
     else if (r.status === 503) _mailFnState = "noconf";
     else if (r.ok) {
@@ -1417,8 +1424,8 @@ function openMailFallback(kind, params, res) {
   const note = (res && res.note) || "";
   const st = _mailFnState;
   const hint = st === "nodep"
-    ? L("메일 발송 함수가 이 사이트에 배포되지 않았습니다(HTTP 404). Netlify Functions 는 Drag & Drop 배포에 포함되지 않습니다. 아래 내용을 메일로 보내거나, Git 연동·Netlify CLI 로 다시 배포하면 자동 발송이 켜집니다.",
-        "The email function isn't deployed on this site (HTTP 404). Netlify Functions are not included in drag-and-drop deploys. Send the message below manually, or redeploy via Git/Netlify CLI to enable automatic sending.")
+    ? L("메일 발송 함수(send-mail)가 아직 배포되지 않았습니다(HTTP 404). 아래 내용을 메일로 보내거나, 관리자 설정에서 메일 발송 함수를 배포하면 자동 발송이 켜집니다.",
+        "The email function (send-mail) isn't deployed yet (HTTP 404). Send the message below manually, or deploy the mail function to enable automatic sending.")
     : L("메일 자동 발송 설정(SMTP_USER·SMTP_PASS)이 아직 완료되지 않았습니다. 아래 내용을 메일로 보내거나, 관리자 ▸ 정보 요청 화면에서 ‘메일 재발송’을 눌러 다시 시도해 주세요.",
         "Server email (SMTP_USER / SMTP_PASS) is not configured yet. Send the message below manually, or use ‘Resend email’ in Admin ▸ Info Requests after setup.");
   openModal(
@@ -1434,11 +1441,11 @@ function openMailFallback(kind, params, res) {
   );
 }
 
-/* 서버(Netlify Function) 발송 → 미설정/실패 시 EmailJS → 최후에는 메일 앱 안내 */
+/* 서버(Supabase Edge Function) 발송 → 미설정/실패 시 EmailJS → 최후에는 메일 앱 안내 */
 async function notifyMail(kind, params) {
   let http = 0, msg = "";
   try {
-    const r = await fetch("/.netlify/functions/send-mail", {
+    const r = await fetch(MAIL_FN_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(Object.assign({ kind: kind }, params))
@@ -3744,12 +3751,12 @@ async function handleAction(act, el) {
       const st = await mailFnStatus(true);
       const canHttps = location.protocol === "https:";
       const body = st === "up"
-        ? L("<p style=\"margin:0\">메일 서버(Netlify Function + SMTP)가 <b>정상</b>입니다. 알림 메일이 자동 발송됩니다.</p>", "<p style=\"margin:0\">The email server (Netlify Function + SMTP) is <b>working</b>. Notifications will be sent automatically.</p>")
+        ? L("<p style=\"margin:0\">메일 서버(Supabase 함수 + SMTP)가 <b>정상</b>입니다. 알림 메일이 자동 발송됩니다.</p>", "<p style=\"margin:0\">The email server (Supabase function + SMTP) is <b>working</b>. Notifications will be sent automatically.</p>")
         : st === "noconf"
-        ? L("<p style=\"margin:0 0 10px\">함수는 배포되어 있지만 <b>SMTP 환경 변수가 없습니다.</b></p><p style=\"margin:0;font-size:12.5px;color:var(--ink2)\">Netlify 대시보드 ▸ Site configuration ▸ Environment variables 에 <b>SMTP_USER</b>(Gmail 주소)와 <b>SMTP_PASS</b>(Gmail 앱 비밀번호)를 추가한 뒤 <b>Deploys ▸ Trigger deploy ▸ Clear cache and deploy site</b> 를 실행하세요.</p>", "<p style=\"margin:0 0 10px\">The function is deployed, but <b>SMTP environment variables are missing.</b></p><p style=\"margin:0;font-size:12.5px;color:var(--ink2)\">Add <b>SMTP_USER</b> (Gmail address) and <b>SMTP_PASS</b> (Gmail app password) in Netlify ▸ Site configuration ▸ Environment variables, then run <b>Deploys ▸ Trigger deploy ▸ Clear cache and deploy site</b>.</p>")
+        ? L("<p style=\"margin:0 0 10px\">함수는 배포되어 있지만 <b>SMTP 비밀값이 없습니다.</b></p><p style=\"margin:0;font-size:12.5px;color:var(--ink2)\">Supabase 대시보드 ▸ Edge Functions ▸ Secrets 에 <b>SMTP_HOST</b>·<b>SMTP_PORT</b>·<b>SMTP_USER</b>·<b>SMTP_PASS</b> 를 추가해 주세요. 저장 즉시 적용됩니다(재배포 불필요).</p>", "<p style=\"margin:0 0 10px\">The function is deployed, but <b>SMTP secrets are missing.</b></p><p style=\"margin:0;font-size:12.5px;color:var(--ink2)\">Add <b>SMTP_HOST</b>, <b>SMTP_PORT</b>, <b>SMTP_USER</b> and <b>SMTP_PASS</b> in Supabase ▸ Edge Functions ▸ Secrets. They apply immediately.</p>")
         : st === "authfail"
-        ? L('<p style="margin:0 0 10px">SMTP <b>\uc778\uc99d/\uc5f0\uacb0\uc5d0 \uc2e4\ud328\ud588\uc2b5\ub2c8\ub2e4.</b> \ud658\uacbd \ubcc0\uc218\ub294 \uc788\uc9c0\ub9cc \uc2e4\uc81c \ubc1c\uc1a1\uc774 \uc2e4\ud328\ud569\ub2c8\ub2e4.</p><p style="margin:0 0 10px;font-size:12.5px;color:var(--ink2)">' + esc(_mailFnErr || "SMTP \uc778\uc99d \uc624\ub958") + '</p><p style="margin:0;font-size:12.5px;color:var(--ink2)">Gmail \uc571 \ube44\ubc00\ubc88\ud638\uac00 \uc720\ud6a8\ud55c\uc9c0 \ud655\uc778\ud558\uc138\uc694(2\ub2e8\uacc4 \uc778\uc99d \u2192 app-passwords.google.com). \ubcc0\uacbd\ud588\ub2e4\uba74 Netlify \u25b8 Site configuration \u25b8 Environment variables \uc758 SMTP_PASS \ub97c \uac31\uc2e0\ud55c \ub4a4 Deploys \u25b8 Trigger deploy \u25b8 Clear cache and deploy site \ub97c \uc2e4\ud589\ud558\uc138\uc694.</p>', '<p style="margin:0 0 10px">SMTP <b>authentication/connection failed.</b> The variables exist, but actual sending fails.</p><p style="margin:0 0 10px;font-size:12.5px;color:var(--ink2)">' + esc(_mailFnErr || "SMTP auth error") + '</p><p style="margin:0;font-size:12.5px;color:var(--ink2)">Check the Gmail app password (2-step verification \u2192 app-passwords.google.com). If it changed, update SMTP_PASS in Netlify \u25b8 Environment variables and run Deploys \u25b8 Trigger deploy \u25b8 Clear cache and deploy site.</p>')
-        : L("<p style=\"margin:0 0 10px\">메일 함수가 <b>배포되지 않았습니다(HTTP 404).</b></p><p style=\"margin:0 0 10px;font-size:12.5px;color:var(--ink2)\">Netlify Functions 는 <b>Drag &amp; Drop 배포에 포함되지 않습니다.</b> 사이트를 Git 저장소에 연결해 배포하거나, 터미널에서 <b>netlify deploy --build --prod</b> 로 배포해야 함수가 함께 올라갑니다.</p><p style=\"margin:0;font-size:12.5px;color:var(--muted)\">그때까지 알림은 ‘메일 앱으로 보내기’로 수동 발송할 수 있습니다.</p>", "<p style=\"margin:0 0 10px\">The email function is <b>not deployed (HTTP 404).</b></p><p style=\"margin:0 0 10px;font-size:12.5px;color:var(--ink2)\">Netlify Functions are <b>not included in drag-and-drop deploys.</b> Connect the site to a Git repository, or deploy with <b>netlify deploy --build --prod</b>, so the function is uploaded too.</p><p style=\"margin:0;font-size:12.5px;color:var(--muted)\">Until then, use ‘Open in mail app’ to notify manually.</p>");
+        ? L('<p style="margin:0 0 10px">SMTP <b>인증/연결에 실패했습니다.</b> 비밀값은 있지만 실제 발송이 실패합니다.</p><p style="margin:0 0 10px;font-size:12.5px;color:var(--ink2)">' + esc(_mailFnErr || "SMTP 인증 오류") + '</p><p style="margin:0;font-size:12.5px;color:var(--ink2)">SMTP_HOST(예: smtppro.zoho.com)·SMTP_USER·앱 비밀번호가 맞는지 확인하세요. 2단계 인증을 켰다면 계정 비밀번호가 아니라 앱 비밀번호를 써야 합니다.</p>', '<p style="margin:0 0 10px">SMTP <b>authentication/connection failed.</b> The secrets exist, but actual sending fails.</p><p style="margin:0 0 10px;font-size:12.5px;color:var(--ink2)">' + esc(_mailFnErr || "SMTP auth error") + '</p><p style="margin:0;font-size:12.5px;color:var(--ink2)">Check SMTP_HOST (e.g. smtppro.zoho.com), SMTP_USER and the app password. With 2-step verification on, use an app password, not the account password.</p>')
+        : L("<p style=\"margin:0 0 10px\">메일 함수가 <b>배포되지 않았습니다(HTTP 404).</b></p><p style=\"margin:0 0 10px;font-size:12.5px;color:var(--ink2)\">Supabase Edge Function <b>send-mail</b> 을 배포해야 자동 발송이 켜집니다. (GitHub Pages 는 서버 코드를 실행하지 못합니다.)</p><p style=\"margin:0;font-size:12.5px;color:var(--muted)\">그때까지 알림은 ‘메일 앱으로 보내기’로 수동 발송할 수 있습니다.</p>", "<p style=\"margin:0 0 10px\">The email function is <b>not deployed (HTTP 404).</b></p><p style=\"margin:0 0 10px;font-size:12.5px;color:var(--ink2)\">Deploy the Supabase Edge Function <b>send-mail</b> to enable automatic sending (GitHub Pages cannot run server code).</p><p style=\"margin:0;font-size:12.5px;color:var(--muted)\">Until then, use ‘Open in mail app’ to notify manually.</p>");
       openModal(
         '<div class="modal__head"><h2>' + L("메일 설정 점검", "Email setup check") + '</h2><button class="xbtn" data-act="modal-close">×</button></div>' +
         '<div class="modal__body">' +
@@ -4796,7 +4803,7 @@ function render(){ __render(); }
 <div style="position:fixed;left:12px;bottom:8px;z-index:40;font-size:10px;opacity:.5"><a href="/policies/privacy.html" style="color:inherit;text-decoration:none">DATASMITH 개인정보 처리방침</a> · <a href="/policies/terms.html" style="color:inherit;text-decoration:none">DATASMITH 이용약관</a> · <a href="/version.html" style="color:inherit;text-decoration:none">버전 관리</a></div>
 <script>window.LIVERA_NAV_DRAWER = 1;</script>
 <script src="/global-nav.js?v=2.34.5" defer></script>
-<script src="/install-prompt.js?v=2.34.6" defer></script>
+<script src="/install-prompt.js?v=804e932ad9" defer></script>
 <script>
 /* DATASMITH 공통 헤더 연동 */
 document.addEventListener('livera:logout', function () { location.reload(); });
@@ -4811,8 +4818,8 @@ document.addEventListener('click', function (e) {
   }
 }, true);
 </script>
-<link rel="stylesheet" href="cv-responsive.css?v=2.34.28" /><link rel="stylesheet" href="/datasmith-tokens.css?v=2.34.5"><link rel="stylesheet" href="/datasmith-cv/premium.css?v=2.34.5"><link rel="stylesheet" href="/datasmith-shell.css?v=2.34.31">
-<script src="cv-ui.js?v=2.34.5" defer></script>
+<link rel="stylesheet" href="cv-responsive.css?v=7412776d9b" /><link rel="stylesheet" href="/datasmith-tokens.css?v=b6a458aec9"><link rel="stylesheet" href="/datasmith-cv/premium.css?v=5a57607f60"><link rel="stylesheet" href="/datasmith-shell.css?v=ece4874461">
+<script src="cv-ui.js?v=418327f3e6" defer></script>
 </body>
 </html>
 

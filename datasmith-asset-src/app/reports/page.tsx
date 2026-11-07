@@ -44,7 +44,7 @@ export default function Reports(){
   <main className="pb-4">
     {/* 머리 — 홈 이동은 페이지를 옮겨가는 보조 수단일 뿐입니다 */}
     <header className="pt-3">
-      <Link href="/" className="inline-flex min-h-[28px] items-center gap-1 text-[11.5px] font-bold text-slate-500">
+      <Link prefetch={false} href="/" className="inline-flex min-h-[28px] items-center gap-1 text-[11.5px] font-bold text-slate-500">
         <span aria-hidden>←</span> 홈
       </Link>
       <h1 className="t-title mt-1">처분 리포트</h1>
@@ -146,7 +146,7 @@ export default function Reports(){
         if(!d)return null;
         const c=comparison(d,t);
         return (
-          <Link key={t.id} href={`/disposals/view/?id=${encodeURIComponent(d.id)}`} className="block border-b py-3">
+          <Link prefetch={false} key={t.id} href={`/disposals/view/?id=${encodeURIComponent(d.id)}`} className="block border-b py-3">
             <strong className="text-sm">{assets.find(a=>a.id===t.assetId)?.name??'자산'} · {getMethod(t.method).label}</strong>
             <p className="sub mt-1">예상 수입 {formatKrw(c.expectedIncome)} → 실제 {formatKrw(c.actualIncome)}</p>
             <p className="sub">차이 {c.incomeDiff===null?'예상 금액 미입력':formatSignedKrw(c.incomeDiff)} · 예상 비용 대비 {c.costDiff===null?'비교 불가':formatSignedKrw(c.costDiff)}</p>

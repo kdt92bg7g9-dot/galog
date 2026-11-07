@@ -37,17 +37,17 @@ export default function AppFooter() {
 
       <ul className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] font-bold text-[#0C1E36]">
         <li>
-          <Link href="https://datasmith.co.kr/policies/privacy.html" className="underline underline-offset-2">
+          <Link prefetch={false} href="https://datasmith.co.kr/policies/privacy.html" className="underline underline-offset-2">
             DATASMITH 개인정보 처리방침
           </Link>
         </li>
         <li>
-          <Link href="https://datasmith.co.kr/policies/terms.html" className="underline underline-offset-2">
+          <Link prefetch={false} href="https://datasmith.co.kr/policies/terms.html" className="underline underline-offset-2">
             DATASMITH 이용약관
           </Link>
         </li>
         <li>
-          <Link href="https://datasmith.co.kr/version.html" className="underline underline-offset-2">
+          <Link prefetch={false} href="https://datasmith.co.kr/version.html" className="underline underline-offset-2">
             버전 관리
           </Link>
         </li>

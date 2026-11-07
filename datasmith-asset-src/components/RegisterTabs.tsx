@@ -12,7 +12,7 @@ export default function RegisterTabs({ active }: { active: 'single' | 'bulk' | '
       {tabs.map((tab) => {
         const on = tab.key === active;
         return (
-          <Link
+          <Link prefetch={false}
             key={tab.key}
             role="tab"
             aria-selected={on}

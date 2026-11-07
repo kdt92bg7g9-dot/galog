@@ -57,10 +57,10 @@ export default function SettingsPage() {
 
       <CloudPanel />
       <HouseholdPanel />
-      <Link href="/shared/" className="btn-ghost w-full">함께 보는 항목</Link>
+      <Link prefetch={false} href="/shared/" className="btn-ghost w-full">함께 보는 항목</Link>
       <AccountSecurityPanel />
       <CloudBackupPanel />
-      <Link href="/reports/" className="btn-ghost w-full">월별 리포트 · 장부 내려받기</Link>
+      <Link prefetch={false} href="/reports/" className="btn-ghost w-full">월별 리포트 · 장부 내려받기</Link>
 
       <BackupPanel />
 
@@ -125,13 +125,13 @@ export default function SettingsPage() {
         <h3 className="h-sec">약관 · 방침</h3>
         <ul className="mt-1.5">
           <li>
-            <Link href="https://livera-project.netlify.app/policies/privacy.html" className="stmt-row">
+            <Link prefetch={false} href="https://datasmith.co.kr/policies/privacy.html" className="stmt-row">
               <span className="stmt-label">DATASMITH 개인정보 처리방침</span>
               <span className="stmt-value text-slate-400">›</span>
             </Link>
           </li>
           <li>
-            <Link href="https://livera-project.netlify.app/policies/terms.html" className="stmt-row">
+            <Link prefetch={false} href="https://datasmith.co.kr/policies/terms.html" className="stmt-row">
               <span className="stmt-label">DATASMITH 이용약관</span>
               <span className="stmt-value text-slate-400">›</span>
             </Link>

@@ -169,7 +169,7 @@ export default function WindDownPanel({
           </select>
           {loans.length === 0 ? (
             <span className="sub-2 mt-1 block">
-              등록된 대출이 없습니다. 먼저 <Link href="/assets/new/" className="font-bold underline">대출을 등록</Link>해
+              등록된 대출이 없습니다. 먼저 <Link prefetch={false} href="/assets/new/" className="font-bold underline">대출을 등록</Link>해
               주십시오.
             </span>
           ) : null}

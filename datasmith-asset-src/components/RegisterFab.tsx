@@ -55,13 +55,13 @@ export default function RegisterFab() {
         }`}
         style={{ transformOrigin: 'bottom right' }}
       >
-        <Link href="/assets/new/" className={optionClass} tabIndex={open ? 0 : -1}>
+        <Link prefetch={false} href="/assets/new/" className={optionClass} tabIndex={open ? 0 : -1}>
           <span aria-hidden className="text-[14px] font-extrabold leading-none">
             +
           </span>
           개별 등록
         </Link>
-        <Link href="/assets/bulk/" className={optionClass} tabIndex={open ? 0 : -1}>
+        <Link prefetch={false} href="/assets/bulk/" className={optionClass} tabIndex={open ? 0 : -1}>
           <span aria-hidden className="text-[14px] font-extrabold leading-none">
             +
           </span>

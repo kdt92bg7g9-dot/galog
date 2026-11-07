@@ -58,7 +58,7 @@ export default function DisposalNudge() {
                 −{formatKrw(row.accumulated)} · {Math.round(row.ratio * 100)}%
               </span>
             </div>
-            <Link
+            <Link prefetch={false}
               href={`/disposals/new/?assetId=${encodeURIComponent(row.asset.id)}`}
               className="mt-1 flex min-h-[34px] items-center justify-center rounded-[8px] border border-[#B5342A] bg-white text-[12px] font-bold text-[#B5342A]"
             >

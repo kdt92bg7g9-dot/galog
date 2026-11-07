@@ -90,7 +90,7 @@ function Wizard() {
         <p className="card px-4 py-6 text-center text-[13px] text-slate-600">
           처분 기록을 찾을 수 없습니다.
         </p>
-        <Link href="/disposals/" className="block text-center text-[13px] font-semibold text-blue-600">
+        <Link prefetch={false} href="/disposals/" className="block text-center text-[13px] font-semibold text-blue-600">
           처분 목록으로
         </Link>
       </main>
@@ -167,14 +167,14 @@ function Wizard() {
   return (
     <main className="space-y-4">
       <div className="flex items-center justify-between">
-        <Link
+        <Link prefetch={false}
           href={asset ? `/assets/view/?id=${encodeURIComponent(asset.id)}` : '/disposals/'}
           className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-slate-600"
         >
           ←
         </Link>
         <div className="flex gap-1.5">
-          <Link href={`/disposals/edit/?id=${encodeURIComponent(d.id)}`} className="btn-ghost">
+          <Link prefetch={false} href={`/disposals/edit/?id=${encodeURIComponent(d.id)}`} className="btn-ghost">
             수정
           </Link>
           <button
@@ -459,7 +459,7 @@ function Wizard() {
               <p className="mt-1 text-[12px] leading-5 text-slate-600">
                 보상판매로 받은 새 제품은 자산으로 따로 등록해야 전체 자산이 맞습니다.
               </p>
-              <Link
+              <Link prefetch={false}
                 href="/assets/new/"
                 className="mt-3 flex min-h-[44px] items-center justify-center rounded-[9px] border border-blue-200 bg-blue-50 text-[13px] font-bold text-blue-700"
               >
@@ -668,13 +668,13 @@ function Wizard() {
             />
           </dl>
           <div className="flex gap-2">
-            <Link
+            <Link prefetch={false}
               href={`/disposals/edit/?id=${encodeURIComponent(d.id)}`}
               className="flex min-h-[46px] flex-1 items-center justify-center rounded-[9px] border border-green-300 bg-white text-[13px] font-bold text-green-900"
             >
               내용 수정
             </Link>
-            <Link
+            <Link prefetch={false}
               href="/disposals/"
               className="flex min-h-[46px] flex-1 items-center justify-center rounded-[9px] bg-green-700 text-[13px] font-bold text-white"
             >

@@ -108,7 +108,7 @@ export default function DailyCostPanel({ asset, transactions }: { asset: Asset; 
         <div key={t.id} className="mt-2">
           <Result result={costForTransaction(asset, t)} />
           {!t.recoveredAt ? (
-            <Link className="btn-ghost mt-2" href={`/disposals/edit/?id=${encodeURIComponent(t.disposalId)}`}>
+            <Link prefetch={false} className="btn-ghost mt-2" href={`/disposals/edit/?id=${encodeURIComponent(t.disposalId)}`}>
               대금 받은 날 입력
             </Link>
           ) : null}

@@ -161,7 +161,7 @@ export default function CommunityPage() {
     <main className="space-y-3">
       <div className="flex items-center justify-between">
         <h2 className="text-[16px] font-extrabold tracking-[-0.02em]">커뮤니티</h2>
-        <Link href="/settings/" className="text-[11px] font-bold text-[#0C1E36]">
+        <Link prefetch={false} href="/settings/" className="text-[11px] font-bold text-[#0C1E36]">
           설정으로
         </Link>
       </div>

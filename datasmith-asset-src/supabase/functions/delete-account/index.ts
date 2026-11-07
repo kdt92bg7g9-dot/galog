@@ -1,6 +1,6 @@
 import {createClient} from 'npm:@supabase/supabase-js@2.118.0';
 const URL_=Deno.env.get('SUPABASE_URL')??'',PUBLIC_KEY=Deno.env.get('SUPABASE_ANON_KEY')??'',ADMIN_KEY=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')??'';
-const origins=(Deno.env.get('ALLOWED_ORIGINS')??'https://leafy-phoenix-ebf722.netlify.app').split(',').map(x=>x.trim()).filter(Boolean);
+const origins=(Deno.env.get('ALLOWED_ORIGINS')??'https://datasmith.co.kr,https://www.datasmith.co.kr').split(',').map(x=>x.trim()).filter(Boolean);
 Deno.serve(async(req:Request)=>{
  const origin=req.headers.get('Origin')??'';const headers:Record<string,string>={'Content-Type':'application/json','Cache-Control':'no-store','Vary':'Origin','Access-Control-Allow-Headers':'authorization, apikey, content-type, x-client-info','Access-Control-Allow-Methods':'POST, OPTIONS'};
  if(origin&&origins.includes(origin))headers['Access-Control-Allow-Origin']=origin;

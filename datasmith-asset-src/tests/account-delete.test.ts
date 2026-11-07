@@ -11,7 +11,7 @@ function setup(options:{noUser?:boolean;wrongPassword?:boolean;otherUser?:boolea
  const factory=(_url:string,key:string,config?:{global?:unknown})=>key==='admin'?admin:config?.global?{auth:{getUser:async()=>({data:{user:options.noUser?null:{id:uid,email:'a@example.invalid',email_confirmed_at:'yes'}},error:options.noUser?{}:null})}}:{auth:{signInWithPassword:async()=>({data:{user:{id:options.otherUser?'other':uid},session:options.wrongPassword?null:{}},error:options.wrongPassword?{}:null}),signOut:async()=>({error:null})}};
  const Deno={env:{get:(k:string)=>({SUPABASE_URL:'https://test.invalid',SUPABASE_ANON_KEY:'public',SUPABASE_SERVICE_ROLE_KEY:options.missingAdmin?'':'admin'}[k])},serve:(h:typeof handler)=>{handler=h;}};
  new Function('Deno','createClient',javascript)(Deno,factory);
- const run=async(body:unknown={password:'a-secure-password',confirmation:'계정 영구 삭제'},origin='https://leafy-phoenix-ebf722.netlify.app',token=true)=>handler!(new Request('https://test.invalid/functions/v1/delete-account',{method:'POST',headers:{Origin:origin,...(token?{Authorization:'Bearer user-token'}:{}),'Content-Type':'application/json'},body:JSON.stringify(body)}));
+ const run=async(body:unknown={password:'a-secure-password',confirmation:'계정 영구 삭제'},origin='https://datasmith.co.kr',token=true)=>handler!(new Request('https://test.invalid/functions/v1/delete-account',{method:'POST',headers:{Origin:origin,...(token?{Authorization:'Bearer user-token'}:{}),'Content-Type':'application/json'},body:JSON.stringify(body)}));
  return {calls,run};
 }
 describe('계정 삭제 Edge handler (네트워크 대역)',()=>{

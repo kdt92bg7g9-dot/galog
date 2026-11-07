@@ -61,7 +61,7 @@ export default function DisposalsPage() {
           >
             {selectMode ? '선택 종료' : '선택'}
           </button>
-          <Link href="/disposals/methods/" className="btn-ghost">
+          <Link prefetch={false} href="/disposals/methods/" className="btn-ghost">
             처분 방법 보기
           </Link>
         </div>
@@ -143,7 +143,7 @@ export default function DisposalsPage() {
             const kind = d.transferKind === 'paid' ? '유상' : d.transferKind === 'free' ? '무상' : '';
             return (
               <li key={d.id} className="relative">
-                <Link
+                <Link prefetch={false}
                   href={`/disposals/view/?id=${encodeURIComponent(d.id)}`}
                   className="card relative block overflow-hidden py-3 pl-[15px] pr-4 active:bg-slate-50"
                 >

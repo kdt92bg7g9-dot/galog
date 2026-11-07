@@ -97,7 +97,7 @@ export default function FixedCostPanel({
             const change = lastCostChange(byId.get(it.assetId));
             return (
               <li key={it.assetId} className="border-b border-slate-100 last:border-0">
-                <Link href={`/assets/view/?id=${encodeURIComponent(it.assetId)}`} className="stmt-row">
+                <Link prefetch={false} href={`/assets/view/?id=${encodeURIComponent(it.assetId)}`} className="stmt-row">
                   <span className="stmt-label flex min-w-0 items-center gap-1.5">
                     <ShareBadge scope={shareMap?.[it.assetId]} field="fixedCost" />
                     <span className="min-w-0 truncate">{it.name}</span>
@@ -138,7 +138,7 @@ export default function FixedCostPanel({
                   );
                 })()}
                 {high ? (
-                  <Link
+                  <Link prefetch={false}
                     href={`/assets/view/?id=${encodeURIComponent(it.assetId)}`}
                     className="mb-1.5 block rounded-[8px] bg-amber-50 px-2.5 py-1.5 text-[11px] leading-4 text-amber-800"
                   >
@@ -158,7 +158,7 @@ export default function FixedCostPanel({
       ) : null}
 
       {sharedTotal > 0 ? (
-        <Link href="/shared/" className="stmt-row mt-2 border-t border-slate-200 pt-2">
+        <Link prefetch={false} href="/shared/" className="stmt-row mt-2 border-t border-slate-200 pt-2">
           <span className="stmt-label flex min-w-0 items-center gap-1.5">
             <ShareBadge scope={{ asset: false, fixedCost: true }} field="fixedCost" />
             <span className="truncate">함께 보는 고정비 {sharedFixed?.count ?? 0}건</span>

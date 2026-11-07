@@ -192,7 +192,7 @@ export default function BottomNav() {
                 const active = isActive(tab.href);
                 return (
                   <li key={tab.href} className="shrink-0">
-                    <Link href={tab.href} aria-current={active ? 'page' : undefined} className={itemClass(active)}>
+                    <Link prefetch={false} href={tab.href} aria-current={active ? 'page' : undefined} className={itemClass(active)}>
                       {icon(tab, active)}
                       <span className={labelClass(active)}>{tab.label}</span>
                     </Link>
@@ -208,7 +208,7 @@ export default function BottomNav() {
           <p aria-hidden className="px-6 pb-1 pt-[14px]">
             <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">System</span>
           </p>
-          <Link
+          <Link prefetch={false}
             href="/settings/"
             aria-current={isActive('/settings/') ? 'page' : undefined}
             className={itemClass(isActive('/settings/'))}

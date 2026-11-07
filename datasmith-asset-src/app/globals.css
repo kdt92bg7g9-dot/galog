@@ -480,3 +480,84 @@ h4 {
     max-width: 100%;
   }
 }
+
+/* ===== v2.34.33 입력칸 한 벌(통일) =====
+   화면마다 높이·글자 크기·둥글기가 달랐던 입력칸(input/select/textarea)을 한 규격으로 맞춥니다.
+   · 높이 44px · 좌우 12px · 둥글기 10px · 테두리 #cbd5e1 · 예시문구(placeholder) 회색
+   · 글자: 터치 기기 16px(아이폰 확대 방지) / 마우스 기기 15px
+   · 체크박스·라디오·버튼·파일 선택은 제외. 예외가 필요하면 className 에 input-compact 를 붙입니다. */
+input:not([type]):not(.input-compact),
+input[type="text"]:not(.input-compact),
+input[type="number"]:not(.input-compact),
+input[type="url"]:not(.input-compact),
+input[type="email"]:not(.input-compact),
+input[type="password"]:not(.input-compact),
+input[type="search"]:not(.input-compact),
+input[type="tel"]:not(.input-compact),
+input[type="date"]:not(.input-compact),
+input[type="time"]:not(.input-compact),
+input[type="month"]:not(.input-compact),
+input[type="datetime-local"]:not(.input-compact),
+select:not(.input-compact) {
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background-color: #fff;
+  color: #0c1e36;
+  font-size: 16px;
+  font-weight: 500;
+}
+textarea:not(.input-compact) {
+  box-sizing: border-box;
+  min-height: 88px;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background-color: #fff;
+  color: #0c1e36;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+input:not(.input-compact)::placeholder,
+textarea:not(.input-compact)::placeholder {
+  color: #94a3b8;
+  font-weight: 400;
+  opacity: 1;
+}
+input:not([type]):not(.input-compact):focus,
+input[type="text"]:not(.input-compact):focus,
+input[type="number"]:not(.input-compact):focus,
+input[type="url"]:not(.input-compact):focus,
+input[type="email"]:not(.input-compact):focus,
+input[type="password"]:not(.input-compact):focus,
+input[type="search"]:not(.input-compact):focus,
+input[type="tel"]:not(.input-compact):focus,
+input[type="date"]:not(.input-compact):focus,
+input[type="time"]:not(.input-compact):focus,
+input[type="month"]:not(.input-compact):focus,
+input[type="datetime-local"]:not(.input-compact):focus,
+select:not(.input-compact):focus,
+textarea:not(.input-compact):focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+@media (hover: hover) and (pointer: fine) {
+  input:not([type]):not(.input-compact),
+  input[type="text"]:not(.input-compact),
+  input[type="number"]:not(.input-compact),
+  input[type="url"]:not(.input-compact),
+  input[type="email"]:not(.input-compact),
+  input[type="password"]:not(.input-compact),
+  input[type="search"]:not(.input-compact),
+  input[type="tel"]:not(.input-compact),
+  input[type="date"]:not(.input-compact),
+  input[type="time"]:not(.input-compact),
+  input[type="month"]:not(.input-compact),
+  input[type="datetime-local"]:not(.input-compact),
+  select:not(.input-compact),
+  textarea:not(.input-compact) { font-size: 15px; }
+}

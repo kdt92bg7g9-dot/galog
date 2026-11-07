@@ -30,7 +30,7 @@ function EditAsset() {
         <p className="card px-4 py-6 text-center text-[13px] text-slate-600">
           수정할 자산을 찾을 수 없습니다.
         </p>
-        <Link href="/assets/" className="block text-center text-[13px] font-semibold text-blue-600">
+        <Link prefetch={false} href="/assets/" className="block text-center text-[13px] font-semibold text-blue-600">
           목록으로
         </Link>
       </main>
@@ -40,7 +40,7 @@ function EditAsset() {
   return (
     <main className="space-y-4">
       <div className="flex items-center gap-2">
-        <Link
+        <Link prefetch={false}
           href={`/assets/view/?id=${encodeURIComponent(asset.id)}`}
           className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-slate-600"
         >

@@ -232,7 +232,7 @@ export default function MarketPanel({ asset }: { asset: Asset }) {
           <button
             type="button"
             onClick={add}
-            className="min-h-[42px] shrink-0 rounded-[9px] bg-blue-700 px-4 text-[12.5px] font-bold text-white"
+            className="min-h-[44px] shrink-0 rounded-[9px] bg-blue-700 px-4 text-[12.5px] font-bold text-white"
           >
             추가
           </button>
@@ -278,7 +278,7 @@ export default function MarketPanel({ asset }: { asset: Asset }) {
         ) : null}
       </div>
 
-      <label className="block mt-2 text-sm">매물 원문 링크<input aria-label="매물 원문 링크" type="url" value={sourceUrl} onChange={e=>setSourceUrl(e.target.value)} placeholder="https://… (선택)" className="w-full border rounded-lg p-2 mt-1" /></label>
+      <label className="block mt-3"><span className="h-cap block">매물 원문 링크</span><input aria-label="매물 원문 링크" type="url" value={sourceUrl} onChange={e=>setSourceUrl(e.target.value)} placeholder="https://… (선택)" className="mt-1.5 w-full" /></label>
       {/* 6. 모은 가격 목록 */}
       {samples.length > 0 ? (
         <ul className="mt-2.5 border-t border-slate-200 pt-1">

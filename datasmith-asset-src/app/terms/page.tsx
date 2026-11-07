@@ -6,7 +6,7 @@ export default function TermsPage() {
   return (
     <main className="space-y-3">
       <div className="flex items-center gap-2">
-        <Link href="/settings/" aria-label="뒤로" className="flex h-9 w-9 items-center justify-center rounded-[9px] border border-slate-300 bg-white text-[13.5px] text-slate-600">←</Link>
+        <Link prefetch={false} href="/settings/" aria-label="뒤로" className="flex h-9 w-9 items-center justify-center rounded-[9px] border border-slate-300 bg-white text-[13.5px] text-slate-600">←</Link>
         <h2 className="text-[16px] font-extrabold tracking-[-0.02em]">DATASMITH 이용약관</h2>
       </div>
       <section className="card card-pad">

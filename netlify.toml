@@ -4,7 +4,7 @@
 # · Drag & Drop 배포: build 명령은 무시되고, 폴더에 포함된 datasmith-asset/ 정적물이 그대로 올라갑니다.
 [build]
   publish = "."
-  command = "bash scripts/build-datasmith-asset.sh"
+  command = "bash scripts/build-datasmith-asset.sh && node scripts/stamp-assets.js"
   functions = "netlify/functions"
 
 [build.environment]

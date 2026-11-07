@@ -131,7 +131,7 @@ export default function HomePage() {
             return (
               <li key={key} className="border-t border-slate-100 first:border-0">
                 {/* 카테고리를 누르면 그 카테고리만 모아 보여 줍니다 */}
-                <Link
+                <Link prefetch={false}
                   href={`/assets/?category=${encodeURIComponent(key)}`}
                   className="flex min-h-[40px] items-center justify-between gap-2 py-[7px] active:opacity-70"
                   aria-label={`${meta.label} ${count}개만 보기`}
@@ -157,7 +157,7 @@ export default function HomePage() {
       <section key="recent">
         <div className="mb-2 flex items-baseline justify-between">
           <h3 className="h-sec">최근 자산</h3>
-          <Link href="/assets/" className="text-[11px] font-bold text-[#0C1E36]">
+          <Link prefetch={false} href="/assets/" className="text-[11px] font-bold text-[#0C1E36]">
             전체
           </Link>
         </div>
@@ -207,13 +207,13 @@ export default function HomePage() {
       <SharedHomePanel items={sharedItems} />
 
       <div className="grid grid-cols-2 gap-2">
-        <Link
+        <Link prefetch={false}
           href="/assets/new/"
           className="flex min-h-[46px] items-center justify-center rounded-[10px] bg-[#0C1E36] text-[13.5px] font-extrabold text-white shadow-[0_3px_12px_rgba(12,30,54,0.35)]"
         >
           + 개별 등록
         </Link>
-        <Link
+        <Link prefetch={false}
           href="/assets/bulk/"
           className="flex min-h-[46px] items-center justify-center rounded-[10px] bg-[#0C1E36] text-[13.5px] font-extrabold text-white shadow-[0_3px_12px_rgba(12,30,54,0.35)]"
         >
@@ -221,7 +221,7 @@ export default function HomePage() {
         </Link>
       </div>
 
-      <Link href="/settings/" className="flex min-h-[46px] flex-col items-center justify-center rounded-[10px] border border-slate-300 bg-white px-3">
+      <Link prefetch={false} href="/settings/" className="flex min-h-[46px] flex-col items-center justify-center rounded-[10px] border border-slate-300 bg-white px-3">
         <span className="text-[13px] font-bold text-slate-900">목표 재설정</span>
         <span className="mt-0.5 text-[11px] font-medium text-slate-500">
           현재는 {progress.name.split(' · ')[0]}(으)로 설정되어 있습니다.
@@ -247,7 +247,7 @@ function Metric({ label, value, metricKey }: { label: string; value: string; met
   );
   if (!metricKey) return <div>{inner}</div>;
   return (
-    <Link href={`/metrics/?key=${encodeURIComponent(metricKey)}`} className="block min-w-0">
+    <Link prefetch={false} href={`/metrics/?key=${encodeURIComponent(metricKey)}`} className="block min-w-0">
       {inner}
     </Link>
   );

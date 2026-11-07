@@ -63,7 +63,7 @@ function MetricInner() {
       <div className="card card-pad mt-3">
         <p className="text-[13px] font-bold text-slate-900">지원하지 않는 지표입니다.</p>
         <p className="sub-2 mt-1">홈으로 이동한 뒤 다시 눌러 주십시오.</p>
-        <Link
+        <Link prefetch={false}
           href="/"
           className="mt-3 flex min-h-[44px] items-center justify-center rounded-[10px] border border-slate-300 bg-white text-[13px] font-bold text-slate-800"
         >
@@ -80,7 +80,7 @@ function MetricInner() {
     <div className="pb-4">
       {/* 머리 */}
       <div className="flex items-center gap-2 pt-3">
-        <Link
+        <Link prefetch={false}
           href="/"
           aria-label="홈으로"
           className="flex h-[32px] w-[32px] items-center justify-center rounded-[9px] border border-slate-300 bg-white text-[15px] text-slate-600"
@@ -120,7 +120,7 @@ function MetricInner() {
           <div className="mt-2">
             <p className="text-[12.5px] leading-5 text-slate-600">{detail.emptyText}</p>
             {detail.action ? (
-              <Link
+              <Link prefetch={false}
                 href={detail.action.href}
                 className="mt-2.5 flex min-h-[44px] items-center justify-center rounded-[10px] bg-[#0C1E36] px-3 text-[13px] font-bold text-white"
               >
@@ -134,7 +134,7 @@ function MetricInner() {
               {detail.items.map((it, i) => (
                 <li key={`${it.id}-${i}`} className="border-t border-slate-100 first:border-0">
                   <div className="flex items-center gap-2 py-2">
-                    <Link href={it.href} className="min-w-0 flex-1">
+                    <Link prefetch={false} href={it.href} className="min-w-0 flex-1">
                       <div className="truncate text-[12.5px] font-bold text-slate-900">{it.name}</div>
                       <div className="mt-0.5 break-keep text-[10.5px] leading-4 text-slate-500">
                         {it.reason}
@@ -145,7 +145,7 @@ function MetricInner() {
                         <div className="num text-[12px] font-extrabold text-slate-800">{it.amount}</div>
                       ) : null}
                       {it.action ? (
-                        <Link
+                        <Link prefetch={false}
                           href={it.action.href}
                           className="mt-1 inline-flex min-h-[28px] items-center rounded-[7px] border border-slate-300 px-2 text-[10.5px] font-bold text-slate-700"
                         >
@@ -158,7 +158,7 @@ function MetricInner() {
               ))}
             </ul>
             {detail.action ? (
-              <Link
+              <Link prefetch={false}
                 href={detail.action.href}
                 className="mt-2 flex min-h-[44px] items-center justify-center rounded-[10px] border border-slate-300 bg-white px-3 text-[12.5px] font-bold text-slate-800"
               >
@@ -378,7 +378,7 @@ function ValueCostAnalysis() {
   return (
     <div className="pb-4">
       <header className="pt-3">
-        <Link href="/" className="inline-flex min-h-[28px] items-center gap-1 text-[11.5px] font-bold text-slate-500">
+        <Link prefetch={false} href="/" className="inline-flex min-h-[28px] items-center gap-1 text-[11.5px] font-bold text-slate-500">
           <span aria-hidden>←</span> 홈
         </Link>
         <h1 className="t-title mt-1">가치·비용 분석</h1>
@@ -392,7 +392,7 @@ function ValueCostAnalysis() {
             구매가·구매일·내용연수가 입력된 보유 자산이 있으면 지금 가치와 누적 감가를 이 화면에서
             함께 보여 드립니다. 현금·예금·대출·고정비는 감가 계산 대상이 아닙니다.
           </p>
-          <Link href="/assets/new/" className="btn-primary mt-3">
+          <Link prefetch={false} href="/assets/new/" className="btn-primary mt-3">
             자산 등록하기
           </Link>
         </section>
@@ -480,7 +480,7 @@ function ValueCostAnalysis() {
             <ul className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {byDep.map((r) => (
                 <li key={r.asset.id} className="rounded-[10px] border border-slate-100 px-3 py-2.5">
-                  <Link
+                  <Link prefetch={false}
                     href={`/assets/view/?id=${encodeURIComponent(r.asset.id)}`}
                     className="t-body fit block font-bold text-slate-900"
                   >

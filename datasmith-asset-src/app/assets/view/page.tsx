@@ -56,7 +56,7 @@ function AssetDetail() {
         <p className="card px-4 py-6 text-center text-[12.5px] leading-5 text-slate-600">
           자산을 찾을 수 없습니다. 삭제되었거나 이 기기에 기록이 없습니다.
         </p>
-        <Link href="/assets/" className="block text-center text-[12.5px] font-bold text-blue-600">
+        <Link prefetch={false} href="/assets/" className="block text-center text-[12.5px] font-bold text-blue-600">
           목록으로
         </Link>
       </main>
@@ -125,7 +125,7 @@ function AssetDetail() {
       <PinnedComment recordId={asset.id} />
 
       <div className="flex items-center justify-between">
-        <Link
+        <Link prefetch={false}
           href="/assets/"
           aria-label="뒤로"
           className="flex h-9 w-9 items-center justify-center rounded-[9px] border border-slate-300 bg-white text-[13.5px] text-slate-600"
@@ -133,7 +133,7 @@ function AssetDetail() {
           ←
         </Link>
         <div className="flex gap-1.5">
-          <Link href={`/assets/edit/?id=${encodeURIComponent(asset.id)}`} className="btn-ghost">
+          <Link prefetch={false} href={`/assets/edit/?id=${encodeURIComponent(asset.id)}`} className="btn-ghost">
             수정
           </Link>
           <button
@@ -267,7 +267,7 @@ function AssetDetail() {
       <section className="card card-pad">
         <div className="flex items-baseline justify-between">
           <h3 className="h-sec">처분</h3>
-          <Link href="/disposals/" className="text-[11px] font-bold text-blue-600">
+          <Link prefetch={false} href="/disposals/" className="text-[11px] font-bold text-blue-600">
             처분 기록
           </Link>
         </div>
@@ -283,7 +283,7 @@ function AssetDetail() {
               const t = moneyTotals(d);
               return (
                 <li key={d.id}>
-                  <Link
+                  <Link prefetch={false}
                     href={`/disposals/view/?id=${encodeURIComponent(d.id)}`}
                     className="flex items-center justify-between rounded-[8px] border border-slate-200 px-3 py-2.5 active:bg-slate-50"
                   >
@@ -308,7 +308,7 @@ function AssetDetail() {
           </ul>
         ) : null}
 
-        <Link
+        <Link prefetch={false}
           href={`/disposals/new/?assetId=${encodeURIComponent(asset.id)}`}
           className="btn-primary mt-3"
         >

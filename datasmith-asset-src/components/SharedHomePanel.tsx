@@ -27,7 +27,7 @@ export default function SharedHomePanel({ items }: { items: SharedItem[] }) {
       <ul className="mt-2 border-t border-slate-200 pt-1">
         {view.rows.map((row) => (
           <li key={row.key}>
-            <Link href="/shared/" className="stmt-row">
+            <Link prefetch={false} href="/shared/" className="stmt-row">
               <span className="stmt-label flex min-w-0 items-center gap-1.5">
                 <span aria-hidden className="h-[6px] w-[6px] shrink-0 rounded-full" style={{ background: row.categoryColor }} />
                 <span className="min-w-0 truncate">{row.name}</span>
@@ -39,7 +39,7 @@ export default function SharedHomePanel({ items }: { items: SharedItem[] }) {
         ))}
       </ul>
 
-      <Link
+      <Link prefetch={false}
         href="/shared/"
         className="mt-2 flex min-h-[40px] items-center justify-center rounded-[9px] border border-slate-300 bg-white text-[12.5px] font-bold text-slate-800"
       >

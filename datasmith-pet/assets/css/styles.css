@@ -195,7 +195,7 @@ img{display:block;max-width:100%}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .grow{flex:1;min-width:0}
 .row{display:flex;align-items:center;gap:10px}
-.row.wrap{flex-wrap:wrap}
+.row.wrap{flex-wrap:wrap;max-width:none;margin-left:0;margin-right:0;padding:0}
 
 /* empty */
 .empty{padding:40px 20px;text-align:center;color:var(--ink-3)}
@@ -203,11 +203,15 @@ img{display:block;max-width:100%}
 .empty p{font-size:13px;line-height:1.7}
 
 /* ============ hero ============ */
-.hero{display:grid;grid-template-columns:1fr 300px;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
-.hero-main{padding:26px 28px 24px;border-right:1px solid var(--line);position:relative}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 316px;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.hero-main{padding:26px 28px 24px;border-right:1px solid var(--line);position:relative;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-width:0}
+.hero-main>.row{justify-content:flex-start}
+.hero-main .lede{max-width:52ch}
 .hero-main h1{font-family:var(--serif);font-size:clamp(24px,2.9vw,31px);font-weight:600;letter-spacing:-.055em;line-height:1.4;margin:12px 0 0;max-width:20ch}
 .hero-main .lede{margin-top:10px;font-size:13px;color:var(--ink-3);line-height:1.7;max-width:44ch}
-.hero-side{padding:20px;background:linear-gradient(180deg,#FBFCF9,#F4F6F1);display:flex;flex-direction:column;gap:12px}
+.hero-side{padding:20px;background:linear-gradient(180deg,#FBFCF9,#F4F6F1);display:flex;flex-direction:column;justify-content:center;gap:4px}
+.hero-side .statline{min-height:44px;align-items:center}
+.hero-side .statline .v{font-size:14px!important;display:flex;align-items:baseline;gap:2px}
 .statline{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line)}
 .statline:last-child{border-bottom:0}
 .statline .k{font-size:11.5px;color:var(--ink-3)}
@@ -499,7 +503,7 @@ img{display:block;max-width:100%}
 /* responsive */
 .mobile-bar{display:none}
 @media (max-width:1080px){
-  .hero{grid-template-columns:1fr 260px}
+  .hero{grid-template-columns:minmax(0,1fr) 260px}
   .scan-grid{grid-template-columns:1fr 280px}
 }
 @media (max-width:940px){

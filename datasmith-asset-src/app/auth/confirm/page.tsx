@@ -65,7 +65,7 @@ export default function AuthConfirmPage() {
           <p className="sub mt-1.5">
             이메일이 <strong>{email || '새 주소'}</strong>(으)로 변경되었습니다. 다음 로그인부터 새 주소를 사용하십시오.
           </p>
-          <Link href="/settings/" className="btn-primary mt-2.5 w-full">
+          <Link prefetch={false} href="/settings/" className="btn-primary mt-2.5 w-full">
             설정으로 이동
           </Link>
         </section>
@@ -76,7 +76,7 @@ export default function AuthConfirmPage() {
             링크가 만료되었거나 이미 사용되었습니다. 설정의 이메일 변경에서 확인 메일을 다시 보내십시오. 설정에
             「변경 대기 중」 주소가 보이면 아직 완료되지 않은 것입니다.
           </p>
-          <Link href="/settings/" className="btn-primary mt-2.5 w-full">
+          <Link prefetch={false} href="/settings/" className="btn-primary mt-2.5 w-full">
             설정으로 이동
           </Link>
         </section>
