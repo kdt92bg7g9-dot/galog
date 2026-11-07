@@ -12,6 +12,8 @@ import { formatKrw } from '@/lib/format';
 import { newId, upsertAsset, loadWorkspace, loadAssets, loadPrefs } from '@/lib/storage';
 import { categoryProfile } from '@/lib/categoryFields';
 import MoneyInput from '@/components/MoneyInput';
+import AmountHistoryEditor from '@/components/AmountHistoryEditor';
+import { cleanHistory, historyEntries } from '@/lib/amountHistory';
 import {
   BILLING_CYCLES,
   CASH_KINDS,
@@ -48,6 +50,7 @@ type FormState = {
   amountVariability: 'same' | 'variable' | 'yearly';
   yearlyAmounts: Record<string, number>;
   monthlyAmounts: Record<string, number>;
+  amountHistory: Record<string, number>;
   billingDay: string;
   // 대출 · 예금
   annualRate: string;
@@ -80,6 +83,7 @@ function toForm(asset?: Asset): FormState {
     amountVariability: asset?.amountVariability === 'variable' ? 'variable' : asset?.amountVariability === 'yearly' ? 'yearly' : 'same',
     yearlyAmounts: (asset?.yearlyAmounts ?? {}) as Record<string, number>,
     monthlyAmounts: (asset?.monthlyAmounts ?? {}) as Record<string, number>,
+    amountHistory: cleanHistory(asset?.amountHistory),
     billingDay: asset?.billingDay != null ? String(asset.billingDay) : '',
     annualRate: asset?.annualRate != null ? String(asset.annualRate) : '',
     loanTermMonths: asset?.loanTermMonths != null ? String(asset.loanTermMonths) : '',
@@ -219,14 +223,20 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
   // 변동형 고정비 — 입력한 월별 금액으로 연간 통계를 실시간 계산합니다.
   const variableYear = useMemo(() => {
     if (!isSubscription || form.amountVariability !== 'variable') return null;
-    const entered = MONTH_KEYS.map((k, i) => ({ m: i + 1, v: form.monthlyAmounts[k] ?? null })).filter(
+    // 올해 날짜별 내역(그 달의 마지막 날짜 값)이 우선, 없는 달은 예전 월별 입력
+    const yr = String(new Date().getFullYear());
+    const byMonth: Record<number, number> = {};
+    for (const e of historyEntries({ amountHistory: form.amountHistory }).slice().reverse()) {
+      if (e.date.startsWith(yr + '-')) byMonth[Number(e.date.slice(5, 7))] = e.amount;
+    }
+    const entered = MONTH_KEYS.map((k, i) => ({ m: i + 1, v: byMonth[i + 1] ?? form.monthlyAmounts[k] ?? null })).filter(
       (x) => typeof x.v === 'number' && (x.v as number) > 0,
     ) as { m: number; v: number }[];
     const total = entered.reduce((sum, x) => sum + x.v, 0);
     const max = entered.length ? entered.reduce((a, b) => (b.v > a.v ? b : a)) : null;
     const min = entered.length ? entered.reduce((a, b) => (b.v < a.v ? b : a)) : null;
     return { total, count: entered.length, avg: entered.length ? Math.round(total / entered.length) : 0, max, min };
-  }, [isSubscription, form.amountVariability, form.monthlyAmounts]);
+  }, [isSubscription, form.amountVariability, form.monthlyAmounts, form.amountHistory]);
 
   const contractPreview = useMemo(() => {
     if (!isSubscription) return null;
@@ -334,6 +344,10 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
       monthlyAmounts:
         isSubscription && form.amountVariability === 'variable'
           ? Object.fromEntries(MONTH_KEYS.map((k) => [k, form.monthlyAmounts[k]]).filter(([, v]) => typeof v === 'number' && (v as number) > 0))
+          : undefined,
+      amountHistory:
+        isSubscription && form.amountVariability === 'variable'
+          ? (Object.keys(form.amountHistory).length ? form.amountHistory : {})
           : undefined,
       yearlyAmounts:
         isSubscription && form.amountVariability === 'yearly'
@@ -584,23 +598,39 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
             </div>
           </Field>
           {form.amountVariability === 'variable' ? (
-            <Field label="월별 금액 (1월~12월)">
-              <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
-                {MONTH_KEYS.map((k, i) => (
-                  <label key={k} className="flex items-center gap-2">
-                    <span className="w-8 shrink-0 text-[12px] font-semibold text-slate-600">{i + 1}월</span>
-                    <input
-                      inputMode="numeric"
-                      value={form.monthlyAmounts[k] ?? ''}
-                      onChange={(e) => setMonthAmount(k, e.target.value)}
-                      placeholder="미입력"
-                      className="num w-full rounded-[8px] border border-slate-300 px-2.5 py-2 text-[15px]"
-                    />
-                  </label>
-                ))}
-              </div>
-              <span className="sub-2">실제로 낸 달에만 적으면 됩니다. 모바일에서는 세로로, PC에서는 격자로 배치됩니다.</span>
-            </Field>
+            <>
+              <Field label="월 납부액 내역 (날짜별로 쌓기)">
+                <AmountHistoryEditor
+                  value={form.amountHistory}
+                  onChange={(next) => set('amountHistory', next)}
+                  amountLabel="낸 금액"
+                  addLabel="이번 금액 추가"
+                />
+                <span className="sub-2">가장 최근 날짜의 금액이 월 고정비로 쓰입니다. 이후에는 자산 상세 화면에서도 계속 추가할 수 있습니다.</span>
+              </Field>
+              <Field label="예전 월별 입력 (1월~12월)">
+                <details className="rounded-[8px] border border-slate-200 px-3 py-2">
+                  <summary className="cursor-pointer text-[12.5px] font-bold text-slate-600">
+                    {MONTH_KEYS.filter((k) => form.monthlyAmounts[k]).length > 0 ? `이전에 입력한 ${MONTH_KEYS.filter((k) => form.monthlyAmounts[k]).length}개월 보기·수정` : '월별로 직접 적으려면 열기'}
+                  </summary>
+                  <div className="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
+                    {MONTH_KEYS.map((k, i) => (
+                      <label key={k} className="flex items-center gap-2">
+                        <span className="w-8 shrink-0 text-[12px] font-semibold text-slate-600">{i + 1}월</span>
+                        <input
+                          inputMode="numeric"
+                          value={form.monthlyAmounts[k] ?? ''}
+                          onChange={(e) => setMonthAmount(k, e.target.value)}
+                          placeholder="미입력"
+                          className="num w-full rounded-[8px] border border-slate-300 px-2.5 py-2 text-[15px]"
+                        />
+                      </label>
+                    ))}
+                  </div>
+                  <span className="sub-2 mt-1 block">날짜별 내역이 없는 달에만 쓰이는 예전 방식 입력입니다.</span>
+                </details>
+              </Field>
+            </>
           ) : null}
           {form.amountVariability === 'yearly' ? (
             <Field label="연도별 결제 금액">

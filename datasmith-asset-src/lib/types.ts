@@ -104,6 +104,8 @@ export type Asset = {
   yearlyAmounts?: Record<string, number>;
   /** 매월 변동일 때 1~12월 실제 금액(원). 키는 '01'~'12', 미입력 달은 키 없음 */
   monthlyAmounts?: Record<string, number>; // 구매 일자 모름 — 날짜 기준 계산(감가상각 등)에서 제외
+  /** 날짜별 금액 내역(원). 키는 'YYYY-MM-DD'. 변동형 고정비는 날짜순 가장 최근 값이 월 고정비, 현금·투자자산은 가장 최근 값이 잔액입니다. 서버에는 기존 monthly_amounts(JSON)에 'hYYYY-MM-DD' 키로 함께 저장(DB 구조 변경 없음) */
+  amountHistory?: Record<string, number>;
   purchasePrice?: number; // 원 단위
   purchaseVendor?: string;
   warrantyEndDate?: string;

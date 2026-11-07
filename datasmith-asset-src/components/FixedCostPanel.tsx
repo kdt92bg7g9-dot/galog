@@ -97,46 +97,68 @@ export default function FixedCostPanel({
             const change = lastCostChange(byId.get(it.assetId));
             return (
               <li key={it.assetId} className="border-b border-slate-100 last:border-0">
-                <Link prefetch={false} href={`/assets/view/?id=${encodeURIComponent(it.assetId)}`} className="stmt-row">
-                  <span className="stmt-label flex min-w-0 items-center gap-1.5">
-                    <ShareBadge scope={shareMap?.[it.assetId]} field="fixedCost" />
-                    <span className="min-w-0 truncate">{it.name}</span>
-                      <span className="ml-1 shrink-0 text-slate-400">{it.kind === 'loan' ? '대출' : '고정비'}</span>
-                      {it.variability === 'yearly' ? (
-                        <span className="shrink-0 rounded-[4px] bg-[#F4EEF9] px-1 py-[1px] text-[10px] font-bold text-[#7A3E9D]">매년 변동</span>
-                      ) : null}
-                      {it.variability === 'variable' ? (
-                        <span
-                          className={
-                            'shrink-0 rounded-[4px] px-1 py-[1px] text-[10px] font-bold ' +
-                            (it.monthFilled ? 'bg-[#F4EEF9] text-[#7A3E9D]' : 'bg-amber-50 text-amber-800')
-                          }
-                        >
-                          {it.monthFilled ? '매월 변동' : '매월 변동 · 이번 달 미입력'}
-                        </span>
-                      ) : null}
-                  </span>
-                  <span className="stmt-value num flex shrink-0 items-baseline gap-1.5">
-                    {change ? (
-                      <span className={`text-[10.5px] font-bold ${change.up ? 'text-[#B5342A]' : 'text-green-700'}`}>
-                        {change.up ? '↑' : '↓'}
-                        {formatKrw(change.diff)}
-                      </span>
-                    ) : null}
-                    <span>{formatKrw(it.monthly)}</span>
-                    <span className="text-[10.5px] font-semibold text-slate-400">{pct}%</span>
-                  </span>
+                <Link
+                  prefetch={false}
+                  href={`/assets/view/?id=${encodeURIComponent(it.assetId)}`}
+                  className="block py-2.5"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="flex min-w-0 items-center gap-1.5">
+                        <ShareBadge scope={shareMap?.[it.assetId]} field="fixedCost" />
+                        <span className="min-w-0 truncate text-[14px] font-semibold text-slate-900">{it.name}</span>
+                      </div>
+                      <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] text-slate-500">
+                        <span>{it.kind === 'loan' ? '대출' : '고정비'}</span>
+                        {it.variability === 'yearly' ? (
+                          <span className="rounded-[4px] bg-[#F4EEF9] px-1.5 py-[1px] text-[10px] font-bold text-[#7A3E9D]">매년 변동</span>
+                        ) : null}
+                        {it.variability === 'variable' ? (
+                          <span
+                            className={
+                              'rounded-[4px] px-1.5 py-[1px] text-[10px] font-bold ' +
+                              (it.monthFilled ? 'bg-[#F4EEF9] text-[#7A3E9D]' : 'bg-amber-50 text-amber-800')
+                            }
+                          >
+                            {it.lastDate
+                              ? `매월 변동 · 최근 ${it.lastDate.slice(2).replace(/-/g, '.')}`
+                              : it.monthFilled ? '매월 변동' : '매월 변동 · 이번 달 미입력'}
+                          </span>
+                        ) : null}
+                      </div>
+                    </div>
+                    <div className="shrink-0 text-right">
+                      <div className="num text-[15px] font-bold leading-5 text-slate-900">{formatKrw(it.monthly)}</div>
+                      <div className="num mt-0.5 flex items-center justify-end gap-1.5 text-[10.5px] text-slate-400">
+                        {change ? (
+                          <span className={`font-bold ${change.up ? 'text-[#B5342A]' : 'text-green-700'}`}>
+                            {change.up ? '↑' : '↓'}
+                            {formatKrw(change.diff)}
+                          </span>
+                        ) : null}
+                        <span>비중 {pct > 0 ? pct + '%' : it.monthly > 0 ? '1% 미만' : '0%'}</span>
+                      </div>
+                    </div>
+                  </div>
+                  {(() => {
+                    const ci = contractInfo(byId.get(it.assetId) as Asset);
+                    if (!ci) return null;
+                    const ratio = ci.started && ci.months > 0 ? Math.min(100, Math.round((ci.elapsed / ci.months) * 100)) : 0;
+                    return (
+                      <div className="mt-2">
+                        {ci.started ? (
+                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100" role="img" aria-label={`약정 ${ratio}% 경과`}>
+                            <div className="h-full rounded-full bg-[#7A3E9D]" style={{ width: ratio + '%' }} />
+                          </div>
+                        ) : null}
+                        <div className="num mt-1 flex flex-wrap items-baseline justify-between gap-x-3 text-[11px] leading-4 text-slate-500">
+                          <span>약정 {ci.months}개월 · 총 {formatKrw(ci.total)}</span>
+                          {ci.started ? <span>{ci.elapsed}개월 경과 · 잔여 {ci.remaining}개월 ({formatKrw(ci.remainingAmount)})</span> : null}
+                        </div>
+                      </div>
+                    );
+                  })()}
                 </Link>
-                {(() => {
-                  const ci = contractInfo(byId.get(it.assetId) as Asset);
-                  if (!ci) return null;
-                  return (
-                    <p className="mb-1.5 px-0.5 text-[11px] leading-4 text-slate-500">
-                      약정 {ci.months}개월 · 총 {formatKrw(ci.total)}
-                      {ci.started ? ` · ${ci.elapsed}개월 경과, 잔여 ${ci.remaining}개월(${formatKrw(ci.remainingAmount)})` : ''}
-                    </p>
-                  );
-                })()}
                 {high ? (
                   <Link prefetch={false}
                     href={`/assets/view/?id=${encodeURIComponent(it.assetId)}`}

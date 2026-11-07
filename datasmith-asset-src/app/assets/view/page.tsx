@@ -17,6 +17,7 @@ import ValueSummary from '@/components/ValueSummary';
 import RepeatPurchasePanel from '@/components/RepeatPurchasePanel';
 import MarketPanel from '@/components/MarketPanel';
 import AssetExtraPanel from '@/components/AssetExtraPanel';
+import AmountHistoryPanel, { usesAmountHistory } from '@/components/AmountHistoryPanel';
 import AssetSharePanel from '@/components/AssetSharePanel';
 import CommentPanel from '@/components/CommentPanel';
 import PinnedComment from '@/components/PinnedComment';
@@ -196,6 +197,8 @@ function AssetDetail() {
           void loadShareMap().then(setShareMap);
         }}
       />
+
+      {usesAmountHistory(asset) ? <AmountHistoryPanel asset={asset} onSaved={setAsset} /> : null}
 
       {noDep ? (
         <>

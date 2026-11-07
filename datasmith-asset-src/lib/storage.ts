@@ -3,6 +3,7 @@
 //   로그아웃 상태 → 기록 접근 차단 (기존 데모 키는 보존하되 읽지 않음)
 //   로그인 상태   → assetly.u.<내 id>.*   (계정마다 따로)
 // 이렇게 나누는 이유: 한 기기를 여러 사람이 써도 서로의 자산이 섞이지 않게 하기 위해서입니다.
+import { cleanHistory, isValidDateKey, todayKey } from './amountHistory';
 import { LIFESTYLE_MODES } from './lifestyle';
 import { favoriteAssets, withFavoriteToggled } from './favorite';
 import { migrateAssetCategory } from './categories';
@@ -150,8 +151,34 @@ export function upsertAsset(asset: Asset): { assets: Asset[]; saved: boolean } {
       record = { ...asset, costHistory: prevLog };
     }
   }
+  // 금액 내역(날짜별): 다른 칸만 고친 경우에도 사라지지 않게 이어 주고,
+  // 현금·투자자산은 잔액·확인일을 고치면 그 값이 내역에도 한 줄 남습니다(처음 한 번은 이전 값도 함께 남김).
+  record = carryAmountHistory(idx >= 0 ? list[idx] : undefined, record);
   const next = idx >= 0 ? list.map((a) => (a.id === asset.id ? record : a)) : [record, ...list];
   return { assets: next, saved: saveAssets(next) };
+}
+
+const HISTORY_VALUE_CATEGORIES = new Set(['cash', 'investment']);
+
+/** 저장 직전, 금액 내역을 정리합니다. (순수 함수 — 테스트 가능) */
+export function carryAmountHistory(prev: Asset | undefined, next: Asset): Asset {
+  let hist = cleanHistory(next.amountHistory);
+  // 값을 아예 안 넘긴 경우(undefined)에만 이전 내역을 이어 줍니다. 빈 값({})은 '모두 지움'으로 봅니다.
+  if (next.amountHistory === undefined && prev) hist = cleanHistory(prev.amountHistory);
+  if (HISTORY_VALUE_CATEGORIES.has(next.category) && !next.purchaseDateUnknown) {
+    const price = Number(next.purchasePrice ?? 0);
+    const date = isValidDateKey(next.purchaseDate) ? next.purchaseDate : todayKey();
+    if (Number.isFinite(price) && price > 0 && hist[date] !== Math.round(price)) {
+      const prevPrice = Number(prev?.purchasePrice ?? 0);
+      const prevDate = prev && isValidDateKey(prev.purchaseDate) ? prev.purchaseDate : undefined;
+      if (!Object.keys(hist).length && prev && prevPrice > 0 && prevDate && prevDate !== date) {
+        hist = { ...hist, [prevDate]: Math.round(prevPrice) };
+      }
+      const changed = !prev || prevPrice !== price || prev.purchaseDate !== next.purchaseDate;
+      if (changed) hist = { ...hist, [date]: Math.round(price) };
+    }
+  }
+  return Object.keys(hist).length ? { ...next, amountHistory: hist } : { ...next, amountHistory: undefined };
 }
 
 /**

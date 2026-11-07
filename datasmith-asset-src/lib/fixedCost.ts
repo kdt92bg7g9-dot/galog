@@ -10,6 +10,7 @@
 // =====================================================================
 import type { Asset, BillingCycle, LoanRepaymentKey } from './types';
 import { NOT_HELD_STATUSES } from './categories';
+import { hasHistory, latestEntry, monthEntry } from './amountHistory';
 
 export const BILLING_CYCLES: { key: BillingCycle; label: string; perYear: number }[] = [
   { key: 'monthly', label: '매월', perYear: 12 },
@@ -158,8 +159,11 @@ export function monthlyFixedCost(asset: Asset): number {
   if (asset.category === 'fixedcost' || asset.category === 'subscription') {
     // 매년 변동: 연 1회 결제하며 금액이 해마다 다름 — "올해" 결제 금액 ÷ 12 (올해 금액이 없으면 0원, 지어내지 않음)
     if (asset.amountVariability === 'yearly') return yearlyMonthly(asset, new Date().getFullYear());
-    // 변동형 고정비는 "이번 달"의 실제 금액을 씁니다(입력 없은 달은 0원).
+    // 변동형 고정비: 날짜별 내역이 있으면 "가장 최근(날짜순)" 금액이 지금 월 고정비입니다.
+    // 내역이 없는 예전 기록은 이전처럼 "이번 달" 월별 금액을 씁니다(입력 없은 달은 0원).
     if (asset.amountVariability === 'variable') {
+      const last = latestEntry(asset);
+      if (last) return last.amount;
       return fixedMonthAmount(asset, new Date().getMonth() + 1);
     }
     return monthlyAmountForCycle(Number(asset.purchasePrice ?? 0), asset.billingCycle);
@@ -201,7 +205,7 @@ export function contractInfo(asset: Asset, now: Date = new Date()): ContractInfo
   return { months, monthly, total, elapsed, remaining: months - elapsed, paid: monthly * elapsed, remainingAmount: total - monthly * elapsed, endDate, started };
 }
 
-export type FixedCostItem = { assetId: string; name: string; kind: 'subscription' | 'loan'; monthly: number; variability: 'same' | 'variable' | 'yearly'; monthFilled: boolean };
+export type FixedCostItem = { assetId: string; name: string; kind: 'subscription' | 'loan'; monthly: number; variability: 'same' | 'variable' | 'yearly'; monthFilled: boolean; /** 변동형: 가장 최근 내역의 날짜(YYYY-MM-DD) */ lastDate?: string };
 export type FixedCostSummary = {
   subscriptions: number;
   loans: number;
@@ -236,7 +240,8 @@ export function fixedCostSummary(assets: Asset[]): FixedCostSummary {
     }
     if (kind === 'subscription') subscriptions += monthly;
     else loans += monthly;
-    items.push({ assetId: a.id, name: a.name, kind, monthly, variability: variable ? 'variable' : yearly ? 'yearly' : 'same', monthFilled: !variable || hasMonthAmount(a, nowM) });
+    const lastE = variable ? latestEntry(a) : null;
+    items.push({ assetId: a.id, name: a.name, kind, monthly, variability: variable ? 'variable' : yearly ? 'yearly' : 'same', monthFilled: !variable || !!lastE || hasMonthAmount(a, nowM), lastDate: lastE?.date });
   }
 
   items.sort((a, b) => b.monthly - a.monthly);
@@ -268,14 +273,16 @@ export function monthKey(month1to12: number): string {
   return MONTH_KEYS[Math.min(12, Math.max(1, Math.round(month1to12))) - 1] ?? '01';
 }
 
-/** 그 달에 입력한 금액이 있는지 */
+/** 그 달(올해)에 입력한 금액이 있는지 — 날짜별 내역 또는 예전 월별 입력 */
 export function hasMonthAmount(asset: Asset, month1to12: number): boolean {
+  if (monthEntry(asset, new Date().getFullYear(), month1to12)) return true;
   const v = asset.monthlyAmounts?.[monthKey(month1to12)];
   return typeof v === 'number' && Number.isFinite(v) && v > 0;
 }
 
 /** 월별 금액을 하나라도 입력했는지 */
 export function hasAnyMonthAmount(asset: Asset): boolean {
+  if (hasHistory(asset)) return true;
   return MONTH_KEYS.some((k) => {
     const v = asset.monthlyAmounts?.[k];
     return typeof v === 'number' && Number.isFinite(v) && v > 0;
@@ -287,6 +294,9 @@ export function fixedMonthAmount(asset: Asset, month1to12: number): number {
   if (asset.category === 'fixedcost' || asset.category === 'subscription') {
     if (asset.amountVariability === 'yearly') return yearlyMonthly(asset, new Date().getFullYear());
     if (asset.amountVariability === 'variable') {
+      // 올해 그 달에 쌓은 내역(그 달의 마지막 날짜 값)이 우선, 없으면 예전 월별 입력
+      const e = monthEntry(asset, new Date().getFullYear(), month1to12);
+      if (e) return e.amount;
       const v = asset.monthlyAmounts?.[monthKey(month1to12)];
       return typeof v === 'number' && Number.isFinite(v) && v > 0 ? Math.round(v) : 0;
     }

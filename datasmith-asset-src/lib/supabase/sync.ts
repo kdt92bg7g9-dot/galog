@@ -7,6 +7,7 @@
 // 3. 사진(증빙)은 용량이 커서 이번 단계에서는 서버로 올리지 않습니다. (다음 단계)
 // 4. 서버에서 삭제하진 것을 기기에서 임의로 삭제하지 않습니다. 사용자가 고른 동작만 합니다.
 // =====================================================================
+import { cleanHistory } from '../amountHistory';
 import type { Asset, DisposalCase, DisposalTransaction } from '../types';
 import {
   loadAssets,
@@ -76,26 +77,30 @@ function encodeAmounts(a: Asset): Record<string, number> {
   const out: Record<string, number> = {};
   if (a.amountVariability === 'variable' && a.monthlyAmounts) Object.assign(out, a.monthlyAmounts);
   if (typeof a.contractMonths === 'number' && a.contractMonths > 0) out.c_months = a.contractMonths;
+  for (const [d, v] of Object.entries(cleanHistory(a.amountHistory))) out['h' + d] = v;
   if (a.amountVariability === 'yearly') {
     out.y_mode = 1;
     for (const [y, v] of Object.entries(a.yearlyAmounts ?? {})) if (/^\d{4}$/.test(y) && Number.isFinite(v) && v > 0) out['y' + y] = v;
   }
   return out;
 }
-function decodeAmounts(variability: unknown, raw: unknown): Pick<Asset, 'amountVariability' | 'monthlyAmounts' | 'yearlyAmounts' | 'contractMonths'> {
+function decodeAmounts(variability: unknown, raw: unknown): Pick<Asset, 'amountVariability' | 'monthlyAmounts' | 'yearlyAmounts' | 'contractMonths' | 'amountHistory'> {
   const obj = raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Record<string, number>) : undefined;
   const contractMonths = obj && typeof obj.c_months === 'number' && obj.c_months > 0 ? obj.c_months : undefined;
+  const hist: Record<string, number> = {};
+  if (obj) for (const [k, v] of Object.entries(obj)) if (/^h\d{4}-\d{2}-\d{2}$/.test(k) && typeof v === 'number') hist[k.slice(1)] = v;
+  const amountHistory = Object.keys(cleanHistory(hist)).length ? cleanHistory(hist) : undefined;
   if (obj && obj.y_mode === 1) {
     const yearly: Record<string, number> = {};
     for (const [k, v] of Object.entries(obj)) if (/^y\d{4}$/.test(k) && typeof v === 'number') yearly[k.slice(1)] = v;
-    return { amountVariability: 'yearly', yearlyAmounts: yearly, monthlyAmounts: undefined, contractMonths };
+    return { amountVariability: 'yearly', yearlyAmounts: yearly, monthlyAmounts: undefined, contractMonths, amountHistory };
   }
   let monthly: Record<string, number> | undefined;
   if (obj) {
     const rest = Object.fromEntries(Object.entries(obj).filter(([k]) => /^(0[1-9]|1[0-2])$/.test(k)));
     monthly = Object.keys(rest).length ? rest : (variability === 'variable' ? {} : undefined);
   }
-  return { amountVariability: variability === 'variable' ? 'variable' : undefined, monthlyAmounts: monthly, contractMonths };
+  return { amountVariability: variability === 'variable' ? 'variable' : undefined, monthlyAmounts: monthly, contractMonths, amountHistory };
 }
 export function assetFromRow(r: Record<string, unknown>): Asset {
   return {
