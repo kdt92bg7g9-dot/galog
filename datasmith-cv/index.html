@@ -2666,7 +2666,11 @@ async function savePdfMobile() {
             a.querySelectorAll(".sec,.tl__item,.card,.sum__grp,.notice").forEach((n) => pts.push(n.getBoundingClientRect().top - r0.top));
             let first = null; const sm = a.querySelector("#sec-summary");
             if (sm) { let n = sm.nextElementSibling; while (n && !(n.classList && n.classList.contains("sec"))) n = n.nextElementSibling; if (n) first = n.getBoundingClientRect().top - r0.top; }
-            marks = { pts: pts.sort((x, y) => x - y), first: first, h: r0.height };
+            /* 항목 안쪽의 문단·목록·태그·링크 시작점(보조 나눔 위치) + 섹션 머리글 직후 첫 항목 위치(머리글만 홀로 남지 않게) */
+            const soft = [], secTops = [];
+            a.querySelectorAll(".sec").forEach((n) => secTops.push(n.getBoundingClientRect().top - r0.top));
+            a.querySelectorAll(".tl__desc p,.tl__desc li,.card__desc p,.card__desc li,.tl__desc > *,.card__desc > *,.tl__tags,.tl__link,.tl__media,.card__meta,.rel").forEach((n) => { const t = n.getBoundingClientRect().top - r0.top; if (t > 0) soft.push(t); });
+            marks = { pts: pts.sort((x, y) => x - y), soft: soft.sort((x, y) => x - y), secTops: secTops, first: first, h: r0.height };
           }
         } catch (e) {}
       }
@@ -2692,12 +2696,25 @@ async function savePdfMobile() {
     const pageH = Math.floor((ph - m * 2) * pxPerMm);
     const k = marks && marks.h ? canvas.height / marks.h : scale;
     const pts = marks ? marks.pts.map((v) => Math.round(v * k)) : [];
+    const soft = marks && marks.soft ? marks.soft.map((v) => Math.round(v * k)) : [];
+    const secTops = marks && marks.secTops ? marks.secTops.map((v) => Math.round(v * k)) : [];
+    const headBand = Math.round(150 * k);   /* 섹션 머리글 바로 아래 첫 항목: 여기서 끊으면 머리글만 윗쪽에 홀로 남음 */
     const pages = [];
     let y = 0;
     if (marks && marks.first != null && marks.first > 0) { pages.push({ y0: 0, y1: Math.min(canvas.height, Math.round(marks.first * k)), fit: true }); y = pages[0].y1; }
     while (y < canvas.height) {
       let end = Math.min(y + pageH, canvas.height);
-      if (end < canvas.height) { let best = null; pts.forEach((q) => { if (q > y + pageH * 0.4 && q <= end) best = q; }); if (best) end = best; }
+      if (end < canvas.height) {
+        let best = null;
+        pts.forEach((q) => { if (q > y + pageH * 0.4 && q <= end && !secTops.some((t) => q > t + 4 && q <= t + headBand)) best = q; });
+        if (best) end = best;
+        /* 항목 단위로 끊으면 아래가 크게 비는 경우(긴 항목): 항목 안의 문단·태그·링크 시작점에서 끊어 빈 공간을 채움 */
+        if (!best || end < y + pageH * 0.82) {
+          let sb = null; soft.forEach((q) => { if (q > y + pageH * 0.3 && q <= y + pageH) sb = q; });
+          const nx = best ? (pts.find((q) => q > best + headBand) || canvas.height) : 0;
+          if (sb && (!best || (sb > best && nx - best > pageH * 0.3))) end = sb;   /* 작은 항목은 통째로 다음 쪽으로, 긴 항목만 문단 단위로 나눔 */
+        }
+      }
       if (end <= y) end = Math.min(y + pageH, canvas.height);
       pages.push({ y0: y, y1: end }); y = end;
     }
