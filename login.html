@@ -58,12 +58,16 @@ button.primary:disabled{opacity:.45;cursor:default}
 </style>
 
 <style id="ds-svc-list">
-.svc-list{display:grid;gap:8px;max-width:420px;margin:22px auto 0;position:relative;z-index:1;text-align:left}
+.svc-list{display:grid;gap:10px;max-width:420px;margin:22px auto 0;position:relative;z-index:1;text-align:left}
 .svc-k{font-size:10px;letter-spacing:.28em;opacity:.55;margin-bottom:2px;text-align:center}
-.svc-i{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.03)}
-.svc-i b{font-size:13px;font-weight:600;letter-spacing:.04em;white-space:nowrap}
-.svc-i span{font-size:11.5px;opacity:.65;text-align:right}
-@media (max-width:480px){.svc-list{margin-top:16px;padding:0 4px}.svc-i{padding:10px 12px}.svc-i span{font-size:11px}}
+.svc-i{position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 20px 18px 24px;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:#1b1b1d;cursor:default}
+.svc-i::before{content:"";position:absolute;left:-1px;top:14px;bottom:14px;width:4px;border-radius:0 3px 3px 0;background:var(--svc-c,#5B7BD5)}
+.svc-i .svc-t{display:flex;flex-direction:column;gap:5px;min-width:0}
+.svc-i b{font-size:16px;font-weight:700;letter-spacing:-.01em;color:#F4F3EF}
+.svc-i span.d{font-size:13px;color:rgba(244,243,239,.55)}
+.svc-i i{font-style:normal;font-size:18px;line-height:1;color:rgba(244,243,239,.4);flex:none}
+.svc-i.asset{--svc-c:#5B7BD5}.svc-i.pet{--svc-c:#4CAF8C}.svc-i.cv{--svc-c:#7B6BD0}
+@media (max-width:480px){.svc-list{margin-top:16px;padding:0 4px;gap:8px}.svc-i{padding:14px 16px 14px 20px}.svc-i b{font-size:15px}.svc-i span.d{font-size:12px}}
 </style>
 <style id="livera-loginfix">
 @media (max-width:480px){.formside{padding:22px 16px 48px}.formcol{max-width:100%}.brandside{padding:28px 16px 22px}}
@@ -85,9 +89,9 @@ button.primary:disabled{opacity:.45;cursor:default}
     <div class="rise"><div class="brandmark">DATASMITH</div><div class="rule"></div><div class="tag">DATASMITH — Craft Your Life with Data</div></div>
     <div class="rise d2 svc-list" aria-label="제공 서비스">
       <div class="svc-k">SERVICES</div>
-      <div class="svc-i"><b>DATASMITH Asset</b><span>개인 자산 · 가치 관리</span></div>
-      <div class="svc-i"><b>DATASMITH Pet</b><span>반려동물 라이프 · 케어 기록</span></div>
-      <div class="svc-i"><b>DATASMITH CV</b><span>경력 · 전문성 아카이브</span></div>
+      <div class="svc-i asset"><div class="svc-t"><b>DATASMITH Asset</b><span class="d">개인 자산 · 가치 관리</span></div><i aria-hidden="true">›</i></div>
+      <div class="svc-i pet"><div class="svc-t"><b>DATASMITH Pet</b><span class="d">반려동물 라이프 · 케어 기록</span></div><i aria-hidden="true">›</i></div>
+      <div class="svc-i cv"><div class="svc-t"><b>DATASMITH CV</b><span class="d">경력 · 전문성 아카이브</span></div><i aria-hidden="true">›</i></div>
     </div>
     <div class="watermark" aria-hidden="true">DATASMITH</div>
   </section>
@@ -248,7 +252,7 @@ $('up-google').onclick=async function(){
 })();
 </script>
 <script src="/membership-ui.js?v=633032eed6" defer></script>
-<script src="/datasmith-version.js?v=edd4929edd" defer></script>
+<script src="/datasmith-version.js?v=4c1b2447c7" defer></script>
 <script src="/global-nav.js?v=2.10.0" defer></script>
 <script src="/install-prompt.js?v=804e932ad9" defer></script>
 </body>

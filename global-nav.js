@@ -217,18 +217,20 @@ function __dsMountSvc() {
         var es = Array.isArray(rs[2] && rs[2].data) ? rs[2].data : [];
         if (!m || !m.tier) { showToast('<b style="font-weight:600">DATASMITH</b> · 로그인되었습니다. 이용 중인 멤버십이 없습니다.', 5000); return; }
         var col = TIER_COL[m.tier] || '#F4F3EF';
-        var stTxt = m.status === 'grandfathered' ? ' · 기존 이용자 (전체 서비스 이용)' : m.status === 'revoked' ? ' · 권한 회수됨' : m.status === 'canceled' ? ' · 해지됨' : '';
-        var svc = acc.filter(function (r) { return r && r.allowed === true; }).map(function (r) { return SVC_KO[r.service_key] || r.service_key; });
+        // v2.34.35: 한 줄 + 보조 한 줄로 간결하게. 서비스 이름 나열·'기존 이용자' 같은 부연은 생략합니다.
+        var stTxt = m.status === 'revoked' ? ' · 권한 회수됨' : m.status === 'canceled' ? ' · 해지됨' : '';
+        var svc = acc.filter(function (r) { return r && r.allowed === true; });
         var expTxt = '';
         es.forEach(function (en) {
           if (!en || !en.expires_at) return;
           var on = acc.some(function (r) { return r && r.allowed === true && r.service_key === en.service_key; });
           if (on) { var d = Math.ceil((new Date(en.expires_at) - Date.now()) / 864e5); expTxt = '만료까지 약 ' + d + '일'; }
         });
-        var cntTxt = svc.length ? ('현재 이용 중인 서비스 ' + svc.length + '개 — ' + svc.join(' · ')) : '현재 이용 중인 서비스가 없습니다.';
+        var sub = [svc.length ? ('이용 중인 서비스 ' + svc.length + '개') : '이용 중인 서비스 없음'];
+        if (expTxt) sub.push(expTxt);
         var html = '<span style="display:inline-block;border:1px solid ' + col + ';color:' + col + ';font-size:10px;font-weight:600;letter-spacing:.14em;padding:2px 8px;margin-right:8px;vertical-align:1px">' + (TIER_KO[m.tier] || m.tier) + '</span>'
           + '<b style="font-weight:600">멤버십 이용 중' + stTxt + '</b>'
-          + '<br><span style="color:rgba(244,243,239,.75)">' + cntTxt + (expTxt ? (' · ' + expTxt) : '') + '</span>';
+          + '<br><span style="color:rgba(244,243,239,.6);font-size:11.5px">' + sub.join(' · ') + '</span>';
         showToast(html, 5000);
       }).catch(basic);
     } catch (e) { basic(); }
