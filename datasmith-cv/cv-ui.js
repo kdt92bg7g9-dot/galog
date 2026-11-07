@@ -30,3 +30,28 @@
   new MutationObserver(function () { requestAnimationFrame(ensure); }).observe(document.documentElement, { childList: true, subtree: true });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ensure); else ensure();
 })();
+
+/* v2.34.2: 표(.codetable)를 카드로 보여주기 위해 각 셀에 열 이름(data-label)을 붙입니다 — 렌더링 코드는 그대로. */
+(function () {
+  "use strict";
+  var busy = false;
+  function label() {
+    if (busy) return; busy = true;
+    try {
+      var tables = document.querySelectorAll(".codetable");
+      for (var i = 0; i < tables.length; i++) {
+        var heads = [].map.call(tables[i].querySelectorAll("thead th"), function (h) { return (h.textContent || "").trim(); });
+        var rows = tables[i].querySelectorAll("tbody tr");
+        for (var r = 0; r < rows.length; r++) {
+          var cells = rows[r].children;
+          for (var c = 0; c < cells.length; c++) {
+            if (cells[c].getAttribute("data-label") === null) cells[c].setAttribute("data-label", heads[c] || "");
+          }
+        }
+      }
+    } catch (e) {}
+    busy = false;
+  }
+  new MutationObserver(function () { requestAnimationFrame(label); }).observe(document.documentElement, { childList: true, subtree: true });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", label); else label();
+})();

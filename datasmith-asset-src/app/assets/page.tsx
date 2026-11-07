@@ -204,7 +204,7 @@ export default function AssetsPage() {
               : '조건에 맞는 자산이 없습니다.'}
         </p>
       ) : (
-        <ul className="space-y-2">
+        <ul className="grid grid-cols-1 gap-2 md:grid-cols-2">
           {filtered.map((a) => (
             <li key={a.id} className="relative">
               <AssetCard asset={a} shareScope={shareMap[a.id]} />

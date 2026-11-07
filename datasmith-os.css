@@ -139,3 +139,40 @@ html[data-theme="light"] .os-panel{background:rgba(10,10,11,.4)}
 
 /* v2.28.2: 상단바 우측 빈칸 제거 — 버튼 그룹을 오른쪽 끝에 붙임 */
 #os-bar-right-gap-fix{}#os-bar>*:last-child{margin-right:0!important}#os-bar .os-ic:last-of-type{margin-right:0!important}
+
+/* ===== v2.34.3: 홈 상단바 — ☰ 로고 …… 아이콘 묶음(오른쪽 끝). 이메일은 Drawer 안으로 이동 ===== */
+#os-bar{gap:10px}
+#os-bar .os-mail{display:none!important}
+#os-bar .os-right{margin-left:auto;display:flex;align-items:center;gap:8px;flex:0 0 auto;min-width:0}
+#os-bar #os-menu{margin-left:-4px}
+#os-bar .os-tier{margin-right:2px}
+@media (max-width:560px){#os-bar .os-right{gap:6px}#os-bar .os-tier{padding:2px 7px;font-size:10px}}
+@media (max-width:480px){#os-bar #os-acct{display:none}#os-bar .os-tier{display:none}#os-drawer .dr-tier{display:inline-block}}
+#os-drawer .dr-tier{display:none;align-self:flex-start;margin-top:6px;font-size:10.5px;font-weight:600;letter-spacing:.1em;border:1px solid var(--os-accent,#E3C98F);color:var(--os-accent,#E3C98F);padding:2px 8px;border-radius:999px}
+
+/* ===== 홈 좌측 Drawer (Asset·Pet·CV 와 동일 규격: 폭 min(82vw,300px) · 오버레이 · 슬라이드) ===== */
+#os-drawer-ov{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.55)}
+#os-drawer-ov[hidden]{display:none}
+#os-drawer{position:fixed;left:0;top:0;bottom:0;z-index:80;width:min(82vw,300px);box-sizing:border-box;
+  display:flex;flex-direction:column;gap:14px;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:calc(52px + env(safe-area-inset-top) + 14px) 14px calc(18px + env(safe-area-inset-bottom));
+  background:var(--bg,#0A0A0B);border-right:1px solid var(--hair);color:var(--white);
+  transform:translateX(-105%);visibility:hidden;transition:transform .2s ease,visibility 0s linear .2s}
+body.os-drawer-open #os-drawer{transform:none;visibility:visible;box-shadow:0 0 40px rgba(0,0,0,.6);transition:transform .2s ease,visibility 0s}
+#os-drawer .dr-acct{display:flex;flex-direction:column;gap:3px;padding:0 6px 12px;border-bottom:1px solid var(--hair)}
+#os-drawer .dr-k{font-size:10px;letter-spacing:.14em;color:var(--mid);text-transform:uppercase}
+#os-drawer .dr-mail{font-size:12.5px;overflow-wrap:anywhere;word-break:break-all}
+#os-drawer .dr-t{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mid);padding:6px 8px 4px}
+#os-drawer a,#os-drawer button.dr-i{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:48px;padding:0 10px;border:0;border-left:3px solid transparent;border-radius:0;background:none;color:var(--white);font:inherit;font-size:14px;text-align:left;text-decoration:none;cursor:pointer;transition:background .2s,color .2s}
+#os-drawer a:hover,#os-drawer button.dr-i:hover{background:rgba(244,243,239,.06)}
+#os-drawer .on{background:rgba(244,243,239,.08);font-weight:700;border-left-color:var(--os-accent,#E3C98F)}
+#os-drawer i.dot{width:8px;height:8px;border-radius:50%;flex:0 0 8px}
+#os-drawer .dr-sub{display:block;font-size:11px;color:var(--mid);font-weight:400;margin-top:1px}
+#os-drawer .dr-foot{margin-top:auto;padding:12px 8px 0;border-top:1px solid var(--hair);display:flex;gap:14px;flex-wrap:wrap;font-size:11px}
+#os-drawer .dr-foot a{min-height:0;width:auto;padding:0;border:0;color:var(--mid);display:inline}
+/* v2.34.3: Drawer 가 열려도 상단바(☰)가 위에 남도록 — Asset·Pet·CV 와 동일. 바로가기 버튼은 왼쪽 정렬 */
+body.os-drawer-open #os-bar{z-index:90}
+#os-drawer button.dr-i{justify-content:flex-start}
+#os-drawer a,#os-drawer button.dr-i{padding-left:21px}
+#os-drawer .dr-foot a{padding-left:0}
+@media (max-width:480px){#os-drawer .dr-tier:not([hidden]){display:inline-block}}

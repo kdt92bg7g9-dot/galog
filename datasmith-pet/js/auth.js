@@ -178,7 +178,7 @@
       this.account = {
         id, email,
         name: profile.display_name || name || (email || '').split('@')[0],
-        code: profile.invite_code,
+        code: String(profile.invite_code || '').replace(/^\s*MOA-/i, 'DS-'),
         petId: pet ? pet.id : null,
         petName: pet ? pet.name : ''
       };

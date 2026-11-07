@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="/datasmith.css">
-<link rel="stylesheet" href="/datasmith-os.css">
+<link rel="stylesheet" href="/datasmith-os.css?v=2.34.3">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{min-height:100vh;background:var(--bg);color:var(--white);font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
@@ -31,27 +31,37 @@ body{min-height:100vh;background:var(--bg);color:var(--white);font-family:'Prete
 #ov .err button:hover{border-color:var(--white)}
 </style>
 <!-- livera-fav -->
-<link rel="icon" href="/favicon.svg?v=2.34.0" type="image/svg+xml">
-<link rel="icon" href="/favicon.ico?v=2.34.0" sizes="48x48">
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2.34.0">
-<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=2.34.0">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2.34.0">
-<link rel="manifest" href="/manifest.webmanifest?v=2.34.0">
+<link rel="icon" href="/favicon.svg?v=2.34.3" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico?v=2.34.3" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2.34.3">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=2.34.3">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2.34.3">
+<link rel="manifest" href="/manifest.webmanifest?v=2.34.3">
 <meta name="theme-color" content="#0A0A0B">
 <meta name="application-name" content="DATASMITH">
 <meta name="apple-mobile-web-app-title" content="DATASMITH">
-<link rel="stylesheet" href="/datasmith-tokens.css?v=2.34.0"><link rel="stylesheet" href="/datasmith-premium.css?v=2.34.0"></head>
+<link rel="stylesheet" href="/datasmith-tokens.css?v=2.34.3"><link rel="stylesheet" href="/datasmith-premium.css?v=2.34.3"></head>
 <body>
 <header id="os-bar" class="rise">
+  <button type="button" class="os-ic" id="os-menu" aria-label="메뉴 열기" aria-expanded="false" aria-controls="os-drawer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button>
   <span class="os-brand">DATASMITH</span>
   <span class="os-mail" id="os-bmail"></span>
+  <div class="os-right">
   <span class="os-tier" id="os-tierbadge">-</span>
   <button type="button" class="os-ic" id="os-searchbtn" aria-label="통합 검색"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4-4"/></svg></button>
   <button type="button" class="os-ic" id="os-bell" aria-label="알림"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="dot" id="os-unread">0</span></button>
   <button type="button" class="os-ic" id="os-gear" aria-label="설정"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
   <button type="button" class="os-ic" id="os-acct" aria-label="내 계정"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></button>
   <button type="button" class="os-ic" id="os-logout" aria-label="로그아웃"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></button>
+  </div>
 </header>
+
+<div id="os-drawer-ov" hidden></div>
+<aside id="os-drawer" aria-label="주요 메뉴" aria-hidden="true">
+  <div class="dr-acct"><span class="dr-k">로그인 계정</span><span class="dr-mail" id="os-drawer-mail">—</span><span class="dr-tier" id="os-drawer-tier" hidden></span></div>
+  <nav id="os-drawer-nav"></nav>
+</aside>
+
 
 <main id="os-main">
   <p class="eyebrow rise">DATASMITH — Craft Your Life with Data.</p>
@@ -137,11 +147,12 @@ document.querySelectorAll('#os-accents .acc'); // 렌더는 datasmith-os.js에�
 // 게스트 확인 전 오버레이는 datasmith-os.js가 판정 후 제거
 </script>
 <script>window.__LIVERA_NAV_NOBAR=1</script>
-<script src="/global-nav.js?v=2.34.0" defer></script>
-<script src="/install-prompt.js?v=2.34.0" defer></script>
-<script src="/datasmith-os.js" defer></script>
-<script src="/datasmith-version.js" defer></script>
-<script src="/md-lite.js" defer></script>
-<script src="/os-notice.js" defer></script>
+<script src="/global-nav.js?v=2.34.3" defer></script>
+<script src="/install-prompt.js?v=2.34.3" defer></script>
+<script src="/datasmith-os.js?v=2.34.3" defer></script>
+<script src="/datasmith-version.js?v=2.34.3" defer></script>
+<script src="/md-lite.js?v=2.34.3" defer></script>
+<script src="/os-notice.js?v=2.34.3" defer></script>
+<script src="/os-drawer.js?v=2.34.3" defer></script>
 </body>
 </html>

@@ -473,50 +473,47 @@ function ValueCostAnalysis() {
             )}
           </section>
 
-          {/* 4. 자산별 — 표 */}
+          {/* 4. 자산별 — 카드 목록 */}
           <section className="card card-pad mt-2.5">
             <h2 className="h-sec">자산별 가치</h2>
-            <div className="mt-2 overflow-x-auto">
-              <table className="w-full min-w-[430px] border-collapse text-left">
-                <thead>
-                  <tr>
-                    {['자산', '구매가', '현재가', '감가'].map((h, i) => (
-                      <th
-                        key={h}
-                        className={`t-cap pb-1.5 text-slate-400 ${i === 0 ? '' : 'text-right'}`}
-                      >
-                        {h}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {byDep.map((r) => (
-                    <tr key={r.asset.id} className="border-t border-slate-100">
-                      <td className="max-w-[130px] py-2 pr-2">
-                        <Link href={`/assets/view/?id=${encodeURIComponent(r.asset.id)}`} className="t-body block truncate font-bold text-slate-900">
-                          {r.asset.name}
-                        </Link>
-                      </td>
-                      <td className="num py-2 pr-2 text-right text-[12px] font-semibold text-slate-600">
+            {/* v2.34.2: 표 대신 카드 목록 — 가로 스크롤 없이 모든 폭에서 같은 구조 (PC는 열만 늘어남) */}
+            <ul className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {byDep.map((r) => (
+                <li key={r.asset.id} className="rounded-[10px] border border-slate-100 px-3 py-2.5">
+                  <Link
+                    href={`/assets/view/?id=${encodeURIComponent(r.asset.id)}`}
+                    className="t-body fit block font-bold text-slate-900"
+                  >
+                    {r.asset.name}
+                  </Link>
+                  <dl className="mt-1.5 grid grid-cols-3 gap-2 text-right">
+                    <div className="min-w-0 text-left">
+                      <dt className="t-cap text-slate-400">구매가</dt>
+                      <dd className="num fit text-[12px] font-semibold text-slate-600">
                         {r.purchasePrice.toLocaleString('ko-KR')}
-                      </td>
-                      <td className="num py-2 pr-2 text-right text-[12px] font-bold text-slate-900">
+                      </dd>
+                    </div>
+                    <div className="min-w-0">
+                      <dt className="t-cap text-slate-400">현재가</dt>
+                      <dd className="num fit text-[12px] font-bold text-slate-900">
                         {r.estimated.toLocaleString('ko-KR')}
-                      </td>
-                      <td
-                        className="num py-2 text-right text-[12px] font-bold"
+                      </dd>
+                    </div>
+                    <div className="min-w-0">
+                      <dt className="t-cap text-slate-400">감가</dt>
+                      <dd
+                        className="num fit text-[12px] font-bold"
                         style={{ color: r.accumulated > 0 ? 'var(--loss)' : 'var(--ink-4)' }}
                       >
                         {r.accumulated > 0 ? `-${r.accumulated.toLocaleString('ko-KR')}` : '0'}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                      </dd>
+                    </div>
+                  </dl>
+                </li>
+              ))}
+            </ul>
             <p className="sub-2 mt-2">
-              감가 계산에 필요한 값(구매가·구매일·내용연수)이 없는 자산은 표에 넣지 않았습니다.
+              감가 계산에 필요한 값(구매가·구매일·내용연수)이 없는 자산은 목록에 넣지 않았습니다.
             </p>
           </section>
         </>

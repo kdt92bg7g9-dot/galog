@@ -22,6 +22,14 @@ const GEAR_PATH =
   'M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z';
 
 type Tab = { href: string; label: string; path: string };
+
+// v2.34.3: 서비스 전환 — 홈·Asset·Pet·CV 공통 (다른 서비스는 basePath 밖이라 일반 링크로 이동)
+const SERVICES = [
+  { key: 'home', name: 'DATASMITH', desc: '통합 홈', href: '/', color: '#101822' },
+  { key: 'asset', name: 'DATASMITH Asset', desc: '개인 자산 · 가치 관리', href: '/datasmith-asset/', color: '#2B4C7E' },
+  { key: 'pet', name: 'DATASMITH Pet', desc: '반려동물 라이프 · 케어', href: '/datasmith-pet/', color: '#0F4A3F' },
+  { key: 'cv', name: 'DATASMITH CV', desc: '경력 · 전문성 아카이브', href: '/datasmith-cv/#/admin', color: '#6D5BB5' },
+];
 type Group = { label: string; items: Tab[] };
 
 // 실제 구현된 페이지만 메뉴로 연결합니다 (존재하지 않는 기능을 만들지 않습니다).
@@ -138,6 +146,41 @@ export default function BottomNav() {
 
         {/* 알림 진입은 통합 상단바의 벨 하나로 통일합니다(v2.23.0) — 별도 알림 센터 모달과 벨 클릭 가로채기는 제거.
             알림 데이터·RPC(my_notifications·mark_notification_read·mark_all_notifications_read)·읽음 상태 로직은 그대로 유지됩니다. */}
+
+        <div className="shrink-0 border-b border-slate-100 pb-2">
+          <p aria-hidden className="px-4 pb-[2px] pt-3">
+            <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">서비스</span>
+          </p>
+          {SERVICES.map((svc) => {
+            const current = svc.key === 'asset';
+            const inner = (
+              <>
+                <span aria-hidden className="h-2 w-2 shrink-0 rounded-full" style={{ background: svc.color }} />
+                <span className="min-w-0">
+                  <span className={`block text-[13px] leading-tight ${current ? 'font-bold text-[#0C1E36]' : 'font-semibold text-slate-600'}`}>
+                    {svc.name}
+                  </span>
+                  <span className="block text-[11px] leading-tight text-slate-400">{svc.desc}</span>
+                </span>
+              </>
+            );
+            return current ? (
+              <button
+                key={svc.key}
+                type="button"
+                aria-current="page"
+                onClick={() => setDrawer(false)}
+                className="flex min-h-[48px] w-full items-center gap-[10px] bg-slate-100 px-4 text-left"
+              >
+                {inner}
+              </button>
+            ) : (
+              <a key={svc.key} href={svc.href} className="flex min-h-[48px] items-center gap-[10px] px-4">
+                {inner}
+              </a>
+            );
+          })}
+        </div>
 
         <ul className="flex flex-1 flex-col overflow-y-auto py-1">
           {GROUPS.map((group) => (

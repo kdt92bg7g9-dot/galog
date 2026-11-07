@@ -53,3 +53,8 @@ body.cv-drawer-open::after{content:'';position:fixed;inset:0;z-index:var(--ds-ov
 /* ── 하단바·가로 스크롤 내비 은퇴 (모바일에서 이미 쓰지 않는 구조를 PC에서도 쓰지 않음) ── */
 .mobile-bar,.mobilebar{display:none!important}
 .fab{bottom:24px!important}
+
+/* v2.34.3: Drawer 맨 위에 서비스 전환(#ds-svc)이 들어가므로 요소를 위에서부터 쌓고, 하단 정보는 아래로 */
+.rail,.admin .side{justify-content:flex-start!important;gap:0!important}
+.rail__foot,.rail-foot,.admin .side__meta{margin-top:auto!important}
+.rail .brand{display:none!important}

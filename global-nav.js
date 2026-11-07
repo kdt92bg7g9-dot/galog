@@ -1,3 +1,46 @@
+/* ===== v2.34.3: 서비스 전환 — 홈·Asset·Pet·CV 공통 목록 + Pet·CV Drawer 상단 주입 =====
+   · window.DS_SERVICES 는 홈 Drawer(os-drawer.js)도 공유합니다. 현재 서비스는 강조되고, 누르면 Drawer 만 닫힙니다.
+   · Pet·CV 는 Drawer(.rail / .admin .side) 맨 위에 #ds-svc 블록을 넣습니다 (재렌더로 지워지면 MutationObserver 가 복원). */
+window.DS_SERVICES = [
+  { key: 'home',  name: 'DATASMITH',       desc: '통합 홈',                url: '/',                    prefix: '/__home__',        light: '#101822', dark: '#F4F3EF' },
+  { key: 'asset', name: 'DATASMITH Asset', desc: '개인 자산 · 가치 관리',    url: '/datasmith-asset/',    prefix: '/datasmith-asset', light: '#2B4C7E', dark: '#8FBFE3' },
+  { key: 'pet',   name: 'DATASMITH Pet',   desc: '반려동물 라이프 · 케어', url: '/datasmith-pet/',      prefix: '/datasmith-pet',   light: '#0F4A3F', dark: '#7FD1B9' },
+  { key: 'cv',    name: 'DATASMITH CV',    desc: '경력 · 전문성 아카이브',  url: '/datasmith-cv/#/admin', prefix: '/datasmith-cv',    light: '#6D5BB5', dark: '#C3B4F2' }
+];
+function __dsMountSvc() {
+  var path = location.pathname;
+  if (path.indexOf('/datasmith-pet') !== 0 && path.indexOf('/datasmith-cv') !== 0) return;
+  if (!document.getElementById('ds-svc-style')) {
+    var st = document.createElement('style'); st.id = 'ds-svc-style';
+    st.textContent = [
+      '#ds-svc{flex:0 0 auto;margin:0 0 14px;padding:0 0 12px;border-bottom:1px solid rgba(15,23,42,.12)}',
+      '#ds-svc .t{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#98A1B0;padding:0 6px 6px}',
+      '#ds-svc a,#ds-svc button{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;min-height:48px;padding:0 10px;border:0;border-radius:8px;background:none;font:inherit;font-size:13.5px;color:#334155;text-align:left;text-decoration:none;cursor:pointer;transition:background .2s,color .2s}',
+      '#ds-svc a:hover,#ds-svc button:hover{background:rgba(15,23,42,.05)}',
+      '#ds-svc .on{background:rgba(15,23,42,.07);color:#0f172a;font-weight:700}',
+      '#ds-svc i{width:8px;height:8px;border-radius:50%;flex:0 0 8px}',
+      '#ds-svc small{display:block;font-size:11px;font-weight:400;color:#69737F;margin-top:1px}'
+    ].join('');
+    document.head.appendChild(st);
+  }
+  var targets = document.querySelectorAll('.rail, .admin .side');
+  for (var i = 0; i < targets.length; i++) {
+    var t = targets[i];
+    if (t.querySelector(':scope > #ds-svc')) continue;
+    var cur = path.indexOf('/datasmith-pet') === 0 ? 'pet' : 'cv';
+    var h = '<div class="t">서비스</div>' + window.DS_SERVICES.map(function (x) {
+      var on = x.key === cur;
+      var inner = '<i style="background:' + x.light + '"></i><span>' + x.name + '<small>' + x.desc + '</small></span>';
+      return on ? '<button type="button" class="on" aria-current="page" data-ds-close="1">' + inner + '</button>'
+                : '<a href="' + x.url + '">' + inner + '</a>';
+    }).join('');
+    var box = document.createElement('div'); box.id = 'ds-svc'; box.innerHTML = h;
+    box.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('[data-ds-close]')) document.dispatchEvent(new CustomEvent('livera:drawer-toggle'));
+    });
+    t.insertBefore(box, t.firstChild);
+  }
+}
 /* DATASMITH 공통 레이아웃 레이어 (v2.14.0)
    · v2.13.0: 알림 벨 클릭 시 통합 알림 팝오버(모든 서비스 공용, my_notifications 단일 소스) —
      항목 클릭 시 읽음 처리 후 해당 서비스로 이동. 모바일 터치 영역 확대.
@@ -35,6 +78,7 @@
      DATASMITH Asset(Next.js)는 하이드레이션 때 body 를 다시 그리며 주입 노드를 지울 수 있어,
      공통 상단 바·배너가 사라지면 즉시 복원하는 감시를 돌립니다(구조적 복원 — z-index 회피책이 아님). */
   function ensureCommon() {
+    try { __dsMountSvc(); } catch (e) {}
     if (window.__LIVERA_NAV_NOBAR) return;
     if (document.body && !document.getElementById('livera-cbar') && typeof __liveraMountCbar === 'function') __liveraMountCbar();
     if (bnWanted && !document.getElementById('livera-freebn')) ensureBn();

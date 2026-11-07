@@ -1,0 +1,56 @@
+/* DATASMITH 홈 Drawer (v2.34.3) — ☰ → 왼쪽 슬라이드 Drawer + 오버레이. Asset·Pet·CV 와 같은 규격/동작.
+   · 서비스 전환(홈·Asset·Pet·CV)은 global-nav.js 의 window.DS_SERVICES 를 공유합니다.
+   · 열기/닫기: ☰ 클릭 · 오버레이 클릭 · ESC · 항목 선택 · 알림/설정/검색은 기존 패널 버튼을 그대로 호출 (기능 로직 무변경) */
+(function () {
+  "use strict";
+  var SVC = (window.DS_SERVICES || []);
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function open(on) {
+    var next = on === undefined ? !document.body.classList.contains("os-drawer-open") : on;
+    document.body.classList.toggle("os-drawer-open", next);
+    var d = $("os-drawer"), ov = $("os-drawer-ov"), m = $("os-menu");
+    if (d) d.setAttribute("aria-hidden", next ? "false" : "true");
+    if (ov) ov.hidden = !next;
+    if (m) m.setAttribute("aria-expanded", next ? "true" : "false");
+    if (next) { syncTier(); var mail = ($("os-bmail") || {}).textContent; if ($("os-drawer-mail") && mail) $("os-drawer-mail").textContent = mail; }
+  }
+  function syncTier() {
+    var t = $("os-tierbadge"), d = $("os-drawer-tier");
+    if (t && d) { var v = (t.textContent || "").trim(); d.textContent = v; d.hidden = !v || v === "-"; }
+  }
+  function build() {
+    var nav = $("os-drawer-nav"); if (!nav) return;
+    var h = '<div class="dr-t">서비스</div>'
+      + '<a href="/" class="on" aria-current="page" data-close="1"><i class="dot" style="background:#F4F3EF"></i><span>홈<span class="dr-sub">통합 홈 · 위젯</span></span></a>'
+      + SVC.filter(function (x) { return x.key !== "home"; }).map(function (x) {
+        return '<a href="' + esc(x.url) + '"><i class="dot" style="background:' + esc(x.dark) + '"></i><span>' + esc(x.name) + '<span class="dr-sub">' + esc(x.desc) + '</span></span></a>';
+      }).join("")
+      + '<div class="dr-t" style="margin-top:8px">바로가기</div>'
+      + '<button type="button" class="dr-i" data-go="os-searchbtn"><span>통합 검색</span></button>'
+      + '<button type="button" class="dr-i" data-go="os-bell"><span>알림 센터</span></button>'
+      + '<button type="button" class="dr-i" data-go="os-gear"><span>통합 설정</span></button>'
+      + '<a href="/account.html"><span>내 계정 · 멤버십</span></a>'
+      + '<div class="dr-foot"><a href="/policies/privacy.html">개인정보 처리방침</a><a href="/policies/terms.html">이용약관</a></div>';
+    nav.innerHTML = h;
+  }
+  function init() {
+    build();
+    var m = $("os-menu"); if (m) m.addEventListener("click", function () { open(); });
+    var ov = $("os-drawer-ov"); if (ov) ov.addEventListener("click", function () { open(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") open(false); });
+    var d = $("os-drawer");
+    if (d) d.addEventListener("click", function (e) {
+      var t = e.target.closest ? e.target.closest("[data-go],[data-close]") : null; if (!t) return;
+      open(false);
+      var go = t.getAttribute("data-go");
+      if (go) setTimeout(function () { var b = $(go); if (b) b.click(); }, 220);
+      if (t.getAttribute("data-close")) e.preventDefault();
+    });
+    /* 이메일이 비동기로 채워지므로 변경을 반영 */
+    var src = $("os-bmail");
+    if (src && window.MutationObserver) new MutationObserver(function () { if ($("os-drawer-mail") && src.textContent) $("os-drawer-mail").textContent = src.textContent; }).observe(src, { childList: true, characterData: true, subtree: true });
+    try { if (new URLSearchParams(location.search).get("panel") === "settings") setTimeout(function () { var g = $("os-gear"); if (g) g.click(); }, 400); } catch (e) {}
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+})();

@@ -132,7 +132,7 @@ export default function DisposalsPage() {
           자산 상세에서 <strong className="text-slate-700">처분</strong>를 눌러 시작하십시오.
         </p>
       ) : (
-        <ul className="space-y-2">
+        <ul className="grid grid-cols-1 gap-2 md:grid-cols-2">
           {list.map((d) => {
             const spec = getMethod(d.method);
             const asset = assets.find((a) => a.id === d.assetId);

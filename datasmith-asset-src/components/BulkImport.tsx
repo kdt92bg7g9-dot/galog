@@ -471,26 +471,12 @@ export default function BulkImport() {
             <span className="font-bold text-green-700">{result.summary.ok}건</span>
           </p>
 
-          <div className="mt-3 -mx-1 overflow-x-auto">
-            <table className="w-full min-w-[520px] border-collapse text-[11.5px]">
-              <thead>
-                <tr className="text-left text-slate-500">
-                  <th className="border-b border-slate-200 px-1.5 py-1.5 font-semibold">#</th>
-                  <th className="border-b border-slate-200 px-1.5 py-1.5 font-semibold">자산이름</th>
-                  <th className="border-b border-slate-200 px-1.5 py-1.5 font-semibold">카테고리</th>
-                  <th className="border-b border-slate-200 px-1.5 py-1.5 font-semibold">구매일</th>
-                  <th className="border-b border-slate-200 px-1.5 py-1.5 text-right font-semibold">구매가격</th>
-                  <th className="border-b border-slate-200 px-1.5 py-1.5 font-semibold">수량</th>
-                  <th className="border-b border-slate-200 px-1.5 py-1.5 font-semibold">상태</th>
-                </tr>
-              </thead>
-              <tbody>
-                {result.rows.map((row) => (
-                  <PreviewRow key={row.rowNumber} row={row} />
-                ))}
-              </tbody>
-            </table>
-          </div>
+          {/* v2.34.2: 표 대신 카드 목록 — 가로 스크롤 없음 */}
+          <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {result.rows.map((row) => (
+              <PreviewRow key={row.rowNumber} row={row} />
+            ))}
+          </ul>
 
           <label className="mt-3 flex items-start gap-2 rounded-[9px] bg-slate-50 p-2.5">
             <input
@@ -537,18 +523,28 @@ export default function BulkImport() {
 }
 
 function PreviewRow({ row }: { row: BulkRow }) {
+  const cell = 'min-w-0';
+  const cap = 'text-[10px] font-bold uppercase tracking-[0.06em] text-slate-400';
+  const val = 'fit text-[12px] tabular-nums text-slate-700';
   return (
-    <tr>
-      <td className="border-b border-slate-100 px-1.5 py-1.5 tabular-nums text-slate-400">{row.rowNumber}</td>
-      <td className="border-b border-slate-100 px-1.5 py-1.5 font-semibold text-slate-900">{row.name}</td>
-      <td className="border-b border-slate-100 px-1.5 py-1.5 text-slate-600">{row.categoryLabel}</td>
-      <td className="border-b border-slate-100 px-1.5 py-1.5 tabular-nums text-slate-600">{row.purchaseDate || '—'}</td>
-      <td className="border-b border-slate-100 px-1.5 py-1.5 text-right tabular-nums text-slate-600">
-        {row.purchasePrice === null ? '—' : formatKrw(row.purchasePrice)}
-      </td>
-      <td className="border-b border-slate-100 px-1.5 py-1.5 tabular-nums text-slate-600">{row.quantity ?? '—'}</td>
-      <td className="border-b border-slate-100 px-1.5 py-1.5 text-slate-600">{row.statusLabel}</td>
-      <td className="border-b border-slate-100 px-1.5 py-1.5 text-slate-600">{row.share ? '1' : '0'}</td>
-    </tr>
+    <li className="rounded-[10px] border border-slate-100 px-3 py-2.5">
+      <div className="flex items-start justify-between gap-2">
+        <p className="fit text-[12.5px] font-bold text-slate-900">
+          <span className="mr-1.5 tabular-nums font-semibold text-slate-400">#{row.rowNumber}</span>
+          {row.name}
+        </p>
+        <span className="shrink-0 text-[11px] font-semibold text-slate-600">{row.statusLabel}</span>
+      </div>
+      <dl className="mt-1.5 grid grid-cols-2 gap-x-3 gap-y-1.5">
+        <div className={cell}><dt className={cap}>카테고리</dt><dd className={val}>{row.categoryLabel}</dd></div>
+        <div className={cell}><dt className={cap}>구매일</dt><dd className={val}>{row.purchaseDate || '—'}</dd></div>
+        <div className={cell}>
+          <dt className={cap}>구매가격</dt>
+          <dd className={val}>{row.purchasePrice === null ? '—' : formatKrw(row.purchasePrice)}</dd>
+        </div>
+        <div className={cell}><dt className={cap}>수량</dt><dd className={val}>{row.quantity ?? '—'}</dd></div>
+        <div className={cell}><dt className={cap}>공동 자산</dt><dd className={val}>{row.share ? '예' : '아니오'}</dd></div>
+      </dl>
+    </li>
   );
 }

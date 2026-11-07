@@ -127,7 +127,7 @@ export default function SharedPage() {
           함께 쓰는 사람이 자산을 열어 [자산 정보 공유]를 체크하면 여기에 나타납니다.
         </p>
       ) : (
-        <ul className="space-y-2">
+        <ul className="grid grid-cols-1 gap-2 md:grid-cols-2">
           {sortShared(items).map((item) => {
             const a = item.value;
             const cat = a ? (CATEGORY_META[a.category] ?? CATEGORY_META.other) : CATEGORY_META.other;

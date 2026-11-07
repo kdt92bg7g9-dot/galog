@@ -1,3 +1,5 @@
+/* v2.34.1: 초대코드는 항상 DS- 접두사 — 예전 MOA- 값(캐시·입력)은 DS- 로 변환 */
+function dsCode(c) { return String(c || '').replace(/^\s*MOA-/i, 'DS-'); }
 /* DATASMITH Pet · 상태·라우팅·뷰·이벤트 */
 /* ---------------- state ---------------- */
 const KEY = 'moapet.v1';
@@ -2016,7 +2018,7 @@ function viewProfile() {
           <div style="padding:14px 0;border-bottom:1px solid var(--line)">
           <div class="eyebrow">Account</div>
           <div style="font-size:13px;font-weight:600;margin-top:5px">${esc(S.user.email || '')}</div>
-          <div class="tiny" style="color:var(--ink-3);margin-top:3px">내 코드 <b class="mono" style="color:var(--ink)">${esc(S.invite || '—')}</b> · 함께 쓰기에서 상대가 입력</div>
+          <div class="tiny" style="color:var(--ink-3);margin-top:3px">내 코드 <b class="mono" style="color:var(--ink)">${esc(dsCode(S.invite) || '—')}</b> · 함께 쓰기에서 상대가 입력</div>
           <div class="row" style="gap:6px;margin-top:10px">
             <button class="btn btn-line btn-sm" data-act="copy-code">코드 복사</button>
             <button class="btn btn-line btn-sm" data-act="rotate-code">코드 재발급</button>
@@ -2570,7 +2572,7 @@ document.addEventListener('click', (e) => {
     case 'rotate-code': {
       if (!Auth.cloud) { toast('계정 연결 후 사용할 수 있습니다'); break; }
       Auth.rotateCode().then(code => {
-        if (code) { S.invite = code; save(); render(); toast('새 코드가 발급되었습니다'); }
+        if (code) { S.invite = dsCode(code); save(); render(); toast('새 코드가 발급되었습니다'); }
       }).catch(err => toast(humanError(err.message)));
       break;
     }
@@ -2777,7 +2779,7 @@ function startSession(acc) {
   S.user = S.user || {};
   S.user.name = acc.name || S.user.name || '나';
   S.user.email = acc.email || '';
-  S.invite = acc.code || S.invite || '';
+  S.invite = dsCode(acc.code || S.invite || '');
   if (!S.members) S.members = [];
   ensureState();
   const q = new URLSearchParams(location.search);
@@ -2803,7 +2805,7 @@ function startSession(acc) {
       next.logs = cleanLogs(next.logs, next.deletedLogKeys);
       next.accountId = acc.id;
       next.user = S.user;
-      next.invite = acc.code || next.invite || S.invite;
+      next.invite = dsCode(acc.code || next.invite || S.invite);
       next.members = (S.members && S.members.length) ? S.members : (next.members || []);
       next.lastSavedAt = ts || Date.now();
       next.dirty = false;
@@ -3405,7 +3407,7 @@ function viewShare() {
         <div class="code-box">
           <div>
             <div class="eyebrow">Account code</div>
-            <div class="code-val" style="margin-top:6px">${esc(S.invite)}</div>
+            <div class="code-val" style="margin-top:6px">${esc(dsCode(S.invite))}</div>
           </div>
           <div style="margin-left:auto;display:flex;gap:6px">
             <button class="btn btn-primary btn-sm" data-act="copy-code">코드 복사</button>
@@ -4057,15 +4059,15 @@ document.addEventListener('click', (e) => {
       break;
     }
     case 'copy-code': {
-      const t = S.invite;
+      const t = dsCode(S.invite);
       if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => toast('초대 코드를 복사했습니다'), () => toast(t));
       else toast(t);
       break;
     }
     case 'link-member': {
-      const code = (($('#partnerCode') || {}).value || '').trim().toUpperCase();
+      const code = dsCode((($('#partnerCode') || {}).value || '').trim().toUpperCase());
       if (!code) { toast('상대방 코드를 입력해 주세요'); break; }
-      if (code === (S.invite || '')) { toast('내 계정 코드입니다'); break; }
+      if (code === dsCode(S.invite || '')) { toast('내 계정 코드입니다'); break; }
       if (!Auth.cloud) { toast('함께 쓰기는 계정 연결 후 사용할 수 있습니다'); break; }
       if ((S.members || []).some(m => m.code === code)) { toast('이미 연결된 코드입니다'); break; }
       const btn = $('[data-act="link-member"]');

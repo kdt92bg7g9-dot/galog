@@ -63,3 +63,17 @@ html,body{max-width:100%;overflow-x:hidden}
 /* 버튼·배지 글자 세로 쪼개짐 방지 — 줄 꽉 차면 다음 줄로 내려가고, 버튼은 글자 폭 유지 (v2.33.0) */
 .btn,.btn--sm,.btn--ghost,.btn--block,.chip,.badge,.tab{word-break:keep-all;white-space:nowrap;min-width:fit-content;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .actions,.modal__foot,[class*="btn-row"]{flex-wrap:wrap}
+/* v2.34.2: 관리 화면 표(.codetable) → 카드 목록. 모든 폭에서 같은 구조(모바일 1열 · 태블릿 2열 · PC 3열),
+   가로 스크롤·열 숨김 없음. 열 이름은 cv-ui.js 가 머리글에서 읽어 data-label 로 붙입니다. */
+.codetable{display:block;width:100%;border:0}
+.codetable thead{display:none}
+.codetable tbody{display:grid;grid-template-columns:1fr;gap:10px}
+@media (min-width:768px){.codetable tbody{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1200px){.codetable tbody{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.codetable tr{display:block;border:1px solid var(--line);border-radius:12px;padding:6px 14px;background:var(--surface,#fff);min-width:0}
+.codetable td,.codetable th:nth-child(n),.codetable td:nth-child(n){display:flex!important;justify-content:space-between;align-items:flex-start;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);text-align:right;min-width:0;overflow-wrap:anywhere;word-break:break-word}
+.codetable tr td:last-child{border-bottom:0}
+.codetable td::before{content:attr(data-label);flex:0 0 auto;max-width:42%;font-size:11px;color:var(--muted);text-align:left;letter-spacing:.02em;word-break:keep-all}
+.codetable td[data-label=""]::before,.codetable td:not([data-label])::before{content:none}
+.codetable td .btn,.codetable td .iconbtn{flex:none}
+.panel{overflow-x:visible}

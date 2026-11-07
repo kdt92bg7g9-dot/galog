@@ -14,10 +14,39 @@
 
   function client() { try { return window.supabase && window.supabase.createClient(SB_URL, SB_KEY); } catch (e) { return null; } }
   function uidKey(uid) { return HKEY + '.' + (uid || 'anon'); }
-  function localGet(uid) { try { return JSON.parse(localStorage.getItem(uidKey(uid)) || 'null') || {}; } catch (e) { return {}; } }
-  function localSet(uid, map) { try { localStorage.setItem(uidKey(uid), JSON.stringify(map)); } catch (e) {} }
+  var DKEY = HKEY + '.device';   // 계정 확인 결과와 무관한 기기 공통 키 — 새로고침 때 계정 판정이 늦거나 실패해도 숨김 유지
+  function readKey(k) { try { return JSON.parse(localStorage.getItem(k) || 'null') || {}; } catch (e) { return {}; } }
+  function writeKey(k, map) { try { localStorage.setItem(k, JSON.stringify(map)); } catch (e) {} }
+  /* 쿠키 폴백 — localStorage 가 막힌 환경(사생활 보호 모드 등)에서도 7일 숨김 유지 */
+  function ckGet() {
+    try {
+      var m = document.cookie.match(/(?:^|; )ds_notice_hide=([^;]*)/);
+      return m ? (JSON.parse(decodeURIComponent(m[1])) || {}) : {};
+    } catch (e) { return {}; }
+  }
+  function ckSet(map) {
+    try {
+      var keep = {}, now = Date.now();
+      Object.keys(map).forEach(function (k) { if (new Date(map[k]).getTime() > now) keep[k] = map[k]; });
+      document.cookie = 'ds_notice_hide=' + encodeURIComponent(JSON.stringify(keep)) + '; max-age=' + (7 * 86400) + '; path=/; SameSite=Lax';
+    } catch (e) {}
+  }
+  function mergeInto(dst, src) {
+    for (var k in src) { if (!dst[k] || new Date(src[k]).getTime() > new Date(dst[k]).getTime()) dst[k] = src[k]; }
+    return dst;
+  }
+  /* 기기에 저장된 모든 숨김 기록(계정·익명·기기 공통·쿠키)을 합침 */
+  function localGet(uid) {
+    var m = {};
+    mergeInto(m, readKey(DKEY)); mergeInto(m, readKey(uidKey(uid))); mergeInto(m, readKey(uidKey(null))); mergeInto(m, ckGet());
+    return m;
+  }
+  function localSave(uid, id, untilIso) {
+    [DKEY, uidKey(uid)].forEach(function (k) { var m = readKey(k); m[id] = untilIso; writeKey(k, m); });
+    var c = ckGet(); c[id] = untilIso; ckSet(c);
+  }
   function localDropLegacy() { try { localStorage.removeItem(HKEY); } catch (e) {} }
-  function stillHidden(untilIso) { return !!(untilIso && new Date(untilIso) > new Date()); }
+  function stillHidden(untilIso) { var t = untilIso ? new Date(untilIso).getTime() : 0; return t > 0 && t > Date.now(); }
   function fmtD(x) { try { return x ? new Date(x).toLocaleDateString('ko-KR') : ''; } catch (e) { return ''; } }
 
   /* ----- 클라우드 동기화 (기기 간) ----- */
@@ -90,7 +119,7 @@
     box.querySelector('.b7').onclick = function () {
       var untilIso = new Date(Date.now() + 7 * 864e5).toISOString();
       /* 기기 저장은 항상 (폴백 보장), 클라우드 저장은 로그인 시 시도 — 실패해도 조용히 폴백 */
-      var map = localGet(uid); map[String(n.id)] = untilIso; localSet(uid, map);
+      localSave(uid, String(n.id), untilIso);
       if (uid) cloudSave(uid, String(n.id), untilIso);
       dismiss();
     };
@@ -101,25 +130,29 @@
 
   async function currentUser() {
     var sb = client(); if (!sb) return null;
-    try { var r = await sb.auth.getUser(); return (r && r.data && r.data.user) ? r.data.user.id : null; }
+    try { var r = await sb.auth.getSession(); return (r && r.data && r.data.session && r.data.session.user) ? r.data.session.user.id : null; }
     catch (e) { return null; }
   }
+  function withTimeout(p, ms) { return Promise.race([p, new Promise(function (res) { setTimeout(function () { res(null); }, ms); })]); }
 
   async function boot() {
     var sb = client(); if (!sb) return;
     var uid = await currentUser();
+    localDropLegacy();
+    var merged = localGet(uid);
+    if (uid) {
+      var cloud = await withTimeout(cloudLoad(uid), 3000);
+      if (cloud) mergeInto(merged, cloud);
+    }
     var r = await sb.from('announcements').select('id,title,message,published_at')
       .eq('is_active', true).order('published_at', { ascending: false }).limit(1);
     var n = r && r.data && r.data[0];
     if (!n || sessionClosed) return;
-    localDropLegacy();
-    /* 기기 저장 + 클라우드 저장을 합쳐 판정 — 어느 쪽에 7일 숨김이 살아 있어도 숨김 유지 */
-    var merged = localGet(uid);
-    if (uid) {
-      var cloud = await cloudLoad(uid);
-      if (cloud) for (var k in cloud) { if (!(merged[k] && String(merged[k]) > String(cloud[k]))) merged[k] = cloud[k]; }
+    if (stillHidden(merged[String(n.id)])) {
+      /* 이 기기에만 있던 기록은 계정에도 동기화 (기기 간 유지) */
+      if (uid) cloudSave(uid, String(n.id), merged[String(n.id)]);
+      return;   // 7일 미경과 — 새로고침·재로그인·다른 기기 모두 유지
     }
-    if (stillHidden(merged[String(n.id)])) return;   // 7일 미경과 — 새로고침·재로그인·다른 기기 모두 유지
     show(n, uid);
   }
 
