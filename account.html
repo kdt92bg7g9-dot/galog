@@ -153,7 +153,7 @@ footer{flex-wrap:wrap;justify-content:center}
 
 <div class="card rise d2" id="idn-card">
   <h2>연동된 로그인</h2>
-  <p class="sub">카카오·구글 계정을 이 DATASMITH 계정에 연동하면, 연동한 어느 쪽으로든 같은 계정으로 로그인할 수 있습니다. 기존 데이터는 그대로 유지됩니다.</p>
+  <p class="sub">구글 계정을 이 DATASMITH 계정에 연동하면, 연동한 어느 쪽으로든 같은 계정으로 로그인할 수 있습니다. 기존 데이터는 그대로 유지됩니다.</p>
   <div id="idn-list" style="margin-top:10px"></div>
   <div class="row" id="idn-add" style="margin-top:10px"></div>
   <div class="msg" id="idn-msg" role="status"></div>
@@ -376,7 +376,7 @@ $('btn-del').onclick=async function(){
 /* 연동된 로그인: 소셜 계정을 기존 계정에 연결/해제 (Supabase Manual Linking 설정 필요) */
 (function(){
   var PR={email:'이메일·비밀번호',kakao:'카카오','custom:naver':'네이버',naver:'네이버',google:'구글'};
-  var LINKS=[{p:'kakao',n:'카카오',scopes:'profile_nickname profile_image'},{p:'google',n:'구글'}];
+  var LINKS=[{p:'google',n:'구글'}];
   var $i=function(id){return document.getElementById(id)};
   var sbx=window.__liveraSb||sb;
   function say(t,ok){var m=$i('idn-msg');if(!m)return;m.textContent=t;m.className='msg '+(ok?'ok':'bad')}

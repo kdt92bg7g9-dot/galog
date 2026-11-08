@@ -271,9 +271,8 @@ $('f-up').onsubmit=async function(e){
   }
   else location.replace(nextPath());
 };
-/* 소셜 로그인(카카오·네이버·구글) — 로그인 탭과 가입 탭 공통. 제공자 설정이 아직 없으면 「준비 중」 안내만 표시 */
+/* 소셜 로그인(구글) — 로그인 탭과 가입 탭 공통. 제공자 설정이 아직 없으면 「준비 중」 안내만 표시 */
 var SSO=[
-  {k:'kakao',label:'카카오로 계속하기',prov:'kakao',scopes:'profile_nickname profile_image',st:'background:#FEE500;border-color:#FEE500;color:#191919'},
   {k:'google',label:'Google로 계속하기',prov:'google',scopes:'',st:'background:transparent;border-color:var(--hair);color:var(--white)'}
 ];
 function buildSso(){
