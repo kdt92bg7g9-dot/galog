@@ -123,6 +123,7 @@ button.primary:disabled{opacity:.45;cursor:default}
             <label>비밀번호</label>
             <input type="password" id="in-pw" autocomplete="current-password" required>
             <button class="primary" type="submit" id="in-btn">로그인</button>
+            <div class="sso" id="sso-in"></div>
             <p class="note">가입한 이메일 주소를 입력하고 <a href="#" id="to-reset">비밀번호 재설정</a>을 누르면 재설정 링크가 전송됩니다.</p>
           </form>
         </div>
@@ -144,7 +145,7 @@ button.primary:disabled{opacity:.45;cursor:default}
               <input type="password" id="up-pw2" autocomplete="new-password" minlength="8" required>
             </div>
             <button class="primary" type="submit" id="up-btn">계속 — 계정 만들기</button>
-            <button type="button" id="up-google" style="font:inherit;font-size:12px;font-weight:600;letter-spacing:.14em;padding:12px 0;margin-top:8px;width:100%;border:1px solid var(--hair);background:transparent;color:var(--white);cursor:pointer">Google로 계속하기</button>
+            <div class="sso" id="sso-up"></div>
             <p class="note" id="up-note">가입 후 입력한 이메일 주소로 계정 확인 메일이 전송됩니다. 이메일 인증을 완료하면 선택한 멤버십 이용이 시작됩니다.<br>가입하면 <a href="/policies/terms.html">DATASMITH 이용약관</a>과 <a href="/policies/privacy.html">DATASMITH 개인정보 처리방침</a>에 동의하는 것으로 간주됩니다.</p>
           </form>
         </div>
@@ -188,7 +189,7 @@ function applySignupClosed(reason){
   var box=$('up-closed');box.innerHTML=closedHtml(reason);
   if(reason&&reason!=='현재는 가입 가능 기간이 아닙니다.'){var d=box.lastChild;if(d&&d.tagName==='DIV')d.textContent=reason}
   box.classList.remove('hidden');
-  ['up-extra','up-plans','up-btn','up-google','up-note'].forEach(function(id){var e=$(id);if(e)e.style.display='none'});
+  ['up-extra','up-plans','up-btn','sso-up','up-note'].forEach(function(id){var e=$(id);if(e)e.style.display='none'});
   ['up-email','up-name','up-pw','up-pw2'].forEach(function(id){var e=$(id);if(e){e.disabled=true;var l=e.previousElementSibling;if(l&&l.tagName==='LABEL')l.style.display='none';e.style.display='none'}});
 }
 /* 홈페이지 조건 설정: 신규 가입 차단 여부(조회 실패·SQL 미적용이면 막지 않음) */
@@ -270,10 +271,38 @@ $('f-up').onsubmit=async function(e){
   }
   else location.replace(nextPath());
 };
-$('up-google').onclick=async function(){
-  try{sessionStorage.setItem('livera.welcome','1')}catch(e){}
-  await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/account.html'}});
-};
+/* 소셜 로그인(카카오·네이버·구글) — 로그인 탭과 가입 탭 공통. 제공자 설정이 아직 없으면 「준비 중」 안내만 표시 */
+var SSO=[
+  {k:'kakao',label:'카카오로 계속하기',prov:'kakao',scopes:'profile_nickname profile_image',st:'background:#FEE500;border-color:#FEE500;color:#191919'},
+  {k:'naver',label:'네이버로 계속하기',prov:'custom:naver',scopes:'',st:'background:#03C75A;border-color:#03C75A;color:#fff'},
+  {k:'google',label:'Google로 계속하기',prov:'google',scopes:'',st:'background:transparent;border-color:var(--hair);color:var(--white)'}
+];
+function buildSso(){
+  ['in','up'].forEach(function(m){
+    var box=$('sso-'+m);if(!box)return;
+    box.style.cssText='margin-top:14px;display:flex;flex-direction:column;gap:8px';
+    box.innerHTML='<div style="font-size:11px;color:var(--mid);text-align:center;letter-spacing:.06em">또는 소셜 계정으로 '+(m==='in'?'로그인':'가입')+'</div>'+SSO.map(function(s){
+      return '<button type="button" data-sso="'+s.k+'" data-m="'+m+'" style="font:inherit;font-size:13px;font-weight:700;min-height:46px;padding:12px 0;width:100%;border:1px solid;cursor:pointer;'+s.st+'">'+s.label+'</button>';
+    }).join('');
+  });
+  document.querySelectorAll('[data-sso]').forEach(function(b){
+    b.onclick=async function(){
+      var s=SSO.filter(function(x){return x.k===b.getAttribute('data-sso')})[0];if(!s)return;
+      var m=b.getAttribute('data-m');
+      if(m==='up'&&SIGNUP_CLOSED){say('현재는 가입 가능 기간이 아닙니다. 자세한 내용은 관리팀에 문의해 주세요.',false);return}
+      try{sessionStorage.setItem('livera.welcome','1')}catch(e){}
+      var opt={redirectTo:m==='up'?location.origin+'/account.html':location.origin+'/login.html?next='+encodeURIComponent(nextPath())};
+      if(s.scopes)opt.scopes=s.scopes;
+      say('연결하는 중입니다',true);
+      var r=await sb.auth.signInWithOAuth({provider:s.prov,options:opt});
+      if(r&&r.error){
+        var em=(r.error.message||'');
+        say(/not enabled|unsupported provider|provider is not|validation_failed|custom_provider_not_found|not found/i.test(em)?(s.label.replace('로 계속하기','').replace(' 계속하기','')+' 로그인은 아직 준비 중입니다. 이메일로 이용해 주세요.'):('연결하지 못했습니다 — '+em),false);
+      }
+    };
+  });
+}
+buildSso();
 (async function boot(){
   var q=new URLSearchParams(location.search);
   if(q.get('reset')==='1')say('메일 링크의 안내에 따라 새 비밀번호를 설정한 뒤 로그인해 주세요.',true);

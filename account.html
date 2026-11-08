@@ -151,6 +151,14 @@ footer{flex-wrap:wrap;justify-content:center}
   <div class="row"><button class="primary" id="btn-pw">비밀번호 변경</button><button id="btn-out">로그아웃</button></div>
 </div>
 
+<div class="card rise d2" id="idn-card">
+  <h2>연동된 로그인</h2>
+  <p class="sub">카카오·네이버·구글 계정을 이 DATASMITH 계정에 연동하면, 연동한 어느 쪽으로든 같은 계정으로 로그인할 수 있습니다. 기존 데이터는 그대로 유지됩니다.</p>
+  <div id="idn-list" style="margin-top:10px"></div>
+  <div class="row" id="idn-add" style="margin-top:10px"></div>
+  <div class="msg" id="idn-msg" role="status"></div>
+</div>
+
 <div class="card rise d2">
   <h2>계정 탈퇴</h2>
   <p class="warn">세 서비스(DATASMITH Asset · DATASMITH Pet · DATASMITH CV)의 모든 기록과 계정이 영구 삭제되며 되돌릴 수 없습니다. 삭제 전 각 서비스에서 백업 파일을 내려받는 것을 권장합니다.</p>
@@ -364,5 +372,47 @@ $('btn-del').onclick=async function(){
 <script src="/datasmith-version.js?v=16cf6698f7" defer></script>
 <div id="notif-prefs-root"></div>
 <script src="/os-notify-prefs.js?v=35ec96db9f" defer></script>
+<script>
+/* 연동된 로그인: 소셜 계정을 기존 계정에 연결/해제 (Supabase Manual Linking 설정 필요) */
+(function(){
+  var PR={email:'이메일·비밀번호',kakao:'카카오','custom:naver':'네이버',naver:'네이버',google:'구글'};
+  var LINKS=[{p:'kakao',n:'카카오',scopes:'profile_nickname profile_image'},{p:'custom:naver',n:'네이버'},{p:'google',n:'구글'}];
+  var $i=function(id){return document.getElementById(id)};
+  var sbx=window.__liveraSb||sb;
+  function say(t,ok){var m=$i('idn-msg');if(!m)return;m.textContent=t;m.className='msg '+(ok?'ok':'bad')}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(ch){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]})}
+  function nm(p){return PR[p]||p}
+  async function load(){
+    var s=await sbx.auth.getSession();if(!(s&&s.data&&s.data.session))return;
+    var r=await sbx.auth.getUserIdentities();
+    var ids=(r&&r.data&&r.data.identities)||[];
+    $i('idn-list').innerHTML=ids.length?ids.map(function(x){
+      var d=x.created_at?new Date(x.created_at).toLocaleDateString('ko-KR'):'';
+      return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--hair)"><div><div style="font-weight:700">'+esc(nm(x.provider))+'</div><div class="sub" style="margin:0">'+(d?d+' 연동':'')+'</div></div>'
+        +(ids.length>1?'<button data-un="'+esc(x.identity_id)+'" data-pn="'+esc(nm(x.provider))+'">연동 해제</button>':'<span class="sub" style="margin:0">유일한 로그인 방법</span>')+'</div>';
+    }).join(''):'<p class="sub">연동 정보를 불러오지 못했습니다.</p>';
+    var have={};ids.forEach(function(x){have[x.provider]=1});
+    $i('idn-add').innerHTML=LINKS.filter(function(l){return !have[l.p]}).map(function(l){return '<button data-ln="'+l.p+'">'+l.n+' 연동</button>'}).join('')||'<span class="sub">연동 가능한 계정이 모두 연동되어 있습니다.</span>';
+    document.querySelectorAll('[data-ln]').forEach(function(b){b.onclick=async function(){
+      var l=LINKS.filter(function(x){return x.p===b.getAttribute('data-ln')})[0];
+      say('연동 화면으로 이동합니다',true);
+      var o={redirectTo:location.origin+'/account.html'};if(l.scopes)o.scopes=l.scopes;
+      var rr=await sbx.auth.linkIdentity({provider:l.p,options:o});
+      if(rr&&rr.error){var em=rr.error.message||'';
+        say(/manual linking/i.test(em)?'계정 연동 기능이 아직 켜져 있지 않습니다. 관리팀에서 설정 후 이용할 수 있습니다.':/not enabled|unsupported provider|validation_failed|not found/i.test(em)?l.n+' 연동은 아직 준비 중입니다.':(/already|identity_already_exists/i.test(em)?'이미 다른 DATASMITH 계정에 연결된 '+l.n+' 계정입니다. 해당 계정으로 로그인한 뒤 연동을 해제하거나 관리팀에 문의해 주세요.':'연동하지 못했습니다 — '+em),false);}
+    }});
+    document.querySelectorAll('[data-un]').forEach(function(b){b.onclick=async function(){
+      if(!confirm(b.getAttribute('data-pn')+' 연동을 해제할까요?\n해제하면 이 방법으로는 로그인할 수 없습니다. 데이터는 삭제되지 않으며 언제든 다시 연동할 수 있습니다.'))return;
+      var ids2=(await sbx.auth.getUserIdentities()).data;ids2=(ids2&&ids2.identities)||[];
+      var t=ids2.filter(function(x){return x.identity_id===b.getAttribute('data-un')})[0];
+      if(!t||ids2.length<2){say('마지막 로그인 방법은 해제할 수 없습니다.',false);return}
+      var rr=await sbx.auth.unlinkIdentity(t);
+      if(rr&&rr.error){say('해제하지 못했습니다 — '+(rr.error.message||''),false);return}
+      say(b.getAttribute('data-pn')+' 연동을 해제했습니다.',true);load();
+    }});
+  }
+  load().catch(function(){});
+})();
+</script>
 </body>
 </html>
