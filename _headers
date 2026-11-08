@@ -40,6 +40,9 @@
 /brand/datasmith-on-light.svg
   Cache-Control: public, max-age=2592000
 
+/datasmith-cv/assets/img/favicon-light.svg
+  Cache-Control: public, max-age=2592000
+
 /datasmith-cv/assets/img/favicon.svg
   Cache-Control: public, max-age=2592000
 
@@ -69,6 +72,9 @@
 
 /datasmith-pet/assets/css/unify.css
   Cache-Control: public, max-age=31536000, immutable
+
+/datasmith-pet/assets/img/favicon-light.svg
+  Cache-Control: public, max-age=2592000
 
 /datasmith-pet/assets/img/favicon.svg
   Cache-Control: public, max-age=2592000
@@ -133,6 +139,9 @@
 /datasmith.css
   Cache-Control: public, max-age=31536000, immutable
 
+/favicon-light.svg
+  Cache-Control: public, max-age=2592000
+
 /favicon.ico
   Cache-Control: public, max-age=2592000
 
@@ -165,6 +174,9 @@
 
 /moapet/assets/css/styles.css
   Cache-Control: public, max-age=31536000, immutable
+
+/moapet/assets/img/favicon-light.svg
+  Cache-Control: public, max-age=2592000
 
 /moapet/assets/img/favicon.svg
   Cache-Control: public, max-age=2592000
@@ -207,6 +219,9 @@
 
 /os-notify-prefs.js
   Cache-Control: public, max-age=31536000, immutable
+
+/resume/assets/img/favicon-light.svg
+  Cache-Control: public, max-age=2592000
 
 /resume/assets/img/favicon.svg
   Cache-Control: public, max-age=2592000

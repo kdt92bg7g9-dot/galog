@@ -17,6 +17,7 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       { url: '/datasmith-asset/favicon.svg?v=151', type: 'image/svg+xml' },
+      { url: '/datasmith-asset/favicon-light.svg', type: 'image/svg+xml', media: '(prefers-color-scheme: light)' },
       { url: '/datasmith-asset/favicon-32.png?v=151', sizes: '32x32', type: 'image/png' },
       { url: '/datasmith-asset/icon-192.png?v=151', sizes: '192x192', type: 'image/png' },
     ],
