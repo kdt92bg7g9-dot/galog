@@ -3045,7 +3045,7 @@ function panelSections() {
                   '<button class="iconbtn" data-act="item-edit" data-sec="' + s.id + '" data-id="' + it.id + '" aria-label="항목 수정">' + ICON.pen + "</button>" +
                   '<button class="iconbtn" data-act="item-del" data-sec="' + s.id + '" data-id="' + it.id + '" aria-label="항목 삭제">' + ICON.trash + "</button></div>").join("")
               : '<p class="empty-inline">아직 항목이 없습니다.</p>') +
-            '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn--ghost btn--sm" data-act="item-add" data-sec="' + s.id + '">+ 항목 추가</button><button class="btn btn--ghost btn--sm" data-tab="bulk" data-bulksec="' + esc(s.title || "") + '">항목 일괄 추가 (AI·JSON)</button>' + (items.length ? '<button class="btn btn--ghost btn--sm" data-act="sec-bulkedit" data-sec="' + s.id + '">항목 일괄 수정</button>' : "") + '</div>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn--ghost btn--sm" data-act="item-add" data-sec="' + s.id + '">+ 항목 추가</button><button class="btn btn--ghost btn--sm" data-tab="bulk" data-bulksec="' + esc(s.title || "") + '">항목 일괄 추가</button>' + (items.length ? '<button class="btn btn--ghost btn--sm" data-act="sec-bulkedit" data-sec="' + s.id + '">항목 일괄 수정</button>' : "") + '</div>' +
           "</div></div>";
       }).join("")
     : '<div class="panel" style="text-align:center;padding:44px 24px"><p style="margin:0 0 6px;font-size:13.5px;font-weight:600">섹션이 없습니다</p>' +
