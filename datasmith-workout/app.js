@@ -13,7 +13,7 @@
   var DAYS = ['일', '월', '화', '수', '목', '금', '토'];
   var PACE = { slow: 2400, normal: 1800, fast: 1300 };
   var DRAFT_KEY = 'wk-draft-v1';
-  var S = { sb: null, uid: null, tab: 'dash', sessions: [], sets: [], custom: [], plan: null, month: ym(new Date()), sport: 'gym', sel: [], pick: false, queue: [], view: 'front', q: '', draft: null, last: null, missing: false, busy: false, com: { cm: null, ex: null, feed: null, sub: 'feed', file: null, miss: false }, pubNext: false };
+  var S = { sb: null, uid: null, tab: 'dash', sessions: [], sets: [], custom: [], plan: null, month: ym(new Date()), sport: 'gym', sel: [], pick: false, queue: [], view: 'front', q: '', draft: null, last: null, missing: false, busy: false, com: { cm: null, ex: null, feed: null, sub: 'feed', file: null, miss: false, tt: null, rank: null, metric: 'time' }, pubNext: false };
 
   /* ---------- 유틸 ---------- */
   var $ = function (id) { return document.getElementById(id); };
@@ -308,7 +308,7 @@
     S.sb.from('wk_sessions').update(upd).eq('id', D.sid).select().single().then(function (r) {
       if (r.error) return toast('저장하지 못했습니다 — ' + r.error.message, true);
       var i = S.sessions.findIndex(function (s) { return s.id === D.sid; }); if (i >= 0) S.sessions[i] = r.data;
-      S.last = { s: r.data, sets: setsOf(D.sid) }; S.draft = null; lsDel(DRAFT_KEY); S.queue = []; S.sel = []; S.pick = false; render();
+      S.last = { s: r.data, sets: setsOf(D.sid) }; titleSync(false); S.draft = null; lsDel(DRAFT_KEY); S.queue = []; S.sel = []; S.pick = false; render();
     });
   }
   function viewDone() {
@@ -371,6 +371,23 @@
   /* ---------- 커뮤니티 (2단계) ----------
      · 켠 사람만 보고, 켠 사람의 "공개"한 운동만 보입니다. 이메일·실명은 어디에도 보이지 않고 닉네임만 보입니다.
      · 조언은 관리팀이 인증한 전문가만 남길 수 있습니다. */
+  var TITLES = { first_rank: ['오늘은 내가 1등', '#FFD76A', '오늘 공개 운동 시간 1등(참여자 2명 이상, 10분 이상)'], vol_rank: ['볼륨 1등', '#FF8A65', '오늘 공개 운동 볼륨 1등(1,000kg 이상)'],
+    streak3: ['3일 연속', '#7FD1B9', '3일 연속 운동'], streak7: ['7일 연속', '#6FB7FF', '7일 연속 운동'], streak30: ['30일 연속', '#C3A1FF', '30일 연속 운동'],
+    ses10: ['운동 10회', '#A5D6A7', '운동 10회 완료'], ses50: ['운동 50회', '#80CBC4', '운동 50회 완료'], ses100: ['운동 100회', '#F48FB1', '운동 100회 완료'],
+    vol10t: ['누적 10톤', '#FFB74D', '누적 볼륨 10,000kg'], vol100t: ['누적 100톤', '#FF7043', '누적 볼륨 100,000kg'] };
+  function nm(nick, ttl) { var t = ttl && TITLES[ttl]; return (t ? '<span class="ttl" style="color:' + t[1] + '">[' + esc(t[0]) + ']</span> ' : '') + esc(nick || ''); }
+  function titleSync(quiet) {
+    if (!(S.com.cm && S.com.cm.enabled)) return Promise.resolve();
+    return S.sb.rpc('wk_titles_sync').then(function (r) {
+      if (r.error) return; S.com.tt = r.data;
+      var nw = (r.data.new || []).filter(function (k) { return TITLES[k]; });
+      if (nw.length && !quiet) toast('새 타이틀을 얻었어요 — ' + nw.map(function (k) { return TITLES[k][0]; }).join(', '));
+      if (nw.length && S.tab === 'com') render();
+    }).catch(function () {});
+  }
+  function rankLoad() {
+    return S.sb.rpc('wk_rank_today', { p_metric: S.com.metric }).then(function (r) { if (r.error) throw r.error; var same = JSON.stringify(r.data) === JSON.stringify(S.com.rank); S.com.rank = r.data; return same; });
+  }
   function pubBox() {
     var c = S.com.cm; if (!c || !c.enabled) return '<p class="sub" style="margin:10px 0 0">커뮤니티 탭에서 켜면 이번 운동을 다른 이용자에게 공개할 수 있어요.</p>';
     return '<label class="chk"><input type="checkbox" id="pub-next"' + (S.pubNext ? ' checked' : '') + '><span>이번 운동을 커뮤니티에 공개 <em>진행 중인 기록도 닉네임과 함께 다른 이용자에게 보입니다</em></span></label>';
@@ -378,7 +395,7 @@
   function readPub() { var c = $('pub-next'); if (c) S.pubNext = c.checked; }
   function comErr(e) {
     var m = String(e && (e.message || e) || '');
-    var map = { COMMUNITY_OFF: '커뮤니티가 꺼져 있습니다', NICK_REQUIRED: '닉네임을 입력해 주세요', NICK_INVALID: '닉네임은 한글·영문·숫자·_ 2~12자로 정해 주세요', NICK_RESERVED: '사용할 수 없는 닉네임입니다', NICK_TAKEN: '이미 사용 중인 닉네임입니다', NOT_EXPERT: '인증된 전문가만 조언을 남길 수 있습니다', NOT_FOUND: '공개가 종료되었거나 찾을 수 없는 기록입니다', ALREADY_PENDING: '이미 심사 중인 신청이 있습니다', ALREADY_EXPERT: '이미 인증된 전문가입니다', FIELD_REQUIRED: '분야와 소개를 입력해 주세요', PROOF_REQUIRED: '증빙 파일을 첨부해 주세요', RATE_LIMIT: '잠시 후 다시 시도해 주세요', BODY_REQUIRED: '내용을 입력해 주세요' };
+    var map = { COMMUNITY_OFF: '커뮤니티가 꺼져 있습니다', NICK_REQUIRED: '닉네임을 입력해 주세요', NICK_INVALID: '닉네임은 한글·영문·숫자·_ 2~12자로 정해 주세요', NICK_RESERVED: '사용할 수 없는 닉네임입니다', NICK_TAKEN: '이미 사용 중인 닉네임입니다', NOT_EXPERT: '인증된 전문가만 조언을 남길 수 있습니다', NOT_FOUND: '공개가 종료되었거나 찾을 수 없는 기록입니다', ALREADY_PENDING: '이미 심사 중인 신청이 있습니다', ALREADY_EXPERT: '이미 인증된 전문가입니다', FIELD_REQUIRED: '분야와 소개를 입력해 주세요', PROOF_REQUIRED: '증빙 파일을 첨부해 주세요', RATE_LIMIT: '잠시 후 다시 시도해 주세요', BODY_REQUIRED: '내용을 입력해 주세요', TITLE_NOT_OWNED: '얻지 못한 타이틀입니다' };
     var k = Object.keys(map).filter(function (x) { return m.indexOf(x) >= 0; })[0];
     var r = m.match(/RETRY_AFTER:(\d{4}-\d{2}-\d{2})/); if (r) return r[1] + ' 이후에 다시 신청할 수 있습니다';
     return k ? map[k] : m;
@@ -393,9 +410,10 @@
       return same;
     });
   }
-  function enterCom() { S.tab = 'com'; S.pick = false; render(); comLoad().then(function (same) { if (S.tab === 'com' && same !== true) render(); }).catch(function (e) { toast('불러오지 못했습니다 — ' + comErr(e), true); }); }
+  function enterCom() { S.tab = 'com'; S.pick = false; render(); titleSync(false); comLoad().then(function (same) { if (S.tab === 'com' && same !== true) render(); }).catch(function (e) { toast('불러오지 못했습니다 — ' + comErr(e), true); }); }
   function pollCom() {
-    if (S.tab !== 'com' || S.com.sub !== 'feed' || document.hidden || S.draft || S.last || document.querySelector('.ov') || !(S.com.cm && S.com.cm.enabled)) return;
+    if (S.tab !== 'com' || (S.com.sub !== 'feed' && S.com.sub !== 'rank') || document.hidden || S.draft || S.last || document.querySelector('.ov') || !(S.com.cm && S.com.cm.enabled)) return;
+    if (S.com.sub === 'rank') { rankLoad().then(function (same) { if (same !== true && S.tab === 'com' && !document.querySelector('.ov')) { var y = window.scrollY; render(); window.scrollTo(0, y); } }).catch(function () {}); return; }
     comLoad(true).then(function (same) { if (same !== true && S.tab === 'com' && !document.querySelector('.ov')) { var y = window.scrollY; render(); window.scrollTo(0, y); } }).catch(function () {});
   }
   function viewCom() {
@@ -407,9 +425,9 @@
         + '<div class="fld"><label for="cm-nick">닉네임 (한글·영문·숫자·_ 2~12자)</label><input class="in" id="cm-nick" maxlength="12" value="' + esc(cm && cm.nickname || '') + '" autocomplete="off"></div>'
         + '<button class="btn pri" data-act="comOn" style="width:100%">커뮤니티 켜기</button></div>' + foot();
     }
-    var h = '<div class="card"><div class="li" style="border:0;padding:0"><div><b>' + esc(cm.nickname) + '</b>' + (c.ex && c.ex.expert ? ' <span class="badge">' + esc(c.ex.field) + ' 전문가</span>' : '') + '<div class="sub">커뮤니티 켜짐 · 공개한 운동만 보입니다</div></div><div class="row" style="margin:0"><button class="btn sm" data-act="comNick">닉네임 변경</button><button class="btn sm dng" data-act="comOff">끄기</button></div></div></div>';
-    h += '<div class="seg2" role="group" aria-label="커뮤니티 메뉴" style="margin-bottom:12px"><button type="button" data-act="comSub" data-v="feed" aria-pressed="' + (c.sub === 'feed') + '">피드</button><button type="button" data-act="comSub" data-v="expert" aria-pressed="' + (c.sub === 'expert') + '">전문가 인증</button></div>';
-    h += c.sub === 'expert' ? viewExpert() : viewFeed();
+    var h = '<div class="card"><div class="li" style="border:0;padding:0"><div><b>' + nm(cm.nickname, cm.title_key) + '</b>' + (c.ex && c.ex.expert ? ' <span class="badge">' + esc(c.ex.field) + ' 전문가</span>' : '') + '<div class="sub">커뮤니티 켜짐 · 공개한 운동만 보입니다</div></div><div class="row" style="margin:0"><button class="btn sm" data-act="comNick">닉네임 변경</button><button class="btn sm dng" data-act="comOff">끄기</button></div></div></div>';
+    h += '<div class="seg2" role="group" aria-label="커뮤니티 메뉴" style="margin-bottom:12px"><button type="button" data-act="comSub" data-v="feed" aria-pressed="' + (c.sub === 'feed') + '">피드</button><button type="button" data-act="comSub" data-v="rank" aria-pressed="' + (c.sub === 'rank') + '">랭킹</button><button type="button" data-act="comSub" data-v="expert" aria-pressed="' + (c.sub === 'expert') + '">전문가 인증</button></div>';
+    h += c.sub === 'expert' ? viewExpert() : c.sub === 'rank' ? viewRank() : viewFeed();
     return h + foot();
   }
   function viewFeed() {
@@ -419,11 +437,31 @@
     return '<p class="sub" style="margin:0 0 8px">자동으로 새로고침됩니다 · 진행 중 ' + f.filter(function (x) { return x.live; }).length + '명</p><div class="list">' + f.map(function (x) {
       var what = (x.parts && x.parts.length ? x.parts.join('·') : SPORT_KO[x.sport] || '운동') + (x.title ? ' · ' + x.title : '');
       var meta = x.live ? '지금 운동 중 · ' + dlabelT(x.started_at) : dlabel(x.ended_at) + (x.duration_sec ? ' · ' + mins(x.duration_sec) : '');
-      return '<div class="fi"><div class="li tap" tabindex="0" data-act="fdet" data-v="' + x.id + '"><div><b>' + esc(x.nick) + '</b>' + (x.expert ? ' <span class="badge">' + esc(x.expert) + '</span>' : '') + (x.live ? ' <span class="badge live">진행 중</span>' : '') + '<div class="sub">' + esc(what) + '</div><div class="sub">' + esc(meta) + (+x.sets_n ? ' · ' + x.sets_n + '세트' : '') + (x.sport === 'gym' && +x.volume ? ' · ' + vol(+x.volume) : '') + (+x.advice_n ? ' · 조언 ' + x.advice_n : '') + '</div></div></div>'
+      return '<div class="fi"><div class="li tap" tabindex="0" data-act="fdet" data-v="' + x.id + '"><div><b>' + nm(x.nick, x.ttl) + '</b>' + (x.expert ? ' <span class="badge">' + esc(x.expert) + '</span>' : '') + (x.live ? ' <span class="badge live">진행 중</span>' : '') + '<div class="sub">' + esc(what) + '</div><div class="sub">' + esc(meta) + (+x.sets_n ? ' · ' + x.sets_n + '세트' : '') + (x.sport === 'gym' && +x.volume ? ' · ' + vol(+x.volume) : '') + (+x.advice_n ? ' · 조언 ' + x.advice_n : '') + '</div></div></div>'
         + '<button class="lk" data-act="flike" data-v="' + x.id + '" aria-pressed="' + !!x.liked + '" aria-label="좋아요">' + (x.liked ? '♥' : '♡') + ' <span class="num">' + x.likes + '</span></button></div>';
     }).join('') + '</div>';
   }
   function dlabelT(d) { d = new Date(d); return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ' 시작'; }
+  function fmtV(m, v) { return m === 'volume' ? vol(+v) : mins(+v); }
+  function viewRank() {
+    var c = S.com, R = c.rank, tt = c.tt, m = c.metric;
+    var h = '<div class="seg2" role="group" aria-label="랭킹 기준" style="margin-bottom:10px"><button type="button" data-act="rankM" data-v="time" aria-pressed="' + (m === 'time') + '">오늘 운동 시간</button><button type="button" data-act="rankM" data-v="volume" aria-pressed="' + (m === 'volume') + '">오늘 볼륨</button></div>';
+    if (!R) h += '<div class="skel">불러오는 중…</div>';
+    else {
+      h += '<div class="card"><h2>오늘의 랭킹 <span class="muted" style="font-size:12px;font-weight:400">참여 ' + R.total + '명 · 한국 시간 기준</span></h2><p class="sub">커뮤니티를 켠 이용자가 <b>공개</b>한 오늘 운동만 집계합니다. 진행 중인 기록도 실시간으로 반영돼요.</p>';
+      h += R.rows.length ? '<div class="list">' + R.rows.map(function (r) { return '<div class="li' + (r.mine ? ' me' : '') + '"><div><b class="rk">' + r.rank + '</b> ' + nm(r.nick, r.ttl) + (r.live ? ' <span class="badge live">진행 중</span>' : '') + '</div><span class="num">' + fmtV(m, r.value) + '</span></div>'; }).join('') + '</div>' : '<p class="sub">아직 오늘 공개한 운동이 없어요. 운동을 공개해서 1등에 도전해 보세요.</p>';
+      h += R.me ? '<p class="sub" style="margin-top:8px">내 순위 <b>' + R.me.rank + '위</b> · ' + fmtV(m, R.me.value) + '</p>' : '<p class="sub" style="margin-top:8px">오늘 공개한 운동이 없어 순위에 없습니다.</p>';
+      h += '</div>';
+    }
+    var own = (tt && tt.owned) || [], cur = c.cm && c.cm.title_key;
+    h += '<div class="card"><h2>내 타이틀</h2><p class="sub">얻은 타이틀 중 하나를 대표로 정하면 커뮤니티에서 <b>[대표 타이틀] 닉네임</b>으로 보입니다. 타이틀은 기록을 바탕으로 자동으로 주어집니다.</p><div class="list">'
+      + Object.keys(TITLES).map(function (k) {
+        var on = own.indexOf(k) >= 0, t = TITLES[k];
+        return '<div class="li"><div><b style="color:' + (on ? t[1] : 'var(--mid)') + '">[' + esc(t[0]) + ']</b>' + (cur === k ? ' <span class="badge">대표</span>' : '') + '<div class="sub">' + (on ? '획득 · ' : '미획득 · ') + esc(t[2]) + '</div></div>'
+          + (on && cur !== k ? '<button class="btn sm" data-act="ttlSet" data-v="' + k + '">대표로 설정</button>' : '') + '</div>';
+      }).join('') + '</div>' + (cur ? '<button class="btn sm" data-act="ttlSet" data-v="" style="margin-top:10px">대표 타이틀 해제</button>' : '') + '</div>';
+    return h;
+  }
   function viewExpert() {
     var x = S.com.ex, h = '<div class="card"><h2>전문가 인증</h2><p class="sub">트레이너·강사·선수 등 전문가는 명함이나 재직증명서 등으로 인증을 신청할 수 있습니다. 인증되면 다른 이용자의 운동에 <b>조언</b>을 남길 수 있고, 이름 옆에 전문가 표시가 붙습니다. 심사는 DATASMITH ' + MAIL + '이 합니다.</p>';
     if (!x) return h + '<div class="skel">불러오는 중…</div></div>';
@@ -447,10 +485,10 @@
       if (r.error) { toast(comErr(r.error), true); return comLoad().then(function () { render(); }); }
       var d = r.data, it = (S.com.feed || []).filter(function (x) { return x.id === id; })[0] || {}, isExp = !!(S.com.ex && S.com.ex.expert);
       var by = {}, order = []; d.sets.forEach(function (x) { if (!by[x.exercise_name]) { by[x.exercise_name] = []; order.push(x.exercise_name); } by[x.exercise_name].push(x); });
-      var h = '<h2>' + esc(it.nick || '') + (d.live ? ' <span class="badge live">진행 중</span>' : '') + '</h2><p>' + esc((it.parts || []).join('·') || SPORT_KO[it.sport] || '') + (it.title ? ' · ' + esc(it.title) : '') + '</p>';
+      var h = '<h2>' + nm(it.nick || '', it.ttl) + (d.live ? ' <span class="badge live">진행 중</span>' : '') + '</h2><p>' + esc((it.parts || []).join('·') || SPORT_KO[it.sport] || '') + (it.title ? ' · ' + esc(it.title) : '') + '</p>';
       h += order.length ? order.map(function (k) { return '<div class="li"><div><b>' + esc(k) + '</b><div class="sub">' + by[k].map(function (x) { return x.set_no + '세트 ' + kg(x.weight_kg) + '×' + x.reps; }).join(' · ') + '</div></div></div>'; }).join('') : '<p class="sub">아직 기록된 세트가 없습니다.' + (d.live ? ' 진행 중에는 세트가 끝날 때마다 보입니다.' : '') + '</p>';
       h += '<div class="row" style="margin-top:10px"><button class="btn sm" data-m="like">' + (it.liked ? '♥ 좋아요 취소' : '♡ 좋아요') + ' ' + (it.likes || 0) + '</button>' + (d.mine ? '' : '<button class="btn sm" data-m="rep:session">신고</button>') + '</div>';
-      h += '<h3 class="gh">전문가 조언 (' + d.advice.length + ')</h3>' + (d.advice.length ? d.advice.map(function (a) { return '<div class="li"><div><b>' + esc(a.nick || '탈퇴한 이용자') + '</b>' + (a.expert ? ' <span class="badge">' + esc(a.expert) + '</span>' : '') + '<div style="margin-top:2px;white-space:pre-wrap">' + esc(a.body) + '</div></div><div class="row" style="margin:0">' + (a.mine ? '' : '<button class="btn sm" data-m="rep:' + a.id + '">신고</button>') + (a.can_delete ? '<button class="btn sm dng" data-m="adel:' + a.id + '">삭제</button>' : '') + '</div></div>'; }).join('') : '<p class="sub">아직 조언이 없습니다.</p>');
+      h += '<h3 class="gh">전문가 조언 (' + d.advice.length + ')</h3>' + (d.advice.length ? d.advice.map(function (a) { return '<div class="li"><div><b>' + nm(a.nick || '탈퇴한 이용자', a.ttl) + '</b>' + (a.expert ? ' <span class="badge">' + esc(a.expert) + '</span>' : '') + '<div style="margin-top:2px;white-space:pre-wrap">' + esc(a.body) + '</div></div><div class="row" style="margin:0">' + (a.mine ? '' : '<button class="btn sm" data-m="rep:' + a.id + '">신고</button>') + (a.can_delete ? '<button class="btn sm dng" data-m="adel:' + a.id + '">삭제</button>' : '') + '</div></div>'; }).join('') : '<p class="sub">아직 조언이 없습니다.</p>');
       h += isExp ? '<div class="fld" style="margin-top:10px"><label>조언 남기기</label><textarea class="in" data-f="adv" rows="3" maxlength="500" placeholder="자세·무게·루틴 등 도움이 되는 조언을 남겨 주세요"></textarea></div><div class="row"><button class="btn" data-m="cancel">닫기</button><button class="btn pri" data-m="adv">조언 등록</button></div>' : '<p class="sub" style="margin-top:8px">조언은 인증된 전문가만 남길 수 있어요. (커뮤니티 › 전문가 인증)</p><div class="row"><button class="btn pri" data-m="cancel">닫기</button></div>';
       sheet(h).then(function (v) {
         if (!v) return; var m = v._m;
@@ -520,7 +558,9 @@
         if (!v || v._m !== 'ok') return; S.sb.rpc('wk_community_set', { p_enabled: true, p_nick: v.n }).then(function (r) { if (r.error) return toast(comErr(r.error), true); S.com.cm = r.data; toast('변경했습니다'); comLoad().then(function () { render(); }); });
       });
     },
-    comSub: function (b) { S.com.sub = b.getAttribute('data-v'); render(); },
+    comSub: function (b) { S.com.sub = b.getAttribute('data-v'); render(); if (S.com.sub === 'rank') { titleSync(true).then(rankLoad).then(function () { if (S.tab === 'com') render(); }).catch(function (e) { toast(comErr(e), true); }); } },
+    rankM: function (b) { S.com.metric = b.getAttribute('data-v'); S.com.rank = null; render(); rankLoad().then(function () { if (S.tab === 'com') render(); }).catch(function (e) { toast(comErr(e), true); }); },
+    ttlSet: function (b) { var k = b.getAttribute('data-v') || null; S.sb.rpc('wk_title_set', { p_key: k }).then(function (r) { if (r.error) return toast(comErr(r.error), true); S.com.cm.title_key = k; toast(k ? '대표 타이틀을 바꿨습니다' : '대표 타이틀을 해제했습니다'); render(); }); },
     fdet: function (b) { openDetail(b.getAttribute('data-v')); },
     flike: function (b) { S.sb.rpc('wk_like_toggle', { p_session: b.getAttribute('data-v') }).then(function (r) { if (r.error) return toast(comErr(r.error), true); return comLoad().then(function () { var y = window.scrollY; render(); window.scrollTo(0, y); }); }); },
     exApply: function () { exApply(); },
