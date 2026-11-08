@@ -29,6 +29,7 @@
     widgetOrder: ['clock', 'fav', 'member', 'notif', 'recent', 'apps'],
     favs: [], recent: {}
   };
+  function fixN(a) { var f = window.DS_NAME_FIX; return f ? a.map(function (n) { n.title = f(n.title); n.body = f(n.body); return n; }) : a; }
   var sb = null, P = null, mem = null, access = {}, notifs = [], unread = 0, email = '';
   var SVC_KO = { livfolio: 'DATASMITH Asset', moapet: 'DATASMITH Pet', resume: 'DATASMITH CV', business: 'DATASMITH Business', os: 'DATASMITH' };
   var nfilter = 'all';
@@ -340,13 +341,13 @@
     if (seq !== loadSeq) return;
     var saved = rs[2].d || {};
     P = merge(merge(DEFAULTS, saved), { widgets: merge(DEFAULTS.widgets, saved.widgets || {}) });
-    notifs = rs[3].d || []; unread = rs[4].d || 0;
+    notifs = fixN(rs[3].d || []); unread = rs[4].d || 0;
     applyTheme(); renderAll();
     if (rs[0].err || rs[1].err) showDataError(rs[0].err || rs[1].err);
   }
   function refreshNotifs() {
     Promise.all([sb.rpc('my_notifications'), sb.rpc('my_unread_count')]).then(function (rs) {
-      notifs = rs[0] && rs[0].data ? rs[0].data : [];
+      notifs = fixN(rs[0] && rs[0].data ? rs[0].data : []);
       unread = rs[1] && rs[1].data || 0;
       renderBar(); renderWidgets(); renderNotifs();
     }).catch(function () {});

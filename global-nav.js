@@ -36,6 +36,16 @@ window.DS_LOGO = (function () {
   return { html: html, file: file };
 })();
 /* 서비스 소개 박스(서비스 접속 전 안내·실시간 멤버십 확인) 로더 */
+(function () { /* 알림·안내 문구에 남은 과거 서비스 명칭을 현재 명칭으로 표시 — 저장된 데이터는 바꾸지 않고 화면 표시만 교정 */
+  window.DS_NAME_FIX = function (t) {
+    if (t == null) return t;
+    return String(t)
+      .replace(/R[ÉE]SUM[ÉE]\s*ARCHIVE/gi, 'DATASMITH CV').replace(/LIVFOLIO/gi, 'DATASMITH Asset').replace(/MOAPET/gi, 'DATASMITH Pet')
+      .replace(/LIVERA\s*OS/gi, 'DATASMITH').replace(/LIVERA/gi, 'DATASMITH')
+      .replace(/(^|[^A-Za-z])business(?=\s*이용)/g, '$1DATASMITH Business')
+      .replace(/DATASMITH\s+DATASMITH/g, 'DATASMITH');
+  };
+})();
 (function () { try { if (!sessionStorage.getItem('ds.sv')) { sessionStorage.setItem('ds.sv', '1'); var l = localStorage.getItem('ds.last'); if (l) localStorage.setItem('ds.prev', l); localStorage.setItem('ds.last', String(Date.now())); } } catch (e) {} })();
 (function () { try { if (document.getElementById('ds-intro-js')) return; var s = document.createElement('script'); s.id = 'ds-intro-js'; s.src = '/service-intro.js'; s.defer = true; document.head.appendChild(s); } catch (e) {} })();
 function __dsMountSvc() {
@@ -446,8 +456,8 @@ function __liveraMountCbar() {
         return '<li><button type="button" class="cnp-item" data-nid="' + popEsc(n.id) + '" data-href="' + popEsc(n.href || '/') + '">'
           + '<span class="cnp-dot"' + (unread ? '' : ' style="visibility:hidden"') + '></span>'
           + '<span class="cnp-main"><span class="cnp-row"><span class="cnp-svc">' + popSvc(n.svc) + '</span>'
-          + '<span class="cnp-title' + (unread ? ' unread' : '') + '">' + popEsc(n.title) + '</span></span>'
-          + (n.body ? '<span class="cnp-body">' + popEsc(n.body) + '</span>' : '')
+          + '<span class="cnp-title' + (unread ? ' unread' : '') + '">' + popEsc(window.DS_NAME_FIX(n.title)) + '</span></span>'
+          + (n.body ? '<span class="cnp-body">' + popEsc(window.DS_NAME_FIX(n.body)) + '</span>' : '')
           + '<span class="cnp-time">' + popAgo(n.created_at) + '</span></span></button></li>';
       }).join('') + '</ul>';
     }

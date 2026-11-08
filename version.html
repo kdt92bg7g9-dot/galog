@@ -78,7 +78,7 @@ strong{font-weight:600}
   <span><a href="/">DATASMITH 홈</a> · <a href="/policies/privacy.html">개인정보 처리방침</a> · <a href="/policies/terms.html">이용약관</a></span>
   <div class="ds-biz" style="display:block;margin-top:8px;font-size:11px;line-height:1.8;opacity:.8;word-break:keep-all;flex-basis:100%">이메일 : <a href="mailto:admin@datasmith.co.kr" style="color:inherit;text-decoration:underline">admin@datasmith.co.kr</a><br>최고관리자 : 현기범<br>본 서비스는 현재 시점에서 영업(사업) 활동을 영위하고 있지 않습니다. 추후 영업 활동을 시작하거나 법인으로 전환하는 경우, 서비스 홈 화면에 사전 공지한 후 사업자 정보 등 추가 정보를 기재할 예정입니다. 공지는 상시 게시될 수 있으며, 공지 후 내용이 변경될 수 있습니다.</div>
 </footer>
-<script src="/datasmith-version.js?v=4048055ca2" defer></script>
+<script src="/datasmith-version.js?v=85eaa9435d" defer></script>
 <script src="/md-lite.js?v=011934f83b" defer></script>
 <script>
 window.addEventListener('load', function () {
@@ -89,7 +89,11 @@ window.addEventListener('load', function () {
     var parts = txt.split(/^## /m).slice(1, 41), html = '';
     parts.forEach(function (p, i) {
       var lines = p.split('\n'), title = lines.shift();
-      var body = lines.filter(function (l) { return !/SQL/.test(l); }).join('\n').trim();
+      var OLD = /(moapet|livfolio|livera|resume ?archive|r[ée]sum[ée]|모아펫|리브폴리오|리베라|에셋리|assetly)/i;
+      var fixT = function (t) { return t.replace(/R[ÉE]SUM[ÉE]\s*ARCHIVE/gi, 'DATASMITH CV').replace(/LIVFOLIO/gi, 'DATASMITH Asset').replace(/MOAPET/gi, 'DATASMITH Pet').replace(/모아펫/g, 'DATASMITH Pet').replace(/리브폴리오/g, 'DATASMITH Asset'); };
+      title = fixT(title);
+      var body = lines.map(fixT).filter(function (l) { return !/SQL/.test(l) && !OLD.test(l); }).join('\n').trim();
+      if (OLD.test(title)) return;
       html += '<section class="rel"><h2>' + window.datasmithMd('**' + title + '**').replace(/<\/?p>/g, '') + (i === 0 ? '<span class="tag">LATEST</span>' : '') + '</h2>' + window.datasmithMd(body) + '</section>';
     });
     list.innerHTML = html || '<p class="small">표시할 내역이 없습니다.</p>';

@@ -168,7 +168,7 @@ footer{flex-wrap:wrap;justify-content:center}
 
 <div class="card rise d2">
   <h2>계정 탈퇴</h2>
-  <p class="warn">세 서비스(DATASMITH Asset · DATASMITH Pet · DATASMITH CV)의 모든 기록과 계정이 영구 삭제되며 되돌릴 수 없습니다. 삭제 전 각 서비스에서 백업 파일을 내려받는 것을 권장합니다.</p>
+  <p class="warn">네 서비스(DATASMITH Asset · DATASMITH Pet · DATASMITH CV · DATASMITH Business)의 모든 기록과 계정이 영구 삭제되며 되돌릴 수 없습니다. 삭제 전 각 서비스에서 백업 파일을 내려받는 것을 권장합니다.</p>
   <label>진행하려면 <b>계정 영구 삭제</b>라고 입력하세요</label>
   <input type="text" id="confirm" autocomplete="off" placeholder="계정 영구 삭제">
   <div class="row"><button class="danger" id="btn-del">탈퇴 진행</button></div>
@@ -227,7 +227,7 @@ $('btn-del').onclick=async function(){
 
 <div class="card rise d2">
   <h2>통합 백업 · 복원</h2>
-  <p class="sub">세 서비스(DATASMITH Asset · DATASMITH Pet · DATASMITH CV)의 데이터를 백업 파일 한 개로 내려받거나, 백업 파일로 한 번에 복원할 수 있습니다. 복원하면 현재 데이터가 백업 시점의 내용으로 교체됩니다. 백업 파일에는 서비스별 전체 데이터와 함께 일괄 등록·수정 처리 이력, 레거시 데이터 변환 메타데이터(출처·변환 방식·스키마 버전)도 포함되며 복원 시 함께 되돌아갑니다.<br><span style="color:#E45B5B">*단, DATASMITH CV의 데이터 복원은 <a href="mailto:admin@datasmith.co.kr" style="color:#E45B5B;font-weight:700;text-decoration:underline">관리팀</a>에 문의 바랍니다.</span></p>
+  <p class="sub">네 서비스(DATASMITH Asset · DATASMITH Pet · DATASMITH CV · DATASMITH Business)의 데이터를 백업 파일 한 개로 내려받거나, 백업 파일로 한 번에 복원할 수 있습니다. 복원하면 현재 데이터가 백업 시점의 내용으로 교체됩니다. 백업 파일에는 서비스별 전체 데이터와 함께 일괄 등록·수정 처리 이력, 레거시 데이터 변환 메타데이터(출처·변환 방식·스키마 버전)도 포함되며 복원 시 함께 되돌아갑니다.<br><span style="color:#E45B5B">*단, DATASMITH CV의 데이터 복원은 <a href="mailto:admin@datasmith.co.kr" style="color:#E45B5B;font-weight:700;text-decoration:underline">관리팀</a>에 문의 바랍니다.</span></p>
   <div class="bk-row"><button id="btn-allexp" class="bk-btn">통합 백업 JSON 다운로드</button><label for="file-allimp" id="lbl-allimp" class="bk-btn">통합 백업 JSON 업로드 (복원)</label><input type="file" id="file-allimp" accept="application/json,.json" style="display:none"></div>
   <p id="allio-msg" style="font-size:12px;line-height:1.8;margin-top:10px;color:#8FE3B0;white-space:pre-wrap"></p>
 </div>
@@ -240,6 +240,7 @@ $('btn-del').onclick=async function(){
     try{
       var r=await sb.rpc('export_all_my_data');
       if(r.error){m('백업 파일을 만들지 못했습니다 — '+r.error.message,false);return}
+      try{var rb=await sb.rpc('biz_export');if(!rb.error&&rb.data){r.data.business=rb.data}else{r.data.meta=r.data.meta||{};(r.data.meta.warnings=r.data.meta.warnings||[]).push({table:'DATASMITH Business',note:'백업에서 제외(저장소 미준비)'})}}catch(eB){}
       var blob=new Blob([JSON.stringify(r.data,null,2)],{type:'application/json'});
       var a=document.createElement('a');a.href=URL.createObjectURL(blob);
       var d=new Date(),p2=function(n){return (n<10?'0':'')+n};
@@ -257,7 +258,7 @@ $('btn-del').onclick=async function(){
     if(!obj||obj.app!=='livera-integrated'){m('DATASMITH 통합 백업 파일이 아닙니다.',false);this.value='';return}
     var cnt=function(x){return Array.isArray(x)?x.length:0};
     var ra=obj.resume_archive||{};
-    var summary='백업 파일 내용 — DATASMITH Asset 자산 '+cnt((obj.livfolio||{}).assets)+'개 · DATASMITH Pet 반려동물 '+cnt((obj.moapet||{}).pets)+'마리 · DATASMITH CV 섹션 '+cnt(ra.sections)+'개 · 항목 '+cnt(ra.items)+'개';
+    var summary='백업 파일 내용 — DATASMITH Asset 자산 '+cnt((obj.livfolio||{}).assets)+'개 · DATASMITH Pet 반려동물 '+cnt((obj.moapet||{}).pets)+'마리 · DATASMITH CV 섹션 '+cnt(ra.sections)+'개 · 항목 '+cnt(ra.items)+'개'+(obj.business?' · DATASMITH Business 사업장 '+cnt(obj.business.profiles)+'개 · 기록 '+cnt(obj.business.entries)+'건':'');
     if(!cnt(ra.sections)&&!cnt(ra.items)){m(summary+'\n이 백업 파일에는 DATASMITH CV 데이터가 포함되어 있지 않습니다. 해당 데이터가 포함된 백업 파일로 다시 시도해 주세요.',false);this.value='';return}
     m(summary,false);
     if(!confirm('현재 데이터가 백업 파일 시점의 내용으로 교체됩니다. 계속하시겠습니까?')){this.value='';return}
@@ -265,12 +266,13 @@ $('btn-del').onclick=async function(){
     try{
       var r=await sb.rpc('import_all_my_data',{p_json:obj});
       try { if (obj && obj.os) { await sb.rpc('import_os_data', { p_os: obj.os }); } } catch (eOs) {}
+      var bizNote='';if(obj&&obj.business){try{var rbz=await sb.rpc('biz_import',{p_json:obj.business});if(rbz.error){bizNote=' (DATASMITH Business 데이터는 복원되지 않았습니다 — '+(/NO_ACCESS/.test(rbz.error.message)?'Business 이용 권한이 필요합니다':rbz.error.message)+'. 기존 Business 데이터는 그대로입니다.)';}}catch(eBz){bizNote=' (DATASMITH Business 데이터는 복원되지 않았습니다.)';}}
       if(r.error){m('복원하지 못했습니다 — '+r.error.message,false);return}
       var LINK=' <a href="mailto:admin@datasmith.co.kr" style="color:#8FBFE3;font-weight:700;text-decoration:underline">관리팀</a>';
       var hadRes=cnt(ra.sections)>0||cnt(ra.items)>0||(ra.profile&&ra.profile.length>0);
       var msg,okFlag;
       if(hadRes){msg='DATASMITH Asset와 DATASMITH Pet의 데이터 복원은 완료되었지만, DATASMITH CV의 데이터는 복원되지 않았습니다. 백업 파일은 보관해 주시고'+LINK+'에 문의해 주세요.';okFlag=false;}
-      else{msg='복원이 완료되었습니다.';okFlag=true;}
+      else{msg='복원이 완료되었습니다.'+bizNote;okFlag=!bizNote;}
       m(msg,okFlag);
     }catch(e){m('복원 실패 — '+e.message,false);}
   };
@@ -387,7 +389,7 @@ $('btn-del').onclick=async function(){
 <script>window.__LIVERA_NAV_NOBAR=1</script>
 <script src="/global-nav.js?v=2.10.0" defer></script>
 <script src="/install-prompt.js?v=804e932ad9" defer></script>
-<script src="/datasmith-version.js?v=4048055ca2" defer></script>
+<script src="/datasmith-version.js?v=85eaa9435d" defer></script>
 <div id="notif-prefs-root"></div>
 <script src="/os-notify-prefs.js?v=25d6c89cd8" defer></script>
 <script>
