@@ -264,8 +264,10 @@ $('su-next2').onclick=async function(){
     var r;try{r=await sb.rpc('redeem_code_check',{p_code:code,p_tier:k})}catch(e){r={error:{message:String(e)}}}
     bt.disabled=false;
     if(r.error){
-      if(/could not find|does not exist|schema cache|PGRST202/i.test(r.error.message||''))unchecked=true;
-      else{say('코드를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.',false);return}
+      /* 코드 확인 기능을 쓸 수 없으면 절대 통과시키지 않음(유효한 코드만 다음 단계로) */
+      if(/could not find|does not exist|schema cache|PGRST202/i.test(r.error.message||''))say('Redeem Code 확인 기능이 아직 준비되지 않아 유료 멤버십 가입을 진행할 수 없습니다. 관리팀에 문의해 주세요.',false);
+      else say('코드를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.',false);
+      return;
     }else{
       var d=r.data||{};
       if(!d.ok){say(d.reason==='TIER_MISMATCH'?'선택한 멤버십과 맞지 않는 코드입니다. 멤버십을 다시 선택하거나 다른 코드를 입력해 주세요.':(PL.ERR[d.reason]||'유효하지 않은 코드입니다. 입력한 코드를 다시 확인해 주세요.'),false);return}
@@ -274,7 +276,7 @@ $('su-next2').onclick=async function(){
   }
   window.__upSvcSel=svc;
   var names=svc.map(function(s){return (PL.LABEL&&PL.LABEL[s])||s}).join(', ');
-  $('su-summary').innerHTML='선택한 멤버십: <b>'+PL.PLANS[k].name+'</b>'+(names?' · '+names:(k==='elite'?' · 전체 3개 서비스':''))+(k!=='free'?(unchecked?'<br>Redeem Code: 로그인 후 확인됩니다.':'<br>Redeem Code: 확인되었습니다.'):'<br>가입 후 7일 무료 이용이 시작됩니다.');
+  $('su-summary').innerHTML='선택한 멤버십: <b>'+PL.PLANS[k].name+'</b>'+(names?' · '+names:(k==='elite'?' · 전체 3개 서비스':''))+(k!=='free'?'<br>Redeem Code: 확인되었습니다.':'<br>가입 후 7일 무료 이용이 시작됩니다.');
   suShow(3);
 };
 function pendSave(sso){
