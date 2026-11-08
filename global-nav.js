@@ -64,7 +64,7 @@ window.DS_LOGO = (function () {
 (function () { try { if (!sessionStorage.getItem('ds.sv')) { sessionStorage.setItem('ds.sv', '1'); var l = localStorage.getItem('ds.last'); if (l) localStorage.setItem('ds.prev', l); localStorage.setItem('ds.last', String(Date.now())); } } catch (e) {} })();
 (function () { try { if (!window.DS_SAVEGUARD && !document.getElementById('ds-sg-js')) { var sg = document.createElement('script'); sg.id = 'ds-sg-js'; sg.src = '/datasmith-saveguard.js?v=2.62.0'; document.head.appendChild(sg); } } catch (e) {} })();
 (function () { try { if (!window.DS_THEME && !document.getElementById('ds-theme-js')) { var th = document.createElement('script'); th.id = 'ds-theme-js'; th.src = '/datasmith-theme.js?v=2.62.0'; document.head.appendChild(th); } } catch (e) {} })();
-(function () { try { if (document.getElementById('ds-st-js') || window.DS_SVCTOUR) return; var t = document.createElement('script'); t.id = 'ds-st-js'; t.src = '/service-tour.js?v=2.63.4'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
+(function () { try { if (document.getElementById('ds-st-js') || window.DS_SVCTOUR) return; var t = document.createElement('script'); t.id = 'ds-st-js'; t.src = '/service-tour.js?v=2.63.5'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 (function () { try { if (document.getElementById('ds-intro-js')) return; var s = document.createElement('script'); s.id = 'ds-intro-js'; s.src = '/service-intro.js?v=2.62.0'; s.defer = true; document.head.appendChild(s); } catch (e) {} })();
 function __dsMountSvc() {
   var path = location.pathname;
@@ -642,27 +642,5 @@ if (document.body) __liveraMountCbar(); else document.addEventListener('DOMConte
   } catch (e) {}
 })();
 
-/* 뒤로가기 버튼 — 모든 화면(홈 제외) 왼쪽 아래의 동그란 ← 버튼. 테마(다크/라이트)와 서비스 포인트 색을 따릅니다 */
-(function () {
-  try {
-    var p = location.pathname;
-    if (p === '/' || p === '/index.html' || document.getElementById('ds-back')) return;
-    var st = document.createElement('style'); st.id = 'ds-back-style';
-    st.textContent = '#ds-back{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom));width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;z-index:90;'
-      + 'background:var(--u-surf,var(--surf,#fff));color:var(--u-acc,var(--gold,#8A5F10));border:1.5px solid var(--u-acc,var(--gold,#8A5F10));box-shadow:0 2px 10px rgba(0,0,0,.18);-webkit-tap-highlight-color:transparent;touch-action:manipulation}'
-      + 'html[data-ds-theme=dark] #ds-back{background:#18181B}html[data-ds-theme=light] #ds-back{background:#fff}'
-      + '#ds-back:active{transform:scale(.94)}#ds-back:focus-visible{outline:2px solid var(--u-acc,var(--gold,#8A5F10));outline-offset:3px}'
-      + '@media print{#ds-back{display:none}}';
-    (document.head || document.documentElement).appendChild(st);
-    function put() {
-      if (!document.body || document.getElementById('ds-back')) return;
-      var b = document.createElement('button'); b.type = 'button'; b.id = 'ds-back'; b.setAttribute('aria-label', '뒤로가기');
-      b.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg>';
-      b.addEventListener('click', function () {
-        if (history.length > 1) history.back(); else location.href = '/';
-      });
-      document.body.appendChild(b);
-    }
-    if (document.body) put(); else document.addEventListener('DOMContentLoaded', put);
-  } catch (e) {}
-})();
+/* 뒤로가기 버튼 — 모든 화면(홈 제외) 왼쪽 아래 고정. 본체는 /datasmith-back.js (global-nav 가 없는 화면도 같은 파일을 직접 불러옵니다) */
+(function () { try { if (document.getElementById('ds-back-js') || window.DS_BACK) return; var t = document.createElement('script'); t.id = 'ds-back-js'; t.src = '/datasmith-back.js?v=2.63.5'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();

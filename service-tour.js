@@ -7,44 +7,306 @@
   if (window.DS_SVCTOUR) return;
   var P = location.pathname;
   var T = {
-    asset: { name: 'DATASMITH Asset', steps: [
-      ['내 자산을 한곳에 모아요', '자산을 등록하면 지금 가치와 처분했을 때의 손익을 자동으로 계산해 리포트로 보여 드려요.'],
-      ['자산 등록하기', '이름·구입가·구입일 같은 정보를 입력하고, 사진이나 영수증도 붙일 수 있어요. 영수증 글자 읽기는 보조 기능이라 입력된 값이 맞는지 꼭 확인해 주세요.'],
-      ['가치와 비용 보기', '감가상각, 하루 사용 비용, 처분 손익이 자동으로 계산돼요. 중고 시세 참고 링크와 구독·고정비 금액이 바뀐 이력도 볼 수 있어요.'],
-      ['많은 자료는 한 번에', '여러 자산은 일괄 등록·수정으로 한꺼번에 정리하고, 데이터 내보내기로 백업해 둘 수 있어요. 필요하면 백업 파일로 복원해요.'],
-      ['함께 쓰기', '가족·워크스페이스와 함께 관리하고 자산을 공유할 수 있어요. 공유 범위는 내가 정합니다.']
-    ] },
-    pet: { name: 'DATASMITH Pet', steps: [
-      ['반려동물의 하루를 기록해요', '접종·건강·식사·산책 기록을 쌓아 일정과 변화를 놓치지 않게 도와드려요. 진단이 아닌 참고 정보이며, 건강 문제는 수의사와 상담해 주세요.'],
-      ['반려동물 등록하기', '이름·종·성별·체중 같은 기본 정보를 등록하면 모든 기록이 그 아이 기준으로 모여요.'],
-      ['건강·활동 기록', '예방접종, 체중, 건강 기록과 산책(거리·시간), 배변·음수량을 남겨요. 산책 위치(GPS)는 허용했을 때만 사용돼요.'],
-      ['급여와 알러지 참고 분석', '급여한 사료·간식의 성분과 행동 기록을 함께 보고 알러지 의심도를 참고용으로 알려 드려요. 사료 칼로리도 기록할 수 있어요.'],
-      ['함께 쓰기와 통계', '공동 보호자와 함께 기록하고, 산책 파티·사진 게시판을 이용할 수 있어요. 통계·리포트에서 변화를 한눈에 확인하세요.']
-    ] },
-    cv: { name: 'DATASMITH CV', steps: [
-      ['경력을 쌓아 두고 문서로 만들어요', '경력·경험·성과를 기록해 두었다가 필요할 때 목적에 맞는 이력서·포트폴리오 문서로 정리해요.'],
-      ['문서 등록·수정', '경력·프로젝트·기술 등을 섹션별로 입력하고 언제든 고칠 수 있어요.'],
-      ['PDF 저장·번역', 'PDF로 저장하거나 인쇄할 수 있고, 영문 자동 번역은 참고용이에요. 공유하기 전에 번역 내용을 직접 확인해 주세요.'],
-      ['공유와 접근 관리', '문서마다 고유 ID로 공유하고, 초대·열람 코드를 발급하거나 만료·회수할 수 있어요. 누가 볼 수 있는지는 내가 정합니다.'],
-      ['열람 요청', '열람자가 추가 정보를 요청하면 안내 메일로 알려 드려요. 요청에 맞춰 내용을 보완하세요.']
-    ] },
-    business: { name: 'DATASMITH Business', steps: [
-      ['매출과 비용을 기록하면 손익이 보여요', '원가와 영업이익을 자동으로 계산해 대시보드로 보여 드려요. 세무·회계 자문이 아닌 참고 자료예요.'],
-      ['업종 고르고 항목 정하기', '카페·식당·프리랜서·1인 사업자 템플릿으로 시작하고, 항목은 직접 추가·수정할 수 있어요.'],
-      ['매출·원가·운영비 입력', '날짜와 금액을 입력하면 영업이익(손실)과 원가율, 손익분기점, 월별 추이가 자동으로 계산돼요.'],
-      ['재고·고정비·감가상각', '재고 회전율과 유통기한·안전재고 알림, 매달 나가는 고정비 한 번에 기록, 자산 감가상각 계산을 지원해요.'],
-      ['세금 계산기와 보고서', '3.3%·부가세·종합소득세·법인세 계산에는 출처 링크가 함께 나와요(참고용, 중요한 신고는 세무 전문가와 상담). 월간·연간 보고서는 PDF·엑셀로 내보내요.'],
-      ['거래처·목표·멤버 공유', '미수금/미지급금과 기한 알림, 월 목표 달성률을 보고, 초대 코드로 멤버를 초대해 메뉴별 권한을 정할 수 있어요.']
-    ] },
-    workout: { name: 'DATASMITH Workout', steps: [
-      ['종합 운동 기록 관리', '헬스·골프·러닝 등 어떤 운동이든 기록하고, 보고서로 돌아볼 수 있어요. 의학·건강 상담이 아닌 기록 도구예요.'],
-      ['입력 탭: 운동 기록하기', '종목을 고르고 스톱워치를 켜 기록해요. 헬스는 몸 그림에서 부위를 누르고 운동·무게·횟수를 정하면 세트·휴식을 안내해 드려요. ▶ 버튼으로 동작 그림도 볼 수 있어요.'],
-      ['관리 탭: 요일과 기록 방식', '운동하는 요일을 고르고, 종목을 추가하세요. 골프 18홀처럼 내 종목의 기록 방식(구간·항목)을 직접 만들 수 있고, 튜토리얼과 미리보기로 먼저 체험해요.'],
-      ['보고서 탭', '월별 운동 시간·횟수와 종목별 평균·최소·최대를 보고, 「내 보고서 항목」으로 보고 싶은 값과 계산 방식을 직접 정해요.'],
-      ['설정 탭: 몸 정보 (선택)', '동의하고 키·몸무게를 입력하면 예상 소모 칼로리를, 인바디 JSON을 올리면 참고용 분석을 보여 드려요. 언제든 삭제할 수 있어요.'],
-      ['커뮤니티 (선택)', '켜면 공개로 정한 운동과 내가 만든 기록 방식을 공유하고 다른 사람의 방식을 불러올 수 있어요. 기본은 꺼짐이에요.']
-    ] }
-  };
+ "asset": {
+  "name": "DATASMITH Asset",
+  "steps": [
+   {
+    "t": "내 자산을 한곳에 모아요",
+    "d": "자산을 등록하면 지금 가치와 처분했을 때의 손익을 자동으로 계산해 리포트로 보여 드려요. 안내가 실제 화면을 따라 이동하면서 보여 드려요.",
+    "url": "/datasmith-asset/",
+    "s": [
+     "#ds-tabs"
+    ]
+   },
+   {
+    "t": "자산 등록하기",
+    "d": "이름·구입가·구입일 같은 정보를 입력하고, 사진이나 영수증도 붙일 수 있어요. 영수증 글자 읽기는 보조 기능이라 입력된 값이 맞는지 꼭 확인해 주세요.",
+    "url": "/datasmith-asset/assets/new/",
+    "s": [
+     "main form",
+     "main"
+    ]
+   },
+   {
+    "t": "가치와 비용 보기",
+    "d": "감가상각, 하루 사용 비용, 처분 손익이 자동으로 계산돼요. 중고 시세 참고 링크와 구독·고정비 금액이 바뀐 이력도 볼 수 있어요.",
+    "url": "/datasmith-asset/metrics/",
+    "s": [
+     "main"
+    ]
+   },
+   {
+    "t": "많은 자료는 한 번에",
+    "d": "여러 자산은 일괄 등록·수정으로 한꺼번에 정리하고, 데이터 내보내기로 백업해 둘 수 있어요. 필요하면 백업 파일로 복원해요.",
+    "url": "/datasmith-asset/assets/bulk/",
+    "s": [
+     "main"
+    ]
+   },
+   {
+    "t": "함께 쓰기",
+    "d": "가족·워크스페이스와 함께 관리하고 자산을 공유할 수 있어요. 공유 범위는 내가 정합니다.",
+    "url": "/datasmith-asset/settings/",
+    "s": [
+     "main section",
+     "main"
+    ]
+   }
+  ]
+ },
+ "pet": {
+  "name": "DATASMITH Pet",
+  "steps": [
+   {
+    "t": "반려동물의 하루를 기록해요",
+    "d": "접종·건강·식사·산책 기록을 쌓아 일정과 변화를 놓치지 않게 도와드려요. 진단이 아닌 참고 정보이며, 건강 문제는 수의사와 상담해 주세요. 안내가 실제 화면을 따라 이동하면서 보여 드려요.",
+    "click": [
+     "#ds-tabs [data-t=\"dash\"]"
+    ],
+    "s": [
+     "#ds-tabs"
+    ]
+   },
+   {
+    "t": "반려동물 등록하기",
+    "d": "이름·종·성별·체중 같은 기본 정보를 등록하면 모든 기록이 그 아이 기준으로 모여요.",
+    "click": [
+     "#ds-tabs [data-t=\"set\"]"
+    ],
+    "s": [
+     "#view"
+    ]
+   },
+   {
+    "t": "건강·활동 기록",
+    "d": "예방접종, 체중, 건강 기록과 산책(거리·시간), 배변·음수량을 남겨요. 산책 위치(GPS)는 허용했을 때만 사용돼요.",
+    "click": [
+     "#ds-tabs [data-t=\"input\"]",
+     "#ds-hub .ds-hubc[data-i=\"2\"]"
+    ],
+    "s": [
+     "#view"
+    ]
+   },
+   {
+    "t": "급여와 알러지 참고 분석",
+    "d": "급여한 사료·간식의 성분과 행동 기록을 함께 보고 알러지 의심도를 참고용으로 알려 드려요. 사료 칼로리도 기록할 수 있어요.",
+    "click": [
+     "#ds-tabs [data-t=\"input\"]",
+     "#ds-hub .ds-hubc[data-i=\"3\"]"
+    ],
+    "s": [
+     "#view"
+    ]
+   },
+   {
+    "t": "함께 쓰기와 통계",
+    "d": "공동 보호자와 함께 기록하고, 산책 파티·사진 게시판을 이용할 수 있어요. 통계·리포트에서 변화를 한눈에 확인하세요.",
+    "click": [
+     "#ds-tabs [data-t=\"manage\"]"
+    ],
+    "s": [
+     "#ds-hub"
+    ]
+   }
+  ]
+ },
+ "cv": {
+  "name": "DATASMITH CV",
+  "steps": [
+   {
+    "t": "경력을 쌓아 두고 문서로 만들어요",
+    "d": "경력·경험·성과를 기록해 두었다가 필요할 때 목적에 맞는 이력서·포트폴리오 문서로 정리해요. 안내가 실제 화면을 따라 이동하면서 보여 드려요.",
+    "click": [
+     "#ds-tabs [data-t=\"dash\"]"
+    ],
+    "s": [
+     "#ds-tabs"
+    ]
+   },
+   {
+    "t": "문서 등록·수정",
+    "d": "경력·프로젝트·기술 등을 섹션별로 입력하고 언제든 고칠 수 있어요.",
+    "click": [
+     "#ds-tabs [data-t=\"input\"]",
+     "#ds-hub .ds-hubc[data-i=\"0\"]"
+    ],
+    "s": [
+     "main.main"
+    ]
+   },
+   {
+    "t": "PDF 저장·번역",
+    "d": "PDF로 저장하거나 인쇄할 수 있고, 영문 자동 번역은 참고용이에요. 공유하기 전에 번역 내용을 직접 확인해 주세요.",
+    "click": [
+     "#ds-tabs [data-t=\"dash\"]"
+    ],
+    "s": [
+     "main.main"
+    ]
+   },
+   {
+    "t": "공유와 접근 관리",
+    "d": "문서마다 고유 ID로 공유하고, 초대·열람 코드를 발급하거나 만료·회수할 수 있어요. 누가 볼 수 있는지는 내가 정합니다.",
+    "click": [
+     "#ds-tabs [data-t=\"manage\"]",
+     "#ds-hub .ds-hubc[data-i=\"0\"]"
+    ],
+    "s": [
+     "main.main"
+    ]
+   },
+   {
+    "t": "열람 요청",
+    "d": "열람자가 추가 정보를 요청하면 안내 메일로 알려 드려요. 요청에 맞춰 내용을 보완하세요.",
+    "click": [
+     "#ds-tabs [data-t=\"manage\"]",
+     "#ds-hub .ds-hubc[data-i=\"1\"]"
+    ],
+    "s": [
+     "main.main"
+    ]
+   }
+  ]
+ },
+ "business": {
+  "name": "DATASMITH Business",
+  "steps": [
+   {
+    "t": "매출과 비용을 기록하면 손익이 보여요",
+    "d": "원가와 영업이익을 자동으로 계산해 대시보드로 보여 드려요. 세무·회계 자문이 아닌 참고 자료예요. 안내가 실제 화면을 따라 이동하면서 보여 드려요.",
+    "click": [
+     ".tabs [data-v=\"dash\"]"
+    ],
+    "s": [
+     ".tabs"
+    ]
+   },
+   {
+    "t": "업종 고르고 항목 정하기",
+    "d": "카페·식당·프리랜서·1인 사업자 템플릿으로 시작하고, 항목은 직접 추가·수정할 수 있어요.",
+    "click": [
+     ".tabs [data-v=\"hub\"]",
+     ".hubc[data-v=\"cats\"]"
+    ],
+    "s": [
+     ".card",
+     ".tabs"
+    ]
+   },
+   {
+    "t": "매출·원가·운영비 입력",
+    "d": "날짜와 금액을 입력하면 영업이익(손실)과 원가율, 손익분기점, 월별 추이가 자동으로 계산돼요.",
+    "click": [
+     ".tabs [data-v=\"entry\"]"
+    ],
+    "s": [
+     ".card"
+    ]
+   },
+   {
+    "t": "재고·고정비·감가상각",
+    "d": "재고 회전율과 유통기한·안전재고 알림, 매달 나가는 고정비 한 번에 기록, 자산 감가상각 계산을 지원해요.",
+    "click": [
+     ".tabs [data-v=\"hub\"]"
+    ],
+    "s": [
+     ".hub"
+    ]
+   },
+   {
+    "t": "세금 계산기와 보고서",
+    "d": "3.3%·부가세·종합소득세·법인세 계산에는 출처 링크가 함께 나와요(참고용, 중요한 신고는 세무 전문가와 상담). 월간·연간 보고서는 PDF·엑셀로 내보내요.",
+    "click": [
+     ".tabs [data-v=\"hub\"]",
+     ".hubc[data-v=\"tax\"]"
+    ],
+    "s": [
+     ".card"
+    ]
+   },
+   {
+    "t": "거래처·목표·멤버 공유",
+    "d": "미수금/미지급금과 기한 알림, 월 목표 달성률을 보고, 초대 코드로 멤버를 초대해 메뉴별 권한을 정할 수 있어요.",
+    "click": [
+     ".tabs [data-v=\"hub\"]"
+    ],
+    "s": [
+     ".hub"
+    ]
+   }
+  ]
+ },
+ "workout": {
+  "name": "DATASMITH Workout",
+  "steps": [
+   {
+    "t": "종합 운동 기록 관리",
+    "d": "헬스·골프·러닝 등 어떤 운동이든 기록하고, 보고서로 돌아볼 수 있어요. 의학·건강 상담이 아닌 기록 도구예요. 안내가 실제 화면을 따라 이동하면서 보여 드려요.",
+    "click": [
+     ".tabs [data-v=\"dash\"]"
+    ],
+    "s": [
+     ".tabs"
+    ]
+   },
+   {
+    "t": "입력 탭: 운동 기록하기",
+    "d": "종목을 고르고 스톱워치를 켜 기록해요. 헬스는 몸 그림에서 부위를 누르고 운동·무게·횟수를 정하면 세트·휴식을 안내해 드려요. ▶ 버튼으로 동작 그림도 볼 수 있어요.",
+    "click": [
+     ".tabs [data-v=\"input\"]"
+    ],
+    "s": [
+     ".card"
+    ]
+   },
+   {
+    "t": "관리 탭: 요일과 기록 방식",
+    "d": "운동하는 요일을 고르고, 종목을 추가하세요. 골프 18홀처럼 내 종목의 기록 방식(구간·항목)을 직접 만들 수 있고, 튜토리얼과 미리보기로 먼저 체험해요.",
+    "click": [
+     ".tabs [data-v=\"manage\"]"
+    ],
+    "s": [
+     ".wkdays",
+     ".sportbar",
+     ".card"
+    ]
+   },
+   {
+    "t": "보고서 탭",
+    "d": "월별 운동 시간·횟수와 종목별 평균·최소·최대를 보고, 「내 보고서 항목」으로 보고 싶은 값과 계산 방식을 직접 정해요.",
+    "click": [
+     ".tabs [data-v=\"rep\"]"
+    ],
+    "s": [
+     ".kpis",
+     ".card"
+    ]
+   },
+   {
+    "t": "설정 탭: 몸 정보 (선택)",
+    "d": "동의하고 키·몸무게를 입력하면 예상 소모 칼로리를, 인바디 JSON을 올리면 참고용 분석을 보여 드려요. 언제든 삭제할 수 있어요.",
+    "click": [
+     ".tabs [data-v=\"set\"]"
+    ],
+    "s": [
+     "#bd-h",
+     ".card"
+    ]
+   },
+   {
+    "t": "커뮤니티 (선택)",
+    "d": "켜면 공개로 정한 운동과 내가 만든 기록 방식을 공유하고 다른 사람의 방식을 불러올 수 있어요. 기본은 꺼짐이에요.",
+    "click": [
+     ".tabs [data-v=\"com\"]"
+    ],
+    "s": [
+     ".card"
+    ]
+   }
+  ]
+ }
+};
   function svcKey() {
     var m = P.match(/^\/datasmith-(asset|pet|cv|business|workout)(\/|$)/); return m ? m[1] : null;
   }
@@ -55,8 +317,9 @@
   function css() {
     if (document.getElementById('ds-st-css')) return;
     var s = document.createElement('style'); s.id = 'ds-st-css';
-    s.textContent = '#ds-st{position:fixed;inset:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(8,8,10,.72)}'
-      + '#ds-st .c{width:min(380px,100%);box-sizing:border-box;background:#141417;color:#F4F3EF;border:1px solid rgba(244,243,239,.2);border-radius:16px;padding:20px 20px 16px;box-shadow:0 16px 48px rgba(0,0,0,.4);font-family:"Pretendard Variable",Pretendard,system-ui,sans-serif}'
+    s.textContent = '#ds-st{position:fixed;inset:0;z-index:2147483600}'
+      + '#ds-st .hole{position:fixed;border-radius:10px;box-shadow:0 0 0 9999px rgba(8,8,10,.72);border:1.5px solid var(--a,#E3C98F);transition:all .22s ease;pointer-events:none}#ds-st .hole.none{border-color:transparent;border-radius:0;width:0!important;height:0!important;box-shadow:0 0 0 9999px rgba(8,8,10,.72)}'
+      + '#ds-st .c{position:fixed;width:min(360px,calc(100vw - 28px));box-sizing:border-box;background:#141417;color:#F4F3EF;border:1px solid rgba(244,243,239,.2);border-radius:16px;padding:20px 20px 16px;box-shadow:0 16px 48px rgba(0,0,0,.4);font-family:"Pretendard Variable",Pretendard,system-ui,sans-serif}'
       + 'html[data-ds-theme=light] #ds-st .c{background:#fff;color:#1A1A1D;border-color:rgba(10,10,11,.14)}'
       + '#ds-st .k{font-size:10.5px;letter-spacing:.14em;margin-bottom:10px;display:flex;justify-content:space-between;color:var(--a)}'
       + '#ds-st .n{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;background:var(--a);color:#111;margin-bottom:10px}'
@@ -73,38 +336,98 @@
       + 'html[data-ds-theme=light] #ds-help{background:#fff}@media print{#ds-help{display:none}}';
     document.head.appendChild(s);
   }
-  var st = null;
+  var st = null, RUN = 'ds.tour.run';
   function K(k) { return 'ds.tour.' + k + '.v1'; }
   function get(k) { try { return localStorage.getItem(K(k)); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(K(k), v); } catch (e) {} }
-  function end(why) {
-    if (!st) return; document.removeEventListener('keydown', st.key, true); st.root.remove(); set(st.k, why); var h = document.getElementById('ds-help'); st = null; if (h) h.focus();
+  function clearRun() { try { sessionStorage.removeItem(RUN); } catch (e) {} }
+  function norm(p) { return String(p || '').replace(/index\.html$/, '').replace(/\/+$/, '') || '/'; }
+  function vis(el) {
+    if (!el) return false;
+    var r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+    return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none';
   }
-  function render() {
-    var t = T[st.k], n = t.steps.length + 1, i = st.i, last = i === n - 1, c = st.root.querySelector('.c'), dots = '';
+  function firstVis(list) { for (var i = 0; list && i < list.length; i++) { var e = document.querySelector(list[i]); if (vis(e)) return e; } return null; }
+  function waitVis(list, ms, cb) {
+    var t0 = Date.now(), tk = st && st.tk;
+    (function poll() {
+      if (!st || st.tk !== tk) return;
+      var e = firstVis(list); if (e || Date.now() - t0 > ms) return cb(e);
+      setTimeout(poll, 120);
+    })();
+  }
+  function end(why) {
+    if (!st) return;
+    document.removeEventListener('keydown', st.key, true); removeEventListener('resize', st.rs); removeEventListener('scroll', st.rs, true);
+    set(st.k, why); clearRun(); st.root.remove(); var h = document.getElementById('ds-help'); st = null; if (h) h.focus();
+  }
+  function place() {
+    if (!st) return;
+    var hole = st.hole, card = st.card, vw = innerWidth, vh = innerHeight, M = 14, el = st.el;
+    if (el && vis(el)) {
+      var r = el.getBoundingClientRect(), p = 6, rh = Math.min(r.height, vh * 0.5);
+      hole.className = 'hole';
+      hole.style.cssText = 'left:' + (r.left - p) + 'px;top:' + (r.top - p) + 'px;width:' + (r.width + p * 2) + 'px;height:' + (rh + p * 2) + 'px';
+      var ch = card.offsetHeight, cw = card.offsetWidth, top, below = vh - (r.top + rh) - p, above = r.top - p;
+      if (below >= ch + M) top = r.top + rh + p + 12; else if (above >= ch + M) top = r.top - p - 12 - ch; else top = vh - ch - M;
+      card.style.top = Math.max(M, Math.min(top, vh - ch - M)) + 'px';
+      card.style.left = Math.min(Math.max(M, r.left + r.width / 2 - cw / 2), vw - cw - M) + 'px';
+    } else {
+      hole.className = 'hole none'; hole.style.cssText = 'left:50%;top:50%';
+      card.style.left = Math.max(M, (vw - card.offsetWidth) / 2) + 'px'; card.style.top = Math.max(M, (vh - card.offsetHeight) / 2) + 'px';
+    }
+  }
+  function paint() {
+    var t = T[st.k], n = t.steps.length + 1, i = st.i, last = i === n - 1, c = st.card, dots = '';
     for (var j = 0; j < n; j++) dots += '<i' + (j === i ? ' class="on"' : '') + '></i>';
-    var h;
-    if (!last) { var s = t.steps[i]; h = '<div class="k"><span>' + t.name.toUpperCase() + '</span><span>' + (i + 1) + ' / ' + n + '</span></div><div class="n">' + (i + 1) + '</div><h3></h3><p></p>'; c.innerHTML = h + '<div class="bar"><div class="dots">' + dots + '</div>' + '<button type="button" class="skip" data-a="skip">건너뛰기</button>' + (i > 0 ? '<button type="button" data-a="prev">이전</button>' : '') + '<button type="button" class="pri" data-a="next">다음</button></div>'; c.querySelector('h3').textContent = s[0]; c.querySelector('p').textContent = s[1]; }
-    else {
-      c.innerHTML = '<div class="k"><span>' + t.name.toUpperCase() + '</span><span>' + n + ' / ' + n + '</span></div><div class="n">✓</div><h3>이제 시작해 보세요</h3><p>핵심 기능을 둘러봤어요. 언제든 왼쪽 아래 「?」 버튼이나 내 계정 &gt; 튜토리얼에서 다시 볼 수 있어요.</p>'
-        + '<div class="cs"><b>어렵거나 이해가 안 되시나요?</b><br>전문 컨설턴트가 1:1로 도와드리는 컨설팅 서비스(맞춤형 도입·데이터 이전)가 있어요. 편하게 문의해 주세요.<button type="button" class="pri" data-a="consult">컨설팅 문의 바로가기</button></div>'
+    if (!last) {
+      var s = t.steps[i];
+      c.innerHTML = '<div class="k"><span>' + t.name.toUpperCase() + '</span><span>' + (i + 1) + ' / ' + n + '</span></div><h3></h3><p></p><div class="bar"><div class="dots">' + dots + '</div><button type="button" class="skip" data-a="skip">건너뛰기</button>' + (i > 0 ? '<button type="button" data-a="prev">이전</button>' : '') + '<button type="button" class="pri" data-a="next">다음</button></div>';
+      c.querySelector('h3').textContent = s.t; c.querySelector('p').textContent = s.d;
+    } else {
+      c.innerHTML = '<div class="k"><span>' + t.name.toUpperCase() + '</span><span>' + n + ' / ' + n + '</span></div><h3>이제 시작해 보세요</h3><p>핵심 기능을 둘러봤어요. 언제든 왼쪽 아래 「?」 버튼이나 내 계정 &gt; 튜토리얼에서 다시 볼 수 있어요.</p>'
+        + '<div class="cs"><b>어렵거나 이해가 안 되시나요?</b><br>전문 컨설턴트가 1:1로 도와드리는 컨설팅 서비스(맞춤형 도입·데이터 이전)가 있어요. 편하게 문의해 주세요.<button type="button" class="pri" data-a="consult" style="margin-top:8px">컨설팅 문의 바로가기</button></div>'
         + '<div class="bar"><div class="dots">' + dots + '</div><button type="button" data-a="prev">이전</button><button type="button" data-a="done">시작하기</button></div>';
     }
-    var f = c.querySelector('.pri,[data-a=done]'); if (f) f.focus({ preventScroll: true });
+    var f = c.querySelector('[data-a=next],[data-a=done]'); if (f) f.focus({ preventScroll: true });
+    place();
   }
-  function start(k, auto) {
+  /* 한 단계로 이동: 필요하면 다른 화면(주소)으로 넘어가고, 탭·메뉴를 눌러 실제 화면을 보여 준 뒤 그 자리를 짚어 줍니다 */
+  function show(i) {
+    var t = T[st.k], x = t.steps[i]; st.i = i; st.tk = (st.tk || 0) + 1; st.el = null;
+    if (!x) { st.card.style.visibility = 'visible'; paint(); return; }        // 마지막(컨설팅) 장
+    if (x.url && norm(location.pathname) !== norm(x.url)) {
+      try { sessionStorage.setItem(RUN, JSON.stringify({ k: st.k, i: i, t: Date.now() })); } catch (e) {}
+      st.card.innerHTML = '<p style="text-align:center;margin:8px 0">화면을 이동하는 중…</p>'; st.hole.className = 'hole none'; place();
+      location.href = x.url; return;
+    }
+    st.card.style.visibility = 'hidden';
+    var tk = st.tk, clicks = (x.click || []).slice();
+    (function step() {
+      if (!st || st.tk !== tk) return;
+      if (!clicks.length) return waitVis(x.s, 4000, function (el) {
+        if (!st || st.tk !== tk) return;
+        st.el = el; if (el) { try { el.scrollIntoView({ block: 'center', behavior: 'instant' }); } catch (e) { el.scrollIntoView(); } }
+        st.card.style.visibility = 'visible'; paint();
+      });
+      var sel = clicks.shift();
+      waitVis([sel], 3000, function (b) { if (b) { try { b.click(); } catch (e) {} } setTimeout(step, b ? 350 : 0); });
+    })();
+  }
+  function start(k, auto, at) {
     k = k || svcKey(); if (!k || !T[k] || st) return; css();
     var root = document.createElement('div'); root.id = 'ds-st'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', T[k].name + ' 튜토리얼');
-    root.style.setProperty('--a', colors(k)); root.innerHTML = '<div class="c"></div>'; document.body.appendChild(root);
-    st = { k: k, i: 0, root: root, key: function (e) { if (e.key === 'Escape') { e.stopPropagation(); end('skipped'); } } };
-    document.addEventListener('keydown', st.key, true);
+    root.style.setProperty('--a', colors(k)); root.innerHTML = '<div class="hole none"></div><div class="c"></div>'; document.body.appendChild(root);
+    st = { k: k, i: 0, tk: 0, root: root, hole: root.firstChild, card: root.lastChild, el: null };
+    st.rs = function () { place(); };
+    st.key = function (e) { if (e.key === 'Escape') { e.stopPropagation(); end('skipped'); } };
+    document.addEventListener('keydown', st.key, true); addEventListener('resize', st.rs); addEventListener('scroll', st.rs, true);
     root.addEventListener('click', function (e) {
-      if (e.target === root) return;
-      var b = e.target.closest && e.target.closest('button[data-a]'); if (!b) return; var a = b.getAttribute('data-a'), n = T[st.k].steps.length + 1;
-      if (a === 'next') { st.i = Math.min(n - 1, st.i + 1); render(); } else if (a === 'prev') { st.i = Math.max(0, st.i - 1); render(); }
-      else if (a === 'skip') end('skipped'); else if (a === 'done') end('done'); else if (a === 'consult') { set(st.k, 'done'); location.href = '/consulting.html'; }
+      var b = e.target.closest && e.target.closest('button[data-a]'); if (!b) return; var a = b.getAttribute('data-a'), n = T[st.k].steps.length;
+      if (a === 'next') show(Math.min(n, st.i + 1)); else if (a === 'prev') show(Math.max(0, st.i - 1));
+      else if (a === 'skip') end('skipped'); else if (a === 'done') end('done'); else if (a === 'consult') { set(st.k, 'done'); clearRun(); location.href = '/consulting.html'; }
     });
-    render();
+    show(at || 0);
   }
   function loggedIn() { try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^sb-.*-auth-token$/.test(k) || k === 'moapet.session.v2') return true; } } catch (e) {} return false; }
   function eligible(k) { if (!k || !T[k] || !loggedIn()) return false; if (k === 'cv' && !/^#\/admin/.test(location.hash)) return false; return true; }
@@ -115,6 +438,8 @@
       var b = document.createElement('button'); b.type = 'button'; b.id = 'ds-help'; b.setAttribute('aria-label', '사용법 튜토리얼 보기'); b.textContent = '?'; b.style.setProperty('--a', colors(k));
       b.addEventListener('click', function () { start(k); }); document.body.appendChild(b);
     }
+    var run = null; try { run = JSON.parse(sessionStorage.getItem(RUN) || 'null'); } catch (e) {}
+    if (run && run.k === k && Date.now() - run.t < 60000) { clearRun(); start(k, false, run.i); return; }   // 화면 이동 후 이어서 진행
     if (!get(k)) setTimeout(function () { if (!get(k) && !st && !document.getElementById('ds-intro') && !document.querySelector('.ov,[role=dialog]')) start(k, true); }, 2500);
   }
   window.DS_SVCTOUR = { start: start, list: function () { return Object.keys(T).map(function (k) { return { key: k, name: T[k].name }; }); }, reset: function () { Object.keys(T).forEach(function (k) { try { localStorage.removeItem(K(k)); } catch (e) {} }); } };

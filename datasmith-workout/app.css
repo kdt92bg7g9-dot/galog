@@ -80,11 +80,14 @@ button,[data-act],.stp input{touch-action:manipulation;-webkit-tap-highlight-col
 .wkdays{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .wkdays button{min-height:46px;border:1px solid var(--hair2);border-radius:12px;background:none;color:var(--ink);font:inherit;font-size:14px;cursor:pointer;padding:0}
 .wkdays button[aria-pressed=true]{background:var(--gold);color:var(--goldink);border-color:var(--gold);font-weight:700}
-.sportbar{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;margin:0 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.sportwrap{display:flex;align-items:center;gap:8px;margin:0 0 6px}
+.sportbar{flex:1 1 auto;min-width:0;display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
 .sportbar::-webkit-scrollbar{display:none}
-.sportbar button{flex:0 0 auto;min-height:40px;padding:0 16px;border:1px solid var(--hair2);border-radius:999px;background:none;color:var(--mid);font:inherit;font-size:14px;white-space:nowrap;cursor:pointer}
-.sportbar button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
-.sportbar button.add{border-style:dashed;color:var(--gold)}
+.sportbar button{flex:0 0 auto;box-sizing:border-box;min-height:42px;padding:0 16px;border:1px solid var(--hair2);border-radius:999px;background:var(--surf);color:var(--mid);font:inherit;font-size:14px;font-weight:500;white-space:nowrap;cursor:pointer;scroll-snap-align:start}
+.sportbar button[aria-selected=true]{background:var(--gold);color:var(--goldink,#1A1408);border-color:var(--gold);font-weight:700}
+.sportadd{flex:0 0 auto;box-sizing:border-box;display:inline-flex;align-items:center;gap:4px;min-height:42px;padding:0 14px 0 10px;margin-bottom:6px;border:1px dashed var(--gold);border-radius:999px;background:color-mix(in srgb,var(--gold) 10%,transparent);color:var(--gold);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.sportadd svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.sportadd:active{transform:scale(.97)}
 
 .bd .tg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
 .tl{padding:12px;border:1px solid var(--hair);border-radius:12px;background:var(--bg)}
