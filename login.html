@@ -383,7 +383,7 @@ function buildSso(){
         if(!window.__upPlan||upStep!==3){say('멤버십을 먼저 선택해 주세요.',false);return}
         pendSave(true);
       }
-      try{sessionStorage.setItem('livera.welcome','1')}catch(e){}
+      try{sessionStorage.setItem('livera.welcome','1');sessionStorage.setItem('livera.oauth',m==='up'?'up':'login')}catch(e){}
       var opt={redirectTo:m==='up'?location.origin+'/account.html':location.origin+'/login.html?next='+encodeURIComponent(nextPath())};
       if(s.scopes)opt.scopes=s.scopes;
       say('연결하는 중입니다',true);
@@ -400,7 +400,26 @@ buildSso();
   var q=new URLSearchParams(location.search);
   if(q.get('reset')==='1')say('메일 링크의 안내에 따라 새 비밀번호를 설정한 뒤 로그인해 주세요.',true);
   var s=await sb.auth.getSession();
-  if(s&&s.data&&s.data.session){location.replace(nextPath());return}   // 이미 로그인 → 곧장
+  if(s&&s.data&&s.data.session){
+    /* 로그인 탭에서 구글로 왔는데 방금 새로 만들어진 계정(가입 이력·멤버십 없음)이면 '가입하지 않은 계정'으로 안내하고 로그아웃 */
+    var om=null;try{om=sessionStorage.getItem('livera.oauth');sessionStorage.removeItem('livera.oauth')}catch(e){}
+    if(om==='login'){
+      try{
+        var u=s.data.session.user,ids=u.identities||[];
+        var onlyOauth=ids.length>0&&ids.every(function(x){return x.provider!=='email'});
+        var young=(Date.now()-new Date(u.created_at).getTime())<10*60*1000;
+        var pend=null;try{pend=localStorage.getItem('livera.pending')}catch(e){}
+        if(onlyOauth&&young&&!pend){
+          var mm=await sb.rpc('my_membership');
+          if(!(mm&&mm.data&&mm.data.tier)){
+            try{sessionStorage.removeItem('livera.welcome')}catch(e){}
+            await sb.auth.signOut();setMode('up');
+            say('가입하지 않은 계정입니다. 아래에서 회원가입을 먼저 진행해 주세요.',false);return;
+          }
+        }
+      }catch(e){}
+    }
+    location.replace(nextPath());return}   // 이미 로그인 → 곧장
   if(q.get('mode')==='up')setMode('up');else setMode('in');
 })();
 </script>
