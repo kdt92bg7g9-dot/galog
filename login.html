@@ -87,6 +87,7 @@ button.primary:disabled{opacity:.45;cursor:default}
 @keyframes bgBob{0%,100%{margin-top:0}50%{margin-top:-14px}}
 /* 배경 큰 글자는 아주 느리고 은은해서 '동작 줄이기' 설정에서도 유지(모바일에서 멈춰 보이던 원인) */
 </style>
+<style id="ds-catbtn">.catbtn{margin-top:18px;min-height:44px;padding:0 20px;border:1px solid rgba(244,243,239,.4);border-radius:999px;background:rgba(244,243,239,.06);color:#F4F3EF;font:inherit;font-size:13.5px;cursor:pointer;position:relative;z-index:2}.catbtn:hover{background:rgba(244,243,239,.14)}.catbtn:focus-visible{outline:2px solid #F4F3EF;outline-offset:2px}</style>
 <style id="livera-loginfix">
 @media (max-width:480px){.formside{padding:22px 16px 48px}.formcol{max-width:100%}.brandside{padding:28px 16px 22px}}
 </style>
@@ -105,13 +106,13 @@ button.primary:disabled{opacity:.45;cursor:default}
 <main class="wrap">
   <section class="brandside">
     <div class="svc-bg" aria-hidden="true"><span>DATASMITH ASSET</span><span>DATASMITH PET</span><span>DATASMITH CV</span></div>
-    <div class="rise"><div class="brandmark" role="img" aria-label="DATASMITH"><span class="ds-logo" style="--h:clamp(34px,5.4vw,56px)"><img src="/brand/datasmith-on-dark.svg?v=31e8f82b17" alt=""></span></div><div class="rule"></div><div class="tag">DATASMITH — Craft Your Life with Data</div></div>
+    <div class="rise"><div class="brandmark" role="img" aria-label="DATASMITH"><span class="ds-logo" style="--h:clamp(34px,5.4vw,56px)"><img src="/brand/datasmith-on-dark.svg?v=31e8f82b17" alt=""></span></div><div class="rule"></div><div class="tag">DATASMITH — Craft Your Life with Data</div><button type="button" id="open-cat" class="catbtn">서비스 둘러보기 <span aria-hidden="true">→</span></button></div>
     <div class="watermark" aria-hidden="true">DATASMITH</div>
   </section>
   <section class="formside">
     <div class="formcol">
       <h1 id="h-title" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">DATASMITH 계정 로그인</h1>
-      <p id="h-sub" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">하나의 DATASMITH 계정으로 세 서비스 — DATASMITH Asset · DATASMITH Pet · DATASMITH CV — 를 이용합니다. 서비스마다 따로 가입하지 않습니다.</p>
+      <p id="h-sub" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">하나의 DATASMITH 계정으로 네 서비스 — DATASMITH Asset · DATASMITH Pet · DATASMITH CV · DATASMITH Business — 를 이용합니다. 서비스마다 따로 가입하지 않습니다.</p>
       <div class="tabs rise d1" id="tabs">
         <button type="button" id="tab-in" aria-pressed="true">로그인</button>
         <button type="button" id="tab-up" aria-pressed="false">회원가입</button>
@@ -175,7 +176,7 @@ button.primary:disabled{opacity:.45;cursor:default}
         </div>
         <div id="msg" class="msg" role="status"></div>
       </div>
-      <div class="foot rise d3">DATASMITH — ONE ACCOUNT, THREE SERVICES</div>
+      <div class="foot rise d3">DATASMITH — ONE ACCOUNT, FOUR SERVICES</div>
       <div class="ds-biz" style="margin-top:12px;font-size:10.5px;line-height:1.8;color:var(--mid);word-break:keep-all">이메일 : <a href="mailto:admin@datasmith.co.kr" style="color:inherit;text-decoration:underline">admin@datasmith.co.kr</a><br>최고관리자 : 현기범<br>본 서비스는 현재 시점에서 영업(사업) 활동을 영위하고 있지 않습니다. 추후 영업 활동을 시작하거나 법인으로 전환하는 경우, 서비스 홈 화면에 사전 공지한 후 사업자 정보 등 추가 정보를 기재할 예정입니다. 공지는 상시 게시될 수 있으며, 공지 후 내용이 변경될 수 있습니다.</div>
     </div>
   </section>
@@ -195,6 +196,7 @@ function nextPath(){
 }
 $('tab-in').onclick=function(){setMode('in')};
 $('tab-up').onclick=function(){setMode('up')};
+$('open-cat').onclick=function(){if(!window.DS_catalog)return;window.DS_catalog.open({onSignup:function(){setMode('up');try{$('form-up').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}}})};
 function setMode(m){
   $('tab-in').setAttribute('aria-pressed',m==='in');
   $('tab-up').setAttribute('aria-pressed',m==='up');
@@ -456,8 +458,9 @@ buildSso();
 })();
 </script>
 <script src="/membership-ui.js?v=1db2ddaa15" defer></script>
-<script src="/datasmith-version.js?v=55b45a21cd" defer></script>
+<script src="/datasmith-version.js?v=9ee53112de" defer></script>
 <script src="/global-nav.js?v=2.10.0" defer></script>
+<script src="/service-catalog.js?v=7958642c4e" defer></script>
 <script src="/install-prompt.js?v=804e932ad9" defer></script>
 </body>
 </html>

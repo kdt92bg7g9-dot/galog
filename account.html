@@ -106,7 +106,7 @@ footer{flex-wrap:wrap;justify-content:center}
 <a class="brand rise" href="/" aria-label="DATASMITH 홈"><span class="ds-logo" style="--h:20px"><img src="/brand/datasmith-on-dark.svg?v=31e8f82b17" alt="DATASMITH"></span></a>
 <div class="tag rise">DATASMITH — Craft Your Life with Data</div>
 <h1 class="rise d1">내 계정</h1>
-<p class="sub rise d1">하나의 계정으로 세 서비스에 추가 가입 없이 로그인할 수 있습니다.</p>
+<p class="sub rise d1">하나의 계정으로 네 서비스에 추가 가입 없이 로그인할 수 있습니다.</p>
 
 <div class="card rise d1" id="who">
   <div class="idbox">
@@ -211,7 +211,7 @@ $('btn-pw').onclick=async function(){
 $('btn-out').onclick=async function(){await sb.auth.signOut();location.replace('/login.html')};
 $('btn-del').onclick=async function(){
   if($('confirm').value.trim()!=='계정 영구 삭제'){say('확인 문구를 정확히 입력해 주세요.',false);return}
-  if(!window.confirm('탈퇴하면 세 서비스의 모든 기록이 삭제되며 되돌릴 수 없습니다. 계속하시겠습니까?'))return;
+  if(!window.confirm('탈퇴하면 네 서비스의 모든 기록이 삭제되며 되돌릴 수 없습니다. 계속하시겠습니까?'))return;
   say('탈퇴를 처리하는 중입니다',true);
   var s=await sb.auth.getSession();var u=s&&s.data&&s.data.session&&s.data.session.user;
   if(!u){location.replace('/login.html');return}
@@ -389,7 +389,7 @@ $('btn-del').onclick=async function(){
 <script>window.__LIVERA_NAV_NOBAR=1</script>
 <script src="/global-nav.js?v=2.10.0" defer></script>
 <script src="/install-prompt.js?v=804e932ad9" defer></script>
-<script src="/datasmith-version.js?v=55b45a21cd" defer></script>
+<script src="/datasmith-version.js?v=9ee53112de" defer></script>
 <div id="notif-prefs-root"></div>
 <script src="/os-notify-prefs.js?v=25d6c89cd8" defer></script>
 <script>
