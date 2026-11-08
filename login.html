@@ -420,8 +420,8 @@ buildSso();
       try{sessionStorage.removeItem('livera.welcome');sessionStorage.removeItem('livera.oauth')}catch(e){}
       var isNew=/saving new user/i.test(ed);
       errHtml=isNew
-        ?'계정을 만들지 못했습니다. 탈퇴한 이메일은 탈퇴 후 7일간 다시 가입할 수 없고, 그 외에도 현재 가입이 제한되어 있거나 일시적인 문제일 수 있습니다. 계속되면 <a href="mailto:admin@datasmith.co.kr" style="color:var(--white);text-decoration:underline;text-underline-offset:3px">관리팀</a>에 문의해 주세요.'
-        :'로그인을 완료하지 못했습니다. 다시 시도해 주세요. 계속되면 <a href="mailto:admin@datasmith.co.kr" style="color:var(--white);text-decoration:underline;text-underline-offset:3px">관리팀</a>에 문의해 주세요.';
+        ?'<b>구글 계정으로 가입(로그인)을 완료하지 못했습니다.</b><br>서버가 새 계정 만들기를 거절했습니다. 아래 중 하나일 수 있습니다.<br>· 이 구글 계정(이메일)으로 <b>최근 7일 안에 탈퇴</b>한 기록이 있는 경우 — 탈퇴 후 7일이 지나면 다시 가입할 수 있습니다.<br>· 현재 신규 가입이 제한되어 있는 경우<br>· 일시적인 서버 문제<br>해결되지 않으면 <a href="mailto:admin@datasmith.co.kr" style="color:var(--white);text-decoration:underline;text-underline-offset:3px">관리팀</a>에 구글 계정 이메일과 함께 문의해 주세요.'
+        :'<b>로그인을 완료하지 못했습니다.</b><br>다시 시도해 주세요. 계속되면 <a href="mailto:admin@datasmith.co.kr" style="color:var(--white);text-decoration:underline;text-underline-offset:3px">관리팀</a>에 문의해 주세요.';
       msg.innerHTML=errHtml;msg.className='msg bad';
       try{history.replaceState(null,'',location.pathname)}catch(e){}
     }
@@ -456,7 +456,7 @@ buildSso();
 })();
 </script>
 <script src="/membership-ui.js?v=279c04b28c" defer></script>
-<script src="/datasmith-version.js?v=00a04fcdbd" defer></script>
+<script src="/datasmith-version.js?v=a8605c61a5" defer></script>
 <script src="/global-nav.js?v=2.10.0" defer></script>
 <script src="/install-prompt.js?v=804e932ad9" defer></script>
 </body>
