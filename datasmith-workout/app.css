@@ -131,3 +131,5 @@ button,[data-act],.stp input{touch-action:manipulation;-webkit-tap-highlight-col
 .bch .gl{position:absolute;left:0;right:0;border-top:1px dashed var(--mid);pointer-events:none}.bch .gl span{position:absolute;right:0;top:-15px;font-size:10px;color:var(--mid)}
 .pls2{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .li>.btn.sm[data-act=mealDel]{grid-column:1/-1;justify-self:end;width:auto;min-height:30px;padding:0 12px}
+
+.sdel{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-2px 0 12px}.sdel .sub{margin:0;font-size:11.5px;text-align:right}

@@ -85,19 +85,47 @@
   }
 
   /* ---------- 종목 목록(직접 추가한 종목 포함) ---------- */
+  var ORIG = [['gym', '헬스'], ['golf', '골프'], ['baseball', '야구'], ['soccer', '축구'], ['tennis', '테니스'], ['running', '러닝'], ['etc', '기타']];
+  function hidden() { var h = []; try { h = JSON.parse(C.lsGet('wk-hide') || '[]'); } catch (e) {} return Array.isArray(h) ? h : []; }
+  function hideSave(h) { C.lsSet('wk-hide', JSON.stringify(h.slice(-40))); }
+  function applyHidden() {
+    var h = hidden(); if (h.length) for (var i = SPORTS.length - 1; i >= 0; i--) if (h.indexOf(SPORTS[i][0]) >= 0 && SPORTS.length > 1) SPORTS.splice(i, 1);
+    if (!SPORTS.some(function (x) { return x[0] === S.sport; })) S.sport = SPORTS[0][0];
+    if (!SPORTS.some(function (x) { return x[0] === S.msport; })) S.msport = SPORTS[0][0];
+    if (S.rsport !== 'all' && !SPORTS.some(function (x) { return x[0] === S.rsport; })) S.rsport = 'all';
+  }
   function regSports() {
-    var seen = {}; SPORTS.forEach(function (x) { seen[x[0]] = 1; });
+    var seen = {}; SPORTS.forEach(function (x) { seen[x[0]] = 1; }); hidden().forEach(function (k) { seen[k] = 1; });
     var extra = []; S.flows.forEach(function (f) { extra.push(f.sport); }); S.sessions.forEach(function (s) { extra.push(s.sport); });
     var pend = []; try { pend = JSON.parse(C.lsGet('wk-sports') || '[]'); } catch (e) {} if (!Array.isArray(pend)) pend = [];
     extra.concat(pend).forEach(function (k) { if (k && !seen[k] && /^[0-9A-Za-z가-힣 _-]{1,12}$/.test(k)) { seen[k] = 1; SPORTS.push([k, k]); SPORT_KO[k] = k; } });
+    applyHidden();
   }
   function pendAdd(k) { var p = []; try { p = JSON.parse(C.lsGet('wk-sports') || '[]'); } catch (e) {} if (p.indexOf(k) < 0) p.push(k); C.lsSet('wk-sports', JSON.stringify(p.slice(-20))); }
+  ACT.sportDel = function (b) {
+    var k = b.getAttribute('data-v'), nm = SPORT_KO[k] || k;
+    if (SPORTS.length <= 1) return toast('종목은 최소 1개가 남아 있어야 해요', true);
+    C.confirmDlg('종목 삭제', '「' + esc(nm) + '」 종목을 내 종목 목록에서 삭제할까요?<br>이미 저장된 운동 기록과 만든 흐름은 <b>지워지지 않고</b> 보고서에서 그대로 볼 수 있어요. 종목 추가 화면에서 언제든 되돌릴 수 있어요.', '삭제', true).then(function (ok) {
+      if (!ok) return; if (SPORTS.length <= 1) return;
+      var h = hidden(); if (h.indexOf(k) < 0) h.push(k); hideSave(h);
+      var p = []; try { p = JSON.parse(C.lsGet('wk-sports') || '[]'); } catch (e) {} if (Array.isArray(p)) C.lsSet('wk-sports', JSON.stringify(p.filter(function (x) { return x !== k; })));
+      for (var i = SPORTS.length - 1; i >= 0; i--) if (SPORTS[i][0] === k) SPORTS.splice(i, 1);
+      applyHidden(); toast('「' + nm + '」 종목을 삭제했어요'); C.render();
+    });
+  };
   ACT.sportAdd = function () {
-    sheet('<h2>종목 추가</h2><p>목록에 없는 운동 종목의 이름을 적어 주세요. (예: 수영, 요가, 클라이밍)</p><div class="fld"><input class="in" data-f="n" maxlength="12" placeholder="종목 이름 (한글·영문·숫자 12자 이내)" autocomplete="off"></div><p class="sub">종목은 그 종목의 첫 기록 방식을 만들면 저장돼요.</p><div class="row"><button class="btn" data-m="cancel">취소</button><button class="btn pri" data-m="ok">추가</button></div>', function (v) {
+    var hid = hidden().filter(function (k) { return !SPORTS.some(function (x) { return x[0] === k; }); });
+    var back = hid.length ? '<p class="sub" style="margin-top:10px">삭제한 종목 되돌리기</p><div class="chips">' + hid.map(function (k) { var o = ORIG.filter(function (x) { return x[0] === k; })[0]; return '<button type="button" data-m="r:' + esc(k) + '">' + esc(o ? o[1] : k) + '</button>'; }).join('') + '</div>' : '';
+    sheet('<h2>종목 추가</h2><p>목록에 없는 운동 종목의 이름을 적어 주세요. (예: 수영, 요가, 클라이밍)</p><div class="fld"><input class="in" data-f="n" maxlength="12" placeholder="종목 이름 (한글·영문·숫자 12자 이내)" autocomplete="off"></div><p class="sub">종목은 그 종목의 첫 기록 방식을 만들면 저장돼요.</p>' + back + '<div class="row"><button class="btn" data-m="cancel">취소</button><button class="btn pri" data-m="ok">추가</button></div>', function (v) {
       var n = String(v.n || '').trim().replace(/\s+/g, ' ');
       if (n.length < 1 || !/^[0-9A-Za-z가-힣 _-]{1,12}$/.test(n)) { toast('한글·영문·숫자로 12자 이내로 적어 주세요', true); return false; }
       if (SPORTS.some(function (x) { return x[0] === n || x[1] === n; })) { toast('이미 있는 종목입니다', true); return false; } return true;
     }).then(function (v) {
+      if (v && /^r:/.test(v._m || '')) {
+        var rk = v._m.slice(2), o = ORIG.filter(function (x) { return x[0] === rk; })[0], h = hidden().filter(function (x) { return x !== rk; }); hideSave(h);
+        if (o && !SPORTS.some(function (x) { return x[0] === rk; })) { var at = SPORTS.length; SPORTS.splice(Math.min(at, ORIG.map(function (x) { return x[0]; }).indexOf(rk)), 0, [o[0], o[1]]); SPORT_KO[o[0]] = o[1]; } else if (!o) { pendAdd(rk); }
+        regSports(); S.msport = rk; S.sport = rk; toast('종목을 되돌렸어요'); return C.render();
+      }
       if (!v || v._m !== 'ok') return; var n = String(v.n).trim().replace(/\s+/g, ' ');
       pendAdd(n); regSports(); S.msport = n; S.sport = n; toast('종목을 추가했습니다'); C.render();
     });
