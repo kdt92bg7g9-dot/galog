@@ -1,0 +1,35 @@
+# 새 서비스 추가 체크리스트 (예: DATASMITH Business 를 4번째로 추가한 방식)
+
+서비스를 하나 더 붙일 때 손대는 곳을 한 장으로 정리했습니다. 위에서부터 순서대로 하면 됩니다.
+
+## 1. 서비스 레지스트리 (한 곳)
+`global-nav.js` 상단 `window.DS_SERVICES` 에 항목 1개를 추가합니다.
+- `key`(화면용 별칭) · `svc`(DB 내부 키) · `prefix`(주소 접두) · `url` · `light`/`dark`(서비스 색)
+- `overview`·`purpose`: 서비스 소개 박스(`service-intro.js`)에 그대로 표시됩니다.
+- `logo`: `/brand/<logo>-on-dark.svg|png`, `-on-light` 로고 파일 접두.
+- `tierOnly`: 전용 등급이 있는 서비스(예: `'business'`)일 때만.
+→ 상단 바 로고, 서비스 전환 목록, 드로어, 소개 박스가 이 목록을 따라갑니다.
+
+## 2. 로고·아이콘
+- `/brand/` 에 가로 로고(어두운/밝은 배경용), 서비스 폴더에 favicon·apple-touch-icon·icon-192/512·maskable.
+- PNG 로고면 `global-nav.js` 의 `DS_LOGO` 안 `PNG` 표에 가로세로 비를 등록합니다(SVG 키트는 `R` 표).
+
+## 3. DB (SQL — 선택 실행, 롤백 필수)
+`sql/1010-business-service.sql` 이 기준 예시입니다. 서비스 키가 박혀 있는 곳:
+- 제약: `livera_entitlements.service_key`(, 전용 등급이면 `livera_memberships.tier`·`livera_redeem_codes.tier`)
+- 함수: `has_service_access`, `my_service_access`, `redeem_code`, `redeem_code_check`, `admin_create_code`, `admin_set_membership`, `site_control_set`
+- 일반 서비스(Plus/Premium 선택 대상)로 넣을 때는 `redeem_code`·`admin_set_membership`·`start_free_trial` 의 서비스 목록에도 추가합니다.
+
+## 4. 화면
+- 홈: `datasmith-os.js` — `APPS`, `APPICO`(아이콘), 필터 목록, `SVC_KO`, `TIER_KO`
+- 멤버십: `membership-ui.js`(`LABEL`·`CAT`·`PLANS`), `account.html`(`SVC_LABEL`), `login.html`(가입 단계 `NEEDSVC`)
+- 관리자: `admin-members.html`(서비스 체크박스·등급), `admin-codes.html`(등급), `admin-site.html`(`ITEMS`)
+- 입구 차단: `service-gate.js` 허용 키 목록 + 서비스 페이지 `<script src="/service-gate.js" data-service="<svc>">`
+- 서비스 폴더: `/datasmith-<이름>/` (favicon 링크 2개: 어두운/밝은)
+
+## 5. 문서·정책
+- `policies/terms.html` 제2조·제6조·제9조, `policies/privacy.html` 적용 대상·서비스별 입력 데이터 표, 개정 이력
+- `CHANGELOG.md`, `VERSION`, `datasmith-version.js`, `sql/README.md`
+
+## 6. 데이터 보관 규칙(운영 규칙 9)
+서비스가 쌓는 데이터는 통합 JSON 백업에 포함하고 복원 시 되살립니다.

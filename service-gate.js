@@ -7,7 +7,7 @@
 (function () {
   var tag = document.currentScript;
   var SVC = tag && tag.getAttribute('data-service');
-  if (!SVC || ['livfolio','moapet','resume'].indexOf(SVC) < 0) return;
+  if (!SVC || ['livfolio','moapet','resume','business'].indexOf(SVC) < 0) return;
   var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co';
   var SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
 

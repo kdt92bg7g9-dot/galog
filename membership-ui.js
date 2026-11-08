@@ -2,17 +2,19 @@
    현재는 결제 없음: 유료 멤버십(Plus/Premium/Elite)은 Redeem Code로만 활성화됩니다. */
 (function () {
   var ALL = ['livfolio', 'moapet', 'resume'];
-  var LABEL = { livfolio: 'DATASMITH Asset', moapet: 'DATASMITH Pet', resume: 'DATASMITH CV' };
+  var LABEL = { livfolio: 'DATASMITH Asset', moapet: 'DATASMITH Pet', resume: 'DATASMITH CV', business: 'DATASMITH Business' };
   var CAT = {
     livfolio: '\uac1c\uc778 \uc790\uc0b0 \u00b7 \uac00\uce58 \uad00\ub9ac',
     moapet: '\ubc18\ub824\ub3d9\ubb3c \ub77c\uc774\ud504 \u00b7 \ucf00\uc5b4 \uae30\ub85d',
     resume: '\uacbd\ub825 \u00b7 \uc804\ubb38\uc131 \uc544\uce74\uc774\ube0c',
+    business: '\ub9e4\ucd9c \u00b7 \uc190\uc775 \u00b7 \uc5c5\uc885\ubcc4 \uad00\ub9ac',
   };
   var PLANS = {
     free:    { name: 'Free',    svc: 1, desc: '서비스 1개 선택 · 계정당 1회', price: '\ubb34\ub8cc \u00b7 7\uc77c' },
     plus:    { name: 'Plus',    svc: 1, desc: '\uc11c\ube44\uc2a4 1\uac1c \uc120\ud0dd', price: 'Redeem Code \ud65c\uc131\ud654' },
     premium: { name: 'Premium', svc: 2, desc: '\uc11c\ube44\uc2a4 2\uac1c \uc120\ud0dd', price: 'Redeem Code \ud65c\uc131\ud654' },
-    elite:   { name: 'Elite',   svc: 3, desc: '\uc804\uccb4 3\uac1c \uc11c\ube44\uc2a4 \uc774\uc6a9', price: 'Redeem Code \ud65c\uc131\ud654' },
+    elite:   { name: 'Elite',   svc: 3, desc: '\uc804\uccb4 3\uac1c \uc11c\ube44\uc2a4 \uc774\uc6a9 (Business \uc81c\uc678)', price: 'Redeem Code \ud65c\uc131\ud654' },
+    business: { name: 'Business', svc: 0, desc: 'DATASMITH Business \uc804\uc6a9 \u00b7 \ubcc4\ub3c4 \ub4f1\uae09', price: 'Redeem Code \ud65c\uc131\ud654' },
   };
   var ERR = {
     CODE_INVALID: '\uc720\ud6a8\ud558\uc9c0 \uc54a\uc740 \ucf54\ub4dc\uc785\ub2c8\ub2e4. \uc785\ub825\ud55c \ucf54\ub4dc\ub97c \ub2e4\uc2dc \ud655\uc778\ud574 \uc8fc\uc138\uc694.',
@@ -81,14 +83,15 @@
   function renderRedeemPanel(el, tier, opts) {
     opts = opts || {};
     var p = PLANS[tier] || PLANS.plus;
-    var scope = tier === 'elite' ? '\uc804\uccb4 3\uac1c \uc11c\ube44\uc2a4 (DATASMITH Asset \u00b7 DATASMITH Pet \u00b7 DATASMITH CV)'
+    var scope = tier === 'business' ? 'DATASMITH Business (\uc0ac\uc5c5\uc790\uc6a9 \uc804\uc6a9 \uc11c\ube44\uc2a4)'
+      : tier === 'elite' ? '\uc804\uccb4 3\uac1c \uc11c\ube44\uc2a4 (DATASMITH Asset \u00b7 DATASMITH Pet \u00b7 DATASMITH CV)'
       : tier === 'premium' ? '\uc11c\ube44\uc2a4 2\uac1c \uc120\ud0dd (DATASMITH Asset / DATASMITH Pet / DATASMITH CV \uc911)'
       : '\uc11c\ube44\uc2a4 1\uac1c \uc120\ud0dd (DATASMITH Asset / DATASMITH Pet / DATASMITH CV \uc911)';
     el.innerHTML =
       '<div class="lvp-redeem">'
       + '<p class="lvp-rd-title">' + p.name + ' \uba64\ubc84\uc2ed \ud65c\uc131\ud654</p>'
       + '<p class="lvp-rd-scope">' + scope + '</p>'
-      + (tier === 'elite' ? '' : '<div class="lvp-svcbox"></div>')
+      + (tier === 'elite' || tier === 'business' ? '' : '<div class="lvp-svcbox"></div>')
       + '<label class="lvp-rd-label">Redeem Code</label>'
       + '<input type="text" class="lvp-rd-input" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false">'
       + '<button type="button" class="lvp-rd-btn">\ucf54\ub4dc \uc778\uc99d</button>'

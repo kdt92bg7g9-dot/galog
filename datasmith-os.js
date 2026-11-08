@@ -10,9 +10,10 @@
   var APPS = [
     { key: 'livfolio', name: 'DATASMITH Asset', ko: 'DATASMITH Asset', desc: '개인 자산 · 가치 관리', url: '/datasmith-asset/' },
     { key: 'moapet', name: 'DATASMITH Pet', ko: 'DATASMITH Pet', desc: '반려동물 라이프 · 케어 기록', url: '/datasmith-pet/' },
-    { key: 'resume', name: 'DATASMITH CV', ko: '경력 아카이브', desc: '경력 · 전문성 아카이브', url: '/datasmith-cv/#/admin' }
+    { key: 'resume', name: 'DATASMITH CV', ko: '경력 아카이브', desc: '경력 · 전문성 아카이브', url: '/datasmith-cv/#/admin' },
+    { key: 'business', name: 'DATASMITH Business', ko: 'DATASMITH Business', desc: '매출 · 손익 · 업종별 관리', url: '/datasmith-business/' }
   ];
-  var TIER_KO = { free: 'Free', plus: 'Plus', premium: 'Premium', elite: 'Elite' };
+  var TIER_KO = { free: 'Free', plus: 'Plus', premium: 'Premium', elite: 'Elite', business: 'Business' };
   var ACCENTS = ['#E3C98F', '#C9B8E8', '#8FBFE3', '#8FE3B0', '#E4A3A3'];
   var WIDGETS = [
     { key: 'clock', tag: '시계 · 날짜' },
@@ -29,7 +30,7 @@
     favs: [], recent: {}
   };
   var sb = null, P = null, mem = null, access = {}, notifs = [], unread = 0, email = '';
-  var SVC_KO = { livfolio: 'DATASMITH Asset', moapet: 'DATASMITH Pet', resume: 'DATASMITH CV', os: 'DATASMITH' };
+  var SVC_KO = { livfolio: 'DATASMITH Asset', moapet: 'DATASMITH Pet', resume: 'DATASMITH CV', business: 'DATASMITH Business', os: 'DATASMITH' };
   var nfilter = 'all';
   function toast(msg) {
     var t = document.getElementById('os-toast'); if (!t) return;
@@ -141,6 +142,8 @@
       try { var q = $('os-q'); if (q) { q.value = ''; renderLauncher(''); } } catch (e) {}
       toast(app.name + ' — 이용 권한이 없습니다. 멤버십 업그레이드 또는 코드 활성화가 필요합니다.');
     }
+    /* v2.39.0: 서비스에 들어가기 전에 소개 박스(로고·개요·목적·실시간 멤버십 상태)를 먼저 보여 주고, 「바로가기」를 한 번 더 눌러야 입장합니다. */
+    if (window.DS_intro && !launch._intro) { launch._intro = true; setTimeout(function () { launch._intro = false; }, 400); window.DS_intro.open(key, { onGo: proceed }); return; }
     if (!sb) { openPanel('os-launcher'); toast('연결 상태를 확인한 후 다시 시도해 주세요.'); return; }
     if (access[key] === true) { proceed(); return; }
     if (launch._busy) return; launch._busy = true;
@@ -220,7 +223,8 @@
   var APPICO = {
     livfolio: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><rect x="4" y="12.5" width="4.4" height="8" rx="1"/><rect x="9.8" y="8" width="4.4" height="12.5" rx="1"/><rect x="15.6" y="3.5" width="4.4" height="17" rx="1"/></svg>',
     moapet: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><ellipse cx="12" cy="15.8" rx="4.6" ry="3.9"/><circle cx="6.2" cy="11.2" r="2"/><circle cx="9.9" cy="8.2" r="2.1"/><circle cx="14.1" cy="8.2" r="2.1"/><circle cx="17.8" cy="11.2" r="2"/></svg>',
-    resume: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M6 2h8l5 5v15H6V2zm2.5 10.2h7v1.8h-7v-1.8zm0 3.6h7v1.8h-7v-1.8z"/></svg>'
+    resume: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M6 2h8l5 5v15H6V2zm2.5 10.2h7v1.8h-7v-1.8zm0 3.6h7v1.8h-7v-1.8z"/></svg>',
+    business: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9 3h6a1 1 0 0 1 1 1v2h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4V4a1 1 0 0 1 1-1zm1 2v1h4V5h-4zm-6 7v6h16v-6h-7v1.5h-2V12H4z"/></svg>'
   };
   function renderDock() {
     var d = $('os-dock');
@@ -253,7 +257,7 @@
   function renderNotifs() {
     var fbox = $('os-nfilter');
     if (fbox) {
-      fbox.innerHTML = ['all', 'livfolio', 'moapet', 'resume'].map(function (k) {
+      fbox.innerHTML = ['all', 'livfolio', 'moapet', 'resume', 'business'].map(function (k) {
         var cnt = k === 'all' ? notifs.length : notifs.filter(function (n) { return n.svc === k; }).length;
         return '<button type="button" class="nf' + (nfilter === k ? ' on' : '') + (cnt > 0 ? ' has' : '') + '" data-nf="' + k + '"><span class="nfl">' + (k === 'all' ? '전체' : SVC_KO[k]) + '</span><i>' + cnt + '</i></button>';
       }).join('');

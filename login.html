@@ -219,7 +219,7 @@ function applySignupClosed(reason){
 /* 홈페이지 조건 설정: 신규 가입 차단 여부(조회 실패·SQL 미적용이면 막지 않음) */
 (async function(){try{var r=await sb.rpc('site_controls_get');var l=(r&&!r.error&&Array.isArray(r.data))?r.data:[];for(var i=0;i<l.length;i++){if(l[i]&&l[i].key==='signup'&&l[i].blocked){applySignupClosed(l[i].reason);break}}}catch(e){}})();
 var PL=null,upStep=1,upPrepPlan=null;
-var NEEDSVC={free:1,plus:1,premium:2,elite:0};
+var NEEDSVC={free:1,plus:1,premium:2,elite:0,business:0};
 window.__upSvcSel=[];window.__upCode=null;
 function suShow(n){
   ['su-s1','su-s2','su-s3'].forEach(function(id,k){$(id).style.display=(k+1===n)?'block':'none'});
@@ -277,7 +277,7 @@ $('su-next2').onclick=async function(){
   }
   window.__upSvcSel=svc;
   var names=svc.map(function(s){return (PL.LABEL&&PL.LABEL[s])||s}).join(', ');
-  $('su-summary').innerHTML='선택한 멤버십: <b>'+PL.PLANS[k].name+'</b>'+(names?' · '+names:(k==='elite'?' · 전체 3개 서비스':''))+(k!=='free'?'<br>Redeem Code: 확인되었습니다.':'<br>가입 후 7일 무료 이용이 시작됩니다.');
+  $('su-summary').innerHTML='선택한 멤버십: <b>'+PL.PLANS[k].name+'</b>'+(names?' · '+names:(k==='elite'?' · 전체 3개 서비스(Business 제외)':(k==='business'?' · DATASMITH Business':'')))+(k!=='free'?'<br>Redeem Code: 확인되었습니다.':'<br>가입 후 7일 무료 이용이 시작됩니다.');
   suShow(3);
 };
 function pendSave(sso){
@@ -455,8 +455,8 @@ buildSso();
   if(errHtml){msg.innerHTML=errHtml;msg.className='msg bad'}
 })();
 </script>
-<script src="/membership-ui.js?v=279c04b28c" defer></script>
-<script src="/datasmith-version.js?v=2b4443f0ed" defer></script>
+<script src="/membership-ui.js?v=1db2ddaa15" defer></script>
+<script src="/datasmith-version.js?v=fa7c4fdd9c" defer></script>
 <script src="/global-nav.js?v=2.10.0" defer></script>
 <script src="/install-prompt.js?v=804e932ad9" defer></script>
 </body>

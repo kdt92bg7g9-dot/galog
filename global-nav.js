@@ -4,12 +4,39 @@
 /* ===== v2.34.3: 서비스 전환 — 홈·Asset·Pet·CV 공통 목록 + Pet·CV Drawer 상단 주입 =====
    · window.DS_SERVICES 는 홈 Drawer(os-drawer.js)도 공유합니다. 현재 서비스는 강조되고, 누르면 Drawer 만 닫힙니다.
    · Pet·CV 는 Drawer(.rail / .admin .side) 맨 위에 #ds-svc 블록을 넣습니다 (재렌더로 지워지면 MutationObserver 가 복원). */
+/* 서비스 레지스트리 — 서비스 추가·수정은 이 목록 한 곳에서 합니다. (docs/ADDING-A-SERVICE.md 참고)
+   key: 화면용 별칭 · svc: DB 내부 키(권한·코드·차단 설정에 쓰임) · prefix: 주소 접두 · light/dark: 서비스 색(밝은/어두운 배경)
+   overview·purpose: 서비스 소개 박스(service-intro.js)에 표시 · logo: /brand/ 로고 파일 접두 · tierOnly: 전용 등급(있으면 해당 등급만 이용) */
 window.DS_SERVICES = [
   { key: 'home',  name: 'DATASMITH',       desc: '통합 홈',                url: '/',                    prefix: '/__home__',        light: '#101822', dark: '#F4F3EF' },
-  { key: 'asset', name: 'DATASMITH Asset', desc: '개인 자산 · 가치 관리',    url: '/datasmith-asset/',    prefix: '/datasmith-asset', light: '#2B4C7E', dark: '#8FBFE3' },
-  { key: 'pet',   name: 'DATASMITH Pet',   desc: '반려동물 라이프 · 케어', url: '/datasmith-pet/',      prefix: '/datasmith-pet',   light: '#0F4A3F', dark: '#7FD1B9' },
-  { key: 'cv',    name: 'DATASMITH CV',    desc: '경력 · 전문성 아카이브',  url: '/datasmith-cv/#/admin', prefix: '/datasmith-cv',    light: '#6D5BB5', dark: '#C3B4F2' }
+  { key: 'asset', svc: 'livfolio', logo: 'asset', name: 'DATASMITH Asset', desc: '개인 자산 · 가치 관리',    url: '/datasmith-asset/',    prefix: '/datasmith-asset', light: '#2B4C7E', dark: '#8FBFE3',
+    overview: '내 자산과 처분 기록을 한곳에 모으고, 가치 변화와 손익을 리포트로 보여주는 개인 자산 관리 서비스입니다.',
+    purpose: '흩어진 자산 정보를 정리해, 지금 내 자산이 얼마이고 처분하면 어떤 결과가 나오는지 근거와 함께 확인하도록 돕습니다.' },
+  { key: 'pet',   svc: 'moapet',   logo: 'pet',   name: 'DATASMITH Pet',   desc: '반려동물 라이프 · 케어', url: '/datasmith-pet/',      prefix: '/datasmith-pet',   light: '#0F4A3F', dark: '#7FD1B9',
+    overview: '반려동물의 프로필, 접종·건강·식사·산책 기록을 남기고 가족과 함께 관리하는 반려동물 케어 서비스입니다.',
+    purpose: '일상의 돌봄 기록을 쌓아 일정과 변화를 놓치지 않게 돕습니다. 진단이 아닌 참고 정보이며, 건강 문제는 수의사와 상담해 주세요.' },
+  { key: 'cv',    svc: 'resume',   logo: 'cv',    name: 'DATASMITH CV',    desc: '경력 · 전문성 아카이브',  url: '/datasmith-cv/#/admin', prefix: '/datasmith-cv',    light: '#6D5BB5', dark: '#C3B4F2',
+    overview: '경력, 프로젝트, 기술을 섹션별로 기록하고 이력서·포트폴리오 문서로 정리해 내보내는 아카이브 서비스입니다.',
+    purpose: '쌓아 둔 경력 기록을 한곳에서 관리하고, 필요할 때 목적에 맞는 문서로 빠르게 만들 수 있게 돕습니다.' },
+  { key: 'business', svc: 'business', logo: 'business', name: 'DATASMITH Business', desc: '매출 · 손익 · 업종별 관리', url: '/datasmith-business/', prefix: '/datasmith-business', light: '#8A5F10', dark: '#E8B04B', tierOnly: 'business',
+    overview: '매출과 비용을 기록하면 원가와 손익을 자동으로 계산해 대시보드로 보여주는 사업자용 관리 서비스입니다. 업종별 템플릿에 항목을 직접 추가·수정할 수 있습니다.',
+    purpose: '자영업자·프리랜서·기업이 매출과 손익을 한눈에 파악해 다음 운영 결정을 내리도록 돕습니다. 세무·회계 자문이 아닌 참고 자료입니다. Business 등급 전용 서비스입니다.' }
 ];
+/* 공식 로고 표시 — SVG 로고는 파일 안의 여백(60)만 CSS로 잘라 보여주고, PNG 로고(Business 임시본)는 여백 없이 그대로 보여줍니다. */
+window.DS_LOGO = (function () {
+  var R = { home: 8.92, asset: 14.88, pet: 12.8, cv: 11.8 };      // SVG 가로 로고의 글자 영역 가로/세로 비
+  var PNG = { business: 14.82 };                                   // 여백 없는 PNG 가로 로고 비율 (SVG 키트 수령 후 SVG 로 교체 예정)
+  function file(k, theme) { return '/brand/' + (k === 'home' ? 'datasmith' : k) + '-' + theme + (PNG[k] ? '.png' : '.svg'); }
+  function html(k, theme, h) {
+    var alt = k === 'home' ? 'DATASMITH' : 'DATASMITH ' + k.charAt(0).toUpperCase() + k.slice(1);
+    if (PNG[k]) return '<img src="' + file(k, theme) + '" alt="' + alt + '" style="display:block;height:' + h + 'px;width:auto">';
+    return '<span style="display:inline-block;position:relative;overflow:hidden;vertical-align:middle;height:' + h + 'px;width:' + (h * R[k]).toFixed(1) + 'px">'
+      + '<img src="' + file(k, theme) + '" alt="' + alt + '" style="position:absolute;max-width:none;display:block;height:' + (h * 2.2).toFixed(1) + 'px;width:auto;left:' + (-h * 0.6).toFixed(1) + 'px;top:' + (-h * 0.6).toFixed(1) + 'px"></span>';
+  }
+  return { html: html, file: file };
+})();
+/* 서비스 소개 박스(서비스 접속 전 안내·실시간 멤버십 확인) 로더 */
+(function () { try { if (document.getElementById('ds-intro-js')) return; var s = document.createElement('script'); s.id = 'ds-intro-js'; s.src = '/service-intro.js'; s.defer = true; document.head.appendChild(s); } catch (e) {} })();
 function __dsMountSvc() {
   var path = location.pathname;
   if (path.indexOf('/datasmith-pet') !== 0 && path.indexOf('/datasmith-cv') !== 0) return;
@@ -190,9 +217,9 @@ function __dsMountSvc() {
   }
 
   /* ===== 로그인 직후 멤버십 상태 알림 (실제 DB 기준 · 5초 후 자동 소멸) ===== */
-  var TIER_KO = { free:'Free', plus:'Plus', premium:'Premium', elite:'Elite' };
-  var TIER_COL = { elite:'#E3C98F', premium:'#C9B8E8', plus:'#8FBFE3', free:'#8E8D8A' };
-  var SVC_KO = { livfolio:'DATASMITH Asset', moapet:'DATASMITH Pet', resume:'DATASMITH CV' };
+  var TIER_KO = { free:'Free', plus:'Plus', premium:'Premium', elite:'Elite', business:'Business' };
+  var TIER_COL = { elite:'#E3C98F', premium:'#C9B8E8', plus:'#8FBFE3', free:'#8E8D8A', business:'#E8B04B' };
+  var SVC_KO = { livfolio:'DATASMITH Asset', moapet:'DATASMITH Pet', resume:'DATASMITH CV', business:'DATASMITH Business' };
   function showToast(html, ms) {
     try {
       var prev = document.getElementById('livera-toast');
@@ -264,12 +291,10 @@ function __liveraMountCbar() {
   for (var i = 0; i < LOCS.length; i++) { if (path.indexOf(LOCS[i][0]) === 0) { base = LOCS[i][1]; break; } }
   var isLogin = path.indexOf('/login.html') === 0;
   /* v2.37.4: 공식 로고 — 서비스 안에서는 해당 서비스 로고(DATASM/TH | 서비스명), 그 외는 DATASMITH 대표 로고 */
-  var svcKey = path.indexOf('/datasmith-asset') === 0 ? 'asset' : path.indexOf('/datasmith-pet') === 0 ? 'pet' : path.indexOf('/datasmith-cv') === 0 ? 'cv' : 'datasmith';
-  var __R = { datasmith: 8.92, asset: 14.88, pet: 12.8, cv: 11.8 };
-  function __liveraLogo(k, theme, h) {
-    return '<span class="ds-logo-cb" style="display:inline-block;position:relative;overflow:hidden;vertical-align:middle;height:' + h + 'px;width:' + (h * __R[k]).toFixed(1) + 'px">'
-      + '<img src="/brand/' + k + '-' + theme + '.svg" alt="' + (k === 'datasmith' ? 'DATASMITH' : 'DATASMITH ' + k.toUpperCase().charAt(0) + k.slice(1)) + '" style="position:absolute;max-width:none;display:block;height:' + (h * 2.2).toFixed(1) + 'px;width:auto;left:' + (-h * 0.6).toFixed(1) + 'px;top:' + (-h * 0.6).toFixed(1) + 'px"></span>';
-  }
+  /* v2.37.4: 공식 로고 — 서비스 안에서는 해당 서비스 로고(DATASM/TH | 서비스명), 그 외는 DATASMITH 대표 로고 */
+  var svcKey = 'home';
+  for (var __i = 0; __i < window.DS_SERVICES.length; __i++) { var __x = window.DS_SERVICES[__i]; if (__x.key !== 'home' && path.indexOf(__x.prefix) === 0) svcKey = __x.key; }
+  function __liveraLogo(k, theme, h) { return window.DS_LOGO.html(k, theme, h); }
   var bar = document.createElement('div');
   bar.id = 'livera-cbar';
   bar.setAttribute('role', 'navigation');
@@ -314,7 +339,7 @@ function __liveraMountCbar() {
   function setLoc(t) {
     if (!locEl || !t) return;
     /* 서비스 안에서는 로고가 서비스명을 이미 보여 주므로 위치 표시는 「— 하위 메뉴」 부분만 씁니다. */
-    if (svcKey !== 'datasmith' && t.indexOf(base) === 0) t = t.slice(base.length).replace(/^\s*—\s*/, '');
+    if (svcKey !== 'home' && t.indexOf(base) === 0) t = t.slice(base.length).replace(/^\s*—\s*/, '');
     locEl.textContent = t;
   }
   setLoc(base);
@@ -389,7 +414,7 @@ function __liveraMountCbar() {
      · 항목 클릭 → 읽음 처리 후 해당 서비스 화면(href)으로 이동. 「모두 읽음」 지원.
      · 벨은 원래 <a href="/?panel=notif"> (JS 미동작 시 폴백 링크로 남깁니다). */
   var pop = null, popOpen = false, popItems = null, popLoaded = false;
-  function popSvc(s) { return ({ livfolio: 'DATASMITH Asset', moapet: 'DATASMITH Pet', resume: 'DATASMITH CV', os: 'DATASMITH' })[s] || 'DATASMITH'; }
+  function popSvc(s) { return ({ livfolio: 'DATASMITH Asset', moapet: 'DATASMITH Pet', resume: 'DATASMITH CV', business: 'DATASMITH Business', os: 'DATASMITH' })[s] || 'DATASMITH'; }
   function popEsc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
