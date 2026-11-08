@@ -209,13 +209,13 @@
     h += '<div class="card"><h2>오늘 할 운동 (' + S.queue.length + ')</h2>';
     if (!S.queue.length) h += '<p class="sub">아래 목록에서 운동을 눌러 추가하세요.</p>';
     else h += S.queue.map(function (x, i) {
-      return '<div class="qi"><div class="qn"><b>' + esc(x.name) + '</b><span class="sub"> ' + esc(x.part) + '</span>' + '<button class="btn sm" data-act="qdel" data-v="' + i + '" aria-label="' + esc(x.name) + ' 빼기">빼기</button>' + '</div><div class="qc">' + stepper(i, 'sets', x.sets, '세트', 1, 20) + stepper(i, 'reps', x.reps, '회', 1, 100) + (x.part === '유산소' ? '' : stepper(i, 'w', x.w || 0, 'kg', 0, 500, 2.5)) + stepper(i, 'rest', x.rest, '초 휴식', 0, 600, 15) + '</div></div>';
+      return '<div class="qi"><div class="qn"><b>' + esc(x.name) + '</b><span class="sub"> ' + esc(x.part) + '</span><button type="button" class="exi" data-act="exdemo" data-v="' + esc(x.key) + '" aria-label="' + esc(x.name) + ' 동작 보기">▶ 동작</button>' + '<button class="btn sm" data-act="qdel" data-v="' + i + '" aria-label="' + esc(x.name) + ' 빼기">빼기</button>' + '</div><div class="qc">' + stepper(i, 'sets', x.sets, '세트', 1, 20) + stepper(i, 'reps', x.reps, '회', 1, 100) + (x.part === '유산소' ? '' : stepper(i, 'w', x.w || 0, 'kg', 0, 500, 2.5)) + stepper(i, 'rest', x.rest, '초 휴식', 0, 600, 15) + '</div></div>';
     }).join('') + '<p class="sub" style="margin-top:8px">무게(kg)는 여기서 미리 정해 두면 첫 세트에 채워지고, 세트를 시작할 때마다 다시 확인합니다.</p>';
     h += pubBox() + '<button class="btn pri" data-act="startGym" style="width:100%;margin-top:10px"' + (S.queue.length ? '' : ' disabled') + '>스톱워치 시작</button></div>';
     h += '<div class="card"><h2>운동 종목</h2><div class="fld" style="margin-top:8px"><input class="in" id="exq" placeholder="종목 검색 (예: 벤치, 스쿼트)" value="' + esc(S.q) + '" aria-label="종목 검색"></div>';
     S.sel.forEach(function (p) {
       var g = list.filter(function (e) { return e.part === p; }); if (!g.length) return;
-      h += '<h3 class="gh">' + esc(p) + '</h3><div class="chips">' + g.map(function (e) { var on = S.queue.some(function (x) { return x.key === e.key; }); return '<button type="button" data-act="exadd" data-v="' + esc(e.key) + '" aria-pressed="' + on + '" title="' + esc(e.sub + (e.gear ? ' · ' + e.gear : '')) + '">' + esc(e.name) + '</button>'; }).join('') + '</div>';
+      h += '<h3 class="gh">' + esc(p) + '</h3><div class="chips">' + g.map(function (e) { var on = S.queue.some(function (x) { return x.key === e.key; }); return '<span class="exw"><button type="button" data-act="exadd" data-v="' + esc(e.key) + '" aria-pressed="' + on + '" title="' + esc(e.sub + (e.gear ? ' · ' + e.gear : '')) + '">' + esc(e.name) + '</button><button type="button" class="exi" data-act="exdemo" data-v="' + esc(e.key) + '" aria-label="' + esc(e.name) + ' 동작 보기">▶</button></span>'; }).join('') + '</div>';
     });
     if (!list.length) h += '<p class="sub" style="margin-top:10px">검색 결과가 없습니다. 아래에서 직접 추가할 수 있어요.</p>';
     h += '<button class="btn" data-act="customAdd" style="margin-top:14px;width:100%">+ 목록에 없는 운동 직접 추가</button></div>';
@@ -589,6 +589,12 @@
       var k = b.getAttribute('data-v'), i = S.queue.findIndex(function (x) { return x.key === k; });
       if (i >= 0) S.queue.splice(i, 1); else { var e = allEx().filter(function (x) { return x.key === k; })[0]; if (e) S.queue.push({ key: e.key, name: e.name, part: e.part, sets: 3, reps: e.part === '유산소' ? 1 : 10, rest: e.part === '유산소' ? 0 : 60, w: e.part === '유산소' ? 0 : (lastWeight(e.key) || 0) }); }
       var y = window.scrollY; render(); window.scrollTo(0, y);
+    },
+    exdemo: function (b) {
+      var k = b.getAttribute('data-v'), e = allEx().filter(function (x) { return x.key === k; })[0];
+      if (!e) return; if (!window.WK_DEMO) return toast('동작 그림을 불러오지 못했습니다', true);
+      var inq = S.queue.some(function (x) { return x.key === k; });
+      window.WK_DEMO.open({ name: e.name, part: e.part, sub: e.sub, gear: e.gear, added: inq }, S.pick ? function () { var bb = document.createElement('button'); bb.setAttribute('data-v', k); ACT.exadd(bb); } : null);
     },
     qdel: function (b) { S.queue.splice(+b.getAttribute('data-v'), 1); render(); },
     stp: function (b) { var x = S.queue[+b.getAttribute('data-i')], f = b.getAttribute('data-f'), lim = { sets: [1, 20], reps: [1, 100], rest: [0, 600], w: [0, 500] }[f]; x[f] = Math.round(Math.min(lim[1], Math.max(lim[0], (x[f] || 0) + (+b.getAttribute('data-d')))) * 10) / 10; var y = window.scrollY; render(); window.scrollTo(0, y); },

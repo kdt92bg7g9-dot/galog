@@ -1,0 +1,432 @@
+/* DATASMITH Workout — 운동 동작 설명 애니메이션
+   · 모든 그림은 DATASMITH가 직접 만든 막대 인형 도안(코드로 그리는 SVG)입니다. 사진·영상·외부 이미지·제3자 도안을 쓰지 않습니다.
+   · 운동 이름으로 동작 틀(템플릿)을 골라 시작 자세 → 끝 자세를 부드럽게 반복해 보여 줍니다. 단순화한 그림이라 정확한 자세 교정을 대신하지 않습니다.
+   · 동작 틀이 없는 운동(직접 추가한 운동 등)은 그림 없이 안내 문구만 보여 줍니다.
+   · 새 운동을 목록에 넣을 때는 아래 map() 에 규칙 한 줄만 추가하면 됩니다. */
+(function () {
+  var LT = 36, UA = 20, FA = 20, TH = 28, SK = 28, FLOOR = 130;
+  function lerp(a, b, u) { return a + (b - a) * u; }
+  function ease(u) { return u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; }
+  function mix(a, b, u) {
+    if (a == null) return b; if (b == null) return a;
+    if (typeof a === 'number') return lerp(a, b, u);
+    return a.map(function (v, i) { return lerp(v, b[i], u); });
+  }
+  function f1(n) { return Math.round(n * 10) / 10; }
+
+  /* 자세: h=엉덩이, t=몸통 각도(위쪽 기준·앞쪽(+)), a=손 위치, f=발목, f2=반대쪽 발목, up=어깨 올림 */
+  function P(hx, hy, t, ax, ay, fx, fy, o) { var p = { h: [hx, hy], t: t, a: [ax, ay], f: [fx, fy] }; if (o) for (var k in o) p[k] = o[k]; return p; }
+  function Q(hx, hy, t, dx, dy, fx, fy, o) {          /* 손을 어깨 기준 상대 위치로 */
+    var r = t * Math.PI / 180, sx = hx + LT * Math.sin(r), sy = hy - LT * Math.cos(r) - ((o && o.up) || 0);
+    return P(hx, hy, t, sx + dx, sy + dy, fx, fy, o);
+  }
+
+  /* IK: p(어깨/엉덩이) → q(목표) 두 마디, 굽는 방향은 hint 와 가까운 쪽 */
+  function ik(p, q, a, b, hint) {
+    var dx = q[0] - p[0], dy = q[1] - p[1], d = Math.sqrt(dx * dx + dy * dy) || .01;
+    var dd = Math.min(Math.max(d, Math.abs(a - b) + .01), a + b - .01), ang = Math.atan2(dy, dx);
+    var A = Math.acos(Math.max(-1, Math.min(1, (a * a + dd * dd - b * b) / (2 * a * dd)))), best = null, bs = -1e9;
+    [1, -1].forEach(function (s) {
+      var j = [p[0] + a * Math.cos(ang + s * A), p[1] + a * Math.sin(ang + s * A)];
+      var sc = (j[0] - p[0]) * hint[0] + (j[1] - p[1]) * hint[1];
+      if (sc > bs) { bs = sc; best = j; }
+    });
+    return { j: best, e: [p[0] + dd * dx / d, p[1] + dd * dy / d] };
+  }
+
+  /* ---------- 장비·배경 조각 ---------- */
+  function ln(x1, y1, x2, y2, c, w) { return '<line class="' + (c || 'eq') + '" x1="' + f1(x1) + '" y1="' + f1(y1) + '" x2="' + f1(x2) + '" y2="' + f1(y2) + '"' + (w ? ' stroke-width="' + w + '"' : '') + '/>'; }
+  function ci(x, y, r, c) { return '<circle class="' + (c || 'eq') + '" cx="' + f1(x) + '" cy="' + f1(y) + '" r="' + r + '"/>'; }
+  function rc(x, y, w, h, c) { return '<rect class="' + (c || 'eq') + '" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="2"/>'; }
+  var Eq = {
+    plate: function (r) { return function (c) { return ci(c.hand[0], c.hand[1], r); }; },
+    plateS: function (r, dx, dy) { return function (c) { return ci(c.sh[0] + (dx || 0), c.sh[1] + (dy || -3), r); }; },
+    plateH: function (r) { return function (c) { return ci(c.h[0], c.h[1] - 6, r); }; },
+    cable: function (x, y) { return function (c) { return ln(c.hand[0], c.hand[1], x, y, 'cb') + ci(x, y, 3, 'eq'); }; },
+    cableF: function (x, y) { return function (c) { return ln(c.foot[0], c.foot[1], x, y, 'cb') + ci(x, y, 3, 'eq'); }; },
+    pad: function (c) {                              /* 등받이/벤치: 몸통 뒤쪽을 따라 */
+      var r = c.t * Math.PI / 180, u = [Math.sin(r), -Math.cos(r)], n = [-Math.cos(r), -Math.sin(r)];
+      var a = [c.h[0] - u[0] * 10 + n[0] * 9, c.h[1] - u[1] * 10 + n[1] * 9], b = [c.h[0] + u[0] * 46 + n[0] * 9, c.h[1] + u[1] * 46 + n[1] * 9];
+      return ln(a[0], a[1], b[0], b[1], 'eq', 6) + ln(a[0], a[1], a[0], FLOOR, 'eq2') + ln(b[0], b[1], b[0], FLOOR, 'eq2');
+    },
+    seat: function (c) { return ln(c.h[0] - 14, c.h[1] + 9, c.h[0] + 22, c.h[1] + 9, 'eq', 6) + ln(c.h[0] + 4, c.h[1] + 12, c.h[0] + 4, FLOOR, 'eq2'); },
+    foot: function (c) { return ln(c.foot[0] + 8, c.foot[1] - 14, c.foot[0] + 8, c.foot[1] + 14, 'eq', 4); },
+    benchS: function (x1, x2, y) { return ln(x1, y, x2, y, 'eq', 6) + ln(x1 + 4, y, x1 + 4, FLOOR, 'eq2') + ln(x2 - 4, y, x2 - 4, FLOOR, 'eq2'); },
+    box: function (x1, x2, y) { return rc(x1, y, x2 - x1, FLOOR - y, 'eq'); },
+    bar: function (x1, x2, y) { return ln(x1, y, x2, y, 'eq', 3) + ln(x1, y, x1, y + 8, 'eq2') + ln(x2, y, x2, y + 8, 'eq2'); },
+    rail: function (x) { return ln(x, 0, x, FLOOR, 'eq2'); }
+  };
+  function many() { var a = arguments; return function (c, k) { return [].map.call(a, function (f) { return typeof f === 'string' ? f : f(c, k); }).join(''); }; }
+
+  /* ---------- 동작 틀 ---------- */
+  var T = {};
+  var STAND = { h: [118, 72], f: [118, 128] };
+  function supine(t, hx) { return { hx: hx || 132, hy: t > -70 ? 96 : 94 }; }
+
+  /* 가슴 */
+  function press(t, eqp, o) {
+    var hx = 132, hy = t <= -85 ? 94 : t < -100 ? 96 : 96, a = Q(hx, hy, t, 0, -42, 166, 126, o), b = Q(hx, hy, t, 8, -16, 166, 126, o);
+    return { p: [a, b], eq: many(Eq.pad, eqp), eh: [0.2, 1], kh: [0.3, -1] };
+  }
+  T.benchPress = press(-90, Eq.plate(9)); T.benchPress.n = '바를 가슴까지 천천히 내렸다가 위로 밀어 올립니다';
+  T.inclinePress = press(-55, Eq.plate(9)); T.inclinePress.n = '벤치를 비스듬히 세우고, 바를 윗가슴까지 내렸다가 밀어 올립니다';
+  T.declinePress = press(-112, Eq.plate(9)); T.declinePress.n = '머리가 낮은 벤치에서, 바를 아랫가슴까지 내렸다가 밀어 올립니다';
+  T.dbPress = press(-90, Eq.plate(5)); T.dbPress.n = '덤벨을 가슴 옆까지 내렸다가 위로 밀어 올립니다';
+  T.dbInclinePress = press(-55, Eq.plate(5)); T.dbInclinePress.n = '벤치를 비스듬히 세우고, 덤벨을 윗가슴까지 내렸다가 밀어 올립니다';
+  T.smithBench = press(-90, many(Eq.plate(9), Eq.rail(158))); T.smithBench.n = '레일에 고정된 바를 가슴까지 내렸다가 밀어 올립니다';
+  T.fly = { p: [Q(132, 94, -90, 0, -42, 166, 126), Q(132, 94, -90, -12, -22, 166, 126)], eq: many(Eq.pad, Eq.plate(5)), eh: [0, -1], kh: [0.3, -1], n: '팔을 넓게 벌려 가슴을 늘렸다가 모아 올립니다 (옆에서 본 그림)' };
+  T.dbFlyInc = { p: [Q(130, 96, -55, 0, -42, 166, 126), Q(130, 96, -55, -12, -22, 166, 126)], eq: many(Eq.pad, Eq.plate(5)), eh: [0, -1], kh: [0.3, -1], n: '벤치를 세우고 팔을 넓게 벌렸다가 윗가슴을 모으며 올립니다' };
+  T.pullover = { p: [Q(132, 94, -90, 0, -40, 166, 126), Q(132, 94, -90, -40, 8, 166, 126)], eq: many(Eq.pad, Eq.plate(5)), eh: [0, -1], kh: [0.3, -1], n: '덤벨을 가슴 위에서 머리 뒤로 크게 넘겼다가 되돌립니다' };
+  T.machPress = { p: [Q(108, 100, -8, 42, 2, 140, 128), Q(108, 100, -8, 14, 6, 140, 128)], eq: many(Eq.pad, Eq.seat, function (c) { return ci(c.hand[0], c.hand[1], 4); }), eh: [0, 1], kh: [1, -0.4], n: '손잡이를 앞으로 밀어냈다가 천천히 되돌립니다' };
+  T.pecDeck = { p: [Q(108, 100, -8, -4, 10, 140, 128), Q(108, 100, -8, 32, 4, 140, 128)], eq: many(Eq.pad, Eq.seat, function (c) { return ci(c.hand[0], c.hand[1], 4); }), eh: [0, 1], kh: [1, -0.4], n: '팔을 벌린 자세에서 가슴 앞으로 모았다가 천천히 벌립니다' };
+  T.crossHigh = { p: [Q(118, 72, 12, -14, -8, 118, 128, { f2: [128, 128] }), Q(118, 72, 12, 26, 26, 118, 128, { f2: [128, 128] })], eq: Eq.cable(96, 4), eh: [0, 1], kh: [1, 0], n: '높은 케이블을 가슴 앞 아래로 모아 당겼다가 천천히 되돌립니다' };
+  T.crossLow = { p: [Q(118, 72, 6, 8, 30, 118, 128, { f2: [128, 128] }), Q(118, 72, 6, 28, -8, 118, 128, { f2: [128, 128] })], eq: Eq.cable(110, 126), eh: [0, 1], kh: [1, 0], n: '낮은 케이블을 가슴 높이까지 모아 올렸다가 되돌립니다' };
+  var PL_FLOOR = [62, 126];
+  T.pushup = { p: [P(117.6, 101.8, 64, 150, 126, 62, 126), P(117.3, 117.4, 81.4, 150, 126, 62, 126)], eh: [-1, -0.4], kh: [0, 1], n: '몸을 일직선으로 유지하며 가슴이 바닥 가까이 갈 때까지 내려갔다가 밀어 올립니다' };
+  T.pike = { p: [P(106, 76, 111, 143, 126, 72, 122), P(104, 84, 124, 143, 126, 72, 124)], eh: [-1, -0.4], kh: [1, -0.2], n: '엉덩이를 높이 든 자세에서 머리를 바닥 쪽으로 내렸다가 밀어 올립니다' };
+  T.dipChest = { p: [Q(94.8, 62.6, 25, 0, 40, 104, 118), Q(94.8, 84.6, 25, 0, 18, 104, 138)], eq: Eq.bar(96, 126, 70), fl: 0, eh: [-1, -0.2], kh: [0.5, 1], n: '몸을 앞으로 기울인 채 내려갔다가 가슴 힘으로 밀어 올립니다' };
+  T.dipTri = { p: [Q(110, 66, 0, 0, 40, 104, 118), Q(110, 88, 0, 0, 18, 104, 138)], eq: Eq.bar(96, 126, 70), fl: 0, eh: [-1, -0.3], kh: [0.5, 1], n: '몸을 세운 채 팔꿈치를 뒤로 굽혀 내려갔다가 삼두 힘으로 밀어 올립니다' };
+  T.benchDip = { p: [Q(89, 88, 5, 0, 38, 150, 126), Q(89, 108, 5, 0, 18, 150, 126)], eq: Eq.benchS(70, 104, 94), eh: [-1, -0.2], kh: [0, -1], n: '벤치를 뒤로 짚고 팔꿈치를 굽혀 내려갔다가 밀어 올립니다' };
+
+  /* 등 */
+  T.deadlift = { p: [Q(102, 98, 48, 0, 40, 118, 128), Q(118, 72, 0, 0, 40, 118, 128)], eq: Eq.plate(12), eh: [0, 1], kh: [1, 0], n: '바를 몸에 붙인 채 허리를 펴고 엉덩이와 무릎을 함께 펴며 일어납니다' };
+  T.rdl = { p: [Q(100, 80, 72, 0, 40, 118, 128), Q(118, 72, 0, 0, 40, 118, 128)], eq: Eq.plate(9), eh: [0, 1], kh: [1, 0], n: '무릎을 살짝만 굽히고 엉덩이를 뒤로 빼며 바를 다리 따라 내렸다가 올라옵니다' };
+  T.goodMorning = { p: [Q(98, 78, 72, -4, -2, 118, 128), Q(118, 72, 0, -4, -2, 118, 128)], eq: Eq.plateS(9, -4, -3), eh: [0.3, 1], kh: [1, 0], n: '바를 어깨에 얹고 엉덩이를 뒤로 빼며 상체를 숙였다가 일어납니다' };
+  T.rackPull = { p: [Q(104, 88, 42, 0, 40, 118, 128), Q(118, 72, 0, 0, 40, 118, 128)], eq: Eq.plate(12), eh: [0, 1], kh: [1, 0], n: '무릎 높이의 바를 엉덩이를 밀며 일어나 들어 올립니다' };
+  T.pullup = { p: [P(110, 84, 0, 112, 8, 92, 116), P(110, 64, 0, 112, 8, 92, 98)], eq: Eq.bar(84, 140, 6), fl: 0, eh: [-1, 0.5], kh: [1, 0.4], n: '철봉에 매달려 가슴을 봉 쪽으로 당겨 올렸다가 천천히 내려옵니다' };
+  T.latPull = { p: [Q(104, 104, -8, 13, -40, 138, 128), Q(104, 104, -8, 13, 0, 138, 128)], eq: many(Eq.seat, function (c) { return ln(c.hand[0], c.hand[1], c.hand[0] + 6, 4, 'cb') + ci(c.hand[0] + 6, 4, 3) + ln(c.hand[0] - 12, c.hand[1], c.hand[0] + 12, c.hand[1], 'eq', 3); }), eh: [-1, 0.6], kh: [1, -0.2], n: '바를 가슴 위쪽까지 끌어내리며 날개뼈를 모았다가 천천히 올려 보냅니다' };
+  T.seatedRow = { p: [P(80, 106, 0, 118, 80, 134, 122), P(80, 106, 0, 92, 88, 134, 122)], eq: many(Eq.seat, function (c) { return ln(c.hand[0], c.hand[1], 190, 84, 'cb') + ci(190, 84, 3) + ln(142, 100, 142, 128, 'eq', 4); }), eh: [-1, 0.4], kh: [0, -1], n: '허리를 세운 채 손잡이를 배 쪽으로 당기며 날개뼈를 모았다가 되돌립니다' };
+  T.bentRow = { p: [Q(98, 76, 68, 0, 40, 118, 128), Q(98, 76, 68, -12, 22, 118, 128)], eq: Eq.plate(9), eh: [-1, 0.2], kh: [1, 0], n: '상체를 숙인 채 바를 배꼽 쪽으로 당겼다가 천천히 내립니다' };
+  T.dbRow = { p: [Q(96, 78, 80, 0, 40, 118, 128), Q(96, 78, 80, -14, 24, 118, 128)], eq: Eq.plate(5), eh: [-1, 0.2], kh: [1, 0], n: '덤벨을 허리 쪽으로 당겨 올렸다가 천천히 내립니다' };
+  T.armPull = { p: [Q(118, 72, 8, 26, -30, 118, 128, { f2: [128, 128] }), Q(118, 72, 8, 6, 40, 118, 128, { f2: [128, 128] })], eq: Eq.cable(160, 4), eh: [0, 1], kh: [1, 0], n: '팔을 펴 둔 채 케이블을 허벅지 옆까지 큰 원으로 끌어내립니다' };
+  T.facePull = { p: [Q(118, 72, 0, 36, 2, 118, 128, { f2: [128, 128] }), Q(118, 72, 0, 8, -2, 118, 128, { f2: [128, 128] })], eq: Eq.cable(204, 36), eh: [-1, -0.6], kh: [1, 0], n: '로프를 얼굴 쪽으로 당기며 팔꿈치를 높이 뒤로 벌렸다가 되돌립니다' };
+  T.backExt = { p: [Q(100, 84, 130, 4, 8, 56, 104), Q(100, 84, 75, 4, 8, 56, 104)], eq: many(function (c) { return ln(86, 96, 116, 90, 'eq', 6) + ln(96, 94, 96, FLOOR, 'eq2') + ci(60, 106, 4); }), eh: [0, 1], kh: [-1, 0], n: '엉덩이를 패드에 걸고 상체를 숙였다가 허리와 엉덩이 힘으로 일직선까지 올립니다' };
+  T.shrug = { p: [Q(118, 72, 0, 0, 40, 118, 128), Q(118, 72, 0, 0, 40, 118, 128, { up: 7 })], eq: Eq.plate(6), eh: [0, 1], kh: [1, 0], n: '팔을 편 채 어깨를 귀 쪽으로 으쓱 올렸다가 천천히 내립니다' };
+  T.invRow = { p: [P(109.5, 118.2, 81.9, 146, 76, 54, 126), P(105, 102.9, 65.6, 146, 76, 54, 126)], eq: many(ci(146, 76, 3), ln(150, 76, 150, FLOOR, 'eq2')), eh: [-1, 0.5], kh: [0, 1], n: '낮은 봉 아래에서 몸을 일직선으로 유지하며 가슴을 봉 쪽으로 당겨 올립니다' };
+
+  /* 어깨 */
+  function ohp(seated, eqp, a0) {
+    var base = seated ? { hip: [110, 100], f: [138, 128] } : { hip: [118, 72], f: [118, 128] };
+    var A = Q(base.hip[0], base.hip[1], 0, a0 ? a0[0] : 8, a0 ? a0[1] : -4, base.f[0], base.f[1], seated ? null : { f2: [128, 128] });
+    var B = Q(base.hip[0], base.hip[1], 0, 2, -38, base.f[0], base.f[1], seated ? null : { f2: [128, 128] });
+    return { p: [A, B], eq: seated ? many(Eq.pad, Eq.seat, eqp) : eqp, eh: [0.2, 1], kh: [1, -0.3] };
+  }
+  T.ohp = ohp(false, Eq.plate(9)); T.ohp.n = '바를 어깨 앞에서 머리 위로 곧게 밀어 올렸다가 내립니다';
+  T.dbShoulder = ohp(true, Eq.plate(5)); T.dbShoulder.n = '덤벨을 어깨 옆에서 머리 위로 밀어 올렸다가 내립니다';
+  T.arnold = ohp(true, Eq.plate(5), [14, 6]); T.arnold.n = '손바닥이 얼굴을 향한 자세에서 돌리며 밀어 올렸다가 되돌립니다';
+  T.machShoulder = ohp(true, function (c) { return ci(c.hand[0], c.hand[1], 4); }); T.machShoulder.n = '손잡이를 머리 위로 밀어 올렸다가 천천히 내립니다';
+  T.smithShoulder = ohp(true, many(Eq.plate(9), Eq.rail(122))); T.smithShoulder.n = '레일에 고정된 바를 머리 위로 밀어 올렸다가 내립니다';
+  T.frontRaise = { p: [Q(118, 72, 0, 6, 38, 118, 128, { f2: [128, 128] }), Q(118, 72, 0, 40, 2, 118, 128, { f2: [128, 128] })], eq: Eq.plate(5), eh: [0, 1], kh: [1, 0], n: '팔을 편 채 덤벨을 어깨 높이까지 앞으로 들어 올렸다가 내립니다' };
+  T.upright = { p: [Q(118, 72, 0, 8, 36, 118, 128, { f2: [128, 128] }), Q(118, 72, 0, 10, 4, 118, 128, { f2: [128, 128] })], eq: Eq.plate(6), eh: [-0.4, -1], kh: [1, 0], n: '바를 몸 가까이 붙여 턱 아래까지 팔꿈치를 높이 들며 당겨 올립니다' };
+
+  /* 팔 */
+  function curl(eqp, o) { return Object.assign({ p: [Q(118, 72, 0, 4, 40, 118, 128, { f2: [128, 128] }), Q(118, 72, 0, 24, 4, 118, 128, { f2: [128, 128] })], eq: eqp, eh: [-0.3, 1], kh: [1, 0] }, o || {}); }
+  T.curlDb = curl(Eq.plate(5)); T.curlDb.n = '팔꿈치를 옆구리에 붙인 채 덤벨을 어깨 쪽으로 들어 올렸다가 천천히 내립니다';
+  T.curlBar = curl(Eq.plate(7)); T.curlBar.n = '팔꿈치를 고정하고 바를 가슴 쪽으로 들어 올렸다가 천천히 내립니다';
+  T.curlCable = curl(Eq.cable(190, 126)); T.curlCable.n = '팔꿈치를 고정하고 케이블을 어깨 쪽으로 당겼다가 천천히 되돌립니다';
+  T.curlPreacher = { p: [Q(104, 100, 15, 24, 32, 136, 128), Q(104, 100, 15, 16, -6, 136, 128)], eq: many(Eq.seat, function (c) { return ln(c.sh[0] + 8, c.sh[1] + 10, c.sh[0] + 34, c.sh[1] + 40, 'eq', 6) + ci(c.hand[0], c.hand[1], 6); }), eh: [0, 1], kh: [1, -0.4], n: '패드에 위팔을 대고 바를 들어 올렸다가 끝까지 내려 팔을 폅니다' };
+  T.curlIncline = { p: [Q(118, 92, -35, 2, 40, 140, 128), Q(118, 92, -35, 26, 8, 140, 128)], eq: many(Eq.pad, Eq.plate(5)), eh: [-0.3, 1], kh: [1, -0.3], n: '비스듬한 벤치에 기대 팔을 뒤로 늘어뜨렸다가 덤벨을 들어 올립니다' };
+  T.curlConc = { p: [Q(108, 100, 60, -10, 38, 140, 128), Q(108, 100, 60, 10, 6, 140, 128)], eq: many(Eq.seat, Eq.plate(5)), eh: [-0.3, 1], kh: [1, -0.5], n: '팔꿈치를 허벅지 안쪽에 대고 덤벨을 어깨 쪽으로 들어 올립니다' };
+  T.wristCurl = { p: [Q(100, 100, 35, 29.4, 25.5, 138, 128), Q(100, 100, 35, 29.4, 15.5, 138, 128)], eq: many(Eq.seat, Eq.plate(5)), eh: [0, 1], kh: [1, -0.5], n: '아래팔을 허벅지에 올리고 손목만 말아 올렸다가 내립니다' };
+  T.pushdown = { p: [Q(118, 72, 5, 22, 6, 118, 128, { f2: [128, 128] }), Q(118, 72, 5, 6, 40, 118, 128, { f2: [128, 128] })], eq: Eq.cable(140, 4), eh: [-0.3, 1], kh: [1, 0], n: '팔꿈치를 옆구리에 붙인 채 케이블을 아래로 눌러 팔을 폅니다' };
+  T.ohTri = { p: [Q(118, 72, 0, 0, -42, 118, 128, { f2: [128, 128] }), Q(118, 72, 0, -12, -8, 118, 128, { f2: [128, 128] })], eq: Eq.plate(5), eh: [0, -1], kh: [1, 0], n: '덤벨을 머리 뒤로 내렸다가 팔꿈치를 고정한 채 머리 위로 폅니다' };
+  T.skull = { p: [Q(132, 94, -90, 0, -40, 166, 126), Q(132, 94, -90, -24, -8, 166, 126)], eq: many(Eq.pad, Eq.plate(7)), eh: [0, -1], kh: [0.3, -1], n: '팔꿈치를 고정하고 바를 이마 쪽으로 내렸다가 팔을 펴 올립니다' };
+  T.kickback = { p: [Q(100, 78, 70, -16, 20, 118, 128), Q(100, 78, 70, -38, -4, 118, 128)], eq: Eq.plate(5), eh: [-0.5, -1], kh: [1, 0], n: '위팔을 몸통에 붙인 채 덤벨을 뒤로 쭉 펴 올렸다가 되돌립니다' };
+  T.farmer = { p: [Q(118, 72, 2, 0, 40, 100, 128, { f2: [138, 124] }), Q(118, 72, 2, 0, 40, 138, 124, { f2: [100, 128] })], eq: Eq.plate(6), eh: [0, 1], kh: [1, 0], n: '덤벨을 양손에 들고 허리를 세운 채 걷습니다' };
+
+  /* 복근 */
+  T.crunch = { p: [Q(130, 120, -90, -4, -6, 156, 128), Q(130, 120, -55, -4, -6, 156, 128)], eh: [0, 1], kh: [0, -1], n: '허리는 바닥에 두고 어깨를 말아 올렸다가 천천히 내립니다' };
+  T.situp = { p: [Q(130, 120, -90, -4, -6, 156, 128), Q(130, 120, -8, 2, -8, 156, 128)], eh: [0, 1], kh: [0, -1], n: '상체 전체를 일으켜 세웠다가 천천히 눕습니다' };
+  T.legRaise = { p: [Q(100, 120, -90, 30, 2, 154, 124), Q(100, 120, -90, 30, 2, 100, 64)], eh: [0, 1], kh: [0, -1], n: '다리를 편 채 천천히 들어 올렸다가 바닥 가까이 내립니다' };
+  T.hangLeg = { p: [P(110, 84, 0, 112, 8, 112, 138), P(110, 84, 0, 112, 8, 166, 84)], eq: Eq.bar(84, 140, 6), fl: 0, eh: [-1, 0.5], kh: [1, 0.2], n: '철봉에 매달려 반동 없이 다리를 들어 올렸다가 천천히 내립니다' };
+  T.toesBar = { p: [P(110, 84, 0, 112, 8, 112, 138), P(110, 84, 0, 112, 8, 122, 36)], eq: Eq.bar(84, 140, 6), fl: 0, eh: [-1, 0.5], kh: [1, 0.2], n: '철봉에 매달려 발끝을 봉에 닿을 때까지 들어 올렸다가 내립니다' };
+  T.plank = { p: [P(116.3, 112.6, 76, 172, 124, 62, 126), P(116.3, 113.6, 76, 172, 124, 62, 126)], hold: 1, eh: [-0.2, 1], kh: [0, 1], n: '팔꿈치로 버티며 몸을 일직선으로 유지합니다 (정지 동작, 호흡 유지)' };
+  T.mountain = { p: [P(117.6, 101.8, 64, 150, 126, 62, 126, { f2: [62, 126] }), P(117.6, 101.8, 64, 150, 126, 132, 122, { f2: [62, 126] })], eh: [-1, -0.4], kh: [0, -1], n: '플랭크 자세에서 무릎을 번갈아 가슴 쪽으로 빠르게 당깁니다' };
+  T.bicycle = { p: [Q(130, 120, -50, -4, -6, 184, 122, { f2: [150, 102] }), Q(130, 120, -50, -4, -6, 150, 102, { f2: [184, 122] })], eh: [0, 1], kh: [0, -1], n: '상체를 말아 올리며 다리를 번갈아 자전거 타듯 폅니다' };
+  T.deadbug = { p: [Q(110, 120, -90, 0, -36, 138, 92, { f2: [166, 122] }), Q(110, 120, -90, -38, 0, 166, 122, { f2: [138, 92] })], eh: [0, 1], kh: [0, -1], n: '허리를 바닥에 붙인 채 반대쪽 팔과 다리를 번갈아 펴고 접습니다' };
+  T.vup = { p: [Q(110, 120, -90, -40, -2, 166, 124), Q(110, 120, -38, 40, -6, 148, 82)], eh: [0, 1], kh: [0, -1], n: '팔과 다리를 동시에 들어 올려 V자를 만들었다가 천천히 내립니다' };
+  T.hollow = { p: [Q(110, 120, -80, -38, -10, 162, 108), Q(110, 121, -80, -38, -10, 162, 109)], hold: 1, eh: [0, 1], kh: [0, -1], n: '허리를 바닥에 붙인 채 어깨와 다리를 살짝 띄우고 버팁니다 (정지 동작)' };
+  T.cableCrunch = { p: [Q(108, 98, 5, 6, -6, 80, 126), Q(108, 98, 75, 4, -2, 80, 126)], eq: Eq.cable(116, 6), eh: [0, 1], kh: [0.5, 1], n: '무릎을 꿇고 로프를 머리 옆에 고정한 채 상체를 말아 내렸다가 올라옵니다' };
+  T.chop = { p: [Q(118, 72, -8, -4, -24, 118, 128, { f2: [128, 128] }), Q(118, 72, 28, 26, 28, 118, 128, { f2: [128, 128] })], eq: Eq.cable(70, 8), eh: [0, 1], kh: [1, 0], n: '높은 곳의 케이블을 몸통을 돌리며 대각선 아래로 쪼개듯 당깁니다' };
+
+  /* 다리 */
+  function squat(t, hx, plate, hand, extra) {
+    var o = { f2: [122, 128] };
+    return { p: [Q(118, 72, 0, hand[0], hand[1], 122, 128, o), Q(96, 100, t, hand[0], hand[1], 122, 128, o)], eq: plate, eh: [0.3, 1], kh: [1, 0] };
+  }
+  T.squat = squat(42, 0, Eq.plateS(9, -2, -3), [8, 6]); T.squat.n = '바를 어깨에 얹고 엉덩이를 뒤로 빼며 허벅지가 바닥과 수평이 될 때까지 앉았다가 일어납니다';
+  T.frontSquat = squat(20, 0, Eq.plateS(8, 12, -2), [14, -2]); T.frontSquat.n = '바를 어깨 앞에 얹고 상체를 세운 채 앉았다가 일어납니다';
+  T.goblet = squat(25, 0, function (c) { return ci(c.hand[0], c.hand[1], 6); }, [12, 10]); T.goblet.n = '덤벨을 가슴 앞에 안고 상체를 세운 채 앉았다가 일어납니다';
+  T.smithSquat = squat(42, 0, many(Eq.plateS(9, -2, -3), Eq.rail(116)), [8, 6]); T.smithSquat.n = '레일에 고정된 바를 어깨에 얹고 앉았다가 일어납니다';
+  T.hack = { p: [Q(122, 76, -20, 8, 6, 130, 128), Q(102, 100, -20, 8, 6, 130, 128)], eq: Eq.pad, eh: [0.3, 1], kh: [1, 0], n: '등을 패드에 붙인 채 무릎을 굽혀 내려갔다가 밀어 올립니다' };
+  T.legPress = { p: [Q(82, 100, -62, 18, 14, 120, 62), Q(82, 100, -62, 18, 14, 108, 78)], eq: many(Eq.pad, function (c) { var d = [c.foot[0] - c.h[0], c.foot[1] - c.h[1]], l = Math.sqrt(d[0] * d[0] + d[1] * d[1]) || 1; d = [d[0] / l, d[1] / l]; var p = [-d[1], d[0]]; return ln(c.foot[0] + d[0] * 4 - p[0] * 16, c.foot[1] + d[1] * 4 - p[1] * 16, c.foot[0] + d[0] * 4 + p[0] * 16, c.foot[1] + d[1] * 4 + p[1] * 16, 'eq', 5); }), eh: [0, 1], kh: [0.3, -1], n: '발판을 밀어 무릎이 거의 펴질 때까지 올렸다가 천천히 되돌립니다' };
+  T.legExt = { p: [Q(100, 100, -5, 8, 36, 156, 100), Q(100, 100, -5, 8, 36, 128, 126)], eq: many(Eq.pad, Eq.seat, function (c) { return ci(c.foot[0] + 3, c.foot[1] - 4, 5); }), eh: [0, 1], kh: [1, -0.5], n: '앉은 채 무릎을 펴 다리를 쭉 뻗었다가 천천히 내립니다' };
+  T.legCurlSeat = { p: [Q(100, 100, -5, 8, 36, 156, 100), Q(100, 100, -5, 8, 36, 112, 122)], eq: many(Eq.pad, Eq.seat, function (c) { return ci(c.foot[0] + 3, c.foot[1] - 4, 5); }), eh: [0, 1], kh: [1, -0.4], n: '앉은 채 발뒤꿈치를 엉덩이 쪽으로 당겼다가 천천히 펴 줍니다' };
+  T.legCurlLie = { p: [Q(112, 112, 90, 8, 8, 56, 114), Q(112, 112, 90, 8, 8, 84, 80)], eq: function () { return ln(60, 119, 168, 119, 'eq', 6) + ln(70, 119, 70, FLOOR, 'eq2') + ln(160, 119, 160, FLOOR, 'eq2'); }, eh: [0, 1], kh: [0, -1], n: '엎드려 발뒤꿈치를 엉덩이 쪽으로 당겨 올렸다가 천천히 내립니다' };
+  T.lunge = { p: [Q(118, 72, 0, 0, 40, 118, 128, { f2: [118, 128] }), Q(118, 104, 0, 0, 40, 146, 128, { f2: [88, 126] })], eq: Eq.plate(5), eh: [0, 1], kh: [1, 0.1], n: '한 발을 크게 내딛고 뒤 무릎이 바닥 가까이 갈 때까지 내려갔다가 돌아옵니다' };
+  T.bulgarian = { p: [Q(118, 76, 0, 0, 40, 140, 128, { f2: [74, 98] }), Q(118, 104, 0, 0, 40, 140, 128, { f2: [74, 98] })], eq: many(Eq.benchS(56, 86, 102), Eq.plate(5)), eh: [0, 1], kh: [1, 0.1], n: '뒷발을 벤치에 올리고 앞다리로 내려갔다가 일어납니다' };
+  T.hipThrust = { p: [Q(112, 118, -80, 32, -2, 140, 128), Q(112, 102, -86, 32, -2, 140, 128)], eq: many(Eq.benchS(56, 94, 110), Eq.plateH(9)), eh: [0, 1], kh: [1, -0.4], n: '등 윗부분을 벤치에 기대고 엉덩이를 힘 있게 끝까지 밀어 올렸다가 내립니다' };
+  T.bridge = { p: [Q(112, 122, -90, 10, 4, 138, 128), Q(108, 106, -116.6, 10, 4, 138, 128)], eh: [0, 1], kh: [1, -0.5], n: '누워서 무릎을 세운 채 엉덩이를 천천히 들어 올렸다가 내립니다' };
+  T.kickLeg = { p: [Q(122, 76, 20, 22, 22, 126, 128, { f2: [122, 128] }), Q(122, 76, 20, 22, 22, 72, 99, { f2: [122, 128] })], eq: Eq.cableF(176, 126), eh: [0, 1], kh: [-1, 0.3], n: '발목에 케이블을 걸고 다리를 뒤로 쭉 뻗어 엉덩이를 조였다가 되돌립니다' };
+  T.calf = { p: [Q(118, 72, 0, 4, 38, 118, 126, { f2: [124, 126] }), Q(118, 64, 0, 4, 38, 118, 118, { f2: [124, 118] })], eq: Eq.plateS(6, 0, -4), eh: [0, 1], kh: [1, 0], n: '발뒤꿈치를 끝까지 들어 올렸다가 천천히 내립니다' };
+  T.calfSeat = { p: [Q(100, 96, 0, 24, 30, 128, 124), Q(100, 96, 0, 24, 30, 128, 116)], eq: many(Eq.seat, function (c) { return ci(c.knee[0], c.knee[1] - 6, 6); }), eh: [0, 1], kh: [1, -0.4], n: '앉은 채 발뒤꿈치를 끝까지 들어 올렸다가 천천히 내립니다' };
+  T.stepup = { p: [Q(124, 80, 0, 0, 40, 110, 128, { f2: [150, 98] }), Q(150, 42, 0, 0, 40, 150, 98, { f2: [140, 90] })], eq: many(Eq.box(130, 176, 100), Eq.plate(5)), eh: [0, 1], kh: [1, 0], n: '박스에 한 발을 올리고 그 다리 힘으로 일어섰다가 천천히 내려옵니다' };
+  T.boxjump = { p: [Q(96, 100, 45, -20, 10, 110, 128), Q(158, 48, 0, 0, 20, 158, 100)], eq: Eq.box(132, 184, 100), eh: [-0.5, 1], kh: [1, 0], n: '무릎을 굽혔다가 힘 있게 뛰어 박스 위에 가볍게 착지합니다' };
+  T.wallSit = { p: [Q(88, 100, 0, 14, 28, 118, 128), Q(88, 101, 0, 14, 28, 118, 128)], hold: 1, eq: ln(80, 52, 80, FLOOR, 'eq', 5), eh: [0, 1], kh: [1, -0.5], n: '벽에 등을 대고 허벅지가 바닥과 수평이 되게 버팁니다 (정지 동작)' };
+
+  /* 유산소·전신 */
+  var BELT = function () { return ln(66, 133, 186, 133, 'eq', 5) + ln(186, 133, 186, 80, 'eq2') + ln(186, 80, 160, 80, 'eq2'); };
+  T.walk = { p: [Q(118, 72, 4, 10, 36, 100, 128, { f2: [138, 124] }), Q(118, 72, 4, -10, 36, 138, 124, { f2: [100, 128] })], eq: BELT, eh: [0, 1], kh: [1, 0], n: '허리를 펴고 팔을 자연스럽게 흔들며 걷습니다' };
+  T.run = { p: [Q(118, 72, 10, 16, 28, 96, 128, { f2: [140, 108] }), Q(118, 72, 10, -8, 34, 140, 108, { f2: [96, 128] })], eq: BELT, eh: [-0.5, 1], kh: [1, -0.2], n: '상체를 살짝 앞으로 기울이고 팔을 크게 흔들며 달립니다' };
+  T.runOut = Object.assign({}, T.run, { eq: null, n: '상체를 살짝 앞으로 기울이고 팔을 크게 흔들며 달립니다' });
+  T.hike = Object.assign({}, T.walk, { eq: null, rot: -9, n: '오르막에서는 보폭을 줄이고 상체를 약간 숙여 천천히 오릅니다' });
+  T.elliptical = { p: [Q(118, 72, 4, 16, 24, 96, 126, { f2: [138, 126] }), Q(118, 72, 4, 6, 30, 138, 126, { f2: [96, 126] })], eq: function () { return ln(150, 100, 150, 30, 'eq2') + ln(70, 134, 190, 134, 'eq', 5); }, eh: [0, 1], kh: [1, 0], n: '발판과 손잡이를 번갈아 밀고 당기며 타원을 그리듯 움직입니다' };
+  T.stepper = { p: [Q(118, 72, 4, 20, 20, 116, 128, { f2: [124, 108] }), Q(118, 72, 4, 20, 20, 124, 108, { f2: [116, 128] })], eq: function () { return ln(150, 100, 150, 56, 'eq', 3) + ln(150, 56, 138, 56, 'eq', 3); }, eh: [0, 1], kh: [1, -0.2], n: '발판을 번갈아 밟으며 계단을 오르듯 움직입니다' };
+  var CR = [[132, 112], [118, 124], [104, 112], [118, 100]];
+  T.cycle = { p: CR.map(function (c, i) { var d = CR[(i + 2) % 4]; return Q(100, 86, 30, 24, 6, c[0], c[1], { f2: d }); }), eq: function () { return ci(118, 112, 12, 'eq2') + ln(118, 112, 100, 90, 'eq', 3) + ln(92, 90, 108, 90, 'eq', 5) + ln(118, 112, 142, 62, 'eq', 3) + ci(60, 118, 20, 'eq2') + ci(176, 118, 20, 'eq2'); }, eh: [0, 1], kh: [1, -0.3], n: '페달을 부드럽게 원을 그리며 밟습니다' };
+  T.row = { p: [Q(116, 104, 35, 40, 10, 150, 120), Q(80, 104, -25, 31, 12, 134, 118)], eq: function (c) { return ln(50, 122, 200, 122, 'eq', 3) + ci(200, 112, 12, 'eq2') + ln(c.hand[0], c.hand[1], 196, 112, 'cb') + ln(c.h[0] - 6, c.h[1] + 8, c.h[0] + 8, c.h[1] + 8, 'eq', 5); }, eh: [-1, 0.2], kh: [1, 0], n: '다리로 먼저 밀고 → 상체를 젖히고 → 팔을 당기는 순서로 노를 젓습니다' };
+  T.rope = { p: [Q(118, 72, 0, 22, 30, 118, 126), Q(118, 64, 0, 22, 30, 118, 118)], eq: function (c, k) { var y = lerp(140, -10, k); return '<path class="cb" d="M' + f1(c.hand[0]) + ' ' + f1(c.hand[1]) + ' C' + f1(c.hand[0] - 55) + ' ' + f1(y) + ' ' + f1(c.hand[0] - 55) + ' ' + f1(y) + ' ' + f1(c.hand[0]) + ' ' + f1(c.hand[1]) + '"/>'; }, eh: [0, 1], kh: [1, 0], n: '손목으로 줄을 돌리며 가볍게 뛰어오릅니다' };
+  T.burpee = { p: [Q(118, 72, 0, 0, 40, 118, 128), Q(100, 100, 70, 6, 38, 118, 128), P(117.6, 101.8, 64, 150, 126, 62, 126), Q(100, 100, 70, 6, 38, 118, 128)], eh: [-0.5, 1], kh: [1, -0.3], n: '서기 → 웅크려 손 짚기 → 플랭크 → 다시 웅크렸다가 일어서며 뜁니다' };
+  T.swing = { p: [Q(98, 82, 62, -17.8, 24.9, 118, 128), Q(118, 72, 0, 40, 2, 118, 128)], eq: function (c) { return ci(c.hand[0], c.hand[1] + 2, 6); }, eh: [0, 1], kh: [1, 0], n: '엉덩이를 뒤로 접었다가 힘차게 펴며 케틀벨을 가슴 높이까지 휘두릅니다' };
+  T.battle = { p: [Q(110, 84, 25, 30, 26, 118, 128), Q(110, 84, 25, 30, -2, 118, 128)], eq: function (c, k) { var a = 232, b = 104, mx = (c.hand[0] + a) / 2, my = (c.hand[1] + b) / 2, s = k < .5 ? -1 : 1; return '<path class="cb" d="M' + f1(c.hand[0]) + ' ' + f1(c.hand[1]) + ' Q' + f1(mx) + ' ' + f1(my + 16 * s) + ' ' + a + ' ' + b + '"/>' + ci(a, b, 3); }, eh: [0, 1], kh: [1, 0], n: '살짝 앉은 자세에서 팔을 번갈아 위아래로 흔들어 로프에 파도를 만듭니다' };
+  T.swim = { p: [Q(110, 70, 88, 40, -8, 54, 66, { f2: [54, 78] }), Q(110, 70, 88, 10, 30, 54, 78, { f2: [54, 66] })], eq: function () { return '<path class="cb" d="M10 74 q15 -6 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0"/>'; }, fl: 0, eh: [0, 1], kh: [-1, 0], n: '팔을 번갈아 크게 저으며 발은 위아래로 가볍게 찹니다' };
+
+  /* 정면 그림 (좌우 대칭 동작) */
+  var F = {};
+  F.lateral = { f: 1, p: [{ aa: [6, 6], ll: [4, 4] }, { aa: [82, 70], ll: [4, 4] }], eq: 'db', n: '팔꿈치를 살짝 굽힌 채 덤벨을 어깨 높이까지 옆으로 들어 올렸다가 내립니다' };
+  F.lateralCable = { f: 1, solo: 1, p: [{ aa: [6, 6], ll: [4, 4] }, { aa: [82, 70], ll: [4, 4] }], eq: 'cable', n: '한 팔씩 케이블을 어깨 높이까지 옆으로 들어 올렸다가 내립니다' };
+  F.rear = { f: 1, p: [{ aa: [4, 4], ll: [4, 4], lean: .6 }, { aa: [84, 74], ll: [4, 4], lean: .6 }], eq: 'db', n: '상체를 숙이고 팔을 옆으로 벌려 날개뼈를 모았다가 내립니다' };
+  F.abd = { f: 1, p: [{ aa: [6, 6], ll: [2, 2] }, { aa: [6, 6], ll: [28, 28] }], eq: 'pad', n: '다리를 옆으로 벌렸다가 천천히 모읍니다' };
+  F.add = { f: 1, p: [{ aa: [6, 6], ll: [28, 28] }, { aa: [6, 6], ll: [2, 2] }], eq: 'pad', n: '벌린 다리를 안쪽으로 모았다가 천천히 벌립니다' };
+
+  /* ---------- 운동 이름 → 동작 틀 ---------- */
+  function map(name, part) {
+    var n = String(name || '');
+    function m(re) { return re.test(n); }
+    if (m(/사이드 플랭크|러시안 트위스트|AB 롤아웃/)) return null;
+    if (m(/케이블 레터럴/)) return 'F.lateralCable';
+    if (m(/레터럴 레이즈/)) return 'F.lateral';
+    if (m(/리어 델트|리버스 펙덱/)) return 'F.rear';
+    if (m(/어브덕션/)) return 'F.abd';
+    if (m(/어덕션/)) return 'F.add';
+    if (m(/파이크/)) return 'pike';
+    if (m(/푸시업/)) return 'pushup';
+    if (m(/딥스\(가슴\)/)) return 'dipChest';
+    if (m(/딥스\(삼두\)/)) return 'dipTri';
+    if (m(/벤치 딥스/)) return 'benchDip';
+    if (m(/풀오버/)) return 'pullover';
+    if (m(/로우 케이블 플라이/)) return 'crossLow';
+    if (m(/크로스오버/)) return 'crossHigh';
+    if (m(/펙덱 플라이/)) return 'pecDeck';
+    if (m(/인클라인 덤벨 플라이/)) return 'dbFlyInc';
+    if (m(/덤벨 플라이/)) return 'fly';
+    if (m(/체스트 프레스 머신/)) return 'machPress';
+    if (m(/스미스머신 벤치/)) return 'smithBench';
+    if (m(/랜드마인/)) return 'ohp';
+    if (m(/스컬크러셔/)) return 'skull';
+    if (m(/인클라인 덤벨 프레스/)) return 'dbInclinePress';
+    if (m(/인클라인 벤치|인클라인 프레스/)) return 'inclinePress';
+    if (m(/디클라인/)) return 'declinePress';
+    if (m(/덤벨 프레스/)) return 'dbPress';
+    if (m(/벤치프레스/)) return 'benchPress';
+    if (m(/스모 데드|데드리프트\(|랙 풀|^랙 풀/) && m(/랙 풀/)) return 'rackPull';
+    if (m(/루마니안|스티프/)) return 'rdl';
+    if (m(/데드리프트/)) return 'deadlift';
+    if (m(/굿모닝/)) return 'goodMorning';
+    if (m(/랙 풀/)) return 'rackPull';
+    if (m(/인버티드 로우/)) return 'invRow';
+    if (m(/풀업|친업/)) return 'pullup';
+    if (m(/랫풀다운/)) return 'latPull';
+    if (m(/암풀다운/)) return 'armPull';
+    if (m(/페이스풀/)) return 'facePull';
+    if (m(/백 익스텐션/)) return 'backExt';
+    if (m(/슈러그/)) return 'shrug';
+    if (m(/덤벨 로우/)) return 'dbRow';
+    if (m(/원암 케이블 로우|시티드 케이블 로우|머신 로우/)) return 'seatedRow';
+    if (m(/바벨 로우|펜들레이|티바/)) return 'bentRow';
+    if (m(/아놀드/)) return 'arnold';
+    if (m(/머신 숄더/)) return 'machShoulder';
+    if (m(/스미스머신 숄더/)) return 'smithShoulder';
+    if (m(/덤벨 숄더/)) return 'dbShoulder';
+    if (m(/오버헤드 프레스|밀리터리/)) return 'ohp';
+    if (m(/프론트 레이즈/)) return 'frontRaise';
+    if (m(/업라이트/)) return 'upright';
+    if (m(/프리처/)) return 'curlPreacher';
+    if (m(/인클라인 덤벨 컬/)) return 'curlIncline';
+    if (m(/컨센트레이션/)) return 'curlConc';
+    if (m(/리스트 컬/)) return 'wristCurl';
+    if (m(/케이블 컬/)) return 'curlCable';
+    if (m(/바벨 컬|EZ바 컬|리버스 컬/)) return 'curlBar';
+    if (m(/덤벨 컬|해머 컬/)) return 'curlDb';
+    if (m(/푸시다운/)) return 'pushdown';
+    if (m(/오버헤드 트라이셉스/)) return 'ohTri';
+    if (m(/클로즈그립 벤치/)) return 'benchPress';
+    if (m(/킥백/) && part === '팔') return 'kickback';
+    if (m(/파머스/)) return 'farmer';
+    if (m(/바이시클/)) return 'bicycle';
+    if (m(/크런치/) && m(/케이블/)) return 'cableCrunch';
+    if (m(/크런치/)) return 'crunch';
+    if (m(/싯업/)) return 'situp';
+    if (m(/행잉 레그/)) return 'hangLeg';
+    if (m(/레그 레이즈/)) return 'legRaise';
+    if (m(/토즈 투 바/)) return 'toesBar';
+    if (m(/마운틴/)) return 'mountain';
+    if (m(/플랭크/)) return 'plank';
+    if (m(/데드버그/)) return 'deadbug';
+    if (m(/V업/)) return 'vup';
+    if (m(/할로우/)) return 'hollow';
+    if (m(/우드찹/)) return 'chop';
+    if (m(/프론트 스쿼트/)) return 'frontSquat';
+    if (m(/고블릿/)) return 'goblet';
+    if (m(/스미스머신 스쿼트/)) return 'smithSquat';
+    if (m(/핵 스쿼트/)) return 'hack';
+    if (m(/불가리안/)) return 'bulgarian';
+    if (m(/스쿼트/)) return 'squat';
+    if (m(/레그 프레스/)) return 'legPress';
+    if (m(/레그 익스텐션/)) return 'legExt';
+    if (m(/시티드 레그 컬/)) return 'legCurlSeat';
+    if (m(/레그 컬/)) return 'legCurlLie';
+    if (m(/런지/)) return 'lunge';
+    if (m(/힙 쓰러스트/)) return 'hipThrust';
+    if (m(/글루트 브릿지/)) return 'bridge';
+    if (m(/킥백/)) return 'kickLeg';
+    if (m(/시티드 카프/)) return 'calfSeat';
+    if (m(/카프/)) return 'calf';
+    if (m(/스텝업/)) return 'stepup';
+    if (m(/박스 점프/)) return 'boxjump';
+    if (m(/월 싯/)) return 'wallSit';
+    if (m(/러닝머신\(걷기\)/)) return 'walk';
+    if (m(/러닝머신\(달리기\)/)) return 'run';
+    if (m(/야외 러닝/)) return 'runOut';
+    if (m(/등산/)) return 'hike';
+    if (m(/사이클|에어바이크/)) return 'cycle';
+    if (m(/일립티컬/)) return 'elliptical';
+    if (m(/천국의 계단|스텝퍼/)) return 'stepper';
+    if (m(/로잉/)) return 'row';
+    if (m(/줄넘기/)) return 'rope';
+    if (m(/버피/)) return 'burpee';
+    if (m(/케틀벨 스윙/)) return 'swing';
+    if (m(/배틀로프/)) return 'battle';
+    if (m(/수영/)) return 'swim';
+    return null;
+  }
+  function tpl(key) { if (!key) return null; return key.indexOf('F.') === 0 ? F[key.slice(2)] : T[key]; }
+
+  /* ---------- 그리기 ---------- */
+  function seg(a, b, cls, w) { return '<line class="' + cls + '" x1="' + f1(a[0]) + '" y1="' + f1(a[1]) + '" x2="' + f1(b[0]) + '" y2="' + f1(b[1]) + '"' + (w ? ' stroke-width="' + w + '"' : '') + '/>'; }
+  function side(p, t, k) {
+    var r = p.t * Math.PI / 180, u = [Math.sin(r), -Math.cos(r)];
+    var sh = [p.h[0] + LT * u[0], p.h[1] + LT * u[1] - (p.up || 0)];
+    var arm = ik(sh, p.a, UA, FA, t.eh || [-0.3, 1]);
+    var leg = ik(p.h, p.f, TH, SK, t.kh || [1, 0]);
+    var c = { h: p.h, t: p.t, sh: sh, hand: arm.e, elb: arm.j, knee: leg.j, foot: leg.e, k: k };
+    var s = '';
+    var tx = function (a) { return [a[0] + 10, Math.min(FLOOR - 2, a[1] + 10)]; };
+    if (p.f2) { var l2 = ik(p.h, p.f2, TH, SK, t.kh || [1, 0]); s += seg(p.h, l2.j, 'lm', 6) + seg(l2.j, l2.e, 'lm', 6) + seg(l2.e, tx(l2.e), 'lm', 5); c.foot2 = l2.e; }
+    s += seg(p.h, leg.j, 'bd', 7) + seg(leg.j, leg.e, 'bd', 7) + seg(leg.e, tx(leg.e), 'bd', 5);
+    var head = [sh[0] + u[0] * 13, sh[1] + u[1] * 13];
+    s += seg(p.h, sh, 'bd', 10) + '<circle class="hd" cx="' + f1(head[0]) + '" cy="' + f1(head[1]) + '" r="8"/>';
+    s += seg(sh, arm.j, 'bd', 6) + seg(arm.j, arm.e, 'bd', 6);
+    return { svg: s, c: c };
+  }
+  function front(p, t) {
+    var lean = p.lean || 0, top = 40 + lean * 14, hipy = 84;
+    var s = '', L = function (a, b, cls, w) { return seg(a, b, cls, w); };
+    var aa = p.aa, ll = p.ll, rad = function (d) { return d * Math.PI / 180; };
+    function limb(o, x, y, a1, a2, l1, l2, dir, cls, w) { var j = [x + dir * l1 * Math.sin(rad(a1)), y + l1 * Math.cos(rad(a1))], e = [j[0] + dir * l2 * Math.sin(rad(a2)), j[1] + l2 * Math.cos(rad(a2))]; return { j: j, e: e, s: L([x, y], j, cls, w) + L(j, e, cls, w) }; }
+    var legs = [], arms = [];
+    [-1, 1].forEach(function (d) { var lg = limb(0, 120 + d * 8, hipy, ll[0], ll[1], 28, 28, d, 'bd', 7); s += lg.s; legs.push(lg); s += L(lg.e, [lg.e[0] + d * 6, lg.e[1] + 2], 'bd', 5); });
+    s += L([120, hipy], [120, top], 'bd', 10) + L([104, top + 2], [136, top + 2], 'bd', 7);
+    s += '<circle class="hd" cx="120" cy="' + f1(top - 13 + lean * 6) + '" r="8"/>';
+    [-1, 1].forEach(function (d) {
+      var a1 = aa[0], a2 = aa[1]; if (t.solo && d === -1) { a1 = 6; a2 = 6; }
+      var ar = limb(0, 120 + d * 16, top + 2, a1, a2, UA + 2, FA + 2, d, 'bd', 6); s += ar.s; arms.push(ar);
+      if (t.eq === 'db' || (t.eq === 'cable' && d === 1)) s += ci(ar.e[0], ar.e[1], 5);
+      if (t.eq === 'cable' && d === 1) s += ln(ar.e[0], ar.e[1], 60, 128, 'cb');
+    });
+    if (t.eq === 'pad') [-1, 1].forEach(function (d, i) { var e = legs[i].j; s += ln(e[0] + d * 3, e[1] - 6, e[0] + d * 3, e[1] + 6, 'eq', 5); });
+    return s;
+  }
+
+  /* ---------- 모달 ---------- */
+  var cur = null;
+  function css() {
+    if (document.getElementById('wk-exd-css')) return;
+    var st = document.createElement('style'); st.id = 'wk-exd-css';
+    st.textContent = '.exd-bg{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}' +
+      '.exd{background:var(--coal,#121214);color:var(--ink,#F4F3EF);border:1px solid var(--hair2,rgba(244,243,239,.26));border-radius:16px;width:100%;max-width:420px;max-height:92vh;overflow:auto;padding:16px}' +
+      '.exd h3{font-size:16px;font-weight:700;margin-bottom:2px}.exd .sb{color:var(--mid,#9A9994);font-size:12.5px}' +
+      '.exd svg{display:block;width:100%;height:auto;margin:10px 0;background:var(--bg,#0A0A0B);border:1px solid var(--hair,rgba(244,243,239,.14));border-radius:12px}' +
+      '.exd .bd{stroke:var(--ink,#F4F3EF);stroke-linecap:round;fill:none}.exd .lm{stroke:var(--mid,#9A9994);stroke-linecap:round;fill:none}' +
+      '.exd .hd{fill:var(--bg,#0A0A0B);stroke:var(--ink,#F4F3EF);stroke-width:3}' +
+      '.exd .eq{stroke:var(--gold,#E8B04B);stroke-linecap:round;fill:none;stroke-width:2.5}.exd .eq2{stroke:var(--hair2,rgba(244,243,239,.3));stroke-linecap:round;stroke-width:2;fill:none}' +
+      '.exd .cb{stroke:var(--gold,#E8B04B);stroke-width:1.2;fill:none;opacity:.8}.exd .fl{stroke:var(--hair2,rgba(244,243,239,.3));stroke-width:2}' +
+      '.exd .row{display:flex;gap:8px;margin-top:10px}.exd .row button{flex:1;min-height:44px;border-radius:999px;border:1px solid var(--hair2,rgba(244,243,239,.26));background:var(--surf,#1A1A1E);color:var(--ink,#F4F3EF);font:inherit;font-size:14px;cursor:pointer}' +
+      '.exd .row button.pri{background:var(--gold,#E8B04B);border-color:var(--gold,#E8B04B);color:var(--goldink,#1A1306);font-weight:700}' +
+      '.exd .nt{font-size:11.5px;color:var(--mid,#9A9994);margin-top:8px;line-height:1.6}.exd .pr{display:flex;gap:6px}.exd .pr svg{margin:6px 0}' +
+      '.exw{display:inline-flex;align-items:stretch}.exw>button:first-child{border-top-right-radius:0!important;border-bottom-right-radius:0!important}' +
+      '.exw>.exi{min-width:42px;padding:0!important;border-top-left-radius:0!important;border-bottom-left-radius:0!important;border-left:0!important;font-size:12px;color:var(--gold)}' +
+      '.qn .exi{min-height:30px;min-width:30px;padding:0 8px;border-radius:999px;border:1px solid var(--hair2);background:var(--surf);color:var(--gold);font-size:11px;cursor:pointer;margin-left:6px}';
+    document.head.appendChild(st);
+  }
+  function frameSvg(tp, key, k, idx) {
+    var isF = key.indexOf('F.') === 0, body = '', c;
+    if (isF) { var a = tp.p[0], b = tp.p[1], q = { aa: mix(a.aa, b.aa, k), ll: mix(a.ll, b.ll, k), lean: mix(a.lean || 0, b.lean || 0, k) }; body = front(q, tp); }
+    else {
+      var ps = tp.p, n = ps.length, pos = idx, i0 = Math.floor(pos) % n, i1 = (i0 + 1) % n, u = pos - Math.floor(pos);
+      var A = ps[i0], B = ps[i1], p = { h: mix(A.h, B.h, u), t: mix(A.t, B.t, u), a: mix(A.a, B.a, u), f: mix(A.f, B.f, u), up: mix(A.up || 0, B.up || 0, u) };
+      if (A.f2 || B.f2) p.f2 = mix(A.f2, B.f2, u);
+      var r = side(p, tp, k); c = r.c; body = r.svg;
+      var eq = typeof tp.eq === 'function' ? tp.eq(c, k) : (tp.eq || '');
+      body = '<g>' + eq + '</g>' + body;
+    }
+    var fl = tp.fl === 0 ? '' : '<line class="fl" x1="10" y1="' + FLOOR + '" x2="230" y2="' + FLOOR + '"/>';
+    return fl + (tp.rot ? '<g transform="rotate(' + tp.rot + ' 120 130)">' + body + '</g>' : body);
+  }
+  function svgWrap(inner, small) { return '<svg viewBox="0 -16 240 166" role="img" aria-label="운동 동작 설명 그림"' + (small ? '' : '') + '>' + inner + '</svg>'; }
+  function close() {
+    if (!cur) return; cancelAnimationFrame(cur.raf); document.removeEventListener('keydown', cur.key);
+    var bg = cur.bg; cur = null; if (bg.parentNode) bg.parentNode.removeChild(bg);
+    try { if (cur === null && window.__exdFocus) window.__exdFocus.focus(); } catch (e) {}
+  }
+  function open(ex, onAdd) {
+    css(); close();
+    var key = map(ex.name, ex.part), tp = tpl(key);
+    var bg = document.createElement('div'); bg.className = 'exd-bg';
+    var meta = [ex.part, ex.sub, ex.gear].filter(Boolean).join(' · ');
+    var reduce = false; try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    var h = '<div class="exd" role="dialog" aria-modal="true" aria-label="' + ex.name.replace(/"/g, '') + ' 동작 설명"><h3></h3><div class="sb"></div>';
+    if (tp) h += '<div id="exd-stage"></div><p class="sb" id="exd-n"></p>';
+    else h += '<p class="sb" style="margin:14px 0">이 운동은 아직 동작 그림이 없습니다. 직접 추가한 운동이거나 그림 제작 대상이 아닌 운동입니다.</p>';
+    h += '<p class="nt">DATASMITH가 직접 그린 단순화한 설명 그림입니다. 실제 자세와 다를 수 있으니, 처음에는 가벼운 무게로 시작하고 정확한 자세는 전문가에게 확인받으세요.</p>';
+    h += '<div class="row"><button type="button" id="exd-x">닫기</button>' + (onAdd ? '<button type="button" class="pri" id="exd-add">' + (ex.added ? '목록에서 빼기' : '목록에 추가') + '</button>' : '') + '</div></div>';
+    bg.innerHTML = h; bg.querySelector('h3').textContent = ex.name; bg.querySelector('.sb').textContent = meta;
+    document.body.appendChild(bg);
+    window.__exdFocus = document.activeElement;
+    var st = { bg: bg, raf: 0, key: function (e) { if (e.key === 'Escape') close(); } };
+    cur = st; document.addEventListener('keydown', st.key);
+    bg.addEventListener('click', function (e) { if (e.target === bg) close(); });
+    bg.querySelector('#exd-x').onclick = close; try { bg.querySelector('#exd-x').focus(); } catch (e) {}
+    var add = bg.querySelector('#exd-add'); if (add) add.onclick = function () { close(); onAdd(); };
+    if (!tp) return;
+    bg.querySelector('#exd-n').textContent = tp.n || '';
+    var stage = bg.querySelector('#exd-stage'), n = tp.p.length;
+    if (reduce) {
+      var ks = key.indexOf('F.') === 0 ? [0, 1] : tp.p.map(function (_, i) { return i; });
+      stage.className = 'pr'; stage.innerHTML = ks.map(function (kv, i) { return svgWrap(frameSvg(tp, key, key.indexOf('F.') === 0 ? kv : (i % 2 ? 1 : 0), key.indexOf('F.') === 0 ? 0 : i)); }).join('');
+      return;
+    }
+    var t0 = 0, PER = tp.hold ? 3200 : (n > 2 ? 1500 * n : 3000);
+    function tick(ts) {
+      if (cur !== st) return; if (!t0) t0 = ts;
+      var ph = ((ts - t0) % PER) / PER, k, idx;
+      if (n > 2) { var pos = ph * n, i = Math.floor(pos), u = pos - i; idx = i + (u < .2 ? 0 : u > .8 ? 1 : ease((u - .2) / .6)); k = ((idx % n) / n); }
+      else { var q = ph < .15 ? 0 : ph < .5 ? ease((ph - .15) / .35) : ph < .65 ? 1 : 1 - ease((ph - .65) / .35); k = q; idx = q; }
+      if (n > 2 && key.indexOf('F.') !== 0) { /* 여러 장 */ }
+      stage.innerHTML = svgWrap(frameSvg(tp, key, n > 2 ? (idx % n) / n : k, n > 2 ? idx : k));
+      st.raf = requestAnimationFrame(tick);
+    }
+    st.raf = requestAnimationFrame(tick);
+  }
+  window.WK_DEMO = { open: open, close: close, has: function (name, part) { return !!tpl(map(name, part)); }, map: map, _T: T, _F: F, _frameKey: function (key, i) { var tp = tpl(key); if (!tp) return ''; var n = tp.p.length; return svgWrap(frameSvg(tp, key, n > 2 ? i / n : (i % 2), n > 2 ? i : (i % 2))); }, _n: function (key) { var tp = tpl(key); return tp ? (key.indexOf('F.') === 0 ? 2 : tp.p.length) : 0; }, _frame: function (name, part, which) { var key = map(name, part), tp = tpl(key); if (!tp) return ''; return svgWrap(frameSvg(tp, key, which ? 1 : 0, which ? 1 : 0)); } };
+})();

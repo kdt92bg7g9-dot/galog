@@ -28,7 +28,7 @@ window.DS_SERVICES = [
   { key: 'workout', svc: 'workout', name: 'DATASMITH Workout', desc: '운동 기록 · 루틴 · 커뮤니티', url: '/datasmith-workout/', prefix: '/datasmith-workout', light: '#9A3D2B', dark: '#F0A58F',
     overview: '운동을 스톱워치로 기록하고 부위별 루틴·보고서로 확인하며, 원하면 다른 이용자와 운동을 공유하는 운동 기록 서비스입니다.',
     purpose: '운동 시간·세트·무게를 쉽게 남기고 내 기록 안에서 추천과 통계를 확인하도록 돕습니다. 의학·건강 상담이 아닌 기록 도구입니다.',
-    features: ['스톱워치·안내 모드(세트·횟수·휴식 안내)로 운동 기록', '몸 그림으로 부위 선택, 종목 목록·직접 추가', '요일별 분할 루틴과 내 기록 기반 추천', '월별 보고서(운동 시간·볼륨·최고 무게)', '커뮤니티(선택): 운동 공개·좋아요, 인증 전문가 조언', '실시간 랭킹과 타이틀(오늘은 내가 1등 등), 대표 타이틀 선택', '백업 내보내기·복원'],
+    features: ['운동별 동작 설명 애니메이션(직접 제작한 도안)', '스톱워치·안내 모드(세트·횟수·휴식 안내)로 운동 기록', '몸 그림으로 부위 선택, 종목 목록·직접 추가', '요일별 분할 루틴과 내 기록 기반 추천', '월별 보고서(운동 시간·볼륨·최고 무게)', '커뮤니티(선택): 운동 공개·좋아요, 인증 전문가 조언', '실시간 랭킹과 타이틀(오늘은 내가 1등 등), 대표 타이틀 선택', '백업 내보내기·복원'],
     access: ['Free · 7일 체험', 'Plus', 'Premium', 'Elite', 'Master'], accessNote: '멤버십 등급별로 이용할 서비스를 선택합니다. Master는 모든 서비스를 이용합니다.' },
   { key: 'business', svc: 'business', logo: 'business', name: 'DATASMITH Business', desc: '매출 · 손익 · 업종별 관리', url: '/datasmith-business/', prefix: '/datasmith-business', light: '#8A5F10', dark: '#E8B04B', tierOnly: 'business',
     overview: '매출과 비용을 기록하면 원가와 손익을 자동으로 계산해 대시보드로 보여주는 사업자용 관리 서비스입니다. 업종별 템플릿에 항목을 직접 추가·수정할 수 있습니다.',
@@ -62,9 +62,9 @@ window.DS_LOGO = (function () {
   };
 })();
 (function () { try { if (!sessionStorage.getItem('ds.sv')) { sessionStorage.setItem('ds.sv', '1'); var l = localStorage.getItem('ds.last'); if (l) localStorage.setItem('ds.prev', l); localStorage.setItem('ds.last', String(Date.now())); } } catch (e) {} })();
-(function () { try { if (!window.DS_SAVEGUARD && !document.getElementById('ds-sg-js')) { var sg = document.createElement('script'); sg.id = 'ds-sg-js'; sg.src = '/datasmith-saveguard.js?v=2.56.0'; document.head.appendChild(sg); } } catch (e) {} })();
-(function () { try { if (!window.DS_THEME && !document.getElementById('ds-theme-js')) { var th = document.createElement('script'); th.id = 'ds-theme-js'; th.src = '/datasmith-theme.js?v=2.56.0'; document.head.appendChild(th); } } catch (e) {} })();
-(function () { try { if (document.getElementById('ds-intro-js')) return; var s = document.createElement('script'); s.id = 'ds-intro-js'; s.src = '/service-intro.js?v=2.56.0'; s.defer = true; document.head.appendChild(s); } catch (e) {} })();
+(function () { try { if (!window.DS_SAVEGUARD && !document.getElementById('ds-sg-js')) { var sg = document.createElement('script'); sg.id = 'ds-sg-js'; sg.src = '/datasmith-saveguard.js?v=2.57.0'; document.head.appendChild(sg); } } catch (e) {} })();
+(function () { try { if (!window.DS_THEME && !document.getElementById('ds-theme-js')) { var th = document.createElement('script'); th.id = 'ds-theme-js'; th.src = '/datasmith-theme.js?v=2.57.0'; document.head.appendChild(th); } } catch (e) {} })();
+(function () { try { if (document.getElementById('ds-intro-js')) return; var s = document.createElement('script'); s.id = 'ds-intro-js'; s.src = '/service-intro.js?v=2.57.0'; s.defer = true; document.head.appendChild(s); } catch (e) {} })();
 function __dsMountSvc() {
   var path = location.pathname;
   if (path.indexOf('/datasmith-pet') !== 0 && path.indexOf('/datasmith-cv') !== 0) return;
