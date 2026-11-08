@@ -263,6 +263,13 @@ function __liveraMountCbar() {
   var base = 'DATASMITH';
   for (var i = 0; i < LOCS.length; i++) { if (path.indexOf(LOCS[i][0]) === 0) { base = LOCS[i][1]; break; } }
   var isLogin = path.indexOf('/login.html') === 0;
+  /* v2.37.4: 공식 로고 — 서비스 안에서는 해당 서비스 로고(DATASM/TH | 서비스명), 그 외는 DATASMITH 대표 로고 */
+  var svcKey = path.indexOf('/datasmith-asset') === 0 ? 'asset' : path.indexOf('/datasmith-pet') === 0 ? 'pet' : path.indexOf('/datasmith-cv') === 0 ? 'cv' : 'datasmith';
+  var __R = { datasmith: 8.92, asset: 14.88, pet: 12.8, cv: 11.8 };
+  function __liveraLogo(k, theme, h) {
+    return '<span class="ds-logo-cb" style="display:inline-block;position:relative;overflow:hidden;vertical-align:middle;height:' + h + 'px;width:' + (h * __R[k]).toFixed(1) + 'px">'
+      + '<img src="/brand/' + k + '-' + theme + '.svg" alt="' + (k === 'datasmith' ? 'DATASMITH' : 'DATASMITH ' + k.toUpperCase().charAt(0) + k.slice(1)) + '" style="position:absolute;max-width:none;display:block;height:' + (h * 2.2).toFixed(1) + 'px;width:auto;left:' + (-h * 0.6).toFixed(1) + 'px;top:' + (-h * 0.6).toFixed(1) + 'px"></span>';
+  }
   var bar = document.createElement('div');
   bar.id = 'livera-cbar';
   bar.setAttribute('role', 'navigation');
@@ -270,7 +277,7 @@ function __liveraMountCbar() {
     (window.LIVERA_NAV_DRAWER
       ? '<button type="button" class="cb-ic cb-menu" id="cb-menu" aria-label="메뉴 열기"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button>'
       : '')
-    + '<a class="cb-brand" href="/">DATASMITH</a>'
+    + '<a class="cb-brand" href="/" aria-label="DATASMITH 홈">' + __liveraLogo(svcKey, 'on-dark', 14) + '</a>'
     + '<span class="cb-loc" id="cb-loc"></span>'
     + '<span class="cb-sp"></span>'
     + '<a class="cb-ic" href="/?panel=notif" id="cb-bell" aria-label="알림 센터로 이동"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="cb-unread" id="cb-unread" hidden></span></a>'
@@ -304,7 +311,12 @@ function __liveraMountCbar() {
   if (menuBtn) menuBtn.addEventListener('click', function () { document.dispatchEvent(new CustomEvent('livera:drawer-toggle')); });
 
   var locEl = bar.querySelector('#cb-loc');
-  function setLoc(t) { if (locEl && t) locEl.textContent = t; }
+  function setLoc(t) {
+    if (!locEl || !t) return;
+    /* 서비스 안에서는 로고가 서비스명을 이미 보여 주므로 위치 표시는 「— 하위 메뉴」 부분만 씁니다. */
+    if (svcKey !== 'datasmith' && t.indexOf(base) === 0) t = t.slice(base.length).replace(/^\s*—\s*/, '');
+    locEl.textContent = t;
+  }
   setLoc(base);
   window.LIVERA_NAV = {
     setLoc: function (t) { setLoc(base + (t ? ' — ' + t : '')); },

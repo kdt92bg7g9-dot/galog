@@ -1,0 +1,4 @@
+/* DATASMITH 공식 로고 표시 규칙 — 로고 파일은 원본 그대로 쓰고, 파일 안의 여백만 CSS로 잘라 보여줍니다. */
+.ds-logo{--h:16px;--r:8.92;display:inline-block;position:relative;overflow:hidden;vertical-align:middle;flex:none;height:var(--h);width:calc(var(--h)*var(--r))}
+.ds-logo img{position:absolute;max-width:none;height:calc(var(--h)*2.2);width:auto;left:calc(var(--h)*-.6);top:calc(var(--h)*-.6);display:block}
+.ds-logo.k-asset{--r:14.88}.ds-logo.k-pet{--r:12.8}.ds-logo.k-cv{--r:11.8}

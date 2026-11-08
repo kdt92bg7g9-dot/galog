@@ -25,13 +25,16 @@
 
 # >>> AUTO-CACHE (scripts/stamp-assets.js — 직접 수정하지 마세요)
 
-/apple-touch-icon.png
+/brand/brand.css
+  Cache-Control: public, max-age=31536000, immutable
+
+/brand/cv-on-dark.svg
   Cache-Control: public, max-age=2592000
 
-/datasmith-cv/assets/img/apple-touch-icon.png
+/brand/cv-on-light.svg
   Cache-Control: public, max-age=2592000
 
-/datasmith-cv/assets/img/favicon-32.png
+/brand/datasmith-on-dark.svg
   Cache-Control: public, max-age=2592000
 
 /datasmith-cv/assets/img/favicon.svg
@@ -64,12 +67,6 @@
 /datasmith-pet/assets/css/unify.css
   Cache-Control: public, max-age=31536000, immutable
 
-/datasmith-pet/assets/img/apple-touch-icon.png
-  Cache-Control: public, max-age=2592000
-
-/datasmith-pet/assets/img/favicon-32.png
-  Cache-Control: public, max-age=2592000
-
 /datasmith-pet/assets/img/favicon.svg
   Cache-Control: public, max-age=2592000
 
@@ -80,6 +77,9 @@
   Cache-Control: public, max-age=31536000, immutable
 
 /datasmith-pet/js/auth.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/datasmith-pet/js/behavior.js
   Cache-Control: public, max-age=31536000, immutable
 
 /datasmith-pet/js/bulk.js
@@ -103,6 +103,18 @@
 /datasmith-pet/js/vendor/exceljs.min.js
   Cache-Control: public, max-age=31536000, immutable
 
+/datasmith-pet/js/walkfriends.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/datasmith-pet/js/walkgps.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/datasmith-pet/js/walkmulti.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/datasmith-pet/js/walkparty.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /datasmith-premium.css
   Cache-Control: public, max-age=31536000, immutable
 
@@ -118,9 +130,6 @@
 /datasmith.css
   Cache-Control: public, max-age=31536000, immutable
 
-/favicon-32.png
-  Cache-Control: public, max-age=2592000
-
 /favicon.ico
   Cache-Control: public, max-age=2592000
 
@@ -130,10 +139,61 @@
 /install-prompt.js
   Cache-Control: public, max-age=31536000, immutable
 
+/livera-os.css
+  Cache-Control: public, max-age=31536000, immutable
+
+/livera-os.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/livera-version.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/livera.css
+  Cache-Control: public, max-age=31536000, immutable
+
 /md-lite.js
   Cache-Control: public, max-age=31536000, immutable
 
 /membership-ui.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/moapet/assets/css/livera-unify.css
+  Cache-Control: public, max-age=31536000, immutable
+
+/moapet/assets/css/styles.css
+  Cache-Control: public, max-age=31536000, immutable
+
+/moapet/assets/img/favicon.svg
+  Cache-Control: public, max-age=2592000
+
+/moapet/js/aftercare.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/moapet/js/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/moapet/js/auth.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/moapet/js/bulk.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/moapet/js/cloud.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/moapet/js/engine.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/moapet/js/health.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/moapet/js/intake.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/moapet/js/notify.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/moapet/js/vendor/exceljs.min.js
   Cache-Control: public, max-age=31536000, immutable
 
 /os-drawer.js
@@ -143,6 +203,48 @@
   Cache-Control: public, max-age=31536000, immutable
 
 /os-notify-prefs.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/resume/assets/img/favicon.svg
+  Cache-Control: public, max-age=2592000
+
+/unified-github/moapet/assets/css/livera-unify.css
+  Cache-Control: public, max-age=31536000, immutable
+
+/unified-github/moapet/assets/css/styles.css
+  Cache-Control: public, max-age=31536000, immutable
+
+/unified-github/moapet/assets/img/favicon.svg
+  Cache-Control: public, max-age=2592000
+
+/unified-github/moapet/js/aftercare.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/unified-github/moapet/js/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/unified-github/moapet/js/auth.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/unified-github/moapet/js/bulk.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/unified-github/moapet/js/cloud.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/unified-github/moapet/js/engine.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/unified-github/moapet/js/health.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/unified-github/moapet/js/intake.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/unified-github/moapet/js/notify.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/unified-github/moapet/js/vendor/exceljs.min.js
   Cache-Control: public, max-age=31536000, immutable
 
 /datasmith-asset/tesseract/*

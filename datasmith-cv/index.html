@@ -93,6 +93,11 @@ textarea{resize:vertical;min-height:96px;line-height:1.7}
   background:radial-gradient(120% 90% at 8% 0%, #FAFBF7 0%, rgba(250,251,247,0) 62%), var(--paper);
 }
 .brand{display:inline-flex;align-items:center;gap:11px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink);font-weight:600;text-decoration:none}
+.cvlg{--h:16px;display:block;position:relative;overflow:hidden;height:var(--h);width:calc(var(--h)*11.8)}
+.cvlg img{position:absolute;max-width:none;height:calc(var(--h)*2.2);width:auto;left:calc(var(--h)*-.6);top:calc(var(--h)*-.6);display:block}
+.cvlg.lg-d{display:none}
+.gate__aside .cvlg.lg-l{display:none}.gate__aside .cvlg.lg-d{display:block}
+.brand small{margin-top:6px}
 .brand__mark{
   width:24px;height:24px;border:1px solid var(--ink);display:grid;place-items:center;
   font-family:var(--serif);font-size:12px;font-weight:500;line-height:1;flex:none;
@@ -1324,11 +1329,11 @@ textarea.input,.input--area{
 }
 </style>
 <!-- livera-fav -->
-<link rel="icon" href="/datasmith-cv/assets/img/favicon.svg?v=c62fe2d9d6" type="image/svg+xml">
-<link rel="icon" href="/favicon.ico?v=b0460ff68a" sizes="48x48">
-<link rel="icon" type="image/png" sizes="32x32" href="/datasmith-cv/assets/img/favicon-32.png?v=a16990c027">
-<link rel="icon" type="image/png" sizes="192x192" href="/datasmith-cv/assets/img/icon-192.png?v=015c4eac95">
-<link rel="apple-touch-icon" href="/datasmith-cv/assets/img/apple-touch-icon.png?v=837c299488">
+<link rel="icon" href="/datasmith-cv/assets/img/favicon.svg?v=267ed67ae7" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico?v=d77c4c86d2" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/datasmith-cv/assets/img/favicon-32.png?v=7319649dc7">
+<link rel="icon" type="image/png" sizes="192x192" href="/datasmith-cv/assets/img/icon-192.png?v=260a8f48cf">
+<link rel="apple-touch-icon" href="/datasmith-cv/assets/img/apple-touch-icon.png?v=8eb200d523">
 <link rel="manifest" href="/datasmith-cv/assets/manifest.webmanifest?v=2.34.5">
 <meta name="theme-color" content="#0A0A0B">
 <meta name="application-name" content="DATASMITH CV">
@@ -1984,7 +1989,8 @@ function __render(){
   document.title = 'DATASMITH';
 }
 
-const BRAND = (sub) => '<a class="brand" href="#" data-act="home"><span>' + APP_NAME + (sub === false ? "" : "<small>이력서 · 포트폴리오</small>") + "</span></a>";
+const CVLOGO = '<span class="cvlg lg-l"><img src="/brand/cv-on-light.svg?v=17b3d66737" alt="DATASMITH CV"></span><span class="cvlg lg-d"><img src="/brand/cv-on-dark.svg?v=e055499907" alt="DATASMITH CV"></span>';
+const BRAND = (sub) => '<a class="brand" href="#" data-act="home" aria-label="' + APP_NAME + '"><span>' + CVLOGO + (sub === false ? "" : "<small>이력서 · 포트폴리오</small>") + "</span></a>";
 
 /* ---------- 1. 설정 필요 ---------- */
 function viewSetup() {
@@ -2620,7 +2626,7 @@ function viewDoc() {
       '<span class="eyebrow" style="font-size:9px">' + (adminMode ? "미리보기" : "열람 중") + "</span></div>" +
       '<nav class="mobilebar__nav">' + nav + "</nav></div>" +
     '<aside class="rail"><div>' +
-      '<div class="brand"><span>' + APP_NAME + '<small>Private Document</small></span></div>' +
+      '<div class="brand"><span><span class="cvlg lg-l"><img src="/brand/cv-on-light.svg?v=17b3d66737" alt="' + APP_NAME + '"></span><small>Private Document</small></span></div>' +
       '<div class="rail__id"><p class="rail__name">' + esc(p.full_name || "이름") + '</p><p class="rail__role">' + esc(p.role || "") + "</p></div>" +
       '<nav class="rail__nav">' + nav + "</nav></div>" +
       '<div class="rail__foot">' +
