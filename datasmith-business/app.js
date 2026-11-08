@@ -130,7 +130,7 @@
   function head() {
     var opts = S.profiles.map(function (p) { return '<option value="' + p.id + '"' + (p.id === S.pid ? ' selected' : '') + '>' + esc(p.name) + (p.user_id !== S.uid ? ' (공유)' : '') + '</option>'; }).join('');
     return '<div class="head"><div class="grow"><select class="sel" id="psel" aria-label="사업장 선택">' + opts + '</select></div>' + (S.canOwn === false ? '' : '<button class="btn" data-act="newp">+ 사업장</button>') + '</div>' +
-      '<div class="tabs" role="tablist">' + [['dash', '대시보드'], ['entry', '입력'], ['hub', '관리'], ['rep', '리포트'], ['set', '설정']].filter(function (t) { return t[0] === 'hub' || t[0] === 'set' || tabOk(t[0]); }).map(function (t) { return '<button role="tab" aria-selected="' + (S.tab === t[0] || (t[0] === 'hub' && !!SUBS[S.tab])) + '" data-act="tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="tabs" role="tablist">' + [['dash', '대시보드'], ['entry', '입력'], ['hub', '관리'], ['rep', '보고서'], ['set', '설정']].filter(function (t) { return t[0] === 'hub' || t[0] === 'set' || tabOk(t[0]); }).map(function (t) { return '<button role="tab" aria-selected="' + (S.tab === t[0] || (t[0] === 'hub' && !!SUBS[S.tab])) + '" data-act="tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
       (SUBS[S.tab] ? '<div class="crumb"><button class="btn sm" data-act="tab" data-v="hub">‹ 관리</button><b>' + SUBS[S.tab] + '</b></div>' : '');
   }
   function tabOk(t) { if (t === 'dash') return canV('report') || canV('entry'); if (t === 'entry') return canV('entry'); if (t === 'rep') return canV('report'); if (t === 'inv' || t === 'fix' || t === 'asset' || t === 'tax' || t === 'ar' || t === 'goal') return canV(t); if (t === 'cats') return canV('cats') || canV('entry'); if (t === 'members') return isMaster(); return true; }
@@ -327,7 +327,7 @@
     draw(head() + sg + sec('revenue') + sec('cogs') + sec('expense') + '<p class="note">보관한 항목은 입력 목록에서 숨겨지지만 기존 기록과 손익 계산은 그대로 유지됩니다. 기록이 있는 항목은 삭제할 수 없고 보관만 할 수 있어요.</p>');
   }
 
-  /* ---------- 리포트 (월간·연간) : 화면 · 인쇄/PDF · CSV · 요약 복사 ---------- */
+  /* ---------- 보고서 (월간·연간) : 화면 · 인쇄/PDF · CSV · 요약 복사 ---------- */
   var WD = ['일', '월', '화', '수', '목', '금', '토'];
   function fetchEntries(from, to) {
     var all = [];
@@ -366,14 +366,14 @@
   }
   function chg(a, b) { return b > 0 ? ((a - b) / b * 100 >= 0 ? '+' : '') + ((a - b) / b * 100).toFixed(1) + '%' : '-'; }
   function repSummaryText(d, name) {
-    var t = d.t, L = [name + ' ' + d.rg.label + ' 리포트', '매출 ' + won(t.R) + (d.hasPv ? ' (' + (d.rg.mode === 'm' ? '전월' : '전년') + ' 대비 ' + chg(t.R, d.pv.R) + ')' : ''), '원가 ' + won(t.C) + ' (원가율 ' + pct(t.C, t.R) + ')', '운영비 ' + won(t.F + t.V) + ' (고정 ' + kfmt(t.F) + ' · 변동 ' + kfmt(t.V) + ')', '영업이익 ' + sgn(t.OP) + ' (이익률 ' + pct(t.OP, t.R) + ')'];
+    var t = d.t, L = [name + ' ' + d.rg.label + ' 보고서', '매출 ' + won(t.R) + (d.hasPv ? ' (' + (d.rg.mode === 'm' ? '전월' : '전년') + ' 대비 ' + chg(t.R, d.pv.R) + ')' : ''), '원가 ' + won(t.C) + ' (원가율 ' + pct(t.C, t.R) + ')', '운영비 ' + won(t.F + t.V) + ' (고정 ' + kfmt(t.F) + ' · 변동 ' + kfmt(t.V) + ')', '영업이익 ' + sgn(t.OP) + ' (이익률 ' + pct(t.OP, t.R) + ')'];
     if (d.rg.mode === 'm' && t.bep) L.push('손익분기 매출 ' + won(t.bep) + (t.R >= t.bep ? ' 달성' : ' 미달'));
     return L.join('\n') + '\n- DATASMITH Business';
   }
   function paperHtml(d, rows, iv) {
     var t = d.t, rg = d.rg, name = curP().name, m = rg.mode === 'm', cmpL = m ? '전월' : '전년 동기';
     var kpi = function (l, v, s, cls) { return '<div class="kpi"><div class="l">' + l + '</div><div class="v num ' + (cls || '') + '">' + v + '</div><div class="s">' + (s || '&nbsp;') + '</div></div>'; };
-    var h = '<div class="paper" id="paper"><div class="rp-head"><div><p class="rp-tag">DATASMITH BUSINESS</p><h1>' + (m ? '월간' : '연간') + ' 경영 리포트</h1><p class="rp-sub">' + esc(name) + ' · ' + rg.label + '</p></div><div class="rp-date">작성일 ' + today() + '</div></div>';
+    var h = '<div class="paper" id="paper"><div class="rp-head"><div><p class="rp-tag">DATASMITH BUSINESS</p><h1>' + (m ? '월간' : '연간') + ' 경영 보고서</h1><p class="rp-sub">' + esc(name) + ' · ' + rg.label + '</p></div><div class="rp-date">작성일 ' + today() + '</div></div>';
     // 한 줄 요약
     var head = t.R > 0 ? rg.label + ' 매출은 ' + won(t.R) + '이고 영업이익은 ' + sgn(t.OP) + '(이익률 ' + pct(t.OP, t.R) + ')입니다.' + (d.hasPv && d.pv.R > 0 ? ' ' + cmpL + ' 대비 매출 ' + chg(t.R, d.pv.R) + '.' : '') : rg.label + '에는 매출 기록이 없습니다.';
     h += '<p class="rp-lead">' + esc(head) + '</p>';
@@ -429,7 +429,7 @@
   }
   function viewRep() {
     var rg = repRange();
-    draw(head() + repBar(rg) + '<div class="skel">리포트를 만드는 중…</div>');
+    draw(head() + repBar(rg) + '<div class="skel">보고서를 만드는 중…</div>');
     var sFrom = rg.mode === 'm' ? mFirst(addM(S.month, -5)) : (+S.month.slice(0, 4) - 1) + '-01-01';
     Promise.all([S.sb.rpc('biz_monthly_summary', { p_profile: S.pid, p_from: sFrom, p_to: rg.to }).then(function (r) { if (r.error) throw r.error; return r.data || []; }), fetchEntries(rg.from, rg.to), rg.mode === 'm' ? loadInv() : Promise.resolve(), loadAssets().catch(function () { return []; })]).then(function (rs) {
       S.repAssets = rs[3];
@@ -536,7 +536,7 @@
         '<p class="sub" id="a-prev" style="margin-top:10px">금액을 입력하면 월 감가상각비가 계산됩니다.</p>' +
         '<button class="btn pri" data-act="assetadd" style="width:100%;min-height:50px;margin-top:10px;font-size:15px">자산 등록</button></div>';
       h += '<div class="card"><h2>계산 방식</h2><p class="sub">정액법 · 월할 계산: 월 상각액 = (취득가액 − 잔존가액) ÷ (내용연수 × 12). 취득한 달부터 계산하고, 처분하면 처분한 달까지만 반영하며, 내용연수가 끝나면 장부가액은 잔존가액에서 멈춥니다. 내용연수는 많이 쓰는 값(5년)을 기본으로 넣었고, 세법상 기준내용연수는 업종·자산별로 다르며 ±25% 범위에서 선택할 수 있으니 세무사에게 확인하세요.</p>' + srcBox('dep') + '</div>' +
-        '<p class="note">감가상각비는 현금이 나가지 않는 비용이라 손익 리포트에는 「참고」 항목으로 따로 표시합니다. 개당 금액이 작은 비품은 세법상 즉시 비용 처리가 가능한 경우가 있어 세무사 확인을 권장합니다.</p>';
+        '<p class="note">감가상각비는 현금이 나가지 않는 비용이라 손익 보고서에는 「참고」 항목으로 따로 표시합니다. 개당 금액이 작은 비품은 세법상 즉시 비용 처리가 가능한 경우가 있어 세무사 확인을 권장합니다.</p>';
       draw(h);
     }).catch(fail);
   }
@@ -701,7 +701,7 @@
   }
 
   /* ================= 멤버 공유 · 권한 (마스터 = 사업장을 만든 사람) ================= */
-  var MODS = [['report', '대시보드·리포트'], ['entry', '매출·비용 입력'], ['inv', '재고'], ['fix', '고정비'], ['asset', '자산·감가상각'], ['tax', '세금 계산'], ['ar', '거래처·미수/미지급'], ['goal', '월 목표'], ['cats', '항목 관리']];
+  var MODS = [['report', '대시보드·보고서'], ['entry', '매출·비용 입력'], ['inv', '재고'], ['fix', '고정비'], ['asset', '자산·감가상각'], ['tax', '세금 계산'], ['ar', '거래처·미수/미지급'], ['goal', '월 목표'], ['cats', '항목 관리']];
   var LV_KO = { none: '없음', view: '보기', edit: '편집' };
   var PRESETS = { all: ['전체 편집', { report: 'edit', entry: 'edit', inv: 'edit', fix: 'edit', asset: 'edit', tax: 'edit', ar: 'edit', goal: 'edit', cats: 'edit' }], work: ['입력 담당', { entry: 'edit', inv: 'edit' }], read: ['보기 전용', { report: 'view', entry: 'view', inv: 'view', fix: 'view', asset: 'view', ar: 'view', goal: 'view' }] };
   function isMaster() { var p = curP(); return !p || p.user_id === S.uid; }
@@ -821,7 +821,7 @@
   var ACT = {
     retry: function () { init(); },
     rp: function (b) { S.rp = b.dataset.v; render(); },
-    rpprint: function () { var o = document.title; document.title = 'Business 리포트 ' + (S.rep ? S.rep.d.rg.label : ''); window.print(); setTimeout(function () { document.title = o; }, 1500); },
+    rpprint: function () { var o = document.title; document.title = 'Business 보고서 ' + (S.rep ? S.rep.d.rg.label : ''); window.print(); setTimeout(function () { document.title = o; }, 1500); },
     rpcsv: function () { repCsv(); },
     rpcopy: function () {
       if (!S.rep) return; var tx = repSummaryText(S.rep.d, curP().name);

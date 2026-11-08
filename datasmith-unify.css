@@ -99,7 +99,7 @@ html[data-ds-service="cv"] main.main,html[data-ds-service="asset"] main{max-widt
 html[data-ds-service="pet"] .wrap,html[data-ds-service="cv"] main.main,html[data-ds-service="asset"] main{padding-left:16px!important;padding-right:16px!important}
 html[data-ds-service] .ds-tabs,html[data-ds-service] .ds-crumb,html[data-ds-service] .ds-hub{max-width:848px;width:calc(100% - 32px);margin-left:auto;margin-right:auto}
 html[data-ds-service="cv"] main.main>.ds-tabs,html[data-ds-service="cv"] main.main>.ds-crumb,html[data-ds-service="cv"] main.main>.ds-hub{width:auto;max-width:none}
-html[data-ds-service] .ds-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:4px;background:var(--u-surf);border:1px solid var(--u-hair);border-radius:var(--u-rc);margin-top:16px;margin-bottom:14px}
+html[data-ds-service] .ds-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;padding:4px;background:var(--u-surf);border:1px solid var(--u-hair);border-radius:var(--u-rc);margin-top:16px;margin-bottom:14px}
 html[data-ds-service] .ds-tabs button{min-height:42px;padding:0 1px;border:0;background:none;border-radius:10px;color:var(--u-mid);font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap}
 html[data-ds-service] .ds-tabs button[aria-selected=true]{background:var(--u-acc);color:var(--u-on);font-weight:700}
 html[data-ds-service] .ds-tabs button:focus-visible{outline:2px solid var(--u-acc);outline-offset:2px}
