@@ -1,3 +1,9 @@
+## v2.54.1 — Business·Workout 공식 로고 적용 (2026-11-08)
+
+- [SQL 없음] DB·권한·주소 변경 없음
+- Business: 임시 PNG 로고를 공식 SVG 로고(어두운·밝은 배경)로 교체. Workout: 공식 SVG 로고 신규 적용. 상단바·서비스 소개 박스·로그인 둘러보기에 표시
+- 정책 문서(약관·개인정보): 로고 외 변경 없어 수정 불필요
+
 ## v2.54.0 — Workout 커뮤니티·전문가 인증 · 홈 연결 · 시간대 설정 · 알림 설정 개선 (2026-11-08)
 
 - [SQL 선택] sql/1018-workout-community.sql (커뮤니티·전문가 인증에 필요 · 롤백 sql/1018-workout-community-rollback.sql). 1017 적용 후 실행. 기존 데이터 변경 없음(wk_sessions 에 공개 여부 열 1개 추가)
