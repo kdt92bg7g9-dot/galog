@@ -755,7 +755,7 @@
     draw(head() + '<div class="card"><h2>사업장 이름</h2><div class="fld" style="margin-top:10px"><input class="in" id="sn" maxlength="60" value="' + esc(p.name) + '" aria-label="사업장 이름"></div><button class="btn" data-act="rename">이름 저장</button></div>' +
             '<div class="card"><h2>백업 · 복원</h2><p class="sub">Business의 모든 사업장·항목·기록을 JSON 파일 하나로 내려받거나 복원합니다. 복원하면 현재 Business 데이터가 백업 시점의 내용으로 교체됩니다. 계정 화면의 통합 백업에도 함께 포함됩니다.</p>' +
       '<div class="row"><button class="btn" data-act="bexp">백업 JSON 다운로드</button><label class="btn" for="bimp" style="display:inline-flex;align-items:center">백업 JSON 업로드 (복원)</label><input type="file" id="bimp" accept="application/json,.json" style="display:none"></div><p class="msg" id="bmsg"></p></div>' +
-      '<div class="card" id="mig"><h2>기존 자료 옮기기 (AI 도움)</h2><p class="sub">엑셀·장부 같은 기존(레거시) 자료를 AI에게 정리시켜 한 번에 옮겨 오세요. ① 아래 명령어를 복사해 AI 서비스(ChatGPT·Claude 등)에 내 자료와 함께 붙여 넣기 → ② AI가 준 JSON을 아래 칸에 붙여 넣기 → ③ 검사 결과를 확인하고 옮기기. DATASMITH는 내 자료를 AI로 보내지 않으며, AI에 넣는 자료는 내가 직접 고릅니다.</p>' +
+      '<div class="card" id="mig"><h2>기존 자료 옮기기 (AI 도움)</h2><p class="sub">엑셀·장부 같은 기존(레거시) 자료(매출·비용 기록, 재고·입출고, 고정비, 거래처·미수미지급)를 AI에게 정리시켜 한 번에 옮겨 오세요. ① 아래 명령어를 복사해 AI 서비스(ChatGPT·Claude 등)에 내 자료와 함께 붙여 넣기 → ② AI가 준 JSON을 아래 칸에 붙여 넣기 → ③ 검사 결과를 확인하고 옮기기. DATASMITH는 내 자료를 AI로 보내지 않으며, AI에 넣는 자료는 내가 직접 고릅니다.</p>' +
       '<div class="row" style="margin-top:12px"><button class="btn" data-act="migcopy">1. AI 명령어 복사</button></div>' +
       '<div class="fld" style="margin-top:12px"><label for="mig-in">2. AI가 준 JSON 붙여 넣기</label><textarea class="in" id="mig-in" rows="6" placeholder="{&quot;schema&quot;:&quot;datasmith-business-migrate-v1&quot;, ...}" spellcheck="false" style="font-size:13px"></textarea></div>' +
       '<div class="row"><button class="btn" data-act="migcheck">3. 검사하기</button></div><div id="mig-out"></div>' +
@@ -791,38 +791,75 @@
   function migShowPrompt(t) {
     sheet('<h2>AI 명령어</h2><p>복사가 막혀 있어요. 아래 내용을 길게 눌러 전체 선택 후 복사해 주세요.</p><div class="fld"><textarea class="in" rows="12" readonly style="font-size:12.5px">' + esc(t) + '</textarea></div><div class="row"><button class="btn pri" data-m="cancel">닫기</button></div>');
   }
-  /* 옮기기: ① 없는 항목 만들기 ② 같은 기록 건너뛰기 ③ 200건씩 저장(ID 기억 → 되돌리기) */
+  function migLists() {
+    var q = function (t) { return S.sb.from(t).select('id,name,archived').eq('profile_id', S.pid).then(function (x) { if (x.error) throw x.error; return x.data || []; }); };
+    return Promise.all([q('biz_items'), q('biz_partners')]).then(function (a) { return { items: a[0], partners: a[1] }; });
+  }
+  /* 옮기기: ① 없는 항목 만들기 ② 같은 기록 건너뛰기 ③ 묶음별로 저장(ID 기억 → 되돌리기) */
   function migRun(r) {
-    var base = { user_id: S.own(), profile_id: S.pid }, mx = S.cats.reduce(function (a, c) { return Math.max(a, c.sort); }, 0), ids = [], done = 0, skip = 0;
-    var mk = r.newCats.map(function (c, i) { return { user_id: base.user_id, profile_id: base.profile_id, kind: c.kind, name: c.name, behavior: 'variable', sort: mx + 1 + i }; });
-    var p = mk.length ? S.sb.from('biz_categories').insert(mk).then(function (x) { if (x.error) throw x.error; return loadCats(); }) : Promise.resolve();
-    return p.then(function () {
-      var map = {}; S.cats.forEach(function (c) { var k = c.kind + '|' + c.name; if (!map[k] || map[k].archived) map[k] = c; });
-      var have = {}, all = [];
-      function page(from) {
-        return S.sb.from('biz_entries').select('category_id,entry_date,amount,memo').eq('profile_id', S.pid).gte('entry_date', r.from).lte('entry_date', r.to).order('entry_date').range(from, from + 999).then(function (x) {
-          if (x.error) throw x.error; (x.data || []).forEach(function (e) { have[e.entry_date + '|' + e.category_id + '|' + Math.round(+e.amount) + '|' + (e.memo || '')] = (have[e.entry_date + '|' + e.category_id + '|' + Math.round(+e.amount) + '|' + (e.memo || '')] || 0) + 1; });
-          if ((x.data || []).length === 1000) return page(from + 1000);
+    var U = S.own(), P = S.pid, mx = S.cats.reduce(function (a, c) { return Math.max(a, c.sort); }, 0), made = { entries: [], items: [], stock: [], fixed: [], partners: [], bills: [] }, done = 0, skip = 0;
+    function ins(table, rows, bag) {
+      var chunks = []; for (var i = 0; i < rows.length; i += 200) chunks.push(rows.slice(i, i + 200));
+      return chunks.reduce(function (pr, ch) { return pr.then(function () { return S.sb.from(table).insert(ch).select('id').then(function (x) { if (x.error) throw x.error; (x.data || []).forEach(function (d) { bag.push(d.id); }); done += ch.length; }); }); }, Promise.resolve());
+    }
+    function all(table, cols, f) {
+      var out = []; return (function page(from) { var q = S.sb.from(table).select(cols).eq('profile_id', P); if (f) q = f(q); return q.range(from, from + 999).then(function (x) { if (x.error) throw x.error; out = out.concat(x.data || []); if ((x.data || []).length === 1000) return page(from + 1000); return out; }); })(0);
+    }
+    var mk = r.newCats.map(function (c, i) { return { user_id: U, profile_id: P, kind: c.kind, name: c.name, behavior: c.fixed ? 'fixed' : 'variable', sort: mx + 1 + i }; });
+    var cmap = {}, imap = {}, pmap = {};
+    return (mk.length ? S.sb.from('biz_categories').insert(mk).then(function (x) { if (x.error) throw x.error; return loadCats(); }) : Promise.resolve())
+      .then(function () { S.cats.forEach(function (c) { var k = c.kind + '|' + c.name; if (!cmap[k] || cmap[k].archived) cmap[k] = c; }); return all('biz_items', 'id,name,archived'); })
+      .then(function (its) {
+        its.forEach(function (x) { if (!imap[x.name] || imap[x.name].archived) imap[x.name] = x; });
+        var rows = r.items.filter(function (x) { return !imap[x.name]; }).map(function (x) { return { user_id: U, profile_id: P, name: x.name, unit: x.unit, min_qty: x.min_qty, shelf_days: x.shelf_days }; });
+        return rows.length ? S.sb.from('biz_items').insert(rows).select('id,name').then(function (x) { if (x.error) throw x.error; (x.data || []).forEach(function (d) { imap[d.name] = d; made.items.push(d.id); done++; }); }) : null;
+      })
+      .then(function () { return all('biz_partners', 'id,name,archived'); })
+      .then(function (ps) {
+        ps.forEach(function (x) { if (!pmap[x.name] || pmap[x.name].archived) pmap[x.name] = x; });
+        var rows = r.partners.filter(function (x) { return !pmap[x.name]; }).map(function (x) { return { user_id: U, profile_id: P, name: x.name, kind: x.kind, memo: x.memo }; });
+        return rows.length ? S.sb.from('biz_partners').insert(rows).select('id,name').then(function (x) { if (x.error) throw x.error; (x.data || []).forEach(function (d) { pmap[d.name] = d; made.partners.push(d.id); done++; }); }) : null;
+      })
+      .then(function () {
+        if (!r.entries.length) return;
+        return all('biz_entries', 'category_id,entry_date,amount,memo', function (q) { return q.gte('entry_date', r.from).lte('entry_date', r.to).order('entry_date'); }).then(function (ex) {
+          var have = {}; ex.forEach(function (e) { var k = e.entry_date + '|' + e.category_id + '|' + Math.round(+e.amount) + '|' + (e.memo || ''); have[k] = (have[k] || 0) + 1; });
+          var rows = []; r.entries.forEach(function (e) { var c = cmap[e.kind + '|' + e.name]; if (!c) return; var k = e.date + '|' + c.id + '|' + e.amount + '|' + (e.memo || ''); if (have[k] > 0) { have[k]--; skip++; return; } rows.push({ user_id: U, profile_id: P, category_id: c.id, entry_date: e.date, amount: e.amount, memo: e.memo }); });
+          return ins('biz_entries', rows, made.entries);
         });
-      }
-      return page(0).then(function () {
-        r.entries.forEach(function (e) {
-          var c = map[e.kind + '|' + e.name]; if (!c) return;
-          var k = e.date + '|' + c.id + '|' + e.amount + '|' + (e.memo || '');
-          if (have[k] > 0) { have[k]--; skip++; return; }
-          all.push({ user_id: base.user_id, profile_id: base.profile_id, category_id: c.id, entry_date: e.date, amount: e.amount, memo: e.memo });
+      })
+      .then(function () {
+        if (!r.stock.length) return;
+        return all('biz_stock_moves', 'item_id,move_date,kind,qty').then(function (ex) {
+          var have = {}; ex.forEach(function (e) { var k = e.move_date + '|' + e.item_id + '|' + e.kind + '|' + (+e.qty); have[k] = (have[k] || 0) + 1; });
+          var rows = []; r.stock.forEach(function (e) { var it = imap[e.item]; if (!it) return; var k = e.date + '|' + it.id + '|' + e.kind + '|' + e.qty; if (have[k] > 0) { have[k]--; skip++; return; } rows.push({ user_id: U, profile_id: P, item_id: it.id, move_date: e.date, kind: e.kind, qty: e.qty, unit_cost: e.unit_cost, expiry_date: e.expiry, memo: e.memo }); });
+          return ins('biz_stock_moves', rows, made.stock);
         });
-        var chunks = []; for (var i = 0; i < all.length; i += 200) chunks.push(all.slice(i, i + 200));
-        return chunks.reduce(function (pr, ch) {
-          return pr.then(function () { return S.sb.from('biz_entries').insert(ch).select('id').then(function (x) { if (x.error) throw x.error; (x.data || []).forEach(function (d) { ids.push(d.id); }); done += ch.length; }); });
-        }, Promise.resolve());
+      })
+      .then(function () {
+        if (!r.fixed.length) return;
+        return all('biz_fixed_costs', 'name,amount,category_id').then(function (ex) {
+          var have = {}; ex.forEach(function (e) { have[e.name + '|' + Math.round(+e.amount)] = 1; });
+          var rows = []; r.fixed.forEach(function (e) { var c = cmap['expense|' + e.category]; if (!c) return; if (have[e.name + '|' + e.amount]) { skip++; return; } have[e.name + '|' + e.amount] = 1; rows.push({ user_id: U, profile_id: P, category_id: c.id, name: e.name, amount: e.amount, day_of_month: e.day, start_date: e.start, end_date: e.end, memo: e.memo }); });
+          return ins('biz_fixed_costs', rows, made.fixed);
+        });
+      })
+      .then(function () {
+        if (!r.bills.length) return;
+        return all('biz_bills', 'direction,title,amount,due_date').then(function (ex) {
+          var have = {}; ex.forEach(function (e) { have[e.direction + '|' + e.title + '|' + Math.round(+e.amount) + '|' + e.due_date] = 1; });
+          var rows = []; r.bills.forEach(function (e) { var k = e.direction + '|' + e.title + '|' + e.amount + '|' + e.due; if (have[k]) { skip++; return; } have[k] = 1; rows.push({ user_id: U, profile_id: P, partner_id: e.partner && pmap[e.partner] ? pmap[e.partner].id : null, direction: e.direction, title: e.title, amount: e.amount, paid_amount: e.paid, issue_date: e.issue, due_date: e.due, last_paid_date: e.paid > 0 ? e.due : null, memo: e.memo }); });
+          return ins('biz_bills', rows, made.bills);
+        });
+      })
+      .catch(function (e) { toast('중간에 멈췄어요: ' + errMsg(e) + ' (' + done + '건은 이미 옮겨졌습니다)', true); })
+      .then(function () {
+        var n = 0; Object.keys(made).forEach(function (k) { n += made[k].length; });
+        try { localStorage.setItem('biz.mig.last.' + S.pid, JSON.stringify(made)); } catch (e) {}
+        S.mig = null; if (r.to) S.month = r.to.slice(0, 7);
+        toast(done + '건을 옮겼습니다' + (skip ? ' · 같은 기록 ' + skip + '건은 건너뜀' : ''), false, n ? { label: '되돌리기', fn: function () { ACT.migundo(); } } : null);
+        return loadCats().then(function () { S.tab = 'dash'; render(); });
       });
-    }).catch(function (e) { toast('중간에 멈췄어요: ' + errMsg(e) + ' (' + done + '건은 이미 옮겨졌습니다)', true); }).then(function () {
-      try { localStorage.setItem('biz.mig.last.' + S.pid, JSON.stringify(ids)); } catch (e) {}
-      S.mig = null; if (r.entries.length) S.month = r.to.slice(0, 7);
-      toast(done + '건을 옮겼습니다' + (skip ? ' · 같은 기록 ' + skip + '건은 건너뜀' : ''), false, ids.length ? { label: '되돌리기', fn: function () { ACT.migundo(); } } : null);
-      return loadCats().then(function () { S.tab = 'dash'; render(); });
-    });
   }
   function guard(fn) { if (S.busy) return; S.busy = true; Promise.resolve().then(fn).catch(function (e) { toast(errMsg(e), true); }).then(function () { S.busy = false; }); }
   function refreshCatsThen(fn) { return loadCats().then(fn); }
@@ -1180,43 +1217,54 @@
       });
     },
     migcopy: function () {
-      var t = window.BZ_MIG.prompt(S.cats), ok = function () { toast('AI 명령어를 복사했습니다. AI 서비스에 붙여 넣고, 아래에 내 자료를 이어서 적어 주세요'); };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, function () { migShowPrompt(t); }); else migShowPrompt(t);
+      migLists().then(function (L) {
+        var t = window.BZ_MIG.prompt(S.cats, L.items, L.partners), ok = function () { toast('AI 명령어를 복사했습니다. AI 서비스에 붙여 넣고, 아래에 내 자료를 이어서 적어 주세요'); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, function () { migShowPrompt(t); }); else migShowPrompt(t);
+      }).catch(function (e) { toast(errMsg(e), true); });
     },
     migcheck: function () {
-      var r = window.BZ_MIG.parse(($('mig-in') || {}).value, S.cats), out = $('mig-out'); S.mig = r.ok ? r : null;
-      var K = window.BZ_MIG.KIND_KO, h = '';
-      if (r.fatal) h += '<div class="warn" style="margin-top:12px"><b>확인이 필요해요</b><br>' + esc(r.fatal) + '</div>';
-      if (r.ok) {
-        h += '<div class="card tint" style="margin-top:12px"><h2>옮길 내용 (' + r.entries.length + '건)</h2><div class="list">'
-          + '<div class="li"><div>기간</div><div class="a num">' + esc(r.from) + ' ~ ' + esc(r.to) + '</div></div>'
-          + ['revenue', 'cogs', 'expense'].map(function (k) { return '<div class="li"><div>' + K[k] + ' 합계</div><div class="a num">' + won(r.sum[k]) + '</div></div>'; }).join('')
-          + '<div class="li"><div>새로 만들 항목</div><div class="a">' + (r.newCats.length ? r.newCats.length + '개' : '없음') + '</div></div></div>'
-          + (r.newCats.length ? '<p class="sub" style="margin-top:8px">' + r.newCats.slice(0, 12).map(function (c) { return esc(K[c.kind] + ' · ' + c.name); }).join(' / ') + (r.newCats.length > 12 ? ' 외 ' + (r.newCats.length - 12) + '개' : '') + '</p>' : '')
-          + '<p class="sub" style="margin-top:8px">이미 같은 날짜·항목·금액·메모의 기록이 있으면 건너뜁니다.</p>'
-          + '<div class="row" style="margin-top:12px"><button class="btn pri" data-act="migrun">' + r.entries.length + '건 옮기기</button></div></div>';
-      }
-      if (r.errors.length) h += '<div class="warn" style="margin-top:12px"><b>제외되는 행 ' + r.errors.length + '건</b> (고치면 함께 옮길 수 있어요)<ul>' + r.errors.slice(0, 8).map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul>' + (r.errors.length > 8 ? '<p class="sub">외 ' + (r.errors.length - 8) + '건</p>' : '') + '</div>';
-      if (r.skipped.length) h += '<p class="sub" style="margin-top:10px">AI가 옮기지 않은 항목: ' + r.skipped.slice(0, 5).map(esc).join(' / ') + (r.skipped.length > 5 ? ' 외 ' + (r.skipped.length - 5) + '건' : '') + '</p>';
-      if (r.notes.length) h += '<p class="sub" style="margin-top:6px">' + r.notes.slice(0, 5).map(esc).join('<br>') + '</p>';
-      out.innerHTML = h;
+      migLists().then(function (L) {
+        var r = window.BZ_MIG.parse(($('mig-in') || {}).value, S.cats, L.items, L.partners), out = $('mig-out'); S.mig = r.ok ? r : null; S.migL = L;
+        var K = window.BZ_MIG.KIND_KO, h = '', cnt = [];
+        if (r.fatal) h += '<div class="warn" style="margin-top:12px"><b>확인이 필요해요</b><br>' + esc(r.fatal) + '</div>';
+        if (r.ok) {
+          function n(a, l, ex) { if (a.length) cnt.push(l + ' ' + a.length + '건' + (ex ? ' (이미 있는 ' + ex + '건은 그대로 사용)' : '')); }
+          n(r.entries, '매출·비용 기록'); n(r.items, '재고 품목', r.items.filter(function (x) { return x.exists; }).length); n(r.stock, '입출고'); n(r.fixed, '고정비'); n(r.partners, '거래처', r.partners.filter(function (x) { return x.exists; }).length); n(r.bills, '미수·미지급');
+          h += '<div class="card tint" style="margin-top:12px"><h2>옮길 내용 (총 ' + r.total + '건)</h2><div class="list">'
+            + cnt.map(function (c) { return '<div class="li"><div>' + esc(c) + '</div></div>'; }).join('')
+            + (r.from ? '<div class="li"><div>기간</div><div class="a num">' + esc(r.from) + ' ~ ' + esc(r.to) + '</div></div>' : '')
+            + (r.entries.length ? ['revenue', 'cogs', 'expense'].map(function (k) { return '<div class="li"><div>' + K[k] + ' 합계</div><div class="a num">' + won(r.sum[k]) + '</div></div>'; }).join('') : '')
+            + '<div class="li"><div>새로 만들 항목</div><div class="a">' + (r.newCats.length ? r.newCats.length + '개' : '없음') + '</div></div></div>'
+            + (r.newCats.length ? '<p class="sub" style="margin-top:8px">' + r.newCats.slice(0, 12).map(function (c) { return esc(K[c.kind] + ' · ' + c.name); }).join(' / ') + (r.newCats.length > 12 ? ' 외 ' + (r.newCats.length - 12) + '개' : '') + '</p>' : '')
+            + '<p class="sub" style="margin-top:8px">이미 같은 기록(같은 날짜·항목·금액, 같은 이름·금액의 고정비·미수미지급 등)이 있으면 건너뜁니다.</p>'
+            + '<div class="row" style="margin-top:12px"><button class="btn pri" data-act="migrun">' + r.total + '건 옮기기</button></div></div>';
+        }
+        if (r.errors.length) h += '<div class="warn" style="margin-top:12px"><b>제외되는 행 ' + r.errors.length + '건</b> (고치면 함께 옮길 수 있어요)<ul>' + r.errors.slice(0, 8).map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul>' + (r.errors.length > 8 ? '<p class="sub">외 ' + (r.errors.length - 8) + '건</p>' : '') + '</div>';
+        if (r.skipped.length) h += '<p class="sub" style="margin-top:10px">AI가 옮기지 않은 항목: ' + r.skipped.slice(0, 5).map(esc).join(' / ') + (r.skipped.length > 5 ? ' 외 ' + (r.skipped.length - 5) + '건' : '') + '</p>';
+        if (r.notes.length) h += '<p class="sub" style="margin-top:6px">' + r.notes.slice(0, 5).map(esc).join('<br>') + '</p>';
+        out.innerHTML = h;
+      }).catch(function (e) { toast(errMsg(e), true); });
     },
     migrun: function () {
-      var r = S.mig; if (!r || !r.entries.length) return toast('먼저 「검사하기」를 눌러 주세요', true);
-      confirmDlg('기존 자료 옮기기', r.from + ' ~ ' + r.to + ' · ' + r.entries.length + '건을 지금 사업장에 기록합니다. 옮긴 직후에는 되돌리기로 취소할 수 있어요.', '옮기기').then(function (ok) {
+      var r = S.mig; if (!r || !r.total) return toast('먼저 「검사하기」를 눌러 주세요', true);
+      confirmDlg('기존 자료 옮기기', '총 ' + r.total + '건을 지금 사업장에 기록합니다. 옮긴 직후에는 되돌리기로 취소할 수 있어요.', '옮기기').then(function (ok) {
         if (!ok) return;
         guard(function () { return migRun(r); });
       });
     },
     migundo: function () {
-      var ids = []; try { ids = JSON.parse(localStorage.getItem('biz.mig.last.' + S.pid) || '[]'); } catch (e) {}
-      if (!ids.length) return toast('되돌릴 기록이 없습니다', true);
-      confirmDlg('방금 옮긴 기록 되돌리기', '방금 옮긴 ' + ids.length + '건의 기록을 삭제합니다. (새로 만든 항목은 남습니다)', '되돌리기', true).then(function (ok) {
+      var L = null; try { L = JSON.parse(localStorage.getItem('biz.mig.last.' + S.pid) || 'null'); } catch (e) {}
+      if (Array.isArray(L)) L = { entries: L };
+      var T = [['biz_bills', 'bills'], ['biz_stock_moves', 'stock'], ['biz_fixed_costs', 'fixed'], ['biz_entries', 'entries'], ['biz_items', 'items'], ['biz_partners', 'partners']], n = 0;
+      T.forEach(function (t) { n += ((L || {})[t[1]] || []).length; });
+      if (!n) return toast('되돌릴 기록이 없습니다', true);
+      confirmDlg('방금 옮긴 내용 되돌리기', '방금 옮긴 ' + n + '건(기록·입출고·고정비·미수미지급·새로 만든 품목·거래처)을 삭제합니다. 새로 만든 항목(카테고리)은 남습니다.', '되돌리기', true).then(function (ok) {
         if (!ok) return;
         guard(function () {
-          var chunks = []; for (var i = 0; i < ids.length; i += 100) chunks.push(ids.slice(i, i + 100));
-          return chunks.reduce(function (p, c) { return p.then(function () { return S.sb.from('biz_entries').delete().in('id', c).then(function (r) { if (r.error) throw r.error; }); }); }, Promise.resolve())
-            .then(function () { try { localStorage.removeItem('biz.mig.last.' + S.pid); } catch (e) {} toast(ids.length + '건을 되돌렸습니다'); render(); });
+          return T.reduce(function (p, t) {
+            var ids = L[t[1]] || []; var chunks = []; for (var i = 0; i < ids.length; i += 100) chunks.push(ids.slice(i, i + 100));
+            return chunks.reduce(function (pp, c) { return pp.then(function () { return S.sb.from(t[0]).delete().in('id', c).then(function (r) { if (r.error) throw r.error; }); }); }, p);
+          }, Promise.resolve()).then(function () { try { localStorage.removeItem('biz.mig.last.' + S.pid); } catch (e) {} toast(n + '건을 되돌렸습니다'); render(); });
         });
       });
     },
