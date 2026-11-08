@@ -34,3 +34,4 @@ psql로 실행할 때는 이 파일들을 쓰지 말고 000-master-all-in-one.sq
 - `1000-redeem-code-check.sql`: 가입 화면에서 코드 유효성·등급 일치만 확인(코드 소진 없음). 롤백 `1000-redeem-code-check-rollback.sql`
 
 - 1001-diag-signup-error.sql — (선택·읽기 전용) 구글 가입 「Database error saving new user」 원인 진단. 되돌릴 것 없음
+- 1002-clear-reentry-lock.sql — (선택) 특정 이메일 1개의 탈퇴 후 7일 재가입 제한만 해제(백업 후). 롤백: 1002-clear-reentry-lock-rollback.sql
