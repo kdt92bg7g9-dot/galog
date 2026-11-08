@@ -171,16 +171,41 @@
     allMyWalkLists().forEach(function (l) { l.forEach(function (w) { if (seeds.indexOf(w) >= 0 || (w.grp && seeds.some(function (x) { return x.grp === w.grp; }))) out.push(w); }); });
     return out;
   }
+  /* 내 산책 기록을 고치면 → 내가 파티에 올린 같은 산책 글도 함께 수정(날짜·시간·거리·장소·사진·메모) */
+  function syncWalk(w, oldStart) {
+    if (!w || w.pp || !signed() || st.off) return Promise.resolve(0);
+    var ids = {}; ids[w.id] = 1;
+    if (w.grp) allMyWalkLists().forEach(function (l) { l.forEach(function (x) { if (x.grp === w.grp) ids[x.id] = 1; }); });
+    var d0 = new Date(w.start), pad = function (n) { return ('0' + n).slice(-2); };
+    var patch = { date: d0.getFullYear() + '-' + pad(d0.getMonth() + 1) + '-' + pad(d0.getDate()), start: w.start, km: w.distanceKm || 0, min: w.durationMin || 0, place: w.place || '', wid: w.id };
+    return rpc('walk_party_my').then(function (my) {
+      return Promise.all((my || []).map(function (p) {
+        return rpc('walk_party_get', { _id: p.id }).then(function (d) {
+          var jobs = ((d && d.posts) || []).filter(function (x) {
+            return x.mine && x.kind === 'walk' && x.data && ((x.data.wid && ids[x.data.wid]) || (!x.data.wid && oldStart && x.data.start === oldStart));
+          }).map(function (x) {
+            var data = Object.assign({}, x.data, patch); data.ph = (w.photos || []).slice(0, 2);
+            return rpc('walk_party_post_edit', { _post_id: Number(x.id), _body: (w.note || '').slice(0, 200), _data: data }).then(function () {
+              Object.keys(phCache).forEach(function (k) { if (k.indexOf(x.id + ':') === 0) delete phCache[k]; }); return 1;
+            }).catch(function (e) { toast('파티 글에는 반영하지 못했습니다 — ' + msg(e), 'err'); return 0; });
+          });
+          return Promise.all(jobs);
+        }).catch(function () { return []; });
+      })).then(function (arr) { var n = 0; arr.forEach(function (a) { n += (a || []).length; }); if (n) { feedCache = { at: 0, items: null }; toast('파티에 올린 같은 산책 글에도 반영했습니다'); } return n; });
+    }).catch(function () { return 0; });
+  }
   function editPostModal(postId) {
     var po = ((st.detail && st.detail.posts) || []).filter(function (x) { return String(x.id) === String(postId); })[0]; if (!po || !po.data || !po.mine) return;
     var d = po.data, s0 = new Date(d.start || (d.date ? d.date + 'T09:00:00' : po.at));
     var pad = function (n) { return ('0' + n).slice(-2); };
+    var lk0 = myLinkedWalks(d)[0], peAuto = !!(lk0 && lk0.distSrc === 'est');
     st.pe = { id: po.id, ready: !po.ph_n };
     openModal('<div class="m-head"><div><h3>파티 산책 기록 수정</h3><div class="s">수정하면 내 산책 기록에도 같이 반영됩니다</div></div><button class="icon-btn x" data-wp="back">✕</button></div><div class="m-body">' +
       '<div class="grid2"><div class="field"><label>날짜</label><input class="input" type="date" id="peDate" value="' + s0.getFullYear() + '-' + pad(s0.getMonth() + 1) + '-' + pad(s0.getDate()) + '"></div>' +
       '<div class="field"><label>시작 시간</label><input class="input" type="time" id="peTime" value="' + pad(s0.getHours()) + ':' + pad(s0.getMinutes()) + '"></div></div>' +
-      '<div class="grid2"><div class="field"><label>시간 (분)</label><input class="input" type="number" id="peMin" value="' + (Number(d.min) || 0) + '"></div>' +
-      '<div class="field"><label>거리 (km)</label><input class="input" type="number" step="0.1" id="peKm" value="' + (Number(d.km) || 0) + '"></div></div>' +
+      '<div class="grid2"><div class="field"><label>시간 (분)</label><input class="input" type="number" id="peMin" value="' + (Number(d.min) || 0) + '" oninput="window.__walkEstSync(\'peMin\',\'peKm\',\'peHint\')"></div>' +
+      '<div class="field"><label>거리 (km)</label><input class="input" type="number" step="0.1" id="peKm" value="' + (Number(d.km) || 0) + '"' + (peAuto ? '' : ' data-t="1"') + ' oninput="window.__walkKmEdit(\'peKm\',\'peHint\')"></div></div>' +
+      '<div class="tiny muted" id="peHint" data-mi="peMin" style="margin:-4px 0 10px">' + (window.__walkHint ? window.__walkHint(peAuto, 'peMin', 'peKm', 'peHint') : '') + '</div>' +
       '<div class="field"><label>장소</label><input class="input" id="pePlace" value="' + esc(d.place || '') + '" maxlength="60"></div>' +
       (window.WalkMulti ? WalkMulti.photoHtml('wpe') : '') +
       '<div class="field"><label>메모</label><textarea class="input" id="peNote" rows="3" maxlength="200">' + esc(po.body || '') + '</textarea></div>' +
@@ -201,12 +226,15 @@
     var old = po.data, date = $('#peDate').value, tm = ($('#peTime').value || '09:00').split(':').map(Number);
     if (!date) { toast('날짜를 입력해 주세요'); return; }
     var p3 = date.split('-').map(Number), st2 = new Date(p3[0], p3[1] - 1, p3[2], tm[0] || 0, tm[1] || 0, 0, 0);
-    var mn = Math.max(0, Math.min(1440, Number($('#peMin').value) || 0)), km = +Math.max(0, Math.min(500, Number($('#peKm').value) || 0)).toFixed(2);
+    var mn = Math.max(0, Math.min(1440, Number($('#peMin').value) || 0)), kEl = $('#peKm'), autoKm = !!kEl && !kEl.dataset.t && !!window.__walkEstKm;
+    var km = autoKm ? window.__walkEstKm(mn) : +Math.max(0, Math.min(500, Number(kEl.value) || 0)).toFixed(2);
     var place = ($('#pePlace').value || '').trim().slice(0, 60), note = ($('#peNote').value || '').trim().slice(0, 200), ph = window.WalkMulti ? WalkMulti.photos('wpe') : [];
     var data = Object.assign({}, old, { date: date, start: st2.toISOString(), km: km, min: mn, place: place, ph: ph });
+    if (!data.wid) { var lk1 = myLinkedWalks(old)[0]; if (lk1) data.wid = lk1.id; }
     act('walk_party_post_edit', { _post_id: Number(po.id), _body: note, _data: data }, '수정했습니다. 내 산책 기록에도 반영됩니다', function () {
       var n = 0;
       myLinkedWalks(old).forEach(function (w) {
+        if (autoKm) w.distSrc = 'est'; else if (Math.abs((Number(w.distanceKm) || 0) - km) > 0.001) w.distSrc = 'manual';
         w.start = data.start; w.end = new Date(st2.getTime() + mn * 60000).toISOString(); w.durationMin = mn; w.distanceKm = km; w.place = place; w.note = note;
         if (ph.length) w.photos = ph.slice(); else delete w.photos; n++;
       });
@@ -393,5 +421,5 @@
     }).catch(function () { return null; });
   }
 
-  window.WalkParty = { exportData: exportData, view: view, mountShare: mountShare, shareWalk: shareWalk, mountFeed: mountFeed, resetFeed: function () { feedCache = { at: 0, items: null }; } };
+  window.WalkParty = { syncWalk: syncWalk, exportData: exportData, view: view, mountShare: mountShare, shareWalk: shareWalk, mountFeed: mountFeed, resetFeed: function () { feedCache = { at: 0, items: null }; } };
 })();

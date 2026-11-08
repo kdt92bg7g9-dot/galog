@@ -3013,6 +3013,7 @@ function walkEstInfo() {
 }
 function walkEstKm(min) { return +((Math.max(0, min) / 60) * walkEstInfo().kmh).toFixed(2); }
 window.__walkEstKm = walkEstKm;
+window.__walkHint = function (a, mi, ki, hi) { return walkHintHtml(a, mi, ki, hi); };
 /* 거리 칸 안내: 자동 계산 중이면 기준 설명, 직접 입력이면 되돌리기 버튼 */
 function walkHintHtml(auto, mi, ki, hi) {
   const e = walkEstInfo();
@@ -4384,6 +4385,7 @@ document.addEventListener('click', (e) => {
     case 'save-walk-note': {
       const w = (S.walks || []).find(x => x.id === v);
       if (!w) { toast('산책 기록을 찾을 수 없습니다'); break; }
+      let oldStartWn = w.start;
       if ($('#wnDate')) {
         const dd = $('#wnDate').value || dkey(new Date(w.start));
         const tm = ($('#wnTime').value || hhmm(new Date(w.start))).split(':').map(Number);
@@ -4392,6 +4394,7 @@ document.addEventListener('click', (e) => {
         const kEl = $('#wnKm'), autoKm = !!kEl && !kEl.dataset.t, prevKm = Number(w.distanceKm) || 0;
         const kmv = autoKm ? walkEstKm(mn) : Math.max(0, Math.min(500, Number(kEl ? kEl.value : 0) || 0));
         if (autoKm) w.distSrc = 'est'; else if (Math.abs(kmv - prevKm) > 0.001) w.distSrc = 'manual';
+        oldStartWn = w.start;
         w.start = st2.toISOString(); w.durationMin = mn; w.end = new Date(st2.getTime() + mn * 60000).toISOString();
         w.distanceKm = +kmv.toFixed(2); w.place = $('#wnPlace').value.trim();
       }
@@ -4403,6 +4406,7 @@ document.addEventListener('click', (e) => {
         lists.forEach(l => l.forEach(x => { if (x !== w && x.grp === w.grp) { ['start', 'end', 'durationMin', 'distanceKm', 'distSrc', 'place', 'met', 'note'].forEach(f => { x[f] = w[f]; }); if (w.photos) x.photos = w.photos.slice(); else delete x.photos; } }));
       }
       if (window.MOAPET_HEALTH) { const src = window.MOAPET_HEALTH.applyWalkWeight(w, ($('#wnKg') ? $('#wnKg').value : '').trim()); if (w.weightKg) toast('몸무게 ' + w.weightKg + 'kg' + (src === 'carried' ? ' (이전 값 재사용)' : ' (직접 측정)') + ' 반영'); }
+      if (window.WalkParty && window.WalkParty.syncWalk) { if (typeof save === 'function') save(); window.WalkParty.syncWalk(w, oldStartWn); }
       closeModal(); render(); toast('산책 기록이 저장되었습니다'); break;
     }
     case 'walk-del': {

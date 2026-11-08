@@ -525,6 +525,7 @@ window.MOAPET_HEALTH = (function () {
         const src = applyWalkWeight(w, ((ph('hwKg') || {}).value || '').trim());
         w.note = ((ph('hwNote') || {}).value || '').trim() || w.note || '';
         closeModal(); save(); render();
+        if (window.WalkParty && window.WalkParty.syncWalk) window.WalkParty.syncWalk(w, w.start);
         toast(`몸무게 ${w.weightKg ? (w.weightKg + 'kg' + (src === 'carried' ? ' (이전 값 재사용)' : ' (직접 측정)')) : '없이'} 저장되었습니다`);
         break;
       }
