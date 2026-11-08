@@ -3099,12 +3099,15 @@ function init() {
   Auth.init().then(r => {
     if (r && r.setup) { Auth.showSetup(); return; }
     if (r && r.recovery) { Auth.showReset(); return; }
+    if (r && r.redirect) return; // 포털 로그인으로 이동 중 — 옛 로그인 화면을 그리지 않습니다
     if (!r) { Auth.showGate('signup'); return; }
+    document.documentElement.classList.remove('ds-boot');
     startSession(r);
   }).catch(() => Auth.showGate('signin'));
 }
 
 function startPreview() {
+  document.documentElement.classList.remove('ds-boot');
   PREVIEW = true;
   S = seed();
   S.accountId = 'preview';

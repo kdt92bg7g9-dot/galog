@@ -281,6 +281,7 @@
 
     /* ---------------- 화면 ---------------- */
     showSetup() {
+      try { document.documentElement.classList.remove('ds-boot'); } catch (e) {}
       const host = document.getElementById('auth');
       if (!host) return;
       document.body.classList.add('locked');
@@ -323,9 +324,10 @@
     forcePortalLogin() {
     try { if (sessionStorage.getItem('moapet.portalLoop')) return null; sessionStorage.setItem('moapet.portalLoop', '1'); } catch (e) {}
     try { location.replace('/login.html?next=' + encodeURIComponent(location.pathname + location.search + location.hash)); } catch (e) {}
-    return null;
+    return { redirect: true };
   },
   showGate(mode) {
+      try { document.documentElement.classList.remove('ds-boot'); } catch (e) {}
       const host = document.getElementById('auth');
       if (!host) return;
       document.body.classList.add('locked');
@@ -436,6 +438,7 @@
     },
 
     showReset() {
+      try { document.documentElement.classList.remove('ds-boot'); } catch (e) {}
       this.showGate('reset');
       const host = document.getElementById('auth');
       const form = host.querySelector('#authForm');
