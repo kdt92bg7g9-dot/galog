@@ -18,7 +18,7 @@
 body{background:var(--paper);color:var(--ink);font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-size:15px;line-height:1.85;-webkit-font-smoothing:antialiased;word-break:keep-all}
 img{display:block;max-width:100%;height:auto}
 .top{border-bottom:1px solid var(--hair);padding:20px 32px;display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.top .bm{font-weight:800;font-size:18px;letter-spacing:.16em;color:var(--dark);text-decoration:none}
+.top .bm{display:inline-flex;align-items:center;font-weight:800;font-size:18px;letter-spacing:.16em;color:var(--dark);text-decoration:none}
 .top .links a{font-size:12px;color:var(--mid);text-decoration:none;margin-left:20px}
 .top .links a:hover{color:var(--dark);text-decoration:underline;text-underline-offset:3px}
 .lab{font-family:'Space Grotesk',sans-serif;font-size:11.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--mid);font-weight:500}
@@ -83,11 +83,12 @@ ol.pr li p{color:#4A4946;font-size:14.5px}
 @media (max-width:860px){.g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.type{grid-template-columns:1fr}}
 @media (max-width:560px){.g2,.g3,.g4,.reads{grid-template-columns:1fr}.top{padding:18px 20px}.top .links a{margin-left:0;margin-right:16px}.wrap{padding:0 20px}.hero{padding:64px 0 56px}.hero .in{padding:0 20px}section{padding:56px 0}.tile .box{min-height:160px}}
 </style>
+<link rel="stylesheet" href="/brand/brand.css?v=8721a0ec60">
 </head>
 <body>
 <header class="top">
-  <a class="bm" href="https://datasmith.co.kr/">DATASMITH</a>
-  <nav class="links"><a href="https://datasmith.co.kr/brand.html" aria-current="page" style="color:var(--dark)">브랜드</a><a href="https://datasmith.co.kr/policies/privacy.html">개인정보 처리방침</a><a href="https://datasmith.co.kr/policies/terms.html">이용약관</a><a href="https://datasmith.co.kr/version.html">버전 관리</a></nav>
+  <a class="bm" href="https://datasmith.co.kr/" aria-label="DATASMITH 홈"><span class="ds-logo" style="--h:16px"><img src="/brand/datasmith-on-light.svg?v=cba83bb4a0" alt=""></span></a>
+  <nav class="links"><a href="https://datasmith.co.kr/brand.html" aria-current="page" style="color:var(--dark)">BI/CI</a><a href="https://datasmith.co.kr/policies/privacy.html">개인정보 처리방침</a><a href="https://datasmith.co.kr/policies/terms.html">이용약관</a><a href="https://datasmith.co.kr/version.html">버전 관리</a></nav>
 </header>
 
 <div class="hero">

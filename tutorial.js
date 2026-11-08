@@ -1,0 +1,152 @@
+/* DATASMITH 홈 튜토리얼 — 처음 1회 자동 표시, 언제든 건너뛰기, 설정에서 다시 보기.
+   완료/건너뜀 여부는 이 기기 브라우저(localStorage 'ds.tour.v1')에만 저장되며 서버로 전송되지 않습니다. */
+(function () {
+  'use strict';
+  var KEY = 'ds.tour.v1';
+  var STEPS = [
+    { t: 'DATASMITH에 오신 것을 환영합니다', d: '흩어진 기록을 한곳에 모아 정리하는 통합 홈입니다. 1분이면 끝나는 짧은 안내를 드릴게요. 원하지 않으시면 언제든 건너뛰실 수 있습니다.' },
+    { s: '#os-widgets', t: '위젯', d: '멤버십 상태, 알림, 내 앱 등을 한눈에 보여 주는 카드입니다. 홈 화면에서 모든 것을 확인하고 관리할 수 있어요.' },
+    { s: '#os-wedit', t: '위젯 편집', d: '보고 싶은 위젯만 표시하고 순서도 바꿀 수 있습니다. 설정은 내 계정에 저장됩니다.' },
+    { s: '#os-dock', alt: '#os-widgets', t: '서비스 열기', d: 'Asset · Pet · CV · Business 서비스를 여기서 실행합니다. 서비스에 들어가기 전에 소개와 이용 가능 여부를 먼저 확인해 드립니다.' },
+    { s: '#os-searchbtn', t: '통합 검색', d: '앱, 알림, 설정을 이름으로 빠르게 찾을 수 있습니다.' },
+    { s: '#os-bell', t: '알림', d: '서비스 소식과 중요한 안내가 모입니다. 읽지 않은 알림은 숫자로 표시돼요.' },
+    { s: '#os-gear', t: '설정', d: '테마(다크·라이트), 포인트 컬러, Dock 표시를 바꿀 수 있고, 이 튜토리얼도 여기서 다시 볼 수 있습니다.' },
+    { s: '#os-acct', t: '내 계정 · 멤버십', d: '플랜 변경, 쿠폰(Redeem Code) 등록, 계정 관리는 여기서 합니다. 이제 시작해 보세요!' }
+  ];
+  var st = null;
+
+  function get() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+  function set(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
+  function vis(el) {
+    if (!el) return false;
+    var r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+    return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none';
+  }
+  function css() {
+    if (document.getElementById('ds-tour-css')) return;
+    var s = document.createElement('style'); s.id = 'ds-tour-css';
+    s.textContent =
+      '#ds-tour{position:fixed;inset:0;z-index:2147483600}' +
+      '#ds-tour .hole{position:fixed;border-radius:10px;box-shadow:0 0 0 9999px rgba(8,8,10,.74);border:1.5px solid var(--os-accent,#E3C98F);transition:all .22s ease;pointer-events:none}' +
+      '#ds-tour .hole.none{border-color:transparent;border-radius:0;width:0!important;height:0!important}' +
+      '#ds-tour .card{position:fixed;box-sizing:border-box;width:min(340px,calc(100vw - 32px));background:var(--bg,#0a0a0b);color:var(--white,#f4f3ef);border:1px solid var(--hair2,rgba(255,255,255,.2));border-radius:12px;padding:18px 18px 14px;box-shadow:0 14px 40px rgba(0,0,0,.45);font-family:inherit}' +
+      '#ds-tour .k{font-size:10.5px;letter-spacing:.14em;color:var(--os-accent,#E3C98F);margin-bottom:8px}' +
+      '#ds-tour h3{margin:0 0 8px;font-size:15px;font-weight:600;line-height:1.4;word-break:keep-all}' +
+      '#ds-tour p{margin:0;font-size:12.5px;line-height:1.75;color:var(--mid,#a8a8a0);word-break:keep-all}' +
+      '#ds-tour .bar{display:flex;align-items:center;gap:8px;margin-top:16px}' +
+      '#ds-tour .dots{display:flex;gap:5px;flex:1}' +
+      '#ds-tour .dots i{width:6px;height:6px;border-radius:50%;background:var(--hair2,rgba(255,255,255,.25))}' +
+      '#ds-tour .dots i.on{background:var(--os-accent,#E3C98F)}' +
+      '#ds-tour button{font:inherit;font-size:12px;min-height:38px;padding:0 14px;border-radius:8px;cursor:pointer;border:1px solid var(--hair2,rgba(255,255,255,.25));background:none;color:var(--white,#f4f3ef)}' +
+      '#ds-tour button.pri{background:var(--os-accent,#E3C98F);border-color:var(--os-accent,#E3C98F);color:#111;font-weight:600}' +
+      '#ds-tour button.skip{border-color:transparent;color:var(--mid,#a8a8a0);padding:0 8px}' +
+      '#ds-tour button:focus-visible{outline:2px solid var(--os-accent,#E3C98F);outline-offset:2px}';
+    document.head.appendChild(s);
+  }
+  function steps() {
+    return STEPS.filter(function (x) {
+      if (!x.s) return true;
+      if (vis(document.querySelector(x.s))) return true;
+      if (x.alt && vis(document.querySelector(x.alt))) { x.use = x.alt; return true; }
+      return false;
+    });
+  }
+  function place() {
+    if (!st) return;
+    var x = st.list[st.i], hole = st.hole, card = st.card, vw = innerWidth, vh = innerHeight, M = 16;
+    var el = x.s ? document.querySelector(x.use || x.s) : null;
+    if (el && vis(el)) {
+      var r = el.getBoundingClientRect(), p = 6;
+      hole.className = 'hole';
+      hole.style.cssText = 'left:' + (r.left - p) + 'px;top:' + (r.top - p) + 'px;width:' + (r.width + p * 2) + 'px;height:' + (r.height + p * 2) + 'px';
+      var ch = card.offsetHeight, cw = card.offsetWidth, top;
+      var below = vh - r.bottom - p, above = r.top - p;
+      if (below >= ch + M) top = r.bottom + p + 12;
+      else if (above >= ch + M) top = r.top - p - 12 - ch;
+      else top = Math.max(M, (vh - ch) / 2);
+      var left = Math.min(Math.max(M, r.left + r.width / 2 - cw / 2), vw - cw - M);
+      card.style.top = Math.max(M, Math.min(top, vh - ch - M)) + 'px';
+      card.style.left = left + 'px';
+    } else {
+      hole.className = 'hole none'; hole.style.cssText = 'left:50%;top:50%';
+      card.style.left = Math.max(M, (vw - card.offsetWidth) / 2) + 'px';
+      card.style.top = Math.max(M, (vh - card.offsetHeight) / 2) + 'px';
+    }
+  }
+  function render() {
+    var x = st.list[st.i], n = st.list.length, last = st.i === n - 1;
+    var el = x.s ? document.querySelector(x.use || x.s) : null;
+    if (el && vis(el)) { try { el.scrollIntoView({ block: 'center', behavior: 'instant' }); } catch (e) { el.scrollIntoView(); } }
+    var dots = ''; for (var k = 0; k < n; k++) dots += '<i' + (k === st.i ? ' class="on"' : '') + '></i>';
+    st.card.innerHTML = '<div class="k">TUTORIAL ' + (st.i + 1) + ' / ' + n + '</div><h3></h3><p></p>' +
+      '<div class="bar"><div class="dots">' + dots + '</div>' +
+      (last ? '' : '<button type="button" class="skip" data-a="skip">건너뛰기</button>') +
+      (st.i > 0 ? '<button type="button" data-a="prev">이전</button>' : '') +
+      '<button type="button" class="pri" data-a="next">' + (last ? '시작하기' : '다음') + '</button></div>';
+    st.card.querySelector('h3').textContent = x.t;
+    st.card.querySelector('p').textContent = x.d;
+    place();
+    var nb = st.card.querySelector('[data-a=next]'); if (nb) nb.focus({ preventScroll: true });
+  }
+  function end(why) {
+    if (!st) return;
+    document.removeEventListener('keydown', st.key, true);
+    removeEventListener('resize', st.rs); removeEventListener('scroll', st.rs, true);
+    st.root.remove(); st = null;
+    set(why === 'done' ? 'done' : 'skipped');
+    if (why === 'skip') {
+      var t = document.getElementById('os-toast');
+      if (t) { t.textContent = '튜토리얼을 건너뛰었습니다. 설정에서 다시 볼 수 있어요.'; t.hidden = false; setTimeout(function () { t.hidden = true; }, 3500); }
+    }
+  }
+  function start() {
+    if (st) return;
+    css();
+    var list = steps(); if (!list.length) return;
+    var root = document.createElement('div'); root.id = 'ds-tour';
+    root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', '튜토리얼');
+    root.innerHTML = '<div class="hole none"></div><div class="card"></div>';
+    document.body.appendChild(root);
+    st = { list: list, i: 0, root: root, hole: root.firstChild, card: root.lastChild };
+    st.rs = function () { place(); };
+    st.key = function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); end('skip'); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+    };
+    document.addEventListener('keydown', st.key, true);
+    addEventListener('resize', st.rs); addEventListener('scroll', st.rs, true);
+    root.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('button[data-a]'); if (!b) return;
+      var a = b.getAttribute('data-a');
+      if (a === 'skip') end('skip'); else if (a === 'prev') go(-1); else go(1);
+    });
+    render();
+  }
+  function go(d) {
+    var j = st.i + d;
+    if (j >= st.list.length) return end('done');
+    if (j < 0) return;
+    st.i = j; render();
+  }
+  window.DS_tour = { start: start, reset: function () { try { localStorage.removeItem(KEY); } catch (e) {} } };
+
+  /* 설정의 「튜토리얼 다시 보기」 */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('#os-tour-replay'); if (!b) return;
+    var x = document.querySelector('#os-settings .x'); if (x) x.click();
+    setTimeout(start, 250);
+  });
+
+  /* 첫 방문 자동 표시: 로딩 오버레이가 사라지고 위젯이 그려진 뒤 */
+  if (get()) return;
+  var tries = 0, iv = setInterval(function () {
+    if (++tries > 60) return clearInterval(iv);
+    var ov = document.getElementById('ov');
+    if (ov && !ov.classList.contains('hide')) return;
+    if (!document.querySelector('#os-widgets .os-w')) return;
+    if (document.getElementById('ds-intro') || document.querySelector('.os-panel.show')) return;
+    clearInterval(iv);
+    setTimeout(function () { if (!get()) start(); }, 600);
+  }, 500);
+})();

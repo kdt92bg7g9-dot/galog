@@ -235,6 +235,9 @@
 /resume/assets/img/favicon.svg
   Cache-Control: public, max-age=2592000
 
+/tutorial.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /unified-github/moapet/assets/css/livera-unify.css
   Cache-Control: public, max-age=31536000, immutable
 
