@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://rnyfvhttbqkuaixotloc.supabase.co wss://rnyfvhttbqkuaixotloc.supabase.co https://cdn.jsdelivr.net https://api.emailjs.com https://api.mymemory.translated.net; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>DATASMITH — Workout 관리</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--bg:#0A0A0B;--coal:#121214;--white:#F4F3EF;--mid:#8E8D8A;--hair:rgba(244,243,239,.16);--hair2:rgba(244,243,239,.42);--ok:#8FE3B0;--bad:#FF9B8F}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--white);font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-size:14px;line-height:1.8;-webkit-font-smoothing:antialiased;min-height:100vh;padding:40px 24px 80px}
+.wrap{max-width:980px;margin:0 auto}
+.tag{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-size:10px;letter-spacing:.3em;color:var(--mid);text-transform:uppercase}
+h1{font-family:inherit;font-size:21px;font-weight:700;letter-spacing:-.01em;margin:10px 0 4px}
+.sub{font-size:12px;color:var(--mid);line-height:1.8}
+.card{background:var(--coal);border:1px solid var(--hair);padding:22px 20px;margin-top:16px}
+h2{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-size:15px;font-weight:600;margin-bottom:12px;letter-spacing:-.01em}
+label{display:block;font-size:11.5px;font-weight:600;color:var(--mid);letter-spacing:.06em;margin:12px 0 6px}
+input,select,textarea{width:100%;font:inherit;font-size:13.5px;padding:10px 12px;border:1px solid var(--hair);border-radius:0;background:transparent;color:var(--white);outline:none}
+input:focus,select:focus{border-color:var(--white)}
+select{appearance:none;-webkit-appearance:none}
+select option{background:var(--coal);color:var(--white)}
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+button{font:inherit;font-size:12px;font-weight:600;letter-spacing:.08em;padding:10px 16px;border:1px solid var(--hair);background:transparent;color:var(--white);cursor:pointer;transition:border-color .2s,background .2s,color .2s;display:inline-flex;align-items:center;justify-content:center;min-height:41px;white-space:normal;word-break:keep-all}
+button:hover{border-color:var(--white)}
+button.primary{background:var(--white);border-color:var(--white);color:#0A0A0B}
+button.primary:hover{background:transparent;color:var(--white)}
+button:disabled{opacity:.45;cursor:default}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.msg{font-size:12px;line-height:1.7;margin-top:10px;min-height:1em}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:8px}
+.stat{border:1px solid var(--hair);padding:10px 12px}
+.stat b{display:block;font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-size:18px}
+.stat span{font-size:10.5px;color:var(--mid);letter-spacing:.08em}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:12px}
+th,td{border:1px solid var(--hair);padding:8px 10px;text-align:left;vertical-align:top;word-break:keep-all;overflow-wrap:anywhere}
+th{background:#1B1B1D;font-size:11px;letter-spacing:.06em;color:var(--mid);font-weight:600}
+code.cd{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-size:11.5px;letter-spacing:.04em;word-break:break-all}
+.badge{display:inline-block;font-size:10px;letter-spacing:.08em;padding:2px 8px;border:1px solid var(--hair2);white-space:nowrap;word-break:keep-all}
+.badge.active{color:var(--ok);border-color:var(--ok)}
+.badge.used{color:#E3C98F;border-color:#E3C98F}
+.badge.expired,.badge.revoked{color:var(--bad);border-color:var(--bad)}
+.uses{font-size:11px;color:var(--mid);line-height:1.7}
+.linkbtn{border:0;padding:4px 6px;text-decoration:underline;text-underline-offset:3px;letter-spacing:0}
+.m-cards{display:none}
+.mcard{border:1px solid var(--hair);padding:14px;margin-top:10px}
+.mcard .mrow{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.mcard .mlabel{font-size:10px;color:var(--mid);letter-spacing:.08em}
+.mcard .mbtn2{flex:1 1 auto;min-height:41px;font-size:11.5px;padding:10px 10px}
+#blocked{display:none;text-align:center;padding:60px 20px}
+.toolbar{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.toolbar input,.toolbar select{width:auto;flex:1 1 160px}
+.created{margin-top:10px}
+.created .cd{display:inline-block;margin:2px 6px 2px 0}
+@media (max-width:720px){.grid2{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.lvp-hide-m{display:none}.m-tbl{display:none}.m-cards{display:block}}
+</style>
+<style>.req{border:1px solid var(--hair);padding:14px;margin-top:10px}.req .meta{font-size:12px;color:var(--mid)}.req img{max-width:100%;max-height:340px;display:block;margin:8px 0;border:1px solid var(--hair)}.req textarea{margin-top:8px}.tabs2{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}.tabs2 button[aria-pressed=true]{background:var(--white);color:#0A0A0B;border-color:var(--white)}</style>
+</head>
+<body>
+<div class="wrap" id="app" style="display:none;padding:28px 16px 60px">
+  <div class="tag">DATASMITH ADMIN</div>
+  <h1>Workout 관리</h1>
+  <p class="sub">전문가 인증 신청 심사, 인증 전문가 관리, 신고 처리를 합니다. 증빙 파일은 심사 목적으로만 열람하며, 승인·거절을 누르면 파일은 즉시 삭제됩니다. 최고관리자만 사용할 수 있습니다.</p>
+  <div class="tabs2" role="group"><button data-t="req" aria-pressed="true">신청 심사</button><button data-t="exp" aria-pressed="false">인증 전문가</button><button data-t="rep" aria-pressed="false">신고</button></div>
+  <div class="card"><div id="box">불러오는 중입니다</div><p class="msg" id="msg" role="status"></p></div>
+</div>
+<div id="blocked"><h1>접근 권한이 없습니다</h1><p class="sub">최고관리자만 볼 수 있는 화면입니다.</p></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+"use strict";
+var sb = supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co','sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-');
+var $ = function(id){return document.getElementById(id)};
+var tab='req', L=null, R=null;
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function fd(x){return x?new Date(x).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})+' (KST)':'—'}
+function msg(t,bad){var m=$('msg');m.textContent=t||'';m.className='msg '+(bad?'bad':'ok')}
+async function boot(){
+  var s=await sb.auth.getSession();
+  if(!(s&&s.data&&s.data.session)){location.replace('/login.html?next='+encodeURIComponent('/admin-experts.html'));return}
+  var ia=await sb.rpc('livera_is_super_admin');
+  if(!(ia&&ia.data===true)){$('blocked').style.display='block';return}
+  $('app').style.display='block';
+  document.querySelectorAll('.tabs2 button').forEach(function(b){b.onclick=function(){tab=b.dataset.t;document.querySelectorAll('.tabs2 button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});draw()}});
+  $('box').addEventListener('click',onClick);
+  load();
+}
+async function load(){
+  var a=await sb.rpc('wk_admin_expert_list'), b=await sb.rpc('wk_admin_reports');
+  if(a.error||b.error){ $('box').textContent='불러오지 못했습니다 — '+((a.error||b.error).message)+' (SQL 1018 적용 여부를 확인하세요)'; return }
+  L=a.data; R=b.data||[]; draw();
+}
+function draw(){
+  if(!L) return; var h='';
+  if(tab==='req'){
+    var rq=L.requests||[];
+    h=rq.length?rq.map(function(r){
+      var pend=r.status==='pending';
+      return '<div class="req" data-id="'+r.id+'"><b>'+esc(r.nick||'(닉네임 없음)')+'</b> · '+esc(r.email||'')+' <span class="badge '+(pend?'used':r.status==='approved'?'active':'revoked')+'">'+(pend?'심사 대기':r.status==='approved'?'승인':'거절')+'</span>'
+        +'<div class="meta">신청 '+fd(r.created_at)+(r.decided_at?' · 처리 '+fd(r.decided_at):'')+'</div><p style="margin-top:6px"><b>분야</b> '+esc(r.field)+'</p><p style="white-space:pre-wrap">'+esc(r.intro)+'</p>'
+        +(r.reject_reason?'<p class="meta">거절 사유: '+esc(r.reject_reason)+'</p>':'')
+        +(pend?'<div class="proof"><button data-a="proof" data-p="'+esc(r.proof_path)+'">증빙 파일 열기</button></div><textarea data-f="why" rows="2" maxlength="200" placeholder="거절 사유(거절할 때 신청자에게 표시됩니다)"></textarea><div class="row"><button class="primary" data-a="ok">승인</button><button data-a="no">거절</button></div>':'')+'</div>';
+    }).join(''):'<p class="sub">신청이 없습니다.</p>';
+  } else if(tab==='exp'){
+    var ex=L.experts||[];
+    h=ex.length?ex.map(function(e){return '<div class="req"><b>'+esc(e.nick||'')+'</b> · '+esc(e.email||'')+'<div class="meta">'+esc(e.field)+' · 승인 '+fd(e.approved_at)+'</div><div class="row"><button data-a="revoke" data-u="'+e.user_id+'">인증 해제</button></div></div>'}).join(''):'<p class="sub">인증된 전문가가 없습니다.</p>';
+  } else {
+    h=R.length?R.map(function(r){return '<div class="req"><span class="badge '+(r.handled?'active':'used')+'">'+(r.handled?'처리됨':'미처리')+'</span> '+(r.kind==='advice'?'조언':'운동 기록')+' · 대상 '+esc(r.target_nick||'(삭제됨)')
+      +'<div class="meta">신고자 '+esc(r.reporter||'')+' · '+fd(r.created_at)+'</div><p style="margin-top:6px"><b>사유</b> '+esc(r.reason)+'</p><p class="meta" style="white-space:pre-wrap">'+esc(r.target_text||'')+'</p>'
+      +(r.handled?'':'<div class="row"><button class="primary" data-a="hide" data-id="'+r.id+'">내용 숨김(비공개·삭제) 처리</button><button data-a="keep" data-id="'+r.id+'">문제 없음</button></div>')+'</div>'}).join(''):'<p class="sub">신고가 없습니다.</p>';
+  }
+  $('box').innerHTML=h;
+}
+async function onClick(e){
+  var b=e.target.closest('[data-a]'); if(!b) return; var a=b.dataset.a, card=b.closest('.req');
+  if(a==='proof'){
+    b.disabled=true; var p=b.dataset.p, r=await sb.storage.from('wk-proofs').createSignedUrl(p,120); b.disabled=false;
+    if(r.error) return msg('파일을 열지 못했습니다 — '+r.error.message,true);
+    var box=card.querySelector('.proof'), isPdf=/\.pdf$/i.test(p);
+    box.innerHTML=isPdf?'<a href="'+esc(r.data.signedUrl)+'" target="_blank" rel="noopener">PDF 열기(2분간 유효)</a>':'<img alt="증빙 파일" src="'+esc(r.data.signedUrl)+'">'; return;
+  }
+  if(a==='ok'||a==='no'){
+    var why=card.querySelector('[data-f=why]').value.trim();
+    if(a==='no'&&!why&&!confirm('사유 없이 거절할까요?')) return;
+    if(!confirm((a==='ok'?'승인':'거절')+'하면 증빙 파일이 삭제됩니다. 진행할까요?')) return;
+    b.disabled=true;
+    var r=await sb.rpc('wk_admin_expert_decide',{p_id:card.dataset.id,p_approve:a==='ok',p_reason:a==='no'?(why||null):null});
+    if(r.error){b.disabled=false;return msg('처리하지 못했습니다 — '+r.error.message,true)}
+    var path=r.data&&r.data.proof_path, rm='';
+    if(path){var d=await sb.storage.from('wk-proofs').remove([path]); if(d.error) rm=' (증빙 파일 삭제는 실패했습니다 — 저장소에서 직접 삭제해 주세요)'}
+    msg((a==='ok'?'승인했습니다.':'거절했습니다. 1개월 뒤 다시 신청할 수 있습니다.')+rm,!!rm); return load();
+  }
+  if(a==='revoke'){
+    if(!confirm('인증을 해제할까요? 이 전문가는 더 이상 조언을 남길 수 없습니다.')) return;
+    var r2=await sb.rpc('wk_admin_expert_revoke',{p_user:b.dataset.u}); if(r2.error) return msg('처리하지 못했습니다 — '+r2.error.message,true); msg('해제했습니다.'); return load();
+  }
+  if(a==='hide'||a==='keep'){
+    if(a==='hide'&&!confirm('신고된 내용을 숨김(운동 기록은 비공개, 조언은 삭제) 처리합니다. 진행할까요?')) return;
+    var r3=await sb.rpc('wk_admin_report_handle',{p_id:b.dataset.id,p_hide:a==='hide'}); if(r3.error) return msg('처리하지 못했습니다 — '+r3.error.message,true); msg('처리했습니다.'); return load();
+  }
+}
+boot();
+</script>
+<script src="/global-nav.js?v=2.1.0" defer></script>
+</body>
+</html>

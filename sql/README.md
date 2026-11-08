@@ -75,3 +75,10 @@ psql로 실행할 때는 이 파일들을 쓰지 말고 000-master-all-in-one.sq
 - 새 표 4개(wk_sessions·wk_sets·wk_custom_exercises·wk_plans) + 함수 2개(wk_export·wk_import). 기존 표·함수는 변경하지 않습니다.
 - 모든 표 RLS(본인 데이터만). 실행하지 않으면 Workout 은 「저장소 준비 중」 안내만 표시됩니다.
 - 되돌리면 저장된 운동 기록이 삭제됩니다(복원 불가) — 먼저 앱의 「백업」으로 내려받으세요.
+
+
+## 1018 — Workout 2단계: 커뮤니티 · 전문가 인증 (선택 · 1017 적용 후)
+- 파일: sql/1018-workout-community.sql · 되돌리기: sql/1018-workout-community-rollback.sql
+- 내용: 표 6개(커뮤니티 설정·좋아요·조언·신고·전문가·인증 신청), 비공개 저장소 `wk-proofs`(증빙 파일, 5MB), 함수 약 17개. 기존 표·함수는 wk_sessions 에 `is_public` 열 1개만 추가
+- 공개 정보에는 이메일·실명이 없고 닉네임만 나옵니다. 표 직접 접근은 막고 함수로만 읽고 씁니다
+- 순서: 1017 → 1018. 다시 실행해도 안전합니다(중복 생성 없음)

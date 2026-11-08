@@ -11,7 +11,7 @@
   var VAPID_PUBLIC = 'BHB0raJJKss_mwywRSTJrTFRQUX_LY1vbKGlwRgOoPavLgAm6JIw__MIF3Ttb-YVkwAEBJIfNkis9u8xOxWY5J4';
   var SVC_NAME = { livfolio: 'DATASMITH Asset', moapet: 'DATASMITH Pet', resume: 'DATASMITH CV', os: 'DATASMITH 공통' };
   var CH_NAME = { in_app_enabled: '앱 내', push_enabled: '푸시', email_enabled: '이메일' };
-  var sb = null, uid = null, catalog = [], prefs = {}, root = null, statusEl = null;
+  var secOpen = false, openC = {}, sb = null, uid = null, catalog = [], prefs = {}, root = null, statusEl = null;
 
   function client() { try { return window.supabase.createClient(SB_URL, SB_KEY); } catch (e) { return null; } }
   function pkey(s, c, e) { return s + '|' + c + '|' + e; }
@@ -63,7 +63,18 @@
   function injectCss() {
     if (document.getElementById('np-css')) return;
     var st = document.createElement('style'); st.id = 'np-css';
-    st.textContent = '#notif-prefs-root input[type=checkbox]{width:20px!important;height:20px!important;min-height:0!important;padding:0!important;margin:0!important;flex:0 0 auto;accent-color:#F4F3EF;border-radius:4px;cursor:pointer}'
+    st.textContent = '#notif-prefs-root .np-sum{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;cursor:pointer}'
+      + '#notif-prefs-root .np-sum::-webkit-details-marker{display:none}'
+      + '#notif-prefs-root .np-sum b{display:block;font-size:15px;letter-spacing:-.01em}'
+      + '#notif-prefs-root .np-sum small{display:block;margin-top:3px;font-size:11.5px;color:#8E8D8A;line-height:1.5}'
+      + '#notif-prefs-root .np-sum i{font-style:normal;font-size:22px;color:#8E8D8A;transition:transform .2s}'
+      + '#notif-prefs-root #np-sec[open]>.np-sum i{transform:rotate(90deg)}'
+      + '#notif-prefs-root .np-body{padding:0 14px 16px}'
+      + '#notif-prefs-root .np-push{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin-bottom:10px;border:1px solid rgba(244,243,239,.12);border-radius:12px;background:rgba(244,243,239,.03)}'
+      + '#notif-prefs-root .np-push b{font-size:13px}#notif-prefs-root .np-push small{display:block;margin-top:2px;font-size:11px;color:#8E8D8A;line-height:1.5}'
+      + '#notif-prefs-root #np-push{flex:0 0 auto;font:inherit;font-size:12px;padding:9px 14px;border-radius:8px;border:1px solid rgba(244,243,239,.24);background:transparent;color:#F4F3EF;cursor:pointer}'
+      + '#notif-prefs-root .np-svc{margin-top:10px;padding:12px 14px;border:1px solid rgba(244,243,239,.12);border-radius:12px;background:rgba(244,243,239,.02)}'
+      + '#notif-prefs-root input[type=checkbox]{width:20px!important;height:20px!important;min-height:0!important;padding:0!important;margin:0!important;flex:0 0 auto;accent-color:#F4F3EF;border-radius:4px;cursor:pointer}'
       + '#notif-prefs-root label{white-space:nowrap;word-break:keep-all;min-height:32px}'
       + '#notif-prefs-root details>summary{list-style:none;display:flex;align-items:center;min-height:36px}'
       + '#notif-prefs-root details>summary::-webkit-details-marker{display:none}'
@@ -83,23 +94,22 @@
     var svcs = [], seen = {};
     catalog.forEach(function (e) { if (!seen[e.service]) { seen[e.service] = 1; svcs.push(e.service); } });
     injectCss();
-    var h = '<section style="border:1px solid rgba(244,243,239,.16);border-radius:14px;background:#121214;color:#F4F3EF;padding:20px;margin:18px 0;font-family:\'Pretendard Variable\',Pretendard,system-ui,sans-serif">'
-      + '<h2 style="margin:0 0 4px;font-size:15px;letter-spacing:-.01em">알림 받기 설정</h2>'
-      + '<p style="margin:0 0 12px;font-size:12px;color:#8E8D8A">받고 싶은 활동만 선택하세요. 설정은 계정에 저장되어 모든 기기에서 유지됩니다. 변경 즉시 저장됩니다. <span id="np-status" style="margin-left:6px"></span></p>'
-      + '<div style="display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap">'
-      + '<button id="np-push" type="button" style="font:inherit;font-size:12px;padding:8px 12px;border-radius:8px;border:1px solid rgba(244,243,239,.24);background:transparent;color:#F4F3EF;cursor:pointer">브라우저 푸시 켜기</button>'
-      + '<span style="font-size:11px;color:#8E8D8A">푸시·이메일은 이벤트별로 켠 경우에만 발송됩니다.</span></div>';
+    var h = '<section style="border:1px solid rgba(244,243,239,.16);border-radius:14px;background:#121214;color:#F4F3EF;padding:0;margin:18px 0;font-family:\'Pretendard Variable\',Pretendard,system-ui,sans-serif">'
+      + '<details id="np-sec"' + (secOpen ? ' open' : '') + '><summary class="np-sum"><span><b>알림 받기 설정</b><small>받고 싶은 활동만 골라 받습니다 · 변경 즉시 저장 <span id="np-status" style="margin-left:4px"></span></small></span><i aria-hidden="true">›</i></summary>'
+      + '<div class="np-body">'
+      + '<div class="np-push"><div><b>브라우저 푸시</b><small>푸시·이메일은 아래에서 이벤트별로 켠 경우에만 발송됩니다.</small></div>'
+      + '<button id="np-push" type="button">푸시 켜기</button></div>';
     svcs.forEach(function (s) {
       var on = svcOn(s);
-      h += '<div style="border-top:1px solid rgba(244,243,239,.12);padding:12px 0">'
+      h += '<div class="np-svc">'
         + '<label style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;cursor:pointer">'
-        + '<input type="checkbox" data-svc="' + s + '" data-all="1"' + (on ? ' checked' : '') + '> ' + SVC_NAME[s]
+        + '<input type="checkbox" data-svc="' + s + '" data-all="1"' + (on ? ' checked' : '') + '> ' + (SVC_NAME[s] || s)
         + '<span style="font-weight:400;font-size:11px;color:#8E8D8A">전체 알림</span></label>';
       var cats = [], seenC = {};
       catalog.forEach(function (e) { if (e.service === s && !seenC[e.category]) { seenC[e.category] = 1; cats.push(e.category); } });
       cats.forEach(function (c) {
         var con = on && catOn(s, c);
-        h += '<details' + (on ? ' open' : '') + ' style="margin:8px 0 0 16px"><summary style="cursor:pointer;font-size:12.5px;font-weight:600;color:' + (on ? '#F4F3EF' : '#5f5e5c') + '">'
+        h += '<details data-ok="' + s + '|' + c + '"' + (openC[s + '|' + c] ? ' open' : '') + ' style="margin:8px 0 0 0"><summary style="cursor:pointer;font-size:12.5px;font-weight:600;color:' + (on ? '#F4F3EF' : '#5f5e5c') + '">'
           + '<label style="display:inline-flex;align-items:center;gap:6px" onclick="event.stopPropagation()">'
           + '<input type="checkbox" data-svc="' + s + '" data-cat="' + c + '"' + (catOn(s, c) ? ' checked' : '') + (on ? '' : ' disabled') + '> ' + c + '</label></summary>'
           + '<div style="margin:6px 0 0 18px">';
@@ -118,8 +128,10 @@
       });
       h += '</div>';
     });
-    h += '</section>';
+    h += '</div></details></section>';
     root.innerHTML = h;
+    var sec = document.getElementById('np-sec'); if (sec) sec.addEventListener('toggle', function () { secOpen = sec.open; });
+    root.querySelectorAll('details[data-ok]').forEach(function (d) { d.addEventListener('toggle', function () { openC[d.getAttribute('data-ok')] = d.open; }); });
     statusEl = document.getElementById('np-status');
     root.querySelectorAll('input[type=checkbox]').forEach(function (el) {
       el.addEventListener('change', function () {

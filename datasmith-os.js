@@ -11,8 +11,10 @@
     { key: 'livfolio', name: 'DATASMITH Asset', ko: 'DATASMITH Asset', desc: '개인 자산 · 가치 관리', url: '/datasmith-asset/' },
     { key: 'moapet', name: 'DATASMITH Pet', ko: 'DATASMITH Pet', desc: '반려동물 라이프 · 케어 기록', url: '/datasmith-pet/' },
     { key: 'resume', name: 'DATASMITH CV', ko: '경력 아카이브', desc: '경력 · 전문성 아카이브', url: '/datasmith-cv/#/admin' },
-    { key: 'business', name: 'DATASMITH Business', ko: 'DATASMITH Business', desc: '매출 · 손익 · 업종별 관리', url: '/datasmith-business/' }
+    { key: 'business', name: 'DATASMITH Business', ko: 'DATASMITH Business', desc: '매출 · 손익 · 업종별 관리', url: '/datasmith-business/' },
+    { key: 'workout', name: 'DATASMITH Workout', ko: 'DATASMITH Workout', desc: '운동 기록 · 루틴 · 커뮤니티', url: '/datasmith-workout/' }
   ];
+  var OPEN_APPS = { workout: true };   /* 멤버십 판정 없이 로그인한 모든 회원이 이용하는 서비스 */
   var TIER_KO = { free: 'Free', plus: 'Plus', premium: 'Premium', elite: 'Elite', business: 'Business' };
   var ACCENTS = ['#E3C98F', '#C9B8E8', '#8FBFE3', '#8FE3B0', '#E4A3A3'];
   var WIDGETS = [
@@ -24,14 +26,14 @@
     { key: 'apps', tag: '설치된 앱' }
   ];
   var DEFAULTS = {
-    theme: 'dark', accent: '#E3C98F', dock: true,
+    theme: 'dark', accent: '#E3C98F', dock: true, tz: 'Asia/Seoul',
     widgets: { clock: true, member: true, notif: true, fav: true, recent: true, apps: true },
     widgetOrder: ['clock', 'fav', 'member', 'notif', 'recent', 'apps'],
     favs: [], recent: {}
   };
   function fixN(a) { var f = window.DS_NAME_FIX; return f ? a.map(function (n) { n.title = f(n.title); n.body = f(n.body); return n; }) : a; }
   var sb = null, P = null, mem = null, access = {}, notifs = [], unread = 0, email = '';
-  var SVC_KO = { livfolio: 'DATASMITH Asset', moapet: 'DATASMITH Pet', resume: 'DATASMITH CV', business: 'DATASMITH Business', os: 'DATASMITH' };
+  var SVC_KO = { livfolio: 'DATASMITH Asset', moapet: 'DATASMITH Pet', resume: 'DATASMITH CV', business: 'DATASMITH Business', workout: 'DATASMITH Workout', os: 'DATASMITH' };
   var nfilter = 'all';
   function toast(msg) {
     var t = document.getElementById('os-toast'); if (!t) return;
@@ -111,15 +113,21 @@
     if (m < 1440) return Math.floor(m / 60) + '시간 전';
     return Math.floor(m / 1440) + '일 전';
   }
-  function clockTxt() {
-    var d = new Date(), z = function (n) { return (n < 10 ? '0' : '') + n; };
-    var wk = ['일', '월', '화', '수', '목', '금', '토'][d.getDay()];
-    return z(d.getHours()) + ':' + z(d.getMinutes()) + ':' + z(d.getSeconds());
+  /* 시간대: 계정 설정(P.tz)에 저장되어 바꾸기 전까지 유지됩니다. 기본 KST. 'auto' 는 기기 시간대. */
+  var TZS = [['Asia/Seoul', 'KST', '한국 표준시', '+9'], ['Asia/Tokyo', 'JST', '일본 표준시', '+9'], ['Asia/Shanghai', 'CST', '중국 표준시', '+8'], ['Asia/Singapore', 'SGT', '싱가포르 표준시', '+8'],
+    ['Asia/Dubai', 'GST', '걸프 표준시', '+4'], ['UTC', 'UTC', '협정 세계시 (GMT)', '+0'], ['Europe/London', 'GMT/BST', '영국', '+0/+1'], ['Europe/Paris', 'CET/CEST', '중부 유럽', '+1/+2'],
+    ['America/New_York', 'EST/EDT', '미국 동부', '-5/-4'], ['America/Chicago', 'CST/CDT', '미국 중부', '-6/-5'], ['America/Los_Angeles', 'PST/PDT', '미국 서부', '-8/-7'], ['Australia/Sydney', 'AEST/AEDT', '시드니', '+10/+11']];
+  function tzId() { var t = P && P.tz; if (t === 'auto') { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Seoul'; } catch (e) { return 'Asia/Seoul'; } } return t && TZS.some(function (x) { return x[0] === t; }) ? t : 'Asia/Seoul'; }
+  function tzShort() { var id = tzId(), r = TZS.filter(function (x) { return x[0] === id; })[0]; return r ? r[1] : id; }
+  function tzParts(ts) {
+    try {
+      var f = new Intl.DateTimeFormat('en-GB', { timeZone: tzId(), hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', weekday: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' }), o = {};
+      f.formatToParts(ts ? new Date(ts) : new Date()).forEach(function (x) { o[x.type] = x.value; }); return o;
+    } catch (e) { var d = ts ? new Date(ts) : new Date(); return { year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate(), weekday: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()], hour: d.getHours(), minute: d.getMinutes(), second: d.getSeconds() }; }
   }
-  function dateTxt() {
-    var d = new Date(), wk = ['일', '월', '화', '수', '목', '금', '토'][d.getDay()];
-    return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + wk + ')';
-  }
+  var WKK = { Sun: '일', Mon: '월', Tue: '화', Wed: '수', Thu: '목', Fri: '금', Sat: '토' };
+  function clockTxt() { var o = tzParts(), z = function (n) { n = String(n); return n.length < 2 ? '0' + n : n; }; return z(o.hour) + ':' + z(o.minute) + ':' + z(o.second); }
+  function dateTxt() { var o = tzParts(); return o.year + '년 ' + (+o.month) + '월 ' + (+o.day) + '일 (' + (WKK[o.weekday] || '') + ') · ' + tzShort(); }
 
   /* ---------- 앱 상태 판정 ---------- */
   function appState(key) {
@@ -174,12 +182,12 @@
     order.forEach(function (k) {
       if (P.widgets && P.widgets[k] === false) return;
       if (k === 'clock') {
-        html += '<div class="os-w" data-w="clock"><span class="wtag">지금</span><div class="clock" id="os-clock">' + clockTxt() + '</div><div class="wsub">' + esc(dateTxt()) + '</div>'
+        html += '<div class="os-w" data-w="clock"><span class="wtag">지금</span><div class="clock" id="os-clock">' + clockTxt() + '</div><div class="wsub" id="os-date">' + esc(dateTxt()) + '</div>'
           + ctl(k) + '</div>';
       } else if (k === 'member') {
         var stTxt = !mem ? '정보 없음' : mem.status === 'grandfathered' ? '기존 이용자 · 전체 서비스' : mem.status === 'revoked' ? '권한 회수됨' : mem.status === 'canceled' ? '해지됨' : '활성';
         html += '<div class="os-w" data-w="member"><span class="wtag">멤버십</span><div class="wbig">' + esc(mem && mem.tier ? (TIER_KO[mem.tier] || mem.tier) : '-') + '</div>'
-          + '<div class="wsub">' + esc(stTxt) + ' · 이용 가능 앱 ' + APPS.filter(function (a) { return access[a.key]; }).length + '/3</div>'
+          + '<div class="wsub">' + esc(stTxt) + ' · 이용 가능 앱 ' + APPS.filter(function (a) { return access[a.key]; }).length + '/' + APPS.length + '</div>'
           + '<button type="button" class="wrow" data-href="/account.html"><em>멤버십 관리</em><small>→</small></button>'
           + ctl(k) + '</div>';
       } else if (k === 'notif') {
@@ -225,6 +233,7 @@
     livfolio: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><rect x="4" y="12.5" width="4.4" height="8" rx="1"/><rect x="9.8" y="8" width="4.4" height="12.5" rx="1"/><rect x="15.6" y="3.5" width="4.4" height="17" rx="1"/></svg>',
     moapet: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><ellipse cx="12" cy="15.8" rx="4.6" ry="3.9"/><circle cx="6.2" cy="11.2" r="2"/><circle cx="9.9" cy="8.2" r="2.1"/><circle cx="14.1" cy="8.2" r="2.1"/><circle cx="17.8" cy="11.2" r="2"/></svg>',
     resume: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M6 2h8l5 5v15H6V2zm2.5 10.2h7v1.8h-7v-1.8zm0 3.6h7v1.8h-7v-1.8z"/></svg>',
+    workout: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M3 9.5h2V7h2v10H5v-2.5H3zm18 0h-2V7h-2v10h2v-2.5h2zM8 11h8v2H8z"/></svg>',
     business: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9 3h6a1 1 0 0 1 1 1v2h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4V4a1 1 0 0 1 1-1zm1 2v1h4V5h-4zm-6 7v6h16v-6h-7v1.5h-2V12H4z"/></svg>'
   };
   function renderDock() {
@@ -274,13 +283,14 @@
     $('os-nlist').innerHTML = rows || '<div class="empty" style="color:var(--mid);font-size:12.5px;padding:10px 0">알림이 아직 없습니다.</div>';
   }
   function dateTxt2(ts) {
-    var d = new Date(ts), z = function (n) { return (n < 10 ? '0' : '') + n; };
-    return (d.getMonth() + 1) + '.' + d.getDate() + ' ' + z(d.getHours()) + ':' + z(d.getMinutes());
+    var o = tzParts(ts), z = function (n) { n = String(n); return n.length < 2 ? '0' + n : n; };
+    return (+o.month) + '.' + (+o.day) + ' ' + z(o.hour) + ':' + z(o.minute);
   }
   function renderSettings() {
     $('os-themes').querySelectorAll('.opt').forEach(function (b) { b.classList.toggle('on', b.dataset.theme === P.theme); });
     $('os-accents').querySelectorAll('.acc').forEach(function (b) { b.classList.toggle('on', b.dataset.accent === P.accent); });
     $('os-dockopt').querySelectorAll('.opt').forEach(function (b) { b.classList.toggle('on', String(P.dock !== false) === b.dataset.dock); });
+    var tz = $('os-tz'); if (tz) { if (!tz.options.length) tz.innerHTML = '<option value="auto">내 기기 시간대 (자동)</option>' + TZS.map(function (x) { return '<option value="' + x[0] + '">' + x[1] + ' · ' + x[2] + ' (UTC' + x[3] + ')</option>'; }).join(''); tz.value = P.tz === 'auto' ? 'auto' : tzId(); }
   }
   function renderSearch(q) {
     q = (q || '').trim().toLowerCase();
@@ -323,9 +333,9 @@
     ]).then(function (rs) {
       if (seq !== loadSeq) return;
       mem = rs[0].d || null;
-      access = {};
+      access = { workout: true };
       (rs[1].d || []).forEach(function (r) { if (r && r.service_key) access[r.service_key] = r.allowed; });
-      var fb = APPS.filter(function (a) { return access[a.key] === undefined; });
+      var fb = APPS.filter(function (a) { return access[a.key] === undefined && !OPEN_APPS[a.key]; });
       if (!rs[1].err && !fb.length) { finishLoad(seq, rs); return; }
       // my_service_access 가 실패했거나 일부 판정이 비어 있으면 — 앱별 has_service_access 로 서버 권한을 다시 확인합니다.
       Promise.all(fb.map(function (a) {
@@ -406,11 +416,21 @@
       var b = e.target.closest('[data-notif]'); if (!b) return;
       sb.rpc('mark_notification_read', { p_id: b.dataset.notif }).then(function () { try { document.dispatchEvent(new CustomEvent('livera:notif-changed')); } catch (e) {} refreshNotifs(); go(b.dataset.href); });
     });
-    $('os-nall').onclick = function () { sb.rpc('mark_all_notifications_read').then(function () { try { document.dispatchEvent(new CustomEvent('livera:notif-changed')); } catch (e) {} refreshNotifs(); }); };
+    $('os-nall').onclick = function () {
+      var btn = this, now = new Date().toISOString(); btn.disabled = true;
+      notifs.forEach(function (n) { if (!n.read_at) n.read_at = now; }); unread = 0; renderBar(); renderWidgets(); renderNotifs();
+      function done() { btn.disabled = false; try { document.dispatchEvent(new CustomEvent('livera:notif-changed')); } catch (e) {} refreshNotifs(); }
+      sb.rpc('mark_all_notifications_read').then(function (r) {
+        if (!r || !r.error) return done();
+        /* 함수 호출이 막힌 경우: 내 알림을 직접 읽음으로 바꿉니다(본인 알림만 수정 가능) */
+        return sb.from('livera_notifications').update({ read_at: now }).is('read_at', null).then(function (r2) { if (r2 && r2.error) toast('전체 읽음 처리에 실패했습니다 — ' + r2.error.message); done(); });
+      }).catch(function () { toast('전체 읽음 처리에 실패했습니다 — 연결 상태를 확인해 주세요.'); done(); });
+    };
     var nfx = $('os-nfilter');
     if (nfx) nfx.addEventListener('click', function (e) { var b = e.target.closest('[data-nf]'); if (b) { nfilter = b.dataset.nf; renderNotifs(); } });
     $('os-themes').addEventListener('click', function (e) { var b = e.target.closest('[data-theme]'); if (b) savePrefs({ theme: b.dataset.theme }); });
     $('os-accents').addEventListener('click', function (e) { var b = e.target.closest('[data-accent]'); if (b) savePrefs({ accent: b.dataset.accent }); });
+    if ($('os-tz')) $('os-tz').addEventListener('change', function () { savePrefs({ tz: this.value }); });
     $('os-dockopt').addEventListener('click', function (e) { var b = e.target.closest('[data-dock]'); if (b) savePrefs({ dock: b.dataset.dock === 'true' }); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePanels(); });
     document.addEventListener('click', function (e) {
@@ -443,7 +463,7 @@
     try { if (new URLSearchParams(location.search).get('panel') === 'notif') setTimeout(function () { openPanel('os-notif'); }, 150); } catch (e) {}
     hideOv();                             // UI 준비 완료 — 오버레이 제거(데이터는 도착 대로 채움)
     load().catch(function () {});
-    setInterval(function () { var c = $('os-clock'); if (c) c.textContent = clockTxt(); }, 1000);
+    setInterval(function () { var c = $('os-clock'); if (c) { c.textContent = clockTxt(); var dd = $('os-date'); if (dd) dd.textContent = dateTxt(); } }, 1000);
     setInterval(refreshNotifs, 60000);
   }
 

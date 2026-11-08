@@ -44,3 +44,16 @@
 .cn.pop{animation:wkpop .45s ease-out}
 @keyframes wkpop{0%{transform:scale(.6);opacity:.3}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.cn.pop{animation:none}.prog i,.cnt .rp{transition:none}}
+/* 커뮤니티 */
+.fi{display:flex;gap:8px;align-items:stretch}
+.fi .li{flex:1;min-width:0}
+.lk{flex:0 0 auto;min-width:58px;border:1px solid var(--hair2);background:var(--surf);color:var(--ink);border-radius:12px;cursor:pointer;font-size:14px}
+.lk[aria-pressed=true]{color:var(--gold);border-color:var(--gold)}
+.badge{display:inline-block;padding:1px 7px;border-radius:999px;border:1px solid var(--gold);color:var(--gold);font-size:11px;font-weight:700;vertical-align:1px}
+.badge.live{background:var(--gold);color:var(--goldink)}
+.warn{padding:12px;margin:10px 0;border:1px solid var(--hair2);border-left:3px solid var(--gold);border-radius:10px;background:var(--bg);font-size:13px;line-height:1.6}
+.warn ul{margin:6px 0 0;padding-left:18px}
+.ok2{padding:12px;margin-top:10px;border:1px solid var(--gold);border-radius:10px;font-weight:600}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:12px 0 0;cursor:pointer}
+.chk input{width:20px;height:20px;margin-top:2px;accent-color:var(--gold)}
+.chk em{display:block;font-style:normal;font-size:12px;color:var(--mid);font-weight:400}

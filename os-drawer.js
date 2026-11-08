@@ -32,7 +32,7 @@
       + '<button type="button" class="dr-i" data-go="os-gear"><span>통합 설정</span></button>'
       + '<a href="/account.html"><span>내 계정 · 멤버십</span></a>'
       + '<div class="dr-foot"><a href="/policies/privacy.html">개인정보 처리방침</a><a href="/policies/terms.html">이용약관</a><a href="/version.html">버전 관리</a><a href="/brand.html">BI/CI</a></div>'
-      + '<div class="ds-biz" style="padding:10px 8px 0;font-size:10px;line-height:1.8;color:var(--mid);word-break:keep-all">이메일 : <a href="mailto:admin@datasmith.co.kr" style="color:inherit;text-decoration:underline">admin@datasmith.co.kr</a><br>대표자 : 현기범<br>본 서비스는 현재 시점에서 영업(사업) 활동을 영위하고 있지 않습니다. 추후 영업 활동을 시작하거나 법인으로 전환하는 경우, 서비스 홈 화면에 사전 공지한 후 사업자 정보 등 추가 정보를 기재할 예정입니다. 공지는 상시 게시될 수 있으며, 공지 후 내용이 변경될 수 있습니다.</div>';
+      + '<div class="ds-biz" style="padding:10px 8px 0;font-size:10px;line-height:1.8;color:var(--mid);word-break:keep-all">이메일 : <a href="mailto:admin@datasmith.co.kr" style="color:inherit;text-decoration:underline">admin@datasmith.co.kr</a><br>대표자 : 현기범<b style="display:block;margin-top:.8em;font-weight:700;color:var(--white,var(--ink,#F4F3EF))">본 서비스는 현재 시점에서 영업(사업) 활동을 영위하고 있지 않습니다. 추후 영업 활동을 시작하거나 법인으로 전환하는 경우, 서비스 홈 화면에 사전 공지한 후 사업자 정보 등 추가 정보를 기재할 예정입니다. 공지는 상시 게시될 수 있으며, 공지 후 내용이 변경될 수 있습니다.</b></div>';
     nav.innerHTML = h;
   }
   function init() {

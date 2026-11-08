@@ -14,17 +14,22 @@ window.DS_SERVICES = [
     overview: '내 자산과 처분 기록을 한곳에 모으고, 가치 변화와 손익을 리포트로 보여주는 개인 자산 관리 서비스입니다.',
     purpose: '흩어진 자산 정보를 정리해, 지금 내 자산이 얼마이고 처분하면 어떤 결과가 나오는지 근거와 함께 확인하도록 돕습니다.',
     features: ['자산 등록·수정, 사진·영수증 첨부(글자 읽기 보조)', '감가상각·일일 사용 비용·처분 손익 자동 계산', '중고 시세 참고 링크, 구독·고정비 금액 변경 이력', '일괄 등록·수정, 데이터 내보내기·복원', '가족·워크스페이스 함께 관리, 자산 공유, 토론장'],
-    access: ['Free · 7일 체험', 'Plus', 'Premium', 'Elite'], accessNote: 'Free는 7일 체험(서비스 1개·계정당 1회), Plus는 서비스 1개, Premium은 서비스 2개를 선택하고, Elite는 Asset·Pet·CV를 모두 이용합니다.' },
+    access: ['Free · 7일 체험', 'Plus', 'Premium', 'Elite'], accessNote: 'Free는 7일 체험(서비스 1개·계정당 1회), Plus는 서비스 1개, Premium은 서비스 2개를 선택하고, Elite는 멤버십 대상 서비스를 모두 이용합니다.' },
   { key: 'pet',   svc: 'moapet',   logo: 'pet',   name: 'DATASMITH Pet',   desc: '반려동물 라이프 · 케어', url: '/datasmith-pet/',      prefix: '/datasmith-pet',   light: '#0F4A3F', dark: '#7FD1B9',
     overview: '반려동물의 프로필, 접종·건강·식사·산책 기록을 남기고 가족과 함께 관리하는 반려동물 케어 서비스입니다.',
     purpose: '일상의 돌봄 기록을 쌓아 일정과 변화를 놓치지 않게 돕습니다. 진단이 아닌 참고 정보이며, 건강 문제는 수의사와 상담해 주세요.',
     features: ['반려동물 등록, 예방접종·체중·건강 기록', '산책(거리·경로)·배변·음수량 등 활동 기록', '급여 성분 알러지 의심도 분석, 사료 칼로리 기록', '함께 쓰기(공동 보호자), 산책 파티와 사진 게시판', '통계·리포트'],
-    access: ['Free · 7일 체험', 'Plus', 'Premium', 'Elite'], accessNote: 'Free는 7일 체험(서비스 1개·계정당 1회), Plus는 서비스 1개, Premium은 서비스 2개를 선택하고, Elite는 Asset·Pet·CV를 모두 이용합니다.' },
+    access: ['Free · 7일 체험', 'Plus', 'Premium', 'Elite'], accessNote: 'Free는 7일 체험(서비스 1개·계정당 1회), Plus는 서비스 1개, Premium은 서비스 2개를 선택하고, Elite는 멤버십 대상 서비스를 모두 이용합니다.' },
   { key: 'cv',    svc: 'resume',   logo: 'cv',    name: 'DATASMITH CV',    desc: '경력 · 전문성 아카이브',  url: '/datasmith-cv/#/admin', prefix: '/datasmith-cv',    light: '#6D5BB5', dark: '#C3B4F2',
     overview: '경력, 프로젝트, 기술을 섹션별로 기록하고 이력서·포트폴리오 문서로 정리해 내보내는 아카이브 서비스입니다.',
     purpose: '쌓아 둔 경력 기록을 한곳에서 관리하고, 필요할 때 목적에 맞는 문서로 빠르게 만들 수 있게 돕습니다.',
     features: ['경력·경험·성과 문서 등록·수정', 'PDF 저장·인쇄, 영문 자동 번역(참고용)', '문서별 고유 ID 공유, 초대·열람 코드 발급·만료·회수', '열람 요청과 안내 메일'],
-    access: ['Free · 7일 체험', 'Plus', 'Premium', 'Elite'], accessNote: 'Free는 7일 체험(서비스 1개·계정당 1회), Plus는 서비스 1개, Premium은 서비스 2개를 선택하고, Elite는 Asset·Pet·CV를 모두 이용합니다.' },
+    access: ['Free · 7일 체험', 'Plus', 'Premium', 'Elite'], accessNote: 'Free는 7일 체험(서비스 1개·계정당 1회), Plus는 서비스 1개, Premium은 서비스 2개를 선택하고, Elite는 멤버십 대상 서비스를 모두 이용합니다.' },
+  { key: 'workout', svc: 'workout', open: true, name: 'DATASMITH Workout', desc: '운동 기록 · 루틴 · 커뮤니티', url: '/datasmith-workout/', prefix: '/datasmith-workout', light: '#9A3D2B', dark: '#F0A58F',
+    overview: '운동을 스톱워치로 기록하고 부위별 루틴·보고서로 확인하며, 원하면 다른 이용자와 운동을 공유하는 운동 기록 서비스입니다.',
+    purpose: '운동 시간·세트·무게를 쉽게 남기고 내 기록 안에서 추천과 통계를 확인하도록 돕습니다. 의학·건강 상담이 아닌 기록 도구입니다.',
+    features: ['스톱워치·안내 모드(세트·횟수·휴식 안내)로 운동 기록', '몸 그림으로 부위 선택, 종목 목록·직접 추가', '요일별 분할 루틴과 내 기록 기반 추천', '월별 보고서(운동 시간·볼륨·최고 무게)', '커뮤니티(선택): 운동 공개·좋아요, 인증 전문가 조언', '백업 내보내기·복원'],
+    access: ['모든 회원'], accessNote: '별도 멤버십 없이 로그인한 모든 회원이 이용할 수 있습니다.' },
   { key: 'business', svc: 'business', logo: 'business', name: 'DATASMITH Business', desc: '매출 · 손익 · 업종별 관리', url: '/datasmith-business/', prefix: '/datasmith-business', light: '#8A5F10', dark: '#E8B04B', tierOnly: 'business',
     overview: '매출과 비용을 기록하면 원가와 손익을 자동으로 계산해 대시보드로 보여주는 사업자용 관리 서비스입니다. 업종별 템플릿에 항목을 직접 추가·수정할 수 있습니다.',
     purpose: '자영업자·프리랜서·기업이 매출과 손익을 한눈에 파악해 다음 운영 결정을 내리도록 돕습니다. 세무·회계 자문이 아닌 참고 자료입니다. Business 등급 전용 서비스입니다.',
@@ -37,6 +42,7 @@ window.DS_LOGO = (function () {
   var PNG = { business: 14.82 };                                   // 여백 없는 PNG 가로 로고 비율 (SVG 키트 수령 후 SVG 로 교체 예정)
   function file(k, theme) { return '/brand/' + (k === 'home' ? 'datasmith' : k) + '-' + theme + (PNG[k] ? '.png' : '.svg'); }
   function html(k, theme, h) {
+    if (!R[k] && !PNG[k]) return '<b style="font-size:' + Math.round(h * 0.8) + 'px;letter-spacing:.02em">DATASMITH ' + k.charAt(0).toUpperCase() + k.slice(1) + '</b>';
     var alt = k === 'home' ? 'DATASMITH' : 'DATASMITH ' + k.charAt(0).toUpperCase() + k.slice(1);
     if (PNG[k]) return '<img src="' + file(k, theme) + '" alt="' + alt + '" style="display:block;height:' + h + 'px;width:auto">';
     return '<span style="display:inline-block;position:relative;overflow:hidden;vertical-align:middle;height:' + h + 'px;width:' + (h * R[k]).toFixed(1) + 'px">'
@@ -512,7 +518,10 @@ function __liveraMountCbar() {
       pop.querySelector('.cnp-x').addEventListener('click', closePop);
       pop.querySelector('.cnp-all').addEventListener('click', function () {
         if (!sb2) return;
-        sb2.rpc('mark_all_notifications_read').then(function () { popItems = null; popLoad(); poll(); });
+        sb2.rpc('mark_all_notifications_read').then(function (r) {
+          if (r && r.error) return sb2.from('livera_notifications').update({ read_at: new Date().toISOString() }).is('read_at', null).then(function () { popItems = null; popLoad(); poll(); });
+          popItems = null; popLoad(); poll();
+        });
       });
       pop.addEventListener('click', function (e) {
         var it = e.target.closest('[data-nid]'); if (!it) return;
