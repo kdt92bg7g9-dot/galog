@@ -4154,7 +4154,7 @@ function walkNoteModal(id) {
   if (!w) { toast('산책 기록을 찾을 수 없습니다'); return; }
   const d = new Date(w.start);
   openModal(`
-    <div class="m-head"><div><h3>산책 기록 수정</h3><div class="s">${fmtDate(d)} ${DOW[d.getDay()]} ${hhmm(d)} · ${esc(w.place || '산책')}${w.grp ? ' · 함께한 아이들 기록에도 같이 반영됩니다' : ''}</div></div>
+    <div class="m-head"><div><h3>산책 기록 수정</h3><div class="s">${fmtDate(d)} ${DOW[d.getDay()]} ${hhmm(d)} · ${esc(w.place || '산책')}</div></div>
       <button class="icon-btn x" data-act="close-modal">✕</button></div>
     <div class="m-body">
       <div class="grid2">
@@ -4181,7 +4181,7 @@ function walkNoteModal(id) {
       <div class="field" style="margin-top:12px"><label>메모</label>
         <textarea class="input" id="wnNote" rows="4" style="height:auto;font-family:inherit;line-height:1.55;padding:10px" placeholder="산책 메모 입력">${esc(w.note || '')}</textarea>
       </div>
-      <div class="tiny muted" style="margin-top:8px">${w.grp ? '날짜·시간·거리·장소·만난 친구·메모·사진은 함께한 아이들의 같은 산책 기록에도 반영됩니다. 몸무게는 이 아이 기록에만 저장됩니다.' : '수정한 내용은 이 산책 기록에 저장됩니다.'}</div>
+      <div class="tiny muted" style="margin-top:8px">${w.grp ? '수정한 내용은 이 아이의 기록에만 저장됩니다(함께한 다른 아이 기록은 바뀌지 않습니다). 파티에 올린 글을 파티에서 수정하면 모든 아이의 기록에 반영됩니다.' : '수정한 내용은 이 산책 기록에 저장됩니다.'}</div>
     </div>
     <div class="m-foot"><button class="btn btn-line" data-act="walk-del" data-v="${w.id}">기록 삭제</button>
       <button class="btn btn-primary" style="flex:1" data-act="save-walk-note" data-v="${w.id}">저장</button></div>`, true);
@@ -4402,10 +4402,7 @@ document.addEventListener('click', (e) => {
       w.met = ($('#wnMet') ? $('#wnMet').value.trim() : '');
       w.note = ($('#wnNote') ? $('#wnNote').value.trim() : '');
       if (window.WalkMulti) { const ph = window.WalkMulti.photos('wn'); if (ph.length) w.photos = ph; else delete w.photos; }
-      if (w.grp) {   /* 함께 걸은 아이들의 같은 산책 기록에도 공통 내용 반영 */
-        const lists = [S.walks || []]; Object.keys(S.store || {}).forEach(k => { if (S.store[k] && Array.isArray(S.store[k].walks)) lists.push(S.store[k].walks); });
-        lists.forEach(l => l.forEach(x => { if (x !== w && x.grp === w.grp) { ['start', 'end', 'durationMin', 'distanceKm', 'distSrc', 'place', 'met', 'note'].forEach(f => { x[f] = w[f]; }); if (w.photos) x.photos = w.photos.slice(); else delete x.photos; } }));
-      }
+      /* 한 아이의 기록을 고치거나 지워도 다른 아이(프로필)의 기록에는 반영하지 않습니다. 단, 산책 파티 글을 수정하면 연결된 모든 아이의 기록에 반영됩니다. */
       if (window.MOAPET_HEALTH) { const src = window.MOAPET_HEALTH.applyWalkWeight(w, ($('#wnKg') ? $('#wnKg').value : '').trim()); if (w.weightKg) toast('몸무게 ' + w.weightKg + 'kg' + (src === 'carried' ? ' (이전 값 재사용)' : ' (직접 측정)') + ' 반영'); }
       if (window.WalkParty && window.WalkParty.syncWalk) { if (typeof save === 'function') save(); window.WalkParty.syncWalk(w, oldStartWn); }
       closeModal(); render(); toast('산책 기록이 저장되었습니다'); break;

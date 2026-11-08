@@ -235,7 +235,7 @@
     var pad = function (n) { return ('0' + n).slice(-2); };
     var lk0 = myLinkedWalks(d)[0], peAuto = !!(lk0 && lk0.distSrc === 'est');
     st.pe = { id: po.id, ready: !po.ph_n };
-    openModal('<div class="m-head"><div><h3>파티 산책 기록 수정</h3><div class="s">수정하면 내 산책 기록에도 같이 반영됩니다</div></div><button class="icon-btn x" data-wp="back">✕</button></div><div class="m-body">' +
+    openModal('<div class="m-head"><div><h3>파티 산책 기록 수정</h3><div class="s">수정하면 이 파티 글과 연결된 내 모든 아이의 산책 기록에 반영됩니다</div></div><button class="icon-btn x" data-wp="back">✕</button></div><div class="m-body">' +
       '<div class="grid2"><div class="field"><label>날짜</label><input class="input" type="date" id="peDate" value="' + s0.getFullYear() + '-' + pad(s0.getMonth() + 1) + '-' + pad(s0.getDate()) + '"></div>' +
       '<div class="field"><label>시작 시간</label><input class="input" type="time" id="peTime" value="' + pad(s0.getHours()) + ':' + pad(s0.getMinutes()) + '"></div></div>' +
       '<div class="grid2"><div class="field"><label>시간 (분)</label><input class="input" type="number" id="peMin" value="' + (Number(d.min) || 0) + '" oninput="window.__walkEstSync(\'peMin\',\'peKm\',\'peHint\')"></div>' +
