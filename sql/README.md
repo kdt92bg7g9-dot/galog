@@ -23,3 +23,8 @@ Supabase 대시보드 → rnyfvhttbqkuaixotloc 프로젝트 → SQL Editor 에�
 - 000-master-part2.sql (2/3)
 - 000-master-part3.sql (3/3)
 psql로 실행할 때는 이 파일들을 쓰지 말고 000-master-all-in-one.sql 하나만 쓰면 됩니다.
+
+
+## 997·998 — 홈페이지 조건 설정 (선택)
+- `997-site-controls.sql`: 서비스 이용 차단·신규 가입 차단 설정 저장(테이블 1개+함수 2개). 롤백 `997-site-controls-rollback.sql`
+- `998-signup-guard.sql`: (선택, 997 선행) 화면을 거치지 않는 가입도 서버에서 차단. 롤백 `998-signup-guard-rollback.sql`

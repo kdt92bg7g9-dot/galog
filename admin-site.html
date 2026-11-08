@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://rnyfvhttbqkuaixotloc.supabase.co wss://rnyfvhttbqkuaixotloc.supabase.co https://cdn.jsdelivr.net https://api.emailjs.com https://api.mymemory.translated.net; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>DATASMITH</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--bg:#0A0A0B;--coal:#121214;--white:#F4F3EF;--mid:#8E8D8A;--hair:rgba(244,243,239,.16);--hair2:rgba(244,243,239,.42);--ok:#8FE3B0;--bad:#FF9B8F}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--white);font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-size:14px;line-height:1.8;-webkit-font-smoothing:antialiased;min-height:100vh;padding:40px 24px 80px}
+.wrap{max-width:980px;margin:0 auto}
+.tag{font-size:10px;letter-spacing:.3em;color:var(--mid);text-transform:uppercase}
+h1{font-size:21px;font-weight:700;letter-spacing:-.01em;margin:10px 0 4px}
+.sub{font-size:12px;color:var(--mid);line-height:1.8}
+.card{background:var(--coal);border:1px solid var(--hair);padding:22px 20px;margin-top:16px}
+h2{font-size:15px;font-weight:600;margin-bottom:12px;letter-spacing:-.01em}
+label{display:block;font-size:11.5px;font-weight:600;color:var(--mid);letter-spacing:.06em;margin:12px 0 6px}
+input,textarea{width:100%;font:inherit;font-size:13.5px;padding:10px 12px;border:1px solid var(--hair);border-radius:0;background:transparent;color:var(--white);outline:none}
+input:focus,textarea:focus{border-color:var(--white)}
+textarea{resize:vertical;min-height:120px}
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+button{font:inherit;font-size:12px;font-weight:600;letter-spacing:.08em;padding:10px 16px;border:1px solid var(--hair);background:transparent;color:var(--white);cursor:pointer;transition:border-color .2s,background .2s,color .2s;display:inline-flex;align-items:center;justify-content:center;min-height:44px;white-space:normal;word-break:keep-all}
+button:hover{border-color:var(--white)}
+button.primary{background:var(--white);border-color:var(--white);color:#0A0A0B}
+button.primary:hover{background:transparent;color:var(--white)}
+button:disabled{opacity:.45;cursor:default}
+.msg{font-size:12px;line-height:1.7;margin-top:10px;min-height:1em}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.badge{display:inline-block;font-size:10px;letter-spacing:.08em;padding:2px 8px;border:1px solid var(--hair2);white-space:nowrap;word-break:keep-all}
+.badge.active{color:var(--ok);border-color:var(--ok)}
+.uses{font-size:11px;color:var(--mid);line-height:1.7}
+.mcard{border:1px solid var(--hair);padding:14px;margin-top:10px}
+.mcard .mrow{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.mcard .ntt{font-size:13.5px;font-weight:700;word-break:keep-all}
+.mcard .nbody{font-size:12.5px;line-height:1.75;margin-top:6px;word-break:keep-all;overflow-wrap:anywhere;color:rgba(244,243,239,.86)}
+.mcard .mbtn2{flex:1 1 auto;min-height:44px;font-size:11.5px;padding:10px}
+#blocked{display:none;text-align:center;padding:60px 20px}
+.mcard .nbody p,.mdprev p{margin:0 0 8px}
+.mcard .nbody p:last-child,.mdprev p:last-child{margin-bottom:0}
+.mcard .nbody .md-h,.mdprev .md-h{font-weight:700;font-size:13px;margin:8px 0 4px;word-break:keep-all}
+.mcard .nbody a,.mdprev a{color:var(--white);text-decoration:underline;text-underline-offset:3px}
+.mcard .nbody code,.mdprev code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;background:rgba(244,243,239,.1);padding:1px 5px;border:1px solid var(--hair)}
+.mcard .nbody pre,.mdprev pre{background:rgba(244,243,239,.07);border:1px solid var(--hair);padding:10px 12px;overflow-x:auto;margin:8px 0}
+.mcard .nbody pre code,.mdprev pre code{background:none;border:0;padding:0}
+.mcard .nbody ul,.mcard .nbody ol,.mdprev ul,.mdprev ol{margin:8px 0;padding-left:20px}
+.mcard .nbody li,.mdprev li{margin:2px 0}
+.mcard .nbody blockquote,.mdprev blockquote{margin:8px 0;padding:4px 12px;border-left:2px solid var(--hair2);color:var(--mid)}
+.mcard .nbody hr,.mdprev hr{border:0;border-top:1px solid var(--hair);margin:10px 0}
+.mdprev{border:1px dashed var(--hair2);padding:10px 12px;font-size:12.5px;min-height:44px;color:rgba(244,243,239,.86)}
+@media (max-width:720px){.mcard .mbtn2{flex:1 1 100%}}
+
+.ctl{border:1px solid var(--hair);padding:16px;margin-top:12px}
+.ctl .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.ctl .nm{font-size:14px;font-weight:700;word-break:keep-all}
+.ctl .ds{font-size:12px;color:var(--mid);line-height:1.7;margin-top:2px;word-break:keep-all}
+.ctl .badge.off{color:var(--bad);border-color:var(--bad)}
+.ctl textarea{min-height:76px;margin-top:10px}
+.ctl .meta{font-size:11px;color:var(--mid);margin-top:8px}
+.sw{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13px;font-weight:600;color:var(--white);letter-spacing:0;cursor:pointer}
+.sw input{width:22px;height:22px;flex:none;padding:0;margin:0}
+a.mt{color:var(--white);text-decoration:underline;text-underline-offset:3px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="tag">DATASMITH ADMIN</p>
+  <h1>홈페이지 조건 설정</h1>
+  <p class="sub">서비스 이용과 신규 회원가입을 막거나 풀 수 있습니다. 막을 때는 이용자에게 보여줄 사유를 꼭 적어 주세요. 최고관리자는 차단 중에도 정상 이용할 수 있어 화면을 확인할 수 있습니다.</p>
+
+  <div id="blocked">
+    <p class="sub">최고관리자(super_admin 권한)만 접근할 수 있는 페이지입니다.<br>권한이 필요하면 <a class="mt" href="mailto:admin@datasmith.co.kr">관리팀</a>에 문의해 주세요.</p>
+    <div class="row" style="justify-content:center"><a href="/account.html" style="color:var(--white)"><button>돌아가기</button></a></div>
+  </div>
+
+  <div id="app" style="display:none">
+    <div class="card">
+      <h2>서비스 이용 제한</h2>
+      <p class="sub">차단하면 이용자가 해당 서비스에 들어갔을 때 아래 사유와 「돌아가기」 버튼이 있는 안내 화면이 나옵니다. 데이터는 삭제되지 않습니다.</p>
+      <div id="list-svc"></div>
+    </div>
+    <div class="card">
+      <h2>신규 회원가입</h2>
+      <p class="sub">차단하면 가입 화면에 「현재는 가입 가능 기간이 아닙니다. 자세한 내용은 관리팀에 문의해 주세요.」 안내가 나옵니다(관리팀 글자는 이메일 링크). 이미 가입한 회원의 로그인에는 영향이 없습니다.</p>
+      <div id="list-signup"></div>
+    </div>
+    <p class="msg" id="g-msg" role="status"></p>
+    <div class="row"><a href="/account.html" style="color:var(--white)"><button>돌아가기</button></a></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+"use strict";
+var sb = supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co','sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-');
+var $ = function(id){ return document.getElementById(id) };
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+var ITEMS = [
+  { key:'svc:livfolio', grp:'svc', name:'DATASMITH Asset', desc:'자산 기록 서비스 전체' },
+  { key:'svc:moapet',   grp:'svc', name:'DATASMITH Pet',   desc:'반려동물 기록 서비스 전체' },
+  { key:'svc:resume',   grp:'svc', name:'DATASMITH CV',    desc:'이력서 관리 서비스(관리 화면)' },
+  { key:'signup',       grp:'signup', name:'신규 회원가입 받기', desc:'이메일 가입과 구글 가입' }
+];
+var state = {};
+function msg(t, ok){ var m = $('g-msg'); m.className = 'msg ' + (ok ? 'ok' : 'bad'); m.textContent = t; }
+function errText(e){
+  var m = (e && e.message) || '';
+  if (/REASON_REQUIRED/.test(m)) return '차단하려면 이용자에게 보여줄 사유를 적어 주세요.';
+  if (/SUPER_ADMIN_ONLY/.test(m)) return '최고관리자만 변경할 수 있습니다.';
+  if (/site_control|schema cache|does not exist|Could not find/i.test(m)) return '서버 설정이 아직 적용되지 않았습니다. 안내드린 SQL(997)을 먼저 실행해 주세요.';
+  return '저장하지 못했습니다 — ' + m;
+}
+boot();
+async function boot(){
+  var s = await sb.auth.getSession();
+  if(!(s && s.data && s.data.session)){ location.replace('/login.html?next='+encodeURIComponent('/admin-site.html')); return; }
+  var mr = await sb.rpc('livera_my_role');
+  if(!(mr && mr.data === 'super_admin')){ $('blocked').style.display='block'; return; }
+  $('app').style.display='block';
+  load();
+}
+async function load(){
+  var r = await sb.rpc('site_controls_get');
+  if(r.error){ msg('설정을 불러오지 못했습니다 — SQL(997)이 적용됐는지 확인해 주세요. (' + r.error.message + ')', false); }
+  state = {};
+  (Array.isArray(r.data) ? r.data : []).forEach(function(x){ state[x.key] = x; });
+  render();
+}
+function card(it){
+  var st = state[it.key] || { blocked:false, reason:'' };
+  var isSignup = it.grp === 'signup';
+  var blocked = !!st.blocked;
+  var badge = isSignup ? (blocked ? '<span class="badge off">● 가입 차단 중</span>' : '<span class="badge active">● 가입 가능</span>')
+                       : (blocked ? '<span class="badge off">● 차단 중</span>' : '<span class="badge active">● 이용 가능</span>');
+  return '<div class="ctl" data-key="'+it.key+'">'
+    + '<div class="top"><div><div class="nm">'+esc(it.name)+'</div><div class="ds">'+esc(it.desc)+'</div></div>'+badge+'</div>'
+    + '<label class="sw"><input type="checkbox" class="blk"'+(blocked?' checked':'')+'><span>'+(isSignup?'신규 가입 차단':'이용 차단')+'</span></label>'
+    + '<textarea class="rsn" maxlength="500" placeholder="'+(isSignup?'이용자에게 함께 보여줄 안내(선택). 비워 두면 기본 문구만 표시됩니다.':'이용자에게 보여줄 차단 사유를 적어 주세요. 예: 서비스 점검 중입니다. 3시간 후 다시 이용해 주세요.')+'">'+esc(st.reason||'')+'</textarea>'
+    + '<div class="meta">'+'변경 사항은 「저장」을 눌러야 적용됩니다.</div>'
+    + '<div class="row"><button class="primary sv">저장</button></div></div>';
+}
+function render(){
+  $('list-svc').innerHTML = ITEMS.filter(function(i){return i.grp==='svc'}).map(card).join('');
+  $('list-signup').innerHTML = ITEMS.filter(function(i){return i.grp==='signup'}).map(card).join('');
+  document.querySelectorAll('.ctl .sv').forEach(function(b){
+    b.onclick = async function(){
+      var box = b.closest('.ctl'), key = box.getAttribute('data-key');
+      var it = ITEMS.find(function(x){return x.key===key});
+      var blk = box.querySelector('.blk').checked, rs = box.querySelector('.rsn').value.trim();
+      var cur = (state[key] && state[key].blocked) || false;
+      if(blk && !cur && it.grp==='svc' && !rs){ msg('차단하려면 이용자에게 보여줄 사유를 적어 주세요.', false); return; }
+      if(blk && !cur){
+        var q = it.grp==='signup' ? '신규 회원가입을 차단할까요?\n새로 가입하려는 사람은 「가입 가능 기간이 아닙니다」 안내를 보게 됩니다.' : '「'+it.name+'」 이용을 차단할까요?\n최고관리자를 제외한 모든 이용자가 입력하신 사유 안내 화면만 보게 됩니다. (데이터는 삭제되지 않습니다)';
+        if(!confirm(q)) return;
+      }
+      b.disabled = true;
+      var r = await sb.rpc('site_control_set', { p_key:key, p_blocked:blk, p_reason: rs || (blk && it.grp==='signup' ? '현재는 가입 가능 기간이 아닙니다.' : '') });
+      b.disabled = false;
+      if(r.error){ msg(errText(r.error), false); return; }
+      msg('「'+it.name+'」 설정이 저장되었습니다.' + (blk ? ' 지금부터 차단됩니다.' : ' 지금부터 이용 가능합니다.'), true);
+      load();
+    };
+  });
+}
+</script>
+</body>
+</html>
