@@ -65,7 +65,7 @@
     var sv = byKey(key); if (!sv || sv.key === 'home') { if (opts && opts.onGo) opts.onGo(); return; }
     opts = opts || {}; css(); close();
     lastFocus = document.activeElement; cur = sv;
-    var logo = (window.DS_LOGO && window.DS_LOGO.html) ? window.DS_LOGO.html(sv.key, 'on-dark', 20) : '<b>' + esc(sv.name) + '</b>';
+    var logo = (window.DS_LOGO && window.DS_LOGO.html) ? window.DS_LOGO.html(sv.key, 'on-dark', 13) : '<b>' + esc(sv.name) + '</b>';
     var o = document.createElement('div'); o.id = 'ds-intro'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-labelledby', 'ds-intro-t');
     o.innerHTML = '<div class="card" style="--ds-c:' + esc(sv.dark || '#C3B4F2') + '">'
       + '<p class="tag">SERVICE</p>'

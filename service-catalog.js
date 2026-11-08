@@ -36,7 +36,7 @@
       '<p class="lead">하나의 계정으로 ' + list.length + '개 서비스를 이용할 수 있어요. 서비스별 주요 기능과 필요한 멤버십을 확인하고 가입해 보세요.</p>';
     list.forEach(function (x) {
       var c = x.dark || '#C3B4F2';
-      html += '<section class="sv" style="--c:' + c + '"><div class="lg">' + (window.DS_LOGO ? window.DS_LOGO.html(x.logo || x.key, 'on-dark', 20) : '<b>' + esc(x.name) + '</b>') + '</div>' +
+      html += '<section class="sv" style="--c:' + c + '"><div class="lg">' + (window.DS_LOGO ? window.DS_LOGO.html(x.logo || x.key, 'on-dark', 13) : '<b>' + esc(x.name) + '</b>') + '</div>' +
         '<p class="ds"><b>' + esc(x.desc) + '</b> — ' + esc(x.overview || '') + '</p>' +
         '<h3>주요 기능</h3><ul>' + x.features.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul>' +
         '<h3>필요 멤버십</h3><div class="ch">' + (x.access || []).map(function (a) { return '<span>' + esc(a) + '</span>'; }).join('') + '</div>' +
