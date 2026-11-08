@@ -14,8 +14,8 @@
     { key: 'business', name: 'DATASMITH Business', ko: 'DATASMITH Business', desc: '매출 · 손익 · 업종별 관리', url: '/datasmith-business/' },
     { key: 'workout', name: 'DATASMITH Workout', ko: 'DATASMITH Workout', desc: '운동 기록 · 루틴 · 커뮤니티', url: '/datasmith-workout/' }
   ];
-  var OPEN_APPS = { workout: true };   /* 멤버십 판정 없이 로그인한 모든 회원이 이용하는 서비스 */
-  var TIER_KO = { free: 'Free', plus: 'Plus', premium: 'Premium', elite: 'Elite', business: 'Business' };
+  var OPEN_APPS = {};
+  var TIER_KO = { free: 'Free', plus: 'Plus', premium: 'Premium', elite: 'Elite', master: 'Master', business: 'Business' };
   var ACCENTS = ['#E3C98F', '#C9B8E8', '#8FBFE3', '#8FE3B0', '#E4A3A3'];
   var WIDGETS = [
     { key: 'clock', tag: '시계 · 날짜' },
@@ -333,8 +333,9 @@
     ]).then(function (rs) {
       if (seq !== loadSeq) return;
       mem = rs[0].d || null;
-      access = { workout: true };
+      access = {};
       (rs[1].d || []).forEach(function (r) { if (r && r.service_key) access[r.service_key] = r.allowed; });
+      if (access.workout === undefined) access.workout = true;   /* 멤버십 개편(SQL 1020) 적용 전에는 Workout을 기존처럼 모든 회원에게 엽니다 */
       var fb = APPS.filter(function (a) { return access[a.key] === undefined && !OPEN_APPS[a.key]; });
       if (!rs[1].err && !fb.length) { finishLoad(seq, rs); return; }
       // my_service_access 가 실패했거나 일부 판정이 비어 있으면 — 앱별 has_service_access 로 서버 권한을 다시 확인합니다.

@@ -8,7 +8,7 @@
   if (window.DS_intro) return;
   var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co';
   var SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
-  var TIER_KO = { free: 'Free', plus: 'Plus', premium: 'Premium', elite: 'Elite', business: 'Business' };
+  var TIER_KO = { free: 'Free', plus: 'Plus', premium: 'Premium', elite: 'Elite', master: 'Master', business: 'Business' };
   var cur = null, lastFocus = null;
 
   function list() { return window.DS_SERVICES || []; }
@@ -98,7 +98,6 @@
       sb.auth.getSession().then(function (r) {
         var ses = r && r.data && r.data.session;
         if (!ses) return set('no', '로그인이 필요합니다', '로그인하면 회원님의 멤버십으로 이용 가능 여부가 표시됩니다.', '로그인', toLogin);
-        if (sv.open) return set('ok', '이용 가능', '로그인한 모든 회원이 이용할 수 있습니다', '바로가기', enter);
         return Promise.all([sb.rpc('has_service_access', { p_service: sv.svc }), sb.rpc('my_membership')]).then(function (rs) {
           var a = rs[0], m = rs[1], tier = m && m.data && m.data.tier ? (TIER_KO[m.data.tier] || m.data.tier) : null;
           if (a && a.error) return set('no', '확인하지 못했습니다', '서버 응답을 받지 못했습니다. 바로가기를 눌러도 서비스 입구에서 권한을 다시 확인합니다.', '바로가기', enter);

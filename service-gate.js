@@ -7,7 +7,7 @@
 (function () {
   var tag = document.currentScript;
   var SVC = tag && tag.getAttribute('data-service');
-  if (!SVC || ['livfolio','moapet','resume','business'].indexOf(SVC) < 0) return;
+  if (!SVC || ['livfolio','moapet','resume','workout','business'].indexOf(SVC) < 0) return;
   var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co';
   var SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
 
@@ -119,6 +119,10 @@
           block(paid ? 'generic' : 'free');
         });
       }
+      /* Workout: 멤버십 개편(SQL 1020) 적용 전에는 기존처럼 모든 회원에게 열어 둡니다 (tier_info 조회가 되면 개편이 적용된 것으로 보고 멤버십을 검사) */
+      var pre = SVC === 'workout' ? rpcRetry(sb, 'tier_info', undefined, 1).then(function (t) { return !!(t && !t.error && t.data); }) : Promise.resolve(true);
+      return pre.then(function (applied) {
+      if (!applied) { allow(); return; }
       return rpcRetry(sb, 'has_service_access', { p_service: SVC }, 3).then(function (a) {
         if (a && a.data === true) { allow(); return; }
         if (a && a.error && isNetErr(a.error)) { block('net'); return; }
@@ -130,6 +134,7 @@
           });
         }
         return deny();
+      });
       });
       });
     }).catch(function (e) { block(isNetErr(e) ? 'net' : 'generic'); });

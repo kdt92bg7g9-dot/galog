@@ -96,9 +96,10 @@ code.cd{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malg
       <div class="grid2">
         <div><label>멤버십 등급</label>
           <select id="gen-tier">
-            <option value="plus">Plus — 서비스 1개 선택</option>
-            <option value="premium">Premium — 서비스 2개 선택</option>
-            <option value="elite">Elite — 전체 3개 서비스 (Business 제외)</option>
+            <option value="plus">Plus — 서비스 일부 선택 (서비스 수에 비례)</option>
+            <option value="premium">Premium — 서비스 더 많이 선택 (서비스 수에 비례)</option>
+            <option value="elite">Elite — 서비스 수−1개 선택 (Business 제외)</option>
+            <option value="master">Master — 전체 서비스 (Business 제외)</option>
             <option value="business">Business — Business 전용 별도 등급</option>
           </select></div>
         <div><label>사용 가능 횟수</label><input type="number" id="gen-max" value="1" min="1" max="9999"></div>
@@ -122,6 +123,7 @@ code.cd{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malg
           <option value="plus">Plus</option>
           <option value="premium">Premium</option>
           <option value="elite">Elite</option>
+          <option value="master">Master</option>
           <option value="business">Business</option>
         </select>
         <select id="q-status">

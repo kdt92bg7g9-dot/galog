@@ -1,19 +1,21 @@
 /* DATASMITH 멤버십 공통 UI — 가입 마법사·계정 페이지가 함께 사용합니다.
    현재는 결제 없음: 유료 멤버십(Plus/Premium/Elite)은 Redeem Code로만 활성화됩니다. */
 (function () {
-  var ALL = ['livfolio', 'moapet', 'resume'];
-  var LABEL = { livfolio: 'DATASMITH Asset', moapet: 'DATASMITH Pet', resume: 'DATASMITH CV', business: 'DATASMITH Business' };
+  var ALL = ['livfolio', 'moapet', 'resume', 'workout'];   /* 서버(tier_info)에서 받은 목록으로 자동 갱신됩니다 */
+  var LABEL = { livfolio: 'DATASMITH Asset', moapet: 'DATASMITH Pet', resume: 'DATASMITH CV', workout: 'DATASMITH Workout', business: 'DATASMITH Business' };
   var CAT = {
     livfolio: '\uac1c\uc778 \uc790\uc0b0 \u00b7 \uac00\uce58 \uad00\ub9ac',
     moapet: '\ubc18\ub824\ub3d9\ubb3c \ub77c\uc774\ud504 \u00b7 \ucf00\uc5b4 \uae30\ub85d',
     resume: '\uacbd\ub825 \u00b7 \uc804\ubb38\uc131 \uc544\uce74\uc774\ube0c',
+    workout: '운동 기록 · 루틴 · 커뮤니티',
     business: '\ub9e4\ucd9c \u00b7 \uc190\uc775 \u00b7 \uc5c5\uc885\ubcc4 \uad00\ub9ac',
   };
   var PLANS = {
     free:    { name: 'Free',    svc: 1, desc: '서비스 1개 선택 · 계정당 1회', price: '\ubb34\ub8cc \u00b7 7\uc77c' },
     plus:    { name: 'Plus',    svc: 1, desc: '\uc11c\ube44\uc2a4 1\uac1c \uc120\ud0dd', price: 'Redeem Code \ud65c\uc131\ud654' },
     premium: { name: 'Premium', svc: 2, desc: '\uc11c\ube44\uc2a4 2\uac1c \uc120\ud0dd', price: 'Redeem Code \ud65c\uc131\ud654' },
-    elite:   { name: 'Elite',   svc: 3, desc: '\uc804\uccb4 3\uac1c \uc11c\ube44\uc2a4 \uc774\uc6a9 (Business \uc81c\uc678)', price: 'Redeem Code \ud65c\uc131\ud654' },
+    elite:   { name: 'Elite',   svc: 3, desc: '서비스 3개 선택 (Business 제외)', price: 'Redeem Code \ud65c\uc131\ud654' },
+    master:  { name: 'Master',  svc: 4, desc: '전체 서비스 이용 (Business 제외)', price: 'Redeem Code로만 활성화' },
     business: { name: 'Business', svc: 0, desc: 'DATASMITH Business \uc804\uc6a9 \u00b7 \ubcc4\ub3c4 \ub4f1\uae09', price: 'Redeem Code \ud65c\uc131\ud654' },
   };
   var ERR = {
@@ -22,12 +24,27 @@
     CODE_USED_UP: '\uc0ac\uc6a9 \ud69f\uc218\uac00 \ubaa8\ub450 \uc18c\uc9c4\ub41c \ucf54\ub4dc\uc785\ub2c8\ub2e4.',
     CODE_ALREADY_USED: '\uc774\ubbf8 \uc0ac\uc6a9\ud55c \ucf54\ub4dc\uc785\ub2c8\ub2e4.',
     SERVICE_SELECT_REQUIRED: '\uc774\uc6a9\ud560 \uc11c\ube44\uc2a4\ub97c \uc120\ud0dd\ud574 \uc8fc\uc138\uc694.',
-    SERVICE_COUNT_PLUS: '\uc774\uc6a9\ud560 \uc11c\ube44\uc2a4 1\uac1c\ub97c \uc120\ud0dd\ud574 \uc8fc\uc138\uc694.',
-    SERVICE_COUNT_PREMIUM: '\uc774\uc6a9\ud560 \uc11c\ube44\uc2a4 2\uac1c\ub97c \uc120\ud0dd\ud574 \uc8fc\uc138\uc694.',
     INVALID_SERVICE: '\uc11c\ube44\uc2a4 \uc120\ud0dd\uc774 \uc62c\ubc14\ub974\uc9c0 \uc54a\uc2b5\ub2c8\ub2e4.',
     LOGIN_REQUIRED: '\ub85c\uadf8\uc778\uc774 \ud544\uc694\ud569\ub2c8\ub2e4.',
     MEMBERSHIP_EXISTS: '\uc774\ubbf8 \uc720\ub8cc \uba64\ubc84\uc2ed\uc744 \uc774\uc6a9 \uc911\uc785\ub2c8\ub2e4.',
   };
+
+  function applyInfo(i) {
+    if (!i || !i.services) return;
+    ALL.length = 0; i.services.forEach(function (x) { ALL.push(x.key); LABEL[x.key] = x.label; });
+    var n = i.n;
+    PLANS.plus.svc = i.plus; PLANS.plus.desc = '서비스 ' + i.plus + '개 선택';
+    PLANS.premium.svc = i.premium; PLANS.premium.desc = '서비스 ' + i.premium + '개 선택';
+    PLANS.elite.svc = i.elite; PLANS.elite.desc = '서비스 ' + i.elite + '개 선택 (Business 제외)';
+    PLANS.master.svc = i.master; PLANS.master.desc = '전체 ' + n + '개 서비스 이용 (Business 제외)';
+  }
+  function errText(m) {
+    var mm = /^SERVICE_COUNT_(PLUS|PREMIUM|ELITE)$/.exec(m || '');
+    if (mm) return '이용할 서비스 ' + PLANS[mm[1].toLowerCase()].svc + '개를 선택해 주세요.';
+    return ERR[m];
+  }
+  var ready = Promise.resolve();
+  try { ready = Promise.resolve(sbClient().rpc('tier_info')).then(function (r) { if (r && r.data) applyInfo(r.data); }).catch(function () {}); } catch (e) {}
 
   function sbClient() {
     if (!window.__liveraSb) {
@@ -84,14 +101,13 @@
     opts = opts || {};
     var p = PLANS[tier] || PLANS.plus;
     var scope = tier === 'business' ? 'DATASMITH Business (\uc0ac\uc5c5\uc790\uc6a9 \uc804\uc6a9 \uc11c\ube44\uc2a4)'
-      : tier === 'elite' ? '\uc804\uccb4 3\uac1c \uc11c\ube44\uc2a4 (DATASMITH Asset \u00b7 DATASMITH Pet \u00b7 DATASMITH CV)'
-      : tier === 'premium' ? '\uc11c\ube44\uc2a4 2\uac1c \uc120\ud0dd (DATASMITH Asset / DATASMITH Pet / DATASMITH CV \uc911)'
-      : '\uc11c\ube44\uc2a4 1\uac1c \uc120\ud0dd (DATASMITH Asset / DATASMITH Pet / DATASMITH CV \uc911)';
+      : tier === 'master' ? '전체 ' + ALL.length + '개 서비스 (Business 제외) — 서비스를 고를 필요가 없습니다'
+      : '서비스 ' + p.svc + '개 선택 (전체 ' + ALL.length + '개 중)';
     el.innerHTML =
       '<div class="lvp-redeem">'
       + '<p class="lvp-rd-title">' + p.name + ' \uba64\ubc84\uc2ed \ud65c\uc131\ud654</p>'
       + '<p class="lvp-rd-scope">' + scope + '</p>'
-      + (tier === 'elite' || tier === 'business' ? '' : '<div class="lvp-svcbox"></div>')
+      + (tier === 'master' || tier === 'business' ? '' : '<div class="lvp-svcbox"></div>')
       + '<label class="lvp-rd-label">Redeem Code</label>'
       + '<input type="text" class="lvp-rd-input" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false">'
       + '<button type="button" class="lvp-rd-btn">\ucf54\ub4dc \uc778\uc99d</button>'
@@ -112,7 +128,7 @@
       try {
         var r = await sbClient().rpc('redeem_code', { p_code: code, p_services: box ? get() : null });
         if (r.error) {
-          msg.textContent = ERR[r.error.message] || '\ucf54\ub4dc \uac80\uc99d\uc5d0 \uc2e4\ud328\ud588\uc2b5\ub2c8\ub2e4. \uc785\ub825\ud55c \ucf54\ub4dc\ub97c \ub2e4\uc2dc \ud655\uc778\ud574 \uc8fc\uc138\uc694.';
+          msg.textContent = errText(r.error.message) || '\ucf54\ub4dc \uac80\uc99d\uc5d0 \uc2e4\ud328\ud588\uc2b5\ub2c8\ub2e4. \uc785\ub825\ud55c \ucf54\ub4dc\ub97c \ub2e4\uc2dc \ud655\uc778\ud574 \uc8fc\uc138\uc694.';
         } else {
           var d = r.data || {};
           input.value = '';
@@ -126,7 +142,7 @@
     });
   }
 
-  window.LIVERA_MEMBERSHIP = { PLANS: PLANS, ALL: ALL, LABEL: LABEL, CAT: CAT, ERR: ERR,
+  window.LIVERA_MEMBERSHIP = { ready: ready, PLANS: PLANS, ALL: ALL, LABEL: LABEL, CAT: CAT, ERR: ERR,
     renderPlanCards: renderPlanCards, renderServicePicker: renderServicePicker, renderRedeemPanel: renderRedeemPanel, sbClient: sbClient };
 
   var css = document.createElement('style');

@@ -87,3 +87,10 @@ psql로 실행할 때는 이 파일들을 쓰지 말고 000-master-all-in-one.sq
 - 파일: sql/1019-workout-ranking.sql · 되돌리기: sql/1019-workout-ranking-rollback.sql
 - 내용: 표 1개(타이틀), 함수 4개(랭킹·타이틀 부여·대표 선택), 피드 함수에 타이틀 표시 추가, 커뮤니티 설정에 대표 타이틀 열 1개. 기존 데이터 삭제 없음
 - 순서: 1017 → 1018 → 1019. 1019 적용 후에는 1018을 다시 실행하지 마세요(피드의 타이틀 표시가 사라짐)
+
+## 1020 — 멤버십 서비스 수 비례 + Master 등급 + Workout 멤버십 적용 (선택 · 새 멤버십 구성에 필요)
+- 파일: sql/1020-membership-scaling.sql · 되돌리기: sql/1020-membership-scaling-rollback.sql
+- 순서: 1010 이후 아무 때나 실행(Workout 기능 자체는 1017→1018→1019). 실행 전에는 기존 동작(Workout은 모든 회원에게 열림, Plus 1·Premium 2·Elite 전체)이 유지됩니다.
+- 내용: 서비스 목록 표(livera_services) 도입. 서비스 수 N(Business 제외)에 비례해 Plus=max(1,round(N/3)), Premium=max(2,round(N/2)), Elite=max(3,N−1), Master=N(전체). 새 서비스는 목록에 한 줄만 추가하면 등급 구성이 자동 조정됩니다. Master는 Redeem Code로만 부여.
+- 주의: 기존 Elite 회원은 현재 서비스 전체 권한이 이용권으로 옮겨져 유지됩니다(백필).
+- 되돌리기: Master 회원이 있으면 거부됩니다. 실행 후 sql/1010-business-service.sql 을 다시 실행해 함수를 복원하세요.
