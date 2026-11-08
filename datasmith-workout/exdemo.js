@@ -461,17 +461,20 @@
     return GK[key] || null;
   }
   function handShape(t, cx, cy) {
-    var o = '<circle class="eq" cx="' + cx + '" cy="' + cy + '" r="7"/>';
-    if (t === 'over') return o + '<path class="bd" stroke-width="8" d="M' + (cx - 13) + ' ' + (cy + 6) + ' Q' + (cx - 15) + ' ' + (cy - 17) + ' ' + cx + ' ' + (cy - 16) + ' Q' + (cx + 15) + ' ' + (cy - 17) + ' ' + (cx + 13) + ' ' + (cy + 6) + '"/><path class="bd" stroke-width="6" d="M' + (cx - 9) + ' ' + (cy + 13) + ' L' + (cx + 5) + ' ' + (cy + 12) + '"/>';
-    if (t === 'under') return o + '<path class="bd" stroke-width="8" d="M' + (cx - 13) + ' ' + (cy - 6) + ' Q' + (cx - 15) + ' ' + (cy + 17) + ' ' + cx + ' ' + (cy + 16) + ' Q' + (cx + 15) + ' ' + (cy + 17) + ' ' + (cx + 13) + ' ' + (cy - 6) + '"/><path class="bd" stroke-width="6" d="M' + (cx - 9) + ' ' + (cy - 13) + ' L' + (cx + 5) + ' ' + (cy - 12) + '"/>';
-    if (t === 'neutral') return o + '<path class="bd" stroke-width="8" d="M' + (cx - 6) + ' ' + (cy - 13) + ' Q' + (cx + 17) + ' ' + (cy - 15) + ' ' + (cx + 16) + ' ' + cy + ' Q' + (cx + 17) + ' ' + (cy + 15) + ' ' + (cx - 6) + ' ' + (cy + 13) + '"/><path class="bd" stroke-width="6" d="M' + (cx - 12) + ' ' + (cy - 9) + ' L' + (cx - 12) + ' ' + (cy + 3) + '"/>';
-    if (t === 'cup') return '<circle class="eq" cx="' + cx + '" cy="' + (cy - 6) + '" r="10"/><path class="bd" stroke-width="7" d="M' + (cx - 17) + ' ' + (cy - 4) + ' Q' + (cx - 14) + ' ' + (cy + 14) + ' ' + cx + ' ' + (cy + 14) + ' Q' + (cx + 14) + ' ' + (cy + 14) + ' ' + (cx + 17) + ' ' + (cy - 4) + '"/>';
-    if (t === 'floor') return '<rect class="bd" x="' + (cx - 12) + '" y="' + (cy - 2) + '" width="24" height="18" rx="6" stroke-width="3"/>' + [-8, -3, 2, 7].map(function (x) { return '<line class="bd" stroke-width="3" x1="' + (cx + x) + '" y1="' + (cy - 2) + '" x2="' + (cx + x) + '" y2="' + (cy - 14) + '"/>'; }).join('') + '<line class="bd" stroke-width="3" x1="' + (cx - 12) + '" y1="' + (cy + 6) + '" x2="' + (cx - 20) + '" y2="' + (cy - 4) + '"/>';
-    return o;
+    var g = function (inner) { return '<g transform="translate(' + cx + ' ' + cy + ')">' + inner + '</g>'; };
+    var skin = function (d, w) { return '<path class="sk" d="' + d + '"' + (w ? ' stroke-width="' + w + '"' : '') + '/>'; };
+    var line = function (d) { return '<path class="sl" d="' + d + '"/>'; };
+    var bar = '<circle class="eq" cx="0" cy="0" r="6.5" stroke-width="3"/>';
+    if (t === 'over') return g(skin('M-46 6 L-46 -12 L-14 -16 L-10 2 Z') + skin('M-14 -18 Q0 -26 16 -16 L16 0 Q0 6 -14 4 Z') + bar + '<path class="fg" d="M16 -15 Q27 -12 25 -2 Q23 9 12 9"/><path class="fg" d="M12 -12 Q21 -9 20 -2 Q18 5 10 6" stroke-width="3"/><path class="fg" d="M-6 6 Q2 14 12 11"/>' + line('M-14 -14 Q0 -20 14 -14') + '<text x="-46" y="38" class="gt">손등이 위</text>');
+    if (t === 'under') return g(skin('M-46 -6 L-46 12 L-14 16 L-10 -2 Z') + skin('M-14 18 Q0 26 16 16 L16 0 Q0 -6 -14 -4 Z') + bar + '<path class="fg" d="M16 15 Q27 12 25 2 Q23 -9 12 -9"/><path class="fg" d="M12 12 Q21 9 20 2 Q18 -5 10 -6" stroke-width="3"/><path class="fg" d="M-6 -6 Q2 -14 12 -11"/>' + line('M-14 14 Q0 20 14 14') + '<text x="-46" y="38" class="gt">손바닥이 위</text>');
+    if (t === 'neutral') return g(skin('M-46 -6 L-46 12 L-14 12 L-14 -6 Z') + skin('M-14 -16 L4 -16 L4 14 L-14 14 Z') + bar + '<path class="fg" d="M4 -14 Q20 -12 18 -2 Q20 10 4 12"/><path class="fg" d="M0 -12 Q13 -10 12 -2 Q13 6 2 8" stroke-width="3"/><path class="fg" d="M-12 -16 Q-2 -26 12 -18"/><text x="-46" y="38" class="gt">엄지가 위</text>');
+    if (t === 'cup') return g('<circle class="eq" cx="0" cy="-10" r="11" stroke-width="3"/>' + skin('M-24 -2 Q-22 18 0 20 Q22 18 24 -2 L16 -4 Q14 8 0 10 Q-14 8 -16 -4 Z') + '<path class="fg" d="M-18 -6 Q-10 -12 -4 -6"/><path class="fg" d="M18 -6 Q10 -12 4 -6"/><text x="-26" y="38" class="gt">두 손으로 받치기</text>');
+    if (t === 'floor') return g(skin('M-14 -2 Q-14 -6 -10 -6 L10 -6 Q14 -6 14 -2 L14 14 Q8 20 0 20 Q-8 20 -14 14 Z') + [-10, -3.5, 3, 9].map(function (x) { return '<rect class="sk" x="' + (x - 3) + '" y="-24" width="6" height="19" rx="3"/>'; }).join('') + '<path class="sk" d="M-14 6 Q-26 2 -24 -10 Q-20 -12 -14 -2"/><text x="-26" y="38" class="gt">손가락은 앞으로</text>');
+    return g(bar);
   }
   function gripSvg(g) {
-    var t = g[0], w = g[1], cx = 48, cy = 46, sx = 176, hw = 22 * w, s = '';
-    s += handShape(t, cx, cy) + '<text x="' + cx + '" y="80" text-anchor="middle" class="gt">' + (t === 'floor' ? '손 모양(위에서)' : '손 모양(단면)') + '</text>';
+    var t = g[0], w = g[1], cx = 58, cy = 46, sx = 176, hw = 22 * w, s = '';
+    s += handShape(t, cx, cy);
     s += ln(sx - 30, 20, sx + 30, 20, 'eq2') + '<circle class="lm2" cx="' + (sx - 22) + '" cy="20" r="3"/><circle class="lm2" cx="' + (sx + 22) + '" cy="20" r="3"/>';
     s += ln(sx - hw, 46, sx + hw, 46, 'eq', 3) + ci(sx - hw, 46, 6, 'eq') + ci(sx + hw, 46, 6, 'eq') + ln(sx - 22, 24, sx - 22, 40, 'eq2') + ln(sx + 22, 24, sx + 22, 40, 'eq2');
     s += '<text x="' + sx + '" y="10" text-anchor="middle" class="gt">어깨너비 기준</text><text x="' + sx + '" y="68" text-anchor="middle" class="gt">손 간격 어깨너비 ×' + (Math.round(w * 10) / 10) + '</text>';
@@ -493,7 +496,7 @@
       '.exd .cb{stroke:var(--gold,#E8B04B);stroke-width:1.2;fill:none;opacity:.8}.exd .fl{stroke:var(--hair2,rgba(244,243,239,.3));stroke-width:2}' +
       '.exd .row{display:flex;gap:8px;margin-top:10px}.exd .row button{flex:1;min-height:44px;border-radius:999px;border:1px solid var(--hair2,rgba(244,243,239,.26));background:var(--surf,#1A1A1E);color:var(--ink,#F4F3EF);font:inherit;font-size:14px;cursor:pointer}' +
       '.exd .row button.pri{background:var(--gold,#E8B04B);border-color:var(--gold,#E8B04B);color:var(--goldink,#1A1306);font-weight:700}' +
-      '.exd .gt{font-size:8px;fill:var(--mid,#9A9994);font-family:inherit}.exd .lm2{fill:var(--mid,#9A9994)}.exd .pn{flex:1;min-width:0;position:relative}.exd .pn .pl{white-space:nowrap;position:absolute;left:8px;top:6px;font-size:11px;color:var(--mid,#9A9994)}.exd .gr{margin-top:6px}.exd .nt{font-size:11.5px;color:var(--mid,#9A9994);margin-top:8px;line-height:1.6}.exd .pr{display:flex;gap:6px}.exd .pr svg{margin:6px 0}' +
+      '.exd .gt{font-size:8px;fill:var(--mid,#9A9994);font-family:inherit}.exd .sk{fill:#C9A58B;stroke:#7A5A44;stroke-width:1.2;stroke-linejoin:round}.exd .sl{fill:none;stroke:#7A5A44;stroke-width:1;stroke-linecap:round}.exd .fg{fill:none;stroke:#B8917A;stroke-width:5;stroke-linecap:round}.exd .lm2{fill:var(--mid,#9A9994)}.exd .pn{flex:1;min-width:0;position:relative}.exd .pn .pl{white-space:nowrap;position:absolute;left:8px;top:6px;font-size:11px;color:var(--mid,#9A9994)}.exd .gr{margin-top:6px}.exd .nt{font-size:11.5px;color:var(--mid,#9A9994);margin-top:8px;line-height:1.6}.exd .pr{display:flex;gap:6px}.exd .pr svg{margin:6px 0}' +
       '.exw{display:inline-flex;align-items:stretch}.exw>button:first-child{border-top-right-radius:0!important;border-bottom-right-radius:0!important}' +
       '.exw>.exi{min-width:42px;padding:0!important;border-top-left-radius:0!important;border-bottom-left-radius:0!important;border-left:0!important;font-size:12px;color:var(--gold)}' +
       '.qn .exi{min-height:30px;min-width:30px;padding:0 8px;border-radius:999px;border:1px solid var(--hair2);background:var(--surf);color:var(--gold);font-size:11px;cursor:pointer;margin-left:6px}';

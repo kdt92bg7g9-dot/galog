@@ -117,28 +117,32 @@
 
   /* ---------- 몸 그림 (눌러서 부위 선택, 중복 가능) ---------- */
   function figure() {
-    /* 직접 그린 일반 인체 도안(앞·뒤 동시 표시). 눌러서 부위 선택 — 중복 선택 가능 */
+    /* 직접 그린 근육형 인체 도안(앞·뒤 동시 표시). 눌러서 부위 선택 — 중복 선택 가능. 왼쪽 반쪽만 그리고 좌우 반전해 완성합니다 */
     function mir(d) { return '<path d="' + d + '"/><path d="' + d + '" transform="translate(200 0) scale(-1 1)"/>'; }
     function pr(part, front, back) {
       var on = S.sel.indexOf(part) >= 0;
-      return '<g class="rg" role="button" tabindex="0" aria-label="' + part + '" aria-pressed="' + on + '" data-act="part" data-v="' + part + '"><g transform="translate(0 8)">' + front + '</g><g transform="translate(200 8)">' + back + '</g></g>';
+      return '<g class="rg" role="button" tabindex="0" aria-label="' + part + '" aria-pressed="' + on + '" data-act="part" data-v="' + part + '"><g transform="translate(0 6)">' + front + '</g><g transform="translate(200 6)">' + back + '</g></g>';
     }
-    var base = '<circle cx="100" cy="24" r="14"/><rect x="94" y="36" width="12" height="14" rx="4"/>'
-      + mir('M76 54 Q100 50 124 54 L121 104 Q118 140 114 156 L86 156 Q82 140 79 104 Z')                /* 몸통 바탕 */
-      ;
-    var shF = mir('M74 56 Q58 58 52 76 Q50 90 56 100 L70 92 L82 62 Z');
-    var chest = mir('M82 64 L99 66 L99 102 Q88 108 76 100 Q73 80 82 64 Z');
-    var abs = '<path d="M87 108 Q100 112 113 108 L111 152 Q100 158 89 152 Z"/>';
-    var armF = mir('M54 100 Q47 114 45 134 L41 164 Q39 178 42 192 L48 196 Q55 184 56 168 L62 134 Q66 118 70 100 Z');
-    var legF = mir('M86 158 Q98 164 99 164 L97 222 Q95 258 91 296 L86 318 L76 318 L78 290 Q76 250 79 212 Q81 182 86 158 Z');
-    var legB = mir('M84 156 Q98 160 99 160 L97 222 Q95 258 91 296 L86 318 L76 318 L78 290 Q76 250 79 212 Q81 182 84 156 Z');
-    var back = mir('M82 62 L99 62 L99 150 Q92 150 86 138 Q78 112 79 90 Q79 72 82 62 Z');
-    var shB = mir('M74 56 Q58 58 52 76 Q50 90 56 100 L70 92 L82 62 Z');
-    var armB = armF;
-    var lines = '<g class="ln">' + '<path d="M100 66 V152"/><path d="M89 122 H111"/><path d="M89 136 H111"/><path d="M80 90 Q90 98 99 96"/>'.replace('<path d="M100 66 V152"/>', '<path d="M100 108 V154"/>') + '</g>';
-    var G = '<svg viewBox="0 0 400 340" role="group" aria-label="몸 부위 선택 (앞·뒤)"><g class="nb">' + '<g transform="translate(0 8)">' + base + '</g><g transform="translate(200 8)">' + base + '</g></g>'
-      + pr('어깨', shF, shB) + pr('가슴', chest, '') + pr('복근', abs + lines, '') + pr('등', '', back) + pr('팔', armF, armB) + pr('다리', legF, legB)
-      + '<text x="100" y="336" class="fl">앞</text><text x="300" y="336" class="fl">뒤</text></svg>';
+    var head = '<ellipse cx="100" cy="21" rx="12.5" ry="15.5"/><path d="M92 34 Q92 44 88 48 L112 48 Q108 44 108 34 Z"/>';
+    var base = head + mir('M70 56 Q84 50 99 50 L99 156 Q86 158 80 154 Q74 130 72 104 Q70 80 70 56 Z') + mir('M80 150 Q99 158 99 158 L99 170 L76 174 Z');
+    /* ---- 앞 ---- */
+    var shF = mir('M70 50 Q52 50 44 66 Q40 80 44 96 Q54 100 62 92 Q70 80 72 62 Z') + mir('M92 40 Q80 46 70 50 L74 58 Q86 54 99 54 L99 44 Z');
+    var chest = mir('M74 62 Q86 58 99 64 L99 98 Q92 104 84 104 Q72 100 70 84 Q70 70 74 62 Z');
+    var abs = mir('M91 106 H99 V120 H91 Z M91 123 H99 V137 H91 Z M91 140 H99 V154 Q95 157 91 154 Z M80 108 Q86 108 89 112 L89 152 Q82 146 78 128 Q77 116 80 108 Z');
+    var armF = mir('M44 98 Q38 112 37 130 L50 134 Q56 118 62 98 Z M37 132 Q33 152 31 176 L30 190 L42 194 Q50 168 51 136 Z M30 192 Q28 204 32 210 Q40 212 43 196 Z');
+    var legF = mir('M82 154 Q98 160 99 162 L99 226 Q97 242 92 252 L80 250 Q73 220 75 192 Q77 170 82 154 Z M80 254 Q75 270 77 292 L81 322 L92 322 Q94 294 96 270 L93 254 Z M76 322 Q76 328 84 328 L94 328 Q94 322 92 322 Z');
+    var lnF = '<g class="ln">' + mir('M99 64 L99 104 M72 90 Q84 98 96 96 M92 40 Q88 50 99 56 M52 96 Q46 112 44 128 M90 190 Q86 220 88 246 M80 270 Q86 290 90 316 M99 106 V157') + '</g>';
+    /* ---- 뒤 ---- */
+    var trapB = mir('M92 40 Q80 46 70 50 L72 66 Q86 74 99 96 L99 44 Z');
+    var latB = mir('M72 68 Q86 78 99 100 L99 138 Q88 136 80 120 Q72 100 72 68 Z') + mir('M88 138 Q94 142 99 146 L99 158 Q90 156 84 152 Z');
+    var shB = mir('M70 50 Q52 50 44 66 Q40 80 44 96 Q54 100 62 92 Q70 80 72 62 Z');
+    var armB = mir('M44 98 Q38 112 37 130 L50 134 Q56 118 62 98 Z M37 132 Q33 152 31 176 L30 190 L42 194 Q50 168 51 136 Z M30 192 Q28 204 32 210 Q40 212 43 196 Z');
+    var legB = mir('M80 154 Q96 150 99 158 L99 196 Q86 200 76 192 Q73 170 80 154 Z M78 198 Q96 204 99 200 L98 240 Q96 250 92 254 L80 252 Q73 232 78 198 Z M80 256 Q74 272 77 292 L81 322 L92 322 Q94 294 97 266 L93 256 Z');
+    var lnB = '<g class="ln">' + mir('M99 44 V158 M74 70 Q86 78 98 98 M88 138 Q94 146 99 150 M96 200 Q92 226 94 250 M88 262 Q84 290 88 316 M52 96 Q46 112 44 128') + '</g>';
+    var G = '<svg viewBox="0 0 400 340" role="group" aria-label="몸 부위 선택 (앞·뒤)"><g class="nb"><g transform="translate(0 6)">' + base + '</g><g transform="translate(200 6)">' + base + '</g></g>'
+      + pr('어깨', shF, shB) + pr('가슴', chest, '') + pr('복근', abs, '') + pr('등', '', trapB + latB) + pr('팔', armF, armB) + pr('다리', legF, legB)
+      + '<g transform="translate(0 6)">' + lnF + '</g><g transform="translate(200 6)">' + lnB + '</g>'
+      + '<text x="100" y="338" class="fl">앞</text><text x="300" y="338" class="fl">뒤</text></svg>';
     return '<div class="fig">' + G + '</div>';
   }
   function partChips() {
@@ -187,7 +191,7 @@
   function sessRow(s) {
     return '<div class="li tap" tabindex="0" data-act="sess" data-v="' + s.id + '"><div><b>' + dlabel(s.started_at) + '</b><div class="sub">' + esc((s.parts && s.parts.length ? s.parts.join('·') : SPORT_KO[s.sport]) + (s.title ? ' · ' + s.title : '')) + '</div></div><div class="num" style="text-align:right">' + (s.duration_sec ? mins(s.duration_sec) : '-') + '<div class="sub">' + (s.sport === 'gym' ? setsOf(s.id).length + '세트' : '') + '</div></div></div>';
   }
-  function foot() { return '<p class="note">DATASMITH Workout은 운동을 기록하고 계산해 보여 주는 도구이며 의학·건강 상담이 아닙니다. 통증이나 부상이 있으면 무리하지 말고 전문가와 상담하세요. 문의: ' + MAIL + '</p>'; }
+  function foot() { return '<p class="note">DATASMITH Workout은 운동을 기록하고 계산해 보여 주는 도구이며 의학·건강 상담이 아닙니다. 통증이나 부상이 있으면 무리하지 말고 전문가와 상담하세요. ' + '</p>'; }
 
   /* ---------- 입력: 부위 선택 → 종목 고르기 ---------- */
   function viewInput() {
@@ -542,8 +546,7 @@
 
   /* ---------- 설정 ---------- */
   function viewSet() {
-    return '<div class="card" id="dsth"></div>'
-      + '<div class="card"><h2>백업 · 복원</h2><p class="sub">Workout의 모든 운동 기록·직접 추가한 종목·루틴을 JSON 파일 하나로 내려받거나 복원합니다. 복원은 같은 기록을 백업 내용으로 되살리며, 백업에 없는 현재 기록은 지우지 않습니다. 계정 화면의 통합 백업에도 함께 포함됩니다.</p>'
+    return '<div class="card"><h2>백업 · 복원</h2><p class="sub">Workout의 모든 운동 기록·직접 추가한 종목·루틴을 JSON 파일 하나로 내려받거나 복원합니다. 복원은 같은 기록을 백업 내용으로 되살리며, 백업에 없는 현재 기록은 지우지 않습니다. 계정 화면의 통합 백업에도 함께 포함됩니다.</p>'
       + '<div class="row"><button class="btn" data-act="bexp">백업 JSON 다운로드</button><label class="btn" for="bimp" style="display:inline-flex;align-items:center">백업 JSON 업로드 (복원)</label><input type="file" id="bimp" accept="application/json,.json" hidden></div></div>'
       + '<div class="card"><h2>운동 기록 전체 삭제</h2><p class="sub">모든 운동 기록과 세트 기록이 삭제됩니다. 삭제하면 <b>복원할 수 없습니다.</b> 먼저 백업을 내려받아 두세요. (직접 추가한 종목·루틴은 남습니다)</p><button class="btn dng" data-act="wipe">기록 전체 삭제</button></div>'
       + foot();

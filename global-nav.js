@@ -62,9 +62,9 @@ window.DS_LOGO = (function () {
   };
 })();
 (function () { try { if (!sessionStorage.getItem('ds.sv')) { sessionStorage.setItem('ds.sv', '1'); var l = localStorage.getItem('ds.last'); if (l) localStorage.setItem('ds.prev', l); localStorage.setItem('ds.last', String(Date.now())); } } catch (e) {} })();
-(function () { try { if (!window.DS_SAVEGUARD && !document.getElementById('ds-sg-js')) { var sg = document.createElement('script'); sg.id = 'ds-sg-js'; sg.src = '/datasmith-saveguard.js?v=2.58.0'; document.head.appendChild(sg); } } catch (e) {} })();
-(function () { try { if (!window.DS_THEME && !document.getElementById('ds-theme-js')) { var th = document.createElement('script'); th.id = 'ds-theme-js'; th.src = '/datasmith-theme.js?v=2.58.0'; document.head.appendChild(th); } } catch (e) {} })();
-(function () { try { if (document.getElementById('ds-intro-js')) return; var s = document.createElement('script'); s.id = 'ds-intro-js'; s.src = '/service-intro.js?v=2.58.0'; s.defer = true; document.head.appendChild(s); } catch (e) {} })();
+(function () { try { if (!window.DS_SAVEGUARD && !document.getElementById('ds-sg-js')) { var sg = document.createElement('script'); sg.id = 'ds-sg-js'; sg.src = '/datasmith-saveguard.js?v=2.59.0'; document.head.appendChild(sg); } } catch (e) {} })();
+(function () { try { if (!window.DS_THEME && !document.getElementById('ds-theme-js')) { var th = document.createElement('script'); th.id = 'ds-theme-js'; th.src = '/datasmith-theme.js?v=2.59.0'; document.head.appendChild(th); } } catch (e) {} })();
+(function () { try { if (document.getElementById('ds-intro-js')) return; var s = document.createElement('script'); s.id = 'ds-intro-js'; s.src = '/service-intro.js?v=2.59.0'; s.defer = true; document.head.appendChild(s); } catch (e) {} })();
 function __dsMountSvc() {
   var path = location.pathname;
   if (path.indexOf('/datasmith-pet') !== 0 && path.indexOf('/datasmith-cv') !== 0) return;
@@ -617,4 +617,26 @@ if (document.body) __liveraMountCbar(); else document.addEventListener('DOMConte
   function queue() { if (!q) q = (window.requestAnimationFrame || setTimeout)(scan, 30); }
   function start() { scan(); try { new MutationObserver(queue).observe(document.body, { childList: true, subtree: true }); } catch (e) {} }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+
+/* 서비스별 전문가 상담 안내 — 모든 서비스 하단에 표시합니다. 새 서비스는 아래 표에 한 줄만 추가하세요. (Workout 은 화면 안에 같은 문구가 이미 있습니다) */
+(function () {
+  try {
+    var NOTE = [
+      ['/datasmith-asset', 'DATASMITH Asset은 자산 정보를 기록하고 계산해 보여 주는 도구이며 투자·세무·법률 자문이 아닙니다. 중요한 결정이나 정확한 내용은 반드시 전문가와 상담하세요.'],
+      ['/datasmith-pet', 'DATASMITH Pet은 반려동물의 기록을 관리하는 도구이며 수의학적 진단·치료를 대신하지 않습니다. 이상 증상이 있거나 정확한 판단이 필요하면 수의사와 상담하세요.'],
+      ['/datasmith-cv', 'DATASMITH CV는 이력과 경력을 정리하는 도구입니다. 내용의 정확성과 제출 여부의 판단은 이용자에게 있으며, 법률·노무 등 명확한 확인이 필요한 사항은 전문가와 상담하세요.'],
+      ['/datasmith-business', 'DATASMITH Business의 계산 결과는 참고용이며 세무·회계·법률 자문이 아닙니다. 신고·납부·계약 등 중요한 사항은 세무사·회계사 등 전문가와 상담하세요.']
+    ];
+    var path = location.pathname, hit = null;
+    NOTE.forEach(function (n) { if (path === n[0] || path.indexOf(n[0] + '/') === 0) hit = n; });
+    if (!hit) return;
+    function put() {
+      if (document.getElementById('ds-svc-note') || !document.body) return;
+      var p = document.createElement('p'); p.id = 'ds-svc-note'; p.textContent = hit[1];
+      p.style.cssText = 'max-width:880px;margin:0 auto;padding:16px 16px calc(28px + env(safe-area-inset-bottom));font-size:11px;line-height:1.7;color:#8E8D8A;word-break:keep-all;text-align:center';
+      document.body.appendChild(p);
+    }
+    if (document.readyState === 'complete') setTimeout(put, 600); else window.addEventListener('load', function () { setTimeout(put, 600); });
+  } catch (e) {}
 })();
