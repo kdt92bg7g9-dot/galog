@@ -194,6 +194,41 @@
       })).then(function (arr) { var n = 0; arr.forEach(function (a) { n += (a || []).length; }); if (n) { feedCache = { at: 0, items: null }; toast('파티에 올린 같은 산책 글에도 반영했습니다'); } return n; });
     }).catch(function () { return 0; });
   }
+  /* ---------------- 산책 기록 직접 입력(위치·실시간 산책 없이) ---------------- */
+  function manualModal() {
+    var d = st.detail; if (!d) return;
+    var pad = function (n) { return ('0' + n).slice(-2); }, now = new Date();
+    var km0 = window.__walkEstKm ? window.__walkEstKm(30).toFixed(1) : '1.2';
+    var petsH = window.WalkMulti ? WalkMulti.petsHtml(myPartyPetIds(), 'wpq') : '';
+    openModal('<div class="m-head"><div><h3>산책 기록 직접 입력</h3><div class="s">' + esc(d.title) + ' 게시판에 올립니다</div></div><button class="icon-btn x" data-wp="back">✕</button></div><div class="m-body">' +
+      '<div class="grid2"><div class="field"><label>날짜</label><input class="input" type="date" id="pqDate" value="' + now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + '"></div>' +
+      '<div class="field"><label>시작 시간</label><input class="input" type="time" id="pqTime" value="' + pad(now.getHours()) + ':' + pad(now.getMinutes()) + '"></div></div>' +
+      '<div class="grid2"><div class="field"><label>시간 (분)</label><input class="input" type="number" id="pqMin" value="30" oninput="window.__walkEstSync(\'pqMin\',\'pqKm\',\'pqHint\')"></div>' +
+      '<div class="field"><label>거리 (km)</label><input class="input" type="number" step="0.1" id="pqKm" value="' + km0 + '" oninput="window.__walkKmEdit(\'pqKm\',\'pqHint\')"></div></div>' +
+      '<div class="tiny muted" id="pqHint" data-mi="pqMin" style="margin:-4px 0 10px">' + (window.__walkHint ? window.__walkHint(true, 'pqMin', 'pqKm', 'pqHint') : '') + '</div>' +
+      '<div class="field"><label>장소</label><input class="input" id="pqPlace" maxlength="60" placeholder="예: 근린공원, 한강공원"></div>' +
+      petsH + (window.WalkMulti ? WalkMulti.photoHtml('wpq') : '') +
+      '<div class="field"><label>메모</label><textarea class="input" id="pqNote" rows="3" maxlength="200" placeholder="후기·특이사항 (200자)"></textarea></div>' +
+      '<label class="tiny" style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="pqSave" checked> 내 산책 기록에도 저장 (이후 수정하면 서로 함께 바뀝니다)</label></div>' +
+      '<div class="m-foot"><button class="btn btn-line" data-wp="back">취소</button><button class="btn btn-primary" data-wp="manual-save">올리기</button></div>');
+    if (window.WalkMulti) WalkMulti.reset('wpq');
+  }
+  function manualSave() {
+    var date = $('#pqDate').value, tm = ($('#pqTime').value || '09:00').split(':').map(Number);
+    if (!date) { toast('날짜를 입력해 주세요'); return; }
+    var p3 = date.split('-').map(Number), st2 = new Date(p3[0], p3[1] - 1, p3[2], tm[0] || 0, tm[1] || 0, 0, 0);
+    var mn = Math.max(0, Math.min(1440, Number($('#pqMin').value) || 0)); if (mn < 1) { toast('시간(분)을 입력해 주세요'); return; }
+    var kEl = $('#pqKm'), autoKm = !kEl.dataset.t && !!window.__walkEstKm;
+    var km = autoKm ? window.__walkEstKm(mn) : +Math.max(0, Math.min(500, Number(kEl.value) || 0)).toFixed(2);
+    var place = ($('#pqPlace').value || '').trim().slice(0, 60), note = ($('#pqNote').value || '').trim().slice(0, 200), ph = window.WalkMulti ? WalkMulti.photos('wpq') : [];
+    var ids = window.WalkMulti ? WalkMulti.selected('wpq') : [S.activePetId]; if (!ids || !ids.length) ids = [S.activePetId];
+    var names = (S.pets || []).filter(function (x) { return ids.indexOf(x.id) >= 0; }).map(function (x) { return x.name || ''; }).filter(Boolean);
+    var rec = { id: uid(), start: st2.toISOString(), end: new Date(st2.getTime() + mn * 60000).toISOString(), durationMin: mn, distanceKm: km, distSrc: autoKm ? 'est' : 'manual', place: place || ('파티 산책 · ' + ((st.detail && st.detail.title) || '')), intensity: '보통', note: note, by: '나' };
+    if (ph.length) rec.photos = ph.slice();
+    if ($('#pqSave') && $('#pqSave').checked) { if (window.WalkMulti) WalkMulti.place(rec, ids); else { S.walks = S.walks || []; S.walks.push(rec); } if (typeof save === 'function') save(); if (typeof render === 'function') render(); }
+    else rec.alsoPets = names;
+    shareWalk(rec, st.cur).then(function () { if (window.WalkMulti) WalkMulti.reset('wpq'); openParty(st.cur, false); });
+  }
   function editPostModal(postId) {
     var po = ((st.detail && st.detail.posts) || []).filter(function (x) { return String(x.id) === String(postId); })[0]; if (!po || !po.data || !po.mine) return;
     var d = po.data, s0 = new Date(d.start || (d.date ? d.date + 'T09:00:00' : po.at));
@@ -278,8 +313,9 @@
     }).join('') + '</div>';
     h += '<div class="sec-head wp-h"><h2>파티 게시판</h2><span class="rule"></span></div>' +
       '<div class="wp-compose"><textarea class="input" id="wpPost" rows="3" maxlength="500" placeholder="공지·일정·후기를 남겨 보세요 (500자). 전화번호·주소 등 개인정보는 적지 마세요."></textarea>' + (window.WalkMulti ? WalkMulti.photoHtml('wpp') : '') +
-      '<button class="btn btn-primary wp-post" data-wp="post">올리기</button></div>' +
-      '<div class="wp-feed">' + (d.posts.length ? d.posts.map(postHtml).join('') : '<div class="empty wp-empty"><p>아직 글이 없습니다. 첫 글이나 산책 기록을 올려 보세요.<br><span class="tiny muted">산책 기록 입력 화면에서 「파티에 공유」를 고르면 이곳에 함께 쌓입니다.</span></p></div>') + '</div></div>' +
+      '<button class="btn btn-primary wp-post" data-wp="post">올리기</button>' +
+      '<button class="btn btn-line wp-post" data-wp="manual">산책 기록 직접 입력</button></div>' +
+      '<div class="wp-feed">' + (d.posts.length ? d.posts.map(postHtml).join('') : '<div class="empty wp-empty"><p>아직 글이 없습니다. 첫 글이나 산책 기록을 올려 보세요.<br><span class="tiny muted">「산책 기록 직접 입력」으로 바로 올리거나, 산책 기록 입력 화면에서 「파티에 공유」를 고르면 이곳에 쌓입니다.</span></p></div>') + '</div></div>' +
       '<div class="m-foot wp-foot"><button class="btn btn-primary" data-wp="walk">▶ 산책하기</button><button class="btn btn-line" data-wp="pets">내 반려동물 참여</button>' + (lead ? '<button class="btn btn-line" data-wp="settings">파티 설정</button><button class="btn btn-line" data-wp="del-party">파티 삭제</button>' : '<button class="btn btn-line" data-wp="leave">파티 탈퇴</button>') + '</div>';
     return h;
   }
@@ -311,11 +347,11 @@
     }).catch(function () { box.innerHTML = ''; });
   }
   function shareWalk(w, forceId) {
-    var sel = document.getElementById('wpShareSel'); var id = forceId || (sel && sel.value); if (!id || !w) return;
+    var sel = document.getElementById('wpShareSel'); var id = forceId || (sel && sel.value); if (!id || !w) return Promise.resolve(false);
     var d = new Date(w.start), pets = ((w.alsoPets && w.alsoPets.length) ? w.alsoPets : [(S.pet && S.pet.name) || '']).filter(Boolean);
     var data = { date: d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2), start: w.start, km: w.distanceKm || 0, min: w.durationMin || 0, place: w.place || '', pets: pets, wid: w.id };
     if (w.photos && w.photos.length) data.ph = w.photos.slice(0, 2);
-    rpc('walk_party_post', { _id: id, _kind: 'walk', _body: (w.note || '').slice(0, 200), _data: data }).then(function () { toast('파티에 산책 기록을 공유했습니다'); feedCache = { at: 0, items: null }; }).catch(function (e) { toast(w.photos && w.photos.length ? '사진 첨부는 새 SQL(994) 실행 후 사용할 수 있습니다' : msg(e), 'err'); });
+    return rpc('walk_party_post', { _id: id, _kind: 'walk', _body: (w.note || '').slice(0, 200), _data: data }).then(function () { toast('파티에 산책 기록을 공유했습니다'); feedCache = { at: 0, items: null }; return true; }).catch(function (e) { toast(w.photos && w.photos.length ? '사진 첨부는 새 SQL(994) 실행 후 사용할 수 있습니다' : msg(e), 'err'); return false; });
   }
 
 
@@ -378,6 +414,8 @@
     else if (a === 'pets') petsModal();
     else if (a === 'back') openParty(st.cur, true);
     else if (a === 'pets-save') { var pl = myPetList('wpm'); act('walk_party_pet_set', { _id: st.cur, _pets: pl }, '참여 반려동물을 저장했습니다', function () { return reload().then(function () { openParty(st.cur, true); }); }); }
+    else if (a === 'manual') manualModal();
+    else if (a === 'manual-save') manualSave();
     else if (a === 'adopt') adoptModal(id);
     else if (a === 'adopt-save') adoptSave(id);
     else if (a === 'goto') { st.focus = el.dataset.post; openParty(id); }
