@@ -33,7 +33,7 @@
       '#ds-intro .card{width:100%;max-width:440px;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;background:#121214;color:#F4F3EF;border:1px solid rgba(244,243,239,.16);border-top:3px solid var(--ds-c,#C3B4F2);box-sizing:border-box;padding:26px 24px 22px}',
       '#ds-intro .tag{font-size:10.5px;letter-spacing:.22em;color:#8E8D8A;margin:0 0 14px}',
       '#ds-intro .logo{min-height:26px;display:flex;align-items:center;margin:0 0 18px;max-width:100%;overflow:hidden}',
-      '#ds-intro .logo>img{max-width:100%;height:auto}',
+      '#ds-intro .logo>img{max-width:100%;height:auto}','#ds-intro .logo>span{max-width:100%}',
       'body:has(#ds-intro) .lvp-wrap{display:none!important}',
       '#ds-intro .sec{margin:0 0 16px}',
       '#ds-intro .lb{font-size:10.5px;letter-spacing:.2em;color:var(--ds-c,#C3B4F2);margin:0 0 6px}',
