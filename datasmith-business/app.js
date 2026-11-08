@@ -29,7 +29,8 @@
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function isMissing(err) { var m = String(err && (err.message || err.code) || ''); return /42P01|PGRST20[45]|does not exist|schema cache|Could not find/i.test(m); }
-  function errMsg(e) { var m = String(e && e.message || e || ''); if (/row-level security|permission denied/i.test(m)) return 'Business 이용 권한이 없어 저장하지 못했습니다. 멤버십 상태를 확인해 주세요.'; if (/NO_ACCESS/.test(m)) return 'Business 이용 권한이 없어 처리하지 못했습니다.'; if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return '네트워크 연결을 확인하고 다시 시도해 주세요.'; return m; }
+  function errMsg(e) { var m = String(e && e.message || e || ''); if (/row-level security|permission denied|NO_PERMISSION/i.test(m) && typeof isMaster === 'function' && !isMaster()) return '이 사업장에서 이 작업을 할 권한이 없습니다. 마스터에게 권한을 요청해 주세요.'; if (/TOO_MANY_ATTEMPTS/.test(m)) return '잘못된 코드를 여러 번 입력했습니다. 10분 뒤에 다시 시도해 주세요.'; if (/ALREADY_MASTER/.test(m)) return '내가 만든 사업장에는 참여할 수 없습니다.'; if (/TOO_MANY_(INVITES|MEMBERS)/.test(m)) return '초대·멤버 수 한도에 도달했습니다. 사용하지 않는 초대를 취소하거나 멤버를 정리해 주세요.'; if (/NOT_MASTER/.test(m)) return '마스터만 할 수 있는 작업입니다.'; if (/row-level security|permission denied/i.test(m)) return 'Business 이용 권한이 없어 저장하지 못했습니다. 멤버십 상태를 확인해 주세요.'; if (/NO_ACCESS/.test(m)) return 'Business 이용 권한이 없어 처리하지 못했습니다.'; if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return '네트워크 연결을 확인하고 다시 시도해 주세요.'; return m; }
+  S.own = function () { var p = curP(); return p ? p.user_id : S.uid; };
   function curP() { return S.profiles.filter(function (p) { return p.id === S.pid; })[0]; }
   function cat(id) { return S.cats.filter(function (c) { return c.id === id; })[0]; }
 
@@ -73,6 +74,8 @@
       S.profiles = r.data || [];
       var saved = lsGet('biz.pid');
       if (!S.profiles.some(function (p) { return p.id === S.pid; })) S.pid = (S.profiles.filter(function (p) { return p.id === saved; })[0] || S.profiles[0] || {}).id || null;
+    }).then(function () {
+      return Promise.resolve(S.sb.from('biz_members').select('*').eq('user_id', S.uid)).then(function (r2) { S.mine = {}; ((r2 && !r2.error && r2.data) || []).forEach(function (m) { S.mine[m.profile_id] = m; }); }).catch(function () { S.mine = {}; });
     });
   }
   function loadCats() {
@@ -125,11 +128,13 @@
   function root() { return $('app'); }
   function draw(html) { root().innerHTML = html; }
   function head() {
-    var opts = S.profiles.map(function (p) { return '<option value="' + p.id + '"' + (p.id === S.pid ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('');
-    return '<div class="head"><div class="grow"><select class="sel" id="psel" aria-label="사업장 선택">' + opts + '</select></div><button class="btn" data-act="newp">+ 사업장</button></div>' +
-      '<div class="tabs" role="tablist">' + [['dash', '대시보드'], ['entry', '입력'], ['hub', '관리'], ['rep', '리포트'], ['set', '설정']].map(function (t) { return '<button role="tab" aria-selected="' + (S.tab === t[0] || (t[0] === 'hub' && !!SUBS[S.tab])) + '" data-act="tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
+    var opts = S.profiles.map(function (p) { return '<option value="' + p.id + '"' + (p.id === S.pid ? ' selected' : '') + '>' + esc(p.name) + (p.user_id !== S.uid ? ' (공유)' : '') + '</option>'; }).join('');
+    return '<div class="head"><div class="grow"><select class="sel" id="psel" aria-label="사업장 선택">' + opts + '</select></div>' + (S.canOwn === false ? '' : '<button class="btn" data-act="newp">+ 사업장</button>') + '</div>' +
+      '<div class="tabs" role="tablist">' + [['dash', '대시보드'], ['entry', '입력'], ['hub', '관리'], ['rep', '리포트'], ['set', '설정']].filter(function (t) { return t[0] === 'hub' || t[0] === 'set' || tabOk(t[0]); }).map(function (t) { return '<button role="tab" aria-selected="' + (S.tab === t[0] || (t[0] === 'hub' && !!SUBS[S.tab])) + '" data-act="tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
       (SUBS[S.tab] ? '<div class="crumb"><button class="btn sm" data-act="tab" data-v="hub">‹ 관리</button><b>' + SUBS[S.tab] + '</b></div>' : '');
   }
+  function tabOk(t) { if (t === 'dash') return canV('report') || canV('entry'); if (t === 'entry') return canV('entry'); if (t === 'rep') return canV('report'); if (t === 'inv' || t === 'fix' || t === 'asset' || t === 'tax') return canV(t); if (t === 'cats') return canV('cats') || canV('entry'); if (t === 'members') return isMaster(); return true; }
+  function firstTab() { return ['dash', 'entry', 'hub'].filter(tabOk)[0] || 'hub'; }
   function monthBar() {
     var cur = ym(new Date());
     return '<div class="month"><button class="iconb" data-act="mprev" aria-label="이전 달">‹</button><span class="m">' + mLabel(S.month) + '</span><button class="iconb" data-act="mnext" aria-label="다음 달"' + (S.month >= cur ? ' disabled' : '') + '>›</button></div>';
@@ -232,7 +237,8 @@
   function viewEntry() {
     draw(head() + monthBar() + '<div class="skel">불러오는 중…</div>');
     var prevM = addM(S.month, -1);
-    Promise.all([loadEntries(), S.sb.from('biz_entries').select('*').eq('profile_id', S.pid).gte('entry_date', mFirst(prevM)).lt('entry_date', mFirst(S.month)).limit(500)]).then(function (rs) {
+    Promise.all([loadEntries(), S.sb.from('biz_entries').select('*').eq('profile_id', S.pid).gte('entry_date', mFirst(prevM)).lt('entry_date', mFirst(S.month)).limit(500), loadNames()]).then(function (rs) {
+      var nm = rs[2] || {};
       if (rs[1].error) throw rs[1].error;
       var rows = rs[0], prev = rs[1].data || [];
       var cats = activeCats(S.kind), sc = selCat(S.kind), cur = ym(new Date()), dflt = S.month === cur ? today() : mFirst(S.month);
@@ -256,9 +262,9 @@
       var list = rows.length ? rows.map(function (e) {
         var c = cat(e.category_id) || { name: '(삭제된 항목)', kind: 'expense' };
         return '<div class="li tap" role="button" tabindex="0" data-act="edit" data-id="' + e.id + '"><div><span class="pill ' + (c.kind === 'revenue' ? 'rev' : c.kind === 'cogs' ? 'cogs' : '') + '">' + KIND_KO[c.kind] + '</span>' + esc(c.name) + '</div><div class="a num ' + (c.kind === 'revenue' ? 'pos' : '') + '">' + won(e.amount) + '</div>' +
-          '<div class="d">' + e.entry_date.slice(5).replace('-', '/') + (e.memo ? ' · ' + esc(e.memo) : '') + '</div><div class="chev" aria-hidden="true">›</div></div>';
+          '<div class="d">' + e.entry_date.slice(5).replace('-', '/') + (e.memo ? ' · ' + esc(e.memo) : '') + (e.created_by && e.created_by !== S.uid && nm[e.created_by] ? ' · ' + esc(nm[e.created_by]) : '') + '</div><div class="chev" aria-hidden="true">›</div></div>';
       }).join('') : '<div class="empty">이 달에 입력한 기록이 없습니다.</div>';
-      draw(head() + monthBar() + form + carry + '<div class="card"><h2>' + mLabel(S.month) + ' 내역</h2><p class="sub">' + rows.length + '건' + (rows.length >= 500 ? ' (최근 500건만 표시)' : '') + (rows.length ? ' · 눌러서 수정·삭제' : '') + '</p><div class="list">' + list + '</div></div>');
+      draw(head() + monthBar() + (canE('entry') ? form : roBanner()) + (canE('entry') ? carry : '') + '<div class="card"><h2>' + mLabel(S.month) + ' 내역</h2><p class="sub">' + rows.length + '건' + (rows.length >= 500 ? ' (최근 500건만 표시)' : '') + (rows.length ? ' · 눌러서 수정·삭제' : '') + '</p><div class="list">' + list + '</div></div>');
       S.rows = rows;
     }).catch(fail);
   }
@@ -441,7 +447,7 @@
 
   /* ================= 관리 허브 · 고정비 · 자산(감가상각) · 세금 계산 ================= */
   var O = window.BIZ_OPS;
-  var SUBS = { inv: '재고', cats: '항목 관리', fix: '고정비', asset: '자산 · 감가상각', tax: '세금 계산' };
+  var SUBS = { members: '멤버 공유 · 권한', inv: '재고', cats: '항목 관리', fix: '고정비', asset: '자산 · 감가상각', tax: '세금 계산' };
   /* 관리 메뉴 등록부 — 새 관리 기능은 여기 한 줄 + 화면 함수 + render 분기만 추가하면 됩니다 */
   var HUB = [
     { k: 'fix', t: '고정비 관리', d: '월세·인건비 등 매달 나가는 돈. 한 번 등록하면 매달 한 번에 기록' },
@@ -462,7 +468,7 @@
   function hubBack() { return ''; }
 
   function viewHub() {
-    draw(head() + '<div class="hub">' + HUB.map(function (h) { return '<button type="button" class="hubc" data-act="tab" data-v="' + h.k + '"><b>' + esc(h.t) + '</b><span>' + esc(h.d) + '</span><i aria-hidden="true">›</i></button>'; }).join('') + '</div>');
+    draw(head() + '<div class="hub">' + hubItems().map(function (h) { return '<button type="button" class="hubc" data-act="tab" data-v="' + h.k + '"><b>' + esc(h.t) + '</b><span>' + esc(h.d) + '</span><i aria-hidden="true">›</i></button>'; }).join('') + '</div>');
   }
 
   /* ---------- 고정비 ---------- */
@@ -485,7 +491,7 @@
         var c = cat(f.category_id) || { name: '(삭제된 항목)' };
         return '<div class="li tap" role="button" tabindex="0" data-act="fixedit" data-id="' + f.id + '" style="' + (f.active ? '' : 'opacity:.55') + '"><div>' + esc(f.name) + (f.active ? '' : ' <span class="muted">(중지)</span>') + '</div><div class="a num">' + won(f.amount) + '</div><div class="d">' + esc(c.name) + ' · 매월 ' + (f.day_of_month >= 31 ? '말일' : f.day_of_month + '일') + '</div><div class="chev" aria-hidden="true">›</div></div>';
       }).join('') : '<div class="empty">등록된 고정비가 없습니다.</div>') + '</div></div>';
-      h += '<div class="card"><h2>고정비 추가</h2>' + (cs.length ? '<div class="fld"><label>항목</label><div class="chips c">' + cs.map(function (c) { return '<button type="button" data-act="fixcat" data-v="' + c.id + '" aria-pressed="' + (c.id === sc) + '">' + esc(c.name) + '</button>'; }).join('') + '</div></div>' +
+      if (!canE('fix')) h += roBanner(); else h += '<div class="card"><h2>고정비 추가</h2>' + (cs.length ? '<div class="fld"><label>항목</label><div class="chips c">' + cs.map(function (c) { return '<button type="button" data-act="fixcat" data-v="' + c.id + '" aria-pressed="' + (c.id === sc) + '">' + esc(c.name) + '</button>'; }).join('') + '</div></div>' +
         '<div class="fld"><label for="f-amt">매월 금액 (원)</label><input class="in big num" id="f-amt" data-fmt="1" inputmode="numeric" autocomplete="off" placeholder="0"></div>' +
         '<div class="fld"><label>매월 결제일</label><div class="chips">' + DAYS.map(function (d) { return '<button type="button" data-act="fixday" data-v="' + d[0] + '" aria-pressed="' + (d[0] === S.fixDay) + '">' + d[1] + '</button>'; }).join('') + '</div></div>' +
         '<details class="memo"><summary>이름 직접 정하기 (선택)</summary><input class="in" id="f-name" maxlength="40" placeholder="비워 두면 항목 이름을 씁니다" style="margin-top:8px"></details>' +
@@ -516,7 +522,7 @@
         return '<div class="li tap" role="button" tabindex="0" data-act="assetopen" data-id="' + a.id + '" style="' + (a.disposed_date ? 'opacity:.6' : '') + '"><div><span class="pill">' + esc(gp[1]) + '</span>' + esc(a.name) + (a.disposed_date ? ' <span class="muted">(처분)</span>' : d.done ? ' <span class="muted">(상각 완료)</span>' : '') + '</div><div class="a num">' + won(d.book) + '</div>' +
           '<div class="d">취득 ' + a.purchase_date.replace(/-/g, '.') + ' · ' + a.life_years + '년 · 월 ' + kfmt(d.monthly) + '</div><div class="chev" aria-hidden="true">›</div><div class="bep" style="grid-column:1/-1;margin:6px 0 0;height:6px"><i style="width:' + pr.toFixed(0) + '%"></i></div></div>';
       }).join('') : '<div class="empty">등록한 자산이 없습니다.<br>기계·집기를 등록하면 내용연수대로 장부가액이 자동 계산됩니다.</div>') + '</div></div>';
-      h += '<div class="card"><h2>자산 추가</h2><div class="fld"><label for="a-name">이름</label><input class="in" id="a-name" maxlength="60" placeholder="예: 에스프레소 머신"></div>' +
+      if (!canE('asset')) h += roBanner(); else h += '<div class="card"><h2>자산 추가</h2><div class="fld"><label for="a-name">이름</label><input class="in" id="a-name" maxlength="60" placeholder="예: 에스프레소 머신"></div>' +
         '<div class="fld"><label>분류 (내용연수가 자동 입력됩니다)</label><div class="chips c">' + O.DEP_GROUPS.map(function (x) { return '<button type="button" data-act="agrp" data-v="' + x[0] + '" aria-pressed="' + (x[0] === S.aGrp) + '">' + x[1] + '</button>'; }).join('') + '</div></div>' +
         '<div class="fld"><label for="a-cost">취득가액 (원)</label><input class="in big num" id="a-cost" data-fmt="1" inputmode="numeric" autocomplete="off" placeholder="0"></div>' +
         '<div class="fld"><label>취득일 (사용 시작일)</label>' + dateCtl('a-date', today()) + '</div>' +
@@ -611,12 +617,62 @@
     }).catch(fail);
   }
 
+  /* ================= 멤버 공유 · 권한 (마스터 = 사업장을 만든 사람) ================= */
+  var MODS = [['report', '대시보드·리포트'], ['entry', '매출·비용 입력'], ['inv', '재고'], ['fix', '고정비'], ['asset', '자산·감가상각'], ['tax', '세금 계산'], ['cats', '항목 관리']];
+  var LV_KO = { none: '없음', view: '보기', edit: '편집' };
+  var PRESETS = { all: ['전체 편집', { report: 'edit', entry: 'edit', inv: 'edit', fix: 'edit', asset: 'edit', tax: 'edit', cats: 'edit' }], work: ['입력 담당', { entry: 'edit', inv: 'edit' }], read: ['보기 전용', { report: 'view', entry: 'view', inv: 'view', fix: 'view', asset: 'view' }] };
+  function isMaster() { var p = curP(); return !p || p.user_id === S.uid; }
+  function lvl(mod) { if (isMaster()) return 2; var m = (S.mine || {})[S.pid], v = m && m.perms && m.perms[mod]; return v === 'edit' ? 2 : v === 'view' ? 1 : 0; }
+  function canV(mod) { return lvl(mod) >= 1; }
+  function canE(mod) { return lvl(mod) >= 2; }
+  function roBanner() { return '<div class="card tint"><p class="sub">이 메뉴는 <b>보기 전용</b> 권한입니다. 수정이 필요하면 마스터에게 권한을 요청해 주세요.</p></div>'; }
+  function permSummary(p) { var a = MODS.filter(function (m) { return p && (p[m[0]] === 'edit' || p[m[0]] === 'view'); }).map(function (m) { return m[1] + ' ' + LV_KO[p[m[0]]]; }); return a.length ? a.join(' · ') : '권한 없음'; }
+  function permSelects(p, pre) {
+    return MODS.map(function (m) { var v = (p && p[m[0]]) || 'none'; return '<div class="li" style="padding:6px 0"><div>' + m[1] + '</div><div><select class="sel" style="height:38px;min-width:92px" data-f="' + pre + m[0] + '" aria-label="' + m[1] + ' 권한">' + ['none', 'view', 'edit'].map(function (l) { return '<option value="' + l + '"' + (v === l ? ' selected' : '') + '>' + LV_KO[l] + '</option>'; }).join('') + '</select></div></div>'; }).join('');
+  }
+  function permFrom(v, pre) { var o = {}; MODS.forEach(function (m) { var x = v[pre + m[0]]; if (x === 'view' || x === 'edit') o[m[0]] = x; }); return o; }
+  function loadNames() {
+    S.names = S.names || {}; var c = S.names[S.pid]; if (c && Date.now() - c.t < 60000) return Promise.resolve(c.map);
+    return Promise.resolve(S.sb.rpc('biz_member_names', { p_profile: S.pid })).then(function (r) { var m = {}; (r && !r.error && r.data || []).forEach(function (x) { m[x.user_id] = x.display_name; }); S.names[S.pid] = { t: Date.now(), map: m }; return m; }).catch(function () { return {}; });
+  }
+  function hubItems() {
+    var list = HUB.filter(function (h) { return h.k === 'cats' ? (canV('cats') || canV('entry')) : canV(h.k); });
+    if (isMaster()) list.push({ k: 'members', t: '멤버 공유 · 권한', d: '함께 관리할 사람을 초대하고 메뉴별 권한을 정합니다' });
+    return list;
+  }
+
+  function viewMembers() {
+    if (!isMaster()) { S.tab = 'hub'; return render(); }
+    draw(head() + '<div class="skel">불러오는 중…</div>');
+    Promise.all([S.sb.from('biz_members').select('*').eq('profile_id', S.pid).order('created_at'), S.sb.from('biz_invites').select('*').eq('profile_id', S.pid).order('created_at', { ascending: false })]).then(function (rs) {
+      if (rs[0].error) throw rs[0].error; if (rs[1].error) throw rs[1].error;
+      var mem = rs[0].data || [], now = new Date().toISOString(), inv = (rs[1].data || []).filter(function (i) { return !i.used_at && i.expires_at > now; });
+      S.mem = mem; S.invs = inv;
+      draw(head() + '<div class="card"><h2>멤버 · ' + mem.length + '명</h2><p class="sub">이 사업장(' + esc(curP().name) + ')에 한해 접근합니다. 눌러서 권한 변경·제거</p><div class="list">' + (mem.length ? mem.map(function (m) {
+        return '<div class="li tap" role="button" tabindex="0" data-act="memedit" data-id="' + m.id + '"><div>' + esc(m.display_name) + '</div><div class="d">' + esc(permSummary(m.perms)) + '</div><div class="chev" aria-hidden="true">›</div></div>';
+      }).join('') : '<div class="empty">아직 멤버가 없습니다.<br>아래 버튼으로 초대 코드를 만들어 전달해 보세요.</div>') + '</div><button class="btn pri" data-act="meminvite" style="width:100%;min-height:50px;margin-top:12px;font-size:15px">+ 멤버 초대</button></div>' +
+        (inv.length ? '<div class="card"><h2>대기 중인 초대 · ' + inv.length + '건</h2><p class="sub">코드는 만든 직후에만 볼 수 있습니다. 7일 안에 1회만 사용할 수 있어요.</p><div class="list">' + inv.map(function (i) { return '<div class="li" style="padding:8px 0"><div>' + esc(i.label || '이름 없음') + '</div><div class="d">~' + String(i.expires_at).slice(5, 10).replace('-', '/') + '까지 · ' + esc(permSummary(i.perms)) + '</div><div class="acts" style="grid-row:1/3"><button class="btn sm dng" data-act="invdel" data-id="' + i.id + '">취소</button></div></div>'; }).join('') + '</div></div>' : '') +
+        '<div class="card"><h2>안내</h2><ul class="ins"><li>마스터(사업장을 만든 사람)의 Business 이용 권한이 유효한 동안에만 멤버가 기록을 추가·수정할 수 있습니다.</li><li>멤버가 입력한 기록의 소유자는 항상 마스터입니다. 멤버를 제거해도 기록은 그대로 남습니다.</li><li>멤버에게는 이메일 등 개인정보가 보이지 않고, 참여할 때 정한 표시 이름만 보입니다.</li><li>초대 코드는 믿을 수 있는 사람에게만 안전한 방법으로 전달하세요. 사업장 데이터 관리 책임은 마스터에게 있습니다.</li></ul></div>');
+    }).catch(fail);
+  }
+  function joinCard() {
+    return '<div class="card"><h2>초대 코드로 참여</h2><p class="sub">다른 사람의 사업장에 초대받았다면 코드를 입력하세요. 마스터가 허용한 메뉴만 보이며, 마스터가 언제든 접근을 끝낼 수 있습니다.</p>' +
+      '<div class="fld"><label for="j-code">초대 코드</label><input class="in" id="j-code" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX-XXXX" maxlength="24"></div>' +
+      '<div class="fld"><label for="j-name">내 표시 이름 (멤버 목록·입력자에 보입니다)</label><input class="in" id="j-name" maxlength="20" placeholder="예: 민수"></div><button class="btn pri" data-act="joinbiz">참여하기</button></div>';
+  }
+  function viewSetMember() {
+    var p = curP(), m = (S.mine || {})[S.pid] || {};
+    draw(head() + '<div class="card"><h2>' + esc(p.name) + '</h2><p class="sub">멤버로 참여 중입니다 · 내 표시 이름 「' + esc(m.display_name || '멤버') + '」</p><p class="sub" style="margin-top:6px">내 권한: ' + esc(permSummary(m.perms)) + '</p></div>' + joinCard() +
+      '<div class="card"><h2>이 사업장에서 나가기</h2><p class="sub">나가면 이 사업장의 데이터를 더 이상 볼 수 없습니다. 내가 입력한 기록은 마스터에게 그대로 남습니다.</p><button class="btn dng" data-act="leavebiz">나가기</button></div>' +
+      '<p class="note">DATASMITH Business는 입력하신 금액·내역을 기록하고 계산해 보여 주는 도구이며, 세무·회계·법률 자문이 아닙니다. 문의: ' + MAIL + '</p>');
+  }
   function viewSet() {
+    if (!isMaster()) return viewSetMember();
     var p = curP();
     draw(head() + '<div class="card"><h2>사업장 이름</h2><div class="fld" style="margin-top:10px"><input class="in" id="sn" maxlength="60" value="' + esc(p.name) + '" aria-label="사업장 이름"></div><button class="btn" data-act="rename">이름 저장</button></div>' +
       '<div class="card"><h2>백업 · 복원</h2><p class="sub">Business의 모든 사업장·항목·기록을 JSON 파일 하나로 내려받거나 복원합니다. 복원하면 현재 Business 데이터가 백업 시점의 내용으로 교체됩니다. 계정 화면의 통합 백업에도 함께 포함됩니다.</p>' +
       '<div class="row"><button class="btn" data-act="bexp">백업 JSON 다운로드</button><label class="btn" for="bimp" style="display:inline-flex;align-items:center">백업 JSON 업로드 (복원)</label><input type="file" id="bimp" accept="application/json,.json" style="display:none"></div><p class="msg" id="bmsg"></p></div>' +
-      '<div class="card"><h2>사업장 삭제</h2><p class="sub">이 사업장의 항목과 모든 기록이 삭제됩니다. 삭제하면 <b>복원할 수 없습니다.</b> 먼저 백업을 내려받아 두세요.</p><button class="btn dng" data-act="delp">이 사업장 삭제</button></div>' +
+      joinCard() + '<div class="card"><h2>사업장 삭제</h2><p class="sub">이 사업장의 항목과 모든 기록이 삭제됩니다. 삭제하면 <b>복원할 수 없습니다.</b> 먼저 백업을 내려받아 두세요.</p><button class="btn dng" data-act="delp">이 사업장 삭제</button></div>' +
       '<p class="note">DATASMITH Business는 입력하신 금액·내역을 기록하고 계산해 보여 주는 도구이며, 세무·회계·법률 자문이 아닙니다. 문의: ' + MAIL + '</p>');
   }
 
@@ -625,6 +681,8 @@
     if (!S.profiles.length) return viewOnboard(true);
     if (S.tab === 'dash') return viewDash();
     if (S.tab === 'entry') return viewEntry();
+    if (!tabOk(S.tab)) S.tab = firstTab();
+    if (S.tab === 'members') return viewMembers();
     if (S.tab === 'hub') return viewHub();
     if (S.tab === 'fix') return viewFix();
     if (S.tab === 'asset') return viewAsset();
@@ -661,7 +719,7 @@
       return true;
     }).then(function (v) {
       if (!v) return; var q = parseFloat(String(v.qty).replace(/,/g, ''));
-      var row = { user_id: S.uid, profile_id: S.pid, item_id: id, move_date: v.date, kind: kind, qty: isAdj ? Math.round((q - cur.qty) * 1000) / 1000 : q, memo: (v.memo || '').trim() || null };
+      var row = { user_id: S.own(), profile_id: S.pid, item_id: id, move_date: v.date, kind: kind, qty: isAdj ? Math.round((q - cur.qty) * 1000) / 1000 : q, memo: (v.memo || '').trim() || null };
       if (isIn) { var c = String(v.cost || '').replace(/[^0-9]/g, ''); row.unit_cost = c ? +c : null; row.expiry_date = v.exp || null; }
       guard(function () { return S.sb.from('biz_stock_moves').insert(row).then(function (r) { if (r.error) throw r.error; toast(MOVE_KO[kind] + ' 기록을 저장했습니다'); viewInv(); }); });
     });
@@ -688,7 +746,7 @@
     fixrec: function () {
       var due = S.fixDue || []; if (!due.length) return;
       guard(function () {
-        return S.sb.from('biz_entries').insert(due.map(function (x) { return { user_id: S.uid, profile_id: S.pid, category_id: x.fix.category_id, entry_date: x.date, amount: x.amount, memo: O.fixMarker(x.fix) }; })).then(function (r) { if (r.error) throw r.error; toast(due.length + '건을 기록했습니다'); viewFix(); });
+        return S.sb.from('biz_entries').insert(due.map(function (x) { return { user_id: S.own(), profile_id: S.pid, category_id: x.fix.category_id, entry_date: x.date, amount: x.amount, memo: O.fixMarker(x.fix) }; })).then(function (r) { if (r.error) throw r.error; toast(due.length + '건을 기록했습니다'); viewFix(); });
       });
     },
     fixcat: function (b) { S.fixCat = b.dataset.v; document.querySelectorAll('[data-act=fixcat]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); },
@@ -697,7 +755,7 @@
       var amt = O.num($('f-amt').value), c = cat(S.fixCat), nm = (($('f-name') || {}).value || '').trim() || (c && c.name) || '';
       if (!c) return toast('항목을 선택해 주세요', true); if (!(amt > 0) || String(Math.round(amt)).length > 12) { toast('금액을 입력해 주세요', true); $('f-amt').focus(); return; }
       if ((S.fixes || []).some(function (f) { return f.name === nm && f.category_id === c.id; })) return toast('같은 이름의 고정비가 이미 있습니다', true);
-      guard(function () { return S.sb.from('biz_fixed_costs').insert({ user_id: S.uid, profile_id: S.pid, category_id: c.id, name: nm, amount: Math.round(amt), day_of_month: S.fixDay || 25, start_date: mFirst(ym(new Date())) }).then(function (r) { if (r.error) throw r.error; toast('고정비를 등록했습니다'); viewFix(); }); });
+      guard(function () { return S.sb.from('biz_fixed_costs').insert({ user_id: S.own(), profile_id: S.pid, category_id: c.id, name: nm, amount: Math.round(amt), day_of_month: S.fixDay || 25, start_date: mFirst(ym(new Date())) }).then(function (r) { if (r.error) throw r.error; toast('고정비를 등록했습니다'); viewFix(); }); });
     },
     fixedit: function (b) {
       var f = (S.fixes || []).filter(function (x) { return x.id === b.dataset.id; })[0]; if (!f) return;
@@ -720,7 +778,7 @@
     assetadd: function () {
       var dEl = $('dt-a-date'), a = { name: ($('a-name').value || '').trim(), group_key: S.aGrp || 'furniture', purchase_date: dEl && dEl.value, cost: O.num($('a-cost').value), life_years: O.num($('a-life').value), residual: O.num($('a-res').value) };
       var er = O.validateAsset(a); if (er) return toast(er, true);
-      guard(function () { return S.sb.from('biz_assets').insert({ user_id: S.uid, profile_id: S.pid, name: a.name, group_key: a.group_key, purchase_date: a.purchase_date, cost: Math.round(a.cost), life_years: a.life_years, residual: Math.round(a.residual) }).then(function (r) { if (r.error) throw r.error; toast('자산을 등록했습니다'); viewAsset(); }); });
+      guard(function () { return S.sb.from('biz_assets').insert({ user_id: S.own(), profile_id: S.pid, name: a.name, group_key: a.group_key, purchase_date: a.purchase_date, cost: Math.round(a.cost), life_years: a.life_years, residual: Math.round(a.residual) }).then(function (r) { if (r.error) throw r.error; toast('자산을 등록했습니다'); viewAsset(); }); });
     },
     assetopen: function (b) {
       var a = (S.assets || []).filter(function (x) { return x.id === b.dataset.id; })[0]; if (!a) return; var d = O.dep(a, today());
@@ -748,7 +806,7 @@
       if (!nz) return toast('금액을 입력한 뒤 저장해 주세요', true); var c = CALC[L.kind];
       sheet('<h2>결과 저장</h2><p>' + esc(c.head(L.result)) + '</p><div class="fld"><label>이름 (바꿔도 됩니다)</label><input class="in" data-f="label" maxlength="60" value="' + esc(c.short + ' · ' + S.month.replace('-', '.') + ' · ' + today()) + '"></div><div class="row"><button class="btn" data-m="cancel">취소</button><button class="btn pri" data-m="ok">저장</button></div>').then(function (v) {
         if (!v) return;
-        guard(function () { return S.sb.from('biz_tax_calcs').insert({ user_id: S.uid, profile_id: S.pid, kind: L.kind, label: (v.label || '').trim().slice(0, 60), inputs: L.inputs, result: L.result, basis: (O.SOURCES[L.kind].basis.split(' · ')[0] + ' · 점검 ' + O.TAX.checked).slice(0, 80) }).then(function (r) { if (r.error) throw r.error; toast('저장했습니다. 「저장함」에서 다시 볼 수 있어요'); }); });
+        guard(function () { return S.sb.from('biz_tax_calcs').insert({ user_id: S.own(), profile_id: S.pid, kind: L.kind, label: (v.label || '').trim().slice(0, 60), inputs: L.inputs, result: L.result, basis: (O.SOURCES[L.kind].basis.split(' · ')[0] + ' · 점검 ' + O.TAX.checked).slice(0, 80) }).then(function (r) { if (r.error) throw r.error; toast('저장했습니다. 「저장함」에서 다시 볼 수 있어요'); }); });
       });
     },
     taxopen: function (b) {
@@ -759,6 +817,45 @@
         if (v._m === 'again') { S.ci = S.ci || {}; S.ci[x.kind] = JSON.parse(JSON.stringify(x.inputs)); S.taxk = x.kind; return viewTax(); }
         if (v._m === 'del') confirmDelete('저장한 계산 결과').then(function (ok) { if (ok) guard(function () { return S.sb.from('biz_tax_calcs').delete().eq('id', x.id).then(function (r) { if (r.error) throw r.error; toast('삭제했습니다'); viewTax(); }); }); });
       });
+    },
+    meminvite: function () {
+      sheet('<h2>멤버 초대</h2><div class="fld"><label>메모 (누구에게 줄 코드인지, 선택)</label><input class="in" data-f="label" maxlength="30" placeholder="예: 홍길동 매니저"></div>' +
+        '<div class="fld"><label>권한 묶음 (아래에서 하나씩 바꿀 수도 있어요)</label><div class="chips">' + Object.keys(PRESETS).map(function (k) { return '<button type="button" data-preset="' + k + '">' + PRESETS[k][0] + '</button>'; }).join('') + '</div></div>' + permSelects(PRESETS.work[1], 'p_') +
+        '<p class="sub" style="margin-top:8px">코드는 7일 동안 1회만 쓸 수 있고, 한 번만 표시됩니다. 참여한 멤버는 선택한 메뉴의 데이터를 이 사업장에 한해 열람·수정할 수 있습니다.</p><div class="row"><button class="btn" data-m="cancel">취소</button><button class="btn pri" data-m="ok">코드 만들기</button></div>',
+        function (v) { if (!Object.keys(permFrom(v, 'p_')).length) { toast('권한을 하나 이상 선택해 주세요', true); return false; } return true; }
+      ).then(function (v) {
+        if (!v) return;
+        guard(function () { return S.sb.rpc('biz_invite_create', { p_profile: S.pid, p_perms: permFrom(v, 'p_'), p_label: v.label || '' }).then(function (r) {
+          if (r.error) throw r.error;
+          return sheet('<h2>초대 코드</h2><p class="sub">지금만 볼 수 있습니다. 복사해서 안전하게 전달하세요. (7일·1회)</p><div class="code" id="inv-code">' + esc(r.data) + '</div><div class="row"><button class="btn" data-m="cancel">닫기</button><button class="btn pri" data-m="copy">복사</button></div>').then(function (x) {
+            if (x && x._m === 'copy' && navigator.clipboard) navigator.clipboard.writeText(r.data).then(function () { toast('코드를 복사했습니다'); }, function () {});
+            viewMembers();
+          });
+        }); });
+      });
+    },
+    memedit: function (b) {
+      var m = (S.mem || []).filter(function (x) { return x.id === b.dataset.id; })[0]; if (!m) return;
+      sheet('<h2>' + esc(m.display_name) + '</h2><div class="fld"><label>표시 이름</label><input class="in" data-f="name" maxlength="20" value="' + esc(m.display_name) + '"></div><div class="fld"><label>권한</label><div class="chips">' + Object.keys(PRESETS).map(function (k) { return '<button type="button" data-preset="' + k + '">' + PRESETS[k][0] + '</button>'; }).join('') + '</div></div>' + permSelects(m.perms, 'p_') +
+        '<div class="row spread" style="margin-top:8px"><button class="btn dng" data-m="del">제거</button><span class="grow"></span><button class="btn" data-m="cancel">취소</button><button class="btn pri" data-m="ok">저장</button></div>').then(function (v) {
+        if (!v) return;
+        if (v._m === 'del') return confirmDelete('멤버 「' + m.display_name + '」의 접근 권한', '제거하면 이 멤버는 즉시 사업장을 볼 수 없습니다. 멤버가 입력한 기록은 그대로 남습니다.').then(function (ok) { if (ok) guard(function () { return S.sb.from('biz_members').delete().eq('id', m.id).then(function (r) { if (r.error) throw r.error; toast('멤버를 제거했습니다'); viewMembers(); }); }); });
+        guard(function () { return S.sb.rpc('biz_member_set_perms', { p_member: m.id, p_perms: permFrom(v, 'p_'), p_name: v.name }).then(function (r) { if (r.error) throw r.error; toast('권한을 저장했습니다'); viewMembers(); }); });
+      });
+    },
+    invdel: function (b) { guard(function () { return S.sb.from('biz_invites').delete().eq('id', b.dataset.id).then(function (r) { if (r.error) throw r.error; toast('초대를 취소했습니다'); viewMembers(); }); }); },
+    joinbiz: function () {
+      var code = ($('j-code').value || '').trim(); if (code.replace(/[^A-Za-z0-9]/g, '').length < 12) return toast('초대 코드를 확인해 주세요', true);
+      guard(function () { return S.sb.rpc('biz_invite_accept', { p_code: code, p_name: ($('j-name').value || '').trim() }).then(function (r) {
+        if (r.error) throw r.error; var d = r.data || {};
+        if (d.error) { toast('코드가 올바르지 않거나 이미 사용·만료되었습니다', true); return; }
+        S.pid = d.profile_id; try { localStorage.setItem('biz.pid', S.pid); } catch (e) {}
+        toast('「' + (d.name || '사업장') + '」에 참여했습니다'); return loadProfiles().then(loadCats).then(function () { S.tab = lvl('report') >= 1 ? 'dash' : 'entry'; render(); });
+      }); });
+    },
+    leavebiz: function () {
+      confirmDelete('이 사업장에서 나가기', '나가면 데이터를 더 이상 볼 수 없고, 다시 참여하려면 새 초대 코드가 필요합니다.').then(function (ok) { if (!ok) return;
+        guard(function () { return S.sb.from('biz_members').delete().eq('profile_id', S.pid).eq('user_id', S.uid).then(function (r) { if (r.error) throw r.error; toast('사업장에서 나갔습니다'); S.pid = null; return loadProfiles().then(loadCats).then(function () { S.tab = 'dash'; render(); }); }); }); });
     },
     tab: function (b) { S.tab = b.dataset.v; render(); },
     mprev: function (b) { S.month = addM(S.month, b && b.dataset.r === 'y' ? -12 : -1); render(); },
@@ -790,7 +887,7 @@
       if (!raw || +raw <= 0) { toast('금액을 입력해 주세요', true); $('e-amt').focus(); return; }
       if (raw.length > 12) return toast('금액이 너무 큽니다', true);
       guard(function () {
-        return S.sb.from('biz_entries').insert({ user_id: S.uid, profile_id: S.pid, category_id: cid, entry_date: date, amount: +raw, memo: memo || null }).select().single().then(function (r) {
+        return S.sb.from('biz_entries').insert({ user_id: S.own(), profile_id: S.pid, category_id: cid, entry_date: date, amount: +raw, memo: memo || null }).select().single().then(function (r) {
           if (r.error) throw r.error;
           var nm = (cat(cid) || {}).name || '', id = r.data && r.data.id; S.entryDate = date;
           toast(nm + ' ' + won(+raw) + ' 저장', false, id ? { label: '되돌리기', fn: function () { S.sb.from('biz_entries').delete().eq('id', id).then(function () { toast('저장을 취소했습니다'); if (S.tab === 'entry') viewEntry(); }); } } : null);
@@ -802,7 +899,7 @@
       var c = S.cand || []; if (!c.length) return;
       sheet('<h2>지난달 고정비 불러오기</h2><p>' + mLabel(S.month) + '에 아래 내용을 기록합니다. 금액은 지난달 기준이며 나중에 수정할 수 있어요.</p><div class="list" style="margin-bottom:10px">' + c.map(function (x) { return '<div class="li" style="padding:8px 0"><div>' + esc(x.cat.name) + '</div><div class="a num">' + won(x.amount) + '</div></div>'; }).join('') + '</div><div class="row"><button class="btn" data-m="cancel">취소</button><button class="btn pri" data-m="ok">불러오기</button></div>').then(function (v) {
         if (!v) return; var dim = new Date(+S.month.slice(0, 4), +S.month.slice(5, 7), 0).getDate();
-        var rows = c.map(function (x) { return { user_id: S.uid, profile_id: S.pid, category_id: x.cat.id, entry_date: S.month + '-' + pad(Math.min(x.day, dim)), amount: x.amount, memo: '지난달 고정비' }; });
+        var rows = c.map(function (x) { return { user_id: S.own(), profile_id: S.pid, category_id: x.cat.id, entry_date: S.month + '-' + pad(Math.min(x.day, dim)), amount: x.amount, memo: '지난달 고정비' }; });
         guard(function () { return S.sb.from('biz_entries').insert(rows).then(function (r) { if (r.error) throw r.error; toast(rows.length + '건을 불러왔습니다'); viewEntry(); }); });
       });
     },
@@ -823,13 +920,13 @@
     suggc: function () {
       var m = S.miss || []; if (!m.length) return;
       guard(function () { var mx = S.cats.reduce(function (a, c) { return Math.max(a, c.sort); }, 0);
-        return S.sb.from('biz_categories').insert(m.map(function (x, i) { return { user_id: S.uid, profile_id: S.pid, kind: x[0], name: x[1], behavior: x[2] || 'variable', sort: mx + 1 + i }; })).then(function (r) { if (r.error) throw r.error; return refreshCatsThen(function () { toast(m.length + '개 항목을 추가했습니다'); viewCats(); }); }); });
+        return S.sb.from('biz_categories').insert(m.map(function (x, i) { return { user_id: S.own(), profile_id: S.pid, kind: x[0], name: x[1], behavior: x[2] || 'variable', sort: mx + 1 + i }; })).then(function (r) { if (r.error) throw r.error; return refreshCatsThen(function () { toast(m.length + '개 항목을 추가했습니다'); viewCats(); }); }); });
     },
     addc: function (b) {
       var kind = b.dataset.v, inp = $('nc-' + kind), name = (inp.value || '').trim(); if (!name) return toast('항목 이름을 입력해 주세요', true);
       if (S.cats.some(function (c) { return c.kind === kind && c.name === name && !c.archived; })) return toast('같은 이름의 항목이 이미 있습니다', true);
       guard(function () { var mx = S.cats.reduce(function (a, c) { return Math.max(a, c.sort); }, 0);
-        return S.sb.from('biz_categories').insert({ user_id: S.uid, profile_id: S.pid, kind: kind, name: name, behavior: kind === 'expense' ? 'variable' : 'variable', sort: mx + 1 }).then(function (r) { if (r.error) throw r.error; return refreshCatsThen(function () { toast('항목을 추가했습니다'); viewCats(); }); }); });
+        return S.sb.from('biz_categories').insert({ user_id: S.own(), profile_id: S.pid, kind: kind, name: name, behavior: kind === 'expense' ? 'variable' : 'variable', sort: mx + 1 }).then(function (r) { if (r.error) throw r.error; return refreshCatsThen(function () { toast('항목을 추가했습니다'); viewCats(); }); }); });
     },
     beh: function (b) { var c = cat(b.dataset.id); if (!c) return; guard(function () { return S.sb.from('biz_categories').update({ behavior: c.behavior === 'fixed' ? 'variable' : 'fixed' }).eq('id', c.id).then(function (r) { if (r.error) throw r.error; return refreshCatsThen(viewCats); }); }); },
     arch: function (b) { var c = cat(b.dataset.id); if (!c) return; guard(function () { return S.sb.from('biz_categories').update({ archived: !c.archived }).eq('id', c.id).then(function (r) { if (r.error) throw r.error; return refreshCatsThen(function () { toast(c.archived ? '보관을 해제했습니다' : '보관했습니다 (기존 기록은 유지)'); viewCats(); }); }); }); },
@@ -850,14 +947,14 @@
     },
     sugg: function () {
       var tp = curP(), sg = (window.BIZ_TEMPLATE_ITEMS || {})[tp.template_key]; if (!sg) return;
-      guard(function () { return S.sb.from('biz_items').insert(sg.map(function (x) { return { user_id: S.uid, profile_id: S.pid, name: x[0], unit: x[1], min_qty: x[2], shelf_days: x[3] }; })).then(function (r) { if (r.error) throw r.error; toast('추천 품목을 추가했습니다'); viewInv(); }); });
+      guard(function () { return S.sb.from('biz_items').insert(sg.map(function (x) { return { user_id: S.own(), profile_id: S.pid, name: x[0], unit: x[1], min_qty: x[2], shelf_days: x[3] }; })).then(function (r) { if (r.error) throw r.error; toast('추천 품목을 추가했습니다'); viewInv(); }); });
     },
     additem: function () {
       var name = ($('ni-name').value || '').trim(), unit = ($('ni-unit').value || '').trim() || '개', mn = ($('ni-min').value || '').replace(/[^0-9.]/g, ''), sh = ($('ni-shelf').value || '').replace(/[^0-9]/g, '');
       if (!name) return toast('품목 이름을 입력해 주세요', true);
       if (S.items.some(function (i) { return i.name === name && !i.archived; })) return toast('같은 이름의 품목이 이미 있습니다', true);
       if (sh && (+sh < 1 || +sh > 3650)) return toast('유통기한 일수는 1~3650일로 입력해 주세요', true);
-      guard(function () { return S.sb.from('biz_items').insert({ user_id: S.uid, profile_id: S.pid, name: name, unit: unit, min_qty: mn ? +mn : null, shelf_days: sh ? +sh : null }).then(function (r) { if (r.error) throw r.error; toast('품목을 추가했습니다'); viewInv(); }); });
+      guard(function () { return S.sb.from('biz_items').insert({ user_id: S.own(), profile_id: S.pid, name: name, unit: unit, min_qty: mn ? +mn : null, shelf_days: sh ? +sh : null }).then(function (r) { if (r.error) throw r.error; toast('품목을 추가했습니다'); viewInv(); }); });
     },
     mv: function (b) { openMove(b.dataset.id, b.dataset.k); },
     more: function (b) {
@@ -919,6 +1016,11 @@
   /* ---------- 이벤트 ---------- */
   function bind() {
     document.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-preset]'); if (!b) return;
+      var sh = b.closest('.sheet'), pr = PRESETS[b.getAttribute('data-preset')]; if (!sh || !pr) return;
+      MODS.forEach(function (m) { var el = sh.querySelector('[data-f="p_' + m[0] + '"]'); if (el) el.value = pr[1][m[0]] || 'none'; });
+    });
+    document.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('.dctl [data-dc]'); if (!b) return;
       var w = b.closest('.dctl'), inp = w.querySelector('input.dt'), v = b.getAttribute('data-dc');
       w.querySelectorAll('[data-dc]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
@@ -943,9 +1045,10 @@
     S.sb.auth.getSession().then(function (r) {
       var s = r && r.data && r.data.session; if (!s) return;   // 로그인 이동은 service-gate가 처리
       S.uid = s.user.id;
+      Promise.resolve(S.sb.rpc('has_service_access', { p_service: 'business' })).then(function (r) { S.canOwn = !!(r && r.data === true); if (S.profiles && S.profiles.length) render(); }).catch(function () {});
       return loadProfiles().then(loadCats).then(render);
     }).catch(fail);
   }
   document.addEventListener('DOMContentLoaded', function () { bind(); init(); });
-  window.__BIZ = { S: S, pnl: pnl };
+  window.__BIZ = { S: S, pnl: pnl, reload: function () { return loadProfiles().then(loadCats).then(render); } };
 })();

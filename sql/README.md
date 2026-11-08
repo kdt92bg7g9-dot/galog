@@ -56,3 +56,9 @@ psql로 실행할 때는 이 파일들을 쓰지 말고 000-master-all-in-one.sq
 | 파일 | 필요 여부 | 내용 | 롤백 |
 |---|---|---|---|
 | 1014-business-ops.sql | 「고정비」「자산」「세금 계산 저장」 사용 시 필요 (1013 다음) | biz_fixed_costs·biz_assets·biz_tax_calcs 테이블(RLS), biz_export·biz_import(version 3) 교체 | 1014-business-ops-rollback.sql (저장된 고정비·자산·세금 계산 삭제됨 — 먼저 백업) |
+
+## 1015 (DATASMITH Business 5단계 — 멤버 공유·권한)
+
+| 파일 | 필요 여부 | 내용 | 롤백 |
+|---|---|---|---|
+| 1015-business-members.sql | 「멤버 공유·권한」 사용 시 필요 (1014 다음) | biz_members·biz_invites·biz_invite_attempts 테이블, 권한 판정 함수(biz_can 등), 초대 코드 발급·수락 함수, 기존 biz_* 테이블 RLS를 멤버 권한 기준으로 교체 | 1015-business-members-rollback.sql (멤버 연결·초대 코드 삭제, 기존 RLS 복원 — 사업장 데이터는 유지) |

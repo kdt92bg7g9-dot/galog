@@ -170,3 +170,4 @@ details.src{margin:0}details.src summary{cursor:pointer;font-weight:600;font-siz
 ul.lnk{margin:6px 0;padding:0;list-style:none;display:grid;gap:4px}ul.lnk a{color:var(--gold);font-size:13px;text-decoration:underline;text-underline-offset:3px}
 label.chk{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;margin:10px 0;line-height:1.5}label.chk input{margin-top:3px;width:18px;height:18px;accent-color:var(--gold)}
 #calc-out h2{margin-bottom:6px}
+.code{font-family:ui-monospace,Menlo,monospace;font-size:22px;font-weight:700;letter-spacing:.08em;text-align:center;padding:18px 8px;margin:10px 0;border:1px dashed var(--gold);border-radius:12px;background:var(--bg);user-select:all;word-break:break-all}

@@ -52,6 +52,30 @@
       + '<p style="font-size:13px;color:#B9B8B4;line-height:1.9;margin:0 0 6px;word-break:keep-all">' + p1 + '</p>'
       + '<p style="font-size:12.5px;color:#8E8D8A;line-height:1.9;margin:0 0 26px;word-break:keep-all">' + p2 + '</p>'
       + '<div style="display:flex;flex-direction:column;gap:10px">' + btns + '</div></div></div>';
+    if (SVC === 'business' && (free || kind === 'generic')) {
+      var jf = document.createElement('div');
+      jf.style.cssText = 'max-width:430px;width:100%;margin:22px auto 0;padding:16px;border:1px solid rgba(244,243,239,.28);text-align:left';
+      jf.innerHTML = '<div style="font-size:13px;font-weight:700;margin-bottom:6px">초대 코드가 있으신가요?</div>'
+        + '<div style="font-size:12px;color:#8E8D8A;line-height:1.8;margin-bottom:10px;word-break:keep-all">사업장 마스터에게 받은 코드를 입력하면 허용된 범위의 데이터만 함께 관리할 수 있습니다.</div>'
+        + '<input id="livera-join-code" autocomplete="off" autocapitalize="characters" maxlength="24" placeholder="XXXX-XXXX-XXXX-XXXX" style="width:100%;box-sizing:border-box;font:inherit;font-size:16px;min-height:44px;padding:0 12px;border:1px solid rgba(244,243,239,.42);background:transparent;color:#F4F3EF;border-radius:0;margin-bottom:8px">'
+        + '<input id="livera-join-name" autocomplete="off" maxlength="20" placeholder="내 표시 이름 (예: 민수)" style="width:100%;box-sizing:border-box;font:inherit;font-size:16px;min-height:44px;padding:0 12px;border:1px solid rgba(244,243,239,.42);background:transparent;color:#F4F3EF;border-radius:0;margin-bottom:8px">'
+        + '<button type="button" id="livera-join-go" style="font:inherit;font-size:12.5px;font-weight:700;letter-spacing:.08em;min-height:44px;width:100%;border:1px solid #F4F3EF;background:#F4F3EF;color:#0A0A0B;cursor:pointer;border-radius:0">참여하기</button>'
+        + '<div id="livera-join-msg" role="status" style="font-size:12px;margin-top:8px;color:#E8B04B;min-height:16px"></div>';
+      var host = document.getElementById('livera-gate-block'); if (host) host.appendChild(jf);
+      var go = document.getElementById('livera-join-go');
+      if (go) go.onclick = function () {
+        var code = (document.getElementById('livera-join-code').value || '').trim(), msg = document.getElementById('livera-join-msg');
+        if (code.replace(/[^A-Za-z0-9]/g, '').length < 12) { msg.textContent = '초대 코드를 확인해 주세요.'; return; }
+        var sb2 = window.__liveraGateSb; if (!sb2) { msg.textContent = '잠시 후 다시 시도해 주세요.'; return; }
+        go.disabled = true; msg.textContent = '확인 중…';
+        Promise.resolve(sb2.rpc('biz_invite_accept', { p_code: code, p_name: (document.getElementById('livera-join-name').value || '').trim() })).then(function (r) {
+          go.disabled = false;
+          if (r && r.error) { msg.textContent = /TOO_MANY_ATTEMPTS/.test(String(r.error.message || '')) ? '여러 번 잘못 입력했습니다. 10분 뒤에 다시 시도해 주세요.' : '지금은 참여할 수 없습니다. 잠시 후 다시 시도해 주세요.'; return; }
+          if (r && r.data && r.data.error) { msg.textContent = '코드가 올바르지 않거나 이미 사용·만료되었습니다.'; return; }
+          location.reload();
+        }).catch(function () { go.disabled = false; msg.textContent = '지금은 참여할 수 없습니다.'; });
+      };
+    }
     try { var kb = document.getElementById('livera-cbar'); if (kb && !document.body.contains(kb)) document.body.insertBefore(kb, document.body.firstChild); } catch (e) {}
     document.body.classList.remove('livera-gate-wait');
     var back = document.getElementById('livera-gate-back');
@@ -86,9 +110,7 @@
         });
       }).catch(function () { return false; }).then(function (stopped) {
       if (stopped) return;
-      return rpcRetry(sb, 'has_service_access', { p_service: SVC }, 3).then(function (a) {
-        if (a && a.data === true) { allow(); return; }
-        if (a && a.error && isNetErr(a.error)) { block('net'); return; }
+      function deny() {
         // 권한이 없으면 원인을 판정해 안내 화면을 선택합니다 (Free 플랜 → 업그레이드 안내).
         return rpcRetry(sb, 'my_membership', undefined, 2).then(function (rm) {
           if (rm && rm.error && isNetErr(rm.error)) { block('net'); return; }
@@ -96,6 +118,18 @@
           var paid = !!(m && m.tier && m.tier !== 'free' && (m.status === 'active' || m.status === 'grandfathered'));
           block(paid ? 'generic' : 'free');
         });
+      }
+      return rpcRetry(sb, 'has_service_access', { p_service: SVC }, 3).then(function (a) {
+        if (a && a.data === true) { allow(); return; }
+        if (a && a.error && isNetErr(a.error)) { block('net'); return; }
+        // Business: 마스터가 초대한 멤버는 이용 권한이 없어도 해당 사업장에 한해 입장합니다 (SQL 1015 가 없으면 이 호출은 실패하고 기존 안내를 그대로 보여 줍니다)
+        if (SVC === 'business') {
+          return rpcRetry(sb, 'biz_is_member', undefined, 2).then(function (bm) {
+            if (bm && bm.data === true) { allow(); return; }
+            return deny();
+          });
+        }
+        return deny();
       });
       });
     }).catch(function (e) { block(isNetErr(e) ? 'net' : 'generic'); });
