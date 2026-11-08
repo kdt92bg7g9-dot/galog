@@ -144,7 +144,7 @@ function __dsMountSvc() {
   }
 
   /* ===== Free 플랜 상시 안내 배너 (로그인 중 계속 표시 · 실제 멤버십 데이터 기준) ===== */
-  var bn = null, bnWanted = false, lastBnKey = undefined;
+  var bn = null, bnWanted = false, lastBnKey = undefined, bnRetry = 0;
   function ensureBn() {
     if (!bn) {
       bn = document.createElement('div');
@@ -178,7 +178,11 @@ function __dsMountSvc() {
     lastBnKey = st;
     if (!sb) return;
     Promise.all([sb.rpc('my_membership'), sb.rpc('my_entitlements')]).then(function (rs) {
-      var m = rs[0] && rs[0].data;
+      /* 다른 앱에 다녀온 직후엔 로그인 토큰 갱신 전이라 조회가 오류로 돌아올 수 있음 —
+         오류를 「Free」로 오해해 배너를 띄우지 않고, 현재 화면을 유지한 채 잠시 뒤 다시 확인합니다 */
+      if (!rs[0] || rs[0].error) { if (++bnRetry <= 3) { lastBnKey = undefined; setTimeout(function () { evalBanner(curSess); }, 2500); } return; }
+      bnRetry = 0;
+      var m = rs[0].data;
       var paid = !!(m && m.tier && m.tier !== 'free' && (m.status === 'active' || m.status === 'grandfathered'));
       if (paid) hideBn(); else ensureBn();
     }).catch(function () { /* 판정 실패 시 기존 화면 유지 */ });
