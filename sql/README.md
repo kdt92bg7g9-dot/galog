@@ -130,3 +130,7 @@ psql로 실행할 때는 이 파일들을 쓰지 말고 000-master-all-in-one.sq
 ## 1027 통합 함께 쓰기 2단계 — Asset·Pet 연결 (선택)
 - 필요: 1025 실행 후. 내 계정의 Asset·Pet 공유 스위치가 실제 권한(Asset 가정 연결, Pet 공동 보호자)을 바꾸게 함. 1025에서 빠졌을 수 있는 Asset 이관도 보정. 기존 데이터 삭제 없음. 롤백: 1027-account-links-services-rollback.sql
 - https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1027-account-links-services.sql
+
+## 1028 통합 함께 쓰기 3단계(Business) (선택)
+- 필요: 1015(또는 BUNDLE-A) → 1025 → 1027 실행 후. 내 계정에서 Business 공유 on/off와 메뉴별 권한(없음/보기/편집)을 설정하면 상대가 내 모든 사업장의 멤버로 자동 반영(새 사업장 포함). 기존 멤버·권한은 그대로 유지·복사. 롤백: 1028-account-links-business-rollback.sql
+- https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1028-account-links-business.sql

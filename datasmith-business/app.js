@@ -721,33 +721,30 @@
   }
   function hubItems() {
     var list = HUB.filter(function (h) { return h.k === 'cats' ? (canV('cats') || canV('entry')) : canV(h.k); });
-    if (isMaster()) list.push({ k: 'members', t: '멤버 공유 · 권한', d: '함께 관리할 사람을 초대하고 메뉴별 권한을 정합니다' });
+    if (isMaster()) list.push({ k: 'members', t: '멤버 공유 · 권한', d: '함께 관리하는 사람 현황 (설정은 내 계정에서)' });
     return list;
   }
 
   function viewMembers() {
     if (!isMaster()) { S.tab = 'hub'; return render(); }
     draw(head() + '<div class="skel">불러오는 중…</div>');
-    Promise.all([S.sb.from('biz_members').select('*').eq('profile_id', S.pid).order('created_at'), S.sb.from('biz_invites').select('*').eq('profile_id', S.pid).order('created_at', { ascending: false })]).then(function (rs) {
-      if (rs[0].error) throw rs[0].error; if (rs[1].error) throw rs[1].error;
-      var mem = rs[0].data || [], now = new Date().toISOString(), inv = (rs[1].data || []).filter(function (i) { return !i.used_at && i.expires_at > now; });
-      S.mem = mem; S.invs = inv;
-      draw(head() + '<div class="card"><h2>멤버 · ' + mem.length + '명</h2><p class="sub">이 사업장(' + esc(curP().name) + ')에 한해 접근합니다. 눌러서 권한 변경·제거</p><div class="list">' + (mem.length ? mem.map(function (m) {
-        return '<div class="li tap" role="button" tabindex="0" data-act="memedit" data-id="' + m.id + '"><div>' + esc(m.display_name) + '</div><div class="d">' + esc(permSummary(m.perms)) + '</div><div class="chev" aria-hidden="true">›</div></div>';
-      }).join('') : '<div class="empty">아직 멤버가 없습니다.<br>아래 버튼으로 초대 코드를 만들어 전달해 보세요.</div>') + '</div><button class="btn pri" data-act="meminvite" style="width:100%;min-height:50px;margin-top:12px;font-size:15px">+ 멤버 초대</button></div>' +
-        (inv.length ? '<div class="card"><h2>대기 중인 초대 · ' + inv.length + '건</h2><p class="sub">코드는 만든 직후에만 볼 수 있습니다. 7일 안에 1회만 사용할 수 있어요.</p><div class="list">' + inv.map(function (i) { return '<div class="li" style="padding:8px 0"><div>' + esc(i.label || '이름 없음') + '</div><div class="d">~' + String(i.expires_at).slice(5, 10).replace('-', '/') + '까지 · ' + esc(permSummary(i.perms)) + '</div><div class="acts" style="grid-row:1/3"><button class="btn sm dng" data-act="invdel" data-id="' + i.id + '">취소</button></div></div>'; }).join('') + '</div></div>' : '') +
-        '<div class="card"><h2>안내</h2><ul class="ins"><li>마스터(사업장을 만든 사람)의 Business 이용 권한이 유효한 동안에만 멤버가 기록을 추가·수정할 수 있습니다.</li><li>멤버가 입력한 기록의 소유자는 항상 마스터입니다. 멤버를 제거해도 기록은 그대로 남습니다.</li><li>멤버에게는 이메일 등 개인정보가 보이지 않고, 참여할 때 정한 표시 이름만 보입니다.</li><li>초대 코드는 믿을 수 있는 사람에게만 안전한 방법으로 전달하세요. 사업장 데이터 관리 책임은 마스터에게 있습니다.</li></ul></div>');
+    Promise.resolve(S.sb.from('biz_members').select('*').eq('profile_id', S.pid).order('created_at')).then(function (r) {
+      if (r.error) throw r.error;
+      var mem = r.data || [];
+      S.mem = mem;
+      draw(head() + '<div class="card"><h2>멤버 · ' + mem.length + '명</h2><p class="sub">이 사업장(' + esc(curP().name) + ')에 접근 중인 사람입니다. 멤버 추가·권한 변경·제거는 모두 <b>DATASMITH 내 계정 &gt; 함께 쓰기</b>에서 합니다.</p><div class="list">' + (mem.length ? mem.map(function (m) {
+        return '<div class="li"><div>' + esc(m.display_name) + '</div><div class="d">' + esc(permSummary(m.perms)) + '</div></div>';
+      }).join('') : '<div class="empty">아직 멤버가 없습니다.<br>내 계정에서 연결 요청을 보내고 Business 공유를 켜면 여기에 나타납니다.</div>') + '</div><a class="btn pri" href="/account.html#share" style="width:100%;min-height:50px;margin-top:12px;font-size:15px;display:flex;align-items:center;justify-content:center;text-decoration:none">내 계정에서 설정하기</a></div>' +
+        '<div class="card"><h2>안내</h2><ul class="ins"><li>마스터(사업장을 만든 사람)의 Business 이용 권한이 유효한 동안에만 멤버가 기록을 추가·수정할 수 있습니다.</li><li>멤버가 입력한 기록의 소유자는 항상 마스터입니다. 멤버를 제거해도 기록은 그대로 남습니다.</li><li>멤버에게는 이메일 등 개인정보가 보이지 않고 표시 이름만 보입니다.</li><li>메뉴별 권한은 내 모든 사업장에 똑같이 적용됩니다. 사업장 데이터 관리 책임은 마스터에게 있습니다.</li></ul></div>');
     }).catch(fail);
   }
   function joinCard() {
-    return '<div class="card"><h2>초대 코드로 참여</h2><p class="sub">다른 사람의 사업장에 초대받았다면 코드를 입력하세요. 마스터가 허용한 메뉴만 보이며, 마스터가 언제든 접근을 끝낼 수 있습니다.</p>' +
-      '<div class="fld"><label for="j-code">초대 코드</label><input class="in" id="j-code" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX-XXXX" maxlength="24"></div>' +
-      '<div class="fld"><label for="j-name">내 표시 이름 (멤버 목록·입력자에 보입니다)</label><input class="in" id="j-name" maxlength="20" placeholder="예: 민수"></div><button class="btn pri" data-act="joinbiz">참여하기</button></div>';
+    return '<p class="note">다른 사람의 사업장에 함께 쓰려면 DATASMITH <a href="/account.html#share">내 계정 &gt; 함께 쓰기</a>에서 연결하세요. 상대가 Business 공유를 켜면 이 화면에 나타납니다.</p>';
   }
   function viewSetMember() {
     var p = curP(), m = (S.mine || {})[S.pid] || {};
-    draw(head() + '<div class="card"><h2>' + esc(p.name) + '</h2><p class="sub">멤버로 참여 중입니다 · 내 표시 이름 「' + esc(m.display_name || '멤버') + '」</p><p class="sub" style="margin-top:6px">내 권한: ' + esc(permSummary(m.perms)) + '</p></div>' + joinCard() +
-      '<div class="card"><h2>이 사업장에서 나가기</h2><p class="sub">나가면 이 사업장의 데이터를 더 이상 볼 수 없습니다. 내가 입력한 기록은 마스터에게 그대로 남습니다.</p><button class="btn dng" data-act="leavebiz">나가기</button></div>' +
+    draw(head() + '<div class="card"><h2>' + esc(p.name) + '</h2><p class="sub">멤버로 참여 중입니다 · 내 표시 이름 「' + esc(m.display_name || '멤버') + '」</p><p class="sub" style="margin-top:6px">내 권한: ' + esc(permSummary(m.perms)) + '</p></div>' +
+      '<div class="card"><h2>이 사업장에서 나가기</h2><p class="sub">연결을 끊거나 공유를 끄는 것은 DATASMITH 내 계정 &gt; 함께 쓰기에서 합니다. 나가도 내가 입력한 기록은 마스터에게 그대로 남습니다.</p></div>' +
       '<p class="note">DATASMITH Business는 입력하신 금액·내역을 기록하고 계산해 보여 주는 도구이며, 세무·회계·법률 자문이 아닙니다. 문의: ' + MAIL + '</p>');
   }
   function viewSet() {
@@ -761,7 +758,7 @@
       '<div class="fld" style="margin-top:12px"><label for="mig-in">2. AI가 준 JSON 붙여 넣기</label><textarea class="in" id="mig-in" rows="6" placeholder="{&quot;schema&quot;:&quot;datasmith-business-migrate-v1&quot;, ...}" spellcheck="false" style="font-size:13px"></textarea></div>' +
       '<div class="row"><button class="btn" data-act="migcheck">3. 검사하기</button></div><div id="mig-out"></div>' +
       '<p class="note" style="margin-top:10px">AI 결과는 틀릴 수 있어요. 검사 결과의 금액·기간·항목을 꼭 확인한 뒤 옮기세요. 개인정보(실명·전화·계좌·사업자번호)는 빼고 AI에 넣는 것을 권장합니다. 옮긴 직후에는 「되돌리기」로 취소할 수 있어요.</p></div>' +
-      joinCard() + '<div class="card"><h2>사업장 삭제</h2><p class="sub">이 사업장의 항목과 모든 기록이 삭제됩니다. 삭제하면 <b>복원할 수 없습니다.</b> 먼저 백업을 내려받아 두세요.</p><button class="btn dng" data-act="delp">이 사업장 삭제</button></div>' +
+      '<div class="card"><h2>사업장 삭제</h2><p class="sub">이 사업장의 항목과 모든 기록이 삭제됩니다. 삭제하면 <b>복원할 수 없습니다.</b> 먼저 백업을 내려받아 두세요.</p><button class="btn dng" data-act="delp">이 사업장 삭제</button></div>' +
       '<p class="note">DATASMITH Business는 입력하신 금액·내역을 기록하고 계산해 보여 주는 도구이며, 세무·회계·법률 자문이 아닙니다. 문의: ' + MAIL + '</p>');
   }
 
