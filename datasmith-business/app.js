@@ -110,7 +110,7 @@
   function pnl(rows, month) {
     var t = { R: 0, C: 0, F: 0, V: 0, by: {} };
     rows.forEach(function (x) {
-      if (x.month.slice(0, 7) !== month) return;
+      var xm = x.month.slice(0, 7); if (Array.isArray(month) ? month.indexOf(xm) < 0 : xm !== month) return;
       var c = cat(x.category_id); if (!c) return;
       var v = +x.total; t.by[c.id] = (t.by[c.id] || 0) + v;
       if (c.kind === 'revenue') t.R += v; else if (c.kind === 'cogs') t.C += v; else if (c.behavior === 'fixed') t.F += v; else t.V += v;
@@ -127,7 +127,7 @@
   function head() {
     var opts = S.profiles.map(function (p) { return '<option value="' + p.id + '"' + (p.id === S.pid ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('');
     return '<div class="head"><div class="grow"><select class="sel" id="psel" aria-label="사업장 선택">' + opts + '</select></div><button class="btn" data-act="newp">+ 사업장</button></div>' +
-      '<div class="tabs" role="tablist">' + [['dash', '대시보드'], ['entry', '입력'], ['inv', '재고'], ['cats', '항목'], ['set', '설정']].map(function (t) { return '<button role="tab" aria-selected="' + (S.tab === t[0]) + '" data-act="tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
+      '<div class="tabs" role="tablist">' + [['dash', '대시보드'], ['entry', '입력'], ['inv', '재고'], ['rep', '리포트'], ['cats', '항목'], ['set', '설정']].map(function (t) { return '<button role="tab" aria-selected="' + (S.tab === t[0]) + '" data-act="tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
   }
   function monthBar() {
     var cur = ym(new Date());
@@ -198,13 +198,13 @@
     }).catch(fail);
   }
 
-  function trendSvg(rows) {
-    var ms = [], i; for (i = 5; i >= 0; i--) ms.push(addM(S.month, -i));
+  function trendSvg(rows, ms0) {
+    var ms = ms0 || [], i; if (!ms0) for (i = 5; i >= 0; i--) ms.push(addM(S.month, -i));
     var data = ms.map(function (m) { var t = pnl(rows, m); return { m: m, R: t.R, OP: t.OP }; });
     var max = Math.max.apply(null, data.map(function (d) { return Math.max(d.R, d.OP, 0); })), min = Math.min.apply(null, data.map(function (d) { return Math.min(d.OP, 0); }));
     if (max <= 0 && min >= 0) return '<div class="empty">표시할 기록이 아직 없습니다.</div>';
     var W = 560, H = 190, top = 22, bot = 26, ch = H - top - bot, span = (max - min) || 1, y0 = top + ch * (max / span);
-    var gw = W / 6, bw = Math.min(30, gw * 0.3), out = '<svg class="trend" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="최근 6개월 매출과 영업이익 막대 그래프"><line x1="0" x2="' + W + '" y1="' + y0 + '" y2="' + y0 + '" stroke="var(--hair2)"/>';
+    var gw = W / ms.length, bw = Math.min(30, gw * 0.3), out = '<svg class="trend" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="최근 6개월 매출과 영업이익 막대 그래프"><line x1="0" x2="' + W + '" y1="' + y0 + '" y2="' + y0 + '" stroke="var(--hair2)"/>';
     data.forEach(function (d, k) {
       var cx = gw * k + gw / 2, hr = d.R / span * ch, hp = Math.abs(d.OP) / span * ch;
       out += '<rect x="' + (cx - bw - 2) + '" y="' + (y0 - hr) + '" width="' + bw + '" height="' + Math.max(hr, d.R > 0 ? 1 : 0) + '" rx="3" fill="var(--gold)"><title>' + mLabel(d.m) + ' 매출 ' + won(d.R) + '</title></rect>';
@@ -309,7 +309,128 @@
           '<button class="btn sm dng" data-act="delc" data-id="' + c.id + '">삭제</button></div>'; }).join('') : '<div class="empty" style="padding:14px 0">항목이 없습니다.</div>') +
         '<div class="add"><input class="in" id="nc-' + kind + '" maxlength="40" placeholder="새 ' + KIND_KO[kind] + ' 항목 이름"><button class="btn" data-act="addc" data-v="' + kind + '">추가</button></div></div>';
     };
-    draw(head() + sec('revenue') + sec('cogs') + sec('expense') + '<p class="note">보관한 항목은 입력 목록에서 숨겨지지만 기존 기록과 손익 계산은 그대로 유지됩니다. 기록이 있는 항목은 삭제할 수 없고 보관만 할 수 있어요.</p>');
+    var tpl = (window.BIZ_TEMPLATES || {})[(curP() || {}).template_key], miss = tpl ? tpl.cats.filter(function (x) { return !S.cats.some(function (c) { return c.kind === x[0] && c.name === x[1]; }); }) : [];
+    S.miss = miss;
+    var sg = miss.length ? '<div class="card tint"><h2>추천 항목 ' + miss.length + '개</h2><p class="sub">' + esc(tpl.name) + ' 업종에서 많이 쓰는 항목 중 아직 없는 것입니다: ' + miss.map(function (x) { return esc(x[1]); }).join(', ') + '</p><button class="btn pri" data-act="suggc">한 번에 추가</button></div>' : '';
+    draw(head() + sg + sec('revenue') + sec('cogs') + sec('expense') + '<p class="note">보관한 항목은 입력 목록에서 숨겨지지만 기존 기록과 손익 계산은 그대로 유지됩니다. 기록이 있는 항목은 삭제할 수 없고 보관만 할 수 있어요.</p>');
+  }
+
+  /* ---------- 리포트 (월간·연간) : 화면 · 인쇄/PDF · CSV · 요약 복사 ---------- */
+  var WD = ['일', '월', '화', '수', '목', '금', '토'];
+  function fetchEntries(from, to) {
+    var all = [];
+    var page = function (n) {
+      return S.sb.from('biz_entries').select('*').eq('profile_id', S.pid).gte('entry_date', from).lt('entry_date', to).order('entry_date').range(n, n + 999).then(function (r) {
+        if (r.error) throw r.error; all = all.concat(r.data || []);
+        if ((r.data || []).length === 1000 && all.length < 20000) return page(n + 1000);
+      });
+    };
+    return page(0).then(function () { return all; });
+  }
+  function repRange() {
+    if (S.rp === 'y') {
+      var y = S.month.slice(0, 4), cur = ym(new Date()), ms = [], i;
+      for (i = 1; i <= 12; i++) { var m = y + '-' + pad(i); if (m <= cur) ms.push(m); }
+      return { mode: 'y', label: y + '년', ms: ms, from: y + '-01-01', to: (+y + 1) + '-01-01' };
+    }
+    return { mode: 'm', label: mLabel(S.month), ms: [S.month], from: mFirst(S.month), to: mFirst(addM(S.month, 1)) };
+  }
+  function repBar(rg) {
+    var cur = ym(new Date()), y = S.month.slice(0, 4);
+    return '<div class="seg" style="margin-bottom:10px"><button type="button" data-act="rp" data-v="m" aria-pressed="' + (rg.mode === 'm') + '">월간</button><button type="button" data-act="rp" data-v="y" aria-pressed="' + (rg.mode === 'y') + '">연간</button></div>' +
+      '<div class="month"><button class="iconb" data-act="mprev" data-r="' + rg.mode + '" aria-label="이전">‹</button><span class="m">' + rg.label + '</span><button class="iconb" data-act="mnext" data-r="' + rg.mode + '" aria-label="다음"' + ((rg.mode === 'y' ? +y >= +cur.slice(0, 4) : S.month >= cur) ? ' disabled' : '') + '>›</button></div>';
+  }
+  function repData(rg, rows, ents) {
+    var t = pnl(rows, rg.ms), d = { t: t, rg: rg };
+    d.pv = rg.mode === 'm' ? pnl(rows, addM(S.month, -1)) : pnl(rows, rg.ms.map(function (m) { return (+m.slice(0, 4) - 1) + m.slice(4); }));
+    d.hasPv = d.pv.R > 0 || d.pv.C > 0 || d.pv.F > 0 || d.pv.V > 0;
+    var days = {}, wd = [0, 0, 0, 0, 0, 0, 0], wn = [0, 0, 0, 0, 0, 0, 0];
+    ents.forEach(function (e) { var c = cat(e.category_id); if (!c || c.kind !== 'revenue') return; days[e.entry_date] = (days[e.entry_date] || 0) + (+e.amount); });
+    Object.keys(days).forEach(function (k) { var w = new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10)).getDay(); wd[w] += days[k]; wn[w]++; });
+    d.days = days; d.dayN = Object.keys(days).length;
+    d.wavg = wd.map(function (s, i) { return wn[i] ? s / wn[i] : 0; });
+    d.best = Object.keys(days).sort(function (a, b) { return days[b] - days[a]; })[0];
+    return d;
+  }
+  function chg(a, b) { return b > 0 ? ((a - b) / b * 100 >= 0 ? '+' : '') + ((a - b) / b * 100).toFixed(1) + '%' : '-'; }
+  function repSummaryText(d, name) {
+    var t = d.t, L = [name + ' ' + d.rg.label + ' 리포트', '매출 ' + won(t.R) + (d.hasPv ? ' (' + (d.rg.mode === 'm' ? '전월' : '전년') + ' 대비 ' + chg(t.R, d.pv.R) + ')' : ''), '원가 ' + won(t.C) + ' (원가율 ' + pct(t.C, t.R) + ')', '운영비 ' + won(t.F + t.V) + ' (고정 ' + kfmt(t.F) + ' · 변동 ' + kfmt(t.V) + ')', '영업이익 ' + sgn(t.OP) + ' (이익률 ' + pct(t.OP, t.R) + ')'];
+    if (d.rg.mode === 'm' && t.bep) L.push('손익분기 매출 ' + won(t.bep) + (t.R >= t.bep ? ' 달성' : ' 미달'));
+    return L.join('\n') + '\n- DATASMITH Business';
+  }
+  function paperHtml(d, rows, iv) {
+    var t = d.t, rg = d.rg, name = curP().name, m = rg.mode === 'm', cmpL = m ? '전월' : '전년 동기';
+    var kpi = function (l, v, s, cls) { return '<div class="kpi"><div class="l">' + l + '</div><div class="v num ' + (cls || '') + '">' + v + '</div><div class="s">' + (s || '&nbsp;') + '</div></div>'; };
+    var h = '<div class="paper" id="paper"><div class="rp-head"><div><p class="rp-tag">DATASMITH BUSINESS</p><h1>' + (m ? '월간' : '연간') + ' 경영 리포트</h1><p class="rp-sub">' + esc(name) + ' · ' + rg.label + '</p></div><div class="rp-date">작성일 ' + today() + '</div></div>';
+    // 한 줄 요약
+    var head = t.R > 0 ? rg.label + ' 매출은 ' + won(t.R) + '이고 영업이익은 ' + sgn(t.OP) + '(이익률 ' + pct(t.OP, t.R) + ')입니다.' + (d.hasPv && d.pv.R > 0 ? ' ' + cmpL + ' 대비 매출 ' + chg(t.R, d.pv.R) + '.' : '') : rg.label + '에는 매출 기록이 없습니다.';
+    h += '<p class="rp-lead">' + esc(head) + '</p>';
+    h += '<div class="kpis">' + kpi('매출', won(t.R), d.hasPv ? cmpL + ' ' + chg(t.R, d.pv.R) : '') + kpi('원가', won(t.C), '원가율 ' + pct(t.C, t.R)) + kpi('매출총이익', sgn(t.GP), '총이익률 ' + pct(t.GP, t.R), t.GP < 0 ? 'neg' : '') + kpi('영업이익', sgn(t.OP), '이익률 ' + pct(t.OP, t.R), t.OP < 0 ? 'neg' : t.OP > 0 ? 'pos' : '') + '</div>';
+    // 비교표
+    if (d.hasPv) {
+      var rw = function (l, a, b, inv) { var df = a - b; return '<tr><td>' + l + '</td><td class="num">' + sgn(a) + '</td><td class="num">' + sgn(b) + '</td><td class="num ' + (df === 0 ? '' : ((df > 0) !== !!inv ? 'pos' : 'neg')) + '">' + chg(a, b) + '</td></tr>'; };
+      h += '<h2 class="rp-h">' + cmpL + ' 비교</h2><table class="tbl"><tr><th></th><th>이번</th><th>' + cmpL + '</th><th>증감</th></tr>' + rw('매출', t.R, d.pv.R) + rw('원가', t.C, d.pv.C, 1) + rw('매출총이익', t.GP, d.pv.GP) + rw('운영비', t.F + t.V, d.pv.F + d.pv.V, 1) + rw('영업이익', t.OP, d.pv.OP) + '</table>';
+    }
+    // 월별 표 (연간)
+    if (!m) {
+      var act = rg.ms.filter(function (x) { var p = pnl(rows, x); return p.R || p.C || p.F || p.V; });
+      h += '<h2 class="rp-h">월별 손익</h2><table class="tbl"><tr><th>월</th><th>매출</th><th>원가</th><th>운영비</th><th>영업이익</th></tr>' + act.map(function (x) { var p = pnl(rows, x); return '<tr><td>' + (+x.slice(5)) + '월</td><td class="num">' + kfmt(p.R) + '</td><td class="num">' + kfmt(p.C) + '</td><td class="num">' + kfmt(p.F + p.V) + '</td><td class="num ' + (p.OP < 0 ? 'neg' : '') + '">' + kfmt(p.OP) + '</td></tr>'; }).join('') + '<tr class="t"><td>합계</td><td class="num">' + kfmt(t.R) + '</td><td class="num">' + kfmt(t.C) + '</td><td class="num">' + kfmt(t.F + t.V) + '</td><td class="num ' + (t.OP < 0 ? 'neg' : '') + '">' + kfmt(t.OP) + '</td></tr></table>';
+      var n = act.length || 1; h += '<p class="rp-note">기록이 있는 ' + n + '개월 기준 · 월평균 매출 ' + won(t.R / n) + ' · 월평균 영업이익 ' + sgn(t.OP / n) + '</p>';
+    }
+    // 추이
+    var tm = m ? [0, 1, 2, 3, 4, 5].map(function (i) { return addM(S.month, i - 5); }) : rg.ms;
+    h += '<h2 class="rp-h">' + (m ? '최근 6개월' : '월별') + ' 추이</h2>' + trendSvg(rows, tm) + '<div class="legend"><span><i style="background:var(--gold)"></i>매출</span><span><i style="background:var(--ok)"></i>영업이익</span><span><i style="background:var(--err)"></i>영업손실</span></div>';
+    // 손익 계산서
+    var lines = function (kind) { return S.cats.filter(function (c) { return c.kind === kind && t.by[c.id]; }).map(function (c) { return '<tr class="s"><td>' + esc(c.name) + '</td><td class="num">' + won(t.by[c.id]) + '</td><td class="num">' + pct(t.by[c.id], t.R) + '</td></tr>'; }).join(''); };
+    h += '<h2 class="rp-h">손익 계산서</h2><table class="tbl"><tr><th></th><th>금액</th><th>매출 대비</th></tr><tr class="t"><td>매출</td><td class="num">' + won(t.R) + '</td><td class="num">100%</td></tr>' + lines('revenue') +
+      '<tr class="t"><td>원가</td><td class="num">' + won(t.C) + '</td><td class="num">' + pct(t.C, t.R) + '</td></tr>' + lines('cogs') +
+      '<tr class="t"><td>매출총이익</td><td class="num">' + sgn(t.GP) + '</td><td class="num">' + pct(t.GP, t.R) + '</td></tr>' +
+      '<tr class="t"><td>운영비 (고정 ' + kfmt(t.F) + ' · 변동 ' + kfmt(t.V) + ')</td><td class="num">' + won(t.F + t.V) + '</td><td class="num">' + pct(t.F + t.V, t.R) + '</td></tr>' + lines('expense') +
+      '<tr class="t"><td>영업이익</td><td class="num ' + (t.OP < 0 ? 'neg' : '') + '">' + sgn(t.OP) + '</td><td class="num">' + pct(t.OP, t.R) + '</td></tr></table>';
+    // 비용 비중
+    var costs = S.cats.filter(function (c) { return c.kind !== 'revenue' && t.by[c.id]; }).sort(function (a, b) { return t.by[b.id] - t.by[a.id]; }).slice(0, 6), tot = t.C + t.F + t.V;
+    if (costs.length) h += '<h2 class="rp-h">비용이 큰 항목</h2>' + costs.map(function (c) { var p = t.by[c.id] / tot * 100; return '<div class="bar"><span class="n">' + esc(c.name) + '</span><span class="t"><i style="width:' + p.toFixed(1) + '%"></i></span><span class="num">' + p.toFixed(0) + '% · ' + kfmt(t.by[c.id]) + '</span></div>'; }).join('');
+    // 손익분기 (월간)
+    if (m && t.bep) { var pr = Math.min(100, t.R / t.bep * 100); h += '<h2 class="rp-h">손익분기점</h2><div class="bep"><i class="' + (t.R >= t.bep ? '' : 'lo') + '" style="width:' + pr + '%"></i></div><p class="rp-note">손익분기 매출 <b>' + won(t.bep) + '</b> · 현재 매출은 ' + pct(t.R, t.bep, 0) + ' 수준 · ' + (t.R >= t.bep ? '초과 ' + won(t.R - t.bep) : '부족 ' + won(t.bep - t.R)) + '</p>'; }
+    // 일별·요일별 (월간)
+    if (m && d.dayN) {
+      var dim = new Date(+S.month.slice(0, 4), +S.month.slice(5, 7), 0).getDate(), mx = 0, k, bars = '', W = 560, H = 110, bw = W / dim;
+      for (k = 1; k <= dim; k++) mx = Math.max(mx, d.days[S.month + '-' + pad(k)] || 0);
+      for (k = 1; k <= dim; k++) { var v = d.days[S.month + '-' + pad(k)] || 0, hh = mx ? v / mx * (H - 26) : 0; bars += '<rect x="' + (bw * (k - 1) + 1.5) + '" y="' + (H - 18 - hh) + '" width="' + Math.max(bw - 3, 2) + '" height="' + Math.max(hh, v ? 1 : 0) + '" rx="2" fill="var(--gold)"><title>' + k + '일 ' + won(v) + '</title></rect>'; if (k === 1 || k % 5 === 0) bars += '<text x="' + (bw * (k - 1) + bw / 2) + '" y="' + (H - 4) + '" text-anchor="middle" font-size="10.5" fill="var(--mid)">' + k + '</text>'; }
+      h += '<h2 class="rp-h">일별 매출</h2><svg class="trend" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="일별 매출 막대 그래프"><line x1="0" x2="' + W + '" y1="' + (H - 18) + '" y2="' + (H - 18) + '" stroke="var(--hair2)"/>' + bars + '</svg>';
+      var wmax = Math.max.apply(null, d.wavg), bi = d.wavg.indexOf(wmax);
+      h += '<h2 class="rp-h">요일별 평균 매출</h2>' + [1, 2, 3, 4, 5, 6, 0].map(function (w) { return '<div class="bar"><span class="n">' + WD[w] + '요일</span><span class="t"><i style="width:' + (wmax ? d.wavg[w] / wmax * 100 : 0).toFixed(1) + '%"' + (w === bi ? '' : ' class="dim"') + '></i></span><span class="num">' + (d.wavg[w] ? kfmt(d.wavg[w]) : '-') + '</span></div>'; }).join('');
+      h += '<p class="rp-note">매출 입력일 ' + d.dayN + '일 · 입력일 평균 ' + won(t.R / d.dayN) + ' · 최고 매출일 ' + (+d.best.slice(5, 7)) + '/' + (+d.best.slice(8)) + '(' + WD[new Date(+d.best.slice(0, 4), +d.best.slice(5, 7) - 1, +d.best.slice(8)).getDay()] + ') ' + won(d.days[d.best]) + '</p>';
+    }
+    // 재고 (월간)
+    if (m && iv) h += '<h2 class="rp-h">재고 현황</h2><div class="kpis">' + kpi('현재 재고금액', won(iv.value)) + kpi('재고 회전율', iv.turnover == null ? '-' : iv.turnover.toFixed(2) + '회', iv.dio == null ? '' : '재고일수 ' + Math.round(iv.dio) + '일') + '</div>' + (iv.expired + iv.soon + iv.low ? '<p class="rp-note neg">확인 필요: ' + [iv.expired ? '유통기한 경과 ' + iv.expired + '건' : '', iv.soon ? '임박 ' + iv.soon + '건' : '', iv.low ? '재고 부족 ' + iv.low + '품목' : ''].filter(Boolean).join(' · ') + '</p>' : '');
+    // 포인트
+    var ins = [];
+    if (d.hasPv && d.pv.R > 0 && t.R > 0) { var dd = t.C / t.R * 100 - d.pv.C / d.pv.R * 100; if (Math.abs(dd) >= 0.5) ins.push('원가율이 ' + cmpL + '(' + pct(d.pv.C, d.pv.R) + ')보다 ' + Math.abs(dd).toFixed(1) + '%p ' + (dd > 0 ? '높아졌습니다.' : '낮아졌습니다.')); }
+    if (t.OP < 0 && costs.length) ins.push('영업손실 구간입니다. 가장 큰 비용은 「' + costs[0].name + '」(' + won(t.by[costs[0].id]) + ')입니다.');
+    if (t.R > 0 && t.F / t.R > 0.5) ins.push('고정비가 매출의 ' + pct(t.F, t.R, 0) + '입니다. 매출 변동에 손익이 크게 흔들릴 수 있습니다.');
+    if (m && d.dayN >= 7) { var w2 = d.wavg.indexOf(Math.max.apply(null, d.wavg)); ins.push(WD[w2] + '요일 평균 매출이 가장 높습니다.'); }
+    if (ins.length) h += '<h2 class="rp-h">핵심 포인트</h2><ul class="ins">' + ins.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+    return h + '<p class="rp-foot">입력하신 기록만으로 계산한 참고용 자료이며 세무·회계 자문이 아닙니다. 신고용 자료는 증빙과 전문가 확인이 필요합니다. · DATASMITH Business</p></div>';
+  }
+  function viewRep() {
+    var rg = repRange();
+    draw(head() + repBar(rg) + '<div class="skel">리포트를 만드는 중…</div>');
+    var sFrom = rg.mode === 'm' ? mFirst(addM(S.month, -5)) : (+S.month.slice(0, 4) - 1) + '-01-01';
+    Promise.all([S.sb.rpc('biz_monthly_summary', { p_profile: S.pid, p_from: sFrom, p_to: rg.to }).then(function (r) { if (r.error) throw r.error; return r.data || []; }), fetchEntries(rg.from, rg.to), rg.mode === 'm' ? loadInv() : Promise.resolve()]).then(function (rs) {
+      var d = repData(rg, rs[0], rs[1]); S.rep = { d: d, ents: rs[1], rows: rs[0] };
+      var iv = rg.mode === 'm' && S.items.length ? invCalc() : null;
+      draw(head() + repBar(rg) + '<div class="rp-acts"><button class="btn pri" data-act="rpprint">인쇄 · PDF 저장</button><button class="btn" data-act="rpcsv">엑셀(CSV)</button><button class="btn" data-act="rpcopy">요약 복사</button></div>' + paperHtml(d, rs[0], iv));
+    }).catch(fail);
+  }
+  function csvCell(v, text) { v = String(v == null ? '' : v); if (text && /^[=+\-@\t\r]/.test(v)) v = "'" + v; return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+  function repCsv() {
+    var R = S.rep; if (!R) return; var d = R.d, t = d.t, L = [];
+    L.push(['사업장', curP().name].map(function (x) { return csvCell(x, 1); }).join(','), ['기간', d.rg.label].join(','), ['매출', Math.round(t.R)].join(','), ['원가', Math.round(t.C)].join(','), ['매출총이익', Math.round(t.GP)].join(','), ['고정 운영비', Math.round(t.F)].join(','), ['변동 운영비', Math.round(t.V)].join(','), ['영업이익', Math.round(t.OP)].join(','), '', '날짜,구분,항목,금액,메모');
+    R.ents.forEach(function (e) { var c = cat(e.category_id) || { name: '(삭제된 항목)', kind: 'expense' }; L.push([e.entry_date, KIND_KO[c.kind], csvCell(c.name, 1), Math.round(e.amount), csvCell(e.memo, 1)].join(',')); });
+    var blob = new Blob(['﻿' + L.join('\r\n')], { type: 'text/csv;charset=utf-8' }), a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'business-report-' + (d.rg.mode === 'm' ? S.month : S.month.slice(0, 4)) + '.csv'; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    toast('엑셀에서 열 수 있는 CSV를 내려받았습니다');
   }
 
   function viewSet() {
@@ -327,6 +448,7 @@
     if (S.tab === 'dash') return viewDash();
     if (S.tab === 'entry') return viewEntry();
     if (S.tab === 'inv') return viewInv();
+    if (S.tab === 'rep') return viewRep();
     if (S.tab === 'cats') return viewCats();
     return viewSet();
   }
@@ -373,9 +495,17 @@
 
   var ACT = {
     retry: function () { init(); },
+    rp: function (b) { S.rp = b.dataset.v; render(); },
+    rpprint: function () { var o = document.title; document.title = 'Business 리포트 ' + (S.rep ? S.rep.d.rg.label : ''); window.print(); setTimeout(function () { document.title = o; }, 1500); },
+    rpcsv: function () { repCsv(); },
+    rpcopy: function () {
+      if (!S.rep) return; var tx = repSummaryText(S.rep.d, curP().name);
+      var done = function () { toast('요약을 복사했습니다. 메신저에 붙여넣기 하세요'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(tx).then(done, function () { toast('복사하지 못했습니다', true); }); else toast('이 브라우저에서는 복사를 지원하지 않습니다', true);
+    },
     tab: function (b) { S.tab = b.dataset.v; render(); },
-    mprev: function () { S.month = addM(S.month, -1); render(); },
-    mnext: function () { if (S.month < ym(new Date())) { S.month = addM(S.month, 1); render(); } },
+    mprev: function (b) { S.month = addM(S.month, b && b.dataset.r === 'y' ? -12 : -1); render(); },
+    mnext: function (b) { var n = addM(S.month, b && b.dataset.r === 'y' ? 12 : 1), cur = ym(new Date()); if (b && b.dataset.r === 'y' ? +n.slice(0, 4) <= +cur.slice(0, 4) : n <= cur) { S.month = n > cur ? cur : n; render(); } },
     newp: function () { viewOnboard(false); },
     cancelnew: function () { render(); },
     pick: function (b) { S.tpl = b.dataset.v; document.querySelectorAll('.tpl').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); var n = $('pname'); if (n && !n.value) n.placeholder = '예: ' + window.BIZ_TEMPLATES[S.tpl].name; },
@@ -432,6 +562,11 @@
         var a = +String(v.amt).replace(/[^0-9]/g, '');
         guard(function () { return S.sb.from('biz_entries').update({ category_id: v.cat, entry_date: v.date, amount: a, memo: (v.memo || '').trim() || null, updated_at: new Date().toISOString() }).eq('id', e.id).then(function (r) { if (r.error) throw r.error; toast('수정했습니다'); viewEntry(); }); });
       });
+    },
+    suggc: function () {
+      var m = S.miss || []; if (!m.length) return;
+      guard(function () { var mx = S.cats.reduce(function (a, c) { return Math.max(a, c.sort); }, 0);
+        return S.sb.from('biz_categories').insert(m.map(function (x, i) { return { user_id: S.uid, profile_id: S.pid, kind: x[0], name: x[1], behavior: x[2] || 'variable', sort: mx + 1 + i }; })).then(function (r) { if (r.error) throw r.error; return refreshCatsThen(function () { toast(m.length + '개 항목을 추가했습니다'); viewCats(); }); }); });
     },
     addc: function (b) {
       var kind = b.dataset.v, inp = $('nc-' + kind), name = (inp.value || '').trim(); if (!name) return toast('항목 이름을 입력해 주세요', true);
