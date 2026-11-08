@@ -50,3 +50,9 @@ psql로 실행할 때는 이 파일들을 쓰지 말고 000-master-all-in-one.sq
 | 파일 | 필요 여부 | 내용 | 롤백 |
 |---|---|---|---|
 | 1013-business-inventory.sql | 재고 탭 사용 시 필요 (1011 다음) | biz_items·biz_stock_moves 테이블(RLS), biz_export·biz_import 재고 포함으로 교체 | 1013-business-inventory-rollback.sql (재고 데이터 삭제됨 — 먼저 백업) |
+
+## 1014 (DATASMITH Business 4단계 — 고정비·자산(감가상각)·세금 계산 저장)
+
+| 파일 | 필요 여부 | 내용 | 롤백 |
+|---|---|---|---|
+| 1014-business-ops.sql | 「고정비」「자산」「세금 계산 저장」 사용 시 필요 (1013 다음) | biz_fixed_costs·biz_assets·biz_tax_calcs 테이블(RLS), biz_export·biz_import(version 3) 교체 | 1014-business-ops-rollback.sql (저장된 고정비·자산·세금 계산 삭제됨 — 먼저 백업) |

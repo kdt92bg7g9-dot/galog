@@ -127,7 +127,8 @@
   function head() {
     var opts = S.profiles.map(function (p) { return '<option value="' + p.id + '"' + (p.id === S.pid ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('');
     return '<div class="head"><div class="grow"><select class="sel" id="psel" aria-label="사업장 선택">' + opts + '</select></div><button class="btn" data-act="newp">+ 사업장</button></div>' +
-      '<div class="tabs" role="tablist">' + [['dash', '대시보드'], ['entry', '입력'], ['inv', '재고'], ['rep', '리포트'], ['cats', '항목'], ['set', '설정']].map(function (t) { return '<button role="tab" aria-selected="' + (S.tab === t[0]) + '" data-act="tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
+      '<div class="tabs" role="tablist">' + [['dash', '대시보드'], ['entry', '입력'], ['hub', '관리'], ['rep', '리포트'], ['set', '설정']].map(function (t) { return '<button role="tab" aria-selected="' + (S.tab === t[0] || (t[0] === 'hub' && !!SUBS[S.tab])) + '" data-act="tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
+      (SUBS[S.tab] ? '<div class="crumb"><button class="btn sm" data-act="tab" data-v="hub">‹ 관리</button><b>' + SUBS[S.tab] + '</b></div>' : '');
   }
   function monthBar() {
     var cur = ym(new Date());
@@ -147,12 +148,14 @@
 
   function viewDash() {
     draw(head() + monthBar() + '<div class="skel">불러오는 중…</div>');
-    Promise.all([loadSummary(), loadInv()]).then(function (rs) {
+    Promise.all([loadSummary(), loadInv(), loadFix().catch(function () { return []; }), loadEntries().catch(function () { return []; })]).then(function (rs) {
       var rows = rs[0];
       var t = pnl(rows, S.month), pv = pnl(rows, addM(S.month, -1));
       var has = rows.some(function (x) { return x.month.slice(0, 7) === S.month; });
       var kpi = function (l, v, s, cls, hi) { return '<div class="kpi' + (hi ? ' hi' : '') + '"><div class="l">' + l + '</div><div class="v num ' + (cls || '') + '">' + v + '</div><div class="s">' + (s || '&nbsp;') + '</div></div>'; };
       var html = head() + monthBar();
+      var dueN = S.month <= ym(new Date()) ? O.fixDue(rs[2], rs[3], S.month) : [];
+      if (dueN.length) html += '<div class="card tint"><h2>고정비 ' + dueN.length + '건을 아직 기록하지 않았어요</h2><p class="sub">' + dueN.map(function (x) { return esc(x.fix.name); }).join(' · ') + '</p><button class="btn pri" data-act="tab" data-v="fix">한 번에 기록하러 가기</button></div>';
       if (!has) html += '<div class="card"><div class="empty">이 달에는 기록이 없습니다.<br>「입력」 탭에서 매출과 비용을 기록하면 손익이 자동으로 계산됩니다.<div style="margin-top:14px"><button class="btn pri" data-act="tab" data-v="entry">기록 입력하기</button></div></div></div>';
       html += '<div class="kpis">' +
         kpi('매출', won(t.R), '', '', false) +
@@ -387,6 +390,8 @@
       '<tr class="t"><td>매출총이익</td><td class="num">' + sgn(t.GP) + '</td><td class="num">' + pct(t.GP, t.R) + '</td></tr>' +
       '<tr class="t"><td>운영비 (고정 ' + kfmt(t.F) + ' · 변동 ' + kfmt(t.V) + ')</td><td class="num">' + won(t.F + t.V) + '</td><td class="num">' + pct(t.F + t.V, t.R) + '</td></tr>' + lines('expense') +
       '<tr class="t"><td>영업이익</td><td class="num ' + (t.OP < 0 ? 'neg' : '') + '">' + sgn(t.OP) + '</td><td class="num">' + pct(t.OP, t.R) + '</td></tr></table>';
+    var as = S.repAssets || [];
+    if (as.length) { var dv = rg.ms.reduce(function (a, mm) { return a + as.reduce(function (b2, x) { return b2 + O.depInMonth(x, mm); }, 0); }, 0); if (dv) h += '<h2 class="rp-h">감가상각비 (참고)</h2>' + tblRows([['감가상각비 (비현금 비용)', won(dv)], ['감가상각 반영 영업이익', sgn(t.OP - dv), '', 't']]) + '<p class="rp-note">영업이익에는 포함하지 않은 참고 수치이며, 세무 처리는 세무사와 확인하세요.</p>'; }
     // 비용 비중
     var costs = S.cats.filter(function (c) { return c.kind !== 'revenue' && t.by[c.id]; }).sort(function (a, b) { return t.by[b.id] - t.by[a.id]; }).slice(0, 6), tot = t.C + t.F + t.V;
     if (costs.length) h += '<h2 class="rp-h">비용이 큰 항목</h2>' + costs.map(function (c) { var p = t.by[c.id] / tot * 100; return '<div class="bar"><span class="n">' + esc(c.name) + '</span><span class="t"><i style="width:' + p.toFixed(1) + '%"></i></span><span class="num">' + p.toFixed(0) + '% · ' + kfmt(t.by[c.id]) + '</span></div>'; }).join('');
@@ -417,7 +422,8 @@
     var rg = repRange();
     draw(head() + repBar(rg) + '<div class="skel">리포트를 만드는 중…</div>');
     var sFrom = rg.mode === 'm' ? mFirst(addM(S.month, -5)) : (+S.month.slice(0, 4) - 1) + '-01-01';
-    Promise.all([S.sb.rpc('biz_monthly_summary', { p_profile: S.pid, p_from: sFrom, p_to: rg.to }).then(function (r) { if (r.error) throw r.error; return r.data || []; }), fetchEntries(rg.from, rg.to), rg.mode === 'm' ? loadInv() : Promise.resolve()]).then(function (rs) {
+    Promise.all([S.sb.rpc('biz_monthly_summary', { p_profile: S.pid, p_from: sFrom, p_to: rg.to }).then(function (r) { if (r.error) throw r.error; return r.data || []; }), fetchEntries(rg.from, rg.to), rg.mode === 'm' ? loadInv() : Promise.resolve(), loadAssets().catch(function () { return []; })]).then(function (rs) {
+      S.repAssets = rs[3];
       var d = repData(rg, rs[0], rs[1]); S.rep = { d: d, ents: rs[1], rows: rs[0] };
       var iv = rg.mode === 'm' && S.items.length ? invCalc() : null;
       draw(head() + repBar(rg) + '<div class="rp-acts"><button class="btn pri" data-act="rpprint">인쇄 · PDF 저장</button><button class="btn" data-act="rpcsv">엑셀(CSV)</button><button class="btn" data-act="rpcopy">요약 복사</button></div>' + paperHtml(d, rs[0], iv));
@@ -431,6 +437,178 @@
     var blob = new Blob(['﻿' + L.join('\r\n')], { type: 'text/csv;charset=utf-8' }), a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = 'business-report-' + (d.rg.mode === 'm' ? S.month : S.month.slice(0, 4)) + '.csv'; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
     toast('엑셀에서 열 수 있는 CSV를 내려받았습니다');
+  }
+
+  /* ================= 관리 허브 · 고정비 · 자산(감가상각) · 세금 계산 ================= */
+  var O = window.BIZ_OPS;
+  var SUBS = { inv: '재고', cats: '항목 관리', fix: '고정비', asset: '자산 · 감가상각', tax: '세금 계산' };
+  /* 관리 메뉴 등록부 — 새 관리 기능은 여기 한 줄 + 화면 함수 + render 분기만 추가하면 됩니다 */
+  var HUB = [
+    { k: 'fix', t: '고정비 관리', d: '월세·인건비 등 매달 나가는 돈. 한 번 등록하면 매달 한 번에 기록' },
+    { k: 'inv', t: '재고 · 유통기한', d: '입고·사용 기록, 부족·임박 알림, 회전율' },
+    { k: 'asset', t: '자산 · 감가상각', d: '기계·집기를 등록하면 내용연수대로 자동 계산' },
+    { k: 'tax', t: '세금 계산기', d: '3.3% 원천징수·부가세·종합소득세·법인세 예상 + 결과 저장' },
+    { k: 'cats', t: '항목 관리', d: '매출·원가·운영비 항목 추가·이름 변경·보관' }
+  ];
+  function lsSetSafe() {}
+  function disclaimer() { return '<p class="note">참고용 추정입니다. 공제·감면·가산세 등에 따라 실제 세액은 달라지므로, 신고 전에 <b>세무사 상담</b> 또는 국세청(홈택스·126 국세상담센터)에서 확인하세요.</p>'; }
+  function srcBox(kind) {
+    var s = O.SOURCES[kind]; if (!s) return '';
+    var age = O.taxAge(today()), stale = age > O.STALE_DAYS;
+    return '<details class="src"><summary>근거 · 출처 · 자세히 보기</summary><p class="sub" style="margin-top:8px">' + esc(s.basis) + '</p><ul class="lnk">' + s.links.map(function (l) { return '<li><a href="' + l[1] + '" target="_blank" rel="noopener noreferrer">' + esc(l[0]) + ' ↗</a></li>'; }).join('') + '</ul>' +
+      '<p class="sub">세율·기준 점검일: ' + O.TAX.checked + ' (법령은 개정될 수 있어 정기적으로 확인·갱신합니다)</p>' + (stale ? '<p class="sub neg">점검한 지 ' + age + '일이 지났습니다. 최신 세법과 다를 수 있으니 위 공식 링크에서 확인해 주세요. ' + mailLink() + '</p>' : '') + '</details>';
+  }
+  function mailLink() { return '<a href="mailto:admin@datasmith.co.kr">관리팀</a>'; }
+  function hubBack() { return ''; }
+
+  function viewHub() {
+    draw(head() + '<div class="hub">' + HUB.map(function (h) { return '<button type="button" class="hubc" data-act="tab" data-v="' + h.k + '"><b>' + esc(h.t) + '</b><span>' + esc(h.d) + '</span><i aria-hidden="true">›</i></button>'; }).join('') + '</div>');
+  }
+
+  /* ---------- 고정비 ---------- */
+  function loadFix() { return S.sb.from('biz_fixed_costs').select('*').eq('profile_id', S.pid).order('created_at').then(function (r) { if (r.error) throw r.error; return r.data || []; }); }
+  function fixCats() { return S.cats.filter(function (c) { return c.kind === 'expense' && c.behavior === 'fixed' && !c.archived; }); }
+  var DAYS = [[1, '1일'], [5, '5일'], [10, '10일'], [15, '15일'], [20, '20일'], [25, '25일'], [31, '말일']];
+  function viewFix() {
+    draw(head() + monthBar() + '<div class="skel">불러오는 중…</div>');
+    Promise.all([loadFix(), loadEntries()]).then(function (rs) {
+      var fixes = rs[0], ents = rs[1], cur = ym(new Date()), due = S.month <= cur ? O.fixDue(fixes, ents, S.month) : [];
+      S.fixes = fixes; S.fixDue = due;
+      var cs = fixCats(), sc = S.fixCat && cs.some(function (c) { return c.id === S.fixCat; }) ? S.fixCat : (cs[0] && cs[0].id) || '';
+      S.fixCat = sc; S.fixDay = S.fixDay || 25;
+      var act = fixes.filter(function (f) { return f.active; }), tot = act.reduce(function (a, f) { return a + (+f.amount); }, 0);
+      var h = head() + monthBar();
+      h += '<div class="card' + (due.length ? ' tint' : '') + '"><h2>' + mLabel(S.month) + ' 고정비 기록</h2>' +
+        (due.length ? '<p class="sub">아직 기록하지 않은 고정비 ' + due.length + '건 (' + kfmt(due.reduce(function (a, x) { return a + x.amount; }, 0)) + ')</p><div class="list">' + due.map(function (x) { return '<div class="li" style="padding:8px 0"><div>' + esc(x.fix.name) + ' <span class="muted">' + x.date.slice(5).replace('-', '/') + '</span></div><div class="a num">' + won(x.amount) + '</div></div>'; }).join('') + '</div><button class="btn pri" data-act="fixrec" style="width:100%;min-height:48px;margin-top:10px">' + due.length + '건 한 번에 기록</button>' :
+          '<p class="sub">' + (S.month > cur ? '아직 오지 않은 달입니다.' : fixes.length ? '이번 달 고정비는 모두 기록되었습니다. ✓' : '아래에서 고정비를 등록하면 매달 한 번에 기록할 수 있어요.') + '</p>') + '</div>';
+      h += '<div class="card"><h2>등록된 고정비</h2><p class="sub">매월 합계 ' + won(tot) + ' · ' + act.length + '건 · 눌러서 수정</p><div class="list">' + (fixes.length ? fixes.map(function (f) {
+        var c = cat(f.category_id) || { name: '(삭제된 항목)' };
+        return '<div class="li tap" role="button" tabindex="0" data-act="fixedit" data-id="' + f.id + '" style="' + (f.active ? '' : 'opacity:.55') + '"><div>' + esc(f.name) + (f.active ? '' : ' <span class="muted">(중지)</span>') + '</div><div class="a num">' + won(f.amount) + '</div><div class="d">' + esc(c.name) + ' · 매월 ' + (f.day_of_month >= 31 ? '말일' : f.day_of_month + '일') + '</div><div class="chev" aria-hidden="true">›</div></div>';
+      }).join('') : '<div class="empty">등록된 고정비가 없습니다.</div>') + '</div></div>';
+      h += '<div class="card"><h2>고정비 추가</h2>' + (cs.length ? '<div class="fld"><label>항목</label><div class="chips c">' + cs.map(function (c) { return '<button type="button" data-act="fixcat" data-v="' + c.id + '" aria-pressed="' + (c.id === sc) + '">' + esc(c.name) + '</button>'; }).join('') + '</div></div>' +
+        '<div class="fld"><label for="f-amt">매월 금액 (원)</label><input class="in big num" id="f-amt" data-fmt="1" inputmode="numeric" autocomplete="off" placeholder="0"></div>' +
+        '<div class="fld"><label>매월 결제일</label><div class="chips">' + DAYS.map(function (d) { return '<button type="button" data-act="fixday" data-v="' + d[0] + '" aria-pressed="' + (d[0] === S.fixDay) + '">' + d[1] + '</button>'; }).join('') + '</div></div>' +
+        '<details class="memo"><summary>이름 직접 정하기 (선택)</summary><input class="in" id="f-name" maxlength="40" placeholder="비워 두면 항목 이름을 씁니다" style="margin-top:8px"></details>' +
+        '<button class="btn pri" data-act="fixadd" style="width:100%;min-height:50px;margin-top:14px;font-size:15px">등록</button>' :
+        '<p class="sub">고정 운영비 항목이 없습니다. 「항목 관리」에서 운영비 항목을 만들고 「고정비」로 지정해 주세요.</p><button class="btn" data-act="tab" data-v="cats">항목 관리로 이동</button>') + '</div>';
+      draw(h + '<p class="note">등록한 고정비는 「한 번에 기록」을 누를 때 해당 달의 운영비로 입력됩니다(같은 달에 중복 기록되지 않습니다). 금액을 바꾸면 이후 달부터 적용되고, 이미 기록한 달은 그대로입니다.</p>');
+    }).catch(fail);
+  }
+
+  /* ---------- 자산 · 감가상각 ---------- */
+  function loadAssets() { return S.sb.from('biz_assets').select('*').eq('profile_id', S.pid).order('purchase_date', { ascending: false }).then(function (r) { if (r.error) throw r.error; return r.data || []; }); }
+  function assetGroup(k) { return O.DEP_GROUPS.filter(function (g) { return g[0] === k; })[0] || O.DEP_GROUPS[5]; }
+  var LIVES = [3, 4, 5, 6, 8, 10];
+  function depSumYear(list, y) { var cur = ym(new Date()), t = 0, m; for (m = 1; m <= 12; m++) { var k = y + '-' + pad(m); if (k > cur) break; list.forEach(function (a) { t += O.depInMonth(a, k); }); } return t; }
+  function viewAsset() {
+    draw(head() + '<div class="skel">불러오는 중…</div>');
+    loadAssets().then(function (list) {
+      S.assets = list; var t0 = today(), cur = ym(new Date());
+      var live = list.filter(function (a) { return !a.disposed_date; }), ds = live.map(function (a) { return O.dep(a, t0); });
+      var cost = live.reduce(function (a, x) { return a + (+x.cost); }, 0), book = ds.reduce(function (a, d) { return a + d.book; }, 0);
+      var mth = list.reduce(function (a, x) { return a + O.depInMonth(x, cur); }, 0), yr = depSumYear(list, cur.slice(0, 4));
+      S.aGrp = S.aGrp || 'furniture'; var g = assetGroup(S.aGrp);
+      var h = head();
+      h += '<div class="kpis"><div class="kpi"><div class="l">취득가액 합계</div><div class="v num">' + won(cost) + '</div><div class="s">' + live.length + '개 사용 중</div></div><div class="kpi"><div class="l">현재 장부가액</div><div class="v num">' + won(book) + '</div><div class="s">&nbsp;</div></div>' +
+        '<div class="kpi"><div class="l">이번 달 감가상각비</div><div class="v num">' + won(mth) + '</div><div class="s">&nbsp;</div></div><div class="kpi"><div class="l">올해 감가상각비</div><div class="v num">' + won(yr) + '</div><div class="s">' + cur.slice(0, 4) + '년 누계</div></div></div>';
+      h += '<div class="card"><h2>자산 목록</h2><p class="sub">눌러서 상세·수정·처분</p><div class="list">' + (list.length ? list.map(function (a) {
+        var d = O.dep(a, t0), pr = d.total ? Math.min(100, d.elapsed / d.total * 100) : 0, gp = assetGroup(a.group_key);
+        return '<div class="li tap" role="button" tabindex="0" data-act="assetopen" data-id="' + a.id + '" style="' + (a.disposed_date ? 'opacity:.6' : '') + '"><div><span class="pill">' + esc(gp[1]) + '</span>' + esc(a.name) + (a.disposed_date ? ' <span class="muted">(처분)</span>' : d.done ? ' <span class="muted">(상각 완료)</span>' : '') + '</div><div class="a num">' + won(d.book) + '</div>' +
+          '<div class="d">취득 ' + a.purchase_date.replace(/-/g, '.') + ' · ' + a.life_years + '년 · 월 ' + kfmt(d.monthly) + '</div><div class="chev" aria-hidden="true">›</div><div class="bep" style="grid-column:1/-1;margin:6px 0 0;height:6px"><i style="width:' + pr.toFixed(0) + '%"></i></div></div>';
+      }).join('') : '<div class="empty">등록한 자산이 없습니다.<br>기계·집기를 등록하면 내용연수대로 장부가액이 자동 계산됩니다.</div>') + '</div></div>';
+      h += '<div class="card"><h2>자산 추가</h2><div class="fld"><label for="a-name">이름</label><input class="in" id="a-name" maxlength="60" placeholder="예: 에스프레소 머신"></div>' +
+        '<div class="fld"><label>분류 (내용연수가 자동 입력됩니다)</label><div class="chips c">' + O.DEP_GROUPS.map(function (x) { return '<button type="button" data-act="agrp" data-v="' + x[0] + '" aria-pressed="' + (x[0] === S.aGrp) + '">' + x[1] + '</button>'; }).join('') + '</div></div>' +
+        '<div class="fld"><label for="a-cost">취득가액 (원)</label><input class="in big num" id="a-cost" data-fmt="1" inputmode="numeric" autocomplete="off" placeholder="0"></div>' +
+        '<div class="fld"><label>취득일 (사용 시작일)</label>' + dateCtl('a-date', today()) + '</div>' +
+        '<div class="fld"><label>내용연수 (년)</label><div class="chips">' + LIVES.map(function (y) { return '<button type="button" data-act="alife" data-v="' + y + '" aria-pressed="' + (y === g[2]) + '">' + y + '년</button>'; }).join('') + '</div><input class="in num" id="a-life" inputmode="numeric" value="' + g[2] + '" aria-label="내용연수 직접 입력" style="margin-top:8px;max-width:140px"></div>' +
+        '<details class="memo"><summary>잔존가액 (선택, 기본 0원)</summary><input class="in num" id="a-res" data-fmt="1" inputmode="numeric" placeholder="0" style="margin-top:8px"></details>' +
+        '<p class="sub" id="a-prev" style="margin-top:10px">금액을 입력하면 월 감가상각비가 계산됩니다.</p>' +
+        '<button class="btn pri" data-act="assetadd" style="width:100%;min-height:50px;margin-top:10px;font-size:15px">자산 등록</button></div>';
+      h += '<div class="card"><h2>계산 방식</h2><p class="sub">정액법 · 월할 계산: 월 상각액 = (취득가액 − 잔존가액) ÷ (내용연수 × 12). 취득한 달부터 계산하고, 처분하면 처분한 달까지만 반영하며, 내용연수가 끝나면 장부가액은 잔존가액에서 멈춥니다. 내용연수는 많이 쓰는 값(5년)을 기본으로 넣었고, 세법상 기준내용연수는 업종·자산별로 다르며 ±25% 범위에서 선택할 수 있으니 세무사에게 확인하세요.</p>' + srcBox('dep') + '</div>' +
+        '<p class="note">감가상각비는 현금이 나가지 않는 비용이라 손익 리포트에는 「참고」 항목으로 따로 표시합니다. 개당 금액이 작은 비품은 세법상 즉시 비용 처리가 가능한 경우가 있어 세무사 확인을 권장합니다.</p>';
+      draw(h);
+    }).catch(fail);
+  }
+  function assetPrev() {
+    var el = $('a-prev'); if (!el) return; var c = O.num(($('a-cost') || {}).value), l = O.num(($('a-life') || {}).value), r = O.num(($('a-res') || {}).value);
+    if (!(c > 0) || !(l >= 1)) { el.textContent = '금액을 입력하면 월 감가상각비가 계산됩니다.'; return; }
+    if (r > c) { el.textContent = '잔존가액이 취득가액보다 큽니다.'; return; }
+    el.innerHTML = '월 감가상각비 약 <b>' + won((c - r) / (l * 12)) + '</b> · 연 ' + won((c - r) / l);
+  }
+  function assetForm(a) {
+    return '<div class="fld"><label>이름</label><input class="in" data-f="name" maxlength="60" value="' + esc(a.name) + '"></div><div class="fld"><label>취득가액 (원)</label><input class="in big num" data-f="cost" data-fmt="1" inputmode="numeric" value="' + Math.round(a.cost).toLocaleString('ko-KR') + '"></div>' +
+      '<div class="fld"><label>취득일</label>' + dateCtl('purchase_date', a.purchase_date) + '</div><div class="grid2"><div class="fld"><label>내용연수 (년)</label><input class="in num" data-f="life" inputmode="numeric" value="' + a.life_years + '"></div><div class="fld"><label>잔존가액 (원)</label><input class="in num" data-f="res" data-fmt="1" inputmode="numeric" value="' + Math.round(a.residual).toLocaleString('ko-KR') + '"></div></div>';
+  }
+  function assetRowsHtml(a, d) {
+    var rw = function (l, v) { return '<tr><td>' + l + '</td><td class="num">' + v + '</td></tr>'; };
+    return '<table class="tbl">' + rw('분류', esc(assetGroup(a.group_key)[1])) + rw('취득일', a.purchase_date) + rw('취득가액', won(a.cost)) + rw('잔존가액', won(a.residual)) + rw('내용연수', a.life_years + '년 (' + d.total + '개월)') + rw('월 감가상각비', won(d.monthly)) +
+      rw('상각된 기간', d.elapsed + ' / ' + d.total + '개월') + rw('누적 감가상각액', won(d.accum)) + rw('현재 장부가액', '<b>' + won(d.book) + '</b>') + rw('상각 종료 예정', d.endMonth ? mLabel(d.endMonth) : '-') + (a.disposed_date ? rw('처분일', a.disposed_date) : '') + '</table>';
+  }
+
+  /* ---------- 세금 계산기 (등록부 방식: 계산기를 추가하려면 CALC 에 항목 하나만 넣으면 됩니다) ---------- */
+  var seg = function (k, label, opts, def) { return { k: k, t: 'seg', label: label, opts: opts, def: def }; };
+  var money = function (k, label, hint) { return { k: k, t: 'money', label: label, hint: hint }; };
+  var tblRows = function (arr) { return '<table class="tbl">' + arr.map(function (r) { return '<tr class="' + (r[3] || '') + '"><td>' + r[0] + '</td><td class="num ' + (r[2] || '') + '">' + r[1] + '</td></tr>'; }).join('') + '</table>'; };
+  var CALC = {
+    withhold: { name: '3.3% 원천징수 (프리랜서)', short: '3.3%', intro: '프리랜서·외주 대금을 줄 때(받을 때) 떼는 세금입니다.',
+      fields: [seg('type', '소득 종류', [['biz', '사업소득 3.3%'], ['other', '기타소득 8.8%']], 'biz'), seg('mode', '입력 기준', [['gross', '세전 금액'], ['net', '실수령액(세후)']], 'gross'), money('amount', '금액 (원)')],
+      run: function (i) { return O.calcWithhold({ type: i.type, mode: i.mode, amount: i.amount }); },
+      head: function (r) { return '원천징수 ' + won(r.tax) + ' · 실수령 ' + won(r.net); },
+      view: function (r) { return tblRows([['세전 지급액', won(r.gross)], ['소득세 (' + (r.type === 'other' ? '8%' : '3%') + ')', won(r.income)], ['지방소득세 (소득세의 10%)', won(r.local)], ['원천징수 합계 (' + (r.rate * 100).toFixed(1) + '%)', won(r.tax), '', 't'], ['실수령액', won(r.net), '', 't']]); } },
+    vat_general: { name: '부가가치세 (일반과세)', short: '부가세', intro: '매출에 포함된 부가세에서 매입 부가세를 빼서 낼 세금을 계산합니다.', prefill: 'vatsales',
+      fields: [seg('incl', '금액 기준', [['1', '부가세 포함'], ['0', '부가세 별도']], '1'), money('sales', '매출 합계 (원)'), money('purchases', '매입 합계 (원)', '세금계산서·카드영수증 등 매입세액 공제 대상만 입력하세요')],
+      run: function (i) { return O.calcVatGeneral({ sales: i.sales, purchases: i.purchases, incl: i.incl === '1' }); },
+      head: function (r) { return (r.payable >= 0 ? '납부 ' : '환급 ') + won(Math.abs(r.payable)); },
+      view: function (r) { return tblRows([['매출 공급가액', won(r.salesSupply)], ['매출세액 (10%)', won(r.salesTax)], ['매입 공급가액', won(r.purchSupply)], ['매입세액 (10%)', won(r.purchTax)], [r.payable >= 0 ? '납부세액' : '환급세액', won(Math.abs(r.payable)), r.payable < 0 ? 'pos' : '', 't']]); } },
+    vat_simple: { name: '부가가치세 (간이과세)', short: '간이과세', intro: '연 매출이 적은 개인사업자의 부가세입니다. 업종별 부가가치율로 계산합니다.',
+      fields: [{ k: 'sector', t: 'select', label: '업종', opts: O.TAX.simple.sectors.map(function (x) { return [x[0], x[1] + ' (' + Math.round(x[2] * 100) + '%)']; }), def: 'retail' }, money('supply', '공급대가 합계 (원)', '신고 기간 동안 손님에게 받은 금액(부가세 포함)'), money('purchases', '매입 공급대가 (원)', '세금계산서·카드 등을 받은 매입 금액(부가세 포함)'), money('year', '연 공급대가 합계 (선택)', '납부면제(연 4,800만 원 미만) 판단용 — 비우면 위 금액으로 봅니다')],
+      run: function (i) { return O.calcVatSimple({ sector: i.sector, supply: i.supply, purchases: i.purchases, year: i.year }); },
+      head: function (r) { return r.exempt ? '납부 면제' : '납부 ' + won(r.payable); },
+      view: function (r) { return tblRows([['업종 부가가치율', Math.round(r.rate * 100) + '%'], ['매출세액 (공급대가 × 부가가치율 × 10%)', won(r.gross)], ['매입세액공제 (매입 공급대가 × 0.5%)', won(r.credit)], ['납부세액', r.exempt ? '0원 (면제)' : won(r.payable), '', 't']]) + (r.exempt ? '<p class="rp-note">연 공급대가 4,800만 원 미만이라 납부의무가 면제됩니다(신고는 해야 합니다).</p>' : '') + (r.over ? '<p class="rp-note neg">연 공급대가가 1억 400만 원 이상이면 간이과세가 적용되지 않을 수 있습니다. 일반과세 전환 여부를 확인하세요.</p>' : ''); } },
+    income: { name: '종합소득세 (사업소득)', short: '종합소득세', intro: '개인사업자·프리랜서의 1년 소득에 대한 세금을 예상합니다.', prefill: 'incyear',
+      fields: [money('revenue', '총수입금액 (원)', '1년 동안의 매출 합계'), money('expense', '필요경비 (원)', '1년 동안의 원가·운영비 등 비용'), money('deduct', '소득공제 합계 (원)', '기본공제·국민연금·건강보험료 등 해당 금액'), money('credit', '세액공제·감면 합계 (원)', '해당하는 경우만'), money('prepaid', '이미 낸 세금 (원)', '3.3% 원천징수·중간예납 등 국세 기준')],
+      run: function (i) { return O.calcIncomeTax(i); },
+      head: function (r) { return (r.due >= 0 ? '추가 납부 ' : '환급 ') + won(Math.abs(r.due)) + ' (지방세 별도 ' + won(r.local) + ')'; },
+      view: function (r) { return tblRows([['사업소득금액 (수입 − 경비)', sgn(r.gain)], ['과세표준 (소득금액 − 소득공제)', won(r.base)], ['적용 세율 구간', r.base > 0 ? Math.round(r.rate * 100) + '%' : '-'], ['산출세액', won(r.calc)], ['세액공제·감면', '-' + won(r.credit)], ['결정세액 (국세)', won(r.decided), '', 't'], ['개인지방소득세 (10%)', won(r.local)], ['세금 합계', won(r.total), '', 't'], ['이미 낸 세금 (국세)', '-' + won(r.prepaid)], [r.due >= 0 ? '추가 납부할 국세' : '환급받을 국세', won(Math.abs(r.due)), r.due < 0 ? 'pos' : '', 't'], ['소득 대비 실효세율', (r.effective * 100).toFixed(1) + '%']]); } },
+    corp: { name: '법인세', short: '법인세', intro: '법인의 사업연도 과세표준에 대한 법인세를 예상합니다.',
+      fields: [seg('year', '사업연도', [['2026', '2026년 이후 개시'], ['2025', '2023~2025년']], '2026'), money('base', '과세표준 (원)', '소득금액에서 이월결손금·비과세·소득공제를 뺀 금액'), money('credit', '세액공제·감면 합계 (원)', '해당하는 경우만')],
+      run: function (i) { return O.calcCorpTax(i); },
+      head: function (r) { return '법인세 ' + won(r.decided) + ' (지방세 ' + won(r.local) + ')'; },
+      view: function (r) { return tblRows([['과세표준', won(r.base)], ['최고 적용 세율', Math.round(r.topRate * 100) + '%'], ['산출세액', won(r.calc)], ['세액공제·감면', '-' + won(r.credit)], ['결정세액', won(r.decided), '', 't'], ['법인지방소득세 (10%)', won(r.local)], ['세금 합계', won(r.total), '', 't'], ['과세표준 대비 실효세율', (r.effective * 100).toFixed(1) + '%']]) + '<p class="rp-note">과세표준 2억 원 이하 10%, 200억 원 이하 20%, 3,000억 원 이하 22%, 초과 25% (2026년 이후 개시 사업연도). 중소기업 특례·최저한세 등은 반영하지 않았습니다.</p>'; } }
+  };
+  var TAXK = ['withhold', 'vat_general', 'vat_simple', 'income', 'corp'];
+  function ciGet(kind) { S.ci = S.ci || {}; if (!S.ci[kind]) { S.ci[kind] = {}; CALC[kind].fields.forEach(function (f) { if (f.def != null) S.ci[kind][f.k] = f.def; }); } return S.ci[kind]; }
+  function fieldHtml(kind, f, v) {
+    if (f.t === 'money') return '<div class="fld"><label for="c-' + f.k + '">' + f.label + '</label><input class="in big num" id="c-' + f.k + '" data-c="' + f.k + '" data-fmt="1" inputmode="numeric" autocomplete="off" placeholder="0" value="' + (v ? Math.round(v).toLocaleString('ko-KR') : '') + '">' + (f.hint ? '<p class="sub" style="margin-top:4px">' + esc(f.hint) + '</p>' : '') + '</div>';
+    if (f.t === 'seg') return '<div class="fld"><label>' + f.label + '</label><div class="chips">' + f.opts.map(function (o) { return '<button type="button" data-act="cseg" data-k="' + f.k + '" data-v="' + o[0] + '" aria-pressed="' + (String(v) === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div></div>';
+    return '<div class="fld"><label for="c-' + f.k + '">' + f.label + '</label><select class="sel" id="c-' + f.k + '" data-c="' + f.k + '">' + f.opts.map(function (o) { return '<option value="' + o[0] + '"' + (String(v) === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></div>';
+  }
+  function ciRead(kind) {      // 화면의 입력값을 상태로 모음
+    var st = ciGet(kind); document.querySelectorAll('[data-c]').forEach(function (el) { st[el.getAttribute('data-c')] = el.tagName === 'SELECT' ? el.value : O.num(el.value); });
+    return st;
+  }
+  function calcOut() {
+    var kind = S.taxk, c = CALC[kind]; if (!c || !$('calc-out')) return;
+    var i = ciRead(kind), r = c.run(i); S.last = { kind: kind, inputs: JSON.parse(JSON.stringify(i)), result: r };
+    $('calc-out').innerHTML = '<h2>예상 결과</h2>' + c.view(r);
+  }
+  function viewTax() {
+    S.taxk = S.taxk || 'withhold';
+    var chips = '<div class="chips" style="margin:0 0 12px">' + TAXK.map(function (k) { return '<button type="button" data-act="taxk" data-v="' + k + '" aria-pressed="' + (S.taxk === k) + '">' + CALC[k].short + '</button>'; }).join('') + '<button type="button" data-act="taxk" data-v="saved" aria-pressed="' + (S.taxk === 'saved') + '">저장함</button></div>';
+    if (S.taxk === 'saved') return viewTaxSaved(chips);
+    var c = CALC[S.taxk], st = ciGet(S.taxk);
+    draw(head() + chips + '<div class="card"><h2>' + c.name + '</h2><p class="sub">' + c.intro + '</p>' + c.fields.map(function (f) { return fieldHtml(S.taxk, f, st[f.k]); }).join('') + (c.prefill ? '<button class="btn" data-act="taxfill" style="margin-bottom:4px">' + (c.prefill === 'vatsales' ? mLabel(S.month) + ' 매출 불러오기' : '올해 기록에서 불러오기') + '</button>' : '') + '</div>' +
+      '<div class="card tint" id="calc-out"></div><button class="btn pri" data-act="taxsave" style="width:100%;min-height:50px;font-size:15px;margin-bottom:12px">결과 저장</button>' + '<div class="card">' + srcBox(S.taxk) + '</div>' + disclaimer());
+    calcOut();
+  }
+  function viewTaxSaved(chips) {
+    draw(head() + chips + '<div class="skel">불러오는 중…</div>');
+    S.sb.from('biz_tax_calcs').select('*').eq('profile_id', S.pid).order('created_at', { ascending: false }).limit(100).then(function (r) {
+      if (r.error) throw r.error; var l = r.data || []; S.saved = l;
+      draw(head() + chips + '<div class="card"><h2>저장한 계산 결과</h2><p class="sub">' + l.length + '건 · 눌러서 다시 보기·삭제</p><div class="list">' + (l.length ? l.map(function (x) {
+        var c = CALC[x.kind]; return '<div class="li tap" role="button" tabindex="0" data-act="taxopen" data-id="' + x.id + '"><div>' + esc(x.label || (c && c.name) || x.kind) + '</div><div class="a" style="font-size:12.5px;font-weight:600">' + esc(c ? c.head(x.result) : '') + '</div><div class="d">' + (c ? c.short : '') + ' · ' + String(x.created_at).slice(0, 10) + '</div><div class="chev" aria-hidden="true">›</div></div>';
+      }).join('') : '<div class="empty">저장한 결과가 없습니다.<br>계산기에서 「결과 저장」을 누르면 여기에 쌓입니다.</div>') + '</div></div>' + disclaimer());
+    }).catch(fail);
   }
 
   function viewSet() {
@@ -447,6 +625,10 @@
     if (!S.profiles.length) return viewOnboard(true);
     if (S.tab === 'dash') return viewDash();
     if (S.tab === 'entry') return viewEntry();
+    if (S.tab === 'hub') return viewHub();
+    if (S.tab === 'fix') return viewFix();
+    if (S.tab === 'asset') return viewAsset();
+    if (S.tab === 'tax') return viewTax();
     if (S.tab === 'inv') return viewInv();
     if (S.tab === 'rep') return viewRep();
     if (S.tab === 'cats') return viewCats();
@@ -502,6 +684,81 @@
       if (!S.rep) return; var tx = repSummaryText(S.rep.d, curP().name);
       var done = function () { toast('요약을 복사했습니다. 메신저에 붙여넣기 하세요'); };
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(tx).then(done, function () { toast('복사하지 못했습니다', true); }); else toast('이 브라우저에서는 복사를 지원하지 않습니다', true);
+    },
+    fixrec: function () {
+      var due = S.fixDue || []; if (!due.length) return;
+      guard(function () {
+        return S.sb.from('biz_entries').insert(due.map(function (x) { return { user_id: S.uid, profile_id: S.pid, category_id: x.fix.category_id, entry_date: x.date, amount: x.amount, memo: O.fixMarker(x.fix) }; })).then(function (r) { if (r.error) throw r.error; toast(due.length + '건을 기록했습니다'); viewFix(); });
+      });
+    },
+    fixcat: function (b) { S.fixCat = b.dataset.v; document.querySelectorAll('[data-act=fixcat]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); },
+    fixday: function (b) { S.fixDay = +b.dataset.v; document.querySelectorAll('[data-act=fixday]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); },
+    fixadd: function () {
+      var amt = O.num($('f-amt').value), c = cat(S.fixCat), nm = (($('f-name') || {}).value || '').trim() || (c && c.name) || '';
+      if (!c) return toast('항목을 선택해 주세요', true); if (!(amt > 0) || String(Math.round(amt)).length > 12) { toast('금액을 입력해 주세요', true); $('f-amt').focus(); return; }
+      if ((S.fixes || []).some(function (f) { return f.name === nm && f.category_id === c.id; })) return toast('같은 이름의 고정비가 이미 있습니다', true);
+      guard(function () { return S.sb.from('biz_fixed_costs').insert({ user_id: S.uid, profile_id: S.pid, category_id: c.id, name: nm, amount: Math.round(amt), day_of_month: S.fixDay || 25, start_date: mFirst(ym(new Date())) }).then(function (r) { if (r.error) throw r.error; toast('고정비를 등록했습니다'); viewFix(); }); });
+    },
+    fixedit: function (b) {
+      var f = (S.fixes || []).filter(function (x) { return x.id === b.dataset.id; })[0]; if (!f) return;
+      var days = ''; for (var d = 1; d <= 31; d++) days += '<option value="' + d + '"' + (d === f.day_of_month ? ' selected' : '') + '>' + (d === 31 ? '말일' : d + '일') + '</option>';
+      sheet('<h2>' + esc(f.name) + '</h2><div class="fld"><label>매월 금액 (원)</label><input class="in big num" data-f="amt" data-fmt="1" inputmode="numeric" value="' + Math.round(f.amount).toLocaleString('ko-KR') + '"></div><div class="fld"><label>매월 결제일</label><select class="sel" data-f="day">' + days + '</select></div>' +
+        '<label class="chk"><input type="checkbox" data-f="active"' + (f.active ? ' checked' : '') + '> 사용 중 (끄면 더 이상 기록 대상에 나오지 않습니다)</label><p class="sub">금액·결제일은 이후 달부터 적용됩니다.</p><div class="row spread"><button class="btn dng" data-m="del">삭제</button><span class="grow"></span><button class="btn" data-m="cancel">취소</button><button class="btn pri" data-m="ok">저장</button></div>',
+        function (v) { var a = O.num(v.amt); if (!(a > 0) || String(Math.round(a)).length > 12) { toast('금액을 확인해 주세요', true); return false; } return true; }
+      ).then(function (v) {
+        if (!v) return;
+        if (v._m === 'del') return confirmDelete('고정비 「' + f.name + '」', '이미 기록된 운영비 내역은 그대로 남습니다.').then(function (ok) { if (ok) guard(function () { return S.sb.from('biz_fixed_costs').delete().eq('id', f.id).then(function (r) { if (r.error) throw r.error; toast('삭제했습니다'); viewFix(); }); }); });
+        guard(function () { return S.sb.from('biz_fixed_costs').update({ amount: Math.round(O.num(v.amt)), day_of_month: +v.day, active: !!v.active }).eq('id', f.id).then(function (r) { if (r.error) throw r.error; toast('수정했습니다'); viewFix(); }); });
+      });
+    },
+    agrp: function (b) {
+      S.aGrp = b.dataset.v; var g = assetGroup(S.aGrp);
+      document.querySelectorAll('[data-act=agrp]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      $('a-life').value = g[2]; document.querySelectorAll('[data-act=alife]').forEach(function (x) { x.setAttribute('aria-pressed', String(+x.dataset.v === g[2])); }); assetPrev();
+    },
+    alife: function (b) { $('a-life').value = b.dataset.v; document.querySelectorAll('[data-act=alife]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); assetPrev(); },
+    assetadd: function () {
+      var dEl = $('dt-a-date'), a = { name: ($('a-name').value || '').trim(), group_key: S.aGrp || 'furniture', purchase_date: dEl && dEl.value, cost: O.num($('a-cost').value), life_years: O.num($('a-life').value), residual: O.num($('a-res').value) };
+      var er = O.validateAsset(a); if (er) return toast(er, true);
+      guard(function () { return S.sb.from('biz_assets').insert({ user_id: S.uid, profile_id: S.pid, name: a.name, group_key: a.group_key, purchase_date: a.purchase_date, cost: Math.round(a.cost), life_years: a.life_years, residual: Math.round(a.residual) }).then(function (r) { if (r.error) throw r.error; toast('자산을 등록했습니다'); viewAsset(); }); });
+    },
+    assetopen: function (b) {
+      var a = (S.assets || []).filter(function (x) { return x.id === b.dataset.id; })[0]; if (!a) return; var d = O.dep(a, today());
+      sheet('<h2>' + esc(a.name) + '</h2>' + assetRowsHtml(a, d) + '<div class="row spread" style="margin-top:12px"><button class="btn dng" data-m="del">삭제</button><span class="grow"></span><button class="btn" data-m="' + (a.disposed_date ? 'undisp' : 'disp') + '">' + (a.disposed_date ? '처분 취소' : '처분') + '</button><button class="btn pri" data-m="edit">수정</button></div><div class="row" style="margin-top:4px"><button class="btn" data-m="cancel">닫기</button></div>').then(function (v) {
+        if (!v) return;
+        var upd = function (patch, msg) { guard(function () { return S.sb.from('biz_assets').update(patch).eq('id', a.id).then(function (r) { if (r.error) throw r.error; toast(msg); viewAsset(); }); }); };
+        if (v._m === 'del') return confirmDelete('자산 「' + a.name + '」').then(function (ok) { if (ok) guard(function () { return S.sb.from('biz_assets').delete().eq('id', a.id).then(function (r) { if (r.error) throw r.error; toast('삭제했습니다'); viewAsset(); }); }); });
+        if (v._m === 'undisp') return upd({ disposed_date: null }, '처분을 취소했습니다');
+        if (v._m === 'disp') return sheet('<h2>처분 (매각·폐기)</h2><p>처분한 달까지만 감가상각에 반영됩니다.</p><div class="fld"><label>처분일</label>' + dateCtl('disp', today()) + '</div><div class="row"><button class="btn" data-m="cancel">취소</button><button class="btn pri" data-m="ok">처분 처리</button></div>', function (x) { if (!x.disp || x.disp < a.purchase_date) { toast('처분일은 취득일 이후여야 합니다', true); return false; } return true; }).then(function (x) { if (x) upd({ disposed_date: x.disp }, '처분 처리했습니다'); });
+        if (v._m === 'edit') return sheet('<h2>자산 수정</h2>' + assetForm(a) + '<div class="row"><button class="btn" data-m="cancel">취소</button><button class="btn pri" data-m="ok">저장</button></div>', function (x) { var er = O.validateAsset({ name: x.name, cost: x.cost, residual: x.res, life_years: x.life, purchase_date: x.purchase_date, disposed_date: a.disposed_date }); if (er) { toast(er, true); return false; } return true; }).then(function (x) {
+          if (x) upd({ name: x.name.trim(), cost: Math.round(O.num(x.cost)), residual: Math.round(O.num(x.res)), life_years: O.num(x.life), purchase_date: x.purchase_date }, '수정했습니다');
+        });
+      });
+    },
+    taxk: function (b) { S.taxk = b.dataset.v; viewTax(); },
+    cseg: function (b) { ciGet(S.taxk)[b.dataset.k] = b.dataset.v; document.querySelectorAll('[data-act=cseg][data-k="' + b.dataset.k + '"]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); calcOut(); },
+    taxfill: function () {
+      var st = ciRead(S.taxk), c = CALC[S.taxk], cur = ym(new Date());
+      if (c.prefill === 'vatsales') { guard(function () { return loadSummary().then(function (rows) { st.sales = pnl(rows, S.month).R; toast(mLabel(S.month) + ' 매출 ' + won(st.sales) + '을 불러왔습니다'); viewTax(); }); }); return; }
+      var y = S.month.slice(0, 4), ms = []; for (var i = 1; i <= 12; i++) { var m = y + '-' + pad(i); if (m <= cur) ms.push(m); }
+      guard(function () { return S.sb.rpc('biz_monthly_summary', { p_profile: S.pid, p_from: y + '-01-01', p_to: (+y + 1) + '-01-01' }).then(function (r) { if (r.error) throw r.error; var t = pnl(r.data || [], ms); st.revenue = t.R; st.expense = t.C + t.F + t.V; toast(y + '년 기록(' + ms.length + '개월)을 불러왔습니다. 필요경비에는 감가상각비가 빠져 있어요'); viewTax(); }); });
+    },
+    taxsave: function () {
+      calcOut(); var L = S.last; if (!L) return; var nz = Object.keys(L.inputs).some(function (k) { return typeof L.inputs[k] === 'number' && L.inputs[k] > 0; });
+      if (!nz) return toast('금액을 입력한 뒤 저장해 주세요', true); var c = CALC[L.kind];
+      sheet('<h2>결과 저장</h2><p>' + esc(c.head(L.result)) + '</p><div class="fld"><label>이름 (바꿔도 됩니다)</label><input class="in" data-f="label" maxlength="60" value="' + esc(c.short + ' · ' + S.month.replace('-', '.') + ' · ' + today()) + '"></div><div class="row"><button class="btn" data-m="cancel">취소</button><button class="btn pri" data-m="ok">저장</button></div>').then(function (v) {
+        if (!v) return;
+        guard(function () { return S.sb.from('biz_tax_calcs').insert({ user_id: S.uid, profile_id: S.pid, kind: L.kind, label: (v.label || '').trim().slice(0, 60), inputs: L.inputs, result: L.result, basis: (O.SOURCES[L.kind].basis.split(' · ')[0] + ' · 점검 ' + O.TAX.checked).slice(0, 80) }).then(function (r) { if (r.error) throw r.error; toast('저장했습니다. 「저장함」에서 다시 볼 수 있어요'); }); });
+      });
+    },
+    taxopen: function (b) {
+      var x = (S.saved || []).filter(function (y) { return y.id === b.dataset.id; })[0]; if (!x) return; var c = CALC[x.kind]; if (!c) return;
+      var ins = c.fields.filter(function (f) { return f.t === 'money'; }).filter(function (f) { return x.inputs[f.k]; }).map(function (f) { return '<tr><td>' + f.label.replace(/ \(원\)$/, '') + '</td><td class="num">' + won(x.inputs[f.k]) + '</td></tr>'; }).join('');
+      sheet('<h2>' + esc(x.label || c.name) + '</h2><p class="sub">' + c.name + ' · ' + String(x.created_at).slice(0, 10) + ' 계산</p>' + (ins ? '<table class="tbl">' + ins + '</table>' : '') + c.view(x.result) + '<p class="sub" style="margin-top:8px">' + esc(x.basis || '') + '</p><p class="sub neg">당시 세율 기준의 참고용 결과입니다.</p><div class="row spread"><button class="btn dng" data-m="del">삭제</button><span class="grow"></span><button class="btn" data-m="cancel">닫기</button><button class="btn pri" data-m="again">다시 계산</button></div>').then(function (v) {
+        if (!v) return;
+        if (v._m === 'again') { S.ci = S.ci || {}; S.ci[x.kind] = JSON.parse(JSON.stringify(x.inputs)); S.taxk = x.kind; return viewTax(); }
+        if (v._m === 'del') confirmDelete('저장한 계산 결과').then(function (ok) { if (ok) guard(function () { return S.sb.from('biz_tax_calcs').delete().eq('id', x.id).then(function (r) { if (r.error) throw r.error; toast('삭제했습니다'); viewTax(); }); }); });
+      });
     },
     tab: function (b) { S.tab = b.dataset.v; render(); },
     mprev: function (b) { S.month = addM(S.month, b && b.dataset.r === 'y' ? -12 : -1); render(); },
@@ -633,7 +890,7 @@
         if (r.error) throw r.error;
         var blob = new Blob([JSON.stringify(r.data, null, 2)], { type: 'application/json' }), a = document.createElement('a'), d = new Date();
         a.href = URL.createObjectURL(blob); a.download = 'datasmith-business-' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '-' + pad(d.getHours()) + pad(d.getMinutes()) + '.json'; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
-        $('bmsg').style.color = 'var(--ok)'; $('bmsg').textContent = '백업 파일을 내려받았습니다. (사업장 ' + r.data.profiles.length + '개 · 항목 ' + r.data.categories.length + '개 · 기록 ' + r.data.entries.length + '건 · 재고 품목 ' + (r.data.items || []).length + '개)';
+        $('bmsg').style.color = 'var(--ok)'; $('bmsg').textContent = '백업 파일을 내려받았습니다. (사업장 ' + r.data.profiles.length + '개 · 항목 ' + r.data.categories.length + '개 · 기록 ' + r.data.entries.length + '건 · 재고 품목 ' + (r.data.items || []).length + '개 · 고정비 ' + (r.data.fixed_costs || []).length + '건 · 자산 ' + (r.data.assets || []).length + '개 · 세금 계산 ' + (r.data.tax_calcs || []).length + '건)';
       }); });
     }
   };
@@ -674,7 +931,8 @@
       else if (e.target.id === 'e-cat') {}
       else if (e.target.id === 'bimp') { var f = e.target.files && e.target.files[0]; if (f) onImport(f); e.target.value = ''; }
     });
-    root().addEventListener('input', function (e) { if (e.target.id === 'e-amt') fmtAmt(e); });
+    root().addEventListener('input', function (e) { var t = e.target; if (t.id === 'e-amt' || (t.dataset && t.dataset.fmt)) fmtAmt(e); if (t.dataset && t.dataset.c) calcOut(); if (t.id === 'a-cost' || t.id === 'a-life' || t.id === 'a-res') assetPrev(); });
+    root().addEventListener('change', function (e) { if (e.target.dataset && e.target.dataset.c) calcOut(); });
     root().addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'nc-revenue') ACT.addc({ dataset: { v: 'revenue' } }); });
   }
 

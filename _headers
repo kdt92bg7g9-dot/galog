@@ -58,6 +58,9 @@
 /datasmith-business/inventory.js
   Cache-Control: public, max-age=31536000, immutable
 
+/datasmith-business/ops.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /datasmith-business/templates.js
   Cache-Control: public, max-age=31536000, immutable
 
