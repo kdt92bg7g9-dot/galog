@@ -352,12 +352,20 @@ $('btn-del').onclick=async function(){
       var pend=null;try{pend=JSON.parse(localStorage.getItem('livera.pending')||'null')}catch(e){}
       if(pend){
         localStorage.removeItem('livera.pending');
+        var wel=pend.sso?'회원가입이 완료되었습니다. ':'';
         if(pend.plan==='free'){
           try{
             var r=await sb2.rpc('start_free_trial',{p_service:pend.services&&pend.services[0]});
-            if(!r.error)mmsg('7일 무료 이용이 시작되었습니다.',true);
-            else mmsg((M&&M.ERR&&M.ERR[r.error.message])||'무료 이용을 시작하지 못했습니다.',false);
+            if(!r.error)mmsg(wel+'7일 무료 이용이 시작되었습니다.',true);
+            else mmsg(wel+((M&&M.ERR&&M.ERR[r.error.message])||'무료 이용을 시작하지 못했습니다.'),false);
           }catch(e){}
+        } else if(pend.code){
+          /* 가입 때 입력한 Redeem Code 를 지금 적용(코드는 사용 후 기기에서 삭제됨) */
+          try{
+            var r2=await sb2.rpc('redeem_code',{p_code:pend.code,p_services:(pend.services&&pend.services.length)?pend.services:null});
+            if(!r2.error)mmsg(wel+'멤버십이 활성화되었습니다.',true);
+            else{mmsg(wel+((M&&M.ERR&&M.ERR[r2.error.message])||'코드를 적용하지 못했습니다. 아래에서 다시 입력해 주세요.'),false);openRedeem(pend.plan)}
+          }catch(e){openRedeem(pend.plan)}
         } else openRedeem(pend.plan);
       }
       if(window.LIVERA_MEMBERSHIP)loadMembership().then(function(m){curTier=m?m.tier:null});

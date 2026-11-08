@@ -28,3 +28,7 @@ psql로 실행할 때는 이 파일들을 쓰지 말고 000-master-all-in-one.sq
 ## 997·998 — 홈페이지 조건 설정 (선택)
 - `997-site-controls.sql`: 서비스 이용 차단·신규 가입 차단 설정 저장(테이블 1개+함수 2개). 롤백 `997-site-controls-rollback.sql`
 - `998-signup-guard.sql`: (선택, 997 선행) 화면을 거치지 않는 가입도 서버에서 차단. 롤백 `998-signup-guard-rollback.sql`
+
+
+## 1000 — 가입 중 Redeem Code 사전 확인 (선택)
+- `1000-redeem-code-check.sql`: 가입 화면에서 코드 유효성·등급 일치만 확인(코드 소진 없음). 롤백 `1000-redeem-code-check-rollback.sql`
