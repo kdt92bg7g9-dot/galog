@@ -494,6 +494,7 @@
       '.exd .hd{fill:var(--bg,#0A0A0B);stroke:var(--ink,#F4F3EF);stroke-width:3}' +
       '.exd .eq{stroke:var(--gold,#E8B04B);stroke-linecap:round;fill:none;stroke-width:2.5}.exd .eq2{stroke:var(--hair2,rgba(244,243,239,.3));stroke-linecap:round;stroke-width:2;fill:none}' +
       '.exd .cb{stroke:var(--gold,#E8B04B);stroke-width:1.2;fill:none;opacity:.8}.exd .fl{stroke:var(--hair2,rgba(244,243,239,.3));stroke-width:2}' +
+      '.exd .exd-yt{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:12px;padding:11px 12px;border-radius:12px;border:1px solid var(--hair2,rgba(244,243,239,.26));background:transparent;color:var(--ink,#F4F3EF);text-decoration:none;font-size:13.5px;font-weight:700}.exd .exd-yt small{font-size:11px;font-weight:400;color:var(--mid,#9A9994)}' +
       '.exd .row{display:flex;gap:8px;margin-top:10px}.exd .row button{flex:1;min-height:44px;border-radius:999px;border:1px solid var(--hair2,rgba(244,243,239,.26));background:var(--surf,#1A1A1E);color:var(--ink,#F4F3EF);font:inherit;font-size:14px;cursor:pointer}' +
       '.exd .row button.pri{background:var(--gold,#E8B04B);border-color:var(--gold,#E8B04B);color:var(--goldink,#1A1306);font-weight:700}' +
       '.exd .gt{font-size:8px;fill:var(--mid,#9A9994);font-family:inherit}.exd .sk{fill:#C9A58B;stroke:#7A5A44;stroke-width:1.2;stroke-linejoin:round}.exd .sl{fill:none;stroke:#7A5A44;stroke-width:1;stroke-linecap:round}.exd .fg{fill:none;stroke:#B8917A;stroke-width:5;stroke-linecap:round}.exd .lm2{fill:var(--mid,#9A9994)}.exd .pn{flex:1;min-width:0;position:relative}.exd .pn .pl{white-space:nowrap;position:absolute;left:8px;top:6px;font-size:11px;color:var(--mid,#9A9994)}.exd .gr{margin-top:6px}.exd .nt{font-size:11.5px;color:var(--mid,#9A9994);margin-top:8px;line-height:1.6}.exd .pr{display:flex;gap:6px}.exd .pr svg{margin:6px 0}' +
@@ -541,8 +542,9 @@
     var gr = tp ? gripOf(ex.name, key) : null;
     if (gr) h += '<div class="gr">' + gripSvg(gr) + '<p class="sb"><b>잡는 법</b> · ' + gr[2] + '</p></div>';
     h += '<p class="nt">DATASMITH가 직접 그린 단순화한 설명 그림입니다. 실제 자세와 다를 수 있으니, 처음에는 가벼운 무게로 시작하고 정확한 자세는 전문가에게 확인받으세요.</p>';
+    h += '<a class="exd-yt" id="exd-yt" target="_blank" rel="noopener noreferrer"><span>더 많은 영상 보러가기</span><small>YouTube에서 이 운동 검색 · 새 창</small></a>';
     h += '<div class="row"><button type="button" id="exd-x">닫기</button>' + (onAdd ? '<button type="button" class="pri" id="exd-add">' + (ex.added ? '목록에서 빼기' : '목록에 추가') + '</button>' : '') + '</div></div>';
-    bg.innerHTML = h; bg.querySelector('h3').textContent = ex.name; bg.querySelector('.sb').textContent = meta;
+    bg.innerHTML = h; try { bg.querySelector('#exd-yt').href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(ex.name + ' 운동 방법'); } catch (e) {} bg.querySelector('h3').textContent = ex.name; bg.querySelector('.sb').textContent = meta;
     document.body.appendChild(bg);
     window.__exdFocus = document.activeElement;
     var st = { bg: bg, raf: 0, key: function (e) { if (e.key === 'Escape') close(); } };

@@ -122,3 +122,7 @@ psql로 실행할 때는 이 파일들을 쓰지 말고 000-master-all-in-one.sq
 - `BUNDLE-B-workout.sql` : 1017→1019 + 1021→1023(Workout 저장소·몸 분석·흐름·직접 만든 종목). Workout이 「저장소를 준비하는 중」일 때 실행. 멤버십 개편(1020)·Free 7일(1024)은 포함하지 않으며 필요하면 따로 실행합니다.
 - 두 묶음 모두 순서대로 두 번 실행해도 오류가 없음을 시험했습니다(PGlite). 개별 SQL을 고치면 `python3 scripts/build-sql-bundles.py` 로 다시 생성합니다.
 - 실행 링크: https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/BUNDLE-A-business.sql · https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/BUNDLE-B-workout.sql (SQL Editor: https://supabase.com/dashboard/project/rnyfvhttbqkuaixotloc/sql/new)
+
+## 1026 Workout 식단 기록 (선택)
+- 필요: 식단 기록·AI 불러오기·분석 사용 시(1017 이후). 새 표 wk_meals 1개만 추가, RLS 본인만. 롤백: 1026-workout-meals-rollback.sql(식단 기록 삭제)
+- https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1026-workout-meals.sql

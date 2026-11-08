@@ -257,5 +257,5 @@
     return p.catch(function () {});
   }
 
-  window.WK_BODY = { load: load, dash: dash, settings: settings, doneKpi: doneKpi, sessLine: sessLine, repKpi: repKpi, exportExt: exportExt, importExt: importExt, _kcal: kcalOf, _parse: parseInbody, _analysis: analysis };
+  window.WK_BODY = { _bmr: bmrEst, _w: weightKg, _age: age, _sess: sessKcal, load: load, dash: dash, settings: settings, doneKpi: doneKpi, sessLine: sessLine, repKpi: repKpi, exportExt: exportExt, importExt: importExt, _kcal: kcalOf, _parse: parseInbody, _analysis: analysis };
 })();
