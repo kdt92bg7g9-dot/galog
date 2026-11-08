@@ -131,6 +131,31 @@
     return { base: base, calc: tax, topRate: top, credit: cr, decided: decided, local: local, total: decided + local, effective: base > 0 ? (decided + local) / base : 0 };
   }
 
+  /* ---------- 미수금/미지급금 · 월 목표 ---------- */
+  function dayDiff(a, b) { var x = parseD(a), y = parseD(b); return x && y ? Math.round((y - x) / 864e5) : 0; }
+  /* 상태: paid(완료) · overdue(기한 경과) · soon(7일 이내) · open */
+  function billState(b, today) {
+    var rest = Math.max(0, +b.amount - (+b.paid_amount || 0));
+    if (rest <= 0) return { st: 'paid', rest: 0, days: 0 };
+    var d = dayDiff(today, b.due_date);
+    return { st: d < 0 ? 'overdue' : d <= 7 ? 'soon' : 'open', rest: rest, days: d };
+  }
+  function billSummary(list, today) {
+    var s = { recv: 0, pay: 0, overdueN: 0, overdueAmt: 0, soonN: 0 };
+    list.forEach(function (b) {
+      var x = billState(b, today); if (x.st === 'paid') return;
+      if (b.direction === 'receivable') s.recv += x.rest; else s.pay += x.rest;
+      if (x.st === 'overdue') { s.overdueN++; s.overdueAmt += x.rest; } else if (x.st === 'soon') s.soonN++;
+    });
+    return s;
+  }
+  /* 목표 진행: revenue/profit 은 목표 달성률, cost_cap 은 한도 사용률(작을수록 좋음) */
+  function goalProgress(metric, actual, target) {
+    var t = +target || 0; if (!(t > 0)) return null;
+    var pct = actual / t * 100;
+    return { pct: pct, ok: metric === 'cost_cap' ? actual <= t : actual >= t, left: metric === 'cost_cap' ? t - actual : t - actual };
+  }
+
   window.BIZ_OPS = { TAX: TAX, SOURCES: SOURCES, STALE_DAYS: STALE_DAYS, taxAge: taxAge, DEP_GROUPS: DEP_GROUPS, num: num, parseD: parseD, validateAsset: validateAsset, dep: dep, depInMonth: depInMonth, fixMarker: fixMarker, fixDue: fixDue,
-    calcWithhold: calcWithhold, calcVatGeneral: calcVatGeneral, calcVatSimple: calcVatSimple, calcIncomeTax: calcIncomeTax, calcCorpTax: calcCorpTax };
+    calcWithhold: calcWithhold, calcVatGeneral: calcVatGeneral, calcVatSimple: calcVatSimple, calcIncomeTax: calcIncomeTax, calcCorpTax: calcCorpTax, dayDiff: dayDiff, billState: billState, billSummary: billSummary, goalProgress: goalProgress };
 })();

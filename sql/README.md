@@ -62,3 +62,9 @@ psql로 실행할 때는 이 파일들을 쓰지 말고 000-master-all-in-one.sq
 | 파일 | 필요 여부 | 내용 | 롤백 |
 |---|---|---|---|
 | 1015-business-members.sql | 「멤버 공유·권한」 사용 시 필요 (1014 다음) | biz_members·biz_invites·biz_invite_attempts 테이블, 권한 판정 함수(biz_can 등), 초대 코드 발급·수락 함수, 기존 biz_* 테이블 RLS를 멤버 권한 기준으로 교체 | 1015-business-members-rollback.sql (멤버 연결·초대 코드 삭제, 기존 RLS 복원 — 사업장 데이터는 유지) |
+
+## 1016 (DATASMITH Business 6단계 — 거래처 · 미수금/미지급금 · 월 목표)
+
+| 파일 | 필요 여부 | 내용 | 롤백 |
+|---|---|---|---|
+| 1016-business-bills.sql | 「거래처·미수/미지급」「월 목표」 사용 시 필요 (1015 다음) | biz_partners·biz_bills·biz_goals 테이블(RLS, 멤버 권한 ar·goal 연동), biz_clean_perms·biz_export·biz_import(version 4) 교체 | 1016-business-bills-rollback.sql (거래처·미수/미지급·목표 데이터 삭제됨 — 먼저 백업) |

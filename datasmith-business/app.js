@@ -133,7 +133,7 @@
       '<div class="tabs" role="tablist">' + [['dash', '대시보드'], ['entry', '입력'], ['hub', '관리'], ['rep', '리포트'], ['set', '설정']].filter(function (t) { return t[0] === 'hub' || t[0] === 'set' || tabOk(t[0]); }).map(function (t) { return '<button role="tab" aria-selected="' + (S.tab === t[0] || (t[0] === 'hub' && !!SUBS[S.tab])) + '" data-act="tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
       (SUBS[S.tab] ? '<div class="crumb"><button class="btn sm" data-act="tab" data-v="hub">‹ 관리</button><b>' + SUBS[S.tab] + '</b></div>' : '');
   }
-  function tabOk(t) { if (t === 'dash') return canV('report') || canV('entry'); if (t === 'entry') return canV('entry'); if (t === 'rep') return canV('report'); if (t === 'inv' || t === 'fix' || t === 'asset' || t === 'tax') return canV(t); if (t === 'cats') return canV('cats') || canV('entry'); if (t === 'members') return isMaster(); return true; }
+  function tabOk(t) { if (t === 'dash') return canV('report') || canV('entry'); if (t === 'entry') return canV('entry'); if (t === 'rep') return canV('report'); if (t === 'inv' || t === 'fix' || t === 'asset' || t === 'tax' || t === 'ar' || t === 'goal') return canV(t); if (t === 'cats') return canV('cats') || canV('entry'); if (t === 'members') return isMaster(); return true; }
   function firstTab() { return ['dash', 'entry', 'hub'].filter(tabOk)[0] || 'hub'; }
   function monthBar() {
     var cur = ym(new Date());
@@ -153,7 +153,7 @@
 
   function viewDash() {
     draw(head() + monthBar() + '<div class="skel">불러오는 중…</div>');
-    Promise.all([loadSummary(), loadInv(), loadFix().catch(function () { return []; }), loadEntries().catch(function () { return []; })]).then(function (rs) {
+    Promise.all([loadSummary(), loadInv(), loadFix().catch(function () { return []; }), loadEntries().catch(function () { return []; }), loadBills().catch(function () { return []; }), loadGoals().catch(function () { return []; })]).then(function (rs) {
       var rows = rs[0];
       var t = pnl(rows, S.month), pv = pnl(rows, addM(S.month, -1));
       var has = rows.some(function (x) { return x.month.slice(0, 7) === S.month; });
@@ -161,6 +161,8 @@
       var html = head() + monthBar();
       var dueN = S.month <= ym(new Date()) ? O.fixDue(rs[2], rs[3], S.month) : [];
       if (dueN.length) html += '<div class="card tint"><h2>고정비 ' + dueN.length + '건을 아직 기록하지 않았어요</h2><p class="sub">' + dueN.map(function (x) { return esc(x.fix.name); }).join(' · ') + '</p><button class="btn pri" data-act="tab" data-v="fix">한 번에 기록하러 가기</button></div>';
+      var bsm = canV('ar') ? O.billSummary(rs[4], today()) : null;
+      if (bsm && (bsm.overdueN || bsm.soonN)) html += '<div class="card tint"><h2>' + (bsm.overdueN ? '기한이 지난 미수·미지급 ' + bsm.overdueN + '건 (' + won(bsm.overdueAmt) + ')' : '7일 안에 기한이 오는 미수·미지급 ' + bsm.soonN + '건') + '</h2><button class="btn pri" data-act="tab" data-v="ar">확인하러 가기</button></div>';
       if (!has) html += '<div class="card"><div class="empty">이 달에는 기록이 없습니다.<br>「입력」 탭에서 매출과 비용을 기록하면 손익이 자동으로 계산됩니다.<div style="margin-top:14px"><button class="btn pri" data-act="tab" data-v="entry">기록 입력하기</button></div></div></div>';
       html += '<div class="kpis">' +
         kpi('매출', won(t.R), '', '', false) +
@@ -175,6 +177,7 @@
       else if (t.bep === 0) bepHtml = '<p class="sub">고정비가 없어 첫 매출부터 이익이 납니다.</p>';
       else { var pr = Math.min(100, t.R / t.bep * 100); bepHtml = '<div class="bep" role="img" aria-label="손익분기 달성률 ' + Math.round(pr) + '%"><i class="' + (t.R >= t.bep ? '' : 'lo') + '" style="width:' + pr + '%"></i></div><div class="row" style="justify-content:space-between"><span class="num"><b>' + won(t.bep) + '</b> 필요</span><span class="num muted">달성 ' + Math.round(t.R / t.bep * 100) + '%</span></div><p class="sub" style="margin-top:6px">' + (t.R >= t.bep ? '손익분기점을 ' + won(t.R - t.bep) + ' 넘었습니다.' : '손익분기점까지 ' + won(t.bep - t.R) + ' 남았습니다.') + '</p>'; }
       html += '<div class="card"><h2>손익분기점</h2><p class="sub">고정 운영비를 회수하는 데 필요한 월 매출 = 고정비 ÷ (1 − (원가 + 변동비) ÷ 매출)</p>' + bepHtml + '</div>';
+      html += goalCards(t, rs[5], S.month);
       // 재고 요약 (품목이 있을 때)
       if (S.items.length) {
         var iv = invCalc();
@@ -447,9 +450,11 @@
 
   /* ================= 관리 허브 · 고정비 · 자산(감가상각) · 세금 계산 ================= */
   var O = window.BIZ_OPS;
-  var SUBS = { members: '멤버 공유 · 권한', inv: '재고', cats: '항목 관리', fix: '고정비', asset: '자산 · 감가상각', tax: '세금 계산' };
+  var SUBS = { members: '멤버 공유 · 권한', inv: '재고', cats: '항목 관리', fix: '고정비', asset: '자산 · 감가상각', tax: '세금 계산', ar: '거래처 · 미수/미지급', goal: '월 목표' };
   /* 관리 메뉴 등록부 — 새 관리 기능은 여기 한 줄 + 화면 함수 + render 분기만 추가하면 됩니다 */
   var HUB = [
+    { k: 'ar', t: '거래처 · 미수/미지급', d: '받을 돈·줄 돈을 기록하고 기한이 지나면 알림' },
+    { k: 'goal', t: '월 목표', d: '매출·영업이익 목표와 지출 한도, 달성률 확인' },
     { k: 'fix', t: '고정비 관리', d: '월세·인건비 등 매달 나가는 돈. 한 번 등록하면 매달 한 번에 기록' },
     { k: 'inv', t: '재고 · 유통기한', d: '입고·사용 기록, 부족·임박 알림, 회전율' },
     { k: 'asset', t: '자산 · 감가상각', d: '기계·집기를 등록하면 내용연수대로 자동 계산' },
@@ -617,10 +622,88 @@
     }).catch(fail);
   }
 
+  /* ================= 거래처 · 미수금/미지급금 · 월 목표 ================= */
+  function loadPartners() { return S.sb.from('biz_partners').select('*').eq('profile_id', S.pid).order('created_at').then(function (r) { if (r.error) throw r.error; return r.data || []; }); }
+  function loadBills() { return S.sb.from('biz_bills').select('*').eq('profile_id', S.pid).order('due_date').then(function (r) { if (r.error) throw r.error; return r.data || []; }); }
+  function loadGoals() { return S.sb.from('biz_goals').select('*').eq('profile_id', S.pid).then(function (r) { if (r.error) throw r.error; return r.data || []; }); }
+  var DIR_KO = { receivable: ['받을 돈', '수금', '받은'], payable: ['줄 돈', '지급', '낸'] };
+  function partnerName(id) { var p = (S.partners || []).filter(function (x) { return x.id === id; })[0]; return p ? p.name : ''; }
+  function dueCtl(key, val) {
+    var t = today(), opts = [['7일 뒤', 7], ['14일 뒤', 14], ['30일 뒤', 30], ['60일 뒤', 60]], sel = 'x';
+    opts.forEach(function (o) { if (plusDays(t, o[1]) === val) sel = String(o[1]); });
+    return '<div class="dctl"><div class="chips">' + opts.map(function (o) { return '<button type="button" data-act="duechip" data-d="' + o[1] + '" aria-pressed="' + (sel === String(o[1])) + '">' + o[0] + '</button>'; }).join('') + '<button type="button" data-act="duechip" data-d="x" aria-pressed="' + (sel === 'x') + '">다른 날</button></div><input class="in dt" type="date" id="dt-' + key + '" data-f="' + key + '" value="' + val + '"' + (sel === 'x' ? '' : ' hidden') + '></div>';
+  }
+  function billStatus(b, t0) {
+    var x = O.billState(b, t0);
+    if (x.st === 'paid') return { cls: 'muted', txt: '완료' + (b.last_paid_date ? ' · ' + b.last_paid_date.slice(5).replace('-', '/') : ''), x: x };
+    var dd = b.due_date.slice(5).replace('-', '/');
+    if (x.st === 'overdue') return { cls: 'neg', txt: '기한 ' + dd + ' · ' + (-x.days) + '일 지남', x: x };
+    return { cls: '', txt: '기한 ' + dd + (x.days === 0 ? ' · 오늘' : ' · D-' + x.days), x: x };
+  }
+  function viewAr() {
+    draw(head() + '<div class="skel">불러오는 중…</div>');
+    Promise.all([loadBills(), loadPartners()]).then(function (rs) {
+      var bills = rs[0]; S.bills = bills; S.partners = rs[1]; var t0 = today(), sm = O.billSummary(bills, t0);
+      S.arF = S.arF || 'all'; S.arDir = S.arDir || 'receivable';
+      var shown = bills.filter(function (b) { return (S.arF === 'all' || b.direction === S.arF) && (S.arDone || O.billState(b, t0).st !== 'paid'); });
+      var h = head();
+      h += '<div class="kpis"><div class="kpi"><div class="l">받을 돈 (미수금)</div><div class="v num">' + won(sm.recv) + '</div><div class="s">&nbsp;</div></div><div class="kpi"><div class="l">줄 돈 (미지급금)</div><div class="v num">' + won(sm.pay) + '</div><div class="s">&nbsp;</div></div>' +
+        '<div class="kpi' + (sm.overdueN ? ' hi' : '') + '"><div class="l">기한 지남</div><div class="v num ' + (sm.overdueN ? 'neg' : '') + '">' + sm.overdueN + '건</div><div class="s">' + (sm.overdueN ? won(sm.overdueAmt) : '&nbsp;') + '</div></div><div class="kpi"><div class="l">7일 안에 도래</div><div class="v num">' + sm.soonN + '건</div><div class="s">&nbsp;</div></div></div>';
+      h += '<div class="card"><h2>내역</h2><div class="chips" style="margin:8px 0">' + [['all', '전체'], ['receivable', '받을 돈'], ['payable', '줄 돈']].map(function (f) { return '<button type="button" data-act="arf" data-v="' + f[0] + '" aria-pressed="' + (S.arF === f[0]) + '">' + f[1] + '</button>'; }).join('') + '<button type="button" data-act="ardone" aria-pressed="' + !!S.arDone + '">완료 포함</button></div><p class="sub">눌러서 수금·지급 기록, 수정, 삭제</p><div class="list">' + (shown.length ? shown.map(function (b) {
+        var st = billStatus(b, t0), pn = partnerName(b.partner_id), part = +b.paid_amount > 0 && st.x.st !== 'paid';
+        return '<div class="li tap" role="button" tabindex="0" data-act="billopen" data-id="' + b.id + '" style="' + (st.x.st === 'paid' ? 'opacity:.6' : '') + '"><div><span class="pill">' + DIR_KO[b.direction][0] + '</span>' + esc(b.title) + (pn ? ' <span class="muted">· ' + esc(pn) + '</span>' : '') + '</div><div class="a num">' + won(st.x.rest || b.amount) + '</div><div class="d ' + st.cls + '">' + st.txt + (part ? ' · 일부 ' + DIR_KO[b.direction][1] + ' ' + kfmt(+b.paid_amount) : '') + '</div><div class="chev" aria-hidden="true">›</div></div>';
+      }).join('') : '<div class="empty">' + (bills.length ? '표시할 내역이 없습니다.' : '받을 돈·줄 돈을 기록해 두면 기한 알림을 드립니다.') + '</div>') + '</div></div>';
+      if (!canE('ar')) h += roBanner(); else {
+        var dir = S.arDir, ps = S.partners.filter(function (p) { return !p.archived; }), pick = S.arPartner && ps.some(function (p) { return p.id === S.arPartner; }) ? S.arPartner : '';
+        h += '<div class="card"><h2>기록 추가</h2><div class="seg" style="margin:10px 0 14px">' + ['receivable', 'payable'].map(function (k) { return '<button type="button" data-act="ardir" data-v="' + k + '" aria-pressed="' + (dir === k) + '">' + DIR_KO[k][0] + '</button>'; }).join('') + '</div>' +
+          '<div class="fld"><label>거래처</label>' + (ps.length ? '<div class="chips c">' + ps.slice(-8).map(function (p) { return '<button type="button" data-act="arpart" data-v="' + p.id + '" aria-pressed="' + (p.id === pick) + '">' + esc(p.name) + '</button>'; }).join('') + '</div>' : '') + '<input class="in" id="b-pn" maxlength="40" placeholder="' + (ps.length ? '목록에 없으면 새 이름 입력' : '거래처 이름 (예: ○○상사)') + '" style="margin-top:8px"></div>' +
+          '<div class="fld"><label for="b-amt">금액 (원)</label><input class="in big num" id="b-amt" data-fmt="1" inputmode="numeric" autocomplete="off" placeholder="0"></div>' +
+          '<div class="fld"><label>' + (dir === 'receivable' ? '받기로 한 날' : '주기로 한 날') + '</label>' + dueCtl('b-due', plusDays(t0, 30)) + '</div>' +
+          '<details class="memo"><summary>내용·메모 (선택)</summary><input class="in" id="b-title" maxlength="60" placeholder="예: 11월 납품대금" style="margin-top:8px"></details>' +
+          '<button class="btn pri" data-act="billadd" style="width:100%;min-height:50px;margin-top:14px;font-size:15px">저장</button></div>';
+      }
+      if (S.partners.length) {
+        h += '<div class="card"><h2>거래처 ' + S.partners.length + '곳</h2><p class="sub">이름·구분만 저장합니다. 연락처·주소 등 개인정보는 입력하지 마세요.</p><div class="list">' + S.partners.map(function (p) {
+          var rest = bills.filter(function (b) { return b.partner_id === p.id; }).reduce(function (a, b) { var x = O.billState(b, t0); return a + (b.direction === 'receivable' ? x.rest : -x.rest); }, 0);
+          return '<div class="li tap" role="button" tabindex="0" data-act="partedit" data-id="' + p.id + '" style="' + (p.archived ? 'opacity:.55' : '') + '"><div>' + esc(p.name) + (p.archived ? ' <span class="muted">(숨김)</span>' : '') + '</div><div class="a num ' + (rest < 0 ? 'neg' : '') + '">' + (rest ? (rest > 0 ? '받을 ' : '줄 ') + won(Math.abs(rest)) : '-') + '</div><div class="d">' + ({ customer: '고객', vendor: '공급처', both: '고객·공급처' })[p.kind] + '</div><div class="chev" aria-hidden="true">›</div></div>';
+        }).join('') + '</div></div>';
+      }
+      draw(h + '<p class="note">미수금·미지급금은 받을 돈·줄 돈을 잊지 않기 위한 메모 기능이며, 입력한 매출·비용 기록(손익)에는 자동 반영되지 않습니다. 실제 입금·출금 내역은 「입력」에서 따로 기록해 주세요. 세금계산서·거래명세서 발행 기능은 아닙니다.</p>');
+    }).catch(fail);
+  }
+
+  /* ---------- 월 목표 ---------- */
+  var GOALS = [['revenue', '매출 목표', '이번 달 매출', '이 이상 달성하기'], ['profit', '영업이익 목표', '이번 달 영업이익', '이 이상 달성하기'], ['cost_cap', '지출 한도', '이번 달 원가+운영비', '이 이하로 쓰기']];
+  function goalActual(t, m) { return m === 'revenue' ? t.R : m === 'profit' ? t.OP : t.C + t.F + t.V; }
+  function viewGoal() {
+    draw(head() + monthBar() + '<div class="skel">불러오는 중…</div>');
+    Promise.all([loadGoals(), loadSummary()]).then(function (rs) {
+      S.goals = rs[0]; var t = pnl(rs[1], S.month), cur = S.goals.filter(function (g) { return g.period === S.month; }), prevM = addM(S.month, -1), pv = S.goals.filter(function (g) { return g.period === prevM; });
+      var h = head() + monthBar();
+      GOALS.forEach(function (g) {
+        var row = cur.filter(function (x) { return x.metric === g[0]; })[0], act = goalActual(t, g[0]), gp = row ? O.goalProgress(g[0], act, row.target) : null;
+        h += '<div class="card"><h2>' + g[1] + '</h2>' + (gp ? '<p class="sub">' + g[2] + ' ' + won(act) + ' / 목표 ' + won(row.target) + ' (' + Math.round(gp.pct) + '%)</p><div class="bep" role="img" aria-label="' + g[1] + ' ' + Math.round(gp.pct) + '%"><i class="' + (gp.ok || g[0] !== 'cost_cap' ? '' : 'lo') + '" style="width:' + Math.min(100, Math.max(0, gp.pct)) + '%"></i></div><p class="sub ' + ((g[0] === 'cost_cap' ? !gp.ok : false) ? 'neg' : '') + '" style="margin-top:6px">' + (g[0] === 'cost_cap' ? (gp.ok ? '한도까지 ' + won(gp.left) + ' 남았어요' : '한도를 ' + won(-gp.left) + ' 넘었어요') : (gp.ok ? '목표를 달성했어요 🎉' : '목표까지 ' + won(gp.left) + ' 남았어요')) + '</p>' : '<p class="sub">아직 목표가 없습니다. 아래에 금액을 입력하세요. (' + g[3] + ')</p>');
+        if (canE('goal')) h += '<div class="row" style="margin-top:10px;gap:8px"><input class="in num grow" id="g-' + g[0] + '" data-fmt="1" inputmode="numeric" placeholder="목표 금액(원)" value="' + (row ? Math.round(row.target).toLocaleString('ko-KR') : '') + '" aria-label="' + g[1] + '"><button class="btn pri" data-act="goalsave" data-m="' + g[0] + '" style="min-height:46px">저장</button>' + (row ? '<button class="btn" data-act="goaldel" data-m="' + g[0] + '" style="min-height:46px">삭제</button>' : '') + '</div>';
+        h += '</div>';
+      });
+      if (!cur.length && pv.length && canE('goal')) h += '<div class="card tint"><h2>지난달 목표 가져오기</h2><p class="sub">' + pv.map(function (g) { return GOALS.filter(function (x) { return x[0] === g.metric; })[0][1] + ' ' + kfmt(+g.target); }).join(' · ') + '</p><button class="btn" data-act="goalcopy">같은 금액으로 설정</button></div>';
+      if (!canE('goal')) h += roBanner();
+      draw(h + '<p class="note">목표 대비 현황은 입력한 매출·비용 기록으로 계산합니다. 대시보드에도 이번 달 목표가 표시됩니다.</p>');
+    }).catch(fail);
+  }
+  function goalCards(t, goals, month) {
+    var cur = goals.filter(function (g) { return g.period === month; }); if (!cur.length) return '';
+    return '<div class="card"><h2>이번 달 목표</h2>' + GOALS.map(function (g) {
+      var row = cur.filter(function (x) { return x.metric === g[0]; })[0]; if (!row) return '';
+      var act = goalActual(t, g[0]), gp = O.goalProgress(g[0], act, row.target);
+      return '<div style="margin-top:10px"><div class="row spread"><span>' + g[1] + '</span><span class="num ' + (g[0] === 'cost_cap' && !gp.ok ? 'neg' : '') + '">' + Math.round(gp.pct) + '%</span></div><div class="bep" style="margin:6px 0 2px"><i class="' + (g[0] === 'cost_cap' && !gp.ok ? 'lo' : '') + '" style="width:' + Math.min(100, Math.max(0, gp.pct)) + '%"></i></div><div class="sub">' + kfmt(act) + ' / ' + kfmt(+row.target) + '</div></div>';
+    }).join('') + '<button class="btn" data-act="tab" data-v="goal" style="margin-top:12px">목표 수정</button></div>';
+  }
+
   /* ================= 멤버 공유 · 권한 (마스터 = 사업장을 만든 사람) ================= */
-  var MODS = [['report', '대시보드·리포트'], ['entry', '매출·비용 입력'], ['inv', '재고'], ['fix', '고정비'], ['asset', '자산·감가상각'], ['tax', '세금 계산'], ['cats', '항목 관리']];
+  var MODS = [['report', '대시보드·리포트'], ['entry', '매출·비용 입력'], ['inv', '재고'], ['fix', '고정비'], ['asset', '자산·감가상각'], ['tax', '세금 계산'], ['ar', '거래처·미수/미지급'], ['goal', '월 목표'], ['cats', '항목 관리']];
   var LV_KO = { none: '없음', view: '보기', edit: '편집' };
-  var PRESETS = { all: ['전체 편집', { report: 'edit', entry: 'edit', inv: 'edit', fix: 'edit', asset: 'edit', tax: 'edit', cats: 'edit' }], work: ['입력 담당', { entry: 'edit', inv: 'edit' }], read: ['보기 전용', { report: 'view', entry: 'view', inv: 'view', fix: 'view', asset: 'view' }] };
+  var PRESETS = { all: ['전체 편집', { report: 'edit', entry: 'edit', inv: 'edit', fix: 'edit', asset: 'edit', tax: 'edit', ar: 'edit', goal: 'edit', cats: 'edit' }], work: ['입력 담당', { entry: 'edit', inv: 'edit' }], read: ['보기 전용', { report: 'view', entry: 'view', inv: 'view', fix: 'view', asset: 'view', ar: 'view', goal: 'view' }] };
   function isMaster() { var p = curP(); return !p || p.user_id === S.uid; }
   function lvl(mod) { if (isMaster()) return 2; var m = (S.mine || {})[S.pid], v = m && m.perms && m.perms[mod]; return v === 'edit' ? 2 : v === 'view' ? 1 : 0; }
   function canV(mod) { return lvl(mod) >= 1; }
@@ -687,6 +770,8 @@
     if (S.tab === 'fix') return viewFix();
     if (S.tab === 'asset') return viewAsset();
     if (S.tab === 'tax') return viewTax();
+    if (S.tab === 'ar') return viewAr();
+    if (S.tab === 'goal') return viewGoal();
     if (S.tab === 'inv') return viewInv();
     if (S.tab === 'rep') return viewRep();
     if (S.tab === 'cats') return viewCats();
@@ -748,6 +833,77 @@
       guard(function () {
         return S.sb.from('biz_entries').insert(due.map(function (x) { return { user_id: S.own(), profile_id: S.pid, category_id: x.fix.category_id, entry_date: x.date, amount: x.amount, memo: O.fixMarker(x.fix) }; })).then(function (r) { if (r.error) throw r.error; toast(due.length + '건을 기록했습니다'); viewFix(); });
       });
+    },
+    arf: function (b) { S.arF = b.dataset.v; viewAr(); },
+    ardone: function () { S.arDone = !S.arDone; viewAr(); },
+    ardir: function (b) { S.arDir = b.dataset.v; S.arPartner = ''; var nm = ($('b-pn') || {}).value; viewAr(); },
+    arpart: function (b) { S.arPartner = S.arPartner === b.dataset.v ? '' : b.dataset.v; document.querySelectorAll('[data-act=arpart]').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.v === S.arPartner)); }); var pn = $('b-pn'); if (pn && S.arPartner) pn.value = ''; },
+    duechip: function (b) {
+      var w = b.closest('.dctl'), inp = w.querySelector('input.dt');
+      w.querySelectorAll('[data-act=duechip]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      if (b.dataset.d === 'x') { inp.hidden = false; try { inp.focus(); } catch (e) {} } else { inp.hidden = true; inp.value = plusDays(today(), +b.dataset.d); }
+    },
+    billadd: function () {
+      var amt = O.num($('b-amt').value), dEl = $('dt-b-due'), due = dEl && dEl.value, name = (($('b-pn') || {}).value || '').trim(), dir = S.arDir, t0 = today();
+      if (!(amt > 0) || String(Math.round(amt)).length > 12) { toast('금액을 입력해 주세요', true); $('b-amt').focus(); return; }
+      if (!due || due < t0) { toast('기한은 오늘 이후로 정해 주세요', true); return; }
+      var title = (($('b-title') || {}).value || '').trim();
+      guard(function () {
+        var pid = name ? null : (S.arPartner || null), step = Promise.resolve(pid);
+        if (name) {
+          var ex = (S.partners || []).filter(function (p) { return p.name.toLowerCase() === name.toLowerCase(); })[0], want = dir === 'receivable' ? 'customer' : 'vendor';
+          if (ex) step = Promise.resolve(ex.kind !== want && ex.kind !== 'both' ? S.sb.from('biz_partners').update({ kind: 'both', archived: false }).eq('id', ex.id) : (ex.archived ? S.sb.from('biz_partners').update({ archived: false }).eq('id', ex.id) : null)).then(function (r) { if (r && r.error) throw r.error; return ex.id; });
+          else step = S.sb.from('biz_partners').insert({ user_id: S.own(), profile_id: S.pid, name: name, kind: want }).select('id').then(function (r) { if (r.error) throw r.error; return r.data && r.data[0] && r.data[0].id; });
+        }
+        return step.then(function (id) {
+          return S.sb.from('biz_bills').insert({ user_id: S.own(), profile_id: S.pid, partner_id: id || null, direction: dir, title: title || ((name || (id && partnerName(id))) ? (name || partnerName(id)) + ' ' + DIR_KO[dir][0] : DIR_KO[dir][0]), amount: Math.round(amt), issue_date: t0, due_date: due });
+        }).then(function (r) { if (r.error) throw r.error; S.arPartner = ''; toast('기록했습니다'); viewAr(); });
+      });
+    },
+    billopen: function (b) {
+      var x = (S.bills || []).filter(function (y) { return y.id === b.dataset.id; })[0]; if (!x) return; var st = O.billState(x, today()), dk = DIR_KO[x.direction], pn = partnerName(x.partner_id);
+      var ed = canE('ar');
+      sheet('<h2>' + esc(x.title) + '</h2><p>' + dk[0] + (pn ? ' · ' + esc(pn) : '') + ' · 전체 ' + won(x.amount) + ' · ' + dk[2] + ' 금액 ' + won(x.paid_amount) + '<br>기한 ' + x.due_date.replace(/-/g, '.') + '</p>' +
+        (ed && st.rest > 0 ? '<div class="fld"><label>이번에 ' + dk[2] + ' 금액 (원)</label><input class="in big num" data-f="pay" data-fmt="1" inputmode="numeric" value="' + Math.round(st.rest).toLocaleString('ko-KR') + '"></div><p class="sub">남은 금액이 기본으로 들어 있어요. 일부만 받았다면 금액을 바꿔 주세요.</p>' : '<p class="sub">' + (st.rest > 0 ? '보기 전용 권한입니다.' : '모두 ' + dk[1] + '했습니다.') + '</p>') +
+        (ed ? '<div class="row spread" style="margin-top:12px"><button class="btn dng" data-m="del">삭제</button><span class="grow"></span><button class="btn" data-m="edit">수정</button>' + (st.rest > 0 ? '<button class="btn pri" data-m="pay">' + dk[1] + ' 기록</button>' : '<button class="btn" data-m="reopen">완료 취소</button>') + '</div><div class="row" style="margin-top:4px"><button class="btn" data-m="cancel">닫기</button></div>' : '<div class="row"><button class="btn" data-m="cancel">닫기</button></div>'),
+        function (v) { if (v._m !== 'pay') return true; var a = O.num(v.pay); if (!(a > 0)) { toast('금액을 입력해 주세요', true); return false; } if (a > st.rest + 0.5) { toast('남은 금액(' + won(st.rest) + ')보다 큽니다', true); return false; } return true; }
+      ).then(function (v) {
+        if (!v) return;
+        var upd = function (patch, msg) { guard(function () { return S.sb.from('biz_bills').update(patch).eq('id', x.id).then(function (r) { if (r.error) throw r.error; toast(msg); viewAr(); }); }); };
+        if (v._m === 'pay') return upd({ paid_amount: Math.min(+x.amount, Math.round((+x.paid_amount || 0) + O.num(v.pay))), last_paid_date: today() }, dk[1] + '을 기록했습니다');
+        if (v._m === 'reopen') return upd({ paid_amount: 0, last_paid_date: null }, '완료를 취소했습니다');
+        if (v._m === 'del') return confirmDelete('「' + x.title + '」 기록').then(function (ok) { if (ok) guard(function () { return S.sb.from('biz_bills').delete().eq('id', x.id).then(function (r) { if (r.error) throw r.error; toast('삭제했습니다'); viewAr(); }); }); });
+        if (v._m === 'edit') {
+          var opts = '<option value="">(거래처 없음)</option>' + (S.partners || []).map(function (p) { return '<option value="' + p.id + '"' + (p.id === x.partner_id ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('');
+          sheet('<h2>수정</h2><div class="fld"><label>내용</label><input class="in" data-f="title" maxlength="60" value="' + esc(x.title) + '"></div><div class="fld"><label>거래처</label><select class="sel" data-f="pid">' + opts + '</select></div><div class="fld"><label>전체 금액 (원)</label><input class="in big num" data-f="amt" data-fmt="1" inputmode="numeric" value="' + Math.round(x.amount).toLocaleString('ko-KR') + '"></div><div class="fld"><label>기한</label><input class="in dt" type="date" data-f="due" value="' + x.due_date + '"></div><div class="row"><button class="btn" data-m="cancel">취소</button><button class="btn pri" data-m="ok">저장</button></div>',
+            function (y) { var a = O.num(y.amt); if (!y.title.trim()) { toast('내용을 입력해 주세요', true); return false; } if (!(a > 0) || String(Math.round(a)).length > 12) { toast('금액을 확인해 주세요', true); return false; } if (a < +x.paid_amount) { toast('이미 ' + dk[2] + ' 금액(' + won(x.paid_amount) + ')보다 작게 할 수 없습니다', true); return false; } if (!y.due || y.due < x.issue_date) { toast('기한을 확인해 주세요', true); return false; } return true; }
+          ).then(function (y) { if (y) upd({ title: y.title.trim(), partner_id: y.pid || null, amount: Math.round(O.num(y.amt)), due_date: y.due }, '수정했습니다'); });
+        }
+      });
+    },
+    partedit: function (b) {
+      var p = (S.partners || []).filter(function (y) { return y.id === b.dataset.id; })[0]; if (!p) return; var ed = canE('ar');
+      sheet('<h2>' + esc(p.name) + '</h2>' + (ed ? '<div class="fld"><label>이름</label><input class="in" data-f="name" maxlength="40" value="' + esc(p.name) + '"></div><div class="fld"><label>구분</label><select class="sel" data-f="kind">' + [['customer', '고객'], ['vendor', '공급처'], ['both', '고객·공급처']].map(function (k) { return '<option value="' + k[0] + '"' + (p.kind === k[0] ? ' selected' : '') + '>' + k[1] + '</option>'; }).join('') + '</select></div><label class="chk"><input type="checkbox" data-f="hide"' + (p.archived ? ' checked' : '') + '> 목록에서 숨기기</label><div class="row spread"><button class="btn dng" data-m="del">삭제</button><span class="grow"></span><button class="btn" data-m="cancel">취소</button><button class="btn pri" data-m="ok">저장</button></div>' : '<div class="row"><button class="btn" data-m="cancel">닫기</button></div>'),
+        function (v) { if (!v.name.trim()) { toast('이름을 입력해 주세요', true); return false; } return true; }
+      ).then(function (v) {
+        if (!v) return;
+        if (v._m === 'del') return confirmDelete('거래처 「' + p.name + '」', '이 거래처의 미수/미지급 기록은 남고, 거래처 표시만 사라집니다.').then(function (ok) { if (ok) guard(function () { return S.sb.from('biz_partners').delete().eq('id', p.id).then(function (r) { if (r.error) throw r.error; toast('삭제했습니다'); viewAr(); }); }); });
+        var nm = v.name.trim(); if ((S.partners || []).some(function (q) { return q.id !== p.id && q.name.toLowerCase() === nm.toLowerCase(); })) return toast('같은 이름의 거래처가 있습니다', true);
+        guard(function () { return S.sb.from('biz_partners').update({ name: nm, kind: v.kind, archived: !!v.hide }).eq('id', p.id).then(function (r) { if (r.error) throw r.error; toast('수정했습니다'); viewAr(); }); });
+      });
+    },
+    goalsave: function (b) {
+      var m = b.dataset.m, a = O.num($('g-' + m).value); if (!(a > 0) || String(Math.round(a)).length > 12) { toast('목표 금액을 입력해 주세요', true); $('g-' + m).focus(); return; }
+      var row = (S.goals || []).filter(function (g) { return g.period === S.month && g.metric === m; })[0];
+      guard(function () { var q = row ? S.sb.from('biz_goals').update({ target: Math.round(a) }).eq('id', row.id) : S.sb.from('biz_goals').insert({ user_id: S.own(), profile_id: S.pid, period: S.month, metric: m, target: Math.round(a) }); return q.then(function (r) { if (r.error) throw r.error; toast('목표를 저장했습니다'); viewGoal(); }); });
+    },
+    goaldel: function (b) {
+      var row = (S.goals || []).filter(function (g) { return g.period === S.month && g.metric === b.dataset.m; })[0]; if (!row) return;
+      confirmDelete('이 달 목표').then(function (ok) { if (ok) guard(function () { return S.sb.from('biz_goals').delete().eq('id', row.id).then(function (r) { if (r.error) throw r.error; toast('삭제했습니다'); viewGoal(); }); }); });
+    },
+    goalcopy: function () {
+      var pm = addM(S.month, -1), src = (S.goals || []).filter(function (g) { return g.period === pm; });
+      guard(function () { return S.sb.from('biz_goals').insert(src.map(function (g) { return { user_id: S.own(), profile_id: S.pid, period: S.month, metric: g.metric, target: g.target }; })).then(function (r) { if (r.error) throw r.error; toast('지난달 목표를 가져왔습니다'); viewGoal(); }); });
     },
     fixcat: function (b) { S.fixCat = b.dataset.v; document.querySelectorAll('[data-act=fixcat]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); },
     fixday: function (b) { S.fixDay = +b.dataset.v; document.querySelectorAll('[data-act=fixday]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); },
