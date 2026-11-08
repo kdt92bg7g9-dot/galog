@@ -91,7 +91,7 @@
       if (r[4].error && !isMissing(r[4].error)) throw r[4].error;
       S.com.miss = !!(r[4].error); S.com.cm = (r[4].data) || null;
       S.sessions = r[0].data || []; S.sets = r[1].data || []; S.custom = r[2].data || []; S.plan = r[3].data || null; S.missing = false;
-    }).then(function () { return Promise.all([X('WK_FLOW') && WK_FLOW.load(), X('WK_BODY') && WK_BODY.load()]).then(function () { return X('WK_MEAL') && WK_MEAL.load(); }).catch(function () {}); });
+    }).then(function () { return Promise.all([X('WK_FLOW') && WK_FLOW.load(), X('WK_BODY') && WK_BODY.load()]).then(function () { return Promise.all([X('WK_MEAL') && WK_MEAL.load(), X('WK_PARTY') && WK_PARTY.load()]); }).catch(function () {}); });
   }
   function setsOf(sid) { return S.sets.filter(function (x) { return x.session_id === sid; }); }
   function sessVol(sid) { return setsOf(sid).reduce(function (a, x) { return a + x.reps * x.weight_kg; }, 0); }
@@ -169,6 +169,7 @@
     else if (S.tab === 'rep') body = viewRep();
     else if (S.tab === 'com') body = viewCom();
     else if (S.tab === 'diet' && X('WK_MEAL')) body = WK_MEAL.view();
+    else if (S.tab === 'party' && X('WK_PARTY')) body = WK_PARTY.view();
     else body = viewSet();
     draw(head() + body);
   }
@@ -188,6 +189,7 @@
     var lb = lastByPart(), ks = Object.keys(lb).sort(function (a, b) { return new Date(lb[a]) - new Date(lb[b]); });
     if (ks.length) h += '<div class="card"><h2>부위별 마지막 운동</h2><p class="sub">쉰 지 오래된 부위부터 보여 드려요.</p><div class="list">' + ks.map(function (p) { var n = dayDiff(lb[p], now); return '<div class="li"><b>' + esc(p) + '</b><span class="num ' + (n >= 7 ? 'neg' : '') + '">' + (n === 0 ? '오늘' : n + '일 전') + '</span></div>'; }).join('') + '</div></div>';
     if (X('WK_BODY')) h += WK_BODY.dash();
+    if (X('WK_PARTY')) h += WK_PARTY.dashCard();
     if (X('WK_MEAL')) h += WK_MEAL.dashCard();
     if (d.length) h += '<div class="card"><h2>최근 기록</h2><div class="list">' + d.slice(0, 5).map(sessRow).join('') + '</div></div>';
     return h + foot();

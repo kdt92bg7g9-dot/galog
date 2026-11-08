@@ -193,6 +193,9 @@
 /datasmith-workout/meals.js
   Cache-Control: public, max-age=31536000, immutable
 
+/datasmith-workout/party.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /datasmith.css
   Cache-Control: public, max-age=31536000, immutable
 

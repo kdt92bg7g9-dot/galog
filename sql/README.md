@@ -134,3 +134,11 @@ psql로 실행할 때는 이 파일들을 쓰지 말고 000-master-all-in-one.sq
 ## 1028 통합 함께 쓰기 3단계(Business) (선택)
 - 필요: 1015(또는 BUNDLE-A) → 1025 → 1027 실행 후. 내 계정에서 Business 공유 on/off와 메뉴별 권한(없음/보기/편집)을 설정하면 상대가 내 모든 사업장의 멤버로 자동 반영(새 사업장 포함). 기존 멤버·권한은 그대로 유지·복사. 롤백: 1028-account-links-business-rollback.sql
 - https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1028-account-links-business.sql
+
+## 1029 연결 요청 가입 확인 (선택)
+- 필요: 1025 후. 요청 시 가입된 계정인지 확인하고, 미가입이면 요청이 만들어지지 않음(실패 시도도 하루 30회 한도 포함). 롤백: 1029-account-link-verify-rollback.sql
+- https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1029-account-link-verify.sql
+
+## 1030 Workout 함께 운동(파티) (선택)
+- 필요: 1017 · 1025 · 1027 후. 새 표 3개(파티·참여자·응원), 함수로만 접근. 서로 Workout 공유를 켠 연결 사용자끼리만. 롤백: 1030-workout-party-rollback.sql(파티 기록 삭제)
+- https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1030-workout-party.sql
