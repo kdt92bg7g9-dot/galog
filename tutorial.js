@@ -85,9 +85,9 @@
       '<div class="bar"><div class="dots">' + dots + '</div>' +
       (last ? '' : '<button type="button" class="skip" data-a="skip">건너뛰기</button>') +
       (st.i > 0 ? '<button type="button" data-a="prev">이전</button>' : '') +
-      '<button type="button" class="pri" data-a="next">' + (last ? '시작하기' : '다음') + '</button></div>';
+      (last ? '<button type="button" data-a="consult">컨설팅 문의</button>' : '') + '<button type="button" class="pri" data-a="next">' + (last ? '시작하기' : '다음') + '</button></div>';
     st.card.querySelector('h3').textContent = x.t;
-    st.card.querySelector('p').textContent = x.d;
+    st.card.querySelector('p').textContent = x.d + (last ? ' 사용법이 어렵거나 이해가 안 되면 전문 컨설턴트가 1:1로 도와드리는 컨설팅 서비스가 있어요.' : '');
     place();
     var nb = st.card.querySelector('[data-a=next]'); if (nb) nb.focus({ preventScroll: true });
   }
@@ -131,7 +131,7 @@
     root.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('button[data-a]'); if (!b) return;
       var a = b.getAttribute('data-a');
-      if (a === 'skip') confirmSkip(); else if (a === 'yes') end('skip'); else if (a === 'stay') { st.confirm = false; render(); } else if (a === 'prev') go(-1); else go(1);
+      if (a === 'consult') location.href = '/consulting.html'; else if (a === 'skip') confirmSkip(); else if (a === 'yes') end('skip'); else if (a === 'stay') { st.confirm = false; render(); } else if (a === 'prev') go(-1); else go(1);
     });
     render();
   }

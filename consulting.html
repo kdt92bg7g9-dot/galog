@@ -12,62 +12,126 @@
 <script src="/datasmith-theme.js?v=b9d59175d1"></script>
 <script src="/global-nav.js" defer></script>
 <style>
-:root{--bg:#0A0A0B;--surf:#121214;--ink:#F4F3EF;--mid:#9A9994;--hair:rgba(244,243,239,.14);--hair2:rgba(244,243,239,.28);--gold:#E3C98F;--goldink:#1A1408}
-:root[data-ds-theme=light]{--bg:#F4F3EF;--surf:#FFFFFF;--ink:#1A1A1D;--mid:#6B6B6E;--hair:rgba(10,10,11,.12);--hair2:rgba(10,10,11,.28);--gold:#8A5F10;--goldink:#FFFFFF}
-@media (prefers-color-scheme:light){:root:not([data-ds-theme]){--bg:#F4F3EF;--surf:#FFFFFF;--ink:#1A1A1D;--mid:#6B6B6E;--hair:rgba(10,10,11,.12);--hair2:rgba(10,10,11,.28);--gold:#8A5F10;--goldink:#FFFFFF}}
+:root{--bg:#0A0A0B;--surf:#121214;--surf2:#18181B;--ink:#F4F3EF;--mid:#9A9994;--hair:rgba(244,243,239,.14);--hair2:rgba(244,243,239,.28);--gold:#E3C98F;--goldink:#1A1408;--glow:rgba(227,201,143,.16)}
+:root[data-ds-theme=light]{--bg:#F4F3EF;--surf:#FFFFFF;--surf2:#FAF8F3;--ink:#1A1A1D;--mid:#6B6B6E;--hair:rgba(10,10,11,.12);--hair2:rgba(10,10,11,.28);--gold:#8A5F10;--goldink:#FFFFFF;--glow:rgba(138,95,16,.12)}
+@media (prefers-color-scheme:light){:root:not([data-ds-theme]){--bg:#F4F3EF;--surf:#FFFFFF;--surf2:#FAF8F3;--ink:#1A1A1D;--mid:#6B6B6E;--hair:rgba(10,10,11,.12);--hair2:rgba(10,10,11,.28);--gold:#8A5F10;--goldink:#FFFFFF;--glow:rgba(138,95,16,.12)}}
 *{margin:0;padding:0;box-sizing:border-box}
-body{background:var(--bg);color:var(--ink);font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased;padding-bottom:90px}
-.wrap{max-width:640px;margin:0 auto;padding:28px 16px}
-.kicker{font-size:11px;letter-spacing:.3em;color:var(--mid);font-weight:600}
-h1{font-size:26px;line-height:1.35;margin:10px 0 10px;letter-spacing:-.01em}
-.lead{font-size:14px;color:var(--mid);line-height:1.8}
-.card{background:var(--surf);border:1px solid var(--hair);border-radius:16px;padding:20px;margin-top:14px}
-.card h2{font-size:15px;margin-bottom:6px}
+body{background:var(--bg);color:var(--ink);font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased;padding-bottom:110px;word-break:keep-all}
+.wrap{max-width:680px;margin:0 auto;padding:20px 16px}
+.hero{position:relative;overflow:hidden;border:1px solid var(--hair);border-radius:24px;padding:34px 24px 26px;background:radial-gradient(120% 90% at 100% 0%,var(--glow),transparent 60%),linear-gradient(180deg,var(--surf2),var(--surf))}
+.hero:after{content:"";position:absolute;right:-60px;bottom:-60px;width:190px;height:190px;border-radius:50%;border:1px solid var(--hair);box-shadow:0 0 0 28px color-mix(in srgb,var(--gold) 5%,transparent),0 0 0 56px color-mix(in srgb,var(--gold) 3%,transparent);pointer-events:none}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.28em;color:var(--gold);font-weight:700}
+.kicker:before{content:"";width:22px;height:1px;background:var(--gold)}
+h1{font-size:28px;line-height:1.35;margin:14px 0 12px;letter-spacing:-.02em;position:relative}
+h1 em{font-style:normal;color:var(--gold)}
+.lead{font-size:14px;color:var(--mid);line-height:1.85;position:relative}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;position:relative}
+.bdg{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--hair2);border-radius:999px;font-size:12px;font-weight:600;background:color-mix(in srgb,var(--bg) 60%,transparent)}
+.h3{font-size:12px;letter-spacing:.2em;color:var(--mid);font-weight:700;margin:30px 2px 10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.off{border:1px solid var(--hair);border-radius:18px;padding:20px 18px;background:var(--surf);transition:transform .2s,border-color .2s}
+.off:hover{transform:translateY(-2px);border-color:var(--gold)}
+.ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:color-mix(in srgb,var(--gold) 14%,transparent);border:1px solid color-mix(in srgb,var(--gold) 40%,transparent)}
+.off h2{font-size:16px;margin:12px 0 6px;letter-spacing:-.01em}
+.off p{font-size:13px;color:var(--mid);line-height:1.75}
+.off ul{list-style:none;margin-top:10px;font-size:12.5px;line-height:1.7}
+.off li{padding-left:16px;position:relative;color:var(--ink)}
+.off li:before{content:"✓";position:absolute;left:0;color:var(--gold);font-weight:700}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;counter-reset:s}
+.st{position:relative;border:1px solid var(--hair);border-radius:14px;padding:14px 10px 12px;background:var(--surf);text-align:center}
+.st:before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:26px;height:26px;margin:0 auto 8px;border-radius:50%;background:var(--gold);color:var(--goldink);font-size:12px;font-weight:800}
+.st b{display:block;font-size:13px}.st span{display:block;font-size:11.5px;color:var(--mid);line-height:1.55;margin-top:3px}
+.note{margin-top:12px;padding:14px 16px;border-radius:14px;border:1px dashed var(--hair2);font-size:13px;line-height:1.8;color:var(--mid)}
+.note b{color:var(--ink)}
+.card{background:var(--surf);border:1px solid var(--hair);border-radius:20px;padding:22px 18px;margin-top:12px;box-shadow:0 10px 40px -24px rgba(0,0,0,.5)}
+.fh{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.fh i{flex:0 0 auto;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--gold);color:var(--goldink);font-style:normal;font-size:12px;font-weight:800}
+.fh h2{font-size:15px}
 .sub{font-size:12.5px;color:var(--mid);line-height:1.7}
-.pts{margin:10px 0 0 18px;font-size:13.5px;line-height:1.8}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.chips label{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--hair2);border-radius:12px;cursor:pointer;font-size:14px}
-.chips input{width:18px;height:18px;accent-color:var(--gold)}
+.sep{height:1px;background:var(--hair);margin:20px 0 4px}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
+.chips label{position:relative;display:flex;align-items:center;gap:10px;min-height:52px;padding:0 12px;border:1px solid var(--hair2);border-radius:14px;cursor:pointer;font-size:13.5px;font-weight:600;transition:border-color .15s,background .15s,transform .15s}
+.chips label:hover{border-color:var(--gold)}
+.chips label:active{transform:scale(.98)}
+.chips .em{flex:0 0 auto;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:16px;background:color-mix(in srgb,var(--gold) 12%,transparent)}
+.chips input{position:absolute;opacity:0;pointer-events:none}
+.chips .ck{margin-left:auto;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--hair2);display:grid;place-items:center;font-size:11px;color:transparent;transition:.15s}
 .chips label:has(input:checked){border-color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,transparent)}
+.chips label:has(input:checked) .ck{background:var(--gold);border-color:var(--gold);color:var(--goldink)}
+.chips label:has(input:focus-visible){outline:2px solid var(--gold);outline-offset:2px}
+.cnt{margin-top:8px;font-size:12px;color:var(--mid)}.cnt b{color:var(--gold)}
 .fld{margin-top:14px}
-.fld label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
-.in{width:100%;padding:12px 14px;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--hair2);border-radius:12px}
-textarea.in{min-height:160px;resize:vertical;line-height:1.6}
-.in:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:12px;border:1px solid var(--hair2);background:none;color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
-.btn.pri{background:var(--gold);color:var(--goldink);border-color:var(--gold);width:100%}
-.row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
-.msg{margin-top:12px;font-size:13px;color:var(--mid);line-height:1.7}.msg.err{color:#E5736B}
-.small{font-size:11.5px;color:var(--mid);line-height:1.8;margin-top:16px}
+.fld label{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:6px}
+.fld label small{font-weight:400;color:var(--mid);font-size:11.5px}
+.in{width:100%;padding:13px 14px;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--hair2);border-radius:12px;transition:border-color .15s}
+textarea.in{min-height:170px;resize:vertical;line-height:1.6}
+.in:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-color:var(--gold)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 20px;border-radius:12px;border:1px solid var(--hair2);background:none;color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none}
+.btn.pri{background:var(--gold);color:var(--goldink);border-color:var(--gold);width:100%;min-height:54px;font-size:15px;font-weight:700;box-shadow:0 10px 26px -12px var(--gold)}
+.row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}.row .btn:not(.pri){flex:1 1 150px}
+.msg{margin-top:12px;font-size:13px;color:var(--mid);line-height:1.7}.msg.err{color:#E5736B;font-weight:600}
+.agree{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:12px;line-height:1.7;color:var(--mid);cursor:pointer}.agree input{flex:0 0 auto;width:20px;height:20px;margin-top:2px;accent-color:var(--gold)}.agree b{color:var(--ink)}.btn[disabled]{opacity:.6;cursor:wait}
+.small{font-size:11.5px;color:var(--mid);line-height:1.85;margin-top:16px;padding:12px 14px;border-radius:12px;background:var(--surf2)}
+.faq details{border:1px solid var(--hair);border-radius:14px;background:var(--surf);margin-bottom:8px;overflow:hidden}
+.faq summary{list-style:none;cursor:pointer;padding:14px 16px;font-size:13.5px;font-weight:600;display:flex;justify-content:space-between;gap:10px;min-height:48px;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"+";font-size:18px;color:var(--gold);transition:transform .2s}
+.faq details[open] summary:after{transform:rotate(45deg)}
+.faq p{padding:0 16px 14px;font-size:13px;color:var(--mid);line-height:1.8}
 a{color:inherit}
+@media (max-width:560px){.two{grid-template-columns:1fr}.steps{grid-template-columns:repeat(2,1fr)}h1{font-size:24px}.hero{padding:28px 18px 22px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="kicker">CONSULTING</div>
-  <h1>도입부터 데이터 이전까지,<br>전문 컨설턴트가 함께합니다</h1>
-  <p class="lead">DATASMITH 서비스를 처음 도입하실 때의 <b>맞춤형 컨설팅</b>, 그리고 기존에 쓰시던 자료를 옮기는 <b>레거시 데이터 마이그레이션 컨설팅</b>을 안내해 드립니다. 관리팀으로 문의하시면 전문 컨설턴트를 연결해, 이후에도 더 손쉽게 활용하실 수 있도록 돕겠습니다.</p>
+  <section class="hero">
+    <div class="kicker">CONSULTING</div>
+    <h1>도입부터 데이터 이전까지,<br><em>전문 컨설턴트</em>가 함께합니다</h1>
+    <p class="lead">DATASMITH 서비스를 처음 도입할 때의 <b>맞춤형 컨설팅</b>, 기존에 쓰던 자료를 옮기는 <b>레거시 데이터 마이그레이션 컨설팅</b>을 안내해 드립니다. 관리팀으로 문의하시면 전문 컨설턴트를 연결해, 이후에도 더 손쉽게 활용하실 수 있도록 돕겠습니다.</p>
+    <div class="badges"><span class="bdg">👤 전문 인력 1:1 진행</span><span class="bdg">💬 문의만으로 비용 없음</span><span class="bdg">🧩 모든 서비스 대상</span></div>
+  </section>
 
-  <div class="card">
-    <h2>진행 방식</h2>
-    <ul class="pts">
-      <li>컨설팅은 <b>전문 인력이 1:1</b>로 진행합니다.</li>
-      <li>범위·일정·비용 등 상세 내용은 문의 접수 후 <b>소통 과정에서 안내</b>해 드립니다.</li>
-      <li>이 문의는 접수·상담 연결 목적이며, 문의만으로 비용이 발생하지 않습니다.</li>
-    </ul>
+  <div class="h3">어떤 도움을 받을 수 있나요</div>
+  <div class="two">
+    <div class="off"><div class="ic">🚀</div><h2>최초 도입 맞춤형 컨설팅</h2><p>내 상황에 맞게 처음 세팅하고 쓰는 법을 함께 잡아 드립니다.</p><ul><li>사용 목적에 맞는 시작 설정</li><li>핵심 기능 활용 방법 안내</li><li>우리 팀·가정에 맞는 운영 방식</li></ul></div>
+    <div class="off"><div class="ic">📦</div><h2>레거시 데이터 마이그레이션</h2><p>엑셀·수기·다른 앱의 기록을 옮겨 이어서 쓰도록 돕습니다.</p><ul><li>기존 자료 형태 확인</li><li>옮길 항목과 방법 정리</li><li>이전 후 활용 방법 안내</li></ul></div>
   </div>
 
+  <div class="h3">진행 순서</div>
+  <div class="steps">
+    <div class="st"><b>문의 접수</b><span>아래 양식을 작성해 메일로 보내기</span></div>
+    <div class="st"><b>상담 연결</b><span>전문 컨설턴트 배정</span></div>
+    <div class="st"><b>1:1 소통</b><span>범위·일정·비용 안내</span></div>
+    <div class="st"><b>컨설팅 진행</b><span>합의된 내용대로 진행</span></div>
+  </div>
+  <p class="note">컨설팅은 <b>전문 인력이 1:1 구조</b>로 진행하며, <b>상세 내용은 소통 과정에서 안내</b>해 드립니다. 이 문의는 접수·상담 연결 목적이며 문의만으로 비용이 발생하지 않습니다.</p>
+
+  <div class="h3">문의하기</div>
   <form id="cf" class="card" novalidate>
-    <h2>컨설팅 문의하기</h2>
-    <p class="sub">컨설팅을 받고 싶은 서비스를 모두 골라 주세요. (중복 선택 가능)</p>
+    <div class="fh"><i>1</i><h2>컨설팅 받을 서비스</h2></div>
+    <p class="sub">모두 골라 주세요. (중복 선택 가능)</p>
     <div class="chips" id="svc" role="group" aria-label="컨설팅 받을 서비스"></div>
-    <div class="fld"><label for="ttl">제목</label><input class="in" id="ttl" maxlength="80" placeholder="예: 기존 엑셀 자료 이전 컨설팅 문의" autocomplete="off"></div>
-    <div class="fld"><label for="bdy">문의 내용</label><textarea class="in" id="bdy" maxlength="1500" placeholder="현재 사용 중인 방식, 옮기고 싶은 자료, 희망 일정 등을 자유롭게 적어 주세요."></textarea></div>
-    <div class="row"><button type="submit" class="btn pri">문의 메일 작성하기</button></div>
+    <div class="cnt" id="cnt">선택한 서비스 <b>0</b>개</div>
+    <div class="sep"></div>
+    <div class="fh" style="margin-top:16px"><i>2</i><h2>문의 내용</h2></div>
+    <div class="fld"><label for="ttl">제목 <small id="tc">0 / 80</small></label><input class="in" id="ttl" maxlength="80" placeholder="예: 기존 엑셀 자료 이전 컨설팅 문의" autocomplete="off"></div>
+    <div class="fld"><label for="bdy">내용 <small id="bc">0 / 1500</small></label><textarea class="in" id="bdy" maxlength="1500" placeholder="현재 사용 중인 방식, 옮기고 싶은 자료, 희망 일정 등을 자유롭게 적어 주세요."></textarea></div>
+    <div class="fld"><label for="em">회신받을 이메일 <small>답변을 보내 드릴 주소</small></label><input class="in" id="em" type="email" maxlength="254" placeholder="example@email.com" autocomplete="email" inputmode="email"></div>
+    <label class="agree"><input type="checkbox" id="ag"><span>문의 답변을 위해 위 이메일과 작성한 내용을 <b>관리팀(admin@datasmith.co.kr)에 전달</b>하는 데 동의합니다. 답변·상담 목적으로만 사용하며 DATASMITH 서비스 데이터베이스에는 저장하지 않습니다.</span></label>
+    <div class="row"><button type="submit" class="btn pri" id="sb">✉️ 문의 보내기</button></div>
     <div class="msg" id="msg" role="status" aria-live="polite"></div>
-    <p class="small">「문의 메일 작성하기」를 누르면 사용 중인 메일 앱에 <b>admin@datasmith.co.kr</b> 수신 메일이 작성되며, 내용을 확인하신 뒤 직접 보내 주세요. DATASMITH 는 작성하신 문의 내용을 별도로 저장하지 않습니다. 개인정보나 민감한 자료는 메일 본문에 적지 말고 상담 과정에서 안내받은 방법으로 전달해 주세요. 메일 앱이 열리지 않으면 아래 「내용 복사」 후 관리팀 메일로 보내 주세요.</p>
-    <div class="row"><button type="button" class="btn" id="cp">내용 복사</button><a class="btn" href="mailto:admin@datasmith.co.kr">관리팀 메일 주소로 직접 문의</a></div>
+    <div class="row" id="fb" style="margin-top:6px;display:none"><button type="button" class="btn" id="cp">📋 내용 복사</button><a class="btn" id="ml" href="mailto:admin@datasmith.co.kr">메일 앱으로 보내기</a></div>
+    <p class="small">「문의 보내기」를 누르면 문의 내용이 관리팀 메일(admin@datasmith.co.kr)로 바로 전달되고, 입력하신 이메일로 답변드립니다. 개인정보나 민감한 자료(주민번호·계좌·비밀번호 등)는 적지 마시고 상담 과정에서 안내받은 방법으로 전달해 주세요. 전송이 안 되면 메일 앱으로 보내는 방법이 함께 표시됩니다.</p>
   </form>
+
+  <div class="h3">자주 묻는 질문</div>
+  <div class="faq">
+    <details><summary>문의하면 바로 비용이 드나요?</summary><p>아니요. 문의는 접수와 상담 연결을 위한 단계이며 문의만으로 비용이 발생하지 않습니다. 범위·일정·비용 등은 소통 과정에서 먼저 안내해 드립니다.</p></details>
+    <details><summary>어떤 자료를 옮길 수 있나요?</summary><p>쓰시던 엑셀·수기 기록 등 기존 자료의 형태에 따라 달라집니다. 문의 내용에 현재 방식을 적어 주시면 가능한 방법을 상담 과정에서 안내해 드립니다.</p></details>
+    <details><summary>여러 서비스를 한 번에 문의해도 되나요?</summary><p>네, 위 양식에서 서비스를 중복 선택할 수 있습니다.</p></details>
+    <details><summary>개인정보나 민감한 자료는 어떻게 전달하나요?</summary><p>메일 본문에는 적지 마시고, 상담 과정에서 안내받은 방법으로 전달해 주세요.</p></details>
+  </div>
 </div>
 <script>
 (function () {
@@ -75,26 +139,50 @@ a{color:inherit}
   var FALLBACK = ['DATASMITH Asset', 'DATASMITH Pet', 'DATASMITH CV', 'DATASMITH Business', 'DATASMITH Workout'];
   function names() { var a = window.DS_SERVICES; return a && a.length ? a.filter(function (x) { return x.key !== 'home'; }).map(function (x) { return x.name; }) : FALLBACK; }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function draw() { document.getElementById('svc').innerHTML = names().map(function (n, i) { return '<label><input type="checkbox" name="s" value="' + esc(n) + '"> ' + esc(n) + '</label>'; }).join(''); }
+  var EMO = { Asset: '💰', Pet: '🐾', CV: '📄', Business: '💼', Workout: '🏋️' };
+  function cnt() { var n = document.querySelectorAll('#svc input:checked').length; document.getElementById('cnt').innerHTML = '선택한 서비스 <b>' + n + '</b>개'; }
+  function draw() { document.getElementById('svc').innerHTML = names().map(function (n, i) { return '<label><input type="checkbox" name="s" value="' + esc(n) + '"><span class="em">' + (EMO[n.replace('DATASMITH ', '')] || '🧩') + '</span><span>' + esc(n.replace('DATASMITH ', '')) + '</span><span class="ck">✓</span></label>'; }).join(''); cnt(); }
   draw(); window.addEventListener('load', function () { setTimeout(function () { if (!document.querySelector('#svc input:checked')) draw(); }, 400); });
   var $ = function (id) { return document.getElementById(id); };
+  $('svc').addEventListener('change', cnt);
+  $('ttl').addEventListener('input', function () { $('tc').textContent = this.value.length + ' / 80'; });
+  $('bdy').addEventListener('input', function () { $('bc').textContent = this.value.length + ' / 1500'; });
+  var EM = /^[^\s@]+@[^\s@]+\.[^\s@]+$/, FN = 'https://rnyfvhttbqkuaixotloc.supabase.co/functions/v1/send-mail', last = null;
+  function say(t, err) { var m = $('msg'); m.className = 'msg' + (err ? ' err' : ''); m.textContent = t; }
   function collect() {
-    var s = [].slice.call(document.querySelectorAll('#svc input:checked')).map(function (i) { return i.value; }), t = $('ttl').value.trim(), b = $('bdy').value.trim(), m = $('msg');
-    m.className = 'msg';
-    if (!s.length) { m.className = 'msg err'; m.textContent = '컨설팅 받을 서비스를 1개 이상 선택해 주세요.'; return null; }
-    if (!t) { m.className = 'msg err'; m.textContent = '제목을 입력해 주세요.'; $('ttl').focus(); return null; }
-    if (!b) { m.className = 'msg err'; m.textContent = '문의 내용을 입력해 주세요.'; $('bdy').focus(); return null; }
-    return { subject: '[컨설팅 문의] ' + t, body: '■ 컨설팅 받을 서비스\n' + s.join(', ') + '\n\n■ 문의 내용\n' + b + '\n\n— DATASMITH 컨설팅 문의 화면에서 작성됨' };
+    var s = [].slice.call(document.querySelectorAll('#svc input:checked')).map(function (i) { return i.value; }), t = $('ttl').value.trim(), b = $('bdy').value.trim(), e = $('em').value.trim();
+    if (!s.length) { say('컨설팅 받을 서비스를 1개 이상 선택해 주세요.', 1); return null; }
+    if (!t) { say('제목을 입력해 주세요.', 1); $('ttl').focus(); return null; }
+    if (!b) { say('문의 내용을 입력해 주세요.', 1); $('bdy').focus(); return null; }
+    if (!EM.test(e)) { say('답변받을 이메일을 정확히 입력해 주세요.', 1); $('em').focus(); return null; }
+    if (!$('ag').checked) { say('전달 동의에 체크해 주세요.', 1); return null; }
+    return { services: s.join(', '), title: t, body: b, email: e };
+  }
+  function plain(d) { return '■ 컨설팅 받을 서비스\n' + d.services + '\n\n■ 회신 이메일\n' + d.email + '\n\n■ 문의 내용\n' + d.body + '\n\n— DATASMITH 컨설팅 문의 화면에서 작성됨'; }
+  function fallback(d) {
+    last = d; $('fb').style.display = 'flex';
+    $('ml').href = 'mailto:admin@datasmith.co.kr?subject=' + encodeURIComponent('[컨설팅 문의] ' + d.title) + '&body=' + encodeURIComponent(plain(d));
   }
   $('cf').addEventListener('submit', function (e) {
     e.preventDefault(); var d = collect(); if (!d) return;
-    location.href = 'mailto:admin@datasmith.co.kr?subject=' + encodeURIComponent(d.subject) + '&body=' + encodeURIComponent(d.body);
-    $('msg').textContent = '메일 앱이 열리면 내용을 확인하고 보내 주세요. 열리지 않으면 「내용 복사」를 이용해 주세요.';
+    var btn = $('sb'); btn.disabled = true; btn.textContent = '보내는 중…'; say('');
+    var ctl = new AbortController(), to = setTimeout(function () { ctl.abort(); }, 20000);
+    fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctl.signal, body: JSON.stringify({ kind: 'consult', item_title: d.title, services: d.services, message: d.body, requester_email: d.email }) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok && j.ok, status: r.status, j: j }; }); })
+      .then(function (x) {
+        clearTimeout(to);
+        if (x.ok) {
+          $('cf').innerHTML = '<div style="text-align:center;padding:26px 6px"><div style="font-size:44px">✅</div><h2 style="font-size:18px;margin:10px 0 6px">문의가 접수되었습니다</h2><p class="sub">관리팀이 확인한 뒤 <b>' + esc(d.email) + '</b> 로 답변드립니다.<br>전문 컨설턴트와 1:1로 소통하며 상세 내용을 안내해 드립니다.</p><div class="row" style="justify-content:center"><a class="btn" href="/">홈으로</a></div></div>';
+          window.scrollTo({ top: $('cf').offsetTop - 80, behavior: 'smooth' }); return;
+        }
+        btn.disabled = false; btn.textContent = '✉️ 문의 보내기'; fallback(d);
+        say(x.status === 429 ? '짧은 시간에 너무 많이 보내셨어요. 잠시 후 다시 시도하시거나 아래 방법으로 보내 주세요.' : (x.status === 400 && x.j && x.j.error ? x.j.error : '지금은 바로 보내지 못했어요. 아래 「메일 앱으로 보내기」 또는 「내용 복사」를 이용해 주세요.'), 1);
+      })
+      .catch(function () { clearTimeout(to); btn.disabled = false; btn.textContent = '✉️ 문의 보내기'; fallback(d); say('지금은 바로 보내지 못했어요. 아래 「메일 앱으로 보내기」 또는 「내용 복사」를 이용해 주세요.', 1); });
   });
   $('cp').addEventListener('click', function () {
-    var d = collect(); if (!d) return; var t = '받는 사람: admin@datasmith.co.kr\n제목: ' + d.subject + '\n\n' + d.body;
-    function ok() { $('msg').className = 'msg'; $('msg').textContent = '복사했습니다. 메일 앱에 붙여 넣어 admin@datasmith.co.kr 로 보내 주세요.'; }
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, function () { $('msg').textContent = '복사하지 못했습니다. 내용을 직접 선택해 복사해 주세요.'; }); else $('msg').textContent = '이 브라우저에서는 복사를 지원하지 않습니다. 내용을 직접 복사해 주세요.';
+    var d = last || collect(); if (!d) return; var t = '받는 사람: admin@datasmith.co.kr\n제목: [컨설팅 문의] ' + d.title + '\n\n' + plain(d);
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { say('복사했습니다. 메일 앱에 붙여 넣어 admin@datasmith.co.kr 로 보내 주세요.'); }, function () { say('복사하지 못했습니다. 내용을 직접 선택해 복사해 주세요.', 1); }); else say('이 브라우저에서는 복사를 지원하지 않습니다.', 1);
   });
 })();
 </script>

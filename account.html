@@ -124,7 +124,7 @@ footer{flex-wrap:wrap;justify-content:center}
   <div class="row"><button class="primary" id="btn-plans">플랜 변경</button><button id="btn-admin" style="display:none">코드 관리</button><button id="btn-admin2" style="display:none">회원 권한 관리</button><button id="btn-admin3" style="display:none">홈페이지 공지</button><button id="btn-admin4" style="display:none">홈페이지 조건 설정</button><button id="btn-admin5" style="display:none">Workout 관리</button></div>
   <div id="ms-plans" style="display:none;margin-top:14px">
     <div id="ms-cards"></div>
-    <div id="ms-svc-wrap" style="display:none"><p class="warn" style="margin-top:12px">이용할 서비스 선택</p><div id="ms-svcs"></div></div>
+    <div id="ms-svc-wrap" style="display:none"><p class="warn" style="margin-top:12px">7일 무료 이용 안내</p><div id="ms-svcs"></div></div>
     <div class="row"><button class="primary" id="btn-free-start" style="display:none">7일 무료로 시작</button></div>
   </div>
   <div id="ms-redeem" style="display:none;margin-top:14px"></div>
@@ -136,6 +136,9 @@ footer{flex-wrap:wrap;justify-content:center}
   <h2>튜토리얼</h2>
   <p class="sub">DATASMITH 사용법을 1분 안에 둘러보세요. 언제든 건너뛸 수 있습니다.</p>
   <div class="row"><button class="primary" id="btn-tour" type="button" onclick="location.href='/?tour=1'">튜토리얼 보기</button></div>
+  <p class="sub" style="margin-top:14px">서비스별 튜토리얼 (핵심 기능 안내)</p>
+  <div class="row" id="svc-tours" style="flex-wrap:wrap;gap:8px;margin-top:8px"></div>
+  <p class="sub" style="margin-top:12px">사용법이 어렵거나 이해가 안 되면 <a href="/consulting.html" style="color:inherit;font-weight:700;text-decoration:underline">컨설팅 문의</a>를 이용해 주세요. 전문 컨설턴트가 1:1로 도와드립니다.</p>
 </div>
 
 <div class="card rise d2">
@@ -281,7 +284,7 @@ $('btn-del').onclick=async function(){
 <div id="notif-prefs-root"></div>
 <footer style="margin-top:36px;font-size:11px;color:var(--mid);display:flex;gap:18px;align-items:center"><a href="/policies/privacy.html" style="color:inherit">개인정보 처리방침</a><a href="/policies/terms.html" style="color:inherit">이용약관</a><a href="/version.html" style="color:inherit">버전 관리</a><span style="letter-spacing:.1em">© DATASMITH</span></footer>
 <div class="ds-biz" style="margin-top:10px;font-size:11px;line-height:1.8;color:var(--mid);word-break:keep-all">이메일 : <a href="mailto:admin@datasmith.co.kr" style="color:inherit;text-decoration:underline">admin@datasmith.co.kr</a><br>대표자 : 현기범<b style="display:block;margin-top:.8em;font-weight:700;color:var(--white,var(--ink,#F4F3EF))">본 서비스는 현재 시점에서 영업(사업) 활동을 영위하고 있지 않습니다. 추후 영업 활동을 시작하거나 법인으로 전환하는 경우, 서비스 홈 화면에 사전 공지한 후 사업자 정보 등 추가 정보를 기재할 예정입니다. 공지는 상시 게시될 수 있으며, 공지 후 내용이 변경될 수 있습니다.</b></div>
-<script src="/membership-ui.js?v=1a51e7425d"></script>
+<script src="/membership-ui.js?v=96d20ce3be"></script>
 <script>
 (function(){
   
@@ -326,7 +329,8 @@ $('btn-del').onclick=async function(){
       if(k==='free'){
         window.__msPlan='free';
         $('ms-svc-wrap').style.display='block';
-        window.__msSvcGet=M.renderServicePicker($('ms-svcs'),{max:1,selected:[]}).get;
+        window.__msSvcGet=null;
+        $('ms-svcs').innerHTML='<div style="margin-top:8px;padding:12px 14px;border:1px solid var(--hair2);border-radius:12px;font-size:13px;line-height:1.7">Asset · Pet · CV · Workout 등 <b>Business를 제외한 모든 서비스</b>를 <b>7일 동안</b> 이용할 수 있어요. (계정당 1회)</div>';
         $('btn-free-start').style.display='';
       } else openRedeem(k);
     }});
@@ -338,10 +342,8 @@ $('btn-del').onclick=async function(){
     if(open){$('ms-redeem').style.display='none';renderPlans();}
   };
   $('btn-free-start').onclick=async function(){
-    var svc=window.__msSvcGet?window.__msSvcGet():[];
-    if(svc.length!==1){mmsg('이용할 서비스 1개를 선택해 주세요.',false);return}
     try{
-      var r=await sb2.rpc('start_free_trial',{p_service:svc[0]});
+      var r=await sb2.rpc('start_free_trial',{p_service:null});
       if(r.error){mmsg(r.error.message==='FREE_ALREADY_USED'?'무료 이용 혜택은 계정당 1회입니다. 유료 멤버십은 Redeem Code로 활성화할 수 있습니다.':((M&&M.ERR&&M.ERR[r.error.message])||('무료 이용을 시작하지 못했습니다 — '+r.error.message)),false);return}
       mmsg('7일 무료 이용이 시작되었습니다. 만료일: '+new Date(r.data.expires_at).toLocaleDateString('ko-KR'),true);
       loadMembership();
@@ -369,7 +371,7 @@ $('btn-del').onclick=async function(){
         if(hasM){ mmsg('이미 가입된 계정입니다. 로그인되었습니다.',true); }
         else if(pend.plan==='free'){
           try{
-            var r=await sb2.rpc('start_free_trial',{p_service:pend.services&&pend.services[0]});
+            var r=await sb2.rpc('start_free_trial',{p_service:null});
             if(!r.error)mmsg(wel+'7일 무료 이용이 시작되었습니다.',true);
             else mmsg(wel+((M&&M.ERR&&M.ERR[r.error.message])||'무료 이용을 시작하지 못했습니다.'),false);
           }catch(e){}
@@ -391,7 +393,7 @@ $('btn-del').onclick=async function(){
 <script>window.__LIVERA_NAV_NOBAR=1</script>
 <script src="/global-nav.js?v=2.10.0" defer></script>
 <script src="/install-prompt.js?v=804e932ad9" defer></script>
-<script src="/datasmith-version.js?v=3a184abdfd" defer></script>
+<script src="/datasmith-version.js?v=70f38137a4" defer></script>
 <script src="/os-notify-prefs.js?v=18cb53356f" defer></script>
 <script>
 /* 연동된 로그인: 소셜 계정을 기존 계정에 연결/해제 (Supabase Manual Linking 설정 필요) */
@@ -435,6 +437,6 @@ $('btn-del').onclick=async function(){
   load().catch(function(){});
 })();
 </script>
-<script src="/datasmith-saveguard.js?v=f0d5e902f7"></script><script src="/datasmith-theme.js?v=b9d59175d1"></script>
+<script src="/datasmith-saveguard.js?v=f0d5e902f7"></script><script src="/datasmith-theme.js?v=b9d59175d1"></script><script>window.addEventListener("load",function(){setTimeout(function(){try{var b=document.getElementById("svc-tours");if(!b||!window.DS_SVCTOUR)return;b.innerHTML=DS_SVCTOUR.list().map(function(x){return '<button type="button" class="secondary" data-k="'+x.key+'">'+x.name.replace("DATASMITH ","")+"</button>"}).join("");b.onclick=function(e){var t=e.target.closest("button[data-k]");if(t)DS_SVCTOUR.start(t.getAttribute("data-k"))}}catch(e){}},700)})</script>
 </body>
 </html>

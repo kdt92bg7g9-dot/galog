@@ -94,14 +94,52 @@
     out.di.push('식사는 채소·과일·통곡물·단백질을 고르게, 체중 조절은 급격하지 않게(주당 체중의 약 0.5~1% 이내) 하는 것이 일반적인 원칙이에요.');
     return out;
   }
+  /* 지표를 한눈에 보이게: 타일 · 게이지 · 목표 막대 */
+  var ZC = ['#6FB7FF', '#7FD1B9', '#FFB74D', '#FF7043'];
+  function gauge(val, lo, hi, zones, label) {
+    /* zones: [[시작,끝,색]...] — 값 위치에 마커 */
+    var span = hi - lo, pct = Math.max(0, Math.min(100, (val - lo) / span * 100));
+    var segs = zones.map(function (z) { return '<i style="left:' + ((z[0] - lo) / span * 100) + '%;width:' + ((z[1] - z[0]) / span * 100) + '%;background:' + z[2] + '"></i>'; }).join('');
+    return '<div class="gz"><div class="gzt">' + segs + '<b style="left:' + pct + '%"></b></div><div class="gzl"><span>' + lo + '</span><span>' + label + '</span><span>' + hi + '</span></div></div>';
+  }
+  function chip(t, c) { return '<span class="chp" style="background:' + c + '22;color:' + c + ';border-color:' + c + '66">' + t + '</span>'; }
+  function delta(a, b, unit, goodUp) {
+    if (a == null || b == null) return ''; var d = +a - +b; if (Math.abs(d) < 0.05) return '<span class="dl">변화 없음</span>';
+    var up = d > 0, good = goodUp == null ? null : (up === goodUp);
+    return '<span class="dl" style="color:' + (good == null ? 'var(--mid)' : good ? '#7FD1B9' : '#FF8A65') + '">' + (up ? '▲' : '▼') + ' ' + fmt(Math.abs(d)) + unit + '</span>';
+  }
+  function tile(l, v, u, sub, ex) { return '<div class="tl"><div class="tll">' + l + '</div><div class="tlv num">' + v + '<small>' + u + '</small></div><div class="tls">' + (sub || '') + '</div>' + (ex || '') + '</div>'; }
+  function prog(l, cur, goal, unit, note) {
+    var pct = Math.min(100, Math.round(cur / goal * 100)), ok = cur >= goal;
+    return '<div class="pg"><div class="pgh"><span>' + l + '</span><b class="num">' + fmt(cur, 0) + ' / ' + goal + unit + (ok ? ' ✓' : '') + '</b></div><div class="pgb"><i style="width:' + pct + '%;background:' + (ok ? '#7FD1B9' : 'var(--gold)') + '"></i></div><div class="tls">' + note + '</div></div>';
+  }
   function dash() {
     if (!S.ext.body) return '';
     if (!S.profile) return '<div class="card"><h2>내 몸 분석 (참고용)</h2><p class="sub">설정에서 키·몸무게·성별을 입력하면 예상 소모 칼로리와 참고용 분석을 보여 드려요. (선택 · 별도 동의 후 저장)</p><button class="btn" data-act="tab" data-v="set">설정으로 가기</button></div>';
-    var a = analysis(), li = function (t) { return '<li>' + t + '</li>'; };
-    return '<div class="card"><h2>내 몸 분석 (참고용)</h2>'
-      + '<h3 class="sec">현재 상태</h3><ul class="al">' + (a.st.length ? a.st.map(li).join('') : li('키·몸무게를 입력하거나 인바디 JSON 을 올리면 표시돼요.')) + '</ul>'
-      + '<h3 class="sec">운동 제안 (일반 기준)</h3><ul class="al">' + a.ex.map(li).join('') + '</ul>'
-      + '<h3 class="sec">식단 제안 (일반 원칙)</h3><ul class="al">' + a.di.map(li).join('') + '</ul>'
+    var a = analysis(), p = S.profile, w = weightKg(), L = S.body[0] && S.body[0].data, P = S.body[1] && S.body[1].data, h = +p.height_cm;
+    var bmi = L && L.bmi ? +L.bmi : (h && w ? w / Math.pow(h / 100, 2) : 0), bm = bmrEst(), now = Date.now();
+    var d7 = C.done().filter(function (x) { return now - new Date(x.started_at) <= 7 * 864e5; }), min7 = d7.reduce(function (t, x) { return t + (x.duration_sec || 0); }, 0) / 60, g7 = {};
+    d7.forEach(function (x) { if (x.sport === 'gym') g7[C.dstr(x.started_at)] = 1; });
+    var tiles = '';
+    if (w) tiles += tile('체중', fmt(w), 'kg', delta(L && L.weight_kg, P && P.weight_kg, 'kg', null) || (h ? '표준 ' + fmt(22 * Math.pow(h / 100, 2)) + 'kg' : ''));
+    if (bmi) { var ci = bmi < 18.5 ? 0 : bmi < 23 ? 1 : bmi < 25 ? 2 : 3; tiles += tile('BMI', fmt(bmi), '', chip(['저체중', '정상', '과체중', '비만'][ci], ZC[ci])); }
+    if (L && L.skeletal_muscle_kg != null) tiles += tile('골격근량', fmt(L.skeletal_muscle_kg), 'kg', delta(L.skeletal_muscle_kg, P && P.skeletal_muscle_kg, 'kg', true));
+    if (L && L.body_fat_pct != null) tiles += tile('체지방률', fmt(L.body_fat_pct), '%', delta(L.body_fat_pct, P && P.body_fat_pct, '%p', false));
+    if (bm) tiles += tile('기초대사량', bm.v.toLocaleString('ko-KR'), 'kcal', '<span class="dl">' + bm.src + '</span>');
+    var kc7 = 0; d7.forEach(function (x) { var k = sessKcal(x); if (k) kc7 += k; });
+    if (w) tiles += tile('최근 7일 소모', kc7.toLocaleString('ko-KR'), 'kcal', '<span class="dl">추정치</span>');
+    var gg = '';
+    if (bmi) gg += '<div class="gh">BMI <b class="num">' + fmt(bmi) + '</b></div>' + gauge(bmi, 15, 35, [[15, 18.5, ZC[0]], [18.5, 23, ZC[1]], [23, 25, ZC[2]], [25, 35, ZC[3]]], '정상 18.5~22.9');
+    if (L && L.body_fat_pct != null && (p.sex === 'male' || p.sex === 'female')) { var rg = p.sex === 'male' ? [10, 20] : [18, 28]; gg += '<div class="gh" style="margin-top:14px">체지방률 <b class="num">' + fmt(L.body_fat_pct) + '%</b></div>' + gauge(+L.body_fat_pct, 5, 45, [[5, rg[0], ZC[0]], [rg[0], rg[1], ZC[1]], [rg[1], 45, ZC[3]]], '참고 범위 ' + rg[0] + '~' + rg[1] + '%'); }
+    var pgs = prog('이번 주 운동 시간', min7, 150, '분', 'WHO 권장: 주 150~300분(중강도 기준)') + prog('이번 주 근력운동', Object.keys(g7).length, 2, '일', 'WHO 권장: 주 2일 이상');
+    function tips(arr, ic) { return '<ul class="tp">' + arr.map(function (t) { return '<li><i>' + ic + '</i><span>' + t + '</span></li>'; }).join('') + '</ul>'; }
+    var st = a.st.filter(function (t) { return !/^BMI |^체지방률 /.test(t.replace(/<[^>]+>/g, '')); });
+    return '<div class="card bd"><h2>내 몸 분석 <span class="chp" style="background:transparent;color:var(--mid);border-color:var(--hair2)">참고용</span></h2>'
+      + (tiles ? '<div class="tg">' + tiles + '</div>' : '') + (gg ? '<div class="bsec"><h3 class="sec">내 지표 위치</h3>' + gg + '</div>' : '')
+      + '<div class="bsec"><h3 class="sec">이번 주 활동</h3>' + pgs + '</div>'
+      + (st.length ? '<div class="bsec"><h3 class="sec">참고 사항</h3>' + tips(st, '•') + '</div>' : '')
+      + '<div class="bsec"><h3 class="sec">운동 제안 (일반 기준)</h3>' + tips(a.ex, '💪') + '</div>'
+      + '<div class="bsec"><h3 class="sec">식단 제안 (일반 원칙)</h3>' + tips(a.di, '🥗') + '</div>'
       + '<div class="warn"><b>꼭 확인하세요</b><br>이 내용은 공개된 일반 기준(대한비만학회 BMI 분류, WHO 신체활동 지침 2020, 스포츠영양 학계의 단백질 권장 범위 등)으로 계산한 <b>참고용 정보</b>이며 진단·처방이 아닙니다. 건강 상태·질환·복용 약·임신 여부에 따라 맞지 않을 수 있어요. 목표 설정, 식단 변경, 운동 강도처럼 중요한 결정은 <b>의사·영양사·운동처방사 등 전문가와 상담</b>하세요. 기준은 바뀔 수 있으며 마지막 확인일은 ' + REF_DATE + '입니다.</div></div>';
   }
 

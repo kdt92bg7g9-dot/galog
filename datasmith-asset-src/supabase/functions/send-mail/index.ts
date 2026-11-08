@@ -44,14 +44,14 @@ const esc = (v: unknown) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) =
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as Record<string, string>)[c]
 ));
 
-const html = (title: string, body: string) =>
+const html = (title: string, body: string, brand = 'DATASMITH CV') =>
   '<div style="font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,\'Malgun Gothic\',sans-serif;max-width:560px;margin:0 auto;padding:32px 24px;background:#F7F8FA;">' +
   '<div style="background:#fff;border:1px solid #E5E9F1;border-radius:12px;padding:28px;">' +
-  '<p style="margin:0 0 4px;font-size:11px;letter-spacing:.2em;color:#8A94A6;">DATASMITH CV</p>' +
+  '<p style="margin:0 0 4px;font-size:11px;letter-spacing:.2em;color:#8A94A6;">' + brand + '</p>' +
   '<h2 style="margin:0 0 16px;font-size:18px;color:#0F172A;">' + title + '</h2>' +
   '<div style="font-size:14px;line-height:1.7;color:#475569;">' + body + '</div>' +
   '<hr style="border:none;border-top:1px solid #E5E9F1;margin:24px 0 12px;" />' +
-  '<p style="margin:0;font-size:11px;color:#8A94A6;">이 메일은 DATASMITH CV 서비스에서 자동 발송되었습니다.</p>' +
+  '<p style="margin:0;font-size:11px;color:#8A94A6;">이 메일은 ' + brand + ' 서비스에서 자동 발송되었습니다.</p>' +
   '</div></div>';
 
 // deno-lint-ignore no-explicit-any
@@ -63,6 +63,16 @@ function buildMail(kind: string, p: any) {
       html: html('추가 정보 요청 접수 (Request Received)',
         '<p><b>' + esc(item || '이력서 항목') + '</b> 항목에 대한 추가 정보 요청이 정상적으로 접수되었습니다.</p>' +
         '<p>관리자가 확인 후 보완이 완료되면 다시 안내 메일을 보내드립니다.</p>'),
+    };
+  }
+  if (kind === 'consult') {
+    return {
+      subject: '[컨설팅 문의] ' + (item || '제목 없음'),
+      html: html('컨설팅 문의가 도착했습니다',
+        '<p><b>문의자 회신 이메일:</b> ' + esc(p.requester_email || '') + '<br/><b>컨설팅 받을 서비스:</b> ' + esc(p.services || '') + '</p>' +
+        '<p><b>제목:</b> ' + esc(item) + '</p>' +
+        '<p style="background:#F7F8FA;border:1px solid #E5E9F1;border-radius:8px;padding:12px;white-space:pre-wrap;">' + esc(p.message || '') + '</p>' +
+        '<p>이 메일에 회신하면 문의자 이메일로 전달됩니다.</p>', 'DATASMITH 컨설팅'),
     };
   }
   if (kind === 'bug') {
@@ -127,8 +137,8 @@ Deno.serve(async (req: Request) => {
     const p = JSON.parse(text || '{}');
     // 입력 길이 제한(메일 본문 악용·과대 요청 방지)
     p.item_title = clip(p.item_title, 200); p.message = clip(p.message, 2000);
-    p.requester_email = clip(p.requester_email, 254); p.owner_email = clip(p.owner_email, 254);
-    const kind = p.kind === 'requester' ? 'requester' : (p.kind === 'receipt' ? 'receipt' : (p.kind === 'bug' ? 'bug' : 'admin'));
+    p.requester_email = clip(p.requester_email, 254); p.services = clip(p.services, 300); p.owner_email = clip(p.owner_email, 254);
+    const kind = p.kind === 'requester' ? 'requester' : (p.kind === 'receipt' ? 'receipt' : (p.kind === 'bug' ? 'bug' : (p.kind === 'consult' ? 'consult' : 'admin')));
 
     // 받는 사람 = 요청자 + 이력서 주인. 이력서 주인: ① ADMIN_NOTIFY_TO ② 프로필 메일(owner_email) ③ SMTP_USER
     const reqMail = String(p.requester_email || '').trim();
@@ -138,14 +148,15 @@ Deno.serve(async (req: Request) => {
 
     const seen = new Set<string>(); const recipients: string[] = [];
     const push = (m: string) => { const v = String(m || '').trim(); if (EM.test(v) && !seen.has(v.toLowerCase())) { recipients.push(v); seen.add(v.toLowerCase()); } };
-    if (kind === 'admin' || kind === 'bug') push(ownerMail); else { push(reqMail); push(ownerMail); }
+    if (kind === 'admin' || kind === 'bug' || kind === 'consult') push(ownerMail); else { push(reqMail); push(ownerMail); }
     if (!recipients.length) return reply({ error: '수신자 이메일이 올바르지 않습니다.' }, 400);
     // 같은 받는 사람에게 1시간에 5통까지만
     for (const r of recipients) if (limited('to:' + r.toLowerCase(), 5, 60 * 60_000)) return reply({ error: '같은 받는 사람에게 짧은 시간에 너무 많이 발송되었습니다.' }, 429);
 
+    if (kind === 'consult' && !EM.test(reqMail)) return reply({ error: '회신받을 이메일을 정확히 입력해 주세요.' }, 400);
     const mail = buildMail(kind, p);
-    const fromName = Deno.env.get('MAIL_FROM_NAME') || 'DATASMITH CV';
-    const replyTo = (kind === 'admin' || kind === 'bug') && EM.test(reqMail) ? reqMail : undefined;
+    const fromName = kind === 'consult' ? 'DATASMITH 컨설팅' : (Deno.env.get('MAIL_FROM_NAME') || 'DATASMITH CV');
+    const replyTo = (kind === 'admin' || kind === 'bug' || kind === 'consult') && EM.test(reqMail) ? reqMail : undefined;
     await transport().sendMail({ from: fromName + ' <' + USER + '>', to: recipients, replyTo, subject: mail.subject, html: mail.html });
     return reply({ ok: true });
   } catch (err) {

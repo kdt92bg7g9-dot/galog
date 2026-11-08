@@ -85,3 +85,20 @@ button,[data-act],.stp input{touch-action:manipulation;-webkit-tap-highlight-col
 .sportbar button{flex:0 0 auto;min-height:40px;padding:0 16px;border:1px solid var(--hair2);border-radius:999px;background:none;color:var(--mid);font:inherit;font-size:14px;white-space:nowrap;cursor:pointer}
 .sportbar button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
 .sportbar button.add{border-style:dashed;color:var(--gold)}
+
+.bd .tg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.tl{padding:12px;border:1px solid var(--hair);border-radius:12px;background:var(--bg)}
+.tll{font-size:11.5px;color:var(--mid);margin-bottom:4px}
+.tlv{font-size:24px;font-weight:700;line-height:1.2}.tlv small{font-size:12px;font-weight:500;color:var(--mid);margin-left:2px}
+.tls{margin-top:4px;font-size:11.5px;color:var(--mid);line-height:1.5}.dl{font-size:11.5px;font-weight:600}
+.chp{display:inline-block;padding:1px 9px;border-radius:999px;border:1px solid;font-size:11px;font-weight:700}
+.bsec{margin-top:16px;padding-top:4px;border-top:1px solid var(--hair)}
+.gh{display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px}
+.gzt{position:relative;height:12px;border-radius:6px;background:var(--hair)}
+.gzt i{position:absolute;top:0;bottom:0}.gzt i:first-child{border-radius:6px 0 0 6px}.gzt i:last-of-type{border-radius:0 6px 6px 0}
+.gzt b{position:absolute;top:-4px;width:4px;height:20px;margin-left:-2px;border-radius:2px;background:var(--ink);box-shadow:0 0 0 2px var(--bg)}
+.gzl{display:flex;justify-content:space-between;font-size:10.5px;color:var(--mid);margin-top:5px}
+.pg{margin-bottom:12px}.pgh{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+.pgb{height:10px;border-radius:5px;background:var(--hair);overflow:hidden}.pgb i{display:block;height:100%;border-radius:5px}
+.tp{list-style:none;margin:0;padding:0}.tp li{display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed var(--hair);font-size:13.5px;line-height:1.65}
+.tp li:last-child{border-bottom:0}.tp li i{font-style:normal;flex:0 0 22px;text-align:center}

@@ -11,7 +11,7 @@
     business: '\ub9e4\ucd9c \u00b7 \uc190\uc775 \u00b7 \uc5c5\uc885\ubcc4 \uad00\ub9ac',
   };
   var PLANS = {
-    free:    { name: 'Free',    svc: 1, desc: '서비스 1개 선택 · 계정당 1회', price: '\ubb34\ub8cc \u00b7 7\uc77c' },
+    free:    { name: 'Free',    svc: 0, desc: 'Business 제외 모든 서비스 · 7일 · 계정당 1회', price: '\ubb34\ub8cc \u00b7 7\uc77c' },
     plus:    { name: 'Plus',    svc: 1, desc: '\uc11c\ube44\uc2a4 1\uac1c \uc120\ud0dd', price: 'Redeem Code \ud65c\uc131\ud654' },
     premium: { name: 'Premium', svc: 2, desc: '\uc11c\ube44\uc2a4 2\uac1c \uc120\ud0dd', price: 'Redeem Code \ud65c\uc131\ud654' },
     elite:   { name: 'Elite',   svc: 3, desc: '서비스 3개 선택 (Business 제외)', price: 'Redeem Code \ud65c\uc131\ud654' },

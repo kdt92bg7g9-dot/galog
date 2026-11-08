@@ -111,3 +111,8 @@ psql로 실행할 때는 이 파일들을 쓰지 말고 000-master-all-in-one.sq
 - 파일: sql/1023-workout-custom-sports.sql · 되돌리기: sql/1023-workout-custom-sports-rollback.sql
 - 내용: 새 표 없음. wk_sessions·wk_flows 의 「종목」 칸 허용 값을 기본 7종 → 한글·영문·숫자 12자 이내 이름으로 넓힘. 기존 기록은 그대로
 - 되돌리면 직접 추가한 종목의 기록은 「기타」로 바뀝니다(삭제되지 않음)
+
+
+## 1024 — Free 7일 전체 서비스 이용 (선택 · 1020 적용 후)
+- 파일: sql/1024-free-all-services.sql · 되돌리기: sql/1024-free-all-services-rollback.sql
+- 하는 일: 무료 이용 시작 시 Business 를 제외한 모든 서비스를 7일 동안 열어 줍니다(서비스가 늘어도 자동 포함). 이미 무료 이용을 쓴 계정·유료 회원은 바뀌지 않습니다.
