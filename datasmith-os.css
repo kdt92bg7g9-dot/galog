@@ -176,3 +176,5 @@ body.os-drawer-open #os-bar{z-index:90}
 #os-drawer a,#os-drawer button.dr-i{padding-left:21px}
 #os-drawer .dr-foot a{padding-left:0}
 @media (max-width:480px){#os-drawer .dr-tier:not([hidden]){display:inline-block}}
+
+#os-notif .nrow .nact{display:flex;gap:8px;margin-top:10px}#os-notif .nrow .nact span{flex:1 1 0;text-align:center;font-size:12px;font-weight:700;padding:9px 0;border:1px solid var(--hair2,var(--hair));cursor:pointer;border-radius:8px}#os-notif .nrow .nact .nac{background:var(--ink,#F4F3EF);color:var(--bg,#0A0A0B);border-color:var(--ink,#F4F3EF)}

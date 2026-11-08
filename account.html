@@ -54,6 +54,12 @@ button:disabled{opacity:.45;cursor:default}
 .row>button,.row>#lbl-allimp{flex:1 1 0 !important;min-width:0;width:auto;height:41px;line-height:1;display:inline-flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
 .row{flex-wrap:nowrap;align-items:center;justify-content:center}
 @media (max-width:560px){.row{flex-wrap:wrap}.row>button,.row>#lbl-allimp{flex:1 1 100%;height:auto;min-height:43px;white-space:normal;word-break:keep-all;text-overflow:clip}}
+
+.sh-me{display:flex;align-items:center;gap:10px;justify-content:space-between;border:1px solid var(--hair);padding:10px 12px;margin-top:12px}.sh-me b{font-size:15px;letter-spacing:.08em}.sh-me small{display:block;font-size:10.5px;color:var(--mid);letter-spacing:0;margin-bottom:2px}.sh-me button{flex:0 0 auto;padding:8px 12px;font-size:11px}
+.sh-u{border:1px solid var(--hair);margin-top:12px;padding:12px}.sh-u .h{display:flex;justify-content:space-between;align-items:center;gap:8px}.sh-u .h b{font-size:14px;word-break:break-all}.sh-u .h button{flex:0 0 auto;padding:7px 10px;font-size:10.5px}
+.sh-s{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--hair);margin-top:10px;font-size:13px}.sh-s:first-of-type{margin-top:10px}.sh-s .t{font-size:10.5px;color:var(--mid);margin-top:2px;display:block}.sh-s .t.on{color:var(--white)}
+.sh-sw{position:relative;flex:0 0 46px;width:46px;height:26px;border:1px solid var(--hair);border-radius:13px;background:transparent;padding:0;cursor:pointer}.sh-sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--mid);transition:all .18s}.sh-sw[aria-checked=true]{background:var(--white);border-color:var(--white)}.sh-sw[aria-checked=true]::after{left:23px;background:var(--coal,#fff)}
+.sh-lb{font-size:11px;color:var(--mid);margin:16px 0 0;letter-spacing:.04em}
 </style>
 <link rel="stylesheet" href="/brand/brand.css?v=8721a0ec60">
 <!-- livera-fav -->
@@ -131,6 +137,19 @@ footer{flex-wrap:wrap;justify-content:center}
   <div class="msg" id="ms-msg" role="status" style="display:none"></div>
 </div>
 
+
+<div class="card rise d2" id="share">
+  <h2>함께 쓰기 (통합 관리)</h2>
+  <p class="sub">다른 DATASMITH 계정과 연결하고, 서비스별로 내 기록을 함께 쓸지 정합니다. 모든 서비스의 함께 쓰기는 이곳에서만 설정합니다. 연결은 상대가 수락해야 하며, 내 기록은 내가 켠 서비스만 공유됩니다.</p>
+  <div id="sh-me" class="sh-me"></div>
+  <label for="sh-t">연결 요청 보내기 (상대의 가입 이메일 또는 고유 ID)</label>
+  <input id="sh-t" type="text" autocomplete="off" placeholder="me@example.com 또는 DS-XXXX-XXXX" maxlength="120">
+  <div class="row"><button class="primary" id="sh-send" type="button">요청 보내기</button></div>
+  <div class="msg" id="sh-msg" role="status"></div>
+  <div id="sh-in"></div>
+  <div id="sh-list"></div>
+  <p class="warn">상대가 수락하기 전에는 아무 것도 공유되지 않습니다. 서비스를 끄거나 연결을 끊으면 상대는 즉시 내 기록을 볼 수 없으며, 각자의 기록은 삭제되지 않습니다. 가족·지인 등 믿을 수 있는 사람과만 연결하세요. 서비스별 공유 범위(자산·반려동물·Business 메뉴 권한 등)는 순차적으로 이 화면에서 설정할 수 있게 연결됩니다.</p>
+</div>
 
 <div class="card rise d2" id="tut-card">
   <h2>튜토리얼</h2>
@@ -393,7 +412,7 @@ $('btn-del').onclick=async function(){
 <script>window.__LIVERA_NAV_NOBAR=1</script>
 <script src="/global-nav.js?v=2.10.0" defer></script>
 <script src="/install-prompt.js?v=804e932ad9" defer></script>
-<script src="/datasmith-version.js?v=98c50cf3a0" defer></script>
+<script src="/datasmith-version.js?v=2c7d6c12fb" defer></script>
 <script src="/os-notify-prefs.js?v=18cb53356f" defer></script>
 <script>
 /* 연동된 로그인: 소셜 계정을 기존 계정에 연결/해제 (Supabase Manual Linking 설정 필요) */
@@ -435,6 +454,37 @@ $('btn-del').onclick=async function(){
     }});
   }
   load().catch(function(){});
+})();
+</script>
+<script>
+(function(){
+  var sbx=window.__liveraSb||sb;
+  var SV=[['livfolio','Asset'],['moapet','Pet'],['resume','CV'],['business','Business'],['workout','Workout']];
+  function $s(i){return document.getElementById(i)}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(ch){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]})}
+  function say(t,ok){var m=$s('sh-msg');m.textContent=t;m.className='msg '+(ok?'ok':'bad')}
+  function err(e){var m=String(e&&e.message||e||'');if(/TOO_MANY_REQUESTS/.test(m))return'하루에 보낼 수 있는 요청 수를 넘었습니다. 내일 다시 시도해 주세요.';if(/TOO_MANY_PENDING/.test(m))return'대기 중인 요청이 너무 많습니다. 일부를 취소한 뒤 다시 시도해 주세요.';if(/INVALID_TARGET/.test(m))return'이메일 또는 고유 ID를 확인해 주세요.';if(/not_authenticated/.test(m))return'로그인이 필요합니다.';if(/function|does not exist|schema cache/i.test(m))return'함께 쓰기 기능이 아직 준비되지 않았습니다. 잠시 후 다시 시도해 주세요.';return m||'처리하지 못했습니다.'}
+  async function load(){
+    var s=await sbx.auth.getSession();if(!(s&&s.data&&s.data.session))return;
+    var c=await sbx.rpc('ds_my_code');
+    if(c.error){$s('sh-me').innerHTML='';$s('sh-list').innerHTML='<p class="sub" style="margin-top:12px">'+esc(err(c.error))+'</p>';return}
+    $s('sh-me').innerHTML='<div><small>내 고유 ID</small><b>'+esc(c.data)+'</b></div><button type="button" id="sh-copy">복사</button>';
+    $s('sh-copy').onclick=function(){try{navigator.clipboard.writeText(c.data).then(function(){say('고유 ID를 복사했습니다.',true)},function(){say(c.data,true)})}catch(e){say(c.data,true)}};
+    var r=await sbx.rpc('ds_link_list');if(r.error){$s('sh-list').innerHTML='<p class="sub">'+esc(err(r.error))+'</p>';return}
+    var L=r.data||[],inc=L.filter(function(x){return x.status==='pending'&&!x.mine}),out=L.filter(function(x){return x.status==='pending'&&x.mine}),ok=L.filter(function(x){return x.status==='accepted'});
+    $s('sh-in').innerHTML=inc.length?'<p class="sh-lb">받은 요청</p>'+inc.map(function(x){return '<div class="sh-u"><div class="h"><b>'+esc(x.name)+'</b></div><div class="row"><button class="primary" data-ac="'+x.id+'" type="button">수락</button><button data-rj="'+x.id+'" type="button">거절</button></div></div>'}).join(''):'';
+    var h='';
+    if(out.length)h+='<p class="sh-lb">보낸 요청 (상대 수락 대기)</p>'+out.map(function(x){return '<div class="sh-u"><div class="h"><b>'+esc(x.name)+'</b><button data-rm="'+x.id+'" type="button">요청 취소</button></div></div>'}).join('');
+    h+='<p class="sh-lb">함께 쓰는 사용자 · '+ok.length+'명</p>';
+    h+=ok.length?ok.map(function(x){return '<div class="sh-u"><div class="h"><b>'+esc(x.name)+'</b><button data-rm="'+x.id+'" data-end="1" type="button">연결 끊기</button></div>'+SV.map(function(v){var on=!!(x.my||{})[v[0]],th=!!(x.their||{})[v[0]];return '<div class="sh-s"><div>'+v[1]+'<span class="t'+(th?' on':'')+'">'+(th?'상대가 나에게 공유 중':'상대는 공유하지 않음')+'</span></div><button type="button" class="sh-sw" role="switch" aria-checked="'+on+'" aria-label="'+v[1]+' 내 기록 공유" data-sw="'+x.id+'" data-sv="'+v[0]+'"></button></div>'}).join('')+'<p class="sub" style="margin-top:6px">스위치는 「내 기록을 이 사용자에게 공유」입니다.</p></div>'}).join(''):'<p class="sub" style="margin-top:8px">아직 연결된 사용자가 없습니다. 위에서 이메일이나 고유 ID로 요청을 보내 보세요.</p>';
+    $s('sh-list').innerHTML=h;
+    document.querySelectorAll('[data-ac],[data-rj]').forEach(function(b){b.onclick=async function(){var a=b.hasAttribute('data-ac');b.disabled=true;var q=await sbx.rpc('ds_link_respond',{p_link:b.getAttribute(a?'data-ac':'data-rj'),p_accept:a});if(q.error)say(err(q.error),false);else say(a?'연결되었습니다. 함께 쓸 서비스를 켜 보세요.':'요청을 거절했습니다.',true);load()}});
+    document.querySelectorAll('[data-rm]').forEach(function(b){b.onclick=async function(){if(b.hasAttribute('data-end')&&!confirm('연결을 끊을까요?\n서로의 공유 설정이 사라지며, 각자의 기록은 삭제되지 않습니다.'))return;b.disabled=true;var q=await sbx.rpc('ds_link_remove',{p_link:b.getAttribute('data-rm')});if(q.error)say(err(q.error),false);else say('처리했습니다.',true);load()}});
+    document.querySelectorAll('[data-sw]').forEach(function(b){b.onclick=async function(){var on=b.getAttribute('aria-checked')!=='true';b.disabled=true;var q=await sbx.rpc('ds_link_set_share',{p_link:b.getAttribute('data-sw'),p_service:b.getAttribute('data-sv'),p_enabled:on});if(q.error){say(err(q.error),false)}else say(on?'공유를 켰습니다. 상대가 이 서비스의 내 기록을 볼 수 있어요.':'공유를 껐습니다. 상대는 더 이상 이 서비스의 내 기록을 볼 수 없어요.',true);load()}});
+  }
+  $s('sh-send').onclick=async function(){var v=($s('sh-t').value||'').trim();if(v.length<4){say('상대의 가입 이메일 또는 고유 ID를 입력해 주세요.',false);return}var b=this;b.disabled=true;var q=await sbx.rpc('ds_link_request',{p_target:v});b.disabled=false;if(q.error){say(err(q.error),false);return}$s('sh-t').value='';say(q.data&&q.data.state==='accepted'?'이미 연결된 사용자입니다.':q.data&&q.data.state==='pending'?'요청을 보냈습니다. 상대가 알림 센터에서 수락하면 연결돼요. (이미 요청이 있었다면 그대로 유지됩니다.)':'요청을 처리했습니다. 상대가 가입된 계정이면 알림이 전달됩니다.',true);load()};
+  load().catch(function(){});
+  if(location.hash==='#share')setTimeout(function(){var e=$s('share');if(e)e.scrollIntoView({behavior:'smooth'})},600);
 })();
 </script>
 <script src="/datasmith-saveguard.js?v=f0d5e902f7"></script><script src="/datasmith-theme.js?v=b9d59175d1"></script><script>window.addEventListener("load",function(){setTimeout(function(){try{var b=document.getElementById("svc-tours");if(!b||!window.DS_SVCTOUR)return;b.innerHTML=DS_SVCTOUR.list().map(function(x){return '<button type="button" class="secondary" data-k="'+x.key+'">'+x.name.replace("DATASMITH ","")+"</button>"}).join("");b.onclick=function(e){var t=e.target.closest("button[data-k]");if(t)DS_SVCTOUR.start(t.getAttribute("data-k"))}}catch(e){}},700)})</script>

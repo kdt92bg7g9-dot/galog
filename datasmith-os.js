@@ -268,7 +268,7 @@
       return '<button type="button" class="nrow' + (n.read_at ? '' : ' unread') + '" data-notif="' + n.id + '" data-href="' + esc(n.href || '/') + '">'
         + '<div class="nb"><div class="nt">' + esc(n.title) + '</div>'
         + (n.body ? '<div class="nbody">' + esc(n.body) + '</div>' : '')
-        + '<div class="nmeta"><span class="nsvc">' + esc(SVC_KO[n.svc] || n.svc || 'DATASMITH') + '</span>' + (n.important ? '<span class="imp">중요</span>' : '') + '<span>' + esc(dateTxt2(n.created_at)) + ' · ' + rel(n.created_at) + '</span></div></div>'
+        + '<div class="nmeta"><span class="nsvc">' + esc(SVC_KO[n.svc] || n.svc || 'DATASMITH') + '</span>' + (n.important ? '<span class="imp">중요</span>' : '') + '<span>' + esc(dateTxt2(n.created_at)) + ' · ' + rel(n.created_at) + '</span></div>' + (String(n.href || '').indexOf('ds-link:') === 0 ? '<div class="nact"><span class="nac" data-linkres="1" data-id="' + esc(String(n.href).slice(8)) + '">수락</span><span class="nrj" data-linkres="0" data-id="' + esc(String(n.href).slice(8)) + '">거절</span></div>' : '') + '</div>'
         + '<span class="ndel" data-del="' + n.id + '">삭제</span></button>';
     }).join('');
     $('os-nlist').innerHTML = rows || '<div class="empty" style="color:var(--mid);font-size:12.5px;padding:10px 0">알림이 아직 없습니다.</div>';
@@ -406,7 +406,10 @@
     $('os-nlist').addEventListener('click', function (e) {
       var del = e.target.closest('[data-del]');
       if (del) { e.stopPropagation(); sb.rpc('delete_notification', { p_id: del.dataset.del }).then(refreshNotifs); return; }
+      var lr = e.target.closest('[data-linkres]');
+      if (lr) { e.stopPropagation(); var acc = lr.dataset.linkres === '1'; sb.rpc('ds_link_respond', { p_link: lr.dataset.id, p_accept: acc }).then(function (r) { toast(r && r.error ? '처리하지 못했습니다. 잠시 후 다시 시도해 주세요.' : (r.data && r.data.ok === false ? '이미 처리되었거나 만료된 요청입니다.' : (acc ? '연결되었습니다. 내 계정 > 함께 쓰기에서 공유할 서비스를 정해 보세요.' : '요청을 거절했습니다.'))); try { document.dispatchEvent(new CustomEvent('livera:notif-changed')); } catch (e2) {} refreshNotifs(); }); return; }
       var b = e.target.closest('[data-notif]'); if (!b) return;
+      if (String(b.dataset.href || '').indexOf('ds-link:') === 0) return;
       sb.rpc('mark_notification_read', { p_id: b.dataset.notif }).then(function () { try { document.dispatchEvent(new CustomEvent('livera:notif-changed')); } catch (e) {} refreshNotifs(); go(b.dataset.href); });
     });
     $('os-nall').onclick = function () {
