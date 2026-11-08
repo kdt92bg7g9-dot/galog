@@ -116,3 +116,9 @@ psql로 실행할 때는 이 파일들을 쓰지 말고 000-master-all-in-one.sq
 ## 1024 — Free 7일 전체 서비스 이용 (선택 · 1020 적용 후)
 - 파일: sql/1024-free-all-services.sql · 되돌리기: sql/1024-free-all-services-rollback.sql
 - 하는 일: 무료 이용 시작 시 Business 를 제외한 모든 서비스를 7일 동안 열어 줍니다(서비스가 늘어도 자동 포함). 이미 무료 이용을 쓴 계정·유료 회원은 바뀌지 않습니다.
+
+## 한 번에 실행하는 묶음 (BUNDLE) — 「데이터 저장소를 준비하고 있습니다」 해결용
+- `BUNDLE-A-business.sql` : 1010→1016(Business 전부). Business 화면이 「데이터 저장소를 준비하고 있습니다」일 때 이것 하나만 실행.
+- `BUNDLE-B-workout.sql` : 1017→1019 + 1021→1023(Workout 저장소·몸 분석·흐름·직접 만든 종목). Workout이 「저장소를 준비하는 중」일 때 실행. 멤버십 개편(1020)·Free 7일(1024)은 포함하지 않으며 필요하면 따로 실행합니다.
+- 두 묶음 모두 순서대로 두 번 실행해도 오류가 없음을 시험했습니다(PGlite). 개별 SQL을 고치면 `python3 scripts/build-sql-bundles.py` 로 다시 생성합니다.
+- 실행 링크: https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/BUNDLE-A-business.sql · https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/BUNDLE-B-workout.sql (SQL Editor: https://supabase.com/dashboard/project/rnyfvhttbqkuaixotloc/sql/new)
