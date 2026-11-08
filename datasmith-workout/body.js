@@ -132,14 +132,30 @@
     if (bmi) gg += '<div class="gh">BMI <b class="num">' + fmt(bmi) + '</b></div>' + gauge(bmi, 15, 35, [[15, 18.5, ZC[0]], [18.5, 23, ZC[1]], [23, 25, ZC[2]], [25, 35, ZC[3]]], '정상 18.5~22.9');
     if (L && L.body_fat_pct != null && (p.sex === 'male' || p.sex === 'female')) { var rg = p.sex === 'male' ? [10, 20] : [18, 28]; gg += '<div class="gh" style="margin-top:14px">체지방률 <b class="num">' + fmt(L.body_fat_pct) + '%</b></div>' + gauge(+L.body_fat_pct, 5, 45, [[5, rg[0], ZC[0]], [rg[0], rg[1], ZC[1]], [rg[1], 45, ZC[3]]], '참고 범위 ' + rg[0] + '~' + rg[1] + '%'); }
     var pgs = prog('이번 주 운동 시간', min7, 150, '분', 'WHO 권장: 주 150~300분(중강도 기준)') + prog('이번 주 근력운동', Object.keys(g7).length, 2, '일', 'WHO 권장: 주 2일 이상');
-    function tips(arr) { return '<ul class="tp">' + arr.map(function (t) { return '<li><i></i><span>' + t + '</span></li>'; }).join('') + '</ul>'; }
-    var st = a.st.filter(function (t) { return !/^BMI |^체지방률 /.test(t.replace(/<[^>]+>/g, '')); });
+    var IP = { act: '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>', db: '<path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/>', fl: '<path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-6 1-9z"/>', lf: '<path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15M5 19l8-8"/>', fr: '<path d="M12 7c-4-2-8 1-7 6 1 4 4 7 7 5 3 2 6-1 7-5 1-5-3-8-7-6zM12 7c0-2 1-3 3-4"/>', gr: '<path d="M12 22V8M12 8c-3 0-4-2-4-4 3 0 4 2 4 4zM12 8c3 0 4-2 4-4-3 0-4 2-4 4zM12 14c-3 0-4-2-4-4 3 0 4 2 4 4zM12 14c3 0 4-2 4-4-3 0-4 2-4 4z"/>', eg: '<path d="M12 3c4 0 7 6 7 11a7 7 0 0 1-14 0c0-5 3-11 7-11z"/>', bl: '<path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="3.5"/>', tr: '<polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/>', mo: '<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>' };
+    function ic(k) { return '<svg class="ds-i sgs" viewBox="0 0 24 24" aria-hidden="true">' + IP[k] + '</svg>'; }
+    function sgc(k, big, small, sub) { return '<div class="sgc"><div class="sgi">' + ic(k) + '</div><div class="sgx"><div class="sgb">' + big + '</div><div class="sgm">' + small + '</div>' + (sub ? '<div class="sgs2">' + sub + '</div>' : '') + '</div></div>'; }
+    function mini(l, v, u) { return '<div class="mn"><div class="mnl">' + l + '</div><div class="mnv num">' + v + '<small>' + u + '</small></div></div>'; }
+    function pill(k, t) { return '<span class="pl">' + ic(k) + t + '</span>'; }
+    var fatHigh = L && L.body_fat_pct != null && (p.sex === 'male' || p.sex === 'female') && +L.body_fat_pct > (p.sex === 'male' ? 20 : 28);
+    var muscleDown = L && L.skeletal_muscle_kg != null && P && P.skeletal_muscle_kg != null && +L.skeletal_muscle_kg < +P.skeletal_muscle_kg;
+    var exH = '<div class="mns">' + mini('최근 7일 운동', d7.length, '회') + mini('운동 시간', Math.round(min7), '분') + mini('근력운동', Object.keys(g7).length, '일') + '</div>'
+      + '<div class="sgg">' + sgc('act', '주 150~300분', '유산소', '중강도 기준 · 고강도는 절반') + sgc('db', '주 2일 이상', '근력운동', 'WHO 2020 성인 지침') + '</div>'
+      + ((fatHigh || muscleDown) ? '<div class="pls">' + (fatHigh ? pill('tr', '체지방 줄이기: 유산소 + 근력 함께, 강도는 천천히') : '') + (muscleDown ? pill('mo', '골격근 감소: 수면·식사·강도 점검') : '') + '</div>' : '');
+    var diH = '';
+    if (bm) diH += sgc('fl', bm.v.toLocaleString('ko-KR') + '<small>kcal</small>', '기초대사량', bm.src + ' · 하루 필요 에너지는 활동량만큼 더 커요');
+    if (w) {
+      var lo = w * 1.2, hi = w * 2, mx = w * 2.4;
+      diH += '<div class="sgc col"><div class="sgrow"><div class="sgi">' + ic('eg') + '</div><div class="sgx"><div class="sgb">' + fmt(lo, 0) + '~' + fmt(hi, 0) + '<small>g / 일</small></div><div class="sgm">단백질 안내 범위 (체중 ' + fmt(w, 0) + 'kg · 1kg당 1.2~2.0g)</div></div></div>'
+        + '<div class="bnd"><i style="left:' + (lo / mx * 100) + '%;width:' + ((hi - lo) / mx * 100) + '%"></i></div><div class="gzl"><span>0g</span><span>근력운동을 하는 성인 기준</span><span>' + fmt(mx, 0) + 'g</span></div><div class="sgs2">신장 질환 등이 있으면 맞지 않을 수 있어요</div></div>';
+    }
+    diH += '<div class="sgg4">' + [['lf', '채소'], ['fr', '과일'], ['gr', '통곡물'], ['eg', '단백질']].map(function (x) { return '<div class="fd">' + ic(x[0]) + '<span>' + x[1] + '</span></div>'; }).join('') + '</div><div class="sgs2" style="text-align:center;margin:-2px 0 10px">네 가지를 고르게</div>';
+    diH += sgc('bl', w ? '주당 ' + fmt(w * 0.005, 1) + '~' + fmt(w * 0.01, 1) + '<small>kg 이내</small>' : '주당 체중의 0.5~1%', '체중 조절 속도', '급격하지 않게 (주당 체중의 약 0.5~1%)');
     return '<div class="card bd"><h2>내 몸 분석 <span class="chp" style="background:transparent;color:var(--mid);border-color:var(--hair2)">참고용</span></h2>'
       + (tiles ? '<div class="tg">' + tiles + '</div>' : '') + (gg ? '<div class="bsec"><h3 class="sec">내 지표 위치</h3>' + gg + '</div>' : '')
       + '<div class="bsec"><h3 class="sec">이번 주 활동</h3>' + pgs + '</div>'
-      + (st.length ? '<div class="bsec"><h3 class="sec">참고 사항</h3>' + tips(st, '•') + '</div>' : '')
-      + '<div class="bsec"><h3 class="sec">운동 제안 (일반 기준)</h3>' + tips(a.ex) + '</div>'
-      + '<div class="bsec"><h3 class="sec">식단 제안 (일반 원칙)</h3>' + tips(a.di) + '</div>'
+      + '<div class="bsec"><h3 class="sec">운동 제안 (일반 기준)</h3>' + exH + '</div>'
+      + '<div class="bsec"><h3 class="sec">식단 제안 (일반 원칙)</h3>' + diH + '</div>'
       + '<div class="warn"><b>꼭 확인하세요</b><br>이 내용은 공개된 일반 기준(대한비만학회 BMI 분류, WHO 신체활동 지침 2020, 스포츠영양 학계의 단백질 권장 범위 등)으로 계산한 <b>참고용 정보</b>이며 진단·처방이 아닙니다. 건강 상태·질환·복용 약·임신 여부에 따라 맞지 않을 수 있어요. 목표 설정, 식단 변경, 운동 강도처럼 중요한 결정은 <b>의사·영양사·운동처방사 등 전문가와 상담</b>하세요. 기준은 바뀔 수 있으며 마지막 확인일은 ' + REF_DATE + '입니다.</div></div>';
   }
 

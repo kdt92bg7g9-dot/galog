@@ -83,6 +83,7 @@
     return S.sb.from('biz_categories').select('*').eq('profile_id', S.pid).order('sort').order('created_at').then(function (r) { if (r.error) throw r.error; S.cats = r.data || []; });
   }
   function loadSummary() {
+    if (!canV('report')) return Promise.resolve([]);
     var from = addM(S.month, -5), to = addM(S.month, 1);
     return S.sb.rpc('biz_monthly_summary', { p_profile: S.pid, p_from: mFirst(from), p_to: mFirst(to) }).then(function (r) { if (r.error) throw r.error; return r.data || []; });
   }
@@ -92,7 +93,7 @@
   }
 
   function loadInv() {
-    if (!S.pid) { S.items = []; S.moves = []; return Promise.resolve(); }
+    if (!S.pid || !canV('inv')) { S.items = []; S.moves = []; return Promise.resolve(); }
     return S.sb.from('biz_items').select('*').eq('profile_id', S.pid).order('created_at').then(function (r) {
       if (r.error) throw r.error; S.items = r.data || [];
       if (!S.items.length) { S.moves = []; return; }
@@ -133,7 +134,7 @@
       '<div class="tabs" role="tablist">' + [['dash', '대시보드'], ['entry', '입력'], ['hub', '관리'], ['rep', '보고서'], ['set', '설정']].filter(function (t) { return t[0] === 'hub' || t[0] === 'set' || tabOk(t[0]); }).map(function (t) { return '<button role="tab" aria-selected="' + (S.tab === t[0] || (t[0] === 'hub' && !!SUBS[S.tab])) + '" data-act="tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
       (SUBS[S.tab] ? '<div class="crumb"><button class="btn sm" data-act="tab" data-v="hub">‹ 관리</button><b>' + SUBS[S.tab] + '</b></div>' : '');
   }
-  function tabOk(t) { if (t === 'dash') return canV('report') || canV('entry'); if (t === 'entry') return canV('entry'); if (t === 'rep') return canV('report'); if (t === 'inv' || t === 'fix' || t === 'asset' || t === 'tax' || t === 'ar' || t === 'goal') return canV(t); if (t === 'cats') return canV('cats') || canV('entry'); if (t === 'members') return isMaster(); return true; }
+  function tabOk(t) { if (t === 'dash') return canV('report'); if (t === 'entry') return canV('entry'); if (t === 'rep') return canV('report'); if (t === 'inv' || t === 'fix' || t === 'asset' || t === 'tax' || t === 'ar' || t === 'goal') return canV(t); if (t === 'cats') return canV('cats') || canV('entry'); if (t === 'members') return isMaster(); return true; }
   function firstTab() { return ['dash', 'entry', 'hub'].filter(tabOk)[0] || 'hub'; }
   function monthBar() {
     var cur = ym(new Date());
@@ -148,7 +149,7 @@
       '<div class="tpls">' + cards + '</div>' +
       '<div class="fld"><label for="pname">사업장 이름</label><input class="in" id="pname" maxlength="60" placeholder="예: 성수동 로스터리" value=""></div>' +
       '<div class="row"><button class="btn pri" data-act="create">만들기</button>' + (first ? '' : '<button class="btn" data-act="cancelnew">취소</button>') + '</div>' +
-      '<p class="note">기록은 안전하게 저장되며, 입력한 금액·내역으로만 손익이 계산됩니다. 계산 결과는 참고용이며 세무·회계 자문이 아닙니다.</p>');
+      '<p class="note">기록은 안전하게 저장되며, 입력한 금액·내역으로만 손익이 계산됩니다. 계산 결과는 참고용이며 세무·회계 자문이 아닙니다.</p>' + (first ? joinCard() : ''));
   }
 
   function viewDash() {
@@ -767,9 +768,9 @@
   function render() {
     if (S.fatal) return fail(S.fatal);
     if (!S.profiles.length) return viewOnboard(true);
+    if (!tabOk(S.tab)) S.tab = firstTab();
     if (S.tab === 'dash') return viewDash();
     if (S.tab === 'entry') return viewEntry();
-    if (!tabOk(S.tab)) S.tab = firstTab();
     if (S.tab === 'members') return viewMembers();
     if (S.tab === 'hub') return viewHub();
     if (S.tab === 'fix') return viewFix();

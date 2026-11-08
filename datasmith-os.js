@@ -259,8 +259,8 @@
     var fbox = $('os-nfilter');
     if (fbox) {
       fbox.innerHTML = ['all', 'livfolio', 'moapet', 'resume', 'business'].map(function (k) {
-        var cnt = k === 'all' ? notifs.length : notifs.filter(function (n) { return n.svc === k; }).length;
-        return '<button type="button" class="nf' + (nfilter === k ? ' on' : '') + (cnt > 0 ? ' has' : '') + '" data-nf="' + k + '"><span class="nfl">' + (k === 'all' ? '전체' : SVC_KO[k]) + '</span><i>' + cnt + '</i></button>';
+        var cnt = notifs.filter(function (n) { return !n.read_at && (k === 'all' || n.svc === k); }).length;  /* 읽지 않은 알림 수 */
+        return '<button type="button" class="nf' + (nfilter === k ? ' on' : '') + (cnt > 0 ? ' has' : '') + '" data-nf="' + k + '"><span class="nfl">' + (k === 'all' ? '전체' : SVC_KO[k]) + '</span>' + (cnt > 0 ? '<i>' + cnt + '</i>' : '') + '</button>';
       }).join('');
     }
     var list = notifs.filter(function (n) { return nfilter === 'all' || n.svc === nfilter; });
