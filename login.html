@@ -118,13 +118,15 @@ button.primary:disabled{opacity:.45;cursor:default}
       <div class="card rise d2">
         <div id="form-in" class="hidden">
           <form id="f-in">
+            <div class="sso" id="sso-in"></div>
+            <div id="in-email-box" style="display:none">
             <label>이메일</label>
             <input type="email" id="in-email" autocomplete="email" required>
             <label>비밀번호</label>
             <input type="password" id="in-pw" autocomplete="current-password" required>
             <button class="primary" type="submit" id="in-btn">로그인</button>
-            <div class="sso" id="sso-in"></div>
             <p class="note">가입한 이메일 주소를 입력하고 <a href="#" id="to-reset">비밀번호 재설정</a>을 누르면 재설정 링크가 전송됩니다.</p>
+            </div>
           </form>
         </div>
         <div id="form-up" class="hidden">
@@ -132,9 +134,13 @@ button.primary:disabled{opacity:.45;cursor:default}
           <form id="f-up">
             <label>멤버십 선택</label>
             <div id="up-plans"></div>
-            <div id="up-extra" style="display:none">
+            <div id="up-plan-extra" style="display:none">
               <div id="up-paid-note" class="note" style="display:none;border:1px solid var(--hair);padding:10px 12px;margin-top:12px"></div>
               <div id="up-svc-wrap" style="display:none"><label>이용할 서비스 선택</label><div id="up-svcs"></div></div>
+            </div>
+            <div class="sso" id="sso-up"></div>
+            <div id="up-email-box" style="display:none">
+            <div id="up-extra">
               <label>이름 (선택)</label>
               <input type="text" id="up-name" autocomplete="nickname" placeholder="표시될 이름">
               <label>이메일</label>
@@ -145,7 +151,7 @@ button.primary:disabled{opacity:.45;cursor:default}
               <input type="password" id="up-pw2" autocomplete="new-password" minlength="8" required>
             </div>
             <button class="primary" type="submit" id="up-btn">계속 — 계정 만들기</button>
-            <div class="sso" id="sso-up"></div>
+            </div>
             <p class="note" id="up-note">가입 후 입력한 이메일 주소로 계정 확인 메일이 전송됩니다. 이메일 인증을 완료하면 선택한 멤버십 이용이 시작됩니다.<br>가입하면 <a href="/policies/terms.html">DATASMITH 이용약관</a>과 <a href="/policies/privacy.html">DATASMITH 개인정보 처리방침</a>에 동의하는 것으로 간주됩니다.</p>
           </form>
         </div>
@@ -189,7 +195,7 @@ function applySignupClosed(reason){
   var box=$('up-closed');box.innerHTML=closedHtml(reason);
   if(reason&&reason!=='현재는 가입 가능 기간이 아닙니다.'){var d=box.lastChild;if(d&&d.tagName==='DIV')d.textContent=reason}
   box.classList.remove('hidden');
-  ['up-extra','up-plans','up-btn','sso-up','up-note'].forEach(function(id){var e=$(id);if(e)e.style.display='none'});
+  ['up-extra','up-plan-extra','up-email-box','up-plans','up-btn','sso-up','up-note'].forEach(function(id){var e=$(id);if(e)e.style.display='none'});
   ['up-email','up-name','up-pw','up-pw2'].forEach(function(id){var e=$(id);if(e){e.disabled=true;var l=e.previousElementSibling;if(l&&l.tagName==='LABEL')l.style.display='none';e.style.display='none'}});
 }
 /* 홈페이지 조건 설정: 신규 가입 차단 여부(조회 실패·SQL 미적용이면 막지 않음) */
@@ -200,7 +206,7 @@ function upRender(){
   PL=window.LIVERA_MEMBERSHIP;
   PL.renderPlanCards(document.getElementById('up-plans'),{currentTier:null,onPick:function(k){
     window.__upPlan=k;
-    document.getElementById('up-extra').style.display='block';
+    document.getElementById('up-plan-extra').style.display='block';
     var isFree=k==='free';
     document.getElementById('up-svc-wrap').style.display=isFree?'block':'none';
     window.__upSvcGet=isFree?PL.renderServicePicker(document.getElementById('up-svcs'),{max:1,selected:[]}).get:null;
@@ -272,14 +278,16 @@ $('f-up').onsubmit=async function(e){
   else location.replace(nextPath());
 };
 /* 소셜 로그인(구글) — 로그인 탭과 가입 탭 공통. 제공자 설정이 아직 없으면 「준비 중」 안내만 표시 */
+var MAIL_ICO='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><path fill="#fff" d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm9 7.2L4.6 7 4 8l8 5.2L20 8l-.6-1L12 12.2z"/></svg>';
 var SSO=[
-  {k:'google',label:'구글로 계속하기',prov:'google',scopes:'',icon:'<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true" style="flex:none"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>',st:'background:#F2F3F5;border-color:#F2F3F5;color:#1F1F1F;border-radius:14px'}
+  {k:'google',label:'구글로 계속하기',prov:'google',scopes:'',icon:'<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true" style="flex:none"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>',st:'background:#F2F3F5;border-color:#F2F3F5;color:#1F1F1F;border-radius:14px'},
+  {k:'email',label:'이메일로 계속하기',icon:MAIL_ICO,st:'background:#404040;border-color:#404040;color:#fff;border-radius:14px'}
 ];
 function buildSso(){
   ['in','up'].forEach(function(m){
     var box=$('sso-'+m);if(!box)return;
-    box.style.cssText='margin-top:14px;display:flex;flex-direction:column;gap:8px';
-    box.innerHTML='<div style="font-size:11px;color:var(--mid);text-align:center;letter-spacing:.06em">또는 소셜 계정으로 '+(m==='in'?'로그인':'가입')+'</div>'+SSO.map(function(s){
+    box.style.cssText='margin-top:14px;display:flex;flex-direction:column;gap:12px';
+    box.innerHTML=SSO.map(function(s){
       return '<button type="button" data-sso="'+s.k+'" data-m="'+m+'" style="font:inherit;font-size:15px;font-weight:600;min-height:52px;padding:12px 0;width:100%;border:1px solid;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:12px;'+s.st+'">'+(s.icon||'')+'<span>'+s.label+'</span></button>';
     }).join('');
   });
@@ -287,6 +295,14 @@ function buildSso(){
     b.onclick=async function(){
       var s=SSO.filter(function(x){return x.k===b.getAttribute('data-sso')})[0];if(!s)return;
       var m=b.getAttribute('data-m');
+      if(s.k==='email'){
+        /* 이메일로 계속하기 → 기존 이메일 로그인·가입 입력 화면을 펼침 */
+        if(m==='up'&&SIGNUP_CLOSED){say('현재는 가입 가능 기간이 아닙니다. 자세한 내용은 관리팀에 문의해 주세요.',false);return}
+        var bx=$(m==='in'?'in-email-box':'up-email-box');bx.style.display='block';
+        b.style.display='none';
+        var fi=$(m==='in'?'in-email':'up-email');try{fi.focus({preventScroll:false})}catch(e){}
+        return;
+      }
       if(m==='up'&&SIGNUP_CLOSED){say('현재는 가입 가능 기간이 아닙니다. 자세한 내용은 관리팀에 문의해 주세요.',false);return}
       if(m==='up'){
         /* 이메일 가입과 같이 멤버십(무료 서비스 1개)을 먼저 고르게 하고, 로그인 후 내 계정에서 자동 적용 */
