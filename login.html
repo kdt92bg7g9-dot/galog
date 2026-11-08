@@ -289,6 +289,14 @@ function buildSso(){
       var s=SSO.filter(function(x){return x.k===b.getAttribute('data-sso')})[0];if(!s)return;
       var m=b.getAttribute('data-m');
       if(m==='up'&&SIGNUP_CLOSED){say('현재는 가입 가능 기간이 아닙니다. 자세한 내용은 관리팀에 문의해 주세요.',false);return}
+      if(m==='up'){
+        /* 이메일 가입과 같이 멤버십(무료 서비스 1개)을 먼저 고르게 하고, 로그인 후 내 계정에서 자동 적용 */
+        var plan=window.__upPlan;
+        if(!plan){say('멤버십을 먼저 선택해 주세요.',false);return}
+        var svc=window.__upSvcGet?window.__upSvcGet():[];
+        if(plan==='free'&&svc.length!==1){say('이용할 서비스 1개를 선택해 주세요.',false);return}
+        try{localStorage.setItem('livera.pending',JSON.stringify({plan:plan,services:plan==='free'?svc:[]}))}catch(e){}
+      }
       try{sessionStorage.setItem('livera.welcome','1')}catch(e){}
       var opt={redirectTo:m==='up'?location.origin+'/account.html':location.origin+'/login.html?next='+encodeURIComponent(nextPath())};
       if(s.scopes)opt.scopes=s.scopes;
