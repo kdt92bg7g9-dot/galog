@@ -82,6 +82,30 @@ ol.pr li p{color:#4A4946;font-size:14.5px}
 .foot a{color:var(--mid)}
 @media (max-width:860px){.g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.type{grid-template-columns:1fr}}
 @media (max-width:560px){.g2,.g3,.g4,.reads{grid-template-columns:1fr}.top{padding:18px 20px}.top .links a{margin-left:0;margin-right:16px}.wrap{padding:0 20px}.hero{padding:64px 0 56px}.hero .in{padding:0 20px}section{padding:56px 0}.tile .box{min-height:160px}}
+
+/* 약관·개인정보·버전 관리와 동일한 문서 레이아웃 */
+.doc{max-width:760px;margin:0 auto;padding:56px 28px 80px}
+.kicker{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--mid);font-weight:600}
+.doc h1{font-size:30px;font-weight:700;letter-spacing:-.01em;margin:14px 0 8px;line-height:1.35}
+.meta-line{font-size:12.5px;color:var(--mid);line-height:1.9}
+.doc section{padding:0;border:0;margin-top:56px}
+.doc section .kicker.sk{margin-bottom:10px}
+.doc h2{font-size:19px;font-weight:700;margin:0 0 14px;letter-spacing:-.01em;line-height:1.5}
+.doc h3{font-size:14.5px;font-weight:600;margin:0 0 6px}
+.lead{font-size:15px;max-width:none;color:var(--ink)}
+.hero{background:var(--dark);margin-top:28px;padding:40px 28px}
+.hero .in{max-width:none;margin:0;padding:0;gap:26px}
+.hero .logo{width:100%;margin:0}
+.hero .line{font-size:clamp(11px,2.6vw,14px)}
+.doc section.meaning{background:var(--dark);padding:36px 28px;margin-top:56px}
+.meaning .lab{display:none}
+.meaning .kicker{color:#8E8D8A;margin-bottom:22px!important}
+.g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tile .box{padding:28px 20px;min-height:170px}
+.sq{width:130px}
+.foot{margin-top:64px}
+@media (max-width:640px){.doc{padding:40px 20px 64px}.doc h1{font-size:25px}.hero{padding:28px 20px}.doc section.meaning{padding:28px 20px}.g3{grid-template-columns:1fr 1fr}}
+@media (max-width:420px){.g3{grid-template-columns:1fr}}
 </style>
 <link rel="stylesheet" href="/brand/brand.css?v=8721a0ec60">
 </head>
@@ -91,27 +115,22 @@ ol.pr li p{color:#4A4946;font-size:14.5px}
   <nav class="links"><a href="https://datasmith.co.kr/brand.html" aria-current="page" style="color:var(--dark)">BI/CI</a><a href="https://datasmith.co.kr/policies/privacy.html">개인정보 처리방침</a><a href="https://datasmith.co.kr/policies/terms.html">이용약관</a><a href="https://datasmith.co.kr/version.html">버전 관리</a></nav>
 </header>
 
-<div class="hero">
-  <div class="in">
-    <p class="lab">Brand Identity</p>
-    <img class="logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDEyIiBoZWlnaHQ9IjIyMCIgdmlld0JveD0iMCAwIDEwMTIgMjIwIj48cGF0aCBmaWxsPSIjRjRGM0VGIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDYwLjAwIDYwLjAwKSBzY2FsZSgxLjAwMDApIiBkPSJNMTQgMCBIODQgVjYwIEw0NCAxMDAgSDAgVjE0IFogTTE2IDE2IEg2OCBWNTMuNCBMMzcuNCA4NCBIMTYgWiIvPjxwYXRoIGZpbGw9IiNGNEYzRUYiIGZpbGwtcnVsZT0iZXZlbm9kZCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTY4LjAwIDYwLjAwKSBzY2FsZSgxLjAwMDApIiBkPSJNMTQgMCBIODQgVjg2IEw3MCAxMDAgSDY4IFY2MiBIMTYgVjEwMCBIMCBWMTQgWiBNMTYgMTYgSDY4IFY0NiBIMTYgWiIvPjxwYXRoIGZpbGw9IiNGNEYzRUYiIGZpbGwtcnVsZT0iZXZlbm9kZCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjc2LjAwIDYwLjAwKSBzY2FsZSgxLjAwMDApIiBkPSJNMTQgMCBIODAgVjE2IEg0OCBWODYgTDM0IDEwMCBIMzIgVjE2IEgwIFYxNCBaIi8+PHBhdGggZmlsbD0iI0Y0RjNFRiIgZmlsbC1ydWxlPSJldmVub2RkIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzODAuMDAgNjAuMDApIHNjYWxlKDEuMDAwMCkiIGQ9Ik0xNCAwIEg4NCBWODYgTDcwIDEwMCBINjggVjYyIEgxNiBWMTAwIEgwIFYxNCBaIE0xNiAxNiBINjggVjQ2IEgxNiBaIi8+PHBhdGggZmlsbD0iI0Y0RjNFRiIgZmlsbC1ydWxlPSJldmVub2RkIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0ODguMDAgNjAuMDApIHNjYWxlKDEuMDAwMCkiIGQ9Ik0xNCAwIEg4MCBWMTYgSDE2IFY0MiBIODAgVjg2IEw2NiAxMDAgSDAgVjg0IEg2NCBWNTggSDAgVjE0IFoiLz48cGF0aCBmaWxsPSIjRjRGM0VGIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDU5Mi4wMCA2MC4wMCkgc2NhbGUoMS4wMDAwKSIgZD0iTTE0IDAgSDEwMCBWODYgTDg2IDEwMCBIODQgVjE2IEg1OCBWMTAwIEg0MiBWMTYgSDE2IFYxMDAgSDAgVjE0IFoiLz48cGF0aCBmaWxsPSIjQzNCNEYyIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDcwNi4wMCA2MC4wMCkgc2NhbGUoMS4wMDAwKSIgZD0iTTI4IDAgSDQ0IEwxNiAxMDAgSDAgWiIvPjxwYXRoIGZpbGw9IiNGNEYzRUYiIGZpbGwtcnVsZT0iZXZlbm9kZCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNzY0LjAwIDYwLjAwKSBzY2FsZSgxLjAwMDApIiBkPSJNMTQgMCBIODAgVjE2IEg0OCBWODYgTDM0IDEwMCBIMzIgVjE2IEgwIFYxNCBaIi8+PHBhdGggZmlsbD0iI0Y0RjNFRiIgZmlsbC1ydWxlPSJldmVub2RkIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg4NjguMDAgNjAuMDApIHNjYWxlKDEuMDAwMCkiIGQ9Ik0xNCAwIEgxNiBWNDIgSDY4IFYwIEg4NCBWODYgTDcwIDEwMCBINjggVjU4IEgxNiBWMTAwIEgwIFYxNCBaIi8+PC9zdmc+" alt="DATASMITH 로고 — DATASM/TH">
-    <p class="line">Data, something — and someone in the middle.</p>
-  </div>
-</div>
+<main class="doc">
+  <p class="kicker">Brand Identity</p>
+  <h1>DATASMITH 브랜드 — BI · CI</h1>
+  <p class="meta-line">DATASMITH의 브랜드 철학과 로고, 컬러와 서체, 사용 규칙을 소개합니다.</p>
+  <div class="hero"><div class="in"><img class="logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDEyIiBoZWlnaHQ9IjIyMCIgdmlld0JveD0iMCAwIDEwMTIgMjIwIj48cGF0aCBmaWxsPSIjRjRGM0VGIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDYwLjAwIDYwLjAwKSBzY2FsZSgxLjAwMDApIiBkPSJNMTQgMCBIODQgVjYwIEw0NCAxMDAgSDAgVjE0IFogTTE2IDE2IEg2OCBWNTMuNCBMMzcuNCA4NCBIMTYgWiIvPjxwYXRoIGZpbGw9IiNGNEYzRUYiIGZpbGwtcnVsZT0iZXZlbm9kZCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTY4LjAwIDYwLjAwKSBzY2FsZSgxLjAwMDApIiBkPSJNMTQgMCBIODQgVjg2IEw3MCAxMDAgSDY4IFY2MiBIMTYgVjEwMCBIMCBWMTQgWiBNMTYgMTYgSDY4IFY0NiBIMTYgWiIvPjxwYXRoIGZpbGw9IiNGNEYzRUYiIGZpbGwtcnVsZT0iZXZlbm9kZCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjc2LjAwIDYwLjAwKSBzY2FsZSgxLjAwMDApIiBkPSJNMTQgMCBIODAgVjE2IEg0OCBWODYgTDM0IDEwMCBIMzIgVjE2IEgwIFYxNCBaIi8+PHBhdGggZmlsbD0iI0Y0RjNFRiIgZmlsbC1ydWxlPSJldmVub2RkIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzODAuMDAgNjAuMDApIHNjYWxlKDEuMDAwMCkiIGQ9Ik0xNCAwIEg4NCBWODYgTDcwIDEwMCBINjggVjYyIEgxNiBWMTAwIEgwIFYxNCBaIE0xNiAxNiBINjggVjQ2IEgxNiBaIi8+PHBhdGggZmlsbD0iI0Y0RjNFRiIgZmlsbC1ydWxlPSJldmVub2RkIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0ODguMDAgNjAuMDApIHNjYWxlKDEuMDAwMCkiIGQ9Ik0xNCAwIEg4MCBWMTYgSDE2IFY0MiBIODAgVjg2IEw2NiAxMDAgSDAgVjg0IEg2NCBWNTggSDAgVjE0IFoiLz48cGF0aCBmaWxsPSIjRjRGM0VGIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDU5Mi4wMCA2MC4wMCkgc2NhbGUoMS4wMDAwKSIgZD0iTTE0IDAgSDEwMCBWODYgTDg2IDEwMCBIODQgVjE2IEg1OCBWMTAwIEg0MiBWMTYgSDE2IFYxMDAgSDAgVjE0IFoiLz48cGF0aCBmaWxsPSIjQzNCNEYyIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDcwNi4wMCA2MC4wMCkgc2NhbGUoMS4wMDAwKSIgZD0iTTI4IDAgSDQ0IEwxNiAxMDAgSDAgWiIvPjxwYXRoIGZpbGw9IiNGNEYzRUYiIGZpbGwtcnVsZT0iZXZlbm9kZCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNzY0LjAwIDYwLjAwKSBzY2FsZSgxLjAwMDApIiBkPSJNMTQgMCBIODAgVjE2IEg0OCBWODYgTDM0IDEwMCBIMzIgVjE2IEgwIFYxNCBaIi8+PHBhdGggZmlsbD0iI0Y0RjNFRiIgZmlsbC1ydWxlPSJldmVub2RkIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg4NjguMDAgNjAuMDApIHNjYWxlKDEuMDAwMCkiIGQ9Ik0xNCAwIEgxNiBWNDIgSDY4IFYwIEg4NCBWODYgTDcwIDEwMCBINjggVjU4IEgxNiBWMTAwIEgwIFYxNCBaIi8+PC9zdmc+" alt="DATASMITH 로고 — DATASM/TH"><p class="line">Data, something — and someone in the middle.</p></div></div>
 
-<main>
-<div class="wrap">
+
   <section>
-    <div class="sh"><span class="no">01</span><span class="lab">Who we are</span></div>
+    <p class="kicker sk">01 · Who we are</p>
     <h2>흩어진 기록을 두드려,<br>한 사람의 이야기로.</h2>
     <p class="lead" style="margin-top:20px"><b>DATASMITH는 삶의 모든 기록을 한곳에 모으고 다듬어, 더 나은 선택으로 잇는 통합 라이프스타일 트래킹 플랫폼입니다.</b> DATA는 재료이고, SMITH는 그 재료를 다루는 장인입니다. 대장장이가 쇠를 달구고 두드려 도구를 만들듯, 우리는 일상의 기록을 모아 다듬고 서로 엮어 기록만으로는 보이지 않던 <b>새로운 데이터</b>를 만들어 냅니다.</p>
     <p class="lead" style="margin-top:14px">DATASMITH는 한 분야에 머물지 않습니다. 기록할 가치가 있는 삶의 영역이라면 어디든, 같은 계정과 같은 규칙 위에 새 서비스로 더해 갑니다.</p>
   </section>
-</div>
-
 <section class="meaning">
-  <div class="wrap">
-    <div class="sh"><span class="no" style="color:var(--lav)">02</span><span class="lab" style="color:#8E8D8A">The middle</span></div>
+  
+    <p class="kicker sk">02 · The middle</p>
     <svg viewBox="-4 -4 472 108" style="height:clamp(64px,11vw,128px);width:auto;display:block" role="img" aria-label="SM/TH"><path fill="#F4F3EF" fill-rule="evenodd" transform="translate(0.00 0.00) scale(1.0000)" d="M14 0 H80 V16 H16 V42 H80 V86 L66 100 H0 V84 H64 V58 H0 V14 Z"></path><path fill="#F4F3EF" fill-rule="evenodd" transform="translate(104.00 0.00) scale(1.0000)" d="M14 0 H100 V86 L86 100 H84 V16 H58 V100 H42 V16 H16 V100 H0 V14 Z"></path><path fill="#C3B4F2" fill-rule="evenodd" transform="translate(218.00 0.00) scale(1.0000)" d="M28 0 H44 L16 100 H0 Z"></path><path fill="#F4F3EF" fill-rule="evenodd" transform="translate(276.00 0.00) scale(1.0000)" d="M14 0 H80 V16 H48 V86 L34 100 H32 V16 H0 V14 Z"></path><path fill="#F4F3EF" fill-rule="evenodd" transform="translate(380.00 0.00) scale(1.0000)" d="M14 0 H16 V42 H68 V0 H84 V86 L70 100 H68 V58 H16 V100 H0 V14 Z"></path></svg>
     <div class="reads">
       <div><b>SMITH</b><p>데이터를 단련하는 장인.</p></div>
@@ -119,12 +138,11 @@ ol.pr li p{color:#4A4946;font-size:14.5px}
     </div>
     <p class="lead" style="margin-top:36px">그 something의 <b>정가운데에 '/'가 있습니다.</b> 원래 I가 있던 자리, 곧 나, 한 사람입니다. DATASMITH는 무엇이든 기록하고 무엇이든 만들 수 있지만, 그 중심에는 언제나 사람이 서 있습니다. 데이터가 사람을 대신하지 않고, 사람이 데이터 한가운데에서 길을 냅니다.</p>
     <p class="quote">Craft Your Life with Data.</p>
-  </div>
 </section>
 
-<div class="wrap">
+
   <section>
-    <div class="sh"><span class="no">03</span><span class="lab">Philosophy</span></div>
+    <p class="kicker sk">03 · Philosophy</p>
     <h2>기록한다 → 단련한다 → 길이 된다</h2>
     <p class="lead" style="margin:16px 0 32px">모든 기능은 이 세 단계 중 하나를 위해 존재하고, 순서를 건너뛰지 않습니다. 기록 없이 분석하지 않고, 분석 없이 결론을 내리지 않습니다.</p>
     <div class="grid g3">
@@ -135,7 +153,7 @@ ol.pr li p{color:#4A4946;font-size:14.5px}
   </section>
 
   <section>
-    <div class="sh"><span class="no">04</span><span class="lab">Principles</span></div>
+    <p class="kicker sk">04 · Principles</p>
     <h2>장인의 원칙</h2>
     <p class="lead" style="margin:16px 0 24px">새 서비스가 얼마나 늘어나든, 다음 다섯 가지는 바뀌지 않습니다.</p>
     <ol class="pr">
@@ -148,7 +166,7 @@ ol.pr li p{color:#4A4946;font-size:14.5px}
   </section>
 
   <section>
-    <div class="sh"><span class="no">05</span><span class="lab">BI — Logo</span></div>
+    <p class="kicker sk">05 · BI — Logo</p>
     <h2>DATASM/TH</h2>
     <p class="lead" style="margin:16px 0 32px">기성 서체가 아닌, 직선과 직각만으로 직접 그린 9개의 글자. 모든 글자의 왼쪽 위와 오른쪽 아래를 같은 45°로 깎았고, I의 자리에는 그 절단이 글자가 된 '/' 하나를 두었습니다. 로고에서 색이 들어가는 곳은 이 '/' 하나뿐입니다.</p>
     <div class="grid g2">
@@ -163,7 +181,7 @@ ol.pr li p{color:#4A4946;font-size:14.5px}
   </section>
 
   <section>
-    <div class="sh"><span class="no">06</span><span class="lab">CI — Service family</span></div>
+    <p class="kicker sk">06 · CI — Service family</p>
     <h2>하나의 규칙으로, 끊임없이 확장</h2>
     <p class="lead" style="margin:16px 0 32px">DATASMITH의 서비스는 정해진 목록이 아니라 같은 규칙으로 계속 더해지는 모듈입니다. 새 서비스는 로고를 새로 만들지 않고, 이니셜과 색 하나만 더합니다.</p>
     <div class="grid g4">
@@ -181,7 +199,7 @@ ol.pr li p{color:#4A4946;font-size:14.5px}
   </section>
 
   <section>
-    <div class="sh"><span class="no">07</span><span class="lab">Color · Type</span></div>
+    <p class="kicker sk">07 · Color · Type</p>
     <h2>차콜 위에 아이보리, 색은 오직 '/' 하나</h2>
     <div class="grid g4" style="margin-top:28px">
       <div class="sw"><div class="chip" style="background:#0A0A0B"></div><b>Charcoal</b><span>#0A0A0B</span></div>
@@ -197,7 +215,7 @@ ol.pr li p{color:#4A4946;font-size:14.5px}
   </section>
 
   <section>
-    <div class="sh"><span class="no">08</span><span class="lab">Usage</span></div>
+    <p class="kicker sk">08 · Usage</p>
     <h2>로고 사용 규칙</h2>
     <div class="grid g2" style="margin-top:28px">
       <div><h3 style="margin-bottom:14px">이렇게 씁니다</h3><ul class="do">
@@ -213,7 +231,6 @@ ol.pr li p{color:#4A4946;font-size:14.5px}
     </div>
     <p class="rule">DATASMITH 로고와 서비스 엠블럼은 DATASMITH의 고유한 표장입니다. 로고 사용·제휴 문의는 <a href="mailto:admin@datasmith.co.kr" style="color:inherit">admin@datasmith.co.kr</a>로 연락해 주세요.</p>
   </section>
-</div>
 </main>
 
 <footer class="foot">
