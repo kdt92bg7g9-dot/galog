@@ -105,10 +105,23 @@
     if (sig !== last) { last = sig; paint(c.tab, c.sub, false); }
   }
 
+
+  /* 이모지 → 같은 색·크기의 선형 아이콘 (표시만 바꿈. 글자 노드는 건드리지 않아 React 와 충돌 없음) */
+  var IC = {'💻':'laptop','👜':'bag','🔌':'plug','🪑':'chair','💵':'banknote','📈':'trend','🔁':'repeat','🏦':'bank','✏':'pencil','📦':'box','🌤':'suncloud','🕊':'bird','🧠':'brain','⚡':'bolt','💰':'coins','🏆':'trophy','🌳':'tree','🫶':'heart','🤲':'give','🌱':'sprout','🏪':'store','🏷':'tag','🎗':'ribbon','🤝':'handshake','🗑':'trash','🔔':'bell','🎁':'gift','🔧':'wrench','✅':'check','✔':'check','☑':'check','❓':'help','🟢':'dot','🟡':'dot','⚠':'warn','♻':'repeat'};
+  function icons() {
+    var els = document.querySelectorAll('span:not([data-ic]),i:not([data-ic]),div:not([data-ic]),p:not([data-ic])');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i]; if (el.children.length || el.id === 'ds-hub') continue;
+      var t = el.textContent; if (!t || t.length > 4) continue;
+      var k = IC[t.replace(/\uFE0F/g, '').trim()];
+      if (k) el.setAttribute('data-ic', k);
+    }
+  }
+
   var raf = 0, busy = false;
-  function sched() { if (raf) return; raf = requestAnimationFrame(function () { raf = 0; if (busy) return; busy = true; try { ensure(); } catch (e) {} busy = false; }); }
+  function sched() { if (raf) return; raf = requestAnimationFrame(function () { raf = 0; if (busy) return; busy = true; try { ensure(); icons(); } catch (e) {} busy = false; }); }
   function start() {
-    ensure();
+    ensure(); try { icons(); } catch (e) {}
     new MutationObserver(sched).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
     window.addEventListener('popstate', function () { closeHub(); sched(); });
   }
