@@ -119,19 +119,20 @@
   }
 
 
-  /* 설정 탭 — 화면 모드(다크/라이트/시스템) 카드 */
+  /* 화면 모드는 홈 「OS 설정」에서 통합 관리합니다 — 서비스 설정 탭의 화면 모드 카드는 두지 않습니다(예전 카드가 남아 있으면 제거) */
   function themeCard() {
-    try {
-      var bar = document.getElementById('ds-tabs'), c = document.getElementById('ds-themecard');
-      var on = !document.documentElement.getAttribute('data-ds-hub') && current().tab === 'set' && window.DS_THEME;
-      if (!on) { if (c && c.parentNode) c.parentNode.removeChild(c); return; }
-      if (!bar) return;
-      var anchor = document.getElementById('ds-crumb') || bar;
-      if (!c) { c = document.createElement('div'); c.id = 'ds-themecard'; c.className = 'ds-th-card'; window.DS_THEME.mount(c); }
-      if (c.previousElementSibling !== anchor || c.parentNode !== anchor.parentNode) anchor.parentNode.insertBefore(c, anchor.nextSibling);
-    } catch (e) {}
+    try { var c = document.getElementById('ds-themecard'); if (c && c.parentNode) c.parentNode.removeChild(c); } catch (e) {}
   }
 
+  /* Asset 설정 탭의 「약관 · 방침」 카드는 숨깁니다(약관·방침은 홈·내 계정·메뉴에서 볼 수 있습니다) */
+  function hideStmt() {
+    try {
+      var h = document.querySelectorAll('h3.h-sec');
+      for (var i = 0; i < h.length; i++) {
+        if ((h[i].textContent || '').replace(/\s+/g, '') === '약관·방침') { var sec = h[i].closest('section'); if (sec && sec.parentNode) sec.parentNode.removeChild(sec); }
+      }
+    } catch (e) {}
+  }
 
   /* 「저장됨」 알약은 숨깁니다(실패했을 때만 안내) — 글자가 바뀌면 다시 보임 */
   function savedPill() {
@@ -143,7 +144,7 @@
   }
 
   var raf = 0, busy = false;
-  function sched() { if (raf) return; raf = requestAnimationFrame(function () { raf = 0; if (busy) return; busy = true; try { ensure(); icons(); themeCard(); savedPill(); } catch (e) {} busy = false; }); }
+  function sched() { if (raf) return; raf = requestAnimationFrame(function () { raf = 0; if (busy) return; busy = true; try { ensure(); icons(); themeCard(); hideStmt(); savedPill(); } catch (e) {} busy = false; }); }
   function start() {
     ensure(); try { icons(); } catch (e) {}
     new MutationObserver(sched).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
