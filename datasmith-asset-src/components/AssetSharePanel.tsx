@@ -155,10 +155,10 @@ export default function AssetSharePanel({
           <p className="sub-2 mt-1">불러오는 중입니다.</p>
         ) : members.length === 0 ? (
           <p className="sub-2 mt-1 leading-4">
-            아직 함께 쓰는 사람이 없습니다. 설정에서 초대하면 여기에서 사람을 고를 수 있습니다.
-            <Link prefetch={false} href="/settings/" className="ml-1 font-bold text-[#0C1E36] underline">
-              설정 열기
-            </Link>
+            아직 Asset을 공유 중인 사람이 없습니다. 내 계정에서 함께 쓸 사람을 추가하고 Asset 공유를 켜면 여기에서 고를 수 있습니다.
+            <a href="/account.html#share" className="ml-1 font-bold text-[#0C1E36] underline">
+              내 계정 열기
+            </a>
           </p>
         ) : (
           <ul className="mt-1">

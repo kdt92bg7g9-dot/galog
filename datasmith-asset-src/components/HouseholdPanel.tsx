@@ -194,159 +194,45 @@ export default function HouseholdPanel() {
     <section className="card card-pad space-y-3">
       <div className="flex items-baseline justify-between">
         <h3 className="h-sec">함께 쓰기</h3>
-        <span className="chip">
-          {members.length}/{MAX_HOUSEHOLD_MEMBERS}명
-        </span>
+        <span className="chip">{members.length}명 공유 중</span>
       </div>
       <p className="sub leading-5">
-        자산과 월 고정비를 <strong className="font-semibold text-slate-700">항목마다 선택하여</strong> 함께 볼 수
-        있습니다. 체크하지 않은 항목은 상대 화면으로 전혀 전송되지 않습니다.
+        함께 쓰는 사람과 서비스별 공유 설정은 <strong className="font-semibold text-slate-700">DATASMITH 내 계정</strong>에서 한곳에서 관리합니다.
+        자산과 월 고정비는 항목마다 선택해 공유하며, 체크하지 않은 항목은 상대 화면으로 전혀 전송되지 않습니다.
       </p>
-
       {loading ? <p className="sub-2">불러오는 중입니다.</p> : null}
       {error ? (
         <p className="rounded-[9px] bg-amber-50 px-3 py-2.5 text-[11.5px] leading-5 text-amber-800">{error}</p>
       ) : null}
-
-      {/* 1) 함께 쓰는 사람 */}
       {members.length > 0 ? (
         <div>
-          <p className="h-cap">함께 쓰는 사람</p>
+          <p className="h-cap">내 자산을 볼 수 있는 사람</p>
           <ul className="mt-1 border-t border-slate-200">
             {members.map((m) => (
               <li key={m.memberId} className="flex items-center gap-2 border-b border-slate-100 py-1.5 last:border-b-0">
                 <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-slate-700">{m.email}</span>
-                <span className="shrink-0 text-[11px] text-slate-500">연결됨</span>
-                <button
-                  type="button"
-                  onClick={() => void onRemoveMember(m.memberId, m.email)}
-                  disabled={busy}
-                  className={`shrink-0 ${confirmRemove === m.memberId ? 'btn-mini' : 'btn-mini-ghost'}`}
-                >
-                  {confirmRemove === m.memberId ? '정말 삭제' : '삭제'}
-                </button>
+                <span className="shrink-0 text-[11px] text-slate-500">공유 중</span>
               </li>
             ))}
           </ul>
         </div>
-      ) : (
-        <p className="rounded-[9px] bg-slate-50 px-3 py-2.5 text-[11.5px] leading-5 text-slate-600">
-          아직 함께 쓰는 사람이 없습니다. 아래에서 초대 코드를 만들 수 있습니다.
-        </p>
-      )}
-
-      {/* 2) 초대하기 */}
-      <div>
-        <p className="h-cap">초대하기</p>
-        <div className="mt-1 flex flex-wrap gap-1.5">
-          <input
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            inputMode="email"
-            autoComplete="off"
-            aria-label="초대할 이메일"
-            placeholder="배우자 이메일 (예: wife@example.com)"
-            className="min-w-0 flex-1 rounded-[9px] border border-slate-300 bg-white px-3 py-2.5 text-[13.5px] outline-none focus:border-blue-500"
-          />
-          <button
-            type="button"
-            onClick={onInvite}
-            disabled={busy || members.length >= MAX_HOUSEHOLD_MEMBERS}
-            className="btn-primary btn-inline text-[13px]"
-          >
-            {busy ? '생성 중…' : '코드 생성'}
-          </button>
-        </div>
-        <p className="sub-2 mt-1 break-words leading-4">
-          상대는 먼저 자기 계정으로 가입해야 합니다. 코드는 이메일이 일치하는 계정에서만 쓸 수 있습니다.
-        </p>
-
-        {created ? (
-          <div className="mt-2 rounded-[9px] border border-slate-300 bg-slate-50 px-3 py-2.5">
-            <p className="text-[11.5px] font-bold text-slate-700">{created.email} 님께 보낼 링크</p>
-            <p className="mt-1 break-all text-[11px] leading-5 text-slate-600">{created.link}</p>
-            <div className="mt-2 flex gap-1.5">
-              <button type="button" onClick={() => copy(created.link)} className="btn-ghost flex-1 text-[12.5px]">
-                링크 복사
-              </button>
-              <button
-                type="button"
-                onClick={() => copy(`DATASMITH Asset에서 함께 쓰기 초대합니다. 아래 링크를 열고 코드를 입력하십시오.\n${created.link}`)}
-                className="btn-ghost flex-1 text-[12.5px]"
-              >
-                안내 문구까지 복사
-              </button>
-            </div>
-          </div>
-        ) : null}
-
-        {pending.length > 0 ? (
-          <ul className="mt-2 border-t border-slate-200">
-            {pending.map((i) => (
-              <li key={i.id} className="stmt-row">
-                <span className="stmt-label truncate">
-                  {i.email}
-                  <span className="ml-1 text-slate-400">초대 중</span>
-                </span>
-                <span className="stmt-value text-[11px] text-slate-500">{expiryText(i.expiresAt)}</span>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-      </div>
-
-      {/* 3) 초대받았을 때 */}
-      <div>
-        <p className="h-cap">초대받았어요</p>
-        <div className="mt-1 flex flex-wrap gap-1.5">
-          <input
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-            autoComplete="off"
-            aria-label="초대 코드"
-            placeholder="초대 코드 또는 받은 링크"
-            className="min-w-0 flex-1 rounded-[9px] border border-slate-300 bg-white px-3 py-2.5 text-[13.5px] outline-none focus:border-blue-500"
-          />
-          <button type="button" onClick={onAccept} disabled={busy || !code.trim()} className="btn-ghost btn-inline text-[13px]">
-            연결하기
-          </button>
-        </div>
-        <p className="sub-2 mt-1 leading-4">받은 링크를 그대로 붙여입력해도 됩니다.</p>
-      </div>
-
-      {/* 4) 내가 함께 쓰고 있는 집 */}
+      ) : null}
       {joined.length > 0 ? (
         <div>
-          <p className="h-cap">내가 함께 쓰는 집</p>
+          <p className="h-cap">나에게 공유해 준 사람</p>
           <ul className="mt-1 border-t border-slate-200">
             {joined.map((j) => (
               <li key={j.ownerId} className="flex items-center gap-2 border-b border-slate-100 py-1.5 last:border-b-0">
                 <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-slate-700">{j.email}</span>
                 <span className="shrink-0 text-[11px] text-slate-500">공유받는 중</span>
-                <button
-                  type="button"
-                  onClick={() => void onLeave(j.ownerId, j.email)}
-                  disabled={busy}
-                  className={`shrink-0 ${confirmLeave === j.ownerId ? 'btn-mini' : 'btn-mini-ghost'}`}
-                >
-                  {confirmLeave === j.ownerId ? '정말 나가기' : '나가기'}
-                </button>
               </li>
             ))}
           </ul>
         </div>
       ) : null}
-
-      {message ? (
-        <p role="status" className="rounded-[9px] bg-slate-50 px-3 py-2.5 text-[11.5px] leading-5 text-slate-700">
-          {message}
-        </p>
-      ) : null}
-
-      <p className="sub-2 leading-4">
-        삭제하면 그 사람은 더 이상 보유 자산·고정비를 볼 수 없습니다(계정에서 공유 기록까지 삭제합니다). 자산 데이터 자체는 삭제하지
-        않습니다.
-      </p>
+      <a href="/account.html#share" className="btn-ghost btn-inline block text-center text-[13px]">
+        내 계정에서 설정하기
+      </a>
       <p className="sub-2 leading-4">{STORAGE_NOTE}</p>
     </section>
   );

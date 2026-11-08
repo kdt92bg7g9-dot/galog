@@ -2269,10 +2269,9 @@ function viewProfile() {
           <div style="padding:14px 0;border-bottom:1px solid var(--line)">
           <div class="eyebrow">Account</div>
           <div style="font-size:13px;font-weight:600;margin-top:5px">${esc(S.user.email || '')}</div>
-          <div class="tiny" style="color:var(--ink-3);margin-top:3px">내 코드 <b class="mono" style="color:var(--ink)">${esc(dsCode(S.invite) || '—')}</b> · 함께 쓰기에서 상대가 입력</div>
+          <div class="tiny" style="color:var(--ink-3);margin-top:3px">함께 쓰기는 DATASMITH 내 계정에서 설정합니다</div>
           <div class="row" style="gap:6px;margin-top:10px">
-            <button class="btn btn-line btn-sm" data-act="copy-code">코드 복사</button>
-            <button class="btn btn-line btn-sm" data-act="rotate-code">코드 재발급</button>
+            <a class="btn btn-line btn-sm" href="/account.html#share" style="text-decoration:none;text-align:center">함께 쓰기 설정</a>
             <button class="btn btn-line btn-sm" data-act="logout">로그아웃</button>
             <a class="btn btn-line btn-sm" href="?preview=1" style="text-decoration:none;text-align:center">예시 화면 보기</a>
           </div>
@@ -3790,7 +3789,7 @@ function viewShare() {
   <div class="page-head">
     <div><div class="eyebrow">Shared care · ${members.length + 1} guardians</div>
       <h1>한 아이를, 둘이서<br>같이 기록합니다.</h1>
-      <p class="ph-sub">한쪽에서 코드를 입력하면 서로 연결되어, 누가 기록하든 양쪽에 자동 반영됩니다.</p></div>
+      <p class="ph-sub">연결 관리는 DATASMITH 내 계정에서 합니다. 연결되면 누가 기록하든 양쪽에 자동 반영됩니다.</p></div>
   </div>
 
   <div class="card" style="margin-bottom:14px">
@@ -3809,27 +3808,11 @@ function viewShare() {
 
   <div class="dash-grid">
     <div>
-      <div class="sec-head"><h2>내 초대 코드</h2><span class="rule"></span><span class="side">상대가 이 코드를 입력</span></div>
+      <div class="sec-head"><h2>함께 쓰기 설정</h2><span class="rule"></span><span class="side">내 계정에서 관리</span></div>
       <div class="card card-pad">
-        <div class="code-box">
-          <div>
-            <div class="eyebrow">Account code</div>
-            <div class="code-val" style="margin-top:6px">${esc(dsCode(S.invite))}</div>
-          </div>
-          <div style="margin-left:auto;display:flex;gap:6px">
-            <button class="btn btn-primary btn-sm" data-act="copy-code">코드 복사</button>
-          </div>
-        </div>
-        <div class="tiny" style="color:var(--ink-3);margin-top:10px;line-height:1.7">이 코드를 공동 보호자에게 보내면, 상대 계정에서 입력하는 순간 같은 ${esc(S.pet.name)}의 기록에 연결됩니다.</div>
-      </div>
-
-      <div class="sec-head"><h2>상대 코드로 연결</h2><span class="rule"></span></div>
-      <div class="card card-pad">
-        <div class="row" style="gap:8px">
-          <input class="input code-in" id="partnerCode" placeholder="DS-XXXX" maxlength="9" style="flex:1">
-          <button class="btn btn-primary" style="height:46px" data-act="link-member">연결</button>
-        </div>
-        <div class="tiny" style="color:var(--ink-3);margin-top:8px">상대 계정의 코드를 입력하면 같은 아이의 기록에 연결됩니다. 코드는 상대 계정에서 확인할 수 있습니다.</div>
+        <div style="font-size:14px;font-weight:600;line-height:1.5">함께 쓸 사람과 서비스 공유는 한곳에서만 관리합니다</div>
+        <div class="tiny" style="color:var(--ink-3);margin-top:8px;line-height:1.7">DATASMITH 내 계정 &gt; 함께 쓰기에서 상대를 추가하고, Pet 공유를 켜고 끌 수 있습니다. 두 사람이 모두 Pet 공유를 켜면 서로의 반려동물 기록이 자동으로 함께 반영됩니다.</div>
+        <a class="btn btn-primary btn-block" href="/account.html#share" style="margin-top:12px;text-decoration:none;text-align:center">내 계정에서 설정하기</a>
       </div>
 
       <div class="sec-head"><h2>함께 기록한 내역</h2><span class="rule"></span><span class="side">최근 ${feed.length}건</span></div>
@@ -3853,8 +3836,7 @@ function viewShare() {
         ${members.map(m => `<div class="member-row">
           <div class="mavatar b">${esc(m.avatar || m.name.slice(0, 1))}</div>
           <div style="flex:1"><div style="font-size:13px;font-weight:600">${esc(m.name)} <span class="tag n" style="margin-left:4px;font-size:9px">${esc(m.role || '공동 보호자')}</span></div>
-            <div class="tiny" style="color:var(--ink-3)">${memberStats(m.name)}건 기록 · 코드 ${esc(m.code)}</div></div>
-          <button class="icon-btn" data-act="unlink-member" data-id="${m.id}" title="연결 해제">✕</button>
+            <div class="tiny" style="color:var(--ink-3)">${memberStats(m.name)}건 기록</div></div>
         </div>`).join('')}
         ${!members.length ? `<div class="tiny" style="color:var(--ink-3);padding:10px 0">아직 연결된 보호자가 없습니다.</div>` : ''}
       </div>

@@ -48,7 +48,7 @@ begin
   end if;
   if not exists (select 1 from pg_constraint where conname='livera_entitlements_service_chk') then
     alter table public.livera_entitlements add constraint livera_entitlements_service_chk
-      check (service_key in ('livfolio','moapet','resume','business'));
+      check (service_key in ('livfolio','moapet','resume','business','workout')) not valid;
   end if;
   if not exists (select 1 from pg_constraint where conname='livera_redeem_codes_tier_chk') then
     alter table public.livera_redeem_codes add constraint livera_redeem_codes_tier_chk

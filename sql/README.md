@@ -126,3 +126,7 @@ psql로 실행할 때는 이 파일들을 쓰지 말고 000-master-all-in-one.sq
 ## 1026 Workout 식단 기록 (선택)
 - 필요: 식단 기록·AI 불러오기·분석 사용 시(1017 이후). 새 표 wk_meals 1개만 추가, RLS 본인만. 롤백: 1026-workout-meals-rollback.sql(식단 기록 삭제)
 - https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1026-workout-meals.sql
+
+## 1027 통합 함께 쓰기 2단계 — Asset·Pet 연결 (선택)
+- 필요: 1025 실행 후. 내 계정의 Asset·Pet 공유 스위치가 실제 권한(Asset 가정 연결, Pet 공동 보호자)을 바꾸게 함. 1025에서 빠졌을 수 있는 Asset 이관도 보정. 기존 데이터 삭제 없음. 롤백: 1027-account-links-services-rollback.sql
+- https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1027-account-links-services.sql
