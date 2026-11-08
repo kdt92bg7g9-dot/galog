@@ -1967,6 +1967,7 @@ function __render(){
   __render._last = __render._last || null;
   const __screenChanged = __render._last !== s;
   __render._last = s;
+  if (s !== "doc" && window.__langSaved != null) { LANG = window.__langSaved; window.__langSaved = null; }
   if (s === "setup") app.innerHTML = viewSetup();
   else if (s === "denied") app.innerHTML = viewDenied();
   else if (s === "auth") app.innerHTML = chrome(viewAuth());
@@ -2075,6 +2076,8 @@ let LANG = (function () {
 })();
 let TR_LANG = (function () { try { const v = localStorage.getItem("ra.editLang"); return v && v !== "ko" ? v : "en"; } catch (e) { return "en"; } })();
 window.__setLang = function (v) {
+  /* 로그인한 본인의 '미리보기'에서 고른 언어는 임시 보기일 뿐: 저장하지 않고, 미리보기를 나가면 원래 설정으로 복귀 */
+  if (me) { if (window.__langSaved == null) window.__langSaved = LANG; LANG = isLang(v) ? v : "ko"; render(); return; }
   LANG = isLang(v) ? v : "ko";
   try { localStorage.setItem("ra.lang", LANG); } catch (e) {}
   render();
