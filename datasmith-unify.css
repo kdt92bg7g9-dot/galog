@@ -1,0 +1,269 @@
+/* ============================================================================
+   DATASMITH UNIFY v1 — Business 화면 규격으로 Asset · Pet · CV 통일 (v2.49.0)
+   · 배경·카드·버튼·입력·탭·글씨 크기는 모두 Business 와 같은 값, 서비스 대표색만 다릅니다.
+   · 기능·데이터·권한·주소는 전혀 건드리지 않는 "겉모습 전용" 레이어입니다.
+   · 되돌리려면 각 서비스 페이지의 이 파일 연결(또는 global-nav.js 의 주입 한 줄)만 빼면 됩니다.
+   · 적용 조건: <html data-ds-service="asset|pet|cv"> (global-nav.js 가 지정)
+   ============================================================================ */
+
+/* ── 1. 공통 토큰 (Business 와 동일 값) ── */
+html[data-ds-service]{
+  --u-bg:#F4F3EF; --u-surf:#FFFFFF; --u-ink:#1A1A1D; --u-ink2:#3B3B3F; --u-mid:#6B6B6E; --u-mid2:#8E8E92;
+  --u-hair:rgba(10,10,11,.12); --u-hair2:rgba(10,10,11,.28);
+  --u-ok:#1F8A5B; --u-err:#C2384B; --u-warn:#8A5F10; --u-r:12px; --u-rc:14px;
+}
+@media (prefers-color-scheme:dark){
+  html[data-ds-service="pet"],html[data-ds-service="cv"]{
+    --u-bg:#0A0A0B; --u-surf:#1A1A1E; --u-ink:#F4F3EF; --u-ink2:#CFCEC9; --u-mid:#9A9994; --u-mid2:#77766F;
+    --u-hair:rgba(244,243,239,.14); --u-hair2:rgba(244,243,239,.26); --u-ok:#4CC38A; --u-err:#E5697A; --u-warn:#E8B04B;
+    color-scheme:dark;
+  }
+}
+/* ── 서비스 대표색 (global-nav 의 서비스 색과 동일) ── */
+html[data-ds-service="asset"]{--u-acc:#2B4C7E;--u-acc2:#3B6199;--u-on:#FFFFFF;--u-soft:rgba(43,76,126,.10);--u-soft2:rgba(43,76,126,.05)}
+html[data-ds-service="pet"]  {--u-acc:#0F4A3F;--u-acc2:#17604F;--u-on:#FFFFFF;--u-soft:rgba(15,74,63,.10);--u-soft2:rgba(15,74,63,.05)}
+html[data-ds-service="cv"]   {--u-acc:#6D5BB5;--u-acc2:#7E6CC6;--u-on:#FFFFFF;--u-soft:rgba(109,91,181,.12);--u-soft2:rgba(109,91,181,.06)}
+@media (prefers-color-scheme:dark){
+  html[data-ds-service="pet"]{--u-acc:#7FD1B9;--u-acc2:#9BDECB;--u-on:#04211B;--u-soft:rgba(127,209,185,.16);--u-soft2:rgba(127,209,185,.08)}
+  html[data-ds-service="cv"] {--u-acc:#C3B4F2;--u-acc2:#D3C8F6;--u-on:#1A1030;--u-soft:rgba(195,180,242,.16);--u-soft2:rgba(195,180,242,.08)}
+}
+
+/* ── 2. 서비스 변수 연결 (각 서비스가 쓰던 색 이름을 통일 토큰으로) ── */
+html[data-ds-service="pet"]{
+  --paper:var(--u-bg); --card:var(--u-surf); --ink:var(--u-ink); --ink-2:var(--u-ink2); --ink-3:var(--u-mid); --ink-4:var(--u-mid2);
+  --line:var(--u-hair); --line-2:var(--u-hair2); --green:var(--u-acc); --green-2:var(--u-acc2); --mint:var(--u-soft); --mint-2:var(--u-soft2);
+  --signal:var(--u-err); --ok:var(--u-ok); --amber:var(--u-warn); --sh:none;
+}
+html[data-ds-service="cv"]{
+  --paper:var(--u-bg); --paper-2:var(--u-bg); --surface:var(--u-surf); --ink:var(--u-ink); --ink2:var(--u-ink2); --muted:var(--u-mid);
+  --line:var(--u-hair); --line-2:var(--u-hair2); --navy:var(--u-acc); --navy-soft:var(--u-soft); --danger:var(--u-err);
+}
+html[data-ds-service="asset"]{
+  --paper:var(--u-bg); --ink:var(--u-ink); --ink-2:var(--u-ink2); --ink-3:var(--u-mid); --ink-4:var(--u-mid2);
+  --line:var(--u-hair); --line-strong:var(--u-hair2); --brand:var(--u-acc);
+}
+html[data-ds-service] body{background:var(--u-bg);color:var(--u-ink);line-height:1.7;word-break:keep-all}
+
+/* ── 3. 공통 컴포넌트 규격 (카드 14px · 컨트롤 44px/12px · 입력 46px · 글씨) ── */
+/* 카드 */
+html[data-ds-service] .card,html[data-ds-service] .panel,html[data-ds-service] .tile,html[data-ds-service] .seccard{
+  background:var(--u-surf);border:1px solid var(--u-hair);border-radius:var(--u-rc);box-shadow:none}
+/* 버튼 */
+html[data-ds-service="pet"] .btn,html[data-ds-service="cv"] .btn,html[data-ds-service="asset"] .btn-ghost,html[data-ds-service="asset"] .btn-primary{
+  min-height:44px;border-radius:var(--u-r);font-size:13.5px;font-weight:600;letter-spacing:0}
+html[data-ds-service="pet"] .btn-sm,html[data-ds-service="cv"] .btn--sm{min-height:36px;font-size:12.5px;border-radius:var(--u-r)}
+html[data-ds-service="pet"] .btn-primary,html[data-ds-service="cv"] .btn,html[data-ds-service="asset"] .btn-primary{
+  background:var(--u-acc);border:1px solid var(--u-acc);color:var(--u-on);font-weight:700}
+html[data-ds-service="pet"] .btn-primary:hover,html[data-ds-service="cv"] .btn:hover,html[data-ds-service="asset"] .btn-primary:hover{background:var(--u-acc2);color:var(--u-on)}
+html[data-ds-service="pet"] .btn-line,html[data-ds-service="cv"] .btn--ghost,html[data-ds-service="asset"] .btn-ghost{
+  background:transparent;border:1px solid var(--u-hair2);color:var(--u-ink);font-weight:600}
+html[data-ds-service="pet"] .btn-line:hover,html[data-ds-service="cv"] .btn--ghost:hover,html[data-ds-service="asset"] .btn-ghost:hover{border-color:var(--u-acc);color:var(--u-acc);background:var(--u-soft2)}
+html[data-ds-service="pet"] .btn-ghost{background:var(--u-soft);color:var(--u-acc);border:1px solid transparent}
+html[data-ds-service="pet"] .btn-sig,html[data-ds-service="cv"] .btn--danger{background:transparent;border:1px solid var(--u-err);color:var(--u-err)}
+/* 입력 */
+html[data-ds-service] input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),
+html[data-ds-service] select,html[data-ds-service] textarea{
+  background:var(--u-bg);color:var(--u-ink);border:1px solid var(--u-hair2);border-radius:var(--u-r);min-height:46px;font-size:16px}
+html[data-ds-service] textarea{min-height:92px}
+html[data-ds-service] input:focus,html[data-ds-service] select:focus,html[data-ds-service] textarea:focus{
+  outline:2px solid var(--u-acc);outline-offset:1px;border-color:var(--u-acc);box-shadow:none}
+html[data-ds-service] ::placeholder{color:var(--u-mid2)}
+/* 칩 · 세그먼트 */
+html[data-ds-service="pet"] .chip,html[data-ds-service="asset"] .chip{background:transparent;border:1px solid var(--u-hair2);color:var(--u-ink);border-radius:999px}
+html[data-ds-service="pet"] .chip.on{background:var(--u-acc);border-color:var(--u-acc);color:var(--u-on)}
+html[data-ds-service="pet"] .seg{background:var(--u-bg);border:1px solid var(--u-hair2);border-radius:var(--u-r);padding:4px;gap:4px}
+html[data-ds-service="pet"] .seg button{height:auto;min-height:36px;border-radius:8px;color:var(--u-mid);font-size:13px}
+html[data-ds-service="pet"] .seg button.on{background:var(--u-ink);color:var(--u-bg);box-shadow:none;font-weight:700}
+/* 글씨 */
+html[data-ds-service] h1{font-size:20px;line-height:1.4;font-weight:700}
+html[data-ds-service] h2{font-size:15px;line-height:1.5;font-weight:700}
+html[data-ds-service] h3{font-size:14px;font-weight:700}
+html[data-ds-service="pet"] .card-head{border-bottom:1px solid var(--u-hair)}
+html[data-ds-service="pet"] .card-head h3{font-size:15px;font-weight:700}
+/* 상단·사이드 */
+html[data-ds-service="pet"] .rail,html[data-ds-service="pet"] aside.rail{background:var(--u-surf);border-color:var(--u-hair)}
+html[data-ds-service="pet"] .topbar{background:color-mix(in srgb,var(--u-bg) 92%,transparent);border-color:var(--u-hair)}
+/* 표 */
+html[data-ds-service] table th{color:var(--u-mid);font-weight:600;font-size:12px}
+html[data-ds-service] table td,html[data-ds-service] table th{border-color:var(--u-hair)}
+
+/* >>> GENERATED (scripts/gen-unify-dark.py) — 어두운 모드에서 남는 밝은 하드코딩 색을 통일 토큰으로 */
+@media (prefers-color-scheme:dark){
+html[data-ds-service="pet"] .topbar{background:var(--u-bg)}
+html[data-ds-service="pet"] .tb-btn{background:var(--u-surf)}
+html[data-ds-service="pet"] .hl.sig::after{background:var(--u-bg)}
+html[data-ds-service="pet"] .btn-line{background:var(--u-surf)}
+html[data-ds-service="pet"] .tag.n{background:var(--u-bg)}
+html[data-ds-service="pet"] .chip{background:var(--u-surf)}
+html[data-ds-service="pet"] .seg{background:var(--u-bg)}
+html[data-ds-service="pet"] .seg button.on{background:var(--u-surf)}
+html[data-ds-service="pet"] .input,html[data-ds-service="pet"] .select,html[data-ds-service="pet"] .textarea{background:var(--u-surf)}
+html[data-ds-service="pet"] .hero{background:var(--u-surf)}
+html[data-ds-service="pet"] .alert.r{border-color:var(--u-hair2);color:var(--u-ink)}
+html[data-ds-service="pet"] .alert.a{border-color:var(--u-hair2)}
+html[data-ds-service="pet"] .alert.g{border-color:var(--u-hair2);color:var(--u-ink)}
+html[data-ds-service="pet"] .led:hover{background:var(--u-surf)}
+html[data-ds-service="pet"] .day{background:var(--u-surf)}
+html[data-ds-service="pet"] .day:hover{background:var(--u-surf)}
+html[data-ds-service="pet"] .paste-box textarea{background:var(--u-surf)}
+html[data-ds-service="pet"] .paste-foot{background:var(--u-surf)}
+html[data-ds-service="pet"] .label-sheet{background:var(--u-surf)}
+html[data-ds-service="pet"] .gauge{background:var(--u-bg)}
+html[data-ds-service="pet"] .gauge .ticks i{background:var(--u-surf)}
+html[data-ds-service="pet"] .bar-mini{background:var(--u-bg)}
+html[data-ds-service="pet"] .post:hover{background:var(--u-surf)}
+html[data-ds-service="pet"] .snap{background:var(--u-surf)}
+html[data-ds-service="pet"] .delta-badge.flat{background:var(--u-bg)}
+html[data-ds-service="pet"] .answer .plan .ph{background:var(--u-surf)}
+html[data-ds-service="pet"] .plan-form{background:var(--u-surf)}
+html[data-ds-service="pet"] .plan-form .pf-head{background:var(--u-surf)}
+html[data-ds-service="pet"] .pf-row input{background:var(--u-surf)}
+html[data-ds-service="pet"] .pf-row input:focus{background:var(--u-surf)}
+html[data-ds-service="pet"] .pf-row input.cur{background:var(--u-bg)}
+html[data-ds-service="pet"] .pf-foot{background:var(--u-surf)}
+html[data-ds-service="pet"] .sp{background:var(--u-surf)}
+html[data-ds-service="pet"] .sp:hover{background:var(--u-surf)}
+html[data-ds-service="pet"] .cb{background:var(--u-surf)}
+html[data-ds-service="pet"] .switch::after{background:var(--u-surf)}
+html[data-ds-service="pet"] .modal{background:var(--u-surf)}
+html[data-ds-service="pet"] .m-head{background:var(--u-surf)}
+html[data-ds-service="pet"] .m-foot{background:var(--u-surf)}
+html[data-ds-service="pet"] .sheet{background:var(--u-surf)}
+html[data-ds-service="pet"] .sheet-foot{background:var(--u-surf)}
+html[data-ds-service="pet"] .qc{background:var(--u-surf)}
+html[data-ds-service="pet"] .stepper{background:var(--u-surf)}
+html[data-ds-service="pet"] .stepper button:hover{background:var(--u-bg)}
+html[data-ds-service="pet"] .tile{background:var(--u-surf)}
+html[data-ds-service="pet"] .mobile-bar{background:var(--u-surf)}
+html[data-ds-service="pet"] .vax-hero{background:var(--u-surf)}
+html[data-ds-service="pet"] .vax-card{background:var(--u-surf)}
+html[data-ds-service="pet"] .vstep .dot{background:var(--u-surf)}
+html[data-ds-service="pet"] .vstep.next .dot{background:var(--u-surf)}
+html[data-ds-service="pet"] .walk-timer{background:var(--u-surf)}
+html[data-ds-service="pet"] .mavatar.b{border-color:var(--u-hair2)}
+html[data-ds-service="pet"] .code-box{background:var(--u-surf)}
+html[data-ds-service="pet"] .qbtn{background:var(--u-surf)}
+html[data-ds-service="pet"] .qbtn:hover{background:var(--u-surf)}
+html[data-ds-service="pet"] .photo-drop{background:var(--u-surf)}
+html[data-ds-service="pet"] .photo-drop .ph{background:var(--u-surf)}
+html[data-ds-service="pet"] .avatar-stack .a{border:2px solid var(--u-hair2)}
+html[data-ds-service="pet"] .stat4{background:var(--u-surf)}
+html[data-ds-service="pet"] .care3-c{background:var(--u-surf)}
+html[data-ds-service="pet"] .auth-tabs{background:var(--paper-2,var(--u-bg))}
+html[data-ds-service="pet"] .af span{color:var(--ink-2,var(--u-ink))}
+html[data-ds-service="pet"] .auth-note b{color:var(--ink-2,var(--u-ink))}
+html[data-ds-service="pet"] .auth-warn{border:1px solid var(--u-hair2);color:var(--u-ink)}
+html[data-ds-service="pet"] .preview-bar{color:var(--u-ink)}
+html[data-ds-service="pet"] .preview-bar a{color:var(--u-ink)}
+html[data-ds-service="pet"] .setup-steps li{color:var(--ink-2,var(--u-ink))}
+html[data-ds-service="pet"] .setup-code{background:var(--paper-2,var(--u-bg));color:var(--ink-2,var(--u-ink))}
+html[data-ds-service="pet"] .pp-card{background:var(--paper,var(--u-surf));border:1.5px solid var(--line,var(--u-hair2))}
+html[data-ds-service="pet"] .pp-card.on{background:var(--u-surf)}
+html[data-ds-service="pet"] .pp-av{background:var(--u-surf);border:1px solid var(--line,var(--u-hair2))}
+html[data-ds-service="pet"] .pp-foot{border-top:1px solid var(--line,var(--u-hair2))}
+html[data-ds-service="pet"] .wk-btn{background:var(--u-surf);border:1px solid var(--line,var(--u-hair2))}
+html[data-ds-service="pet"] .pct.hi{background:var(--u-bg)}
+html[data-ds-service="pet"] .pct.md{background:var(--u-bg)}
+html[data-ds-service="pet"] .pct.lo{background:var(--u-bg);color:var(--u-mid)}
+html[data-ds-service="pet"] .apct-guide{background:var(--paper,var(--u-surf));border:1px solid var(--line,var(--u-hair2))}
+html[data-ds-service="pet"] .bulk-row{border-bottom:1px solid var(--line,var(--u-hair2))}
+html[data-ds-service="pet"] .imp-row{border-bottom:1px solid var(--line,var(--u-hair2))}
+html[data-ds-service="pet"] .imp-bar{background:var(--paper,var(--u-bg))}
+html[data-ds-service="pet"] .imp-note{border-top:1px solid var(--line,var(--u-hair2))}
+html[data-ds-service="pet"] .tag-btn{border:1px solid var(--line,var(--u-hair2));background:var(--u-surf)}
+html[data-ds-service="pet"] .focus-box{background:var(--u-surf);border:1px solid var(--line,var(--u-hair2))}
+html[data-ds-service="pet"] .focus-line{border-left:1px solid var(--line,var(--u-hair2))}
+html[data-ds-service="pet"] .focus-line mark,html[data-ds-service="pet"] .focus-body mark{background:var(--u-bg);color:var(--u-ink)}
+html[data-ds-service="pet"] .focus-foot{border-top:1px solid var(--line,var(--u-hair2))}
+html[data-ds-service="pet"] .focus-alias{background:var(--paper,var(--u-bg))}
+html[data-ds-service="pet"] .acct-block{border-top:1px solid var(--line,var(--u-hair2))}
+html[data-ds-service="pet"] .sync-fail{background:var(--u-surf);border:1px solid var(--u-hair2)}
+html[data-ds-service="pet"] .sf-txt b{color:var(--u-ink)}
+html[data-ds-service="pet"] .sf-txt span{color:var(--ink-2,var(--u-ink))}
+html[data-ds-service="pet"] .sf-txt i{color:var(--ink-3,var(--u-mid))}
+html[data-ds-service="pet"] #modalIn>.m-foot{background:var(--u-surf)}
+html[data-ds-service="pet"] .scan-guide{background:var(--u-surf);border:1px solid var(--line,var(--u-hair2))}
+html[data-ds-service="pet"] .sg-h span{border:1px solid var(--line,var(--u-hair2))}
+html[data-ds-service="pet"] .sg-steps li{color:var(--ink-2,var(--u-ink))}
+html[data-ds-service="pet"] .sg-steps i{background:var(--paper,var(--u-bg));color:var(--ink-2,var(--u-ink))}
+html[data-ds-service="pet"] .sg-steps b{color:var(--ink,var(--u-ink))}
+html[data-ds-service="pet"] .sg-prompt{border-top:1px dashed var(--line,var(--u-hair2))}
+html[data-ds-service="pet"] .sg-prompt textarea{color:var(--ink-2,var(--u-ink));background:var(--paper,var(--u-surf));border:1px solid var(--line,var(--u-hair2))}
+html[data-ds-service="pet"] .visit-row{border-bottom:1px solid var(--line,var(--u-hair2))}
+html[data-ds-service="pet"] .vr-cost{color:var(--ink-2,var(--u-ink))}
+html[data-ds-service="pet"] .vb-line{color:var(--ink-2,var(--u-ink))}
+html[data-ds-service="pet"] .vb-note{background:var(--paper,var(--u-surf))}
+html[data-ds-service="pet"] .vi-stats{border-bottom:1px solid var(--line,var(--u-hair2))}
+html[data-ds-service="pet"] .vi-fbar{background:var(--paper,var(--u-bg))}
+html[data-ds-service="pet"] .vi-note{border-top:1px solid var(--line,var(--u-hair2))}
+html[data-ds-service="pet"] .visit-row.sel{background:var(--u-surf)}
+html[data-ds-service="pet"] #modalIn .m-foot{background:var(--surface,var(--u-surf));border-top:1px solid var(--line,var(--u-hair2))}
+html[data-ds-service="pet"] .wf-tag{border:1px solid var(--line,var(--u-hair2));background:var(--card,var(--u-surf));color:var(--ink,var(--u-ink))}
+html[data-ds-service="pet"] .wf-tag.on{background:var(--accent-soft,var(--u-bg));color:var(--accent-ink,var(--u-ink))}
+html[data-ds-service="pet"] .wm-chk{border:1px solid var(--line,var(--u-hair2));background:var(--card,var(--u-surf))}
+html[data-ds-service="pet"] .wm-th{border:1px solid var(--line,var(--u-hair2))}
+html[data-ds-service="pet"] .wm-phs img{background:var(--bg-2,var(--u-bg))}
+html[data-ds-service="pet"] #modalIn .wp-code{background:var(--mint-2,var(--u-bg));border:1px solid var(--u-hair2);color:var(--u-ink)}
+html[data-ds-service="pet"] #modalIn .wp-chip{background:var(--u-surf);border:1px solid var(--u-hair2)}
+html[data-ds-service="pet"] #modalIn .wp-compose{border:1px solid var(--line,var(--u-hair2));background:var(--bg-2,var(--u-surf))}
+html[data-ds-service="pet"] #modalIn .wp-compose textarea{background:var(--u-surf)}
+html[data-ds-service="pet"] #modalIn .wp-compose .wm-ph + label.btn{background:var(--u-surf)}
+html[data-ds-service="pet"] .rail{background:var(--u-surf)}
+html[data-ds-service="pet"] .topbar .tb-btn.tb-quiet{color:var(--ink-3,var(--u-mid))}
+html[data-ds-service="pet"] .topbar .tb-btn.tb-quiet:hover{color:var(--ink,var(--u-ink))}
+html[data-ds-service="pet"] .topbar .tb-right span.tb-btn{color:var(--ink-3,var(--u-mid))}
+html[data-ds-service="pet"] .alert.n{background:var(--u-surf)}
+html[data-ds-service="pet"] .h-cell{background:var(--u-surf)}
+html[data-ds-service="pet"] .h-bar i{background:var(--u-bg)}
+html[data-ds-service="pet"] .act-row.sel{background:var(--u-surf)}
+html[data-ds-service="pet"] #h-selbar{background:var(--u-surf)}
+html[data-ds-service="pet"] .mi-list .act-row{border-bottom:1px solid var(--line,var(--u-hair2))}
+html[data-ds-service="pet"] .bp-card{background:var(--paper,var(--u-bg))!important}
+html[data-ds-service="cv"] ::selection{background:var(--u-bg)}
+html[data-ds-service="cv"] .btn--danger{border-color:var(--u-hair2)}
+html[data-ds-service="cv"] .pill--on{border-color:var(--u-hair2)}
+html[data-ds-service="cv"] .pill--exp{background:var(--u-bg);border-color:var(--u-hair2)}
+html[data-ds-service="cv"] .mobilebar{background:var(--u-bg)}
+html[data-ds-service="cv"] .wl{background:var(--u-bg)}
+html[data-ds-service="cv"] .wbox{border:1px solid var(--u-hair2);background:var(--u-surf)}
+html[data-ds-service="cv"] .gate__bar{background:var(--u-surf)}
+html[data-ds-service="cv"] .seal{background:var(--u-surf)}
+html[data-ds-service="cv"] .docwrap{background:var(--u-surf)}
+html[data-ds-service="cv"] .rail{background:var(--u-surf)}
+html[data-ds-service="cv"] .card{background:var(--u-surf)}
+html[data-ds-service="cv"] .side{background:var(--u-surf)}
+html[data-ds-service="cv"] .docwrap{background:var(--u-surf)!important}
+html[data-ds-service="cv"] .doc{background:var(--u-surf)!important}
+html[data-ds-service="cv"] .notice{background:var(--u-bg)!important;border-color:var(--u-hair2)!important}
+html[data-ds-service="cv"] .sum{border-top:1px solid var(--u-hair2)!important}
+html[data-ds-service="cv"] .btn--ghost{background:var(--u-surf)}
+html[data-ds-service="cv"] .btn--danger{background:var(--u-surf);border:1px solid var(--u-hair2)}
+html[data-ds-service="cv"] .btn--danger:hover{background:var(--u-bg)}
+html[data-ds-service="cv"] .langsw__b{background:var(--u-surf)}
+html[data-ds-service="cv"] .rel__a{background:var(--u-surf)}
+html[data-ds-service="cv"] .langsw__sel{background:var(--u-surf)}
+html[data-ds-service="cv"] .doc{color:var(--u-ink)!important}
+html[data-ds-service="cv"] .hero__role{color:var(--u-ink)!important}
+html[data-ds-service="cv"] .hero__contact{color:var(--u-ink)!important}
+html[data-ds-service="cv"] .hero__summary{color:var(--u-ink)!important}
+html[data-ds-service="cv"] .sec__desc{color:var(--u-mid)!important}
+html[data-ds-service="cv"] .tl__item{border-bottom:1px solid var(--u-hair2)!important}
+html[data-ds-service="cv"] .tl__period{color:var(--u-mid)!important}
+html[data-ds-service="cv"] .tl__org,html[data-ds-service="cv"] .card__org{color:var(--u-ink)!important}
+html[data-ds-service="cv"] .role{color:var(--u-mid)!important}
+html[data-ds-service="cv"] .tl__desc,html[data-ds-service="cv"] .card__desc{color:var(--u-ink)!important}
+html[data-ds-service="cv"] .tag{color:var(--u-mid)!important}
+html[data-ds-service="cv"] .notice{border-top:1px solid var(--u-hair2)!important;color:var(--u-mid)!important}
+html[data-ds-service="cv"] .doc__foot{border-top:1px solid var(--u-hair2)!important;color:var(--u-mid)!important}
+html[data-ds-service="cv"] .rel__k{color:var(--u-mid)!important}
+html[data-ds-service="cv"] .rel__a{color:var(--u-ink)!important}
+html[data-ds-service="cv"] .panel__note{color:var(--u-mid)}
+html[data-ds-service="cv"] .pagehead p{color:var(--u-mid)}
+html[data-ds-service="cv"] .side__toggle{background:var(--u-surf)}
+html[data-ds-service="cv"] .rel__a{background:var(--paper,var(--u-surf))!important;color:var(--ink2,var(--u-ink))!important}
+html[data-ds-service="cv"] .codetable tr{background:var(--surface,var(--u-surf))}
+html[data-ds-service="cv"] .irtable td.ir-v{color:var(--ink,var(--u-ink))}
+html[data-ds-service="cv"] .pv-bar__b{background:var(--u-surf);color:var(--u-ink)}
+html[data-ds-service="cv"] .itemrow:active{background:var(--u-bg)}
+}
+/* <<< GENERATED */

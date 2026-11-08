@@ -2365,7 +2365,7 @@ function renderOnb() {
   $('#onbIn').innerHTML = `
     <div class="onb-top">
       <div class="brand" style="padding:0">
-        <div class="ko">모아<span>펫</span></div>
+        <div class="ko">DATASMITH<span>PET</span></div>
         <div class="en">DATASMITH PET</div>
       </div>
       <div class="onb-steps">${[0, 1, 2].map(i => `<i class="${i <= onbStep ? 'on' : ''}"></i>`).join('')}</div>

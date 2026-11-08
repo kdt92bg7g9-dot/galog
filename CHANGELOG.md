@@ -1,3 +1,11 @@
+## v2.49.0 — Asset·Pet·CV 디자인 통일 (Business 규격) (2026-11-08)
+
+- [SQL 없음] DB·권한·주소 변경 없음 (겉모습 전용)
+- [디자인] 배경·카드(14px)·버튼(44px/12px)·입력창(46px)·탭/세그먼트·글씨 크기를 Business와 동일하게 통일. 서비스 대표색만 다르게: Asset 블루, Pet 청록(딥 그린), CV 보라. 기기의 밝은/어두운 설정을 Business처럼 따름(Pet·CV). 모든 기능·화면 구성은 그대로
+- [구조] 공통 파일 datasmith-unify.css(Pet·CV)·datasmith-unify-asset.css(Asset) 추가 — 문제 시 이 연결 한 줄만 빼면 원래대로 복구. 생성 스크립트 scripts/gen-unify-dark.py·build-unify-asset.py
+- [수정] Pet 시작 화면에 남아 있던 옛 이름 「모아펫」을 DATASMITH PET으로 변경
+- 이용약관·개인정보 처리방침: 변경 없음(수집 항목·기능 변화 없음) / 운영 원칙 14·15 추가
+
 ## v2.48.0 — Business 6단계: 거래처·미수금/미지급금·월 목표 (2026-11-08)
 
 - [SQL 선택(이 기능들을 쓰려면 필요, 롤백 포함)] sql/1016-business-bills.sql — 새 테이블 3개(거래처·미수/미지급·목표), 멤버 권한 항목 2개 추가, 백업/복원 version 4. 기존 데이터 변경 없음

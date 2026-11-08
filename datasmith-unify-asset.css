@@ -1,0 +1,100 @@
+/* (자동 생성 — scripts/build-unify-asset.py) DATASMITH UNIFY v1 · Asset 용 — Business 화면 규격으로 Asset · Pet · CV 통일 (v2.49.0)
+   · 배경·카드·버튼·입력·탭·글씨 크기는 모두 Business 와 같은 값, 서비스 대표색만 다릅니다.
+   · 기능·데이터·권한·주소는 전혀 건드리지 않는 "겉모습 전용" 레이어입니다.
+   · 되돌리려면 각 서비스 페이지의 이 파일 연결(또는 global-nav.js 의 주입 한 줄)만 빼면 됩니다.
+   · 적용 조건: <html data-ds-service="asset|pet|cv"> (global-nav.js 가 지정)
+   ============================================================================ */
+
+/* ── 1. 공통 토큰 (Business 와 동일 값) ── */
+html:root{
+  --u-bg:#F4F3EF; --u-surf:#FFFFFF; --u-ink:#1A1A1D; --u-ink2:#3B3B3F; --u-mid:#6B6B6E; --u-mid2:#8E8E92;
+  --u-hair:rgba(10,10,11,.12); --u-hair2:rgba(10,10,11,.28);
+  --u-ok:#1F8A5B; --u-err:#C2384B; --u-warn:#8A5F10; --u-r:12px; --u-rc:14px;
+}
+@media (prefers-color-scheme:dark){
+  html[data-ds-service="pet"],html[data-ds-service="cv"]{
+    --u-bg:#0A0A0B; --u-surf:#1A1A1E; --u-ink:#F4F3EF; --u-ink2:#CFCEC9; --u-mid:#9A9994; --u-mid2:#77766F;
+    --u-hair:rgba(244,243,239,.14); --u-hair2:rgba(244,243,239,.26); --u-ok:#4CC38A; --u-err:#E5697A; --u-warn:#E8B04B;
+    color-scheme:dark;
+  }
+}
+/* ── 서비스 대표색 (global-nav 의 서비스 색과 동일) ── */
+html:root{--u-acc:#2B4C7E;--u-acc2:#3B6199;--u-on:#FFFFFF;--u-soft:rgba(43,76,126,.10);--u-soft2:rgba(43,76,126,.05)}
+html[data-ds-service="pet"]  {--u-acc:#0F4A3F;--u-acc2:#17604F;--u-on:#FFFFFF;--u-soft:rgba(15,74,63,.10);--u-soft2:rgba(15,74,63,.05)}
+html[data-ds-service="cv"]   {--u-acc:#6D5BB5;--u-acc2:#7E6CC6;--u-on:#FFFFFF;--u-soft:rgba(109,91,181,.12);--u-soft2:rgba(109,91,181,.06)}
+@media (prefers-color-scheme:dark){
+  html[data-ds-service="pet"]{--u-acc:#7FD1B9;--u-acc2:#9BDECB;--u-on:#04211B;--u-soft:rgba(127,209,185,.16);--u-soft2:rgba(127,209,185,.08)}
+  html[data-ds-service="cv"] {--u-acc:#C3B4F2;--u-acc2:#D3C8F6;--u-on:#1A1030;--u-soft:rgba(195,180,242,.16);--u-soft2:rgba(195,180,242,.08)}
+}
+
+/* ── 2. 서비스 변수 연결 (각 서비스가 쓰던 색 이름을 통일 토큰으로) ── */
+html[data-ds-service="pet"]{
+  --paper:var(--u-bg); --card:var(--u-surf); --ink:var(--u-ink); --ink-2:var(--u-ink2); --ink-3:var(--u-mid); --ink-4:var(--u-mid2);
+  --line:var(--u-hair); --line-2:var(--u-hair2); --green:var(--u-acc); --green-2:var(--u-acc2); --mint:var(--u-soft); --mint-2:var(--u-soft2);
+  --signal:var(--u-err); --ok:var(--u-ok); --amber:var(--u-warn); --sh:none;
+}
+html[data-ds-service="cv"]{
+  --paper:var(--u-bg); --paper-2:var(--u-bg); --surface:var(--u-surf); --ink:var(--u-ink); --ink2:var(--u-ink2); --muted:var(--u-mid);
+  --line:var(--u-hair); --line-2:var(--u-hair2); --navy:var(--u-acc); --navy-soft:var(--u-soft); --danger:var(--u-err);
+}
+html:root{
+  --paper:var(--u-bg); --ink:var(--u-ink); --ink-2:var(--u-ink2); --ink-3:var(--u-mid); --ink-4:var(--u-mid2);
+  --line:var(--u-hair); --line-strong:var(--u-hair2); --brand:var(--u-acc);
+}
+html body{background:var(--u-bg);color:var(--u-ink);line-height:1.7;word-break:keep-all}
+
+/* ── 3. 공통 컴포넌트 규격 (카드 14px · 컨트롤 44px/12px · 입력 46px · 글씨) ── */
+/* 카드 */
+html .card,html .panel,html .tile,html .seccard{
+  background:var(--u-surf);border:1px solid var(--u-hair);border-radius:var(--u-rc);box-shadow:none}
+/* 버튼 */
+html[data-ds-service="pet"] .btn,html[data-ds-service="cv"] .btn,html .btn-ghost,html .btn-primary{
+  min-height:44px;border-radius:var(--u-r);font-size:13.5px;font-weight:600;letter-spacing:0}
+html[data-ds-service="pet"] .btn-sm,html[data-ds-service="cv"] .btn--sm{min-height:36px;font-size:12.5px;border-radius:var(--u-r)}
+html[data-ds-service="pet"] .btn-primary,html[data-ds-service="cv"] .btn,html .btn-primary{
+  background:var(--u-acc);border:1px solid var(--u-acc);color:var(--u-on);font-weight:700}
+html[data-ds-service="pet"] .btn-primary:hover,html[data-ds-service="cv"] .btn:hover,html .btn-primary:hover{background:var(--u-acc2);color:var(--u-on)}
+html[data-ds-service="pet"] .btn-line,html[data-ds-service="cv"] .btn--ghost,html .btn-ghost{
+  background:transparent;border:1px solid var(--u-hair2);color:var(--u-ink);font-weight:600}
+html[data-ds-service="pet"] .btn-line:hover,html[data-ds-service="cv"] .btn--ghost:hover,html .btn-ghost:hover{border-color:var(--u-acc);color:var(--u-acc);background:var(--u-soft2)}
+html[data-ds-service="pet"] .btn-ghost{background:var(--u-soft);color:var(--u-acc);border:1px solid transparent}
+html[data-ds-service="pet"] .btn-sig,html[data-ds-service="cv"] .btn--danger{background:transparent;border:1px solid var(--u-err);color:var(--u-err)}
+/* 입력 */
+html input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),
+html select,html textarea{
+  background:var(--u-bg);color:var(--u-ink);border:1px solid var(--u-hair2);border-radius:var(--u-r);min-height:46px;font-size:16px}
+html textarea{min-height:92px}
+html input:focus,html select:focus,html textarea:focus{
+  outline:2px solid var(--u-acc);outline-offset:1px;border-color:var(--u-acc);box-shadow:none}
+html ::placeholder{color:var(--u-mid2)}
+/* 칩 · 세그먼트 */
+html[data-ds-service="pet"] .chip,html .chip{background:transparent;border:1px solid var(--u-hair2);color:var(--u-ink);border-radius:999px}
+html[data-ds-service="pet"] .chip.on{background:var(--u-acc);border-color:var(--u-acc);color:var(--u-on)}
+html[data-ds-service="pet"] .seg{background:var(--u-bg);border:1px solid var(--u-hair2);border-radius:var(--u-r);padding:4px;gap:4px}
+html[data-ds-service="pet"] .seg button{height:auto;min-height:36px;border-radius:8px;color:var(--u-mid);font-size:13px}
+html[data-ds-service="pet"] .seg button.on{background:var(--u-ink);color:var(--u-bg);box-shadow:none;font-weight:700}
+/* 글씨 */
+html h1{font-size:20px;line-height:1.4;font-weight:700}
+html h2{font-size:15px;line-height:1.5;font-weight:700}
+html h3{font-size:14px;font-weight:700}
+html[data-ds-service="pet"] .card-head{border-bottom:1px solid var(--u-hair)}
+html[data-ds-service="pet"] .card-head h3{font-size:15px;font-weight:700}
+/* 상단·사이드 */
+html[data-ds-service="pet"] .rail,html[data-ds-service="pet"] aside.rail{background:var(--u-surf);border-color:var(--u-hair)}
+html[data-ds-service="pet"] .topbar{background:color-mix(in srgb,var(--u-bg) 92%,transparent);border-color:var(--u-hair)}
+/* 표 */
+html table th{color:var(--u-mid);font-weight:600;font-size:12px}
+html table td,html table th{border-color:var(--u-hair)}
+
+
+/* ── Asset 전용: Tailwind 로 구워진 남색(#0C1E36)을 대표색(하늘/블루)으로 ── */
+html .bg-\[\#0C1E36\],html .bg-blue-700{background-color:var(--u-acc)}
+html .bg-\[\#0C1E36\]\/5,html .bg-\[\#0C1E36\]\/\[0\.04\]{background-color:var(--u-soft2)}
+html .bg-blue-700\/25{background-color:color-mix(in srgb,var(--u-acc) 25%,transparent)}
+html .text-\[\#0C1E36\],html .text-blue-700{color:var(--u-acc)}
+html .border-\[\#0C1E36\],html .border-blue-700{border-color:var(--u-acc)}
+html .border-\[\#0C1E36\]\/15{border-color:color-mix(in srgb,var(--u-acc) 15%,transparent)}
+html .ring-\[\#0C1E36\]{--tw-ring-color:var(--u-acc)}
+html .focus\:border-\[\#0C1E36\]:focus{border-color:var(--u-acc)}
+html .active\:bg-blue-700:active{background-color:var(--u-acc2)}
+html .btn-primary:active{background:var(--u-acc2)}

@@ -42,6 +42,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ko">
+      <head>
+        {/* 통일 디자인(Business 규격 + Asset 대표색) — 겉모습 전용 레이어 */}
+        <link rel="stylesheet" href="/datasmith-unify-asset.css" />
+      </head>
       <body className="min-h-screen">
         {/* DATASMITH 는 좌측 메뉴를 그룹형 드로어로 제공 — 공통 상단 바가 햄버거(#cb-menu)를 만들도록 플래그를 먼저 설정 */}
         <script dangerouslySetInnerHTML={{ __html: 'window.LIVERA_NAV_DRAWER=1' }} />
