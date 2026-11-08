@@ -153,7 +153,7 @@ button.primary:disabled{opacity:.45;cursor:default}
             <div id="su-s3" style="display:none">
               <button type="button" class="su-back" data-back="2">← 이전 단계</button>
               <div id="su-summary" class="note" style="border:1px solid var(--hair);padding:10px 12px;margin-top:6px"></div>
-              <label>가입 방법 선택</label>
+              <label id="up-method-lbl">가입 방법 선택</label>
               <div class="sso" id="sso-up"></div>
               <div id="up-email-box" style="display:none">
                 <div id="up-extra">
@@ -376,7 +376,15 @@ function buildSso(){
         /* 이메일로 계속하기 → 기존 이메일 로그인·가입 입력 화면을 펼침 */
         if(m==='up'&&SIGNUP_CLOSED){say('현재는 가입 가능 기간이 아닙니다. 자세한 내용은 관리팀에 문의해 주세요.',false);return}
         var bx=$(m==='in'?'in-email-box':'up-email-box');bx.style.display='block';
-        b.style.display='none';
+        /* 이메일을 고르면 방법 선택 영역(구글·이메일 버튼)을 접고, 입력 칸 위에 「다른 방법으로」 되돌아가기 링크를 둡니다 */
+        var sb2=$('sso-'+m);if(sb2)sb2.style.display='none';
+        var lb=$('up-method-lbl');if(m==='up'&&lb)lb.style.display='none';
+        if(!bx.querySelector('.m-back')){
+          var bk=document.createElement('button');bk.type='button';bk.className='m-back';bk.textContent='← 다른 방법으로 '+(m==='up'?'가입':'로그인');
+          bk.style.cssText='font:inherit;font-size:12px;color:var(--mid);background:none;border:0;padding:6px 0 14px;cursor:pointer;text-align:left;display:block';
+          bk.onclick=function(){bx.style.display='none';if(sb2)sb2.style.display='flex';if(m==='up'&&lb)lb.style.display='block'};
+          bx.insertBefore(bk,bx.firstChild);
+        }
         var fi=$(m==='in'?'in-email':'up-email');try{fi.focus({preventScroll:false})}catch(e){}
         return;
       }
@@ -402,16 +410,21 @@ buildSso();
 (async function boot(){
   var q=new URLSearchParams(location.search);
   if(q.get('reset')==='1')say('메일 링크의 안내에 따라 새 비밀번호를 설정한 뒤 로그인해 주세요.',true);
+  /* 구글 로그인으로 돌아온 직후: 가입 여부 확인이 끝나기 전에 공통 바가 「로그인되었습니다」를 띄우지 않도록 먼저(동기적으로) 내려 둡니다 */
+  try{if(sessionStorage.getItem('livera.oauth')==='login')sessionStorage.removeItem('livera.welcome')}catch(e){}
   var s=await sb.auth.getSession();
   if(s&&s.data&&s.data.session){
     /* 로그인 탭에서 구글로 왔는데 멤버십이 없는 구글 전용 계정(관리자 제외)이면 '가입하지 않은 계정'으로 안내하고 로그아웃 */
     var om=null;try{om=sessionStorage.getItem('livera.oauth');sessionStorage.removeItem('livera.oauth')}catch(e){}
     if(om==='login'){
+      /* 확인이 끝나기 전에 공통 바가 「로그인되었습니다」 알림을 먼저 띄우지 않도록 알림 표시를 잠시 내려 둡니다 */
+      try{sessionStorage.removeItem('livera.welcome')}catch(e){}
       try{
         var u=s.data.session.user,ids=u.identities||[];
         var onlyOauth=ids.length>0&&ids.every(function(x){return x.provider!=='email'});
-        var pend=null;try{pend=localStorage.getItem('livera.pending')}catch(e){}
-        if(onlyOauth&&!pend){
+        /* 로그인 탭에서 시작한 구글 로그인은 이전 가입 시도가 남긴 임시 선택값(livera.pending)을 무시하고 지웁니다 */
+        try{localStorage.removeItem('livera.pending')}catch(e){}
+        if(onlyOauth){
           var mm=await sb.rpc('my_membership');
           var ia=await sb.rpc('livera_is_admin');
           if(!(mm&&mm.data&&mm.data.tier)&&!(ia&&ia.data===true)){
@@ -421,13 +434,14 @@ buildSso();
           }
         }
       }catch(e){}
+      try{sessionStorage.setItem('livera.welcome','1')}catch(e){}
     }
     location.replace(nextPath());return}   // 이미 로그인 → 곧장
   if(q.get('mode')==='up')setMode('up');else setMode('in');
 })();
 </script>
 <script src="/membership-ui.js?v=279c04b28c" defer></script>
-<script src="/datasmith-version.js?v=2039854874" defer></script>
+<script src="/datasmith-version.js?v=5d37a3d9af" defer></script>
 <script src="/global-nav.js?v=2.10.0" defer></script>
 <script src="/install-prompt.js?v=804e932ad9" defer></script>
 </body>
