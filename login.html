@@ -394,7 +394,7 @@ function buildSso(){
         if(!window.__upPlan||upStep!==3){say('멤버십을 먼저 선택해 주세요.',false);return}
         pendSave(true);
       }
-      try{sessionStorage.setItem('livera.welcome','1');sessionStorage.setItem('livera.oauth',m==='up'?'up':'login')}catch(e){}
+      try{if(m!=='up')sessionStorage.setItem('livera.welcome','1');sessionStorage.setItem('livera.oauth',m==='up'?'up':'login')}catch(e){}  /* 가입은 내 계정에서 「회원가입이 완료되었습니다」로 안내하므로 로그인 알림을 띄우지 않음 */
       var opt={redirectTo:m==='up'?location.origin+'/account.html':location.origin+'/login.html?next='+encodeURIComponent(nextPath())};
       if(s.scopes)opt.scopes=s.scopes;
       say('연결하는 중입니다',true);
@@ -441,7 +441,7 @@ buildSso();
 })();
 </script>
 <script src="/membership-ui.js?v=279c04b28c" defer></script>
-<script src="/datasmith-version.js?v=5d37a3d9af" defer></script>
+<script src="/datasmith-version.js?v=98213daf39" defer></script>
 <script src="/global-nav.js?v=2.10.0" defer></script>
 <script src="/install-prompt.js?v=804e932ad9" defer></script>
 </body>
