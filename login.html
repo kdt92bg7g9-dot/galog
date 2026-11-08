@@ -412,6 +412,20 @@ buildSso();
   if(q.get('reset')==='1')say('메일 링크의 안내에 따라 새 비밀번호를 설정한 뒤 로그인해 주세요.',true);
   /* 구글 로그인으로 돌아온 직후: 가입 여부 확인이 끝나기 전에 공통 바가 「로그인되었습니다」를 띄우지 않도록 먼저(동기적으로) 내려 둡니다 */
   try{if(sessionStorage.getItem('livera.oauth')==='login')sessionStorage.removeItem('livera.welcome')}catch(e){}
+  /* 구글 로그인 복귀 시 서버가 오류를 돌려준 경우(예: 신규 계정 생성 실패) 원문 대신 이해하기 쉬운 안내를 보여줌 */
+  var errHtml='';
+  try{
+    var hp=new URLSearchParams((location.hash||'').replace(/^#/,'')),ed=q.get('error_description')||hp.get('error_description')||'';
+    if(ed||q.get('error')||hp.get('error')){
+      try{sessionStorage.removeItem('livera.welcome');sessionStorage.removeItem('livera.oauth')}catch(e){}
+      var isNew=/saving new user/i.test(ed);
+      errHtml=isNew
+        ?'계정을 만들지 못했습니다. 현재 가입이 제한되어 있거나 일시적인 문제일 수 있습니다. 잠시 후 다시 시도하시고, 계속되면 <a href="mailto:admin@datasmith.co.kr" style="color:var(--white);text-decoration:underline;text-underline-offset:3px">관리팀</a>에 문의해 주세요.'
+        :'로그인을 완료하지 못했습니다. 다시 시도해 주세요. 계속되면 <a href="mailto:admin@datasmith.co.kr" style="color:var(--white);text-decoration:underline;text-underline-offset:3px">관리팀</a>에 문의해 주세요.';
+      msg.innerHTML=errHtml;msg.className='msg bad';
+      try{history.replaceState(null,'',location.pathname)}catch(e){}
+    }
+  }catch(e){}
   var s=await sb.auth.getSession();
   if(s&&s.data&&s.data.session){
     /* 로그인 탭에서 구글로 왔는데 멤버십이 없는 구글 전용 계정(관리자 제외)이면 '가입하지 않은 계정'으로 안내하고 로그아웃 */
@@ -438,10 +452,11 @@ buildSso();
     }
     location.replace(nextPath());return}   // 이미 로그인 → 곧장
   if(q.get('mode')==='up')setMode('up');else setMode('in');
+  if(errHtml){msg.innerHTML=errHtml;msg.className='msg bad'}
 })();
 </script>
 <script src="/membership-ui.js?v=279c04b28c" defer></script>
-<script src="/datasmith-version.js?v=98213daf39" defer></script>
+<script src="/datasmith-version.js?v=3248d3bb4d" defer></script>
 <script src="/global-nav.js?v=2.10.0" defer></script>
 <script src="/install-prompt.js?v=804e932ad9" defer></script>
 </body>
