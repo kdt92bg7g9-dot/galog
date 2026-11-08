@@ -12,4 +12,7 @@ select t.tgname as trigger_name, p.proname as function_name, pg_get_triggerdef(t
 from pg_trigger t join pg_proc p on p.oid = t.tgfoid
 where t.tgrelid = 'auth.users'::regclass and not t.tgisinternal;
 
+-- ②-2 탈퇴 후 7일 재가입 제한 기록 (가장 의심되는 원인) — 최근 탈퇴 기록. email 이 가입하려던 계정이고 deleted_at 이 7일 이내이면 그것이 원인입니다.
+select email, user_id, deleted_at, deleted_at + interval '7 days' as locked_until from livfolio.account_deletions order by deleted_at desc limit 20;
+
 -- ③ (선택) 가입 직후 오류 기록: Supabase 대시보드 > Logs > Postgres Logs 에서 "SIGNUP_CLOSED" 또는 "error" 검색
