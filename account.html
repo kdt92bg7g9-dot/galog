@@ -353,7 +353,10 @@ $('btn-del').onclick=async function(){
       if(pend){
         localStorage.removeItem('livera.pending');
         var wel=pend.sso?'회원가입이 완료되었습니다. ':'';
-        if(pend.plan==='free'){
+        var hasM=false;
+        if(pend.sso){try{var mq=await sb2.rpc('my_membership');hasM=!!(mq&&mq.data&&mq.data.tier)}catch(e){}}
+        if(hasM){ mmsg('이미 가입된 계정입니다. 로그인되었습니다.',true); }
+        else if(pend.plan==='free'){
           try{
             var r=await sb2.rpc('start_free_trial',{p_service:pend.services&&pend.services[0]});
             if(!r.error)mmsg(wel+'7일 무료 이용이 시작되었습니다.',true);

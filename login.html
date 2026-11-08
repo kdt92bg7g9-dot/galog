@@ -403,20 +403,20 @@ buildSso();
   if(q.get('reset')==='1')say('메일 링크의 안내에 따라 새 비밀번호를 설정한 뒤 로그인해 주세요.',true);
   var s=await sb.auth.getSession();
   if(s&&s.data&&s.data.session){
-    /* 로그인 탭에서 구글로 왔는데 방금 새로 만들어진 계정(가입 이력·멤버십 없음)이면 '가입하지 않은 계정'으로 안내하고 로그아웃 */
+    /* 로그인 탭에서 구글로 왔는데 멤버십이 없는 구글 전용 계정(관리자 제외)이면 '가입하지 않은 계정'으로 안내하고 로그아웃 */
     var om=null;try{om=sessionStorage.getItem('livera.oauth');sessionStorage.removeItem('livera.oauth')}catch(e){}
     if(om==='login'){
       try{
         var u=s.data.session.user,ids=u.identities||[];
         var onlyOauth=ids.length>0&&ids.every(function(x){return x.provider!=='email'});
-        var young=(Date.now()-new Date(u.created_at).getTime())<10*60*1000;
         var pend=null;try{pend=localStorage.getItem('livera.pending')}catch(e){}
-        if(onlyOauth&&young&&!pend){
+        if(onlyOauth&&!pend){
           var mm=await sb.rpc('my_membership');
-          if(!(mm&&mm.data&&mm.data.tier)){
+          var ia=await sb.rpc('livera_is_admin');
+          if(!(mm&&mm.data&&mm.data.tier)&&!(ia&&ia.data===true)){
             try{sessionStorage.removeItem('livera.welcome')}catch(e){}
             await sb.auth.signOut();setMode('up');
-            say('가입하지 않은 계정입니다. 아래에서 회원가입을 먼저 진행해 주세요.',false);return;
+            say('가입하지 않았거나 가입이 완료되지 않은 계정입니다. 아래에서 회원가입을 진행해 주세요.',false);return;
           }
         }
       }catch(e){}
