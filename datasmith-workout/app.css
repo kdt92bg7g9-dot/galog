@@ -70,3 +70,8 @@
 button,[data-act],.stp input{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .stp .stn{width:58px;height:36px;padding:0 2px;text-align:center;border:1px solid var(--hair2);border-radius:10px;background:var(--bg);color:var(--ink);font-size:16px;font-weight:700;-webkit-appearance:none;appearance:none}
 .stp .stn:focus{outline:2px solid var(--gold);outline-offset:1px}
+
+.sec{font-size:13px;color:var(--mid);margin:14px 0 6px;font-weight:700}
+.al{margin:0;padding-left:18px;font-size:13.5px;line-height:1.7}
+.al li{margin-bottom:4px}
+.kpi.tap{cursor:pointer}

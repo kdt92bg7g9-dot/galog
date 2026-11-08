@@ -7,7 +7,7 @@
     livfolio: '\uac1c\uc778 \uc790\uc0b0 \u00b7 \uac00\uce58 \uad00\ub9ac',
     moapet: '\ubc18\ub824\ub3d9\ubb3c \ub77c\uc774\ud504 \u00b7 \ucf00\uc5b4 \uae30\ub85d',
     resume: '\uacbd\ub825 \u00b7 \uc804\ubb38\uc131 \uc544\uce74\uc774\ube0c',
-    workout: '운동 기록 · 루틴 · 커뮤니티',
+    workout: '종합 운동 기록 · 분석 · 커뮤니티',
     business: '\ub9e4\ucd9c \u00b7 \uc190\uc775 \u00b7 \uc5c5\uc885\ubcc4 \uad00\ub9ac',
   };
   var PLANS = {

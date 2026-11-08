@@ -94,3 +94,15 @@ psql로 실행할 때는 이 파일들을 쓰지 말고 000-master-all-in-one.sq
 - 내용: 서비스 목록 표(livera_services) 도입. 서비스 수 N(Business 제외)에 비례해 Plus=max(1,round(N/3)), Premium=max(2,round(N/2)), Elite=max(3,N−1), Master=N(전체). 새 서비스는 목록에 한 줄만 추가하면 등급 구성이 자동 조정됩니다. Master는 Redeem Code로만 부여.
 - 주의: 기존 Elite 회원은 현재 서비스 전체 권한이 이용권으로 옮겨져 유지됩니다(백필).
 - 되돌리기: Master 회원이 있으면 거부됩니다. 실행 후 sql/1010-business-service.sql 을 다시 실행해 함수를 복원하세요.
+
+
+## 1021 — Workout 신체 정보 · 인바디 · 칼로리 (선택 · 1017 적용 후, 새 기능에만 필요)
+- 파일: sql/1021-workout-body.sql · 되돌리기: sql/1021-workout-body-rollback.sql
+- 내용: 표 2개(wk_profile 성별·키·몸무게·출생연도+동의 시각, wk_body_logs 인바디 날짜별 JSON), wk_sets 에 세트 진행 시간(active_sec) 칸 1개 추가. 모두 본인만 조회(RLS), 커뮤니티에 공개되지 않음
+- 실행 전에는 설정의 신체·인바디 영역이 「준비 중」으로 보이고 나머지는 그대로입니다. 되돌리면 신체·인바디 데이터가 삭제됩니다(먼저 백업)
+
+## 1022 — Workout 기록 방식 · 구간 기록 · 보고서 항목 (선택 · 1017 적용 후, 공유는 1018 이후)
+- 파일: sql/1022-workout-flows.sql · 되돌리기: sql/1022-workout-flows-rollback.sql
+- 내용: 표 4개(wk_flows 내 기록 방식, wk_laps 구간 기록, wk_session_metrics 운동 1회 요약값, wk_flow_reports 신고), wk_plans.report_defs 칸 1개, 함수 4개(공유·목록·불러오기·신고). 공유는 방식의 이름·구간 구성만 닉네임과 함께 보이고 운동 기록은 공유되지 않음
+- 순서: 1017 → 1018 → 1019 → (1020) → 1021 → 1022. 1019 적용 후에는 1018을 다시 실행하지 마세요
+- 되돌리면 기록 방식·구간 기록이 삭제됩니다(먼저 백업)

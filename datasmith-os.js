@@ -12,7 +12,7 @@
     { key: 'moapet', name: 'DATASMITH Pet', ko: 'DATASMITH Pet', desc: '반려동물 라이프 · 케어 기록', url: '/datasmith-pet/' },
     { key: 'resume', name: 'DATASMITH CV', ko: '경력 아카이브', desc: '경력 · 전문성 아카이브', url: '/datasmith-cv/#/admin' },
     { key: 'business', name: 'DATASMITH Business', ko: 'DATASMITH Business', desc: '매출 · 손익 · 업종별 관리', url: '/datasmith-business/' },
-    { key: 'workout', name: 'DATASMITH Workout', ko: 'DATASMITH Workout', desc: '운동 기록 · 루틴 · 커뮤니티', url: '/datasmith-workout/' }
+    { key: 'workout', name: 'DATASMITH Workout', ko: 'DATASMITH Workout', desc: '종합 운동 기록 · 분석 · 커뮤니티', url: '/datasmith-workout/' }
   ];
   var OPEN_APPS = {};
   var TIER_KO = { free: 'Free', plus: 'Plus', premium: 'Premium', elite: 'Elite', master: 'Master', business: 'Business' };
