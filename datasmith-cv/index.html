@@ -2882,7 +2882,7 @@ function bulkEditModal(secId) {
   if (ui.beSec !== secId || !Array.isArray(ui.beSel)) ui.beSel = (sec.items || []).map((x) => x.id);
   ui.beSec = secId;
   const selList = (sec.items || []).slice().sort((a, b) => (a.position || 0) - (b.position || 0)).map((it) =>
-    '<label style="display:flex;gap:8px;align-items:flex-start;padding:6px 2px;font-size:13px;line-height:1.5;cursor:pointer"><input type="checkbox" data-be-id="' + esc(it.id) + '"' + (ui.beSel.indexOf(it.id) >= 0 ? " checked" : "") + ' style="margin-top:3px;flex:none" /><span style="min-width:0;word-break:break-word">' + esc(it.title || it.org || "(제목 없음)") + (it.org && it.title ? ' <span style="color:var(--ink3)">· ' + esc(it.org) + '</span>' : "") + '</span></label>').join("");
+    '<label style="display:flex;gap:10px;align-items:flex-start;width:100%;padding:8px 2px;margin:0;font-size:14px;font-weight:400;line-height:1.5;cursor:pointer;border-bottom:1px solid var(--line)"><input type="checkbox" data-be-id="' + esc(it.id) + '"' + (ui.beSel.indexOf(it.id) >= 0 ? " checked" : "") + ' style="width:20px;min-width:20px;max-width:20px;height:20px;padding:0;margin:1px 0 0;flex:0 0 20px" /><span style="flex:1 1 0;min-width:0;word-break:keep-all;overflow-wrap:anywhere;white-space:normal">' + esc(it.title || it.org || "(제목 없음)") + (it.org && it.title ? ' <span style="color:var(--ink3)">· ' + esc(it.org) + '</span>' : "") + '</span></label>').join("");
   openModal('<div class="modal__head"><h2>항목 일괄 수정 · ' + esc(sec.title || "") + '</h2><button class="xbtn" data-act="modal-close">×</button></div>' +
     '<div class="modal__body">' +
       '<p class="hint" style="margin:0 0 12px">이 섹션에서 고른 항목을 JSON으로 복사해 AI나 편집기로 한꺼번에 고친 뒤, 아래에 붙여넣어 반영합니다.</p>' +
