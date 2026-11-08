@@ -37,6 +37,9 @@
 /brand/datasmith-on-dark.svg
   Cache-Control: public, max-age=2592000
 
+/brand/datasmith-on-light.svg
+  Cache-Control: public, max-age=2592000
+
 /datasmith-cv/assets/img/favicon.svg
   Cache-Control: public, max-age=2592000
 
