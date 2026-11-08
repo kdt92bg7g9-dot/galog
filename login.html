@@ -104,7 +104,7 @@ button.primary:disabled{opacity:.45;cursor:default}
 <meta name="theme-color" content="#0A0A0B">
 <meta name="application-name" content="DATASMITH">
 <meta name="apple-mobile-web-app-title" content="DATASMITH">
-<link rel="stylesheet" href="/datasmith-lightpage.css?v=a3208248b2">
+<link rel="stylesheet" href="/datasmith-lightpage.css?v=eee69b196d">
 </head>
 <body>
 <main class="wrap">
@@ -461,9 +461,14 @@ buildSso();
 })();
 </script>
 <script src="/membership-ui.js?v=96d20ce3be" defer></script>
-<script src="/datasmith-version.js?v=2d469c85b4" defer></script>
+<script src="/datasmith-version.js?v=b2b3e406d1" defer></script>
 <script src="/datasmith-saveguard.js?v=f0d5e902f7"></script><script src="/global-nav.js?v=2.10.0" defer></script>
 <script src="/service-catalog.js?v=48642f6faa" defer></script>
 <script src="/install-prompt.js?v=804e932ad9" defer></script>
+<script>
+/* 라이트/다크에 맞춰 로고 이미지 교체 */
+(function(){function sw(){var l=document.documentElement.getAttribute('data-ds-theme')==='light';document.querySelectorAll('img[src*="datasmith-on-"]').forEach(function(i){var n=i.getAttribute('src').replace(/datasmith-on-(dark|light)/,'datasmith-on-'+(l?'light':'dark'));if(i.getAttribute('src')!==n)i.setAttribute('src',n)})}
+sw();document.addEventListener('ds:theme',sw);try{new MutationObserver(sw).observe(document.documentElement,{attributes:true,attributeFilter:['data-ds-theme']})}catch(e){}})();
+</script>
 </body>
 </html>
