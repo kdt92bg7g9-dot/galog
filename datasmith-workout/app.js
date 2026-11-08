@@ -117,15 +117,29 @@
 
   /* ---------- 몸 그림 (눌러서 부위 선택, 중복 가능) ---------- */
   function figure() {
-    function g(part, inner) { var on = S.sel.indexOf(part) >= 0; return '<g class="rg" role="button" tabindex="0" aria-label="' + part + '" aria-pressed="' + on + '" data-act="part" data-v="' + part + '">' + inner + '</g>'; }
-    var head = '<circle class="nb" cx="100" cy="34" r="20"/><rect class="nb" x="92" y="52" width="16" height="14" rx="4"/>';
-    var f = S.view === 'front'
-      ? g('어깨', '<ellipse cx="56" cy="84" rx="21" ry="15"/><ellipse cx="144" cy="84" rx="21" ry="15"/>') + g('가슴', '<path d="M70 78h60l4 44q-34 14-68 0z"/>') + g('복근', '<rect x="78" y="128" width="44" height="72" rx="14"/>')
-        + g('팔', '<rect x="26" y="102" width="22" height="104" rx="11"/><rect x="152" y="102" width="22" height="104" rx="11"/>') + g('다리', '<rect x="68" y="208" width="30" height="132" rx="14"/><rect x="102" y="208" width="30" height="132" rx="14"/>')
-      : g('어깨', '<ellipse cx="56" cy="84" rx="21" ry="15"/><ellipse cx="144" cy="84" rx="21" ry="15"/>') + g('등', '<path d="M70 72h60l6 60q-6 54-36 60-30-6-36-60z"/>')
-        + g('팔', '<rect x="26" y="102" width="22" height="104" rx="11"/><rect x="152" y="102" width="22" height="104" rx="11"/>') + g('다리', '<rect x="66" y="200" width="32" height="140" rx="14"/><rect x="102" y="200" width="32" height="140" rx="14"/>');
-    return '<div class="fig"><div class="seg2" role="group" aria-label="앞뒤 보기"><button type="button" data-act="view" data-v="front" aria-pressed="' + (S.view === 'front') + '">앞</button><button type="button" data-act="view" data-v="back" aria-pressed="' + (S.view === 'back') + '">뒤</button></div>'
-      + '<svg viewBox="0 0 200 350" role="group" aria-label="몸 부위 선택">' + head + f + '</svg></div>';
+    /* 직접 그린 일반 인체 도안(앞·뒤 동시 표시). 눌러서 부위 선택 — 중복 선택 가능 */
+    function mir(d) { return '<path d="' + d + '"/><path d="' + d + '" transform="translate(200 0) scale(-1 1)"/>'; }
+    function pr(part, front, back) {
+      var on = S.sel.indexOf(part) >= 0;
+      return '<g class="rg" role="button" tabindex="0" aria-label="' + part + '" aria-pressed="' + on + '" data-act="part" data-v="' + part + '"><g transform="translate(0 8)">' + front + '</g><g transform="translate(200 8)">' + back + '</g></g>';
+    }
+    var base = '<circle cx="100" cy="24" r="14"/><rect x="94" y="36" width="12" height="14" rx="4"/>'
+      + mir('M76 54 Q100 50 124 54 L121 104 Q118 140 114 156 L86 156 Q82 140 79 104 Z')                /* 몸통 바탕 */
+      ;
+    var shF = mir('M74 56 Q58 58 52 76 Q50 90 56 100 L70 92 L82 62 Z');
+    var chest = mir('M82 64 L99 66 L99 102 Q88 108 76 100 Q73 80 82 64 Z');
+    var abs = '<path d="M87 108 Q100 112 113 108 L111 152 Q100 158 89 152 Z"/>';
+    var armF = mir('M54 100 Q47 114 45 134 L41 164 Q39 178 42 192 L48 196 Q55 184 56 168 L62 134 Q66 118 70 100 Z');
+    var legF = mir('M86 158 Q98 164 99 164 L97 222 Q95 258 91 296 L86 318 L76 318 L78 290 Q76 250 79 212 Q81 182 86 158 Z');
+    var legB = mir('M84 156 Q98 160 99 160 L97 222 Q95 258 91 296 L86 318 L76 318 L78 290 Q76 250 79 212 Q81 182 84 156 Z');
+    var back = mir('M82 62 L99 62 L99 150 Q92 150 86 138 Q78 112 79 90 Q79 72 82 62 Z');
+    var shB = mir('M74 56 Q58 58 52 76 Q50 90 56 100 L70 92 L82 62 Z');
+    var armB = armF;
+    var lines = '<g class="ln">' + '<path d="M100 66 V152"/><path d="M89 122 H111"/><path d="M89 136 H111"/><path d="M80 90 Q90 98 99 96"/>'.replace('<path d="M100 66 V152"/>', '<path d="M100 108 V154"/>') + '</g>';
+    var G = '<svg viewBox="0 0 400 340" role="group" aria-label="몸 부위 선택 (앞·뒤)"><g class="nb">' + '<g transform="translate(0 8)">' + base + '</g><g transform="translate(200 8)">' + base + '</g></g>'
+      + pr('어깨', shF, shB) + pr('가슴', chest, '') + pr('복근', abs + lines, '') + pr('등', '', back) + pr('팔', armF, armB) + pr('다리', legF, legB)
+      + '<text x="100" y="336" class="fl">앞</text><text x="300" y="336" class="fl">뒤</text></svg>';
+    return '<div class="fig">' + G + '</div>';
   }
   function partChips() {
     return '<div class="chips">' + PARTS.map(function (p) { return '<button type="button" data-act="part" data-v="' + p + '" aria-pressed="' + (S.sel.indexOf(p) >= 0) + '">' + p + '</button>'; }).join('') + '</div>';
