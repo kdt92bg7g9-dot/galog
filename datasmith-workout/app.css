@@ -65,3 +65,4 @@
 .fig .ln path{fill:none;stroke:rgba(255,255,255,.6);stroke-width:1}
 .fig .rg[aria-pressed=true] .ln path{stroke:#F4B3AE}
 .fig .fl{font-size:12px;text-anchor:middle;fill:var(--mid)}
+.qn{display:flex;align-items:center;gap:6px}.qn .btn{margin-left:auto}

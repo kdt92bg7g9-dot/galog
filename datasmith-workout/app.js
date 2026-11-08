@@ -148,7 +148,7 @@
   /* ---------- 화면 틀 ---------- */
   var TABS = [['dash', '대시보드'], ['input', '입력'], ['manage', '관리'], ['rep', '보고서'], ['set', '설정'], ['com', '커뮤니티']];
   function head() {
-    return '<div class="head"><div class="grow"><h1>Workout</h1></div></div><div class="tabs" role="tablist">' + TABS.map(function (t) { return '<button role="tab" aria-selected="' + (S.tab === t[0]) + '" data-act="tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
+    return '<div class="tabs" role="tablist">' + TABS.map(function (t) { return '<button role="tab" aria-selected="' + (S.tab === t[0]) + '" data-act="tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
   }
   function notReady() {
     return '<div class="card"><h2>저장소를 준비하는 중입니다</h2><p class="sub">운동 기록 저장소가 아직 준비되지 않았습니다. 준비가 끝나면 바로 이용할 수 있습니다. 문의: ' + MAIL + '</p></div>';
@@ -209,8 +209,8 @@
     h += '<div class="card"><h2>오늘 할 운동 (' + S.queue.length + ')</h2>';
     if (!S.queue.length) h += '<p class="sub">아래 목록에서 운동을 눌러 추가하세요.</p>';
     else h += S.queue.map(function (x, i) {
-      return '<div class="qi"><div class="qn"><b>' + esc(x.name) + '</b><span class="sub"> ' + esc(x.part) + '</span></div><div class="qc">' + stepper(i, 'sets', x.sets, '세트', 1, 20) + stepper(i, 'reps', x.reps, '회', 1, 100) + stepper(i, 'rest', x.rest, '초 휴식', 0, 600, 15) + '<button class="btn sm" data-act="qdel" data-v="' + i + '" aria-label="' + esc(x.name) + ' 빼기">빼기</button></div></div>';
-    }).join('') + '<p class="sub" style="margin-top:8px">무게는 세트를 시작할 때마다 물어봅니다.</p>';
+      return '<div class="qi"><div class="qn"><b>' + esc(x.name) + '</b><span class="sub"> ' + esc(x.part) + '</span>' + '<button class="btn sm" data-act="qdel" data-v="' + i + '" aria-label="' + esc(x.name) + ' 빼기">빼기</button>' + '</div><div class="qc">' + stepper(i, 'sets', x.sets, '세트', 1, 20) + stepper(i, 'reps', x.reps, '회', 1, 100) + (x.part === '유산소' ? '' : stepper(i, 'w', x.w || 0, 'kg', 0, 500, 2.5)) + stepper(i, 'rest', x.rest, '초 휴식', 0, 600, 15) + '</div></div>';
+    }).join('') + '<p class="sub" style="margin-top:8px">무게(kg)는 여기서 미리 정해 두면 첫 세트에 채워지고, 세트를 시작할 때마다 다시 확인합니다.</p>';
     h += pubBox() + '<button class="btn pri" data-act="startGym" style="width:100%;margin-top:10px"' + (S.queue.length ? '' : ' disabled') + '>스톱워치 시작</button></div>';
     h += '<div class="card"><h2>운동 종목</h2><div class="fld" style="margin-top:8px"><input class="in" id="exq" placeholder="종목 검색 (예: 벤치, 스쿼트)" value="' + esc(S.q) + '" aria-label="종목 검색"></div>';
     S.sel.forEach(function (p) {
@@ -285,7 +285,7 @@
   }
   function nextSet() {
     var D = S.draft, e = curEx(); clearTimeout(CT.t);
-    if (D.setNo > e.sets) { D.qi++; D.setNo = 1; if (!curEx()) return confirmFinish(true); D.weight = lastWeight(curEx().key) || ''; }
+    if (D.setNo > e.sets) { D.qi++; D.setNo = 1; if (!curEx()) return confirmFinish(true); D.weight = (curEx().w || lastWeight(curEx().key)) || ''; }
     D.phase = 'weight'; persist(); viewActive();
   }
 
@@ -295,7 +295,7 @@
     if (S.busy) return; S.busy = true;
     S.sb.from('wk_sessions').insert({ sport: sport, parts: parts, title: title || null, started_at: new Date().toISOString(), is_public: pub }).select().single().then(function (r) {
       S.busy = false; if (r.error) { if (isMissing(r.error)) { S.missing = true; return render(); } return toast('시작하지 못했습니다 — ' + r.error.message, true); }
-      S.draft = { sid: r.data.id, sport: sport, parts: parts, title: title || '', started: Date.now(), queue: queue, qi: 0, setNo: 1, phase: 'weight', weight: queue[0] ? (lastWeight(queue[0].key) || '') : '', pace: lsGet('wk-pace') || 'normal', doneReps: 0, pub: !!r.data.is_public };
+      S.draft = { sid: r.data.id, sport: sport, parts: parts, title: title || '', started: Date.now(), queue: queue, qi: 0, setNo: 1, phase: 'weight', weight: queue[0] ? (queue[0].w || lastWeight(queue[0].key) || '') : '', pace: lsGet('wk-pace') || 'normal', doneReps: 0, pub: !!r.data.is_public };
       S.sessions.unshift(r.data); persist(); viewActive();
     }).catch(function (e) { S.busy = false; toast('시작하지 못했습니다', true); });
   }
@@ -587,11 +587,11 @@
     backInput: function () { S.pick = false; render(); },
     exadd: function (b) {
       var k = b.getAttribute('data-v'), i = S.queue.findIndex(function (x) { return x.key === k; });
-      if (i >= 0) S.queue.splice(i, 1); else { var e = allEx().filter(function (x) { return x.key === k; })[0]; if (e) S.queue.push({ key: e.key, name: e.name, part: e.part, sets: 3, reps: e.part === '유산소' ? 1 : 10, rest: e.part === '유산소' ? 0 : 60 }); }
+      if (i >= 0) S.queue.splice(i, 1); else { var e = allEx().filter(function (x) { return x.key === k; })[0]; if (e) S.queue.push({ key: e.key, name: e.name, part: e.part, sets: 3, reps: e.part === '유산소' ? 1 : 10, rest: e.part === '유산소' ? 0 : 60, w: e.part === '유산소' ? 0 : (lastWeight(e.key) || 0) }); }
       var y = window.scrollY; render(); window.scrollTo(0, y);
     },
     qdel: function (b) { S.queue.splice(+b.getAttribute('data-v'), 1); render(); },
-    stp: function (b) { var x = S.queue[+b.getAttribute('data-i')], f = b.getAttribute('data-f'), lim = { sets: [1, 20], reps: [1, 100], rest: [0, 600] }[f]; x[f] = Math.min(lim[1], Math.max(lim[0], x[f] + (+b.getAttribute('data-d')))); var y = window.scrollY; render(); window.scrollTo(0, y); },
+    stp: function (b) { var x = S.queue[+b.getAttribute('data-i')], f = b.getAttribute('data-f'), lim = { sets: [1, 20], reps: [1, 100], rest: [0, 600], w: [0, 500] }[f]; x[f] = Math.round(Math.min(lim[1], Math.max(lim[0], (x[f] || 0) + (+b.getAttribute('data-d')))) * 10) / 10; var y = window.scrollY; render(); window.scrollTo(0, y); },
     customAdd: function () {
       sheet('<h2>운동 직접 추가</h2><p>목록에 없는 운동을 내 목록에 추가합니다.</p><div class="fld"><label>운동 이름</label><input class="in" data-f="name" maxlength="40" placeholder="예: 케이블 크런치"></div><div class="fld"><label>부위</label><select class="sel" data-f="part">' + PARTS.map(function (p) { return '<option' + (S.sel[0] === p ? ' selected' : '') + '>' + p + '</option>'; }).join('') + '</select></div><div class="row"><button class="btn" data-m="cancel">취소</button><button class="btn pri" data-m="ok">추가</button></div>', function (v) { if (!v.name.trim()) { toast('운동 이름을 입력해 주세요', true); return false; } return true; }).then(function (v) {
         if (!v || v._m !== 'ok') return;
@@ -627,7 +627,7 @@
     setSave: function () { saveSet(); },
     restPlus: function () { S.draft.restEnd += 10000; S.draft.restTotal += 10; persist(); },
     restSkip: function () { nextSet(); },
-    skipEx: function () { var D = S.draft; D.qi++; D.setNo = 1; if (!curEx()) return confirmFinish(true); D.weight = lastWeight(curEx().key) || ''; D.phase = 'weight'; persist(); viewActive(); },
+    skipEx: function () { var D = S.draft; D.qi++; D.setNo = 1; if (!curEx()) return confirmFinish(true); D.weight = (curEx().w || lastWeight(curEx().key)) || ''; D.phase = 'weight'; persist(); viewActive(); },
     finish: function () { if (S.draft && S.draft.sport !== 'gym') return finishSession(); confirmFinish(false); },
     cancelRun: function () {
       confirmDlg('기록을 버릴까요?', '이번 기록이 삭제됩니다.', '버리기', true).then(function (ok) { if (!ok) return; var D = S.draft; S.sb.from('wk_sessions').delete().eq('id', D.sid).then(function () { S.sessions = S.sessions.filter(function (s) { return s.id !== D.sid; }); S.sets = S.sets.filter(function (s) { return s.session_id !== D.sid; }); S.draft = null; lsDel(DRAFT_KEY); clearInterval(T.iv); render(); }); });

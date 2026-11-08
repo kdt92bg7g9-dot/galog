@@ -170,7 +170,7 @@
         kpi('매출총이익', sgn(t.GP), '총이익률 ' + pct(t.GP, t.R), t.GP < 0 ? 'neg' : '') +
         kpi('운영비', won(t.F + t.V), '고정 ' + kfmt(t.F) + ' · 변동 ' + kfmt(t.V)) +
         '</div>' +
-        '<div class="kpis"><div class="kpi hi" style="grid-column:1/-1"><div class="l">영업이익 (매출 − 원가 − 운영비)</div><div class="v num ' + (t.OP < 0 ? 'neg' : (t.OP > 0 ? 'pos' : '')) + '" style="font-size:24px">' + sgn(t.OP) + '</div><div class="s">영업이익률 ' + pct(t.OP, t.R) + '</div></div></div>';
+        '<div class="kpis"><div class="kpi hi" style="grid-column:1/-1"><div class="l">영업이익(손실) (매출 − 원가 − 운영비)</div><div class="v num ' + (t.OP < 0 ? 'neg' : (t.OP > 0 ? 'pos' : '')) + '" style="font-size:24px">' + sgn(t.OP) + '</div><div class="s">영업이익률 ' + pct(t.OP, t.R) + '</div></div></div>';
       // 손익분기점
       var bepHtml;
       if (t.bep === null) bepHtml = '<p class="sub">' + (t.R > 0 ? '현재 원가와 변동비가 매출보다 커서 손익분기점을 계산할 수 없습니다. 원가·변동비를 점검해 보세요.' : '매출 기록이 있으면 손익분기점을 계산합니다.') + '</p>';
@@ -186,7 +186,7 @@
           '<button class="btn" data-act="tab" data-v="inv">재고 보기</button></div>';
       }
       // 추이
-      html += '<div class="card"><h2>최근 6개월 추이</h2><p class="sub">매출과 영업이익 (단위: 원, 만·억 표기)</p>' + trendSvg(rows) + '<div class="legend"><span><i style="background:var(--gold)"></i>매출</span><span><i style="background:var(--ok)"></i>영업이익</span><span><i style="background:var(--err)"></i>영업손실</span></div></div>';
+      html += '<div class="card"><h2>최근 6개월 추이</h2><p class="sub">매출과 영업이익(손실) (단위: 원, 만·억 표기)</p>' + trendSvg(rows) + '<div class="legend"><span><i style="background:var(--gold)"></i>매출</span><span><i style="background:var(--ok)"></i>영업이익(손실)</span><span><i style="background:var(--err)"></i>영업손실</span></div></div>';
       // 손익 계산서
       var lines = function (kind) { return S.cats.filter(function (c) { return c.kind === kind && t.by[c.id]; }).map(function (c) { return '<tr class="s"><td>' + esc(c.name) + '</td><td class="num">' + won(t.by[c.id]) + '</td><td class="num">' + pct(t.by[c.id], t.R) + '</td></tr>'; }).join(''); };
       html += '<div class="card"><h2>손익 계산서</h2><p class="sub">' + mLabel(S.month) + ' · 비율은 매출 대비</p><table class="tbl"><tr><th></th><th>금액</th><th>비율</th></tr>' +
@@ -194,7 +194,7 @@
         '<tr class="t"><td>원가</td><td class="num">' + won(t.C) + '</td><td class="num">' + pct(t.C, t.R) + '</td></tr>' + lines('cogs') +
         '<tr class="t"><td>매출총이익</td><td class="num">' + sgn(t.GP) + '</td><td class="num">' + pct(t.GP, t.R) + '</td></tr>' +
         '<tr class="t"><td>운영비 (고정 ' + kfmt(t.F) + ' · 변동 ' + kfmt(t.V) + ')</td><td class="num">' + won(t.F + t.V) + '</td><td class="num">' + pct(t.F + t.V, t.R) + '</td></tr>' + lines('expense') +
-        '<tr class="t"><td>영업이익</td><td class="num ' + (t.OP < 0 ? 'neg' : '') + '">' + sgn(t.OP) + '</td><td class="num">' + pct(t.OP, t.R) + '</td></tr></table></div>';
+        '<tr class="t"><td>영업이익(손실)</td><td class="num ' + (t.OP < 0 ? 'neg' : '') + '">' + sgn(t.OP) + '</td><td class="num">' + pct(t.OP, t.R) + '</td></tr></table></div>';
       // 비용 비중
       var costs = S.cats.filter(function (c) { return c.kind !== 'revenue' && t.by[c.id]; }).sort(function (a, b) { return t.by[b.id] - t.by[a.id]; }).slice(0, 6);
       if (costs.length) { var tot = t.C + t.F + t.V; html += '<div class="card"><h2>비용이 큰 항목</h2><p class="sub">원가와 운영비 합계 대비 비중 (상위 6개)</p>' + costs.map(function (c) { var p = t.by[c.id] / tot * 100; return '<div class="bar"><span class="n">' + esc(c.name) + '</span><span class="t"><i style="width:' + p + '%"></i></span><span class="num">' + p.toFixed(0) + '%</span></div>'; }).join('') + '</div>'; }
@@ -215,11 +215,11 @@
     var max = Math.max.apply(null, data.map(function (d) { return Math.max(d.R, d.OP, 0); })), min = Math.min.apply(null, data.map(function (d) { return Math.min(d.OP, 0); }));
     if (max <= 0 && min >= 0) return '<div class="empty">표시할 기록이 아직 없습니다.</div>';
     var W = 560, H = 190, top = 22, bot = 26, ch = H - top - bot, span = (max - min) || 1, y0 = top + ch * (max / span);
-    var gw = W / ms.length, bw = Math.min(30, gw * 0.3), out = '<svg class="trend" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="최근 6개월 매출과 영업이익 막대 그래프"><line x1="0" x2="' + W + '" y1="' + y0 + '" y2="' + y0 + '" stroke="var(--hair2)"/>';
+    var gw = W / ms.length, bw = Math.min(30, gw * 0.3), out = '<svg class="trend" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="최근 6개월 매출과 영업이익(손실) 막대 그래프"><line x1="0" x2="' + W + '" y1="' + y0 + '" y2="' + y0 + '" stroke="var(--hair2)"/>';
     data.forEach(function (d, k) {
       var cx = gw * k + gw / 2, hr = d.R / span * ch, hp = Math.abs(d.OP) / span * ch;
       out += '<rect x="' + (cx - bw - 2) + '" y="' + (y0 - hr) + '" width="' + bw + '" height="' + Math.max(hr, d.R > 0 ? 1 : 0) + '" rx="3" fill="var(--gold)"><title>' + mLabel(d.m) + ' 매출 ' + won(d.R) + '</title></rect>';
-      out += '<rect x="' + (cx + 2) + '" y="' + (d.OP >= 0 ? y0 - hp : y0) + '" width="' + bw + '" height="' + Math.max(hp, d.OP !== 0 ? 1 : 0) + '" rx="3" fill="' + (d.OP >= 0 ? 'var(--ok)' : 'var(--err)') + '"><title>' + mLabel(d.m) + ' 영업이익 ' + sgn(d.OP) + '</title></rect>';
+      out += '<rect x="' + (cx + 2) + '" y="' + (d.OP >= 0 ? y0 - hp : y0) + '" width="' + bw + '" height="' + Math.max(hp, d.OP !== 0 ? 1 : 0) + '" rx="3" fill="' + (d.OP >= 0 ? 'var(--ok)' : 'var(--err)') + '"><title>' + mLabel(d.m) + ' 영업이익(손실) ' + sgn(d.OP) + '</title></rect>';
       if (d.R > 0) out += '<text x="' + (cx - bw / 2 - 2) + '" y="' + (y0 - hr - 5) + '" text-anchor="middle" font-size="11" fill="var(--mid)">' + kfmt(d.R) + '</text>';
       out += '<text x="' + cx + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11.5" fill="var(--mid)">' + (+d.m.split('-')[1]) + '월</text>';
     });
@@ -366,7 +366,7 @@
   }
   function chg(a, b) { return b > 0 ? ((a - b) / b * 100 >= 0 ? '+' : '') + ((a - b) / b * 100).toFixed(1) + '%' : '-'; }
   function repSummaryText(d, name) {
-    var t = d.t, L = [name + ' ' + d.rg.label + ' 보고서', '매출 ' + won(t.R) + (d.hasPv ? ' (' + (d.rg.mode === 'm' ? '전월' : '전년') + ' 대비 ' + chg(t.R, d.pv.R) + ')' : ''), '원가 ' + won(t.C) + ' (원가율 ' + pct(t.C, t.R) + ')', '운영비 ' + won(t.F + t.V) + ' (고정 ' + kfmt(t.F) + ' · 변동 ' + kfmt(t.V) + ')', '영업이익 ' + sgn(t.OP) + ' (이익률 ' + pct(t.OP, t.R) + ')'];
+    var t = d.t, L = [name + ' ' + d.rg.label + ' 보고서', '매출 ' + won(t.R) + (d.hasPv ? ' (' + (d.rg.mode === 'm' ? '전월' : '전년') + ' 대비 ' + chg(t.R, d.pv.R) + ')' : ''), '원가 ' + won(t.C) + ' (원가율 ' + pct(t.C, t.R) + ')', '운영비 ' + won(t.F + t.V) + ' (고정 ' + kfmt(t.F) + ' · 변동 ' + kfmt(t.V) + ')', '영업이익(손실) ' + sgn(t.OP) + ' (이익률 ' + pct(t.OP, t.R) + ')'];
     if (d.rg.mode === 'm' && t.bep) L.push('손익분기 매출 ' + won(t.bep) + (t.R >= t.bep ? ' 달성' : ' 미달'));
     return L.join('\n') + '\n- DATASMITH Business';
   }
@@ -375,32 +375,32 @@
     var kpi = function (l, v, s, cls) { return '<div class="kpi"><div class="l">' + l + '</div><div class="v num ' + (cls || '') + '">' + v + '</div><div class="s">' + (s || '&nbsp;') + '</div></div>'; };
     var h = '<div class="paper" id="paper"><div class="rp-head"><div><p class="rp-tag">DATASMITH BUSINESS</p><h1>' + (m ? '월간' : '연간') + ' 경영 보고서</h1><p class="rp-sub">' + esc(name) + ' · ' + rg.label + '</p></div><div class="rp-date">작성일 ' + today() + '</div></div>';
     // 한 줄 요약
-    var head = t.R > 0 ? rg.label + ' 매출은 ' + won(t.R) + '이고 영업이익은 ' + sgn(t.OP) + '(이익률 ' + pct(t.OP, t.R) + ')입니다.' + (d.hasPv && d.pv.R > 0 ? ' ' + cmpL + ' 대비 매출 ' + chg(t.R, d.pv.R) + '.' : '') : rg.label + '에는 매출 기록이 없습니다.';
+    var head = t.R > 0 ? rg.label + ' 매출은 ' + won(t.R) + '이고 영업이익(손실)은 ' + sgn(t.OP) + '(이익률 ' + pct(t.OP, t.R) + ')입니다.' + (d.hasPv && d.pv.R > 0 ? ' ' + cmpL + ' 대비 매출 ' + chg(t.R, d.pv.R) + '.' : '') : rg.label + '에는 매출 기록이 없습니다.';
     h += '<p class="rp-lead">' + esc(head) + '</p>';
-    h += '<div class="kpis">' + kpi('매출', won(t.R), d.hasPv ? cmpL + ' ' + chg(t.R, d.pv.R) : '') + kpi('원가', won(t.C), '원가율 ' + pct(t.C, t.R)) + kpi('매출총이익', sgn(t.GP), '총이익률 ' + pct(t.GP, t.R), t.GP < 0 ? 'neg' : '') + kpi('영업이익', sgn(t.OP), '이익률 ' + pct(t.OP, t.R), t.OP < 0 ? 'neg' : t.OP > 0 ? 'pos' : '') + '</div>';
+    h += '<div class="kpis">' + kpi('매출', won(t.R), d.hasPv ? cmpL + ' ' + chg(t.R, d.pv.R) : '') + kpi('원가', won(t.C), '원가율 ' + pct(t.C, t.R)) + kpi('매출총이익', sgn(t.GP), '총이익률 ' + pct(t.GP, t.R), t.GP < 0 ? 'neg' : '') + kpi('영업이익(손실)', sgn(t.OP), '이익률 ' + pct(t.OP, t.R), t.OP < 0 ? 'neg' : t.OP > 0 ? 'pos' : '') + '</div>';
     // 비교표
     if (d.hasPv) {
       var rw = function (l, a, b, inv) { var df = a - b; return '<tr><td>' + l + '</td><td class="num">' + sgn(a) + '</td><td class="num">' + sgn(b) + '</td><td class="num ' + (df === 0 ? '' : ((df > 0) !== !!inv ? 'pos' : 'neg')) + '">' + chg(a, b) + '</td></tr>'; };
-      h += '<h2 class="rp-h">' + cmpL + ' 비교</h2><table class="tbl"><tr><th></th><th>이번</th><th>' + cmpL + '</th><th>증감</th></tr>' + rw('매출', t.R, d.pv.R) + rw('원가', t.C, d.pv.C, 1) + rw('매출총이익', t.GP, d.pv.GP) + rw('운영비', t.F + t.V, d.pv.F + d.pv.V, 1) + rw('영업이익', t.OP, d.pv.OP) + '</table>';
+      h += '<h2 class="rp-h">' + cmpL + ' 비교</h2><table class="tbl"><tr><th></th><th>이번</th><th>' + cmpL + '</th><th>증감</th></tr>' + rw('매출', t.R, d.pv.R) + rw('원가', t.C, d.pv.C, 1) + rw('매출총이익', t.GP, d.pv.GP) + rw('운영비', t.F + t.V, d.pv.F + d.pv.V, 1) + rw('영업이익(손실)', t.OP, d.pv.OP) + '</table>';
     }
     // 월별 표 (연간)
     if (!m) {
       var act = rg.ms.filter(function (x) { var p = pnl(rows, x); return p.R || p.C || p.F || p.V; });
-      h += '<h2 class="rp-h">월별 손익</h2><table class="tbl"><tr><th>월</th><th>매출</th><th>원가</th><th>운영비</th><th>영업이익</th></tr>' + act.map(function (x) { var p = pnl(rows, x); return '<tr><td>' + (+x.slice(5)) + '월</td><td class="num">' + kfmt(p.R) + '</td><td class="num">' + kfmt(p.C) + '</td><td class="num">' + kfmt(p.F + p.V) + '</td><td class="num ' + (p.OP < 0 ? 'neg' : '') + '">' + kfmt(p.OP) + '</td></tr>'; }).join('') + '<tr class="t"><td>합계</td><td class="num">' + kfmt(t.R) + '</td><td class="num">' + kfmt(t.C) + '</td><td class="num">' + kfmt(t.F + t.V) + '</td><td class="num ' + (t.OP < 0 ? 'neg' : '') + '">' + kfmt(t.OP) + '</td></tr></table>';
-      var n = act.length || 1; h += '<p class="rp-note">기록이 있는 ' + n + '개월 기준 · 월평균 매출 ' + won(t.R / n) + ' · 월평균 영업이익 ' + sgn(t.OP / n) + '</p>';
+      h += '<h2 class="rp-h">월별 손익</h2><table class="tbl"><tr><th>월</th><th>매출</th><th>원가</th><th>운영비</th><th>영업이익(손실)</th></tr>' + act.map(function (x) { var p = pnl(rows, x); return '<tr><td>' + (+x.slice(5)) + '월</td><td class="num">' + kfmt(p.R) + '</td><td class="num">' + kfmt(p.C) + '</td><td class="num">' + kfmt(p.F + p.V) + '</td><td class="num ' + (p.OP < 0 ? 'neg' : '') + '">' + kfmt(p.OP) + '</td></tr>'; }).join('') + '<tr class="t"><td>합계</td><td class="num">' + kfmt(t.R) + '</td><td class="num">' + kfmt(t.C) + '</td><td class="num">' + kfmt(t.F + t.V) + '</td><td class="num ' + (t.OP < 0 ? 'neg' : '') + '">' + kfmt(t.OP) + '</td></tr></table>';
+      var n = act.length || 1; h += '<p class="rp-note">기록이 있는 ' + n + '개월 기준 · 월평균 매출 ' + won(t.R / n) + ' · 월평균 영업이익(손실) ' + sgn(t.OP / n) + '</p>';
     }
     // 추이
     var tm = m ? [0, 1, 2, 3, 4, 5].map(function (i) { return addM(S.month, i - 5); }) : rg.ms;
-    h += '<h2 class="rp-h">' + (m ? '최근 6개월' : '월별') + ' 추이</h2>' + trendSvg(rows, tm) + '<div class="legend"><span><i style="background:var(--gold)"></i>매출</span><span><i style="background:var(--ok)"></i>영업이익</span><span><i style="background:var(--err)"></i>영업손실</span></div>';
+    h += '<h2 class="rp-h">' + (m ? '최근 6개월' : '월별') + ' 추이</h2>' + trendSvg(rows, tm) + '<div class="legend"><span><i style="background:var(--gold)"></i>매출</span><span><i style="background:var(--ok)"></i>영업이익(손실)</span><span><i style="background:var(--err)"></i>영업손실</span></div>';
     // 손익 계산서
     var lines = function (kind) { return S.cats.filter(function (c) { return c.kind === kind && t.by[c.id]; }).map(function (c) { return '<tr class="s"><td>' + esc(c.name) + '</td><td class="num">' + won(t.by[c.id]) + '</td><td class="num">' + pct(t.by[c.id], t.R) + '</td></tr>'; }).join(''); };
     h += '<h2 class="rp-h">손익 계산서</h2><table class="tbl"><tr><th></th><th>금액</th><th>매출 대비</th></tr><tr class="t"><td>매출</td><td class="num">' + won(t.R) + '</td><td class="num">100%</td></tr>' + lines('revenue') +
       '<tr class="t"><td>원가</td><td class="num">' + won(t.C) + '</td><td class="num">' + pct(t.C, t.R) + '</td></tr>' + lines('cogs') +
       '<tr class="t"><td>매출총이익</td><td class="num">' + sgn(t.GP) + '</td><td class="num">' + pct(t.GP, t.R) + '</td></tr>' +
       '<tr class="t"><td>운영비 (고정 ' + kfmt(t.F) + ' · 변동 ' + kfmt(t.V) + ')</td><td class="num">' + won(t.F + t.V) + '</td><td class="num">' + pct(t.F + t.V, t.R) + '</td></tr>' + lines('expense') +
-      '<tr class="t"><td>영업이익</td><td class="num ' + (t.OP < 0 ? 'neg' : '') + '">' + sgn(t.OP) + '</td><td class="num">' + pct(t.OP, t.R) + '</td></tr></table>';
+      '<tr class="t"><td>영업이익(손실)</td><td class="num ' + (t.OP < 0 ? 'neg' : '') + '">' + sgn(t.OP) + '</td><td class="num">' + pct(t.OP, t.R) + '</td></tr></table>';
     var as = S.repAssets || [];
-    if (as.length) { var dv = rg.ms.reduce(function (a, mm) { return a + as.reduce(function (b2, x) { return b2 + O.depInMonth(x, mm); }, 0); }, 0); if (dv) h += '<h2 class="rp-h">감가상각비 (참고)</h2>' + tblRows([['감가상각비 (비현금 비용)', won(dv)], ['감가상각 반영 영업이익', sgn(t.OP - dv), '', 't']]) + '<p class="rp-note">영업이익에는 포함하지 않은 참고 수치이며, 세무 처리는 세무사와 확인하세요.</p>'; }
+    if (as.length) { var dv = rg.ms.reduce(function (a, mm) { return a + as.reduce(function (b2, x) { return b2 + O.depInMonth(x, mm); }, 0); }, 0); if (dv) h += '<h2 class="rp-h">감가상각비 (참고)</h2>' + tblRows([['감가상각비 (비현금 비용)', won(dv)], ['감가상각 반영 영업이익(손실)', sgn(t.OP - dv), '', 't']]) + '<p class="rp-note">영업이익(손실)에는 포함하지 않은 참고 수치이며, 세무 처리는 세무사와 확인하세요.</p>'; }
     // 비용 비중
     var costs = S.cats.filter(function (c) { return c.kind !== 'revenue' && t.by[c.id]; }).sort(function (a, b) { return t.by[b.id] - t.by[a.id]; }).slice(0, 6), tot = t.C + t.F + t.V;
     if (costs.length) h += '<h2 class="rp-h">비용이 큰 항목</h2>' + costs.map(function (c) { var p = t.by[c.id] / tot * 100; return '<div class="bar"><span class="n">' + esc(c.name) + '</span><span class="t"><i style="width:' + p.toFixed(1) + '%"></i></span><span class="num">' + p.toFixed(0) + '% · ' + kfmt(t.by[c.id]) + '</span></div>'; }).join('');
@@ -441,7 +441,7 @@
   function csvCell(v, text) { v = String(v == null ? '' : v); if (text && /^[=+\-@\t\r]/.test(v)) v = "'" + v; return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
   function repCsv() {
     var R = S.rep; if (!R) return; var d = R.d, t = d.t, L = [];
-    L.push(['사업장', curP().name].map(function (x) { return csvCell(x, 1); }).join(','), ['기간', d.rg.label].join(','), ['매출', Math.round(t.R)].join(','), ['원가', Math.round(t.C)].join(','), ['매출총이익', Math.round(t.GP)].join(','), ['고정 운영비', Math.round(t.F)].join(','), ['변동 운영비', Math.round(t.V)].join(','), ['영업이익', Math.round(t.OP)].join(','), '', '날짜,구분,항목,금액,메모');
+    L.push(['사업장', curP().name].map(function (x) { return csvCell(x, 1); }).join(','), ['기간', d.rg.label].join(','), ['매출', Math.round(t.R)].join(','), ['원가', Math.round(t.C)].join(','), ['매출총이익', Math.round(t.GP)].join(','), ['고정 운영비', Math.round(t.F)].join(','), ['변동 운영비', Math.round(t.V)].join(','), ['영업이익(손실)', Math.round(t.OP)].join(','), '', '날짜,구분,항목,금액,메모');
     R.ents.forEach(function (e) { var c = cat(e.category_id) || { name: '(삭제된 항목)', kind: 'expense' }; L.push([e.entry_date, KIND_KO[c.kind], csvCell(c.name, 1), Math.round(e.amount), csvCell(e.memo, 1)].join(',')); });
     var blob = new Blob(['﻿' + L.join('\r\n')], { type: 'text/csv;charset=utf-8' }), a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = 'business-report-' + (d.rg.mode === 'm' ? S.month : S.month.slice(0, 4)) + '.csv'; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
@@ -454,7 +454,7 @@
   /* 관리 메뉴 등록부 — 새 관리 기능은 여기 한 줄 + 화면 함수 + render 분기만 추가하면 됩니다 */
   var HUB = [
     { k: 'ar', t: '거래처 · 미수/미지급', d: '받을 돈·줄 돈을 기록하고 기한이 지나면 알림' },
-    { k: 'goal', t: '월 목표', d: '매출·영업이익 목표와 지출 한도, 달성률 확인' },
+    { k: 'goal', t: '월 목표', d: '매출·영업이익(손실) 목표와 지출 한도, 달성률 확인' },
     { k: 'fix', t: '고정비 관리', d: '월세·인건비 등 매달 나가는 돈. 한 번 등록하면 매달 한 번에 기록' },
     { k: 'inv', t: '재고 · 유통기한', d: '입고·사용 기록, 부족·임박 알림, 회전율' },
     { k: 'asset', t: '자산 · 감가상각', d: '기계·집기를 등록하면 내용연수대로 자동 계산' },
@@ -673,7 +673,7 @@
   }
 
   /* ---------- 월 목표 ---------- */
-  var GOALS = [['revenue', '매출 목표', '이번 달 매출', '이 이상 달성하기'], ['profit', '영업이익 목표', '이번 달 영업이익', '이 이상 달성하기'], ['cost_cap', '지출 한도', '이번 달 원가+운영비', '이 이하로 쓰기']];
+  var GOALS = [['revenue', '매출 목표', '이번 달 매출', '이 이상 달성하기'], ['profit', '영업이익(손실) 목표', '이번 달 영업이익(손실)', '이 이상 달성하기'], ['cost_cap', '지출 한도', '이번 달 원가+운영비', '이 이하로 쓰기']];
   function goalActual(t, m) { return m === 'revenue' ? t.R : m === 'profit' ? t.OP : t.C + t.F + t.V; }
   function viewGoal() {
     draw(head() + monthBar() + '<div class="skel">불러오는 중…</div>');
