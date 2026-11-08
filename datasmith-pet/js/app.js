@@ -3013,10 +3013,39 @@ function walkEstInfo() {
 }
 function walkEstKm(min) { return +((Math.max(0, min) / 60) * walkEstInfo().kmh).toFixed(2); }
 window.__walkEstKm = walkEstKm;
-window.__walkEstSync = function () {
-  const k = document.getElementById('wkKm'); if (!k || k.dataset.t) return;
-  k.value = walkEstKm(Number(document.getElementById('wkMin').value) || 0).toFixed(1);
+/* 거리 칸 안내: 자동 계산 중이면 기준 설명, 직접 입력이면 되돌리기 버튼 */
+function walkHintHtml(auto, mi, ki, hi) {
+  const e = walkEstInfo();
+  return auto
+    ? '자동 계산 중 — 시간을 바꾸면 거리가 따라 바뀝니다(' + e.src + ' · 약 ' + e.kmh + 'km/h, 냄새 맡기·배변 시간 포함 ≈ ' + e.secPerM + '초에 1m). 거리를 직접 고치면 자동 계산이 풀립니다.'
+    : '직접 입력한 거리입니다(시간을 바꿔도 유지됩니다). <button type="button" style="background:none;border:0;padding:0;color:var(--accent,#1f6f5c);text-decoration:underline;font:inherit;cursor:pointer" onclick="window.__walkKmAuto(\'' + mi + '\',\'' + ki + '\',\'' + hi + '\')">자동 계산으로 되돌리기</button>';
+}
+window.__walkEstSync = function (mi, ki, hi) {
+  const k = document.getElementById(ki), m = document.getElementById(mi); if (!k || !m || k.dataset.t) return;
+  k.value = walkEstKm(Number(m.value) || 0).toFixed(1);
 };
+window.__walkKmEdit = function (ki, hi) {
+  const k = document.getElementById(ki), h = document.getElementById(hi); if (!k) return;
+  k.dataset.t = 1; if (h) h.innerHTML = walkHintHtml(false, h.dataset.mi, ki, hi);
+};
+window.__walkKmAuto = function (mi, ki, hi) {
+  const k = document.getElementById(ki), h = document.getElementById(hi); if (!k) return;
+  delete k.dataset.t; window.__walkEstSync(mi, ki, hi); if (h) h.innerHTML = walkHintHtml(true, mi, ki, hi);
+};
+/* 예전 산책 기록 정리(한 번만): 위치 기록이 없던 기록 중 '예전 자동 계산(4.2km/h)' 값이나 처음 입력칸 기본값(2.0km)인 것을 새 기준으로 다시 계산.
+   원래 값은 distOrig 에 보관. 그 외 값(직접 입력·위치 기록)은 건드리지 않음. */
+function migrateWalkKm() {
+  let n = 0;
+  (S.walks || []).forEach(w => {
+    if (!w || w.distSrc) return;
+    let hasRoute = false; try { hasRoute = !!localStorage.getItem('ds.walkroute.' + w.id); } catch (e) {}
+    if (hasRoute) { w.distSrc = 'gps'; return; }
+    const mn = Number(w.durationMin) || 0, old = Number(w.distanceKm) || 0;
+    if (mn > 0 && (Math.abs(old - +((mn / 60) * 4.2).toFixed(2)) <= 0.011 || old === 2)) { w.distOrig = old; w.distanceKm = walkEstKm(mn); w.distSrc = 'est'; n++; }
+    else w.distSrc = 'manual';
+  });
+  if (n) { setTimeout(() => { try { toast('위치 기록이 없던 산책 ' + n + '건의 거리를 새 기준으로 다시 계산했습니다'); save(); } catch (e) {} }, 1800); }
+}
 
 /* migrate demo date helper for seeded relative posts */
 function ensureState() {
@@ -3060,6 +3089,7 @@ function ensureState() {
   if (!S.pees) S.pees = (() => { const mk = (ago2, h, color, status, ex) => { const d = new Date(); d.setDate(d.getDate() - ago2); d.setHours(h, 0, 0, 0); return Object.assign({ id: uid(), ts: d.toISOString(), color, status, amount: '', discomfort: false, memo: '', walkId: '', by: '나' }, ex || {}); }; return [mk(0, 8, '옅은 노란색', '정상적으로 배뇨'), mk(1, 19, '일반적인 노란색', '정상적으로 배뇨'), mk(3, 8, '진한 노란색', '정상적으로 배뇨', { memo: '장시간 산책 후' })]; })();
   if (!S.utests) S.utests = (() => { const mk = (ago2, h, phv, method, kit) => { const d = new Date(); d.setDate(d.getDate() - ago2); d.setHours(h, 0, 0, 0); return { id: uid(), ts: d.toISOString(), ph: phv, method, kit: kit || '', memo: '', by: '나' }; }; return [mk(6, 9, 6.8, '시험지', '가정 요가드 시험지'), mk(20, 9, 6.4, '시험지', '가정 요가드 시험지')]; })();
   if (!S.route) S.route = 'today';
+  try { migrateWalkKm(); } catch (e) {}
 }
 
 function init() {
@@ -4086,10 +4116,10 @@ function walkModal() {
         <div class="field"><label>시작 시간</label><input class="input" type="time" id="wkTime" value="${hhmm()}" style="font-family:var(--mono)"></div>
       </div>
       <div class="grid2" style="margin-top:10px">
-        <div class="field"><label>시간 (분)</label><input class="input" type="number" id="wkMin" value="30" oninput="window.__walkEstSync()" style="font-family:var(--mono)"></div>
-        <div class="field"><label>거리 (km)</label><input class="input" type="number" step="0.1" id="wkKm" value="${walkEstKm(30).toFixed(1)}" oninput="this.dataset.t=1" style="font-family:var(--mono)"></div>
+        <div class="field"><label>시간 (분)</label><input class="input" type="number" id="wkMin" value="30" oninput="window.__walkEstSync('wkMin','wkKm','wkHint')" style="font-family:var(--mono)"></div>
+        <div class="field"><label>거리 (km)</label><input class="input" type="number" step="0.1" id="wkKm" value="${walkEstKm(30).toFixed(1)}" oninput="window.__walkKmEdit('wkKm','wkHint')" style="font-family:var(--mono)"></div>
       </div>
-      <div class="tiny muted" style="margin-top:6px">거리는 시간으로 추정한 값입니다(${walkEstInfo().src} · 약 ${walkEstInfo().kmh}km/h, 냄새 맡기·배변 시간 포함 ≈ ${walkEstInfo().secPerM}초에 1m). 실제 거리를 알면 직접 고치세요.</div>
+      <div class="tiny muted" id="wkHint" data-mi="wkMin" style="margin-top:6px">${walkHintHtml(true, 'wkMin', 'wkKm', 'wkHint')}</div>
       <div class="field" style="margin-top:10px"><label>몸무게 (kg) — 선택</label>
         <input class="input" type="number" step="0.05" id="wkWeight" value="${(S.weights || []).slice().sort((a, b) => (a.date < b.date ? 1 : -1))[0] ? (S.weights || []).slice().sort((a, b) => (a.date < b.date ? 1 : -1))[0].kg : ''}" style="font-family:var(--mono)">
         <div class="tiny muted" style="margin-top:6px">직접 측정했다면 수정하세요. 측정하지 않았다면 표시된 값(이전 측정값)이 “재사용”으로 기록됩니다. 비우면 몸무게 없이 저장됩니다.</div>
@@ -4130,9 +4160,10 @@ function walkNoteModal(id) {
         <div class="field"><label>시작 시간</label><input class="input" type="time" id="wnTime" value="${hhmm(d)}" style="font-family:var(--mono)"></div>
       </div>
       <div class="grid2" style="margin-top:10px">
-        <div class="field"><label>시간 (분)</label><input class="input" type="number" id="wnMin" value="${w.durationMin || 0}" style="font-family:var(--mono)"></div>
-        <div class="field"><label>거리 (km)</label><input class="input" type="number" step="0.1" id="wnKm" value="${w.distanceKm || 0}" style="font-family:var(--mono)"></div>
+        <div class="field"><label>시간 (분)</label><input class="input" type="number" id="wnMin" value="${w.durationMin || 0}" oninput="window.__walkEstSync('wnMin','wnKm','wnHint')" style="font-family:var(--mono)"></div>
+        <div class="field"><label>거리 (km)</label><input class="input" type="number" step="0.1" id="wnKm" value="${w.distanceKm || 0}" ${w.distSrc === 'est' ? '' : 'data-t="1"'} oninput="window.__walkKmEdit('wnKm','wnHint')" style="font-family:var(--mono)"></div>
       </div>
+      <div class="tiny muted" id="wnHint" data-mi="wnMin" style="margin-top:6px">${walkHintHtml(w.distSrc === 'est', 'wnMin', 'wnKm', 'wnHint')}</div>
       <div class="field" style="margin-top:10px"><label>장소</label><input class="input" id="wnPlace" value="${esc(w.place || '')}" placeholder="예: 근린공원, 애견카페"></div>
       <div class="field" style="margin-top:10px"><label>누구를 만났나요</label>
         <input class="input" id="wnMet" value="${esc(w.met || '')}" placeholder="예: 단골 골든이, 카페 사장님">
@@ -4358,7 +4389,9 @@ document.addEventListener('click', (e) => {
         const tm = ($('#wnTime').value || hhmm(new Date(w.start))).split(':').map(Number);
         const st2 = new Date(dparse(dd)); st2.setHours(tm[0] || 0, tm[1] || 0, 0, 0);
         const mn = Math.max(0, Math.min(1440, Number($('#wnMin').value) || 0));
-        const kmv = Math.max(0, Math.min(500, Number($('#wnKm').value) || 0));
+        const kEl = $('#wnKm'), autoKm = !!kEl && !kEl.dataset.t, prevKm = Number(w.distanceKm) || 0;
+        const kmv = autoKm ? walkEstKm(mn) : Math.max(0, Math.min(500, Number(kEl ? kEl.value : 0) || 0));
+        if (autoKm) w.distSrc = 'est'; else if (Math.abs(kmv - prevKm) > 0.001) w.distSrc = 'manual';
         w.start = st2.toISOString(); w.durationMin = mn; w.end = new Date(st2.getTime() + mn * 60000).toISOString();
         w.distanceKm = +kmv.toFixed(2); w.place = $('#wnPlace').value.trim();
       }
@@ -4367,7 +4400,7 @@ document.addEventListener('click', (e) => {
       if (window.WalkMulti) { const ph = window.WalkMulti.photos('wn'); if (ph.length) w.photos = ph; else delete w.photos; }
       if (w.grp) {   /* 함께 걸은 아이들의 같은 산책 기록에도 공통 내용 반영 */
         const lists = [S.walks || []]; Object.keys(S.store || {}).forEach(k => { if (S.store[k] && Array.isArray(S.store[k].walks)) lists.push(S.store[k].walks); });
-        lists.forEach(l => l.forEach(x => { if (x !== w && x.grp === w.grp) { ['start', 'end', 'durationMin', 'distanceKm', 'place', 'met', 'note'].forEach(f => { x[f] = w[f]; }); if (w.photos) x.photos = w.photos.slice(); else delete x.photos; } }));
+        lists.forEach(l => l.forEach(x => { if (x !== w && x.grp === w.grp) { ['start', 'end', 'durationMin', 'distanceKm', 'distSrc', 'place', 'met', 'note'].forEach(f => { x[f] = w[f]; }); if (w.photos) x.photos = w.photos.slice(); else delete x.photos; } }));
       }
       if (window.MOAPET_HEALTH) { const src = window.MOAPET_HEALTH.applyWalkWeight(w, ($('#wnKg') ? $('#wnKg').value : '').trim()); if (w.weightKg) toast('몸무게 ' + w.weightKg + 'kg' + (src === 'carried' ? ' (이전 값 재사용)' : ' (직접 측정)') + ' 반영'); }
       closeModal(); render(); toast('산책 기록이 저장되었습니다'); break;
