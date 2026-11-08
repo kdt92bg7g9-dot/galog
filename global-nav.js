@@ -56,6 +56,7 @@ window.DS_LOGO = (function () {
   };
 })();
 (function () { try { if (!sessionStorage.getItem('ds.sv')) { sessionStorage.setItem('ds.sv', '1'); var l = localStorage.getItem('ds.last'); if (l) localStorage.setItem('ds.prev', l); localStorage.setItem('ds.last', String(Date.now())); } } catch (e) {} })();
+(function () { try { if (!window.DS_THEME && !document.getElementById('ds-theme-js')) { var th = document.createElement('script'); th.id = 'ds-theme-js'; th.src = '/datasmith-theme.js'; document.head.appendChild(th); } } catch (e) {} })();
 (function () { try { if (document.getElementById('ds-intro-js')) return; var s = document.createElement('script'); s.id = 'ds-intro-js'; s.src = '/service-intro.js'; s.defer = true; document.head.appendChild(s); } catch (e) {} })();
 function __dsMountSvc() {
   var path = location.pathname;
@@ -191,6 +192,10 @@ function __dsMountSvc() {
     var css = document.createElement('style');
     css.textContent = [
       "#livera-freebn{position:fixed;left:0;right:0;width:100%;top:0;z-index:84;box-sizing:border-box;background:#0A0A0B;color:#F4F3EF;border-bottom:1px solid rgba(227,201,143,.45);font-family:" + FONT + ";display:flex;align-items:center;gap:14px;padding:9px 18px;flex-wrap:wrap}",
+      "html[data-ds-themed=\"1\"][data-ds-theme=\"light\"] #livera-freebn{background:#FFFFFF;color:#1A1A1D;border-bottom-color:rgba(10,10,11,.14)}",
+      "html[data-ds-themed=\"1\"][data-ds-theme=\"light\"] #livera-freebn .fb-txt,html[data-ds-themed=\"1\"][data-ds-theme=\"light\"] #livera-freebn .fb-txt b{color:#1A1A1D}",
+      "html[data-ds-themed=\"1\"][data-ds-theme=\"light\"] #livera-freebn .fb-sub{color:#6B6B6E}",
+      "html[data-ds-themed=\"1\"][data-ds-theme=\"light\"] #livera-freebn .fb-badge,html[data-ds-themed=\"1\"][data-ds-theme=\"light\"] #livera-freebn .fb-btn{background:#8A5F10;border-color:#8A5F10;color:#fff}",
       "body.livera-has-banner{padding-top:var(--livera-banner-h,0px)!important}",
       "#livera-freebn .fb-badge{flex:0 0 auto;background:#E3C98F;color:#0A0A0B;font-size:10px;font-weight:700;letter-spacing:.18em;padding:4px 10px;white-space:nowrap}",
       "#livera-freebn .fb-txt{flex:1 1 auto;min-width:0;font-size:12px;line-height:1.65;color:rgba(244,243,239,.92);word-break:keep-all}",
@@ -336,6 +341,11 @@ function __liveraMountCbar() {
   css.textContent = [
     'html{--livera-cbar-h:44px}',
     '#livera-cbar{position:fixed;top:0;left:0;right:0;z-index:999;display:flex;align-items:center;gap:12px;height:calc(var(--livera-cbar-h,44px) + env(safe-area-inset-top));padding:env(safe-area-inset-top) 16px 0 16px;box-sizing:border-box;margin-left:0;width:auto;background:#0A0A0B;border-bottom:1px solid rgba(244,243,239,.14);color:#F4F3EF;font-family:' + FONT + '}',
+    'html[data-ds-themed="1"][data-ds-theme="light"] #livera-cbar{background:#FFFFFF;border-bottom-color:rgba(10,10,11,.12);color:#1A1A1D}',
+    'html[data-ds-themed="1"][data-ds-theme="light"] #livera-cbar .cb-brand,html[data-ds-themed="1"][data-ds-theme="light"] #livera-cbar .cb-loc{color:#1A1A1D}',
+    'html[data-ds-themed="1"][data-ds-theme="light"] #livera-cbar .cb-ic{color:rgba(26,26,29,.78)}',
+    'html[data-ds-themed="1"][data-ds-theme="light"] #livera-cbar .cb-ic:hover{color:#000}',
+    'html[data-ds-themed="1"][data-ds-theme="light"] #livera-cbar .cb-unread{background:#8A5F10;color:#fff}',
     'body.livera-has-banner #livera-cbar{top:var(--livera-banner-h,0px)}',
     '#livera-cbar-sp{height:calc(var(--livera-cbar-h,44px) + env(safe-area-inset-top) + var(--livera-banner-h,0px))}',
     '#livera-cbar .cb-brand{font-weight:700;font-size:12.5px;letter-spacing:.14em;color:#F4F3EF;text-decoration:none;white-space:nowrap}',
@@ -356,6 +366,11 @@ function __liveraMountCbar() {
   var spacer = document.createElement('div');
   spacer.id = 'livera-cbar-sp';
   document.body.insertBefore(spacer, bar.nextSibling);
+  /* 화면 모드에 맞춰 로고(밝은 배경용/어두운 배경용) 교체 */
+  function __logoTheme() { return document.documentElement.getAttribute('data-ds-themed') === '1' && document.documentElement.getAttribute('data-ds-theme') === 'light' ? 'on-light' : 'on-dark'; }
+  var __brand = bar.querySelector('.cb-brand');
+  function __paintLogo() { if (__brand) __brand.innerHTML = __liveraLogo(svcKey, __logoTheme(), 14); }
+  __paintLogo(); document.addEventListener('ds:theme', __paintLogo);
   var menuBtn = bar.querySelector('#cb-menu');
   if (menuBtn) menuBtn.addEventListener('click', function () { document.dispatchEvent(new CustomEvent('livera:drawer-toggle')); });
 

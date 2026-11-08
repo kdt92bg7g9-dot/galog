@@ -1,6 +1,8 @@
 /* DATASMITH Business — 화면 스타일 (다크 기본, 시스템 라이트 모드 지원) */
 :root{--bg:#0A0A0B;--coal:#121214;--surf:#1A1A1E;--ink:#F4F3EF;--mid:#9A9994;--hair:rgba(244,243,239,.14);--hair2:rgba(244,243,239,.26);--gold:#E8B04B;--goldink:#1A1306;--ok:#4CC38A;--err:#E5697A;--r:12px}
-@media (prefers-color-scheme:light){:root{--bg:#F4F3EF;--coal:#FFFFFF;--surf:#FFFFFF;--ink:#1A1A1D;--mid:#6B6B6E;--hair:rgba(10,10,11,.12);--hair2:rgba(10,10,11,.28);--gold:#8A5F10;--goldink:#FFFFFF;--ok:#1F8A5B;--err:#C2384B}}
+@media (prefers-color-scheme:light){:root:not([data-ds-theme]){--bg:#F4F3EF;--coal:#FFFFFF;--surf:#FFFFFF;--ink:#1A1A1D;--mid:#6B6B6E;--hair:rgba(10,10,11,.12);--hair2:rgba(10,10,11,.28);--gold:#8A5F10;--goldink:#FFFFFF;--ok:#1F8A5B;--err:#C2384B}}
+:root[data-ds-theme="light"]{--bg:#F4F3EF;--coal:#FFFFFF;--surf:#FFFFFF;--ink:#1A1A1D;--mid:#6B6B6E;--hair:rgba(10,10,11,.12);--hair2:rgba(10,10,11,.28);--gold:#8A5F10;--goldink:#FFFFFF;--ok:#1F8A5B;--err:#C2384B;color-scheme:light}
+:root[data-ds-theme="dark"]{color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
 body{background:var(--bg);color:var(--ink);font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;line-height:1.7;word-break:keep-all;min-height:100vh;font-size:14.5px}

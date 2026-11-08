@@ -126,7 +126,7 @@
 
   /* ---------- 화면 ---------- */
   function root() { return $('app'); }
-  function draw(html) { root().innerHTML = html; }
+  function draw(html) { root().innerHTML = html; var t = document.getElementById('dsth'); if (t && window.DS_THEME) window.DS_THEME.mount(t); }
   function head() {
     var opts = S.profiles.map(function (p) { return '<option value="' + p.id + '"' + (p.id === S.pid ? ' selected' : '') + '>' + esc(p.name) + (p.user_id !== S.uid ? ' (공유)' : '') + '</option>'; }).join('');
     return '<div class="head"><div class="grow"><select class="sel" id="psel" aria-label="사업장 선택">' + opts + '</select></div>' + (S.canOwn === false ? '' : '<button class="btn" data-act="newp">+ 사업장</button>') + '</div>' +
@@ -747,12 +747,13 @@
     var p = curP(), m = (S.mine || {})[S.pid] || {};
     draw(head() + '<div class="card"><h2>' + esc(p.name) + '</h2><p class="sub">멤버로 참여 중입니다 · 내 표시 이름 「' + esc(m.display_name || '멤버') + '」</p><p class="sub" style="margin-top:6px">내 권한: ' + esc(permSummary(m.perms)) + '</p></div>' + joinCard() +
       '<div class="card"><h2>이 사업장에서 나가기</h2><p class="sub">나가면 이 사업장의 데이터를 더 이상 볼 수 없습니다. 내가 입력한 기록은 마스터에게 그대로 남습니다.</p><button class="btn dng" data-act="leavebiz">나가기</button></div>' +
-      '<p class="note">DATASMITH Business는 입력하신 금액·내역을 기록하고 계산해 보여 주는 도구이며, 세무·회계·법률 자문이 아닙니다. 문의: ' + MAIL + '</p>');
+      '<div class="card" id="dsth"></div><p class="note">DATASMITH Business는 입력하신 금액·내역을 기록하고 계산해 보여 주는 도구이며, 세무·회계·법률 자문이 아닙니다. 문의: ' + MAIL + '</p>');
   }
   function viewSet() {
     if (!isMaster()) return viewSetMember();
     var p = curP();
     draw(head() + '<div class="card"><h2>사업장 이름</h2><div class="fld" style="margin-top:10px"><input class="in" id="sn" maxlength="60" value="' + esc(p.name) + '" aria-label="사업장 이름"></div><button class="btn" data-act="rename">이름 저장</button></div>' +
+      '<div class="card" id="dsth"></div>' +
       '<div class="card"><h2>백업 · 복원</h2><p class="sub">Business의 모든 사업장·항목·기록을 JSON 파일 하나로 내려받거나 복원합니다. 복원하면 현재 Business 데이터가 백업 시점의 내용으로 교체됩니다. 계정 화면의 통합 백업에도 함께 포함됩니다.</p>' +
       '<div class="row"><button class="btn" data-act="bexp">백업 JSON 다운로드</button><label class="btn" for="bimp" style="display:inline-flex;align-items:center">백업 JSON 업로드 (복원)</label><input type="file" id="bimp" accept="application/json,.json" style="display:none"></div><p class="msg" id="bmsg"></p></div>' +
       joinCard() + '<div class="card"><h2>사업장 삭제</h2><p class="sub">이 사업장의 항목과 모든 기록이 삭제됩니다. 삭제하면 <b>복원할 수 없습니다.</b> 먼저 백업을 내려받아 두세요.</p><button class="btn dng" data-act="delp">이 사업장 삭제</button></div>' +

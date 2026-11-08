@@ -44,6 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="ko">
       <head>
         {/* 통일 디자인(Business 규격 + Asset 대표색) — 겉모습 전용 레이어 */}
+        <script src="/datasmith-theme.js" />
         <link rel="stylesheet" href="/datasmith-unify-asset.css" />
         <script src="/datasmith-unify.js" defer />
       </head>

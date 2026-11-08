@@ -73,15 +73,15 @@ def pref(svc,sel):
     for s in parts:
         if re.search(r'(^|\s)(html|body|:root)\b',s) and False: continue
         if s.startswith(('html','body',':root')): continue
-        ok.append(f'html[data-ds-service="{svc}"] {s}')
+        ok.append(f'html[data-ds-service="{svc}"][data-ds-theme="dark"] {s}')
     return ','.join(ok)
-out=['/* >>> GENERATED (scripts/gen-unify-dark.py) — 어두운 모드에서 남는 밝은 하드코딩 색을 통일 토큰으로 */','@media (prefers-color-scheme:dark){']
+out=['/* >>> GENERATED (scripts/gen-unify-dark.py) — 어두운 모드에서 남는 밝은 하드코딩 색을 통일 토큰으로 */',]
 for svc,files in SRC.items():
     for sel,decls in process(files+JS.get(svc,[])):
         p=pref(svc,sel)
         if p: out.append(f'{p}{{{";".join(decls)}}}')
-out+=['}','/* <<< GENERATED */','']
+out+=['/* <<< GENERATED */','']
 gen='\n'.join(out)
 P=os.path.join(R,'datasmith-unify.css');s=open(P,encoding='utf-8').read()
 s=re.sub(r'/\* >>> GENERATED.*?/\* <<< GENERATED \*/\n?','',s,flags=re.S).rstrip('\n')+'\n\n'+gen
-open(P,'w',encoding='utf-8').write(s);print('rules',len(out)-4,'bytes',len(gen))
+open(P,'w',encoding='utf-8').write(s);print('rules',len(out)-3,'bytes',len(gen))

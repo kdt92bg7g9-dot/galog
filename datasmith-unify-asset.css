@@ -11,21 +11,18 @@ html:root{
   --u-hair:rgba(10,10,11,.12); --u-hair2:rgba(10,10,11,.28);
   --u-ok:#1F8A5B; --u-err:#C2384B; --u-warn:#8A5F10; --u-r:12px; --u-rc:14px;
 }
-@media (prefers-color-scheme:dark){
-  html[data-ds-service="pet"],html[data-ds-service="cv"]{
+html[data-ds-service="pet"][data-ds-theme="dark"],html[data-ds-service="cv"][data-ds-theme="dark"],html[data-ds-theme="dark"]{
     --u-bg:#0A0A0B; --u-surf:#1A1A1E; --u-ink:#F4F3EF; --u-ink2:#CFCEC9; --u-mid:#9A9994; --u-mid2:#77766F;
     --u-hair:rgba(244,243,239,.14); --u-hair2:rgba(244,243,239,.26); --u-ok:#4CC38A; --u-err:#E5697A; --u-warn:#E8B04B;
     color-scheme:dark;
-  }
 }
 /* ── 서비스 대표색 (global-nav 의 서비스 색과 동일) ── */
 html:root{--u-acc:#2B4C7E;--u-acc2:#3B6199;--u-on:#FFFFFF;--u-soft:rgba(43,76,126,.10);--u-soft2:rgba(43,76,126,.05)}
 html[data-ds-service="pet"]  {--u-acc:#0F4A3F;--u-acc2:#17604F;--u-on:#FFFFFF;--u-soft:rgba(15,74,63,.10);--u-soft2:rgba(15,74,63,.05)}
 html[data-ds-service="cv"]   {--u-acc:#6D5BB5;--u-acc2:#7E6CC6;--u-on:#FFFFFF;--u-soft:rgba(109,91,181,.12);--u-soft2:rgba(109,91,181,.06)}
-@media (prefers-color-scheme:dark){
-  html[data-ds-service="pet"]{--u-acc:#7FD1B9;--u-acc2:#9BDECB;--u-on:#04211B;--u-soft:rgba(127,209,185,.16);--u-soft2:rgba(127,209,185,.08)}
-  html[data-ds-service="cv"] {--u-acc:#C3B4F2;--u-acc2:#D3C8F6;--u-on:#1A1030;--u-soft:rgba(195,180,242,.16);--u-soft2:rgba(195,180,242,.08)}
-}
+html[data-ds-service="pet"][data-ds-theme="dark"]{--u-acc:#7FD1B9;--u-acc2:#9BDECB;--u-on:#04211B;--u-soft:rgba(127,209,185,.16);--u-soft2:rgba(127,209,185,.08)}
+html[data-ds-service="cv"][data-ds-theme="dark"] {--u-acc:#C3B4F2;--u-acc2:#D3C8F6;--u-on:#1A1030;--u-soft:rgba(195,180,242,.16);--u-soft2:rgba(195,180,242,.08)}
+html[data-ds-theme="dark"]{--u-acc:#8FB4E8;--u-acc2:#A9C6F0;--u-on:#0B1A2E;--u-soft:rgba(143,180,232,.16);--u-soft2:rgba(143,180,232,.08)}
 
 /* ── 2. 서비스 변수 연결 (각 서비스가 쓰던 색 이름을 통일 토큰으로) ── */
 html[data-ds-service="pet"]{
@@ -165,3 +162,32 @@ html .ring-\[\#0C1E36\]{--tw-ring-color:var(--u-acc)}
 html .focus\:border-\[\#0C1E36\]:focus{border-color:var(--u-acc)}
 html .active\:bg-blue-700:active{background-color:var(--u-acc2)}
 html .btn-primary:active{background:var(--u-acc2)}
+
+/* ── Asset 다크 모드: 변수 + Tailwind 로 구워진 밝은 색을 통일 토큰으로 ── */
+html[data-ds-theme="dark"]{--ink:var(--u-ink);--ink-2:var(--u-ink2);--ink-3:var(--u-mid);--ink-4:var(--u-mid2);--line:var(--u-hair);--line-strong:var(--u-hair2);--paper:var(--u-bg);--brand:var(--u-acc);--gain:#4CC38A;--loss:#E5697A;--hold:#E8B04B;color-scheme:dark}
+html[data-ds-theme="dark"] body{background:var(--u-bg);color:var(--u-ink)}
+html[data-ds-theme="dark"] .bg-white,html[data-ds-theme="dark"] .bg-white\/70,html[data-ds-theme="dark"] .bg-white\/80{background-color:var(--u-surf)}
+html[data-ds-theme="dark"] .bg-slate-50,html[data-ds-theme="dark"] .bg-slate-100,html[data-ds-theme="dark"] .bg-\[\#F4F6F9\],html[data-ds-theme="dark"] .bg-\[\#F7F9FC\]{background-color:var(--u-bg)}
+html[data-ds-theme="dark"] .bg-slate-200,html[data-ds-theme="dark"] .bg-slate-400{background-color:var(--u-hair2)}
+html[data-ds-theme="dark"] .bg-blue-50,html[data-ds-theme="dark"] .bg-blue-50\/60{background-color:var(--u-soft)}
+html[data-ds-theme="dark"] .bg-amber-50{background-color:rgba(232,176,75,.14)}
+html[data-ds-theme="dark"] .bg-green-50{background-color:rgba(76,195,138,.14)}
+html[data-ds-theme="dark"] .bg-red-50{background-color:rgba(229,105,122,.14)}
+html[data-ds-theme="dark"] .bg-\[\#F4EEF9\]{background-color:rgba(199,155,224,.16)}
+html[data-ds-theme="dark"] .border-slate-100,html[data-ds-theme="dark"] .border-slate-200{border-color:var(--u-hair)}
+html[data-ds-theme="dark"] .border-slate-300,html[data-ds-theme="dark"] .border-slate-400{border-color:var(--u-hair2)}
+html[data-ds-theme="dark"] .border-amber-200,html[data-ds-theme="dark"] .border-amber-300{border-color:rgba(232,176,75,.4)}
+html[data-ds-theme="dark"] .border-green-100,html[data-ds-theme="dark"] .border-green-200,html[data-ds-theme="dark"] .border-green-300{border-color:rgba(76,195,138,.4)}
+html[data-ds-theme="dark"] .border-red-200,html[data-ds-theme="dark"] .border-red-400{border-color:rgba(229,105,122,.45)}
+html[data-ds-theme="dark"] .border-blue-200{border-color:var(--u-hair2)}
+html[data-ds-theme="dark"] .text-slate-900,html[data-ds-theme="dark"] .text-slate-800,html[data-ds-theme="dark"] .text-slate-700,html[data-ds-theme="dark"] .text-\[\#0f172a\]{color:var(--u-ink)}
+html[data-ds-theme="dark"] .text-slate-600,html[data-ds-theme="dark"] .text-slate-500{color:var(--u-mid)}
+html[data-ds-theme="dark"] .text-slate-400,html[data-ds-theme="dark"] .text-slate-300{color:var(--u-mid2)}
+html[data-ds-theme="dark"] .text-amber-700,html[data-ds-theme="dark"] .text-amber-800,html[data-ds-theme="dark"] .text-amber-900{color:#E8B04B}
+html[data-ds-theme="dark"] .text-green-700,html[data-ds-theme="dark"] .text-green-800,html[data-ds-theme="dark"] .text-green-900{color:#4CC38A}
+html[data-ds-theme="dark"] .text-red-500,html[data-ds-theme="dark"] .text-red-600,html[data-ds-theme="dark"] .text-red-700,html[data-ds-theme="dark"] .text-\[\#B5342A\]{color:#E5697A}
+html[data-ds-theme="dark"] .text-blue-900,html[data-ds-theme="dark"] .text-blue-600{color:var(--u-acc)}
+html[data-ds-theme="dark"] .text-\[\#7A3E9D\]{color:#C79BE0}
+html[data-ds-theme="dark"] .bg-\[\#0C1E36\].text-white,html[data-ds-theme="dark"] .bg-blue-700.text-white,html[data-ds-theme="dark"] .bg-blue-600.text-white{color:var(--u-on)}
+html[data-ds-theme="dark"] .hover\:bg-slate-50:hover,html[data-ds-theme="dark"] .active\:bg-slate-50:active,html[data-ds-theme="dark"] .active\:bg-slate-100:active{background-color:var(--u-soft2)}
+html[data-ds-theme="dark"] .disabled\:bg-slate-100:disabled{background-color:var(--u-hair)}

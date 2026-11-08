@@ -135,6 +135,8 @@ footer{flex-wrap:wrap;justify-content:center}
   <div class="msg" id="ms-msg" role="status" style="display:none"></div>
 </div>
 
+<div class="card rise d2" id="dsth-card"><div id="dsth"></div><p class="sub" style="margin-top:8px">Asset·Pet·CV·Business 화면에 적용됩니다.</p></div>
+
 <div class="card rise d2" id="tut-card">
   <h2>튜토리얼</h2>
   <p class="sub">DATASMITH 사용법을 1분 안에 둘러보세요. 언제든 건너뛸 수 있습니다.</p>
@@ -389,7 +391,7 @@ $('btn-del').onclick=async function(){
 <script>window.__LIVERA_NAV_NOBAR=1</script>
 <script src="/global-nav.js?v=2.10.0" defer></script>
 <script src="/install-prompt.js?v=804e932ad9" defer></script>
-<script src="/datasmith-version.js?v=5687cb0917" defer></script>
+<script src="/datasmith-version.js?v=6e2e6b3ba7" defer></script>
 <div id="notif-prefs-root"></div>
 <script src="/os-notify-prefs.js?v=25d6c89cd8" defer></script>
 <script>
@@ -434,5 +436,6 @@ $('btn-del').onclick=async function(){
   load().catch(function(){});
 })();
 </script>
+<script src="/datasmith-theme.js?v=3df085cf4f"></script><script>try{DS_THEME.mount(document.getElementById("dsth"))}catch(e){}</script>
 </body>
 </html>

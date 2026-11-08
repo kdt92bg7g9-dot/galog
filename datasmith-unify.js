@@ -118,8 +118,22 @@
     }
   }
 
+
+  /* 설정 탭 — 화면 모드(다크/라이트/시스템) 카드 */
+  function themeCard() {
+    try {
+      var bar = document.getElementById('ds-tabs'), c = document.getElementById('ds-themecard');
+      var on = !document.documentElement.getAttribute('data-ds-hub') && current().tab === 'set' && window.DS_THEME;
+      if (!on) { if (c && c.parentNode) c.parentNode.removeChild(c); return; }
+      if (!bar) return;
+      var anchor = document.getElementById('ds-crumb') || bar;
+      if (!c) { c = document.createElement('div'); c.id = 'ds-themecard'; c.className = 'ds-th-card'; window.DS_THEME.mount(c); }
+      if (c.previousElementSibling !== anchor || c.parentNode !== anchor.parentNode) anchor.parentNode.insertBefore(c, anchor.nextSibling);
+    } catch (e) {}
+  }
+
   var raf = 0, busy = false;
-  function sched() { if (raf) return; raf = requestAnimationFrame(function () { raf = 0; if (busy) return; busy = true; try { ensure(); icons(); } catch (e) {} busy = false; }); }
+  function sched() { if (raf) return; raf = requestAnimationFrame(function () { raf = 0; if (busy) return; busy = true; try { ensure(); icons(); themeCard(); } catch (e) {} busy = false; }); }
   function start() {
     ensure(); try { icons(); } catch (e) {}
     new MutationObserver(sched).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
