@@ -8,7 +8,7 @@
   var MAIL = '<a href="mailto:admin@datasmith.co.kr">관리팀</a>';
   var PARTS = window.WK_EX.PARTS, CATALOG = window.WK_EX.ALL;
   var SPORTS = [['gym', '헬스'], ['golf', '골프'], ['baseball', '야구'], ['soccer', '축구'], ['tennis', '테니스'], ['running', '러닝'], ['etc', '기타']];
-  var SPORT_KO = {}; SPORTS.forEach(function (s) { SPORT_KO[s[0]] = s[1]; });
+  var SPORT_KO = new Proxy({}, { get: function (t, k) { return t[k] !== undefined ? t[k] : (typeof k === 'string' ? k : undefined); } }); SPORTS.forEach(function (s) { SPORT_KO[s[0]] = s[1]; });
   var SPORT_HINT = { golf: '예: 86타 · 18홀', baseball: '예: 3타수 2안타', soccer: '예: 2골 1어시스트', tennis: '예: 2세트 승', running: '예: 5.2km', etc: '예: 요가 40분' };
   var DAYS = ['일', '월', '화', '수', '목', '금', '토'];
   var PACE = { slow: 2400, normal: 1800, fast: 1300 };
@@ -357,9 +357,9 @@
   function viewManage() {
     var sp = planSplit(), od = onDays();
     function isOn(k) { return od.some(function (x) { return x.day === k; }); }
-    var h = '<div class="card"><h2>운동하는 요일</h2><p class="sub">운동하는 요일을 모두 눌러 고르세요. 고른 날은 운동한 날로 계산되고, 주간 목표도 자동으로 정해집니다. (선택하면 바로 저장돼요)</p><div class="chips">'
-      + KEYS.map(function (k) { return '<button type="button" data-act="plday" data-v="' + k[0] + '" aria-pressed="' + isOn(k[0]) + '">' + k[1] + '</button>'; }).join('') + '</div><p class="sub" style="margin-top:8px">' + (od.length ? '주 ' + od.length + '일 운동' : '아직 고른 요일이 없어요') + '</p></div>';
-    h += '<div class="card"><h2>종목별 관리</h2><div class="chips">' + SPORTS.map(function (x) { return '<button type="button" data-act="msport" data-v="' + x[0] + '" aria-pressed="' + (S.msport === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div><p class="sub" style="margin-top:8px">' + (S.msport === 'gym' ? '헬스는 기본으로 제공됩니다. 다른 종목은 내가 직접 기록 방식(스톱워치 로직)을 만들어 추가할 수 있어요.' : '이 종목에서 무엇을 어떻게 기록할지 직접 만들 수 있어요. 다른 이용자가 공유한 방식을 불러와도 됩니다.') + '</p></div>';
+    var h = '<div class="card"><div class="mhd"><h2>운동하는 요일</h2><span class="sub">' + (od.length ? '주 ' + od.length + '일' : '선택해 주세요') + '</span></div><div class="wkdays">'
+      + KEYS.map(function (k) { return '<button type="button" data-act="plday" data-v="' + k[0] + '" aria-pressed="' + isOn(k[0]) + '">' + k[1] + '</button>'; }).join('') + '</div><p class="sub" style="margin-top:8px">고른 날이 운동한 날로 계산되고 주간 목표가 됩니다. 누르면 바로 저장돼요.</p></div>';
+    h += '<div class="sportbar" role="tablist" aria-label="종목">' + SPORTS.map(function (x) { return '<button type="button" role="tab" data-act="msport" data-v="' + esc(x[0]) + '" aria-selected="' + (S.msport === x[0]) + '">' + esc(x[1]) + '</button>'; }).join('') + (X('WK_FLOW') ? '<button type="button" class="add" data-act="sportAdd">+ 종목 추가</button>' : '') + '</div>';
     if (S.msport !== 'gym') return h + (X('WK_FLOW') ? WK_FLOW.manage(S.msport) : '') + foot();
     if (od.length) {
       h += '<div class="card"><h2>헬스 · 요일별 운동 부위</h2><p class="sub">고른 요일마다 어떤 부위를 할지 정해 두면 입력 화면에서 추천으로 보여 드려요. (선택 사항)</p>';

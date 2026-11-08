@@ -9,14 +9,6 @@
   var AGG = { sum: '합계', avg: '평균', min: '최소', max: '최대', count: '횟수', last: '가장 최근' };
   var PER = { month: '이번 보고서 달', '7d': '최근 7일', '30d': '최근 30일', all: '전체 기간' };
   var BUILTIN = { __dur: ['운동 시간', '분'], __cnt: ['운동 횟수', '회'], __vol: ['총 볼륨(헬스)', 'kg'], __sets: ['총 세트(헬스)', '세트'] };
-  var PRESETS = [
-    { name: '골프 18홀', sport: 'golf', unit: '홀', n: 18, f: [{ l: '타수', u: '타', g: 'sum' }, { l: '걸은 거리', u: 'm', g: 'sum', p: 1 }] },
-    { name: '골프 9홀', sport: 'golf', unit: '홀', n: 9, f: [{ l: '타수', u: '타', g: 'sum' }, { l: '걸은 거리', u: 'm', g: 'sum', p: 1 }] },
-    { name: '러닝 랩 기록', sport: 'running', unit: '랩', n: 5, f: [{ l: '거리', u: 'km', g: 'sum', p: 1 }] },
-    { name: '테니스 세트', sport: 'tennis', unit: '세트', n: 3, f: [{ l: '내 게임 수', u: '게임', g: 'sum' }, { l: '상대 게임 수', u: '게임', g: 'sum' }] },
-    { name: '야구 타석 기록', sport: 'baseball', unit: '타석', n: 5, f: [{ l: '안타(1/0)', u: '개', g: 'sum' }, { l: '타점', u: '점', g: 'sum' }] },
-    { name: '축구 전·후반', sport: 'soccer', unit: '하프', n: 2, f: [{ l: '골', u: '골', g: 'sum' }, { l: '어시스트', u: '개', g: 'sum' }, { l: '뛴 거리', u: 'km', g: 'sum', p: 1 }] }
-  ];
   var FT = { iv: 0, w: null, wl: null };
 
   function fmt(v) { if (v == null || !isFinite(v)) return '-'; return (Math.round(v * 100) / 100).toLocaleString('ko-KR'); }
@@ -36,11 +28,12 @@
       S.ext.flow = !r[0].error && !r[1].error;
       S.flows = r[0].error ? [] : (r[0].data || []); S.metrics = r[1].error ? [] : (r[1].data || []);
       if (r[0].error && !C.isMissing(r[0].error)) console.error(r[0].error);
+      regSports();
     });
   }
   function miss() { return '<div class="card"><h2>기록 방식 기능을 준비하는 중입니다</h2><p class="sub">아직 준비되지 않았습니다. 준비가 끝나면 바로 이용할 수 있습니다. 문의: ' + MAIL + '</p></div>'; }
   function flowsOf(sport) { return S.flows.filter(function (f) { return f.sport === sport; }); }
-  function summ(f) { return f.steps.length + '구간 · ' + fieldsOf(f).map(function (x) { return x.l + (x.u ? '(' + x.u + ')' : ''); }).join(', '); }
+  function summ(f) { return f.steps.length + String(f.steps[0].n).replace(/^\d+/, '') + ' · ' + fieldsOf(f).map(function (x) { return x.l + (x.u ? '(' + x.u + ')' : ''); }).join(', '); }
 
   /* ---------- 입력 탭 (타 종목) ---------- */
   function input(sport) {
@@ -61,40 +54,212 @@
     C.startSession(f.sport, [], f.name, [], { flow: { id: f.id, name: f.name, steps: f.steps }, li: 0, lapStart: Date.now(), laps: [], cur: {}, gpsM: 0 });
   };
 
+  /* ---------- 종목별 예시 (종목에 맞는 예시만 보여 줍니다) ---------- */
+  var EX = {
+    gym: { name: '헬스 가슴 루틴', unit: '세트', n: 3, f: [{ l: '무게', u: 'kg', g: 'max', x: [40, 50, 60] }, { l: '횟수', u: '회', g: 'sum', x: [12, 10, 8] }] },
+    golf: { name: '우리 동네 18홀', unit: '홀', n: 18, f: [{ l: '타수', u: '타', g: 'sum', x: [4, 5, 3, 4] }, { l: '걸은 거리', u: 'm', g: 'sum', p: 1, x: [300, 350, 180, 280] }] },
+    running: { name: '5km 랩 기록', unit: '랩', n: 5, f: [{ l: '거리', u: 'km', g: 'sum', p: 1, x: [1] }, { l: '심박수', u: 'bpm', g: 'avg', x: [140, 150, 155, 158, 160] }] },
+    tennis: { name: '단식 경기', unit: '세트', n: 3, f: [{ l: '내 게임 수', u: '게임', g: 'sum', x: [6, 4, 6] }, { l: '상대 게임 수', u: '게임', g: 'sum', x: [3, 6, 4] }] },
+    baseball: { name: '타석 기록', unit: '타석', n: 5, f: [{ l: '안타', u: '개', g: 'sum', x: [1, 0, 1, 0, 1] }, { l: '타점', u: '점', g: 'sum', x: [0, 0, 1, 0, 2] }] },
+    soccer: { name: '친선 경기', unit: '하프', n: 2, f: [{ l: '골', u: '골', g: 'sum', x: [1, 0] }, { l: '어시스트', u: '개', g: 'sum', x: [0, 1] }, { l: '뛴 거리', u: 'km', g: 'sum', p: 1, x: [4.5, 4] }] },
+    etc: { name: '나의 운동 기록', unit: '동작', n: 5, f: [{ l: '시간', u: '분', g: 'sum', x: [3, 5, 4, 5, 3] }] }
+  };
+  var EXMORE = {
+    '수영': { name: '자유형 2km', unit: '왕복', n: 10, f: [{ l: '거리', u: 'm', g: 'sum', x: [100, 100, 100] }, { l: '시간', u: '분', g: 'sum', x: [2, 2, 3] }] },
+    '요가': { name: '요가 30분', unit: '동작', n: 6, f: [{ l: '유지 시간', u: '분', g: 'sum', x: [3, 5, 4, 5, 5, 3] }] },
+    '클라이밍': { name: '볼더링', unit: '문제', n: 8, f: [{ l: '난이도', u: '단계', g: 'max', x: [2, 3, 3, 4] }, { l: '성공', u: '회', g: 'sum', x: [1, 1, 0, 1] }] },
+    '자전거': { name: '라이딩', unit: '구간', n: 4, f: [{ l: '거리', u: 'km', g: 'sum', p: 1, x: [10, 12, 8, 10] }, { l: '평균 속도', u: 'km/h', g: 'avg', x: [22, 24, 20, 23] }] }
+  };
+  var EXTRA = { golf: [{ name: '골프 9홀', unit: '홀', n: 9, f: [{ l: '타수', u: '타', g: 'sum', x: [4, 5, 3, 4] }, { l: '걸은 거리', u: 'm', g: 'sum', p: 1, x: [300, 350, 180, 280] }] }] };
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function exFor(sport) {
+    var e = EX[sport] || EXMORE[sport]; if (e) return clone(e);
+    e = clone(EX.etc); e.name = '나의 ' + (SPORT_KO[sport] || sport) + ' 기록'; return e;
+  }
+  function presetsFor(sport) { return [exFor(sport)].concat(clone(EXTRA[sport] || [])); }
+  var UNIT_SAMPLE = { kg: function (i) { return 40 + 10 * (i % 3); }, '회': function (i) { return 12 - 2 * (i % 3); }, '타': function (i) { return 4 + (i % 2); }, m: function (i) { return 200 + 40 * (i % 4); }, km: function (i) { return 1 + (i % 3) * 0.5; }, '분': function (i) { return 3 + (i % 3); } };
+  function sampleOf(x, i) { if (x.x && x.x.length) return x.x[i % x.x.length]; var f = UNIT_SAMPLE[x.u]; return f ? f(i) : 3 + (i % 3); }
+  function defOf(f) { return { name: f.name, unit: String(f.steps[0].n).replace(/^\d+/, ''), n: f.steps.length, f: fieldsOf(f) }; }
+  function toVals(d) {
+    var v = { name: d.name || '', unit: d.unit || '', n: d.n }; for (var i = 0; i < 4; i++) { var x = d.f[i] || {}; v['l' + i] = x.l || ''; v['u' + i] = x.u || ''; v['g' + i] = x.g || 'sum'; v['p' + i] = x.p ? '1' : '0'; } return v;
+  }
+
+  /* ---------- 종목 목록(직접 추가한 종목 포함) ---------- */
+  function regSports() {
+    var seen = {}; SPORTS.forEach(function (x) { seen[x[0]] = 1; });
+    var extra = []; S.flows.forEach(function (f) { extra.push(f.sport); }); S.sessions.forEach(function (s) { extra.push(s.sport); });
+    var pend = []; try { pend = JSON.parse(C.lsGet('wk-sports') || '[]'); } catch (e) {} if (!Array.isArray(pend)) pend = [];
+    extra.concat(pend).forEach(function (k) { if (k && !seen[k] && /^[0-9A-Za-z가-힣 _-]{1,12}$/.test(k)) { seen[k] = 1; SPORTS.push([k, k]); SPORT_KO[k] = k; } });
+  }
+  function pendAdd(k) { var p = []; try { p = JSON.parse(C.lsGet('wk-sports') || '[]'); } catch (e) {} if (p.indexOf(k) < 0) p.push(k); C.lsSet('wk-sports', JSON.stringify(p.slice(-20))); }
+  ACT.sportAdd = function () {
+    sheet('<h2>종목 추가</h2><p>목록에 없는 운동 종목의 이름을 적어 주세요. (예: 수영, 요가, 클라이밍)</p><div class="fld"><input class="in" data-f="n" maxlength="12" placeholder="종목 이름 (한글·영문·숫자 12자 이내)" autocomplete="off"></div><p class="sub">종목은 그 종목의 첫 기록 방식을 만들면 저장돼요.</p><div class="row"><button class="btn" data-m="cancel">취소</button><button class="btn pri" data-m="ok">추가</button></div>', function (v) {
+      var n = String(v.n || '').trim().replace(/\s+/g, ' ');
+      if (n.length < 1 || !/^[0-9A-Za-z가-힣 _-]{1,12}$/.test(n)) { toast('한글·영문·숫자로 12자 이내로 적어 주세요', true); return false; }
+      if (SPORTS.some(function (x) { return x[0] === n || x[1] === n; })) { toast('이미 있는 종목입니다', true); return false; } return true;
+    }).then(function (v) {
+      if (!v || v._m !== 'ok') return; var n = String(v.n).trim().replace(/\s+/g, ' ');
+      pendAdd(n); regSports(); S.msport = n; S.sport = n; toast('종목을 추가했습니다'); C.render();
+    });
+  };
+
+  /* ---------- 공통 팝업(직접 만든 가벼운 모달) ---------- */
+  function modal() {
+    var ov = document.createElement('div'); ov.className = 'ov'; ov.style.zIndex = 210; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+    var sh = document.createElement('div'); sh.className = 'sheet'; ov.appendChild(sh); var res, timers = [];
+    var p = new Promise(function (r) { res = r; });
+    function close() { document.removeEventListener('keydown', key, true); timers.forEach(clearInterval); ov.remove(); res(); }
+    function key(e) { if (e.key === 'Escape') { e.stopPropagation(); close(); } }
+    ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
+    document.addEventListener('keydown', key, true); document.body.appendChild(ov);
+    return { box: sh, close: close, done: p, timer: function (f, ms) { var t = setInterval(function () { if (!ov.isConnected) return clearInterval(t); f(); }, ms); timers.push(t); return t; } };
+  }
+
+  /* ---------- 미리보기: 만든 방식이 실제로 어떻게 진행되는지 저장 없이 체험 ---------- */
+  function previewMount(m, d, opts) {
+    opts = opts || {}; var box = m.box, n = d.n, ST = { li: 0, laps: [], t0: Date.now(), done: false }, tm = 0;
+    function simSec() { return Math.min(3600, Math.max(60, Math.round((Date.now() - ST.t0) / 1000) * 60)); }
+    function eta() {
+      var k = ST.laps.length; if (!k) return '구간을 하나 기록하면 예상 종료 시각을 알려 드려요';
+      var avg = ST.laps.reduce(function (a, l) { return a + l.sec; }, 0) / k, left = Math.max(0, (n - ST.li) * avg - simSec());
+      return '남은 ' + (n - ST.li) + '구간 · 예상 ' + C.mins(left) + ' 후 (지금까지 평균 ' + C.clock(avg) + ')';
+    }
+    function head() { return (opts.title ? '<h2>' + esc(opts.title) + '</h2>' : '') + '<p class="sub" style="margin:0 0 10px">저장되지 않는 체험이에요. 미리보기에서는 시간이 빠르게(1초 = 1분) 흘러요.</p>'; }
+    function runHtml() {
+      var cur = { n: (ST.li + 1) + d.unit }, h = head();
+      h += '<div class="prog"><i style="width:' + Math.min(100, ST.li / n * 100) + '%"></i></div><div class="exn" style="margin:8px 0"><b>' + esc(d.name) + '</b><span class="sub">' + esc(cur.n) + ' (' + (ST.li + 1) + '/' + n + ')</span></div>';
+      h += '<div style="text-align:center;margin:8px 0"><div class="muted">이번 ' + esc(d.unit) + ' 시간</div><div class="num" id="pv-lt" style="font-size:34px;font-weight:700">0:00</div><div class="sub" id="pv-eta">' + esc(eta()) + '</div></div>';
+      d.f.forEach(function (x, i) { h += '<div class="fld"><label>' + esc(x.l) + (x.u ? ' (' + esc(x.u) + ')' : '') + (x.p ? ' <span class="sub">· 실제에서는 GPS로 자동 입력 가능</span>' : '') + '</label><input class="in" data-pvf="' + i + '" inputmode="decimal" value="' + sampleOf(x, ST.li) + '"></div>'; });
+      h += '<button class="btn pri" data-pv="next" style="width:100%">' + esc(cur.n) + (ST.li >= n - 1 ? ' 기록하고 마치기' : ' 기록하고 다음 ▶') + '</button>';
+      h += '<div class="row"><button class="btn" data-pv="fill">끝까지 예시값으로 채우기</button>' + (opts.closeBtn === false ? '' : '<button class="btn" data-pv="close">닫기</button>') + '</div>';
+      return h;
+    }
+    function resHtml() {
+      var tot = ST.laps.reduce(function (a, l) { return a + l.sec; }, 0), h = head() + '<h3 class="sec" style="margin-top:0">결과 미리보기</h3><div class="list">' + ST.laps.map(function (l) {
+        return '<div class="li"><div><b>' + esc(l.n) + '</b><div class="sub">' + esc(Object.keys(l.vals).map(function (k) { return k + ' ' + fmt(l.vals[k]); }).join(' · ')) + '</div></div><span class="num">' + C.clock(l.sec) + '</span></div>';
+      }).join('') + '</div>';
+      h += '<h3 class="sec">운동 1회 요약 (보고서에서 쓰는 값)</h3><div class="list">' + d.f.map(function (x) {
+        var vs = ST.laps.map(function (l) { return l.vals[x.l]; }).filter(function (v) { return v != null; }), v = reduceVals(vs, x.g || 'sum');
+        return '<div class="li"><span>' + esc(x.l) + ' <span class="sub">(전체는 ' + AGG_KO[x.g || 'sum'] + ')</span></span><b class="num">' + fmt(v) + esc(x.u || '') + '</b></div>';
+      }).join('') + '<div class="li"><span>총 시간</span><b class="num">' + C.clock(tot) + '</b></div></div>';
+      h += '<p class="sub" style="margin-top:8px">이런 요약값이 쌓이면 보고서에서 평균·최소·최대·합계로 분석할 수 있어요.</p>';
+      h += '<div class="row"><button class="btn" data-pv="again">다시 해보기</button>' + (opts.extra ? '<button class="btn pri" data-pv="extra">' + esc(opts.extra) + '</button>' : '') + (opts.closeBtn === false ? '' : '<button class="btn' + (opts.extra ? '' : ' pri') + '" data-pv="close">닫기</button>') + '</div>';
+      return h;
+    }
+    function draw() {
+      box.innerHTML = ST.done ? resHtml() : runHtml();
+      if (!ST.done) { ST.t0 = Date.now(); clearInterval(tm); tm = m.timer(function () { var e = box.querySelector('#pv-lt'); if (e) e.textContent = C.clock(simSec()); }, 500); }
+    }
+    function lap(vals) { ST.laps.push({ n: (ST.li + 1) + d.unit, sec: simSec(), vals: vals }); ST.li++; if (ST.li >= n) ST.done = true; draw(); }
+    box.onclick = function (e) {
+      var b = e.target.closest('[data-pv]'); if (!b) return; var a = b.getAttribute('data-pv');
+      if (a === 'next') { var v = {}; box.querySelectorAll('[data-pvf]').forEach(function (inp) { var x = d.f[+inp.getAttribute('data-pvf')], num = numOrNull(inp.value); if (num != null) v[x.l] = num; }); lap(v); }
+      else if (a === 'fill') { while (ST.li < n) { var w = {}; d.f.forEach(function (x) { w[x.l] = sampleOf(x, ST.li); }); ST.laps.push({ n: (ST.li + 1) + d.unit, sec: 240 + (ST.li % 4) * 40, vals: w }); ST.li++; } ST.done = true; draw(); }
+      else if (a === 'again') { ST = { li: 0, laps: [], t0: Date.now(), done: false }; draw(); }
+      else if (a === 'close') m.close();
+      else if (a === 'extra' && opts.onExtra) opts.onExtra();
+    };
+    draw();
+  }
+  var AGG_KO = { sum: '합계', avg: '평균', max: '최대', min: '최소', last: '마지막' };
+  function openPreview(d, opts) { var m = modal(); previewMount(m, d, opts); return m.done; }
+
+  /* ---------- 튜토리얼 (헬스 예시로 한 단계씩) ---------- */
+  var TUT = [
+    { t: '기록 방식이란?', d: '운동을 시작해서 끝낼 때까지 <b>어떤 구간을 반복하며 무엇을 적을지</b> 정해 두는 틀이에요. 헬스는 「세트」가 한 구간이고, 세트마다 무게와 횟수를 적죠. 지금부터 헬스를 예로 한 칸씩 채워 볼게요.', set: {} },
+    { t: '① 이름 정하기', d: '나중에 알아보기 쉬운 이름을 붙여요. 예시가 자동으로 입력됩니다.', set: { name: '헬스 가슴 루틴' } },
+    { t: '② 구간 정하기', d: '헬스에서는 세트 하나가 한 구간이에요. 구간 이름은 「세트」, 개수는 3개로 해 볼게요. (골프라면 「홀」 18개처럼요)', set: { unit: '세트', n: '3' } },
+    { t: '③ 기록할 항목 ①', d: '구간마다 적을 값이에요. 세트마다 <b>무게(kg)</b>를 적고, 운동 전체로 모을 땐 가장 무거운 값(<b>최대</b>)을 쓰도록 정해요.', set: { l0: '무게', u0: 'kg', g0: '전체는 최대' } },
+    { t: '④ 기록할 항목 ②', d: '두 번째 항목은 <b>횟수(회)</b>예요. 전체는 모두 더한 <b>합계</b>로 모아요. 항목은 최대 4개까지 만들 수 있어요.', set: { l1: '횟수', u1: '회', g1: '전체는 합계' } },
+    { t: '⑤ 저장하기', d: '다 채웠으면 저장해요. (이번 연습에서는 내 방식 목록에 넣지 않고 체험만 해요)', set: {}, save: true },
+    { t: '⑥ 미리보기', d: '저장한 방식이 실제로 어떻게 진행되는지 직접 눌러 보세요. 구간마다 시간이 자동으로 재지고, 다 끝나면 운동 1회 요약이 나와요.', set: {}, preview: true },
+    { t: '이제 내 종목으로', d: '같은 순서로 내 종목의 방식을 만들어 보세요. 만들면 바로 미리보기로 확인할 수 있어요.', set: {}, last: true }
+  ];
+  var KEYS_ALL = ['name', 'unit', 'n', 'l0', 'u0', 'g0', 'l1', 'u1', 'g1'], FLB = { name: '방식 이름', unit: '구간 이름', n: '구간 수', l0: '항목 1 이름', u0: '단위', g0: '합치는 방법', l1: '항목 2 이름', u1: '단위', g1: '합치는 방법' };
+  function tutorial() {
+    var m = modal(), i = 0, vals = {}, saved = false, typing = 0;
+    function mock(cur) {
+      function cell(k) { var on = cur.indexOf(k) >= 0; return '<div class="fld" style="margin:0"><label style="font-size:11px">' + FLB[k] + '</label><div class="in" data-tk="' + k + '" style="display:flex;align-items:center;min-height:40px;font-size:14px;' + (on ? 'border-color:var(--gold);box-shadow:0 0 0 2px rgba(227,201,143,.25)' : '') + '">' + esc(vals[k] || '') + '</div></div>'; }
+      return '<div class="card" style="margin:10px 0;padding:12px"><div style="margin-bottom:8px">' + cell('name') + '</div><div class="row" style="gap:8px;margin:0 0 8px"><div style="flex:1">' + cell('unit') + '</div><div style="flex:1">' + cell('n') + '</div></div>'
+        + '<div style="border:1px solid var(--hair);border-radius:10px;padding:8px;margin-bottom:8px"><div class="row" style="gap:6px;margin:0 0 6px"><div style="flex:2">' + cell('l0') + '</div><div style="flex:1">' + cell('u0') + '</div></div>' + cell('g0') + '</div>'
+        + '<div style="border:1px solid var(--hair);border-radius:10px;padding:8px"><div class="row" style="gap:6px;margin:0 0 6px"><div style="flex:2">' + cell('l1') + '</div><div style="flex:1">' + cell('u1') + '</div></div>' + cell('g1') + '</div></div>';
+    }
+    function tdef() { return { name: vals.name || EX.gym.name, unit: vals.unit || '세트', n: +vals.n || 3, f: [{ l: '무게', u: 'kg', g: 'max', x: [40, 50, 60] }, { l: '횟수', u: '회', g: 'sum', x: [12, 10, 8] }] }; }
+    function show() {
+      var s = TUT[i], dots = TUT.map(function (_, k) { return '<i style="display:inline-block;width:' + (k === i ? 18 : 6) + 'px;height:6px;border-radius:3px;margin-right:4px;background:' + (k <= i ? 'var(--gold)' : 'var(--hair2)') + '"></i>'; }).join('');
+      var keys = Object.keys(s.set); keys.forEach(function (k) { vals[k] = ''; });
+      var h = '<div style="margin-bottom:8px">' + dots + '<span class="sub" style="float:right">' + (i + 1) + ' / ' + TUT.length + '</span></div><h2>' + s.t + '</h2><p>' + s.d + '</p>';
+      if (s.preview) { m.box.innerHTML = h + '<div id="tpv"></div>'; var pv = m.box.querySelector('#tpv'); previewMount({ box: pv, timer: m.timer, close: m.close }, tdef(), { closeBtn: false, extra: '다음', onExtra: function () { i++; show(); } }); return; }
+      if (s.last) { m.box.innerHTML = h + '<div class="row"><button class="btn" data-tb="skip">닫기</button><button class="btn pri" data-tb="build">내 종목 방식 만들기</button></div>'; return; }
+      h += mock(keys) + (s.save ? '<button class="btn pri" data-tb="save" style="width:100%">' + (saved ? '✓ 저장했어요' : '저장하기') + '</button>' : '') + '<div class="row">' + (i > 0 ? '<button class="btn" data-tb="prev">이전</button>' : '<button class="btn" data-tb="skip">건너뛰기</button>') + '<button class="btn pri" data-tb="next">다음</button></div>';
+      m.box.innerHTML = h;
+      var queue = []; keys.forEach(function (k) { String(s.set[k]).split('').forEach(function (ch, idx) { queue.push([k, s.set[k], idx + 1]); }); });
+      clearInterval(typing); var q = 0;
+      typing = m.timer(function () {
+        if (q >= queue.length) return clearInterval(typing);
+        var it = queue[q++]; vals[it[0]] = it[1].slice(0, it[2]); var el = m.box.querySelector('[data-tk="' + it[0] + '"]'); if (el) el.textContent = vals[it[0]];
+      }, 70);
+    }
+    function finishTyping() { clearInterval(typing); var s = TUT[i]; Object.keys(s.set).forEach(function (k) { vals[k] = s.set[k]; }); }
+    m.box.onclick = function (e) {
+      var b = e.target.closest('[data-tb]'); if (!b) return; var a = b.getAttribute('data-tb');
+      if (a === 'next') { finishTyping(); if (TUT[i].save && !saved) { toast('먼저 「저장하기」를 눌러 보세요', true); return; } i = Math.min(TUT.length - 1, i + 1); show(); }
+      else if (a === 'prev') { finishTyping(); i = Math.max(0, i - 1); show(); }
+      else if (a === 'save') { finishTyping(); saved = true; b.textContent = '✓ 저장했어요'; }
+      else if (a === 'skip') m.close();
+      else if (a === 'build') { m.close(); ACT.flNew(); }
+    };
+    C.lsSet('wk-ftour', '1'); show();
+  }
+  ACT.flTour = function () { tutorial(); };
+
   /* ---------- 관리 탭 (타 종목) ---------- */
   function manage(sport) {
     if (!S.ext.flow) return miss();
-    var fl = flowsOf(sport), ps = PRESETS.filter(function (p) { return p.sport === sport; }), h = '';
-    h += '<div class="card"><h2>' + esc(SPORT_KO[sport]) + ' · 내 기록 방식 (' + fl.length + ')</h2><p class="sub">경기·운동이 시작해서 끝날 때까지 <b>어떤 구간(홀·랩·세트…)마다 무엇을 기록할지</b> 직접 정합니다. 구간마다 걸린 시간은 자동으로 재요.</p>';
+    var fl = flowsOf(sport), ps = presetsFor(sport), h = '', nm = SPORT_KO[sport];
+    if (!fl.length) {
+      h += '<div class="card" style="border-color:var(--gold)"><h2>처음이세요? 헬스 예시로 만들어 볼까요</h2><p class="sub">빈 칸에 예시가 자동으로 채워지는 1분 튜토리얼이에요. 이름 → 구간 → 기록 항목을 정하고, 만든 방식이 어떻게 진행되는지 미리보기까지 해 볼 수 있어요.</p><button class="btn pri" data-act="flTour" style="width:100%">튜토리얼 시작</button></div>';
+      if (!C.lsGet('wk-ftour')) setTimeout(function () { if (S.tab === 'manage' && S.msport === sport && !document.querySelector('.ov') && !C.lsGet('wk-ftour')) tutorial(); }, 400);
+    }
+    h += '<div class="card"><h2>' + esc(nm) + ' · 내 기록 방식 (' + fl.length + ')</h2>';
     h += fl.length ? '<div class="list">' + fl.map(function (f) {
-      return '<div class="li" style="align-items:flex-start"><div style="min-width:0"><b>' + esc(f.name) + '</b>' + (f.is_public ? ' <span class="badge">공유 중</span>' : '') + (f.source_id ? ' <span class="badge">불러온 방식</span>' : '') + '<div class="sub">' + esc(summ(f)) + '</div></div><div class="row" style="margin:0;flex-wrap:wrap;justify-content:flex-end"><button class="btn sm" data-act="flEdit" data-v="' + f.id + '">수정</button><button class="btn sm" data-act="flPub" data-v="' + f.id + '">' + (f.is_public ? '공유 끄기' : '공유') + '</button><button class="btn sm dng" data-act="flDel" data-v="' + f.id + '">삭제</button></div></div>';
-    }).join('') + '</div>' : '<p class="sub">아직 없습니다.</p>';
-    h += '<button class="btn pri" data-act="flNew" style="margin-top:10px">+ 방식 직접 만들기</button></div>';
-    if (ps.length) h += '<div class="card"><h2>예시로 시작하기</h2><p class="sub">누르면 내 방식에 추가돼요. 추가한 뒤 자유롭게 수정할 수 있어요.</p><div class="list">' + ps.map(function (p, i) { return '<div class="li"><div><b>' + esc(p.name) + '</b><div class="sub">' + p.n + p.unit + ' · ' + esc(p.f.map(function (x) { return x.l; }).join(', ')) + '</div></div><button class="btn sm" data-act="flPreset" data-v="' + PRESETS.indexOf(p) + '">추가</button></div>'; }).join('') + '</div></div>';
+      return '<div class="li" style="display:block"><div><b>' + esc(f.name) + '</b>' + (f.is_public ? ' <span class="badge">공유 중</span>' : '') + (f.source_id ? ' <span class="badge">불러온 방식</span>' : '') + '<div class="sub">' + esc(summ(f)) + '</div></div><div class="row" style="margin:8px 0 0;gap:6px;flex-wrap:wrap"><button class="btn sm" data-act="flPv" data-v="' + f.id + '">미리보기</button><button class="btn sm" data-act="flEdit" data-v="' + f.id + '">수정</button><button class="btn sm" data-act="flPub" data-v="' + f.id + '">' + (f.is_public ? '공유 끄기' : '공유') + '</button><button class="btn sm dng" data-act="flDel" data-v="' + f.id + '">삭제</button></div></div>';
+    }).join('') + '</div>' : '<p class="sub">아직 만든 방식이 없어요. 아래 예시로 시작하거나 직접 만들어 보세요.</p>';
+    h += '<button class="btn pri" data-act="flNew" style="margin-top:10px;width:100%">+ 방식 직접 만들기</button></div>';
+    h += '<div class="card"><h2>예시로 시작하기</h2><p class="sub">' + esc(nm) + '에 맞는 예시예요. 「미리보기」로 먼저 체험하고, 마음에 들면 「추가」하세요. 추가한 뒤 자유롭게 고칠 수 있어요.</p><div class="list">' + ps.map(function (p, i) {
+      return '<div class="li" style="display:block"><div><b>' + esc(p.name) + '</b><div class="sub">' + p.n + p.unit + ' · ' + esc(p.f.map(function (x) { return x.l; }).join(', ')) + '</div></div><div class="row" style="margin:8px 0 0;gap:6px"><button class="btn sm" data-act="flPrePv" data-v="' + i + '">미리보기</button><button class="btn sm pri" data-act="flPreset" data-v="' + i + '">추가</button></div></div>';
+    }).join('') + '</div><button class="btn" data-act="flTour" style="margin-top:10px">튜토리얼 보기 (헬스 예시)</button></div>';
     h += '<div class="card"><h2>다른 사람이 만든 방식 불러오기</h2><p class="sub">커뮤니티 탭 → 「기록 방식」에서 다른 이용자가 공유한 방식을 내 방식으로 가져올 수 있어요.</p><button class="btn" data-act="flGoCom">기록 방식 둘러보기</button></div>';
-    h += '<div class="card"><h2>참고: 헬스는 이렇게 동작해요</h2><p class="sub">종목 고르기 → 세트마다 무게 입력 → 횟수 세기 → 쉬는 시간 → 다음 세트. 같은 방식으로 내 종목의 <b>구간</b>(예: 골프 1~18홀)을 정하고, 구간마다 <b>기록 항목</b>(예: 타수, 걸은 거리)을 정하면 시작부터 끝까지 그대로 진행돼요.</p></div>';
     return h;
   }
   ACT.flGoCom = function () { S.com.sub = 'flows'; C.enterCom(); setTimeout(function () { comLoad(); }, 50); };
-  ACT.flPreset = function (b) {
-    var p = PRESETS[+b.getAttribute('data-v')]; if (!p) return;
-    S.sb.from('wk_flows').insert({ name: p.name, sport: p.sport, steps: expand(p) }).select().single().then(function (r) {
-      if (r.error) return toast('추가하지 못했습니다 — ' + errMsg(r.error), true); S.flows.push(r.data); toast('내 방식에 추가했습니다'); C.render();
+  function sportErr(e) { var m = String(e && (e.message || e) || ''); return /sport/i.test(m) && /check|constraint/i.test(m) ? '이 종목 이름은 아직 쓸 수 없어요(종목 추가 기능 준비 중). 기본 종목에서는 정상 이용돼요' : errMsg(e); }
+  function createFlow(d, sport) {
+    return S.sb.from('wk_flows').insert({ name: d.name, sport: sport, steps: expand(d) }).select().single().then(function (r) {
+      if (r.error) { toast('저장하지 못했습니다 — ' + sportErr(r.error), true); return null; }
+      S.flows.push(r.data); regSports(); C.render(); return r.data;
     });
+  }
+  ACT.flPrePv = function (b) { var d = presetsFor(S.msport)[+b.getAttribute('data-v')]; if (d) openPreview(d, { title: d.name + ' — 미리보기' }); };
+  ACT.flPreset = function (b) {
+    var d = presetsFor(S.msport)[+b.getAttribute('data-v')]; if (!d) return;
+    createFlow(d, S.msport).then(function (f) { if (!f) return; toast('내 방식에 추가했습니다'); openPreview(defOf(f), { title: '등록 완료! 이렇게 작동해요' }); });
   };
-  function builderHtml(f) {
-    var sp = f ? f.sport : S.msport, st = f ? f.steps : null, fs = f ? fieldsOf(f) : [{ l: '', u: '', g: 'sum' }], unit = f && st[0] ? String(st[0].n).replace(/^\d+/, '') : '구간';
-    var h = '<h2>' + (f ? '기록 방식 수정' : '기록 방식 만들기') + '</h2><p>구간은 같은 모양으로 반복돼요(예: 골프 18홀 = 홀 18개). 구간마다 걸린 시간은 자동으로 기록됩니다.</p>';
-    h += '<div class="fld"><label>방식 이름</label><input class="in" data-f="name" maxlength="40" placeholder="예: 우리 동네 18홀" value="' + esc(f ? f.name : '') + '"></div>';
-    h += '<div class="row" style="gap:8px"><div class="fld" style="flex:1"><label>구간 이름</label><input class="in" data-f="unit" maxlength="6" placeholder="홀·랩·세트" value="' + esc(unit) + '"></div><div class="fld" style="flex:1"><label>구간 수 (1~40)</label><input class="in" data-f="n" inputmode="numeric" value="' + (st ? st.length : 18) + '"></div></div>';
+  ACT.flPv = function (b) { var f = S.flows.filter(function (x) { return x.id === b.getAttribute('data-v'); })[0]; if (f) openPreview(defOf(f), { title: f.name + ' — 미리보기' }); };
+
+  /* ---------- 방식 만들기·수정 (종목에 맞는 예시가 미리 채워져 있어요) ---------- */
+  function builderHtml(v, edit, sport) {
+    var ex = exFor(sport), h = '<h2>' + (edit ? '기록 방식 수정' : '기록 방식 만들기') + ' · ' + esc(SPORT_KO[sport]) + '</h2><p>' + (edit ? '' : '<b>' + esc(SPORT_KO[sport]) + '</b>에 맞는 예시가 채워져 있어요. 내용에 맞게 고쳐 쓰세요. ') + '구간마다 걸린 시간은 자동으로 기록됩니다.</p>';
+    h += '<div class="fld"><label>방식 이름</label><input class="in" data-f="name" maxlength="40" placeholder="예: ' + esc(ex.name) + '" value="' + esc(v.name) + '"></div>';
+    h += '<div class="row" style="gap:8px"><div class="fld" style="flex:1"><label>구간 이름</label><input class="in" data-f="unit" maxlength="6" placeholder="예: ' + esc(ex.unit) + '" value="' + esc(v.unit) + '"></div><div class="fld" style="flex:1"><label>구간 수 (1~40)</label><input class="in" data-f="n" inputmode="numeric" placeholder="예: ' + ex.n + '" value="' + esc(v.n) + '"></div></div>';
     h += '<p style="margin:8px 0 4px"><b>구간마다 기록할 항목</b> (최대 4개)</p>';
     for (var i = 0; i < 4; i++) {
-      var x = fs[i] || { l: '', u: '', g: 'sum' };
-      h += '<div class="fld" style="border:1px solid var(--hair);border-radius:10px;padding:8px;margin-bottom:8px"><div class="row" style="gap:6px;margin:0 0 6px"><input class="in" data-f="l' + i + '" maxlength="14" placeholder="항목 ' + (i + 1) + ' 이름 (예: 타수)" value="' + esc(x.l) + '" style="flex:2"><input class="in" data-f="u' + i + '" maxlength="6" placeholder="단위" value="' + esc(x.u) + '" style="flex:1"></div>'
-        + '<div class="row" style="gap:6px;margin:0"><select class="sel" data-f="g' + i + '" aria-label="합치는 방법" style="flex:1">' + ['sum', 'avg', 'max', 'min', 'last'].map(function (k) { return '<option value="' + k + '"' + (x.g === k ? ' selected' : '') + '>전체는 ' + AGG[k] + '</option>'; }).join('') + '</select>'
-        + '<select class="sel" data-f="p' + i + '" aria-label="입력 방식" style="flex:1"><option value="0"' + (x.p ? '' : ' selected') + '>직접 입력</option><option value="1"' + (x.p ? ' selected' : '') + '>GPS 걸은 거리 자동(선택)</option></select></div></div>';
+      var x = ex.f[i] || { l: '', u: '' };
+      h += '<div class="fld" style="border:1px solid var(--hair);border-radius:10px;padding:8px;margin-bottom:8px"><div class="row" style="gap:6px;margin:0 0 6px"><input class="in" data-f="l' + i + '" maxlength="14" placeholder="항목 ' + (i + 1) + (x.l ? ' (예: ' + esc(x.l) + ')' : '') + '" value="' + esc(v['l' + i]) + '" style="flex:2"><input class="in" data-f="u' + i + '" maxlength="6" placeholder="' + (x.u ? esc(x.u) : '단위') + '" value="' + esc(v['u' + i]) + '" style="flex:1"></div>'
+        + '<div class="row" style="gap:6px;margin:0"><select class="sel" data-f="g' + i + '" aria-label="합치는 방법" style="flex:1">' + ['sum', 'avg', 'max', 'min', 'last'].map(function (k) { return '<option value="' + k + '"' + (v['g' + i] === k ? ' selected' : '') + '>전체는 ' + AGG[k] + '</option>'; }).join('') + '</select>'
+        + '<select class="sel" data-f="p' + i + '" aria-label="입력 방식" style="flex:1"><option value="0"' + (v['p' + i] === '1' ? '' : ' selected') + '>직접 입력</option><option value="1"' + (v['p' + i] === '1' ? ' selected' : '') + '>GPS 걸은 거리 자동(선택)</option></select></div></div>';
     }
-    return h + '<div class="row"><button class="btn" data-m="cancel">취소</button><button class="btn pri" data-m="ok">저장</button></div>';
+    return h + '<div class="row"><button class="btn" data-m="cancel">취소</button><button class="btn" data-m="preview">미리보기</button><button class="btn pri" data-m="ok">저장</button></div>';
   }
   function readBuilder(v) {
     var name = sanitize(v.name, 40), unit = sanitize(v.unit, 6) || '구간', n = parseInt(v.n, 10), fs = [], seen = {};
@@ -105,26 +270,34 @@
       var o = { l: l, u: sanitize(v['u' + i], 6), g: ['sum', 'avg', 'max', 'min', 'last'].indexOf(v['g' + i]) >= 0 ? v['g' + i] : 'sum' }; if (v['p' + i] === '1') o.p = 1; fs.push(o);
     }
     if (!fs.length) return { err: '기록할 항목을 1개 이상 적어 주세요' };
-    return { name: name, d: { n: n, unit: unit, f: fs } };
+    return { name: name, d: { name: name, n: n, unit: unit, f: fs } };
+  }
+  function openBuilder(vals, ctx) {
+    var parsed;
+    sheet(builderHtml(vals, !!ctx.flow, ctx.sport), function (v) { parsed = readBuilder(v); if (parsed.err) { toast(parsed.err, true); return false; } return true; }).then(function (v) {
+      if (!v || v._m === 'cancel') return;
+      parsed = readBuilder(v);
+      if (v._m === 'preview') {
+        if (parsed.err) { toast(parsed.err, true); return openBuilder(v, ctx); }
+        return openPreview(parsed.d, { title: parsed.d.name + ' — 미리보기' }).then(function () { openBuilder(v, ctx); });
+      }
+      ctx.save(parsed);
+    });
   }
   ACT.flNew = function () {
     if (S.flows.length >= 50) return toast('내 방식은 최대 50개까지 만들 수 있어요', true);
-    var parsed;
-    sheet(builderHtml(null), function (v) { parsed = readBuilder(v); if (parsed.err) { toast(parsed.err, true); return false; } return true; }).then(function (v) {
-      if (!v || v._m !== 'ok') return;
-      S.sb.from('wk_flows').insert({ name: parsed.name, sport: S.msport, steps: expand(parsed.d) }).select().single().then(function (r) {
-        if (r.error) return toast('저장하지 못했습니다 — ' + errMsg(r.error), true); S.flows.push(r.data); toast('만들었습니다'); C.render();
-      });
-    });
+    var sport = S.msport === 'gym' ? S.sport : S.msport; if (!sport || sport === 'gym') sport = 'etc';
+    openBuilder(toVals(exFor(sport)), { sport: sport, save: function (p) {
+      createFlow(p.d, sport).then(function (f) { if (!f) return; toast('만들었습니다'); openPreview(defOf(f), { title: '등록 완료! 이렇게 작동해요' }); });
+    } });
   };
   ACT.flEdit = function (b) {
-    var f = S.flows.filter(function (x) { return x.id === b.getAttribute('data-v'); })[0]; if (!f) return; var parsed;
-    sheet(builderHtml(f), function (v) { parsed = readBuilder(v); if (parsed.err) { toast(parsed.err, true); return false; } return true; }).then(function (v) {
-      if (!v || v._m !== 'ok') return;
-      S.sb.from('wk_flows').update({ name: parsed.name, steps: expand(parsed.d), updated_at: new Date().toISOString() }).eq('id', f.id).select().single().then(function (r) {
-        if (r.error) return toast('저장하지 못했습니다 — ' + errMsg(r.error), true); Object.assign(f, r.data); toast('수정했습니다'); C.render();
+    var f = S.flows.filter(function (x) { return x.id === b.getAttribute('data-v'); })[0]; if (!f) return;
+    openBuilder(toVals(defOf(f)), { sport: f.sport, flow: f, save: function (p) {
+      S.sb.from('wk_flows').update({ name: p.name, steps: expand(p.d), updated_at: new Date().toISOString() }).eq('id', f.id).select().single().then(function (r) {
+        if (r.error) return toast('저장하지 못했습니다 — ' + errMsg(r.error), true); Object.assign(f, r.data); toast('수정했습니다'); C.render(); openPreview(defOf(f), { title: '수정 완료! 이렇게 작동해요' });
       });
-    });
+    } });
   };
   ACT.flDel = function (b) {
     var id = b.getAttribute('data-v'); C.confirmDel('이 기록 방식').then(function (ok) {
@@ -430,5 +603,5 @@
     return p.catch(function () {});
   }
 
-  window.WK_FLOW = { load: load, input: input, manage: manage, com: com, comLoad: comLoad, run: run, save: save, noteVal: function () { return null; }, doneList: doneList, sessLine: sessLine, report: report, exportExt: exportExt, importExt: importExt, _eval: evalDef, _series: series, _expand: expand };
+  window.WK_FLOW = { load: load, input: input, manage: manage, com: com, comLoad: comLoad, run: run, save: save, noteVal: function () { return null; }, doneList: doneList, sessLine: sessLine, report: report, exportExt: exportExt, importExt: importExt, _eval: evalDef, _series: series, _expand: expand, tutorial: tutorial, regSports: regSports };
 })();
