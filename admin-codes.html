@@ -161,7 +161,7 @@ var data = [];
 function randCode(){
   var b = new Uint32Array(16); crypto.getRandomValues(b);
   var s=''; for(var i=0;i<16;i++) s += ALPHA[b[i]%ALPHA.length];
-  return 'DS-'+s.slice(0,4)+'-'+s.slice(4,8)+'-'+s.slice(8,12)+'-'+s.slice(12,16);
+  return s.slice(0,4)+'-'+s.slice(4,8)+'-'+s.slice(8,12)+'-'+s.slice(12,16);
 }
 function fmtDate(x){ return x ? new Date(x).toLocaleDateString('ko-KR') : '—'; }
 function stateOf(c){
