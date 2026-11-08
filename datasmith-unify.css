@@ -115,6 +115,7 @@ html[data-ds-service="pet"]:has(#ds-hub) #view{display:none}
 html[data-ds-service="cv"]:has(#ds-hub) main.main>*:not(.ds-tabs):not(.ds-hub){display:none}
 html[data-ds-service="asset"]:has(#ds-hub) main{display:none}
 
+[data-ds-hide]{display:none!important}
 /* >>> ICONS (자동 생성: 이모지를 같은 색·크기·선 두께의 선형 아이콘으로) — datasmith-unify.js 가 data-ic 를 붙입니다 */
 html[data-ds-service] [data-ic]{font-size:0!important;line-height:0!important;display:inline-block;width:20px;height:20px;min-width:20px;flex:0 0 20px;vertical-align:-4px;overflow:hidden;color:var(--u-acc);background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
 html[data-ds-service] [data-ic="laptop"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='5' width='16' height='11' rx='1.5'/%3E%3Cpath d='M2 19h20'/%3E%3C/svg%3E")}

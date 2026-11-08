@@ -179,7 +179,7 @@ let _syncToastAt = 0;
 function syncOkToast() {
   if (Date.now() - _syncToastAt < 2500) return;
   _syncToastAt = Date.now();
-  toast('실시간으로 저장되었습니다');
+  /* v2.53: 저장 성공 안내는 띄우지 않습니다 — 실패했을 때만 안내(datasmith-saveguard.js) */
 }
 function syncFailBanner(msg) {
   let el = $('#syncFail');

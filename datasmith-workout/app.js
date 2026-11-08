@@ -1,0 +1,488 @@
+/* DATASMITH Workout — 1단계: 운동 기록(스톱워치·안내 모드) · 종목 목록 · 분할 루틴 · 보고서 · 백업
+   · 모든 기록은 본인 계정에만 저장되며(RLS) 다른 이용자에게 공개되지 않습니다.
+   · AI·외부 API 를 호출하지 않습니다. 추천은 내 기록 안에서만 계산합니다. */
+(function () {
+  'use strict';
+  var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co';
+  var SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
+  var MAIL = '<a href="mailto:admin@datasmith.co.kr">관리팀</a>';
+  var PARTS = window.WK_EX.PARTS, CATALOG = window.WK_EX.ALL;
+  var SPORTS = [['gym', '헬스'], ['golf', '골프'], ['baseball', '야구'], ['soccer', '축구'], ['tennis', '테니스'], ['running', '러닝'], ['etc', '기타']];
+  var SPORT_KO = {}; SPORTS.forEach(function (s) { SPORT_KO[s[0]] = s[1]; });
+  var SPORT_HINT = { golf: '예: 86타 · 18홀', baseball: '예: 3타수 2안타', soccer: '예: 2골 1어시스트', tennis: '예: 2세트 승', running: '예: 5.2km', etc: '예: 요가 40분' };
+  var DAYS = ['일', '월', '화', '수', '목', '금', '토'];
+  var PACE = { slow: 2400, normal: 1800, fast: 1300 };
+  var DRAFT_KEY = 'wk-draft-v1';
+  var S = { sb: null, uid: null, tab: 'dash', sessions: [], sets: [], custom: [], plan: null, month: ym(new Date()), sport: 'gym', sel: [], pick: false, queue: [], view: 'front', q: '', draft: null, last: null, missing: false, busy: false };
+
+  /* ---------- 유틸 ---------- */
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function ym(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1); }
+  function addM(s, n) { var p = s.split('-'); return ym(new Date(+p[0], +p[1] - 1 + n, 1)); }
+  function mLabel(s) { var p = s.split('-'); return p[0] + '년 ' + (+p[1]) + '월'; }
+  function dstr(d) { d = new Date(d); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function dayDiff(a, b) { var x = new Date(dstr(a) + 'T00:00:00'), y = new Date(dstr(b) + 'T00:00:00'); return Math.round((y - x) / 864e5); }
+  function dlabel(d) { d = new Date(d); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + DAYS[d.getDay()] + ')'; }
+  function clock(sec) { sec = Math.max(0, Math.floor(sec)); var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60; return (h ? h + ':' + pad(m) : m) + ':' + pad(s); }
+  function mins(sec) { return sec >= 3600 ? Math.floor(sec / 3600) + '시간 ' + Math.round(sec % 3600 / 60) + '분' : Math.round(sec / 60) + '분'; }
+  function kg(n) { return (Math.round(n * 10) / 10).toLocaleString('ko-KR') + 'kg'; }
+  function vol(n) { return Math.round(n).toLocaleString('ko-KR') + 'kg'; }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  function isMissing(err) { var m = String(err && (err.message || err.code) || ''); return /42P01|PGRST20[45]|does not exist|schema cache|Could not find/i.test(m); }
+  function toast(t, err) {
+    var e = $('toast'); if (!e) { e = document.createElement('div'); e.id = 'toast'; e.setAttribute('role', 'status'); document.body.appendChild(e); }
+    e.className = err ? 'err' : ''; e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { e.hidden = true; }, err ? 4500 : 2200);
+  }
+  function root() { return $('app'); }
+  function draw(h) { root().innerHTML = h; var t = document.getElementById('dsth'); if (t && window.DS_THEME) window.DS_THEME.mount(t); }
+  function fail(e) {
+    console.error(e);
+    if (isMissing(e)) { S.missing = true; return render(); }
+    draw('<div class="card"><h2>불러오지 못했습니다</h2><p class="sub">' + esc(e && e.message || e) + '</p><button class="btn pri" data-act="reload">다시 시도</button></div>');
+  }
+  function exKey(p, n) { return p + ':' + n; }
+  function allEx() { return CATALOG.concat(S.custom.map(function (c) { return { key: exKey(c.part, c.name), name: c.name, part: c.part, sub: '직접 추가', gear: '', custom: true, id: c.id }; })); }
+
+  /* ---------- 모달 ---------- */
+  function sheet(html, validate) {
+    return new Promise(function (res) {
+      var ov = document.createElement('div'); ov.className = 'ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+      ov.innerHTML = '<div class="sheet">' + html + '</div>';
+      function close(v) { document.removeEventListener('keydown', key, true); ov.remove(); res(v); }
+      function key(e) { if (e.key === 'Escape') { e.stopPropagation(); close(null); } }
+      ov.addEventListener('click', function (e) {
+        if (e.target === ov) return close(null);
+        var b = e.target.closest('[data-m]'); if (!b) return;
+        if (b.getAttribute('data-m') === 'cancel') return close(null);
+        var vals = { _m: b.getAttribute('data-m') }; ov.querySelectorAll('[data-f]').forEach(function (f) { vals[f.getAttribute('data-f')] = f.value; });
+        if (b.getAttribute('data-m') === 'ok' && validate && !validate(vals)) return;
+        close(vals);
+      });
+      document.addEventListener('keydown', key, true); document.body.appendChild(ov);
+      var first = ov.querySelector('[data-f]'); if (first) first.focus();
+    });
+  }
+  function confirmDlg(title, text, ok, danger) {
+    return sheet('<h2>' + esc(title) + '</h2><p>' + text + '</p><div class="row"><button class="btn" data-m="cancel">취소</button><button class="btn ' + (danger ? 'dng' : 'pri') + '" data-m="ok">' + esc(ok || '확인') + '</button></div>').then(function (v) { return !!(v && v._m === 'ok'); });
+  }
+  function confirmDel(what) {
+    return confirmDlg(what + ' 삭제', '삭제하면 <b>복원할 수 없습니다.</b> 정말 삭제할까요?', '다음', true).then(function (a) {
+      return a ? confirmDlg('한 번 더 확인', '정말로 ' + what + '를(을) 삭제합니다. 이 작업은 되돌릴 수 없습니다.', '삭제', true) : false;
+    });
+  }
+
+  /* ---------- 데이터 ---------- */
+  function loadAll() {
+    var sb = S.sb;
+    return Promise.all([
+      sb.from('wk_sessions').select('*').order('started_at', { ascending: false }).limit(1000),
+      sb.from('wk_sets').select('*').order('done_at', { ascending: true }).limit(20000),
+      sb.from('wk_custom_exercises').select('*').order('created_at', { ascending: true }),
+      sb.from('wk_plans').select('*').maybeSingle()
+    ]).then(function (r) {
+      for (var i = 0; i < 3; i++) if (r[i].error) throw r[i].error;
+      if (r[3].error && !isMissing(r[3].error)) throw r[3].error;
+      S.sessions = r[0].data || []; S.sets = r[1].data || []; S.custom = r[2].data || []; S.plan = r[3].data || null; S.missing = false;
+    });
+  }
+  function setsOf(sid) { return S.sets.filter(function (x) { return x.session_id === sid; }); }
+  function sessVol(sid) { return setsOf(sid).reduce(function (a, x) { return a + x.reps * x.weight_kg; }, 0); }
+  function lastWeight(key) { for (var i = S.sets.length - 1; i >= 0; i--) if (S.sets[i].exercise_key === key && S.sets[i].weight_kg > 0) return S.sets[i].weight_kg; return 0; }
+  function done() { return S.sessions.filter(function (s) { return s.ended_at; }); }
+
+  /* ---------- 추천 (내 기록 안에서만 계산) ---------- */
+  function lastByPart() {
+    var m = {}; done().forEach(function (s) { (s.parts || []).forEach(function (p) { if (!m[p] || new Date(s.started_at) > new Date(m[p])) m[p] = s.started_at; }); }); return m;
+  }
+  function recs() {
+    var out = [], now = new Date(), dk = DAYS[now.getDay()], key = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'][now.getDay()];
+    var pl = S.plan && (S.plan.split || []).filter(function (x) { return x.day === key && x.parts && x.parts.length; })[0];
+    if (pl) out.push({ t: '내 루틴 · ' + dk + '요일 ' + pl.parts.join('/'), parts: pl.parts });
+    var cnt = {}, n = 0, since = new Date(now - 84 * 864e5);
+    done().forEach(function (s) { var d = new Date(s.started_at); if (d >= since && d.getDay() === now.getDay()) { n++; (s.parts || []).forEach(function (p) { cnt[p] = (cnt[p] || 0) + 1; }); } });
+    var top = Object.keys(cnt).filter(function (p) { return cnt[p] >= 2; }).sort(function (a, b) { return cnt[b] - cnt[a]; }).slice(0, 2);
+    if (top.length) out.push({ t: '보통 ' + dk + '요일엔 ' + top.join('·') + ' 운동을 하셨어요', parts: top });
+    var lb = lastByPart();
+    Object.keys(lb).map(function (p) { return { p: p, d: dayDiff(lb[p], now) }; }).filter(function (x) { return x.d >= 7 && x.p !== '유산소'; }).sort(function (a, b) { return b.d - a.d; }).slice(0, 2)
+      .forEach(function (x) { out.push({ t: x.p + ' 운동한 지 ' + x.d + '일 지났어요', parts: [x.p] }); });
+    return out;
+  }
+
+  /* ---------- 몸 그림 (눌러서 부위 선택, 중복 가능) ---------- */
+  function figure() {
+    function g(part, inner) { var on = S.sel.indexOf(part) >= 0; return '<g class="rg" role="button" tabindex="0" aria-label="' + part + '" aria-pressed="' + on + '" data-act="part" data-v="' + part + '">' + inner + '</g>'; }
+    var head = '<circle class="nb" cx="100" cy="34" r="20"/><rect class="nb" x="92" y="52" width="16" height="14" rx="4"/>';
+    var f = S.view === 'front'
+      ? g('어깨', '<ellipse cx="56" cy="84" rx="21" ry="15"/><ellipse cx="144" cy="84" rx="21" ry="15"/>') + g('가슴', '<path d="M70 78h60l4 44q-34 14-68 0z"/>') + g('복근', '<rect x="78" y="128" width="44" height="72" rx="14"/>')
+        + g('팔', '<rect x="26" y="102" width="22" height="104" rx="11"/><rect x="152" y="102" width="22" height="104" rx="11"/>') + g('다리', '<rect x="68" y="208" width="30" height="132" rx="14"/><rect x="102" y="208" width="30" height="132" rx="14"/>')
+      : g('어깨', '<ellipse cx="56" cy="84" rx="21" ry="15"/><ellipse cx="144" cy="84" rx="21" ry="15"/>') + g('등', '<path d="M70 72h60l6 60q-6 54-36 60-30-6-36-60z"/>')
+        + g('팔', '<rect x="26" y="102" width="22" height="104" rx="11"/><rect x="152" y="102" width="22" height="104" rx="11"/>') + g('다리', '<rect x="66" y="200" width="32" height="140" rx="14"/><rect x="102" y="200" width="32" height="140" rx="14"/>');
+    return '<div class="fig"><div class="seg2" role="group" aria-label="앞뒤 보기"><button type="button" data-act="view" data-v="front" aria-pressed="' + (S.view === 'front') + '">앞</button><button type="button" data-act="view" data-v="back" aria-pressed="' + (S.view === 'back') + '">뒤</button></div>'
+      + '<svg viewBox="0 0 200 350" role="group" aria-label="몸 부위 선택">' + head + f + '</svg></div>';
+  }
+  function partChips() {
+    return '<div class="chips">' + PARTS.map(function (p) { return '<button type="button" data-act="part" data-v="' + p + '" aria-pressed="' + (S.sel.indexOf(p) >= 0) + '">' + p + '</button>'; }).join('') + '</div>';
+  }
+
+  /* ---------- 화면 틀 ---------- */
+  var TABS = [['dash', '대시보드'], ['input', '입력'], ['manage', '관리'], ['rep', '보고서'], ['set', '설정']];
+  function head() {
+    return '<div class="head"><div class="grow"><h1>Workout</h1></div></div><div class="tabs" role="tablist">' + TABS.map(function (t) { return '<button role="tab" aria-selected="' + (S.tab === t[0]) + '" data-act="tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
+  }
+  function notReady() {
+    return '<div class="card"><h2>저장소를 준비하는 중입니다</h2><p class="sub">운동 기록 저장소가 아직 준비되지 않았습니다. 준비가 끝나면 바로 이용할 수 있습니다. 문의: ' + MAIL + '</p></div>';
+  }
+  function render() {
+    if (S.draft) return viewActive();
+    if (S.last) return viewDone();
+    var body;
+    if (S.missing) body = notReady();
+    else if (S.tab === 'dash') body = viewDash();
+    else if (S.tab === 'input') body = S.pick ? viewPick() : viewInput();
+    else if (S.tab === 'manage') body = viewManage();
+    else if (S.tab === 'rep') body = viewRep();
+    else body = viewSet();
+    draw(head() + body);
+  }
+
+  /* ---------- 대시보드 ---------- */
+  function viewDash() {
+    var now = new Date(), d = done(), wkStart = new Date(now); wkStart.setHours(0, 0, 0, 0); wkStart.setDate(wkStart.getDate() - ((wkStart.getDay() + 6) % 7));
+    var wk = {}; d.forEach(function (s) { if (new Date(s.started_at) >= wkStart) wk[dstr(s.started_at)] = 1; });
+    var goal = S.plan ? S.plan.days_per_week : 0, wkN = Object.keys(wk).length;
+    var mo = d.filter(function (s) { return ym(new Date(s.started_at)) === ym(now); });
+    var moSec = mo.reduce(function (a, s) { return a + (s.duration_sec || 0); }, 0), moVol = mo.reduce(function (a, s) { return a + sessVol(s.id); }, 0);
+    var h = '<div class="kpis"><div class="kpi hi"><div class="l">이번 주 운동한 날</div><div class="v num">' + wkN + '일' + (goal ? ' <span class="muted" style="font-size:13px">/ 목표 ' + goal + '일</span>' : '') + '</div><div class="s">' + (goal ? (wkN >= goal ? '목표 달성' : (goal - wkN) + '일 남았어요') : '「관리」에서 주간 목표를 정해 보세요') + '</div></div>'
+      + '<div class="kpi"><div class="l">이번 달 운동 시간</div><div class="v num">' + mins(moSec) + '</div><div class="s">' + mo.length + '회</div></div>'
+      + '<div class="kpi"><div class="l">이번 달 총 볼륨</div><div class="v num">' + vol(moVol) + '</div><div class="s">횟수 × 무게 합계</div></div>'
+      + '<div class="kpi"><div class="l">마지막 운동</div><div class="v num">' + (d[0] ? dayDiff(d[0].started_at, now) === 0 ? '오늘' : dayDiff(d[0].started_at, now) + '일 전' : '-') + '</div><div class="s">' + (d[0] ? esc((d[0].parts || []).join('·') || SPORT_KO[d[0].sport]) : '아직 기록이 없어요') + '</div></div></div>';
+    h += '<div class="card"><h2>오늘 운동하러 갈까요?</h2><p class="sub">스톱워치를 켜고 세트마다 바로 기록합니다.</p><button class="btn pri" data-act="tab" data-v="input" style="width:100%">운동 기록하기</button></div>';
+    var lb = lastByPart(), ks = Object.keys(lb).sort(function (a, b) { return new Date(lb[a]) - new Date(lb[b]); });
+    if (ks.length) h += '<div class="card"><h2>부위별 마지막 운동</h2><p class="sub">쉰 지 오래된 부위부터 보여 드려요.</p><div class="list">' + ks.map(function (p) { var n = dayDiff(lb[p], now); return '<div class="li"><b>' + esc(p) + '</b><span class="num ' + (n >= 7 ? 'neg' : '') + '">' + (n === 0 ? '오늘' : n + '일 전') + '</span></div>'; }).join('') + '</div></div>';
+    if (d.length) h += '<div class="card"><h2>최근 기록</h2><div class="list">' + d.slice(0, 5).map(sessRow).join('') + '</div></div>';
+    return h + foot();
+  }
+  function sessRow(s) {
+    return '<div class="li tap" tabindex="0" data-act="sess" data-v="' + s.id + '"><div><b>' + dlabel(s.started_at) + '</b><div class="sub">' + esc((s.parts && s.parts.length ? s.parts.join('·') : SPORT_KO[s.sport]) + (s.title ? ' · ' + s.title : '')) + '</div></div><div class="num" style="text-align:right">' + (s.duration_sec ? mins(s.duration_sec) : '-') + '<div class="sub">' + (s.sport === 'gym' ? setsOf(s.id).length + '세트' : '') + '</div></div></div>';
+  }
+  function foot() { return '<p class="note">DATASMITH Workout은 운동을 기록하고 계산해 보여 주는 도구이며 의학·건강 상담이 아닙니다. 통증이나 부상이 있으면 무리하지 말고 전문가와 상담하세요. 문의: ' + MAIL + '</p>'; }
+
+  /* ---------- 입력: 부위 선택 → 종목 고르기 ---------- */
+  function viewInput() {
+    var h = '<div class="card"><h2>오늘은 어떤 운동을 하시겠어요?</h2><div class="chips" style="margin-bottom:10px">' + SPORTS.map(function (s) { return '<button type="button" data-act="sport" data-v="' + s[0] + '" aria-pressed="' + (S.sport === s[0]) + '">' + s[1] + '</button>'; }).join('') + '</div>';
+    if (S.sport !== 'gym') {
+      return head0(h + '<div class="fld"><label for="sp-title">기록 한 줄 (선택)</label><input class="in" id="sp-title" maxlength="40" placeholder="' + esc(SPORT_HINT[S.sport]) + '"></div><button class="btn pri" data-act="startSimple" style="width:100%">스톱워치 시작</button><p class="sub" style="margin-top:10px">끝나면 시간과 메모를 저장합니다. 종목별 세부 기록(점수 등)은 이후 단계에서 늘려 갑니다.</p></div>');
+    }
+    var rc = recs();
+    if (rc.length) h += '<div class="rec"><div class="sub" style="margin-bottom:6px">추천 (내 기록 기준)</div>' + rc.map(function (r, i) { return '<button type="button" class="btn sm" data-act="rec" data-v="' + i + '">' + esc(r.t) + '</button>'; }).join('') + '</div>';
+    h += '<p class="sub" style="margin:12px 0 4px">몸을 눌러 부위를 고르세요 (여러 개 선택 가능)</p>' + figure() + partChips();
+    h += '<button class="btn pri" data-act="toPick" style="width:100%;margin-top:14px"' + (S.sel.length ? '' : ' disabled') + '>' + (S.sel.length ? S.sel.join('·') + ' — 운동 고르기' : '부위를 선택하세요') + '</button></div>';
+    return head0(h);
+  }
+  function head0(h) { return h + foot(); }
+  function viewPick() {
+    var q = S.q.trim().toLowerCase();
+    var list = allEx().filter(function (e) { return S.sel.indexOf(e.part) >= 0 && (!q || (e.name + ' ' + e.sub + ' ' + e.gear).toLowerCase().indexOf(q) >= 0); });
+    var h = '<div class="crumb"><button class="btn sm" data-act="backInput">‹ 부위 선택</button><b>' + esc(S.sel.join('·')) + '</b></div>';
+    h += '<div class="card"><h2>오늘 할 운동 (' + S.queue.length + ')</h2>';
+    if (!S.queue.length) h += '<p class="sub">아래 목록에서 운동을 눌러 추가하세요.</p>';
+    else h += S.queue.map(function (x, i) {
+      return '<div class="qi"><div class="qn"><b>' + esc(x.name) + '</b><span class="sub"> ' + esc(x.part) + '</span></div><div class="qc">' + stepper(i, 'sets', x.sets, '세트', 1, 20) + stepper(i, 'reps', x.reps, '회', 1, 100) + stepper(i, 'rest', x.rest, '초 휴식', 0, 600, 15) + '<button class="btn sm" data-act="qdel" data-v="' + i + '" aria-label="' + esc(x.name) + ' 빼기">빼기</button></div></div>';
+    }).join('') + '<p class="sub" style="margin-top:8px">무게는 세트를 시작할 때마다 물어봅니다.</p>';
+    h += '<button class="btn pri" data-act="startGym" style="width:100%;margin-top:10px"' + (S.queue.length ? '' : ' disabled') + '>스톱워치 시작</button></div>';
+    h += '<div class="card"><h2>운동 종목</h2><div class="fld" style="margin-top:8px"><input class="in" id="exq" placeholder="종목 검색 (예: 벤치, 스쿼트)" value="' + esc(S.q) + '" aria-label="종목 검색"></div>';
+    S.sel.forEach(function (p) {
+      var g = list.filter(function (e) { return e.part === p; }); if (!g.length) return;
+      h += '<h3 class="gh">' + esc(p) + '</h3><div class="chips">' + g.map(function (e) { var on = S.queue.some(function (x) { return x.key === e.key; }); return '<button type="button" data-act="exadd" data-v="' + esc(e.key) + '" aria-pressed="' + on + '" title="' + esc(e.sub + (e.gear ? ' · ' + e.gear : '')) + '">' + esc(e.name) + '</button>'; }).join('') + '</div>';
+    });
+    if (!list.length) h += '<p class="sub" style="margin-top:10px">검색 결과가 없습니다. 아래에서 직접 추가할 수 있어요.</p>';
+    h += '<button class="btn" data-act="customAdd" style="margin-top:14px;width:100%">+ 목록에 없는 운동 직접 추가</button></div>';
+    return h + foot();
+  }
+  function stepper(i, f, v, unit, min, max, step) {
+    return '<span class="stp"><button type="button" data-act="stp" data-i="' + i + '" data-f="' + f + '" data-d="-' + (step || 1) + '" aria-label="' + unit + ' 줄이기">−</button><b class="num">' + v + '</b><button type="button" data-act="stp" data-i="' + i + '" data-f="' + f + '" data-d="' + (step || 1) + '" aria-label="' + unit + ' 늘리기">+</button><em>' + unit + '</em></span>';
+  }
+
+  /* ---------- 진행 화면 (스톱워치 · 안내 모드) ---------- */
+  var T = { iv: 0 };
+  function elapsed() { return (Date.now() - S.draft.started) / 1000; }
+  function persist() { if (S.draft) lsSet(DRAFT_KEY, JSON.stringify(S.draft)); }
+  function curEx() { return S.draft.queue[S.draft.qi]; }
+  function viewActive() {
+    var D = S.draft, h = '<div class="act"><div class="sw"><span class="muted">경과 시간</span><b id="sw" class="num">' + clock(elapsed()) + '</b></div>';
+    if (D.sport !== 'gym') {
+      h += '<div class="card"><h2>' + esc(SPORT_KO[D.sport]) + ' 기록 중</h2><div class="fld" style="margin-top:10px"><label for="sp-note">메모 (선택)</label><textarea class="in" id="sp-note" rows="3" maxlength="500" placeholder="오늘 운동은 어땠나요?"></textarea></div><button class="btn pri" data-act="finish" style="width:100%">운동 끝내기</button><button class="btn" data-act="cancelRun" style="width:100%;margin-top:8px">기록 버리기</button></div></div>';
+      draw(h); startTick(); return;
+    }
+    var e = curEx(), tot = D.queue.reduce(function (a, x) { return a + x.sets; }, 0), doneN = D.queue.slice(0, D.qi).reduce(function (a, x) { return a + x.sets; }, 0) + (D.setNo - 1);
+    h += '<div class="prog"><i style="width:' + Math.min(100, doneN / Math.max(1, tot) * 100) + '%"></i></div><p class="sub" style="text-align:center">전체 ' + doneN + ' / ' + tot + ' 세트 · ' + esc(D.queue.map(function (x, i) { return (i === D.qi ? '▶ ' : '') + x.name; }).join(' · ')) + '</p>';
+    h += '<div class="card ph"><div class="exn"><b>' + esc(e.name) + '</b><span class="sub">' + (D.qi + 1) + '/' + D.queue.length + ' 종목 · ' + D.setNo + '/' + e.sets + ' 세트 · 목표 ' + e.reps + '회</span></div>';
+    if (D.phase === 'weight') {
+      h += '<div class="fld" style="margin-top:14px"><label for="w-in">' + D.setNo + '세트 무게는 몇 kg인가요? (맨몸이면 0)</label><input class="in big" id="w-in" inputmode="decimal" value="' + (D.weight || '') + '" placeholder="0"></div>'
+        + '<div class="row" style="margin-bottom:12px"><span class="sub">속도</span><div class="seg2" role="group">' + [['slow', '느리게'], ['normal', '보통'], ['fast', '빠르게']].map(function (p) { return '<button type="button" data-act="pace" data-v="' + p[0] + '" aria-pressed="' + (D.pace === p[0]) + '">' + p[1] + '</button>'; }).join('') + '</div></div>'
+        + '<button class="btn pri big" data-act="setGo" style="width:100%">' + D.setNo + '세트 시작</button>';
+    } else if (D.phase === 'count') {
+      h += '<div class="cnt"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" class="rt"/><circle cx="60" cy="60" r="54" class="rp" id="rp"/></svg><div class="cn" id="cn" aria-live="polite">0</div></div><p class="sub" style="text-align:center">' + kg(+D.weight || 0) + ' × ' + e.reps + '회 — 숫자에 맞춰 한 개씩 하세요</p><button class="btn" data-act="skipCount" style="width:100%">바로 끝냄</button>';
+    } else if (D.phase === 'confirm') {
+      h += '<h2 style="margin:14px 0 4px;text-align:center">세트를 끝내셨습니까?</h2><div class="row" style="justify-content:center;margin:10px 0"><label class="sub">횟수</label><span class="stp"><button type="button" data-act="dreps" data-d="-1" aria-label="횟수 줄이기">−</button><b class="num" id="dr">' + D.doneReps + '</b><button type="button" data-act="dreps" data-d="1" aria-label="횟수 늘리기">+</button></span><span class="sub">· ' + kg(+D.weight || 0) + '</span></div><button class="btn pri big" data-act="setSave" style="width:100%">네, 기록할게요</button><button class="btn" data-act="redo" style="width:100%;margin-top:8px">다시 하기</button>';
+    } else if (D.phase === 'rest') {
+      h += '<div class="cnt"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" class="rt"/><circle cx="60" cy="60" r="54" class="rp rs" id="rp"/></svg><div class="cn" id="cn">' + clock(Math.max(0, D.restEnd - Date.now()) / 1000) + '</div></div><p class="sub" style="text-align:center">쉬는 시간 — 다음은 ' + esc(nextLabel()) + '</p><div class="row" style="justify-content:center"><button class="btn" data-act="restPlus">+10초</button><button class="btn pri" data-act="restSkip">바로 시작</button></div>';
+    }
+    h += '</div><div class="row" style="justify-content:space-between"><button class="btn sm" data-act="skipEx">이 종목 건너뛰기</button><button class="btn sm dng" data-act="finish">운동 끝내기</button></div></div>';
+    draw(h); startTick();
+    if (D.phase === 'weight') { var w = $('w-in'); if (w) try { w.focus(); w.select(); } catch (er) {} }
+    if (D.phase === 'count') countStart();
+  }
+  function nextLabel() { var D = S.draft, e = curEx(); return D.setNo <= e.sets ? e.name + ' ' + D.setNo + '세트' : (D.queue[D.qi + 1] ? D.queue[D.qi + 1].name : '마무리'); }
+  function startTick() {
+    clearInterval(T.iv);
+    T.iv = setInterval(function () {
+      if (!S.draft) return clearInterval(T.iv);
+      var sw = $('sw'); if (sw) sw.textContent = clock(elapsed());
+      if (S.draft.phase === 'rest') {
+        var left = (S.draft.restEnd - Date.now()) / 1000, cn = $('cn'), rp = $('rp');
+        if (cn) cn.textContent = clock(Math.max(0, Math.ceil(left)));
+        if (rp) rp.style.strokeDashoffset = String(339.3 * (1 - Math.max(0, left) / S.draft.restTotal));
+        if (left <= 0) { try { navigator.vibrate && navigator.vibrate(200); } catch (e) {} nextSet(); }
+      }
+    }, 250);
+  }
+  var CT = { t: 0 };
+  function countStart() {
+    clearTimeout(CT.t); var D = S.draft, e = curEx(), n = 0, step = PACE[D.pace] || PACE.normal, cn = $('cn'), rp = $('rp');
+    if (rp) { rp.style.strokeDasharray = '339.3'; rp.style.strokeDashoffset = '339.3'; }
+    function tick() {
+      if (!S.draft || S.draft.phase !== 'count') return;
+      n++; var c = $('cn'); if (c) { c.textContent = n; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); }
+      var r = $('rp'); if (r) r.style.strokeDashoffset = String(339.3 * (1 - n / e.reps));
+      try { navigator.vibrate && navigator.vibrate(15); } catch (er) {}
+      if (n >= e.reps) { CT.t = setTimeout(function () { if (S.draft && S.draft.phase === 'count') { S.draft.doneReps = e.reps; S.draft.phase = 'confirm'; persist(); viewActive(); } }, 700); return; }
+      CT.t = setTimeout(tick, step);
+    }
+    CT.t = setTimeout(tick, 900);
+  }
+  function nextSet() {
+    var D = S.draft, e = curEx(); clearTimeout(CT.t);
+    if (D.setNo > e.sets) { D.qi++; D.setNo = 1; if (!curEx()) return confirmFinish(true); D.weight = lastWeight(curEx().key) || ''; }
+    D.phase = 'weight'; persist(); viewActive();
+  }
+
+  /* ---------- 저장 ---------- */
+  function startSession(sport, parts, title, queue) {
+    if (S.busy) return; S.busy = true;
+    S.sb.from('wk_sessions').insert({ sport: sport, parts: parts, title: title || null, started_at: new Date().toISOString() }).select().single().then(function (r) {
+      S.busy = false; if (r.error) { if (isMissing(r.error)) { S.missing = true; return render(); } return toast('시작하지 못했습니다 — ' + r.error.message, true); }
+      S.draft = { sid: r.data.id, sport: sport, parts: parts, title: title || '', started: Date.now(), queue: queue, qi: 0, setNo: 1, phase: 'weight', weight: queue[0] ? (lastWeight(queue[0].key) || '') : '', pace: lsGet('wk-pace') || 'normal', doneReps: 0 };
+      S.sessions.unshift(r.data); persist(); viewActive();
+    }).catch(function (e) { S.busy = false; toast('시작하지 못했습니다', true); });
+  }
+  function saveSet() {
+    var D = S.draft, e = curEx(); if (S.busy) return; S.busy = true;
+    var row = { session_id: D.sid, exercise_key: e.key, exercise_name: e.name, part: e.part, set_no: D.setNo, reps: D.doneReps, weight_kg: Math.min(1000, Math.max(0, +D.weight || 0)), rest_sec: e.rest };
+    S.sb.from('wk_sets').insert(row).select().single().then(function (r) {
+      S.busy = false; if (r.error) return toast('기록하지 못했습니다 — ' + r.error.message, true);
+      S.sets.push(r.data); D.setNo++;
+      var last = D.setNo > e.sets && D.qi >= D.queue.length - 1;
+      if (last) return confirmFinish(true);
+      D.phase = 'rest'; D.restTotal = Math.max(1, e.rest || 1); D.restEnd = Date.now() + (e.rest || 0) * 1000; persist();
+      if (!e.rest) return nextSet(); viewActive();
+    }).catch(function () { S.busy = false; toast('기록하지 못했습니다. 연결을 확인하세요', true); });
+  }
+  function confirmFinish(auto) {
+    var p = auto ? Promise.resolve(true) : confirmDlg('운동을 끝낼까요?', '지금까지 기록한 세트가 저장됩니다.', '끝내기');
+    p.then(function (ok) { if (ok) finishSession(); });
+  }
+  function finishSession() {
+    var D = S.draft; if (!D) return; clearTimeout(CT.t); clearInterval(T.iv);
+    var noteEl = $('sp-note'), note = noteEl ? noteEl.value.trim() : null, dur = Math.round(elapsed());
+    var upd = { ended_at: new Date().toISOString(), duration_sec: Math.min(86400, dur) }; if (note) upd.note = note;
+    S.sb.from('wk_sessions').update(upd).eq('id', D.sid).select().single().then(function (r) {
+      if (r.error) return toast('저장하지 못했습니다 — ' + r.error.message, true);
+      var i = S.sessions.findIndex(function (s) { return s.id === D.sid; }); if (i >= 0) S.sessions[i] = r.data;
+      S.last = { s: r.data, sets: setsOf(D.sid) }; S.draft = null; lsDel(DRAFT_KEY); S.queue = []; S.sel = []; S.pick = false; render();
+    });
+  }
+  function viewDone() {
+    var L = S.last, v = L.sets.reduce(function (a, x) { return a + x.reps * x.weight_kg; }, 0);
+    draw('<div class="card"><h2>수고하셨어요 💪</h2><div class="kpis" style="margin-top:12px"><div class="kpi"><div class="l">운동 시간</div><div class="v num">' + mins(L.s.duration_sec || 0) + '</div></div><div class="kpi"><div class="l">세트</div><div class="v num">' + L.sets.length + '</div></div>' + (L.s.sport === 'gym' ? '<div class="kpi"><div class="l">총 볼륨</div><div class="v num">' + vol(v) + '</div></div><div class="kpi"><div class="l">부위</div><div class="v" style="font-size:15px">' + esc((L.s.parts || []).join('·')) + '</div></div>' : '') + '</div><button class="btn pri" data-act="closeDone" style="width:100%">확인</button></div>');
+  }
+
+  /* ---------- 관리 ---------- */
+  var KEYS = [['mon', '월'], ['tue', '화'], ['wed', '수'], ['thu', '목'], ['fri', '금'], ['sat', '토'], ['sun', '일']];
+  function planSplit() { return (S.plan && S.plan.split) || []; }
+  function viewManage() {
+    var days = S.plan ? S.plan.days_per_week : 3, sp = planSplit();
+    var h = '<div class="card"><h2>주간 목표 · 분할 루틴</h2><p class="sub">일주일에 몇 번 운동할지, 요일별로 어떤 부위를 할지 저장해 두면 입력 화면에서 추천으로 보여 드려요.</p><div class="fld"><label for="pl-days">주 운동 횟수</label><select class="sel" id="pl-days">' + [1, 2, 3, 4, 5, 6, 7].map(function (n) { return '<option value="' + n + '"' + (n === days ? ' selected' : '') + '>주 ' + n + '일</option>'; }).join('') + '</select></div>';
+    KEYS.forEach(function (k) {
+      var cur = (sp.filter(function (x) { return x.day === k[0]; })[0] || {}).parts || [];
+      h += '<div class="pl"><b>' + k[1] + '</b><div class="chips q">' + PARTS.filter(function (p) { return p !== '유산소'; }).concat(['유산소']).map(function (p) { return '<button type="button" data-act="plpart" data-d="' + k[0] + '" data-v="' + p + '" aria-pressed="' + (cur.indexOf(p) >= 0) + '">' + p + '</button>'; }).join('') + '</div></div>';
+    });
+    h += '<button class="btn pri" data-act="plsave" style="margin-top:10px">루틴 저장</button></div>';
+    h += '<div class="card"><h2>내가 추가한 운동 (' + S.custom.length + ')</h2><p class="sub">기본 목록 ' + CATALOG.length + '개 외에 직접 추가한 종목입니다.</p>';
+    h += S.custom.length ? '<div class="list">' + S.custom.map(function (c) { return '<div class="li"><div><b>' + esc(c.name) + '</b><div class="sub">' + esc(c.part) + '</div></div><button class="btn sm dng" data-act="customDel" data-v="' + c.id + '">삭제</button></div>'; }).join('') + '</div>' : '<p class="sub">아직 없습니다.</p>';
+    h += '<button class="btn" data-act="customAdd" style="margin-top:10px">+ 운동 직접 추가</button></div>';
+    h += '<div class="card"><h2>기본 운동 목록 보기</h2>' + PARTS.map(function (p) { var g = CATALOG.filter(function (e) { return e.part === p; }); return '<details class="dt"><summary>' + p + ' <span class="muted">' + g.length + '개</span></summary><p class="sub" style="margin-top:6px">' + g.map(function (e) { return esc(e.name); }).join(' · ') + '</p></details>'; }).join('') + '</div>';
+    return h + foot();
+  }
+
+  /* ---------- 보고서 ---------- */
+  function viewRep() {
+    var m = S.month, ss = done().filter(function (s) { return ym(new Date(s.started_at)) === m; });
+    var ids = {}; ss.forEach(function (s) { ids[s.id] = 1; });
+    var sets = S.sets.filter(function (x) { return ids[x.session_id]; }), sec = ss.reduce(function (a, s) { return a + (s.duration_sec || 0); }, 0), v = sets.reduce(function (a, x) { return a + x.reps * x.weight_kg; }, 0);
+    var h = '<div class="month"><button class="iconb" data-act="mon" data-d="-1" aria-label="이전 달">‹</button><div class="m">' + mLabel(m) + '</div><button class="iconb" data-act="mon" data-d="1" aria-label="다음 달"' + (m >= ym(new Date()) ? ' disabled' : '') + '>›</button></div>';
+    h += '<div class="kpis"><div class="kpi"><div class="l">운동 횟수</div><div class="v num">' + ss.length + '회</div></div><div class="kpi"><div class="l">운동 시간</div><div class="v num">' + mins(sec) + '</div></div><div class="kpi"><div class="l">세트</div><div class="v num">' + sets.length + '</div></div><div class="kpi"><div class="l">총 볼륨</div><div class="v num">' + vol(v) + '</div></div></div>';
+    var byP = {}; sets.forEach(function (x) { byP[x.part] = (byP[x.part] || 0) + x.reps * x.weight_kg; });
+    var pk = Object.keys(byP).sort(function (a, b) { return byP[b] - byP[a]; }), mx = pk.length ? byP[pk[0]] || 1 : 1;
+    if (pk.length) h += '<div class="card"><h2>부위별 볼륨</h2>' + pk.map(function (p) { return '<div class="bar"><span class="n">' + esc(p) + '</span><span class="t"><i style="width:' + Math.round(byP[p] / mx * 100) + '%"></i></span><span class="num">' + vol(byP[p]) + '</span></div>'; }).join('') + '</div>';
+    var best = {}; sets.forEach(function (x) { if (!best[x.exercise_key] || x.weight_kg > best[x.exercise_key].w) best[x.exercise_key] = { n: x.exercise_name, w: x.weight_kg, r: x.reps }; });
+    var bk = Object.keys(best).filter(function (k) { return best[k].w > 0; }).sort(function (a, b) { return best[b].w - best[a].w; }).slice(0, 8);
+    if (bk.length) h += '<div class="card"><h2>종목별 최고 무게</h2><div class="list">' + bk.map(function (k) { return '<div class="li"><b>' + esc(best[k].n) + '</b><span class="num">' + kg(best[k].w) + ' × ' + best[k].r + '회</span></div>'; }).join('') + '</div></div>';
+    h += '<div class="card"><h2>운동 기록</h2>' + (ss.length ? '<div class="list">' + ss.map(sessRow).join('') + '</div>' : '<p class="sub">이 달에는 기록이 없습니다.</p>') + '</div>';
+    return h + foot();
+  }
+  function showSess(id) {
+    var s = S.sessions.filter(function (x) { return x.id === id; })[0]; if (!s) return;
+    var st = setsOf(id), by = {}, order = []; st.forEach(function (x) { if (!by[x.exercise_key]) { by[x.exercise_key] = []; order.push(x.exercise_key); } by[x.exercise_key].push(x); });
+    var h = '<h2>' + dlabel(s.started_at) + '</h2><p>' + esc((s.parts || []).join('·') || SPORT_KO[s.sport]) + (s.duration_sec ? ' · ' + mins(s.duration_sec) : '') + (s.title ? ' · ' + esc(s.title) : '') + '</p>';
+    h += order.map(function (k) { return '<div class="li"><div><b>' + esc(by[k][0].exercise_name) + '</b><div class="sub">' + by[k].map(function (x) { return x.set_no + '세트 ' + kg(x.weight_kg) + '×' + x.reps; }).join(' · ') + '</div></div></div>'; }).join('');
+    if (s.note) h += '<p style="margin-top:10px">' + esc(s.note) + '</p>';
+    h += '<div class="row"><button class="btn dng" data-m="del">이 기록 삭제</button><button class="btn pri" data-m="cancel">닫기</button></div>';
+    sheet(h).then(function (v) {
+      if (!v || v._m !== 'del') return;
+      confirmDel('이 운동 기록').then(function (ok) {
+        if (!ok) return;
+        S.sb.from('wk_sessions').delete().eq('id', id).then(function (r) { if (r.error) return toast('삭제하지 못했습니다 — ' + r.error.message, true); S.sessions = S.sessions.filter(function (x) { return x.id !== id; }); S.sets = S.sets.filter(function (x) { return x.session_id !== id; }); toast('삭제했습니다'); render(); });
+      });
+    });
+  }
+
+  /* ---------- 설정 ---------- */
+  function viewSet() {
+    return '<div class="card" id="dsth"></div>'
+      + '<div class="card"><h2>백업 · 복원</h2><p class="sub">Workout의 모든 운동 기록·직접 추가한 종목·루틴을 JSON 파일 하나로 내려받거나 복원합니다. 복원은 같은 기록을 백업 내용으로 되살리며, 백업에 없는 현재 기록은 지우지 않습니다. 계정 화면의 통합 백업에도 함께 포함됩니다.</p>'
+      + '<div class="row"><button class="btn" data-act="bexp">백업 JSON 다운로드</button><label class="btn" for="bimp" style="display:inline-flex;align-items:center">백업 JSON 업로드 (복원)</label><input type="file" id="bimp" accept="application/json,.json" hidden></div></div>'
+      + '<div class="card"><h2>운동 기록 전체 삭제</h2><p class="sub">모든 운동 기록과 세트 기록이 삭제됩니다. 삭제하면 <b>복원할 수 없습니다.</b> 먼저 백업을 내려받아 두세요. (직접 추가한 종목·루틴은 남습니다)</p><button class="btn dng" data-act="wipe">기록 전체 삭제</button></div>'
+      + foot();
+  }
+
+  /* ---------- 동작 ---------- */
+  var ACT = {
+    reload: function () { init(); },
+    tab: function (b) { S.tab = b.getAttribute('data-v'); S.pick = false; render(); },
+    sport: function (b) { S.sport = b.getAttribute('data-v'); render(); },
+    view: function (b) { S.view = b.getAttribute('data-v'); render(); },
+    part: function (b) { var p = b.getAttribute('data-v'), i = S.sel.indexOf(p); if (i >= 0) S.sel.splice(i, 1); else S.sel.push(p); render(); },
+    rec: function (b) { var r = recs()[+b.getAttribute('data-v')]; if (r) { S.sel = r.parts.slice(); render(); } },
+    toPick: function () { if (S.sel.length) { S.pick = true; S.q = ''; render(); } },
+    backInput: function () { S.pick = false; render(); },
+    exadd: function (b) {
+      var k = b.getAttribute('data-v'), i = S.queue.findIndex(function (x) { return x.key === k; });
+      if (i >= 0) S.queue.splice(i, 1); else { var e = allEx().filter(function (x) { return x.key === k; })[0]; if (e) S.queue.push({ key: e.key, name: e.name, part: e.part, sets: 3, reps: e.part === '유산소' ? 1 : 10, rest: e.part === '유산소' ? 0 : 60 }); }
+      var y = window.scrollY; render(); window.scrollTo(0, y);
+    },
+    qdel: function (b) { S.queue.splice(+b.getAttribute('data-v'), 1); render(); },
+    stp: function (b) { var x = S.queue[+b.getAttribute('data-i')], f = b.getAttribute('data-f'), lim = { sets: [1, 20], reps: [1, 100], rest: [0, 600] }[f]; x[f] = Math.min(lim[1], Math.max(lim[0], x[f] + (+b.getAttribute('data-d')))); var y = window.scrollY; render(); window.scrollTo(0, y); },
+    customAdd: function () {
+      sheet('<h2>운동 직접 추가</h2><p>목록에 없는 운동을 내 목록에 추가합니다.</p><div class="fld"><label>운동 이름</label><input class="in" data-f="name" maxlength="40" placeholder="예: 케이블 크런치"></div><div class="fld"><label>부위</label><select class="sel" data-f="part">' + PARTS.map(function (p) { return '<option' + (S.sel[0] === p ? ' selected' : '') + '>' + p + '</option>'; }).join('') + '</select></div><div class="row"><button class="btn" data-m="cancel">취소</button><button class="btn pri" data-m="ok">추가</button></div>', function (v) { if (!v.name.trim()) { toast('운동 이름을 입력해 주세요', true); return false; } return true; }).then(function (v) {
+        if (!v || v._m !== 'ok') return;
+        var nm = v.name.trim().slice(0, 40);
+        if (allEx().some(function (e) { return e.part === v.part && e.name === nm; })) return toast('이미 있는 운동입니다', true);
+        S.sb.from('wk_custom_exercises').insert({ name: nm, part: v.part }).select().single().then(function (r) {
+          if (r.error) return toast('추가하지 못했습니다 — ' + r.error.message, true);
+          S.custom.push(r.data); if (S.pick && S.sel.indexOf(v.part) < 0) S.sel.push(v.part); toast('추가했습니다'); render();
+        });
+      });
+    },
+    customDel: function (b) {
+      var id = b.getAttribute('data-v'); confirmDel('이 운동 종목').then(function (ok) {
+        if (!ok) return; S.sb.from('wk_custom_exercises').delete().eq('id', id).then(function (r) { if (r.error) return toast('삭제하지 못했습니다', true); S.custom = S.custom.filter(function (c) { return c.id !== id; }); render(); });
+      });
+    },
+    plpart: function (b) {
+      var d = b.getAttribute('data-d'), p = b.getAttribute('data-v'), sp = planSplit().slice(), x = sp.filter(function (y) { return y.day === d; })[0];
+      if (!x) { x = { day: d, parts: [] }; sp.push(x); } var i = x.parts.indexOf(p); if (i >= 0) x.parts.splice(i, 1); else x.parts.push(p);
+      S.plan = { days_per_week: +($('pl-days') ? $('pl-days').value : (S.plan ? S.plan.days_per_week : 3)), split: sp }; var y = window.scrollY; render(); window.scrollTo(0, y);
+    },
+    plsave: function () {
+      var row = { days_per_week: +$('pl-days').value, split: planSplit().filter(function (x) { return x.parts.length; }), updated_at: new Date().toISOString() };
+      S.sb.from('wk_plans').upsert(row, { onConflict: 'user_id' }).select().single().then(function (r) { if (r.error) return toast('저장하지 못했습니다 — ' + r.error.message, true); S.plan = r.data; toast('루틴을 저장했습니다'); render(); });
+    },
+    startGym: function () { if (!S.queue.length) return; startSession('gym', S.sel.slice(), '', S.queue.map(function (x) { return Object.assign({}, x); })); },
+    startSimple: function () { var t = $('sp-title'); startSession(S.sport, [], t ? t.value.trim().slice(0, 40) : '', []); },
+    pace: function (b) { S.draft.pace = b.getAttribute('data-v'); lsSet('wk-pace', S.draft.pace); persist(); viewActive(); },
+    setGo: function () { var w = $('w-in'); S.draft.weight = w ? String(w.value).replace(',', '.') : S.draft.weight; var n = +S.draft.weight; if (isNaN(n) || n < 0 || n > 1000) return toast('무게를 0~1000 사이로 입력해 주세요', true); S.draft.phase = 'count'; persist(); viewActive(); },
+    skipCount: function () { clearTimeout(CT.t); S.draft.doneReps = curEx().reps; S.draft.phase = 'confirm'; persist(); viewActive(); },
+    dreps: function (b) { var D = S.draft; D.doneReps = Math.min(1000, Math.max(0, D.doneReps + (+b.getAttribute('data-d')))); var e = $('dr'); if (e) e.textContent = D.doneReps; },
+    redo: function () { S.draft.phase = 'weight'; persist(); viewActive(); },
+    setSave: function () { saveSet(); },
+    restPlus: function () { S.draft.restEnd += 10000; S.draft.restTotal += 10; persist(); },
+    restSkip: function () { nextSet(); },
+    skipEx: function () { var D = S.draft; D.qi++; D.setNo = 1; if (!curEx()) return confirmFinish(true); D.weight = lastWeight(curEx().key) || ''; D.phase = 'weight'; persist(); viewActive(); },
+    finish: function () { if (S.draft && S.draft.sport !== 'gym') return finishSession(); confirmFinish(false); },
+    cancelRun: function () {
+      confirmDlg('기록을 버릴까요?', '이번 기록이 삭제됩니다.', '버리기', true).then(function (ok) { if (!ok) return; var D = S.draft; S.sb.from('wk_sessions').delete().eq('id', D.sid).then(function () { S.sessions = S.sessions.filter(function (s) { return s.id !== D.sid; }); S.sets = S.sets.filter(function (s) { return s.session_id !== D.sid; }); S.draft = null; lsDel(DRAFT_KEY); clearInterval(T.iv); render(); }); });
+    },
+    closeDone: function () { S.last = null; S.tab = 'dash'; render(); },
+    sess: function (b) { showSess(b.getAttribute('data-v')); },
+    mon: function (b) { var n = addM(S.month, +b.getAttribute('data-d')); if (n > ym(new Date())) return; S.month = n; render(); },
+    bexp: function () {
+      S.sb.rpc('wk_export').then(function (r) {
+        if (r.error) return toast('백업하지 못했습니다 — ' + r.error.message, true);
+        var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(r.data, null, 2)], { type: 'application/json' })); a.download = 'datasmith-workout-backup-' + dstr(new Date()) + '.json'; document.body.appendChild(a); a.click(); a.remove(); toast('백업 파일을 내려받았습니다');
+      });
+    },
+    wipe: function () {
+      confirmDel('모든 운동 기록').then(function (ok) {
+        if (!ok) return; S.sb.from('wk_sessions').delete().eq('user_id', S.uid).then(function (r) { if (r.error) return toast('삭제하지 못했습니다 — ' + r.error.message, true); S.sessions = []; S.sets = []; toast('삭제했습니다'); render(); });
+      });
+    }
+  };
+  function onImport(f) {
+    var rd = new FileReader();
+    rd.onload = function () {
+      var j; try { j = JSON.parse(rd.result); } catch (e) { return toast('백업 파일을 읽지 못했습니다', true); }
+      if (!j || j.app !== 'datasmith-workout') return toast('Workout 백업 파일이 아닙니다', true);
+      confirmDlg('백업 복원', '운동 ' + (j.sessions || []).length + '회 · 세트 ' + (j.sets || []).length + '개를 복원합니다. 현재 기록은 지우지 않습니다.', '복원').then(function (ok) {
+        if (!ok) return; S.sb.rpc('wk_import', { p_json: j }).then(function (r) { if (r.error) return toast('복원하지 못했습니다 — ' + r.error.message, true); toast('복원했습니다'); loadAll().then(render); });
+      });
+    };
+    rd.readAsText(f);
+  }
+  function bind() {
+    root().addEventListener('click', function (e) { var b = e.target.closest('[data-act]'); if (!b || b.disabled) return; var f = ACT[b.getAttribute('data-act')]; if (f) f(b); });
+    root().addEventListener('keydown', function (e) {
+      var r = e.target.closest && e.target.closest('.li.tap,.rg'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); r.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
+      if (e.key === 'Enter' && e.target.id === 'w-in') ACT.setGo();
+    });
+    root().addEventListener('change', function (e) {
+      if (e.target.id === 'bimp') { var f = e.target.files && e.target.files[0]; if (f) onImport(f); e.target.value = ''; }
+      if (e.target.id === 'pl-days') { S.plan = { days_per_week: +e.target.value, split: planSplit() }; }
+    });
+    root().addEventListener('input', function (e) {
+      if (e.target.id === 'exq') { S.q = e.target.value; var p = e.target.selectionStart; render(); var n = $('exq'); if (n) { n.focus(); try { n.setSelectionRange(p, p); } catch (er) {} } }
+    });
+  }
+  function resume() {
+    var raw = lsGet(DRAFT_KEY); if (!raw) return false;
+    try { var D = JSON.parse(raw); if (D && D.sid && Date.now() - D.started < 12 * 3600 * 1000) { if (D.phase === 'count' || D.phase === 'confirm') D.phase = 'weight'; S.draft = D; return true; } } catch (e) {}
+    lsDel(DRAFT_KEY); return false;
+  }
+  function init() {
+    draw('<div class="skel">불러오는 중…</div>');
+    if (!window.supabase || !window.supabase.createClient) return setTimeout(init, 150);
+    S.sb = window.__liveraGateSb || (window.__liveraGateSb = window.supabase.createClient(SB_URL, SB_KEY));
+    S.sb.auth.getSession().then(function (r) {
+      var s = r && r.data && r.data.session;
+      if (!s) { location.replace('/login.html?next=' + encodeURIComponent(location.pathname)); return; }
+      S.uid = s.user.id;
+      return loadAll().then(function () { if (resume()) { var ok = S.sessions.some(function (x) { return x.id === S.draft.sid && !x.ended_at; }); if (!ok) { S.draft = null; lsDel(DRAFT_KEY); } } render(); });
+    }).catch(fail);
+  }
+  document.addEventListener('DOMContentLoaded', function () { bind(); init(); });
+  window.__WK = { S: S };
+})();

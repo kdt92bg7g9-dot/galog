@@ -243,6 +243,7 @@ $('btn-del').onclick=async function(){
       var r=await sb.rpc('export_all_my_data');
       if(r.error){m('백업 파일을 만들지 못했습니다 — '+r.error.message,false);return}
       try{var rb=await sb.rpc('biz_export');if(!rb.error&&rb.data){r.data.business=rb.data}else{r.data.meta=r.data.meta||{};(r.data.meta.warnings=r.data.meta.warnings||[]).push({table:'DATASMITH Business',note:'백업에서 제외(저장소 미준비)'})}}catch(eB){}
+      try{var rw=await sb.rpc('wk_export');if(!rw.error&&rw.data){r.data.workout=rw.data}}catch(eW){}
       var blob=new Blob([JSON.stringify(r.data,null,2)],{type:'application/json'});
       var a=document.createElement('a');a.href=URL.createObjectURL(blob);
       var d=new Date(),p2=function(n){return (n<10?'0':'')+n};
@@ -269,12 +270,13 @@ $('btn-del').onclick=async function(){
       var r=await sb.rpc('import_all_my_data',{p_json:obj});
       try { if (obj && obj.os) { await sb.rpc('import_os_data', { p_os: obj.os }); } } catch (eOs) {}
       var bizNote='';if(obj&&obj.business){try{var rbz=await sb.rpc('biz_import',{p_json:obj.business});if(rbz.error){bizNote=' (DATASMITH Business 데이터는 복원되지 않았습니다 — '+(/NO_ACCESS/.test(rbz.error.message)?'Business 이용 권한이 필요합니다':rbz.error.message)+'. 기존 Business 데이터는 그대로입니다.)';}}catch(eBz){bizNote=' (DATASMITH Business 데이터는 복원되지 않았습니다.)';}}
+      var wkNote='';if(obj&&obj.workout){try{var rwk=await sb.rpc('wk_import',{p_json:obj.workout});if(rwk.error){wkNote=' (DATASMITH Workout 데이터는 복원되지 않았습니다 — '+rwk.error.message+'. 기존 Workout 데이터는 그대로입니다.)';}}catch(eWk){wkNote=' (DATASMITH Workout 데이터는 복원되지 않았습니다.)';}}
       if(r.error){m('복원하지 못했습니다 — '+r.error.message,false);return}
       var LINK=' <a href="mailto:admin@datasmith.co.kr" style="color:#8FBFE3;font-weight:700;text-decoration:underline">관리팀</a>';
       var hadRes=cnt(ra.sections)>0||cnt(ra.items)>0||(ra.profile&&ra.profile.length>0);
       var msg,okFlag;
       if(hadRes){msg='DATASMITH Asset와 DATASMITH Pet의 데이터 복원은 완료되었지만, DATASMITH CV의 데이터는 복원되지 않았습니다. 백업 파일은 보관해 주시고'+LINK+'에 문의해 주세요.';okFlag=false;}
-      else{msg='복원이 완료되었습니다.'+bizNote;okFlag=!bizNote;}
+      else{msg='복원이 완료되었습니다.'+bizNote+wkNote;okFlag=!(bizNote||wkNote);}
       m(msg,okFlag);
     }catch(e){m('복원 실패 — '+e.message,false);}
   };
@@ -391,7 +393,7 @@ $('btn-del').onclick=async function(){
 <script>window.__LIVERA_NAV_NOBAR=1</script>
 <script src="/global-nav.js?v=2.10.0" defer></script>
 <script src="/install-prompt.js?v=804e932ad9" defer></script>
-<script src="/datasmith-version.js?v=6e2e6b3ba7" defer></script>
+<script src="/datasmith-version.js?v=c48ec5ba7b" defer></script>
 <div id="notif-prefs-root"></div>
 <script src="/os-notify-prefs.js?v=25d6c89cd8" defer></script>
 <script>
@@ -436,6 +438,6 @@ $('btn-del').onclick=async function(){
   load().catch(function(){});
 })();
 </script>
-<script src="/datasmith-theme.js?v=3df085cf4f"></script><script>try{DS_THEME.mount(document.getElementById("dsth"))}catch(e){}</script>
+<script src="/datasmith-saveguard.js?v=f0d5e902f7"></script><script src="/datasmith-theme.js?v=3df085cf4f"></script><script>try{DS_THEME.mount(document.getElementById("dsth"))}catch(e){}</script>
 </body>
 </html>

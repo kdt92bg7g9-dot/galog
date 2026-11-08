@@ -65,6 +65,12 @@ function buildMail(kind: string, p: any) {
         '<p>관리자가 확인 후 보완이 완료되면 다시 안내 메일을 보내드립니다.</p>'),
     };
   }
+  if (kind === 'bug') {
+    return {
+      subject: item || '[저장 실패] DATASMITH',
+      html: html('저장 실패 자동 보고', '<p style="background:#F7F8FA;border:1px solid #E5E9F1;border-radius:8px;padding:12px;white-space:pre-wrap;">' + esc(p.message || '') + '</p><p>이용자 이메일로 회신하면 답변이 전달됩니다(회신 주소 설정됨).</p>'),
+    };
+  }
   if (kind === 'admin') {
     return {
       subject: '[DATASMITH CV] 추가 정보 요청이 도착했습니다 · ' + (item || '이력서 항목'),
@@ -122,7 +128,7 @@ Deno.serve(async (req: Request) => {
     // 입력 길이 제한(메일 본문 악용·과대 요청 방지)
     p.item_title = clip(p.item_title, 200); p.message = clip(p.message, 2000);
     p.requester_email = clip(p.requester_email, 254); p.owner_email = clip(p.owner_email, 254);
-    const kind = p.kind === 'requester' ? 'requester' : (p.kind === 'receipt' ? 'receipt' : 'admin');
+    const kind = p.kind === 'requester' ? 'requester' : (p.kind === 'receipt' ? 'receipt' : (p.kind === 'bug' ? 'bug' : 'admin'));
 
     // 받는 사람 = 요청자 + 이력서 주인. 이력서 주인: ① ADMIN_NOTIFY_TO ② 프로필 메일(owner_email) ③ SMTP_USER
     const reqMail = String(p.requester_email || '').trim();
@@ -132,14 +138,14 @@ Deno.serve(async (req: Request) => {
 
     const seen = new Set<string>(); const recipients: string[] = [];
     const push = (m: string) => { const v = String(m || '').trim(); if (EM.test(v) && !seen.has(v.toLowerCase())) { recipients.push(v); seen.add(v.toLowerCase()); } };
-    if (kind === 'admin') push(ownerMail); else { push(reqMail); push(ownerMail); }
+    if (kind === 'admin' || kind === 'bug') push(ownerMail); else { push(reqMail); push(ownerMail); }
     if (!recipients.length) return reply({ error: '수신자 이메일이 올바르지 않습니다.' }, 400);
     // 같은 받는 사람에게 1시간에 5통까지만
     for (const r of recipients) if (limited('to:' + r.toLowerCase(), 5, 60 * 60_000)) return reply({ error: '같은 받는 사람에게 짧은 시간에 너무 많이 발송되었습니다.' }, 429);
 
     const mail = buildMail(kind, p);
     const fromName = Deno.env.get('MAIL_FROM_NAME') || 'DATASMITH CV';
-    const replyTo = kind === 'admin' && EM.test(reqMail) ? reqMail : undefined;
+    const replyTo = (kind === 'admin' || kind === 'bug') && EM.test(reqMail) ? reqMail : undefined;
     await transport().sendMail({ from: fromName + ' <' + USER + '>', to: recipients, replyTo, subject: mail.subject, html: mail.html });
     return reply({ ok: true });
   } catch (err) {

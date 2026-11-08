@@ -1,0 +1,46 @@
+/* DATASMITH Workout — Business 와 같은 틀(app.css) 위에 얹는 운동 전용 스타일 */
+.crumb{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.rec{padding:12px;margin-top:4px;background:var(--bg);border:1px solid var(--hair);border-radius:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rec .sub{flex:0 0 100%}
+.fig{display:flex;flex-direction:column;align-items:center;gap:8px}
+.fig svg{width:min(62vw,230px);height:auto;touch-action:manipulation}
+.fig .nb{fill:var(--hair2)}
+.fig .rg{cursor:pointer;outline:none}
+.fig .rg>*{fill:var(--bg);stroke:var(--hair2);stroke-width:1.5;transition:fill .15s}
+.fig .rg[aria-pressed=true]>*{fill:var(--gold);stroke:var(--gold)}
+.fig .rg:focus-visible>*{stroke:var(--ink);stroke-width:2.5}
+.seg2{display:inline-grid;grid-auto-flow:column;gap:4px;padding:3px;background:var(--bg);border:1px solid var(--hair2);border-radius:10px}
+.seg2 button{min-height:34px;padding:0 14px;border:0;background:none;border-radius:7px;color:var(--mid);cursor:pointer;font-size:13px}
+.seg2 button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.qi{padding:12px 0;border-bottom:1px solid var(--hair)}
+.qn{margin-bottom:8px}
+.qc{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.stp{display:inline-flex;align-items:center;gap:6px}
+.stp button{width:36px;height:36px;border-radius:10px;border:1px solid var(--hair2);background:var(--surf);color:var(--ink);font-size:18px;cursor:pointer}
+.stp b{min-width:28px;text-align:center}
+.stp em{font-style:normal;font-size:12px;color:var(--mid)}
+.gh{font-size:13px;color:var(--mid);margin:16px 0 0}
+.pl{display:grid;grid-template-columns:24px 1fr;gap:8px;align-items:start;margin-bottom:6px}
+.pl>b{padding-top:10px}
+.dt{border-bottom:1px solid var(--hair);padding:10px 0}
+.dt summary{cursor:pointer;font-weight:600}
+/* 진행 화면 */
+.act .sw{display:flex;flex-direction:column;align-items:center;margin:6px 0 10px}
+.act .sw b{font-size:44px;font-weight:700;letter-spacing:.02em;line-height:1.2}
+.prog{height:6px;background:var(--surf);border:1px solid var(--hair);border-radius:3px;overflow:hidden;margin-bottom:8px}
+.prog i{display:block;height:100%;background:var(--gold);transition:width .3s}
+.ph{text-align:left}
+.exn{display:flex;flex-direction:column;gap:2px}
+.exn b{font-size:20px}
+.in.big{height:64px;font-size:28px;text-align:center;font-weight:700}
+.btn.big{min-height:60px;font-size:17px}
+.cnt{position:relative;width:min(70vw,260px);aspect-ratio:1;margin:12px auto}
+.cnt svg{width:100%;height:100%;transform:rotate(-90deg)}
+.cnt circle{fill:none;stroke-width:7}
+.cnt .rt{stroke:var(--hair2)}
+.cnt .rp{stroke:var(--gold);stroke-linecap:round;stroke-dasharray:339.3;stroke-dashoffset:339.3;transition:stroke-dashoffset .5s linear}
+.cnt .rp.rs{stroke:var(--ok);transition:stroke-dashoffset .25s linear}
+.cn{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:84px;font-weight:700;font-variant-numeric:tabular-nums}
+.cn.pop{animation:wkpop .45s ease-out}
+@keyframes wkpop{0%{transform:scale(.6);opacity:.3}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.cn.pop{animation:none}.prog i,.cnt .rp{transition:none}}

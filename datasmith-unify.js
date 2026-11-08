@@ -132,8 +132,18 @@
     } catch (e) {}
   }
 
+
+  /* 「저장됨」 알약은 숨깁니다(실패했을 때만 안내) — 글자가 바뀌면 다시 보임 */
+  function savedPill() {
+    var els = document.querySelectorAll('[role="status"][aria-live="polite"]');
+    for (var i = 0; i < els.length; i++) {
+      var t = (els[i].textContent || '').trim();
+      if (/^저장됨/.test(t)) els[i].setAttribute('data-ds-hide', '1'); else els[i].removeAttribute('data-ds-hide');
+    }
+  }
+
   var raf = 0, busy = false;
-  function sched() { if (raf) return; raf = requestAnimationFrame(function () { raf = 0; if (busy) return; busy = true; try { ensure(); icons(); themeCard(); } catch (e) {} busy = false; }); }
+  function sched() { if (raf) return; raf = requestAnimationFrame(function () { raf = 0; if (busy) return; busy = true; try { ensure(); icons(); themeCard(); savedPill(); } catch (e) {} busy = false; }); }
   function start() {
     ensure(); try { icons(); } catch (e) {}
     new MutationObserver(sched).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });

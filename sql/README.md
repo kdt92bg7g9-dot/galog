@@ -68,3 +68,10 @@ psql로 실행할 때는 이 파일들을 쓰지 말고 000-master-all-in-one.sq
 | 파일 | 필요 여부 | 내용 | 롤백 |
 |---|---|---|---|
 | 1016-business-bills.sql | 「거래처·미수/미지급」「월 목표」 사용 시 필요 (1015 다음) | biz_partners·biz_bills·biz_goals 테이블(RLS, 멤버 권한 ar·goal 연동), biz_clean_perms·biz_export·biz_import(version 4) 교체 | 1016-business-bills-rollback.sql (거래처·미수/미지급·목표 데이터 삭제됨 — 먼저 백업) |
+
+
+## 1017 — Workout 1단계 (선택 · Workout 이용에 필요)
+- 파일: sql/1017-workout-core.sql · 되돌리기: sql/1017-workout-core-rollback.sql
+- 새 표 4개(wk_sessions·wk_sets·wk_custom_exercises·wk_plans) + 함수 2개(wk_export·wk_import). 기존 표·함수는 변경하지 않습니다.
+- 모든 표 RLS(본인 데이터만). 실행하지 않으면 Workout 은 「저장소 준비 중」 안내만 표시됩니다.
+- 되돌리면 저장된 운동 기록이 삭제됩니다(복원 불가) — 먼저 앱의 「백업」으로 내려받으세요.
