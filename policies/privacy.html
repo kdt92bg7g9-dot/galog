@@ -122,7 +122,7 @@ strong{font-weight:600}
     <tr><td>DATASMITH Asset</td><td>자산 정보(이름·분류·구매일 또는 구매 일자 미상 여부·가격·상태·월별 고정비 금액 등), 사용·처분·감가상각 기록, 첨부 사진·영수증 이미지, 함께 관리(공유) 대상 정보, 토론장 게시물</td><td>자산 및 가치 기록의 저장·관리, 현황·비용·감가상각 분석. 영수증 등 이미지 속 글자는 이용자 기기 안에서만 읽어(OCR) 등록을 돕는 데 사용되며, 이미지는 이용자가 첨부한 경우에만 저장됩니다. 중고 시세 참조는 외부 중고 거래 플랫폼의 검색 페이지로 이동하는 링크를 여는 방식이며, 이동 시점에 해당 플랫폼으로 화면이 넘어갈 뿐 자동으로 정보를 전송하지 않습니다</td></tr>
     <tr><td>DATASMITH Pet</td><td>반려동물 정보(이름·종·성별·중성화 여부·체중·급여·예방접종·알러지·병원 기록 등), 사진</td><td>반려동물 케어 기록의 저장·관리</td></tr>
     <tr><td>DATASMITH CV</td><td>이력서 내용(경력·학력(학위·졸업 여부 포함)·자격·경험·자기소개 등, 이용자가 선택해 넣는 생년월일·병역(복무 종류·기간 포함)·성별·국적·자격증·비자 등 추가 정보 포함), 문서별 고유 ID, 초대 코드·열람(접근) 코드의 발급·사용 이력과 만료·회수 상태, 열람 요청 정보(요청자 이메일·요청 내용)</td><td>이력서 작성·보관, 고유 ID 기반 공유와 열람 권한 관리</td></tr>
-    <tr><td>DATASMITH Business</td><td>이용자가 직접 입력하는 사업장 이름·업종 선택, 매출·원가·운영비 항목 이름, 기록(날짜·금액·메모)</td><td>매출·손익 계산과 대시보드 표시, 백업·복원. 입력값은 이용자 본인만 조회할 수 있고 손익 결과는 입력하신 기록으로만 계산되며, 계정 삭제 시 함께 삭제됩니다. 개인정보나 민감한 정보는 메모에 입력하지 않도록 권장합니다</td></tr>
+    <tr><td>DATASMITH Business</td><td>이용자가 직접 입력하는 사업장 이름·업종 선택, 매출·원가·운영비 항목 이름과 기록(날짜·금액·메모), 재고 품목(이름·단위·안전재고·기본 유통기한)과 입출고 기록(날짜·수량·단가·유통기한·메모)</td><td>매출·손익 계산, 재고 금액·회전율·유통기한 임박 안내, 대시보드 표시, 백업·복원. 입력값은 이용자 본인만 조회할 수 있고 손익 결과는 입력하신 기록으로만 계산되며, 계정 삭제 시 함께 삭제됩니다. 개인정보나 민감한 정보는 메모에 입력하지 않도록 권장합니다</td></tr>
   </table>
 
   <h3>4. 공유 및 커뮤니티 기능</h3>
@@ -206,6 +206,7 @@ strong{font-weight:600}
   <div class="notice">
     <strong>개정 이력</strong><br>
     · 2026년 11월 8일 시행(추가) — 가입 단계(멤버십 선택·서비스 선택·Redeem Code 확인)와 가입 중 입력한 코드의 기기 내 임시 보관을 제2조에 명시.<br>
+    · 2026년 11월 8일 시행(추가) — DATASMITH Business 재고·유통기한 관리 기능에서 입력하는 항목(품목, 입출고 수량·단가·유통기한)과 이용 목적을 명시.<br>
     · 2026년 11월 8일 시행(추가) — DATASMITH Business 서비스 제공 시작에 따라 수집·이용 항목(사업장 이름, 매출·원가·운영비 항목과 기록), 이용 목적, 계정 삭제 시 함께 삭제됨을 명시.<br>
     · 2026년 11월 8일 시행(추가) — 홈 튜토리얼 완료·건너뜀 여부와 마지막 접속 시각(장기 미접속 안내용)을 이용자 기기의 브라우저 로컬 저장소에만 저장함을 명시.<br>
     · 2026년 11월 8일 시행(추가) — DATASMITH Business 서비스와 Business 별도 등급을 적용 대상에 추가(서비스 기능 제공 전이며, 수집 항목이 정해지면 먼저 반영).<br>
@@ -235,7 +236,7 @@ strong{font-weight:600}
   <span><a href="/">DATASMITH 홈</a> · <a href="/policies/terms.html">이용약관</a></span>
   <div class="ds-biz" style="display:block;margin-top:8px;font-size:11px;line-height:1.8;opacity:.8;word-break:keep-all;flex-basis:100%">이메일 : <a href="mailto:admin@datasmith.co.kr" style="color:inherit;text-decoration:underline">admin@datasmith.co.kr</a><br>최고관리자 : 현기범<br>본 서비스는 현재 시점에서 영업(사업) 활동을 영위하고 있지 않습니다. 추후 영업 활동을 시작하거나 법인으로 전환하는 경우, 서비스 홈 화면에 사전 공지한 후 사업자 정보 등 추가 정보를 기재할 예정입니다. 공지는 상시 게시될 수 있으며, 공지 후 내용이 변경될 수 있습니다.</div>
 </footer>
-<script src="/datasmith-version.js?v=d35f5586ec" defer></script>
+<script src="/datasmith-version.js?v=55b45a21cd" defer></script>
   <script src="/global-nav.js?v=2.10.0" defer></script>
   <script src="/install-prompt.js?v=804e932ad9" defer></script>
 </body>

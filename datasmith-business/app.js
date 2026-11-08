@@ -5,7 +5,7 @@
   var SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
   var MAIL = '<a href="mailto:admin@datasmith.co.kr">관리팀</a>';
   var KIND_KO = { revenue: '매출', cogs: '원가', expense: '운영비' };
-  var S = { sb: null, uid: null, profiles: [], pid: null, cats: [], month: ym(new Date()), tab: 'dash', kind: 'revenue', tpl: 'cafe', busy: false, fatal: null };
+  var S = { sb: null, uid: null, profiles: [], pid: null, cats: [], month: ym(new Date()), tab: 'dash', kind: 'revenue', items: [], moves: [], tpl: 'cafe', busy: false, fatal: null };
 
   /* ---------- 유틸 ---------- */
   var $ = function (id) { return document.getElementById(id); };
@@ -40,7 +40,7 @@
         if (e.target === ov) return close(null);
         var b = e.target.closest('[data-m]'); if (!b) return;
         if (b.getAttribute('data-m') === 'cancel') return close(null);
-        var vals = {}; ov.querySelectorAll('[data-f]').forEach(function (f) { vals[f.getAttribute('data-f')] = f.type === 'checkbox' ? f.checked : f.value; });
+        var vals = { _m: b.getAttribute('data-m') }; ov.querySelectorAll('[data-f]').forEach(function (f) { vals[f.getAttribute('data-f')] = f.type === 'checkbox' ? f.checked : f.value; });
         if (b.getAttribute('data-m') === 'ok' && ov.__validate && !ov.__validate(vals)) return;
         close(vals);
       });
@@ -83,6 +83,24 @@
       .then(function (r) { if (r.error) throw r.error; return r.data || []; });
   }
 
+  function loadInv() {
+    if (!S.pid) { S.items = []; S.moves = []; return Promise.resolve(); }
+    return S.sb.from('biz_items').select('*').eq('profile_id', S.pid).order('created_at').then(function (r) {
+      if (r.error) throw r.error; S.items = r.data || [];
+      if (!S.items.length) { S.moves = []; return; }
+      var all = [];
+      var page = function (from) {
+        return S.sb.from('biz_stock_moves').select('*').eq('profile_id', S.pid).order('move_date').order('created_at').range(from, from + 999).then(function (r2) {
+          if (r2.error) throw r2.error; all = all.concat(r2.data || []);
+          if ((r2.data || []).length === 1000 && all.length < 20000) return page(from + 1000);
+        });
+      };
+      return page(0).then(function () { S.moves = all; });
+    });
+  }
+  function invCalc() { return window.BIZ_INV.calc(S.items, S.moves, today(), S.month); }
+  function qf(n) { return (Math.round(n * 1000) / 1000).toLocaleString('ko-KR'); }
+
   /* ---------- 손익 계산 (저장된 기록에서만 계산) ---------- */
   function pnl(rows, month) {
     var t = { R: 0, C: 0, F: 0, V: 0, by: {} };
@@ -104,7 +122,7 @@
   function head() {
     var opts = S.profiles.map(function (p) { return '<option value="' + p.id + '"' + (p.id === S.pid ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('');
     return '<div class="head"><div class="grow"><select class="sel" id="psel" aria-label="사업장 선택">' + opts + '</select></div><button class="btn" data-act="newp">+ 사업장</button></div>' +
-      '<div class="tabs" role="tablist">' + [['dash', '대시보드'], ['entry', '입력'], ['cats', '항목'], ['set', '설정']].map(function (t) { return '<button role="tab" aria-selected="' + (S.tab === t[0]) + '" data-act="tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
+      '<div class="tabs" role="tablist">' + [['dash', '대시보드'], ['entry', '입력'], ['inv', '재고'], ['cats', '항목'], ['set', '설정']].map(function (t) { return '<button role="tab" aria-selected="' + (S.tab === t[0]) + '" data-act="tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
   }
   function monthBar() {
     var cur = ym(new Date());
@@ -124,7 +142,8 @@
 
   function viewDash() {
     draw(head() + monthBar() + '<div class="skel">불러오는 중…</div>');
-    loadSummary().then(function (rows) {
+    Promise.all([loadSummary(), loadInv()]).then(function (rs) {
+      var rows = rs[0];
       var t = pnl(rows, S.month), pv = pnl(rows, addM(S.month, -1));
       var has = rows.some(function (x) { return x.month.slice(0, 7) === S.month; });
       var kpi = function (l, v, s, cls, hi) { return '<div class="kpi' + (hi ? ' hi' : '') + '"><div class="l">' + l + '</div><div class="v num ' + (cls || '') + '">' + v + '</div><div class="s">' + (s || '&nbsp;') + '</div></div>'; };
@@ -143,6 +162,13 @@
       else if (t.bep === 0) bepHtml = '<p class="sub">고정비가 없어 첫 매출부터 이익이 납니다.</p>';
       else { var pr = Math.min(100, t.R / t.bep * 100); bepHtml = '<div class="bep" role="img" aria-label="손익분기 달성률 ' + Math.round(pr) + '%"><i class="' + (t.R >= t.bep ? '' : 'lo') + '" style="width:' + pr + '%"></i></div><div class="row" style="justify-content:space-between"><span class="num"><b>' + won(t.bep) + '</b> 필요</span><span class="num muted">달성 ' + Math.round(t.R / t.bep * 100) + '%</span></div><p class="sub" style="margin-top:6px">' + (t.R >= t.bep ? '손익분기점을 ' + won(t.R - t.bep) + ' 넘었습니다.' : '손익분기점까지 ' + won(t.bep - t.R) + ' 남았습니다.') + '</p>'; }
       html += '<div class="card"><h2>손익분기점</h2><p class="sub">고정 운영비를 회수하는 데 필요한 월 매출 = 고정비 ÷ (1 − (원가 + 변동비) ÷ 매출)</p>' + bepHtml + '</div>';
+      // 재고 요약 (품목이 있을 때)
+      if (S.items.length) {
+        var iv = invCalc();
+        html += '<div class="card"><h2>재고</h2><p class="sub">' + mLabel(S.month) + ' · 입출고 기록으로 계산</p><div class="kpis" style="margin-bottom:8px"><div class="kpi"><div class="l">현재 재고금액</div><div class="v num">' + won(iv.value) + '</div><div class="s">&nbsp;</div></div><div class="kpi"><div class="l">재고 회전율(월)</div><div class="v num">' + (iv.turnover ? iv.turnover.toFixed(2) + '회' : '-') + '</div><div class="s">' + (iv.dio ? '재고일수 ' + Math.round(iv.dio) + '일' : '사용 기록 필요') + '</div></div></div>' +
+          (iv.expired + iv.soon + iv.low ? '<p class="sub neg" style="margin-bottom:10px">확인 필요: ' + [iv.expired ? '유통기한 경과 ' + iv.expired + '건' : '', iv.soon ? '임박 ' + iv.soon + '건' : '', iv.low ? '재고 부족 ' + iv.low + '품목' : ''].filter(Boolean).join(' · ') + '</p>' : '') +
+          '<button class="btn" data-act="tab" data-v="inv">재고 보기</button></div>';
+      }
       // 추이
       html += '<div class="card"><h2>최근 6개월 추이</h2><p class="sub">매출과 영업이익 (단위: 원, 만·억 표기)</p>' + trendSvg(rows) + '<div class="legend"><span><i style="background:var(--gold)"></i>매출</span><span><i style="background:var(--ok)"></i>영업이익</span><span><i style="background:var(--err)"></i>영업손실</span></div></div>';
       // 손익 계산서
@@ -207,6 +233,44 @@
     }).catch(fail);
   }
 
+  var MOVE_KO = { in: '입고', use: '사용', waste: '폐기', adjust: '조정' };
+  function dLabel(d) { return d < 0 ? Math.abs(d) + '일 경과' : d === 0 ? '오늘 만료' : 'D-' + d; }
+  function viewInv() {
+    draw(head() + monthBar() + '<div class="skel">불러오는 중…</div>');
+    loadInv().then(function () {
+      var iv = invCalc(), tp = curP(), sug = (window.BIZ_TEMPLATE_ITEMS || {})[tp && tp.template_key];
+      var html = head() + monthBar();
+      html += '<div class="kpis"><div class="kpi"><div class="l">현재 재고금액</div><div class="v num">' + won(iv.value) + '</div><div class="s">평균단가 기준</div></div>' +
+        '<div class="kpi"><div class="l">월 사용원가</div><div class="v num">' + won(iv.usage) + '</div><div class="s">폐기 ' + won(iv.waste) + '</div></div>' +
+        '<div class="kpi hi"><div class="l">재고 회전율 (월)</div><div class="v num">' + (iv.turnover ? iv.turnover.toFixed(2) + '회' : '-') + '</div><div class="s">사용원가 ÷ 평균재고</div></div>' +
+        '<div class="kpi hi"><div class="l">재고일수</div><div class="v num">' + (iv.dio ? Math.round(iv.dio) + '일' : '-') + '</div><div class="s">짧을수록 빨리 소진</div></div></div>';
+      if (iv.alerts.length) html += '<div class="card"><h2>확인이 필요해요</h2><ul class="ins" style="margin-top:8px">' + iv.alerts.map(function (a) {
+        return '<li>' + (a.t === 'low' ? esc(a.name) + ' 재고 부족 — 현재 ' + qf(a.qty) + esc(a.unit) + ' (안전재고 ' + qf(a.min) + esc(a.unit) + ')' : esc(a.name) + ' ' + qf(a.qty) + esc(a.unit) + ' 유통기한 ' + (a.t === 'exp' ? '<b class="neg">' + dLabel(a.days) + '</b>' : '<b>' + dLabel(a.days) + '</b>')) + '</li>'; }).join('') + '</ul></div>';
+      if (!S.items.length) {
+        html += '<div class="card"><h2>재고 품목을 등록해 보세요</h2><p class="sub">재료·상품의 입고와 사용을 기록하면 재고 금액, 회전율, 유통기한 임박 알림이 자동으로 계산됩니다.</p>' +
+          (sug ? '<button class="btn pri" data-act="sugg">' + esc(window.BIZ_TEMPLATES[tp.template_key].name) + ' 추천 품목 ' + sug.length + '개 추가</button>' : '') + '</div>';
+      } else {
+        html += '<div class="card"><h2>품목</h2><p class="sub">' + S.items.filter(function (i) { return !i.archived; }).length + '개 · 입고·사용을 바로 기록하세요</p><div class="list">' + iv.items.map(function (r) {
+          var it = r.item, flag = r.expired.length ? '<span class="pill" style="color:var(--err);border-color:var(--err)">유통기한 경과</span>' : r.soon.length ? '<span class="pill" style="color:var(--gold);border-color:var(--gold)">임박</span>' : r.low ? '<span class="pill" style="color:var(--gold);border-color:var(--gold)">부족</span>' : '';
+          return '<div class="li" style="' + (it.archived ? 'opacity:.55' : '') + '"><div>' + flag + '<b>' + esc(it.name) + '</b>' + (it.archived ? ' <span class="muted">(보관)</span>' : '') + '</div><div class="a num">' + qf(r.qty) + ' ' + esc(it.unit) + '</div>' +
+            '<div class="d">평균 ' + won(r.avg) + '/' + esc(it.unit) + ' · 금액 ' + won(r.value) + (r.next ? ' · 가장 빠른 유통기한 ' + r.next.exp.slice(5).replace('-', '/') + ' (' + dLabel(r.next.days) + ')' : '') + '</div>' +
+            '<div class="acts"><button class="btn sm" data-act="mv" data-k="in" data-id="' + it.id + '">입고</button><button class="btn sm" data-act="mv" data-k="use" data-id="' + it.id + '">사용</button><button class="btn sm" data-act="more" data-id="' + it.id + '">더보기</button></div></div>';
+        }).join('') + '</div></div>';
+      }
+      html += '<div class="card"><h2>품목 추가</h2><div class="fld"><label for="ni-name">품목 이름</label><input class="in" id="ni-name" maxlength="40" placeholder="예: 우유"></div>' +
+        '<div class="grid2"><div class="fld"><label for="ni-unit">단위</label><input class="in" id="ni-unit" maxlength="10" list="units" placeholder="개" value="개"><datalist id="units"><option>개<option>kg<option>g<option>L<option>ml<option>병<option>팩<option>박스<option>통</datalist></div>' +
+        '<div class="fld"><label for="ni-min">안전재고 (선택)</label><input class="in num" id="ni-min" inputmode="decimal" placeholder="이 이하면 알림"></div></div>' +
+        '<div class="fld"><label for="ni-shelf">기본 유통기한 일수 (선택)</label><input class="in num" id="ni-shelf" inputmode="numeric" placeholder="입고 시 만료일 자동 입력 · 예: 7"></div><button class="btn pri" data-act="additem">품목 추가</button></div>';
+      var ms = S.moves.filter(function (m) { return m.move_date >= mFirst(S.month) && m.move_date < mFirst(addM(S.month, 1)); }).slice().reverse().slice(0, 40);
+      if (S.items.length) html += '<div class="card"><h2>' + mLabel(S.month) + ' 입출고 내역</h2><p class="sub">최근 ' + ms.length + '건</p><div class="list">' + (ms.length ? ms.map(function (m) {
+        var it = S.items.filter(function (i) { return i.id === m.item_id; })[0] || { name: '(삭제된 품목)', unit: '' };
+        return '<div class="li"><div><span class="pill ' + (m.kind === 'in' ? 'rev' : m.kind === 'use' ? '' : 'cogs') + '">' + MOVE_KO[m.kind] + '</span>' + esc(it.name) + '</div><div class="a num">' + (m.kind === 'adjust' && m.qty > 0 ? '+' : '') + qf(m.qty) + ' ' + esc(it.unit) + '</div><div class="d">' + m.move_date.slice(5).replace('-', '/') + (m.unit_cost != null ? ' · 단가 ' + won(m.unit_cost) : '') + (m.expiry_date ? ' · 유통기한 ' + m.expiry_date.slice(5).replace('-', '/') : '') + (m.memo ? ' · ' + esc(m.memo) : '') + '</div><div class="acts"><button class="btn sm dng" data-act="delmv" data-id="' + m.id + '">삭제</button></div></div>';
+      }).join('') : '<div class="empty">이 달 입출고 기록이 없습니다.</div>') + '</div></div>';
+      html += '<p class="note">재고금액은 이동평균 단가로, 사용·폐기 원가는 그 시점 평균단가로 계산하며 유통기한은 빠른 입고분부터 소진된 것으로(선입선출) 봅니다. 참고용 계산이며 실제 재고와 다를 수 있으니 주기적으로 「실사 조정」으로 맞춰 주세요. 사용원가는 「입력」 탭의 원가 기록과 별도입니다.</p>';
+      draw(html);
+    }).catch(fail);
+  }
+
   function viewCats() {
     var sec = function (kind) {
       var cs = S.cats.filter(function (c) { return c.kind === kind; });
@@ -235,6 +299,7 @@
     if (!S.profiles.length) return viewOnboard(true);
     if (S.tab === 'dash') return viewDash();
     if (S.tab === 'entry') return viewEntry();
+    if (S.tab === 'inv') return viewInv();
     if (S.tab === 'cats') return viewCats();
     return viewSet();
   }
@@ -246,6 +311,38 @@
   /* ---------- 동작 ---------- */
   function guard(fn) { if (S.busy) return; S.busy = true; Promise.resolve().then(fn).catch(function (e) { toast(errMsg(e), true); }).then(function () { S.busy = false; }); }
   function refreshCatsThen(fn) { return loadCats().then(fn); }
+
+  function plusDays(d, n) { var p = d.split('-'), x = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + n)); return x.getUTCFullYear() + '-' + pad(x.getUTCMonth() + 1) + '-' + pad(x.getUTCDate()); }
+  function openMove(id, kind) {
+    var it = S.items.filter(function (i) { return i.id === id; })[0]; if (!it) return;
+    var cur = invCalc().items.filter(function (r) { return r.item.id === id; })[0], d0 = today(), isIn = kind === 'in', isAdj = kind === 'adjust';
+    var html = '<h2>' + esc(it.name) + ' ' + MOVE_KO[kind] + '</h2><p>현재 재고 ' + qf(cur.qty) + ' ' + esc(it.unit) + '</p>' +
+      '<div class="fld"><label>날짜</label><input class="in" type="date" data-f="date" value="' + d0 + '"></div>' +
+      '<div class="fld"><label>' + (isAdj ? '실제 재고 수량 (' + esc(it.unit) + ')' : '수량 (' + esc(it.unit) + ')') + '</label><input class="in num" data-f="qty" inputmode="decimal" placeholder="0"></div>' +
+      (isIn ? '<div class="fld"><label>단가 (원/' + esc(it.unit) + ')</label><input class="in num" data-f="cost" data-fmt="1" inputmode="numeric" placeholder="0"></div><div class="fld"><label>유통기한 (선택)</label><input class="in" type="date" data-f="exp" value="' + (it.shelf_days ? plusDays(d0, it.shelf_days) : '') + '"></div>' : '') +
+      '<div class="fld"><label>메모 (선택)</label><input class="in" data-f="memo" maxlength="200"></div><div class="row"><button class="btn" data-m="cancel">취소</button><button class="btn pri" data-m="ok">저장</button></div>';
+    sheet(html, function (v) {
+      var q = parseFloat(String(v.qty).replace(/,/g, ''));
+      if (!v.date) { toast('날짜를 선택해 주세요', true); return false; }
+      if (!(q >= 0) || (!isAdj && !(q > 0)) || q >= 1e12) { toast('수량을 확인해 주세요', true); return false; }
+      if (!isIn && !isAdj && q > cur.qty + 1e-9) { toast('현재 재고(' + qf(cur.qty) + ')보다 많이 입력할 수 없습니다', true); return false; }
+      if (isAdj && Math.abs(q - cur.qty) < 1e-9) { toast('현재 재고와 같습니다', true); return false; }
+      return true;
+    }).then(function (v) {
+      if (!v) return; var q = parseFloat(String(v.qty).replace(/,/g, ''));
+      var row = { user_id: S.uid, profile_id: S.pid, item_id: id, move_date: v.date, kind: kind, qty: isAdj ? Math.round((q - cur.qty) * 1000) / 1000 : q, memo: (v.memo || '').trim() || null };
+      if (isIn) { var c = String(v.cost || '').replace(/[^0-9]/g, ''); row.unit_cost = c ? +c : null; row.expiry_date = v.exp || null; }
+      guard(function () { return S.sb.from('biz_stock_moves').insert(row).then(function (r) { if (r.error) throw r.error; toast(MOVE_KO[kind] + ' 기록을 저장했습니다'); viewInv(); }); });
+    });
+  }
+  function editItem(it) {
+    sheet('<h2>품목 수정</h2><div class="fld"><label>이름</label><input class="in" data-f="name" maxlength="40" value="' + esc(it.name) + '"></div><div class="grid2"><div class="fld"><label>단위</label><input class="in" data-f="unit" maxlength="10" value="' + esc(it.unit) + '"></div><div class="fld"><label>안전재고</label><input class="in num" data-f="min" inputmode="decimal" value="' + (it.min_qty != null ? it.min_qty : '') + '"></div></div><div class="fld"><label>기본 유통기한 일수</label><input class="in num" data-f="shelf" inputmode="numeric" value="' + (it.shelf_days || '') + '"></div><div class="row"><button class="btn" data-m="cancel">취소</button><button class="btn pri" data-m="ok">저장</button></div>',
+      function (v) { if (!(v.name || '').trim()) { toast('이름을 입력해 주세요', true); return false; } var sh = String(v.shelf || '').replace(/[^0-9]/g, ''); if (sh && (+sh < 1 || +sh > 3650)) { toast('유통기한 일수는 1~3650일로 입력해 주세요', true); return false; } return true; }
+    ).then(function (v) {
+      if (!v) return; var mn = String(v.min || '').replace(/[^0-9.]/g, ''), sh = String(v.shelf || '').replace(/[^0-9]/g, '');
+      guard(function () { return S.sb.from('biz_items').update({ name: v.name.trim(), unit: (v.unit || '').trim() || '개', min_qty: mn ? +mn : null, shelf_days: sh ? +sh : null }).eq('id', it.id).then(function (r) { if (r.error) throw r.error; toast('수정했습니다'); viewInv(); }); });
+    });
+  }
 
   var ACT = {
     retry: function () { init(); },
@@ -322,6 +419,36 @@
         confirmDelete('항목 「' + c.name + '」').then(function (ok) { if (!ok) return; guard(function () { return S.sb.from('biz_categories').delete().eq('id', c.id).then(function (r2) { if (r2.error) throw r2.error; return refreshCatsThen(function () { toast('삭제했습니다'); viewCats(); }); }); }); });
       });
     },
+    sugg: function () {
+      var tp = curP(), sg = (window.BIZ_TEMPLATE_ITEMS || {})[tp.template_key]; if (!sg) return;
+      guard(function () { return S.sb.from('biz_items').insert(sg.map(function (x) { return { user_id: S.uid, profile_id: S.pid, name: x[0], unit: x[1], min_qty: x[2], shelf_days: x[3] }; })).then(function (r) { if (r.error) throw r.error; toast('추천 품목을 추가했습니다'); viewInv(); }); });
+    },
+    additem: function () {
+      var name = ($('ni-name').value || '').trim(), unit = ($('ni-unit').value || '').trim() || '개', mn = ($('ni-min').value || '').replace(/[^0-9.]/g, ''), sh = ($('ni-shelf').value || '').replace(/[^0-9]/g, '');
+      if (!name) return toast('품목 이름을 입력해 주세요', true);
+      if (S.items.some(function (i) { return i.name === name && !i.archived; })) return toast('같은 이름의 품목이 이미 있습니다', true);
+      if (sh && (+sh < 1 || +sh > 3650)) return toast('유통기한 일수는 1~3650일로 입력해 주세요', true);
+      guard(function () { return S.sb.from('biz_items').insert({ user_id: S.uid, profile_id: S.pid, name: name, unit: unit, min_qty: mn ? +mn : null, shelf_days: sh ? +sh : null }).then(function (r) { if (r.error) throw r.error; toast('품목을 추가했습니다'); viewInv(); }); });
+    },
+    mv: function (b) { openMove(b.dataset.id, b.dataset.k); },
+    more: function (b) {
+      var it = S.items.filter(function (i) { return i.id === b.dataset.id; })[0]; if (!it) return;
+      sheet('<h2>' + esc(it.name) + '</h2><p>필요한 작업을 선택하세요.</p><div class="row" style="justify-content:stretch"><button class="btn" style="flex:1" data-m="waste">폐기 기록</button><button class="btn" style="flex:1" data-m="adjust">실사 조정</button></div><div class="row" style="justify-content:stretch;margin-top:8px"><button class="btn" style="flex:1" data-m="edit">이름·설정 수정</button><button class="btn" style="flex:1" data-m="arch">' + (it.archived ? '보관 해제' : '보관') + '</button></div><div class="row" style="margin-top:8px"><button class="btn dng" data-m="del">품목 삭제</button><button class="btn" data-m="cancel">닫기</button></div>').then(function (v) {
+        if (!v) return;
+        if (v._m === 'waste' || v._m === 'adjust') return openMove(it.id, v._m);
+        if (v._m === 'edit') return editItem(it);
+        if (v._m === 'arch') return guard(function () { return S.sb.from('biz_items').update({ archived: !it.archived }).eq('id', it.id).then(function (r) { if (r.error) throw r.error; toast(it.archived ? '보관을 해제했습니다' : '보관했습니다'); viewInv(); }); });
+        if (v._m === 'del') {
+          var n = S.moves.filter(function (m) { return m.item_id === it.id; }).length;
+          return confirmDelete('품목 「' + it.name + '」', n ? '이 품목의 입출고 기록 ' + n + '건도 함께 삭제됩니다.' : '').then(function (ok) { if (!ok) return; guard(function () { return S.sb.from('biz_items').delete().eq('id', it.id).then(function (r) { if (r.error) throw r.error; toast('삭제했습니다'); viewInv(); }); }); });
+        }
+      });
+    },
+    delmv: function (b) {
+      var m = S.moves.filter(function (x) { return x.id === b.dataset.id; })[0]; if (!m) return;
+      confirmDelete('이 입출고 기록', MOVE_KO[m.kind] + ' ' + qf(m.qty) + ' · ' + m.move_date).then(function (ok) { if (!ok) return; guard(function () { return S.sb.from('biz_stock_moves').delete().eq('id', m.id).then(function (r) { if (r.error) throw r.error; toast('삭제했습니다'); viewInv(); }); }); });
+    },
+
     rename: function () { var n = ($('sn').value || '').trim(); if (!n) return toast('이름을 입력해 주세요', true); guard(function () { return S.sb.from('biz_profiles').update({ name: n, updated_at: new Date().toISOString() }).eq('id', S.pid).then(function (r) { if (r.error) throw r.error; return loadProfiles().then(function () { toast('저장했습니다'); viewSet(); }); }); }); },
     delp: function () {
       var p = curP(); confirmDelete('사업장 「' + p.name + '」', '이 사업장의 항목과 모든 기록이 함께 삭제됩니다.').then(function (ok) {
@@ -334,7 +461,7 @@
         if (r.error) throw r.error;
         var blob = new Blob([JSON.stringify(r.data, null, 2)], { type: 'application/json' }), a = document.createElement('a'), d = new Date();
         a.href = URL.createObjectURL(blob); a.download = 'datasmith-business-' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '-' + pad(d.getHours()) + pad(d.getMinutes()) + '.json'; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
-        $('bmsg').style.color = 'var(--ok)'; $('bmsg').textContent = '백업 파일을 내려받았습니다. (사업장 ' + r.data.profiles.length + '개 · 항목 ' + r.data.categories.length + '개 · 기록 ' + r.data.entries.length + '건)';
+        $('bmsg').style.color = 'var(--ok)'; $('bmsg').textContent = '백업 파일을 내려받았습니다. (사업장 ' + r.data.profiles.length + '개 · 항목 ' + r.data.categories.length + '개 · 기록 ' + r.data.entries.length + '건 · 재고 품목 ' + (r.data.items || []).length + '개)';
       }); });
     }
   };
@@ -347,8 +474,8 @@
       var o; try { o = JSON.parse(txt); } catch (e) { return say('백업 파일 형식이 올바르지 않습니다.'); }
       if (o && o.app === 'livera-integrated' && o.business) o = o.business;
       if (!o || o.app !== 'datasmith-business') return say('DATASMITH Business 백업 파일이 아닙니다.');
-      var n = [o.profiles, o.categories, o.entries].map(function (a) { return Array.isArray(a) ? a.length : 0; });
-      var info = '백업 내용 — 사업장 ' + n[0] + '개 · 항목 ' + n[1] + '개 · 기록 ' + n[2] + '건';
+      var n = [o.profiles, o.categories, o.entries, o.items, o.stock_moves].map(function (a) { return Array.isArray(a) ? a.length : 0; });
+      var info = '백업 내용 — 사업장 ' + n[0] + '개 · 항목 ' + n[1] + '개 · 기록 ' + n[2] + '건' + (o.items ? ' · 재고 품목 ' + n[3] + '개 · 입출고 ' + n[4] + '건' : '');
       confirmDlg('백업으로 복원', info + '<br>현재 Business 데이터가 이 백업 시점의 내용으로 <b>교체</b>됩니다. 계속하시겠습니까?', '복원', true).then(function (ok) {
         if (!ok) return say(info, true);
         say('복원하는 중입니다…', true);

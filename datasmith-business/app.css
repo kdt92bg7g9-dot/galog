@@ -17,8 +17,8 @@ h2{font-size:15px;font-weight:700;line-height:1.5}
 .head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .head .grow{flex:1;min-width:0}
 .sel{height:44px;padding:0 36px 0 14px;background:var(--surf) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%239A9994' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 14px center;border:1px solid var(--hair2);border-radius:var(--r);appearance:none;-webkit-appearance:none;max-width:100%;width:100%}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;background:var(--surf);border:1px solid var(--hair);border-radius:14px;margin-bottom:14px}
-.tabs button{min-height:42px;border:0;background:none;border-radius:10px;color:var(--mid);font-size:13.5px;cursor:pointer}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:4px;background:var(--surf);border:1px solid var(--hair);border-radius:14px;margin-bottom:14px}
+.tabs button{min-height:42px;padding:0 2px;border:0;background:none;border-radius:10px;color:var(--mid);font-size:13px;cursor:pointer;white-space:nowrap}
 .tabs button[aria-selected=true]{background:var(--gold);color:var(--goldink);font-weight:700}
 .month{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
 .month .m{font-size:15px;font-weight:700}

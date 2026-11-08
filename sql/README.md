@@ -44,3 +44,9 @@ psql로 실행할 때는 이 파일들을 쓰지 말고 000-master-all-in-one.sq
 |---|---|---|---|
 | 1011-business-core.sql | Business 화면 사용 시 필요 (1010 다음) | biz_profiles·biz_categories·biz_entries 3개 테이블(RLS), biz_monthly_summary·biz_export·biz_import | 1011-business-core-rollback.sql (Business 데이터 삭제됨 — 먼저 백업) |
 | 1012-service-labels-final.sql | 선택 | 이용 권한 알림 문구 서비스명(Asset/Pet/CV/Business) | 1012-service-labels-final-rollback.sql |
+
+## 1013 (DATASMITH Business 3단계 — 재고)
+
+| 파일 | 필요 여부 | 내용 | 롤백 |
+|---|---|---|---|
+| 1013-business-inventory.sql | 재고 탭 사용 시 필요 (1011 다음) | biz_items·biz_stock_moves 테이블(RLS), biz_export·biz_import 재고 포함으로 교체 | 1013-business-inventory-rollback.sql (재고 데이터 삭제됨 — 먼저 백업) |
