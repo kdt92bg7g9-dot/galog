@@ -1760,6 +1760,12 @@ async function refreshAdmin() {
     LANG = admin.profile.lang;
     try { localStorage.setItem("ra.lang", LANG); } catch (e) {}
   }
+  /* 기기 언어(영어 등)가 관리자 화면의 언어 설정으로 번지지 않도록: 저장된 선택이 없으면 관리자 기본 언어(없으면 한국어)로 고정.
+     (이전에는 영어 번역본이 생기는 순간 기기 언어 'en'이 적용 가능해져 언어가 영어로 바뀌었음) */
+  if (!hasLocal && admin.profile && LANG !== "ko" && LANG !== admin.profile.lang && !(admin.profile.base_lang === "en")) {
+    LANG = "ko";
+    try { localStorage.setItem("ra.lang", LANG); } catch (e) {}
+  }
   const items = i.data || [];
   admin.sections = (s.data || []).map((sec) => Object.assign({}, sec, { items: items.filter((x) => x.section_id === sec.id) }));
   admin.codes = c.data || [];
