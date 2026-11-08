@@ -1170,7 +1170,7 @@ function viewCommunity() {
         <div class="post-tags">
           ${p.snapshot ? `<span class="tag line">급여 ${p.snapshot.mealsPerDay}회/일</span><span class="tag line">간식 ${p.snapshot.treatPct}%</span><span class="tag line">노출 ${p.snapshot.exposureWeek}회/주</span>` : ''}
         </div>
-        <div class="post-foot"><span>♡ ${p.likes}</span><span class="a">답변 ${p.answers.length}</span>${p.answers.length ? `<span>제안 플랜 ${p.answers.filter(a => a.plan).length}</span>` : ''}${p.mine ? `<span class="post-own" data-act="post-edit" data-id="${p.id}">수정</span><span class="post-own del" data-act="post-del" data-id="${p.id}">삭제</span>` : ''}</div>
+        <div class="post-foot"><span><svg viewBox="0 0 24 24" aria-hidden="true" style="width:1.1em;height:1.1em;vertical-align:-.18em;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round"><path d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.8a4.3 4.3 0 0 1 7.5 2.7c0 5.4-7.5 10-7.5 10z"/></svg> ${p.likes}</span><span class="a">답변 ${p.answers.length}</span>${p.answers.length ? `<span>제안 플랜 ${p.answers.filter(a => a.plan).length}</span>` : ''}${p.mine ? `<span class="post-own" data-act="post-edit" data-id="${p.id}">수정</span><span class="post-own del" data-act="post-del" data-id="${p.id}">삭제</span>` : ''}</div>
       </div>`).join('') : `<div class="empty"><div class="ic">◌</div><p>이 조건의 스레드가 아직 없습니다.</p></div>`}
   </div>`;
 }
@@ -1298,7 +1298,7 @@ function openPostModal(id) {
         <textarea class="textarea" id="ansText" placeholder="답변 입력 · (예: 8주 단백질 고정 후 재도전)" style="margin-top:10px;min-height:78px;font-size:13px"></textarea>
         <div class="row" style="margin-top:10px;gap:8px">
           <button class="btn btn-primary btn-sm" data-act="submit-answer" data-id="${p.id}">답변 등록</button>
-          <button class="btn btn-line btn-sm" data-act="like-post" data-id="${p.id}">♡ ${p.likes}</button>${p.mine ? `<button class="btn btn-line btn-sm" data-act="post-edit" data-id="${p.id}">수정</button><button class="btn btn-line btn-sm" data-act="post-del" data-id="${p.id}" style="color:#B4483A;border-color:#E3BDB6">삭제</button>` : ''}
+          <button class="btn btn-line btn-sm" data-act="like-post" data-id="${p.id}"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:1.1em;height:1.1em;vertical-align:-.18em;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round"><path d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.8a4.3 4.3 0 0 1 7.5 2.7c0 5.4-7.5 10-7.5 10z"/></svg> ${p.likes}</button>${p.mine ? `<button class="btn btn-line btn-sm" data-act="post-edit" data-id="${p.id}">수정</button><button class="btn btn-line btn-sm" data-act="post-del" data-id="${p.id}" style="color:#B4483A;border-color:#E3BDB6">삭제</button>` : ''}
           <span class="tiny muted" style="margin-left:auto">의학적 조언이 아닌 경험 기반 제안입니다</span>
         </div>
       </div>

@@ -101,4 +101,7 @@ button,[data-act],.stp input{touch-action:manipulation;-webkit-tap-highlight-col
 .pg{margin-bottom:12px}.pgh{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
 .pgb{height:10px;border-radius:5px;background:var(--hair);overflow:hidden}.pgb i{display:block;height:100%;border-radius:5px}
 .tp{list-style:none;margin:0;padding:0}.tp li{display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed var(--hair);font-size:13.5px;line-height:1.65}
-.tp li:last-child{border-bottom:0}.tp li i{font-style:normal;flex:0 0 22px;text-align:center}
+.tp li:last-child{border-bottom:0}.tp li i{flex:0 0 8px;width:8px;height:8px;margin:.6em 4px 0 6px;border-radius:50%;background:var(--gold)}
+
+/* 인라인 아이콘 규칙(docs/ICON-RULES.md): 글자 크기(1em)·글자색·선 1.75 통일 */
+.ds-i{width:1.1em;height:1.1em;vertical-align:-.18em;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}.ds-i.on{fill:currentColor}

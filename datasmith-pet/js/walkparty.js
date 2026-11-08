@@ -439,7 +439,7 @@
     }
     else if (a === 'post-edit') editPostModal(id);
     else if (a === 'pe-save') editPostSave(id);
-    else if (a === 'post-del') { if (window.confirm('⚠ 이 글을 삭제할까요?\n첨부 사진도 함께 지워지며 복원할 수 없습니다.') && window.confirm('정말 삭제할까요?\n삭제한 글은 되돌릴 수 없습니다.')) act('walk_party_post_delete', { _post_id: Number(id) }, '', function () { openParty(st.cur, true); }); }
+    else if (a === 'post-del') { if (window.confirm('이 글을 삭제할까요?\n첨부 사진도 함께 지워지며 복원할 수 없습니다.') && window.confirm('정말 삭제할까요?\n삭제한 글은 되돌릴 수 없습니다.')) act('walk_party_post_delete', { _post_id: Number(id) }, '', function () { openParty(st.cur, true); }); }
   });
   document.addEventListener('click', function (e) { if (e.target.closest('[data-act="close-modal"]')) { stopPoll(); st.cur = null; } });
 

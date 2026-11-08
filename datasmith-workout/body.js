@@ -132,14 +132,14 @@
     if (bmi) gg += '<div class="gh">BMI <b class="num">' + fmt(bmi) + '</b></div>' + gauge(bmi, 15, 35, [[15, 18.5, ZC[0]], [18.5, 23, ZC[1]], [23, 25, ZC[2]], [25, 35, ZC[3]]], '정상 18.5~22.9');
     if (L && L.body_fat_pct != null && (p.sex === 'male' || p.sex === 'female')) { var rg = p.sex === 'male' ? [10, 20] : [18, 28]; gg += '<div class="gh" style="margin-top:14px">체지방률 <b class="num">' + fmt(L.body_fat_pct) + '%</b></div>' + gauge(+L.body_fat_pct, 5, 45, [[5, rg[0], ZC[0]], [rg[0], rg[1], ZC[1]], [rg[1], 45, ZC[3]]], '참고 범위 ' + rg[0] + '~' + rg[1] + '%'); }
     var pgs = prog('이번 주 운동 시간', min7, 150, '분', 'WHO 권장: 주 150~300분(중강도 기준)') + prog('이번 주 근력운동', Object.keys(g7).length, 2, '일', 'WHO 권장: 주 2일 이상');
-    function tips(arr, ic) { return '<ul class="tp">' + arr.map(function (t) { return '<li><i>' + ic + '</i><span>' + t + '</span></li>'; }).join('') + '</ul>'; }
+    function tips(arr) { return '<ul class="tp">' + arr.map(function (t) { return '<li><i></i><span>' + t + '</span></li>'; }).join('') + '</ul>'; }
     var st = a.st.filter(function (t) { return !/^BMI |^체지방률 /.test(t.replace(/<[^>]+>/g, '')); });
     return '<div class="card bd"><h2>내 몸 분석 <span class="chp" style="background:transparent;color:var(--mid);border-color:var(--hair2)">참고용</span></h2>'
       + (tiles ? '<div class="tg">' + tiles + '</div>' : '') + (gg ? '<div class="bsec"><h3 class="sec">내 지표 위치</h3>' + gg + '</div>' : '')
       + '<div class="bsec"><h3 class="sec">이번 주 활동</h3>' + pgs + '</div>'
       + (st.length ? '<div class="bsec"><h3 class="sec">참고 사항</h3>' + tips(st, '•') + '</div>' : '')
-      + '<div class="bsec"><h3 class="sec">운동 제안 (일반 기준)</h3>' + tips(a.ex, '💪') + '</div>'
-      + '<div class="bsec"><h3 class="sec">식단 제안 (일반 원칙)</h3>' + tips(a.di, '🥗') + '</div>'
+      + '<div class="bsec"><h3 class="sec">운동 제안 (일반 기준)</h3>' + tips(a.ex) + '</div>'
+      + '<div class="bsec"><h3 class="sec">식단 제안 (일반 원칙)</h3>' + tips(a.di) + '</div>'
       + '<div class="warn"><b>꼭 확인하세요</b><br>이 내용은 공개된 일반 기준(대한비만학회 BMI 분류, WHO 신체활동 지침 2020, 스포츠영양 학계의 단백질 권장 범위 등)으로 계산한 <b>참고용 정보</b>이며 진단·처방이 아닙니다. 건강 상태·질환·복용 약·임신 여부에 따라 맞지 않을 수 있어요. 목표 설정, 식단 변경, 운동 강도처럼 중요한 결정은 <b>의사·영양사·운동처방사 등 전문가와 상담</b>하세요. 기준은 바뀔 수 있으며 마지막 확인일은 ' + REF_DATE + '입니다.</div></div>';
   }
 

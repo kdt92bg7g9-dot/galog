@@ -171,7 +171,7 @@
     css();
     var n = document.createElement('div'); n.id = 'ds-nudge';
     n.setAttribute('role', 'dialog'); n.setAttribute('aria-label', '사용 안내');
-    n.innerHTML = '<b>오랜만에 오셨네요 👋</b><p>혹시 사용법이 어렵게 느껴지셨나요? 1분이면 끝나는 튜토리얼로 손쉽게 시작해 보세요.</p><div class="r"><button type="button" data-n="no">괜찮아요</button><button type="button" class="pri" data-n="go">튜토리얼 보기</button></div>';
+    n.innerHTML = '<b>오랜만에 오셨네요</b><p>혹시 사용법이 어렵게 느껴지셨나요? 1분이면 끝나는 튜토리얼로 손쉽게 시작해 보세요.</p><div class="r"><button type="button" data-n="no">괜찮아요</button><button type="button" class="pri" data-n="go">튜토리얼 보기</button></div>';
     document.body.appendChild(n);
     n.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('button[data-n]'); if (!b) return;

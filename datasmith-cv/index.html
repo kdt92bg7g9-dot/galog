@@ -4269,7 +4269,7 @@ async function handleAction(act, el) {
       if (confirmStep === 1 && typeof fn === "function") {
         /* 삭제류는 한 번 더 확인: 되돌릴 수 없음을 다시 알린다 */
         const a = pendingConfirmArgs || {};
-        return confirmModal("정말 삭제할까요?", "⚠ ‘" + (a.title || "") + "’ 에 대한 마지막 확인입니다. 삭제하면 복원할 수 없습니다. 정말 진행할까요?", "예, 삭제합니다", fn, true, true);
+        return confirmModal("정말 삭제할까요?", "‘" + (a.title || "") + "’ 에 대한 마지막 확인입니다. 삭제하면 복원할 수 없습니다. 정말 진행할까요?", "예, 삭제합니다", fn, true, true);
       }
       pendingConfirm = null;
       if (typeof fn === "function") await fn();

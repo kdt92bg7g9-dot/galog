@@ -1250,7 +1250,7 @@ function viewCommunity() {
         <div class="post-tags">
           ${p.snapshot ? `<span class="tag line">급여 ${p.snapshot.mealsPerDay}회/일</span><span class="tag line">간식 ${p.snapshot.treatPct}%</span><span class="tag line">노출 ${p.snapshot.exposureWeek}회/주</span>` : ''}
         </div>
-        <div class="post-foot"><span>♡ ${p.likes}</span><span class="a">답변 ${p.answers.length}</span>${p.answers.length ? `<span>제안 플랜 ${p.answers.filter(a => a.plan).length}</span>` : ''}${p.mine ? `<span class="post-own" data-act="post-edit" data-id="${p.id}">수정</span><span class="post-own del" data-act="post-del" data-id="${p.id}">삭제</span>` : ''}</div>
+        <div class="post-foot"><span><svg viewBox="0 0 24 24" aria-hidden="true" style="width:1.1em;height:1.1em;vertical-align:-.18em;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round"><path d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.8a4.3 4.3 0 0 1 7.5 2.7c0 5.4-7.5 10-7.5 10z"/></svg> ${p.likes}</span><span class="a">답변 ${p.answers.length}</span>${p.answers.length ? `<span>제안 플랜 ${p.answers.filter(a => a.plan).length}</span>` : ''}${p.mine ? `<span class="post-own" data-act="post-edit" data-id="${p.id}">수정</span><span class="post-own del" data-act="post-del" data-id="${p.id}">삭제</span>` : ''}</div>
       </div>`).join('') : `<div class="empty"><div class="ic">◌</div><p>이 조건의 스레드가 아직 없습니다.</p></div>`}
   </div>`;
 }
@@ -1378,7 +1378,7 @@ function openPostModal(id) {
         <textarea class="textarea" id="ansText" placeholder="답변 입력 · (예: 8주 단백질 고정 후 재도전)" style="margin-top:10px;min-height:78px;font-size:13px"></textarea>
         <div class="row" style="margin-top:10px;gap:8px">
           <button class="btn btn-primary btn-sm" data-act="submit-answer" data-id="${p.id}">답변 등록</button>
-          <button class="btn btn-line btn-sm" data-act="like-post" data-id="${p.id}">♡ ${p.likes}</button>${p.mine ? `<button class="btn btn-line btn-sm" data-act="post-edit" data-id="${p.id}">수정</button><button class="btn btn-line btn-sm" data-act="post-del" data-id="${p.id}" style="color:#B4483A;border-color:#E3BDB6">삭제</button>` : ''}
+          <button class="btn btn-line btn-sm" data-act="like-post" data-id="${p.id}"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:1.1em;height:1.1em;vertical-align:-.18em;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round"><path d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.8a4.3 4.3 0 0 1 7.5 2.7c0 5.4-7.5 10-7.5 10z"/></svg> ${p.likes}</button>${p.mine ? `<button class="btn btn-line btn-sm" data-act="post-edit" data-id="${p.id}">수정</button><button class="btn btn-line btn-sm" data-act="post-del" data-id="${p.id}" style="color:#B4483A;border-color:#E3BDB6">삭제</button>` : ''}
           <span class="tiny muted" style="margin-left:auto">의학적 조언이 아닌 경험 기반 제안입니다</span>
         </div>
       </div>
@@ -2519,7 +2519,7 @@ document.addEventListener('click', (e) => {
     case 'pet-del': {
       if (S.pets.length < 2) { toast('프로필이 하나면 삭제할 수 없습니다'); break; }
       const cur = S.activePetId, nm = S.pet.name || '';
-      if (!window.confirm('⚠ ‘' + nm + '’ 프로필을 삭제할까요?\n\n이 아이의 모든 기록(급여·산책·건강·체중 등)이 함께 삭제되며, 삭제하면 복원할 수 없습니다.')) break;
+      if (!window.confirm('‘' + nm + '’ 프로필을 삭제할까요?\n\n이 아이의 모든 기록(급여·산책·건강·체중 등)이 함께 삭제되며, 삭제하면 복원할 수 없습니다.')) break;
       if (!window.confirm('정말 삭제할까요?\n\n‘' + nm + '’의 프로필과 모든 기록이 영구 삭제됩니다. 이 작업은 되돌릴 수 없습니다.')) break;
       capturePet();
       S.tomb = S.tomb || {};
@@ -4411,7 +4411,7 @@ document.addEventListener('click', (e) => {
       const w = (S.walks || []).find(x => x.id === v);
       if (!w) break;
       const d = new Date(w.start);
-      if (!window.confirm('⚠ ' + fmtDate(d) + ' ' + hhmm(d) + ' 산책 기록을 삭제할까요?\n메모와 저장된 경로도 함께 지워지며 복원할 수 없습니다.')) break;
+      if (!window.confirm('' + fmtDate(d) + ' ' + hhmm(d) + ' 산책 기록을 삭제할까요?\n메모와 저장된 경로도 함께 지워지며 복원할 수 없습니다.')) break;
       if (!window.confirm('정말 삭제할까요?\n이 산책 기록은 영구 삭제되며 되돌릴 수 없습니다.')) break;
       if (window.WalkGps) window.WalkGps.dropRoute(v);
       S.walks = (S.walks || []).filter(x => x.id !== v);
@@ -4497,7 +4497,7 @@ document.addEventListener('click', (e) => {
     }
     case 'walk-cancel': {
       if (!S.walkActive) break;
-      if (!window.confirm('⚠ 진행 중인 산책을 취소할까요?\n지금까지의 시간·거리·경로는 저장되지 않고, 복원할 수 없습니다.')) break;
+      if (!window.confirm('진행 중인 산책을 취소할까요?\n지금까지의 시간·거리·경로는 저장되지 않고, 복원할 수 없습니다.')) break;
       if (!window.confirm('정말 취소할까요?\n이 산책은 기록으로 남지 않습니다.')) break;
       if (window.WalkGps) window.WalkGps.finish();   /* 위치 추적 중지 + 임시 경로 폐기 */
       S.walkActive = null; save(); render(); toast('산책을 취소했습니다. 기록은 저장되지 않았습니다');

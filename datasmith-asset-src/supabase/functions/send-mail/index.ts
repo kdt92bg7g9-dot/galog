@@ -54,6 +54,36 @@ const html = (title: string, body: string, brand = 'DATASMITH CV') =>
   '<p style="margin:0;font-size:11px;color:#8A94A6;">이 메일은 ' + brand + ' 서비스에서 자동 발송되었습니다.</p>' +
   '</div></div>';
 
+// ── 컨설팅 문의 접수 전용 양식 (CV 요청 양식과 별도) ──
+// deno-lint-ignore no-explicit-any
+function consultMail(p: any, item: string) {
+  const when = new Date().toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', hour12: false });
+  const svcs = String(p.services || '').split(',').map((x) => x.trim()).filter(Boolean);
+  const chips = svcs.map((x) => '<span style="display:inline-block;margin:0 6px 6px 0;padding:5px 12px;border:1px solid #D9C48F;border-radius:999px;background:#FBF6E8;color:#6B4E0E;font-size:12px;font-weight:600;">' + esc(x.replace('DATASMITH ', '')) + '</span>').join('');
+  const row = (k: string, v: string) => '<tr><td style="padding:12px 0;border-bottom:1px solid #EEE9DC;width:104px;vertical-align:top;font-size:12px;color:#8A8576;letter-spacing:.04em;">' + k + '</td><td style="padding:12px 0;border-bottom:1px solid #EEE9DC;font-size:14px;color:#1A1A1D;line-height:1.6;">' + v + '</td></tr>';
+  const mail = esc(p.requester_email || '');
+  const body =
+    '<div style="margin:0;padding:28px 12px;background:#F4F3EF;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,\'Malgun Gothic\',sans-serif;">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#FFFFFF;border:1px solid #E7E2D3;border-radius:16px;overflow:hidden;">' +
+    '<tr><td style="padding:26px 28px 22px;background:#15130E;">' +
+      '<div style="font-size:11px;letter-spacing:.3em;color:#E3C98F;font-weight:700;">DATASMITH CONSULTING</div>' +
+      '<div style="margin-top:10px;font-size:22px;line-height:1.35;color:#F4F3EF;font-weight:700;">컨설팅 문의가 접수되었습니다</div>' +
+      '<div style="margin-top:6px;font-size:12.5px;color:#B9B3A2;">' + esc(when) + ' (KST) 접수</div></td></tr>' +
+    '<tr><td style="padding:8px 28px 4px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">' +
+      row('회신 이메일', '<a href="mailto:' + mail + '" style="color:#8A5F10;font-weight:600;text-decoration:none;">' + mail + '</a>') +
+      row('컨설팅 서비스', chips || '-') +
+      row('제목', '<b>' + esc(item) + '</b>') +
+    '</table></td></tr>' +
+    '<tr><td style="padding:10px 28px 6px;"><div style="font-size:12px;color:#8A8576;letter-spacing:.04em;margin-bottom:8px;">문의 내용</div>' +
+      '<div style="padding:16px 18px;border-radius:12px;background:#FAF8F3;border:1px solid #EEE9DC;font-size:14px;line-height:1.8;color:#1A1A1D;white-space:pre-wrap;">' + esc(p.message || '') + '</div></td></tr>' +
+    '<tr><td style="padding:20px 28px 26px;"><div style="padding:14px 16px;border-radius:12px;background:#FBF6E8;border:1px solid #EBDDB4;font-size:12.5px;line-height:1.8;color:#6B4E0E;">' +
+      '<b>처리 안내</b><br>이 메일에 <b>회신</b>하면 문의자(' + mail + ')에게 전달됩니다. 컨설팅은 전문 인력이 1:1로 진행하며, 범위·일정·비용은 소통 과정에서 안내합니다.</div></td></tr>' +
+    '<tr><td style="padding:14px 28px;background:#FAF8F3;border-top:1px solid #EEE9DC;font-size:11px;color:#8A8576;line-height:1.7;">DATASMITH 컨설팅 문의 화면에서 자동 발송된 메일입니다. 문의 내용은 서비스 데이터베이스에 저장되지 않습니다.</td></tr>' +
+    '</table></div>';
+  const text = '[DATASMITH 컨설팅 문의 접수]\n접수: ' + when + ' (KST)\n회신 이메일: ' + (p.requester_email || '') + '\n컨설팅 서비스: ' + (p.services || '') + '\n제목: ' + item + '\n\n문의 내용\n' + (p.message || '') + '\n\n이 메일에 회신하면 문의자에게 전달됩니다.';
+  return { subject: '[컨설팅 문의] ' + (item || '제목 없음'), html: body, text };
+}
+
 // deno-lint-ignore no-explicit-any
 function buildMail(kind: string, p: any) {
   const item = String(p.item_title || '').trim();
@@ -65,16 +95,7 @@ function buildMail(kind: string, p: any) {
         '<p>관리자가 확인 후 보완이 완료되면 다시 안내 메일을 보내드립니다.</p>'),
     };
   }
-  if (kind === 'consult') {
-    return {
-      subject: '[컨설팅 문의] ' + (item || '제목 없음'),
-      html: html('컨설팅 문의가 도착했습니다',
-        '<p><b>문의자 회신 이메일:</b> ' + esc(p.requester_email || '') + '<br/><b>컨설팅 받을 서비스:</b> ' + esc(p.services || '') + '</p>' +
-        '<p><b>제목:</b> ' + esc(item) + '</p>' +
-        '<p style="background:#F7F8FA;border:1px solid #E5E9F1;border-radius:8px;padding:12px;white-space:pre-wrap;">' + esc(p.message || '') + '</p>' +
-        '<p>이 메일에 회신하면 문의자 이메일로 전달됩니다.</p>', 'DATASMITH 컨설팅'),
-    };
-  }
+  if (kind === 'consult') return consultMail(p, item);
   if (kind === 'bug') {
     return {
       subject: item || '[저장 실패] DATASMITH',
@@ -157,7 +178,7 @@ Deno.serve(async (req: Request) => {
     const mail = buildMail(kind, p);
     const fromName = kind === 'consult' ? 'DATASMITH 컨설팅' : (Deno.env.get('MAIL_FROM_NAME') || 'DATASMITH CV');
     const replyTo = (kind === 'admin' || kind === 'bug' || kind === 'consult') && EM.test(reqMail) ? reqMail : undefined;
-    await transport().sendMail({ from: fromName + ' <' + USER + '>', to: recipients, replyTo, subject: mail.subject, html: mail.html });
+    await transport().sendMail({ from: fromName + ' <' + USER + '>', to: recipients, replyTo, subject: mail.subject, html: mail.html, ...((mail as { text?: string }).text ? { text: (mail as { text?: string }).text } : {}) });
     return reply({ ok: true });
   } catch (err) {
     console.error('send-mail error:', (err as Error)?.stack || (err as Error)?.message || err);
