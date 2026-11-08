@@ -10,8 +10,8 @@
     { s: '#os-dock', alt: '#os-widgets', t: '서비스 열기', d: 'Asset · Pet · CV · Business 서비스를 여기서 실행합니다. 서비스에 들어가기 전에 소개와 이용 가능 여부를 먼저 확인해 드립니다.' },
     { s: '#os-searchbtn', t: '통합 검색', d: '앱, 알림, 설정을 이름으로 빠르게 찾을 수 있습니다.' },
     { s: '#os-bell', t: '알림', d: '서비스 소식과 중요한 안내가 모입니다. 읽지 않은 알림은 숫자로 표시돼요.' },
-    { s: '#os-gear', t: '설정', d: '테마(다크·라이트), 포인트 컬러, Dock 표시를 바꿀 수 있고, 이 튜토리얼도 여기서 다시 볼 수 있습니다.' },
-    { s: '#os-acct', t: '내 계정 · 멤버십', d: '플랜 변경, 쿠폰(Redeem Code) 등록, 계정 관리는 여기서 합니다. 이제 시작해 보세요!' }
+    { s: '#os-gear', t: '설정', d: '테마(다크·라이트), 포인트 컬러, Dock 표시를 바꿀 수 있습니다.' },
+    { s: '#os-acct', t: '내 계정 · 멤버십', d: '플랜 변경, Redeem Code 등록, 계정 관리는 여기서 합니다. 이 튜토리얼도 내 계정 > 튜토리얼에서 다시 볼 수 있어요. 이제 시작해 보세요!' }
   ];
   var st = null;
 
@@ -40,6 +40,9 @@
       '#ds-tour button{font:inherit;font-size:12px;min-height:38px;padding:0 14px;border-radius:8px;cursor:pointer;border:1px solid var(--hair2,rgba(255,255,255,.25));background:none;color:var(--white,#f4f3ef)}' +
       '#ds-tour button.pri{background:var(--os-accent,#E3C98F);border-color:var(--os-accent,#E3C98F);color:#111;font-weight:600}' +
       '#ds-tour button.skip{border-color:transparent;color:var(--mid,#a8a8a0);padding:0 8px}' +
+      '#ds-nudge{position:fixed;z-index:2147483500;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));width:min(360px,calc(100vw - 32px));box-sizing:border-box;background:var(--bg,#0a0a0b);color:var(--white,#f4f3ef);border:1px solid var(--os-accent,#E3C98F);border-radius:12px;padding:16px;box-shadow:0 14px 40px rgba(0,0,0,.45)}' +
+      '#ds-nudge b{font-size:14px}#ds-nudge p{margin:6px 0 0;font-size:12.5px;line-height:1.7;color:var(--mid,#a8a8a0);word-break:keep-all}#ds-nudge .r{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}' +
+      '#ds-nudge button{font:inherit;font-size:12px;min-height:38px;padding:0 14px;border-radius:8px;cursor:pointer;border:1px solid var(--hair2,rgba(255,255,255,.25));background:none;color:var(--white,#f4f3ef)}#ds-nudge button.pri{background:var(--os-accent,#E3C98F);border-color:var(--os-accent,#E3C98F);color:#111;font-weight:600}' +
       '#ds-tour button:focus-visible{outline:2px solid var(--os-accent,#E3C98F);outline-offset:2px}';
     document.head.appendChild(s);
   }
@@ -88,6 +91,14 @@
     place();
     var nb = st.card.querySelector('[data-a=next]'); if (nb) nb.focus({ preventScroll: true });
   }
+  function confirmSkip() {
+    if (!st || st.confirm) return;
+    st.confirm = true;
+    st.card.innerHTML = '<div class="k">TUTORIAL</div><h3>튜토리얼을 건너뛰시겠습니까?</h3><p>나중에 필요하면 <b>내 계정 &gt; 튜토리얼</b>에서 언제든 다시 볼 수 있어요.</p>' +
+      '<div class="bar"><div class="dots"></div><button type="button" data-a="stay">계속 보기</button><button type="button" class="pri" data-a="yes">건너뛰기</button></div>';
+    var b = st.card.querySelector('[data-a=stay]'); if (b) b.focus({ preventScroll: true });
+    place();
+  }
   function end(why) {
     if (!st) return;
     document.removeEventListener('keydown', st.key, true);
@@ -96,7 +107,7 @@
     set(why === 'done' ? 'done' : 'skipped');
     if (why === 'skip') {
       var t = document.getElementById('os-toast');
-      if (t) { t.textContent = '튜토리얼을 건너뛰었습니다. 설정에서 다시 볼 수 있어요.'; t.hidden = false; setTimeout(function () { t.hidden = true; }, 3500); }
+      if (t) { t.textContent = '튜토리얼을 건너뛰었습니다. 내 계정 > 튜토리얼에서 다시 볼 수 있어요.'; t.hidden = false; setTimeout(function () { t.hidden = true; }, 3500); }
     }
   }
   function start() {
@@ -110,7 +121,8 @@
     st = { list: list, i: 0, root: root, hole: root.firstChild, card: root.lastChild };
     st.rs = function () { place(); };
     st.key = function (e) {
-      if (e.key === 'Escape') { e.preventDefault(); end('skip'); }
+      if (e.key === 'Escape') { e.preventDefault(); if (st.confirm) { st.confirm = false; render(); } else confirmSkip(); }
+      else if (st.confirm) { return; }
       else if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
     };
@@ -119,7 +131,7 @@
     root.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('button[data-a]'); if (!b) return;
       var a = b.getAttribute('data-a');
-      if (a === 'skip') end('skip'); else if (a === 'prev') go(-1); else go(1);
+      if (a === 'skip') confirmSkip(); else if (a === 'yes') end('skip'); else if (a === 'stay') { st.confirm = false; render(); } else if (a === 'prev') go(-1); else go(1);
     });
     render();
   }
@@ -138,15 +150,54 @@
     setTimeout(start, 250);
   });
 
-  /* 첫 방문 자동 표시: 로딩 오버레이가 사라지고 위젯이 그려진 뒤 */
-  if (get()) return;
-  var tries = 0, iv = setInterval(function () {
-    if (++tries > 60) return clearInterval(iv);
+  function ready() {
     var ov = document.getElementById('ov');
-    if (ov && !ov.classList.contains('hide')) return;
-    if (!document.querySelector('#os-widgets .os-w')) return;
-    if (document.getElementById('ds-intro') || document.querySelector('.os-panel.show')) return;
-    clearInterval(iv);
-    setTimeout(function () { if (!get()) start(); }, 600);
-  }, 500);
+    if (ov && !ov.classList.contains('hide')) return false;
+    if (!document.querySelector('#os-widgets .os-w')) return false;
+    if (document.getElementById('ds-intro') || document.querySelector('.os-panel.show')) return false;
+    return true;
+  }
+  function when(fn) {
+    var tries = 0, iv = setInterval(function () {
+      if (++tries > 60) return clearInterval(iv);
+      if (!ready()) return;
+      clearInterval(iv); setTimeout(fn, 600);
+    }, 500);
+  }
+
+  /* 장기 미접속 안내 — 30일 이상 만에 접속하면 쉬운 시작 안내 */
+  var AWAY = 30 * 86400000;
+  function nudge() {
+    css();
+    var n = document.createElement('div'); n.id = 'ds-nudge';
+    n.setAttribute('role', 'dialog'); n.setAttribute('aria-label', '사용 안내');
+    n.innerHTML = '<b>오랜만에 오셨네요 👋</b><p>혹시 사용법이 어렵게 느껴지셨나요? 1분이면 끝나는 튜토리얼로 손쉽게 시작해 보세요.</p><div class="r"><button type="button" data-n="no">괜찮아요</button><button type="button" class="pri" data-n="go">튜토리얼 보기</button></div>';
+    document.body.appendChild(n);
+    n.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('button[data-n]'); if (!b) return;
+      n.remove();
+      try { localStorage.setItem('ds.prev', String(Date.now())); } catch (x) {}
+      if (b.getAttribute('data-n') === 'go') start();
+    });
+  }
+
+  var q = /[?&]tour=1\b/.test(location.search);
+  if (q) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} when(start); return; }
+
+  /* 최초 가입 직후 1회 — 가입 후 48시간 이내 + 아직 안 본 계정만 */
+  var fresh = false;
+  if (!get()) {
+    var iv0 = setInterval(function () { // 계정 정보가 준비되면 판정
+      if (!window.DS_user) return; clearInterval(iv0);
+      var c = Date.parse(window.DS_user.created_at || '');
+      if (!get() && c && Date.now() - c < 48 * 3600000) when(function () { if (!get()) start(); });
+      else if (!get()) set('n/a'); // 기존 회원은 자동 표시 안 함
+    }, 300);
+    setTimeout(function () { clearInterval(iv0); }, 15000);
+    fresh = true;
+  }
+  if (!fresh) {
+    var prev = 0; try { prev = +localStorage.getItem('ds.prev') || 0; } catch (e) {}
+    if (prev && Date.now() - prev > AWAY) when(function () { if (!st) nudge(); });
+  }
 })();

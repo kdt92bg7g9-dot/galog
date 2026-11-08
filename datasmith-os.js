@@ -436,6 +436,7 @@
     booted = true;
     if (!session) { location.replace('/login.html?next=' + encodeURIComponent('/')); return; }
     email = session.user.email || '';
+    window.DS_user = { created_at: session.user.created_at || '' };
     $('os-greet').textContent = '안녕하세요';
     bind();
     try { if (new URLSearchParams(location.search).get('panel') === 'notif') setTimeout(function () { openPanel('os-notif'); }, 150); } catch (e) {}
