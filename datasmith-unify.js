@@ -1,0 +1,118 @@
+/* DATASMITH UNIFY — Business 와 같은 5개 탭 + 메뉴 카드 구성을 Pet · CV · Asset 에도 제공 (v2.50.0)
+   · 기존 화면·메뉴·기능은 그대로 두고, 위쪽에 같은 모양의 탭(대시보드·입력·관리·리포트·설정)만 얹습니다.
+   · 새 메뉴가 생기면 아래 REG 에 한 줄만 추가하면 됩니다 (rule 11: 등록·관리는 쉽게).
+   · 삭제하려면 각 서비스 페이지의 이 스크립트 연결만 빼면 원래대로 돌아갑니다. */
+(function () {
+  'use strict';
+  var p = location.pathname, SVC = p.indexOf('/datasmith-pet') === 0 ? 'pet' : p.indexOf('/datasmith-cv') === 0 ? 'cv' : p.indexOf('/datasmith-asset') === 0 ? 'asset' : '';
+  if (!SVC) return;
+  var A = '/datasmith-asset/';
+  /* 탭: [키, 이름]. 입력·관리는 메뉴 카드 목록(hub), 나머지는 바로 이동 */
+  var TABS = [['dash', '대시보드'], ['input', '입력'], ['manage', '관리'], ['rep', '리포트'], ['set', '설정']];
+  /* go: 서비스별 이동 값 — pet: 메뉴 data-v / cv: 메뉴 data-tab / asset: 주소 */
+  var REG = {
+    pet: {
+      dash: 'today', rep: 'report', set: 'profile',
+      input: [['health', '건강 기록', '체중·접종·질병을 기록합니다'], ['visits', '내원 기록', '병원 방문·처방·비용'], ['activity', '산책·활동', '산책과 활동 기록'], ['log', '급여·행동', '급여와 행동 기록'], ['water', '음수량', '물 마신 양 기록']],
+      manage: [['bulk', '일괄 관리', '여러 기록을 한 번에 입력·수정'], ['share', '함께 관리', '가족과 기록 공유'], ['community', '커뮤니티', '다른 보호자와 소통'], ['party', '산책 파티', '함께 산책할 친구 모으기'], ['scan', '성분 분석', '사료·간식 성분 분석'], ['food', '급여·칼로리', '급여량과 칼로리 계산']]
+    },
+    cv: {
+      dash: 'profile', rep: 'logs', set: 'settings',
+      input: [['sections', '섹션 구성', '경력·학력·프로젝트 등 섹션 편집'], ['bulk', '일괄 관리', '여러 항목을 한 번에 입력·수정']],
+      manage: [['codes', '열람 코드', '열람 코드 발급·만료·회수'], ['inforeq', '정보 요청', '열람자의 정보 요청 확인']]
+    },
+    asset: {
+      dash: A, rep: A + 'reports/', set: A + 'settings/',
+      input: [[A + 'assets/new/', '자산 등록', '이름만 입력해도 저장됩니다'], [A + 'assets/bulk/', '일괄 등록', '여러 자산을 한 번에 등록'], [A + 'assets/', '자산 목록', '등록한 자산 보기·수정']],
+      manage: [[A + 'metrics/', '가치·비용 분석', '현재 가치·감가상각 분석'], [A + 'disposals/', '처분 관리', '매각·폐기 처리와 기록'], [A + 'community/', '커뮤니티', '다른 사용자와 소통'], [A + 'shared/', '함께 관리', '가족과 자산 공유']]
+    }
+  }[SVC];
+  var LABEL = { pet: 'Pet', cv: 'CV', asset: 'Asset' }[SVC];
+
+  function el(h) { var d = document.createElement('div'); d.innerHTML = h; return d.firstChild; }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  /* 현재 위치 → 탭 키, 서브 이름 */
+  function current() {
+    var cur = '', key = '';
+    if (SVC === 'pet') { var on = document.querySelector('#railNav .nav-item.on'); key = on ? on.getAttribute('data-v') : ''; }
+    else if (SVC === 'cv') { var o = document.querySelector('.side__nav .is-on'); key = o ? o.getAttribute('data-tab') : ''; }
+    else { var path = location.pathname.replace(/index\.html$/, ''); key = path; }
+    if (!key) return { tab: '', sub: '' };
+    if (key === REG.dash || (SVC === 'asset' && (key === A || key === A.slice(0, -1)))) return { tab: 'dash', sub: '' };
+    if (key === REG.rep || (SVC === 'asset' && key.indexOf(REG.rep) === 0)) return { tab: 'rep', sub: '' };
+    if (key === REG.set || (SVC === 'asset' && key.indexOf(REG.set) === 0)) return { tab: 'set', sub: '' };
+    var found = null;
+    ['input', 'manage'].forEach(function (t) { REG[t].forEach(function (it) { var m = SVC === 'asset' ? (key === it[0] || (it[0] !== A + 'assets/' && key.indexOf(it[0]) === 0) || (it[0] === A + 'assets/' && /\/assets\/(?!new|bulk)/.test(key))) : key === it[0]; if (m && !found) found = { tab: t, sub: it[1] }; }); });
+    if (!found && SVC === 'asset' && /\/assets\//.test(key)) found = { tab: 'input', sub: '자산' };
+    return found || { tab: '', sub: '' };
+  }
+
+  function go(v) {
+    closeHub();
+    if (SVC === 'pet') { var b = document.querySelector('#railNav .nav-item[data-v="' + v + '"]'); if (b) b.click(); }
+    else if (SVC === 'cv') { var c = document.querySelector('.side__nav [data-tab="' + v + '"]'); if (c) c.click(); }
+    else if (location.pathname.replace(/index\.html$/, '') !== v) location.href = v;
+    else window.scrollTo(0, 0);
+  }
+
+  var mainSel = { pet: '#view', cv: 'main.main', asset: 'main' }[SVC];
+  function closeHub() { document.documentElement.removeAttribute('data-ds-hub'); var h = document.getElementById('ds-hub'); if (h) h.remove(); }
+  function openHub(tab) {
+    closeHub();
+    var tb = TABS.filter(function (t) { return t[0] === tab; })[0], items = REG[tab];
+    var h = el('<div id="ds-hub" class="ds-hub" role="region" aria-label="' + tb[1] + '"><div class="ds-hubgrid">' + items.map(function (it, i) { return '<button type="button" class="ds-hubc" data-i="' + i + '"><b>' + esc(it[1]) + '</b><span>' + esc(it[2]) + '</span><i aria-hidden="true">›</i></button>'; }).join('') + '</div></div>');
+    h.addEventListener('click', function (e) { var b = e.target.closest('.ds-hubc'); if (b) go(items[+b.getAttribute('data-i')][0]); });
+    var bar = document.getElementById('ds-tabs'); bar.parentNode.insertBefore(h, bar.nextSibling);
+    document.documentElement.setAttribute('data-ds-hub', '1'); paint(tab, '', true);
+  }
+
+  function paint(tab, sub, hub) {
+    var bar = document.getElementById('ds-tabs'); if (!bar) return;
+    [].forEach.call(bar.querySelectorAll('[data-t]'), function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-t') === tab)); });
+    var cr = document.getElementById('ds-crumb');
+    if (cr) cr.remove();
+    if (sub && !hub && (tab === 'input' || tab === 'manage')) {
+      var c = el('<div id="ds-crumb" class="ds-crumb"><button type="button" class="ds-btn" data-hub="' + tab + '">‹ ' + TABS.filter(function (t) { return t[0] === tab; })[0][1] + '</button><b>' + esc(sub) + '</b></div>');
+      c.querySelector('button').addEventListener('click', function () { openHub(tab); });
+      bar.parentNode.insertBefore(c, bar.nextSibling);
+    }
+  }
+
+  function anchor() {
+    if (SVC === 'pet') { var m = document.querySelector('.app .main'); return m ? { parent: m, before: m.firstChild } : null; }
+    if (SVC === 'cv') { var mm = document.querySelector('main.main'); return mm ? { parent: mm, before: mm.firstChild } : null; }
+    var mn = document.querySelector('main'); return mn && mn.parentNode ? { parent: mn.parentNode, before: mn } : null;
+  }
+
+  var last = '';
+  function ensure() {
+    if (SVC === 'pet' && document.getElementById('auth') && document.getElementById('auth').offsetParent) return;   // 로그인 화면에는 표시 안 함
+    var a = anchor(); if (!a) return;
+    var bar = document.getElementById('ds-tabs');
+    if (!bar || bar.parentNode !== a.parent) {
+      if (bar) bar.remove();
+      bar = el('<div id="ds-tabs" class="ds-tabs" role="tablist" aria-label="' + LABEL + ' 메뉴">' + TABS.map(function (t) { return '<button type="button" role="tab" data-t="' + t[0] + '" aria-selected="false">' + t[1] + '</button>'; }).join('') + '</div>');
+      bar.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-t]'); if (!b) return; var t = b.getAttribute('data-t');
+        if (t === 'input' || t === 'manage') { document.getElementById('ds-hub') && document.documentElement.getAttribute('data-ds-hub') && last === 'hub:' + t ? (closeHub(), last = '', ensure()) : openHub(t); last = 'hub:' + t; return; }
+        go(REG[t]);
+      });
+      a.parent.insertBefore(bar, a.before); last = '';
+    }
+    if (document.documentElement.getAttribute('data-ds-hub')) return;
+    var c = current(), sig = c.tab + '|' + c.sub + '|' + !!document.getElementById('ds-crumb');
+    if (sig !== last) { last = sig; paint(c.tab, c.sub, false); }
+  }
+
+  var raf = 0, busy = false;
+  function sched() { if (raf) return; raf = requestAnimationFrame(function () { raf = 0; if (busy) return; busy = true; try { ensure(); } catch (e) {} busy = false; }); }
+  function start() {
+    ensure();
+    new MutationObserver(sched).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    window.addEventListener('popstate', function () { closeHub(); sched(); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  /* 메뉴(드로어)·다른 경로로 화면이 바뀌면 메뉴 카드 닫기 */
+  document.addEventListener('click', function (e) { if (e.target.closest('#railNav .nav-item,.side__nav button,[data-act=route]') && !e.target.closest('#ds-hub')) closeHub(); }, true);
+})();

@@ -45,6 +45,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         {/* 통일 디자인(Business 규격 + Asset 대표색) — 겉모습 전용 레이어 */}
         <link rel="stylesheet" href="/datasmith-unify-asset.css" />
+        <script src="/datasmith-unify.js" defer />
       </head>
       <body className="min-h-screen">
         {/* DATASMITH 는 좌측 메뉴를 그룹형 드로어로 제공 — 공통 상단 바가 햄버거(#cb-menu)를 만들도록 플래그를 먼저 설정 */}

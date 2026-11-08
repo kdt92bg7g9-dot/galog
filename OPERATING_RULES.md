@@ -14,4 +14,4 @@
 12. 디자인 통일: 모든 서비스는 Business UI를 기준으로 배경·버튼·그래프·글자 크기를 동일하게 하고, 서비스별 대표색(Business 노랑·CV 보라·Pet 청록·Asset 하늘)으로만 강조한다. 서비스 고유 기능은 줄이지 않는다.
 13. 세금·법령과 직결되는 계산은 항상 근거 조문과 「자세히 보기」(국세청·국가법령정보센터 공식 링크)를 화면에 함께 표시한다. 세율·기준은 datasmith-business/ops.js 의 TAX·SOURCES 한 곳에서만 관리하고, 개정 시 TAX.checked(점검일)를 갱신한다. 점검일이 150일을 넘으면 화면에 경고가 뜨며, 정기 점검 예약 작업이 개정 여부를 확인한다. 세무사 상담 안내 문구를 반드시 포함한다.
 14. 법적으로 어긋나는 행동·로직은 어떤 이유로도 만들지 않는다(무단 API 호출·스크래핑, 개인정보 과수집, 세무·법률 단정 표현 등). 의심되면 만들기 전에 대표에게 알리고 합법적인 대안으로 간다.
-15. 디자인 통일 레이어: Pet·CV는 datasmith-unify.css, Asset은 datasmith-unify-asset.css(자동 생성)를 쓴다. 서비스 CSS가 바뀌면 `python3 scripts/gen-unify-dark.py` → `python3 scripts/build-unify-asset.py`를 다시 실행하고, 새 화면은 Business와 같은 카드(14px)·버튼(44px/12px)·입력(46px)·글씨 크기를 쓴다. 겉모습 전용이며 기능·데이터·권한은 건드리지 않는다.
+15. 디자인 통일 레이어: Pet·CV는 datasmith-unify.css, Asset은 datasmith-unify-asset.css(자동 생성)를 쓴다. 서비스 CSS가 바뀌면 `python3 scripts/gen-unify-dark.py` → `python3 scripts/build-unify-asset.py`를 다시 실행하고, 메뉴 구성은 datasmith-unify.js 의 REG(5개 탭: 대시보드·입력·관리·리포트·설정)에 한 줄만 추가하면 되며, 새 화면은 Business와 같은 카드(14px)·버튼(44px/12px)·입력(46px)·글씨 크기를 쓴다. 겉모습 전용이며 기능·데이터·권한은 건드리지 않는다.
