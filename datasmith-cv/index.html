@@ -2861,10 +2861,17 @@ function adminPanel() {
 /* ---------- 섹션 > 항목 일괄 수정 (현재 JSON 복사 · AI 명령어 복사 · 변경값 붙여넣기 · 덮어쓰기 전 확인) ---------- */
 const BE_KEYS = ["title", "org", "role", "period", "description", "highlights", "tags", "link", "link_label"];
 function beSection(id) { return (admin.sections || []).find((x) => x.id === id); }
-function beCurrent(sec) {
+/* 일괄 수정 대상 항목 선택: 화면의 체크박스 → ui.beSel (없으면 전체) */
+function beReadSel(sec) {
+  const boxes = document.querySelectorAll("#be-list input[data-be-id]");
+  if (boxes.length) ui.beSel = Array.prototype.filter.call(boxes, (b) => b.checked).map((b) => b.getAttribute("data-be-id"));
+  if (!Array.isArray(ui.beSel)) ui.beSel = (sec.items || []).map((x) => x.id);
+  return ui.beSel;
+}
+function beCurrent(sec, only) {
   return {
     section: { id: sec.id, title: sec.title, kind: sec.kind },
-    items: (sec.items || []).slice().sort((a, b) => (a.position || 0) - (b.position || 0)).map((it) => ({
+    items: (sec.items || []).filter((it) => !only || only.indexOf(it.id) >= 0).slice().sort((a, b) => (a.position || 0) - (b.position || 0)).map((it) => ({
       id: it.id, title: it.title || "", org: it.org || "", role: it.role || "", period: it.period || "", description: it.description || "",
       highlights: Array.isArray(it.highlights) ? it.highlights : [], tags: Array.isArray(it.tags) ? it.tags : [], link: it.link || "", link_label: it.link_label || ""
     }))
@@ -2872,17 +2879,23 @@ function beCurrent(sec) {
 }
 function bulkEditModal(secId) {
   const sec = beSection(secId); if (!sec) return;
+  if (ui.beSec !== secId || !Array.isArray(ui.beSel)) ui.beSel = (sec.items || []).map((x) => x.id);
   ui.beSec = secId;
+  const selList = (sec.items || []).slice().sort((a, b) => (a.position || 0) - (b.position || 0)).map((it) =>
+    '<label style="display:flex;gap:8px;align-items:flex-start;padding:6px 2px;font-size:13px;line-height:1.5;cursor:pointer"><input type="checkbox" data-be-id="' + esc(it.id) + '"' + (ui.beSel.indexOf(it.id) >= 0 ? " checked" : "") + ' style="margin-top:3px;flex:none" /><span style="min-width:0;word-break:break-word">' + esc(it.title || it.org || "(제목 없음)") + (it.org && it.title ? ' <span style="color:var(--ink3)">· ' + esc(it.org) + '</span>' : "") + '</span></label>').join("");
   openModal('<div class="modal__head"><h2>항목 일괄 수정 · ' + esc(sec.title || "") + '</h2><button class="xbtn" data-act="modal-close">×</button></div>' +
     '<div class="modal__body">' +
-      '<p class="hint" style="margin:0 0 12px">이 섹션의 항목 ' + (sec.items || []).length + '건을 JSON으로 복사해 AI나 편집기로 한꺼번에 고친 뒤, 아래에 붙여넣어 반영합니다.</p>' +
+      '<p class="hint" style="margin:0 0 12px">이 섹션에서 고른 항목을 JSON으로 복사해 AI나 편집기로 한꺼번에 고친 뒤, 아래에 붙여넣어 반영합니다.</p>' +
+      '<div class="field"><label>수정할 항목 선택 <span style="font-weight:400;color:var(--ink3)">(선택한 항목만 JSON·AI 명령어에 담기고 반영됩니다)</span></label>' +
+        '<div style="display:flex;gap:8px;margin-bottom:6px"><button class="btn btn--ghost" type="button" data-act="be-selall" data-v="1">전체 선택</button><button class="btn btn--ghost" type="button" data-act="be-selall" data-v="0">전체 해제</button></div>' +
+        '<div id="be-list" style="max-height:200px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px 10px">' + (selList || '<p class="hint">항목이 없습니다.</p>') + '</div></div>' +
       '<div class="actions" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn--ghost" data-act="be-copy-json">현재 JSON 복사</button><button class="btn btn--ghost" data-act="be-copy-ai">AI 명령어 복사</button></div>' +
       '<div class="field" style="margin-top:16px"><label for="be-json">변경된 JSON 붙여넣기</label>' +
         '<textarea id="be-json" rows="10" placeholder="수정된 JSON을 그대로 붙여넣으세요. (```json 코드블록이나 앞뒤 설명이 있어도 괜찮습니다)">' + esc(ui.bePaste || "") + '</textarea>' +
-        '<span class="hint">id가 같은 항목은 덮어쓰기, id가 없는 항목은 새 항목으로 추가됩니다. JSON에서 빠진 항목은 삭제되지 않고 그대로 남습니다. 번역본은 바뀌지 않습니다.</span></div>' +
+        '<span class="hint">id가 같은 항목은 덮어쓰기, id가 없는 항목은 새 항목으로 추가됩니다. 선택하지 않은 항목과 JSON에서 빠진 항목은 삭제되지 않고 그대로 남습니다. 번역본은 바뀌지 않습니다.</span></div>' +
     '</div><div class="modal__foot"><button class="btn btn--ghost" data-act="modal-close">취소</button><button class="btn" data-act="be-apply">반영하기</button></div>');
 }
-function bePlan(sec, raw) {
+function bePlan(sec, raw, sel) {
   const i0 = Math.min(...["{", "["].map((c) => { const k = raw.indexOf(c); return k < 0 ? 1e9 : k; }));
   const isArr = raw.charAt(i0) === "[";
   const i1 = raw.lastIndexOf(isArr ? "]" : "}");
@@ -2891,7 +2904,7 @@ function bePlan(sec, raw) {
   const rows = Array.isArray(data) ? data : (Array.isArray(data.items) ? data.items : null);
   if (!rows) throw new Error("items 가 없습니다");
   const known = {}; (sec.items || []).forEach((it) => { known[it.id] = it; });
-  const upd = [], add = [], skip = [];
+  const upd = [], add = [], skip = []; let unsel = 0;
   rows.forEach((r) => {
     if (!r || typeof r !== "object") return;
     const pl = {};
@@ -2900,10 +2913,10 @@ function bePlan(sec, raw) {
       if (k === "highlights" || k === "tags") { pl[k] = Array.isArray(r[k]) ? r[k].map((x) => String(x).trim()).filter(Boolean) : String(r[k]).split(k === "tags" ? /[,，]/ : /\r?\n/).map((x) => x.trim()).filter(Boolean); }
       else pl[k] = String(r[k]);
     });
-    if (r.id) { if (known[r.id]) upd.push({ id: r.id, pl: pl, before: known[r.id] }); else skip.push(r.id); }
+    if (r.id) { if (known[r.id] && sel && sel.indexOf(r.id) < 0) { unsel++; } else if (known[r.id]) upd.push({ id: r.id, pl: pl, before: known[r.id] }); else skip.push(r.id); }
     else if (pl.title || pl.description) add.push(pl);
   });
-  return { upd: upd, add: add, skip: skip };
+  return { upd: upd, add: add, skip: skip, unsel: unsel };
 }
 function beDownloadOld(sec) {
   try {
@@ -4083,11 +4096,13 @@ async function handleAction(act, el) {
         if (bad) throw bad.error;
       }, "순서가 변경되었습니다.");
     }
-    case "sec-bulkedit": ui.bePaste = ""; return bulkEditModal(el.dataset.sec);
+    case "sec-bulkedit": ui.bePaste = ""; ui.beSel = null; return bulkEditModal(el.dataset.sec);
     case "be-back": return bulkEditModal(ui.beSec);
-    case "be-copy-json": { const sec = beSection(ui.beSec); if (!sec) return; return copyText(JSON.stringify(beCurrent(sec), null, 2)); }
+    case "be-selall": { document.querySelectorAll("#be-list input[data-be-id]").forEach((b) => { b.checked = el.dataset.v === "1"; }); return; }
+    case "be-copy-json": { const sec = beSection(ui.beSec); if (!sec) return; const sel = beReadSel(sec); if (!sel.length) { toast("수정할 항목을 한 개 이상 선택해 주세요."); return; } return copyText(JSON.stringify(beCurrent(sec, sel), null, 2)); }
     case "be-copy-ai": {
       const sec = beSection(ui.beSec); if (!sec) return;
+      const sel = beReadSel(sec); if (!sel.length) { toast("수정할 항목을 한 개 이상 선택해 주세요."); return; }
       const prompt = "당신은 이력서 편집 전문가입니다. 아래 [현재 JSON]은 이력서의 「" + (sec.title || "") + "」 섹션 항목입니다. [수정 요청]에 따라 항목을 고쳐서, 같은 구조의 JSON 하나만 돌려주세요.\n\n" +
         "규칙\n" +
         "1. JSON 구조와 키 이름은 바꾸지 말고, 각 항목의 id 는 절대 바꾸지 않습니다. 새 항목을 추가할 때만 id 키를 빼고 만듭니다.\n" +
@@ -4096,19 +4111,20 @@ async function handleAction(act, el) {
         "4. **굵게**, __기울임__, 줄바꿈(\\n) 표시는 유지합니다. highlights 와 tags 는 문자열 배열을 유지합니다.\n" +
         "5. 설명 없이 수정된 JSON 하나만 출력합니다(.json 파일로 만들 수 있으면 파일로, 아니면 코드블록 ```json 하나로).\n\n" +
         "[수정 요청]\n(여기에 원하는 수정 내용을 적으세요. 예: 모든 설명을 성과 중심으로 간결하고 전문적인 문체로 다듬어 주세요.)\n\n" +
-        "[현재 JSON]\n" + JSON.stringify(beCurrent(sec), null, 2);
+        "[현재 JSON]\n" + JSON.stringify(beCurrent(sec, sel), null, 2);
       return copyText(prompt);
     }
     case "be-apply": {
       const sec = beSection(ui.beSec); if (!sec) return;
       const ta = document.getElementById("be-json"); ui.bePaste = ta ? ta.value : (ui.bePaste || "");
+      const sel = beReadSel(sec);
       let plan;
-      try { plan = bePlan(sec, String(ui.bePaste || "").trim()); }
+      try { plan = bePlan(sec, String(ui.bePaste || "").trim(), sel); }
       catch (e) { toast("JSON 형식이 올바르지 않습니다. 「현재 JSON 복사」로 받은 구조 그대로 수정해 붙여넣어 주세요."); return; }
       if (!plan.upd.length && !plan.add.length) { toast("반영할 변경 항목이 없습니다."); return; }
       ui.bePlan = plan;
       return openModal('<div class="modal__head"><h2>반영하시겠습니까?</h2><button class="xbtn" data-act="modal-close">×</button></div>' +
-        '<div class="modal__body"><p style="margin:0 0 12px;font-size:13px;color:var(--ink2);line-height:1.85">「' + esc(sec.title || "") + '」 섹션의 <b>기존 항목 ' + plan.upd.length + '건이 붙여넣은 내용으로 덮어쓰기</b>되고' + (plan.add.length ? ', 새 항목 ' + plan.add.length + '건이 추가' : '') + '됩니다.' + (plan.skip.length ? ' (이 섹션에 없는 id ' + plan.skip.length + '건은 무시됩니다.)' : '') + '</p>' +
+        '<div class="modal__body"><p style="margin:0 0 12px;font-size:13px;color:var(--ink2);line-height:1.85">「' + esc(sec.title || "") + '」 섹션의 <b>기존 항목 ' + plan.upd.length + '건이 붙여넣은 내용으로 덮어쓰기</b>되고' + (plan.add.length ? ', 새 항목 ' + plan.add.length + '건이 추가' : '') + '됩니다.' + (plan.skip.length ? ' (이 섹션에 없는 id ' + plan.skip.length + '건은 무시됩니다.)' : '') + (plan.unsel ? ' (선택하지 않은 항목 ' + plan.unsel + '건은 바뀌지 않습니다.)' : '') + '</p>' +
         '<p style="margin:0;font-size:13px;color:var(--ink2);line-height:1.85"><b>덮어쓰기 전에 현재(기존) 데이터를 JSON 파일로 별도 저장해 두세요.</b> 저장하지 않으면 이전 내용을 되돌릴 수 없습니다.</p></div>' +
         '<div class="modal__foot" style="flex-wrap:wrap"><button class="btn btn--ghost" data-act="be-back">돌아가기</button><button class="btn btn--ghost" data-act="be-save-old">기존 데이터 저장</button><button class="btn btn--danger" data-act="be-confirm">덮어쓰기 반영</button></div>');
     }
@@ -4120,7 +4136,7 @@ async function handleAction(act, el) {
         for (const u of plan.upd) { const r = await itemWriteItem("update", u.pl, u.id); if (r.error) throw r.error; }
         let pos = (sec.items || []).length;
         for (const a of plan.add) { const r = await itemWriteItem("insert", Object.assign({ section_id: sec.id, position: pos++ }, a)); if (r.error) throw r.error; }
-        ui.bePlan = null; ui.bePaste = "";
+        ui.bePlan = null; ui.bePaste = ""; ui.beSel = null;
       }, "일괄 수정이 반영되었습니다. (수정 " + plan.upd.length + "건 · 추가 " + plan.add.length + "건)");
     }
     case "item-edit": return itemModal(el.dataset.sec, el.dataset.id);
