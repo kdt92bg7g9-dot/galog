@@ -222,7 +222,7 @@
     return h + foot();
   }
   function stepper(i, f, v, unit, min, max, step) {
-    return '<span class="stp"><button type="button" data-act="stp" data-i="' + i + '" data-f="' + f + '" data-d="-' + (step || 1) + '" aria-label="' + unit + ' 줄이기">−</button><b class="num">' + v + '</b><button type="button" data-act="stp" data-i="' + i + '" data-f="' + f + '" data-d="' + (step || 1) + '" aria-label="' + unit + ' 늘리기">+</button><em>' + unit + '</em></span>';
+    return '<span class="stp"><button type="button" data-act="stp" data-i="' + i + '" data-f="' + f + '" data-d="-' + (step || 1) + '" aria-label="' + unit + ' 줄이기">−</button><input class="stn num" type="text" inputmode="decimal" autocomplete="off" data-i="' + i + '" data-f="' + f + '" value="' + v + '" aria-label="' + unit + ' 직접 입력"><button type="button" data-act="stp" data-i="' + i + '" data-f="' + f + '" data-d="' + (step || 1) + '" aria-label="' + unit + ' 늘리기">+</button><em>' + unit + '</em></span>';
   }
 
   /* ---------- 진행 화면 (스톱워치 · 안내 모드) ---------- */
@@ -673,6 +673,11 @@
     root().addEventListener('change', function (e) {
       if (e.target.id === 'bimp') { var f = e.target.files && e.target.files[0]; if (f) onImport(f); e.target.value = ''; }
       if (e.target.id === 'ex-file') { var ff = e.target.files && e.target.files[0]; S.com.file = ff || null; var fn = $('ex-fn'); if (fn) fn.textContent = ff ? ff.name + ' (' + Math.round(ff.size / 1024) + 'KB)' : '선택된 파일 없음'; }
+      if (e.target.classList && e.target.classList.contains('stn')) {
+        var xi = S.queue[+e.target.getAttribute('data-i')], ff = e.target.getAttribute('data-f'), lm = { sets: [1, 20], reps: [1, 100], rest: [0, 600], w: [0, 500] }[ff], nv = parseFloat(String(e.target.value).replace(',', '.'));
+        if (xi && lm && isFinite(nv)) { nv = Math.min(lm[1], Math.max(lm[0], nv)); xi[ff] = ff === 'w' ? Math.round(nv * 10) / 10 : Math.round(nv); }
+        var yy = window.scrollY; render(); window.scrollTo(0, yy); return;
+      }
       if (e.target.id === 'pub-next') S.pubNext = e.target.checked;
       if (e.target.id === 'pl-days') { S.plan = { days_per_week: +e.target.value, split: planSplit() }; }
     });

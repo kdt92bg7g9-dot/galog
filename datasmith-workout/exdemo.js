@@ -348,6 +348,136 @@
     return s;
   }
 
+  /* ---------- 정면 그림 (손 위치를 목표로 두 마디 팔 계산) ---------- */
+  function ikN(p, q, a, b, hint) { return ik(p, q, a, b, hint); }
+  function mm(v, k) { return Array.isArray(v[0]) ? [lerp(v[0][0], v[1][0], k), lerp(v[0][1], v[1][1], k)] : lerp(v[0], v[1], k); }
+  function barEq(hs, eq) {
+    var y = (hs[0][1] + hs[1][1]) / 2, x1 = Math.min(hs[0][0], hs[1][0]), x2 = Math.max(hs[0][0], hs[1][0]);
+    if (eq === 'bar') return ln(x1 - 16, y, x2 + 16, y, 'eq', 3) + rc(x1 - 22, y - 9, 4, 18) + rc(x2 + 18, y - 9, 4, 18);
+    if (eq === 'db') return hs.map(function (h) { return ci(h[0], h[1], 5); }).join('');
+    if (eq === 'dbmid') return ci((hs[0][0] + hs[1][0]) / 2, (hs[0][1] + hs[1][1]) / 2, 6);
+    if (eq === 'handle') return hs.map(function (h) { return ci(h[0], h[1], 4); }).join('');
+    return '';
+  }
+  function frontN(sp, k) {
+    var hy = mm(sp.hy, k), top = sp.top ? mm(sp.top, k) : hy - 44, up = sp.up ? mm(sp.up, k) : 0, fw = sp.fw ? mm(sp.fw, k) : 8, ft = sp.ft ? mm(sp.ft, k) : 128;
+    var sy = top + 2 - up, cx = 120, svg = sp.s || '', hs = [];
+    [-1, 1].forEach(function (d) {
+      var S = [cx + d * 16, sy], hd = sp.abs ? [cx + d * mm(sp.h, k)[0], mm(sp.h, k)[1]] : (function (o) { return [S[0] + d * o[0], S[1] + o[1]]; })(mm(sp.h, k));
+      var eh = sp.eh || [0.3, 1], ar = ikN(S, hd, UA + 2, FA + 2, [d * eh[0], eh[1]]); hs.push(ar.e);
+      svg += seg(S, ar.j, 'bd', 6) + seg(ar.j, ar.e, 'bd', 6);
+      var H = [cx + d * 8, hy], lg = ikN(H, [cx + d * fw, ft], TH, SK, [d, 0.2]);
+      svg += seg(H, lg.j, 'bd', 7) + seg(lg.j, lg.e, 'bd', 7) + seg(lg.e, [lg.e[0] + d * 6, lg.e[1] + 2], 'bd', 5);
+    });
+    svg += seg([cx, hy], [cx, top], 'bd', 10) + seg([cx - 16, top + 2 - up], [cx + 16, top + 2 - up], 'bd', 7) + '<circle class="hd" cx="' + cx + '" cy="' + f1(top - 13 - up) + '" r="8"/>';
+    return (sp.fl === 0 ? '' : '<line class="fl" x1="10" y1="' + FLOOR + '" x2="230" y2="' + FLOOR + '"/>') + svg + barEq(hs, sp.eq);
+  }
+  function frontLie(sp, k) {                           /* 누운 자세: 발 쪽에서 본 모습 */
+    var cx = 120, hw = mm(sp.hw, k), hy = mm(sp.hy, k), svg = '<line class="fl" x1="10" y1="' + FLOOR + '" x2="230" y2="' + FLOOR + '"/>';
+    svg += ln(96, 102, 144, 102, 'eq', 6) + ln(100, 102, 100, FLOOR, 'eq2') + ln(140, 102, 140, FLOOR, 'eq2');
+    svg += '<circle class="hd" cx="120" cy="78" r="7"/>';
+    [-1, 1].forEach(function (d) { svg += seg([cx + d * 8, 96], [cx + d * 14, 124], 'lm', 6) + ci(cx + d * 15, 126, 3, 'lm'); });
+    svg += seg([cx - 8, 94], [cx + 8, 94], 'bd', 10) + seg([cx - 20, 90], [cx + 20, 90], 'bd', 8);
+    var hs = [];
+    [-1, 1].forEach(function (d) {
+      var S = [cx + d * 20, 90], hd = [cx + d * hw, hy], ar = ikN(S, hd, UA + 2, FA + 2, [d * 1, 0.7]); hs.push(ar.e);
+      svg += seg(S, ar.j, 'bd', 6) + seg(ar.j, ar.e, 'bd', 6);
+    });
+    return svg + barEq(hs, sp.eq);
+  }
+  function lie(hw, hy, eq) { return { lie: 1, hw: hw, hy: hy, eq: eq }; }
+  var STD = { hy: [72, 72] };
+  function N(o) { return Object.assign({ hy: [72, 72], eh: [0.3, 1] }, o); }
+  var FR = {
+    benchPress: lie([28, 28], [48, 84], 'bar'), inclinePress: lie([28, 28], [48, 84], 'bar'), declinePress: lie([28, 28], [48, 84], 'bar'), smithBench: lie([28, 28], [48, 84], 'bar'),
+    dbPress: lie([22, 26], [48, 84], 'db'), dbInclinePress: lie([22, 26], [48, 84], 'db'), skull: lie([12, 12], [50, 74], 'bar'),
+    fly: lie([10, 50], [50, 90], 'db'), dbFlyInc: lie([10, 50], [50, 90], 'db'),
+    curlDb: N({ h: [[4, 44], [4, -2]], eq: 'db', eh: [0.4, 1] }), curlBar: N({ h: [[8, 44], [8, -2]], eq: 'bar' }), curlCable: N({ h: [[8, 44], [8, -2]], eq: 'bar' }),
+    curlPreacher: N({ h: [[8, 44], [8, -2]], eq: 'bar' }), curlIncline: N({ h: [[4, 44], [4, -2]], eq: 'db' }), curlConc: N({ h: [[4, 44], [4, -2]], eq: 'db' }),
+    pushdown: N({ h: [[10, 2], [8, 44]], eq: 'bar' }), ohp: N({ h: [[12, -2], [10, -46]], eq: 'bar' }), dbShoulder: N({ h: [[14, -2], [12, -46]], eq: 'db' }), arnold: N({ h: [[8, 4], [12, -46]], eq: 'db' }),
+    machShoulder: N({ h: [[14, -2], [12, -46]], eq: 'handle' }), smithShoulder: N({ h: [[12, -2], [10, -46]], eq: 'bar' }),
+    frontRaise: N({ h: [[2, 44], [2, 6]], eq: 'db' }), upright: N({ h: [[8, 44], [10, -6]], eq: 'bar', eh: [1, -0.3] }), shrug: N({ h: [[4, 44], [4, 44]], eq: 'db', up: [0, 7] }),
+    deadlift: N({ hy: [74, 72], top: [50, 28], fw: [10, 10], h: [[10, 44], [10, 44]], eq: 'bar' }), rdl: N({ hy: [72, 72], top: [46, 28], fw: [10, 10], h: [[10, 44], [10, 44]], eq: 'bar' }),
+    rackPull: N({ hy: [74, 72], top: [42, 28], fw: [10, 10], h: [[10, 44], [10, 44]], eq: 'bar' }),
+    goodMorning: N({ hy: [72, 72], top: [46, 28], fw: [10, 10], h: [[26, 4], [26, 4]], eq: 'bar' }),
+    squat: N({ hy: [72, 82], fw: [12, 26], h: [[26, 4], [26, 4]], eq: 'bar', eh: [0.3, 1] }), smithSquat: N({ hy: [72, 82], fw: [12, 26], h: [[26, 4], [26, 4]], eq: 'bar' }),
+    frontSquat: N({ hy: [72, 82], fw: [12, 26], h: [[16, 0], [16, 0]], eq: 'bar' }), goblet: N({ hy: [72, 82], fw: [12, 26], h: [[4, 10], [4, 10]], eq: 'dbmid' }),
+    calf: N({ hy: [72, 64], fw: [8, 8], ft: [126, 118], h: [[4, 44], [4, 44]], eq: 'db' }),
+    facePull: N({ h: [[18, 4], [28, -6]], eq: 'none', eh: [1, -0.6] }), armPull: N({ h: [[10, -40], [8, 44]], eq: 'bar', eh: [0.2, 1] }),
+    pullup: N({ abs: 1, hy: [90, 62], top: [46, 18], fw: [6, 6], ft: [146, 118], fl: 0, h: [[34, 4], [34, 4]], eq: 'none', s: ln(60, 4, 180, 4, 'eq', 3), eh: [1, 0.6] }),
+    latPull: N({ abs: 1, hy: [104, 104], top: [60, 60], fw: [16, 16], h: [[34, 4], [30, 52]], eq: 'none', s: ln(60, 4, 180, 4, 'eq', 3) + ln(100, 112, 140, 112, 'eq', 6), eh: [1, 0.6] }),
+    dipChest: N({ abs: 1, hy: [74, 96], top: [30, 52], fw: [6, 6], ft: [128, 150], fl: 0, h: [[22, 72], [22, 72]], eq: 'none', s: ln(70, 72, 98, 72, 'eq', 3) + ln(142, 72, 170, 72, 'eq', 3), eh: [1, 0.4] }),
+    dipTri: N({ abs: 1, hy: [74, 96], top: [30, 52], fw: [6, 6], ft: [128, 150], fl: 0, h: [[22, 72], [22, 72]], eq: 'none', s: ln(70, 72, 98, 72, 'eq', 3) + ln(142, 72, 170, 72, 'eq', 3), eh: [0.3, 0.8] })
+  };
+  FR.hangLeg = null;
+  FR.latPullClose = null;
+  function frontOf(key) { return key && key.indexOf('F.') !== 0 ? FR[key] || null : null; }
+  function frontSvg(key, k) { var sp = FR[key]; if (!sp) return ''; return sp.lie ? frontLie(sp, k) : frontN(sp, k); }
+
+  /* ---------- 그립(잡는 법) ---------- */
+  var GP = {
+    bb: ['over', 1.5, '오버핸드(손등이 위)로 어깨너비의 약 1.5배. 엄지로 바를 감싸 쥐고, 바는 손바닥 아래쪽에 얹어 손목이 꺾이지 않게 합니다'],
+    db: ['over', 1.0, '덤벨 가운데를 손바닥 전체로 감싸 쥐고 손목을 곧게 유지합니다 (손바닥은 앞쪽 또는 마주보게)'],
+    dbn: ['neutral', 1.0, '손바닥이 서로 마주보게 덤벨을 쥡니다 (망치 잡기, 엄지가 위)'],
+    handle: ['neutral', 1.0, '손잡이를 손바닥 중앙으로 감싸 쥐고 손목을 곧게 둡니다'],
+    none: null
+  };
+  var GK = {
+    benchPress: GP.bb, inclinePress: GP.bb, declinePress: GP.bb, smithBench: GP.bb, skull: ['over', 0.7, '어깨너비보다 좁게 오버핸드로 쥡니다. 팔꿈치를 벌리지 않고 고정합니다'],
+    dbPress: GP.db, dbInclinePress: GP.db, fly: ['neutral', 1.6, '손바닥이 서로 마주보게, 팔꿈치를 살짝 굽힌 채 쥐고 바깥으로 넓게 벌립니다'], dbFlyInc: ['neutral', 1.6, '손바닥이 서로 마주보게 쥐고 팔꿈치를 살짝 굽힌 채 벌립니다'],
+    pullover: ['cup', 0.3, '덤벨 한쪽 끝을 두 손으로 받치듯 감싸 쥡니다 (엄지와 검지로 삼각형)'], machPress: ['over', 1.1, '손잡이를 오버핸드로 쥐고 손목을 곧게 둡니다'], pecDeck: ['neutral', 1.4, '손바닥으로 패드/손잡이를 감싸고 팔꿈치를 어깨 높이로 둡니다'],
+    crossHigh: GP.handle, crossLow: GP.handle, pushup: ['floor', 1.5, '손은 어깨보다 약간 넓게, 손가락은 앞쪽을 향하게 바닥을 짚습니다'], pike: ['floor', 1.2, '손은 어깨너비, 손가락은 앞쪽으로 바닥을 짚습니다'],
+    dipChest: ['neutral', 1.0, '평행봉을 손바닥이 안쪽을 향하게 감싸 쥐고 몸을 앞으로 기울입니다'], dipTri: ['neutral', 1.0, '평행봉을 손바닥이 안쪽을 향하게 쥐고 몸을 세웁니다'], benchDip: ['floor', 1.0, '벤치 모서리를 짚고 손가락은 앞쪽(몸 쪽)을 향하게 합니다'],
+    deadlift: ['over', 1.0, '정강이 바로 바깥쪽을 어깨너비로 오버핸드. 무거울 때는 한 손을 언더로 쥐는 혼합 그립을 씁니다'], rdl: ['over', 1.0, '오버핸드, 어깨너비로 쥐고 팔은 곧게 편 채 바를 다리에 붙여 내립니다'],
+    goodMorning: ['over', 1.8, '바를 어깨 뒤(승모근)에 얹고 어깨너비보다 넓게 쥐어 고정합니다'], rackPull: ['over', 1.0, '오버핸드, 어깨너비로 쥡니다'],
+    pullup: ['over', 1.5, '오버핸드(손등이 나를 향함), 어깨너비보다 넓게. 엄지는 봉을 감쌉니다'], latPull: ['over', 1.7, '바의 양끝 쪽을 오버핸드로, 어깨너비보다 넓게 쥡니다'],
+    seatedRow: ['neutral', 0.7, 'V자 손잡이를 손바닥이 서로 마주보게 쥡니다'], bentRow: ['over', 1.0, '오버핸드, 어깨너비로 쥡니다 (언더핸드로 쥐면 등 아래쪽 자극이 커집니다)'], dbRow: ['neutral', 1.0, '손바닥이 몸 쪽을 향하게 덤벨을 쥡니다'],
+    armPull: ['over', 1.0, '바나 로프를 가볍게 오버핸드로 쥐고 팔은 곧게 폅니다'], facePull: ['neutral', 0.8, '로프 양끝을 손바닥이 마주보게 쥐고 엄지가 얼굴 쪽을 향하게 당깁니다'],
+    shrug: GP.dbn, invRow: ['over', 1.5, '오버핸드, 어깨너비보다 넓게 봉을 쥡니다'], ohp: ['over', 1.2, '오버핸드, 어깨너비보다 약간 넓게. 손목은 곧게, 바는 손바닥 아래쪽에 얹습니다'],
+    dbShoulder: ['over', 1.1, '손바닥이 앞을 향하게 덤벨을 쥐고 어깨 옆에서 시작합니다'], arnold: ['under', 0.9, '손바닥이 얼굴을 향한 자세(언더)에서 올리며 돌려 손바닥이 앞을 향하게(오버) 만듭니다'],
+    machShoulder: ['over', 1.1, '손잡이를 오버핸드로 쥐고 손목을 곧게 둡니다'], smithShoulder: ['over', 1.2, '오버핸드, 어깨너비보다 약간 넓게 쥡니다'],
+    frontRaise: ['over', 0.4, '손등이 앞을 향하게(오버) 덤벨을 쥐고 팔을 곧게 들어 올립니다'], upright: ['over', 0.8, '어깨너비보다 좁게 오버핸드로 쥐고 몸 가까이 끌어올립니다'],
+    curlDb: ['under', 1.0, '손바닥이 위를 향하게(언더핸드) 쥐고 팔꿈치를 옆구리에 붙입니다'], curlBar: ['under', 1.0, '언더핸드, 어깨너비. EZ바는 굽은 부분에 손목이 편한 각도로 쥡니다'], curlCable: ['under', 1.0, '언더핸드, 어깨너비로 바를 쥐고 팔꿈치를 고정합니다'],
+    curlPreacher: ['under', 0.9, '언더핸드, 어깨너비보다 약간 좁게 쥐고 위팔을 패드에 밀착합니다'], curlIncline: ['under', 1.0, '손바닥이 위를 향하게 덤벨을 쥐고 팔을 아래로 늘어뜨립니다'], curlConc: ['under', 0.3, '손바닥이 위를 향하게 덤벨을 쥐고 팔꿈치를 허벅지 안쪽에 댑니다'],
+    wristCurl: ['under', 0.5, '손바닥이 위를 향하게 바를 쥐고 손목만 움직입니다'], pushdown: ['over', 0.7, '바는 오버핸드로 좁게, 로프는 손바닥이 마주보게 쥐고 팔꿈치를 옆구리에 붙입니다'],
+    ohTri: ['cup', 0.3, '덤벨 한쪽 끝을 두 손으로 받치듯 감싸 쥐고 팔꿈치를 머리 옆에 모읍니다'], kickback: GP.dbn, farmer: ['neutral', 1.2, '손바닥이 몸을 향하게 덤벨을 쥐고 어깨를 내립니다'],
+    hangLeg: ['over', 1.2, '오버핸드, 어깨너비보다 약간 넓게 봉을 쥡니다'], toesBar: ['over', 1.3, '오버핸드, 어깨너비보다 넓게 봉을 쥡니다'],
+    squat: ['over', 1.8, '바를 어깨 뒤(승모근)에 얹고 어깨너비보다 넓게 쥐어 고정합니다'], frontSquat: ['over', 1.0, '손가락 끝을 바 아래에 걸고 팔꿈치를 높이 들어 바를 어깨 앞에 얹습니다'],
+    goblet: ['cup', 0.3, '덤벨 한쪽 끝을 두 손으로 받쳐 가슴 앞에 안습니다'], smithSquat: ['over', 1.8, '바를 어깨에 얹고 어깨너비보다 넓게 쥡니다'], hack: ['neutral', 1.0, '어깨 패드 아래 손잡이를 쥡니다'],
+    legPress: GP.handle, legExt: GP.handle, legCurlSeat: GP.handle, legCurlLie: GP.handle, lunge: GP.dbn, bulgarian: GP.dbn, hipThrust: ['over', 1.4, '바를 엉덩이 위에 얹고 양손으로 넓게 눌러 고정합니다'], stepup: GP.dbn,
+    swing: ['over', 0.4, '두 손으로 손잡이를 위에서 감싸 쥡니다'], chop: ['cup', 0.4, '두 손을 겹쳐 손잡이를 쥡니다'], battle: ['neutral', 1.0, '로프 끝을 손바닥이 마주보게 쥡니다'], row: ['over', 1.0, '손잡이를 오버핸드로 쥐고 손목을 곧게 둡니다'],
+    cableCrunch: ['neutral', 0.4, '로프를 머리 옆에 두 손으로 고정합니다']
+  };
+  var GU = { under: '언더핸드(손바닥이 위)', over: '오버핸드(손등이 위)', neutral: '뉴트럴(손바닥 마주봄)', cup: '두 손 받침', floor: '바닥 짚기' };
+  function gripOf(name, key) {
+    var n = String(name || '');
+    if (/친업/.test(n)) return ['under', 1.0, '손바닥이 나를 향하게(언더핸드), 어깨너비로 봉을 쥡니다'];
+    if (/클로즈그립 랫풀다운/.test(n)) return ['neutral', 0.5, 'V자 손잡이를 손바닥이 마주보게 쥡니다'];
+    if (/클로즈그립 벤치/.test(n)) return ['over', 0.7, '어깨너비 안팎으로 좁게 오버핸드로 쥡니다. 팔꿈치는 옆구리에 붙입니다'];
+    if (/해머/.test(n)) return ['neutral', 1.0, '손바닥이 서로 마주보게(엄지가 위) 덤벨을 쥡니다'];
+    if (/랜드마인/.test(n)) return ['cup', 0.4, '바 끝을 두 손으로 겹쳐 쥡니다'];
+    if (/리버스 컬|리버스 리스트/.test(n)) return ['over', 1.0, '손등이 위를 향하게(오버핸드) 쥡니다'];
+    if (/로프/.test(n)) return ['neutral', 0.6, '로프 끝을 손바닥이 마주보게 쥐고 팔꿈치를 옆구리에 붙입니다'];
+    return GK[key] || null;
+  }
+  function handShape(t, cx, cy) {
+    var o = '<circle class="eq" cx="' + cx + '" cy="' + cy + '" r="7"/>';
+    if (t === 'over') return o + '<path class="bd" stroke-width="8" d="M' + (cx - 13) + ' ' + (cy + 6) + ' Q' + (cx - 15) + ' ' + (cy - 17) + ' ' + cx + ' ' + (cy - 16) + ' Q' + (cx + 15) + ' ' + (cy - 17) + ' ' + (cx + 13) + ' ' + (cy + 6) + '"/><path class="bd" stroke-width="6" d="M' + (cx - 9) + ' ' + (cy + 13) + ' L' + (cx + 5) + ' ' + (cy + 12) + '"/>';
+    if (t === 'under') return o + '<path class="bd" stroke-width="8" d="M' + (cx - 13) + ' ' + (cy - 6) + ' Q' + (cx - 15) + ' ' + (cy + 17) + ' ' + cx + ' ' + (cy + 16) + ' Q' + (cx + 15) + ' ' + (cy + 17) + ' ' + (cx + 13) + ' ' + (cy - 6) + '"/><path class="bd" stroke-width="6" d="M' + (cx - 9) + ' ' + (cy - 13) + ' L' + (cx + 5) + ' ' + (cy - 12) + '"/>';
+    if (t === 'neutral') return o + '<path class="bd" stroke-width="8" d="M' + (cx - 6) + ' ' + (cy - 13) + ' Q' + (cx + 17) + ' ' + (cy - 15) + ' ' + (cx + 16) + ' ' + cy + ' Q' + (cx + 17) + ' ' + (cy + 15) + ' ' + (cx - 6) + ' ' + (cy + 13) + '"/><path class="bd" stroke-width="6" d="M' + (cx - 12) + ' ' + (cy - 9) + ' L' + (cx - 12) + ' ' + (cy + 3) + '"/>';
+    if (t === 'cup') return '<circle class="eq" cx="' + cx + '" cy="' + (cy - 6) + '" r="10"/><path class="bd" stroke-width="7" d="M' + (cx - 17) + ' ' + (cy - 4) + ' Q' + (cx - 14) + ' ' + (cy + 14) + ' ' + cx + ' ' + (cy + 14) + ' Q' + (cx + 14) + ' ' + (cy + 14) + ' ' + (cx + 17) + ' ' + (cy - 4) + '"/>';
+    if (t === 'floor') return '<rect class="bd" x="' + (cx - 12) + '" y="' + (cy - 2) + '" width="24" height="18" rx="6" stroke-width="3"/>' + [-8, -3, 2, 7].map(function (x) { return '<line class="bd" stroke-width="3" x1="' + (cx + x) + '" y1="' + (cy - 2) + '" x2="' + (cx + x) + '" y2="' + (cy - 14) + '"/>'; }).join('') + '<line class="bd" stroke-width="3" x1="' + (cx - 12) + '" y1="' + (cy + 6) + '" x2="' + (cx - 20) + '" y2="' + (cy - 4) + '"/>';
+    return o;
+  }
+  function gripSvg(g) {
+    var t = g[0], w = g[1], cx = 48, cy = 46, sx = 176, hw = 22 * w, s = '';
+    s += handShape(t, cx, cy) + '<text x="' + cx + '" y="80" text-anchor="middle" class="gt">' + (t === 'floor' ? '손 모양(위에서)' : '손 모양(단면)') + '</text>';
+    s += ln(sx - 30, 20, sx + 30, 20, 'eq2') + '<circle class="lm2" cx="' + (sx - 22) + '" cy="20" r="3"/><circle class="lm2" cx="' + (sx + 22) + '" cy="20" r="3"/>';
+    s += ln(sx - hw, 46, sx + hw, 46, 'eq', 3) + ci(sx - hw, 46, 6, 'eq') + ci(sx + hw, 46, 6, 'eq') + ln(sx - 22, 24, sx - 22, 40, 'eq2') + ln(sx + 22, 24, sx + 22, 40, 'eq2');
+    s += '<text x="' + sx + '" y="10" text-anchor="middle" class="gt">어깨너비 기준</text><text x="' + sx + '" y="68" text-anchor="middle" class="gt">손 간격 어깨너비 ×' + (Math.round(w * 10) / 10) + '</text>';
+    return '<svg viewBox="0 0 240 88" role="img" aria-label="잡는 법 그림">' + s + '</svg>';
+  }
+
   /* ---------- 모달 ---------- */
   var cur = null;
   function css() {
@@ -363,7 +493,7 @@
       '.exd .cb{stroke:var(--gold,#E8B04B);stroke-width:1.2;fill:none;opacity:.8}.exd .fl{stroke:var(--hair2,rgba(244,243,239,.3));stroke-width:2}' +
       '.exd .row{display:flex;gap:8px;margin-top:10px}.exd .row button{flex:1;min-height:44px;border-radius:999px;border:1px solid var(--hair2,rgba(244,243,239,.26));background:var(--surf,#1A1A1E);color:var(--ink,#F4F3EF);font:inherit;font-size:14px;cursor:pointer}' +
       '.exd .row button.pri{background:var(--gold,#E8B04B);border-color:var(--gold,#E8B04B);color:var(--goldink,#1A1306);font-weight:700}' +
-      '.exd .nt{font-size:11.5px;color:var(--mid,#9A9994);margin-top:8px;line-height:1.6}.exd .pr{display:flex;gap:6px}.exd .pr svg{margin:6px 0}' +
+      '.exd .gt{font-size:8px;fill:var(--mid,#9A9994);font-family:inherit}.exd .lm2{fill:var(--mid,#9A9994)}.exd .pn{flex:1;min-width:0;position:relative}.exd .pn .pl{white-space:nowrap;position:absolute;left:8px;top:6px;font-size:11px;color:var(--mid,#9A9994)}.exd .gr{margin-top:6px}.exd .nt{font-size:11.5px;color:var(--mid,#9A9994);margin-top:8px;line-height:1.6}.exd .pr{display:flex;gap:6px}.exd .pr svg{margin:6px 0}' +
       '.exw{display:inline-flex;align-items:stretch}.exw>button:first-child{border-top-right-radius:0!important;border-bottom-right-radius:0!important}' +
       '.exw>.exi{min-width:42px;padding:0!important;border-top-left-radius:0!important;border-bottom-left-radius:0!important;border-left:0!important;font-size:12px;color:var(--gold)}' +
       '.qn .exi{min-height:30px;min-width:30px;padding:0 8px;border-radius:999px;border:1px solid var(--hair2);background:var(--surf);color:var(--gold);font-size:11px;cursor:pointer;margin-left:6px}';
@@ -383,6 +513,13 @@
     var fl = tp.fl === 0 ? '' : '<line class="fl" x1="10" y1="' + FLOOR + '" x2="230" y2="' + FLOOR + '"/>';
     return fl + (tp.rot ? '<g transform="rotate(' + tp.rot + ' 120 130)">' + body + '</g>' : body);
   }
+  function panels(tp, key, k, idx, label) {
+    var isF = key.indexOf('F.') === 0, h = '';
+    h += '<div class="pn">' + svgWrap(frameSvg(tp, key, k, idx)) + '<span class="pl">' + (isF ? '정면' : '옆모습') + '</span></div>';
+    var fk = isF ? '' : (FR[key] ? frontSvg(key, tp.p.length > 2 ? k : (k > .5 ? 1 : k)) : '');
+    if (fk) h += '<div class="pn">' + svgWrap(fk) + '<span class="pl">' + (FR[key].lie ? '발쪽에서 본 모습' : '정면') + '</span></div>';
+    return h;
+  }
   function svgWrap(inner, small) { return '<svg viewBox="0 -16 240 166" role="img" aria-label="운동 동작 설명 그림"' + (small ? '' : '') + '>' + inner + '</svg>'; }
   function close() {
     if (!cur) return; cancelAnimationFrame(cur.raf); document.removeEventListener('keydown', cur.key);
@@ -398,6 +535,8 @@
     var h = '<div class="exd" role="dialog" aria-modal="true" aria-label="' + ex.name.replace(/"/g, '') + ' 동작 설명"><h3></h3><div class="sb"></div>';
     if (tp) h += '<div id="exd-stage"></div><p class="sb" id="exd-n"></p>';
     else h += '<p class="sb" style="margin:14px 0">이 운동은 아직 동작 그림이 없습니다. 직접 추가한 운동이거나 그림 제작 대상이 아닌 운동입니다.</p>';
+    var gr = tp ? gripOf(ex.name, key) : null;
+    if (gr) h += '<div class="gr">' + gripSvg(gr) + '<p class="sb"><b>잡는 법</b> · ' + gr[2] + '</p></div>';
     h += '<p class="nt">DATASMITH가 직접 그린 단순화한 설명 그림입니다. 실제 자세와 다를 수 있으니, 처음에는 가벼운 무게로 시작하고 정확한 자세는 전문가에게 확인받으세요.</p>';
     h += '<div class="row"><button type="button" id="exd-x">닫기</button>' + (onAdd ? '<button type="button" class="pri" id="exd-add">' + (ex.added ? '목록에서 빼기' : '목록에 추가') + '</button>' : '') + '</div></div>';
     bg.innerHTML = h; bg.querySelector('h3').textContent = ex.name; bg.querySelector('.sb').textContent = meta;
@@ -411,9 +550,11 @@
     if (!tp) return;
     bg.querySelector('#exd-n').textContent = tp.n || '';
     var stage = bg.querySelector('#exd-stage'), n = tp.p.length;
+    stage.className = 'pr';
     if (reduce) {
-      var ks = key.indexOf('F.') === 0 ? [0, 1] : tp.p.map(function (_, i) { return i; });
-      stage.className = 'pr'; stage.innerHTML = ks.map(function (kv, i) { return svgWrap(frameSvg(tp, key, key.indexOf('F.') === 0 ? kv : (i % 2 ? 1 : 0), key.indexOf('F.') === 0 ? 0 : i)); }).join('');
+      var multi = key.indexOf('F.') === 0 ? [[0, 0], [1, 1]] : tp.p.map(function (_, i) { return [n > 2 ? i / n : (i % 2), i]; });
+      stage.className = ''; stage.style.display = 'flex'; stage.style.flexWrap = 'wrap'; stage.style.gap = '6px';
+      stage.innerHTML = multi.map(function (kv) { return '<div style="flex:1 1 100%;display:flex;gap:6px">' + panels(tp, key, kv[0], kv[1]) + '</div>'; }).join('');
       return;
     }
     var t0 = 0, PER = tp.hold ? 3200 : (n > 2 ? 1500 * n : 3000);
@@ -423,10 +564,10 @@
       if (n > 2) { var pos = ph * n, i = Math.floor(pos), u = pos - i; idx = i + (u < .2 ? 0 : u > .8 ? 1 : ease((u - .2) / .6)); k = ((idx % n) / n); }
       else { var q = ph < .15 ? 0 : ph < .5 ? ease((ph - .15) / .35) : ph < .65 ? 1 : 1 - ease((ph - .65) / .35); k = q; idx = q; }
       if (n > 2 && key.indexOf('F.') !== 0) { /* 여러 장 */ }
-      stage.innerHTML = svgWrap(frameSvg(tp, key, n > 2 ? (idx % n) / n : k, n > 2 ? idx : k));
+      stage.innerHTML = panels(tp, key, n > 2 ? (idx % n) / n : k, n > 2 ? idx : k);
       st.raf = requestAnimationFrame(tick);
     }
     st.raf = requestAnimationFrame(tick);
   }
-  window.WK_DEMO = { open: open, close: close, has: function (name, part) { return !!tpl(map(name, part)); }, map: map, _T: T, _F: F, _frameKey: function (key, i) { var tp = tpl(key); if (!tp) return ''; var n = tp.p.length; return svgWrap(frameSvg(tp, key, n > 2 ? i / n : (i % 2), n > 2 ? i : (i % 2))); }, _n: function (key) { var tp = tpl(key); return tp ? (key.indexOf('F.') === 0 ? 2 : tp.p.length) : 0; }, _frame: function (name, part, which) { var key = map(name, part), tp = tpl(key); if (!tp) return ''; return svgWrap(frameSvg(tp, key, which ? 1 : 0, which ? 1 : 0)); } };
+  window.WK_DEMO = { open: open, close: close, has: function (name, part) { return !!tpl(map(name, part)); }, map: map, _T: T, _F: F, _frameKey: function (key, i) { var tp = tpl(key); if (!tp) return ''; var n = tp.p.length; return svgWrap(frameSvg(tp, key, n > 2 ? i / n : (i % 2), n > 2 ? i : (i % 2))); }, _fr: function (key, i) { return FR[key] ? svgWrap(frontSvg(key, i)) : ''; }, _frk: function () { return Object.keys(FR).filter(function (k) { return FR[k]; }); }, _grip: function (n, k) { var g = gripOf(n, k); return g ? gripSvg(g) : ''; }, _n: function (key) { var tp = tpl(key); return tp ? (key.indexOf('F.') === 0 ? 2 : tp.p.length) : 0; }, _frame: function (name, part, which) { var key = map(name, part), tp = tpl(key); if (!tp) return ''; return svgWrap(frameSvg(tp, key, which ? 1 : 0, which ? 1 : 0)); } };
 })();

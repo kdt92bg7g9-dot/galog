@@ -66,3 +66,7 @@
 .fig .rg[aria-pressed=true] .ln path{stroke:#F4B3AE}
 .fig .fl{font-size:12px;text-anchor:middle;fill:var(--mid)}
 .qn{display:flex;align-items:center;gap:6px}.qn .btn{margin-left:auto}
+
+button,[data-act],.stp input{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.stp .stn{width:58px;height:36px;padding:0 2px;text-align:center;border:1px solid var(--hair2);border-radius:10px;background:var(--bg);color:var(--ink);font-size:16px;font-weight:700;-webkit-appearance:none;appearance:none}
+.stp .stn:focus{outline:2px solid var(--gold);outline-offset:1px}
