@@ -6,13 +6,14 @@
   if (window.DS_THEME) return;
   var KEY = 'ds-theme', root = document.documentElement, mq = null;
   try { mq = window.matchMedia('(prefers-color-scheme: dark)'); } catch (e) {}
-  var themed = /^\/datasmith-(pet|cv|asset|business)(\/|$)/.test(location.pathname);
+  var themed = /^\/datasmith-(pet|cv|asset|business|workout)(\/|$)/.test(location.pathname);
   function mode() { var m = null; try { m = localStorage.getItem(KEY); } catch (e) {} return m === 'dark' || m === 'light' ? m : 'system'; }
   function eff(m) { return m === 'dark' ? 'dark' : m === 'light' ? 'light' : (mq && !mq.matches ? 'light' : 'dark'); }
   function apply() {
     var m = mode(), t = eff(m);
     root.setAttribute('data-ds-mode', m);
     root.setAttribute('data-ds-theme', t);
+    root.setAttribute('data-theme', t);   /* 홈·내 계정 등 data-theme 로 색을 정하는 화면도 같은 설정을 따릅니다 */
     if (themed) root.setAttribute('data-ds-themed', '1');
     try {
       var mt = document.querySelector('meta[name="theme-color"]');
@@ -32,9 +33,10 @@
     new MutationObserver(function () {
       var m = mode(), t = eff(m);
       if (root.getAttribute('data-ds-theme') !== t) root.setAttribute('data-ds-theme', t);
+      if (root.getAttribute('data-theme') !== t) root.setAttribute('data-theme', t);
       if (root.getAttribute('data-ds-mode') !== m) root.setAttribute('data-ds-mode', m);
       if (themed && root.getAttribute('data-ds-themed') !== '1') root.setAttribute('data-ds-themed', '1');
-    }).observe(root, { attributes: true, attributeFilter: ['data-ds-theme', 'data-ds-mode', 'data-ds-themed'] });
+    }).observe(root, { attributes: true, attributeFilter: ['data-ds-theme', 'data-ds-mode', 'data-ds-themed', 'data-theme'] });
   } catch (e) {}
   try { if (mq) (mq.addEventListener ? mq.addEventListener('change', apply) : mq.addListener(apply)); } catch (e) {}
   window.addEventListener('storage', function (e) { if (e.key === KEY) apply(); });

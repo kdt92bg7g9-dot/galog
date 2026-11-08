@@ -101,6 +101,7 @@ footer{flex-wrap:wrap;justify-content:center}
 @media (min-width:720px){.svcs{grid-template-columns:repeat(3,minmax(0,1fr))}.svcs a{padding:16px 36px 16px 18px}}
 @media (min-width:720px){.card{max-width:640px}#mship .row{grid-template-columns:repeat(4,minmax(0,1fr))}#mship #btn-plans{grid-column:auto}}
 </style>
+<link rel="stylesheet" href="/datasmith-lightpage.css?v=a3208248b2">
 </head>
 <body>
 <a class="brand rise" href="/" aria-label="DATASMITH 홈"><span class="ds-logo" style="--h:20px"><img src="/brand/datasmith-on-dark.svg?v=31e8f82b17" alt="DATASMITH"></span></a>
@@ -130,7 +131,6 @@ footer{flex-wrap:wrap;justify-content:center}
   <div class="msg" id="ms-msg" role="status" style="display:none"></div>
 </div>
 
-<div class="card rise d2" id="dsth-card"><div id="dsth"></div><p class="sub" style="margin-top:8px">DATASMITH의 모든 서비스 화면에 적용됩니다.</p></div>
 
 <div class="card rise d2" id="tut-card">
   <h2>튜토리얼</h2>
@@ -277,6 +277,7 @@ $('btn-del').onclick=async function(){
   };
 })();
 </script>
+<style>#notif-prefs-root{width:100%;max-width:560px;box-sizing:border-box}#notif-prefs-root section{margin:14px 0 0!important;border-radius:16px!important;width:100%;box-sizing:border-box}@media (min-width:720px){#notif-prefs-root{max-width:640px}}</style>
 <div id="notif-prefs-root"></div>
 <footer style="margin-top:36px;font-size:11px;color:var(--mid);display:flex;gap:18px;align-items:center"><a href="/policies/privacy.html" style="color:inherit">개인정보 처리방침</a><a href="/policies/terms.html" style="color:inherit">이용약관</a><a href="/version.html" style="color:inherit">버전 관리</a><span style="letter-spacing:.1em">© DATASMITH</span></footer>
 <div class="ds-biz" style="margin-top:10px;font-size:11px;line-height:1.8;color:var(--mid);word-break:keep-all">이메일 : <a href="mailto:admin@datasmith.co.kr" style="color:inherit;text-decoration:underline">admin@datasmith.co.kr</a><br>대표자 : 현기범<b style="display:block;margin-top:.8em;font-weight:700;color:var(--white,var(--ink,#F4F3EF))">본 서비스는 현재 시점에서 영업(사업) 활동을 영위하고 있지 않습니다. 추후 영업 활동을 시작하거나 법인으로 전환하는 경우, 서비스 홈 화면에 사전 공지한 후 사업자 정보 등 추가 정보를 기재할 예정입니다. 공지는 상시 게시될 수 있으며, 공지 후 내용이 변경될 수 있습니다.</b></div>
@@ -390,7 +391,7 @@ $('btn-del').onclick=async function(){
 <script>window.__LIVERA_NAV_NOBAR=1</script>
 <script src="/global-nav.js?v=2.10.0" defer></script>
 <script src="/install-prompt.js?v=804e932ad9" defer></script>
-<script src="/datasmith-version.js?v=1e726050dc" defer></script>
+<script src="/datasmith-version.js?v=eab6e40066" defer></script>
 <script src="/os-notify-prefs.js?v=18cb53356f" defer></script>
 <script>
 /* 연동된 로그인: 소셜 계정을 기존 계정에 연결/해제 (Supabase Manual Linking 설정 필요) */
@@ -434,6 +435,6 @@ $('btn-del').onclick=async function(){
   load().catch(function(){});
 })();
 </script>
-<script src="/datasmith-saveguard.js?v=f0d5e902f7"></script><script src="/datasmith-theme.js?v=3df085cf4f"></script><script>try{DS_THEME.mount(document.getElementById("dsth"))}catch(e){}</script>
+<script src="/datasmith-saveguard.js?v=f0d5e902f7"></script><script src="/datasmith-theme.js?v=b9d59175d1"></script>
 </body>
 </html>

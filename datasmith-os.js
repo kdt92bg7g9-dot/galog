@@ -22,13 +22,12 @@
     { key: 'member', tag: '멤버십 상태' },
     { key: 'notif', tag: '알림 요약' },
     { key: 'fav', tag: '즐겨찾는 앱' },
-    { key: 'recent', tag: '최근 실행한 앱' },
-    { key: 'apps', tag: '설치된 앱' }
+    { key: 'recent', tag: '최근 실행한 앱' }
   ];
   var DEFAULTS = {
-    theme: 'dark', accent: '#E3C98F', dock: true, tz: 'Asia/Seoul',
-    widgets: { clock: true, member: true, notif: true, fav: true, recent: true, apps: true },
-    widgetOrder: ['clock', 'fav', 'member', 'notif', 'recent', 'apps'],
+    theme: 'system', accent: '#E3C98F', dock: true, tz: 'Asia/Seoul',
+    widgets: { clock: true, member: true, notif: true, fav: true, recent: true },
+    widgetOrder: ['clock', 'fav', 'member', 'notif', 'recent'],
     favs: [], recent: {}
   };
   function fixN(a) { var f = window.DS_NAME_FIX; return f ? a.map(function (n) { n.title = f(n.title); n.body = f(n.body); return n; }) : a; }
@@ -91,10 +90,9 @@
 
   /* ---------- 설정 적용 · 저장 ---------- */
   function applyTheme() {
-    var t = P.theme === 'system'
-      ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
-      : P.theme;
-    document.documentElement.setAttribute('data-theme', t);
+    /* 화면 모드는 모든 서비스 공통(DS_THEME) 한 곳에서 적용합니다. 이 OS 설정이 그 리모컨입니다 */
+    if (window.DS_THEME) { if (window.DS_THEME.get() !== P.theme) window.DS_THEME.set(P.theme); }
+    else document.documentElement.setAttribute('data-theme', P.theme === 'system' ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : P.theme);
     document.documentElement.style.setProperty('--os-accent', P.accent);
   }
   function savePrefs(patch) {
@@ -214,13 +212,6 @@
         }).join('');
         html += '<div class="os-w" data-w="recent"><span class="wtag">최근 실행한 앱</span>'
           + (rrows || '<div class="empty">아직 실행 기록이 없습니다.</div>') + ctl(k) + '</div>';
-      } else if (k === 'apps') {
-        var arows = APPS.map(function (a) {
-          var pinned = (P.favs || []).indexOf(a.key) >= 0;
-          return '<div class="wrowwrap">' + wRow(ICO.pin, a.name, appState(a.key).label, 'a:' + a.key)
-            + '<button type="button" class="pinbtn' + (pinned ? ' on' : '') + '" data-fav="' + a.key + '" aria-label="' + a.name + ' 즐겨찾기 ' + (pinned ? '해제' : '추가') + '">' + ICO.pin + '</button></div>';
-        }).join('');
-        html += '<div class="os-w" data-w="apps"><span class="wtag">설치된 앱</span>' + arows + ctl(k) + '</div>';
       }
     });
     $('os-widgets').innerHTML = html;
@@ -352,6 +343,7 @@
     if (seq !== loadSeq) return;
     var saved = rs[2].d || {};
     P = merge(merge(DEFAULTS, saved), { widgets: merge(DEFAULTS.widgets, saved.widgets || {}) });
+    delete P.widgets.apps; P.widgetOrder = (P.widgetOrder || []).filter(function (k) { return k !== 'apps'; });  /* 「설치된 앱」 위젯 제거 */
     notifs = fixN(rs[3].d || []); unread = rs[4].d || 0;
     applyTheme(); renderAll();
     if (rs[0].err || rs[1].err) showDataError(rs[0].err || rs[1].err);

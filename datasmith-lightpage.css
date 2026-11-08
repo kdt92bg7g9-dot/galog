@@ -1,0 +1,12 @@
+/* 어두운 색 기준으로 만든 화면(내 계정·로그인)이 화면 모드 「라이트」를 따르도록 하는 덮어쓰기 — 설정은 홈의 OS 설정 한 곳에서 합니다 */
+html[data-ds-theme=light]{--bg:#F4F3EF;--coal:#FFFFFF;--white:#1A1A1D;--mid:#6B6B6E;--hair:rgba(10,10,11,.12);--hair2:rgba(10,10,11,.28);color-scheme:light}
+html[data-ds-theme=light] body{background:#F4F3EF;color:#1A1A1D}
+html[data-ds-theme=light] .card{background:#FFFFFF!important;border-color:rgba(10,10,11,.12)!important;color:#1A1A1D}
+html[data-ds-theme=light] .msg{background:#EFEDE7;color:#1A1A1D}
+html[data-ds-theme=light] input,html[data-ds-theme=light] select,html[data-ds-theme=light] textarea{background:#FFFFFF;color:#1A1A1D;border-color:rgba(10,10,11,.28)}
+html[data-ds-theme=light] #notif-prefs-root section{background:#FFFFFF!important;color:#1A1A1D!important;border-color:rgba(10,10,11,.12)!important}
+html[data-ds-theme=light] #notif-prefs-root .np-push,html[data-ds-theme=light] #notif-prefs-root .np-svc{border-color:rgba(10,10,11,.12)!important;background:rgba(10,10,11,.02)!important}
+html[data-ds-theme=light] #notif-prefs-root input[type=checkbox]{accent-color:#1A1A1D}
+html[data-ds-theme=light] #notif-prefs-root .np-evt{border-top-color:rgba(10,10,11,.1)!important}
+html[data-ds-theme=light] .primary,html[data-ds-theme=light] button.primary{background:#1A1A1D!important;color:#F4F3EF!important;border-color:#1A1A1D!important}
+html[data-ds-theme=light] .danger,html[data-ds-theme=light] button.danger{color:#B3261E}

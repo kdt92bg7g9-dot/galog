@@ -1,1 +1,1 @@
-window.DATASMITH_VERSION = '2.60.0';
+window.DATASMITH_VERSION = '2.61.0';

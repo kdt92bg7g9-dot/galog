@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob:; connect-src 'self' https://rnyfvhttbqkuaixotloc.supabase.co wss://rnyfvhttbqkuaixotloc.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; base-uri 'self'; form-action 'self' mailto:">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>컨설팅 문의 · DATASMITH</title>
+<meta name="description" content="DATASMITH 서비스 최초 도입 맞춤형 컨설팅, 레거시 데이터 마이그레이션 컨설팅 문의">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg?v=b93e3387cd" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<script src="/datasmith-theme.js?v=b9d59175d1"></script>
+<script src="/global-nav.js" defer></script>
+<style>
+:root{--bg:#0A0A0B;--surf:#121214;--ink:#F4F3EF;--mid:#9A9994;--hair:rgba(244,243,239,.14);--hair2:rgba(244,243,239,.28);--gold:#E3C98F;--goldink:#1A1408}
+:root[data-ds-theme=light]{--bg:#F4F3EF;--surf:#FFFFFF;--ink:#1A1A1D;--mid:#6B6B6E;--hair:rgba(10,10,11,.12);--hair2:rgba(10,10,11,.28);--gold:#8A5F10;--goldink:#FFFFFF}
+@media (prefers-color-scheme:light){:root:not([data-ds-theme]){--bg:#F4F3EF;--surf:#FFFFFF;--ink:#1A1A1D;--mid:#6B6B6E;--hair:rgba(10,10,11,.12);--hair2:rgba(10,10,11,.28);--gold:#8A5F10;--goldink:#FFFFFF}}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased;padding-bottom:90px}
+.wrap{max-width:640px;margin:0 auto;padding:28px 16px}
+.kicker{font-size:11px;letter-spacing:.3em;color:var(--mid);font-weight:600}
+h1{font-size:26px;line-height:1.35;margin:10px 0 10px;letter-spacing:-.01em}
+.lead{font-size:14px;color:var(--mid);line-height:1.8}
+.card{background:var(--surf);border:1px solid var(--hair);border-radius:16px;padding:20px;margin-top:14px}
+.card h2{font-size:15px;margin-bottom:6px}
+.sub{font-size:12.5px;color:var(--mid);line-height:1.7}
+.pts{margin:10px 0 0 18px;font-size:13.5px;line-height:1.8}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips label{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--hair2);border-radius:12px;cursor:pointer;font-size:14px}
+.chips input{width:18px;height:18px;accent-color:var(--gold)}
+.chips label:has(input:checked){border-color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,transparent)}
+.fld{margin-top:14px}
+.fld label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+.in{width:100%;padding:12px 14px;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--hair2);border-radius:12px}
+textarea.in{min-height:160px;resize:vertical;line-height:1.6}
+.in:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:12px;border:1px solid var(--hair2);background:none;color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.btn.pri{background:var(--gold);color:var(--goldink);border-color:var(--gold);width:100%}
+.row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.msg{margin-top:12px;font-size:13px;color:var(--mid);line-height:1.7}.msg.err{color:#E5736B}
+.small{font-size:11.5px;color:var(--mid);line-height:1.8;margin-top:16px}
+a{color:inherit}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">CONSULTING</div>
+  <h1>도입부터 데이터 이전까지,<br>전문 컨설턴트가 함께합니다</h1>
+  <p class="lead">DATASMITH 서비스를 처음 도입하실 때의 <b>맞춤형 컨설팅</b>, 그리고 기존에 쓰시던 자료를 옮기는 <b>레거시 데이터 마이그레이션 컨설팅</b>을 안내해 드립니다. 관리팀으로 문의하시면 전문 컨설턴트를 연결해, 이후에도 더 손쉽게 활용하실 수 있도록 돕겠습니다.</p>
+
+  <div class="card">
+    <h2>진행 방식</h2>
+    <ul class="pts">
+      <li>컨설팅은 <b>전문 인력이 1:1</b>로 진행합니다.</li>
+      <li>범위·일정·비용 등 상세 내용은 문의 접수 후 <b>소통 과정에서 안내</b>해 드립니다.</li>
+      <li>이 문의는 접수·상담 연결 목적이며, 문의만으로 비용이 발생하지 않습니다.</li>
+    </ul>
+  </div>
+
+  <form id="cf" class="card" novalidate>
+    <h2>컨설팅 문의하기</h2>
+    <p class="sub">컨설팅을 받고 싶은 서비스를 모두 골라 주세요. (중복 선택 가능)</p>
+    <div class="chips" id="svc" role="group" aria-label="컨설팅 받을 서비스"></div>
+    <div class="fld"><label for="ttl">제목</label><input class="in" id="ttl" maxlength="80" placeholder="예: 기존 엑셀 자료 이전 컨설팅 문의" autocomplete="off"></div>
+    <div class="fld"><label for="bdy">문의 내용</label><textarea class="in" id="bdy" maxlength="1500" placeholder="현재 사용 중인 방식, 옮기고 싶은 자료, 희망 일정 등을 자유롭게 적어 주세요."></textarea></div>
+    <div class="row"><button type="submit" class="btn pri">문의 메일 작성하기</button></div>
+    <div class="msg" id="msg" role="status" aria-live="polite"></div>
+    <p class="small">「문의 메일 작성하기」를 누르면 사용 중인 메일 앱에 <b>admin@datasmith.co.kr</b> 수신 메일이 작성되며, 내용을 확인하신 뒤 직접 보내 주세요. DATASMITH 는 작성하신 문의 내용을 별도로 저장하지 않습니다. 개인정보나 민감한 자료는 메일 본문에 적지 말고 상담 과정에서 안내받은 방법으로 전달해 주세요. 메일 앱이 열리지 않으면 아래 「내용 복사」 후 관리팀 메일로 보내 주세요.</p>
+    <div class="row"><button type="button" class="btn" id="cp">내용 복사</button><a class="btn" href="mailto:admin@datasmith.co.kr">관리팀 메일 주소로 직접 문의</a></div>
+  </form>
+</div>
+<script>
+(function () {
+  /* 컨설팅 대상 = 존재하는 모든 서비스(홈·컨설팅 자신 제외). 서비스가 추가되면 global-nav.js 의 DS_SERVICES 에 추가하면 자동으로 보입니다 */
+  var FALLBACK = ['DATASMITH Asset', 'DATASMITH Pet', 'DATASMITH CV', 'DATASMITH Business', 'DATASMITH Workout'];
+  function names() { var a = window.DS_SERVICES; return a && a.length ? a.filter(function (x) { return x.key !== 'home'; }).map(function (x) { return x.name; }) : FALLBACK; }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function draw() { document.getElementById('svc').innerHTML = names().map(function (n, i) { return '<label><input type="checkbox" name="s" value="' + esc(n) + '"> ' + esc(n) + '</label>'; }).join(''); }
+  draw(); window.addEventListener('load', function () { setTimeout(function () { if (!document.querySelector('#svc input:checked')) draw(); }, 400); });
+  var $ = function (id) { return document.getElementById(id); };
+  function collect() {
+    var s = [].slice.call(document.querySelectorAll('#svc input:checked')).map(function (i) { return i.value; }), t = $('ttl').value.trim(), b = $('bdy').value.trim(), m = $('msg');
+    m.className = 'msg';
+    if (!s.length) { m.className = 'msg err'; m.textContent = '컨설팅 받을 서비스를 1개 이상 선택해 주세요.'; return null; }
+    if (!t) { m.className = 'msg err'; m.textContent = '제목을 입력해 주세요.'; $('ttl').focus(); return null; }
+    if (!b) { m.className = 'msg err'; m.textContent = '문의 내용을 입력해 주세요.'; $('bdy').focus(); return null; }
+    return { subject: '[컨설팅 문의] ' + t, body: '■ 컨설팅 받을 서비스\n' + s.join(', ') + '\n\n■ 문의 내용\n' + b + '\n\n— DATASMITH 컨설팅 문의 화면에서 작성됨' };
+  }
+  $('cf').addEventListener('submit', function (e) {
+    e.preventDefault(); var d = collect(); if (!d) return;
+    location.href = 'mailto:admin@datasmith.co.kr?subject=' + encodeURIComponent(d.subject) + '&body=' + encodeURIComponent(d.body);
+    $('msg').textContent = '메일 앱이 열리면 내용을 확인하고 보내 주세요. 열리지 않으면 「내용 복사」를 이용해 주세요.';
+  });
+  $('cp').addEventListener('click', function () {
+    var d = collect(); if (!d) return; var t = '받는 사람: admin@datasmith.co.kr\n제목: ' + d.subject + '\n\n' + d.body;
+    function ok() { $('msg').className = 'msg'; $('msg').textContent = '복사했습니다. 메일 앱에 붙여 넣어 admin@datasmith.co.kr 로 보내 주세요.'; }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, function () { $('msg').textContent = '복사하지 못했습니다. 내용을 직접 선택해 복사해 주세요.'; }); else $('msg').textContent = '이 브라우저에서는 복사를 지원하지 않습니다. 내용을 직접 복사해 주세요.';
+  });
+})();
+</script>
+</body>
+</html>
