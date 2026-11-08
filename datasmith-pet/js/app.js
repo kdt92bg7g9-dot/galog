@@ -3662,11 +3662,12 @@ function viewActivity() {
         <div class="clock" style="margin-top:6px"><span id="walkClock">${active ? elapsedStr(active) : '00:00:00'}</span>
           <small>${active ? '시작 ' + hhmm(new Date(active)) + ' · 종료를 누르면 기록됩니다' : '시작을 누르면 시간과 거리를 자동 계산합니다'}</small>${active && window.WalkGps ? window.WalkGps.liveHtml() : ''}${active && window.WalkMulti ? window.WalkMulti.liveHtml() : ''}</div>
       </div>
-      <div style="margin-left:auto;display:flex;gap:8px">
+      <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
         ${active
           ? `<button class="btn btn-sig" data-act="walk-stop">■ 산책 종료</button>`
           : `<button class="btn btn-primary" data-act="walk-start">▶ 산책 시작</button>`}
         <button class="btn btn-line" data-act="add-walk">수동 입력</button>
+        ${active ? `<button class="btn btn-line" data-act="walk-cancel" style="flex:0 0 100%;color:var(--ink-3);font-size:13px">산책 취소 (기록하지 않음)</button>` : ''}
       </div>
     </div>
 
@@ -4495,6 +4496,14 @@ document.addEventListener('click', (e) => {
         closeSheet(); S.route = 'activity'; actTab = 'walk'; render(); toast(useGps ? '산책을 시작합니다 · 위치 기록 중' : '산책을 시작합니다');
       };
       if (window.WalkGps) window.WalkGps.ask(go); else go(false);
+      break;
+    }
+    case 'walk-cancel': {
+      if (!S.walkActive) break;
+      if (!window.confirm('⚠ 진행 중인 산책을 취소할까요?\n지금까지의 시간·거리·경로는 저장되지 않고, 복원할 수 없습니다.')) break;
+      if (!window.confirm('정말 취소할까요?\n이 산책은 기록으로 남지 않습니다.')) break;
+      if (window.WalkGps) window.WalkGps.finish();   /* 위치 추적 중지 + 임시 경로 폐기 */
+      S.walkActive = null; save(); render(); toast('산책을 취소했습니다. 기록은 저장되지 않았습니다');
       break;
     }
     case 'walk-stop': {
