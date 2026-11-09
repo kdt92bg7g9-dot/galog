@@ -1,3 +1,8 @@
+## v2.71.1 — 멤버십 복구 묶음(BUNDLE-C) (2026-11-09)
+
+- [SQL 있음] sql/BUNDLE-C-membership.sql = 1020 → 1024 → 1033 한 번에(재실행 안전). BUNDLE-A(1010) 재실행이 멤버십 함수를 옛 버전으로 덮어써서 생긴 「Master 저장 INVALID_TIER」·「Workout 이용 불가」를 복구
+- sql/README 에 주의 문구 추가
+
 ## v2.71.0 — 비공개 등급 Super (관리자 권한 설정 전용) (2026-11-09)
 
 - [SQL 있음·선택] sql/1033-membership-super.sql (롤백 포함, 1020 이후). Super = 모든 서비스(Business 포함, 신규 서비스 자동) 이용, 가입 화면·Redeem Code에는 표시되지 않음

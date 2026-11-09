@@ -154,3 +154,8 @@ psql로 실행할 때는 이 파일들을 쓰지 말고 000-master-all-in-one.sq
 ## 1033 Super 등급(관리자 전용, 선택)
 - 필요: 1020 후. 가입 화면·Redeem Code에는 나오지 않고 「회원 권한 관리」에서만 지정하는 비공개 등급. 모든 서비스(Business 포함, 앞으로 추가될 서비스도 자동)를 이용. 롤백: 1033-membership-super-rollback.sql (Super 회원은 Master로 변경)
 - https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1033-membership-super.sql
+
+## 주의: 1010 / BUNDLE-A 를 다시 실행하면
+- 1010 안의 멤버십 함수(has_service_access·redeem_code·admin_set_membership 등)가 옛 버전으로 덮어써져, Master 저장 시 INVALID_TIER·Workout 이용 불가가 생깁니다.
+- 복구: `BUNDLE-C-membership.sql` 한 파일 실행(1020 → 1024 → 1033). 재실행 안전.
+- https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/BUNDLE-C-membership.sql
