@@ -188,3 +188,9 @@ psql로 실행할 때는 이 파일들을 쓰지 말고 000-master-all-in-one.sq
 - https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1038-cnc-contacts.sql
 - 되돌리기: https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1038-cnc-contacts-rollback.sql
 - 선행: 1036.
+
+## 1039 C&C 「기타」 경조사 직접 입력 이름 (선택)
+- 구분이 「기타」일 때 이용자가 적은 이름(상견례·입학식 등)을 전용 칸에 저장, 백업 포함. 이 SQL 이 없어도 직접 입력은 되고 이름이 메모 앞 「[이름]」으로 저장됩니다.
+- https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1039-cnc-kind-label.sql
+- 되돌리기: https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1039-cnc-kind-label-rollback.sql
+- 선행: 1036.
