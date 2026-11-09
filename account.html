@@ -209,6 +209,26 @@ footer{flex-wrap:wrap;justify-content:center}
   <p class="warn">상대가 수락하기 전에는 아무것도 공유되지 않아요. 서비스를 끄거나 연결을 끊으면 상대는 바로 내 기록을 볼 수 없게 되고, 각자의 기록은 지워지지 않아요. 가족·지인처럼 믿을 수 있는 사람과만 연결하세요. 서비스별 공유 범위(자산·반려동물·Business 메뉴 권한 등)는 차례로 이 화면에서 설정할 수 있게 열려요.</p>
 </div>
 
+<div class="card rise d2" id="mkt-card">
+  <h2>마케팅 정보 수신</h2>
+  <p class="sub">새 기능·이벤트 소식을 이메일로 받을지 정해요. 받지 않아도 모든 기능을 쓸 수 있어요.</p>
+  <label style="display:flex;align-items:center;gap:12px;margin-top:14px;cursor:pointer;font-size:14px"><input type="checkbox" id="mkt-on" style="width:20px;height:20px;margin:0;accent-color:#C3B4F2;cursor:pointer"><span>마케팅 정보 수신에 동의해요</span></label>
+  <p class="sub" id="mkt-at" style="margin-top:8px"></p>
+  <script>
+  (function(){
+    var box=document.getElementById('mkt-on'),at=document.getElementById('mkt-at');if(!box)return;
+    function fmt(t){var d=new Date(t);return isNaN(d)?'':(d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0'))}
+    function cl(){return window.__liveraSb||window.sb}
+    function show(c){box.checked=!!(c&&c.marketing);at.textContent=c&&c.marketing_at?((c.marketing?'동의':'미동의')+' · '+fmt(c.marketing_at)+' 기준'):''}
+    var tries=0;(function init(){var s=cl();if(!s){if(tries++<40)setTimeout(init,250);return}
+      s.auth.getUser().then(function(r){var u=r&&r.data&&r.data.user;show(u&&u.user_metadata&&u.user_metadata.consent)});
+      box.onchange=function(){s.auth.getUser().then(function(r){var u=r&&r.data&&r.data.user;var c=Object.assign({},(u&&u.user_metadata&&u.user_metadata.consent)||{});c.marketing=box.checked;c.marketing_at=new Date().toISOString();
+        s.auth.updateUser({data:{consent:c}}).then(function(x){if(x.error){box.checked=!box.checked;at.textContent='저장하지 못했어요. 다시 시도해 주세요.'}else show(c)})})};
+    })();
+  })();
+  </script>
+</div>
+
 <div class="card rise d2" id="tut-card">
   <h2>튜토리얼</h2>
   <p class="sub">DATASMITH 사용법을 1분 만에 둘러보세요. 언제든 건너뛸 수 있어요.</p>
@@ -549,6 +569,8 @@ $('btn-del').onclick=async function(){
       var pend=null;try{pend=JSON.parse(localStorage.getItem('livera.pending')||'null')}catch(e){}
       if(pend){
         localStorage.removeItem('livera.pending');
+        /* 구글로 가입한 경우: 가입 화면에서 받은 약관 동의를 계정 정보에 저장(이메일 가입은 가입할 때 이미 저장됨) */
+        if(pend.consent&&!(u.user_metadata&&u.user_metadata.consent)){try{await sb2.auth.updateUser({data:{consent:pend.consent}})}catch(e){}}
         var wel=pend.sso?'가입이 끝났어요. ':'';
         var hasM=false;
         if(pend.sso){try{var mq=await sb2.rpc('my_membership');hasM=!!(mq&&mq.data&&mq.data.tier)}catch(e){}}

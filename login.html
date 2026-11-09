@@ -42,6 +42,16 @@ button.primary{width:100%;font:inherit;font-size:13px;font-weight:700;letter-spa
 button.primary:hover{background:transparent;color:var(--white)}
 button.primary:disabled{opacity:.45;cursor:default}
 .note{font-size:11px;color:var(--mid);line-height:1.9;margin-top:16px}
+.cs{margin:18px 0 4px;border:1px solid var(--hair);padding:6px 14px}
+.cs .ci{display:flex;align-items:center;gap:12px;padding:11px 0;font-size:14px;color:var(--white);cursor:pointer;margin:0;letter-spacing:0;font-weight:500}
+.cs .ci+.ci{border-top:1px solid var(--hair)}
+.cs .ci.all{font-weight:700}
+.cs input[type=checkbox]{width:20px;height:20px;flex:none;margin:0;padding:0;accent-color:#C3B4F2;cursor:pointer}
+.cs .ci span{flex:1}
+.cs .ci a{color:var(--white);text-decoration:underline;text-underline-offset:3px}
+.cs .ci em{font-style:normal;color:var(--mid);font-size:12.5px;margin-left:2px}
+.cs .mk{font-size:11px;color:var(--mid);line-height:1.7;padding:0 0 10px 32px;margin-top:-6px}
+
 .note a{color:var(--white);text-underline-offset:3px}
 .msg{border:1px solid var(--hair);background:#1B1B1D;color:var(--white);padding:11px 13px;font-size:11.5px;line-height:1.7;margin-top:16px;display:none}
 .msg.ok{display:block;background:var(--white);border-color:var(--white);color:#0A0A0B}
@@ -211,6 +221,13 @@ html[data-ds-theme=light] .lg-lt,html[data-theme=light] .lg-lt{display:inline-bl
             <div id="su-s3" style="display:none">
               <button type="button" class="su-back" data-back="2">← 이전 단계</button>
               <div id="su-summary" class="note" style="border:1px solid var(--hair);padding:10px 12px;margin-top:6px"></div>
+              <div class="cs" id="up-consent" role="group" aria-label="약관 동의">
+                <label class="ci all"><input type="checkbox" id="cs-all"><span>전체 동의</span></label>
+                <label class="ci"><input type="checkbox" class="cs-i" id="cs-terms"><span><a href="/policies/terms.html" target="_blank" rel="noopener">이용약관</a> 동의 <em>(필수)</em></span></label>
+                <label class="ci"><input type="checkbox" class="cs-i" id="cs-privacy"><span><a href="/policies/privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a> 동의 <em>(필수)</em></span></label>
+                <label class="ci"><input type="checkbox" class="cs-i" id="cs-mkt"><span>마케팅 정보 수신 동의 <em>(선택)</em></span></label>
+                <p class="mk">새 기능·이벤트 소식을 이메일로 받아요. 동의하지 않아도 모든 기능을 쓸 수 있고, 내 계정에서 언제든 바꿀 수 있어요.</p>
+              </div>
               <label id="up-method-lbl">가입 방법 선택</label>
               <div class="sso" id="sso-up"></div>
               <div id="up-email-box" style="display:none">
@@ -226,7 +243,7 @@ html[data-ds-theme=light] .lg-lt,html[data-theme=light] .lg-lt{display:inline-bl
                 </div>
                 <button class="primary" type="submit" id="up-btn">계정 생성하기</button>
               </div>
-              <p class="note" id="up-note">가입하면 입력한 이메일로 확인 메일을 보내요. 이메일 인증을 마치면 선택한 멤버십을 쓸 수 있어요.<br>가입하면 <a href="/policies/terms.html">DATASMITH 이용약관</a>과 <a href="/policies/privacy.html">DATASMITH 개인정보 처리방침</a>에 동의하는 것으로 간주됩니다.</p>
+              <p class="note" id="up-note">가입하면 입력한 이메일로 확인 메일을 보내요. 이메일 인증을 마치면 선택한 멤버십을 쓸 수 있어요.</p>
             </div>
             <div id="su-done" style="display:none"></div>
           </form>
@@ -337,8 +354,20 @@ $('su-next2').onclick=async function(){
   $('su-summary').innerHTML='선택한 멤버십: <b>'+PL.PLANS[k].name+'</b>'+(names?' · '+names:(k==='master'?' · 전체 서비스(Business 제외)':(k==='business'?' · Business':'')))+(k!=='free'?'<br>이용 코드: 확인했어요.':'<br>가입 후 <b>Business를 제외한 모든 서비스</b>를 7일 동안 이용할 수 있어요.');
   suShow(3);
 };
+/* 가입 약관 동의(이용약관·개인정보 처리방침 필수, 마케팅 수신 선택) — v3.02.19.
+   동의 내용(버전·일시·마케팅 여부)은 계정 정보(user_metadata.consent)에 남깁니다. 구글 가입은 돌아온 뒤 내 계정 화면에서 저장합니다. */
+var CONSENT_VER='2026-11-10';
+function consentOk(){return $('cs-terms').checked&&$('cs-privacy').checked}
+function consentData(){var t=new Date().toISOString(),m=$('cs-mkt').checked;return {ver:CONSENT_VER,terms_at:t,privacy_at:t,marketing:m,marketing_at:t}}
+function consentNeed(){say('이용약관과 개인정보 처리방침에 동의해 주세요.',false);try{$('up-consent').scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}}
+(function(){
+  var all=$('cs-all'),items=[].slice.call(document.querySelectorAll('.cs-i'));
+  if(!all)return;
+  all.onchange=function(){items.forEach(function(i){i.checked=all.checked})};
+  items.forEach(function(i){i.onchange=function(){all.checked=items.every(function(x){return x.checked})}});
+})();
 function pendSave(sso){
-  try{localStorage.setItem('livera.pending',JSON.stringify({plan:window.__upPlan,services:window.__upSvcSel||[],code:window.__upCode||null,sso:!!sso}))}catch(e){}
+  try{localStorage.setItem('livera.pending',JSON.stringify({plan:window.__upPlan,services:window.__upSvcSel||[],code:window.__upCode||null,sso:!!sso,consent:consentData()}))}catch(e){}
 }
 function showDone(email){
   var k=window.__upPlan;
@@ -383,6 +412,7 @@ $('f-up').onsubmit=async function(e){
   if(SIGNUP_CLOSED){say('현재는 가입 가능 기간이 아닙니다. 자세한 내용은 관리팀에 문의해 주세요.',false);return}
   var plan=window.__upPlan;
   if(!plan||upStep!==3){say('멤버십을 먼저 골라 주세요.',false);return}
+  if(!consentOk()){consentNeed();return}
   if($('up-pw').value!==$('up-pw2').value){say('비밀번호가 서로 달라요.',false);return}
   try{
     var _st=await sb.rpc('account_reentry_state',{p_email:$('up-email').value.trim().toLowerCase()});
@@ -396,7 +426,7 @@ $('f-up').onsubmit=async function(e){
   say('가입하고 있어요',true);
   var r=await sb.auth.signUp({
     email:$('up-email').value.trim(),password:$('up-pw').value,
-    options:{data:{app:'livera',display_name:$('up-name').value.trim()||$('up-email').value.split('@')[0]},
+    options:{data:{app:'livera',display_name:$('up-name').value.trim()||$('up-email').value.split('@')[0],consent:consentData()},
              emailRedirectTo:location.origin+'/login.html?next='+encodeURIComponent(nextPath())}
   });
   if(r.error){if(/SIGNUP_CLOSED|Database error saving new user/i.test(r.error.message||'')){applySignupClosed('');say('현재는 가입 가능 기간이 아닙니다. 자세한 내용은 관리팀에 문의해 주세요.',false);return}say('가입하지 못했어요 — '+(r.error.message||'알 수 없는 오류'),false);return}
@@ -449,6 +479,7 @@ function buildSso(){
       if(m==='up'){
         /* 이메일 가입과 같이 멤버십(무료 서비스 1개)을 먼저 고르게 하고, 로그인 후 내 계정에서 자동 적용 */
         if(!window.__upPlan||upStep!==3){say('멤버십을 먼저 골라 주세요.',false);return}
+        if(!consentOk()){consentNeed();return}
         pendSave(true);
       }
       try{if(m!=='up')sessionStorage.setItem('livera.welcome','1');sessionStorage.setItem('livera.oauth',m==='up'?'up':'login')}catch(e){}  /* 가입은 내 계정에서 「회원가입이 완료되었습니다」로 안내하므로 로그인 알림을 띄우지 않음 */
