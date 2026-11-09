@@ -183,7 +183,7 @@ async function boot(){
   var s = await sb.auth.getSession();
   if(!(s && s.data && s.data.session)){ location.replace('/login.html?next='+encodeURIComponent('/admin-codes.html')); return; }
   var u = s.data.session.user;
-    if(window.DSMFA){try{await DSMFA.ensure(sb)}catch(e){}} var ia = await sb.rpc('livera_is_admin');
+    if(window.DSMFA){try{await DSMFA.ensure(sb)}catch(e){}} var ia = await sb.rpc('livera_is_super_admin');
   if(!(ia && ia.data === true)){ $('blocked').style.display='block'; $('app').style.display='none'; return; }
   $('app').style.display='block';
   load();
