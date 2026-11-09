@@ -1,11 +1,11 @@
-/* DATASMITH 메뉴 아이콘 (v2.74.9) — 5개 서비스 공통: 메뉴 카드·하단 탭 앞에 "같은 크기·같은 선 굵기·서비스 색" 아이콘을 붙입니다.
+/* DATASMITH 메뉴 아이콘 (v2.74.9) — 6개 서비스 공통: 메뉴 카드·하단 탭 앞에 "같은 크기·같은 선 굵기·서비스 색" 아이콘을 붙입니다.
    · 글자를 많이 읽지 않고도 무엇인지 알 수 있게 하는 UI 장식입니다. 기능·데이터·주소·API 호출 없음.
    · 라벨(글자)로 아이콘을 고르므로 각 서비스 코드는 건드리지 않습니다. 새 메뉴는 아래 RULES 에 한 줄만 추가하세요.
    · 되돌리기: global-nav.js 의 "v2.74.9 MENUICONS" 블록 삭제. */
 (function () {
   'use strict';
   if (window.__DS_MI__) return; window.__DS_MI__ = true;
-  if (!/^\/datasmith-(asset|pet|cv|workout|business)(\/|$)/.test(location.pathname)) return;
+  if (!/^\/datasmith-(asset|pet|cv|workout|business|cnc)(\/|$)/.test(location.pathname)) return;
   var C = '<circle cx="__" cy="__" r="__"/>';
   var P = { /* 24×24 선 아이콘 (선 굵기 1.75 · 둥근 끝) */
     home: '<path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/>',
@@ -39,11 +39,13 @@
     folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
     dumbbell: '<path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/>',
     food: '<path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8M9 3v8M17 3c-2 2-3 5-3 8h3v10"/>',
+    book: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M9 8h6"/>',
+    download: '<path d="M12 4v11M7 11l5 5 5-5M4 20h16"/>',
     dot: '<circle cx="12" cy="12" r="3"/>'
   };
   /* 라벨(글자) → 아이콘. 위에서부터 먼저 맞는 규칙 사용 */
   var RULES = [
-    [/^대시보드$/, 'home'], [/^입력$/, 'add'], [/^관리$/, 'sliders'], [/^보고서$/, 'chart'], [/^설정$/, 'gear'], [/^커뮤니티$/, 'chat'],
+    [/^대시보드$/, 'home'], [/^입력$/, 'add'], [/^관리$/, 'sliders'], [/^보고서$/, 'chart'], [/^설정$/, 'gear'], [/^장부$/, 'book'], [/^사람$/, 'users'], [/^준비$/, 'calc'], [/^가져오기$/, 'download'], [/^커뮤니티$/, 'chat'],
     [/건강/, 'heart'], [/내원|병원/, 'hospital'], [/산책 파티|파티/, 'flag'], [/산책|활동/, 'walk'], [/급여.*칼로리|칼로리/, 'flame'], [/급여|행동|식단/, 'bowl'], [/음수/, 'drop'],
     [/성분/, 'flask'], [/일괄/, 'layers'], [/함께|공유|멤버/, 'users'], [/커뮤니티/, 'chat'],
     [/섹션|목록/, 'list'], [/열람 코드|코드/, 'key'], [/정보 요청|요청/, 'mail'],

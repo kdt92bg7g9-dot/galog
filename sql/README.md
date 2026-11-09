@@ -170,3 +170,9 @@ psql로 실행할 때는 이 파일들을 쓰지 말고 000-master-all-in-one.sq
 - https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1035-storage-quota.sql
 - 되돌리기: https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1035-storage-quota-rollback.sql
 - 선행: 1020(멤버십)·최고관리자 함수. 실행 전에는 아무 변화 없음(화면 카드는 숨김).
+
+## 1036 DATASMITH C&C 경조사 장부 — C&C 이용에 필요 (선택이지만 C&C 사용 시 필수)
+- 서비스 목록에 'cnc' 추가 · 권한 제약 확장 · 경조사 기록 표(본인만 접근, 5,000건 한도) · 통합 백업(cnc_export/cnc_import).
+- https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1036-cnc-service.sql
+- 되돌리기: https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1036-cnc-service-rollback.sql
+- 선행: 1020(멤버십). 실행 전에는 C&C 가 "이용 권한 없음"으로 보입니다(기존 서비스는 영향 없음).

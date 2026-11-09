@@ -308,7 +308,7 @@
  }
 };
   function svcKey() {
-    var m = P.match(/^\/datasmith-(asset|pet|cv|business|workout)(\/|$)/); return m ? m[1] : null;
+    var m = P.match(/^\/datasmith-(asset|pet|cv|business|workout|cnc)(\/|$)/); return m ? m[1] : null;
   }
   function colors(key) {
     var a = window.DS_SERVICES || [], x = a.filter(function (s) { return s.key === key; })[0] || {}, dk = document.documentElement.getAttribute('data-ds-theme') !== 'light';

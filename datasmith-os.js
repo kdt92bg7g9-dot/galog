@@ -12,7 +12,8 @@
     { key: 'moapet', name: 'DATASMITH Pet', ko: 'DATASMITH Pet', desc: '반려동물 라이프 · 케어 기록', url: '/datasmith-pet/' },
     { key: 'resume', name: 'DATASMITH CV', ko: '경력 아카이브', desc: '경력 · 전문성 아카이브', url: '/datasmith-cv/#/admin' },
     { key: 'business', name: 'DATASMITH Business', ko: 'DATASMITH Business', desc: '매출 · 손익 · 업종별 관리', url: '/datasmith-business/' },
-    { key: 'workout', name: 'DATASMITH Workout', ko: 'DATASMITH Workout', desc: '종합 운동 기록 · 분석 · 커뮤니티', url: '/datasmith-workout/' }
+    { key: 'workout', name: 'DATASMITH Workout', ko: 'DATASMITH Workout', desc: '종합 운동 기록 · 분석 · 커뮤니티', url: '/datasmith-workout/' },
+    { key: 'cnc', name: 'DATASMITH C&C', ko: 'DATASMITH C&C', desc: '경조사 장부 · 주고받은 마음', url: '/datasmith-cnc/' }
   ];
   var OPEN_APPS = {};
   var TIER_KO = { free: 'Free', plus: 'Plus', premium: 'Premium', elite: 'Elite', master: 'Master', business: 'Business' };
@@ -32,7 +33,7 @@
   };
   function fixN(a) { var f = window.DS_NAME_FIX; return f ? a.map(function (n) { n.title = f(n.title); n.body = f(n.body); return n; }) : a; }
   var sb = null, P = null, mem = null, access = {}, notifs = [], unread = 0, email = '';
-  var SVC_KO = { livfolio: 'DATASMITH Asset', moapet: 'DATASMITH Pet', resume: 'DATASMITH CV', business: 'DATASMITH Business', workout: 'DATASMITH Workout', os: 'DATASMITH' };
+  var SVC_KO = { livfolio: 'DATASMITH Asset', moapet: 'DATASMITH Pet', resume: 'DATASMITH CV', business: 'DATASMITH Business', workout: 'DATASMITH Workout', cnc: 'DATASMITH C&C', os: 'DATASMITH' };
   var nfilter = 'all';
   function toast(msg) {
     var t = document.getElementById('os-toast'); if (!t) return;
@@ -233,6 +234,7 @@
     moapet: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><ellipse cx="12" cy="15.8" rx="4.6" ry="3.9"/><circle cx="6.2" cy="11.2" r="2"/><circle cx="9.9" cy="8.2" r="2.1"/><circle cx="14.1" cy="8.2" r="2.1"/><circle cx="17.8" cy="11.2" r="2"/></svg>',
     resume: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M6 2h8l5 5v15H6V2zm2.5 10.2h7v1.8h-7v-1.8zm0 3.6h7v1.8h-7v-1.8z"/></svg>',
     workout: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M3 9.5h2V7h2v10H5v-2.5H3zm18 0h-2V7h-2v10h2v-2.5h2zM8 11h8v2H8z"/></svg>',
+    cnc: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1.6 2.3L12 12.1l6.4-4.8H5.6z"/></svg>',
     business: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9 3h6a1 1 0 0 1 1 1v2h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4V4a1 1 0 0 1 1-1zm1 2v1h4V5h-4zm-6 7v6h16v-6h-7v1.5h-2V12H4z"/></svg>'
   };
   function renderDock() {

@@ -6,7 +6,7 @@
   if (window.DS_THEME) return;
   var KEY = 'ds-theme', root = document.documentElement, mq = null;
   try { mq = window.matchMedia('(prefers-color-scheme: dark)'); } catch (e) {}
-  var themed = /^\/datasmith-(pet|cv|asset|business|workout)(\/|$)/.test(location.pathname);
+  var themed = /^\/datasmith-(pet|cv|asset|business|workout|cnc)(\/|$)/.test(location.pathname);
   function mode() { var m = null; try { m = localStorage.getItem(KEY); } catch (e) {} return m === 'dark' || m === 'light' ? m : 'system'; }
   function eff(m) { return m === 'dark' ? 'dark' : m === 'light' ? 'light' : (mq && !mq.matches ? 'light' : 'dark'); }
   function apply() {

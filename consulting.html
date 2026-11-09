@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.svg?v=b93e3387cd" type="image/svg+xml">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<script src="/datasmith-theme.js?v=b9d59175d1"></script>
+<script src="/datasmith-theme.js?v=c76dde48e6"></script>
 <script src="/global-nav.js" defer></script>
 <style>
 :root{--bg:#0A0A0B;--surf:#121214;--surf2:#18181B;--ink:#F4F3EF;--mid:#9A9994;--hair:rgba(244,243,239,.14);--hair2:rgba(244,243,239,.28);--gold:#E3C98F;--goldink:#1A1408;--glow:rgba(227,201,143,.16)}
@@ -154,10 +154,10 @@ a{color:inherit}
 <script>
 (function () {
   /* 컨설팅 대상 = 존재하는 모든 서비스(홈·컨설팅 자신 제외). 서비스가 추가되면 global-nav.js 의 DS_SERVICES 에 추가하면 자동으로 보입니다 */
-  var FALLBACK = ['DATASMITH Asset', 'DATASMITH Pet', 'DATASMITH CV', 'DATASMITH Business', 'DATASMITH Workout'];
+  var FALLBACK = ['DATASMITH Asset', 'DATASMITH Pet', 'DATASMITH CV', 'DATASMITH Business', 'DATASMITH Workout', 'DATASMITH C&C'];
   function names() { var a = window.DS_SERVICES; return a && a.length ? a.filter(function (x) { return x.key !== 'home'; }).map(function (x) { return x.name; }) : FALLBACK; }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  var EMO = { Asset: 'asset', Pet: 'pet', CV: 'cv', Business: 'biz', Workout: 'gym' };
+  var EMO = { Asset: 'asset', Pet: 'pet', CV: 'cv', Business: 'biz', Workout: 'gym', 'C&C': 'asset' };
   function cnt() { var n = document.querySelectorAll('#svc input:checked').length; document.getElementById('cnt').innerHTML = '선택한 서비스 <b>' + n + '</b>개'; }
   function draw() { document.getElementById('svc').innerHTML = names().map(function (n, i) { return '<label><input type="checkbox" name="s" value="' + esc(n) + '"><span class="em"><svg class="ic" aria-hidden="true"><use href="#i-' + (EMO[n.replace('DATASMITH ', '')] || 'grid') + '"/></svg></span><span>' + esc(n.replace('DATASMITH ', '')) + '</span><span class="ck"></span></label>'; }).join(''); cnt(); }
   draw(); window.addEventListener('load', function () { setTimeout(function () { if (!document.querySelector('#svc input:checked')) draw(); }, 400); });
