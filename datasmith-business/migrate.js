@@ -62,12 +62,12 @@
   function numv(v) { return typeof v === 'number' ? v : Number(String(v == null ? '' : v).replace(/[,\s원]/g, '')); }
   function parse(text, cats, items, partners) {
     var out = { ok: false, fatal: '', entries: [], items: [], stock: [], fixed: [], partners: [], bills: [], errors: [], notes: [], newCats: [], sum: { revenue: 0, cogs: 0, expense: 0 }, from: '', to: '', skipped: [], total: 0 };
-    var raw = extract(text); if (!raw) { out.fatal = 'JSON을 찾지 못했습니다. AI가 준 내용 전체를 그대로 붙여 넣어 주세요.'; return out; }
-    var j; try { j = JSON.parse(raw); } catch (e) { out.fatal = 'JSON 형식이 올바르지 않습니다. AI에게 「JSON만 다시 출력해 주세요」라고 요청해 보세요.'; return out; }
-    if (!j || j.schema !== SCHEMA) { out.fatal = '이 JSON은 Business 옮기기용 형식이 아닙니다. 「AI 명령어 복사」로 받은 명령어로 다시 만들어 주세요.'; return out; }
+    var raw = extract(text); if (!raw) { out.fatal = 'JSON을 찾지 못했어요. AI가 준 내용을 통째로 붙여 넣어 주세요.'; return out; }
+    var j; try { j = JSON.parse(raw); } catch (e) { out.fatal = 'JSON 형식이 맞지 않아요. AI에게 「JSON만 다시 출력해 주세요」라고 요청해 보세요.'; return out; }
+    if (!j || j.schema !== SCHEMA) { out.fatal = '이 JSON은 Business 옮기기용 형식이 아니에요. 「AI 명령어 복사」로 받은 명령어로 다시 만들어 주세요.'; return out; }
     var names = ['entries', 'items', 'stock', 'fixed_costs', 'partners', 'bills'], any = false;
-    for (var q = 0; q < names.length; q++) { var arr = j[names[q]]; if (arr == null) continue; if (!Array.isArray(arr)) { out.fatal = names[q] + ' 는 목록이어야 합니다.'; return out; } if (arr.length > MAX) { out.fatal = names[q] + ' 가 ' + MAX + '건을 넘습니다(지금 ' + arr.length + '건). 나눠서 붙여 넣어 주세요.'; return out; } if (arr.length) any = true; }
-    if (!any) { out.fatal = '옮길 내용이 없습니다.'; return out; }
+    for (var q = 0; q < names.length; q++) { var arr = j[names[q]]; if (arr == null) continue; if (!Array.isArray(arr)) { out.fatal = names[q] + ' 는 목록이어야 해요.'; return out; } if (arr.length > MAX) { out.fatal = names[q] + ' 가 ' + MAX + '건을 넘습니다(지금 ' + arr.length + '건). 나눠서 붙여 넣어 주세요.'; return out; } if (arr.length) any = true; }
+    if (!any) { out.fatal = '옮길 내용이 없어요.'; return out; }
     if (Array.isArray(j.skipped)) out.skipped = j.skipped.slice(0, 20).map(function (x) { return String((x && x.reason) || x || '').slice(0, 120); }).filter(Boolean);
     var have = {}; (cats || []).forEach(function (c) { have[c.kind + '|' + c.name] = 1; });
     var newSet = {};
@@ -77,7 +77,7 @@
     function span(d) { if (!out.from || d < out.from) out.from = d; if (!out.to || d > out.to) out.to = d; }
     var seen = {};
     (j.entries || []).forEach(function (e, i) {
-      if (!e || typeof e !== 'object') return err('기록', i, '형식이 올바르지 않아요');
+      if (!e || typeof e !== 'object') return err('기록', i, '형식이 맞지 않아요');
       var date = String(e.date || '').trim(), kind = KIND[String(e.kind || '').trim()], name = String(e.category || '').trim().replace(/\s+/g, ' '), amt = numv(e.amount);
       if (!validDate(date)) return err('기록', i, '날짜(' + (date || '없음') + ')를 확인해 주세요');
       if (!kind) return err('기록', i, 'kind는 revenue·cogs·expense 중 하나여야 해요');
@@ -91,7 +91,7 @@
     });
     var iset = {}; (items || []).forEach(function (x) { iset[x.name] = 1; });
     (j.items || []).forEach(function (e, i) {
-      if (!e || typeof e !== 'object') return err('품목', i, '형식이 올바르지 않아요');
+      if (!e || typeof e !== 'object') return err('품목', i, '형식이 맞지 않아요');
       var name = String(e.name || '').trim().replace(/\s+/g, ' '), unit = String(e.unit || '개').trim(), mq = e.min_qty == null || e.min_qty === '' ? null : numv(e.min_qty), sd = e.shelf_days == null || e.shelf_days === '' ? null : Math.round(numv(e.shelf_days));
       if (!name || name.length > 40) return err('품목', i, '이름은 1~40자여야 해요');
       if (!unit || unit.length > 10) return err('품목', i, '단위는 1~10자여야 해요');
@@ -102,7 +102,7 @@
     });
     var known = {}; (items || []).forEach(function (x) { known[x.name] = 1; }); out.items.forEach(function (x) { known[x.name] = 1; });
     (j.stock || []).forEach(function (e, i) {
-      if (!e || typeof e !== 'object') return err('입출고', i, '형식이 올바르지 않아요');
+      if (!e || typeof e !== 'object') return err('입출고', i, '형식이 맞지 않아요');
       var date = String(e.date || '').trim(), kind = String(e.kind || '').trim(), item = String(e.item || '').trim().replace(/\s+/g, ' '), qty = numv(e.qty), uc = e.unit_cost == null || e.unit_cost === '' ? null : numv(e.unit_cost), ex = e.expiry_date ? String(e.expiry_date).trim() : null;
       if (!validDate(date)) return err('입출고', i, '날짜(' + (date || '없음') + ')를 확인해 주세요');
       if (!STK[kind]) return err('입출고', i, 'kind는 in·use·waste·adjust 중 하나여야 해요');
@@ -113,7 +113,7 @@
       out.stock.push({ date: date, kind: kind, item: item, qty: Math.round(qty * 1000) / 1000, unit_cost: uc == null ? null : Math.round(uc), expiry: ex || null, memo: cut(e.memo, 200, '입출고', i) }); span(date);
     });
     (j.fixed_costs || []).forEach(function (e, i) {
-      if (!e || typeof e !== 'object') return err('고정비', i, '형식이 올바르지 않아요');
+      if (!e || typeof e !== 'object') return err('고정비', i, '형식이 맞지 않아요');
       var name = String(e.name || '').trim(), cat = String(e.category || '').trim().replace(/\s+/g, ' '), amt = numv(e.amount), dom = Math.round(numv(e.day_of_month == null ? 1 : e.day_of_month)), sd = String(e.start_date || '').trim(), ed = e.end_date ? String(e.end_date).trim() : null;
       if (!name || name.length > 40) return err('고정비', i, '이름은 1~40자여야 해요');
       if (!cat || cat.length > 40) return err('고정비', i, '항목 이름은 1~40자여야 해요');
@@ -125,7 +125,7 @@
     });
     var pset = {}; (partners || []).forEach(function (x) { pset[x.name] = 1; });
     (j.partners || []).forEach(function (e, i) {
-      if (!e || typeof e !== 'object') return err('거래처', i, '형식이 올바르지 않아요');
+      if (!e || typeof e !== 'object') return err('거래처', i, '형식이 맞지 않아요');
       var name = String(e.name || '').trim().replace(/\s+/g, ' '), kind = String(e.kind || 'customer').trim();
       if (!name || name.length > 40) return err('거래처', i, '이름은 1~40자여야 해요');
       if (!PK[kind]) return err('거래처', i, 'kind는 customer·vendor·both 중 하나여야 해요');
@@ -134,7 +134,7 @@
     });
     var pk = {}; (partners || []).forEach(function (x) { pk[x.name] = 1; }); out.partners.forEach(function (x) { pk[x.name] = 1; });
     (j.bills || []).forEach(function (e, i) {
-      if (!e || typeof e !== 'object') return err('미수·미지급', i, '형식이 올바르지 않아요');
+      if (!e || typeof e !== 'object') return err('미수·미지급', i, '형식이 맞지 않아요');
       var dir = String(e.direction || '').trim(), title = String(e.title || '').trim(), pn = e.partner ? String(e.partner).trim().replace(/\s+/g, ' ') : '', amt = numv(e.amount), paid = e.paid_amount == null || e.paid_amount === '' ? 0 : numv(e.paid_amount), isd = String(e.issue_date || '').trim(), dd = String(e.due_date || '').trim();
       if (!DIR[dir]) return err('미수·미지급', i, 'direction은 receivable·payable 중 하나여야 해요');
       if (!title || title.length > 60) return err('미수·미지급', i, '제목은 1~60자여야 해요');
@@ -145,7 +145,7 @@
       out.bills.push({ direction: dir, title: title, partner: pn || null, amount: Math.round(amt), paid: Math.round(paid), issue: isd, due: dd, memo: cut(e.memo, 200, '미수·미지급', i) });
     });
     out.total = out.entries.length + out.items.length + out.stock.length + out.fixed.length + out.partners.length + out.bills.length;
-    out.ok = out.total > 0; if (!out.ok) out.fatal = '옮길 수 있는 내용이 하나도 없습니다. 아래 확인 사항을 AI에게 알려 주세요.';
+    out.ok = out.total > 0; if (!out.ok) out.fatal = '옮길 수 있는 내용이 하나도 없어요. 아래 확인 사항을 AI에게 알려 주세요.';
     out.notes = out.notes.slice(0, 10); return out;
   }
 

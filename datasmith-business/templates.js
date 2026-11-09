@@ -32,7 +32,7 @@ window.BIZ_TEMPLATES = {
     ]
   },
   custom: {
-    name: '직접 만들기', desc: '빈 상태에서 시작해 항목을 직접 추가합니다',
+    name: '직접 만들기', desc: '빈 상태로 시작해서 항목을 직접 추가해요',
     cats: [['revenue', '매출'], ['cogs', '원가'], ['expense', '운영비', 'fixed']]
   }
 };
