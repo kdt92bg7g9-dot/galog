@@ -1,40 +1,21 @@
 /* Business — 운영 계산 모듈 (감가상각 · 고정비 · 세금 계산)
-   순수 계산 함수만 담았습니다(화면·저장 없음). 세율·기준은 TAX 한 곳에서만 관리하며, 법·세율이 바뀌면 이 파일의 TAX 와 asOf 만 고칩니다.
+   순수 계산 함수만 담았습니다(화면·저장 없음). 세율·기준·점검일은 tax-rules.js 한 곳에서만 관리하며, 법·세율이 바뀌면 그 파일만 고칩니다.
    모든 결과는 참고용 추정이며 세무·회계 자문이 아닙니다. */
 (function () {
   'use strict';
 
-  /* ---------- 세율·기준 (국세청 공개 자료·법령 기준, 2026-11-08 점검) ---------- */
-  var TAX = {
-    checked: '2026-11-08',
-    // 소득세법 제55조 종합소득세 세율 (과세표준 상한, 세율, 누진공제)
-    income: [[14e6, .06, 0], [50e6, .15, 1260000], [88e6, .24, 5760000], [150e6, .35, 15440000], [300e6, .38, 19940000], [500e6, .40, 25940000], [1e9, .42, 35940000], [Infinity, .45, 65940000]],
-    localRate: .10,                       // 지방소득세 = 소득세(결정세액)의 10%
-    // 법인세법 제55조 (2026.1.1 이후 개시 사업연도부터 전 구간 +1%p)
-    corp: { y2026: [[2e8, .10], [2e10, .20], [3e11, .22], [Infinity, .25]], y2025: [[2e8, .09], [2e10, .19], [3e11, .21], [Infinity, .24]] },
-    // 사업소득(인적용역) 원천징수 3% + 지방소득세 0.3% / 기타소득(일시적 인적용역) 필요경비 60% 의제 후 20%
-    withhold: { biz: { rate: .03, label: '사업소득(프리랜서 인적용역)' }, other: { rate: .08, label: '기타소득(일시·강연료·원고료 등)' } },
-    vatRate: .10,
-    // 간이과세: 업종별 부가가치율 · 매입세액공제율 0.5% · 연 공급대가 4,800만원 미만 납부면제 · 직전연도 1억400만원 미만 간이과세
-    simple: {
-      sectors: [['retail', '소매업·음식점업·재생용 재료 수집 및 판매업', .15], ['mfg', '제조업·농업·임업·어업·소화물 전문 운송업', .20], ['lodge', '숙박업', .25],
-        ['build', '건설업·운수 및 창고업·정보통신업', .30], ['service', '그 밖의 서비스업', .30], ['pro', '금융·보험 관련 서비스업·전문·과학·기술 서비스업·사업시설관리·사업지원·임대 서비스업·부동산 임대업', .40]],
-      creditRate: .005, exemptBelow: 48e6, limit: 104e6
-    }
-  };
-  /* ---------- 출처 (법령·국세청 공식 페이지) — 계산기마다 「근거·자세히 보기」로 화면에 표시됩니다 ----------
-     링크는 국가법령정보센터 법령 페이지와 국세청 대표 주소만 사용합니다(세부 페이지 주소는 바뀔 수 있어 쓰지 않음). */
-  var LAW = 'https://www.law.go.kr/법령/', NTS = 'https://www.nts.go.kr', HOMETAX = 'https://www.hometax.go.kr';
-  var SOURCES = {
-    withhold: { basis: '소득세법 제129조(원천징수세율) · 소득세법 시행령 제87조(기타소득 필요경비 60%)', links: [['국가법령정보센터 — 소득세법', LAW + '소득세법'], ['국가법령정보센터 — 소득세법 시행령', LAW + '소득세법시행령'], ['국세청', NTS]] },
-    vat_general: { basis: '부가가치세법 제30조(세율 10%) · 제37조(납부세액 = 매출세액 − 매입세액)', links: [['국가법령정보센터 — 부가가치세법', LAW + '부가가치세법'], ['홈택스(신고·조회)', HOMETAX], ['국세청', NTS]] },
-    vat_simple: { basis: '부가가치세법 제61조·제63조·제69조 · 시행령 제109조(간이과세 기준)·제111조(업종별 부가가치율)', links: [['국가법령정보센터 — 부가가치세법', LAW + '부가가치세법'], ['국가법령정보센터 — 부가가치세법 시행령', LAW + '부가가치세법시행령'], ['홈택스(신고·조회)', HOMETAX], ['국세청', NTS]] },
-    income: { basis: '소득세법 제55조(종합소득세 세율) · 개인지방소득세(지방세법)', links: [['국가법령정보센터 — 소득세법', LAW + '소득세법'], ['국가법령정보센터 — 지방세법', LAW + '지방세법'], ['홈택스(신고·조회)', HOMETAX], ['국세청', NTS]] },
-    corp: { basis: '법인세법 제55조(법인세 세율) · 2026.1.1 이후 개시 사업연도부터 전 구간 1%p 인상', links: [['국가법령정보센터 — 법인세법', LAW + '법인세법'], ['홈택스(신고·조회)', HOMETAX], ['국세청', NTS]] },
-    dep: { basis: '소득세법 시행령 제62조·법인세법 시행령 제26조·제28조(정액법·기준내용연수의 ±25% 범위)', links: [['국가법령정보센터 — 법인세법 시행령', LAW + '법인세법시행령'], ['국가법령정보센터 — 소득세법 시행령', LAW + '소득세법시행령'], ['국세청', NTS]] }
-  };
-  var STALE_DAYS = 150;   // 점검일이 이 일수보다 오래되면 화면에 「세율 점검 필요」 경고
-  function taxAge(today) { var a = parseD(TAX.checked), b = parseD(today); return a && b ? Math.round((b - a) / 864e5) : 0; }
+  /* ---------- 세율·기준: tax-rules.js 에서 읽음 ---------- */
+  var R = window.BIZ_TAX_RULES;   // 세율·기준·출처·점검일은 tax-rules.js 한 곳에서만 관리
+  if (!R) throw new Error('세금 기준값 모듈이 먼저 로드되어야 합니다');
+  var TAX = R.TAX, SOURCES = R.SOURCES;
+  TAX.checked = R.checked; TAX.taxYear = R.taxYear;   // 기존 O.TAX.checked 호환 — 같은 단일 출처 값
+  var STALE_DAYS = R.staleDays;
+  function taxAge(today) { var a = parseD(R.checked), b = parseD(today); return a && b ? Math.round((b - a) / 864e5) : 0; }
+  /* 오래된 기준 판정: 점검일이 STALE_DAYS 초과 또는 오늘의 연도가 taxYear 초과 */
+  function taxStale(today) {
+    var age = taxAge(today), b = parseD(today), yr = b ? b.getUTCFullYear() : 0;
+    return { stale: age > STALE_DAYS || (yr > R.taxYear), age: age, checked: R.checked, taxYear: R.taxYear };
+  }
 
   var DEP_GROUPS = [   // 자산 분류별 일반적으로 많이 쓰는 내용연수(기준내용연수) — 업종마다 다를 수 있으니 자유롭게 바꿀 수 있습니다
     ['furniture', '집기·비품', 5], ['machine', '기계·장비', 5], ['vehicle', '차량', 5], ['interior', '인테리어·시설', 5], ['software', '소프트웨어', 5], ['other', '기타', 5]
@@ -156,6 +137,6 @@
     return { pct: pct, ok: metric === 'cost_cap' ? actual <= t : actual >= t, left: metric === 'cost_cap' ? t - actual : t - actual };
   }
 
-  window.BIZ_OPS = { TAX: TAX, SOURCES: SOURCES, STALE_DAYS: STALE_DAYS, taxAge: taxAge, DEP_GROUPS: DEP_GROUPS, num: num, parseD: parseD, validateAsset: validateAsset, dep: dep, depInMonth: depInMonth, fixMarker: fixMarker, fixDue: fixDue,
+  window.BIZ_OPS = { TAX: TAX, SOURCES: SOURCES, STALE_DAYS: STALE_DAYS, taxAge: taxAge, taxStale: taxStale, DEP_GROUPS: DEP_GROUPS, num: num, parseD: parseD, validateAsset: validateAsset, dep: dep, depInMonth: depInMonth, fixMarker: fixMarker, fixDue: fixDue,
     calcWithhold: calcWithhold, calcVatGeneral: calcVatGeneral, calcVatSimple: calcVatSimple, calcIncomeTax: calcIncomeTax, calcCorpTax: calcCorpTax, dayDiff: dayDiff, billState: billState, billSummary: billSummary, goalProgress: goalProgress };
 })();

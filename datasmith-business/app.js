@@ -466,9 +466,9 @@
   function disclaimer() { return '<p class="note">참고용 추정이에요. 공제·감면·가산세 등에 따라 실제 세액은 달라지므로, 신고 전에 <b>세무사 상담</b> 또는 국세청(홈택스·126 국세상담센터)에서 확인하세요.</p>'; }
   function srcBox(kind) {
     var s = O.SOURCES[kind]; if (!s) return '';
-    var age = O.taxAge(today()), stale = age > O.STALE_DAYS;
+    var st = O.taxStale(today()), age = st.age, stale = st.stale;
     return '<details class="src"><summary>근거 · 출처 · 자세히 보기</summary><p class="sub" style="margin-top:8px">' + esc(s.basis) + '</p><ul class="lnk">' + s.links.map(function (l) { return '<li><a href="' + l[1] + '" target="_blank" rel="noopener noreferrer">' + esc(l[0]) + ' ↗</a></li>'; }).join('') + '</ul>' +
-      '<p class="sub">세율·기준 점검일: ' + O.TAX.checked + ' (법령은 개정될 수 있어 정기적으로 확인·갱신해요)</p>' + (stale ? '<p class="sub neg">점검한 지 ' + age + '일이 지났어요. 최신 세법과 다를 수 있으니 위 공식 링크에서 확인해 주세요. ' + mailLink() + '</p>' : '') + '</details>';
+      '<p class="sub">세율·기준 점검일: ' + O.TAX.checked + ' · 적용 기준 ' + O.TAX.taxYear + '년 (법령은 개정될 수 있어 정기적으로 확인·갱신해요)</p>' + (stale ? '<p class="sub neg">점검한 지 ' + age + '일이 지났거나 적용 기준 연도(' + st.taxYear + '년)가 지났을 수 있어요. 최신 세법과 다를 수 있으니 위 공식 링크에서 확인해 주세요. ' + mailLink() + '</p>' : '') + '</details>';
   }
   function mailLink() { return '<a href="mailto:admin@datasmith.co.kr?subject=%5BBusiness%20%EB%AC%B8%EC%9D%98%5D&body=Business%20%EA%B4%80%EB%A0%A8%20%EB%AC%B8%EC%9D%98%EC%9E%85%EB%8B%88%EB%8B%A4.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EB%AC%B8%EC%9D%98%20%EB%82%B4%EC%9A%A9%3A%20">관리팀</a>'; }
   function hubBack() { return ''; }
@@ -604,12 +604,16 @@
     var i = ciRead(kind), r = c.run(i); S.last = { kind: kind, inputs: JSON.parse(JSON.stringify(i)), result: r };
     $('calc-out').innerHTML = '<h2>예상 결과</h2>' + c.view(r);
   }
+  function staleBanner() {
+    var st = O.taxStale(today());
+    return st.stale ? '<div class="card" role="status"><p class="sub neg" style="margin:0">세율 기준이 오래됐을 수 있어요(점검일 ' + st.checked + '). 계산은 참고용이에요.</p></div>' : '';
+  }
   function viewTax() {
     S.taxk = S.taxk || 'withhold';
     var chips = '<div class="chips" style="margin:0 0 12px">' + TAXK.map(function (k) { return '<button type="button" data-act="taxk" data-v="' + k + '" aria-pressed="' + (S.taxk === k) + '">' + CALC[k].short + '</button>'; }).join('') + '<button type="button" data-act="taxk" data-v="saved" aria-pressed="' + (S.taxk === 'saved') + '">저장함</button></div>';
     if (S.taxk === 'saved') return viewTaxSaved(chips);
     var c = CALC[S.taxk], st = ciGet(S.taxk);
-    draw(head() + chips + '<div class="card"><h2>' + c.name + '</h2><p class="sub">' + c.intro + '</p>' + c.fields.map(function (f) { return fieldHtml(S.taxk, f, st[f.k]); }).join('') + (c.prefill ? '<button class="btn" data-act="taxfill" style="margin-bottom:4px">' + (c.prefill === 'vatsales' ? mLabel(S.month) + ' 매출 불러오기' : '올해 기록에서 불러오기') + '</button>' : '') + '</div>' +
+    draw(head() + staleBanner() + chips + '<div class="card"><h2>' + c.name + '</h2><p class="sub">' + c.intro + '</p>' + c.fields.map(function (f) { return fieldHtml(S.taxk, f, st[f.k]); }).join('') + (c.prefill ? '<button class="btn" data-act="taxfill" style="margin-bottom:4px">' + (c.prefill === 'vatsales' ? mLabel(S.month) + ' 매출 불러오기' : '올해 기록에서 불러오기') + '</button>' : '') + '</div>' +
       '<div class="card tint" id="calc-out"></div><button class="btn pri" data-act="taxsave" style="width:100%;min-height:50px;font-size:15px;margin-bottom:12px">결과 저장</button>' + '<div class="card">' + srcBox(S.taxk) + '</div>' + disclaimer());
     calcOut();
   }
@@ -617,7 +621,7 @@
     draw(head() + chips + '<div class="skel">불러오는 중…</div>');
     S.sb.from('biz_tax_calcs').select('*').eq('profile_id', S.pid).order('created_at', { ascending: false }).limit(100).then(function (r) {
       if (r.error) throw r.error; var l = r.data || []; S.saved = l;
-      draw(head() + chips + '<div class="card"><h2>저장한 계산 결과</h2><p class="sub">' + l.length + '건 · 눌러서 다시 보기·삭제</p><div class="list">' + (l.length ? l.map(function (x) {
+      draw(head() + staleBanner() + chips + '<div class="card"><h2>저장한 계산 결과</h2><p class="sub">' + l.length + '건 · 눌러서 다시 보기·삭제</p><div class="list">' + (l.length ? l.map(function (x) {
         var c = CALC[x.kind]; return '<div class="li tap" role="button" tabindex="0" data-act="taxopen" data-id="' + x.id + '"><div>' + esc(x.label || (c && c.name) || x.kind) + '</div><div class="a" style="font-size:12.5px;font-weight:600">' + esc(c ? c.head(x.result) : '') + '</div><div class="d">' + (c ? c.short : '') + ' · ' + String(x.created_at).slice(0, 10) + '</div><div class="chev" aria-hidden="true">›</div></div>';
       }).join('') : '<div class="empty">저장한 결과가 없어요.<br>계산기에서 「결과 저장」을 누르면 여기에 쌓여요.</div>') + '</div></div>' + disclaimer());
     }).catch(fail);
