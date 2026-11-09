@@ -326,9 +326,11 @@
     var mx = Math.max.apply(null, L.map(function (p) { return Math.max(p.o, p.i); }).concat([1]));
     el.innerHTML = '<div class="card plist">' + L.slice(0, 300).map(function (p) {
       var bal = p.i - p.o;
+      var tot = p.o + p.i, po = tot ? Math.round(p.o / tot * 100) : 0, st = bal === 0 ? ['eq', p.o || p.i ? '서로 균형' : '금액 없음'] : bal > 0 ? ['pos', '받은 게 ' + won(bal) + ' 더 많아요'] : ['neg', '보낸 게 ' + won(-bal) + ' 더 많아요'];
       return '<button type="button" class="pr" data-act="person" data-k="' + esc(p.key) + '"><div class="top"><b>' + esc(p.name) + '</b><span class="pill">' + esc(KO.rel(p.relation)) + '</span><span class="muted num" style="margin-left:auto;font-size:12px">' + p.last + '</span></div>'
-        + '<div class="bal" aria-hidden="true"><i class="o" style="width:' + Math.round(p.o / mx * 100) + '%"></i><span class="mid">/</span><i class="n" style="width:' + Math.round(p.i / mx * 100) + '%"></i></div>'
-        + '<div class="nums"><span>보냄 <b class="num">' + won(p.o) + '</b> · ' + p.on + '건</span><span>받음 <b class="num">' + won(p.i) + '</b> · ' + p.inn + '건</span><span class="' + (bal >= 0 ? 'pos' : 'neg') + ' num">' + (bal === 0 ? '균형' : (bal > 0 ? '+' : '−') + won(Math.abs(bal))) + '</span></div></button>';
+        + '<div class="pg"><div class="pc"><span class="pl"><i class="dt o"></i>보낸 마음</span><span><b class="num">' + won(p.o) + '</b><span class="pn"> · ' + p.on + '건</span></span></div><div class="pc"><span class="pl"><i class="dt n"></i>받은 마음</span><span><b class="num">' + won(p.i) + '</b><span class="pn"> · ' + p.inn + '건</span></span></div></div>'
+        + (tot ? '<div class="pbar" aria-hidden="true"><i class="o" style="width:' + po + '%"></i><i class="n" style="width:' + (100 - po) + '%"></i></div>' : '')
+        + '<div class="pst ' + st[0] + '">' + st[1] + '</div></button>';
     }).join('') + '</div>';
   }
   function openPerson(k) {
