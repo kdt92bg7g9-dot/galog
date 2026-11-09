@@ -73,10 +73,13 @@ ol.pr li p{color:#4A4946;font-size:14.5px}
 .sw span{font-family:'Space Mono',monospace;font-size:12.5px;color:var(--mid)}
 .holo-wrap{margin-top:36px;display:grid;grid-template-columns:minmax(220px,340px) 1fr;gap:28px;align-items:center}
 .holo-stage{background:var(--dark);border:1px solid var(--dark);display:flex;align-items:center;justify-content:center;aspect-ratio:1/1}
-.holo-slash{width:34%;aspect-ratio:44/100;clip-path:polygon(63.64% 0,100% 0,36.36% 100%,0 100%);background:linear-gradient(115deg,#C3B4F2 0%,#C3B4F2 14%,#D79AAE 26%,#F0A58F 38%,#E8B04B 48%,#7FD1B9 60%,#8FBFE3 72%,#C3B4F2 86%,#C3B4F2 100%);background-size:100% 320%;animation:holo-flow 9s ease-in-out infinite alternate}
-.holo-slash::after{content:"";display:block;width:100%;height:100%;background:linear-gradient(160deg,rgba(255,255,255,0) 38%,rgba(255,255,255,.42) 50%,rgba(255,255,255,0) 62%);background-size:100% 260%;animation:holo-flow 5s ease-in-out infinite alternate-reverse}
-@keyframes holo-flow{from{background-position:50% 0%}to{background-position:50% 100%}}
-@media (prefers-reduced-motion:reduce){.holo-slash,.holo-slash::after{animation:none;background-position:50% 0%}}
+.holo-slash{position:relative;width:34%;aspect-ratio:44/100;clip-path:polygon(63.64% 0,100% 0,36.36% 100%,0 100%);background:#C3B4F2;transform:perspective(520px) rotateY(var(--ry,0deg));transition:transform .08s linear}
+.holo-slash::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,0) 35%,rgba(255,255,255,.55) 50%,rgba(255,255,255,0) 65%);background-size:100% 300%;background-position:50% var(--sy,50%);opacity:var(--so,0)}
+.holo-ctl{width:100%;margin-top:16px}
+.holo-ctl input{width:100%;accent-color:#8B73E0}
+.holo-ctl .lb{display:flex;justify-content:space-between;font-size:12px;color:var(--mid)}
+#holo-play{font:inherit;font-size:13px;padding:10px 18px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer;min-height:44px;margin-top:14px}
+#holo-note{font-size:13.5px;line-height:1.8;color:var(--mid);min-height:3.6em;margin:12px 0 0}
 .holo-ring{display:flex;height:10px;margin:14px 0 6px;border:1px solid var(--hair)}
 .holo-ring i{flex:1}
 .holo-note{font-size:12.5px;color:var(--mid);line-height:1.8}
@@ -361,7 +364,15 @@ html[data-ds-theme="dark"] .rule{border-left-color:var(--lav)}
       <div class="sw"><div class="chip" style="background:#6E58B8"></div><b>Lavender Deep</b><span>#6E58B8 · 밝은 배경</span></div>
     </div>
     <div class="holo-wrap">
-      <div class="holo-stage" role="img" aria-label="홀로그램으로 표현한 '/'"><div class="holo-slash"></div></div>
+      <div>
+        <div class="holo-stage" role="img" aria-label="기울이는 각도에 따라 색이 바뀌는 홀로그램 '/'"><div class="holo-slash" id="holo-slash"></div></div>
+        <div class="holo-ctl">
+          <input id="holo-range" type="range" min="-100" max="100" value="0" step="1" aria-label="보는 각도">
+          <div class="lb"><span>← 왼쪽으로</span><span id="holo-ang">정면</span><span>오른쪽으로 →</span></div>
+        </div>
+        <div style="text-align:center"><button id="holo-play" type="button">▶ 기울여 보기</button></div>
+        <p id="holo-note">정면 — 모든 각도를 잇는 라벤더(#C3B4F2)입니다. DATASMITH를 정면에서 본 색입니다.</p>
+      </div>
       <div>
         <p class="kicker" style="margin-bottom:10px">Hologram — 색의 세계관</p>
         <h3 style="margin-bottom:10px">각 서비스는 빛의 한 각도, 라벤더는 정면의 빛</h3>
@@ -386,6 +397,45 @@ html[data-ds-theme="dark"] .rule{border-left-color:var(--lav)}
       <tr><td>웹 · 앱의 대표 순간 (첫 화면, 소개 영상 등)</td><td>서비스 색을 이은 홀로그램 그라데이션을 '/'에만, 천천히 흐르게</td></tr>
       <tr><td>각 서비스 안</td><td>그 서비스의 색 = 홀로그램의 그 각도</td></tr>
     </table></div>
+    <script>
+    (function(){
+      var el=document.getElementById('holo-slash'),r=document.getElementById('holo-range'),ang=document.getElementById('holo-ang'),note=document.getElementById('holo-note'),btn=document.getElementById('holo-play');
+      if(!el||!r)return;
+      // 색상환 순서(라벤더에서 시작): CV(라벤더) → C/C → Workout → Business → Pet → Asset → 다시 라벤더
+      var ring=[['CV · Lavender','#C3B4F2'],['C/C','#D79AAE'],['Workout','#F0A58F'],['Business','#E8B04B'],['Pet','#7FD1B9'],['Asset','#8FBFE3']];
+      var rgb=ring.map(function(c){var h=c[1];return [parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16)]});
+      function at(t){var n=ring.length;t=((t%1)+1)%1*n;var i=Math.floor(t),f=t-i,a=rgb[i%n],b=rgb[(i+1)%n];
+        return 'rgb('+[0,1,2].map(function(k){return Math.round(a[k]+(b[k]-a[k])*f)}).join(',')+')';}
+      function near(t){var n=ring.length;return ring[Math.round((((t%1)+1)%1)*n)%n][0];}
+      function draw(v){
+        var a=v/100,abs=Math.abs(a);
+        if(abs<0.001){el.style.background='#C3B4F2';el.style.setProperty('--so',0);el.style.setProperty('--ry','0deg');
+          ang.textContent='정면';note.textContent='정면 — 모든 각도를 잇는 라벤더(#C3B4F2)입니다. DATASMITH를 정면에서 본 색입니다.';return;}
+        var c=-a*0.5,w=abs*0.42,st=[];
+        for(var i=0;i<=6;i++){st.push(at(c-w/2+w*i/6)+' '+Math.round(i/6*100)+'%');}
+        el.style.background='linear-gradient(160deg,'+st.join(',')+')';
+        el.style.setProperty('--ry',(a*28).toFixed(1)+'deg');
+        el.style.setProperty('--sy',(50-a*50).toFixed(0)+'%');
+        el.style.setProperty('--so',(Math.min(1,abs*1.4)*0.75).toFixed(2));
+        var nm=near(c);
+        ang.textContent=(a<0?'왼쪽 ':'오른쪽 ')+Math.round(abs*28)+'°';
+        note.textContent=nm==='CV · Lavender'?'살짝 기울인 각도 — 정면의 라벤더에 다른 빛이 번지기 시작합니다.':'기울인 각도 — '+nm+' 쪽 빛이 보입니다. 같은 데이터도 서 있는 자리에 따라 다른 색이 됩니다.';
+      }
+      r.addEventListener('input',function(){stop();var v=+r.value;if(Math.abs(v)<4){v=0;}draw(v);});
+      r.addEventListener('change',function(){if(Math.abs(+r.value)<4){r.value=0;draw(0);}});
+      r.addEventListener('dblclick',function(){r.value=0;draw(0);});
+      var raf=0;function stop(){if(raf){cancelAnimationFrame(raf);raf=0;btn.textContent='▶ 기울여 보기';}}
+      btn.addEventListener('click',function(){
+        if(raf){stop();return;}
+        var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if(reduce){r.value=-60;draw(-60);return;}
+        btn.textContent='■ 멈추기';var t0=null,D=5200;
+        (function step(ts){if(t0===null)t0=ts;var p=Math.min(1,(ts-t0)/D),v=Math.round(Math.sin(p*Math.PI*2)*-100*Math.sin(p*Math.PI));
+          if(p>=1)v=0;r.value=v;draw(v);if(p<1)raf=requestAnimationFrame(step);else{raf=0;btn.textContent='▶ 다시 보기';}})(performance.now());
+      });
+      draw(0);
+    })();
+    </script>
     <div class="type">
       <div class="t"><p class="s" style="font-family:'Space Grotesk',sans-serif;font-weight:700">Space Grotesk</p><p class="cap" style="color:var(--mid);font-size:13px">제목·라벨, 안내 문구 (국문 Noto Sans KR)</p></div>
       <div class="t"><p class="s mono">Space Mono</p><p class="cap" style="color:var(--mid);font-size:13px">데이터 서체 — 수치, 코드, 연락처</p></div>
