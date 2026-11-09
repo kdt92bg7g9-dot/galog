@@ -77,16 +77,16 @@ export default function RepeatPurchasePanel({
     setError('');
     const priceNum = price.trim() === '' ? null : Number(price.replace(/,/g, ''));
     if (priceNum !== null && (!Number.isFinite(priceNum) || priceNum < 0)) {
-      setError('구매 가격은 0 이상의 숫자로 입력하십시오.');
+      setError('구매 가격은 0 이상의 숫자로 입력해 주세요.');
       return;
     }
     if (!parseDateStrict(date)) {
-      setError('구매일을 올바른 날짜로 입력하십시오.');
+      setError('구매일을 올바른 날짜로 입력해 주세요.');
       return;
     }
     const cycleNum = cycle.trim() === '' ? null : Number(cycle);
     if (cycleNum !== null && (!Number.isInteger(cycleNum) || cycleNum < 1 || cycleNum > 600)) {
-      setError('교체 주기는 1~600 사이의 개월 수로 입력하십시오.');
+      setError('교체 주기는 1~600 사이의 개월 수로 입력해 주세요.');
       return;
     }
 
@@ -131,12 +131,12 @@ export default function RepeatPurchasePanel({
 
     const first = upsertAsset(updatedOld);
     if (!first.saved) {
-      setError('저장하지 못했습니다. 잠시 뒤 다시 시도하십시오.');
+      setError('저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
       return;
     }
     const second = upsertAsset(next);
     if (!second.saved) {
-      setError('새 구매 내역을 저장하지 못했습니다. 잠시 뒤 다시 시도하십시오.');
+      setError('새 구매 내역을 저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
       return;
     }
     onReplaced(next.id);
@@ -149,8 +149,8 @@ export default function RepeatPurchasePanel({
         {group.length > 1 ? <span className="num sub-2">지금까지 {group.length}번</span> : null}
       </div>
       <p className="sub mt-1.5">
-        자주 사는 물건은 새 구매 내역을 생성해 교체 기록을 모아 둡니다. 새 내역을 생성하면 지금 기록은 「사용
-        완료」 상태로 바뀌고 보유 중 집계에서 빠집니다.
+        자주 사는 물건은 새 구매 내역을 생성해 교체 기록을 모아 둬요. 새 내역을 생성하면 지금 기록은 「사용
+        완료」 상태로 바뀌고 보유 중 집계에서 빠져요.
       </p>
 
       {group.length > 1 ? (
@@ -240,7 +240,7 @@ export default function RepeatPurchasePanel({
             className="num w-full"
           />
           <span className="sub-2 mt-0.5 block">
-            적어 두면 구매 간격을 바탕으로 다음 교체 예정일을 계산합니다.
+            적어 두면 구매 간격을 바탕으로 다음 교체 예정일을 계산해요.
           </span>
         </label>
         <button

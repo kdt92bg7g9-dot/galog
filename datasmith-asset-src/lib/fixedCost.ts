@@ -33,9 +33,9 @@ export function monthlyAmountForCycle(amount: number, cycle: BillingCycle | unde
 }
 
 export const LOAN_REPAYMENTS: { key: LoanRepaymentKey; label: string; help: string }[] = [
-  { key: 'equal_payment', label: '원리금균등', help: '매달 같은 금액을 냅니다. 가장 흔합니다.' },
-  { key: 'equal_principal', label: '원금균등', help: '매달 원금을 같게 나눠 냅니다. 처음에 많이 내고 점점 줄어듭니다.' },
-  { key: 'interest_only', label: '이자만 내고 만기 상환', help: '매달 이자만 내다가 마지막에 원금을 한 번에 갚습니다.' },
+  { key: 'equal_payment', label: '원리금균등', help: '매달 같은 금액을 내요. 가장 흔해요.' },
+  { key: 'equal_principal', label: '원금균등', help: '매달 원금을 같게 나눠 내요. 처음에 많이 내고 점점 줄어들어요.' },
+  { key: 'interest_only', label: '이자만 내고 만기 상환', help: '매달 이자만 내다가 마지막에 원금을 한 번에 갚아요.' },
 ];
 
 export const DEFAULT_LOAN_REPAYMENT: LoanRepaymentKey = 'equal_payment';
@@ -74,9 +74,9 @@ export function loanPlan(input: {
   const months = Math.round(Number(input.months ?? 0));
   const method = input.method ?? DEFAULT_LOAN_REPAYMENT;
 
-  if (!Number.isFinite(principal) || principal <= 0) return { ok: false, message: '받은 원금을 입력하십시오.' };
-  if (!Number.isFinite(rate) || rate < 0) return { ok: false, message: '연 이율은 0 이상의 숫자로 입력하십시오.' };
-  if (!Number.isFinite(months) || months < 1) return { ok: false, message: '상환 기간을 1개월 이상으로 입력하십시오.' };
+  if (!Number.isFinite(principal) || principal <= 0) return { ok: false, message: '받은 원금을 입력해 주세요.' };
+  if (!Number.isFinite(rate) || rate < 0) return { ok: false, message: '연 이율은 0 이상의 숫자로 입력해 주세요.' };
+  if (!Number.isFinite(months) || months < 1) return { ok: false, message: '상환 기간을 1개월 이상으로 입력해 주세요.' };
 
   const i = rate / 100 / 12;
 

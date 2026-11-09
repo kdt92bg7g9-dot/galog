@@ -54,23 +54,23 @@ export default function DepreciationPanel({ asset }: { asset: Asset }) {
 
           {result.clampedToResidual ? (
             <p className="sub mt-2 rounded-[8px] bg-amber-50 px-2.5 py-2 text-amber-800">
-              내용연수를 지나 잔존가치에서 멈췄습니다.
+              내용연수를 지나 잔존가치에서 멈췄어요.
             </p>
           ) : null}
           {result.clampedToPurchaseDate ? (
             <p className="sub mt-2 rounded-[8px] bg-amber-50 px-2.5 py-2 text-amber-800">
-              기준일이 구매일보다 빨라 경과일을 0일로 두었습니다.
+              기준일이 구매일보다 빨라 경과일을 0일로 두었어요.
             </p>
           ) : null}
 
           <p className="sub-2 mt-2.5 border-t border-slate-200 pt-2">
-            정액법 · 기준 {result.asOf} · 회계·세무상 감가상각이 아니며 실제 중고 거래가도 아닙니다.
+            정액법 · 기준 {result.asOf} · 회계·세무상 감가상각이 아니며 실제 중고 거래가도 아니에요.
           </p>
         </>
       ) : (
         <div className="mt-3 rounded-[8px] bg-slate-50 px-3 py-2.5">
           <p className="sub text-slate-600">{result.message}</p>
-          <p className="sub-2 mt-1">구매가·구매일·내용연수를 입력하면 계산합니다.</p>
+          <p className="sub-2 mt-1">구매가·구매일·내용연수를 입력하면 계산해요.</p>
         </div>
       )}
     </section>

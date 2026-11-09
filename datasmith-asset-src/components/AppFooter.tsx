@@ -22,11 +22,11 @@ export default function AppFooter() {
   return (
     <footer className="border-t border-slate-200 pt-3">
       <p className="sub-2 leading-4">
-        변경은 사용자의 계정에 자동 저장됩니다. 저장 상태는 오른쪽 하단에 일시적으로 표시되고, 전송이 제한되거나 불가한 경우 지속적으로 표시됩니다.
+        변경은 내 계정에 자동 저장돼요. 저장 상태는 오른쪽 하단에 잠깐 보이고, 보내지 못하는 경우 계속 보여요.
       </p>
       <p className="sub-2 mt-1 leading-4">
-        모든 금액은 참고용 계산값이며 실제 거래가·회계·세무 기준과 다릅니다. 현금·투자자산은 감가상각과 합계에서
-        제외합니다.
+        모든 금액은 참고용 계산값이며 실제 거래가·회계·세무 기준과 달라요. 현금·투자자산은 감가상각과 합계에서
+        제외해요.
       </p>
 
       <p className="num sub-2 mt-2 text-center">

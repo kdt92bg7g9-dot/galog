@@ -51,7 +51,7 @@ const SPECS: Record<WindDownMethodKey, WindDownSpec> = {
     key: 'loan_payoff',
     label: '상환 완료 (일시납)',
     short: '일시납',
-    help: '남은 원금을 한 번에 갚습니다. 대출이 끝나고 목록에서 내려갑니다.',
+    help: '남은 원금을 한 번에 갚아요. 대출이 끝나고 목록에서 내려가요.',
     needsAmount: true,
     amountLabel: '갚은 금액 (남은 원금)',
     closes: true,
@@ -60,7 +60,7 @@ const SPECS: Record<WindDownMethodKey, WindDownSpec> = {
     key: 'loan_partial',
     label: '부분 상환 (분할납)',
     short: '분할납',
-    help: '낸 만큼 남은 원금이 줄어듭니다. 대출은 계속 남아 있습니다.',
+    help: '낸 만큼 남은 원금이 줄어들어요. 대출은 계속 남아 있어요.',
     needsAmount: true,
     amountLabel: '이번에 갚은 금액',
     closes: false,
@@ -69,7 +69,7 @@ const SPECS: Record<WindDownMethodKey, WindDownSpec> = {
     key: 'sub_end',
     label: '고정비 종료',
     short: '종료',
-    help: '해지한 날을 적으면 그달까지의 금액만 계산하고 월 고정비에서 빠집니다.',
+    help: '해지한 날을 적으면 그달까지의 금액만 계산하고 월 고정비에서 빠져요.',
     needsAmount: false,
     amountLabel: '위약금·마지막 결제액 (선택)',
     closes: true,
@@ -78,7 +78,7 @@ const SPECS: Record<WindDownMethodKey, WindDownSpec> = {
     key: 'cash_buy',
     label: '자산 구매',
     short: '구매',
-    help: '이 돈에서 결제한 금액만큼 잔액이 줄어듭니다.',
+    help: '이 돈에서 결제한 금액만큼 잔액이 줄어들어요.',
     needsAmount: true,
     amountLabel: '결제한 금액',
     closes: false,
@@ -87,7 +87,7 @@ const SPECS: Record<WindDownMethodKey, WindDownSpec> = {
     key: 'cash_invest',
     label: '투자자산으로 전환',
     short: '투자 전환',
-    help: '잔액이 줄고, 같은 금액의 투자자산이 새로 만들어집니다.',
+    help: '잔액이 줄고, 같은 금액의 투자자산이 새로 만들어져요.',
     needsAmount: true,
     amountLabel: '옮긴 금액',
     closes: false,
@@ -96,7 +96,7 @@ const SPECS: Record<WindDownMethodKey, WindDownSpec> = {
     key: 'cash_loan_pay',
     label: '대출 상환',
     short: '대출 상환',
-    help: '이 돈으로 대출을 갚습니다. 잔액과 대출 남은 원금이 함께 줄어듭니다.',
+    help: '이 돈으로 대출을 갚아요. 잔액과 대출 남은 원금이 함께 줄어들어요.',
     needsAmount: true,
     amountLabel: '갚은 금액',
     closes: false,
@@ -105,7 +105,7 @@ const SPECS: Record<WindDownMethodKey, WindDownSpec> = {
     key: 'inv_sell',
     label: '매도 (정리)',
     short: '매도',
-    help: '처분 금액을 입력하면 평가 금액 대신 실제로 받은 금액으로 계산합니다.',
+    help: '처분 금액을 입력하면 평가 금액 대신 실제로 받은 금액으로 계산해요.',
     needsAmount: true,
     amountLabel: '실제로 받은 금액',
     closes: true,
@@ -169,24 +169,24 @@ export type WindDownOutcome = {
 export function planWindDown(input: WindDownInput): WindDownOutcome | { ok: false; message: string } {
   const { asset, method } = input;
   const spec = SPECS[method];
-  if (!spec) return { ok: false, message: '청산 방법을 고를 수 없습니다.' };
+  if (!spec) return { ok: false, message: '청산 방법을 고를 수 없어요.' };
   if (!windDownMethods(asset.category).some((m) => m.key === method)) {
-    return { ok: false, message: '이 항목에서는 쓸 수 없는 방법입니다.' };
+    return { ok: false, message: '이 항목에서는 쓸 수 없는 방법이에요.' };
   }
 
   const date = input.date && input.date.trim() !== '' ? input.date : todayString();
-  if (!parseDateStrict(date)) return { ok: false, message: '날짜를 2026-01-31 형식으로 입력하십시오.' };
+  if (!parseDateStrict(date)) return { ok: false, message: '날짜를 2026-01-31 형식으로 입력해 주세요.' };
   const nowIso = input.now ?? new Date().toISOString();
   const note = (input.note ?? '').trim() || undefined;
   const amount = input.amount === null || input.amount === undefined ? null : Number(input.amount);
 
   if (spec.needsAmount) {
     if (amount === null || !Number.isFinite(amount) || amount <= 0) {
-      return { ok: false, message: `${spec.amountLabel}을(를) 0원보다 크게 입력하십시오.` };
+      return { ok: false, message: `${spec.amountLabel}을(를) 0원보다 크게 입력해 주세요.` };
     }
   }
   if (amount !== null && (!Number.isFinite(amount) || amount < 0)) {
-    return { ok: false, message: '금액은 0 이상의 숫자로 입력하십시오.' };
+    return { ok: false, message: '금액은 0 이상의 숫자로 입력해 주세요.' };
   }
 
   const log = [...(asset.closeLog ?? [])];
@@ -202,29 +202,29 @@ export function planWindDown(input: WindDownInput): WindDownOutcome | { ok: fals
   switch (method) {
     case 'loan_payoff': {
       const remain = remainingPrincipal(asset);
-      if (remain <= 0) return { ok: false, message: '이미 상환이 끝난 대출입니다.' };
+      if (remain <= 0) return { ok: false, message: '이미 상환이 끝난 대출이에요.' };
       if (amount !== null && amount < remain) {
         return {
           ok: false,
-          message: `일시납은 남은 원금 ${remain.toLocaleString('ko-KR')}원 전부를 갚는 방법입니다. 덜 갚으려면 ‘부분 상환’을 선택하십시오.`,
+          message: `일시납은 남은 원금 ${remain.toLocaleString('ko-KR')}원 전부를 갚는 방법이에요. 덜 갚으려면 ‘부분 상환’을 선택해 주세요.`,
         };
       }
       pushLog('loan_payoff', amount ?? remain);
       return {
         ok: true,
         patch: { ...closedBase, remainingPrincipal: 0, closedMethod: 'loan_payoff', closeLog: log },
-        message: `대출을 모두 갚았습니다. 남은 원금 0원 · ${date}`,
+        message: `대출을 모두 갚았어요. 남은 원금 0원 · ${date}`,
       };
     }
 
     case 'loan_partial': {
       const remain = remainingPrincipal(asset);
-      if (remain <= 0) return { ok: false, message: '이미 상환이 끝난 대출입니다.' };
-      if (amount === null) return { ok: false, message: '갚은 금액을 입력하십시오.' };
+      if (remain <= 0) return { ok: false, message: '이미 상환이 끝난 대출이에요.' };
+      if (amount === null) return { ok: false, message: '갚은 금액을 입력해 주세요.' };
       if (amount > remain) {
         return {
           ok: false,
-          message: `남은 원금 ${remain.toLocaleString('ko-KR')}원보다 많이 갚을 수 없습니다. 전부 갚으려면 ‘상환 완료’를 선택하십시오.`,
+          message: `남은 원금 ${remain.toLocaleString('ko-KR')}원보다 많이 갚을 수 없어요. 전부 갚으려면 ‘상환 완료’를 선택해 주세요.`,
         };
       }
       const next = remain - amount;
@@ -233,13 +233,13 @@ export function planWindDown(input: WindDownInput): WindDownOutcome | { ok: fals
         return {
           ok: true,
           patch: { ...closedBase, remainingPrincipal: 0, closedMethod: 'loan_payoff', closeLog: log },
-          message: `남은 원금을 모두 갚았습니다. 대출이 끝났습니다. · ${date}`,
+          message: `남은 원금을 모두 갚았어요. 대출이 끝났어요. · ${date}`,
         };
       }
       return {
         ok: true,
         patch: { remainingPrincipal: next, closeLog: log, updatedAt: nowIso },
-        message: `${amount.toLocaleString('ko-KR')}원을 갚았습니다. 남은 원금 ${next.toLocaleString('ko-KR')}원`,
+        message: `${amount.toLocaleString('ko-KR')}원을 갚았어요. 남은 원금 ${next.toLocaleString('ko-KR')}원`,
       };
     }
 
@@ -248,32 +248,32 @@ export function planWindDown(input: WindDownInput): WindDownOutcome | { ok: fals
       return {
         ok: true,
         patch: { ...closedBase, closedMethod: 'sub_end', closeLog: log },
-        message: `구독을 종료했습니다. 월 고정비에서 빠집니다. · ${date}`,
+        message: `구독을 종료했어요. 월 고정비에서 빠져요. · ${date}`,
       };
     }
 
     case 'cash_buy': {
       const balance = Number(asset.purchasePrice ?? 0);
-      if (balance <= 0) return { ok: false, message: '잔액이 0원이라 차감할 수 없습니다.' };
-      if (amount === null) return { ok: false, message: '결제한 금액을 입력하십시오.' };
+      if (balance <= 0) return { ok: false, message: '잔액이 0원이라 차감할 수 없어요.' };
+      if (amount === null) return { ok: false, message: '결제한 금액을 입력해 주세요.' };
       if (amount > balance) {
-        return { ok: false, message: `잔액 ${balance.toLocaleString('ko-KR')}원보다 많이 쓸 수 없습니다.` };
+        return { ok: false, message: `잔액 ${balance.toLocaleString('ko-KR')}원보다 많이 쓸 수 없어요.` };
       }
       const next = balance - amount;
       pushLog('cash_buy', amount);
       return {
         ok: true,
         patch: { purchasePrice: next, closeLog: log, updatedAt: nowIso } as Partial<Asset>,
-        message: `잔액 ${next.toLocaleString('ko-KR')}원 남았습니다. 구매한 자산은 ‘자산 등록’에서 따로 추가하십시오.`,
+        message: `잔액 ${next.toLocaleString('ko-KR')}원 남았어요. 구매한 자산은 ‘자산 등록’에서 따로 추가해 주세요.`,
       };
     }
 
     case 'cash_invest': {
       const balance = Number(asset.purchasePrice ?? 0);
-      if (balance <= 0) return { ok: false, message: '잔액이 0원이라 옮길 수 없습니다.' };
-      if (amount === null) return { ok: false, message: '옮긴 금액을 입력하십시오.' };
+      if (balance <= 0) return { ok: false, message: '잔액이 0원이라 옮길 수 없어요.' };
+      if (amount === null) return { ok: false, message: '옮긴 금액을 입력해 주세요.' };
       if (amount > balance) {
-        return { ok: false, message: `잔액 ${balance.toLocaleString('ko-KR')}원보다 많이 옮길 수 없습니다.` };
+        return { ok: false, message: `잔액 ${balance.toLocaleString('ko-KR')}원보다 많이 옮길 수 없어요.` };
       }
       const next = balance - amount;
       pushLog('cash_invest', amount);
@@ -288,7 +288,7 @@ export function planWindDown(input: WindDownInput): WindDownOutcome | { ok: fals
           quantity: 1,
           status: 'in_use',
         },
-        message: `투자자산 ${amount.toLocaleString('ko-KR')}원이 새로 생겼습니다. 잔액 ${next.toLocaleString('ko-KR')}원`,
+        message: `투자자산 ${amount.toLocaleString('ko-KR')}원이 새로 생겼어요. 잔액 ${next.toLocaleString('ko-KR')}원`,
       };
     }
 
@@ -296,16 +296,16 @@ export function planWindDown(input: WindDownInput): WindDownOutcome | { ok: fals
       const balance = Number(asset.purchasePrice ?? 0);
       const loans = (input.loans ?? []).filter((l) => l.category === 'loan' && l.status !== 'closed');
       const target = loans.find((l) => l.id === input.targetLoanId) ?? (loans.length === 1 ? loans[0] : null);
-      if (balance <= 0) return { ok: false, message: '잔액이 0원이라 갚을 수 없습니다.' };
-      if (!target) return { ok: false, message: '갚을 대출을 먼저 등록하거나 선택하십시오.' };
-      if (amount === null) return { ok: false, message: '갚은 금액을 입력하십시오.' };
+      if (balance <= 0) return { ok: false, message: '잔액이 0원이라 갚을 수 없어요.' };
+      if (!target) return { ok: false, message: '갚을 대출을 먼저 등록하거나 선택해 주세요.' };
+      if (amount === null) return { ok: false, message: '갚은 금액을 입력해 주세요.' };
       const loanRemain = remainingPrincipal(target);
-      if (loanRemain <= 0) return { ok: false, message: '고른 대출은 이미 상환이 끝났습니다.' };
+      if (loanRemain <= 0) return { ok: false, message: '고른 대출은 이미 상환이 끝났어요.' };
       if (amount > balance) {
-        return { ok: false, message: `잔액 ${balance.toLocaleString('ko-KR')}원보다 많이 갚을 수 없습니다.` };
+        return { ok: false, message: `잔액 ${balance.toLocaleString('ko-KR')}원보다 많이 갚을 수 없어요.` };
       }
       if (amount > loanRemain) {
-        return { ok: false, message: `대출 남은 원금 ${loanRemain.toLocaleString('ko-KR')}원보다 많이 갚을 수 없습니다.` };
+        return { ok: false, message: `대출 남은 원금 ${loanRemain.toLocaleString('ko-KR')}원보다 많이 갚을 수 없어요.` };
       }
       const nextBalance = balance - amount;
       const nextLoan = loanRemain - amount;
@@ -326,12 +326,12 @@ export function planWindDown(input: WindDownInput): WindDownOutcome | { ok: fals
             },
           },
         ],
-        message: `${amount.toLocaleString('ko-KR')}원을 갚았습니다. 이 계좌 잔액 ${nextBalance.toLocaleString('ko-KR')}원 · 대출 남은 원금 ${nextLoan.toLocaleString('ko-KR')}원`,
+        message: `${amount.toLocaleString('ko-KR')}원을 갚았어요. 이 계좌 잔액 ${nextBalance.toLocaleString('ko-KR')}원 · 대출 남은 원금 ${nextLoan.toLocaleString('ko-KR')}원`,
       };
     }
 
     case 'inv_sell': {
-      if (amount === null) return { ok: false, message: '실제로 받은 금액을 입력하십시오.' };
+      if (amount === null) return { ok: false, message: '실제로 받은 금액을 입력해 주세요.' };
       const cost = Number(asset.purchasePrice ?? 0);
       pushLog('inv_sell', amount);
       const diff = cost > 0 ? amount - cost : null;
@@ -340,12 +340,12 @@ export function planWindDown(input: WindDownInput): WindDownOutcome | { ok: fals
         patch: { ...closedBase, closedMethod: 'inv_sell', closeLog: log, saleProceeds: amount },
         message:
           diff === null
-            ? `매도 금액 ${amount.toLocaleString('ko-KR')}원을 기록했습니다.`
+            ? `매도 금액 ${amount.toLocaleString('ko-KR')}원을 기록했어요.`
             : `매도 금액 ${amount.toLocaleString('ko-KR')}원 · 평가금액 대비 ${diff >= 0 ? '+' : ''}${diff.toLocaleString('ko-KR')}원`,
       };
     }
 
     default:
-      return { ok: false, message: '청산 방법을 고를 수 없습니다.' };
+      return { ok: false, message: '청산 방법을 고를 수 없어요.' };
   }
 }

@@ -35,13 +35,13 @@ export function getSupabase(): SupabaseClient | null {
 
 /** 설정이 없다고 앱을 멈추지 않고, 이유를 알려 주기만 합니다. */
 export function configProblem(): string | null {
-  if (!SUPABASE_URL) return 'NEXT_PUBLIC_SUPABASE_URL 이 비어 있습니다.';
-  if (!SUPABASE_KEY) return 'NEXT_PUBLIC_SUPABASE_ANON_KEY 가 비어 있습니다.';
+  if (!SUPABASE_URL) return 'NEXT_PUBLIC_SUPABASE_URL 이 비어 있어요.';
+  if (!SUPABASE_KEY) return 'NEXT_PUBLIC_SUPABASE_ANON_KEY 가 비어 있어요.';
   if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(SUPABASE_URL)) {
-    return 'URL 형식이 https://프로젝트.supabase.co 가 아닙니다.';
+    return 'URL 형식이 https://프로젝트.supabase.co 가 아니에요.';
   }
   if (/service_role|secret/i.test(SUPABASE_KEY)) {
-    return 'secret/service_role 로 보이는 키가 들어 있습니다. 공개 키(publishable/anon)로 변경하십시오.';
+    return 'secret/service_role 로 보이는 키가 들어 있어요. 공개 키(publishable/anon)로 변경해 주세요.';
   }
   return null;
 }

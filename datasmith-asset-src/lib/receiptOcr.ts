@@ -38,7 +38,7 @@ let scriptPromise: Promise<TesseractGlobal> | null = null;
 
 function loadTesseract(): Promise<TesseractGlobal> {
   if (typeof window === 'undefined') {
-    return Promise.reject(new Error('브라우저 화면에서만 사용할 수 있습니다.'));
+    return Promise.reject(new Error('브라우저 화면에서만 사용할 수 있어요.'));
   }
   if (window.Tesseract) return Promise.resolve(window.Tesseract);
   if (scriptPromise) return scriptPromise;
@@ -48,9 +48,9 @@ function loadTesseract(): Promise<TesseractGlobal> {
     el.async = true;
     el.onload = () => {
       if (window.Tesseract) resolve(window.Tesseract);
-      else reject(new Error('글자 읽기 도구를 불러오지 못했습니다.'));
+      else reject(new Error('글자 읽기 도구를 불러오지 못했어요.'));
     };
-    el.onerror = () => reject(new Error('글자 읽기 도구를 불러오지 못했습니다.'));
+    el.onerror = () => reject(new Error('글자 읽기 도구를 불러오지 못했어요.'));
     document.head.appendChild(el);
   });
   return scriptPromise;
@@ -63,7 +63,7 @@ export async function shrinkImageForOcr(file: File, maxSide = 1600): Promise<str
     const img = await new Promise<HTMLImageElement>((resolve, reject) => {
       const el = new Image();
       el.onload = () => resolve(el);
-      el.onerror = () => reject(new Error('사진을 열지 못했습니다.'));
+      el.onerror = () => reject(new Error('사진을 열지 못했어요.'));
       el.src = objectUrl;
     });
     const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
@@ -73,7 +73,7 @@ export async function shrinkImageForOcr(file: File, maxSide = 1600): Promise<str
     canvas.width = width;
     canvas.height = height;
     const ctx = canvas.getContext('2d');
-    if (!ctx) throw new Error('사진을 준비하지 못했습니다.');
+    if (!ctx) throw new Error('사진을 준비하지 못했어요.');
     ctx.drawImage(img, 0, 0, width, height);
     return canvas.toDataURL('image/jpeg', 0.9);
   } finally {

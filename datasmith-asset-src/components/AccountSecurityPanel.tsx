@@ -53,19 +53,19 @@ export default function AccountSecurityPanel() {
     setEmailMessage('');
     const target = newEmail.trim().toLowerCase();
     if (!target) {
-      setEmailError('새 이메일 주소를 입력하십시오.');
+      setEmailError('새 이메일 주소를 입력해 주세요.');
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(target)) {
-      setEmailError('이메일 주소 형식이 올바르지 않습니다. 예: name@example.com');
+      setEmailError('이메일 주소 형식이 올바르지 않아요. 예: name@example.com');
       return;
     }
     if (target === email.toLowerCase()) {
-      setEmailError('지금 쓰는 이메일과 같습니다. 다른 주소를 입력하십시오.');
+      setEmailError('지금 쓰는 이메일과 같아요. 다른 주소를 입력해 주세요.');
       return;
     }
     if (!emailPassword) {
-      setEmailError('본인 확인을 위해 지금 쓰는 비밀번호를 입력하십시오.');
+      setEmailError('본인 확인을 위해 지금 쓰는 비밀번호를 입력해 주세요.');
       return;
     }
     setEmailBusy(true);
@@ -86,19 +86,19 @@ export default function AccountSecurityPanel() {
     setPasswordError('');
     setPasswordMessage('');
     if (!currentPassword) {
-      setPasswordError('지금 쓰는 비밀번호를 입력하십시오.');
+      setPasswordError('지금 쓰는 비밀번호를 입력해 주세요.');
       return;
     }
     if (newPassword.length < 8) {
-      setPasswordError('새 비밀번호는 8자 이상으로 입력하십시오.');
+      setPasswordError('새 비밀번호는 8자 이상으로 입력해 주세요.');
       return;
     }
     if (newPassword !== newPassword2) {
-      setPasswordError('새 비밀번호가 일치하지 않습니다.');
+      setPasswordError('새 비밀번호가 일치하지 않아요.');
       return;
     }
     if (newPassword === currentPassword) {
-      setPasswordError('지금 쓰는 비밀번호와 다른 비밀번호를 입력하십시오.');
+      setPasswordError('지금 쓰는 비밀번호와 다른 비밀번호를 입력해 주세요.');
       return;
     }
     setPasswordBusy(true);
@@ -120,7 +120,7 @@ export default function AccountSecurityPanel() {
     <section className="card card-pad">
       <h3 className="h-sec">계정 보안</h3>
       <p className="sub mt-1.5">
-        {loading ? '로그인 정보를 확인하는 중…' : email ? `${email}로 로그인되어 있습니다.` : '로그인 정보를 확인하지 못했습니다.'}
+        {loading ? '로그인 정보를 확인하는 중…' : email ? `${email}로 로그인되어 있어요.` : '로그인 정보를 확인하지 못했어요.'}
       </p>
 
       {/* 이메일 변경 */}
@@ -128,7 +128,7 @@ export default function AccountSecurityPanel() {
         <p className="text-[12px] font-bold text-slate-800">이메일 변경</p>
         {pendingEmail ? (
           <p role="status" className="mt-1.5 rounded-[8px] border border-amber-200 bg-amber-50 px-2.5 py-2 text-[11.5px] leading-5 text-amber-800">
-            변경 대기 중: <strong>{pendingEmail}</strong> — 이 주소로 온 메일의 링크를 눌러야 완료됩니다. 완료 전까지는 지금 주소로 로그인합니다.
+            변경 대기 중: <strong>{pendingEmail}</strong> — 이 주소로 온 메일의 링크를 눌러야 완료돼요. 완료 전까지는 지금 주소로 로그인해요.
           </p>
         ) : null}
         <label className="mt-1.5 block">
@@ -169,7 +169,7 @@ export default function AccountSecurityPanel() {
           {emailBusy ? '발송 중…' : '확인 메일 보내기'}
         </button>
         <p className="sub-2 mt-1.5 leading-4">
-          이메일은 메일의 링크를 누른 뒤에 변경됩니다. 기본 메일 발송 서비스는 시간당 발송 한도가 있어 메일이 지연되거나 누락될 수 있습니다. 설정에 따라 예전 주소의 메일 링크까지 눌러야 완료됩니다.
+          이메일은 메일의 링크를 누른 뒤에 변경돼요. 기본 메일 발송 서비스는 시간당 발송 한도가 있어 메일이 지연되거나 누락될 수 있어요. 설정에 따라 예전 주소의 메일 링크까지 눌러야 완료돼요.
         </p>
       </form>
 
@@ -222,8 +222,8 @@ export default function AccountSecurityPanel() {
           {passwordBusy ? '저장 중…' : '비밀번호 저장'}
         </button>
         <p className="sub-2 mt-1.5 leading-4">
-          저장하면 다른 기기의 로그인은 자동으로 종료됩니다. 비밀번호를 잊었을 때는 로그인 화면의 ‘비밀번호 재설정’을
-          이용하십시오(비밀번호를 메일로 보내지 않습니다).
+          저장하면 다른 기기의 로그인은 자동으로 종료돼요. 비밀번호를 잊었을 때는 로그인 화면의 ‘비밀번호 재설정’을
+          이용해 주세요(비밀번호를 메일로 보내지 않아요).
         </p>
       </form>
     </section>

@@ -122,10 +122,10 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
     if (!file || ocrBusy) return;
     setOcrBusy(true);
     setOcrProgress(0);
-    setOcrNote('사진을 준비하는 중입니다.');
+    setOcrNote('사진을 준비하는 중이에요.');
     try {
       const dataUrl = await shrinkImageForOcr(file);
-      setOcrNote('글자를 읽는 중입니다. 사진에 따라 30초 정도 걸릴 수 있습니다.');
+      setOcrNote('글자를 읽는 중이에요. 사진에 따라 30초 정도 걸릴 수 있어요.');
       const { fields } = await readReceiptFromImage(dataUrl, (ratio) => setOcrProgress(ratio));
       const filled: string[] = [];
       if (fields.name) {
@@ -159,11 +159,11 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
       }
       setOcrNote(
         filled.length > 0
-          ? `사진에서 ${filled.join('·')}을(를) 읽어 넣었습니다. 잘못 읽은 칸은 직접 수정하십시오.`
-          : '사진에서 읽을 수 있는 값이 없습니다. 직접 입력하십시오.',
+          ? `사진에서 ${filled.join('·')}을(를) 읽어 넣었어요. 잘못 읽은 칸은 직접 수정해 주세요.`
+          : '사진에서 읽을 수 있는 값이 없어요. 직접 입력해 주세요.',
       );
     } catch {
-      setOcrNote('글자를 읽지 못했습니다. 사진을 다시 고르거나 직접 입력하십시오.');
+      setOcrNote('글자를 읽지 못했어요. 사진을 다시 고르거나 직접 입력해 주세요.');
     } finally {
       setOcrBusy(false);
     }
@@ -257,18 +257,18 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
 
   function validate(): string[] {
     const list: string[] = [];
-    if (!form.name.trim()) list.push('자산 이름을 입력하십시오.');
-    if (form.useStartDate && !parseDateStrict(form.useStartDate)) list.push('사용 시작일을 올바른 날짜로 입력하십시오.');
+    if (!form.name.trim()) list.push('자산 이름을 입력해 주세요.');
+    if (form.useStartDate && !parseDateStrict(form.useStartDate)) list.push('사용 시작일을 올바른 날짜로 입력해 주세요.');
     const price = num(form.purchasePrice);
     if (form.purchasePrice.trim() !== '' && (price === null || price < 0)) {
-      list.push('구매 가격은 0 이상의 숫자로 입력하십시오.');
+      list.push('구매 가격은 0 이상의 숫자로 입력해 주세요.');
     }
     if (profile.showQuantity) {
       const qty = num(form.quantity);
-      if (qty === null || qty < 1) list.push('수량은 1 이상이어야 합니다.');
+      if (qty === null || qty < 1) list.push('수량은 1 이상이어야 해요.');
     }
     if (form.purchaseDate && !form.purchaseDateUnknown && !/^\d{4}-\d{2}-\d{2}$/.test(form.purchaseDate)) {
-      list.push('구매일은 2026-01-31 형식으로 입력하십시오.');
+      list.push('구매일은 2026-01-31 형식으로 입력해 주세요.');
     }
     if (!noDepreciation && !form.purchaseDateUnknown && preview && preview.ok === false && form.purchasePrice.trim() !== '') {
       list.push(preview.message);
@@ -276,22 +276,22 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
     if (form.billingDay.trim() !== '') {
       const day = num(form.billingDay);
       if (day === null || !Number.isInteger(day) || day < 1 || day > 31) {
-        list.push('결제일은 1~31 사이의 숫자로 입력하십시오.');
+        list.push('결제일은 1~31 사이의 숫자로 입력해 주세요.');
       }
     }
     if (isSubscription && form.contractMonths.trim() !== '') {
       const cm = num(form.contractMonths);
-      if (cm === null || !Number.isInteger(cm) || cm < 1 || cm > 600) list.push('약정 기간은 1~600 사이의 개월 수로 입력하십시오.');
+      if (cm === null || !Number.isInteger(cm) || cm < 1 || cm > 600) list.push('약정 기간은 1~600 사이의 개월 수로 입력해 주세요.');
     }
     if (isLoan) {
       if (form.annualRate.trim() !== '') {
         const rate = num(form.annualRate);
-        if (rate === null || rate < 0 || rate > 100) list.push('연 이율은 0~100 사이의 숫자로 입력하십시오.');
+        if (rate === null || rate < 0 || rate > 100) list.push('연 이율은 0~100 사이의 숫자로 입력해 주세요.');
       }
       if (form.loanTermMonths.trim() !== '') {
         const m = num(form.loanTermMonths);
         if (m === null || !Number.isInteger(m) || m < 1 || m > 600) {
-          list.push('상환 기간은 1~600 사이의 개월 수로 입력하십시오.');
+          list.push('상환 기간은 1~600 사이의 개월 수로 입력해 주세요.');
         }
       }
     }
@@ -365,11 +365,11 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
     };
     const { saved } = upsertAsset(record);
     if (!saved) {
-      setErrors(['저장하지 못했습니다. 아이폰 사파리의 저장 공간이 가득 찼을 수 있습니다.']);
+      setErrors(['저장하지 못했어요. 아이폰 사파리의 저장 공간이 가득 찼을 수 있어요.']);
       return;
     }
     clearDraft();
-    setSavedMessage('기기에 저장했습니다. 계정 저장 상태는 오른쪽 하단에 일시적으로 표시됩니다.');
+    setSavedMessage('기기에 저장했어요. 계정 저장 상태는 오른쪽 하단에 잠깐 보여요.');
     router.push(`/assets/view/?id=${encodeURIComponent(record.id)}`);
   }
 
@@ -379,7 +379,7 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
         <h2 className="h-sec">사진으로 자동 입력</h2>
         <p className="sub-2">
           구매 내역·영수증·상품 화면 사진 한 장을 고르면 이름·가격·구매일·카테고리를 읽어 아래 칸에 넣어
-          드립니다. 사진은 이 기기 안에서만 읽으며 어디에도 저장하지 않습니다.
+          드려요. 사진은 이 기기 안에서만 읽으며 어디에도 저장하지 않아요.
         </p>
         <input ref={photoRef} type="file" accept="image/*" className="hidden" onChange={onPhotoPicked} />
         <button
@@ -413,7 +413,7 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
           {profile.showWarranty ? (
             <Field label="보증 종료일">
               <DateField ariaLabel="보증 종료일" value={form.warrantyEndDate} onChange={(e) => set('warrantyEndDate', e.target.value)} />
-              <span className="sub-2">입력하면 홈에 보증 종료 30일 전부터 표시됩니다.</span>
+              <span className="sub-2">입력하면 홈에 보증 종료 30일 전부터 표시돼요.</span>
             </Field>
           ) : null}
         </section>
@@ -430,7 +430,7 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
             autoComplete="off"
           />
           {isSubscription ? (
-            <span className="sub-2">집에서 매달 지출 금액이면 무엇이든 됩니다. 예: 통신비, 전기세, 보험료</span>
+            <span className="sub-2">집에서 매달 지출 금액이면 무엇이든 돼요. 예: 통신비, 전기세, 보험료</span>
           ) : null}
         </Field>
 
@@ -452,7 +452,7 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
                 </button>
               ))}
             </div>
-            <p className="sub-2 mt-1">목록에 없으면 위 칸에 직접 적으십시오. (예: 관리비, 자동차 보험, 정수기 렌탈)</p>
+            <p className="sub-2 mt-1">목록에 없으면 위 칸에 직접 적으세요. (예: 관리비, 자동차 보험, 정수기 렌탈)</p>
           </div>
         ) : null}
 
@@ -523,7 +523,7 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
             />
             <span>
               구매 일자 모름
-              <span className="sub-2"> — 기록만 남기고 감가상각 등 날짜 기준 계산에서는 제외합니다.</span>
+              <span className="sub-2"> — 기록만 남기고 감가상각 등 날짜 기준 계산에서는 제외해요.</span>
             </span>
           </label>
         </Field>
@@ -531,7 +531,7 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
         {profile.showUseStart ? (
           <Field label="사용 시작일 · 선택">
             <DateField ariaLabel="사용 시작일" value={form.useStartDate} onChange={(e) => set('useStartDate', e.target.value)} />
-            <span className="sub-2">실제로 사용하기 시작한 날짜입니다. 모르면 비워 두십시오.</span>
+            <span className="sub-2">실제로 사용하기 시작한 날짜예요. 모르면 비워 두세요.</span>
           </Field>
         ) : null}
 
@@ -593,7 +593,7 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
                   amountLabel="낸 금액"
                   addLabel="이번 금액 추가"
                 />
-                <span className="sub-2">가장 최근 날짜의 금액이 월 고정비로 쓰입니다. 이후에는 자산 상세 화면에서도 계속 추가할 수 있습니다.</span>
+                <span className="sub-2">가장 최근 날짜의 금액이 월 고정비로 쓰여요. 이후에는 자산 상세 화면에서도 계속 추가할 수 있어요.</span>
               </Field>
               <Field label="예전 월별 입력 (1월~12월)">
                 <details className="rounded-[8px] border border-slate-200 px-3 py-2">
@@ -614,7 +614,7 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
                       </label>
                     ))}
                   </div>
-                  <span className="sub-2 mt-1 block">날짜별 내역이 없는 달에만 쓰이는 예전 방식 입력입니다.</span>
+                  <span className="sub-2 mt-1 block">날짜별 내역이 없는 달에만 쓰이는 예전 방식 입력이에요.</span>
                 </details>
               </Field>
             </>
@@ -635,7 +635,7 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
                   </label>
                 ))}
               </div>
-              <span className="sub-2">그 해에 실제로 낸(낼) 금액을 적으세요. 올해 금액 ÷ 12가 월 고정비로 계산되고, 입력하지 않은 해는 계산에서 빠집니다.</span>
+              <span className="sub-2">그 해에 실제로 낸(낼) 금액을 적으세요. 올해 금액 ÷ 12가 월 고정비로 계산되고, 입력하지 않은 해는 계산에서 빠져요.</span>
             </Field>
           ) : null}
           <Field label="결제 주기">
@@ -661,7 +661,7 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
                 placeholder="예: 36 (개월)"
                 className="w-full"
               />
-              <span className="sub-2">렌탈·약정 구독처럼 기간이 정해진 경우에 적으세요. 월 고정비 × 전체 개월 수로 총 부담액을 계산합니다. 시작일은 위의 날짜를 씁니다.</span>
+              <span className="sub-2">렌탈·약정 구독처럼 기간이 정해진 경우에 적으세요. 월 고정비 × 전체 개월 수로 총 부담액을 계산해요. 시작일은 위의 날짜를 써요.</span>
             </Field>
           ) : null}
           <Field label="결제일 · 선택">
@@ -672,7 +672,7 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
               placeholder="예: 15"
               className="w-full"
             />
-            <span className="sub-2">매달 며칠에 결제되는지 적어 두면 놓치지 않습니다.</span>
+            <span className="sub-2">매달 며칠에 결제되는지 적어 두면 놓치지 않아요.</span>
           </Field>
           <div className="rounded-[8px] bg-slate-50 px-3 py-2.5">
             {form.amountVariability === 'variable' ? (
@@ -695,11 +695,11 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
                     <span className="num text-[12px] font-semibold text-slate-700">{variableYear.min!.m}월 {formatKrw(variableYear.min!.v)}</span>
                   </div>
                   {variableYear.count < 12 ? (
-                    <p className="sub-2 mt-1">입력하지 않은 달은 계산에서 빠집니다. 나머지 {12 - variableYear.count}개월은 나중에 채워도 됩니다.</p>
+                    <p className="sub-2 mt-1">입력하지 않은 달은 계산에서 빠져요. 나머지 {12 - variableYear.count}개월은 나중에 채워도 돼요.</p>
                   ) : null}
                 </>
               ) : (
-                <p className="sub">매월 실제 금액을 입력하면 연간 총액·월평균·최고·최저 달을 자동으로 계산합니다. 모든 달을 채울 필요는 없습니다.</p>
+                <p className="sub">매월 실제 금액을 입력하면 연간 총액·월평균·최고·최저 달을 자동으로 계산해요. 모든 달을 채울 필요는 없어요.</p>
               )
             ) : form.amountVariability === 'yearly' ? (
               (form.yearlyAmounts[String(thisYear)] ?? 0) > 0 ? (
@@ -714,7 +714,7 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
                   </div>
                 </>
               ) : (
-                <p className="sub">올해({thisYear}년) 금액을 입력하면 월 기준 금액을 계산합니다. 다른 해 금액은 기록용으로 저장됩니다.</p>
+                <p className="sub">올해({thisYear}년) 금액을 입력하면 월 기준 금액을 계산해요. 다른 해 금액은 기록용으로 저장돼요.</p>
               )
             ) : subscriptionMonthly > 0 ? (
               <>
@@ -730,7 +730,7 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
                         <span className="num text-[12px] font-semibold text-slate-700">남은 {formatKrw(contractPreview.remainingAmount)}</span>
                       </div>
                     ) : (
-                      <p className="sub-2 mt-1">시작일을 입력하면 경과·잔여 개월과 남은 금액을 보여 드립니다.</p>
+                      <p className="sub-2 mt-1">시작일을 입력하면 경과·잔여 개월과 남은 금액을 보여 드려요.</p>
                     )}
                     <div className="my-2 border-t border-slate-200" />
                   </>
@@ -747,7 +747,7 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
                 </div>
               </>
             ) : (
-              <p className="sub">결제 금액을 입력하면 월·연 기준 금액을 보여 드립니다.</p>
+              <p className="sub">결제 금액을 입력하면 월·연 기준 금액을 보여 드려요.</p>
             )}
           </div>
         </section>
@@ -805,7 +805,7 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
                 </div>
               </>
             ) : (
-              <p className="sub">{loanPreview && !loanPreview.ok ? loanPreview.message : '값을 입력하면 매달 납입액을 계산합니다.'}</p>
+              <p className="sub">{loanPreview && !loanPreview.ok ? loanPreview.message : '값을 입력하면 매달 납입액을 계산해요.'}</p>
             )}
           </div>
         </section>
@@ -836,7 +836,7 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
               placeholder="예: 3.5"
               className="w-full"
             />
-            <span className="sub-2">위의 날짜 칸은 잔액을 확인한 날로 씁니다.</span>          </Field>
+            <span className="sub-2">위의 날짜 칸은 잔액을 확인한 날로 써요.</span>          </Field>
         </section>
       ) : null}
 
@@ -844,12 +844,12 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
         <h2 className="h-sec">감가상각 설정</h2>
         {noDepreciation ? (
           <p className="rounded-[8px] bg-slate-50 px-3 py-2.5 text-[12px] leading-5 text-slate-600">
-            현금·예금·투자자산·구독·대출은 감가상각 계산 대상이 아닙니다. 잔액이나 매달 나가는 금액을 따로 기록합니다.
+            현금·예금·투자자산·구독·대출은 감가상각 계산 대상이 아니에요. 잔액이나 매달 나가는 금액을 따로 기록해요.
           </p>
         ) : form.purchaseDateUnknown ? (
           <p className="rounded-[8px] bg-slate-50 px-3 py-2.5 text-[12px] leading-5 text-slate-600">
-            구매 일자를 모르는 자산은 감가상각을 계산하지 않습니다. 구매가와 보유·처분 기록만 관리되며,
-            현재 가치·감가상각 같은 날짜 기준 계산에서는 제외됩니다.
+            구매 일자를 모르는 자산은 감가상각을 계산하지 않아요. 구매가와 보유·처분 기록만 관리되며,
+            현재 가치·감가상각 같은 날짜 기준 계산에서는 제외돼요.
           </p>
         ) : (
           <>
@@ -889,12 +889,12 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
                     <dd className="font-semibold text-blue-700">{formatKrw(preview.estimatedValue)}</dd>
                   </div>
                   <p className="pt-1 text-[11px] leading-4 text-slate-400">
-                    기준일 {preview.asOf} · 정액법 · 회계·세무·실제 중고 시세와 다른 참고용 숫자입니다.
+                    기준일 {preview.asOf} · 정액법 · 회계·세무·실제 중고 시세와 다른 참고용 숫자예요.
                   </p>
                 </dl>
               ) : (
                 <p className="sub">
-                  구매 가격과 구매일, 내용연수를 입력하면 추정치를 미리 보여 드립니다.
+                  구매 가격과 구매일, 내용연수를 입력하면 추정치를 미리 보여 드려요.
                   {preview && !preview.ok ? ` (${preview.message})` : ''}
                 </p>
               )}

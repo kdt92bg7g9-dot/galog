@@ -42,7 +42,7 @@ export default function ValueSummary({ asset }: { asset: Asset }) {
         <h3 className="h-sec">현재 가치</h3>
         <div className="mt-2 rounded-[9px] bg-slate-50 px-3 py-3">
           <p className="text-[12.5px] font-semibold leading-5 text-slate-700">{result.message}</p>
-          <p className="sub-2 mt-1.5 leading-4">구매가 · 구매일 · 내용연수를 입력하면 감가상각까지 계산해 드립니다.</p>
+          <p className="sub-2 mt-1.5 leading-4">구매가 · 구매일 · 내용연수를 입력하면 감가상각까지 계산해 드려요.</p>
         </div>
         <a
           href={`/assets/edit/?id=${encodeURIComponent(asset.id)}`}
@@ -111,10 +111,10 @@ export default function ValueSummary({ asset }: { asset: Asset }) {
           <>
             하루에 <strong className="num">{formatKrw(dropPerDay)}</strong>씩, 1년에{' '}
             <strong className="num">{formatKrw(result.annualDepreciation)}</strong>씩 값이 줄어든다고 보고
-            계산했습니다.
+            계산했어요.
           </>
         ) : (
-          <>지금은 값이 줄지 않는 것으로 계산되었습니다.</>
+          <>지금은 값이 줄지 않는 것으로 계산됐어요.</>
         )}
       </p>
 
@@ -162,17 +162,17 @@ export default function ValueSummary({ asset }: { asset: Asset }) {
 
       {result.clampedToResidual ? (
         <p className="sub mt-2 rounded-[8px] bg-amber-50 px-2.5 py-2 text-amber-800">
-          내용연수를 지나 남는 값에서 멈췄습니다.
+          내용연수를 지나 남는 값에서 멈췄어요.
         </p>
       ) : null}
       {result.clampedToPurchaseDate ? (
         <p className="sub mt-2 rounded-[8px] bg-amber-50 px-2.5 py-2 text-amber-800">
-          기준일이 구매일보다 빨라 0일로 두었습니다.
+          기준일이 구매일보다 빨라 0일로 두었어요.
         </p>
       ) : null}
 
       <p className="sub-2 mt-2.5 leading-4">
-        참고용 추정입니다. 회계·세무상 감가상각도, 실제 중고 판매가도 아닙니다.
+        참고용 추정이에요. 회계·세무상 감가상각도, 실제 중고 판매가도 아니에요.
       </p>
     </section>
   );

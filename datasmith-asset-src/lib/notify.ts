@@ -44,8 +44,8 @@ export async function warrantyAlerts(assets: Asset[]): Promise<void> {
       if (days > 30) return;                 // 임박(30일 이내)·만료만
       const ymd = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
       const title = days < 0
-        ? `${a.name} 자산의 보증기간이 만료되었습니다`
-        : `${a.name} 자산의 보증기간이 ${days}일 남았습니다`;
+        ? `${a.name} 자산의 보증기간이 만료됐어요`
+        : `${a.name} 자산의 보증기간이 ${days}일 남았어요`;
       void pushServiceNotice({
         type: days < 0 ? 'warranty_expired' : 'warranty_soon',
         title,

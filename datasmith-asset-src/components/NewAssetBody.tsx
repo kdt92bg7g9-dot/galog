@@ -13,7 +13,7 @@ export default function NewAssetBody() {
       <LoadExistingPanel onOpenChange={setLoading} />
       <div hidden={loading} className="space-y-4">
         <p className="rounded-[9px] bg-white p-3 text-[12px] leading-5 text-slate-500">
-          이름만 입력해도 저장할 수 있습니다. 구매 정보는 나중에 추가해도 됩니다.
+          이름만 입력해도 저장할 수 있어요. 구매 정보는 나중에 추가해도 돼요.
         </p>
         <AssetForm />
       </div>

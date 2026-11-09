@@ -43,11 +43,11 @@ export default function DisposalNudge() {
   return (
     <section className="card card-pad">
       <div className="flex items-baseline justify-between">
-        <h3 className="h-sec">처분을 검토해 보십시오</h3>
+        <h3 className="h-sec">처분을 검토해 보세요</h3>
         <span className="chip num">{rows.length}건</span>
       </div>
       <p className="sub-2 mt-1 leading-4">
-        구매가에서 지금 가치를 뺀 금액이 큰 자산입니다. 팔지 않아도, 내보낼 방법을 한 번 정해 두면 지출이 줄어듭니다.
+        구매가에서 지금 가치를 뺀 금액이 큰 자산이에요. 팔지 않아도, 내보낼 방법을 한 번 정해 두면 지출이 줄어들어요.
       </p>
       <ul className="mt-2">
         {rows.map((row) => (

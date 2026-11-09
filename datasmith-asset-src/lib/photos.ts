@@ -17,9 +17,9 @@ function hasIdb(): boolean {
 
 function openDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    if(!currentScope()){reject(new Error('사진을 열려면 로그인해야 합니다.'));return;}
+    if(!currentScope()){reject(new Error('사진을 열려면 로그인해야 해요.'));return;}
     if (!hasIdb()) {
-      reject(new Error('사진 저장을 지원하지 않는 브라우저입니다. 사파리 최신 버전에서 열어 주십시오.'));
+      reject(new Error('사진 저장을 지원하지 않는 브라우저예요. 사파리 최신 버전에서 열어 주세요.'));
       return;
     }
     const req = globalThis.indexedDB.open(currentScope() ? `${DB_NAME}_${currentScope()}` : DB_NAME, 1);
@@ -31,15 +31,15 @@ function openDb(): Promise<IDBDatabase> {
       }
     };
     req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error ?? new Error('사진 저장소를 열지 못했습니다.'));
+    req.onerror = () => reject(req.error ?? new Error('사진 저장소를 열지 못했어요.'));
   });
 }
 
 function txDone(tx: IDBTransaction): Promise<void> {
   return new Promise((resolve, reject) => {
     tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx.error ?? new Error('사진을 저장하지 못했습니다.'));
-    tx.onabort = () => reject(tx.error ?? new Error('사진 저장이 취소되었습니다.'));
+    tx.onerror = () => reject(tx.error ?? new Error('사진을 저장하지 못했어요.'));
+    tx.onabort = () => reject(tx.error ?? new Error('사진 저장이 취소됐어요.'));
   });
 }
 
@@ -66,7 +66,7 @@ export async function listEvidence(disposalId: string): Promise<StoredEvidence[]
     const rows = await new Promise<StoredEvidence[]>((resolve, reject) => {
       const req = index.getAll(disposalId);
       req.onsuccess = () => resolve((req.result ?? []) as StoredEvidence[]);
-      req.onerror = () => reject(req.error ?? new Error('사진을 불러오지 못했습니다.'));
+      req.onerror = () => reject(req.error ?? new Error('사진을 불러오지 못했어요.'));
     });
     await txDone(tx);
     db.close();
@@ -93,8 +93,8 @@ export async function deleteEvidence(id:string,silent=false):Promise<boolean>{
 
 export async function deleteEvidenceForDisposal(disposalId:string):Promise<number>{
  const uid=currentScope();if(!uid)return 0;
- const rows=await listEvidence(disposalId);if(currentScope()!==uid)throw new Error('계정이 바뀌어 사진 삭제를 중단했습니다.');
- let count=0;for(const row of rows){if(currentScope()!==uid)throw new Error('계정이 바뀌어 사진 삭제를 중단했습니다.');if(!await deleteEvidence(row.id))throw new Error('사진을 삭제하지 못했습니다. 다시 시도해 주십시오.');count++;}return count;
+ const rows=await listEvidence(disposalId);if(currentScope()!==uid)throw new Error('계정이 바뀌어 사진 삭제를 중단했어요.');
+ let count=0;for(const row of rows){if(currentScope()!==uid)throw new Error('계정이 바뀌어 사진 삭제를 중단했어요.');if(!await deleteEvidence(row.id))throw new Error('사진을 삭제하지 못했어요. 다시 시도해 주세요.');count++;}return count;
 }
 
 /** 기기에 남은 공간을 참고로 알려 줍니다. */

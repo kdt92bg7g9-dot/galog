@@ -32,7 +32,7 @@ export default function AmountHistoryPanel({ asset, onSaved }: { asset: Asset; o
     const seed = asset.billingCycle === 'monthly' || !asset.billingCycle ? withEntry(undefined, date, price) : null;
     const updated: Asset = { ...asset, amountVariability: 'variable', amountHistory: seed ?? {}, updatedAt: new Date().toISOString() };
     const res = upsertAsset(updated);
-    if (!res.saved) { setError('저장하지 못했습니다. 잠시 후 다시 시도하십시오.'); return; }
+    if (!res.saved) { setError('저장하지 못했어요. 잠시 후 다시 시도해 주세요.'); return; }
     setError(''); setConfirming(false);
     onSaved(res.assets.find((a) => a.id === asset.id) ?? updated);
   }
@@ -44,7 +44,7 @@ export default function AmountHistoryPanel({ asset, onSaved }: { asset: Asset; o
       if (top) updated = { ...updated, purchasePrice: top.amount, purchaseDate: top.date, purchaseDateUnknown: false };
     }
     const res = upsertAsset(updated);
-    if (!res.saved) { setError('저장하지 못했습니다. 잠시 후 다시 시도하십시오.'); return; }
+    if (!res.saved) { setError('저장하지 못했어요. 잠시 후 다시 시도해 주세요.'); return; }
     setError('');
     onSaved(res.assets.find((a) => a.id === asset.id) ?? updated);
   }
@@ -57,14 +57,14 @@ export default function AmountHistoryPanel({ asset, onSaved }: { asset: Asset; o
         <h3 className="h-sec">월 납부액 내역</h3>
         <p className="sub-2 mb-2 mt-1">
           {yearly
-            ? '이 항목은 「매년 변동」 방식입니다. 해마다 낸 금액은 자산 수정 화면의 연도별 금액에 적습니다.'
-            : '이 항목은 「매월 동일」 방식이라 금액이 항상 같습니다. 관리비·전기료처럼 매달 달라지는 비용이라면 「매월 변동」으로 바꾸고, 낸 금액을 날짜별로 쌓아 가세요.'}
+            ? '이 항목은 「매년 변동」 방식이에요. 해마다 낸 금액은 자산 수정 화면의 연도별 금액에 적어요.'
+            : '이 항목은 「매월 동일」 방식이라 금액이 항상 같아요. 관리비·전기료처럼 매달 달라지는 비용이라면 「매월 변동」으로 바꾸고, 낸 금액을 날짜별로 쌓아 가세요.'}
         </p>
         {!yearly && !hasContract ? (
           confirming ? (
             <div className="space-y-2 rounded-[10px] bg-slate-50 p-2.5">
               <p className="text-[12px] leading-5 text-slate-700">
-                매월 변동으로 바꿉니다. 지금 금액({formatKrw(asset.purchasePrice)})이 첫 내역으로 남고, 이후 가장 최근 금액이 월 고정비가 됩니다.
+                매월 변동으로 바꿔요. 지금 금액({formatKrw(asset.purchasePrice)})이 첫 내역으로 남고, 이후 가장 최근 금액이 월 고정비가 돼요.
               </p>
               <div className="flex gap-2">
                 <button type="button" onClick={convert} className="act-btn act-primary flex-1">바꾸기</button>
@@ -77,7 +77,7 @@ export default function AmountHistoryPanel({ asset, onSaved }: { asset: Asset; o
             </button>
           )
         ) : null}
-        {hasContract && !yearly ? <p className="sub-2">약정 기간이 있는 항목은 금액이 정해져 있어 바꾸지 않습니다.</p> : null}
+        {hasContract && !yearly ? <p className="sub-2">약정 기간이 있는 항목은 금액이 정해져 있어 바꾸지 않아요.</p> : null}
         {error ? <p className="mt-2 text-[12px] font-bold text-red-600" role="alert">{error}</p> : null}
       </section>
     );
@@ -91,8 +91,8 @@ export default function AmountHistoryPanel({ asset, onSaved }: { asset: Asset; o
       </div>
       <p className="sub-2 mb-2 mt-1">
         {isValueAsset
-          ? '날짜별로 쌓아 두면 가장 최근 값이 잔액으로 쓰입니다. 이전 값은 그대로 남습니다.'
-          : '매달 낸 금액을 날짜별로 쌓아 두면 가장 최근 값이 월 고정비로 쓰이고, 월별 통계에도 반영됩니다.'}
+          ? '날짜별로 쌓아 두면 가장 최근 값이 잔액으로 쓰여요. 이전 값은 그대로 남아요.'
+          : '매달 낸 금액을 날짜별로 쌓아 두면 가장 최근 값이 월 고정비로 쓰이고, 월별 통계에도 반영돼요.'}
       </p>
       <AmountHistoryEditor
         value={asset.amountHistory}

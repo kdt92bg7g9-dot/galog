@@ -83,7 +83,7 @@ export default function WindDownPanel({
           {isLoan ? <p className="num sub mt-0.5">남은 원금 {formatKrw(remainingPrincipal(asset))}</p> : null}
           {asset.saleProceeds != null ? <p className="num sub mt-0.5">받은 금액 {formatKrw(asset.saleProceeds)}</p> : null}
           <p className="sub-2 mt-1.5 leading-4">
-            기록은 삭제하지 않습니다. 잘못 눌렀다면 아래에서 다시 청산할 수 있습니다.
+            기록은 삭제하지 않아요. 잘못 눌렀다면 아래에서 다시 청산할 수 있어요.
           </p>
         </div>
       ) : null}
@@ -160,7 +160,7 @@ export default function WindDownPanel({
             onChange={(e) => setTargetLoanId(e.target.value)}
             className="w-full rounded-[9px] border border-slate-300 px-3 py-2.5 text-[13.5px]"
           >
-            <option value="">{loans.length === 1 ? `${loans[0].name} (하나뿐이라 자동 선택)` : '선택하십시오'}</option>
+            <option value="">{loans.length === 1 ? `${loans[0].name} (하나뿐이라 자동 선택)` : '선택해 주세요'}</option>
             {loans.map((l) => (
               <option key={l.id} value={l.id}>
                 {l.name} · 남은 {formatKrw(remainingPrincipal(l))}
@@ -169,8 +169,8 @@ export default function WindDownPanel({
           </select>
           {loans.length === 0 ? (
             <span className="sub-2 mt-1 block">
-              등록된 대출이 없습니다. 먼저 <Link prefetch={false} href="/assets/new/" className="font-bold underline">대출을 등록</Link>해
-              주십시오.
+              등록된 대출이 없어요. 먼저 <Link prefetch={false} href="/assets/new/" className="font-bold underline">대출을 등록</Link>해
+              주세요.
             </span>
           ) : null}
         </label>
@@ -212,7 +212,7 @@ export default function WindDownPanel({
       </button>
 
       <p className="sub-2 mt-2 leading-4">
-        누르기 전에는 아무것도 바뀌지 않습니다. 남은 원금·잔액은 기록으로 다시 계산되며, 원래 값은 삭제하지 않습니다.
+        누르기 전에는 아무것도 바뀌지 않아요. 남은 원금·잔액은 기록으로 다시 계산되며, 원래 값은 삭제하지 않아요.
       </p>
     </section>
   );

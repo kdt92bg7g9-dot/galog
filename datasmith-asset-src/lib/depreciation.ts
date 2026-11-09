@@ -82,53 +82,53 @@ export function computeDepreciation(input: DepreciationInput): DepreciationResul
 
   // 1) 구매 가격
   if (input.purchasePrice === null || input.purchasePrice === undefined || Number.isNaN(Number(input.purchasePrice))) {
-    return { ok: false, code: 'MISSING_PRICE', message: '구매 가격이 입력되지 않았습니다.' };
+    return { ok: false, code: 'MISSING_PRICE', message: '구매 가격이 입력되지 않았어요.' };
   }
   const purchasePrice = Number(input.purchasePrice);
   if (!Number.isFinite(purchasePrice) || purchasePrice <= 0) {
-    return { ok: false, code: 'INVALID_PRICE', message: '구매 가격은 0보다 큰 숫자여야 합니다.' };
+    return { ok: false, code: 'INVALID_PRICE', message: '구매 가격은 0보다 큰 숫자여야 해요.' };
   }
 
   // 2) 잔존가치 (없으면 0으로 처리)
   const rawResidual = input.residualValue ?? 0;
   if (rawResidual === null || rawResidual === undefined || Number.isNaN(Number(rawResidual))) {
-    return { ok: false, code: 'RESIDUAL_NOT_NUMERIC', message: '잔존가치가 숫자가 아닙니다.' };
+    return { ok: false, code: 'RESIDUAL_NOT_NUMERIC', message: '잔존가치가 숫자가 아니에요.' };
   }
   const residualValue = Number(rawResidual);
   if (!Number.isFinite(residualValue) || residualValue < 0) {
-    return { ok: false, code: 'RESIDUAL_NOT_NUMERIC', message: '잔존가치는 0 이상의 숫자여야 합니다.' };
+    return { ok: false, code: 'RESIDUAL_NOT_NUMERIC', message: '잔존가치는 0 이상의 숫자여야 해요.' };
   }
   if (residualValue > purchasePrice) {
     return {
       ok: false,
       code: 'RESIDUAL_EXCEEDS_PRICE',
-      message: '잔존가치가 구매 가격보다 큽니다. 두 값을 확인하십시오.',
+      message: '잔존가치가 구매 가격보다 커요. 두 값을 확인해 주세요.',
     };
   }
 
   // 3) 내용연수
   if (input.usefulLifeYears === null || input.usefulLifeYears === undefined) {
-    return { ok: false, code: 'MISSING_USEFUL_LIFE', message: '예상 내용연수(몇 년 사용할지)가 입력되지 않았습니다.' };
+    return { ok: false, code: 'MISSING_USEFUL_LIFE', message: '예상 내용연수(몇 년 사용할지)가 입력되지 않았어요.' };
   }
   const usefulLifeYears = Number(input.usefulLifeYears);
   if (!Number.isFinite(usefulLifeYears) || usefulLifeYears <= 0) {
-    return { ok: false, code: 'INVALID_USEFUL_LIFE', message: '내용연수는 0보다 커야 계산할 수 있습니다.' };
+    return { ok: false, code: 'INVALID_USEFUL_LIFE', message: '내용연수는 0보다 커야 계산할 수 있어요.' };
   }
 
   // 4) 구매일
   if (!input.purchaseDate) {
-    return { ok: false, code: 'MISSING_PURCHASE_DATE', message: '구매일이 입력되지 않았습니다.' };
+    return { ok: false, code: 'MISSING_PURCHASE_DATE', message: '구매일이 입력되지 않았어요.' };
   }
   const purchase = parseDateStrict(input.purchaseDate);
   if (!purchase) {
-    return { ok: false, code: 'INVALID_PURCHASE_DATE', message: '구매일 형식이 올바르지 않습니다. (예: 2026-01-31)' };
+    return { ok: false, code: 'INVALID_PURCHASE_DATE', message: '구매일 형식이 올바르지 않아요. (예: 2026-01-31)' };
   }
 
   // 5) 기준일
   const asOfRaw = input.asOf ?? todayString();
   const asOf = parseDateStrict(asOfRaw);
   if (!asOf) {
-    return { ok: false, code: 'INVALID_REFERENCE_DATE', message: '계산 기준일 형식이 올바르지 않습니다.' };
+    return { ok: false, code: 'INVALID_REFERENCE_DATE', message: '계산 기준일 형식이 올바르지 않아요.' };
   }
 
   // 6) 기준일이 구매일보다 이르면 경과일 0으로 처리 (음수 감가상각 금지)
@@ -137,7 +137,7 @@ export function computeDepreciation(input: DepreciationInput): DepreciationResul
   if (elapsedDays < 0) {
     elapsedDays = 0;
     clampedToPurchaseDate = true;
-    notes.push('기준일이 구매일보다 이릅니다. 경과일을 0일로 처리했습니다.');
+    notes.push('기준일이 구매일보다 일러요. 경과일을 0일로 처리했어요.');
   }
 
   const annualDepreciation = (purchasePrice - residualValue) / usefulLifeYears;
@@ -148,7 +148,7 @@ export function computeDepreciation(input: DepreciationInput): DepreciationResul
   const accumulatedDepreciation = clampedToResidual ? maxAccumulated : rawAccumulated;
   const estimatedValue = Math.max(residualValue, purchasePrice - accumulatedDepreciation);
 
-  notes.push('정액법 기준의 참관용 추정치이며, 회계·세무상 감가상각이나 실제 중고 거래가와 다릅니다.');
+  notes.push('정액법 기준의 참관용 추정치이며, 회계·세무상 감가상각이나 실제 중고 거래가와 달라요.');
 
   return {
     ok: true,
@@ -182,12 +182,12 @@ export type AllocationResult =
   | { ok: false; message: string };
 
 export function allocatePackagePrice(total: number, items: AllocationItem[]): AllocationResult {
-  if (!Number.isFinite(total) || total < 0) return { ok: false, message: '패키지 전체 금액이 올바르지 않습니다.' };
-  if (items.length === 0) return { ok: false, message: '구성품이 없습니다.' };
+  if (!Number.isFinite(total) || total < 0) return { ok: false, message: '패키지 전체 금액이 올바르지 않아요.' };
+  if (items.length === 0) return { ok: false, message: '구성품이 없어요.' };
   const weightSum = items.reduce((s, i) => s + (Number.isFinite(i.weight) && i.weight > 0 ? i.weight : 0), 0);
-  if (weightSum <= 0) return { ok: false, message: '구성품의 상대 가치 합계가 0입니다.' };
+  if (weightSum <= 0) return { ok: false, message: '구성품의 상대 가치 합계가 0이에요.' };
   const keys = new Set(items.map((i) => i.key));
-  if (keys.size !== items.length) return { ok: false, message: '구성품 식별자가 중복되었습니다.' };
+  if (keys.size !== items.length) return { ok: false, message: '구성품 식별자가 중복됐어요.' };
 
   const rows = items.map((i) => {
     const weight = Number.isFinite(i.weight) && i.weight > 0 ? i.weight : 0;

@@ -11,11 +11,11 @@ export const PRICE_BASIS_META: {
   /** 시세 통계에 넣을지 (내 감가상각 계산값은 섞지 않음) */
   inStats: boolean;
 }[] = [
-  { key: 'confirmed_deal', label: '실제 거래된 가격', short: '실거래', why: '가장 믿을 수 있습니다.', inStats: true },
-  { key: 'asking_price', label: '판매자가 부른 가격', short: '부른 가격', why: '보통 깎여서 팔립니다.', inStats: true },
+  { key: 'confirmed_deal', label: '실제 거래된 가격', short: '실거래', why: '가장 믿을 수 있어요.', inStats: true },
+  { key: 'asking_price', label: '판매자가 부른 가격', short: '부른 가격', why: '보통 깎여서 팔려요.', inStats: true },
   { key: 'estimated', label: '예상 판매가', short: '예상가', why: '내가 본 값', inStats: true },
-  { key: 'reference', label: '참고용 추정', short: '참고', why: '참고만 하십시오', inStats: true },
-  { key: 'internal_depreciation', label: '내 감가상각 계산값', short: '내 계산', why: '계산값이라 시세와 섞지 않습니다.', inStats: false },
+  { key: 'reference', label: '참고용 추정', short: '참고', why: '참고만 해 주세요', inStats: true },
+  { key: 'internal_depreciation', label: '내 감가상각 계산값', short: '내 계산', why: '계산값이라 시세와 섞지 않아요.', inStats: false },
 ];
 
 export type MarketplaceKey =
@@ -332,7 +332,7 @@ const EMPTY: PriceStats = {
   outlierIds: [],
   byBasis: [],
   reliability: '없음',
-  reliabilityWhy: '확인한 가격이 없습니다.',
+  reliabilityWhy: '확인한 가격이 없어요.',
 };
 
 function medianOf(sorted: number[]): number {
@@ -378,16 +378,16 @@ export function priceStats(samples: MarketSample[] | undefined): PriceStats {
 
   const confirmed = used.filter((s) => s.basis === 'confirmed_deal').length;
   let reliability: PriceStats['reliability'] = '낮음';
-  let reliabilityWhy = '표본이 적어 참고만 하십시오.';
+  let reliabilityWhy = '표본이 적어 참고만 해 주세요.';
   if (used.length >= 5 && confirmed >= 2) {
     reliability = '높음';
-    reliabilityWhy = `입력 표본 ${used.length}개 중 실거래로 표시한 값 ${confirmed}개. 원문 사실 여부는 자동 검증하지 않았습니다.`;
+    reliabilityWhy = `입력 표본 ${used.length}개 중 실거래로 표시한 값 ${confirmed}개. 원문 사실 여부는 자동 검증하지 않았어요.`;
   } else if (used.length >= 3) {
     reliability = '보통';
-    reliabilityWhy = `확인한 값 ${used.length}개입니다. 실거래를 1~2개 더 입력하면 정확해집니다.`;
+    reliabilityWhy = `확인한 값 ${used.length}개예요. 실거래를 1~2개 더 입력하면 정확해져요.`;
   } else {
     reliability = '낮음';
-    reliabilityWhy = '값이 1~2개뿐입니다. 3개 이상 모으는 것을 권합니다.';
+    reliabilityWhy = '값이 1~2개뿐이에요. 3개 이상 모으는 것을 권해요.';
   }
 
   return {
@@ -464,11 +464,11 @@ export function compareWithDepreciation(
 
 /** 화면에 보여 줄 시세 요약 한 줄 */
 export function statsSentence(stats: PriceStats): string {
-  if (stats.count === 0) return '확인한 가격이 아직 없습니다.';
-  if (stats.count === 1) return `확인한 1건은 ${stats.median.toLocaleString('ko-KR')}원입니다.`;
+  if (stats.count === 0) return '확인한 가격이 아직 없어요.';
+  if (stats.count === 1) return `확인한 1건은 ${stats.median.toLocaleString('ko-KR')}원이에요.`;
   return `확인한 ${stats.count}건은 ${stats.min.toLocaleString('ko-KR')}원 ~ ${stats.max.toLocaleString(
     'ko-KR',
-  )}원이고, 가운데 값은 ${stats.median.toLocaleString('ko-KR')}원입니다.`;
+  )}원이고, 가운데 값은 ${stats.median.toLocaleString('ko-KR')}원이에요.`;
 }
 
 export function newSampleId(): string {

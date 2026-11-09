@@ -35,9 +35,9 @@ export type Validation = { ok: true; value: string } | { ok: false; message: str
 /** 코멘트 본문 검사 — 빈 칸·너무 긴 글을 막습니다. */
 export function validateBody(raw: string): Validation {
   const value = String(raw ?? '').trim();
-  if (value.length === 0) return { ok: false, message: '내용을 입력하십시오.' };
+  if (value.length === 0) return { ok: false, message: '내용을 입력해 주세요.' };
   if (value.length > MAX_COMMENT_LENGTH) {
-    return { ok: false, message: `내용은 ${MAX_COMMENT_LENGTH}자까지 쓸 수 있습니다. (지금 ${value.length}자)` };
+    return { ok: false, message: `내용은 ${MAX_COMMENT_LENGTH}자까지 쓸 수 있어요. (지금 ${value.length}자)` };
   }
   return { ok: true, value };
 }
@@ -160,16 +160,16 @@ function client() {
 /** 서버 코멘트 목록. 서버를 못 쓰면 { ok:false, server:false } 로 알려 줍니다. */
 export async function loadComments(recordId: string): Promise<CommentResult<Comment[]>> {
   const sb = client();
-  if (!sb) return { ok: false, message: '이 기기에만 저장된 코멘트입니다.', server: false };
+  if (!sb) return { ok: false, message: '이 기기에만 저장된 코멘트예요.', server: false };
   const { data, error } = await sb.rpc('comments_list', { p_record_id: recordId });
   if (error) {
     if (MISSING.test(error.message ?? '')) {
-      return { ok: false, message: '함께 쓰기 준비가 아직 되지 않아 이 기기에만 저장됩니다.', server: false };
+      return { ok: false, message: '함께 쓰기 준비가 아직 되지 않아 이 기기에만 저장돼요.', server: false };
     }
     if (NOT_ALLOWED.test(error.message ?? '')) {
-      return { ok: false, message: '이 항목을 공유받은 사람만 코멘트를 볼 수 있습니다.', server: false };
+      return { ok: false, message: '이 항목을 공유받은 사람만 코멘트를 볼 수 있어요.', server: false };
     }
-    return { ok: false, message: '코멘트를 불러오지 못했습니다. 잠시 뒤 다시 시도하십시오.', server: false };
+    return { ok: false, message: '코멘트를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.', server: false };
   }
   const rows = Array.isArray(data) ? (data as Raw[]) : [];
   return { ok: true, data: sortComments(rows.map((r) => toComment(r, recordId))), server: true };
@@ -180,19 +180,19 @@ async function mutate(
   args: Record<string, unknown>,
 ): Promise<CommentResult<null>> {
   const sb = client();
-  if (!sb) return { ok: false, message: '함께 쓰기가 연결되어 있지 않습니다.', server: false };
+  if (!sb) return { ok: false, message: '함께 쓰기가 연결되어 있지 않아요.', server: false };
   const { error } = await sb.rpc(fn, args);
   if (error) {
     if (MISSING.test(error.message ?? '')) {
-      return { ok: false, message: '함께 쓰기 준비가 아직 되지 않았습니다.', server: false };
+      return { ok: false, message: '함께 쓰기 준비가 아직 되지 않았어요.', server: false };
     }
     if (NOT_ALLOWED.test(error.message ?? '')) {
-      return { ok: false, message: '이 작업을 할 수 있는 사람이 아닙니다.', server: true };
+      return { ok: false, message: '이 작업을 할 수 있는 사람이 아니에요.', server: true };
     }
     if (/only the author/i.test(error.message ?? '')) {
-      return { ok: false, message: '내가 쓴 코멘트만 고치거나 삭제할 수 있습니다.', server: true };
+      return { ok: false, message: '내가 쓴 코멘트만 고치거나 삭제할 수 있어요.', server: true };
     }
-    return { ok: false, message: '저장하지 못했습니다. 잠시 뒤 다시 시도하십시오.', server: true };
+    return { ok: false, message: '저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.', server: true };
   }
   return { ok: true, data: null, server: true };
 }

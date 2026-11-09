@@ -8,11 +8,11 @@ export function createSessionGuard(client:GuardClient,scope:(uid:string|null)=>v
  let alive=true,epoch=0,identity:string|null=null,expires=0,flight:Promise<void>|null=null,flightEpoch=-1;
  let state:GuardState={userId:null,checked:false,blocked:true,needsLogin:false,message:''};
  const emit=(patch:Partial<GuardState>)=>{if(!alive)return;state={...state,...patch};publish({...state});};
- function invalidate(message='로그인이 필요합니다.'){
+ function invalidate(message='로그인이 필요해요.'){
   epoch++;identity=null;expires=0;scope(null);emit({userId:null,checked:true,blocked:true,needsLogin:true,message});
  }
- function suspendForAccountChange(){epoch++;identity=null;expires=0;scope(null);emit({userId:null,checked:false,blocked:true,needsLogin:false,message:'로그인 계정을 확인하고 있습니다.'});}
- function transient(){const usable=!!identity&&expires>Date.now()/1000;if(!usable)scope(null);emit({userId:identity,checked:true,blocked:!usable,needsLogin:false,message:usable?'연결을 다시 확인하고 있습니다.':'로그인을 확인할 수 없습니다. 연결 후 다시 시도하십시오.'});}
+ function suspendForAccountChange(){epoch++;identity=null;expires=0;scope(null);emit({userId:null,checked:false,blocked:true,needsLogin:false,message:'로그인 계정을 확인하고 있어요.'});}
+ function transient(){const usable=!!identity&&expires>Date.now()/1000;if(!usable)scope(null);emit({userId:identity,checked:true,blocked:!usable,needsLogin:false,message:usable?'연결을 다시 확인하고 있어요.':'로그인을 확인할 수 없어요. 연결 후 다시 시도해 주세요.'});}
  async function bounded<T>(request:Promise<T>):Promise<T>{let timer:ReturnType<typeof setTimeout>|undefined;try{return await Promise.race([request,new Promise<T>((_,reject)=>{timer=setTimeout(()=>reject(new Error('auth verification timeout')),timeoutMs);})]);}finally{if(timer)clearTimeout(timer);}}
  function verify(expectedId?:string):Promise<void>{
   if(!alive)return Promise.resolve();if(flight&&flightEpoch===epoch)return flight;
@@ -22,12 +22,12 @@ export function createSessionGuard(client:GuardClient,scope:(uid:string|null)=>v
     const stored=await bounded(client.getSession());if(!alive||generation!==epoch)return;
     if(stored.error){if(terminalAuthError(stored.error))invalidate();else transient();return;}
     const session=stored.data.session;if(!session){invalidate();return;}
-    if(expectedId&&session.user.id!==expectedId){suspendForAccountChange();emit({checked:true,message:'계정 변경을 다시 확인하십시오.'});return;}
+    if(expectedId&&session.user.id!==expectedId){suspendForAccountChange();emit({checked:true,message:'계정 변경을 다시 확인해 주세요.'});return;}
     if(identity&&session.user.id!==identity){suspendForAccountChange();return verify(session.user.id);}
     const verified=await bounded(client.getUser());if(!alive||generation!==epoch)return;
     if(verified.error){if(terminalAuthError(verified.error))invalidate();else transient();return;}
     const user=verified.data.user;
-    if(!user||user.id!==session.user.id||user.email&&!user.email_confirmed_at){invalidate('로그인을 다시 확인하십시오.');return;}
+    if(!user||user.id!==session.user.id||user.email&&!user.email_confirmed_at){invalidate('로그인을 다시 확인해 주세요.');return;}
     identity=user.id;expires=session.expires_at??0;scope(identity);emit({userId:identity,checked:true,blocked:false,needsLogin:false,message:''});
    }catch{if(alive&&generation===epoch)transient();}
   })();

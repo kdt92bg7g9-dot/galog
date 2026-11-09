@@ -29,7 +29,7 @@ export function planBulkDisposalDelete(
     return {
       ids: [],
       blocked: [
-        { id: '*', name: '선택', reason: `한 번에 ${BULK_DISPOSAL_LIMIT}건까지만 삭제할 수 있습니다.` },
+        { id: '*', name: '선택', reason: `한 번에 ${BULK_DISPOSAL_LIMIT}건까지만 삭제할 수 있어요.` },
       ],
     };
   }
@@ -41,7 +41,7 @@ export function planBulkDisposalDelete(
   for (const id of unique) {
     const d = byId.get(id);
     if (!d) {
-      blocked.push({ id, name: '(없는 기록)', reason: '처분 기록을 찾을 수 없습니다.' });
+      blocked.push({ id, name: '(없는 기록)', reason: '처분 기록을 찾을 수 없어요.' });
       continue;
     }
     ok.push(id);

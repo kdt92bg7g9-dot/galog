@@ -163,9 +163,9 @@ export default function HomePage() {
         </div>
         {ready && assets.length === 0 ? (
           <p className="card px-4 py-6 text-center text-[12.5px] leading-5 text-slate-500">
-            등록된 자산이 없습니다.
+            등록된 자산이 없어요.
             <br />
-            아래 <strong className="text-slate-700">+ 개별 등록</strong>을 눌러 시작하십시오.
+            아래 <strong className="text-slate-700">+ 개별 등록</strong>을 눌러 시작해 주세요.
           </p>
         ) : (
           <ul className="space-y-2">
@@ -224,7 +224,7 @@ export default function HomePage() {
       <Link prefetch={false} href="/settings/" className="flex min-h-[46px] flex-col items-center justify-center rounded-[10px] border border-slate-300 bg-white px-3">
         <span className="text-[13px] font-bold text-slate-900">목표 재설정</span>
         <span className="mt-0.5 text-[11px] font-medium text-slate-500">
-          현재는 {progress.name.split(' · ')[0]}(으)로 설정되어 있습니다.
+          현재는 {progress.name.split(' · ')[0]}(으)로 설정되어 있어요.
         </span>
       </Link>
 

@@ -30,7 +30,7 @@ export default function LoginPage() {
     const sb=getSupabase();if(!sb)return;
     const query=new URLSearchParams(window.location.search);
     if(query.has('code')||window.location.hash.includes('access_token')){
-      void (async()=>{const {data,error}=await sb.auth.getUser();if(!error&&data.user?.email_confirmed_at)window.location.replace((process.env.NEXT_PUBLIC_BASE_PATH||'')+'/');else setError('가입 확인 링크를 처리하지 못했습니다. 로그인하거나 새 링크를 요청하십시오.');})();
+      void (async()=>{const {data,error}=await sb.auth.getUser();if(!error&&data.user?.email_confirmed_at)window.location.replace((process.env.NEXT_PUBLIC_BASE_PATH||'')+'/');else setError('가입 확인 링크를 처리하지 못했어요. 로그인하거나 새 링크를 요청해 주세요.');})();
     }else{void (async()=>{const s=await currentSession();const base=process.env.NEXT_PUBLIC_BASE_PATH||'';if(s)window.location.replace(base+'/');else window.location.replace('/login.html?next='+encodeURIComponent(base+'/'));})();}
 
   }, []);
@@ -41,16 +41,16 @@ export default function LoginPage() {
     setMessage('');
 
     if (!email.includes('@')) {
-      setError('이메일 주소 형식이 올바르지 않습니다.');
+      setError('이메일 주소 형식이 올바르지 않아요.');
       return;
     }
     if (mode !== 'reset') {
       if (password.length < 8) {
-        setError('비밀번호는 8자 이상으로 입력하십시오.');
+        setError('비밀번호는 8자 이상으로 입력해 주세요.');
         return;
       }
       if (mode === 'up' && password !== password2) {
-        setError('비밀번호가 일치하지 않습니다.');
+        setError('비밀번호가 일치하지 않아요.');
         return;
       }
     }
@@ -78,7 +78,7 @@ export default function LoginPage() {
         else setMessage(r.message);
       }
     } catch(e) {
-      setError(e instanceof Error?e.message:'요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.');
+      setError(e instanceof Error?e.message:'요청을 처리하지 못했어요. 잠시 후 다시 시도해 주세요.');
     } finally {
       setBusy(false);
     }
@@ -99,16 +99,16 @@ export default function LoginPage() {
         <h2 className="text-[16px] font-extrabold tracking-[-0.02em]">{title}</h2>
       </div>
 
-      <p className="sub">로그인이 필요합니다. 가입한 계정으로 로그인하십시오.</p>
+      <p className="sub">로그인이 필요해요. 가입한 계정으로 로그인해 주세요.</p>
       {problem || !isConfigured() ? (
         <p className="rounded-[10px] border border-amber-200 bg-amber-50 px-3.5 py-3 text-[11.5px] leading-5 text-amber-900">
-          <strong>연결 설정이 없습니다.</strong> {problem ?? 'URL·공개 키가 비어 있습니다.'}
+          <strong>연결 설정이 없어요.</strong> {problem ?? 'URL·공개 키가 비어 있어요.'}
           <br />
-          연결 설정을 확인하기 전에는 로그인과 기록 화면을 이용할 수 없습니다.
+          연결 설정을 확인하기 전에는 로그인과 기록 화면을 이용할 수 없어요.
         </p>
       ) : null}
 
-      <p className="sub">이메일과 비밀번호로 인증된 계정만 이용할 수 있습니다.</p>
+      <p className="sub">이메일과 비밀번호로 인증된 계정만 이용할 수 있어요.</p>
       <div className="grid grid-cols-3 gap-1.5">
         {(['in', 'up', 'reset'] as Mode[]).map((m) => (
           <button
@@ -196,18 +196,18 @@ export default function LoginPage() {
         ) : null}
 
         <button type="submit" className="btn-primary w-full" disabled={busy}>
-          {busy ? '처리 중입니다.' : mode === 'in' ? '로그인' : mode === 'up' ? '가입하기' : '재설정 링크 받기'}
+          {busy ? '처리 중이에요.' : mode === 'in' ? '로그인' : mode === 'up' ? '가입하기' : '재설정 링크 받기'}
         </button>
       </form>
 
-      <section className="card card-pad"><h3 className="h-sec">메일이 오지 않는 경우</h3><p className="sub mt-2">기본 발송 서비스는 허용 주소·발송 횟수가 제한됩니다. 재요청은 도착 보장이 아닙니다. localhost로 이동하면 운영자가 Site URL과 허용 주소를 고쳐야 합니다.</p><button type="button" className="btn-ghost mt-2 w-full" disabled={busy} onClick={async()=>{if(!email.includes('@')){setError('위에 이메일을 먼저 입력하십시오.');return;}setBusy(true);setError('');try{const r=await resendConfirmation(email);if(r.ok)setMessage(r.message);else setError(r.message);}catch{setError('확인 메일 요청에 실패했습니다.');}finally{setBusy(false);}}}>가입 확인 메일 다시 받기</button></section>
+      <section className="card card-pad"><h3 className="h-sec">메일이 오지 않는 경우</h3><p className="sub mt-2">기본 발송 서비스는 허용 주소·발송 횟수가 제한돼요. 재요청은 도착 보장이 아니에요. localhost로 이동하면 운영자가 Site URL과 허용 주소를 고쳐야 해요.</p><button type="button" className="btn-ghost mt-2 w-full" disabled={busy} onClick={async()=>{if(!email.includes('@')){setError('위에 이메일을 먼저 입력해 주세요.');return;}setBusy(true);setError('');try{const r=await resendConfirmation(email);if(r.ok)setMessage(r.message);else setError(r.message);}catch{setError('확인 메일 요청에 실패했어요.');}finally{setBusy(false);}}}>가입 확인 메일 다시 받기</button></section>
       <section className="card card-pad">
         <h3 className="h-sec">안전 안내</h3>
         <ul className="mt-1.5 space-y-1">
-          <li className="sub">• 비밀번호를 이메일로 보내지 않습니다. 항상 한 번만 쓰는 링크를 보냅니다.</li>
-          <li className="sub">• 링크는 시간이 지나면 만료됩니다.</li>
-          <li className="sub">• 같은 비밀번호를 다른 사이트와 함께 쓰지 마십시오.</li>
-          <li className="sub">• 로그인해도 이 기기의 기존 기록은 자동으로 삭제하지 않습니다.</li>
+          <li className="sub">• 비밀번호를 이메일로 보내지 않아요. 항상 한 번만 쓰는 링크를 보내요.</li>
+          <li className="sub">• 링크는 시간이 지나면 만료돼요.</li>
+          <li className="sub">• 같은 비밀번호를 다른 사이트와 함께 쓰지 마세요.</li>
+          <li className="sub">• 로그인해도 이 기기의 기존 기록은 자동으로 삭제하지 않아요.</li>
         </ul>
       </section>
 

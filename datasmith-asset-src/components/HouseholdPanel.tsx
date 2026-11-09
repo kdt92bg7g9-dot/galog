@@ -27,7 +27,7 @@ import {
 } from '@/lib/household';
 import { pushNotice } from '@/lib/notifications';
 
-const STORAGE_NOTE = '함께 쓰기는 계정에 저장됩니다. 상대가 로그인해야 보입니다.';
+const STORAGE_NOTE = '함께 쓰기는 계정에 저장돼요. 상대가 로그인해야 보여요.';
 
 function expiryText(iso: string): string {
   const t = new Date(iso).getTime();
@@ -88,7 +88,7 @@ export default function HouseholdPanel() {
     }
     setCreated({ email: res.data.email, link: inviteLink(res.data.token) });
     setEmail('');
-    setMessage('초대 코드를 생성했습니다. 아래 링크를 상대에게 직접 전송하십시오. (7일 동안 쓸 수 있습니다)');
+    setMessage('초대 코드를 생성했어요. 아래 링크를 상대에게 직접 전송해 주세요. (7일 동안 쓸 수 있어요)');
     void refresh();
   }
 
@@ -104,8 +104,8 @@ export default function HouseholdPanel() {
     setCode('');
     setMessage(
       res.data.already
-        ? `${res.data.ownerEmail}님의 집에 이미 함께 쓰고 있습니다.`
-        : `${res.data.ownerEmail}님의 집에 함께 쓰기로 연결했습니다. 그분이 공유한 항목만 보입니다.`,
+        ? `${res.data.ownerEmail}님의 집에 이미 함께 쓰고 있어요.`
+        : `${res.data.ownerEmail}님의 집에 함께 쓰기로 연결했어요. 그분이 공유한 항목만 보여요.`,
     );
     void refresh();
   }
@@ -113,7 +113,7 @@ export default function HouseholdPanel() {
   async function onRemoveMember(memberId: string, email: string) {
     if (confirmRemove !== memberId) {
       setConfirmRemove(memberId);
-      setMessage(`${email} 님과의 연결을 끊으려면 [정말 삭제]를 한 번 더 눌러 주십시오. 그분이 보던 공유 항목도 함께 사라집니다.`);
+      setMessage(`${email} 님과의 연결을 끊으려면 [정말 삭제]를 한 번 더 눌러 주세요. 그분이 보던 공유 항목도 함께 사라져요.`);
       return;
     }
     setBusy(true);
@@ -126,13 +126,13 @@ export default function HouseholdPanel() {
       return;
     }
     setMessage(
-      `${email} 님과의 연결을 끊었습니다. 공유 기록 ${res.data.unshared}건도 함께 삭제하 그분 화면에서 사라집니다.`,
+      `${email} 님과의 연결을 끊었어요. 공유 기록 ${res.data.unshared}건도 함께 삭제하 그분 화면에서 사라져요.`,
     );
     pushNotice(
       {
         type: 'asset_updated',
-        title: `${email} 님과의 함께 쓰기를 해제했습니다.`,
-        detail: '그분이 보던 공유 항목도 함께 삭제했습니다.',
+        title: `${email} 님과의 함께 쓰기를 해제했어요.`,
+        detail: '그분이 보던 공유 항목도 함께 삭제했어요.',
         href: '/settings/',
       },
       { dedupeKey: `unshare:${memberId}:${Date.now()}` },
@@ -143,7 +143,7 @@ export default function HouseholdPanel() {
   async function onLeave(ownerId: string, email: string) {
     if (confirmLeave !== ownerId) {
       setConfirmLeave(ownerId);
-      setMessage(`${email} 님의 집에서 나가려면 [정말 나가기]를 한 번 더 눌러 주십시오.`);
+      setMessage(`${email} 님의 집에서 나가려면 [정말 나가기]를 한 번 더 눌러 주세요.`);
       return;
     }
     setBusy(true);
@@ -155,11 +155,11 @@ export default function HouseholdPanel() {
       setMessage(res.message);
       return;
     }
-    setMessage(`${email} 님의 집에서 나왔습니다. 그분이 공유한 항목은 더 이상 보이지 않습니다.`);
+    setMessage(`${email} 님의 집에서 나왔어요. 그분이 공유한 항목은 더 이상 보이지 않아요.`);
     pushNotice(
       {
         type: 'asset_updated',
-        title: `${email} 님의 집에서 나왔습니다.`,
+        title: `${email} 님의 집에서 나왔어요.`,
         href: '/settings/',
       },
       { dedupeKey: `leave:${ownerId}:${Date.now()}` },
@@ -170,9 +170,9 @@ export default function HouseholdPanel() {
   async function copy(text: string) {
     try {
       await navigator.clipboard.writeText(text);
-      setMessage('복사했습니다. 카카오톡·문자에 붙여넣어 전송하십시오.');
+      setMessage('복사했어요. 카카오톡·문자에 붙여넣어 전송해 주세요.');
     } catch {
-      setMessage('복사가 되지 않았습니다. 링크를 길게 눌러 직접 복사하십시오.');
+      setMessage('복사가 되지 않았어요. 링크를 길게 눌러 직접 복사해 주세요.');
     }
   }
 
@@ -180,7 +180,7 @@ export default function HouseholdPanel() {
     return (
       <section className="card card-pad">
         <h3 className="h-sec">함께 쓰기</h3>
-        <p className="sub mt-1">계정 연결이 없어 함께 쓰기를 쓸 수 없습니다.</p>
+        <p className="sub mt-1">계정 연결이 없어 함께 쓰기를 쓸 수 없어요.</p>
       </section>
     );
   }
@@ -197,10 +197,10 @@ export default function HouseholdPanel() {
         <span className="chip">{members.length}명 공유 중</span>
       </div>
       <p className="sub leading-5">
-        함께 쓰는 사람과 서비스별 공유 설정은 <strong className="font-semibold text-slate-700">DATASMITH 내 계정</strong>에서 한곳에서 관리합니다.
-        자산과 월 고정비는 항목마다 선택해 공유하며, 체크하지 않은 항목은 상대 화면으로 전혀 전송되지 않습니다.
+        함께 쓰는 사람과 서비스별 공유 설정은 <strong className="font-semibold text-slate-700">DATASMITH 내 계정</strong>에서 한곳에서 관리해요.
+        자산과 월 고정비는 항목마다 선택해 공유하며, 체크하지 않은 항목은 상대 화면으로 전혀 전송되지 않아요.
       </p>
-      {loading ? <p className="sub-2">불러오는 중입니다.</p> : null}
+      {loading ? <p className="sub-2">불러오는 중이에요.</p> : null}
       {error ? (
         <p className="rounded-[9px] bg-amber-50 px-3 py-2.5 text-[11.5px] leading-5 text-amber-800">{error}</p>
       ) : null}

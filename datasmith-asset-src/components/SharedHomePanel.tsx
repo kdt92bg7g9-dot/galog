@@ -20,7 +20,7 @@ export default function SharedHomePanel({ items }: { items: SharedItem[] }) {
       </div>
 
       <p className="sub-2 mt-1.5">
-        {view.ownerEmails.map(shortOwner).join(', ')} 님이 공유한 항목입니다
+        {view.ownerEmails.map(shortOwner).join(', ')} 님이 공유한 항목이에요
         {view.fixedCostTotal > 0 ? ` · 월 고정비 ${formatKrw(view.fixedCostTotal)}` : ''}
       </p>
 

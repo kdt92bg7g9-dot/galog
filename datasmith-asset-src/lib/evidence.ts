@@ -18,7 +18,7 @@ function loadImage(file: File): Promise<HTMLImageElement> {
     };
     img.onerror = () => {
       URL.revokeObjectURL(url);
-      reject(new Error('사진을 읽지 못했습니다. HEIC 형식이면 아이폰 설정에서 "높은 호환성"으로 변경하십시오.'));
+      reject(new Error('사진을 읽지 못했어요. HEIC 형식이면 아이폰 설정에서 "높은 호환성"으로 변경해 주세요.'));
     };
     img.src = url;
   });
@@ -29,14 +29,14 @@ export async function compressImage(
   file: File,
   opts: { maxSize?: number; quality?: number } = {},
 ): Promise<CompressedImage> {
-  if (typeof document === 'undefined') throw new Error('사진 처리는 브라우저에서만 됩니다.');
-  if(file.size>20*1024*1024)throw new Error('사진 한 장은 20MB 이하로 선택하십시오.');
-  if(file.type&&(!file.type.startsWith('image/')||file.type==='image/svg+xml'))throw new Error('일반 사진 파일만 첨부할 수 있습니다.');
+  if (typeof document === 'undefined') throw new Error('사진 처리는 브라우저에서만 돼요.');
+  if(file.size>20*1024*1024)throw new Error('사진 한 장은 20MB 이하로 선택해 주세요.');
+  if(file.type&&(!file.type.startsWith('image/')||file.type==='image/svg+xml'))throw new Error('일반 사진 파일만 첨부할 수 있어요.');
   const maxSize = opts.maxSize ?? 1280;
   const quality = opts.quality ?? 0.72;
 
   const img = await loadImage(file);
-  if(!img.width||!img.height||img.width*img.height>100000000)throw new Error('사진 크기가 너무 크거나 손상되었습니다. 작은 사진을 선택하십시오.');
+  if(!img.width||!img.height||img.width*img.height>100000000)throw new Error('사진 크기가 너무 크거나 손상됐어요. 작은 사진을 선택해 주세요.');
   const longest = Math.max(img.width, img.height) || 1;
   const scale = Math.min(1, maxSize / longest);
   const width = Math.max(1, Math.round(img.width * scale));
@@ -46,20 +46,20 @@ export async function compressImage(
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext('2d');
-  if (!ctx) throw new Error('사진을 변환하지 못했습니다.');
+  if (!ctx) throw new Error('사진을 변환하지 못했어요.');
   ctx.drawImage(img, 0, 0, width, height);
 
   const blob = await new Promise<Blob | null>((resolve) => {
     canvas.toBlob((b) => resolve(b), 'image/jpeg', quality);
   });
-  if (!blob) throw new Error('사진을 변환하지 못했습니다.');
+  if (!blob) throw new Error('사진을 변환하지 못했어요.');
   return { blob, width, height };
 }
 
 /** 사진 내용이 바뀌었는지 확인할 수 있는 지문(SHA-256)을 만듭니다. */
 export async function sha256Hex(input: ArrayBuffer): Promise<string> {
   const subtle = globalThis.crypto?.subtle;
-  if (!subtle) throw new Error('이 브라우저에서는 사진 지문을 만들 수 없습니다.');
+  if (!subtle) throw new Error('이 브라우저에서는 사진 지문을 만들 수 없어요.');
   const digest = await subtle.digest('SHA-256', input);
   return Array.from(new Uint8Array(digest))
     .map((b) => b.toString(16).padStart(2, '0'))

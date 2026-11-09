@@ -28,11 +28,11 @@ type Who = { ok: true; sb: NonNullable<ReturnType<typeof getSupabase>>; uid: str
 
 async function requireUser(): Promise<Who> {
   const sb = getSupabase();
-  if (!sb) return { ok: false, error: '연결 설정이 없습니다.' };
+  if (!sb) return { ok: false, error: '연결 설정이 없어요.' };
   const { data, error } = await sb.auth.getUser();
   const user = error ? null : data.user;
-  if (!user) return { ok: false, error: '먼저 로그인하십시오.' };
-  if(currentScope()!==user.id) return {ok:false,error:'로그인 계정과 기기 저장 공간이 다릅니다. 설정에서 새로 확인하십시오.'};
+  if (!user) return { ok: false, error: '먼저 로그인해 주세요.' };
+  if(currentScope()!==user.id) return {ok:false,error:'로그인 계정과 기기 저장 공간이 달라요. 설정에서 새로 확인해 주세요.'};
   return { ok: true, sb, uid: user.id };
 }
 
@@ -300,7 +300,7 @@ export async function pushToCloud(): Promise<SyncResult> {
 
   return {
     ok: true,
-    message: '계정에 저장했습니다.',
+    message: '계정에 저장했어요.',
     counts: { assets: assets.length, disposals: disposals.length, transactions: txs.length },
   };
 }
@@ -323,12 +323,12 @@ export async function pullFromCloud(): Promise<SyncResult> {
   const disposals = (d.data ?? []).map(disposalFromRow);
   const txs = (t.data ?? []).map(txFromRow);
 
-  if(currentScope()!==uid)return {ok:false,message:'계정이 바뀌어 내려받기를 중단했습니다.'};
-  if(!saveAssets(assets)||!saveDisposals(disposals)||!saveTransactions(txs))return {ok:false,message:'기기 저장에 실패했습니다. 계정 기록은 남아 있습니다.'};
+  if(currentScope()!==uid)return {ok:false,message:'계정이 바뀌어 내려받기를 중단했어요.'};
+  if(!saveAssets(assets)||!saveDisposals(disposals)||!saveTransactions(txs))return {ok:false,message:'기기 저장에 실패했어요. 계정 기록은 남아 있어요.'};
 
   return {
     ok: true,
-    message: '계정 내용을 이 기기로 내려받았습니다.',
+    message: '계정 내용을 이 기기로 내려받았어요.',
     counts: { assets: assets.length, disposals: disposals.length, transactions: txs.length },
   };
 }

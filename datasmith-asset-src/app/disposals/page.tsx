@@ -83,7 +83,7 @@ export default function DisposalsPage() {
       <section className="card card-pad">
         <h3 className="h-sec">방법별 차액</h3>
         {ledger.byMethod.length === 0 ? (
-          <p className="sub mt-2">완료된 기록이 없습니다.</p>
+          <p className="sub mt-2">완료된 기록이 없어요.</p>
         ) : (
           <ul className="mt-1">
             {ledger.byMethod.map((m) => (
@@ -127,9 +127,9 @@ export default function DisposalsPage() {
 
       {ready && list.length === 0 ? (
         <p className="card px-4 py-6 text-center text-[12.5px] leading-5 text-slate-500">
-          아직 처분 기록이 없습니다.
+          아직 처분 기록이 없어요.
           <br />
-          자산 상세에서 <strong className="text-slate-700">처분</strong>를 눌러 시작하십시오.
+          자산 상세에서 <strong className="text-slate-700">처분</strong>를 눌러 시작해 주세요.
         </p>
       ) : (
         <ul className="grid grid-cols-1 gap-2 md:grid-cols-2">

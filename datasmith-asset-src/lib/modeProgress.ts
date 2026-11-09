@@ -326,7 +326,7 @@ export function computeModeProgress(
       };
       sub = [
         { label: '구매가 입력',
-        metricKey: 'price-filled', value: `${priceFilled}/${assets.length}`, sub: '입력하면 요약이 정확해집니다.', tone: 'plain' },
+        metricKey: 'price-filled', value: `${priceFilled}/${assets.length}`, sub: '입력하면 요약이 정확해져요.', tone: 'plain' },
         { label: '정보 완성도',
         metricKey: 'model-filled', value: `${pct(withModel.length, assets.length || 1)}%`, sub: '브랜드·모델 입력 기준', tone: 'plain' },
       ];
@@ -336,8 +336,8 @@ export function computeModeProgress(
         { key: 'bprice', label: '빈칸 없이', earned: assets.length > 0 && priceFilled === assets.length, detail: '모든 자산에 구매가 입력' },
       ];
       quests = [
-        { key: 'q1', label: '자산 1개 등록', done: assets.length > 0, detail: '이름만 입력해도 저장됩니다.', href: '/assets/new/' },
-        { key: 'q2', label: '구매가 입력', done: assets.length > 0 && priceFilled === assets.length, detail: '감가상각·1일 비용이 계산됩니다.', href: '/assets/' },
+        { key: 'q1', label: '자산 1개 등록', done: assets.length > 0, detail: '이름만 입력해도 저장돼요.', href: '/assets/new/' },
+        { key: 'q2', label: '구매가 입력', done: assets.length > 0 && priceFilled === assets.length, detail: '감가상각·1일 비용이 계산돼요.', href: '/assets/' },
       ];
       break;
     }
@@ -374,15 +374,15 @@ export function computeModeProgress(
 
     // ─────────────────────────── 똑똑한 소비
     case 'smart_consumer': {
-      add('category', '분류 입력', held.filter((a) => Boolean(a.category)).length, 10, '분류를 입력하면 찾기 쉬워집니다.');
-      add('model', '브랜드·모델 입력', withModel.length, 10, '같은 자산인지 비교할 수 있습니다.');
+      add('category', '분류 입력', held.filter((a) => Boolean(a.category)).length, 10, '분류를 입력하면 찾기 쉬워져요.');
+      add('model', '브랜드·모델 입력', withModel.length, 10, '같은 자산인지 비교할 수 있어요.');
       add('dup', '중복 정리', Math.max(0, assets.length - held.length), 15, '중복을 정리하면');
       earnLine = '분류 입력 = 10점 · 브랜드·모델 = 10점 · 중복 정리 = 15점';
       hero = {
         label: '중복 후보',
         metricKey: 'dup',
         value: `${dupCount}개`,
-        sub: dupCount > 0 ? '사기 전에 가진 것을 먼저 확인하십시오' : '겹치는 자산이 없습니다.',
+        sub: dupCount > 0 ? '사기 전에 가진 것을 먼저 확인해 주세요' : '겹치는 자산이 없어요.',
         tone: dupCount > 0 ? 'bad' : 'good',
       };
       sub = [
@@ -420,7 +420,7 @@ export function computeModeProgress(
         { label: '미사용 자산',
         metricKey: 'stored', value: `${held.filter((a) => a.status === 'stored').length}개`, sub: '보관 중 상태', tone: held.some((a) => a.status === 'stored') ? 'bad' : 'good' },
         { label: '사용 시작일',
-        metricKey: 'use-start-filled', value: `${withUseStart.length}/${held.length}`, sub: '입력하면 사용 기간이 계산됩니다.', tone: 'plain' },
+        metricKey: 'use-start-filled', value: `${withUseStart.length}/${held.length}`, sub: '입력하면 사용 기간이 계산돼요.', tone: 'plain' },
       ];
       badges = [
         { key: 'b1', label: '절반 사용', earned: pct(inUse.length, held.length || 1) >= 50, detail: '보유의 50% 이상 사용 중' },
@@ -436,7 +436,7 @@ export function computeModeProgress(
 
     // ─────────────────────────── 절약
     case 'saver': {
-      add('price', '구매가 입력', priceFilled, 10, '구매가를 입력해야 계산됩니다.');
+      add('price', '구매가 입력', priceFilled, 10, '구매가를 입력해야 계산돼요.');
       add('over1y', '1년 이상 사용', over1y.length, 20, '1년 넘게 쓰면');
       add('cost', '처분 비용 기록', tx.filter((t) => t.cost > 0).length, 5, '배송비·수수료를 남기면');
       earnLine = '구매가 입력 = 10점 · 1년 이상 사용 = 20점 · 비용 기록 = 5점';
@@ -444,7 +444,7 @@ export function computeModeProgress(
         label: '회수한 가치',
         metricKey: 'recovered',
         value: formatKrwShort(recovered),
-        sub: purchaseSum > 0 ? '구매가에서 현재 추정가를 뺀 금액' : '구매가를 입력하면 계산됩니다.',
+        sub: purchaseSum > 0 ? '구매가에서 현재 추정가를 뺀 금액' : '구매가를 입력하면 계산돼요.',
         tone: recovered > 0 ? 'good' : 'plain',
       };
       sub = [
@@ -452,7 +452,7 @@ export function computeModeProgress(
           label: '일일 사용 비용',
           metricKey: 'daily',
           value: dailyCost === null ? '-' : `${Math.round(dailyCost).toLocaleString('ko-KR')}원`,
-          sub: dailyCost === null ? '구매일이 있는 자산이 없습니다.' : '평균 (구매가 ÷ 사용일)',
+          sub: dailyCost === null ? '구매일이 있는 자산이 없어요.' : '평균 (구매가 ÷ 사용일)',
           tone: 'plain',
         },
         { label: '1년 이상 사용', metricKey: 'long-1y', value: `${over1y.length}개`, sub: '재구매 방지 효과', tone: over1y.length > 0 ? 'good' : 'plain' },
@@ -464,7 +464,7 @@ export function computeModeProgress(
       ];
       quests = [
         { key: 'q1', label: '구매가·구매일 입력', done: assets.length > 0 && dailyCost !== null, detail: '1일 비용 계산의 시작', href: '/assets/' },
-        { key: 'q2', label: '처분 비용 남기기', done: tx.some((t) => t.cost > 0), detail: '배송비·수수료도 지출입니다.', href: '/disposals/' },
+        { key: 'q2', label: '처분 비용 남기기', done: tx.some((t) => t.cost > 0), detail: '배송비·수수료도 지출이에요.', href: '/disposals/' },
       ];
       break;
     }
@@ -494,7 +494,7 @@ export function computeModeProgress(
         { key: 'b3', label: '버전 정리', earned: held.length > 0 && withModel.length === held.length, detail: '모든 품목에 모델명' },
       ];
       quests = [
-        { key: 'q1', label: '사진 업로드', done: held.some((a) => Boolean(a.photoUrl)), detail: '가치 평가·판매에 쓰입니다.', href: '/assets/' },
+        { key: 'q1', label: '사진 업로드', done: held.some((a) => Boolean(a.photoUrl)), detail: '가치 평가·판매에 쓰여요.', href: '/assets/' },
         { key: 'q2', label: '모델명 입력', done: held.length > 0 && withModel.length === held.length, detail: '같은 시리즈 구분 기준', href: '/assets/' },
       ];
       break;
@@ -503,7 +503,7 @@ export function computeModeProgress(
     // ─────────────────────────── 오래 쓰기
     case 'long_life': {
       add('over1y', '1년 이상 사용', over1y.length, 20, '1년 넘게 쓰면');
-      add('warranty', '보증 정보', withWarranty.length, 10, '보증 종료일을 입력하면 알림이 됩니다.');
+      add('warranty', '보증 정보', withWarranty.length, 10, '보증 종료일을 입력하면 알림이 돼요.');
       add('over3y', '3년 이상 사용', over3y.length, 30, '3년 넘게 쓰면');
       earnLine = '1년 이상 사용 = 20점 · 보증 정보 = 10점 · 3년 이상 = 30점';
       const ages = heldDep.map((a) => ageDays(a, today)).filter((d): d is number => d !== null);
@@ -516,7 +516,7 @@ export function computeModeProgress(
         label: '평균 사용 기간',
         metricKey: 'avg-age',
         value: avgAge === null ? '-' : `${avgAge.toLocaleString('ko-KR')}일`,
-        sub: avgAge === null ? '구매일을 입력하면 계산됩니다.' : `가장 오래 쓴 것 ${longest?.a.name ?? '-'} ${longest ? longest.d.toLocaleString('ko-KR') : '-'}일`,
+        sub: avgAge === null ? '구매일을 입력하면 계산돼요.' : `가장 오래 쓴 것 ${longest?.a.name ?? '-'} ${longest ? longest.d.toLocaleString('ko-KR') : '-'}일`,
         tone: avgAge !== null && avgAge >= 365 ? 'good' : 'plain',
       };
       sub = [
@@ -531,7 +531,7 @@ export function computeModeProgress(
         { key: 'b3', label: '보증 정리', earned: withWarranty.length > 0, detail: '보증 종료일 1개 이상' },
       ];
       quests = [
-        { key: 'q1', label: '보증 종료일 입력', done: withWarranty.length > 0, detail: '30일 전에 홈에서 알려 줍니다.', href: '/assets/' },
+        { key: 'q1', label: '보증 종료일 입력', done: withWarranty.length > 0, detail: '30일 전에 홈에서 알려 줘요.', href: '/assets/' },
         { key: 'q2', label: '구매일 입력', done: held.length > 0 && ages.length === heldDep.length, detail: '사용 기간 계산의 기준', href: '/assets/' },
       ];
       break;
@@ -540,7 +540,7 @@ export function computeModeProgress(
     // ─────────────────────────── 삶을 위한 자산
     case 'life_curator': {
       add('note', '의미·메모 기록', withNote.length, 15, '왜 가지고 있는지 남기면');
-      add('reason', '내보낸 이유', withReason.length, 10, '놓아준 이유도 기록입니다.');
+      add('reason', '내보낸 이유', withReason.length, 10, '놓아준 이유도 기록이에요.');
       earnLine = '메모·의미 기록 = 15점 · 내보낸 이유 = 10점';
       hero = {
         label: '의미를 남긴 자산',
@@ -580,7 +580,7 @@ export function computeModeProgress(
         value: profitRate === null ? '-' : `${profitRate > 0 ? '+' : ''}${profitRate.toFixed(1)}%`,
         sub:
           profitRate === null
-            ? '판매를 완료하면 계산됩니다.'
+            ? '판매를 완료하면 계산돼요.'
             : `실현 손익 ${formatKrw(ledger.realizedNet)} · 기준 구매가 ${formatKrwShort(realizedBasis)}`,
         tone: profitRate === null ? 'plain' : profitRate >= 0 ? 'good' : 'bad',
       };
@@ -612,7 +612,7 @@ export function computeModeProgress(
         label: '다시 쓴 비율',
         metricKey: 'eco',
         value: done.length === 0 ? '-' : `${ecoRate}%`,
-        sub: done.length === 0 ? '내보내기를 시작하면 계산됩니다.' : `내보낸 ${done.length}건 중 ${doneEco.length}건`,
+        sub: done.length === 0 ? '내보내기를 시작하면 계산돼요.' : `내보낸 ${done.length}건 중 ${doneEco.length}건`,
         tone: done.length > 0 && ecoRate >= 50 ? 'good' : 'plain',
       };
       sub = [
@@ -648,7 +648,7 @@ export function computeModeProgress(
         value: fixed.items.length === 0 ? '-' : formatKrw(fixed.total),
         sub:
           fixed.items.length === 0
-            ? '고정비를 등록하면 매달 나가는 총액이 계산됩니다.'
+            ? '고정비를 등록하면 매달 나가는 총액이 계산돼요.'
             : `${fixed.items.length}건 합계${fixed.incomplete > 0 ? ` · 금액 미입력 ${fixed.incomplete}건 제외` : ''}`,
         tone: 'plain',
       };
@@ -657,7 +657,7 @@ export function computeModeProgress(
           label: '장비 일일 비용',
           metricKey: 'daily',
           value: dailyCost === null ? '-' : `${Math.round(dailyCost).toLocaleString('ko-KR')}원`,
-          sub: dailyCost === null ? '구매일이 있는 자산이 없습니다.' : '평균 (구매가 ÷ 사용일)',
+          sub: dailyCost === null ? '구매일이 있는 자산이 없어요.' : '평균 (구매가 ÷ 사용일)',
           tone: 'plain',
         },
         { label: '보증 관리',

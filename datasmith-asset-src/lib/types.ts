@@ -48,7 +48,7 @@ export type Invitation = {
 
 export type AssetStatus =
   | 'in_use'
-  | 'used_up' // 반복 구매로 교체되어 다 쓴 물건 — 기록은 교체 내역에 남깁니다
+  | 'used_up' // 반복 구매로 교체되어 다 쓴 물건 — 기록은 교체 내역에 남겨요
   | 'closed' // 대출 상환 완료 · 구독 종료 · 투자 매도 등으로 정리됨
   | 'stored'
   | 'repairing'
@@ -66,13 +66,13 @@ export type AssetStatus =
 export type AssetCategoryKey =
   | 'electronics'
   | 'fashion' // 패션잡화 (옷·가방·신발·잡화)
-  | 'clothing' // 예전 이름 — 읽을 때 'fashion'으로 바뀝니다
+  | 'clothing' // 예전 이름 — 읽을 때 'fashion'으로 바뀌어요
   | 'appliance'
   | 'furniture'
   | 'cash'
   | 'investment'
   | 'fixedcost' // 고정비 (구독·통신비·전기세·보험료처럼 매달 지출 금액)
-  | 'subscription' // 예전 이름 — 읽을 때 'fixedcost'로 바뀝니다
+  | 'subscription' // 예전 이름 — 읽을 때 'fixedcost'로 바뀌어요
   | 'loan' // 대출 (갚아야 하는 돈)
   | 'stationery'
   | 'other';

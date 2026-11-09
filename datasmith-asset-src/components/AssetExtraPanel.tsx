@@ -49,7 +49,7 @@ export default function AssetExtraPanel({ asset }: { asset: Asset }) {
           </>
         ) : (
           <p className="mt-2 rounded-[9px] bg-slate-50 px-3 py-2.5 text-[12px] leading-5 text-slate-700">
-            결제 금액이 비어 있어 월 기준 금액을 계산하지 못했습니다.
+            결제 금액이 비어 있어 월 기준 금액을 계산하지 못했어요.
           </p>
         )}
         <dl className="mt-3 border-t border-slate-200 pt-1">
@@ -59,8 +59,8 @@ export default function AssetExtraPanel({ asset }: { asset: Asset }) {
           <Row label="1년 기준" value={monthly > 0 ? formatKrw(monthly * 12) : '계산 불가'} />
         </dl>
         <p className="sub-2 mt-2 leading-4">
-          월 고정비 합계에 {monthly > 0 ? `${formatKrw(monthly)}이(가)` : '금액을 입력하면'} 더해집니다. 실제 청구서와
-          다를 수 있습니다.
+          월 고정비 합계에 {monthly > 0 ? `${formatKrw(monthly)}이(가)` : '금액을 입력하면'} 더해져요. 실제 청구서와
+          다를 수 있어요.
         </p>
         <EditLink id={asset.id} />
       </section>
@@ -102,11 +102,11 @@ export default function AssetExtraPanel({ asset }: { asset: Asset }) {
             </dl>
             <p className="sub-2 mt-2 leading-4">
               {plan.method === 'equal_payment'
-                ? '원리금균등: 매달 원금과 이자를 합쳐 같은 금액을 냅니다.'
+                ? '원리금균등: 매달 원금과 이자를 합쳐 같은 금액을 내요.'
                 : plan.method === 'equal_principal'
-                  ? '원금균등: 매달 원금을 같게 나눠 내서 납입액이 조금씩 줄어듭니다.'
-                  : '만기일시: 매달 이자만 내고 마지막 달에 원금을 한 번에 갚습니다.'}{' '}
-              실제 은행 상환액과 다를 수 있습니다.
+                  ? '원금균등: 매달 원금을 같게 나눠 내서 납입액이 조금씩 줄어들어요.'
+                  : '만기일시: 매달 이자만 내고 마지막 달에 원금을 한 번에 갚아요.'}{' '}
+              실제 은행 상환액과 다를 수 있어요.
             </p>
           </>
         ) : (
@@ -114,7 +114,7 @@ export default function AssetExtraPanel({ asset }: { asset: Asset }) {
             <p className="mt-2 rounded-[9px] bg-slate-50 px-3 py-2.5 text-[12px] leading-5 text-slate-700">
               {plan.message}
             </p>
-            <p className="sub-2 mt-1.5">원금 · 연 이율 · 기간을 입력하면 매달 얼마를 내는지 계산해 드립니다.</p>
+            <p className="sub-2 mt-1.5">원금 · 연 이율 · 기간을 입력하면 매달 얼마를 내는지 계산해 드려요.</p>
           </>
         )}
         <EditLink id={asset.id} />
@@ -142,7 +142,7 @@ export default function AssetExtraPanel({ asset }: { asset: Asset }) {
           <Row label="확인일" value={asset.purchaseDate ? asset.purchaseDate : '미입력'} />
         </dl>
         <p className="sub-2 mt-2 leading-4">
-          현금·예금은 감가상각하지 않습니다. 잔액을 변경하면 이 화면의 금액이 바로 바뀝니다.
+          현금·예금은 감가상각하지 않아요. 잔액을 변경하면 이 화면의 금액이 바로 바뀌어요.
         </p>
         <EditLink id={asset.id} />
       </section>

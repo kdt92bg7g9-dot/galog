@@ -42,7 +42,7 @@ export default function BulkDisposalPanel({
     try {
       for (const id of selected) {
         await deleteEvidenceForDisposal(id);
-        if (!uid || currentScope() !== uid) throw new Error('계정이 바뀌어 중단했습니다.');
+        if (!uid || currentScope() !== uid) throw new Error('계정이 바뀌어 중단했어요.');
       }
     } catch (e) {
       setBusy(false);
@@ -52,7 +52,7 @@ export default function BulkDisposalPanel({
         tx: 0,
         names: [],
         blocked: [],
-        failed: e instanceof Error ? e.message : '첨부 사진을 삭제하지 못해 중단했습니다.',
+        failed: e instanceof Error ? e.message : '첨부 사진을 삭제하지 못해 중단했어요.',
       });
       return;
     }
@@ -65,7 +65,7 @@ export default function BulkDisposalPanel({
       tx: res.transactions,
       names: res.names,
       blocked: res.plan.blocked.map((b) => ({ name: b.name, reason: b.reason })),
-      failed: res.saved ? null : '저장하지 못했습니다. 기기 저장 공간과 로그인 상태를 확인하십시오.',
+      failed: res.saved ? null : '저장하지 못했어요. 기기 저장 공간과 로그인 상태를 확인해 주세요.',
     });
     if (res.saved && res.deleted > 0) {
       onChanged();
@@ -79,12 +79,12 @@ export default function BulkDisposalPanel({
       <div className="fixed inset-x-0 bottom-[60px] z-30 mx-auto max-w-xl px-3 pb-2">
         <div className="rounded-[12px] border border-slate-300 bg-white p-3 shadow-lg">
           <p className="text-[13px] font-bold text-slate-900">
-            {failed ? '삭제하지 못했습니다.' : `처분 기록 ${result.done}건을 삭제했습니다.`}
+            {failed ? '삭제하지 못했어요.' : `처분 기록 ${result.done}건을 삭제했어요.`}
           </p>
           <p className="sub-2 mt-1">
             {failed
               ? result.failed
-              : `함께 지운 장부 ${result.tx}건 · 자산의 현재 상태는 그대로 둡니다.`}
+              : `함께 지운 장부 ${result.tx}건 · 자산의 현재 상태는 그대로 둬요.`}
           </p>
           {result.names.length > 0 ? (
             <ul className="mt-2 max-h-[104px] overflow-y-auto rounded-[8px] bg-slate-50 p-2">
@@ -123,7 +123,7 @@ export default function BulkDisposalPanel({
         </div>
         {tooMany ? (
           <p className="mt-1 text-[11px] leading-4 text-amber-800">
-            한 번에 {BULK_DISPOSAL_LIMIT}건까지 됩니다. 나눠서 삭제하 주십시오.
+            한 번에 {BULK_DISPOSAL_LIMIT}건까지 돼요. 나눠서 삭제하 주세요.
           </p>
         ) : null}
         <button
@@ -134,10 +134,10 @@ export default function BulkDisposalPanel({
             armed ? 'bg-[#B5342A]' : 'bg-[#0C1E36]'
           }`}
         >
-          {busy ? '삭제하는 중…' : armed ? '한 번 더 누르면 삭제합니다.' : `선택 삭제 (${count})`}
+          {busy ? '삭제하는 중…' : armed ? '한 번 더 누르면 삭제해요.' : `선택 삭제 (${count})`}
         </button>
         <p className="sub-2 mt-1 leading-4">
-          기록·장부·첨부 사진이 함께 삭제됩니다. 자산의 현재 상태는 되돌리지 않습니다.
+          기록·장부·첨부 사진이 함께 삭제돼요. 자산의 현재 상태는 되돌리지 않아요.
         </p>
       </div>
     </div>

@@ -3,7 +3,7 @@
 // 자산 하나를 "누구와 함께 볼지" 정하는 상자입니다.
 //  - 자산 정보 공유: 목록·금액을 상대가 봄
 //  - 월 고정비 공유: 고정비·대출의 한 달 금액을 상대의 '월 고정비'에 더함
-//  - 함께 볼 사람: 자산마다 사람을 선택하여 공유합니다. (v2.1.5)
+//  - 함께 볼 사람: 자산마다 사람을 선택해서 공유합니다. (v2.1.5)
 //    예전에는 모든 구성원에게 한꺼번에 공유되었습니다. 예전 기록은 '구성원 전원'으로 읽습니다.
 // 둘 다 끄면 서버에서 공유 기록이 삭제하져 상대 화면에서 바로 사라집니다.
 import { useEffect, useState } from 'react';
@@ -73,7 +73,7 @@ export default function AssetSharePanel({
     const on = res.data.asset || res.data.fixedCost;
     setMessage(
       res.warning ??
-        (on ? '함께 보기로 설정했습니다.' : '공유를 해제했습니다. 상대 화면에서 사라집니다.'),
+        (on ? '함께 보기로 설정했어요.' : '공유를 해제했어요. 상대 화면에서 사라져요.'),
     );
     onChanged();
   }
@@ -106,11 +106,11 @@ export default function AssetSharePanel({
         <span className="chip">{shared ? '공동' : '개인'}</span>
       </div>
       <p className="sub mt-1 leading-5">
-        체크한 항목만 함께 쓰는 사람에게 보입니다. 선택하지 않으면 상대 화면으로 전송되지 않습니다.
+        체크한 항목만 함께 쓰는 사람에게 보여요. 선택하지 않으면 상대 화면으로 전송되지 않아요.
       </p>
       {!shared ? (
         <p className="mt-1 rounded-[9px] bg-slate-50 px-3 py-2 text-[11.5px] leading-5 text-slate-600">
-          지금은 <strong className="font-bold">나만 보기</strong>입니다. 위 항목을 선택해야 아래 사람에게 전송됩니다.
+          지금은 <strong className="font-bold">나만 보기</strong>이에요. 위 항목을 선택해야 아래 사람에게 전송돼요.
         </p>
       ) : null}
 
@@ -152,10 +152,10 @@ export default function AssetSharePanel({
         </div>
 
         {loadingMembers ? (
-          <p className="sub-2 mt-1">불러오는 중입니다.</p>
+          <p className="sub-2 mt-1">불러오는 중이에요.</p>
         ) : members.length === 0 ? (
           <p className="sub-2 mt-1 leading-4">
-            아직 Asset을 공유 중인 사람이 없습니다. 내 계정에서 함께 쓸 사람을 추가하고 Asset 공유를 켜면 여기에서 고를 수 있습니다.
+            아직 Asset을 공유 중인 사람이 없어요. 내 계정에서 함께 쓸 사람을 추가하고 Asset 공유를 켜면 여기에서 고를 수 있어요.
             <a href="/account.html#share" className="ml-1 font-bold text-[#0C1E36] underline">
               내 계정 열기
             </a>
@@ -185,7 +185,7 @@ export default function AssetSharePanel({
             ))}
           </ul>
         )}
-        <p className="sub-2 mt-1 leading-4">함께 쓰는 사람은 최대 {MAX_HOUSEHOLD_MEMBERS}명까지입니다.</p>
+        <p className="sub-2 mt-1 leading-4">함께 쓰는 사람은 최대 {MAX_HOUSEHOLD_MEMBERS}명까지예요.</p>
       </div>
 
       {message ? <p className="sub-2 mt-2 leading-4">{message}</p> : null}

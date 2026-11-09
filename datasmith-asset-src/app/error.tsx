@@ -24,11 +24,11 @@ export default function RouteError({ error, reset }: { error: Error & { digest?:
   }, [stale]);
   return (
     <main className="mx-auto max-w-xl space-y-3 px-4 py-10" role="alert">
-      <h2 className="text-[16px] font-extrabold text-[#0C1E36]">화면을 불러오지 못했습니다</h2>
+      <h2 className="text-[16px] font-extrabold text-[#0C1E36]">화면을 불러오지 못했어요</h2>
       <p className="sub">
         {stale
-          ? '새 버전이 배포되어 화면 파일이 바뀌었습니다. 다시 불러오면 해결됩니다.'
-          : '일시적인 오류일 수 있습니다. 다시 시도해도 반복되면 아래 내용을 관리팀에 알려 주세요. 입력한 자산 기록은 이 기기와 계정에 그대로 있습니다.'}
+          ? '새 버전이 배포되어 화면 파일이 바뀌었어요. 다시 불러오면 해결돼요.'
+          : '일시적인 오류일 수 있어요. 다시 시도해도 반복되면 아래 내용을 관리팀에 알려 주세요. 입력한 자산 기록은 이 기기와 계정에 그대로 있어요.'}
       </p>
       <p className="sub-2 break-all rounded-[8px] bg-slate-100 px-3 py-2">{msg || '알 수 없는 오류'}</p>
       <div className="flex gap-2">

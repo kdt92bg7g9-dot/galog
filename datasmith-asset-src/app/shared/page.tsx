@@ -84,7 +84,7 @@ export default function SharedPage() {
       return;
     }
     setEditing(null);
-    setMessage('저장했습니다. 상대 계정에도 곧 반영됩니다.');
+    setMessage('저장했어요. 상대 계정에도 곧 반영돼요.');
     void refresh();
   }
 
@@ -102,7 +102,7 @@ export default function SharedPage() {
       {/* 나에게 온 양도가 있으면 여기서 바로 받습니다. */}
       <TransferPanel />
 
-      {loading ? <p className="sub">불러오는 중입니다.</p> : null}
+      {loading ? <p className="sub">불러오는 중이에요.</p> : null}
 
       {message ? (
         <p role="status" className="card card-pad text-[12px] leading-5 text-slate-700">
@@ -116,15 +116,15 @@ export default function SharedPage() {
           <p className="num mt-1.5 text-[21px] font-extrabold leading-none tracking-[-0.03em]">
             {formatKrw(fixedTotal)}
           </p>
-          <p className="sub-2 mt-1">함께 쓰는 사람이 공유한 구독·대출의 월 납입액 합계입니다.</p>
+          <p className="sub-2 mt-1">함께 쓰는 사람이 공유한 구독·대출의 월 납입액 합계예요.</p>
         </section>
       ) : null}
 
       {!loading && items.length === 0 ? (
         <p className="card px-4 py-6 text-center text-[12.5px] leading-5 text-slate-500">
-          아직 공유받은 항목이 없습니다.
+          아직 공유받은 항목이 없어요.
           <br />
-          함께 쓰는 사람이 자산을 열어 [자산 정보 공유]를 체크하면 여기에 나타납니다.
+          함께 쓰는 사람이 자산을 열어 [자산 정보 공유]를 체크하면 여기에 나타나요.
         </p>
       ) : (
         <ul className="grid grid-cols-1 gap-2 md:grid-cols-2">
@@ -224,7 +224,7 @@ export default function SharedPage() {
       )}
 
       <p className="sub-2 leading-4">
-        공유받은 항목은 상대가 공유를 끄면 이 화면에서 사라집니다. 공유하지 않은 항목은 계정에서 전송되지 않습니다.
+        공유받은 항목은 상대가 공유를 끄면 이 화면에서 사라져요. 공유하지 않은 항목은 계정에서 전송되지 않아요.
       </p>
     </main>
   );

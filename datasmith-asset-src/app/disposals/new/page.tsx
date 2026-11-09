@@ -46,12 +46,12 @@ function MethodPicker() {
     router.push(`/disposals/view/?id=${encodeURIComponent(record.id)}`);
   }
 
-  if (!ready) return <p className="text-[13px] text-slate-500">불러오는 중입니다.</p>;
+  if (!ready) return <p className="text-[13px] text-slate-500">불러오는 중이에요.</p>;
   if (!asset) {
     return (
       <main className="space-y-3">
         <p className="card px-4 py-6 text-center text-[13px] text-slate-600">
-          어떤 자산을 내보낼지 먼저 정해야 합니다. 자산 상세 화면에서 시작하십시오.
+          어떤 자산을 내보낼지 먼저 정해야 해요. 자산 상세 화면에서 시작해 주세요.
         </p>
         <Link prefetch={false} href="/assets/" className="block text-center text-[13px] font-semibold text-blue-600">
           자산 목록으로
@@ -88,7 +88,7 @@ function MethodPicker() {
           <span className="text-[13.5px] font-bold text-slate-800">{asset.name}</span>
         </div>
         <p className="mt-1 text-[12px] text-slate-500">
-          판매만 있는 것은 아닙니다. 지금 상황에 맞는 처분 방법을 선택하십시오.
+          판매만 있는 것은 아니에요. 지금 상황에 맞는 처분 방법을 선택해 주세요.
         </p>
       </div>
 
@@ -125,7 +125,7 @@ function MethodPicker() {
       })}
 
       <p className="pb-2 text-center text-[11px] leading-4 text-slate-400">
-        어떤 방법이든 마지막에 사용자가 직접 확인해야 완료됩니다. DATASMITH Asset가 대신 처리하지 않습니다.
+        어떤 방법이든 마지막에 사용자가 직접 확인해야 완료돼요. DATASMITH Asset가 대신 처리하지 않아요.
       </p>
     </main>
   );
@@ -133,7 +133,7 @@ function MethodPicker() {
 
 export default function NewDisposalPage() {
   return (
-    <Suspense fallback={<p className="text-[13px] text-slate-500">불러오는 중입니다.</p>}>
+    <Suspense fallback={<p className="text-[13px] text-slate-500">불러오는 중이에요.</p>}>
       <MethodPicker />
     </Suspense>
   );

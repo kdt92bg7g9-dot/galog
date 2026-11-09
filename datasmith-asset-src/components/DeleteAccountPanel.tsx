@@ -48,22 +48,22 @@ export default function DeleteAccountPanel() {
     const sb = getSupabase();
     const uid = currentScope();
     if (!sb || !uid) {
-      setMessage('로그인 정보가 없습니다. 다시 로그인하신 뒤 시도하십시오.');
+      setMessage('로그인 정보가 없어요. 다시 로그인하신 뒤 시도해 주세요.');
       return;
     }
     if (!ready) {
-      setMessage('현재 비밀번호(8자 이상)와 확인 문구를 모두 입력하십시오.');
+      setMessage('현재 비밀번호(8자 이상)와 확인 문구를 모두 입력해 주세요.');
       return;
     }
     const session = await sb.auth.getSession();
     const email = session.data.session?.user.email;
     if (!email) {
-      setMessage('로그인 정보를 확인할 수 없습니다. 다시 로그인하신 뒤 시도하십시오.');
+      setMessage('로그인 정보를 확인할 수 없어요. 다시 로그인하신 뒤 시도해 주세요.');
       return;
     }
     if (
       !window.confirm(
-        '계정, 계정에 저장된 기록, 첨부 사진, 백업이 영구히 삭제됩니다. 되돌릴 수 없습니다. 계속하시겠습니까?',
+        '계정, 계정에 저장된 기록, 첨부 사진, 백업이 영구히 삭제돼요. 되돌릴 수 없어요. 계속할까요?',
       )
     ) {
       return;
@@ -110,7 +110,7 @@ export default function DeleteAccountPanel() {
       // ① 비밀번호로 본인 확인 (비밀번호가 틀리면 아무것도 삭제하지 않습니다)
       const check = await sb.auth.signInWithPassword({ email, password });
       if (check.error) {
-        setMessage('비밀번호가 일치하지 않습니다. 삭제하지 않았습니다.');
+        setMessage('비밀번호가 일치하지 않아요. 삭제하지 않았어요.');
         return;
       }
 
@@ -120,9 +120,9 @@ export default function DeleteAccountPanel() {
         purgedFiles = await purgeServerFiles();
       } catch (purgeError) {
         setMessage(
-          `계정에 저장된 사진·백업 파일 정리에 실패하여 삭제를 멈추었습니다: ${
+          `계정에 저장된 사진·백업 파일 정리에 실패해서 삭제를 멈췄어요: ${
             purgeError instanceof Error ? purgeError.message : '알 수 없는 오류'
-          }. 계정과 기록은 그대로 유지됩니다.`,
+          }. 계정과 기록은 그대로 유지돼요.`,
         );
         return;
       }
@@ -133,17 +133,17 @@ export default function DeleteAccountPanel() {
         if (MISSING_FUNCTION.test(call.error.message ?? '')) {
           setNeedsServerSetup(true);
           setMessage(
-            '서버 탈퇴 기능이 없거나 옛 버전이어서 삭제하지 않았습니다. 아래 SQL(11단계)을 실행한 뒤 다시 시도하십시오. 계정과 기록은 그대로 유지됩니다.',
+            '서버 탈퇴 기능이 없거나 옛 버전이어서 삭제하지 않았어요. 아래 SQL(11단계)을 실행한 뒤 다시 시도해 주세요. 계정과 기록은 그대로 유지돼요.',
           );
           return;
         }
-        setMessage(`삭제하지 못했습니다: ${call.error.message ?? '알 수 없는 오류'}. 계정과 기록은 그대로 유지됩니다.`);
+        setMessage(`삭제하지 못했어요: ${call.error.message ?? '알 수 없는 오류'}. 계정과 기록은 그대로 유지돼요.`);
         return;
       }
 
       const payload = (call.data ?? {}) as { ok?: boolean; photos?: number; audits?: number };
       if (payload.ok !== true) {
-        setMessage('삭제 완료를 확인하지 못했습니다. 계정과 기록은 그대로 유지됩니다.');
+        setMessage('삭제 완료를 확인하지 못했어요. 계정과 기록은 그대로 유지돼요.');
         return;
       }
 
@@ -163,14 +163,14 @@ export default function DeleteAccountPanel() {
       await sb.auth.signOut({ scope: 'local' });
       setDataScope(null);
       window.alert(
-        `회원 탈퇴가 완료되었습니다. 계정과 기록, 사진·백업 파일 ${purgedFiles}개가 삭제되었습니다.` +
-          (cacheFailed ? ' 이 기기의 자료 일부를 정리하지 못하였으니 브라우저 사이트 데이터를 삭제하십시오.' : '') +
-          ' 내려받은 파일과 다른 기기의 사본은 직접 삭제하십시오.',
+        `회원 탈퇴가 완료됐어요. 계정과 기록, 사진·백업 파일 ${purgedFiles}개가 삭제됐어요.` +
+          (cacheFailed ? ' 이 기기의 자료 일부를 정리하지 못했으니 브라우저 사이트 데이터를 삭제해 주세요.' : '') +
+          ' 내려받은 파일과 다른 기기의 사본은 직접 삭제해 주세요.',
       );
       goToLogin('account_deleted');
     } catch (error) {
       setMessage(
-        error instanceof Error ? error.message : '회원 탈퇴 처리 중 오류가 발생하였습니다. 계정은 유지됩니다.',
+        error instanceof Error ? error.message : '회원 탈퇴 처리 중 오류가 발생했어요. 계정은 유지돼요.',
       );
     } finally {
       setPassword('');
@@ -183,8 +183,8 @@ export default function DeleteAccountPanel() {
     <section className="card card-pad">
       <h3 className="h-sec">회원 탈퇴</h3>
       <p className="sub mt-2">
-        계정, 계정에 저장된 기록, 첨부 사진 목록, 계정 백업이 삭제됩니다. 내려받은 파일과 다른 기기의 사본은 직접
-        삭제하십시오.
+        계정, 계정에 저장된 기록, 첨부 사진 목록, 계정 백업이 삭제돼요. 내려받은 파일과 다른 기기의 사본은 직접
+        삭제해 주세요.
       </p>
       <button
         type="button"
@@ -202,8 +202,8 @@ export default function DeleteAccountPanel() {
       {open ? (
         <div className="mt-3 space-y-3">
           <p className="sub leading-5 text-red-700">
-            진행 전에 파일 백업을 보관하십시오. 계정 삭제를 확인하지 못한 경우 완료로 표시하지 않으며, 계정은
-            유지됩니다. 서비스 제공자의 재해 복구용 백업 보관 기간은 별도 정책을 따릅니다.
+            진행 전에 파일 백업을 보관해 주세요. 계정 삭제를 확인하지 못한 경우 완료로 표시하지 않으며, 계정은
+            유지돼요. 서비스 제공자의 재해 복구용 백업 보관 기간은 별도 정책을 따라요.
           </p>
           <label className="block text-xs font-semibold text-slate-700">
             현재 비밀번호
@@ -233,12 +233,12 @@ export default function DeleteAccountPanel() {
             className="btn-primary w-full disabled:opacity-40"
             onClick={() => void remove()}
           >
-            {busy ? '처리 중입니다.' : '회원 탈퇴 실행'}
+            {busy ? '처리 중이에요.' : '회원 탈퇴 실행'}
           </button>
           {needsServerSetup ? (
             <p className="sub-2 leading-5">
-              서버 준비 SQL은 배포 파일의 <strong>supabase/sql-editor/DATASMITH Asset_SQL_11_회원탈퇴_수정.sql</strong>입니다.
-              Supabase 대시보드 → SQL Editor에서 실행하십시오.
+              서버 준비 SQL은 배포 파일의 <strong>supabase/sql-editor/DATASMITH Asset_SQL_11_회원탈퇴_수정.sql</strong>이에요.
+              Supabase 대시보드 → SQL Editor에서 실행해 주세요.
             </p>
           ) : null}
         </div>

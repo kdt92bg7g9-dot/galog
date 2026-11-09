@@ -78,7 +78,7 @@ export default function LoadExistingPanel({ onOpenChange }: { onOpenChange?: (op
       ) : (
         <>
           <p className="sub-2 leading-5">
-            이미 등록한 고정비(관리비·전기료 등)와 현금·예금·투자자산을 고르면, 새로 만들지 않고 그 항목에 날짜별 금액을 이어서 쌓습니다.
+            이미 등록한 고정비(관리비·전기료 등)와 현금·예금·투자자산을 고르면, 새로 만들지 않고 그 항목에 날짜별 금액을 이어서 쌓아요.
           </p>
           <input
             value={q}
@@ -103,7 +103,7 @@ export default function LoadExistingPanel({ onOpenChange }: { onOpenChange?: (op
             </ul>
           ) : (
             <p className="sub-2 rounded-[10px] bg-slate-50 px-3 py-3 text-center">
-              {items.length ? '검색 결과가 없습니다.' : '불러올 항목이 없습니다. 고정비나 현금·투자자산을 먼저 등록해 주세요.'}
+              {items.length ? '검색 결과가 없어요.' : '불러올 항목이 없어요. 고정비나 현금·투자자산을 먼저 등록해 주세요.'}
             </p>
           )}
         </>

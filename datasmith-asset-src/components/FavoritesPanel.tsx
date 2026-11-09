@@ -43,7 +43,7 @@ export default function FavoritesPanel() {
         ))}
       </ul>
       <p className="sub-2 mt-1.5 leading-4">
-        카드 왼쪽 상단 별을 누르면 이 목록에 담기거나 빠집니다.{' '}
+        카드 왼쪽 상단 별을 누르면 이 목록에 담기거나 빠져요.{' '}
         <Link prefetch={false} href="/assets/" className="font-bold text-[#0C1E36] underline underline-offset-2">
           전체 자산
         </Link>

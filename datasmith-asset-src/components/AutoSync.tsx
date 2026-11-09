@@ -42,7 +42,7 @@ export default function AutoSync({ uid }: { uid: string }) {
 
   const problem = isProblemState(status.state, status.pending, status.conflicts.length);
 
-  // 저장이 끝나면 잠시 보여 준 뒤 숨깁니다. 문제가 있으면 지속적으로 표시됩니다.
+  // 저장이 끝나면 잠시 보여 준 뒤 숨깁니다. 문제가 있으면 계속 보입니다.
   useEffect(() => {
     if (timer.current) clearTimeout(timer.current);
     if (!shouldAutoHide(status.state, status.pending, status.conflicts.length)) {
@@ -107,14 +107,14 @@ export default function AutoSync({ uid }: { uid: string }) {
             <p className="break-keep text-[11.5px] leading-4 text-slate-700">{status.message}</p>
             {status.pending > 0 ? (
               <p className="num mt-1 text-[10.5px] font-semibold text-slate-500">
-                미전송 {status.pending}건 · 기기에 보관 중입니다
+                미전송 {status.pending}건 · 기기에 보관 중이에요
               </p>
             ) : null}
 
             {status.conflicts.map((key) => (
               <div key={key} className="mt-2 border-t border-slate-200 pt-2">
                 <p className="break-keep text-[11px] leading-4 text-slate-700">
-                  두 기기에서 같은 기록을 고쳤습니다.
+                  두 기기에서 같은 기록을 고쳤어요.
                 </p>
                 <div className="mt-1.5 flex gap-1.5">
                   <button

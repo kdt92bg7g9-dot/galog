@@ -53,11 +53,11 @@ export default function ResetPage() {
     setError('');
     setMessage('');
     if (pw.length < 8) {
-      setError('비밀번호는 8자 이상으로 입력하십시오.');
+      setError('비밀번호는 8자 이상으로 입력해 주세요.');
       return;
     }
     if (pw !== pw2) {
-      setError('비밀번호가 일치하지 않습니다.');
+      setError('비밀번호가 일치하지 않아요.');
       return;
     }
     setBusy(true);
@@ -67,7 +67,7 @@ export default function ResetPage() {
       setError(r.message);
       return;
     }
-    setMessage(r.message + ' 잠시 뒤 홈으로 이동합니다.');
+    setMessage(r.message + ' 잠시 뒤 홈으로 이동해요.');
     setTimeout(() => router.push((process.env.NEXT_PUBLIC_BASE_PATH||'')+'/'), 1200);
   }
 
@@ -89,8 +89,8 @@ export default function ResetPage() {
       ) : !hasSession ? (
         <section className="card card-pad">
           <p className="text-[12.5px] leading-5 text-slate-700">
-            링크가 만료되었거나 이미 사용되었습니다. 재설정 링크는 <strong>한 번만</strong> 쓸 수 있고, 시간이 지나면
-            만료됩니다.
+            링크가 만료되었거나 이미 사용됐어요. 재설정 링크는 <strong>한 번만</strong> 쓸 수 있고, 시간이 지나면
+            만료돼요.
           </p>
           <Link prefetch={false} href="/login/" className="btn-primary mt-2.5 w-full">
             재설정 링크 다시 받기
@@ -139,7 +139,7 @@ export default function ResetPage() {
       )}
 
       <p className="sub-2 pb-2 text-center">
-        새 비밀번호는 이 화면에서만 입력합니다. 이메일로 비밀번호를 주고받지 않습니다.
+        새 비밀번호는 이 화면에서만 입력해요. 이메일로 비밀번호를 주고받지 않아요.
       </p>
     </main>
   );

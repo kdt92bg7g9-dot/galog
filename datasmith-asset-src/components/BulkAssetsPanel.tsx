@@ -99,7 +99,7 @@ export default function BulkAssetsPanel({
       cost: cost === '' ? undefined : Number(cost),
     });
     if (!res.saved) {
-      setError(res.error ?? '완료하지 못했습니다.');
+      setError(res.error ?? '완료하지 못했어요.');
       return;
     }
     setResult({
@@ -143,17 +143,17 @@ export default function BulkAssetsPanel({
       <>
         <p className="text-[13px] font-bold text-slate-900">
           {result.kind === 'delete'
-            ? `${result.done}개를 삭제했습니다.`
+            ? `${result.done}개를 삭제했어요.`
             : result.kind === 'dispose_now'
-              ? `처분 ${result.done}건을 즉시 완료했습니다.`
-              : `처분 기록 ${result.done}건을 생성했습니다.`}
+              ? `처분 ${result.done}건을 즉시 완료했어요.`
+              : `처분 기록 ${result.done}건을 생성했어요.`}
         </p>
         <p className="sub-2 mt-1">
           {result.kind === 'delete'
-            ? '처분·거래 기록이 있는 자산은 삭제하지 않고 그대로 두었습니다.'
+            ? '처분·거래 기록이 있는 자산은 삭제하지 않고 그대로 두었어요.'
             : result.kind === 'dispose_now'
-              ? `받은 금액 합계 ${formatKrw(result.income ?? 0)} · 장부와 손익에 즉시 반영되었습니다.`
-              : '각 기록을 열어 남은 단계를 확인하고 마지막 확인을 직접 눌러 주십시오.'}
+              ? `받은 금액 합계 ${formatKrw(result.income ?? 0)} · 장부와 손익에 즉시 반영됐어요.`
+              : '각 기록을 열어 남은 단계를 확인하고 마지막 확인을 직접 눌러 주세요.'}
         </p>
         {result.blocked.length > 0 ? (
           <ul className="mt-2 max-h-[104px] overflow-y-auto rounded-[8px] bg-slate-50 p-2">
@@ -195,7 +195,7 @@ export default function BulkAssetsPanel({
           </button>
         </div>
         <p className="sub-2 mt-0.5">
-          {count}개 자산에 같은 방법을 적용합니다. {now ? '금액을 입력하면 즉시 완료됩니다.' : '기록만 생성합니다.'}
+          {count}개 자산에 같은 방법을 적용해요. {now ? '금액을 입력하면 즉시 완료돼요.' : '기록만 생성해요.'}
         </p>
 
         <div className="mt-2 flex gap-1.5">
@@ -301,14 +301,14 @@ export default function BulkAssetsPanel({
               />
             </label>
             <p className="text-[11px] leading-4 text-slate-500">
-              모든 자산에 같은 금액이 들어갑니다. 자산마다 금액이 다르면 하나씩 완료하십시오.
+              모든 자산에 같은 금액이 들어가요. 자산마다 금액이 다르면 하나씩 완료해 주세요.
             </p>
           </div>
         ) : null}
 
         {disposePlan && disposePlan.blocked.length > 0 ? (
           <p className="mt-2 rounded-[8px] bg-amber-50 px-2 py-1.5 text-[11px] leading-4 text-amber-800">
-            {disposePlan.blocked.length}개는 처리할 수 없습니다. {disposePlan.blocked[0].name} —{' '}
+            {disposePlan.blocked.length}개는 처리할 수 없어요. {disposePlan.blocked[0].name} —{' '}
             {disposePlan.blocked[0].reason}
           </p>
         ) : null}
@@ -325,12 +325,12 @@ export default function BulkAssetsPanel({
           disabled={busy || !disposePlan || disposePlan.ids.length === 0}
           className="btn-primary mt-2 text-[13px]"
         >
-          {busy ? '처리 중입니다.' : now ? `${disposePlan?.ids.length ?? 0}개 즉시 완료하기` : `${disposePlan?.ids.length ?? 0}개 처분 기록 생성`}
+          {busy ? '처리 중이에요.' : now ? `${disposePlan?.ids.length ?? 0}개 즉시 완료하기` : `${disposePlan?.ids.length ?? 0}개 처분 기록 생성`}
         </button>
         <p className="sub-2 mt-1 leading-4">
           {now
-            ? '완료와 동시에 장부·손익에 기록됩니다. 잘못 적었으면 처분 기록에서 수정할 수 있습니다.'
-            : '기록만 생성합니다. 완료 처리는 자산마다 직접 확인해야 합니다.'}
+            ? '완료와 동시에 장부·손익에 기록돼요. 잘못 적었으면 처분 기록에서 수정할 수 있어요.'
+            : '기록만 생성해요. 완료 처리는 자산마다 직접 확인해야 해요.'}
         </p>
       </>,
     );
@@ -347,9 +347,9 @@ export default function BulkAssetsPanel({
           </button>
         </div>
         <p className="sub-2 mt-0.5">
-          {deletePlan?.ids.length ?? 0}개를 삭제합니다. 되돌릴 수 없습니다.
+          {deletePlan?.ids.length ?? 0}개를 삭제해요. 되돌릴 수 없어요.
           {(deletePlan?.blocked.length ?? 0) > 0
-            ? ` ${deletePlan?.blocked.length}개는 처분·거래 기록이 있어 남겨 둡니다.`
+            ? ` ${deletePlan?.blocked.length}개는 처분·거래 기록이 있어 남겨 둬요.`
             : ''}
         </p>
         <button
@@ -360,7 +360,7 @@ export default function BulkAssetsPanel({
             armed ? 'bg-[#B5342A]' : 'bg-[#0C1E36]'
           }`}
         >
-          {armed ? '한 번 더 누르면 삭제합니다.' : '삭제'}
+          {armed ? '한 번 더 누르면 삭제해요.' : '삭제'}
         </button>
       </>,
     );
@@ -376,7 +376,7 @@ export default function BulkAssetsPanel({
         </button>
       </div>
       {tooMany ? (
-        <p className="mt-1 text-[11px] leading-4 text-amber-800">한 번에 {BULK_LIMIT}개까지 됩니다.</p>
+        <p className="mt-1 text-[11px] leading-4 text-amber-800">한 번에 {BULK_LIMIT}개까지 돼요.</p>
       ) : null}
       <div className="mt-2 flex gap-1.5">
         <button

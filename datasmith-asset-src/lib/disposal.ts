@@ -102,11 +102,11 @@ export const DISPOSAL_METHODS: Record<DisposalMethodKey, DisposalMethodSpec> = {
     emoji: '🏷️',
     family: 'paid',
     familyLabel: '유상 처분',
-    oneLiner: '중고 거래 플랫폼이나 직거래로 돈을 받고 넘깁니다.',
-    moneyLabel: '판매 금액이 들어오고, 배송비 같은 비용이 나갑니다.',
+    oneLiner: '중고 거래 플랫폼이나 직거래로 돈을 받고 넘겨요.',
+    moneyLabel: '판매 금액이 들어오고, 배송비 같은 비용이 나가요.',
     moneyFields: [
       { key: 'incomeActual', label: '실제 받은 판매 금액', required: true, direction: 'in' },
-      { key: 'incomeExpected', label: '처음 적었던 희망 가격 (선택)', help: '예상과 실제를 비교해 볼 수 있습니다.', required: false, direction: 'in' },
+      { key: 'incomeExpected', label: '처음 적었던 희망 가격 (선택)', help: '예상과 실제를 비교해 볼 수 있어요.', required: false, direction: 'in' },
       { key: 'costActual', label: '판매에 든 비용 (배송비·수수료)', required: false, direction: 'out' },
     ],
     recipientLabel: '구매자',
@@ -119,8 +119,8 @@ export const DISPOSAL_METHODS: Record<DisposalMethodKey, DisposalMethodSpec> = {
     flow: FLOW_FULL,
     checklist: ['전원이 켜지고 정상 작동하는가', '화면·외관 흠집 상태', '배터리 상태', '구성품(충전기·케이스) 포함 여부', '수리 이력 여부', '초기화·개인정보 삭제 완료'],
     cautions: [
-      '판매 글에는 확인하지 않은 상태를 사실처럼 쓰지 않습니다.',
-      '게시와 거래는 사용자가 직접 합니다. DATASMITH Asset이 대신 올리지 않습니다.',
+      '판매 글에는 확인하지 않은 상태를 사실처럼 쓰지 않아요.',
+      '게시와 거래는 사용자가 직접 해요. DATASMITH Asset이 대신 올리지 않아요.',
     ],
   },
 
@@ -131,8 +131,8 @@ export const DISPOSAL_METHODS: Record<DisposalMethodKey, DisposalMethodSpec> = {
     emoji: '🤲',
     family: 'free',
     familyLabel: '값 없이 양도 · 값 받고 양도',
-    oneLiner: '가족·친구·지인에게 넘깁니다. 무상·유상 양도를 모두 지원합니다.',
-    moneyLabel: '무상이면 돈이 없고, 유상이면 받은 금액을 기록합니다.',
+    oneLiner: '가족·친구·지인에게 넘겨요. 무상·유상 양도를 모두 지원해요.',
+    moneyLabel: '무상이면 돈이 없고, 유상이면 받은 금액을 기록해요.',
     moneyFields: [],
     recipientLabel: '받는 사람',
     recipientType: 'friend_family',
@@ -149,10 +149,10 @@ export const DISPOSAL_METHODS: Record<DisposalMethodKey, DisposalMethodSpec> = {
     flow: FLOW_FULL,
     checklist: ['전달 전 상태를 한 번 더 확인했는가', '개인정보(계정·사진) 삭제 완료', '구성품을 함께 전달했는가', '고장 난 부분을 상대에게 알렸는가'],
     cautions: [
-      '고장·하자를 숨기고 거래하면 나중에 문제가 됩니다. 상태를 먼저 알려 주십시오.',
-      '유상 양도는 중고 판매와 세금·소비자 보호 적용이 다를 수 있습니다. 금액을 정확히 남겨 두십시오.',
+      '고장·하자를 숨기고 거래하면 나중에 문제가 돼요. 상태를 먼저 알려 주세요.',
+      '유상 양도는 중고 판매와 세금·소비자 보호 적용이 다를 수 있어요. 금액을 정확히 남겨 두세요.',
     ],
-    taxNote: '무상으로 양도하는 경우에도 고가 물품이면 증여로 볼 수 있습니다. 유상 양도는 양도소득 여부를 따질 수 있습니다. 세금 판단은 세무 전문가 확인이 필요하며, DATASMITH Asset은 기록만 남깁니다.',
+    taxNote: '무상으로 양도하는 경우에도 고가 물품이면 증여로 볼 수 있어요. 유상 양도는 양도소득 여부를 따질 수 있어요. 세금 판단은 세무 전문가 확인이 필요하며, DATASMITH Asset은 기록만 남겨요.',
   },
 
   donation: {
@@ -162,8 +162,8 @@ export const DISPOSAL_METHODS: Record<DisposalMethodKey, DisposalMethodSpec> = {
     emoji: '🎗️',
     family: 'institution',
     familyLabel: '기관·단체에 기부',
-    oneLiner: '복지관·재단·단체 등 기관에 기부합니다.',
-    moneyLabel: '돈은 받지 않습니다. 전달 비용이 들면 기록합니다.',
+    oneLiner: '복지관·재단·단체 등 기관에 기부해요.',
+    moneyLabel: '돈은 받지 않아요. 전달 비용이 들면 기록해요.',
     moneyFields: [
       { key: 'costActual', label: '전달에 든 비용 (운송비 등)', required: false, direction: 'out' },
     ],
@@ -181,8 +181,8 @@ export const DISPOSAL_METHODS: Record<DisposalMethodKey, DisposalMethodSpec> = {
     outcome: 'donated',
     flow: FLOW_FULL,
     checklist: ['기관이 그 물품을 받는지 미리 확인했는가', '세탁·소독·청산 완료', '파손된 부분이 없는가', '기부금영수증 발급 가능 여부 확인'],
-    cautions: ['기부금영수증은 기관마다 발급 조건이 다릅니다. 발급 여부를 먼저 확인하십시오.'],
-    taxNote: '기부금영수증은 연말정산에 쓰일 수 있지만, 요건과 한도는 해마다 달라집니다. 국세청 안내를 확인하십시오.',
+    cautions: ['기부금영수증은 기관마다 발급 조건이 달라요. 발급 여부를 먼저 확인해 주세요.'],
+    taxNote: '기부금영수증은 연말정산에 쓰일 수 있지만, 요건과 한도는 해마다 달라져요. 국세청 안내를 확인해 주세요.',
   },
 
   trade_in: {
@@ -192,12 +192,12 @@ export const DISPOSAL_METHODS: Record<DisposalMethodKey, DisposalMethodSpec> = {
     emoji: '🔁',
     family: 'paid',
     familyLabel: '새 자산과 바꾸기',
-    oneLiner: '매장에 기존 제품을 반납하고 새 제품 값을 깎습니다.',
-    moneyLabel: '보상 금액만큼 새 제품 값이 깎이고, 차액을 더 냅니다.',
+    oneLiner: '매장에 기존 제품을 반납하고 새 제품 값을 깎아요.',
+    moneyLabel: '보상 금액만큼 새 제품 값이 깎이고, 차액을 더 내요.',
     moneyFields: [
       { key: 'incomeActual', label: '보상(할인) 받은 금액', required: true, direction: 'in' },
       { key: 'incomeExpected', label: '처음 안내받은 예상 보상 금액 (선택)', required: false, direction: 'in' },
-      { key: 'costActual', label: '추가로 낸 금액', help: '새 제품 가격에서 보상 금액을 뺀 차액입니다.', required: true, direction: 'out' },
+      { key: 'costActual', label: '추가로 낸 금액', help: '새 제품 가격에서 보상 금액을 뺀 차액이에요.', required: true, direction: 'out' },
     ],
     recipientLabel: '반납한 매장',
     recipientType: 'store',
@@ -218,8 +218,8 @@ export const DISPOSAL_METHODS: Record<DisposalMethodKey, DisposalMethodSpec> = {
     flow: FLOW_FULL,
     checklist: ['기존 제품 초기화 완료', '보상 금액 견적 확인', '새 제품 구매 내역 확인', '반납 후 기존 기기 접속 차단 확인'],
     cautions: [
-      '보상 금액은 매장 견적에 따라 달라집니다. 견적서에 적힌 금액과 실제 적용 금액을 비교해 보십시오.',
-      '보상판매로 새로 구매한 자산은 자산으로 다시 등록해야 전체 자산이 맞습니다.',
+      '보상 금액은 매장 견적에 따라 달라져요. 견적서에 적힌 금액과 실제 적용 금액을 비교해 보세요.',
+      '보상판매로 새로 구매한 자산은 자산으로 다시 등록해야 전체 자산이 맞아요.',
     ],
   },
 
@@ -230,11 +230,11 @@ export const DISPOSAL_METHODS: Record<DisposalMethodKey, DisposalMethodSpec> = {
     emoji: '🤝',
     family: 'free',
     familyLabel: '빌려주기 (돌려받음)',
-    oneLiner: '다른 사람에게 빌려 줍니다. 보유 자산은 그대로 남습니다.',
+    oneLiner: '다른 사람에게 빌려 줘요. 보유 자산은 그대로 남아요.',
     moneyLabel: '대여료는 수익, 보증금은 반환 대상 금액(수익 제외)',
     moneyFields: [
       { key: 'incomeActual', label: '받은 대여료', required: false, direction: 'in' },
-      { key: 'deposit', label: '받은 보증금 (나중에 돌려줌)', help: '보증금은 반환 대상이므로 수익에 포함되지 않습니다.', required: false, direction: 'held' },
+      { key: 'deposit', label: '받은 보증금 (나중에 돌려줌)', help: '보증금은 반환 대상이므로 수익에 포함되지 않아요.', required: false, direction: 'held' },
       { key: 'incomeExpected', label: '약속한 대여료 (선택)', required: false, direction: 'in' },
       { key: 'costActual', label: '대여에 든 비용 (선택)', required: false, direction: 'out' },
     ],
@@ -252,8 +252,8 @@ export const DISPOSAL_METHODS: Record<DisposalMethodKey, DisposalMethodSpec> = {
     flow: FLOW_FULL,
     checklist: ['빌려줄 기간을 정했는가', '돌려받을 날짜를 기록했는가', '파손 시 책임 범위를 이야기했는가', '구성품 목록을 확인했는가'],
     cautions: [
-      '대여는 처분이 아닙니다. 자산은 계속 내 것으로 남고 상태만 "대여 중"이 됩니다.',
-      '보증금은 반환해야 하므로 대시보드에서 "반환 예정 금액"으로 따로 표시됩니다.',
+      '대여는 처분이 아니에요. 자산은 계속 내 것으로 남고 상태만 "대여 중"이 돼요.',
+      '보증금은 반환해야 하므로 대시보드에서 "반환 예정 금액"으로 따로 표시돼요.',
     ],
   },
 
@@ -264,10 +264,10 @@ export const DISPOSAL_METHODS: Record<DisposalMethodKey, DisposalMethodSpec> = {
     emoji: '♻️',
     family: 'reuse',
     familyLabel: '고쳐 쓰거나 되살리기',
-    oneLiner: '수리 후 사용 계속 쓰거나, 재활용 업체에 넘겨 자원을 되살립니다.',
-    moneyLabel: '수리비가 나갑니다. 부품을 팔면 조금 들어옵니다.',
+    oneLiner: '수리 후 사용 계속 쓰거나, 재활용 업체에 넘겨 자원을 되살려요.',
+    moneyLabel: '수리비가 나가요. 부품을 팔면 조금 들어와요.',
     moneyFields: [
-      { key: 'costActual', label: '수리·처리 비용', help: '직접 수리했다면 0원으로 두십시오.', required: true, direction: 'out' },
+      { key: 'costActual', label: '수리·처리 비용', help: '직접 수리했다면 0원으로 두세요.', required: true, direction: 'out' },
       { key: 'costExpected', label: '예상했던 수리비 (선택)', required: false, direction: 'out' },
       { key: 'incomeActual', label: '부품 판매 등으로 받은 금액 (선택)', required: false, direction: 'in' },
     ],
@@ -285,8 +285,8 @@ export const DISPOSAL_METHODS: Record<DisposalMethodKey, DisposalMethodSpec> = {
     flow: FLOW_FULL,
     checklist: ['수리비가 새 제품 가격보다 합리적인가', '부품을 구할 수 있는가', '수리 후 사용할 곳이 있는가', '수리점에 맡길지 직접 할지 정했는가'],
     cautions: [
-      '"수리 후 사용"을 선택하면 자산은 팔지 않고 그대로 보유합니다.',
-      '수리 이력은 자산 상세의 유지보수 기록에도 남기는 것이 좋습니다.',
+      '"수리 후 사용"을 선택하면 자산은 팔지 않고 그대로 보유해요.',
+      '수리 이력은 자산 상세의 유지보수 기록에도 남기는 것이 좋아요.',
     ],
   },
 
@@ -297,10 +297,10 @@ export const DISPOSAL_METHODS: Record<DisposalMethodKey, DisposalMethodSpec> = {
     emoji: '🗑️',
     family: 'waste',
     familyLabel: '버리기',
-    oneLiner: '지자체 규칙에 따라 배출 신고하고 버립니다.',
-    moneyLabel: '수수료가 나갑니다.',
+    oneLiner: '지자체 규칙에 따라 배출 신고하고 버려요.',
+    moneyLabel: '수수료가 나가요.',
     moneyFields: [
-      { key: 'costActual', label: '폐기 수수료', help: '무상 수거라면 0원으로 두십시오.', required: true, direction: 'out' },
+      { key: 'costActual', label: '폐기 수수료', help: '무상 수거라면 0원으로 두세요.', required: true, direction: 'out' },
       { key: 'costExpected', label: '예상했던 수수료 (선택)', required: false, direction: 'out' },
     ],
     recipientLabel: '배출 지자체·수거 업체',
@@ -323,8 +323,8 @@ export const DISPOSAL_METHODS: Record<DisposalMethodKey, DisposalMethodSpec> = {
     flow: FLOW_FULL,
     checklist: ['개인정보가 든 저장장치를 제거·초기화했는가', '지자체 배출 규칙을 확인했는가', '수수료를 납부했는가', '재활용 가능 부품을 먼저 분리했는가'],
     cautions: [
-      '냉장고·에어컨 등은 폐가전 무상 방문수거를 먼저 확인하면 비용을 줄일 수 있습니다.',
-      '저장장치(하드·SSD·SD카드)는 반드시 따로 처리하십시오.',
+      '냉장고·에어컨 등은 폐가전 무상 방문수거를 먼저 확인하면 비용을 줄일 수 있어요.',
+      '저장장치(하드·SSD·SD카드)는 반드시 따로 처리해 주세요.',
     ],
   },
 
@@ -335,11 +335,11 @@ export const DISPOSAL_METHODS: Record<DisposalMethodKey, DisposalMethodSpec> = {
     emoji: '↩️',
     family: 'reverse',
     familyLabel: '산 것을 되돌리기',
-    oneLiner: '구매처에 돌려보내고 결제 금액을 돌려받습니다.',
+    oneLiner: '구매처에 돌려보내고 결제 금액을 돌려받아요.',
     moneyLabel: '환불금은 돌아온 돈(수익 아님), 반품 배송비는 지출한 금액',
     moneyFields: [
-      { key: 'refund', label: '환불받은 금액', help: '구매를 취소하고 돌려받은 금액입니다. 판매 수익과 합산하지 않습니다.', required: true, direction: 'back' },
-      { key: 'costActual', label: '반품 배송비', help: '무료 반품이면 0원으로 두십시오.', required: true, direction: 'out' },
+      { key: 'refund', label: '환불받은 금액', help: '구매를 취소하고 돌려받은 금액이에요. 판매 수익과 합산하지 않아요.', required: true, direction: 'back' },
+      { key: 'costActual', label: '반품 배송비', help: '무료 반품이면 0원으로 두세요.', required: true, direction: 'out' },
     ],
     recipientLabel: '구매처',
     recipientType: 'store',
@@ -360,8 +360,8 @@ export const DISPOSAL_METHODS: Record<DisposalMethodKey, DisposalMethodSpec> = {
     flow: FLOW_FULL,
     checklist: ['반품 기한이 남아 있는가', '포장·구성품이 온전한가', '사용 흔적이 없는가', '환불 금액과 배송비를 확인했는가'],
     cautions: [
-      '반품 기한과 조건은 판매처 정책에 따릅니다. DATASMITH Asset은 기한을 판단하지 않습니다.',
-      '개봉·사용 흔적이 있으면 반품이 거절될 수 있습니다.',
+      '반품 기한과 조건은 판매처 정책에 따라요. DATASMITH Asset은 기한을 판단하지 않아요.',
+      '개봉·사용 흔적이 있으면 반품이 거절될 수 있어요.',
     ],
   },
 };
@@ -492,19 +492,19 @@ export function realizedOutcome(
   if (spec.key === 'return_refund') {
     const amount = t.refund - t.cost - num(purchasePrice);
     if (!hasPrice) {
-      return { kind: 'unknown', amount: 0, label: '구매가 미입력', explain: '구매 가격이 없어 손실을 계산할 수 없습니다.' };
+      return { kind: 'unknown', amount: 0, label: '구매가 미입력', explain: '구매 가격이 없어 손실을 계산할 수 없어요.' };
     }
     return {
       kind: amount < 0 ? 'loss' : amount > 0 ? 'gain' : 'break_even',
       amount,
       label: amount < 0 ? '환불 후 손실' : amount > 0 ? '환불 후 이익' : '손익 없음',
-      explain: '환불받은 금액에서 반품 배송비와 구매가를 뺀 값입니다. 환불금 자체는 수익이 아닙니다.',
+      explain: '환불받은 금액에서 반품 배송비와 구매가를 뺀 값이에요. 환불금 자체는 수익이 아니에요.',
     };
   }
 
   if (isPaidPath(spec, d)) {
     if (!hasPrice) {
-      return { kind: 'unknown', amount: 0, label: '구매가 미입력', explain: '구매 가격이 없어 이익·손실을 계산할 수 없습니다.' };
+      return { kind: 'unknown', amount: 0, label: '구매가 미입력', explain: '구매 가격이 없어 이익·손실을 계산할 수 없어요.' };
     }
     const amount = t.net - num(purchasePrice);
     return {
@@ -513,8 +513,8 @@ export function realizedOutcome(
       label: amount > 0 ? '이익' : amount < 0 ? '손실' : '본전',
       explain:
         spec.key === 'trade_in'
-          ? '(보상 금액 − 추가로 낸 금액)에서 구매가를 뺀 값입니다. 보상은 현금이 아니라 새 제품 값 할인입니다.'
-          : '(받은 금액 − 나간 비용)에서 구매가를 뺀 값입니다.',
+          ? '(보상 금액 − 추가로 낸 금액)에서 구매가를 뺀 값이에요. 보상은 현금이 아니라 새 제품 값 할인이에요.'
+          : '(받은 금액 − 나간 비용)에서 구매가를 뺀 값이에요.',
     };
   }
 
@@ -524,14 +524,14 @@ export function realizedOutcome(
       kind: 'expense_only',
       amount: -t.cost,
       label: '든 비용',
-      explain: '돈을 받지 않고 내보냈으므로 판매 손익은 없습니다. 실제로 나간 비용만 기록합니다.',
+      explain: '돈을 받지 않고 내보냈으므로 판매 손익은 없어요. 실제로 나간 비용만 기록해요.',
     };
   }
   return {
     kind: 'expense_only',
     amount: 0,
     label: '비용 없음',
-    explain: '돈을 받지도, 쓰지도 않고 내보냈습니다. 판매 손익은 없습니다.',
+    explain: '돈을 받지도, 쓰지도 않고 내보냈어요. 판매 손익은 없어요.',
   };
 }
 
@@ -592,45 +592,45 @@ export function prevStage(spec: DisposalMethodSpec, stage: DisposalStage): Dispo
 export function missingForStage(spec: DisposalMethodSpec, d: DisposalCase): string[] {
   const missing: string[] = [];
   const order = stepIndex(spec, d.stage);
-  if(d.recoveredAt){const date=parseDateStrict(d.recoveredAt);const today=parseDateStrict(todayString())!;if(!date)missing.push('대금 받은 날을 올바르게 입력하십시오.');else if(date>today)missing.push('실제 대금 받은 날은 미래일 수 없습니다.');}
+  if(d.recoveredAt){const date=parseDateStrict(d.recoveredAt);const today=parseDateStrict(todayString())!;if(!date)missing.push('대금 받은 날을 올바르게 입력해 주세요.');else if(date>today)missing.push('실제 대금 받은 날은 미래일 수 없어요.');}
 
   if (spec.requires.condition && order >= stepIndex(spec, 'condition')) {
     if (d.conditionScore === undefined || d.conditionScore === null) {
-      missing.push('상태 점수(1~10)를 선택하십시오.');
+      missing.push('상태 점수(1~10)를 선택해 주세요.');
     } else if (d.conditionScore < 1 || d.conditionScore > 10) {
-      missing.push('상태 점수는 1에서 10 사이여야 합니다.');
+      missing.push('상태 점수는 1에서 10 사이여야 해요.');
     }
   }
 
   if (spec.requires.transferKind && order >= stepIndex(spec, 'terms') && !d.transferKind) {
-    missing.push('무상 양도인지, 대금을 받는 유상 양도인지 선택하십시오.');
+    missing.push('무상 양도인지, 대금을 받는 유상 양도인지 선택해 주세요.');
   }
 
   if (order >= stepIndex(spec, 'terms')) {
     if (spec.requires.recipient && !d.recipientName?.trim()) {
-      missing.push(`${spec.recipientLabel}을(를) 입력하십시오.`);
+      missing.push(`${spec.recipientLabel}을(를) 입력해 주세요.`);
     }
 
     for (const field of moneyFieldsFor(spec, d)) {
       const value = d.money?.[field.key];
       if (value !== undefined && value !== null && !Number.isFinite(Number(value))) {
-        missing.push(`${field.label}이(가) 숫자가 아닙니다.`);
+        missing.push(`${field.label}이(가) 숫자가 아니에요.`);
         continue;
       }
       if (value !== undefined && value !== null && Number(value) < 0) {
-        missing.push(`${field.label}은(는) 0원보다 작을 수 없습니다.`);
+        missing.push(`${field.label}은(는) 0원보다 작을 수 없어요.`);
         continue;
       }
       if (field.required && (value === undefined || value === null || value === ('' as unknown as number))) {
-        missing.push(`${field.label}을(를) 입력하십시오. (0원도 문제없습니다)`);
+        missing.push(`${field.label}을(를) 입력해 주세요. (0원도 문제없어요)`);
       }
     }
 
-    if (spec.requires.schedule && !d.scheduledAt) missing.push('날짜를 정하십시오.');
+    if (spec.requires.schedule && !d.scheduledAt) missing.push('날짜를 정해 주세요.');
   }
 
   if (order >= stepIndex(spec, 'document')) {
-    if (spec.requires.document && !d.proofType) missing.push('증빙 종류를 선택하십시오. (없으면 "증빙 없음")');
+    if (spec.requires.document && !d.proofType) missing.push('증빙 종류를 선택해 주세요. (없으면 "증빙 없음")');
   }
 
   return missing;
@@ -638,7 +638,7 @@ export function missingForStage(spec: DisposalMethodSpec, d: DisposalCase): stri
 
 export function canComplete(spec: DisposalMethodSpec, d: DisposalCase): { ok: boolean; missing: string[] } {
   const missing = missingForStage(spec, { ...d, stage: 'approve' });
-  if (!d.approvedByUser) missing.push('사용자 최종 승인이 필요합니다.');
+  if (!d.approvedByUser) missing.push('사용자 최종 승인이 필요해요.');
   return { ok: missing.length === 0, missing };
 }
 

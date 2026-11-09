@@ -167,13 +167,13 @@ export function listHeld(data: MetricData): MetricItem[] {
 export function listWithPrice(data: MetricData): MetricItem[] {
   return data.assets
     .filter(hasPrice)
-    .map((a) => assetItem(a, '구매가를 입력했습니다.', formatKrw(a.purchasePrice)));
+    .map((a) => assetItem(a, '구매가를 입력했어요.', formatKrw(a.purchasePrice)));
 }
 
 export function listNoPrice(data: MetricData): MetricItem[] {
   return data.assets
     .filter((a) => !hasPrice(a))
-    .map((a) => assetItem(a, '구매가가 비어 있습니다.', catLabel(a)));
+    .map((a) => assetItem(a, '구매가가 비어 있어요.', catLabel(a)));
 }
 
 export function listWithModel(data: MetricData): MetricItem[] {
@@ -189,7 +189,7 @@ export function listNoModel(data: MetricData): MetricItem[] {
   return data.assets
     .filter(isHeld)
     .filter((a) => !(a.model ?? '').trim() && !(a.brand ?? '').trim())
-    .map((a) => assetItem(a, '브랜드와 모델명이 모두 비어 있습니다.', catLabel(a)));
+    .map((a) => assetItem(a, '브랜드와 모델명이 모두 비어 있어요.', catLabel(a)));
 }
 
 export function listWithUseStart(data: MetricData): MetricItem[] {
@@ -203,7 +203,7 @@ export function listNoUseStart(data: MetricData): MetricItem[] {
   return data.assets
     .filter(isHeld)
     .filter((a) => !a.useStartDate)
-    .map((a) => assetItem(a, '사용 시작일이 없어 사용 기간을 셀 수 없습니다.', catLabel(a)));
+    .map((a) => assetItem(a, '사용 시작일이 없어 사용 기간을 셀 수 없어요.', catLabel(a)));
 }
 
 export function listWithWarranty(data: MetricData): MetricItem[] {
@@ -217,7 +217,7 @@ export function listNoWarranty(data: MetricData): MetricItem[] {
   return data.assets
     .filter(isHeld)
     .filter((a) => !a.warrantyEndDate)
-    .map((a) => assetItem(a, '보증 종료일이 없어 만료 알림을 받을 수 없습니다.', catLabel(a)));
+    .map((a) => assetItem(a, '보증 종료일이 없어 만료 알림을 받을 수 없어요.', catLabel(a)));
 }
 
 export function listWithNote(data: MetricData): MetricItem[] {
@@ -230,13 +230,13 @@ export function listWithNote(data: MetricData): MetricItem[] {
 export function listStored(data: MetricData): MetricItem[] {
   return data.assets
     .filter((a) => isHeld(a) && a.status === 'stored')
-    .map((a) => assetItem(a, '상태가 「보관 중」입니다.', hasPrice(a) ? formatKrw(a.purchasePrice) : catLabel(a)));
+    .map((a) => assetItem(a, '상태가 「보관 중」이에요.', hasPrice(a) ? formatKrw(a.purchasePrice) : catLabel(a)));
 }
 
 export function listInUse(data: MetricData): MetricItem[] {
   return data.assets
     .filter((a) => isHeld(a) && a.status === 'in_use')
-    .map((a) => assetItem(a, '상태가 「사용 중」입니다.', hasPrice(a) ? formatKrw(a.purchasePrice) : catLabel(a)));
+    .map((a) => assetItem(a, '상태가 「사용 중」이에요.', hasPrice(a) ? formatKrw(a.purchasePrice) : catLabel(a)));
 }
 
 /** 오래 보유한 자산 (일수 많은 순) */
@@ -287,7 +287,7 @@ export function listDupGroups(data: MetricData): MetricItem[] {
   return duplicateGroups(data).map((g, i) => ({
     id: `group-${i}`,
     name: (g[0].brand ?? '').trim() || (g[0].model ?? '').trim() || nameOf(g[0]),
-    reason: `${g.length}개가 겹칩니다 · ${g.map(nameOf).join(', ')}`,
+    reason: `${g.length}개가 겹쳐요 · ${g.map(nameOf).join(', ')}`,
     amount: `${g.length}개`,
     href: assetHref(g[0]),
     action: { label: '첫 번째 열기', href: assetHref(g[0]) },
@@ -404,7 +404,7 @@ export function listEco(data: MetricData): MetricItem[] {
   return doneList(data)
     .filter((d) => ECO_METHODS.includes(String(d.method)))
     .map((d) =>
-      disposalItem(d, nameOfDisposal(data, d), `${methodLabel(d.method)}로 다시 쓰게 했습니다.`, d.completedAt?.slice(0, 10)),
+      disposalItem(d, nameOfDisposal(data, d), `${methodLabel(d.method)}로 다시 쓰게 했어요.`, d.completedAt?.slice(0, 10)),
     );
 }
 
@@ -425,7 +425,7 @@ export function listKeptInstead(data: MetricData): MetricItem[] {
   return doneList(data)
     .filter((d) => d.keepInstead === true)
     .map((d) =>
-      disposalItem(d, nameOfDisposal(data, d), '재활용 대신 「계속 보유」을 골랐습니다.', d.completedAt?.slice(0, 10)),
+      disposalItem(d, nameOfDisposal(data, d), '재활용 대신 「계속 보유」을 골랐어요.', d.completedAt?.slice(0, 10)),
     );
 }
 
@@ -497,7 +497,7 @@ export function listCost(data: MetricData): MetricItem[] {
       return {
         id: t.id,
         name: a ? nameOf(a) : '이름 없는 자산',
-        reason: '배송비·수수료 등 나간 비용을 기록했습니다.',
+        reason: '배송비·수수료 등 나간 비용을 기록했어요.',
         amount: formatKrw(t.cost),
         href: t.disposalId ? `/disposals/view/?id=${encodeURIComponent(t.disposalId)}` : '/disposals/',
       };
@@ -520,288 +520,288 @@ const ASSET_ACTION = { label: '자산 등록', href: '/assets/new/' };
 export const METRIC_RECIPES: Record<string, Recipe> = {
   'all-assets': {
     title: '등록한 자산',
-    definition: '사용자 계정에 저장된 모든 자산입니다. 보관·판매 등 상태와 상관없이 셉니다.',
+    definition: '사용자 계정에 저장된 모든 자산이에요. 보관·판매 등 상태와 상관없이 세어요.',
     rule: '자산 목록 전체',
     countsAs: 'count',
-    emptyText: '아직 등록한 자산이 없습니다.',
+    emptyText: '아직 등록한 자산이 없어요.',
     action: ASSET_ACTION,
     build: listAllAssets,
   },
   held: {
     title: '보유 중인 자산',
-    definition: '지금 내 손에 있는 자산입니다. 판매 완료·양도·폐기한 자산은 빠집니다.',
+    definition: '지금 내 손에 있는 자산이에요. 판매 완료·양도·폐기한 자산은 빠져요.',
     rule: '상태가 판매 완료·양도·폐기·반품·정리됨이 아닌 것',
     countsAs: 'count',
-    emptyText: '보유 중으로 표시된 자산이 없습니다.',
+    emptyText: '보유 중으로 표시된 자산이 없어요.',
     action: ASSET_ACTION,
     build: listHeld,
   },
   'price-filled': {
     title: '구매가를 입력한 자산',
-    definition: '구매가가 있어야 감가상각·현재 가치·일일 사용 비용을 계산할 수 있습니다.',
+    definition: '구매가가 있어야 감가상각·현재 가치·일일 사용 비용을 계산할 수 있어요.',
     rule: '구매가가 0원보다 큰 자산',
     countsAs: 'count',
-    emptyText: '구매가를 입력한 자산이 없습니다.',
+    emptyText: '구매가를 입력한 자산이 없어요.',
     build: listWithPrice,
   },
   'no-price': {
     title: '구매가가 비어 있는 자산',
-    definition: '구매가가 없으면 감가상각·현재 가치·일일 사용 비용을 계산할 수 없습니다.',
+    definition: '구매가가 없으면 감가상각·현재 가치·일일 사용 비용을 계산할 수 없어요.',
     rule: '구매가가 0원이거나 입력되지 않은 자산',
     countsAs: 'count',
-    emptyText: '모든 자산에 구매가가 입력되어 있습니다.',
+    emptyText: '모든 자산에 구매가가 입력되어 있어요.',
     build: listNoPrice,
   },
   'model-filled': {
     title: '브랜드·모델이 있는 자산',
-    definition: '브랜드나 모델명이 있어야 같은 자산인지 비교하고 시세를 찾기 쉽습니다.',
+    definition: '브랜드나 모델명이 있어야 같은 자산인지 비교하고 시세를 찾기 쉬워요.',
     rule: '브랜드 또는 모델명이 있는 보유 자산',
     countsAs: 'rate',
-    emptyText: '브랜드·모델이 있는 자산이 없습니다.',
+    emptyText: '브랜드·모델이 있는 자산이 없어요.',
     build: listWithModel,
   },
   'no-model': {
     title: '브랜드·모델이 비어 있는 자산',
-    definition: '브랜드나 모델명이 있어야 같은 자산인지 비교하고 시세를 찾기 쉽습니다.',
+    definition: '브랜드나 모델명이 있어야 같은 자산인지 비교하고 시세를 찾기 쉬워요.',
     rule: '브랜드와 모델명이 둘 다 비어 있는 보유 자산',
     countsAs: 'count',
-    emptyText: '모든 보유 자산에 브랜드나 모델명이 있습니다.',
+    emptyText: '모든 보유 자산에 브랜드나 모델명이 있어요.',
     build: listNoModel,
   },
   'use-start-filled': {
     title: '사용 시작일을 입력한 자산',
-    definition: '사용 시작일이 있어야 사용 기간과 일일 사용 비용을 셀 수 있습니다.',
+    definition: '사용 시작일이 있어야 사용 기간과 일일 사용 비용을 셀 수 있어요.',
     rule: '사용 시작일이 있는 보유 자산',
     countsAs: 'rate',
-    emptyText: '사용 시작일을 입력한 자산이 없습니다.',
+    emptyText: '사용 시작일을 입력한 자산이 없어요.',
     build: listWithUseStart,
   },
   'no-use-start': {
     title: '사용 시작일이 비어 있는 자산',
-    definition: '사용 시작일이 있어야 사용 기간과 일일 사용 비용을 셀 수 있습니다.',
+    definition: '사용 시작일이 있어야 사용 기간과 일일 사용 비용을 셀 수 있어요.',
     rule: '사용 시작일이 입력되지 않은 보유 자산',
     countsAs: 'count',
-    emptyText: '모든 보유 자산에 사용 시작일이 있습니다.',
+    emptyText: '모든 보유 자산에 사용 시작일이 있어요.',
     build: listNoUseStart,
   },
   'warranty-filled': {
     title: '보증 종료일을 입력한 자산',
-    definition: '보증 종료일을 입력하면 끝나기 전에 홈에서 알려 줍니다.',
+    definition: '보증 종료일을 입력하면 끝나기 전에 홈에서 알려 줘요.',
     rule: '보증 종료일이 있는 보유 자산',
     countsAs: 'count',
-    emptyText: '보증 종료일을 입력한 자산이 없습니다.',
+    emptyText: '보증 종료일을 입력한 자산이 없어요.',
     build: listWithWarranty,
   },
   'no-warranty': {
     title: '보증 종료일이 비어 있는 자산',
-    definition: '보증 종료일을 입력하면 끝나기 전에 홈에서 알려 줍니다.',
+    definition: '보증 종료일을 입력하면 끝나기 전에 홈에서 알려 줘요.',
     rule: '보증 종료일이 입력되지 않은 보유 자산',
     countsAs: 'count',
-    emptyText: '모든 보유 자산에 보증 종료일이 있습니다.',
+    emptyText: '모든 보유 자산에 보증 종료일이 있어요.',
     build: listNoWarranty,
   },
   note: {
     title: '메모를 남긴 자산',
-    definition: '메모나 설명을 남긴 자산입니다. 그 자산에 담긴 이야기입니다.',
+    definition: '메모나 설명을 남긴 자산이에요. 그 자산에 담긴 이야기예요.',
     rule: '메모나 설명이 있는 보유 자산',
     countsAs: 'rate',
-    emptyText: '아직 메모를 남긴 자산이 없습니다.',
+    emptyText: '아직 메모를 남긴 자산이 없어요.',
     build: listWithNote,
   },
   'no-note': {
     title: '메모가 비어 있는 자산',
-    definition: '언제, 왜 샀는지 남겨 두면 나중에 처분을 결정할 때 도움이 됩니다.',
+    definition: '언제, 왜 샀는지 남겨 두면 나중에 처분을 결정할 때 도움이 돼요.',
     rule: '메모와 설명이 둘 다 비어 있는 보유 자산',
     countsAs: 'count',
-    emptyText: '모든 보유 자산에 메모가 있습니다.',
+    emptyText: '모든 보유 자산에 메모가 있어요.',
     build: (data) =>
       data.assets
         .filter(isHeld)
         .filter((a) => !(a.memo ?? '').trim() && !(a.description ?? '').trim())
-        .map((a) => assetItem(a, '메모와 설명이 모두 비어 있습니다.', catLabel(a))),
+        .map((a) => assetItem(a, '메모와 설명이 모두 비어 있어요.', catLabel(a))),
   },
   stored: {
     title: '보관 중인 자산',
-    definition: '「보관 중」 상태는 쓰지 않고 두고 있는 자산입니다.',
+    definition: '「보관 중」 상태는 쓰지 않고 두고 있는 자산이에요.',
     rule: '상태가 「보관 중」인 자산',
     countsAs: 'count',
-    emptyText: '보관 중인 자산이 없습니다. 모두 사용 중입니다.',
+    emptyText: '보관 중인 자산이 없어요. 모두 사용 중이에요.',
     build: listStored,
   },
   'in-use': {
     title: '사용 중인 자산',
-    definition: '지금 실제로 쓰고 있는 자산입니다.',
+    definition: '지금 실제로 쓰고 있는 자산이에요.',
     rule: '상태가 「사용 중」인 자산',
     countsAs: 'rate',
-    emptyText: '사용 중으로 표시된 자산이 없습니다.',
+    emptyText: '사용 중으로 표시된 자산이 없어요.',
     build: listInUse,
   },
   'long-1y': {
     title: '1년 넘게 보유한 자산',
-    definition: '구매일(없으면 사용 시작일)로부터 365일이 지난 자산입니다. 오래 쓸수록 하루 비용이 줄어듭니다.',
+    definition: '구매일(없으면 사용 시작일)로부터 365일이 지난 자산이에요. 오래 쓸수록 하루 비용이 줄어들어요.',
     rule: '보유 기간 365일 이상',
     countsAs: 'count',
-    emptyText: '1년 넘게 보유한 자산이 없습니다.',
+    emptyText: '1년 넘게 보유한 자산이 없어요.',
     build: (data) => listLongHeld(data, 365),
   },
   'long-3y': {
     title: '3년 넘게 보유한 자산',
-    definition: '구매일(없으면 사용 시작일)로부터 1,095일이 지난 자산입니다.',
+    definition: '구매일(없으면 사용 시작일)로부터 1,095일이 지난 자산이에요.',
     rule: '보유 기간 1,095일 이상',
     countsAs: 'count',
-    emptyText: '3년 넘게 보유한 자산이 없습니다.',
+    emptyText: '3년 넘게 보유한 자산이 없어요.',
     build: (data) => listLongHeld(data, 1095),
   },
   dup: {
     title: '중복 후보',
     definition:
-      '같은 분류에서 브랜드·모델(없으면 이름)이 똑같은 자산입니다. 그룹마다 대표 1개를 빼고 셉니다.',
+      '같은 분류에서 브랜드·모델(없으면 이름)이 똑같은 자산이에요. 그룹마다 대표 1개를 빼고 세어요.',
     rule: '같은 분류 + 같은 브랜드·모델(또는 이름)이 2개 이상인 그룹의 나머지',
     countsAs: 'count',
-    emptyText: '겹치는 자산이 없습니다.',
+    emptyText: '겹치는 자산이 없어요.',
     build: listDuplicates,
   },
   'dup-groups': {
     title: '같은 분류로 묶인 그룹',
-    definition: '중복으로 묶인 그룹 수입니다. 그룹 하나에 2개 이상 들어 있습니다.',
+    definition: '중복으로 묶인 그룹 수예요. 그룹 하나에 2개 이상 들어 있어요.',
     rule: '같은 분류 + 같은 브랜드·모델(또는 이름)으로 묶인 그룹',
     countsAs: 'count',
-    emptyText: '겹치는 그룹이 없습니다.',
+    emptyText: '겹치는 그룹이 없어요.',
     build: listDupGroups,
   },
   kinds: {
     title: '수집 종류',
-    definition: '보유 자산을 분류별로 묶은 것입니다. 종류가 늘어나면 수집 범위가 넓어진 것입니다.',
+    definition: '보유 자산을 분류별로 묶은 것이에요. 종류가 늘어나면 수집 범위가 넓어진 것이에요.',
     rule: '보유 자산의 분류',
     countsAs: 'count',
-    emptyText: '보유 자산이 없습니다.',
+    emptyText: '보유 자산이 없어요.',
     build: listKinds,
   },
   value: {
     title: '현재 가치',
     definition:
-      '감가상각으로 계산한 지금의 추정 가치입니다. 실제로 팔면 받은 금액과는 다릅니다.',
+      '감가상각으로 계산한 지금의 추정 가치예요. 실제로 팔면 받은 금액과는 달라요.',
     rule: '구매가·구매일이 있고 감가상각이 계산되는 보유 자산 (현금·투자·고정비·대출 제외)',
     countsAs: 'money',
-    emptyText: '계산할 수 있는 자산이 없습니다. 구매가와 구매일을 입력하십시오.',
+    emptyText: '계산할 수 있는 자산이 없어요. 구매가와 구매일을 입력해 주세요.',
     build: listValue,
   },
   depreciation: {
     title: '누적 감가상각',
-    definition: '구매가에서 현재 추정 가치를 뺀 금액입니다. 지금까지 줄어든 값입니다.',
+    definition: '구매가에서 현재 추정 가치를 뺀 금액이에요. 지금까지 줄어든 값이에요.',
     rule: '구매가·구매일이 있고 감가상각이 계산되는 보유 자산',
     countsAs: 'money',
-    emptyText: '계산할 수 있는 자산이 없습니다.',
+    emptyText: '계산할 수 있는 자산이 없어요.',
     build: listDepreciation,
   },
   daily: {
     title: '일일 사용 비용',
     definition:
-      '전체 구매가를 전체 사용일수로 나눈 값입니다. 자산별 하루 비용을 더한 값이 아니라, 통째로 나눈 평균입니다. 아래 목록은 자산별 하루 비용입니다.',
+      '전체 구매가를 전체 사용일수로 나눈 값이에요. 자산별 하루 비용을 더한 값이 아니라, 통째로 나눈 평균이에요. 아래 목록은 자산별 하루 비용이에요.',
     rule: '구매가가 있고 구매일(또는 사용 시작일)이 지난 보유 자산',
     countsAs: 'rate',
-    emptyText: '계산할 수 있는 자산이 없습니다. 구매가와 구매일을 입력하십시오.',
+    emptyText: '계산할 수 있는 자산이 없어요. 구매가와 구매일을 입력해 주세요.',
     build: listDailyCost,
   },
   recovered: {
     title: '회수한 가치',
-    definition: '구매가에서 지금의 추정 가치를 뺀 금액입니다. 써서 이미 건진 값이라고 볼 수 있습니다.',
+    definition: '구매가에서 지금의 추정 가치를 뺀 금액이에요. 써서 이미 건진 값이라고 볼 수 있어요.',
     rule: '구매가·구매일이 있고 감가상각이 계산되는 보유 자산',
     countsAs: 'money',
-    emptyText: '계산할 수 있는 자산이 없습니다.',
+    emptyText: '계산할 수 있는 자산이 없어요.',
     build: listRecovered,
   },
   'avg-age': {
     title: '평균 사용 기간',
-    definition: '보유 자산의 사용 일수를 모두 더해 개수로 나눈 값입니다.',
+    definition: '보유 자산의 사용 일수를 모두 더해 개수로 나눈 값이에요.',
     rule: '구매일(또는 사용 시작일)이 있는 보유 자산',
     countsAs: 'rate',
-    emptyText: '사용 기간을 계산할 자산이 없습니다. 구매일을 입력하십시오.',
+    emptyText: '사용 기간을 계산할 자산이 없어요. 구매일을 입력해 주세요.',
     build: listAge,
   },
   'profit-rate': {
     title: '수익률',
-    definition: '실현 손익을 그 판매의 구매가로 나눈 값입니다. 구매가가 없는 판매는 계산에서 빠집니다.',
+    definition: '실현 손익을 그 판매의 구매가로 나눈 값이에요. 구매가가 없는 판매는 계산에서 빠져요.',
     rule: '실제 받은 금액이 확정된 판매 기록',
     countsAs: 'rate',
-    emptyText: '판매를 완료하고 받은 금액을 확정하면 계산됩니다.',
+    emptyText: '판매를 완료하고 받은 금액을 확정하면 계산돼요.',
     action: { label: '처분 기록 보기', href: '/disposals/' },
     build: listRealized,
   },
   disposed: {
     title: '처분 완료',
-    definition: '처분을 끝까지 마친 기록입니다. 모든 처분 방법이 포함됩니다.',
+    definition: '처분을 끝까지 마친 기록이에요. 모든 처분 방법이 포함돼요.',
     rule: '단계가 「완료」인 처분 기록',
     countsAs: 'count',
-    emptyText: '아직 완료한 처분이 없습니다.',
+    emptyText: '아직 완료한 처분이 없어요.',
     action: { label: '처분 시작', href: '/disposals/methods/' },
     build: listDisposed,
   },
   eco: {
     title: '재사용 자산',
-    definition: '기부·재활용·양도·대여로 보낸 자산입니다. 버리지 않고 다른 곳에서 다시 쓰입니다.',
+    definition: '기부·재활용·양도·대여로 보낸 자산이에요. 버리지 않고 다른 곳에서 다시 쓰여요.',
     rule: '완료된 처분 중 방법이 기부·재활용·지인 양도·대여',
     countsAs: 'rate',
-    emptyText: '기부·재활용으로 보낸 자산이 없습니다.',
+    emptyText: '기부·재활용으로 보낸 자산이 없어요.',
     action: { label: '처분 방법 보기', href: '/disposals/methods/' },
     build: listEco,
   },
   'fixed-cost': {
     title: '월 고정비',
-    definition: '매달 나가는 고정비(임대·렌탈·보험·구독·대출 상환)의 월 환산 합계입니다.',
+    definition: '매달 나가는 고정비(임대·렌탈·보험·구독·대출 상환)의 월 환산 합계예요.',
     rule: '보유 중인 고정비·대출 항목 중 금액이 입력된 것',
     countsAs: 'money',
-    emptyText: '등록된 고정비가 없습니다.',
+    emptyText: '등록된 고정비가 없어요.',
     action: { label: '고정비 등록', href: '/assets/' },
     build: listFixedCost,
   },
   'keep-instead': {
     title: '수리 후 사용 계속 쓴 자산',
-    definition: '재활용 단계에서 「계속 보유」을 선택해 보유로 되돌린 기록입니다.',
+    definition: '재활용 단계에서 「계속 보유」을 선택해 보유로 되돌린 기록이에요.',
     rule: '완료된 처분 중 「계속 보유」을 선택한 기록',
     countsAs: 'count',
-    emptyText: '수리 후 사용 계속 쓰기로 한 기록이 없습니다.',
+    emptyText: '수리 후 사용 계속 쓰기로 한 기록이 없어요.',
     build: listKeptInstead,
   },
   reason: {
     title: '내보낸 이유를 남긴 기록',
-    definition: '왜 내보냈는지 적어 둔 처분입니다. 다음 결정에 도움이 됩니다.',
+    definition: '왜 내보냈는지 적어 둔 처분이에요. 다음 결정에 도움이 돼요.',
     rule: '완료된 처분 중 이유나 메모가 있는 기록',
     countsAs: 'count',
-    emptyText: '이유를 남긴 처분이 없습니다.',
+    emptyText: '이유를 남긴 처분이 없어요.',
     build: listReason,
   },
   draft: {
     title: '판매글 초안을 만든 기록',
-    definition: '기록에서 자동으로 만든 판매글 초안이 있는 처분입니다.',
+    definition: '기록에서 자동으로 만든 판매글 초안이 있는 처분이에요.',
     rule: '완료된 처분 중 판매글 초안이 있는 기록',
     countsAs: 'count',
-    emptyText: '판매글 초안이 없습니다.',
+    emptyText: '판매글 초안이 없어요.',
     build: listDraft,
   },
   market: {
     title: '확인한 시세',
-    definition: '내가 직접 확인해 저장한 시세입니다. 앱이 대신 긁어오지 않습니다.',
+    definition: '내가 직접 확인해 저장한 시세예요. 앱이 대신 긁어오지 않아요.',
     rule: '보유 자산에 연결된 시세 기록',
     countsAs: 'count',
-    emptyText: '아직 저장한 시세가 없습니다.',
+    emptyText: '아직 저장한 시세가 없어요.',
     action: { label: '자산에서 시세 확인', href: '/assets/' },
     build: listMarket,
   },
   cost: {
     title: '처분 비용을 남긴 기록',
-    definition: '배송비·수수료처럼 자산을 내보내며 지출한 금액을 적은 기록입니다.',
+    definition: '배송비·수수료처럼 자산을 내보내며 지출한 금액을 적은 기록이에요.',
     rule: '비용이 0원보다 큰 거래 기록',
     countsAs: 'count',
-    emptyText: '비용을 남긴 기록이 없습니다.',
+    emptyText: '비용을 남긴 기록이 없어요.',
     build: listCost,
   },
   realized: {
     title: '손익이 확정된 판매',
-    definition: '실제로 받은 금액이 확정되어 손익을 계산할 수 있는 기록입니다.',
+    definition: '실제로 받은 금액이 확정되어 손익을 계산할 수 있는 기록이에요.',
     rule: '실제 받은 금액이 입력된 거래 기록',
     countsAs: 'count',
-    emptyText: '손익이 확정된 판매가 없습니다.',
+    emptyText: '손익이 확정된 판매가 없어요.',
     build: listRealized,
   },
 };

@@ -35,15 +35,15 @@ export default function AmountHistoryEditor({
 
   function add() {
     const n = Number(amount);
-    if (!date) { setMsg('날짜를 선택하십시오.'); return; }
-    if (date > todayKey()) { setMsg('오늘 이후 날짜는 넣을 수 없습니다.'); return; }
-    if (!Number.isFinite(n) || n <= 0) { setMsg('금액을 입력하십시오.'); return; }
+    if (!date) { setMsg('날짜를 선택해 주세요.'); return; }
+    if (date > todayKey()) { setMsg('오늘 이후 날짜는 넣을 수 없어요.'); return; }
+    if (!Number.isFinite(n) || n <= 0) { setMsg('금액을 입력해 주세요.'); return; }
     const next = withEntry(value, date, n);
-    if (!next) { setMsg('날짜와 금액을 확인하십시오.'); return; }
+    if (!next) { setMsg('날짜와 금액을 확인해 주세요.'); return; }
     const had = value && value[date] !== undefined;
     onChange(next);
     setAmount('');
-    setMsg(had ? `${shortDate(date)} 값을 바꿨습니다.` : `${shortDate(date)} 내역을 추가했습니다.`);
+    setMsg(had ? `${shortDate(date)} 값을 바꿨어요.` : `${shortDate(date)} 내역을 추가했어요.`);
   }
 
   return (
@@ -84,7 +84,7 @@ export default function AmountHistoryEditor({
       </div>
 
       {list.length === 0 ? (
-        <p className="sub-2">아직 쌓인 내역이 없습니다. 날짜와 금액을 넣으면 가장 최근 값이 현재 값으로 쓰입니다.</p>
+        <p className="sub-2">아직 쌓인 내역이 없어요. 날짜와 금액을 넣으면 가장 최근 값이 현재 값으로 쓰여요.</p>
       ) : (
         <ul className="divide-y divide-slate-100 rounded-[10px] border border-slate-200 bg-white">
           {rows.map((e, i) => {
@@ -105,7 +105,7 @@ export default function AmountHistoryEditor({
                 <button
                   type="button"
                   disabled={disabled}
-                  onClick={() => { onChange(withoutEntry(value, e.date)); setMsg(`${shortDate(e.date)} 내역을 지웠습니다.`); }}
+                  onClick={() => { onChange(withoutEntry(value, e.date)); setMsg(`${shortDate(e.date)} 내역을 지웠어요.`); }}
                   aria-label={`${shortDate(e.date)} 내역 삭제`}
                   className="min-h-[36px] min-w-[36px] shrink-0 rounded-[8px] text-[14px] text-slate-400 hover:bg-slate-100"
                 >

@@ -49,13 +49,13 @@ function AssetDetail() {
     setReady(true);
   });
 
-  if (!ready) return <p className="sub">불러오는 중입니다.</p>;
+  if (!ready) return <p className="sub">불러오는 중이에요.</p>;
 
   if (!asset) {
     return (
       <main className="space-y-3">
         <p className="card px-4 py-6 text-center text-[12.5px] leading-5 text-slate-600">
-          자산을 찾을 수 없습니다. 삭제되었거나 이 기기에 기록이 없습니다.
+          자산을 찾을 수 없어요. 삭제되었거나 이 기기에 기록이 없어요.
         </p>
         <Link prefetch={false} href="/assets/" className="block text-center text-[12.5px] font-bold text-blue-600">
           목록으로
@@ -74,15 +74,15 @@ function AssetDetail() {
 
   /** 정리 기록을 저장합니다. 실패하면 이유를 돌려줍니다. */
   function applyWindDown(result: { patch: Partial<Asset>; alsoUpdate?: { id: string; patch: Partial<Asset> }[] }): string | null {
-    if (!asset) return '자산을 찾을 수 없습니다.';
+    if (!asset) return '자산을 찾을 수 없어요.';
     const merged = { ...asset, ...result.patch } as Asset;
     const saved = upsertAsset(merged);
-    if (!saved.saved) return '저장하지 못했습니다. 잠시 뒤 다시 시도하십시오.';
+    if (!saved.saved) return '저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.';
     for (const item of result.alsoUpdate ?? []) {
       const target = saved.assets.find((a) => a.id === item.id);
       if (!target) continue;
       const done = upsertAsset({ ...target, ...item.patch } as Asset);
-      if (!done.saved) return '연결된 대출 기록을 저장하지 못했습니다.';
+      if (!done.saved) return '연결된 대출 기록을 저장하지 못했어요.';
     }
     if (result.patch.category === 'investment') {
       const now = new Date().toISOString();
@@ -113,8 +113,8 @@ function AssetDetail() {
       setConfirmDelete(true);
       return;
     }
-    if(loadDisposals().some(d=>d.assetId===asset.id)||loadTransactions().some(t=>t.assetId===asset.id)){window.alert('연결된 처분·장부 기록이 있습니다. 해당 기록을 먼저 정리한 뒤 자산을 삭제하십시오.');setConfirmDelete(false);return;}
-    if(!removeAsset(asset.id).saved){window.alert('삭제하지 못했습니다. 다시 시도하십시오.');return;}
+    if(loadDisposals().some(d=>d.assetId===asset.id)||loadTransactions().some(t=>t.assetId===asset.id)){window.alert('연결된 처분·장부 기록이 있어요. 그 기록을 먼저 정리한 뒤 자산을 삭제해 주세요.');setConfirmDelete(false);return;}
+    if(!removeAsset(asset.id).saved){window.alert('삭제하지 못했어요. 다시 시도해 주세요.');return;}
     router.push('/assets/');
   }
 
@@ -122,7 +122,7 @@ function AssetDetail() {
 
   return (
     <main className="space-y-3">
-      {/* 대표 코멘트 — 있으면 이 화면 최상단에 지속적으로 표시됩니다 */}
+      {/* 대표 코멘트 — 있으면 이 화면 최상단에 계속 보입니다 */}
       <PinnedComment recordId={asset.id} />
 
       <div className="flex items-center justify-between">
@@ -149,7 +149,7 @@ function AssetDetail() {
 
       {confirmDelete ? (
         <p className="rounded-[8px] border border-red-200 bg-red-50 px-3 py-2 text-[11.5px] leading-5 text-red-700">
-          삭제는 계정과 다른 기기에도 반영됩니다. 연결된 처분·장부가 있으면 먼저 정리해야 합니다.
+          삭제는 계정과 다른 기기에도 반영돼요. 연결된 처분·장부가 있으면 먼저 정리해야 해요.
         </p>
       ) : null}
 
@@ -275,7 +275,7 @@ function AssetDetail() {
           </Link>
         </div>
         <p className="sub mt-1.5">
-          판매 · 양도 · 기부 · 보상판매 · 대여 · 재활용 · 폐기 · 반품의 8가지 방법으로 처리할 수 있습니다.
+          판매 · 양도 · 기부 · 보상판매 · 대여 · 재활용 · 폐기 · 반품의 8가지 방법으로 처리할 수 있어요.
         </p>
 
         {disposals.length > 0 ? (
@@ -318,7 +318,7 @@ function AssetDetail() {
           처분 시작
         </Link>
         <p className="sub-2 mt-2">
-          마지막 확인은 직접 해야 완료됩니다. DATASMITH Asset가 대신 팔거나 버리지 않습니다.
+          마지막 확인은 직접 해야 완료돼요. DATASMITH Asset가 대신 팔거나 버리지 않아요.
           {kind ? '' : ''}
         </p>
       </section>
@@ -345,7 +345,7 @@ function Row({ label, value, tone }: { label: string; value: string; tone?: stri
 
 export default function AssetDetailPage() {
   return (
-    <Suspense fallback={<p className="sub">불러오는 중입니다.</p>}>
+    <Suspense fallback={<p className="sub">불러오는 중이에요.</p>}>
       <AssetDetail />
     </Suspense>
   );
