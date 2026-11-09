@@ -68,3 +68,33 @@ html[data-ds-brand="workout"] .btn.pri{min-height:50px;font-size:15px}
 html[data-ds-brand="workout"] .in,html[data-ds-brand="workout"] .sel{border-radius:16px}
 html[data-ds-brand="workout"] h1{font-size:22px;font-weight:800;letter-spacing:-.02em}
 html[data-ds-brand="workout"] h2{font-weight:800}
+
+/* ============================================================================
+   5. Asset · Pet · CV 차별화 (v2.74.6) — 같은 틀(색·글자·폭·상단바·5개 탭)은 그대로, 서비스 취지에 맞는 "분위기"만 구분
+      · Asset = 자산 대장(차분·신뢰): 연한 색 채움 탭, 왼쪽 포인트 선 메뉴 카드, 숫자 가지런히
+      · Pet   = 반려 케어(따뜻·부드러움): 큰 둥근 카드·그림자, 알약 탭(선택은 흰 칩), 위쪽 은은한 민트 번짐
+      · CV    = 문서·이력서(단정한 에디토리얼): 거의 각진 모서리, 위쪽 굵은 줄 카드, 테두리만 있는 탭
+   ============================================================================ */
+/* ── Asset ── */
+html[data-ds-service="asset"] .ds-tabs{background:var(--u-surf);border-radius:12px}
+html[data-ds-service="asset"] .ds-tabs button{border-radius:9px}
+html[data-ds-service="asset"] .ds-tabs button[aria-selected=true]{background:var(--u-soft)!important;color:var(--u-acc)!important;font-weight:800}
+html[data-ds-service="asset"] .ds-hubc{border-left:3px solid var(--u-acc);border-radius:10px}
+html[data-ds-service="asset"] .btn-primary,html[data-ds-service="asset"] .btn-ghost{border-radius:10px}
+html[data-ds-service="asset"] main{font-variant-numeric:tabular-nums}
+/* ── Pet ── */
+html[data-ds-service="pet"] body{background:radial-gradient(120% 340px at 15% 0,color-mix(in srgb,var(--u-acc) 16%,var(--u-bg)) 0,var(--u-bg) 100%) no-repeat,var(--u-bg)}
+html[data-ds-service="pet"] .card,html[data-ds-service="pet"] .panel,html[data-ds-service="pet"] .tile,html[data-ds-service="pet"] .ds-hubc{border-radius:24px;border-color:transparent;box-shadow:0 6px 22px rgba(20,40,34,.07)}
+html[data-ds-service="pet"][data-ds-theme="dark"] .card,html[data-ds-service="pet"][data-ds-theme="dark"] .ds-hubc{box-shadow:none;border-color:var(--u-hair)}
+html[data-ds-service="pet"] .btn,html[data-ds-service="pet"] .ds-btn{border-radius:999px}
+html[data-ds-service="pet"] input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),html[data-ds-service="pet"] select,html[data-ds-service="pet"] textarea{border-radius:16px}
+html[data-ds-service="pet"] .ds-tabs{border-radius:999px;background:var(--u-soft);border-color:transparent;padding:5px}
+html[data-ds-service="pet"] .ds-tabs button{border-radius:999px}
+html[data-ds-service="pet"] .ds-tabs button[aria-selected=true]{background:var(--u-surf)!important;color:var(--u-acc)!important;box-shadow:0 2px 8px rgba(0,0,0,.14);font-weight:800}
+/* ── CV ── */
+html[data-ds-service="cv"] .card,html[data-ds-service="cv"] .panel,html[data-ds-service="cv"] .seccard,html[data-ds-service="cv"] .ds-hubc{border-radius:3px;border-top:2px solid var(--u-ink)}
+html[data-ds-service="cv"] .btn,html[data-ds-service="cv"] .ds-btn,html[data-ds-service="cv"] input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),html[data-ds-service="cv"] select,html[data-ds-service="cv"] textarea{border-radius:3px}
+html[data-ds-service="cv"] .ds-tabs{background:none;border:0;border-bottom:1px solid var(--u-hair2);border-radius:0;padding:0 0 8px;gap:6px}
+html[data-ds-service="cv"] .ds-tabs button{border-radius:3px;border:1px solid transparent;letter-spacing:.02em}
+html[data-ds-service="cv"] .ds-tabs button[aria-selected=true]{background:none!important;color:var(--u-acc)!important;border-color:var(--u-acc);font-weight:800}
+html[data-ds-service="cv"] h1,html[data-ds-service="cv"] h2{letter-spacing:-.01em}
