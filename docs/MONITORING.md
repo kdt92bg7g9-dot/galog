@@ -7,9 +7,10 @@
 |---|---|---|---|
 | DATASMITH 홈 | HTTP(s) | `https://datasmith.co.kr/` | 응답 200 |
 | DATASMITH 로그인 화면 | Keyword | `https://datasmith.co.kr/login.html` | 화면에 「로그인」 문구가 있음 |
-| 데이터 서버 | HTTP(s) | `https://rnyfvhttbqkuaixotloc.supabase.co/auth/v1/health?apikey=<공개 키>` | 응답 200 |
+| 데이터 서버 | Keyword(또는 HTTP 방식을 GET 으로) | `https://rnyfvhttbqkuaixotloc.supabase.co/auth/v1/health?apikey=<공개 키>` | 화면에 `GoTrue` 문구가 있음 |
 
 - 공개 키 = 사이트 코드에 이미 들어 있는 `sb_publishable_…` 키(비밀 아님). 마지막 점검이 실패하면(키를 주소로 받지 않는 경우) 이 점검은 빼고 앞의 두 개만 쓰세요.
+- 주의(2026-11-09 확인): 이 주소를 일반 HTTP(s) 점검(HEAD 방식)으로 하면 **405 Method Not Allowed** 가 나옵니다. GET 방식으로 확인하는 Keyword 종류를 쓰거나, HTTP 점검의 방식을 GET 으로 바꾸세요.
 - 알림: 대표님 이메일(+ 가능하면 휴대폰 앱 푸시) 연결. 「2번 연속 실패 시 알림」으로 설정하면 일시적 끊김에 덜 놀랍니다.
 
 ## 설정 단계

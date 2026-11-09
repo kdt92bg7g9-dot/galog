@@ -1,3 +1,7 @@
+## v3.00.4 — 점검 설정 문서 보정 (2026-11-09)
+
+- [SQL 없음] docs/MONITORING.md: 데이터 서버 점검은 HEAD 방식이면 405 가 나므로 Keyword(GET)로 설정하도록 수정.
+
 ## v3.00.3 — GitHub 15분 점검 끔 (2026-11-09)
 
 - [SQL 없음] 외부 점검 서비스 설정 완료에 따라 .github/workflows/uptime.yml 의 예약 실행 제거(수동 실행만 유지). Actions 사용 시간 약 2,900분/월 절감.
