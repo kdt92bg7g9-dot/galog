@@ -36,10 +36,7 @@ let changed = 0, pages = 0;
   }
 })(OUT);
 fs.writeFileSync(path.join(OUT, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
-fs.writeFileSync(path.join(OUT, 'datasmith-envbanner.js'), `(function(){if(document.getElementById('ds-env'))return;var b=document.createElement('div');b.id='ds-env';b.setAttribute('role','note');
-b.style.cssText='position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:2147483600;padding:2px 12px;text-align:center;font:600 11px/1.5 system-ui,sans-serif;background:#F2C94C;color:#1A1A1A;border-radius:8px 8px 0 0;white-space:nowrap;opacity:.95;pointer-events:none';
-b.textContent='TEST 환경 · 실제 서비스 아님 · 개인정보 입력 금지';
-(document.body||document.documentElement).appendChild(b);})();`);
+fs.writeFileSync(path.join(OUT, 'datasmith-envbanner.js'), `(function(){/* 화면 표시(띠)는 없음 — 브라우저 탭 제목 앞에만 [TEST] 를 붙여 운영과 구분 */function t(){try{if(document.title.indexOf('[TEST]')!==0)document.title='[TEST] '+document.title}catch(e){}}t();try{new MutationObserver(t).observe(document.querySelector('title')||document.head,{childList:true,subtree:true,characterData:true})}catch(e){}})();`);
 // 헤더 파일: 검색 노출 차단 추가(Cloudflare Pages 등 _headers 를 지원하는 곳에서 적용)
 const hp = path.join(OUT, '_headers'); fs.writeFileSync(hp, (fs.existsSync(hp) ? fs.readFileSync(hp, 'utf8') + '\n' : '') + '/*\n  X-Robots-Tag: noindex, nofollow\n');
 // 안전 점검
