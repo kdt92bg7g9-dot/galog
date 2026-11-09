@@ -1,0 +1,48 @@
+# DATASMITH 테스트(스테이징) 사이트 만들기 — 실서비스와 "다른 데이터 서버"를 바라보는 복제 사이트를 staging-site 브랜치에 올립니다.
+# 사용: GitHub ▸ Actions ▸ "Build staging site" ▸ Run workflow. (자세한 순서: docs/ENVIRONMENTS.md)
+# 준비: 저장소 Settings ▸ Secrets and variables ▸ Actions ▸ Variables 에 STAGING_SUPABASE_HOST, STAGING_SUPABASE_KEY(공개 키) 등록.
+# 이 워크플로는 실서비스 배포(pages.yml)와 완전히 별개이며, 실서비스 사이트·데이터에는 아무 영향이 없습니다.
+name: Build staging site
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: staging
+  cancel-in-progress: true
+jobs:
+  staging:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 변수 확인
+        run: |
+          [ -n "${{ vars.STAGING_SUPABASE_HOST }}" ] && [ -n "${{ vars.STAGING_SUPABASE_KEY }}" ] || { echo "::error::STAGING_SUPABASE_HOST / STAGING_SUPABASE_KEY 변수를 먼저 등록하세요(docs/ENVIRONMENTS.md)."; exit 1; }
+      - name: Build Asset (Next.js static export)
+        run: bash scripts/build-datasmith-asset.sh
+      - name: Stamp asset URLs
+        run: node scripts/stamp-assets.js
+      - name: Assemble site
+        run: |
+          mkdir _site
+          tar --exclude='./.git' --exclude='./.github' --exclude='./_site' --exclude='./node_modules' \
+            --exclude='./datasmith-asset-src' --exclude='./netlify' --exclude='./netlify.toml' \
+            --exclude='./sql' --exclude='./scripts' --exclude='./ENV-NOTIFY-SETUP.txt' --exclude='./GITHUB-PAGES-SETUP.txt' \
+            --exclude='./README.md' --exclude='./package.json' --exclude='./package-lock.json' --exclude='./VERSION' \
+            --exclude='./unified-github' --exclude='./livfolio-src' --exclude='./OPERATING_RULES.md' --exclude='./DESIGN-SYSTEM-v3.md' -cf - . | tar -xf - -C _site
+          test -f _site/index.html && test -d _site/datasmith-asset/_next
+      - name: Make staging copy (test server swap + TEST banner + noindex + safety check)
+        env:
+          STAGING_SUPABASE_HOST: ${{ vars.STAGING_SUPABASE_HOST }}
+          STAGING_SUPABASE_KEY: ${{ vars.STAGING_SUPABASE_KEY }}
+        run: node scripts/build-staging.js _site _staging
+      - name: Publish to staging-site branch
+        run: |
+          cd _staging
+          git init -q -b staging-site
+          git config user.name "datasmith-staging-bot"; git config user.email "noreply@datasmith.co.kr"
+          git add -A; git commit -q -m "staging build ${{ github.sha }}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" staging-site
