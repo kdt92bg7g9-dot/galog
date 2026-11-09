@@ -194,3 +194,9 @@ psql로 실행할 때는 이 파일들을 쓰지 말고 000-master-all-in-one.sq
 - https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1039-cnc-kind-label.sql
 - 되돌리기: https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1039-cnc-kind-label-rollback.sql
 - 선행: 1036.
+
+## 1040 통합 백업 「빠짐없이」 보강 (권장 — 백업 누락 방지)
+- 계정에 연결된 모든 테이블을 실행 시점에 자동으로 찾아 통합 백업 JSON 의 `complete` 항목에 담음(Workout 동료·파티·보고서, Pet 산책 친구·파티, 계정 연결, 알림 설정 등 기존 백업에 없던 것 포함) + Storage 파일 목록. 이 SQL 이 없으면 기존 백업만 만들어지고 「전체 보강 백업」 안내가 남음.
+- https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1040-complete-backup.sql
+- 되돌리기: https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1040-complete-backup-rollback.sql
+- 선행: 없음 (함수 1개 추가, 데이터 변경 없음).

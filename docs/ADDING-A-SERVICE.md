@@ -24,6 +24,17 @@
 - `livera_services` 에 행을 넣으면 `tier_slots()` 가 자동으로 Plus=÷3·Premium=÷2·Elite=수−1·Master=전체 로 다시 계산합니다(Business 는 제외).
 - 새 서비스 추가 때마다: ① 계산 결과(예: 5개 → Plus 2·Premium 3·Elite 4·Master 5)를 보고서에 적고 ② 기존 회원 권한은 변하지 않음을 확인하고 ③ 프런트 하드코딩(membership-ui.js 기본값, 약관·소개 문구의 개수)이 없는지 점검합니다.
 
+
+## 3-2. 통합 백업 누락 점검 (대표님 지시 · 새 서비스/새 테이블을 만들 때마다 반드시)
+
+> 「내 계정 > 통합 JSON 백업에 하나도 빠짐없이 들어가야 한다. 하위 항목 데이터 하나라도 누락되면 안 된다.」
+
+- 새 테이블에는 **사용자 id 컬럼**(`user_id`·`owner_id`·`author_id` 등)을 넣는다 → `ds_export_complete()`(SQL 1040)가 자동으로 담는다.
+- 사용자 컬럼이 없는 테이블(관계로만 연결)은 1040 의 `SPECIAL`, 사용자 개인 기록이 아닌 운영 설정은 `ex_names`(제외 사유) 에 등록한다.
+- `node scripts/check-backup-coverage.js` 가 모든 테이블이 위 셋 중 하나에 들어가는지 검사한다(커밋 전 실행, 실패하면 수정).
+- Storage 파일은 JSON 에 담지 못하므로 「파일 목록」으로 담긴다. 새 버킷이 생기면 보고에 적는다.
+- 서비스 전용 `*_export` RPC 는 복원(import)용으로 따로 유지하고, 백업 화면(account.html)에서 함께 호출한다.
+
 ## 4. 화면
 - 홈: `datasmith-os.js` — `APPS`, `APPICO`(아이콘), 필터 목록, `SVC_KO`, `TIER_KO`
 - 멤버십: `membership-ui.js`(`LABEL`·`CAT`·`PLANS`), `account.html`(`SVC_LABEL`), `login.html`(가입 단계 `NEEDSVC`)

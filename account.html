@@ -279,6 +279,8 @@ $('btn-del').onclick=async function(){
       try{var rb=await sb.rpc('biz_export');if(!rb.error&&rb.data){r.data.business=rb.data}else{r.data.meta=r.data.meta||{};(r.data.meta.warnings=r.data.meta.warnings||[]).push({table:'DATASMITH Business',note:'백업에서 제외(저장소 미준비)'})}}catch(eB){}
       try{var rw=await sb.rpc('wk_export');if(!rw.error&&rw.data){r.data.workout=rw.data;var ex={};for(var tn of ['wk_flows','wk_laps','wk_session_metrics','wk_profile','wk_body_logs','wk_meals']){try{var rq=await sb.from(tn).select('*');if(!rq.error)ex[tn]=rq.data}catch(eT){}}if(Object.keys(ex).length)r.data.workout_ext=ex}}catch(eW){}
       try{var rc=await sb.rpc('cnc_export');if(!rc.error&&rc.data)r.data.cnc=rc.data}catch(eC){}
+      /* 빠짐없이 보강(1040): 계정에 연결된 모든 테이블을 자동으로 찾아 담음 + 파일 목록. 아직 SQL 미실행이면 안내만 남기고 기존 백업은 그대로 */
+      try{var rx=await sb.rpc('ds_export_complete');if(!rx.error&&rx.data){r.data.complete=rx.data}else{r.data.meta=r.data.meta||{};(r.data.meta.warnings=r.data.meta.warnings||[]).push({table:'전체 보강 백업',note:'아직 준비되지 않아 기본 백업만 담김'})}}catch(eX){}
       var blob=new Blob([JSON.stringify(r.data,null,2)],{type:'application/json'});
       var a=document.createElement('a');a.href=URL.createObjectURL(blob);
       var d=new Date(),p2=function(n){return (n<10?'0':'')+n};
