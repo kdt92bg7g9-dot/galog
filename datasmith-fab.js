@@ -36,6 +36,7 @@
     '#ds-fab .fm{position:absolute;right:0;bottom:calc(100% + 8px);display:flex;flex-direction:column;align-items:flex-end;gap:8px;visibility:hidden;opacity:0;transform:scale(.95);transform-origin:bottom right;transition:all .15s}' +
     '#ds-fab.open .fm{visibility:visible;opacity:1;transform:none}' +
     '#ds-fab .fm button{white-space:nowrap;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--hair2,var(--u-hair2,rgba(128,128,128,.35)));background:var(--surf,var(--u-surf,#fff));color:var(--ink,var(--u-ink,#1A1A1D));font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.2)}';
+  if (SVC === 'cnc') css += '#ds-fab{top:auto;bottom:84px;transform:none}#ds-fab .fm{bottom:calc(100% + 8px)}';   /* C&C 는 목록 오른쪽에 단추가 있어 아래쪽에 둠 */
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   var box = document.createElement('div'); box.id = 'ds-fab';

@@ -6,7 +6,7 @@
   var C = window.CNC_CORE, D = window.CNC_DATA; if (!C || !D) return;
   var S = C.S, esc = C.esc, T = 'cnc_contacts';
   var A = { rows: [], loaded: false, loading: false, missing: false, q: '', selecting: false, sel: {}, limit: 150, reveal: {}, imp: null, undo: null };
-  var RELS = [['family', '가족'], ['relative', '친척'], ['friend', '친구'], ['work', '직장'], ['acquaint', '지인'], ['etc', '기타']];
+  var RELS = [['family', '가족'], ['relative', '친척'], ['friend', '친구'], ['school', '학교'], ['work', '직장'], ['acquaint', '지인'], ['etc', '기타']];
   var RN = /(^|[^0-9])[0-9]{6}[ -]?[1-8][0-9]{6}([^0-9]|$)/;
   var $ = function (id) { return document.getElementById(id); };
 

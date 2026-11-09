@@ -200,3 +200,9 @@ psql로 실행할 때는 이 파일들을 쓰지 말고 000-master-all-in-one.sq
 - https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1040-complete-backup.sql
 - 되돌리기: https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1040-complete-backup-rollback.sql
 - 선행: 없음 (함수 1개 추가, 데이터 변경 없음).
+
+## 1041 C&C 관계에 「학교」 추가 (선택)
+- 관계 목록에 「학교」(동창·선후배·선생님) 추가. 이 SQL 을 실행하기 전에는 「학교」를 골라도 「친구」로 저장되고 화면에서 안내합니다(데이터는 안전).
+- https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1041-cnc-relation-school.sql
+- 되돌리기: https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1041-cnc-relation-school-rollback.sql
+- 선행: 1036 (주소록은 1038).

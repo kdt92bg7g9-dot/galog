@@ -185,3 +185,12 @@ label.btn{display:flex;align-items:center;justify-content:center;text-align:cent
 .tp{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--hair);font-size:14px}.tp:last-child{border-bottom:0}
 .tp .rk{width:22px;height:22px;border-radius:50%;background:var(--gold);color:var(--goldink);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex:none}
 .tp b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* 목록 줄 구분: 받음/보냄 = 채운 알약, 금액 = 기호(+/−)가 붙은 굵은 글씨, 보답 = 아이콘이 있는 네모 버튼 */
+.dc{border:0;color:var(--goldink);background:var(--gold)}
+.dc.d-out{background:color-mix(in srgb,var(--ink) 14%,transparent);color:var(--ink)}
+.fr .a{color:var(--ink);font-size:15.5px}.fr.d-in .a{color:var(--ok)}.fr.d-out .a{color:var(--ink)}
+.rb{display:inline-flex;align-items:center;gap:5px;border-radius:9px;border:1.5px dashed var(--hair2);color:var(--mid);height:34px;padding:0 10px;font-size:12.5px}
+.rb:active{background:var(--hair)}
+@media(hover:hover){.rb:hover{border-style:solid;color:var(--ink)}}
+.dc.d-in{background:var(--gold);color:var(--goldink);border-color:transparent}

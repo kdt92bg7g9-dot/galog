@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var KINDS = [['wedding', '결혼'], ['funeral', '장례'], ['baby', '돌·출산'], ['birthday', '생신·환갑'], ['housewarm', '집들이·개업'], ['etc', '기타']];
-  var RELS = [['family', '가족'], ['relative', '친척'], ['friend', '친구'], ['work', '직장'], ['acquaint', '지인'], ['etc', '기타']];
+  var RELS = [['family', '가족'], ['relative', '친척'], ['friend', '친구'], ['school', '학교'], ['work', '직장'], ['acquaint', '지인'], ['etc', '기타']];
   var GIFTS = [['cash', '현금'], ['gift', '선물'], ['wreath', '화환·조화'], ['etc', '기타']];
   var DIRS = [['out', '보낸 마음'], ['in', '받은 마음']];
   function nameOf(list, k) { for (var i = 0; i < list.length; i++) if (list[i][0] === k) return list[i][1]; return k; }
@@ -24,10 +24,11 @@
   }
   function pRel(v) {
     var s = norm(v); if (!s) return 'etc';
-    if (['family', 'relative', 'friend', 'work', 'acquaint', 'etc'].indexOf(s) >= 0) return s;
+    if (['family', 'relative', 'friend', 'school', 'work', 'acquaint', 'etc'].indexOf(s) >= 0) return s;
     if (has(s, ['가족', '부모', '형제', '자매', '남매', '아버지', '어머니', '아빠', '엄마', '누나', '언니', '오빠', '형', '동생', '자녀', '배우자'])) return 'family';
     if (has(s, ['친척', '삼촌', '이모', '고모', '사촌', '외삼촌', '조카', '숙부', '숙모', '조부', '조모', '할아버지', '할머니', '큰아버지', '작은아버지', '처가', '시댁', '시가'])) return 'relative';
-    if (has(s, ['친구', '동창', '절친', '벗', '동기', '선후배', '후배', '선배'])) return 'friend';
+    if (has(s, ['학교', '동문', '동창', '선생', '교수', '스승', '제자', '학우', '급우', '반친구', '교우'])) return 'school';
+    if (has(s, ['친구', '절친', '벗', '동기', '선후배', '후배', '선배'])) return 'friend';
     if (has(s, ['직장', '회사', '동료', '상사', '팀장', '부장', '거래처', '업무', '사업', '거래', '팀원', '대표'])) return 'work';
     if (has(s, ['지인', '이웃', '아는', '모임', '동호회', '교회', '성당', '학부모', '커뮤니티'])) return 'acquaint';
     return 'etc';
@@ -172,12 +173,12 @@
     '아래 "원본 자료"는 내가 정리해 둔 경조사(결혼·장례·돌 등) 주고받은 기록입니다.',
     '이 자료를 아래 JSON 형식 하나로만 변환해 주세요. 설명·인사말 없이 JSON만 출력합니다.',
     '',
-    '{"entries":[{"date":"YYYY-MM-DD","direction":"out 또는 in","kind":"wedding|funeral|baby|birthday|housewarm|etc","person":"이름","relation":"family|relative|friend|work|acquaint|etc","amount":숫자(원 단위),"gift":"cash|gift|wreath|etc","attended":true 또는 false,"memo":"짧은 메모"}]}',
+    '{"entries":[{"date":"YYYY-MM-DD","direction":"out 또는 in","kind":"wedding|funeral|baby|birthday|housewarm|etc","person":"이름","relation":"family|relative|friend|school|work|acquaint|etc","amount":숫자(원 단위),"gift":"cash|gift|wreath|etc","attended":true 또는 false,"memo":"짧은 메모"}]}',
     '',
     '규칙',
     '- direction: 내가 낸(보낸) 것은 "out", 내가 받은 것은 "in". 불분명하면 "out".',
     '- kind: 결혼·축의=wedding, 장례·조의=funeral, 돌·백일·출산=baby, 생신·환갑·칠순=birthday, 집들이·개업=housewarm, 그 외=etc.',
-    '- relation: 가족=family, 친척=relative, 친구=friend, 직장·거래처=work, 지인=acquaint, 그 외=etc.',
+    '- relation: 가족=family, 친척=relative, 친구=friend, 학교·동창·선생님=school, 직장·거래처=work, 지인=acquaint, 그 외=etc.',
     '- amount: 원 단위 숫자만 (예: 10만원 → 100000). 모르면 0.',
     '- date: 연도가 없으면 자료의 문맥으로 추정하고, 끝내 모르면 해당 행은 빼고 마지막에 "빠진 행:" 으로 따로 알려 주세요.',
     '- 전화번호·계좌번호·주소 등 연락처 정보는 절대 포함하지 않습니다(이름·관계·금액·날짜만).',
@@ -189,12 +190,12 @@
 
   /* ---------- 경조사비 참고 (일반적으로 많이 쓰이는 범위, 단위: 만원) ---------- */
   var GUIDE = {
-    wedding:   { family: [30, 100], relative: [10, 30], friend: [5, 10], work: [5, 10], acquaint: [5, 5], etc: [5, 5] },
-    funeral:   { family: [10, 30], relative: [10, 20], friend: [5, 10], work: [5, 10], acquaint: [5, 5], etc: [5, 5] },
-    baby:      { family: [10, 30], relative: [5, 10], friend: [3, 5], work: [3, 5], acquaint: [3, 3], etc: [3, 3] },
-    birthday:  { family: [10, 30], relative: [5, 10], friend: [5, 5], work: [5, 5], acquaint: [3, 5], etc: [3, 5] },
-    housewarm: { family: [5, 10], relative: [5, 10], friend: [3, 5], work: [3, 5], acquaint: [3, 5], etc: [3, 5] },
-    etc:       { family: [5, 10], relative: [5, 10], friend: [3, 5], work: [3, 5], acquaint: [3, 5], etc: [3, 5] }
+    wedding:   { family: [30, 100], relative: [10, 30], friend: [5, 10], school: [5, 10], work: [5, 10], acquaint: [5, 5], etc: [5, 5] },
+    funeral:   { family: [10, 30], relative: [10, 20], friend: [5, 10], school: [5, 10], work: [5, 10], acquaint: [5, 5], etc: [5, 5] },
+    baby:      { family: [10, 30], relative: [5, 10], friend: [3, 5], school: [3, 5], work: [3, 5], acquaint: [3, 3], etc: [3, 3] },
+    birthday:  { family: [10, 30], relative: [5, 10], friend: [5, 5], school: [5, 5], work: [5, 5], acquaint: [3, 5], etc: [3, 5] },
+    housewarm: { family: [5, 10], relative: [5, 10], friend: [3, 5], school: [3, 5], work: [3, 5], acquaint: [3, 5], etc: [3, 5] },
+    etc:       { family: [5, 10], relative: [5, 10], friend: [3, 5], school: [3, 5], work: [3, 5], acquaint: [3, 5], etc: [3, 5] }
   };
   function roundWon(n) { if (n <= 0) return 0; var step = n >= 50000 ? 50000 : 10000; return Math.max(10000, Math.round(n / step) * step); }
   function median(a) { var s = a.slice().sort(function (x, y) { return x - y; }), m = s.length >> 1; return s.length % 2 ? s[m] : Math.round((s[m - 1] + s[m]) / 2); }
