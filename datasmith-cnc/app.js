@@ -7,7 +7,7 @@
   var SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
   var MAIL = '<a href="mailto:admin@datasmith.co.kr">관리팀</a>';
   var D = window.CNC_DATA, KO = D.KO, TABLE = 'cnc_entries', PAGE = 150;
-  var S = { sb: null, uid: null, rows: [], tab: 'book', year: 'all', kind: 'all', dir: 'all', q: '', selecting: false, sel: {}, limit: PAGE, missing: false, imp: null, pq: '', prep: { kind: 'wedding', relation: 'friend', person: '', attended: true }, undo: null };
+  var S = { gopen: {}, sb: null, uid: null, rows: [], tab: 'book', year: 'all', kind: 'all', dir: 'all', q: '', selecting: false, sel: {}, limit: PAGE, missing: false, imp: null, pq: '', prep: { kind: 'wedding', relation: 'friend', person: '', attended: true }, undo: null };
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function won(n) { n = +n || 0; if (n >= 10000 && n % 10000 === 0) return (n / 10000).toLocaleString('ko-KR') + '만원'; return n.toLocaleString('ko-KR') + '원'; }
@@ -122,16 +122,39 @@
     var kp = $('kp'); if (kp) kp.innerHTML = kpiHtml(S.rows.filter(function (r) { return (S.year === 'all' || r.event_date.slice(0, 4) === String(S.year)) && (S.kind === 'all' || r.kind === S.kind); }));
     if (!S.rows.length) { el.innerHTML = '<div class="card empty"><b>아직 기록이 없어요</b><p class="sub" style="margin:6px 0 14px">지금까지 다녀온 경조사를 한 번에 옮기거나, 하나씩 적어 보세요.</p><div class="row" style="justify-content:center"><button class="btn pri" data-act="tab" data-v="imp">한 번에 가져오기</button><button class="btn" data-act="add">직접 입력</button></div></div>'; bulk(); return; }
     if (!list.length) { el.innerHTML = '<div class="card empty">조건에 맞는 기록이 없어요.</div>'; bulk(); return; }
-    var shown = list.slice(0, S.limit), h = '<div class="spine"><div class="sp-h"><span>보낸 마음</span><i aria-hidden="true">/</i><span>받은 마음</span></div>', cur = '';
+    /* 같은 날·같은 경조사·같은 방향이 5건 이상이면(예: 내 결혼식 축의금) 하나의 묶음으로 접어서 보여 줍니다 */
+    var GMIN = 5, cnt = {}; list.forEach(function (r) { var k = r.event_date + '|' + r.kind + '|' + r.direction; cnt[k] = (cnt[k] || 0) + 1; });
+    var units = [], seenG = {};
+    list.forEach(function (r) {
+      var k = r.event_date + '|' + r.kind + '|' + r.direction;
+      if (cnt[k] >= GMIN) { if (seenG[k]) return; seenG[k] = 1; units.push({ g: k, rows: list.filter(function (x) { return x.event_date + '|' + x.kind + '|' + x.direction === k; }) }); }
+      else units.push({ r: r });
+    });
+    var shownU = [], used = 0; for (var ui = 0; ui < units.length && used < S.limit; ui++) { shownU.push(units[ui]); used += units[ui].g ? units[ui].rows.length : 1; }
+    var h = '<div class="spine"><div class="sp-h"><span>보낸 마음</span><i aria-hidden="true">/</i><span>받은 마음</span></div>', cur = '';
     var sums = {}; list.forEach(function (r) { var k = r.event_date.slice(0, 7); sums[k] = sums[k] || { o: 0, i: 0 }; sums[k][r.direction === 'out' ? 'o' : 'i'] += r.amount; });
-    shown.forEach(function (r) {
-      var k = r.event_date.slice(0, 7);
+    shownU.forEach(function (u) {
+      var r = u.r || u.rows[0], k = r.event_date.slice(0, 7);
       if (k !== cur) { cur = k; h += '<div class="sp-m"><span>' + ymL(r.event_date) + '</span><em>' + (sums[k].o ? '보냄 ' + won(sums[k].o) : '') + (sums[k].o && sums[k].i ? ' · ' : '') + (sums[k].i ? '받음 ' + won(sums[k].i) : '') + '</em></div>'; }
-      h += '<div class="sp-r"><div class="c l">' + (r.direction === 'out' ? card(r) : '') + '</div><div class="s"><b></b></div><div class="c r">' + (r.direction === 'in' ? card(r) : '') + '</div></div>';
+      if (u.g) h += groupHtml(u); else h += '<div class="sp-r"><div class="c l">' + (r.direction === 'out' ? card(r) : '') + '</div><div class="s"><b></b></div><div class="c r">' + (r.direction === 'in' ? card(r) : '') + '</div></div>';
     });
     h += '</div>';
-    if (list.length > shown.length) h += '<button class="btn" data-act="more" style="width:100%;margin-top:10px">더 보기 (' + (list.length - shown.length) + '건 남음)</button>';
+    if (used < list.length) h += '<button class="btn" data-act="more" style="width:100%;margin-top:10px">더 보기 (' + (list.length - used) + '건 남음)</button>';
     el.innerHTML = h; bulk();
+  }
+  function groupHtml(u) {
+    var rows = u.rows.slice().sort(function (x, y) { return y.amount - x.amount || (x.person < y.person ? -1 : 1); }), r0 = rows[0], k = u.g, sum = rows.reduce(function (t, x) { return t + x.amount; }, 0);
+    var open = !!S.gopen[k] || !!S.q.trim() || S.selecting, selN = rows.filter(function (x) { return S.sel[x.id]; }).length, att = rows.filter(function (x) { return !x.attended; }).length;
+    var names = rows.slice(0, 4).map(function (x) { return esc(x.person); }).join(' · ') + (rows.length > 4 ? ' 외 ' + (rows.length - 4) + '명' : '');
+    return '<section class="sp-g g' + r0.direction + (open ? ' open' : '') + '" aria-label="' + esc(md(r0.event_date) + ' ' + KO.kind(r0.kind)) + '">'
+      + '<button type="button" class="gh" data-act="gtoggle" data-k="' + esc(k) + '" aria-expanded="' + open + '"><span class="gd">' + md(r0.event_date) + '</span><span class="gt"><b>' + esc(KO.kind(r0.kind)) + ' · ' + esc(KO.dir(r0.direction)) + ' ' + rows.length + '명</b>' + (open ? '' : '<em>' + names + '</em>') + '</span><span class="ga num">' + won(sum) + '</span><span class="gc" aria-hidden="true">' + (open ? '▴' : '▾') + '</span></button>'
+      + (open ? '<div class="gs">' + (S.selecting ? '<button type="button" class="btn sm" data-act="gsel" data-k="' + esc(k) + '">' + (selN === rows.length ? '이 묶음 선택 해제' : '이 묶음 전체 선택') + '</button>' : '') + '<span class="muted">평균 ' + won(Math.round(sum / rows.length)) + (att ? ' · 불참 ' + att + '명' : '') + '</span></div><div class="gl">' + rows.map(gRow).join('') + '</div>' : '')
+      + '</section>';
+  }
+  function gRow(r) {
+    var on = !!S.sel[r.id];
+    return '<button type="button" class="gr' + (on ? ' on' : '') + '" data-act="ent" data-id="' + r.id + '"' + (S.selecting ? ' role="checkbox" aria-checked="' + on + '"' : '') + '>' + (S.selecting ? '<span class="ck2" aria-hidden="true">' + (on ? '✓' : '') + '</span>' : '')
+      + '<b>' + esc(r.person) + '</b><span class="m">' + esc(KO.rel(r.relation)) + (r.attended ? '' : ' · 불참') + (r.gift !== 'cash' ? ' · ' + esc(KO.gift(r.gift)) : '') + '</span><span class="a num">' + (r.amount ? won(r.amount) : '—') + '</span></button>';
   }
   function selIds() { return Object.keys(S.sel).filter(function (k) { return S.sel[k]; }); }
   function bulk() {
@@ -365,6 +388,8 @@
     selall: function () { filtered().forEach(function (r) { S.sel[r.id] = true; }); drawList(); },
     selnone: function () { S.sel = {}; drawList(); },
     more: function () { S.limit += PAGE; drawList(); },
+    gtoggle: function (b) { var k = b.getAttribute('data-k'); S.gopen[k] = !S.gopen[k]; drawList(); },
+    gsel: function (b) { var k = b.getAttribute('data-k'), rs = S.rows.filter(function (r) { return r.event_date + '|' + r.kind + '|' + r.direction === k; }), all = rs.every(function (r) { return S.sel[r.id]; }); rs.forEach(function (r) { S.sel[r.id] = !all; }); drawList(); },
     ent: function (b) { var r = byId(b.getAttribute('data-id')); if (!r) return; if (S.selecting) { S.sel[r.id] = !S.sel[r.id]; drawList(); return; } openEntry(r); },
     bedit: bulkEdit, bdel: bulkDelete, undo: undoDelete,
     person: function (b) { openPerson(b.getAttribute('data-k')); },
