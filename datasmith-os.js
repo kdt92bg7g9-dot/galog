@@ -451,7 +451,15 @@
   function init(session) {
     if (booted) return;                   // 초기화 중복 실행 방지
     booted = true;
-    if (!session) { location.replace('/welcome.html'); return; }   /* 로그인 전 첫 화면 = 서비스 소개(메인) */
+    if (!session) {
+      /* 저장된 로그인 정보가 있는데 세션이 일시적으로 비어 보이면(로그인 직후 등) 소개 화면이 아니라 로그인 화면에서 재확인 — 단, 반복되면 소개로 */
+      var stored = false, bounce = 0;
+      try { for (var i = 0; i < localStorage.length; i++) { if (/^sb-.*-auth-token$/.test(localStorage.key(i))) { stored = true; break; } } bounce = +sessionStorage.getItem('ds_home_bounce') || 0; } catch (e) {}
+      if (stored && bounce < 2) { try { sessionStorage.setItem('ds_home_bounce', String(bounce + 1)); } catch (e) {} location.replace('/login.html?next=' + encodeURIComponent('/')); return; }
+      try { sessionStorage.removeItem('ds_home_bounce'); } catch (e) {}
+      location.replace('/welcome.html'); return;   /* 로그인 전 첫 화면 = 서비스 소개(메인) */
+    }
+    try { sessionStorage.removeItem('ds_home_bounce'); } catch (e) {}
     email = session.user.email || '';
     window.DS_user = { created_at: session.user.created_at || '' };
     $('os-greet').textContent = '안녕하세요';

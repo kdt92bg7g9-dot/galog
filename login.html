@@ -443,9 +443,15 @@ buildSso();
         /* 로그인 탭에서 시작한 구글 로그인은 이전 가입 시도가 남긴 임시 선택값(livera.pending)을 무시하고 지웁니다 */
         try{localStorage.removeItem('livera.pending')}catch(e){}
         if(onlyOauth){
-          var mm=await sb.rpc('my_membership');
-          var ia=await sb.rpc('livera_is_admin');
-          if(!(mm&&mm.data&&mm.data.tier)&&!(ia&&ia.data===true)){
+          var mm=null,ia=null;
+          for(var tr=0;tr<3;tr++){   /* 로그인 직후 일시적 빈 응답 대비 재시도 */
+            mm=await sb.rpc('my_membership');ia=await sb.rpc('livera_is_admin');
+            if((mm&&mm.data&&mm.data.tier)||(ia&&ia.data===true))break;
+            if(mm&&mm.error||ia&&ia.error){await new Promise(function(r){setTimeout(r,500)});continue}
+            if(tr<2)await new Promise(function(r){setTimeout(r,400)});
+          }
+          var lookupFailed=!!((mm&&mm.error)||(ia&&ia.error));   /* 조회 자체가 실패한 경우엔 로그아웃시키지 않음 */
+          if(!lookupFailed&&!(mm&&mm.data&&mm.data.tier)&&!(ia&&ia.data===true)){
             try{sessionStorage.removeItem('livera.welcome')}catch(e){}
             await sb.auth.signOut();setMode('up');
             say('가입하지 않았거나 가입이 완료되지 않은 계정입니다. 아래에서 회원가입을 진행해 주세요.',false);return;

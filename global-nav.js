@@ -263,8 +263,8 @@ function __dsMountSvc() {
       if (prev && prev.parentNode) prev.parentNode.removeChild(prev);
       var t = document.createElement('div');
       t.id = 'livera-toast';
-      t.setAttribute('style', 'position:fixed;top:calc(var(--livera-banner-h,0px) + var(--livera-cbar-h,44px) + env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%) translateY(-8px);z-index:1000;max-width:min(440px,calc(100vw - 24px));background:rgba(10,10,11,.96);color:#F4F3EF;border:1px solid rgba(244,243,239,.28);padding:12px 18px;font-family:' + FONT + ';font-size:12.5px;line-height:1.75;box-shadow:0 10px 30px rgba(0,0,0,.45);opacity:0;transition:opacity .3s ease,transform .3s ease;pointer-events:none;text-align:center;white-space:normal;word-break:keep-all');
-      t.innerHTML = html;
+      t.setAttribute('style', 'position:fixed;top:calc(var(--livera-banner-h,0px) + var(--livera-cbar-h,44px) + env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%) translateY(-8px);z-index:1000;width:max-content;max-width:min(400px,calc(100vw - 32px));background:rgba(22,22,24,.97);color:#F4F3EF;border:1px solid rgba(244,243,239,.16);border-radius:14px;padding:12px 18px 12px 14px;font-family:' + FONT + ';font-size:13.5px;line-height:1.55;box-shadow:0 12px 32px rgba(0,0,0,.32);opacity:0;transition:opacity .3s ease,transform .3s ease;pointer-events:none;display:flex;align-items:center;gap:12px;text-align:left;white-space:normal;word-break:keep-all');
+      t.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7FD1B9" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5-6"/></svg><div>' + html + '</div>';
       document.body.appendChild(t);
       requestAnimationFrame(function () { t.style.opacity = '1'; t.style.transform = 'translateX(-50%) translateY(0)'; });
       setTimeout(function () { t.style.opacity = '0'; t.style.transform = 'translateX(-50%) translateY(-8px)'; }, ms - 400);
@@ -275,14 +275,16 @@ function __dsMountSvc() {
     var flag = null;
     try { flag = sessionStorage.getItem('livera.welcome'); sessionStorage.removeItem('livera.welcome'); } catch (e) {}
     if (flag !== '1' || !sb) return;
-    function basic() { showToast('<b style="font-weight:600">DATASMITH</b> · 로그인되었습니다.', 5000); }
+    function basic() { showToast('<b style="font-weight:600">로그인되었습니다</b>', 4000); }
     try {
       // v2.7.0: 개수는 my_service_access(실제 접근 권한) 기준 — 만료·회수된 권한은 allowed=false 라서 제외됩니다.
       Promise.all([sb.rpc('my_membership'), sb.rpc('my_service_access'), sb.rpc('my_entitlements')]).then(function (rs) {
         var m = (rs[0] && rs[0].data) || null;
         var acc = Array.isArray(rs[1] && rs[1].data) ? rs[1].data : [];
         var es = Array.isArray(rs[2] && rs[2].data) ? rs[2].data : [];
-        if (!m || !m.tier) { showToast('<b style="font-weight:600">DATASMITH</b> · 로그인되었습니다. 이용 중인 멤버십이 없습니다.', 5000); return; }
+        /* 조회 실패·지연(로그인 직후 일시적 빈 응답)은 「멤버십 없음」으로 단정하지 않고 기본 알림만 표시 */
+        if ((rs[0] && rs[0].error) || (rs[1] && rs[1].error)) { basic(); return; }
+        if (!m || !m.tier) { showToast('<b style="font-weight:600">로그인되었습니다</b><br><span style="color:rgba(244,243,239,.62);font-size:12px">현재 이용 중인 멤버십이 없어요</span>', 4500); return; }
         var col = TIER_COL[m.tier] || '#F4F3EF';
         // v2.34.35: 한 줄 + 보조 한 줄로 간결하게. 서비스 이름 나열·'기존 이용자' 같은 부연은 생략합니다.
         var stTxt = m.status === 'revoked' ? ' · 권한 회수됨' : m.status === 'canceled' ? ' · 해지됨' : '';
