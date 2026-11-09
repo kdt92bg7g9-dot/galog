@@ -162,3 +162,26 @@ textarea.in{padding:10px 14px;height:auto;line-height:1.6;resize:vertical}
 label.btn{display:flex;align-items:center;justify-content:center;text-align:center}
 
 .nab{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;border:1px solid var(--hair2);font-size:10.5px;font-weight:700;color:var(--mid);vertical-align:1px;line-height:1.5}
+
+/* 목록 월 요약 */
+.fl-h>div{display:flex;flex-direction:column;gap:2px}.fl-s{font-size:11.5px;color:var(--mid)}
+/* 분석 */
+.wrapseg{display:flex;flex-wrap:wrap;margin-top:8px}.wrapseg button{flex:1 0 auto}
+.dhd{font-size:14px;margin:14px 0 10px}.card>.dhd:first-child{margin-top:0}
+.pbar.big{height:12px;border-radius:6px;display:flex;overflow:hidden;background:var(--hair)}.pbar.big i{display:block;height:100%}
+.pbar.big i.o{background:color-mix(in srgb,var(--ink) 45%,transparent)}.pbar.big i.n{background:var(--gold)}
+.dleg{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:11.5px;color:var(--mid)}.dleg span{display:inline-flex;align-items:center;gap:5px}
+.dt{display:inline-block;width:8px;height:8px;border-radius:50%}.dt.o{background:color-mix(in srgb,var(--ink) 45%,transparent)}.dt.n{background:var(--gold)}
+.mbars{display:flex;align-items:flex-end;gap:6px;height:150px;overflow-x:auto;padding-bottom:2px}
+.mb{flex:1 0 22px;display:flex;flex-direction:column;align-items:center;height:100%}
+.mb .bars{flex:1;display:flex;align-items:flex-end;gap:2px;width:100%;justify-content:center}
+.mb .bars i{display:block;width:45%;max-width:14px;min-height:2px;border-radius:3px 3px 0 0}
+.mb .bars i.o{background:color-mix(in srgb,var(--ink) 45%,transparent)}.mb .bars i.n{background:var(--gold)}
+.mb .ml{font-size:10px;color:var(--mid);margin-top:4px;white-space:nowrap}
+.hb{display:grid;grid-template-columns:64px 1fr auto;gap:8px;align-items:center;margin:7px 0;font-size:12.5px}
+.hb .hl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hb .hv{font-weight:700;font-size:12px}
+.hb .ht{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--hair)}.hb .ht i{display:block;height:100%}
+.hb .ht i.o{background:color-mix(in srgb,var(--ink) 45%,transparent)}.hb .ht i.n{background:var(--gold)}
+.tp{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--hair);font-size:14px}.tp:last-child{border-bottom:0}
+.tp .rk{width:22px;height:22px;border-radius:50%;background:var(--gold);color:var(--goldink);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex:none}
+.tp b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

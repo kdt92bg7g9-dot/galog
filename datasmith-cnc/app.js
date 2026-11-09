@@ -7,7 +7,7 @@
   var SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
   var MAIL = '<a href="mailto:admin@datasmith.co.kr">관리팀</a>';
   var D = window.CNC_DATA, KO = D.KO, TABLE = 'cnc_entries', PAGE = 150;
-  var S = { view: (function () { try { return localStorage.getItem('cnc.view') === 'spine' ? 'spine' : 'list'; } catch (e) { return 'list'; } })(), sort: 'date_desc', gopen: {}, sb: null, uid: null, rows: [], tab: 'book', year: 'all', kind: 'all', dir: 'all', q: '', selecting: false, sel: {}, limit: PAGE, missing: false, imp: null, pq: '', prep: { kind: 'wedding', relation: 'friend', person: '', attended: true }, undo: null };
+  var S = { dy: 'all', view: (function () { try { return localStorage.getItem('cnc.view') === 'spine' ? 'spine' : 'list'; } catch (e) { return 'list'; } })(), sort: 'date_desc', gopen: {}, sb: null, uid: null, rows: [], tab: 'book', year: 'all', kind: 'all', dir: 'all', q: '', selecting: false, sel: {}, limit: PAGE, missing: false, imp: null, pq: '', prep: { kind: 'wedding', relation: 'friend', person: '', attended: true }, undo: null };
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function won(n) { n = +n || 0; if (n >= 10000 && n % 10000 === 0) return (n / 10000).toLocaleString('ko-KR') + '만원'; return n.toLocaleString('ko-KR') + '원'; }
@@ -80,7 +80,7 @@
   function people() { var m = {}; S.rows.forEach(function (r) { m[r.person] = (m[r.person] || 0) + 1; }); return Object.keys(m).sort(function (a, b) { return m[b] - m[a]; }); }
 
   /* ---------- 틀 ---------- */
-  var TABS = [['book', '장부'], ['people', '사람'], ['ab', '주소록'], ['prep', '기록하기'], ['imp', '가져오기'], ['set', '설정']];
+  var TABS = [['book', '장부'], ['people', '사람'], ['dash', '분석'], ['ab', '주소록'], ['prep', '기록하기'], ['imp', '가져오기'], ['set', '설정']];
   function head() {
     return '<div class="head"><div class="grow"><div class="tag">DATASMITH C&amp;C</div><h1>경조사 장부</h1><p class="sub">기쁨과 슬픔 사이, 주고받은 마음의 기록</p></div></div>'
       + '<div class="tabs" role="tablist">' + TABS.map(function (t) { return '<button role="tab" aria-selected="' + (S.tab === t[0]) + '" data-act="tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
@@ -89,7 +89,7 @@
   function notReady() { return '<div class="card"><h2>저장소를 준비하는 중입니다</h2><p class="sub">경조사 기록 저장소가 아직 준비되지 않았습니다. 준비가 끝나면 바로 이용할 수 있습니다. 문의: ' + MAIL + '</p></div>'; }
   function render() {
     if (S.missing) return draw(head() + notReady());
-    var b = S.tab === 'ab' ? (window.CNC_CORE.ext ? window.CNC_CORE.ext.view() : '') : S.tab === 'people' ? viewPeople() : S.tab === 'prep' ? viewPrep() : S.tab === 'imp' ? viewImp() : S.tab === 'set' ? viewSet() : viewBook();
+    var b = S.tab === 'ab' ? (window.CNC_CORE.ext ? window.CNC_CORE.ext.view() : '') : S.tab === 'people' ? viewPeople() : S.tab === 'dash' ? viewDash() : S.tab === 'prep' ? viewPrep() : S.tab === 'imp' ? viewImp() : S.tab === 'set' ? viewSet() : viewBook();
     draw(head() + b + foot());
     if (S.tab === 'book') drawList();
     if (S.tab === 'ab' && window.CNC_CORE.ext) window.CNC_CORE.ext.after();
@@ -143,10 +143,10 @@
     }
     if (S.view === 'list') {   /* 목록 보기(기본): 월별 카드 + 한 줄 기록, 같은 날은 날짜를 한 번만 */
       var sl = list.slice(0, S.limit), lh = '', lcur = '', pd = '', msum = {};
-      list.forEach(function (r) { var k = r.event_date.slice(0, 7); msum[k] = msum[k] || { o: 0, i: 0 }; msum[k][r.direction === 'out' ? 'o' : 'i'] += r.amount; });
+      list.forEach(function (r) { var k = r.event_date.slice(0, 7); msum[k] = msum[k] || { o: 0, i: 0, n: {}, a: 0, b: 0 }; msum[k][r.direction === 'out' ? 'o' : 'i'] += r.amount; msum[k].n[D.key(r.person)] = 1; if (r.attended) msum[k].a++; else msum[k].b++; });
       sl.forEach(function (r) {
         var k = r.event_date.slice(0, 7);
-        if (k !== lcur) { if (lcur) lh += '</div>'; lcur = k; pd = ''; lh += '<div class="card flist"><div class="fl-h"><b>' + ymL(r.event_date) + '</b><span class="muted">' + (msum[k].o ? '보냄 ' + won(msum[k].o) : '') + (msum[k].o && msum[k].i ? ' · ' : '') + (msum[k].i ? '받음 ' + won(msum[k].i) : '') + '</span></div>'; }
+        if (k !== lcur) { if (lcur) lh += '</div>'; lcur = k; pd = ''; lh += '<div class="card flist"><div class="fl-h"><div><b>' + ymL(r.event_date) + '</b><span class="fl-s">총 ' + Object.keys(msum[k].n).length + '명 · 참석 ' + msum[k].a + '명 · 불참 ' + msum[k].b + '명</span></div><span class="muted">' + (msum[k].o ? '보냄 ' + won(msum[k].o) : '') + (msum[k].o && msum[k].i ? ' · ' : '') + (msum[k].i ? '받음 ' + won(msum[k].i) : '') + '</span></div>'; }
         lh += flRow(r, r.event_date !== pd); pd = r.event_date;
       });
       el.innerHTML = lh + '</div>' + (list.length > sl.length ? '<button class="btn" data-act="more" style="width:100%;margin-top:10px">더 보기 (' + (list.length - sl.length) + '건 남음)</button>' : ''); bulk(); return;
@@ -349,6 +349,45 @@
     });
   }
 
+  /* ---------- 분석 (시각 대시보드) ---------- */
+  function viewDash() {
+    var yrs = {}; S.rows.forEach(function (r) { yrs[r.event_date.slice(0, 4)] = 1; }); var yl = Object.keys(yrs).sort().reverse();
+    if (S.dy !== 'all' && yl.indexOf(S.dy) < 0) S.dy = 'all';
+    var rows = S.dy === 'all' ? S.rows : S.rows.filter(function (r) { return r.event_date.slice(0, 4) === S.dy; });
+    var h = '<div class="card"><h2>분석</h2><p class="sub">기록을 한눈에 보는 그림입니다. 기간을 골라 보세요.</p><div class="seg2 wrapseg" role="group" aria-label="기간">'
+      + ['all'].concat(yl).map(function (y) { return '<button type="button" data-act="dyear" data-v="' + y + '" aria-pressed="' + (S.dy === y) + '">' + (y === 'all' ? '전체' : y + '년') + '</button>'; }).join('') + '</div></div>';
+    if (!rows.length) return h + '<div class="card empty">이 기간에는 기록이 없어요. 장부에 기록을 추가하면 그림이 채워집니다.</div>';
+    var o = 0, i = 0, no = 0, ni = 0, att = 0, ab = 0, ppl = {};
+    rows.forEach(function (r) { if (r.direction === 'out') { o += r.amount; no++; } else { i += r.amount; ni++; } if (r.attended) att++; else ab++; ppl[D.key(r.person)] = 1; });
+    var ap = Math.round(att / rows.length * 100);
+    h += '<div class="card"><div class="kpis"><div class="kpi"><div class="l">보낸 마음</div><div class="v num">' + won(o) + '</div><div class="s">' + no + '건</div></div><div class="kpi hi"><div class="l">받은 마음</div><div class="v num">' + won(i) + '</div><div class="s">' + ni + '건</div></div><div class="kpi"><div class="l">함께한 사람</div><div class="v num">' + Object.keys(ppl).length + '명</div><div class="s">참석 ' + att + ' · 불참 ' + ab + '</div></div></div>'
+      + '<h3 class="dhd">참석률</h3><div class="pbar big" aria-hidden="true"><i class="n" style="width:' + ap + '%"></i><i class="o" style="width:' + (100 - ap) + '%"></i></div><div class="dleg"><span><i class="dt n"></i>직접 참석 ' + att + '건 (' + ap + '%)</span><span><i class="dt o"></i>마음만 전함 ' + ab + '건</span></div></div>';
+    var mm = {}; rows.forEach(function (r) { var k = r.event_date.slice(0, 7); mm[k] = mm[k] || { o: 0, i: 0 }; mm[k][r.direction === 'out' ? 'o' : 'i'] += r.amount; });
+    var ks = Object.keys(mm).sort(); var many = ks.length > 12; if (many) ks = ks.slice(-12);
+    var mx = Math.max.apply(null, ks.map(function (k) { return Math.max(mm[k].o, mm[k].i); }).concat([1]));
+    h += '<div class="card"><h3 class="dhd">월별 주고받은 마음' + (many ? ' <span class="muted">(최근 12개월)</span>' : '') + '</h3><div class="mbars" role="img" aria-label="월별 보낸 마음과 받은 마음 막대 그래프">'
+      + ks.map(function (k) { return '<div class="mb"><div class="bars"><i class="o" style="height:' + Math.round(mm[k].o / mx * 100) + '%" title="보냄 ' + wonL(mm[k].o) + '"></i><i class="n" style="height:' + Math.round(mm[k].i / mx * 100) + '%" title="받음 ' + wonL(mm[k].i) + '"></i></div><span class="ml num">' + k.slice(2).replace('-', '.') + '</span></div>'; }).join('')
+      + '</div><div class="dleg"><span><i class="dt o"></i>보낸 마음</span><span><i class="dt n"></i>받은 마음</span></div></div>';
+    function hb(title, map, lab) {
+      var arr = Object.keys(map).map(function (k) { return [k, map[k]]; }).sort(function (a, b) { return b[1].o + b[1].i - a[1].o - a[1].i; }).slice(0, 8), m2 = Math.max.apply(null, arr.map(function (x) { return x[1].o + x[1].i; }).concat([1]));
+      return '<div class="card"><h3 class="dhd">' + title + '</h3>' + arr.map(function (x) { var t = x[1].o + x[1].i; return '<div class="hb"><span class="hl">' + esc(lab(x[0])) + '</span><div class="ht"><i class="o" style="width:' + Math.round(x[1].o / m2 * 100) + '%"></i><i class="n" style="width:' + Math.round(x[1].i / m2 * 100) + '%"></i></div><span class="hv num">' + won(t) + '</span></div>'; }).join('') + '<div class="dleg"><span><i class="dt o"></i>보냄</span><span><i class="dt n"></i>받음</span></div></div>';
+    }
+    var bk = {}, br = {};
+    rows.forEach(function (r) { var k = KO.kindOf(r); bk[k] = bk[k] || { o: 0, i: 0 }; bk[k][r.direction === 'out' ? 'o' : 'i'] += r.amount; br[r.relation] = br[r.relation] || { o: 0, i: 0 }; br[r.relation][r.direction === 'out' ? 'o' : 'i'] += r.amount; });
+    h += hb('경조사 종류별', bk, function (k) { return k; }) + hb('관계별', br, function (k) { return KO.rel(k); });
+    var pm = {}; rows.forEach(function (r) { var k = D.key(r.person); pm[k] = pm[k] || { name: r.person, o: 0, i: 0 }; pm[k][r.direction === 'out' ? 'o' : 'i'] += r.amount; });
+    var pl = Object.keys(pm).map(function (k) { return pm[k]; });
+    function top(title, key, empty) {
+      var a = pl.filter(function (p) { return p[key] > 0; }).sort(function (x, y) { return y[key] - x[key]; }).slice(0, 5);
+      return '<div class="card"><h3 class="dhd">' + title + '</h3>' + (a.length ? a.map(function (p, n) { return '<div class="tp"><span class="rk num">' + (n + 1) + '</span><b>' + esc(p.name) + '</b><span class="num">' + won(p[key]) + '</span></div>'; }).join('') : '<p class="sub">' + empty + '</p>') + '</div>';
+    }
+    h += top('보낸 마음 많은 순 TOP 5', 'o', '보낸 기록이 없어요.') + top('받은 마음 많은 순 TOP 5', 'i', '받은 기록이 없어요.');
+    var pend = pl.filter(function (p) { return p.i - p.o > 0; }).sort(function (x, y) { return (y.i - y.o) - (x.i - x.o); });
+    h += '<div class="card"><h3 class="dhd">아직 못 갚은 마음 <span class="muted">(받은 게 더 많은 분 ' + pend.length + '명 · 합계 ' + won(pend.reduce(function (t, p) { return t + p.i - p.o; }, 0)) + ')</span></h3>'
+      + (pend.length ? pend.slice(0, 5).map(function (p) { return '<div class="tp"><b>' + esc(p.name) + '</b><span class="num">' + won(p.i - p.o) + '</span></div>'; }).join('') + (pend.length > 5 ? '<p class="sub">외 ' + (pend.length - 5) + '명 — 「사람」 탭에서 전체를 볼 수 있어요.</p>' : '') : '<p class="sub">모두 서로 균형이에요.</p>') + '</div>';
+    return h;
+  }
+
   /* ---------- 준비 (경조사비 참고) ---------- */
   function viewPrep() {
     var P = S.prep, a = D.advise(S.rows, P), p = people();
@@ -456,6 +495,7 @@
     gtoggle: function (b) { var k = b.getAttribute('data-k'); S.gopen[k] = !S.gopen[k]; drawList(); },
     gsel: function (b) { var k = b.getAttribute('data-k'), rs = S.rows.filter(function (r) { return gk(r) === k; }), all = rs.every(function (r) { return S.sel[r.id]; }); rs.forEach(function (r) { S.sel[r.id] = !all; }); drawList(); },
     repay: function (b) { var r = byId(b.getAttribute('data-id')); if (!r) return; openEntry({ direction: 'out', kind: r.kind, kind_label: r.kind_label || null, event_date: D.today(), person: r.person, relation: r.relation, amount: r.amount || 0, gift: 'cash', attended: true, memo: '' }); },
+    dyear: function (b) { S.dy = b.getAttribute('data-v'); render(); },
     ent: function (b) { var r = byId(b.getAttribute('data-id')); if (!r) return; if (S.selecting) { S.sel[r.id] = !S.sel[r.id]; drawList(); return; } openEntry(r); },
     bedit: bulkEdit, bdel: bulkDelete, undo: undoDelete,
     person: function (b) { openPerson(b.getAttribute('data-k')); },
