@@ -134,14 +134,16 @@ footer{flex-wrap:wrap;justify-content:center}
 
 /* 멤버십 카드 정리: 등급은 크게, 이용 서비스는 칸(칩)으로, 버튼은 한 줄을 꽉 채움 */
 #mship #ms-sub{font-size:22px;font-weight:800;letter-spacing:-.01em;opacity:1;margin:4px 0 2px}
-#mship #ms-ent{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:14px 0 4px}
+#mship #ms-ent{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:14px 0 4px}
 #mship #ms-ent:empty{display:none}
 .ms-chip{position:relative;display:flex;flex-direction:column;gap:2px;padding:11px 12px 11px 16px;border:1px solid rgba(20,20,20,.12);border-radius:12px;background:rgba(20,20,20,.025);min-width:0}
 .ms-chip::before{content:'';position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--gold,#C9A24E)}
 .ms-chip b{font-size:14px;font-weight:700;color:#1A1A1D}.ms-chip span{font-size:12px;opacity:.65;word-break:keep-all}
 .ms-chip.ms-all{grid-column:1/-1}
 #mship>.row{margin-top:14px}
-@media (min-width:720px){#mship>.row{grid-template-columns:repeat(2,minmax(0,1fr))!important;max-width:520px}}
+#mship>.row{display:flex!important;gap:8px;max-width:none}
+#mship>.row>button{flex:1 1 0;width:auto;min-width:0}
+#mship #btn-plans{grid-column:auto}
 </style>
 <link rel="stylesheet" href="/datasmith-lightpage.css?v=eee69b196d">
 </head>
@@ -479,7 +481,7 @@ $('btn-del').onclick=async function(){
       var s=await sb2.auth.getSession();if(!(s&&s.data&&s.data.session))return;
       var u=s.data.session.user;
       if(window.DS_loadStorage)window.DS_loadStorage();
-      sb.rpc('livera_is_admin').then(function(iaR){ if(iaR && iaR.data === true){ var bc = document.getElementById('btn-console'); if(bc) bc.style.display=''; } });
+      sb.rpc('livera_is_super_admin').then(function(iaR){ if(iaR && iaR.data === true){ var bc = document.getElementById('btn-console'); if(bc) bc.style.display=''; } });
       var pend=null;try{pend=JSON.parse(localStorage.getItem('livera.pending')||'null')}catch(e){}
       if(pend){
         localStorage.removeItem('livera.pending');
