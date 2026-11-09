@@ -10,7 +10,7 @@
   var APPS = [
     { key: 'livfolio', name: 'Asset', ko: 'Asset', desc: '개인 자산 · 가치 관리', url: '/datasmith-asset/' },
     { key: 'moapet', name: 'Pet', ko: 'Pet', desc: '반려동물 라이프 · 케어 기록', url: '/datasmith-pet/' },
-    { key: 'resume', name: 'CV', ko: '이력서', desc: '이력서 · 경력 관리', url: '/datasmith-cv/#/admin' },
+    { key: 'resume', name: 'CV', ko: '이력서·포트폴리오', desc: '이력서 · 포트폴리오', url: '/datasmith-cv/#/admin' },
     { key: 'business', name: 'Business', ko: 'Business', desc: '매출 · 손익 · 업종별 관리', url: '/datasmith-business/' },
     { key: 'workout', name: 'Workout', ko: 'Workout', desc: '종합 운동 기록 · 분석 · 커뮤니티', url: '/datasmith-workout/' },
     { key: 'cnc', name: 'C/C', ko: 'C/C', desc: '경조사 장부 · 주고받은 경조사비', url: '/datasmith-cnc/' }

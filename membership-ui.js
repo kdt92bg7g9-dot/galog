@@ -143,7 +143,7 @@
       + '<input type="text" class="lvp-rd-input" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false">'
       + '<button type="button" class="lvp-rd-btn">\ucf54\ub4dc \uc778\uc99d</button>'
       + '<p class="lvp-rd-msg" role="status"></p>'
-      + '<p class="lvp-rd-help">\uba64\ubc84\uc2ed \uc774\uc6a9\uc744 \uc704\ud55c Redeem Code\uac00 \ud544\uc694\ud558\uc2e0\uac00\uc694? <a href="mailto:admin@datasmith.co.kr">\uad00\ub9ac\ud300\uc5d0 \ubb38\uc758\ud558\uae30</a></p>'
+      + '<p class="lvp-rd-help">\uba64\ubc84\uc2ed \uc774\uc6a9\uc744 \uc704\ud55c Redeem Code\uac00 \ud544\uc694\ud558\uc2e0\uac00\uc694? <a href="mailto:admin@datasmith.co.kr?subject=%5B%EC%9D%B4%EC%9A%A9%20%EC%BD%94%EB%93%9C%20%EB%AC%B8%EC%9D%98%5D&body=%EC%9D%B4%EC%9A%A9%20%EC%BD%94%EB%93%9C%28%EB%A9%A4%EB%B2%84%EC%8B%AD%29%20%EA%B4%80%EB%A0%A8%20%EB%AC%B8%EC%9D%98%EC%9E%85%EB%8B%88%EB%8B%A4.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EC%9D%B4%EC%9A%A9%ED%95%98%EB%A0%A4%EB%8A%94%20%EC%84%9C%EB%B9%84%EC%8A%A4%C2%B7%EB%93%B1%EA%B8%89%3A%20%0A%E2%80%94%20%EB%AC%B8%EC%9D%98%20%EB%82%B4%EC%9A%A9%3A%20">\uad00\ub9ac\ud300\uc5d0 \ubb38\uc758\ud558\uae30</a></p>'
       + '</div>';
     var box = el.querySelector('.lvp-svcbox');
     var get = function () { return []; };

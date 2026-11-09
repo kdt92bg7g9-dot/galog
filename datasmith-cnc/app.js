@@ -5,7 +5,7 @@
   'use strict';
   var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co';
   var SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
-  var MAIL = '<a href="mailto:admin@datasmith.co.kr">관리팀</a>';
+  var MAIL = '<a href="mailto:admin@datasmith.co.kr?subject=%5BC%2FC%20%EB%AC%B8%EC%9D%98%5D&body=C%2FC%20%EA%B4%80%EB%A0%A8%20%EB%AC%B8%EC%9D%98%EC%9E%85%EB%8B%88%EB%8B%A4.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EB%AC%B8%EC%9D%98%20%EB%82%B4%EC%9A%A9%3A%20">관리팀</a>';
   var D = window.CNC_DATA, KO = D.KO, TABLE = 'cnc_entries', PAGE = 150;
   var S = { dy: 'all', view: (function () { try { return localStorage.getItem('cnc.view') === 'spine' ? 'spine' : 'list'; } catch (e) { return 'list'; } })(), sort: 'date_desc', gopen: {}, sb: null, uid: null, rows: [], tab: 'book', year: 'all', kind: 'all', rel: 'all', gift: 'all', att: 'all', inv: 'all', dir: 'all', q: '', selecting: false, sel: {}, limit: PAGE, missing: false, imp: null, pq: '', prep: { kind: 'wedding', relation: 'friend', person: '', attended: true }, undo: null };
   var $ = function (id) { return document.getElementById(id); };

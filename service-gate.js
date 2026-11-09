@@ -21,7 +21,7 @@
   waitHide();
   function allow(){ if (document.body) document.body.classList.remove('livera-gate-wait'); }
 
-  var MAILTO = '<a href="mailto:admin@datasmith.co.kr" style="color:#F4F3EF;text-decoration:underline;text-underline-offset:3px">관리팀</a>';
+  var MAILTO = '<a href="mailto:admin@datasmith.co.kr?subject=%5B%EC%84%9C%EB%B9%84%EC%8A%A4%20%EC%9D%B4%EC%9A%A9%20%EA%B6%8C%ED%95%9C%20%EC%9A%94%EC%B2%AD%5D&body=%EC%84%9C%EB%B9%84%EC%8A%A4%20%EC%9D%B4%EC%9A%A9%20%EA%B6%8C%ED%95%9C%EC%9D%84%20%EC%9A%94%EC%B2%AD%ED%95%A9%EB%8B%88%EB%8B%A4.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EC%9D%B4%EC%9A%A9%ED%95%98%EB%A0%A4%EB%8A%94%20%EC%84%9C%EB%B9%84%EC%8A%A4%3A%20%0A%E2%80%94%20%EC%9A%94%EC%B2%AD%20%EC%82%AC%EC%9C%A0%3A%20" style="color:#F4F3EF;text-decoration:underline;text-underline-offset:3px">관리팀</a>';
   function escH(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]; }); }
   function block(kind, reason) {
     if (document.getElementById('livera-gate-block')) { allow(); return; }

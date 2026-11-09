@@ -1463,6 +1463,8 @@ function mailFallbackText(kind, o) {
   o = o || {};
   const item = String(o.item_title || "").trim() || "이력서 항목";
   const who = String(o.requester_email || "").trim();
+  if (kind === "receipt")
+    return "‘" + item + "’ 항목에 대한 추가 정보 요청이 접수되었습니다.\n보완이 끝나면 다시 안내해 드립니다.";
   if (kind === "requester")
     return "요청하신 ‘" + item + "’ 항목의 추가 정보 보완이 완료되었습니다.\n이력서를 열람하여 관련 사항을 확인해 주세요.";
   return "‘" + item + "’ 항목에 대해 열람자가 추가 정보를 요청했습니다.\n\n"
@@ -1471,10 +1473,12 @@ function mailFallbackText(kind, o) {
 function mailFallbackURL(kind, o) {
   o = o || {};
   const item = String(o.item_title || "").trim() || "이력서 항목";
-  const to = kind === "requester" ? String(o.to_email || "").trim() : notifyEmail();
+  const to = (kind === "requester" || kind === "receipt") ? String(o.to_email || "").trim() : notifyEmail();
   const subj = kind === "requester"
     ? "[CV] 요청한 추가 정보 보완이 완료되었습니다 · " + item
-    : "[CV] 추가 정보 요청이 도착했습니다 · " + item;
+    : kind === "receipt"
+      ? "[CV] 추가 정보 요청이 접수되었습니다 · " + item
+      : "[CV] 추가 정보 요청이 도착했습니다 · " + item;
   return "mailto:" + to + "?subject=" + encodeURIComponent(subj) + "&body=" + encodeURIComponent(mailFallbackText(kind, o));
 }
 function openMailFallback(kind, params, res) {

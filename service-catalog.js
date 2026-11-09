@@ -43,7 +43,7 @@
         (x.accessNote ? '<p class="nt">' + esc(x.accessNote) + '</p>' : '') +
         '<button type="button" class="go" data-c="signup">' + (x.tierOnly ? 'Business 코드로 가입하기' : '가입하고 시작하기') + '</button></section>';
     });
-    html += '<p class="ft">가입 후 멤버십 상태에 따라 이용 가능한 서비스가 달라지며, 내 계정에서 언제든 확인·변경할 수 있습니다. Redeem Code 발급은 <a href="mailto:admin@datasmith.co.kr">관리팀</a>을 통해 문의 바랍니다.</p></div>';
+    html += '<p class="ft">가입 후 멤버십 상태에 따라 이용 가능한 서비스가 달라지며, 내 계정에서 언제든 확인·변경할 수 있습니다. Redeem Code 발급은 <a href="mailto:admin@datasmith.co.kr?subject=%5B%EC%9D%B4%EC%9A%A9%20%EC%BD%94%EB%93%9C%20%EB%AC%B8%EC%9D%98%5D&body=%EC%9D%B4%EC%9A%A9%20%EC%BD%94%EB%93%9C%28%EB%A9%A4%EB%B2%84%EC%8B%AD%29%20%EA%B4%80%EB%A0%A8%20%EB%AC%B8%EC%9D%98%EC%9E%85%EB%8B%88%EB%8B%A4.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EC%9D%B4%EC%9A%A9%ED%95%98%EB%A0%A4%EB%8A%94%20%EC%84%9C%EB%B9%84%EC%8A%A4%C2%B7%EB%93%B1%EA%B8%89%3A%20%0A%E2%80%94%20%EB%AC%B8%EC%9D%98%20%EB%82%B4%EC%9A%A9%3A%20">관리팀</a>을 통해 문의 바랍니다.</p></div>';
     ov.innerHTML = html;
     var prev = document.activeElement;
     function close(act) { document.removeEventListener('keydown', key, true); ov.remove(); try { if (prev && prev.focus) prev.focus(); } catch (e) {} if (act === 'signup' && opts.onSignup) opts.onSignup(); }
