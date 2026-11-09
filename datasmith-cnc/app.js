@@ -68,18 +68,19 @@
   function people() { var m = {}; S.rows.forEach(function (r) { m[r.person] = (m[r.person] || 0) + 1; }); return Object.keys(m).sort(function (a, b) { return m[b] - m[a]; }); }
 
   /* ---------- 틀 ---------- */
-  var TABS = [['book', '장부'], ['people', '사람'], ['prep', '준비'], ['imp', '가져오기'], ['set', '설정']];
+  var TABS = [['book', '장부'], ['people', '사람'], ['ab', '주소록'], ['prep', '준비'], ['imp', '가져오기'], ['set', '설정']];
   function head() {
     return '<div class="head"><div class="grow"><div class="tag">DATASMITH C&amp;C</div><h1>경조사 장부</h1><p class="sub">기쁨과 슬픔 사이, 주고받은 마음의 기록</p></div><span id="dsth"></span></div>'
       + '<div class="tabs" role="tablist">' + TABS.map(function (t) { return '<button role="tab" aria-selected="' + (S.tab === t[0]) + '" data-act="tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
   }
-  function foot() { return '<p class="note">경조사 기록은 본인 계정에만 저장되며 다른 이용자에게 공개되지 않습니다. 지인의 이름·관계·금액만 기록하고 <b>연락처·계좌번호는 적지 마세요</b>. 「경조사비 참고」의 일반 범위는 많이 쓰이는 관행을 정리한 참고값이며 공식 기준이나 통계가 아닙니다. 문의: ' + MAIL + '</p>'; }
+  function foot() { return '<p class="note">경조사 기록은 본인 계정에만 저장되며 다른 이용자에게 공개되지 않습니다. 지인의 이름·연락처·계좌번호 등 <b>다른 사람의 정보</b>는 경조사 용도로만 보관하세요(주민등록번호는 저장되지 않습니다). 「경조사비 참고」의 일반 범위는 많이 쓰이는 관행을 정리한 참고값이며 공식 기준이나 통계가 아닙니다. 문의: ' + MAIL + '</p>'; }
   function notReady() { return '<div class="card"><h2>저장소를 준비하는 중입니다</h2><p class="sub">경조사 기록 저장소가 아직 준비되지 않았습니다. 준비가 끝나면 바로 이용할 수 있습니다. 문의: ' + MAIL + '</p></div>'; }
   function render() {
     if (S.missing) return draw(head() + notReady());
-    var b = S.tab === 'people' ? viewPeople() : S.tab === 'prep' ? viewPrep() : S.tab === 'imp' ? viewImp() : S.tab === 'set' ? viewSet() : viewBook();
+    var b = S.tab === 'ab' ? (window.CNC_CORE.ext ? window.CNC_CORE.ext.view() : '') : S.tab === 'people' ? viewPeople() : S.tab === 'prep' ? viewPrep() : S.tab === 'imp' ? viewImp() : S.tab === 'set' ? viewSet() : viewBook();
     draw(head() + b + foot());
     if (S.tab === 'book') drawList();
+    if (S.tab === 'ab' && window.CNC_CORE.ext) window.CNC_CORE.ext.after();
   }
 
   /* ---------- 장부 (양면) ---------- */
@@ -151,7 +152,7 @@
       + '<div class="fld"><label>금액 (원)</label><input class="in" data-f="amount" inputmode="numeric" value="' + (r.amount || '') + '" placeholder="예: 100000 또는 10만"><div class="chips q"><button type="button" data-qa="30000">+3만</button><button type="button" data-qa="50000">+5만</button><button type="button" data-qa="100000">+10만</button></div></div>'
       + '<div class="fld"><label>형태</label><select class="sel" data-f="gift">' + opts(D.GIFTS, r.gift) + '</select></div>'
       + '<label class="chk"><input type="checkbox" data-f="attended"' + (r.attended ? ' checked' : '') + '><span>직접 참석했어요<em>체크를 풀면 불참(마음만 전함)으로 기록돼요</em></span></label>'
-      + '<div class="fld"><label>메모 (선택)</label><textarea class="in" data-f="memo" maxlength="200" rows="2" style="height:auto;padding:10px 14px" placeholder="예: 대학 동기 · 연락처·계좌는 적지 마세요">' + esc(r.memo || '') + '</textarea></div>'
+      + '<div class="fld"><label>메모 (선택)</label><textarea class="in" data-f="memo" maxlength="200" rows="2" style="height:auto;padding:10px 14px" placeholder="예: 대학 동기 (연락처·계좌는 「주소록」 탭에)">' + esc(r.memo || '') + '</textarea></div>'
       + '<div class="row spread">' + (r.id ? '<button class="btn dng" data-m="del">삭제</button>' : '') + '<span class="grow"></span><button class="btn" data-m="cancel">취소</button><button class="btn pri" data-m="ok">저장</button></div>';
   }
   function check(v) {
@@ -333,7 +334,7 @@
     return '<div class="card"><h2>백업 · 복원</h2><p class="sub">내 모든 경조사 기록을 파일 하나로 내려받거나 복원합니다. 복원은 같은 기록을 덮어쓰고, 백업에 없는 현재 기록은 지우지 않습니다. (통합 백업에도 포함됩니다)</p><div class="row"><button class="btn" data-act="bexp">백업 JSON 다운로드</button><label class="btn filebtn">백업 복원<input type="file" id="bk-file" accept=".json,application/json" hidden></label><button class="btn" data-act="csvexp">엑셀용 CSV 내려받기</button></div></div>'
       + '<div class="card"><h2>내 기록 현황</h2><p class="sub">저장된 기록 <b>' + S.rows.length.toLocaleString('ko-KR') + '건</b> (최대 5,000건)</p></div>'
       + '<div class="card"><h2>전체 삭제</h2><p class="sub">모든 경조사 기록이 삭제됩니다. 삭제하면 <b>복원할 수 없습니다.</b> 먼저 백업을 내려받으세요.</p><button class="btn dng" data-act="delall">전체 삭제</button></div>'
-      + '<div class="card"><h2>개인정보 안내</h2><p class="sub">이 서비스에는 지인의 이름처럼 <b>다른 사람의 정보</b>가 들어갑니다. 꼭 필요한 이름·관계·금액·날짜만 기록하고, 연락처·계좌번호·주소는 적지 않는 것을 권장합니다(메모에 적어도 자동으로 가림 처리됩니다). 자세한 내용은 <a href="/policies/privacy.html">개인정보 처리방침</a>을 확인하세요.</p></div>';
+      + '<div class="card"><h2>개인정보 안내</h2><p class="sub">이 서비스에는 지인의 이름처럼 <b>다른 사람의 정보</b>가 들어갑니다. 경조사에 필요한 이름·관계·금액·날짜를 기록하고, 연락처·계좌번호는 「주소록」 탭에 보관할 수 있습니다(장부 메모에 적으면 자동으로 가림 처리됩니다). 이 정보는 내 계정에만 저장되며 지인에게 연락하거나 정보를 보내는 기능은 없습니다. 주민등록번호는 저장되지 않습니다. 자세한 내용은 <a href="/policies/privacy.html">개인정보 처리방침</a>을 확인하세요.</p></div>';
   }
   function backupObj() { return { app: 'datasmith-cnc', version: 1, exported_at: new Date().toISOString().slice(0, 19), entries: S.rows.map(function (r) { var o = Object.assign({}, r); delete o.user_id; return o; }) }; }
   function restore(f) {
@@ -406,5 +407,5 @@
     }).catch(fail);
   }
   document.addEventListener('DOMContentLoaded', function () { bind(); init(); });
-  window.CNC_CORE = { S: S };
+  window.CNC_CORE = { S: S, ACT: ACT, sheet: sheet, confirmDlg: confirmDlg, toast: toast, esc: esc, download: download, opts: opts, render: function () { render(); }, errMsg: errMsg, isMissing: isMissing };
 })();

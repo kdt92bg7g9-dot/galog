@@ -472,7 +472,11 @@
     try { sessionStorage.removeItem('ds_home_bounce'); } catch (e) {}
     email = session.user.email || '';
     window.DS_user = { created_at: session.user.created_at || '' };
-    $('os-greet').textContent = '안녕하세요';
+    (function () {   // 「안녕하세요, 이름님!」 — 가입 때 적은 이름(display_name), 소셜 로그인은 name, 없으면 이메일 앞부분
+      var md = session.user.user_metadata || {}, nm = String(md.display_name || md.full_name || md.name || '').trim() || String(email).split('@')[0];
+      nm = nm.replace(/[<>]/g, '').slice(0, 30);
+      $('os-greet').textContent = nm ? '안녕하세요, ' + nm + '님!' : '안녕하세요!';
+    })();
     bind();
     try { if (new URLSearchParams(location.search).get('panel') === 'notif') setTimeout(function () { openPanel('os-notif'); }, 150); } catch (e) {}
     hideOv();                             // UI 준비 완료 — 오버레이 제거(데이터는 도착 대로 채움)

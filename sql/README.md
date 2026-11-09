@@ -182,3 +182,9 @@ psql로 실행할 때는 이 파일들을 쓰지 말고 000-master-all-in-one.sq
 - https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1037-service-feedback.sql
 - 되돌리기: https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1037-service-feedback-rollback.sql
 - 선행: 최고관리자 함수(livera_is_super_admin).
+
+## 1038 C&C 주소록 — 연락처·계좌번호 보관 (선택, 주소록 기능에 필요)
+- 본인만 접근(RLS) · 5,000명 한도 · 주민등록번호 형태 서버 차단 · 통합 백업(cnc_export/cnc_import)에 주소록 포함. 이 SQL 이 없으면 「주소록」 탭은 "준비 중" 으로 표시되고 장부는 그대로 동작합니다.
+- https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1038-cnc-contacts.sql
+- 되돌리기: https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1038-cnc-contacts-rollback.sql
+- 선행: 1036.

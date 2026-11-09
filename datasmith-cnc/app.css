@@ -73,3 +73,14 @@ textarea.in{padding:10px 14px;height:auto;line-height:1.6;resize:vertical}
 .tbl.pv tr.bad td{background:color-mix(in srgb,var(--err) 12%,transparent)}.tbl.pv tr.dup td{color:var(--mid)}
 @media (max-width:380px){.ec b{font-size:13.5px}.ec .a{font-size:14px}.sp-r{grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr)}.sp-h{grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* 주소록 */
+.abl{padding:4px 14px}
+.abr{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--hair)}.abr:last-child{border-bottom:0}
+.abr.on{background:color-mix(in srgb,var(--gold) 10%,transparent)}
+.abm{flex:1;min-width:0;cursor:pointer;text-align:left}
+.abm .top{display:flex;align-items:center;gap:8px}.abm .top b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.abm .ln{font-size:13px;margin-top:3px;overflow-wrap:anywhere}
+.abck{flex:none;width:26px;height:26px;margin-top:2px;border-radius:7px;border:1.5px solid var(--hair2);background:var(--bg);color:var(--goldink);font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.abck.on{background:var(--gold);border-color:var(--gold)}
+.abr .btn.sm{flex:none;align-self:center}

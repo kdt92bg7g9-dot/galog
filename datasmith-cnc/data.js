@@ -219,5 +219,5 @@
     else { out.suggest = roundWon((out.guide.lo + out.guide.hi) / 2); out.basis = '일반적으로 많이 쓰이는 범위의 가운데(참고값)'; }
     return out;
   }
-  window.CNC_DATA = { KINDS: KINDS, RELS: RELS, GIFTS: GIFTS, DIRS: DIRS, KO: KO, build: build, dupKey: dupKey, parseTable: parseTable, parseJsonText: parseJsonText, toCsv: toCsv, TEMPLATE: TEMPLATE, AI_PROMPT: AI_PROMPT, GUIDE: GUIDE, advise: advise, today: today, pAmount: pAmount, pDate: pDate, key: key, splitRows: splitRows };
+  window.CNC_DATA = { KINDS: KINDS, RELS: RELS, GIFTS: GIFTS, DIRS: DIRS, KO: KO, build: build, dupKey: dupKey, parseTable: parseTable, parseJsonText: parseJsonText, toCsv: toCsv, TEMPLATE: TEMPLATE, AI_PROMPT: AI_PROMPT, GUIDE: GUIDE, advise: advise, today: today, pAmount: pAmount, pDate: pDate, key: key, splitRows: splitRows, pRel: pRel };
 })();

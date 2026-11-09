@@ -82,6 +82,9 @@
 /datasmith-cnc/app.js
   Cache-Control: public, max-age=31536000, immutable
 
+/datasmith-cnc/contacts.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /datasmith-cnc/favicon-light.svg
   Cache-Control: public, max-age=2592000
 
