@@ -29,31 +29,31 @@
   function mount(cardHTML, btn) {
     var st = document.createElement('style');
     st.textContent =
-      '.lvp-wrap{position:fixed;left:0;right:0;bottom:0;z-index:2147483000;display:flex;justify-content:center;' +
+      '.lvi-wrap{position:fixed;left:0;right:0;bottom:0;z-index:2147483000;display:flex;justify-content:center;' +
       'padding:0 16px calc(76px + env(safe-area-inset-bottom));pointer-events:none;' +
       'font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Segoe UI",Roboto,sans-serif}' +
-      '.lvp-card{pointer-events:auto;width:100%;max-width:420px;background:#FFFFFF;color:#101917;border:1px solid #DEE3DC;' +
+      '.lvi-card{pointer-events:auto;width:100%;max-width:420px;background:#FFFFFF;color:#101917;border:1px solid #DEE3DC;' +
       'border-radius:14px;box-shadow:0 8px 40px -12px rgba(16,25,23,.35);padding:16px 18px;box-sizing:border-box;' +
       'opacity:0;transform:translateY(12px);transition:opacity .25s ease,transform .25s ease}' +
-      '.lvp-t{font-size:14px;font-weight:700;line-height:1.5;margin:0}' +
-      '.lvp-d{font-size:12.5px;color:#3B4744;line-height:1.65;margin:6px 0 0;word-break:keep-all}' +
-      '.lvp-row{display:flex;gap:8px;margin-top:12px}' +
-      '.lvp-btn{flex:1;height:42px;min-width:0;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;padding:0 10px;margin:0;width:auto;letter-spacing:0;text-transform:none;border-radius:9px;border:1px solid #DEE3DC;background:#FFFFFF;color:#101917;' +
+      '.lvi-t{font-size:14px;font-weight:700;line-height:1.5;margin:0}' +
+      '.lvi-d{font-size:12.5px;color:#3B4744;line-height:1.65;margin:6px 0 0;word-break:keep-all}' +
+      '.lvi-row{display:flex;gap:8px;margin-top:12px}' +
+      '.lvi-btn{flex:1;height:42px;min-width:0;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;padding:0 10px;margin:0;width:auto;letter-spacing:0;text-transform:none;border-radius:9px;border:1px solid #DEE3DC;background:#FFFFFF;color:#101917;' +
       'font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}' +
-      '.lvp-btn:hover{border-color:#C7D0C8}' +
-      '.lvp-btn.pri{background:#0F4A3F;border-color:#0F4A3F;color:#FFFFFF}' +
-      '.lvp-btn.pri:hover{background:#17604F}' +
-      '@media (min-width:900px){.lvp-wrap{justify-content:flex-end;padding:0 24px 24px 16px}.lvp-card{max-width:360px}}';
+      '.lvi-btn:hover{border-color:#C7D0C8}' +
+      '.lvi-btn.pri{background:#0F4A3F;border-color:#0F4A3F;color:#FFFFFF}' +
+      '.lvi-btn.pri:hover{background:#17604F}' +
+      '@media (min-width:900px){.lvi-wrap{justify-content:flex-end;padding:0 24px 24px 16px}.lvi-card{max-width:360px}}';
     document.head.appendChild(st);
     var wrap = document.createElement('div');
-    wrap.className = 'lvp-wrap';
+    wrap.className = 'lvi-wrap';
     wrap.setAttribute('role', 'dialog');
     wrap.setAttribute('aria-label', '설치 · 즐겨찾기 안내');
-    wrap.innerHTML = '<div class="lvp-card">' + cardHTML + '<div class="lvp-row">' + btn + '</div></div>';
+    wrap.innerHTML = '<div class="lvi-card">' + cardHTML + '<div class="lvi-row">' + btn + '</div></div>';
     (document.documentElement).appendChild(wrap);
     state.wrap = wrap;
     requestAnimationFrame(function () {
-      var c = wrap.querySelector('.lvp-card');
+      var c = wrap.querySelector('.lvi-card');
       if (c) { c.style.opacity = '1'; c.style.transform = 'translateY(0)'; }
     });
     return wrap;
@@ -64,9 +64,9 @@
       ? '홈 화면에 DATASMITH 아이콘을 추가하고 앱처럼 바로 실행할 수 있습니다.'
       : '브라우저 즐겨찾기에 추가해 두면 언제든 바로 DATASMITH를 열 수 있습니다.';
     var wrap = mount(
-      '<p class="lvp-t">' + t + '</p><p class="lvp-d">' + d + '</p>',
-      '<button type="button" class="lvp-btn pri" data-act="add">추가하기</button>' +
-      '<button type="button" class="lvp-btn" data-act="hide">숨기기</button>'
+      '<p class="lvi-t">' + t + '</p><p class="lvi-d">' + d + '</p>',
+      '<button type="button" class="lvi-btn pri" data-act="add">추가하기</button>' +
+      '<button type="button" class="lvi-btn" data-act="hide">숨기기</button>'
     );
     wrap.addEventListener('click', function (ev) {
       var b = ev.target.closest ? ev.target.closest('button') : null;
@@ -91,8 +91,8 @@
         ? '브라우저의 공유 버튼(모서리가 둥근 사각형에 위쪽 화살표)을 누르고 아래로 스크롤하여 「홈 화면에 추가」를 선택하세요.'
         : '브라우저에서 ' + (isMac ? '⌘(Cmd)+D' : 'Ctrl+D') + ' 를 누르면 지금 화면이 즐겨찾기에 추가됩니다.');
     var wrap = mount(
-      '<p class="lvp-t">' + (isMobile ? '홈화면에 추가하는 방법' : '즐겨찾기에 추가하는 방법') + '</p><p class="lvp-d">' + g + '</p>',
-      '<button type="button" class="lvp-btn pri" data-act="ok">확인</button>'
+      '<p class="lvi-t">' + (isMobile ? '홈화면에 추가하는 방법' : '즐겨찾기에 추가하는 방법') + '</p><p class="lvi-d">' + g + '</p>',
+      '<button type="button" class="lvi-btn pri" data-act="ok">확인</button>'
     );
     wrap.addEventListener('click', function (ev) {
       var b = ev.target.closest ? ev.target.closest('button') : null;

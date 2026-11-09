@@ -206,3 +206,9 @@ psql로 실행할 때는 이 파일들을 쓰지 말고 000-master-all-in-one.sq
 - https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1041-cnc-relation-school.sql
 - 되돌리기: https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1041-cnc-relation-school-rollback.sql
 - 선행: 1036 (주소록은 1038).
+
+## 1042 추가 용량 신청 + 관리자 저장 용량 관리 (선택)
+- 내 계정의 「추가 용량 신청」 버튼과 ADMIN CONSOLE 「저장 용량 관리」(사용량 집계·신청 승인·직접 부여)에 필요. 이 SQL 전에는 신청 칸이 숨겨지고, 관리자 화면은 「SQL 1042 를 먼저 실행하세요」라고 안내합니다. 결제는 연결돼 있지 않습니다.
+- https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1042-storage-requests.sql
+- 되돌리기: https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1042-storage-requests-rollback.sql
+- 선행: 1035 (1035 도 이번에 수정됨: 용량표의 「기록 데이터」 0 값 보정).
