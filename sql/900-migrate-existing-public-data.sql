@@ -2,7 +2,7 @@
 -- 900 · 기존 public 스키마의 livfolio 데이터 → livfolio 스키마로 이동 (선택)
 -- 언제 쓰나요: 통합 프로젝트(rnyfvhttbqkuaixotloc)의 public 스키마에
 -- 예전 livfolio 테이블/데이터가 이미 있을 때. 없었다면 실행해도 안전(아무 것도 안 함).
--- 실행 시점: livfolio-schema.sql 실행 "후"에 한 번.
+-- 실행 시점: datasmith-asset-schema.sql 실행 "후"에 한 번.
 -- ============================================================
 do $$
 declare fn text;

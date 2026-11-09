@@ -1,3 +1,7 @@
+## v3.00.7 — 옛 이름 스키마 파일 정리 (2026-11-09)
+
+- [SQL 없음] 삭제: sql/livfolio-schema.sql, sql/resume-archive-schema.sql(각각 datasmith-asset/cv-schema 와 동일), sql/moapet-schema.sql(datasmith-pet-schema 의 옛 버전). 코드·배포·README 참조 없음. 900 파일 주석의 파일명만 새 이름으로 수정. 점검 스크립트 8종 통과
+
 ## v3.00.6 — 옛 복사본 폴더 정리 (2026-11-09)
 
 - [SQL 없음] unified-github/ 폴더(옛 통합 사본, 376개 파일) 삭제. 배포에는 원래 들어가지 않던 폴더이며, 삭제 전후 배포 대상 파일 515개가 내용까지 동일함을 확인. _headers·배포 설정·security-scan 의 관련 항목 정리
