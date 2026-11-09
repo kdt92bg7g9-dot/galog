@@ -195,3 +195,9 @@ label.btn{display:flex;align-items:center;justify-content:center;text-align:cent
 @media(hover:hover){.rb:hover{border-style:solid;color:var(--ink)}}
 .dc.d-in{background:var(--gold);color:var(--goldink);border-color:transparent}
 [hidden]{display:none!important}
+
+/* 날짜를 몰라요 체크 박스 — 전역 input 스타일에 밀리지 않게 */
+label.chk{display:flex!important;flex-direction:row;gap:12px;align-items:flex-start;margin:10px 0 0;padding:12px 14px;border:1px solid var(--line,rgba(0,0,0,.12));border-radius:12px;background:rgba(0,0,0,.02);cursor:pointer;font-size:14px;line-height:1.4;width:auto}
+label.chk input[type=checkbox]{flex:0 0 20px!important;width:20px!important;height:20px!important;min-width:20px;margin:1px 0 0!important;padding:0!important;border-radius:5px}
+label.chk>span{flex:1;min-width:0;font-weight:600}
+label.chk em{display:block;margin-top:3px;font-weight:400;font-size:12px;line-height:1.45;color:var(--mid)}
