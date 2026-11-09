@@ -1,15 +1,19 @@
 -- =====================================================================
 -- DATASMITH v2.80.0 — 1035-storage-quota.sql  (선택 · 이용자별 저장 용량 기준·사용량 계산·초과 시 업로드 차단)
 -- ■ 하는 일
---   1) 등급별 기본 용량표 livera_storage_plans (무료 100MB · Plus 500MB · Premium 2GB · Elite 5GB · Business 10GB · Master 20GB · Super 50GB)
+--   1) 등급별 기본 용량표 livera_storage_plans — 용량을 두 칸으로 따로 둡니다.
+--      · 데이터 칸(db): 앱을 열 때마다 내려받는 데이터(Pet·Asset 데이터, 지금은 Pet 사진 포함). 서버 비용·전송량에 민감해 작게.
+--        무료 30MB · Plus 100MB · Premium 300MB · Elite 600MB · Business 1GB · Master 2GB · Super 5GB (Pet 사진을 파일로 옮긴 뒤 낮출 예정)
+--      · 파일 칸(file): 사진·증빙·백업 파일. 필요할 때만 받으므로 넉넉하게.
+--        무료 50MB · Plus 512MB · Premium 2GB · Elite 5GB · Business 10GB · Master 20GB · Super 50GB
 --      → 숫자는 표에서 바로 고칠 수 있습니다(코드를 고칠 필요 없음). 구독 플랜 가격 정책은 이 표만 바꾸면 반영됩니다.
 --   2) 추가 용량(과금·이벤트용) livera_storage_extra: 사람별로 용량을 더해 줄 수 있고 만료일을 둘 수 있습니다(결제 연동 시 이 표에 한 줄 기록).
 --   3) 어디에 저장된 용량을 세는지 목록 livera_storage_sources: Asset 데이터·Pet 데이터(사진 포함)·Asset 증빙 사진·Asset 백업·Workout 인증 파일.
 --      새 서비스가 파일을 저장하게 되면 이 표에 한 줄만 추가하면 됩니다.
 --   4) 내 사용량 조회 my_storage_status() — 화면(내 계정 > 저장 용량)이 이 값을 보여 줍니다.
 --   5) 초과 시 막는 방법
---      · 사진·파일 업로드(Storage): 사용량이 기본 용량에 도달하면 새 업로드만 막습니다(보기·내려받기·삭제는 항상 가능).
---      · Pet·Asset 데이터(사진이 데이터 안에 들어가는 방식): 사용량이 기본 용량의 110%를 넘는 "큰 증가(4KB 초과)"만 막습니다.
+--      · 사진·파일 업로드(Storage): 파일 칸이 기본 용량에 도달하면 새 업로드만 막습니다(보기·내려받기·삭제는 항상 가능).
+--      · Pet·Asset 데이터(사진이 데이터 안에 들어가는 방식): 데이터 칸이 기본 용량의 110%를 넘는 "큰 증가(4KB 초과)"만 막습니다.
 --        글자 위주의 작은 수정(4KB 이하)이나 줄어드는 저장은 언제나 통과 → 용량이 가득 차도 기존 기록 수정·삭제는 됩니다.
 --   6) 관리자: 용량 상위 이용자 admin_storage_top(), 추가 용량 부여 admin_storage_set_extra() (최고관리자만).
 -- ■ 건드리지 않는 것: 기존 데이터·기존 함수·기존 정책. 새 표 3개·함수·트리거 3개·정책 1개만 추가합니다.
@@ -30,32 +34,36 @@ end $$;
 create table if not exists public.livera_storage_plans (
   tier        text primary key,
   label       text not null,
-  quota_bytes bigint not null check (quota_bytes >= 0),
+  quota_bytes bigint not null check (quota_bytes >= 0),      -- 파일 칸
+  db_quota_bytes bigint not null default 0 check (db_quota_bytes >= 0),   -- 데이터 칸
   sort        int not null default 100
 );
+alter table public.livera_storage_plans add column if not exists db_quota_bytes bigint not null default 0;
 alter table public.livera_storage_plans enable row level security;
 drop policy if exists storage_plans_read on public.livera_storage_plans;
 create policy storage_plans_read on public.livera_storage_plans for select using (true);
 revoke all on public.livera_storage_plans from anon, authenticated;
 grant select on public.livera_storage_plans to anon, authenticated;
-insert into public.livera_storage_plans(tier, label, quota_bytes, sort) values
-  ('free',     '무료',     104857600,   10),   -- 100MB
-  ('plus',     'Plus',     536870912,   20),   -- 512MB
-  ('premium',  'Premium',  2147483648,  30),   -- 2GB
-  ('elite',    'Elite',    5368709120,  40),   -- 5GB
-  ('business', 'Business', 10737418240, 50),   -- 10GB
-  ('master',   'Master',   21474836480, 60),   -- 20GB
-  ('super',    'Super',    53687091200, 70)    -- 50GB
+insert into public.livera_storage_plans(tier, label, quota_bytes, db_quota_bytes, sort) values
+  ('free',     '무료',     52428800,    31457280,   10),   -- 파일 50MB / 데이터 30MB
+  ('plus',     'Plus',     536870912,   104857600,  20),   -- 512MB / 100MB
+  ('premium',  'Premium',  2147483648,  314572800,  30),   -- 2GB / 300MB
+  ('elite',    'Elite',    5368709120,  629145600,  40),   -- 5GB / 600MB
+  ('business', 'Business', 10737418240, 1073741824, 50),   -- 10GB / 1GB
+  ('master',   'Master',   21474836480, 2147483648, 60),   -- 20GB / 2GB
+  ('super',    'Super',    53687091200, 5368709120, 70)    -- 50GB / 5GB
 on conflict (tier) do nothing;
 
 -- 2) 추가 용량(과금·이벤트·개별 부여) -------------------------------------
 create table if not exists public.livera_storage_extra (
   user_id     uuid primary key references auth.users(id) on delete cascade,
-  extra_bytes bigint not null default 0 check (extra_bytes >= 0),
+  extra_bytes bigint not null default 0 check (extra_bytes >= 0),      -- 파일 칸 추가
+  extra_db_bytes bigint not null default 0 check (extra_db_bytes >= 0), -- 데이터 칸 추가
   expires_at  timestamptz,
   note        text not null default '',
   updated_at  timestamptz not null default now()
 );
+alter table public.livera_storage_extra add column if not exists extra_db_bytes bigint not null default 0;
 alter table public.livera_storage_extra enable row level security;
 revoke all on public.livera_storage_extra from anon, authenticated;
 
@@ -83,13 +91,14 @@ insert into public.livera_storage_sources(key,label,kind,schema_name,table_name,
 on conflict (key) do nothing;
 
 -- 4) 계산 함수 -------------------------------------------------------------
-create or replace function public.livera_storage_quota(p_uid uuid)
+create or replace function public.livera_storage_quota(p_uid uuid, p_pool text default 'file')
 returns bigint language sql stable security definer set search_path = public, pg_temp as $$
-  select coalesce((select quota_bytes from public.livera_storage_plans
-                    where tier = coalesce((select m.tier from public.livera_memberships m where m.user_id = p_uid), 'free')),
-                  (select quota_bytes from public.livera_storage_plans where tier = 'free'), 104857600)
-       + coalesce((select e.extra_bytes from public.livera_storage_extra e
-                    where e.user_id = p_uid and (e.expires_at is null or e.expires_at > now())), 0);
+  select case when p_pool = 'db'
+    then coalesce((select p.db_quota_bytes from public.livera_storage_plans p where p.tier = coalesce((select m.tier from public.livera_memberships m where m.user_id = p_uid), 'free')), 31457280)
+       + coalesce((select e.extra_db_bytes from public.livera_storage_extra e where e.user_id = p_uid and (e.expires_at is null or e.expires_at > now())), 0)
+    else coalesce((select p.quota_bytes from public.livera_storage_plans p where p.tier = coalesce((select m.tier from public.livera_memberships m where m.user_id = p_uid), 'free')), 52428800)
+       + coalesce((select e.extra_bytes from public.livera_storage_extra e where e.user_id = p_uid and (e.expires_at is null or e.expires_at > now())), 0)
+  end;
 $$;
 
 create or replace function public.livera_storage_breakdown(p_uid uuid)
@@ -110,30 +119,36 @@ begin
       end if;
     exception when others then b := 0;   -- 한 곳이 실패해도 전체 계산·저장이 멈추지 않게
     end;
-    res := res || jsonb_build_array(jsonb_build_object('key', s.key, 'label', s.label, 'bytes', b));
+    res := res || jsonb_build_array(jsonb_build_object('key', s.key, 'label', s.label, 'bytes', b,
+                                                       'pool', case when s.kind = 'json_column' then 'db' else 'file' end));
   end loop;
   return res;
 end $$;
 
-create or replace function public.livera_storage_used(p_uid uuid)
+create or replace function public.livera_storage_used(p_uid uuid, p_pool text default 'file')
 returns bigint language sql stable security definer set search_path = public, pg_temp as $$
-  select coalesce(sum((x->>'bytes')::bigint), 0)::bigint from jsonb_array_elements(public.livera_storage_breakdown(p_uid)) x;
+  select coalesce(sum((x->>'bytes')::bigint), 0)::bigint from jsonb_array_elements(public.livera_storage_breakdown(p_uid)) x
+   where x->>'pool' = p_pool;
 $$;
-revoke all on function public.livera_storage_quota(uuid), public.livera_storage_breakdown(uuid), public.livera_storage_used(uuid) from public, anon, authenticated;
+revoke all on function public.livera_storage_quota(uuid, text), public.livera_storage_breakdown(uuid), public.livera_storage_used(uuid, text) from public, anon, authenticated;
 
 -- 5) 내 용량 현황(화면용) --------------------------------------------------
 create or replace function public.my_storage_status()
 returns jsonb language plpgsql stable security definer set search_path = public, pg_temp as $$
-declare uid uuid := auth.uid(); t text; q bigint; br jsonb; u bigint;
+declare uid uuid := auth.uid(); t text; br jsonb; dq bigint; fq bigint; du bigint; fu bigint; ds text; fs text;
 begin
   if uid is null then raise exception 'not_authenticated'; end if;
   select coalesce((select m.tier from public.livera_memberships m where m.user_id = uid), 'free') into t;
-  q := public.livera_storage_quota(uid); br := public.livera_storage_breakdown(uid);
-  select coalesce(sum((x->>'bytes')::bigint), 0) into u from jsonb_array_elements(br) x;
+  br := public.livera_storage_breakdown(uid);
+  dq := public.livera_storage_quota(uid, 'db'); fq := public.livera_storage_quota(uid, 'file');
+  select coalesce(sum((x->>'bytes')::bigint) filter (where x->>'pool' = 'db'), 0), coalesce(sum((x->>'bytes')::bigint) filter (where x->>'pool' = 'file'), 0) into du, fu from jsonb_array_elements(br) x;
+  ds := case when du >= dq then 'full' when du >= dq * 0.8 then 'warn' else 'ok' end;
+  fs := case when fu >= fq then 'full' when fu >= fq * 0.8 then 'warn' else 'ok' end;
   return jsonb_build_object('tier', t,
     'tier_label', coalesce((select label from public.livera_storage_plans where tier = t), t),
-    'quota', q, 'used', u, 'pct', case when q > 0 then round(u * 100.0 / q, 1) else 100 end,
-    'state', case when u >= q then 'full' when u >= q * 0.8 then 'warn' else 'ok' end,
+    'db',   jsonb_build_object('quota', dq, 'used', du, 'pct', case when dq > 0 then round(du * 100.0 / dq, 1) else 100 end, 'state', ds),
+    'file', jsonb_build_object('quota', fq, 'used', fu, 'pct', case when fq > 0 then round(fu * 100.0 / fq, 1) else 100 end, 'state', fs),
+    'state', case when 'full' in (ds, fs) then 'full' when 'warn' in (ds, fs) then 'warn' else 'ok' end,
     'items', br);
 end $$;
 revoke all on function public.my_storage_status() from public, anon;
@@ -147,7 +162,7 @@ declare uid uuid := auth.uid();
 begin
   if uid is null then return true; end if;
   if not exists (select 1 from public.livera_storage_sources s where s.active and s.kind = 'bucket' and s.bucket = p_bucket) then return true; end if;
-  return public.livera_storage_used(uid) < public.livera_storage_quota(uid);
+  return public.livera_storage_used(uid, 'file') < public.livera_storage_quota(uid, 'file');
 end $$;
 revoke all on function public.livera_storage_upload_ok(text) from public, anon;
 grant execute on function public.livera_storage_upload_ok(text) to authenticated;
@@ -168,7 +183,7 @@ begin
   if tg_op = 'UPDATE' then od := coalesce(octet_length(to_jsonb(old) ->> col), 0); end if;
   delta := nw - od;
   if delta <= 4096 then return new; end if;                      -- 줄어들거나 작은 글자 수정은 항상 통과
-  if public.livera_storage_used(uid) + delta > public.livera_storage_quota(uid) * 1.1 then
+  if public.livera_storage_used(uid, 'db') + delta > public.livera_storage_quota(uid, 'db') * 1.1 then
     raise exception 'quota_exceeded';
   end if;
   return new;
@@ -184,30 +199,32 @@ do $$ declare r record; begin
 end $$;
 
 -- 7) 관리자 ----------------------------------------------------------------
-create or replace function public.admin_storage_set_extra(p_user uuid, p_extra_bytes bigint, p_days int default null, p_note text default '')
+create or replace function public.admin_storage_set_extra(p_user uuid, p_extra_bytes bigint, p_days int default null, p_note text default '', p_extra_db_bytes bigint default 0)
 returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
 begin
   if not public.livera_is_super_admin() then raise exception 'forbidden'; end if;
   if p_extra_bytes is null or p_extra_bytes < 0 or p_extra_bytes > 1099511627776 then raise exception 'invalid_bytes'; end if;
-  insert into public.livera_storage_extra(user_id, extra_bytes, expires_at, note, updated_at)
-  values (p_user, p_extra_bytes, case when p_days is null then null else now() + make_interval(days => p_days) end, left(coalesce(p_note, ''), 200), now())
-  on conflict (user_id) do update set extra_bytes = excluded.extra_bytes, expires_at = excluded.expires_at, note = excluded.note, updated_at = now();
-  return jsonb_build_object('ok', true, 'quota', public.livera_storage_quota(p_user));
+  insert into public.livera_storage_extra(user_id, extra_bytes, extra_db_bytes, expires_at, note, updated_at)
+  values (p_user, p_extra_bytes, greatest(0, coalesce(p_extra_db_bytes, 0)), case when p_days is null then null else now() + make_interval(days => p_days) end, left(coalesce(p_note, ''), 200), now())
+  on conflict (user_id) do update set extra_bytes = excluded.extra_bytes, extra_db_bytes = excluded.extra_db_bytes, expires_at = excluded.expires_at, note = excluded.note, updated_at = now();
+  return jsonb_build_object('ok', true, 'file_quota', public.livera_storage_quota(p_user, 'file'), 'db_quota', public.livera_storage_quota(p_user, 'db'));
 end $$;
 
 create or replace function public.admin_storage_top(p_limit int default 30)
-returns table(r_user uuid, r_email text, r_tier text, r_used bigint, r_quota bigint, r_pct numeric)
+returns table(r_user uuid, r_email text, r_tier text, r_db_used bigint, r_db_quota bigint, r_file_used bigint, r_file_quota bigint)
 language plpgsql stable security definer set search_path = public, pg_temp as $$
 begin
   if not public.livera_is_super_admin() then raise exception 'forbidden'; end if;
   return query
-    select x.id, x.email::text, x.tier, x.u, x.q, case when x.q > 0 then round(x.u * 100.0 / x.q, 1) else 100 end
-    from (select a.id, a.email, coalesce(m.tier, 'free') as tier, public.livera_storage_used(a.id) as u, public.livera_storage_quota(a.id) as q
+    select x.id, x.email::text, x.tier, x.du, x.dq, x.fu, x.fq
+    from (select a.id, a.email, coalesce(m.tier, 'free') as tier,
+                 public.livera_storage_used(a.id, 'db') as du, public.livera_storage_quota(a.id, 'db') as dq,
+                 public.livera_storage_used(a.id, 'file') as fu, public.livera_storage_quota(a.id, 'file') as fq
           from (select id, email from auth.users order by last_sign_in_at desc nulls last limit 500) a
           left join public.livera_memberships m on m.user_id = a.id) x
-    order by x.u desc limit greatest(1, least(p_limit, 200));
+    order by (x.du + x.fu) desc limit greatest(1, least(p_limit, 200));
 end $$;
-revoke all on function public.admin_storage_set_extra(uuid, bigint, int, text), public.admin_storage_top(int) from public, anon;
-grant execute on function public.admin_storage_set_extra(uuid, bigint, int, text), public.admin_storage_top(int) to authenticated;
+revoke all on function public.admin_storage_set_extra(uuid, bigint, int, text, bigint), public.admin_storage_top(int) from public, anon;
+grant execute on function public.admin_storage_set_extra(uuid, bigint, int, text, bigint), public.admin_storage_top(int) to authenticated;
 
 notify pgrst, 'reload schema';

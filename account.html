@@ -397,8 +397,9 @@ $('btn-del').onclick=async function(){
       sb.rpc('my_storage_status').then(function(r){
         if(!r||r.error||!r.data)return;   // 용량 SQL(1035) 적용 전에는 카드를 숨겨 둡니다
         var d=r.data,c=document.getElementById('storage');if(!c)return;c.style.display='';
-        document.getElementById('st-sub').textContent=fmt(d.used)+' 사용 중 · 기본 '+fmt(d.quota)+' ('+d.tier_label+' 등급) · '+Math.min(100,d.pct)+'%';
-        document.getElementById('st-bar').style.width=Math.min(100,d.pct)+'%';
+        function pool(x){return fmt(x.used)+' / '+fmt(x.quota)+' ('+Math.min(100,x.pct)+'%)'}
+        document.getElementById('st-sub').textContent=d.tier_label+' 등급 · 사진·파일 '+pool(d.file)+' · 기록 데이터 '+pool(d.db);
+        document.getElementById('st-bar').style.width=Math.min(100,Math.max(d.file.pct,d.db.pct))+'%';
         document.getElementById('st-list').innerHTML=(d.items||[]).filter(function(x){return x.bytes>0}).map(function(x){return '<div style="display:flex;justify-content:space-between;gap:12px"><span>'+String(x.label).replace(/[<>&]/g,'')+'</span><span>'+fmt(x.bytes)+'</span></div>'}).join('')||'아직 저장된 사진·파일이 없습니다.';
         document.getElementById('st-note').textContent=d.state==='full'?'기본 용량을 모두 썼습니다. 새 사진·파일은 올릴 수 없지만, 기존 기록은 그대로 보고 수정하고 삭제할 수 있어요. 사진을 정리하거나 플랜을 바꾸면 다시 올릴 수 있습니다.':d.state==='warn'?'기본 용량의 80%를 넘었습니다. 오래된 사진을 정리하거나 플랜 변경을 고려해 보세요.':'용량 안에서는 자유롭게 기록하세요. 쓰지 않는 사진을 지우면 그만큼 다시 쓸 수 있어요.';
       });

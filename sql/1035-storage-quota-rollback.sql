@@ -6,13 +6,13 @@ do $$ declare r record; begin
   if to_regclass('storage.objects') is not null then execute 'drop policy if exists livera_quota_insert on storage.objects'; end if;
 end $$;
 drop function if exists public.admin_storage_top(int);
-drop function if exists public.admin_storage_set_extra(uuid, bigint, int, text);
+drop function if exists public.admin_storage_set_extra(uuid, bigint, int, text, bigint);
 drop function if exists public.livera_quota_guard();
 drop function if exists public.livera_storage_upload_ok(text);
 drop function if exists public.my_storage_status();
-drop function if exists public.livera_storage_used(uuid);
+drop function if exists public.livera_storage_used(uuid, text);
 drop function if exists public.livera_storage_breakdown(uuid);
-drop function if exists public.livera_storage_quota(uuid);
+drop function if exists public.livera_storage_quota(uuid, text);
 drop table if exists public.livera_storage_sources;
 drop table if exists public.livera_storage_extra;
 drop table if exists public.livera_storage_plans;
