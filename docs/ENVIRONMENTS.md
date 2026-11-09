@@ -36,13 +36,15 @@
 
 | 순서 | 파일 | 비고 |
 |---|---|---|
-| 1 | `000-master-all-in-one.sql` (너무 크면 part1→2→3) | 기본 구조. 이후 Project Settings ▸ API ▸ Exposed schemas 에 `public, livfolio, resume_archive, moapet` 확인 |
+| 1 | `000-master-all-in-one.sql` (너무 크면 part1→2→3 — v3.00.8 에서 all-in-one 과 동일 내용으로 다시 만듦) | 기본 구조. 이후 Project Settings ▸ API ▸ Exposed schemas 에 `public, livfolio, resume_archive, moapet` 확인 |
 | 2 | `BUNDLE-A-business.sql` | Business |
 | 3 | `BUNDLE-B-workout.sql` | Workout (1020 제외) |
 | 4 | `BUNDLE-C-membership.sql` | 멤버십(1020→1024→1033) |
 | 5 | `970`, `971`(최고관리자 지정: 본인 이메일로 수정 후), `973`, `980`~`996` 중 master 에 없는 것을 번호 순 | 관리자 역할·알림·산책 등. 파일 머리말의 선행 조건 확인 |
 | 6 | `997`→`998`, `1025`→`1032` | 사이트 조건·계정 연결·휴면·삭제 보안 |
 | 7 | `BUNDLE-D-1034-1044.sql` | 커뮤니티·저장 용량·C/C·백업 보강 |
+| 8 | `1045-admin-audit-mfa.sql` → `1046-payments-skeleton.sql` → `1047-client-errors.sql` | 관리자 감사·MFA / 결제 뼈대(꺼짐) / 화면 오류 기록. 1045 는 최고관리자(971) 지정 이후에 실행 |
+| 9 | `BUNDLE-D-1034-1044.sql` **한 번 더** | 1040 백업 규칙이 1045~1047 의 새 테이블을 포함하도록 마지막에 다시 실행(재실행 안전) |
 
 - 실행하지 않는 것: `900`(일회성 이행), `1000`~`1002`(진단용).
 - 끝나면 `scripts/*` 점검이 아니라, 테스트 사이트에서 가입→각 서비스 입력→내 계정 ▸ 통합 json 내려받기까지 직접 확인합니다.

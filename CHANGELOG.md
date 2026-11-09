@@ -1,3 +1,7 @@
+## v3.00.8 — 마스터 3분할 파일 최신화 + 스테이징 SQL 순서표 보강 (2026-11-09)
+
+- [SQL 없음] sql/000-master-part1~3 이 옛 버전(끝 약 700줄 누락)이어서 000-master-all-in-one 과 동일 내용으로 다시 만듦(이어 붙이면 원본과 일치 확인). docs/ENVIRONMENTS.md 순서표에 1045~1047 및 BUNDLE-D 재실행 추가
+
 ## v3.00.7 — 옛 이름 스키마 파일 정리 (2026-11-09)
 
 - [SQL 없음] 삭제: sql/livfolio-schema.sql, sql/resume-archive-schema.sql(각각 datasmith-asset/cv-schema 와 동일), sql/moapet-schema.sql(datasmith-pet-schema 의 옛 버전). 코드·배포·README 참조 없음. 900 파일 주석의 파일명만 새 이름으로 수정. 점검 스크립트 8종 통과

@@ -1,7 +1,7 @@
 -- ============================================================
--- [000-master part 1/3] 단일 마스터 3분할 — SQL Editor용
---   · 반드시 part1 → part2 → part3 순서로 실행해야 합니다.
---   · psql로 실행할 때는 이 파일들을 쓰지 말고 000-master-all-in-one.sql 하나를 쓰세요.
+-- [000-master part 1/3] 단일 마스터 3분할 — SQL Editor용 (000-master-all-in-one.sql 에서 자동 분할)
+--   · 반드시 part1 → part2 → part3 순서로 실행해야 합니다. 빈 프로젝트(스테이징)에 처음 설치할 때만 씁니다. 운영 DB 에서는 실행 금지.
+--   · 다음: part2
 -- ============================================================
 
 -- ============================================================
@@ -1837,3 +1837,243 @@ commit;
 -- =====================================================================
 begin;
 
+-- ============================================================
+-- [통합·탈퇴] 계정은 하나, 탈퇴도 하나
+--   어느 서비스에서 탈퇴하든 이 함수가 세 서비스의 데이터를 모두 지웁니다.
+--   (스키마가 아직 설치되지 않은 서비스는 자동으로 건너뜁니다)
+-- ============================================================
+create or replace function public.purge_account_services(p_uid uuid)
+returns void language plpgsql security definer set search_path = public as $$
+declare v_mail text;
+begin
+  select lower(coalesce(email, '')) into v_mail from auth.users where id = p_uid;
+
+  -- livfolio
+  if to_regclass('livfolio.audit_logs') is not null then
+    delete from livfolio.audit_logs
+      where actor_id = p_uid
+         or workspace_id in (select w.id from livfolio.workspaces w where w.owner_id = p_uid);
+  end if;
+    delete from livfolio.asset_transfers where from_user = p_uid or to_user = p_uid;
+  -- resume_archive
+  if to_regclass('resume_archive.profile') is not null then
+    delete from resume_archive.access_logs    where owner_id = p_uid;
+    delete from resume_archive.info_requests  where owner_id = p_uid;
+    delete from resume_archive.items          where owner_id = p_uid;
+    delete from resume_archive.sections       where owner_id = p_uid;
+    delete from resume_archive.access_codes   where owner_id = p_uid;
+    delete from resume_archive.profile        where owner_id = p_uid;
+    if v_mail is not null then
+      delete from resume_archive.signup_requests where lower(email) = v_mail;
+    end if;
+  end if;
+
+  -- moapet
+  if to_regclass('moapet.profiles') is not null then
+    delete from moapet.pet_members  where user_id = p_uid;
+    delete from moapet.pets         where owner_id = p_uid;
+    delete from moapet.posts        where author_id = p_uid;
+    delete from moapet.post_answers where author_id = p_uid;
+    delete from moapet.user_state   where user_id = p_uid;
+    delete from moapet.profiles     where id = p_uid;
+  end if;
+
+  -- 공용 태그 정리
+  delete from public.svc_users where user_id = p_uid;
+end $$;
+
+create or replace function livfolio.delete_my_account(p_confirm text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = livfolio, public, auth
+as $$
+declare
+  who uuid := auth.uid();
+  audits int := 0;
+begin
+  if who is null then
+    raise exception 'authentication required' using errcode = '42501';
+  end if;
+  if btrim(coalesce(p_confirm, '')) <> '계정 영구 삭제' then
+    raise exception 'confirmation text does not match';
+  end if;
+  -- [REENTRY] 탈퇴 이메일 기록 — 7일간 재가입·로그인 잠금
+  insert into livfolio.account_deletions (email, user_id, deleted_at)
+  select lower(u.email), u.id, now() from auth.users u where u.id = auth.uid()
+  on conflict (email) do update set deleted_at = excluded.deleted_at, user_id = excluded.user_id;
+
+  -- ① 내가 남긴 감사 기록 (소유 공간의 기록도 함께)
+  --    저장소 파일(storage.objects)은 여기서 지우지 않습니다. SQL 직접 삭제가
+  --    서버에서 금지되어 있으므로, 앱이 Storage API로 먼저 지웁니다.
+  delete from livfolio.audit_logs
+    where actor_id = who
+       or workspace_id in (select w.id from livfolio.workspaces w where w.owner_id = who);
+  get diagnostics audits = row_count;
+
+  -- ② [통합·탈퇴] 계정은 하나 — 어느 서비스에서 탈퇴하든 세 서비스의 데이터를
+  --    모두 지우고 auth 계정까지 삭제합니다.
+  perform public.purge_account_services(who);
+    perform public.hard_delete_auth_user(who);
+  if not found then
+    raise exception 'account not found';
+  end if;
+
+  return jsonb_build_object('ok', true, 'audits', audits);
+end $$;
+
+revoke all on function livfolio.delete_my_account(text) from public;
+grant execute on function livfolio.delete_my_account(text) to authenticated;
+
+commit;
+
+-- =====================================================================
+-- DATASMITH Asset_SQL_12 — 커뮤니티(토론장) 서버 준비          v2.4.0
+--   (산재 파일 SQL_12 · livfolio 스키마판)
+--   읽기: 로그인한 누구나 / 쓰기·삭제: 본인 글만 / 이메일·자산명·사진 미저장
+-- =====================================================================
+create extension if not exists pgcrypto;
+
+-- 1) 게시글 -------------------------------------------------------------
+create table if not exists livfolio.community_posts (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  nickname text not null default '익명',
+  body text not null,
+  snapshot jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now()
+);
+
+-- 2) 답글 ---------------------------------------------------------------
+create table if not exists livfolio.community_replies (
+  id uuid primary key default gen_random_uuid(),
+  post_id uuid not null references livfolio.community_posts(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  nickname text not null default '익명',
+  body text not null,
+  created_at timestamptz not null default now()
+);
+
+-- 3) 행 수준 보안(RLS) ---------------------------------------------------
+alter table livfolio.community_posts enable row level security;
+alter table livfolio.community_replies enable row level security;
+
+drop policy if exists community_posts_read on livfolio.community_posts;
+create policy community_posts_read on livfolio.community_posts
+  for select to authenticated using (true);
+
+drop policy if exists community_posts_insert on livfolio.community_posts;
+create policy community_posts_insert on livfolio.community_posts
+  for insert to authenticated with check (auth.uid() = user_id);
+
+drop policy if exists community_posts_delete on livfolio.community_posts;
+create policy community_posts_delete on livfolio.community_posts
+  for delete to authenticated using (auth.uid() = user_id);
+
+drop policy if exists community_replies_read on livfolio.community_replies;
+create policy community_replies_read on livfolio.community_replies
+  for select to authenticated using (true);
+
+drop policy if exists community_replies_insert on livfolio.community_replies;
+create policy community_replies_insert on livfolio.community_replies
+  for insert to authenticated with check (auth.uid() = user_id);
+
+drop policy if exists community_replies_delete on livfolio.community_replies;
+create policy community_replies_delete on livfolio.community_replies
+  for delete to authenticated using (auth.uid() = user_id);
+
+-- 4) 정렬 속도 -----------------------------------------------------------
+create index if not exists community_posts_created_idx
+  on livfolio.community_posts (created_at desc);
+create index if not exists community_replies_post_idx
+  on livfolio.community_replies (post_id, created_at);
+
+-- =====================================================================
+-- DATASMITH Asset_SQL_13 — 커뮤니티 자산 첨부 + 새 글 알림      v2.5.0
+--   (산재 파일 SQL_13 · livfolio 스키마판)
+--   1) 게시글에 첨부 자산 정보 칸(asset_card) 추가
+--   2) 알림 표(notifications) — 본인 것만 보이고 읽음·삭제도 본인만
+--   3) 새 글이 올라오면 글쓴이를 제외한 모든 사용자에게 알림 생성(트리거)
+-- =====================================================================
+create extension if not exists pgcrypto;
+
+-- 1) 첨부 자산 정보 칸 ---------------------------------------------------
+alter table livfolio.community_posts add column if not exists asset_card jsonb;
+
+-- 2) 알림 테이블 ---------------------------------------------------------
+create table if not exists livfolio.notifications (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  type text not null default 'community_post',
+  post_id uuid references livfolio.community_posts(id) on delete cascade,
+  title text not null,
+  body text not null default '',
+  read boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+alter table livfolio.notifications enable row level security;
+
+drop policy if exists notifications_read on livfolio.notifications;
+create policy notifications_read on livfolio.notifications
+  for select to authenticated using (auth.uid() = user_id);
+
+drop policy if exists notifications_update on livfolio.notifications;
+create policy notifications_update on livfolio.notifications
+  for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+drop policy if exists notifications_delete on livfolio.notifications;
+create policy notifications_delete on livfolio.notifications
+  for delete to authenticated using (auth.uid() = user_id);
+
+create index if not exists notifications_user_idx
+  on livfolio.notifications (user_id, created_at desc);
+
+-- 3) 새 글 알림 트리거 ----------------------------------------------------
+create or replace function livfolio.assetly_notify_new_post()
+returns trigger
+language plpgsql
+security definer
+set search_path = livfolio
+as $$
+begin
+  insert into livfolio.notifications (user_id, type, post_id, title, body)
+  select u.id, 'community_post', new.id,
+         new.nickname || '님이 토론장에 새 글을 올렸습니다.',
+         left(new.body, 60)
+  from auth.users u
+  where u.id <> new.user_id;
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_assetly_notify_new_post on livfolio.community_posts;
+create trigger trg_assetly_notify_new_post
+  after insert on livfolio.community_posts
+  for each row execute function livfolio.assetly_notify_new_post();
+
+-- 확인용 (선택)
+-- select count(*) from livfolio.community_posts;
+-- select count(*) from livfolio.notifications;
+
+
+-- ########## 2) DATASMITH CV ##########
+-- ============================================================
+-- 【RA】 DATASMITH CV · Supabase 설치 (v5.0 · 통합 프로젝트용)
+--  ------------------------------------------------------------
+--  통합 프로젝트(rnyfvhttbqkuaixotloc)에 설치합니다. 테이블은
+--  resume_archive 스키마로 옮겨져 있습니다 (svc_users/svc_overview 만 public).
+--
+--  원본(v5.0 · public 스키마용)에서 바뀐 것
+--    1) 모든 RA 테이블·함수가 resume_archive 스키마에 생성됩니다.
+--    2) 가입 트리거 이름이 on_auth_user_created_ra 로 분리됩니다.
+--       (livfolio·moapet 트리거와 절대 충돌하지 않음)
+--    3) ensure_profile 이 livfolio 가입자도 건드리지 않습니다.
+--    4) svc_users 가 livfolio 태그를 함께 관리합니다.
+--    5) delete_me() 는 resume 데이터만 지우고, 다른 서비스를 함께 쓰는
+--       계정의 auth 계정은 보존합니다.
+--
+--  실행: SQL Editor 에 전체 붙여넣기 → Run (여러 번 실행해도 안전)
+-- ============================================================
+
+create extension if not exists pgcrypto;

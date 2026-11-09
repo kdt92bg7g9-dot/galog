@@ -1,248 +1,8 @@
 -- ============================================================
--- [000-master part 2/3] 단일 마스터 3분할 — SQL Editor용
---   · part1 실행 직후에 이어서 실행합니다.
+-- [000-master part 2/3] 단일 마스터 3분할 — SQL Editor용 (000-master-all-in-one.sql 에서 자동 분할)
+--   · 반드시 part1 → part2 → part3 순서로 실행해야 합니다. 빈 프로젝트(스테이징)에 처음 설치할 때만 씁니다. 운영 DB 에서는 실행 금지.
+--   · part1 실행 직후에 이어서 실행합니다. 다음: part3
 -- ============================================================
-
--- ============================================================
--- [통합·탈퇴] 계정은 하나, 탈퇴도 하나
---   어느 서비스에서 탈퇴하든 이 함수가 세 서비스의 데이터를 모두 지웁니다.
---   (스키마가 아직 설치되지 않은 서비스는 자동으로 건너뜁니다)
--- ============================================================
-create or replace function public.purge_account_services(p_uid uuid)
-returns void language plpgsql security definer set search_path = public as $$
-declare v_mail text;
-begin
-  select lower(coalesce(email, '')) into v_mail from auth.users where id = p_uid;
-
-  -- livfolio
-  if to_regclass('livfolio.audit_logs') is not null then
-    delete from livfolio.audit_logs
-      where actor_id = p_uid
-         or workspace_id in (select w.id from livfolio.workspaces w where w.owner_id = p_uid);
-  end if;
-    delete from livfolio.asset_transfers where from_user = p_uid or to_user = p_uid;
-  -- resume_archive
-  if to_regclass('resume_archive.profile') is not null then
-    delete from resume_archive.access_logs    where owner_id = p_uid;
-    delete from resume_archive.info_requests  where owner_id = p_uid;
-    delete from resume_archive.items          where owner_id = p_uid;
-    delete from resume_archive.sections       where owner_id = p_uid;
-    delete from resume_archive.access_codes   where owner_id = p_uid;
-    delete from resume_archive.profile        where owner_id = p_uid;
-    if v_mail is not null then
-      delete from resume_archive.signup_requests where lower(email) = v_mail;
-    end if;
-  end if;
-
-  -- moapet
-  if to_regclass('moapet.profiles') is not null then
-    delete from moapet.pet_members  where user_id = p_uid;
-    delete from moapet.pets         where owner_id = p_uid;
-    delete from moapet.posts        where author_id = p_uid;
-    delete from moapet.post_answers where author_id = p_uid;
-    delete from moapet.user_state   where user_id = p_uid;
-    delete from moapet.profiles     where id = p_uid;
-  end if;
-
-  -- 공용 태그 정리
-  delete from public.svc_users where user_id = p_uid;
-end $$;
-
-create or replace function livfolio.delete_my_account(p_confirm text)
-returns jsonb
-language plpgsql
-security definer
-set search_path = livfolio, public, auth
-as $$
-declare
-  who uuid := auth.uid();
-  audits int := 0;
-begin
-  if who is null then
-    raise exception 'authentication required' using errcode = '42501';
-  end if;
-  if btrim(coalesce(p_confirm, '')) <> '계정 영구 삭제' then
-    raise exception 'confirmation text does not match';
-  end if;
-  -- [REENTRY] 탈퇴 이메일 기록 — 7일간 재가입·로그인 잠금
-  insert into livfolio.account_deletions (email, user_id, deleted_at)
-  select lower(u.email), u.id, now() from auth.users u where u.id = auth.uid()
-  on conflict (email) do update set deleted_at = excluded.deleted_at, user_id = excluded.user_id;
-
-  -- ① 내가 남긴 감사 기록 (소유 공간의 기록도 함께)
-  --    저장소 파일(storage.objects)은 여기서 지우지 않습니다. SQL 직접 삭제가
-  --    서버에서 금지되어 있으므로, 앱이 Storage API로 먼저 지웁니다.
-  delete from livfolio.audit_logs
-    where actor_id = who
-       or workspace_id in (select w.id from livfolio.workspaces w where w.owner_id = who);
-  get diagnostics audits = row_count;
-
-  -- ② [통합·탈퇴] 계정은 하나 — 어느 서비스에서 탈퇴하든 세 서비스의 데이터를
-  --    모두 지우고 auth 계정까지 삭제합니다.
-  perform public.purge_account_services(who);
-    perform public.hard_delete_auth_user(who);
-  if not found then
-    raise exception 'account not found';
-  end if;
-
-  return jsonb_build_object('ok', true, 'audits', audits);
-end $$;
-
-revoke all on function livfolio.delete_my_account(text) from public;
-grant execute on function livfolio.delete_my_account(text) to authenticated;
-
-commit;
-
--- =====================================================================
--- DATASMITH Asset_SQL_12 — 커뮤니티(토론장) 서버 준비          v2.4.0
---   (산재 파일 SQL_12 · livfolio 스키마판)
---   읽기: 로그인한 누구나 / 쓰기·삭제: 본인 글만 / 이메일·자산명·사진 미저장
--- =====================================================================
-create extension if not exists pgcrypto;
-
--- 1) 게시글 -------------------------------------------------------------
-create table if not exists livfolio.community_posts (
-  id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references auth.users(id) on delete cascade,
-  nickname text not null default '익명',
-  body text not null,
-  snapshot jsonb not null default '{}'::jsonb,
-  created_at timestamptz not null default now()
-);
-
--- 2) 답글 ---------------------------------------------------------------
-create table if not exists livfolio.community_replies (
-  id uuid primary key default gen_random_uuid(),
-  post_id uuid not null references livfolio.community_posts(id) on delete cascade,
-  user_id uuid not null references auth.users(id) on delete cascade,
-  nickname text not null default '익명',
-  body text not null,
-  created_at timestamptz not null default now()
-);
-
--- 3) 행 수준 보안(RLS) ---------------------------------------------------
-alter table livfolio.community_posts enable row level security;
-alter table livfolio.community_replies enable row level security;
-
-drop policy if exists community_posts_read on livfolio.community_posts;
-create policy community_posts_read on livfolio.community_posts
-  for select to authenticated using (true);
-
-drop policy if exists community_posts_insert on livfolio.community_posts;
-create policy community_posts_insert on livfolio.community_posts
-  for insert to authenticated with check (auth.uid() = user_id);
-
-drop policy if exists community_posts_delete on livfolio.community_posts;
-create policy community_posts_delete on livfolio.community_posts
-  for delete to authenticated using (auth.uid() = user_id);
-
-drop policy if exists community_replies_read on livfolio.community_replies;
-create policy community_replies_read on livfolio.community_replies
-  for select to authenticated using (true);
-
-drop policy if exists community_replies_insert on livfolio.community_replies;
-create policy community_replies_insert on livfolio.community_replies
-  for insert to authenticated with check (auth.uid() = user_id);
-
-drop policy if exists community_replies_delete on livfolio.community_replies;
-create policy community_replies_delete on livfolio.community_replies
-  for delete to authenticated using (auth.uid() = user_id);
-
--- 4) 정렬 속도 -----------------------------------------------------------
-create index if not exists community_posts_created_idx
-  on livfolio.community_posts (created_at desc);
-create index if not exists community_replies_post_idx
-  on livfolio.community_replies (post_id, created_at);
-
--- =====================================================================
--- DATASMITH Asset_SQL_13 — 커뮤니티 자산 첨부 + 새 글 알림      v2.5.0
---   (산재 파일 SQL_13 · livfolio 스키마판)
---   1) 게시글에 첨부 자산 정보 칸(asset_card) 추가
---   2) 알림 표(notifications) — 본인 것만 보이고 읽음·삭제도 본인만
---   3) 새 글이 올라오면 글쓴이를 제외한 모든 사용자에게 알림 생성(트리거)
--- =====================================================================
-create extension if not exists pgcrypto;
-
--- 1) 첨부 자산 정보 칸 ---------------------------------------------------
-alter table livfolio.community_posts add column if not exists asset_card jsonb;
-
--- 2) 알림 테이블 ---------------------------------------------------------
-create table if not exists livfolio.notifications (
-  id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references auth.users(id) on delete cascade,
-  type text not null default 'community_post',
-  post_id uuid references livfolio.community_posts(id) on delete cascade,
-  title text not null,
-  body text not null default '',
-  read boolean not null default false,
-  created_at timestamptz not null default now()
-);
-
-alter table livfolio.notifications enable row level security;
-
-drop policy if exists notifications_read on livfolio.notifications;
-create policy notifications_read on livfolio.notifications
-  for select to authenticated using (auth.uid() = user_id);
-
-drop policy if exists notifications_update on livfolio.notifications;
-create policy notifications_update on livfolio.notifications
-  for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
-
-drop policy if exists notifications_delete on livfolio.notifications;
-create policy notifications_delete on livfolio.notifications
-  for delete to authenticated using (auth.uid() = user_id);
-
-create index if not exists notifications_user_idx
-  on livfolio.notifications (user_id, created_at desc);
-
--- 3) 새 글 알림 트리거 ----------------------------------------------------
-create or replace function livfolio.assetly_notify_new_post()
-returns trigger
-language plpgsql
-security definer
-set search_path = livfolio
-as $$
-begin
-  insert into livfolio.notifications (user_id, type, post_id, title, body)
-  select u.id, 'community_post', new.id,
-         new.nickname || '님이 토론장에 새 글을 올렸습니다.',
-         left(new.body, 60)
-  from auth.users u
-  where u.id <> new.user_id;
-  return new;
-end;
-$$;
-
-drop trigger if exists trg_assetly_notify_new_post on livfolio.community_posts;
-create trigger trg_assetly_notify_new_post
-  after insert on livfolio.community_posts
-  for each row execute function livfolio.assetly_notify_new_post();
-
--- 확인용 (선택)
--- select count(*) from livfolio.community_posts;
--- select count(*) from livfolio.notifications;
-
-
--- ########## 2) DATASMITH CV ##########
--- ============================================================
--- 【RA】 DATASMITH CV · Supabase 설치 (v5.0 · 통합 프로젝트용)
---  ------------------------------------------------------------
---  통합 프로젝트(rnyfvhttbqkuaixotloc)에 설치합니다. 테이블은
---  resume_archive 스키마로 옮겨져 있습니다 (svc_users/svc_overview 만 public).
---
---  원본(v5.0 · public 스키마용)에서 바뀐 것
---    1) 모든 RA 테이블·함수가 resume_archive 스키마에 생성됩니다.
---    2) 가입 트리거 이름이 on_auth_user_created_ra 로 분리됩니다.
---       (livfolio·moapet 트리거와 절대 충돌하지 않음)
---    3) ensure_profile 이 livfolio 가입자도 건드리지 않습니다.
---    4) svc_users 가 livfolio 태그를 함께 관리합니다.
---    5) delete_me() 는 resume 데이터만 지우고, 다른 서비스를 함께 쓰는
---       계정의 auth 계정은 보존합니다.
---
---  실행: SQL Editor 에 전체 붙여넣기 → Run (여러 번 실행해도 안전)
--- ============================================================
-
-create extension if not exists pgcrypto;
 
 -- ============================================================
 -- 1. [RA] 테이블
@@ -1480,4 +1240,673 @@ notify pgrst, 'reload schema';
 -- ============================================================
 
 -- ============================================================
+
+-- ============================================================
+-- [INTEGRATED BACKUP] 세 서비스 통합 백업 · 복원 (v4)
+-- ============================================================
+begin;
+create or replace function public.export_all_my_data()
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  me uuid := auth.uid();
+  out jsonb := jsonb_build_object('app', 'livera-integrated', 'version', 1, 'exported_at', to_char(now(), 'YYYY-MM-DD"T"HH24:MI:SS'));
+begin
+  if me is null then raise exception 'not_authenticated'; end if;
+  out := out || jsonb_build_object('livfolio', jsonb_build_object(
+    'profiles', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.profiles where id = me) t),
+    'user_prefs', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.user_prefs where user_id = me) t),
+    'account_sync_state', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.account_sync_state where user_id = me) t),
+    'research_usage', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.research_usage where user_id = me) t),
+    'workspaces', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.workspaces where owner_id = me) t),
+    'workspace_members', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.workspace_members where user_id = me) t),
+    'assets', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.assets where owner_id = me) t),
+    'disposals', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.disposals where owner_id = me) t),
+    'transactions', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.transactions where owner_id = me) t),
+    'evidence', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.evidence where owner_id = me) t),
+    'xp_entries', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.xp_entries where owner_id = me) t),
+    'audit_logs', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.audit_logs where actor_id = me) t),
+    'market_samples', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.market_samples where owner_id = me) t),
+    'household_invites', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.household_invites where owner_id = me) t),
+    'household_links', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.household_links where owner_id = me) t),
+    'shared_items', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.shared_items where owner_id = me) t),
+    'asset_comments', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.asset_comments where owner_id = me) t),
+    'comment_notifications', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.comment_notifications where owner_id = me) t),
+    'community_posts', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.community_posts where user_id = me) t),
+    'community_replies', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.community_replies where user_id = me) t),
+    'notifications', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from livfolio.notifications where user_id = me) t)
+  ));
+  out := out || jsonb_build_object('moapet', jsonb_build_object(
+    'profiles', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from moapet.profiles where id = me) t),
+    'pets', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from moapet.pets where owner_id = me) t),
+    'pet_members', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from moapet.pet_members where user_id = me) t),
+    'feed_logs', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from moapet.feed_logs where user_id = me) t),
+    'walks', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from moapet.walks where user_id = me) t),
+    'activities', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from moapet.activities where user_id = me) t),
+    'vaccinations', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from moapet.vaccinations where user_id = me) t),
+    'weights', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from moapet.weights where user_id = me) t),
+    'ingredient_scans', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from moapet.ingredient_scans where user_id = me) t),
+    'posts', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from moapet.posts where author_id = me) t),
+    'post_answers', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from moapet.post_answers where author_id = me) t),
+    'care_checks', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from moapet.care_checks where user_id = me) t),
+    'pet_state', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from moapet.pet_state where pet_id in (select id from moapet.pets where owner_id = me)) t),
+    'user_state', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from moapet.user_state where user_id = me) t)
+  ));
+  out := out || jsonb_build_object('resume_archive', jsonb_build_object(
+    'profile', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from resume_archive.profile where (owner_id = me or owner_id is null)) t),
+    'sections', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from resume_archive.sections where (owner_id = me or owner_id is null)) t),
+    'items', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from resume_archive.items where (owner_id = me or owner_id is null)) t),
+    'access_codes', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from resume_archive.access_codes where (owner_id = me or owner_id is null)) t),
+    'access_logs', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from resume_archive.access_logs where (owner_id = me or owner_id is null)) t),
+    'info_requests', (select coalesce(jsonb_agg(t), '[]'::jsonb) from (select * from resume_archive.info_requests where (owner_id = me or owner_id is null)) t)
+  ));
+  return out;
+end $$;
+revoke all on function public.export_all_my_data() from public;
+grant execute on function public.export_all_my_data() to authenticated;
+create or replace function public.import_all_my_data(p_json jsonb)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  me uuid := auth.uid();
+  rep jsonb := '{}'::jsonb;
+  arr jsonb; r jsonb; ok int; bad int; tbl record; secmap jsonb := '{}'::jsonb; rec record; old_key text;
+begin
+  if me is null then raise exception 'not_authenticated'; end if;
+  if p_json is null or p_json->>'app' is distinct from 'livera-integrated' then
+    raise exception 'not a livera-integrated backup';
+  end if;
+  begin delete from moapet.user_state where user_id = me; exception when others then null; end;
+  begin delete from moapet.pet_state where pet_id in (select id from moapet.pets where owner_id = me); exception when others then null; end;
+  begin delete from moapet.care_checks where user_id = me; exception when others then null; end;
+  begin delete from moapet.post_answers where author_id = me; exception when others then null; end;
+  begin delete from moapet.posts where author_id = me; exception when others then null; end;
+  begin delete from moapet.ingredient_scans where user_id = me; exception when others then null; end;
+  begin delete from moapet.weights where user_id = me; exception when others then null; end;
+  begin delete from moapet.vaccinations where user_id = me; exception when others then null; end;
+  begin delete from moapet.activities where user_id = me; exception when others then null; end;
+  begin delete from moapet.walks where user_id = me; exception when others then null; end;
+  begin delete from moapet.feed_logs where user_id = me; exception when others then null; end;
+  begin delete from moapet.pet_members where user_id = me; exception when others then null; end;
+  begin delete from resume_archive.info_requests where (owner_id = me or owner_id is null); exception when others then null; end;
+  begin delete from resume_archive.access_logs where (owner_id = me or owner_id is null); exception when others then null; end;
+  begin delete from resume_archive.access_codes where (owner_id = me or owner_id is null); exception when others then null; end;
+  begin delete from resume_archive.items where (owner_id = me or owner_id is null); exception when others then null; end;
+  begin delete from livfolio.notifications where user_id = me; exception when others then null; end;
+  begin delete from livfolio.community_replies where user_id = me; exception when others then null; end;
+  begin delete from livfolio.community_posts where user_id = me; exception when others then null; end;
+  begin delete from livfolio.comment_notifications where owner_id = me; exception when others then null; end;
+  begin delete from livfolio.asset_comments where owner_id = me; exception when others then null; end;
+  begin delete from livfolio.shared_items where owner_id = me; exception when others then null; end;
+  begin delete from livfolio.household_links where owner_id = me; exception when others then null; end;
+  begin delete from livfolio.household_invites where owner_id = me; exception when others then null; end;
+  begin delete from livfolio.market_samples where owner_id = me; exception when others then null; end;
+  begin delete from livfolio.audit_logs where actor_id = me; exception when others then null; end;
+  begin delete from livfolio.xp_entries where owner_id = me; exception when others then null; end;
+  begin delete from livfolio.evidence where owner_id = me; exception when others then null; end;
+  begin delete from livfolio.transactions where owner_id = me; exception when others then null; end;
+  begin delete from livfolio.disposals where owner_id = me; exception when others then null; end;
+  begin delete from livfolio.assets where owner_id = me; exception when others then null; end;
+  begin delete from livfolio.workspace_members where user_id = me; exception when others then null; end;
+  begin delete from resume_archive.sections where (owner_id = me or owner_id is null); exception when others then null; end;
+  begin delete from resume_archive.profile where (owner_id = me or owner_id is null); exception when others then null; end;
+  begin delete from moapet.pets where owner_id = me; exception when others then null; end;
+  begin delete from moapet.profiles where id = me; exception when others then null; end;
+  begin delete from livfolio.workspaces where owner_id = me; exception when others then null; end;
+  begin delete from livfolio.research_usage where user_id = me; exception when others then null; end;
+  begin delete from livfolio.account_sync_state where user_id = me; exception when others then null; end;
+  begin delete from livfolio.user_prefs where user_id = me; exception when others then null; end;
+  begin delete from livfolio.profiles where id = me; exception when others then null; end;
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'livfolio'->'profiles', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'livfolio', 'profiles', 'livfolio', 'profiles') using jsonb_set(r, '{id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{livfolio.profiles.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{livfolio.profiles.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'livfolio'->'user_prefs', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'livfolio', 'user_prefs', 'livfolio', 'user_prefs') using jsonb_set(r, '{user_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{livfolio.user_prefs.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{livfolio.user_prefs.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'livfolio'->'account_sync_state', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'livfolio', 'account_sync_state', 'livfolio', 'account_sync_state') using jsonb_set(r, '{user_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{livfolio.account_sync_state.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{livfolio.account_sync_state.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'livfolio'->'research_usage', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'livfolio', 'research_usage', 'livfolio', 'research_usage') using jsonb_set(r, '{user_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{livfolio.research_usage.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{livfolio.research_usage.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'livfolio'->'workspaces', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'livfolio', 'workspaces', 'livfolio', 'workspaces') using jsonb_set(r, '{owner_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{livfolio.workspaces.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{livfolio.workspaces.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'moapet'->'profiles', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'moapet', 'profiles', 'moapet', 'profiles') using jsonb_set(r, '{id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{moapet.profiles.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{moapet.profiles.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'moapet'->'pets', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'moapet', 'pets', 'moapet', 'pets') using jsonb_set(r, '{owner_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{moapet.pets.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{moapet.pets.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'resume_archive'->'profile', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      if (r->>'id') is not null and exists (select 1 from resume_archive.profile t where t.id::text = r->>'id') then r := r - 'id'; end if;
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'resume_archive', 'profile', 'resume_archive', 'profile') using jsonb_set(r, '{owner_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+    if ok >= 1 then exit; end if;
+  end loop;
+  rep := jsonb_set(rep, '{resume_archive.profile.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{resume_archive.profile.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'resume_archive'->'sections', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      old_key := r->>'id';
+      if (r->>'id') is not null and exists (select 1 from resume_archive.sections t where t.id::text = r->>'id') then r := r - 'id'; end if;
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1) returning id', 'resume_archive', 'sections', 'resume_archive', 'sections') into rec using jsonb_set(r, '{owner_id}', to_jsonb(me));
+      if old_key is not null then secmap := secmap || jsonb_build_object(old_key, to_jsonb(rec.id)); end if;
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{resume_archive.sections.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{resume_archive.sections.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'livfolio'->'workspace_members', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'livfolio', 'workspace_members', 'livfolio', 'workspace_members') using jsonb_set(r, '{user_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{livfolio.workspace_members.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{livfolio.workspace_members.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'livfolio'->'assets', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'livfolio', 'assets', 'livfolio', 'assets') using jsonb_set(r, '{owner_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{livfolio.assets.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{livfolio.assets.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'livfolio'->'disposals', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'livfolio', 'disposals', 'livfolio', 'disposals') using jsonb_set(r, '{owner_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{livfolio.disposals.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{livfolio.disposals.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'livfolio'->'transactions', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'livfolio', 'transactions', 'livfolio', 'transactions') using jsonb_set(r, '{owner_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{livfolio.transactions.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{livfolio.transactions.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'livfolio'->'evidence', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'livfolio', 'evidence', 'livfolio', 'evidence') using jsonb_set(r, '{owner_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{livfolio.evidence.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{livfolio.evidence.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'livfolio'->'xp_entries', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'livfolio', 'xp_entries', 'livfolio', 'xp_entries') using jsonb_set(r, '{owner_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{livfolio.xp_entries.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{livfolio.xp_entries.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'livfolio'->'audit_logs', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'livfolio', 'audit_logs', 'livfolio', 'audit_logs') using jsonb_set(r, '{actor_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{livfolio.audit_logs.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{livfolio.audit_logs.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'livfolio'->'market_samples', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'livfolio', 'market_samples', 'livfolio', 'market_samples') using jsonb_set(r, '{owner_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{livfolio.market_samples.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{livfolio.market_samples.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'livfolio'->'household_invites', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'livfolio', 'household_invites', 'livfolio', 'household_invites') using jsonb_set(r, '{owner_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{livfolio.household_invites.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{livfolio.household_invites.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'livfolio'->'household_links', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'livfolio', 'household_links', 'livfolio', 'household_links') using jsonb_set(r, '{owner_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{livfolio.household_links.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{livfolio.household_links.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'livfolio'->'shared_items', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'livfolio', 'shared_items', 'livfolio', 'shared_items') using jsonb_set(r, '{owner_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{livfolio.shared_items.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{livfolio.shared_items.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'livfolio'->'asset_comments', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'livfolio', 'asset_comments', 'livfolio', 'asset_comments') using jsonb_set(r, '{owner_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{livfolio.asset_comments.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{livfolio.asset_comments.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'livfolio'->'comment_notifications', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'livfolio', 'comment_notifications', 'livfolio', 'comment_notifications') using jsonb_set(r, '{owner_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{livfolio.comment_notifications.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{livfolio.comment_notifications.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'livfolio'->'community_posts', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'livfolio', 'community_posts', 'livfolio', 'community_posts') using jsonb_set(r, '{user_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{livfolio.community_posts.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{livfolio.community_posts.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'livfolio'->'community_replies', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'livfolio', 'community_replies', 'livfolio', 'community_replies') using jsonb_set(r, '{user_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{livfolio.community_replies.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{livfolio.community_replies.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'livfolio'->'notifications', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'livfolio', 'notifications', 'livfolio', 'notifications') using jsonb_set(r, '{user_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{livfolio.notifications.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{livfolio.notifications.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'resume_archive'->'items', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      if (r->>'id') is not null and exists (select 1 from resume_archive.items t where t.id::text = r->>'id') then r := r - 'id'; end if;
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'resume_archive', 'items', 'resume_archive', 'items') using jsonb_set(jsonb_set(r, '{owner_id}', to_jsonb(me)), '{section_id}', coalesce(secmap->(r->>'section_id'), r->'section_id'));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{resume_archive.items.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{resume_archive.items.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'resume_archive'->'access_codes', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      if (r->>'id') is not null and exists (select 1 from resume_archive.access_codes t where t.id::text = r->>'id') then r := r - 'id'; end if;
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'resume_archive', 'access_codes', 'resume_archive', 'access_codes') using jsonb_set(r, '{owner_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{resume_archive.access_codes.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{resume_archive.access_codes.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'resume_archive'->'access_logs', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      if (r->>'id') is not null and exists (select 1 from resume_archive.access_logs t where t.id::text = r->>'id') then r := r - 'id'; end if;
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'resume_archive', 'access_logs', 'resume_archive', 'access_logs') using jsonb_set(r, '{owner_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{resume_archive.access_logs.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{resume_archive.access_logs.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'resume_archive'->'info_requests', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      if (r->>'id') is not null and exists (select 1 from resume_archive.info_requests t where t.id::text = r->>'id') then r := r - 'id'; end if;
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'resume_archive', 'info_requests', 'resume_archive', 'info_requests') using jsonb_set(r, '{owner_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{resume_archive.info_requests.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{resume_archive.info_requests.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'moapet'->'pet_members', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'moapet', 'pet_members', 'moapet', 'pet_members') using jsonb_set(r, '{user_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{moapet.pet_members.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{moapet.pet_members.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'moapet'->'feed_logs', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'moapet', 'feed_logs', 'moapet', 'feed_logs') using jsonb_set(r, '{user_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{moapet.feed_logs.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{moapet.feed_logs.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'moapet'->'walks', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'moapet', 'walks', 'moapet', 'walks') using jsonb_set(r, '{user_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{moapet.walks.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{moapet.walks.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'moapet'->'activities', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'moapet', 'activities', 'moapet', 'activities') using jsonb_set(r, '{user_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{moapet.activities.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{moapet.activities.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'moapet'->'vaccinations', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'moapet', 'vaccinations', 'moapet', 'vaccinations') using jsonb_set(r, '{user_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{moapet.vaccinations.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{moapet.vaccinations.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'moapet'->'weights', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'moapet', 'weights', 'moapet', 'weights') using jsonb_set(r, '{user_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{moapet.weights.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{moapet.weights.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'moapet'->'ingredient_scans', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'moapet', 'ingredient_scans', 'moapet', 'ingredient_scans') using jsonb_set(r, '{user_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{moapet.ingredient_scans.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{moapet.ingredient_scans.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'moapet'->'posts', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'moapet', 'posts', 'moapet', 'posts') using jsonb_set(r, '{author_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{moapet.posts.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{moapet.posts.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'moapet'->'post_answers', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'moapet', 'post_answers', 'moapet', 'post_answers') using jsonb_set(r, '{author_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{moapet.post_answers.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{moapet.post_answers.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'moapet'->'care_checks', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'moapet', 'care_checks', 'moapet', 'care_checks') using jsonb_set(r, '{user_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{moapet.care_checks.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{moapet.care_checks.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'moapet'->'pet_state', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'moapet', 'pet_state', 'moapet', 'pet_state') using r;
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{moapet.pet_state.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{moapet.pet_state.skipped}', to_jsonb(bad));
+  ok := 0; bad := 0;
+  arr := coalesce(p_json->'moapet'->'user_state', '[]'::jsonb);
+  for r in select jsonb_array_elements(arr) loop
+    begin
+      execute format('insert into %I.%I select * from jsonb_populate_record(null::%I.%I, $1)', 'moapet', 'user_state', 'moapet', 'user_state') using jsonb_set(r, '{user_id}', to_jsonb(me));
+      ok := ok + 1;
+    exception when others then bad := bad + 1;
+    end;
+  end loop;
+  rep := jsonb_set(rep, '{moapet.user_state.inserted}', to_jsonb(ok));
+  rep := jsonb_set(rep, '{moapet.user_state.skipped}', to_jsonb(bad));
+  -- [SEQ FIX v5] 시퀀스(serial) id 테이블: 복원 후 시퀀스를 최대 id로 재조정
+  -- (uuid 테이블은 자동 건너뜀) → /datasmith-cv/고유id 링크 보존 + 신규 생성 충돌 방지
+  for tbl in
+    select 'resume_archive' sch, t.tbl, 'id' col from (values ('profile'),('sections'),('items'),('access_codes'),('access_logs'),('info_requests')) as t(tbl)
+    union all
+    select 'livfolio', t.tbl, 'id' from (values ('workspaces'),('assets'),('disposals'),('transactions'),('xp_entries'),('evidence'),('community_posts'),('community_replies'),('notifications'),('comment_notifications'),('asset_comments'),('shared_items'),('household_links'),('household_invites'),('audit_logs'),('market_samples')) as t(tbl)
+    union all
+    select 'moapet', t.tbl, 'id' from (values ('profiles'),('pets'),('pet_members'),('feed_logs'),('walks'),('activities'),('user_state')) as t(tbl)
+  loop
+    begin
+      if pg_get_serial_sequence(format('%I.%I', tbl.sch, tbl.tbl), tbl.col) is not null then
+        execute format('select setval(%L, coalesce((select max(%I) from %I.%I), 1))',
+          pg_get_serial_sequence(format('%I.%I', tbl.sch, tbl.tbl), tbl.col), tbl.col, tbl.sch, tbl.tbl);
+      end if;
+    exception when others then null;
+    end;
+  end loop;
+  return jsonb_build_object('ok', true, 'detail', rep);
+end $$;
+revoke all on function public.import_all_my_data(jsonb) from public;
+grant execute on function public.import_all_my_data(jsonb) to authenticated;
+commit;
+notify pgrst, 'reload schema';
+
+-- ============================================================
+-- [RESUME OWNER BACKFILL v1] 2026-11-06 (000-master 편의 포함분)
+-- ============================================================
+-- ============================================================
+-- [RESUME OWNER BACKFILL v1] 2026-11-06
+-- 문제: resume_archive 테이블들의 owner_id 가 비어 있어
+--       통합 백업(export_all_my_data)에서 레쥬메 데이터가 빈 배열로 나옴.
+-- 해결: 1) 기존 NULL owner_id 행을 관리자 계정으로 일괄 등록
+--       2) 이후 INSERT 시 owner_id 자동 채움 트리거 (비로그인 열람 요청도 관리자 소속으로)
+-- 주의: 관리자 이메일이 바뀌면 아래 'itsgibum@gmail.com' 를 새 이메일로 바꿔 다시 실행.
+-- ============================================================
+
+create or replace function public.resume_set_owner() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  new.owner_id := coalesce(
+    new.owner_id,
+    auth.uid(),
+    (select id from auth.users where email = 'itsgibum@gmail.com' limit 1)
+  );
+  return new;
+end $$;
+
+do $$
+declare uid uuid;
+begin
+  select id into uid from auth.users where email = 'itsgibum@gmail.com' limit 1;
+  if uid is null then raise exception 'admin user not found (itsgibum@gmail.com)'; end if;
+  update resume_archive.profile       set owner_id = uid where owner_id is null
+       or owner_id in (select id from auth.users where email = 'gibum.hyun@glion.ch'); -- 구 fallback 소유분도 최고관리자로 이전(1회 후 no-op)
+  update resume_archive.sections      set owner_id = uid where owner_id is null
+       or owner_id in (select id from auth.users where email = 'gibum.hyun@glion.ch'); -- 구 fallback 소유분도 최고관리자로 이전(1회 후 no-op)
+  update resume_archive.items         set owner_id = uid where owner_id is null
+       or owner_id in (select id from auth.users where email = 'gibum.hyun@glion.ch'); -- 구 fallback 소유분도 최고관리자로 이전(1회 후 no-op)
+  update resume_archive.access_codes  set owner_id = uid where owner_id is null
+       or owner_id in (select id from auth.users where email = 'gibum.hyun@glion.ch'); -- 구 fallback 소유분도 최고관리자로 이전(1회 후 no-op)
+  update resume_archive.access_logs   set owner_id = uid where owner_id is null
+       or owner_id in (select id from auth.users where email = 'gibum.hyun@glion.ch'); -- 구 fallback 소유분도 최고관리자로 이전(1회 후 no-op)
+  update resume_archive.info_requests set owner_id = uid where owner_id is null
+       or owner_id in (select id from auth.users where email = 'gibum.hyun@glion.ch'); -- 구 fallback 소유분도 최고관리자로 이전(1회 후 no-op)
+end $$;
+
+drop trigger if exists trg_profile_owner on resume_archive.profile;
+create trigger trg_profile_owner before insert on resume_archive.profile
+  for each row execute function public.resume_set_owner();
+drop trigger if exists trg_sections_owner on resume_archive.sections;
+create trigger trg_sections_owner before insert on resume_archive.sections
+  for each row execute function public.resume_set_owner();
+drop trigger if exists trg_items_owner on resume_archive.items;
+create trigger trg_items_owner before insert on resume_archive.items
+  for each row execute function public.resume_set_owner();
+drop trigger if exists trg_codes_owner on resume_archive.access_codes;
+create trigger trg_codes_owner before insert on resume_archive.access_codes
+  for each row execute function public.resume_set_owner();
+drop trigger if exists trg_logs_owner on resume_archive.access_logs;
+create trigger trg_logs_owner before insert on resume_archive.access_logs
+  for each row execute function public.resume_set_owner();
+drop trigger if exists trq_requests_owner on resume_archive.info_requests;
+create trigger trq_requests_owner before insert on resume_archive.info_requests
+  for each row execute function public.resume_set_owner();
+
+notify pgrst, 'reload schema';
 
