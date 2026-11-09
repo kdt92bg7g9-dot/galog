@@ -1,6 +1,6 @@
 -- ============================================================
 -- [000-master part 1/3] 단일 마스터 3분할 — SQL Editor용 (000-master-all-in-one.sql 에서 자동 분할)
---   · 반드시 part1 → part2 → part3 순서로 실행해야 합니다. 빈 프로젝트(스테이징)에 처음 설치할 때만 씁니다. 운영 DB 에서는 실행 금지.
+--   · 반드시 999-membership.sql 을 먼저 실행한 뒤 part1 → part2 → part3 순서로 실행합니다. 빈 프로젝트(스테이징) 새 설치 전용 — 운영 DB 에서는 실행 금지.
 --   · 다음: part2
 -- ============================================================
 
@@ -397,6 +397,7 @@ do $$
 declare t text;
 begin
   foreach t in array array['assets', 'disposals', 'transactions', 'evidence'] loop
+    continue when to_regclass('public.'||t) is null; -- 빈 프로젝트(새 설치)에는 옛 public 테이블이 없으므로 건너뜀
     execute format('drop policy if exists %I_select on public.%I', t, t);
     execute format(
       'create policy %I_select on public.%I for select using (livfolio.is_workspace_member(workspace_id))', t, t);
@@ -2077,3 +2078,87 @@ create trigger trg_assetly_notify_new_post
 -- ============================================================
 
 create extension if not exists pgcrypto;
+
+-- ============================================================
+-- 1. [RA] 테이블
+-- ============================================================
+create table if not exists resume_archive.profile (
+  id         smallint primary key default 1,
+  full_name  text not null default '',
+  role       text not null default '',
+  summary    text not null default '',
+  email      text not null default '',
+  phone      text not null default '',
+  location   text not null default '',
+  photo_url  text not null default '',
+  links      jsonb not null default '[]'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists resume_archive.sections (
+  id          uuid primary key default gen_random_uuid(),
+  title       text not null default '새 섹션',
+  kind        text not null default 'timeline' check (kind in ('timeline','grid','text')),
+  description text not null default '',
+  position    int  not null default 0,
+  visible     boolean not null default true,
+  created_at  timestamptz not null default now()
+);
+
+create table if not exists resume_archive.items (
+  id          uuid primary key default gen_random_uuid(),
+  section_id  uuid not null references resume_archive.sections(id) on delete cascade,
+  title       text not null default '',
+  org         text not null default '',
+  period      text not null default '',
+  description text not null default '',
+  tags        text[] not null default '{}',
+  link        text not null default '',
+  position    int not null default 0,
+  created_at  timestamptz not null default now()
+);
+create index if not exists items_section_idx on resume_archive.items (section_id, position);
+
+create table if not exists resume_archive.access_codes (
+  id           uuid primary key default gen_random_uuid(),
+  code         text not null unique,
+  label        text not null default '',
+  expires_at   timestamptz,
+  revoked      boolean not null default false,
+  uses         int not null default 0,
+  last_used_at timestamptz,
+  created_at   timestamptz not null default now()
+);
+
+create table if not exists resume_archive.access_logs (
+  id         bigserial primary key,
+  code       text not null,
+  owner_id   uuid,
+  user_agent text,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists resume_archive.signup_requests (
+  id           uuid primary key default gen_random_uuid(),
+  name         text not null,
+  email        text not null,
+  note         text,
+  status       text not null default 'pending',
+  invite_token text unique,
+  invited_at   timestamptz,
+  used_at      timestamptz,
+  created_at   timestamptz not null default now()
+);
+
+create table if not exists resume_archive.info_requests (
+  id              uuid primary key default gen_random_uuid(),
+  owner_id        uuid not null references auth.users(id) on delete cascade,
+  access_code     text not null,
+  item_id         uuid,
+  item_title      text not null default '',
+  requester_email text not null,
+  message         text not null default '',
+  status          text not null default 'pending',
+  created_at      timestamptz not null default now(),
+  resolved_at     timestamptz
+);

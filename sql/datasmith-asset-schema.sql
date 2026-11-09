@@ -372,6 +372,7 @@ do $$
 declare t text;
 begin
   foreach t in array array['assets', 'disposals', 'transactions', 'evidence'] loop
+    continue when to_regclass('public.'||t) is null; -- 빈 프로젝트(새 설치)에는 옛 public 테이블이 없으므로 건너뜀
     execute format('drop policy if exists %I_select on public.%I', t, t);
     execute format(
       'create policy %I_select on public.%I for select using (livfolio.is_workspace_member(workspace_id))', t, t);

@@ -1,3 +1,7 @@
+## v3.00.9 — 빈 DB(스테이징) 새 설치 오류 수정 (2026-11-09)
+
+- [SQL 있음·운영 영향 없음] 000-master(+part1~3)에 930-os(알림 테이블) 포함, 빈 프로젝트에서 실패하던 옛 public 정책 줄(`continue when to_regclass`)과 최고관리자 없을 때 중단되던 줄 수정(920·datasmith-asset-schema 동일). 운영 DB 는 이미 설치되어 있어 실행 불필요. docs/ENVIRONMENTS.md 순서표를 시험 통과한 순서로 교체
+
 ## v3.00.8 — 마스터 3분할 파일 최신화 + 스테이징 SQL 순서표 보강 (2026-11-09)
 
 - [SQL 없음] sql/000-master-part1~3 이 옛 버전(끝 약 700줄 누락)이어서 000-master-all-in-one 과 동일 내용으로 다시 만듦(이어 붙이면 원본과 일치 확인). docs/ENVIRONMENTS.md 순서표에 1045~1047 및 BUNDLE-D 재실행 추가
