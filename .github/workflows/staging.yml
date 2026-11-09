@@ -38,6 +38,8 @@ jobs:
             --exclude='./README.md' --exclude='./package.json' --exclude='./package-lock.json' --exclude='./VERSION' \
             --exclude='./livfolio-src' --exclude='./OPERATING_RULES.md' --exclude='./DESIGN-SYSTEM-v3.md' -cf - . | tar -xf - -C _site
           test -f _site/index.html && test -d _site/datasmith-asset/_next
+      - name: 내부 저장 이름 전환 스위치 (scripts/schema-names.staging)
+        run: node scripts/apply-schema-names.js _site staging
       - name: Make staging copy (test server swap + TEST banner + noindex + safety check)
         env:
           STAGING_SUPABASE_HOST: ${{ vars.STAGING_SUPABASE_HOST }}

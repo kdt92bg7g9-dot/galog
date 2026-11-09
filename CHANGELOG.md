@@ -1,3 +1,7 @@
+## v3.02.0 — 내부 저장 이름 변경 준비(스테이징 시험용) (2026-11-10)
+
+- [SQL 있음·스테이징 먼저] sql/1048-rename-schemas.sql (+ rollback): livfolio→datasmith_asset, moapet→datasmith_pet, resume_archive→datasmith_cv. 데이터·서비스 구분값·백업 키는 그대로. 빌드 스위치 scripts/schema-names.staging=new / production=old (운영은 변경 없음). 자세한 순서: docs/SCHEMA-RENAME.md
+
 ## v3.01.9 — 서비스 이름 표기 통일 (2026-11-10)
 
 - [SQL 없음] 브라우저 탭·홈화면 추가 이름을 6개 서비스 모두 「DATASMITH 서비스명」 형식으로 통일(Asset·Pet·CV 는 기존에 「DATASMITH」만 나오던 것을 수정). 화면 안의 글자·기능은 그대로
