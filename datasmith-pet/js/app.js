@@ -3681,7 +3681,7 @@ function viewActivity() {
         ${active
           ? `<button class="btn btn-sig" data-act="walk-stop">■ 산책 종료</button>`
           : `<button class="btn btn-primary" data-act="walk-start">▶ 산책 시작</button>`}
-        <button class="btn btn-line" data-act="add-walk">수동 입력</button>
+        <button class="btn btn-line" data-act="add-walk">수동 입력</button>${window.WalkGps && window.WalkGps.getPref() ? `<button class="btn btn-line" id="wgResetBtn" data-wg="reset" title="저장해 둔 위치 허용·거부 선택을 지우고 다음 산책부터 다시 묻습니다">위치 설정 해제</button>` : ''}
         ${active ? `<button class="btn btn-line" data-act="walk-cancel" style="flex:0 0 100%;color:var(--ink-3);font-size:13px">산책 취소 (기록하지 않음)</button>` : ''}
       </div>
     </div>

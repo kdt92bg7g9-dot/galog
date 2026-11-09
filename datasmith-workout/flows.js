@@ -391,7 +391,7 @@
       h += '<div class="fld"><label for="fv' + i + '">' + esc(x.l) + (x.u ? ' (' + esc(x.u) + ')' : '') + '</label><input class="in big" id="fv' + i + '" data-fi="' + i + '" inputmode="decimal" autocomplete="off" value="' + esc(v) + '" placeholder="0"></div>';
     });
     var gi = gpsField(D);
-    if (gi >= 0) h += '<div class="warn" style="margin:6px 0 10px"><div class="row" style="margin:0;justify-content:space-between"><span><b>GPS로 걸은 거리 재기 (선택)</b><br><span class="sub" id="gd">' + (FT.w != null ? '측정 중 · ' + Math.round(D.gpsM || 0) + 'm' : '꺼짐 — 직접 입력해도 돼요') + '</span></span><button type="button" class="btn sm" data-act="gpsToggle">' + (FT.w != null ? '끄기' : '켜기') + '</button></div></div>';
+    if (gi >= 0) h += '<div class="warn" style="margin:6px 0 10px"><div class="row" style="margin:0;justify-content:space-between"><span><b>GPS로 걸은 거리 재기 (선택)</b><br><span class="sub" id="gd">' + (FT.w != null ? '측정 중 · ' + Math.round(D.gpsM || 0) + 'm' : '꺼짐 — 직접 입력해도 돼요') + '</span></span><button type="button" class="btn sm" data-act="gpsToggle">' + (FT.w != null ? '끄기' : '켜기') + '</button></div>' + (C.lsGet('wk-gps-ok') === '1' ? '<div style="margin-top:6px"><button type="button" class="btn sm" data-act="gpsForget" title="저장해 둔 위치 사용 허용을 지우고 다음에 다시 묻습니다">위치 허용 해제</button></div>' : '') + '</div>';
     h += '<button class="btn pri big" data-act="lapNext" style="width:100%">' + (last ? esc(cur.n) + ' 기록하고 마치기' : esc(cur.n) + ' 기록하고 다음 ▶') + '</button>';
     h += '<div class="fld" style="margin-top:12px"><label for="sp-note">메모 (선택)</label><textarea class="in" id="sp-note" rows="2" maxlength="500" placeholder="오늘 운동은 어땠나요?"></textarea></div>';
     h += '</div><div class="row" style="justify-content:space-between"><button class="btn sm dng" data-act="cancelRun">기록 버리기</button><button class="btn sm" data-act="finish">여기까지만 저장하고 끝내기</button></div>';
@@ -450,6 +450,7 @@
     }, function () { gpsStop(); toast('위치를 가져오지 못했어요(권한을 확인해 주세요). 거리는 직접 입력해 주세요', true); if (S.draft && S.draft.flow) run(); }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
     try { if (navigator.wakeLock && navigator.wakeLock.request) navigator.wakeLock.request('screen').then(function (l) { FT.wl = l; }).catch(function () {}); } catch (e) {}
   }
+  ACT.gpsForget = function () { gpsStop(); try { localStorage.removeItem('wk-gps-ok'); } catch (e) {} toast('위치 허용을 해제했습니다. 다음에 켤 때 다시 묻습니다'); run(); };
   ACT.gpsToggle = function () {
     if (FT.w != null) { gpsStop(); return run(); }
     function on() { gpsStart(); run(); }

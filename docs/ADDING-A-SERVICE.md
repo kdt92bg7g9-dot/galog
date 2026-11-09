@@ -71,3 +71,7 @@
 ## 6. 링크 순서 규칙 (항상 동일)
 하단·메뉴의 정책 링크는 모든 화면에서 `BI/CI 소개 → 개인정보 처리방침 → 이용약관 → 커뮤니티 정책 → 버전 관리` 순서입니다.
 새 화면에 넣을 땐 묶음에 `data-ds-links` 를 붙이고, 릴리스 전 `node scripts/check-footer-links.js` 로 확인합니다.
+
+
+## 위치 정보를 쓰는 기능이라면
+좌표는 기기 안에서만 처리한다. 서버 저장·타인 공개·외부 API 전송이 필요하면 먼저 멈추고 docs/LOCATION-DATA.md 를 읽는다. `node scripts/check-location.js` 가 이를 자동 점검한다.

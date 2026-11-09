@@ -56,7 +56,7 @@
     openModal('<div class="m-head"><div><h3>산책 위치 기록</h3><div class="s">걸은 거리와 경로를 위치(GPS)로 정확히 기록할 수 있습니다</div></div><button class="icon-btn x" data-act="close-modal">✕</button></div>' +
       '<div class="m-body"><div class="alert" style="margin:0 0 12px"><span class="ai">i</span><div>위치는 <b>산책 중에만</b> 읽고, 경로는 <b>이 기기에만 저장</b>됩니다. 서버나 지도 서비스로 전송하지 않으며, 계정에는 거리·시간만 남습니다. 다음에 브라우저의 위치 허용 창이 한 번 더 나올 수 있습니다.</div></div>' +
       '<div class="tiny muted" style="line-height:1.7">· 화면이 꺼지거나 다른 앱으로 이동하면 기록이 끊길 수 있어, 산책 중에는 화면을 켜 두도록 요청합니다(지원 기기).<br>· 건물 안·터널 등 신호가 약한 곳은 거리가 부정확할 수 있습니다.<br>· 보행 중 휴대폰 사용에 주의해 주세요.</div>' +
-      '<label class="tiny" style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="wgRemember" checked> 이번 선택을 다음에도 사용</label></div>' +
+      '<label class="tiny" style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="wgRemember"> 이번 선택을 다음에도 사용 (나중에 언제든 해제할 수 있어요)</label></div>' +
       '<div class="m-foot"><button class="btn btn-line" data-wg="no">위치 없이 시작</button><button class="btn btn-primary" data-wg="yes">허용하고 시작</button></div>');
     T.go = go;
   }
@@ -68,7 +68,7 @@
       if (rem && rem.checked) lsSet(PREF, a === 'yes' ? 'on' : 'off');
       closeModal(); var go = T.go; T.go = null; if (go) go(a === 'yes');
     } else if (a === 'route') { showRoute(el.dataset.id); }
-    else if (a === 'reset') { lsDel(PREF); toast('다음 산책부터 다시 묻습니다'); }
+    else if (a === 'reset') { lsDel(PREF); toast('위치 허용 설정을 해제했습니다. 다음 산책부터 다시 묻습니다'); var b2 = document.getElementById('wgResetBtn'); if (b2) b2.remove(); }
   });
 
   function start() { T.pts = []; T.km = 0; T.last = null; T.err = null; persist(); watch(); }

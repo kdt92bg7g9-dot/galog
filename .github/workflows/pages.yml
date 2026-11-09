@@ -25,6 +25,8 @@ jobs:
           node-version: 22
       - name: Build Asset (Next.js static export)
         run: bash scripts/build-datasmith-asset.sh
+      - name: 위치정보 약속 점검
+        run: node scripts/check-location.js
       - name: Stamp asset URLs
         run: node scripts/stamp-assets.js
       - name: Assemble site (비공개·개발용 파일 제외)
