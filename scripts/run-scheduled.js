@@ -4,7 +4,7 @@
  * 환경변수는 GitHub Secrets 에서 주입됩니다. 로직은 기존 함수와 동일(수정 없음). */
 const path = require('path');
 const name = process.argv[2];
-if (!['notify-channels', 'membership-reminders'].includes(name)) { console.error('사용법: run-scheduled.js notify-channels|membership-reminders'); process.exit(2); }
+if (!['notify-channels', 'membership-reminders', 'dormancy-sweep'].includes(name)) { console.error('사용법: run-scheduled.js notify-channels|membership-reminders|dormancy-sweep'); process.exit(2); }
 const mod = require(path.join(__dirname, '..', 'netlify', 'functions', name + '.js'));
 mod.handler().then((r) => {
   console.log(name, r && r.body);

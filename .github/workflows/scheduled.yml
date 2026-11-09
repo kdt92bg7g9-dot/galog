@@ -7,6 +7,7 @@ on:
   schedule:
     - cron: '*/15 * * * *'
     - cron: '0 0 * * *'
+    - cron: '30 0 * * *'
   workflow_dispatch:
 concurrency:
   group: scheduled-${{ github.event.schedule || 'manual' }}
@@ -37,8 +38,11 @@ jobs:
           cache-dependency-path: netlify/functions/package-lock.json
       - run: npm ci --prefix netlify/functions --no-audit --no-fund
       - name: 알림 발송 (15분마다 + 수동 실행)
-        if: github.event.schedule != '0 0 * * *'
+        if: github.event.schedule != '0 0 * * *' && github.event.schedule != '30 0 * * *'
         run: node scripts/run-scheduled.js notify-channels
       - name: 멤버십 만료 알림 (매일 09:00 KST + 수동 실행)
         if: github.event.schedule == '0 0 * * *' || github.event_name == 'workflow_dispatch'
         run: node scripts/run-scheduled.js membership-reminders
+      - name: 휴면 계정 점검 (매일 09:30 KST + 수동 실행 · 관리자 화면에서 켜기 전에는 대상 수만 계산)
+        if: github.event.schedule == '30 0 * * *' || github.event_name == 'workflow_dispatch'
+        run: node scripts/run-scheduled.js dormancy-sweep

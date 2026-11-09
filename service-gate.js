@@ -52,30 +52,6 @@
       + '<p style="font-size:13px;color:#B9B8B4;line-height:1.9;margin:0 0 6px;word-break:keep-all">' + p1 + '</p>'
       + '<p style="font-size:12.5px;color:#8E8D8A;line-height:1.9;margin:0 0 26px;word-break:keep-all">' + p2 + '</p>'
       + '<div style="display:flex;flex-direction:column;gap:10px">' + btns + '</div></div></div>';
-    if (SVC === 'business' && (free || kind === 'generic')) {
-      var jf = document.createElement('div');
-      jf.style.cssText = 'max-width:430px;width:100%;margin:22px auto 0;padding:16px;border:1px solid rgba(244,243,239,.28);text-align:left';
-      jf.innerHTML = '<div style="font-size:13px;font-weight:700;margin-bottom:6px">초대 코드가 있으신가요?</div>'
-        + '<div style="font-size:12px;color:#8E8D8A;line-height:1.8;margin-bottom:10px;word-break:keep-all">사업장 마스터에게 받은 코드를 입력하면 허용된 범위의 데이터만 함께 관리할 수 있습니다.</div>'
-        + '<input id="livera-join-code" autocomplete="off" autocapitalize="characters" maxlength="24" placeholder="XXXX-XXXX-XXXX-XXXX" style="width:100%;box-sizing:border-box;font:inherit;font-size:16px;min-height:44px;padding:0 12px;border:1px solid rgba(244,243,239,.42);background:transparent;color:#F4F3EF;border-radius:0;margin-bottom:8px">'
-        + '<input id="livera-join-name" autocomplete="off" maxlength="20" placeholder="내 표시 이름 (예: 민수)" style="width:100%;box-sizing:border-box;font:inherit;font-size:16px;min-height:44px;padding:0 12px;border:1px solid rgba(244,243,239,.42);background:transparent;color:#F4F3EF;border-radius:0;margin-bottom:8px">'
-        + '<button type="button" id="livera-join-go" style="font:inherit;font-size:12.5px;font-weight:700;letter-spacing:.08em;min-height:44px;width:100%;border:1px solid #F4F3EF;background:#F4F3EF;color:#0A0A0B;cursor:pointer;border-radius:0">참여하기</button>'
-        + '<div id="livera-join-msg" role="status" style="font-size:12px;margin-top:8px;color:#E8B04B;min-height:16px"></div>';
-      var host = document.getElementById('livera-gate-block'); if (host) host.appendChild(jf);
-      var go = document.getElementById('livera-join-go');
-      if (go) go.onclick = function () {
-        var code = (document.getElementById('livera-join-code').value || '').trim(), msg = document.getElementById('livera-join-msg');
-        if (code.replace(/[^A-Za-z0-9]/g, '').length < 12) { msg.textContent = '초대 코드를 확인해 주세요.'; return; }
-        var sb2 = window.__liveraGateSb; if (!sb2) { msg.textContent = '잠시 후 다시 시도해 주세요.'; return; }
-        go.disabled = true; msg.textContent = '확인 중…';
-        Promise.resolve(sb2.rpc('biz_invite_accept', { p_code: code, p_name: (document.getElementById('livera-join-name').value || '').trim() })).then(function (r) {
-          go.disabled = false;
-          if (r && r.error) { msg.textContent = /TOO_MANY_ATTEMPTS/.test(String(r.error.message || '')) ? '여러 번 잘못 입력했습니다. 10분 뒤에 다시 시도해 주세요.' : '지금은 참여할 수 없습니다. 잠시 후 다시 시도해 주세요.'; return; }
-          if (r && r.data && r.data.error) { msg.textContent = '코드가 올바르지 않거나 이미 사용·만료되었습니다.'; return; }
-          location.reload();
-        }).catch(function () { go.disabled = false; msg.textContent = '지금은 참여할 수 없습니다.'; });
-      };
-    }
     try { var kb = document.getElementById('livera-cbar'); if (kb && !document.body.contains(kb)) document.body.insertBefore(kb, document.body.firstChild); } catch (e) {}
     document.body.classList.remove('livera-gate-wait');
     var back = document.getElementById('livera-gate-back');
@@ -92,6 +68,14 @@
       return r;
     });
   }
+  /* 휴면 계정: 접속 기록(ds_touch)을 남기고, 휴면·삭제 안내 상태면 이메일 인증 해제 화면으로 보냅니다. SQL(1031) 미적용 등 조회 실패는 막지 않음 */
+  function dormGate(sb) {
+    return rpcRetry(sb, 'ds_touch', undefined, 1).then(function (t) {
+      var st = t && !t.error && t.data && t.data.status;
+      if (st === 'dormant' || st === 'delete_notice') { location.replace('/dormant.html?next=' + encodeURIComponent(location.pathname + location.search)); return true; }
+      return false;
+    }).catch(function () { return false; });
+  }
   function run() {
     if (!window.supabase || !window.supabase.createClient) { setTimeout(run, 120); return; }
     var sb = window.__liveraGateSb || (window.__liveraGateSb = window.supabase.createClient(SB_URL, SB_KEY));
@@ -99,7 +83,8 @@
       var s = r && r.data && r.data.session;
       if (!s) { location.replace('/login.html?next=' + encodeURIComponent(location.pathname + location.search)); return; }
       /* 홈페이지 조건 설정(최고관리자): 이 서비스가 차단돼 있으면 사유 안내. 최고관리자는 통과. 조회 실패(SQL 997 미적용 등)는 막지 않음 */
-      return rpcRetry(sb, 'site_controls_get', undefined, 1).then(function (sc) {
+      return dormGate(sb).then(function (dorm) { return dorm ? true : rpcRetry(sb, 'site_controls_get', undefined, 1); }).then(function (sc) {
+        if (sc === true) return true;
         var list = sc && !sc.error && Array.isArray(sc.data) ? sc.data : [];
         var hit = null;
         list.forEach(function (x) { if (x && x.key === 'svc:' + SVC && x.blocked) hit = x; });

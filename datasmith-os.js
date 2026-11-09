@@ -458,6 +458,8 @@
     bind();
     try { if (new URLSearchParams(location.search).get('panel') === 'notif') setTimeout(function () { openPanel('os-notif'); }, 150); } catch (e) {}
     hideOv();                             // UI 준비 완료 — 오버레이 제거(데이터는 도착 대로 채움)
+    // 휴면 계정: 접속 기록을 남기고, 휴면·삭제 안내 상태면 이메일 인증 해제 화면으로 이동(SQL 1031 미적용 시 조용히 건너뜀)
+    try { Promise.resolve(sb.rpc('ds_touch')).then(function (t) { var st = t && !t.error && t.data && t.data.status; if (st === 'dormant' || st === 'delete_notice') location.replace('/dormant.html?next=' + encodeURIComponent(location.pathname + location.search)); }).catch(function () {}); } catch (e) {}
     load().catch(function () {});
     setInterval(function () { var c = $('os-clock'); if (c) { c.textContent = clockTxt(); var dd = $('os-date'); if (dd) dd.textContent = dateTxt(); } }, 1000);
     setInterval(refreshNotifs, 60000);

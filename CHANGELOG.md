@@ -1,3 +1,11 @@
+## v2.68.0 — 휴면 계정 관리 + 보안 보강 (2026-11-09)
+
+- [SQL 있음·선택] sql/1031-dormant-accounts.sql (롤백 포함, 기본 꺼짐), **sql/1032-secure-account-delete-rpc.sql (보안 보강 · 가능한 한 빨리 실행 권장)**
+- 보안: 계정 삭제 함수가 호출자 본인 확인 없이 열려 있던 문제 수정(본인 또는 서버 키만), 회원 상세 조회에 관리자 확인 추가
+- 휴면 정책: 1년 미이용 → 30일 전 이메일 안내 → 휴면(이용 제한·자료 보관) → 이메일 인증으로 해제(/dormant.html) → 휴면 1년 후 30일 전 재안내 → 영구 삭제. 관리자·유료 계정 제외
+- 관리자 화면 /admin-dormant.html(최고관리자): 기준일 설정, 사용/삭제 사용 스위치, 대상 수 미리보기
+- 매일 09:30 KST 예약 작업 dormancy-sweep (SMTP 안내 메일·삭제). 정책 문서 docs/ACCOUNT-DORMANCY-POLICY.md, 개인정보 처리방침·이용약관 갱신
+
 ## v2.67.0 — 통합 함께 쓰기: 가입 확인 요청 · Workout 함께 운동(파티) (2026-11-09)
 
 - [SQL 있음·선택] sql/1029-account-link-verify.sql (롤백 …-rollback.sql), sql/1030-workout-party.sql (롤백 …-rollback.sql). 1030은 1017·1025·1027 이후 실행. 기존 데이터 삭제 없음

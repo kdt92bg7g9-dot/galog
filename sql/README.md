@@ -142,3 +142,11 @@ psql로 실행할 때는 이 파일들을 쓰지 말고 000-master-all-in-one.sq
 ## 1030 Workout 함께 운동(파티) (선택)
 - 필요: 1017 · 1025 · 1027 후. 새 표 3개(파티·참여자·응원), 함수로만 접근. 서로 Workout 공유를 켠 연결 사용자끼리만. 롤백: 1030-workout-party-rollback.sql(파티 기록 삭제)
 - https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1030-workout-party.sql
+
+## 1031 휴면 계정 관리 (선택)
+- 새 표 3개(설정·계정 상태·안내 메일), 기본값 꺼짐(켜기 전에는 아무 계정도 바뀌지 않음). 롤백: 1031-dormant-accounts-rollback.sql
+- https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1031-dormant-accounts.sql
+
+## 1032 보안 보강 — 계정 삭제 함수 본인 확인 (권장 · 가능한 한 빨리)
+- 삭제 함수 2개(purge_account_services·hard_delete_auth_user)에 「본인 또는 서버 키만」 확인 추가, 회원 상세 조회(admin_member_detail)에 관리자 확인 추가. 재실행 안전. 오래된 스키마 파일을 다시 실행했다면 1032를 다시 실행하세요.
+- https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1032-secure-account-delete-rpc.sql
