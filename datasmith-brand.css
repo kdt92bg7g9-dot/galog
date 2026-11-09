@@ -39,3 +39,32 @@ html[data-ds-brand] .chips button[aria-pressed=true]{color:var(--goldink)}
 @media (max-width:767px){
   html[data-ds-service="cv"] main.main{margin-top:0!important;padding-top:4px!important}
 }
+
+/* ============================================================================
+   4. Workout ↔ Business 차별화 (v2.74.4) — 같은 틀(색·글자·폭·상단바)은 그대로, "분위기"만 다르게
+      · Business = 장부·리포트 느낌: 각진 작은 모서리, 밑줄 탭, 위쪽 포인트 선 숫자 카드, 촘촘한 표
+      · Workout  = 활동·에너지 느낌: 큼직한 둥근 모서리, 알약(pill) 탭·버튼, 포인트 색을 은은히 깐 숫자 카드, 큰 숫자
+   ============================================================================ */
+/* ── Business ── */
+html[data-ds-brand="business"] .card,html[data-ds-brand="business"] .kpi,html[data-ds-brand="business"] .hubc{border-radius:8px}
+html[data-ds-brand="business"] .tabs{background:none;border:0;border-bottom:1px solid var(--hair);border-radius:0;padding:0;gap:0}
+html[data-ds-brand="business"] .tabs button{border-radius:0;min-height:46px;border-bottom:3px solid transparent;margin-bottom:-1px;background:none!important}
+html[data-ds-brand="business"] .tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--gold);font-weight:700}
+html[data-ds-brand="business"] .kpi{border-top:3px solid var(--gold);padding-top:12px}
+html[data-ds-brand="business"] .kpi .v{font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+html[data-ds-brand="business"] .btn,html[data-ds-brand="business"] .in,html[data-ds-brand="business"] .sel,html[data-ds-brand="business"] .iconb{border-radius:8px}
+html[data-ds-brand="business"] .tbl th{font-size:11.5px;letter-spacing:.04em;color:var(--mid);font-weight:600}
+html[data-ds-brand="business"] h1{letter-spacing:-.01em}
+/* ── Workout ── */
+html[data-ds-brand="workout"] body{background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 13%,var(--bg)) 0,var(--bg) 300px) no-repeat,var(--bg)}
+html[data-ds-brand="workout"] .card{border-radius:22px;padding:18px}
+html[data-ds-brand="workout"] .kpi{border-radius:20px;border-color:transparent;background:color-mix(in srgb,var(--gold) 10%,var(--surf));padding:16px 16px 14px}
+html[data-ds-brand="workout"] .kpi.hi{border-color:var(--gold)}
+html[data-ds-brand="workout"] .kpi .v{font-size:27px;font-weight:800;letter-spacing:-.02em}
+html[data-ds-brand="workout"] .tabs{border-radius:999px;padding:5px}
+html[data-ds-brand="workout"] .tabs button{border-radius:999px}
+html[data-ds-brand="workout"] .btn,html[data-ds-brand="workout"] .iconb{border-radius:999px}
+html[data-ds-brand="workout"] .btn.pri{min-height:50px;font-size:15px}
+html[data-ds-brand="workout"] .in,html[data-ds-brand="workout"] .sel{border-radius:16px}
+html[data-ds-brand="workout"] h1{font-size:22px;font-weight:800;letter-spacing:-.02em}
+html[data-ds-brand="workout"] h2{font-weight:800}
