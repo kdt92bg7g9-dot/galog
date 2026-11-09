@@ -31,6 +31,11 @@
 - `policies/terms.html` 제2조·제6조·제9조, `policies/privacy.html` 적용 대상·서비스별 입력 데이터 표, 개정 이력
 - `CHANGELOG.md`, `VERSION`, `datasmith-version.js`, `sql/README.md`
 
+## 5-1. BI/CI 소개 페이지 (필수 · 항상 최신 유지)
+- 새 서비스는 `brand/services.json` 에 한 항목(key·name·initial·color·raw·made·open)을 추가하고 `brand/<key>-on-dark.svg`·`-on-light.svg` 로고를 넣습니다. `/brand.html` 의 「Smith의 작품들」이 이 파일을 읽어 자동으로 그립니다.
+- 배포 전 `node scripts/check-brand-services.js` 로 서비스 목록과 맞는지 확인합니다(빠지면 실패).
+- 서비스 색을 바꾸면 `datasmith-brand.css`(서비스 색)와 이 파일의 color 를 함께 고칩니다.
+
 ## 6. 데이터 보관 규칙(운영 규칙 9)
 서비스가 쌓는 데이터는 통합 JSON 백업에 포함하고 복원 시 되살립니다.
 
