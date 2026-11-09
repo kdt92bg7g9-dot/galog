@@ -194,3 +194,4 @@ label.btn{display:flex;align-items:center;justify-content:center;text-align:cent
 .rb:active{background:var(--hair)}
 @media(hover:hover){.rb:hover{border-style:solid;color:var(--ink)}}
 .dc.d-in{background:var(--gold);color:var(--goldink);border-color:transparent}
+[hidden]{display:none!important}

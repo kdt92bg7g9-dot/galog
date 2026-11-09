@@ -80,11 +80,15 @@
   }
 
   /* ---------- 한 건 검증·변환 ---------- */
+  var UNK = '1990-01-01';   /* 「날짜 모름」 표시용 고정 날짜(DB 허용 범위의 가장 이른 날) */
   function today() { var d = new Date(); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
   function build(raw) {
     var err = [], warn = [], e = {};
-    e.date = pDate(raw.date); if (!e.date) err.push('날짜를 읽지 못했어요');
-    else { var y = +e.date.slice(0, 4); if (y < 1990 || y > new Date().getFullYear() + 2) err.push('날짜 범위(1990~내후년)를 벗어났어요'); }
+    var rd = raw.date == null ? '' : String(raw.date).trim();
+    if (rd === '' || /^(날짜\s*모름|모름|미상|불명|unknown|\?+)$/i.test(rd)) { e.date = UNK; e.unk = true; warn.push('날짜 모름으로 저장돼요 — 월별 분류·분석이 정확하지 않을 수 있어요'); }
+    else e.date = pDate(raw.date);
+    if (!e.date) err.push('날짜를 읽지 못했어요');
+    else if (!e.unk) { var y = +e.date.slice(0, 4); if (y < 1990 || y > new Date().getFullYear() + 2) err.push('날짜 범위(1990~내후년)를 벗어났어요'); }
     e.person = String(raw.person == null ? '' : raw.person).replace(/\s+/g, ' ').trim();
     if (!e.person) err.push('이름이 비었어요'); else if (e.person.length > 30) { e.person = e.person.slice(0, 30); warn.push('이름이 길어 30자로 줄였어요'); }
     var a = pAmount(raw.amount);
@@ -98,7 +102,7 @@
     e.memo = memo;
     return { entry: e, errors: err, warns: warn };
   }
-  function dupKey(e) { return [e.direction, e.date || e.event_date, String(e.person).replace(/\s/g, ''), e.amount].join('|'); }
+  function dupKey(e) { return [e.direction, e.kind, e.date || e.event_date, String(e.person).replace(/\s/g, ''), e.amount].join('|'); }
 
   /* ---------- 표(CSV/TSV) 읽기 ---------- */
   function splitRows(text) {
@@ -164,7 +168,7 @@
   function csvCell(v) { var s = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }   // 엑셀 수식 실행 방지(' 접두)
   function toCsv(rows) {
     var head = ['날짜', '방향', '구분', '이름', '관계', '금액', '형태', '참석', '메모'];
-    var lines = [head.join(',')].concat(rows.map(function (r) { return [r.event_date, KO.dir(r.direction), KO.kindOf(r), r.person, KO.rel(r.relation), r.amount, KO.gift(r.gift), r.attended ? '참석' : '불참', r.memo || ''].map(csvCell).join(','); }));
+    var lines = [head.join(',')].concat(rows.map(function (r) { return [r.event_date === UNK ? '' : r.event_date, KO.dir(r.direction), KO.kindOf(r), r.person, KO.rel(r.relation), r.amount, KO.gift(r.gift), r.attended ? '참석' : '불참', r.memo || ''].map(csvCell).join(','); }));
     return '﻿' + lines.join('\r\n');
   }
   var TEMPLATE = '﻿날짜,방향,구분,이름,관계,금액,형태,참석,메모\r\n2024-05-18,보낸 마음,결혼,김민준,친구,100000,현금,참석,대학 동기\r\n2024-09-02,보낸 마음,장례,박서연,직장,50000,현금,불참,팀 동료 부친상\r\n2025-03-09,받은 마음,결혼,이지우,친척,300000,현금,참석,내 결혼식\r\n';
@@ -220,5 +224,5 @@
     else { out.suggest = roundWon((out.guide.lo + out.guide.hi) / 2); out.basis = '일반적으로 많이 쓰이는 범위의 가운데(참고값)'; }
     return out;
   }
-  window.CNC_DATA = { KINDS: KINDS, RELS: RELS, GIFTS: GIFTS, DIRS: DIRS, KO: KO, build: build, dupKey: dupKey, parseTable: parseTable, parseJsonText: parseJsonText, toCsv: toCsv, TEMPLATE: TEMPLATE, AI_PROMPT: AI_PROMPT, GUIDE: GUIDE, advise: advise, today: today, pAmount: pAmount, pDate: pDate, key: key, splitRows: splitRows, pRel: pRel };
+  window.CNC_DATA = { UNK: UNK, KINDS: KINDS, RELS: RELS, GIFTS: GIFTS, DIRS: DIRS, KO: KO, build: build, dupKey: dupKey, parseTable: parseTable, parseJsonText: parseJsonText, toCsv: toCsv, TEMPLATE: TEMPLATE, AI_PROMPT: AI_PROMPT, GUIDE: GUIDE, advise: advise, today: today, pAmount: pAmount, pDate: pDate, key: key, splitRows: splitRows, pRel: pRel };
 })();
