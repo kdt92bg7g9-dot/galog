@@ -448,6 +448,7 @@
     var root = document.createElement('div'); root.id = 'ds-st'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', T[k].name + ' 튜토리얼');
     root.style.setProperty('--a', colors(k)); root.innerHTML = '<div class="hole none"></div><div class="c"></div>'; document.body.appendChild(root);
     st = { k: k, i: 0, tk: 0, root: root, hole: root.firstChild, card: root.lastChild, el: null };
+    if (auto) set(k, 'seen');   /* 자동 표시는 최초 1번 — 보여 주는 순간 기록(중간에 닫아도 다시 뜨지 않음). ? 버튼으로는 언제든 다시 봄 */
     st.rs = function () { place(); };
     st.key = function (e) { if (e.key === 'Escape') { e.stopPropagation(); end('skipped'); } };
     document.addEventListener('keydown', st.key, true); addEventListener('resize', st.rs); addEventListener('scroll', st.rs, true);

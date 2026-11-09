@@ -165,22 +165,6 @@
     }, 500);
   }
 
-  /* 장기 미접속 안내 — 30일 이상 만에 접속하면 쉬운 시작 안내 */
-  var AWAY = 30 * 86400000;
-  function nudge() {
-    css();
-    var n = document.createElement('div'); n.id = 'ds-nudge';
-    n.setAttribute('role', 'dialog'); n.setAttribute('aria-label', '사용 안내');
-    n.innerHTML = '<b>오랜만에 오셨네요</b><p>혹시 사용법이 어렵게 느껴지셨나요? 1분이면 끝나는 튜토리얼로 쉽게 시작해 보세요.</p><div class="r"><button type="button" data-n="no">괜찮아요</button><button type="button" class="pri" data-n="go">튜토리얼 보기</button></div>';
-    document.body.appendChild(n);
-    n.addEventListener('click', function (e) {
-      var b = e.target.closest && e.target.closest('button[data-n]'); if (!b) return;
-      n.remove();
-      try { localStorage.setItem('ds.prev', String(Date.now())); } catch (x) {}
-      if (b.getAttribute('data-n') === 'go') start();
-    });
-  }
-
   var q = /[?&]tour=1\b/.test(location.search);
   if (q) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} when(start); return; }
 
@@ -190,14 +174,10 @@
     var iv0 = setInterval(function () { // 계정 정보가 준비되면 판정
       if (!window.DS_user) return; clearInterval(iv0);
       var c = Date.parse(window.DS_user.created_at || '');
-      if (!get() && c && Date.now() - c < 48 * 3600000) when(function () { if (!get()) start(); });
+      if (!get() && c && Date.now() - c < 48 * 3600000) when(function () { if (!get()) { set('seen'); start(); } });   /* 자동 표시는 최초 1번 — 보여 주는 순간 기록해 중간에 닫아도 다시 뜨지 않음 */
       else if (!get()) set('n/a'); // 기존 회원은 자동 표시 안 함
     }, 300);
     setTimeout(function () { clearInterval(iv0); }, 15000);
     fresh = true;
-  }
-  if (!fresh) {
-    var prev = 0; try { prev = +localStorage.getItem('ds.prev') || 0; } catch (e) {}
-    if (prev && Date.now() - prev > AWAY) when(function () { if (!st) nudge(); });
   }
 })();
