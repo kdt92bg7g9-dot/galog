@@ -212,3 +212,9 @@ psql로 실행할 때는 이 파일들을 쓰지 말고 000-master-all-in-one.sq
 - https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1042-storage-requests.sql
 - 되돌리기: https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1042-storage-requests-rollback.sql
 - 선행: 1035 (1035 도 이번에 수정됨: 용량표의 「기록 데이터」 0 값 보정).
+
+## 1043 등급별 기본 용량 직접 수정 (선택)
+- ADMIN CONSOLE 「저장 용량 관리」에서 등급별 기본 용량 숫자를 직접 고치려면 필요. 이 SQL 전에는 저장 시 「SQL 1043 을 먼저 실행하세요」라고 안내합니다. 이용자별 총 용량 설정은 1035 만 있으면 됩니다.
+- https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1043-storage-plan-edit.sql
+- 되돌리기: https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1043-storage-plan-edit-rollback.sql
+- 선행: 1035.

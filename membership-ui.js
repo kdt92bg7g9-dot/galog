@@ -32,7 +32,7 @@
 
   function applyInfo(i) {
     if (!i || !i.services) return;
-    ALL.length = 0; i.services.forEach(function (x) { ALL.push(x.key); LABEL[x.key] = x.label; });
+    ALL.length = 0; i.services.forEach(function (x) { ALL.push(x.key); LABEL[x.key] = ({ livfolio: 'Asset', moapet: 'Pet', resume: 'CV', workout: 'Workout', cnc: 'C/C', business: 'Business' })[x.key] || x.label; });
     var n = i.n;
     PLANS.plus.svc = i.plus; PLANS.plus.desc = '서비스 ' + i.plus + '개 선택';
     PLANS.premium.svc = i.premium; PLANS.premium.desc = '서비스 ' + i.premium + '개 선택';
@@ -153,7 +153,8 @@
     '.lvp-card.lvp-pick,.lvp-card:hover{border-color:currentColor}',
     '.lvp-name{font-weight:700;font-size:16px;letter-spacing:-.01em}.lvp-price{font-size:12.5px;font-weight:600;opacity:.85;margin-top:2px}.lvp-desc{font-size:12px;opacity:.65;line-height:1.6;margin-top:2px}',
     '.lvp-cur{font-size:9px;letter-spacing:.1em;border:1px solid currentColor;padding:2px 6px;width:fit-content}',
-    '.lvp-svc{display:flex;align-items:baseline;gap:8px;font-size:12.5px;padding:9px 10px;border:1px solid rgba(128,128,128,.3);margin-top:6px;cursor:pointer}',
+    '.lvp-svc{display:flex;align-items:center;gap:10px;font-size:13px;padding:12px 14px;border:1px solid rgba(128,128,128,.3);border-radius:10px;margin-top:8px;cursor:pointer;text-align:left;width:100%;box-sizing:border-box}',
+    '.lvp-svc input{flex:0 0 18px;width:18px!important;height:18px!important;min-width:18px;margin:0!important;padding:0!important}.lvp-svc b{font-weight:700;white-space:nowrap}.lvp-svc i{margin-left:auto;text-align:right}',
     '.lvp-svc i{font-style:normal;opacity:.6;font-size:11px}.lvp-hint{font-size:11px;opacity:.6;margin-top:6px}',
     '.lvp-redeem{border:1px solid rgba(128,128,128,.3);padding:16px 14px;margin-top:8px}',
     '.lvp-rd-title{font-weight:700;font-size:14px}.lvp-rd-scope{font-size:11.5px;opacity:.7;margin-top:4px;line-height:1.7}',
