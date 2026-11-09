@@ -1,3 +1,7 @@
+## v3.00.6 — 옛 복사본 폴더 정리 (2026-11-09)
+
+- [SQL 없음] unified-github/ 폴더(옛 통합 사본, 376개 파일) 삭제. 배포에는 원래 들어가지 않던 폴더이며, 삭제 전후 배포 대상 파일 515개가 내용까지 동일함을 확인. _headers·배포 설정·security-scan 의 관련 항목 정리
+
 ## v3.00.5 — 안 쓰는 파일 정리 (2026-11-09)
 
 - [SQL 없음] 삭제: sql/BUNDLE-1039-1041.sql(BUNDLE-D 에 포함), sql/1001-diag-signup-error.sql(일회성 진단), scripts/build-livfolio.sh·scripts/inject-ds.mjs(어디서도 사용 안 함). README 참조 정리. 점검 스크립트 8종 통과

@@ -1,8 +1,0 @@
-{
-  "name": "livera-unified",
-  "private": true,
-  "description": "LIVERA unified portal (livfolio + moapet + resume archive). Root deps are for Netlify Functions bundling (netlify/functions/send-mail.js).",
-  "dependencies": {
-    "nodemailer": "^6.9.16"
-  }
-}

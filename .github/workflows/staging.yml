@@ -32,7 +32,7 @@ jobs:
             --exclude='./datasmith-asset-src' --exclude='./netlify' --exclude='./netlify.toml' \
             --exclude='./sql' --exclude='./scripts' --exclude='./ENV-NOTIFY-SETUP.txt' --exclude='./GITHUB-PAGES-SETUP.txt' \
             --exclude='./README.md' --exclude='./package.json' --exclude='./package-lock.json' --exclude='./VERSION' \
-            --exclude='./unified-github' --exclude='./livfolio-src' --exclude='./OPERATING_RULES.md' --exclude='./DESIGN-SYSTEM-v3.md' -cf - . | tar -xf - -C _site
+            --exclude='./livfolio-src' --exclude='./OPERATING_RULES.md' --exclude='./DESIGN-SYSTEM-v3.md' -cf - . | tar -xf - -C _site
           test -f _site/index.html && test -d _site/datasmith-asset/_next
       - name: Make staging copy (test server swap + TEST banner + noindex + safety check)
         env:

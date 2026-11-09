@@ -1,6 +1,0 @@
-/* LIVERA 공통 규격 오버레이 (v1.6.0) — 폰트 통일 + 상단바 규격(높이 52px·좌우 여백) */
-:root{--font:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif}
-body,button,input,select,textarea,.topbar,.rail,.mobile-bar,.fab,.modal,.sheet,.toast{font-family:var(--font)}
-.topbar-in{height:52px}
-.tb-title{font-size:14px;font-weight:600}
-.tb-btn{border-radius:0}
