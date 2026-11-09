@@ -218,3 +218,9 @@ psql로 실행할 때는 이 파일들을 쓰지 말고 000-master-all-in-one.sq
 - https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1043-storage-plan-edit.sql
 - 되돌리기: https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1043-storage-plan-edit-rollback.sql
 - 선행: 1035.
+
+## 1044 C/C 「초대 / 미초대」 구분 (선택)
+- 기록에 초대 여부(기본: 초대)를 저장. 미초대는 목록에 「미초대」 라벨로 표시. 이 SQL 전에는 「미초대」를 골라도 「초대」로 저장되고 화면에 안내가 뜹니다(데이터는 안전).
+- https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1044-cnc-invited.sql
+- 되돌리기: https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1044-cnc-invited-rollback.sql (미초대 표시값은 사라짐)
+- 선행: 1036 (1038·1039 가 있으면 함께 유지).

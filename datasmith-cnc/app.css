@@ -211,3 +211,6 @@ label.chk em{display:block;margin-top:3px;font-weight:400;font-size:12px;line-he
 /* 보답 완료(같은 사람에게 이후 보낸 기록이 있음) → 이름 회색 */
 .frw.rp .fr b{color:var(--mid);font-weight:500}
 .frw.rp .rb{opacity:.55}
+
+/* 미초대 라벨: 불참 라벨과 구별되게 강조색 */
+.nab.ninv{color:var(--gold);border-color:var(--gold);background:transparent}
