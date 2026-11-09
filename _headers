@@ -28,9 +28,6 @@
 /brand/asset-on-dark.svg
   Cache-Control: public, max-age=2592000
 
-/brand/brand.css
-  Cache-Control: public, max-age=31536000, immutable
-
 /brand/business-on-dark.svg
   Cache-Control: public, max-age=2592000
 

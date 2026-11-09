@@ -1,0 +1,36 @@
+/* ============================================================================
+   DATASMITH BRAND v1 — 서비스별 포인트 색 + 공통 글자 크기 (v2.74.0)
+   · 배경·카드·버튼 모양은 Workout/Business 규격 그대로, 포인트(강조) 색만 서비스별로 다릅니다.
+   · 다크: 서비스 지정 색 / 라이트: 같은 색 계열의 진한 변형(흰 글씨 대비 4.5:1 이상)
+     Asset #8FBFE3 · Pet #7FD1B9 · CV #C3B4F2 · Workout #F0A58F · Business #E8B04B
+   · 겉모습 전용. 기능·데이터·권한·주소는 건드리지 않습니다. 되돌리기: global-nav.js 의 BRAND 주입 한 블록 삭제.
+   · html[data-ds-brand] 는 global-nav.js 가 지정합니다.
+   ============================================================================ */
+
+/* ── 1. Asset · Pet · CV : 기존 통일 레이어(--u-acc)의 색만 교체 ── */
+html[data-ds-service="asset"]{--u-acc:#2F6F9F;--u-acc2:#3C80B3;--u-on:#FFFFFF;--u-soft:rgba(47,111,159,.11);--u-soft2:rgba(47,111,159,.05)}
+html[data-ds-service="pet"]  {--u-acc:#1F7A64;--u-acc2:#298E75;--u-on:#FFFFFF;--u-soft:rgba(31,122,100,.11);--u-soft2:rgba(31,122,100,.05)}
+html[data-ds-service="cv"]   {--u-acc:#6D5BB5;--u-acc2:#7E6CC6;--u-on:#FFFFFF;--u-soft:rgba(109,91,181,.12);--u-soft2:rgba(109,91,181,.06)}
+html[data-ds-service="asset"][data-ds-theme="dark"]{--u-acc:#8FBFE3;--u-acc2:#A8CEEA;--u-on:#0C1E2C;--u-soft:rgba(143,191,227,.16);--u-soft2:rgba(143,191,227,.08)}
+html[data-ds-service="pet"][data-ds-theme="dark"]  {--u-acc:#7FD1B9;--u-acc2:#9BDECB;--u-on:#04211B;--u-soft:rgba(127,209,185,.16);--u-soft2:rgba(127,209,185,.08)}
+html[data-ds-service="cv"][data-ds-theme="dark"]   {--u-acc:#C3B4F2;--u-acc2:#D3C8F6;--u-on:#1A1030;--u-soft:rgba(195,180,242,.16);--u-soft2:rgba(195,180,242,.08)}
+
+/* 기본 글자 크기 통일 (Asset 16 · Pet 15 → 14.5) */
+html[data-ds-service] body,html[data-ds-brand] body{font-size:14.5px;line-height:1.7;word-break:keep-all}
+
+/* ── 2. Workout · Business : 포인트 색(--gold/--goldink) 을 서비스 색으로 ── */
+/* 다크 */
+html[data-ds-brand="workout"]{--gold:#F0A58F;--goldink:#2A0F07}
+html[data-ds-brand="business"]{--gold:#E8B04B;--goldink:#1A1306}
+/* 라이트(기기 설정 따름) */
+@media (prefers-color-scheme:light){
+  html[data-ds-brand="workout"]:not([data-ds-theme]){--gold:#B4492B;--goldink:#FFFFFF}
+  html[data-ds-brand="business"]:not([data-ds-theme]){--gold:#8A5F10;--goldink:#FFFFFF}
+}
+/* 라이트(사용자 선택) / 다크(사용자 선택) */
+html[data-ds-brand="workout"][data-ds-theme="light"]{--gold:#B4492B;--goldink:#FFFFFF}
+html[data-ds-brand="business"][data-ds-theme="light"]{--gold:#8A5F10;--goldink:#FFFFFF}
+html[data-ds-brand="workout"][data-ds-theme="dark"]{--gold:#F0A58F;--goldink:#2A0F07}
+html[data-ds-brand="business"][data-ds-theme="dark"]{--gold:#E8B04B;--goldink:#1A1306}
+/* 포인트 색 위의 글자색은 항상 --goldink (진한 색 위에 어두운 글씨가 되는 일 방지) */
+html[data-ds-brand] .chips button[aria-pressed=true]{color:var(--goldink)}

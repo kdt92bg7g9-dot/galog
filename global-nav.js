@@ -1,6 +1,14 @@
 /* v2.34.36 클릭재킹 방지: GitHub Pages 는 X-Frame-Options 헤더를 지정할 수 없어, 다른 사이트의 프레임 안에서 열리면 숨기고 최상위로 이동합니다.
    같은 사이트(DATASMITH 런처)의 프레임 안에서는 정상 동작합니다. */
 (function () { try { if (window.top !== window.self) { void window.top.location.href; } } catch (e) { try { document.documentElement.style.display = 'none'; window.top.location = window.self.location; } catch (_) {} } })();
+/* v2.74.0 BRAND: 서비스별 포인트 색 — <html data-ds-brand> 지정 + datasmith-brand.css 를 head 맨 끝에 연결(되돌리기: 이 블록 삭제) */
+(function () { try {
+  var m = /^\/datasmith-(asset|pet|cv|workout|business)(\/|$)/.exec(location.pathname); if (!m) return;
+  var r = document.documentElement; r.setAttribute('data-ds-brand', m[1]);
+  if (document.querySelector('link[data-ds-brand-css]')) return;
+  var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/datasmith-brand.css?v=2.74.0'; l.setAttribute('data-ds-brand-css', '1');
+  (document.head || r).appendChild(l);
+} catch (e) {} })();
 /* ===== v2.34.3: 서비스 전환 — 홈·Asset·Pet·CV 공통 목록 + Pet·CV Drawer 상단 주입 =====
    · window.DS_SERVICES 는 홈 Drawer(os-drawer.js)도 공유합니다. 현재 서비스는 강조되고, 누르면 Drawer 만 닫힙니다.
    · Pet·CV 는 Drawer(.rail / .admin .side) 맨 위에 #ds-svc 블록을 넣습니다 (재렌더로 지워지면 MutationObserver 가 복원). */
