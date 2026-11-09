@@ -95,11 +95,19 @@
     else document.documentElement.setAttribute('data-theme', P.theme === 'system' ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : P.theme);
     document.documentElement.style.setProperty('--os-accent', P.accent);
   }
+  /* v2.74.3: 설정 저장 — 순간적인 네트워크 끊김(iPhone "Load failed")이면 잠시 뒤 두 번까지 다시 시도하고, 그래도 안 되면 쉬운 말로 안내합니다. (같은 값을 덮어쓰는 저장이라 반복해도 안전) */
+  function pushPrefs(n) {
+    var netErr = function (m) { return /Load failed|Failed to fetch|NetworkError|network/i.test(String(m || '')); };
+    var again = function () { if (n < 2) setTimeout(function () { pushPrefs(n + 1); }, 1200 * (n + 1)); else toast('설정을 서버에 저장하지 못했습니다. 연결이 안정되면 다시 시도해 주세요.'); };
+    sb.rpc('upsert_os_prefs', { p_prefs: P }).then(function (r) {
+      if (r && r.error) { if (netErr(r.error.message)) again(); else toast('설정 저장에 실패했습니다 — ' + r.error.message); }
+    }).catch(function () { again(); });
+  }
   function savePrefs(patch) {
     P = merge(P, patch);
     applyTheme();
     renderAll();
-    sb.rpc('upsert_os_prefs', { p_prefs: P }).then(function (r) { if (r && r.error) toast('설정 저장에 실패했습니다 — ' + r.error.message); }).catch(function () { toast('설정 저장에 실패했습니다 — 연결 상태를 확인해 주세요.'); });
+    pushPrefs(0);
   }
 
   /* ---------- 시간 표시 ---------- */
@@ -141,7 +149,7 @@
     function proceed() {
       var rec = clone(P.recent || {}); rec[key] = new Date().toISOString();
       P.recent = rec;
-      sb.rpc('upsert_os_prefs', { p_prefs: P }).then(function (r) { if (r && r.error) toast('설정 저장에 실패했습니다 — ' + r.error.message); }).catch(function () { toast('설정 저장에 실패했습니다 — 연결 상태를 확인해 주세요.'); });
+      pushPrefs(0);
       location.href = app.url;
     }
     function denied() {   // 무반응 금지 — 런처를 열고 이유를 반드시 안내한다

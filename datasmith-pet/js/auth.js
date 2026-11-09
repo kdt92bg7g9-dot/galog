@@ -15,6 +15,20 @@
   const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 
+  /* v2.74.3: 네트워크가 순간적으로 끊겨도(iPhone "Load failed" 등) 바로 실패로 보지 않고 잠깐 간격을 두고 다시 시도합니다.
+     조회(GET)·로그인 확인처럼 두 번 해도 안전한 요청에만 사용합니다. */
+  async function netRetry(fn, ok = true) {
+    let last;
+    for (let i = 0; i < (ok ? 3 : 1); i++) {
+      try { return await fn(); } catch (e) {
+        last = e;
+        if (!(e instanceof TypeError)) throw e;   // 네트워크 단절(TypeError)만 재시도
+        await new Promise(r => setTimeout(r, 500 + i * 900));
+      }
+    }
+    throw last;
+  }
+
   function human(msg) {
     const m = String(msg || '');
     if (/already registered|already been registered|User already exists/i.test(m)) return '이미 가입된 이메일입니다. 로그인하거나 비밀번호를 재설정해 주세요.';
@@ -60,11 +74,11 @@
       if (!this.session) throw new Error('not_authenticated');
       if (this.session.expires_at && Date.now() < this.session.expires_at - 60000) return;
       if (!this.session.refresh_token) throw new Error('not_authenticated');
-      const r = await fetch(BASE + '/auth/v1/token?grant_type=refresh_token', {
+      const r = await netRetry(() => fetch(BASE + '/auth/v1/token?grant_type=refresh_token', {
         method: 'POST',
         headers: { apikey: C.supabaseAnonKey, 'Content-Type': 'application/json' },
         body: JSON.stringify({ refresh_token: this.session.refresh_token })
-      });
+      }));
       if (!r.ok) { this.clearSession(); throw new Error('not_authenticated'); }
       this.setSession(await r.json());
     },
@@ -76,7 +90,7 @@
         'Accept-Profile': 'moapet', 'Content-Profile': 'moapet',
         Authorization: 'Bearer ' + this.session.access_token
       }, o.headers || {});
-      const r = await fetch(BASE + path, o);
+      const r = await netRetry(() => fetch(BASE + path, o), !o.method || /^GET$/i.test(o.method));
       const tx = await r.text();
       const data = tx ? JSON.parse(tx) : null;
       if (!r.ok) throw new Error((data && (data.message || data.error_description || data.msg || data.hint || data.error)) || ('HTTP ' + r.status));
@@ -123,7 +137,7 @@
         try {
           var shared = JSON.parse(localStorage.getItem('sb-rnyfvhttbqkuaixotloc-auth-token') || 'null');
           if (shared && shared.access_token) {
-            var ur = await fetch(BASE + '/auth/v1/user', { headers: { apikey: C.supabaseAnonKey, Authorization: 'Bearer ' + shared.access_token } });
+            var ur = await netRetry(() => fetch(BASE + '/auth/v1/user', { headers: { apikey: C.supabaseAnonKey, Authorization: 'Bearer ' + shared.access_token } }));
             if (ur.ok) {
               var ud = await ur.json();
               if (ud && ud.email_confirmed_at) {
@@ -141,7 +155,7 @@
         const user = await this.rest('/auth/v1/user');
         if (!user || !user.email_confirmed_at) { this.clearSession(); return this.forcePortalLogin(); }
         return await this.buildAccount(user.id, user.email, user.user_metadata && user.user_metadata.display_name);
-      } catch (e) { this.clearSession(); return this.forcePortalLogin(); }
+      } catch (e) { if (e instanceof TypeError) return null; /* 네트워크 단절: 로그인 정보는 지우지 않고 「다시 확인」 안내만 */ this.clearSession(); return this.forcePortalLogin(); }
     },
 
     async buildAccount(id, email, name) {
@@ -322,7 +336,7 @@
     },
 
     forcePortalLogin() {
-    try { if (sessionStorage.getItem('moapet.portalLoop')) return null; sessionStorage.setItem('moapet.portalLoop', '1'); } catch (e) {}
+    try { var pl = Number(sessionStorage.getItem('moapet.portalLoop') || 0); if (pl && Date.now() - pl < 20000) return null; sessionStorage.setItem('moapet.portalLoop', String(Date.now())); } catch (e) {}
     try { location.replace('/login.html?next=' + encodeURIComponent(location.pathname + location.search + location.hash)); } catch (e) {}
     return { redirect: true };
   },

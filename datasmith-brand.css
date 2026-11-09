@@ -34,3 +34,8 @@ html[data-ds-brand="workout"][data-ds-theme="dark"]{--gold:#F0A58F;--goldink:#2A
 html[data-ds-brand="business"][data-ds-theme="dark"]{--gold:#E8B04B;--goldink:#1A1306}
 /* 포인트 색 위의 글자색은 항상 --goldink (진한 색 위에 어두운 글씨가 되는 일 방지) */
 html[data-ds-brand] .chips button[aria-pressed=true]{color:var(--goldink)}
+
+/* ── 3. CV 관리 화면: 옛 고정 상단바용 위쪽 여백(64px) 제거 — 공통 상단바는 고정이 아니라 탭 위에 큰 빈칸이 생겼음 ── */
+@media (max-width:767px){
+  html[data-ds-service="cv"] main.main{margin-top:0!important;padding-top:4px!important}
+}
