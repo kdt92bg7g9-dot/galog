@@ -37,9 +37,9 @@ let changed = 0, pages = 0;
 })(OUT);
 fs.writeFileSync(path.join(OUT, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
 fs.writeFileSync(path.join(OUT, 'datasmith-envbanner.js'), `(function(){if(document.getElementById('ds-env'))return;var b=document.createElement('div');b.id='ds-env';b.setAttribute('role','note');
-b.style.cssText='position:fixed;left:0;right:0;top:0;z-index:2147483600;padding:5px 10px;text-align:center;font:600 12px/1.5 system-ui,sans-serif;background:#F2C94C;color:#1A1A1A;letter-spacing:.02em;pointer-events:none';
-b.textContent='TEST 환경 — 실제 서비스가 아닙니다. 입력한 데이터는 예고 없이 삭제될 수 있어요. 실제 개인정보는 입력하지 마세요.';
-(document.body||document.documentElement).appendChild(b);try{document.documentElement.style.setProperty('--ds-env-h','28px');document.body.style.paddingTop=(parseInt(getComputedStyle(document.body).paddingTop)||0)+28+'px'}catch(e){}})();`);
+b.style.cssText='position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:2147483600;padding:2px 12px;text-align:center;font:600 11px/1.5 system-ui,sans-serif;background:#F2C94C;color:#1A1A1A;border-radius:8px 8px 0 0;white-space:nowrap;opacity:.95;pointer-events:none';
+b.textContent='TEST 환경 · 실제 서비스 아님 · 개인정보 입력 금지';
+(document.body||document.documentElement).appendChild(b);})();`);
 // 헤더 파일: 검색 노출 차단 추가(Cloudflare Pages 등 _headers 를 지원하는 곳에서 적용)
 const hp = path.join(OUT, '_headers'); fs.writeFileSync(hp, (fs.existsSync(hp) ? fs.readFileSync(hp, 'utf8') + '\n' : '') + '/*\n  X-Robots-Tag: noindex, nofollow\n');
 // 안전 점검
