@@ -131,6 +131,17 @@ footer{flex-wrap:wrap;justify-content:center}
 #st-req .sz{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
 #st-req .sz button{height:44px;padding:0}#st-req .sz button[aria-pressed=true]{background:#1A1A1C;color:#fff;border-color:#1A1A1C}#st-req input::placeholder{color:#8a8a8a;opacity:1}
 #st-req input{width:100%;margin-top:8px}#st-req .row{margin-top:10px}
+
+/* 멤버십 카드 정리: 등급은 크게, 이용 서비스는 칸(칩)으로, 버튼은 한 줄을 꽉 채움 */
+#mship #ms-sub{font-size:22px;font-weight:800;letter-spacing:-.01em;opacity:1;margin:4px 0 2px}
+#mship #ms-ent{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:14px 0 4px}
+#mship #ms-ent:empty{display:none}
+.ms-chip{position:relative;display:flex;flex-direction:column;gap:2px;padding:11px 12px 11px 16px;border:1px solid rgba(20,20,20,.12);border-radius:12px;background:rgba(20,20,20,.025);min-width:0}
+.ms-chip::before{content:'';position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--gold,#C9A24E)}
+.ms-chip b{font-size:14px;font-weight:700;color:#1A1A1D}.ms-chip span{font-size:12px;opacity:.65;word-break:keep-all}
+.ms-chip.ms-all{grid-column:1/-1}
+#mship>.row{margin-top:14px}
+@media (min-width:720px){#mship>.row{grid-template-columns:repeat(2,minmax(0,1fr))!important;max-width:520px}}
 </style>
 <link rel="stylesheet" href="/datasmith-lightpage.css?v=eee69b196d">
 </head>
@@ -369,15 +380,15 @@ $('btn-del').onclick=async function(){
       if(ent&&ent.error){$('ms-sub').textContent='이용 권한을 불러오지 못했습니다 — 새로고침해 주세요. ('+ent.error.message+')';return m}
       var es=Array.isArray(ent&&ent.data)?ent.data:[];
       var lines=es.map(function(e2){
-        var s2='· '+(SVC_LABEL[e2.service_key]||e2.service_key)+' — '+(e2.source==='free7'?'7일 무료 체험':'멤버십 이용');
-        if(e2.expires_at){var d=Math.ceil((new Date(e2.expires_at)-Date.now())/864e5);s2+=' · 남은 '+d+'일'}
-        return s2;
+        var t2=(e2.source==='free7'?'7일 무료 체험':'멤버십 이용');
+        if(e2.expires_at){var d=Math.ceil((new Date(e2.expires_at)-Date.now())/864e5);t2+=' · 남은 '+d+'일'}
+        return '<div class="ms-chip"><b>'+(SVC_LABEL[e2.service_key]||String(e2.service_key).replace(/[<>&]/g,''))+'</b><span>'+t2+'</span></div>';
       });
       $('ms-sub').textContent = m
         ? (TIER_LABEL[m.tier]||m.tier)
           + (m.status==='grandfathered'?' · 기존 이용자':m.status==='canceled'?' · 해지됨':'')
         : '이용 중인 멤버십이 없습니다';
-      $('ms-ent').innerHTML=(m&&m.status==='grandfathered')?'모든 서비스 이용'+(lines.length?'<br>'+lines.join('<br>'):''):(lines.join('<br>')||'&nbsp;');
+      $('ms-ent').innerHTML=((m&&m.status==='grandfathered')?'<div class="ms-chip ms-all"><b>모든 서비스 이용</b><span>기존 이용자 혜택</span></div>':'')+lines.join('');
       return m;
     }catch(e){
       $('ms-sub').textContent='멤버십 정보를 불러오지 못했습니다. 네트워크 상태를 확인하고 새로고침해 주세요.';
