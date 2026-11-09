@@ -54,6 +54,11 @@ insert into public.livera_storage_plans(tier, label, quota_bytes, db_quota_bytes
   ('super',    'Super',    53687091200, 5368709120, 70)    -- 50GB / 5GB
 on conflict (tier) do nothing;
 
+-- 이미 예전 버전으로 표가 만들어져 있던 경우(데이터 칸이 0 으로 남음) 바로잡기: 0 인 칸만 기본값으로 채움(직접 고친 값은 건드리지 않음)
+update public.livera_storage_plans p set db_quota_bytes = v.d
+from (values ('free',31457280::bigint),('plus',104857600),('premium',314572800),('elite',629145600),('business',1073741824),('master',2147483648),('super',5368709120)) v(t,d)
+where p.tier = v.t and p.db_quota_bytes = 0;
+
 -- 2) 추가 용량(과금·이벤트·개별 부여) -------------------------------------
 create table if not exists public.livera_storage_extra (
   user_id     uuid primary key references auth.users(id) on delete cascade,
