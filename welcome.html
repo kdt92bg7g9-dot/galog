@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DATASMITH — 내 삶의 기록을 하나의 계정으로</title>
+<meta name="description" content="자산·반려동물·경력·운동·사업. 흩어진 기록을 하나의 계정에 모으면 자동으로 계산하고 한눈에 보여드려요. 7일 무료 체험으로 먼저 써보세요.">
+<meta property="og:title" content="DATASMITH — 내 삶의 기록을 하나의 계정으로">
+<meta property="og:description" content="자산·반려동물·경력·운동·사업, 하나의 계정으로 정리하세요.">
+<meta property="og:image" content="https://datasmith.co.kr/intro-media/intro-poster.jpg">
+<meta name="theme-color" content="#0A0A0B">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="icon" href="/favicon.svg?v=b93e3387cd" type="image/svg+xml"><link rel="icon" href="/favicon.ico?v=d77c4c86d2" sizes="48x48">
+<style>
+:root{--bg:#0A0A0B;--coal:#121214;--card:#161618;--white:#F4F3EF;--mid:#9C9B97;--soft:#D6D5D0;--hair:rgba(244,243,239,.14);--hair2:rgba(244,243,239,.34);
+--asset:#8FBFE3;--pet:#7FD1B9;--cv:#C3B4F2;--wk:#F0A58F;--biz:#E8B04B;--max:1120px}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;background:var(--bg);color:var(--white);-webkit-font-smoothing:antialiased;line-height:1.7;word-break:keep-all}
+a{color:inherit}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* 상단 메뉴 */
+.nav{position:sticky;top:0;z-index:20;background:rgba(10,10,11,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--hair)}
+.nav .wrap{height:62px;display:flex;align-items:center;gap:28px}
+.nav img{height:22px;display:block}
+.nav .links{display:flex;gap:24px;margin-left:12px;font-size:14px;color:var(--mid)}
+.nav .links a{text-decoration:none;padding:8px 0}.nav .links a:hover{color:var(--white)}
+.nav .sp{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 22px;border-radius:10px;font:inherit;font-size:15px;font-weight:700;text-decoration:none;cursor:pointer;border:1px solid var(--white);background:var(--white);color:#0A0A0B;transition:background .2s,color .2s}
+.btn:hover{background:transparent;color:var(--white)}
+.btn.ghost{background:transparent;color:var(--white);border-color:var(--hair2)}.btn.ghost:hover{border-color:var(--white);background:rgba(244,243,239,.08)}
+.btn.sm{min-height:38px;padding:0 16px;font-size:14px}
+.btn:focus-visible,a:focus-visible,summary:focus-visible,.play:focus-visible{outline:2px solid var(--white);outline-offset:3px}
+/* 히어로 */
+.hero{padding:84px 0 56px;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:-200px 0 auto;height:700px;background:radial-gradient(600px 320px at 25% 40%,rgba(143,191,227,.13),transparent 70%),radial-gradient(600px 320px at 75% 30%,rgba(195,180,242,.12),transparent 70%),radial-gradient(500px 300px at 50% 70%,rgba(127,209,185,.09),transparent 70%);pointer-events:none}
+.eyebrow{font-size:12px;letter-spacing:.3em;color:var(--mid);font-weight:600;text-transform:uppercase}
+h1{font-size:clamp(34px,6vw,60px);font-weight:800;line-height:1.25;letter-spacing:-.03em;margin:18px 0 20px;position:relative}
+.sub{font-size:clamp(16px,2vw,20px);color:var(--soft);max-width:640px;margin:0 auto;position:relative}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:34px;position:relative}
+.btn.lg{min-height:54px;padding:0 32px;font-size:17px;border-radius:12px}
+.note{font-size:12.5px;color:var(--mid);margin-top:14px;position:relative}
+.vid{position:relative;max-width:900px;margin:52px auto 0;border:1px solid var(--hair);border-radius:18px;overflow:hidden;background:#000;aspect-ratio:16/9;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.vid video{width:100%;height:100%;display:block;object-fit:cover}
+.play{position:absolute;inset:0;border:0;background:rgba(0,0,0,.2);color:var(--white);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:26%;gap:12px;font:inherit;font-size:15px;font-weight:600}
+.play i{width:64px;height:64px;border-radius:50%;background:var(--white);display:flex;align-items:center;justify-content:center}
+.play i::after{content:"";border:solid transparent;border-width:11px 0 11px 18px;border-left-color:#0A0A0B;margin-left:5px}
+.vid.on .play{display:none}
+.cap{font-size:12.5px;color:var(--mid);margin-top:12px}
+/* 숫자 띠 */
+.strip{border-block:1px solid var(--hair);margin-top:30px}
+.strip .wrap{display:grid;grid-template-columns:repeat(3,1fr)}
+.strip div.i{padding:26px 10px;text-align:center;border-left:1px solid var(--hair)}.strip div.i:first-child{border-left:0}
+.strip b{display:block;font-size:clamp(24px,3.6vw,34px);font-weight:800;letter-spacing:-.02em}
+.strip span{font-size:13.5px;color:var(--mid)}
+/* 공통 섹션 */
+section.s{padding:96px 0}
+.hd{text-align:center;max-width:680px;margin:0 auto 52px}
+.hd h2{font-size:clamp(26px,4vw,40px);font-weight:800;line-height:1.3;letter-spacing:-.025em;margin-top:12px}
+.hd p{color:var(--soft);margin-top:14px;font-size:17px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:var(--card);border:1px solid var(--hair);border-radius:16px;padding:28px 24px}
+.card .tile{width:44px;height:44px;border-radius:12px;border:1px solid var(--hair2);display:flex;align-items:center;justify-content:center;margin-bottom:18px}
+.card h3{font-size:19px;font-weight:700;letter-spacing:-.01em;margin-bottom:8px}
+.card p{font-size:15px;color:var(--soft)}
+.num{font-size:12px;letter-spacing:.2em;color:var(--mid);font-weight:700;margin-bottom:12px}
+/* 서비스 */
+.svc{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;padding:56px 0;border-top:1px solid var(--hair)}
+.svc:first-of-type{border-top:0}
+.svc.r .txt{order:2}
+.svc img.lg{height:30px;display:block;margin-bottom:22px}
+.svc h3{font-size:clamp(24px,3.2vw,32px);font-weight:800;line-height:1.35;letter-spacing:-.025em}
+.svc .when{color:var(--soft);margin:12px 0 20px;font-size:16.5px}
+.svc ul{list-style:none;padding:0;display:grid;gap:10px}
+.svc li{position:relative;padding-left:26px;font-size:15.5px;color:var(--soft)}
+.svc li::before{content:"";position:absolute;left:0;top:.8em;width:14px;height:2px;background:var(--c)}
+.mock{position:relative;border:1px solid var(--hair);border-radius:20px;background:var(--card);padding:26px;min-height:320px;overflow:hidden}
+.mock::before{content:"";position:absolute;inset:0;background:radial-gradient(420px 220px at 80% 0,var(--g),transparent 70%);pointer-events:none}
+.mock>*{position:relative}
+.mk-h{font-size:11.5px;letter-spacing:.18em;color:var(--mid);font-weight:600;margin-bottom:18px}
+.mk-big{font-size:34px;font-weight:800;letter-spacing:-.02em}
+.mk-s{font-size:13.5px;color:var(--mid)}
+.mk-row{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--hair);border-radius:12px;padding:15px 18px;margin-top:10px;background:#1b1b1e;font-size:15.5px;color:var(--soft)}
+.mk-row b{color:var(--white)}
+.mk-ex{position:absolute!important;right:16px;bottom:12px;font-size:12px;color:#77767A}
+.bar{height:22px;border-radius:5px;margin-top:6px}
+.doc{background:#F4F3EF;border-radius:10px;padding:20px;width:62%;min-height:230px}
+.doc i{display:block;height:8px;border-radius:4px;background:#C9C8D0;margin-top:10px}.doc i.h{height:14px;width:42%;background:#2b2b30;margin:0 0 18px}
+.pill{position:absolute!important;right:26px;top:70px;padding:10px 16px;border-radius:10px;background:var(--cv);color:#0A0A0B;font-weight:700;font-size:15px}
+.dots{display:flex;gap:10px;justify-content:center;margin-top:14px}.dots i{width:18px;height:18px;border-radius:50%;border:2px solid var(--wk)}.dots i.f{background:var(--wk)}
+/* 함께 쓰기 / 안심 */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.chk{list-style:none;padding:0;display:grid;gap:12px;margin-top:14px}
+.chk li{position:relative;padding-left:32px;font-size:15.5px;color:var(--soft)}
+.chk li::before{content:"";position:absolute;left:0;top:3px;width:20px;height:20px;border-radius:50%;border:1.75px solid var(--pet)}
+.chk li::after{content:"";position:absolute;left:7px;top:7px;width:5px;height:9px;border:solid var(--pet);border-width:0 2px 2px 0;transform:rotate(45deg)}
+/* FAQ */
+.faq{max-width:760px;margin:0 auto}
+details{border-top:1px solid var(--hair);padding:0}details:last-child{border-bottom:1px solid var(--hair)}
+summary{cursor:pointer;list-style:none;padding:22px 40px 22px 0;font-size:17.5px;font-weight:600;position:relative}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";position:absolute;right:6px;top:50%;width:10px;height:10px;border:solid var(--mid);border-width:0 2px 2px 0;transform:translateY(-70%) rotate(45deg);transition:transform .2s}
+details[open] summary::after{transform:translateY(-30%) rotate(-135deg)}
+details p{padding:0 0 22px;color:var(--soft);font-size:15.5px}
+/* 마지막 CTA */
+.final{text-align:center;padding:100px 0 110px;border-top:1px solid var(--hair);background:radial-gradient(700px 300px at 50% 0,rgba(244,243,239,.08),transparent 70%)}
+.final h2{font-size:clamp(28px,4.4vw,44px);font-weight:800;letter-spacing:-.025em;line-height:1.3}
+.final p{color:var(--soft);margin:14px 0 34px;font-size:17px}
+.foot{border-top:1px solid var(--hair);padding:28px 0 40px;font-size:12.5px;color:var(--mid)}
+.foot .wrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
+.foot a{text-decoration:none;margin-right:16px}.foot a:hover{color:var(--white)}
+/* 등장 효과 */
+.rv{opacity:0;transform:translateY(22px);transition:opacity .7s,transform .7s cubic-bezier(.2,.6,.2,1)}.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+@media (max-width:860px){
+ .nav .links{display:none}.nav .wrap{gap:12px}
+ .grid3,.two{grid-template-columns:1fr}
+ .svc{grid-template-columns:1fr;gap:28px;padding:44px 0}.svc.r .txt{order:0}
+ section.s{padding:64px 0}.hero{padding:56px 0 40px}
+ .strip div.i{padding:20px 4px}
+}
+@media (max-width:480px){.wrap{padding:0 16px}.btn.lg{width:100%}.cta{flex-direction:column}.strip span{font-size:12px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5Z"/><path d="m3 8 9 5 9-5M12 13v8"/></symbol>
+<symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.4a6.5 6.5 0 0 1 3.5 5.6"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 20h16"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4ZM10 21h4"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></symbol>
+<symbol id="i-pick" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m8 12 3 3 5-6"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16ZM13 7l4 4"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-3"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+</defs></svg>
+
+<header class="nav"><div class="wrap">
+  <a href="/welcome.html" aria-label="DATASMITH"><img src="/brand/datasmith-on-dark.svg?v=31e8f82b17" alt="DATASMITH"></a>
+  <nav class="links" aria-label="페이지 메뉴"><a href="#why">왜 필요한가요</a><a href="#services">서비스</a><a href="#together">함께 쓰기</a><a href="#safe">안심</a><a href="#faq">자주 묻는 질문</a></nav>
+  <span class="sp"></span>
+  <a class="btn ghost sm" href="/login.html" data-go>로그인</a>
+  <a class="btn sm" href="/login.html" data-go>시작하기</a>
+</div></header>
+
+<main>
+<!-- 1. 히어로 -->
+<section class="hero"><div class="wrap">
+  <div class="eyebrow">One account · Five services</div>
+  <h1>내 삶의 기록,<br>하나의 계정으로 정리하세요</h1>
+  <p class="sub">자산, 반려동물, 경력, 운동, 사업. 여기저기 흩어진 기록을 한곳에 모으면 <b>계산은 자동으로, 결과는 한눈에</b> 보여드려요.</p>
+  <div class="cta">
+    <a class="btn lg" href="/login.html" data-go>지금 바로 시작하기</a>
+    <a class="btn ghost lg" href="#video" id="to-video">1분 영상으로 보기</a>
+  </div>
+  <p class="note">가입 후 7일 무료 체험(Business 제외)</p>
+  <div class="vid" id="video">
+    <video id="v" preload="none" playsinline controls poster="/intro-media/intro-poster.jpg" aria-label="DATASMITH 서비스 소개 영상(약 48초)"><source src="/intro-media/intro.mp4" type="video/mp4"></video>
+    <button class="play" id="play" type="button"><i></i><span>소개 영상 보기 · 48초 · 소리 포함</span></button>
+  </div>
+  <p class="cap">영상 속 화면은 이해를 돕기 위한 예시이며 실제 이용자 데이터가 아닙니다.</p>
+</div></section>
+
+<div class="strip"><div class="wrap">
+  <div class="i"><b>5개</b><span>서비스를 한곳에서</span></div>
+  <div class="i"><b>1개</b><span>계정으로 모두 이용</span></div>
+  <div class="i"><b>7일</b><span>무료 체험 (Business 제외)</span></div>
+</div></div>
+
+<!-- 2. 문제 -->
+<section class="s" id="why"><div class="wrap">
+  <div class="hd rv"><div class="eyebrow">Why DATASMITH</div><h2>이런 불편, 있으셨죠?</h2><p>기록은 쌓이는데, 정리는 늘 뒤로 밀리죠. DATASMITH는 그 번거로움을 줄여 드려요.</p></div>
+  <div class="grid3">
+    <div class="card rv"><div class="tile"><svg class="ic"><use href="#i-box"/></svg></div><h3>기록이 여기저기 흩어져 있어요</h3><p>엑셀, 메모장, 사진첩, 영수증까지. 필요할 때 찾으려면 한참 걸려요.</p></div>
+    <div class="card rv"><div class="tile"><svg class="ic"><use href="#i-calc"/></svg></div><h3>계산은 매번 직접 해야 해요</h3><p>가치 변화, 손익, 평균 같은 계산을 DATASMITH가 입력한 값으로 자동으로 해드려요.</p></div>
+    <div class="card rv"><div class="tile"><svg class="ic"><use href="#i-users"/></svg></div><h3>가족·동료와 나누기 어려워요</h3><p>서로 확인한 뒤 원하는 범위만 함께 쓰고, 언제든 끊을 수 있어요.</p></div>
+  </div>
+</div></section>
+
+<!-- 3. 이용 방법 -->
+<section class="s" style="padding-top:0"><div class="wrap">
+  <div class="hd rv"><div class="eyebrow">How it works</div><h2>시작은 3단계면 충분해요</h2></div>
+  <div class="grid3">
+    <div class="card rv"><div class="num">STEP 1</div><h3>계정 만들기</h3><p>이메일 또는 Google로 가입해요. 계정은 딱 하나만 있으면 돼요.</p></div>
+    <div class="card rv"><div class="num">STEP 2</div><h3>쓰고 싶은 서비스 고르기</h3><p>자산·반려동물·경력·운동·사업 중 필요한 서비스를 골라 시작해요.</p></div>
+    <div class="card rv"><div class="num">STEP 3</div><h3>기록하면 정리는 자동</h3><p>숫자와 사진을 적어 두면 계산, 통계, 보고서가 알아서 만들어져요.</p></div>
+  </div>
+</div></section>
+
+<!-- 4. 서비스 -->
+<section class="s" id="services" style="padding-top:20px"><div class="wrap">
+  <div class="hd rv"><div class="eyebrow">Services</div><h2>삶의 다섯 가지 기록,<br>서비스별로 쉽게 풀어드려요</h2></div>
+
+  <article class="svc rv" style="--c:var(--asset)"><div class="txt">
+    <img class="lg" src="/brand/asset-on-dark.svg?v=81c0821409" alt="DATASMITH Asset">
+    <h3>내 물건의 가치,<br>자동으로 계산해요</h3>
+    <p class="when">이런 때 좋아요 · 산 물건이 지금 얼마쯤인지, 하루에 얼마씩 쓴 셈인지 궁금할 때</p>
+    <ul><li>자산을 사진·영수증과 함께 등록</li><li>감가상각, 일일 사용 비용, 처분 손익 자동 계산</li><li>가족과 함께 관리하고 자산 공유</li></ul>
+  </div>
+  <div class="mock" style="--g:rgba(143,191,227,.16)"><div class="mk-h">ASSET</div><div class="mk-s">현재 가치(예시)</div><div class="mk-big">₩1,240,000</div>
+    <svg viewBox="0 0 400 150" width="100%" style="margin-top:16px" aria-hidden="true"><line x1="6" y1="140" x2="394" y2="140" stroke="#2c2c30"/><path d="M6 20C80 30 150 60 220 85S340 118 394 126" fill="none" stroke="#8FBFE3" stroke-width="4" stroke-linecap="round"/><circle cx="394" cy="126" r="7" fill="#8FBFE3"/></svg>
+    <div class="mk-s" style="margin-top:6px">구매가 대비 가치 변화를 자동으로 계산해요</div><span class="mk-ex">예시 화면</span></div></article>
+
+  <article class="svc r rv" style="--c:var(--pet)"><div class="txt">
+    <img class="lg" src="/brand/pet-on-dark.svg?v=c30e5df9c0" alt="DATASMITH Pet">
+    <h3>반려동물 기록,<br>가족과 함께 남겨요</h3>
+    <p class="when">이런 때 좋아요 · 접종일, 체중, 산책을 매번 수첩에 적다가 놓쳤을 때</p>
+    <ul><li>예방접종·체중·건강 기록 한곳에 보관</li><li>산책 거리와 활동, 급여 칼로리 기록</li><li>공동 보호자와 함께 쓰기, 산책 파티</li></ul>
+  </div>
+  <div class="mock" style="--g:rgba(127,209,185,.16)"><div class="mk-h">PET</div>
+    <div class="mk-row"><span>예방접종</span><b style="color:var(--pet)">완료</b></div><div class="mk-row"><span>체중</span><b>4.2 kg</b></div><div class="mk-row"><span>오늘 산책</span><b>2.1 km</b></div><div class="mk-row"><span>급여 칼로리</span><b>312 kcal</b></div><span class="mk-ex">예시 화면</span></div></article>
+
+  <article class="svc rv" style="--c:var(--cv)"><div class="txt">
+    <img class="lg" src="/brand/cv-on-dark.svg?v=e055499907" alt="DATASMITH CV">
+    <h3>경력을 정리해<br>문서로 내보내요</h3>
+    <p class="when">이런 때 좋아요 · 이직·지원 때마다 이력서를 처음부터 다시 쓰고 있을 때</p>
+    <ul><li>경력·프로젝트·성과를 섹션별로 기록</li><li>PDF 저장·인쇄, 영문 번역(참고용)</li><li>내가 정한 사람에게만 열람 공유</li></ul>
+  </div>
+  <div class="mock" style="--g:rgba(195,180,242,.16)"><div class="mk-h">CV</div><div class="doc"><i class="h"></i><i style="width:90%"></i><i style="width:75%"></i><i style="width:55%"></i><i style="width:90%;margin-top:24px"></i><i style="width:80%"></i><i style="width:60%"></i></div><div class="pill">PDF 저장</div><span class="mk-ex">예시 화면</span></div></article>
+
+  <article class="svc r rv" style="--c:var(--wk)"><div class="txt">
+    <img class="lg" src="/brand/workout-on-dark.svg?v=98964aa478" alt="DATASMITH Workout">
+    <h3>운동을 기록하고<br>보고서로 확인해요</h3>
+    <p class="when">이런 때 좋아요 · 헬스·러닝·골프 기록을 한 곳에서 꾸준히 보고 싶을 때</p>
+    <ul><li>스톱워치로 세트·휴식 기록</li><li>종목별 기록 방식을 직접 만들기</li><li>월별 보고서, 친구와 함께 운동</li></ul>
+  </div>
+  <div class="mock" style="--g:rgba(240,165,143,.16)"><div class="mk-h">WORKOUT</div>
+    <div style="display:flex;justify-content:center"><svg viewBox="0 0 200 200" width="190" aria-hidden="true"><circle cx="100" cy="100" r="84" fill="none" stroke="#26262a" stroke-width="12"/><circle cx="100" cy="100" r="84" fill="none" stroke="#F0A58F" stroke-width="12" stroke-linecap="round" transform="rotate(-90 100 100)" stroke-dasharray="412" stroke-dashoffset="100"/><text x="100" y="112" text-anchor="middle" font-size="36" font-weight="800" fill="#F4F3EF">00:42</text></svg></div>
+    <div class="dots"><i class="f"></i><i class="f"></i><i class="f"></i><i></i></div><div class="mk-s" style="text-align:center;margin-top:10px">세트 진행 · 휴식 안내</div><span class="mk-ex">예시 화면</span></div></article>
+
+  <article class="svc rv" style="--c:var(--biz)"><div class="txt">
+    <img class="lg" src="/brand/business-on-dark.svg?v=975e6e6829" alt="DATASMITH Business">
+    <h3>매출을 적으면<br>손익이 계산돼요</h3>
+    <p class="when">이런 때 좋아요 · 가게·프리랜서 수입과 비용이 얼마 남는지 한눈에 보고 싶을 때</p>
+    <ul><li>매출·비용 입력만 하면 영업이익·원가율 자동 계산</li><li>재고·고정비·거래처 관리</li><li>세금 계산(참고용), 월간·연간 보고서</li></ul>
+    <p class="mk-s" style="margin-top:14px">Business는 전용 이용 코드(Business 등급)로 이용해요.</p>
+  </div>
+  <div class="mock" style="--g:rgba(232,176,75,.16)"><div class="mk-h">BUSINESS</div><div class="mk-s">매출</div><div class="bar" style="width:78%;background:var(--biz)"></div><div class="mk-s" style="margin-top:12px">원가·비용</div><div class="bar" style="width:46%;background:#6a6a70"></div>
+    <div style="border-top:1px solid var(--hair);margin-top:22px;padding-top:14px"><div class="mk-s">영업이익(예시)</div><div class="mk-big" style="color:var(--biz)">₩3,200,000</div></div><span class="mk-ex">예시 화면</span></div></article>
+</div></section>
+
+<!-- 5. 함께 쓰기 -->
+<section class="s" id="together" style="background:var(--coal);border-block:1px solid var(--hair)"><div class="wrap">
+  <div class="hd rv"><div class="eyebrow">Together</div><h2>혼자도, 함께도.<br>내 계정에서 쉽게 연결해요</h2><p>가족·동료의 이메일을 입력하면 가입된 계정인지 확인하고, 상대가 알림에서 수락하면 바로 연결돼요.</p></div>
+  <div class="two">
+    <div class="card rv"><div class="tile"><svg class="ic"><use href="#i-link"/></svg></div><h3>서로 확인한 뒤에만 연결</h3><ul class="chk"><li>가입된 이메일만 요청할 수 있어요</li><li>상대가 알림 센터에서 수락해야 연결돼요</li><li>연결은 언제든 내 계정에서 끊을 수 있어요</li></ul></div>
+    <div class="card rv"><div class="tile"><svg class="ic"><use href="#i-pick"/></svg></div><h3>공유할 범위는 내가 선택</h3><ul class="chk"><li>서비스별로 켜고 끌 수 있어요</li><li>Business는 메뉴별로 열람·편집 권한을 정해요</li><li>함께 운동하기로 친구와 같은 시간에 운동해요</li></ul></div>
+  </div>
+</div></section>
+
+<!-- 6. 안심 -->
+<section class="s" id="safe"><div class="wrap">
+  <div class="hd rv"><div class="eyebrow">Trust</div><h2>내 기록은 내가 관리해요</h2><p>필요한 것만 받고, 가져가는 길과 지우는 길을 항상 열어 두었어요.</p></div>
+  <div class="grid3" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
+    <div class="card rv"><div class="tile"><svg class="ic"><use href="#i-lock"/></svg></div><h3>내 계정에만 저장</h3><p>기록은 로그인한 내 계정에 연결되어 저장돼요. 공유는 내가 허용한 상대·범위에서만 보여요.</p></div>
+    <div class="card rv"><div class="tile"><svg class="ic"><use href="#i-down"/></svg></div><h3>언제든 내보내기</h3><p>백업 파일로 내 기록을 내려받을 수 있어요.</p></div>
+    <div class="card rv"><div class="tile"><svg class="ic"><use href="#i-trash"/></svg></div><h3>삭제도 내 손으로</h3><p>내 계정 화면에서 탈퇴와 기록 삭제를 직접 할 수 있어요.</p></div>
+    <div class="card rv"><div class="tile"><svg class="ic"><use href="#i-bell"/></svg></div><h3>정리 전에는 먼저 안내</h3><p>계정 정리가 필요한 경우에도 가입 이메일로 먼저 안내하고, 본인 확인 후 다시 이용할 수 있게 해요.</p></div>
+  </div>
+  <p class="cap" style="text-align:center;margin-top:26px"><svg class="ic" style="width:1em;height:1em;vertical-align:-.15em"><use href="#i-info"/></svg> 건강·세금·시세·번역 등 분석과 안내는 참고용이며 전문적인 판단을 대신하지 않아요. 자세한 내용은 <a href="/policies/privacy.html">개인정보 처리방침</a>과 <a href="/policies/terms.html">이용약관</a>에서 확인하세요.</p>
+</div></section>
+
+<!-- 7. FAQ -->
+<section class="s" id="faq" style="padding-top:0"><div class="wrap">
+  <div class="hd rv"><div class="eyebrow">FAQ</div><h2>자주 묻는 질문</h2></div>
+  <div class="faq rv">
+    <details><summary>정말 하나의 계정으로 모두 쓸 수 있나요?</summary><p>네. 가입은 한 번만 하고, 서비스마다 따로 가입하지 않아요. 이용할 수 있는 서비스는 멤버십에 따라 달라지며 내 계정에서 확인할 수 있어요.</p></details>
+    <details><summary>무료로 써볼 수 있나요?</summary><p>가입하면 Business를 제외한 서비스를 7일 동안 체험할 수 있어요. 체험 이후의 이용 범위는 멤버십에 따라 달라져요.</p></details>
+    <details><summary>Business는 어떻게 쓰나요?</summary><p>Business는 전용 이용 코드(Business 등급)가 필요한 서비스예요. 코드 문의는 admin@datasmith.co.kr로 보내주세요.</p></details>
+    <details><summary>스마트폰에서도 쓸 수 있나요?</summary><p>스마트폰과 PC의 웹 브라우저에서 모두 이용할 수 있어요. 별도 설치 없이 주소로 접속하면 돼요.</p></details>
+    <details><summary>내가 쓴 기록이 다른 사람에게 보이나요?</summary><p>내가 연결을 수락하고 공유를 켠 상대에게만, 내가 정한 범위만 보여요. 공유는 언제든 끌 수 있어요.</p></details>
+    <details><summary>탈퇴하면 기록은 어떻게 되나요?</summary><p>내 계정에서 직접 탈퇴하면 저장된 기록이 삭제돼요. 필요하다면 먼저 백업 파일로 내보내 보관하세요.</p></details>
+  </div>
+</div></section>
+
+<!-- 8. 마지막 CTA (소개글 맨 하단) -->
+<section class="final" id="start"><div class="wrap">
+  <div class="eyebrow">Get started</div>
+  <h2 style="margin-top:14px">흩어진 기록, 이제 한곳에서<br>시작해 보세요</h2>
+  <p>이메일 또는 Google로 1분이면 가입할 수 있어요.</p>
+  <a class="btn lg" href="/login.html" data-go>지금 바로 시작하기</a>
+  <p class="note" style="margin-top:16px">가입 후 7일 무료 체험(Business 제외)</p>
+</div></section>
+</main>
+
+<footer class="foot"><div class="wrap">
+  <div><a href="/policies/terms.html">이용약관</a><a href="/policies/privacy.html">개인정보 처리방침</a><a href="mailto:admin@datasmith.co.kr">문의</a></div>
+  <div>© DATASMITH</div>
+</div></footer>
+
+<script>
+(function(){
+  function seen(){try{localStorage.setItem('ds_intro_seen','1')}catch(e){}}
+  document.querySelectorAll('[data-go]').forEach(function(a){a.addEventListener('click',seen)});
+  var v=document.getElementById('v'),box=document.getElementById('video'),pl=document.getElementById('play');
+  function start(){box.classList.add('on');try{v.muted=false;v.volume=.7;var p=v.play();if(p&&p.catch)p.catch(function(){})}catch(e){}}
+  pl.addEventListener('click',start);
+  v.addEventListener('play',function(){box.classList.add('on')});
+  document.getElementById('to-video').addEventListener('click',function(){setTimeout(start,350)});
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});
+    document.querySelectorAll('.rv').forEach(function(el){io.observe(el)});
+    // 영상 밖으로 스크롤하면 일시정지(소리 계속 재생 방지)
+    var vo=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting&&!v.paused)v.pause()})},{threshold:.05});vo.observe(box);
+  }else{document.querySelectorAll('.rv').forEach(function(el){el.classList.add('in')})}
+})();
+</script>
+</body></html>

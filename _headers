@@ -25,8 +25,14 @@
 
 # >>> AUTO-CACHE (scripts/stamp-assets.js — 직접 수정하지 마세요)
 
+/brand/asset-on-dark.svg
+  Cache-Control: public, max-age=2592000
+
 /brand/brand.css
   Cache-Control: public, max-age=31536000, immutable
+
+/brand/business-on-dark.svg
+  Cache-Control: public, max-age=2592000
 
 /brand/cv-on-dark.svg
   Cache-Control: public, max-age=2592000
@@ -38,6 +44,12 @@
   Cache-Control: public, max-age=2592000
 
 /brand/datasmith-on-light.svg
+  Cache-Control: public, max-age=2592000
+
+/brand/pet-on-dark.svg
+  Cache-Control: public, max-age=2592000
+
+/brand/workout-on-dark.svg
   Cache-Control: public, max-age=2592000
 
 /datasmith-business/app.css

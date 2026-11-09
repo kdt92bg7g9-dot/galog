@@ -451,7 +451,7 @@
   function init(session) {
     if (booted) return;                   // 초기화 중복 실행 방지
     booted = true;
-    if (!session) { location.replace('/login.html?next=' + encodeURIComponent('/')); return; }
+    if (!session) { var seenIntro = true; try { seenIntro = !!localStorage.getItem('ds_intro_seen'); } catch (e) {} location.replace(seenIntro ? '/login.html?next=' + encodeURIComponent('/') : '/welcome.html'); return; }
     email = session.user.email || '';
     window.DS_user = { created_at: session.user.created_at || '' };
     $('os-greet').textContent = '안녕하세요';
