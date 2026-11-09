@@ -176,3 +176,9 @@ psql로 실행할 때는 이 파일들을 쓰지 말고 000-master-all-in-one.sq
 - https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1036-cnc-service.sql
 - 되돌리기: https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1036-cnc-service-rollback.sql
 - 선행: 1020(멤버십). 실행 전에는 C&C 가 "이용 권한 없음"으로 보입니다(기존 서비스는 영향 없음).
+
+## 1037 서비스 평가·희망 구독료 설문 (선택)
+- 별점·유료 전환 의향·희망 월 구독료·의견 수집, 최고관리자 집계/CSV(ADMIN CONSOLE → 서비스 평가 집계). 이메일 저장 없음(익명 코드). 이 SQL 이 없으면 평가 카드는 표시되지 않습니다.
+- https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1037-service-feedback.sql
+- 되돌리기: https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1037-service-feedback-rollback.sql
+- 선행: 최고관리자 함수(livera_is_super_admin).

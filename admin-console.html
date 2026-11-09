@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://rnyfvhttbqkuaixotloc.supabase.co wss://rnyfvhttbqkuaixotloc.supabase.co https://cdn.jsdelivr.net https://api.emailjs.com https://api.mymemory.translated.net; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>DATASMITH ADMIN CONSOLE</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--bg:#0A0A0B;--side:#0F0F11;--coal:#121214;--white:#F4F3EF;--mid:#8E8D8A;--hair:rgba(244,243,239,.14);--hair2:rgba(244,243,239,.4);--gold:#E3C98F;--hd:56px}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--white);font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased}
+header{position:fixed;top:0;left:0;right:0;height:var(--hd);display:flex;align-items:center;gap:14px;padding:0 18px;background:var(--bg);border-bottom:1px solid var(--hair);z-index:5}
+header .logo{font-weight:800;letter-spacing:.22em;font-size:13px}header .logo i{font-style:normal;color:var(--gold)}
+header .con{font-size:10px;letter-spacing:.3em;color:var(--mid);border-left:1px solid var(--hair);padding-left:14px;white-space:nowrap}
+header .sp{flex:1}
+header a,header button{font:inherit;font-size:12px;color:var(--mid);text-decoration:none;background:none;border:1px solid var(--hair);padding:7px 12px;cursor:pointer}
+header a:hover,header button:hover{color:var(--white);border-color:var(--hair2)}
+.who{font-size:11px;letter-spacing:.12em;padding:3px 9px;border:1px solid var(--gold);color:var(--gold);white-space:nowrap}
+nav{position:fixed;top:var(--hd);left:0;bottom:0;width:236px;background:var(--side);border-right:1px solid var(--hair);overflow-y:auto;padding:18px 12px 30px}
+nav h3{font-size:10px;letter-spacing:.26em;color:var(--mid);font-weight:600;margin:20px 8px 8px}nav h3:first-child{margin-top:0}
+nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;font-size:13px;color:rgba(244,243,239,.82);background:none;border:0;border-left:2px solid transparent;padding:10px 10px;cursor:pointer}
+nav button svg{width:17px;height:17px;flex:0 0 auto;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+nav button:hover{background:rgba(244,243,239,.05)}
+nav button[aria-current=page]{background:rgba(227,201,143,.1);border-left-color:var(--gold);color:var(--white);font-weight:600}
+nav button[aria-current=page] svg{stroke:var(--gold);opacity:1}
+main{position:fixed;top:var(--hd);left:236px;right:0;bottom:0}
+main iframe{width:100%;height:100%;border:0;background:var(--bg);display:block}
+#home{position:absolute;inset:0;overflow:auto;padding:30px 28px 60px}
+#home h1{font-size:22px;font-weight:700;margin-bottom:4px}#home .sub{color:var(--mid);font-size:12.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:22px}
+.tile{display:block;text-align:left;font:inherit;color:var(--white);background:var(--coal);border:1px solid var(--hair);padding:18px;cursor:pointer}
+.tile:hover{border-color:var(--gold)}.tile svg{width:22px;height:22px;stroke:var(--gold);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tile b{display:block;margin-top:10px;font-size:14px}.tile span{display:block;font-size:11.5px;color:var(--mid);margin-top:3px;line-height:1.55}
+.grp{font-size:10px;letter-spacing:.26em;color:var(--mid);margin:26px 0 -10px}
+#blocked{display:none;text-align:center;padding:120px 20px}#blocked h1{font-size:20px}
+@media(max-width:820px){
+  :root{--hd:52px;--nav:48px}
+  header .con{display:none}header{padding:0 12px}
+  nav{top:var(--hd);width:auto;right:0;bottom:auto;height:var(--nav);display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;border-right:0;border-bottom:1px solid var(--hair);padding:6px 10px;-webkit-overflow-scrolling:touch}
+  nav h3{display:none}nav button{width:auto;flex:0 0 auto;white-space:nowrap;border-left:0;border:1px solid var(--hair);padding:8px 12px;border-radius:999px}
+  nav button[aria-current=page]{border-color:var(--gold)}
+  main{top:calc(var(--hd) + var(--nav));left:0}
+  #home{padding:22px 16px 50px}
+}
+</style>
+</head>
+<body>
+<header><span class="logo">DATA<i>S</i>MITH</span><span class="con">ADMIN CONSOLE</span><span class="sp"></span><span class="who" id="who"></span><a href="/account.html">내 계정</a></header>
+<nav id="nav" aria-label="관리 메뉴"></nav>
+<main id="main"><div id="home"></div></main>
+<div id="blocked"><h1>접근 권한이 없습니다</h1><p style="color:var(--mid);margin-top:8px;font-size:13px">관리자만 볼 수 있는 화면입니다.</p></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+"use strict";
+var sb=supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co','sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-');
+var $=function(i){return document.getElementById(i)};
+var IC={
+ key:'<path d="M14 10a4 4 0 1 0-3.5 4M11 13l9 9M16 18l3-3"/>',
+ users:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20v-1a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v1M16 4.6a3.5 3.5 0 0 1 0 6.8M21 20v-1a4 4 0 0 0-3-3.9"/>',
+ moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',
+ bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>',
+ sliders:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+ chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"/>',
+ dumbbell:'<path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/>',
+ star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'
+};
+/* 메뉴: 이름 · 아이콘 · 페이지 · 설명 · super(최고관리자 전용 여부). 새 관리 화면은 여기에 한 줄만 추가하세요. */
+var GROUPS=[
+ {t:'회원·권한',items:[
+  {id:'members',n:'회원 권한 관리',i:'users',u:'/admin-members.html',d:'회원 등급·이용 서비스·만료일을 확인하고 바꿉니다.'},
+  {id:'codes',n:'코드 관리',i:'key',u:'/admin-codes.html',d:'쿠폰·초대 코드를 만들고 사용 현황을 봅니다.'},
+  {id:'dormant',n:'휴면 계정 관리',i:'moon',u:'/admin-dormant.html',d:'휴면 예정·휴면 계정을 확인합니다.',super:1}]},
+ {t:'홈페이지',items:[
+  {id:'notice',n:'홈페이지 공지',i:'bell',u:'/admin-notice.html',d:'홈에 보이는 공지를 올리고 내립니다.',super:1},
+  {id:'site',n:'홈페이지 조건 설정',i:'sliders',u:'/admin-site.html',d:'서비스별 공개·점검 등 홈페이지 조건을 설정합니다.',super:1}]},
+ {t:'운영',items:[
+  {id:'community',n:'커뮤니티 관리',i:'chat',u:'/admin-community.html',d:'신고 처리, 제재, 이의 제기를 다룹니다.',super:1},
+  {id:'workout',n:'Workout 관리',i:'dumbbell',u:'/admin-experts.html',d:'전문가 인증 심사와 신고를 처리합니다.',super:1},
+  {id:'feedback',n:'서비스 평가 집계',i:'star',u:'/admin-feedback.html',d:'별점·희망 구독료·의견 집계와 CSV 내려받기.',super:1}]}
+];
+var ROLE='admin',ITEMS=[];
+function svg(n){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(IC[n]||'')+'</svg>'}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function build(){
+  var nav='',home='<h1>ADMIN CONSOLE</h1><p class="sub">운영에 필요한 모든 관리 화면을 한곳에 모았습니다. 왼쪽(모바일은 위) 메뉴에서 고르세요.</p>';
+  GROUPS.forEach(function(g){
+    var its=g.items.filter(function(x){return !x.super||ROLE==='super_admin'});if(!its.length)return;
+    nav+='<h3>'+esc(g.t)+'</h3>';home+='<div class="grp">'+esc(g.t)+'</div><div class="grid">';
+    its.forEach(function(x){ITEMS.push(x);
+      nav+='<button data-id="'+x.id+'">'+svg(x.i)+esc(x.n)+'</button>';
+      home+='<button class="tile" data-id="'+x.id+'">'+svg(x.i)+'<b>'+esc(x.n)+'</b><span>'+esc(x.d)+'</span></button>'});
+    home+='</div>';
+  });
+  $('nav').innerHTML=nav;$('home').innerHTML=home;
+  document.body.addEventListener('click',function(e){var b=e.target.closest('[data-id]');if(b)open(b.dataset.id,true)});
+  window.addEventListener('hashchange',route);
+}
+function open(id,push){
+  var it=ITEMS.filter(function(x){return x.id===id})[0];
+  if(!it){$('main').innerHTML='<div id="home"></div>';build2Home();mark(null);return}
+  if(push&&location.hash!=='#'+id)history.replaceState(null,'','#'+id);
+  $('main').innerHTML='<iframe title="'+esc(it.n)+'" src="'+it.u+'#embed"></iframe>';
+  mark(id);document.title=it.n+' · DATASMITH ADMIN CONSOLE';
+}
+var HOME='';function build2Home(){$('home').innerHTML=HOME}
+function mark(id){document.querySelectorAll('#nav button').forEach(function(b){if(b.dataset.id===id)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
+function route(){var id=location.hash.slice(1);if(id&&ITEMS.some(function(x){return x.id===id}))open(id,false);else if(!id){$('main').innerHTML='<div id="home"></div>';build2Home();mark(null);document.title='DATASMITH ADMIN CONSOLE'}}
+async function boot(){
+  var s=await sb.auth.getSession();
+  if(!(s&&s.data&&s.data.session)){location.replace('/login.html?next='+encodeURIComponent('/admin-console.html'+location.hash));return}
+  var a=await sb.rpc('livera_is_admin');
+  if(!(a&&a.data===true)){document.querySelector('header').style.display='none';$('nav').style.display='none';$('main').style.display='none';$('blocked').style.display='block';return}
+  var r=await sb.rpc('livera_my_role');ROLE=(r&&r.data==='super_admin')?'super_admin':'admin';
+  $('who').textContent=ROLE==='super_admin'?'SUPER ADMIN':'ADMIN';
+  build();HOME=$('home').innerHTML;route();
+}
+boot();
+</script>
+</body>
+</html>

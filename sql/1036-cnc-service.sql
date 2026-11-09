@@ -5,6 +5,7 @@
 --   2) 이용 권한 표 livera_entitlements 가 'cnc' 키를 허용하도록 제약 확장
 --   3) 경조사 기록 표 cnc_entries (본인만 읽기·쓰기 RLS, 입력값 길이·범위 제한, 같은 사람이 5,000건까지)
 --   4) 통합 백업 cnc_export / cnc_import (같은 id 는 백업 내용으로 덮어쓰고, 백업에 없는 현재 기록은 지우지 않음)
+-- ■ 등급별 선택 개수(자동·표 숫자 없음): 서비스 5개(Business 제외) 기준 Plus 2 · Premium 3 · Elite 4 · Master 전체 5 (이전 1·2·3·4)
 -- ■ 건드리지 않는 것: 기존 서비스·데이터·함수. (등급별 선택 개수는 앞으로의 Redeem·변경부터 서비스 수 6개 기준으로 계산됩니다.
 --   기존 회원의 등급·만료일·이용 중인 서비스는 바뀌지 않으며, Master·Super 등급은 C&C 도 자동으로 열립니다.)
 -- ■ 선행: 1020(livera_services)·1033. ■ 재실행 안전. ■ 되돌리기: sql/1036-cnc-service-rollback.sql

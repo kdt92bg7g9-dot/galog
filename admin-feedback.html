@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://rnyfvhttbqkuaixotloc.supabase.co wss://rnyfvhttbqkuaixotloc.supabase.co https://cdn.jsdelivr.net https://api.emailjs.com https://api.mymemory.translated.net; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>DATASMITH 서비스 평가 집계</title>
+<style>
+:root{--bg:#0A0A0B;--coal:#121214;--white:#F4F3EF;--mid:#8E8D8A;--hair:rgba(244,243,239,.16);--hair2:rgba(244,243,239,.42);--ok:#8FE3B0;--bad:#FF9B8F;--gold:#E3C98F}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--white);font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-size:14px;line-height:1.7}
+.wrap{max-width:980px;margin:0 auto;padding:28px 16px 60px}
+.tag{font-size:10px;letter-spacing:.3em;color:var(--mid);text-transform:uppercase}
+h1{font-size:21px;font-weight:700;margin:10px 0 4px}h2{font-size:15px;font-weight:600;margin-bottom:12px}
+.sub{font-size:12px;color:var(--mid)}
+.card{background:var(--coal);border:1px solid var(--hair);padding:20px;margin-top:16px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.kpi{background:var(--coal);border:1px solid var(--hair);padding:14px}.kpi small{display:block;font-size:11px;color:var(--mid)}.kpi b{font-size:22px;font-weight:700}
+.bar{display:grid;grid-template-columns:44px 1fr 44px;gap:10px;align-items:center;font-size:12px;margin:6px 0}
+.bar i{display:block;height:10px;background:var(--gold);min-width:2px}.bar span:last-child{text-align:right;color:var(--mid)}
+button,select{font:inherit;font-size:12px;font-weight:600;padding:10px 16px;border:1px solid var(--hair);background:transparent;color:var(--white);cursor:pointer;border-radius:0}
+select option{background:var(--coal)}button:hover{border-color:var(--white)}button.primary{background:var(--white);color:#0A0A0B;border-color:var(--white)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}th,td{border:1px solid var(--hair);padding:8px 10px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#1B1B1D;font-size:11px;color:var(--mid)}
+.tw{overflow-x:auto}.msg{font-size:12px;margin-top:10px;min-height:1em}.msg.bad{color:var(--bad)}.msg.ok{color:var(--ok)}
+#blocked{display:none;text-align:center;padding:60px 20px}
+@media(max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}}
+</style>
+<script>if(location.hash==="#embed"&&window.top!==window.self){document.documentElement.classList.add("embed");document.write("<style>.embed .tag{display:none}.embed .wrap{padding-top:6px}</style>")}</script>
+</head>
+<body>
+<div class="wrap" id="app" style="display:none">
+  <div class="tag">DATASMITH ADMIN</div>
+  <h1>서비스 평가 집계</h1>
+  <p class="sub">이용자가 남긴 별점·희망 월 구독료·의견을 모아 봅니다. 이메일은 표시하지 않고 익명 코드만 보입니다. 희망 금액은 "의견"이며 실제 요금을 확정하지 않습니다. 표본이 작을 때(10명 미만)는 참고만 하세요.</p>
+  <div class="row"><select id="svc" aria-label="서비스"><option value="">전체 서비스</option></select><button id="dl" class="primary">집계 결과 CSV 내려받기</button><button id="dl2">전체 응답 CSV</button></div>
+  <p class="msg" id="msg" role="status"></p>
+  <div id="box">불러오는 중입니다</div>
+  <div class="card"><h2>설문 노출 설정</h2><p class="sub" id="cfg"></p>
+    <div class="row"><button id="ph-early">초창기(여러 번 표시)</button><button id="ph-paid">유료화 이후(서비스당 1번)</button></div></div>
+</div>
+<div id="blocked"><h1>접근 권한이 없습니다</h1><p class="sub">최고관리자만 볼 수 있는 화면입니다.</p></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+"use strict";
+var sb=supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co','sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-');
+var $=function(i){return document.getElementById(i)};
+var SVC={livfolio:'Asset',moapet:'Pet',resume:'CV',workout:'Workout',business:'Business',cnc:'C&C'};
+var BAND={free:'무료로만 쓰고 싶어요',p1:'3천원 이하',p2:'3천~5천원',p3:'5천~1만원',p4:'1만~2만원',p5:'2만원 초과',custom:'직접 입력'};
+var INT={yes:'계속 쓸 것 같아요',maybe:'고민돼요',no:'어려울 것 같아요'};
+var SUM=null;
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function msg(t,bad){var m=$('msg');m.textContent=t||'';m.className='msg '+(bad?'bad':'ok')}
+function won(n){return n==null?'—':Number(n).toLocaleString('ko-KR')+'원'}
+function csvCell(v){v=v==null?'':String(v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}
+function download(name,rows){var t='\uFEFF'+rows.map(function(r){return r.map(csvCell).join(',')}).join('\r\n');var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}
+function stamp(){return new Date().toISOString().slice(0,10)}
+async function boot(){
+  var s=await sb.auth.getSession();
+  if(!(s&&s.data&&s.data.session)){location.replace('/login.html?next='+encodeURIComponent('/admin-feedback.html'));return}
+  var ia=await sb.rpc('livera_is_super_admin');
+  if(!(ia&&ia.data===true)){$('blocked').style.display='block';return}
+  $('app').style.display='block';
+  $('dl').onclick=dlSummary;$('dl2').onclick=dlAll;
+  $('ph-early').onclick=function(){setPhase('early')};$('ph-paid').onclick=function(){setPhase('paid')};
+  load();
+}
+async function load(){
+  var r=await sb.rpc('ds_feedback_summary');
+  if(r.error){$('box').innerHTML='<div class="card">불러오지 못했습니다 — '+esc(r.error.message)+' (SQL 1037 적용 여부를 확인하세요)</div>';return}
+  SUM=r.data;draw();
+}
+function bars(obj,keys,labels){var mx=Math.max.apply(null,keys.map(function(k){return obj[k]||0}).concat([1]));
+  return keys.map(function(k){var n=obj[k]||0;return '<div class="bar"><span>'+esc(labels[k]||k)+'</span><i style="width:'+Math.round(n/mx*100)+'%"></i><span>'+n+'</span></div>'}).join('')}
+function draw(){
+  var d=SUM,p=d.prompts||{};
+  var h='<div class="kpis"><div class="kpi"><small>평균 별점</small><b>'+(d.avg_stars==null?'—':d.avg_stars+' / 5')+'</b></div><div class="kpi"><small>평가한 이용자</small><b>'+(d.raters||0)+'명</b></div><div class="kpi"><small>희망 월 구독료 중앙값</small><b>'+won(d.price_median)+'</b></div><div class="kpi"><small>나중에 / 다시 안 봄</small><b>'+(p.later||0)+' / '+(p.never||0)+'</b></div></div>';
+  h+='<div class="card"><h2>별점 분포</h2>'+bars(d.stars||{},['5','4','3','2','1'],{5:'★5',4:'★4',3:'★3',2:'★2',1:'★1'})+'</div>';
+  h+='<div class="card"><h2>유료가 되어도 계속 쓸 의향</h2>'+bars(d.intent||{},['yes','maybe','no'],INT)+'</div>';
+  h+='<div class="card"><h2>희망 월 구독료 구간</h2>'+bars(d.bands||{},['free','p1','p2','p3','p4','p5','custom'],BAND)+'<p class="sub" style="margin-top:8px">직접 입력한 금액 평균 '+won(d.price_avg)+' · 중앙값 '+won(d.price_median)+'</p></div>';
+  h+='<div class="card"><h2>서비스별</h2><div class="tw"><table><tr><th>서비스</th><th>평가 수</th><th>평균 별점</th><th>희망 금액 중앙값</th><th>나중에</th><th>다시 안 봄</th></tr>'+((d.by_service||[]).map(function(x){return '<tr><td>'+esc(SVC[x.service]||x.service)+'</td><td>'+x.n+'</td><td>'+(x.avg_stars==null?'—':x.avg_stars)+'</td><td>'+won(x.price_median)+'</td><td>'+x.later+'</td><td>'+x.never+'</td></tr>'}).join('')||'<tr><td colspan="6">아직 응답이 없습니다.</td></tr>')+'</table></div></div>';
+  $('box').innerHTML=h;
+  var sel=$('svc');if(sel.options.length<2)(d.by_service||[]).forEach(function(x){var o=document.createElement('option');o.value=x.service;o.textContent=SVC[x.service]||x.service;sel.appendChild(o)});
+  var c=d.config||{};$('cfg').textContent='현재 단계: '+(d.phase==='paid'?'유료화 이후 (서비스당 1번만 표시)':'초창기 (최대 '+c.max_prompts+'번, '+c.cooldown_days+'일 간격)')+' · 서비스에 '+Math.round(c.min_seconds/60*10)/10+'분 이상 머물고 '+c.min_visits+'번 이상 방문한 이용자에게 표시';
+}
+function dlSummary(){
+  if(!SUM)return;var d=SUM,rows=[['항목','값']];
+  rows.push(['평균 별점',d.avg_stars],['평가한 이용자 수',d.raters],['희망 월 구독료 중앙값(원)',d.price_median],['희망 월 구독료 평균(원)',d.price_avg]);
+  ['5','4','3','2','1'].forEach(function(k){rows.push(['별점 '+k+'점 수',(d.stars||{})[k]||0])});
+  Object.keys(INT).forEach(function(k){rows.push(['의향: '+INT[k],(d.intent||{})[k]||0])});
+  Object.keys(BAND).forEach(function(k){rows.push(['구간: '+BAND[k],(d.bands||{})[k]||0])});
+  rows.push([],['서비스','평가 수','평균 별점','희망 금액 중앙값(원)','나중에','다시 안 봄']);
+  (d.by_service||[]).forEach(function(x){rows.push([SVC[x.service]||x.service,x.n,x.avg_stars,x.price_median,x.later,x.never])});
+  download('datasmith-서비스평가-집계-'+stamp()+'.csv',rows);msg('집계 결과를 내려받았습니다.');
+}
+async function dlAll(){
+  var r=await sb.rpc('ds_feedback_list',{p_limit:20000,p_service:$('svc').value||null});
+  if(r.error)return msg('내려받지 못했습니다 — '+r.error.message,true);
+  var rows=[['시각(UTC)','서비스','구분','별점','계속 쓸 의향','희망 구간','희망 금액(원)','의견','단계','버전','익명 코드']];
+  (r.data||[]).forEach(function(x){rows.push([x.created_at,SVC[x.service]||x.service,x.action==='submit'?'제출':x.action==='later'?'나중에':'다시 안 봄',x.stars,INT[x.intent]||'',BAND[x.price_band]||'',x.price_krw,x.comment,x.phase,x.app_version,x.anon])});
+  download('datasmith-서비스평가-응답-'+stamp()+'.csv',rows);msg((r.data||[]).length+'건을 내려받았습니다. 이메일은 포함되지 않습니다.');
+}
+async function setPhase(ph){
+  if(!confirm((ph==='paid'?'유료화 이후 단계(서비스당 1번만 표시)':'초창기 단계(여러 번 표시)')+'로 바꿀까요?'))return;
+  var r=await sb.rpc('ds_feedback_set_phase',{p_phase:ph});
+  if(r.error)return msg('바꾸지 못했습니다 — '+r.error.message,true);msg('바꿨습니다.');load();
+}
+boot();
+</script>
+</body>
+</html>

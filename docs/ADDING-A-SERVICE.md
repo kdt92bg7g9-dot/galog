@@ -20,6 +20,10 @@
 - 함수: `has_service_access`, `my_service_access`, `redeem_code`, `redeem_code_check`, `admin_create_code`, `admin_set_membership`, `site_control_set`
 - 일반 서비스(Plus/Premium 선택 대상)로 넣을 때는 `redeem_code`·`admin_set_membership`·`start_free_trial` 의 서비스 목록에도 추가합니다.
 
+## 3-1. 멤버십 등급별 개수 (새 서비스를 넣을 때마다 자동 점검 · 사용자가 따로 요청하지 않아도 반드시)
+- `livera_services` 에 행을 넣으면 `tier_slots()` 가 자동으로 Plus=÷3·Premium=÷2·Elite=수−1·Master=전체 로 다시 계산합니다(Business 는 제외).
+- 새 서비스 추가 때마다: ① 계산 결과(예: 5개 → Plus 2·Premium 3·Elite 4·Master 5)를 보고서에 적고 ② 기존 회원 권한은 변하지 않음을 확인하고 ③ 프런트 하드코딩(membership-ui.js 기본값, 약관·소개 문구의 개수)이 없는지 점검합니다.
+
 ## 4. 화면
 - 홈: `datasmith-os.js` — `APPS`, `APPICO`(아이콘), 필터 목록, `SVC_KO`, `TIER_KO`
 - 멤버십: `membership-ui.js`(`LABEL`·`CAT`·`PLANS`), `account.html`(`SVC_LABEL`), `login.html`(가입 단계 `NEEDSVC`)
