@@ -21,7 +21,7 @@
     e.className = err ? 'err' : ''; e.innerHTML = '<span>' + esc(t) + '</span>' + (act ? '<button type="button" class="tact" data-act="' + act[0] + '">' + esc(act[1]) + '</button>' : ''); e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { e.hidden = true; }, act ? 12000 : (err ? 4500 : 2400));
   }
   function root() { return $('app'); }
-  function draw(h) { root().innerHTML = h; var t = $('dsth'); if (t && window.DS_THEME) window.DS_THEME.mount(t); }
+  function draw(h) { root().innerHTML = h; }
   function download(name, text, type) { var b = new Blob([text], { type: type || 'text/plain;charset=utf-8' }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
   function guard(list) { return window.DS_GUARD ? window.DS_GUARD.screen(list) : { ok: true, values: list, masked: [], message: '' }; }
 
@@ -70,7 +70,7 @@
   /* ---------- 틀 ---------- */
   var TABS = [['book', '장부'], ['people', '사람'], ['ab', '주소록'], ['prep', '준비'], ['imp', '가져오기'], ['set', '설정']];
   function head() {
-    return '<div class="head"><div class="grow"><div class="tag">DATASMITH C&amp;C</div><h1>경조사 장부</h1><p class="sub">기쁨과 슬픔 사이, 주고받은 마음의 기록</p></div><span id="dsth"></span></div>'
+    return '<div class="head"><div class="grow"><div class="tag">DATASMITH C&amp;C</div><h1>경조사 장부</h1><p class="sub">기쁨과 슬픔 사이, 주고받은 마음의 기록</p></div></div>'
       + '<div class="tabs" role="tablist">' + TABS.map(function (t) { return '<button role="tab" aria-selected="' + (S.tab === t[0]) + '" data-act="tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
   }
   function foot() { return '<p class="note">경조사 기록은 본인 계정에만 저장되며 다른 이용자에게 공개되지 않습니다. 지인의 이름·연락처·계좌번호 등 <b>다른 사람의 정보</b>는 경조사 용도로만 보관하세요(주민등록번호는 저장되지 않습니다). 「경조사비 참고」의 일반 범위는 많이 쓰이는 관행을 정리한 참고값이며 공식 기준이나 통계가 아닙니다. 문의: ' + MAIL + '</p>'; }

@@ -84,3 +84,17 @@ textarea.in{padding:10px 14px;height:auto;line-height:1.6;resize:vertical}
 .abck{flex:none;width:26px;height:26px;margin-top:2px;border-radius:7px;border:1.5px solid var(--hair2);background:var(--bg);color:var(--goldink);font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 .abck.on{background:var(--gold);border-color:var(--gold)}
 .abr .btn.sm{flex:none;align-self:center}
+
+/* 안정화 v2.83.1 */
+#app{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+#kp .kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#kp .kpi{padding:12px 10px 10px}#kp .kpi .v{font-size:clamp(15px,5.2vw,20px);white-space:nowrap;overflow-wrap:normal}
+#kp .kpi .l{font-size:11.5px;white-space:nowrap}#kp .kpi .s{font-size:11.5px}
+.tabs button{min-width:0}
+.abm .top b,.pr .top b{min-width:0}
+.sheet .in,.sheet select,.sheet textarea{font-size:16px}  /* iOS 확대 방지 */
+.bb{z-index:20}
+@media(max-width:420px){.tabs{gap:2px;padding:3px}.tabs button{padding-left:2px;padding-right:2px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.sheet{padding-bottom:calc(72px + env(safe-area-inset-bottom))}   /* 하단 왼쪽 뒤로가기 버튼과 겹치지 않게 */
+.bb{bottom:calc(64px + env(safe-area-inset-bottom))}

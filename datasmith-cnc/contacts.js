@@ -54,7 +54,8 @@
   function sortRows() { A.rows.sort(function (a, b) { return a.name < b.name ? -1 : a.name > b.name ? 1 : 0; }); }
   function byId(id) { for (var i = 0; i < A.rows.length; i++) if (A.rows[i].id === id) return A.rows[i]; return null; }
   function selIds() { return Object.keys(A.sel).filter(function (k) { return A.sel[k]; }); }
-  function entryCount(name) { var k = key(name), n = 0; S.rows.forEach(function (r) { if (key(r.person) === k) n++; }); return n; }
+  var EC = null;
+  function entryCount(name) { if (!EC) { EC = {}; S.rows.forEach(function (r) { var k = key(r.person); EC[k] = (EC[k] || 0) + 1; }); } return EC[key(name)] || 0; }
 
   /* ---------- 화면 ---------- */
   function view() {
@@ -78,7 +79,7 @@
   }
   function after() {
     if (S.tab !== 'ab' || !A.loaded || A.missing || A.imp) return;
-    var el = $('ab-list'); if (!el) return; var L = list();
+    var el = $('ab-list'); if (!el) return; EC = null; var L = list();
     if (!A.rows.length) el.innerHTML = '<div class="card empty"><b>주소록이 비어 있어요</b><p class="sub" style="margin:6px 0 14px">휴대폰 연락처를 불러오거나 CSV 로 한 번에 올려 보세요.</p><div class="row" style="justify-content:center"><button class="btn pri" data-act="abimp">연락처 불러오기 · CSV</button><button class="btn" data-act="abadd">직접 입력</button></div></div>';
     else if (!L.length) el.innerHTML = '<div class="card empty">검색 결과가 없어요.</div>';
     else { el.innerHTML = '<div class="card abl">' + L.slice(0, A.limit).map(row).join('') + '</div>' + (L.length > A.limit ? '<button class="btn" data-act="abmore" style="width:100%;margin-top:10px">더 보기 (' + (L.length - A.limit) + '명 남음)</button>' : ''); }
@@ -189,7 +190,7 @@
   function cnt(a) { return A.imp.items.filter(function (x) { return x.action === a; }).length; }
   function viewPreview() {
     var I = A.imp, add = cnt('add'), upd = cnt('upd'), skip = cnt('skip'), er = cnt('err');
-    return '<div class="card"><h2>가져오기 미리보기</h2><div class="kpis"><div class="kpi"><small>새로 추가</small><b>' + add + '</b></div><div class="kpi"><small>수정</small><b>' + upd + '</b></div><div class="kpi"><small>건너뜀</small><b>' + skip + '</b></div><div class="kpi"><small>오류</small><b>' + er + '</b></div></div>'
+    return '<div class="card"><h2>가져오기 미리보기</h2><div class="kpis"><div class="kpi"><div class="l">새로 추가</div><div class="v num">' + add + '</div></div><div class="kpi"><div class="l">수정</div><div class="v num">' + upd + '</div></div><div class="kpi"><div class="l">건너뜀</div><div class="v num">' + skip + '</div></div><div class="kpi"><div class="l">오류</div><div class="v num">' + er + '</div></div></div>'
       + (upd ? '<p class="sub" style="margin-top:8px">「수정」은 이미 있는 사람(같은 이름·전화번호 또는 파일의 id)에 새 내용을 덮어씁니다. 되돌릴 수 없으니 필요하면 먼저 현재 주소록을 CSV 로 내려받아 두세요.</p>' : '')
       + '<div class="row" style="margin-top:12px"><button class="btn" data-act="abimpcancel">취소</button><button class="btn pri" data-act="abimpgo"' + (add + upd ? '' : ' disabled') + '>' + (add + upd) + '명 반영하기</button></div>'
       + '</div><div class="card" style="overflow:auto"><table class="tbl pv"><thead><tr><th>줄</th><th>상태</th><th>이름</th><th>전화</th><th>비고</th></tr></thead><tbody>' + I.items.slice(0, 200).map(function (x) { return '<tr class="' + (x.action === 'err' ? 'bad' : x.action === 'skip' ? 'dup' : '') + '"><td>' + x.line + '</td><td>' + ({ add: '추가', upd: '수정', skip: '건너뜀', err: '오류' })[x.action] + '</td><td>' + esc(x.v.name) + '</td><td>' + esc(x.v.phone || '') + '</td><td>' + esc(x.err || x.note || '') + '</td></tr>'; }).join('') + '</tbody></table>'
