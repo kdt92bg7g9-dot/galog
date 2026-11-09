@@ -8,7 +8,7 @@ import { useRouter } from 'next/navigation';
 import type { Asset, AssetCategoryKey, AssetStatus } from '@/lib/types';
 import { CATEGORY_KEYS, CATEGORY_META, STATUS_KEYS, STATUS_META, NON_DEPRECIATING_CATEGORIES, normalizeCategory } from '@/lib/categories';
 import { readReceiptFromImage, shrinkImageForOcr } from '@/lib/receiptOcr';
-import { computeDepreciation, todayString, parseDateStrict } from '@/lib/depreciation';
+import { computeDepreciation, todayString, parseDateStrict, applyDepMethod, normalizeDepMethod, DEP_METHODS, DEP_METHOD_HELP, type DepMethod } from '@/lib/depreciation';
 import { formatKrw } from '@/lib/format';
 import { newId, upsertAsset, loadWorkspace, loadAssets, loadPrefs } from '@/lib/storage';
 import { categoryProfile } from '@/lib/categoryFields';
@@ -40,6 +40,11 @@ type FormState = {
   purchasePrice: string;
   residualValue: string;
   usefulLifeYears: string;
+  /** 감가 방식(정액 기본) · 정률 연 감가율(%) · 직접 입력 시세와 입력일 */
+  depMethod: DepMethod;
+  depRate: string;
+  marketValue: string;
+  marketValueAt: string;
   status: AssetStatus;
   quantity: string;
   location: string;
@@ -74,6 +79,10 @@ function toForm(asset?: Asset): FormState {
     purchasePrice: asset?.purchasePrice != null ? String(asset.purchasePrice) : '',
     residualValue: asset?.residualValue != null ? String(asset.residualValue) : '0',
     usefulLifeYears: asset?.usefulLifeYears != null ? String(asset.usefulLifeYears) : '5',
+    depMethod: normalizeDepMethod(asset?.depMethod),
+    depRate: asset?.depRate != null ? String(asset.depRate) : '',
+    marketValue: asset?.marketValue != null ? String(asset.marketValue) : '',
+    marketValueAt: asset?.marketValueAt ?? '',
     status: asset?.status ?? 'in_use',
     quantity: asset?.quantity != null ? String(asset.quantity) : '1',
     location: asset?.location ?? '',
@@ -244,6 +253,9 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
     return contractInfo({ category: 'fixedcost', purchasePrice: num(form.purchasePrice) ?? undefined, billingCycle: form.billingCycle, amountVariability: form.amountVariability, yearlyAmounts: form.yearlyAmounts, purchaseDate: form.purchaseDateUnknown ? undefined : form.purchaseDate || undefined, contractMonths: num(form.contractMonths) ?? undefined } as unknown as Asset);
   }, [isSubscription, form.purchasePrice, form.billingCycle, form.amountVariability, form.yearlyAmounts, form.purchaseDate, form.purchaseDateUnknown, form.contractMonths]);
 
+  // 저장해 둔 예전 임시 입력에는 감가 방식 칸이 없을 수 있어요. 그땐 정액으로 봐요.
+  const depMethod = normalizeDepMethod(form.depMethod);
+
   const preview = useMemo(() => {
     if (noDepreciation) return null;
     return computeDepreciation({
@@ -251,9 +263,13 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
       purchaseDate: form.purchaseDate || null,
       usefulLifeYears: num(form.usefulLifeYears),
       residualValue: num(form.residualValue) ?? 0,
+      depMethod,
+      depRate: num(form.depRate ?? ''),
+      marketValue: num(form.marketValue ?? ''),
+      marketValueAt: form.marketValueAt || null,
       asOf: todayString(),
     });
-  }, [form.purchasePrice, form.purchaseDate, form.usefulLifeYears, form.residualValue, noDepreciation]);
+  }, [form.purchasePrice, form.purchaseDate, form.usefulLifeYears, form.residualValue, noDepreciation, depMethod, form.depRate, form.marketValue, form.marketValueAt]);
 
   function validate(): string[] {
     const list: string[] = [];
@@ -321,7 +337,7 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
       createdBy: currentScope()??'',
       updatedBy: currentScope()??'',
     };
-    const record: Asset = {
+    const record0: Asset = {
       ...base,
       name: form.name.trim(),
       category: form.category,
@@ -363,6 +379,13 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
       updatedAt: now,
       updatedBy: currentScope()??'',
     };
+    // 정액이면 감가 방식 필드를 모두 지워 기존 자산과 똑같은 모양으로 저장해요.
+    const record: Asset = applyDepMethod(
+      record0,
+      noDepreciation
+        ? null
+        : { method: depMethod, rate: num(form.depRate ?? ''), marketValue: num(form.marketValue ?? ''), marketValueAt: form.marketValueAt || null },
+    );
     const { saved } = upsertAsset(record);
     if (!saved) {
       setErrors(['저장하지 못했어요. 아이폰 사파리의 저장 공간이 가득 찼을 수 있어요.']);
@@ -853,25 +876,94 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
           </p>
         ) : (
           <>
-            <div className="grid grid-cols-2 gap-2">
-              <Field label="내용연수 (년)">
-                <input
-                  inputMode="decimal"
-                  value={form.usefulLifeYears}
-                  onChange={(e) => set('usefulLifeYears', e.target.value)}
-                  className="w-full"
-                />
-              </Field>
-              <Field label="잔존가치 (원)">
-                <MoneyInput
-                  ariaLabel="잔존가치"
-                  value={form.residualValue}
-                  onChange={(digits) => set('residualValue', digits)}
-                  placeholder="예: 200,000"
-                  className="num w-full rounded-[9px] border border-slate-300 px-3 py-2.5 text-[13.5px] outline-none focus:border-blue-500"
-                />
-              </Field>
-            </div>
+            <Field label="감가 방식">
+              <div role="radiogroup" aria-label="감가 방식" className="space-y-1.5">
+                {DEP_METHODS.map((m) => (
+                  <label
+                    key={m}
+                    className={`flex min-h-[44px] cursor-pointer items-center gap-2 rounded-[9px] border px-3 py-2 ${depMethod === m ? 'border-blue-500 bg-blue-50' : 'border-slate-300'}`}
+                  >
+                    <input
+                      type="radio"
+                      name="depMethod"
+                      value={m}
+                      checked={depMethod === m}
+                      onChange={() => {
+                        set('depMethod', m);
+                        if (m === 'manual' && !form.marketValueAt) set('marketValueAt', todayString());
+                      }}
+                    />
+                    <span className="text-[12.5px] text-slate-700">{DEP_METHOD_HELP[m]}</span>
+                  </label>
+                ))}
+              </div>
+            </Field>
+
+            {depMethod === 'straight' ? (
+              <div className="grid grid-cols-2 gap-2">
+                <Field label="내용연수 (년)">
+                  <input
+                    inputMode="decimal"
+                    value={form.usefulLifeYears}
+                    onChange={(e) => set('usefulLifeYears', e.target.value)}
+                    className="w-full"
+                  />
+                </Field>
+                <Field label="잔존가치 (원)">
+                  <MoneyInput
+                    ariaLabel="잔존가치"
+                    value={form.residualValue}
+                    onChange={(digits) => set('residualValue', digits)}
+                    placeholder="예: 200,000"
+                    className="num w-full rounded-[9px] border border-slate-300 px-3 py-2.5 text-[13.5px] outline-none focus:border-blue-500"
+                  />
+                </Field>
+              </div>
+            ) : null}
+
+            {depMethod === 'rate' ? (
+              <div className="grid grid-cols-2 gap-2">
+                <Field label="연 감가율 (%)">
+                  <input
+                    inputMode="decimal"
+                    aria-label="연 감가율"
+                    value={form.depRate ?? ''}
+                    onChange={(e) => set('depRate', e.target.value)}
+                    placeholder="예: 15"
+                    className="w-full"
+                  />
+                </Field>
+                <Field label="더 줄지 않는 값 (원)">
+                  <MoneyInput
+                    ariaLabel="잔존가치"
+                    value={form.residualValue}
+                    onChange={(digits) => set('residualValue', digits)}
+                    placeholder="예: 200,000"
+                    className="num w-full rounded-[9px] border border-slate-300 px-3 py-2.5 text-[13.5px] outline-none focus:border-blue-500"
+                  />
+                </Field>
+              </div>
+            ) : null}
+
+            {depMethod === 'manual' ? (
+              <div className="grid grid-cols-2 gap-2">
+                <Field label="지금 시세 (원)">
+                  <MoneyInput
+                    ariaLabel="지금 시세"
+                    value={form.marketValue ?? ''}
+                    onChange={(digits) => {
+                      set('marketValue', digits);
+                      set('marketValueAt', todayString());
+                    }}
+                    placeholder="예: 8,500,000"
+                    className="num w-full rounded-[9px] border border-slate-300 px-3 py-2.5 text-[13.5px] outline-none focus:border-blue-500"
+                  />
+                </Field>
+                <Field label="시세 적은 날">
+                  <DateField ariaLabel="시세 적은 날" value={form.marketValueAt ?? ''} onChange={(e) => set('marketValueAt', e.target.value)} />
+                </Field>
+              </div>
+            ) : null}
 
             <div className="rounded-[8px] bg-slate-50 px-3 py-2.5">
               {preview && preview.ok ? (
@@ -889,12 +981,16 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
                     <dd className="font-semibold text-blue-700">{formatKrw(preview.estimatedValue)}</dd>
                   </div>
                   <p className="pt-1 text-[11px] leading-4 text-slate-400">
-                    기준일 {preview.asOf} · 정액법 · 회계·세무·실제 중고 시세와 다른 참고용 숫자예요.
+                    기준일 {preview.asOf} · {preview.method === 'declining_balance' ? '정률법 · ' : preview.method === 'manual_market' ? '직접 입력 시세 · ' : '정액법 · '}회계·세무·실제 중고 시세와 다른 참고용 숫자예요.
                   </p>
                 </dl>
               ) : (
                 <p className="sub">
-                  구매 가격과 구매일, 내용연수를 입력하면 추정치를 미리 보여 드려요.
+                  {depMethod === 'rate'
+                    ? '구매 가격과 구매일, 연 감가율을 입력하면 추정치를 미리 보여 드려요.'
+                    : depMethod === 'manual'
+                      ? '구매 가격과 구매일, 지금 시세를 입력하면 추정치를 미리 보여 드려요.'
+                      : '구매 가격과 구매일, 내용연수를 입력하면 추정치를 미리 보여 드려요.'}
                   {preview && !preview.ok ? ` (${preview.message})` : ''}
                 </p>
               )}

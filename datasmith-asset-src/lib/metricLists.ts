@@ -18,7 +18,7 @@ import {
   NOT_HELD_STATUSES,
   normalizeCategory,
 } from './categories';
-import { computeDepreciation } from './depreciation';
+import { computeDepreciation, depMethodFields } from './depreciation';
 import { daysSince, formatKrw } from './format';
 import { fixedCostSummary } from './fixedCost';
 
@@ -83,6 +83,7 @@ function estimated(a: Asset): number | null {
     purchaseDate: a.purchaseDate ?? null,
     usefulLifeYears: a.usefulLifeYears ?? null,
     residualValue: a.residualValue ?? 0,
+    ...depMethodFields(a),
   });
   return d.ok ? d.estimatedValue : null;
 }

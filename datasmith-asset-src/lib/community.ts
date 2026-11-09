@@ -14,7 +14,7 @@ import type { Asset, LifestyleModeKey } from './types';
 import type { ModeProgress } from './modeProgress';
 import { overallPct } from './modeProgress';
 import { fixedCostSummary } from './fixedCost';
-import { computeDepreciation } from './depreciation';
+import { computeDepreciation, depMethodFields } from './depreciation';
 import { daysSince } from './format';
 import { CATEGORY_META, normalizeCategory } from './categories';
 import { getSupabase } from './supabase/client';
@@ -91,6 +91,7 @@ export function buildAssetCard(a: Asset): CommunityAssetCard {
     purchaseDate: a.purchaseDate ?? null,
     usefulLifeYears: a.usefulLifeYears ?? null,
     residualValue: a.residualValue ?? 0,
+    ...depMethodFields(a),
   });
   const cat = normalizeCategory(a.category) as keyof typeof CATEGORY_META;
   // 일일 사용 비용 — 사용자가 등록한 감가 정보(내용연수·잔존가치)를 기준으로 계산합니다.
@@ -103,7 +104,15 @@ export function buildAssetCard(a: Asset): CommunityAssetCard {
   const price = typeof a.purchasePrice === 'number' ? a.purchasePrice : null;
   let dailyCost: number | null = null;
   let dailyFromDepreciation = false;
-  if (price !== null && life !== null && life > 0) {
+  if (a.depMethod === 'rate' || a.depMethod === 'manual') {
+    // 정률·직접 입력 시세는 지금까지 줄어든 값을 보유 일수로 나눠 일일 비용으로 봅니다.
+    if (dep.ok && dep.elapsedDays > 0) {
+      dailyCost = Math.max(0, Math.round(dep.accumulatedDepreciation / dep.elapsedDays));
+      dailyFromDepreciation = true;
+    } else if (price !== null && d !== null && d > 0) {
+      dailyCost = Math.round(price / d);
+    }
+  } else if (price !== null && life !== null && life > 0) {
     dailyCost = Math.max(0, Math.round((price - residual) / life));
     dailyFromDepreciation = true;
   } else if (price !== null && d !== null && d > 0) {

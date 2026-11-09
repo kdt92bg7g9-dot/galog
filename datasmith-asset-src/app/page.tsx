@@ -7,7 +7,7 @@ import type { Asset, DisposalCase, DisposalTransaction, MarketSample } from '@/l
 import { loadAssets, loadDisposals, loadMarketSamples, loadPrefs, loadTransactions } from '@/lib/storage';
 import { warrantyAlerts } from '@/lib/notify';
 import { cachedShareMap, loadShareMap, loadSharedWithMe, sharedFixedCostTotal, type ShareMap, type SharedItem } from '@/lib/household';
-import { computeDepreciation } from '@/lib/depreciation';
+import { computeDepreciation, depMethodFields } from '@/lib/depreciation';
 import { CATEGORY_META, NON_DEPRECIATING_CATEGORIES } from '@/lib/categories';
 import { formatKrwShort } from '@/lib/format';
 import { computeModeProgress, type ModeSection } from '@/lib/modeProgress';
@@ -75,6 +75,7 @@ export default function HomePage() {
         purchaseDate: a.purchaseDate ?? null,
         usefulLifeYears: a.usefulLifeYears ?? null,
         residualValue: a.residualValue ?? 0,
+        ...depMethodFields(a),
       });
       if (!d.ok) continue;
       totalEstimated += d.estimatedValue;

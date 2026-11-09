@@ -118,6 +118,13 @@ export type Asset = {
   memo?: string;
   usefulLifeYears?: number;
   residualValue?: number;
+  /** 감가 방식 — 'rate' 정률 · 'manual' 직접 입력 시세. 비어 있으면 정액(기존 동작) */
+  depMethod?: 'rate' | 'manual';
+  /** 정률: 연 감가율(%) */
+  depRate?: number;
+  /** 직접 입력 시세(원)와 입력한 날(YYYY-MM-DD) */
+  marketValue?: number;
+  marketValueAt?: string;
 
   // --- 고정비 (category: 'fixedcost') ---
   /** 결제 주기. 비어 있으면 매월로 봅니다. */

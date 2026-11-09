@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import type { Asset } from '@/lib/types';
-import { computeDepreciation, todayString } from '@/lib/depreciation';
+import { computeDepreciation, todayString, depMethodFields } from '@/lib/depreciation';
 import { formatKrw } from '@/lib/format';
 
 export default function DepreciationPanel({ asset }: { asset: Asset }) {
@@ -17,6 +17,7 @@ export default function DepreciationPanel({ asset }: { asset: Asset }) {
     purchaseDate: asset.purchaseDate ?? null,
     usefulLifeYears: asset.usefulLifeYears ?? null,
     residualValue: asset.residualValue ?? 0,
+    ...depMethodFields(asset),
     asOf,
   });
 
@@ -49,12 +50,16 @@ export default function DepreciationPanel({ asset }: { asset: Asset }) {
             <Cell label="하루" value={formatKrw(result.dailyDepreciation)} />
             <Cell label="1년" value={formatKrw(result.annualDepreciation)} />
             <Cell label="경과일" value={`${result.elapsedDays.toLocaleString('ko-KR')}일`} />
-            <Cell label="잔존가치" value={formatKrw(result.residualValue)} />
+            {result.method === 'manual_market' ? (
+              <Cell label="시세 입력일" value={result.marketValueAt ?? '-'} />
+            ) : (
+              <Cell label="잔존가치" value={formatKrw(result.residualValue)} />
+            )}
           </div>
 
           {result.clampedToResidual ? (
             <p className="sub mt-2 rounded-[8px] bg-amber-50 px-2.5 py-2 text-amber-800">
-              내용연수를 지나 잔존가치에서 멈췄어요.
+              {result.method === 'declining_balance' ? '잔존가치 아래로는 줄지 않아 거기서 멈췄어요.' : '내용연수를 지나 잔존가치에서 멈췄어요.'}
             </p>
           ) : null}
           {result.clampedToPurchaseDate ? (
@@ -64,7 +69,12 @@ export default function DepreciationPanel({ asset }: { asset: Asset }) {
           ) : null}
 
           <p className="sub-2 mt-2.5 border-t border-slate-200 pt-2">
-            정액법 · 기준 {result.asOf} · 회계·세무상 감가상각이 아니며 실제 중고 거래가도 아니에요.
+            {result.method === 'declining_balance'
+              ? `정률법(연 ${result.depRate}%)`
+              : result.method === 'manual_market'
+                ? '직접 입력한 시세'
+                : '정액법'}{' '}
+            · 기준 {result.asOf} · 회계·세무상 감가상각이 아니며 실제 중고 거래가도 아니에요.
           </p>
         </>
       ) : (

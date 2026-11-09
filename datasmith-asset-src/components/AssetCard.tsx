@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import type { Asset } from '@/lib/types';
 import { CATEGORY_META, STATUS_META, NON_DEPRECIATING_CATEGORIES } from '@/lib/categories';
-import { computeDepreciation } from '@/lib/depreciation';
+import { computeDepreciation, depMethodFields } from '@/lib/depreciation';
 import { formatKrw } from '@/lib/format';
 import { billingLabel, loanPlan, monthlyAmountForCycle } from '@/lib/fixedCost';
 import type { ShareScope } from '@/lib/household';
@@ -29,6 +29,7 @@ export default function AssetCard({ asset, shareScope }: { asset: Asset; shareSc
     purchaseDate: asset.purchaseDate ?? null,
     usefulLifeYears: asset.usefulLifeYears ?? null,
     residualValue: asset.residualValue ?? 0,
+    ...depMethodFields(asset),
   });
 
   const meta = [

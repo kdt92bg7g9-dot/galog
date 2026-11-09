@@ -8,7 +8,7 @@ import {
   STATUS_KEYS,
   STATUS_META,
 } from './categories';
-import { parseDateStrict } from './depreciation';
+import { parseDateStrict, parseDepMethodText, parseDepRateText, applyDepMethod } from './depreciation';
 import type { Asset, AssetCategoryKey, AssetStatus } from './types';
 
 /** 한 번에 올릴 수 있는 최대 줄 수. 넘으면 아무것도 저장하지 않고 안내합니다. */
@@ -28,7 +28,11 @@ export type BulkFieldKey =
   | 'location'
   | 'status'
   | 'memo'
-  | 'share';
+  | 'share'
+  | 'depMethod'
+  | 'depRate'
+  | 'marketValue'
+  | 'marketValueAt';
 
 type Column = { key: BulkFieldKey; header: string; help: string; sample: string; required: boolean };
 
@@ -51,14 +55,18 @@ export const BULK_COLUMNS: Column[] = [
   { key: 'status', header: '상태', help: '필수. 사용 중 · 보관 중 · 수리 중 · 판매 준비 등', sample: '사용 중', required: true },
   { key: 'memo', header: '메모', help: '선택. 자유롭게 적는 칸', sample: '통신사 약정 2년', required: false },
   { key: 'share', header: '공유', help: '선택. 1 = 함께 보기(공동), 0 = 나만 보기(개인). 비우면 개인', sample: '0', required: false },
+  { key: 'depMethod', header: '감가방식', help: '선택. 정액 · 정률 · 직접 입력. 비우면 정액이에요', sample: '', required: false },
+  { key: 'depRate', header: '연감가율', help: '선택. 정률일 때만. 해마다 줄어드는 비율(%) 예: 15', sample: '', required: false },
+  { key: 'marketValue', header: '현재시세', help: '선택. 직접 입력일 때만. 지금 시세(원)', sample: '', required: false },
+  { key: 'marketValueAt', header: '시세입력일', help: '선택. 직접 입력일 때만. 시세를 적은 날 2026-01-31 형식', sample: '', required: false },
 ];
 
 export const REQUIRED_HEADERS = BULK_COLUMNS.filter((c) => c.required).map((c) => c.header);
 
 /** 양식 CSV에 들어가는 예시 두 줄 (사용자가 삭제하고 자기 자산을 적습니다) */
 const SAMPLE_ROWS: string[][] = [
-  ['스마트폰 A', '전자기기', '○○전자', '모델 A', '2025-09-20', '1550000', '○○스토어', '2027-09-19', '2025-09-20', '1', '거실 서랍', '사용 중', '통신사 약정 2년', '1'],
-  ['가죽 토트백', '패션잡화', 'COACH', '', '2024-03-02', '480000', '신세계백화점', '', '2024-03-05', '1', '옷장', '보관 중', '', '0'],
+  ['스마트폰 A', '전자기기', '○○전자', '모델 A', '2025-09-20', '1550000', '○○스토어', '2027-09-19', '2025-09-20', '1', '거실 서랍', '사용 중', '통신사 약정 2년', '1', '', '', '', ''],
+  ['가죽 토트백', '패션잡화', 'COACH', '', '2024-03-02', '480000', '신세계백화점', '', '2024-03-05', '1', '옷장', '보관 중', '', '0', '', '', '', ''],
 ];
 
 const csvCell = (value: string): string => (/[",\n\r]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value);
@@ -203,6 +211,10 @@ const HEADER_ALIASES: Record<string, BulkFieldKey> = {
   보관위치: 'location', 위치: 'location', 장소: 'location', location: 'location',
   상태: 'status', status: 'status',
   메모: 'memo', 비고: 'memo', 참고: 'memo', note: 'memo', memo: 'memo',
+  감가방식: 'depMethod', 감가: 'depMethod', depmethod: 'depMethod',
+  연감가율: 'depRate', 감가율: 'depRate', deprate: 'depRate',
+  현재시세: 'marketValue', 시세: 'marketValue', 현재가치: 'marketValue', marketvalue: 'marketValue',
+  시세입력일: 'marketValueAt', 시세적은날: 'marketValueAt', 시세기준일: 'marketValueAt', marketvalueat: 'marketValueAt',
   함께쓰기: 'share', 함께보기: 'share', 공유: 'share', 공유여부: 'share', share: 'share', 공동: 'share',
 };
 
@@ -549,6 +561,26 @@ export function prepareBulkImport(text: string, context: BulkContext): BulkResul
       addIssue('share', 'invalid', rawShare, '공유 칸은 0(나만 보기) 또는 1(함께 보기)로 입력해 주세요. 비우면 나만 보기로 등록돼요.');
     }
 
+    // 감가 방식 — 선택. 비우면 정액(기존 방식)이에요. 정률·직접 입력은 필요한 값이 모두 있어야 해요.
+    const rawDepMethod = get('depMethod');
+    const depMethod = parseDepMethodText(rawDepMethod);
+    const rawDepRate = get('depRate');
+    const rawMarketValue = get('marketValue');
+    const rawMarketAt = get('marketValueAt');
+    const depRate = parseDepRateText(rawDepRate);
+    const marketValue = parsePrice(rawMarketValue);
+    const marketValueAt = normalizeDate(rawMarketAt);
+    if (depMethod === null) {
+      addIssue('depMethod', 'invalid', rawDepMethod, '감가방식은 정액 · 정률 · 직접 입력 중에서 적어 주세요. 비우면 정액이에요.');
+    } else if (depMethod === 'rate') {
+      if (depRate === null) addIssue('depRate', rawDepRate ? 'invalid' : 'missing', rawDepRate, '정률은 연 감가율(%)을 0보다 크고 100보다 작은 숫자로 적어 주세요. 예: 15');
+    } else if (depMethod === 'manual') {
+      if (marketValue === null) addIssue('marketValue', rawMarketValue ? 'invalid' : 'missing', rawMarketValue, '직접 입력은 현재시세(원)를 숫자로 적어 주세요.');
+      if (!marketValueAt) addIssue('marketValueAt', rawMarketAt ? 'invalid' : 'missing', rawMarketAt, '직접 입력은 시세를 적은 날(예: 2026-01-31)도 함께 적어 주세요.');
+    } else if (rawDepRate || rawMarketValue || rawMarketAt) {
+      addIssue('depMethod', 'invalid', rawDepMethod, '연감가율·현재시세·시세입력일을 쓰려면 감가방식에 정률 또는 직접 입력을 적어 주세요.');
+    }
+
     const brand = get('brand');
     const model = get('model');
 
@@ -573,7 +605,7 @@ export function prepareBulkImport(text: string, context: BulkContext): BulkResul
       quantity >= 1 &&
       rawName.trim().length > 0;
 
-    const asset: Asset | null = usable
+    const baseAsset: Asset | null = usable
       ? {
           id: `asset_bulk_${Date.now().toString(36)}_${index}_${Math.random().toString(36).slice(2, 7)}`,
           workspaceId: context.workspaceId,
@@ -599,6 +631,11 @@ export function prepareBulkImport(text: string, context: BulkContext): BulkResul
           updatedBy: context.userId,
         }
       : null;
+    // 정률·직접 입력만 필드를 붙입니다. 정액이면 예전과 똑같은 모양이에요.
+    const asset: Asset | null =
+      baseAsset && !noDepreciation && (depMethod === 'rate' || depMethod === 'manual')
+        ? applyDepMethod(baseAsset, { method: depMethod, rate: depRate, marketValue, marketValueAt })
+        : baseAsset;
 
     return {
       rowNumber,

@@ -8,7 +8,7 @@
 //  4) 계산 근거는 접어 두고, 궁금할 때만 펼칩니다.
 import { useEffect, useState } from 'react';
 import type { Asset } from '@/lib/types';
-import { computeDepreciation, todayString } from '@/lib/depreciation';
+import { computeDepreciation, todayString, depMethodFields } from '@/lib/depreciation';
 import { formatKrw } from '@/lib/format';
 
 type Milestone = { label: string; value: number; ratio: number };
@@ -32,6 +32,7 @@ export default function ValueSummary({ asset }: { asset: Asset }) {
     purchaseDate: asset.purchaseDate ?? null,
     usefulLifeYears: asset.usefulLifeYears ?? null,
     residualValue: asset.residualValue ?? 0,
+    ...depMethodFields(asset),
   };
 
   const result = computeDepreciation({ ...input, asOf });
@@ -107,7 +108,12 @@ export default function ValueSummary({ asset }: { asset: Asset }) {
 
       {/* 2. 문장 한 줄 — 숫자 4개 대신 */}
       <p className="mt-3 rounded-[9px] bg-slate-50 px-3 py-2.5 text-[12px] leading-5 text-slate-700">
-        {dropPerDay > 0 ? (
+        {result.method === 'manual_market' ? (
+          <>
+            <strong className="num">{result.marketValueAt}</strong>에 내가 적은 시세예요. 이후 시세 변화는 반영되지
+            않아요. 시세가 바뀌면 수정 화면에서 다시 적어 주세요.
+          </>
+        ) : dropPerDay > 0 ? (
           <>
             하루에 <strong className="num">{formatKrw(dropPerDay)}</strong>씩, 1년에{' '}
             <strong className="num">{formatKrw(result.annualDepreciation)}</strong>씩 값이 줄어든다고 보고
@@ -118,7 +124,8 @@ export default function ValueSummary({ asset }: { asset: Asset }) {
         )}
       </p>
 
-      {/* 3. 앞으로의 변화 — 막대 */}
+      {/* 3. 앞으로의 변화 — 막대 (직접 입력 시세는 앞날을 예측하지 않아 보여 주지 않아요) */}
+      {result.method !== 'manual_market' ? (
       <div className="mt-3">
         <div className="h-cap">같은 기준으로 계산하면</div>
         <ul className="mt-1.5 space-y-1.5">
@@ -139,6 +146,7 @@ export default function ValueSummary({ asset }: { asset: Asset }) {
           ))}
         </ul>
       </div>
+      ) : null}
 
       {/* 4. 계산 근거 — 접어 둠 */}
       <button
@@ -155,14 +163,28 @@ export default function ValueSummary({ asset }: { asset: Asset }) {
         <dl className="mt-1.5">
           <Reason label="1년에 줄어드는 값" value={formatKrw(result.annualDepreciation)} />
           <Reason label="1일 감가액" value={formatKrw(result.dailyDepreciation)} />
-          <Reason label="몇 년 쓴다고 봤나" value={`${result.usefulLifeYears}년`} />
-          <Reason label="수명이 끝나도 남는 값" value={formatKrw(result.residualValue)} />
+          {result.method === 'declining_balance' ? (
+            <>
+              <Reason label="계산 방식" value={`정률 · 연 ${result.depRate}%`} />
+              <Reason label="더 줄지 않는 값" value={formatKrw(result.residualValue)} />
+            </>
+          ) : result.method === 'manual_market' ? (
+            <>
+              <Reason label="계산 방식" value="직접 입력 시세" />
+              <Reason label="시세 입력일" value={result.marketValueAt ?? '-'} />
+            </>
+          ) : (
+            <>
+              <Reason label="몇 년 쓴다고 봤나" value={`${result.usefulLifeYears}년`} />
+              <Reason label="수명이 끝나도 남는 값" value={formatKrw(result.residualValue)} />
+            </>
+          )}
         </dl>
       ) : null}
 
       {result.clampedToResidual ? (
         <p className="sub mt-2 rounded-[8px] bg-amber-50 px-2.5 py-2 text-amber-800">
-          내용연수를 지나 남는 값에서 멈췄어요.
+          {result.method === 'declining_balance' ? '남는 값 아래로는 줄지 않아 거기서 멈췄어요.' : '내용연수를 지나 남는 값에서 멈췄어요.'}
         </p>
       ) : null}
       {result.clampedToPurchaseDate ? (

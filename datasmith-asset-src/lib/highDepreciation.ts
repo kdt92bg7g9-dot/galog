@@ -10,7 +10,7 @@
 //   - 감가상각 대상 카테고리만 (현금·예금·대출·고정비 제외)
 //   - 비율 50% 이상, 큰 순서로 최대 3건
 import type { Asset } from './types';
-import { computeDepreciation } from './depreciation';
+import { computeDepreciation, depMethodFields } from './depreciation';
 import { NON_DEPRECIATING_CATEGORIES } from './categories';
 import { isDoneStatus } from './assetOrder';
 
@@ -33,6 +33,7 @@ export function highDepreciationAssets(assets: Asset[], limit = NUDGE_LIMIT): Hi
       purchaseDate: a.purchaseDate ?? null,
       usefulLifeYears: a.usefulLifeYears ?? null,
       residualValue: a.residualValue ?? 0,
+      ...depMethodFields(a),
     });
     if (!dep.ok) continue;
     const accumulated = dep.accumulatedDepreciation;

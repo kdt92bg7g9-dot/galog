@@ -9,7 +9,89 @@ export type DepreciationInput = {
   usefulLifeYears: number | null | undefined;
   residualValue?: number | null;
   asOf?: string | null; // 계산 기준일 YYYY-MM-DD
+  /** 감가 방식. 비어 있거나 알 수 없는 값이면 정액(기존 동작)입니다. */
+  depMethod?: DepMethod | string | null;
+  /** 정률: 연 감가율(%) */
+  depRate?: number | null;
+  /** 직접 입력 시세(원)와 입력한 날(YYYY-MM-DD) */
+  marketValue?: number | null;
+  marketValueAt?: string | null;
 };
+
+/** 자산별 감가 방식: straight 정액 · rate 정률 · manual 직접 입력 시세 */
+export type DepMethod = 'straight' | 'rate' | 'manual';
+export const DEP_METHODS: DepMethod[] = ['straight', 'rate', 'manual'];
+export const DEP_METHOD_LABEL: Record<DepMethod, string> = {
+  straight: '정액',
+  rate: '정률',
+  manual: '직접 입력',
+};
+export const DEP_METHOD_HELP: Record<DepMethod, string> = {
+  straight: '정액: 해마다 같은 금액씩 줄어요',
+  rate: '정률: 해마다 같은 비율로 줄어요',
+  manual: '직접 입력: 지금 시세를 내가 적어요',
+};
+
+/** 알 수 없는 값·빈 값은 모두 정액으로 봅니다. (예전 자산·예전 백업 호환) */
+export function normalizeDepMethod(v: unknown): DepMethod {
+  return v === 'rate' || v === 'manual' ? v : 'straight';
+}
+
+/** 표(CSV·엑셀)에 적힌 감가 방식 글자를 읽습니다. 빈칸은 정액, 모르는 글자는 null. */
+export function parseDepMethodText(value: string): DepMethod | null {
+  const t = String(value ?? '').trim().toLowerCase().replace(/\s/g, '');
+  if (t === '' || ['정액', '정액법', 'straight', 'straight_line'].includes(t)) return 'straight';
+  if (['정률', '정률법', 'rate', 'declining'].includes(t)) return 'rate';
+  if (['직접입력', '직접', '시세', '직접입력시세', 'manual'].includes(t)) return 'manual';
+  return null;
+}
+
+/** 표에 적을 감가 방식 글자. 정액은 빈칸(예전 자산과 같은 모양)으로 둡니다. */
+export function depMethodCellText(m: unknown): string {
+  const method = normalizeDepMethod(m);
+  return method === 'straight' ? '' : DEP_METHOD_LABEL[method];
+}
+
+/** 연 감가율(%) 글자를 읽습니다. 0 초과 100 미만만 받고, 아니면 null */
+export function parseDepRateText(value: string): number | null {
+  const raw = String(value ?? '').replace(/[%\s]/g, '');
+  if (!/^\d+(\.\d+)?$/.test(raw)) return null;
+  const n = Number(raw);
+  return n > 0 && n < 100 ? n : null;
+}
+
+type DepFieldsSource = { depMethod?: unknown; depRate?: unknown; marketValue?: unknown; marketValueAt?: unknown };
+
+/** 자산에서 감가 방식 관련 값만 꺼내 computeDepreciation 입력에 펼쳐 넣습니다. */
+export function depMethodFields(a: DepFieldsSource): Pick<DepreciationInput, 'depMethod' | 'depRate' | 'marketValue' | 'marketValueAt'> {
+  return {
+    depMethod: a.depMethod as string | undefined,
+    depRate: a.depRate as number | undefined,
+    marketValue: a.marketValue as number | undefined,
+    marketValueAt: a.marketValueAt as string | undefined,
+  };
+}
+
+/** 저장할 자산에 감가 방식 값을 반영합니다. 정액이면 관련 필드를 모두 지워 기존 자산과 똑같은 모양을 유지합니다. */
+export function applyDepMethod<T extends object>(
+  target: T,
+  f: { method: DepMethod; rate?: number | null; marketValue?: number | null; marketValueAt?: string | null } | null,
+): T {
+  const out = { ...target } as Record<string, unknown>;
+  delete out.depMethod;
+  delete out.depRate;
+  delete out.marketValue;
+  delete out.marketValueAt;
+  if (f && f.method === 'rate') {
+    out.depMethod = 'rate';
+    if (typeof f.rate === 'number') out.depRate = f.rate;
+  } else if (f && f.method === 'manual') {
+    out.depMethod = 'manual';
+    if (typeof f.marketValue === 'number') out.marketValue = f.marketValue;
+    if (f.marketValueAt) out.marketValueAt = f.marketValueAt;
+  }
+  return out as T;
+}
 
 export type DepreciationErrorCode =
   | 'MISSING_PRICE'
@@ -20,12 +102,18 @@ export type DepreciationErrorCode =
   | 'MISSING_USEFUL_LIFE'
   | 'INVALID_USEFUL_LIFE'
   | 'RESIDUAL_NOT_NUMERIC'
-  | 'RESIDUAL_EXCEEDS_PRICE';
+  | 'RESIDUAL_EXCEEDS_PRICE'
+  | 'MISSING_DEP_RATE'
+  | 'INVALID_DEP_RATE'
+  | 'MISSING_MARKET_VALUE'
+  | 'INVALID_MARKET_VALUE'
+  | 'MISSING_MARKET_DATE'
+  | 'INVALID_MARKET_DATE';
 
 export type DepreciationResult =
   | {
       ok: true;
-      method: 'straight_line';
+      method: 'straight_line' | 'declining_balance' | 'manual_market';
       annualDepreciation: number;
       dailyDepreciation: number;
       elapsedDays: number;
@@ -40,6 +128,10 @@ export type DepreciationResult =
       clampedToResidual: boolean;
       clampedToPurchaseDate: boolean;
       notes: string[];
+      /** 정률일 때 연 감가율(%) */
+      depRate?: number;
+      /** 직접 입력 시세를 적은 날 */
+      marketValueAt?: string;
     }
   | { ok: false; code: DepreciationErrorCode; message: string };
 
@@ -78,6 +170,8 @@ export function todayString(now: Date = new Date()): string {
 const roundWon = (n: number) => Math.round(n);
 
 export function computeDepreciation(input: DepreciationInput): DepreciationResult {
+  const depMethod = normalizeDepMethod(input.depMethod);
+  if (depMethod !== 'straight') return computeAlternative(input, depMethod);
   const notes: string[] = [];
 
   // 1) 구매 가격
@@ -167,6 +261,133 @@ export function computeDepreciation(input: DepreciationInput): DepreciationResul
     clampedToResidual,
     clampedToPurchaseDate,
     notes,
+  };
+}
+
+/** 정률·직접 입력 시세 계산. (정액 계산은 위 computeDepreciation 이 그대로 맡습니다.) */
+function computeAlternative(input: DepreciationInput, method: 'rate' | 'manual'): DepreciationResult {
+  const notes: string[] = [];
+  if (input.purchasePrice === null || input.purchasePrice === undefined || Number.isNaN(Number(input.purchasePrice))) {
+    return { ok: false, code: 'MISSING_PRICE', message: '구매 가격이 입력되지 않았어요.' };
+  }
+  const purchasePrice = Number(input.purchasePrice);
+  if (!Number.isFinite(purchasePrice) || purchasePrice <= 0) {
+    return { ok: false, code: 'INVALID_PRICE', message: '구매 가격은 0보다 큰 숫자여야 해요.' };
+  }
+  if (!input.purchaseDate) {
+    return { ok: false, code: 'MISSING_PURCHASE_DATE', message: '구매일이 입력되지 않았어요.' };
+  }
+  const purchase = parseDateStrict(input.purchaseDate);
+  if (!purchase) {
+    return { ok: false, code: 'INVALID_PURCHASE_DATE', message: '구매일 형식이 올바르지 않아요. (예: 2026-01-31)' };
+  }
+  const asOfRaw = input.asOf ?? todayString();
+  const asOf = parseDateStrict(asOfRaw);
+  if (!asOf) {
+    return { ok: false, code: 'INVALID_REFERENCE_DATE', message: '계산 기준일 형식이 올바르지 않아요.' };
+  }
+  let clampedToPurchaseDate = false;
+  let elapsedDays = daysBetween(purchase, asOf);
+  if (elapsedDays < 0) {
+    elapsedDays = 0;
+    clampedToPurchaseDate = true;
+    notes.push('기준일이 구매일보다 일러요. 경과일을 0일로 처리했어요.');
+  }
+  const usefulLife = Number(input.usefulLifeYears);
+  const usefulLifeYears = Number.isFinite(usefulLife) && usefulLife > 0 ? usefulLife : 0;
+  const elapsedYears = Number((elapsedDays / 365).toFixed(2));
+
+  if (method === 'rate') {
+    const raw = input.depRate;
+    if (raw === null || raw === undefined || Number.isNaN(Number(raw))) {
+      return { ok: false, code: 'MISSING_DEP_RATE', message: '연 감가율(%)이 입력되지 않았어요.' };
+    }
+    const ratePct = Number(raw);
+    if (!Number.isFinite(ratePct) || ratePct <= 0 || ratePct >= 100) {
+      return { ok: false, code: 'INVALID_DEP_RATE', message: '연 감가율은 0보다 크고 100보다 작은 숫자여야 해요.' };
+    }
+    const rawResidual = input.residualValue ?? 0;
+    const residualValue = Number(rawResidual);
+    if (Number.isNaN(residualValue) || !Number.isFinite(residualValue) || residualValue < 0) {
+      return { ok: false, code: 'RESIDUAL_NOT_NUMERIC', message: '잔존가치는 0 이상의 숫자여야 해요.' };
+    }
+    if (residualValue > purchasePrice) {
+      return { ok: false, code: 'RESIDUAL_EXCEEDS_PRICE', message: '잔존가치가 구매 가격보다 커요. 두 값을 확인해 주세요.' };
+    }
+    const keep = 1 - ratePct / 100;
+    const rawValue = purchasePrice * Math.pow(keep, elapsedDays / 365);
+    const clampedToResidual = rawValue < residualValue;
+    const value = clampedToResidual ? residualValue : rawValue;
+    const annual = clampedToResidual ? 0 : Math.min(value * (ratePct / 100), value - residualValue);
+    const daily = annual / 365;
+    notes.push('정률법 기준의 참고용 추정치이며, 회계·세무상 감가상각이나 실제 중고 거래가와 달라요.');
+    return {
+      ok: true,
+      method: 'declining_balance',
+      annualDepreciation: roundWon(annual),
+      dailyDepreciation: roundWon(daily),
+      elapsedDays,
+      elapsedYears,
+      accumulatedDepreciation: roundWon(purchasePrice - value),
+      estimatedValue: roundWon(value),
+      residualValue: roundWon(residualValue),
+      purchasePrice: roundWon(purchasePrice),
+      usefulLifeYears,
+      purchaseDate: input.purchaseDate,
+      asOf: asOfRaw,
+      clampedToResidual,
+      clampedToPurchaseDate,
+      notes,
+      depRate: ratePct,
+    };
+  }
+
+  // 직접 입력 시세
+  if (input.marketValue === null || input.marketValue === undefined || Number.isNaN(Number(input.marketValue))) {
+    return { ok: false, code: 'MISSING_MARKET_VALUE', message: '직접 입력한 시세가 없어요.' };
+  }
+  const marketValue = Number(input.marketValue);
+  if (!Number.isFinite(marketValue) || marketValue < 0) {
+    return { ok: false, code: 'INVALID_MARKET_VALUE', message: '시세는 0 이상의 숫자여야 해요.' };
+  }
+  if (!input.marketValueAt) {
+    return { ok: false, code: 'MISSING_MARKET_DATE', message: '시세를 적은 날짜가 없어요.' };
+  }
+  const at = parseDateStrict(input.marketValueAt);
+  if (!at) {
+    return { ok: false, code: 'INVALID_MARKET_DATE', message: '시세를 적은 날짜 형식이 올바르지 않아요. (예: 2026-01-31)' };
+  }
+  const span = Math.max(0, daysBetween(purchase, at));
+  const sinceInput = daysBetween(at, asOf);
+  let value = marketValue;
+  let annual = 0;
+  if (sinceInput < 0 && span > 0) {
+    // 시세를 적은 날보다 앞선 날짜는 구매가에서 적은 시세까지 직선으로 이어서 봅니다.
+    const ratio = Math.min(1, elapsedDays / span);
+    value = purchasePrice + (marketValue - purchasePrice) * ratio;
+    annual = Math.max(0, ((purchasePrice - marketValue) / span) * 365);
+  }
+  const accumulated = Math.max(0, purchasePrice - value);
+  if (value > purchasePrice) notes.push('입력한 시세가 구매가보다 높아서 누적 감가는 0원으로 보여 드려요.');
+  notes.push(`${input.marketValueAt}에 직접 입력한 시세 기준의 참고용 값이에요. 이후 시세 변화는 반영되지 않고, 실제 거래가나 회계·세무상 가치와 달라요.`);
+  return {
+    ok: true,
+    method: 'manual_market',
+    annualDepreciation: roundWon(annual),
+    dailyDepreciation: roundWon(annual / 365),
+    elapsedDays,
+    elapsedYears,
+    accumulatedDepreciation: roundWon(accumulated),
+    estimatedValue: roundWon(value),
+    residualValue: 0,
+    purchasePrice: roundWon(purchasePrice),
+    usefulLifeYears,
+    purchaseDate: input.purchaseDate,
+    asOf: asOfRaw,
+    clampedToResidual: false,
+    clampedToPurchaseDate,
+    notes,
+    marketValueAt: input.marketValueAt,
   };
 }
 

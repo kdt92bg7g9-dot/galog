@@ -18,7 +18,7 @@ import { loadAssets, loadDisposals, loadMarketSamples, loadTransactions } from '
 import { buildMetric } from '@/lib/metricLists';
 import { isHeld } from '@/lib/insights';
 import { NON_DEPRECIATING_CATEGORIES } from '@/lib/categories';
-import { computeDepreciation, todayString } from '@/lib/depreciation';
+import { computeDepreciation, todayString, depMethodFields } from '@/lib/depreciation';
 import { formatKrw, formatKrwShort } from '@/lib/format';
 import { useRemoteRefresh } from '@/lib/useRemoteRefresh';
 import type { Asset, DisposalCase, DisposalTransaction, MarketSample } from '@/lib/types';
@@ -206,6 +206,7 @@ function valueRows(assets: Asset[], asOf: string): AssetVal[] {
       purchaseDate: a.purchaseDate ?? null,
       usefulLifeYears: a.usefulLifeYears ?? null,
       residualValue: a.residualValue ?? 0,
+      ...depMethodFields(a),
       asOf,
     });
     if (!dep.ok) continue;
@@ -422,8 +423,9 @@ function ValueCostAnalysis() {
               </MetricBlock>
             </div>
             <p className="sub-2 mt-3">
-              보유 자산 {rows.length}건 기준. 자산 상세와 같은 정액법 참고용 추정치이며, 회계·세무상
-              감가상각이나 실제 중고 시세가 아니에요.
+              {rows.some((r) => r.asset.depMethod === 'rate' || r.asset.depMethod === 'manual')
+                ? `보유 자산 ${rows.length}건 기준. 자산마다 고른 감가 방식(정액·정률·직접 입력 시세)으로 계산한 참고용 추정치이며, 회계·세무상 감가상각이나 실제 중고 시세가 아니에요.`
+                : `보유 자산 ${rows.length}건 기준. 자산 상세와 같은 정액법 참고용 추정치이며, 회계·세무상 감가상각이나 실제 중고 시세가 아니에요.`}
             </p>
           </section>
 

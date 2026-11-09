@@ -1,7 +1,7 @@
 import type {Asset, DisposalCase, DisposalTransaction} from './types';
 import {BULK_COLUMNS, parsePrice} from './bulkImport';
 import {CATEGORY_META, STATUS_META, normalizeCategory} from './categories';
-import {parseDateStrict} from './depreciation';
+import {parseDateStrict,parseDepMethodText,parseDepRateText,applyDepMethod,depMethodCellText} from './depreciation';
 import {equivalent} from './autosync/journal';
 import {parseShareFlag} from './bulkImport';
 import {markedHeader, stripMarkRow} from './editGuide';
@@ -23,9 +23,10 @@ export const EDIT_COLUMNS=[{key:'id',header:'자산번호'},...BULK_COLUMNS.map(
 /** 공유 칸: 1=함께 보기(공동), 0=나만 보기(개인). 서버 공유 설정에 반영합니다. */
 const shareText=(scope?:{asset:boolean;fixedCost:boolean})=>scope&&(scope.asset||scope.fixedCost)?'1':'0';
 export const SHARE_HEADER='공유';
-const EDITABLE=new Set(['name','category','brand','model','purchaseDate','purchasePrice','purchaseVendor','warrantyEndDate','useStartDate','quantity','location','memo','share','subCategory','serialNumber','description','usefulLifeYears','residualValue','assigneeEmail']);
-const NUMBERS=new Set(['purchasePrice','quantity','usefulLifeYears','residualValue']);
-const DATES=new Set(['purchaseDate','warrantyEndDate','useStartDate']);
+const EDITABLE=new Set(['name','category','brand','model','purchaseDate','purchasePrice','purchaseVendor','warrantyEndDate','useStartDate','quantity','location','memo','share','subCategory','serialNumber','description','usefulLifeYears','residualValue','assigneeEmail','depMethod','depRate','marketValue','marketValueAt']);
+const NUMBERS=new Set(['purchasePrice','quantity','usefulLifeYears','residualValue','marketValue']);
+const DATES=new Set(['purchaseDate','warrantyEndDate','useStartDate','marketValueAt']);
+const DEP_KEYS=new Set(['depMethod','depRate','marketValue','marketValueAt']);
 const REQUIRED=new Set(['name','category','quantity']);
 // CSV를 열 때 수식이 실행되지 않도록 보호하고 다시 읽을 때 원래 값으로 복원합니다.
 export function safeCell(value:string){return /^[=+\-@\t\r]/.test(value)||/^'[=+\-@\t\r]/.test(value)?`'${value}`:value;}
@@ -36,6 +37,7 @@ function display(a:Asset,key:string):string{
  if(v===undefined||v===null)return '';
  if(key==='category')return CATEGORY_META[normalizeCategory(v)].label;
  if(key==='status')return STATUS_META[a.status]?.label??String(v);
+ if(key==='depMethod')return depMethodCellText(v);
  return typeof v==='object'?JSON.stringify(v):String(v);
 }
 export function lockReason(a:Asset,disposals:DisposalCase[],tx:DisposalTransaction[]):string|null{
@@ -78,7 +80,7 @@ export function prepareBulkEdit(text:string,ctx:EditContext):EditPlan{
   if(!original||!current){fail(row,'자산번호','내려받은 목록에 없는 번호이거나 이미 삭제된 자산이에요.');return;}
   if(lockReason(current,ctx.disposals,ctx.transactions)){fail(row,'수정제한','처분·거래 내역 또는 처분 관련 상태가 있어 일괄 수정할 수 없어요. 그 행을 파일에서 제외하고 처분 화면에서 개별 수정해 주세요.');}
   if(!equivalent(original,current))fail(row,'동시 수정','파일을 내려받은 뒤 자산 정보가 변경됐어요. 덮어쓰지 않았어요. 새 파일을 내려받으세요.');
-  const updated={...current} as unknown as Record<string,unknown>;
+  const updated={...current} as unknown as Record<string,unknown>;let touchedDep=false;
   EDIT_COLUMNS.forEach((c,index)=>{
    const value=r[index+1];
    if(!EDITABLE.has(c.key)){
@@ -100,6 +102,8 @@ export function prepareBulkEdit(text:string,ctx:EditContext):EditPlan{
     const found=Object.entries(CATEGORY_META).find(([key,m])=>key!=='clothing'&&(m.label===value||key===value));
     if(!found)fail(row,c.header,'양식에 있는 카테고리 이름을 입력해 주세요.');else updated.category=found[0];return;
    }
+   if(c.key==='depMethod'){const m=parseDepMethodText(value);if(m===null)fail(row,c.header,'정액 · 정률 · 직접 입력 중에서 적어 주세요. 비우면 정액이에요.');else{touchedDep=true;if(m==='straight')delete updated.depMethod;else updated.depMethod=m;}return;}
+   if(c.key==='depRate'){const n=parseDepRateText(value);if(n===null)fail(row,c.header,'연 감가율은 0보다 크고 100보다 작은 숫자(%)로 입력해 주세요.');else{touchedDep=true;updated.depRate=n;}return;}
    if(NUMBERS.has(c.key)){
     const n=parsePrice(value);
     if(n===null||c.key==='quantity'&&n<1||c.key==='usefulLifeYears'&&(n<1||n>100))fail(row,c.header,c.key==='quantity'?'1 이상의 정수를 입력해 주세요.':c.key==='usefulLifeYears'?'1~100 사이의 정수를 입력해 주세요.':'0 이상의 원화 정수를 입력해 주세요.');else updated[c.key]=n;return;
@@ -111,6 +115,13 @@ export function prepareBulkEdit(text:string,ctx:EditContext):EditPlan{
    if(value.length>(c.key==='name'?120:10000)){fail(row,c.header,'입력한 내용이 너무 길어요.');return;}
    updated[c.key]=value;
   });
+  if(touchedDep||EDIT_COLUMNS.some(c=>DEP_KEYS.has(c.key)&&display(original,c.key)!==r[EDIT_COLUMNS.findIndex(x=>x.key===c.key)+1])){
+   const m=updated.depMethod==='rate'||updated.depMethod==='manual'?updated.depMethod:'straight';
+   if(m==='straight'&&!original.depMethod&&(updated.depRate!==undefined||updated.marketValue!==undefined||updated.marketValueAt!==undefined))fail(row,'감가방식','연감가율·현재시세·시세입력일을 쓰려면 감가방식에 정률 또는 직접 입력을 적어 주세요.');
+   if(m==='rate'&&typeof updated.depRate!=='number')fail(row,'연감가율','정률은 연 감가율(%)을 함께 입력해 주세요.');
+   if(m==='manual'&&(typeof updated.marketValue!=='number'||typeof updated.marketValueAt!=='string'))fail(row,'현재시세','직접 입력은 현재시세와 시세입력일을 함께 입력해 주세요.');
+   if(issues.length===prior){const cleaned=applyDepMethod(updated,m==='straight'?null:{method:m,rate:updated.depRate as number|undefined,marketValue:updated.marketValue as number|undefined,marketValueAt:updated.marketValueAt as string|undefined});for(const k of Object.keys(updated))delete updated[k];Object.assign(updated,cleaned);}
+  }
   if(typeof updated.purchasePrice==='number'&&typeof updated.residualValue==='number'&&updated.residualValue>updated.purchasePrice)fail(row,'잔존가치','잔존가치는 구매가격보다 클 수 없어요.');
   if(issues.length===prior&&!equivalent(current,updated))changes.push({...updated,updatedAt:ctx.now,updatedBy:ctx.userId} as Asset);
   if(issues.length!==prior)for(let k=shareChanges.length-1;k>=0;k--)if(shareChanges[k].assetId===id)shareChanges.splice(k,1);

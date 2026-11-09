@@ -11,7 +11,7 @@ import Link from 'next/link';
 import type { Asset, MarketSample, PriceBasis } from '@/lib/types';
 import { loadPrefs, marketSamplesFor, removeMarketSample, upsertMarketSample } from '@/lib/storage';
 import { PRICE_BASIS_META, DOMESTIC_MARKETPLACES, OVERSEAS_MARKETPLACES, buildSearchQuery, buildOverseasQuery, newSampleId, priceStats, statsSentence, suggestPrice } from '@/lib/market';
-import { computeDepreciation } from '@/lib/depreciation';
+import { computeDepreciation, depMethodFields } from '@/lib/depreciation';
 import { formatKrw } from '@/lib/format';
 
 const SOURCE_OPTIONS = [
@@ -71,6 +71,7 @@ export default function MarketPanel({ asset }: { asset: Asset }) {
         purchaseDate: asset.purchaseDate ?? null,
         usefulLifeYears: asset.usefulLifeYears ?? null,
         residualValue: asset.residualValue ?? 0,
+        ...depMethodFields(asset),
       }),
     [asset],
   );

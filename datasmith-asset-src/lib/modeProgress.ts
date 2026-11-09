@@ -20,7 +20,7 @@ import type {
   MarketSample,
 } from './types';
 import { CATEGORY_META, NON_DEPRECIATING_CATEGORIES, NOT_HELD_STATUSES, normalizeCategory } from './categories';
-import { computeDepreciation } from './depreciation';
+import { computeDepreciation, depMethodFields } from './depreciation';
 import { daysSince, formatKrw, formatKrwShort } from './format';
 import { getMode } from './lifestyle';
 import { summarizeLedger } from './ledger';
@@ -204,6 +204,7 @@ function estimatedValue(a: Asset): number | null {
     purchaseDate: a.purchaseDate ?? null,
     usefulLifeYears: a.usefulLifeYears ?? null,
     residualValue: a.residualValue ?? 0,
+    ...depMethodFields(a),
   });
   return d.ok ? d.estimatedValue : null;
 }

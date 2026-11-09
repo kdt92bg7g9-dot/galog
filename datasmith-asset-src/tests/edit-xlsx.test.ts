@@ -176,6 +176,8 @@ describe('안내 표와 실제 규칙이 같은가', () => {
     for (const col of FREE_COLUMNS) {
       // 필수·형식이 정해진 칸은 그 형식에 맞는 값으로 바꿔 본다
       if (col.header === '자산이름') continue;
+      // 감가방식 4칸은 서로 짝이 맞아야 해서 한 칸만 바꾸면 거부된다 — tests/dep-method.test.ts 에서 따로 검사
+      if (['감가방식', '연감가율', '현재시세', '시세입력일'].includes(col.header)) continue;
       const value =
         col.header === '카테고리' ? '전자기기'
         : col.header === '수량' ? '2'
