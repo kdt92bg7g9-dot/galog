@@ -201,3 +201,13 @@ label.chk{display:flex!important;flex-direction:row;gap:12px;align-items:flex-st
 label.chk input[type=checkbox]{flex:0 0 20px!important;width:20px!important;height:20px!important;min-width:20px;margin:1px 0 0!important;padding:0!important;border-radius:5px}
 label.chk>span{flex:1;min-width:0;font-weight:600}
 label.chk em{display:block;margin-top:3px;font-weight:400;font-size:12px;line-height:1.45;color:var(--mid)}
+
+/* 선택 막대: 맨 위에 붙여 목록이 길어도 항상 보이게 */
+#bulkbar:empty{display:none}
+#bulkbar .bb{position:sticky;top:calc(var(--livera-banner-h,0px) + var(--livera-cbar-h,44px) + env(safe-area-inset-top,0px) + 8px);bottom:auto;margin:0 0 10px;z-index:30}
+#bulkbar{position:sticky;top:calc(var(--livera-banner-h,0px) + var(--livera-cbar-h,44px) + env(safe-area-inset-top,0px) + 8px);z-index:30}
+#bulkbar .bb{position:static;top:auto}
+
+/* 보답 완료(같은 사람에게 이후 보낸 기록이 있음) → 이름 회색 */
+.frw.rp .fr b{color:var(--mid);font-weight:500}
+.frw.rp .rb{opacity:.55}
