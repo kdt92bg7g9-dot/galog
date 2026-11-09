@@ -108,7 +108,6 @@ body{min-height:100vh;background:var(--bg);color:var(--white);font-family:'Prete
       <button type="button" class="opt" data-theme="light">라이트 모드</button>
       <button type="button" class="opt" data-theme="system">시스템 기본</button>
     </div></div>
-    <div class="grp"><h3>포인트 컬러</h3><div class="opts" id="os-accents"></div></div>
     <div class="grp"><h3>앱 Dock</h3><div class="opts" id="os-dockopt">
       <button type="button" class="opt" data-dock="true">표시</button>
       <button type="button" class="opt" data-dock="false">숨김</button>
@@ -140,25 +139,17 @@ body{min-height:100vh;background:var(--bg);color:var(--white);font-family:'Prete
 <div id="ov"><div class="spin" id="ov-spin"></div><div class="msg" id="ov-msg">DATASMITH를 여는 중이에요</div><div class="err" id="ov-err" hidden><p id="ov-errdetail"></p><button type="button" id="ov-retry">다시 시도</button></div></div>
 
 <script>
-document.querySelectorAll('#os-accents .acc'); // 렌더는 datasmith-os.js에서 수행
-(function(){ // 포인트 컬러 선택지 구성
-  var box=document.getElementById('os-accents');
-  ['#E3C98F','#C9B8E8','#8FBFE3','#8FE3B0','#E4A3A3'].forEach(function(c){
-    var b=document.createElement('button'); b.type='button'; b.className='acc'; b.dataset.accent=c;
-    b.setAttribute('style','background:'+c); box.appendChild(b);
-  });
-})();
 // 게스트 확인 전 오버레이는 datasmith-os.js가 판정 후 제거
 </script>
 <script>window.__LIVERA_NAV_NOBAR=1</script>
 <script src="/datasmith-saveguard.js?v=b584a7e975"></script><script src="/global-nav.js?v=2.74.8" defer></script>
 <script src="/install-prompt.js?v=1e061d22e2" defer></script>
 <script src="/datasmith-theme.js?v=daebcbca27"></script>
-<script src="/datasmith-os.js?v=eee321f27a" defer></script>
+<script src="/datasmith-os.js?v=14d1252af4" defer></script>
 <script src="/datasmith-version.js?v=a8cd74eb65" defer></script>
 <script src="/md-lite.js?v=011934f83b" defer></script>
 <script src="/os-notice.js?v=58e01dfa43" defer></script>
 <script src="/os-drawer.js?v=56cb867883" defer></script>
-<script src="/tutorial.js?v=8171cb0711" defer></script>
+<script src="/tutorial.js?v=105b3150d1" defer></script>
 </body>
 </html>

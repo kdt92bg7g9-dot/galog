@@ -17,7 +17,6 @@
   ];
   var OPEN_APPS = {};
   var TIER_KO = { free: 'Free', plus: 'Plus', premium: 'Premium', elite: 'Elite', master: 'Master', business: 'Business' };
-  var ACCENTS = ['#E3C98F', '#C9B8E8', '#8FBFE3', '#8FE3B0', '#E4A3A3'];
   var WIDGETS = [
     { key: 'clock', tag: '시계 · 날짜' },
     { key: 'today', tag: '오늘 할 일' },
@@ -96,7 +95,6 @@
     /* 화면 모드는 모든 서비스 공통(DS_THEME) 한 곳에서 적용합니다. 이 OS 설정이 그 리모컨입니다 */
     if (window.DS_THEME) { if (window.DS_THEME.get() !== P.theme) window.DS_THEME.set(P.theme); }
     else document.documentElement.setAttribute('data-theme', P.theme === 'system' ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : P.theme);
-    document.documentElement.style.setProperty('--os-accent', P.accent);
   }
   /* v2.74.3: 설정 저장 — 순간적인 네트워크 끊김(iPhone "Load failed")이면 잠시 뒤 두 번까지 다시 시도하고, 그래도 안 되면 쉬운 말로 안내합니다. (같은 값을 덮어쓰는 저장이라 반복해도 안전) */
   function pushPrefs(n) {
@@ -366,7 +364,6 @@
   }
   function renderSettings() {
     $('os-themes').querySelectorAll('.opt').forEach(function (b) { b.classList.toggle('on', b.dataset.theme === P.theme); });
-    $('os-accents').querySelectorAll('.acc').forEach(function (b) { b.classList.toggle('on', b.dataset.accent === P.accent); });
     $('os-dockopt').querySelectorAll('.opt').forEach(function (b) { b.classList.toggle('on', String(P.dock !== false) === b.dataset.dock); });
     var tz = $('os-tz'); if (tz) { if (!tz.options.length) tz.innerHTML = '<option value="auto">내 기기 시간대 (자동)</option>' + TZS.map(function (x) { return '<option value="' + x[0] + '">' + x[1] + ' · ' + x[2] + ' (UTC' + x[3] + ')</option>'; }).join(''); tz.value = P.tz === 'auto' ? 'auto' : tzId(); }
   }
@@ -515,7 +512,6 @@
     var nfx = $('os-nfilter');
     if (nfx) nfx.addEventListener('click', function (e) { var b = e.target.closest('[data-nf]'); if (b) { nfilter = b.dataset.nf; renderNotifs(); } });
     $('os-themes').addEventListener('click', function (e) { var b = e.target.closest('[data-theme]'); if (b) savePrefs({ theme: b.dataset.theme }); });
-    $('os-accents').addEventListener('click', function (e) { var b = e.target.closest('[data-accent]'); if (b) savePrefs({ accent: b.dataset.accent }); });
     if ($('os-tz')) $('os-tz').addEventListener('change', function () { savePrefs({ tz: this.value }); });
     $('os-dockopt').addEventListener('click', function (e) { var b = e.target.closest('[data-dock]'); if (b) savePrefs({ dock: b.dataset.dock === 'true' }); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePanels(); });
