@@ -10,7 +10,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>DATASMITH CV</title>
-<meta name="description" content="초대 코드로만 열람할 수 있는 온라인 이력서 · 포트폴리오" />
+<meta name="description" content="초대 코드로만 볼 수 있는 온라인 이력서 · 포트폴리오" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
@@ -1122,7 +1122,7 @@ textarea.input,.input--area{
 /* =========================================================
    조화 · 헤더/툴바 재배치
    ========================================================= */
-/* 열람 문서 상단 바: 문서 폭에 붙는 고정 바, 좌우 균형 */
+/* 문서 보기 상단 바: 문서 폭에 붙는 고정 바, 좌우 균형 */
 .doc__tools{
   position:sticky;top:0;z-index:6;
   display:flex;align-items:center;justify-content:space-between;gap:12px;
@@ -1204,7 +1204,7 @@ textarea.input,.input--area{
 /* ---------- v68: 연결 잠금 행 · 정리 버튼 ---------- */
 .relpick__unlock{margin-left:auto;font-size:10.5px;color:var(--danger);background:none;border:none;cursor:pointer;text-decoration:underline;padding:2px 4px;flex:none}
 
-/* ---------- v69: 열람 기록 전문 테이블 ---------- */
+/* ---------- v69: 조회 기록 전문 테이블 ---------- */
 .logstats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
 .logstat{background:var(--surface);border:1px solid var(--line);padding:12px 14px;display:flex;flex-direction:column;gap:4px}
 .logstat__k{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
@@ -1410,7 +1410,7 @@ const EMAILCFG = {
 /* ---------- 문서 하단 고지 (Notice) ----------
    언어별 완성 문장을 통째로 보관합니다. 문장을 <b> 등으로 쪼개 두면
    언어 전환 시 일부만 번역되는 문제가 생깁니다. */
-const NOTICE_KO = '이 문서는 열람 권한을 부여받은 개인에게만 제공되며, <b>무단 배포·복제·공유·게시를 금지합니다.</b><br>무단 유출 시 관련 법령에 따라 책임이 발생할 수 있습니다.';
+const NOTICE_KO = '이 문서는 보기 권한을 받은 분에게만 제공되며, <b>무단 배포·복제·공유·게시를 금지합니다.</b><br>무단 유출 시 관련 법령에 따라 책임이 발생할 수 있습니다.';
 const NOTICE_EN = 'This document is provided only to the individual granted access, and <b>unauthorized distribution, copying, sharing, or posting is prohibited.</b><br>Unlawful disclosure may carry liability under applicable law.';
 function noticeHTML() { return LANG === "ko" ? NOTICE_KO : NOTICE_EN; }
 
@@ -1466,8 +1466,8 @@ function mailFallbackText(kind, o) {
   if (kind === "receipt")
     return "‘" + item + "’ 항목에 대한 추가 정보 요청이 접수되었습니다.\n보완이 끝나면 다시 안내해 드립니다.";
   if (kind === "requester")
-    return "요청하신 ‘" + item + "’ 항목의 추가 정보 보완이 완료되었습니다.\n이력서를 열람하여 관련 사항을 확인해 주세요.";
-  return "‘" + item + "’ 항목에 대해 열람자가 추가 정보를 요청했습니다.\n\n"
+    return "요청하신 ‘" + item + "’ 항목의 추가 정보 보완이 완료되었습니다.\n이력서에서 보완된 내용을 확인해 주세요.";
+  return "‘" + item + "’ 항목에 대해 추가 정보 요청이 들어왔습니다.\n\n"
     + "요청자: " + who + "\n\n요청 내용:\n" + String(o.message || "");
 }
 function mailFallbackURL(kind, o) {
@@ -2026,13 +2026,13 @@ function viewGate() {
     '</header>' +
     '<main class="gate__main"><div class="seal">' +
       '<div class="seal__head"><span class="eyebrow">Private Document</span><span>CODE · 8</span></div>' +
-      '<h1 class="gate__title">이력서 열람</h1>' +
+      '<h1 class="gate__title">이력서 보기</h1>' +
       '<p class="gate__note">발급받은 초대 코드를 입력하세요. 코드는 최고관리자만 발급할 수 있습니다.</p>' +
       '<form id="gate-form" novalidate>' +
         '<label class="sr" for="gate-code">초대 코드</label>' +
         '<input class="input code-input" id="gate-code" name="code" inputmode="text" autocomplete="off" spellcheck="false" maxlength="9" placeholder="XXXX-XXXX" />' +
         '<p class="seal__err" id="gate-err">' + esc(ui.gateErr) + '</p>' +
-        '<button class="btn btn--block" type="submit" id="gate-btn">열람하기</button>' +
+        '<button class="btn btn--block" type="submit" id="gate-btn">보기</button>' +
       '</form>' +
       '<p class="gate__foot">코드가 없으신가요? 이력서 관리자에게 요청하세요.</p>' +
     '</div></main>' +
@@ -2054,7 +2054,7 @@ function viewAuth() {
         '<input class="input" id="li-pw" type="password" autocomplete="current-password" placeholder="비밀번호" /></div>' +
       '<button class="btn btn--block" type="submit">로그인</button>' +
     '</form>' +
-    '<div class="auth__alt"><button class="linkbtn" data-act="home">열람 화면으로</button>' +
+    '<div class="auth__alt"><button class="linkbtn" data-act="home">보기 화면으로</button>' +
       '<span style="color:var(--line-2)">|</span>' +
       '</div>' +
   '</div></div>';
@@ -2064,7 +2064,7 @@ function viewRecover() {
   return '<div class="auth"><div class="auth__card">' +
     '<div class="auth__top">' + BRAND(false) +
       '<h1 class="auth__title">새 비밀번호 설정</h1>' +
-      '<p class="auth__sub">메일로 받은 링크를 통해 들어왔습니다. 새 비밀번호를 입력하세요.</p></div>' +
+      '<p class="auth__sub">메일로 받은 링크로 들어왔습니다. 새 비밀번호를 입력하세요.</p></div>' +
     (ui.err ? '<div class="auth__err" style="margin-bottom:16px">' + esc(ui.err) + '</div>' : "") +
     '<form id="recover-form">' +
       '<div class="field"><label for="rc-pw">새 비밀번호</label><input class="input" id="rc-pw" type="password" autocomplete="new-password" /></div>' +
@@ -2134,11 +2134,11 @@ window.__setEditLang = function (v) {
   try { Object.keys(keep).forEach(function (id) { const el = document.getElementById(id); if (el) el.value = keep[id]; }); } catch (e) {}
 };
 const EN = {
-  "PDF로 저장": "Save as PDF", "열람 문서": "Document",
+  "PDF로 저장": "Save as PDF", "문서 보기": "Document",
   "관리자로 돌아가기": "Back to admin", "← 관리자로 돌아가기": "← Back to admin", "관리자 미리보기 중": "Admin preview", "관리자 로그인": "Admin login", "나가기": "Leave",
-  "관리자 미리보기": "Admin preview", "코드 열람": "Code access",
-  "미리보기": "Preview", "열람 중": "Viewing",
-  "이 문서는 열람 권한을 부여받은 개인에게만 제공됩니다. ": "This document is provided only to the individual granted access. ",
+  "관리자 미리보기": "Admin preview", "코드로 보기": "Code access",
+  "미리보기": "Preview", "보는 중": "Viewing",
+  "이 문서는 보기 권한을 받은 분에게만 제공됩니다. ": "This document is provided only to the individual granted access. ",
   "무단 배포·복제·공유·게시를 금지합니다.": "Unauthorized distribution, copying, sharing, or posting is prohibited.",
   " 무단 유출 시 관련 법령에 따라 책임이 발생할 수 있습니다.": " Unlawful disclosure may carry legal liability.",
   "All rights reserved.": "All rights reserved.", "Last updated": "Last updated",
@@ -2349,13 +2349,13 @@ function setTr(o, code, obj) {
 }
 
 const CHROME_EN = {
-  "관리자 미리보기": "Admin preview", "코드 열람": "Code access", "관리자로 돌아가기": "Back to admin",
-  "관리자 로그인": "Admin login", "나가기": "Leave", "열람 중": "Viewing", "미리보기": "Preview",
+  "관리자 미리보기": "Admin preview", "코드로 보기": "Code access", "관리자로 돌아가기": "Back to admin",
+  "관리자 로그인": "Admin login", "나가기": "Leave", "보는 중": "Viewing", "미리보기": "Preview",
   "프로필 사진": "Profile photo", "등록된 항목이 없습니다.": "No entries yet.",
   "아직 공개된 섹션이 없습니다.": "No sections published yet.", "관련 경력": "Related experience",
   "관련 포트폴리오": "Related portfolio", "자세히 보기": "View details", "링크 열기": "Open link",
-  "PDF로 저장": "Save as PDF", "열람 문서": "Document",
-  "이 문서는 열람 권한을 부여받은 개인에게만 제공됩니다. ": "This document is provided only to the individual granted access. ",
+  "PDF로 저장": "Save as PDF", "문서 보기": "Document",
+  "이 문서는 보기 권한을 받은 분에게만 제공됩니다. ": "This document is provided only to the individual granted access. ",
   "무단 배포·복제·공유·게시를 금지합니다.": "Unauthorized distribution, copying, sharing, or posting is prohibited.",
   " 무단 유출 시 관련 법령에 따라 책임이 발생할 수 있습니다.": " Unlawful disclosure may carry legal liability.",
   "코드 보유자에게만 제공되는 문서입니다.": "Provided only to the code holder.",
@@ -2627,21 +2627,21 @@ function viewDoc() {
   return chrome((adminMode ? '<div class="pv-bar ir-btn" role="region" aria-label="관리자 미리보기"><span class="pv-bar__t">관리자 미리보기 중</span><button type="button" class="pv-bar__b" data-act="back-admin">← 관리자로 돌아가기</button></div>' : "") + '<div class="docwrap"' + (isRTL(LANG) ? ' dir="rtl"' : "") + '>' +
     '<div class="mobilebar"><div class="mobilebar__top">' +
       '<span class="mobilebar__name">' + esc(p.full_name || "이력서") + "</span>" +
-      '<span class="eyebrow" style="font-size:9px">' + (adminMode ? "미리보기" : "열람 중") + "</span></div>" +
+      '<span class="eyebrow" style="font-size:9px">' + (adminMode ? "미리보기" : "보는 중") + "</span></div>" +
       '<nav class="mobilebar__nav">' + nav + "</nav></div>" +
     '<aside class="rail"><div>' +
       '<div class="brand"><span><span class="cvlg lg-l"><img src="/brand/cv-on-light.svg?v=17b3d66737" alt="' + APP_NAME + '"></span><small>Private Document</small></span></div>' +
       '<div class="rail__id"><p class="rail__name">' + esc(p.full_name || "이름") + '</p><p class="rail__role">' + esc(p.role || "") + "</p></div>" +
       '<nav class="rail__nav">' + nav + "</nav></div>" +
       '<div class="rail__foot">' +
-        '<div><span class="k">Status</span><span class="v">' + (adminMode ? "관리자 미리보기" : "코드 열람") + "</span></div>" +
+        '<div><span class="k">Status</span><span class="v">' + (adminMode ? "관리자 미리보기" : "코드로 보기") + "</span></div>" +
         '<div><span class="k">Updated</span><span class="v">' + fmtDate(p.updated_at) + "</span></div>" +
         '<div class="rail__actions">' +
           (adminMode ? '<button class="linkbtn" data-act="back-admin">관리자로 돌아가기</button>' : '<button class="linkbtn" data-act="go-auth">관리자 로그인</button><button class="linkbtn" data-act="lock">나가기</button>') +
         "</div>" +
       "</div></aside>" +
     '<article class="doc">' +
-      '<div class="doc__tools"><div class="doc__tools-l"><span class="doc__tools-k">' + T("열람 문서") + '</span></div>' +
+      '<div class="doc__tools"><div class="doc__tools-l"><span class="doc__tools-k">' + T("문서 보기") + '</span></div>' +
         '<div class="doc__tools-r"><select class="langsw__sel" aria-label="Language" onchange="window.__setLang(this.value)">' +
         availLangs().map((l) => '<option value="' + l.c + '"' + (l.c === LANG ? " selected" : "") + ">" + esc(l.n) + "</option>").join("") + "</select>" +
         '<button class="btn btn--ghost btn--sm" data-act="print">' + T("PDF로 저장") + '</button></div></div>' +
@@ -2695,7 +2695,7 @@ function viewAdmin() {
   if (ui.tab === "requests" && !isSuperAdmin()) ui.tab = "profile";
   const NAV_IC = {"profile": "M10 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM4 17c0-3.3 2.7-5 6-5s6 1.7 6 5", "sections": "M4 5h12M4 10h12M4 15h8", "bulk": "M10 3l7 3.5-7 3.5-7-3.5zM3 10l7 3.5 7-3.5M3 13.5 10 17l7-3.5", "codes": "M5 9h10v8H5zM7 9V6.5a3 3 0 0 1 6 0V9", "logs": "M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10zM10 12.2a2.2 2.2 0 1 0 0-4.4", "inforeq": "M4 5h12v9H9l-3 3v-3H4zM8.5 8.5a1.5 1.5 0 1 1 2 1.4c-.4.2-.5.5-.5.9", "settings": "M4 6h12M4 14h12M7 4v4M13 12v4", "requests": "M8 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2.5 17c0-3 2.4-4.5 5.5-4.5M14 11v5M11.5 13.5h5"};
   const navIcon = (k) => '<svg class="nav-ic" width="19" height="19" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="' + (NAV_IC[k] || "") + '" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  const groupDefs = [["Content", [["profile", "프로필"], ["sections", "섹션 구성"], ["bulk", "일괄 관리"]]], ["Sharing", [["codes", "열람 코드"], ["logs", "열람 기록"], ["inforeq", "정보 요청"]]], ["System", [["settings", "설정"]].concat(isSuperAdmin() ? [["requests", "가입 요청"]] : [])]];
+  const groupDefs = [["Content", [["profile", "프로필"], ["sections", "섹션 구성"], ["bulk", "일괄 관리"]]], ["Sharing", [["codes", "보기 코드"], ["logs", "조회 기록"], ["inforeq", "정보 요청"]]], ["System", [["settings", "설정"]].concat(isSuperAdmin() ? [["requests", "가입 요청"]] : [])]];
   const tabs = []; const tabGroupAt = {};
   groupDefs.forEach(([gl, items]) => items.forEach(([k, label], gi) => { if (gi === 0) tabGroupAt[k] = gl; tabs.push([k, String(tabs.length + 1).padStart(2, "0"), label]); }));
   /* v2.7.0: 모바일에서는 메뉴를 접고 현재 탭만 먼저 보여 줍니다 — 새로고침·직접 URL 진입에도 ui.tab 기준으로 표시됩니다. */
@@ -2975,7 +2975,7 @@ window.__infoKey = function (el) {
 function panelProfile() {
   const p = admin.profile || blankProfile();
   const links = p.links || [];
-  return pageHead("프로필", "열람 화면 상단에 표시되는 기본 정보입니다.",
+  return pageHead("프로필", "보기 화면 상단에 표시되는 기본 정보입니다.",
       '<div class="actions actions--end"><button class="btn btn--ghost" data-act="en-panel">자동 번역</button>' +
         '<button class="btn btn--ghost" data-act="preview">미리보기</button>' +
         '<button class="btn" data-act="save-profile">변경사항 저장</button></div>') +
@@ -3004,7 +3004,7 @@ function panelProfile() {
           '<button type="button" class="btn btn--ghost btn--sm" data-act="link-add" style="align-self:flex-start">링크 추가</button>' +
         "</div></div></div>" +
       "</div>" +
-      '<div class="panel"><div class="panel__head"><div><p class="panel__title">추가 정보 <span class="panel__opt">선택</span></p><p class="panel__note">생년월일·병역처럼 꼭 넣을 필요는 없지만 원하는 항목만 골라 문서 상단에 표시할 수 있습니다. 열람 코드를 가진 사람에게만 보입니다.</p></div></div>' +
+      '<div class="panel"><div class="panel__head"><div><p class="panel__title">추가 정보 <span class="panel__opt">선택</span></p><p class="panel__note">생년월일·병역처럼 꼭 넣을 필요는 없지만 원하는 항목만 골라 문서 상단에 표시할 수 있습니다. 보기 코드를 가진 사람에게만 보입니다.</p></div></div>' +
         '<div class="stack infostack">' +
           ((p.info || []).length ? (p.info || []).map((it, i) => infoRowHtml(it, i)).join("") : '<p class="infoempty">아직 추가한 항목이 없습니다. 필요한 항목만 아래 버튼으로 추가하세요.</p>') +
           '<button type="button" class="btn btn--ghost btn--sm" data-act="info-add" style="align-self:flex-start">항목 추가</button>' +
@@ -3066,7 +3066,7 @@ function panelSections() {
       (admin.sections.length ? '<button class="btn btn--ghost btn--sm" data-tab="bulk" data-bulksec="">항목 일괄 추가</button> ' : "") +
       '<button class="btn btn--sm" data-act="sec-add">+ 섹션 추가</button>') +
     '<div class="seclist">' + list + "</div>" +
-    '<p class="panel__note" style="margin-top:16px">눈 아이콘으로 열람 화면에서 잠시 감출 수 있습니다. 섹션을 삭제하면 안의 항목도 함께 삭제됩니다.</p>';
+    '<p class="panel__note" style="margin-top:16px">눈 아이콘으로 보기 화면에서 잠시 감출 수 있습니다. 섹션을 삭제하면 안의 항목도 함께 삭제됩니다.</p>';
 }
 
 function codeStatus(c) {
@@ -3101,7 +3101,7 @@ function panelCodes() {
 
   const active = codes.filter((c) => codeStatus(c) === "active").length;
 
-  return pageHead("열람 코드", "코드는 발급일로부터 7일간 유효합니다. 재발급하면 이전 코드는 즉시 회수됩니다.",
+  return pageHead("보기 코드", "코드는 발급일로부터 7일간 유효합니다. 재발급하면 이전 코드는 즉시 회수됩니다.",
       '<span class="pill pill--on"><i></i>사용 가능 ' + active + '개</span><button class="btn btn--sm" data-act="code-quick">7일 코드 발급</button>') +
     '<div class="panel"><div class="panel__head"><div><p class="panel__title">새 코드 발급</p><p class="panel__note">누구에게 전달했는지 라벨로 남겨두면 회수할 때 편합니다.</p></div></div>' +
       '<form id="code-form" class="row" style="grid-template-columns:1.4fr 1fr auto;align-items:end">' +
@@ -3110,7 +3110,7 @@ function panelCodes() {
         '<button class="btn" type="submit">코드 발급</button>' +
       "</form></div>" +
     '<div class="panel"><div class="panel__head"><div><p class="panel__title">발급 이력</p></div><span class="panel__note">최근 발급 순</span></div>' +
-      '<div style="overflow-x:auto"><table class="codetable"><thead><tr><th>코드</th><th>라벨</th><th>만료</th><th>최근 열람</th><th>상태</th><th></th></tr></thead>' +
+      '<div style="overflow-x:auto"><table class="codetable"><thead><tr><th>코드</th><th>라벨</th><th>만료</th><th>최근 조회</th><th>상태</th><th></th></tr></thead>' +
       "<tbody>" + rows + "</tbody></table></div></div>";
 }
 
@@ -3121,11 +3121,11 @@ function panelSettings() {
       "<dt>비밀번호</dt><dd><button class=\"linkbtn\" data-act=\"auth-reset\">재설정 메일 보내기</button></dd></dl></div>" +
     myLinkPanel() +
     '<div class="panel"><div class="panel__head"><div><p class="panel__title">계정 진단</p><p class="panel__note">로그인 계정과 데이터 소유자가 일치하는지 확인합니다.</p></div></div><dl class="kv"><dt>로그인 계정</dt><dd>'+esc((me&&me.email)||"—")+'</dd><dt>프로필 소유자</dt><dd>'+esc((admin.profile&&admin.profile.owner_id)||"—")+'</dd><dt>내 계정 ID</dt><dd>'+esc((me&&me.id)||"—")+'</dd></dl></div>' +
-    '<div class="panel"><div class="panel__head"><div><p class="panel__title">기본 언어</p><p class="panel__note">이력서를 처음 열었을 때 표시되는 언어입니다. 방문자는 열람 화면에서 다른 언어로 바꿀 수 있습니다.</p></div></div>' +
+    '<div class="panel"><div class="panel__head"><div><p class="panel__title">기본 언어</p><p class="panel__note">이력서를 처음 열었을 때 표시되는 언어입니다. 방문자는 보기 화면에서 다른 언어로 바꿀 수 있습니다.</p></div></div>' +
       '<select class="input" id="set-lang" style="max-width:220px"><option value="ko"' + (LANG === "ko" ? " selected" : "") + '>한국어</option><option value="en"' + (LANG === "en" ? " selected" : "") + '>English</option></select></div>' +
     '<div class="panel"><div class="panel__head"><div><p class="panel__title">버전</p><p class="panel__note">배포 확인용 표식입니다. 아래 값이 최신 빌드와 같으면 새 파일이 적용된 상태입니다.</p></div></div>' +
       '<p style="margin:0;font-family:var(--mono);font-size:12px">BUILD v78</p></div>' +
-    '<div class="panel"><div class="panel__head"><div><p class="panel__title">계정</p><p class="panel__note">탈퇴하면 이 계정의 이력서·섹션·열람 코드가 모두 삭제됩니다. 되돌릴 수 없습니다.</p></div></div>' +
+    '<div class="panel"><div class="panel__head"><div><p class="panel__title">계정</p><p class="panel__note">탈퇴하면 이 계정의 이력서·섹션·보기 코드가 모두 삭제됩니다. 되돌릴 수 없습니다.</p></div></div>' +
       '<div class="actions"><button class="btn btn--danger btn--sm" data-act="delete-account">회원 탈퇴</button></div></div>' +
     '<div class="panel"><div class="panel__head"><div><p class="panel__title">백업 · 복원</p><p class="panel__note">현재 이력서 전체(프로필·섹션·항목)를 JSON 파일로 내려받거나, 백업 파일을 올려 한 번에 복원합니다.</p></div></div><div class="actions"><button class="btn btn--ghost btn--sm" data-act="export-json">JSON 다운로드</button><label class="btn btn--ghost btn--sm" style="cursor:pointer">JSON 업로드<input type="file" accept="application/json,.json" style="display:none" onchange="importResumeJSON(this)"></label></div></div>';
 }
@@ -3490,7 +3490,7 @@ function sectionModal(id) {
           layoutOption("grid", "카드", "2열 카드로 요약", s.kind) +
           layoutOption("text", "텍스트", "한 문단으로 서술", s.kind) +
         "</div>" +
-        '<span class="hint">고른 형태 그대로 열람 화면에 표시됩니다.</span></div>' +
+        '<span class="hint">고른 형태 그대로 보기 화면에 표시됩니다.</span></div>' +
       '<div class="field"><label for="sc-desc">섹션 설명 (선택)</label><input class="input" id="sc-desc" value="' + esc(s.description || "") + '" placeholder="제목 아래 작은 설명" /></div>' +
       '<details class="enbox" open><summary>번역본 직접 편집 · ' + esc(langLabel(TR_LANG)) + '</summary>' +
         '<div class="field"><label for="tr-lang-sc">언어</label>' +
@@ -3566,7 +3566,7 @@ function itemModal(secId, itemId) {
               : "") +
           '</label>';
         }).join("") +
-      '</div><span class="hint">연결은 한쪽에서 한 번만 설정하면 됩니다 — 상대 항목이 연결한 경우 이 화면에서는 잠기고, 열람 화면에는 양쪽에 각 한 번씩 표시됩니다.</span></div>'
+      '</div><span class="hint">연결은 한쪽에서 한 번만 설정하면 됩니다 — 상대 항목이 연결한 경우 이 화면에서는 잠기고, 보기 화면에는 양쪽에 각 한 번씩 표시됩니다.</span></div>'
     : "";
   // [v68] 기존 양쪽 선언 정리용 버튼 — 체크박스는 잠긴 채 유지하고, 누르면 이 항목 쪽 연결만 해제(저장 시 반영)
   if (!window.__relUnlockBound) {
@@ -3586,7 +3586,7 @@ function itemModal(secId, itemId) {
   const trField = '<details class="enbox" open><summary>번역본 직접 편집 · ' + esc(langLabel(TR_LANG)) + '</summary>' +
     '<div class="field"><label for="tr-lang-item">언어</label>' +
       langSelect("tr-lang-item", TR_LANG, ' onchange="window.__setEditLang(this.value)"') +
-      '<span class="hint">번역이 어색하면 여기서 바로 수정할 수 있습니다. 저장하면 열람 화면에 반영됩니다.</span></div>' +
+      '<span class="hint">번역이 어색하면 여기서 바로 수정할 수 있습니다. 저장하면 보기 화면에 반영됩니다.</span></div>' +
     '<div class="field"><label for="it-en-title">제목 (' + esc(langLabel(TR_LANG)) + ')</label><input class="input" id="it-en-title" value="' + esc(itTr.title || "") + '" /></div>' +
     '<div class="row row--2"><div class="field"><label for="it-en-org">회사 · 학교 (' + esc(langLabel(TR_LANG)) + ')</label><input class="input" id="it-en-org" value="' + esc(itTr.org || "") + '" /></div>' +
     '<div class="field"><label for="it-en-role">직책 (' + esc(langLabel(TR_LANG)) + ')</label><input class="input" id="it-en-role" value="' + esc(itTr.role || "") + '" /></div></div>' +
@@ -3728,7 +3728,7 @@ function showCodeModal(code, until, noteLine) {
       '<p style="margin:0;font-size:12.5px;color:var(--ink2);line-height:1.8">' + esc(noteLine || "아래 코드를 인사담당자에게 전달하세요.") + "</p>" +
       '<div style="border:1px solid var(--line-2);background:var(--paper);padding:20px;text-align:center;font-family:var(--mono);font-size:23px;letter-spacing:.18em">' + esc(code) + "</div>" +
       '<p style="margin:0;font-size:12px;color:var(--muted);text-align:center">유효기간 ' + fmtDate(until) + " 까지 · " + daysBetween(until) + "일</p>" +
-      '<p style="margin:0;font-size:12.5px;color:var(--ink2);line-height:1.8">열람 링크를 복사해 인사 담당자에게 공유하세요. 링크에 접속한 뒤 위 코드를 입력하면 이력서를 열람할 수 있습니다. 가입은 필요 없습니다.</p>' +
+      '<p style="margin:0;font-size:12.5px;color:var(--ink2);line-height:1.8">보기 링크를 복사해 인사 담당자에게 보내세요. 링크에 들어가 위 코드를 입력하면 이력서를 볼 수 있습니다. 가입은 필요 없습니다.</p>' +
       '<div style="border:1px solid var(--line-2);background:var(--paper);padding:12px;text-align:center;font-size:12px;word-break:break-all">' + esc(location.origin + SITE_BASE + "/") + "</div>" +
       '<div style="display:flex;gap:8px"><button class="btn" style="flex:1" data-act="copy" data-copy="' + esc(location.origin + SITE_BASE + "/") + '">링크 복사</button>' +
       '<button class="btn btn--ghost" style="flex:1" data-act="copy" data-copy="' + esc(code) + '">코드 복사</button></div>' +
@@ -4076,7 +4076,7 @@ async function handleAction(act, el) {
       return persist(async () => {
         const { error } = await sb.from("sections").update({ visible: s.visible === false }).eq("id", s.id);
         if (error) throw error;
-      }, s.visible === false ? "열람 화면에 다시 표시됩니다." : "열람 화면에서 숨겼습니다.");
+      }, s.visible === false ? "보기 화면에 다시 표시됩니다." : "보기 화면에서 숨겼습니다.");
     }
     case "sec-up":
     case "sec-down": {
@@ -4173,7 +4173,7 @@ async function handleAction(act, el) {
       const csv = "\uFEFF" + lr.map(function (r) { return r.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(","); }).join("\r\n");
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-      a.download = "열람기록_" + new Date().toISOString().slice(0, 10) + ".csv";
+      a.download = "조회기록_" + new Date().toISOString().slice(0, 10) + ".csv";
       a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 500);
       return;
     }
@@ -4221,7 +4221,7 @@ async function handleAction(act, el) {
       const r = (admin.inforeqs || []).find((x) => x.id === el.dataset.id);
       if (!r) return;
       return confirmModal(L("추가 정보 보완 완료", "Additional Information Provided"),
-        L("‘" + (r.item_title || "항목") + "’ 요청을 완료 처리하고 열람자(" + (r.requester_email || "") + ")에게 메일 알림을 보냅니다.", "Resolve the request for ‘" + (r.item_title || "entry") + "’ and email the requester (" + (r.requester_email || "") + ")."),
+        L("‘" + (r.item_title || "항목") + "’ 요청을 완료 처리하고 요청자(" + (r.requester_email || "") + ")에게 메일 알림을 보냅니다.", "Resolve the request for ‘" + (r.item_title || "entry") + "’ and email the requester (" + (r.requester_email || "") + ")."),
         L("완료", "Complete"), async () => {
           const { data, error } = await sb.rpc("resolve_info_request", { p_id: r.id });
           if (error) { toast(friendly(error)); return; }
@@ -4233,7 +4233,7 @@ async function handleAction(act, el) {
           try { await refreshAdmin(); } catch (e3) {}
           render();
           toast(res.ok
-            ? L("완료 처리되었습니다. 열람자에게 메일 알림을 보냈습니다.", "Resolved. The viewer has been notified by email.")
+            ? L("완료 처리했습니다. 요청한 분께 메일로 알렸습니다.", "Resolved. The viewer has been notified by email.")
             : L("완료 처리되었지만 메일 발송은 실패했습니다. ", "Resolved, but the email failed. ") + res.note);
         });
     }
@@ -4336,7 +4336,7 @@ async function submitGate() {
   } catch (err) {
     errEl.textContent = "연결에 문제가 있습니다. 잠시 후 다시 시도해 주세요.";
   } finally {
-    if (btn.isConnected) { btn.disabled = false; btn.textContent = "열람하기"; }
+    if (btn.isConnected) { btn.disabled = false; btn.textContent = "보기"; }
   }
 }
 
@@ -4562,7 +4562,7 @@ function isSuperAdmin() {
 }
 
 async function deleteAccount() {
-  confirmModal("회원 탈퇴", "이 계정의 이력서·섹션·열람 코드가 모두 삭제됩니다. 계속할까요?", "탈퇴", async () => {
+  confirmModal("회원 탈퇴", "이 계정의 이력서·섹션·보기 코드가 모두 삭제됩니다. 계속할까요?", "탈퇴", async () => {
     await sb.rpc("record_my_deletion").catch(function () {});
     const { error } = await sb.rpc("delete_me");
     if (error) { toast(friendly(error)); return; }
@@ -4603,7 +4603,7 @@ document.addEventListener("click", (e) => {
 
 
 async function revokeInvite(id) {
-  confirmModal("가입 철회", "이 초대를 철회하면 해당 링크로는 더 이상 가입할 수 없습니다.", "철회", async () => {
+  confirmModal("가입 철회", "이 초대를 철회하면 이 링크로는 더 이상 가입할 수 없습니다.", "철회", async () => {
     const { error } = await sb.rpc("revoke_invite", { p_id: id });
     if (error) { toast(friendly(error)); return; }
     try { await refreshAdmin(); } catch (e) {}
@@ -4724,7 +4724,7 @@ Object.assign(CHROME_EN, {
   "이메일": "Email",
   "비밀번호": "Password",
   "로그인": "Sign in",
-  "열람 화면으로": "Viewer",
+  "보기 화면으로": "Viewer",
   "가입 요청": "Requests",
   "이름": "Name",
   "소개": "Summary",
@@ -4733,9 +4733,9 @@ Object.assign(CHROME_EN, {
   "거주지": "Location",
   "연락처": "Contact",
   "전화": "Phone",
-  "이력서 열람": "Resume access",
+  "이력서 보기": "Resume access",
   "발급받은 초대 코드를 입력하세요. 코드는 최고관리자만 발급할 수 있습니다.": "Enter your access code. Codes are issued by the owner.",
-  "열람하기": "Open",
+  "보기": "Open",
   "코드가 없으신가요? 이력서 관리자에게 요청하세요.": "No code? Ask the resume owner.",
   "이메일 또는 비밀번호가 올바르지 않습니다.": "Incorrect email or password.",
   "비밀번호 찾기": "Reset password",
@@ -4744,7 +4744,7 @@ Object.assign(CHROME_EN, {
   "이력서 · 포트폴리오": "Resume · Portfolio",
   "01 프로필": "01 Profile",
   "02 섹션 구성": "02 Sections",
-  "03 열람 코드": "03 Access codes",
+  "03 보기 코드": "03 Access codes",
   "04 설정": "04 Settings",
   "05 가입 요청": "05 Requests",
   "미리보기": "Preview",
@@ -4758,7 +4758,7 @@ Object.assign(CHROME_EN, {
   "마지막 저장": "Last saved",
   "프로필": "Profile",
   "섹션 구성": "Sections",
-  "열람 코드": "Access codes",
+  "보기 코드": "Access codes",
   "설정": "Settings",
   "코드가 없으신가요? 이력서 관리자에게 요청하세요.": "No code? Ask the resume owner."
 });
@@ -4792,11 +4792,11 @@ function mountLangSwitch() {
 }
 
 Object.assign(CHROME_EN, {
-  "열람 화면 상단에 표시되는 기본 정보입니다.": "Basic details shown at the top of your resume.",
+  "보기 화면 상단에 표시되는 기본 정보입니다.": "Basic details shown at the top of your resume.",
   "이름과 직무는 문서의 첫인상을 만듭니다.": "Name and role create the first impression.",
   "인사담당자가 바로 연락할 수 있는 정보만 남기세요.": "Keep only what a recruiter needs to reach you.",
   "이력서의 목차를 직접 설계합니다. 순서·이름·형식을 자유롭게 바꾸세요.": "Design your own table of contents. Reorder, rename, restyle freely.",
-  "고른 형태 그대로 열람 화면에 표시됩니다.": "Sections appear exactly as chosen.",
+  "고른 형태 그대로 보기 화면에 표시됩니다.": "Sections appear exactly as chosen.",
   "경력, 학력, 활동 등 원하는 항목을 직접 추가할 수 있습니다.": "Add your own entries: experience, education, activities.",
   "계정과 연결 상태를 관리합니다.": "Manage your account and connections.",
   "로그인 계정과 데이터 소유자가 일치하는지 확인합니다.": "Verify the signed-in account owns this data.",
@@ -4806,8 +4806,8 @@ Object.assign(CHROME_EN, {
   "코드는 발급일로부터 7일간 유효합니다. 재발급하면 이전 코드는 즉시 회수됩니다.": "Codes are valid for 7 days. Reissuing revokes the previous one.",
   "발급일로부터 7일간 유효한 코드입니다. 인사담당자에게 전달하세요.": "Valid for 7 days. Share it with the recruiter.",
   "요청할 때 사용한 이메일을 입력하면 대기 중인 요청이 삭제됩니다.": "Enter the email you used to cancel a pending request.",
-  "이 초대를 철회하면 해당 링크로는 더 이상 가입할 수 없습니다.": "Revoking this invite disables the link.",
-  "이 계정의 이력서·섹션·열람 코드가 모두 삭제됩니다. 계속할까요?": "This deletes the resume, sections, and codes for this account.",
+  "이 초대를 철회하면 이 링크로는 더 이상 가입할 수 없습니다.": "Revoking this invite disables the link.",
+  "이 계정의 이력서·섹션·보기 코드가 모두 삭제됩니다. 계속할까요?": "This deletes the resume, sections, and codes for this account.",
   "저장은 되었지만 사진·성과는 반영되지 않았습니다. Supabase에서 04 SQL을 실행해 주세요.": "Saved, but photo/highlights need the 04 SQL migration.",
   "한국어 내용을 자동으로 영어로 번역해 저장합니다.": "Translates your content into English and saves it.",
   "번역이 저장되었습니다. 상단 언어 선택에서 확인하세요.": "Translation saved. Check it in the language selector.",
@@ -4841,7 +4841,7 @@ Object.assign(CHROME_EN, {
   "가입 링크": "Signup link",
   "새 코드가 발급되고 이전 코드는 모두 회수되었습니다. 이 코드만 유효합니다.": "A new code was issued and all previous ones were revoked.",
   "아래 코드를 인사담당자에게 전달하세요.": "Share this code with the recruiter.",
-  "열람 링크를 복사해 인사 담당자에게 공유하세요. 링크에 접속한 뒤 위 코드를 입력하면 이력서를 열람할 수 있습니다. 가입은 필요 없습니다.": "Copy the viewing link and share it with the recruiter. After opening it, they enter the code above to view the resume. No sign-up needed.",
+  "보기 링크를 복사해 인사 담당자에게 보내세요. 링크에 들어가 위 코드를 입력하면 이력서를 볼 수 있습니다. 가입은 필요 없습니다.": "Copy the viewing link and share it with the recruiter. After opening it, they enter the code above to view the resume. No sign-up needed.",
   "발급된 코드가 없습니다.": "No codes issued yet.",
   "아직 가입 요청이 없습니다.": "No requests yet.",
   "아직 항목이 없습니다.": "No entries yet.",
@@ -4855,7 +4855,7 @@ Object.assign(CHROME_EN, {
   "프로필 소유자": "Profile owner",
   "내 계정 ID": "My account ID",
   "계정": "Account",
-  "눈 아이콘으로 열람 화면에서 잠시 감출 수 있습니다. 섹션을 삭제하면 안의 항목도 함께 삭제됩니다.": "Use the eye icon to hide a section from the viewer. Deleting a section also deletes its entries.",
+  "눈 아이콘으로 보기 화면에서 잠시 감출 수 있습니다. 섹션을 삭제하면 안의 항목도 함께 삭제됩니다.": "Use the eye icon to hide a section from the viewer. Deleting a section also deletes its entries.",
   "타임라인": "Timeline",
   "카드": "Cards",
   "텍스트": "Text",
@@ -4867,16 +4867,16 @@ Object.assign(CHROME_EN, {
   "유효기간": "Valid until",
   "일 남음": "days left",
   "확인": "Done",
-  "이력서를 처음 열었을 때 표시되는 언어입니다. 방문자는 열람 화면에서 다른 언어로 바꿀 수 있습니다.": "Language shown when your resume first opens. Visitors can switch it in the viewer.",
+  "이력서를 처음 열었을 때 표시되는 언어입니다. 방문자는 보기 화면에서 다른 언어로 바꿀 수 있습니다.": "Language shown when your resume first opens. Visitors can switch it in the viewer.",
   "배포 확인용 표식입니다. 아래 값이 최신 빌드와 같으면 새 파일이 적용된 상태입니다.": "Deployment marker. If the value matches the latest build, the newest file is live.",
   "anon 키는 공개되어도 안전합니다. 쓰기 권한은 RLS가 관리자 이메일로 제한합니다.": "The anon key is safe to expose; write access is restricted by RLS.",
-  "탈퇴하면 이 계정의 이력서·섹션·열람 코드가 모두 삭제됩니다. 되돌릴 수 없습니다.": "Deleting removes this account's resume, sections, and codes. This cannot be undone.",
+  "탈퇴하면 이 계정의 이력서·섹션·보기 코드가 모두 삭제됩니다. 되돌릴 수 없습니다.": "Deleting removes this account's resume, sections, and codes. This cannot be undone.",
   "이력서·코드 모두 Supabase에 저장됩니다. 다른 기기에서 로그인해도 동일하게 보입니다.": "Resume and codes are stored in Supabase; sign in elsewhere to see the same content.",
   "새로고침": "Refresh",
   "요약": "Summary",
-  "열람 기록": "Access log",
-  "발급한 코드로 이력서를 연 내역입니다. 최근 200건까지 표시됩니다.": "Every open of your resume with an issued code. Latest 200 entries.",
-  "아직 열람 기록이 없습니다.": "No access yet.",
+  "조회 기록": "Access log",
+  "발급한 코드로 이력서를 본 내역입니다. 최근 200건까지 표시됩니다.": "Every open of your resume with an issued code. Latest 200 entries.",
+  "아직 조회 기록이 없습니다.": "No access yet.",
   "일시": "Time",
   "경과": "Ago",
   "라벨": "Label",
@@ -4893,7 +4893,7 @@ Object.assign(CHROME_EN, {
   "코드": "Code",
   "라벨": "Label",
   "만료": "Expires",
-  "최근 열람": "Last viewed",
+  "최근 조회": "Last viewed",
   "상태": "Status",
   "홍길동": "Jane Doe",
   "프로덕트 디자이너": "Product designer",
@@ -4952,7 +4952,7 @@ Object.assign(CHROME_EN, {
   "기본 정보": "Basic info",
   "외부 링크": "Links",
   "번역본": "Translations",
-  "열람 코드": "Access codes",
+  "보기 코드": "Access codes",
   "섹션 구성": "Sections",
   "가입 요청": "Requests",
   "프로필": "Profile",
@@ -5116,11 +5116,11 @@ function panelLogs() {
           '<td><span class="codecell">' + esc(l.code || "—") + '</span></td>' +
           '<td>' + (lab ? esc(lab) : '<span class="logdim">—</span>') + '</td></tr>';
       }).join("")
-    : '<tr><td colspan="4"><div class="logempty">기록된 열람이 없습니다.<span>코드로 이력서가 열리면 이 곳에 기록이 쌓입니다.</span></div></td></tr>';
-  return pageHead("열람 기록", "발급한 코드로 이력서를 연 내역입니다. 최근 200건까지 표시됩니다.",
+    : '<tr><td colspan="4"><div class="logempty">조회 기록이 없습니다.<span>코드로 이력서를 보면 이곳에 기록이 쌓입니다.</span></div></td></tr>';
+  return pageHead("조회 기록", "발급한 코드로 이력서를 본 내역입니다. 최근 200건까지 표시됩니다.",
       '<button class="btn btn--sm" data-act="logs-csv"' + (logs.length ? "" : " disabled") + '>CSV 내보내기</button>') +
-    '<div class="logstats">' + stat("총 열람", logs.length) + stat("오늘", cToday) + stat("최근 7일", cWeek) + stat("사용된 코드", Object.keys(uniq).length) + '</div>' +
-    '<div class="panel"><div class="panel__head"><div><p class="panel__title">열람 내역</p><p class="panel__note">최근 열람 순</p></div>' +
+    '<div class="logstats">' + stat("총 조회", logs.length) + stat("오늘", cToday) + stat("최근 7일", cWeek) + stat("사용된 코드", Object.keys(uniq).length) + '</div>' +
+    '<div class="panel"><div class="panel__head"><div><p class="panel__title">조회 내역</p><p class="panel__note">최근 조회순</p></div>' +
       '<span class="pill pill--on"><i></i>' + logs.length + '건</span></div>' +
       '<div style="overflow-x:auto"><table class="codetable logtable"><thead><tr><th>일시</th><th>경과</th><th>코드</th><th>라벨</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
 }
@@ -5166,7 +5166,7 @@ function panelInfoReq() {
     '<div style="overflow-x:auto"><table class="codetable irtable"><thead><tr><th>' + L("일시", "Time") + '</th><th>' + L("항목", "Entry") + '</th><th>' + L("요청자", "Requester") + '</th><th>' + L("요청 내용", "Request details") + '</th><th>' + L("상태", "Status") + '</th><th></th></tr></thead><tbody>' +
     (rows.length ? rows.map((r) => row(r, isPending)).join("") : '<tr><td colspan="6"><p class="empty-inline" style="margin:0">' + emptyMsg + "</p></td></tr>") +
     "</tbody></table></div>";
-  return pageHead(L("정보 요청", "Info Requests"), L("열람자가 특정 항목에 대해 요청한 추가 정보 목록입니다. 보완을 마치면 아래 버튼으로 열람자에게 메일 알림을 보냅니다.", "Requests from viewers for more details on specific entries. Once you complete the information, notify the requester by email."),
+  return pageHead(L("정보 요청", "Info Requests"), L("이력서를 본 사람이 특정 항목에 요청한 추가 정보 목록입니다. 보완을 마치면 아래 버튼으로 요청한 분께 메일로 알립니다.", "Requests from viewers for more details on specific entries. Once you complete the information, notify the requester by email."),
       '<span class="pill pill--exp"><i></i>' + L("대기 ", "Pending ") + pending.length + L("건", "") + '</span>' +
       '<button class="btn btn--ghost btn--sm" data-act="mail-diag" style="margin-left:8px">' + L("메일 설정 점검", "Check email setup") + '</button>') +
     '<div class="panel"><div class="panel__head"><div><p class="panel__title">' + L("대기 중 요청", "Pending requests") + '</p><p class="panel__note">' + L("완료 처리하면 요청자 이메일로 알림 메일이 발송됩니다.", "Resolving sends a notification email to the requester.") + '</p></div></div>' +
@@ -5176,13 +5176,13 @@ function panelInfoReq() {
 }
 
 Object.assign(CHROME_EN, {
-  "열람 기록": "Access log",
-  "열람 코드": "Access codes",
+  "조회 기록": "Access log",
+  "보기 코드": "Access codes",
   "설정": "Settings",
   "프로필": "Profile",
   "섹션 구성": "Sections",
   "가입 요청": "Requests",
-  "열람하기": "Open",
+  "보기": "Open",
   "타임라인": "Timeline",
   "카드": "Cards",
   "텍스트": "Text",
@@ -5235,8 +5235,8 @@ Object.assign(CHROME_EN, {
   "항목이 저장되었습니다.": "Entry saved.",
   "항목이 삭제되었습니다.": "Entry deleted.",
   "순서가 변경되었습니다.": "Order updated.",
-  "열람 화면에서 숨겼습니다.": "Hidden from the viewer.",
-  "열람 화면에 다시 표시됩니다.": "Visible again.",
+  "보기 화면에서 숨겼습니다.": "Hidden from the viewer.",
+  "보기 화면에 다시 표시됩니다.": "Visible again.",
   "코드를 삭제할까요?": "Delete this code?",
   "코드가 삭제되었습니다.": "Code deleted.",
   "코드가 회수되었습니다.": "Code revoked.",
@@ -5272,11 +5272,11 @@ Object.assign(CHROME_EN, {
   "기준 언어가 영어로 설정되었습니다.": "English is now the base language.",
   "기준 언어가 한국어로 설정되었습니다.": "Korean is now the base language.",
   "발급일로부터 7일간 유효한 코드입니다. 인사담당자에게 전달하세요.": "Valid for 7 days from issue. Share it with the recruiter.",
-  "이 계정의 이력서·섹션·열람 코드가 모두 삭제됩니다. 계속할까요?": "This deletes the resume, sections, and codes for this account. Continue?",
-  "이 초대를 철회하면 해당 링크로는 더 이상 가입할 수 없습니다.": "Revoking disables this signup link.",
+  "이 계정의 이력서·섹션·보기 코드가 모두 삭제됩니다. 계속할까요?": "This deletes the resume, sections, and codes for this account. Continue?",
+  "이 초대를 철회하면 이 링크로는 더 이상 가입할 수 없습니다.": "Revoking disables this signup link.",
   "계정과 연결 상태를 관리합니다.": "Manage your account and connections.",
   "담당한 제품과 성과를 적어주세요.": "Describe the product and your impact.",
-  "열람 화면 상단에 표시되는 기본 정보입니다.": "Basic details shown at the top of your resume.",
+  "보기 화면 상단에 표시되는 기본 정보입니다.": "Basic details shown at the top of your resume.",
   "가입 철회": "Cancel request",
   "회원 탈퇴": "Delete account",
   "사례 보기": "View case",
@@ -5295,10 +5295,10 @@ Object.assign(CHROME_EN, {
   "대기 중인 요청이 없습니다.": "No pending requests.",
   "완료된 요청이 없습니다.": "No resolved requests.",
   "요청 보내기": "Send request",
-  "열람자가 특정 항목에 대해 요청한 추가 정보 목록입니다. 보완을 마치면 아래 버튼으로 열람자에게 메일 알림을 보냅니다.": "Requests from viewers for more details on specific entries. Once you complete the information, notify the requester by email.",
+  "이력서를 본 사람이 특정 항목에 요청한 추가 정보 목록입니다. 보완을 마치면 아래 버튼으로 요청한 분께 메일로 알립니다.": "Requests from viewers for more details on specific entries. Once you complete the information, notify the requester by email.",
   "완료 처리하면 요청자 이메일로 알림 메일이 발송됩니다.": "Resolving sends a notification email to the requester.",
   "요청이 접수되었습니다. 이력서 관리자에게 메일 알림을 보냈습니다.": "Request received. The resume owner has been notified by email.",
-  "완료 처리되었습니다. 열람자에게 메일 알림을 보냈습니다.": "Resolved. The viewer has been notified by email.",
+  "완료 처리했습니다. 요청한 분께 메일로 알렸습니다.": "Resolved. The viewer has been notified by email.",
   "올바른 이메일 주소를 입력해 주세요.": "Please enter a valid email address.",
   "요청 내용을 입력해 주세요.": "Please enter your request.",
   "보완 완료": "Provided"
