@@ -130,7 +130,8 @@ exports.handler = async (event) => {
 
   try {
     const p = JSON.parse(event.body || "{}");
-    const kind = p.kind === "requester" ? "requester" : (p.kind === "receipt" ? "receipt" : "admin");
+    if (!["admin", "requester", "receipt"].includes(String(p.kind))) return { statusCode: 400, headers: cors, body: JSON.stringify({ error: "알 수 없는 메일 종류입니다." }) };
+    const kind = String(p.kind);
 
     // v64: 관리자 알림 수신자 결정
     //   ADMIN_NOTIFY_TO 가 설정되어 있으면 kind=admin 일 때 클라이언트가 보낸 to_email 을 무시하고

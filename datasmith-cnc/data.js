@@ -5,7 +5,7 @@
   var KINDS = [['wedding', '결혼'], ['funeral', '장례'], ['baby', '돌·출산'], ['birthday', '생신·환갑'], ['housewarm', '집들이·개업'], ['etc', '기타']];
   var RELS = [['family', '가족'], ['relative', '친척'], ['friend', '친구'], ['school', '학교'], ['work', '직장'], ['acquaint', '지인'], ['etc', '기타']];
   var GIFTS = [['cash', '현금'], ['gift', '선물'], ['wreath', '화환·조화'], ['etc', '기타']];
-  var DIRS = [['out', '보낸 마음'], ['in', '받은 마음']];
+  var DIRS = [['out', '보낸 경조사비'], ['in', '받은 경조사비']];
   function nameOf(list, k) { for (var i = 0; i < list.length; i++) if (list[i][0] === k) return list[i][1]; return k; }
   var KO = { kind: function (k) { return nameOf(KINDS, k); }, kindOf: function (r) { if (r && r.kind === 'etc') { if (r.kind_label) return r.kind_label; var m = /^\[([^\]]{1,20})\]/.exec(r.memo || ''); if (m) return m[1]; } return nameOf(KINDS, r && r.kind); }, rel: function (k) { return nameOf(RELS, k); }, gift: function (k) { return nameOf(GIFTS, k); }, dir: function (k) { return nameOf(DIRS, k); } };
 
@@ -178,7 +178,7 @@
     var lines = [head.join(',')].concat(rows.map(function (r) { return [r.event_date === UNK ? '' : r.event_date, KO.dir(r.direction), KO.kindOf(r), r.person, KO.rel(r.relation), r.amount, KO.gift(r.gift), r.attended ? '참석' : '불참', r.invited === false ? '미초대' : '초대', r.memo || ''].map(csvCell).join(','); }));
     return '﻿' + lines.join('\r\n');
   }
-  var TEMPLATE = '﻿날짜,방향,구분,이름,관계,금액,형태,참석,메모\r\n2024-05-18,보낸 마음,결혼,김민준,친구,100000,현금,참석,대학 동기\r\n2024-09-02,보낸 마음,장례,박서연,직장,50000,현금,불참,팀 동료 부친상\r\n2025-03-09,받은 마음,결혼,이지우,친척,300000,현금,참석,내 결혼식\r\n';
+  var TEMPLATE = '﻿날짜,방향,구분,이름,관계,금액,형태,참석,메모\r\n2024-05-18,보냄,결혼,김민준,친구,100000,현금,참석,대학 동기\r\n2024-09-02,보냄,장례,박서연,직장,50000,현금,불참,팀 동료 부친상\r\n2025-03-09,받음,결혼,이지우,친척,300000,현금,참석,내 결혼식\r\n';
 
   var AI_PROMPT = [
     '아래 "원본 자료"는 내가 정리해 둔 경조사(결혼·장례·돌 등) 주고받은 기록입니다.',

@@ -1,4 +1,5 @@
-// DATASMITH CV 메일 발송 (Supabase Edge Function) — netlify/functions/send-mail.js 를 옮긴 것입니다.
+// DATASMITH 메일 발송 (Supabase Edge Function) — 종류(kind)별 양식: admin·receipt·requester(CV 추가 정보 요청) / consult(컨설팅 문의) / bug(저장 실패 보고)
+// (옛 제목: DATASMITH CV 메일 발송) — netlify/functions/send-mail.js 를 옮긴 것입니다.
 // GitHub Pages 는 서버 코드를 실행하지 못하므로 메일 발송만 Supabase 에서 처리합니다.
 //
 // Secrets (Supabase 대시보드 ▸ Edge Functions ▸ Secrets):
@@ -176,7 +177,10 @@ Deno.serve(async (req: Request) => {
     // 입력 길이 제한(메일 본문 악용·과대 요청 방지)
     p.item_title = clip(p.item_title, 200); p.message = clip(p.message, 2000);
     p.requester_email = clip(p.requester_email, 254); p.services = clip(p.services, 300); p.owner_email = clip(p.owner_email, 254);
-    const kind = p.kind === 'requester' ? 'requester' : (p.kind === 'receipt' ? 'receipt' : (p.kind === 'bug' ? 'bug' : (p.kind === 'consult' ? 'consult' : 'admin')));
+    // 메일 종류는 아래 5가지만 허용합니다. 알 수 없는 종류를 CV「추가 정보 요청」양식으로 대신 보내지 않습니다(엉뚱한 양식 발송 방지).
+    const KINDS = ['admin', 'requester', 'receipt', 'bug', 'consult'];
+    if (!KINDS.includes(String(p.kind))) return reply({ error: '알 수 없는 메일 종류입니다.' }, 400);
+    const kind = String(p.kind);
 
     // 받는 사람 = 요청자 + 이력서 주인. 이력서 주인: ① ADMIN_NOTIFY_TO ② 프로필 메일(owner_email) ③ SMTP_USER
     const reqMail = String(p.requester_email || '').trim();

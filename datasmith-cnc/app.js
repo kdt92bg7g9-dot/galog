@@ -1,4 +1,4 @@
-/* C/C — 경조사 장부 (보낸 마음 · 받은 마음)
+/* C/C — 경조사 장부 (보낸 경조사비 · 받은 경조사비)
    · 모든 기록은 본인 계정에만 저장되며(RLS) 다른 이용자에게 공개되지 않습니다.
    · AI·외부 API 를 자동으로 호출하지 않습니다. "AI로 변환"은 이용자가 직접 복사·붙여넣는 방식입니다. */
 (function () {
@@ -96,7 +96,7 @@
   /* ---------- 틀 ---------- */
   var TABS = [['book', '장부'], ['people', '사람'], ['dash', '분석'], ['ab', '주소록'], ['prep', '기록하기'], ['imp', '가져오기'], ['set', '설정']];
   function head() {
-    return '<div class="head"><div class="grow"><div class="tag">C/C</div><h1>경조사 장부</h1><p class="sub">기쁨과 슬픔 사이, 주고받은 마음의 기록</p></div></div>'
+    return '<div class="head"><div class="grow"><div class="tag">C/C</div><h1>경조사 장부</h1><p class="sub">기쁨과 슬픔 사이, 주고받은 경조사비의 기록</p></div></div>'
       + '<div class="tabs" role="tablist">' + TABS.map(function (t) { return '<button role="tab" aria-selected="' + (S.tab === t[0]) + '" data-act="tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
   }
   function foot() { return '<p class="note">경조사 기록은 본인 계정에만 저장되며 다른 이용자에게 공개되지 않습니다. 지인의 이름·연락처·계좌번호 등 <b>다른 사람의 정보</b>는 경조사 용도로만 보관하세요(주민등록번호는 저장되지 않습니다). 「경조사비 참고」의 일반 범위는 많이 쓰이는 관행을 정리한 참고값이며 공식 기준이나 통계가 아닙니다. 문의: ' + MAIL + '</p>'; }
@@ -142,7 +142,7 @@
       + '<div class="row" style="margin-top:8px"><select class="sel" id="f-att" aria-label="참석"><option value="all">참석·불참 전체</option>' + opts([['y', '참석만'], ['n', '불참만']], S.att) + '</select>'
       + '<select class="sel" id="f-inv" aria-label="초대"><option value="all">초대·미초대 전체</option>' + opts([['y', '초대만'], ['n', '미초대만']], S.inv) + '</select></div>'
       + '<div class="row" style="margin-top:8px"><select class="sel" id="f-sort" aria-label="정렬">' + opts([['date_desc', '정렬: 날짜 최신순'], ['date_asc', '정렬: 날짜 오래된순'], ['amt_desc', '정렬: 금액 높은 순'], ['amt_asc', '정렬: 금액 낮은 순']], S.sort) + '</select><div class="seg2" id="f-view" aria-label="보기 방식"><button type="button" data-act="view" data-v="list" aria-pressed="' + (S.view === 'list') + '">목록</button><button type="button" data-act="view" data-v="spine" aria-pressed="' + (S.view === 'spine') + '">양면</button></div></div>'
-      + '<div class="row" style="margin-top:8px"><div class="seg2 wide" id="f-dir"><button type="button" data-act="dir" data-v="all" aria-pressed="' + (S.dir === 'all') + '">전체</button><button type="button" data-act="dir" data-v="out" aria-pressed="' + (S.dir === 'out') + '">보낸 마음</button><button type="button" data-act="dir" data-v="in" aria-pressed="' + (S.dir === 'in') + '">받은 마음</button></div></div>'
+      + '<div class="row" style="margin-top:8px"><div class="seg2 wide" id="f-dir"><button type="button" data-act="dir" data-v="all" aria-pressed="' + (S.dir === 'all') + '">전체</button><button type="button" data-act="dir" data-v="out" aria-pressed="' + (S.dir === 'out') + '">보낸 경조사비</button><button type="button" data-act="dir" data-v="in" aria-pressed="' + (S.dir === 'in') + '">받은 경조사비</button></div></div>'
       + '<input class="in" id="f-q" type="search" placeholder="이름·메모 검색" value="' + esc(S.q) + '" style="margin-top:8px" aria-label="검색" autocomplete="off"></div>';
     h += '<div class="row spread" style="margin:4px 0 10px"><button class="btn pri grow" data-act="add">+ 기록 추가</button><button class="btn" data-act="selmode" aria-pressed="' + S.selecting + '">' + (S.selecting ? '선택 끝내기' : '선택') + '</button></div>';
     h += '<div id="lst"></div>';
@@ -151,7 +151,7 @@
   function kpiHtml(list) {
     var o = 0, i = 0, on = 0, inn = 0; list.forEach(function (r) { if (r.direction === 'out') { o += r.amount; on++; } else { i += r.amount; inn++; } });
     var d = i - o;
-    return '<div class="kpis"><div class="kpi"><div class="l">보낸 마음</div><div class="v num">' + won(o) + '</div><div class="s">' + on + '건</div></div><div class="kpi hi"><div class="l">받은 마음</div><div class="v num">' + won(i) + '</div><div class="s">' + inn + '건</div></div><div class="kpi"><div class="l">받은 − 보낸</div><div class="v num ' + (d >= 0 ? 'pos' : 'neg') + '">' + (d >= 0 ? '+' : '−') + won(Math.abs(d)) + '</div><div class="s">' + (S.year === 'all' ? '전체 기간' : S.year + '년') + '</div></div></div>';
+    return '<div class="kpis"><div class="kpi"><div class="l">보낸 경조사비</div><div class="v num">' + won(o) + '</div><div class="s">' + on + '건</div></div><div class="kpi hi"><div class="l">받은 경조사비</div><div class="v num">' + won(i) + '</div><div class="s">' + inn + '건</div></div><div class="kpi"><div class="l">받은 − 보낸</div><div class="v num ' + (d >= 0 ? 'pos' : 'neg') + '">' + (d >= 0 ? '+' : '−') + won(Math.abs(d)) + '</div><div class="s">' + (S.year === 'all' ? '전체 기간' : S.year + '년') + '</div></div></div>';
   }
   function card(r) {
     var on = !!S.sel[r.id];
@@ -189,7 +189,7 @@
       else units.push({ r: r });
     });
     var shownU = [], used = 0; for (var ui = 0; ui < units.length && used < S.limit; ui++) { shownU.push(units[ui]); used += units[ui].g ? units[ui].rows.length : 1; }
-    var h = '<div class="spine"><div class="sp-h"><span>보낸 마음</span><i aria-hidden="true">/</i><span>받은 마음</span></div>', cur = '';
+    var h = '<div class="spine"><div class="sp-h"><span>보낸 경조사비</span><i aria-hidden="true">/</i><span>받은 경조사비</span></div>', cur = '';
     var sums = {}; list.forEach(function (r) { var k = r.event_date.slice(0, 7); sums[k] = sums[k] || { o: 0, i: 0 }; sums[k][r.direction === 'out' ? 'o' : 'i'] += r.amount; });
     shownU.forEach(function (u) {
       var r = u.r || u.rows[0], k = r.event_date.slice(0, 7);
@@ -210,7 +210,7 @@
   function flRow(r, showDate) {
     var on = !!S.sel[r.id]; if (showDate == null) showDate = true;
     return '<div class="frw' + (on ? ' on' : '') + (repaid(r) ? ' rp' : '') + '"><button type="button" class="fr d-' + r.direction + (on ? ' on' : '') + '" data-act="ent" data-id="' + r.id + '"' + (S.selecting ? ' role="checkbox" aria-checked="' + on + '"' : '') + '>' + (S.selecting ? '<span class="ck2" aria-hidden="true">' + (on ? '✓' : '') + '</span>' : '')
-      + '<span class="fd num">' + (showDate ? (S.sort === 'amt_desc' || S.sort === 'amt_asc' ? (r.event_date === D.UNK ? '날짜 모름' : r.event_date.slice(2).replace(/-/g, '.')) : md(r.event_date)) : '') + '</span><b class="nm"><span class="nt">' + esc(r.person) + '</span>' + lbls(r) + '</b><span class="m">' + esc(KO.kindOf(r)) + ' · ' + esc(KO.rel(r.relation)) + '' + (r.gift !== 'cash' ? ' · ' + esc(KO.gift(r.gift)) : '') + '</span><span class="dc d-' + r.direction + '">' + (r.direction === 'out' ? '보냄' : '받음') + '</span><span class="a num">' + (r.amount ? (r.direction === 'in' ? '+' : '−') + won(r.amount) : '—') + '</span></button>' + (r.direction === 'in' && !S.selecting ? '<button type="button" class="rb" data-act="repay" data-id="' + r.id + '" aria-label="' + esc(r.person) + '님께 보답하기"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>보답</button>' : '') + '</div>';
+      + '<span class="fd num">' + (showDate ? (S.sort === 'amt_desc' || S.sort === 'amt_asc' ? (r.event_date === D.UNK ? '날짜 모름' : r.event_date.slice(2).replace(/-/g, '.')) : md(r.event_date)) : '') + '</span><b class="nm"><span class="nt">' + esc(r.person) + '</span>' + lbls(r) + '</b><span class="m">' + esc(KO.kindOf(r)) + ' · ' + esc(KO.rel(r.relation)) + '' + (r.gift !== 'cash' ? ' · ' + esc(KO.gift(r.gift)) : '') + '</span><span class="dc d-' + r.direction + '">' + (r.direction === 'out' ? '보냄' : '받음') + '</span><span class="a num">' + (r.amount ? (r.direction === 'in' ? '+' : '−') + won(r.amount) : '—') + '</span></button>' + (r.direction === 'in' && !S.selecting ? '<button type="button" class="rb" data-act="repay" data-id="' + r.id + '" aria-label="' + esc(r.person) + '님께 답례하기"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>답례</button>' : '') + '</div>';
   }
   function groupHtml(u) {
     var rows = u.rows.slice().sort(function (x, y) { return y.amount - x.amount || (x.person < y.person ? -1 : 1); }), r0 = rows[0], k = u.g, sum = rows.reduce(function (t, x) { return t + x.amount; }, 0);
@@ -368,7 +368,7 @@
       var bal = p.i - p.o;
       var tot = p.o + p.i, po = tot ? Math.round(p.o / tot * 100) : 0, st = bal === 0 ? ['eq', p.o || p.i ? '서로 균형' : '금액 없음'] : bal > 0 ? ['pos', '받은 게 ' + won(bal) + ' 더 많아요'] : ['neg', '보낸 게 ' + won(-bal) + ' 더 많아요'];
       return '<button type="button" class="pr" data-act="person" data-k="' + esc(p.key) + '"><div class="top"><b>' + esc(p.name) + '</b><span class="pill">' + esc(KO.rel(p.relation)) + '</span><span class="muted num" style="margin-left:auto;font-size:12px">' + (p.last === D.UNK ? '날짜 모름' : p.last) + '</span></div>'
-        + '<div class="pg"><div class="pc"><span class="pl"><i class="dt o"></i>보낸 마음</span><span><b class="num">' + won(p.o) + '</b><span class="pn"> · ' + p.on + '건</span></span></div><div class="pc"><span class="pl"><i class="dt n"></i>받은 마음</span><span><b class="num">' + won(p.i) + '</b><span class="pn"> · ' + p.inn + '건</span></span></div></div>'
+        + '<div class="pg"><div class="pc"><span class="pl"><i class="dt o"></i>보낸 경조사비</span><span><b class="num">' + won(p.o) + '</b><span class="pn"> · ' + p.on + '건</span></span></div><div class="pc"><span class="pl"><i class="dt n"></i>받은 경조사비</span><span><b class="num">' + won(p.i) + '</b><span class="pn"> · ' + p.inn + '건</span></span></div></div>'
         + (tot ? '<div class="pbar" aria-hidden="true"><i class="o" style="width:' + po + '%"></i><i class="n" style="width:' + (100 - po) + '%"></i></div>' : '')
         + '<div class="pst ' + st[0] + '">' + st[1] + '</div></button>';
     }).join('') + '</div>';
@@ -400,14 +400,14 @@
     var o = 0, i = 0, no = 0, ni = 0, att = 0, ab = 0, ppl = {};
     rows.forEach(function (r) { if (r.direction === 'out') { o += r.amount; no++; } else { i += r.amount; ni++; } if (r.attended) att++; else ab++; ppl[D.key(r.person)] = 1; });
     var ap = Math.round(att / rows.length * 100);
-    h += '<div class="card"><div class="kpis"><div class="kpi"><div class="l">보낸 마음</div><div class="v num">' + won(o) + '</div><div class="s">' + no + '건</div></div><div class="kpi hi"><div class="l">받은 마음</div><div class="v num">' + won(i) + '</div><div class="s">' + ni + '건</div></div><div class="kpi"><div class="l">함께한 사람</div><div class="v num">' + Object.keys(ppl).length + '명</div><div class="s">참석 ' + att + ' · 불참 ' + ab + '</div></div></div>'
+    h += '<div class="card"><div class="kpis"><div class="kpi"><div class="l">보낸 경조사비</div><div class="v num">' + won(o) + '</div><div class="s">' + no + '건</div></div><div class="kpi hi"><div class="l">받은 경조사비</div><div class="v num">' + won(i) + '</div><div class="s">' + ni + '건</div></div><div class="kpi"><div class="l">함께한 사람</div><div class="v num">' + Object.keys(ppl).length + '명</div><div class="s">참석 ' + att + ' · 불참 ' + ab + '</div></div></div>'
       + '<h3 class="dhd">참석률</h3><div class="pbar big" aria-hidden="true"><i class="n" style="width:' + ap + '%"></i><i class="o" style="width:' + (100 - ap) + '%"></i></div><div class="dleg"><span><i class="dt n"></i>직접 참석 ' + att + '건 (' + ap + '%)</span><span><i class="dt o"></i>마음만 전함 ' + ab + '건</span></div></div>';
     var mm = {}; var unkN = 0; rows.forEach(function (r) { if (r.event_date === D.UNK) { unkN++; return; } var k = r.event_date.slice(0, 7); mm[k] = mm[k] || { o: 0, i: 0 }; mm[k][r.direction === 'out' ? 'o' : 'i'] += r.amount; });
     var ks = Object.keys(mm).sort(); var many = ks.length > 12; if (many) ks = ks.slice(-12);
     var mx = Math.max.apply(null, ks.map(function (k) { return Math.max(mm[k].o, mm[k].i); }).concat([1]));
-    h += '<div class="card"><h3 class="dhd">월별 주고받은 마음' + (many ? ' <span class="muted">(최근 12개월)</span>' : '') + '</h3><div class="mbars" role="img" aria-label="월별 보낸 마음과 받은 마음 막대 그래프">'
+    h += '<div class="card"><h3 class="dhd">월별 주고받은 경조사비' + (many ? ' <span class="muted">(최근 12개월)</span>' : '') + '</h3><div class="mbars" role="img" aria-label="월별 보낸 경조사비과 받은 경조사비 막대 그래프">'
       + ks.map(function (k) { return '<div class="mb"><div class="bars"><i class="o" style="height:' + Math.round(mm[k].o / mx * 100) + '%" title="보냄 ' + wonL(mm[k].o) + '"></i><i class="n" style="height:' + Math.round(mm[k].i / mx * 100) + '%" title="받음 ' + wonL(mm[k].i) + '"></i></div><span class="ml num">' + k.slice(2).replace('-', '.') + '</span></div>'; }).join('')
-      + '</div><div class="dleg"><span><i class="dt o"></i>보낸 마음</span><span><i class="dt n"></i>받은 마음</span></div>' + (unkN ? '<p class="sub" style="margin-top:8px">날짜 모름 ' + unkN + '건은 월별 그래프에서 빠져 있어요.</p>' : '') + '</div>';
+      + '</div><div class="dleg"><span><i class="dt o"></i>보낸 경조사비</span><span><i class="dt n"></i>받은 경조사비</span></div>' + (unkN ? '<p class="sub" style="margin-top:8px">날짜 모름 ' + unkN + '건은 월별 그래프에서 빠져 있어요.</p>' : '') + '</div>';
     function hb(title, map, lab) {
       var arr = Object.keys(map).map(function (k) { return [k, map[k]]; }).sort(function (a, b) { return b[1].o + b[1].i - a[1].o - a[1].i; }).slice(0, 8), m2 = Math.max.apply(null, arr.map(function (x) { return x[1].o + x[1].i; }).concat([1]));
       return '<div class="card"><h3 class="dhd">' + title + '</h3>' + arr.map(function (x) { var t = x[1].o + x[1].i; return '<div class="hb"><span class="hl">' + esc(lab(x[0])) + '</span><div class="ht"><i class="o" style="width:' + Math.round(x[1].o / m2 * 100) + '%"></i><i class="n" style="width:' + Math.round(x[1].i / m2 * 100) + '%"></i></div><span class="hv num">' + won(t) + '</span></div>'; }).join('') + '<div class="dleg"><span><i class="dt o"></i>보냄</span><span><i class="dt n"></i>받음</span></div></div>';
@@ -421,9 +421,9 @@
       var a = pl.filter(function (p) { return p[key] > 0; }).sort(function (x, y) { return y[key] - x[key]; }).slice(0, 5);
       return '<div class="card"><h3 class="dhd">' + title + '</h3>' + (a.length ? a.map(function (p, n) { return '<div class="tp"><span class="rk num">' + (n + 1) + '</span><b>' + esc(p.name) + '</b><span class="num">' + won(p[key]) + '</span></div>'; }).join('') : '<p class="sub">' + empty + '</p>') + '</div>';
     }
-    h += top('보낸 마음 많은 순 TOP 5', 'o', '보낸 기록이 없어요.') + top('받은 마음 많은 순 TOP 5', 'i', '받은 기록이 없어요.');
+    h += top('보낸 경조사비 많은 순 TOP 5', 'o', '보낸 기록이 없어요.') + top('받은 경조사비 많은 순 TOP 5', 'i', '받은 기록이 없어요.');
     var pend = pl.filter(function (p) { return p.i - p.o > 0; }).sort(function (x, y) { return (y.i - y.o) - (x.i - x.o); });
-    h += '<div class="card"><h3 class="dhd">아직 못 갚은 마음 <span class="muted">(받은 게 더 많은 분 ' + pend.length + '명 · 합계 ' + won(pend.reduce(function (t, p) { return t + p.i - p.o; }, 0)) + ')</span></h3>'
+    h += '<div class="card"><h3 class="dhd">아직 못 갚은 경조사비 <span class="muted">(받은 게 더 많은 분 ' + pend.length + '명 · 합계 ' + won(pend.reduce(function (t, p) { return t + p.i - p.o; }, 0)) + ')</span></h3>'
       + (pend.length ? pend.slice(0, 5).map(function (p) { return '<div class="tp"><b>' + esc(p.name) + '</b><span class="num">' + won(p.i - p.o) + '</span></div>'; }).join('') + (pend.length > 5 ? '<p class="sub">외 ' + (pend.length - 5) + '명 — 「사람」 탭에서 전체를 볼 수 있어요.</p>' : '') : '<p class="sub">모두 서로 균형이에요.</p>') + '</div>';
     return h;
   }
@@ -431,15 +431,15 @@
   /* ---------- 준비 (경조사비 참고) ---------- */
   function viewPrep() {
     var P = S.prep, a = D.advise(S.rows, P), p = people();
-    var h = '<div class="card"><h2>마음 기록하기</h2><p class="sub">경조사가 있을 때마다 바로 남기세요. 이름·금액만 적으면 됩니다.</p><div class="row" style="gap:8px"><button class="btn pri" data-act="recout" style="flex:1">보낸 마음 기록</button><button class="btn" data-act="recin" style="flex:1">받은 마음 기록</button></div></div>'
-      + '<div class="card"><h2>경조사비 참고</h2><p class="sub">갈 곳의 종류와 관계를 고르면, 내 기록과 받은 마음을 바탕으로 금액을 참고해 드려요.</p>'
+    var h = '<div class="card"><h2>경조사비 기록하기</h2><p class="sub">경조사가 있을 때마다 바로 남기세요. 이름·금액만 적으면 됩니다.</p><div class="row" style="gap:8px"><button class="btn pri" data-act="recout" style="flex:1">보낸 경조사비 기록</button><button class="btn" data-act="recin" style="flex:1">받은 경조사비 기록</button></div></div>'
+      + '<div class="card"><h2>경조사비 참고</h2><p class="sub">갈 곳의 종류와 관계를 고르면, 내 기록과 받은 경조사비을 바탕으로 금액을 참고해 드려요.</p>'
       + '<div class="fld"><label>구분</label><select class="sel" id="pr-kind">' + opts(D.KINDS, P.kind) + '</select></div>'
       + '<div class="fld"><label>관계</label><select class="sel" id="pr-rel">' + opts(D.RELS, P.relation) + '</select></div>'
       + '<div class="fld"><label>이름 (기록에 있는 분이면 더 정확해요)</label><input class="in" id="pr-person" list="pr-people" maxlength="30" value="' + esc(P.person) + '" placeholder="예: 김민준" autocomplete="off"><datalist id="pr-people">' + p.slice(0, 200).map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist></div></div>';
     h += '<div class="card res"><div class="l">참고 금액</div><div class="big num">' + won(a.suggest) + '</div><p class="sub">' + esc(a.basis) + '</p>'
       + '<div class="ins2">'
       + (a.back ? '<div><span>이분이 보내 주신 마음</span><b class="num">' + won(a.back.amount) + '</b><em>' + esc(KO.kindOf(a.back)) + ' · ' + a.back.date + '</em></div>' : '')
-      + (a.last ? '<div><span>내가 마지막으로 보낸 마음</span><b class="num">' + won(a.last.amount) + '</b><em>' + esc(KO.kindOf(a.last)) + ' · ' + a.last.date + '</em></div>' : '')
+      + (a.last ? '<div><span>내가 마지막으로 보낸 경조사비</span><b class="num">' + won(a.last.amount) + '</b><em>' + esc(KO.kindOf(a.last)) + ' · ' + a.last.date + '</em></div>' : '')
       + (a.mine ? '<div><span>내 기록 (같은 구분·관계 ' + a.mine.n + '건)</span><b class="num">' + won(a.mine.med) + '</b><em>중간값 · ' + won(a.mine.min) + ' ~ ' + won(a.mine.max) + '</em></div>' : '')
       + '<div><span>일반적으로 많이 쓰이는 범위</span><b class="num">' + won(a.guide.lo) + (a.guide.hi !== a.guide.lo ? ' ~ ' + won(a.guide.hi) : '') + '</b><em>참고용 · 공식 기준 아님</em></div></div>'
       + '<p class="sub" style="margin-top:10px">식사 여부·거리·친밀도·지역과 나이에 따라 달라질 수 있어요. 최종 금액은 마음 가는 대로 정하세요.</p>'

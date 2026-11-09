@@ -7,6 +7,27 @@
 //  · 환경변수가 없으면 오류를 내지 않고 조용히 건너뜁니다(스킵).
 const nodemailer = require("nodemailer");
 
+// ── 알림 메일 양식: 서비스·종류에 맞는 제목과 본문 ──
+const SVC_LABEL = { livfolio: "Asset", moapet: "Pet", resume: "CV", business: "Business", workout: "Workout", cnc: "C/C", os: "내 계정" };
+const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function notifMail(n, svc) {
+  const label = SVC_LABEL[svc] || "DATASMITH";
+  const title = String(n.title || "새 알림").trim();
+  const link = n.url ? (/^https?:\/\//.test(n.url) ? n.url : "https://datasmith.co.kr" + (String(n.url).startsWith("/") ? "" : "/") + n.url) : "https://datasmith.co.kr/";
+  const subject = "[DATASMITH " + label + "] " + title;
+  const text = "[DATASMITH " + label + "] " + title + "\n\n" + (n.body ? n.body + "\n\n" : "") + "바로 가기: " + link + "\n\n알림 종류는 내 계정 ▸ 알림 설정에서 바꿀 수 있어요.";
+  const html = '<div style="font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,\'Malgun Gothic\',sans-serif;max-width:560px;margin:0 auto;padding:28px 16px;background:#F7F8FA;">' +
+    '<div style="background:#fff;border:1px solid #E5E9F1;border-radius:12px;padding:26px;">' +
+    '<p style="margin:0 0 6px;font-size:11px;letter-spacing:.2em;color:#8A94A6;">DATASMITH ' + esc(label.toUpperCase()) + '</p>' +
+    '<h2 style="margin:0 0 14px;font-size:18px;line-height:1.4;color:#0F172A;">' + esc(title) + '</h2>' +
+    (n.body ? '<div style="font-size:14px;line-height:1.7;color:#475569;white-space:pre-wrap;">' + esc(n.body) + '</div>' : '') +
+    '<p style="margin:22px 0 0;"><a href="' + esc(link) + '" style="display:inline-block;padding:11px 20px;border-radius:10px;background:#0F172A;color:#fff;font-size:14px;font-weight:600;text-decoration:none;">바로 확인하기</a></p>' +
+    '<hr style="border:none;border-top:1px solid #E5E9F1;margin:24px 0 12px;" />' +
+    '<p style="margin:0;font-size:11px;line-height:1.6;color:#8A94A6;">받고 싶은 알림만 골라 받으려면 내 계정 ▸ 알림 설정에서 서비스·종류별로 켜고 끌 수 있어요.</p>' +
+    '</div></div>';
+  return { subject, text, html };
+}
+
 exports.config = { schedule: "*/15 * * * *" };
 
 exports.handler = async function () {
@@ -39,7 +60,8 @@ exports.handler = async function () {
           const mail = u && u.data && u.data.user && u.data.user.email;
           if (mail) {
             const t = nodemailer.createTransport({ host: process.env.SMTP_HOST || "smtppro.zoho.com", port: Number(process.env.SMTP_PORT || 465), secure: true, auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } });
-            await t.sendMail({ from: (process.env.MAIL_FROM_NAME || "DATASMITH") + " <" + process.env.SMTP_USER + ">", to: mail, subject: n.title || "DATASMITH 알림", text: (n.body ? n.body + "\n\n" : "") + (n.url ? "바로 가기: " + n.url : "") });
+            const m = notifMail(n, svc);
+            await t.sendMail({ from: (process.env.MAIL_FROM_NAME || "DATASMITH") + " <" + process.env.SMTP_USER + ">", to: mail, subject: m.subject, text: m.text, html: m.html });
             patch.emailed_at = new Date().toISOString(); summary.email++;
           }
         }

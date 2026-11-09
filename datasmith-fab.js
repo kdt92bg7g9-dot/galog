@@ -25,7 +25,7 @@
       ok: function (k) { try { return !window.__BIZ_OK || window.__BIZ_OK(k); } catch (e) { return true; } },
       go: function (v) { act('tab', { v: v }); window.scrollTo(0, 0); } },
     cnc: { label: '기록 추가', ready: function () { return !!q('.tabs') && !q('.skel') && !!q('#app .tabs button[data-act="tab"]'); },
-      items: [['보낸 마음', 'recout'], ['받은 마음', 'recin'], ['주소록에 사람', 'abadd'], ['파일로 한꺼번에', 'imp']],
+      items: [['보낸 경조사비', 'recout'], ['받은 경조사비', 'recin'], ['주소록에 사람', 'abadd'], ['파일로 한꺼번에', 'imp']],
       go: function (v) { if (v === 'imp') act('tab', { v: 'imp' }); else if (v === 'abadd') { act('tab', { v: 'ab' }); setTimeout(function () { act('abadd'); }, 200); } else act(v); } }
   }[SVC];
 

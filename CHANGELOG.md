@@ -1,3 +1,8 @@
+## v3.02.1 — 문구 자연스럽게 정리 · 메일 양식 분리 (2026-11-10)
+
+- [SQL 없음] 서비스 소개 문구: 「경력·사업」→「이력서·비즈니스 등」으로 통일(소개 페이지·로그인·서비스 목록). C/C 용어를 일상 표현으로: 보낸/받은 마음→보낸/받은 경조사비, 보답→답례, 못 갚은 마음→못 갚은 경조사비(CSV 가져오기는 예전 표기도 그대로 인식)
+- [Edge Function 재배포 필요] 메일: 종류(kind)별 양식이 섞이지 않도록 send-mail 이 알 수 없는 종류는 거절(400)하고, 알림 메일(notify-channels)은 「[DATASMITH 서비스명] 제목」 + 안내 본문 + 「바로 확인하기」 버튼 양식으로 발송. 반영하려면 Supabase send-mail 함수를 다시 배포해야 함
+
 ## v3.02.0 — 내부 저장 이름 변경 준비(스테이징 시험용) (2026-11-10)
 
 - [SQL 있음·스테이징 먼저] sql/1048-rename-schemas.sql (+ rollback): livfolio→datasmith_asset, moapet→datasmith_pet, resume_archive→datasmith_cv. 데이터·서비스 구분값·백업 키는 그대로. 빌드 스위치 scripts/schema-names.staging=new / production=old (운영은 변경 없음). 자세한 순서: docs/SCHEMA-RENAME.md
