@@ -1,11 +1,11 @@
 /* Pet · 성분 알러지 분석 엔진 (순수 로직) */
 /* ---------------- ingredient analyzer ---------------- */
 const FORM_RULES = [
-  { re: /가수분해|hydrolyz/i, f: 0.55, note: '가수분해 처리 — 저분자화로 위험도는 낮아지나 0이 아닙니다' },
-  { re: /(유|오일|oil)$/i, f: 0.72, note: '정제 유지 형태 — 단백질 잔류량이 적어 위험도 완화' },
-  { re: /향|flavor/i, f: 0.5, note: '착향료 형태 — 원료 유래 단백질이 소량 잔류' },
-  { re: /분말|건조|파우더|powder/i, f: 0.95, note: '건조 분말 — 단백질 농축' },
-  { re: /부산물|by-?product/i, f: 1.05, note: '부산물 — 원료 부위 불명확' }
+  { re: /가수분해|hydrolyz/i, f: 0.55, note: '가수분해 처리 — 위험도는 낮아지지만 0은 아니에요' },
+  { re: /(유|오일|oil)$/i, f: 0.72, note: '정제된 기름 — 단백질이 거의 남지 않아 위험도가 낮아져요' },
+  { re: /향|flavor/i, f: 0.5, note: '향료 — 원료 단백질이 조금 남아 있을 수 있어요' },
+  { re: /분말|건조|파우더|powder/i, f: 0.95, note: '건조 분말 — 단백질이 진해요' },
+  { re: /부산물|by-?product/i, f: 1.05, note: '부산물 — 어떤 부위인지 알기 어려워요' }
 ];
 
 function norm(s) {
@@ -113,9 +113,9 @@ function analyzeIngredients(text) {
 }
 
 function levelOf(pct) {
-  if (pct >= 70) return { key: 'avoid', label: '회피 권장', short: '회피', color: 'var(--signal)', bg: 'var(--signal-soft)', desc: '등록된 알러지 성분이 확인되었습니다. 급여하지 마세요.' };
-  if (pct >= 40) return { key: 'warn', label: '주의 필요', short: '주의', color: '#C2600F', bg: 'var(--amber-soft)', desc: '알러지 유발 가능성이 있습니다. 소량 테스트도 피하는 편이 안전합니다.' };
-  if (pct >= 15) return { key: 'watch', label: '관찰 필요', short: '관찰', color: '#8A6A1E', bg: 'var(--amber-soft)', desc: '직접 성분은 아니지만 교차 반응 가능성이 있습니다. 급여 후 48시간 관찰해 주세요.' };
-  return { key: 'low', label: '낮음', short: '낮음', color: 'var(--ok)', bg: 'var(--ok-soft)', desc: '등록된 알러지와 일치하는 성분을 찾지 못했습니다.' };
+  if (pct >= 70) return { key: 'avoid', label: '회피 권장', short: '회피', color: 'var(--signal)', bg: 'var(--signal-soft)', desc: '등록한 알러지 성분이 들어 있어요. 먹이지 마세요.' };
+  if (pct >= 40) return { key: 'warn', label: '주의 필요', short: '주의', color: '#C2600F', bg: 'var(--amber-soft)', desc: '알러지를 일으킬 수 있어요. 조금씩 먹여 보는 것도 피하는 게 좋아요.' };
+  if (pct >= 15) return { key: 'watch', label: '관찰 필요', short: '관찰', color: '#8A6A1E', bg: 'var(--amber-soft)', desc: '같은 성분은 아니지만 비슷한 반응이 나올 수 있어요. 먹인 뒤 48시간 지켜봐 주세요.' };
+  return { key: 'low', label: '낮음', short: '낮음', color: 'var(--ok)', bg: 'var(--ok-soft)', desc: '등록한 알러지와 겹치는 성분이 없어요.' };
 }
 

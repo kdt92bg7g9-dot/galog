@@ -27,7 +27,7 @@
     if (d / dt > 12) { live(); return; }                   // 비정상 도약(시속 43km 초과)
     T.km += d / 1000; T.pts.push(pt); persist(); live();
   }
-  function onErr(e) { T.err = e && e.code; if (e && e.code === 1) { stopWatch(); toast('위치 사용이 거부되어 시간 기준으로 기록합니다'); } live(); }
+  function onErr(e) { T.err = e && e.code; if (e && e.code === 1) { stopWatch(); toast('위치 사용이 거부돼서 시간 기준으로 기록해요'); } live(); }
   function stopWatch() { if (T.id != null) { try { navigator.geolocation.clearWatch(T.id); } catch (e) {} T.id = null; } T.on = false; releaseWake(); }
   function wake() { try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (l) { T.wake = l; }).catch(function () {}); } catch (e) {} }
   function releaseWake() { try { if (T.wake) T.wake.release(); } catch (e) {} T.wake = null; }
@@ -53,9 +53,9 @@
     var p = pref();
     if (p === 'on') { go(true); return; }
     if (p === 'off') { go(false); return; }
-    openModal('<div class="m-head"><div><h3>산책 위치 기록</h3><div class="s">걸은 거리와 경로를 위치(GPS)로 정확히 기록할 수 있습니다</div></div><button class="icon-btn x" data-act="close-modal">✕</button></div>' +
-      '<div class="m-body"><div class="alert" style="margin:0 0 12px"><span class="ai">i</span><div>위치는 <b>산책 중에만</b> 읽고, 경로는 <b>이 기기에만 저장</b>됩니다. 서버나 지도 서비스로 전송하지 않으며, 계정에는 거리·시간만 남습니다. 다음에 브라우저의 위치 허용 창이 한 번 더 나올 수 있습니다.</div></div>' +
-      '<div class="tiny muted" style="line-height:1.7">· 화면이 꺼지거나 다른 앱으로 이동하면 기록이 끊길 수 있어, 산책 중에는 화면을 켜 두도록 요청합니다(지원 기기).<br>· 건물 안·터널 등 신호가 약한 곳은 거리가 부정확할 수 있습니다.<br>· 보행 중 휴대폰 사용에 주의해 주세요.</div>' +
+    openModal('<div class="m-head"><div><h3>산책 위치 기록</h3><div class="s">걸은 거리와 경로를 위치(GPS)로 정확하게 기록할 수 있어요</div></div><button class="icon-btn x" data-act="close-modal">✕</button></div>' +
+      '<div class="m-body"><div class="alert" style="margin:0 0 12px"><span class="ai">i</span><div>위치는 <b>산책 중에만</b> 읽고, 경로는 <b>이 기기에만 저장</b>돼요. 서버나 지도 서비스로 보내지 않고, 계정에는 거리·시간만 남아요. 다음에 브라우저의 위치 허용 창이 한 번 더 나올 수 있어요.</div></div>' +
+      '<div class="tiny muted" style="line-height:1.7">· 화면이 꺼지거나 다른 앱으로 이동하면 기록이 끊길 수 있어, 산책 중에는 화면을 켜 두도록 요청해요 (지원 기기).<br>· 건물 안·터널 등 신호가 약한 곳은 거리가 정확하지 않을 수 있어요.<br>· 걸으면서 휴대폰 보는 건 조심해 주세요.</div>' +
       '<label class="tiny" style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="wgRemember"> 이번 선택을 다음에도 사용 (나중에 언제든 해제할 수 있어요)</label></div>' +
       '<div class="m-foot"><button class="btn btn-line" data-wg="no">위치 없이 시작</button><button class="btn btn-primary" data-wg="yes">허용하고 시작</button></div>');
     T.go = go;
@@ -68,7 +68,7 @@
       if (rem && rem.checked) lsSet(PREF, a === 'yes' ? 'on' : 'off');
       closeModal(); var go = T.go; T.go = null; if (go) go(a === 'yes');
     } else if (a === 'route') { showRoute(el.dataset.id); }
-    else if (a === 'reset') { lsDel(PREF); toast('위치 허용 설정을 해제했습니다. 다음 산책부터 다시 묻습니다'); var b2 = document.getElementById('wgResetBtn'); if (b2) b2.remove(); }
+    else if (a === 'reset') { lsDel(PREF); toast('위치 허용 설정을 해제했어요. 다음 산책부터 다시 물어볼게요'); var b2 = document.getElementById('wgResetBtn'); if (b2) b2.remove(); }
   });
 
   function start() { T.pts = []; T.km = 0; T.last = null; T.err = null; persist(); watch(); }
@@ -123,7 +123,7 @@
   function showRoute(id) {
     var pts = null; try { pts = JSON.parse(lsGet(RK + id) || 'null'); } catch (e) {}
     var w = (S.walks || []).filter(function (x) { return x.id === id; })[0] || {};
-    if (!pts || pts.length < 2) { toast('이 기기에 저장된 경로가 없습니다'); return; }
+    if (!pts || pts.length < 2) { toast('이 기기에 저장된 경로가 없어요'); return; }
     var la = pts.map(function (p) { return p[0]; }), lo = pts.map(function (p) { return p[1]; });
     var minLa = Math.min.apply(null, la), maxLa = Math.max.apply(null, la), minLo = Math.min.apply(null, lo), maxLo = Math.max.apply(null, lo);
     var k = Math.cos(((minLa + maxLa) / 2) * Math.PI / 180), W = 320, H = 260, pad = 22;
@@ -132,10 +132,10 @@
     var xy = pts.map(function (p) { return [(ox + (p[1] - minLo) * k * sc).toFixed(1), (H - oy - (p[0] - minLa) * sc).toFixed(1)]; });
     var path = xy.map(function (p) { return p.join(','); }).join(' ');
     var a = xy[0], b = xy[xy.length - 1];
-    openModal('<div class="m-head"><div><h3>산책 경로</h3><div class="s">' + (w.distanceKm || 0) + 'km · ' + (w.durationMin || 0) + '분 · 이 기기에만 저장된 경로입니다</div></div><button class="icon-btn x" data-act="close-modal">✕</button></div>' +
+    openModal('<div class="m-head"><div><h3>산책 경로</h3><div class="s">' + (w.distanceKm || 0) + 'km · ' + (w.durationMin || 0) + '분 · 이 기기에만 저장된 경로예요</div></div><button class="icon-btn x" data-act="close-modal">✕</button></div>' +
       '<div class="m-body"><svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;border-radius:12px;background:var(--bg-2,#eef1ee)"><polyline points="' + path + '" fill="none" stroke="var(--accent,#2f6f4f)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>' +
       '<circle cx="' + a[0] + '" cy="' + a[1] + '" r="6" fill="#fff" stroke="var(--accent,#2f6f4f)" stroke-width="3"/><circle cx="' + b[0] + '" cy="' + b[1] + '" r="6" fill="var(--accent,#2f6f4f)" stroke="#fff" stroke-width="2"/></svg>' +
-      '<div class="tiny muted" style="margin-top:8px">○ 출발 · ● 도착. 지도 없이 이동선만 그립니다. 기기를 바꾸거나 브라우저 데이터를 지우면 경로는 사라지고 거리·시간은 남습니다.</div></div>' +
+      '<div class="tiny muted" style="margin-top:8px">○ 출발 · ● 도착. 지도 없이 이동선만 그려요. 기기를 바꾸거나 브라우저 데이터를 지우면 경로는 사라지고 거리·시간은 남아요.</div></div>' +
       '<div class="m-foot"><button class="btn btn-line" data-act="close-modal">닫기</button></div>');
   }
 

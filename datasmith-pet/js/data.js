@@ -47,7 +47,7 @@ const SPECIES = {
       { k: 'stool', label: '배변 상태 확인', hint: '오늘' },
       { k: 'skin', label: '피부·귀 상태 확인', hint: '가려움 체크' }
     ],
-    careNote: '산책은 급여 30분 후가 소화에 좋습니다.'
+    careNote: '산책은 밥 먹고 30분 뒤가 소화에 좋아요.'
   },
   cat: {
     label: '고양이', en: 'CAT',
@@ -59,7 +59,7 @@ const SPECIES = {
       { k: 'play', label: '놀이 10분', hint: '활동량' },
       { k: 'groom', label: '그루밍·털 상태', hint: '헤어볼' }
     ],
-    careNote: '고양이는 물 섭취가 적어 습식 비중을 함께 확인해 주세요.'
+    careNote: '고양이는 물을 잘 안 마셔서 습식을 얼마나 먹는지도 함께 봐 주세요.'
   },
   bird: {
     label: '조류', en: 'BIRD',
@@ -71,7 +71,7 @@ const SPECIES = {
       { k: 'bath', label: '목욕·분무', hint: '주 2회' },
       { k: 'voice', label: '발성·활동량', hint: '컨디션' }
     ],
-    careNote: '아보카도·초콜릿·양파는 조류에게 독성입니다.'
+    careNote: '아보카도·초콜릿·양파는 새에게 독이 될 수 있어요.'
   },
   rabbit: {
     label: '토끼', en: 'RABBIT',
@@ -83,7 +83,7 @@ const SPECIES = {
       { k: 'teeth', label: '치아·이빨 길이', hint: '주 1회' },
       { k: 'water', label: '물그릇 교체', hint: '1일 1회' }
     ],
-    careNote: '건초는 하루 체적의 70% 이상이 이상적입니다.'
+    careNote: '건초가 하루 먹이의 70% 이상이면 좋아요.'
   },
   hamster: {
     label: '햄스터', en: 'HAMSTER',
@@ -95,7 +95,7 @@ const SPECIES = {
       { k: 'bedding', label: '베딩 교체', hint: '주 1회' },
       { k: 'teeth', label: '앞니 길이', hint: '주 1회' }
     ],
-    careNote: '볼주머니에 음식을 오래 보관하면 부패할 수 있습니다.'
+    careNote: '볼주머니에 먹이를 오래 두면 상할 수 있어요.'
   },
   reptile: {
     label: '파충류', en: 'REPTILE',
@@ -104,10 +104,10 @@ const SPECIES = {
     care: [
       { k: 'temp', label: '온도·습도 기록', hint: '아침/저녁' },
       { k: 'shed', label: '탈피 상태', hint: '주 1회' },
-      { k: 'feed', label: '급여 후 소화 확인', hint: '48시간' },
+      { k: 'feed', label: '먹이 준 뒤 소화 확인', hint: '48시간' },
       { k: 'clean', label: '사육장 청소', hint: '주 1회' }
     ],
-    careNote: '종마다 적정 온도가 달라 반드시 종별 기준을 확인해 주세요.'
+    careNote: '종마다 알맞은 온도가 달라요. 꼭 우리 아이 종의 기준을 확인해 주세요.'
   },
   fish: {
     label: '물고기', en: 'FISH',
@@ -116,10 +116,10 @@ const SPECIES = {
     care: [
       { k: 'water', label: '수온 확인', hint: '1일 2회' },
       { k: 'change', label: '부분 환수', hint: '주 1회' },
-      { k: 'feed', label: '잔여 사료 제거', hint: '급여 후' },
+      { k: 'feed', label: '남은 사료 치우기', hint: '먹이 준 뒤' },
       { k: 'check', label: '유영·지느러미 상태', hint: '컨디션' }
     ],
-    careNote: '과잉 급여는 수질 악화의 가장 큰 원인입니다.'
+    careNote: '먹이를 너무 많이 주면 물이 가장 빨리 나빠져요.'
   },
   other: {
     label: '직접 입력', en: 'OTHER',
@@ -220,7 +220,7 @@ function seed() {
       id: 'p1', author: '몽치보호자', petName: '몽치', species: 'dog', mine: true,
       ts: new Date(Date.now() - 3 * 3600e3).toISOString(),
       title: '닭고기·밀 알러지인데 간식 비중이 38%예요. 이대로 가도 될까요?',
-      body: '하이포알러제닉 사료로 바꾼 지 2주 됐는데, 산책 후 간식을 자꾸 달라고 해서 육포를 자주 줬어요. 그런데 이틀 전부터 발바닥을 핥고 귀 뒤에 발진이 생겼습니다. 기록을 보면 간식이 하루 4번까지 올라갔어요.',
+      body: '하이포알러제닉 사료로 바꾼 지 2주 됐는데, 산책 후 간식을 자꾸 달라고 해서 육포를 자주 줬어요. 그런데 이틀 전부터 발바닥을 핥고 귀 뒤에 발진이 생겼어요. 기록을 보면 간식이 하루 4번까지 올라갔어요.',
       snapshot: { mealsPerDay: 3, portionG: 45, treatPct: 38, proteinCount: 4, exposureWeek: 3, observeDays: 14 },
       likes: 12,
       answers: [
@@ -240,7 +240,7 @@ function seed() {
       id: 'p2', author: '치즈누나', petName: '치즈', species: 'cat', mine: false,
       ts: new Date(Date.now() - 9 * 3600e3).toISOString(),
       title: '해산물 알러지 고양이, 습식만 바꿔도 될까요?',
-      body: '치즈가 참치 습식을 먹고 3일 연속 토했어요. 지금은 닭고기 건식만 주고 있는데 물을 거의 안 마셔서 습식을 다시 넣고 싶습니다. 대체 단백질 추천 부탁드려요.',
+      body: '치즈가 참치 습식을 먹고 3일 연속 토했어요. 지금은 닭고기 건식만 주고 있는데 물을 거의 안 마셔서 습식을 다시 넣고 싶어요. 대체할 단백질 추천해 주세요.',
       snapshot: { mealsPerDay: 2, portionG: 35, treatPct: 22, proteinCount: 3, exposureWeek: 2, observeDays: 10 },
       likes: 8,
       answers: [
@@ -254,8 +254,8 @@ function seed() {
     {
       id: 'p3', author: '토끼와 나', petName: '모카', species: 'rabbit', mine: false,
       ts: new Date(Date.now() - 26 * 3600e3).toISOString(),
-      title: '건초를 거의 안 먹어요. 알러지인지 그냥 입맛인지 모르겠습니다',
-      body: '티모시 건초로 바꾼 뒤부터 먹는 양이 절반으로 줄었어요. 알팔파는 잘 먹습니다. 배변 구슬은 작아졌고 숫자는 비슷해요.',
+      title: '건초를 거의 안 먹어요. 알러지인지 그냥 입맛인지 모르겠어요',
+      body: '티모시 건초로 바꾼 뒤부터 먹는 양이 절반으로 줄었어요. 알팔파는 잘 먹어요. 배변 구슬은 작아졌고 숫자는 비슷해요.',
       snapshot: { mealsPerDay: 2, portionG: 20, treatPct: 30, proteinCount: 2, exposureWeek: 1, observeDays: 7 },
       likes: 5, answers: []
     },
@@ -263,7 +263,7 @@ function seed() {
       id: 'p4', author: '앵무새 삼촌', petName: '코코', species: 'bird', mine: false,
       ts: new Date(Date.now() - 40 * 3600e3).toISOString(),
       title: '씨앗 사료만 주는데 깃털이 빠져요',
-      body: '코뉴어 3살입니다. 씨앗 위주로 주고 있었는데 가슴 깃털이 비어요. 펠릿으로 바꾸는 방법과 알러지 체크 포인트 알려주세요.',
+      body: '코뉴어 3살이에요. 씨앗 위주로 주고 있었는데 가슴 깃털이 비어요. 펠릿으로 바꾸는 방법과 알러지 체크 포인트 알려주세요.',
       snapshot: { mealsPerDay: 2, portionG: 15, treatPct: 40, proteinCount: 3, exposureWeek: 2, observeDays: 21 },
       likes: 15, answers: []
     }
@@ -289,24 +289,24 @@ function seed() {
    효소 등으로 단백질을 잘게 쪼갠 원료(보통 약 1만 달톤 이하). 알러지를 일으키는 부분(단백질 조각)이 작아져
    반응 가능성은 낮아지지만, 분해 정도가 제품마다 달라 0이 되지는 않습니다. */
 const HYDRO_NOTES = {
-  chicken: '닭 단백질 기반입니다. 닭고기뿐 아니라 닭간·닭지방 유래 단백질도 같은 닭 알러지 범주입니다.',
-  beef: '소 단백질 기반입니다. 소고기 알러지가 있으면 유제품(우유 단백)과의 교차 반응도 함께 살펴보세요.',
-  lamb: '양 단백질 기반입니다. 소·양 사이에 일부 교차 반응이 알려져 있습니다.',
-  duck: '오리 단백질 기반입니다. 닭·칠면조 등 가금류와 일부 교차 반응 가능성이 있습니다.',
-  turkey: '칠면조 단백질 기반입니다. 닭 알러지가 있다면 가금류 교차 반응 가능성이 큰 편입니다.',
-  fish: '어류 단백질 기반입니다. 연어·참치 등 어종이 달라도 어류 알러지는 서로 겹치는 경우가 많습니다.',
-  egg: '계란(난백·난황) 단백질 기반입니다. 닭 알러지와 일부 교차 반응이 알려져 있습니다.',
-  dairy: '우유 단백질(유청·카제인) 기반입니다. 분해가 덜 된 조각이 남아 있으면 우유 알러지에서 반응할 수 있습니다.',
-  shellfish: '갑각류 단백질 기반입니다. 갑각류는 분해 후에도 반응이 남는 경우가 보고되어 더 조심해 주세요.',
-  wheat: '밀(글루텐) 단백질 기반입니다. 밀 알러지가 있으면 분해 정도를 제조사에 확인하는 것이 안전합니다.',
-  corn: '옥수수 단백질 기반입니다.',
-  soybean: '대두 단백질 기반입니다. 저알러지 사료에 자주 쓰이는 원료이지만 대두 알러지가 있으면 피하세요.',
-  rice: '쌀 단백질 기반입니다.',
-  potato: '감자 단백질 기반입니다.',
-  peanut: '땅콩·견과 단백질 기반입니다. 알러지가 있다면 분해 원료도 피하는 편이 안전합니다.'
+  chicken: '닭 단백질이에요. 닭고기뿐 아니라 닭간·닭지방에서 나온 단백질도 같은 닭 알러지로 봐요.',
+  beef: '소 단백질이에요. 소고기 알러지가 있으면 유제품(우유 단백)에도 비슷하게 반응하는지 함께 살펴보세요.',
+  lamb: '양 단백질이에요. 소·양 사이에 비슷하게 반응하는 경우가 있어요.',
+  duck: '오리 단백질이에요. 닭·칠면조 같은 가금류와 비슷하게 반응할 수 있어요.',
+  turkey: '칠면조 단백질이에요. 닭 알러지가 있다면 비슷하게 반응할 가능성이 큰 편이에요.',
+  fish: '생선 단백질이에요. 연어·참치처럼 어종이 달라도 생선 알러지는 겹치는 경우가 많아요.',
+  egg: '계란(흰자·노른자) 단백질이에요. 닭 알러지와 비슷하게 반응하는 경우가 있어요.',
+  dairy: '우유 단백질(유청·카제인)이에요. 덜 분해된 조각이 남아 있으면 우유 알러지에 반응할 수 있어요.',
+  shellfish: '갑각류 단백질이에요. 분해한 뒤에도 반응이 남는 경우가 있어 더 조심해 주세요.',
+  wheat: '밀(글루텐) 단백질이에요. 밀 알러지가 있으면 얼마나 분해했는지 제조사에 확인해 보세요.',
+  corn: '옥수수 단백질이에요.',
+  soybean: '대두 단백질이에요. 저알러지 사료에 자주 쓰이지만 대두 알러지가 있으면 피하세요.',
+  rice: '쌀 단백질이에요.',
+  potato: '감자 단백질이에요.',
+  peanut: '땅콩·견과 단백질이에요. 알러지가 있다면 분해한 원료도 피하는 게 좋아요.'
 };
 function hydroLevel(kind, directRegistered) {
   /* 가수분해로 위험도가 내려간 뒤의 대략적인 안내 단계 */
-  if (kind === 'cross') return { k: 'low', label: '낮음~관찰', color: 'var(--ok)', text: '교차 반응 가능성이 있는 성분이 가수분해되어 있어 위험은 더 낮습니다. 처음에는 소량으로 시작하고 48시간 관찰해 주세요.' };
-  return { k: 'mid', label: '주의 (소량 시험 · 관찰)', color: '#C2600F', text: '등록된 알러지 성분이라 완전히 안전하다고 볼 수 없습니다. 먹이기 전 수의사와 상의하고, 소량부터 시작해 48시간 동안 피부·귀·배변을 관찰해 주세요.' };
+  if (kind === 'cross') return { k: 'low', label: '낮음~관찰', color: 'var(--ok)', text: '비슷하게 반응할 수 있는 성분이 가수분해돼 있어 위험이 더 낮아요. 처음엔 조금만 주고 48시간 지켜봐 주세요.' };
+  return { k: 'mid', label: '주의 (소량 시험 · 관찰)', color: '#C2600F', text: '등록한 알러지 성분이라 안전하다고 단정하기 어려워요. 먹이기 전에 수의사와 상의하고, 조금씩 시작해 48시간 동안 피부·귀·배변을 지켜봐 주세요.' };
 }

@@ -50,10 +50,10 @@
           if (days > 30) return;                       // 임박(30일 이내)·지연만
           var key = 'moapet:vax:' + pet.id + ':' + (v.id || v.key) + ':' + next.getFullYear() + '-' + pad(next.getMonth() + 1) + '-' + pad(next.getDate());
           var title = days < 0
-            ? pet.name + '의 ' + (v.name || '예방접종') + ' 접종일이 ' + (-days) + '일 지났습니다'
-            : pet.name + '의 ' + (v.name || '예방접종') + ' 접종일이 ' + days + '일 남았습니다';
+            ? pet.name + '의 ' + (v.name || '예방접종') + ' 접종일이 ' + (-days) + '일 지났어요'
+            : pet.name + '의 ' + (v.name || '예방접종') + ' 접종일이 ' + days + '일 남았어요';
           push({ type: days < 0 ? 'vax_overdue' : 'vax_soon', title: title,
-            body: '예정일 ' + fmt(next) + (v.hospital ? ' · ' + v.hospital : '') + ' — Pet 건강 탭에서 확인하세요.',
+            body: '예정일 ' + fmt(next) + (v.hospital ? ' · ' + v.hospital : '') + ' — Pet 건강 탭에서 확인해 보세요.',
             href: '/datasmith-pet/', dedupe: key, important: days < 0 });
       });
       return true;
