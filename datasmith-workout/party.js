@@ -16,8 +16,8 @@
     if (/TOO_MANY_PARTIES/.test(m)) return '진행 중인 내 파티는 3개까지 만들 수 있어요.';
     if (/TOO_MANY/.test(m)) return '한 파티에는 본인 포함 8명까지 초대할 수 있어요.';
     if (/NO_INVITEE/.test(m)) return '함께할 사람을 한 명 이상 골라 주세요.';
-    if (/NOT_MEMBER/.test(m)) return '이 파티의 참여자가 아니에요.';
-    return '처리하지 못했습니다. 잠시 후 다시 시도해 주세요.';
+    if (/NOT_MEMBER/.test(m)) return '이 파티에 참여한 사람이 아니에요.';
+    return '처리하지 못했어요. 잠시 뒤에 다시 해 주세요.';
   }
   function sec2(s) { return C.clock(s); }
   function ago(iso) { if (!iso) return null; var d = (Date.now() - new Date(iso).getTime()) / 1000; return isFinite(d) ? d : null; }
@@ -50,7 +50,7 @@
 
   /* ---------- 대시보드 카드 ---------- */
   function dashCard() {
-    if (P.miss) return '<div class="card"><h2>함께 운동</h2><p class="sub">함께 운동 저장소를 준비하는 중입니다. 준비가 끝나면 바로 이용할 수 있어요.</p></div>';
+    if (P.miss) return '<div class="card"><h2>함께 운동</h2><p class="sub">함께 운동 저장소를 준비하고 있어요. 준비되면 바로 쓸 수 있어요.</p></div>';
     var inv = P.list.filter(function (p) { return p.status === 'invited'; }).length, live = joined().length;
     return '<div class="card"><h2>함께 운동' + (inv ? ' <span class="badge live">초대 ' + inv + '</span>' : '') + '</h2><p class="sub">내 계정에서 연결한 사람과 지금 하는 운동을 거의 실시간으로 보며 같이 운동해요.' + (live ? ' 참여 중인 파티 ' + live + '개' : '') + '</p>'
       + '<button class="btn pri" data-act="partyOpenList" style="width:100%">함께 운동 열기</button></div>';
@@ -87,7 +87,7 @@
   }
   function viewList() {
     var h = '<div class="crumb2"><button class="btn sm" data-act="tab" data-v="dash">‹ 대시보드</button><b>함께 운동</b></div>';
-    if (P.miss) return h + '<div class="card"><h2>함께 운동 저장소를 준비하는 중입니다</h2><p class="sub">준비가 끝나면 바로 이용할 수 있어요. 문의: ' + 'datasmith' + '</p></div>';
+    if (P.miss) return h + '<div class="card"><h2>함께 운동 저장소를 준비하고 있어요</h2><p class="sub">준비되면 바로 쓸 수 있어요. 문의: ' + 'datasmith' + '</p></div>';
     var inv = P.list.filter(function (p) { return p.status === 'invited'; }), mine = P.list.filter(function (p) { return p.status === 'joined'; });
     if (inv.length) h += '<div class="card"><h2>초대받았어요</h2><div class="list">' + inv.map(function (p) {
       return '<div class="li"><div><b>' + esc(p.title) + '</b><div class="sub">' + esc(p.host_name) + '님의 초대</div></div><div class="row" style="margin:0"><button class="btn sm" data-act="partyNo" data-v="' + esc(p.id) + '">거절</button><button class="btn sm pri" data-act="partyYes" data-v="' + esc(p.id) + '">참여</button></div></div>';
@@ -107,7 +107,7 @@
   ACT.partyBack = function () { P.open = null; P.detail = null; C.render(); load().then(function () { if (S.tab === 'party' && !P.open) C.render(); }); };
   ACT.partyNew = function () {
     rpc('ds_link_list').then(function (r) {
-      if (r.error) return toast('연결 정보를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.', true);
+      if (r.error) return toast('연결 정보를 불러오지 못했어요. 잠시 뒤에 다시 해 주세요.', true);
       var all = (r.data || []).filter(function (x) { return x.status === 'accepted'; });
       var ok = all.filter(function (x) { return x.my && x.my.workout && x.their && x.their.workout; });
       var pend = all.length - ok.length, picked = [];
@@ -140,7 +140,7 @@
   };
   ACT.partyEnd = function (b) {
     var id = b.getAttribute('data-v');
-    C.confirmDlg('파티를 끝낼까요?', '모든 참여자에게 파티가 종료됩니다. 운동 기록은 그대로 남아요.', '파티 종료', true).then(function (ok) { if (!ok) return; rpc('wk_party_end', { p_party: id }).then(function (q) { if (q.error) return toast(human(q.error), true); P.open = null; P.detail = null; load().then(function () { C.render(); }); }); });
+    C.confirmDlg('파티를 끝낼까요?', '모든 참여자에게 파티가 끝나요. 운동 기록은 그대로 남아요.', '파티 종료', true).then(function (ok) { if (!ok) return; rpc('wk_party_end', { p_party: id }).then(function (q) { if (q.error) return toast(human(q.error), true); P.open = null; P.detail = null; load().then(function () { C.render(); }); }); });
   };
   ACT.partyCheer = function (b) {
     var to = b.getAttribute('data-v'); if (!P.open) return; b.disabled = true;

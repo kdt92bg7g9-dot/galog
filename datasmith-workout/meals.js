@@ -83,7 +83,7 @@
 
   /* ---------- 대시보드 카드 ---------- */
   function dashCard() {
-    if (!S.ext.meal) return '<div class="card"><h2>식단 기록</h2><p class="sub">식단 기록 저장소를 준비하는 중입니다. 준비가 끝나면 바로 이용할 수 있어요.</p></div>';
+    if (!S.ext.meal) return '<div class="card"><h2>식단 기록</h2><p class="sub">식단 기록 저장소를 준비하고 있어요. 준비되면 바로 쓸 수 있어요.</p></div>';
     var d = today(), t = sum(dayMeals(d)), tg = targets(d);
     return '<div class="card"><h2>오늘 식단</h2><div class="dring">' + ring(t.kcal, tg.kcal, tg.kcal ? '/ ' + fmt(tg.kcal) + 'kcal' : 'kcal') + '<div class="dside"><div class="mns2"><div><small>단백질</small><b class="num">' + fmt(t.p) + 'g</b></div><div><small>탄수</small><b class="num">' + fmt(t.c) + 'g</b></div><div><small>지방</small><b class="num">' + fmt(t.f) + 'g</b></div></div><p class="sub">' + (t.n ? t.n + '끼 기록' : '아직 기록이 없어요') + '</p></div></div>'
       + '<div class="row" style="gap:8px;margin-top:12px"><button class="btn pri" data-act="mealAdd">+ 식사 기록</button><button class="btn" data-act="dietOpen">식단 분석 보기</button></div></div>';
@@ -91,13 +91,13 @@
 
   /* ---------- 식단 화면 ---------- */
   function view() {
-    if (!S.ext.meal) return '<div class="crumb2"><button class="btn sm" data-act="tab" data-v="dash">‹ 대시보드</button><b>식단</b></div><div class="card"><h2>식단 기록 저장소를 준비하는 중입니다</h2><p class="sub">준비가 끝나면 바로 이용할 수 있어요.</p></div>';
+    if (!S.ext.meal) return '<div class="crumb2"><button class="btn sm" data-act="tab" data-v="dash">‹ 대시보드</button><b>식단</b></div><div class="card"><h2>식단 기록 저장소를 준비하고 있어요</h2><p class="sub">준비되면 바로 쓸 수 있어요.</p></div>';
     var D = S.diet, day = D.day, tg = targets(day), t = sum(dayMeals(day)), isT = day === today(), gk = goalKey();
     var h = '<div class="crumb2"><button class="btn sm" data-act="tab" data-v="dash">‹ 대시보드</button><b>식단</b></div>';
     /* 날짜 */
     h += '<div class="card"><div class="dnav"><button class="btn sm" data-act="dietDay" data-v="-1" aria-label="전날">‹</button><b>' + C.dlabel(day + 'T12:00:00') + (isT ? ' · 오늘' : '') + '</b><button class="btn sm" data-act="dietDay" data-v="1" aria-label="다음날"' + (isT ? ' disabled' : '') + '>›</button></div>';
     h += '<div class="dring">' + ring(t.kcal, tg.kcal, tg.kcal ? '/ ' + fmt(tg.kcal) + 'kcal' : 'kcal') + '<div class="dside">'
-      + (tg.kcal ? '<p class="sub">하루 필요 에너지(추정) 약 <b>' + fmt(tg.tdee) + 'kcal</b><br>' + GOALS[gk][0] + ' 기준 목표 <b>' + fmt(tg.kcal) + 'kcal</b></p>' : '<p class="sub">설정에서 키·몸무게·성별을 입력하면 내 몸에 맞는 목표를 보여 드려요.</p>') + '</div></div>';
+      + (tg.kcal ? '<p class="sub">하루 필요 에너지(추정) 약 <b>' + fmt(tg.tdee) + 'kcal</b><br>' + GOALS[gk][0] + ' 기준 목표 <b>' + fmt(tg.kcal) + 'kcal</b></p>' : '<p class="sub">설정에서 키·몸무게·성별을 적으면 내 몸에 맞는 목표를 보여 드려요.</p>') + '</div></div>';
     h += '<div class="chips" style="margin:10px 0 4px">' + Object.keys(GOALS).map(function (k) { return '<button type="button" class="' + '" data-act="dietGoal" data-v="' + k + '" aria-pressed="' + (gk === k) + '">' + GOALS[k][0] + '</button>'; }).join('') + '</div>';
     h += macroBar(t);
     if (tg.pLo) h += '<h3 class="sec" style="margin-top:14px">단백질 (몸무게 ' + fmt(tg.b.w, 0) + 'kg 기준)</h3>' + proteinBar(t.p, tg.pLo, tg.pHi);
@@ -111,8 +111,8 @@
     h += analysisCard(day, tg);
     /* AI */
     h += aiCard();
-    h += '<div class="card"><h2>식단 기록 모두 삭제</h2><p class="sub">내 식단 기록이 모두 삭제됩니다. 삭제하면 <b>복원할 수 없습니다.</b></p><button class="btn dng" data-act="mealWipe">식단 기록 모두 삭제</button></div>';
-    h += '<p class="note">식단 기록과 분석은 본인에게만 보이며 커뮤니티에 공개되지 않습니다. 영양 값은 직접 입력하거나 AI 도구가 읽은 값이라 틀릴 수 있고, 목표·분석은 일반 기준으로 계산한 참고용 정보입니다. 질환·임신·복용 약이 있거나 식단을 크게 바꾸려면 의사·영양사 등 전문가와 상담하세요.</p>';
+    h += '<div class="card"><h2>식단 기록 모두 삭제</h2><p class="sub">내 식단 기록이 모두 삭제돼요. 삭제하면 <b>되돌릴 수 없어요.</b></p><button class="btn dng" data-act="mealWipe">식단 기록 모두 삭제</button></div>';
+    h += '<p class="note">식단 기록과 분석은 본인에게만 보이며 커뮤니티에 공개되지 않아요. 영양 값은 직접 입력하거나 AI 도구가 읽은 값이라 틀릴 수 있고, 목표·분석은 일반 기준으로 계산한 참고용 정보입니다. 질환·임신·복용 약이 있거나 식단을 크게 바꾸려면 의사·영양사 등 전문가와 상담하세요.</p>';
     return h;
   }
 
@@ -178,7 +178,7 @@
       + '<div class="row"><button class="btn" data-act="mealCopy">1. AI 명령어 복사</button></div>'
       + '<div class="fld" style="margin-top:12px"><label for="ml-in">2. AI가 준 JSON 붙여 넣기</label><textarea class="in" id="ml-in" rows="6" spellcheck="false" placeholder="{&quot;schema&quot;:&quot;datasmith-workout-meals-v1&quot;, ...}" style="font-size:13px"></textarea></div>'
       + '<div class="row"><button class="btn" data-act="mealCheck">3. 검사하기</button></div><div id="ml-out">' + (S.diet.mig && S.diet.mig.html || '') + '</div>'
-      + '<p class="note" style="margin-top:10px">AI 결과는 틀릴 수 있어요. 검사 결과의 음식·칼로리를 확인한 뒤 저장하세요. 같은 날 같은 음식·칼로리는 건너뜁니다.</p></div>';
+      + '<p class="note" style="margin-top:10px">AI 결과는 틀릴 수 있어요. 검사 결과의 음식·칼로리를 확인한 뒤 저장하세요. 같은 날 같은 음식·칼로리는 건너뛰어요.</p></div>';
   }
   function exnum(v, lo, hi) { if (v == null || v === '') return null; v = typeof v === 'number' ? v : parseFloat(String(v).replace(/,/g, '').replace(/[^\d.\-]/g, '')); return isFinite(v) && v >= lo && v <= hi ? Math.round(v * 10) / 10 : undefined; }
   function parse(txt) {
@@ -217,7 +217,7 @@
       var t = sum(r.rows.map(function (x) { return { kcal: x.kcal, carb_g: x.carb_g, protein_g: x.protein_g, fat_g: x.fat_g, sugar_g: x.sugar_g, sodium_mg: x.sodium_mg, estimated: x.estimated }; })), ds = r.rows.map(function (x) { return x.eaten_on; }).sort();
       h += '<div class="card tint" style="margin-top:12px"><h2>불러올 식사 ' + r.rows.length + '건</h2><div class="list">' + r.rows.slice(0, 8).map(function (x) { return '<div class="li"><div><b>' + esc(x.name) + '</b>' + (x.estimated ? ' ' + chp('예상', '#FFB74D') : '') + '<div class="sub">' + esc(x.eaten_on.slice(5) + ' · ' + TK[x.meal_type] + ' · ' + SRC_KO[x.source]) + '</div></div><div class="a num">' + fmt(x.kcal) + 'kcal</div></div>'; }).join('') + '</div>' + (r.rows.length > 8 ? '<p class="sub">외 ' + (r.rows.length - 8) + '건</p>' : '')
         + '<div class="mns" style="margin-top:10px">' + mini('합계', fmt(t.kcal), 'kcal') + mini('기간', ds[0].slice(5) + (ds[ds.length - 1] !== ds[0] ? '~' + ds[ds.length - 1].slice(5) : ''), '') + mini('예상치', t.est, '건') + '</div>'
-        + (r.dup ? '<p class="sub">이미 있는 ' + r.dup + '건은 건너뜁니다.</p>' : '') + '<div class="row" style="margin-top:12px"><button class="btn pri" data-act="mealRun">' + r.rows.length + '건 저장</button></div></div>';
+        + (r.dup ? '<p class="sub">이미 있는 ' + r.dup + '건은 건너뛰어요.</p>' : '') + '<div class="row" style="margin-top:12px"><button class="btn pri" data-act="mealRun">' + r.rows.length + '건 저장</button></div></div>';
     }
     if (r.errors && r.errors.length) h += '<div class="warn" style="margin-top:12px"><b>제외되는 항목 ' + r.errors.length + '건</b><ul>' + r.errors.slice(0, 6).map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul></div>';
     if (r.skipped && r.skipped.length) h += '<p class="sub" style="margin-top:8px">AI가 옮기지 못한 항목: ' + r.skipped.slice(0, 4).map(esc).join(' / ') + '</p>';
@@ -228,7 +228,7 @@
     C.confirmDlg('식단 불러오기', r.rows.length + '건을 식단에 저장합니다. 예상 값은 「예상」으로 표시돼요. 저장할까요?', '저장').then(function (ok) {
       if (!ok) return; var rows = r.rows.map(function (x) { return Object.assign({ user_id: S.uid }, x); }), p = Promise.resolve(), err = null;
       for (var i = 0; i < rows.length; i += 100) (function (ch) { p = p.then(function () { return S.sb.from('wk_meals').insert(ch).then(function (q) { if (q.error) throw q.error; }); }); })(rows.slice(i, i + 100));
-      p.then(function () { S.diet.mig = null; var ds = r.rows.map(function (x) { return x.eaten_on; }).sort(); S.diet.day = ds[ds.length - 1]; return load(); }).then(function () { toast(r.rows.length + '건을 저장했어요'); C.render(); }).catch(function (e) { toast('저장하지 못했습니다 — ' + (e && e.message || e), true); });
+      p.then(function () { S.diet.mig = null; var ds = r.rows.map(function (x) { return x.eaten_on; }).sort(); S.diet.day = ds[ds.length - 1]; return load(); }).then(function () { toast(r.rows.length + '건을 저장했어요'); C.render(); }).catch(function (e) { toast('저장하지 못했어요 — ' + (e && e.message || e), true); });
     });
   };
 
@@ -243,22 +243,22 @@
       + '<div class="row" style="gap:8px"><div class="fld" style="flex:1"><label>당류 (g)</label><input class="in" data-f="su" inputmode="decimal"></div><div class="fld" style="flex:1"><label>나트륨 (mg)</label><input class="in" data-f="na" inputmode="decimal"></div></div>'
       + '<p class="sub">영양성분표에 적힌 값 × 먹은 양으로 적어요. 모르는 칸은 비워도 돼요.</p><div class="row"><button class="btn" data-m="cancel">취소</button><button class="btn pri" data-m="ok">저장</button></div>',
       function (v) {
-        if (!String(v.name).trim()) { toast('음식 이름을 입력해 주세요', true); return false; }
-        var k = exnum(v.kcal, 0, 5000); if (k == null || k === undefined) { toast('칼로리를 0~5000 사이로 입력해 주세요', true); return false; }
+        if (!String(v.name).trim()) { toast('음식 이름을 적어 주세요', true); return false; }
+        var k = exnum(v.kcal, 0, 5000); if (k == null || k === undefined) { toast('칼로리는 0~5000 사이로 적어 주세요', true); return false; }
         if (!v.date || v.date > today() || v.date < addD(today(), -MAXAGE)) { toast('날짜를 확인해 주세요', true); return false; }
         for (var f in { c: 1, p: 1, f: 1, su: 1, na: 1 }) if (exnum(v[f], 0, f === 'na' ? 20000 : 1000) === undefined) { toast('영양 값 범위를 확인해 주세요', true); return false; }
         return true;
       }).then(function (v) {
         if (!v || v._m !== 'ok') return;
         var row = { user_id: S.uid, eaten_on: v.date, meal_type: v.type, name: String(v.name).trim().slice(0, 60), kcal: Math.round(exnum(v.kcal, 0, 5000)), carb_g: exnum(v.c, 0, 1000), protein_g: exnum(v.p, 0, 1000), fat_g: exnum(v.f, 0, 1000), sugar_g: exnum(v.su, 0, 1000), sodium_mg: exnum(v.na, 0, 20000), source: 'manual', estimated: false };
-        S.sb.from('wk_meals').insert(row).then(function (q) { if (q.error) return toast('저장하지 못했습니다 — ' + q.error.message, true); S.diet.day = v.date; return load().then(function () { toast('기록했어요'); if (S.tab !== 'diet') S.tab = 'diet'; C.render(); }); });
+        S.sb.from('wk_meals').insert(row).then(function (q) { if (q.error) return toast('저장하지 못했어요 — ' + q.error.message, true); S.diet.day = v.date; return load().then(function () { toast('기록했어요'); if (S.tab !== 'diet') S.tab = 'diet'; C.render(); }); });
       });
   };
   ACT.mealDel = function (b) {
-    var id = b.getAttribute('data-v'); C.confirmDel('이 식사 기록').then(function (ok) { if (!ok) return; S.sb.from('wk_meals').delete().eq('id', id).then(function (q) { if (q.error) return toast('삭제하지 못했습니다 — ' + q.error.message, true); S.meals = S.meals.filter(function (m) { return m.id !== id; }); toast('삭제했어요'); C.render(); }); });
+    var id = b.getAttribute('data-v'); C.confirmDel('이 식사 기록').then(function (ok) { if (!ok) return; S.sb.from('wk_meals').delete().eq('id', id).then(function (q) { if (q.error) return toast('삭제하지 못했어요 — ' + q.error.message, true); S.meals = S.meals.filter(function (m) { return m.id !== id; }); toast('삭제했어요'); C.render(); }); });
   };
   ACT.mealWipe = function () {
-    C.confirmDel('식단 기록 전체').then(function (ok) { if (!ok) return; S.sb.from('wk_meals').delete().eq('user_id', S.uid).then(function (q) { if (q.error) return toast('삭제하지 못했습니다 — ' + q.error.message, true); S.meals = []; toast('모두 삭제했어요'); C.render(); }); });
+    C.confirmDel('식단 기록 전체').then(function (ok) { if (!ok) return; S.sb.from('wk_meals').delete().eq('user_id', S.uid).then(function (q) { if (q.error) return toast('삭제하지 못했어요 — ' + q.error.message, true); S.meals = []; toast('모두 삭제했어요'); C.render(); }); });
   };
   ACT.dietOpen = function () { S.tab = 'diet'; S.diet.day = today(); C.render(); window.scrollTo(0, 0); };
   ACT.dietDay = function (b) { var n = +b.getAttribute('data-v'), d = addD(S.diet.day, n); if (d > today()) return; S.diet.day = d; C.render(); };
