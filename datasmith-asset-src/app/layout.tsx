@@ -5,13 +5,13 @@ import GlobalErrorCatcher from '@/components/GlobalErrorCatcher';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'DATASMITH',
+  title: 'DATASMITH Asset',
   description: 'Every Asset. One Place. 구매부터 처분까지, 모든 자산을 한곳에서 관리합니다.',
   applicationName: 'DATASMITH',
   manifest: '/datasmith-asset/manifest.webmanifest?v=151',
   appleWebApp: {
     capable: true,
-    title: 'DATASMITH',
+    title: 'DATASMITH Asset',
     statusBarStyle: 'default',
   },
   icons: {
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     apple: [{ url: '/datasmith-asset/apple-touch-icon.png?v=151', sizes: '180x180' }],
   },
   openGraph: {
-    title: 'DATASMITH',
+    title: 'DATASMITH Asset',
     description: 'Every Asset. One Place. 구매부터 처분까지, 모든 자산을 한곳에서.',
     type: 'website',
     locale: 'ko_KR',
