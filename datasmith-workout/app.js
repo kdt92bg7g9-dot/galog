@@ -634,8 +634,12 @@
     exdemo: function (b) {   /* ▶ 버튼: 동작 그림 창 대신 YouTube 검색 결과를 새 탭으로 바로 엽니다 */
       var k = b.getAttribute('data-v'), e = allEx().filter(function (x) { return x.key === k; })[0];
       if (!e) return;
-      var w = window.open('https://www.youtube.com/results?search_query=' + encodeURIComponent(e.name + ' 운동 방법'), '_blank', 'noopener,noreferrer');
-      if (!w) toast('새 탭이 차단되었습니다. 브라우저의 팝업 차단을 해제해 주세요', true);
+      /* 직접 누른 링크(a 태그)로 열면 휴대폰이 YouTube 앱을 설치했을 때 앱으로 바로 열어 줍니다. 가벼운 모바일 주소를 사용합니다. */
+      var a = document.createElement('a');
+      a.href = 'https://m.youtube.com/results?search_query=' + encodeURIComponent(e.name + ' 운동 방법');
+      a.target = '_blank'; a.rel = 'noopener noreferrer'; a.style.display = 'none';
+      document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 500);
+      toast('YouTube를 여는 중입니다…');
     },
     qdel: function (b) { S.queue.splice(+b.getAttribute('data-v'), 1); render(); },
     stp: function (b) { var x = S.queue[+b.getAttribute('data-i')], f = b.getAttribute('data-f'), lim = { sets: [1, 20], reps: [1, 100], rest: [0, 600], w: [0, 500] }[f]; x[f] = Math.round(Math.min(lim[1], Math.max(lim[0], (x[f] || 0) + (+b.getAttribute('data-d')))) * 10) / 10; var y = window.scrollY; render(); window.scrollTo(0, y); },

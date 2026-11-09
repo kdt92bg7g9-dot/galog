@@ -215,3 +215,13 @@ label.chk em{display:block;margin-top:3px;font-weight:400;font-size:12px;line-he
 /* 미초대 라벨: 불참 라벨과 구별되게 강조색 */
 .nab.ninv{color:var(--gold);border-color:var(--gold);background:transparent}
 .nab.nrep{color:#3F9B7B;border-color:#3F9B7B;background:transparent}
+
+/* 이름 옆 라벨: 이름만 말줄임, 라벨은 항상 보임. 좁은 화면에서는 첫 라벨 + 「+N」 */
+.ec b.nm,.fr b.nm,.gr b.nm{display:flex;align-items:center;gap:0;min-width:0;overflow:visible;text-overflow:clip}
+b.nm .nt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+b.nm .nl{display:inline-flex;align-items:center;flex:none;white-space:nowrap}
+b.nm .nab{flex:none;white-space:nowrap}
+.nab.nmore{color:var(--mid);border-color:var(--hair2)}
+.nab.nx{display:none}.nab.nmore{display:inline-block}
+@media(min-width:560px){.nab.nx{display:inline-block}.nab.nmore{display:none}}
+.ec .m,.fr .m,.gr .m{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}

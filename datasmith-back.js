@@ -1,5 +1,6 @@
 /* DATASMITH 뒤로가기 버튼 — 홈을 뺀 모든 화면의 왼쪽 아래에 고정(스크롤해도 같은 자리). 테마(다크/라이트)와 서비스 포인트 색을 따릅니다.
    · 팝업·시트·튜토리얼 바로 아래 단계까지 항상 위에 보이도록 z-index 를 높게 둡니다(튜토리얼 안내창만 그 위).
+   · 서비스 안에서 탭·메뉴를 옮기거나 팝업을 열면 이전 기록을 한 칸 남겨, 뒤로가기가 직전 화면으로 갑니다(아래 「화면 이동 기록」).
    · 이전 화면이 없으면(새 창으로 열린 경우) 홈으로 이동합니다. */
 (function () {
   'use strict';
@@ -25,6 +26,74 @@
       b.addEventListener('click', function () { if (history.length > 1) history.back(); else location.href = '/'; });
       document.body.appendChild(b);
     }
+    /* ---------- 화면 이동 기록: 탭·메뉴를 옮기거나 입력창(팝업)을 열면 브라우저 "이전 기록"을 한 칸 남겨서,
+       뒤로가기(이 버튼·휴대폰 뒤로가기 제스처 모두)가 서비스를 통째로 나가 홈으로 가지 않고 직전 화면·팝업 닫기로 가게 합니다. ---------- */
+    (function () {
+      if (!history.pushState) return;
+      var stack = [], restoring = false;
+      var st0 = history.state && history.state.dsv;
+      for (var z = 0; z < (st0 || 0); z++) stack.push({ t: 'stale' });   /* 새로고침 전에 쌓인 기록: 뒤로가기 때 자동으로 건너뜁니다 */
+      function push(e) { stack.push(e); try { history.pushState({ dsv: stack.length }, '', location.href); } catch (x) { stack.pop(); } }
+      function tabInfo(t) {
+        var lists = document.querySelectorAll('[role="tablist"]'), li = -1, ti = -1, sel = -1;
+        for (var i = 0; i < lists.length; i++) if (lists[i].contains(t)) { li = i; break; }
+        if (li < 0) return null;
+        var tabs = lists[li].querySelectorAll('[role="tab"]');
+        for (var j = 0; j < tabs.length; j++) { if (tabs[j] === t || tabs[j].contains(t)) ti = j; if (tabs[j].getAttribute('aria-selected') === 'true') sel = j; }
+        return ti < 0 ? null : { li: li, ti: ti, sel: sel };
+      }
+      function curRoute() { var e = document.querySelector('[data-act="route"].on'); return e ? e.getAttribute('data-v') : null; }
+      document.addEventListener('click', function (ev) {
+        if (restoring) return;
+        var tg = ev.target && ev.target.closest ? ev.target : null; if (!tg) return;
+        var tab = tg.closest('[role="tab"]'), rt = tg.closest('[data-act="route"]');
+        if (tab) {
+          var ti = tabInfo(tab); if (!ti || ti.sel < 0 || ti.sel === ti.ti) return;
+          setTimeout(function () {
+            var l = document.querySelectorAll('[role="tablist"]')[ti.li], t = l && l.querySelectorAll('[role="tab"]')[ti.ti];
+            if (t && t.getAttribute('aria-selected') === 'true') push({ t: 'tab', li: ti.li, ti: ti.sel });
+          }, 60);
+        } else if (rt) {
+          var prev = curRoute(), v = rt.getAttribute('data-v'); if (!prev || prev === v) return;
+          setTimeout(function () { if (curRoute() === v) push({ t: 'route', v: prev }); }, 60);
+        }
+      }, true);
+      /* 팝업(입력창·시트) */
+      function isDlg(n) { return n && n.nodeType === 1 && n.getAttribute && n.getAttribute('role') === 'dialog'; }
+      new MutationObserver(function (ms) {
+        ms.forEach(function (m) {
+          m.addedNodes.forEach(function (n) { if (isDlg(n) && !restoring) push({ t: 'dlg', el: n }); });
+          m.removedNodes.forEach(function (n) {
+            if (!isDlg(n)) return;
+            var top = stack[stack.length - 1];
+            if (top && top.t === 'dlg' && top.el === n) { stack.pop(); try { history.back(); } catch (x) {} }
+          });
+        });
+      }).observe(document.documentElement, { childList: true, subtree: true });
+      function undo(e) {
+        if (e.t === 'stale') { setTimeout(function () { try { history.back(); } catch (x) {} }, 0); return; }
+        restoring = true;
+        try {
+          if (e.t === 'tab') { var l = document.querySelectorAll('[role="tablist"]')[e.li], t = l && l.querySelectorAll('[role="tab"]')[e.ti]; if (t) t.click(); }
+          else if (e.t === 'route') { var b = document.querySelector('[data-act="route"][data-v="' + e.v + '"]'); if (b) b.click(); }
+          else if (e.t === 'dlg') {
+            var el = e.el; if (el.isConnected) {
+              el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+              setTimeout(function () {
+                if (!el.isConnected) return;
+                var c = el.querySelector('[data-m="cancel"],[data-close],.close,[aria-label="닫기"],[aria-label="Close"]');
+                if (c) c.click(); else el.remove();
+              }, 80);
+            }
+          }
+        } catch (x) {}
+        setTimeout(function () { restoring = false; }, 120);
+      }
+      window.addEventListener('popstate', function (ev) {
+        var n = (ev.state && ev.state.dsv) || 0;
+        while (stack.length > n) { var e = stack.pop(); undo(e); }
+      });
+    })();
     if (document.body) put(); else document.addEventListener('DOMContentLoaded', put);
     /* 화면이 다시 그려져 사라져도 복구(Asset 같은 앱이 body 를 바꾸는 경우) */
     setInterval(function () { if (!document.getElementById('ds-back')) put(); }, 2000);
