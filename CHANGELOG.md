@@ -1,3 +1,7 @@
+## v3.00.3 — GitHub 15분 점검 끔 (2026-11-09)
+
+- [SQL 없음] 외부 점검 서비스 설정 완료에 따라 .github/workflows/uptime.yml 의 예약 실행 제거(수동 실행만 유지). Actions 사용 시간 약 2,900분/월 절감.
+
 ## v3.00.2 — 외부 상태 점검 설정 문서 (2026-11-09)
 
 - [SQL 없음] docs/MONITORING.md: 무료 외부 점검 서비스(UptimeRobot)로 홈·로그인·데이터 서버를 5분마다 점검하는 설정 순서. 설정 완료 후 GitHub 「Uptime check」 예약 실행을 끌 예정.
