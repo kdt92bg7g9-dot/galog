@@ -1,3 +1,10 @@
+## v2.79.0 — 기업 도입 대비 3단계: 보안 자체 점검 · 상표 표기 가드 (2026-11-09)
+
+- [SQL 없음] scripts/security-scan.js: 비밀 키 노출·RLS·SECURITY DEFINER search_path·새 창 링크·외부 스크립트 버전 고정 점검(결과: 실패 0 · 경고 3).
+- docs/ENTERPRISE-SECURITY.md: 기업 심사용 자체 점검표(✅/🟡/❌/❓ 솔직 표기)와 우선순위. 핵심 발견: GitHub Pages 에서는 _headers 의 보안 헤더가 적용되지 않음 → Cloudflare 등 앞단 프록시 권장(대표님 결정 필요, 미적용).
+- /.well-known/security.txt 추가(취약점 제보 창구).
+- 상표 출원 중: ® 사용 금지 규칙(docs/TRADEMARK-RULES.md, OPERATING_RULES.md)과 scripts/check-trademark.js. 등록 완료 안내를 받기 전에는 사용하지 않으며, 그때 등록 링크 URL을 먼저 물어봄.
+
 ## v2.78.1 — BI/CI 소개 문구 개정 반영 (2026-11-09)
 
 - [SQL 없음] 대표님이 고친 「DATASM/TH 브랜드 철학」(2026-11-08) 본문을 brand.html 에 반영: 우리는 누구인가(약속 한 줄) · 우리가 풀려는 문제 · SM/TH 의미(칼날·나누기·기준) · 네 단계 철학 · 장인의 원칙 · 로고 해설 표 · 서비스 패밀리 규칙 · 목소리 · 비주얼 시스템 · 로고 파일과 상표 출원 권고.
