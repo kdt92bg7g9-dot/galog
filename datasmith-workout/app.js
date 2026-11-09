@@ -172,6 +172,7 @@
       + '<div class="kpi"><div class="l">이번 달 운동 시간</div><div class="v num">' + mins(moSec) + '</div><div class="s">' + mo.length + '회</div></div>'
       + '<div class="kpi"><div class="l">이번 달 총 볼륨</div><div class="v num">' + vol(moVol) + '</div><div class="s">횟수 × 무게 합계</div></div>'
       + '<div class="kpi"><div class="l">마지막 운동</div><div class="v num">' + (d[0] ? dayDiff(d[0].started_at, now) === 0 ? '오늘' : dayDiff(d[0].started_at, now) + '일 전' : '-') + '</div><div class="s">' + (d[0] ? esc((d[0].parts || []).join('·') || SPORT_KO[d[0].sport]) : '아직 기록이 없어요') + '</div></div></div>';
+    h += routineHtml(false);
     h += '<div class="card"><h2>오늘 운동하러 갈까요?</h2><p class="sub">세트를 마칠 때마다 큰 완료 버튼만 누르면 돼요.</p><button class="btn pri" data-act="tab" data-v="input" style="width:100%">운동 기록하기</button></div>';
     var lb = lastByPart(), ks = Object.keys(lb).sort(function (a, b) { return new Date(lb[a]) - new Date(lb[b]); });
     if (ks.length) h += '<div class="card"><h2>부위별 마지막 운동</h2><p class="sub">쉰 지 오래된 부위부터 보여 드려요.</p><div class="list">' + ks.map(function (p) { var n = dayDiff(lb[p], now); return '<div class="li"><b>' + esc(p) + '</b><span class="num ' + (n >= 7 ? 'neg' : '') + '">' + (n === 0 ? '오늘' : n + '일 전') + '</span></div>'; }).join('') + '</div></div>';
@@ -190,11 +191,11 @@
   function viewInput() {
     var h = '<div class="card"><h2>오늘은 어떤 운동을 하시겠어요?</h2><div class="chips" style="margin-bottom:10px">' + SPORTS.map(function (s) { return '<button type="button" data-act="sport" data-v="' + s[0] + '" aria-pressed="' + (S.sport === s[0]) + '">' + s[1] + '</button>'; }).join('') + '</div>';
     if (S.sport !== 'gym') return head0(h + (X('WK_FLOW') ? WK_FLOW.input(S.sport) : '') + '</div>');
-    var rc = recs();
+    var rc = recs(), rt = routineHtml(true);
     if (rc.length) h += '<div class="rec"><div class="sub" style="margin-bottom:6px">추천 (내 기록 기준)</div>' + rc.map(function (r, i) { return '<button type="button" class="btn sm" data-act="rec" data-v="' + i + '">' + esc(r.t) + '</button>'; }).join('') + '</div>';
     h += '<p class="sub" style="margin:12px 0 4px">몸을 눌러 부위를 골라요 (여러 개 가능)</p>' + figure() + partChips();
     h += '<button class="btn pri" data-act="toPick" style="width:100%;margin-top:14px"' + (S.sel.length ? '' : ' disabled') + '>' + (S.sel.length ? S.sel.join('·') + ' — 운동 고르기' : '부위를 골라 주세요') + '</button></div>';
-    return head0(h);
+    return head0(rt + h);
   }
   function head0(h) { return h + foot(); }
   function viewPick() {
@@ -246,7 +247,7 @@
     } else if (D.phase === 'rest') {
       h += '<div class="cnt"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" class="rt"/><circle cx="60" cy="60" r="54" class="rp rs" id="rp"/></svg><div class="cn" id="cn">' + clock(Math.max(0, D.restEnd - Date.now()) / 1000) + '</div></div><p class="sub" style="text-align:center">쉬는 시간 — 다음은 ' + esc(nextLabel()) + '</p>' + (D.lastId ? '<div class="row" style="justify-content:center;margin:6px 0"><label class="sub">방금 기록</label><span class="stp"><button type="button" data-act="lreps" data-d="-1" aria-label="횟수 줄이기">−</button><b class="num" id="dr">' + D.doneReps + '</b><button type="button" data-act="lreps" data-d="1" aria-label="횟수 늘리기">+</button></span><span class="sub">회 · ' + kg(+D.weight || 0) + '</span></div>' : '') + '<div class="row" style="justify-content:center"><button class="btn" data-act="restPlus">+10초</button><button class="btn pri" data-act="restSkip">바로 시작</button></div>';
     }
-    h += '</div><div class="row" style="justify-content:space-between"><button class="btn sm" data-act="skipEx">이 종목 건너뛰기</button><button class="btn sm dng" data-act="finish">운동 끝내기</button></div></div>';
+    h += '</div><div class="row" style="justify-content:space-between"><button class="btn sm" data-act="skipEx">이 종목 건너뛰기</button><button class="btn sm dng" data-act="finish">운동 끝내기</button></div><div class="row" style="justify-content:center;margin-top:8px"><button class="btn sm" data-act="cancelRun">운동 취소 (저장 안 함)</button></div></div>';
     draw(h); startTick();
     if (D.phase === 'weight') { var w = $('w-in'); if (w) try { w.focus(); w.select(); } catch (er) {} }
   }
@@ -346,6 +347,64 @@
       S.plan = Object.assign({}, S.plan || {}, r.data); return true;
     });
   }
+  /* ---------- 요일별 루틴(부위 + 종목) · 최근 루틴 · 건너뛴 운동 ---------- */
+  var DKEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+  function dayEntry(key) { return planSplit().filter(function (x) { return x.day === key; })[0] || null; }
+  function planFor(key) { var x = dayEntry(key); return x && ((x.parts && x.parts.length) || (x.ex && x.ex.length)) ? x : null; }
+  function exByKey(key) { return allEx().filter(function (e) { return e.key === key; })[0] || null; }
+  function lastPerf(key) {   /* 이 종목을 마지막으로 했던 기록(세트 수·횟수·무게·쉬는 시간) */
+    var ds = done();
+    for (var i = 0; i < ds.length; i++) {
+      var ss = setsOf(ds[i].id).filter(function (x) { return x.exercise_key === key; });
+      if (ss.length) { var l = ss[ss.length - 1]; return { sets: ss.length, reps: l.reps, w: l.weight_kg, rest: l.rest_sec }; }
+    }
+    return null;
+  }
+  function clampN(v, lo, hi, d) { v = +v; if (!isFinite(v)) v = d; return Math.min(hi, Math.max(lo, v)); }
+  function mkQItem(key, fb) {
+    var e = exByKey(key) || fb; if (!e || !e.key) return null;
+    var cardio = e.part === '유산소', lp = lastPerf(e.key);
+    return { key: e.key, name: e.name, part: e.part, sets: lp ? clampN(lp.sets, 1, 20, 3) : 3, reps: lp ? clampN(lp.reps, 1, 100, 10) : (cardio ? 1 : 10),
+      rest: cardio ? 0 : (lp && lp.rest != null ? clampN(lp.rest, 0, 600, 60) : 60), w: cardio ? 0 : ((lp && lp.w) || lastWeight(e.key) || 0) };
+  }
+  function queueFor(x) { return ((x && x.ex) || []).map(function (o) { return mkQItem(o.key, o); }).filter(Boolean); }
+  function partsFor(x) { var ps = (x.parts || []).slice(); (x.ex || []).forEach(function (o) { if (o.part && ps.indexOf(o.part) < 0) ps.push(o.part); }); return ps; }
+  function gymDoneOn(ds) { return done().some(function (s) { return s.sport === 'gym' && dstr(s.started_at) === ds; }); }
+  function skippedPlan() {   /* 최근 3일 안에 정해 둔 요일 운동을 못 했고, 그 뒤로도 헬스를 안 했을 때만 */
+    var now = new Date(), today = dstr(now); if (gymDoneOn(today)) return null;
+    var upd = S.plan && S.plan.updated_at ? dstr(S.plan.updated_at) : null;
+    for (var i = 1; i <= 3; i++) {
+      var d = new Date(now); d.setDate(d.getDate() - i); var ds = dstr(d), k = DKEYS[d.getDay()], x = planFor(k);
+      if (!x || k === DKEYS[now.getDay()]) continue;
+      if (upd && ds <= upd) continue;           /* 루틴을 정하기 전 날짜는 건너뛴 것으로 보지 않음 */
+      if (lsGet('wk-skip-' + ds)) continue;
+      var after = false; for (var j = i - 1; j >= 1; j--) { var d2 = new Date(now); d2.setDate(d2.getDate() - j); if (gymDoneOn(dstr(d2))) after = true; }
+      if (after || gymDoneOn(ds)) continue;
+      return { key: k, ds: ds, label: DAYS[d.getDay()], x: x };
+    }
+    return null;
+  }
+  function recentGym(n) { return done().filter(function (s) { return s.sport === 'gym' && setsOf(s.id).length; }).slice(0, n); }
+  function routineHtml(withRecent) {
+    var now = new Date(), key = DKEYS[now.getDay()], x = planFor(key), h = '', sk = skippedPlan(), tdone = gymDoneOn(dstr(now));
+    if (sk) {
+      var sp = partsFor(sk.x);
+      h += '<div class="card"><h2>' + sk.label + '요일 운동을 건너뛰었어요</h2><p class="sub">' + sk.label + '요일에 정해 둔 <b>' + esc(sp.join('·') || '') + '</b> 운동을 아직 못 했어요. 오늘은 이 운동으로 해 보는 건 어때요?</p>'
+        + '<div class="row" style="margin-top:10px"><button class="btn pri" data-act="loadPlan" data-v="' + sk.key + '">' + sk.label + '요일 운동으로 하기</button><button class="btn" data-act="skipDismiss" data-v="' + sk.ds + '">괜찮아요</button></div></div>';
+    }
+    if (x && !tdone) {
+      var q = queueFor(x), ps = partsFor(x);
+      h += '<div class="card"><h2>오늘은 ' + DAYS[now.getDay()] + '요일 · ' + esc(ps.join('·') || '운동') + '</h2>'
+        + (q.length ? '<p class="sub">' + esc(q.map(function (i) { return i.name; }).join(' · ')) + '</p>' : '<p class="sub">종목을 정해 두면 바로 시작할 수 있어요. 「관리」에서 정할 수 있어요.</p>')
+        + '<div class="row" style="margin-top:10px">' + (q.length ? '<button class="btn pri" data-act="startPlan" data-v="' + key + '">이 루틴으로 바로 시작</button>' : '') + '<button class="btn" data-act="loadPlan" data-v="' + key + '">' + (q.length ? '종목 바꿔서 하기' : '이 부위로 운동 고르기') + '</button></div></div>';
+    }
+    if (withRecent) {
+      var rc = recentGym(3);
+      if (rc.length) h += '<div class="card"><h2>최근 루틴 불러오기</h2><p class="sub">최근에 한 운동을 그대로 불러와요. 불러온 뒤에 바꿀 수 있어요.</p><div class="list">'
+        + rc.map(function (s) { var n = {}; setsOf(s.id).forEach(function (t) { n[t.exercise_key] = 1; }); return '<div class="li tap" tabindex="0" data-act="loadRecent" data-v="' + s.id + '"><div><b>' + dlabel(s.started_at) + '</b><div class="sub">' + esc((s.parts || []).join('·') || '헬스') + ' · ' + Object.keys(n).length + '종목</div></div><span class="num">불러오기</span></div>'; }).join('') + '</div></div>';
+    }
+    return h;
+  }
   function viewManage() {
     var sp = planSplit(), od = onDays();
     function isOn(k) { return od.some(function (x) { return x.day === k; }); }
@@ -355,10 +414,19 @@
     if (X('WK_FLOW')) h += '<div class="sdel"><button type="button" class="btn sm" data-act="sportDel" data-v="' + esc(S.msport) + '"' + (SPORTS.length <= 1 ? ' disabled' : '') + '>「' + esc(SPORT_KO[S.msport]) + '」 종목 삭제</button>' + (SPORTS.length <= 1 ? '<span class="sub">종목은 최소 1개가 남아 있어야 해요</span>' : '<span class="sub">기록은 지워지지 않아요</span>') + '</div>';
     if (S.msport !== 'gym') return h + (X('WK_FLOW') ? WK_FLOW.manage(S.msport) : '') + foot();
     if (od.length) {
-      h += '<div class="card"><h2>헬스 · 요일별 운동 부위</h2><p class="sub">요일마다 할 부위를 정해 두면 기록 화면에서 추천해 드려요. (선택)</p>';
+      h += '<div class="card"><h2>헬스 · 요일별 운동 부위</h2><p class="sub">요일마다 부위와 종목을 정해 두면 그 요일에 바로 시작할 수 있어요. (선택)</p>';
       od.forEach(function (x) {
         var k = KEYS.filter(function (y) { return y[0] === x.day; })[0], cur = x.parts || [];
-        h += '<div class="pl"><b>' + k[1] + '</b><div class="chips q">' + PARTS.filter(function (p) { return p !== '유산소'; }).concat(['유산소']).map(function (p) { return '<button type="button" data-act="plpart" data-d="' + x.day + '" data-v="' + p + '" aria-pressed="' + (cur.indexOf(p) >= 0) + '">' + p + '</button>'; }).join('') + '</div></div>';
+        h += '<div class="pl"><b>' + k[1] + '</b><div class="chips q">' + PARTS.filter(function (p) { return p !== '유산소'; }).concat(['유산소']).map(function (p) { return '<button type="button" data-act="plpart" data-d="' + x.day + '" data-v="' + p + '" aria-pressed="' + (cur.indexOf(p) >= 0) + '">' + p + '</button>'; }).join('') + '</div>';
+        if (cur.length) {
+          var ex = x.ex || [];
+          h += '<details class="dt"' + (S.plOpen && S.plOpen[x.day] ? ' open' : '') + '><summary>종목 정하기 <span class="muted">' + (ex.length ? ex.length + '개 선택' : '선택 안 함') + '</span></summary>'
+            + cur.map(function (p) {
+              var g = allEx().filter(function (e) { return e.part === p; });
+              return '<h3 class="gh">' + esc(p) + '</h3><div class="chips q">' + g.map(function (e) { return '<button type="button" data-act="plex" data-d="' + x.day + '" data-v="' + esc(e.key) + '" aria-pressed="' + ex.some(function (o) { return o.key === e.key; }) + '">' + esc(e.name) + '</button>'; }).join('') + '</div>';
+            }).join('') + '<p class="sub" style="margin-top:8px">고르면 바로 저장돼요. 그 요일에 「이 루틴으로 바로 시작」을 누르면 이 종목들로 시작해요. 세트·횟수·무게는 마지막 기록을 따라가요.</p></details>';
+        }
+        h += '</div>';
       });
       h += '</div>';
     }
@@ -656,8 +724,40 @@
     },
     plpart: function (b) {
       var d = b.getAttribute('data-d'), p = b.getAttribute('data-v'), sp = planSplit().map(function (x) { return Object.assign({}, x, { parts: (x.parts || []).slice() }); }), x = sp.filter(function (y) { return y.day === d; })[0];
-      if (!x) return; var i = x.parts.indexOf(p); if (i >= 0) x.parts.splice(i, 1); else x.parts.push(p); x.on = true;
+      if (!x) return; var i = x.parts.indexOf(p); if (i >= 0) x.parts.splice(i, 1); else x.parts.push(p); x.on = true; if (x.ex) x.ex = x.ex.filter(function (o) { return x.parts.indexOf(o.part) >= 0; });
       S.plan = Object.assign({}, S.plan || {}, { split: sp }); var y = window.scrollY; render(); window.scrollTo(0, y); planSave();
+    },
+    plex: function (b) {   /* 요일별 종목 고르기 — 고르는 즉시 저장 */
+      var d = b.getAttribute('data-d'), k = b.getAttribute('data-v'), sp = planSplit().map(function (x) { return Object.assign({}, x, { parts: (x.parts || []).slice(), ex: (x.ex || []).slice() }); }), x = sp.filter(function (y) { return y.day === d; })[0], e = exByKey(k);
+      if (!x || !e) return; var i = x.ex.findIndex(function (o) { return o.key === k; });
+      if (i >= 0) x.ex.splice(i, 1); else x.ex.push({ key: e.key, name: e.name, part: e.part });
+      x.on = true; S.plOpen = S.plOpen || {}; S.plOpen[d] = true;
+      S.plan = Object.assign({}, S.plan || {}, { split: sp }); var y = window.scrollY; render(); window.scrollTo(0, y); planSave();
+    },
+    loadPlan: function (b) {
+      var x = planFor(b.getAttribute('data-v')); if (!x) return;
+      var go = function () { S.sport = 'gym'; S.sel = partsFor(x); S.queue = queueFor(x); S.tab = 'input'; S.pick = true; S.q = ''; render(); window.scrollTo(0, 0); toast(S.queue.length ? '저장해 둔 루틴을 불러왔어요' : '저장해 둔 부위를 불러왔어요. 종목을 골라 주세요'); };
+      if (S.queue.length) return confirmDlg('지금 고른 운동을 바꿀까요?', '지금 담아 둔 운동 ' + S.queue.length + '개는 저장해 둔 루틴으로 바뀌어요.', '바꾸기').then(function (ok) { if (ok) go(); });
+      go();
+    },
+    startPlan: function (b) {
+      var x = planFor(b.getAttribute('data-v')); if (!x) return; var q = queueFor(x); if (!q.length) return;
+      startSession('gym', partsFor(x), '', q);
+    },
+    skipDismiss: function (b) { lsSet('wk-skip-' + b.getAttribute('data-v'), '1'); render(); },
+    loadRecent: function (b) {
+      var s = S.sessions.filter(function (x) { return x.id === b.getAttribute('data-v'); })[0]; if (!s) return;
+      var seen = {}, q = [];
+      setsOf(s.id).forEach(function (t) {
+        var o = seen[t.exercise_key];
+        if (!o) { var e = exByKey(t.exercise_key) || { key: t.exercise_key, name: t.exercise_name || String(t.exercise_key).split(':').slice(1).join(':'), part: t.part }; o = seen[t.exercise_key] = { key: e.key, name: e.name, part: e.part, sets: 0, reps: 10, rest: 60, w: 0 }; q.push(o); }
+        o.sets++; o.reps = clampN(t.reps, 1, 100, 10); o.w = clampN(t.weight_kg, 0, 500, 0); o.rest = clampN(t.rest_sec, 0, 600, 60);
+      });
+      q.forEach(function (o) { o.sets = clampN(o.sets, 1, 20, 3); });
+      if (!q.length) return toast('불러올 운동이 없어요', true);
+      var go = function () { S.sport = 'gym'; S.sel = (s.parts && s.parts.length ? s.parts.slice() : q.map(function (o) { return o.part; }).filter(function (p, i, a) { return a.indexOf(p) === i; })); S.queue = q; S.tab = 'input'; S.pick = true; S.q = ''; render(); window.scrollTo(0, 0); toast('최근 루틴을 불러왔어요'); };
+      if (S.queue.length) return confirmDlg('지금 고른 운동을 바꿀까요?', '지금 담아 둔 운동 ' + S.queue.length + '개는 불러온 루틴으로 바뀌어요.', '바꾸기').then(function (ok) { if (ok) go(); });
+      go();
     },
     startGym: function () { if (!S.queue.length) return; readPub(); startSession('gym', S.sel.slice(), '', S.queue.map(function (x) { return Object.assign({}, x); })); },
     startSimple: function () { readPub(); var t = $('sp-title'); startSession(S.sport, [], t ? t.value.trim().slice(0, 40) : '', []); },
@@ -675,7 +775,16 @@
     skipEx: function () { var D = S.draft; D.qi++; D.setNo = 1; if (!curEx()) return confirmFinish(true); D.weight = (curEx().w || lastWeight(curEx().key)) || ''; D.phase = 'weight'; persist(); viewActive(); },
     finish: function () { if (S.draft && S.draft.sport !== 'gym') return finishSession(); confirmFinish(false); },
     cancelRun: function () {
-      confirmDlg('기록을 버릴까요?', '이번 기록은 저장되지 않고 삭제돼요.', '버리기', true).then(function (ok) { if (!ok) return; var D = S.draft; S.sb.from('wk_sessions').delete().eq('id', D.sid).then(function () { S.sessions = S.sessions.filter(function (s) { return s.id !== D.sid; }); S.sets = S.sets.filter(function (s) { return s.session_id !== D.sid; }); S.draft = null; lsDel(DRAFT_KEY); clearInterval(T.iv); render(); }); });
+      var D0 = S.draft; if (!D0) return;
+      confirmDlg('운동을 취소할까요?', '잘못 시작했을 때 쓰는 기능이에요. 이번 운동은 <b>기록으로 저장되지 않고</b>, 지금까지 적은 세트도 모두 지워져요.', '운동 취소', true).then(function (ok) {
+        if (!ok) return; var D = S.draft; if (!D || D.sid !== D0.sid) return;
+        S.sb.from('wk_sessions').delete().eq('id', D.sid).then(function (r) {
+          if (r && r.error) return toast('취소하지 못했어요 — ' + r.error.message, true);
+          S.sessions = S.sessions.filter(function (s) { return s.id !== D.sid; }); S.sets = S.sets.filter(function (s) { return s.session_id !== D.sid; });
+          S.draft = null; S.queue = []; S.sel = []; S.pick = false; lsDel(DRAFT_KEY); clearInterval(T.iv); titleSync(false); render();
+          toast('운동을 취소했어요. 이번 기록은 저장되지 않았어요');
+        }).catch(function () { toast('취소하지 못했어요. 인터넷 연결을 확인해 주세요', true); });
+      });
     },
     closeDone: function () { S.last = null; S.tab = 'dash'; render(); },
     sess: function (b) { showSess(b.getAttribute('data-v')); },
