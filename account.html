@@ -218,6 +218,63 @@ footer{flex-wrap:wrap;justify-content:center}
   <p class="sub" style="margin-top:12px">사용법이 어렵거나 잘 모르겠다면 <a href="/consulting.html" style="color:inherit;font-weight:700;text-decoration:underline">컨설팅 문의</a>를 이용해 보세요. 전문 컨설턴트가 1:1로 도와드려요.</p>
 </div>
 
+<div class="card rise d2" id="sample-card">
+  <h2>샘플로 둘러보기</h2>
+  <p class="sub">서비스를 처음 써 보는데 빈 화면이 낯설다면, 체험용 샘플을 넣어 보세요. 가짜 데이터 약 2,500건이 한 번에 들어가요. 마음에 안 들면 「샘플 지우기」 한 번으로 모두 사라져요.</p>
+  <p class="sub" style="margin-top:8px">샘플에는 Asset · Pet · CV · Workout · Business · C/C가 들어 있어요. 이름과 연락처, 금액은 모두 지어낸 거예요.</p>
+  <div class="row"><button class="primary" id="btn-sample-seed" type="button">샘플 넣기</button><button id="btn-sample-clear" type="button">샘플 지우기</button></div>
+  <div class="msg" id="sample-msg" role="status" style="white-space:pre-line"></div>
+  <p class="sub" style="margin-top:12px">· 내 실제 기록은 건드리지 않아요. 샘플로 들어간 것만 지워요.<br>· 통합 백업에는 샘플도 함께 담겨요. 지우고 백업하면 깨끗해요.<br>· Pet은 앱을 새로고침해야 보여요.</p>
+</div>
+<script>
+(function(){
+  var NAMES={asset:'Asset',pet:'Pet',cv:'CV',workout:'Workout',business:'Business',cnc:'C/C'};
+  var $e=function(i){return document.getElementById(i)};
+  function msg(t,ok){var m=$e('sample-msg');m.textContent=t;m.className='msg '+(ok?'ok':'bad')}
+  function num(n){return (+n||0).toLocaleString('ko-KR')}
+  function names(a){return (a||[]).map(function(k){return NAMES[k]||k}).join(', ')}
+  function errText(e){
+    var m=String(e&&e.message||e||'');
+    if(/not_authenticated|JWT/i.test(m))return '로그인이 풀렸어요. 다시 로그인한 뒤 해 주세요.';
+    if(/function|does not exist|schema cache|not find/i.test(m))return '샘플 기능이 아직 준비되지 않았어요. 잠시 뒤에 다시 해 주세요.';
+    if(/timeout|network|fetch/i.test(m))return '인터넷 연결이 불안정해요. 연결을 확인하고 다시 해 주세요.';
+    return '처리하지 못했어요. 잠시 뒤에 다시 해 주세요. 계속 안 되면 문의해 주세요.';
+  }
+  function lines(d,key){
+    var out=[],sv=d.services||{};
+    Object.keys(NAMES).forEach(function(k){var x=sv[k];if(x&&x.installed!==false&&(+x.count>0||+x[key]>0))out.push(NAMES[k]+' '+num(key==='removed'?x.removed:x.count)+'건')});
+    return out.join(' · ');
+  }
+  function show(d,key){
+    var head=key==='removed'
+      ?(+d.total>0?'샘플 '+num(d.total)+'건을 지웠어요.':'지울 샘플이 없어요.')
+      :(+d.total>0?(+d.added>0?'샘플이 들어갔어요. 지금 샘플 '+num(d.total)+'건이 있어요. (새로 '+num(d.added)+'건)':'이미 샘플이 들어 있어요. 지금 샘플 '+num(d.total)+'건이 있어요.'):'샘플을 넣지 못했어요.');
+    var t=[head],ln=lines(d,key==='removed'?'removed':'count');
+    if(ln)t.push(ln);
+    if(d.skipped&&d.skipped.length)t.push('아직 준비되지 않은 서비스는 건너뛰었어요: '+names(d.skipped));
+    var ek=Object.keys(d.errors||{});
+    if(ek.length)t.push('일부는 처리하지 못했어요: '+names(ek)+'. 잠시 뒤에 다시 해 주세요.');
+    if(+d.remaining>0)t.push('아직 남은 샘플이 '+num(d.remaining)+'건 있어요. 한 번 더 눌러 주세요.');
+    (d.notes||[]).forEach(function(n){t.push(n)});
+    msg(t.join('\n'),!ek.length&&!(+d.remaining>0)&&(key==='removed'||+d.total>0));
+  }
+  async function run(fn,ask,key,busyText){
+    if(!confirm(ask))return;
+    var b1=$e('btn-sample-seed'),b2=$e('btn-sample-clear');
+    b1.disabled=b2.disabled=true;msg(busyText,true);
+    try{
+      var r=await sb.rpc(fn);
+      if(r.error){msg(errText(r.error),false)}
+      else if(!r.data||r.data.ok===false){msg('처리하지 못했어요. 잠시 뒤에 다시 해 주세요.',false)}
+      else show(r.data,key);
+    }catch(e){msg(errText(e),false)}
+    b1.disabled=b2.disabled=false;
+  }
+  $e('btn-sample-seed').onclick=function(){run('ds_sample_seed','내 계정에 체험용 샘플을 넣을까요?\n\n· 가짜 데이터 약 2,500건이 들어가요.\n· 내 실제 기록은 건드리지 않아요.\n· 「샘플 지우기」로 언제든 한 번에 지울 수 있어요.\n· 샘플이 있는 동안 통합 백업을 받으면 샘플도 함께 담겨요.\n\n(몇 초 걸릴 수 있어요.)','count','샘플을 넣고 있어요. 잠시만 기다려 주세요.')};
+  $e('btn-sample-clear').onclick=function(){run('ds_sample_clear','샘플로 들어간 데이터를 모두 지울까요?\n\n· 내 실제 기록은 그대로 남아요.\n· 샘플에 직접 덧붙인 기록이 있다면 함께 지워질 수 있어요.','removed','샘플을 지우고 있어요. 잠시만 기다려 주세요.')};
+})();
+</script>
+
 <div class="card rise d2">
   <h2>이메일 변경</h2>
   <p class="sub">새 이메일 주소로 확인 메일을 보내요. 메일의 링크를 눌러야 변경이 끝나요.</p>
@@ -517,7 +574,7 @@ $('btn-del').onclick=async function(){
 <script src="/global-nav.js?v=2.74.8" defer></script>
 <script src="/install-prompt.js?v=1e061d22e2" defer></script>
 <script src="/datasmith-version.js?v=a8cd74eb65" defer></script>
-<script src="/os-notify-prefs.js?v=71a8ddda44" defer></script>
+<script src="/os-notify-prefs.js?v=2c000120ff" defer></script>
 <script>
 /* 연동된 로그인: 소셜 계정을 기존 계정에 연결/해제 (Supabase Manual Linking 설정 필요) */
 (function(){

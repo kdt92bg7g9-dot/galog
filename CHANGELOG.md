@@ -1,3 +1,10 @@
+## v3.02.5 — 오늘 할 일 · 일정 알림 · 감가 방식 · 샘플 둘러보기 (2026-11-10)
+
+- [SQL 있음] sql/1050-cnc-reminders.sql (+ rollback): C/C 경조사 D-7·D-1 알림, 답례 알림 (스테이징에서 실행 후 확인)
+- [SQL 있음] sql/1052-sample-data-rpc.sql (+ rollback): 내 계정 「샘플로 둘러보기」 넣기·지우기 함수 (스테이징 전용)
+- [SQL 없음] 홈 「오늘 할 일」 위젯, C/C 「예정」·「다가오는 경조사」, Asset 자산별 감가 방식(정액·정률·직접 입력), Business 세금 기준 tax-rules.js 한곳 관리·오래된 기준 안내
+- docs/PET-STORAGE-DESIGN.md: Pet 저장 구조 정리 설계서(설계만)
+
 ## v3.02.4 — 체험용 가짜 데이터 (스테이징 전용) (2026-11-10)
 
 - [SQL 있음·스테이징 전용] sql/demo/DEMO-ALL.sql (6개 서비스 가짜 데이터, 추가만·멱등·표식으로 정리 가능) · DEMO-CLEANUP.sql · 스키마 이름 변경 후용 -RENAMED 버전. 운영에서는 실행 금지(확인 스위치 내장). 설명: docs/DEMO-DATA.md
