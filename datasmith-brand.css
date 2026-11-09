@@ -100,3 +100,68 @@ html[data-ds-service="cv"] .ds-tabs button[aria-selected=true]{background:none!i
 html[data-ds-service="cv"] h1,html[data-ds-service="cv"] h2{letter-spacing:-.01em}
 /* Asset 등록 ＋ 단추(자체 구현, 고정 남색)도 서비스 색으로 */
 html[data-ds-brand="asset"] button[aria-label="자산 등록 메뉴"]{background:var(--u-acc)!important;color:var(--u-on)!important}
+
+/* ============================================================================
+   6. 메뉴 아이콘 (v2.74.9) — 본체: /datasmith-menuicons.js · 같은 크기(22px 아이콘·44px 타일)·같은 선 굵기·서비스 색
+   ============================================================================ */
+html{--mi-c:var(--u-acc,var(--gold,#E8B04B))}
+html .ds-mi{display:inline-block;flex:0 0 auto;width:22px;height:22px;font-style:normal;background:currentColor;-webkit-mask:var(--mi) center/contain no-repeat;mask:var(--mi) center/contain no-repeat;color:var(--mi-c)}
+html .ds-mit{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;font-style:normal;background:color-mix(in srgb,var(--mi-c) 14%,transparent)}
+/* 메뉴 카드: [아이콘 타일] [제목/설명] [›] */
+html .ds-hubc.hasmi,html .hubc.hasmi{grid-template-columns:44px 1fr 14px!important;column-gap:12px!important;align-items:center}
+html .ds-hubc.hasmi>.ds-mit,html .hubc.hasmi>.ds-mit{grid-column:1!important;grid-row:1/3!important}
+html .ds-hubc.hasmi>b,html .hubc.hasmi>b{grid-column:2!important;grid-row:1!important}
+html .ds-hubc.hasmi>span,html .hubc.hasmi>span{grid-column:2!important;grid-row:2!important}
+html .ds-hubc.hasmi>i,html .hubc.hasmi>i{grid-column:3!important;grid-row:1/3!important}
+/* 탭: 아이콘이 글자 위에 (선택된 탭은 글자색을 따라감) */
+html .tabs button.hasmi,html .ds-tabs button.hasmi{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;line-height:1.2}
+html .tabs button.hasmi .ds-mi.tab,html .ds-tabs button.hasmi .ds-mi.tab{width:19px;height:19px}
+html .tabs button[aria-selected=true] .ds-mi.tab,html .ds-tabs button[aria-selected=true] .ds-mi.tab{color:inherit}
+
+/* ── Pet 「함께 산책한 반려동물」 체크 칩: 체크 상자가 글자 위로 뜨던 정렬 문제 → 알약 칩 + 같은 크기 체크 상자 ── */
+html[data-ds-service="pet"] .wm-chk{display:inline-flex!important;align-items:center;gap:10px;min-height:48px;margin:0!important;padding:0 18px!important;border-radius:999px;border:1px solid var(--u-hair2);background:var(--u-surf)}
+html[data-ds-service="pet"] .wm-chk input{-webkit-appearance:none;appearance:none;display:grid;place-content:center;flex:0 0 22px;width:22px!important;height:22px!important;min-height:0!important;margin:0!important;padding:0!important;position:static;transform:none;border:2px solid var(--u-hair2);border-radius:7px;background:transparent}
+html[data-ds-service="pet"] .wm-chk input:checked{background:var(--u-acc);border-color:var(--u-acc)}
+html[data-ds-service="pet"] .wm-chk input:checked::after{content:"";width:6px;height:11px;border:solid var(--u-on);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+html[data-ds-service="pet"] .wm-chk span{display:inline!important;margin:0!important;font-weight:700;line-height:1}
+html[data-ds-service="pet"] .wm-chk:has(input:checked){border-color:var(--u-acc);background:var(--u-soft)}
+
+/* ============================================================================
+   7. 프리미엄 마감 (v2.75.0) — 5개 서비스 공통. 모양(모서리·색)은 건드리지 않고 "질감"만 다듬습니다.
+      · 글자 선명도·자간, 얇고 부드러운 테두리 + 아주 옅은 깊이감, 버튼 눌림/호버 반응, 포커스 링, 부드러운 전환
+      · 되돌리기: 이 §7 전체 삭제
+   ============================================================================ */
+html[data-ds-brand]{--ac:var(--u-acc,var(--gold,#E8B04B));--sh1:0 1px 2px rgba(15,18,24,.05),0 10px 28px -14px rgba(15,18,24,.16);--ease:cubic-bezier(.2,.7,.2,1)}
+html[data-ds-brand][data-ds-theme="dark"]{--sh1:0 1px 0 rgba(255,255,255,.05) inset,0 12px 30px -16px rgba(0,0,0,.7)}
+@media (prefers-color-scheme:dark){html[data-ds-brand]:not([data-ds-theme]){--sh1:0 1px 0 rgba(255,255,255,.05) inset,0 12px 30px -16px rgba(0,0,0,.7)}}
+html[data-ds-brand] body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font-feature-settings:"tnum" 0}
+html[data-ds-brand] h1{letter-spacing:-.02em;line-height:1.3}
+html[data-ds-brand] h2{letter-spacing:-.012em}
+html[data-ds-brand] h3{letter-spacing:-.01em}
+html[data-ds-brand] ::selection{background:color-mix(in srgb,var(--ac) 28%,transparent)}
+/* 카드: 옅은 깊이감 */
+html[data-ds-brand] .card,html[data-ds-brand] .panel,html[data-ds-brand] .tile,html[data-ds-brand] .seccard,html[data-ds-brand] .kpi,html[data-ds-brand] .ds-hubc,html[data-ds-brand] .hubc,html[data-ds-brand] .ds-tabs,html[data-ds-brand] .tabs{box-shadow:var(--sh1)}
+html[data-ds-brand="pet"] .card,html[data-ds-brand="pet"] .ds-hubc{box-shadow:0 6px 22px rgba(20,40,34,.07)}
+html[data-ds-brand] .ds-hubc,html[data-ds-brand] .hubc{transition:transform .18s var(--ease),box-shadow .18s var(--ease),border-color .18s var(--ease)}
+@media (hover:hover){html[data-ds-brand] .ds-hubc:hover,html[data-ds-brand] .hubc:hover{transform:translateY(-1px);border-color:color-mix(in srgb,var(--ac) 45%,var(--u-hair,var(--hair,#ccc)))}}
+html[data-ds-brand] .ds-hubc:active,html[data-ds-brand] .hubc:active{transform:scale(.99)}
+/* 버튼: 눌림·전환, 대표 버튼은 옅은 윗면 빛 */
+html[data-ds-brand] .btn,html[data-ds-brand] .btn-primary,html[data-ds-brand] .btn-ghost,html[data-ds-brand] .btn-line,html[data-ds-brand] .ds-btn,html[data-ds-brand] .iconb{transition:transform .12s var(--ease),background-color .18s var(--ease),border-color .18s var(--ease),box-shadow .18s var(--ease),opacity .18s}
+html[data-ds-brand] .btn:active,html[data-ds-brand] .btn-primary:active,html[data-ds-brand] .btn-ghost:active,html[data-ds-brand] .btn-line:active,html[data-ds-brand] .iconb:active{transform:scale(.985)}
+html[data-ds-brand] .btn.pri,html[data-ds-brand] .btn-primary,html[data-ds-brand="cv"] .btn:not(.btn--ghost):not(.btn--danger){box-shadow:0 1px 0 rgba(255,255,255,.22) inset,0 8px 18px -10px var(--ac)}
+/* 입력: 부드러운 포커스 */
+html[data-ds-brand] input,html[data-ds-brand] select,html[data-ds-brand] textarea{transition:border-color .18s var(--ease),box-shadow .18s var(--ease),background-color .18s}
+html[data-ds-brand] input:focus-visible,html[data-ds-brand] select:focus-visible,html[data-ds-brand] textarea:focus-visible{outline:none!important;border-color:var(--ac)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--ac) 18%,transparent)!important}
+html[data-ds-brand] a:focus-visible,html[data-ds-brand] button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+/* 탭·칩 전환 */
+html[data-ds-brand] .tabs button,html[data-ds-brand] .ds-tabs button,html[data-ds-brand] .chips button,html[data-ds-brand] .chip{transition:background-color .2s var(--ease),color .2s var(--ease),border-color .2s var(--ease),box-shadow .2s var(--ease)}
+/* 표·구분선: 더 가늘고 정돈 */
+html[data-ds-brand] table th{text-transform:none;letter-spacing:.01em}
+html[data-ds-brand] .tbl tbody tr{transition:background-color .15s}
+@media (hover:hover){html[data-ds-brand] .tbl tbody tr:hover{background:color-mix(in srgb,var(--ac) 5%,transparent)}}
+/* 숫자는 항상 가지런히 */
+html[data-ds-brand] .kpi .v,html[data-ds-brand] .num,html[data-ds-brand] .tbl td{font-variant-numeric:tabular-nums}
+/* 스크롤바(데스크톱) 얇게 */
+@media (hover:hover){html[data-ds-brand]{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ac) 35%,transparent) transparent}}
+/* 모션 줄이기 설정 존중 */
+@media (prefers-reduced-motion:reduce){html[data-ds-brand] *{transition:none!important;animation-duration:.01ms!important}}
