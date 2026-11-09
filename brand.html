@@ -107,6 +107,14 @@ ol.pr li p{color:#4A4946;font-size:14.5px}
 @media (max-width:640px){.doc{padding:40px 20px 64px}.doc h1{font-size:25px}.hero{padding:28px 20px}.doc section.meaning{padding:28px 20px}.g3{grid-template-columns:1fr 1fr}}
 @media (max-width:420px){.g3{grid-template-columns:1fr}}
 
+.tw{overflow-x:auto;margin-top:4px}
+table.bt{width:100%;border-collapse:collapse;font-size:14px;line-height:1.7}
+table.bt th,table.bt td{border:1px solid var(--hair);padding:10px 12px;text-align:left;vertical-align:top;word-break:keep-all}
+table.bt th{font-size:12px;letter-spacing:.06em;color:var(--mid);font-weight:600;background:rgba(127,127,127,.08)}
+table.bt td:first-child{font-weight:600;white-space:nowrap}
+.do li{overflow-wrap:anywhere;min-width:0}.do{grid-template-columns:minmax(0,1fr)}
+.steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+.steps .card h3{margin-bottom:8px}
 /* 화면 모드(라이트/다크) 대응 — 설정에 맞춰 배경·글자색이 대비되도록 */
 .hero .logo.lg-lt{display:none}
 .top .bm .ds-logo.lg-lt{display:inline-block}.top .bm .ds-logo.lg-dk{display:none}
@@ -126,7 +134,8 @@ html[data-ds-theme="dark"]{--paper:#0E0E10;--ink:#F4F3EF;--mid:#A3A29E;--hair:#2
 html[data-ds-theme="dark"] .top .bm,html[data-ds-theme="dark"] .top .links a:hover,html[data-ds-theme="dark"] .top .links a[aria-current]{color:#F4F3EF!important}
 html[data-ds-theme="dark"] .hero,html[data-ds-theme="dark"] .doc section.meaning{background:#050506;border:1px solid var(--hair)}
 html[data-ds-theme="dark"] .card{background:#17171A}
-html[data-ds-theme="dark"] .card p,html[data-ds-theme="dark"] ol.pr li p,html[data-ds-theme="dark"] .rule{color:#C9C8C4}
+html[data-ds-theme="dark"] .card p,html[data-ds-theme="dark"] ol.pr li p,html[data-ds-theme="dark"] .rule,html[data-ds-theme="dark"] .do li,html[data-ds-theme="dark"] table.bt td{color:#C9C8C4}
+html[data-ds-theme="dark"] .do li::before{color:var(--lav)}
 html[data-ds-theme="dark"] .card .k,html[data-ds-theme="dark"] ol.pr li::before{color:var(--lav)}
 html[data-ds-theme="dark"] .rule{border-left-color:var(--lav)}
 </style>
@@ -142,57 +151,78 @@ html[data-ds-theme="dark"] .rule{border-left-color:var(--lav)}
 <main class="doc">
   <p class="kicker">Brand Identity</p>
   <h1>DATASMITH 브랜드 — BI · CI</h1>
-  <p class="meta-line">DATASMITH의 브랜드 철학과 로고, 컬러와 서체, 사용 규칙을 소개합니다.</p>
+  <p class="meta-line">DATASMITH의 브랜드 철학과 로고, 컬러와 서체, 사용 규칙을 소개합니다. · 2026년 11월 8일 기준</p>
   <div class="hero"><div class="in"><img class="logo lg-dk" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDEyIiBoZWlnaHQ9IjIyMCIgdmlld0JveD0iMCAwIDEwMTIgMjIwIj48cGF0aCBmaWxsPSIjRjRGM0VGIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDYwLjAwIDYwLjAwKSBzY2FsZSgxLjAwMDApIiBkPSJNMTQgMCBIODQgVjYwIEw0NCAxMDAgSDAgVjE0IFogTTE2IDE2IEg2OCBWNTMuNCBMMzcuNCA4NCBIMTYgWiIvPjxwYXRoIGZpbGw9IiNGNEYzRUYiIGZpbGwtcnVsZT0iZXZlbm9kZCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTY4LjAwIDYwLjAwKSBzY2FsZSgxLjAwMDApIiBkPSJNMTQgMCBIODQgVjg2IEw3MCAxMDAgSDY4IFY2MiBIMTYgVjEwMCBIMCBWMTQgWiBNMTYgMTYgSDY4IFY0NiBIMTYgWiIvPjxwYXRoIGZpbGw9IiNGNEYzRUYiIGZpbGwtcnVsZT0iZXZlbm9kZCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjc2LjAwIDYwLjAwKSBzY2FsZSgxLjAwMDApIiBkPSJNMTQgMCBIODAgVjE2IEg0OCBWODYgTDM0IDEwMCBIMzIgVjE2IEgwIFYxNCBaIi8+PHBhdGggZmlsbD0iI0Y0RjNFRiIgZmlsbC1ydWxlPSJldmVub2RkIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzODAuMDAgNjAuMDApIHNjYWxlKDEuMDAwMCkiIGQ9Ik0xNCAwIEg4NCBWODYgTDcwIDEwMCBINjggVjYyIEgxNiBWMTAwIEgwIFYxNCBaIE0xNiAxNiBINjggVjQ2IEgxNiBaIi8+PHBhdGggZmlsbD0iI0Y0RjNFRiIgZmlsbC1ydWxlPSJldmVub2RkIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0ODguMDAgNjAuMDApIHNjYWxlKDEuMDAwMCkiIGQ9Ik0xNCAwIEg4MCBWMTYgSDE2IFY0MiBIODAgVjg2IEw2NiAxMDAgSDAgVjg0IEg2NCBWNTggSDAgVjE0IFoiLz48cGF0aCBmaWxsPSIjRjRGM0VGIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDU5Mi4wMCA2MC4wMCkgc2NhbGUoMS4wMDAwKSIgZD0iTTE0IDAgSDEwMCBWODYgTDg2IDEwMCBIODQgVjE2IEg1OCBWMTAwIEg0MiBWMTYgSDE2IFYxMDAgSDAgVjE0IFoiLz48cGF0aCBmaWxsPSIjQzNCNEYyIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDcwNi4wMCA2MC4wMCkgc2NhbGUoMS4wMDAwKSIgZD0iTTI4IDAgSDQ0IEwxNiAxMDAgSDAgWiIvPjxwYXRoIGZpbGw9IiNGNEYzRUYiIGZpbGwtcnVsZT0iZXZlbm9kZCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNzY0LjAwIDYwLjAwKSBzY2FsZSgxLjAwMDApIiBkPSJNMTQgMCBIODAgVjE2IEg0OCBWODYgTDM0IDEwMCBIMzIgVjE2IEgwIFYxNCBaIi8+PHBhdGggZmlsbD0iI0Y0RjNFRiIgZmlsbC1ydWxlPSJldmVub2RkIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg4NjguMDAgNjAuMDApIHNjYWxlKDEuMDAwMCkiIGQ9Ik0xNCAwIEgxNiBWNDIgSDY4IFYwIEg4NCBWODYgTDcwIDEwMCBINjggVjU4IEgxNiBWMTAwIEgwIFYxNCBaIi8+PC9zdmc+" alt="DATASMITH 로고 — DATASM/TH"><img class="logo lg-lt" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDEyIiBoZWlnaHQ9IjIyMCIgdmlld0JveD0iMCAwIDEwMTIgMjIwIj48cGF0aCBmaWxsPSIjMEEwQTBCIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDYwLjAwIDYwLjAwKSBzY2FsZSgxLjAwMDApIiBkPSJNMTQgMCBIODQgVjYwIEw0NCAxMDAgSDAgVjE0IFogTTE2IDE2IEg2OCBWNTMuNCBMMzcuNCA4NCBIMTYgWiIvPjxwYXRoIGZpbGw9IiMwQTBBMEIiIGZpbGwtcnVsZT0iZXZlbm9kZCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTY4LjAwIDYwLjAwKSBzY2FsZSgxLjAwMDApIiBkPSJNMTQgMCBIODQgVjg2IEw3MCAxMDAgSDY4IFY2MiBIMTYgVjEwMCBIMCBWMTQgWiBNMTYgMTYgSDY4IFY0NiBIMTYgWiIvPjxwYXRoIGZpbGw9IiMwQTBBMEIiIGZpbGwtcnVsZT0iZXZlbm9kZCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjc2LjAwIDYwLjAwKSBzY2FsZSgxLjAwMDApIiBkPSJNMTQgMCBIODAgVjE2IEg0OCBWODYgTDM0IDEwMCBIMzIgVjE2IEgwIFYxNCBaIi8+PHBhdGggZmlsbD0iIzBBMEEwQiIgZmlsbC1ydWxlPSJldmVub2RkIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzODAuMDAgNjAuMDApIHNjYWxlKDEuMDAwMCkiIGQ9Ik0xNCAwIEg4NCBWODYgTDcwIDEwMCBINjggVjYyIEgxNiBWMTAwIEgwIFYxNCBaIE0xNiAxNiBINjggVjQ2IEgxNiBaIi8+PHBhdGggZmlsbD0iIzBBMEEwQiIgZmlsbC1ydWxlPSJldmVub2RkIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0ODguMDAgNjAuMDApIHNjYWxlKDEuMDAwMCkiIGQ9Ik0xNCAwIEg4MCBWMTYgSDE2IFY0MiBIODAgVjg2IEw2NiAxMDAgSDAgVjg0IEg2NCBWNTggSDAgVjE0IFoiLz48cGF0aCBmaWxsPSIjMEEwQTBCIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDU5Mi4wMCA2MC4wMCkgc2NhbGUoMS4wMDAwKSIgZD0iTTE0IDAgSDEwMCBWODYgTDg2IDEwMCBIODQgVjE2IEg1OCBWMTAwIEg0MiBWMTYgSDE2IFYxMDAgSDAgVjE0IFoiLz48cGF0aCBmaWxsPSIjNkU1OEI4IiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDcwNi4wMCA2MC4wMCkgc2NhbGUoMS4wMDAwKSIgZD0iTTI4IDAgSDQ0IEwxNiAxMDAgSDAgWiIvPjxwYXRoIGZpbGw9IiMwQTBBMEIiIGZpbGwtcnVsZT0iZXZlbm9kZCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNzY0LjAwIDYwLjAwKSBzY2FsZSgxLjAwMDApIiBkPSJNMTQgMCBIODAgVjE2IEg0OCBWODYgTDM0IDEwMCBIMzIgVjE2IEgwIFYxNCBaIi8+PHBhdGggZmlsbD0iIzBBMEEwQiIgZmlsbC1ydWxlPSJldmVub2RkIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg4NjguMDAgNjAuMDApIHNjYWxlKDEuMDAwMCkiIGQ9Ik0xNCAwIEgxNiBWNDIgSDY4IFYwIEg4NCBWODYgTDcwIDEwMCBINjggVjU4IEgxNiBWMTAwIEgwIFYxNCBaIi8+PC9zdmc+" alt="DATASMITH 로고 — DATASM/TH"><p class="line">Data, something — and someone in the middle.</p></div></div>
 
 
   <section>
     <p class="kicker sk">01 · Who we are</p>
     <h2>흩어진 기록을 두드려,<br>한 사람의 이야기로.</h2>
-    <p class="lead" style="margin-top:20px"><b>DATASMITH는 삶의 모든 기록을 한곳에 모으고 다듬어, 더 나은 선택으로 잇는 통합 라이프스타일 트래킹 플랫폼입니다.</b> DATA는 재료이고, SMITH는 그 재료를 다루는 장인입니다. 대장장이가 쇠를 달구고 두드려 도구를 만들듯, 우리는 일상의 기록을 모아 다듬고 서로 엮어 기록만으로는 보이지 않던 <b>새로운 데이터</b>를 만들어 냅니다.</p>
-    <p class="lead" style="margin-top:14px">DATASMITH는 한 분야에 머물지 않습니다. 기록할 가치가 있는 삶의 영역이라면 어디든, 같은 계정과 같은 규칙 위에 새 서비스로 더해 갑니다.</p>
+    <p class="lead" style="margin-top:20px"><b>DATASMITH는 삶의 모든 기록을 한곳에 모으고 다듬어, 더 나은 선택으로 잇는 통합 라이프스타일 트래킹 플랫폼입니다.</b></p>
+    <p class="lead" style="margin-top:14px">이름은 두 단어로 되어 있습니다. DATA는 재료이고, SMITH는 그 재료를 다루는 장인입니다. 대장장이가 쇠를 달구고 두드려 도구를 만들듯, 우리는 일상의 기록을 모으고 다듬고 서로 엮어 <b>새로운 데이터</b>를 만들어 냅니다. 비용, 위험도, 추세, 다음 시점처럼 기록 하나만으로는 보이지 않던 값이 그 결과물입니다.</p>
+    <p class="lead" style="margin-top:14px">DATASMITH는 한 분야에 머물지 않습니다. 기록할 가치가 있는 삶의 영역이라면 어디든, 같은 계정·같은 규칙 위에 새 서비스로 더해 갑니다.</p>
+    <p class="lead" style="margin-top:14px">그래서 우리의 약속은 한 줄입니다. <b>Craft Your Life with Data.</b> 데이터가 삶을 대신 결정하지 않습니다. 사람이 자기 삶을 설계하도록 데이터가 손에 쥐어지는 도구가 됩니다.</p>
+  </section>
+
+  <section>
+    <p class="kicker sk">02 · The problem</p>
+    <h2>기록은 많지만, 한 사람의 기록은 한 곳에 없습니다.</h2>
+    <p class="lead" style="margin-top:20px">지출과 소유, 건강과 돌봄, 일과 성장, 습관과 관계 — 삶의 기록은 영역마다 다른 앱·메모·대화방에 흩어져 있습니다. 도구가 늘수록 계정·알림·설정·백업도 함께 흩어집니다.</p>
+    <p class="lead" style="margin-top:14px">그 결과 사람들은 중요한 질문에 감으로 답합니다.</p>
+    <ul class="do" style="margin-top:14px">
+      <li>지금 이 선택은 나에게 실제로 얼마의 비용인가?</li>
+      <li>지난 몇 달 동안 무엇이 달라졌고, 그 원인은 무엇인가?</li>
+      <li>다음에 챙겨야 할 것은 언제, 무엇인가?</li>
+    </ul>
+    <p class="lead" style="margin-top:20px">답은 이미 기록 안에 있습니다. 다만 흩어져 있고, 다듬어지지 않았을 뿐입니다. DATASMITH는 이 두 가지, <b>흩어짐과 다듬어지지 않음</b>을 해결하기 위해 존재합니다.</p>
   </section>
 <section class="meaning">
-  
-    <p class="kicker sk">02 · The middle</p>
+    <p class="kicker sk">03 · The middle</p>
     <svg viewBox="-4 -4 472 108" style="height:clamp(64px,11vw,128px);width:auto;display:block" role="img" aria-label="SM/TH"><path fill="#F4F3EF" fill-rule="evenodd" transform="translate(0.00 0.00) scale(1.0000)" d="M14 0 H80 V16 H16 V42 H80 V86 L66 100 H0 V84 H64 V58 H0 V14 Z"></path><path fill="#F4F3EF" fill-rule="evenodd" transform="translate(104.00 0.00) scale(1.0000)" d="M14 0 H100 V86 L86 100 H84 V16 H58 V100 H42 V16 H16 V100 H0 V14 Z"></path><path fill="#C3B4F2" fill-rule="evenodd" transform="translate(218.00 0.00) scale(1.0000)" d="M28 0 H44 L16 100 H0 Z"></path><path fill="#F4F3EF" fill-rule="evenodd" transform="translate(276.00 0.00) scale(1.0000)" d="M14 0 H80 V16 H48 V86 L34 100 H32 V16 H0 V14 Z"></path><path fill="#F4F3EF" fill-rule="evenodd" transform="translate(380.00 0.00) scale(1.0000)" d="M14 0 H16 V42 H68 V0 H84 V86 L70 100 H68 V58 H16 V100 H0 V14 Z"></path></svg>
+    <p class="lead" style="margin-top:32px">SMITH의 I는 나, 곧 한 사람입니다. 똑바로 서 있던 그 I가 기울어 '/'가 되었습니다. 사람이 빠진 것이 아니라, 데이터를 깎으려고 몸을 기울인 자세입니다. '/'를 걷어내면 SMTH, 곧 something이 남습니다.</p>
+    <p class="lead" style="margin-top:14px">something → 무언가 → 무엇이든 → 형태도 쓰임도 정해지지 않은 것 → <b>정의되지 않은 데이터(undefined data)</b>. 이것이 데이터의 원래 상태이고, DATASMITH가 한 분야에 머물지 않는 이유입니다. 우리가 다루는 재료는 '무엇이든'이기 때문입니다.</p>
     <div class="reads">
-      <div><b>SMITH</b><p>데이터를 단련하는 장인.</p></div>
-      <div><b>SMTH = something</b><p>아직 이름 붙지 않은 삶의 영역, 앞으로 더해질 서비스, 기록에서 새로 태어날 데이터.</p></div>
+      <div><b>칼날 · Cut</b><p>정해지지 않은 덩어리를 깎아 형태를 만드는 한 번의 절단. 로고의 모든 모서리를 깎은 그 45°입니다.</p></div>
+      <div><b>나누기 · ÷</b><p>데이터는 무언가로 나눌 때 의미가 생깁니다. 가격 / 사용한 날 = 하루 비용, 반응 / 급여한 날 = 위험도. DATASMITH가 만드는 새로운 데이터는 모두 이런 나누기입니다.</p></div>
+      <div><b>기준 · I</b><p>그 나누기의 기준 자리에 원래 I, 곧 사람이 있습니다. 같은 데이터도 누구를 기준으로 깎느냐에 따라 의미가 달라집니다.</p></div>
     </div>
-    <p class="lead" style="margin-top:36px">그 something의 <b>정가운데에 '/'가 있습니다.</b> 원래 I가 있던 자리, 곧 나, 한 사람입니다. DATASMITH는 무엇이든 기록하고 무엇이든 만들 수 있지만, 그 중심에는 언제나 사람이 서 있습니다. 데이터가 사람을 대신하지 않고, 사람이 데이터 한가운데에서 길을 냅니다.</p>
-    <p class="quote">Craft Your Life with Data.</p>
+    <p class="lead" style="margin-top:36px">그래서 SM/TH는 이것을 뜻합니다. <b>정의되지 않은 무언가를, 한 사람을 기준으로 깎아, 그 사람에게 의미 있는 것으로 정의한다.</b> 로고에서 색이 들어간 곳이 이 '/' 하나뿐인 이유입니다. 데이터가 의미를 갖는 순간, 그 기준에는 언제나 사람이 서 있습니다.</p>
+    <p class="quote">Undefined data, defined by you.</p>
 </section>
 
 
   <section>
-    <p class="kicker sk">03 · Philosophy</p>
-    <h2>기록한다 → 단련한다 → 길이 된다</h2>
-    <p class="lead" style="margin:16px 0 32px">모든 기능은 이 세 단계 중 하나를 위해 존재하고, 순서를 건너뛰지 않습니다. 기록 없이 분석하지 않고, 분석 없이 결론을 내리지 않습니다.</p>
-    <div class="grid g3">
-      <div class="card"><div class="shape"><svg width="62" height="74" viewBox="0 0 84 100" aria-hidden="true"><rect width="84" height="100" fill="#B5B4AF"/></svg></div><p class="k">RECORD</p><h3>기록한다</h3><p>깎이지 않은 원석. 어떤 영역이든 같은 방식으로, 부담 없이 빠짐없이 남깁니다.</p></div>
-      <div class="card"><div class="shape"><svg width="62" height="74" viewBox="0 0 84 100" aria-hidden="true"><path d="M14 0 H84 V86 L70 100 H0 V14 Z" fill="#57565B"/></svg></div><p class="k">CRAFT</p><h3>단련한다</h3><p>모서리를 깎습니다. 기록과 기록을 엮고 계산해, 새로운 데이터를 만들어 냅니다.</p></div>
-      <div class="card"><div class="shape"><svg width="33" height="74" viewBox="0 0 44 100" aria-hidden="true"><path d="M28 0 H44 L16 100 H0 Z" fill="#6E58B8"/></svg></div><p class="k">PATH</p><h3>길이 된다</h3><p>남는 것은 하나의 '/'. 다듬어진 데이터가 다음 선택의 길이 됩니다. 결정은 언제나 사람의 몫입니다.</p></div>
+    <p class="kicker sk">04 · Philosophy</p>
+    <h2>무엇이든 → 정의되지 않은 데이터 → 깎다 → 정의된다</h2>
+    <p class="lead" style="margin:16px 0 32px">모든 데이터는 정의되지 않은 채로 시작하고, 한 사람을 기준으로 깎여야 비로소 의미를 갖습니다. 모든 기능은 이 네 단계 중 하나를 위해 존재하고, 순서를 건너뛰지 않습니다.</p>
+    <div class="grid g4 steps">
+      <div class="card"><p class="k">1 · SOMETHING</p><h3>무엇이든</h3><p><b>뜻</b> 삶의 모든 기록. 어떤 영역이든 가리지 않고 담습니다.</p><p style="margin-top:8px"><b>제품에서</b> 어떤 영역이든 같은 방식으로 남기는 통합 기록 구조, 하나의 계정·알림·백업.</p></div>
+      <div class="card"><p class="k">2 · UNDEFINED DATA</p><h3>정의되지 않은 데이터</h3><p><b>뜻</b> 영수증 한 장, 산책 기록 한 줄은 그 자체로는 아무 의미도 정해지지 않은 원석입니다.</p><p style="margin-top:8px"><b>제품에서</b> 네트워크가 끊겨도 저장되는 로컬 우선 설계, 한 번의 터치로 남기는 빠른 기록.</p></div>
+      <div class="card"><p class="k">3 · CUT</p><h3>깎다</h3><p><b>뜻</b> 똑바로 서 있던 사람(I)이 데이터에 손을 대려고 몸을 기울인 순간, 곧 '/'입니다. 기준을 대고, 나누고, 깎습니다.</p><p style="margin-top:8px"><b>제품에서</b> 비용 환산, 위험도 판정, 추세 감지처럼 기록을 기준으로 나눠 지표로 바꾸는 분석 엔진.</p></div>
+      <div class="card"><p class="k">4 · DEFINED</p><h3>나를 기준으로 정의된다</h3><p><b>뜻</b> 같은 데이터라도 누구를 기준으로 깎았느냐에 따라 의미가 달라집니다. 그 사람에게만 의미 있는 데이터가 됩니다.</p><p style="margin-top:8px"><b>제품에서</b> 내 상황에 맞춘 판단 보조와 알림. 결정은 언제나 사람의 몫입니다.</p></div>
     </div>
+    <p class="rule">이 네 단계는 로고에도 그대로 담겨 있습니다. SMTH는 무엇이든, 깎기 전 덩어리는 정의되지 않은 데이터, 기울어진 '/'는 깎는 사람, 모서리가 깎인 글자는 정의된 데이터입니다.</p>
   </section>
 
   <section>
-    <p class="kicker sk">04 · Principles</p>
-    <h2>장인의 원칙</h2>
-    <p class="lead" style="margin:16px 0 24px">새 서비스가 얼마나 늘어나든, 다음 다섯 가지는 바뀌지 않습니다.</p>
+    <p class="kicker sk">05 · Principles</p>
+    <h2>장인의 원칙: 우리가 지키는 다섯 가지</h2>
+    <p class="lead" style="margin:16px 0 24px">새 서비스가 얼마나 늘어나든, 다음 다섯 가지는 바뀌지 않습니다. 설계와 개발, 문구까지 모두 이 기준으로 판단합니다.</p>
     <ol class="pr">
-      <li><div><h3>사람이 중심에 있다</h3><p>데이터는 판단을 돕고, 결정은 사람이 합니다. 무거운 영역일수록 진단이 아닌 참고임을 밝힙니다.</p></div></li>
-      <li><div><h3>저장된 기록에서만 계산한다</h3><p>만들어 낸 데이터는 모두 사용자가 남긴 기록에서 출발하고, 그 근거를 함께 보여줍니다.</p></div></li>
-      <li><div><h3>필요한 것만 모은다</h3><p>얻을 수 있는 것이 아니라 꼭 필요한 것만 수집합니다. 민감한 정보일수록 기기 안에 머물게 합니다.</p></div></li>
-      <li><div><h3>기록은 사용자의 것이다</h3><p>언제든 내려받고, 옮기고, 지울 수 있어야 합니다. 삭제는 두 번 확인합니다.</p></div></li>
-      <li><div><h3>쌓인 것은 무너뜨리지 않는다</h3><p>서비스가 확장되어도 기존 기록이 깨지지 않도록, 바꾸기보다 위에 더해 갑니다.</p></div></li>
+      <li><div><h3>사람이 중심에 있다</h3><p>데이터는 판단을 돕고, 결정은 사람이 합니다. 건강·돈·진로처럼 무거운 영역에서는 항상 ‘진단이 아닌 참고’임을 밝힙니다.</p></div></li>
+      <li><div><h3>저장된 기록에서만 계산한다</h3><p>만들어 낸 데이터는 모두 사용자가 남긴 기록에서 출발하고, 그 근거를 함께 보여줍니다. 추측을 사실처럼 말하지 않습니다.</p></div></li>
+      <li><div><h3>필요한 것만 모은다</h3><p>얻을 수 있는 것이 아니라 꼭 필요한 것만 수집합니다. 더 민감한 정보일수록 기기 안에 머물게 합니다.</p></div></li>
+      <li><div><h3>기록은 사용자의 것이다</h3><p>언제든 내려받고, 옮기고, 지울 수 있어야 합니다. 새 기능이 쌓는 데이터는 백업에서 빠지지 않고, 삭제는 두 번 확인합니다.</p></div></li>
+      <li><div><h3>쌓인 것은 무너뜨리지 않는다</h3><p>서비스가 확장되어도 기존 기록이 깨지지 않도록, 구조를 바꾸기보다 위에 더해 갑니다.</p></div></li>
     </ol>
   </section>
 
   <section>
-    <p class="kicker sk">05 · BI — Logo</p>
+    <p class="kicker sk">06 · BI — Logo</p>
     <h2>DATASM/TH</h2>
-    <p class="lead" style="margin:16px 0 32px">기성 서체가 아닌, 직선과 직각만으로 직접 그린 9개의 글자. 모든 글자의 왼쪽 위와 오른쪽 아래를 같은 45°로 깎았고, I의 자리에는 그 절단이 글자가 된 '/' 하나를 두었습니다. 로고에서 색이 들어가는 곳은 이 '/' 하나뿐입니다.</p>
+    <p class="lead" style="margin:16px 0 24px">로고는 장식이 아니라 철학의 요약입니다. 세 가지 결정으로 만들어졌습니다.</p>
+    <div class="tw"><table class="bt"><tr><th>결정</th><th>형태</th><th>의미</th></tr><tr><td>직접 그린 글자</td><td>기성 서체가 아닌, 직선과 직각만으로 설계한 9개 글자</td><td>우리는 남의 도구를 빌리지 않고 직접 만듭니다. 곡선 없는 직선은 데이터를 다루는 정확함입니다.</td></tr><tr><td>왼쪽 위·오른쪽 아래 절단</td><td>모든 글자의 같은 두 모서리를 같은 45°로 깎음</td><td>한 사람의 손이 같은 규칙으로 다듬었다는 흔적입니다. 모든 서비스가 하나의 규칙을 따른다는 약속이기도 합니다.</td></tr><tr><td>I 자리의 '/'</td><td>I를 대신하는 라벤더색 사선 하나</td><td>절단 자체가 글자가 된 모습입니다. 데이터를 깎으려고 몸을 기울인 사람(I)이자, 데이터를 나에게 맞게 나누는 기준입니다.</td></tr></table></div>
+    <div style="height:28px"></div>
     <div class="grid g2">
       <div class="tile"><div class="box dk"><img class="hz" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDEyIiBoZWlnaHQ9IjIyMCIgdmlld0JveD0iMCAwIDEwMTIgMjIwIj48cGF0aCBmaWxsPSIjRjRGM0VGIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDYwLjAwIDYwLjAwKSBzY2FsZSgxLjAwMDApIiBkPSJNMTQgMCBIODQgVjYwIEw0NCAxMDAgSDAgVjE0IFogTTE2IDE2IEg2OCBWNTMuNCBMMzcuNCA4NCBIMTYgWiIvPjxwYXRoIGZpbGw9IiNGNEYzRUYiIGZpbGwtcnVsZT0iZXZlbm9kZCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTY4LjAwIDYwLjAwKSBzY2FsZSgxLjAwMDApIiBkPSJNMTQgMCBIODQgVjg2IEw3MCAxMDAgSDY4IFY2MiBIMTYgVjEwMCBIMCBWMTQgWiBNMTYgMTYgSDY4IFY0NiBIMTYgWiIvPjxwYXRoIGZpbGw9IiNGNEYzRUYiIGZpbGwtcnVsZT0iZXZlbm9kZCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjc2LjAwIDYwLjAwKSBzY2FsZSgxLjAwMDApIiBkPSJNMTQgMCBIODAgVjE2IEg0OCBWODYgTDM0IDEwMCBIMzIgVjE2IEgwIFYxNCBaIi8+PHBhdGggZmlsbD0iI0Y0RjNFRiIgZmlsbC1ydWxlPSJldmVub2RkIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzODAuMDAgNjAuMDApIHNjYWxlKDEuMDAwMCkiIGQ9Ik0xNCAwIEg4NCBWODYgTDcwIDEwMCBINjggVjYyIEgxNiBWMTAwIEgwIFYxNCBaIE0xNiAxNiBINjggVjQ2IEgxNiBaIi8+PHBhdGggZmlsbD0iI0Y0RjNFRiIgZmlsbC1ydWxlPSJldmVub2RkIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0ODguMDAgNjAuMDApIHNjYWxlKDEuMDAwMCkiIGQ9Ik0xNCAwIEg4MCBWMTYgSDE2IFY0MiBIODAgVjg2IEw2NiAxMDAgSDAgVjg0IEg2NCBWNTggSDAgVjE0IFoiLz48cGF0aCBmaWxsPSIjRjRGM0VGIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDU5Mi4wMCA2MC4wMCkgc2NhbGUoMS4wMDAwKSIgZD0iTTE0IDAgSDEwMCBWODYgTDg2IDEwMCBIODQgVjE2IEg1OCBWMTAwIEg0MiBWMTYgSDE2IFYxMDAgSDAgVjE0IFoiLz48cGF0aCBmaWxsPSIjQzNCNEYyIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDcwNi4wMCA2MC4wMCkgc2NhbGUoMS4wMDAwKSIgZD0iTTI4IDAgSDQ0IEwxNiAxMDAgSDAgWiIvPjxwYXRoIGZpbGw9IiNGNEYzRUYiIGZpbGwtcnVsZT0iZXZlbm9kZCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNzY0LjAwIDYwLjAwKSBzY2FsZSgxLjAwMDApIiBkPSJNMTQgMCBIODAgVjE2IEg0OCBWODYgTDM0IDEwMCBIMzIgVjE2IEgwIFYxNCBaIi8+PHBhdGggZmlsbD0iI0Y0RjNFRiIgZmlsbC1ydWxlPSJldmVub2RkIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg4NjguMDAgNjAuMDApIHNjYWxlKDEuMDAwMCkiIGQ9Ik0xNCAwIEgxNiBWNDIgSDY4IFYwIEg4NCBWODYgTDcwIDEwMCBINjggVjU4IEgxNiBWMTAwIEgwIFYxNCBaIi8+PC9zdmc+" alt="DATASMITH 가로형 로고 — 어두운 배경"></div><p class="cap">가로형 — 어두운 배경</p></div>
       <div class="tile"><div class="box lt"><img class="hz" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDEyIiBoZWlnaHQ9IjIyMCIgdmlld0JveD0iMCAwIDEwMTIgMjIwIj48cGF0aCBmaWxsPSIjMEEwQTBCIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDYwLjAwIDYwLjAwKSBzY2FsZSgxLjAwMDApIiBkPSJNMTQgMCBIODQgVjYwIEw0NCAxMDAgSDAgVjE0IFogTTE2IDE2IEg2OCBWNTMuNCBMMzcuNCA4NCBIMTYgWiIvPjxwYXRoIGZpbGw9IiMwQTBBMEIiIGZpbGwtcnVsZT0iZXZlbm9kZCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTY4LjAwIDYwLjAwKSBzY2FsZSgxLjAwMDApIiBkPSJNMTQgMCBIODQgVjg2IEw3MCAxMDAgSDY4IFY2MiBIMTYgVjEwMCBIMCBWMTQgWiBNMTYgMTYgSDY4IFY0NiBIMTYgWiIvPjxwYXRoIGZpbGw9IiMwQTBBMEIiIGZpbGwtcnVsZT0iZXZlbm9kZCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjc2LjAwIDYwLjAwKSBzY2FsZSgxLjAwMDApIiBkPSJNMTQgMCBIODAgVjE2IEg0OCBWODYgTDM0IDEwMCBIMzIgVjE2IEgwIFYxNCBaIi8+PHBhdGggZmlsbD0iIzBBMEEwQiIgZmlsbC1ydWxlPSJldmVub2RkIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzODAuMDAgNjAuMDApIHNjYWxlKDEuMDAwMCkiIGQ9Ik0xNCAwIEg4NCBWODYgTDcwIDEwMCBINjggVjYyIEgxNiBWMTAwIEgwIFYxNCBaIE0xNiAxNiBINjggVjQ2IEgxNiBaIi8+PHBhdGggZmlsbD0iIzBBMEEwQiIgZmlsbC1ydWxlPSJldmVub2RkIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0ODguMDAgNjAuMDApIHNjYWxlKDEuMDAwMCkiIGQ9Ik0xNCAwIEg4MCBWMTYgSDE2IFY0MiBIODAgVjg2IEw2NiAxMDAgSDAgVjg0IEg2NCBWNTggSDAgVjE0IFoiLz48cGF0aCBmaWxsPSIjMEEwQTBCIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDU5Mi4wMCA2MC4wMCkgc2NhbGUoMS4wMDAwKSIgZD0iTTE0IDAgSDEwMCBWODYgTDg2IDEwMCBIODQgVjE2IEg1OCBWMTAwIEg0MiBWMTYgSDE2IFYxMDAgSDAgVjE0IFoiLz48cGF0aCBmaWxsPSIjNkU1OEI4IiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDcwNi4wMCA2MC4wMCkgc2NhbGUoMS4wMDAwKSIgZD0iTTI4IDAgSDQ0IEwxNiAxMDAgSDAgWiIvPjxwYXRoIGZpbGw9IiMwQTBBMEIiIGZpbGwtcnVsZT0iZXZlbm9kZCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNzY0LjAwIDYwLjAwKSBzY2FsZSgxLjAwMDApIiBkPSJNMTQgMCBIODAgVjE2IEg0OCBWODYgTDM0IDEwMCBIMzIgVjE2IEgwIFYxNCBaIi8+PHBhdGggZmlsbD0iIzBBMEEwQiIgZmlsbC1ydWxlPSJldmVub2RkIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg4NjguMDAgNjAuMDApIHNjYWxlKDEuMDAwMCkiIGQ9Ik0xNCAwIEgxNiBWNDIgSDY4IFYwIEg4NCBWODYgTDcwIDEwMCBINjggVjU4IEgxNiBWMTAwIEgwIFYxNCBaIi8+PC9zdmc+" alt="DATASMITH 가로형 로고 — 밝은 배경"></div><p class="cap">가로형 — 밝은 배경</p></div>
@@ -205,7 +235,7 @@ html[data-ds-theme="dark"] .rule{border-left-color:var(--lav)}
   </section>
 
     <section id="crafting">
-    <p class="kicker sk">05 · BI — Crafting</p>
+    <p class="kicker sk">07 · BI — Crafting</p>
     <h2>Crafting — 깎아서 만든다</h2>
     <p class="lead" style="margin:16px 0 28px">Crafting은 이미 완성된 것을 가져다 쓰는 일이 아니라, <b>거친 덩어리를 직접 깎아 쓸모 있게 만드는 일</b>입니다. DATASMITH 로고의 글자 모서리가 어떤 곳은 깎여 있고 어떤 곳은 날카롭게 남아 있는 이유가 바로 이것입니다. 아래 막대를 움직여 직접 깎아 보세요.</p>
     <div class="tile"><div class="box lt" style="flex-direction:column;gap:18px;padding:30px 20px">
@@ -255,7 +285,7 @@ html[data-ds-theme="dark"] .rule{border-left-color:var(--lav)}
   </section>
 
     <section>
-    <p class="kicker sk">05 · BI — The cut</p>
+    <p class="kicker sk">08 · BI — The cut</p>
     <h2>깎은 모서리, 남긴 모서리</h2>
     <p class="lead" style="margin:16px 0 28px">DATASMITH의 글자는 완성된 둥근 서체가 아니라, <b>쇠를 깎아 만든 부품</b>처럼 보이도록 그렸습니다. 모든 글자에서 <b>왼쪽 위와 오른쪽 아래만 같은 45°로 깎고</b>, 나머지 두 모서리는 날카롭게 그대로 둡니다. 아래 로고의 보라색 원이 깎아 낸 자리입니다.</p>
     <div class="tile"><div class="box lt" style="padding:28px 20px"><svg viewBox="-10 -10 940 120" role="img" aria-label="로고의 깎은 모서리 표시" style="width:100%;height:auto;display:block"><path fill="#0A0A0B" fill-rule="evenodd" transform="translate(0 0)" d="M14 0 H84 V60 L44 100 H0 V14 Z M16 16 H68 V53.4 L37.4 84 H16 Z"/><path fill="#0A0A0B" fill-rule="evenodd" transform="translate(108 0)" d="M14 0 H84 V86 L70 100 H68 V62 H16 V100 H0 V14 Z M16 16 H68 V46 H16 Z"/><path fill="#0A0A0B" fill-rule="evenodd" transform="translate(216 0)" d="M14 0 H80 V16 H48 V86 L34 100 H32 V16 H0 V14 Z"/><path fill="#0A0A0B" fill-rule="evenodd" transform="translate(320 0)" d="M14 0 H84 V86 L70 100 H68 V62 H16 V100 H0 V14 Z M16 16 H68 V46 H16 Z"/><path fill="#0A0A0B" fill-rule="evenodd" transform="translate(428 0)" d="M14 0 H80 V16 H16 V42 H80 V86 L66 100 H0 V84 H64 V58 H0 V14 Z"/><path fill="#0A0A0B" fill-rule="evenodd" transform="translate(532 0)" d="M14 0 H100 V86 L86 100 H84 V16 H58 V100 H42 V16 H16 V100 H0 V14 Z"/><path fill="#6E58B8" fill-rule="evenodd" transform="translate(646 0)" d="M28 0 H44 L16 100 H0 Z"/><path fill="#0A0A0B" fill-rule="evenodd" transform="translate(704 0)" d="M14 0 H80 V16 H48 V86 L34 100 H32 V16 H0 V14 Z"/><path fill="#0A0A0B" fill-rule="evenodd" transform="translate(808 0)" d="M14 0 H16 V42 H68 V0 H84 V86 L70 100 H68 V58 H16 V100 H0 V14 Z"/><circle cx="64" cy="80" r="7" fill="#fff" stroke="#6E58B8" stroke-width="3"/><circle cx="7" cy="7" r="7" fill="#fff" stroke="#6E58B8" stroke-width="3"/><circle cx="185" cy="93" r="7" fill="#fff" stroke="#6E58B8" stroke-width="3"/><circle cx="115" cy="7" r="7" fill="#fff" stroke="#6E58B8" stroke-width="3"/><circle cx="257" cy="93" r="7" fill="#fff" stroke="#6E58B8" stroke-width="3"/><circle cx="223" cy="7" r="7" fill="#fff" stroke="#6E58B8" stroke-width="3"/><circle cx="397" cy="93" r="7" fill="#fff" stroke="#6E58B8" stroke-width="3"/><circle cx="327" cy="7" r="7" fill="#fff" stroke="#6E58B8" stroke-width="3"/><circle cx="501" cy="93" r="7" fill="#fff" stroke="#6E58B8" stroke-width="3"/><circle cx="435" cy="7" r="7" fill="#fff" stroke="#6E58B8" stroke-width="3"/><circle cx="625" cy="93" r="7" fill="#fff" stroke="#6E58B8" stroke-width="3"/><circle cx="539" cy="7" r="7" fill="#fff" stroke="#6E58B8" stroke-width="3"/><circle cx="745" cy="93" r="7" fill="#fff" stroke="#6E58B8" stroke-width="3"/><circle cx="711" cy="7" r="7" fill="#fff" stroke="#6E58B8" stroke-width="3"/><circle cx="885" cy="93" r="7" fill="#fff" stroke="#6E58B8" stroke-width="3"/><circle cx="815" cy="7" r="7" fill="#fff" stroke="#6E58B8" stroke-width="3"/></svg></div><p class="cap">원이 있는 곳이 깎은 모서리. 원이 없는 뾰족한 모서리는 일부러 남겨 둔 날입니다. 보라색 '/'는 깎아 낸 절단면 그 자체가 글자가 된 것입니다.</p></div>
@@ -268,7 +298,7 @@ html[data-ds-theme="dark"] .rule{border-left-color:var(--lav)}
   </section>
 
 <section id="works">
-    <p class="kicker sk">06 · BI — Workpieces</p>
+    <p class="kicker sk">09 · BI — Workpieces</p>
     <h2>Smith의 작품들 — 아직 끝나지 않은 것을 끝내 가는 일</h2>
     <p class="lead" style="margin:16px 0 20px">DATASMITH의 서비스는 완성된 제품 진열대가 아니라, <b>Smith의 작업대 위에 놓인 작품들</b>입니다. 흩어진 기록이라는 거친 원석에서 시작해, 쓸모 있는 모양이 될 때까지 계속 깎습니다. 모든 작품은 모서리 하나를 일부러 날카롭게 남겨 두었습니다 — 아직 완성되지 않았기 때문이고, 그래서 계속 다듬을 수 있기 때문입니다.</p>
     <div id="works-grid" class="grid g3"><noscript><p>Asset · Pet · CV · Workout · Business</p></noscript></div>
@@ -292,29 +322,50 @@ html[data-ds-theme="dark"] .rule{border-left-color:var(--lav)}
   </section>
 
   <section>
-    <p class="kicker sk">07 · Color · Type</p>
+    <p class="kicker sk">10 · BI — Service family</p>
+    <h2>서비스 패밀리: 하나의 규칙으로 끊임없이 확장</h2>
+    <p class="lead" style="margin:16px 0 24px">DATASMITH의 서비스는 정해진 목록이 아니라, 같은 규칙으로 계속 더해지는 모듈입니다. 새 서비스는 로고를 새로 만들지 않고 아래 규칙에 이름과 색 하나만 더합니다.</p>
+    <div class="tw"><table class="bt"><tr><th>요소</th><th>규칙</th><th>예시</th></tr><tr><td>엠블럼 (정사각형)</td><td>서비스 이니셜(1~2자) + '/'</td><td>X/</td></tr><tr><td>가로형 로고</td><td>DATASM/TH + 서비스명, 같은 절단 글자</td><td>DATASM/TH SERVICE</td></tr><tr><td>서비스 컬러</td><td>'/'에만 입힘. 글자는 항상 기본색</td><td>서비스마다 1색</td></tr><tr><td>경로형 표기</td><td>DATASMITH / 서비스명</td><td>DATASMITH / SERVICE</td></tr></table></div>
+    <p class="rule">서비스가 바뀌어도 변하지 않는 것은 '/'입니다. 어느 영역을 기록하든, 그 가운데에 서 있는 것은 같은 한 사람이기 때문입니다. 지금 운영 중인 서비스도 이 규칙을 그대로 따릅니다(A/ · P/ · CV/ · W/ · B/).</p>
+  </section>
+
+  <section>
+    <p class="kicker sk">11 · Voice</p>
+    <h2>목소리: 말수가 적은 장인</h2>
+    <p class="lead" style="margin:16px 0 24px">우리는 정확하고 조용하게, 그러나 따뜻하게 말합니다. 장인은 자기 도구를 자랑하지 않고, 결과물로 말합니다.</p>
+    <div class="tw"><table class="bt"><tr><th>원칙</th><th>쓰는 말</th><th>피하는 말</th></tr><tr><td>숫자로 말한다</td><td>“하루 1,240원을 쓰고 있어요”</td><td>“엄청난 가치를 발견하세요”</td></tr><tr><td>근거를 보여준다</td><td>“지난 45일 기록 기준이에요”</td><td>“AI가 분석했습니다”</td></tr><tr><td>결정을 돌려준다</td><td>“판단에 참고해 보세요”</td><td>“지금 당장 하세요”</td></tr><tr><td>짧고 담담하게</td><td>“저장했어요”</td><td>“축하합니다! 성공적으로 저장되었습니다!!”</td></tr><tr><td>두렵게 하지 않는다</td><td>“복원할 수 없어요. 지울까요?”</td><td>“경고! 데이터가 영구 손실됩니다”</td></tr></table></div>
+    <div class="grid g2" style="margin-top:24px">
+      <div class="card"><p class="k">대표 카피 · EN</p><h3>Undefined data, defined by you.</h3><p>브랜드 문장 · 영문 슬로건 <b>Craft Your Life with Data.</b></p></div>
+      <div class="card"><p class="k">대표 카피 · KO</p><h3>정의되지 않은 데이터를, 나의 기준으로.</h3><p>국문 슬로건 <b>흩어진 기록을 두드려, 한 사람의 이야기로.</b></p></div>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker sk">12 · Color · Type</p>
     <h2>차콜 위에 아이보리, 색은 오직 '/' 하나</h2>
+    <p class="lead" style="margin:16px 0 0">차콜 바탕에 아이보리 글자, 색은 오직 '/' 하나. 미니멀함은 비워 둔 것이 아니라, 깎아내고 남은 것입니다.</p>
     <div class="grid g4" style="margin-top:28px">
-      <div class="sw"><div class="chip" style="background:#0A0A0B"></div><b>Charcoal</b><span>#0A0A0B</span></div>
-      <div class="sw"><div class="chip" style="background:#F4F3EF"></div><b>Ivory</b><span>#F4F3EF</span></div>
-      <div class="sw"><div class="chip" style="background:#C3B4F2"></div><b>Lavender</b><span>#C3B4F2</span></div>
+      <div class="sw"><div class="chip" style="background:#0A0A0B"></div><b>Charcoal</b><span>#0A0A0B · 기본 바탕</span></div>
+      <div class="sw"><div class="chip" style="background:#F4F3EF"></div><b>Ivory</b><span>#F4F3EF · 로고·글자, 밝은 바탕</span></div>
+      <div class="sw"><div class="chip" style="background:#C3B4F2"></div><b>Lavender</b><span>#C3B4F2 · '/'와 강조 한 곳</span></div>
       <div class="sw"><div class="chip" style="background:#6E58B8"></div><b>Lavender Deep</b><span>#6E58B8 · 밝은 배경</span></div>
     </div>
     <div class="type">
-      <div class="t"><p class="s" style="font-family:'Space Grotesk',sans-serif;font-weight:700">Space Grotesk</p><p class="cap" style="color:var(--mid);font-size:13px">영문 제목 · 라벨</p></div>
-      <div class="t"><p class="s mono">Space Mono</p><p class="cap" style="color:var(--mid);font-size:13px">수치 · 코드 · 연락처</p></div>
+      <div class="t"><p class="s" style="font-family:'Space Grotesk',sans-serif;font-weight:700">Space Grotesk</p><p class="cap" style="color:var(--mid);font-size:13px">제목·라벨, 안내 문구 (국문 Noto Sans KR)</p></div>
+      <div class="t"><p class="s mono">Space Mono</p><p class="cap" style="color:var(--mid);font-size:13px">데이터 서체 — 수치, 코드, 연락처</p></div>
       <div class="t"><p class="s" style="font-weight:700">프리텐다드</p><p class="cap" style="color:var(--mid);font-size:13px">국문 본문</p></div>
     </div>
   </section>
 
   <section>
-    <p class="kicker sk">08 · Usage</p>
+    <p class="kicker sk">13 · Usage</p>
     <h2>로고 사용 규칙</h2>
     <div class="grid g2" style="margin-top:28px">
       <div><h3 style="margin-bottom:14px">이렇게 씁니다</h3><ul class="do">
         <li>로고 사방으로 글자 높이의 1/2 이상을 비워 둡니다.</li>
         <li>가로형은 화면 100px, 인쇄 25mm 이상에서 씁니다. 더 작으면 정사각형이나 '/' 아이콘을 씁니다.</li>
         <li>어두운 배경에는 밝은 로고, 밝은 배경에는 어두운 로고를 씁니다.</li>
+        <li>'/'에만 색을 쓰고, 글자에는 색을 넣지 않습니다.</li>
       </ul></div>
       <div><h3 style="margin-bottom:14px">이렇게 쓰지 않습니다</h3><ul class="do no">
         <li>글자에 색을 넣거나 '/' 외의 곳을 강조하지 않습니다.</li>
@@ -323,6 +374,20 @@ html[data-ds-theme="dark"] .rule{border-left-color:var(--lav)}
       </ul></div>
     </div>
     <p class="rule">DATASMITH 로고와 서비스 엠블럼은 DATASMITH의 고유한 표장입니다. 로고 사용·제휴 문의는 <a href="mailto:admin@datasmith.co.kr" style="color:inherit">admin@datasmith.co.kr</a>로 연락해 주세요.</p>
+  </section>
+  <section>
+    <p class="kicker sk">14 · Files · Trademark</p>
+    <h2>로고 파일과 상표 출원</h2>
+    <p class="lead" style="margin:16px 0 24px">로고 키트(DATASMITH_Logo_Kit.zip)는 36종을 SVG 원본과 PNG로 담았습니다. 인쇄·웹·상표 출원에는 SVG를, 문서·SNS에는 PNG를 씁니다.</p>
+    <div class="tw"><table class="bt"><tr><th>폴더</th><th>가로형</th><th>정사각형</th></tr><tr><td>01_DATASMITH</td><td>DATASM/TH — 어두운 배경용·밝은 배경용·검정·흰색·배경 포함</td><td>DATA / SM/TH 2단 — 다크·라이트·검정·흰색, 앱 아이콘('/', 대체안 D)</td></tr><tr><td>02_ASSET</td><td>DATASM/TH │ ASSET</td><td>A/</td></tr><tr><td>03_PET</td><td>DATASM/TH │ PET</td><td>P/</td></tr><tr><td>04_CV</td><td>DATASM/TH │ CV</td><td>CV/</td></tr></table></div>
+    <p class="lead" style="margin-top:18px">PNG는 가로형 2400px, 정사각형 1024px입니다. 새 서비스가 생기면 같은 폴더 구조로 한 세트를 더합니다.</p>
+    <h3 style="margin:28px 0 12px">상표 출원 권고</h3>
+    <ul class="do">
+      <li>출원 견본: 01_DATASMITH/horizontal/datasmith_horizontal_black.svg (흰 바탕 검정 단색).</li>
+      <li>DATASM/TH는 처음 보는 사람에게 'DATASM TH'로 읽힐 수 있어, 로고 형태와 문자상표 'DATASMITH'를 함께 출원하는 것을 권장합니다.</li>
+      <li>지정 분류는 일반적으로 제9류(앱·소프트웨어)와 제42류(온라인 서비스)가 핵심입니다. 최종 범위는 변리사 확인을 권합니다.</li>
+      <li>'/' 하나만으로 된 앱 아이콘은 식별력이 약해, 별도 상표보다는 브랜드 자산으로 쓰는 것이 현실적입니다.</li>
+    </ul>
   </section>
 </main>
 
