@@ -1,3 +1,7 @@
+## v3.00.5 — 안 쓰는 파일 정리 (2026-11-09)
+
+- [SQL 없음] 삭제: sql/BUNDLE-1039-1041.sql(BUNDLE-D 에 포함), sql/1001-diag-signup-error.sql(일회성 진단), scripts/build-livfolio.sh·scripts/inject-ds.mjs(어디서도 사용 안 함). README 참조 정리. 점검 스크립트 8종 통과
+
 ## v3.00.4 — 점검 설정 문서 보정 (2026-11-09)
 
 - [SQL 없음] docs/MONITORING.md: 데이터 서버 점검은 HEAD 방식이면 405 가 나므로 Keyword(GET)로 설정하도록 수정.

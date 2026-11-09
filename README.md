@@ -57,7 +57,7 @@ DB는 스키마 3개로 분리해 충돌 없이 한 프로젝트에 함께 살�
 이 폴더 전체를 하나의 Netlify 사이트로 올리면 끝입니다.
 
 - **드래그&드롭**: 이 폴더 내용물을 통째로 Netlify Deploy 화면에 끌어다 놓기 (메일 함수 포함하려면 `netlify/functions` 가 함께 있어야 하므로 Git 연동 또는 CLI 배포 권장)
-- **패키지(sso-step5.zip)에는 `datasmith-asset/` 빌드 산출물과 `scripts/` 가 함께 들어 있습니다** — 드래그&드롭 배포에서도 `/datasmith-asset/` 가 바로 열리고, Git 연동 배포에서도 `scripts/build-livfolio.sh` 를 찾아 빌드합니다. (이전 패키지에서 `datasmith-asset/` 가 빠져 `/datasmith-asset/` 404 가 나올 수 있었습니다)
+- **패키지(sso-step5.zip)에는 `datasmith-asset/` 빌드 산출물과 `scripts/` 가 함께 들어 있습니다** — 드래그&드롭 배포에서도 `/datasmith-asset/` 가 바로 열리고, Git 연동 배포에서도 `scripts/build-datasmith-asset.sh` 를 찾아 빌드합니다. (이전 패키지에서 `datasmith-asset/` 가 빠져 `/datasmith-asset/` 404 가 나올 수 있었습니다)
 - **Git 연동**: 저장소 루트에 올리면 `netlify.toml` 이 함수 디렉터리를 인식합니다.
 - 환경 변수 입력 불필요 — 각 앱에 통합 프로젝트 URL/키가 기본값으로 들어 있습니다.
 
@@ -129,7 +129,7 @@ rm -rf ../datasmith-asset && cp -r out ../datasmith-asset     # 통합 사이트
 
 `livera-github.zip` 은 빌드 산출물(`datasmith-asset/`)이 들어 있지 않은 **GitHub 업로드용 경량 패키지**입니다.
 압축을 풀어 폴더 내용물을 GitHub 에 올리면(브라우저 드래그&드롭 가능), Netlify 가 푸시 때
-`scripts/build-livfolio.sh` 로 livfolio 를 빌드해 `/datasmith-asset/` 에 자동으로 끼웁니다.
+`scripts/build-datasmith-asset.sh` 로 Asset 을 빌드해 `/datasmith-asset/` 에 자동으로 끼웁니다.
 
 - `netlify.toml` 의 `build.command` 가 이미 설정되어 있어 Netlify 화면에서 추가 설정이 없습니다
 - `.gitignore` 가 `node_modules`·livfolio 빌드물을 제외해 리포지터리를 가볍게 유지합니다
