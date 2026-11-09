@@ -349,3 +349,6 @@ revoke all on function public.community_admin_list(text), public.community_admin
   public.community_admin_lift(uuid, text), public.community_admin_appeal(uuid, boolean, text), public.community_admin_audit(int) from public, anon;
 grant execute on function public.community_admin_list(text), public.community_admin_act(text, text, int, text), public.community_admin_sanctions(),
   public.community_admin_lift(uuid, text), public.community_admin_appeal(uuid, boolean, text), public.community_admin_audit(int) to authenticated;
+
+-- 새 함수를 API 가 바로 인식하도록 스키마 캐시를 새로 고칩니다.
+notify pgrst, 'reload schema';
