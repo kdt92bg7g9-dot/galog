@@ -8,10 +8,10 @@
    ============================================================================ */
 
 /* ── 1. Asset · Pet · CV : 기존 통일 레이어(--u-acc)의 색만 교체 ── */
-html[data-ds-service="asset"]{--u-acc:#2F6F9F;--u-acc2:#3C80B3;--u-on:#FFFFFF;--u-soft:rgba(47,111,159,.11);--u-soft2:rgba(47,111,159,.05)}
+html[data-ds-brand="asset"]:root{--u-acc:#2F6F9F;--u-acc2:#3C80B3;--u-on:#FFFFFF;--u-soft:rgba(47,111,159,.11);--u-soft2:rgba(47,111,159,.05)}
 html[data-ds-service="pet"]  {--u-acc:#1F7A64;--u-acc2:#298E75;--u-on:#FFFFFF;--u-soft:rgba(31,122,100,.11);--u-soft2:rgba(31,122,100,.05)}
 html[data-ds-service="cv"]   {--u-acc:#6D5BB5;--u-acc2:#7E6CC6;--u-on:#FFFFFF;--u-soft:rgba(109,91,181,.12);--u-soft2:rgba(109,91,181,.06)}
-html[data-ds-service="asset"][data-ds-theme="dark"]{--u-acc:#8FBFE3;--u-acc2:#A8CEEA;--u-on:#0C1E2C;--u-soft:rgba(143,191,227,.16);--u-soft2:rgba(143,191,227,.08)}
+html[data-ds-brand="asset"][data-ds-theme="dark"]{--u-acc:#8FBFE3;--u-acc2:#A8CEEA;--u-on:#0C1E2C;--u-soft:rgba(143,191,227,.16);--u-soft2:rgba(143,191,227,.08)}
 html[data-ds-service="pet"][data-ds-theme="dark"]  {--u-acc:#7FD1B9;--u-acc2:#9BDECB;--u-on:#04211B;--u-soft:rgba(127,209,185,.16);--u-soft2:rgba(127,209,185,.08)}
 html[data-ds-service="cv"][data-ds-theme="dark"]   {--u-acc:#C3B4F2;--u-acc2:#D3C8F6;--u-on:#1A1030;--u-soft:rgba(195,180,242,.16);--u-soft2:rgba(195,180,242,.08)}
 
@@ -76,12 +76,12 @@ html[data-ds-brand="workout"] h2{font-weight:800}
       · CV    = 문서·이력서(단정한 에디토리얼): 거의 각진 모서리, 위쪽 굵은 줄 카드, 테두리만 있는 탭
    ============================================================================ */
 /* ── Asset ── */
-html[data-ds-service="asset"] .ds-tabs{background:var(--u-surf);border-radius:12px}
-html[data-ds-service="asset"] .ds-tabs button{border-radius:9px}
-html[data-ds-service="asset"] .ds-tabs button[aria-selected=true]{background:var(--u-soft)!important;color:var(--u-acc)!important;font-weight:800}
-html[data-ds-service="asset"] .ds-hubc{border-left:3px solid var(--u-acc);border-radius:10px}
-html[data-ds-service="asset"] .btn-primary,html[data-ds-service="asset"] .btn-ghost{border-radius:10px}
-html[data-ds-service="asset"] main{font-variant-numeric:tabular-nums}
+html[data-ds-brand="asset"]:root .ds-tabs{background:var(--u-surf);border-radius:12px}
+html[data-ds-brand="asset"]:root .ds-tabs button{border-radius:9px}
+html[data-ds-brand="asset"]:root .ds-tabs button[aria-selected=true]{background:var(--u-soft)!important;color:var(--u-acc)!important;font-weight:800}
+html[data-ds-brand="asset"]:root .ds-hubc{border-left:3px solid var(--u-acc);border-radius:10px}
+html[data-ds-brand="asset"]:root .btn-primary,html[data-ds-brand="asset"]:root .btn-ghost{border-radius:10px}
+html[data-ds-brand="asset"]:root main{font-variant-numeric:tabular-nums}
 /* ── Pet ── */
 html[data-ds-service="pet"] body{background:radial-gradient(120% 340px at 15% 0,color-mix(in srgb,var(--u-acc) 16%,var(--u-bg)) 0,var(--u-bg) 100%) no-repeat,var(--u-bg)}
 html[data-ds-service="pet"] .card,html[data-ds-service="pet"] .panel,html[data-ds-service="pet"] .tile,html[data-ds-service="pet"] .ds-hubc{border-radius:24px;border-color:transparent;box-shadow:0 6px 22px rgba(20,40,34,.07)}
@@ -98,3 +98,5 @@ html[data-ds-service="cv"] .ds-tabs{background:none;border:0;border-bottom:1px s
 html[data-ds-service="cv"] .ds-tabs button{border-radius:3px;border:1px solid transparent;letter-spacing:.02em}
 html[data-ds-service="cv"] .ds-tabs button[aria-selected=true]{background:none!important;color:var(--u-acc)!important;border-color:var(--u-acc);font-weight:800}
 html[data-ds-service="cv"] h1,html[data-ds-service="cv"] h2{letter-spacing:-.01em}
+/* Asset 등록 ＋ 단추(자체 구현, 고정 남색)도 서비스 색으로 */
+html[data-ds-brand="asset"] button[aria-label="자산 등록 메뉴"]{background:var(--u-acc)!important;color:var(--u-on)!important}
