@@ -161,6 +161,8 @@ footer{flex-wrap:wrap;justify-content:center}
   <div class="msg" id="msg" role="status"></div>
 </div>
 
+<div class="card rise d2" id="mfa-card" style="display:none"></div>
+
 <div class="card rise d2" id="mship">
   <h2>멤버십</h2>
   <p class="sub" id="ms-sub">불러오는 중입니다</p>
@@ -363,6 +365,7 @@ $('btn-del').onclick=async function(){
 <div id="notif-prefs-root"></div>
 <footer style="margin-top:36px;font-size:11px;color:var(--mid);display:flex;gap:18px;align-items:center;flex-wrap:wrap" data-ds-links><a href="/brand.html" style="color:inherit">BI/CI 소개</a><a href="/policies/privacy.html" style="color:inherit">개인정보 처리방침</a><a href="/policies/terms.html" style="color:inherit">이용약관</a><a href="/policies/community.html" style="color:inherit">커뮤니티 정책</a><a href="/version.html" style="color:inherit">버전 관리</a><span style="letter-spacing:.1em">© DATASMITH</span></footer>
 <div class="ds-biz" style="margin-top:10px;font-size:11px;line-height:1.8;color:var(--mid);word-break:keep-all">이메일 : <a href="mailto:admin@datasmith.co.kr" style="color:inherit!important;text-decoration:underline;font:inherit!important;display:inline!important;padding:0!important;margin:0!important;min-height:0!important;width:auto!important;border:0!important;letter-spacing:inherit!important">admin@datasmith.co.kr</a><br>대표자 : 현기범<b style="display:block;margin-top:.8em;font-weight:700;color:var(--white,var(--ink,#F4F3EF))">본 서비스는 현재 시점에서 영업(사업) 활동을 영위하고 있지 않습니다. 추후 영업 활동을 시작하거나 법인으로 전환하는 경우, 서비스 홈 화면에 사전 공지한 후 사업자 정보 등 추가 정보를 기재할 예정입니다. 공지는 상시 게시될 수 있으며, 공지 후 내용이 변경될 수 있습니다.</b></div>
+<script src="/ds-mfa.js?v=424531b855"></script>
 <script src="/membership-ui.js?v=d176055b7c"></script>
 <script>
 (function(){
@@ -481,7 +484,7 @@ $('btn-del').onclick=async function(){
       var s=await sb2.auth.getSession();if(!(s&&s.data&&s.data.session))return;
       var u=s.data.session.user;
       if(window.DS_loadStorage)window.DS_loadStorage();
-      sb.rpc('livera_is_super_admin').then(function(iaR){ if(iaR && iaR.data === true){ var bc = document.getElementById('btn-console'); if(bc) bc.style.display=''; } });
+      sb.rpc('livera_my_role').then(function(iaR){ if(iaR && iaR.data === 'super_admin'){ var bc = document.getElementById('btn-console'); if(bc) bc.style.display=''; if(window.DSMFA) DSMFA.mount(sb, document.getElementById('mfa-card')); } });
       var pend=null;try{pend=JSON.parse(localStorage.getItem('livera.pending')||'null')}catch(e){}
       if(pend){
         localStorage.removeItem('livera.pending');

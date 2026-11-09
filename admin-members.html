@@ -99,6 +99,7 @@ th{background:#1B1B1D;font-size:11px;letter-spacing:.06em;color:var(--mid);font-
       <div class="toolbar">
         <input type="text" id="q" placeholder="이메일 또는 회원 ID(UUID) 검색 — 비우고 검색하면 전체">
         <button class="primary" id="q-btn">검색</button>
+        <button id="q-reveal" type="button" aria-pressed="false" title="이메일을 가리지 않고 보여 줍니다. 이 조회는 감사 로그에 기록됩니다.">이메일 원본 보기</button>
       </div>
       <div style="overflow-x:auto">
       <table class="m-tbl">
@@ -174,6 +175,7 @@ th{background:#1B1B1D;font-size:11px;letter-spacing:.06em;color:var(--mid);font-
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/ds-mfa.js?v=424531b855"></script>
 <script>
 "use strict";
 var myRole='user', ROLES={}, ROLE_KO={user:'일반 사용자',admin:'관리자',super_admin:'최고 관리자'};
@@ -199,16 +201,17 @@ async function boot(){
   var s = await sb.auth.getSession();
   if(!(s && s.data && s.data.session)){ location.replace('/login.html?next='+encodeURIComponent('/admin-members.html')); return; }
   var u = s.data.session.user;
-  var ia = await sb.rpc('livera_is_admin');
+  if(window.DSMFA){try{await DSMFA.ensure(sb)}catch(e){}} var ia = await sb.rpc('livera_is_admin');
   if(!(ia && ia.data === true)){ showBlocked(); return; }
   $('app').style.display='block';
   await loadMyRole();
   search();
 }
 
+var REVEAL=false;
 async function search(){
   var msg=$('q-msg'); msg.className='msg'; msg.textContent='검색하는 중입니다';
-  var r = await sb.rpc('admin_search_members', { p_query: $('q').value.trim() || null });
+  var r = await sb.rpc('admin_search_members', { p_query: $('q').value.trim() || null, p_reveal: REVEAL });
   if(r.error){ msg.className='msg bad'; msg.textContent='검색하지 못했습니다 — '+r.error.message; return; }
   var rows = r.data || [];
   lastRows = rows;
@@ -353,6 +356,7 @@ $('ed-revoke').onclick = async function(){
 
 $('ed-refresh').onclick = function(){ if(cur) open({ id:cur, email:curEmail }, false); };
 $('q-btn').onclick = search;
+$('q-reveal').onclick=function(){ REVEAL=!REVEAL; this.setAttribute('aria-pressed',REVEAL); this.textContent=REVEAL?'이메일 가리기':'이메일 원본 보기'; search(); };
 $('q').addEventListener('keydown', function(e){ if(e.key==='Enter') search(); });
 
 

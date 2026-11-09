@@ -223,6 +223,9 @@
 /datasmith.css
   Cache-Control: public, max-age=31536000, immutable
 
+/ds-mfa.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /favicon-light.svg
   Cache-Control: public, max-age=2592000
 

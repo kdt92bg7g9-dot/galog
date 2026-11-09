@@ -55,6 +55,7 @@ body.chk header,body.chk #nav,body.chk #main{visibility:hidden}
 <main id="main"><div id="home"></div></main>
 <div id="blocked"><h1>접근 권한이 없습니다</h1><p style="color:var(--mid);margin-top:8px;font-size:13px">이 화면은 최고관리자만 열 수 있습니다.<br>아래 버튼으로 돌아가 주세요.</p><div style="margin-top:18px"><a class="pri" href="/account.html">내 계정으로 돌아가기</a><a href="/">홈으로</a></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/ds-mfa.js?v=424531b855"></script>
 <script>
 "use strict";
 var sb=supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co','sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-');
@@ -68,6 +69,7 @@ var IC={
  sliders:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
  chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"/>',
  dumbbell:'<path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/>',
+ shield:'<path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
  star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'
 };
 /* 메뉴: 이름 · 아이콘 · 페이지 · 설명 · super(최고관리자 전용 여부). 새 관리 화면은 여기에 한 줄만 추가하세요. */
@@ -83,7 +85,8 @@ var GROUPS=[
  {t:'운영',items:[
   {id:'community',n:'커뮤니티 관리',i:'chat',u:'/admin-community.html',d:'신고 처리, 제재, 이의 제기를 다룹니다.',super:1},
   {id:'workout',n:'Workout 관리',i:'dumbbell',u:'/admin-experts.html',d:'전문가 인증 심사와 신고를 처리합니다.',super:1},
-  {id:'feedback',n:'서비스 평가 집계',i:'star',u:'/admin-feedback.html',d:'별점·희망 구독료·의견 집계와 CSV 내려받기.',super:1}]}
+  {id:'feedback',n:'서비스 평가 집계',i:'star',u:'/admin-feedback.html',d:'별점·희망 구독료·의견 집계와 CSV 내려받기.',super:1},
+  {id:'audit',n:'관리자 활동 기록',i:'shield',u:'/admin-audit.html',d:'관리자가 한 조회·변경 기록(수정·삭제 불가). 2단계 인증 상태는 내 계정에서.',super:1}]}
 ];
 var ROLE='admin',ITEMS=[];
 function svg(n){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(IC[n]||'')+'</svg>'}
@@ -115,7 +118,7 @@ function route(){var id=location.hash.slice(1);if(id&&ITEMS.some(function(x){ret
 async function boot(){
   var s=await sb.auth.getSession();
   if(!(s&&s.data&&s.data.session)){location.replace('/login.html?next='+encodeURIComponent('/admin-console.html'+location.hash));return}
-  var a=await sb.rpc('livera_is_super_admin');
+  if(window.DSMFA){try{await DSMFA.ensure(sb)}catch(e){}} var a=await sb.rpc('livera_is_super_admin');
   if(!(a&&a.data===true)){document.body.classList.remove('chk');document.querySelector('header').style.display='none';$('nav').style.display='none';$('main').style.display='none';$('blocked').style.display='block';return}
   document.body.classList.remove('chk');
   var r=await sb.rpc('livera_my_role');ROLE='super_admin';

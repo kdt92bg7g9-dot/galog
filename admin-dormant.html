@@ -65,7 +65,8 @@ button:disabled{opacity:.45;cursor:default}
 .sw input{width:22px;height:22px;flex:none;padding:0;margin:0}
 a.mt{color:var(--white);text-decoration:underline;text-underline-offset:3px}
 .kpi{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}.kpi div{border:1px solid var(--hair);padding:12px}.kpi b{display:block;font-size:20px;font-weight:700;margin-top:4px}.kpi span{font-size:11.5px;color:var(--mid)}.num{width:96px;display:inline-block;min-height:44px}.fr{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font-size:13px}
-</style><script>if(location.hash==="#embed"&&window.top!==window.self){document.documentElement.classList.add("embed");document.write("<style>.embed .tag{display:none}.embed .wrap{padding-top:6px!important}</style>")}</script>
+</style><script src="/ds-mfa.js?v=424531b855"></script>
+<script>if(location.hash==="#embed"&&window.top!==window.self){document.documentElement.classList.add("embed");document.write("<style>.embed .tag{display:none}.embed .wrap{padding-top:6px!important}</style>")}</script>
 </head>
 <body>
 <div class="wrap">
@@ -115,7 +116,7 @@ boot();
 async function boot(){
   var s = await sb.auth.getSession();
   if(!(s && s.data && s.data.session)){ location.replace('/login.html?next='+encodeURIComponent('/admin-dormant.html')); return; }
-  var mr = await sb.rpc('livera_my_role');
+  if(window.DSMFA){try{await DSMFA.ensure(sb)}catch(e){}} var mr = await sb.rpc('livera_my_role');
   if(!(mr && mr.data === 'super_admin')){ $('blocked').style.display='block'; return; }
   $('app').style.display='block'; load();
 }

@@ -224,3 +224,8 @@ psql로 실행할 때는 이 파일들을 쓰지 말고 000-master-all-in-one.sq
 - https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1044-cnc-invited.sql
 - 되돌리기: https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1044-cnc-invited-rollback.sql (미초대 표시값은 사라짐)
 - 선행: 1036 (1038·1039 가 있으면 함께 유지).
+
+## 1045 관리자 감사 로그 + 이메일 가림 + 최고관리자 2단계 인증 (권장)
+- 관리자 조회·변경 기록(수정·삭제 불가, 최고관리자만 열람), 회원 검색 이메일 가림(원본 보기는 기록), 최고관리자 TOTP 2단계 인증(등록한 뒤부터 적용).
+- 관리자 판별 함수(livera_is_admin / livera_is_super_admin)를 권한표(user_roles) 기준으로 다시 정의합니다.
+- 실행 후: 내 계정 ▸ 「최고관리자 2단계 인증」에서 인증 앱을 등록하세요(등록 전에는 지금과 동일하게 동작). 롤백 `1045-admin-audit-mfa-rollback.sql`
