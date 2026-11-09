@@ -81,7 +81,12 @@
     var sb = window.__liveraGateSb || (window.__liveraGateSb = window.supabase.createClient(SB_URL, SB_KEY));
     sb.auth.getSession().then(function (r) {
       var s = r && r.data && r.data.session;
-      if (!s) { location.replace('/login.html?next=' + encodeURIComponent(location.pathname + location.search)); return; }
+      if (!s) {
+        /* v2.74.1: CV 열람자(채용 담당자 등)는 가입 없이 「열람 코드」로만 들어옵니다 — 로그인 없는 일반 열람 화면은 통과시킵니다.
+           (이력서 데이터는 코드 검증 RPC 로만 읽힙니다.) 소유자 관리 화면(#/admin · ?admin · ?invite)은 기존처럼 포털 로그인으로 보냅니다. */
+        if (SVC === 'resume' && !/^#\/admin/.test(location.hash) && !/[?&](admin|invite)\b/.test(location.search)) { allow(); return; }
+        location.replace('/login.html?next=' + encodeURIComponent(location.pathname + location.search)); return;
+      }
       /* 홈페이지 조건 설정(최고관리자): 이 서비스가 차단돼 있으면 사유 안내. 최고관리자는 통과. 조회 실패(SQL 997 미적용 등)는 막지 않음 */
       return dormGate(sb).then(function (dorm) { return dorm ? true : rpcRetry(sb, 'site_controls_get', undefined, 1); }).then(function (sc) {
         if (sc === true) return true;

@@ -1,0 +1,49 @@
+/* DATASMITH 기록 ＋ 버튼 (v2.74.1) — Pet · CV · Workout · Business 오른쪽 가운데에 항상 떠 있는 등록 단추 (Asset 은 자체 단추가 있습니다)
+   · 누르면 해당 서비스의 "기록 입력" 화면으로 이동합니다(여러 개면 작은 메뉴). 새 기능·API 호출·저장 없음 — 기존 화면의 메뉴/탭을 눌러 주는 UI 단추입니다.
+   · 되돌리기: global-nav.js 의 "v2.74.1 FAB" 블록 삭제. */
+(function () {
+  'use strict';
+  if (window.__DS_FAB__) return; window.__DS_FAB__ = true;
+  var m = /^\/datasmith-(pet|cv|workout|business)(\/|$)/.exec(location.pathname); if (!m) return;
+  var SVC = m[1];
+  function q(s) { return document.querySelector(s); }
+  function tabBtn(label) { var bs = document.querySelectorAll('.tabs button'); for (var i = 0; i < bs.length; i++) if ((bs[i].textContent || '').trim() === label) return bs[i]; return null; }
+  var CFG = {
+    pet: { label: '기록 추가', ready: function () { return !!q('#railNav .nav-item[data-v="health"]') && !document.body.classList.contains('locked'); },
+      items: [['건강 기록', 'health'], ['내원 기록', 'visits'], ['산책·활동', 'activity'], ['급여·행동', 'log'], ['음수량', 'water']],
+      go: function (v) { var b = q('#railNav .nav-item[data-v="' + v + '"]'); if (b) b.click(); } },
+    cv: { label: '항목 추가', ready: function () { return !!q('.side__nav [data-tab="sections"]') && !!q('#ds-tabs'); },
+      items: [['섹션 편집', 'sections'], ['일괄 관리', 'bulk']],
+      go: function (v) { var b = q('.side__nav [data-tab="' + v + '"]'); if (b) b.click(); } },
+    workout: { label: '운동 기록', ready: function () { var t = tabBtn('입력'); return !!t && t.getAttribute('aria-selected') !== 'true'; },
+      go: function () { var t = tabBtn('입력'); if (t) t.click(); window.scrollTo(0, 0); } },
+    business: { label: '매출·비용 입력', ready: function () { var t = tabBtn('입력'); return !!t && t.getAttribute('aria-selected') !== 'true'; },
+      go: function () { var t = tabBtn('입력'); if (t) t.click(); window.scrollTo(0, 0); } }
+  }[SVC];
+
+  var css = '#ds-fab{position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:60;display:none}' +
+    '#ds-fab.on{display:block}' +
+    '#ds-fab .fb{width:56px;height:56px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;cursor:pointer;background:var(--u-acc,var(--gold,#E8B04B));color:var(--u-on,var(--goldink,#1A1306));box-shadow:0 6px 20px rgba(0,0,0,.28);-webkit-tap-highlight-color:transparent}' +
+    '#ds-fab .fb:active{opacity:.85}#ds-fab .fb svg{transition:transform .2s}#ds-fab.open .fb svg{transform:rotate(45deg)}' +
+    '#ds-fab .fm{position:absolute;right:0;bottom:calc(100% + 8px);display:flex;flex-direction:column;align-items:flex-end;gap:8px;visibility:hidden;opacity:0;transform:scale(.95);transform-origin:bottom right;transition:all .15s}' +
+    '#ds-fab.open .fm{visibility:visible;opacity:1;transform:none}' +
+    '#ds-fab .fm button{white-space:nowrap;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--hair2,var(--u-hair2,rgba(128,128,128,.35)));background:var(--surf,var(--u-surf,#fff));color:var(--ink,var(--u-ink,#1A1A1D));font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.2)}';
+  var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+
+  var box = document.createElement('div'); box.id = 'ds-fab';
+  var menu = CFG.items ? '<div class="fm" role="menu">' + CFG.items.map(function (it) { return '<button type="button" role="menuitem" data-v="' + it[1] + '">+ ' + it[0] + '</button>'; }).join('') + '</div>' : '';
+  box.innerHTML = menu + '<button type="button" class="fb" aria-label="' + CFG.label + '" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 3.5v13M3.5 10h13" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg></button>';
+  function mount() { if (document.body && !box.parentNode) document.body.appendChild(box); }
+  function setOpen(o) { box.classList.toggle('open', !!o); box.querySelector('.fb').setAttribute('aria-expanded', o ? 'true' : 'false'); }
+  box.addEventListener('click', function (e) {
+    var it = e.target.closest('.fm button'); if (it) { setOpen(false); CFG.go(it.getAttribute('data-v')); return; }
+    if (e.target.closest('.fb')) { if (CFG.items) setOpen(!box.classList.contains('open')); else CFG.go(); }
+  });
+  document.addEventListener('pointerdown', function (e) { if (box.classList.contains('open') && !box.contains(e.target)) setOpen(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+
+  function sync() { try { mount(); var ok = CFG.ready() && !document.querySelector('.modal.open,[role=dialog]:not([hidden]),#onb.on'); box.classList.toggle('on', !!ok); if (!ok) setOpen(false); } catch (e) {} }
+  var t = 0; function queue() { if (!t) t = setTimeout(function () { t = 0; sync(); }, 150); }
+  function start() { sync(); try { new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-selected', 'class', 'hidden'] }); } catch (e) {} setInterval(sync, 2000); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();

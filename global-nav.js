@@ -9,6 +9,8 @@
   var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/datasmith-brand.css?v=2.74.0'; l.setAttribute('data-ds-brand-css', '1');
   (document.head || r).appendChild(l);
 } catch (e) {} })();
+/* v2.74.1 FAB: Pet·CV·Workout·Business 기록 ＋ 버튼 (본체 /datasmith-fab.js · 되돌리기: 이 블록 삭제) */
+(function () { try { if (document.getElementById('ds-fab-js') || !/^\/datasmith-(pet|cv|workout|business)(\/|$)/.test(location.pathname)) return; var t = document.createElement('script'); t.id = 'ds-fab-js'; t.src = '/datasmith-fab.js?v=2.74.1'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 /* ===== v2.34.3: 서비스 전환 — 홈·Asset·Pet·CV 공통 목록 + Pet·CV Drawer 상단 주입 =====
    · window.DS_SERVICES 는 홈 Drawer(os-drawer.js)도 공유합니다. 현재 서비스는 강조되고, 누르면 Drawer 만 닫힙니다.
    · Pet·CV 는 Drawer(.rail / .admin .side) 맨 위에 #ds-svc 블록을 넣습니다 (재렌더로 지워지면 MutationObserver 가 복원). */
@@ -647,6 +649,10 @@ if (document.body) __liveraMountCbar(); else document.addEventListener('DOMConte
       var p = document.createElement('p'); p.id = 'ds-svc-note'; p.textContent = hit[1];
       p.style.cssText = 'max-width:880px;margin:0 auto;padding:16px 16px calc(28px + env(safe-area-inset-bottom));font-size:11px;line-height:1.7;color:#8E8D8A;word-break:keep-all;text-align:center';
       document.body.appendChild(p);
+      /* v2.74.1: Asset(Next) 는 화면이 다시 그려질 때 내용이 문구 뒤에 끼어들어 문구가 맨 위로 올라갈 수 있어, 항상 맨 아래로 되돌려 둡니다 */
+      var raf = 0;
+      function keep() { raf = 0; try { var b = document.body, last = b.lastElementChild; while (last && (last === p ? false : /^(SCRIPT|STYLE|LINK|TEMPLATE|NOSCRIPT)$/.test(last.tagName) || getComputedStyle(last).position === 'fixed')) last = last.previousElementSibling; if (last !== p) b.appendChild(p); } catch (e) {} }
+      try { new MutationObserver(function () { if (!raf) raf = (window.requestAnimationFrame || setTimeout)(keep, 50); }).observe(document.body, { childList: true }); } catch (e) {}
     }
     if (document.readyState === 'complete') setTimeout(put, 600); else window.addEventListener('load', function () { setTimeout(put, 600); });
   } catch (e) {}

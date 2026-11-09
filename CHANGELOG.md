@@ -1,3 +1,11 @@
+## v2.74.1 — Pet 옛 로그인 화면 차단 · Asset 안내문 하단 고정 · 기록 ＋ 버튼 · CV 열람자 접근 수정 (2026-11-09)
+
+- [SQL 없음] Pet: 로그인 확인이 막혀도 Pet 전용 로그인 화면(이메일·비밀번호 입력)을 더 이상 띄우지 않습니다. 대신 「다시 확인」·「DATASMITH 로그인으로 이동」 안내만 표시.
+- Asset: 전문가 상담 안내문이 화면이 다시 그려질 때 맨 위로 올라가던 문제 — 항상 맨 아래로 되돌려 둠(global-nav.js).
+- Pet·CV·Workout·Business: 오른쪽 가운데 상시 ＋ 버튼(datasmith-fab.js). Pet=건강·내원·산책·급여·음수량 메뉴, CV=섹션 편집·일괄 관리, Workout=운동 기록, Business=매출·비용 입력. 이미 입력 화면이면 숨김. 서비스 색 적용.
+- CV(service-gate.js): 로그인 없이 「열람 코드」로 들어오는 열람자(채용 담당자)가 로그인 화면으로 튕기던 문제 수정. 소유자 관리 화면(#/admin)은 기존처럼 로그인 필요.
+- 되돌리기: global-nav.js 의 "v2.74.1 FAB" 블록·Asset 문구 보정 블록, service-gate.js 의 resume 예외 삭제.
+
 ## v2.74.0 — 5개 서비스 포인트 색·글자 크기 통일 (2026-11-09)
 
 - [SQL 없음] 새 파일 datasmith-brand.css(공통 색 규칙) + global-nav.js 에 연결 블록 추가. 카드·버튼 모양은 기존 그대로(Workout/Business 규격).

@@ -332,6 +332,17 @@
       if (!host) return;
       document.body.classList.add('locked');
       host.hidden = false;
+      /* v2.74.1: Pet 전용 로그인 화면은 더 이상 보여 주지 않습니다. 로그인 확인이 막히면 안내와 「다시 확인」만 표시 */
+      if (mode !== 'reset') {
+        host.innerHTML = '<div class="auth auth-setup"><section class="auth-panel" style="max-width:420px;margin:110px auto 0;padding:0 16px;text-align:center">'
+          + '<h2 class="auth-h2" style="margin-bottom:8px">로그인 상태를 확인하지 못했습니다</h2>'
+          + '<p class="auth-lead" style="color:var(--ink-3);max-width:none;margin-bottom:16px">네트워크가 불안정하거나 로그인이 만료되었을 수 있습니다. 다시 확인해 주세요.</p>'
+          + '<button type="button" class="btn btn-primary auth-submit" id="pRetry" style="width:100%;margin-bottom:10px">다시 확인</button>'
+          + '<a href="/login.html?next=%2Fdatasmith-pet%2F" class="btn btn-line" style="display:flex;align-items:center;justify-content:center;text-decoration:none">DATASMITH 로그인으로 이동</a></section></div>';
+        var rb = host.querySelector('#pRetry');
+        if (rb) rb.onclick = function () { try { sessionStorage.removeItem('moapet.portalLoop'); } catch (e) {} location.reload(); };
+        return;
+      }
       let view = mode || 'signin'; if (view === 'signup') view = 'signin'; // [REENTRY]
       const err = '';
 
