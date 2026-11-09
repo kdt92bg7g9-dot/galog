@@ -60,13 +60,24 @@
       }, true);
       /* 팝업(입력창·시트) */
       function isDlg(n) { return n && n.nodeType === 1 && n.getAttribute && n.getAttribute('role') === 'dialog'; }
+      /* 팝업이 닫히자마자 다른 팝업이 이어서 열리는 경우(예: 「삭제」→「정말 삭제할까요?」 확인창)에는
+         이전 기록을 새로 쌓거나 되돌리지 않고 같은 칸을 이어서 씁니다. 그렇지 않으면 되돌리기와 겹쳐 새 팝업이 닫혀 버립니다. */
+      function settle(e) {
+        if (!e.closed) return;
+        var i = stack.lastIndexOf(e);
+        if (i === stack.length - 1) { stack.pop(); try { history.back(); } catch (x) {} }
+      }
       new MutationObserver(function (ms) {
         ms.forEach(function (m) {
-          m.addedNodes.forEach(function (n) { if (isDlg(n) && !restoring) push({ t: 'dlg', el: n }); });
+          m.addedNodes.forEach(function (n) {
+            if (!isDlg(n) || restoring) return;
+            var top = stack[stack.length - 1];
+            if (top && top.t === 'dlg' && top.closed) { top.el = n; top.closed = false; } else push({ t: 'dlg', el: n });
+          });
           m.removedNodes.forEach(function (n) {
             if (!isDlg(n)) return;
             var top = stack[stack.length - 1];
-            if (top && top.t === 'dlg' && top.el === n) { stack.pop(); try { history.back(); } catch (x) {} }
+            if (top && top.t === 'dlg' && top.el === n) { top.closed = true; setTimeout(function () { settle(top); }, 80); }
           });
         });
       }).observe(document.documentElement, { childList: true, subtree: true });
@@ -77,7 +88,7 @@
           if (e.t === 'tab') { var l = document.querySelectorAll('[role="tablist"]')[e.li], t = l && l.querySelectorAll('[role="tab"]')[e.ti]; if (t) t.click(); }
           else if (e.t === 'route') { var b = document.querySelector('[data-act="route"][data-v="' + e.v + '"]'); if (b) b.click(); }
           else if (e.t === 'dlg') {
-            var el = e.el; if (el.isConnected) {
+            var el = e.el; if (!e.closed && el.isConnected) {
               el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
               setTimeout(function () {
                 if (!el.isConnected) return;
