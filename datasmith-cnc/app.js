@@ -128,7 +128,7 @@
     var on = !!S.sel[r.id];
     return '<button type="button" class="ec ' + r.direction + (on ? ' on' : '') + '" data-act="ent" data-id="' + r.id + '"' + (S.selecting ? ' role="checkbox" aria-checked="' + on + '"' : '') + '>'
       + (S.selecting ? '<span class="ck" aria-hidden="true">' + (on ? '✓' : '') + '</span>' : '')
-      + '<span class="d">' + md(r.event_date) + '</span><b>' + esc(r.person) + '</b><span class="m">' + esc(KO.kindOf(r)) + ' · ' + esc(KO.rel(r.relation)) + (r.attended ? '' : ' · 불참') + (r.gift !== 'cash' ? ' · ' + esc(KO.gift(r.gift)) : '') + '</span><span class="a num">' + (r.amount ? won(r.amount) : '—') + '</span></button>';
+      + '<span class="d">' + md(r.event_date) + '</span><b>' + esc(r.person) + (r.attended ? '' : '<span class="nab">불참</span>') + '</b><span class="m">' + esc(KO.kindOf(r)) + ' · ' + esc(KO.rel(r.relation)) + '' + (r.gift !== 'cash' ? ' · ' + esc(KO.gift(r.gift)) : '') + '</span><span class="a num">' + (r.amount ? won(r.amount) : '—') + '</span></button>';
   }
   function drawList() {
     var list = filtered(), el = $('lst'); if (!el) return;
@@ -174,7 +174,7 @@
   function flRow(r, showDate) {
     var on = !!S.sel[r.id]; if (showDate == null) showDate = true;
     return '<div class="frw' + (on ? ' on' : '') + '"><button type="button" class="fr d-' + r.direction + (on ? ' on' : '') + '" data-act="ent" data-id="' + r.id + '"' + (S.selecting ? ' role="checkbox" aria-checked="' + on + '"' : '') + '>' + (S.selecting ? '<span class="ck2" aria-hidden="true">' + (on ? '✓' : '') + '</span>' : '')
-      + '<span class="fd num">' + (showDate ? (S.sort === 'amt_desc' || S.sort === 'amt_asc' ? r.event_date.slice(2).replace(/-/g, '.') : md(r.event_date)) : '') + '</span><b>' + esc(r.person) + '</b><span class="m">' + esc(KO.kindOf(r)) + ' · ' + esc(KO.rel(r.relation)) + (r.attended ? '' : ' · 불참') + (r.gift !== 'cash' ? ' · ' + esc(KO.gift(r.gift)) : '') + '</span><span class="dc d-' + r.direction + '">' + (r.direction === 'out' ? '보냄' : '받음') + '</span><span class="a num">' + (r.amount ? won(r.amount) : '—') + '</span></button>' + (r.direction === 'in' && !S.selecting ? '<button type="button" class="rb" data-act="repay" data-id="' + r.id + '" aria-label="' + esc(r.person) + '님께 보답하기">보답</button>' : '') + '</div>';
+      + '<span class="fd num">' + (showDate ? (S.sort === 'amt_desc' || S.sort === 'amt_asc' ? r.event_date.slice(2).replace(/-/g, '.') : md(r.event_date)) : '') + '</span><b>' + esc(r.person) + (r.attended ? '' : '<span class="nab">불참</span>') + '</b><span class="m">' + esc(KO.kindOf(r)) + ' · ' + esc(KO.rel(r.relation)) + '' + (r.gift !== 'cash' ? ' · ' + esc(KO.gift(r.gift)) : '') + '</span><span class="dc d-' + r.direction + '">' + (r.direction === 'out' ? '보냄' : '받음') + '</span><span class="a num">' + (r.amount ? won(r.amount) : '—') + '</span></button>' + (r.direction === 'in' && !S.selecting ? '<button type="button" class="rb" data-act="repay" data-id="' + r.id + '" aria-label="' + esc(r.person) + '님께 보답하기">보답</button>' : '') + '</div>';
   }
   function groupHtml(u) {
     var rows = u.rows.slice().sort(function (x, y) { return y.amount - x.amount || (x.person < y.person ? -1 : 1); }), r0 = rows[0], k = u.g, sum = rows.reduce(function (t, x) { return t + x.amount; }, 0);
@@ -188,7 +188,7 @@
   function gRow(r) {
     var on = !!S.sel[r.id];
     return '<button type="button" class="gr' + (on ? ' on' : '') + '" data-act="ent" data-id="' + r.id + '"' + (S.selecting ? ' role="checkbox" aria-checked="' + on + '"' : '') + '>' + (S.selecting ? '<span class="ck2" aria-hidden="true">' + (on ? '✓' : '') + '</span>' : '')
-      + '<b>' + esc(r.person) + '</b><span class="m">' + esc(KO.rel(r.relation)) + (r.attended ? '' : ' · 불참') + (r.gift !== 'cash' ? ' · ' + esc(KO.gift(r.gift)) : '') + '</span><span class="a num">' + (r.amount ? won(r.amount) : '—') + '</span></button>';
+      + '<b>' + esc(r.person) + (r.attended ? '' : '<span class="nab">불참</span>') + '</b><span class="m">' + esc(KO.rel(r.relation)) + '' + (r.gift !== 'cash' ? ' · ' + esc(KO.gift(r.gift)) : '') + '</span><span class="a num">' + (r.amount ? won(r.amount) : '—') + '</span></button>';
   }
   function selIds() { return Object.keys(S.sel).filter(function (k) { return S.sel[k]; }); }
   function bulk() {
@@ -224,7 +224,7 @@
   function openEntry(r) {
     sheet(entryForm(r), function (v) { if (v._m !== 'ok') return ''; var c = check(v); return c.msg || ''; }).then(function (v) {
       if (!v) return;
-      if (v._m === 'del') return confirmDlg('기록 삭제', '<b>' + esc(r.person) + '</b> 님의 ' + esc(KO.kindOf(r)) + ' 기록을 삭제할까요?', '삭제', true).then(function (ok) { if (ok) removeRows([r]); });
+      if (v._m === 'del') return confirmDlg('기록 삭제', '<b>' + esc(r.person) + (r.attended ? '' : '<span class="nab">불참</span>') + '</b> 님의 ' + esc(KO.kindOf(r)) + ' 기록을 삭제할까요?', '삭제', true).then(function (ok) { if (ok) removeRows([r]); });
       var c = check(v); if (c.msg) return toast(c.msg, true);
       saveEntry(r, c.entry, c.masked);
     });
