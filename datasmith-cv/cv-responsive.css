@@ -104,3 +104,15 @@ html,body{max-width:100%;overflow-x:hidden}
 .pv-bar__b{height:38px;padding:0 16px;border:0;border-radius:999px;background:#fff;color:#101917;font:600 13px/1 inherit;cursor:pointer;white-space:nowrap}
 @media (max-width:420px){.pv-bar__t{display:none}.pv-bar{padding:6px}}
 @media print{.pv-bar{display:none!important}}
+
+/* v3.02.10: 열람 코드 화면 — 날짜 칸이 카드 밖으로 나오지 않게, 발급 이력 버튼은 2×2 균등, 떠 있는 버튼 아래 여백 */
+.field{min-width:0}
+.input[type="date"]{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;min-height:44px;text-align:left}
+.codetable td.code-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px 0 8px;text-align:center;white-space:normal!important}
+.codetable td.code-actions::before{content:none!important}
+.codetable td.code-actions .btn{width:100%;height:40px;margin:0;padding:0 8px;min-width:0}
+#code-form .btn{width:100%;height:44px}
+@media (max-width:640px){.main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}}
+/* 확인·입력 창이 열려 있는 동안에는 떠 있는 뒤로·도움말·빠른추가 버튼이 창의 버튼을 가리지 않게 숨김(창 안에 닫기·취소가 있음) */
+body:has(#modal-root .modal) #ds-back,body:has(#modal-root .modal) #ds-help,body:has(#modal-root .modal) #ds-fab{display:none!important}
+.modal__foot{padding-bottom:calc(16px + env(safe-area-inset-bottom))}

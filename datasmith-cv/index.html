@@ -3085,10 +3085,10 @@ function panelCodes() {
           : '<span class="pill pill--off"><i></i>회수됨</span>';
         return "<tr><td><span class=\"codecell\">" + esc(c.code) + "</span></td>" +
           "<td>" + esc(c.label || "—") + "</td>" +
-          '<td style="color:var(--muted);font-size:11.5px">' + (c.expires_at ? fmtDate(c.expires_at) + ' <span style="color:#9AA096">· ' + daysLeft(c) + "일 남음</span>" : "무기한") + "</td>" +
+          '<td style="color:var(--muted);font-size:11.5px">' + (c.expires_at ? '<span>' + fmtDate(c.expires_at) + ' <span style="color:#9AA096">· ' + daysLeft(c) + "일 남음</span></span>" : "무기한") + "</td>" +
           '<td style="color:var(--muted);font-size:11.5px">' + (c.last_used_at ? fmtDate(c.last_used_at) : "—") + "</td>" +
           "<td>" + pill + "</td>" +
-          '<td style="text-align:right;white-space:nowrap">' +
+          '<td class="code-actions">' +
             '<button class="btn btn--ghost btn--sm" data-act="code-copy" data-code="' + esc(c.code) + '">복사</button> ' +
             '<button class="btn btn--ghost btn--sm" data-act="code-reissue" data-id="' + c.id + '">재발급</button> ' +
             (st === "revoked"
@@ -4223,6 +4223,8 @@ async function handleAction(act, el) {
       return confirmModal(L("추가 정보 보완 완료", "Additional Information Provided"),
         L("‘" + (r.item_title || "항목") + "’ 요청을 완료 처리하고 요청자(" + (r.requester_email || "") + ")에게 메일 알림을 보냅니다.", "Resolve the request for ‘" + (r.item_title || "entry") + "’ and email the requester (" + (r.requester_email || "") + ")."),
         L("완료", "Complete"), async () => {
+          closeModal();   /* 확인 창을 먼저 닫고 처리 — 안 닫으면 눌러도 반응이 없는 것처럼 보임 */
+          toast(L("처리 중입니다…", "Working…"));
           const { data, error } = await sb.rpc("resolve_info_request", { p_id: r.id });
           if (error) { toast(friendly(error)); return; }
           const res = await notifyAndFallback("requester", {
@@ -5349,7 +5351,7 @@ document.addEventListener('click', function (e) {
   }
 }, true);
 </script>
-<link rel="stylesheet" href="cv-responsive.css?v=f786c9d752" /><link rel="stylesheet" href="/datasmith-tokens.css?v=b6a458aec9"><link rel="stylesheet" href="/datasmith-cv/premium.css?v=72a0451c5c"><link rel="stylesheet" href="/datasmith-shell.css?v=ece4874461">
+<link rel="stylesheet" href="cv-responsive.css?v=922c9d3d8d" /><link rel="stylesheet" href="/datasmith-tokens.css?v=b6a458aec9"><link rel="stylesheet" href="/datasmith-cv/premium.css?v=72a0451c5c"><link rel="stylesheet" href="/datasmith-shell.css?v=ece4874461">
 <script src="cv-ui.js?v=22b4cb98ee" defer></script>
 </body>
 </html>
