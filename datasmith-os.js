@@ -20,6 +20,7 @@
   var ACCENTS = ['#E3C98F', '#C9B8E8', '#8FBFE3', '#8FE3B0', '#E4A3A3'];
   var WIDGETS = [
     { key: 'clock', tag: '시계 · 날짜' },
+    { key: 'today', tag: '오늘 할 일' },
     { key: 'member', tag: '멤버십 상태' },
     { key: 'notif', tag: '알림 요약' },
     { key: 'fav', tag: '즐겨찾는 앱' },
@@ -27,11 +28,12 @@
   ];
   var DEFAULTS = {
     theme: 'system', accent: '#E3C98F', dock: true, tz: 'Asia/Seoul',
-    widgets: { clock: true, member: true, notif: true, fav: true, recent: true },
-    widgetOrder: ['clock', 'fav', 'member', 'notif', 'recent'],
+    widgets: { clock: true, today: true, member: true, notif: true, fav: true, recent: true },
+    widgetOrder: ['clock', 'today', 'fav', 'member', 'notif', 'recent'],
     favs: [], recent: {}
   };
   function fixN(a) { var f = window.DS_NAME_FIX; return f ? a.map(function (n) { n.title = f(n.title); n.body = f(n.body); return n; }) : a; }
+  var uid = '', TODAY = { done: false, items: [] };
   var sb = null, P = null, mem = null, access = {}, notifs = [], unread = 0, email = '';
   var SVC_KO = { livfolio: 'Asset', moapet: 'Pet', resume: 'CV', business: 'Business', workout: 'Workout', cnc: 'C/C', os: 'DATASMITH' };
   var nfilter = 'all';
@@ -191,6 +193,11 @@
       if (k === 'clock') {
         html += '<div class="os-w" data-w="clock"><span class="wtag">지금</span><div class="clock" id="os-clock">' + clockTxt() + '</div><div class="wsub" id="os-date">' + esc(dateTxt()) + '</div>'
           + ctl(k) + '</div>';
+      } else if (k === 'today') {
+        var trows = TODAY.items.slice(0, 6).map(function (it) { return wRow(it.ico, it.label, it.meta, it.href); }).join('');
+        html += '<div class="os-w" data-w="today"><span class="wtag">오늘 할 일</span>'
+          + (TODAY.done ? (trows || '<div class="empty">오늘은 챙길 일이 없어요.</div>') : '<div class="empty">챙길 일을 확인하고 있어요…</div>')
+          + ctl(k) + '</div>';
       } else if (k === 'member') {
         var stTxt = !mem ? '정보 없음' : mem.status === 'grandfathered' ? '기존 이용자 · 전체 서비스' : mem.status === 'revoked' ? '권한 회수됨' : mem.status === 'canceled' ? '해지됨' : '활성';
         html += '<div class="os-w" data-w="member"><span class="wtag">멤버십</span><div class="wbig">' + esc(mem && mem.tier ? (TIER_KO[mem.tier] || mem.tier) : '-') + '</div>'
@@ -226,6 +233,76 @@
     $('os-widgets').innerHTML = html;
     $('os-widgets').classList.toggle('editing', $('os-widgets').classList.contains('editing'));
   }
+  /* 오늘 할 일 — 이용 중인 서비스의 내 데이터만 읽기 전용으로 조회(각 서비스 앱이 쓰는 방식·RLS 그대로). 항목별 실패는 그 항목만 생략하고, 화면 밖으로 보내지 않습니다. */
+  function ymd(d) { var z = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); }
+  function dLeft(s) { var a = String(s).slice(0, 10).split('-'); if (a.length < 3) return NaN; var t = new Date(); t.setHours(0, 0, 0, 0); return Math.round((new Date(+a[0], +a[1] - 1, +a[2]) - t) / 864e5); }
+  function dTxt(n) { return n < 0 ? (-n) + '일 지남' : n === 0 ? '오늘' : 'D-' + n; }
+  function won0(n) { return Math.round(n).toLocaleString('ko-KR') + '원'; }
+  function appUrl(key) { var a = APPS.filter(function (x) { return x.key === key; })[0]; return a ? a.url : '/'; }
+  function loadToday() {
+    var seq = ++loadSeq2, out = [], jobs = [];
+    var now = new Date(), t0 = ymd(now), t7 = ymd(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 7));
+    function job(key, fn) { if (access[key] !== true) return; jobs.push(Promise.resolve().then(fn).catch(function (e) { try { console.warn('[today:' + key + ']', e && e.message || e); } catch (x) {} })); }
+    function add(order, ico, label, meta, key) { out.push({ o: order, ico: ico, label: label, meta: meta, href: appUrl(key) }); }
+    job('business', function () {
+      return sb.from('biz_bills').select('direction,title,amount,paid_amount,due_date').lte('due_date', t7).order('due_date').limit(200).then(function (r) {
+        if (r.error) throw r.error;
+        var g = { payable: [], receivable: [] };
+        (r.data || []).forEach(function (b) { var rest = (+b.amount || 0) - (+b.paid_amount || 0); if (rest > 0 && g[b.direction]) g[b.direction].push({ rest: rest, days: dLeft(b.due_date) }); });
+        [['payable', '줄 돈'], ['receivable', '받을 돈']].forEach(function (d, i) {
+          var a = g[d[0]]; if (!a.length) return;
+          var sum = a.reduce(function (x, y) { return x + y.rest; }, 0), late = a.filter(function (y) { return y.days < 0; }).length;
+          add(10 + i, ICO.dot, d[1] + ' ' + a.length + '건 · ' + won0(sum), late ? '기한 지난 ' + late + '건' : '7일 안', 'business');
+        });
+      });
+    });
+    job('moapet', function () {
+      return sb.schema('moapet').from('user_state').select('payload').eq('user_id', uid).maybeSingle().then(function (r) {
+        if (r.error) throw r.error;
+        var pl = r.data && r.data.payload; if (!pl) return;
+        var pets = Array.isArray(pl.pets) ? pl.pets : [], st = pl.store || {};
+        pets.forEach(function (p) {
+          var b = st[p.id] || (p.id === pl.activePetId ? pl : null), vax = b && Array.isArray(b.vax) ? b.vax : [];
+          vax.forEach(function (v) {
+            if (!v || !v.date) return;
+            var nx = v.nextDue ? new Date(v.nextDue) : (v.months ? new Date(v.date) : null); if (!nx) return;
+            if (!v.nextDue) nx.setMonth(nx.getMonth() + (+v.months || 0));
+            if (isNaN(nx.getTime())) return;
+            var d = dLeft(ymd(nx)); if (isNaN(d) || d > 7) return;
+            add(20 + d / 1000, ICO.dot, (p.name || '반려동물') + ' · ' + (v.name || '예방접종'), dTxt(d), 'moapet');
+          });
+        });
+      });
+    });
+    job('workout', function () {
+      var key = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'][now.getDay()], st = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
+      return Promise.all([sb.from('wk_plans').select('split').maybeSingle(), sb.from('wk_sessions').select('id').gte('started_at', st).limit(1)]).then(function (rs) {
+        if (rs[0].error) throw rs[0].error;
+        var pl = ((rs[0].data && rs[0].data.split) || []).filter(function (x) { return x.day === key && x.parts && x.parts.length; })[0];
+        if (!pl || (!rs[1].error && rs[1].data && rs[1].data.length)) return;   /* 오늘 이미 기록했으면 생략 */
+        add(30, ICO.play, '오늘 운동 · ' + pl.parts.join('/'), '계획', 'workout');
+      });
+    });
+    job('cnc', function () {
+      return sb.from('cnc_entries').select('person,kind,kind_label,event_date,direction').gte('event_date', t0).lte('event_date', t7).order('event_date').limit(50).then(function (r) {
+        if (r.error) throw r.error;
+        var K = { wedding: '결혼', funeral: '장례', baby: '돌잔치·출산', birthday: '생신·환갑', housewarm: '집들이·개업', etc: '기타' };
+        (r.data || []).slice(0, 3).forEach(function (e) { add(40 + dLeft(e.event_date) / 1000, ICO.dot, String(e.person || '') + ' ' + (e.kind === 'etc' && e.kind_label ? e.kind_label : (K[e.kind] || '경조사')), dTxt(dLeft(e.event_date)), 'cnc'); });
+      });
+    });
+    job('resume', function () {
+      return sb.schema('resume_archive').from('info_requests').select('id', { count: 'exact', head: true }).eq('owner_id', uid).neq('status', 'resolved').then(function (r) {
+        if (r.error) throw r.error;
+        if (r.count > 0) add(50, ICO.dot, '정보 요청 ' + r.count + '건 대기', '확인하기', 'resume');
+      });
+    });
+    return Promise.all(jobs).then(function () {
+      if (seq !== loadSeq2) return;
+      out.sort(function (a, b) { return a.o - b.o; });
+      TODAY = { done: true, items: out }; renderWidgets();
+    });
+  }
+  var loadSeq2 = 0;
   function ctl(k) {
     return '<div class="wctl"><button type="button" data-wup="' + k + '">↑ 위로</button><button type="button" data-wdown="' + k + '">↓ 아래로</button><button type="button" data-whide="' + k + '">숨기기</button></div>';
   }
@@ -355,7 +432,9 @@
     P = merge(merge(DEFAULTS, saved), { widgets: merge(DEFAULTS.widgets, saved.widgets || {}) });
     delete P.widgets.apps; P.widgetOrder = (P.widgetOrder || []).filter(function (k) { return k !== 'apps'; });  /* 「설치된 앱」 위젯 제거 */
     notifs = fixN(rs[3].d || []); unread = rs[4].d || 0;
+    if ((P.widgetOrder || []).indexOf('today') < 0) { var wo = (P.widgetOrder || []).slice(); wo.splice(Math.min(1, wo.length), 0, 'today'); P.widgetOrder = wo; }   /* 기존 회원의 저장된 순서에도 새 위젯을 시계 다음에 넣어요 */
     applyTheme(); renderAll();
+    if (!(P.widgets && P.widgets.today === false)) loadToday().catch(function () {});
     if (rs[0].err || rs[1].err) showDataError(rs[0].err || rs[1].err);
   }
   function refreshNotifs() {
@@ -400,6 +479,7 @@
       var p = e.target.closest('[data-wpick]'); if (!p) return;
       var wgt = clone(P.widgets); wgt[p.dataset.wpick] = wgt[p.dataset.wpick] === false;
       savePrefs({ widgets: wgt }); renderWidgetPick();
+      if (p.dataset.wpick === 'today' && wgt.today !== false) loadToday().catch(function () {});
     });
     $('os-dock').addEventListener('click', function (e) {
       var b = e.target.closest('.dk'); if (!b) return;
@@ -470,7 +550,7 @@
       location.replace('/welcome.html'); return;   /* 로그인 전 첫 화면 = 서비스 소개(메인) */
     }
     try { sessionStorage.removeItem('ds_home_bounce'); } catch (e) {}
-    email = session.user.email || '';
+    email = session.user.email || ''; uid = session.user.id || '';
     window.DS_user = { created_at: session.user.created_at || '' };
     (function () {   // 「안녕하세요, 이름님!」 — 가입 때 적은 이름(display_name), 소셜 로그인은 name, 없으면 이메일 앞부분
       var md = session.user.user_metadata || {}, nm = String(md.display_name || md.full_name || md.name || '').trim() || String(email).split('@')[0];
