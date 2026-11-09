@@ -10,6 +10,7 @@
 <meta property="og:description" content="자산·반려동물·경력·운동·사업, 하나의 계정으로 정리하세요.">
 <meta property="og:image" content="https://datasmith.co.kr/intro-media/intro-poster.jpg">
 <meta name="theme-color" content="#0A0A0B">
+<link rel="stylesheet" href="/brand/brand.css?v=8721a0ec60">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="icon" href="/favicon.svg?v=b93e3387cd" type="image/svg+xml"><link rel="icon" href="/favicon.ico?v=d77c4c86d2" sizes="48x48">
 <style>
@@ -109,7 +110,7 @@ details p{padding:0 0 22px;color:var(--soft);font-size:15.5px}
 .final h2{font-size:clamp(28px,4.4vw,44px);font-weight:800;letter-spacing:-.025em;line-height:1.3}
 .final p{color:var(--soft);margin:14px 0 34px;font-size:17px}
 .foot{border-top:1px solid var(--hair);padding:28px 0 40px;font-size:12.5px;color:var(--mid)}
-.foot .wrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
+.foot .wrap{display:flex;gap:14px 22px;flex-wrap:wrap;align-items:center}.foot .flogo{display:block;flex:0 0 100%;margin-bottom:4px}.foot .cp{margin-left:auto}
 .foot a{text-decoration:none;margin-right:16px}.foot a:hover{color:var(--white)}
 /* 등장 효과 */
 .rv{opacity:0;transform:translateY(22px);transition:opacity .7s,transform .7s cubic-bezier(.2,.6,.2,1)}.rv.in{opacity:1;transform:none}
@@ -289,8 +290,9 @@ details p{padding:0 0 22px;color:var(--soft);font-size:15.5px}
 </main>
 
 <footer class="foot"><div class="wrap">
-  <div><a href="/policies/terms.html">이용약관</a><a href="/policies/privacy.html">개인정보 처리방침</a><a href="mailto:admin@datasmith.co.kr">문의</a></div>
-  <div>© DATASMITH</div>
+  <a class="flogo" href="/welcome.html" aria-label="DATASMITH"><span class="ds-logo" style="--h:20px"><img src="/brand/datasmith-on-dark.svg?v=31e8f82b17" alt="DATASMITH"></span></a>
+  <div class="fl"><a href="/policies/terms.html">이용약관</a><a href="/policies/privacy.html">개인정보 처리방침</a><a href="mailto:admin@datasmith.co.kr">문의</a></div>
+  <div class="cp">© DATASMITH</div>
 </div></footer>
 
 <script>
