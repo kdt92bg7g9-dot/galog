@@ -1,3 +1,7 @@
+## v3.01.6 — 스테이징 자동 빌드 (2026-11-10)
+
+- [SQL 없음] .github/workflows/staging.yml: develop 브랜치에 push 하면 스테이징 사이트가 자동으로 다시 만들어짐(수동 Run workflow 도 유지). 작업 순서(develop → 스테이징 확인 → main 배포)를 docs/ENVIRONMENTS.md §6 에 기록. 실환경 배포(pages.yml)는 그대로 main push 에만 반응
+
 ## v3.01.5 — 정기 기준 점검 확대 (2026-11-10)
 
 - [SQL 없음] 분석·결과 도출 기능이 있는 서비스 전체에 정기 점검 예약 추가: Pet(분기), C/C(반기), Asset(반기). 기존 Workout(월)·Business(분기+12월) 포함해 docs/PERIODIC-REVIEW.md 에 한 표로 정리. CV 는 외부 기준 기능이 없어 제외
