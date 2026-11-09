@@ -60,9 +60,9 @@
   /* ---------- 화면 ---------- */
   function view() {
     if (!A.loaded) { load(); return '<div class="card empty">주소록을 불러오는 중…</div>'; }
-    if (A.missing) return '<div class="card"><h2>주소록을 준비하는 중입니다</h2><p class="sub">주소록 저장소가 아직 준비되지 않았습니다. 준비가 끝나면 바로 이용할 수 있습니다.</p></div>';
+    if (A.missing) return '<div class="card"><h2>주소록을 준비하고 있어요</h2><p class="sub">주소록 저장소가 아직 준비되지 않았어요. 준비가 끝나면 바로 쓸 수 있어요.</p></div>';
     if (A.imp) return viewPreview();
-    var h = '<div class="card"><h2>주소록</h2><p class="sub">경조사에 필요한 지인의 연락처·계좌번호를 모아 둡니다. <b>내 계정에만 저장</b>되고 다른 사람에게 보이지 않으며, 이 서비스가 지인에게 연락하거나 정보를 보내지 않습니다.</p>'
+    var h = '<div class="card"><h2>주소록</h2><p class="sub">경조사에 필요한 지인의 연락처·계좌번호를 모아 두세요. <b>내 계정에만 저장</b>되고 다른 사람에게 보이지 않아요. 이 서비스가 지인에게 연락하거나 정보를 보내는 일도 없어요.</p>'
       + '<div class="row" style="margin-top:10px"><button class="btn pri" data-act="abadd">+ 사람 추가</button><button class="btn" data-act="abimp">연락처 불러오기 · CSV</button><button class="btn" data-act="absel">' + (A.selecting ? '선택 끝' : '선택') + '</button></div>'
       + '<input class="in" id="ab-q" type="search" placeholder="이름·전화·은행 검색" value="' + esc(A.q) + '" style="margin-top:10px" autocomplete="off"></div><div id="ab-list"></div><div id="ab-bulk"></div>';
     return h;
@@ -132,7 +132,7 @@
     var head = rows[0].map(function (h) { return key(h).replace(/[()]/g, ''); }), idx = {}, hasHead = false;
     Object.keys(HM).forEach(function (f) { HM[f].forEach(function (n) { var i = head.indexOf(key(n)); if (i >= 0 && idx[f] == null) { idx[f] = i; if (f === 'name') hasHead = true; } }); });
     if (!hasHead) { idx = { name: 0, phone: 1, relation: 2, bank: 3, account_no: 4, holder: 5, memo: 6 }; } else rows = rows.slice(1);
-    if (rows.length > 5000) return { error: '한 번에 5,000명까지 가능합니다.' };
+    if (rows.length > 5000) return { error: '한 번에 5,000명까지 가져올 수 있어요.' };
     return { items: rows.map(function (r) { var g = function (f) { var v = idx[f] == null ? '' : String(r[idx[f]] || '').trim(); return v.replace(/^'(?=[=+\-@])/, ''); }; return { id: g('id'), name: g('name'), phone: g('phone'), relation: g('relation'), bank: g('bank'), account_no: g('account_no'), holder: g('holder'), memo: g('memo') }; }) };
   }
   function qp(s) { try { return decodeURIComponent(s.replace(/=\r?\n/g, '').replace(/=([0-9A-F]{2})/gi, '%$1')); } catch (e) { return s; } }
@@ -155,10 +155,10 @@
   }
   function readFile(f) {
     if (!f) return;
-    if (/\.xlsx?$/i.test(f.name)) return C.toast('엑셀 파일은 CSV 로 저장해서 올려 주세요.', true);
+    if (/\.xlsx?$/i.test(f.name)) return C.toast('엑셀 파일은 CSV로 저장해서 올려 주세요.', true);
     if (f.size > 25 * 1024 * 1024) return C.toast('파일은 25MB 이하여야 해요(사진이 든 연락처 파일은 클 수 있어요).', true);
     var rd = new FileReader(); rd.onload = function () {
-      var buf = rd.result, text; try { text = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { try { text = new TextDecoder('euc-kr').decode(buf); } catch (e2) { return C.toast('파일 글자 형식을 읽지 못했어요. UTF-8 로 저장해 주세요.', true); } }
+      var buf = rd.result, text; try { text = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { try { text = new TextDecoder('euc-kr').decode(buf); } catch (e2) { return C.toast('파일 글자 형식을 읽지 못했어요. UTF-8로 저장해 주세요.', true); } }
       if (/BEGIN:VCARD/i.test(text)) return prepare({ items: parseVcf(text) }, 'vcf');
       prepare(parseCsv(text), 'csv');
     }; rd.readAsArrayBuffer(f);
@@ -191,7 +191,7 @@
   function viewPreview() {
     var I = A.imp, add = cnt('add'), upd = cnt('upd'), skip = cnt('skip'), er = cnt('err');
     return '<div class="card"><h2>가져오기 미리보기</h2><div class="kpis"><div class="kpi"><div class="l">새로 추가</div><div class="v num">' + add + '</div></div><div class="kpi"><div class="l">수정</div><div class="v num">' + upd + '</div></div><div class="kpi"><div class="l">건너뜀</div><div class="v num">' + skip + '</div></div><div class="kpi"><div class="l">오류</div><div class="v num">' + er + '</div></div></div>'
-      + (upd ? '<p class="sub" style="margin-top:8px">「수정」은 이미 있는 사람(같은 이름·전화번호 또는 파일의 id)에 새 내용을 덮어씁니다. 되돌릴 수 없으니 필요하면 먼저 현재 주소록을 CSV 로 내려받아 두세요.</p>' : '')
+      + (upd ? '<p class="sub" style="margin-top:8px">「수정」은 이미 있는 사람(같은 이름·전화번호 또는 파일의 id)에게 새 내용을 덮어써요. 되돌릴 수 없으니 필요하면 먼저 지금 주소록을 CSV로 내려받아 두세요.</p>' : '')
       + '<div class="row" style="margin-top:12px"><button class="btn" data-act="abimpcancel">취소</button><button class="btn pri" data-act="abimpgo"' + (add + upd ? '' : ' disabled') + '>' + (add + upd) + '명 반영하기</button></div>'
       + '</div><div class="card" style="overflow:auto"><table class="tbl pv"><thead><tr><th>줄</th><th>상태</th><th>이름</th><th>전화</th><th>비고</th></tr></thead><tbody>' + I.items.slice(0, 200).map(function (x) { return '<tr class="' + (x.action === 'err' ? 'bad' : x.action === 'skip' ? 'dup' : '') + '"><td>' + x.line + '</td><td>' + ({ add: '추가', upd: '수정', skip: '건너뜀', err: '오류' })[x.action] + '</td><td>' + esc(x.v.name) + '</td><td>' + esc(x.v.phone || '') + '</td><td>' + esc(x.err || x.note || '') + '</td></tr>'; }).join('') + '</tbody></table>'
       + (I.items.length > 200 ? '<p class="sub">미리보기는 200줄까지만 보여 드려요(전체 ' + I.items.length + '줄 처리).</p>' : '')
@@ -234,7 +234,7 @@
   C.ACT.abundo = undo; C.ACT.abimpgo = go; C.ACT.abimpcancel = function () { A.imp = null; draw(); };
   C.ACT.abdel = function () {
     var ids = selIds(); if (!ids.length) return; var L = ids.map(byId).filter(Boolean);
-    C.confirmDlg(ids.length + '명 삭제', '선택한 <b>' + ids.length + '명</b>을 주소록에서 삭제합니다. 경조사 기록은 그대로 남습니다. 삭제 직후에는 「되돌리기」를 누를 수 있지만, 화면을 떠나면 복구할 수 없어요.', '삭제', true,
+    C.confirmDlg(ids.length + '명 삭제', '선택한 <b>' + ids.length + '명</b>을 주소록에서 삭제해요. 경조사 기록은 그대로 남아요. 바로 뒤에는 「되돌리기」를 누를 수 있지만, 화면을 나가면 복구할 수 없어요.', '삭제', true,
       '<label class="chk"><input type="checkbox" data-f="bk" checked><span>삭제 전에 이 기기에 CSV 백업 저장<em>계좌번호가 들어 있으니 보관에 주의하세요</em></span></label>').then(function (v) {
       if (!v) return; if (v.bk) C.download('주소록_삭제전_백업_' + D.today() + '.csv', toCsv(L), 'text/csv;charset=utf-8'); removeRows(L);
     });

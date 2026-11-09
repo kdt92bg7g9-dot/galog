@@ -2,7 +2,7 @@
    · 이 파일은 외부 서버·AI 를 호출하지 않습니다. 모든 계산은 이용자 기기 안에서 이루어집니다. */
 (function () {
   'use strict';
-  var KINDS = [['wedding', '결혼'], ['funeral', '장례'], ['baby', '돌·출산'], ['birthday', '생신·환갑'], ['housewarm', '집들이·개업'], ['etc', '기타']];
+  var KINDS = [['wedding', '결혼'], ['funeral', '장례'], ['baby', '돌잔치·출산'], ['birthday', '생신·환갑'], ['housewarm', '집들이·개업'], ['etc', '기타']];
   var RELS = [['family', '가족'], ['relative', '친척'], ['friend', '친구'], ['school', '학교'], ['work', '직장'], ['acquaint', '지인'], ['etc', '기타']];
   var GIFTS = [['cash', '현금'], ['gift', '선물'], ['wreath', '화환·조화'], ['etc', '기타']];
   var DIRS = [['out', '보낸 경조사비'], ['in', '받은 경조사비']];
@@ -17,7 +17,7 @@
     if (['wedding', 'funeral', 'baby', 'birthday', 'housewarm', 'etc'].indexOf(s) >= 0) return s;
     if (has(s, ['결혼', '축의', '혼례', '청첩', '웨딩', '예식', '약혼'])) return 'wedding';
     if (has(s, ['장례', '조의', '부고', '부의', '상가', '발인', '빈소', '상가', '상중', '별세', '조문'])) return 'funeral';
-    if (has(s, ['돌', '백일', '출산', '탄생', '산후', '아기', '첫돌'])) return 'baby';
+    if (has(s, ['돌', '돌잔치', '백일', '출산', '탄생', '산후', '아기', '첫돌'])) return 'baby';
     if (has(s, ['생일', '생신', '환갑', '칠순', '팔순', '고희', '회갑', '희수', '미수', '산수'])) return 'birthday';
     if (has(s, ['집들이', '개업', '입주', '이사', '오픈', '창업', '승진', '취임', '입학', '졸업'])) return 'housewarm';
     return 'etc';
@@ -43,7 +43,7 @@
   function pGift(v) {
     var s = norm(v); if (!s) return 'cash';
     if (['cash', 'gift', 'wreath', 'etc'].indexOf(s) >= 0) return s;
-    if (has(s, ['현금', '부조', '축의금', '조의금', '봉투', '계좌', '송금', '이체'])) return 'cash';
+    if (has(s, ['현금', '부조', '축의금', '조의금', '부의금', '봉투', '계좌', '송금', '이체'])) return 'cash';
     if (has(s, ['선물', '상품권', '물품', '답례'])) return 'gift';
     if (has(s, ['화환', '조화', '근조', '축하화환', '꽃'])) return 'wreath';
     return 'etc';
@@ -91,7 +91,7 @@
   function build(raw) {
     var err = [], warn = [], e = {};
     var rd = raw.date == null ? '' : String(raw.date).trim();
-    if (rd === '' || /^(날짜\s*모름|모름|미상|불명|unknown|\?+)$/i.test(rd)) { e.date = UNK; e.unk = true; warn.push('날짜 모름으로 저장돼요 — 월별 분류·분석이 정확하지 않을 수 있어요'); }
+    if (rd === '' || /^(날짜\s*모름|모름|미상|불명|unknown|\?+)$/i.test(rd)) { e.date = UNK; e.unk = true; warn.push('날짜 모름으로 저장돼요. 월별 분류·분석이 정확하지 않을 수 있어요'); }
     else e.date = pDate(raw.date);
     if (!e.date) err.push('날짜를 읽지 못했어요');
     else if (!e.unk) { var y = +e.date.slice(0, 4); if (y < 1990 || y > new Date().getFullYear() + 2) err.push('날짜 범위(1990~내후년)를 벗어났어요'); }
@@ -100,7 +100,7 @@
     var a = pAmount(raw.amount);
     if (a === null) { err.push('금액을 읽지 못했어요'); a = 0; }
     else if (a < 0 || a > 1e9) { err.push('금액 범위를 벗어났어요'); a = 0; }
-    else if (a > 0 && a < 1000) warn.push('금액이 ' + a + '원이에요(만원 단위가 맞나요?)');
+    else if (a > 0 && a < 1000) warn.push('금액이 ' + a + '원이에요. 만원 단위가 맞나요?');
     e.amount = a;
     e.direction = pDir(raw.direction); e.kind = pKind(raw.kind) || 'etc'; (function () { var lab = String(raw.kind_label || '').trim(); if (!lab && e.kind === 'etc') { var t = String(raw.kind == null ? '' : raw.kind).trim(); if (t && !/^(etc|기타|그외|그 외|기타 경조사)$/i.test(t)) lab = t; } e.kind_label = e.kind === 'etc' && lab ? lab.replace(/\s+/g, ' ').slice(0, 20) : ''; })(); e.relation = pRel(raw.relation); e.gift = pGift(raw.gift); e.attended = pBool(raw.attended); e.invited = pInv(raw.invited);
     var memo = String(raw.memo == null ? '' : raw.memo).replace(/\s+/g, ' ').trim();
@@ -164,10 +164,10 @@
     if (c >= 0 && d > c && (a < 0 || c < a)) cand.push(s.slice(c, d + 1));
     if (a >= 0 && b > a) cand.push(s.slice(a, b + 1));
     var data = null; for (var i = 0; i < cand.length && data == null; i++) { try { data = JSON.parse(cand[i]); } catch (e) {} }
-    if (data == null) return { error: '붙여넣은 내용에서 JSON 을 찾지 못했어요. AI 의 답변 전체를 그대로 붙여넣어 주세요.' };
+    if (data == null) return { error: '붙여넣은 내용에서 JSON을 찾지 못했어요. AI 답변 전체를 그대로 붙여넣어 주세요.' };
     var list = Array.isArray(data) ? data : (data.entries || data.items || data.records || data.data);
-    if (!Array.isArray(list)) return { error: 'entries 목록이 보이지 않아요. 아래 안내 문구로 다시 요청해 보세요.' };
-    if (list.length > 5000) return { error: '한 번에 5,000건까지 가능합니다.' };
+    if (!Array.isArray(list)) return { error: 'entries 목록이 보이지 않아요. 안내문대로 AI에게 다시 요청해 보세요.' };
+    if (list.length > 5000) return { error: '한 번에 5,000건까지 가져올 수 있어요.' };
     return { items: list.map(function (o, i) { var b = build({ date: o.date || o.event_date || o['날짜'], direction: o.direction || o['방향'], kind: o.kind || o['구분'], kind_label: o.kind_label, person: o.person || o.name || o['이름'], relation: o.relation || o['관계'], amount: o.amount != null ? o.amount : o['금액'], gift: o.gift || o['형태'], attended: o.attended != null ? o.attended : o['참석'], invited: o.invited != null ? o.invited : o['초대'], memo: o.memo || o['메모'] }); b.line = i + 1; b.raw = JSON.stringify(o).slice(0, 80); return b; }) };
   }
 
@@ -181,20 +181,20 @@
   var TEMPLATE = '﻿날짜,방향,구분,이름,관계,금액,형태,참석,메모\r\n2024-05-18,보냄,결혼,김민준,친구,100000,현금,참석,대학 동기\r\n2024-09-02,보냄,장례,박서연,직장,50000,현금,불참,팀 동료 부친상\r\n2025-03-09,받음,결혼,이지우,친척,300000,현금,참석,내 결혼식\r\n';
 
   var AI_PROMPT = [
-    '아래 "원본 자료"는 내가 정리해 둔 경조사(결혼·장례·돌 등) 주고받은 기록입니다.',
-    '이 자료를 아래 JSON 형식 하나로만 변환해 주세요. 설명·인사말 없이 JSON만 출력합니다.',
+    '아래 "원본 자료"는 내가 정리해 둔 경조사(결혼·장례·돌잔치 등) 주고받은 기록이에요.',
+    '이 자료를 아래 JSON 형식 하나로만 바꿔 주세요. 설명이나 인사말 없이 JSON만 출력하세요.',
     '',
     '{"entries":[{"date":"YYYY-MM-DD","direction":"out 또는 in","kind":"wedding|funeral|baby|birthday|housewarm|etc","person":"이름","relation":"family|relative|friend|school|work|acquaint|etc","amount":숫자(원 단위),"gift":"cash|gift|wreath|etc","attended":true 또는 false,"invited":true 또는 false,"memo":"짧은 메모"}]}',
     '',
     '규칙',
     '- direction: 내가 낸(보낸) 것은 "out", 내가 받은 것은 "in". 불분명하면 "out".',
-    '- kind: 결혼·축의=wedding, 장례·조의=funeral, 돌·백일·출산=baby, 생신·환갑·칠순=birthday, 집들이·개업=housewarm, 그 외=etc.',
+    '- kind: 결혼·축의=wedding, 장례·부의·조의=funeral, 돌잔치·백일·출산=baby, 생신·환갑·칠순=birthday, 집들이·개업=housewarm, 그 외=etc.',
     '- relation: 가족=family, 친척=relative, 친구=friend, 학교·동창·선생님=school, 직장·거래처=work, 지인=acquaint, 그 외=etc.',
-    '- invited: 초대받았거나 내가 초대한 경우 true, 초대 없이 마음만 주고받은 경우 false. 모르면 true.',
+    '- invited: 초대받았거나 내가 초대한 경우 true, 초대 없이 부조만 주고받은 경우 false. 모르면 true.',
     '- amount: 원 단위 숫자만 (예: 10만원 → 100000). 모르면 0.',
     '- date: 연도가 없으면 자료의 문맥으로 추정하고, 끝내 모르면 해당 행은 빼고 마지막에 "빠진 행:" 으로 따로 알려 주세요.',
-    '- 전화번호·계좌번호·주소 등 연락처 정보는 절대 포함하지 않습니다(이름·관계·금액·날짜만).',
-    '- 원본에 없는 내용을 지어내지 않습니다.',
+    '- 전화번호·계좌번호·주소 등 연락처 정보는 절대 넣지 마세요(이름·관계·금액·날짜만).',
+    '- 원본에 없는 내용은 지어내지 마세요.',
     '',
     '원본 자료:',
     '(여기에 엑셀 내용을 붙여넣으세요)'
@@ -225,11 +225,11 @@
       if (back.length) { var bk = back.filter(function (r) { return r.kind === q.kind; })[0] || back[0]; out.back = { amount: bk.amount, kind: bk.kind, date: bk.event_date, sameKind: bk.kind === q.kind }; }
       if (sentTo.length) out.last = { amount: sentTo[0].amount, kind: sentTo[0].kind, date: sentTo[0].event_date };
     }
-    if (out.back && out.back.sameKind) { out.suggest = roundWon(out.back.amount); out.basis = '이분이 내 같은 종류 경조사에 보내 주신 금액'; }
+    if (out.back && out.back.sameKind) { out.suggest = roundWon(out.back.amount); out.basis = '이분이 같은 종류의 경조사에 보내 주신 금액'; }
     else if (out.mine && out.mine.n >= 2) { out.suggest = roundWon(out.mine.med); out.basis = '내가 같은 관계·종류에 보낸 금액의 중간값'; }
     else if (out.back) { out.suggest = roundWon(out.back.amount); out.basis = '이분이 다른 경조사에 보내 주신 금액'; }
     else if (out.mine) { out.suggest = roundWon(out.mine.med); out.basis = '내가 같은 관계·종류에 보낸 기록'; }
-    else { out.suggest = roundWon((out.guide.lo + out.guide.hi) / 2); out.basis = '일반적으로 많이 쓰이는 범위의 가운데(참고값)'; }
+    else { out.suggest = roundWon((out.guide.lo + out.guide.hi) / 2); out.basis = '많이 쓰는 금액 범위의 가운데(참고값)'; }
     return out;
   }
   window.CNC_DATA = { UNK: UNK, KINDS: KINDS, RELS: RELS, GIFTS: GIFTS, DIRS: DIRS, KO: KO, build: build, dupKey: dupKey, parseTable: parseTable, parseJsonText: parseJsonText, toCsv: toCsv, TEMPLATE: TEMPLATE, AI_PROMPT: AI_PROMPT, GUIDE: GUIDE, advise: advise, today: today, pAmount: pAmount, pDate: pDate, key: key, splitRows: splitRows, pRel: pRel };
