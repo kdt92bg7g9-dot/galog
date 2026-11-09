@@ -4,30 +4,30 @@
   var ALL = ['livfolio', 'moapet', 'resume', 'workout'];   /* 서버(tier_info)에서 받은 목록으로 자동 갱신됩니다 */
   var LABEL = { livfolio: 'Asset', moapet: 'Pet', resume: 'CV', workout: 'Workout', cnc: 'C/C', business: 'Business' };
   var CAT = {
-    livfolio: '\uac1c\uc778 \uc790\uc0b0 \u00b7 \uac00\uce58 \uad00\ub9ac',
-    moapet: '\ubc18\ub824\ub3d9\ubb3c \ub77c\uc774\ud504 \u00b7 \ucf00\uc5b4 \uae30\ub85d',
-    resume: '\uacbd\ub825 \u00b7 \uc804\ubb38\uc131 \uc544\uce74\uc774\ube0c',
+    livfolio: '내 자산 · 가치 관리',
+    moapet: '반려동물 라이프 · 케어 기록',
+    resume: '이력서 · 포트폴리오',
     workout: '종합 운동 기록 · 분석 · 커뮤니티',
     cnc: '경조사 장부 · 주고받은 경조사비',
-    business: '\ub9e4\ucd9c \u00b7 \uc190\uc775 \u00b7 \uc5c5\uc885\ubcc4 \uad00\ub9ac',
+    business: '매출 · 손익 · 업종별 관리',
   };
   var PLANS = {
-    free:    { name: 'Free',    svc: 0, desc: 'Business 제외 모든 서비스 · 7일 · 계정당 1회', price: '\ubb34\ub8cc \u00b7 7\uc77c' },
-    plus:    { name: 'Plus',    svc: 1, desc: '\uc11c\ube44\uc2a4 1\uac1c \uc120\ud0dd', price: 'Redeem Code \ud65c\uc131\ud654' },
-    premium: { name: 'Premium', svc: 2, desc: '\uc11c\ube44\uc2a4 2\uac1c \uc120\ud0dd', price: 'Redeem Code \ud65c\uc131\ud654' },
-    elite:   { name: 'Elite',   svc: 3, desc: '서비스 3개 선택 (Business 제외)', price: 'Redeem Code \ud65c\uc131\ud654' },
-    master:  { name: 'Master',  svc: 4, desc: '전체 서비스 이용 (Business 제외)', price: 'Redeem Code로만 활성화' },
-    business: { name: 'Business', svc: 0, desc: 'Business \uc804\uc6a9 \u00b7 \ubcc4\ub3c4 \ub4f1\uae09', price: 'Redeem Code \ud65c\uc131\ud654' },
+    free:    { name: 'Free',    svc: 0, desc: 'Business 제외 모든 서비스 · 7일 · 계정당 1회', price: '무료 · 7일' },
+    plus:    { name: 'Plus',    svc: 1, desc: '서비스 1개 선택', price: '이용 코드로 시작' },
+    premium: { name: 'Premium', svc: 2, desc: '서비스 2개 선택', price: '이용 코드로 시작' },
+    elite:   { name: 'Elite',   svc: 3, desc: '서비스 3개 선택 (Business 제외)', price: '이용 코드로 시작' },
+    master:  { name: 'Master',  svc: 4, desc: '전체 서비스 이용 (Business 제외)', price: '이용 코드로만 시작' },
+    business: { name: 'Business', svc: 0, desc: 'Business 전용 · 별도 등급', price: '이용 코드로 시작' },
   };
   var ERR = {
-    CODE_INVALID: '\uc720\ud6a8\ud558\uc9c0 \uc54a\uc740 \ucf54\ub4dc\uc785\ub2c8\ub2e4. \uc785\ub825\ud55c \ucf54\ub4dc\ub97c \ub2e4\uc2dc \ud655\uc778\ud574 \uc8fc\uc138\uc694.',
-    CODE_EXPIRED: '\ub9cc\ub8cc\ub41c \ucf54\ub4dc\uc785\ub2c8\ub2e4. \uad00\ub9ac\ud300\uc5d0 \uc0c8 \ucf54\ub4dc\ub97c \ubb38\uc758\ud574 \uc8fc\uc138\uc694.',
-    CODE_USED_UP: '\uc0ac\uc6a9 \ud69f\uc218\uac00 \ubaa8\ub450 \uc18c\uc9c4\ub41c \ucf54\ub4dc\uc785\ub2c8\ub2e4.',
-    CODE_ALREADY_USED: '\uc774\ubbf8 \uc0ac\uc6a9\ud55c \ucf54\ub4dc\uc785\ub2c8\ub2e4.',
-    SERVICE_SELECT_REQUIRED: '\uc774\uc6a9\ud560 \uc11c\ube44\uc2a4\ub97c \uc120\ud0dd\ud574 \uc8fc\uc138\uc694.',
-    INVALID_SERVICE: '\uc11c\ube44\uc2a4 \uc120\ud0dd\uc774 \uc62c\ubc14\ub974\uc9c0 \uc54a\uc2b5\ub2c8\ub2e4.',
-    LOGIN_REQUIRED: '\ub85c\uadf8\uc778\uc774 \ud544\uc694\ud569\ub2c8\ub2e4.',
-    MEMBERSHIP_EXISTS: '\uc774\ubbf8 \uc720\ub8cc \uba64\ubc84\uc2ed\uc744 \uc774\uc6a9 \uc911\uc785\ub2c8\ub2e4.',
+    CODE_INVALID: '쓸 수 없는 코드예요. 입력한 코드를 다시 확인해 주세요.',
+    CODE_EXPIRED: '만료된 코드예요. 관리팀에 새 코드를 문의해 주세요.',
+    CODE_USED_UP: '사용 횟수를 모두 쓴 코드예요.',
+    CODE_ALREADY_USED: '이미 사용한 코드예요.',
+    SERVICE_SELECT_REQUIRED: '이용할 서비스를 골라 주세요.',
+    INVALID_SERVICE: '서비스 선택이 맞지 않아요.',
+    LOGIN_REQUIRED: '로그인이 필요해요.',
+    MEMBERSHIP_EXISTS: '이미 유료 멤버십을 이용 중이에요.',
   };
 
   function applyInfo(i) {
@@ -41,7 +41,7 @@
   }
   function errText(m) {
     var mm = /^SERVICE_COUNT_(PLUS|PREMIUM|ELITE)$/.exec(m || '');
-    if (mm) return '이용할 서비스 ' + PLANS[mm[1].toLowerCase()].svc + '개를 선택해 주세요.';
+    if (mm) return '이용할 서비스를 ' + PLANS[mm[1].toLowerCase()].svc + '개 골라 주세요.';
     return ERR[m];
   }
   var ready = Promise.resolve();
@@ -62,7 +62,7 @@
     var html = '<div class="lvp-grid">';
     Object.keys(PLANS).forEach(function (k) {
       var p = PLANS[k];
-      var price = cur === k ? '\ud604\uc7ac \uc774\uc6a9 \uc911' : p.price;
+      var price = cur === k ? '현재 이용 중' : p.price;
       html += '<button type="button" class="lvp-card' + (cur === k ? ' lvp-on' : '') + '" data-plan="' + k + '">'
         + '<span class="lvp-name">' + p.name + '</span>'
         + '<span class="lvp-price">' + price + '</span>'
@@ -85,7 +85,7 @@
     (function draw() {
       el.innerHTML = ALL.map(function (s) {
         return '<label class="lvp-svc"><input type="checkbox" value="' + s + '" ' + (sel.indexOf(s) >= 0 ? 'checked' : '') + '> <b>' + LABEL[s] + '</b> <i>' + CAT[s] + '</i></label>';
-      }).join('') + '<p class="lvp-hint">' + (opts.max ? '\ucd5c\ub300 ' + opts.max + '\uac1c \uc120\ud0dd' : '') + '</p>';
+      }).join('') + '<p class="lvp-hint">' + (opts.max ? '최대 ' + opts.max + '개까지 고를 수 있어요' : '') + '</p>';
       el.querySelectorAll('input').forEach(function (c) {
         c.addEventListener('change', function () {
           if (c.checked) { if (opts.max && sel.length >= opts.max) { c.checked = false; return; } sel.push(c.value); }
@@ -109,8 +109,8 @@
       var pr = r.data.filter(function (x) { return x.tier === tier; });
       if (!pr.length) return;
       var box = document.createElement('div'); box.className = 'lvp-pay';
-      box.innerHTML = '<p class="lvp-rd-label" style="margin-top:14px">\uacb0\uc81c\ub85c \uc2dc\uc791\ud558\uae30</p>' + pr.map(function (x) {
-        return '<button type="button" class="lvp-rd-btn" data-cy="' + x.cycle + '">' + (x.cycle === 'year' ? '\uc5f0' : '\uc6d4') + ' ' + Number(x.amount_krw).toLocaleString() + '\uc6d0 \uacb0\uc81c</button>';
+      box.innerHTML = '<p class="lvp-rd-label" style="margin-top:14px">결제로 시작하기</p>' + pr.map(function (x) {
+        return '<button type="button" class="lvp-rd-btn" data-cy="' + x.cycle + '">' + (x.cycle === 'year' ? '연' : '월') + ' ' + Number(x.amount_krw).toLocaleString() + '원 결제</button>';
       }).join('');
       el.querySelector('.lvp-redeem').appendChild(box);
       box.querySelectorAll('[data-cy]').forEach(function (b) {
@@ -118,32 +118,32 @@
           msg.textContent = '';
           try {
             var o = await sb.rpc('create_order', { p_tier: tier, p_cycle: b.getAttribute('data-cy'), p_services: getSvc() });
-            if (o.error) { var m = /SERVICE_COUNT_/.test(o.error.message || '') ? '\uc774\uc6a9\ud560 \uc11c\ube44\uc2a4\ub97c \ubaa8\ub450 \uc120\ud0dd\ud574 \uc8fc\uc138\uc694.' : '\uc8fc\ubb38\uc744 \ub9cc\ub4e4\uc9c0 \ubabb\ud588\uc2b5\ub2c8\ub2e4. \uc7a0\uc2dc \ud6c4 \ub2e4\uc2dc \uc2dc\ub3c4\ud574 \uc8fc\uc138\uc694.'; msg.textContent = m; return; }
+            if (o.error) { var m = /SERVICE_COUNT_/.test(o.error.message || '') ? '이용할 서비스를 모두 골라 주세요.' : '주문을 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.'; msg.textContent = m; return; }
             if (!window.DS_PAY) await new Promise(function (ok) { var t = document.createElement('script'); t.src = '/ds-pay.js'; t.onload = ok; t.onerror = ok; document.head.appendChild(t); });
             await window.DS_PAY.start(o.data);
-          } catch (e) { msg.textContent = '\uacb0\uc81c \uc900\ube44 \uc911\uc785\ub2c8\ub2e4. \uc7a0\uc2dc \ud6c4 \ub2e4\uc2dc \uc2dc\ub3c4\ud574 \uc8fc\uc138\uc694.'; }
+          } catch (e) { msg.textContent = '결제를 준비하고 있어요. 잠시 뒤 다시 시도해 주세요.'; }
         });
       });
     }).catch(function () {});
   }
 
-  /* Redeem Code \uc785\ub825 \ud654\uba74 — \uace7\uc744 \uc81c\uacf5\ud55c \ubb38\uad6c \uadf8\ub300\ub85c */
+  /* Redeem Code 입력 화면 — 곧을 제공한 문구 그대로 */
   function renderRedeemPanel(el, tier, opts) {
     opts = opts || {};
     var p = PLANS[tier] || PLANS.plus;
-    var scope = tier === 'business' ? 'Business (\uc0ac\uc5c5\uc790\uc6a9 \uc804\uc6a9 \uc11c\ube44\uc2a4)'
-      : tier === 'master' ? '전체 ' + ALL.length + '개 서비스 (Business 제외) — 서비스를 고를 필요가 없습니다'
+    var scope = tier === 'business' ? 'Business (사업자용 전용 서비스)'
+      : tier === 'master' ? '전체 ' + ALL.length + '개 서비스 (Business 제외) — 서비스를 따로 고르지 않아도 돼요'
       : '서비스 ' + p.svc + '개 선택 (전체 ' + ALL.length + '개 중)';
     el.innerHTML =
       '<div class="lvp-redeem">'
-      + '<p class="lvp-rd-title">' + p.name + ' \uba64\ubc84\uc2ed \ud65c\uc131\ud654</p>'
+      + '<p class="lvp-rd-title">' + p.name + ' 멤버십 시작하기</p>'
       + '<p class="lvp-rd-scope">' + scope + '</p>'
       + (tier === 'master' || tier === 'business' ? '' : '<div class="lvp-svcbox"></div>')
-      + '<label class="lvp-rd-label">Redeem Code</label>'
+      + '<label class="lvp-rd-label">이용 코드</label>'
       + '<input type="text" class="lvp-rd-input" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false">'
-      + '<button type="button" class="lvp-rd-btn">\ucf54\ub4dc \uc778\uc99d</button>'
+      + '<button type="button" class="lvp-rd-btn">코드 확인</button>'
       + '<p class="lvp-rd-msg" role="status"></p>'
-      + '<p class="lvp-rd-help">\uba64\ubc84\uc2ed \uc774\uc6a9\uc744 \uc704\ud55c Redeem Code\uac00 \ud544\uc694\ud558\uc2e0\uac00\uc694? <a href="mailto:admin@datasmith.co.kr?subject=%5B%EC%9D%B4%EC%9A%A9%20%EC%BD%94%EB%93%9C%20%EB%AC%B8%EC%9D%98%5D&body=%EC%9D%B4%EC%9A%A9%20%EC%BD%94%EB%93%9C%28%EB%A9%A4%EB%B2%84%EC%8B%AD%29%20%EA%B4%80%EB%A0%A8%20%EB%AC%B8%EC%9D%98%EC%9E%85%EB%8B%88%EB%8B%A4.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EC%9D%B4%EC%9A%A9%ED%95%98%EB%A0%A4%EB%8A%94%20%EC%84%9C%EB%B9%84%EC%8A%A4%C2%B7%EB%93%B1%EA%B8%89%3A%20%0A%E2%80%94%20%EB%AC%B8%EC%9D%98%20%EB%82%B4%EC%9A%A9%3A%20">\uad00\ub9ac\ud300\uc5d0 \ubb38\uc758\ud558\uae30</a></p>'
+      + '<p class="lvp-rd-help">멤버십 이용 코드가 필요하신가요? <a href="mailto:admin@datasmith.co.kr?subject=%5B%EC%9D%B4%EC%9A%A9%20%EC%BD%94%EB%93%9C%20%EB%AC%B8%EC%9D%98%5D&body=%EC%9D%B4%EC%9A%A9%20%EC%BD%94%EB%93%9C%28%EB%A9%A4%EB%B2%84%EC%8B%AD%29%20%EA%B4%80%EB%A0%A8%20%EB%AC%B8%EC%9D%98%EC%9E%85%EB%8B%88%EB%8B%A4.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EC%9D%B4%EC%9A%A9%ED%95%98%EB%A0%A4%EB%8A%94%20%EC%84%9C%EB%B9%84%EC%8A%A4%C2%B7%EB%93%B1%EA%B8%89%3A%20%0A%E2%80%94%20%EB%AC%B8%EC%9D%98%20%EB%82%B4%EC%9A%A9%3A%20">관리팀에 문의하기</a></p>'
       + '</div>';
     var box = el.querySelector('.lvp-svcbox');
     var get = function () { return []; };
@@ -155,20 +155,20 @@
     btn.addEventListener('click', async function () {
       var code = (input.value || '').trim();
       msg.textContent = '';
-      if (!code) { msg.textContent = 'Redeem Code\ub97c \uc785\ub825\ud574 \uc8fc\uc138\uc694.'; return; }
+      if (!code) { msg.textContent = '이용 코드를 입력해 주세요.'; return; }
       btn.disabled = true;
       try {
         var r = await sbClient().rpc('redeem_code', { p_code: code, p_services: box ? get() : null });
         if (r.error) {
-          msg.textContent = errText(r.error.message) || '\ucf54\ub4dc \uac80\uc99d\uc5d0 \uc2e4\ud328\ud588\uc2b5\ub2c8\ub2e4. \uc785\ub825\ud55c \ucf54\ub4dc\ub97c \ub2e4\uc2dc \ud655\uc778\ud574 \uc8fc\uc138\uc694.';
+          msg.textContent = errText(r.error.message) || '코드를 확인하지 못했어요. 입력한 코드를 다시 확인해 주세요.';
         } else {
           var d = r.data || {};
           input.value = '';
-          msg.textContent = p.name + ' \uba64\ubc84\uc2ed\uc774 \ud65c\uc131\ud654\ub418\uc5c8\uc2b5\ub2c8\ub2e4.';
+          msg.textContent = p.name + ' 멤버십이 시작됐어요.';
           if (opts.onSuccess) opts.onSuccess(d);
         }
       } catch (e) {
-        msg.textContent = '\uc694\uccad\uc744 \ucc98\ub9ac\ud558\uc9c0 \ubabb\ud588\uc2b5\ub2c8\ub2e4. \uc7a0\uc2dc \ud6c4 \ub2e4\uc2dc \uc2dc\ub3c4\ud574 \uc8fc\uc138\uc694.';
+        msg.textContent = '요청을 처리하지 못했어요. 잠시 뒤 다시 시도해 주세요.';
       }
       btn.disabled = false;
     });

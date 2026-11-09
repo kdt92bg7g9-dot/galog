@@ -68,7 +68,7 @@ body{min-height:100vh;background:var(--bg);color:var(--white);font-family:'Prete
   <p class="eyebrow rise">DATASMITH — Craft Your Life with Data.</p>
   <h1 id="os-greet" class="rise d1"></h1>
   <p id="os-mail" class="rise d1"></p>
-  <p id="os-lede" class="rise d2">DATASMITH는 흩어진 기록을 한곳에 모아 정리하고,<br>일상의 더 나은 판단으로 이어 주는 <span style="white-space:nowrap">올인원 기록 관리 플랫폼입니다</span>.<br>멤버십과 알림, 모든 앱은 아래 위젯에서 한 번에 관리할 수 있습니다.</p>
+  <p id="os-lede" class="rise d2">DATASMITH는 흩어진 기록을 한곳에 모아 정리하고,<br>더 나은 하루의 판단으로 이어 주는 <span style="white-space:nowrap">올인원 기록 관리 서비스예요</span>.<br>멤버십과 알림, 모든 앱을 아래 위젯에서 한 번에 확인해요.</p>
   <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
     <button type="button" id="os-wadd" style="font-size:11px;min-height:34px;padding:0 14px;border:1px solid var(--hair2);background:none;color:var(--white);cursor:pointer">+ 위젯 추가</button>
     <button type="button" id="os-wedit" aria-pressed="false" style="font-size:11px;min-height:34px;padding:0 14px;border:1px solid var(--hair);background:none;color:var(--white);cursor:pointer">위젯 편집</button>
@@ -113,16 +113,16 @@ body{min-height:100vh;background:var(--bg);color:var(--white);font-family:'Prete
       <button type="button" class="opt" data-dock="true">표시</button>
       <button type="button" class="opt" data-dock="false">숨김</button>
     </div></div>
-    <div class="grp"><h3>시간대</h3><div class="opts"><select id="os-tz" aria-label="시간대" style="width:100%;min-height:44px;padding:0 12px;background:var(--bg,#0b0b0c);color:var(--white,#F4F3EF);border:1px solid var(--hair,rgba(244,243,239,.16));border-radius:10px;font:inherit;font-size:13px"></select><div style="font-size:11.5px;color:var(--mid);line-height:1.7;margin-top:6px">홈 화면의 시계와 알림 시각에 적용됩니다. 직접 바꾸기 전까지 마지막 설정이 계정에 유지됩니다. (기본: KST)</div></div></div>
+    <div class="grp"><h3>시간대</h3><div class="opts"><select id="os-tz" aria-label="시간대" style="width:100%;min-height:44px;padding:0 12px;background:var(--bg,#0b0b0c);color:var(--white,#F4F3EF);border:1px solid var(--hair,rgba(244,243,239,.16));border-radius:10px;font:inherit;font-size:13px"></select><div style="font-size:11.5px;color:var(--mid);line-height:1.7;margin-top:6px">홈 화면의 시계와 알림 시각에 적용돼요. 직접 바꾸기 전까지 마지막 설정이 계정에 남아 있어요. (기본: KST)</div></div></div>
     <div class="grp"><h3>튜토리얼</h3><div class="opts"><button type="button" class="opt" id="os-tour-replay">튜토리얼 다시 보기</button></div></div>
-    <div class="grp"><h3>위젯</h3><div class="opts" style="font-size:11.5px;color:var(--mid);line-height:1.7">홈 화면의 「위젯 편집」에서 표시·숨김과 순서를 변경할 수 있습니다. 설정은 계정에 저장됩니다.</div></div>
+    <div class="grp"><h3>위젯</h3><div class="opts" style="font-size:11.5px;color:var(--mid);line-height:1.7">홈 화면의 「위젯 편집」에서 보이기·숨기기와 순서를 바꿀 수 있어요. 설정은 계정에 저장돼요.</div></div>
   </div>
 </div>
 
 <div class="os-panel" id="os-wpick" role="dialog" aria-label="위젯 추가">
   <div class="os-sheet">
     <div class="sh-head"><h2>위젯 추가</h2><button type="button" class="x">✕</button></div>
-    <p style="font-size:11.5px;color:var(--mid);line-height:1.7;margin:0">대시보드에 표시할 위젯을 고르세요. 순서 바꾸기·숨기기는 「위젯 편집」에서 할 수 있습니다. 설정은 계정에 저장됩니다.</p>
+    <p style="font-size:11.5px;color:var(--mid);line-height:1.7;margin:0">대시보드에 보여 줄 위젯을 골라 주세요. 순서 바꾸기·숨기기는 「위젯 편집」에서 할 수 있어요. 설정은 계정에 저장돼요.</p>
     <div id="os-wopts" style="display:flex;flex-direction:column;gap:8px"></div>
   </div>
 </div>
@@ -137,7 +137,7 @@ body{min-height:100vh;background:var(--bg);color:var(--white);font-family:'Prete
 
 <div id="os-toast" role="status" hidden></div>
 
-<div id="ov"><div class="spin" id="ov-spin"></div><div class="msg" id="ov-msg">DATASMITH를 시작하는 중입니다</div><div class="err" id="ov-err" hidden><p id="ov-errdetail"></p><button type="button" id="ov-retry">다시 시도</button></div></div>
+<div id="ov"><div class="spin" id="ov-spin"></div><div class="msg" id="ov-msg">DATASMITH를 여는 중이에요</div><div class="err" id="ov-err" hidden><p id="ov-errdetail"></p><button type="button" id="ov-retry">다시 시도</button></div></div>
 
 <script>
 document.querySelectorAll('#os-accents .acc'); // 렌더는 datasmith-os.js에서 수행
@@ -151,14 +151,14 @@ document.querySelectorAll('#os-accents .acc'); // 렌더는 datasmith-os.js에�
 // 게스트 확인 전 오버레이는 datasmith-os.js가 판정 후 제거
 </script>
 <script>window.__LIVERA_NAV_NOBAR=1</script>
-<script src="/datasmith-saveguard.js?v=1dab9ae66e"></script><script src="/global-nav.js?v=2.74.8" defer></script>
-<script src="/install-prompt.js?v=7a49d9b6f2" defer></script>
-<script src="/datasmith-theme.js?v=c76dde48e6"></script>
-<script src="/datasmith-os.js?v=75945b71f1" defer></script>
+<script src="/datasmith-saveguard.js?v=b584a7e975"></script><script src="/global-nav.js?v=2.74.8" defer></script>
+<script src="/install-prompt.js?v=1e061d22e2" defer></script>
+<script src="/datasmith-theme.js?v=daebcbca27"></script>
+<script src="/datasmith-os.js?v=41ada6e808" defer></script>
 <script src="/datasmith-version.js?v=a8cd74eb65" defer></script>
 <script src="/md-lite.js?v=011934f83b" defer></script>
 <script src="/os-notice.js?v=58e01dfa43" defer></script>
-<script src="/os-drawer.js?v=277d414c48" defer></script>
-<script src="/tutorial.js?v=d2013ccbf7" defer></script>
+<script src="/os-drawer.js?v=56cb867883" defer></script>
+<script src="/tutorial.js?v=8171cb0711" defer></script>
 </body>
 </html>

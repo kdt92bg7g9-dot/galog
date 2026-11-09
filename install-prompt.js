@@ -62,10 +62,10 @@
     return wrap;
   }
   function askView() {
-    var t = isMobile ? '홈화면에 추가하시겠습니까?' : '즐겨찾기에 추가하시겠습니까?';
+    var t = isMobile ? '홈 화면에 추가할까요?' : '즐겨찾기에 추가할까요?';
     var d = isMobile
-      ? '홈 화면에 DATASMITH 아이콘을 추가하고 앱처럼 바로 실행할 수 있습니다.'
-      : '브라우저 즐겨찾기에 추가해 두면 언제든 바로 DATASMITH를 열 수 있습니다.';
+      ? '홈 화면에 DATASMITH 아이콘을 추가하면 앱처럼 바로 열 수 있어요.'
+      : '브라우저 즐겨찾기에 추가해 두면 언제든 바로 DATASMITH를 열 수 있어요.';
     var wrap = mount(
       '<p class="lvi-t">' + t + '</p><p class="lvi-d">' + d + '</p>',
       '<button type="button" class="lvi-btn pri" data-act="add">추가하기</button>' +
@@ -89,12 +89,12 @@
   }
   function guideView() {
     var g = isAndroid
-      ? '브라우저 오른쪽 위 메뉴(세로 점 세 개)에서 「홈 화면에 추가」를 선택하면 홈 화면에 아이콘이 추가됩니다.'
+      ? '브라우저 오른쪽 위 메뉴(점 세 개)에서 「홈 화면에 추가」를 누르면 홈 화면에 아이콘이 생겨요.'
       : (isIOS
-        ? '브라우저의 공유 버튼(모서리가 둥근 사각형에 위쪽 화살표)을 누르고 아래로 스크롤하여 「홈 화면에 추가」를 선택하세요.'
-        : '브라우저에서 ' + (isMac ? '⌘(Cmd)+D' : 'Ctrl+D') + ' 를 누르면 지금 화면이 즐겨찾기에 추가됩니다.');
+        ? '브라우저의 공유 버튼(모서리가 둥근 사각형에 위쪽 화살표)을 누르고 아래로 내려서 「홈 화면에 추가」를 눌러 주세요.'
+        : '브라우저에서 ' + (isMac ? '⌘(Cmd)+D' : 'Ctrl+D') + ' 를 누르면 지금 화면이 즐겨찾기에 추가돼요.');
     var wrap = mount(
-      '<p class="lvi-t">' + (isMobile ? '홈화면에 추가하는 방법' : '즐겨찾기에 추가하는 방법') + '</p><p class="lvi-d">' + g + '</p>',
+      '<p class="lvi-t">' + (isMobile ? '홈 화면에 추가하는 방법' : '즐겨찾기에 추가하는 방법') + '</p><p class="lvi-d">' + g + '</p>',
       '<button type="button" class="lvi-btn pri" data-act="ok">확인</button>'
     );
     wrap.addEventListener('click', function (ev) {

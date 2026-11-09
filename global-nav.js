@@ -22,36 +22,36 @@
    features: 로그인 화면 「서비스 둘러보기」에 나오는 주요 기능 목록 — 기능이 추가·변경되면 여기도 함께 고칩니다(운영 원칙 10) · access/accessNote: 필요 멤버십 안내 */
 window.DS_SERVICES = [
   { key: 'home',  name: 'DATASMITH',       desc: '통합 홈',                url: '/',                    prefix: '/__home__',        light: '#101822', dark: '#F4F3EF' },
-  { key: 'asset', svc: 'livfolio', logo: 'asset', name: 'Asset', desc: '개인 자산 · 가치 관리',    url: '/datasmith-asset/',    prefix: '/datasmith-asset', light: '#2B4C7E', dark: '#8FBFE3',
-    overview: '내 자산과 처분 기록을 한곳에 모으고, 가치 변화와 손익을 리포트로 보여주는 개인 자산 관리 서비스입니다.',
-    purpose: '흩어진 자산 정보를 정리해, 지금 내 자산이 얼마이고 처분하면 어떤 결과가 나오는지 근거와 함께 확인하도록 돕습니다.',
-    features: ['자산 등록·수정, 사진·영수증 첨부(글자 읽기 보조)', '감가상각·일일 사용 비용·처분 손익 자동 계산', '중고 시세 참고 링크, 구독·고정비 금액 변경 이력', '일괄 등록·수정, 데이터 내보내기·복원', '가족·워크스페이스 함께 관리, 자산 공유, 토론장'],
-    access: ['Free · 7일 체험', 'Plus', 'Premium', 'Elite', 'Master'], accessNote: 'Free는 7일 체험(서비스 1개·계정당 1회), Plus · Premium · Elite는 서비스 수에 비례해 정해진 개수만큼 서비스를 선택하고, Master는 멤버십 대상 서비스를 모두 이용합니다.' },
+  { key: 'asset', svc: 'livfolio', logo: 'asset', name: 'Asset', desc: '내 자산 · 가치 관리',    url: '/datasmith-asset/',    prefix: '/datasmith-asset', light: '#2B4C7E', dark: '#8FBFE3',
+    overview: '내 자산과 처분 기록을 한곳에 모으고, 가치 변화와 손익을 리포트로 보여 주는 개인 자산 관리 서비스예요.',
+    purpose: '흩어진 자산 정보를 정리해서, 지금 내 자산이 얼마인지, 팔면 얼마가 남는지 근거와 함께 보여 줘요.',
+    features: ['자산 등록·수정, 사진·영수증 첨부(글자 읽기 보조)', '감가상각·일일 사용 비용·처분 손익 자동 계산', '중고 시세 참고 링크, 구독·고정비 금액 변경 이력', '한꺼번에 등록·수정, 데이터 내보내기·복원', '가족·워크스페이스 함께 관리, 자산 공유, 토론장'],
+    access: ['Free · 7일 체험', 'Plus', 'Premium', 'Elite', 'Master'], accessNote: 'Free는 7일 체험(서비스 1개·계정당 1회), Plus · Premium · Elite는 등급에 따라 정해진 개수만큼 서비스를 고르고, Master는 멤버십 대상 서비스를 모두 쓸 수 있어요.' },
   { key: 'pet',   svc: 'moapet',   logo: 'pet',   name: 'Pet',   desc: '반려동물 라이프 · 케어', url: '/datasmith-pet/',      prefix: '/datasmith-pet',   light: '#0F4A3F', dark: '#7FD1B9',
-    overview: '반려동물의 프로필, 접종·건강·식사·산책 기록을 남기고 가족과 함께 관리하는 반려동물 케어 서비스입니다.',
-    purpose: '일상의 돌봄 기록을 쌓아 일정과 변화를 놓치지 않게 돕습니다. 진단이 아닌 참고 정보이며, 건강 문제는 수의사와 상담해 주세요.',
+    overview: '반려동물의 프로필, 접종·건강·식사·산책 기록을 남기고 가족과 함께 관리하는 반려동물 케어 서비스예요.',
+    purpose: '매일의 돌봄 기록을 쌓아 일정과 변화를 놓치지 않게 도와요. 진단이 아닌 참고 정보예요. 건강 문제는 수의사와 상담해 주세요.',
     features: ['반려동물 등록, 예방접종·체중·건강 기록', '산책(거리·경로)·배변·음수량 등 활동 기록', '급여 성분 알러지 의심도 분석, 사료 칼로리 기록', '함께 쓰기(공동 보호자), 산책 파티와 사진 게시판', '통계·리포트'],
-    access: ['Free · 7일 체험', 'Plus', 'Premium', 'Elite', 'Master'], accessNote: 'Free는 7일 체험(서비스 1개·계정당 1회), Plus · Premium · Elite는 서비스 수에 비례해 정해진 개수만큼 서비스를 선택하고, Master는 멤버십 대상 서비스를 모두 이용합니다.' },
+    access: ['Free · 7일 체험', 'Plus', 'Premium', 'Elite', 'Master'], accessNote: 'Free는 7일 체험(서비스 1개·계정당 1회), Plus · Premium · Elite는 등급에 따라 정해진 개수만큼 서비스를 고르고, Master는 멤버십 대상 서비스를 모두 쓸 수 있어요.' },
   { key: 'cv',    svc: 'resume',   logo: 'cv',    name: 'CV',    desc: '이력서 · 포트폴리오',  url: '/datasmith-cv/#/admin', prefix: '/datasmith-cv',    light: '#6D5BB5', dark: '#C3B4F2',
-    overview: '경력, 프로젝트, 기술을 섹션별로 기록하고 이력서·포트폴리오 문서로 정리해 내보내는 아카이브 서비스입니다.',
-    purpose: '쌓아 둔 경력 기록을 한곳에서 관리하고, 필요할 때 목적에 맞는 문서로 빠르게 만들 수 있게 돕습니다.',
-    features: ['경력·경험·성과 문서 등록·수정', 'PDF 저장·인쇄, 영문 자동 번역(참고용)', '문서별 고유 ID 공유, 초대·열람 코드 발급·만료·회수', '열람 요청과 안내 메일'],
-    access: ['Free · 7일 체험', 'Plus', 'Premium', 'Elite', 'Master'], accessNote: 'Free는 7일 체험(서비스 1개·계정당 1회), Plus · Premium · Elite는 서비스 수에 비례해 정해진 개수만큼 서비스를 선택하고, Master는 멤버십 대상 서비스를 모두 이용합니다.' },
+    overview: '경력, 프로젝트, 기술을 섹션별로 기록하고 이력서·포트폴리오 문서로 만들어 내보내는 서비스예요.',
+    purpose: '쌓아 둔 경력 기록을 한곳에서 관리하고, 필요할 때 목적에 맞는 문서로 바로 만들 수 있게 도와요.',
+    features: ['경력·경험·성과 문서 등록·수정', 'PDF 저장·인쇄, 영문 자동 번역(참고용)', '문서별 고유 ID 공유, 초대·보기 코드 발급·만료·회수', '보기 요청과 안내 메일'],
+    access: ['Free · 7일 체험', 'Plus', 'Premium', 'Elite', 'Master'], accessNote: 'Free는 7일 체험(서비스 1개·계정당 1회), Plus · Premium · Elite는 등급에 따라 정해진 개수만큼 서비스를 고르고, Master는 멤버십 대상 서비스를 모두 쓸 수 있어요.' },
   { key: 'workout', svc: 'workout', name: 'Workout', desc: '종합 운동 기록 · 분석 · 커뮤니티', url: '/datasmith-workout/', prefix: '/datasmith-workout', light: '#9A3D2B', dark: '#F0A58F',
-    overview: '헬스·골프·러닝 등 여러 종목의 운동을 스톱워치로 기록하고, 종목마다 기록 방식(스톱워치 로직)을 직접 만들어 보고서로 확인하며, 원하면 다른 이용자와 방식과 운동을 공유하는 종합 운동 기록 서비스입니다.',
-    purpose: '헬스·골프·러닝 등 어떤 운동이든 나만의 방식으로 기록하고, 쌓인 기록을 보고서와 통계로 돌아보며 꾸준한 운동 습관을 만들도록 돕는 종합 운동 기록 관리 플랫폼입니다. 의학·건강 상담이 아닌 기록 도구이며, 칼로리·분석은 참고용 추정값입니다.',
-    features: ['운동별 ▶ 버튼으로 YouTube 동작 영상 검색 연결', '세트마다 큰 「완료」 버튼을 누르는 방식(횟수 세기 없음, 휴식 안내)으로 운동 기록', '몸 그림으로 부위 선택, 종목 목록·직접 추가', '요일별 분할 루틴과 내 기록 기반 추천', '종목 직접 추가와 종목별 기록 방식 만들기·미리보기(예: 골프 18홀 홀별 타수·시간·거리) — 헬스가 기본 예시, 튜토리얼 제공', '월별 보고서와 내가 정하는 보고서 항목(평균·최소·최대·합계·수식)', '예상 소모 칼로리와 인바디 기록 누적·참고용 분석(선택, 별도 동의)', '내가 만든 기록 방식 공유·불러오기', '커뮤니티(선택): 운동 공개·좋아요, 인증 전문가 조언', '실시간 랭킹과 타이틀(오늘은 내가 1등 등), 대표 타이틀 선택', '백업 내보내기·복원'],
-    access: ['Free · 7일 체험', 'Plus', 'Premium', 'Elite', 'Master'], accessNote: '멤버십 등급별로 이용할 서비스를 선택합니다. Master는 모든 서비스를 이용합니다.' },
+    overview: '헬스·골프·러닝 등 여러 운동을 스톱워치로 기록하고, 종목마다 기록 방식(스톱워치 로직)을 직접 만들어 보고서로 확인해요. 원하면 다른 이용자와 방식과 운동을 나눌 수도 있는 종합 운동 기록 서비스예요.',
+    purpose: '헬스·골프·러닝 등 어떤 운동이든 나만의 방식으로 기록하고, 쌓인 기록을 보고서와 통계로 돌아보며 꾸준히 운동하는 습관을 만들도록 도와요. 의학·건강 상담이 아닌 기록 도구이며, 칼로리·분석은 참고용 추정값이에요.',
+    features: ['운동별 ▶ 버튼으로 YouTube 동작 영상 찾아보기', '세트마다 큰 「완료」 버튼만 누르면 기록(횟수 세기 없음, 휴식 알려 줌)', '몸 그림으로 부위 선택, 종목 목록·직접 추가', '요일별 분할 루틴과 내 기록 기반 추천', '종목 직접 추가와 종목별 기록 방식 만들기·미리보기(예: 골프 18홀 홀별 타수·시간·거리) — 헬스가 기본 예시, 튜토리얼 제공', '월별 보고서와 내가 정하는 보고서 항목(평균·최소·최대·합계·수식)', '예상 소모 칼로리와 인바디 기록 쌓기·참고용 분석(선택, 별도 동의)', '내가 만든 기록 방식 나누기·불러오기', '커뮤니티(선택): 운동 공개·좋아요, 인증 전문가 조언', '실시간 랭킹과 타이틀(오늘은 내가 1등 등), 대표 타이틀 선택', '백업 내보내기·복원'],
+    access: ['Free · 7일 체험', 'Plus', 'Premium', 'Elite', 'Master'], accessNote: '멤버십 등급에 따라 쓸 서비스를 골라요. Master는 모든 서비스를 쓸 수 있어요.' },
   { key: 'cnc', svc: 'cnc', logo: 'cnc', name: 'C/C', desc: '경조사 장부 · 주고받은 경조사비', url: '/datasmith-cnc/', prefix: '/datasmith-cnc', light: '#94506A', dark: '#D79AAE',
-    overview: '결혼·장례·돌 등 경조사에서 내가 보낸 경조사비과 받은 경조사비을 한 장부에 기록하고, 사람별 주고받음을 확인하며, 다음 경조사비를 내 기록을 바탕으로 참고할 수 있는 경조사 장부 서비스입니다.',
-    purpose: '수기 장부·엑셀로 흩어진 경조사 기록을 한곳에 모아, 누구와 언제 어떤 마음을 주고받았는지 잊지 않고 다음 경조사를 부담 없이 준비하도록 돕습니다. 일반 범위는 많이 쓰이는 관행을 정리한 참고값이며 공식 기준이 아닙니다. 경조사에 필요한 지인의 연락처·계좌번호는 선택적으로 주소록에 보관할 수 있으며 본인 계정에만 저장됩니다.',
-    features: ['주소록: 연락처·계좌번호 보관, 휴대폰 연락처(.vcf)·CSV 일괄 추가·수정, 체크박스 일괄 삭제', '목록·양면 두 가지 장부 보기(월별 총 인원·참석·불참 요약)와 받은 경조사비에 바로 답하는 「답례」 버튼', '경조사(결혼·장례·돌·생신·집들이 등) 기록: 날짜·이름·관계·금액·형태·참석 여부·메모', '사람별 주고받음 요약과 이름 합치기, 분석 탭(월별·종류별·관계별 그래프, 참석률, 아직 못 갚은 경조사비)', '경조사비 참고: 내 기록·받은 경조사비·일반적으로 많이 쓰이는 범위를 함께 제시', '엑셀 복사·붙여넣기, CSV 파일, AI 변환(이용자가 직접 붙여넣는 방식)으로 한 번에 가져오기', '일괄 수정·일괄 삭제(삭제 직후 되돌리기, 삭제 전 CSV 백업)', '엑셀용 CSV 내려받기, JSON 백업·복원'],
-    access: ['Free · 7일 체험', 'Plus', 'Premium', 'Elite', 'Master'], accessNote: '멤버십 등급별로 이용할 서비스를 선택합니다. Master는 모든 서비스를 이용합니다.' },
+    overview: '결혼·장례·돌 등 경조사에서 내가 보낸 경조사비와 받은 경조사비를 한 장부에 기록하고, 사람별로 주고받은 내역을 보고, 다음 경조사비도 내 기록을 보고 참고할 수 있는 경조사 장부 서비스예요.',
+    purpose: '수기 장부·엑셀에 흩어진 경조사 기록을 한곳에 모아, 누구와 언제 어떤 마음을 주고받았는지 잊지 않고 다음 경조사를 부담 없이 준비하도록 도와요. 일반 범위는 많이 쓰이는 관행을 정리한 참고값이며 공식 기준이 아니에요. 경조사에 필요한 지인의 연락처·계좌번호는 원하면 주소록에 보관할 수 있고, 내 계정에만 저장돼요.',
+    features: ['주소록: 연락처·계좌번호 보관, 휴대폰 연락처(.vcf)·CSV 일괄 추가·수정, 체크박스 일괄 삭제', '목록·양면 두 가지 장부 보기(월별 총 인원·참석·불참 요약)와 받은 경조사비에 바로 답하는 「답례」 버튼', '경조사(결혼·장례·돌·생신·집들이 등) 기록: 날짜·이름·관계·금액·형태·참석 여부·메모', '사람별 주고받음 요약과 이름 합치기, 분석 탭(월별·종류별·관계별 그래프, 참석률, 아직 못 갚은 경조사비)', '경조사비 참고: 내 기록·받은 경조사비·일반적으로 많이 쓰는 범위를 함께 보여 줘요', '엑셀 복사·붙여넣기, CSV 파일, AI 변환(직접 붙여넣는 방식)으로 한 번에 가져오기', '한꺼번에 수정·삭제(삭제 직후 되돌리기, 삭제 전 CSV 백업)', '엑셀용 CSV 내려받기, JSON 백업·복원'],
+    access: ['Free · 7일 체험', 'Plus', 'Premium', 'Elite', 'Master'], accessNote: '멤버십 등급에 따라 쓸 서비스를 골라요. Master는 모든 서비스를 쓸 수 있어요.' },
   { key: 'business', svc: 'business', logo: 'business', name: 'Business', desc: '매출 · 손익 · 업종별 관리', url: '/datasmith-business/', prefix: '/datasmith-business', light: '#8A5F10', dark: '#E8B04B', tierOnly: 'business',
-    overview: '매출과 비용을 기록하면 원가와 손익을 자동으로 계산해 대시보드로 보여주는 사업자용 관리 서비스입니다. 업종별 템플릿에 항목을 직접 추가·수정할 수 있습니다.',
-    purpose: '자영업자·프리랜서·기업이 매출과 손익을 한눈에 파악해 다음 운영 결정을 내리도록 돕습니다. 세무·회계 자문이 아닌 참고 자료입니다. Business 등급 전용 서비스입니다.',
-    features: ['업종별 템플릿(카페·식당·프리랜서·1인 사업자)과 항목 직접 추가·수정', '매출·원가·운영비 입력, 영업이익(손실)·원가율 자동 계산', '손익분기점·월별 추이·손익 계산서 대시보드', '재고 관리: 재고 회전율, 유통기한 임박·안전재고 알림', '고정비 등록·매달 한 번에 기록', '자산 감가상각 자동 계산(내용연수 기준)', '세금 계산기(3.3% 원천징수·부가세·종합소득세·법인세) + 출처 링크·결과 저장', '월간·연간 보고서(PDF·엑셀·요약 복사)', '거래처·미수금/미지급금 관리(기한 알림), 월 매출·이익 목표와 지출 한도 달성률', '멤버 공유·권한: 초대 코드로 멤버를 초대하고 메뉴별 열람·편집 권한 설정', 'JSON 백업·복원'],
-    access: ['Business 등급 전용'], accessNote: '7일 무료 체험에는 포함되지 않으며, Redeem Code로 Business 등급을 활성화해 이용합니다.' }
+    overview: '매출과 비용을 기록하면 원가와 손익을 자동으로 계산해 대시보드로 보여 주는 사업자용 관리 서비스예요. 업종별 템플릿에 항목을 직접 추가·수정할 수 있어요.',
+    purpose: '자영업자·프리랜서·기업이 매출과 손익을 한눈에 보고 다음 운영을 정하도록 도와요. 세무·회계 자문이 아닌 참고 자료예요. Business 등급 전용 서비스예요.',
+    features: ['업종별 템플릿(카페·식당·프리랜서·1인 사업자)과 항목 직접 추가·수정', '매출·원가·운영비 입력, 영업이익(손실)·원가율 자동 계산', '손익분기점·월별 추이·손익 계산서 대시보드', '재고 관리: 재고 회전율, 유통기한 임박·안전재고 알림', '고정비 등록·매달 한 번에 기록', '자산 감가상각 자동 계산(내용연수 기준)', '세금 계산기(3.3% 원천징수·부가세·종합소득세·법인세) + 출처 링크·결과 저장', '월간·연간 보고서(PDF·엑셀·요약 복사)', '거래처·미수금/미지급금 관리(기한 알림), 월 매출·이익 목표와 지출 한도 달성률', '멤버 공유·권한: 초대 코드로 멤버를 초대하고 메뉴별 보기·편집 권한 설정', 'JSON 백업·복원'],
+    access: ['Business 등급 전용'], accessNote: '7일 무료 체험에는 포함되지 않아요. 이용 코드로 Business 등급을 시작하면 쓸 수 있어요.' }
 ];
 /* 공식 로고 표시 — SVG 로고는 파일 안의 여백(60)만 CSS로 잘라 보여주고, PNG 로고(Business 임시본)는 여백 없이 그대로 보여줍니다. */
 window.DS_LOGO = (function () {
@@ -180,8 +180,8 @@ function __dsMountSvc() {
       bn = document.createElement('div');
       bn.id = 'livera-freebn';
       bn.innerHTML = '<span class="fb-badge">FREE PLAN</span>'
-        + '<div class="fb-txt"><b>현재 Free 플랜을 이용 중입니다.</b>'
-        + '<span class="fb-sub">일부 서비스 및 기능의 이용이 제한됩니다. 모든 기능을 이용하려면 멤버십을 업그레이드해 주세요.</span></div>'
+        + '<div class="fb-txt"><b>지금 Free 플랜을 쓰고 있어요.</b>'
+        + '<span class="fb-sub">일부 서비스와 기능은 쓸 수 없어요. 모든 기능을 쓰려면 멤버십을 업그레이드해 보세요.</span></div>'
         + '<a class="fb-btn" href="/account.html">멤버십 업그레이드</a>';
     }
     if (!bn.parentNode) document.body.appendChild(bn);
@@ -296,7 +296,7 @@ function __dsMountSvc() {
     var flag = null;
     try { flag = sessionStorage.getItem('livera.welcome'); sessionStorage.removeItem('livera.welcome'); } catch (e) {}
     if (flag !== '1' || !sb) return;
-    function basic() { showToast('<b style="font-weight:600">로그인되었습니다</b>', 4000); }
+    function basic() { showToast('<b style="font-weight:600">로그인했어요</b>', 4000); }
     try {
       // v2.7.0: 개수는 my_service_access(실제 접근 권한) 기준 — 만료·회수된 권한은 allowed=false 라서 제외됩니다.
       Promise.all([sb.rpc('my_membership'), sb.rpc('my_service_access'), sb.rpc('my_entitlements')]).then(function (rs) {
@@ -305,7 +305,7 @@ function __dsMountSvc() {
         var es = Array.isArray(rs[2] && rs[2].data) ? rs[2].data : [];
         /* 조회 실패·지연(로그인 직후 일시적 빈 응답)은 「멤버십 없음」으로 단정하지 않고 기본 알림만 표시 */
         if ((rs[0] && rs[0].error) || (rs[1] && rs[1].error)) { basic(); return; }
-        if (!m || !m.tier) { showToast('<b style="font-weight:600">로그인되었습니다</b><br><span style="color:rgba(244,243,239,.62);font-size:12px">현재 이용 중인 멤버십이 없어요</span>', 4500); return; }
+        if (!m || !m.tier) { showToast('<b style="font-weight:600">로그인했어요</b><br><span style="color:rgba(244,243,239,.62);font-size:12px">현재 이용 중인 멤버십이 없어요</span>', 4500); return; }
         var col = TIER_COL[m.tier] || '#F4F3EF';
         // v2.34.35: 한 줄 + 보조 한 줄로 간결하게. 서비스 이름 나열·'기존 이용자' 같은 부연은 생략합니다.
         var stTxt = m.status === 'revoked' ? ' · 권한 회수됨' : m.status === 'canceled' ? ' · 해지됨' : '';
@@ -436,7 +436,7 @@ function __liveraMountCbar() {
       } catch (e) {}
     }, 1200);
   } else if (path.indexOf('/datasmith-cv') === 0) {
-    var RMAP = { '#/admin': '관리자', '#/share': '이력서 열람' };
+    var RMAP = { '#/admin': '관리자', '#/share': '이력서 보기' };
     function rsync() { var h = location.hash || ''; var hit = null; Object.keys(RMAP).forEach(function (k) { if (h.indexOf(k) === 0) hit = RMAP[k]; }); setLoc(base + (hit ? ' — ' + hit : '')); }
     rsync(); window.addEventListener('hashchange', rsync);
   }
@@ -507,8 +507,8 @@ function __liveraMountCbar() {
     var box = pop.querySelector('.cnp-box'); if (!box) return;
     var s = null;
     try { s = window.__liveraSession === undefined ? null : window.__liveraSession; } catch (e) {}
-    if (popItems === null) box.innerHTML = '<p class="cnp-empty">알림을 불러오는 중…</p>';
-    else if (!popItems.length) box.innerHTML = '<p class="cnp-empty">아직 알림이 없습니다.</p>';
+    if (popItems === null) box.innerHTML = '<p class="cnp-empty">알림을 불러오는 중이에요…</p>';
+    else if (!popItems.length) box.innerHTML = '<p class="cnp-empty">아직 알림이 없어요.</p>';
     else {
       box.innerHTML = '<ul class="cnp-list">' + popItems.map(function (n) {
         var unread = !n.read_at;
@@ -525,7 +525,7 @@ function __liveraMountCbar() {
     if (!sb2) { popItems = []; renderPop(); return; }
     sb2.auth.getSession().then(function (r) {
       var sess = r && r.data && r.data.session;
-      if (!sess) { popItems = []; renderPop(); pop && (pop.querySelector('.cnp-box').innerHTML = '<p class="cnp-empty">로그인 후 사용할 수 있습니다.</p>'); return; }
+      if (!sess) { popItems = []; renderPop(); pop && (pop.querySelector('.cnp-box').innerHTML = '<p class="cnp-empty">로그인하면 볼 수 있어요.</p>'); return; }
       return sb2.rpc('my_notifications').then(function (rr) { popItems = (rr && rr.data) || []; renderPop(); });
     }).catch(function () { popItems = []; renderPop(); });
   }
@@ -536,8 +536,8 @@ function __liveraMountCbar() {
       pop.innerHTML = '<div class="cnp-head"><b>알림</b>'
         + '<button type="button" class="cnp-all">모두 읽음</button>'
         + '<button type="button" class="cnp-x" aria-label="알림 닫기">×</button></div>'
-        + '<div class="cnp-box"><p class="cnp-empty">알림을 불러오는 중…</p></div>'
-        + '<a class="cnp-foot" href="/?panel=notif">전체 알림 센터 열기</a>';
+        + '<div class="cnp-box"><p class="cnp-empty">알림을 불러오는 중이에요…</p></div>'
+        + '<a class="cnp-foot" href="/?panel=notif">알림 전체 보기</a>';
       document.body.appendChild(pop);
       pop.querySelector('.cnp-x').addEventListener('click', closePop);
       pop.querySelector('.cnp-all').addEventListener('click', function () {

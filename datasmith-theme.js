@@ -48,7 +48,7 @@
       var m = mode();
       el.innerHTML = '<div class="ds-th-t">화면 모드</div><div class="ds-th-seg" role="radiogroup" aria-label="화면 모드">'
         + L.map(function (x) { return '<button type="button" role="radio" aria-checked="' + (m === x[0]) + '" data-m="' + x[0] + '">' + x[1] + '</button>'; }).join('')
-        + '</div><div class="ds-th-s">' + (m === 'system' ? '기기의 다크/라이트 설정을 따라갑니다.' : '이 기기에서 항상 ' + (m === 'dark' ? '다크' : '라이트') + ' 모드로 표시합니다.') + ' 모든 DATASMITH 서비스에 함께 적용됩니다.</div>';
+        + '</div><div class="ds-th-s">' + (m === 'system' ? '기기의 다크/라이트 설정을 따라가요.' : '이 기기에서는 항상 ' + (m === 'dark' ? '다크' : '라이트') + ' 모드로 보여요.') + ' 모든 DATASMITH 서비스에 똑같이 적용돼요.</div>';
     }
     draw();
     el.addEventListener('click', function (e) { var b = e.target.closest('button[data-m]'); if (!b) return; window.DS_THEME.set(b.getAttribute('data-m')); draw(); });

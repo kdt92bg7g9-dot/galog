@@ -414,7 +414,7 @@
       ${view !== 'forgot' ? `<label class="af"><span>비밀번호</span><input class="input" name="pw" type="password" placeholder="6자 이상" autocomplete="${view === 'signup' ? 'new-password' : 'current-password'}" required></label>` : ''}
       ${view === 'signup' ? `<label class="af"><span>반려동물 이름 <em>선택</em></span><input class="input" name="petName" placeholder="몽치"></label>` : ''}
       <div class="auth-err" id="authErr">${esc(message || '')}</div>
-      <button class="btn btn-primary auth-submit" type="submit">${view === 'signup' ? '계정 만들기' : view === 'forgot' ? '재설정 메일 받기' : '로그인'}</button>
+      <button class="btn btn-primary auth-submit" type="submit">${view === 'signup' ? '계정 생성하기' : view === 'forgot' ? '재설정 메일 받기' : '로그인'}</button>
       <div class="auth-note">
         ${view === 'signup' ? '가입하면 인증 메일을 보내 드려요. 메일 인증 후 로그인할 수 있고, 계정마다 <b>함께 쓰기 코드</b>가 생겨요.' : ''}
         ${view === 'signin' ? '비밀번호가 기억나지 않으세요? <b data-go="forgot" style="cursor:pointer;text-decoration:underline">재설정</b>' : ''}
@@ -445,7 +445,7 @@
             }
           } catch (ex) {
             errEl.textContent = human(ex.message);
-            btn.disabled = false; btn.textContent = view === 'signup' ? '계정 만들기' : view === 'forgot' ? '재설정 메일 받기' : '로그인';
+            btn.disabled = false; btn.textContent = view === 'signup' ? '계정 생성하기' : view === 'forgot' ? '재설정 메일 받기' : '로그인';
           }
         };
       };

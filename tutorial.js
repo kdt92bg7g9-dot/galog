@@ -4,14 +4,14 @@
   'use strict';
   var KEY = 'ds.tour.v1';
   var STEPS = [
-    { t: 'DATASMITH에 오신 것을 환영합니다', d: '흩어진 기록을 한곳에 모아 정리하는 통합 홈입니다. 1분이면 끝나는 짧은 안내를 드릴게요. 원하지 않으시면 언제든 건너뛰실 수 있습니다.' },
-    { s: '#os-widgets', t: '위젯', d: '멤버십 상태, 알림, 내 앱 등을 한눈에 보여 주는 카드입니다. 홈 화면에서 모든 것을 확인하고 관리할 수 있어요.' },
-    { s: '#os-wedit', t: '위젯 편집', d: '보고 싶은 위젯만 표시하고 순서도 바꿀 수 있습니다. 설정은 내 계정에 저장됩니다.' },
-    { s: '#os-dock', alt: '#os-widgets', t: '서비스 열기', d: 'DATASMITH의 서비스를 여기서 실행합니다. 서비스에 들어가기 전에 소개와 이용 가능 여부를 먼저 확인해 드립니다. 새 서비스가 추가되면 이곳에 함께 표시됩니다.' },
-    { s: '#os-searchbtn', t: '통합 검색', d: '앱, 알림, 설정을 이름으로 빠르게 찾을 수 있습니다.' },
-    { s: '#os-bell', t: '알림', d: '서비스 소식과 중요한 안내가 모입니다. 읽지 않은 알림은 숫자로 표시돼요.' },
-    { s: '#os-gear', t: '설정', d: '테마(다크·라이트), 포인트 컬러, Dock 표시를 바꿀 수 있습니다.' },
-    { s: '#os-acct', t: '내 계정 · 멤버십', d: '플랜 변경, Redeem Code 등록, 계정 관리는 여기서 합니다. 이 튜토리얼도 내 계정 > 튜토리얼에서 다시 볼 수 있어요. 이제 시작해 보세요!' }
+    { t: 'DATASMITH에 오신 걸 환영해요', d: '흩어진 기록을 한곳에 모아 정리하는 통합 홈이에요. 1분이면 끝나는 짧은 안내를 드릴게요. 원치 않으면 언제든 건너뛸 수 있어요.' },
+    { s: '#os-widgets', t: '위젯', d: '멤버십 상태, 알림, 내 앱을 한눈에 보여 주는 카드예요. 홈 화면에서 모두 확인하고 관리할 수 있어요.' },
+    { s: '#os-wedit', t: '위젯 편집', d: '보고 싶은 위젯만 보이게 하고 순서도 바꿀 수 있어요. 설정은 내 계정에 저장돼요.' },
+    { s: '#os-dock', alt: '#os-widgets', t: '서비스 열기', d: 'DATASMITH의 서비스를 여기서 열어요. 들어가기 전에 소개와 이용 가능 여부를 먼저 알려 드려요. 새 서비스가 생기면 여기에도 나와요.' },
+    { s: '#os-searchbtn', t: '통합 검색', d: '앱, 알림, 설정을 이름으로 빠르게 찾을 수 있어요.' },
+    { s: '#os-bell', t: '알림', d: '서비스 소식과 중요한 안내가 모여요. 안 읽은 알림은 숫자로 보여요.' },
+    { s: '#os-gear', t: '설정', d: '화면 모드(다크·라이트), 포인트 컬러, Dock 표시를 바꿀 수 있어요.' },
+    { s: '#os-acct', t: '내 계정 · 멤버십', d: '플랜 변경, 이용 코드 입력, 계정 관리는 여기서 해요. 이 튜토리얼도 내 계정 > 튜토리얼에서 다시 볼 수 있어요. 이제 시작해 보세요!' }
   ];
   var st = null;
 
@@ -87,14 +87,14 @@
       (st.i > 0 ? '<button type="button" data-a="prev">이전</button>' : '') +
       (last ? '<button type="button" data-a="consult">컨설팅 문의</button>' : '') + '<button type="button" class="pri" data-a="next">' + (last ? '시작하기' : '다음') + '</button></div>';
     st.card.querySelector('h3').textContent = x.t;
-    st.card.querySelector('p').textContent = x.d + (last ? ' 사용법이 어렵거나 이해가 안 되면 전문 컨설턴트가 1:1로 도와드리는 컨설팅 서비스가 있어요.' : '');
+    st.card.querySelector('p').textContent = x.d + (last ? ' 사용법이 어렵거나 잘 모르겠다면 전문 컨설턴트가 1:1로 도와드리는 컨설팅이 있어요.' : '');
     place();
     var nb = st.card.querySelector('[data-a=next]'); if (nb) nb.focus({ preventScroll: true });
   }
   function confirmSkip() {
     if (!st || st.confirm) return;
     st.confirm = true;
-    st.card.innerHTML = '<div class="k">TUTORIAL</div><h3>튜토리얼을 건너뛰시겠습니까?</h3><p>나중에 필요하면 <b>내 계정 &gt; 튜토리얼</b>에서 언제든 다시 볼 수 있어요.</p>' +
+    st.card.innerHTML = '<div class="k">TUTORIAL</div><h3>튜토리얼을 건너뛸까요?</h3><p>나중에 필요하면 <b>내 계정 &gt; 튜토리얼</b>에서 언제든 다시 볼 수 있어요.</p>' +
       '<div class="bar"><div class="dots"></div><button type="button" data-a="stay">계속 보기</button><button type="button" class="pri" data-a="yes">건너뛰기</button></div>';
     var b = st.card.querySelector('[data-a=stay]'); if (b) b.focus({ preventScroll: true });
     place();
@@ -107,7 +107,7 @@
     set(why === 'done' ? 'done' : 'skipped');
     if (why === 'skip') {
       var t = document.getElementById('os-toast');
-      if (t) { t.textContent = '튜토리얼을 건너뛰었습니다. 내 계정 > 튜토리얼에서 다시 볼 수 있어요.'; t.hidden = false; setTimeout(function () { t.hidden = true; }, 3500); }
+      if (t) { t.textContent = '튜토리얼을 건너뛰었어요. 내 계정 > 튜토리얼에서 다시 볼 수 있어요.'; t.hidden = false; setTimeout(function () { t.hidden = true; }, 3500); }
     }
   }
   function start() {
@@ -171,7 +171,7 @@
     css();
     var n = document.createElement('div'); n.id = 'ds-nudge';
     n.setAttribute('role', 'dialog'); n.setAttribute('aria-label', '사용 안내');
-    n.innerHTML = '<b>오랜만에 오셨네요</b><p>혹시 사용법이 어렵게 느껴지셨나요? 1분이면 끝나는 튜토리얼로 손쉽게 시작해 보세요.</p><div class="r"><button type="button" data-n="no">괜찮아요</button><button type="button" class="pri" data-n="go">튜토리얼 보기</button></div>';
+    n.innerHTML = '<b>오랜만에 오셨네요</b><p>혹시 사용법이 어렵게 느껴지셨나요? 1분이면 끝나는 튜토리얼로 쉽게 시작해 보세요.</p><div class="r"><button type="button" data-n="no">괜찮아요</button><button type="button" class="pri" data-n="go">튜토리얼 보기</button></div>';
     document.body.appendChild(n);
     n.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('button[data-n]'); if (!b) return;

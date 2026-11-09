@@ -151,11 +151,11 @@ footer{flex-wrap:wrap;justify-content:center}
 <a class="brand rise" href="/" aria-label="DATASMITH 홈"><span class="ds-logo lg-dk" style="--h:20px"><img src="/brand/datasmith-on-dark.svg?v=31e8f82b17" alt="DATASMITH"></span><span class="ds-logo lg-lt" style="--h:20px"><img src="/brand/datasmith-on-light.svg?v=cba83bb4a0" alt="DATASMITH"></span></a>
 <div class="tag rise">DATASMITH — Craft Your Life with Data</div>
 <h1 class="rise d1">내 계정</h1>
-<p class="sub rise d1">하나의 계정으로 DATASMITH의 모든 서비스에 추가 가입 없이 로그인할 수 있습니다.</p>
+<p class="sub rise d1">계정 하나로 DATASMITH의 모든 서비스를 따로 가입하지 않고 쓸 수 있어요.</p>
 
 <div class="card rise d1" id="who">
   <div class="idbox">
-    <span class="email" id="email">불러오는 중입니다</span>
+    <span class="email" id="email">불러오고 있어요</span>
     <span class="meta" id="meta"></span>
   </div>
   <div class="msg" id="msg" role="status"></div>
@@ -165,7 +165,7 @@ footer{flex-wrap:wrap;justify-content:center}
 
 <div class="card rise d2" id="mship">
   <h2>멤버십</h2>
-  <p class="sub" id="ms-sub">불러오는 중입니다</p>
+  <p class="sub" id="ms-sub">불러오고 있어요</p>
   <div id="ms-ent" class="warn"></div>
   <div class="row"><button class="primary" id="btn-plans">플랜 변경</button><button id="btn-console" style="display:none">DATASMITH ADMIN CONSOLE</button></div>
   <div id="ms-plans" style="display:none;margin-top:14px">
@@ -180,14 +180,14 @@ footer{flex-wrap:wrap;justify-content:center}
 
 <div class="card rise d2" id="storage" style="display:none">
   <h2>저장 용량</h2>
-  <p class="sub" id="st-sub">불러오는 중입니다</p>
+  <p class="sub" id="st-sub">불러오고 있어요</p>
   <div style="height:6px;border:1px solid var(--hair);margin-top:12px" aria-hidden="true"><div id="st-bar" style="height:100%;width:0;background:var(--white);transition:width .4s"></div></div>
   <div id="st-list" style="margin-top:12px;font-size:12px;line-height:1.9;color:var(--mid)"></div>
   <p class="sub" id="st-note" style="margin-top:10px"></p>
-  <details id="st-plans"><summary>등급별 기본 제공 용량 보기</summary><div id="st-plans-t"></div></details>
+  <details id="st-plans"><summary>등급별 기본 용량 보기</summary><div id="st-plans-t"></div></details>
   <div id="st-req" style="display:none">
     <h2 style="font-size:14px">추가 용량 신청</h2>
-    <p class="sub">기본 용량이 부족하면 사진·파일 용량을 더 신청할 수 있어요. 결제는 아직 연결돼 있지 않아, 신청하면 관리자가 확인해 반영합니다.</p>
+    <p class="sub">기본 용량이 부족하면 사진·파일 용량을 더 신청할 수 있어요. 결제는 아직 연결돼 있지 않아서, 신청하면 관리자가 확인한 뒤 반영해 드려요.</p>
     <div class="sz" id="st-sz"><button type="button" data-gb="1" aria-pressed="false">+1GB</button><button type="button" data-gb="5" aria-pressed="true">+5GB</button><button type="button" data-gb="20" aria-pressed="false">+20GB</button><button type="button" data-gb="50" aria-pressed="false">+50GB</button></div>
     <input id="st-rn" type="text" maxlength="200" placeholder="사용 목적 (선택)" autocomplete="off">
     <div class="row"><button class="primary" id="st-go" type="button">추가 용량 신청</button></div>
@@ -198,7 +198,7 @@ footer{flex-wrap:wrap;justify-content:center}
 
 <div class="card rise d2" id="share">
   <h2>함께 쓰기 (통합 관리)</h2>
-  <p class="sub">다른 DATASMITH 계정과 연결하고, 서비스별로 내 기록을 함께 쓸지 정합니다. 모든 서비스의 함께 쓰기는 이곳에서만 설정합니다. 연결은 상대가 수락해야 하며, 내 기록은 내가 켠 서비스만 공유됩니다.</p>
+  <p class="sub">다른 DATASMITH 계정과 연결하고, 서비스별로 내 기록을 함께 쓸지 정해요. 함께 쓰기 설정은 여기서만 할 수 있어요. 상대가 수락해야 연결되고, 내가 켠 서비스의 기록만 공유돼요.</p>
   <div id="sh-me" class="sh-me"></div>
   <label for="sh-t">연결 요청 보내기 (상대의 가입 이메일 또는 고유 ID)</label>
   <input id="sh-t" type="text" autocomplete="off" placeholder="me@example.com 또는 DS-XXXX-XXXX" maxlength="120">
@@ -206,21 +206,21 @@ footer{flex-wrap:wrap;justify-content:center}
   <div class="msg" id="sh-msg" role="status"></div>
   <div id="sh-in"></div>
   <div id="sh-list"></div>
-  <p class="warn">상대가 수락하기 전에는 아무 것도 공유되지 않습니다. 서비스를 끄거나 연결을 끊으면 상대는 즉시 내 기록을 볼 수 없으며, 각자의 기록은 삭제되지 않습니다. 가족·지인 등 믿을 수 있는 사람과만 연결하세요. 서비스별 공유 범위(자산·반려동물·Business 메뉴 권한 등)는 순차적으로 이 화면에서 설정할 수 있게 연결됩니다.</p>
+  <p class="warn">상대가 수락하기 전에는 아무것도 공유되지 않아요. 서비스를 끄거나 연결을 끊으면 상대는 바로 내 기록을 볼 수 없게 되고, 각자의 기록은 지워지지 않아요. 가족·지인처럼 믿을 수 있는 사람과만 연결하세요. 서비스별 공유 범위(자산·반려동물·Business 메뉴 권한 등)는 차례로 이 화면에서 설정할 수 있게 열려요.</p>
 </div>
 
 <div class="card rise d2" id="tut-card">
   <h2>튜토리얼</h2>
-  <p class="sub">DATASMITH 사용법을 1분 안에 둘러보세요. 언제든 건너뛸 수 있습니다.</p>
+  <p class="sub">DATASMITH 사용법을 1분 만에 둘러보세요. 언제든 건너뛸 수 있어요.</p>
   <div class="row"><button class="primary" id="btn-tour" type="button" onclick="location.href='/?tour=1'">튜토리얼 보기</button></div>
-  <p class="sub" style="margin-top:14px">서비스별 튜토리얼 (핵심 기능 안내)</p>
+  <p class="sub" style="margin-top:14px">서비스별 튜토리얼 (핵심 기능 알아보기)</p>
   <div class="row" id="svc-tours" style="flex-wrap:wrap;gap:8px;margin-top:8px"></div>
-  <p class="sub" style="margin-top:12px">사용법이 어렵거나 이해가 안 되면 <a href="/consulting.html" style="color:inherit;font-weight:700;text-decoration:underline">컨설팅 문의</a>를 이용해 주세요. 전문 컨설턴트가 1:1로 도와드립니다.</p>
+  <p class="sub" style="margin-top:12px">사용법이 어렵거나 잘 모르겠다면 <a href="/consulting.html" style="color:inherit;font-weight:700;text-decoration:underline">컨설팅 문의</a>를 이용해 보세요. 전문 컨설턴트가 1:1로 도와드려요.</p>
 </div>
 
 <div class="card rise d2">
   <h2>이메일 변경</h2>
-  <p class="sub">새 이메일 주소로 확인 메일이 전송됩니다. 메일의 링크를 눌러야 변경이 완료됩니다.</p>
+  <p class="sub">새 이메일 주소로 확인 메일을 보내요. 메일의 링크를 눌러야 변경이 끝나요.</p>
   <label>새 이메일 주소</label>
   <input type="email" id="new-email" placeholder="me@example.com">
   <div class="row"><button class="primary" id="btn-email">확인 메일 보내기</button></div>
@@ -237,7 +237,7 @@ footer{flex-wrap:wrap;justify-content:center}
 
 <div class="card rise d2" id="idn-card">
   <h2>연동된 로그인</h2>
-  <p class="sub">구글 계정을 이 DATASMITH 계정에 연동하면, 연동한 어느 쪽으로든 같은 계정으로 로그인할 수 있습니다. 기존 데이터는 그대로 유지됩니다.</p>
+  <p class="sub">구글 계정을 이 DATASMITH 계정에 연동하면, 어느 쪽으로 로그인해도 같은 계정으로 들어와요. 기존 데이터는 그대로예요.</p>
   <div id="idn-list" style="margin-top:10px"></div>
   <div class="row" id="idn-add" style="margin-top:10px"></div>
   <div class="msg" id="idn-msg" role="status"></div>
@@ -245,7 +245,7 @@ footer{flex-wrap:wrap;justify-content:center}
 
 <div class="card rise d2">
   <h2>계정 탈퇴</h2>
-  <p class="warn">연결된 모든 서비스의 기록과 계정이 영구 삭제되며 되돌릴 수 없습니다. 삭제 전 각 서비스에서 백업 파일을 내려받는 것을 권장합니다.</p>
+  <p class="warn">연결된 모든 서비스의 기록과 계정이 영구 삭제되고, 되돌릴 수 없어요. 삭제하기 전에 각 서비스에서 백업 파일을 내려받아 두세요.</p>
   <label>진행하려면 <b>계정 영구 삭제</b>라고 입력하세요</label>
   <input type="text" id="confirm" autocomplete="off" placeholder="계정 영구 삭제">
   <div class="row"><button class="danger" id="btn-del">탈퇴 진행</button></div>
@@ -268,43 +268,43 @@ function say(t,ok){msg.textContent=t;msg.className='msg '+(ok?'ok':'bad')}
   var md=u.user_metadata||{};
   var apps=(u.email_confirmed_at?'이메일 확인 완료':'이메일 미확인');
   $('meta').textContent=apps+(md.display_name?' · 이름: '+md.display_name:'');
-  if(!u.email_confirmed_at)say('이메일 인증이 완료되지 않았습니다. 확인 메일의 링크를 눌러 주세요.',false);
+  if(!u.email_confirmed_at)say('이메일 인증이 아직 끝나지 않았어요. 확인 메일의 링크를 눌러 주세요.',false);
 })();
 $('btn-email').onclick=async function(){
   var v=$('new-email').value.trim();
-  if(!v.includes('@')){say('이메일 주소 형식이 올바르지 않습니다.',false);return}
-  say('확인 메일을 보내는 중입니다',true);
+  if(!v.includes('@')){say('이메일 주소 형식이 맞지 않아요.',false);return}
+  say('확인 메일을 보내고 있어요',true);
   var r=await sb.auth.updateUser({email:v});
-  say(r.error?('실패 — '+r.error.message):'새 이메일 주소로 확인 메일이 전송되었습니다. 메일의 링크를 누르면 변경이 완료됩니다. 메일이 도착하지 않으면 스팸 메일함을 확인해 주세요.',!r.error);
+  say(r.error?('실패했어요 — '+r.error.message):'새 이메일 주소로 확인 메일을 보냈어요. 메일의 링크를 누르면 변경이 끝나요. 메일이 안 오면 스팸 메일함을 확인해 보세요.',!r.error);
 };
 $('btn-pw').onclick=async function(){
-  if($('pw1').value.length<8){say('비밀번호는 8자 이상이어야 합니다.',false);return}
-  if($('pw1').value!==$('pw2').value){say('비밀번호가 일치하지 않습니다.',false);return}
-  say('변경하는 중입니다',true);
+  if($('pw1').value.length<8){say('비밀번호는 8자 이상으로 입력해 주세요.',false);return}
+  if($('pw1').value!==$('pw2').value){say('비밀번호가 서로 달라요.',false);return}
+  say('변경하고 있어요',true);
   var r=await sb.auth.updateUser({password:$('pw1').value});
-  if(r.error){say('실패 — '+r.error.message,false);return}
-  $('pw1').value='';$('pw2').value='';say('비밀번호가 변경되었습니다.',true);
+  if(r.error){say('실패했어요 — '+r.error.message,false);return}
+  $('pw1').value='';$('pw2').value='';say('비밀번호를 바꿨어요.',true);
 };
 $('btn-out').onclick=async function(){await sb.auth.signOut();location.replace('/login.html')};
 $('btn-del').onclick=async function(){
-  if($('confirm').value.trim()!=='계정 영구 삭제'){say('확인 문구를 정확히 입력해 주세요.',false);return}
-  if(!window.confirm('탈퇴하면 연결된 모든 서비스의 기록이 삭제되며 되돌릴 수 없습니다. 계속하시겠습니까?'))return;
-  say('탈퇴를 처리하는 중입니다',true);
+  if($('confirm').value.trim()!=='계정 영구 삭제'){say('확인 문구를 똑같이 입력해 주세요.',false);return}
+  if(!window.confirm('탈퇴하면 연결된 모든 서비스의 기록이 삭제되고, 되돌릴 수 없어요. 계속할까요?'))return;
+  say('탈퇴 처리 중이에요',true);
   var s=await sb.auth.getSession();var u=s&&s.data&&s.data.session&&s.data.session.user;
   if(!u){location.replace('/login.html');return}
   var rec=await sb.rpc('record_my_deletion');
-  if(rec.error){say('탈퇴를 처리하지 못했습니다 — '+rec.error.message,false);return}
+  if(rec.error){say('탈퇴를 처리하지 못했어요 — '+rec.error.message,false);return}
   var r=await sb.rpc('purge_account_services',{p_uid:u.id});
-  if(r.error){say('탈퇴를 처리하지 못했습니다 — '+r.error.message+' (다만 이 이메일은 7일간 재가입·로그인이 차단되었습니다)',false);return}
+  if(r.error){say('탈퇴를 처리하지 못했어요 — '+r.error.message+' (다만 이 이메일은 7일간 재가입·로그인이 막혀요)',false);return}
   var hd=await sb.rpc('hard_delete_auth_user',{p_uid:u.id});
-  if(hd.error){say('계정을 삭제하지 못했습니다 — '+hd.error.message+' (기록은 남아 이 이메일 로그인·재가입은 7일간 차단됩니다)',false);return}
-  await sb.auth.signOut();localStorage.removeItem('moapet.session.v2');alert('탈퇴가 완료되었습니다.');location.replace('/');
+  if(hd.error){say('계정을 삭제하지 못했어요 — '+hd.error.message+' (기록은 남아 있고, 이 이메일의 로그인·재가입은 7일간 막혀요)',false);return}
+  await sb.auth.signOut();localStorage.removeItem('moapet.session.v2');alert('탈퇴가 끝났어요.');location.replace('/');
 };
 </script>
 
 <div class="card rise d2">
   <h2>통합 백업 · 복원</h2>
-  <p class="sub">연결된 모든 서비스의 데이터를 백업 파일 한 개로 내려받거나, 백업 파일로 한 번에 복원할 수 있습니다. 복원하면 현재 데이터가 백업 시점의 내용으로 교체됩니다. 백업 파일에는 서비스별 전체 데이터와 함께 일괄 등록·수정 처리 이력, 레거시 데이터 변환 메타데이터(출처·변환 방식·스키마 버전)도 포함되며 복원 시 함께 되돌아갑니다.<br><span style="color:#E45B5B">*단, CV의 데이터 복원은 <a href="mailto:admin@datasmith.co.kr?subject=%5BCV%20%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EB%B3%B5%EC%9B%90%20%EC%9A%94%EC%B2%AD%5D&amp;body=CV%20%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EB%B3%B5%EC%9B%90%EC%9D%84%20%EC%9A%94%EC%B2%AD%ED%95%A9%EB%8B%88%EB%8B%A4.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EB%B3%B5%EC%9B%90%EC%9D%B4%20%ED%95%84%EC%9A%94%ED%95%9C%20%EB%82%B4%EC%9A%A9%3A%20%0A%E2%80%94%20%EB%B0%B1%EC%97%85%20%ED%8C%8C%EC%9D%BC%20%EB%B3%B4%EC%9C%A0%20%EC%97%AC%EB%B6%80%3A%20" style="color:#E45B5B;font-weight:700;text-decoration:underline">관리팀</a>에 문의 바랍니다.</span></p>
+  <p class="sub">연결된 모든 서비스의 데이터를 백업 파일 하나로 내려받고, 한 번에 복원할 수 있어요. 복원하면 현재 데이터가 백업했을 때의 내용으로 바뀌어요. 백업 파일에는 서비스별 전체 데이터와 함께 일괄 등록·수정 처리 이력, 이전 데이터 변환 정보(출처·변환 방식·스키마 버전)도 들어 있고, 복원할 때 같이 돌아와요.<br><span style="color:#E45B5B">*단, CV의 데이터 복원은 <a href="mailto:admin@datasmith.co.kr?subject=%5BCV%20%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EB%B3%B5%EC%9B%90%20%EC%9A%94%EC%B2%AD%5D&amp;body=CV%20%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EB%B3%B5%EC%9B%90%EC%9D%84%20%EC%9A%94%EC%B2%AD%ED%95%A9%EB%8B%88%EB%8B%A4.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EB%B3%B5%EC%9B%90%EC%9D%B4%20%ED%95%84%EC%9A%94%ED%95%9C%20%EB%82%B4%EC%9A%A9%3A%20%0A%E2%80%94%20%EB%B0%B1%EC%97%85%20%ED%8C%8C%EC%9D%BC%20%EB%B3%B4%EC%9C%A0%20%EC%97%AC%EB%B6%80%3A%20" style="color:#E45B5B;font-weight:700;text-decoration:underline">관리팀</a>에 문의해 주세요.</span></p>
   <div class="bk-row"><button id="btn-allexp" class="bk-btn">통합 백업 JSON 다운로드</button><label for="file-allimp" id="lbl-allimp" class="bk-btn">통합 백업 JSON 업로드 (복원)</label><input type="file" id="file-allimp" accept="application/json,.json" style="display:none"></div>
   <p id="allio-msg" style="font-size:12px;line-height:1.8;margin-top:10px;color:#8FE3B0;white-space:pre-wrap"></p>
 </div>
@@ -313,10 +313,10 @@ $('btn-del').onclick=async function(){
   var m=function(t,ok){var e=document.getElementById('allio-msg');if(e){e.innerHTML=t;e.style.color=ok?'#8FE3B0':'#FF9B8F';}};
   var b=document.getElementById('btn-allexp');
   if(b) b.onclick=async function(){
-    m('백업 파일을 생성하는 중입니다',true);
+    m('백업 파일을 만들고 있어요',true);
     try{
       var r=await sb.rpc('export_all_my_data');
-      if(r.error){m('백업 파일을 만들지 못했습니다 — '+r.error.message,false);return}
+      if(r.error){m('백업 파일을 만들지 못했어요 — '+r.error.message,false);return}
       try{var rb=await sb.rpc('biz_export');if(!rb.error&&rb.data){r.data.business=rb.data}else{r.data.meta=r.data.meta||{};(r.data.meta.warnings=r.data.meta.warnings||[]).push({table:'Business',note:'백업에서 제외(저장소 미준비)'})}}catch(eB){}
       try{var rw=await sb.rpc('wk_export');if(!rw.error&&rw.data){r.data.workout=rw.data;var ex={};for(var tn of ['wk_flows','wk_laps','wk_session_metrics','wk_profile','wk_body_logs','wk_meals']){try{var rq=await sb.from(tn).select('*');if(!rq.error)ex[tn]=rq.data}catch(eT){}}if(Object.keys(ex).length)r.data.workout_ext=ex}}catch(eW){}
       try{var rc=await sb.rpc('cnc_export');if(!rc.error&&rc.data)r.data.cnc=rc.data}catch(eC){}
@@ -328,36 +328,36 @@ $('btn-del').onclick=async function(){
       a.download='datasmith-backup-'+d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())+'-'+p2(d.getHours())+p2(d.getMinutes())+'.json';a.click();
       setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
       var wx=(r.data&&r.data.meta&&r.data.meta.warnings)||[];
-      if(wx.length){m('백업 파일을 내려받았습니다. (일부 항목 제외: '+wx.map(function(w){return (w.table||'')+' — '+(w.note||w.error||'')}).join(', ')+')',true)}
-      else{m('백업 파일을 내려받았습니다.',true)}
-    }catch(e){m('백업 파일을 만들지 못했습니다 — '+e.message,false);}
+      if(wx.length){m('백업 파일을 내려받았어요. (일부 항목 제외: '+wx.map(function(w){return (w.table||'')+' — '+(w.note||w.error||'')}).join(', ')+')',true)}
+      else{m('백업 파일을 내려받았어요.',true)}
+    }catch(e){m('백업 파일을 만들지 못했어요 — '+e.message,false);}
   };
   var f=document.getElementById('file-allimp');
   if(f) f.onchange=async function(){
     var file=this.files&&this.files[0];if(!file)return;
-    var obj=null;try{obj=JSON.parse(await file.text())}catch(e){m('백업 파일 형식이 올바르지 않습니다.',false);return}
-    if(!obj||obj.app!=='livera-integrated'){m('DATASMITH 통합 백업 파일이 아닙니다.',false);this.value='';return}
+    var obj=null;try{obj=JSON.parse(await file.text())}catch(e){m('백업 파일 형식이 맞지 않아요.',false);return}
+    if(!obj||obj.app!=='livera-integrated'){m('DATASMITH 통합 백업 파일이 아니에요.',false);this.value='';return}
     var cnt=function(x){return Array.isArray(x)?x.length:0};
     var ra=obj.resume_archive||{};
     var summary='백업 파일 내용 — Asset 자산 '+cnt((obj.livfolio||{}).assets)+'개 · Pet 반려동물 '+cnt((obj.moapet||{}).pets)+'마리 · CV 섹션 '+cnt(ra.sections)+'개 · 항목 '+cnt(ra.items)+'개'+(obj.business?' · Business 사업장 '+cnt(obj.business.profiles)+'개 · 기록 '+cnt(obj.business.entries)+'건':'');
-    if(!cnt(ra.sections)&&!cnt(ra.items)){m(summary+'\n이 백업 파일에는 CV 데이터가 포함되어 있지 않습니다. 해당 데이터가 포함된 백업 파일로 다시 시도해 주세요.',false);this.value='';return}
+    if(!cnt(ra.sections)&&!cnt(ra.items)){m(summary+'\n이 백업 파일에는 CV 데이터가 없어요. CV 데이터가 들어 있는 백업 파일로 다시 해 주세요.',false);this.value='';return}
     m(summary,false);
-    if(!confirm('현재 데이터가 백업 파일 시점의 내용으로 교체됩니다. 계속하시겠습니까?')){this.value='';return}
-    m('복원하는 중입니다 — 서비스별로 차례대로 진행됩니다.',true);
+    if(!confirm('현재 데이터가 백업 파일의 내용으로 바뀌어요. 계속할까요?')){this.value='';return}
+    m('복원하고 있어요 — 서비스별로 차례대로 해요.',true);
     try{
       var r=await sb.rpc('import_all_my_data',{p_json:obj});
       try { if (obj && obj.os) { await sb.rpc('import_os_data', { p_os: obj.os }); } } catch (eOs) {}
-      var bizNote='';if(obj&&obj.business){try{var rbz=await sb.rpc('biz_import',{p_json:obj.business});if(rbz.error){bizNote=' (Business 데이터는 복원되지 않았습니다 — '+(/NO_ACCESS/.test(rbz.error.message)?'Business 이용 권한이 필요합니다':rbz.error.message)+'. 기존 Business 데이터는 그대로입니다.)';}}catch(eBz){bizNote=' (Business 데이터는 복원되지 않았습니다.)';}}
-      var wkNote='';if(obj&&obj.workout){try{var rwk=await sb.rpc('wk_import',{p_json:obj.workout});if(rwk.error){wkNote=' (Workout 데이터는 복원되지 않았습니다 — '+rwk.error.message+'. 기존 Workout 데이터는 그대로입니다.)';}else if(obj.workout_ext){var wx=obj.workout_ext,wu=(await sb.auth.getUser()).data.user.id;var wmap={wk_flows:['id',function(f){return{id:f.id,user_id:wu,name:f.name,sport:f.sport,steps:f.steps}}],wk_laps:['id',function(l){return{id:l.id,session_id:l.session_id,user_id:wu,lap_no:l.lap_no,label:l.label,duration_sec:l.duration_sec,vals:l.vals,note:l.note}}],wk_session_metrics:['session_id,mkey',function(m){return{session_id:m.session_id,user_id:wu,sport:m.sport,mkey:m.mkey,label:m.label,unit:m.unit,value:m.value,started_at:m.started_at}}],wk_profile:['user_id',function(q){return{user_id:wu,sex:q.sex,height_cm:q.height_cm,weight_kg:q.weight_kg,birth_year:q.birth_year,consent_at:q.consent_at}}],wk_body_logs:['user_id,measured_at',function(q){return{user_id:wu,measured_at:q.measured_at,data:q.data}}],wk_meals:['id',function(m){return{id:m.id,user_id:wu,eaten_on:m.eaten_on,meal_type:m.meal_type,name:m.name,kcal:m.kcal,carb_g:m.carb_g,protein_g:m.protein_g,fat_g:m.fat_g,sugar_g:m.sugar_g,sodium_mg:m.sodium_mg,source:m.source,estimated:m.estimated,memo:m.memo}}]};for(var wt in wmap){var wrows=wx[wt];if(wt==='wk_profile'&&wrows&&!Array.isArray(wrows))wrows=[wrows];if(!Array.isArray(wrows)||!wrows.length)continue;try{for(var wi=0;wi<wrows.length;wi+=400)await sb.from(wt).upsert(wrows.slice(wi,wi+400).map(wmap[wt][1]),{onConflict:wmap[wt][0]})}catch(eX){}}}}catch(eWk){wkNote=' (Workout 데이터는 복원되지 않았습니다.)';}}
-      var cncNote='';if(obj&&obj.cnc){try{var rcn=await sb.rpc('cnc_import',{p_json:obj.cnc});if(rcn.error){cncNote=' (C/C 데이터는 복원되지 않았습니다 — '+rcn.error.message+'. 기존 C/C 데이터는 그대로입니다.)';}}catch(eCn){cncNote=' (C/C 데이터는 복원되지 않았습니다.)';}}
-      if(r.error){m('복원하지 못했습니다 — '+r.error.message,false);return}
+      var bizNote='';if(obj&&obj.business){try{var rbz=await sb.rpc('biz_import',{p_json:obj.business});if(rbz.error){bizNote=' (Business 데이터는 복원되지 않았어요 — '+(/NO_ACCESS/.test(rbz.error.message)?'Business 이용 권한이 필요해요':rbz.error.message)+'. 기존 Business 데이터는 그대로예요.)';}}catch(eBz){bizNote=' (Business 데이터는 복원되지 않았어요.)';}}
+      var wkNote='';if(obj&&obj.workout){try{var rwk=await sb.rpc('wk_import',{p_json:obj.workout});if(rwk.error){wkNote=' (Workout 데이터는 복원되지 않았어요 — '+rwk.error.message+'. 기존 Workout 데이터는 그대로예요.)';}else if(obj.workout_ext){var wx=obj.workout_ext,wu=(await sb.auth.getUser()).data.user.id;var wmap={wk_flows:['id',function(f){return{id:f.id,user_id:wu,name:f.name,sport:f.sport,steps:f.steps}}],wk_laps:['id',function(l){return{id:l.id,session_id:l.session_id,user_id:wu,lap_no:l.lap_no,label:l.label,duration_sec:l.duration_sec,vals:l.vals,note:l.note}}],wk_session_metrics:['session_id,mkey',function(m){return{session_id:m.session_id,user_id:wu,sport:m.sport,mkey:m.mkey,label:m.label,unit:m.unit,value:m.value,started_at:m.started_at}}],wk_profile:['user_id',function(q){return{user_id:wu,sex:q.sex,height_cm:q.height_cm,weight_kg:q.weight_kg,birth_year:q.birth_year,consent_at:q.consent_at}}],wk_body_logs:['user_id,measured_at',function(q){return{user_id:wu,measured_at:q.measured_at,data:q.data}}],wk_meals:['id',function(m){return{id:m.id,user_id:wu,eaten_on:m.eaten_on,meal_type:m.meal_type,name:m.name,kcal:m.kcal,carb_g:m.carb_g,protein_g:m.protein_g,fat_g:m.fat_g,sugar_g:m.sugar_g,sodium_mg:m.sodium_mg,source:m.source,estimated:m.estimated,memo:m.memo}}]};for(var wt in wmap){var wrows=wx[wt];if(wt==='wk_profile'&&wrows&&!Array.isArray(wrows))wrows=[wrows];if(!Array.isArray(wrows)||!wrows.length)continue;try{for(var wi=0;wi<wrows.length;wi+=400)await sb.from(wt).upsert(wrows.slice(wi,wi+400).map(wmap[wt][1]),{onConflict:wmap[wt][0]})}catch(eX){}}}}catch(eWk){wkNote=' (Workout 데이터는 복원되지 않았어요.)';}}
+      var cncNote='';if(obj&&obj.cnc){try{var rcn=await sb.rpc('cnc_import',{p_json:obj.cnc});if(rcn.error){cncNote=' (C/C 데이터는 복원되지 않았어요 — '+rcn.error.message+'. 기존 C/C 데이터는 그대로예요.)';}}catch(eCn){cncNote=' (C/C 데이터는 복원되지 않았어요.)';}}
+      if(r.error){m('복원하지 못했어요 — '+r.error.message,false);return}
       var LINK=' <a href="mailto:admin@datasmith.co.kr?subject=%5B%EA%B3%84%EC%A0%95%20%EB%AC%B8%EC%9D%98%5D&amp;body=%EA%B3%84%EC%A0%95%20%EA%B4%80%EB%A0%A8%20%EB%AC%B8%EC%9D%98%EC%9E%85%EB%8B%88%EB%8B%A4.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EB%AC%B8%EC%9D%98%20%EB%82%B4%EC%9A%A9%3A%20" style="color:#8FBFE3;font-weight:700;text-decoration:underline">관리팀</a>';
       var hadRes=cnt(ra.sections)>0||cnt(ra.items)>0||(ra.profile&&ra.profile.length>0);
       var msg,okFlag;
-      if(hadRes){msg='Asset와 Pet의 데이터 복원은 완료되었지만, CV의 데이터는 복원되지 않았습니다. 백업 파일은 보관해 주시고'+LINK+'에 문의해 주세요.';okFlag=false;}
-      else{msg='복원이 완료되었습니다.'+bizNote+wkNote+cncNote;okFlag=!(bizNote||wkNote||cncNote);}
+      if(hadRes){msg='Asset와 Pet 데이터는 복원했지만, CV 데이터는 복원하지 못했어요. 백업 파일은 잘 보관해 두시고'+LINK+'에 문의해 주세요.';okFlag=false;}
+      else{msg='복원이 끝났어요.'+bizNote+wkNote+cncNote;okFlag=!(bizNote||wkNote||cncNote);}
       m(msg,okFlag);
-    }catch(e){m('복원 실패 — '+e.message,false);}
+    }catch(e){m('복원하지 못했어요 — '+e.message,false);}
   };
 })();
 </script>
@@ -366,7 +366,7 @@ $('btn-del').onclick=async function(){
 <footer style="margin-top:36px;font-size:11px;color:var(--mid);display:flex;gap:18px;align-items:center;flex-wrap:wrap" data-ds-links><a href="/brand.html" style="color:inherit">BI/CI 소개</a><a href="/policies/privacy.html" style="color:inherit">개인정보 처리방침</a><a href="/policies/terms.html" style="color:inherit">이용약관</a><a href="/policies/community.html" style="color:inherit">커뮤니티 정책</a><a href="/version.html" style="color:inherit">버전 관리</a><span style="letter-spacing:.1em">© DATASMITH</span></footer>
 <div class="ds-biz" style="margin-top:10px;font-size:11px;line-height:1.8;color:var(--mid);word-break:keep-all">이메일 : <a href="mailto:admin@datasmith.co.kr?subject=%5BDATASMITH%20%EB%AC%B8%EC%9D%98%5D&amp;body=%EB%AC%B8%EC%9D%98%20%EB%82%B4%EC%9A%A9%EC%9D%84%20%EC%A0%81%EC%96%B4%20%EC%A3%BC%EC%84%B8%EC%9A%94.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EC%9D%B4%EC%9A%A9%20%EC%A4%91%EC%9D%B8%20%EC%84%9C%EB%B9%84%EC%8A%A4%3A%20" style="color:inherit!important;text-decoration:underline;font:inherit!important;display:inline!important;padding:0!important;margin:0!important;min-height:0!important;width:auto!important;border:0!important;letter-spacing:inherit!important">admin@datasmith.co.kr</a><br>대표자 : 현기범<b style="display:block;margin-top:.8em;font-weight:700;color:var(--white,var(--ink,#F4F3EF))">본 서비스는 현재 시점에서 영업(사업) 활동을 영위하고 있지 않습니다. 추후 영업 활동을 시작하거나 법인으로 전환하는 경우, 서비스 홈 화면에 사전 공지한 후 사업자 정보 등 추가 정보를 기재할 예정입니다. 공지는 상시 게시될 수 있으며, 공지 후 내용이 변경될 수 있습니다.</b></div>
 <script src="/ds-mfa.js?v=424531b855"></script>
-<script src="/membership-ui.js?v=564dbbcc48"></script>
+<script src="/membership-ui.js?v=957adeb4ee"></script>
 <script>
 (function(){
   
@@ -379,10 +379,10 @@ $('btn-del').onclick=async function(){
   async function loadMembership(){
     try{
       var r=await sb2.rpc('my_membership');
-      if(r&&r.error){$('ms-sub').textContent='멤버십 정보를 불러오지 못했습니다 — 새로고침해 주세요. ('+r.error.message+')';return null}
+      if(r&&r.error){$('ms-sub').textContent='멤버십 정보를 불러오지 못했어요. 새로고침해 주세요. ('+r.error.message+')';return null}
       var m=(r&&r.data)||null;
       var ent=await sb2.rpc('my_entitlements');
-      if(ent&&ent.error){$('ms-sub').textContent='이용 권한을 불러오지 못했습니다 — 새로고침해 주세요. ('+ent.error.message+')';return m}
+      if(ent&&ent.error){$('ms-sub').textContent='이용 권한을 불러오지 못했어요. 새로고침해 주세요. ('+ent.error.message+')';return m}
       var es=Array.isArray(ent&&ent.data)?ent.data:[];
       var lines=es.map(function(e2){
         var t2=(e2.source==='free7'?'7일 무료 체험':'멤버십 이용');
@@ -392,11 +392,11 @@ $('btn-del').onclick=async function(){
       $('ms-sub').textContent = m
         ? (TIER_LABEL[m.tier]||m.tier)
           + (m.status==='grandfathered'?' · 기존 이용자':m.status==='canceled'?' · 해지됨':'')
-        : '이용 중인 멤버십이 없습니다';
+        : '이용 중인 멤버십이 없어요';
       $('ms-ent').innerHTML=((m&&m.status==='grandfathered')?'<div class="ms-chip ms-all"><b>모든 서비스 이용</b><span>기존 이용자 혜택</span></div>':'')+lines.join('');
       return m;
     }catch(e){
-      $('ms-sub').textContent='멤버십 정보를 불러오지 못했습니다. 네트워크 상태를 확인하고 새로고침해 주세요.';
+      $('ms-sub').textContent='멤버십 정보를 불러오지 못했어요. 네트워크 상태를 확인하고 새로고침해 주세요.';
       return null;
     }
   }
@@ -419,7 +419,7 @@ $('btn-del').onclick=async function(){
   }
   $('btn-console').onclick=function(){location.href='/admin-console.html'};
   $('btn-plans').onclick=function(){
-    if(!M){mmsg('멤버십 화면을 불러오지 못했습니다. 페이지를 새로고침해 주세요.',false);return}
+    if(!M){mmsg('멤버십 화면을 불러오지 못했어요. 새로고침해 주세요.',false);return}
     var w=$('ms-plans');var open=w.style.display==='none';
     w.style.display=open?'block':'none';
     if(open){$('ms-redeem').style.display='none';renderPlans();}
@@ -427,10 +427,10 @@ $('btn-del').onclick=async function(){
   $('btn-free-start').onclick=async function(){
     try{
       var r=await sb2.rpc('start_free_trial',{p_service:null});
-      if(r.error){mmsg(r.error.message==='FREE_ALREADY_USED'?'무료 이용 혜택은 계정당 1회입니다. 유료 멤버십은 Redeem Code로 활성화할 수 있습니다.':((M&&M.ERR&&M.ERR[r.error.message])||('무료 이용을 시작하지 못했습니다 — '+r.error.message)),false);return}
-      mmsg('7일 무료 이용이 시작되었습니다. 만료일: '+new Date(r.data.expires_at).toLocaleDateString('ko-KR'),true);
+      if(r.error){mmsg(r.error.message==='FREE_ALREADY_USED'?'무료 이용은 계정당 1번만 쓸 수 있어요. 유료 멤버십은 이용 코드로 시작할 수 있어요.':((M&&M.ERR&&M.ERR[r.error.message])||('무료 이용을 시작하지 못했어요 — '+r.error.message)),false);return}
+      mmsg('7일 무료 이용이 시작됐어요. 만료일: '+new Date(r.data.expires_at).toLocaleDateString('ko-KR'),true);
       loadMembership();
-    }catch(e){mmsg('요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.',false)}
+    }catch(e){mmsg('요청을 처리하지 못했어요. 잠시 뒤 다시 시도해 주세요.',false)}
   };
   (function(){
     function fmt(b){b=+b||0;if(b>=1073741824)return (b/1073741824).toFixed(2).replace(/\.?0+$/,'')+'GB';if(b>=1048576)return (b/1048576).toFixed(1).replace(/\.0$/,'')+'MB';return Math.max(0,Math.round(b/1024))+'KB'}
@@ -441,9 +441,9 @@ $('btn-del').onclick=async function(){
         function pool(x){return fmt(x.used)+' / '+fmt(x.quota)+' ('+Math.min(100,x.pct)+'%)'}
         document.getElementById('st-sub').textContent=d.tier_label+' 등급 · 사진·파일 '+pool(d.file)+' · 기록 데이터 '+pool(d.db);
         document.getElementById('st-bar').style.width=Math.min(100,Math.max(d.file.pct,d.db.pct))+'%';
-        document.getElementById('st-list').innerHTML=(d.items||[]).filter(function(x){return x.bytes>0}).map(function(x){return '<div style="display:flex;justify-content:space-between;gap:12px"><span>'+String(x.label).replace(/[<>&]/g,'')+'</span><span>'+fmt(x.bytes)+'</span></div>'}).join('')||'아직 저장된 사진·파일이 없습니다.';
+        document.getElementById('st-list').innerHTML=(d.items||[]).filter(function(x){return x.bytes>0}).map(function(x){return '<div style="display:flex;justify-content:space-between;gap:12px"><span>'+String(x.label).replace(/[<>&]/g,'')+'</span><span>'+fmt(x.bytes)+'</span></div>'}).join('')||'아직 저장된 사진·파일이 없어요.';
         if(window.DS_storageExtras)window.DS_storageExtras(d);
-        document.getElementById('st-note').textContent=d.state==='full'?'기본 용량을 모두 썼습니다. 새 사진·파일은 올릴 수 없지만, 기존 기록은 그대로 보고 수정하고 삭제할 수 있어요. 사진을 정리하거나 플랜을 바꾸거나 아래에서 추가 용량을 신청하면 다시 올릴 수 있습니다.':d.state==='warn'?'기본 용량의 80%를 넘었습니다. 오래된 사진을 정리하거나 플랜 변경을 고려해 보세요.':'용량 안에서는 자유롭게 기록하세요. 쓰지 않는 사진을 지우면 그만큼 다시 쓸 수 있어요.';
+        document.getElementById('st-note').textContent=d.state==='full'?'기본 용량을 모두 썼어요. 새 사진·파일은 올릴 수 없지만, 기존 기록은 그대로 보고 수정하고 삭제할 수 있어요. 사진을 정리하거나 플랜을 바꾸거나 아래에서 추가 용량을 신청하면 다시 올릴 수 있어요.':d.state==='warn'?'기본 용량의 80%를 넘었어요. 오래된 사진을 정리하거나 플랜을 바꿔 보세요.':'용량 안에서는 자유롭게 기록하세요. 쓰지 않는 사진을 지우면 그만큼 다시 쓸 수 있어요.';
       });
     };
   })();
@@ -473,8 +473,8 @@ $('btn-del').onclick=async function(){
       if(e.target&&e.target.id==='st-go'){
         var m=$$('st-rmsg');m.className='msg';m.textContent='';
         sb.rpc('request_storage_extra',{p_gb:gb,p_note:$$('st-rn').value.trim()}).then(function(r){
-          if(r.error){m.className='msg bad';m.textContent=r.error.message==='already_pending'?'이미 승인을 기다리는 신청이 있어요.':'신청하지 못했습니다. 잠시 뒤 다시 시도해 주세요.';return}
-          m.className='msg ok';m.textContent='신청했어요. 관리자가 확인하면 반영됩니다.';$$('st-rn').value='';loadReqs();
+          if(r.error){m.className='msg bad';m.textContent=r.error.message==='already_pending'?'이미 승인을 기다리는 신청이 있어요.':'신청하지 못했어요. 잠시 뒤 다시 시도해 주세요.';return}
+          m.className='msg ok';m.textContent='신청했어요. 관리자가 확인하면 반영돼요.';$$('st-rn').value='';loadReqs();
         });
       }
     });
@@ -488,36 +488,36 @@ $('btn-del').onclick=async function(){
       var pend=null;try{pend=JSON.parse(localStorage.getItem('livera.pending')||'null')}catch(e){}
       if(pend){
         localStorage.removeItem('livera.pending');
-        var wel=pend.sso?'회원가입이 완료되었습니다. ':'';
+        var wel=pend.sso?'가입이 끝났어요. ':'';
         var hasM=false;
         if(pend.sso){try{var mq=await sb2.rpc('my_membership');hasM=!!(mq&&mq.data&&mq.data.tier)}catch(e){}}
-        if(hasM){ mmsg('이미 가입된 계정입니다. 로그인되었습니다.',true); }
+        if(hasM){ mmsg('이미 가입된 계정이에요. 로그인했어요.',true); }
         else if(pend.plan==='free'){
           try{
             var r=await sb2.rpc('start_free_trial',{p_service:null});
-            if(!r.error)mmsg(wel+'7일 무료 이용이 시작되었습니다.',true);
-            else mmsg(wel+((M&&M.ERR&&M.ERR[r.error.message])||'무료 이용을 시작하지 못했습니다.'),false);
+            if(!r.error)mmsg(wel+'7일 무료 이용이 시작됐어요.',true);
+            else mmsg(wel+((M&&M.ERR&&M.ERR[r.error.message])||'무료 이용을 시작하지 못했어요.'),false);
           }catch(e){}
         } else if(pend.code){
-          /* 가입 때 입력한 Redeem Code 를 지금 적용(코드는 사용 후 기기에서 삭제됨) */
+          /* 가입 때 입력한 이용 코드를 지금 적용(코드는 사용 후 기기에서 삭제됨) */
           try{
             var r2=await sb2.rpc('redeem_code',{p_code:pend.code,p_services:(pend.services&&pend.services.length)?pend.services:null});
-            if(!r2.error)mmsg(wel+'멤버십이 활성화되었습니다.',true);
-            else{mmsg(wel+((M&&M.ERR&&M.ERR[r2.error.message])||'코드를 적용하지 못했습니다. 아래에서 다시 입력해 주세요.'),false);openRedeem(pend.plan)}
+            if(!r2.error)mmsg(wel+'멤버십이 시작됐어요.',true);
+            else{mmsg(wel+((M&&M.ERR&&M.ERR[r2.error.message])||'코드를 적용하지 못했어요. 아래에서 다시 입력해 주세요.'),false);openRedeem(pend.plan)}
           }catch(e){openRedeem(pend.plan)}
         } else openRedeem(pend.plan);
       }
       if(window.LIVERA_MEMBERSHIP)loadMembership().then(function(m){curTier=m?m.tier:null;if(location.hash==='#plans'&&M){$('btn-plans').click();try{$('ms-plans').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}}});
-      else $('ms-sub').textContent='멤버십 화면을 불러오지 못했습니다. 새로고침해 주세요.';
-    }catch(e){mmsg('페이지 초기화 중 문제가 발생했습니다. 새로고침해 주세요. ('+e.message+')',false)}
+      else $('ms-sub').textContent='멤버십 화면을 불러오지 못했어요. 새로고침해 주세요.';
+    }catch(e){mmsg('문제가 생겼어요. 새로고침해 주세요. ('+e.message+')',false)}
   })();
 })();
 </script>
 <script>window.__LIVERA_NAV_NOBAR=1</script>
 <script src="/global-nav.js?v=2.74.8" defer></script>
-<script src="/install-prompt.js?v=7a49d9b6f2" defer></script>
+<script src="/install-prompt.js?v=1e061d22e2" defer></script>
 <script src="/datasmith-version.js?v=a8cd74eb65" defer></script>
-<script src="/os-notify-prefs.js?v=e77c657e60" defer></script>
+<script src="/os-notify-prefs.js?v=71a8ddda44" defer></script>
 <script>
 /* 연동된 로그인: 소셜 계정을 기존 계정에 연결/해제 (Supabase Manual Linking 설정 필요) */
 (function(){
@@ -536,25 +536,25 @@ $('btn-del').onclick=async function(){
       var d=x.created_at?new Date(x.created_at).toLocaleDateString('ko-KR'):'';
       return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--hair)"><div><div style="font-weight:700">'+esc(nm(x.provider))+'</div><div class="sub" style="margin:0">'+(d?d+' 연동':'')+'</div></div>'
         +(ids.length>1?'<button data-un="'+esc(x.identity_id)+'" data-pn="'+esc(nm(x.provider))+'">연동 해제</button>':'<span class="sub" style="margin:0">유일한 로그인 방법</span>')+'</div>';
-    }).join(''):'<p class="sub">연동 정보를 불러오지 못했습니다.</p>';
+    }).join(''):'<p class="sub">연동 정보를 불러오지 못했어요.</p>';
     var have={};ids.forEach(function(x){have[x.provider]=1});
-    $i('idn-add').innerHTML=LINKS.filter(function(l){return !have[l.p]}).map(function(l){return '<button data-ln="'+l.p+'">'+l.n+' 연동</button>'}).join('')||'<span class="sub">연동 가능한 계정이 모두 연동되어 있습니다.</span>';
+    $i('idn-add').innerHTML=LINKS.filter(function(l){return !have[l.p]}).map(function(l){return '<button data-ln="'+l.p+'">'+l.n+' 연동</button>'}).join('')||'<span class="sub">연동할 수 있는 계정을 모두 연동했어요.</span>';
     document.querySelectorAll('[data-ln]').forEach(function(b){b.onclick=async function(){
       var l=LINKS.filter(function(x){return x.p===b.getAttribute('data-ln')})[0];
-      say('연동 화면으로 이동합니다',true);
+      say('연동 화면으로 이동해요',true);
       var o={redirectTo:location.origin+'/account.html'};if(l.scopes)o.scopes=l.scopes;
       var rr=await sbx.auth.linkIdentity({provider:l.p,options:o});
       if(rr&&rr.error){var em=rr.error.message||'';
-        say(/manual linking/i.test(em)?'계정 연동 기능이 아직 켜져 있지 않습니다. 관리팀에서 설정 후 이용할 수 있습니다.':/not enabled|unsupported provider|validation_failed|not found/i.test(em)?l.n+' 연동은 아직 준비 중입니다.':(/already|identity_already_exists/i.test(em)?'이미 다른 DATASMITH 계정에 연결된 '+l.n+' 계정입니다. 해당 계정으로 로그인한 뒤 연동을 해제하거나 관리팀에 문의해 주세요.':'연동하지 못했습니다 — '+em),false);}
+        say(/manual linking/i.test(em)?'계정 연동 기능이 아직 켜져 있지 않아요. 관리팀에서 설정하면 쓸 수 있어요.':/not enabled|unsupported provider|validation_failed|not found/i.test(em)?l.n+' 연동은 아직 준비 중이에요.':(/already|identity_already_exists/i.test(em)?'이미 다른 DATASMITH 계정에 연결된 '+l.n+' 계정이에요. 그 계정으로 로그인해 연동을 해제하거나 관리팀에 문의해 주세요.':'연동하지 못했어요 — '+em),false);}
     }});
     document.querySelectorAll('[data-un]').forEach(function(b){b.onclick=async function(){
-      if(!confirm(b.getAttribute('data-pn')+' 연동을 해제할까요?\n해제하면 이 방법으로는 로그인할 수 없습니다. 데이터는 삭제되지 않으며 언제든 다시 연동할 수 있습니다.'))return;
+      if(!confirm(b.getAttribute('data-pn')+' 연동을 해제할까요?\n해제하면 이 방법으로는 로그인할 수 없어요. 데이터는 지워지지 않고, 언제든 다시 연동할 수 있어요.'))return;
       var ids2=(await sbx.auth.getUserIdentities()).data;ids2=(ids2&&ids2.identities)||[];
       var t=ids2.filter(function(x){return x.identity_id===b.getAttribute('data-un')})[0];
-      if(!t||ids2.length<2){say('마지막 로그인 방법은 해제할 수 없습니다.',false);return}
+      if(!t||ids2.length<2){say('마지막 로그인 방법은 해제할 수 없어요.',false);return}
       var rr=await sbx.auth.unlinkIdentity(t);
-      if(rr&&rr.error){say('해제하지 못했습니다 — '+(rr.error.message||''),false);return}
-      say(b.getAttribute('data-pn')+' 연동을 해제했습니다.',true);load();
+      if(rr&&rr.error){say('해제하지 못했어요 — '+(rr.error.message||''),false);return}
+      say(b.getAttribute('data-pn')+' 연동을 해제했어요.',true);load();
     }});
   }
   load().catch(function(){});
@@ -566,36 +566,36 @@ $('btn-del').onclick=async function(){
   var SV=[['livfolio','Asset',1],['moapet','Pet',1],['business','Business',1],['workout','Workout',1]];
   var BM=[['report','대시보드·보고서'],['entry','매출·비용 입력'],['inv','재고'],['fix','고정비'],['asset','자산·감가상각'],['tax','세금 계산'],['ar','거래처·미수/미지급'],['goal','월 목표'],['cats','항목 관리']],BL={none:'없음',view:'보기',edit:'편집'};
   var BP={all:['전체 편집',{report:'edit',entry:'edit',inv:'edit',fix:'edit',asset:'edit',tax:'edit',ar:'edit',goal:'edit',cats:'edit'}],work:['입력 담당',{entry:'edit',inv:'edit'}],read:['보기 전용',{report:'view',entry:'view',inv:'view',fix:'view',asset:'view',ar:'view',goal:'view'}]};
-  function bizPanel(x){var sc=((x.my_scope||{}).business||{}).perms||{};return '<div class="sh-p" data-pp="'+x.id+'"><p class="sub" style="margin:0 0 4px">메뉴별 권한 · 내 모든 사업장에 적용 (새 사업장에도 자동)</p><div class="pr">'+Object.keys(BP).map(function(k){return '<button type="button" data-bp="'+k+'">'+BP[k][0]+'</button>'}).join('')+'</div>'+BM.map(function(m){var v=sc[m[0]]||'none';return '<div class="r"><span>'+m[1]+'</span><select data-pm="'+m[0]+'" aria-label="'+m[1]+' 권한">'+['none','view','edit'].map(function(l){return '<option value="'+l+'"'+(v===l?' selected':'')+'>'+BL[l]+'</option>'}).join('')+'</select></div>'}).join('')+'<button type="button" class="sv" data-ps="'+x.id+'" style="margin-top:8px;width:100%">권한 저장</button><p class="sub" style="margin:6px 0 0">비워 두면 「보기 전용」으로 시작합니다. 저장하면 상대에게 즉시 적용됩니다.</p></div>'}
+  function bizPanel(x){var sc=((x.my_scope||{}).business||{}).perms||{};return '<div class="sh-p" data-pp="'+x.id+'"><p class="sub" style="margin:0 0 4px">메뉴별 권한 · 내 모든 사업장에 적용돼요 (새 사업장도 자동)</p><div class="pr">'+Object.keys(BP).map(function(k){return '<button type="button" data-bp="'+k+'">'+BP[k][0]+'</button>'}).join('')+'</div>'+BM.map(function(m){var v=sc[m[0]]||'none';return '<div class="r"><span>'+m[1]+'</span><select data-pm="'+m[0]+'" aria-label="'+m[1]+' 권한">'+['none','view','edit'].map(function(l){return '<option value="'+l+'"'+(v===l?' selected':'')+'>'+BL[l]+'</option>'}).join('')+'</select></div>'}).join('')+'<button type="button" class="sv" data-ps="'+x.id+'" style="margin-top:8px;width:100%">권한 저장</button><p class="sub" style="margin:6px 0 0">비워 두면 「보기 전용」으로 시작합니다. 저장하면 상대에게 즉시 적용됩니다.</p></div>'}
   function $s(i){return document.getElementById(i)}
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(ch){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]})}
   function say(t,ok){var m=$s('sh-msg');m.textContent=t;m.className='msg '+(ok?'ok':'bad')}
-  function err(e){var m=String(e&&e.message||e||'');if(/TOO_MANY_REQUESTS/.test(m))return'하루에 보낼 수 있는 요청 수를 넘었습니다. 내일 다시 시도해 주세요.';if(/TOO_MANY_PENDING/.test(m))return'대기 중인 요청이 너무 많습니다. 일부를 취소한 뒤 다시 시도해 주세요.';if(/INVALID_TARGET/.test(m))return'이메일 또는 고유 ID를 확인해 주세요.';if(/not_authenticated/.test(m))return'로그인이 필요합니다.';if(/function|does not exist|schema cache/i.test(m))return'함께 쓰기 기능이 아직 준비되지 않았습니다. 잠시 후 다시 시도해 주세요.';return m||'처리하지 못했습니다.'}
+  function err(e){var m=String(e&&e.message||e||'');if(/TOO_MANY_REQUESTS/.test(m))return'오늘 보낼 수 있는 요청 수를 넘었어요. 내일 다시 해 주세요.';if(/TOO_MANY_PENDING/.test(m))return'기다리는 요청이 너무 많아요. 일부를 취소한 뒤 다시 해 주세요.';if(/INVALID_TARGET/.test(m))return'이메일 또는 고유 ID를 확인해 주세요.';if(/not_authenticated/.test(m))return'로그인이 필요해요.';if(/function|does not exist|schema cache/i.test(m))return'함께 쓰기 기능이 아직 준비되지 않았어요. 잠시 뒤 다시 해 주세요.';return m||'처리하지 못했어요.'}
   async function load(){
     var s=await sbx.auth.getSession();if(!(s&&s.data&&s.data.session))return;
     var c=await sbx.rpc('ds_my_code');
     if(c.error){$s('sh-me').innerHTML='';$s('sh-list').innerHTML='<p class="sub" style="margin-top:12px">'+esc(err(c.error))+'</p>';return}
     $s('sh-me').innerHTML='<div><small>내 고유 ID</small><b>'+esc(c.data)+'</b></div><button type="button" id="sh-copy">복사</button>';
-    $s('sh-copy').onclick=function(){try{navigator.clipboard.writeText(c.data).then(function(){say('고유 ID를 복사했습니다.',true)},function(){say(c.data,true)})}catch(e){say(c.data,true)}};
+    $s('sh-copy').onclick=function(){try{navigator.clipboard.writeText(c.data).then(function(){say('고유 ID를 복사했어요.',true)},function(){say(c.data,true)})}catch(e){say(c.data,true)}};
     var r=await sbx.rpc('ds_link_list');if(r.error){$s('sh-list').innerHTML='<p class="sub">'+esc(err(r.error))+'</p>';return}
     var L=r.data||[],inc=L.filter(function(x){return x.status==='pending'&&!x.mine}),out=L.filter(function(x){return x.status==='pending'&&x.mine}),ok=L.filter(function(x){return x.status==='accepted'});
     $s('sh-in').innerHTML=inc.length?'<p class="sh-lb">받은 요청</p>'+inc.map(function(x){return '<div class="sh-u"><div class="h"><b>'+esc(x.name)+'</b></div><div class="row"><button class="primary" data-ac="'+x.id+'" type="button">수락</button><button data-rj="'+x.id+'" type="button">거절</button></div></div>'}).join(''):'';
     var h='';
     if(out.length)h+='<p class="sh-lb">보낸 요청 (상대 수락 대기)</p>'+out.map(function(x){return '<div class="sh-u"><div class="h"><b>'+esc(x.name)+'</b><button data-rm="'+x.id+'" type="button">요청 취소</button></div></div>'}).join('');
     h+='<p class="sh-lb">함께 쓰는 사용자 · '+ok.length+'명</p>';
-    h+=ok.length?ok.map(function(x){return '<div class="sh-u"><div class="h"><b>'+esc(x.name)+'</b><button data-rm="'+x.id+'" data-end="1" type="button">연결 끊기</button></div>'+SV.map(function(v){var on=!!(x.my||{})[v[0]],th=!!(x.their||{})[v[0]];if(!v[2])return '<div class="sh-s"><div>'+v[1]+'<span class="t">다음 업데이트에서 연결됩니다 (현재는 서비스 안 설정 그대로)</span></div></div>';var mu=v[0]==='moapet'||v[0]==='workout';var tt=mu?(on&&th?'서로 켜져 있어 함께 하는 중':on?'내 공유 켬 · 상대도 켜야 함께 보여요':th?'상대는 켬 · 내가 켜야 함께 보여요':'둘 다 꺼져 있음'):(th?'상대가 나에게 공유 중':'상대는 공유하지 않음');return '<div class="sh-s"><div>'+v[1]+'<span class="t'+((mu?(on&&th):th)?' on':'')+'">'+tt+'</span></div><button type="button" class="sh-sw" role="switch" aria-checked="'+on+'" aria-label="'+v[1]+' 내 기록 공유" data-sw="'+x.id+'" data-sv="'+v[0]+'"></button></div>'+(v[0]==='business'&&on?bizPanel(x):'')}).join('')+'<p class="sub" style="margin-top:6px">스위치는 「내 기록을 이 사용자에게 공유」입니다. Pet·Workout 은 두 사람이 모두 켜야 함께 하고, Asset 은 내가 켠 사람에게만 내가 고른 항목이 보입니다.</p></div>'}).join(''):'<p class="sub" style="margin-top:8px">아직 연결된 사용자가 없습니다. 위에서 이메일이나 고유 ID로 요청을 보내 보세요.</p>';
+    h+=ok.length?ok.map(function(x){return '<div class="sh-u"><div class="h"><b>'+esc(x.name)+'</b><button data-rm="'+x.id+'" data-end="1" type="button">연결 끊기</button></div>'+SV.map(function(v){var on=!!(x.my||{})[v[0]],th=!!(x.their||{})[v[0]];if(!v[2])return '<div class="sh-s"><div>'+v[1]+'<span class="t">다음 업데이트에서 연결돼요 (지금은 서비스 안 설정 그대로예요)</span></div></div>';var mu=v[0]==='moapet'||v[0]==='workout';var tt=mu?(on&&th?'서로 켜져 있어 함께 하는 중':on?'내가 켬 · 상대도 켜야 함께 보여요':th?'상대는 켬 · 내가 켜야 함께 보여요':'둘 다 꺼져 있음'):(th?'상대가 나에게 공유 중':'상대는 공유하지 않음');return '<div class="sh-s"><div>'+v[1]+'<span class="t'+((mu?(on&&th):th)?' on':'')+'">'+tt+'</span></div><button type="button" class="sh-sw" role="switch" aria-checked="'+on+'" aria-label="'+v[1]+' 내 기록 공유" data-sw="'+x.id+'" data-sv="'+v[0]+'"></button></div>'+(v[0]==='business'&&on?bizPanel(x):'')}).join('')+'<p class="sub" style="margin-top:6px">스위치를 켜면 「내 기록을 이 사용자에게 공유」해요. Pet·Workout은 두 사람이 모두 켜야 함께 쓰고, Asset은 내가 켠 사람에게만 내가 고른 항목이 보여요.</p></div>'}).join(''):'<p class="sub" style="margin-top:8px">아직 연결된 사용자가 없어요. 위에서 이메일이나 고유 ID로 요청을 보내 보세요.</p>';
     $s('sh-list').innerHTML=h;
-    document.querySelectorAll('[data-ac],[data-rj]').forEach(function(b){b.onclick=async function(){var a=b.hasAttribute('data-ac');b.disabled=true;var q=await sbx.rpc('ds_link_respond',{p_link:b.getAttribute(a?'data-ac':'data-rj'),p_accept:a});if(q.error)say(err(q.error),false);else say(a?'연결되었습니다. 함께 쓸 서비스를 켜 보세요.':'요청을 거절했습니다.',true);load()}});
-    document.querySelectorAll('[data-rm]').forEach(function(b){b.onclick=async function(){if(b.hasAttribute('data-end')&&!confirm('연결을 끊을까요?\n서로의 공유 설정이 사라지며, 각자의 기록은 삭제되지 않습니다.'))return;b.disabled=true;var q=await sbx.rpc('ds_link_remove',{p_link:b.getAttribute('data-rm')});if(q.error)say(err(q.error),false);else say('처리했습니다.',true);load()}});
+    document.querySelectorAll('[data-ac],[data-rj]').forEach(function(b){b.onclick=async function(){var a=b.hasAttribute('data-ac');b.disabled=true;var q=await sbx.rpc('ds_link_respond',{p_link:b.getAttribute(a?'data-ac':'data-rj'),p_accept:a});if(q.error)say(err(q.error),false);else say(a?'연결됐어요. 함께 쓸 서비스를 켜 보세요.':'요청을 거절했어요.',true);load()}});
+    document.querySelectorAll('[data-rm]').forEach(function(b){b.onclick=async function(){if(b.hasAttribute('data-end')&&!confirm('연결을 끊을까요?\n서로의 공유 설정이 사라지고, 각자의 기록은 지워지지 않아요.'))return;b.disabled=true;var q=await sbx.rpc('ds_link_remove',{p_link:b.getAttribute('data-rm')});if(q.error)say(err(q.error),false);else say('처리했어요.',true);load()}});
     document.querySelectorAll('[data-bp]').forEach(function(b){b.onclick=function(){var pn=b.closest('.sh-p'),pr=BP[b.getAttribute('data-bp')][1];pn.querySelectorAll('[data-pm]').forEach(function(sl){sl.value=pr[sl.getAttribute('data-pm')]||'none'})}});
-    document.querySelectorAll('[data-ps]').forEach(function(b){b.onclick=async function(){var pn=b.closest('.sh-p'),pm={};pn.querySelectorAll('[data-pm]').forEach(function(sl){if(sl.value==='view'||sl.value==='edit')pm[sl.getAttribute('data-pm')]=sl.value});if(!Object.keys(pm).length){say('권한을 하나 이상 선택해 주세요. (모두 끄려면 Business 공유 스위치를 끄세요)',false);return}b.disabled=true;var q=await sbx.rpc('ds_link_set_share',{p_link:b.getAttribute('data-ps'),p_service:'business',p_enabled:true,p_scope:{perms:pm}});if(q.error)say(err(q.error),false);else say('권한을 저장했습니다. 상대에게 바로 적용됩니다.',true);load()}});
-    document.querySelectorAll('[data-sw]').forEach(function(b){b.onclick=async function(){var on=b.getAttribute('aria-checked')!=='true';b.disabled=true;var q=await sbx.rpc('ds_link_set_share',{p_link:b.getAttribute('data-sw'),p_service:b.getAttribute('data-sv'),p_enabled:on});if(q.error){say(err(q.error),false)}else say(on?'공유를 켰습니다. 상대가 이 서비스의 내 기록을 볼 수 있어요.':'공유를 껐습니다. 상대는 더 이상 이 서비스의 내 기록을 볼 수 없어요.',true);load()}});
+    document.querySelectorAll('[data-ps]').forEach(function(b){b.onclick=async function(){var pn=b.closest('.sh-p'),pm={};pn.querySelectorAll('[data-pm]').forEach(function(sl){if(sl.value==='view'||sl.value==='edit')pm[sl.getAttribute('data-pm')]=sl.value});if(!Object.keys(pm).length){say('권한을 하나 이상 골라 주세요. (모두 끄려면 Business 공유 스위치를 끄세요)',false);return}b.disabled=true;var q=await sbx.rpc('ds_link_set_share',{p_link:b.getAttribute('data-ps'),p_service:'business',p_enabled:true,p_scope:{perms:pm}});if(q.error)say(err(q.error),false);else say('권한을 저장했어요. 상대에게 바로 적용돼요.',true);load()}});
+    document.querySelectorAll('[data-sw]').forEach(function(b){b.onclick=async function(){var on=b.getAttribute('aria-checked')!=='true';b.disabled=true;var q=await sbx.rpc('ds_link_set_share',{p_link:b.getAttribute('data-sw'),p_service:b.getAttribute('data-sv'),p_enabled:on});if(q.error){say(err(q.error),false)}else say(on?'공유를 켰어요. 상대가 이 서비스의 내 기록을 볼 수 있어요.':'공유를 껐어요. 상대는 이제 이 서비스의 내 기록을 볼 수 없어요.',true);load()}});
   }
-  $s('sh-send').onclick=async function(){var v=($s('sh-t').value||'').trim();if(v.length<4){say('상대의 가입 이메일 또는 고유 ID를 입력해 주세요.',false);return}var b=this;b.disabled=true;var q=await sbx.rpc('ds_link_request',{p_target:v});b.disabled=false;if(q.error){say(err(q.error),false);return}if(q.data&&q.data.ok===false){say(q.data.error==='NOT_REGISTERED'?'가입된 계정이 아닙니다. 상대가 DATASMITH에 가입한 이메일(또는 고유 ID)인지 확인해 주세요.':q.data.error==='SELF'?'내 계정입니다. 상대의 이메일 또는 고유 ID를 입력해 주세요.':'요청을 보내지 못했습니다.',false);return}$s('sh-t').value='';if(q.data&&q.data.incoming){say('상대가 이미 나에게 요청을 보냈어요. 위의 「받은 요청」에서 수락해 주세요.',true);load();return}say(q.data&&q.data.state==='accepted'?'이미 연결된 사용자입니다.':q.data&&q.data.state==='pending'?'요청을 보냈습니다. 상대가 알림 센터에서 수락하면 연결돼요. (이미 요청이 있었다면 그대로 유지됩니다.)':'요청을 처리했습니다. 상대가 가입된 계정이면 알림이 전달됩니다.',true);load()};
+  $s('sh-send').onclick=async function(){var v=($s('sh-t').value||'').trim();if(v.length<4){say('상대의 가입 이메일 또는 고유 ID를 입력해 주세요.',false);return}var b=this;b.disabled=true;var q=await sbx.rpc('ds_link_request',{p_target:v});b.disabled=false;if(q.error){say(err(q.error),false);return}if(q.data&&q.data.ok===false){say(q.data.error==='NOT_REGISTERED'?'가입된 계정이 아니에요. 상대가 DATASMITH에 가입한 이메일(또는 고유 ID)이 맞는지 확인해 주세요.':q.data.error==='SELF'?'내 계정이에요. 상대의 이메일 또는 고유 ID를 입력해 주세요.':'요청을 보내지 못했어요.',false);return}$s('sh-t').value='';if(q.data&&q.data.incoming){say('상대가 이미 나에게 요청을 보냈어요. 위의 「받은 요청」에서 수락해 주세요.',true);load();return}say(q.data&&q.data.state==='accepted'?'이미 연결된 사용자예요.':q.data&&q.data.state==='pending'?'요청을 보냈어요. 상대가 알림에서 수락하면 연결돼요. (이미 요청이 있었다면 그대로 유지돼요.)':'요청을 처리했어요. 상대가 가입된 계정이면 알림이 가요.',true);load()};
   load().catch(function(){});
   if(location.hash==='#share')setTimeout(function(){var e=$s('share');if(e)e.scrollIntoView({behavior:'smooth'})},600);
 })();
 </script>
-<script src="/datasmith-saveguard.js?v=1dab9ae66e"></script><script src="/datasmith-theme.js?v=c76dde48e6"></script><script>window.addEventListener("load",function(){setTimeout(function(){try{var b=document.getElementById("svc-tours");if(!b||!window.DS_SVCTOUR)return;b.innerHTML=DS_SVCTOUR.list().map(function(x){return '<button type="button" class="secondary" data-k="'+x.key+'">'+x.name.replace("DATASMITH ","")+"</button>"}).join("");b.onclick=function(e){var t=e.target.closest("button[data-k]");if(t)DS_SVCTOUR.start(t.getAttribute("data-k"))}}catch(e){}},700)})</script>
+<script src="/datasmith-saveguard.js?v=b584a7e975"></script><script src="/datasmith-theme.js?v=daebcbca27"></script><script>window.addEventListener("load",function(){setTimeout(function(){try{var b=document.getElementById("svc-tours");if(!b||!window.DS_SVCTOUR)return;b.innerHTML=DS_SVCTOUR.list().map(function(x){return '<button type="button" class="secondary" data-k="'+x.key+'">'+x.name.replace("DATASMITH ","")+"</button>"}).join("");b.onclick=function(e){var t=e.target.closest("button[data-k]");if(t)DS_SVCTOUR.start(t.getAttribute("data-k"))}}catch(e){}},700)})</script>
 </body>
 </html>

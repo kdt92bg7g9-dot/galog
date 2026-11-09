@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<script src="/datasmith-theme.js?v=c76dde48e6"></script>
+<script src="/datasmith-theme.js?v=daebcbca27"></script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://rnyfvhttbqkuaixotloc.supabase.co wss://rnyfvhttbqkuaixotloc.supabase.co https://cdn.jsdelivr.net https://api.emailjs.com https://api.mymemory.translated.net; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -153,10 +153,10 @@ html[data-ds-theme=light] .lg-lt,html[data-theme=light] .lg-lt{display:inline-bl
     <div class="bs-top rise"><a class="bs-logo" href="/welcome.html" aria-label="DATASMITH 소개 페이지"><span class="ds-logo lg-dk" style="--h:clamp(30px,4.4vw,46px)"><img src="/brand/datasmith-on-dark.svg?v=31e8f82b17" alt=""></span><span class="ds-logo lg-lt" style="--h:clamp(30px,4.4vw,46px)"><img src="/brand/datasmith-on-light.svg?v=cba83bb4a0" alt=""></span></a></div>
     <div class="bs-mid">
       <p class="bs-eyebrow rise d1">CRAFT YOUR LIFE WITH DATA</p>
-      <h2 class="bs-h rise d1">내 삶의 기록,<br>하나의 계정으로.</h2>
-      <p class="bs-sub rise d2">자산 · 반려동물 · 이력서 · 포트폴리오 · 운동 · 경조사 · 비즈니스 등. <br>기록하면 계산과 리포트는 자동으로 정리됩니다.</p>
+      <h2 class="bs-h rise d1">내 삶의 기록,<br>계정 하나로 모아요.</h2>
+      <p class="bs-sub rise d2">자산 · 반려동물 · 이력서 · 포트폴리오 · 운동 · 경조사 · 비즈니스 등. <br>기록만 하면 계산과 리포트는 알아서 정리돼요.</p>
       <ul class="bs-list rise d3" aria-label="DATASMITH 서비스">
-        <li style="--c:#8FBFE3"><span class="n">01</span><b>ASSET</b><span class="d">개인 자산 · 가치 관리</span></li>
+        <li style="--c:#8FBFE3"><span class="n">01</span><b>ASSET</b><span class="d">내 자산 · 가치 관리</span></li>
         <li style="--c:#7FD1B9"><span class="n">02</span><b>PET</b><span class="d">반려동물 라이프 · 케어</span></li>
         <li style="--c:#C3B4F2"><span class="n">03</span><b>CV</b><span class="d">이력서 · 포트폴리오</span></li>
         <li style="--c:#F0A58F"><span class="n">04</span><b>WORKOUT</b><span class="d">운동 기록 · 분석 · 커뮤니티</span></li>
@@ -169,7 +169,7 @@ html[data-ds-theme=light] .lg-lt,html[data-theme=light] .lg-lt{display:inline-bl
   <section class="formside">
     <div class="formcol">
       <h1 id="h-title" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">DATASMITH 계정 로그인</h1>
-      <p id="h-sub" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">하나의 DATASMITH 계정으로 DATASMITH의 모든 서비스를 이용합니다. 서비스마다 따로 가입하지 않습니다.</p>
+      <p id="h-sub" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">DATASMITH 계정 하나로 모든 서비스를 쓸 수 있어요. 서비스마다 따로 가입하지 않아도 돼요.</p>
       <div class="tabs rise d1" id="tabs">
         <button type="button" id="tab-in" aria-pressed="true">로그인</button>
         <button type="button" id="tab-up" aria-pressed="false">회원가입</button>
@@ -184,7 +184,7 @@ html[data-ds-theme=light] .lg-lt,html[data-theme=light] .lg-lt{display:inline-bl
             <label>비밀번호</label>
             <input type="password" id="in-pw" autocomplete="current-password" required>
             <button class="primary" type="submit" id="in-btn">로그인</button>
-            <p class="note">가입한 이메일 주소를 입력하고 <a href="#" id="to-reset">비밀번호 재설정</a>을 누르면 재설정 링크가 전송됩니다.</p>
+            <p class="note">가입한 이메일을 입력하고 <a href="#" id="to-reset">비밀번호 재설정</a>을 누르면 재설정 링크를 보내 드려요.</p>
             </div>
           </form>
         </div>
@@ -202,9 +202,9 @@ html[data-ds-theme=light] .lg-lt,html[data-theme=light] .lg-lt{display:inline-bl
               <div id="up-paid-note" class="note" style="border:1px solid var(--hair);padding:10px 12px;margin-top:6px"></div>
               <div id="up-svc-wrap" style="display:none"><label id="su-svc-label">이용할 서비스 선택</label><div id="up-svcs"></div></div>
               <div id="su-code-wrap" style="display:none">
-                <label>Redeem Code</label>
+                <label>이용 코드</label>
                 <input type="text" id="su-code" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" autocapitalize="characters">
-                <p class="note" style="margin-top:8px">코드가 필요하신가요? <a href="mailto:admin@datasmith.co.kr?subject=%5B%EC%9D%B4%EC%9A%A9%20%EC%BD%94%EB%93%9C%20%EB%AC%B8%EC%9D%98%5D&amp;body=%EC%9D%B4%EC%9A%A9%20%EC%BD%94%EB%93%9C%28%EB%A9%A4%EB%B2%84%EC%8B%AD%29%20%EA%B4%80%EB%A0%A8%20%EB%AC%B8%EC%9D%98%EC%9E%85%EB%8B%88%EB%8B%A4.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EC%9D%B4%EC%9A%A9%ED%95%98%EB%A0%A4%EB%8A%94%20%EC%84%9C%EB%B9%84%EC%8A%A4%C2%B7%EB%93%B1%EA%B8%89%3A%20%0A%E2%80%94%20%EB%AC%B8%EC%9D%98%20%EB%82%B4%EC%9A%A9%3A%20">관리팀</a>에 문의해 주세요.</p>
+                <p class="note" style="margin-top:8px">이용 코드가 필요하신가요? <a href="mailto:admin@datasmith.co.kr?subject=%5B%EC%9D%B4%EC%9A%A9%20%EC%BD%94%EB%93%9C%20%EB%AC%B8%EC%9D%98%5D&amp;body=%EC%9D%B4%EC%9A%A9%20%EC%BD%94%EB%93%9C%28%EB%A9%A4%EB%B2%84%EC%8B%AD%29%20%EA%B4%80%EB%A0%A8%20%EB%AC%B8%EC%9D%98%EC%9E%85%EB%8B%88%EB%8B%A4.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EC%9D%B4%EC%9A%A9%ED%95%98%EB%A0%A4%EB%8A%94%20%EC%84%9C%EB%B9%84%EC%8A%A4%C2%B7%EB%93%B1%EA%B8%89%3A%20%0A%E2%80%94%20%EB%AC%B8%EC%9D%98%20%EB%82%B4%EC%9A%A9%3A%20">관리팀</a>에 문의해 주세요.</p>
               </div>
               <button class="primary" type="button" id="su-next2">다음</button>
             </div>
@@ -226,7 +226,7 @@ html[data-ds-theme=light] .lg-lt,html[data-theme=light] .lg-lt{display:inline-bl
                 </div>
                 <button class="primary" type="submit" id="up-btn">계정 생성하기</button>
               </div>
-              <p class="note" id="up-note">가입 후 입력한 이메일 주소로 계정 확인 메일이 전송됩니다. 이메일 인증을 완료하면 선택한 멤버십 이용이 시작됩니다.<br>가입하면 <a href="/policies/terms.html">DATASMITH 이용약관</a>과 <a href="/policies/privacy.html">DATASMITH 개인정보 처리방침</a>에 동의하는 것으로 간주됩니다.</p>
+              <p class="note" id="up-note">가입하면 입력한 이메일로 확인 메일을 보내요. 이메일 인증을 마치면 선택한 멤버십을 쓸 수 있어요.<br>가입하면 <a href="/policies/terms.html">DATASMITH 이용약관</a>과 <a href="/policies/privacy.html">DATASMITH 개인정보 처리방침</a>에 동의하는 것으로 간주됩니다.</p>
             </div>
             <div id="su-done" style="display:none"></div>
           </form>
@@ -302,8 +302,8 @@ function suPrep(){
 }
 $('su-next1').onclick=function(){
   if(SIGNUP_CLOSED){say('현재는 가입 가능 기간이 아닙니다. 자세한 내용은 관리팀에 문의해 주세요.',false);return}
-  if(!window.__upPlan){say('멤버십을 선택해 주세요.',false);return}
-  if(!PL){say('멤버십 정보를 불러오는 중입니다. 잠시 후 다시 눌러 주세요.',false);return}
+  if(!window.__upPlan){say('멤버십을 골라 주세요.',false);return}
+  if(!PL){say('멤버십 정보를 불러오고 있어요. 잠시 뒤 다시 눌러 주세요.',false);return}
   suPrep();suShow(2);
 };
 document.querySelectorAll('.su-back').forEach(function(b){
@@ -313,28 +313,28 @@ document.querySelectorAll('.su-back').forEach(function(b){
 $('su-next2').onclick=async function(){
   var k=window.__upPlan,need=NEEDSVC[k];
   var svc=window.__upSvcGet?window.__upSvcGet():[];
-  if(need&&svc.length!==need){say(need===1?'이용할 서비스 1개를 선택해 주세요.':'이용할 서비스 '+need+'개를 선택해 주세요.',false);return}
+  if(need&&svc.length!==need){say(need===1?'이용할 서비스를 1개 골라 주세요.':'이용할 서비스를 '+need+'개 골라 주세요.',false);return}
   window.__upCode=null;var unchecked=false;
   if(k!=='free'){
     var code=$('su-code').value.trim();
-    if(!code){say('Redeem Code를 입력해 주세요.',false);return}
-    var bt=$('su-next2');bt.disabled=true;say('코드를 확인하는 중입니다',true);
+    if(!code){say('이용 코드를 입력해 주세요.',false);return}
+    var bt=$('su-next2');bt.disabled=true;say('코드를 확인하고 있어요',true);
     var r;try{r=await sb.rpc('redeem_code_check',{p_code:code,p_tier:k})}catch(e){r={error:{message:String(e)}}}
     bt.disabled=false;
     if(r.error){
       /* 코드 확인 기능을 쓸 수 없으면 절대 통과시키지 않음(유효한 코드만 다음 단계로) */
-      if(/could not find|does not exist|schema cache|PGRST202/i.test(r.error.message||''))say('Redeem Code 확인 기능이 아직 준비되지 않아 유료 멤버십 가입을 진행할 수 없습니다. 관리팀에 문의해 주세요.',false);
-      else say('코드를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.',false);
+      if(/could not find|does not exist|schema cache|PGRST202/i.test(r.error.message||''))say('이용 코드 확인 기능이 아직 준비되지 않아 유료 멤버십 가입을 할 수 없어요. 관리팀에 문의해 주세요.',false);
+      else say('코드를 확인하지 못했어요. 잠시 뒤 다시 시도해 주세요.',false);
       return;
     }else{
       var d=r.data||{};
-      if(!d.ok){say(d.reason==='TIER_MISMATCH'?'선택한 멤버십과 맞지 않는 코드입니다. 멤버십을 다시 선택하거나 다른 코드를 입력해 주세요.':(PL.ERR[d.reason]||'유효하지 않은 코드입니다. 입력한 코드를 다시 확인해 주세요.'),false);return}
+      if(!d.ok){say(d.reason==='TIER_MISMATCH'?'선택한 멤버십과 맞지 않는 코드예요. 멤버십을 다시 고르거나 다른 코드를 입력해 주세요.':(PL.ERR[d.reason]||'쓸 수 없는 코드예요. 입력한 코드를 다시 확인해 주세요.'),false);return}
     }
     window.__upCode=code.toUpperCase();
   }
   window.__upSvcSel=svc;
   var names=svc.map(function(s){return (PL.LABEL&&PL.LABEL[s])||s}).join(', ');
-  $('su-summary').innerHTML='선택한 멤버십: <b>'+PL.PLANS[k].name+'</b>'+(names?' · '+names:(k==='master'?' · 전체 서비스(Business 제외)':(k==='business'?' · Business':'')))+(k!=='free'?'<br>Redeem Code: 확인되었습니다.':'<br>가입 후 <b>Business를 제외한 모든 서비스</b>를 7일 동안 이용할 수 있습니다.');
+  $('su-summary').innerHTML='선택한 멤버십: <b>'+PL.PLANS[k].name+'</b>'+(names?' · '+names:(k==='master'?' · 전체 서비스(Business 제외)':(k==='business'?' · Business':'')))+(k!=='free'?'<br>이용 코드: 확인했어요.':'<br>가입 후 <b>Business를 제외한 모든 서비스</b>를 7일 동안 이용할 수 있어요.');
   suShow(3);
 };
 function pendSave(sso){
@@ -345,9 +345,9 @@ function showDone(email){
   ['su-s1','su-s2','su-s3'].forEach(function(id){$(id).style.display='none'});
   $('su-steps').style.display='none';
   msg.className='msg';var d=$('su-done');d.style.display='block';
-  d.innerHTML='<div style="text-align:center;padding:10px 0 6px"><div style="font-size:20px;font-weight:700;margin-bottom:12px">회원가입이 완료되었습니다</div>'
-    +'<p class="note" style="font-size:13px;color:var(--white);margin:0 0 10px">'+(email?'<b>'+email.replace(/[&<>"]/g,function(ch){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]})+'</b> 로 인증 메일을 보냈습니다.<br>':'')+'메일의 링크를 눌러 인증한 뒤, <b>가입한 계정으로 로그인</b>해 주세요.</p>'
-    +'<p class="note" style="margin:0">'+(k==='free'?'로그인하면 7일 무료 이용이 시작됩니다.':'로그인하면 입력하신 Redeem Code로 멤버십이 활성화됩니다.')+' 메일이 도착하지 않으면 스팸 메일함을 확인해 주세요.</p>'
+  d.innerHTML='<div style="text-align:center;padding:10px 0 6px"><div style="font-size:20px;font-weight:700;margin-bottom:12px">가입이 끝났어요</div>'
+    +'<p class="note" style="font-size:13px;color:var(--white);margin:0 0 10px">'+(email?'<b>'+email.replace(/[&<>"]/g,function(ch){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]})+'</b> 으로 인증 메일을 보냈어요.<br>':'')+'메일의 링크를 눌러 인증한 뒤, <b>가입한 계정으로 로그인</b>해 주세요.</p>'
+    +'<p class="note" style="margin:0">'+(k==='free'?'로그인하면 7일 무료 이용이 시작돼요.':'로그인하면 입력한 이용 코드로 멤버십이 시작돼요.')+' 메일이 안 오면 스팸 메일함을 확인해 보세요.</p>'
     +'<button class="primary" type="button" id="su-golog">로그인하러 가기</button></div>';
   $('su-golog').onclick=function(){setMode('in');var bt=document.querySelector('[data-sso=email][data-m=in]');if(bt)bt.click();if(email)$('in-email').value=email;try{window.scrollTo(0,0)}catch(e){}};
 }
@@ -356,10 +356,10 @@ $('to-reset').onclick=function(e){
   var em=$('in-email').value.trim();
   if(!em.includes('@')){say('이메일 주소를 먼저 입력해 주세요.',false);return}
   sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+'/login.html?next='+encodeURIComponent(nextPath())})
-    .then(function(r){say(r.error?('메일을 보내지 못했습니다 — '+r.error.message):'비밀번호 재설정 링크가 전송되었습니다. 메일함을 확인해 주세요.',!r.error)});
+    .then(function(r){say(r.error?('메일을 보내지 못했어요 — '+r.error.message):'비밀번호 재설정 링크를 보냈어요. 메일함을 확인해 주세요.',!r.error)});
 };
 $('f-in').onsubmit=async function(e){
-  e.preventDefault();say('로그인하는 중입니다',true);
+  e.preventDefault();say('로그인하고 있어요',true);
   var r=await sb.auth.signInWithPassword({email:$('in-email').value.trim(),password:$('in-pw').value});
   if(r && r.data && r.data.session){
     try{
@@ -369,11 +369,11 @@ $('f-in').onsubmit=async function(e){
         await sb.auth.signOut();
         var du=d.until?new Date(d.until):null;
         var df=du&&!isNaN(du)?(du.getFullYear()+'.'+String(du.getMonth()+1).padStart(2,'0')+'.'+String(du.getDate()).padStart(2,'0')):'7일 후';
-        say('탈퇴 처리된 계정입니다. '+df+'부터 다시 가입할 수 있습니다.',false);return;
+        say('탈퇴한 계정이에요. '+df+'부터 다시 가입할 수 있어요.',false);return;
       }
     }catch(e){}
   }
-  if(r.error){say('로그인하지 못했습니다 — '+(r.error.message||'알 수 없는 오류'),false);return}
+  if(r.error){say('로그인하지 못했어요 — '+(r.error.message||'알 수 없는 오류'),false);return}
   try{sessionStorage.setItem('livera.welcome','1')}catch(e){}
   location.replace(nextPath());
 };
@@ -382,31 +382,31 @@ $('f-up').onsubmit=async function(e){
   e.preventDefault();
   if(SIGNUP_CLOSED){say('현재는 가입 가능 기간이 아닙니다. 자세한 내용은 관리팀에 문의해 주세요.',false);return}
   var plan=window.__upPlan;
-  if(!plan||upStep!==3){say('멤버십을 먼저 선택해 주세요.',false);return}
-  if($('up-pw').value!==$('up-pw2').value){say('비밀번호가 일치하지 않습니다.',false);return}
+  if(!plan||upStep!==3){say('멤버십을 먼저 골라 주세요.',false);return}
+  if($('up-pw').value!==$('up-pw2').value){say('비밀번호가 서로 달라요.',false);return}
   try{
     var _st=await sb.rpc('account_reentry_state',{p_email:$('up-email').value.trim().toLowerCase()});
     var _d=(_st&&_st.data)||{};
     if(_d && _d.locked){
       var _du=_d.until?new Date(_d.until):null;
       var _df=_du&&!isNaN(_du)?(_du.getFullYear()+'.'+String(_du.getMonth()+1).padStart(2,'0')+'.'+String(_du.getDate()).padStart(2,'0')):'7일 후';
-      say('탈퇴한 이메일은 '+_df+'까지 재가입할 수 없습니다.',false);return;
+      say('탈퇴한 이메일은 '+_df+'까지 다시 가입할 수 없어요.',false);return;
     }
   }catch(e){}
-  say('가입을 처리하는 중입니다',true);
+  say('가입하고 있어요',true);
   var r=await sb.auth.signUp({
     email:$('up-email').value.trim(),password:$('up-pw').value,
     options:{data:{app:'livera',display_name:$('up-name').value.trim()||$('up-email').value.split('@')[0]},
              emailRedirectTo:location.origin+'/login.html?next='+encodeURIComponent(nextPath())}
   });
-  if(r.error){if(/SIGNUP_CLOSED|Database error saving new user/i.test(r.error.message||'')){applySignupClosed('');say('현재는 가입 가능 기간이 아닙니다. 자세한 내용은 관리팀에 문의해 주세요.',false);return}say('가입하지 못했습니다 — '+(r.error.message||'알 수 없는 오류'),false);return}
-  if(r.data&&r.data.user&&r.data.user.identities&&!r.data.user.identities.length){say('이미 가입된 이메일 주소입니다. 로그인 탭에서 로그인해 주세요.',false);return}
+  if(r.error){if(/SIGNUP_CLOSED|Database error saving new user/i.test(r.error.message||'')){applySignupClosed('');say('현재는 가입 가능 기간이 아닙니다. 자세한 내용은 관리팀에 문의해 주세요.',false);return}say('가입하지 못했어요 — '+(r.error.message||'알 수 없는 오류'),false);return}
+  if(r.data&&r.data.user&&r.data.user.identities&&!r.data.user.identities.length){say('이미 가입된 이메일이에요. 로그인 탭에서 로그인해 주세요.',false);return}
   pendSave(false);
   if(!r.data.session){
     showDone($('up-email').value.trim());return;
     say(plan==='free'
-      ?'계정 확인 메일이 전송되었습니다. 메일함에서 링크를 누르면 7일 무료 이용이 자동으로 시작됩니다. 메일이 도착하지 않으면 스팸 메일함을 확인해 주세요.'
-      :'계정 확인 메일이 전송되었습니다. 메일함에서 링크를 눌러 인증한 뒤 로그인하면 Redeem Code 입력 화면이 열립니다. 메일이 도착하지 않으면 스팸 메일함을 확인해 주세요.',true);
+      ?'확인 메일을 보냈어요. 메일함에서 링크를 누르면 7일 무료 이용이 자동으로 시작돼요. 메일이 안 오면 스팸 메일함을 확인해 보세요.'
+      :'확인 메일을 보냈어요. 메일함에서 링크를 눌러 인증한 뒤 로그인하면 이용 코드 입력 화면이 열려요. 메일이 안 오면 스팸 메일함을 확인해 보세요.',true);
     setMode('in');
   }
   else location.replace(nextPath());
@@ -448,17 +448,17 @@ function buildSso(){
       if(m==='up'&&SIGNUP_CLOSED){say('현재는 가입 가능 기간이 아닙니다. 자세한 내용은 관리팀에 문의해 주세요.',false);return}
       if(m==='up'){
         /* 이메일 가입과 같이 멤버십(무료 서비스 1개)을 먼저 고르게 하고, 로그인 후 내 계정에서 자동 적용 */
-        if(!window.__upPlan||upStep!==3){say('멤버십을 먼저 선택해 주세요.',false);return}
+        if(!window.__upPlan||upStep!==3){say('멤버십을 먼저 골라 주세요.',false);return}
         pendSave(true);
       }
       try{if(m!=='up')sessionStorage.setItem('livera.welcome','1');sessionStorage.setItem('livera.oauth',m==='up'?'up':'login')}catch(e){}  /* 가입은 내 계정에서 「회원가입이 완료되었습니다」로 안내하므로 로그인 알림을 띄우지 않음 */
       var opt={redirectTo:m==='up'?location.origin+'/account.html':location.origin+'/login.html?next='+encodeURIComponent(nextPath())};
       if(s.scopes)opt.scopes=s.scopes;
-      say('연결하는 중입니다',true);
+      say('연결하고 있어요',true);
       var r=await sb.auth.signInWithOAuth({provider:s.prov,options:opt});
       if(r&&r.error){
         var em=(r.error.message||'');
-        say(/not enabled|unsupported provider|provider is not|validation_failed|custom_provider_not_found|not found/i.test(em)?('구글 로그인은 아직 준비 중입니다. 이메일로 이용해 주세요.'):('연결하지 못했습니다 — '+em),false);
+        say(/not enabled|unsupported provider|provider is not|validation_failed|custom_provider_not_found|not found/i.test(em)?('구글 로그인은 아직 준비 중이에요. 이메일로 이용해 주세요.'):('연결하지 못했어요 — '+em),false);
       }
     };
   });
@@ -466,7 +466,7 @@ function buildSso(){
 buildSso();
 (async function boot(){
   var q=new URLSearchParams(location.search);
-  if(q.get('reset')==='1')say('메일 링크의 안내에 따라 새 비밀번호를 설정한 뒤 로그인해 주세요.',true);
+  if(q.get('reset')==='1')say('메일의 링크에서 새 비밀번호를 정한 뒤 로그인해 주세요.',true);
   /* 구글 로그인으로 돌아온 직후: 가입 여부 확인이 끝나기 전에 공통 바가 「로그인되었습니다」를 띄우지 않도록 먼저(동기적으로) 내려 둡니다 */
   try{if(sessionStorage.getItem('livera.oauth')==='login')sessionStorage.removeItem('livera.welcome')}catch(e){}
   /* 구글 로그인 복귀 시 서버가 오류를 돌려준 경우(예: 신규 계정 생성 실패) 원문 대신 이해하기 쉬운 안내를 보여줌 */
@@ -477,8 +477,8 @@ buildSso();
       try{sessionStorage.removeItem('livera.welcome');sessionStorage.removeItem('livera.oauth')}catch(e){}
       var isNew=/saving new user/i.test(ed);
       errHtml=isNew
-        ?'<b>구글 계정으로 가입(로그인)을 완료하지 못했습니다.</b><br>서버가 새 계정 생성을 거절했습니다. 아래 중 하나일 수 있습니다.<br>· 이 구글 계정(이메일)으로 <b>최근 7일 안에 탈퇴</b>한 기록이 있는 경우 — 탈퇴 후 7일이 지나면 다시 가입할 수 있습니다.<br>· 현재 신규 가입이 제한되어 있는 경우<br>· 일시적인 서버 문제<br>해결되지 않으면 <a href="mailto:admin@datasmith.co.kr?subject=%5B%EB%A1%9C%EA%B7%B8%EC%9D%B8%C2%B7%EA%B0%80%EC%9E%85%20%EB%AC%B8%EC%A0%9C%5D&amp;body=%EB%A1%9C%EA%B7%B8%EC%9D%B8%28%EA%B0%80%EC%9E%85%29%20%EC%A4%91%20%EB%AC%B8%EC%A0%9C%EA%B0%80%20%EC%83%9D%EA%B2%BC%EC%8A%B5%EB%8B%88%EB%8B%A4.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EB%AC%B8%EC%A0%9C%EA%B0%80%20%EC%83%9D%EA%B8%B4%20%ED%99%94%EB%A9%B4%EA%B3%BC%20%EC%8B%9C%EA%B0%81%3A%20%0A%E2%80%94%20%ED%99%94%EB%A9%B4%EC%97%90%20%EB%82%98%EC%98%A8%20%EC%95%88%EB%82%B4%20%EB%AC%B8%EA%B5%AC%3A%20%0A%E2%80%94%20%EC%82%AC%EC%9A%A9%20%EA%B8%B0%EA%B8%B0%C2%B7%EB%B8%8C%EB%9D%BC%EC%9A%B0%EC%A0%80%3A%20" style="color:var(--white);text-decoration:underline;text-underline-offset:3px">관리팀</a>에 구글 계정 이메일과 함께 문의해 주세요.'
-        :'<b>로그인을 완료하지 못했습니다.</b><br>다시 시도해 주세요. 계속되면 <a href="mailto:admin@datasmith.co.kr?subject=%5B%EB%A1%9C%EA%B7%B8%EC%9D%B8%C2%B7%EA%B0%80%EC%9E%85%20%EB%AC%B8%EC%A0%9C%5D&amp;body=%EB%A1%9C%EA%B7%B8%EC%9D%B8%28%EA%B0%80%EC%9E%85%29%20%EC%A4%91%20%EB%AC%B8%EC%A0%9C%EA%B0%80%20%EC%83%9D%EA%B2%BC%EC%8A%B5%EB%8B%88%EB%8B%A4.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EB%AC%B8%EC%A0%9C%EA%B0%80%20%EC%83%9D%EA%B8%B4%20%ED%99%94%EB%A9%B4%EA%B3%BC%20%EC%8B%9C%EA%B0%81%3A%20%0A%E2%80%94%20%ED%99%94%EB%A9%B4%EC%97%90%20%EB%82%98%EC%98%A8%20%EC%95%88%EB%82%B4%20%EB%AC%B8%EA%B5%AC%3A%20%0A%E2%80%94%20%EC%82%AC%EC%9A%A9%20%EA%B8%B0%EA%B8%B0%C2%B7%EB%B8%8C%EB%9D%BC%EC%9A%B0%EC%A0%80%3A%20" style="color:var(--white);text-decoration:underline;text-underline-offset:3px">관리팀</a>에 문의해 주세요.';
+        ?'<b>구글 계정으로 가입(로그인)을 완료하지 못했습니다.</b><br>서버가 새 계정 만들기를 거절했어요. 아래 중 하나일 수 있어요.<br>· 이 구글 계정(이메일)으로 <b>최근 7일 안에 탈퇴</b>한 기록이 있는 경우 — 탈퇴 후 7일이 지나면 다시 가입할 수 있어요.<br>· 지금 신규 가입이 막혀 있는 경우<br>· 일시적인 서버 문제<br>그래도 안 되면 <a href="mailto:admin@datasmith.co.kr?subject=%5B%EB%A1%9C%EA%B7%B8%EC%9D%B8%C2%B7%EA%B0%80%EC%9E%85%20%EB%AC%B8%EC%A0%9C%5D&amp;body=%EB%A1%9C%EA%B7%B8%EC%9D%B8%28%EA%B0%80%EC%9E%85%29%20%EC%A4%91%20%EB%AC%B8%EC%A0%9C%EA%B0%80%20%EC%83%9D%EA%B2%BC%EC%8A%B5%EB%8B%88%EB%8B%A4.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EB%AC%B8%EC%A0%9C%EA%B0%80%20%EC%83%9D%EA%B8%B4%20%ED%99%94%EB%A9%B4%EA%B3%BC%20%EC%8B%9C%EA%B0%81%3A%20%0A%E2%80%94%20%ED%99%94%EB%A9%B4%EC%97%90%20%EB%82%98%EC%98%A8%20%EC%95%88%EB%82%B4%20%EB%AC%B8%EA%B5%AC%3A%20%0A%E2%80%94%20%EC%82%AC%EC%9A%A9%20%EA%B8%B0%EA%B8%B0%C2%B7%EB%B8%8C%EB%9D%BC%EC%9A%B0%EC%A0%80%3A%20" style="color:var(--white);text-decoration:underline;text-underline-offset:3px">관리팀</a>에 구글 계정 이메일과 함께 문의해 주세요.'
+        :'<b>로그인을 완료하지 못했습니다.</b><br>다시 해 주세요. 계속되면 <a href="mailto:admin@datasmith.co.kr?subject=%5B%EB%A1%9C%EA%B7%B8%EC%9D%B8%C2%B7%EA%B0%80%EC%9E%85%20%EB%AC%B8%EC%A0%9C%5D&amp;body=%EB%A1%9C%EA%B7%B8%EC%9D%B8%28%EA%B0%80%EC%9E%85%29%20%EC%A4%91%20%EB%AC%B8%EC%A0%9C%EA%B0%80%20%EC%83%9D%EA%B2%BC%EC%8A%B5%EB%8B%88%EB%8B%A4.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EB%AC%B8%EC%A0%9C%EA%B0%80%20%EC%83%9D%EA%B8%B4%20%ED%99%94%EB%A9%B4%EA%B3%BC%20%EC%8B%9C%EA%B0%81%3A%20%0A%E2%80%94%20%ED%99%94%EB%A9%B4%EC%97%90%20%EB%82%98%EC%98%A8%20%EC%95%88%EB%82%B4%20%EB%AC%B8%EA%B5%AC%3A%20%0A%E2%80%94%20%EC%82%AC%EC%9A%A9%20%EA%B8%B0%EA%B8%B0%C2%B7%EB%B8%8C%EB%9D%BC%EC%9A%B0%EC%A0%80%3A%20" style="color:var(--white);text-decoration:underline;text-underline-offset:3px">관리팀</a>에 문의해 주세요.';
       msg.innerHTML=errHtml;msg.className='msg bad';
       try{history.replaceState(null,'',location.pathname)}catch(e){}
     }
@@ -507,7 +507,7 @@ buildSso();
           if(!lookupFailed&&!(mm&&mm.data&&mm.data.tier)&&!(ia&&ia.data===true)){
             try{sessionStorage.removeItem('livera.welcome')}catch(e){}
             await sb.auth.signOut();setMode('up');
-            say('가입하지 않았거나 가입이 완료되지 않은 계정입니다. 아래에서 회원가입을 진행해 주세요.',false);return;
+            say('가입하지 않았거나 가입이 끝나지 않은 계정이에요. 아래에서 회원가입을 해 주세요.',false);return;
           }
         }
       }catch(e){}
@@ -518,11 +518,11 @@ buildSso();
   if(errHtml){msg.innerHTML=errHtml;msg.className='msg bad'}
 })();
 </script>
-<script src="/membership-ui.js?v=564dbbcc48" defer></script>
+<script src="/membership-ui.js?v=957adeb4ee" defer></script>
 <script src="/datasmith-version.js?v=a8cd74eb65" defer></script>
-<script src="/datasmith-saveguard.js?v=1dab9ae66e"></script><script src="/global-nav.js?v=2.74.8" defer></script>
-<script src="/service-catalog.js?v=48642f6faa" defer></script>
-<script src="/install-prompt.js?v=7a49d9b6f2" defer></script>
+<script src="/datasmith-saveguard.js?v=b584a7e975"></script><script src="/global-nav.js?v=2.74.8" defer></script>
+<script src="/service-catalog.js?v=d9863115ae" defer></script>
+<script src="/install-prompt.js?v=1e061d22e2" defer></script>
 <script>
 /* 라이트/다크에 맞춰 로고 이미지 교체 */
 (function(){function sw(){var l=document.documentElement.getAttribute('data-ds-theme')==='light';document.querySelectorAll('img[src*="datasmith-on-"]').forEach(function(i){var n=i.getAttribute('src').replace(/datasmith-on-(dark|light)/,'datasmith-on-'+(l?'light':'dark'));if(i.getAttribute('src')!==n)i.setAttribute('src',n)})}

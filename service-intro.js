@@ -73,7 +73,7 @@
       + '<div class="logo">' + logo + '</div>'
       + '<div class="sec"><p class="lb">OVERVIEW · 개요</p><p class="tx">' + esc(sv.overview || sv.desc || '') + '</p></div>'
       + '<div class="sec"><p class="lb">PURPOSE · 목적</p><p class="tx">' + esc(sv.purpose || '') + '</p></div>'
-      + '<div class="st wait" id="ds-intro-st" role="status" aria-live="polite"><i></i><div><b>멤버십 확인 중…</b><span>회원님의 이용 가능 여부를 조회하고 있습니다.</span></div></div>'
+      + '<div class="st wait" id="ds-intro-st" role="status" aria-live="polite"><i></i><div><b>멤버십 확인 중…</b><span>이용할 수 있는지 확인하고 있어요.</span></div></div>'
       + '<div class="row"><button type="button" class="go" id="ds-intro-go" disabled>확인 중…</button><button type="button" class="cl" id="ds-intro-x">닫기</button></div>'
       + '</div>';
     document.body.appendChild(o); document.documentElement.style.overflow = 'hidden';
@@ -90,22 +90,22 @@
     function enter() { close(); if (opts.onGo) opts.onGo(); else location.href = opts.href || sv.url; }
     function toLogin() { close(); location.href = '/login.html?next=' + encodeURIComponent(sv.url); }
     function toPlans() { close(); location.href = '/account.html#plans'; }
-    set('wait', '멤버십 확인 중…', '회원님의 이용 가능 여부를 조회하고 있습니다.', '확인 중…', null);
+    set('wait', '멤버십 확인 중…', '이용할 수 있는지 확인하고 있어요.', '확인 중…', null);
     try { go.focus(); } catch (e) {}
 
     withSb(function (sb) {
-      if (!sb) return set('no', '확인하지 못했습니다', '연결 상태를 확인한 뒤 다시 시도해 주세요. 바로가기를 눌러도 서비스 입구에서 권한을 다시 확인합니다.', '바로가기', enter);
+      if (!sb) return set('no', '확인하지 못했어요', '연결 상태를 확인하고 다시 해 주세요. 바로가기를 눌러도 서비스 입구에서 권한을 다시 확인해요.', '바로가기', enter);
       sb.auth.getSession().then(function (r) {
         var ses = r && r.data && r.data.session;
-        if (!ses) return set('no', '로그인이 필요합니다', '로그인하면 회원님의 멤버십으로 이용 가능 여부가 표시됩니다.', '로그인', toLogin);
+        if (!ses) return set('no', '로그인이 필요해요', '로그인하면 내 멤버십으로 이용할 수 있는지 보여 드려요.', '로그인', toLogin);
         return Promise.all([sb.rpc('has_service_access', { p_service: sv.svc }), sb.rpc('my_membership')]).then(function (rs) {
           var a = rs[0], m = rs[1], tier = m && m.data && m.data.tier ? (TIER_KO[m.data.tier] || m.data.tier) : null;
-          if (a && a.error) return set('no', '확인하지 못했습니다', '서버 응답을 받지 못했습니다. 바로가기를 눌러도 서비스 입구에서 권한을 다시 확인합니다.', '바로가기', enter);
+          if (a && a.error) return set('no', '확인하지 못했어요', '서버 응답을 받지 못했어요. 바로가기를 눌러도 서비스 입구에서 권한을 다시 확인해요.', '바로가기', enter);
           if (a && a.data === true) return set('ok', '이용 가능', tier ? '현재 멤버십: ' + esc(tier) : '', '바로가기', enter);
-          var only = sv.tierOnly ? esc(TIER_KO[sv.tierOnly] || sv.tierOnly) + ' 등급 전용 서비스입니다. ' : '';
-          set('no', '이용 불가', only + '현재 멤버십' + (tier ? '(' + esc(tier) + ')' : '') + '으로는 이 서비스를 이용할 수 없습니다. 플랜을 업그레이드하거나 Redeem 코드를 활성화해 주세요.', '플랜 업그레이드', toPlans);
+          var only = sv.tierOnly ? esc(TIER_KO[sv.tierOnly] || sv.tierOnly) + ' 등급 전용 서비스예요. ' : '';
+          set('no', '이용 불가', only + '현재 멤버십' + (tier ? '(' + esc(tier) + ')' : '') + '으로는 이 서비스를 이용할 수 없어요. 플랜을 업그레이드하거나 이용 코드를 입력해 주세요.', '플랜 업그레이드', toPlans);
         });
-      }).catch(function () { set('no', '확인하지 못했습니다', '연결 상태를 확인한 뒤 다시 시도해 주세요. 바로가기를 눌러도 서비스 입구에서 권한을 다시 확인합니다.', '바로가기', enter); });
+      }).catch(function () { set('no', '확인하지 못했어요', '연결 상태를 확인하고 다시 해 주세요. 바로가기를 눌러도 서비스 입구에서 권한을 다시 확인해요.', '바로가기', enter); });
     });
   }
 
