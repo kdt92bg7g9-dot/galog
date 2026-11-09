@@ -330,3 +330,12 @@ html[data-ds-service="cv"][data-ds-theme="dark"] .irtable td.ir-v{color:var(--in
 html[data-ds-service="cv"][data-ds-theme="dark"] .pv-bar__b{background:var(--u-surf);color:var(--u-ink)}
 html[data-ds-service="cv"][data-ds-theme="dark"] .itemrow:active{background:var(--u-bg)}
 /* <<< GENERATED */
+/* Pet 알림 띠(.alert) — 어두운 모드 손보기 (v3.02.11). 위 자동 생성 규칙은 글자만 밝게 바꾸고 배경은 밝은 분홍·민트로 남겨
+   글자가 거의 안 보였음 → 어두운 바탕에 맞는 옅은 색 배경으로 덮어씀. 자동 생성 구간 밖에 두어 다시 생성해도 유지됨. */
+html[data-ds-service="pet"][data-ds-theme="dark"] .alert.r{background:rgba(229,96,106,.14);border-color:rgba(229,96,106,.38);color:var(--u-ink)}
+html[data-ds-service="pet"][data-ds-theme="dark"] .alert.r .ai{color:#F0959C}
+html[data-ds-service="pet"][data-ds-theme="dark"] .alert.a{background:rgba(220,168,72,.14);border-color:rgba(220,168,72,.38);color:var(--u-ink)}
+html[data-ds-service="pet"][data-ds-theme="dark"] .alert.a .ai{color:#E8C27A}
+html[data-ds-service="pet"][data-ds-theme="dark"] .alert.g{background:rgba(127,209,185,.10);border-color:rgba(127,209,185,.32);color:var(--u-ink)}
+html[data-ds-service="pet"][data-ds-theme="dark"] .alert.g .ai{color:#9FDCC8}
+
