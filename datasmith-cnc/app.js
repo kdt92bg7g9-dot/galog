@@ -130,7 +130,7 @@
     var on = !!S.sel[r.id];
     return '<button type="button" class="ec ' + r.direction + (on ? ' on' : '') + '" data-act="ent" data-id="' + r.id + '"' + (S.selecting ? ' role="checkbox" aria-checked="' + on + '"' : '') + '>'
       + (S.selecting ? '<span class="ck" aria-hidden="true">' + (on ? '✓' : '') + '</span>' : '')
-      + '<span class="d">' + md(r.event_date) + '</span><b>' + esc(r.person) + (r.attended ? '' : '<span class="nab">불참</span>') + (r.invited === false ? '<span class="nab ninv">미초대</span>' : '') + '</b><span class="m">' + esc(KO.kindOf(r)) + ' · ' + esc(KO.rel(r.relation)) + '' + (r.gift !== 'cash' ? ' · ' + esc(KO.gift(r.gift)) : '') + '</span><span class="a num">' + (r.amount ? won(r.amount) : '—') + '</span></button>';
+      + '<span class="d">' + md(r.event_date) + '</span><b>' + esc(r.person) + (r.attended ? '' : '<span class="nab">불참</span>') + (!r.attended && r.gift && r.gift !== 'cash' ? '<span class="nab nrep">대체</span>' : '') + (r.invited === false ? '<span class="nab ninv">미초대</span>' : '') + '</b><span class="m">' + esc(KO.kindOf(r)) + ' · ' + esc(KO.rel(r.relation)) + '' + (r.gift !== 'cash' ? ' · ' + esc(KO.gift(r.gift)) : '') + '</span><span class="a num">' + (r.amount ? won(r.amount) : '—') + '</span></button>';
   }
   function drawList() {
     var list = filtered(), el = $('lst'); if (!el) return;
@@ -183,7 +183,7 @@
   function flRow(r, showDate) {
     var on = !!S.sel[r.id]; if (showDate == null) showDate = true;
     return '<div class="frw' + (on ? ' on' : '') + (repaid(r) ? ' rp' : '') + '"><button type="button" class="fr d-' + r.direction + (on ? ' on' : '') + '" data-act="ent" data-id="' + r.id + '"' + (S.selecting ? ' role="checkbox" aria-checked="' + on + '"' : '') + '>' + (S.selecting ? '<span class="ck2" aria-hidden="true">' + (on ? '✓' : '') + '</span>' : '')
-      + '<span class="fd num">' + (showDate ? (S.sort === 'amt_desc' || S.sort === 'amt_asc' ? (r.event_date === D.UNK ? '날짜 모름' : r.event_date.slice(2).replace(/-/g, '.')) : md(r.event_date)) : '') + '</span><b>' + esc(r.person) + (r.attended ? '' : '<span class="nab">불참</span>') + (r.invited === false ? '<span class="nab ninv">미초대</span>' : '') + '</b><span class="m">' + esc(KO.kindOf(r)) + ' · ' + esc(KO.rel(r.relation)) + '' + (r.gift !== 'cash' ? ' · ' + esc(KO.gift(r.gift)) : '') + '</span><span class="dc d-' + r.direction + '">' + (r.direction === 'out' ? '보냄' : '받음') + '</span><span class="a num">' + (r.amount ? (r.direction === 'in' ? '+' : '−') + won(r.amount) : '—') + '</span></button>' + (r.direction === 'in' && !S.selecting ? '<button type="button" class="rb" data-act="repay" data-id="' + r.id + '" aria-label="' + esc(r.person) + '님께 보답하기"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>보답</button>' : '') + '</div>';
+      + '<span class="fd num">' + (showDate ? (S.sort === 'amt_desc' || S.sort === 'amt_asc' ? (r.event_date === D.UNK ? '날짜 모름' : r.event_date.slice(2).replace(/-/g, '.')) : md(r.event_date)) : '') + '</span><b>' + esc(r.person) + (r.attended ? '' : '<span class="nab">불참</span>') + (!r.attended && r.gift && r.gift !== 'cash' ? '<span class="nab nrep">대체</span>' : '') + (r.invited === false ? '<span class="nab ninv">미초대</span>' : '') + '</b><span class="m">' + esc(KO.kindOf(r)) + ' · ' + esc(KO.rel(r.relation)) + '' + (r.gift !== 'cash' ? ' · ' + esc(KO.gift(r.gift)) : '') + '</span><span class="dc d-' + r.direction + '">' + (r.direction === 'out' ? '보냄' : '받음') + '</span><span class="a num">' + (r.amount ? (r.direction === 'in' ? '+' : '−') + won(r.amount) : '—') + '</span></button>' + (r.direction === 'in' && !S.selecting ? '<button type="button" class="rb" data-act="repay" data-id="' + r.id + '" aria-label="' + esc(r.person) + '님께 보답하기"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>보답</button>' : '') + '</div>';
   }
   function groupHtml(u) {
     var rows = u.rows.slice().sort(function (x, y) { return y.amount - x.amount || (x.person < y.person ? -1 : 1); }), r0 = rows[0], k = u.g, sum = rows.reduce(function (t, x) { return t + x.amount; }, 0);
@@ -197,7 +197,7 @@
   function gRow(r) {
     var on = !!S.sel[r.id];
     return '<button type="button" class="gr' + (on ? ' on' : '') + '" data-act="ent" data-id="' + r.id + '"' + (S.selecting ? ' role="checkbox" aria-checked="' + on + '"' : '') + '>' + (S.selecting ? '<span class="ck2" aria-hidden="true">' + (on ? '✓' : '') + '</span>' : '')
-      + '<b>' + esc(r.person) + (r.attended ? '' : '<span class="nab">불참</span>') + (r.invited === false ? '<span class="nab ninv">미초대</span>' : '') + '</b><span class="m">' + esc(KO.rel(r.relation)) + '' + (r.gift !== 'cash' ? ' · ' + esc(KO.gift(r.gift)) : '') + '</span><span class="a num">' + (r.amount ? won(r.amount) : '—') + '</span></button>';
+      + '<b>' + esc(r.person) + (r.attended ? '' : '<span class="nab">불참</span>') + (!r.attended && r.gift && r.gift !== 'cash' ? '<span class="nab nrep">대체</span>' : '') + (r.invited === false ? '<span class="nab ninv">미초대</span>' : '') + '</b><span class="m">' + esc(KO.rel(r.relation)) + '' + (r.gift !== 'cash' ? ' · ' + esc(KO.gift(r.gift)) : '') + '</span><span class="a num">' + (r.amount ? won(r.amount) : '—') + '</span></button>';
   }
   function selIds() { return Object.keys(S.sel).filter(function (k) { return S.sel[k]; }); }
   function bulk() {
@@ -219,7 +219,7 @@
       + '<div class="fld"><label>관계</label><select class="sel" data-f="relation">' + opts(D.RELS, r.relation) + '</select></div>'
       + '<div class="fld"><label>금액 (원)</label><input class="in" data-f="amount" inputmode="numeric" value="' + (r.amount ? fmtNum(r.amount) : '') + '" placeholder="예: 100,000 또는 10만"><div class="chips q"><button type="button" data-qa="30000">+3만</button><button type="button" data-qa="50000">+5만</button><button type="button" data-qa="100000">+10만</button></div></div>'
       + '<div class="fld"><label>형태</label><select class="sel" data-f="gift">' + opts(D.GIFTS, r.gift) + '</select></div>'
-      + '<label class="chk"><input type="checkbox" data-f="attended"' + (r.attended ? ' checked' : '') + '><span>직접 참석했어요<em>체크를 풀면 불참(마음만 전함)으로 기록돼요</em></span></label>'
+      + '<label class="chk"><input type="checkbox" data-f="attended"' + (r.attended ? ' checked' : '') + '><span>직접 참석했어요<em>체크를 풀면 불참(마음만 전함)으로 기록돼요. 형태를 화환·선물 등으로 두면 「대체」 라벨도 붙어요</em></span></label>'
       + '<label class="chk"><input type="checkbox" data-f="invited"' + (r.invited === false ? '' : ' checked') + '><span>초대한(받은) 경조사예요<em>체크를 풀면 「미초대」로 기록돼요 — 내가 초대하지 않았는데 보내준 분, 초대받지 않고 마음만 전한 경우</em></span></label>'
       + '<div class="fld"><label>메모 (선택)</label><textarea class="in" data-f="memo" maxlength="200" rows="2" style="height:auto;padding:10px 14px" placeholder="예: 대학 동기 (연락처·계좌는 「주소록」 탭에)">' + esc(r.memo || '') + '</textarea></div>'
       + '<div class="row spread">' + (r.id ? '<button class="btn dng" data-m="del">삭제</button>' : '') + '<span class="grow"></span><button class="btn" data-m="cancel">취소</button><button class="btn pri" data-m="ok">저장</button></div>';
@@ -235,7 +235,7 @@
   function openEntry(r) {
     sheet(entryForm(r), function (v) { if (v._m !== 'ok') return ''; var c = check(v); return c.msg || ''; }).then(function (v) {
       if (!v) return;
-      if (v._m === 'del') return confirmDlg('기록 삭제', '<b>' + esc(r.person) + (r.attended ? '' : '<span class="nab">불참</span>') + (r.invited === false ? '<span class="nab ninv">미초대</span>' : '') + '</b> 님의 ' + esc(KO.kindOf(r)) + ' 기록을 삭제할까요?', '삭제', true).then(function (ok) { if (ok) removeRows([r]); });
+      if (v._m === 'del') return confirmDlg('기록 삭제', '<b>' + esc(r.person) + (r.attended ? '' : '<span class="nab">불참</span>') + (!r.attended && r.gift && r.gift !== 'cash' ? '<span class="nab nrep">대체</span>' : '') + (r.invited === false ? '<span class="nab ninv">미초대</span>' : '') + '</b> 님의 ' + esc(KO.kindOf(r)) + ' 기록을 삭제할까요?', '삭제', true).then(function (ok) { if (ok) removeRows([r]); });
       var c = check(v); if (c.msg) return toast(c.msg, true);
       if (c.entry.unk && !v.dunk) return confirmDlg('날짜가 비어 있어요', '날짜를 비워 두면 <b>월별 분류·분석이 제대로 작동하지 않을 수 있어요.</b> 「날짜 모름」으로 저장할까요?<br><span class="muted">날짜를 알게 되면 나중에 기록을 눌러 고칠 수 있어요.</span>', '날짜 모름으로 저장').then(function (ok) { if (ok) saveEntry(r, c.entry, c.masked || '날짜 모름으로 저장했어요'); });
       saveEntry(r, c.entry, c.masked || (c.entry.unk ? '날짜 모름으로 저장했어요' : ''));

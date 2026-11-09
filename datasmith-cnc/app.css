@@ -214,3 +214,4 @@ label.chk em{display:block;margin-top:3px;font-weight:400;font-size:12px;line-he
 
 /* 미초대 라벨: 불참 라벨과 구별되게 강조색 */
 .nab.ninv{color:var(--gold);border-color:var(--gold);background:transparent}
+.nab.nrep{color:#3F9B7B;border-color:#3F9B7B;background:transparent}
