@@ -35,6 +35,16 @@
 - Storage 파일은 JSON 에 담지 못하므로 「파일 목록」으로 담긴다. 새 버킷이 생기면 보고에 적는다.
 - 서비스 전용 `*_export` RPC 는 복원(import)용으로 따로 유지하고, 백업 화면(account.html)에서 함께 호출한다.
 
+
+## 3-3. 서비스 목록을 나열하는 모든 곳에 반영 (대표님 지시 · 새 서비스를 만들 때마다 사용자가 요청하지 않아도 반드시)
+
+> 「로그인창뿐 아니라 welcome 홈페이지부터 빠짐없이 새 서비스 내용을 추가하고, 앞으로 서비스가 생길 때마다 알아서 업데이트.」
+
+- `global-nav.js` 의 `DS_SERVICES` 에 서비스를 넣은 뒤, `node scripts/check-service-coverage.js` 를 실행한다. 로그인창(login.html)·소개(welcome.html)·컨설팅·BI/CI·정책·내 계정·튜토리얼·멤버십·피드백·저장 실패 안내·메뉴 아이콘·관리자 회원 화면 등 「서비스를 나열하는 파일」 17곳(스크립트 FILES 목록)에 새 서비스가 없으면 실패한다.
+- 새로 「서비스를 나열하는 화면」을 만들면 스크립트 FILES 목록에 그 파일을 추가한다.
+- 소개 영상(intro-media)은 이미 만들어진 mp4 라서 장면을 바꾸려면 다시 렌더링해야 한다 — 새 서비스를 넣을 때 영상 재제작 필요 여부를 보고에 적는다.
+- 새 서비스는 오른쪽 ＋ 기록 버튼(datasmith-fab.js)에 입력 종류 메뉴도 같이 넣는다.
+
 ## 4. 화면
 - 홈: `datasmith-os.js` — `APPS`, `APPICO`(아이콘), 필터 목록, `SVC_KO`, `TIER_KO`
 - 멤버십: `membership-ui.js`(`LABEL`·`CAT`·`PLANS`), `account.html`(`SVC_LABEL`), `login.html`(가입 단계 `NEEDSVC`)

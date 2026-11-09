@@ -8,6 +8,7 @@
 | Asset | 계정 데이터 JSON(`livfolio.account_sync_state`, 이미 20MB 상한) + 증빙 사진(`evidence` 버킷 5MB/장) + 백업(`assetly-backups` 25MB) | 큼 |
 | Pet | 사진이 **압축 이미지 글자(data URL)** 로 데이터 JSON 안에 들어감(`moapet.user_state`, `pet_state`) | 큼(DB를 직접 차지) |
 | Workout | 인증 파일 `wk-proofs` 버킷 5MB/장 | 중간 |
+| C&C | 파일 저장 없음(글자 기록만) | 해당 없음 |
 | CV·Business | 글자 위주 | 작음(이번 계산에서는 제외, 필요 시 목록에 한 줄 추가) |
 
 → DB 안의 사진(Pet)은 서버 비용에 가장 민감하므로 **둘 다** 센다.

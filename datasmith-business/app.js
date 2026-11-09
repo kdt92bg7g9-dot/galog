@@ -719,6 +719,7 @@
     S.names = S.names || {}; var c = S.names[S.pid]; if (c && Date.now() - c.t < 60000) return Promise.resolve(c.map);
     return Promise.resolve(S.sb.rpc('biz_member_names', { p_profile: S.pid })).then(function (r) { var m = {}; (r && !r.error && r.data || []).forEach(function (x) { m[x.user_id] = x.display_name; }); S.names[S.pid] = { t: Date.now(), map: m }; return m; }).catch(function () { return {}; });
   }
+  window.__BIZ_OK = function (k) { return k === 'entry' ? tabOk('entry') : canV(k); };   /* ＋ 단추 메뉴가 권한 있는 항목만 보이게 */
   function hubItems() {
     var list = HUB.filter(function (h) { return h.k === 'cats' ? (canV('cats') || canV('entry')) : canV(h.k); });
     if (isMaster()) list.push({ k: 'members', t: '멤버 공유 · 권한', d: '함께 관리하는 사람 현황 (설정은 내 계정에서)' });

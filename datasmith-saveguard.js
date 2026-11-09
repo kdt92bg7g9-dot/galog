@@ -12,6 +12,7 @@
   function svc() { var p = location.pathname; for (var i = 0; i < SVC.length; i++) if (p.indexOf(SVC[i][0]) === 0) return SVC[i][1]; return 'DATASMITH'; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
+  var unloading = false; window.addEventListener('pagehide', function () { unloading = true; }); window.addEventListener('beforeunload', function () { unloading = true; });
   function classify(url, method, status, body, netErr) {
     var u; try { u = new URL(url, location.href); } catch (e) { return null; }
     if (u.hostname !== HOST) return null;
@@ -20,7 +21,11 @@
     var isRest = path.indexOf('/rest/v1/') === 0, isStore = path.indexOf('/storage/v1/') === 0;
     if (!isRest && !isStore) return null;
     var m = String(method || 'GET').toUpperCase(); if (m === 'GET' || m === 'HEAD' || m === 'OPTIONS') return null;
-    var isRpc = path.indexOf('/rest/v1/rpc/') === 0, target = isRpc ? '함수 ' + path.slice(13) : (isStore ? '파일 저장소' : '표 ' + path.slice(9));
+    var isRpc = path.indexOf('/rest/v1/rpc/') === 0;
+    /* 조회용 함수(내 멤버십·안 읽은 알림 수·상태 확인 등)는 「저장」이 아니므로 실패해도 알리지 않음 */
+    if (isRpc && /^(my_|is_|can_|get_|list_|check_|search_|has_|livera_my_|ds_feedback_my_)|(_count|_state|_status|_export|_list|_me|_info|_summary)$/.test(path.slice(13))) return null;
+    var target = isRpc ? '함수 ' + path.slice(13) : (isStore ? '파일 저장소' : '표 ' + path.slice(9));
+    if (netErr && (document.visibilityState === 'hidden' || unloading)) return null;   // 화면을 떠나거나 앱을 전환하는 중의 끊김은 알리지 않음
     if (netErr) return { kind: 'net', target: target, status: 0, detail: String(netErr) };
     if (status < 400) return null;
     var j = {}; try { j = JSON.parse(body); } catch (e) {}

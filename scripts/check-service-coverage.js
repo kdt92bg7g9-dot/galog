@@ -1,0 +1,20 @@
+#!/usr/bin/env node
+/* 서비스 목록(global-nav.js 의 DS_SERVICES)에 있는 모든 서비스가 「서비스 전체를 나열하는 화면·문서」에 빠짐없이 들어 있는지 점검합니다.
+   새 서비스를 추가했는데 로그인창·소개·정책 등에 빠졌으면 실패(종료 코드 1). 실행: node scripts/check-service-coverage.js */
+const fs = require('fs'), path = require('path');
+const root = path.join(__dirname, '..');
+const nav = fs.readFileSync(path.join(root, 'global-nav.js'), 'utf8');
+const svcs = [...nav.matchAll(/key:\s*'([a-z0-9]+)',\s*svc:[^\n]*?name:\s*'DATASMITH ([^']+)'/g)].map(m => ({ key: m[1], name: m[2] }));
+/* 서비스 전체를 나열해야 하는 파일 (새 파일이 생기면 여기에 추가) */
+const FILES = ['login.html', 'welcome.html', 'consulting.html', 'brand.html', 'brand/services.json', 'policies/privacy.html', 'policies/terms.html', 'account.html', 'service-tour.js', 'membership-ui.js', 'datasmith-os.js', 'datasmith-brand.css', '_headers', 'datasmith-feedback.js', 'datasmith-saveguard.js', 'datasmith-menuicons.js', 'admin-members.html'];
+let bad = 0;
+for (const s of svcs) {
+  const toks = [s.key, 'datasmith-' + s.key, s.name, s.name.replace('&', '&amp;')].map(x => x.toLowerCase());
+  for (const f of FILES) {
+    const p = path.join(root, f); if (!fs.existsSync(p)) { console.log('✗ 점검 대상 파일 없음: ' + f); bad++; continue; }
+    const t = fs.readFileSync(p, 'utf8').toLowerCase();
+    if (!toks.some(x => t.includes(x))) { console.log('✗ ' + f + ' 에 「' + s.name + '」 없음'); bad++; }
+  }
+}
+console.log(bad ? '실패 ' + bad + '건' : '이상 없음 — 서비스 ' + svcs.length + '개 × 파일 ' + FILES.length + '개');
+process.exit(bad ? 1 : 0);

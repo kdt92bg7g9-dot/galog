@@ -97,9 +97,26 @@ function buildMail(kind: string, p: any) {
   }
   if (kind === 'consult') return consultMail(p, item);
   if (kind === 'bug') {
+    const when = new Date().toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', hour12: false });
+    const msg = String(p.message || '');
+    const pick = (k: string) => { const m = msg.match(new RegExp('^' + k + ': (.*)$', 'm')); return m ? m[1].trim() : ''; };
+    const rows: [string, string][] = [['서비스', pick('서비스')], ['발생 시각', pick('시각')], ['화면', pick('화면')], ['저장 대상', pick('저장 대상')], ['종류', pick('종류')], ['오류 내용', pick('오류 내용')], ['원인 안내', pick('원인 안내')], ['앱 버전', pick('앱 버전')], ['브라우저', pick('브라우저')], ['온라인 상태', pick('온라인 상태')]];
+    const row = (k: string, v: string) => '<tr><td style="padding:10px 0;border-bottom:1px solid #EEE9DC;width:96px;vertical-align:top;font-size:12px;color:#8A8576;">' + k + '</td><td style="padding:10px 0;border-bottom:1px solid #EEE9DC;font-size:13.5px;color:#1A1A1D;line-height:1.6;word-break:break-all;">' + (esc(v) || '-') + '</td></tr>';
+    const who = esc(p.requester_email || '');
+    const bodyHtml =
+      '<div style="margin:0;padding:28px 12px;background:#F4F3EF;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,\'Malgun Gothic\',sans-serif;">' +
+      '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#FFFFFF;border:1px solid #E7E2D3;border-radius:16px;overflow:hidden;">' +
+      '<tr><td style="padding:24px 28px 20px;background:#15130E;"><div style="font-size:11px;letter-spacing:.3em;color:#E3C98F;font-weight:700;">DATASMITH 오류 알림</div>' +
+      '<div style="margin-top:10px;font-size:20px;line-height:1.4;color:#F4F3EF;font-weight:700;">저장 실패가 접수되었습니다</div>' +
+      '<div style="margin-top:6px;font-size:12.5px;color:#B9B3A2;">' + esc(when) + ' (KST) 접수 · ' + esc(pick('서비스') || 'DATASMITH') + '</div></td></tr>' +
+      '<tr><td style="padding:8px 28px 4px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">' +
+      row('이용자', p.requester_email || '(로그인 정보 없음)') + rows.map((r) => row(r[0], r[1])).join('') + '</table></td></tr>' +
+      '<tr><td style="padding:18px 28px 24px;"><div style="padding:14px 16px;border-radius:12px;background:#FBF6E8;border:1px solid #EBDDB4;font-size:12.5px;line-height:1.8;color:#6B4E0E;"><b>처리 안내</b><br>일시적인 인터넷 끊김이면 이용자 화면에서 자동으로 다시 저장됩니다. 같은 오류가 반복될 때만 확인해 주세요. 이 메일에 <b>회신</b>하면 이용자(' + who + ')에게 전달됩니다.</div></td></tr>' +
+      '<tr><td style="padding:14px 28px;background:#FAF8F3;border-top:1px solid #EEE9DC;font-size:11px;color:#8A8576;line-height:1.7;">DATASMITH 저장 실패 자동 보고에서 발송된 메일입니다.</td></tr></table></div>';
     return {
       subject: item || '[저장 실패] DATASMITH',
-      html: html('저장 실패 자동 보고', '<p style="background:#F7F8FA;border:1px solid #E5E9F1;border-radius:8px;padding:12px;white-space:pre-wrap;">' + esc(p.message || '') + '</p><p>이용자 이메일로 회신하면 답변이 전달됩니다(회신 주소 설정됨).</p>'),
+      html: bodyHtml,
+      text: '[DATASMITH 저장 실패]\n' + when + ' (KST)\n이용자: ' + (p.requester_email || '') + '\n\n' + msg,
     };
   }
   if (kind === 'admin') {
@@ -176,7 +193,7 @@ Deno.serve(async (req: Request) => {
 
     if (kind === 'consult' && !EM.test(reqMail)) return reply({ error: '회신받을 이메일을 정확히 입력해 주세요.' }, 400);
     const mail = buildMail(kind, p);
-    const fromName = kind === 'consult' ? 'DATASMITH 컨설팅' : (Deno.env.get('MAIL_FROM_NAME') || 'DATASMITH CV');
+    const fromName = kind === 'consult' ? 'DATASMITH 컨설팅' : (kind === 'bug' ? 'DATASMITH 알림' : (Deno.env.get('MAIL_FROM_NAME') || 'DATASMITH CV'));
     const replyTo = (kind === 'admin' || kind === 'bug' || kind === 'consult') && EM.test(reqMail) ? reqMail : undefined;
     await transport().sendMail({ from: fromName + ' <' + USER + '>', to: recipients, replyTo, subject: mail.subject, html: mail.html, ...((mail as { text?: string }).text ? { text: (mail as { text?: string }).text } : {}) });
     return reply({ ok: true });
