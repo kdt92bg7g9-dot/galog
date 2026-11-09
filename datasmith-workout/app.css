@@ -143,3 +143,9 @@ button,[data-act],.stp input{touch-action:manipulation;-webkit-tap-highlight-col
 .exw>.exx::before{content:"";position:absolute;inset:-9px}
 .exw>.exx:hover,.exw>.exx:focus-visible{color:#B3261E;border-color:#B3261E}
 .chips{padding-top:6px}
+
+/* 큰 원 완료 버튼 */
+.bigdone{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:6px solid var(--gold);border-radius:50%;background:transparent;color:var(--fg,inherit);font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bigdone:active{background:var(--hair2)}
+.bigdone .bd1{font-size:44px;font-weight:700}
+.bigdone .bd2{font-size:20px;color:var(--mid)}
