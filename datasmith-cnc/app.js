@@ -11,6 +11,15 @@
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function won(n) { n = +n || 0; if (n >= 10000 && n % 10000 === 0) return (n / 10000).toLocaleString('ko-KR') + '만원'; return n.toLocaleString('ko-KR') + '원'; }
+  function fmtNum(n) { return (+n || 0).toLocaleString('en-US'); }
+  /* 금액 칸: 숫자만 입력하면 입력하는 즉시 000,000,000 콤마를 넣어 줍니다(10만·1.5만 같은 글자 입력은 그대로 둡니다) */
+  function commaInput(el) {
+    var v = el.value; if (!/^[\d,]*$/.test(v)) return; var digits = v.replace(/,/g, ''); if (digits.length > 12) digits = digits.slice(0, 12);
+    var caretDigits = v.slice(0, el.selectionStart == null ? v.length : el.selectionStart).replace(/,/g, '').length;
+    var out = digits.replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+(?!\d))/g, ','); if (out === el.value) return; el.value = out;
+    var pos = 0, seen = 0; while (pos < out.length && seen < caretDigits) { if (out[pos] !== ',') seen++; pos++; } try { el.setSelectionRange(pos, pos); } catch (e) {}
+  }
+  document.addEventListener('input', function (e) { var t = e.target; if (t && t.tagName === 'INPUT' && (t.getAttribute('data-f') === 'amount' || t.getAttribute('data-comma') != null)) commaInput(t); });
   function wonL(n) { return (+n || 0).toLocaleString('ko-KR') + '원'; }
   function md(d) { var p = String(d).split('-'); return (+p[1]) + '.' + (+p[2]); }
   function ymL(d) { var p = String(d).split('-'); return p[0] + '년 ' + (+p[1]) + '월'; }
@@ -36,7 +45,7 @@
       ov.addEventListener('click', function (e) {
         if (e.target === ov) return close(null);
         var sv = e.target.closest('[data-sv]'); if (sv) { var g = sv.parentNode; g.setAttribute('data-val', sv.getAttribute('data-sv')); g.querySelectorAll('[data-sv]').forEach(function (b) { b.setAttribute('aria-pressed', b === sv ? 'true' : 'false'); }); return; }
-        var qa = e.target.closest('[data-qa]'); if (qa) { var a = ov.querySelector('[data-f="amount"]'); if (a) { var n = D.pAmount(a.value) || 0; a.value = String(n + (+qa.getAttribute('data-qa'))); } return; }
+        var qa = e.target.closest('[data-qa]'); if (qa) { var a = ov.querySelector('[data-f="amount"]'); if (a) { var n = D.pAmount(a.value) || 0; a.value = fmtNum(n + (+qa.getAttribute('data-qa'))); } return; }
         var cp = e.target.closest('[data-copy]'); if (cp) { var t = ov.querySelector(cp.getAttribute('data-copy')); if (t) { t.select(); try { document.execCommand('copy'); } catch (x) {} } return; }
         var b = e.target.closest('[data-m]'); if (!b) return;
         var m = b.getAttribute('data-m'); if (m === 'cancel') return close(null);
@@ -172,7 +181,7 @@
       + '<div class="fld"><label>날짜</label><input class="in" type="date" data-f="date" value="' + esc(r.event_date) + '"></div>'
       + '<div class="fld"><label>이름</label><input class="in" data-f="person" list="cnc-people" maxlength="30" value="' + esc(r.person) + '" placeholder="예: 김민준" autocomplete="off"><datalist id="cnc-people">' + p.slice(0, 200).map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist></div>'
       + '<div class="fld"><label>관계</label><select class="sel" data-f="relation">' + opts(D.RELS, r.relation) + '</select></div>'
-      + '<div class="fld"><label>금액 (원)</label><input class="in" data-f="amount" inputmode="numeric" value="' + (r.amount || '') + '" placeholder="예: 100000 또는 10만"><div class="chips q"><button type="button" data-qa="30000">+3만</button><button type="button" data-qa="50000">+5만</button><button type="button" data-qa="100000">+10만</button></div></div>'
+      + '<div class="fld"><label>금액 (원)</label><input class="in" data-f="amount" inputmode="numeric" value="' + (r.amount ? fmtNum(r.amount) : '') + '" placeholder="예: 100,000 또는 10만"><div class="chips q"><button type="button" data-qa="30000">+3만</button><button type="button" data-qa="50000">+5만</button><button type="button" data-qa="100000">+10만</button></div></div>'
       + '<div class="fld"><label>형태</label><select class="sel" data-f="gift">' + opts(D.GIFTS, r.gift) + '</select></div>'
       + '<label class="chk"><input type="checkbox" data-f="attended"' + (r.attended ? ' checked' : '') + '><span>직접 참석했어요<em>체크를 풀면 불참(마음만 전함)으로 기록돼요</em></span></label>'
       + '<div class="fld"><label>메모 (선택)</label><textarea class="in" data-f="memo" maxlength="200" rows="2" style="height:auto;padding:10px 14px" placeholder="예: 대학 동기 (연락처·계좌는 「주소록」 탭에)">' + esc(r.memo || '') + '</textarea></div>'
