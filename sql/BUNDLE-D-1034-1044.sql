@@ -1006,7 +1006,7 @@ declare
     'public.site_controls','public.livera_services','public.livera_storage_plans','public.livera_storage_sources',
     'public.ds_dormancy_config','public.ds_feedback_config','public.livera_redeem_codes','public.livera_admin_grants',
     'public.community_audit','public.announcements','public.biz_invite_attempts','public.ds_link_attempts',
-    'livfolio.account_deletions','public.livera_admin_audit'];
+    'livfolio.account_deletions','public.livera_admin_audit','public.livera_payment_config','public.livera_plan_prices','public.livera_payment_events','public.livera_client_errors'];
   -- [SPECIAL] 사용자 컬럼이 없어 관계로 연결하는 테이블: 이름 → 조건식 ($1 = 내 id)
   sp jsonb := jsonb_build_object(
     'livfolio.profiles','id = $1', 'moapet.profiles','id = $1',

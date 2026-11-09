@@ -59,5 +59,11 @@ ISMS-P / ISO 27001 / SOC 2 취득 ❌. 인프라 사업자(Supabase)의 인증�
 | 취약점 점검? | 자체 스캔 ✅, 외부 모의해킹 ❌ |
 | 사고 시 통지? | 절차 확정(INCIDENT-RESPONSE.md), 72시간 내 통지·신고 원칙, 모의 훈련 미실시 |
 
+## 8-2. 운영 안전망·고객 응대·결제 (2026-11-09 추가)
+- 오류 수집: 이용자 화면 오류 익명 기록(SQL 1047) + ADMIN CONSOLE ▸ 오류·상태 ✅(SQL 실행 후)
+- 사이트·DB 상태 점검: GitHub Actions 「Uptime check」 15분마다 ✅(실패 시 GitHub 이메일 알림)
+- 고객 문의: `/support.html`(창구·운영 시간·유형별 목표) + 내부 절차 `docs/CUSTOMER-SUPPORT.md` ✅ (1인 운영 기준)
+- 결제: 서버 뼈대 완료·기본 꺼짐(SQL 1046, `docs/PAYMENTS.md`). PG 미정·외부 호출 없음·실결제 시험 전
+
 ## 9. 다음 작업 (우선순위)
 ~~① 최고관리자 MFA ② 관리자 행위 감사 로그 ③ 관리자 화면 마스킹~~(완료, SQL 1045) ④ 기업용 역할·조직 분리 ⑤ Cloudflare 보안 헤더 ⑥ CDN 버전 고정+SRI ⑦ Supabase 리전·백업 설정 확인 후 위 ❓ 채우기

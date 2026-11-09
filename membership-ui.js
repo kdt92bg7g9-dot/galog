@@ -97,6 +97,36 @@
     return { get: function () { return sel.slice(); } };
   }
 
+  /* 결제(카드) 블록 — 결제 스위치가 꺼져 있거나 가격이 없으면 아무것도 그리지 않습니다(이용자에게 보이지 않음). */
+  function payBlock(el, tier, getSvc, msg) {
+    if (tier !== 'plus' && tier !== 'premium' && tier !== 'elite') return;
+    var sb; try { sb = sbClient(); } catch (e) { return; }
+    Promise.resolve(sb.rpc('payments_enabled')).then(function (r) {
+      if (!(r && r.data === true)) return null;
+      return sb.rpc('plan_prices_get');
+    }).then(function (r) {
+      if (!r || !r.data || !r.data.length) return;
+      var pr = r.data.filter(function (x) { return x.tier === tier; });
+      if (!pr.length) return;
+      var box = document.createElement('div'); box.className = 'lvp-pay';
+      box.innerHTML = '<p class="lvp-rd-label" style="margin-top:14px">\uacb0\uc81c\ub85c \uc2dc\uc791\ud558\uae30</p>' + pr.map(function (x) {
+        return '<button type="button" class="lvp-rd-btn" data-cy="' + x.cycle + '">' + (x.cycle === 'year' ? '\uc5f0' : '\uc6d4') + ' ' + Number(x.amount_krw).toLocaleString() + '\uc6d0 \uacb0\uc81c</button>';
+      }).join('');
+      el.querySelector('.lvp-redeem').appendChild(box);
+      box.querySelectorAll('[data-cy]').forEach(function (b) {
+        b.addEventListener('click', async function () {
+          msg.textContent = '';
+          try {
+            var o = await sb.rpc('create_order', { p_tier: tier, p_cycle: b.getAttribute('data-cy'), p_services: getSvc() });
+            if (o.error) { var m = /SERVICE_COUNT_/.test(o.error.message || '') ? '\uc774\uc6a9\ud560 \uc11c\ube44\uc2a4\ub97c \ubaa8\ub450 \uc120\ud0dd\ud574 \uc8fc\uc138\uc694.' : '\uc8fc\ubb38\uc744 \ub9cc\ub4e4\uc9c0 \ubabb\ud588\uc2b5\ub2c8\ub2e4. \uc7a0\uc2dc \ud6c4 \ub2e4\uc2dc \uc2dc\ub3c4\ud574 \uc8fc\uc138\uc694.'; msg.textContent = m; return; }
+            if (!window.DS_PAY) await new Promise(function (ok) { var t = document.createElement('script'); t.src = '/ds-pay.js'; t.onload = ok; t.onerror = ok; document.head.appendChild(t); });
+            await window.DS_PAY.start(o.data);
+          } catch (e) { msg.textContent = '\uacb0\uc81c \uc900\ube44 \uc911\uc785\ub2c8\ub2e4. \uc7a0\uc2dc \ud6c4 \ub2e4\uc2dc \uc2dc\ub3c4\ud574 \uc8fc\uc138\uc694.'; }
+        });
+      });
+    }).catch(function () {});
+  }
+
   /* Redeem Code \uc785\ub825 \ud654\uba74 — \uace7\uc744 \uc81c\uacf5\ud55c \ubb38\uad6c \uadf8\ub300\ub85c */
   function renderRedeemPanel(el, tier, opts) {
     opts = opts || {};
@@ -121,6 +151,7 @@
     var msg = el.querySelector('.lvp-rd-msg');
     var btn = el.querySelector('.lvp-rd-btn');
     var input = el.querySelector('.lvp-rd-input');
+    payBlock(el, tier, get, msg);
     btn.addEventListener('click', async function () {
       var code = (input.value || '').trim();
       msg.textContent = '';
