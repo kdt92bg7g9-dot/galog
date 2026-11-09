@@ -37,6 +37,9 @@ exports.handler = async function () {
   const sb = createClient(url, key, { auth: { persistSession: false } });
   const summary = { email: 0, push: 0, fail: 0 };
 
+  // C/C 경조사 일정·답례 알림 생성(sql/1050): 서비스 키로만 호출 · 멱등 · 함수가 아직 없거나 실패해도 아래 발송은 그대로 진행
+  try { const due = await sb.rpc("cnc_due_notifications"); if (!due.error && typeof due.data === "number") summary.cnc = due.data; } catch (e) { /* 무시 */ }
+
   const { data: rows, error } = await sb.from("livera_notifications")
     .select("*").or("emailed_at.is.null,pushed_at.is.null")
     .order("created_at", { ascending: false }).limit(100);

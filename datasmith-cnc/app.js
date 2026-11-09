@@ -35,9 +35,36 @@
   function download(name, text, type) { var b = new Blob([text], { type: type || 'text/plain;charset=utf-8' }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
   function guard(list) { return window.DS_GUARD ? window.DS_GUARD.screen(list) : { ok: true, values: list, masked: [], message: '' }; }
 
+  /* 예정: 오늘 이후 날짜의 기록(「날짜 모름」 제외). 새 컬럼 없이 날짜로만 판단해요 */
+  function isPlanned(r) { return !!r && r.event_date !== D.UNK && r.event_date > D.today(); }
+  function dayDiff(d) { var a = String(d).split('-'), b = D.today().split('-'); return Math.round((Date.UTC(+a[0], +a[1] - 1, +a[2]) - Date.UTC(+b[0], +b[1] - 1, +b[2])) / 864e5); }
+  function dLabel(n) { return n <= 0 ? '오늘' : 'D-' + n; }
+  /* 못 갚은 경조사비(오늘 이전 기록 기준, 받은 − 보낸 > 0)를 사람별로 — 서버 답례 알림과 같은 기준 */
+  function owedMap() {
+    var t = D.today(), m = {}; S.rows.forEach(function (r) { if (r.event_date >= t) return; var k = D.key(r.person); m[k] = (m[k] || 0) + (r.direction === 'in' ? r.amount : -r.amount); });
+    return m;
+  }
+  function manwon(n) { n = +n || 0; return n >= 10000 ? Math.floor(n / 10000) + '만' + (n % 10000 ? ' ' + (n % 10000).toLocaleString('ko-KR') : '') + '원' : n.toLocaleString('ko-KR') + '원'; }
+  /* 다가오는 경조사: 보낼 일정 중 오늘~30일 이내 */
+  function upcHtml() {
+    var t = D.today(), owed = owedMap();
+    var L = S.rows.filter(function (r) { return r.direction === 'out' && r.event_date !== D.UNK && r.event_date >= t && dayDiff(r.event_date) <= 30; }).sort(function (a, b) { return a.event_date < b.event_date ? -1 : a.event_date > b.event_date ? 1 : 0; });
+    var n7 = L.filter(function (r) { return dayDiff(r.event_date) <= 7; }).length;
+    if (!L.length) return '<div class="card upc"><h3 class="dhd">다가오는 경조사</h3><p class="sub">30일 안에 예정된 경조사가 없어요. 청첩장을 받았다면 「+ 예정」으로 미리 적어 두면 7일 전·하루 전에 알려 드려요.</p></div>';
+    return '<div class="card upc"><h3 class="dhd">다가오는 경조사 <span class="muted">(7일 이내 ' + n7 + '건 · 30일 이내 ' + L.length + '건)</span></h3>'
+      + L.slice(0, 5).map(function (r) {
+        var ow = owed[D.key(r.person)] >= 1000 ? owed[D.key(r.person)] : 0;
+        return '<button type="button" class="tp upr" data-act="ent" data-id="' + r.id + '"><span class="ud num">' + dLabel(dayDiff(r.event_date)) + '</span><b>' + esc(r.person) + ' <span class="muted">' + esc(KO.kindOf(r)) + ' · ' + md(r.event_date) + '</span></b>'
+          + (ow ? '<span class="uw">답례 ' + manwon(ow) + '</span>' : '<span class="num">' + (r.amount ? won(r.amount) : '—') + '</span>') + '</button>';
+      }).join('')
+      + (L.length > 5 ? '<p class="sub">외 ' + (L.length - 5) + '건 — 정렬을 「예정 먼저」로 바꾸면 모두 볼 수 있어요.</p>' : '')
+      + '<p class="sub upn">알림은 내 계정 &gt; 알림 설정(C/C)에서 켜고 끌 수 있어요. 이메일·푸시는 직접 켜야 와요.</p></div>';
+  }
+
   /* 이름 옆 라벨(불참·대체·미초대): 좁은 화면에서는 첫 라벨만 보이고 나머지는 「+N」으로 묶습니다(넓은 화면·삭제 확인창은 모두 표시) */
   function lbls(r, all) {
     var L = [];
+    if (isPlanned(r)) L.push(['plan', '예정']);
     if (!r.attended) L.push(['', '불참']);
     if (!r.attended && r.gift && r.gift !== 'cash') L.push(['nrep', '대체']);
     if (r.invited === false) L.push(['ninv', '미초대']);
@@ -134,17 +161,17 @@
   function years() { var m = {}; S.rows.forEach(function (r) { m[r.event_date.slice(0, 4)] = 1; }); return Object.keys(m).sort().reverse(); }
   function viewBook() {
     var ys = years();
-    var h = '<div id="bulkbar"></div><div id="kp"></div>';
+    var h = '<div id="bulkbar"></div>' + upcHtml() + '<div id="kp"></div>';
     h += '<div class="card ft"><div class="row"><select class="sel" id="f-year" aria-label="연도"><option value="all">전체 기간</option>' + ys.map(function (y) { return '<option value="' + y + '"' + (String(S.year) === y ? ' selected' : '') + '>' + (y === '1990' ? '날짜 모름' : y + '년') + '</option>'; }).join('') + '</select>'
       + '<select class="sel" id="f-kind" aria-label="구분"><option value="all">모든 구분</option>' + opts(D.KINDS, S.kind) + '</select></div>'
       + '<div class="row" style="margin-top:8px"><select class="sel" id="f-rel" aria-label="관계"><option value="all">모든 관계</option>' + opts(D.RELS, S.rel) + '</select>'
       + '<select class="sel" id="f-gift" aria-label="형태"><option value="all">모든 형태</option>' + opts(D.GIFTS, S.gift) + '</select></div>'
       + '<div class="row" style="margin-top:8px"><select class="sel" id="f-att" aria-label="참석"><option value="all">참석·불참 전체</option>' + opts([['y', '참석만'], ['n', '불참만']], S.att) + '</select>'
       + '<select class="sel" id="f-inv" aria-label="초대"><option value="all">초대·미초대 전체</option>' + opts([['y', '초대만'], ['n', '미초대만']], S.inv) + '</select></div>'
-      + '<div class="row" style="margin-top:8px"><select class="sel" id="f-sort" aria-label="정렬">' + opts([['date_desc', '정렬: 날짜 최신순'], ['date_asc', '정렬: 날짜 오래된순'], ['amt_desc', '정렬: 금액 높은 순'], ['amt_asc', '정렬: 금액 낮은 순']], S.sort) + '</select><div class="seg2" id="f-view" aria-label="보기 방식"><button type="button" data-act="view" data-v="list" aria-pressed="' + (S.view === 'list') + '">목록</button><button type="button" data-act="view" data-v="spine" aria-pressed="' + (S.view === 'spine') + '">양면</button></div></div>'
+      + '<div class="row" style="margin-top:8px"><select class="sel" id="f-sort" aria-label="정렬">' + opts([['date_desc', '정렬: 날짜 최신순'], ['date_asc', '정렬: 날짜 오래된순'], ['amt_desc', '정렬: 금액 높은 순'], ['amt_asc', '정렬: 금액 낮은 순'], ['plan', '정렬: 예정 먼저']], S.sort) + '</select><div class="seg2" id="f-view" aria-label="보기 방식"><button type="button" data-act="view" data-v="list" aria-pressed="' + (S.view === 'list') + '">목록</button><button type="button" data-act="view" data-v="spine" aria-pressed="' + (S.view === 'spine') + '">양면</button></div></div>'
       + '<div class="row" style="margin-top:8px"><div class="seg2 wide" id="f-dir"><button type="button" data-act="dir" data-v="all" aria-pressed="' + (S.dir === 'all') + '">전체</button><button type="button" data-act="dir" data-v="out" aria-pressed="' + (S.dir === 'out') + '">보낸 경조사비</button><button type="button" data-act="dir" data-v="in" aria-pressed="' + (S.dir === 'in') + '">받은 경조사비</button></div></div>'
       + '<input class="in" id="f-q" type="search" placeholder="이름·메모 검색" value="' + esc(S.q) + '" style="margin-top:8px" aria-label="검색" autocomplete="off"></div>';
-    h += '<div class="row spread" style="margin:4px 0 10px"><button class="btn pri grow" data-act="add">+ 기록 추가</button><button class="btn" data-act="selmode" aria-pressed="' + S.selecting + '">' + (S.selecting ? '선택 끝내기' : '선택') + '</button></div>';
+    h += '<div class="row spread" style="margin:4px 0 10px"><button class="btn pri grow" data-act="add">+ 기록 추가</button><button class="btn" data-act="addplan">+ 예정</button><button class="btn" data-act="selmode" aria-pressed="' + S.selecting + '">' + (S.selecting ? '선택 끝내기' : '선택') + '</button></div>';
     h += '<div id="lst"></div>';
     return h;
   }
@@ -163,12 +190,13 @@
     var list = filtered(), el = $('lst'); if (!el) return;
     if (S.sort === 'date_asc') list = list.slice().reverse();
     else if (S.sort === 'amt_desc' || S.sort === 'amt_asc') { var dirn = S.sort === 'amt_desc' ? -1 : 1; list = list.slice().sort(function (a, b) { return (a.amount - b.amount) * dirn || (a.event_date < b.event_date ? 1 : -1); }); }
+    if (S.sort === 'plan') { var tdy = D.today(), isF = function (r) { return r.event_date >= tdy && r.event_date !== D.UNK; }; list = list.filter(isF).sort(function (x, y) { return x.event_date < y.event_date ? -1 : x.event_date > y.event_date ? 1 : 0; }).concat(list.filter(function (r) { return !isF(r); }).sort(function (x, y) { return x.event_date < y.event_date ? 1 : x.event_date > y.event_date ? -1 : 0; })); }
     var kp = $('kp'); if (kp) kp.innerHTML = kpiHtml(S.rows.filter(function (r) { return (S.year === 'all' || r.event_date.slice(0, 4) === String(S.year)) && (S.kind === 'all' || r.kind === S.kind) && subOk(r); }));
     if (!S.rows.length) { el.innerHTML = '<div class="card empty"><b>아직 기록이 없어요</b><p class="sub" style="margin:6px 0 14px">그동안 다녀온 경조사를 한 번에 옮기거나, 하나씩 적어 보세요.</p><div class="row" style="justify-content:center"><button class="btn pri" data-act="tab" data-v="imp">한 번에 가져오기</button><button class="btn" data-act="add">직접 입력</button></div></div>'; bulk(); return; }
     if (!list.length) { el.innerHTML = '<div class="card empty">조건에 맞는 기록이 없어요.</div>'; bulk(); return; }
-    if (S.sort === 'amt_desc' || S.sort === 'amt_asc') {   /* 금액순: 날짜 묶음 없이 한 줄씩 */
+    if (S.sort === 'amt_desc' || S.sort === 'amt_asc' || S.sort === 'plan') {   /* 금액순·예정순: 날짜 묶음 없이 한 줄씩 */
       var fl = list.slice(0, S.limit), tot = list.reduce(function (t, r) { return t + r.amount; }, 0);
-      el.innerHTML = '<div class="card flist"><div class="fl-h"><b>' + (S.sort === 'amt_desc' ? '금액 높은 순' : '금액 낮은 순') + '</b><span class="muted">' + list.length + '건 · 합계 ' + won(tot) + '</span></div>' + fl.map(flRow).join('') + '</div>' + (list.length > fl.length ? '<button class="btn" data-act="more" style="width:100%;margin-top:10px">더 보기 (' + (list.length - fl.length) + '건 남음)</button>' : ''); bulk(); return;
+      el.innerHTML = '<div class="card flist"><div class="fl-h"><b>' + (S.sort === 'plan' ? '예정 먼저 (가까운 순)' : S.sort === 'amt_desc' ? '금액 높은 순' : '금액 낮은 순') + '</b><span class="muted">' + list.length + '건 · 합계 ' + won(tot) + '</span></div>' + fl.map(flRow).join('') + '</div>' + (list.length > fl.length ? '<button class="btn" data-act="more" style="width:100%;margin-top:10px">더 보기 (' + (list.length - fl.length) + '건 남음)</button>' : ''); bulk(); return;
     }
     if (S.view === 'list') {   /* 목록 보기(기본): 월별 카드 + 한 줄 기록, 같은 날은 날짜를 한 번만 */
       var sl = list.slice(0, S.limit), lh = '', lcur = '', pd = '', msum = {};
@@ -240,7 +268,7 @@
       + '<div class="fld"><label>방향</label>' + seg('direction', D.DIRS, r.direction) + '</div>'
       + '<div class="fld"><label>구분</label><select class="sel" data-f="kind">' + opts(D.KINDS, r.kind) + '</select></div>'
       + '<div class="fld" id="kl-wrap"' + (r.kind === 'etc' ? '' : ' hidden') + '><label>직접 입력 (예: 상견례, 입학식, 퇴임식)</label><input class="in" data-f="kind_label" maxlength="20" value="' + esc(r.kind_label || '') + '" placeholder="경조사 이름을 적어 주세요" autocomplete="off"></div>'
-      + '<div class="fld"><label>날짜</label><input class="in" type="date" data-f="date" value="' + esc(r.event_date === D.UNK ? '' : r.event_date) + '"' + (r.event_date === D.UNK ? ' disabled' : '') + '>'
+      + '<div class="fld"><label>날짜</label><input class="in" type="date" data-f="date" value="' + esc(r.event_date === D.UNK ? '' : r.event_date) + '"' + (r.event_date === D.UNK ? ' disabled' : '') + '><p class="sub" style="margin:6px 0 0">아직 안 지난 날짜도 적을 수 있어요. 「예정」으로 표시되고, 7일 전·하루 전에 알려 드려요.</p>'
       + '<label class="chk" style="margin-top:8px"><input type="checkbox" data-f="dunk"' + (r.event_date === D.UNK ? ' checked' : '') + '><span>날짜를 몰라요<em>오래된 기록은 날짜 없이도 남길 수 있어요. 대신 월별 분류·분석에는 「날짜 모름」으로 따로 모여요.</em></span></label></div>'
       + '<div class="fld"><label>이름</label><input class="in" data-f="person" list="cnc-people" maxlength="30" value="' + esc(r.person) + '" placeholder="예: 김민준" autocomplete="off"><datalist id="cnc-people">' + p.slice(0, 200).map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist></div>'
       + '<div class="fld"><label>관계</label><select class="sel" data-f="relation">' + opts(D.RELS, r.relation) + '</select></div>'
@@ -540,6 +568,7 @@
     ent: function (b) { var r = byId(b.getAttribute('data-id')); if (!r) return; if (S.selecting) { S.sel[r.id] = !S.sel[r.id]; drawList(); return; } openEntry(r); },
     bedit: bulkEdit, bdel: bulkDelete, undo: undoDelete,
     person: function (b) { openPerson(b.getAttribute('data-k')); },
+    addplan: function () { var d = new Date(); d.setDate(d.getDate() + 14); openEntry({ direction: 'out', kind: 'wedding', event_date: d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2), person: '', relation: 'friend', amount: 0, gift: 'cash', attended: true, memo: '' }); },
     recout: function () { openEntry({ direction: 'out', kind: 'wedding', event_date: D.today(), person: '', relation: 'friend', amount: 0, gift: 'cash', attended: true, memo: '' }); },
     recin: function () { openEntry({ direction: 'in', kind: 'wedding', event_date: D.today(), person: '', relation: 'friend', amount: 0, gift: 'cash', attended: true, memo: '' }); },
     prepadd: function () { var P = S.prep, a = D.advise(S.rows, P); openEntry({ direction: 'out', kind: P.kind, event_date: D.today(), person: P.person, relation: P.relation, amount: a.suggest, gift: 'cash', attended: true, memo: '' }); },
