@@ -218,7 +218,7 @@ footer{flex-wrap:wrap;justify-content:center}
   <p class="sub" style="margin-top:12px">사용법이 어렵거나 잘 모르겠다면 <a href="/consulting.html" style="color:inherit;font-weight:700;text-decoration:underline">컨설팅 문의</a>를 이용해 보세요. 전문 컨설턴트가 1:1로 도와드려요.</p>
 </div>
 
-<div class="card rise d2" id="sample-card">
+<div class="card rise d2" id="sample-card" hidden>
   <h2>샘플로 둘러보기</h2>
   <p class="sub">서비스를 처음 써 보는데 빈 화면이 낯설다면, 체험용 샘플을 넣어 보세요. 가짜 데이터 약 2,500건이 한 번에 들어가요. 마음에 안 들면 「샘플 지우기」 한 번으로 모두 사라져요.</p>
   <p class="sub" style="margin-top:8px">샘플에는 Asset · Pet · CV · Workout · Business · C/C가 들어 있어요. 이름과 연락처, 금액은 모두 지어낸 거예요.</p>
@@ -228,6 +228,10 @@ footer{flex-wrap:wrap;justify-content:center}
 </div>
 <script>
 (function(){
+  /* 운영(datasmith.co.kr)에서는 sql/1052 를 실행한 뒤 SAMPLE_ON_PROD 를 true 로 바꿔야 카드가 보입니다. 스테이징·로컬은 항상 보입니다. */
+  var SAMPLE_ON_PROD=false;
+  var isProd=/(^|\.)datasmith\.co\.kr$/i.test(location.hostname);
+  if(!isProd||SAMPLE_ON_PROD){var c=document.getElementById('sample-card');if(c)c.hidden=false}
   var NAMES={asset:'Asset',pet:'Pet',cv:'CV',workout:'Workout',business:'Business',cnc:'C/C'};
   var $e=function(i){return document.getElementById(i)};
   function msg(t,ok){var m=$e('sample-msg');m.textContent=t;m.className='msg '+(ok?'ok':'bad')}
