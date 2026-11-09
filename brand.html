@@ -112,7 +112,7 @@ ol.pr li p{color:#4A4946;font-size:14.5px}
 <body>
 <header class="top">
   <a class="bm" href="https://datasmith.co.kr/" aria-label="DATASMITH 홈"><span class="ds-logo" style="--h:16px"><img src="/brand/datasmith-on-light.svg?v=cba83bb4a0" alt=""></span></a>
-  <nav class="links"><a href="https://datasmith.co.kr/brand.html" aria-current="page" style="color:var(--dark)">BI/CI</a><a href="https://datasmith.co.kr/policies/privacy.html">개인정보 처리방침</a><a href="https://datasmith.co.kr/policies/terms.html">이용약관</a><a href="https://datasmith.co.kr/version.html">버전 관리</a></nav>
+  <nav class="links"><a href="https://datasmith.co.kr/brand.html" aria-current="page" style="color:var(--dark)">BI/CI 소개</a><a href="https://datasmith.co.kr/policies/privacy.html">개인정보 처리방침</a><a href="https://datasmith.co.kr/policies/terms.html">이용약관</a><a href="https://datasmith.co.kr/version.html">버전 관리</a></nav>
 </header>
 
 <main class="doc">
@@ -180,7 +180,70 @@ ol.pr li p{color:#4A4946;font-size:14.5px}
     </div>
   </section>
 
-  <section>
+    <section id="crafting">
+    <p class="kicker sk">05 · BI — Crafting</p>
+    <h2>Crafting — 깎아서 만든다</h2>
+    <p class="lead" style="margin:16px 0 28px">Crafting은 이미 완성된 것을 가져다 쓰는 일이 아니라, <b>거친 덩어리를 직접 깎아 쓸모 있게 만드는 일</b>입니다. DATASMITH 로고의 글자 모서리가 어떤 곳은 깎여 있고 어떤 곳은 날카롭게 남아 있는 이유가 바로 이것입니다. 아래 막대를 움직여 직접 깎아 보세요.</p>
+    <div class="tile"><div class="box lt" style="flex-direction:column;gap:18px;padding:30px 20px">
+      <svg id="cr-svg" viewBox="-30 -24 144 148" role="img" aria-label="네모난 원석이 깎여 로고의 글자 D가 되는 과정" style="width:min(260px,70%);height:auto;display:block;overflow:visible">
+        <polygon id="cr-shape" fill="#0A0A0B" points="0,0 84,0 84,100 0,100"/>
+        <path id="cr-counter" fill="#F4F3EF" d="M16 16 H68 V53.4 L37.4 84 H16 Z" opacity="0"/>
+        <circle id="cr-c-tl" r="7" fill="#8B73E0" opacity="0"/><circle id="cr-c-br" r="7" fill="#8B73E0" opacity="0"/>
+        <circle id="cr-c-tr" cx="84" cy="0" r="7" fill="none" stroke="#0A0A0B" stroke-width="2"/><circle id="cr-c-bl" cx="0" cy="100" r="7" fill="none" stroke="#0A0A0B" stroke-width="2"/>
+      </svg>
+      <div style="width:min(420px,100%)">
+        <input id="cr-range" type="range" min="0" max="100" value="0" aria-label="깎는 정도" style="width:100%;accent-color:#8B73E0">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:#6B6B6E"><span>원석</span><span id="cr-pct">0%</span><span>완성</span></div>
+      </div>
+      <button id="cr-play" type="button" style="font:inherit;font-size:13px;padding:10px 18px;border:1px solid #0A0A0B;background:transparent;color:#0A0A0B;cursor:pointer;min-height:44px">▶ 깎는 과정 보기</button>
+      <p id="cr-note" style="font-size:14px;line-height:1.8;text-align:center;max-width:520px;min-height:3.6em">원석 — 네 모서리가 모두 날카롭습니다.</p>
+    </div></div>
+    <div class="grid g2" style="margin-top:20px">
+      <div class="card"><p class="k">CUT · 깎은 곳</p><h3>왼쪽 위 · 오른쪽 아래</h3><p>기록을 모으고 엮어 쓸모 있는 데이터로 바꾸는 일, 곧 SMITH가 하는 일입니다. 깎인 모서리는 이 서비스가 데이터를 그대로 두지 않고 다듬어 완성한다는 표시입니다. <span style="color:#8B73E0">●</span> 보라색 점으로 표시했습니다.</p></div>
+      <div class="card"><p class="k">EDGE · 남긴 곳</p><h3>오른쪽 위 · 왼쪽 아래</h3><p>일부러 날을 남긴 모서리는 끝나지 않은 작업을 뜻합니다. 기록이 쌓이고 새 서비스가 더해질 때마다 다듬을 곳이 생기기 때문에, 완성된 둥근 형태로 마무리하지 않았습니다. <span>○</span> 빈 원으로 표시했습니다.</p></div>
+    </div>
+    <p class="rule">Craft Your Life with Data — 깎은 곳은 지금까지 다듬은 것, 남긴 곳은 앞으로 계속 다듬어 갈 것입니다.</p>
+    <script>
+    (function(){
+      var shape=document.getElementById('cr-shape'),counter=document.getElementById('cr-counter'),tl=document.getElementById('cr-c-tl'),br=document.getElementById('cr-c-br'),range=document.getElementById('cr-range'),pct=document.getElementById('cr-pct'),note=document.getElementById('cr-note'),btn=document.getElementById('cr-play');
+      if(!shape||!range)return;
+      function draw(v){
+        var t=v/100,a=14*t,b=40*t;
+        shape.setAttribute('points',[a+',0','84,0','84,'+(100-b),(84-b)+',100','0,100','0,'+a].join(' '));
+        counter.setAttribute('opacity',Math.max(0,(v-70)/30));
+        tl.setAttribute('cx',a/2);tl.setAttribute('cy',a/2);br.setAttribute('cx',84-b/2);br.setAttribute('cy',100-b/2);
+        tl.setAttribute('opacity',t>0?1:0);br.setAttribute('opacity',t>0?1:0);
+        pct.textContent=Math.round(v)+'%';
+        note.textContent=v<=0?'원석 — 네 모서리가 모두 날카롭습니다.':v<100?'깎는 중 — 왼쪽 위와 오른쪽 아래만 같은 45°로 깎입니다.':'완성 — 보라 점은 깎은 모서리, 빈 원은 일부러 남긴 모서리입니다. 남긴 곳은 앞으로 다듬을 자리입니다.';
+      }
+      range.addEventListener('input',function(){stopAnim();draw(+range.value);});
+      var raf=0;function stopAnim(){if(raf){cancelAnimationFrame(raf);raf=0;btn.textContent='▶ 깎는 과정 보기';}}
+      btn.addEventListener('click',function(){
+        if(raf){stopAnim();return;}
+        var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if(reduce){range.value=100;draw(100);return;}
+        btn.textContent='■ 멈추기';var t0=null;range.value=0;
+        (function step(ts){if(t0===null)t0=ts;var v=Math.min(100,(ts-t0)/2400*100);range.value=v;draw(v);if(v<100)raf=requestAnimationFrame(step);else{raf=0;btn.textContent='▶ 다시 보기';}})(performance.now());
+      });
+      draw(0);
+    })();
+    </script>
+  </section>
+
+    <section>
+    <p class="kicker sk">05 · BI — The cut</p>
+    <h2>깎은 모서리, 남긴 모서리</h2>
+    <p class="lead" style="margin:16px 0 28px">DATASMITH의 글자는 완성된 둥근 서체가 아니라, <b>쇠를 깎아 만든 부품</b>처럼 보이도록 그렸습니다. 모든 글자에서 <b>왼쪽 위와 오른쪽 아래만 같은 45°로 깎고</b>, 나머지 두 모서리는 날카롭게 그대로 둡니다. 아래 로고의 보라색 원이 깎아 낸 자리입니다.</p>
+    <div class="tile"><div class="box lt" style="padding:28px 20px"><svg viewBox="-10 -10 940 120" role="img" aria-label="로고의 깎은 모서리 표시" style="width:100%;height:auto;display:block"><path fill="#0A0A0B" fill-rule="evenodd" transform="translate(0 0)" d="M14 0 H84 V60 L44 100 H0 V14 Z M16 16 H68 V53.4 L37.4 84 H16 Z"/><path fill="#0A0A0B" fill-rule="evenodd" transform="translate(108 0)" d="M14 0 H84 V86 L70 100 H68 V62 H16 V100 H0 V14 Z M16 16 H68 V46 H16 Z"/><path fill="#0A0A0B" fill-rule="evenodd" transform="translate(216 0)" d="M14 0 H80 V16 H48 V86 L34 100 H32 V16 H0 V14 Z"/><path fill="#0A0A0B" fill-rule="evenodd" transform="translate(320 0)" d="M14 0 H84 V86 L70 100 H68 V62 H16 V100 H0 V14 Z M16 16 H68 V46 H16 Z"/><path fill="#0A0A0B" fill-rule="evenodd" transform="translate(428 0)" d="M14 0 H80 V16 H16 V42 H80 V86 L66 100 H0 V84 H64 V58 H0 V14 Z"/><path fill="#0A0A0B" fill-rule="evenodd" transform="translate(532 0)" d="M14 0 H100 V86 L86 100 H84 V16 H58 V100 H42 V16 H16 V100 H0 V14 Z"/><path fill="#6E58B8" fill-rule="evenodd" transform="translate(646 0)" d="M28 0 H44 L16 100 H0 Z"/><path fill="#0A0A0B" fill-rule="evenodd" transform="translate(704 0)" d="M14 0 H80 V16 H48 V86 L34 100 H32 V16 H0 V14 Z"/><path fill="#0A0A0B" fill-rule="evenodd" transform="translate(808 0)" d="M14 0 H16 V42 H68 V0 H84 V86 L70 100 H68 V58 H16 V100 H0 V14 Z"/><circle cx="64" cy="80" r="7" fill="#fff" stroke="#6E58B8" stroke-width="3"/><circle cx="7" cy="7" r="7" fill="#fff" stroke="#6E58B8" stroke-width="3"/><circle cx="185" cy="93" r="7" fill="#fff" stroke="#6E58B8" stroke-width="3"/><circle cx="115" cy="7" r="7" fill="#fff" stroke="#6E58B8" stroke-width="3"/><circle cx="257" cy="93" r="7" fill="#fff" stroke="#6E58B8" stroke-width="3"/><circle cx="223" cy="7" r="7" fill="#fff" stroke="#6E58B8" stroke-width="3"/><circle cx="397" cy="93" r="7" fill="#fff" stroke="#6E58B8" stroke-width="3"/><circle cx="327" cy="7" r="7" fill="#fff" stroke="#6E58B8" stroke-width="3"/><circle cx="501" cy="93" r="7" fill="#fff" stroke="#6E58B8" stroke-width="3"/><circle cx="435" cy="7" r="7" fill="#fff" stroke="#6E58B8" stroke-width="3"/><circle cx="625" cy="93" r="7" fill="#fff" stroke="#6E58B8" stroke-width="3"/><circle cx="539" cy="7" r="7" fill="#fff" stroke="#6E58B8" stroke-width="3"/><circle cx="745" cy="93" r="7" fill="#fff" stroke="#6E58B8" stroke-width="3"/><circle cx="711" cy="7" r="7" fill="#fff" stroke="#6E58B8" stroke-width="3"/><circle cx="885" cy="93" r="7" fill="#fff" stroke="#6E58B8" stroke-width="3"/><circle cx="815" cy="7" r="7" fill="#fff" stroke="#6E58B8" stroke-width="3"/></svg></div><p class="cap">원이 있는 곳이 깎은 모서리. 원이 없는 뾰족한 모서리는 일부러 남겨 둔 날입니다. 보라색 '/'는 깎아 낸 절단면 그 자체가 글자가 된 것입니다.</p></div>
+    <div class="grid g3" style="margin-top:28px"><div class="card" style="text-align:center"><div class="shape" style="justify-content:center;height:116px"><svg width="84" height="100" viewBox="-6 -6 96 112" aria-hidden="true"><rect width="84" height="100" fill="#B5B4AF"/></svg></div><p class="k" style="margin-bottom:8px">STEP 1</p><h3>깎기 전의 원석</h3><p>네모난 덩어리. 네 모서리가 모두 날카롭습니다. 아직 아무 기록도 다듬어지지 않은 상태입니다.</p></div><div class="card" style="text-align:center"><div class="shape" style="justify-content:center;height:116px"><svg width="84" height="100" viewBox="-6 -6 96 112" aria-hidden="true"><rect width="84" height="100" fill="#B5B4AF"/><path d="M0 0H14L0 14Z M84 86V100H70Z" fill="#6E58B8"/></svg></div><p class="k" style="margin-bottom:8px">STEP 2</p><h3>두 모서리를 쳐냅니다</h3><p>왼쪽 위와 오른쪽 아래를 같은 45°로 깎아 냅니다. 보라색 조각이 쳐낸 부분입니다.</p></div><div class="card" style="text-align:center"><div class="shape" style="justify-content:center;height:116px"><svg width="84" height="100" viewBox="-6 -6 96 112" aria-hidden="true"><path d="M14 0 H84 V86 L70 100 H0 V14 Z" fill="#0A0A0B"/><circle cx="7" cy="7" r="5" fill="#fff" stroke="#6E58B8" stroke-width="2.5"/><circle cx="77" cy="93" r="5" fill="#fff" stroke="#6E58B8" stroke-width="2.5"/></svg></div><p class="k" style="margin-bottom:8px">STEP 3</p><h3>남긴 날, 깎은 면</h3><p>깎은 두 곳(원)은 다듬은 흔적이고, 오른쪽 위·왼쪽 아래는 날을 세운 채 남습니다.</p></div></div>
+    <div class="grid g2" style="margin-top:20px">
+      <div class="card"><p class="k">CUT</p><h3>깎은 곳 — 단련의 흔적</h3><p>기록을 모으고 엮어 쓸모 있는 데이터로 바꾸는 일, 곧 SMITH가 하는 일입니다. 깎인 모서리는 이 서비스가 데이터를 그대로 두지 않고 다듬는다는 표시입니다.</p></div>
+      <div class="card"><p class="k">EDGE</p><h3>남긴 곳 — 계속 이어질 가공</h3><p>일부러 날을 남긴 모서리는 끝나지 않은 작업을 뜻합니다. 기록이 쌓이고 새 서비스가 더해질 때마다 다듬을 곳이 생기기 때문에, 완성된 둥근 형태로 마무리하지 않았습니다.</p></div>
+    </div>
+    <p class="rule">이 규칙은 모든 서비스 로고(Asset · Pet · CV · Workout · Business)에 그대로 적용됩니다. 글자를 임의로 둥글리거나, 깎는 방향·각도를 바꾸지 않습니다.</p>
+  </section>
+
+<section>
     <p class="kicker sk">06 · CI — Service family</p>
     <h2>하나의 규칙으로, 끊임없이 확장</h2>
     <p class="lead" style="margin:16px 0 32px">DATASMITH의 서비스는 정해진 목록이 아니라 같은 규칙으로 계속 더해지는 모듈입니다. 새 서비스는 로고를 새로 만들지 않고, 이니셜과 색 하나만 더합니다.</p>
@@ -235,7 +298,7 @@ ol.pr li p{color:#4A4946;font-size:14.5px}
 
 <footer class="foot">
   <span>© 2026 DATASMITH. All rights reserved.</span>
-  <span><a href="https://datasmith.co.kr/">DATASMITH 홈</a> · <a href="https://datasmith.co.kr/policies/privacy.html">개인정보 처리방침</a> · <a href="https://datasmith.co.kr/policies/terms.html">이용약관</a> · <a href="https://datasmith.co.kr/version.html">버전 관리</a></span>
+  <span><a href="https://datasmith.co.kr/">DATASMITH 홈</a> · <a href="https://datasmith.co.kr/brand.html">BI/CI 소개</a> · <a href="https://datasmith.co.kr/policies/privacy.html">개인정보 처리방침</a> · <a href="https://datasmith.co.kr/policies/terms.html">이용약관</a> · <a href="https://datasmith.co.kr/version.html">버전 관리</a></span>
   <div class="ds-biz" style="display:block;margin-top:8px;font-size:11px;line-height:1.8;color:var(--mid,#8E8D8A);word-break:keep-all;flex-basis:100%">이메일 : <a href="mailto:admin@datasmith.co.kr" style="color:inherit!important;text-decoration:underline;font:inherit!important;display:inline!important;padding:0!important;margin:0!important;min-height:0!important;width:auto!important;border:0!important;letter-spacing:inherit!important">admin@datasmith.co.kr</a><br>대표자 : 현기범<b style="display:block;margin-top:.8em;font-weight:700;color:var(--white,var(--ink,#F4F3EF))">본 서비스는 현재 시점에서 영업(사업) 활동을 영위하고 있지 않습니다. 추후 영업 활동을 시작하거나 법인으로 전환하는 경우, 서비스 홈 화면에 사전 공지한 후 사업자 정보 등 추가 정보를 기재할 예정입니다. 공지는 상시 게시될 수 있으며, 공지 후 내용이 변경될 수 있습니다.</b></div>
 </footer>
 <script src="/datasmith-back.js?v=fc646cf4b9" defer></script>
