@@ -1,3 +1,7 @@
+## v3.01.7 — 소개 영상: DATASMITH 빛 효과를 글자 모양에만 (2026-11-10)
+
+- [SQL 없음] 소개 영상(intro-media/intro.mp4)의 DATASMITH 로고 위로 지나가는 빛 줄기가 네모 박스로 보이던 것을 글자 모양(마스크)에만 적용하고 브랜드 보라색(#C3B4F2)으로 변경. 두 장면(소개·마지막)만 다시 렌더링, 나머지 화면·소리는 그대로. 원본 장면 파일 intro-media/src/scene.html 도 함께 수정
+
 ## v3.01.6 — 스테이징 자동 빌드 (2026-11-10)
 
 - [SQL 없음] .github/workflows/staging.yml: develop 브랜치에 push 하면 스테이징 사이트가 자동으로 다시 만들어짐(수동 Run workflow 도 유지). 작업 순서(develop → 스테이징 확인 → main 배포)를 docs/ENVIRONMENTS.md §6 에 기록. 실환경 배포(pages.yml)는 그대로 main push 에만 반응
