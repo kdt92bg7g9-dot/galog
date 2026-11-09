@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="assets/css/styles.css?v=99eda62e80">
 <link rel="stylesheet" href="assets/css/unify.css?v=e5debf4825">
-<link rel="stylesheet" href="assets/css/mobile-drawer.css?v=beea3ddd7e"><link rel="stylesheet" href="/datasmith-tokens.css?v=b6a458aec9"><link rel="stylesheet" href="/datasmith-pet/assets/css/premium.css?v=26d8545ce2"><link rel="stylesheet" href="/datasmith-shell.css?v=ece4874461">
+<link rel="stylesheet" href="assets/css/mobile-drawer.css?v=42e96d0050"><link rel="stylesheet" href="/datasmith-tokens.css?v=b6a458aec9"><link rel="stylesheet" href="/datasmith-pet/assets/css/premium.css?v=fbb99bb754"><link rel="stylesheet" href="/datasmith-shell.css?v=ece4874461">
 <style>html.ds-boot body{visibility:hidden}</style><script>document.documentElement.classList.add("ds-boot");setTimeout(function(){document.documentElement.classList.remove("ds-boot")},10000)</script>
 <script src="/service-gate.js?v=2.35.0" data-service="moapet"></script>
 <!-- livera-fav -->
@@ -26,7 +26,7 @@
 <link rel="manifest" href="/datasmith-pet/assets/manifest.webmanifest?v=2.34.5">
 <meta name="application-name" content="DATASMITH Pet">
 <meta name="apple-mobile-web-app-title" content="DATASMITH Pet">
-<script src="/datasmith-saveguard.js?v=0e1e060961"></script><script src="/datasmith-theme.js?v=c76dde48e6"></script><link rel="stylesheet" href="/datasmith-unify.css?v=e5f121b81e"><script src="/datasmith-unify.js?v=0256bb7349" defer></script></head>
+<script src="/datasmith-saveguard.js?v=1dab9ae66e"></script><script src="/datasmith-theme.js?v=c76dde48e6"></script><link rel="stylesheet" href="/datasmith-unify.css?v=e5f121b81e"><script src="/datasmith-unify.js?v=0256bb7349" defer></script></head>
 <body>
 
 <div class="auth" id="auth" hidden></div>
@@ -61,23 +61,23 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/datasmith-guard.js?v=6a748a875b"></script>
-<script src="js/config.js?v=9eb8ad3110"></script>
-<script src="js/auth.js?v=33ebe7e0e8"></script>
-<script src="js/cloud.js?v=e860ddf790"></script>
-<script src="js/data.js?v=f59b9b8533"></script>
-<script src="js/engine.js?v=4acb8f852e"></script>
-<script src="js/aftercare.js?v=fdd9a63e32"></script>
-<script src="js/health.js?v=f75bb3b928"></script>
-<script src="js/app.js?v=3889932b7c"></script>
+<script src="js/config.js?v=d8f96ca5cc"></script>
+<script src="js/auth.js?v=af7568c407"></script>
+<script src="js/cloud.js?v=302486c344"></script>
+<script src="js/data.js?v=b5c72ab3be"></script>
+<script src="js/engine.js?v=0a7543f975"></script>
+<script src="js/aftercare.js?v=21b2585933"></script>
+<script src="js/health.js?v=5e5f857d9b"></script>
+<script src="js/app.js?v=87fd15182f"></script>
 <script src="js/vendor/exceljs.min.js?v=bdfca3a227"></script>
-<script src="js/bulk.js?v=1a40f9df88"></script>
-<script src="js/walkfriends.js?v=f8f88137b6"></script>
-<script src="js/behavior.js?v=6ae03a0d52"></script>
-<script src="js/walkmulti.js?v=346853b2ae"></script>
-<script src="js/walkparty.js?v=3c09fa321d"></script>
-<script src="js/walkgps.js?v=85d677d0af"></script>
-<script src="js/notify.js?v=dab424c6db"></script>
-<script src="js/intake.js?v=eddc4159eb"></script>
+<script src="js/bulk.js?v=a8ba30a7b2"></script>
+<script src="js/walkfriends.js?v=eb96348d41"></script>
+<script src="js/behavior.js?v=dddc344bc3"></script>
+<script src="js/walkmulti.js?v=0d669ec924"></script>
+<script src="js/walkparty.js?v=1c0620c587"></script>
+<script src="js/walkgps.js?v=49c90a9638"></script>
+<script src="js/notify.js?v=9a8fbe74ca"></script>
+<script src="js/intake.js?v=c0a0af2d0c"></script>
 
 <style>/* DATASMITH Global Navigation 보정 — 공통 상단 바(44px) 아래로 스티키 요소 정렬 */
   .rail{top:var(--livera-cbar-h,44px);height:calc(100vh - var(--livera-cbar-h,44px))}
@@ -91,7 +91,7 @@
    로그아웃 완료 이벤트가 오면 현재 보화면을 초기 상태로 다시 그립니다. */
 window.LIVERA_NAV_LOGOUT = function () { try { return window.Auth.signOut(); } catch (e) {} };
 document.addEventListener('livera:logout', function () { location.reload(); });
-/* v2.28.0: DATASMITH Asset과 동일한 모바일 메뉴 — 공통 상단바 햄버거(livera:drawer-toggle)로
+/* v2.28.0: Asset과 동일한 모바일 메뉴 — 공통 상단바 햄버거(livera:drawer-toggle)로
    왼쪽 슬라이드 드로어(.rail)를 엽니다. 메뉴 선택·바깥 영역 클릭·ESC 시 닫힙니다. */
 function petDrawer(open) {
   var next = open === undefined ? !document.body.classList.contains('pet-drawer-open') : open;

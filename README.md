@@ -1,4 +1,4 @@
-# DATASMITH — DATASMITH Asset · DATASMITH Pet · DATASMITH CV 통합 패키지
+# DATASMITH — Asset · Pet · CV 통합 패키지
 
 > **DATASMITH** — Craft Your Life with Data.
 >
@@ -15,10 +15,10 @@ DB는 스키마 3개로 분리해 충돌 없이 한 프로젝트에 함께 살�
 
 ```
 ├─ index.html            포털 — 서비스 3개 선택 → 각 서비스 로그인 화면으로 이동
-├─ datasmith-asset/             DATASMITH Asset 빌드 산출물 (basePath=/datasmith-asset 로 새로 빌드됨)
-├─ datasmith-asset-src/         DATASMITH Asset 소스 (스키마·경로 패치 포함, 재빌드용)
-├─ moapet/               DATASMITH Pet (정적 사이트, 통합 프로젝트로 연결 완료)
-├─ resume/               DATASMITH CV (정적 사이트, 통합 프로젝트 + 스키마 연결 완료)
+├─ datasmith-asset/             Asset 빌드 산출물 (basePath=/datasmith-asset 로 새로 빌드됨)
+├─ datasmith-asset-src/         Asset 소스 (스키마·경로 패치 포함, 재빌드용)
+├─ moapet/               Pet (정적 사이트, 통합 프로젝트로 연결 완료)
+├─ resume/               CV (정적 사이트, 통합 프로젝트 + 스키마 연결 완료)
 ├─ netlify/functions/    resume 메일 발송 함수 (send-mail)
 ├─ _redirects / _headers / netlify.toml   통합 사이트 설정
 └─ sql/                  통합 DB 설치 스크립트 (아래 표 참고)
@@ -29,10 +29,10 @@ DB는 스키마 3개로 분리해 충돌 없이 한 프로젝트에 함께 살�
 | 파일 | 내용 | 스키마 |
 |---|---|---|
 | `sql/000-master-all-in-one.sql` | **이것 하나만 실행하면 끝** (3개 통합본 + 스키마 노출 설정) | 전체 |
-| `sql/datasmith-asset-schema.sql` | DATASMITH Asset 전체 — 산재 SQL(v1.1·v1.5·v1.8·v2.1.x·v2.2.x·SQL_12·SQL_13)을 하나로 통합 — transfer·커뮤니티·알림까지 전부 포함 | `livfolio` |
+| `sql/datasmith-asset-schema.sql` | Asset 전체 — 산재 SQL(v1.1·v1.5·v1.8·v2.1.x·v2.2.x·SQL_12·SQL_13)을 하나로 통합 — transfer·커뮤니티·알림까지 전부 포함 | `livfolio` |
 | `sql/datasmith-cv-schema.sql` | 리쥬메 아카이브 전체 + 공용 계정 태그 `public.svc_users` | `resume_archive` |
-| `sql/datasmith-pet-schema.sql` | DATASMITH Pet 전체 (기존 moapet 스키마 그대로) | `moapet` |
-| `sql/900-migrate-existing-public-data.sql` | (선택) 통합 프로젝트 `public` 에 예전 DATASMITH Asset 데이터가 있을 때 이동 | — |
+| `sql/datasmith-pet-schema.sql` | Pet 전체 (기존 moapet 스키마 그대로) | `moapet` |
+| `sql/900-migrate-existing-public-data.sql` | (선택) 통합 프로젝트 `public` 에 예전 Asset 데이터가 있을 때 이동 | — |
 | `sql/999-membership.sql` | 멤버십 · 서비스 권한(`has_service_access`) · 관리자 기능 | public |
 | `sql/920-service-access-rls.sql` | 서비스별 RLS 이중 보호 — 권한 없으면 데이터 접근도 차단 | 전체 |
 | `sql/930-os.sql` | DATASMITH OS — 개인화 설정 · 통합 알림 기반 | public |
@@ -48,7 +48,7 @@ DB는 스키마 3개로 분리해 충돌 없이 한 프로젝트에 함께 살�
 
 **서비스 간 안전장치(자동 적용됨)**
 - 가입 트리거를 서비스별로 분리: `on_auth_user_created_livfolio` / `_ra` / `_moapet` / `_svc` — 서로의 트리거를 지우거나 덮어쓰지 않습니다.
-- 각 가입 트리거는 `app` 메타데이터가 자기 서비스일 때만 동작합니다(DATASMITH Pet 가입에 DATASMITH Asset 프로필이 생기는 일 없음).
+- 각 가입 트리거는 `app` 메타데이터가 자기 서비스일 때만 동작합니다(Pet 가입에 Asset 프로필이 생기는 일 없음).
 - `public.svc_users`(계정별 서비스 소속 태그)는 세 서비스 공용이므로 `public` 에 그대로 둡니다 (resume·moapet·livfolio 태그).
 - **가입·탈퇴·계정 설정은 전부 통합**: 계정이 하나이므로 어느 서비스에서 가입해도 같은 계정이고(첫 로그인 시 각 서비스가 자기 프로필을 자동 생성), 어느 서비스에서 탈퇴하든 `purge_account_services()` 가 세 서비스의 데이터를 모두 지우고 auth 계정까지 삭제합니다. 이메일·비밀번호 변경은 `auth.users` 레벨이라 한 곳에서 바꾸면 모든 서비스에 즉시 공통 적용됩니다.
 
@@ -65,8 +65,8 @@ DB는 스키마 3개로 분리해 충돌 없이 한 프로젝트에 함께 살�
 
 | 서비스 | 로그인 화면 | 방식 |
 |---|---|---|
-| DATASMITH Asset | `/datasmith-asset/login/` | 이메일 + 비밀번호 (1회용 링크 인증) |
-| DATASMITH Pet | `/moapet/` | 이메일 인증 + 계정 코드 |
+| Asset | `/datasmith-asset/login/` | 이메일 + 비밀번호 (1회용 링크 인증) |
+| Pet | `/moapet/` | 이메일 인증 + 계정 코드 |
 | 리쥬메 아카이브 | `/resume/#/admin` | 관리자 로그인 (열람자는 코드로 입장) |
 
 ## 4. Supabase Auth 설정 (대시보드에서 1회)
@@ -82,12 +82,12 @@ Authentication → URL Configuration:
 
 ## 5. 기존 데이터 이전
 
-- **DATASMITH Pet / 리쥬메 아카이브**: 기존 프로젝트(`vrbgjle…`, `abroxxir…`)의 테이블 데이터를 Table Editor CSV 내보내기 → 통합 프로젝트 해당 스키마 테이블로 가져오기 하면 됩니다.
-- **DATASMITH Asset**: 통합 프로젝트 `public` 에 예전 테이블이 이미 있다면 `900-migrate-existing-public-data.sql` 실행 (자동 복사, 안전 가드 포함).
+- **Pet / 리쥬메 아카이브**: 기존 프로젝트(`vrbgjle…`, `abroxxir…`)의 테이블 데이터를 Table Editor CSV 내보내기 → 통합 프로젝트 해당 스키마 테이블로 가져오기 하면 됩니다.
+- **Asset**: 통합 프로젝트 `public` 에 예전 테이블이 이미 있다면 `900-migrate-existing-public-data.sql` 실행 (자동 복사, 안전 가드 포함).
 - **계정(auth.users)**: Supabase 는 프로젝트 간 계정 자동 이전을 지원하지 않습니다. 기존 이메일로 재가입하거나, 대량 이관이 필요하면 Supabase 문서의 "Migrate within Self-Hosting / auth users export" 절차를 따르세요.
 - 기존 3개 프로젝트는 데이터 확인이 끝날 때까지 **Pause/보존** 후, 이상 없으면 삭제하면 됩니다 — 여기서 유지비가 절약됩니다.
 
-## 6. DATASMITH Asset 재빌드 방법 (소스 수정 시)
+## 6. Asset 재빌드 방법 (소스 수정 시)
 
 ```bash
 cd livfolio-src

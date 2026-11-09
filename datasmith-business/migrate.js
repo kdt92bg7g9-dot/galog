@@ -1,4 +1,4 @@
-/* DATASMITH Business 기존 자료 옮기기 — AI 명령어 만들기 + 결과 JSON 검사(저장은 app.js 가 함).
+/* Business 기존 자료 옮기기 — AI 명령어 만들기 + 결과 JSON 검사(저장은 app.js 가 함).
    · 이 파일은 화면에 보이는 글과 검사 규칙만 담고, 어떤 자료도 외부로 보내지 않습니다. 사용자가 직접 AI 서비스에 자료를 넣고 결과를 붙여 넣습니다. */
 (function () {
   'use strict';
@@ -12,7 +12,7 @@
     function line(k) { return '- ' + KIND_KO[k] + '(' + k + '): ' + (by[k].length ? by[k].join(', ') : '(아직 없음 — 알맞은 이름을 새로 정해도 됩니다)'); }
     var nm = function (a) { return (a || []).filter(function (x) { return !x.archived; }).map(function (x) { return x.name; }).join(', ') || '(아직 없음)'; };
     return [
-      '아래 「내 자료」를 DATASMITH Business 옮기기용 JSON으로 바꿔 주세요.',
+      '아래 「내 자료」를 Business 옮기기용 JSON으로 바꿔 주세요.',
       '',
       '[출력 형식 — 반드시 이 JSON 하나만 출력하고, 설명·코드블록(```)은 붙이지 마세요. 내 자료에 없는 묶음(배열)은 빼도 됩니다]',
       '{"schema":"' + SCHEMA + '",',

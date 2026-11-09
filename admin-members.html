@@ -142,12 +142,12 @@ th{background:#1B1B1D;font-size:11px;letter-spacing:.06em;color:var(--mid);font-
       </div>
       <label>허용할 서비스 — 등급과 별개로 직접 선택할 수 있습니다</label>
       <div class="svc">
-        <label class="cb"><input type="checkbox" value="livfolio" class="ed-svc"> DATASMITH Asset</label>
-        <label class="cb"><input type="checkbox" value="moapet" class="ed-svc"> DATASMITH Pet</label>
-        <label class="cb"><input type="checkbox" value="resume" class="ed-svc"> DATASMITH CV</label>
-        <label class="cb"><input type="checkbox" value="workout" class="ed-svc"> DATASMITH Workout</label>
-        <label class="cb"><input type="checkbox" value="cnc" class="ed-svc"> DATASMITH C&amp;C</label>
-        <label class="cb"><input type="checkbox" value="business" class="ed-svc"> DATASMITH Business</label>
+        <label class="cb"><input type="checkbox" value="livfolio" class="ed-svc"> Asset</label>
+        <label class="cb"><input type="checkbox" value="moapet" class="ed-svc"> Pet</label>
+        <label class="cb"><input type="checkbox" value="resume" class="ed-svc"> CV</label>
+        <label class="cb"><input type="checkbox" value="workout" class="ed-svc"> Workout</label>
+        <label class="cb"><input type="checkbox" value="cnc" class="ed-svc"> C/C</label>
+        <label class="cb"><input type="checkbox" value="business" class="ed-svc"> Business</label>
       </div>
       <p class="hint">Plus는 1개, Premium은 2개가 일반적이며, 필요하면 등급과 별개로 직접 조정할 수 있습니다. Elite는 서비스 수−1개, Master는 멤버십 대상 서비스 전체(Business는 별도로 체크해야 함께 유지됨). 서비스가 늘면 Master는 자동으로 전체를 포함하도록 서버가 처리합니다, Business 등급은 Business 전용, Free는 선택할 수 없습니다.</p>
       <div><label>변경 사유 (필수)</label><input type="text" id="ed-reason" placeholder="예: 고객 문의 대응, 이벤트 보상"></div>
@@ -180,7 +180,7 @@ var myRole='user', ROLES={}, ROLE_KO={user:'일반 사용자',admin:'관리자',
 var sb = supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co','sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-');
 var $ = function(id){return document.getElementById(id)};
 var TIER = { free:'Free', plus:'Plus', premium:'Premium', elite:'Elite', master:'Master', business:'Business', super:'Super' };
-var SVC  = { livfolio:'DATASMITH Asset', moapet:'DATASMITH Pet', resume:'DATASMITH CV', workout:'DATASMITH Workout', cnc:'DATASMITH C&C', business:'DATASMITH Business' };
+var SVC  = { livfolio:'Asset', moapet:'Pet', resume:'CV', workout:'Workout', cnc:'C/C', business:'Business' };
 var SRC  = { admin_grant:'관리자 직접', membership:'Redeem Code', free7:'무료 체험', grandfathered:'그랜드파더', redeem_code:'Redeem Code' };
 var ACT  = { grant:'부여', change:'변경', extend:'연장', revoke:'회수' };
 var ST   = { active:'Active', grandfathered:'그랜드파더', revoked:'회수됨', canceled:'Canceled', past_due:'Past Due' };
@@ -320,7 +320,7 @@ $('ed-save').onclick = async function(){
   if(reason.length < 2){ msg.className='msg bad'; msg.textContent='변경 사유를 입력해 주세요.'; return; }
   var svc = [].slice.call(document.querySelectorAll('.ed-svc')).filter(function(c){ return c.checked; }).map(function(c){ return c.value; });
   var wantB = svc.indexOf('business') >= 0;
-  var hasCnc = false; try{ var ti = await sb.rpc('tier_info'); hasCnc = !!(ti && ti.data && (ti.data.services||[]).some(function(x){ return x.key === 'cnc'; })); }catch(e){}   /* C&C(SQL 1036)가 적용된 뒤에만 Master·Super 에 포함 */
+  var hasCnc = false; try{ var ti = await sb.rpc('tier_info'); hasCnc = !!(ti && ti.data && (ti.data.services||[]).some(function(x){ return x.key === 'cnc'; })); }catch(e){}   /* C/C(SQL 1036)가 적용된 뒤에만 Master·Super 에 포함 */
   var BASE = ['livfolio','moapet','resume','workout'].concat(hasCnc ? ['cnc'] : []);
   if(tier === 'super') svc = BASE.concat(['business']);
   if(tier === 'master') svc = BASE.concat(wantB ? ['business'] : []);

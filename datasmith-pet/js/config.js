@@ -1,4 +1,4 @@
-/* DATASMITH Pet · 런타임 설정
+/* Pet · 런타임 설정
    Supabase 프로젝트에 연결되어 있습니다. 스키마는 moapet 전용입니다. */
 window.DATASMITH_CONFIG = {
   version: '4.3.0-ui',
@@ -7,7 +7,7 @@ window.DATASMITH_CONFIG = {
 };
 
 /* [MP] Supabase REST 는 public 스키마만 기본 조회합니다.
-   DATASMITH Pet 테이블은 moapet 스키마에 있으므로 모든 REST 요청에 프로필 헤더를 붙입니다. */
+   Pet 테이블은 moapet 스키마에 있으므로 모든 REST 요청에 프로필 헤더를 붙입니다. */
 (function () {
   if (typeof window === 'undefined' || !window.fetch) return;
   var BASE = (window.DATASMITH_CONFIG.supabaseUrl || '') + '/rest/v1';

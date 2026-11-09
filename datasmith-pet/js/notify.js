@@ -1,5 +1,5 @@
 /* =============================================================
-   DATASMITH Pet → DATASMITH 통합 알림 연동 (v1.9.0)
+   Pet → DATASMITH 통합 알림 연동 (v1.9.0)
    · 실제 이벤트만: 예방접종 예정(D-30 이내) · 지연 — 데이터는 기기의 기록에서 계산
    · 서버에는 push_service_notification(본인 알림, 중복 키)으로만 기록 — 동일 이벤트 재알림 없음
    · 로그인 세션이 없으면 서버 전송을 하지 않습니다(화면 표시는 기존 기능이 담당).
@@ -53,7 +53,7 @@
             ? pet.name + '의 ' + (v.name || '예방접종') + ' 접종일이 ' + (-days) + '일 지났습니다'
             : pet.name + '의 ' + (v.name || '예방접종') + ' 접종일이 ' + days + '일 남았습니다';
           push({ type: days < 0 ? 'vax_overdue' : 'vax_soon', title: title,
-            body: '예정일 ' + fmt(next) + (v.hospital ? ' · ' + v.hospital : '') + ' — DATASMITH Pet 건강 탭에서 확인하세요.',
+            body: '예정일 ' + fmt(next) + (v.hospital ? ' · ' + v.hospital : '') + ' — Pet 건강 탭에서 확인하세요.',
             href: '/datasmith-pet/', dedupe: key, important: days < 0 });
       });
       return true;

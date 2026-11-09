@@ -1,4 +1,4 @@
-/* DATASMITH Business — 업종 템플릿 레지스트리
+/* Business — 업종 템플릿 레지스트리
    새 업종을 추가하려면 아래 객체에 항목 하나만 더하면 화면의 선택 목록·가입 후 항목 생성에 자동 반영됩니다.
    kind: revenue(매출) · cogs(원가: 팔린 만큼 드는 재료·외주비) · expense(운영비)
    behavior: fixed(고정비: 매출과 무관) · variable(변동비: 매출에 따라 늘어남) — 손익분기점 계산에 쓰입니다.

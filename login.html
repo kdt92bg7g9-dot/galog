@@ -160,7 +160,7 @@ html[data-ds-theme=light] .lg-lt,html[data-theme=light] .lg-lt{display:inline-bl
         <li style="--c:#7FD1B9"><span class="n">02</span><b>PET</b><span class="d">반려동물 라이프 · 케어</span></li>
         <li style="--c:#C3B4F2"><span class="n">03</span><b>CV</b><span class="d">경력 · 전문성 아카이브</span></li>
         <li style="--c:#F0A58F"><span class="n">04</span><b>WORKOUT</b><span class="d">운동 기록 · 분석 · 커뮤니티</span></li>
-        <li style="--c:#D79AAE"><span class="n">05</span><b>C&amp;C</b><span class="d">경조사 · 주고받은 마음 장부</span></li>
+        <li style="--c:#D79AAE"><span class="n">05</span><b>C/C</b><span class="d">경조사 · 주고받은 마음 장부</span></li>
         <li style="--c:#E8B04B"><span class="n">06</span><b>BUSINESS</b><span class="d">매출 · 손익 · 업종별 관리</span></li>
       </ul>
     </div>
@@ -334,7 +334,7 @@ $('su-next2').onclick=async function(){
   }
   window.__upSvcSel=svc;
   var names=svc.map(function(s){return (PL.LABEL&&PL.LABEL[s])||s}).join(', ');
-  $('su-summary').innerHTML='선택한 멤버십: <b>'+PL.PLANS[k].name+'</b>'+(names?' · '+names:(k==='master'?' · 전체 서비스(Business 제외)':(k==='business'?' · DATASMITH Business':'')))+(k!=='free'?'<br>Redeem Code: 확인되었습니다.':'<br>가입 후 <b>Business를 제외한 모든 서비스</b>를 7일 동안 이용할 수 있습니다.');
+  $('su-summary').innerHTML='선택한 멤버십: <b>'+PL.PLANS[k].name+'</b>'+(names?' · '+names:(k==='master'?' · 전체 서비스(Business 제외)':(k==='business'?' · Business':'')))+(k!=='free'?'<br>Redeem Code: 확인되었습니다.':'<br>가입 후 <b>Business를 제외한 모든 서비스</b>를 7일 동안 이용할 수 있습니다.');
   suShow(3);
 };
 function pendSave(sso){
@@ -518,9 +518,9 @@ buildSso();
   if(errHtml){msg.innerHTML=errHtml;msg.className='msg bad'}
 })();
 </script>
-<script src="/membership-ui.js?v=a35731d88e" defer></script>
+<script src="/membership-ui.js?v=a6dcaacd01" defer></script>
 <script src="/datasmith-version.js?v=a8cd74eb65" defer></script>
-<script src="/datasmith-saveguard.js?v=0e1e060961"></script><script src="/global-nav.js?v=2.74.8" defer></script>
+<script src="/datasmith-saveguard.js?v=1dab9ae66e"></script><script src="/global-nav.js?v=2.74.8" defer></script>
 <script src="/service-catalog.js?v=48642f6faa" defer></script>
 <script src="/install-prompt.js?v=804e932ad9" defer></script>
 <script>

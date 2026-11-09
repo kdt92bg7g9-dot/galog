@@ -263,7 +263,7 @@ $('btn-del').onclick=async function(){
 
 <div class="card rise d2">
   <h2>통합 백업 · 복원</h2>
-  <p class="sub">연결된 모든 서비스의 데이터를 백업 파일 한 개로 내려받거나, 백업 파일로 한 번에 복원할 수 있습니다. 복원하면 현재 데이터가 백업 시점의 내용으로 교체됩니다. 백업 파일에는 서비스별 전체 데이터와 함께 일괄 등록·수정 처리 이력, 레거시 데이터 변환 메타데이터(출처·변환 방식·스키마 버전)도 포함되며 복원 시 함께 되돌아갑니다.<br><span style="color:#E45B5B">*단, DATASMITH CV의 데이터 복원은 <a href="mailto:admin@datasmith.co.kr" style="color:#E45B5B;font-weight:700;text-decoration:underline">관리팀</a>에 문의 바랍니다.</span></p>
+  <p class="sub">연결된 모든 서비스의 데이터를 백업 파일 한 개로 내려받거나, 백업 파일로 한 번에 복원할 수 있습니다. 복원하면 현재 데이터가 백업 시점의 내용으로 교체됩니다. 백업 파일에는 서비스별 전체 데이터와 함께 일괄 등록·수정 처리 이력, 레거시 데이터 변환 메타데이터(출처·변환 방식·스키마 버전)도 포함되며 복원 시 함께 되돌아갑니다.<br><span style="color:#E45B5B">*단, CV의 데이터 복원은 <a href="mailto:admin@datasmith.co.kr" style="color:#E45B5B;font-weight:700;text-decoration:underline">관리팀</a>에 문의 바랍니다.</span></p>
   <div class="bk-row"><button id="btn-allexp" class="bk-btn">통합 백업 JSON 다운로드</button><label for="file-allimp" id="lbl-allimp" class="bk-btn">통합 백업 JSON 업로드 (복원)</label><input type="file" id="file-allimp" accept="application/json,.json" style="display:none"></div>
   <p id="allio-msg" style="font-size:12px;line-height:1.8;margin-top:10px;color:#8FE3B0;white-space:pre-wrap"></p>
 </div>
@@ -276,7 +276,7 @@ $('btn-del').onclick=async function(){
     try{
       var r=await sb.rpc('export_all_my_data');
       if(r.error){m('백업 파일을 만들지 못했습니다 — '+r.error.message,false);return}
-      try{var rb=await sb.rpc('biz_export');if(!rb.error&&rb.data){r.data.business=rb.data}else{r.data.meta=r.data.meta||{};(r.data.meta.warnings=r.data.meta.warnings||[]).push({table:'DATASMITH Business',note:'백업에서 제외(저장소 미준비)'})}}catch(eB){}
+      try{var rb=await sb.rpc('biz_export');if(!rb.error&&rb.data){r.data.business=rb.data}else{r.data.meta=r.data.meta||{};(r.data.meta.warnings=r.data.meta.warnings||[]).push({table:'Business',note:'백업에서 제외(저장소 미준비)'})}}catch(eB){}
       try{var rw=await sb.rpc('wk_export');if(!rw.error&&rw.data){r.data.workout=rw.data;var ex={};for(var tn of ['wk_flows','wk_laps','wk_session_metrics','wk_profile','wk_body_logs','wk_meals']){try{var rq=await sb.from(tn).select('*');if(!rq.error)ex[tn]=rq.data}catch(eT){}}if(Object.keys(ex).length)r.data.workout_ext=ex}}catch(eW){}
       try{var rc=await sb.rpc('cnc_export');if(!rc.error&&rc.data)r.data.cnc=rc.data}catch(eC){}
       /* 빠짐없이 보강(1040): 계정에 연결된 모든 테이블을 자동으로 찾아 담음 + 파일 목록. 아직 SQL 미실행이면 안내만 남기고 기존 백업은 그대로 */
@@ -298,22 +298,22 @@ $('btn-del').onclick=async function(){
     if(!obj||obj.app!=='livera-integrated'){m('DATASMITH 통합 백업 파일이 아닙니다.',false);this.value='';return}
     var cnt=function(x){return Array.isArray(x)?x.length:0};
     var ra=obj.resume_archive||{};
-    var summary='백업 파일 내용 — DATASMITH Asset 자산 '+cnt((obj.livfolio||{}).assets)+'개 · DATASMITH Pet 반려동물 '+cnt((obj.moapet||{}).pets)+'마리 · DATASMITH CV 섹션 '+cnt(ra.sections)+'개 · 항목 '+cnt(ra.items)+'개'+(obj.business?' · DATASMITH Business 사업장 '+cnt(obj.business.profiles)+'개 · 기록 '+cnt(obj.business.entries)+'건':'');
-    if(!cnt(ra.sections)&&!cnt(ra.items)){m(summary+'\n이 백업 파일에는 DATASMITH CV 데이터가 포함되어 있지 않습니다. 해당 데이터가 포함된 백업 파일로 다시 시도해 주세요.',false);this.value='';return}
+    var summary='백업 파일 내용 — Asset 자산 '+cnt((obj.livfolio||{}).assets)+'개 · Pet 반려동물 '+cnt((obj.moapet||{}).pets)+'마리 · CV 섹션 '+cnt(ra.sections)+'개 · 항목 '+cnt(ra.items)+'개'+(obj.business?' · Business 사업장 '+cnt(obj.business.profiles)+'개 · 기록 '+cnt(obj.business.entries)+'건':'');
+    if(!cnt(ra.sections)&&!cnt(ra.items)){m(summary+'\n이 백업 파일에는 CV 데이터가 포함되어 있지 않습니다. 해당 데이터가 포함된 백업 파일로 다시 시도해 주세요.',false);this.value='';return}
     m(summary,false);
     if(!confirm('현재 데이터가 백업 파일 시점의 내용으로 교체됩니다. 계속하시겠습니까?')){this.value='';return}
     m('복원하는 중입니다 — 서비스별로 차례대로 진행됩니다.',true);
     try{
       var r=await sb.rpc('import_all_my_data',{p_json:obj});
       try { if (obj && obj.os) { await sb.rpc('import_os_data', { p_os: obj.os }); } } catch (eOs) {}
-      var bizNote='';if(obj&&obj.business){try{var rbz=await sb.rpc('biz_import',{p_json:obj.business});if(rbz.error){bizNote=' (DATASMITH Business 데이터는 복원되지 않았습니다 — '+(/NO_ACCESS/.test(rbz.error.message)?'Business 이용 권한이 필요합니다':rbz.error.message)+'. 기존 Business 데이터는 그대로입니다.)';}}catch(eBz){bizNote=' (DATASMITH Business 데이터는 복원되지 않았습니다.)';}}
-      var wkNote='';if(obj&&obj.workout){try{var rwk=await sb.rpc('wk_import',{p_json:obj.workout});if(rwk.error){wkNote=' (DATASMITH Workout 데이터는 복원되지 않았습니다 — '+rwk.error.message+'. 기존 Workout 데이터는 그대로입니다.)';}else if(obj.workout_ext){var wx=obj.workout_ext,wu=(await sb.auth.getUser()).data.user.id;var wmap={wk_flows:['id',function(f){return{id:f.id,user_id:wu,name:f.name,sport:f.sport,steps:f.steps}}],wk_laps:['id',function(l){return{id:l.id,session_id:l.session_id,user_id:wu,lap_no:l.lap_no,label:l.label,duration_sec:l.duration_sec,vals:l.vals,note:l.note}}],wk_session_metrics:['session_id,mkey',function(m){return{session_id:m.session_id,user_id:wu,sport:m.sport,mkey:m.mkey,label:m.label,unit:m.unit,value:m.value,started_at:m.started_at}}],wk_profile:['user_id',function(q){return{user_id:wu,sex:q.sex,height_cm:q.height_cm,weight_kg:q.weight_kg,birth_year:q.birth_year,consent_at:q.consent_at}}],wk_body_logs:['user_id,measured_at',function(q){return{user_id:wu,measured_at:q.measured_at,data:q.data}}],wk_meals:['id',function(m){return{id:m.id,user_id:wu,eaten_on:m.eaten_on,meal_type:m.meal_type,name:m.name,kcal:m.kcal,carb_g:m.carb_g,protein_g:m.protein_g,fat_g:m.fat_g,sugar_g:m.sugar_g,sodium_mg:m.sodium_mg,source:m.source,estimated:m.estimated,memo:m.memo}}]};for(var wt in wmap){var wrows=wx[wt];if(wt==='wk_profile'&&wrows&&!Array.isArray(wrows))wrows=[wrows];if(!Array.isArray(wrows)||!wrows.length)continue;try{for(var wi=0;wi<wrows.length;wi+=400)await sb.from(wt).upsert(wrows.slice(wi,wi+400).map(wmap[wt][1]),{onConflict:wmap[wt][0]})}catch(eX){}}}}catch(eWk){wkNote=' (DATASMITH Workout 데이터는 복원되지 않았습니다.)';}}
-      var cncNote='';if(obj&&obj.cnc){try{var rcn=await sb.rpc('cnc_import',{p_json:obj.cnc});if(rcn.error){cncNote=' (DATASMITH C&C 데이터는 복원되지 않았습니다 — '+rcn.error.message+'. 기존 C&C 데이터는 그대로입니다.)';}}catch(eCn){cncNote=' (DATASMITH C&C 데이터는 복원되지 않았습니다.)';}}
+      var bizNote='';if(obj&&obj.business){try{var rbz=await sb.rpc('biz_import',{p_json:obj.business});if(rbz.error){bizNote=' (Business 데이터는 복원되지 않았습니다 — '+(/NO_ACCESS/.test(rbz.error.message)?'Business 이용 권한이 필요합니다':rbz.error.message)+'. 기존 Business 데이터는 그대로입니다.)';}}catch(eBz){bizNote=' (Business 데이터는 복원되지 않았습니다.)';}}
+      var wkNote='';if(obj&&obj.workout){try{var rwk=await sb.rpc('wk_import',{p_json:obj.workout});if(rwk.error){wkNote=' (Workout 데이터는 복원되지 않았습니다 — '+rwk.error.message+'. 기존 Workout 데이터는 그대로입니다.)';}else if(obj.workout_ext){var wx=obj.workout_ext,wu=(await sb.auth.getUser()).data.user.id;var wmap={wk_flows:['id',function(f){return{id:f.id,user_id:wu,name:f.name,sport:f.sport,steps:f.steps}}],wk_laps:['id',function(l){return{id:l.id,session_id:l.session_id,user_id:wu,lap_no:l.lap_no,label:l.label,duration_sec:l.duration_sec,vals:l.vals,note:l.note}}],wk_session_metrics:['session_id,mkey',function(m){return{session_id:m.session_id,user_id:wu,sport:m.sport,mkey:m.mkey,label:m.label,unit:m.unit,value:m.value,started_at:m.started_at}}],wk_profile:['user_id',function(q){return{user_id:wu,sex:q.sex,height_cm:q.height_cm,weight_kg:q.weight_kg,birth_year:q.birth_year,consent_at:q.consent_at}}],wk_body_logs:['user_id,measured_at',function(q){return{user_id:wu,measured_at:q.measured_at,data:q.data}}],wk_meals:['id',function(m){return{id:m.id,user_id:wu,eaten_on:m.eaten_on,meal_type:m.meal_type,name:m.name,kcal:m.kcal,carb_g:m.carb_g,protein_g:m.protein_g,fat_g:m.fat_g,sugar_g:m.sugar_g,sodium_mg:m.sodium_mg,source:m.source,estimated:m.estimated,memo:m.memo}}]};for(var wt in wmap){var wrows=wx[wt];if(wt==='wk_profile'&&wrows&&!Array.isArray(wrows))wrows=[wrows];if(!Array.isArray(wrows)||!wrows.length)continue;try{for(var wi=0;wi<wrows.length;wi+=400)await sb.from(wt).upsert(wrows.slice(wi,wi+400).map(wmap[wt][1]),{onConflict:wmap[wt][0]})}catch(eX){}}}}catch(eWk){wkNote=' (Workout 데이터는 복원되지 않았습니다.)';}}
+      var cncNote='';if(obj&&obj.cnc){try{var rcn=await sb.rpc('cnc_import',{p_json:obj.cnc});if(rcn.error){cncNote=' (C/C 데이터는 복원되지 않았습니다 — '+rcn.error.message+'. 기존 C/C 데이터는 그대로입니다.)';}}catch(eCn){cncNote=' (C/C 데이터는 복원되지 않았습니다.)';}}
       if(r.error){m('복원하지 못했습니다 — '+r.error.message,false);return}
       var LINK=' <a href="mailto:admin@datasmith.co.kr" style="color:#8FBFE3;font-weight:700;text-decoration:underline">관리팀</a>';
       var hadRes=cnt(ra.sections)>0||cnt(ra.items)>0||(ra.profile&&ra.profile.length>0);
       var msg,okFlag;
-      if(hadRes){msg='DATASMITH Asset와 DATASMITH Pet의 데이터 복원은 완료되었지만, DATASMITH CV의 데이터는 복원되지 않았습니다. 백업 파일은 보관해 주시고'+LINK+'에 문의해 주세요.';okFlag=false;}
+      if(hadRes){msg='Asset와 Pet의 데이터 복원은 완료되었지만, CV의 데이터는 복원되지 않았습니다. 백업 파일은 보관해 주시고'+LINK+'에 문의해 주세요.';okFlag=false;}
       else{msg='복원이 완료되었습니다.'+bizNote+wkNote+cncNote;okFlag=!(bizNote||wkNote||cncNote);}
       m(msg,okFlag);
     }catch(e){m('복원 실패 — '+e.message,false);}
@@ -324,7 +324,7 @@ $('btn-del').onclick=async function(){
 <div id="notif-prefs-root"></div>
 <footer style="margin-top:36px;font-size:11px;color:var(--mid);display:flex;gap:18px;align-items:center;flex-wrap:wrap" data-ds-links><a href="/brand.html" style="color:inherit">BI/CI 소개</a><a href="/policies/privacy.html" style="color:inherit">개인정보 처리방침</a><a href="/policies/terms.html" style="color:inherit">이용약관</a><a href="/policies/community.html" style="color:inherit">커뮤니티 정책</a><a href="/version.html" style="color:inherit">버전 관리</a><span style="letter-spacing:.1em">© DATASMITH</span></footer>
 <div class="ds-biz" style="margin-top:10px;font-size:11px;line-height:1.8;color:var(--mid);word-break:keep-all">이메일 : <a href="mailto:admin@datasmith.co.kr" style="color:inherit!important;text-decoration:underline;font:inherit!important;display:inline!important;padding:0!important;margin:0!important;min-height:0!important;width:auto!important;border:0!important;letter-spacing:inherit!important">admin@datasmith.co.kr</a><br>대표자 : 현기범<b style="display:block;margin-top:.8em;font-weight:700;color:var(--white,var(--ink,#F4F3EF))">본 서비스는 현재 시점에서 영업(사업) 활동을 영위하고 있지 않습니다. 추후 영업 활동을 시작하거나 법인으로 전환하는 경우, 서비스 홈 화면에 사전 공지한 후 사업자 정보 등 추가 정보를 기재할 예정입니다. 공지는 상시 게시될 수 있으며, 공지 후 내용이 변경될 수 있습니다.</b></div>
-<script src="/membership-ui.js?v=a35731d88e"></script>
+<script src="/membership-ui.js?v=a6dcaacd01"></script>
 <script>
 (function(){
   
@@ -333,7 +333,7 @@ $('btn-del').onclick=async function(){
   var sb2=(function(){try{return window.__liveraSb||(window.__liveraSb=window.supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co','sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-'))}catch(e){return null}})();
   function mmsg(t,ok){var e=$('ms-msg');if(e){e.textContent=t;e.className='msg '+(ok?'ok':'bad');e.style.display='block'}}
   var TIER_LABEL={free:'Free',plus:'Plus',premium:'Premium',elite:'Elite',master:'Master',business:'Business',super:'Super'};
-  var SVC_LABEL={livfolio:'DATASMITH Asset',moapet:'DATASMITH Pet',resume:'DATASMITH CV',workout:'DATASMITH Workout',cnc:'DATASMITH C&C',business:'DATASMITH Business'};
+  var SVC_LABEL={livfolio:'Asset',moapet:'Pet',resume:'CV',workout:'Workout',cnc:'C/C',business:'Business'};
   async function loadMembership(){
     try{
       var r=await sb2.rpc('my_membership');
@@ -442,7 +442,7 @@ $('btn-del').onclick=async function(){
 <script src="/global-nav.js?v=2.74.8" defer></script>
 <script src="/install-prompt.js?v=804e932ad9" defer></script>
 <script src="/datasmith-version.js?v=a8cd74eb65" defer></script>
-<script src="/os-notify-prefs.js?v=18cb53356f" defer></script>
+<script src="/os-notify-prefs.js?v=e77c657e60" defer></script>
 <script>
 /* 연동된 로그인: 소셜 계정을 기존 계정에 연결/해제 (Supabase Manual Linking 설정 필요) */
 (function(){
@@ -521,6 +521,6 @@ $('btn-del').onclick=async function(){
   if(location.hash==='#share')setTimeout(function(){var e=$s('share');if(e)e.scrollIntoView({behavior:'smooth'})},600);
 })();
 </script>
-<script src="/datasmith-saveguard.js?v=0e1e060961"></script><script src="/datasmith-theme.js?v=c76dde48e6"></script><script>window.addEventListener("load",function(){setTimeout(function(){try{var b=document.getElementById("svc-tours");if(!b||!window.DS_SVCTOUR)return;b.innerHTML=DS_SVCTOUR.list().map(function(x){return '<button type="button" class="secondary" data-k="'+x.key+'">'+x.name.replace("DATASMITH ","")+"</button>"}).join("");b.onclick=function(e){var t=e.target.closest("button[data-k]");if(t)DS_SVCTOUR.start(t.getAttribute("data-k"))}}catch(e){}},700)})</script>
+<script src="/datasmith-saveguard.js?v=1dab9ae66e"></script><script src="/datasmith-theme.js?v=c76dde48e6"></script><script>window.addEventListener("load",function(){setTimeout(function(){try{var b=document.getElementById("svc-tours");if(!b||!window.DS_SVCTOUR)return;b.innerHTML=DS_SVCTOUR.list().map(function(x){return '<button type="button" class="secondary" data-k="'+x.key+'">'+x.name.replace("DATASMITH ","")+"</button>"}).join("");b.onclick=function(e){var t=e.target.closest("button[data-k]");if(t)DS_SVCTOUR.start(t.getAttribute("data-k"))}}catch(e){}},700)})</script>
 </body>
 </html>

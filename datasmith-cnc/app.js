@@ -1,4 +1,4 @@
-/* DATASMITH C&C — 경조사 장부 (보낸 마음 · 받은 마음)
+/* C/C — 경조사 장부 (보낸 마음 · 받은 마음)
    · 모든 기록은 본인 계정에만 저장되며(RLS) 다른 이용자에게 공개되지 않습니다.
    · AI·외부 API 를 자동으로 호출하지 않습니다. "AI로 변환"은 이용자가 직접 복사·붙여넣는 방식입니다. */
 (function () {
@@ -82,7 +82,7 @@
   /* ---------- 틀 ---------- */
   var TABS = [['book', '장부'], ['people', '사람'], ['dash', '분석'], ['ab', '주소록'], ['prep', '기록하기'], ['imp', '가져오기'], ['set', '설정']];
   function head() {
-    return '<div class="head"><div class="grow"><div class="tag">DATASMITH C&amp;C</div><h1>경조사 장부</h1><p class="sub">기쁨과 슬픔 사이, 주고받은 마음의 기록</p></div></div>'
+    return '<div class="head"><div class="grow"><div class="tag">C/C</div><h1>경조사 장부</h1><p class="sub">기쁨과 슬픔 사이, 주고받은 마음의 기록</p></div></div>'
       + '<div class="tabs" role="tablist">' + TABS.map(function (t) { return '<button role="tab" aria-selected="' + (S.tab === t[0]) + '" data-act="tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
   }
   function foot() { return '<p class="note">경조사 기록은 본인 계정에만 저장되며 다른 이용자에게 공개되지 않습니다. 지인의 이름·연락처·계좌번호 등 <b>다른 사람의 정보</b>는 경조사 용도로만 보관하세요(주민등록번호는 저장되지 않습니다). 「경조사비 참고」의 일반 범위는 많이 쓰이는 관행을 정리한 참고값이며 공식 기준이나 통계가 아닙니다. 문의: ' + MAIL + '</p>'; }
@@ -469,7 +469,7 @@
   function restore(f) {
     if (!f) return; var r = new FileReader(); r.onload = function () {
       var o; try { o = JSON.parse(r.result); } catch (e) { return toast('백업 파일을 읽지 못했어요', true); }
-      if (!o || o.app !== 'datasmith-cnc' || !Array.isArray(o.entries)) return toast('C&C 백업 파일이 아니에요', true);
+      if (!o || o.app !== 'datasmith-cnc' || !Array.isArray(o.entries)) return toast('C/C 백업 파일이 아니에요', true);
       confirmDlg('백업 복원', '백업의 <b>' + o.entries.length + '건</b>을 불러옵니다. 같은 기록은 백업 내용으로 덮어쓰고, 현재 기록은 지우지 않아요.', '복원').then(function (ok) {
         if (!ok) return; S.sb.rpc('cnc_import', { p_json: o }).then(function (x) { if (x.error) throw x.error; return loadAll(); }).then(function () { render(); toast('복원했어요'); }).catch(function (e) { toast('복원하지 못했어요 — ' + errMsg(e), true); });
       });

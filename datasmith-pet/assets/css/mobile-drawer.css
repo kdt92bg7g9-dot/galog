@@ -1,4 +1,4 @@
-/* DATASMITH Pet 메뉴 (v2.34.0) — Drawer 규칙은 모든 화면 폭 공통이므로 /datasmith-shell.css 로 이관했습니다.
+/* Pet 메뉴 (v2.34.0) — Drawer 규칙은 모든 화면 폭 공통이므로 /datasmith-shell.css 로 이관했습니다.
    · 여기에는 Pet 고유 보정만 남깁니다. */
 .mobile-bar{display:none!important}
 .rail{background:#FFFFFF;box-shadow:none}

@@ -1,6 +1,6 @@
 /* v2.34.1: 초대코드는 항상 DS- 접두사 — 예전 MOA- 값(캐시·입력)은 DS- 로 변환 */
 function dsCode(c) { return String(c || '').replace(/^\s*MOA-/i, 'DS-'); }
-/* DATASMITH Pet · 상태·라우팅·뷰·이벤트 */
+/* Pet · 상태·라우팅·뷰·이벤트 */
 /* ---------------- state ---------------- */
 const KEY = 'moapet.v1';
 const MOAPET_DEVICE = (function () {
@@ -215,7 +215,7 @@ function buildBackup() {
   const out = Object.assign({}, S);
   try { if (window.WalkGps) { out.walkRoutes = window.WalkGps.exportRoutes(); } } catch (e) {}
   try { out.deviceSettings = { walkGpsPref: window.WalkGps ? window.WalkGps.getPref() : null, pop: localStorage.getItem(POP_KEY) }; } catch (e) {}
-  out.exportMeta = { app: 'DATASMITH Pet', version: window.DATASMITH_VERSION || '', at: new Date().toISOString() };
+  out.exportMeta = { app: 'Pet', version: window.DATASMITH_VERSION || '', at: new Date().toISOString() };
   const wp = (window.WalkParty && window.WalkParty.exportData) ? Promise.race([window.WalkParty.exportData(), new Promise(r => setTimeout(() => r(null), 6000))]).catch(() => null) : Promise.resolve(null);
   return wp.then(d => { if (d) out.walkPartyCopy = d; return out; });
 }
@@ -235,7 +235,7 @@ function importBackupJSON(file) {
         const obj = JSON.parse(String(rd.result || ''));
         const keys = Object.keys(obj || {});
         if (!obj || typeof obj !== 'object' || Array.isArray(obj) || keys.length < 2) {
-          toast('올바른 DATASMITH Pet 백업 파일이 아닙니다.'); return;
+          toast('올바른 Pet 백업 파일이 아닙니다.'); return;
         }
         if (!confirm('불러온 내용으로 현재 기록을 덮어씁니다. 계속할까요?')) return;
         const keep = { accountId: S.accountId, user: S.user };

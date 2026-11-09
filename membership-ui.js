@@ -2,7 +2,7 @@
    현재는 결제 없음: 유료 멤버십(Plus/Premium/Elite)은 Redeem Code로만 활성화됩니다. */
 (function () {
   var ALL = ['livfolio', 'moapet', 'resume', 'workout'];   /* 서버(tier_info)에서 받은 목록으로 자동 갱신됩니다 */
-  var LABEL = { livfolio: 'DATASMITH Asset', moapet: 'DATASMITH Pet', resume: 'DATASMITH CV', workout: 'DATASMITH Workout', cnc: 'DATASMITH C&C', business: 'DATASMITH Business' };
+  var LABEL = { livfolio: 'Asset', moapet: 'Pet', resume: 'CV', workout: 'Workout', cnc: 'C/C', business: 'Business' };
   var CAT = {
     livfolio: '\uac1c\uc778 \uc790\uc0b0 \u00b7 \uac00\uce58 \uad00\ub9ac',
     moapet: '\ubc18\ub824\ub3d9\ubb3c \ub77c\uc774\ud504 \u00b7 \ucf00\uc5b4 \uae30\ub85d',
@@ -17,7 +17,7 @@
     premium: { name: 'Premium', svc: 2, desc: '\uc11c\ube44\uc2a4 2\uac1c \uc120\ud0dd', price: 'Redeem Code \ud65c\uc131\ud654' },
     elite:   { name: 'Elite',   svc: 3, desc: '서비스 3개 선택 (Business 제외)', price: 'Redeem Code \ud65c\uc131\ud654' },
     master:  { name: 'Master',  svc: 4, desc: '전체 서비스 이용 (Business 제외)', price: 'Redeem Code로만 활성화' },
-    business: { name: 'Business', svc: 0, desc: 'DATASMITH Business \uc804\uc6a9 \u00b7 \ubcc4\ub3c4 \ub4f1\uae09', price: 'Redeem Code \ud65c\uc131\ud654' },
+    business: { name: 'Business', svc: 0, desc: 'Business \uc804\uc6a9 \u00b7 \ubcc4\ub3c4 \ub4f1\uae09', price: 'Redeem Code \ud65c\uc131\ud654' },
   };
   var ERR = {
     CODE_INVALID: '\uc720\ud6a8\ud558\uc9c0 \uc54a\uc740 \ucf54\ub4dc\uc785\ub2c8\ub2e4. \uc785\ub825\ud55c \ucf54\ub4dc\ub97c \ub2e4\uc2dc \ud655\uc778\ud574 \uc8fc\uc138\uc694.',
@@ -101,7 +101,7 @@
   function renderRedeemPanel(el, tier, opts) {
     opts = opts || {};
     var p = PLANS[tier] || PLANS.plus;
-    var scope = tier === 'business' ? 'DATASMITH Business (\uc0ac\uc5c5\uc790\uc6a9 \uc804\uc6a9 \uc11c\ube44\uc2a4)'
+    var scope = tier === 'business' ? 'Business (\uc0ac\uc5c5\uc790\uc6a9 \uc804\uc6a9 \uc11c\ube44\uc2a4)'
       : tier === 'master' ? '전체 ' + ALL.length + '개 서비스 (Business 제외) — 서비스를 고를 필요가 없습니다'
       : '서비스 ' + p.svc + '개 선택 (전체 ' + ALL.length + '개 중)';
     el.innerHTML =

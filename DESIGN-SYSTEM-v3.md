@@ -1,6 +1,6 @@
 # DATASMITH Design System v3.0.0 — 개편 노트
 
-> DATASMITH Asset · Pet · CV 는 하나의 디자인 시스템을 공유하고,
+> Asset · Pet · CV 는 하나의 디자인 시스템을 공유하고,
 > 서비스별 Accent Color 와 콘텐츠 경험만 다릅니다.
 > PC와 모바일은 각각의 환경에 최적화된 독립적인 UX를 제공합니다.
 

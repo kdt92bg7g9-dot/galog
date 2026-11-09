@@ -1,5 +1,5 @@
 /* =========================================================
-   DATASMITH Pet · 계정 v3
+   Pet · 계정 v3
    실제 이메일 인증 기반 회원가입 (Supabase Auth)
    - 가입 → 인증 메일 → 로그인
    - 비밀번호 재설정 메일 / 재설정 화면
@@ -134,7 +134,7 @@
         const p = new URLSearchParams(location.hash.slice(1));
         const type = p.get('type') || '';
         // [MP] 회원가입 확인(type=signup)·재설정(type=recovery)·마법 링크 모두 처리 —
-        // DATASMITH CV/DATASMITH Asset(supabase-js)처럼 이메일 링크 클릭 즉시 로그인됩니다.
+        // CV/Asset(supabase-js)처럼 이메일 링크 클릭 즉시 로그인됩니다.
         if (type === 'recovery' || type === 'signup' || type === 'magiclink' || type === 'invite') {
           this.setSession({
             access_token: p.get('access_token'), refresh_token: p.get('refresh_token'),
@@ -236,7 +236,7 @@
         email, password: pw,
         // [MP] 이 프로젝트를 공유하는 [RA] 가입자와 구분되는 태그
         data: { display_name: (f.name || '').trim() || email.split('@')[0], app: 'moapet' },
-        // [MP] 인증 메일의 링크가 리줌 아카이브가 아니라 DATASMITH Pet으로 돌아오게 함
+        // [MP] 인증 메일의 링크가 리줌 아카이브가 아니라 Pet으로 돌아오게 함
         email_redirect_to: (location.origin + location.pathname).replace(/index\.html$/, '')
       });
       this.pendingEmail = email;
@@ -333,7 +333,7 @@
   <section class="auth-panel" style="max-width:720px">
     <div class="auth-brand" style="margin-bottom:24px"><div class="ko">DATASMITH<span>PET</span></div><div class="en">DATASMITH PET</div></div>
     <h1 style="font-size:26px;line-height:1.35;margin:0 0 10px">서버 연결이 필요합니다</h1>
-    <p class="auth-lead" style="color:var(--ink-3);max-width:none">DATASMITH Pet은 실제 계정·기기 간 동기화를 위해 Supabase를 사용합니다. 아래 4단계를 마치면 이메일 인증 기반 회원가입이 바로 동작합니다.</p>
+    <p class="auth-lead" style="color:var(--ink-3);max-width:none">Pet은 실제 계정·기기 간 동기화를 위해 Supabase를 사용합니다. 아래 4단계를 마치면 이메일 인증 기반 회원가입이 바로 동작합니다.</p>
     <ol class="setup-steps">
       <li><b>1</b><div>supabase.com 에서 새 프로젝트를 만듭니다 (무료).</div></li>
       <li><b>2</b><div>SQL Editor 에 <code>sql/supabase_all_in_one.sql</code> 전체를 붙여넣고 Run.</div></li>

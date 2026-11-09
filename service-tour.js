@@ -8,7 +8,7 @@
   var P = location.pathname;
   var T = {
  "asset": {
-  "name": "DATASMITH Asset",
+  "name": "Asset",
   "steps": [
    {
     "t": "내 자산을 한곳에 모아요",
@@ -55,7 +55,7 @@
   ]
  },
  "pet": {
-  "name": "DATASMITH Pet",
+  "name": "Pet",
   "steps": [
    {
     "t": "반려동물의 하루를 기록해요",
@@ -112,7 +112,7 @@
   ]
  },
  "cv": {
-  "name": "DATASMITH CV",
+  "name": "CV",
   "steps": [
    {
     "t": "경력을 쌓아 두고 문서로 만들어요",
@@ -170,7 +170,7 @@
   ]
  },
  "business": {
-  "name": "DATASMITH Business",
+  "name": "Business",
   "steps": [
    {
     "t": "매출과 비용을 기록하면 손익이 보여요",
@@ -238,7 +238,7 @@
   ]
  },
  "workout": {
-  "name": "DATASMITH Workout",
+  "name": "Workout",
   "steps": [
    {
     "t": "종합 운동 기록 관리",

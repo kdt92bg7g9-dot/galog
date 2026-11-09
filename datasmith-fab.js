@@ -1,4 +1,4 @@
-/* DATASMITH 기록 ＋ 버튼 (v2.89.0) — Pet · CV · Workout · Business · C&C 오른쪽 가운데에 항상 떠 있는 등록 단추 (Asset 은 자체 단추가 있습니다)
+/* DATASMITH 기록 ＋ 버튼 (v2.89.0) — Pet · CV · Workout · Business · C/C 오른쪽 가운데에 항상 떠 있는 등록 단추 (Asset 은 자체 단추가 있습니다)
    · 누르면 해당 서비스의 "기록 입력" 화면으로 이동합니다(여러 개면 작은 메뉴). 새 기능·API 호출·저장 없음 — 기존 화면의 메뉴/탭을 눌러 주는 UI 단추입니다.
    · 되돌리기: global-nav.js 의 "v2.74.1 FAB" 블록 삭제. */
 (function () {
@@ -36,7 +36,7 @@
     '#ds-fab .fm{position:absolute;right:0;bottom:calc(100% + 8px);display:flex;flex-direction:column;align-items:flex-end;gap:8px;visibility:hidden;opacity:0;transform:scale(.95);transform-origin:bottom right;transition:all .15s}' +
     '#ds-fab.open .fm{visibility:visible;opacity:1;transform:none}' +
     '#ds-fab .fm button{white-space:nowrap;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--hair2,var(--u-hair2,rgba(128,128,128,.35)));background:var(--surf,var(--u-surf,#fff));color:var(--ink,var(--u-ink,#1A1A1D));font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.2)}';
-  if (SVC === 'cnc') css += '#ds-fab{top:auto;bottom:84px;transform:none}#ds-fab .fm{bottom:calc(100% + 8px)}';   /* C&C 는 목록 오른쪽에 단추가 있어 아래쪽에 둠 */
+  if (SVC === 'cnc') css += '#ds-fab{top:auto;bottom:84px;transform:none}#ds-fab .fm{bottom:calc(100% + 8px)}';   /* C/C 는 목록 오른쪽에 단추가 있어 아래쪽에 둠 */
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   var box = document.createElement('div'); box.id = 'ds-fab';

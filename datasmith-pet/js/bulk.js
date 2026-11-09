@@ -1,4 +1,4 @@
-/* DATASMITH Pet · 공통 일괄 데이터 관리 엔진 (CSV · 엑셀 XLSX · AI 붙여넣기)
+/* Pet · 공통 일괄 데이터 관리 엔진 (CSV · 엑셀 XLSX · AI 붙여넣기)
    - 모든 기록 유형(프로필·산책·몸무게·대변·소변·소변 pH)에 공통으로 사용합니다.
    - 기존 고유 ID가 있으면 수정, 없으면 신규로 반영합니다. 삭제는 '삭제' 표시 행만 명시적으로 처리합니다.
    - 반영 전 미리보기·검증을 거치고, 처리 이력과 되돌리기(복구)를 제공합니다.
@@ -477,7 +477,7 @@ window.MOAPET_BULK = (function () {
     code.addRow(['기록 유형', '필드', '허용값 / 형식']);
     TYPE_ORDER.forEach(k => TYPES[k].fields.forEach(f => code.addRow([TYPES[k].label, f.header, f.type === 'select' ? (f.options || []).join(' / ') : f.type === 'shape' ? '1~7 (7단계 분변 점수)' : f.type === 'bool' ? '예 / 아니오' : f.type === 'datetime' ? 'YYYY-MM-DD HH:MM' : f.type === 'date' ? 'YYYY-MM-DD' : f.type === 'species' ? '강아지 / 고양이 / 조류 / 토끼 / 햄스터 / 파충류 / 물고기 / 기타' : f.type === 'array' ? '쉼표로 구분' : '자유 입력'])));
     const guide = wb.addWorksheet('안내');
-    [['DATASMITH Pet 일괄 편집 파일 안내'], ['1. 데이터 시트의 기존 행을 수정하면 해당 기록이 업데이트됩니다 (ID 기준).'], ['2. 새로운 행을 추가하면 신규 기록으로 등록됩니다 (ID 비움).'], ['3. 삭제는 데이터 시트의 삭제 열에 "예"라고 표시한 행만 이루어집니다. 행 삭제만으로는 기록이 지워지지 않습니다.'], ['4. ID는 임의로 바꾸거나 지우지 마세요.'], ['5. 강아지 열에 현재 선택 중인 강아지가 아닌 다른 이름을 적으면 그 강아지의 기록으로 연결합니다.'], ['6. 측정하지 않은 값은 비워 두세요. 비어 있는 값으로 추정하지 않습니다.'], ['7. 반영 전 미리보기에서 검증 결과를 확인한 뒤 승인해야 저장됩니다.'], ['생성: ' + new Date().toISOString().slice(0, 10) + ' · 스키마 ' + SCHEMA_VERSION]].forEach(r => guide.addRow(r));
+    [['Pet 일괄 편집 파일 안내'], ['1. 데이터 시트의 기존 행을 수정하면 해당 기록이 업데이트됩니다 (ID 기준).'], ['2. 새로운 행을 추가하면 신규 기록으로 등록됩니다 (ID 비움).'], ['3. 삭제는 데이터 시트의 삭제 열에 "예"라고 표시한 행만 이루어집니다. 행 삭제만으로는 기록이 지워지지 않습니다.'], ['4. ID는 임의로 바꾸거나 지우지 마세요.'], ['5. 강아지 열에 현재 선택 중인 강아지가 아닌 다른 이름을 적으면 그 강아지의 기록으로 연결합니다.'], ['6. 측정하지 않은 값은 비워 두세요. 비어 있는 값으로 추정하지 않습니다.'], ['7. 반영 전 미리보기에서 검증 결과를 확인한 뒤 승인해야 저장됩니다.'], ['생성: ' + new Date().toISOString().slice(0, 10) + ' · 스키마 ' + SCHEMA_VERSION]].forEach(r => guide.addRow(r));
     wb.xlsx.writeBuffer().then(buf => dlBlob('datasmith-pet-' + type + '-' + new Date().toISOString().slice(0, 10) + '.xlsx', new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })));
   }
   function readXlsx(file, typeHint) {
@@ -502,7 +502,7 @@ window.MOAPET_BULK = (function () {
   function buildPrompt(type) {
     const t = TYPES[type];
     const L = [];
-    L.push('당신은 반려동물 건강 기록 데이터를 정리하는 도우미입니다. 사용자가 제공한 자료(엑셀·CSV·문서·메모)에서 아래 규칙에 따라 DATASMITH Pet 등록용 JSON 배열만 출력하세요. 설명·주석 없이 JSON만 출력합니다.');
+    L.push('당신은 반려동물 건강 기록 데이터를 정리하는 도우미입니다. 사용자가 제공한 자료(엑셀·CSV·문서·메모)에서 아래 규칙에 따라 Pet 등록용 JSON 배열만 출력하세요. 설명·주석 없이 JSON만 출력합니다.');
     L.push('');
     L.push('[출력 형식] JSON 배열. 각 행 예시: {"강아지": "몽치", "필드명": "값", ...}');
     L.push('[대상 유형] ' + t.label + ' (데이터 유형 키: ' + type + ' · 스키마 ' + SCHEMA_VERSION + ')');

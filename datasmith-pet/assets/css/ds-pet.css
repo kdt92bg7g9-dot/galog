@@ -1,4 +1,4 @@
-/* DATASMITH Pet — DS v3 정렬 레이어 (Accent 만 초록, 구조는 공통) */
+/* Pet — DS v3 정렬 레이어 (Accent 만 초록, 구조는 공통) */
 :root{
   --green:var(--ds-accent-ink);
   --green-2:var(--ds-accent);

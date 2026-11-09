@@ -1,4 +1,4 @@
-/* DATASMITH Business — 매출·손익 관리 (2단계: 업종 템플릿 · 기록 입력 · 손익 대시보드 · 백업) */
+/* Business — 매출·손익 관리 (2단계: 업종 템플릿 · 기록 입력 · 손익 대시보드 · 백업) */
 (function () {
   'use strict';
   var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co';
@@ -369,7 +369,7 @@
   function repSummaryText(d, name) {
     var t = d.t, L = [name + ' ' + d.rg.label + ' 보고서', '매출 ' + won(t.R) + (d.hasPv ? ' (' + (d.rg.mode === 'm' ? '전월' : '전년') + ' 대비 ' + chg(t.R, d.pv.R) + ')' : ''), '원가 ' + won(t.C) + ' (원가율 ' + pct(t.C, t.R) + ')', '운영비 ' + won(t.F + t.V) + ' (고정 ' + kfmt(t.F) + ' · 변동 ' + kfmt(t.V) + ')', '영업이익(손실) ' + sgn(t.OP) + ' (이익률 ' + pct(t.OP, t.R) + ')'];
     if (d.rg.mode === 'm' && t.bep) L.push('손익분기 매출 ' + won(t.bep) + (t.R >= t.bep ? ' 달성' : ' 미달'));
-    return L.join('\n') + '\n- DATASMITH Business';
+    return L.join('\n') + '\n- Business';
   }
   function paperHtml(d, rows, iv) {
     var t = d.t, rg = d.rg, name = curP().name, m = rg.mode === 'm', cmpL = m ? '전월' : '전년 동기';
@@ -426,7 +426,7 @@
     if (t.R > 0 && t.F / t.R > 0.5) ins.push('고정비가 매출의 ' + pct(t.F, t.R, 0) + '입니다. 매출 변동에 손익이 크게 흔들릴 수 있습니다.');
     if (m && d.dayN >= 7) { var w2 = d.wavg.indexOf(Math.max.apply(null, d.wavg)); ins.push(WD[w2] + '요일 평균 매출이 가장 높습니다.'); }
     if (ins.length) h += '<h2 class="rp-h">핵심 포인트</h2><ul class="ins">' + ins.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
-    return h + '<p class="rp-foot">입력하신 기록만으로 계산한 참고용 자료이며 세무·회계 자문이 아닙니다. 신고용 자료는 증빙과 전문가 확인이 필요합니다. · DATASMITH Business</p></div>';
+    return h + '<p class="rp-foot">입력하신 기록만으로 계산한 참고용 자료이며 세무·회계 자문이 아닙니다. 신고용 자료는 증빙과 전문가 확인이 필요합니다. · Business</p></div>';
   }
   function viewRep() {
     var rg = repRange();
@@ -746,7 +746,7 @@
     var p = curP(), m = (S.mine || {})[S.pid] || {};
     draw(head() + '<div class="card"><h2>' + esc(p.name) + '</h2><p class="sub">멤버로 참여 중입니다 · 내 표시 이름 「' + esc(m.display_name || '멤버') + '」</p><p class="sub" style="margin-top:6px">내 권한: ' + esc(permSummary(m.perms)) + '</p></div>' +
       '<div class="card"><h2>이 사업장에서 나가기</h2><p class="sub">연결을 끊거나 공유를 끄는 것은 DATASMITH 내 계정 &gt; 함께 쓰기에서 합니다. 나가도 내가 입력한 기록은 마스터에게 그대로 남습니다.</p></div>' +
-      '<p class="note">DATASMITH Business는 입력하신 금액·내역을 기록하고 계산해 보여 주는 도구이며, 세무·회계·법률 자문이 아닙니다. 문의: ' + MAIL + '</p>');
+      '<p class="note">Business는 입력하신 금액·내역을 기록하고 계산해 보여 주는 도구이며, 세무·회계·법률 자문이 아닙니다. 문의: ' + MAIL + '</p>');
   }
   function viewSet() {
     if (!isMaster()) return viewSetMember();
@@ -760,7 +760,7 @@
       '<div class="row"><button class="btn" data-act="migcheck">3. 검사하기</button></div><div id="mig-out"></div>' +
       '<p class="note" style="margin-top:10px">AI 결과는 틀릴 수 있어요. 검사 결과의 금액·기간·항목을 꼭 확인한 뒤 옮기세요. 개인정보(실명·전화·계좌·사업자번호)는 빼고 AI에 넣는 것을 권장합니다. 옮긴 직후에는 「되돌리기」로 취소할 수 있어요.</p></div>' +
       '<div class="card"><h2>사업장 삭제</h2><p class="sub">이 사업장의 항목과 모든 기록이 삭제됩니다. 삭제하면 <b>복원할 수 없습니다.</b> 먼저 백업을 내려받아 두세요.</p><button class="btn dng" data-act="delp">이 사업장 삭제</button></div>' +
-      '<p class="note">DATASMITH Business는 입력하신 금액·내역을 기록하고 계산해 보여 주는 도구이며, 세무·회계·법률 자문이 아닙니다. 문의: ' + MAIL + '</p>');
+      '<p class="note">Business는 입력하신 금액·내역을 기록하고 계산해 보여 주는 도구이며, 세무·회계·법률 자문이 아닙니다. 문의: ' + MAIL + '</p>');
   }
 
   function render() {
@@ -1284,7 +1284,7 @@
     file.text().then(function (txt) {
       var o; try { o = JSON.parse(txt); } catch (e) { return say('백업 파일 형식이 올바르지 않습니다.'); }
       if (o && o.app === 'livera-integrated' && o.business) o = o.business;
-      if (!o || o.app !== 'datasmith-business') return say('DATASMITH Business 백업 파일이 아닙니다.');
+      if (!o || o.app !== 'datasmith-business') return say('Business 백업 파일이 아닙니다.');
       var n = [o.profiles, o.categories, o.entries, o.items, o.stock_moves].map(function (a) { return Array.isArray(a) ? a.length : 0; });
       var info = '백업 내용 — 사업장 ' + n[0] + '개 · 항목 ' + n[1] + '개 · 기록 ' + n[2] + '건' + (o.items ? ' · 재고 품목 ' + n[3] + '개 · 입출고 ' + n[4] + '건' : '');
       confirmDlg('백업으로 복원', info + '<br>현재 Business 데이터가 이 백업 시점의 내용으로 <b>교체</b>됩니다. 계속하시겠습니까?', '복원', true).then(function (ok) {

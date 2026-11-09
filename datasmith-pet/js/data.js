@@ -1,8 +1,8 @@
-/* DATASMITH Pet · 정적 데이터 (종·품종·알러전 사전·시드)
+/* Pet · 정적 데이터 (종·품종·알러전 사전·시드)
    데이터만 수정하면 앱 전체 기준이 바뀝니다. */
 
 /* =========================================================
-   DATASMITH Pet — 반려동물 종합 케어 다이어리 (prototype)
+   Pet — 반려동물 종합 케어 다이어리 (prototype)
    Single-file app. All state in localStorage.
    ========================================================= */
 const $ = (s, r = document) => r.querySelector(s);

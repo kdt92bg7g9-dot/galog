@@ -1356,7 +1356,7 @@ textarea.input,.input--area{
     .gate-foot,.foot,.footer,doc__foot,gate__foot,modal__foot,rail__foot{flex-wrap:wrap;row-gap:6px;column-gap:10px}
   }
 </style>
-<script src="/datasmith-saveguard.js?v=0e1e060961"></script><script src="/datasmith-theme.js?v=c76dde48e6"></script><link rel="stylesheet" href="/datasmith-unify.css?v=e5f121b81e"><script src="/datasmith-unify.js?v=0256bb7349" defer></script></head>
+<script src="/datasmith-saveguard.js?v=1dab9ae66e"></script><script src="/datasmith-theme.js?v=c76dde48e6"></script><link rel="stylesheet" href="/datasmith-unify.css?v=e5f121b81e"><script src="/datasmith-unify.js?v=0256bb7349" defer></script></head>
 <body>
 <div id="app"></div>
 <div id="modal-root"></div>
@@ -1367,7 +1367,7 @@ textarea.input,.input--area{
 "use strict";
 
 /* ============================================================
-   DATASMITH CV — Supabase 연동 버전
+   CV — Supabase 연동 버전
    ------------------------------------------------------------
    ① 아래 두 값을 Supabase 프로젝트 값으로 채우세요.
       Dashboard → Settings → API Keys
@@ -1383,7 +1383,7 @@ const CONFIG = {
 };
 
 /* 서비스명 — 이 값 하나만 바꾸면 전체 브랜드/타이틀이 함께 바뀝니다. */
-const APP_NAME = "DATASMITH CV";
+const APP_NAME = "CV";
 
 /* ---------- v62: 추가 정보 요청 · 메일 알림 ----------
    발송 우선순위:
@@ -1473,8 +1473,8 @@ function mailFallbackURL(kind, o) {
   const item = String(o.item_title || "").trim() || "이력서 항목";
   const to = kind === "requester" ? String(o.to_email || "").trim() : notifyEmail();
   const subj = kind === "requester"
-    ? "[DATASMITH CV] 요청한 추가 정보 보완이 완료되었습니다 · " + item
-    : "[DATASMITH CV] 추가 정보 요청이 도착했습니다 · " + item;
+    ? "[CV] 요청한 추가 정보 보완이 완료되었습니다 · " + item
+    : "[CV] 추가 정보 요청이 도착했습니다 · " + item;
   return "mailto:" + to + "?subject=" + encodeURIComponent(subj) + "&body=" + encodeURIComponent(mailFallbackText(kind, o));
 }
 function openMailFallback(kind, params, res) {
@@ -3198,7 +3198,7 @@ const BULK_SCHEMA = "bulk-1";
 let bulkRows = [];
 function buildResumePrompt() {
   const L = [];
-  L.push("당신은 사용자의 기존 이력서·경력 자료를 정리하는 도우미입니다. 사용자가 제공한 자료(PDF·Word·엑셀·CSV·문서)에서 아래 규칙에 따라 DATASMITH CV 등록용 JSON 배열만 출력하세요. 설명 없이 JSON만 출력합니다.");
+  L.push("당신은 사용자의 기존 이력서·경력 자료를 정리하는 도우미입니다. 사용자가 제공한 자료(PDF·Word·엑셀·CSV·문서)에서 아래 규칙에 따라 CV 등록용 JSON 배열만 출력하세요. 설명 없이 JSON만 출력합니다.");
   L.push("");
   L.push('[출력 형식] JSON 배열. 각 행 예시: {"section_title":"경력","title":"…","org":"…","role":"…","period":"…","description":"…"}');
   L.push("");
@@ -5345,8 +5345,8 @@ document.addEventListener('click', function (e) {
   }
 }, true);
 </script>
-<link rel="stylesheet" href="cv-responsive.css?v=7412776d9b" /><link rel="stylesheet" href="/datasmith-tokens.css?v=b6a458aec9"><link rel="stylesheet" href="/datasmith-cv/premium.css?v=5a57607f60"><link rel="stylesheet" href="/datasmith-shell.css?v=ece4874461">
-<script src="cv-ui.js?v=418327f3e6" defer></script>
+<link rel="stylesheet" href="cv-responsive.css?v=f786c9d752" /><link rel="stylesheet" href="/datasmith-tokens.css?v=b6a458aec9"><link rel="stylesheet" href="/datasmith-cv/premium.css?v=72a0451c5c"><link rel="stylesheet" href="/datasmith-shell.css?v=ece4874461">
+<script src="cv-ui.js?v=22b4cb98ee" defer></script>
 </body>
 </html>
 

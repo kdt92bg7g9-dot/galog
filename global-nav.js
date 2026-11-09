@@ -22,32 +22,32 @@
    features: 로그인 화면 「서비스 둘러보기」에 나오는 주요 기능 목록 — 기능이 추가·변경되면 여기도 함께 고칩니다(운영 원칙 10) · access/accessNote: 필요 멤버십 안내 */
 window.DS_SERVICES = [
   { key: 'home',  name: 'DATASMITH',       desc: '통합 홈',                url: '/',                    prefix: '/__home__',        light: '#101822', dark: '#F4F3EF' },
-  { key: 'asset', svc: 'livfolio', logo: 'asset', name: 'DATASMITH Asset', desc: '개인 자산 · 가치 관리',    url: '/datasmith-asset/',    prefix: '/datasmith-asset', light: '#2B4C7E', dark: '#8FBFE3',
+  { key: 'asset', svc: 'livfolio', logo: 'asset', name: 'Asset', desc: '개인 자산 · 가치 관리',    url: '/datasmith-asset/',    prefix: '/datasmith-asset', light: '#2B4C7E', dark: '#8FBFE3',
     overview: '내 자산과 처분 기록을 한곳에 모으고, 가치 변화와 손익을 리포트로 보여주는 개인 자산 관리 서비스입니다.',
     purpose: '흩어진 자산 정보를 정리해, 지금 내 자산이 얼마이고 처분하면 어떤 결과가 나오는지 근거와 함께 확인하도록 돕습니다.',
     features: ['자산 등록·수정, 사진·영수증 첨부(글자 읽기 보조)', '감가상각·일일 사용 비용·처분 손익 자동 계산', '중고 시세 참고 링크, 구독·고정비 금액 변경 이력', '일괄 등록·수정, 데이터 내보내기·복원', '가족·워크스페이스 함께 관리, 자산 공유, 토론장'],
     access: ['Free · 7일 체험', 'Plus', 'Premium', 'Elite', 'Master'], accessNote: 'Free는 7일 체험(서비스 1개·계정당 1회), Plus · Premium · Elite는 서비스 수에 비례해 정해진 개수만큼 서비스를 선택하고, Master는 멤버십 대상 서비스를 모두 이용합니다.' },
-  { key: 'pet',   svc: 'moapet',   logo: 'pet',   name: 'DATASMITH Pet',   desc: '반려동물 라이프 · 케어', url: '/datasmith-pet/',      prefix: '/datasmith-pet',   light: '#0F4A3F', dark: '#7FD1B9',
+  { key: 'pet',   svc: 'moapet',   logo: 'pet',   name: 'Pet',   desc: '반려동물 라이프 · 케어', url: '/datasmith-pet/',      prefix: '/datasmith-pet',   light: '#0F4A3F', dark: '#7FD1B9',
     overview: '반려동물의 프로필, 접종·건강·식사·산책 기록을 남기고 가족과 함께 관리하는 반려동물 케어 서비스입니다.',
     purpose: '일상의 돌봄 기록을 쌓아 일정과 변화를 놓치지 않게 돕습니다. 진단이 아닌 참고 정보이며, 건강 문제는 수의사와 상담해 주세요.',
     features: ['반려동물 등록, 예방접종·체중·건강 기록', '산책(거리·경로)·배변·음수량 등 활동 기록', '급여 성분 알러지 의심도 분석, 사료 칼로리 기록', '함께 쓰기(공동 보호자), 산책 파티와 사진 게시판', '통계·리포트'],
     access: ['Free · 7일 체험', 'Plus', 'Premium', 'Elite', 'Master'], accessNote: 'Free는 7일 체험(서비스 1개·계정당 1회), Plus · Premium · Elite는 서비스 수에 비례해 정해진 개수만큼 서비스를 선택하고, Master는 멤버십 대상 서비스를 모두 이용합니다.' },
-  { key: 'cv',    svc: 'resume',   logo: 'cv',    name: 'DATASMITH CV',    desc: '경력 · 전문성 아카이브',  url: '/datasmith-cv/#/admin', prefix: '/datasmith-cv',    light: '#6D5BB5', dark: '#C3B4F2',
+  { key: 'cv',    svc: 'resume',   logo: 'cv',    name: 'CV',    desc: '경력 · 전문성 아카이브',  url: '/datasmith-cv/#/admin', prefix: '/datasmith-cv',    light: '#6D5BB5', dark: '#C3B4F2',
     overview: '경력, 프로젝트, 기술을 섹션별로 기록하고 이력서·포트폴리오 문서로 정리해 내보내는 아카이브 서비스입니다.',
     purpose: '쌓아 둔 경력 기록을 한곳에서 관리하고, 필요할 때 목적에 맞는 문서로 빠르게 만들 수 있게 돕습니다.',
     features: ['경력·경험·성과 문서 등록·수정', 'PDF 저장·인쇄, 영문 자동 번역(참고용)', '문서별 고유 ID 공유, 초대·열람 코드 발급·만료·회수', '열람 요청과 안내 메일'],
     access: ['Free · 7일 체험', 'Plus', 'Premium', 'Elite', 'Master'], accessNote: 'Free는 7일 체험(서비스 1개·계정당 1회), Plus · Premium · Elite는 서비스 수에 비례해 정해진 개수만큼 서비스를 선택하고, Master는 멤버십 대상 서비스를 모두 이용합니다.' },
-  { key: 'workout', svc: 'workout', name: 'DATASMITH Workout', desc: '종합 운동 기록 · 분석 · 커뮤니티', url: '/datasmith-workout/', prefix: '/datasmith-workout', light: '#9A3D2B', dark: '#F0A58F',
+  { key: 'workout', svc: 'workout', name: 'Workout', desc: '종합 운동 기록 · 분석 · 커뮤니티', url: '/datasmith-workout/', prefix: '/datasmith-workout', light: '#9A3D2B', dark: '#F0A58F',
     overview: '헬스·골프·러닝 등 여러 종목의 운동을 스톱워치로 기록하고, 종목마다 기록 방식(스톱워치 로직)을 직접 만들어 보고서로 확인하며, 원하면 다른 이용자와 방식과 운동을 공유하는 종합 운동 기록 서비스입니다.',
     purpose: '헬스·골프·러닝 등 어떤 운동이든 나만의 방식으로 기록하고, 쌓인 기록을 보고서와 통계로 돌아보며 꾸준한 운동 습관을 만들도록 돕는 종합 운동 기록 관리 플랫폼입니다. 의학·건강 상담이 아닌 기록 도구이며, 칼로리·분석은 참고용 추정값입니다.',
     features: ['운동별 ▶ 버튼으로 YouTube 동작 영상 검색 연결', '세트마다 큰 「완료」 버튼을 누르는 방식(횟수 세기 없음, 휴식 안내)으로 운동 기록', '몸 그림으로 부위 선택, 종목 목록·직접 추가', '요일별 분할 루틴과 내 기록 기반 추천', '종목 직접 추가와 종목별 기록 방식 만들기·미리보기(예: 골프 18홀 홀별 타수·시간·거리) — 헬스가 기본 예시, 튜토리얼 제공', '월별 보고서와 내가 정하는 보고서 항목(평균·최소·최대·합계·수식)', '예상 소모 칼로리와 인바디 기록 누적·참고용 분석(선택, 별도 동의)', '내가 만든 기록 방식 공유·불러오기', '커뮤니티(선택): 운동 공개·좋아요, 인증 전문가 조언', '실시간 랭킹과 타이틀(오늘은 내가 1등 등), 대표 타이틀 선택', '백업 내보내기·복원'],
     access: ['Free · 7일 체험', 'Plus', 'Premium', 'Elite', 'Master'], accessNote: '멤버십 등급별로 이용할 서비스를 선택합니다. Master는 모든 서비스를 이용합니다.' },
-  { key: 'cnc', svc: 'cnc', logo: 'cnc', name: 'DATASMITH C&C', desc: '경조사 장부 · 주고받은 마음', url: '/datasmith-cnc/', prefix: '/datasmith-cnc', light: '#94506A', dark: '#D79AAE',
+  { key: 'cnc', svc: 'cnc', logo: 'cnc', name: 'C/C', desc: '경조사 장부 · 주고받은 마음', url: '/datasmith-cnc/', prefix: '/datasmith-cnc', light: '#94506A', dark: '#D79AAE',
     overview: '결혼·장례·돌 등 경조사에서 내가 보낸 마음과 받은 마음을 한 장부에 기록하고, 사람별 주고받음을 확인하며, 다음 경조사비를 내 기록을 바탕으로 참고할 수 있는 경조사 장부 서비스입니다.',
     purpose: '수기 장부·엑셀로 흩어진 경조사 기록을 한곳에 모아, 누구와 언제 어떤 마음을 주고받았는지 잊지 않고 다음 경조사를 부담 없이 준비하도록 돕습니다. 일반 범위는 많이 쓰이는 관행을 정리한 참고값이며 공식 기준이 아닙니다. 경조사에 필요한 지인의 연락처·계좌번호는 선택적으로 주소록에 보관할 수 있으며 본인 계정에만 저장됩니다.',
     features: ['주소록: 연락처·계좌번호 보관, 휴대폰 연락처(.vcf)·CSV 일괄 추가·수정, 체크박스 일괄 삭제', '목록·양면 두 가지 장부 보기(월별 총 인원·참석·불참 요약)와 받은 마음에 바로 답하는 「보답」 버튼', '경조사(결혼·장례·돌·생신·집들이 등) 기록: 날짜·이름·관계·금액·형태·참석 여부·메모', '사람별 주고받음 요약과 이름 합치기, 분석 탭(월별·종류별·관계별 그래프, 참석률, 아직 못 갚은 마음)', '경조사비 참고: 내 기록·받은 마음·일반적으로 많이 쓰이는 범위를 함께 제시', '엑셀 복사·붙여넣기, CSV 파일, AI 변환(이용자가 직접 붙여넣는 방식)으로 한 번에 가져오기', '일괄 수정·일괄 삭제(삭제 직후 되돌리기, 삭제 전 CSV 백업)', '엑셀용 CSV 내려받기, JSON 백업·복원'],
     access: ['Free · 7일 체험', 'Plus', 'Premium', 'Elite', 'Master'], accessNote: '멤버십 등급별로 이용할 서비스를 선택합니다. Master는 모든 서비스를 이용합니다.' },
-  { key: 'business', svc: 'business', logo: 'business', name: 'DATASMITH Business', desc: '매출 · 손익 · 업종별 관리', url: '/datasmith-business/', prefix: '/datasmith-business', light: '#8A5F10', dark: '#E8B04B', tierOnly: 'business',
+  { key: 'business', svc: 'business', logo: 'business', name: 'Business', desc: '매출 · 손익 · 업종별 관리', url: '/datasmith-business/', prefix: '/datasmith-business', light: '#8A5F10', dark: '#E8B04B', tierOnly: 'business',
     overview: '매출과 비용을 기록하면 원가와 손익을 자동으로 계산해 대시보드로 보여주는 사업자용 관리 서비스입니다. 업종별 템플릿에 항목을 직접 추가·수정할 수 있습니다.',
     purpose: '자영업자·프리랜서·기업이 매출과 손익을 한눈에 파악해 다음 운영 결정을 내리도록 돕습니다. 세무·회계 자문이 아닌 참고 자료입니다. Business 등급 전용 서비스입니다.',
     features: ['업종별 템플릿(카페·식당·프리랜서·1인 사업자)과 항목 직접 추가·수정', '매출·원가·운영비 입력, 영업이익(손실)·원가율 자동 계산', '손익분기점·월별 추이·손익 계산서 대시보드', '재고 관리: 재고 회전율, 유통기한 임박·안전재고 알림', '고정비 등록·매달 한 번에 기록', '자산 감가상각 자동 계산(내용연수 기준)', '세금 계산기(3.3% 원천징수·부가세·종합소득세·법인세) + 출처 링크·결과 저장', '월간·연간 보고서(PDF·엑셀·요약 복사)', '거래처·미수금/미지급금 관리(기한 알림), 월 매출·이익 목표와 지출 한도 달성률', '멤버 공유·권한: 초대 코드로 멤버를 초대하고 메뉴별 열람·편집 권한 설정', 'JSON 백업·복원'],
@@ -72,9 +72,9 @@ window.DS_LOGO = (function () {
   window.DS_NAME_FIX = function (t) {
     if (t == null) return t;
     return String(t)
-      .replace(/R[ÉE]SUM[ÉE]\s*ARCHIVE/gi, 'DATASMITH CV').replace(/LIVFOLIO/gi, 'DATASMITH Asset').replace(/MOAPET/gi, 'DATASMITH Pet')
+      .replace(/R[ÉE]SUM[ÉE]\s*ARCHIVE/gi, 'CV').replace(/LIVFOLIO/gi, 'Asset').replace(/MOAPET/gi, 'Pet')
       .replace(/LIVERA\s*OS/gi, 'DATASMITH').replace(/LIVERA/gi, 'DATASMITH')
-      .replace(/(^|[^A-Za-z])business(?=\s*이용)/g, '$1DATASMITH Business')
+      .replace(/(^|[^A-Za-z])business(?=\s*이용)/g, '$1Business')
       .replace(/DATASMITH\s+DATASMITH/g, 'DATASMITH');
   };
 })();
@@ -130,12 +130,12 @@ function __dsMountSvc() {
    · v2.5.0: 공통 상단 바가 화면 전체 폭을 차지하도록 body 왼쪽 여백(--livera-body-pad)을 상쇄해 full-bleed 로 렌더하고,
      좌측 메뉴 드로어가 있는 서비스(window.LIVERA_NAV_DRAWER=1)에는 모바일용 햄버거(#cb-menu)를 제공하며,
      알림 배지에 서비스 자체 알림 수 병합(window.__liveraCbBadgeOverride)을 지원합니다.
-   · 이 파일이 모든 페이지(계정·관리·로그인·정책·DATASMITH Asset·DATASMITH Pet·DATASMITH CV·향후 신규 포함)에
+   · 이 파일이 모든 페이지(계정·관리·로그인·정책·Asset·Pet·CV·향후 신규 포함)에
      공통 상단 바(#livera-cbar)를 자동 주입합니다. DATASMITH 홈만 자체 #os-bar 가 공통 바 역할을 하며
      이중 주입하지 않습니다(window.__LIVERA_NAV_NOBAR=1). 규격은 파일 말단 공통 상단 바 섹션 참고.
    · 이 파일이 모든 페이지에서 수행하는 공통 역할:
      1) 단일 폰트(Pretendard)·디자인 토큰 주입  2) Free 플랜 상시 안내 배너
-     3) 로그인 직후 멤버십 환영 알림  4) DATASMITH Asset 사이드바의 「DATASMITH로 돌아가기」 유지
+     3) 로그인 직후 멤버십 환영 알림  4) Asset 사이드바의 「DATASMITH로 돌아가기」 유지
    · 기존 인증 시스템·로그아웃 로직은 변경하지 않습니다. */
 (function () {
   var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co';
@@ -155,7 +155,7 @@ function __dsMountSvc() {
   }
 
   /* v2.3.0: 사이드바 「DATASMITH로 돌아가기」 주입을 제거했습니다 — DATASMITH 이동은 공통 상단 바의 로고가 담당합니다.
-     DATASMITH Asset(Next.js)는 하이드레이션 때 body 를 다시 그리며 주입 노드를 지울 수 있어,
+     Asset(Next.js)는 하이드레이션 때 body 를 다시 그리며 주입 노드를 지울 수 있어,
      공통 상단 바·배너가 사라지면 즉시 복원하는 감시를 돌립니다(구조적 복원 — z-index 회피책이 아님). */
   function ensureCommon() {
     try { __dsMountSvc(); } catch (e) {}
@@ -277,7 +277,7 @@ function __dsMountSvc() {
   /* ===== 로그인 직후 멤버십 상태 알림 (실제 DB 기준 · 5초 후 자동 소멸) ===== */
   var TIER_KO = { free:'Free', plus:'Plus', premium:'Premium', elite:'Elite', master:'Master', business:'Business', super:'Super' };
   var TIER_COL = { super:'#F2D98A', master:'#F2D98A', elite:'#E3C98F', premium:'#C9B8E8', plus:'#8FBFE3', free:'#8E8D8A', business:'#E8B04B' };
-  var SVC_KO = { livfolio:'DATASMITH Asset', moapet:'DATASMITH Pet', resume:'DATASMITH CV', workout:'DATASMITH Workout', business:'DATASMITH Business', cnc:'DATASMITH C&C' };
+  var SVC_KO = { livfolio:'Asset', moapet:'Pet', resume:'CV', workout:'Workout', business:'Business', cnc:'C/C' };
   function showToast(html, ms) {
     try {
       var prev = document.getElementById('livera-toast');
@@ -331,7 +331,7 @@ function __dsMountSvc() {
 /* ============================================================
    DATASMITH 공통 상단 바 (v2.0.0) — OS 전체 페이지 공통 레이아웃 정책
    · DATASMITH 홈(window.__LIVERA_NAV_NOBAR=1)은 자체 #os-bar 가 공통 바 역할을 하므로 이중 주입하지 않습니다.
-   · 그 외 모든 페이지(계정 · 관리 · 로그인 · 정책 · DATASMITH Asset · DATASMITH Pet · DATASMITH CV · 향후 신규 포함)에
+   · 그 외 모든 페이지(계정 · 관리 · 로그인 · 정책 · Asset · Pet · CV · 향후 신규 포함)에
      sticky 공통 바를 자동 주입합니다 — 페이지가 global-nav.js 만 넣으면 됩니다.
    · 로고=홈 이동 · 현재 위치 표시 · 알림(읽지 않은 수) · 계정 · 로그아웃.
      인증 확인 전에도 바는 즉시 렌더되고, 세션 확인 후 알림 수만 채웁니다(전체가 숨어지지 않음).
@@ -343,7 +343,7 @@ function __liveraMountCbar() {
   var FONT = "'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif";
   var path = location.pathname;
   var LOCS = [
-    ['/datasmith-pet', 'DATASMITH Pet'], ['/datasmith-cv', 'DATASMITH CV'], ['/datasmith-asset', 'DATASMITH Asset'], ['/datasmith-workout', 'DATASMITH Workout'], ['/datasmith-cnc', 'DATASMITH C&C'],
+    ['/datasmith-pet', 'Pet'], ['/datasmith-cv', 'CV'], ['/datasmith-asset', 'Asset'], ['/datasmith-workout', 'Workout'], ['/datasmith-cnc', 'C/C'],
     ['/account.html', '내 계정 · 멤버십'], ['/admin-codes.html', 'Redeem Code 관리'],
     ['/admin-members.html', '회원 권한 관리'], ['/login.html', '로그인'], ['/policies/', '정책·약관']
   ];
@@ -427,7 +427,7 @@ function __liveraMountCbar() {
     refresh: null
   };
   window.LIVERA_NAV.enableDrawer();
-  // 현재 메뉴 추적 — DATASMITH Pet 좌측 메뉴 · 리쥬메 해시 · 그 외 페이지는 서비스명 유지
+  // 현재 메뉴 추적 — Pet 좌측 메뉴 · 리쥬메 해시 · 그 외 페이지는 서비스명 유지
   if (path.indexOf('/datasmith-pet') === 0) {
     setInterval(function () {
       try {
@@ -467,7 +467,7 @@ function __liveraMountCbar() {
     if (window.LIVERA_NAV && !window.LIVERA_NAV.refresh) window.LIVERA_NAV.refresh = poll;
     poll(); setInterval(poll, 60000);
   }
-  /* v2.13.0: 어떤 화면(홈·DATASMITH Asset 센터)에서 알림을 읽음 처리해도 상단바 배지가 즉시 다시 셉니다. */
+  /* v2.13.0: 어떤 화면(홈·Asset 센터)에서 알림을 읽음 처리해도 상단바 배지가 즉시 다시 셉니다. */
   document.addEventListener('livera:notif-changed', function () { setTimeout(poll, 400); });
   startBar();
   var outBtn = bar.querySelector('#cb-out');
@@ -480,11 +480,11 @@ function __liveraMountCbar() {
   });
 
   /* ===== v2.13.0: 통합 알림 팝오버 — 벨 클릭이 어느 화면에서나 같은 알림 목록을 엽니다 =====
-     · 데이터는 my_notifications(RPC) 한 곳 — DATASMITH 홈·DATASMITH Asset 알림 센터와 같은 저장소(public.livera_notifications)입니다.
+     · 데이터는 my_notifications(RPC) 한 곳 — DATASMITH 홈·Asset 알림 센터와 같은 저장소(public.livera_notifications)입니다.
      · 항목 클릭 → 읽음 처리 후 해당 서비스 화면(href)으로 이동. 「모두 읽음」 지원.
      · 벨은 원래 <a href="/?panel=notif"> (JS 미동작 시 폴백 링크로 남깁니다). */
   var pop = null, popOpen = false, popItems = null, popLoaded = false;
-  function popSvc(s) { return ({ livfolio: 'DATASMITH Asset', moapet: 'DATASMITH Pet', resume: 'DATASMITH CV', workout: 'DATASMITH Workout', business: 'DATASMITH Business', cnc: 'DATASMITH C&C', os: 'DATASMITH' })[s] || 'DATASMITH'; }
+  function popSvc(s) { return ({ livfolio: 'Asset', moapet: 'Pet', resume: 'CV', workout: 'Workout', business: 'Business', cnc: 'C/C', os: 'DATASMITH' })[s] || 'DATASMITH'; }
   function popEsc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -647,10 +647,10 @@ if (document.body) __liveraMountCbar(); else document.addEventListener('DOMConte
 (function () {
   try {
     var NOTE = [
-      ['/datasmith-asset', 'DATASMITH Asset은 자산 정보를 기록하고 계산해 보여 주는 도구이며 투자·세무·법률 자문이 아닙니다. 중요한 결정이나 정확한 내용은 반드시 전문가와 상담하세요.'],
-      ['/datasmith-pet', 'DATASMITH Pet은 반려동물의 기록을 관리하는 도구이며 수의학적 진단·치료를 대신하지 않습니다. 이상 증상이 있거나 정확한 판단이 필요하면 수의사와 상담하세요.'],
-      ['/datasmith-cv', 'DATASMITH CV는 이력과 경력을 정리하는 도구입니다. 내용의 정확성과 제출 여부의 판단은 이용자에게 있으며, 법률·노무 등 명확한 확인이 필요한 사항은 전문가와 상담하세요.'],
-      ['/datasmith-business', 'DATASMITH Business의 계산 결과는 참고용이며 세무·회계·법률 자문이 아닙니다. 신고·납부·계약 등 중요한 사항은 세무사·회계사 등 전문가와 상담하세요.']
+      ['/datasmith-asset', 'Asset은 자산 정보를 기록하고 계산해 보여 주는 도구이며 투자·세무·법률 자문이 아닙니다. 중요한 결정이나 정확한 내용은 반드시 전문가와 상담하세요.'],
+      ['/datasmith-pet', 'Pet은 반려동물의 기록을 관리하는 도구이며 수의학적 진단·치료를 대신하지 않습니다. 이상 증상이 있거나 정확한 판단이 필요하면 수의사와 상담하세요.'],
+      ['/datasmith-cv', 'CV는 이력과 경력을 정리하는 도구입니다. 내용의 정확성과 제출 여부의 판단은 이용자에게 있으며, 법률·노무 등 명확한 확인이 필요한 사항은 전문가와 상담하세요.'],
+      ['/datasmith-business', 'Business의 계산 결과는 참고용이며 세무·회계·법률 자문이 아닙니다. 신고·납부·계약 등 중요한 사항은 세무사·회계사 등 전문가와 상담하세요.']
     ];
     var path = location.pathname, hit = null;
     NOTE.forEach(function (n) { if (path === n[0] || path.indexOf(n[0] + '/') === 0) hit = n; });

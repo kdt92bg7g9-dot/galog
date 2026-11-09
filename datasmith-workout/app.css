@@ -1,4 +1,4 @@
-/* DATASMITH Workout — Business 와 같은 틀(app.css) 위에 얹는 운동 전용 스타일 */
+/* Workout — Business 와 같은 틀(app.css) 위에 얹는 운동 전용 스타일 */
 .crumb{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .rec{padding:12px;margin-top:4px;background:var(--bg);border:1px solid var(--hair);border-radius:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .rec .sub{flex:0 0 100%}

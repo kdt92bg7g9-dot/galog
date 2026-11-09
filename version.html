@@ -90,7 +90,7 @@ window.addEventListener('load', function () {
     parts.forEach(function (p, i) {
       var lines = p.split('\n'), title = lines.shift();
       var OLD = /(moapet|livfolio|livera|resume ?archive|r[ée]sum[ée]|모아펫|리브폴리오|리베라|에셋리|assetly)/i;
-      var fixT = function (t) { return t.replace(/R[ÉE]SUM[ÉE]\s*ARCHIVE/gi, 'DATASMITH CV').replace(/LIVFOLIO/gi, 'DATASMITH Asset').replace(/MOAPET/gi, 'DATASMITH Pet').replace(/모아펫/g, 'DATASMITH Pet').replace(/리브폴리오/g, 'DATASMITH Asset'); };
+      var fixT = function (t) { return t.replace(/R[ÉE]SUM[ÉE]\s*ARCHIVE/gi, 'CV').replace(/LIVFOLIO/gi, 'Asset').replace(/MOAPET/gi, 'Pet').replace(/모아펫/g, 'Pet').replace(/리브폴리오/g, 'Asset'); };
       title = fixT(title);
       var body = lines.map(fixT).filter(function (l) { return !/SQL/.test(l) && !OLD.test(l); }).join('\n').trim();
       if (OLD.test(title)) return;

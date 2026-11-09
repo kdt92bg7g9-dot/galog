@@ -8,9 +8,9 @@
   var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co';
   var SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
   var APPS = [
-    { key: 'livfolio', name: 'DATASMITH Asset', ko: 'DATASMITH Asset', desc: '개인 자산 · 가치 관리', url: '/datasmith-asset/' },
-    { key: 'moapet', name: 'DATASMITH Pet', ko: 'DATASMITH Pet', desc: '반려동물 라이프 · 케어 기록', url: '/datasmith-pet/' },
-    { key: 'resume', name: 'DATASMITH CV', ko: '경력 아카이브', desc: '경력 · 전문성 아카이브', url: '/datasmith-cv/#/admin' }
+    { key: 'livfolio', name: 'Asset', ko: 'Asset', desc: '개인 자산 · 가치 관리', url: '/datasmith-asset/' },
+    { key: 'moapet', name: 'Pet', ko: 'Pet', desc: '반려동물 라이프 · 케어 기록', url: '/datasmith-pet/' },
+    { key: 'resume', name: 'CV', ko: '경력 아카이브', desc: '경력 · 전문성 아카이브', url: '/datasmith-cv/#/admin' }
   ];
   var TIER_KO = { free: 'Free', plus: 'Plus', premium: 'Premium', elite: 'Elite' };
   var ACCENTS = ['#E3C98F', '#C9B8E8', '#8FBFE3', '#8FE3B0', '#E4A3A3'];
@@ -29,7 +29,7 @@
     favs: [], recent: {}
   };
   var sb = null, P = null, mem = null, access = {}, notifs = [], unread = 0, email = '';
-  var SVC_KO = { livfolio: 'DATASMITH Asset', moapet: 'DATASMITH Pet', resume: 'DATASMITH CV', os: 'DATASMITH' };
+  var SVC_KO = { livfolio: 'Asset', moapet: 'Pet', resume: 'CV', os: 'DATASMITH' };
   var nfilter = 'all';
   function toast(msg) {
     var t = document.getElementById('os-toast'); if (!t) return;

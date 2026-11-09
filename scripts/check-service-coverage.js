@@ -4,7 +4,7 @@
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
 const nav = fs.readFileSync(path.join(root, 'global-nav.js'), 'utf8');
-const svcs = [...nav.matchAll(/key:\s*'([a-z0-9]+)',\s*svc:[^\n]*?name:\s*'DATASMITH ([^']+)'/g)].map(m => ({ key: m[1], name: m[2] }));
+const svcs = [...nav.matchAll(/key:\s*'([a-z0-9]+)',\s*svc:[^\n]*?name:\s*'(?:DATASMITH )?([^']+)'/g)].map(m => ({ key: m[1], name: m[2] }));
 /* 서비스 전체를 나열해야 하는 파일 (새 파일이 생기면 여기에 추가) */
 const FILES = ['login.html', 'welcome.html', 'consulting.html', 'brand.html', 'brand/services.json', 'policies/privacy.html', 'policies/terms.html', 'account.html', 'service-tour.js', 'membership-ui.js', 'datasmith-os.js', 'datasmith-brand.css', '_headers', 'datasmith-feedback.js', 'datasmith-saveguard.js', 'datasmith-menuicons.js', 'admin-members.html'];
 let bad = 0;

@@ -1,4 +1,4 @@
-/* DATASMITH Workout — 1단계: 운동 기록(스톱워치·안내 모드) · 종목 목록 · 분할 루틴 · 보고서 · 백업
+/* Workout — 1단계: 운동 기록(스톱워치·안내 모드) · 종목 목록 · 분할 루틴 · 보고서 · 백업
    · 모든 기록은 본인 계정에만 저장되며(RLS) 다른 이용자에게 공개되지 않습니다.
    · AI·외부 API 를 호출하지 않습니다. 추천은 내 기록 안에서만 계산합니다. */
 (function () {
@@ -197,7 +197,7 @@
   function sessRow(s) {
     return '<div class="li tap" tabindex="0" data-act="sess" data-v="' + s.id + '"><div><b>' + dlabel(s.started_at) + '</b><div class="sub">' + esc((s.parts && s.parts.length ? s.parts.join('·') : SPORT_KO[s.sport]) + (s.title ? ' · ' + s.title : '')) + '</div></div><div class="num" style="text-align:right">' + (s.duration_sec ? mins(s.duration_sec) : '-') + '<div class="sub">' + (s.sport === 'gym' ? setsOf(s.id).length + '세트' : '') + '</div></div></div>';
   }
-  function foot() { return '<p class="note">DATASMITH Workout은 운동을 기록하고 계산해 보여 주는 도구이며 의학·건강 상담이 아닙니다. 통증이나 부상이 있으면 무리하지 말고 전문가와 상담하세요. ' + '</p>'; }
+  function foot() { return '<p class="note">Workout은 운동을 기록하고 계산해 보여 주는 도구이며 의학·건강 상담이 아닙니다. 통증이나 부상이 있으면 무리하지 말고 전문가와 상담하세요. ' + '</p>'; }
 
   /* ---------- 입력: 부위 선택 → 종목 고르기 ---------- */
   function viewInput() {

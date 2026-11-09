@@ -1,4 +1,4 @@
-/* DATASMITH Pet · 성분 알러지 분석 엔진 (순수 로직) */
+/* Pet · 성분 알러지 분석 엔진 (순수 로직) */
 /* ---------------- ingredient analyzer ---------------- */
 const FORM_RULES = [
   { re: /가수분해|hydrolyz/i, f: 0.55, note: '가수분해 처리 — 저분자화로 위험도는 낮아지나 0이 아닙니다' },
