@@ -476,7 +476,7 @@
     if (c.miss) return '<div class="card"><h2>커뮤니티를 준비하는 중입니다</h2><p class="sub">아직 준비되지 않았습니다. 준비가 끝나면 바로 이용할 수 있습니다. 문의: ' + MAIL + '</p></div>' + foot();
     if (!cm || !cm.enabled) {
       return '<div class="card"><h2>커뮤니티</h2><p class="sub">다른 이용자의 운동을 보고, 내 운동을 공개해 응원(좋아요)을 받을 수 있어요. 기본은 <b>꺼짐</b>이며, 켜지 않으면 내 기록은 어디에도 공개되지 않습니다.</p>'
-        + '<div class="warn"><b>켜기 전에 꼭 확인하세요</b><ul><li>내가 「공개」로 정한 운동의 <b>부위·종목·무게·횟수·시간</b>이 닉네임과 함께 다른 이용자에게 보입니다. <b>진행 중인 기록도 실시간으로</b> 보입니다.</li><li>이메일·실명은 보이지 않고 닉네임만 보입니다. 닉네임에 개인정보를 쓰지 마세요.</li><li>공개는 운동마다 직접 고릅니다. 언제든 끌 수 있고, 끄면 모든 기록이 바로 비공개로 돌아갑니다.</li><li>조언은 관리팀이 인증한 전문가만 남길 수 있으며, 부적절한 글은 신고할 수 있습니다.</li></ul></div>'
+        + '<div class="warn"><b>켜기 전에 꼭 확인하세요</b><ul><li>내가 「공개」로 정한 운동의 <b>부위·종목·무게·횟수·시간</b>이 닉네임과 함께 다른 이용자에게 보입니다. <b>진행 중인 기록도 실시간으로</b> 보입니다.</li><li>이메일·실명은 보이지 않고 닉네임만 보입니다. 닉네임에 개인정보를 쓰지 마세요.</li><li>공개는 운동마다 직접 고릅니다. 언제든 끌 수 있고, 끄면 모든 기록이 바로 비공개로 돌아갑니다.</li><li>조언은 관리팀이 인증한 전문가만 남길 수 있으며, 부적절한 글은 신고할 수 있습니다.</li><li>켜면 <a href="/policies/community.html" target="_blank" rel="noopener">커뮤니티 이용 정책</a>(금지 내용·신고·조치 기준)에 따릅니다.</li></ul></div>'
         + '<div class="fld"><label for="cm-nick">닉네임 (한글·영문·숫자·_ 2~12자)</label><input class="in" id="cm-nick" maxlength="12" value="' + esc(cm && cm.nickname || '') + '" autocomplete="off"></div>'
         + '<button class="btn pri" data-act="comOn" style="width:100%">커뮤니티 켜기</button></div>' + foot();
     }
@@ -552,7 +552,7 @@
         if (m === 'adv') { var b = (v.adv || '').trim(); if (!b) { toast('내용을 입력해 주세요', true); return openDetail(id); } return again(S.sb.rpc('wk_advice_add', { p_session: id, p_body: b }).then(function (x) { if (!x.error) toast('조언을 등록했습니다'); return x; })); }
         if (m.indexOf('adel:') === 0) { var aid = m.slice(5); return confirmDlg('조언 삭제', '이 조언을 삭제합니다. 삭제하면 <b>복원할 수 없습니다.</b>', '삭제', true).then(function (ok) { if (!ok) return openDetail(id); again(S.sb.rpc('wk_advice_delete', { p_id: aid })); }); }
         if (m.indexOf('rep:') === 0) { var tgt = m.slice(4), kind = tgt === 'session' ? 'session' : 'advice', tid = tgt === 'session' ? id : tgt;
-          return sheet('<h2>신고하기</h2><p>부적절한 내용이면 사유를 적어 주세요. 관리팀이 확인합니다.</p><div class="fld"><textarea class="in" data-f="why" rows="3" maxlength="300"></textarea></div><div class="row"><button class="btn" data-m="cancel">취소</button><button class="btn pri" data-m="ok">신고</button></div>', function (z) { if (!z.why.trim()) { toast('사유를 입력해 주세요', true); return false; } return true; }).then(function (z) {
+          return sheet('<h2>신고하기</h2><p>부적절한 내용이면 사유를 적어 주세요. 관리팀이 확인합니다. <a href="/policies/community.html" target="_blank" rel="noopener">커뮤니티 이용 정책</a></p><div class="fld"><textarea class="in" data-f="why" rows="3" maxlength="300"></textarea></div><div class="row"><button class="btn" data-m="cancel">취소</button><button class="btn pri" data-m="ok">신고</button></div>', function (z) { if (!z.why.trim()) { toast('사유를 입력해 주세요', true); return false; } return true; }).then(function (z) {
             if (!z || z._m !== 'ok') return openDetail(id);
             S.sb.rpc('wk_report', { p_kind: kind, p_target: tid, p_reason: z.why.trim() }).then(function (x) { toast(x.error ? comErr(x.error) : '신고했습니다. 관리팀이 확인합니다', !!x.error); openDetail(id); });
           }); }

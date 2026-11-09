@@ -1219,6 +1219,7 @@ function viewCommunity() {
       <div class="eyebrow">Community · ${S.posts.length} threads</div>
       <h1>같은 알러지를 겪는 보호자들의 기록.</h1>
       <p class="ph-sub">내 기록을 그대로 올리면, 답변자는 같은 양식에 숫자를 넣어 개선안을 제안합니다.</p>
+      <p class="tiny muted" style="margin-top:6px">글을 올리기 전 <a href="/policies/community.html" target="_blank" rel="noopener" style="text-decoration:underline">커뮤니티 이용 정책</a>을 확인해 주세요. 부적절한 글은 <a href="mailto:admin@datasmith.co.kr?subject=%5BPet%20%EC%BB%A4%EB%AE%A4%EB%8B%88%ED%8B%B0%20%EC%8B%A0%EA%B3%A0%5D" style="text-decoration:underline">admin@datasmith.co.kr</a>로 신고할 수 있습니다.</p>
     </div>
   </div>
 
