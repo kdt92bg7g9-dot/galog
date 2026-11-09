@@ -362,7 +362,7 @@
     $('os-gear').onclick = function () { openPanel('os-settings'); };
     $('os-searchbtn').onclick = function () { openPanel('os-search'); $('os-q').focus(); };
     $('os-acct').onclick = function () { location.href = '/account.html'; };
-    $('os-logout').onclick = async function () { await sb.auth.signOut(); location.replace('/login.html?next=' + encodeURIComponent('/')); };
+    $('os-logout').onclick = async function () { await sb.auth.signOut(); location.replace('/welcome.html'); };
     document.querySelectorAll('.os-panel').forEach(function (p) {
       p.addEventListener('click', function (e) { if (e.target === p) closePanels(); });
       p.querySelectorAll('.x').forEach(function (x) { x.onclick = closePanels; });
@@ -451,7 +451,7 @@
   function init(session) {
     if (booted) return;                   // 초기화 중복 실행 방지
     booted = true;
-    if (!session) { var seenIntro = true; try { seenIntro = !!localStorage.getItem('ds_intro_seen'); } catch (e) {} location.replace(seenIntro ? '/login.html?next=' + encodeURIComponent('/') : '/welcome.html'); return; }
+    if (!session) { location.replace('/welcome.html'); return; }   /* 로그인 전 첫 화면 = 서비스 소개(메인) */
     email = session.user.email || '';
     window.DS_user = { created_at: session.user.created_at || '' };
     $('os-greet').textContent = '안녕하세요';

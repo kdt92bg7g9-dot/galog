@@ -144,8 +144,8 @@ details p{padding:0 0 22px;color:var(--soft);font-size:15.5px}
   <a href="/welcome.html" aria-label="DATASMITH"><img src="/brand/datasmith-on-dark.svg?v=31e8f82b17" alt="DATASMITH"></a>
   <nav class="links" aria-label="페이지 메뉴"><a href="#why">왜 필요한가요</a><a href="#services">서비스</a><a href="#together">함께 쓰기</a><a href="#safe">안심</a><a href="#faq">자주 묻는 질문</a></nav>
   <span class="sp"></span>
-  <a class="btn ghost sm" href="/login.html" data-go>로그인</a>
-  <a class="btn sm" href="/login.html" data-go>시작하기</a>
+  <a class="btn ghost sm" href="/login.html" data-go id="nav-in">로그인</a>
+  <a class="btn sm" href="/login.html" data-go id="nav-go">시작하기</a>
 </div></header>
 
 <main>
@@ -295,6 +295,9 @@ details p{padding:0 0 22px;color:var(--soft);font-size:15.5px}
 
 <script>
 (function(){
+  /* 이미 로그인한 방문자는 상단 버튼을 「내 서비스로」로 바꿔 보여줌(저장된 로그인 정보 유무만 확인) */
+  try{var has=false;for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^sb-.*-auth-token$/.test(k)){var o=JSON.parse(localStorage.getItem(k)||'null');if(o&&o.access_token){has=true;break}}}
+    if(has){var a=document.getElementById('nav-in');if(a)a.style.display='none';var g=document.getElementById('nav-go');if(g){g.textContent='내 서비스로';g.setAttribute('href','/')}}}catch(e){}
   function seen(){try{localStorage.setItem('ds_intro_seen','1')}catch(e){}}
   document.querySelectorAll('[data-go]').forEach(function(a){a.addEventListener('click',seen)});
   var v=document.getElementById('v'),box=document.getElementById('video'),pl=document.getElementById('play');
