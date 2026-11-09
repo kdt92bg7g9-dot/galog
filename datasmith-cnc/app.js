@@ -7,7 +7,7 @@
   var SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
   var MAIL = '<a href="mailto:admin@datasmith.co.kr">관리팀</a>';
   var D = window.CNC_DATA, KO = D.KO, TABLE = 'cnc_entries', PAGE = 150;
-  var S = { sort: 'date_desc', gopen: {}, sb: null, uid: null, rows: [], tab: 'book', year: 'all', kind: 'all', dir: 'all', q: '', selecting: false, sel: {}, limit: PAGE, missing: false, imp: null, pq: '', prep: { kind: 'wedding', relation: 'friend', person: '', attended: true }, undo: null };
+  var S = { view: (function () { try { return localStorage.getItem('cnc.view') === 'spine' ? 'spine' : 'list'; } catch (e) { return 'list'; } })(), sort: 'date_desc', gopen: {}, sb: null, uid: null, rows: [], tab: 'book', year: 'all', kind: 'all', dir: 'all', q: '', selecting: false, sel: {}, limit: PAGE, missing: false, imp: null, pq: '', prep: { kind: 'wedding', relation: 'friend', person: '', attended: true }, undo: null };
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function won(n) { n = +n || 0; if (n >= 10000 && n % 10000 === 0) return (n / 10000).toLocaleString('ko-KR') + '만원'; return n.toLocaleString('ko-KR') + '원'; }
@@ -112,7 +112,7 @@
     var h = '<div id="kp"></div>';
     h += '<div class="card ft"><div class="row"><select class="sel" id="f-year" aria-label="연도"><option value="all">전체 기간</option>' + ys.map(function (y) { return '<option value="' + y + '"' + (String(S.year) === y ? ' selected' : '') + '>' + y + '년</option>'; }).join('') + '</select>'
       + '<select class="sel" id="f-kind" aria-label="구분"><option value="all">모든 구분</option>' + opts(D.KINDS, S.kind) + '</select></div>'
-      + '<div class="row" style="margin-top:8px"><select class="sel" id="f-sort" aria-label="정렬">' + opts([['date_desc', '정렬: 날짜 최신순'], ['date_asc', '정렬: 날짜 오래된순'], ['amt_desc', '정렬: 금액 높은 순'], ['amt_asc', '정렬: 금액 낮은 순']], S.sort) + '</select></div>'
+      + '<div class="row" style="margin-top:8px"><select class="sel" id="f-sort" aria-label="정렬">' + opts([['date_desc', '정렬: 날짜 최신순'], ['date_asc', '정렬: 날짜 오래된순'], ['amt_desc', '정렬: 금액 높은 순'], ['amt_asc', '정렬: 금액 낮은 순']], S.sort) + '</select><div class="seg2" id="f-view" aria-label="보기 방식"><button type="button" data-act="view" data-v="list" aria-pressed="' + (S.view === 'list') + '">목록</button><button type="button" data-act="view" data-v="spine" aria-pressed="' + (S.view === 'spine') + '">양면</button></div></div>'
       + '<div class="row" style="margin-top:8px"><div class="seg2 wide" id="f-dir"><button type="button" data-act="dir" data-v="all" aria-pressed="' + (S.dir === 'all') + '">전체</button><button type="button" data-act="dir" data-v="out" aria-pressed="' + (S.dir === 'out') + '">보낸 마음</button><button type="button" data-act="dir" data-v="in" aria-pressed="' + (S.dir === 'in') + '">받은 마음</button></div></div>'
       + '<input class="in" id="f-q" type="search" placeholder="이름·메모 검색" value="' + esc(S.q) + '" style="margin-top:8px" aria-label="검색" autocomplete="off"></div>';
     h += '<div class="row spread" style="margin:4px 0 10px"><button class="btn pri grow" data-act="add">+ 기록 추가</button><button class="btn" data-act="selmode" aria-pressed="' + S.selecting + '">' + (S.selecting ? '선택 끝내기' : '선택') + '</button></div>';
@@ -141,6 +141,16 @@
       var fl = list.slice(0, S.limit), tot = list.reduce(function (t, r) { return t + r.amount; }, 0);
       el.innerHTML = '<div class="card flist"><div class="fl-h"><b>' + (S.sort === 'amt_desc' ? '금액 높은 순' : '금액 낮은 순') + '</b><span class="muted">' + list.length + '건 · 합계 ' + won(tot) + '</span></div>' + fl.map(flRow).join('') + '</div>' + (list.length > fl.length ? '<button class="btn" data-act="more" style="width:100%;margin-top:10px">더 보기 (' + (list.length - fl.length) + '건 남음)</button>' : ''); bulk(); return;
     }
+    if (S.view === 'list') {   /* 목록 보기(기본): 월별 카드 + 한 줄 기록, 같은 날은 날짜를 한 번만 */
+      var sl = list.slice(0, S.limit), lh = '', lcur = '', pd = '', msum = {};
+      list.forEach(function (r) { var k = r.event_date.slice(0, 7); msum[k] = msum[k] || { o: 0, i: 0 }; msum[k][r.direction === 'out' ? 'o' : 'i'] += r.amount; });
+      sl.forEach(function (r) {
+        var k = r.event_date.slice(0, 7);
+        if (k !== lcur) { if (lcur) lh += '</div>'; lcur = k; pd = ''; lh += '<div class="card flist"><div class="fl-h"><b>' + ymL(r.event_date) + '</b><span class="muted">' + (msum[k].o ? '보냄 ' + won(msum[k].o) : '') + (msum[k].o && msum[k].i ? ' · ' : '') + (msum[k].i ? '받음 ' + won(msum[k].i) : '') + '</span></div>'; }
+        lh += flRow(r, r.event_date !== pd); pd = r.event_date;
+      });
+      el.innerHTML = lh + '</div>' + (list.length > sl.length ? '<button class="btn" data-act="more" style="width:100%;margin-top:10px">더 보기 (' + (list.length - sl.length) + '건 남음)</button>' : ''); bulk(); return;
+    }
     /* 같은 날·같은 경조사·같은 방향이 5건 이상이면(예: 내 결혼식 축의금) 하나의 묶음으로 접어서 보여 줍니다 */
     var GMIN = 5, cnt = {}; list.forEach(function (r) { var k = gk(r); cnt[k] = (cnt[k] || 0) + 1; });
     var units = [], seenG = {};
@@ -161,10 +171,10 @@
     if (used < list.length) h += '<button class="btn" data-act="more" style="width:100%;margin-top:10px">더 보기 (' + (list.length - used) + '건 남음)</button>';
     el.innerHTML = h; bulk();
   }
-  function flRow(r) {
-    var on = !!S.sel[r.id];
+  function flRow(r, showDate) {
+    var on = !!S.sel[r.id]; if (showDate == null) showDate = true;
     return '<button type="button" class="fr ' + r.direction + (on ? ' on' : '') + '" data-act="ent" data-id="' + r.id + '"' + (S.selecting ? ' role="checkbox" aria-checked="' + on + '"' : '') + '>' + (S.selecting ? '<span class="ck2" aria-hidden="true">' + (on ? '✓' : '') + '</span>' : '')
-      + '<span class="fd num">' + r.event_date.slice(2).replace(/-/g, '.') + '</span><b>' + esc(r.person) + '</b><span class="m">' + esc(KO.dir(r.direction)) + ' · ' + esc(KO.kindOf(r)) + ' · ' + esc(KO.rel(r.relation)) + (r.attended ? '' : ' · 불참') + '</span><span class="a num">' + (r.amount ? won(r.amount) : '—') + '</span></button>';
+      + '<span class="fd num">' + (showDate ? (S.sort === 'amt_desc' || S.sort === 'amt_asc' ? r.event_date.slice(2).replace(/-/g, '.') : md(r.event_date)) : '') + '</span><b>' + esc(r.person) + '</b><span class="m">' + esc(KO.kindOf(r)) + ' · ' + esc(KO.rel(r.relation)) + (r.attended ? '' : ' · 불참') + (r.gift !== 'cash' ? ' · ' + esc(KO.gift(r.gift)) : '') + '</span><span class="dc ' + r.direction + '">' + (r.direction === 'out' ? '보냄' : '받음') + '</span><span class="a num">' + (r.amount ? won(r.amount) : '—') + '</span></button>';
   }
   function groupHtml(u) {
     var rows = u.rows.slice().sort(function (x, y) { return y.amount - x.amount || (x.person < y.person ? -1 : 1); }), r0 = rows[0], k = u.g, sum = rows.reduce(function (t, x) { return t + x.amount; }, 0);
@@ -439,6 +449,7 @@
     selall: function () { filtered().forEach(function (r) { S.sel[r.id] = true; }); drawList(); },
     selnone: function () { S.sel = {}; drawList(); },
     more: function () { S.limit += PAGE; drawList(); },
+    view: function (b) { S.view = b.getAttribute('data-v'); try { localStorage.setItem('cnc.view', S.view); } catch (e) {} S.limit = PAGE; render(); },
     gtoggle: function (b) { var k = b.getAttribute('data-k'); S.gopen[k] = !S.gopen[k]; drawList(); },
     gsel: function (b) { var k = b.getAttribute('data-k'), rs = S.rows.filter(function (r) { return gk(r) === k; }), all = rs.every(function (r) { return S.sel[r.id]; }); rs.forEach(function (r) { S.sel[r.id] = !all; }); drawList(); },
     ent: function (b) { var r = byId(b.getAttribute('data-id')); if (!r) return; if (S.selecting) { S.sel[r.id] = !S.sel[r.id]; drawList(); return; } openEntry(r); },

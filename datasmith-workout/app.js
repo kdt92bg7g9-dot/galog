@@ -220,13 +220,13 @@
       return '<div class="qi"><div class="qn"><b>' + esc(x.name) + '</b><span class="sub"> ' + esc(x.part) + '</span><button type="button" class="exi" data-act="exdemo" data-v="' + esc(x.key) + '" aria-label="' + esc(x.name) + ' 동작 영상 검색(YouTube, 새 탭)">▶ 영상</button>' + '<button class="btn sm" data-act="qdel" data-v="' + i + '" aria-label="' + esc(x.name) + ' 빼기">빼기</button>' + '</div><div class="qc">' + stepper(i, 'sets', x.sets, '세트', 1, 20) + stepper(i, 'reps', x.reps, '회', 1, 100) + (x.part === '유산소' ? '' : stepper(i, 'w', x.w || 0, 'kg', 0, 500, 2.5)) + stepper(i, 'rest', x.rest, '초 휴식', 0, 600, 15) + '</div></div>';
     }).join('') + '<p class="sub" style="margin-top:8px">무게(kg)는 여기서 미리 정해 두면 첫 세트에 채워지고, 세트를 시작할 때마다 다시 확인합니다.</p>';
     h += pubBox() + '<button class="btn pri" data-act="startGym" style="width:100%;margin-top:10px"' + (S.queue.length ? '' : ' disabled') + '>스톱워치 시작</button></div>';
-    h += '<div class="card"><h2>운동 종목</h2><div class="fld" style="margin-top:8px"><input class="in" id="exq" placeholder="종목 검색 (예: 벤치, 스쿼트)" value="' + esc(S.q) + '" aria-label="종목 검색"></div>';
+    h += '<div class="card"><h2>운동 종목</h2><div class="fld" style="margin-top:8px"><input class="in" id="exq" placeholder="종목 검색 (예: 벤치, 스쿼트)" value="' + esc(S.q) + '" aria-label="종목 검색" autocomplete="off"></div><div id="exres">';
     S.sel.forEach(function (p) {
       var g = list.filter(function (e) { return e.part === p; }); if (!g.length) return;
       h += '<h3 class="gh">' + esc(p) + '</h3><div class="chips">' + g.map(function (e) { var on = S.queue.some(function (x) { return x.key === e.key; }); return '<span class="exw"><button type="button" data-act="exadd" data-v="' + esc(e.key) + '" aria-pressed="' + on + '" title="' + esc(e.sub + (e.gear ? ' · ' + e.gear : '')) + '">' + esc(e.name) + '</button><button type="button" class="exi" data-act="exdemo" data-v="' + esc(e.key) + '" aria-label="' + esc(e.name) + ' 동작 영상 검색(YouTube, 새 탭)">▶</button>' + (e.custom ? '<button type="button" class="exx" data-act="customDel" data-v="' + esc(e.id) + '" aria-label="' + esc(e.name) + ' 삭제(내가 추가한 운동)">' + '<svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' : '') + '</span>'; }).join('') + '</div>';
     });
     if (!list.length) h += '<p class="sub" style="margin-top:10px">검색 결과가 없습니다. 아래에서 직접 추가할 수 있어요.</p>';
-    h += '<button class="btn" data-act="customAdd" style="margin-top:14px;width:100%">+ 목록에 없는 운동 직접 추가</button></div>';
+    h += '</div><button class="btn" data-act="customAdd" style="margin-top:14px;width:100%">+ 목록에 없는 운동 직접 추가</button></div>';
     return h + foot();
   }
   function stepper(i, f, v, unit, min, max, step) {
@@ -728,7 +728,11 @@
       if (e.target.id === 'pub-next') S.pubNext = e.target.checked;
     });
     root().addEventListener('input', function (e) {
-      if (e.target.id === 'exq') { S.q = e.target.value; var p = e.target.selectionStart; render(); var n = $('exq'); if (n) { n.focus(); try { n.setSelectionRange(p, p); } catch (er) {} } }
+      if (e.target.id === 'exq') {   /* 입력칸은 그대로 두고 결과 목록만 갱신 → 한글 조합이 끊기지 않음 */
+        S.q = e.target.value;
+        var t = document.createElement('div'); t.innerHTML = viewPick(); var nr = t.querySelector('#exres'), or = $('exres');
+        if (nr && or) or.innerHTML = nr.innerHTML; else render();
+      }
     });
   }
   function resume() {
