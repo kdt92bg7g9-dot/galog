@@ -210,6 +210,7 @@ begin
   return jsonb_build_object('ok', true, 'file_quota', public.livera_storage_quota(p_user, 'file'), 'db_quota', public.livera_storage_quota(p_user, 'db'));
 end $$;
 
+drop function if exists public.admin_storage_top(int);
 create or replace function public.admin_storage_top(p_limit int default 30)
 returns table(r_user uuid, r_email text, r_tier text, r_db_used bigint, r_db_quota bigint, r_file_used bigint, r_file_quota bigint)
 language plpgsql stable security definer set search_path = public, pg_temp as $$
