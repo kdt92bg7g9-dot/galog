@@ -105,6 +105,10 @@ html[data-ds-service="cv"] h1,html[data-ds-service="cv"] h2{letter-spacing:-.01e
 /* Asset 등록 ＋ 단추(자체 구현, 고정 남색)도 서비스 색으로 */
 html[data-ds-brand="asset"] button[aria-label="자산 등록 메뉴"]{background:var(--u-acc)!important;color:var(--u-on)!important}
 
+/* ── 5-b. 위쪽 은은한 포인트 색 번짐 통일 (v3.02.11) — Workout(선형) · Pet(방사형)처럼 나머지 서비스도 같은 느낌으로. 겉모습 전용 ── */
+html[data-ds-brand="business"] body,html[data-ds-brand="cnc"] body{background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 13%,var(--bg)) 0,var(--bg) 300px) no-repeat,var(--bg)}
+html[data-ds-service="asset"] body,html[data-ds-brand="asset"] body,html[data-ds-service="cv"] body{background:radial-gradient(120% 340px at 15% 0,color-mix(in srgb,var(--u-acc) 16%,var(--u-bg)) 0,var(--u-bg) 100%) no-repeat,var(--u-bg)}
+
 /* ============================================================================
    6. 메뉴 아이콘 (v2.74.9) — 본체: /datasmith-menuicons.js · 같은 크기(22px 아이콘·44px 타일)·같은 선 굵기·서비스 색
    ============================================================================ */
