@@ -320,7 +320,7 @@ $('btn-del').onclick=async function(){
   var curTier=null;
   var sb2=(function(){try{return window.__liveraSb||(window.__liveraSb=window.supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co','sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-'))}catch(e){return null}})();
   function mmsg(t,ok){var e=$('ms-msg');if(e){e.textContent=t;e.className='msg '+(ok?'ok':'bad');e.style.display='block'}}
-  var TIER_LABEL={free:'Free',plus:'Plus',premium:'Premium',elite:'Elite',master:'Master',business:'Business'};
+  var TIER_LABEL={free:'Free',plus:'Plus',premium:'Premium',elite:'Elite',master:'Master',business:'Business',super:'Super'};
   var SVC_LABEL={livfolio:'DATASMITH Asset',moapet:'DATASMITH Pet',resume:'DATASMITH CV',workout:'DATASMITH Workout',business:'DATASMITH Business'};
   async function loadMembership(){
     try{

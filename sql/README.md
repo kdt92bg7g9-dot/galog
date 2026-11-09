@@ -150,3 +150,7 @@ psql로 실행할 때는 이 파일들을 쓰지 말고 000-master-all-in-one.sq
 ## 1032 보안 보강 — 계정 삭제 함수 본인 확인 (권장 · 가능한 한 빨리)
 - 삭제 함수 2개(purge_account_services·hard_delete_auth_user)에 「본인 또는 서버 키만」 확인 추가, 회원 상세 조회(admin_member_detail)에 관리자 확인 추가. 재실행 안전. 오래된 스키마 파일을 다시 실행했다면 1032를 다시 실행하세요.
 - https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1032-secure-account-delete-rpc.sql
+
+## 1033 Super 등급(관리자 전용, 선택)
+- 필요: 1020 후. 가입 화면·Redeem Code에는 나오지 않고 「회원 권한 관리」에서만 지정하는 비공개 등급. 모든 서비스(Business 포함, 앞으로 추가될 서비스도 자동)를 이용. 롤백: 1033-membership-super-rollback.sql (Super 회원은 Master로 변경)
+- https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1033-membership-super.sql

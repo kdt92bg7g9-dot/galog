@@ -254,8 +254,8 @@ function __dsMountSvc() {
   }
 
   /* ===== 로그인 직후 멤버십 상태 알림 (실제 DB 기준 · 5초 후 자동 소멸) ===== */
-  var TIER_KO = { free:'Free', plus:'Plus', premium:'Premium', elite:'Elite', master:'Master', business:'Business' };
-  var TIER_COL = { master:'#F2D98A', elite:'#E3C98F', premium:'#C9B8E8', plus:'#8FBFE3', free:'#8E8D8A', business:'#E8B04B' };
+  var TIER_KO = { free:'Free', plus:'Plus', premium:'Premium', elite:'Elite', master:'Master', business:'Business', super:'Super' };
+  var TIER_COL = { super:'#F2D98A', master:'#F2D98A', elite:'#E3C98F', premium:'#C9B8E8', plus:'#8FBFE3', free:'#8E8D8A', business:'#E8B04B' };
   var SVC_KO = { livfolio:'DATASMITH Asset', moapet:'DATASMITH Pet', resume:'DATASMITH CV', workout:'DATASMITH Workout', business:'DATASMITH Business' };
   function showToast(html, ms) {
     try {

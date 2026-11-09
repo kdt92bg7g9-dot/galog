@@ -136,6 +136,7 @@ th{background:#1B1B1D;font-size:11px;letter-spacing:.06em;color:var(--mid);font-
             <option value="elite">Elite — 서비스 수−1개 선택 (Business 제외)</option>
             <option value="master">Master — 전체 서비스 (Business 제외)</option>
             <option value="business">Business — Business 전용 별도 등급</option>
+            <option value="super">Super — 모든 서비스 전체 (Business 포함 · 관리자 전용 비공개 등급)</option>
           </select></div>
         <div><label>이용 만료일 — 비우면 무제한</label><input type="date" id="ed-exp"></div>
       </div>
@@ -177,7 +178,7 @@ th{background:#1B1B1D;font-size:11px;letter-spacing:.06em;color:var(--mid);font-
 var myRole='user', ROLES={}, ROLE_KO={user:'일반 사용자',admin:'관리자',super_admin:'최고 관리자'};
 var sb = supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co','sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-');
 var $ = function(id){return document.getElementById(id)};
-var TIER = { free:'Free', plus:'Plus', premium:'Premium', elite:'Elite', master:'Master', business:'Business' };
+var TIER = { free:'Free', plus:'Plus', premium:'Premium', elite:'Elite', master:'Master', business:'Business', super:'Super' };
 var SVC  = { livfolio:'DATASMITH Asset', moapet:'DATASMITH Pet', resume:'DATASMITH CV', workout:'DATASMITH Workout', business:'DATASMITH Business' };
 var SRC  = { admin_grant:'관리자 직접', membership:'Redeem Code', free7:'무료 체험', grandfathered:'그랜드파더', redeem_code:'Redeem Code' };
 var ACT  = { grant:'부여', change:'변경', extend:'연장', revoke:'회수' };
@@ -275,7 +276,8 @@ function applyTier(){
   var t = $('ed-tier').value;
   document.querySelectorAll('.ed-svc').forEach(function(c){
     var isB = c.value === 'business';
-    if(t === 'master'){ if(isB){ c.disabled = false; } else { c.checked = true; c.disabled = true; } }
+    if(t === 'super'){ c.checked = true; c.disabled = true; }
+    else if(t === 'master'){ if(isB){ c.disabled = false; } else { c.checked = true; c.disabled = true; } }
     else if(t === 'business'){ if(isB){ c.checked = true; c.disabled = true; } else { c.checked = false; c.disabled = true; } }
     else if(t === 'free'){ c.checked = false; c.disabled = true; }
     else { c.disabled = false; }
@@ -317,15 +319,16 @@ $('ed-save').onclick = async function(){
   if(reason.length < 2){ msg.className='msg bad'; msg.textContent='변경 사유를 입력해 주세요.'; return; }
   var svc = [].slice.call(document.querySelectorAll('.ed-svc')).filter(function(c){ return c.checked; }).map(function(c){ return c.value; });
   var wantB = svc.indexOf('business') >= 0;
+  if(tier === 'super') svc = ['livfolio','moapet','resume','workout','business'];
   if(tier === 'master') svc = ['livfolio','moapet','resume','workout'].concat(wantB ? ['business'] : []);
   if(tier === 'business') svc = ['business'];
   if(tier === 'free') svc = [];
-  if(tier !== 'free' && tier !== 'master' && tier !== 'business' && !svc.length){ msg.className='msg bad'; msg.textContent='허용할 서비스를 선택해 주세요.'; return; }
+  if(tier !== 'free' && tier !== 'master' && tier !== 'super' && tier !== 'business' && !svc.length){ msg.className='msg bad'; msg.textContent='허용할 서비스를 선택해 주세요.'; return; }
   var exp = $('ed-exp').value ? new Date($('ed-exp').value + 'T23:59:59+09:00').toISOString() : null;
   btn.disabled=true; msg.className='msg'; msg.textContent='반영하는 중입니다';
   var r = await sb.rpc('admin_set_membership', { p_user:cur, p_tier:tier, p_services:svc, p_expires:exp, p_reason:reason, p_note:note });
   btn.disabled=false;
-  if(r.error){ msg.className='msg bad'; msg.textContent='저장하지 못했습니다 — '+r.error.message; return; }
+  if(r.error){ msg.className='msg bad'; msg.textContent='저장하지 못했습니다 — '+r.error.message+(/INVALID_TIER/.test(r.error.message)?' (서버에 이 등급이 아직 적용되지 않았습니다. Master는 SQL 1020, Super는 SQL 1033을 실행해 주세요.)':''); return; }
   msg.className='msg ok';
   msg.textContent = '권한이 저장되었습니다 — ' + TIER[tier] + ', 서비스 ' + (svc.length ? svc.map(function(s){return SVC[s];}).join(', ') : '없음') + (exp ? ', 만료 ' + fmtD(exp) : ', 기간 무제한') + '.';
   search(); open({ id:cur, email:curEmail }, false);
