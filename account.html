@@ -408,7 +408,6 @@ $('btn-del').onclick=async function(){
       var u=s.data.session.user;
       if(window.DS_loadStorage)window.DS_loadStorage();
       sb.rpc('livera_is_admin').then(function(iaR){ if(iaR && iaR.data === true){ var bc = document.getElementById('btn-console'); if(bc) bc.style.display=''; } });
-      });
       var pend=null;try{pend=JSON.parse(localStorage.getItem('livera.pending')||'null')}catch(e){}
       if(pend){
         localStorage.removeItem('livera.pending');
