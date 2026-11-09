@@ -70,9 +70,28 @@
         }) || { locked: false };
       } catch (e) { return { locked: false }; }
     },
+    /* v2.74.5: DATASMITH 로그인(포털) 세션을 supabase-js 가 "대신 갱신"한 최신 값으로 읽어 옵니다.
+       Pet 이 로그인 갱신 코드를 따로 복사해 쓰면 두 곳이 서로의 갱신 코드를 무효로 만들어 로그인이 풀리던 문제를 막습니다.
+       (Pet 은 이제 포털의 갱신 코드를 복사하지 않고, 접근 토큰만 받아 씁니다.) */
+    async portalSession() {
+      try {
+        for (let i = 0; i < 25 && !(window.supabase && window.supabase.createClient); i++) await new Promise(r => setTimeout(r, 120));
+        if (!(window.supabase && window.supabase.createClient)) return null;
+        const sbp = window.__liveraGateSb || (window.__liveraGateSb = window.supabase.createClient(BASE, C.supabaseAnonKey));
+        const r = await sbp.auth.getSession();
+        const ss = r && r.data && r.data.session;
+        if (!ss || !ss.access_token) return null;
+        return ss;
+      } catch (e) { return null; }
+    },
+    takePortal(ss) {
+      const left = ss.expires_at ? Math.max(60, ss.expires_at - Math.floor(Date.now() / 1000)) : 3000;
+      this.setSession({ access_token: ss.access_token, refresh_token: '', expires_in: left });
+    },
     async ensureToken() {
       if (!this.session) throw new Error('not_authenticated');
       if (this.session.expires_at && Date.now() < this.session.expires_at - 60000) return;
+      { const ps = await this.portalSession(); if (ps) { this.takePortal(ps); return; } }
       if (!this.session.refresh_token) throw new Error('not_authenticated');
       const r = await netRetry(() => fetch(BASE + '/auth/v1/token?grant_type=refresh_token', {
         method: 'POST',
@@ -131,6 +150,14 @@
           } catch (e) { this.clearSession(); }
         }
       }
+      /* v2.74.5: 포털 세션이 있으면 그것을 우선 사용 (가장 최신·갱신 보장) */
+      try {
+        const ps0 = await this.portalSession();
+        if (ps0 && ps0.user && (ps0.user.email_confirmed_at || ps0.user.confirmed_at)) {
+          this.takePortal(ps0);
+          return await this.buildAccount(ps0.user.id, ps0.user.email, ps0.user.user_metadata && ps0.user.user_metadata.display_name);
+        }
+      } catch (e) { if (/탈퇴 처리된/.test(e && e.message)) throw e; if (e instanceof TypeError) return null; }
       const saved = read(LS_SES, null);
       if (!saved || !saved.access_token) {
         // [SSO] DATASMITH 포털 세션을 그대로 이어받습니다 (별도 로그인 불필요).
@@ -141,7 +168,7 @@
             if (ur.ok) {
               var ud = await ur.json();
               if (ud && ud.email_confirmed_at) {
-                this.setSession({ access_token: shared.access_token, refresh_token: shared.refresh_token || '', expires_in: Number(shared.expires_in || 3600) });
+                this.setSession({ access_token: shared.access_token, refresh_token: '', expires_in: Number(shared.expires_in || 3600) });
                 return await this.buildAccount(ud.id, ud.email, ud.user_metadata && ud.user_metadata.display_name);
               }
             }
