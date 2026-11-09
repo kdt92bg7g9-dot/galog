@@ -212,7 +212,7 @@
       + (canPick ? '<div class="warn"><b>이 기기에서는 연락처 앱에서 바로 고를 수 있어요.</b><br><button class="btn pri" data-m="pick" style="margin-top:8px">연락처에서 선택</button></div>' : '')
       + '<div class="warn"><b>① 휴대폰 연락처 파일(.vcf)</b><br><span class="sub">아이폰·갤럭시 모두 연락처 앱에서 <b>.vcf</b> 파일로 내보낼 수 있어요. 아이폰은 웹에서 연락처를 바로 열 수 없어 이 방법을 써요.<br>· 갤럭시: 연락처 앱 → 메뉴(≡) → 연락처 관리 → 연락처 가져오기/내보내기 → 내보내기<br>· 아이폰: 연락처 앱에서 사람을 골라 「연락처 공유」(여러 명은 iCloud.com 의 주소록에서 선택 후 vCard 내보내기)<br>기종·버전에 따라 메뉴 이름이 조금 다를 수 있어요.</span></div>'
       + '<div class="warn"><b>② CSV 파일로 한꺼번에 추가·수정</b><br><span class="sub">양식을 내려받아 엑셀에서 채운 뒤 올리세요. 「현재 주소록 CSV」를 내려받아 고쳐 올리면 <b>일괄 수정</b>이 됩니다(id 칸은 지우지 마세요). 엑셀에서 앞자리 0 이 사라져도 전화번호는 자동 보정돼요.</span><div class="row" style="margin-top:8px"><button class="btn sm" data-m="tpl">양식 내려받기</button><button class="btn sm" data-m="cur">현재 주소록 CSV 내려받기</button></div></div>'
-      + '<label class="btn pri" style="display:block;text-align:center;margin-top:10px">파일 선택 (.vcf · .csv)<input id="ab-file" type="file" accept=".vcf,.csv,.txt,text/vcard,text/csv" hidden></label>'
+      + '<label class="btn pri" style="margin-top:10px">파일 선택 (.vcf · .csv)<input id="ab-file" type="file" accept=".vcf,.csv,.txt,text/vcard,text/csv" hidden></label>'
       + '<div class="row" style="margin-top:10px"><span class="grow"></span><button class="btn" data-m="cancel">닫기</button></div>').then(function (v) {
       if (!v) return;
       if (v._m === 'pick') return pick();

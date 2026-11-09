@@ -80,7 +80,7 @@
   function people() { var m = {}; S.rows.forEach(function (r) { m[r.person] = (m[r.person] || 0) + 1; }); return Object.keys(m).sort(function (a, b) { return m[b] - m[a]; }); }
 
   /* ---------- 틀 ---------- */
-  var TABS = [['book', '장부'], ['people', '사람'], ['ab', '주소록'], ['prep', '준비'], ['imp', '가져오기'], ['set', '설정']];
+  var TABS = [['book', '장부'], ['people', '사람'], ['ab', '주소록'], ['prep', '기록하기'], ['imp', '가져오기'], ['set', '설정']];
   function head() {
     return '<div class="head"><div class="grow"><div class="tag">DATASMITH C&amp;C</div><h1>경조사 장부</h1><p class="sub">기쁨과 슬픔 사이, 주고받은 마음의 기록</p></div></div>'
       + '<div class="tabs" role="tablist">' + TABS.map(function (t) { return '<button role="tab" aria-selected="' + (S.tab === t[0]) + '" data-act="tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
@@ -352,7 +352,8 @@
   /* ---------- 준비 (경조사비 참고) ---------- */
   function viewPrep() {
     var P = S.prep, a = D.advise(S.rows, P), p = people();
-    var h = '<div class="card"><h2>경조사비 참고</h2><p class="sub">갈 곳의 종류와 관계를 고르면, 내 기록과 받은 마음을 바탕으로 금액을 참고해 드려요.</p>'
+    var h = '<div class="card"><h2>마음 기록하기</h2><p class="sub">경조사가 있을 때마다 바로 남기세요. 이름·금액만 적으면 됩니다.</p><div class="row" style="gap:8px"><button class="btn pri" data-act="recout" style="flex:1">보낸 마음 기록</button><button class="btn" data-act="recin" style="flex:1">받은 마음 기록</button></div></div>'
+      + '<div class="card"><h2>경조사비 참고</h2><p class="sub">갈 곳의 종류와 관계를 고르면, 내 기록과 받은 마음을 바탕으로 금액을 참고해 드려요.</p>'
       + '<div class="fld"><label>구분</label><select class="sel" id="pr-kind">' + opts(D.KINDS, P.kind) + '</select></div>'
       + '<div class="fld"><label>관계</label><select class="sel" id="pr-rel">' + opts(D.RELS, P.relation) + '</select></div>'
       + '<div class="fld"><label>이름 (기록에 있는 분이면 더 정확해요)</label><input class="in" id="pr-person" list="pr-people" maxlength="30" value="' + esc(P.person) + '" placeholder="예: 김민준" autocomplete="off"><datalist id="pr-people">' + p.slice(0, 200).map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist></div></div>';
@@ -458,6 +459,8 @@
     ent: function (b) { var r = byId(b.getAttribute('data-id')); if (!r) return; if (S.selecting) { S.sel[r.id] = !S.sel[r.id]; drawList(); return; } openEntry(r); },
     bedit: bulkEdit, bdel: bulkDelete, undo: undoDelete,
     person: function (b) { openPerson(b.getAttribute('data-k')); },
+    recout: function () { openEntry({ direction: 'out', kind: 'wedding', event_date: D.today(), person: '', relation: 'friend', amount: 0, gift: 'cash', attended: true, memo: '' }); },
+    recin: function () { openEntry({ direction: 'in', kind: 'wedding', event_date: D.today(), person: '', relation: 'friend', amount: 0, gift: 'cash', attended: true, memo: '' }); },
     prepadd: function () { var P = S.prep, a = D.advise(S.rows, P); openEntry({ direction: 'out', kind: P.kind, event_date: D.today(), person: P.person, relation: P.relation, amount: a.suggest, gift: 'cash', attended: true, memo: '' }); },
     readpaste: function () { var t = $('im-paste'); if (!t || !t.value.trim()) return toast('붙여넣은 내용이 없어요', true); prepareImport(D.parseTable(t.value), 'paste'); },
     readjson: function () { var t = $('im-json'); if (!t || !t.value.trim()) return toast('AI 결과를 붙여넣어 주세요', true); prepareImport(D.parseJsonText(t.value), 'ai'); },
