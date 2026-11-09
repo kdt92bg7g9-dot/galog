@@ -1,0 +1,170 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{margin:0;box-sizing:border-box}
+html,body{width:1280px;height:720px;overflow:hidden;background:#0A0A0B;font-family:'Noto Sans CJK KR','Noto Sans CJK JP',sans-serif;color:#F4F3EF;-webkit-font-smoothing:antialiased}
+.abs{position:absolute}
+.sc{position:absolute;inset:0;opacity:0;will-change:opacity,transform,filter}
+#grain{position:absolute;inset:-40px;opacity:.075;mix-blend-mode:overlay;pointer-events:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/></filter><rect width='220' height='220' filter='url(%23n)'/></svg>")}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 50%,transparent 55%,rgba(0,0,0,.6) 100%)}
+#hud{position:absolute;left:56px;top:40px;height:14px;opacity:.5}
+#hud2{position:absolute;right:56px;top:36px;font-size:12px;letter-spacing:.34em;color:#77767A;font-weight:500}
+#prog{position:absolute;left:0;bottom:0;height:2px;background:#F4F3EF;opacity:.5;transform-origin:left}
+.bgglow{position:absolute;inset:0;background:radial-gradient(760px 520px at var(--gx,72%) var(--gy,46%),var(--gc,rgba(143,191,227,.16)),transparent 70%)}
+.ln{display:block;overflow:hidden;padding:.08em 0 .14em;margin-bottom:-.06em}
+.ln>span{display:inline-block;will-change:transform}
+.chip{position:absolute;padding:9px 18px;border:1px solid rgba(244,243,239,.22);border-radius:999px;background:rgba(22,22,24,.72);font-size:17px;font-weight:500;color:#CFCEC9;white-space:nowrap;letter-spacing:.01em}
+.idx{font-size:13px;letter-spacing:.32em;color:#8E8D8A;font-weight:500;display:flex;align-items:center;gap:16px}
+.idx i{display:block;height:1px;width:64px;background:var(--c);opacity:.8}
+.left{position:absolute;left:96px;top:158px;width:560px}
+.left img{height:34px;display:block;margin-top:22px}
+.hl{font-size:56px;font-weight:700;line-height:1.22;letter-spacing:-.03em;margin-top:34px}
+.bl{margin-top:36px}
+.bl div{font-size:22px;color:#D6D5D0;padding:14px 0 14px 0;border-top:1px solid rgba(244,243,239,.1);display:flex;gap:16px;align-items:baseline;font-weight:400}
+.bl div b{font-size:12px;letter-spacing:.2em;color:var(--c);font-weight:700;width:26px}
+.bl div:last-child{border-bottom:1px solid rgba(244,243,239,.1)}
+.pw{position:absolute;left:716px;top:136px;width:480px;height:440px;perspective:1600px}
+.panel{position:absolute;inset:0;border-radius:24px;background:linear-gradient(160deg,#18181b,#101012);border:1px solid rgba(244,243,239,.14);overflow:hidden;box-shadow:0 40px 90px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.02) inset;transform-style:preserve-3d}
+.panel::before{content:"";position:absolute;inset:0;border-radius:24px;padding:1px;background:linear-gradient(150deg,var(--c),transparent 40%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.7;pointer-events:none}
+.panel .ph{height:50px;border-bottom:1px solid rgba(244,243,239,.1);display:flex;align-items:center;padding:0 22px;font-size:12px;color:#8E8D8A;letter-spacing:.24em;font-weight:500}
+.ex{position:absolute;right:22px;bottom:14px;font-size:12px;color:#6f6e72;letter-spacing:.08em}
+.big{font-size:44px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.sm{font-size:15px;color:#9C9B97;letter-spacing:.02em}
+.t1{position:absolute;left:0;right:0;text-align:center;letter-spacing:-.025em}
+.chk{display:flex;align-items:center;gap:22px;font-size:26px;color:#E4E3DE;padding:22px 0;border-top:1px solid rgba(244,243,239,.1);font-weight:400}
+.chk svg{flex:none}
+</style></head><body>
+<div id="root"></div><div id="vig"></div><div id="grain"></div>
+<img id="hud" src="brand/datasmith-on-dark.svg"><div id="hud2"></div><div id="prog"></div>
+<script>
+const C=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),P=(t,a,b)=>C((t-a)/(b-a));
+const E=x=>1-Math.pow(1-x,4),EO=x=>x>=1?1:1-Math.pow(2,-10*x),EIO=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,EB=x=>{const c=1.2;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const root=document.getElementById('root');
+const mk=h=>{const d=document.createElement('div');d.innerHTML=h;return d.firstElementChild};
+const sc=(id,html)=>{const d=mk(`<div class="sc" id="${id}">${html}</div>`);root.appendChild(d);return d};
+const L=(txt,st='',id='')=>`<span class="ln" ${id?`id="${id}"`:''} style="${st}"><span>${txt}</span></span>`;
+const svcs=[
+ {k:'asset',n:'ASSET',c:'#8FBFE3',rgb:'143,191,227',hl:['내 물건의 가치,','자동으로 계산해요'],b:['자산을 사진과 함께 등록','감가상각·일일 사용 비용 계산','처분하면 손익까지 한눈에']},
+ {k:'pet',n:'PET',c:'#7FD1B9',rgb:'127,209,185',hl:['반려동물 기록,','가족과 함께 남겨요'],b:['접종·체중·건강 기록','산책 거리와 활동 기록','공동 보호자와 함께 쓰기']},
+ {k:'cv',n:'CV',c:'#C3B4F2',rgb:'195,180,242',hl:['경력을 정리해','문서로 내보내요'],b:['경력·프로젝트·기술 기록','PDF 저장 · 영문 번역 참고','내가 정한 사람에게만 공유']},
+ {k:'workout',n:'WORKOUT',c:'#F0A58F',rgb:'240,165,143',hl:['운동을 기록하고','보고서로 확인해요'],b:['스톱워치로 세트·휴식 기록','종목별 기록 방식 직접 만들기','월별 보고서와 함께 운동']},
+ {k:'business',n:'BUSINESS',c:'#E8B04B',rgb:'232,176,75',hl:['매출을 적으면','손익이 계산돼요'],b:['매출·비용 입력만 하면 끝','영업이익·원가율 자동 계산','세금 계산·월간 보고서']}
+];
+const panels={
+asset:`<div class="ph">ASSET · 예시 화면</div><div class="abs" style="left:28px;top:70px"><div class="sm">현재 가치(예시)</div><div class="big" id="pv">₩0</div></div><svg class="abs" style="left:20px;top:170px" width="430" height="220" viewBox="0 0 430 220"><line x1="10" y1="200" x2="420" y2="200" stroke="#2c2c30"/><path id="pl" d="M10 30 C90 45 160 80 230 110 S360 160 420 175" fill="none" stroke="#8FBFE3" stroke-width="4" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/><circle id="pd" r="8" fill="#8FBFE3"/></svg><div class="abs sm" style="left:28px;top:395px">구매가 대비 가치 변화를 자동으로 계산</div>`,
+pet:`<div class="ph">PET · 예시 화면</div>`+[['예방접종','완료','#7FD1B9'],['체중','4.2 kg','#F4F3EF'],['오늘 산책','2.1 km','#F4F3EF'],['급여 칼로리','312 kcal','#F4F3EF']].map((r,i)=>`<div class="abs row" id="pr${i}" style="left:24px;right:24px;top:${72+i*86}px;height:70px;border:1px solid rgba(244,243,239,.14);border-radius:14px;background:#19191c;display:flex;align-items:center;justify-content:space-between;padding:0 22px"><span style="font-size:22px;color:#D6D5D0">${r[0]}</span><b style="font-size:24px;color:${r[2]}">${r[1]}</b></div>`).join(''),
+cv:`<div class="ph">CV · 예시 화면</div><div class="abs" style="left:34px;top:72px;width:290px;height:340px;background:#F4F3EF;border-radius:10px;padding:26px"><div id="cvh" style="height:16px;width:120px;background:#2b2b30;border-radius:4px"></div>${[0,1,2,3,4,5,6,7].map(i=>`<div class="cvl" id="cl${i}" style="height:9px;margin-top:${i%4==0?26:11}px;width:${[200,230,170,120,230,210,180,140][i]}px;background:#C9C8D0;border-radius:4px"></div>`).join('')}</div><div class="abs" id="pdfb" style="left:344px;top:88px;padding:12px 18px;border-radius:12px;background:#C3B4F2;color:#0A0A0B;font-weight:700;font-size:18px">PDF 저장</div><div class="abs sm" style="left:344px;top:150px;width:110px;line-height:1.5">영문 번역은<br>참고용</div>`,
+workout:`<div class="ph">WORKOUT · 예시 화면</div><svg class="abs" style="left:110px;top:70px" width="250" height="250" viewBox="0 0 250 250"><circle cx="125" cy="125" r="104" fill="none" stroke="#26262a" stroke-width="14"/><circle id="wr" cx="125" cy="125" r="104" fill="none" stroke="#F0A58F" stroke-width="14" stroke-linecap="round" transform="rotate(-90 125 125)" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg><div class="abs big" id="wt" style="left:0;width:470px;text-align:center;top:164px;font-size:54px">00:00</div><div class="abs" style="left:0;width:470px;text-align:center;top:350px;display:flex;justify-content:center;gap:14px">${[0,1,2,3].map(i=>`<i id="ws${i}" style="width:22px;height:22px;border-radius:50%;border:2px solid #F0A58F;display:block"></i>`).join('')}</div><div class="abs sm" style="left:0;width:470px;text-align:center;top:385px">세트 진행 · 휴식 안내</div>`,
+business:`<div class="ph">BUSINESS · 예시 화면</div>`+[['매출',300,'#E8B04B'],['원가·비용',190,'#6a6a70']].map((r,i)=>`<div class="abs sm" style="left:28px;top:${84+i*74}px">${r[0]}</div><div class="abs" id="bb${i}" style="left:28px;top:${112+i*74}px;height:30px;width:${r[1]}px;background:${r[2]};border-radius:6px;transform-origin:left;transform:scaleX(0)"></div>`).join('')+`<div class="abs" style="left:28px;top:250px;border-top:1px solid rgba(244,243,239,.14);width:414px"></div><div class="abs sm" style="left:28px;top:268px">영업이익(예시)</div><div class="abs big" id="bp" style="left:28px;top:296px;color:#E8B04B">₩0</div><div class="abs sm" style="left:28px;top:372px" id="bc">원가율 0%</div>`
+};
+
+// ---- Scene A
+const A=sc('A',`<div class="bgglow" style="--gx:50%;--gy:50%;--gc:rgba(244,243,239,.05)"></div>
+<div class="abs" style="left:0;right:0;top:238px;text-align:center;font-size:78px;line-height:1.28;letter-spacing:-.035em">${L('흩어진 내 기록,','font-weight:300;color:#B9B8B3','A1')}${L('어디에 두셨나요?','font-weight:800','A2')}</div>`);
+const chipsT=['엑셀 파일','메모장','사진첩','영수증','수첩','나에게 보낸 카톡','캡처 이미지','북마크'];
+const chipPos=[[130,120,1],[900,96,.7],[84,520,.7],[960,560,1],[360,610,.7],[790,632,1],[190,318,.7],[1020,340,.7]];
+chipsT.forEach((t,i)=>A.appendChild(mk(`<div class="chip" id="ch${i}">${t}</div>`)));
+A.appendChild(mk(`<div id="flash" class="abs" style="left:440px;top:210px;width:400px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(244,243,239,.55),transparent 70%);opacity:0"></div>`));
+// ---- Scene B
+const B=sc('B',`<div class="bgglow" style="--gx:50%;--gy:38%;--gc:rgba(195,180,242,.13)"></div>
+<div id="Blg" class="abs" style="left:0;right:0;top:206px;text-align:center"><div id="Blw" style="display:inline-block;position:relative;overflow:hidden;padding:6px 10px"><img src="brand/datasmith-on-dark.svg" style="height:104px;display:block"><div id="Bsw" style="position:absolute;top:0;bottom:0;width:90px;left:0;background:linear-gradient(105deg,transparent 0,rgba(255,255,255,.5) 50%,transparent 100%);mix-blend-mode:soft-light"></div></div></div>
+<div class="abs" style="left:0;right:0;top:394px;text-align:center;font-size:44px;font-weight:600;letter-spacing:-.025em">${L('하나의 계정으로, 모든 기록을 한곳에','','B1')}</div>
+<div class="abs" id="B2" style="left:0;right:0;top:476px;text-align:center;font-size:19px;color:#8E8D8A;letter-spacing:.34em;font-weight:500">자산 · 반려동물 · 경력 · 운동 · 사업</div>
+<div class="abs" id="B3" style="left:0;right:0;top:596px;text-align:center;font-size:15px;color:#C3B4F2;letter-spacing:.3em;font-weight:500;font-style:normal">UNDEFINED DATA, DEFINED BY YOU.</div>`);
+// ---- service scenes
+svcs.forEach((s,i)=>{
+ sc('S_'+s.k,`<div class="bgglow" style="--gc:rgba(${s.rgb},.2)"></div>
+ <div class="left" style="--c:${s.c}"><div class="idx" id="${s.k}i"><span>0${i+1} / 05</span><i></i><span style="color:${s.c}">${s.n}</span></div><img id="${s.k}lg" src="brand/${s.k}-on-dark.svg">
+ <div class="hl">${L(s.hl[0],'',s.k+'h0')}${L(s.hl[1],'',s.k+'h1')}</div>
+ <div class="bl">${s.b.map((b,j)=>`<div id="${s.k}b${j}"><b>0${j+1}</b>${b}</div>`).join('')}</div></div>
+ <div class="pw" style="--c:${s.c}"><div class="panel" id="${s.k}P">${panels[s.k]}<div class="ex">예시 화면</div></div></div>`)
+});
+// ---- Scene C
+const Cc=sc('Cc',`<div class="bgglow" style="--gx:50%;--gy:62%;--gc:rgba(244,243,239,.07)"></div>
+<div class="abs" style="left:0;right:0;top:92px;text-align:center;font-size:46px;font-weight:700;letter-spacing:-.03em">${L('하나의 계정으로 모두 연결','','C1')}</div>
+<div class="abs" id="C2" style="left:0;right:0;top:168px;text-align:center;font-size:21px;color:#9C9B97">가족·동료와는 서로 확인한 뒤에만, 원하는 범위만 함께 써요</div>
+<svg class="abs" width="1280" height="720" id="Csvg" style="left:0;top:0"></svg>
+<div class="abs" id="C3" style="left:0;right:0;top:664px;text-align:center;font-size:15px;color:#8E8D8A;letter-spacing:.2em">삶에 필요한 영역을 계속 더해 갑니다</div>`);
+const csvg=document.getElementById('Csvg');const cx=640,cy=430;
+svcs.forEach((s,i)=>{const a=(-90+i*60)*Math.PI/180;s.x=cx+Math.cos(a)*330;s.y=cy+Math.sin(a)*170});
+const ghost={x:cx+Math.cos((-90+5*60)*Math.PI/180)*330,y:cy+Math.sin((-90+5*60)*Math.PI/180)*170};
+let h='';
+svcs.forEach((s,i)=>{h+=`<line id="cl_${i}" x1="${cx}" y1="${cy}" x2="${s.x}" y2="${s.y}" stroke="${s.c}" stroke-width="1.5" stroke-opacity=".6" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/><circle id="cp_${i}" r="3.5" fill="${s.c}" opacity="0"/>`});
+h+=`<line id="cl_g" x1="${cx}" y1="${cy}" x2="${ghost.x}" y2="${ghost.y}" stroke="#F4F3EF" stroke-width="1.2" stroke-opacity=".28" stroke-dasharray="4 7" opacity="0"/>`;
+h+=`<circle id="ccore0" cx="${cx}" cy="${cy}" r="62" fill="none" stroke="#F4F3EF" stroke-opacity=".25"/><circle id="ccore" cx="${cx}" cy="${cy}" r="56" fill="#F4F3EF"/><text x="${cx}" y="${cy+7}" text-anchor="middle" font-size="21" font-weight="800" fill="#0A0A0B">내 계정</text>`;
+svcs.forEach((s,i)=>{h+=`<g id="cn_${i}" opacity="0"><circle cx="${s.x}" cy="${s.y}" r="44" fill="#121214" stroke="${s.c}" stroke-width="2"/><text x="${s.x}" y="${s.y+6}" text-anchor="middle" font-size="17" font-weight="700" fill="${s.c}">${s.n[0]+s.n.slice(1).toLowerCase()}</text></g>`});
+h+=`<g id="cn_g" opacity="0"><circle cx="${ghost.x}" cy="${ghost.y}" r="44" fill="none" stroke="#F4F3EF" stroke-opacity=".4" stroke-width="1.5" stroke-dasharray="3 6"/><text x="${ghost.x}" y="${ghost.y+9}" text-anchor="middle" font-size="30" font-weight="300" fill="#F4F3EF" fill-opacity=".7">+</text></g>`;
+csvg.innerHTML=h;
+// ---- Scene D
+const chk=`<svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="13.5" fill="none" stroke="#C3B4F2" stroke-width="1.5"/><path d="M9 15.5l4 4 8-9" fill="none" stroke="#C3B4F2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const D=sc('D',`<div class="bgglow" style="--gx:50%;--gy:90%;--gc:rgba(195,180,242,.1)"></div>
+<div class="abs" style="left:0;right:0;top:120px;text-align:center;font-size:52px;font-weight:700;letter-spacing:-.03em">${L('내 기록은 내가 관리해요','','D1')}</div>
+<div class="abs" style="left:360px;width:560px;top:250px">${['언제든 백업 파일로 내보내기','삭제는 내 계정에서 직접','건강·세금 등 분석은 참고용 안내'].map((t,i)=>`<div class="chk" id="Dc${i}">${chk}<span>${t}</span></div>`).join('')}<div style="border-top:1px solid rgba(244,243,239,.1)"></div></div>`);
+// ---- END
+const END=sc('END',`<div class="bgglow" style="--gx:50%;--gy:44%;--gc:rgba(195,180,242,.16)"></div>
+<div id="Elg" class="abs" style="left:0;right:0;top:168px;text-align:center"><div id="Elw" style="display:inline-block;position:relative;overflow:hidden;padding:6px 10px"><img src="brand/datasmith-on-dark.svg" style="height:92px;display:block"><div id="Esw" style="position:absolute;top:0;bottom:0;width:80px;left:0;background:linear-gradient(105deg,transparent 0,rgba(255,255,255,.5) 50%,transparent 100%);mix-blend-mode:soft-light"></div></div></div>
+<div class="abs" style="left:0;right:0;top:330px;text-align:center;font-size:34px;font-weight:300;letter-spacing:-.02em;color:#E4E3DE">${L('정의되지 않은 데이터를, 나의 기준으로.','','E1')}</div>
+<div class="abs" id="E2" style="left:0;right:0;top:412px;text-align:center;font-size:15px;color:#C3B4F2;letter-spacing:.3em;font-weight:500">CRAFT YOUR LIFE WITH DATA.</div>
+<div class="abs" id="Ebtn" style="left:50%;top:500px;margin-left:-190px;width:380px;height:68px;border-radius:14px;background:#F4F3EF;color:#0A0A0B;display:flex;align-items:center;justify-content:center;gap:12px;font-size:24px;font-weight:700;letter-spacing:-.01em">지금 바로 시작하기<svg width="26" height="26" viewBox="0 0 26 26"><path d="M5 13h15M14 6l7 7-7 7" fill="none" stroke="#0A0A0B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<div class="abs" id="E3" style="left:0;right:0;top:590px;text-align:center;font-size:17px;color:#8E8D8A;letter-spacing:.08em">datasmith.co.kr · 가입 후 7일 무료 체험(Business 제외)</div>`);
+// ---- timeline
+const T={A:[0,6.8],B:[6.3,12.8]};let at=12.3;svcs.forEach(s=>{T['S_'+s.k]=[at,at+5.3];at+=4.8});
+T.Cc=[at-.0+0.0,at+6.9];at=at+6.4;T.D=[T.Cc[1]-.5,T.Cc[1]+5.2];T.END=[T.D[1]-.5,T.D[1]+6.6];window.TOTAL=T.END[1];
+const FADE=.6;
+const SECT=[['A',0,6.5,'#F4F3EF'],['B',6.5,12.3,'#C3B4F2']];svcs.forEach(s=>SECT.push(['S_'+s.k,T['S_'+s.k][0],T['S_'+s.k][1],s.c]));
+const rev=(id,p)=>{const e=document.getElementById(id);if(!e)return;e.firstElementChild.style.transform=`translateY(${(1-p)*112}%)`};
+const fadeo=(t,a,b)=>Math.min(P(t,a,a+FADE),1-P(t,b-FADE,b));
+window.render=function(t){
+ // scenes: crossfade with soft scale + blur
+ for(const id in T){const [a,b]=T[id];const el=document.getElementById(id);const o=(t>=a&&t<=b)?fadeo(t,a,b):0;
+  el.style.opacity=o;el.style.display=o>0?'block':'none';
+  if(o>0){const inn=P(t,a,a+FADE),out=P(t,b-FADE,b);const sca=1+(1-EIO(inn))*.018+EIO(out)*.012;el.style.transform=`scale(${sca})`;const bl=(1-EIO(inn))*7+EIO(out)*5;el.style.filter=bl>.05?`blur(${bl.toFixed(2)}px)`:'none'}}
+ // HUD
+ document.getElementById('prog').style.transform=`scaleX(${t/TOTAL})`;
+ let hc='#F4F3EF';for(const [id,a,b,c] of SECT) if(t>=a&&t<b) hc=c; if(t>=T.Cc[0]) hc='#F4F3EF'; document.getElementById('prog').style.background=hc;
+ document.getElementById('hud').style.opacity=.5*P(t,.2,1.2)*(t>T.END[0]+.6?1-P(t,T.END[0]+.6,T.END[0]+1.4):1);
+ // grain jitter
+ const g=document.getElementById('grain');g.style.transform=`translate(${(Math.sin(t*97)*40).toFixed(0)}px,${(Math.cos(t*83)*40).toFixed(0)}px)`;
+ // A
+ {rev('A1',EO(P(t,.5,1.5)));rev('A2',EO(P(t,1.15,2.15)));
+  chipsT.forEach((_,i)=>{const c=document.getElementById('ch'+i);const [x,y,z]=chipPos[i];const ap=E(P(t,1.9+i*.2,2.7+i*.2));const dx=Math.sin(t*.8+i*1.7)*10*z,dy=Math.cos(t*.7+i*2.3)*8*z;
+   let px=x+dx,py=y+dy,op=ap*(.45+.55*z),sc=(.86+.14*ap)*(.9+.1*z);
+   const m=EIO(P(t,5.1,6.3));px=px+(560-px)*m;py=py+(330-py)*m;op*=(1-m);sc*=(1-.25*m);
+   c.style.left=px+'px';c.style.top=py+'px';c.style.opacity=C(op);c.style.transform=`scale(${sc}) rotate(${Math.sin(i*2.1)*3}deg)`;c.style.filter=z<1?'blur(1.2px)':'none'});
+  document.getElementById('flash').style.opacity=C(Math.sin(P(t,5.6,6.6)*Math.PI))*.9}
+ // B
+ {const u=t-T.B[0];const p=EO(P(u,.35,1.5));const lw=document.getElementById('Blw');lw.style.clipPath=`inset(0 ${(1-p)*100}% 0 0)`;
+  const Bl=document.getElementById('Blg');Bl.style.opacity=C(P(u,.3,.7));Bl.style.transform=`scale(${1.05-.05*E(P(u,.3,2))})`;
+  const sw=document.getElementById('Bsw');const sp=EIO(P(u,1.5,2.7));sw.style.left=(-100+sp*(lw.offsetWidth+110))+'px';sw.style.opacity=sp>0&&sp<1?1:0;
+  rev('B1',EO(P(u,1.4,2.3)));const b2=document.getElementById('B2');b2.style.opacity=E(P(u,2.1,2.9));b2.style.transform=`translateY(${(1-E(P(u,2.1,2.9)))*14}px)`;
+  const b3=document.getElementById('B3');b3.style.opacity=E(P(u,3.2,4.2))*.9}
+ // services
+ svcs.forEach(s=>{const [a,b]=T['S_'+s.k];const u=t-a;
+  document.getElementById(s.k+'i').style.opacity=E(P(u,.3,.9));const lg=document.getElementById(s.k+'lg');lg.style.opacity=E(P(u,.5,1.1));lg.style.transform=`translateY(${(1-E(P(u,.5,1.1)))*10}px)`;
+  rev(s.k+'h0',EO(P(u,.6,1.5)));rev(s.k+'h1',EO(P(u,.85,1.75)));
+  for(let i=0;i<3;i++){const e=document.getElementById(s.k+'b'+i);const q=E(P(u,1.5+i*.35,2.2+i*.35));e.style.opacity=q;e.style.transform=`translateX(${(1-q)*-22}px)`}
+  const pn=document.getElementById(s.k+'P');const pq=EO(P(u,.3,1.4));const drift=P(u,0,5.3);
+  pn.style.opacity=C(pq*1.4);pn.style.transform=`translateY(${(1-pq)*46}px) rotateY(${-10+5*EIO(P(u,.3,2.6))+1.2*drift}deg) rotateX(${2.5-1*drift}deg) scale(${.97+.03*pq+.015*drift})`;
+  const g=P(u,1.0,4.0);
+  if(s.k==='asset'){const pl=document.getElementById('pl');pl.style.strokeDashoffset=1-E(g);const len=pl.getTotalLength();const pt=pl.getPointAtLength(len*E(g));const d=document.getElementById('pd');d.setAttribute('cx',pt.x);d.setAttribute('cy',pt.y);document.getElementById('pv').textContent='₩'+Math.round(1800000-(1800000-1240000)*E(g)).toLocaleString('ko-KR')}
+  if(s.k==='pet'){for(let i=0;i<4;i++){const e=document.getElementById('pr'+i);const q=E(P(u,1.1+i*.5,1.8+i*.5));e.style.opacity=q;e.style.transform=`translateX(${(1-q)*40}px)`}}
+  if(s.k==='cv'){document.getElementById('cvh').style.opacity=E(P(u,1,1.4));for(let i=0;i<8;i++){const e=document.getElementById('cl'+i);const q=E(P(u,1.3+i*.2,1.7+i*.2));e.style.opacity=q;e.style.transform=`scaleX(${q})`;e.style.transformOrigin='left'}const pb=document.getElementById('pdfb');const pq=P(u,3.2,4.9);pb.style.transform=`scale(${1+.07*Math.sin(pq*Math.PI*3)*(pq>0?1:0)})`}
+  if(s.k==='workout'){const sec=Math.round(45*E(g));document.getElementById('wt').textContent='00:'+String(sec).padStart(2,'0');document.getElementById('wr').style.strokeDashoffset=1-.78*E(g);for(let i=0;i<4;i++){const e=document.getElementById('ws'+i);e.style.background=(E(g)>(i+1)/4.4)?'#F0A58F':'transparent'}}
+  if(s.k==='business'){for(let i=0;i<2;i++)document.getElementById('bb'+i).style.transform=`scaleX(${E(P(u,1.1+i*.4,2.5+i*.4))})`;const q=E(P(u,2.1,3.9));document.getElementById('bp').textContent='₩'+Math.round(3200000*q).toLocaleString('ko-KR');document.getElementById('bc').textContent='원가율 '+Math.round(38*q)+'%'}
+ });
+ // C
+ {const u=t-T.Cc[0];rev('C1',EO(P(u,.4,1.3)));document.getElementById('C2').style.opacity=E(P(u,1,1.8));
+  const core=document.getElementById('ccore');core.setAttribute('r',56*(.7+.3*EB(P(u,.3,1.1))));const c0=document.getElementById('ccore0');c0.setAttribute('r',62+10*Math.sin(u*2.2)*.5+ (1-E(P(u,.3,1.4)))*20);c0.style.opacity=E(P(u,.4,1.2));
+  svcs.forEach((s,i)=>{const lp=E(P(u,1.0+i*.32,1.8+i*.32));document.getElementById('cl_'+i).style.strokeDashoffset=1-lp;document.getElementById('cn_'+i).style.opacity=E(P(u,.9+i*.32,1.5+i*.32));
+   const d=document.getElementById('cp_'+i);const ph=((u*.28+i*.17)%1);const on=P(u,1.9+i*.3,2.4+i*.3);d.setAttribute('cx',cx+(s.x-cx)*ph);d.setAttribute('cy',cy+(s.y-cy)*ph);d.setAttribute('opacity',on*(Math.sin(ph*Math.PI))*.9)});
+  const gq=E(P(u,3.6,4.6));document.getElementById('cn_g').style.opacity=gq;document.getElementById('cl_g').setAttribute('opacity',gq);document.getElementById('C3').style.opacity=E(P(u,4.2,5.0))}
+ // D
+ {const u=t-T.D[0];rev('D1',EO(P(u,.3,1.2)));for(let i=0;i<3;i++){const e=document.getElementById('Dc'+i);const q=E(P(u,.9+i*.45,1.6+i*.45));e.style.opacity=q;e.style.transform=`translateX(${(1-q)*-24}px)`}}
+ // END
+ {const u=t-T.END[0];const lw=document.getElementById('Elw');const p=EO(P(u,.4,1.5));lw.style.clipPath=`inset(0 ${(1-p)*100}% 0 0)`;
+  const sw=document.getElementById('Esw');const sp=EIO(P(u,1.4,2.5));sw.style.left=(-90+sp*(lw.offsetWidth+100))+'px';sw.style.opacity=sp>0&&sp<1?1:0;
+  rev('E1',EO(P(u,1.2,2.1)));document.getElementById('E2').style.opacity=E(P(u,2.0,2.8))*.95;
+  const b=document.getElementById('Ebtn');const q=EO(P(u,2.5,3.4));b.style.opacity=C(q*1.5);b.style.transform=`translateY(${(1-q)*18}px) scale(${1+.012*Math.sin(P(u,3.4,6.6)*Math.PI*2)})`;
+  document.getElementById('E3').style.opacity=E(P(u,3.2,4.0));
+  document.getElementById('END').style.transform=`scale(${1+.012*P(u,0,6.6)})`}
+};
+render(0);
+</script></body></html>

@@ -147,6 +147,14 @@ footer{flex-wrap:wrap;justify-content:center}
 </div>
 
 
+<div class="card rise d2" id="storage" style="display:none">
+  <h2>저장 용량</h2>
+  <p class="sub" id="st-sub">불러오는 중입니다</p>
+  <div style="height:6px;border:1px solid var(--hair);margin-top:12px" aria-hidden="true"><div id="st-bar" style="height:100%;width:0;background:var(--white);transition:width .4s"></div></div>
+  <div id="st-list" style="margin-top:12px;font-size:12px;line-height:1.9;color:var(--mid)"></div>
+  <p class="sub" id="st-note" style="margin-top:10px"></p>
+</div>
+
 <div class="card rise d2" id="share">
   <h2>함께 쓰기 (통합 관리)</h2>
   <p class="sub">다른 DATASMITH 계정과 연결하고, 서비스별로 내 기록을 함께 쓸지 정합니다. 모든 서비스의 함께 쓰기는 이곳에서만 설정합니다. 연결은 상대가 수락해야 하며, 내 기록은 내가 켠 서비스만 공유됩니다.</p>
@@ -383,11 +391,25 @@ $('btn-del').onclick=async function(){
   $('btn-admin5').onclick=function(){location.href='/admin-experts.html'};
   $('btn-admin6').onclick=function(){location.href='/admin-dormant.html'};
   $('btn-admin7').onclick=function(){location.href='/admin-community.html'};
+  (function(){
+    function fmt(b){b=+b||0;if(b>=1073741824)return (b/1073741824).toFixed(2).replace(/\.?0+$/,'')+'GB';if(b>=1048576)return (b/1048576).toFixed(1).replace(/\.0$/,'')+'MB';return Math.max(0,Math.round(b/1024))+'KB'}
+    window.DS_loadStorage=function(){
+      sb.rpc('my_storage_status').then(function(r){
+        if(!r||r.error||!r.data)return;   // 용량 SQL(1035) 적용 전에는 카드를 숨겨 둡니다
+        var d=r.data,c=document.getElementById('storage');if(!c)return;c.style.display='';
+        document.getElementById('st-sub').textContent=fmt(d.used)+' 사용 중 · 기본 '+fmt(d.quota)+' ('+d.tier_label+' 등급) · '+Math.min(100,d.pct)+'%';
+        document.getElementById('st-bar').style.width=Math.min(100,d.pct)+'%';
+        document.getElementById('st-list').innerHTML=(d.items||[]).filter(function(x){return x.bytes>0}).map(function(x){return '<div style="display:flex;justify-content:space-between;gap:12px"><span>'+String(x.label).replace(/[<>&]/g,'')+'</span><span>'+fmt(x.bytes)+'</span></div>'}).join('')||'아직 저장된 사진·파일이 없습니다.';
+        document.getElementById('st-note').textContent=d.state==='full'?'기본 용량을 모두 썼습니다. 새 사진·파일은 올릴 수 없지만, 기존 기록은 그대로 보고 수정하고 삭제할 수 있어요. 사진을 정리하거나 플랜을 바꾸면 다시 올릴 수 있습니다.':d.state==='warn'?'기본 용량의 80%를 넘었습니다. 오래된 사진을 정리하거나 플랜 변경을 고려해 보세요.':'용량 안에서는 자유롭게 기록하세요. 쓰지 않는 사진을 지우면 그만큼 다시 쓸 수 있어요.';
+      });
+    };
+  })();
   $('btn-admin4').onclick=function(){location.href='/admin-site.html'};
   (async function boot(){
     try{
       var s=await sb2.auth.getSession();if(!(s&&s.data&&s.data.session))return;
       var u=s.data.session.user;
+      if(window.DS_loadStorage)window.DS_loadStorage();
       sb.rpc('livera_is_admin').then(function(iaR){
         if(iaR && iaR.data === true){ ['btn-admin','btn-admin2'].forEach(function(id){ var b = document.getElementById(id); if(b) b.style.display=''; });
          sb.rpc('livera_my_role').then(function(rR){ if(rR && rR.data === 'super_admin'){ var b3 = document.getElementById('btn-admin3'); if(b3) b3.style.display=''; var b6 = document.getElementById('btn-admin6'); if(b6) b6.style.display=''; var b7 = document.getElementById('btn-admin7'); if(b7) b7.style.display=''; var b4 = document.getElementById('btn-admin4'); if(b4) b4.style.display=''; var b5 = document.getElementById('btn-admin5'); if(b5) b5.style.display=''; } }); }
@@ -503,6 +525,6 @@ $('btn-del').onclick=async function(){
   if(location.hash==='#share')setTimeout(function(){var e=$s('share');if(e)e.scrollIntoView({behavior:'smooth'})},600);
 })();
 </script>
-<script src="/datasmith-saveguard.js?v=f0d5e902f7"></script><script src="/datasmith-theme.js?v=b9d59175d1"></script><script>window.addEventListener("load",function(){setTimeout(function(){try{var b=document.getElementById("svc-tours");if(!b||!window.DS_SVCTOUR)return;b.innerHTML=DS_SVCTOUR.list().map(function(x){return '<button type="button" class="secondary" data-k="'+x.key+'">'+x.name.replace("DATASMITH ","")+"</button>"}).join("");b.onclick=function(e){var t=e.target.closest("button[data-k]");if(t)DS_SVCTOUR.start(t.getAttribute("data-k"))}}catch(e){}},700)})</script>
+<script src="/datasmith-saveguard.js?v=16b6ecd528"></script><script src="/datasmith-theme.js?v=b9d59175d1"></script><script>window.addEventListener("load",function(){setTimeout(function(){try{var b=document.getElementById("svc-tours");if(!b||!window.DS_SVCTOUR)return;b.innerHTML=DS_SVCTOUR.list().map(function(x){return '<button type="button" class="secondary" data-k="'+x.key+'">'+x.name.replace("DATASMITH ","")+"</button>"}).join("");b.onclick=function(e){var t=e.target.closest("button[data-k]");if(t)DS_SVCTOUR.start(t.getAttribute("data-k"))}}catch(e){}},700)})</script>
 </body>
 </html>

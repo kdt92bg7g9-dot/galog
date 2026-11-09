@@ -164,3 +164,9 @@ psql로 실행할 때는 이 파일들을 쓰지 말고 000-master-all-in-one.sq
 - 욕설·비방 서버 차단과 개인정보 마스킹(우회 방지), 산책 파티 신고, 경고·글쓰기 제한·이용 정지, 14일 이의 제기, 관리 이력. 재실행 안전. 선행: 992·993(Workout 조언 검사는 1018이 있을 때만 적용).
 - https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1034-community-moderation.sql
 - 되돌리기: https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1034-community-moderation-rollback.sql
+
+## 1035 이용자별 저장 용량 — 기준표·사용량·초과 시 업로드 차단 (선택)
+- 설명: docs/STORAGE-QUOTA.md
+- https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1035-storage-quota.sql
+- 되돌리기: https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1035-storage-quota-rollback.sql
+- 선행: 1020(멤버십)·최고관리자 함수. 실행 전에는 아무 변화 없음(화면 카드는 숨김).

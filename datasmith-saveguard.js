@@ -34,7 +34,7 @@
     server: '서버가 일시적으로 응답하지 못했습니다.',
     busy: '요청이 몰려 서버가 잠시 저장을 받지 못했습니다.',
     auth: '로그인 정보가 만료되어 저장 권한을 확인하지 못했습니다. 다시 로그인하면 해결될 수 있습니다.',
-    perm: '이 계정에 해당 데이터를 저장할 권한이 없다고 서버가 응답했습니다.'
+    perm: '이 계정에 해당 데이터를 저장할 권한이 없다고 서버가 응답했습니다. (파일 저장소라면 저장 용량이 가득 찬 경우에도 이렇게 보일 수 있습니다 — 내 계정 > 저장 용량을 확인해 주세요.)'
   };
 
   window.fetch = function (input, init) {
@@ -47,7 +47,7 @@
       var isW = /^(POST|PATCH|PUT|DELETE)$/i.test(method) && url.indexOf('/auth/v1/') < 0 && url.indexOf('/send-mail') < 0;
       if (res.ok) { if (isW) okAt = Date.now(); return; }
       if (!isW) return;
-      res.clone().text().then(function (t) { var c = classify(url, method, res.status, t, null); if (c) fail(c); }, function () {});
+      res.clone().text().then(function (t) { if (t.indexOf('quota_exceeded') >= 0) return quotaNotice(); var c = classify(url, method, res.status, t, null); if (c) fail(c); }, function () {});
     }, function (err) {
       if (/abort/i.test(String(err && err.name))) return;
       var isW = /^(POST|PATCH|PUT|DELETE)$/i.test(method);
@@ -56,6 +56,15 @@
     return p;
   };
 
+  var quotaAt = 0;
+  function quotaNotice() {   // 저장 용량 초과 — 오류가 아니므로 관리팀 전송 없이 안내만
+    if (Date.now() - quotaAt < 60000 || document.getElementById('ds-qt')) return; quotaAt = Date.now();
+    var ov = document.createElement('div'); ov.id = 'ds-qt'; ov.setAttribute('role', 'alertdialog'); ov.setAttribute('aria-modal', 'true');
+    var dark = document.documentElement.getAttribute('data-ds-theme') !== 'light';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px;font-family:inherit';
+    ov.innerHTML = '<div style="width:100%;max-width:400px;box-sizing:border-box;padding:22px 20px 18px;border-radius:16px;background:' + (dark ? '#1A1A1E' : '#FFFFFF') + ';color:' + (dark ? '#F4F3EF' : '#0A0A0B') + '"><h2 style="margin:0 0 10px;font-size:17px;line-height:1.5">저장 공간이 가득 찼어요</h2><p style="margin:0 0 6px;font-size:13.5px;line-height:1.75;word-break:keep-all">기본 용량을 모두 사용해 새 사진·파일을 저장하지 못했습니다. 기존 기록은 그대로 보고 수정하고 삭제할 수 있어요. 쓰지 않는 사진을 지우거나 플랜을 바꾸면 다시 저장됩니다.</p><div style="display:flex;gap:8px;margin-top:14px"><a href="/account.html#storage" style="flex:1;text-align:center;line-height:46px;border-radius:10px;border:1px solid currentColor;color:inherit;text-decoration:none;font-size:14px">용량 확인</a><button type="button" id="ds-qt-x" style="flex:1;min-height:46px;border-radius:10px;border:1px solid currentColor;background:none;color:inherit;font:inherit;font-size:14px;cursor:pointer">닫기</button></div></div>';
+    document.body.appendChild(ov); ov.querySelector('#ds-qt-x').onclick = function () { ov.remove(); };
+  }
   function fail(c) {
     var t0 = Date.now();
     if (pending) return;   // 이미 확인 중인 실패가 있으면 묶어서 처리
