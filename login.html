@@ -224,7 +224,7 @@ html[data-ds-theme=light] .lg-lt,html[data-theme=light] .lg-lt{display:inline-bl
                   <label>비밀번호 확인</label>
                   <input type="password" id="up-pw2" autocomplete="new-password" minlength="8" required>
                 </div>
-                <button class="primary" type="submit" id="up-btn">계정 만들기</button>
+                <button class="primary" type="submit" id="up-btn">계정 생성하기</button>
               </div>
               <p class="note" id="up-note">가입 후 입력한 이메일 주소로 계정 확인 메일이 전송됩니다. 이메일 인증을 완료하면 선택한 멤버십 이용이 시작됩니다.<br>가입하면 <a href="/policies/terms.html">DATASMITH 이용약관</a>과 <a href="/policies/privacy.html">DATASMITH 개인정보 처리방침</a>에 동의하는 것으로 간주됩니다.</p>
             </div>
@@ -477,7 +477,7 @@ buildSso();
       try{sessionStorage.removeItem('livera.welcome');sessionStorage.removeItem('livera.oauth')}catch(e){}
       var isNew=/saving new user/i.test(ed);
       errHtml=isNew
-        ?'<b>구글 계정으로 가입(로그인)을 완료하지 못했습니다.</b><br>서버가 새 계정 만들기를 거절했습니다. 아래 중 하나일 수 있습니다.<br>· 이 구글 계정(이메일)으로 <b>최근 7일 안에 탈퇴</b>한 기록이 있는 경우 — 탈퇴 후 7일이 지나면 다시 가입할 수 있습니다.<br>· 현재 신규 가입이 제한되어 있는 경우<br>· 일시적인 서버 문제<br>해결되지 않으면 <a href="mailto:admin@datasmith.co.kr" style="color:var(--white);text-decoration:underline;text-underline-offset:3px">관리팀</a>에 구글 계정 이메일과 함께 문의해 주세요.'
+        ?'<b>구글 계정으로 가입(로그인)을 완료하지 못했습니다.</b><br>서버가 새 계정 생성을 거절했습니다. 아래 중 하나일 수 있습니다.<br>· 이 구글 계정(이메일)으로 <b>최근 7일 안에 탈퇴</b>한 기록이 있는 경우 — 탈퇴 후 7일이 지나면 다시 가입할 수 있습니다.<br>· 현재 신규 가입이 제한되어 있는 경우<br>· 일시적인 서버 문제<br>해결되지 않으면 <a href="mailto:admin@datasmith.co.kr" style="color:var(--white);text-decoration:underline;text-underline-offset:3px">관리팀</a>에 구글 계정 이메일과 함께 문의해 주세요.'
         :'<b>로그인을 완료하지 못했습니다.</b><br>다시 시도해 주세요. 계속되면 <a href="mailto:admin@datasmith.co.kr" style="color:var(--white);text-decoration:underline;text-underline-offset:3px">관리팀</a>에 문의해 주세요.';
       msg.innerHTML=errHtml;msg.className='msg bad';
       try{history.replaceState(null,'',location.pathname)}catch(e){}
@@ -522,7 +522,7 @@ buildSso();
 <script src="/datasmith-version.js?v=a8cd74eb65" defer></script>
 <script src="/datasmith-saveguard.js?v=1dab9ae66e"></script><script src="/global-nav.js?v=2.74.8" defer></script>
 <script src="/service-catalog.js?v=48642f6faa" defer></script>
-<script src="/install-prompt.js?v=dcd9cae184" defer></script>
+<script src="/install-prompt.js?v=7a49d9b6f2" defer></script>
 <script>
 /* 라이트/다크에 맞춰 로고 이미지 교체 */
 (function(){function sw(){var l=document.documentElement.getAttribute('data-ds-theme')==='light';document.querySelectorAll('img[src*="datasmith-on-"]').forEach(function(i){var n=i.getAttribute('src').replace(/datasmith-on-(dark|light)/,'datasmith-on-'+(l?'light':'dark'));if(i.getAttribute('src')!==n)i.setAttribute('src',n)})}

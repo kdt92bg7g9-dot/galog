@@ -3,6 +3,7 @@
    숨기기 선택은 이 기기 브라우저 로컬 저장소에만 저장되며 서버로 전송되지 않습니다. */
 (function () {
   'use strict';
+  if (window.__DS_A2HS__) return; window.__DS_A2HS__ = true;   /* 같은 안내창이 두 번 겹쳐 뜨지 않게 */
   var KEY = 'livera-a2hs';
   try { if (localStorage.getItem(KEY) === 'hide') return; } catch (e) { return; }
   try { if (window.top !== window.self) return; } catch (e) { return; }
@@ -23,6 +24,8 @@
     close();
   }
   function close() {
+    /* 겹쳐 있거나 남아 있는 안내창까지 모두 즉시 제거 (눌렀는데 새로고침해야 사라지는 현상 방지) */
+    try { var all = document.querySelectorAll('.lvi-wrap'); for (var i = 0; i < all.length; i++) { all[i].style.display = 'none'; if (all[i].parentNode) all[i].parentNode.removeChild(all[i]); } } catch (e) {}
     if (state.wrap && state.wrap.parentNode) state.wrap.parentNode.removeChild(state.wrap);
     state.wrap = null;
   }

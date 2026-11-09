@@ -3857,7 +3857,7 @@ function viewInvite() {
     '<form id="invite-form"><div class="field"><div class="note" style="margin-bottom:10px">이 링크는 <b>' + esc(d.email || "") + '</b> 계정 전용입니다.</div><label for="iv-email">이메일</label><input class="input" id="iv-email" type="email" value="' + esc(d.email || "") + '" readonly /></div>' +
     '<div class="field"><label for="iv-pw">비밀번호</label><input class="input" id="iv-pw" type="password" autocomplete="new-password" placeholder="6자 이상" /></div>' +
       '<div class="field"><label for="iv-lang">기본 언어</label><select class="input" id="iv-lang"><option value="ko">한국어</option><option value="en">English</option></select></div>' +
-    '<button class="btn btn--block" type="submit">계정 만들기</button></form>' +
+    '<button class="btn btn--block" type="submit">계정 생성하기</button></form>' +
     '<div class="auth__alt"><button class="linkbtn" data-act="withdraw-signup">가입 철회</button></div></div></div>';
 }
 
@@ -4133,7 +4133,7 @@ Object.assign(CHROME_EN, {
   "코드가 없으신가요? 이력서 관리자에게 요청하세요.": "No code? Ask the resume owner.",
   "이메일 또는 비밀번호가 올바르지 않습니다.": "Incorrect email or password.",
   "비밀번호 찾기": "Reset password",
-  "계정 만들기": "Create account",
+  "계정 생성하기": "Create account",
   "가입 철회": "Cancel request",
   "이력서 · 포트폴리오": "Resume · Portfolio",
   "01 프로필": "01 Profile",
@@ -4703,7 +4703,7 @@ function render(){ __render(); }
 </script>
 <div style="position:fixed;left:12px;bottom:8px;z-index:40;font-size:10px;opacity:.5"><a href="/policies/privacy.html" style="color:inherit;text-decoration:none">Datasmith 개인정보 처리방침</a> · <a href="/policies/terms.html" style="color:inherit;text-decoration:none">Datasmith 이용약관</a></div>
 <script src="/global-nav.js?v=2.74.8" defer></script>
-<script src="/install-prompt.js?v=dcd9cae184" defer></script>
+<script src="/install-prompt.js?v=7a49d9b6f2" defer></script>
 <script>
 /* Datasmith 공통 헤더 연동 */
 document.addEventListener('livera:logout', function () { location.reload(); });
