@@ -193,9 +193,6 @@
 /datasmith-workout/body.js
   Cache-Control: public, max-age=31536000, immutable
 
-/datasmith-workout/exdemo.js
-  Cache-Control: public, max-age=31536000, immutable
-
 /datasmith-workout/exercises.js
   Cache-Control: public, max-age=31536000, immutable
 
