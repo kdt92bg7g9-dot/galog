@@ -10,7 +10,10 @@
     too_many: '대기 중인 요청이 너무 많습니다.', not_leader: '파티장만 할 수 있습니다.', capacity_low: '현재 인원보다 정원을 작게 할 수 없습니다.',
     capacity_max: '정원은 최대 60명입니다.', not_member: '파티원만 볼 수 있습니다.', bad_body: '내용을 확인해 주세요.',
     not_author: '내가 올린 글만 수정할 수 있습니다.',
-    rate_limited: '잠시 후 다시 올려 주세요(짧은 시간에 너무 많이 올렸습니다).'
+    rate_limited: '잠시 후 다시 올려 주세요(짧은 시간에 너무 많이 올렸습니다).',
+    policy_violation: '커뮤니티 정책에 맞지 않는 표현(욕설·비방·위협)이 포함되어 있어요. 표현을 바꿔 다시 시도해 주세요.',
+    restricted: '커뮤니티 이용이 제한된 상태라 지금은 글을 올릴 수 없어요. 안내 문구에서 사유와 이의 제기 방법을 확인해 주세요.',
+    already_appealed: '이미 이의 제기를 접수했습니다.', appeal_expired: '이의 제기 가능 기간(14일)이 지났습니다.'
   };
   function msg(e) {
     var m = (e && e.message) || '';
@@ -31,8 +34,8 @@
 
   function load() {
     if (!signed()) { st.loaded = true; return Promise.resolve(); }
-    return Promise.all([rpc('walk_profile_get'), rpc('walk_party_my')]).then(function (r) {
-      st.profile = r[0] || null; st.my = r[1] || []; st.loaded = true; st.off = false;
+    return Promise.all([rpc('walk_profile_get'), rpc('walk_party_my'), rpc('community_my_status').catch(function () { return []; })]).then(function (r) {
+      st.profile = r[0] || null; st.my = r[1] || []; st.sanc = r[2] || []; st.loaded = true; st.off = false;
     }).catch(function (e) { if (/Could not find the function|PGRST202|does not exist|schema cache/i.test((e && e.message) || '')) st.off = true; st.loaded = true; });
   }
 
@@ -46,7 +49,7 @@
     if (!signed()) return '<div class="card"><div class="empty"><p>산책 파티는 로그인 후 사용할 수 있습니다.</p></div></div>';
     if (!st.loaded) return '<div class="card"><div class="empty"><p>불러오는 중…</p></div></div>';
     if (st.off) return '<div class="card"><div class="empty"><p>산책 파티는 곧 열립니다.</p></div></div>';
-    var h = '';
+    var h = sancBanner();
     if (!st.profile) {
       h += '<div class="alert" style="margin-bottom:14px"><span class="ai">i</span><div>파티를 만들거나 가입하려면 먼저 <b>파티 프로필</b>(별명·반려동물 이름)이 필요합니다. 보호자 이름·이메일·위치는 공개되지 않습니다. <button class="linkbtn" data-wf="open">프로필 만들기</button></div></div>';
     }
@@ -284,9 +287,38 @@
 
   /* ---------------- 파티 상세 ---------------- */
   function stopPoll() { if (st.timer) { clearInterval(st.timer); st.timer = null; } }
+  /* 커뮤니티 정책 시행 2단계 — 제재 안내·이의 제기·신고 (SQL 1034 적용 후 동작) */
+  var LV = { warn: '경고', restrict: '글쓰기 제한', suspend: '이용 정지' };
+  function sancBanner() {
+    var a = st.sanc || []; if (!a.length) return '';
+    return a.map(function (x) {
+      var until = x.ends_at ? ' · ' + new Date(x.ends_at).toLocaleDateString('ko-KR') + '까지' : '';
+      var ap = x.appeal_status === 'pending' ? '<div class="tiny" style="margin-top:6px">이의 제기를 접수했습니다. 관리팀이 확인 중입니다.</div>'
+        : x.appeal_status === 'rejected' ? '<div class="tiny" style="margin-top:6px">이의 제기가 받아들여지지 않았습니다.</div>'
+        : x.can_appeal ? '<div style="margin-top:8px"><button class="btn btn-line btn-sm" data-wp="appeal" data-id="' + esc(x.id) + '">이의 제기</button></div>' : '';
+      return '<div class="alert" style="margin-bottom:12px"><span class="ai">!</span><div><b>커뮤니티 ' + (LV[x.level] || '조치') + '</b>' + until + '<div class="tiny" style="margin-top:4px">사유: ' + esc(x.reason) + '</div>' +
+        '<div class="tiny" style="margin-top:4px">자세한 기준은 <a href="/policies/community.html" target="_blank" rel="noopener">커뮤니티 정책</a>에서 확인할 수 있어요. 이의 제기는 조치 후 14일 안에 1회 가능합니다.</div>' + ap + '</div></div>';
+    }).join('');
+  }
+  var REASONS = [['abuse', '욕설·비방·괴롭힘'], ['privacy', '개인정보·위치 노출'], ['spam', '광고·스팸'], ['scam', '사기·사칭'], ['danger', '위험한 권유·동물 학대'], ['illegal', '불법·유해 정보'], ['other', '기타']];
+  function report(kind, ref) {
+    if (st.busy) return;
+    var c = window.prompt('신고 사유 번호를 입력하세요\n' + REASONS.map(function (r, i) { return (i + 1) + ' = ' + r[1]; }).join('\n'), '1');
+    if (c === null) return; var r = REASONS[Number(c) - 1]; if (!r) { toast('1~7 사이 번호를 입력해 주세요'); return; }
+    var why = window.prompt('자세한 내용을 적어 주세요 (선택, 200자)', '');
+    if (why === null) return;
+    st.busy = true;
+    rpc('community_report', { p_kind: kind, p_ref: String(ref), p_code: r[0], p_reason: why || null })
+      .then(function () { st.busy = false; toast('신고했습니다. 관리팀이 확인합니다'); })
+      .catch(function (e) { st.busy = false; toast(msg(e), 'err'); });
+  }
+  function appeal(id) {
+    var t = window.prompt('이의 제기 사유를 적어 주세요 (5~500자)', ''); if (t === null) return;
+    act('community_appeal', { p_id: id, p_text: t }, '이의 제기를 접수했습니다');
+  }
   function postHtml(po) {
     var who = '<b>' + esc(po.pet_name) + '</b> <span class="tiny muted">@' + esc(po.handle) + ' · ' + when(po.at) + '</span>';
-    var del = (po.mine && po.kind === 'walk' ? '<button class="wk-btn" data-wp="post-edit" data-id="' + po.id + '" title="수정">수정</button>' : '') + (po.mine || (st.detail && st.detail.leader_me) ? '<button class="wk-btn del" data-wp="post-del" data-id="' + po.id + '" title="삭제">✕</button>' : '');
+    var del = (po.mine && po.kind === 'walk' ? '<button class="wk-btn" data-wp="post-edit" data-id="' + po.id + '" title="수정">수정</button>' : '') + (!po.mine ? '<button class="wk-btn" data-wp="report" data-kind="party_post" data-id="' + po.id + '" title="신고">신고</button>' : '') + (po.mine || (st.detail && st.detail.leader_me) ? '<button class="wk-btn del" data-wp="post-del" data-id="' + po.id + '" title="삭제">✕</button>' : '');
     if (del) del = '<span class="wp-btns">' + del + '</span>';
     if (po.kind === 'walk' && po.data) {
       var d = po.data;
@@ -300,6 +332,7 @@
   }
   function detailHtml(d) {
     var lead = d.leader_me, h = '<div class="m-head"><div><h3>' + esc(d.title) + (d.visibility === 'private' ? tag('비공개') : tag('공개', 'g')) + '</h3><div class="s">' + (d.seats != null ? d.seats : d.members.length) + '/' + d.capacity + '자리' + (d.closed ? ' · 모집 종료' : '') + (d.descr ? ' · ' + esc(d.descr) : '') + '</div></div><button class="icon-btn x" data-wp="close">✕</button></div><div class="m-body">';
+    if (!lead) h += '<div style="text-align:right;margin-top:4px"><button class="wk-btn" data-wp="report-party" title="이 파티 신고">이 파티 신고</button></div>';
     if (lead && d.code) h += '<div class="alert g wp-code"><span class="ai">i</span><div><div>초대 코드 <b class="wp-chip">' + esc(d.code) + '</b></div><div class="wp-sub">' + (d.visibility === 'private' ? '이 코드를 아는 사람만 가입을 요청할 수 있습니다.' : '공개 파티는 목록에서도 찾을 수 있습니다.') + '</div></div></div>';
     if (lead && d.requests.length) {
       h += '<div class="sec-head wp-h"><h2>가입 요청 <b>' + d.requests.length + '</b></h2><span class="rule"></span></div><div class="card">' + d.requests.map(function (r) {
@@ -437,6 +470,9 @@
     else if (a === 'acc') act('walk_party_respond', { _request_id: Number(id), _accept: true }, '수락했습니다', function () { return reload().then(function () { openParty(st.cur, true); }); });
     else if (a === 'rej') act('walk_party_respond', { _request_id: Number(id), _accept: false }, '거절했습니다', function () { return reload().then(function () { openParty(st.cur, true); }); });
     else if (a === 'kick') { if (window.confirm('이 파티원을 내보낼까요?')) act('walk_party_kick', { _id: st.cur, _handle: el.dataset.h }, '내보냈습니다', function () { openParty(st.cur, true); }); }
+    else if (a === 'report') report(el.dataset.kind, id);
+    else if (a === 'report-party') report('party', st.cur);
+    else if (a === 'appeal') appeal(id);
     else if (a === 'leave') { if (window.confirm('파티에서 탈퇴할까요?')) act('walk_party_leave', { _id: st.cur }, '탈퇴했습니다', function () { closeParty(); }); }
     else if (a === 'del-party') { if (window.confirm('파티를 삭제할까요? 파티원·게시글이 모두 삭제됩니다.')) act('walk_party_delete', { _id: st.cur }, '파티를 삭제했습니다', function () { closeParty(); }); }
     else if (a === 'post') {

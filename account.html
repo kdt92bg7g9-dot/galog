@@ -136,7 +136,7 @@ footer{flex-wrap:wrap;justify-content:center}
   <h2>멤버십</h2>
   <p class="sub" id="ms-sub">불러오는 중입니다</p>
   <div id="ms-ent" class="warn"></div>
-  <div class="row"><button class="primary" id="btn-plans">플랜 변경</button><button id="btn-admin" style="display:none">코드 관리</button><button id="btn-admin2" style="display:none">회원 권한 관리</button><button id="btn-admin3" style="display:none">홈페이지 공지</button><button id="btn-admin4" style="display:none">홈페이지 조건 설정</button><button id="btn-admin5" style="display:none">Workout 관리</button><button id="btn-admin6" style="display:none">휴면 계정 관리</button></div>
+  <div class="row"><button class="primary" id="btn-plans">플랜 변경</button><button id="btn-admin" style="display:none">코드 관리</button><button id="btn-admin2" style="display:none">회원 권한 관리</button><button id="btn-admin3" style="display:none">홈페이지 공지</button><button id="btn-admin4" style="display:none">홈페이지 조건 설정</button><button id="btn-admin5" style="display:none">Workout 관리</button><button id="btn-admin6" style="display:none">휴면 계정 관리</button><button id="btn-admin7" style="display:none">커뮤니티 관리</button></div>
   <div id="ms-plans" style="display:none;margin-top:14px">
     <div id="ms-cards"></div>
     <div id="ms-svc-wrap" style="display:none"><p class="warn" style="margin-top:12px">7일 무료 이용 안내</p><div id="ms-svcs"></div></div>
@@ -382,6 +382,7 @@ $('btn-del').onclick=async function(){
   $('btn-admin3').onclick=function(){location.href='/admin-notice.html'};
   $('btn-admin5').onclick=function(){location.href='/admin-experts.html'};
   $('btn-admin6').onclick=function(){location.href='/admin-dormant.html'};
+  $('btn-admin7').onclick=function(){location.href='/admin-community.html'};
   $('btn-admin4').onclick=function(){location.href='/admin-site.html'};
   (async function boot(){
     try{
@@ -389,7 +390,7 @@ $('btn-del').onclick=async function(){
       var u=s.data.session.user;
       sb.rpc('livera_is_admin').then(function(iaR){
         if(iaR && iaR.data === true){ ['btn-admin','btn-admin2'].forEach(function(id){ var b = document.getElementById(id); if(b) b.style.display=''; });
-         sb.rpc('livera_my_role').then(function(rR){ if(rR && rR.data === 'super_admin'){ var b3 = document.getElementById('btn-admin3'); if(b3) b3.style.display=''; var b6 = document.getElementById('btn-admin6'); if(b6) b6.style.display=''; var b4 = document.getElementById('btn-admin4'); if(b4) b4.style.display=''; var b5 = document.getElementById('btn-admin5'); if(b5) b5.style.display=''; } }); }
+         sb.rpc('livera_my_role').then(function(rR){ if(rR && rR.data === 'super_admin'){ var b3 = document.getElementById('btn-admin3'); if(b3) b3.style.display=''; var b6 = document.getElementById('btn-admin6'); if(b6) b6.style.display=''; var b7 = document.getElementById('btn-admin7'); if(b7) b7.style.display=''; var b4 = document.getElementById('btn-admin4'); if(b4) b4.style.display=''; var b5 = document.getElementById('btn-admin5'); if(b5) b5.style.display=''; } }); }
       });
       var pend=null;try{pend=JSON.parse(localStorage.getItem('livera.pending')||'null')}catch(e){}
       if(pend){

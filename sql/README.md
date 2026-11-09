@@ -159,3 +159,8 @@ psql로 실행할 때는 이 파일들을 쓰지 말고 000-master-all-in-one.sq
 - 1010 안의 멤버십 함수(has_service_access·redeem_code·admin_set_membership 등)가 옛 버전으로 덮어써져, Master 저장 시 INVALID_TIER·Workout 이용 불가가 생깁니다.
 - 복구: `BUNDLE-C-membership.sql` 한 파일 실행(1020 → 1024 → 1033). 재실행 안전.
 - https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/BUNDLE-C-membership.sql
+
+## 1034 커뮤니티 정책 시행 2단계 — 서버 검사·신고·제재·이의 제기 (선택)
+- 욕설·비방 서버 차단과 개인정보 마스킹(우회 방지), 산책 파티 신고, 경고·글쓰기 제한·이용 정지, 14일 이의 제기, 관리 이력. 재실행 안전. 선행: 992·993(Workout 조언 검사는 1018이 있을 때만 적용).
+- https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1034-community-moderation.sql
+- 되돌리기: https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1034-community-moderation-rollback.sql
