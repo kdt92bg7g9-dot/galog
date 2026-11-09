@@ -175,6 +175,13 @@ function toast(msg, type = '') {
   clearTimeout(t._tm);
   t._tm = setTimeout(() => t.className = 'toast ' + type, 2600);
 }
+/* 커뮤니티 정책 시행: 욕설·비방·위협은 등록 차단, 개인정보는 가려서 저장 (datasmith-guard.js) */
+function guardText(texts) {
+  if (!window.DS_GUARD) return { ok: true, values: texts, message: '' };
+  const r = DS_GUARD.screen(texts);
+  if (!r.ok) toast(r.message, 'warn');
+  return r;
+}
 let _syncToastAt = 0;
 function syncOkToast() {
   if (Date.now() - _syncToastAt < 2500) return;
@@ -2663,13 +2670,15 @@ document.addEventListener('click', (e) => {
     case 'advice-to-community': closeModal(); S.route = 'community'; render(); askAdvice(); break;
     case 'publish-advice': {
       const t = $('#askTitle'), b = $('#askBody');
+      const _g = guardText([t.value, b.value]); if (!_g.ok) break;
+      t.value = _g.values[0]; b.value = _g.values[1];
       const snap = computeSnapshot();
       S.posts.unshift({
         id: uid(), author: S.user.name === '보호자' ? '나' : S.user.name, petName: S.pet.name, species: S.pet.species, mine: true,
         ts: new Date().toISOString(), title: t.value.trim() || '알러지 관리 조언을 구합니다', body: b.value.trim(),
         snapshot: snap, likes: 0, answers: []
       });
-      closeModal(); S.route = 'community'; commTab = '전체'; render(); toast('커뮤니티에 등록되었습니다');
+      closeModal(); S.route = 'community'; commTab = '전체'; render(); toast(_g.message || '커뮤니티에 등록되었습니다');
       openPostModal(S.posts[0].id);
       break;
     }
@@ -2739,7 +2748,8 @@ document.addEventListener('click', (e) => {
       const t = ($('#peTitle') ? $('#peTitle').value.trim() : '');
       const b = ($('#peBody') ? $('#peBody').value.trim() : '');
       if (!t) { toast('제목을 입력해 주세요'); break; }
-      p.title = t; p.body = b; p.edited = new Date().toISOString();
+      const _g = guardText([t, b]); if (!_g.ok) break;
+      p.title = _g.values[0]; p.body = _g.values[1]; p.edited = new Date().toISOString();
       closeModal(); save(); render(); toast('글이 수정되었습니다');
       openPostModal(p.id);
       break;
@@ -2761,7 +2771,9 @@ document.addEventListener('click', (e) => {
     case 'submit-answer': {
       const p = S.posts.find(x => x.id === el.dataset.id);
       if (!p) break;
-      const text = ($('#ansText') ? $('#ansText').value : '').trim();
+      let text = ($('#ansText') ? $('#ansText').value : '').trim();
+      const _g = guardText([text]); if (!_g.ok) break;
+      text = _g.values[0];
       const plan = readPlan();
       const changed = PLAN_FIELDS.some(f => Number(plan[f.k]) !== Number(p.snapshot[f.k]));
       if (!text && !changed) { toast('조언이나 변경할 수치를 하나 이상 입력해 주세요'); break; }
@@ -2770,7 +2782,7 @@ document.addEventListener('click', (e) => {
         text: text || '기록을 바탕으로 수치를 조정해 보았습니다.', plan
       });
       openPostModal(p.id);
-      toast('답변이 등록되었습니다');
+      toast(_g.message || '답변이 등록되었습니다');
       save();
       break;
     }

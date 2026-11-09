@@ -91,6 +91,9 @@
 /datasmith-cv/premium.css
   Cache-Control: public, max-age=31536000, immutable
 
+/datasmith-guard.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /datasmith-lightpage.css
   Cache-Control: public, max-age=31536000, immutable
 

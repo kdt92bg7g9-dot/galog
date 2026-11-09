@@ -187,6 +187,7 @@
     else if (a === 'back') { stopPoll(); st.chat = null; load().then(open); }
     else if (a === 'send') {
       var inp = $('#wfBody'); var b = (inp.value || '').trim(); if (!b) return;
+      if (window.DS_GUARD) { var _g = DS_GUARD.screen([b]); if (!_g.ok) { toast(_g.message, 'err'); return; } b = _g.values[0]; }
       inp.value = '';
       rpc('walk_msg_send', { _handle: st.chat, _body: b }).then(refreshChat).catch(function (er) { inp.value = b; toast(msg(er), 'err'); });
     }
