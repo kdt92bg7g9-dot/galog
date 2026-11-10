@@ -20,7 +20,7 @@
       var k = String(msg).slice(0, 120); if (seen[k]) return; seen[k] = 1; sent++;
       fetch(URL_ + '/rest/v1/rpc/report_client_error', {
         method: 'POST', keepalive: true,
-        headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY },
+        headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Profile': 'public', 'Accept-Profile': 'public' },
         body: JSON.stringify({ p_page: location.pathname, p_msg: String(msg).slice(0, 400), p_stack: String(stack || '').slice(0, 1500), p_ua: navigator.userAgent.slice(0, 160) })
       }).catch(function () {});
     } catch (e) {}
