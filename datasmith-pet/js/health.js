@@ -509,6 +509,9 @@ window.MOAPET_HEALTH = (function () {
       case 'h-utest-edit': utestModal(v); break;
       case 'h-poop-del': del('poop', v); break;
       case 'h-pee-del': del('pee', v); break;
+      case 'h-save-poop': e.preventDefault(); savePoop(v, el.dataset.walk || ''); break;
+      case 'h-save-pee': e.preventDefault(); savePee(v, el.dataset.walk || ''); break;
+      case 'h-save-utest': e.preventDefault(); saveUtest(v); break;
       case 'h-utest-del': del('utest', v); break;
       case 'h-pick-shape': document.querySelectorAll('#hpShapes .chip').forEach(b => b.classList.toggle('on', b === el)); const sd = ph('hpShapeDesc'); if (sd) sd.textContent = shapeOf(Number(el.dataset.v)).d; break;
       case 'h-period': PERIOD = Number(v); render(); break;
