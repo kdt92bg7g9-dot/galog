@@ -50,6 +50,9 @@ body.embed .tag{display:none}
     <div class="card"><h2>계정당 재방문 · 체류 시간</h2><p class="sub">선택한 기간에 서비스를 이용한(기록을 남기거나 화면을 본) 계정 기준이에요. 「재방문」은 기간 안에 2일 이상 이용한 계정의 비율, 「꾸준히」는 4일 이상이에요. 체류 시간은 화면을 실제로 보고 있던 시간(최근 1분 안에 조작이 있을 때만)의 하루 합계예요. 개인별 목록은 없고 합계·평균만 보여요.</p>
       <p class="sub" id="usub"></p><div class="tw"><table><thead><tr><th>서비스</th><th class="n">이용 계정</th><th class="n">재방문(2일+)</th><th class="n">꾸준히(4일+)</th><th class="n">계정당 이용일</th><th class="n">하루 평균 체류</th><th class="n">1분 미만</th><th class="n">1~5분</th><th class="n">5~15분</th><th class="n">15분+</th></tr></thead><tbody id="usage"></tbody></table></div>
       <div class="chart" id="dwd"></div></div>
+    <div class="card"><h2>이탈 구간 (어디서 나갔나요)</h2><p class="sub">방문 중 「마지막으로 본 화면」을 센 값이에요. 이탈률 = 그 화면이 열린 횟수 중 마지막 화면이었던 비율(높을수록 여기서 많이 나가요). 「한 화면만」은 이 화면만 보고 나간 경우, 「머문 시간」은 그 화면에서 나갈 때까지의 평균이에요. 잠깐 다른 앱을 보다 돌아오면 세지 않아요.</p>
+      <p class="sub" id="xsub"></p><div class="kp" id="xkp"></div>
+      <div class="tw"><table><thead><tr><th>서비스</th><th>화면 · 탭</th><th class="n">열림</th><th class="n">나감</th><th class="n">이탈률</th><th class="n">한 화면만</th><th class="n">머문 시간</th></tr></thead><tbody id="xrows"></tbody></table></div></div>
     <div class="card"><h2>무료 7일 이용 현황</h2><div class="kp" id="trial"></div><p class="sub" style="margin-top:10px">「유료 전환」은 무료 7일을 썼던 계정 중 지금 유료 멤버십인 계정이에요.</p></div>
     <div class="card"><h2>어디서 들어왔나요</h2><p class="sub" id="vsince"></p><div class="tw"><table><thead><tr><th>유입 경로</th><th class="n">방문</th><th>비중</th></tr></thead><tbody id="src"></tbody></table></div>
       <p class="sub" style="margin-top:10px">「direct」는 주소를 직접 입력했거나 앱에서 열어 경로를 알 수 없는 경우예요. 인스타 스토리 링크에 <b>?utm_source=insta_story</b> 처럼 붙이면 그 이름으로 따로 보여요.</p></div>
@@ -113,8 +116,16 @@ async function load(){
   var r=await sb.rpc('admin_growth_summary',{p_days:+$('d').value});
   if(r.error){$('msg').className='msg bad';$('msg').textContent='불러오지 못했어요 — '+r.error.message+' (SQL 1067 실행 여부를 확인해 주세요)';return}
   $('msg').textContent='';render(r.data||{});
-  loadUsage();
+  loadUsage();loadExit();
   var t=await sb.rpc('admin_growth_trend');if(!t.error)renderTrend(t.data||[]);else $('trend').innerHTML='<tr><td colspan="6" class="sub">월별 자료를 불러오지 못했어요 — SQL 1067을 다시 실행해 주세요</td></tr>';
+}
+async function loadExit(){
+  var u=await sb.rpc('admin_exit_summary',{p_days:+$('d').value});
+  if(u.error){$('xrows').innerHTML='<tr><td colspan="7" class="sub">불러오지 못했어요 — SQL 1069를 실행해 주세요</td></tr>';return}
+  var d=u.data||{},t=d.total||{},rs=d.rows||[];
+  $('xsub').textContent=d.first?('이탈 집계는 '+d.first+' 부터 쌓였어요.'):'SQL 1069 실행 후 새로 방문하는 때부터 쌓여요.';
+  $('xkp').innerHTML=k('나간 횟수',num(t.exits))+k('한 화면만 보고 나감',pct(t.bounces,t.exits),num(t.bounces)+'건')+k('나갈 때까지 평균',t.exits?Math.round(t.secs/t.exits)+'초':'-');
+  $('xrows').innerHTML=rs.length?rs.map(function(r){return '<tr><td>'+esc(SVN[r.service]||r.service)+'</td><td>'+esc(r.path)+'</td><td class="n">'+num(r.views)+'</td><td class="n">'+num(r.exits)+'</td><td class="n">'+(r.views>0?'<b'+(r.exits/r.views>=0.5?' class="dn"':'')+'>'+pct(r.exits,r.views)+'</b>':'-')+'</td><td class="n">'+pct(r.bounces,r.exits)+'</td><td class="n">'+(r.exits?Math.round(r.secs/r.exits)+'초':'-')+'</td></tr>'}).join(''):'<tr><td colspan="7" class="sub">아직 자료가 없어요</td></tr>';
 }
 async function loadUsage(){
   var u=await sb.rpc('admin_usage_summary',{p_days:Math.max(7,+$('d').value)});

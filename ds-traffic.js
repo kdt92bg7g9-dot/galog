@@ -3,6 +3,7 @@
    · 관리자 화면, 운영 주소가 아닌 곳, 봇, 브라우저의 「추적 안 함」 설정은 세지 않아요. SQL 1061 실행 전에는 조용히 무시돼요.
    · 탭 이름은 화면에 보이는 메뉴 글자(예: 대시보드·입력·관리)만 써요. 입력한 내용은 읽지 않아요.
    · 새 방문일 때만 「어디서 들어왔는지(이전 사이트 도메인 또는 주소의 utm_source 값)·브라우저 종류」도 숫자로 세요(SQL 1067). 전체 주소·계정 정보는 보내지 않아요.
+   · 방문 중 마지막으로 본 화면(서비스·화면 주소·탭 이름)과 그 화면만 보고 나갔는지·머문 시간(초)도 숫자로만 세요(이탈 구간, SQL 1069). 잠깐 다른 앱을 보다 돌아오면 이탈로 세지 않아요.
    · 최고관리자는 ADMIN CONSOLE ▸ 「트래픽 분석」「성장 분석」에서 확인해요. */
 (function () {
   'use strict';
@@ -17,7 +18,8 @@
     var URL_ = 'https://rnyfvhttbqkuaixotloc.supabase.co/rest/v1/rpc/ds_traffic_hit', KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
     var PET = { today: '대시보드', health: '건강', report: '보고서', visits: '내원 기록', activity: '활동', share: '함께 쓰기', log: '급여 일지', scan: '성분 분석', bulk: '일괄 입력', water: '음수량', food: '급여·칼로리', community: '커뮤니티', party: '산책 파티', profile: '설정' };
     var mobile = /Mobi|Android|iPhone|iPad|iPod/i.test(ua) || (window.matchMedia && matchMedia('(max-width: 760px)').matches);
-    var sent = 0, lastKey = '', started = false;
+    var sent = 0, lastKey = '', started = false, cur = null, exited = false, scr = 0;
+    try { scr = +sessionStorage.getItem('ds-trs') || 0; } catch (e) {}
 
     function service() {
       var p = location.pathname || '/', S = window.DS_SERVICES || [];
@@ -46,6 +48,8 @@
     function send(svc, lab, isNew) {
       if (sent >= 300) return; sent++;
       var path = (location.pathname || '/').replace(/index\.html$/, '').slice(0, 56) + (lab ? ' › ' + lab : '');
+      scr++; try { sessionStorage.setItem('ds-trs', String(scr)); } catch (e) {}
+      cur = { svc: svc, path: path.slice(0, 80), at: Date.now(), n: scr }; exited = false;
       try {
         fetch(URL_, {
           method: 'POST', keepalive: true,
@@ -87,6 +91,24 @@
       send(svc, lab, isNew);
       if (isNew && first) visit();
     }
+    /* 이탈 구간: 화면이 숨겨지거나 닫힐 때 「마지막으로 본 화면」을 한 번 세고, 곧 다시 보이면 되돌려요 */
+    function exitSend(undo, c) {
+      c = c || cur; if (!c) return;
+      try {
+        fetch(URL_.replace('ds_traffic_hit', 'ds_exit_hit'), {
+          method: 'POST', keepalive: true,
+          headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Profile': 'public', 'Accept-Profile': 'public' },
+          body: JSON.stringify({ p_service: c.svc, p_path: c.path, p_device: mobile ? 'mobile' : 'desktop', p_screens: c.n, p_secs: c.secs || 0, p_undo: !!undo })
+        }).catch(function () {});
+      } catch (e) {}
+    }
+    function leave() { if (!started || !cur || exited) return; exited = true; cur.secs = Math.round((Date.now() - cur.at) / 1000); try { sessionStorage.setItem('ds-trx', JSON.stringify(cur)); } catch (e) {} exitSend(false); }
+    function back() { if (!cur || !exited) return; exited = false; try { sessionStorage.removeItem('ds-trx'); } catch (e) {} exitSend(true); cur.at = Date.now() - (cur.secs || 0) * 1000; }
+    document.addEventListener('visibilitychange', function () { if (document.hidden) leave(); else back(); });
+    window.addEventListener('pagehide', leave);
+    window.addEventListener('pageshow', function (e) { if (e.persisted) back(); });
+    /* 같은 탭에서 다른 페이지로 이어진 경우(이탈 아님): 직전 페이지에서 센 나감을 되돌려요 */
+    try { var px = sessionStorage.getItem('ds-trx'); if (px) { sessionStorage.removeItem('ds-trx'); exitSend(true, JSON.parse(px)); } } catch (e) {}
     /* 첫 열림은 탭 이름이 나올 때까지 잠깐(최대 2.5초) 기다렸다가 한 번만 세요 */
     var tries = 0;
     (function first() {
