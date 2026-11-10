@@ -329,6 +329,13 @@
         + '<span class="ic">' + (APPICO[a.key] || esc(a.ko.charAt(0))) + '</span><span class="lbl">' + esc(a.name) + '</span><span class="kl">' + esc(a.lbl || '') + '</span><span class="run"></span></button>';
     }).join('') + (dockEdit ? '<button type="button" class="dk dkdone" data-dkdone="1"><span class="ic">✓</span><span class="lbl">완료</span></button>' : '<button type="button" class="dk dkpen" data-dkpen="1" aria-label="바로가기 편집"><span class="ic">✎</span><span class="lbl">편집</span></button>');
   }
+  /* 튜토리얼에서 「바로가기 직접 정하기」를 누르면 편집 모드를 바로 켜 줘요(고른 즉시 내 계정에 저장, 「완료」로 마침) */
+  window.DS_dockEdit = function () {
+    if (P.dock === false) savePrefs({ dock: true });
+    dockEdit = true; renderDock();
+    var d = $('os-dock'); if (d) try { d.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+    toast('홈에 두고 싶은 서비스를 눌러 켜고 꺼 보세요. 누르는 즉시 저장되고, 다 정했으면 「완료」를 눌러 주세요.');
+  };
   function renderLauncher(q) {
     q = (q || '').toLowerCase();
     var rows = APPS.filter(function (a) { return !q || (a.name + ' ' + a.ko + ' ' + a.desc).toLowerCase().indexOf(q) >= 0; }).map(function (a) {

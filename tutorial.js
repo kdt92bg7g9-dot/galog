@@ -7,7 +7,7 @@
     { t: 'DATASMITH에 오신 걸 환영해요', d: '흩어진 기록을 한곳에 모아 정리하는 통합 홈이에요. 1분이면 끝나는 짧은 안내를 드릴게요. 원치 않으면 언제든 건너뛸 수 있어요.' },
     { s: '#os-widgets', t: '위젯', d: '멤버십 상태, 알림, 내 앱을 한눈에 보여 주는 카드예요. 홈 화면에서 모두 확인하고 관리할 수 있어요.' },
     { s: '#os-wedit', t: '위젯 편집', d: '보고 싶은 위젯만 보이게 하고 순서도 바꿀 수 있어요. 설정은 내 계정에 저장돼요.' },
-    { s: '#os-dock', alt: '#os-widgets', t: '서비스 열기', d: 'DATASMITH의 서비스를 여기서 열어요. 들어가기 전에 소개와 이용 가능 여부를 먼저 알려 드려요. 새 서비스가 생기면 여기에도 나와요.' },
+    { s: '#os-dock', alt: '#os-widgets', act: 'dock', t: '바로가기 · 내가 직접 정해요', d: '자주 쓰는 서비스를 여기서 바로 열어요. 어떤 서비스를 둘지는 직접 정하는 거예요. 아래 「직접 정하기」를 누르면 튜토리얼이 닫히고 편집 모드가 켜져요. 서비스를 눌러 켜고 끄면 바로 저장되고, 다 정했으면 「완료」를 눌러 마치면 돼요. 나중에는 바로가기 줄 끝의 「편집」에서 언제든 다시 바꿀 수 있어요.' },
     { s: '#os-searchbtn', t: '통합 검색', d: '앱, 알림, 설정을 이름으로 빠르게 찾을 수 있어요.' },
     { s: '#os-bell', t: '알림', d: '서비스 소식과 중요한 안내가 모여요. 안 읽은 알림은 숫자로 보여요.' },
     { s: '#os-gear', t: '설정', d: '화면 모드(다크·라이트), Dock 표시를 바꿀 수 있어요.' },
@@ -85,7 +85,7 @@
       '<div class="bar"><div class="dots">' + dots + '</div>' +
       (last ? '' : '<button type="button" class="skip" data-a="skip">건너뛰기</button>') +
       (st.i > 0 ? '<button type="button" data-a="prev">이전</button>' : '') +
-      (last ? '<button type="button" data-a="consult">컨설팅 문의</button>' : '') + '<button type="button" class="pri" data-a="next">' + (last ? '시작하기' : '다음') + '</button></div>';
+      (last ? '<button type="button" data-a="consult">컨설팅 문의</button>' : '') + (x.act === 'dock' ? '<button type="button" data-a="dock">직접 정하기</button>' : '') + '<button type="button" class="pri" data-a="next">' + (last ? '시작하기' : '다음') + '</button></div>';
     st.card.querySelector('h3').textContent = x.t;
     st.card.querySelector('p').textContent = x.d + (last ? ' 사용법이 어렵거나 잘 모르겠다면 전문 컨설턴트가 1:1로 도와드리는 컨설팅이 있어요(현재는 Business 서비스에서 받을 수 있어요).' : '');
     place();
@@ -131,7 +131,7 @@
     root.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('button[data-a]'); if (!b) return;
       var a = b.getAttribute('data-a');
-      if (a === 'consult') location.href = '/consulting.html'; else if (a === 'skip') confirmSkip(); else if (a === 'yes') end('skip'); else if (a === 'stay') { st.confirm = false; render(); } else if (a === 'prev') go(-1); else go(1);
+      if (a === 'consult') location.href = '/consulting.html'; else if (a === 'dock') { end('done'); setTimeout(function () { if (window.DS_dockEdit) window.DS_dockEdit(); }, 150); } else if (a === 'skip') confirmSkip(); else if (a === 'yes') end('skip'); else if (a === 'stay') { st.confirm = false; render(); } else if (a === 'prev') go(-1); else go(1);
     });
     render();
   }

@@ -246,7 +246,9 @@
   function rankCard(t) {
     var rk = O.spendRank(t, S.cats); if (!rk.list.length) return '';
     var shown = S.rankAll ? rk.list.slice(0, 10) : rk.list.slice(0, 5);
-    return '<div class="card"><h2>지출이 많은 항목</h2><p class="sub">' + mLabel(S.month) + ' · 전체 지출 ' + won(rk.total) + ' 대비 비중' + (tabOk('entry') ? ' · 항목을 누르면 그 내역만 모아 봐요' : '') + '</p><div class="rkl">' +
+    var donut = '';
+    if (window.DS_VIZ && rk.list.length >= 2) donut = '<div style="margin:6px 0 14px">' + DS_VIZ.donut(rk.list.map(function (x) { return { k: x.id, label: x.name, v: x.amount, show: Math.round(x.share * 100) + '%', tip: won(x.amount) }; }), { act: tabOk('entry') ? 'kwcat' : '', center: [won(rk.total), '전체 지출'], aria: '지출 항목 비중', max: 7 }) + '</div>';
+    return '<div class="card"><h2>지출이 많은 항목</h2><p class="sub">' + mLabel(S.month) + ' · 전체 지출 ' + won(rk.total) + ' 대비 비중' + (tabOk('entry') ? ' · 항목을 누르면 그 내역만 모아 봐요' : '') + '</p>' + donut + '<div class="rkl">' +
       shown.map(function (x, i) { return rkRow(i + 1, { id: x.id, name: x.name, tag: behTag(x) }, won(x.amount) + ' · ' + Math.round(x.share * 100) + '%', '', x.share * 100); }).join('') + '</div>' +
       (rk.list.length > 5 ? '<button class="btn sm" data-act="rankall" style="margin-top:10px">' + (S.rankAll ? '접기' : '전체 보기 (' + Math.min(10, rk.list.length) + '개)') + '</button>' : '') + '</div>';
   }

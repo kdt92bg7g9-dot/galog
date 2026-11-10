@@ -18,6 +18,7 @@ import FixedCostPanel from '@/components/FixedCostPanel';
 import SharedHomePanel from '@/components/SharedHomePanel';
 import MoneyStatement from '@/components/MoneyStatement';
 import InsightPanel from '@/components/InsightPanel';
+import DonutChart from '@/components/DonutChart';
 import ModeProgressPanel from '@/components/ModeProgressPanel';
 import AppFooter from '@/components/AppFooter';
 import FavoritesPanel from '@/components/FavoritesPanel';
@@ -136,6 +137,10 @@ export default function HomePage() {
     categories: stats.byCategory.length > 0 ? (
       <section key="categories" className="card card-pad">
         <h3 className="h-sec">카테고리</h3>
+        <div className="mt-3">
+          <DonutChart label="카테고리별 자산 비중" centerTop={`${stats.count}개`} centerBottom="전체 자산"
+            items={stats.byCategory.map(([key, count]) => ({ key, label: (CATEGORY_META[key as keyof typeof CATEGORY_META] ?? CATEGORY_META.other).label, value: count, href: `/assets/?category=${encodeURIComponent(key)}`, tip: `${count}개` }))} />
+        </div>
         <ul className="mt-2">
           {stats.byCategory.map(([key, count]) => {
             const meta = CATEGORY_META[key as keyof typeof CATEGORY_META] ?? CATEGORY_META.other;

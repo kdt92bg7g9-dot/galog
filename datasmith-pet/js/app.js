@@ -1448,6 +1448,39 @@ function askAdvice() {
    VIEW · 반려동물 프로필
    ========================================================= */
 /* ---------- 알러지 민감도 입력 ---------- */
+/* 알러지 민감도 도넛 — 등록한 알러지의 %를 비중 그래프로(올리면 말풍선, 누르면 상세) */
+function allergyDonutCard() {
+  if (!window.DS_VIZ) return '';
+  const all = petAllergens();
+  if (all.length < 2) return '';
+  const hot = all.filter(a => allergyPct(a) > 0), zero = all.filter(a => allergyPct(a) === 0);
+  if (!hot.length) return '';
+  const items = hot.map(a => ({ k: a, label: a, v: allergyPct(a), tip: '민감도 ' + allergyPct(a) + '%' }));
+  const chart = DS_VIZ.donut(items, { act: 'allergen-detail', unit: '%', center: [hot.length + '종', '반응 있음'], aria: '알러지 민감도 비중', max: 8 });
+  return `<div class="sec-head"><h2>알러지 민감도 한눈에</h2><span class="rule"></span><span class="side">${hot.length}종</span></div>
+    <div class="card card-pad" style="margin-bottom:16px">
+      <p class="tiny" style="color:var(--ink-3);margin:0 0 10px">민감도 %가 있는 항목끼리 비중을 비교해요. 조각에 올리면 수치가, 누르면 자세한 내용이 나와요.</p>
+      ${chart}
+      ${zero.length ? `<p class="tiny" style="color:var(--ink-3);margin:12px 0 0">반응 없음(0%) ${zero.length}개 · ${zero.map(esc).join(', ')}</p>` : ''}
+    </div>`;
+}
+function allergenDetailModal(name) {
+  const k = (typeof MEMBER_KEY !== 'undefined' && MEMBER_KEY[name]) || null, a = k && ALLERGENS[k];
+  const v = allergyPct(name), tot = petAllergens().reduce((t, x) => t + allergyPct(x), 0) || 1;
+  const lv = v >= 70 ? '높음' : v >= 40 ? '보통' : v > 0 ? '낮음' : '반응 없음';
+  const keys = a ? a.keys.filter(x => !/^[a-z]/i.test(x)).slice(0, 18) : [];
+  const used = (S.logs || []).filter(l => (l.name || '').includes(name)).length;
+  openModal(`
+    <div class="m-head"><div><h3>${esc(name)}</h3><div class="s">${a ? esc(a.group) + ' · ' : ''}민감도 ${v}% (${lv})</div></div>
+      <button class="icon-btn x" data-act="close-modal">✕</button></div>
+    <div class="m-body">
+      <div class="apct-v" style="margin-bottom:10px"><b style="font-size:28px">${v}%</b><span class="tiny" style="margin-left:8px;color:var(--ink-3)">등록한 알러지 중 비중 ${Math.round(v / tot * 100)}%</span></div>
+      ${keys.length ? `<div class="tiny" style="color:var(--ink-3);margin:12px 0 6px">원료명에 이런 이름으로 적혀 있을 수 있어요</div><div class="chip-wrap">${keys.map(x => `<span class="tag n">${esc(x)}</span>`).join('')}</div>` : ''}
+      <p class="tiny" style="color:var(--ink-3);margin-top:12px">${used ? `최근 급여 기록 중 이름에 「${esc(name)}」이 들어간 기록이 ${used}건 있어요.` : `급여 기록에서 「${esc(name)}」이 들어간 기록은 아직 없어요.`}</p>
+    </div>
+    <div class="m-foot"><button class="btn btn-line" data-act="close-modal">닫기</button>
+      <button class="btn btn-primary" style="flex:1" data-act="allergen-edit" data-v="${esc(name)}">민감도 수정</button></div>`, true);
+}
 function allergyPctModal(name) {
   const v = allergyPct(name);
   openModal(`
@@ -2186,6 +2219,8 @@ function viewProfile() {
     </div>
   </div>
 
+  ${allergyDonutCard()}
+
   <div class="dash-grid">
     <div>
       <div class="sec-head"><h2>기본 정보</h2><span class="rule"></span></div>
@@ -2835,6 +2870,8 @@ document.addEventListener('click', (e) => {
       allergyPctModal(v);
       break;
     }
+    case 'allergen-detail': allergenDetailModal(v); break;
+    case 'allergen-edit': allergyPctModal(v); break;
     case 'allergy-pct-save': {
       const nm = el.dataset.nm || '';
       const val = Number(($('#apPct') && $('#apPct').value) || 100);
