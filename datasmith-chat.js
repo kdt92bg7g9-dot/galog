@@ -29,6 +29,7 @@
     if (/TOO_LONG/.test(m)) return '2,000자까지 보낼 수 있어요.';
     if (/EMPTY/.test(m)) return '내용을 적어 주세요.';
     if (/not_authenticated|JWT/.test(m)) return '로그인이 필요해요.';
+    if (/PGRST20[25]|Could not find the (function|table)|schema cache/.test(m + ' ' + ((e && e.code) || ''))) return '실시간 문의를 준비하고 있어요. 지금은 아래 이메일로 문의해 주세요.';
     return '보내지 못했어요. 잠시 후 다시 시도해 주세요.'; }
 
   /* ---------- 스타일 ---------- */
@@ -275,9 +276,11 @@
       c.auth.getSession().then(function (r) {
         me = r && r.data && r.data.session ? r.data.session.user : null;
         if (!me && !ON_SUPPORT) return;            // 로그인한 회원에게만 버튼(고객 지원 페이지는 로그인 안내까지 표시)
-        var probe = me ? c.from('ds_chat_conversations').select('id', { head: true, count: 'exact' }).limit(1) : Promise.resolve({});
+        // SQL 1053 적용 여부 확인 — 표가 없으면 404(PGRST205). head 요청은 오류 메시지가 비어 있으므로 상태 코드로 판단
+        var probe = c.from('ds_chat_conversations').select('id').limit(1);
         probe.then(function (x) {
-          if (x && x.error && /ds_chat_conversations|relation|schema cache/i.test(x.error.message || '')) return;   // SQL 1053 미적용 → 표시 안 함
+          var e = x && x.error, t = e ? String((e.code || '') + ' ' + (e.message || '')) : '';
+          if (e && (x.status === 404 || /PGRST205|PGRST202|ds_chat_conversations|relation|schema cache/i.test(t))) return;   // SQL 1053 미적용 → 표시 안 함
           ready = true; mountBtn(); refreshBadge();
           badgeT = setInterval(function () { if (document.visibilityState === 'visible' && !$('ds-chat').classList.contains('on')) refreshBadge(); }, 60000);
           if (/(^|[#&?])chat(=|$|&)/.test(location.hash + '&' + location.search)) toggle(true);
