@@ -2,7 +2,8 @@
    · 계정·이메일·IP·쿠키·기기 식별값은 보내지도 저장하지도 않아요. 같은 탭(브라우저 탭)에서 처음 열릴 때만 「방문」으로 한 번 더 세요(브라우저 탭 안에서만 쓰는 표시).
    · 관리자 화면, 운영 주소가 아닌 곳, 봇, 브라우저의 「추적 안 함」 설정은 세지 않아요. SQL 1061 실행 전에는 조용히 무시돼요.
    · 탭 이름은 화면에 보이는 메뉴 글자(예: 대시보드·입력·관리)만 써요. 입력한 내용은 읽지 않아요.
-   · 최고관리자는 ADMIN CONSOLE ▸ 「트래픽 분석」에서 확인해요. */
+   · 새 방문일 때만 「어디서 들어왔는지(이전 사이트 도메인 또는 주소의 utm_source 값)·브라우저 종류」도 숫자로 세요(SQL 1067). 전체 주소·계정 정보는 보내지 않아요.
+   · 최고관리자는 ADMIN CONSOLE ▸ 「트래픽 분석」「성장 분석」에서 확인해요. */
 (function () {
   'use strict';
   if (window.DS_TRAFFIC) return; window.DS_TRAFFIC = 1;
@@ -53,6 +54,30 @@
         }).catch(function () {});
       } catch (e) {}
     }
+    /* 새 방문(이 탭에서 처음 열림)일 때만 한 번: 어디서 들어왔는지(도메인 또는 주소의 utm_source 값)와 브라우저 종류를 숫자로만 세요 */
+    function browser() {
+      if (/Instagram/i.test(ua)) return 'instagram'; if (/KAKAOTALK/i.test(ua)) return 'kakaotalk'; if (/FBAN|FBAV|FB_IAB/i.test(ua)) return 'facebook';
+      if (/NAVER\(/i.test(ua)) return 'naver'; if (/\bLine\//i.test(ua)) return 'line'; if (/SamsungBrowser/i.test(ua)) return 'samsung';
+      if (/Edg\//i.test(ua)) return 'edge'; if (/Firefox|FxiOS/i.test(ua)) return 'firefox'; if (/Chrome|CriOS/i.test(ua)) return 'chrome';
+      if (/Safari/i.test(ua)) return 'safari'; return 'other';
+    }
+    function source() {
+      try {
+        var q = new URLSearchParams(location.search), u = q.get('utm_source') || q.get('src') || q.get('ref');
+        if (u) return String(u).slice(0, 30);
+        if (document.referrer) { var r = new URL(document.referrer).hostname.replace(/^www\./, ''); if (r && !/(^|\.)datasmith\.co\.kr$/i.test(r)) return r; }
+      } catch (e) {}
+      return 'direct';
+    }
+    function visit() {
+      try {
+        fetch(URL_.replace('ds_traffic_hit', 'ds_visit_hit'), {
+          method: 'POST', keepalive: true,
+          headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Profile': 'public', 'Accept-Profile': 'public' },
+          body: JSON.stringify({ p_src: source(), p_browser: browser(), p_device: mobile ? 'mobile' : 'desktop' })
+        }).catch(function () {});
+      } catch (e) {}
+    }
     function check(first) {
       if (document.hidden && !first) return;
       var svc = service(), lab = label(svc), key = svc + '|' + location.pathname + '|' + lab;
@@ -60,6 +85,7 @@
       var isNew = true;
       if (first) { try { isNew = !sessionStorage.getItem('ds-tr'); sessionStorage.setItem('ds-tr', '1'); } catch (e) {} } else isNew = false;
       send(svc, lab, isNew);
+      if (isNew && first) visit();
     }
     /* 첫 열림은 탭 이름이 나올 때까지 잠깐(최대 2.5초) 기다렸다가 한 번만 세요 */
     var tries = 0;

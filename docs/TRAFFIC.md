@@ -8,3 +8,8 @@
 - 보관 400일 후 자동 삭제. 개인정보 처리방침 표에 「화면 열람 횟수 집계」 행 추가.
 - 한계: SPA 안의 탭 이동은 주소가 같아 한 줄로 합쳐짐. 실시간 접속자 수는 아님.
 - 되돌리기: sql/1061-traffic-rollback.sql
+
+## 성장 분석 (v3.3.81 · SQL 1067)
+- 새 방문(탭에서 처음 열림)마다 유입 경로(이전 사이트 도메인 또는 `?utm_source=` 값)와 브라우저 종류를 `ds_traffic_visit`에 날짜별 숫자로만 합산해요(전체 주소·IP·계정 없음, 400일 뒤 삭제).
+- 홍보 링크에는 `?utm_source=insta_story` 처럼 이름을 붙이면 「성장 분석」에서 그 이름으로 따로 보여요.
+- 가입 이후 단계·재방문·무료 7일·알림·오류는 이미 있는 자료(`auth.users`, `livera_entitlements`, `ds_engage_days`, `livera_notifications`, `livera_client_errors`, Pet 상태)를 합산해서만 보여요.
