@@ -12,7 +12,7 @@ do $$ begin
 end $$;
 
 create or replace function public.admin_pet_list(p_q text default null, p_limit int default 50, p_offset int default 0)
-returns json language plpgsql stable security definer set search_path = public, moapet, auth, pg_temp as $fn$
+returns json language plpgsql volatile security definer set search_path = public, moapet, auth, pg_temp as $fn$
 declare lim int := greatest(1, least(coalesce(p_limit, 50), 100)); off int := greatest(0, coalesce(p_offset, 0));
         q text := nullif(btrim(coalesce(p_q, '')), ''); total bigint; rows json;
 begin
@@ -36,7 +36,7 @@ revoke all on function public.admin_pet_list(text, int, int) from public, anon;
 grant execute on function public.admin_pet_list(text, int, int) to authenticated;
 
 create or replace function public.admin_pet_detail(p_pet uuid)
-returns json language plpgsql stable security definer set search_path = public, moapet, auth, pg_temp as $fn$
+returns json language plpgsql volatile security definer set search_path = public, moapet, auth, pg_temp as $fn$
 declare r json;
 begin
   if not public.livera_is_super_admin() then raise exception 'FORBIDDEN'; end if;
