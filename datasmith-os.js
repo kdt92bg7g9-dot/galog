@@ -479,6 +479,23 @@
     if (!(P.widgets && P.widgets.today === false)) loadToday().catch(function () {});
     if (rs[0].err || rs[1].err) showDataError(rs[0].err || rs[1].err);
   }
+  /* 최고관리자 전용: 새 알림(신규 가입 등)을 기다리지 않고 바로 알림 센터에 반영해요.
+     실시간 연결(SQL 1062가 알림 표를 실시간 목록에 넣어요)이 안 되면 15초마다 확인하는 방식으로 대신해요. 일반 회원은 기존대로 1분 주기예요. */
+  function watchLive() {
+    try {
+      Promise.resolve(sb.rpc('livera_is_super_admin')).then(function (r) {
+        if (!(r && r.data === true)) return;
+        setInterval(refreshNotifs, 15000);
+        try {
+          sb.channel('ds-notif-' + uid).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'livera_notifications', filter: 'user_id=eq.' + uid }, function (m) {
+            var n = (m && m.new) || {}; refreshNotifs();
+            if (/^\[신규 가입\]/.test(String(n.title || ''))) toast(String(n.title).slice(0, 60) + ' — 새 회원이 가입했어요');
+          }).subscribe();
+        } catch (e) {}
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
   function refreshNotifs() {
     Promise.all([sb.rpc('my_notifications'), sb.rpc('my_unread_count')]).then(function (rs) {
       notifs = fixN(rs[0] && rs[0].data ? rs[0].data : []);
@@ -601,6 +618,7 @@
     bind();
     try { if (window.DS_RATELIMIT && window.DS_RATELIMIT.checkRole) window.DS_RATELIMIT.checkRole(sb); } catch (e) {}
     askPush();
+    watchLive();
     try { if (new URLSearchParams(location.search).get('panel') === 'notif') setTimeout(function () { openPanel('os-notif'); }, 150); } catch (e) {}
     hideOv();                             // UI 준비 완료 — 오버레이 제거(데이터는 도착 대로 채움)
     // 휴면 계정: 접속 기록을 남기고, 휴면·삭제 안내 상태면 이메일 인증 해제 화면으로 이동(SQL 1031 미적용 시 조용히 건너뜀)
