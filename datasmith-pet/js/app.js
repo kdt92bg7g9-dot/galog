@@ -2462,8 +2462,8 @@ function sexFromCode(c) { return c === 'o' ? { sex: '없음', neutered: false } 
 /* 성별·중성화 기반 파생 분석 (참고용) */
 /* 하루 권장 에너지 계수(휴식 에너지 RER × 계수) — MSD 수의학 매뉴얼 · AAHA 영양 가이드 기준 평균값. 강아지·고양이만 해당 */
 function kcalFactor(p) {
-  const f = { dog: { n: 1.6, i: 1.8 }, cat: { n: 1.2, i: 1.4 } }[(p && p.species) || 'dog'];
-  return f ? { v: p.neutered ? f.n : f.i, n: f.n, i: f.i, cut: Math.round((1 - f.n / f.i) * 100) } : null;
+  const R = window.DS_PET_REF, f = R && R.kcal[(p && p.species) || 'dog'];
+  return f ? { v: p.neutered ? f.neutered : f.intact, n: f.neutered, i: f.intact, cut: Math.round((1 - f.neutered / f.intact) * 100), cutMax: R.postNeuterCutMax || 30 } : null;
 }
 function sexNeuterSummary(p) {
   if (p.sex === '없음') return '성별을 「없음」으로 두면 성별·중성화에 따른 권장 칼로리 계수와 체중 분석은 반영하지 않아요. 필요하면 남아·여아로 바꿔 주세요. 참고용이에요. 정확한 판단은 수의사와 상담하세요.';
@@ -2472,7 +2472,7 @@ function sexNeuterSummary(p) {
   const f = kcalFactor(p);
   const kcal = f ? `권장 칼로리 계수 ${f.v} (${p.neutered ? '중성화' : '미중성화'} 기준, MSD 수의학 매뉴얼·AAHA 가이드)` : '이 동물은 칼로리 계수를 따로 안내하지 않아요';
   const tail = p.neutered
-    ? `중성화 후에는 성호르몬이 줄면서 쉴 때 쓰는 에너지(대사량)가 줄고 식욕은 늘어 살이 찌기 쉬워요.${f ? ` 같은 몸무게라도 필요한 열량이 미중성화보다 평균 ${f.cut}% 정도 적어요(계수 ${f.n} ↔ ${f.i}).` : ''}${f ? ' 일부 자료는 수술 직후 급여량을 더 크게(최대 약 30%) 줄이라고도 해서, 몸무게와 체형을 2~4주마다 보며 조절해 주세요.' : ' 몸무게와 체형을 2~4주마다 보며 급여량을 조절해 주세요.'}`
+    ? `중성화 후에는 성호르몬이 줄면서 쉴 때 쓰는 에너지(대사량)가 줄고 식욕은 늘어 살이 찌기 쉬워요.${f ? ` 같은 몸무게라도 필요한 열량이 미중성화보다 평균 ${f.cut}% 정도 적어요(계수 ${f.n} ↔ ${f.i}).` : ''}${f ? ' 일부 자료는 수술 직후 급여량을 더 크게(최대 약 ${f.cutMax}%) 줄이라고도 해서, 몸무게와 체형을 2~4주마다 보며 조절해 주세요.' : ' 몸무게와 체형을 2~4주마다 보며 급여량을 조절해 주세요.'}`
     : (sx === '여아' ? '중성화 전 여아는 발정 주기 전후로 식욕·활동이 달라질 수 있어요.' : '중성화 전 남아는 활동량과 영역 표시 행동이 더 많을 수 있어요.') + (f ? ` 중성화하면 필요한 열량이 평균 ${f.cut}% 정도 줄어요(계수 ${f.i} → ${f.n}).` : '');
   return `${sx} · ${n} → ${kcal}. ${tail} 평균적인 참고 값이라 개체마다 달라요. 정확한 판단은 수의사와 상담하세요.`;
 }

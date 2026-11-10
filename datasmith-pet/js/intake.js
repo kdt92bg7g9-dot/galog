@@ -93,9 +93,12 @@ window.MOAPET_INTAKE = (function () {
     const lw = latestWeight(weights);
     if (!lw || !pet) return null;
     const rer = Math.round(70 * Math.pow(lw.kg, 0.75));
+    if (pet.sex === '없음') return { rer, mer: null, note: '성별을 「없음」으로 두면 성별·중성화에 따른 권장 칼로리는 계산하지 않아요.' };
     if (pet.neutered !== true && pet.neutered !== false) return { rer, mer: null, note: '프로필에 중성화 여부를 등록하면 권장 칼로리를 계산해 드려요.' };
-    const factor = pet.neutered ? 1.6 : 1.8;
-    return { rer, mer: Math.round(rer * factor), note: pet.neutered ? '중성화 완료 기준 계수(1.6)를 적용했어요. 중성화 후에는 살이 찌기 쉬우니 체중 변화도 함께 봐 주세요.' : '중성화 전 기준 계수(1.8)를 적용했어요.' };
+    const R = window.DS_PET_REF, f = R && R.kcal[pet.species || 'dog'];
+    if (!f) return { rer, mer: null, note: '권장 칼로리 계산은 강아지와 고양이만 지원해요.' };
+    const factor = pet.neutered ? f.neutered : f.intact;
+    return { rer, mer: Math.round(rer * factor), note: pet.neutered ? '중성화 완료 기준 계수(' + factor + ')를 적용했어요. 중성화 후에는 살이 찌기 쉬우니 체중 변화도 함께 봐 주세요.' : '중성화 전 기준 계수(' + factor + ')를 적용했어요.' };
   }
   function analyses(o) {
     const out = [];
@@ -304,7 +307,7 @@ window.MOAPET_INTAKE = (function () {
       (m && !m.mer ? '<div class="tiny" style="color:var(--ink-3)">' + esc(m.note) + '</div>' : '') +
       (k7 ? stat('최근 7일 평균', k7.avg + '<small>kcal · 기록 ' + k7.days + '일</small>') : '') +
       (k30 ? stat('최근 30일 평균', k30.avg + '<small>kcal · 기록 ' + k30.days + '일</small>') : '') +
-      '<div class="tiny" style="color:var(--ink-3);line-height:1.7">권장 칼로리는 체중과 중성화 여부가 있을 때만 RER/MER 일반식으로 계산한 참고 값이에요. 성장기·임신·수유 중이거나 질환 관리 중에는 맞지 않을 수 있으니 급여량은 수의사와 상담해 주세요.</div>' +
+      '<div class="tiny" style="color:var(--ink-3);line-height:1.7">권장 칼로리는 체중과 중성화 여부가 있을 때만 RER/MER 일반식으로 계산한 참고 값이에요. ' + (window.DS_PET_REF ? '계수는 ' + esc(window.DS_PET_REF.source) + ' 기준이고, ' + esc(window.DS_PET_REF.checked) + '에 확인했어요.' : '') + ' 성장기·임신·수유 중이거나 질환 관리 중에는 맞지 않을 수 있으니 급여량은 수의사와 상담해 주세요.</div>' +
       '</div>' +
       '<div class="sec-head"><h2>오늘 사료별 비중</h2><span class="rule"></span></div>' +
       '<div class="card" style="padding:14px 18px">' + (split.length ? split.map((x) =>
