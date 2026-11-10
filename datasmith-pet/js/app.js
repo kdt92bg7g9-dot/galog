@@ -1249,11 +1249,11 @@ function viewCommunity() {
     </div>
   </div>
 
-  <div class="card" style="padding:16px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;border-color:#CFE3D6;background:linear-gradient(180deg,#FBFDFA,#F4F8F4)">
+  <div class="card adv-card" style="padding:16px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap">
     <div style="flex:1;min-width:220px">
       <div class="row" style="gap:6px"><span class="tag g">내 기록</span><span class="tiny muted">최근 7일 자동 요약</span></div>
-      <div style="font-size:13.5px;font-weight:600;margin-top:6px;letter-spacing:-.02em">내 기록으로 조언을 구해 보세요</div>
-      <div class="tiny" style="color:var(--ink-3);margin-top:2px">급여 ${snap.mealsPerDay}회/일 · 간식 ${snap.treatPct}% · 알러지 노출 ${snap.exposureWeek}회/주</div>
+      <div style="font-size:14.5px;font-weight:700;margin-top:8px;letter-spacing:-.02em;color:var(--ink)">내 기록으로 조언을 구해 보세요</div>
+      <div class="tiny" style="color:var(--ink-2,var(--ink-3));margin-top:4px;line-height:1.6">급여 ${snap.mealsPerDay}회/일 · 간식 ${snap.treatPct}% · 알러지 노출 ${snap.exposureWeek}회/주</div>
     </div>
     <button class="btn btn-primary btn-sm" data-act="ask-advice">기록으로 질문 만들기</button>
   </div>
@@ -3731,13 +3731,14 @@ function viewActivity() {
             <div style="font-size:13.5px;font-weight:600;letter-spacing:-.02em">${esc(w.place || '산책')} ${w.met ? `<span class="tag n" style="margin-left:4px">${esc(w.met)}</span>` : ''}${window.WalkFriends ? window.WalkFriends.tags(w) : ''} ${w.distanceKm >= 2.5 ? '<span class="tag g" style="margin-left:4px">장거리</span>' : ''}</div>
             <div class="tiny" style="color:var(--ink-3);margin-top:2px">${fmtDate(d)} ${DOW[d.getDay()]} · ${hhmm(d)} · ${esc(w.by || '나')}${w.note ? ' · ' + esc(w.note) : ''}</div>
             ${w.photos && w.photos.length && window.WalkMulti ? `<div style="margin-top:6px">${window.WalkMulti.thumbs(w)}</div>` : ''}
+            ${window.WalkGps && window.WalkGps.thumb ? window.WalkGps.thumb(w.id) : ''}
           </div>
           <div style="text-align:right">
             <div class="mono" style="font-size:13px;font-weight:600">${w.distanceKm || 0}km</div>
             <div class="mono" style="font-size:10px;color:var(--ink-3)">${w.durationMin || 0}분</div>
           </div>
           <div class="walk-acts">
-            ${w.gps && window.WalkGps && window.WalkGps.hasRoute(w.id) ? `<button class="wk-btn route" data-wg="route" data-id="${w.id}" title="이 산책의 코스 보기">코스 보기</button>` : ''}
+            ${window.WalkGps && window.WalkGps.hasRoute(w.id) ? `<button class="wk-btn route" data-wg="route" data-id="${w.id}" title="이 산책의 코스 보기">코스 보기</button>` : ''}
             <button class="wk-btn" data-act="walk-note" data-v="${w.id}" title="수정">수정</button>
             <button class="wk-btn del" data-act="walk-del" data-v="${w.id}" title="삭제">✕</button>
           </div>
@@ -4203,6 +4204,7 @@ function walkNoteModal(id) {
         <input class="input" type="number" step="0.05" id="wnKg" value="${w.weightKg || ''}" style="font-family:var(--mono)" placeholder="${(S.weights || []).slice().sort((a, b) => (a.date < b.date ? 1 : -1))[0] ? (S.weights || []).slice().sort((a, b) => (a.date < b.date ? 1 : -1))[0].kg : ''}">
         <div class="tiny muted" style="margin-top:6px">${w.weightKg ? (w.weightSrc === 'carried' ? '지금 “이전 측정값 재사용”으로 기록돼 있어요.' : '지금 “직접 측정”으로 기록돼 있어요.') : '비워 두면 몸무게 없는 산책 기록으로 남아요.'} 직접 잰 새 값은 체중 기록에도 자동으로 추가돼요.</div>
       </div>
+      ${window.WalkGps && window.WalkGps.courseHtml ? window.WalkGps.courseHtml(w.id) : ''}
       ${window.MOAPET_HEALTH && window.MOAPET_HEALTH.walkLogHtml ? window.MOAPET_HEALTH.walkLogHtml(w.id) : ''}
       ${window.WalkMulti ? window.WalkMulti.photoHtml('wn') : ''}
       <div class="field" style="margin-top:12px"><label>메모</label>
@@ -4542,7 +4544,7 @@ document.addEventListener('click', (e) => {
       const rec = { id: uid(), start: S.walkActive.start, end: new Date().toISOString(), durationMin: min, distanceKm: km, distSrc: distSrc, place: S.walkActive.party ? ('파티 산책 · ' + S.walkActive.party.title) : (useG ? ('위치 기록 산책 · ' + (() => { const h = new Date(S.walkActive.start).getHours(); return h < 6 ? '새벽' : h < 12 ? '아침' : h < 17 ? '낮' : h < 21 ? '저녁' : '밤'; })()) : '실시간 산책'), intensity: '보통', note: '', by: '나', gps: useG || undefined };
       const pw = S.walkActive.party, ids = (S.walkActive.petIds && S.walkActive.petIds.length) ? S.walkActive.petIds : [S.activePetId];
       if (window.WalkMulti) window.WalkMulti.place(rec, ids); else S.walks.push(rec);
-      if (useG) { window.WalkGps.saveRoute(rec.id, g.pts); window.WalkGps.makeImage(rec.id, g.pts, ok => { if (ok) { toast('산책 코스 이미지를 저장했어요'); if (typeof render === 'function' && S.route === 'activity') render(); } }); }
+      if (g && g.pts && g.pts.length >= 2) { window.WalkGps.saveRoute(rec.id, g.pts); window.WalkGps.makeImage(rec.id, g.pts, ok => { if (ok) { toast('산책 코스 이미지를 저장했어요'); if (typeof render === 'function' && S.route === 'activity') render(); } }); }
       if (pw && window.WalkParty) window.WalkParty.shareWalk(rec, pw.id);
       S.walkActive = null; render(); toast(`${min}분 · ${km}km 기록했어요${useG ? ' (위치 기준)' : ' (시간으로 추정한 거리)'}`);
       if ((S.walks || []).some(x => x.id === rec.id)) setTimeout(() => { if (window.MOAPET_HEALTH) window.MOAPET_HEALTH.walkEndModal(rec.id); else walkNoteModal(rec.id); }, 260);

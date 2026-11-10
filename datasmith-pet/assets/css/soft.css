@@ -22,3 +22,7 @@
 html[data-ds-service="pet"] .page-head h1{letter-spacing:-.01em}
 html[data-ds-service="pet"] .btn{border-radius:999px}
 html[data-ds-service="pet"] .card{border-radius:18px}
+
+/* 커뮤니티 「내 기록 7일 자동 요약」 카드 — 라이트·다크 모두 글자가 또렷하게, 왼쪽 포인트 선 */
+.adv-card{background:var(--card)!important;border:1px solid var(--line)!important;box-shadow:inset 3px 0 0 var(--accent,#7FD1B9)!important;border-radius:16px}
+.adv-card .tag.g{background:transparent;border:1px solid currentColor}

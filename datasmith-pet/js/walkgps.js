@@ -226,5 +226,18 @@
       '<div class="m-foot"><button class="btn btn-line" data-act="close-modal">닫기</button></div>');
   }
 
-  window.WalkGps = { ask: ask, start: start, finish: finish, saveRoute: saveRoute, hasRoute: hasRoute, dropRoute: dropRoute, makeImage: makeImage, exportImages: exportImages, importImages: importImages, getPref: getPref, setPref: setPref, exportRoutes: exportRoutes, importRoutes: importRoutes, tick: tick, liveHtml: liveHtml, supported: supported, pref: pref };
+  /* 산책 목록·수정 창에서 코스를 쉽게 찾도록: 작은 이미지(눌러서 크게) / 없을 때 안내 */
+  function thumb(id) {
+    var im = imgGet(id); if (!im) return '';
+    return '<button type="button" data-wg="route" data-id="' + id + '" aria-label="산책 코스 이미지 보기" style="display:block;margin-top:8px;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:none;cursor:pointer;width:132px"><img src="' + im + '" alt="산책 코스" style="display:block;width:100%;height:auto"></button>';
+  }
+  function courseHtml(id) {
+    var im = imgGet(id), has = hasRoute(id);
+    var head = '<div class="field" style="margin-top:12px"><label>산책 코스</label>';
+    if (im) return head + '<button type="button" data-wg="route" data-id="' + id + '" style="display:block;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:none;width:100%;cursor:pointer"><img src="' + im + '" alt="산책 코스 이미지" style="display:block;width:100%;height:auto"></button><div class="tiny muted" style="margin-top:6px">눌러서 크게 보고 이미지로 저장할 수 있어요. 이 기기에 저장돼요.</div></div>';
+    if (has) return head + '<button type="button" class="chip" data-wg="route" data-id="' + id + '">코스 보기</button></div>';
+    return head + '<div class="tiny muted">이 산책은 위치 기록 없이 시작해서 코스가 없어요. 다음 산책부터 「허용하고 시작」을 누르면 지도 위에 코스가 색으로 그려져 저장돼요.</div></div>';
+  }
+
+  window.WalkGps = { ask: ask, start: start, finish: finish, saveRoute: saveRoute, hasRoute: hasRoute, dropRoute: dropRoute, makeImage: makeImage, thumb: thumb, courseHtml: courseHtml, exportImages: exportImages, importImages: importImages, getPref: getPref, setPref: setPref, exportRoutes: exportRoutes, importRoutes: importRoutes, tick: tick, liveHtml: liveHtml, supported: supported, pref: pref };
 })();
