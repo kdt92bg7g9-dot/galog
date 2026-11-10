@@ -324,8 +324,7 @@
         + (pinned ? '<span class="pin">◆</span>' : '')
         + '<span class="ic">' + (APPICO[a.key] || esc(a.ko.charAt(0))) + '</span><span class="lbl">' + esc(a.name) + '</span><span class="kl">' + esc(a.lbl || '') + '</span><span class="run"></span></button>';
     }).join('')
-      + '<button type="button" class="dk" data-open="os-launcher"><span class="ic">' + ICO.grid + '</span><span class="lbl">전체 앱</span><span class="run"></span></button>'
-      + '<button type="button" class="dk" data-open="os-settings"><span class="ic">' + ICO.gear + '</span><span class="lbl">설정</span><span class="run"></span></button>';
+      + '<button type="button" class="dk" data-open="os-launcher"><span class="ic">' + ICO.grid + '</span><span class="lbl">전체 앱</span><span class="run"></span></button>';
   }
   function renderLauncher(q) {
     q = (q || '').toLowerCase();
