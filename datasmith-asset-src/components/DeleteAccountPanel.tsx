@@ -63,7 +63,7 @@ export default function DeleteAccountPanel() {
     }
     if (
       !window.confirm(
-        '계정, 계정에 저장된 기록, 첨부 사진, 백업이 영구히 삭제돼요. 되돌릴 수 없어요. 계속할까요?',
+        '계정, 저장된 기록, 첨부 사진, 백업을 삭제해요. 복원할 수 없어요. 계속할까요?',
       )
     ) {
       return;
@@ -121,7 +121,7 @@ export default function DeleteAccountPanel() {
       } catch (purgeError) {
         setMessage(
           `계정에 저장된 사진·백업 파일 정리에 실패해서 삭제를 멈췄어요: ${
-            purgeError instanceof Error ? purgeError.message : '알 수 없는 오류'
+            purgeError instanceof Error ? purgeError.message : '원인을 알 수 없어요'
           }. 계정과 기록은 그대로 유지돼요.`,
         );
         return;
@@ -170,7 +170,7 @@ export default function DeleteAccountPanel() {
       goToLogin('account_deleted');
     } catch (error) {
       setMessage(
-        error instanceof Error ? error.message : '회원 탈퇴 처리 중 오류가 발생했어요. 계정은 유지돼요.',
+        error instanceof Error ? error.message : '탈퇴를 처리하지 못했어요. 계정은 그대로예요. 연결을 확인하고 다시 눌러 주세요.',
       );
     } finally {
       setPassword('');

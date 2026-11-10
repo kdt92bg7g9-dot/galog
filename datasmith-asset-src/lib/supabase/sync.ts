@@ -324,7 +324,7 @@ export async function pullFromCloud(): Promise<SyncResult> {
   const txs = (t.data ?? []).map(txFromRow);
 
   if(currentScope()!==uid)return {ok:false,message:'계정이 바뀌어 내려받기를 중단했어요.'};
-  if(!saveAssets(assets)||!saveDisposals(disposals)||!saveTransactions(txs))return {ok:false,message:'기기 저장에 실패했어요. 계정 기록은 남아 있어요.'};
+  if(!saveAssets(assets)||!saveDisposals(disposals)||!saveTransactions(txs))return {ok:false,message:'이 기기에 저장하지 못했어요. 계정 기록은 그대로 있어요. 저장 공간을 확인하고 다시 시도해 주세요.'};
 
   return {
     ok: true,

@@ -88,7 +88,7 @@ async function boot(){
   if(st==='delete_notice'){
     $('h1').textContent='삭제 예정 계정이에요';
     var d = t.data.delete_after ? new Date(t.data.delete_after) : null;
-    $('del-note').textContent = '장기간 이용하지 않아 ' + (d ? d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일 이후' : '곧') + ' 계정과 모든 기록이 영구 삭제될 예정이에요. 지금 이메일 인증으로 해제하면 삭제가 취소돼요.';
+    $('del-note').textContent = '장기간 이용하지 않아 ' + (d ? d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일 이후' : '곧') + ' 계정과 모든 기록이 삭제될 예정이에요. 삭제되면 되돌릴 수 없어요. 지금 이메일 인증으로 해제하면 삭제가 취소돼요.';
   }
   show('main');
 }

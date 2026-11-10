@@ -223,6 +223,7 @@ html[data-ds-theme=light] .lg-lt,html[data-theme=light] .lg-lt{display:inline-bl
               <div id="su-summary" class="note" style="border:1px solid var(--hair);padding:10px 12px;margin-top:6px"></div>
               <div class="cs" id="up-consent" role="group" aria-label="약관 동의">
                 <label class="ci all"><input type="checkbox" id="cs-all"><span>전체 동의</span></label>
+                <label class="ci"><input type="checkbox" class="cs-i" id="cs-age"><span>만 14세 이상입니다 <em>(필수)</em></span></label>
                 <label class="ci"><input type="checkbox" class="cs-i" id="cs-terms"><span><a href="/policies/terms.html" target="_blank" rel="noopener">이용약관</a> 동의 <em>(필수)</em></span></label>
                 <label class="ci"><input type="checkbox" class="cs-i" id="cs-privacy"><span><a href="/policies/privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a> 동의 <em>(필수)</em></span></label>
                 <label class="ci"><input type="checkbox" class="cs-i" id="cs-mkt"><span>마케팅 정보 수신 동의 <em>(선택)</em></span></label>
@@ -357,9 +358,9 @@ $('su-next2').onclick=async function(){
 /* 가입 약관 동의(이용약관·개인정보 처리방침 필수, 마케팅 수신 선택) — v3.02.19.
    동의 내용(버전·일시·마케팅 여부)은 계정 정보(user_metadata.consent)에 남깁니다. 구글 가입은 돌아온 뒤 내 계정 화면에서 저장합니다. */
 var CONSENT_VER='2026-11-10';
-function consentOk(){return $('cs-terms').checked&&$('cs-privacy').checked}
-function consentData(){var t=new Date().toISOString(),m=$('cs-mkt').checked;return {ver:CONSENT_VER,terms_at:t,privacy_at:t,marketing:m,marketing_at:t}}
-function consentNeed(){say('이용약관과 개인정보 처리방침에 동의해 주세요.',false);try{$('up-consent').scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}}
+function consentOk(){return $('cs-age').checked&&$('cs-terms').checked&&$('cs-privacy').checked}
+function consentData(){var t=new Date().toISOString(),m=$('cs-mkt').checked;return {ver:CONSENT_VER,age14:true,age14_at:t,terms_at:t,privacy_at:t,marketing:m,marketing_at:t}}
+function consentNeed(){say('만 14세 이상 확인과 이용약관·개인정보 처리방침 동의가 필요해요.',false);try{$('up-consent').scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}}
 (function(){
   var all=$('cs-all'),items=[].slice.call(document.querySelectorAll('.cs-i'));
   if(!all)return;
@@ -508,8 +509,8 @@ buildSso();
       try{sessionStorage.removeItem('livera.welcome');sessionStorage.removeItem('livera.oauth')}catch(e){}
       var isNew=/saving new user/i.test(ed);
       errHtml=isNew
-        ?'<b>구글 계정으로 가입(로그인)을 완료하지 못했습니다.</b><br>서버가 새 계정 만들기를 거절했어요. 아래 중 하나일 수 있어요.<br>· 이 구글 계정(이메일)으로 <b>최근 7일 안에 탈퇴</b>한 기록이 있는 경우 — 탈퇴 후 7일이 지나면 다시 가입할 수 있어요.<br>· 지금 신규 가입이 막혀 있는 경우<br>· 일시적인 서버 문제<br>그래도 안 되면 <a href="mailto:admin@datasmith.co.kr?subject=%5B%EB%A1%9C%EA%B7%B8%EC%9D%B8%C2%B7%EA%B0%80%EC%9E%85%20%EB%AC%B8%EC%A0%9C%5D&amp;body=%EB%A1%9C%EA%B7%B8%EC%9D%B8%28%EA%B0%80%EC%9E%85%29%20%EC%A4%91%20%EB%AC%B8%EC%A0%9C%EA%B0%80%20%EC%83%9D%EA%B2%BC%EC%8A%B5%EB%8B%88%EB%8B%A4.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EB%AC%B8%EC%A0%9C%EA%B0%80%20%EC%83%9D%EA%B8%B4%20%ED%99%94%EB%A9%B4%EA%B3%BC%20%EC%8B%9C%EA%B0%81%3A%20%0A%E2%80%94%20%ED%99%94%EB%A9%B4%EC%97%90%20%EB%82%98%EC%98%A8%20%EC%95%88%EB%82%B4%20%EB%AC%B8%EA%B5%AC%3A%20%0A%E2%80%94%20%EC%82%AC%EC%9A%A9%20%EA%B8%B0%EA%B8%B0%C2%B7%EB%B8%8C%EB%9D%BC%EC%9A%B0%EC%A0%80%3A%20" style="color:var(--white);text-decoration:underline;text-underline-offset:3px">관리팀</a>에 구글 계정 이메일과 함께 문의해 주세요.'
-        :'<b>로그인을 완료하지 못했습니다.</b><br>다시 해 주세요. 계속되면 <a href="mailto:admin@datasmith.co.kr?subject=%5B%EB%A1%9C%EA%B7%B8%EC%9D%B8%C2%B7%EA%B0%80%EC%9E%85%20%EB%AC%B8%EC%A0%9C%5D&amp;body=%EB%A1%9C%EA%B7%B8%EC%9D%B8%28%EA%B0%80%EC%9E%85%29%20%EC%A4%91%20%EB%AC%B8%EC%A0%9C%EA%B0%80%20%EC%83%9D%EA%B2%BC%EC%8A%B5%EB%8B%88%EB%8B%A4.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EB%AC%B8%EC%A0%9C%EA%B0%80%20%EC%83%9D%EA%B8%B4%20%ED%99%94%EB%A9%B4%EA%B3%BC%20%EC%8B%9C%EA%B0%81%3A%20%0A%E2%80%94%20%ED%99%94%EB%A9%B4%EC%97%90%20%EB%82%98%EC%98%A8%20%EC%95%88%EB%82%B4%20%EB%AC%B8%EA%B5%AC%3A%20%0A%E2%80%94%20%EC%82%AC%EC%9A%A9%20%EA%B8%B0%EA%B8%B0%C2%B7%EB%B8%8C%EB%9D%BC%EC%9A%B0%EC%A0%80%3A%20" style="color:var(--white);text-decoration:underline;text-underline-offset:3px">관리팀</a>에 문의해 주세요.';
+        ?'<b>구글 계정으로 가입(로그인)을 완료하지 못했어요.</b><br>서버가 새 계정 만들기를 거절했어요. 아래 중 하나일 수 있어요.<br>· 이 구글 계정(이메일)으로 <b>최근 7일 안에 탈퇴</b>한 기록이 있는 경우 — 탈퇴 후 7일이 지나면 다시 가입할 수 있어요.<br>· 지금 신규 가입이 막혀 있는 경우<br>· 일시적인 서버 문제<br>그래도 안 되면 <a href="mailto:admin@datasmith.co.kr?subject=%5B%EB%A1%9C%EA%B7%B8%EC%9D%B8%C2%B7%EA%B0%80%EC%9E%85%20%EB%AC%B8%EC%A0%9C%5D&amp;body=%EB%A1%9C%EA%B7%B8%EC%9D%B8%28%EA%B0%80%EC%9E%85%29%20%EC%A4%91%20%EB%AC%B8%EC%A0%9C%EA%B0%80%20%EC%83%9D%EA%B2%BC%EC%8A%B5%EB%8B%88%EB%8B%A4.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EB%AC%B8%EC%A0%9C%EA%B0%80%20%EC%83%9D%EA%B8%B4%20%ED%99%94%EB%A9%B4%EA%B3%BC%20%EC%8B%9C%EA%B0%81%3A%20%0A%E2%80%94%20%ED%99%94%EB%A9%B4%EC%97%90%20%EB%82%98%EC%98%A8%20%EC%95%88%EB%82%B4%20%EB%AC%B8%EA%B5%AC%3A%20%0A%E2%80%94%20%EC%82%AC%EC%9A%A9%20%EA%B8%B0%EA%B8%B0%C2%B7%EB%B8%8C%EB%9D%BC%EC%9A%B0%EC%A0%80%3A%20" style="color:var(--white);text-decoration:underline;text-underline-offset:3px">관리팀</a>에 구글 계정 이메일과 함께 문의해 주세요.'
+        :'<b>로그인을 완료하지 못했어요.</b><br>다시 해 주세요. 계속되면 <a href="mailto:admin@datasmith.co.kr?subject=%5B%EB%A1%9C%EA%B7%B8%EC%9D%B8%C2%B7%EA%B0%80%EC%9E%85%20%EB%AC%B8%EC%A0%9C%5D&amp;body=%EB%A1%9C%EA%B7%B8%EC%9D%B8%28%EA%B0%80%EC%9E%85%29%20%EC%A4%91%20%EB%AC%B8%EC%A0%9C%EA%B0%80%20%EC%83%9D%EA%B2%BC%EC%8A%B5%EB%8B%88%EB%8B%A4.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EB%AC%B8%EC%A0%9C%EA%B0%80%20%EC%83%9D%EA%B8%B4%20%ED%99%94%EB%A9%B4%EA%B3%BC%20%EC%8B%9C%EA%B0%81%3A%20%0A%E2%80%94%20%ED%99%94%EB%A9%B4%EC%97%90%20%EB%82%98%EC%98%A8%20%EC%95%88%EB%82%B4%20%EB%AC%B8%EA%B5%AC%3A%20%0A%E2%80%94%20%EC%82%AC%EC%9A%A9%20%EA%B8%B0%EA%B8%B0%C2%B7%EB%B8%8C%EB%9D%BC%EC%9A%B0%EC%A0%80%3A%20" style="color:var(--white);text-decoration:underline;text-underline-offset:3px">관리팀</a>에 문의해 주세요.';
       msg.innerHTML=errHtml;msg.className='msg bad';
       try{history.replaceState(null,'',location.pathname)}catch(e){}
     }

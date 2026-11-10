@@ -65,17 +65,17 @@ button:disabled{opacity:.45;cursor:default}
 .sw input{width:22px;height:22px;flex:none;padding:0;margin:0}
 a.mt{color:var(--white);text-decoration:underline;text-underline-offset:3px}
 .kpi{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}.kpi div{border:1px solid var(--hair);padding:12px}.kpi b{display:block;font-size:20px;font-weight:700;margin-top:4px}.kpi span{font-size:11.5px;color:var(--mid)}.num{width:96px;display:inline-block;min-height:44px}.fr{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font-size:13px}
-</style><script src="/ds-mfa.js?v=424531b855"></script>
+</style><script src="/ds-mfa.js?v=de9f50a44e"></script>
 <script>if(location.hash==="#embed"&&window.top!==window.self){document.documentElement.classList.add("embed");document.write("<style>.embed .tag{display:none}.embed .wrap{padding-top:6px!important}</style>")}</script>
 </head>
 <body>
 <div class="wrap">
   <p class="tag">DATASMITH ADMIN</p>
   <h1>휴면 계정 관리</h1>
-  <p class="sub">오래 이용하지 않은 계정을 미리 이메일로 안내한 뒤 휴면 전환하고, 더 오래 지나면 삭제합니다. 두 기능 모두 기본은 꺼져 있고, 아래 「지금 켜면 대상」 숫자를 먼저 확인한 뒤 켜세요.</p>
+  <p class="sub">오래 이용하지 않은 계정을 미리 이메일로 안내한 뒤 휴면 전환하고, 더 오래 지나면 삭제해요. 두 기능 모두 기본은 꺼져 있고, 아래 「지금 켜면 대상」 숫자를 먼저 확인한 뒤 켜 주세요.</p>
 
   <div id="blocked" style="display:none">
-    <p class="sub">최고관리자(super_admin 권한)만 접근할 수 있는 페이지입니다.</p>
+    <p class="sub">최고관리자(super_admin 권한)만 접근할 수 있는 페이지예요.</p>
     <div class="row"><a href="/account.html" style="color:var(--white)"><button>돌아가기</button></a></div>
   </div>
 
@@ -88,9 +88,9 @@ a.mt{color:var(--white);text-decoration:underline;text-underline-offset:3px}
     <div class="card">
       <h2>자동 실행 설정</h2>
       <label class="sw"><input type="checkbox" id="en"><span>휴면 전환 켜기 (사전 안내 이메일 → 휴면)</span></label>
-      <p class="sub">켜면 매일 한 번 점검해서 대상에게 사전 안내 이메일을 보냅니다. 안내 후 기간이 지나야 휴면으로 바뀌며, 데이터는 지우지 않습니다. 본인이 이메일 인증을 하면 바로 풀립니다.</p>
+      <p class="sub">켜면 매일 한 번 점검해서 대상에게 사전 안내 이메일을 보내요. 안내 후 기간이 지나야 휴면으로 바뀌며, 데이터는 지우지 않아요. 본인이 이메일 인증을 하면 바로 풀립니다.</p>
       <label class="sw"><input type="checkbox" id="del"><span>휴면 후 삭제 켜기 (되돌릴 수 없음)</span></label>
-      <p class="sub">켜면 휴면 상태로 정해진 기간이 지난 계정에 삭제 사전 안내 이메일을 보내고, 안내 기간이 지나면 계정과 모든 서비스 데이터·파일을 영구 삭제합니다. 반드시 휴면 전환을 먼저 켜고 충분히 지켜본 뒤에 켜세요.</p>
+      <p class="sub">켜면 휴면 상태로 정해진 기간이 지난 계정에 삭제 사전 안내 이메일을 보내고, 안내 기간이 지나면 계정과 모든 서비스 데이터·파일을 삭제해요(복구할 수 없어요). 반드시 휴면 전환을 먼저 켜고 충분히 지켜본 뒤에 켜 주세요.</p>
       <label>마지막 이용 후 휴면 전환까지 (일)</label><input class="num" id="d1" type="number" min="90" max="1825" inputmode="numeric">
       <label>사전 안내 기간 (일)</label><input class="num" id="d2" type="number" min="7" max="90" inputmode="numeric">
       <label>휴면 후 삭제까지 (일)</label><input class="num" id="d3" type="number" min="90" max="1825" inputmode="numeric">
@@ -100,7 +100,7 @@ a.mt{color:var(--white);text-decoration:underline;text-underline-offset:3px}
     <div class="card">
       <h2>정책 요약</h2>
       <p class="sub" id="policy"></p>
-      <p class="sub" style="margin-top:8px">제외 대상: 최고관리자·관리자, 유료(Plus 이상) 이용 중인 회원. 사전 안내 이메일은 발송 시스템(GitHub 예약 실행)이 하루 한 번 보냅니다. 메일이 실패하면 다음 단계로 넘어가지 않습니다.</p>
+      <p class="sub" style="margin-top:8px">제외 대상: 최고관리자·관리자, 유료(Plus 이상) 이용 중인 회원. 사전 안내 이메일은 발송 시스템(GitHub 예약 실행)이 하루 한 번 보내요. 메일이 실패하면 다음 단계로 넘어가지 않아요.</p>
     </div>
     <div class="row"><a href="/account.html" style="color:var(--white)"><button>돌아가기</button></a></div>
   </div>
@@ -122,27 +122,27 @@ async function boot(){
 }
 async function load(){
   var r = await sb.rpc('ds_dormancy_overview');
-  if(r.error){ say('불러오지 못했습니다 — SQL(1031)을 먼저 실행해 주세요. ('+r.error.message+')', false); return; }
+  if(r.error){ say('불러오지 못했어요 — SQL(1031)을 먼저 실행해 주세요. ('+r.error.message+')', false); return; }
   cur = r.data; var c = cur.config, n = cur.counts || {};
   function k(l,v){ return '<div><span>'+l+'</span><b>'+v+'</b></div>'; }
   $('kpi').innerHTML = k('전체 회원', cur.users) + k('지금 켜면 사전 안내 대상', cur.would_notice) + k('사전 안내 중', n.notice||0) + k('휴면', n.dormant||0) + k('삭제 안내 중', n.delete_notice||0) + k('발송 대기 메일', cur.mail_pending);
-  $('kpi-note').textContent = (cur.mail_failed ? '발송에 5회 실패한 메일 '+cur.mail_failed+'건이 있습니다. 메일 설정(SMTP)을 확인해 주세요. ' : '') + '「지금 켜면 사전 안내 대상」은 휴면 전환을 켰을 때 첫 점검에서 안내 메일을 받게 될 회원 수입니다.';
+  $('kpi-note').textContent = (cur.mail_failed ? '발송에 5회 실패한 메일 '+cur.mail_failed+'건이 있어요. 메일 설정(SMTP)을 확인해 주세요. ' : '') + '「지금 켜면 사전 안내 대상」은 휴면 전환을 켰을 때 첫 점검에서 안내 메일을 받게 될 회원 수예요.';
   $('en').checked = c.enabled; $('del').checked = c.delete_enabled; $('d1').value=c.dormant_after_days; $('d2').value=c.notice_days; $('d3').value=c.delete_after_days;
-  $('policy').textContent = '마지막 이용 후 '+c.dormant_after_days+'일 → (그 '+c.notice_days+'일 전 이메일 안내) → 휴면 → 휴면 후 '+c.delete_after_days+'일 → (그 '+c.notice_days+'일 전 이메일 안내) → 영구 삭제. 현재: 휴면 전환 '+(c.enabled?'켜짐':'꺼짐')+' · 삭제 '+(c.delete_enabled?'켜짐':'꺼짐');
+  $('policy').textContent = '마지막 이용 후 '+c.dormant_after_days+'일 → (그 '+c.notice_days+'일 전 이메일 안내) → 휴면 → 휴면 후 '+c.delete_after_days+'일 → (그 '+c.notice_days+'일 전 이메일 안내) → 삭제(복구 불가). 현재: 휴면 전환 '+(c.enabled?'켜짐':'꺼짐')+' · 삭제 '+(c.delete_enabled?'켜짐':'꺼짐');
 }
 $('del').onchange=function(){ if($('del').checked && !$('en').checked){ $('en').checked=true; } };
 $('en').onchange=function(){ if(!$('en').checked) $('del').checked=false; };
 $('save').onclick = async function(){
   var en=$('en').checked, dl=$('del').checked;
-  if(en && !cur.config.enabled && !confirm('휴면 전환을 켭니다.\n첫 점검에서 약 '+cur.would_notice+'명에게 사전 안내 이메일이 발송됩니다. 계속할까요?')) return;
-  if(dl && !cur.config.delete_enabled && !confirm('삭제를 켭니다.\n휴면 후 기간이 지난 계정은 안내 이메일 후 영구 삭제되며 복구할 수 없습니다. 계속할까요?')) return;
+  if(en && !cur.config.enabled && !confirm('휴면 전환을 켜요.\n첫 점검에서 약 '+cur.would_notice+'명에게 사전 안내 이메일이 발송돼요. 계속할까요?')) return;
+  if(dl && !cur.config.delete_enabled && !confirm('삭제를 켜요.\n휴면 후 기간이 지난 계정은 안내 이메일 후 삭제되며 복구할 수 없어요. 계속할까요?')) return;
   $('save').disabled=true;
   var r = await sb.rpc('ds_dormancy_set',{p_enabled:en,p_delete_enabled:dl,p_dormant_days:parseInt($('d1').value,10)||null,p_notice_days:parseInt($('d2').value,10)||null,p_delete_days:parseInt($('d3').value,10)||null});
   $('save').disabled=false;
-  if(r.error){ say(/FORBIDDEN/.test(r.error.message)?'최고관리자만 변경할 수 있습니다.':'저장하지 못했습니다 — 입력 범위를 확인해 주세요. ('+r.error.message+')', false); return; }
-  say('저장했습니다.', true); load();
+  if(r.error){ say(/FORBIDDEN/.test(r.error.message)?'최고관리자만 변경할 수 있어요.':'저장하지 못했어요 — 입력 범위를 확인해 주세요. ('+r.error.message+')', false); return; }
+  say('저장했어요.', true); load();
 };
 </script>
-<script src="/datasmith-back.js?v=d2c9455088" defer></script>
+<script src="/datasmith-back.js?v=485d28f223" defer></script>
 </body>
 </html>

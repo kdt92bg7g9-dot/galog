@@ -491,7 +491,7 @@ window.MOAPET_HEALTH = (function () {
   }
   function del(kind, id) {
     const nm = { poop: '대변', pee: '소변', utest: 'pH 검사' }[kind];
-    if (!window.confirm(nm + ' 기록을 삭제할까요?')) return;
+    if (!window.confirm(nm + ' 기록을 삭제할까요?\n삭제하면 되돌릴 수 없어요.')) return;
     const key = { poop: 'poops', pee: 'pees', utest: 'utests' }[kind];
     S[key] = (S[key] || []).filter(x => x.id !== id);
     save(); render(); toast('삭제했어요. 건강 분석에도 바로 반영돼요');

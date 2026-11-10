@@ -13,7 +13,7 @@
 `datasmith-beta.js` 맨 위의 `var BETA_ON = true;` 를 `false` 로 바꾸고 배포합니다. 모든 표시가 바로 사라집니다.
 
 ## 완전히 걷어내기
-1. `grep -rn "BETA-REMOVABLE" .` 로 나오는 줄을 모두 지웁니다. (global-nav.js 1줄, welcome.html·support.html 각 1줄)
+1. `grep -rn "BETA-REMOVABLE" .` 로 나오는 줄을 모두 지웁니다. (global-nav.js 1줄, welcome.html·support.html·brand.html·version.html·policies/ 3개 각 1줄)
 2. `datasmith-beta.js` 파일을 지웁니다.
 3. 이 문서와 `docs/VOICE-GUIDE.md` 외 다른 곳에는 베타 문구가 없습니다. (CHANGELOG 기록은 그대로 둡니다.)
 4. `node scripts/stamp-assets.js` 와 검사 스크립트를 돌리고 배포합니다.

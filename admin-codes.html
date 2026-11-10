@@ -81,12 +81,12 @@ code.cd{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malg
 <div class="wrap">
   <p class="tag">DATASMITH ADMIN</p>
   <h1>Redeem Code 관리</h1>
-  <p class="sub">관리자 전용 페이지 — 코드 생성 · 발급 현황 · 사용 내역을 관리합니다. 일반 계정은 접근할 수 없습니다.</p>
+  <p class="sub">관리자 전용 페이지 — 코드 생성 · 발급 현황 · 사용 내역을 관리해요. 일반 계정은 접근할 수 없어요.</p>
   <div class="row" style="margin-top:6px"><a href="/admin-members.html"><button type="button">회원 권한 관리</button></a><button type="button" class="primary" disabled>Redeem Code 관리</button></div>
 
   <div id="blocked" class="card">
-    <h2>권한이 없습니다</h2>
-    <p class="sub">이 페이지는 지정된 관리자 계정에서만 사용할 수 있습니다.</p>
+    <h2>권한이 없어요</h2>
+    <p class="sub">이 페이지는 지정된 관리자 계정에서만 사용할 수 있어요.</p>
     <div class="row" style="justify-content:center"><a href="/" style="color:var(--white)"><button>DATASMITH 메인으로</button></a></div>
   </div>
 
@@ -142,7 +142,7 @@ code.cd{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malg
           <th>Redeem Code</th><th class="lvp-hide-m">등급</th><th>발급일</th><th class="lvp-hide-m">코드 만료</th>
           <th>사용</th><th class="lvp-hide-m">사용자 · 사용 일시</th><th>상태</th><th>관리</th>
         </tr></thead>
-        <tbody id="tbody"><tr><td colspan="8">불러오는 중입니다</td></tr></tbody>
+        <tbody id="tbody"><tr><td colspan="8">불러오는 중이에요</td></tr></tbody>
       </table>
       </div>
       <div class="m-cards" id="ccards"></div>
@@ -152,7 +152,7 @@ code.cd{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malg
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="/ds-mfa.js?v=424531b855"></script>
+<script src="/ds-mfa.js?v=de9f50a44e"></script>
 <script>
 "use strict";
 var myRole='user', ROLES={}, ROLE_KO={user:'일반 사용자',admin:'관리자',super_admin:'최고관리자'};
@@ -190,9 +190,9 @@ async function boot(){
 }
 
 async function load(){
-  $('tbody').innerHTML = '<tr><td colspan="8">불러오는 중입니다</td></tr>';
+  $('tbody').innerHTML = '<tr><td colspan="8">불러오는 중이에요</td></tr>';
   var r = await sb.rpc('admin_list_codes');
-  if(r.error){ $('list-msg').textContent='목록을 불러오지 못했습니다 — '+r.error.message; $('list-msg').className='msg bad'; return; }
+  if(r.error){ $('list-msg').textContent='목록을 불러오지 못했어요 — '+r.error.message; $('list-msg').className='msg bad'; return; }
   data = r.data || [];
   render();
 }
@@ -218,7 +218,7 @@ function render(){
     + '<div class="stat"><b>'+st.used+'</b><span>Used</span></div>'
     + '<div class="stat"><b>'+st.expired+'</b><span>Expired</span></div>'
     + '<div class="stat"><b>'+st.revoked+'</b><span>Revoked</span></div>';
-  if(!view.length){ $('tbody').innerHTML='<tr><td colspan="8">조건에 맞는 코드가 없습니다</td></tr>'; $('ccards').innerHTML='<p class="sub">조건에 맞는 코드가 없습니다</p>'; return; }
+  if(!view.length){ $('tbody').innerHTML='<tr><td colspan="8">조건에 맞는 코드가 없어요</td></tr>'; $('ccards').innerHTML='<p class="sub">조건에 맞는 코드가 없어요</p>'; return; }
   $('ccards').innerHTML = view.map(function(c,i){
     var s2 = stateOf(c);
     var usesM = (c.users||[]).map(function(u){ return '<div class="uses">'+(u.email||'—')+' · '+fmtDate(u.used_at)+'</div>'; }).join('') || '';
@@ -228,12 +228,12 @@ function render(){
       + (usesM?('<div style="margin-top:8px"><span class="mlabel">사용자</span>'+usesM+'</div>'):'')
       + '<div class="mrow" style="margin-top:12px"><button class="mbtn2" data-copy="'+c.code+'">복사</button><button class="mbtn2" data-tog="'+c.id+'" data-to="'+(c.status==='active'?'revoked':'active')+'">'+(c.status==='active'?'비활성화':'다시 활성화')+'</button><button class="mbtn2" data-del="'+c.id+'">폐기(삭제)</button></div>'
       + '</div>';
-  }).join('') || '<p class="sub">조건에 맞는 코드가 없습니다</p>';
+  }).join('') || '<p class="sub">조건에 맞는 코드가 없어요</p>';
   $('tbody').innerHTML = view.map(function(c,i){
     var s = stateOf(c);
     var uses = (c.users||[]).map(function(u){
       return '<div class="uses">'+(u.email||'—')+' · '+fmtDate(u.used_at)+'<br>'+(u.services||[]).join(', ')+'</div>';
-    }).join('') || '<span class="uses">아직 사용 기록이 없습니다</span>';
+    }).join('') || '<span class="uses">아직 사용 기록이 없어요</span>';
     return '<tr>'
       + '<td><code class="cd">'+c.code+'</code><br><button class="linkbtn" data-copy="'+c.code+'">복사</button></td>'
       + '<td class="lvp-hide-m">'+c.tier.toUpperCase()+(c.duration_days?'<br><span class="uses">이용 '+c.duration_days+'일</span>':'<br><span class="uses">기간 무제한</span>')+'</td>'
@@ -246,28 +246,28 @@ function render(){
       + '<button class="linkbtn" data-del="'+c.id+'">폐기(삭제)</button></td>'
       + '</tr>';
   }).join('');
-  $('tbody').querySelectorAll('[data-copy]').forEach(function(b){ b.onclick=function(){ copy(b.getAttribute('data-copy')); $('list-msg').textContent='코드가 복사되었습니다.'; $('list-msg').className='msg ok'; }; });
+  $('tbody').querySelectorAll('[data-copy]').forEach(function(b){ b.onclick=function(){ copy(b.getAttribute('data-copy')); $('list-msg').textContent='코드를 복사했어요.'; $('list-msg').className='msg ok'; }; });
   $('tbody').querySelectorAll('[data-tog]').forEach(function(b){ b.onclick=async function(){
     var r = await sb.rpc('admin_set_code_status',{p_id:b.getAttribute('data-tog'),p_status:b.getAttribute('data-to')});
-    if(r.error){ $('list-msg').textContent='반영하지 못했습니다 — '+r.error.message; $('list-msg').className='msg bad'; return; }
+    if(r.error){ $('list-msg').textContent='반영하지 못했어요 — '+r.error.message; $('list-msg').className='msg bad'; return; }
     load();
   };});
   $('tbody').querySelectorAll('[data-del]').forEach(function(b){ b.onclick=async function(){
-    if(!confirm('이 코드를 삭제합니다. 삭제 후 복구할 수 없습니다. 계속하시겠습니까?')) return;
+    if(!confirm('이 코드를 삭제해요. 삭제 후 복구할 수 없어요. 계속할까요?')) return;
     var r = await sb.rpc('admin_delete_code',{p_id:b.getAttribute('data-del')});
-    if(r.error){ $('list-msg').textContent='삭제하지 못했습니다 — '+r.error.message; $('list-msg').className='msg bad'; return; }
+    if(r.error){ $('list-msg').textContent='삭제하지 못했어요 — '+r.error.message; $('list-msg').className='msg bad'; return; }
     load();
   };});
-  $('ccards').querySelectorAll('[data-copy]').forEach(function(b){ b.onclick=function(){ copy(b.getAttribute('data-copy')); $('list-msg').textContent='코드가 복사되었습니다.'; $('list-msg').className='msg ok'; }; });
+  $('ccards').querySelectorAll('[data-copy]').forEach(function(b){ b.onclick=function(){ copy(b.getAttribute('data-copy')); $('list-msg').textContent='코드를 복사했어요.'; $('list-msg').className='msg ok'; }; });
   $('ccards').querySelectorAll('[data-tog]').forEach(function(b){ b.onclick=async function(){
     var r = await sb.rpc('admin_set_code_status',{p_id:b.getAttribute('data-tog'),p_status:b.getAttribute('data-to')});
-    if(r.error){ $('list-msg').textContent='반영하지 못했습니다 — '+r.error.message; $('list-msg').className='msg bad'; return; }
+    if(r.error){ $('list-msg').textContent='반영하지 못했어요 — '+r.error.message; $('list-msg').className='msg bad'; return; }
     load();
   };});
   $('ccards').querySelectorAll('[data-del]').forEach(function(b){ b.onclick=async function(){
-    if(!confirm('이 코드를 삭제합니다. 삭제 후 복구할 수 없습니다. 계속하시겠습니까?')) return;
+    if(!confirm('이 코드를 삭제해요. 삭제 후 복구할 수 없어요. 계속할까요?')) return;
     var r = await sb.rpc('admin_delete_code',{p_id:b.getAttribute('data-del')});
-    if(r.error){ $('list-msg').textContent='삭제하지 못했습니다 — '+r.error.message; $('list-msg').className='msg bad'; return; }
+    if(r.error){ $('list-msg').textContent='삭제하지 못했어요 — '+r.error.message; $('list-msg').className='msg bad'; return; }
     load();
   };});
 }
@@ -278,7 +278,7 @@ $('gen-btn').onclick = async function(){
   var daysRaw=$('gen-days').value, days=daysRaw?parseInt(daysRaw,10):null;
   var exp=$('gen-exp').value ? new Date($('gen-exp').value+'T23:59:59+09:00').toISOString() : null;
   var count=parseInt($('gen-count').value,10)||1, note=$('gen-note').value.trim()||null;
-  msg.className='msg'; msg.textContent='생성하는 중입니다';
+  msg.className='msg'; msg.textContent='생성하는 중이에요';
   btn.disabled=true;
   var made=[];
   for(var i=0;i<count;i++){
@@ -287,17 +287,17 @@ $('gen-btn').onclick = async function(){
       tries++;
       var code=randCode();
       var r=await sb.rpc('admin_create_code',{p_code:code,p_tier:tier,p_max_uses:maxU,p_duration_days:days,p_expires_at:exp,p_note:note});
-      if(r.error){ if(r.error.message==='DUPLICATE_CODE') continue; msg.className='msg bad'; msg.textContent='생성하지 못했습니다 — '+r.error.message; btn.disabled=false; return; }
+      if(r.error){ if(r.error.message==='DUPLICATE_CODE') continue; msg.className='msg bad'; msg.textContent='생성하지 못했어요 — '+r.error.message; btn.disabled=false; return; }
       made.push(code); ok=true;
     }
-    if(!ok){ msg.className='msg bad'; msg.textContent='코드 중복으로 생성에 실패했습니다. 다시 시도해 주세요.'; btn.disabled=false; return; }
+    if(!ok){ msg.className='msg bad'; msg.textContent='코드가 겹쳐서 만들지 못했어요. 다시 눌러 주세요.'; btn.disabled=false; return; }
   }
   msg.className='msg ok';
-  msg.textContent = made.length+'개의 '+tier.toUpperCase()+' 코드가 생성되었습니다'+(days?' · 이용 '+days+'일':'')+(exp?' · 코드 만료 '+fmtDate(exp):'')+'.';
+  msg.textContent = made.length+'개의 '+tier.toUpperCase()+' 코드를 만들었어요'+(days?' · 이용 '+days+'일':'')+(exp?' · 코드 만료 '+fmtDate(exp):'')+'.';
   out.innerHTML = '<p class="sub">생성된 코드 — 전체 복사: </p><p>' + made.map(function(c){return '<code class="cd">'+c+'</code><button class="linkbtn" data-copy="'+c+'">복사</button>';}).join(' ') + '</p>'
     + '<button class="linkbtn" id="copyall">전체 복사</button>';
-  out.querySelectorAll('[data-copy]').forEach(function(b){ b.onclick=function(){ copy(b.getAttribute('data-copy')); msg.textContent='코드가 복사되었습니다.'; msg.className='msg ok'; }; });
-  $('copyall').onclick=function(){ copy(made.join('\n')); msg.textContent='전체 코드가 복사되었습니다.'; msg.className='msg ok'; };
+  out.querySelectorAll('[data-copy]').forEach(function(b){ b.onclick=function(){ copy(b.getAttribute('data-copy')); msg.textContent='코드를 복사했어요.'; msg.className='msg ok'; }; });
+  $('copyall').onclick=function(){ copy(made.join('\n')); msg.textContent='전체 코드를 복사했어요.'; msg.className='msg ok'; };
   btn.disabled=false;
   load();
 };

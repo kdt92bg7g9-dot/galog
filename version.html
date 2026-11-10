@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DATASMITH 버전 관리</title>
-<meta name="description" content="DATASMITH의 현재 버전과 업데이트(릴리스) 내역입니다.">
+<meta name="description" content="DATASMITH의 현재 버전과 업데이트(릴리스) 내역이에요.">
 <meta name="robots" content="index, follow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -68,7 +68,7 @@ strong{font-weight:600}
 <main class="doc">
   <p class="kicker">Version History</p>
   <h1>DATASMITH 버전 관리</h1>
-  <p class="meta-line">DATASMITH 홈과 Asset · Pet · CV 서비스는 하나의 버전으로 함께 관리됩니다.</p>
+  <p class="meta-line">DATASMITH 홈과 Asset · Pet · CV 서비스는 하나의 버전으로 함께 관리해요.</p>
   <div class="ver-now">현재 버전 <b id="cur">-</b></div>
   <div id="list"><p class="small" style="margin-top:28px">업데이트 내역을 불러오는 중…</p></div>
 </main>
@@ -96,10 +96,11 @@ window.addEventListener('load', function () {
       if (OLD.test(title)) return;
       html += '<section class="rel"><h2>' + window.datasmithMd('**' + title + '**').replace(/<\/?p>/g, '') + (i === 0 ? '<span class="tag">LATEST</span>' : '') + '</h2>' + window.datasmithMd(body) + '</section>';
     });
-    list.innerHTML = html || '<p class="small">표시할 내역이 없습니다.</p>';
-  }).catch(function () { list.innerHTML = '<p class="small" style="margin-top:28px">업데이트 내역을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>'; });
+    list.innerHTML = html || '<p class="small">표시할 내역이 없어요.</p>';
+  }).catch(function () { list.innerHTML = '<p class="small" style="margin-top:28px">업데이트 내역을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.</p>'; });
 });
 </script>
-<script src="/datasmith-back.js?v=d2c9455088" defer></script>
+<script src="/datasmith-back.js?v=485d28f223" defer></script>
+<script src="/datasmith-beta.js?v=1" defer></script><!-- BETA-REMOVABLE -->
 </body>
 </html>

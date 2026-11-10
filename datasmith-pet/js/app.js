@@ -1152,7 +1152,7 @@ function runScan(text, silent) {
   S.scans.push({ ts: new Date().toISOString(), pct: res.pct, hits: res.hits.length, title: res.hits.length ? res.hits[0].label + ' 외 ' + (res.hits.length - 1) + '개' : '일치 없음' });
   S.scans = S.scans.slice(-8);
   save(); renderRail();
-  if (!silent) toast(res.pct >= 40 ? `위험도 ${res.pct}% · 먹이지 않는 게 좋아요` : `분석했어요 · 위험도 ${res.pct}%`, res.pct >= 40 ? 'sig' : '');
+  if (!silent) toast(res.pct >= 40 ? `위험도 ${res.pct}% · 먹이지 않는 게 좋아요` : `성분표를 확인했어요 · 위험도 ${res.pct}%`, res.pct >= 40 ? 'sig' : '');
 }
 
 /* =========================================================
@@ -1527,7 +1527,7 @@ function parseAllergyText(txt) {
 }
 function allergyBulkModal() {
   openModal(`
-    <div class="m-head"><div><h3>검사지 일괄 입력</h3><div class="s">AI가 정리한 알러지 표를 그대로 붙여넣으세요</div></div>
+    <div class="m-head"><div><h3>검사지 일괄 입력</h3><div class="s">AI가 정리한 알러지 표를 그대로 붙여넣어 주세요</div></div>
       <button class="icon-btn x" data-act="close-modal">✕</button></div>
     <div class="m-body">
       <div class="apct-guide" style="margin-top:0">
@@ -2527,7 +2527,7 @@ document.addEventListener('click', (e) => {
       if (S.pets.length < 2) { toast('프로필이 하나뿐이면 삭제할 수 없어요'); break; }
       const cur = S.activePetId, nm = S.pet.name || '';
       if (!window.confirm('‘' + nm + '’ 프로필을 삭제할까요?\n\n이 아이의 모든 기록(급여·산책·건강·체중 등)이 함께 삭제되고, 삭제하면 되돌릴 수 없어요.')) break;
-      if (!window.confirm('정말 삭제할까요?\n\n‘' + nm + '’의 프로필과 모든 기록이 영구 삭제돼요. 되돌릴 수 없어요.')) break;
+      if (!window.confirm('정말 삭제할까요?\n\n‘' + nm + '’의 프로필과 모든 기록이 지워져요. 되돌릴 수 없어요.')) break;
       capturePet();
       S.tomb = S.tomb || {};
       S.tomb['pets:' + cur] = Date.now(); S.tomb['petk:' + hhPetKey(S.pet)] = Date.now();
@@ -2637,7 +2637,7 @@ document.addEventListener('click', (e) => {
     }
     case 'del-log': {
       const l = S.logs.find(x => x.id === el.dataset.id);
-      if (l && confirm('이 기록을 삭제할까요?')) { addLogTombstones([l]); S.logs = S.logs.filter(x => x.id !== l.id); closeSheet(); render(); toast('기록을 삭제했어요'); }
+      if (l && confirm('이 기록을 삭제할까요?\n삭제하면 되돌릴 수 없어요.')) { addLogTombstones([l]); S.logs = S.logs.filter(x => x.id !== l.id); closeSheet(); render(); toast('기록을 삭제했어요'); }
       break;
     }
     case 'toggle-care': {
@@ -2735,7 +2735,7 @@ document.addEventListener('click', (e) => {
         try { if (window.Cloud && Cloud.clear) Cloud.clear(); } catch (e) {}
         try { localStorage.removeItem('moapet.session.v2'); localStorage.removeItem('sb-rnyfvhttbqkuaixotloc-auth-token'); } catch (e) {}
         closeModal();
-        toast(err ? ('탈퇴 처리 중 문제가 생겼어요 — ' + err + ' (이 이메일은 7일간 재가입·로그인이 차단돼요)') : '탈퇴가 완료됐어요');
+        toast(err ? ('탈퇴 처리 중 문제가 생겼어요 — ' + err + ' (이 이메일은 7일간 재가입·로그인이 차단돼요)') : '탈퇴했어요');
         setTimeout(() => location.reload(), 1400);
       })();
       break;
@@ -4287,7 +4287,7 @@ document.addEventListener('click', (e) => {
     }
     case 'visits-del-selected': {
       if (!VISIT_SEL.size) { toast('삭제할 항목을 선택해 주세요'); break; }
-      if (!window.confirm(VISIT_SEL.size + '건의 내원 기록을 삭제할까요?')) break;
+      if (!window.confirm(VISIT_SEL.size + '건의 내원 기록을 삭제할까요?\n삭제하면 되돌릴 수 없어요.')) break;
       const set = new Set(VISIT_SEL);
       addVisitTombstones((S.visits || []).filter(x => set.has(x.id)));
       S.visits = (S.visits || []).filter(x => !set.has(x.id));
@@ -4329,7 +4329,7 @@ document.addEventListener('click', (e) => {
     case 'visit-del': {
       const vv = (S.visits || []).find(x => x.id === v);
       if (!vv) break;
-      if (!window.confirm((vv.date || '') + ' ' + (vv.hospital || '') + ' 내원 기록을 삭제할까요?')) break;
+      if (!window.confirm((vv.date || '') + ' ' + (vv.hospital || '') + ' 내원 기록을 삭제할까요?\n삭제하면 되돌릴 수 없어요.')) break;
       addVisitTombstones([vv]);
       S.visits = (S.visits || []).filter(x => x.id !== v);
       save(); render(); toast('삭제했어요'); break;
@@ -4410,7 +4410,7 @@ document.addEventListener('click', (e) => {
       if (!w) break;
       const d = new Date(w.start);
       if (!window.confirm('' + fmtDate(d) + ' ' + hhmm(d) + ' 산책 기록을 삭제할까요?\n메모와 저장한 경로도 함께 지워지고 되돌릴 수 없어요.')) break;
-      if (!window.confirm('정말 삭제할까요?\n이 산책 기록은 영구 삭제돼요. 되돌릴 수 없어요.')) break;
+      if (!window.confirm('정말 삭제할까요?\n이 산책 기록이 지워져요. 되돌릴 수 없어요.')) break;
       if (window.WalkGps) window.WalkGps.dropRoute(v);
       S.walks = (S.walks || []).filter(x => x.id !== v);
       closeModal(); render(); toast('산책 기록을 삭제했어요'); break;
@@ -4438,7 +4438,7 @@ document.addEventListener('click', (e) => {
       break;
     }
     case 'del-vax': {
-      if (confirm('이 접종 기록을 삭제할까요?')) { S.vax = S.vax.filter(x => x.id !== id); closeModal(); render(); toast('삭제했어요'); }
+      if (confirm('이 접종 기록을 삭제할까요?\n삭제하면 되돌릴 수 없어요.')) { S.vax = S.vax.filter(x => x.id !== id); closeModal(); render(); toast('삭제했어요'); }
       break;
     }
     case 'vax-parse': {
@@ -4463,7 +4463,7 @@ document.addEventListener('click', (e) => {
       break;
     }
     case 'del-weight': {
-      if (!window.confirm('이 몸무게 기록을 삭제할까요?')) break;
+      if (!window.confirm('이 몸무게 기록을 삭제할까요?\n삭제하면 되돌릴 수 없어요.')) break;
       S.weights = S.weights.filter(w => w.id !== id); render(); toast('삭제했어요'); break;
     }
     case 'save-walk': {

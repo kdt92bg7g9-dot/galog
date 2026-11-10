@@ -8,7 +8,7 @@ function friendly(error: { message?: string; code?: string; status?: number } | 
   const m = (error?.message ?? '').toLowerCase();
   if(error?.code==='email_address_not_authorized'||m.includes('email address not authorized'))return '기본 메일 서비스가 이 주소로 발송을 허용하지 않아요. 운영자가 SMTP 메일 발송 서비스를 연결해야 해요.';
   if(error?.code==='over_email_send_rate_limit'||m.includes('email rate limit'))return '메일 발송 한도를 넘었어요. 반복 요청을 멈추고 Supabase 메일 발송 설정·로그를 확인해 주세요.';
-  if(m.includes('error sending confirmation email'))return '가입 확인 메일 발송에 실패했어요. 운영자가 SMTP 설정과 Auth 로그를 확인해야 해요.';
+  if(m.includes('error sending confirmation email'))return '가입 확인 메일을 보내지 못했어요. 잠시 뒤 다시 시도해 주세요. 계속되면 운영자가 메일 발송 설정을 확인해야 해요.';
   if (m.includes('invalid login credentials')) return '이메일 또는 비밀번호가 일치하지 않아요.';
   if (m.includes('email not confirmed')) return '이메일 확인이 아직 되지 않았어요. 받은 편지함의 확인 링크를 눌러 주세요.';
   if (m.includes('already registered') || m.includes('already been registered')) return '이미 가입된 이메일이에요. 로그인하거나 비밀번호를 재설정해 주세요.';
@@ -16,7 +16,7 @@ function friendly(error: { message?: string; code?: string; status?: number } | 
   if (m.includes('rate limit') || m.includes('too many')) return '요청이 너무 잦아요. 잠시 뒤 다시 시도해 주세요.';
   if (m.includes('unable to validate email')) return '이메일 주소 형식이 올바르지 않아요.';
   if (m.includes('weak password')) return '너무 쉬운 비밀번호예요. 다른 비밀번호를 써 주세요.';
-  return error?.message ?? '알 수 없는 오류가 발생했어요.';
+  return error?.message ?? '원인을 알 수 없어요. 잠시 뒤 다시 시도해 주세요.';
 }
 
 export async function signUp(email: string, password: string, displayName?: string): Promise<AuthResult> {

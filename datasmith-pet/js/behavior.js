@@ -260,7 +260,7 @@
     else if (a === 'shift') { var r3 = rec(); if (r3) { r3.ts = new Date(Date.now() - Number(el.dataset.m) * 60000).toISOString(); detailSheet(); } }
     else if (a === 'done') { var r4 = rec(); if (r4) { var n = document.getElementById('bhNote'); if (n) r4.note = n.value.trim(); } closeSheet(); cur = null; render(); toast('행동 기록을 저장했어요'); }
     else if (a === 'cancel') { S.behaviors = list().filter(function (x) { return x.id !== cur; }); cur = null; closeSheet(); render(); toast('기록을 취소했어요'); }
-    else if (a === 'del') { if (window.confirm('이 기록을 삭제할까요?')) { S.behaviors = list().filter(function (x) { return x.id !== el.dataset.id; }); historyModal(); render(); } }
+    else if (a === 'del') { if (window.confirm('이 기록을 삭제할까요?\n삭제하면 되돌릴 수 없어요.')) { S.behaviors = list().filter(function (x) { return x.id !== el.dataset.id; }); historyModal(); render(); } }
     else if (a === 'history') historyModal();
     else if (a === 'detail') detailModal();
   });

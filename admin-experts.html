@@ -65,13 +65,13 @@ code.cd{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malg
 <div class="wrap" id="app" style="display:none;padding:28px 16px 60px">
   <div class="tag">DATASMITH ADMIN</div>
   <h1>Workout 관리</h1>
-  <p class="sub">전문가 인증 신청 심사, 인증 전문가 관리, 신고 처리를 합니다. 증빙 파일은 심사 목적으로만 열람하며, 승인·거절을 누르면 파일은 즉시 삭제됩니다. 최고관리자만 사용할 수 있습니다.</p>
+  <p class="sub">전문가 인증 신청 심사, 인증 전문가 관리, 신고 처리를 해요. 증빙 파일은 심사 목적으로만 열람하며, 승인·거절을 누르면 파일은 즉시 삭제돼요. 최고관리자만 사용할 수 있어요.</p>
   <div class="tabs2" role="group"><button data-t="req" aria-pressed="true">신청 심사</button><button data-t="exp" aria-pressed="false">인증 전문가</button><button data-t="rep" aria-pressed="false">신고</button></div>
-  <div class="card"><div id="box">불러오는 중입니다</div><p class="msg" id="msg" role="status"></p></div>
+  <div class="card"><div id="box">불러오는 중이에요</div><p class="msg" id="msg" role="status"></p></div>
 </div>
-<div id="blocked"><h1>접근 권한이 없습니다</h1><p class="sub">최고관리자만 볼 수 있는 화면입니다.</p></div>
+<div id="blocked"><h1>접근 권한이 없어요</h1><p class="sub">최고관리자만 볼 수 있는 화면이에요.</p></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="/ds-mfa.js?v=424531b855"></script>
+<script src="/ds-mfa.js?v=de9f50a44e"></script>
 <script>
 "use strict";
 var sb = supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co','sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-');
@@ -92,7 +92,7 @@ async function boot(){
 }
 async function load(){
   var a=await sb.rpc('wk_admin_expert_list'), b=await sb.rpc('wk_admin_reports');
-  if(a.error||b.error){ $('box').textContent='불러오지 못했습니다 — '+((a.error||b.error).message)+' (SQL 1018 적용 여부를 확인하세요)'; return }
+  if(a.error||b.error){ $('box').textContent='불러오지 못했어요 — '+((a.error||b.error).message)+' (SQL 1018 적용 여부를 확인하세요)'; return }
   L=a.data; R=b.data||[]; draw();
 }
 function draw(){
@@ -104,15 +104,15 @@ function draw(){
       return '<div class="req" data-id="'+r.id+'"><b>'+esc(r.nick||'(닉네임 없음)')+'</b> · '+esc(r.email||'')+' <span class="badge '+(pend?'used':r.status==='approved'?'active':'revoked')+'">'+(pend?'심사 대기':r.status==='approved'?'승인':'거절')+'</span>'
         +'<div class="meta">신청 '+fd(r.created_at)+(r.decided_at?' · 처리 '+fd(r.decided_at):'')+'</div><p style="margin-top:6px"><b>분야</b> '+esc(r.field)+'</p><p style="white-space:pre-wrap">'+esc(r.intro)+'</p>'
         +(r.reject_reason?'<p class="meta">거절 사유: '+esc(r.reject_reason)+'</p>':'')
-        +(pend?'<div class="proof"><button data-a="proof" data-p="'+esc(r.proof_path)+'">증빙 파일 열기</button></div><textarea data-f="why" rows="2" maxlength="200" placeholder="거절 사유(거절할 때 신청자에게 표시됩니다)"></textarea><div class="row"><button class="primary" data-a="ok">승인</button><button data-a="no">거절</button></div>':'')+'</div>';
-    }).join(''):'<p class="sub">신청이 없습니다.</p>';
+        +(pend?'<div class="proof"><button data-a="proof" data-p="'+esc(r.proof_path)+'">증빙 파일 열기</button></div><textarea data-f="why" rows="2" maxlength="200" placeholder="거절 사유(거절할 때 신청자에게 표시돼요)"></textarea><div class="row"><button class="primary" data-a="ok">승인</button><button data-a="no">거절</button></div>':'')+'</div>';
+    }).join(''):'<p class="sub">신청이 없어요.</p>';
   } else if(tab==='exp'){
     var ex=L.experts||[];
-    h=ex.length?ex.map(function(e){return '<div class="req"><b>'+esc(e.nick||'')+'</b> · '+esc(e.email||'')+'<div class="meta">'+esc(e.field)+' · 승인 '+fd(e.approved_at)+'</div><div class="row"><button data-a="revoke" data-u="'+e.user_id+'">인증 해제</button></div></div>'}).join(''):'<p class="sub">인증된 전문가가 없습니다.</p>';
+    h=ex.length?ex.map(function(e){return '<div class="req"><b>'+esc(e.nick||'')+'</b> · '+esc(e.email||'')+'<div class="meta">'+esc(e.field)+' · 승인 '+fd(e.approved_at)+'</div><div class="row"><button data-a="revoke" data-u="'+e.user_id+'">인증 해제</button></div></div>'}).join(''):'<p class="sub">인증된 전문가가 없어요.</p>';
   } else {
     h=R.length?R.map(function(r){return '<div class="req"><span class="badge '+(r.handled?'active':'used')+'">'+(r.handled?'처리됨':'미처리')+'</span> '+(r.kind==='advice'?'조언':'운동 기록')+' · 대상 '+esc(r.target_nick||'(삭제됨)')
       +'<div class="meta">신고자 '+esc(r.reporter||'')+' · '+fd(r.created_at)+'</div><p style="margin-top:6px"><b>사유</b> '+esc(r.reason)+'</p><p class="meta" style="white-space:pre-wrap">'+esc(r.target_text||'')+'</p>'
-      +(r.handled?'':'<div class="row"><button class="primary" data-a="hide" data-id="'+r.id+'">내용 숨김(비공개·삭제) 처리</button><button data-a="keep" data-id="'+r.id+'">문제 없음</button></div>')+'</div>'}).join(''):'<p class="sub">신고가 없습니다.</p>';
+      +(r.handled?'':'<div class="row"><button class="primary" data-a="hide" data-id="'+r.id+'">내용 숨김(비공개·삭제) 처리</button><button data-a="keep" data-id="'+r.id+'">문제 없음</button></div>')+'</div>'}).join(''):'<p class="sub">신고가 없어요.</p>';
   }
   $('box').innerHTML=h;
 }
@@ -120,28 +120,28 @@ async function onClick(e){
   var b=e.target.closest('[data-a]'); if(!b) return; var a=b.dataset.a, card=b.closest('.req');
   if(a==='proof'){
     b.disabled=true; var p=b.dataset.p, r=await sb.storage.from('wk-proofs').createSignedUrl(p,120); b.disabled=false;
-    if(r.error) return msg('파일을 열지 못했습니다 — '+r.error.message,true);
+    if(r.error) return msg('파일을 열지 못했어요 — '+r.error.message,true);
     var box=card.querySelector('.proof'), isPdf=/\.pdf$/i.test(p);
     box.innerHTML=isPdf?'<a href="'+esc(r.data.signedUrl)+'" target="_blank" rel="noopener">PDF 열기(2분간 유효)</a>':'<img alt="증빙 파일" src="'+esc(r.data.signedUrl)+'">'; return;
   }
   if(a==='ok'||a==='no'){
     var why=card.querySelector('[data-f=why]').value.trim();
     if(a==='no'&&!why&&!confirm('사유 없이 거절할까요?')) return;
-    if(!confirm((a==='ok'?'승인':'거절')+'하면 증빙 파일이 삭제됩니다. 진행할까요?')) return;
+    if(!confirm((a==='ok'?'승인':'거절')+'하면 증빙 파일이 삭제돼요. 진행할까요?')) return;
     b.disabled=true;
     var r=await sb.rpc('wk_admin_expert_decide',{p_id:card.dataset.id,p_approve:a==='ok',p_reason:a==='no'?(why||null):null});
-    if(r.error){b.disabled=false;return msg('처리하지 못했습니다 — '+r.error.message,true)}
+    if(r.error){b.disabled=false;return msg('처리하지 못했어요 — '+r.error.message,true)}
     var path=r.data&&r.data.proof_path, rm='';
-    if(path){var d=await sb.storage.from('wk-proofs').remove([path]); if(d.error) rm=' (증빙 파일 삭제는 실패했습니다 — 저장소에서 직접 삭제해 주세요)'}
-    msg((a==='ok'?'승인했습니다.':'거절했습니다. 1개월 뒤 다시 신청할 수 있습니다.')+rm,!!rm); return load();
+    if(path){var d=await sb.storage.from('wk-proofs').remove([path]); if(d.error) rm=' (증빙 파일 삭제는 실패했어요 — 저장소에서 직접 삭제해 주세요)'}
+    msg((a==='ok'?'승인했어요.':'거절했어요. 1개월 뒤 다시 신청할 수 있어요.')+rm,!!rm); return load();
   }
   if(a==='revoke'){
-    if(!confirm('인증을 해제할까요? 이 전문가는 더 이상 조언을 남길 수 없습니다.')) return;
-    var r2=await sb.rpc('wk_admin_expert_revoke',{p_user:b.dataset.u}); if(r2.error) return msg('처리하지 못했습니다 — '+r2.error.message,true); msg('해제했습니다.'); return load();
+    if(!confirm('인증을 해제할까요? 이 전문가는 더 이상 조언을 남길 수 없어요.')) return;
+    var r2=await sb.rpc('wk_admin_expert_revoke',{p_user:b.dataset.u}); if(r2.error) return msg('처리하지 못했어요 — '+r2.error.message,true); msg('해제했어요.'); return load();
   }
   if(a==='hide'||a==='keep'){
-    if(a==='hide'&&!confirm('신고된 내용을 숨김(운동 기록은 비공개, 조언은 삭제) 처리합니다. 진행할까요?')) return;
-    var r3=await sb.rpc('wk_admin_report_handle',{p_id:b.dataset.id,p_hide:a==='hide'}); if(r3.error) return msg('처리하지 못했습니다 — '+r3.error.message,true); msg('처리했습니다.'); return load();
+    if(a==='hide'&&!confirm('신고된 내용을 숨김(운동 기록은 비공개, 조언은 삭제) 처리해요. 진행할까요?')) return;
+    var r3=await sb.rpc('wk_admin_report_handle',{p_id:b.dataset.id,p_hide:a==='hide'}); if(r3.error) return msg('처리하지 못했어요 — '+r3.error.message,true); msg('처리했어요.'); return load();
   }
 }
 boot();
