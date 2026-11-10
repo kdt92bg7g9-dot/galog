@@ -440,7 +440,7 @@ window.MOAPET_INTAKE = (function () {
     const a = b.dataset.iact, v = b.dataset.v;
     if (a === 'w-add') wModal();
     else if (a === 'w-edit') wModal(v);
-    else if (a === 'w-del') { const s = active(); const i = waters().findIndex((x) => x.id === v); if (i >= 0 && window.confirm('이 음수량 기록을 삭제할까요?')) { waters().splice(i, 1); save(); render(); toast('기록을 삭제했어요'); } }
+    else if (a === 'w-del') { const s = active(); const i = waters().findIndex((x) => x.id === v); if (i >= 0 && window.confirm('이 음수량 기록을 삭제할까요?\n삭제하면 되돌릴 수 없어요.')) { waters().splice(i, 1); save(); render(); toast('기록을 삭제했어요'); } }
     else if (a === 'w-save') saveWater(v || null);
     else if (a === 'f-add') foodModal();
     else if (a === 'f-edit') foodModal(v);
