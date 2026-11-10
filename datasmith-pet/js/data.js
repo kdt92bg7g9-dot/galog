@@ -137,10 +137,10 @@ const SPECIES = {
 /* ---------------- allergen dictionary ---------------- */
 /* risk = 해당 성분 자체의 알러지 유발 기저 위험도(0-100) */
 const ALLERGENS = {
-  chicken: { label: '닭고기', group: '단백질', risk: 95, keys: ['닭고기', '가수분해닭', '닭간', '닭지방', '닭연골', '닭뼈', '계육', '치킨', 'chicken', '닭'] },
-  beef: { label: '소고기', group: '단백질', risk: 92, keys: ['소고기', '쇠고기', '우육', '비프', '가수분해소', '소간', 'beef'] },
+  chicken: { label: '닭고기', group: '단백질', risk: 95, keys: ['닭고기', '가수분해닭', '닭간', '닭지방', '닭연골', '닭뼈', '닭가슴', '닭안심', '닭다리', '닭발', '닭봉', '닭목', '계육', '치킨', 'chicken', '닭'] },
+  beef: { label: '소고기', group: '단백질', risk: 92, keys: ['소고기', '쇠고기', '우육', '비프', '가수분해소', '소간', '소안심', '소등심', '소갈비', '소심장', '소우둔', 'beef'] },
   lamb: { label: '양고기', group: '단백질', risk: 88, keys: ['양고기', '양육', '램', 'lamb'] },
-  duck: { label: '오리고기', group: '단백질', risk: 84, keys: ['오리고기', '오리지방', '오리', 'duck'] },
+  duck: { label: '오리고기', group: '단백질', risk: 84, keys: ['오리고기', '오리지방', '오리가슴', '오리안심', '오리목', '오리', 'duck'] },
   turkey: { label: '칠면조', group: '단백질', risk: 83, keys: ['칠면조', '터키', 'turkey'] },
   fish: { label: '생선·어류', group: '단백질', risk: 90, keys: ['연어', '참치', '명태', '대구', '어유', '어분', '어류', '생선', '고등어', '멸치', '폴락', '청어', 'salmon', 'tuna', 'fish'] },
   egg: { label: '계란', group: '단백질', risk: 88, keys: ['계란', '난백', '난황', '알부민', 'egg'] },

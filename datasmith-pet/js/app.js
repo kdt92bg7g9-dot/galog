@@ -573,6 +573,7 @@ function viewToday() {
   </div>`).join('')}
 
   ${window.PetBehavior ? window.PetBehavior.homeCard() : ''}
+  ${window.PetCorrelate ? window.PetCorrelate.card() : ''}
 
   <div class="dash-grid">
     <div>
