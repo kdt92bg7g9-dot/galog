@@ -145,10 +145,10 @@ html[data-ds-service="pet"]{
   --ds-accent-on:#FFFFFF;
 }
 html[data-ds-service="cv"]{
-  --ds-accent:#1B3358;
-  --ds-accent-ink:#1B3358;
-  --ds-accent-soft:#EDF1F8;
-  --ds-accent-line:#CFD9E9;
+  --ds-accent:#6F7F2A;
+  --ds-accent-ink:#5F6E1E;
+  --ds-accent-soft:#F2F5E4;
+  --ds-accent-line:#DCE3B8;
   --ds-accent-on:#FFFFFF;
 }
 

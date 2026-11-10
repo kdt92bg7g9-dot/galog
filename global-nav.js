@@ -57,7 +57,9 @@ window.DS_SERVICES = [
 window.DS_LOGO = (function () {
   var R = { home: 8.92, asset: 14.88, pet: 12.8, cv: 11.8, business: 17.44, workout: 17.28, cnc: 12.28 };      // SVG 가로 로고의 글자 영역 가로/세로 비
   var PNG = {};                                                    // PNG 로고 없음 — 모든 서비스가 SVG 키트 사용
-  function file(k, theme) { return '/brand/' + (k === 'home' ? 'datasmith' : k) + '-' + theme + (PNG[k] ? '.png' : '.svg'); }
+  // 로고 파일은 브라우저에 30일 캐시됩니다. 로고 색·모양을 바꾸면 LOGO_REV 를 올려 새 파일을 받게 합니다.
+  var LOGO_REV = '20261110b';
+  function file(k, theme) { return '/brand/' + (k === 'home' ? 'datasmith' : k) + '-' + theme + (PNG[k] ? '.png' : '.svg') + '?v=' + LOGO_REV; }
   function html(k, theme, h) {
     if (!R[k] && !PNG[k]) return '<b style="font-size:' + Math.round(h * 0.8) + 'px;letter-spacing:.02em">DATASMITH ' + k.charAt(0).toUpperCase() + k.slice(1) + '</b>';
     var alt = k === 'home' ? 'DATASMITH' : 'DATASMITH ' + k.charAt(0).toUpperCase() + k.slice(1);

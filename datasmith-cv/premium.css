@@ -3,7 +3,7 @@
    cv-responsive.css 뒤에서 로드됩니다. 폰트·기능 그대로,
    터치·위계·포커스·시트 모션을 DATASMITH 시스템에 통일합니다.
    ============================================================ */
-:root{--ds-lav:#9F8BE0;--ds-lav-soft:#C3B4F2}
+:root{--ds-lav:var(--u-acc,#5F6E1E);--ds-lav-soft:var(--u-soft,rgba(95,110,30,.12))}
 
 /* ---------- 버튼 ---------- */
 .btn{min-height:48px;border-radius:var(--ds-r-md,12px);transition:filter var(--ds-dur,.22s) cubic-bezier(.25,.6,.25,1),transform var(--ds-dur,.22s) cubic-bezier(.25,.6,.25,1),opacity var(--ds-dur,.22s) cubic-bezier(.25,.6,.25,1)}
@@ -14,7 +14,7 @@
 
 /* ---------- 입력 ---------- */
 .input{min-height:var(--ds-input-h,46px);font-size:var(--ds-input-font,16px);border-radius:10px;transition:border-color var(--ds-dur,.22s) cubic-bezier(.25,.6,.25,1),box-shadow var(--ds-dur,.22s) cubic-bezier(.25,.6,.25,1)}
-.input:focus{outline:none;box-shadow:0 0 0 3px rgba(159,139,224,.25);border-color:var(--ds-lav)}
+.input:focus{outline:none;box-shadow:0 0 0 3px var(--ds-lav-soft);border-color:var(--ds-lav)}
 textarea.input{min-height:120px;line-height:1.7}
 .field label{letter-spacing:.02em}
 
