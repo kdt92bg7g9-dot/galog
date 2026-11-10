@@ -213,7 +213,7 @@ function syncFailHide() {
    새 기능이 데이터를 쌓게 되면 여기에 반드시 추가합니다(운영 원칙 9). */
 function buildBackup() {
   const out = Object.assign({}, S);
-  try { if (window.WalkGps) { out.walkRoutes = window.WalkGps.exportRoutes(); } } catch (e) {}
+  try { if (window.WalkGps) { out.walkRoutes = window.WalkGps.exportRoutes(); out.walkImages = window.WalkGps.exportImages(); } } catch (e) {}
   try { out.deviceSettings = { walkGpsPref: window.WalkGps ? window.WalkGps.getPref() : null, pop: localStorage.getItem(POP_KEY) }; } catch (e) {}
   out.exportMeta = { app: 'Pet', version: window.DATASMITH_VERSION || '', at: new Date().toISOString() };
   const wp = (window.WalkParty && window.WalkParty.exportData) ? Promise.race([window.WalkParty.exportData(), new Promise(r => setTimeout(() => r(null), 6000))]).catch(() => null) : Promise.resolve(null);
@@ -222,11 +222,12 @@ function buildBackup() {
 function restoreDeviceExtras(obj) {
   try {
     if (obj.walkRoutes && window.WalkGps) window.WalkGps.importRoutes(obj.walkRoutes);
+    if (obj.walkImages && window.WalkGps) window.WalkGps.importImages(obj.walkImages);
     const ds = obj.deviceSettings || {};
     if (window.WalkGps && (ds.walkGpsPref === 'on' || ds.walkGpsPref === 'off')) window.WalkGps.setPref(ds.walkGpsPref);
     if (typeof ds.pop === 'string' && ds.pop.length < 200000) { try { JSON.parse(ds.pop); localStorage.setItem(POP_KEY, ds.pop); } catch (e) {} }
   } catch (e) {}
-  ['walkRoutes', 'deviceSettings', 'exportMeta', 'walkPartyCopy'].forEach(k => { delete obj[k]; });
+  ['walkRoutes', 'walkImages', 'deviceSettings', 'exportMeta', 'walkPartyCopy'].forEach(k => { delete obj[k]; });
 }
 function importBackupJSON(file) {
     const rd = new FileReader();
@@ -3735,7 +3736,7 @@ function viewActivity() {
             <div class="mono" style="font-size:10px;color:var(--ink-3)">${w.durationMin || 0}분</div>
           </div>
           <div class="walk-acts">
-            ${w.gps && window.WalkGps && window.WalkGps.hasRoute(w.id) ? `<button class="wk-btn route" data-wg="route" data-id="${w.id}" title="이 산책의 이동 경로 보기">경로 보기</button>` : ''}
+            ${w.gps && window.WalkGps && window.WalkGps.hasRoute(w.id) ? `<button class="wk-btn route" data-wg="route" data-id="${w.id}" title="이 산책의 코스 보기">코스 보기</button>` : ''}
             <button class="wk-btn" data-act="walk-note" data-v="${w.id}" title="수정">수정</button>
             <button class="wk-btn del" data-act="walk-del" data-v="${w.id}" title="삭제">✕</button>
           </div>
@@ -4536,10 +4537,10 @@ document.addEventListener('click', (e) => {
       if (useG) km = g.km;
       const distSrc = useG ? 'gps' : 'est';
       S.walks = S.walks || [];
-      const rec = { id: uid(), start: S.walkActive.start, end: new Date().toISOString(), durationMin: min, distanceKm: km, distSrc: distSrc, place: S.walkActive.party ? ('파티 산책 · ' + S.walkActive.party.title) : '실시간 산책', intensity: '보통', note: '', by: '나', gps: useG || undefined };
+      const rec = { id: uid(), start: S.walkActive.start, end: new Date().toISOString(), durationMin: min, distanceKm: km, distSrc: distSrc, place: S.walkActive.party ? ('파티 산책 · ' + S.walkActive.party.title) : (useG ? ('위치 기록 산책 · ' + (() => { const h = new Date(S.walkActive.start).getHours(); return h < 6 ? '새벽' : h < 12 ? '아침' : h < 17 ? '낮' : h < 21 ? '저녁' : '밤'; })()) : '실시간 산책'), intensity: '보통', note: '', by: '나', gps: useG || undefined };
       const pw = S.walkActive.party, ids = (S.walkActive.petIds && S.walkActive.petIds.length) ? S.walkActive.petIds : [S.activePetId];
       if (window.WalkMulti) window.WalkMulti.place(rec, ids); else S.walks.push(rec);
-      if (useG) window.WalkGps.saveRoute(rec.id, g.pts);
+      if (useG) { window.WalkGps.saveRoute(rec.id, g.pts); window.WalkGps.makeImage(rec.id, g.pts, ok => { if (ok) { toast('산책 코스 이미지를 저장했어요'); if (typeof render === 'function' && S.route === 'activity') render(); } }); }
       if (pw && window.WalkParty) window.WalkParty.shareWalk(rec, pw.id);
       S.walkActive = null; render(); toast(`${min}분 · ${km}km 기록했어요${useG ? ' (위치 기준)' : ' (시간으로 추정한 거리)'}`);
       if ((S.walks || []).some(x => x.id === rec.id)) setTimeout(() => { if (window.MOAPET_HEALTH) window.MOAPET_HEALTH.walkEndModal(rec.id); else walkNoteModal(rec.id); }, 260);

@@ -1,7 +1,9 @@
 /* Pet · 산책 위치 기록 (거리 계산 · 경로 그림)
    - 이용자가 허용한 경우에만 산책 중 위치를 읽습니다(브라우저 허용 창 + 앱 안내).
-   - 위치·경로는 이 기기의 저장소에만 보관되며 서버·외부 서비스로 전송되지 않습니다(지도 서비스 호출 없음).
-   - 계정에는 거리·시간만 저장됩니다(기존 산책 기록과 동일). */
+   - 위치·경로는 이 기기의 저장소에만 보관되며 DATASMITH 서버로 전송되지 않습니다.
+   - 산책을 마칠 때 코스 이미지를 만들기 위해 OpenStreetMap 지도 조각(타일)을 내려받습니다. 이때 정확한 위치·경로는 보내지 않고,
+     지도 조각 주소(대략적인 지역)와 접속 정보(IP)만 지도 서버에 전달됩니다. 실패하면 지도 없이 코스만 그린 이미지로 저장합니다.
+   - 계정에는 거리·시간만 저장됩니다(기존 산책 기록과 동일). 코스 이미지는 이 기기에만 저장되고 백업 파일에는 담깁니다. */
 (function () {
   var PREF = 'ds.walkgps.pref', ROUTE = 'ds.walkgps.cur', RK = 'ds.walkroute.';
   var T = { id: null, pts: [], km: 0, wake: null, on: false, last: null };
@@ -54,7 +56,7 @@
     if (p === 'on') { go(true); return; }
     if (p === 'off') { go(false); return; }
     openModal('<div class="m-head"><div><h3>산책 위치 기록</h3><div class="s">걸은 거리와 경로를 위치(GPS)로 정확하게 기록할 수 있어요</div></div><button class="icon-btn x" data-act="close-modal">✕</button></div>' +
-      '<div class="m-body"><div class="alert" style="margin:0 0 12px"><span class="ai">i</span><div>위치는 <b>산책 중에만</b> 읽고, 경로는 <b>이 기기에만 저장</b>돼요. 서버나 지도 서비스로 보내지 않고, 계정에는 거리·시간만 남아요. 다음에 브라우저의 위치 허용 창이 한 번 더 나올 수 있어요.</div></div>' +
+      '<div class="m-body"><div class="alert" style="margin:0 0 12px"><span class="ai">i</span><div>위치는 <b>산책 중에만</b> 읽고, 경로는 <b>이 기기에만 저장</b>돼요. 서버로 보내지 않고, 계정에는 거리·시간만 남아요. 산책을 마치면 코스 그림을 만들려고 OpenStreetMap 지도 조각을 내려받아요(정확한 위치·경로는 보내지 않아요). 다음에 브라우저의 위치 허용 창이 한 번 더 나올 수 있어요.</div></div>' +
       '<div class="tiny muted" style="line-height:1.7">· 화면이 꺼지거나 다른 앱으로 이동하면 기록이 끊길 수 있어, 산책 중에는 화면을 켜 두도록 요청해요 (지원 기기).<br>· 건물 안·터널 등 신호가 약한 곳은 거리가 정확하지 않을 수 있어요.<br>· 걸으면서 휴대폰 보는 건 조심해 주세요.</div>' +
       '<label class="tiny" style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="wgRemember"> 이번 선택을 다음에도 사용 (나중에 언제든 해제할 수 있어요)</label></div>' +
       '<div class="m-foot"><button class="btn btn-line" data-wg="no">위치 없이 시작</button><button class="btn btn-primary" data-wg="yes">허용하고 시작</button></div>');
@@ -97,8 +99,86 @@
   }
   function getPref() { var v = pref(); return v === 'on' || v === 'off' ? v : null; }
   function setPref(v) { if (v === 'on' || v === 'off') lsSet(PREF, v); }
-  function hasRoute(id) { return !!lsGet(RK + id); }
-  function dropRoute(id) { lsDel(RK + id); }
+  function hasRoute(id) { return !!lsGet(RK + id) || !!lsGet('ds.walkimg.' + id); }
+  function dropRoute(id) { lsDel(RK + id); dropImg(id); }
+  /* ---------- 코스 이미지(지도 위에 색칠한 산책 코스) ---------- */
+  var IK = 'ds.walkimg.', IIDX = 'ds.walkimg.idx', IMAX = 30;
+  function imgGet(id) { return lsGet(IK + id); }
+  function hasImg(id) { return !!lsGet(IK + id); }
+  function dropImg(id) {
+    lsDel(IK + id);
+    try { var ix = JSON.parse(lsGet(IIDX) || '[]').filter(function (x) { return x !== id; }); lsSet(IIDX, JSON.stringify(ix)); } catch (e) {}
+  }
+  function imgSave(id, url) {
+    var ix = []; try { ix = JSON.parse(lsGet(IIDX) || '[]'); } catch (e) {}
+    ix = ix.filter(function (x) { return x !== id; }); ix.push(id);
+    while (ix.length > IMAX) lsDel(IK + ix.shift());      // 오래된 이미지부터 정리(최대 30장)
+    lsSet(IIDX, JSON.stringify(ix));
+    try { localStorage.setItem(IK + id, url); } catch (e) {
+      var old = ix.shift(); if (old && old !== id) { lsDel(IK + old); try { localStorage.setItem(IK + id, url); } catch (e2) {} }
+    }
+    return hasImg(id);
+  }
+  function mx(lon, z) { return (lon + 180) / 360 * Math.pow(2, z) * 256; }
+  function my(lat, z) { var r = lat * Math.PI / 180; return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * Math.pow(2, z) * 256; }
+  /* 캔버스에 (지도 조각 +) 코스를 그려 JPEG 주소로 돌려줍니다. withMap=false 면 지도 없이 코스만 */
+  function draw(pts, withMap, done) {
+    var W = 480, H = 360, pad = 36, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var g = cv.getContext('2d'); if (!g) { done(null); return; }
+    var la = pts.map(function (p) { return p[0]; }), lo = pts.map(function (p) { return p[1]; });
+    var minLa = Math.min.apply(null, la), maxLa = Math.max.apply(null, la), minLo = Math.min.apply(null, lo), maxLo = Math.max.apply(null, lo);
+    var z = 17;
+    while (z > 12) { var w = mx(maxLo, z) - mx(minLo, z), h = my(minLa, z) - my(maxLa, z); if (w <= W - 2 * pad && h <= H - 2 * pad) break; z--; }
+    var cx = (mx(minLo, z) + mx(maxLo, z)) / 2, cy = (my(minLa, z) + my(maxLa, z)) / 2, x0 = cx - W / 2, y0 = cy - H / 2;
+    var xy = pts.map(function (p) { return [mx(p[1], z) - x0, my(p[0], z) - y0]; });
+    function paint(mapOk) {
+      if (!mapOk) { g.fillStyle = '#EEF1EE'; g.fillRect(0, 0, W, H); }
+      g.lineCap = 'round'; g.lineJoin = 'round';
+      g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 9; g.beginPath(); xy.forEach(function (p, i) { i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); }); g.stroke();
+      for (var i = 1; i < xy.length; i++) {                              // 출발(초록) → 도착(주황) 색 변화
+        g.strokeStyle = 'hsl(' + Math.round(140 - 110 * i / (xy.length - 1)) + ',78%,44%)'; g.lineWidth = 5.5;
+        g.beginPath(); g.moveTo(xy[i - 1][0], xy[i - 1][1]); g.lineTo(xy[i][0], xy[i][1]); g.stroke();
+      }
+      function dot(p, fill) { g.beginPath(); g.arc(p[0], p[1], 8, 0, 6.2832); g.fillStyle = '#fff'; g.fill(); g.beginPath(); g.arc(p[0], p[1], 5, 0, 6.2832); g.fillStyle = fill; g.fill(); }
+      dot(xy[0], '#1E9E55'); dot(xy[xy.length - 1], '#E8731E');
+      if (mapOk) { var t = '© OpenStreetMap contributors'; g.font = '10px sans-serif'; var tw = g.measureText(t).width + 8; g.fillStyle = 'rgba(255,255,255,.8)'; g.fillRect(W - tw, H - 14, tw, 14); g.fillStyle = '#333'; g.fillText(t, W - tw + 4, H - 4); }
+      var out = null; try { out = cv.toDataURL('image/jpeg', 0.78); } catch (e) { out = null; }
+      done(out);
+    }
+    if (!withMap) { paint(false); return; }
+    var tx0 = Math.floor(x0 / 256), tx1 = Math.floor((x0 + W) / 256), ty0 = Math.floor(y0 / 256), ty1 = Math.floor((y0 + H) / 256), n = Math.pow(2, z), need = 0, got = 0, okc = 0, fin = false;
+    if ((tx1 - tx0 + 1) * (ty1 - ty0 + 1) > 16) { paint(false); return; }
+    g.fillStyle = '#EEF1EE'; g.fillRect(0, 0, W, H);
+    function end() { if (fin) return; fin = true; paint(okc === need && need > 0); }
+    var tm = setTimeout(function () { if (!fin) { fin = true; draw(pts, false, done); } }, 7000);
+    for (var tx = tx0; tx <= tx1; tx++) for (var ty = ty0; ty <= ty1; ty++) (function (tx, ty) {
+      if (ty < 0 || ty >= n) return; need++;
+      var im = new Image(); im.crossOrigin = 'anonymous';
+      im.onload = function () { try { g.drawImage(im, tx * 256 - x0, ty * 256 - y0); okc++; } catch (e) {} if (++got === need) { clearTimeout(tm); end(); } };
+      im.onerror = function () { if (++got === need) { clearTimeout(tm); end(); } };
+      im.src = 'https://tile.openstreetmap.org/' + z + '/' + (((tx % n) + n) % n) + '/' + ty + '.png';
+    })(tx, ty);
+    if (!need) { clearTimeout(tm); paint(false); }
+  }
+  /* 산책을 마친 뒤 한 번 호출: 만들어지면 이 기기에 저장하고 cb(true) */
+  function makeImage(id, pts, cb) {
+    if (!id || !pts || pts.length < 2) { if (cb) cb(false); return; }
+    var tryDraw = function (withMap) {
+      draw(pts, withMap, function (url) {
+        if (!url) { if (withMap) { tryDraw(false); return; } if (cb) cb(false); return; }
+        var ok = imgSave(id, url); if (cb) cb(ok);
+      });
+    };
+    tryDraw(true);
+  }
+  function exportImages() {
+    var out = {}; allWalkIds().forEach(function (id) { var v = lsGet(IK + id); if (v) out[id] = v; }); return out;
+  }
+  function importImages(obj) {
+    var n = 0; if (!obj || typeof obj !== 'object') return 0;
+    Object.keys(obj).forEach(function (id) { var v = obj[id]; if (typeof v === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(v) && v.length < 400000 && imgSave(String(id).slice(0, 80), v)) n++; });
+    return n;
+  }
   /* 백업 파일에 경로 함께 담기/복원: 이 기기에 저장된 경로를 파일(walkRoutes)로 내보내고, 불러올 때 다시 이 기기에 저장 */
   function allWalkIds() {
     var ids = [], add = function (l) { (l || []).forEach(function (w) { if (w && w.id) ids.push(w.id); }); };
@@ -123,6 +203,13 @@
   function showRoute(id) {
     var pts = null; try { pts = JSON.parse(lsGet(RK + id) || 'null'); } catch (e) {}
     var w = (S.walks || []).filter(function (x) { return x.id === id; })[0] || {};
+    var im = imgGet(id);
+    if (im) {
+      openModal('<div class="m-head"><div><h3>산책 코스</h3><div class="s">' + (w.distanceKm || 0) + 'km · ' + (w.durationMin || 0) + '분 · 이 기기에 저장된 이미지예요</div></div><button class="icon-btn x" data-act="close-modal">✕</button></div>' +
+        '<div class="m-body"><img src="' + im + '" alt="산책 코스 이미지" style="width:100%;border-radius:12px;display:block"><div class="tiny muted" style="margin-top:8px">초록(출발) → 주황(도착) 순서로 색이 바뀌어요. 이미지는 이 기기에만 저장되고 백업 파일에는 함께 담겨요.</div></div>' +
+        '<div class="m-foot"><a class="btn btn-line" download="walk-course.jpg" href="' + im + '">이미지 저장</a><button class="btn btn-line" data-act="close-modal">닫기</button></div>');
+      return;
+    }
     if (!pts || pts.length < 2) { toast('이 기기에 저장된 경로가 없어요'); return; }
     var la = pts.map(function (p) { return p[0]; }), lo = pts.map(function (p) { return p[1]; });
     var minLa = Math.min.apply(null, la), maxLa = Math.max.apply(null, la), minLo = Math.min.apply(null, lo), maxLo = Math.max.apply(null, lo);
@@ -139,5 +226,5 @@
       '<div class="m-foot"><button class="btn btn-line" data-act="close-modal">닫기</button></div>');
   }
 
-  window.WalkGps = { ask: ask, start: start, finish: finish, saveRoute: saveRoute, hasRoute: hasRoute, dropRoute: dropRoute, getPref: getPref, setPref: setPref, exportRoutes: exportRoutes, importRoutes: importRoutes, tick: tick, liveHtml: liveHtml, supported: supported, pref: pref };
+  window.WalkGps = { ask: ask, start: start, finish: finish, saveRoute: saveRoute, hasRoute: hasRoute, dropRoute: dropRoute, makeImage: makeImage, exportImages: exportImages, importImages: importImages, getPref: getPref, setPref: setPref, exportRoutes: exportRoutes, importRoutes: importRoutes, tick: tick, liveHtml: liveHtml, supported: supported, pref: pref };
 })();
