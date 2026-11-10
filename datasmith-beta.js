@@ -1,0 +1,98 @@
+/* DATASMITH 베타 테스트 표시 — 이 파일 하나가 베타 관련 화면 표시를 전부 담당합니다.
+ *
+ * 정식 서비스로 바꿀 때 (대표님이 「정식 오픈」이라고 말씀하시면):
+ *   방법 1 (가장 빠름, 1줄)  : 아래 BETA_ON 을 false 로 바꾸면 모든 베타 표시가 즉시 사라집니다.
+ *   방법 2 (완전히 걷어내기)  : docs/BETA-REMOVAL.md 의 순서대로 이 파일과 불러오는 줄(「BETA-REMOVABLE」 표시)을 지웁니다.
+ * 이 파일은 서버·데이터를 건드리지 않습니다. 화면에 글자를 더할 뿐이고, 저장하는 값도 없습니다.
+ */
+(function () {
+  'use strict';
+  var BETA_ON = true;                 /* ← 정식 오픈 때 false (또는 파일 삭제) */
+  var LABEL = '베타테스터';            /* 이름 앞에 붙는 라벨 */
+  if (!BETA_ON || window.DS_BETA_LOADED) return;
+  window.DS_BETA_LOADED = 1;
+  var P = location.pathname;
+  if (/^\/(admin-|policies\/|brand)/.test(P) || /\/(admin-)/.test(P)) return;   /* 관리자·약관·브랜드 페이지는 제외 */
+
+  var NOTICE = '베타 테스트 중이에요';
+  var TEXT = [
+    'DATASMITH는 정식 서비스를 준비하는 <b>베타 테스트 단계</b>예요. 공식 서비스로 전환하기 전까지는 환경이 다소 불안정할 수 있어, 양해를 부탁드려요.',
+    '기능과 화면이 예고 없이 바뀌거나, 서비스가 잠시 멈추는 일이 있을 수 있어요.',
+    '다만 <b>데이터 저장과 개인정보 보호는 베타 기간에도 같은 기준으로 지키고 있어요.</b> 회원 데이터는 계정별로 분리해 본인만 볼 수 있게 접근을 제한하고, 관리 화면에서는 이메일 같은 개인정보를 가려서(마스킹) 다뤄요. 이 부분은 걱정하지 않으셔도 돼요.',
+    '그래도 중요한 기록은 「내 계정 → 통합 JSON 백업」으로 내려받아 따로 보관해 두시길 권해요. 불편한 점은 의견 보내기로 알려 주세요. 큰 도움이 돼요.'
+  ];
+
+  function css() {
+    if (document.getElementById('ds-beta-css')) return;
+    var st = document.createElement('style'); st.id = 'ds-beta-css';
+    st.textContent =
+      '.ds-beta-tag{display:inline-block;font-size:.62em;font-weight:600;letter-spacing:.02em;line-height:1;padding:.28em .6em;border-radius:999px;border:1px solid currentColor;margin-right:.1em;vertical-align:.18em;opacity:.9}' +
+      '#ds-beta-pill{position:fixed;left:14px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:2147482000;height:24px;padding:0 10px;border-radius:999px;border:1px solid var(--ds-beta-line,#6E58B8);background:var(--ds-beta-bg,#fff);color:var(--ds-beta-ink,#6E58B8);font:600 11px/22px system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.04em;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18)}' +
+      'html[data-ds-theme=dark] #ds-beta-pill{--ds-beta-bg:#18181B;--ds-beta-ink:#C3B4F2;--ds-beta-line:#C3B4F2}' +
+      '#ds-beta-pill:focus-visible{outline:2px solid currentColor;outline-offset:2px}' +
+      '.ds-beta-note{margin:10px 0;padding:10px 12px;border-radius:12px;border:1px solid var(--ds-beta-line,#6E58B8);font-size:13px;line-height:1.55;color:inherit}' +
+      '.ds-beta-note b{font-weight:600}' +
+      '#ds-beta-ov{position:fixed;inset:0;z-index:2147483100;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}' +
+      '#ds-beta-ov .bx{width:100%;max-width:520px;box-sizing:border-box;padding:20px 20px calc(22px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;background:#fff;color:#0A0A0B;font:400 14px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}' +
+      'html[data-ds-theme=dark] #ds-beta-ov .bx{background:#18181B;color:#F4F4F5}' +
+      '#ds-beta-ov h2{margin:0 0 8px;font-size:17px}#ds-beta-ov ul{margin:8px 0 14px;padding-left:18px}#ds-beta-ov li{margin:4px 0}' +
+      '#ds-beta-ov button{width:100%;height:44px;border-radius:12px;border:0;background:#6E58B8;color:#fff;font:600 14px system-ui,sans-serif;cursor:pointer}' +
+      '@media print{#ds-beta-pill,#ds-beta-ov,.ds-beta-note{display:none!important}}';
+    document.head.appendChild(st);
+  }
+
+  function sheet() {
+    if (document.getElementById('ds-beta-ov')) return;
+    var ov = document.createElement('div'); ov.id = 'ds-beta-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', NOTICE);
+    ov.innerHTML = '<div class="bx"><h2>' + NOTICE + '</h2><p style="margin:0">' + TEXT[0] + '</p><ul><li>' + TEXT[1] + '</li><li>' + TEXT[2] + '</li><li>' + TEXT[3] + '</li></ul><button type="button">확인</button></div>';
+    function close() { ov.remove(); document.removeEventListener('keydown', key, true); }
+    function key(e) { if (e.key === 'Escape') close(); }
+    ov.addEventListener('click', function (e) { if (e.target === ov || e.target.tagName === 'BUTTON') close(); });
+    document.addEventListener('keydown', key, true); document.body.appendChild(ov);
+  }
+
+  function pill() {
+    if (document.getElementById('ds-beta-pill') || !document.body) return;
+    var b = document.createElement('button'); b.type = 'button'; b.id = 'ds-beta-pill'; b.textContent = 'BETA';
+    b.setAttribute('aria-label', NOTICE + ' — 자세히 보기'); b.addEventListener('click', sheet);
+    document.body.appendChild(b);
+  }
+
+  /* 홈 인사말 「안녕하세요, 이름님」 → 「안녕하세요, [베타테스터] 이름님」 */
+  function greet() {
+    var g = document.getElementById('os-greet'); if (!g || g.__beta) return;
+    function fix() {
+      if (g.querySelector('.ds-beta-tag')) return;
+      var m = /^안녕하세요, (.+)님$/.exec(g.textContent || ''); if (!m) return;
+      var tag = document.createElement('span'); tag.className = 'ds-beta-tag'; tag.textContent = LABEL;
+      g.textContent = ''; g.appendChild(document.createTextNode('안녕하세요, ')); g.appendChild(tag); g.appendChild(document.createTextNode(' ' + m[1] + '님'));
+    }
+    g.__beta = 1; fix();
+    new MutationObserver(function () { if (!g.querySelector('.ds-beta-tag')) fix(); }).observe(g, { childList: true, characterData: true, subtree: true });
+  }
+
+  /* 내 계정의 「이름: …」 → 「이름: 베타테스터 …」 */
+  function acct() {
+    var m = document.getElementById('meta'); if (!m || m.__beta || !/account\.html$|\/account\/?$/.test(P)) return;
+    function fix() { var t = m.textContent || ''; if (t.indexOf('이름: ') >= 0 && t.indexOf('이름: ' + LABEL) < 0) m.textContent = t.replace('이름: ', '이름: ' + LABEL + ' '); }
+    m.__beta = 1; fix(); new MutationObserver(function () { fix(); }).observe(m, { childList: true, characterData: true, subtree: true });
+  }
+
+  /* 로그인·가입·환영 화면 안내 문구 */
+  function note() {
+    if (document.querySelector('.ds-beta-note')) return;
+    var host = null, isHome = /^\/(index\.html)?$/.test(P);
+    if (/login(\.html)?\/?$/.test(P)) host = document.querySelector('form, .card, main');
+    else if (/welcome(\.html)?\/?$/.test(P)) host = document.querySelector('main, .wrap, .card, body > div');
+    else if (isHome) host = document.getElementById('os-greet');
+    if (!host) return;
+    var d = document.createElement('div'); d.className = 'ds-beta-note'; d.setAttribute('role', 'note');
+    d.innerHTML = '<b>' + NOTICE + '.</b> 공식 서비스로 전환하기 전까지 환경이 다소 불안정할 수 있어 양해를 부탁드려요. 데이터 저장과 개인정보 보호(접근 제한·마스킹)는 베타 기간에도 같은 기준으로 지키고 있어요. 중요한 기록은 「내 계정 → 통합 JSON 백업」으로 따로 보관해 주시길 권해요.';
+    if (isHome) host.insertAdjacentElement('afterend', d); else host.insertBefore(d, host.firstChild);
+  }
+
+  function run() { css(); pill(); greet(); acct(); note(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+  /* 화면이 다시 그려져 사라지면 복구 (한 번만 가볍게) */
+  var n = 0, iv = setInterval(function () { if (++n > 20) return clearInterval(iv); pill(); greet(); acct(); }, 1500);
+})();
