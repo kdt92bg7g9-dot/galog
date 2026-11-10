@@ -235,3 +235,9 @@ psql로 실행할 때는 이 파일들을 쓰지 말고 000-master-all-in-one.sq
 ## 1047 오류 알림 기록 (권장)
 - 이용자 화면의 자바스크립트 오류를 익명으로 기록(30일 후 자동 삭제), ADMIN CONSOLE ▸ 오류·상태에서 확인. 롤백 `1047-client-errors-rollback.sql`
 
+
+## 1053 (실시간 채팅 문의)
+
+| 파일 | 필요 여부 | 내용 | 롤백 |
+|---|---|---|---|
+| 1053-live-chat.sql | 실시간 문의(오른쪽 아래 말풍선) 사용 시 필요 | ds_chat_conversations·ds_chat_messages 표(RLS: 본인·최고관리자만 열람), ds_chat_start/send/read/close, 최고관리자용 ds_chat_admin_list·ds_chat_stats, 알림 종류(os/실시간 문의) 추가, Realtime 발행 등록 | 1053-live-chat-rollback.sql (모든 대화 삭제 — 먼저 관리자 화면에서 CSV 받기) |

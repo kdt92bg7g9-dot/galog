@@ -13,7 +13,8 @@ const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&":
 function notifMail(n, svc) {
   const label = SVC_LABEL[svc] || "DATASMITH";
   const title = String(n.title || "새 알림").trim();
-  const link = n.url ? (/^https?:\/\//.test(n.url) ? n.url : "https://datasmith.co.kr" + (String(n.url).startsWith("/") ? "" : "/") + n.url) : "https://datasmith.co.kr/";
+  const u0 = n.url || n.href;
+  const link = u0 ? (/^https?:\/\//.test(u0) ? u0 : "https://datasmith.co.kr" + (String(u0).startsWith("/") ? "" : "/") + u0) : "https://datasmith.co.kr/";
   const subject = "[DATASMITH " + label + "] " + title;
   const text = "[DATASMITH " + label + "] " + title + "\n\n" + (n.body ? n.body + "\n\n" : "") + "바로 가기: " + link + "\n\n알림 종류는 내 계정 ▸ 알림 설정에서 바꿀 수 있어요.";
   const html = '<div style="font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,\'Malgun Gothic\',sans-serif;max-width:560px;margin:0 auto;padding:28px 16px;background:#F7F8FA;">' +
@@ -56,7 +57,9 @@ exports.handler = async function () {
       return !(r.error) ? !!r.data : false;
     };
     const patch = {};
-    if (!n.emailed_at && (await gate("email"))) {
+    // 실시간 문의 답변(sql/1053)은 회원이 직접 요청한 답이라 이메일을 기본으로 보냅니다(다른 알림은 설정을 따름).
+    const transactional = svc === "os" && evt === "chat.reply";
+    if (!n.emailed_at && (transactional || (await gate("email")))) {
       try {
         if (process.env.SMTP_USER && process.env.SMTP_PASS) {
           const u = await sb.auth.admin.getUserById(n.user_id);
