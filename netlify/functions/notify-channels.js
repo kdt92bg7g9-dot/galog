@@ -51,6 +51,9 @@ exports.handler = async function () {
   // C/C 경조사 일정·답례 알림 생성(sql/1050): 서비스 키로만 호출 · 멱등 · 함수가 아직 없거나 실패해도 아래 발송은 그대로 진행
   try { const due = await sb.rpc("cnc_due_notifications"); if (!due.error && typeof due.data === "number") summary.cnc = due.data; } catch (e) { /* 무시 */ }
 
+  // 사용 목표 알림 생성(sql/1060): 금요일 목표 남음 · 7일 이상 쉼. 함수가 없거나 실패해도 아래 발송은 그대로 진행
+  try { const eg = await sb.rpc("engage_due_notifications"); if (!eg.error && typeof eg.data === "number") summary.engage = eg.data; } catch (e) { /* 무시 */ }
+
   const { data: rows, error } = await sb.from("livera_notifications")
     .select("*").or("emailed_at.is.null,pushed_at.is.null")
     .order("created_at", { ascending: false }).limit(100);

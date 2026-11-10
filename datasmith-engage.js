@@ -1,0 +1,141 @@
+/* DATASMITH 사용 목표 · 연속 기록 — Asset · Pet · CV · Business · Workout · C/C 공통 (sql/1060)
+   · 왼쪽 아래 작은 칩(이번 주 n/목표) → 누르면 목표 정하기 · 이번 주 기록 · 연속 · 오랜만 안내 · 첫 7일 가이드 · 브라우저 알림 켜기
+   · 「기록한 날」은 이용자가 이 서비스에 자료를 저장·수정한 날(서비스 이름 + 날짜)만 서버에 남기고, 내용은 저장하지 않아요.
+   · sql/1060 을 아직 안 돌렸으면 아무것도 보이지 않아요(오류도 없음). */
+(function () {
+  'use strict';
+  if (window.DS_ENGAGE) return;
+  var P = location.pathname, M = { 'datasmith-asset': 'asset', 'datasmith-pet': 'pet', 'datasmith-cv': 'cv', 'datasmith-workout': 'workout', 'datasmith-business': 'business', 'datasmith-cnc': 'cnc' };
+  var SVC = null, k; for (k in M) if (P.indexOf('/' + k + '/') === 0) SVC = M[k];
+  if (!SVC) return;
+  var NAME = { asset: 'Asset', pet: 'Pet', cv: 'CV', workout: 'Workout', business: 'Business', cnc: 'C/C' }[SVC];
+  var VAPID = 'BHB0raJJKss_mwywRSTJrTFRQUX_LY1vbKGlwRgOoPavLgAm6JIw__MIF3Ttb-YVkwAEBJIfNkis9u8xOxWY5J4';
+  var sb = null, uid = null, S = null, chip = null, sheet = null;
+  function ls(g, key, v) { try { if (g) return localStorage.getItem(key); localStorage.setItem(key, v); } catch (e) {} return null; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function kst() { return new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10); }
+  function b64u(b) { var p = '='.repeat((4 - b.length % 4) % 4), r = atob((b + p).replace(/-/g, '+').replace(/_/g, '/')), o = new Uint8Array(r.length), i; for (i = 0; i < r.length; i++) o[i] = r.charCodeAt(i); return o; }
+  function isIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+  function standalone() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
+  function pushState() {
+    if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) return isIOS() && !standalone() ? 'ios-add' : 'unsupported';
+    if (Notification.permission === 'denied') return 'denied';
+    return Notification.permission === 'granted' ? 'on' : 'off';
+  }
+
+  function css() {
+    if (document.getElementById('ds-eng-css')) return;
+    var s = document.createElement('style'); s.id = 'ds-eng-css';
+    s.textContent = '#ds-eng{position:fixed;left:118px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:900;height:44px;max-width:calc(100vw - 134px);padding:0 14px;border-radius:22px;border:1px solid rgba(244,243,239,.3);background:rgba(20,20,22,.92);color:#F4F3EF;font:600 12.5px/1 inherit;font-family:inherit;display:flex;align-items:center;gap:8px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+      + '#ds-eng i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#8E8D8A;flex:none}#ds-eng.ok i{background:#6CC28A}#ds-eng.warn i{background:#E8B04A}'
+      + '#ds-engs{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}'
+      + '#ds-engs .c{width:100%;max-width:480px;max-height:86vh;overflow:auto;background:#17171A;color:#F4F3EF;border:1px solid rgba(244,243,239,.18);border-radius:16px 16px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));font-family:inherit}'
+      + '#ds-engs h3{margin:0 0 4px;font-size:16px}#ds-engs p{margin:0 0 12px;font-size:13px;line-height:1.6;color:#B9B8B4}#ds-engs .x{float:right;background:none;border:0;color:#B9B8B4;font-size:20px;min-width:44px;min-height:44px;cursor:pointer;margin:-12px -10px 0 0}'
+      + '#ds-engs .sec{margin-top:16px;padding-top:14px;border-top:1px solid rgba(244,243,239,.12)}#ds-engs .sec b{display:block;font-size:12.5px;margin-bottom:8px}'
+      + '#ds-engs .g{display:flex;gap:6px;flex-wrap:wrap}#ds-engs .g button,#ds-engs .btn{min-height:44px;min-width:44px;padding:0 12px;border-radius:10px;border:1px solid rgba(244,243,239,.28);background:transparent;color:#F4F3EF;font:600 13px inherit;font-family:inherit;cursor:pointer}'
+      + '#ds-engs .g button.on,#ds-engs .btn.pri{background:#F4F3EF;color:#0A0A0B;border-color:#F4F3EF}'
+      + '#ds-engs .wk{display:flex;gap:6px}#ds-engs .wk span{flex:1;text-align:center;font-size:11px;color:#8E8D8A}#ds-engs .wk em{display:block;margin:4px auto 0;width:22px;height:22px;border-radius:50%;border:1px solid rgba(244,243,239,.28)}#ds-engs .wk .d em{background:#6CC28A;border-color:#6CC28A}#ds-engs .wk .t em{border-color:#F4F3EF}'
+      + '#ds-engs ul{list-style:none;margin:0;padding:0}#ds-engs li{font-size:13px;line-height:1.5;padding:6px 0;color:#B9B8B4}#ds-engs li.d{color:#F4F3EF}#ds-engs li.d:before{content:"✓ ";color:#6CC28A}#ds-engs li:not(.d):before{content:"○ "}'
+      + '#ds-engs .s{font-size:12px;color:#8E8D8A;margin-top:8px;line-height:1.55}';
+    document.head.appendChild(s);
+  }
+
+  function days(last) { return Math.round((Date.parse(kst()) - Date.parse(last)) / 864e5); }
+  function chipText() {
+    if (!S) return '';
+    if (!S.goal) return '이번 주 목표 정하기';
+    return '이번 주 ' + S.week_n + '/' + S.goal + '일' + (S.streak >= 2 ? ' · ' + S.streak + '일 연속' : '');
+  }
+  function drawChip() {
+    if (!S) return;
+    css();
+    if (!chip) { chip = document.createElement('button'); chip.id = 'ds-eng'; chip.type = 'button'; chip.setAttribute('aria-label', NAME + ' 사용 목표'); chip.addEventListener('click', open); document.body.appendChild(chip); }
+    chip.innerHTML = '<i></i>' + esc(chipText());
+    chip.className = S.goal && S.week_n >= S.goal ? 'ok' : (S.goal && S.last_day && days(S.last_day) >= 7 ? 'warn' : '');
+  }
+
+  function open() {
+    css(); close();
+    sheet = document.createElement('div'); sheet.id = 'ds-engs'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true');
+    var h = '<div class="c"><button class="x" type="button" aria-label="닫기">×</button><h3>' + NAME + ' 사용 목표</h3>';
+    var away = S.last_day ? days(S.last_day) : null;
+    if (S.goal && away !== null && away >= 7) h += '<p>마지막 기록이 ' + away + '일 전이에요. 천천히 다시 시작해 볼까요? 오늘은 한 줄만 남겨도 괜찮아요.</p>';
+    else if (S.goal && S.week_n >= S.goal) h += '<p>이번 주 목표를 채웠어요.' + (S.weeks_met >= 2 ? ' ' + S.weeks_met + '주 연속이에요.' : '') + '</p>';
+    else if (S.goal) h += '<p>이번 주 목표까지 ' + (S.goal - S.week_n) + '일 남았어요.</p>';
+    else h += '<p>일주일에 며칠 쓸지 정해 두면 꾸준히 이어가기 쉬워요. 나중에 언제든 바꿀 수 있어요.</p>';
+    h += '<div class="g" id="eg">' + [1, 2, 3, 4, 5, 6, 7].map(function (n) { return '<button type="button" data-g="' + n + '" class="' + (S.goal === n ? 'on' : '') + '" aria-label="주 ' + n + '일">' + n + '일</button>'; }).join('') + '</div>';
+    var DN = ['월', '화', '수', '목', '금', '토', '일'];
+    h += '<div class="sec"><b>이번 주 기록한 날</b><div class="wk">' + DN.map(function (d, i) { return '<span class="' + (S.week[i] ? 'd' : '') + (i === S.today_idx ? ' t' : '') + '">' + d + '<em></em></span>'; }).join('') + '</div>'
+      + '<div class="s">' + (S.streak ? S.streak + '일 연속 기록 중' : '연속 기록은 오늘부터 시작해요') + (S.goal && S.weeks_met ? ' · 목표 달성 ' + S.weeks_met + '주 연속' : '') + '<br>자료를 저장하거나 수정한 날이 기록돼요. 내용은 저장하지 않아요.</div></div>';
+    var ps = pushState();
+    var firstWeek = !S.first_day || days(S.first_day) < 7;
+    var items = [['서비스 둘러보기', ls(1, 'ds.tour.' + (SVC === 'cv' ? 'cv' : SVC) + '.v1') ? 1 : 0], ['첫 기록 남기기', S.days_total >= 1], ['이번 주 목표 정하기', !!S.goal], ['사흘 기록해 보기', S.days_total >= 3], ['알림 켜기', ps === 'on']];
+    var done = items.filter(function (x) { return x[1]; }).length;
+    if (firstWeek && done < items.length) h += '<div class="sec"><b>첫 7일 시작 가이드 (' + done + '/' + items.length + ')</b><ul>' + items.map(function (x) { return '<li class="' + (x[1] ? 'd' : '') + '">' + x[0] + '</li>'; }).join('') + '</ul></div>';
+    h += '<div class="sec"><b>브라우저 알림</b>';
+    if (ps === 'on') h += '<p>이 기기에서 알림을 받을 수 있어요. 받을 알림 종류는 내 계정 > 알림 설정에서 골라요.</p><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="/account.html">알림 설정 열기</a>';
+    else if (ps === 'off') h += '<p>목표를 알려 드릴 때 이 기기로 알림이 오게 할 수 있어요. 켜도 알림 설정에서 종류별로 끌 수 있어요.</p><button class="btn pri" type="button" id="egp">알림 켜기</button>';
+    else if (ps === 'denied') h += '<p>이 브라우저에서 알림이 꺼져 있어요. 주소창 옆 자물쇠 > 사이트 설정에서 알림을 허용으로 바꾼 뒤 다시 열어 주세요.</p>';
+    else if (ps === 'ios-add') h += '<p>아이폰·아이패드는 Safari 공유 버튼 > 「홈 화면에 추가」로 앱처럼 추가한 뒤, 그 아이콘으로 열어야 알림을 켤 수 있어요(iOS 16.4 이상).</p>';
+    else h += '<p>이 브라우저는 알림을 지원하지 않아요. 서비스 안 알림은 그대로 받아요.</p>';
+    h += '<div class="s" id="egs"></div></div></div>';
+    sheet.innerHTML = h; document.body.appendChild(sheet);
+    sheet.addEventListener('click', function (e) { if (e.target === sheet) close(); });
+    sheet.querySelector('.x').addEventListener('click', close);
+    sheet.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+    sheet.querySelectorAll('[data-g]').forEach(function (b) { b.addEventListener('click', function () { setGoal(+b.getAttribute('data-g')); }); });
+    var pb = document.getElementById('egp'); if (pb) pb.addEventListener('click', enablePush);
+    var f = sheet.querySelector('.x'); if (f) f.focus();
+  }
+  function close() { if (sheet) { sheet.remove(); sheet = null; } }
+  function msg(t, bad) { var e = document.getElementById('egs'); if (e) { e.textContent = t; e.style.color = bad ? '#E5484D' : '#8E8D8A'; } }
+
+  async function load() { var r = await sb.rpc('ds_engage_state', { p_service: SVC }); if (r.error || !r.data) return false; S = r.data; return true; }
+  async function setGoal(n) {
+    var r = await sb.rpc('ds_engage_set', { p_service: SVC, p_goal: n });
+    if (r.error) { msg('목표를 저장하지 못했어요. 잠시 뒤 다시 해 주세요.', true); return; }
+    await load(); drawChip(); open();
+  }
+  async function enablePush() {
+    try {
+      msg('알림을 켜는 중이에요…');
+      var perm = await Notification.requestPermission();
+      if (perm !== 'granted') { open(); return; }
+      await navigator.serviceWorker.register('/sw.js');
+      var reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription();
+      if (sub && sub.options && sub.options.applicationServerKey) {
+        var cur = new Uint8Array(sub.options.applicationServerKey), want = b64u(VAPID);
+        if (!(cur.length === want.length && cur.every(function (v, i) { return v === want[i]; }))) { try { await sb.from('livera_push_subs').delete().eq('endpoint', sub.endpoint); } catch (_) {} await sub.unsubscribe(); sub = null; }
+      }
+      if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID) });
+      var j = sub.toJSON();
+      var r = await sb.from('livera_push_subs').upsert({ user_id: uid, endpoint: sub.endpoint, p256dh: j.keys && j.keys.p256dh, auth_key: j.keys && j.keys.auth });
+      if (r.error) { msg('알림 설정을 저장하지 못했어요. 잠시 뒤 다시 해 주세요.', true); return; }
+      // 목표 알림 종류는 푸시도 함께 켜 둬요(알림 설정에서 언제든 끌 수 있어요)
+      try { await sb.from('livera_notif_prefs').upsert([{ user_id: uid, service: 'os', category: '목표·리마인드', event_key: 'engage.goal', in_app_enabled: true, push_enabled: true, email_enabled: false }, { user_id: uid, service: 'os', category: '목표·리마인드', event_key: 'engage.comeback', in_app_enabled: true, push_enabled: true, email_enabled: false }], { onConflict: 'user_id,service,category,event_key' }); } catch (_) {}
+      open(); msg('알림을 켰어요.');
+    } catch (e) { msg('알림을 켜지 못했어요. 이 브라우저에서는 지원되지 않을 수 있어요.', true); }
+  }
+
+  var marking = false;
+  async function mark() {
+    var today = kst(), key = 'ds.eng.d.' + SVC;
+    if (marking || ls(1, key) === today) return;
+    marking = true;
+    try { var r = await sb.rpc('ds_engage_mark', { p_service: SVC }); if (!r.error) { ls(0, key, today); if (await load()) drawChip(); } } catch (e) {}
+    marking = false;
+  }
+  function onWrite() { if (sb && S) mark(); }
+  window.addEventListener('ds:write', onWrite);
+
+  async function boot() {
+    var n = 0;
+    while (n++ < 80) { sb = window.__liveraGateSb; if (sb) { try { var s = await sb.auth.getSession(); if (s.data && s.data.session) { uid = s.data.session.user.id; break; } } catch (e) {} } await new Promise(function (r) { setTimeout(r, 500); }); }
+    if (!uid) return;
+    try { if (!(await load())) return; } catch (e) { return; }
+    drawChip();
+    if (window.__dsWriteAt) mark();
+  }
+  window.DS_ENGAGE = { open: function () { if (S) open(); } };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();

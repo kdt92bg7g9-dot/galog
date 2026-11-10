@@ -9,6 +9,26 @@
   var SVC = tag && tag.getAttribute('data-service');
   if (!SVC || ['livfolio','moapet','resume','workout','business','cnc'].indexOf(SVC) < 0) return;
   var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co';
+  // 사용 기록(sql/1060): 이 서비스에서 자료를 저장·수정하면 'ds:write' 신호만 보내요(내용은 읽지 않아요). 플랫폼 관리용 요청은 제외해요.
+  try {
+    if (!window.__dsWriteHook && window.fetch) {
+      window.__dsWriteHook = 1;
+      var _f = window.fetch;
+      window.fetch = function (input, init) {
+        try {
+          var u = typeof input === 'string' ? input : (input && input.url) || '', m = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
+          if (m !== 'GET' && m !== 'HEAD' && u.indexOf(SB_URL + '/rest/v1/') === 0) {
+            var t = u.slice((SB_URL + '/rest/v1/').length).replace(/^rpc\//, '').split('?')[0];
+            if (!/^(livera_|ds_|start_free|has_|cm_|community|engage|cnc_due|admin_|notif|push|wk_popular|[a-z_]*(get|list|search|fetch|find|check|count|stats|summary)_)/.test(t)) {
+              window.__dsWriteAt = Date.now();
+              setTimeout(function () { try { window.dispatchEvent(new Event('ds:write')); } catch (e) {} }, 0);
+            }
+          }
+        } catch (e) {}
+        return _f.apply(this, arguments);
+      };
+    }
+  } catch (e) {}
   var SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
 
   if (!document.getElementById('livera-gate-style')) {
