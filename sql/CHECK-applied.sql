@@ -23,6 +23,7 @@ from (values
   ('1060', '사용 목표·리마인드',      to_regprocedure('public.engage_due_notifications(timestamptz)') is not null),
   ('1061', '트래픽 분석',            to_regclass('public.ds_traffic_hourly') is not null),
   ('1062', '신규 가입 알림',          to_regprocedure('public.ds_signup_alert()') is not null),
-  ('1065', '가입 즉시 무료 7일 자동',  to_regprocedure('public.livera_grant_free_trial(uuid)') is not null)
+  ('1065', '가입 즉시 무료 7일 자동',  to_regprocedure('public.livera_grant_free_trial(uuid)') is not null),
+  ('1066', '최고관리자 Pet 프로필 조회', to_regprocedure('public.admin_pet_list(text,integer,integer)') is not null)
 ) t(sql_no, 내용, ok)
 order by sql_no;
