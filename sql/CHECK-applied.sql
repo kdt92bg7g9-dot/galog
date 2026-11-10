@@ -17,6 +17,7 @@ from (values
   ('1055', '오류 보고',               to_regclass('public.ds_error_reports') is not null),
   ('1056', '닉네임 정책',             to_regprocedure('public.community_nick_violation(text,uuid)') is not null),
   ('1057', '커뮤니티 글 수정',        to_regprocedure('public.community_thread_edit(uuid,text)') is not null),
+  ('1059', 'Free 시작 오류 수정',       coalesce((select prosecdef from pg_proc where proname='start_free_trial' limit 1), false)),
   ('1058', '자주 고른 종목 추천',     to_regprocedure('public.wk_popular_exercises()') is not null)
 ) t(sql_no, 내용, ok)
 order by sql_no;
