@@ -145,7 +145,23 @@
   function notReady() {
     return '<div class="card"><h2>저장소를 준비하고 있어요</h2><p class="sub">운동 기록 저장소가 아직 준비 중이에요. 준비되면 바로 쓸 수 있어요. 문의: ' + MAIL + '</p></div>';
   }
+  /* 운동 중에는 화면이 꺼지지 않게 함 (브라우저의 화면 켜짐 유지 기능만 사용, 운동이 끝나거나 취소되면 바로 해제) */
+  var WL = { l: null, busy: false };
+  function wlSync() {
+    try {
+      if (S.draft) {
+        if (WL.l || WL.busy || !(navigator.wakeLock && navigator.wakeLock.request)) return;
+        WL.busy = true;
+        navigator.wakeLock.request('screen').then(function (l) {
+          WL.busy = false; WL.l = l; l.addEventListener('release', function () { if (WL.l === l) WL.l = null; });
+          if (!S.draft) { l.release(); WL.l = null; }
+        }).catch(function () { WL.busy = false; });
+      } else if (WL.l) { var l2 = WL.l; WL.l = null; l2.release().catch(function () {}); }
+    } catch (e) { WL.busy = false; }
+  }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') wlSync(); });
   function render() {
+    wlSync();
     if (S.draft) return viewActive();
     if (S.last) return viewDone();
     var body;
@@ -236,6 +252,7 @@
   };
   function curEx() { return S.draft.queue[S.draft.qi]; }
   function viewActive() {
+    wlSync();
     var D = S.draft, h = '<div class="act"><div class="sw"><span class="muted">경과 시간</span><b id="sw" class="num">' + clock(elapsed()) + '</b>' + (D.pub ? '<span class="badge live" style="margin-top:6px">커뮤니티에 공개 중</span>' : '') + '</div>';
     if (D.flow && X('WK_FLOW')) return WK_FLOW.run();
     if (D.sport !== 'gym') {
