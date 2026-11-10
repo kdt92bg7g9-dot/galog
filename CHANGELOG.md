@@ -1,3 +1,8 @@
+## v3.5.0 — 운영 이름 전환 (스키마 datasmith_asset·pet·cv, 표·함수 datasmith_*) (2026-11-11)
+
+- 운영 스위치 `scripts/schema-names.production`·`scripts/db-names.production` 을 `new` 로 전환(운영 DB 에 `RUN-PRODUCTION-1050-1075.sql` 적용과 같은 시간대에 배포).
+- 되돌리기: 1074 되돌리기 SQL → 1048 되돌리기 SQL 실행 + 두 스위치를 `old` 로 되돌려 재배포.
+
 ## v3.4.9 — 운영 전환용 SQL 묶음 (2026-11-11)
 
 - 신규 `sql/RUN-PRODUCTION-1050-1075.sql`: 운영 DB 에 빠진 1050·1052·1057·1058·1067 → 1048 → 통합 백업 재등록 → 1074 → 1075 를 한 트랜잭션으로 실행(오류 시 전부 취소, 이미 변경된 DB 에선 시작 즉시 중단).
