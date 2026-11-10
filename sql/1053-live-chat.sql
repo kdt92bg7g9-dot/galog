@@ -4,7 +4,7 @@
 --   1) ds_chat_conversations · ds_chat_messages 표: 로그인한 회원의 1:1 문의 대화와 메시지
 --      · 회원은 자기 대화만, 최고관리자(livera_is_super_admin)만 전체를 볼 수 있습니다(RLS).
 --      · 표에 직접 쓰기는 막고, 아래 함수로만 기록합니다(보낸 사람·시간을 서버가 정함).
---   2) 회원 함수: ds_chat_start(새 대화) · ds_chat_send(보내기) · ds_chat_read(읽음) · ds_chat_close(종료) · ds_chat_delete(내 문의 내역 삭제)
+--   2) 회원 함수: ds_chat_start(새 대화) · ds_chat_send(보내기) · ds_chat_read(읽음) · ds_chat_close(종료)
 --   3) 알림: 새 문의/답변 후 추가 문의 → 최고관리자 알림 센터(클릭 시 /admin-chat.html?c=대화) ·
 --            관리자 답변 → 회원 알림 센터 + 이메일(15분 주기 발송기, 문의 답변은 꼭 필요한 알림이라 이메일 기본 발송)
 --   4) 최고관리자 함수: ds_chat_admin_list(목록·이메일) · ds_chat_stats(문의 분석)
@@ -214,19 +214,6 @@ begin
   ) into r;
   return r;
 end $fn$;
-
-
--- 내 문의 내역 삭제(회원 본인만 — 대화와 메시지가 모두 지워지며 되돌릴 수 없음)
-create or replace function public.ds_chat_delete(p_conv uuid)
-returns void language plpgsql security definer set search_path = public as $fn$
-declare me uuid := auth.uid();
-begin
-  if me is null then raise exception 'not_authenticated'; end if;
-  if not exists (select 1 from public.ds_chat_conversations where id = p_conv and user_id = me) then raise exception 'NOT_FOUND'; end if;
-  delete from public.ds_chat_conversations where id = p_conv and user_id = me;   -- 메시지는 함께 삭제(on delete cascade)
-end $fn$;
-revoke all on function public.ds_chat_delete(uuid) from public, anon;
-grant execute on function public.ds_chat_delete(uuid) to authenticated;
 
 grant execute on function public.ds_chat_start(text,text,text,text) to authenticated;
 grant execute on function public.ds_chat_send(uuid,text) to authenticated;

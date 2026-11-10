@@ -8,7 +8,6 @@ do $$ begin
 end $$;
 drop function if exists public.ds_chat_stats(int);
 drop function if exists public.ds_chat_admin_list(text,int);
-drop function if exists public.ds_chat_delete(uuid);
 drop function if exists public.ds_chat_close(uuid);
 drop function if exists public.ds_chat_read(uuid);
 drop function if exists public.ds_chat_send(uuid,text);
