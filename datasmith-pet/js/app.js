@@ -3684,12 +3684,12 @@ function viewActivity() {
         <div class="clock" style="margin-top:6px"><span id="walkClock">${active ? elapsedStr(active) : '00:00:00'}</span>
           <small>${active ? '시작 ' + hhmm(new Date(active)) + ' · 종료를 누르면 기록돼요' : '시작을 누르면 시간과 거리를 자동으로 계산해요'}</small>${active && window.WalkGps ? window.WalkGps.liveHtml() : ''}${active && window.WalkMulti ? window.WalkMulti.liveHtml() : ''}</div>
       </div>
-      <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
+      <div class="walk-ctl ${active ? 'run' : ''}">
         ${active
-          ? `<button class="btn btn-sig" data-act="walk-stop">■ 산책 종료</button>`
-          : `<button class="btn btn-primary" data-act="walk-start">▶ 산책 시작</button>`}
-        <button class="btn btn-line" data-act="add-walk">수동 입력</button>${window.WalkGps && window.WalkGps.getPref() ? `<button class="btn btn-line" id="wgResetBtn" data-wg="reset" title="저장해 둔 위치 허용·거부 선택을 지우고 다음 산책부터 다시 물어봐요">위치 설정 해제</button>` : ''}
-        ${active ? `<button class="btn btn-line" data-act="walk-cancel" style="flex:0 0 100%;color:var(--ink-3);font-size:13px">산책 취소 (기록하지 않음)</button>` : ''}
+          ? `<button class="btn btn-sig walk-main" data-act="walk-stop">■ 산책 종료하고 기록하기</button>
+             <button class="walk-cancel" data-act="walk-cancel">산책 취소 (기록하지 않음)</button>`
+          : `<button class="btn btn-primary walk-main" data-act="walk-start">▶ 산책 시작</button>
+             <button class="btn btn-line" data-act="add-walk">지난 산책 직접 입력</button>${window.WalkGps && window.WalkGps.getPref() ? `<button class="walk-cancel" id="wgResetBtn" data-wg="reset" title="저장해 둔 위치 허용·거부 선택을 지우고 다음 산책부터 다시 물어봐요">위치 허용 설정 해제</button>` : ''}`}
       </div>
     </div>
 
@@ -3716,7 +3716,7 @@ function viewActivity() {
             <div class="mono" style="font-size:10px;color:var(--ink-3)">${w.durationMin || 0}분</div>
           </div>
           <div class="walk-acts">
-            ${w.gps && window.WalkGps && window.WalkGps.hasRoute(w.id) ? `<button class="wk-btn" data-wg="route" data-id="${w.id}" title="경로 보기">경로</button>` : ''}
+            ${w.gps && window.WalkGps && window.WalkGps.hasRoute(w.id) ? `<button class="wk-btn route" data-wg="route" data-id="${w.id}" title="이 산책의 이동 경로 보기">경로 보기</button>` : ''}
             <button class="wk-btn" data-act="walk-note" data-v="${w.id}" title="수정">수정</button>
             <button class="wk-btn del" data-act="walk-del" data-v="${w.id}" title="삭제">✕</button>
           </div>

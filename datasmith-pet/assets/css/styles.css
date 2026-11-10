@@ -1156,3 +1156,13 @@ h1,h2,h3,h4{text-wrap:balance}
   .btn-sm{height:36px}
   .card-head h3{white-space:normal}
 }
+
+/* 산책 타이머 버튼 정리(v3.3.52): 주 버튼 한 개를 크게, 취소는 실수로 누르지 않게 작은 글자 버튼 */
+.walk-ctl{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:260px}
+.walk-ctl .walk-main{flex:1 1 auto;min-height:48px;font-size:15px;font-weight:700}
+.walk-ctl.run{flex-direction:column;align-items:stretch;min-width:280px}
+.walk-ctl.run .walk-main{width:100%}
+.walk-cancel{background:none;border:0;padding:8px 6px;font:inherit;font-size:12.5px;color:var(--ink-3);text-decoration:underline;text-underline-offset:3px;cursor:pointer;align-self:center}
+.walk-cancel:hover{color:var(--ink)}
+.wk-btn.route{color:var(--u-acc,var(--accent,#2f6f4f));border-color:var(--u-acc,var(--accent,#2f6f4f));font-weight:700}
+@media (max-width:760px){.walk-ctl{width:100%;margin-left:0;min-width:0}.walk-ctl .btn{flex:1 1 auto}.walk-ctl.run .walk-main{min-height:54px;font-size:16px}}
