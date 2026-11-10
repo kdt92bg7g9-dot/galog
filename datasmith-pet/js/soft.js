@@ -93,12 +93,12 @@ window.PetSoft = (function () {
   const BK = 'moapet.bk.last', BKS = 'moapet.bk.snooze';
   function lsg(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function quick() {
-    return `<div class="sf-quick" role="group" aria-label="빠른 기록">
-      <button class="sf-q" data-act="quick-add">밥·간식</button>
+    return `<div class="sf-quick-h">빠른 등록</div><div class="sf-quick" role="group" aria-label="빠른 등록">
+      <button class="sf-q" data-act="quick-add">밥·간식 먹었어요</button>
       <button class="sf-q" data-iact="w-quick">물 마셨어요</button>
-      <button class="sf-q" data-act="h-poop-add">대변</button>
-      <button class="sf-q" data-act="h-pee-add">소변</button>
-      <button class="sf-q" data-act="walk-start">산책 시작</button></div>`;
+      <button class="sf-q" data-act="h-poop-add">대변 봤어요</button>
+      <button class="sf-q" data-act="h-pee-add">소변 봤어요</button>
+      <button class="sf-q" data-act="walk-start">산책 시작했어요</button></div>`;
   }
   function guide() {
     try {

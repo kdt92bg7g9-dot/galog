@@ -532,7 +532,7 @@ function viewToday() {
       <h1>${heroHeadline()}</h1>
     </div>
     <div class="ph-right">
-      <button class="btn btn-line" data-act="quick-menu">빠른 기록</button>
+      <button class="btn btn-line" data-act="quick-menu">빠른 등록</button>
       <button class="btn btn-primary" data-act="quick-add">＋ 급여 기록</button>
     </div>
   </div>
