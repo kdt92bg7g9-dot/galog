@@ -448,6 +448,7 @@
   function closePanels() { ['os-launcher', 'os-notif', 'os-settings', 'os-search', 'os-wpick'].forEach(function (id) { var p = $(id); if (p) p.classList.remove('show'); }); }
 
   /* ---------- 데이터 로드 ---------- */
+  var healTried = false;
   function load() {
     var seq = ++loadSeq;
     function part(p) { return p.then(function (v) { return { d: v && v.data, err: v && v.error || null }; }).catch(function (e) { return { d: null, err: e }; }); }
@@ -480,6 +481,17 @@
     notifs = fixN(rs[3].d || []); unread = rs[4].d || 0;
     if ((P.widgetOrder || []).indexOf('today') < 0) { var wo = (P.widgetOrder || []).slice(); wo.splice(Math.min(1, wo.length), 0, 'today'); P.widgetOrder = wo; }   /* 기존 회원의 저장된 순서에도 새 위젯을 시계 다음에 넣어요 */
     applyTheme(); renderAll();
+    /* 자가 복구: 가입 직후 7일 무료 이용이 시작되지 못한 계정(인스타그램 등 앱 안 브라우저에서 가입 메일 확인 등)을 한 번 시작해 줘요.
+       이미 쓴 계정·유료 계정·관리자가 중지한 계정에는 서버가 거절하므로 아무 일도 일어나지 않아요 */
+    try {
+      if (!healTried && !rs[0].err && !rs[1].err && (!mem || !mem.tier || mem.tier === 'free') && !(mem && mem.status === 'revoked')
+          && APPS.every(function (a) { return access[a.key] !== true; })) {
+        healTried = true;
+        Promise.resolve(sb.rpc('start_free_trial', { p_service: null })).then(function (r) {
+          if (r && !r.error) { toast('7일 무료 이용을 시작했어요'); load(); }
+        }).catch(function () {});
+      }
+    } catch (e) {}
     if (!(P.widgets && P.widgets.today === false)) loadToday().catch(function () {});
     if (rs[0].err || rs[1].err) showDataError(rs[0].err || rs[1].err);
   }

@@ -578,7 +578,7 @@ $('btn-del').onclick=async function(){
         else if(pend.plan==='free'){
           try{
             var r=await sb2.rpc('start_free_trial',{p_service:null});
-            if(!r.error){mmsg(wel+'7일 무료 이용이 시작됐어요.',true);goHome=true}
+            if(!r.error||/FREE_ALREADY_USED|MEMBERSHIP_EXISTS/.test(r.error.message||'')){mmsg(wel+'7일 무료 이용이 시작됐어요.',true);goHome=true}
             else mmsg(wel+((M&&M.ERR&&M.ERR[r.error.message])||'무료 이용을 시작하지 못했어요.'),false);
           }catch(e){}
         } else if(pend.code){
