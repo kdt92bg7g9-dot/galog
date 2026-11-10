@@ -475,7 +475,7 @@
           h += '<details class="dt"' + (S.plOpen && S.plOpen[x.day] ? ' open' : '') + '><summary>종목 정하기 <span class="muted">' + (ex.length ? ex.length + '개 선택' : '선택 안 함') + '</span></summary>'
             + cur.map(function (p) {
               var g = allEx().filter(function (e) { return e.part === p; });
-              return '<h3 class="gh">' + esc(p) + '</h3><div class="chips q">' + g.map(function (e) { return '<button type="button" data-act="plex" data-d="' + x.day + '" data-v="' + esc(e.key) + '" aria-pressed="' + ex.some(function (o) { return o.key === e.key; }) + '">' + esc(e.name) + '</button>'; }).join('') + '</div>';
+              return '<h3 class="gh">' + esc(p) + '</h3><div class="chips q">' + g.map(function (e) { return '<span class="exw"><button type="button" data-act="plex" data-d="' + x.day + '" data-v="' + esc(e.key) + '" aria-pressed="' + ex.some(function (o) { return o.key === e.key; }) + '">' + esc(e.name) + '</button><button type="button" class="exi" data-act="exdemo" data-v="' + esc(e.key) + '" aria-label="' + esc(e.name) + ' 동작 영상 검색(YouTube, 새 탭)">▶</button></span>'; }).join('') + '</div>';
             }).join('') + '<p class="sub" style="margin-top:8px">고르면 바로 저장돼요. 그 요일에 「이 루틴으로 바로 시작」을 누르면 이 종목들로 시작해요. 세트·횟수·무게는 마지막 기록을 따라가요.</p></details>';
         }
         h += '</div>';
