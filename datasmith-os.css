@@ -187,3 +187,9 @@ body.os-drawer-open #os-bar{z-index:90}
 #os-dock .dk .lbl{font-size:12px}
 @media (min-width:720px){#os-dock{grid-template-columns:repeat(8,1fr)}}
 #os-main{padding-bottom:60px}
+/* v3.3.48 앱 바로가기를 색을 입힌 상자 안에 배치 — 배경과 구분되게 */
+#os-dock{padding:14px;border-radius:18px;border:1px solid color-mix(in srgb,var(--os-accent) 38%,transparent);background:color-mix(in srgb,var(--os-accent) 17%,var(--bg,#0A0A0B));gap:10px}
+#os-dock::before{content:'앱 바로가기';grid-column:1/-1;font-size:11px;font-weight:700;letter-spacing:.16em;color:var(--os-accent)}
+#os-dock .dk{border-radius:14px;border:1px solid color-mix(in srgb,var(--os-accent) 22%,transparent);background:color-mix(in srgb,var(--os-accent) 6%,var(--bg,#0A0A0B))}
+html[data-theme="light"] #os-dock .dk{background:#fff;border-color:rgba(10,10,11,.10);box-shadow:0 1px 2px rgba(10,10,11,.06)}
+#os-dock .dk:hover{border-color:var(--os-accent)}
