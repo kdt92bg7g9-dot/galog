@@ -1,3 +1,7 @@
+## v3.6.1 — 운영용 관리자 활동 기록 정리 SQL 추가 (2026-11-11)
+
+- 신규 `sql/1079-production-remove-old-name-audit-rows.sql`: 운영 DB 조사 결과(옛 이름이 든 기록 8건, id 17·18·19·21·23·24·25·26, 전부 대표님 계정) 전용. 삭제 전 `_ds_audit_removed_1079p` 에 복사, 8건이 아니거나 다른 계정이면 중단, 잠금 복구 확인. 모의 DB 시험 통과(재실행 안전, 잠금 유지).
+
 ## v3.6.0 — 서비스 이름 통일: livfolio→asset · moapet→pet · resume→cv · cnc→envelope (스테이징 전용, 2026-11-11)
 
 - 화면·서버 어디에도 옛 이름(livfolio·moapet·resume·cnc)이 남지 않도록 전부 새 이름으로 교체. 데이터는 행을 지우거나 옮기지 않고 서비스 칸의 글자만 바꿉니다.
