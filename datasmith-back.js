@@ -127,5 +127,7 @@
     if (document.body) put(); else document.addEventListener('DOMContentLoaded', put);
     /* 화면이 다시 그려져 사라져도 복구(Asset 같은 앱이 body 를 바꾸는 경우) */
     setInterval(function () { if (!document.getElementById('ds-back') || !document.getElementById('ds-reload')) put(); else putReload(); }, 2000);
+    /* DS-REPORT: 실패 문구 옆 「DATASMITH팀에 보고하기」 (끄려면 이 줄과 datasmith-report.js 삭제) */
+    if (!/^\/admin-/.test(location.pathname) && !document.getElementById('ds-report-js')) { var rp = document.createElement('script'); rp.id = 'ds-report-js'; rp.src = '/datasmith-report.js?v=1'; rp.defer = true; document.head.appendChild(rp); }
   } catch (e) {}
 })();
