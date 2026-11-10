@@ -2197,14 +2197,8 @@ function viewProfile() {
 
         <div class="grid3" style="margin-top:14px">
           <div class="field"><label>체중 (kg)</label><input class="input" id="pWeight" type="number" step="0.1" value="${esc(p.weight || '')}" style="font-family:var(--mono)"></div>
-          <div class="field"><label>성별</label>
-            <select class="select" id="pSex"><option ${p.sex === '남아' ? 'selected' : ''}>남아</option><option ${p.sex === '여아' ? 'selected' : ''}>여아</option></select>
-          </div>
-          <div class="field"><label>중성화</label>
-            <select class="select" id="pNeutered">
-              <option value="1" ${p.neutered ? 'selected' : ''}>완료</option>
-              <option value="0" ${!p.neutered ? 'selected' : ''}>미완료</option>
-            </select>
+          <div class="field" style="grid-column:span 2"><label>성별</label>
+            <select class="select" id="pSex">${sexOptionsHtml(p)}</select>
           </div>
         </div>
         <div class="tiny" style="color:var(--ink-3);margin-top:10px;line-height:1.55">${esc(sexNeuterSummary(p))}</div>
@@ -2348,7 +2342,7 @@ function renderOnb() {
       <div class="grid2" style="margin-top:14px">
         <div class="field"><label>생년월일</label><input class="input" id="onbBirth" type="date" value="${esc(d.birth)}" style="font-family:var(--mono)"></div>
         <div class="field"><label>성별</label>
-          <select class="select" id="onbSex"><option ${d.sex === '남아' ? 'selected' : ''}>남아</option><option ${d.sex === '여아' ? 'selected' : ''}>여아</option></select>
+          <select class="select" id="onbSex">${sexOptionsHtml(d)}</select>
         </div>
       </div>
       <div class="alert g" style="margin-top:18px"><span class="ai">i</span><div>${esc(s.careNote || '기록이 쌓이면 알러지 패턴을 함께 살펴봐 드려요.')}</div></div>`;
@@ -2451,17 +2445,23 @@ function syncProfileForm() {
   if (val('pBreed') != null) S.pet.breed = val('pBreed').trim();
   if (val('pBirth') != null) S.pet.birth = val('pBirth');
   if (val('pWeight') != null) S.pet.weight = Number(val('pWeight')) || S.pet.weight;
-  if (val('pSex') != null) S.pet.sex = val('pSex');
-  if (val('pNeutered') != null) {
-    const nv = val('pNeutered') === '1';
-    if (nv && !S.pet.neutered) S.pet.neuteredAt = dkey();
-    if (!nv) S.pet.neuteredAt = null;
-    S.pet.neutered = nv;
+  if (val('pSex') != null) {
+    const r = sexFromCode(val('pSex'));
+    if (r.neutered && !S.pet.neutered) S.pet.neuteredAt = dkey();
+    if (!r.neutered) S.pet.neuteredAt = null;
+    S.pet.sex = r.sex; S.pet.neutered = r.neutered;
   }
 }
 
+/* 성별 선택: 남아 · 남아(중성화) · 여아 · 여아(중성화) · 기타 — 저장은 기존처럼 sex + neutered 두 값 */
+const SEX_OPTS = [['m', '남아'], ['mn', '남아(중성화)'], ['f', '여아'], ['fn', '여아(중성화)'], ['o', '없음']];
+function sexCode(p) { p = p || {}; return p.sex === '없음' ? 'o' : p.sex === '여아' ? (p.neutered ? 'fn' : 'f') : (p.neutered ? 'mn' : 'm'); }
+function sexOptionsHtml(p) { const c = sexCode(p); return SEX_OPTS.map(o => `<option value="${o[0]}" ${o[0] === c ? 'selected' : ''}>${o[1]}</option>`).join(''); }
+function sexFromCode(c) { return c === 'o' ? { sex: '없음', neutered: false } : { sex: c[0] === 'f' ? '여아' : '남아', neutered: c.length === 2 }; }
+
 /* 성별·중성화 기반 파생 분석 (참고용) */
 function sexNeuterSummary(p) {
+  if (p.sex === '없음') return '성별을 「없음」으로 두면 성별·중성화에 따른 권장 칼로리 계수와 체중 분석은 반영하지 않아요. 필요하면 남아·여아로 바꿔 주세요. 참고용이에요. 정확한 판단은 수의사와 상담하세요.';
   const sx = p.sex === '여아' ? '여아' : '남아';
   const n = p.neutered ? '중성화 완료' : '중성화 미완료';
   const kcal = p.neutered ? '권장 칼로리 계수 1.6 (중성화 기준)' : '권장 칼로리 계수 1.8 (미중성화 기준)';
@@ -2955,12 +2955,12 @@ document.addEventListener('click', (e) => {
         onbDraft.breed = g('onbBreed').trim();
         onbDraft.weight = Number(g('onbWeight')) || '';
         onbDraft.birth = g('onbBirth');
-        onbDraft.sex = g('onbSex') || '남아';
+        Object.assign(onbDraft, sexFromCode(g('onbSex') || 'm'));
         onbStep = 2;
       } else {
         S.pet = Object.assign({}, S.pet, {
           name: onbDraft.name, species: onbDraft.species, breed: onbDraft.breed,
-          birth: onbDraft.birth, weight: onbDraft.weight || S.pet.weight, sex: onbDraft.sex,
+          birth: onbDraft.birth, weight: onbDraft.weight || S.pet.weight, sex: onbDraft.sex, neutered: !!onbDraft.neutered,
           allergies: onbDraft.allergies.filter(a => !onbDraft.custom.includes(a)),
           custom: onbDraft.custom
         });
