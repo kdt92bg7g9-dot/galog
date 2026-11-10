@@ -1,5 +1,5 @@
 /* DATASMITH 사용 목표 · 연속 기록 — Asset · Pet · CV · Business · Workout · Envelope 공통 (sql/1060)
-   · 왼쪽 아래 작은 칩(이번 주 n/목표) → 누르면 목표 정하기 · 이번 주 기록 · 연속 · 오랜만 안내 · 첫 7일 가이드 · 브라우저 알림 켜기
+   · 상단 바의 작은 칩(이번 주 n/목표) → 누르면 목표 정하기 · 이번 주 기록 · 연속 · 오랜만 안내 · 첫 7일 가이드 · 브라우저 알림 켜기
    · 「기록한 날」은 이용자가 이 서비스에 자료를 저장·수정한 날(서비스 이름 + 날짜)만 서버에 남기고, 내용은 저장하지 않아요.
    · sql/1060 을 아직 안 돌렸으면 아무것도 보이지 않아요(오류도 없음). */
 (function () {
@@ -26,7 +26,10 @@
   function css() {
     if (document.getElementById('ds-eng-css')) return;
     var s = document.createElement('style'); s.id = 'ds-eng-css';
-    s.textContent = '#ds-eng{position:fixed;left:170px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:900;height:44px;max-width:calc(100vw - 184px);padding:0 14px;border-radius:22px;border:1px solid rgba(244,243,239,.3);background:rgba(20,20,22,.92);color:#F4F3EF;font:600 12.5px/1 inherit;font-family:inherit;display:flex;align-items:center;gap:8px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+    s.textContent = '#ds-eng{flex:0 0 auto;height:28px;max-width:calc(100vw - 32px);padding:0 10px;border-radius:13px;border:1px solid rgba(244,243,239,.3);background:transparent;color:#F4F3EF;font:600 12px/1 inherit;font-family:inherit;display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+      + '#ds-eng.fx{position:fixed;right:14px;top:calc(var(--livera-banner-h,0px) + var(--livera-cbar-h,44px) + env(safe-area-inset-top,0px) + 8px);z-index:900;background:rgba(20,20,22,.92)}'
+      + '#livera-cbar-sp.has-eng{position:relative;height:calc(var(--livera-cbar-h,44px) + env(safe-area-inset-top,0px) + 40px)}#ds-eng.in{position:absolute;left:16px;bottom:6px}'
+      + 'html[data-ds-themed="1"][data-ds-theme="light"] #ds-eng{color:#1A1A1D;border-color:rgba(10,10,11,.3)}'
       + '#ds-eng i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#8E8D8A;flex:none}#ds-eng.ok i{background:#6CC28A}#ds-eng.warn i{background:#E8B04A}'
       + '#ds-engs{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}'
       + '#ds-engs .c{width:100%;max-width:480px;max-height:86vh;overflow:auto;background:#17171A;color:#F4F3EF;border:1px solid rgba(244,243,239,.18);border-radius:16px 16px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));font-family:inherit}'
@@ -43,15 +46,24 @@
   function days(last) { return Math.round((Date.parse(kst()) - Date.parse(last)) / 864e5); }
   function chipText() {
     if (!S) return '';
-    if (!S.goal) return '이번 주 목표 정하기';
-    return '이번 주 ' + S.week_n + '/' + S.goal + '일' + (S.streak >= 2 ? ' · ' + S.streak + '일 연속' : '');
+    if (!S.goal) return '목표 정하기';
+    return '이번 주 ' + S.week_n + '/' + S.goal + '일';
+  }
+  var placeT = null;
+  function place() {
+    if (!chip) return;
+    var sp = document.getElementById('livera-cbar-sp');
+    if (sp) { chip.classList.remove('fx'); chip.classList.add('in'); sp.classList.add('has-eng'); if (chip.parentNode !== sp) sp.appendChild(chip); }
+    else { chip.classList.remove('in'); chip.classList.add('fx'); if (chip.parentNode !== document.body) document.body.appendChild(chip); }
   }
   function drawChip() {
     if (!S) return;
     css();
-    if (!chip) { chip = document.createElement('button'); chip.id = 'ds-eng'; chip.type = 'button'; chip.setAttribute('aria-label', NAME + ' 사용 목표'); chip.addEventListener('click', open); document.body.appendChild(chip); }
+    if (!chip) { chip = document.createElement('button'); chip.id = 'ds-eng'; chip.type = 'button'; chip.setAttribute('aria-label', NAME + ' 사용 목표'); chip.addEventListener('click', open); }
+    place();
+    if (!placeT) placeT = setInterval(place, 1500);
     chip.innerHTML = '<i></i>' + esc(chipText());
-    chip.className = S.goal && S.week_n >= S.goal ? 'ok' : (S.goal && S.last_day && days(S.last_day) >= 7 ? 'warn' : '');
+    chip.className = (S.goal && S.week_n >= S.goal ? 'ok' : (S.goal && S.last_day && days(S.last_day) >= 7 ? 'warn' : '')) + (chip.classList.contains('fx') ? ' fx' : ' in');
   }
 
   function open() {
