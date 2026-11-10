@@ -2,7 +2,7 @@
    DATASMITH BRAND v1 — 서비스별 포인트 색 + 공통 글자 크기 (v2.74.0)
    · 배경·카드·버튼 모양은 Workout/Business 규격 그대로, 포인트(강조) 색만 서비스별로 다릅니다.
    · 다크: 서비스 지정 색 / 라이트: 같은 색 계열의 진한 변형(흰 글씨 대비 4.5:1 이상)
-     Asset #8FBFE3 · Pet #7FD1B9 · CV #C3B4F2 · Workout #F0A58F · Business #E8B04B · C/C #D79AAE
+     Asset #8FBFE3 · Pet #7FD1B9 · CV #C0CE7A · Workout #F0A58F · Business #E8B04B · C/C #D79AAE
    · 겉모습 전용. 기능·데이터·권한·주소는 건드리지 않습니다. 되돌리기: global-nav.js 의 BRAND 주입 한 블록 삭제.
    · html[data-ds-brand] 는 global-nav.js 가 지정합니다.
    ============================================================================ */
@@ -10,10 +10,10 @@
 /* ── 1. Asset · Pet · CV : 기존 통일 레이어(--u-acc)의 색만 교체 ── */
 html[data-ds-brand="asset"]:root{--u-acc:#2F6F9F;--u-acc2:#3C80B3;--u-on:#FFFFFF;--u-soft:rgba(47,111,159,.11);--u-soft2:rgba(47,111,159,.05)}
 html[data-ds-service="pet"]  {--u-acc:#1F7A64;--u-acc2:#298E75;--u-on:#FFFFFF;--u-soft:rgba(31,122,100,.11);--u-soft2:rgba(31,122,100,.05)}
-html[data-ds-service="cv"]   {--u-acc:#6D5BB5;--u-acc2:#7E6CC6;--u-on:#FFFFFF;--u-soft:rgba(109,91,181,.12);--u-soft2:rgba(109,91,181,.06)}
+html[data-ds-service="cv"]   {--u-acc:#5F6E1E;--u-acc2:#6F7F2A;--u-on:#FFFFFF;--u-soft:rgba(95,110,30,.12);--u-soft2:rgba(95,110,30,.06)}
 html[data-ds-brand="asset"][data-ds-theme="dark"]{--u-acc:#8FBFE3;--u-acc2:#A8CEEA;--u-on:#0C1E2C;--u-soft:rgba(143,191,227,.16);--u-soft2:rgba(143,191,227,.08)}
 html[data-ds-service="pet"][data-ds-theme="dark"]  {--u-acc:#7FD1B9;--u-acc2:#9BDECB;--u-on:#04211B;--u-soft:rgba(127,209,185,.16);--u-soft2:rgba(127,209,185,.08)}
-html[data-ds-service="cv"][data-ds-theme="dark"]   {--u-acc:#C3B4F2;--u-acc2:#D3C8F6;--u-on:#1A1030;--u-soft:rgba(195,180,242,.16);--u-soft2:rgba(195,180,242,.08)}
+html[data-ds-service="cv"][data-ds-theme="dark"]   {--u-acc:#C0CE7A;--u-acc2:#CFDB93;--u-on:#1C2208;--u-soft:rgba(192,206,122,.16);--u-soft2:rgba(192,206,122,.08)}
 
 /* 기본 글자 크기 통일 (Asset 16 · Pet 15 → 14.5) */
 html[data-ds-service] body,html[data-ds-brand] body{font-size:14.5px;line-height:1.7;word-break:keep-all}

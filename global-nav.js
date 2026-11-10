@@ -32,7 +32,7 @@ window.DS_SERVICES = [
     purpose: '매일의 돌봄 기록을 쌓아 일정과 변화를 놓치지 않게 도와요. 진단이 아닌 참고 정보예요. 건강 문제는 수의사와 상담해 주세요.',
     features: ['반려동물 등록, 예방접종·체중·건강 기록', '산책(거리·경로)·배변·음수량 등 활동 기록', '급여 성분 알러지 의심도 분석, 사료 칼로리 기록', '함께 쓰기(공동 보호자), 산책 파티와 사진 게시판', '통계·리포트'],
     access: ['Free · 7일 체험', 'Plus', 'Premium', 'Elite', 'Master'], accessNote: 'Free는 7일 체험(서비스 1개·계정당 1회), Plus · Premium · Elite는 등급에 따라 정해진 개수만큼 서비스를 고르고, Master는 멤버십 대상 서비스를 모두 쓸 수 있어요.' },
-  { key: 'cv',    svc: 'resume',   logo: 'cv',    name: 'CV',    desc: '이력서 · 포트폴리오',  url: '/datasmith-cv/#/admin', prefix: '/datasmith-cv',    light: '#6D5BB5', dark: '#C3B4F2',
+  { key: 'cv',    svc: 'resume',   logo: 'cv',    name: 'CV',    desc: '이력서 · 포트폴리오',  url: '/datasmith-cv/#/admin', prefix: '/datasmith-cv',    light: '#5F6E1E', dark: '#C0CE7A',
     overview: '경력, 프로젝트, 기술을 섹션별로 기록하고 이력서·포트폴리오 문서로 만들어 내보내는 서비스예요.',
     purpose: '쌓아 둔 경력 기록을 한곳에서 관리하고, 필요할 때 목적에 맞는 문서로 바로 만들 수 있게 도와요.',
     features: ['경력·경험·성과 문서 등록·수정', 'PDF 저장·인쇄, 영문 자동 번역(참고용)', '문서별 고유 ID 공유, 초대·보기 코드 발급·만료·회수', '보기 요청과 안내 메일'],

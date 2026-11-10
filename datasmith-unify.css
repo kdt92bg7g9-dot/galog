@@ -20,9 +20,9 @@ html[data-ds-service="pet"][data-ds-theme="dark"],html[data-ds-service="cv"][dat
 /* ── 서비스 대표색 (global-nav 의 서비스 색과 동일) ── */
 html[data-ds-service="asset"]{--u-acc:#2B4C7E;--u-acc2:#3B6199;--u-on:#FFFFFF;--u-soft:rgba(43,76,126,.10);--u-soft2:rgba(43,76,126,.05)}
 html[data-ds-service="pet"]  {--u-acc:#0F4A3F;--u-acc2:#17604F;--u-on:#FFFFFF;--u-soft:rgba(15,74,63,.10);--u-soft2:rgba(15,74,63,.05)}
-html[data-ds-service="cv"]   {--u-acc:#6D5BB5;--u-acc2:#7E6CC6;--u-on:#FFFFFF;--u-soft:rgba(109,91,181,.12);--u-soft2:rgba(109,91,181,.06)}
+html[data-ds-service="cv"]   {--u-acc:#5F6E1E;--u-acc2:#6F7F2A;--u-on:#FFFFFF;--u-soft:rgba(95,110,30,.12);--u-soft2:rgba(95,110,30,.06)}
 html[data-ds-service="pet"][data-ds-theme="dark"]{--u-acc:#7FD1B9;--u-acc2:#9BDECB;--u-on:#04211B;--u-soft:rgba(127,209,185,.16);--u-soft2:rgba(127,209,185,.08)}
-html[data-ds-service="cv"][data-ds-theme="dark"] {--u-acc:#C3B4F2;--u-acc2:#D3C8F6;--u-on:#1A1030;--u-soft:rgba(195,180,242,.16);--u-soft2:rgba(195,180,242,.08)}
+html[data-ds-service="cv"][data-ds-theme="dark"] {--u-acc:#C0CE7A;--u-acc2:#CFDB93;--u-on:#1C2208;--u-soft:rgba(192,206,122,.16);--u-soft2:rgba(192,206,122,.08)}
 html[data-ds-service="asset"][data-ds-theme="dark"]{--u-acc:#8FB4E8;--u-acc2:#A9C6F0;--u-on:#0B1A2E;--u-soft:rgba(143,180,232,.16);--u-soft2:rgba(143,180,232,.08)}
 
 /* ── 2. 서비스 변수 연결 (각 서비스가 쓰던 색 이름을 통일 토큰으로) ── */

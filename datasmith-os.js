@@ -16,7 +16,7 @@
     { key: 'cnc', name: 'C/C', ko: 'C/C', desc: '경조사 장부 · 주고받은 경조사비', url: '/datasmith-cnc/' }
   ];
   var OPEN_APPS = {};
-  var TIER_KO = { free: 'Free', plus: 'Plus', premium: 'Premium', elite: 'Elite', master: 'Master', business: 'Business' };
+  var TIER_KO = { free: 'Free', plus: 'Plus', premium: 'Premium', elite: 'Elite', master: 'Master', business: 'Business', super: 'Super' };
   var WIDGETS = [
     { key: 'clock', tag: '시계 · 날짜' },
     { key: 'today', tag: '오늘 할 일' },
