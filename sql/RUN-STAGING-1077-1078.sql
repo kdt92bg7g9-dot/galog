@@ -37,6 +37,7 @@ declare
     jsonb_build_array('ds_engage_goals','service','exact'),
     jsonb_build_array('ds_event_daily','service','exact'),
     jsonb_build_array('ds_traffic_hourly','service','exact'),
+    jsonb_build_array('ds_traffic_hourly','path','path'),
     jsonb_build_array('ds_traffic_exit','service','exact'),
     jsonb_build_array('svc_users','service','exact'),
     jsonb_build_array('svc_users','first_app','exact'),

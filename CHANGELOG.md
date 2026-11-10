@@ -7,6 +7,8 @@
 - 삭제: 옛 주소 이동(/resume·/livfolio·/moapet·/datasmith-cnc), 옛 이름 백업 파일 읽기(통합 `livera-integrated`·Envelope `datasmith-cnc`).
 - 파일 이름 변경: `brand/cnc-on-*.svg`→`envelope-on-*.svg`, `intro-media/svc/cnc.*`→`envelope.*`(영상 내용은 그대로).
 - 모의 DB 시험: 옛 이름 값을 넣어 둔 표 전부 행 수 변동 0·옛 값 0, 재실행 안전, 되돌리기 후 데이터·함수 정의 완전 일치, 옛 화면(열려 있는 탭)이 옛 이름으로 저장해도 새 이름으로 자동 변환, 검증 SQL FAIL 0·WARN 0, 관리자 함수 점검 문제 0, 화면이 부르는 함수·표 이름 전부 존재 확인.
+- 운영 조사(INVENTORY) 결과 반영: 접속 통계(`ds_traffic_hourly.path`)의 옛 주소도 변환 대상에 추가. 이력서 본문(`datasmith_cv.items`)에 들어 있는 「resume」 글자는 이용자가 쓴 내용이라 변환하지 않음.
+- 신규 `sql/1079-remove-old-name-audit-rows.sql`: 대표님 계정이 만든 관리자 활동 기록 중 옛 이름이 든 4건 삭제(삭제 전 복사본 보관, 잠금 복구 확인, 조건이 다르면 중단).
 - 운영 반영은 스테이징 확인과 대표님 승인 후(main 합치기 + 운영 DB 에 같은 SQL).
 
 ## v3.5.2 — Pet 산책 코스 없음 안내 문구 보완 (2026-11-11)
