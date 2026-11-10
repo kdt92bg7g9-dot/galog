@@ -510,6 +510,47 @@
     h += '<div class="card"><h2>운동 기록</h2>' + (ss.length ? '<div class="list">' + ss.map(sessRow).join('') + '</div>' : '<p class="sub">이 달에는 기록이 없어요.</p>') + '</div>';
     return h + foot();
   }
+  /* 운동 기록 수정: 세트별 횟수(또는 초)·무게, 세트 빼기, 제목·메모 */
+  function editSess(id) {
+    var s = S.sessions.filter(function (x) { return x.id === id; })[0]; if (!s) return;
+    var st = setsOf(id).slice().sort(function (a, b) { return String(a.done_at).localeCompare(String(b.done_at)); });
+    var h = '<h2>' + dlabel(s.started_at) + ' 기록 수정</h2><p class="sub">고친 내용은 「저장」을 누르면 반영돼요. 「빼기」를 켠 세트는 저장할 때 지워져요.</p>';
+    if (st.length) h += '<div style="max-height:46vh;overflow:auto;margin:8px 0">' + st.map(function (x) {
+      var sec = unitOf(x.exercise_key) === 'sec';
+      return '<div class="li" style="display:block"><b>' + esc(x.exercise_name) + '</b> <span class="sub">' + x.set_no + '세트</span><div class="row" style="margin-top:6px;gap:8px;align-items:center">'
+        + '<label class="sub">' + (sec ? '초' : '횟수') + '</label><input class="in" style="width:72px" inputmode="numeric" data-f="r-' + x.id + '" value="' + x.reps + '" aria-label="' + esc(x.exercise_name) + ' ' + x.set_no + '세트 ' + (sec ? '초' : '횟수') + '">'
+        + '<label class="sub">kg</label><input class="in" style="width:80px" inputmode="decimal" data-f="w-' + x.id + '" value="' + x.weight_kg + '" aria-label="' + esc(x.exercise_name) + ' ' + x.set_no + '세트 무게">'
+        + '<select class="sel" data-f="d-' + x.id + '" aria-label="' + esc(x.exercise_name) + ' ' + x.set_no + '세트 빼기"><option value="">그대로</option><option value="1">빼기</option></select></div></div>';
+    }).join('') + '</div>';
+    h += '<div class="fld"><label>제목 (선택)</label><input class="in" data-f="title" maxlength="40" value="' + esc(s.title || '') + '"></div>'
+      + '<div class="fld"><label>메모 (선택)</label><textarea class="in" data-f="note" rows="2" maxlength="500">' + esc(s.note || '') + '</textarea></div>'
+      + '<div class="row"><button class="btn" data-m="cancel">취소</button><button class="btn pri" data-m="ok">저장</button></div>';
+    sheet(h, function (z) {
+      for (var i = 0; i < st.length; i++) {
+        var r = z['r-' + st[i].id], w = String(z['w-' + st[i].id]).replace(',', '.');
+        if (r === '' || isNaN(+r) || +r < 0 || +r > 1000) { toast('횟수(초)는 0~1000 사이로 적어 주세요', true); return false; }
+        if (w === '' || isNaN(+w) || +w < 0 || +w > 1000) { toast('무게는 0~1000 사이로 적어 주세요', true); return false; }
+      }
+      return true;
+    }).then(function (z) {
+      if (!z || z._m !== 'ok') return;
+      var jobs = [], rm = [];
+      st.forEach(function (x) {
+        if (z['d-' + x.id] === '1') { rm.push(x.id); jobs.push(S.sb.from('wk_sets').delete().eq('id', x.id)); return; }
+        var nr = Math.round(+z['r-' + x.id]), nw = Math.round(+String(z['w-' + x.id]).replace(',', '.') * 10) / 10;
+        if (nr !== x.reps || nw !== +x.weight_kg) jobs.push(S.sb.from('wk_sets').update({ reps: nr, weight_kg: nw }).eq('id', x.id).then(function (r) { if (!r.error) { x.reps = nr; x.weight_kg = nw; } return r; }));
+      });
+      var nt = (z.title || '').trim().slice(0, 40), nn = (z.note || '').trim().slice(0, 500);
+      if (nt !== (s.title || '') || nn !== (s.note || '')) jobs.push(S.sb.from('wk_sessions').update({ title: nt || null, note: nn || null }).eq('id', id).then(function (r) { if (!r.error) { s.title = nt || null; s.note = nn || null; } return r; }));
+      if (!jobs.length) return toast('바뀐 내용이 없어요');
+      Promise.all(jobs).then(function (rs) {
+        var er = rs.filter(function (r) { return r && r.error; })[0];
+        if (rm.length) S.sets = S.sets.filter(function (x) { return rm.indexOf(x.id) < 0; });
+        if (er) toast('일부를 저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요', true); else toast('저장했어요');
+        render();
+      }).catch(function () { toast('저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요', true); });
+    });
+  }
   function showSess(id) {
     var s = S.sessions.filter(function (x) { return x.id === id; })[0]; if (!s) return;
     var st = setsOf(id), by = {}, order = []; st.forEach(function (x) { if (!by[x.exercise_key]) { by[x.exercise_key] = []; order.push(x.exercise_key); } by[x.exercise_key].push(x); });
@@ -519,8 +560,9 @@
     if (X('WK_FLOW')) h += WK_FLOW.sessLine(s);
     if (s.note) h += '<p style="margin-top:10px">' + esc(s.note) + '</p>';
     if (S.com.cm && S.com.cm.enabled && s.ended_at) h += '<p class="sub" style="margin-top:8px">커뮤니티: <b>' + (s.is_public ? '공개 중' : '비공개') + '</b></p><button class="btn sm" data-m="pub">' + (s.is_public ? '비공개로 바꾸기' : '커뮤니티에 공개하기') + '</button>';
-    h += '<div class="row"><button class="btn dng" data-m="del">이 기록 삭제</button><button class="btn pri" data-m="cancel">닫기</button></div>';
+    h += '<div class="row"><button class="btn dng" data-m="del">이 기록 삭제</button><button class="btn" data-m="edit">수정</button><button class="btn pri" data-m="cancel">닫기</button></div>';
     sheet(h).then(function (v) {
+      if (v && v._m === 'edit') return editSess(id);
       if (v && v._m === 'pub') return S.sb.rpc('wk_set_public', { p_session: id, p_public: !s.is_public }).then(function (r) { if (r.error) return toast(comErr(r.error), true); s.is_public = !s.is_public; toast(s.is_public ? '커뮤니티에 공개했어요' : '비공개로 바꿨어요'); render(); });
       if (!v || v._m !== 'del') return;
       confirmDel('이 운동 기록').then(function (ok) {
