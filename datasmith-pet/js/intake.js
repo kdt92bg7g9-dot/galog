@@ -202,8 +202,61 @@ window.MOAPET_INTAKE = (function () {
   function targetInfo() {
     const s = active();
     const w7 = windowAvg(walkMinByDay(s.walks || []), 0, 7);
-    const t = waterTarget(s.pet.species, s.weights, s.logs, foods(), w7 ? w7.avg : null);
+    let ws = s.weights || [];
+    if (!latestWeight(ws) && s.pet && Number(s.pet.weight) > 0) ws = ws.concat([{ kg: Number(s.pet.weight), date: dkey() }]);   /* 체중 기록이 없으면 프로필 체중을 써요 */
+    const t = waterTarget(s.pet.species, ws, s.logs, foods(), w7 ? w7.avg : null);
+    const c = waterCfg();
+    if (c.goalMl > 0) { t.auto = t.goal; t.goal = Math.round(c.goalMl); t.manual = true; }
     return t;
+  }
+  /* 물 설정(아이별): 그릇에 새로 갈아 주는 양 · 하루 목표(직접) · 마시는 횟수 가정 · 1회 마신 양(직접). 비우면 자동 계산 */
+  function waterCfg() {
+    const c = (S.pet && S.pet.water) || {};
+    return { bowlMl: Number(c.bowlMl) > 0 ? Number(c.bowlMl) : 0, goalMl: Number(c.goalMl) > 0 ? Number(c.goalMl) : 0, times: Number(c.times) >= 1 ? Math.min(20, Math.round(Number(c.times))) : 6, drinkMl: Number(c.drinkMl) > 0 ? Number(c.drinkMl) : 0 };
+  }
+  /* 한 번 마셨다고 눌렀을 때 더해지는 양(추정): 직접 입력 > 하루 목표 ÷ 마시는 횟수(5ml 단위, 10~300ml, 그릇 양 이하) */
+  function drinkEst() {
+    const c = waterCfg(); let ml = c.drinkMl, src = 'manual';
+    if (!(ml > 0)) {
+      const g = targetInfo().goal; if (!(g > 0)) return null;
+      ml = Math.round(g / c.times / 5) * 5; src = 'auto';
+    }
+    ml = Math.max(10, Math.min(300, ml)); if (c.bowlMl > 0) ml = Math.min(ml, c.bowlMl);
+    return { ml: Math.round(ml), src, times: c.times };
+  }
+  function quickWater(kind) {
+    const c = waterCfg(); let ml;
+    if (kind === 'bowl') { if (!(c.bowlMl > 0)) { toast('먼저 그릇에 채우는 양을 설정해 주세요'); return; } ml = c.bowlMl; }
+    else { const d = drinkEst(); if (!d) { toast('체중을 먼저 등록하면 자동으로 계산돼요. 또는 1회 마신 양을 직접 입력해 주세요'); return; } ml = d.ml; }
+    waters().push({ id: uid(), ts: new Date().toISOString(), ml, method: '물그릇', est: true, memo: kind === 'bowl' ? '그릇 다 마심(채운 양 기준)' : '마셨어요(자동 추정)' });
+    save(); render(); toast('물 ' + ml + 'ml 기록했어요 (추정값)');
+  }
+  function saveWaterCfg() {
+    const n = (id) => { const v = Number((document.getElementById(id) || {}).value); return v > 0 ? v : 0; };
+    S.pet.water = { bowlMl: n('iwc-bowl'), goalMl: n('iwc-goal'), times: n('iwc-times') || 6, drinkMl: n('iwc-drink') };
+    save(); render(); toast('물 설정을 저장했어요');
+  }
+  function cfgCard(t) {
+    const c = waterCfg(), d = drinkEst(), mr = mer(S.pet, S.weights);
+    const inp = (id, v, ph) => '<input class="input" id="' + id + '" type="number" min="0" step="1" inputmode="numeric" value="' + (v || '') + '" placeholder="' + ph + '" style="font-family:var(--mono)">';
+    const basis = t.basis ? ('체중 ' + t.basis.weightKg + 'kg × ' + t.basis.perKg + 'ml/kg' + (t.basis.foodWaterMl != null ? ' − 음식 수분 ' + t.basis.foodWaterMl + 'ml' : '') + (t.basis.adj && t.basis.adj.indexOf('활동량 보정 +10%') >= 0 ? ' + 활동량 10%' : '')) : '';
+    return '<div class="sec-head"><h2>물 마셨어요 · 자동 계산</h2><span class="rule"></span></div>' +
+      '<div class="card" style="padding:14px 18px">' +
+      '<div class="tiny" style="color:var(--ink-2);line-height:1.7">마신 양을 일일이 잴 수 없으니, 마셨을 때 한 번만 눌러 주세요. 하루 목표를 마신 횟수로 나눈 양이 더해져요(추정값).</div>' +
+      '<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn btn-primary" data-iact="w-quick"' + (d ? '' : ' disabled') + '>물 마셨어요 ' + (d ? '+' + d.ml + 'ml' : '') + '</button>' +
+      (c.bowlMl > 0 ? '<button class="btn btn-line" data-iact="w-quick" data-v="bowl">그릇 다 마셨어요 +' + c.bowlMl + 'ml</button>' : '') + '</div>' +
+      (d ? '<div class="tiny" style="margin-top:8px;color:var(--ink-3);line-height:1.7">1회 ' + d.ml + 'ml = ' + (d.src === 'manual' ? '직접 입력한 값' : '하루 목표 ' + t.goal + 'ml ÷ 하루 ' + d.times + '번 마신다고 가정') + '</div>' : '<div class="tiny" style="margin-top:8px;color:var(--ink-3)">체중(프로필 또는 체중 기록)을 등록하면 자동 계산돼요.</div>') +
+      '<div class="grid2" style="margin-top:12px"><div class="field"><label>그릇에 새로 갈아 주는 양 (ml)</label>' + inp('iwc-bowl', c.bowlMl, '예: 300') + '</div>' +
+      '<div class="field"><label>하루 목표 직접 입력 (ml)</label>' + inp('iwc-goal', c.goalMl, t.auto != null ? '자동 ' + t.auto : (t.goal != null ? '자동 ' + t.goal : '비우면 자동')) + '</div></div>' +
+      '<div class="grid2" style="margin-top:10px"><div class="field"><label>하루 마시는 횟수 (가정)</label>' + inp('iwc-times', c.times, '6') + '</div>' +
+      '<div class="field"><label>1회 마신 양 직접 입력 (ml)</label>' + inp('iwc-drink', c.drinkMl, d ? '자동 ' + d.ml : '비우면 자동') + '</div></div>' +
+      '<div class="row" style="margin-top:12px"><button class="btn btn-line" data-iact="w-cfg-save">설정 저장</button></div>' +
+      '<div class="tiny" style="margin-top:12px;color:var(--ink-3);line-height:1.75"><b style="color:var(--ink-2)">어떤 공식인가요</b><br>' +
+      '· 하루 목표 = 체중 × 55ml(강아지) · 50ml(고양이). 수의영양학에서 일반 참고 범위로 널리 인용되는 값(강아지 약 50~60ml/kg, 고양이 약 40~60ml/kg)의 중간값이에요.<br>' +
+      '· 습식·수분 함량을 등록한 사료를 먹인 날은 음식으로 먹은 수분만큼 빼고, 최근 7일 산책이 하루 평균 60분 이상이면 10% 더해요.<br>' +
+      (mr && mr.mer ? '· 대조값: 미국 NRC(2006) 「개·고양이 영양 요구량」은 물 필요량을 대사 에너지 1kcal당 약 1ml로 봐요. 이 아이의 권장 ' + mr.mer + 'kcal 기준 약 ' + mr.mer + 'ml(음식 속 수분 포함)예요.<br>' : '') +
+      (basis ? '· 지금 계산: ' + esc(basis) + (t.manual ? ' → 직접 입력한 ' + t.goal + 'ml 사용 중' : ' = ' + t.goal + 'ml') + '<br>' : '') +
+      '· 더운 날, 습식 위주 식사, 운동량, 나이·건강 상태에 따라 실제 필요량은 달라요. 참고용이며 진단이 아니에요. 갑자기 많이 마시거나 거의 안 마시면 수의사와 상담해 주세요.</div></div>';
   }
   function todayWater() {
     const k = dkey();
@@ -243,6 +296,7 @@ window.MOAPET_INTAKE = (function () {
       '<div class="tiny" style="color:var(--ink-3);line-height:1.6">' + esc(wLine) + (w7 ? ' · 최근 7일 평균 ' + w7.avg + 'ml' : '') + '</div>' +
       (an.length ? '<div class="tiny" style="margin-top:6px;color:var(--ink-2)">' + esc(an[0]) + '</div>' : '') +
       '</div>' +
+      (drinkEst() ? '<div style="margin-top:8px"><button class="btn btn-line btn-sm" data-iact="w-quick">물 마셨어요 +' + drinkEst().ml + 'ml (추정)</button></div>' : '') +
       '<div class="sec-head"><h2>오늘의 급여 · 칼로리</h2><span class="rule"></span><span class="side"><button class="linkbtn" data-act="route" data-v="food">상세 보기</button></span></div>' +
       '<div class="card" style="padding:14px 18px;cursor:pointer" data-act="route" data-v="food">' +
       stat('오늘 섭취 칼로리', (tk.recs.length ? Math.round(tk.kcal) + '<small>kcal</small>' : '—')) +
@@ -274,12 +328,13 @@ window.MOAPET_INTAKE = (function () {
       stat('최근 7일 평균', w7 ? w7.avg + '<small>ml · 기록 ' + w7.days + '일</small>' : '—') +
       stat('최근 30일 평균', w30 ? w30.avg + '<small>ml · 기록 ' + w30.days + '일</small>' : '—') +
       '</div>' +
+      cfgCard(t) +
       '<div class="sec-head"><h2>최근 7일</h2><span class="rule"></span></div><div class="card">' + bars(wd, 7, 'ml', t.goal) + '</div>' +
       '<div class="sec-head"><h2>최근 30일</h2><span class="rule"></span></div><div class="card">' + bars(wd, 30, 'ml', t.goal) + '</div>' +
       '<div class="sec-head"><h2>기록 목록</h2><span class="rule"></span></div>' +
       '<div class="card mi-list">' + (Object.keys(groups).length ?
         Object.keys(groups).map((k) => '<div style="padding:8px 16px 2px;border-bottom:1px solid var(--line)"><div class="tiny" style="font-weight:700;color:var(--ink-2)">' + esc(k) + ' · 합계 ' + groups[k].reduce((s2, r) => s2 + (Number(r.ml) || 0), 0) + 'ml</div>' +
-          groups[k].map((w) => '<div class="act-row"><div class="act-ic">물</div><div style="flex:1"><div style="font-size:13px;font-weight:600">' + (w.ml || 0) + 'ml · ' + esc(w.method || '물그릇') + '</div><div class="tiny" style="color:var(--ink-3)">' + esc(hhmm(new Date(w.ts))) + (w.memo ? ' · ' + esc(w.memo) : '') + '</div></div><button class="linkbtn" data-iact="w-edit" data-v="' + w.id + '">수정</button><button class="linkbtn" data-iact="w-del" data-v="' + w.id + '">삭제</button></div>').join('') + '</div>').join('')
+          groups[k].map((w) => '<div class="act-row"><div class="act-ic">물</div><div style="flex:1"><div style="font-size:13px;font-weight:600">' + (w.ml || 0) + 'ml · ' + esc(w.method || '물그릇') + (w.est ? ' · 추정' : '') + '</div><div class="tiny" style="color:var(--ink-3)">' + esc(hhmm(new Date(w.ts))) + (w.memo ? ' · ' + esc(w.memo) : '') + '</div></div><button class="linkbtn" data-iact="w-edit" data-v="' + w.id + '">수정</button><button class="linkbtn" data-iact="w-del" data-v="' + w.id + '">삭제</button></div>').join('') + '</div>').join('')
         : '<div class="empty" style="padding:22px"><p>아직 음수량 기록이 없어요.</p></div>') + '</div>' +
       '<div class="sec-head"><h2>분석 · 참고 안내</h2><span class="rule"></span></div>' +
       '<div class="card" style="padding:14px 18px">' + (an.length ? an.map((x) => '<div class="tiny" style="line-height:1.8;color:var(--ink-2)">· ' + esc(x) + '</div>').join('') : '<div class="tiny" style="color:var(--ink-3)">기록이 더 쌓이면 음수량 흐름과 산책과의 관계를 알려 드려요.</div>') +
@@ -445,6 +500,8 @@ window.MOAPET_INTAKE = (function () {
     else if (a === 'w-edit') wModal(v);
     else if (a === 'w-del') { const s = active(); const i = waters().findIndex((x) => x.id === v); if (i >= 0 && window.confirm('이 음수량 기록을 삭제할까요?\n삭제하면 되돌릴 수 없어요.')) { waters().splice(i, 1); save(); render(); toast('기록을 삭제했어요'); } }
     else if (a === 'w-save') saveWater(v || null);
+    else if (a === 'w-quick') quickWater(v || '');
+    else if (a === 'w-cfg-save') saveWaterCfg();
     else if (a === 'f-add') foodModal();
     else if (a === 'f-edit') foodModal(v);
     else if (a === 'f-del') { const i = foods().findIndex((x) => x.id === v); if (i >= 0 && window.confirm('이 사료를 삭제할까요? 급여 기록의 지난 계산값은 그대로 남아요')) { foods().splice(i, 1); save(); render(); toast('사료를 삭제했어요. 급여 기록의 지난 계산값은 그대로 남아요'); } }
