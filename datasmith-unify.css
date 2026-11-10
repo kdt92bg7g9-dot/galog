@@ -339,3 +339,11 @@ html[data-ds-service="pet"][data-ds-theme="dark"] .alert.a .ai{color:#E8C27A}
 html[data-ds-service="pet"][data-ds-theme="dark"] .alert.g{background:rgba(127,209,185,.10);border-color:rgba(127,209,185,.32);color:var(--u-ink)}
 html[data-ds-service="pet"][data-ds-theme="dark"] .alert.g .ai{color:#9FDCC8}
 
+/* Pet 어두운 모드 손보기 (v3.03.1) — 밝은 배경이 남아 글자가 안 보이던 곳
+   · 오른쪽 요약 카드(.hero-side: 최근 내원·오늘 급여·산책·체중·다음 접종) · 성분 분석 카드 아래 단추 줄 · 알림 토스트 · 건강 칸(.h-cell)·일반 알림(.alert.n) */
+html[data-ds-service="pet"][data-ds-theme="dark"] .hero-side{background:var(--u-surf);border-left:1px solid var(--u-hair)}
+html[data-ds-service="pet"][data-ds-theme="dark"] .hero-side .statline .v,html[data-ds-service="pet"][data-ds-theme="dark"] .hero-side .statline .v small{color:var(--u-ink)}
+html[data-ds-service="pet"][data-ds-theme="dark"] .hero-side .statline .k{color:var(--u-mid)}
+html[data-ds-service="pet"][data-ds-theme="dark"] [style*="background:#FAFBF7"]{background:var(--u-surf)!important;border-top-color:var(--u-hair)!important}
+html[data-ds-service="pet"][data-ds-theme="dark"] .toast{background:#1F1F23;color:var(--u-ink);border:1px solid var(--u-hair2)}
+html[data-ds-service="pet"][data-ds-theme="dark"] .h-cell,html[data-ds-service="pet"][data-ds-theme="dark"] .alert.n{background:var(--u-surf)!important;border-color:var(--u-hair)!important;color:var(--u-ink)}
