@@ -16,6 +16,8 @@ header{position:fixed;top:0;left:0;right:0;height:var(--hd);display:flex;align-i
 header .logo{font-weight:800;letter-spacing:.22em;font-size:13px}header .logo i{font-style:normal;color:var(--gold)}
 header .con{font-size:10px;letter-spacing:.3em;color:var(--mid);border-left:1px solid var(--hair);padding-left:14px;white-space:nowrap}
 header .sp{flex:1}
+header a.logo{border:0;padding:0}header #navtog{display:flex;align-items:center;justify-content:center;width:38px;height:36px;padding:0;color:var(--white)}
+body.nc #nav{display:none}body.nc main{left:0}
 header a,header button{font:inherit;font-size:12px;color:var(--mid);text-decoration:none;background:none;border:1px solid var(--hair);padding:7px 12px;cursor:pointer}
 header a:hover,header button:hover{color:var(--white);border-color:var(--hair2)}
 .who{font-size:11px;letter-spacing:.12em;padding:3px 9px;border:1px solid var(--gold);color:var(--gold);white-space:nowrap}
@@ -45,12 +47,13 @@ body.chk header,body.chk #nav,body.chk #main{visibility:hidden}
   nav h3{display:none}nav button{width:auto;flex:0 0 auto;white-space:nowrap;border-left:0;border:1px solid var(--hair);padding:8px 12px;border-radius:999px}
   nav button[aria-current=page]{border-color:var(--gold)}
   main{top:calc(var(--hd) + var(--nav));left:0}
+  body.nc main{top:var(--hd)}
   #home{padding:22px 16px 50px}
 }
 </style>
 </head>
 <body class="chk">
-<header><span class="logo"><img src="/brand/datasmith-on-dark.svg?v=31e8f82b17" alt="DATASMITH" style="height:18px;width:auto;display:block"></span><span class="con">ADMIN CONSOLE</span><span class="sp"></span><span class="who" id="who"></span><a href="/account.html">내 계정</a></header>
+<header><button type="button" id="navtog" aria-label="메뉴 접기·펼치기" aria-expanded="true" title="메뉴 접기·펼치기"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><a class="logo" href="/" aria-label="서비스 화면으로 돌아가기" title="서비스 화면으로"><img src="/brand/datasmith-on-dark.svg?v=31e8f82b17" alt="DATASMITH" style="height:18px;width:auto;display:block"></a><span class="con">ADMIN CONSOLE</span><span class="sp"></span><span class="who" id="who"></span><a href="/account.html">내 계정</a></header>
 <nav id="nav" aria-label="관리 메뉴"></nav>
 <main id="main"><div id="home"></div></main>
 <div id="blocked"><h1>접근 권한이 없어요</h1><p style="color:var(--mid);margin-top:8px;font-size:13px">이 화면은 최고관리자만 열 수 있어요.<br>아래 버튼으로 돌아가 주세요.</p><div style="margin-top:18px"><a class="pri" href="/account.html">내 계정으로 돌아가기</a><a href="/">홈으로</a></div></div>
@@ -134,6 +137,12 @@ async function boot(){
   build();HOME=$('home').innerHTML;route();
 }
 boot();
+</script>
+<script>
+(function(){var K='ds.admin.nav',b=document.getElementById('navtog');if(!b)return;
+function set(c){document.body.classList.toggle('nc',c);b.setAttribute('aria-expanded',c?'false':'true');try{localStorage.setItem(K,c?'1':'0')}catch(e){}}
+try{if(localStorage.getItem(K)==='1')set(true)}catch(e){}
+b.addEventListener('click',function(){set(!document.body.classList.contains('nc'))});})();
 </script>
 </body>
 </html>

@@ -27,6 +27,12 @@ select{background:var(--coal)}button{font-weight:600;cursor:pointer}button:hover
 .heat{display:grid;grid-template-columns:34px repeat(24,minmax(14px,1fr));gap:2px;margin-top:12px;min-width:520px;font-size:10.5px;color:var(--mid)}
 .heat div{height:20px;display:flex;align-items:center;justify-content:center;background:rgba(244,243,239,.05)}.heat div:first-child,.heat div:nth-child(-n+25){background:none}.heat div.c{background:var(--white)}
 .lg{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--mid);margin-top:8px}.lg i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
+.pc{border:1px solid var(--hair);background:var(--coal);padding:14px 16px;margin-top:10px}
+.pc h3{font-size:16px;font-weight:700}.pc h3 small{font-size:12px;font-weight:400;color:var(--mid);margin-left:6px}
+.pc dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 14px;margin-top:10px}
+.pc dt{font-size:11px;color:var(--mid)}.pc dd{font-size:13.5px;margin-top:1px;overflow-wrap:anywhere}
+.gd{margin-top:12px;padding-top:10px;border-top:1px solid var(--hair);font-size:12.5px}.gd b{font-size:11px;color:var(--mid);font-weight:600;display:block;margin-bottom:4px}
+.gd div{padding:3px 0}.gd span{display:inline-block;font-size:10.5px;border:1px solid var(--hair2);padding:0 7px;margin-right:6px;color:var(--mid)}
 #blocked{display:none;text-align:center;padding:60px 20px}
 body.embed .tag{display:none}
 </style>
@@ -46,11 +52,10 @@ body.embed .tag{display:none}
         <span class="msg" id="msg" role="status"></span>
       </div>
       <p class="sub" id="cnt" style="margin-top:10px"></p>
-      <div class="tw"><table><thead><tr><th>이름</th><th>종 · 품종</th><th>나이</th><th>성별</th><th class="n">체중</th><th>알러지</th><th>건강 상태</th><th>보호자(일부 가림)</th><th>등록일</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+      <div id="list"></div>
       <div class="row" style="margin-top:12px"><button id="prev" type="button">이전</button><button id="next" type="button">다음</button><span class="sub" id="pg"></span></div>
     </div>
-    <div class="card" id="detail" style="display:none"></div>
-  </div>
+      </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -72,29 +77,23 @@ async function guard(){
   $('app').style.display='block';return true;
 }
 async function load(){
-  $('msg').className='msg';$('msg').textContent='불러오는 중이에요';$('detail').style.display='none';
+  $('msg').className='msg';$('msg').textContent='불러오는 중이에요';
   var r=await sb.rpc('admin_pet_list',{p_q:$('q').value.trim()||null,p_limit:PAGE,p_offset:off});
   if(r.error){$('msg').className='msg bad';$('msg').textContent='불러오지 못했어요 — '+r.error.message+' (SQL 1066 실행 여부를 확인해 주세요)';return}
   $('msg').textContent='';var d=r.data||{};total=d.total||0;var rows=d.rows||[];
-  $('cnt').textContent='전체 '+total.toLocaleString('ko-KR')+'마리';
-  $('rows').innerHTML=rows.length?rows.map(function(p){return '<tr><td><b>'+esc(p.name)+'</b></td><td>'+esc(SP[p.species]||p.species||'-')+' · '+esc(p.breed||'-')+'</td><td>'+age(p.birth)+'</td><td>'+esc(p.sex||'-')+(p.neutered===true?' · 중성화':'')+'</td><td class="n">'+(p.weight!=null?esc(p.weight)+'kg':'-')+'</td><td>'+tags(p.allergies)+'</td><td>'+tags(p.conditions)+'</td><td>'+esc(p.owner_masked)+(p.guardians>1?' 외 '+(p.guardians-1)+'명':'')+'</td><td>'+kst(p.created_at)+'</td><td><button type="button" data-id="'+esc(p.id)+'">자세히</button></td></tr>'}).join(''):'<tr><td colspan="10" class="sub">결과가 없어요</td></tr>';
+  $('cnt').textContent='전체 '+total.toLocaleString('ko-KR')+'마리 (같은 가족이 함께 돌보는 아이는 한 줄로 묶었어요)';
+  $('list').innerHTML=rows.length?rows.map(function(p){
+    var g=p.guardians||[];
+    return '<div class="pc"><h3>'+esc(p.name)+'<small>'+esc(SP[p.species]||p.species||'-')+' · 보호자 '+g.length+'명</small></h3><dl>'
+     +[['품종',p.breed||'-'],['나이',age(p.birth)+(p.birth?' ('+p.birth+')':'')],['성별',(p.sex||'-')+(p.neutered===true?' · 중성화':'')],['체중 / 목표',(p.weight!=null?p.weight+'kg':'-')+' / '+(p.target_weight!=null?p.target_weight+'kg':'-')],['알러지',tags(p.allergies)],['건강 상태',tags(p.conditions)]]
+      .map(function(x){return '<div><dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd></div>'}).join('')+'</dl>'
+     +'<div class="gd"><b>보호자 (일부 가림)</b>'+g.map(function(u){return '<div><span>'+esc(u.role)+'</span>'+esc(u.name)+' · '+esc(u.email)+'</div>'}).join('')+'</div></div>';
+  }).join(''):'<p class="sub" style="margin-top:14px">조회된 반려동물이 없어요.</p>';
   $('pg').textContent=total?((off+1)+'–'+Math.min(off+PAGE,total)+' / '+total):'';
   $('prev').disabled=off<=0;$('next').disabled=off+PAGE>=total;
 }
-async function show(id){
-  $('msg').className='msg';$('msg').textContent='불러오는 중이에요';
-  var r=await sb.rpc('admin_pet_detail',{p_pet:id});
-  if(r.error){$('msg').className='msg bad';$('msg').textContent='불러오지 못했어요 — '+r.error.message;return}
-  $('msg').textContent='';var p=r.data||{},c=p.counts||{};
-  var all=(p.allergies||[]).concat(p.custom_allergies||[]);
-  $('detail').innerHTML='<h2>'+esc(p.name)+' 상세</h2><p class="sub">이 조회는 감사 기록에 남았어요. 기록 내용은 보이지 않고 개수만 보여요.</p><div class="kp">'
-   +[['종 · 품종',(SP[p.species]||p.species||'-')+' · '+(p.breed||'-')],['나이',age(p.birth)+(p.birth?' ('+esc(p.birth)+')':'')],['성별',(p.sex||'-')+(p.neutered===true?' · 중성화':'')],['체중 / 목표',(p.weight!=null?p.weight+'kg':'-')+' / '+(p.target_weight!=null?p.target_weight+'kg':'-')],['알러지',all.length?all.join(', '):'-'],['건강 상태',(p.conditions||[]).length?p.conditions.join(', '):'-'],['보호자 이메일',p.owner_email||'-'],['보호자 표시 이름',p.owner_name||'-'],['보호자 수',p.guardians],['등록 · 수정',kst(p.created_at)+' · '+kst(p.updated_at)],['기록 개수(급여·산책·접종·체중)',(c.feed||0)+' · '+(c.walks||0)+' · '+(c.vaccinations||0)+' · '+(c.weights||0)]]
-   .map(function(x){return '<div class="k"><span>'+esc(x[0])+'</span><b style="font-size:14px;font-weight:600;margin-top:4px">'+esc(x[1])+'</b></div>'}).join('')+'</div>';
-  $('detail').style.display='block';$('detail').scrollIntoView({behavior:'smooth',block:'nearest'});
-}
 $('go').onclick=function(){off=0;load()};$('q').addEventListener('keydown',function(e){if(e.key==='Enter'){off=0;load()}});
 $('prev').onclick=function(){off=Math.max(0,off-PAGE);load()};$('next').onclick=function(){off+=PAGE;load()};
-$('rows').addEventListener('click',function(e){var b=e.target.closest('button[data-id]');if(b)show(b.dataset.id)});
 guard().then(function(ok){if(ok)load()});
 </script>
 </body>
