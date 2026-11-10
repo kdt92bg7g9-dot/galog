@@ -364,7 +364,10 @@ html[data-ds-service="pet"] .chip.sig.on .pct{background:rgba(0,0,0,.18);color:i
 html[data-ds-service="pet"][data-ds-theme="dark"] .chip.on:not(.sig),html[data-ds-service="pet"][data-ds-theme="dark"] .vf-chip.on{background:var(--u-acc);border-color:var(--u-acc);color:var(--u-on)}
 
 /* Pet 형광 표시(.hl) — 어두운 화면에서 밝은 글자가 형광 배경에 묻히던 문제: 형광 위 글자는 항상 진하게 */
-html[data-ds-service="pet"] .hl,html[data-ds-service="pet"] .hl *{color:#101917}
-html[data-ds-service="pet"] .hl.sig,html[data-ds-service="pet"] .hl.sig *{color:#101917}
+html[data-ds-service="pet"]:not([data-ds-theme="dark"]) .hl,html[data-ds-service="pet"]:not([data-ds-theme="dark"]) .hl *{color:#101917}
+html[data-ds-service="pet"]:not([data-ds-theme="dark"]) .hl.sig,html[data-ds-service="pet"]:not([data-ds-theme="dark"]) .hl.sig *{color:#101917}
+/* 어두운 화면: 형광은 글자 아래 은은한 띠로만, 글자는 밝게 */
+html[data-ds-service="pet"][data-ds-theme="dark"] .hl,html[data-ds-service="pet"][data-ds-theme="dark"] .hl *{color:inherit}
+html[data-ds-service="pet"][data-ds-theme="dark"] .hl::after,html[data-ds-service="pet"][data-ds-theme="dark"] .hl.sig::after{background:rgba(233,248,122,.30);mix-blend-mode:normal;opacity:1}
 html[data-ds-service="pet"] .day.on .dt{color:#101917}
 html[data-ds-service="pet"] ::selection{background:#E9F87A;color:#101917}
