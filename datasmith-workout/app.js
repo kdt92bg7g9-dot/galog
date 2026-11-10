@@ -640,7 +640,7 @@
   function readPub() { var c = $('pub-next'); if (c) S.pubNext = c.checked; }
   function comErr(e) {
     var m = String(e && (e.message || e) || '');
-    var map = { COMMUNITY_OFF: '커뮤니티가 꺼져 있어요', NICK_REQUIRED: '닉네임을 적어 주세요', NICK_INVALID: '닉네임은 한글·영문·숫자·_ 2~12자로 정해 주세요', NICK_RESERVED: '쓸 수 없는 닉네임이에요', NICK_TAKEN: '이미 쓰고 있는 닉네임이에요', NOT_EXPERT: '인증된 전문가만 조언을 남길 수 있어요', NOT_FOUND: '공개가 끝났거나 찾을 수 없는 기록이에요', ALREADY_PENDING: '이미 심사 중인 신청이 있어요', ALREADY_EXPERT: '이미 인증된 전문가예요', FIELD_REQUIRED: '분야와 소개를 적어 주세요', PROOF_REQUIRED: '증빙 파일을 올려 주세요', RATE_LIMIT: '잠시 후 다시 시도해 주세요', BODY_REQUIRED: '내용을 적어 주세요', TITLE_NOT_OWNED: '아직 얻지 못한 타이틀이에요' };
+    var map = { COMMUNITY_OFF: '커뮤니티가 꺼져 있어요', NICK_REQUIRED: '닉네임을 적어 주세요', NICK_INVALID: '닉네임은 띄어쓰기 없이 한글·영문·숫자·_ 2~12자로 정해 주세요', NICK_BAD: '욕설이나 부적절한 표현은 닉네임으로 쓸 수 없어요', NICK_RESERVED: 'DATASMITH·관리·운영처럼 공식 계정으로 오해할 수 있는 표현은 쓸 수 없어요', NICK_TAKEN: '이미 쓰고 있는 닉네임이에요', NOT_EXPERT: '인증된 전문가만 조언을 남길 수 있어요', NOT_FOUND: '공개가 끝났거나 찾을 수 없는 기록이에요', ALREADY_PENDING: '이미 심사 중인 신청이 있어요', ALREADY_EXPERT: '이미 인증된 전문가예요', FIELD_REQUIRED: '분야와 소개를 적어 주세요', PROOF_REQUIRED: '증빙 파일을 올려 주세요', RATE_LIMIT: '잠시 후 다시 시도해 주세요', BODY_REQUIRED: '내용을 적어 주세요', TITLE_NOT_OWNED: '아직 얻지 못한 타이틀이에요' };
     var k = Object.keys(map).filter(function (x) { return m.indexOf(x) >= 0; })[0];
     var r = m.match(/RETRY_AFTER:(\d{4}-\d{2}-\d{2})/); if (r) return r[1] + ' 이후에 다시 신청할 수 있어요';
     return k ? map[k] : m;
