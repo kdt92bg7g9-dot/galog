@@ -317,7 +317,12 @@
         });
       });
   }
-  function reloadThread() { return loadThread(S.tid).then(function () { bump(S.tid, { comments: (S.thread.comments || []).length, likes: S.thread.likes, liked: S.thread.liked }); if (S.view === 'thread') render(); }); }
+  function reloadThread() {
+    return loadThread(S.tid).then(function (t) {
+      S.feed.forEach(function (x) { if (x.id === S.tid && t) { x.comments = (t.comments || []).length; x.likes = t.likes; x.liked = t.liked; } });   /* 목록의 숫자도 맞춰 둬요 */
+      if (S.view === 'thread') render();
+    });
+  }
   var ACT = {
     reload: function () { S.sb ? boot() : init(); },
     cat: function (b) { var id = b.getAttribute('data-id') || ''; if (id === S.cat) return; S.cat = id; S.feed = []; S.more = false; S.loaded = false; render(); loadFeed(true).then(function (ok) { if (ok !== false) { S.loaded = true; if (S.view === 'feed') render(); } }).catch(function (e) { if (!handle(e)) { S.loaded = true; render(); toast(errText(e), true); } }); },
