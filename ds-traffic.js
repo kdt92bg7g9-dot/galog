@@ -1,30 +1,76 @@
-/* DATASMITH 트래픽 집계 — 화면이 열릴 때 「서비스 · 화면 주소(주소 뒤 값 제외) · 기기 종류 · 로그인 여부」만 숫자로 세요.
-   · 계정·이메일·IP·쿠키·기기 식별값은 보내지도 저장하지도 않아요. 같은 탭에서 처음 열릴 때만 「방문」으로 한 번 더 세요(탭 안에서만 쓰는 표시).
-   · 관리자 화면, 개발용 주소, 봇, 브라우저의 「추적 안 함」 설정은 세지 않아요. SQL 1061 실행 전에는 조용히 무시돼요.
+/* DATASMITH 트래픽 집계 — 화면이 열릴 때, 그리고 한 화면 안에서 탭·메뉴를 옮길 때 「서비스 · 화면(탭) 이름 · 기기 종류 · 로그인 여부」만 숫자로 세요.
+   · 계정·이메일·IP·쿠키·기기 식별값은 보내지도 저장하지도 않아요. 같은 탭(브라우저 탭)에서 처음 열릴 때만 「방문」으로 한 번 더 세요(브라우저 탭 안에서만 쓰는 표시).
+   · 관리자 화면, 운영 주소가 아닌 곳, 봇, 브라우저의 「추적 안 함」 설정은 세지 않아요. SQL 1061 실행 전에는 조용히 무시돼요.
+   · 탭 이름은 화면에 보이는 메뉴 글자(예: 대시보드·입력·관리)만 써요. 입력한 내용은 읽지 않아요.
    · 최고관리자는 ADMIN CONSOLE ▸ 「트래픽 분석」에서 확인해요. */
 (function () {
   'use strict';
   if (window.DS_TRAFFIC) return; window.DS_TRAFFIC = 1;
   try {
-    var h = location.hostname, p = location.pathname || '/';
-    if (!/(^|\.)datasmith\.co\.kr$/i.test(h)) return; /* 운영 주소만 — 개발·시험 주소는 세지 않아요 */
-    if (/^\/admin-/.test(p)) return;
+    var h = location.hostname;
+    if (!/(^|\.)datasmith\.co\.kr$/i.test(h)) return;               /* 운영 주소만 — 개발·시험 주소는 세지 않아요 */
+    if (/^\/admin-/.test(location.pathname)) return;
     if (navigator.doNotTrack === '1' || window.doNotTrack === '1') return;
     var ua = navigator.userAgent || '';
     if (/bot|crawl|spider|slurp|headless|lighthouse|preview|facebookexternalhit/i.test(ua)) return;
-    var svc = 'platform', S = window.DS_SERVICES || [];
-    if (p === '/' || p === '/index.html') svc = 'home';
-    else if (p.indexOf('/community') === 0) svc = 'community';
-    else for (var i = 0; i < S.length; i++) if (S[i].key !== 'home' && S[i].prefix && p.indexOf(S[i].prefix) === 0) svc = S[i].key === 'asset' ? 'asset' : S[i].key;
-    var authed = false;
-    try { for (var k = 0; k < localStorage.length; k++) { var n = localStorage.key(k) || ''; if (/^sb-.*-auth-token$/.test(n)) { authed = true; break; } } } catch (e) {}
-    var isNew = true;
-    try { isNew = !sessionStorage.getItem('ds-tr'); sessionStorage.setItem('ds-tr', '1'); } catch (e) {}
+    var URL_ = 'https://rnyfvhttbqkuaixotloc.supabase.co/rest/v1/rpc/ds_traffic_hit', KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
+    var PET = { today: '대시보드', health: '건강', report: '보고서', visits: '내원 기록', activity: '활동', share: '함께 쓰기', log: '급여 일지', scan: '성분 분석', bulk: '일괄 입력', water: '음수량', food: '급여·칼로리', community: '커뮤니티', party: '산책 파티', profile: '설정' };
     var mobile = /Mobi|Android|iPhone|iPad|iPod/i.test(ua) || (window.matchMedia && matchMedia('(max-width: 760px)').matches);
-    fetch('https://rnyfvhttbqkuaixotloc.supabase.co/rest/v1/rpc/ds_traffic_hit', {
-      method: 'POST', keepalive: true,
-      headers: { 'Content-Type': 'application/json', apikey: 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-', Authorization: 'Bearer sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-' },
-      body: JSON.stringify({ p_service: svc, p_path: p.slice(0, 80), p_device: mobile ? 'mobile' : 'desktop', p_authed: authed, p_new: isNew })
-    }).catch(function () {});
+    var sent = 0, lastKey = '', started = false;
+
+    function service() {
+      var p = location.pathname || '/', S = window.DS_SERVICES || [];
+      if (p === '/' || p === '/index.html') return 'home';
+      if (p.indexOf('/community') === 0) return 'community';
+      for (var i = 0; i < S.length; i++) if (S[i].key !== 'home' && S[i].prefix && p.indexOf(S[i].prefix) === 0) return S[i].key;
+      return 'platform';
+    }
+    /* 지금 보고 있는 탭·메뉴 이름(화면에 보이는 글자만) */
+    function label(svc) {
+      try {
+        if (svc === 'pet' && typeof S !== 'undefined' && S && S.route) return PET[S.route] || String(S.route);
+      } catch (e) {}
+      try {
+        var el = document.querySelector('#ds-tabs [aria-selected="true"],.ds-tabs [aria-selected="true"],.tabs [aria-selected="true"],[role=tab][aria-selected="true"]');
+        var t = el && String(el.textContent || '').replace(/\s+/g, ' ').trim();
+        if (t) return t.slice(0, 14);
+      } catch (e) {}
+      var hs = String(location.hash || '').replace(/^#\/?/, '').split('?')[0].replace(/[^A-Za-z0-9가-힣_\/-]/g, '').slice(0, 24);
+      return hs;
+    }
+    function authed() {
+      try { for (var k = 0; k < localStorage.length; k++) { var n = localStorage.key(k) || ''; if (/^sb-.*-auth-token$/.test(n)) return true; } } catch (e) {}
+      return false;
+    }
+    function send(svc, lab, isNew) {
+      if (sent >= 300) return; sent++;
+      var path = (location.pathname || '/').replace(/index\.html$/, '').slice(0, 56) + (lab ? ' › ' + lab : '');
+      try {
+        fetch(URL_, {
+          method: 'POST', keepalive: true,
+          headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY },
+          body: JSON.stringify({ p_service: svc, p_path: path.slice(0, 80), p_device: mobile ? 'mobile' : 'desktop', p_authed: authed(), p_new: !!isNew })
+        }).catch(function () {});
+      } catch (e) {}
+    }
+    function check(first) {
+      if (document.hidden && !first) return;
+      var svc = service(), lab = label(svc), key = svc + '|' + location.pathname + '|' + lab;
+      if (key === lastKey) return; lastKey = key;
+      var isNew = true;
+      if (first) { try { isNew = !sessionStorage.getItem('ds-tr'); sessionStorage.setItem('ds-tr', '1'); } catch (e) {} } else isNew = false;
+      send(svc, lab, isNew);
+    }
+    /* 첫 열림은 탭 이름이 나올 때까지 잠깐(최대 2.5초) 기다렸다가 한 번만 세요 */
+    var tries = 0;
+    (function first() {
+      var svc = service();
+      if (label(svc) || ++tries > 8) { started = true; check(true); return; }
+      setTimeout(first, 300);
+    })();
+    setInterval(function () { if (started) check(false); }, 1500);
+    ['click', 'keyup'].forEach(function (ev) { document.addEventListener(ev, function () { if (started) setTimeout(function () { check(false); }, 280); }, true); });
+    window.addEventListener('hashchange', function () { if (started) check(false); });
+    window.addEventListener('popstate', function () { if (started) setTimeout(function () { check(false); }, 200); });
   } catch (e) {}
 })();

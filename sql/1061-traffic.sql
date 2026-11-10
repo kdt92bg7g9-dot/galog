@@ -1,5 +1,5 @@
 -- 1061 서비스별 트래픽 분석 (최고관리자 전용 화면 「트래픽 분석」)
--- · 화면을 열 때 「서비스 · 화면 주소(주소 뒤 값 제외) · 시간대 · 기기 종류 · 로그인 여부」를 숫자로만 세요. 계정·이메일·IP·쿠키·기기 식별값은 저장하지 않아요.
+-- · 화면을 열 때 「서비스 · 화면 주소(주소 뒤 값 제외) · 화면 안 탭 이름 · 시간대 · 기기 종류 · 로그인 여부」를 숫자로만 세요. 계정·이메일·IP·쿠키·기기 식별값은 저장하지 않아요.
 -- · 시간 단위로 합산된 숫자만 남기고, 400일이 지나면 자동 삭제해요. 최고관리자만 집계 함수로 볼 수 있어요.
 -- · 「기록한 이용자 수」는 새로 모으는 게 아니라 이미 있는 ds_engage_days(sql/1060)를 서비스별로 세어 보여 줘요(1060 미실행이면 이 칸만 비어요).
 -- 되돌리기: sql/1061-traffic-rollback.sql
@@ -80,7 +80,7 @@ begin
           from public.ds_traffic_hourly where hour >= now() - interval '48 hours' and (sv is null or service = sv) group by hour) x),
     'pages', (select coalesce(json_agg(x order by x.views desc), '[]'::json) from (
         select service, path, sum(views)::int as views, sum(visits)::int as visits
-          from public.ds_traffic_hourly where hour >= t0 and (sv is null or service = sv) group by service, path order by sum(views) desc limit 30) x),
+          from public.ds_traffic_hourly where hour >= t0 and (sv is null or service = sv) group by service, path order by sum(views) desc limit 60) x),
     'device', (select coalesce(json_agg(x), '[]'::json) from (
         select device, sum(views)::int as views from public.ds_traffic_hourly where hour >= t0 and (sv is null or service = sv) group by device) x),
     'authed', (select coalesce(json_agg(x), '[]'::json) from (

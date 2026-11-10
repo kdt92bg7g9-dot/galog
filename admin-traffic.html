@@ -49,15 +49,15 @@ body.embed .tag{display:none}
       <div class="kp" id="kp"></div>
       <p class="sub" id="since" style="margin-top:10px"></p>
     </div>
-    <div class="card"><h2>서비스별 비교</h2><p class="sub">화면 열림 = 화면이 열린 횟수, 방문 = 같은 탭에서 처음 연 횟수(대략의 방문 수). 이전 기간은 같은 길이의 바로 앞 기간이에요.</p>
+    <div class="card"><h2>서비스별 비교</h2><p class="sub">화면 열림 = 화면이 열린 횟수(한 화면 안에서 탭을 옮긴 것도 1번으로 세요), 방문 = 같은 탭에서 처음 연 횟수(대략의 방문 수). 이전 기간은 같은 길이의 바로 앞 기간이에요.</p>
       <div class="tw"><table><thead><tr><th>서비스</th><th class="n">화면 열림</th><th>비중</th><th class="n">방문</th><th class="n">방문당 화면</th><th class="n">이전 기간 대비</th><th class="n">휴대폰</th><th class="n">로그인</th><th class="n">기록한 이용자(일 평균)</th></tr></thead><tbody id="bs"></tbody></table></div>
       <p class="sub" style="margin-top:10px">「기록한 이용자」는 열람이 아니라 실제로 자료를 저장한 이용자 수(하루 기준 평균)예요. 열람은 많은데 기록이 적으면 둘러보기만 하고 떠나는 서비스일 수 있어요.</p>
     </div>
     <div class="card"><h2>날짜별 추이</h2><div class="chart" id="daily"></div><div class="lg" id="lg"></div></div>
     <div class="card"><h2>요일·시간대 혼잡도</h2><p class="sub">진할수록 화면 열림이 많은 시간이에요(선택한 기간 합계).</p><div class="chart"><div class="heat" id="heat"></div></div><p class="sub" id="peak" style="margin-top:10px"></p></div>
     <div class="card"><h2>최근 48시간(시간별)</h2><div class="chart" id="recent"></div></div>
-    <div class="card"><h2>많이 열린 화면 TOP 30</h2><div class="tw"><table><thead><tr><th>서비스</th><th>화면 주소</th><th class="n">화면 열림</th><th class="n">방문</th></tr></thead><tbody id="pg"></tbody></table></div>
-      <p class="sub" style="margin-top:10px">한 화면 안에서 탭을 옮기는 서비스(Pet 등)는 주소가 같아서 한 줄로 합쳐져요.</p></div>
+    <div class="card"><h2>많이 열린 화면·탭 TOP 60</h2><div class="tw"><table><thead><tr><th>서비스</th><th>화면 주소</th><th class="n">화면 열림</th><th class="n">방문</th></tr></thead><tbody id="pg"></tbody></table></div>
+      <p class="sub" style="margin-top:10px">「주소 › 탭 이름」으로 탭마다 따로 세요(예: /datasmith-pet/ › 건강). 위에서 서비스를 고르면 그 서비스의 탭별 순위를 볼 수 있어요.</p></div>
     <div class="card"><h2>기기·로그인</h2><div class="row" id="dv" style="margin-top:8px"></div>
       <p class="sub" style="margin-top:12px">화면이 열릴 때 서비스·화면 주소·시간(시간 단위)·기기 종류·로그인 여부를 숫자로만 합산해요. 계정·이메일·IP·쿠키는 저장하지 않고, 400일 후 자동 삭제돼요. 관리자 화면·봇·「추적 안 함」 브라우저는 세지 않아요.</p></div>
   </div>
