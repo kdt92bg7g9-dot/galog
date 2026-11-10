@@ -6,11 +6,13 @@
   var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co';
   var SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
   var BUCKET = 'community-avatars', PAGE = 20, BODY_MAX = 1000, CMT_MAX = 300, BIO_MAX = 120, NICK_RE = /^[가-힣A-Za-z0-9_]{2,12}$/;
-  var CODES = ['NEED_LOGIN', 'NEED_PROFILE', 'NICK_INVALID', 'NICK_TAKEN', 'CONSENT_REQUIRED', 'RESTRICTED', 'BAD_BODY', 'NOT_FOUND', 'NO_PERMISSION'];
+  var CODES = ['NEED_LOGIN', 'NEED_PROFILE', 'NICK_BAD', 'NICK_RESERVED', 'NICK_INVALID', 'NICK_TAKEN', 'CONSENT_REQUIRED', 'RESTRICTED', 'BAD_BODY', 'NOT_FOUND', 'NO_PERMISSION'];
   var ERR = {
     NEED_LOGIN: '로그인이 필요해요. 다시 로그인해 주세요',
     NEED_PROFILE: '먼저 프로필을 만들어 주세요',
-    NICK_INVALID: '닉네임은 한글·영문·숫자·_ 2~12자로 정해 주세요',
+    NICK_INVALID: '닉네임은 띄어쓰기 없이 한글·영문·숫자·_ 2~12자로 정해 주세요',
+    NICK_BAD: '욕설이나 부적절한 표현은 닉네임으로 쓸 수 없어요',
+    NICK_RESERVED: 'DATASMITH·관리·운영처럼 공식 계정으로 오해할 수 있는 표현은 쓸 수 없어요',
     NICK_TAKEN: '이미 쓰는 닉네임이에요. 다른 닉네임을 입력해 주세요',
     CONSENT_REQUIRED: '동의 항목에 체크해 주세요',
     RESTRICTED: '지금은 커뮤니티 이용이 제한돼 있어요. 커뮤니티 정책에서 이유와 이의 제기 방법을 확인해 주세요',
