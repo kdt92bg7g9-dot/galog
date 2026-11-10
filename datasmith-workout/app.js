@@ -184,6 +184,24 @@
     else if (S.tab === 'party' && X('WK_PARTY')) body = WK_PARTY.view();
     else body = viewSet();
     draw(head() + body);
+    if (S.tab === 'com') comConsentMount();
+  }
+  /* 커뮤니티 켜기 화면: 공용 동의 블록(/datasmith-community-consent.js)을 붙이고, 동의하기 전에는 켜기 버튼을 막아요 */
+  function comConsentMount() {
+    var box = $('cm-consent'); if (!box) return;
+    var btn = document.querySelector('[data-act=comOn]');
+    if (window.DSCommunityConsent) DSCommunityConsent.mount(box, function (on) { if (btn) btn.disabled = !on; });
+    else if (btn) btn.disabled = true;
+  }
+  /* 닉네임을 정한 뒤 허브(커뮤니티) 프로필이 아직 없으면 같은 닉네임으로 만들어 둬요. 실패해도 Workout 동작은 막지 않아요 */
+  function hubProfile(nick) {
+    try {
+      if (!window.DSCommunityConsent || !nick) return;
+      Promise.resolve(S.sb.rpc('community_my_profile')).then(function (r) {
+        if (!r || r.error || !r.data || r.data.exists !== false) return;
+        return S.sb.rpc('community_profile_save', { p_nick: nick, p_bio: null, p_avatar_path: null, p_consent_ver: DSCommunityConsent.VER });
+      }).catch(function () {});
+    } catch (e) {}
   }
 
   /* ---------- 대시보드 ---------- */
@@ -650,7 +668,8 @@
       return '<div class="card"><h2>커뮤니티</h2><p class="sub">다른 이용자의 운동을 보고, 내 운동을 공개하고 응원(좋아요)도 받을 수 있어요. 기본은 <b>꺼짐</b>이고, 켜지 않으면 내 기록은 어디에도 공개되지 않아요.</p>'
         + '<div class="warn"><b>켜기 전에 확인해 주세요</b><ul><li>내가 「공개」로 정한 운동의 <b>부위·종목·무게·횟수·시간</b>이 닉네임과 함께 다른 이용자에게 보여요. <b>진행 중인 기록도 실시간으로</b> 보여요.</li><li>이메일·실명은 안 보이고 닉네임만 보여요. 닉네임에 개인정보는 쓰지 마세요.</li><li>공개는 운동마다 직접 골라요. 언제든 끌 수 있고, 끄면 모든 기록이 바로 비공개로 바뀌어요.</li><li>조언은 관리팀이 인증한 전문가만 남길 수 있고, 부적절한 글은 신고할 수 있어요.</li><li>켜면 <a href="/policies/community.html" target="_blank" rel="noopener">커뮤니티 이용 정책</a>(금지 내용·신고·조치 기준)을 따라야 해요.</li></ul></div>'
         + '<div class="fld"><label for="cm-nick">닉네임 (한글·영문·숫자·_ 2~12자)</label><input class="in" id="cm-nick" maxlength="12" value="' + esc(cm && cm.nickname || '') + '" autocomplete="off"></div>'
-        + '<button class="btn pri" data-act="comOn" style="width:100%">커뮤니티 켜기</button></div>' + foot();
+        + '<div id="cm-consent"></div>'
+        + '<button class="btn pri" data-act="comOn" style="width:100%;margin-top:12px" disabled>커뮤니티 켜기</button></div>' + foot();
     }
     var h = '<div class="card"><div class="li" style="border:0;padding:0"><div><b>' + nm(cm.nickname, cm.title_key) + '</b>' + (c.ex && c.ex.expert ? ' <span class="badge">' + esc(c.ex.field) + ' 전문가</span>' : '') + '<div class="sub">커뮤니티 켜짐 · 공개한 운동만 보여요</div></div><div class="row" style="margin:0"><button class="btn sm" data-act="comNick">닉네임 변경</button><button class="btn sm dng" data-act="comOff">끄기</button></div></div></div>';
     h += '<div class="seg2" role="group" aria-label="커뮤니티 메뉴" style="margin-bottom:12px"><button type="button" data-act="comSub" data-v="feed" aria-pressed="' + (c.sub === 'feed') + '">피드</button><button type="button" data-act="comSub" data-v="rank" aria-pressed="' + (c.sub === 'rank') + '">랭킹</button><button type="button" data-act="comSub" data-v="flows" aria-pressed="' + (c.sub === 'flows') + '">기록 방식</button><button type="button" data-act="comSub" data-v="expert" aria-pressed="' + (c.sub === 'expert') + '">전문가 인증</button></div>';
@@ -766,9 +785,10 @@
     reload: function () { init(); },
     comOn: function () {
       var n = $('cm-nick').value.trim();
+      if (!window.DSCommunityConsent || !DSCommunityConsent.checked()) return toast('동의 항목에 체크해 주세요', true);
       confirmDlg('커뮤니티를 켤까요?', '내가 공개한 운동(진행 중 포함)의 부위·종목·무게·횟수·시간이 <b>닉네임 ' + esc(n) + '</b>과 함께 다른 이용자에게 보여요. 공개는 운동마다 직접 고르고, 언제든 끌 수 있어요.', '켜기').then(function (ok) {
         if (!ok) return; S.sb.rpc('wk_community_set', { p_enabled: true, p_nick: n || null }).then(function (r) {
-          if (r.error) return toast(comErr(r.error), true); S.com.cm = r.data; S.com.feed = null; toast('커뮤니티를 켰어요'); enterCom();
+          if (r.error) return toast(comErr(r.error), true); S.com.cm = r.data; S.com.feed = null; toast('커뮤니티를 켰어요'); hubProfile((r.data && r.data.nickname) || n); enterCom();
         });
       });
     },

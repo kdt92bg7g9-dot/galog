@@ -375,7 +375,7 @@
       if ((a.name + ' ' + a.ko + ' ' + a.desc).toLowerCase().indexOf(q) >= 0)
         out += '<button type="button" class="srow" data-app="' + a.key + '"><em>APP</em><b>' + esc(a.name) + ' — ' + esc(a.desc) + '</b><small style="color:var(--mid)">' + esc(appState(a.key).label) + '</small></button>';
     });
-    [['멤버십 관리', '/account.html'], ['BI/CI 소개', '/brand.html'], ['개인정보 처리방침', '/policies/privacy.html'], ['이용약관', '/policies/terms.html'], ['커뮤니티 정책', '/policies/community.html'], ['버전 관리', '/version.html']].forEach(function (p) {
+    [['멤버십 관리', '/account.html'], ['커뮤니티', '/community/'], ['BI/CI 소개', '/brand.html'], ['개인정보 처리방침', '/policies/privacy.html'], ['이용약관', '/policies/terms.html'], ['커뮤니티 정책', '/policies/community.html'], ['버전 관리', '/version.html']].forEach(function (p) {
       if (p[0].toLowerCase().indexOf(q) >= 0) out += '<button type="button" class="srow" data-href="' + p[1] + '"><em>PAGE</em><b>' + esc(p[0]) + '</b></button>';
     });
     notifs.forEach(function (n) {

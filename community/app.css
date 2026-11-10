@@ -56,3 +56,4 @@ select.in{padding-right:36px}
 .rd label{display:flex;gap:10px;align-items:center;min-height:40px;font-size:14px;cursor:pointer}
 .rd input{width:18px;height:18px;accent-color:var(--gold)}
 @media(min-width:700px){.cm-fab{right:calc(50% - 320px)}}
+[hidden]{display:none!important}

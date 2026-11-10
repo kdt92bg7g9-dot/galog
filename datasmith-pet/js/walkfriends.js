@@ -57,7 +57,8 @@
       '<div class="field"><label>크기 (선택)</label><select class="input" id="wfSize">' +
       ['', '소형', '중형', '대형'].map(function (o) { return '<option value="' + o + '"' + ((p && p.size || '') === o ? ' selected' : '') + '>' + (o || '선택 안 함') + '</option>'; }).join('') + '</select></div></div>';
     h += '<div class="field" style="margin-top:8px"><label>한 줄 소개 (선택, 80자)</label><input class="input" id="wfBio" maxlength="80" value="' + esc(p && p.bio || '') + '" placeholder="예: 저녁 7시 천변 산책, 순한 아이들 환영"></div>';
-    h += '<div class="row" style="gap:8px;margin-top:10px"><button class="btn btn-primary btn-sm" data-wf="save">' + (p ? '프로필 저장' : '프로필 만들기') + '</button>' +
+    if (!p) h += '<div id="wfConsent"></div>';
+    h += '<div class="row" style="gap:8px;margin-top:10px"><button class="btn btn-primary btn-sm" data-wf="save"' + (!p ? ' disabled' : '') + '>' + (p ? '프로필 저장' : '프로필 만들기') + '</button>' +
       (p ? '<button class="btn btn-line btn-sm" data-wf="del-profile">프로필 삭제</button>' : '') + '</div>';
 
     if (p && false) {
@@ -87,7 +88,12 @@
   }
 
   function open() {
-    var draw = function () { openModal('<div class="m-head"><div><h3>파티 프로필</h3><div class="s">산책 파티에서 보이는 내 소개</div></div><button class="icon-btn x" data-act="close-modal">✕</button></div>' + sheet(), true); };
+    var draw = function () {
+      openModal('<div class="m-head"><div><h3>파티 프로필</h3><div class="s">산책 파티에서 보이는 내 소개</div></div><button class="icon-btn x" data-act="close-modal">✕</button></div>' + sheet(), true);
+      /* 프로필을 처음 만들 때: 공용 동의 블록을 붙이고, 동의하기 전에는 「프로필 만들기」를 막아요 */
+      var box = document.getElementById('wfConsent'), sv = document.querySelector('[data-wf="save"]');
+      if (box && sv) { if (window.DSCommunityConsent) DSCommunityConsent.mount(box, function (on) { sv.disabled = !on; }); else sv.disabled = true; }
+    };
     stopPoll(); st.chat = null; draw();
     load().then(draw);
   }
@@ -172,6 +178,7 @@
     if (a === 'unblock') e.preventDefault();
     if (a === 'open') { open(); }
     else if (a === 'save') {
+      if (!st.profile && !(window.DSCommunityConsent && DSCommunityConsent.checked())) { toast('동의 항목에 체크해 주세요', 'err'); return; }
       act('walk_profile_save', { _handle: ($('#wfHandle').value || '').trim(), _pet_name: ($('#wfPet').value || '').trim(), _species: $('#wfSp').value, _size: $('#wfSize').value, _bio: $('#wfBio').value, _listed: false }, '프로필을 저장했어요', function () { return load().then(function () { open(); try { window.dispatchEvent(new Event('wf:profile')); } catch (e) {} }); });
     }
     else if (a === 'del-profile') { if (window.confirm('프로필을 삭제할까요? 친구 목록과 쪽지도 함께 삭제돼요.')) act('walk_profile_delete', {}, '프로필을 삭제했어요', function () { return load().then(function () { open(); try { window.dispatchEvent(new Event('wf:profile')); } catch (e) {} }); }); }

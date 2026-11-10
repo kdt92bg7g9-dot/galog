@@ -1,0 +1,393 @@
+/* DATASMITH 커뮤니티 — 로그인한 모든 회원이 쓰는 SNS형 화면 (프로필 · 피드 · 글 · 댓글 · 좋아요 · 신고)
+   · 서버 호출은 Supabase(rpc · storage)만 씁니다. 외부 주소로 보내는 것은 없어요.
+   · 사용자가 쓴 글자는 모두 esc() 로 걸러서 그려요(innerHTML 에 날 것으로 넣지 않음). */
+(function () {
+  'use strict';
+  var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co';
+  var SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
+  var BUCKET = 'community-avatars', PAGE = 20, BODY_MAX = 1000, CMT_MAX = 300, BIO_MAX = 120, NICK_RE = /^[가-힣A-Za-z0-9_]{2,12}$/;
+  var CODES = ['NEED_LOGIN', 'NEED_PROFILE', 'NICK_INVALID', 'NICK_TAKEN', 'CONSENT_REQUIRED', 'RESTRICTED', 'BAD_BODY', 'NOT_FOUND', 'NO_PERMISSION'];
+  var ERR = {
+    NEED_LOGIN: '로그인이 필요해요. 다시 로그인해 주세요',
+    NEED_PROFILE: '먼저 프로필을 만들어 주세요',
+    NICK_INVALID: '닉네임은 한글·영문·숫자·_ 2~12자로 정해 주세요',
+    NICK_TAKEN: '이미 쓰는 닉네임이에요. 다른 닉네임을 입력해 주세요',
+    CONSENT_REQUIRED: '동의 항목에 체크해 주세요',
+    RESTRICTED: '지금은 커뮤니티 이용이 제한돼 있어요. 커뮤니티 정책에서 이유와 이의 제기 방법을 확인해 주세요',
+    BAD_BODY: '내용을 확인해 주세요. 비어 있거나 글자 수를 넘었어요',
+    NOT_FOUND: '이미 지워졌거나 찾을 수 없어요',
+    NO_PERMISSION: '이 작업을 할 수 있는 권한이 없어요'
+  };
+  var REASONS = [['abuse', '욕설·비방'], ['privacy', '개인정보 노출'], ['spam', '광고·도배'], ['scam', '사기'], ['danger', '위험한 내용'], ['illegal', '불법 내용'], ['other', '기타']];
+  var HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.8a4.3 4.3 0 0 1 7.5 2.7c0 5.4-7.5 10-7.5 10z"/></svg>';
+  var BUBBLE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H10l-4 3.5V16H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg>';
+  var S = { sb: null, uid: null, me: null, suggest: '', cats: [], cat: '', feed: [], more: false, view: 'load', tid: null, thread: null, feedY: 0, busy: false, likeBusy: {}, tok: 0, pend: { blob: null, url: null, clear: false }, off: false };
+
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function draw(h) { $('app').innerHTML = h; }
+  function toast(t, err) {
+    var e = $('toast'); if (!e) { e = document.createElement('div'); e.id = 'toast'; e.setAttribute('role', 'status'); document.body.appendChild(e); }
+    e.className = err ? 'err' : ''; e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { e.hidden = true; }, err ? 4500 : 2200);
+  }
+  function ini(nick) { var a = Array.from(String(nick || '').trim()); return (a[0] || '?').toUpperCase(); }
+  function avUrl(p) { return SB_URL + '/storage/v1/object/public/' + BUCKET + '/' + String(p).split('/').map(encodeURIComponent).join('/'); }
+  function av(nick, path, cls) {
+    var c = 'av' + (cls ? ' ' + cls : '');
+    if (path) return '<img class="' + c + '" src="' + esc(avUrl(path)) + '" alt="" data-ini="' + esc(ini(nick)) + '" loading="lazy">';
+    return '<span class="' + c + '" aria-hidden="true">' + esc(ini(nick)) + '</span>';
+  }
+  document.addEventListener('error', function (e) {
+    var t = e.target; if (!t || t.tagName !== 'IMG' || !t.hasAttribute('data-ini')) return;
+    var s = document.createElement('span'); s.className = t.className; s.setAttribute('aria-hidden', 'true'); s.textContent = t.getAttribute('data-ini'); if (t.parentNode) t.parentNode.replaceChild(s, t);
+  }, true);
+  function ago(iso) {
+    var d = new Date(iso), s = Math.floor((Date.now() - d.getTime()) / 1000);
+    if (isNaN(s)) return '';
+    if (s < 60) return '방금'; if (s < 3600) return Math.floor(s / 60) + '분 전'; if (s < 86400) return Math.floor(s / 3600) + '시간 전'; if (s < 86400 * 7) return Math.floor(s / 86400) + '일 전';
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+  }
+  function errCode(e) { var m = String(e && (e.message || e.details || e.hint || e) || ''); for (var i = 0; i < CODES.length; i++) if (m.indexOf(CODES[i]) >= 0) return CODES[i]; return ''; }
+  function isMissing(e) { var m = String(e && (e.message || e.code) || ''); return /42883|PGRST20[245]|Could not find the function|does not exist|schema cache/i.test(m); }
+  function errText(e) {
+    var c = errCode(e); if (c) return ERR[c];
+    if (isMissing(e)) return '커뮤니티를 준비하고 있어요. 조금 뒤에 다시 들어와 주세요';
+    return '처리하지 못했어요. 연결을 확인하고 다시 눌러 주세요';
+  }
+  function rpc(fn, args) {
+    return Promise.resolve(S.sb.rpc(fn, args)).then(function (r) { if (r && r.error) throw r.error; return r ? r.data : null; });
+  }
+  function handle(e) {
+    var c = errCode(e);
+    if (c === 'NEED_LOGIN') { location.replace('/login.html?next=' + encodeURIComponent('/community/')); return true; }
+    if (c === 'NEED_PROFILE' && S.view !== 'create') { S.me = { exists: false }; go('create'); toast(ERR.NEED_PROFILE, true); return true; }
+    return false;
+  }
+  function fail(e) {
+    if (handle(e)) return;
+    var miss = isMissing(e);
+    draw('<div class="card"><h2>' + (miss ? '커뮤니티를 준비하고 있어요' : '불러오지 못했어요') + '</h2><p class="sub">' + esc(errText(e)) + '</p><button class="btn pri" data-act="reload">다시 시도</button></div>');
+  }
+
+  /* ---------- 팝업(시트) ---------- */
+  function sheet(html, ready) {
+    var ov = document.createElement('div'); ov.className = 'ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+    ov.innerHTML = '<div class="sheet">' + html + '</div>';
+    function close(v) { document.removeEventListener('keydown', key, true); if (ov.parentNode) ov.remove(); if (ov._res) ov._res(v); }
+    function key(e) { if (e.key === 'Escape') { e.stopPropagation(); close(null); } }
+    ov.addEventListener('click', function (e) {
+      if (e.target === ov) return close(null);
+      var b = e.target.closest('[data-m]'); if (b && b.getAttribute('data-m') === 'cancel') close(null);
+    });
+    document.addEventListener('keydown', key, true); document.body.appendChild(ov);
+    var p = new Promise(function (res) { ov._res = res; });
+    if (ready) ready(ov, close);
+    var f = ov.querySelector('textarea,input,select'); if (f) f.focus();
+    return p;
+  }
+  function confirmDlg(title, text, ok) {
+    return sheet('<h2>' + esc(title) + '</h2><p>' + esc(text) + '</p><div class="row"><button class="btn" data-m="cancel">취소</button><button class="btn dng" data-m="ok">' + esc(ok) + '</button></div>', function (ov, close) {
+      ov.querySelector('[data-m=ok]').addEventListener('click', function () { close(true); });
+    }).then(function (v) { return v === true; });
+  }
+
+  /* ---------- 사진: 256px 정사각 jpeg ---------- */
+  function squareJpeg(file) {
+    return new Promise(function (res, rej) {
+      if (!file || !/^image\//.test(file.type)) return rej(new Error('BAD_IMG'));
+      if (file.size > 20 * 1024 * 1024) return rej(new Error('BIG_IMG'));
+      var u = URL.createObjectURL(file), im = new Image();
+      im.onload = function () {
+        try {
+          var w = im.naturalWidth, h = im.naturalHeight; if (!w || !h) throw new Error('x');
+          var m = Math.min(w, h), c = document.createElement('canvas'); c.width = c.height = 256;
+          var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 256, 256); x.imageSmoothingQuality = 'high';
+          x.drawImage(im, (w - m) / 2, (h - m) / 2, m, m, 0, 0, 256, 256);
+          c.toBlob(function (b) { URL.revokeObjectURL(u); b ? res(b) : rej(new Error('BAD_IMG')); }, 'image/jpeg', 0.86);
+        } catch (e) { URL.revokeObjectURL(u); rej(new Error('BAD_IMG')); }
+      };
+      im.onerror = function () { URL.revokeObjectURL(u); rej(new Error('BAD_IMG')); };
+      im.src = u;
+    });
+  }
+  function rand() { var a = new Uint8Array(12); (window.crypto || window.msCrypto).getRandomValues(a); return Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
+  function upload(blob) {
+    var path = S.uid + '/' + rand() + '.jpg';
+    return Promise.resolve(S.sb.storage.from(BUCKET).upload(path, blob, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false })).then(function (r) {
+      if (r && r.error) throw new Error('UPLOAD'); return path;
+    });
+  }
+  function dropPend() { if (S.pend.url) { try { URL.revokeObjectURL(S.pend.url); } catch (e) {} } S.pend = { blob: null, url: null, clear: false }; }
+  function pendPath() { return S.me && S.me.exists && !S.pend.clear ? S.me.avatar_path : null; }
+  function prevHtml() {
+    var nick = ($('cm-nick') && $('cm-nick').value.trim()) || (S.me && S.me.nickname) || '';
+    if (S.pend.url) return '<img class="av l" src="' + esc(S.pend.url) + '" alt="">';
+    return av(nick, pendPath(), 'l');
+  }
+  function syncPhoto() {
+    var p = $('av-prev'); if (p) p.innerHTML = prevHtml();
+    var c = $('av-clear'); if (c) c.hidden = !(S.pend.url || pendPath());
+  }
+  function avatarEditor() {
+    return '<div class="pro"><span id="av-prev">' + prevHtml() + '</span><div class="col"><button type="button" class="btn sm" data-act="pickPhoto">사진 고르기</button><button type="button" class="btn sm" id="av-clear" data-act="clearPhoto"' + (S.pend.url || pendPath() ? '' : ' hidden') + '>사진 빼기</button><span class="sub">선택 사항이에요. 256px 정사각으로 줄여서 올려요</span></div></div><input type="file" id="cm-file" accept="image/*" hidden>';
+  }
+
+  /* ---------- 데이터 ---------- */
+  function loadMe() { return rpc('community_my_profile').then(function (p) { S.me = p || { exists: false }; S.suggest = (p && p.suggest_nick) || ''; return S.me; }); }
+  function loadCats() { return rpc('community_categories').then(function (c) { S.cats = (c || []).slice().sort(function (a, b) { return (a.sort || 0) - (b.sort || 0); }); }); }
+  function loadFeed(reset) {
+    var tok = ++S.tok, before = !reset && S.feed.length ? S.feed[S.feed.length - 1].created_at : null;
+    return rpc('community_feed', { p_category: S.cat || null, p_before: before, p_limit: PAGE }).then(function (rows) {
+      if (tok !== S.tok) return false; rows = rows || [];
+      S.feed = reset ? rows : S.feed.concat(rows); S.more = rows.length >= PAGE; return true;
+    });
+  }
+  function loadThread(id) { return rpc('community_thread', { p_id: id }).then(function (t) { S.thread = t; return t; }); }
+  function enterFeed() {
+    S.feed = []; S.more = false; S.loaded = false; S.view = 'feed'; render();
+    return Promise.all([S.cats.length ? null : loadCats(), loadFeed(true)]).then(function () { S.loaded = true; if (S.view === 'feed') render(); }).catch(function (e) { S.loaded = true; if (!handle(e)) { S.view = 'feed'; render(); toast(errText(e), true); } });
+  }
+  function boot() {
+    return loadMe().then(function (me) { if (!me.exists) { go('create'); return; } return enterFeed(); }).catch(fail);
+  }
+
+  /* ---------- 화면 ---------- */
+  function go(v, keepY) {
+    S.view = v; render(); if (!keepY) window.scrollTo(0, 0);
+  }
+  function render() {
+    if (S.view === 'create') draw(viewCreate());
+    else if (S.view === 'profile') draw(viewProfile());
+    else if (S.view === 'thread') draw(viewThread());
+    else if (S.view === 'feed') draw(viewFeed());
+    afterRender();
+  }
+  function afterRender() {
+    if (S.view === 'create') {
+      var btn = $('cm-create'), box = $('cm-consent');
+      if (btn) btn.disabled = true;
+      if (window.DSCommunityConsent && box) DSCommunityConsent.mount(box, function (on) { if (btn) btn.disabled = !on || S.busy; });
+      else if (box) box.textContent = '동의 항목을 불러오지 못했어요. 새로 고침해 주세요';
+    }
+    if (S.view === 'feed' && S.feedY) { var y = S.feedY; S.feedY = 0; window.scrollTo(0, y); }
+  }
+  function meBtn() {
+    var m = S.me || {};
+    return '<button type="button" class="cm-me" data-act="profile" aria-label="내 프로필">' + av(m.nickname, m.avatar_path, 's') + '<span class="nm">' + esc(m.nickname || '') + '</span></button>';
+  }
+  function viewCreate() {
+    return '<div class="card"><h1>프로필 만들기</h1><p class="sub" style="margin-top:4px">커뮤니티에서 쓸 프로필을 만들어요. 프로필이 있어야 글을 볼 수 있어요.</p>'
+      + avatarEditor()
+      + '<div class="fld"><label for="cm-nick">닉네임 (한글·영문·숫자·_ 2~12자)</label><input class="in" id="cm-nick" maxlength="12" autocomplete="off" value="' + esc(S.suggest || '') + '"></div>'
+      + '<div class="fld"><label for="cm-bio">한 줄 소개 (선택)</label><input class="in" id="cm-bio" data-max="' + BIO_MAX + '" maxlength="' + BIO_MAX + '" autocomplete="off"><div class="cnt">0 / ' + BIO_MAX + '</div></div>'
+      + '<div id="cm-consent"></div>'
+      + '<div class="err2" id="cm-err" role="alert" hidden></div>'
+      + '<button type="button" class="btn pri" id="cm-create" data-act="create" style="width:100%;margin-top:14px" disabled>프로필 만들기</button></div>';
+  }
+  function viewProfile() {
+    var m = S.me || {};
+    return '<button type="button" class="back2" data-act="toFeed">‹ 피드로</button><div class="card"><h1>내 프로필</h1><p class="sub" style="margin-top:4px">닉네임·소개·사진은 다른 회원에게 공개돼요.</p>'
+      + avatarEditor()
+      + '<div class="fld"><label for="cm-nick">닉네임 (한글·영문·숫자·_ 2~12자)</label><input class="in" id="cm-nick" maxlength="12" autocomplete="off" value="' + esc(m.nickname || '') + '"></div>'
+      + '<div class="fld"><label for="cm-bio">한 줄 소개 (선택)</label><input class="in" id="cm-bio" data-max="' + BIO_MAX + '" maxlength="' + BIO_MAX + '" autocomplete="off" value="' + esc(m.bio || '') + '"><div class="cnt">' + String(m.bio || '').length + ' / ' + BIO_MAX + '</div></div>'
+      + '<div class="err2" id="cm-err" role="alert" hidden></div>'
+      + '<button type="button" class="btn pri" id="cm-save" data-act="saveProfile" style="width:100%;margin-top:6px">저장</button>'
+      + '<p class="cm-note"><a href="/policies/community.html" target="_blank" rel="noopener">커뮤니티 이용 정책</a> · <a href="/policies/privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a></p></div>';
+  }
+  function likeBtn(t) {
+    return '<button type="button" class="pbtn" data-act="like" data-id="' + esc(t.id) + '" aria-pressed="' + !!t.liked + '" aria-label="좋아요">' + HEART + '<span class="n num">' + (+t.likes || 0) + '</span></button>';
+  }
+  function head(t) {
+    var a = t.author || {};
+    return '<div class="ph2">' + av(a.nickname, a.avatar_path) + '<div class="who"><b>' + esc(a.nickname || '알 수 없음') + '</b><span>' + (t.category_name ? '<span class="chip">' + esc(t.category_name) + '</span>' : '') + esc(ago(t.created_at)) + '</span></div></div>';
+  }
+  function postHtml(t) {
+    var long = String(t.body || '').length > 200 || (String(t.body || '').match(/\n/g) || []).length > 5;
+    return '<article class="post" data-id="' + esc(t.id) + '">' + head(t)
+      + '<div class="pbody cl" data-act="open" data-id="' + esc(t.id) + '">' + esc(t.body) + '</div>'
+      + (long ? '<button type="button" class="more" data-act="open" data-id="' + esc(t.id) + '">자세히 보기</button>' : '')
+      + '<div class="pact">' + likeBtn(t) + '<button type="button" class="pbtn" data-act="open" data-id="' + esc(t.id) + '" aria-label="댓글 ' + (+t.comments || 0) + '개">' + BUBBLE + '<span class="num">' + (+t.comments || 0) + '</span></button></div></article>';
+  }
+  function viewFeed() {
+    var h = '<div class="cm-top"><div class="grow"><h1>커뮤니티</h1><p class="sub">회원끼리 이야기를 나누는 공간이에요</p></div>' + meBtn() + '</div>';
+    h += '<div class="cm-tabs" role="tablist" aria-label="분류"><button type="button" role="tab" data-act="cat" data-id="" aria-selected="' + !S.cat + '">전체</button>'
+      + S.cats.map(function (c) { return '<button type="button" role="tab" data-act="cat" data-id="' + esc(c.id) + '" aria-selected="' + (S.cat === c.id) + '">' + esc(c.name) + '</button>'; }).join('') + '</div>';
+    if (!S.loaded) h += '<div class="skel">불러오는 중…</div>';
+    else if (!S.feed.length) h += '<div class="empty2">아직 글이 없어요.<br>첫 글을 남겨 보세요.</div>';
+    else h += S.feed.map(postHtml).join('');
+    if (S.more) h += '<button type="button" class="btn moreb" data-act="more">더 보기</button>';
+    return h + '<button type="button" class="cm-fab" data-act="compose">글쓰기</button>';
+  }
+  function cmtHtml(c) {
+    var a = c.author || {};
+    return '<div class="cmt" data-cid="' + esc(c.id) + '">' + av(a.nickname, a.avatar_path, 's') + '<div class="cb"><div class="cn"><b>' + esc(a.nickname || '알 수 없음') + '</b><span>' + esc(ago(c.created_at)) + '</span></div><div class="pbody">' + esc(c.body) + '</div>'
+      + '<div class="ca">' + (c.mine ? '<button type="button" class="lnk dng" data-act="delCmt" data-id="' + esc(c.id) + '">삭제</button>' : '<button type="button" class="lnk" data-act="report" data-kind="comment" data-id="' + esc(c.id) + '">신고</button>') + '</div></div></div>';
+  }
+  function viewThread() {
+    var t = S.thread; if (!t) return '<div class="skel">불러오는 중…</div>';
+    var cs = t.comments || [];
+    return '<button type="button" class="back2" data-act="toFeed">‹ 목록으로</button>'
+      + '<article class="post" data-id="' + esc(t.id) + '">' + head(t) + '<div class="pbody">' + esc(t.body) + '</div>'
+      + '<div class="pact">' + likeBtn(t) + '<span class="sp"></span>' + (t.mine ? '<button type="button" class="lnk dng" data-act="delThread" data-id="' + esc(t.id) + '">삭제</button>' : '<button type="button" class="lnk" data-act="report" data-kind="thread" data-id="' + esc(t.id) + '">신고</button>') + '</div></article>'
+      + '<div class="card"><h2>댓글 ' + cs.length + '개</h2>'
+      + (cs.length ? '<div>' + cs.map(cmtHtml).join('') + '</div>' : '<p class="sub" style="margin-top:6px">아직 댓글이 없어요. 첫 댓글을 남겨 보세요.</p>')
+      + '<div class="fld" style="margin-top:14px"><label for="cm-cbody">댓글 쓰기</label><textarea class="in" id="cm-cbody" rows="3" data-max="' + CMT_MAX + '" data-btn="cm-cbtn" maxlength="' + CMT_MAX + '" placeholder="따뜻한 말을 남겨 주세요"></textarea><div class="cnt">0 / ' + CMT_MAX + '</div></div>'
+      + '<div class="err2" id="cm-cerr" role="alert" hidden></div>'
+      + '<button type="button" class="btn pri" id="cm-cbtn" data-act="addCmt" disabled>댓글 등록</button></div>';
+  }
+  function setErr(id, t) { var e = $(id || 'cm-err'); if (!e) return; e.textContent = t || ''; e.hidden = !t; }
+  function screen(text) {
+    if (!window.DS_GUARD) return { ok: true, text: text };
+    var g = DS_GUARD.screen([text]); if (!g.ok) return { ok: false, msg: g.message };
+    return { ok: true, text: g.values[0], note: g.masked && g.masked.length ? g.message : '' };
+  }
+
+  /* ---------- 동작 ---------- */
+  function bump(id, patch) {
+    [S.thread].concat(S.feed).forEach(function (t) { if (t && t.id === id) Object.keys(patch).forEach(function (k) { t[k] = patch[k]; }); });
+  }
+  function profilePayload() {
+    var nick = $('cm-nick').value.trim(), bio = $('cm-bio').value.trim();
+    if (!NICK_RE.test(nick)) { setErr('cm-err', ERR.NICK_INVALID); return null; }
+    var a = screen(nick), b = screen(bio); if (!a.ok || !b.ok) { setErr('cm-err', (a.ok ? b : a).msg); return null; }
+    return { nick: nick, bio: b.text };
+  }
+  function saveProfile(create) {
+    if (S.busy) return; setErr('cm-err', '');
+    if (create && !(window.DSCommunityConsent && DSCommunityConsent.checked())) return setErr('cm-err', ERR.CONSENT_REQUIRED);
+    var p = profilePayload(); if (!p) return;
+    var btn = $(create ? 'cm-create' : 'cm-save'); S.busy = true; if (btn) btn.disabled = true;
+    var oldPath = S.me && S.me.exists ? S.me.avatar_path : null, newPath = null;
+    (S.pend.blob ? upload(S.pend.blob) : Promise.resolve(pendPath())).then(function (path) {
+      newPath = S.pend.blob ? path : null;
+      return rpc('community_profile_save', { p_nick: p.nick, p_bio: p.bio, p_avatar_path: path || null, p_consent_ver: create ? DSCommunityConsent.VER : null });
+    }).then(function () { return loadMe(); }).then(function () {
+      if (oldPath && S.me.avatar_path !== oldPath) { try { S.sb.storage.from(BUCKET).remove([oldPath]); } catch (e) {} }
+      dropPend(); S.busy = false;
+      if (create) { toast('프로필을 만들었어요'); return enterFeed(); }
+      toast('저장했어요'); S.view = 'profile'; render();
+    }).catch(function (e) {
+      S.busy = false; if (btn) btn.disabled = false;
+      if (newPath) { try { S.sb.storage.from(BUCKET).remove([newPath]); } catch (x) {} }
+      if (e && e.message === 'UPLOAD') return setErr('cm-err', '사진을 올리지 못했어요. 사진을 빼거나 잠시 뒤에 다시 해 주세요');
+      if (handle(e)) return; setErr('cm-err', errText(e));
+      if (create && window.DSCommunityConsent && btn) btn.disabled = !DSCommunityConsent.checked();
+    });
+  }
+  function openThread(id) {
+    S.feedY = window.scrollY; S.tid = id; S.thread = null; go('thread');
+    loadThread(id).then(function () { if (S.view === 'thread' && S.tid === id) { render(); } }).catch(function (e) {
+      if (handle(e)) return; toast(errText(e), true); S.view = 'feed'; render();
+    });
+  }
+  function toFeed() { S.thread = null; S.tid = null; dropPend(); S.view = 'feed'; render(); }
+  function composeSheet() {
+    if (!S.cats.length) return toast('분류를 불러오는 중이에요. 잠시 뒤에 다시 눌러 주세요', true);
+    var opts = S.cats.map(function (c) { return '<option value="' + esc(c.id) + '"' + (S.cat === c.id ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('');
+    sheet('<h2>글쓰기</h2><div class="fld"><label for="cp-cat">분류</label><select class="sel" id="cp-cat">' + opts + '</select></div>'
+      + '<div class="fld"><label for="cp-body">내용</label><textarea class="in" id="cp-body" data-max="' + BODY_MAX + '" data-btn="cp-ok" maxlength="' + BODY_MAX + '" placeholder="나누고 싶은 이야기를 적어 주세요"></textarea><div class="cnt">0 / ' + BODY_MAX + '</div></div>'
+      + '<div class="err2" id="cp-err" role="alert" hidden></div>'
+      + '<p class="cm-note" style="margin-top:0">쓴 글은 다른 회원에게 공개돼요. 전화번호·주소 같은 개인정보는 적지 말아 주세요.</p>'
+      + '<div class="row"><button class="btn" data-m="cancel">취소</button><button class="btn pri" id="cp-ok" data-m="ok" disabled>올리기</button></div>', function (ov, close) {
+        var ok = ov.querySelector('#cp-ok');
+        ok.addEventListener('click', function () {
+          if (S.busy) return; var body = ov.querySelector('#cp-body').value.trim(); if (!body) return;
+          var g = screen(body); if (!g.ok) return setErr('cp-err', g.msg);
+          S.busy = true; ok.disabled = true; setErr('cp-err', '');
+          rpc('community_thread_add', { p_category: ov.querySelector('#cp-cat').value, p_body: g.text }).then(function () {
+            S.busy = false; close(true); toast(g.note || '올렸어요'); window.scrollTo(0, 0); return loadFeed(true).then(function () { if (S.view === 'feed') render(); });
+          }).catch(function (e) { S.busy = false; ok.disabled = false; if (handle(e)) { close(null); return; } setErr('cp-err', errText(e)); });
+        });
+      });
+  }
+  function reportSheet(kind, id) {
+    sheet('<h2>' + (kind === 'thread' ? '글' : '댓글') + ' 신고</h2><p>어떤 문제인지 골라 주세요. 관리팀이 확인해요.</p><div class="rd" role="radiogroup" aria-label="신고 사유">'
+      + REASONS.map(function (r, i) { return '<label><input type="radio" name="rp" value="' + r[0] + '"' + (i === 0 ? ' checked' : '') + '>' + esc(r[1]) + '</label>'; }).join('') + '</div>'
+      + '<div class="fld"><label for="rp-t">자세한 내용 (선택, 기타는 필수)</label><textarea class="in" id="rp-t" maxlength="300" style="min-height:90px"></textarea></div>'
+      + '<div class="err2" id="rp-err" role="alert" hidden></div>'
+      + '<div class="row"><button class="btn" data-m="cancel">취소</button><button class="btn pri" id="rp-ok" data-m="ok">신고</button></div>', function (ov, close) {
+        var ok = ov.querySelector('#rp-ok');
+        ok.addEventListener('click', function () {
+          if (S.busy) return; var code = ov.querySelector('input[name=rp]:checked').value, why = ov.querySelector('#rp-t').value.trim();
+          if (code === 'other' && !why) return setErr('rp-err', '기타를 고른 경우에는 내용을 적어 주세요');
+          S.busy = true; ok.disabled = true;
+          rpc('community_report', { p_kind: kind, p_id: id, p_code: code, p_reason: why }).then(function () { S.busy = false; close(true); toast('신고했어요. 관리팀이 확인해요'); })
+            .catch(function (e) { S.busy = false; ok.disabled = false; if (handle(e)) { close(null); return; } setErr('rp-err', errText(e)); });
+        });
+      });
+  }
+  function reloadThread() { return loadThread(S.tid).then(function () { bump(S.tid, { comments: (S.thread.comments || []).length, likes: S.thread.likes, liked: S.thread.liked }); if (S.view === 'thread') render(); }); }
+  var ACT = {
+    reload: function () { S.sb ? boot() : init(); },
+    cat: function (b) { var id = b.getAttribute('data-id') || ''; if (id === S.cat) return; S.cat = id; S.feed = []; S.more = false; S.loaded = false; render(); loadFeed(true).then(function (ok) { if (ok !== false) { S.loaded = true; if (S.view === 'feed') render(); } }).catch(function (e) { if (!handle(e)) { S.loaded = true; render(); toast(errText(e), true); } }); },
+    more: function (b) { if (S.busy) return; S.busy = true; b.disabled = true; loadFeed(false).then(function () { S.busy = false; if (S.view === 'feed') { var y = window.scrollY; render(); window.scrollTo(0, y); } }).catch(function (e) { S.busy = false; b.disabled = false; if (!handle(e)) toast(errText(e), true); }); },
+    open: function (b) { openThread(b.getAttribute('data-id')); },
+    toFeed: function () { toFeed(); },
+    profile: function () { S.feedY = window.scrollY; dropPend(); go('profile'); },
+    compose: function () { composeSheet(); },
+    pickPhoto: function () { var f = $('cm-file'); if (f) f.click(); },
+    clearPhoto: function () { if (S.pend.url) { var c = S.pend.clear; dropPend(); S.pend.clear = c; } else S.pend.clear = true; syncPhoto(); },
+    create: function () { saveProfile(true); },
+    saveProfile: function () { saveProfile(false); },
+    like: function (b) {
+      var id = b.getAttribute('data-id'); if (S.likeBusy[id]) return; S.likeBusy[id] = 1;
+      rpc('community_like_toggle', { p_thread: id }).then(function (r) {
+        delete S.likeBusy[id]; if (!r) return; bump(id, { liked: !!r.liked, likes: +r.likes || 0 });
+        document.querySelectorAll('[data-act=like][data-id="' + id.replace(/"/g, '') + '"]').forEach(function (x) { x.setAttribute('aria-pressed', String(!!r.liked)); var n = x.querySelector('.n'); if (n) n.textContent = +r.likes || 0; });
+      }).catch(function (e) { delete S.likeBusy[id]; if (!handle(e)) toast(errText(e), true); });
+    },
+    addCmt: function (b) {
+      if (S.busy) return; var ta = $('cm-cbody'), body = ta.value.trim(); if (!body) return; setErr('cm-cerr', '');
+      var g = screen(body); if (!g.ok) return setErr('cm-cerr', g.msg);
+      S.busy = true; b.disabled = true;
+      rpc('community_comment_add', { p_thread: S.tid, p_body: g.text }).then(function () { S.busy = false; toast(g.note || '댓글을 올렸어요'); return reloadThread(); })
+        .catch(function (e) { S.busy = false; b.disabled = false; if (!handle(e)) setErr('cm-cerr', errText(e)); });
+    },
+    delThread: function (b) {
+      confirmDlg('글을 삭제할까요?', '삭제하면 복원할 수 없어요.', '삭제').then(function (ok) {
+        if (!ok) return; var id = b.getAttribute('data-id');
+        rpc('community_thread_delete', { p_id: id }).then(function () { S.feed = S.feed.filter(function (t) { return t.id !== id; }); toast('삭제했어요'); toFeed(); window.scrollTo(0, 0); })
+          .catch(function (e) { if (!handle(e)) toast(errText(e), true); });
+      });
+    },
+    delCmt: function (b) {
+      confirmDlg('댓글을 삭제할까요?', '삭제하면 복원할 수 없어요.', '삭제').then(function (ok) {
+        if (!ok) return;
+        rpc('community_comment_delete', { p_id: b.getAttribute('data-id') }).then(function () { toast('삭제했어요'); return reloadThread(); })
+          .catch(function (e) { if (!handle(e)) toast(errText(e), true); });
+      });
+    },
+    report: function (b) { reportSheet(b.getAttribute('data-kind'), b.getAttribute('data-id')); }
+  };
+  function bind() {
+    document.addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('[data-act]') : null; if (!b || b.disabled) return; var f = ACT[b.getAttribute('data-act')]; if (f) f(b); });
+    document.addEventListener('input', function (e) {
+      var t = e.target; if (!t || !t.getAttribute) return;
+      if (t.getAttribute('data-max')) { var c = t.parentNode.querySelector('.cnt'); if (c) { c.textContent = t.value.length + ' / ' + t.getAttribute('data-max'); c.className = 'cnt' + (t.value.length >= +t.getAttribute('data-max') * 0.95 ? ' hi' : ''); } }
+      if (t.getAttribute('data-btn')) { var b = $(t.getAttribute('data-btn')); if (b) b.disabled = !t.value.trim() || S.busy; }
+      if (t.id === 'cm-nick' && !S.pend.url && !pendPath()) { var p = $('av-prev'); if (p) p.innerHTML = prevHtml(); }
+    });
+    document.addEventListener('change', function (e) {
+      if (!e.target || e.target.id !== 'cm-file') return;
+      var f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+      squareJpeg(f).then(function (blob) { dropPend(); S.pend = { blob: blob, url: URL.createObjectURL(blob), clear: false }; syncPhoto(); setErr('cm-err', ''); })
+        .catch(function (er) { setErr('cm-err', er && er.message === 'BIG_IMG' ? '사진이 너무 커요. 20MB보다 작은 사진을 골라 주세요' : '사진을 읽지 못했어요. 다른 사진을 골라 주세요'); });
+    });
+  }
+  /* 왼쪽 아래 뒤로가기: 글·프로필 화면에서는 먼저 피드로 돌아가요 */
+  window.DS_BACK_GUARD = function () {
+    if ((S.view === 'thread' || S.view === 'profile') && S.me && S.me.exists) { toFeed(); window.scrollTo(0, 0); return true; }
+    return false;
+  };
+  function init() {
+    draw('<div class="skel">불러오는 중…</div>');
+    if (!window.supabase || !window.supabase.createClient) return setTimeout(init, 150);
+    S.sb = window.__liveraGateSb || (window.__liveraGateSb = window.supabase.createClient(SB_URL, SB_KEY));
+    S.sb.auth.getSession().then(function (r) {
+      var s = r && r.data && r.data.session;
+      if (!s) { location.replace('/login.html?next=' + encodeURIComponent('/community/')); return; }
+      S.uid = s.user.id; return boot();
+    }).catch(fail);
+  }
+  document.addEventListener('DOMContentLoaded', function () { bind(); init(); });
+})();

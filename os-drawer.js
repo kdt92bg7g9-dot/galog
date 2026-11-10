@@ -27,6 +27,7 @@
         return '<a href="' + esc(x.url) + '"><i class="dot" style="background:' + esc(x.dark) + '"></i><span>' + esc(x.name) + '<span class="dr-sub">' + esc(x.desc) + '</span></span></a>';
       }).join("")
       + '<div class="dr-t" style="margin-top:8px">바로가기</div>'
+      + '<a href="/community/"><span>커뮤니티<span class="dr-sub">회원끼리 이야기 나누는 곳</span></span></a>'
       + '<a href="/account.html"><span>계정 설정</span></a>'
       + '<a href="/consulting.html"><span>컨설팅 문의<span class="dr-sub">시작·데이터 옮기기 전문 컨설팅</span></span></a>'
       + '<div class="dr-foot" data-ds-links><a href="/brand.html">BI/CI 소개</a><a href="/policies/privacy.html">개인정보 처리방침</a><a href="/policies/terms.html">이용약관</a><a href="/policies/community.html">커뮤니티 정책</a><a href="/version.html">버전 관리</a></div>'

@@ -60,6 +60,7 @@ code.cd{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malg
 @media (max-width:720px){.grid2{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.lvp-hide-m{display:none}.m-tbl{display:none}.m-cards{display:block}}
 </style>
 <style>.req{border:1px solid var(--hair);padding:14px;margin-top:10px}.req .meta{font-size:12px;color:var(--mid)}.req textarea{margin-top:8px;min-height:60px}.tabs2{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.tabs2 button[aria-pressed=true]{background:var(--white);color:#0A0A0B;border-color:var(--white)}.snap{white-space:pre-wrap;border-left:2px solid var(--hair2);padding:2px 10px;margin-top:6px;color:var(--mid);font-size:12.5px}.days{width:90px!important;flex:0 0 90px!important;display:inline-block}</style>
+<style>.hubtabs{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.hubtabs button[aria-pressed=true]{background:var(--white);color:#0A0A0B;border-color:var(--white)}.hubrow{display:grid;grid-template-columns:minmax(120px,2fr) 90px auto;gap:8px;align-items:center;margin-top:8px}.hubrow input{margin:0}.hubrow .row{margin:0}.hubsec{margin-top:28px}@media (max-width:720px){.hubrow{grid-template-columns:1fr 90px}.hubrow .row{grid-column:1 / -1}}</style>
 </head>
 <body>
 <div class="wrap" id="app" style="display:none;padding:28px 16px 60px">
@@ -68,6 +69,13 @@ code.cd{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malg
   <p class="sub">Pet 산책 파티·쪽지 신고를 확인하고 조치해요. 조치는 「커뮤니티 정책」 제6~8조 절차를 따르며 모든 처리는 이력(감사 로그)에 남아요. 제재를 줄 때는 이용자에게 보이는 사유를 꼭 적어 주세요. 최고관리자만 볼 수 있어요.</p>
   <div class="tabs2" role="group"><button data-t="rep" aria-pressed="true">신고</button><button data-t="san" aria-pressed="false">제재·이의 제기</button><button data-t="log" aria-pressed="false">처리 이력</button></div>
   <div class="card"><div id="box">불러오는 중이에요</div><p class="msg" id="msg" role="status"></p></div>
+  <div class="hubsec">
+    <div class="tag">COMMUNITY HUB</div>
+    <h1>공용 커뮤니티</h1>
+    <p class="sub">공용 커뮤니티의 글 분류를 관리하고 신고를 처리해요. 이메일과 계정 ID는 보이지 않고 닉네임만 보여요. 처리한 내용은 위의 「처리 이력」에 남아요. 최고관리자만 볼 수 있어요.</p>
+    <div class="hubtabs" role="group"><button data-ht="cat" aria-pressed="true">분류</button><button data-ht="rep" aria-pressed="false">신고</button></div>
+    <div class="card"><div id="hubBox">불러오는 중이에요</div><p class="msg" id="hubMsg" role="status"></p></div>
+  </div>
 </div>
 <div id="blocked"><h1>접근 권한이 없어요</h1><p class="sub">최고관리자만 볼 수 있는 화면이에요.</p></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -146,6 +154,81 @@ async function onClick(e){
   msg('처리했어요.'); load();
 }
 boot();
+</script>
+<script>
+"use strict";
+/* 공용 커뮤니티(SQL 1054) 구역 — 위쪽 스크립트의 sb·$·esc·fd 를 그대로 써요 */
+(function(){
+var htab='cat', CATS=[], HREP=[], hfilt='open', ready=false;
+var HK={thread:'글',comment:'댓글',profile:'프로필'};
+var HST={ok:'보임',hidden:'숨김',deleted:'삭제됨'};
+var ERR={NO_PERMISSION:'권한이 없어요.',BAD_BODY:'입력한 내용을 확인해 주세요. 이름이 겹치거나 비어 있으면 저장할 수 없어요.',NOT_FOUND:'대상을 찾지 못했어요. 이미 처리됐는지 확인해 주세요.',NEED_LOGIN:'로그인한 뒤 다시 눌러 주세요.',RATE_LIMITED:'잠시 뒤에 다시 눌러 주세요.'};
+function hmsg(t,bad){var m=$('hubMsg');m.textContent=t||'';m.className='msg '+(bad?'bad':'ok')}
+function herr(e){var m=(e&&e.message)||''; if(/function .*community_(admin_categories|hub_admin)|does not exist|schema cache/i.test(m)) return 'SQL 1054 를 먼저 실행해 주세요.'; return ERR[m]||('처리하지 못했어요 — '+m)}
+async function hubBoot(){
+  var s=await sb.auth.getSession(); if(!(s&&s.data&&s.data.session)) return;
+  var ia=await sb.rpc('livera_is_super_admin'); if(!(ia&&ia.data===true)) return;
+  document.querySelectorAll('.hubtabs button').forEach(function(b){b.onclick=function(){htab=b.dataset.ht;document.querySelectorAll('.hubtabs button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});hdraw()}});
+  $('hubBox').addEventListener('click',hclick); ready=true; hload();
+}
+async function hload(){
+  var a=await sb.rpc('community_admin_categories'), b=await sb.rpc('community_hub_admin_reports',{p_status:hfilt});
+  var er=a.error||b.error; if(er){ $('hubBox').textContent='불러오지 못했어요 — '+herr(er); return }
+  CATS=a.data||[]; HREP=b.data||[]; hdraw();
+}
+function hdraw(){
+  var h='';
+  if(htab==='cat'){
+    h='<h2>분류</h2><p class="sub">순서는 숫자가 작을수록 앞에 보여요. 숨긴 분류는 새 글을 쓸 때 고를 수 없어요. 글이 있는 분류는 삭제하지 않고 숨김으로 바꿔요.</p>';
+    h+=CATS.length?CATS.map(function(c){
+      return '<div class="req" data-cid="'+esc(c.id)+'"><span class="badge '+(c.active?'active':'revoked')+'">'+(c.active?'보임':'숨김')+'</span> <span class="meta">글 '+Number(c.threads||0)+'개</span>'
+        +'<div class="hubrow"><input data-f="name" maxlength="20" value="'+esc(c.name)+'" aria-label="분류 이름"><input data-f="sort" type="number" value="'+Number(c.sort||0)+'" aria-label="순서">'
+        +'<div class="row"><button data-ha="save">저장</button><button data-ha="toggle">'+(c.active?'숨김':'보이기')+'</button><button data-ha="del">삭제</button></div></div></div>';
+    }).join(''):'<p class="sub" style="margin-top:12px">분류가 없어요. 아래에서 첫 분류를 추가해 주세요.</p>';
+    h+='<div class="req" data-cid=""><b>새 분류</b><div class="hubrow"><input data-f="name" maxlength="20" placeholder="이름 (1~20자)" aria-label="새 분류 이름"><input data-f="sort" type="number" value="'+(CATS.length?Number(CATS[CATS.length-1].sort||0)+1:1)+'" aria-label="순서"><div class="row"><button class="primary" data-ha="add">추가</button></div></div></div>';
+  } else {
+    h='<h2>신고</h2><div class="toolbar"><select id="hf" aria-label="상태"><option value="open"'+(hfilt==='open'?' selected':'')+'>미처리</option><option value="all"'+(hfilt==='all'?' selected':'')+'>전체</option></select></div>';
+    h+=HREP.length?HREP.map(function(r){
+      var open=r.status==='open';
+      return '<div class="req" data-rid="'+esc(r.id)+'" data-kind="'+esc(r.kind)+'"><span class="badge '+(open?'used':'active')+'">'+(open?'미처리':r.status==='actioned'?'조치함':'기각')+'</span> '+esc(HK[r.kind]||r.kind)+' · '+esc(hcode(r.code))
+        +' · 대상 '+esc(r.target_nick||'(알 수 없음)')+(r.target_status?' · 현재 '+esc(HST[r.target_status]||r.target_status):'')+(r.prior>0?' <span class="badge revoked">이전 조치 '+Number(r.prior)+'건</span>':'')
+        +'<div class="meta">신고자 '+esc(r.reporter_nick||'(알 수 없음)')+' · '+fd(r.created_at)+(r.handled_at?' · 처리 '+fd(r.handled_at):'')+(r.action?' · '+esc(r.action):'')+'</div>'
+        +(r.reason?'<p style="margin-top:6px"><b>신고 내용</b> '+esc(r.reason)+'</p>':'')+(r.snapshot?'<div class="snap">'+esc(r.snapshot)+'</div>':'')
+        +(r.note?'<p class="meta">메모: '+esc(r.note)+'</p>':'')
+        +(open?'<textarea data-f="note" rows="2" maxlength="300" placeholder="처리 메모 (선택)"></textarea><div class="row"><button data-ha="hide">숨기기</button>'+(r.kind!=='profile'?'<button data-ha="delete">삭제</button>':'')+'<button data-ha="dismiss">기각</button></div>':'')+'</div>';
+    }).join(''):'<p class="sub" style="margin-top:12px">신고가 없어요.</p>';
+  }
+  $('hubBox').innerHTML=h; var f=$('hf'); if(f) f.onchange=function(){hfilt=f.value;hload()};
+}
+function hcode(c){return ({abuse:'욕설·비방',privacy:'개인정보 노출',spam:'광고·스팸',scam:'사기·사칭',danger:'위험·학대',illegal:'불법·유해',other:'기타'})[c]||c}
+async function hclick(e){
+  var b=e.target.closest('[data-ha]'); if(!b) return; var a=b.dataset.ha, card=b.closest('.req'), r, ok='저장했어요.';
+  var val=function(f){var x=card.querySelector('[data-f='+f+']');return x?x.value:''};
+  if(a==='save'||a==='add'){
+    var nm=val('name').trim(); if(!nm) return hmsg('분류 이름을 적어 주세요.',true);
+    var cur=CATS.find(function(c){return c.id===card.dataset.cid});
+    b.disabled=true; r=await sb.rpc('community_admin_category_save',{p_id:a==='add'?null:card.dataset.cid,p_name:nm,p_sort:parseInt(val('sort'),10)||0,p_active:a==='add'?true:(cur?cur.active:true)});
+    if(a==='add') ok='분류를 추가했어요.';
+  } else if(a==='toggle'){
+    var c2=CATS.find(function(c){return c.id===card.dataset.cid}); if(!c2) return;
+    if(c2.active&&!confirm('「'+c2.name+'」을 숨길까요? 숨겨도 기존 글은 그대로 두고, 「보이기」로 되돌릴 수 있어요.')) return;
+    b.disabled=true; r=await sb.rpc('community_admin_category_save',{p_id:c2.id,p_name:c2.name,p_sort:c2.sort,p_active:!c2.active}); ok=c2.active?'숨겼어요.':'다시 보이게 했어요.';
+  } else if(a==='del'){
+    var c3=CATS.find(function(c){return c.id===card.dataset.cid}); if(!c3) return;
+    if(!confirm('「'+c3.name+'」을 삭제할까요? 삭제하면 되돌릴 수 없어요. 글이 있으면 삭제하지 않고 숨김으로 바꿔요.')) return;
+    b.disabled=true; r=await sb.rpc('community_admin_category_delete',{p_id:c3.id});
+    ok=(r.data&&r.data.result==='deactivated')?'글이 있어 삭제하지 않고 숨김으로 바꿨어요.':'삭제했어요.';
+  } else if(a==='hide'||a==='delete'||a==='dismiss'){
+    var q={hide:'숨김 처리하면 이용자에게 보이지 않아요. 이 화면에서는 되돌릴 수 없어요. 숨길까요?',delete:'삭제하면 이용자에게 보이지 않고 되돌릴 수 없어요. 삭제할까요?',dismiss:'문제 없음으로 기각할까요? 처리 이력이 남아요.'}[a];
+    if(card.dataset.kind==='profile'&&a==='hide') q='프로필의 소개와 사진을 비워요. 이 화면에서는 되돌릴 수 없어요. 진행할까요?';
+    if(!confirm(q)) return;
+    b.disabled=true; r=await sb.rpc('community_hub_admin_act',{p_id:card.dataset.rid,p_action:a,p_note:val('note').trim()||null}); ok='처리했어요.';
+  } else return;
+  if(r.error){b.disabled=false;return hmsg(herr(r.error),true)}
+  hmsg(ok); hload();
+}
+window.addEventListener('load',function(){hubBoot()});
+})();
 </script>
 <script>(function(){var e=location.hash==="#embed"&&window.top!==window.self;if(e){document.documentElement.classList.add("embed");document.write("<style>.embed .tag{display:none}.embed .wrap{padding-top:6px!important}.embed body{background:transparent}</style>")}else{document.write('<script src="/global-nav.js?v=2.74.8" defer><\/script>')}})();</script>
 </body>
