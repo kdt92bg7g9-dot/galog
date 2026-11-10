@@ -38,6 +38,12 @@ window.PetSoft = (function () {
     } catch (e) { why = ''; }
     return { level, why, label: ['오늘도 든든해요', '살짝 살펴봐 주세요', '지금 확인해 주세요'][level], icon: ['shield', 'eye', 'alert'][level], tone: ['ok', 'warn', 'bad'][level] };
   }
+  /* 오늘 한 줄 요약 — 위 상태(알러지·일정)와 물 목표 달성률, 아래 카드가 쓰는 값만 문장으로 묶어요 */
+  function glance(st, ts) {
+    const a = ['알러지와 겹치는 기록이 없고', '오늘은 살펴볼 점이 하나 있고', '지금 확인할 점이 있고'][st.level] || '';
+    const w = ts && ts.goal ? `물은 목표의 ${Math.round((ts.ml || 0) / ts.goal * 100)}%를 마셨어요.` : '물 목표를 정하면 마신 양도 같이 알려 드려요.';
+    return `${a} ${w}`.trim();
+  }
   function hero() {
     try {
       if (!window.S || !S.pet) return '';
@@ -68,6 +74,7 @@ window.PetSoft = (function () {
       <div class="sf-who"><b>${esc(S.pet.name)}</b><span>${sub}</span></div>
       <div class="sf-state ${st.tone}">${ic(st.icon)}<div><b>${st.label}</b><span>${esc(st.why)}</span></div></div>
     </div>
+    <p class="sf-gl" data-glance="pet">${esc(glance(st, ts))}</p>
     <div class="sf-tiles">
       <button class="sf-tile" data-act="route" data-v="food"><span class="sf-ico">${ic('bowl')}</span><span class="sf-k">밥·간식</span><span class="sf-v">${feedN}<small>번</small></span><span class="sf-d">${ts.kcal != null ? ts.kcal + 'kcal' : '오늘 기록 ' + (feedN ? '있어요' : '없어요')}</span>${spark(feed7)}</button>
       <button class="sf-tile" data-act="route" data-v="water"><span class="sf-ico">${ic('drop')}</span><span class="sf-k">물</span>${ts.goal ? `<span class="sf-vr">${ring(wPct, wPct >= 70 ? 'ok' : wPct >= 40 ? 'warn' : 'low')}<span class="sf-v">${ts.has ? wMl : '—'}<small>ml</small></span></span>` : `<span class="sf-v">${ts.has ? wMl : '—'}<small>ml</small></span>`}<span class="sf-d">${ts.goal ? '참고 목표 ' + ts.goal + 'ml' : '오늘 기록 ' + (ts.has ? '있어요' : '없어요')}</span>${ts.goal ? '' : spark(w7)}</button>

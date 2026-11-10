@@ -102,6 +102,16 @@ export default function HomePage() {
   const completed = disposals.filter((d) => isCompleted(d)).length;
   const pending = disposals.filter((d) => !isCompleted(d)).length;
 
+  // 위쪽 한 줄 요약 — 아래 카드에서 이미 계산한 값(보유 수·현재 가치·구매가·처분 준비)만 문장으로 묶습니다.
+  const heldCount = assets.filter((a) => isHeld(a)).length;
+  const glance = (() => {
+    if (assets.length === 0) return '아직 등록한 자산이 없어요. 첫 자산을 등록하면 현재 가치와 감가상각을 계산해 드려요.';
+    const gap = stats.totalPurchase > 0 ? Math.round((stats.totalEstimated / stats.totalPurchase - 1) * 100) : null;
+    const val = gap === null ? '' : gap === 0 ? '로 구매가와 같고' : `로 구매가보다 ${Math.abs(gap)}% ${gap < 0 ? '낮고' : '높고'}`;
+    const tail = pending > 0 ? `처분 준비 중인 자산이 ${pending}건 있어요.` : '지금 챙길 처분 건은 없어요.';
+    return `보유 자산 ${heldCount}개의 현재 가치는 ${formatKrwShort(stats.totalEstimated)}${val || '이고'}, ${tail}`;
+  })();
+
   // ── 화면 조각들 (모드에 따라 순서만 바뀝니다)
   const blocks: Record<ModeSection, React.ReactNode> = {
     holdings: (
@@ -183,6 +193,7 @@ export default function HomePage() {
 
   return (
     <main className="space-y-3">
+      <section className="card card-pad" aria-label="한 줄 요약" data-glance="asset"><p className="text-[13px] font-semibold leading-relaxed">{glance}</p></section>
       {/* 모드별 진행 카드 — 이 화면의 중심입니다 */}
       <ModeProgressPanel progress={progress} />
 

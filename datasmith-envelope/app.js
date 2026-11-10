@@ -418,11 +418,22 @@
   }
 
   /* ---------- 분석 (시각 대시보드) ---------- */
+  /* 위쪽 한 줄 요약 — 아래 카드(보낸·받은 합계, 못 갚은 경조사비)와 같은 계산값만 써요 */
+  function glanceLine(rows) {
+    if (!rows.length) return '<div class="dsgl" data-glance="envelope">이 기간에는 기록이 없어요. 경조사비를 기록하면 주고받은 흐름을 한 줄로 알려 드려요.</div>';
+    var o = 0, i = 0, pm = {};
+    rows.forEach(function (r) { var k = D.key(r.person); pm[k] = pm[k] || { o: 0, i: 0 }; if (r.direction === 'out') { o += r.amount; pm[k].o += r.amount; } else { i += r.amount; pm[k].i += r.amount; } });
+    var pend = Object.keys(pm).map(function (k) { return pm[k].i - pm[k].o; }).filter(function (x) { return x > 0; });
+    var sum = pend.reduce(function (a, b) { return a + b; }, 0);
+    var t = rows.length + '건 중 보낸 경조사비는 ' + won(o) + ', 받은 경조사비는 ' + won(i) + '이에요';
+    t += pend.length ? ' · 받은 게 더 많아 아직 못 갚은 분은 ' + pend.length + '명(' + won(sum) + ')이에요.' : ' · 아직 못 갚은 분은 없어요.';
+    return '<div class="dsgl" data-glance="envelope">' + esc(t) + '</div>';
+  }
   function viewDash() {
     var yrs = {}; S.rows.forEach(function (r) { yrs[r.event_date.slice(0, 4)] = 1; }); var yl = Object.keys(yrs).sort().reverse();
     if (S.dy !== 'all' && yl.indexOf(S.dy) < 0) S.dy = 'all';
     var rows = S.dy === 'all' ? S.rows : S.rows.filter(function (r) { return r.event_date.slice(0, 4) === S.dy; });
-    var h = '<div class="card"><h2>분석</h2><p class="sub">기록을 한눈에 볼 수 있는 그림이에요. 기간을 골라 보세요.</p><div class="seg2 wrapseg" role="group" aria-label="기간">'
+    var h = glanceLine(rows) + '<div class="card"><h2>분석</h2><p class="sub">기록을 한눈에 볼 수 있는 그림이에요. 기간을 골라 보세요.</p><div class="seg2 wrapseg" role="group" aria-label="기간">'
       + ['all'].concat(yl).map(function (y) { return '<button type="button" data-act="dyear" data-v="' + y + '" aria-pressed="' + (S.dy === y) + '">' + (y === 'all' ? '전체' : y === '1990' ? '날짜 모름' : y + '년') + '</button>'; }).join('') + '</div></div>';
     if (!rows.length) return h + '<div class="card empty">이 기간에는 기록이 없어요. 장부에 기록을 추가하면 그림이 채워져요.</div>';
     var o = 0, i = 0, no = 0, ni = 0, att = 0, ab = 0, ppl = {};

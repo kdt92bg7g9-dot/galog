@@ -211,7 +211,7 @@
     var goal = onDays().length, wkN = Object.keys(wk).length;
     var mo = d.filter(function (s) { return ym(new Date(s.started_at)) === ym(now); });
     var moSec = mo.reduce(function (a, s) { return a + (s.duration_sec || 0); }, 0), moVol = mo.reduce(function (a, s) { return a + sessVol(s.id); }, 0);
-    var h = dashHero(d, wk, wkN, goal, wkStart, now) + '<div class="kpis k3"><div class="kpi"><div class="l">이번 달 운동 시간</div><div class="v num">' + mins(moSec) + '</div><div class="s">' + mo.length + '회</div></div>'
+    var h = glanceLine(d, wkN, goal, now) + dashHero(d, wk, wkN, goal, wkStart, now) + '<div class="kpis k3"><div class="kpi"><div class="l">이번 달 운동 시간</div><div class="v num">' + mins(moSec) + '</div><div class="s">' + mo.length + '회</div></div>'
       + '<div class="kpi"><div class="l">이번 달 총 볼륨</div><div class="v num">' + vol(moVol) + '</div><div class="s">횟수 × 무게</div></div>'
       + '<div class="kpi"><div class="l">마지막 운동</div><div class="v num">' + (d[0] ? dayDiff(d[0].started_at, now) === 0 ? '오늘' : dayDiff(d[0].started_at, now) + '일 전' : '-') + '</div><div class="s">' + (d[0] ? esc((d[0].parts || []).join('·') || SPORT_KO[d[0].sport]) : '기록 없음') + '</div></div></div>';
     h += weeksChart(d, wkStart) + partMix(now);
@@ -224,6 +224,17 @@
     if (X('WK_MEAL')) h += WK_MEAL.dashCard();
     if (d.length) h += '<div class="card"><h2>최근 기록</h2><div class="list">' + d.slice(0, 5).map(sessRow).join('') + '</div></div>';
     return h + foot();
+  }
+  /* 대시보드 위쪽 한 줄 요약 — 아래 카드(이번 주 링·마지막 운동·30일 부위 비중)가 쓰는 값으로만 만들어요 */
+  function glanceLine(d, wkN, goal, now) {
+    if (!d.length) return '<div class="dsgl" data-glance="workout">아직 운동 기록이 없어요. 첫 운동을 기록하면 이번 주 진행과 부위 균형을 알려 드려요.</div>';
+    var from = new Date(now); from.setDate(from.getDate() - 30);
+    var m = {}, tot = 0; S.sets.forEach(function (x) { if (new Date(x.done_at) >= from && x.part) { m[x.part] = (m[x.part] || 0) + 1; tot++; } });
+    var ks = Object.keys(m).sort(function (a, b) { return m[b] - m[a]; });
+    var ago = dayDiff(d[0].started_at, now), last = ago === 0 ? '오늘 운동했고' : '마지막 운동은 ' + ago + '일 전이고';
+    var wkTxt = goal ? (wkN >= goal ? '이번 주 목표 ' + goal + '일을 채웠고' : '이번 주 ' + wkN + '일 운동해 목표까지 ' + (goal - wkN) + '일 남았고') : '이번 주 ' + wkN + '일 운동했고';
+    var bal = !tot ? '부위 기록이 쌓이면 균형도 알려 드려요.' : (ks.length >= 2 && m[ks[0]] / tot >= 0.5) ? '최근 30일은 ' + ks[0] + ' 비중이 ' + Math.round(m[ks[0]] / tot * 100) + '%로 높아요.' : '최근 30일 부위 비중은 고른 편이에요.';
+    return '<div class="dsgl" data-glance="workout">' + esc(wkTxt + ' ' + last + ' ' + bal) + '</div>';
   }
   /* 대시보드 시각화: 이번 주 링 · 요일 점 · 최근 8주 막대 · 부위 비중 */
   function dashHero(d, wk, wkN, goal, wkStart, now) {

@@ -1206,6 +1206,7 @@ textarea.input,.input--area{
 
 /* ---------- v69: 조회 기록 전문 테이블 ---------- */
 .logstats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.dsgl{margin:0 0 14px;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--ink);font-size:14px;font-weight:600;line-height:1.6}
 .logstat{background:var(--surface);border:1px solid var(--line);padding:12px 14px;display:flex;flex-direction:column;gap:4px}
 .logstat__k{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .logstat__v{font-family:var(--mono);font-size:20px;font-weight:600;color:var(--ink);line-height:1.2}
@@ -5123,8 +5124,13 @@ function panelLogs() {
           '<td>' + (lab ? esc(lab) : '<span class="logdim">—</span>') + '</td></tr>';
       }).join("")
     : '<tr><td colspan="4"><div class="logempty">조회 기록이 없어요.<span>코드로 이력서를 보면 이곳에 기록이 쌓여요.</span></div></td></tr>';
+  const glanceTxt = !logs.length
+    ? L("아직 이력서를 본 기록이 없어요. 코드를 보내면 여기에 조회가 쌓여요.", "No views yet. Share a code and views will appear here.")
+    : L("최근 7일에 " + cWeek + "번(오늘 " + cToday + "번) 조회됐고, 코드 " + Object.keys(uniq).length + "개가 쓰였어요.",
+        "Viewed " + cWeek + " time(s) in the last 7 days (" + cToday + " today), using " + Object.keys(uniq).length + " code(s).");
   return pageHead("조회 기록", "발급한 코드로 이력서를 본 내역이에요. 최근 200건까지 표시돼요.",
       '<button class="btn btn--sm" data-act="logs-csv"' + (logs.length ? "" : " disabled") + '>CSV 내보내기</button>') +
+    '<p class="dsgl" data-glance="cv">' + esc(glanceTxt) + '</p>' +
     '<div class="logstats">' + stat("총 조회", logs.length) + stat("오늘", cToday) + stat("최근 7일", cWeek) + stat("사용된 코드", Object.keys(uniq).length) + '</div>' +
     '<div class="panel"><div class="panel__head"><div><p class="panel__title">조회 내역</p><p class="panel__note">최근 조회순</p></div>' +
       '<span class="pill pill--on"><i></i>' + logs.length + '건</span></div>' +

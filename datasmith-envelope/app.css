@@ -238,3 +238,5 @@ b.nm .nab{flex:none;white-space:nowrap}
 @media (max-width:760px){
   .tabs{position:sticky;top:calc(var(--livera-cbar-h,44px) + env(safe-area-inset-top,0px) + var(--livera-banner-h,0px));z-index:40;background:var(--u-surf,var(--surf,var(--card,#fff)));box-shadow:0 8px 14px -10px rgba(0,0,0,.28)}
 }
+
+.dsgl{margin:0 0 12px;padding:12px 14px;border:1px solid var(--hair2);border-left:3px solid var(--gold);border-radius:10px;background:var(--bg);font-size:14px;font-weight:600;line-height:1.6}

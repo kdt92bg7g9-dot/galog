@@ -159,7 +159,7 @@
       var t = pnl(rows, S.month), pv = pnl(rows, addM(S.month, -1));
       var has = rows.some(function (x) { return x.month.slice(0, 7) === S.month; });
       var kpi = function (l, v, s, cls, hi) { return '<div class="kpi' + (hi ? ' hi' : '') + '"><div class="l">' + l + '</div><div class="v num ' + (cls || '') + '">' + v + '</div><div class="s">' + (s || '&nbsp;') + '</div></div>'; };
-      var html = head() + monthBar();
+      var html = head() + monthBar() + glanceLine(t, pv, has);
       var dueN = S.month <= ym(new Date()) ? O.fixDue(rs[2], rs[3], S.month) : [];
       if (dueN.length) { var nearN = S.month === ym(new Date()) ? O.fixNear(dueN, today()) : []; html += '<div class="card tint"><h2>고정비 ' + dueN.length + '건을 아직 기록하지 않았어요</h2><p class="sub">' + dueN.map(function (x) { return esc(x.fix.name); }).join(' · ') + '</p>' + (nearN.length ? '<p class="sub" style="margin:-6px 0 12px">결제일 · ' + nearN.map(function (x) { return esc(x.fix.name) + ' ' + x.date.slice(5).replace('-', '/') + ' (' + O.dayLabel(x.days) + ')'; }).join(' · ') + '</p>' : '') + '<button class="btn pri" data-act="tab" data-v="fix">한 번에 기록하러 가기</button></div>'; }
       var bsm = canV('ar') ? O.billSummary(rs[4], today()) : null;
@@ -209,6 +209,16 @@
     }).catch(fail);
   }
 
+  /* 대시보드 위쪽 한 줄 요약 — 아래 카드(영업이익·지난달 비교·고정비 비중)와 같은 계산값만 써요 */
+  function glanceLine(t, pv, has) {
+    if (!has) return '<div class="dsgl" data-glance="business">' + mLabel(S.month) + '에는 기록이 없어요. 매출과 비용을 기록하면 손익을 한 줄로 알려 드려요.</div>';
+    var op = t.OP >= 0 ? '영업이익 ' + won(t.OP) : '영업손실 ' + won(-t.OP);
+    var s1 = mLabel(S.month) + ' 매출 ' + won(t.R) + '에 ' + op + '이에요';
+    var extra = '';
+    if (pv.R > 0 && t.R > 0) { var g = Math.round((t.R / pv.R - 1) * 100); extra = Math.abs(g) < 1 ? ', 매출은 지난달과 비슷해요' : ', 매출은 지난달보다 ' + Math.abs(g) + '% ' + (g > 0 ? '늘었어요' : '줄었어요'); }
+    try { var fi = O.fixedInsight(t, S.cats); if (fi && fi.level === 'high') extra += (extra ? ' · ' : ', ') + '고정비 비중이 ' + Math.round(fi.share * 100) + '%로 높아요'; } catch (e) {}
+    return '<div class="dsgl" data-glance="business">' + esc(s1 + extra + '.') + '</div>';
+  }
   /* ---------- 대시보드: 지출 순위 · 고정비 비중 · 급증 알림 (Envelope 의 순위 행, Asset 의 고정비 비중 표현과 같은 디자인 언어) ---------- */
   function kwBtn(id, label) { return tabOk('entry') ? '<button type="button" class="kw" data-act="kwcat" data-id="' + id + '" aria-label="' + esc(label) + ' 내역만 보기">' + esc(label) + '</button>' : esc(label); }
   function behTag(c) { return c.kind === 'cogs' ? '원가' : c.behavior === 'fixed' ? '고정' : '변동'; }
