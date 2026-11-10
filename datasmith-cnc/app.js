@@ -1,4 +1,4 @@
-/* C/C — 경조사 장부 (보낸 경조사비 · 받은 경조사비)
+/* Envelope — 경조사 장부 (보낸 경조사비 · 받은 경조사비)
    · 모든 기록은 본인 계정에만 저장되며(RLS) 다른 이용자에게 공개되지 않습니다.
    · AI·외부 API 를 자동으로 호출하지 않습니다. "AI로 변환"은 이용자가 직접 복사·붙여넣는 방식입니다. */
 (function () {
@@ -58,7 +58,7 @@
           + (ow ? '<span class="uw">답례 ' + manwon(ow) + '</span>' : '<span class="num">' + (r.amount ? won(r.amount) : '—') + '</span>') + '</button>';
       }).join('')
       + (L.length > 5 ? '<p class="sub">외 ' + (L.length - 5) + '건 — 정렬을 「예정 먼저」로 바꾸면 모두 볼 수 있어요.</p>' : '')
-      + '<p class="sub upn">알림은 내 계정 &gt; 알림 설정(C/C)에서 켜고 끌 수 있어요. 이메일·푸시는 직접 켜야 와요.</p></div>';
+      + '<p class="sub upn">알림은 내 계정 &gt; 알림 설정(Envelope)에서 켜고 끌 수 있어요. 이메일·푸시는 직접 켜야 와요.</p></div>';
   }
 
   /* 이름 옆 라벨(불참·대체·미초대): 좁은 화면에서는 첫 라벨만 보이고 나머지는 「+N」으로 묶습니다(넓은 화면·삭제 확인창은 모두 표시) */
@@ -123,7 +123,7 @@
   /* ---------- 틀 ---------- */
   var TABS = [['book', '장부'], ['people', '사람'], ['dash', '분석'], ['ab', '주소록'], ['prep', '기록하기'], ['imp', '가져오기'], ['set', '설정']];
   function head() {
-    return '<div class="head"><div class="grow"><div class="tag">C/C</div><h1>경조사 장부</h1><p class="sub">기쁜 일 슬픈 일에 주고받은 경조사비를 기록해요</p></div></div>'
+    return '<div class="head"><div class="grow"><div class="tag">Envelope</div><h1>경조사 장부</h1><p class="sub">기쁜 일 슬픈 일에 주고받은 경조사비를 기록해요</p></div></div>'
       + '<div class="tabs" role="tablist">' + TABS.map(function (t) { return '<button role="tab" aria-selected="' + (S.tab === t[0]) + '" data-act="tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
   }
   function foot() { return '<p class="note">경조사 기록은 내 계정에만 저장되고 다른 이용자에게 공개되지 않아요. 지인의 이름·연락처·계좌번호 같은 <b>다른 사람의 정보</b>는 경조사 용도로만 보관해 주세요(주민등록번호는 저장되지 않아요). 「경조사비 참고」의 일반 범위는 많이 쓰는 관행을 정리한 참고값이에요. 공식 기준이나 통계는 아니에요. 문의: ' + MAIL + '</p>'; }
@@ -535,7 +535,7 @@
   function restore(f) {
     if (!f) return; var r = new FileReader(); r.onload = function () {
       var o; try { o = JSON.parse(r.result); } catch (e) { return toast('백업 파일을 읽지 못했어요. 파일을 확인하고 다시 골라 주세요', true); }
-      if (!o || o.app !== 'datasmith-cnc' || !Array.isArray(o.entries)) return toast('C/C 백업 파일이 아니에요. 파일을 다시 확인해 주세요', true);
+      if (!o || o.app !== 'datasmith-cnc' || !Array.isArray(o.entries)) return toast('Envelope 백업 파일이 아니에요. 파일을 다시 확인해 주세요', true);
       confirmDlg('백업 복원', '백업에 있는 <b>' + o.entries.length + '건</b>을 불러와요. 같은 기록은 백업 내용으로 덮어쓰고, 지금 기록은 지우지 않아요.', '복원').then(function (ok) {
         if (!ok) return; S.sb.rpc('cnc_import', { p_json: o }).then(function (x) { if (x.error) throw x.error; return loadAll(); }).then(function () { render(); toast('복원했어요'); }).catch(function (e) { toast('복원하지 못했어요 — ' + errMsg(e), true); });
       });

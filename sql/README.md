@@ -170,11 +170,11 @@ psql로 실행할 때는 이 파일들을 쓰지 말고 000-master-all-in-one.sq
 - 되돌리기: https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1035-storage-quota-rollback.sql
 - 선행: 1020(멤버십)·최고관리자 함수. 실행 전에는 아무 변화 없음(화면 카드는 숨김).
 
-## 1036 DATASMITH C/C 경조사 장부 — C/C 이용에 필요 (선택이지만 C/C 사용 시 필수)
+## 1036 DATASMITH Envelope 경조사 장부 — Envelope 이용에 필요 (선택이지만 Envelope 사용 시 필수)
 - 서비스 목록에 'cnc' 추가 · 권한 제약 확장 · 경조사 기록 표(본인만 접근, 5,000건 한도) · 통합 백업(cnc_export/cnc_import).
 - https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1036-cnc-service.sql
 - 되돌리기: https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1036-cnc-service-rollback.sql
-- 선행: 1020(멤버십). 실행 전에는 C/C 가 "이용 권한 없음"으로 보입니다(기존 서비스는 영향 없음).
+- 선행: 1020(멤버십). 실행 전에는 Envelope 가 "이용 권한 없음"으로 보입니다(기존 서비스는 영향 없음).
 
 ## 1037 서비스 평가·희망 구독료 설문 (선택)
 - 별점·유료 전환 의향·희망 월 구독료·의견 수집, 최고관리자 집계/CSV(ADMIN CONSOLE → 서비스 평가 집계). 이메일 저장 없음(익명 코드). 이 SQL 이 없으면 평가 카드는 표시되지 않습니다.
@@ -182,13 +182,13 @@ psql로 실행할 때는 이 파일들을 쓰지 말고 000-master-all-in-one.sq
 - 되돌리기: https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1037-service-feedback-rollback.sql
 - 선행: 최고관리자 함수(livera_is_super_admin).
 
-## 1038 C/C 주소록 — 연락처·계좌번호 보관 (선택, 주소록 기능에 필요)
+## 1038 Envelope 주소록 — 연락처·계좌번호 보관 (선택, 주소록 기능에 필요)
 - 본인만 접근(RLS) · 5,000명 한도 · 주민등록번호 형태 서버 차단 · 통합 백업(cnc_export/cnc_import)에 주소록 포함. 이 SQL 이 없으면 「주소록」 탭은 "준비 중" 으로 표시되고 장부는 그대로 동작합니다.
 - https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1038-cnc-contacts.sql
 - 되돌리기: https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1038-cnc-contacts-rollback.sql
 - 선행: 1036.
 
-## 1039 C/C 「기타」 경조사 직접 입력 이름 (선택)
+## 1039 Envelope 「기타」 경조사 직접 입력 이름 (선택)
 - 구분이 「기타」일 때 이용자가 적은 이름(상견례·입학식 등)을 전용 칸에 저장, 백업 포함. 이 SQL 이 없어도 직접 입력은 되고 이름이 메모 앞 「[이름]」으로 저장됩니다.
 - https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1039-cnc-kind-label.sql
 - 되돌리기: https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1039-cnc-kind-label-rollback.sql
@@ -200,7 +200,7 @@ psql로 실행할 때는 이 파일들을 쓰지 말고 000-master-all-in-one.sq
 - 되돌리기: https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1040-complete-backup-rollback.sql
 - 선행: 없음 (함수 1개 추가, 데이터 변경 없음).
 
-## 1041 C/C 관계에 「학교」 추가 (선택)
+## 1041 Envelope 관계에 「학교」 추가 (선택)
 - 관계 목록에 「학교」(동창·선후배·선생님) 추가. 이 SQL 을 실행하기 전에는 「학교」를 골라도 「친구」로 저장되고 화면에서 안내합니다(데이터는 안전).
 - https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1041-cnc-relation-school.sql
 - 되돌리기: https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1041-cnc-relation-school-rollback.sql
@@ -218,7 +218,7 @@ psql로 실행할 때는 이 파일들을 쓰지 말고 000-master-all-in-one.sq
 - 되돌리기: https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1043-storage-plan-edit-rollback.sql
 - 선행: 1035.
 
-## 1044 C/C 「초대 / 미초대」 구분 (선택)
+## 1044 Envelope 「초대 / 미초대」 구분 (선택)
 - 기록에 초대 여부(기본: 초대)를 저장. 미초대는 목록에 「미초대」 라벨로 표시. 이 SQL 전에는 「미초대」를 골라도 「초대」로 저장되고 화면에 안내가 뜹니다(데이터는 안전).
 - https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1044-cnc-invited.sql
 - 되돌리기: https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1044-cnc-invited-rollback.sql (미초대 표시값은 사라짐)

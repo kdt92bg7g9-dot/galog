@@ -209,7 +209,7 @@
     }).catch(fail);
   }
 
-  /* ---------- 대시보드: 지출 순위 · 고정비 비중 · 급증 알림 (C/C 의 순위 행, Asset 의 고정비 비중 표현과 같은 디자인 언어) ---------- */
+  /* ---------- 대시보드: 지출 순위 · 고정비 비중 · 급증 알림 (Envelope 의 순위 행, Asset 의 고정비 비중 표현과 같은 디자인 언어) ---------- */
   function kwBtn(id, label) { return tabOk('entry') ? '<button type="button" class="kw" data-act="kwcat" data-id="' + id + '" aria-label="' + esc(label) + ' 내역만 보기">' + esc(label) + '</button>' : esc(label); }
   function behTag(c) { return c.kind === 'cogs' ? '원가' : c.behavior === 'fixed' ? '고정' : '변동'; }
   function rkRow(n, o, right, sub, w) {

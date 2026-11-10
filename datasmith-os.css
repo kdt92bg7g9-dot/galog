@@ -193,3 +193,17 @@ body.os-drawer-open #os-bar{z-index:90}
 #os-dock .dk{border-radius:14px;border:1px solid color-mix(in srgb,var(--os-accent) 22%,transparent);background:color-mix(in srgb,var(--os-accent) 6%,var(--bg,#0A0A0B))}
 html[data-theme="light"] #os-dock .dk{background:#fff;border-color:rgba(10,10,11,.10);box-shadow:0 1px 2px rgba(10,10,11,.06)}
 #os-dock .dk:hover{border-color:var(--os-accent)}
+
+/* v3.3.49 앱 바로가기 디자인 개선: 서비스 색 아이콘 + 윗선, 이름 아래 한국어 라벨 */
+#os-dock .dk{min-height:104px;padding:14px 6px 12px;gap:6px;border-top:3px solid var(--scd,var(--os-accent));justify-content:flex-start;overflow:visible;white-space:normal;text-align:center}
+#os-dock .dk .ic{width:44px;height:44px;border-radius:12px;align-items:center;justify-content:center;color:var(--scd,var(--os-accent));background:color-mix(in srgb,var(--scd,var(--os-accent)) 16%,transparent)}
+html[data-theme="light"] #os-dock .dk .ic{color:var(--scl,var(--os-accent));background:color-mix(in srgb,var(--scl,var(--os-accent)) 12%,#fff)}
+html[data-theme="light"] #os-dock .dk{border-top-color:var(--scl,var(--os-accent))}
+#os-dock .dk .ic svg{width:24px;height:24px}
+#os-dock .dk .lbl{font-size:13.5px;font-weight:700;letter-spacing:-.01em;line-height:1.2}
+#os-dock .dk .kl{display:block;max-width:100%;font-size:10.5px;font-weight:500;line-height:1.35;color:var(--mid,#8E8D8A);letter-spacing:0;word-break:keep-all}
+#os-dock .dk .pin{top:7px;right:8px;font-size:9px}
+#os-dock .dk.lk{opacity:.6}
+@media (max-width:719px){#os-dock .dk{min-height:112px}}
+#os-dock{align-items:stretch}
+#os-dock .dk{height:100%}

@@ -307,7 +307,7 @@
   ]
  },
  "cnc": {
-  "name": "C/C",
+  "name": "Envelope",
   "steps": [
    {
     "t": "경조사 장부",

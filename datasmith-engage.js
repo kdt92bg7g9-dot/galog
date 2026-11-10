@@ -1,4 +1,4 @@
-/* DATASMITH 사용 목표 · 연속 기록 — Asset · Pet · CV · Business · Workout · C/C 공통 (sql/1060)
+/* DATASMITH 사용 목표 · 연속 기록 — Asset · Pet · CV · Business · Workout · Envelope 공통 (sql/1060)
    · 왼쪽 아래 작은 칩(이번 주 n/목표) → 누르면 목표 정하기 · 이번 주 기록 · 연속 · 오랜만 안내 · 첫 7일 가이드 · 브라우저 알림 켜기
    · 「기록한 날」은 이용자가 이 서비스에 자료를 저장·수정한 날(서비스 이름 + 날짜)만 서버에 남기고, 내용은 저장하지 않아요.
    · sql/1060 을 아직 안 돌렸으면 아무것도 보이지 않아요(오류도 없음). */
@@ -8,7 +8,7 @@
   var P = location.pathname, M = { 'datasmith-asset': 'asset', 'datasmith-pet': 'pet', 'datasmith-cv': 'cv', 'datasmith-workout': 'workout', 'datasmith-business': 'business', 'datasmith-cnc': 'cnc' };
   var SVC = null, k; for (k in M) if (P.indexOf('/' + k + '/') === 0) SVC = M[k];
   if (!SVC) return;
-  var NAME = { asset: 'Asset', pet: 'Pet', cv: 'CV', workout: 'Workout', business: 'Business', cnc: 'C/C' }[SVC];
+  var NAME = { asset: 'Asset', pet: 'Pet', cv: 'CV', workout: 'Workout', business: 'Business', cnc: 'Envelope' }[SVC];
   var VAPID = 'BHB0raJJKss_mwywRSTJrTFRQUX_LY1vbKGlwRgOoPavLgAm6JIw__MIF3Ttb-YVkwAEBJIfNkis9u8xOxWY5J4';
   var sb = null, uid = null, S = null, chip = null, sheet = null;
   function ls(g, key, v) { try { if (g) return localStorage.getItem(key); localStorage.setItem(key, v); } catch (e) {} return null; }
@@ -26,7 +26,7 @@
   function css() {
     if (document.getElementById('ds-eng-css')) return;
     var s = document.createElement('style'); s.id = 'ds-eng-css';
-    s.textContent = '#ds-eng{position:fixed;left:118px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:900;height:44px;max-width:calc(100vw - 134px);padding:0 14px;border-radius:22px;border:1px solid rgba(244,243,239,.3);background:rgba(20,20,22,.92);color:#F4F3EF;font:600 12.5px/1 inherit;font-family:inherit;display:flex;align-items:center;gap:8px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+    s.textContent = '#ds-eng{position:fixed;left:170px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:900;height:44px;max-width:calc(100vw - 184px);padding:0 14px;border-radius:22px;border:1px solid rgba(244,243,239,.3);background:rgba(20,20,22,.92);color:#F4F3EF;font:600 12.5px/1 inherit;font-family:inherit;display:flex;align-items:center;gap:8px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
       + '#ds-eng i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#8E8D8A;flex:none}#ds-eng.ok i{background:#6CC28A}#ds-eng.warn i{background:#E8B04A}'
       + '#ds-engs{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}'
       + '#ds-engs .c{width:100%;max-width:480px;max-height:86vh;overflow:auto;background:#17171A;color:#F4F3EF;border:1px solid rgba(244,243,239,.18);border-radius:16px 16px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));font-family:inherit}'

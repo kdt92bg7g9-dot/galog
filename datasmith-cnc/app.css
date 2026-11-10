@@ -1,4 +1,4 @@
-/* C/C — 경조사 장부 전용 스타일 (공통 틀은 Business app.css, 포인트 색은 datasmith-brand.css 의 cnc 로즈)
+/* Envelope — 경조사 장부 전용 스타일 (공통 틀은 Business app.css, 포인트 색은 datasmith-brand.css 의 cnc 로즈)
    독창 요소: 가운데 "/" 기둥을 중심으로 보낸 마음(왼쪽)과 받은 마음(오른쪽)이 시간순으로 놓이는 양면 장부 */
 .head{align-items:flex-start}
 .tabs{overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}

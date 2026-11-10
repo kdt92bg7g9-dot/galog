@@ -39,8 +39,8 @@
     },
     {
       "key": "cnc",
-      "name": "C/C",
-      "initial": "C/",
+      "name": "Envelope",
+      "initial": "E/",
       "color": "#D79AAE",
       "raw": "주고받은 마음의 기록",
       "made": "잊지 않고 마음을 전하는 장부",

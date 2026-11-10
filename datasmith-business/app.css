@@ -174,7 +174,7 @@ label.chk{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;margin:1
 #calc-out h2{margin-bottom:6px}
 .code{font-family:ui-monospace,Menlo,monospace;font-size:22px;font-weight:700;letter-spacing:.08em;text-align:center;padding:18px 8px;margin:10px 0;border:1px dashed var(--gold);border-radius:12px;background:var(--bg);user-select:all;word-break:break-all}
 
-/* v2.47 지출 순위 · 고정비 비중 · 키워드로 내역 찾기 · 항목 구분 (C/C 순위 행, Asset 고정비 비중과 같은 표현) */
+/* v2.47 지출 순위 · 고정비 비중 · 키워드로 내역 찾기 · 항목 구분 (Envelope 순위 행, Asset 고정비 비중과 같은 표현) */
 .rkl{display:grid;margin-top:10px}
 .rkr{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:3px 10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--hair);padding:10px 0;color:inherit;font:inherit}
 .rkl .rkr:last-child{border-bottom:0}

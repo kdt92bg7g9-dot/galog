@@ -38,11 +38,11 @@ window.DS_SERVICES = [
     features: ['경력·경험·성과 문서 등록·수정', 'PDF 저장·인쇄, 영문 자동 번역(참고용)', '문서별 고유 ID 공유, 초대·보기 코드 발급·만료·회수', '보기 요청과 안내 메일'],
     access: ['Free · 7일 체험', 'Plus', 'Premium', 'Elite', 'Master'], accessNote: 'Free는 7일 체험(서비스 1개·계정당 1회), Plus · Premium · Elite는 등급에 따라 정해진 개수만큼 서비스를 고르고, Master는 멤버십 대상 서비스를 모두 쓸 수 있어요.' },
   { key: 'workout', svc: 'workout', name: 'Workout', desc: '종합 운동 기록 · 분석 · 커뮤니티', url: '/datasmith-workout/', prefix: '/datasmith-workout', light: '#9A3D2B', dark: '#F0A58F',
-    overview: '헬스·골프·러닝 등 여러 운동을 스톱워치로 기록하고, 종목마다 기록 방식(스톱워치 로직)을 직접 만들어 보고서로 확인해요. 원하면 다른 이용자와 방식과 운동을 나눌 수도 있는 종합 운동 기록 서비스예요.',
+    overview: '헬스·골프·러닝 등 여러 운동을 스톱워치로 기록하고, 종목마다 기록 방식을 직접 만들어 보고서로 확인해요. 원하면 다른 이용자와 방식과 운동을 나눌 수도 있는 종합 운동 기록 서비스예요.',
     purpose: '헬스·골프·러닝 등 어떤 운동이든 나만의 방식으로 기록하고, 쌓인 기록을 보고서와 통계로 돌아보며 꾸준히 운동하는 습관을 만들도록 도와요. 의학·건강 상담이 아닌 기록 도구이며, 칼로리·분석은 참고용 추정값이에요.',
     features: ['운동별 ▶ 버튼으로 YouTube 동작 영상 찾아보기', '세트마다 큰 「완료」 버튼만 누르면 기록(횟수 세기 없음, 휴식 알려 줌)', '몸 그림으로 부위 선택, 종목 목록·직접 추가', '요일별 분할 루틴과 내 기록 기반 추천', '종목 직접 추가와 종목별 기록 방식 만들기·미리보기(예: 골프 18홀 홀별 타수·시간·거리) — 헬스가 기본 예시, 튜토리얼 제공', '월별 보고서와 내가 정하는 보고서 항목(평균·최소·최대·합계·수식)', '예상 소모 칼로리와 인바디 기록 쌓기·참고용 분석(선택, 별도 동의)', '내가 만든 기록 방식 나누기·불러오기', '커뮤니티(선택): 운동 공개·좋아요, 인증 전문가 조언', '실시간 랭킹과 타이틀(오늘은 내가 1등 등), 대표 타이틀 선택', '백업 내보내기·복원'],
     access: ['Free · 7일 체험', 'Plus', 'Premium', 'Elite', 'Master'], accessNote: '멤버십 등급에 따라 쓸 서비스를 골라요. Master는 모든 서비스를 쓸 수 있어요.' },
-  { key: 'cnc', svc: 'cnc', logo: 'cnc', name: 'C/C', desc: '경조사 장부 · 주고받은 경조사비', url: '/datasmith-cnc/', prefix: '/datasmith-cnc', light: '#94506A', dark: '#D79AAE',
+  { key: 'cnc', svc: 'cnc', logo: 'cnc', name: 'Envelope', desc: '경조사 장부 · 주고받은 경조사비', url: '/datasmith-cnc/', prefix: '/datasmith-cnc', light: '#94506A', dark: '#D79AAE',
     overview: '결혼·장례·돌 등 경조사에서 내가 보낸 경조사비와 받은 경조사비를 한 장부에 기록하고, 사람별로 주고받은 내역을 보고, 다음 경조사비도 내 기록을 보고 참고할 수 있는 경조사 장부 서비스예요.',
     purpose: '수기 장부·엑셀에 흩어진 경조사 기록을 한곳에 모아, 누구와 언제 어떤 마음을 주고받았는지 잊지 않고 다음 경조사를 부담 없이 준비하도록 도와요. 일반 범위는 많이 쓰이는 관행을 정리한 참고값이며 공식 기준이 아니에요. 경조사에 필요한 지인의 연락처·계좌번호는 원하면 주소록에 보관할 수 있고, 내 계정에만 저장돼요.',
     features: ['주소록: 연락처·계좌번호 보관, 휴대폰 연락처(.vcf)·CSV 일괄 추가·수정, 체크박스 일괄 삭제', '목록·양면 두 가지 장부 보기(월별 총 인원·참석·불참 요약)와 받은 경조사비에 바로 답하는 「답례」 버튼', '경조사(결혼·장례·돌·생신·집들이 등) 기록: 날짜·이름·관계·금액·형태·참석 여부·메모', '사람별 주고받음 요약과 이름 합치기, 분석 탭(월별·종류별·관계별 그래프, 참석률, 아직 못 갚은 경조사비)', '경조사비 참고: 내 기록·받은 경조사비·일반적으로 많이 쓰는 범위를 함께 보여 줘요', '엑셀 복사·붙여넣기, CSV 파일, AI 변환(직접 붙여넣는 방식)으로 한 번에 가져오기', '한꺼번에 수정·삭제(삭제 직후 되돌리기, 삭제 전 CSV 백업)', '엑셀용 CSV 내려받기, JSON 백업·복원'],
@@ -55,10 +55,10 @@ window.DS_SERVICES = [
 ];
 /* 공식 로고 표시 — SVG 로고는 파일 안의 여백(60)만 CSS로 잘라 보여주고, PNG 로고(Business 임시본)는 여백 없이 그대로 보여줍니다. */
 window.DS_LOGO = (function () {
-  var R = { home: 8.92, asset: 14.88, pet: 12.8, cv: 11.8, business: 17.44, workout: 17.28, cnc: 12.28 };      // SVG 가로 로고의 글자 영역 가로/세로 비
+  var R = { home: 8.92, asset: 14.88, pet: 12.8, cv: 11.8, business: 17.44, workout: 17.28, cnc: 18.16 };      // SVG 가로 로고의 글자 영역 가로/세로 비
   var PNG = {};                                                    // PNG 로고 없음 — 모든 서비스가 SVG 키트 사용
   // 로고 파일은 브라우저에 30일 캐시됩니다. 로고 색·모양을 바꾸면 LOGO_REV 를 올려 새 파일을 받게 합니다.
-  var LOGO_REV = '20261110b';
+  var LOGO_REV = '20261110c';
   function file(k, theme) { return '/brand/' + (k === 'home' ? 'datasmith' : k) + '-' + theme + (PNG[k] ? '.png' : '.svg') + '?v=' + LOGO_REV; }
   function html(k, theme, h) {
     if (!R[k] && !PNG[k]) return '<b style="font-size:' + Math.round(h * 0.8) + 'px;letter-spacing:.02em">DATASMITH ' + k.charAt(0).toUpperCase() + k.slice(1) + '</b>';
@@ -356,7 +356,7 @@ function __dsMountSvc() {
   /* ===== 로그인 직후 멤버십 상태 알림 (실제 DB 기준 · 5초 후 자동 소멸) ===== */
   var TIER_KO = { free:'Free', plus:'Plus', premium:'Premium', elite:'Elite', master:'Master', business:'Business', super:'Super' };
   var TIER_COL = { super:'#F2D98A', master:'#F2D98A', elite:'#E3C98F', premium:'#C9B8E8', plus:'#8FBFE3', free:'#8E8D8A', business:'#E8B04B' };
-  var SVC_KO = { livfolio:'Asset', moapet:'Pet', resume:'CV', workout:'Workout', business:'Business', cnc:'C/C' };
+  var SVC_KO = { livfolio:'Asset', moapet:'Pet', resume:'CV', workout:'Workout', business:'Business', cnc:'Envelope' };
   function showToast(html, ms) {
     try {
       var prev = document.getElementById('livera-toast');
@@ -422,7 +422,7 @@ function __liveraMountCbar() {
   var FONT = "'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif";
   var path = location.pathname;
   var LOCS = [
-    ['/datasmith-pet', 'Pet'], ['/datasmith-cv', 'CV'], ['/datasmith-asset', 'Asset'], ['/datasmith-workout', 'Workout'], ['/datasmith-cnc', 'C/C'],
+    ['/datasmith-pet', 'Pet'], ['/datasmith-cv', 'CV'], ['/datasmith-asset', 'Asset'], ['/datasmith-workout', 'Workout'], ['/datasmith-cnc', 'Envelope'],
     ['/community', '커뮤니티'], ['/account.html', '내 계정 · 멤버십'], ['/admin-codes.html', 'Redeem Code 관리'],
     ['/admin-members.html', '회원 권한 관리'], ['/login.html', '로그인'], ['/policies/', '정책·약관']
   ];
@@ -563,7 +563,7 @@ function __liveraMountCbar() {
      · 항목 클릭 → 읽음 처리 후 해당 서비스 화면(href)으로 이동. 「모두 읽음」 지원.
      · 벨은 원래 <a href="/?panel=notif"> (JS 미동작 시 폴백 링크로 남깁니다). */
   var pop = null, popOpen = false, popItems = null, popLoaded = false;
-  function popSvc(s) { return ({ livfolio: 'Asset', moapet: 'Pet', resume: 'CV', workout: 'Workout', business: 'Business', cnc: 'C/C', os: 'DATASMITH' })[s] || 'DATASMITH'; }
+  function popSvc(s) { return ({ livfolio: 'Asset', moapet: 'Pet', resume: 'CV', workout: 'Workout', business: 'Business', cnc: 'Envelope', os: 'DATASMITH' })[s] || 'DATASMITH'; }
   function popEsc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];

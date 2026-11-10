@@ -8,12 +8,12 @@
   var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co';
   var SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
   var APPS = [
-    { key: 'livfolio', name: 'Asset', ko: 'Asset', desc: '내 자산 · 가치 관리', url: '/datasmith-asset/' },
-    { key: 'moapet', name: 'Pet', ko: 'Pet', desc: '반려동물 라이프 · 케어 기록', url: '/datasmith-pet/' },
-    { key: 'resume', name: 'CV', ko: '이력서·포트폴리오', desc: '이력서 · 포트폴리오', url: '/datasmith-cv/#/admin' },
-    { key: 'business', name: 'Business', ko: 'Business', desc: '매출 · 손익 · 업종별 관리', url: '/datasmith-business/' },
-    { key: 'workout', name: 'Workout', ko: 'Workout', desc: '종합 운동 기록 · 분석 · 커뮤니티', url: '/datasmith-workout/' },
-    { key: 'cnc', name: 'C/C', ko: 'C/C', desc: '경조사 장부 · 주고받은 경조사비', url: '/datasmith-cnc/' }
+    { key: 'livfolio', name: 'Asset', ko: 'Asset', lbl: '자산관리 · 물품관리', cd: '#8FBFE3', cl: '#2B4C7E', desc: '내 자산 · 가치 관리', url: '/datasmith-asset/' },
+    { key: 'moapet', name: 'Pet', ko: 'Pet', lbl: '반려동물 · 건강기록', cd: '#7FD1B9', cl: '#0F4A3F', desc: '반려동물 라이프 · 케어 기록', url: '/datasmith-pet/' },
+    { key: 'resume', name: 'CV', ko: '이력서·포트폴리오', lbl: '이력서 · 포트폴리오', cd: '#C0CE7A', cl: '#5F6E1E', desc: '이력서 · 포트폴리오', url: '/datasmith-cv/#/admin' },
+    { key: 'business', name: 'Business', ko: 'Business', lbl: '매출 · 손익 관리', cd: '#E8B04B', cl: '#8A5F10', desc: '매출 · 손익 · 업종별 관리', url: '/datasmith-business/' },
+    { key: 'workout', name: 'Workout', ko: 'Workout', lbl: '운동기록 · 분석', cd: '#F0A58F', cl: '#9A3D2B', desc: '종합 운동 기록 · 분석 · 커뮤니티', url: '/datasmith-workout/' },
+    { key: 'cnc', name: 'Envelope', ko: 'Envelope', lbl: '경조사 · 결혼식 · 장례식', cd: '#D79AAE', cl: '#94506A', desc: '경조사 장부 · 주고받은 경조사비', url: '/datasmith-cnc/' }
   ];
   var OPEN_APPS = {};
   var TIER_KO = { free: 'Free', plus: 'Plus', premium: 'Premium', elite: 'Elite', master: 'Master', business: 'Business', super: 'Super' };
@@ -34,7 +34,7 @@
   function fixN(a) { var f = window.DS_NAME_FIX; return f ? a.map(function (n) { n.title = f(n.title); n.body = f(n.body); return n; }) : a; }
   var uid = '', TODAY = { done: false, items: [] };
   var sb = null, P = null, mem = null, access = {}, notifs = [], unread = 0, email = '';
-  var SVC_KO = { livfolio: 'Asset', moapet: 'Pet', resume: 'CV', business: 'Business', workout: 'Workout', cnc: 'C/C', os: 'DATASMITH' };
+  var SVC_KO = { livfolio: 'Asset', moapet: 'Pet', resume: 'CV', business: 'Business', workout: 'Workout', cnc: 'Envelope', os: 'DATASMITH' };
   var nfilter = 'all';
   function toast(msg) {
     var t = document.getElementById('os-toast'); if (!t) return;
@@ -320,12 +320,12 @@
       var st = appState(a.key);
       var pinned = (P.favs || []).indexOf(a.key) >= 0;
       var ran = P.recent && P.recent[a.key] && (Date.now() - new Date(P.recent[a.key]).getTime() < 30 * 60000);
-      return '<button type="button" class="dk' + (st.ok ? '' : ' lk') + (pinned ? ' pinned' : '') + (ran ? ' running' : '') + '" data-app="' + a.key + '">'
+      return '<button type="button" class="dk' + (st.ok ? '' : ' lk') + (pinned ? ' pinned' : '') + (ran ? ' running' : '') + '" data-app="' + a.key + '" style="--scd:' + a.cd + ';--scl:' + a.cl + '">'
         + (pinned ? '<span class="pin">◆</span>' : '')
-        + '<span class="ic">' + (APPICO[a.key] || esc(a.ko.charAt(0))) + '</span><span class="lbl">' + esc(a.name) + '</span><span class="run"></span></button>';
+        + '<span class="ic">' + (APPICO[a.key] || esc(a.ko.charAt(0))) + '</span><span class="lbl">' + esc(a.name) + '</span><span class="kl">' + esc(a.lbl || '') + '</span><span class="run"></span></button>';
     }).join('')
-      + '<button type="button" class="dk" data-open="os-launcher"><span class="ic">' + ICO.grid + '</span><span class="lbl">전체 앱</span><span class="run"></span></button>'
-      + '<button type="button" class="dk" data-open="os-settings"><span class="ic">' + ICO.gear + '</span><span class="lbl">설정</span><span class="run"></span></button>';
+      + '<button type="button" class="dk" data-open="os-launcher"><span class="ic">' + ICO.grid + '</span><span class="lbl">전체 앱</span><span class="kl">모든 서비스 보기</span><span class="run"></span></button>'
+      + '<button type="button" class="dk" data-open="os-settings"><span class="ic">' + ICO.gear + '</span><span class="lbl">설정</span><span class="kl">화면 · 알림</span><span class="run"></span></button>';
   }
   function renderLauncher(q) {
     q = (q || '').toLowerCase();

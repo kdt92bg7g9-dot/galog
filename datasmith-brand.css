@@ -2,7 +2,7 @@
    DATASMITH BRAND v1 — 서비스별 포인트 색 + 공통 글자 크기 (v2.74.0)
    · 배경·카드·버튼 모양은 Workout/Business 규격 그대로, 포인트(강조) 색만 서비스별로 다릅니다.
    · 다크: 서비스 지정 색 / 라이트: 같은 색 계열의 진한 변형(흰 글씨 대비 4.5:1 이상)
-     Asset #8FBFE3 · Pet #7FD1B9 · CV #C0CE7A · Workout #F0A58F · Business #E8B04B · C/C #D79AAE
+     Asset #8FBFE3 · Pet #7FD1B9 · CV #C0CE7A · Workout #F0A58F · Business #E8B04B · Envelope #D79AAE
    · 겉모습 전용. 기능·데이터·권한·주소는 건드리지 않습니다. 되돌리기: global-nav.js 의 BRAND 주입 한 블록 삭제.
    · html[data-ds-brand] 는 global-nav.js 가 지정합니다.
    ============================================================================ */

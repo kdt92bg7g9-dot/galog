@@ -1,7 +1,7 @@
 -- ============================================================
 -- 1049-notification-wording.sql  (v3.02.3)
 -- 알림 문구를 쉬운 말로 · 서비스 이름 표기 통일
---   · 「cnc 이용 권한이 추가되었습니다」 → 「DATASMITH C/C 이용 권한이 추가됐어요」 (DATASMITH Asset·Pet·CV·Business·Workout·C/C 모두 같은 형식)
+--   · 「cnc 이용 권한이 추가되었습니다」 → 「DATASMITH Envelope 이용 권한이 추가됐어요」 (DATASMITH Asset·Pet·CV·Business·Workout·Envelope 모두 같은 형식)
 --   · 「~되었습니다」 → 「~됐어요」 등 알림을 만드는 함수 속 문구와, 이미 쌓인 알림 제목을 함께 정리
 -- 표·데이터 구조·알림 종류 값(event_key 등)은 바꾸지 않습니다. 글자만 바뀝니다.
 -- 여러 번 실행해도 안전합니다. 되돌리기: 1049-notification-wording-rollback.sql(서비스 이름 표기만 복원, 문장은 원문 파일에서 재설치)
@@ -34,7 +34,7 @@ begin
   declare lbl text;
   begin
     lbl := case new.service_key when 'livfolio' then 'Asset' when 'moapet' then 'Pet' when 'resume' then 'CV'
-                                when 'business' then 'Business' when 'workout' then 'Workout' when 'cnc' then 'C/C'
+                                when 'business' then 'Business' when 'workout' then 'Workout' when 'cnc' then 'Envelope'
                                 else new.service_key end;
     insert into public.livera_notifications(user_id, svc, notification_type, title, body, href, important, dedupe_key)
     values (new.user_id, new.service_key, 'entitlement',
@@ -67,8 +67,8 @@ begin
   -- 3) 이미 쌓인 알림 정리: 서비스 이름 표기 + 제목 문구(본문은 구체적 문구만)
   update public.livera_notifications set title = 'DATASMITH ' || case lower(substring(title from '^(?:DATASMITH )?(\S+) 이용 권한'))
       when 'asset' then 'Asset' when 'pet' then 'Pet' when 'cv' then 'CV' when 'business' then 'Business'
-      when 'workout' then 'Workout' else 'C/C' end || substring(title from ' 이용 권한.*$')
-   where notification_type = 'entitlement' and title ~ '^(DATASMITH )?(Asset|Pet|CV|business|Business|workout|Workout|cnc|CNC) 이용 권한';
+      when 'workout' then 'Workout' else 'Envelope' end || substring(title from ' 이용 권한.*$')
+   where notification_type = 'entitlement' and title ~ '^(DATASMITH )?(Asset|Pet|CV|business|Business|workout|Workout|cnc|CNC|C/C|Envelope) 이용 권한';
   get diagnostics c = row_count; n_rows := n_rows + c;
 
   for i in 1..array_length(pairs,1) loop

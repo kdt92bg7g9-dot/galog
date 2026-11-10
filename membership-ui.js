@@ -2,7 +2,7 @@
    현재는 결제 없음: 유료 멤버십(Plus/Premium/Elite)은 Redeem Code로만 활성화됩니다. */
 (function () {
   var ALL = ['livfolio', 'moapet', 'resume', 'workout'];   /* 서버(tier_info)에서 받은 목록으로 자동 갱신됩니다 */
-  var LABEL = { livfolio: 'Asset', moapet: 'Pet', resume: 'CV', workout: 'Workout', cnc: 'C/C', business: 'Business' };
+  var LABEL = { livfolio: 'Asset', moapet: 'Pet', resume: 'CV', workout: 'Workout', cnc: 'Envelope', business: 'Business' };
   var CAT = {
     livfolio: '내 자산 · 가치 관리',
     moapet: '반려동물 라이프 · 케어 기록',
@@ -33,7 +33,7 @@
 
   function applyInfo(i) {
     if (!i || !i.services) return;
-    ALL.length = 0; i.services.forEach(function (x) { ALL.push(x.key); LABEL[x.key] = ({ livfolio: 'Asset', moapet: 'Pet', resume: 'CV', workout: 'Workout', cnc: 'C/C', business: 'Business' })[x.key] || x.label; });
+    ALL.length = 0; i.services.forEach(function (x) { ALL.push(x.key); LABEL[x.key] = ({ livfolio: 'Asset', moapet: 'Pet', resume: 'CV', workout: 'Workout', cnc: 'Envelope', business: 'Business' })[x.key] || x.label; });
     var n = i.n;
     PLANS.plus.svc = i.plus; PLANS.plus.desc = '서비스 ' + i.plus + '개 선택';
     PLANS.premium.svc = i.premium; PLANS.premium.desc = '서비스 ' + i.premium + '개 선택';

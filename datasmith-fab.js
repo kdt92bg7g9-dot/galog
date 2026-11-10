@@ -1,4 +1,4 @@
-/* DATASMITH 기록 ＋ 버튼 (v2.89.0) — Pet · CV · Workout · Business · C/C 오른쪽 가운데에 항상 떠 있는 등록 단추 (Asset 은 자체 단추가 있습니다)
+/* DATASMITH 기록 ＋ 버튼 (v2.89.0) — Pet · CV · Workout · Business · Envelope 오른쪽 가운데에 항상 떠 있는 등록 단추 (Asset 은 자체 단추가 있습니다)
    · 누르면 해당 서비스의 "기록 입력" 화면으로 이동합니다(여러 개면 작은 메뉴). 새 기능·API 호출·저장 없음 — 기존 화면의 메뉴/탭을 눌러 주는 UI 단추입니다.
    · 되돌리기: global-nav.js 의 "v2.74.1 FAB" 블록 삭제. */
 (function () {

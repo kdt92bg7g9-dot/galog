@@ -8,7 +8,7 @@
 const nodemailer = require("nodemailer");
 
 // ── 알림 메일 양식: 서비스·종류에 맞는 제목과 본문 ──
-const SVC_LABEL = { livfolio: "Asset", moapet: "Pet", resume: "CV", business: "Business", workout: "Workout", cnc: "C/C", os: "내 계정" };
+const SVC_LABEL = { livfolio: "Asset", moapet: "Pet", resume: "CV", business: "Business", workout: "Workout", cnc: "Envelope", os: "내 계정" };
 const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 function notifMail(n, svc) {
   const label = SVC_LABEL[svc] || "DATASMITH";
@@ -48,7 +48,7 @@ exports.handler = async function () {
   const sb = createClient(url, key, { auth: { persistSession: false } });
   const summary = { email: 0, push: 0, fail: 0 };
 
-  // C/C 경조사 일정·답례 알림 생성(sql/1050): 서비스 키로만 호출 · 멱등 · 함수가 아직 없거나 실패해도 아래 발송은 그대로 진행
+  // Envelope 경조사 일정·답례 알림 생성(sql/1050): 서비스 키로만 호출 · 멱등 · 함수가 아직 없거나 실패해도 아래 발송은 그대로 진행
   try { const due = await sb.rpc("cnc_due_notifications"); if (!due.error && typeof due.data === "number") summary.cnc = due.data; } catch (e) { /* 무시 */ }
 
   // 사용 목표 알림 생성(sql/1060): 금요일 목표 남음 · 7일 이상 쉼. 함수가 없거나 실패해도 아래 발송은 그대로 진행

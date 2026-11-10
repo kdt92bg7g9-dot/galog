@@ -116,7 +116,7 @@ begin
     loop
       if r.cnt >= r.weekly_goal then continue; end if;
       if not public.livera_notif_channel_ok(r.user_id, 'os', '목표·리마인드', 'engage.goal', 'in_app') then continue; end if;
-      nm := case r.service when 'asset' then 'Asset' when 'pet' then 'Pet' when 'cv' then 'CV' when 'business' then 'Business' when 'workout' then 'Workout' else 'C/C' end;
+      nm := case r.service when 'asset' then 'Asset' when 'pet' then 'Pet' when 'cv' then 'CV' when 'business' then 'Business' when 'workout' then 'Workout' else 'Envelope' end;
       ttl := '이번 주 ' || nm || ' 목표까지 ' || (r.weekly_goal - r.cnt) || '일 남았어요';
       bdy := '목표 ' || r.weekly_goal || '일 중 ' || r.cnt || '일을 했어요. 오늘 한 줄만 남겨 볼까요?';
       eid := 'os:engage.goal:' || r.service || ':' || ws || ':' || r.user_id;
@@ -136,7 +136,7 @@ begin
       having max(d.day) <= v_today - 7 and max(d.day) >= v_today - 60
     loop
       if not public.livera_notif_channel_ok(r.user_id, 'os', '목표·리마인드', 'engage.comeback', 'in_app') then continue; end if;
-      nm := case r.service when 'asset' then 'Asset' when 'pet' then 'Pet' when 'cv' then 'CV' when 'business' then 'Business' when 'workout' then 'Workout' else 'C/C' end;
+      nm := case r.service when 'asset' then 'Asset' when 'pet' then 'Pet' when 'cv' then 'CV' when 'business' then 'Business' when 'workout' then 'Workout' else 'Envelope' end;
       ttl := nm || ' 마지막 기록이 ' || (v_today - r.lastd) || '일 전이에요';
       bdy := '천천히 다시 시작해 볼까요? 오늘은 한 줄만 남겨도 괜찮아요.';
       eid := 'os:engage.comeback:' || r.service || ':' || r.lastd || ':' || r.user_id;

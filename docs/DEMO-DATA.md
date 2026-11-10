@@ -19,7 +19,7 @@ SQL Editor 없이, 로그인한 본인 계정에서 버튼으로 샘플을 넣�
 - SQL: `sql/1052-sample-data-rpc.sql` (롤백 `1052-sample-data-rpc-rollback.sql`) — 함수 `ds_sample_seed()`, `ds_sample_clear()` (SECURITY DEFINER, authenticated 만 실행, anon 금지). 반환은 서비스별 건수 JSON.
 - 내용: 위 표의 6개 서비스 데이터와 같습니다(약 2,500건: Business 가 대부분). 이 파일은 `python3 scripts/build-demo-sql.py` 가 `sql/demo/*.sql` 원본을 그대로 끼워 만든 것이므로 직접 고치지 말고 원본을 고친 뒤 스크립트를 다시 실행합니다.
 - 스키마 이름: 1048 전·후 모두 동작(`datasmith_asset`·`datasmith_pet`·`datasmith_cv` 가 있으면 새 이름, 없으면 `livfolio`·`moapet`·`resume_archive`). 표가 없는 서비스는 건너뜁니다.
-- 지울 때 기준(표식): C/C memo `[데모]` · Workout id `de3000NN…` · CV id `de30de30-…` · Business 사업장 이름 「[데모] 달빛골목 커피」 · Pet id `demo-…`(+계정별 고정 uuid) · Asset id `demo_<계정 앞 12자리>_`(account_sync_state.entries 포함). 내 실제 기록은 수정·삭제하지 않습니다.
+- 지울 때 기준(표식): Envelope memo `[데모]` · Workout id `de3000NN…` · CV id `de30de30-…` · Business 사업장 이름 「[데모] 달빛골목 커피」 · Pet id `demo-…`(+계정별 고정 uuid) · Asset id `demo_<계정 앞 12자리>_`(account_sync_state.entries 포함). 내 실제 기록은 수정·삭제하지 않습니다.
 - 두 번 넣어도 중복되지 않고, 지운 뒤 다시 넣을 수 있습니다.
 - 주의
   - **통합 백업에는 샘플도 포함됩니다.** 지우고 백업하면 깨끗합니다.

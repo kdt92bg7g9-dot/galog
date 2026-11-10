@@ -154,10 +154,10 @@ a{color:inherit}
 <script>
 (function () {
   /* 컨설팅 대상 = 존재하는 모든 서비스(홈·컨설팅 자신 제외). 서비스가 추가되면 global-nav.js 의 DS_SERVICES 에 추가하면 자동으로 보입니다 */
-  var FALLBACK = ['Asset', 'Pet', 'CV', 'Business', 'Workout', 'C/C'];
+  var FALLBACK = ['Asset', 'Pet', 'CV', 'Business', 'Workout', 'Envelope'];
   function names() { var a = window.DS_SERVICES; return a && a.length ? a.filter(function (x) { return x.key !== 'home'; }).map(function (x) { return x.name; }) : FALLBACK; }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  var EMO = { Asset: 'asset', Pet: 'pet', CV: 'cv', Business: 'biz', Workout: 'gym', 'C/C': 'asset' };
+  var EMO = { Asset: 'asset', Pet: 'pet', CV: 'cv', Business: 'biz', Workout: 'gym', 'Envelope': 'asset' };
   function cnt() { var n = document.querySelectorAll('#svc input:checked').length; document.getElementById('cnt').innerHTML = '선택한 서비스 <b>' + n + '</b>개'; }
   function draw() { document.getElementById('svc').innerHTML = names().map(function (n, i) { return '<label><input type="checkbox" name="s" value="' + esc(n) + '"><span class="em"><svg class="ic" aria-hidden="true"><use href="#i-' + (EMO[n.replace('DATASMITH ', '')] || 'grid') + '"/></svg></span><span>' + esc(n.replace('DATASMITH ', '')) + '</span><span class="ck"></span></label>'; }).join(''); cnt(); }
   draw(); window.addEventListener('load', function () { setTimeout(function () { if (!document.querySelector('#svc input:checked')) draw(); }, 400); });
