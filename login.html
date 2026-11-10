@@ -294,7 +294,7 @@ function applySignupClosed(reason){
 /* 홈페이지 조건 설정: 신규 가입 차단 여부(조회 실패·SQL 미적용이면 막지 않음) */
 (async function(){try{var r=await sb.rpc('site_controls_get');var l=(r&&!r.error&&Array.isArray(r.data))?r.data:[];for(var i=0;i<l.length;i++){if(l[i]&&l[i].key==='signup'&&l[i].blocked){applySignupClosed(l[i].reason);break}}}catch(e){}})();
 var PL=null,upStep=1,upPrepPlan=null;
-var NEEDSVC={get free(){return 0},get plus(){return PL&&PL.PLANS.plus.svc||1},get premium(){return PL&&PL.PLANS.premium.svc||2},get elite(){return PL&&PL.PLANS.elite.svc||3},master:0,business:0};
+var NEEDSVC={get free(){return 0},get plus(){return PL&&PL.PLANS.plus.svc||1},get premium(){return PL&&PL.PLANS.premium.svc||2},get elite(){return PL&&PL.PLANS.elite.svc||3},master:0,business:0,super:0};
 window.__upSvcSel=[];window.__upCode=null;
 function suShow(n){
   ['su-s1','su-s2','su-s3'].forEach(function(id,k){$(id).style.display=(k+1===n)?'block':'none'});

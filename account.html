@@ -544,7 +544,7 @@ $('btn-del').onclick=async function(){
     window.DS_storageExtras=function(d){
       sb.from('livera_storage_plans').select('tier,label,quota_bytes,db_quota_bytes,sort').order('sort').then(function(r){
         if(!r||r.error||!r.data)return;
-        $$('st-plans-t').innerHTML='<table><tr><th>등급</th><th>사진·파일</th><th>기록 데이터</th></tr>'+r.data.filter(function(p){return p.tier!=='super'||d.tier==='super'}).map(function(p){return '<tr'+(p.tier===d.tier?' class="me"':'')+'><td>'+esc(p.label)+'</td><td>'+fm(p.quota_bytes)+'</td><td>'+fm(p.db_quota_bytes)+'</td></tr>'}).join('')+'</table>';
+        $$('st-plans-t').innerHTML='<table><tr><th>등급</th><th>사진·파일</th><th>기록 데이터</th></tr>'+r.data.map(function(p){return '<tr'+(p.tier===d.tier?' class="me"':'')+'><td>'+esc(p.label)+'</td><td>'+fm(p.quota_bytes)+'</td><td>'+fm(p.db_quota_bytes)+'</td></tr>'}).join('')+'</table>';
       });
       loadReqs();
     };

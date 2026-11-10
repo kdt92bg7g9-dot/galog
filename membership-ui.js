@@ -18,6 +18,7 @@
     elite:   { name: 'Elite',   svc: 3, desc: '서비스 3개 선택 (Business 제외)', price: '이용 코드로 시작' },
     master:  { name: 'Master',  svc: 4, desc: '전체 서비스 이용 (Business 제외)', price: '이용 코드로 시작' },
     business: { name: 'Business', svc: 0, desc: 'Business 전용 · 별도 등급', price: '이용 코드로 시작' },
+    super:   { name: 'Super',   svc: 0, desc: '전체 서비스 이용 (Business 포함)', price: '관리팀 문의 후 시작', info: true },
   };
   var ERR = {
     CODE_INVALID: '쓸 수 없는 코드예요. 입력한 코드를 다시 확인해 주세요.',
@@ -63,7 +64,7 @@
     Object.keys(PLANS).forEach(function (k) {
       var p = PLANS[k];
       var price = cur === k ? '현재 이용 중' : p.price;
-      html += '<button type="button" class="lvp-card' + (cur === k ? ' lvp-on' : '') + '" data-plan="' + k + '">'
+      html += '<button type="button" class="lvp-card' + (cur === k ? ' lvp-on' : '') + (p.info ? ' lvp-info' : '') + '" data-plan="' + k + '"' + (p.info ? ' data-info="1"' : '') + '>'
         + '<span class="lvp-name">' + p.name + '</span>'
         + '<span class="lvp-price">' + price + '</span>'
         + '<span class="lvp-desc">' + p.desc + '</span></button>';
@@ -72,6 +73,7 @@
     el.innerHTML = html;
     el.querySelectorAll('.lvp-card').forEach(function (b) {
       b.addEventListener('click', function () {
+        if (b.getAttribute('data-info')) return;   /* Super 는 안내용 카드(코드로 가입하는 등급이 아님) */
         el.querySelectorAll('.lvp-card').forEach(function (x) { x.classList.remove('lvp-pick'); });
         b.classList.add('lvp-pick');
         if (opts.onPick) opts.onPick(b.getAttribute('data-plan'));
@@ -182,6 +184,7 @@
     '.lvp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:760px}',
     '.lvp-card{font:inherit;text-align:left;cursor:pointer;border:1px solid rgba(244,243,239,.16);background:transparent;color:inherit;padding:16px 14px;display:flex;flex-direction:column;gap:6px;white-space:normal;word-break:keep-all}',
     '.lvp-card.lvp-pick,.lvp-card:hover{border-color:currentColor}',
+    '.lvp-card.lvp-info{cursor:default}',
     '.lvp-name{font-weight:700;font-size:16px;letter-spacing:-.01em}.lvp-price{font-size:12.5px;font-weight:600;opacity:.85;margin-top:2px}.lvp-desc{font-size:12px;opacity:.65;line-height:1.6;margin-top:2px}',
     '.lvp-cur{font-size:9px;letter-spacing:.1em;border:1px solid currentColor;padding:2px 6px;width:fit-content}',
     '.lvp-svc{display:flex;align-items:center;gap:10px;font-size:13px;padding:12px 14px;border:1px solid rgba(128,128,128,.3);border-radius:10px;margin-top:8px;cursor:pointer;text-align:left;width:100%;box-sizing:border-box}',
