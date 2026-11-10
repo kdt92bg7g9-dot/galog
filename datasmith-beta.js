@@ -22,6 +22,17 @@
     '그래도 중요한 기록은 「내 계정 → 통합 JSON 백업」으로 내려받아 따로 보관해 주세요. 불편한 점은 <a href="#" data-ds-beta-chat>화면 아래 문의 창</a>이나 <a href="mailto:admin@datasmith.co.kr?subject=%5BDATASMITH%20%EB%B2%A0%ED%83%80%20%EC%9D%98%EA%B2%AC%5D">admin@datasmith.co.kr</a>로 알려 주시면 큰 도움이 돼요.'
   ];
 
+  /* 앱처럼 쓰기 안내 — DATASMITH는 웹 애플리케이션이라 앱스토어·구글 플레이에 없어요. 홈 화면·즐겨찾기 추가를 권해요. */
+  var UA = navigator.userAgent || '';
+  var IOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var ANDROID = /Android/.test(UA), MAC = /Macintosh|Mac OS X/.test(UA) && !IOS, MOBILE = IOS || ANDROID;
+  var INSTALLED = false;
+  try { INSTALLED = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) {}
+  var INS_BTN = MOBILE ? '홈 화면에 추가하기' : '즐겨찾기에 추가하기';
+  var INS_STEPS = IOS ? '<b>iPhone·iPad</b> — 브라우저 아래(또는 위)의 공유 버튼(네모에 위쪽 화살표)을 누르고, 아래로 내려서 「홈 화면에 추가」를 눌러 주세요.'
+    : ANDROID ? '<b>Android</b> — 브라우저 오른쪽 위 메뉴(점 세 개)에서 「홈 화면에 추가」(또는 「앱 설치」)를 눌러 주세요.'
+    : '<b>PC</b> — ' + (MAC ? '⌘(Cmd)+D' : 'Ctrl+D') + ' 를 누르면 즐겨찾기에 추가돼요. Chrome·Edge는 주소창 오른쪽의 설치 아이콘으로 앱처럼 설치할 수도 있어요.';
+
   function css() {
     if (document.getElementById('ds-beta-css')) return;
     var st = document.createElement('style'); st.id = 'ds-beta-css';
@@ -36,6 +47,8 @@
       '.ds-beta-note .mo{flex:0 0 auto;background:none;border:0;color:#C3B4F2;font:inherit;font-size:12px;text-decoration:underline;cursor:pointer;padding:4px}' +
       '.ds-beta-note .x{position:absolute;top:50%;right:8px;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;border:0;background:transparent;color:inherit;font-size:20px;line-height:1;cursor:pointer;opacity:.8}.ds-beta-note .x:hover{opacity:1;background:rgba(255,255,255,.14)}' +
       '.ds-beta-note .x:focus-visible,.ds-beta-note .mo:focus-visible{outline:2px solid #C3B4F2}' +
+      '.ds-beta-note .ins{display:block;margin-top:2px;color:#C3B4F2}.ds-beta-note .ins button{background:none;border:0;padding:4px 0;margin:0 0 0 2px;font:inherit;font-weight:600;color:#fff;text-decoration:underline;cursor:pointer}' +
+      '#ds-beta-ov .bx{max-height:88vh;overflow-y:auto}#ds-beta-ov .ins{margin:14px 0;padding:12px 14px;border-radius:12px;background:rgba(110,88,184,.12)}#ds-beta-ov .ins h3{margin:0 0 6px;font-size:14px}#ds-beta-ov .ins p{margin:6px 0 0;font-size:13px}' +
       '@media(max-width:560px){.ds-beta-note{align-items:flex-start;padding:9px 44px 9px 12px}.ds-beta-note .mo{display:none}}' +
       '#ds-beta-ov{position:fixed;inset:0;z-index:2147483100;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}' +
       '#ds-beta-ov .bx{width:100%;max-width:520px;box-sizing:border-box;padding:20px 20px calc(22px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;background:#fff;color:#0A0A0B;font:400 14px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}' +
@@ -46,10 +59,10 @@
     document.head.appendChild(st);
   }
 
-  function sheet() {
+  function sheet(toInstall) {
     if (document.getElementById('ds-beta-ov')) return;
     var ov = document.createElement('div'); ov.id = 'ds-beta-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', NOTICE);
-    ov.innerHTML = '<div class="bx"><h2>' + NOTICE + '</h2><p style="margin:0">' + TEXT[0] + '</p><ul><li>' + TEXT[1] + '</li><li>' + TEXT[2] + '</li><li>' + TEXT[3] + '</li></ul><button type="button">확인</button></div>';
+    ov.innerHTML = '<div class="bx"><h2>' + NOTICE + '</h2><p style="margin:0">' + TEXT[0] + '</p><ul><li>' + TEXT[1] + '</li><li>' + TEXT[2] + '</li><li>' + TEXT[3] + '</li></ul>' + (INSTALLED ? '' : '<div class="ins" id="ds-beta-ins"><h3>앱처럼 쓰려면</h3><p>DATASMITH는 웹 애플리케이션이라 앱스토어·구글 플레이에서는 내려받을 수 없어요. 홈 화면(또는 즐겨찾기)에 추가해 두면 아이콘으로 바로 열 수 있어요.</p><p>' + INS_STEPS + '</p></div>') + '<button type="button">확인</button></div>';
     function close() { ov.remove(); document.removeEventListener('keydown', key, true); }
     function key(e) { if (e.key === 'Escape') close(); }
     ov.addEventListener('click', function (e) {
@@ -58,12 +71,13 @@
       if (e.target === ov || e.target.tagName === 'BUTTON') close();
     });
     document.addEventListener('keydown', key, true); document.body.appendChild(ov);
+    if (toInstall === true) { var t = document.getElementById('ds-beta-ins'); if (t && t.scrollIntoView) t.scrollIntoView({ block: 'center' }); }
   }
 
   function pill() {
     if (document.getElementById('ds-beta-pill') || !document.body) return;
     var b = document.createElement('button'); b.type = 'button'; b.id = 'ds-beta-pill'; b.textContent = 'BETA';
-    b.setAttribute('aria-label', NOTICE + ' — 자세히 보기'); b.addEventListener('click', sheet);
+    b.setAttribute('aria-label', NOTICE + ' — 자세히 보기'); b.addEventListener('click', function () { sheet(); });
     document.body.appendChild(b);
   }
 
@@ -100,11 +114,13 @@
     if (isLogin) clearHidden(); else if (hiddenNow()) return;
     /* 화면 맨 위(상단 메뉴 위)에 가로 띠로 표시 */
     var d = document.createElement('div'); d.className = 'ds-beta-note'; d.setAttribute('role', 'note');
-    d.innerHTML = '<i>BETA</i><span class="tx"><b>' + NOTICE + '.</b> 정식 오픈 전이라 느려지거나 작동하지 않을 수 있어요. 내 데이터는 나만 볼 수 있게 보관하고, 이메일 같은 개인정보는 가려서 다뤄요. 중요한 기록은 JSON 백업을 권해요.</span>' +
+    d.innerHTML = '<i>BETA</i><span class="tx"><b>' + NOTICE + '.</b> 느려지거나 멈출 수 있어요. 데이터는 나만 볼 수 있고, 중요한 기록은 JSON 백업을 권해요.' +
+      (INSTALLED ? '' : '<span class="ins">앱스토어·구글 플레이에는 없어요. <button type="button" data-ds-ins>' + INS_BTN + ' ›</button></span>') + '</span>' +
       '<button type="button" class="mo">자세히</button>' +
       '<button type="button" class="x" aria-label="안내 닫기 (1시간 뒤 다시 보여드려요)" title="닫기 (1시간 뒤 다시 보여드려요)">×</button>';
     d.querySelector('.x').addEventListener('click', function () { setHidden(); d.remove(); });
-    d.querySelector('.mo').addEventListener('click', sheet);
+    d.querySelector('.mo').addEventListener('click', function () { sheet(); });
+    var ib = d.querySelector('[data-ds-ins]'); if (ib) ib.addEventListener('click', function () { sheet(true); });
     document.body.insertBefore(d, document.body.firstChild);
   }
 
