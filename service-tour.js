@@ -461,6 +461,12 @@
   }
   function loggedIn() { try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^sb-.*-auth-token$/.test(k) || k === 'moapet.session.v2') return true; } } catch (e) {} return false; }
   function eligible(k) { if (!k || !T[k] || !loggedIn()) return false; if (k === 'cv' && !/^#\/admin/.test(location.hash)) return false; return true; }
+  function blocked() {
+    if (document.hidden) return true;
+    var list = document.querySelectorAll('#ds-intro,#onb.on,.os-panel.show,.ov,[role=dialog]');
+    for (var i = 0; i < list.length; i++) { if (list[i].id !== 'ds-st' && vis(list[i])) return true; }
+    return false;
+  }
   function init() {
     var k = svcKey(); if (!eligible(k)) return;
     css();
@@ -470,7 +476,14 @@
     }
     var run = null; try { run = JSON.parse(sessionStorage.getItem(RUN) || 'null'); } catch (e) {}
     if (run && run.k === k && Date.now() - run.t < 60000) { clearRun(); start(k, false, run.i); return; }   // 화면 이동 후 이어서 진행
-    if (!get(k)) setTimeout(function () { if (!get(k) && !st && !document.getElementById('ds-intro') && !document.querySelector('.ov,[role=dialog]')) start(k, true); }, 2500);
+    /* 처음 들어온 서비스면 자동 시작. 다른 화면(소개·프로필 만들기·동의·팝업)이 떠 있으면 닫힐 때까지 기다렸다가 시작(최대 20분) */
+    if (!get(k)) {
+      var tries = 0, tm = setInterval(function () {
+        if (get(k) || st || ++tries > 800) { clearInterval(tm); return; }
+        if (blocked()) return;
+        clearInterval(tm); start(k, true);
+      }, 1500);
+    }
   }
   window.DS_SVCTOUR = { start: start, list: function () { return Object.keys(T).map(function (k) { return { key: k, name: T[k].name }; }); }, reset: function () { Object.keys(T).forEach(function (k) { try { localStorage.removeItem(K(k)); } catch (e) {} }); } };
   if (document.readyState === 'complete') setTimeout(init, 600); else window.addEventListener('load', function () { setTimeout(init, 600); });
