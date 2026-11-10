@@ -10,6 +10,7 @@ from (values
   ('1037', '서비스 평가',             to_regclass('public.ds_feedback') is not null),
   ('1040', '통합 백업(복구 포함)',    to_regprocedure('public.ds_export_complete()') is not null),
   ('1047', '오류 기록',               to_regclass('public.livera_client_errors') is not null),
+  ('1049', '알림 제목 표기',          exists (select 1 from pg_proc where prosrc like '%DATASMITH %|| lbl || %이용 권한이 추가됐어요%')),
   ('1050', 'C/C 알림',                to_regprocedure('public.cnc_due_notifications(timestamptz)') is not null),
   ('1052', '샘플 데이터',             to_regprocedure('public._ds_sample_src(text)') is not null),
   ('1053', '실시간 문의',             to_regclass('public.ds_chat_conversations') is not null),
@@ -18,6 +19,7 @@ from (values
   ('1056', '닉네임 정책',             to_regprocedure('public.community_nick_violation(text,uuid)') is not null),
   ('1057', '커뮤니티 글 수정',        to_regprocedure('public.community_thread_edit(uuid,text)') is not null),
   ('1059', 'Free 시작 오류 수정',       coalesce((select prosecdef from pg_proc where proname='start_free_trial' limit 1), false)),
-  ('1058', '자주 고른 종목 추천',     to_regprocedure('public.wk_popular_exercises()') is not null)
+  ('1058', '자주 고른 종목 추천',     to_regprocedure('public.wk_popular_exercises()') is not null),
+  ('1060', '사용 목표·리마인드',      to_regprocedure('public.engage_due_notifications(timestamptz)') is not null)
 ) t(sql_no, 내용, ok)
 order by sql_no;
