@@ -19,7 +19,7 @@
     'DATASMITH는 정식 오픈을 준비하는 <b>베타 테스트</b> 중이에요. 정식 오픈 전까지는 아래 점들을 미리 알려드려요.',
     '기능과 화면이 미리 알림 없이 바뀌거나, 서비스가 잠시 멈출 수 있어요.',
     '<b>내 데이터는 베타 기간에도 똑같이 지켜요.</b> 계정마다 따로 저장해서 나만 볼 수 있고, 관리 화면에서도 이메일 같은 개인정보는 가려서 다뤄요. 걱정하지 않으셔도 돼요.',
-    '그래도 중요한 기록은 「내 계정 → 통합 JSON 백업」으로 내려받아 따로 보관해 주세요. 불편한 점은 「의견 보내기」로 알려 주시면 큰 도움이 돼요.'
+    '그래도 중요한 기록은 「내 계정 → 통합 JSON 백업」으로 내려받아 따로 보관해 주세요. 불편한 점은 <a href="#" data-ds-beta-chat>화면 아래 문의 창</a>이나 <a href="mailto:admin@datasmith.co.kr?subject=%5BDATASMITH%20%EB%B2%A0%ED%83%80%20%EC%9D%98%EA%B2%AC%5D">admin@datasmith.co.kr</a>로 알려 주시면 큰 도움이 돼요.'
   ];
 
   function css() {
@@ -40,7 +40,7 @@
       '#ds-beta-ov{position:fixed;inset:0;z-index:2147483100;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}' +
       '#ds-beta-ov .bx{width:100%;max-width:520px;box-sizing:border-box;padding:20px 20px calc(22px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;background:#fff;color:#0A0A0B;font:400 14px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}' +
       'html[data-ds-theme=dark] #ds-beta-ov .bx{background:#18181B;color:#F4F4F5}' +
-      '#ds-beta-ov h2{margin:0 0 8px;font-size:17px}#ds-beta-ov ul{margin:8px 0 14px;padding-left:18px}#ds-beta-ov li{margin:4px 0}' +
+      '#ds-beta-ov a{color:#6E58B8;text-decoration:underline}html[data-ds-theme=dark] #ds-beta-ov a{color:#C3B4F2}#ds-beta-ov h2{margin:0 0 8px;font-size:17px}#ds-beta-ov ul{margin:8px 0 14px;padding-left:18px}#ds-beta-ov li{margin:4px 0}' +
       '#ds-beta-ov button{width:100%;height:44px;border-radius:12px;border:0;background:#6E58B8;color:#fff;font:600 14px system-ui,sans-serif;cursor:pointer}' +
       '@media print{#ds-beta-pill,#ds-beta-ov,.ds-beta-note{display:none!important}}';
     document.head.appendChild(st);
@@ -52,7 +52,11 @@
     ov.innerHTML = '<div class="bx"><h2>' + NOTICE + '</h2><p style="margin:0">' + TEXT[0] + '</p><ul><li>' + TEXT[1] + '</li><li>' + TEXT[2] + '</li><li>' + TEXT[3] + '</li></ul><button type="button">확인</button></div>';
     function close() { ov.remove(); document.removeEventListener('keydown', key, true); }
     function key(e) { if (e.key === 'Escape') close(); }
-    ov.addEventListener('click', function (e) { if (e.target === ov || e.target.tagName === 'BUTTON') close(); });
+    ov.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('[data-ds-beta-chat]');
+      if (a) { e.preventDefault(); if (window.DS_CHAT && window.DS_CHAT.open) { close(); window.DS_CHAT.open(); } else { location.href = 'mailto:admin@datasmith.co.kr?subject=%5BDATASMITH%20%EB%B2%A0%ED%83%80%20%EC%9D%98%EA%B2%AC%5D'; } return; }
+      if (e.target === ov || e.target.tagName === 'BUTTON') close();
+    });
     document.addEventListener('keydown', key, true); document.body.appendChild(ov);
   }
 

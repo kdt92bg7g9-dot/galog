@@ -15,6 +15,16 @@ function notifMail(n, svc) {
   const title = String(n.title || "새 알림").trim();
   const u0 = n.url || n.href;
   const link = u0 ? (/^https?:\/\//.test(u0) ? u0 : "https://datasmith.co.kr" + (String(u0).startsWith("/") ? "" : "/") + u0) : "https://datasmith.co.kr/";
+  /* 오류 보고(관리자에게 가는 보고 양식)는 알림 문구·설정 안내 없이 보고 내용만 보냅니다 */
+  if (title.indexOf("[오류 보고]") === 0) {
+    const rb = String(n.body || "");
+    const rhtml = '<div style="font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,\'Malgun Gothic\',sans-serif;max-width:640px;margin:0 auto;padding:24px 16px;background:#F7F8FA;">' +
+      '<div style="background:#fff;border:1px solid #E5E9F1;border-radius:12px;padding:24px;">' +
+      '<h2 style="margin:0 0 14px;font-size:17px;line-height:1.4;color:#0F172A;">' + esc(title) + '</h2>' +
+      '<div style="font-size:13px;line-height:1.75;color:#334155;white-space:pre-wrap;word-break:break-all;">' + esc(rb) + '</div>' +
+      '</div></div>';
+    return { subject: "[DATASMITH] " + title, text: title + "\n\n" + rb, html: rhtml };
+  }
   const subject = "[DATASMITH " + label + "] " + title;
   const text = "[DATASMITH " + label + "] " + title + "\n\n" + (n.body ? n.body + "\n\n" : "") + "바로 가기: " + link + "\n\n알림 종류는 내 계정 ▸ 알림 설정에서 바꿀 수 있어요.";
   const html = '<div style="font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,\'Malgun Gothic\',sans-serif;max-width:560px;margin:0 auto;padding:28px 16px;background:#F7F8FA;">' +
@@ -58,7 +68,7 @@ exports.handler = async function () {
     };
     const patch = {};
     // 실시간 문의 답변(sql/1053)은 회원이 직접 요청한 답이라 이메일을 기본으로 보냅니다(다른 알림은 설정을 따름).
-    const transactional = svc === "os" && evt === "chat.reply";
+    const transactional = svc === "os" && (evt === "chat.reply" || evt === "report.error");
     if (!n.emailed_at && (transactional || (await gate("email")))) {
       try {
         if (process.env.SMTP_USER && process.env.SMTP_PASS) {
