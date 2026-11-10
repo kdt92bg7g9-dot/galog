@@ -25,6 +25,7 @@ from (values
   ('1062', '신규 가입 알림',          to_regprocedure('public.ds_signup_alert()') is not null),
   ('1065', '가입 즉시 무료 7일 자동',  to_regprocedure('public.livera_grant_free_trial(uuid)') is not null),
   ('1066', '최고관리자 Pet 프로필 조회', to_regprocedure('public.admin_pet_list(text,integer,integer)') is not null),
-  ('1067', '성장 분석', to_regprocedure('public.admin_growth_trend()') is not null)
+  ('1067', '성장 분석', to_regprocedure('public.admin_growth_trend()') is not null),
+  ('1068', '계정당 재방문·체류 시간', to_regprocedure('public.admin_usage_summary(integer)') is not null)
 ) t(sql_no, 내용, ok)
 order by sql_no;

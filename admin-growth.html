@@ -47,6 +47,9 @@ body.embed .tag{display:none}
     <div class="card"><h2>가입 후 이어지는 단계</h2><p class="sub">선택한 기간에 가입한 계정 기준이에요. 「이용 권한」은 무료 7일 또는 멤버십이 시작된 계정이에요. 이 수가 가입자보다 적으면 무료 7일이 시작되지 못한 거예요.</p><div id="funnel"></div></div>
     <div class="card"><h2>일별 가입</h2><div class="chart" id="signups"></div></div>
     <div class="card"><h2>다시 찾아오는 비율</h2><p class="sub">처음 기록을 남긴 날을 기준으로, 다음 날 다시 기록했는지와 7일 안에 다시 기록했는지를 봐요(전체 기간 기준).</p><div class="kp" id="ret"></div></div>
+    <div class="card"><h2>계정당 재방문 · 체류 시간</h2><p class="sub">선택한 기간에 서비스를 이용한(기록을 남기거나 화면을 본) 계정 기준이에요. 「재방문」은 기간 안에 2일 이상 이용한 계정의 비율, 「꾸준히」는 4일 이상이에요. 체류 시간은 화면을 실제로 보고 있던 시간(최근 1분 안에 조작이 있을 때만)의 하루 합계예요. 개인별 목록은 없고 합계·평균만 보여요.</p>
+      <p class="sub" id="usub"></p><div class="tw"><table><thead><tr><th>서비스</th><th class="n">이용 계정</th><th class="n">재방문(2일+)</th><th class="n">꾸준히(4일+)</th><th class="n">계정당 이용일</th><th class="n">하루 평균 체류</th><th class="n">1분 미만</th><th class="n">1~5분</th><th class="n">5~15분</th><th class="n">15분+</th></tr></thead><tbody id="usage"></tbody></table></div>
+      <div class="chart" id="dwd"></div></div>
     <div class="card"><h2>무료 7일 이용 현황</h2><div class="kp" id="trial"></div><p class="sub" style="margin-top:10px">「유료 전환」은 무료 7일을 썼던 계정 중 지금 유료 멤버십인 계정이에요.</p></div>
     <div class="card"><h2>어디서 들어왔나요</h2><p class="sub" id="vsince"></p><div class="tw"><table><thead><tr><th>유입 경로</th><th class="n">방문</th><th>비중</th></tr></thead><tbody id="src"></tbody></table></div>
       <p class="sub" style="margin-top:10px">「direct」는 주소를 직접 입력했거나 앱에서 열어 경로를 알 수 없는 경우예요. 인스타 스토리 링크에 <b>?utm_source=insta_story</b> 처럼 붙이면 그 이름으로 따로 보여요.</p></div>
@@ -110,7 +113,18 @@ async function load(){
   var r=await sb.rpc('admin_growth_summary',{p_days:+$('d').value});
   if(r.error){$('msg').className='msg bad';$('msg').textContent='불러오지 못했어요 — '+r.error.message+' (SQL 1067 실행 여부를 확인해 주세요)';return}
   $('msg').textContent='';render(r.data||{});
+  loadUsage();
   var t=await sb.rpc('admin_growth_trend');if(!t.error)renderTrend(t.data||[]);else $('trend').innerHTML='<tr><td colspan="6" class="sub">월별 자료를 불러오지 못했어요 — SQL 1067을 다시 실행해 주세요</td></tr>';
+}
+async function loadUsage(){
+  var u=await sb.rpc('admin_usage_summary',{p_days:Math.max(7,+$('d').value)});
+  if(u.error){$('usage').innerHTML='<tr><td colspan="10" class="sub">불러오지 못했어요 — SQL 1068을 실행해 주세요</td></tr>';return}
+  var d=u.data||{},sv=d.services||[];
+  $('usub').textContent=d.dwell_first?('체류 시간 집계는 '+d.dwell_first+' 부터 쌓였어요(그 전 날짜는 비어 있어요).'):'체류 시간은 SQL 1068 실행 후 새로 이용하는 때부터 쌓여요. 재방문은 기록을 남긴 날 기준으로 지금도 보여요.';
+  $('usage').innerHTML=sv.length?sv.map(function(r){var m=r.t_days?Math.round(r.t_secs/60/r.t_days*10)/10+'분':'-';
+    return '<tr><td>'+(r.service==='all'?'<b>전체</b>':esc(SVN[r.service]||r.service))+'</td><td class="n">'+num(r.accounts)+'</td><td class="n">'+pct(r.back2,r.accounts)+'</td><td class="n">'+pct(r.back4,r.accounts)+'</td><td class="n">'+r.avg_days+'일</td><td class="n">'+m+'</td><td class="n">'+num(r.b0)+'</td><td class="n">'+num(r.b1)+'</td><td class="n">'+num(r.b2)+'</td><td class="n">'+num(r.b3)+'</td></tr>'}).join(''):'<tr><td colspan="10" class="sub">아직 자료가 없어요</td></tr>';
+  var dl=d.daily||[],mx=1;dl.forEach(function(r){if(r.avg_min>mx)mx=r.avg_min});
+  $('dwd').innerHTML=dl.length?'<p class="sub" style="margin-top:12px">일별 계정당 평균 체류(분)</p>'+dl.map(function(r){return bar(r.day.slice(5),r.avg_min,mx,'#8FE3B0')}).join(''):'';
 }
 $('go').onclick=load;$('d').onchange=load;
 guard().then(function(ok){if(ok)load()});

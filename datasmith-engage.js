@@ -140,10 +140,26 @@
   function onWrite() { if (sb && S) mark(); }
   window.addEventListener('ds:write', onWrite);
 
+  /* 화면을 실제로 보고 있던 시간(체류 시간) — 화면이 보이고 최근 1분 안에 터치·클릭·스크롤·입력이 있을 때만 5초 단위로 재고, 서비스·날짜별 초 합계만 서버에 보내요(SQL 1068, 없으면 조용히 무시). 내용은 읽지 않아요. */
+  function dwell() {
+    var acc = 0, last = Date.now(), dead = false;
+    function act() { last = Date.now(); }
+    ['pointerdown', 'keydown', 'scroll', 'touchstart', 'wheel'].forEach(function (ev) { window.addEventListener(ev, act, { passive: true, capture: true }); });
+    function flush() {
+      if (dead || acc < 5) return;
+      var v = acc; acc = 0;
+      try { Promise.resolve(sb.rpc('ds_dwell_add', { p_service: SVC, p_secs: v })).then(function (r) { if (r && r.error) dead = /does not exist|not find|PGRST202|42883/i.test(String(r.error.message || r.error.code || '')); }, function () {}); } catch (e) {}
+    }
+    setInterval(function () { if (!document.hidden && Date.now() - last < 60000) { acc += 5; if (acc >= 60) flush(); } }, 5000);
+    document.addEventListener('visibilitychange', function () { if (document.hidden) flush(); });
+    window.addEventListener('pagehide', flush);
+  }
+
   async function boot() {
     var n = 0;
     while (n++ < 80) { sb = window.__liveraGateSb; if (sb) { try { var s = await sb.auth.getSession(); if (s.data && s.data.session) { uid = s.data.session.user.id; break; } } catch (e) {} } await new Promise(function (r) { setTimeout(r, 500); }); }
     if (!uid) return;
+    try { dwell(); } catch (e) {}
     try { if (!(await load())) return; } catch (e) { return; }
     drawChip();
     if (window.__dsWriteAt) mark();

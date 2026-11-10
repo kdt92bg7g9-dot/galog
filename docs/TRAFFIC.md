@@ -13,3 +13,6 @@
 - 새 방문(탭에서 처음 열림)마다 유입 경로(이전 사이트 도메인 또는 `?utm_source=` 값)와 브라우저 종류를 `ds_traffic_visit`에 날짜별 숫자로만 합산해요(전체 주소·IP·계정 없음, 400일 뒤 삭제).
 - 홍보 링크에는 `?utm_source=insta_story` 처럼 이름을 붙이면 「성장 분석」에서 그 이름으로 따로 보여요.
 - 가입 이후 단계·재방문·무료 7일·알림·오류는 이미 있는 자료(`auth.users`, `livera_entitlements`, `ds_engage_days`, `livera_notifications`, `livera_client_errors`, Pet 상태)를 합산해서만 보여요.
+
+## 계정당 재방문·체류 시간 (SQL 1068)
+- 재방문=기간 내 2일 이상 이용(기록일 ds_engage_days + 화면 본 날 ds_dwell_days). 체류=화면 보임+1분 내 조작 시 5초 단위 누적, 하루 합계 초만 저장. 개인별 목록 없음. 보관 180일.
