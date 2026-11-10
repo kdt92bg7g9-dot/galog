@@ -112,7 +112,7 @@
     /* AI */
     h += aiCard();
     h += '<div class="card"><h2>식단 기록 모두 삭제</h2><p class="sub">내 식단 기록이 모두 삭제돼요. 삭제하면 <b>되돌릴 수 없어요.</b></p><button class="btn dng" data-act="mealWipe">식단 기록 모두 삭제</button></div>';
-    h += '<p class="note">식단 기록과 분석은 본인에게만 보이며 커뮤니티에 공개되지 않아요. 영양 값은 직접 입력하거나 AI 도구가 읽은 값이라 틀릴 수 있고, 목표·분석은 일반 기준으로 계산한 참고용 정보입니다. 질환·임신·복용 약이 있거나 식단을 크게 바꾸려면 의사·영양사 등 전문가와 상담하세요.</p>';
+    h += '<p class="note">식단 기록과 분석은 본인에게만 보이며 커뮤니티에 공개되지 않아요. 영양 값은 직접 입력하거나 AI 도구가 읽은 값이라 틀릴 수 있고, 목표·분석은 일반 기준으로 계산한 참고용 정보예요. 질환·임신·복용 약이 있거나 식단을 크게 바꾸려면 의사·영양사 등 전문가와 상담해 보세요.</p>';
     return h;
   }
 
@@ -138,7 +138,7 @@
     }
     if (pkg != null) {
       if (pkg < 1.2) tips.push(['eg', '단백질이 몸무게 1kg당 ' + fmt(pkg, 1) + 'g으로 안내 범위(1.2~2.0g)보다 적은 편이에요.']);
-      else if (pkg > 2.0) tips.push(['eg', '단백질이 몸무게 1kg당 ' + fmt(pkg, 1) + 'g으로 안내 범위보다 많은 편이에요. 신장 질환 등이 있으면 전문가와 상의하세요.']);
+      else if (pkg > 2.0) tips.push(['eg', '단백질이 몸무게 1kg당 ' + fmt(pkg, 1) + 'g으로 안내 범위보다 많은 편이에요. 신장 질환 등이 있으면 전문가와 상의해 보세요.']);
       else tips.push(['eg', '단백질이 안내 범위(1.2~2.0g/kg) 안이에요.']);
     }
     if (avg.na > 2000) tips.push(['bl', '나트륨 평균이 ' + fmt(avg.na) + 'mg으로 WHO 권고(하루 2,000mg 미만)보다 높아요.']);
@@ -173,12 +173,12 @@
     + '- kcal 은 정수, carb_g·protein_g·fat_g·sugar_g 는 g, sodium_mg 는 mg 입니다.\n'
     + '{\n  "schema": "datasmith-workout-meals-v1",\n  "meals": [\n    { "date": "YYYY-MM-DD", "meal_type": "lunch", "name": "음식 이름", "kcal": 0, "carb_g": null, "protein_g": null, "fat_g": null, "sugar_g": null, "sodium_mg": null, "source": "label", "estimated": false, "memo": null }\n  ],\n  "skipped": [ { "reason": "옮기지 못한 항목과 이유" } ]\n}';
   function aiCard() {
-    return '<div class="card" id="mealai"><h2>AI로 식단 불러오기</h2><p class="sub">영양성분표·음식 사진·배달 구매내역을 내가 쓰는 AI 도구(ChatGPT·Claude·Gemini 등)에 붙여 넣으면 JSON 이 나와요. 그 JSON 을 아래에 붙여 넣으면 식단에 반영돼요.</p>'
+    return '<div class="card" id="mealai"><h2>AI로 식단 불러오기</h2><p class="sub">영양성분표·음식 사진·배달 구매내역을 내가 쓰는 AI 도구(ChatGPT·Claude·Gemini 등)에 붙여 넣으면 JSON 이 나와요. 그 JSON 을 아래에 붙여 넣으면 식단에 반영돼요. <b>사진·구매내역은 DATASMITH 로 보내지 않아요.</b> 복사한 내용은 DATASMITH가 아니라 내가 고른 AI 서비스로 직접 보내지며, 그 서비스의 정책(학습 활용·해외 저장 등)을 따라요. 구매내역의 주소·연락처·주문자 이름은 가리고 올리세요.</p>'
       + '<div class="pls" style="margin:8px 0"><div class="pl">' + ic('cam') + '<span><b>영양성분표 사진이 가장 정확해요.</b> 음식 사진은 양·재료를 가늠해 <b>추정</b>하므로 오차가 커요.</span></div><div class="pl">' + ic('fl') + '<span><b>배달 구매내역</b>(주문 화면 캡처·텍스트)도 메뉴별 <b>예상값</b>으로 바꿀 수 있어요. 실제 영양과 다를 수 있어 「예상」으로 표시돼요.</span></div><div class="pl">' + ic('al') + '<span>사진·구매내역은 DATASMITH 로 보내지 않아요. 주소·전화번호·카드번호는 가리고 AI 에 넣어 주세요.</span></div></div>'
       + '<div class="row"><button class="btn" data-act="mealCopy">1. AI 명령어 복사</button></div>'
       + '<div class="fld" style="margin-top:12px"><label for="ml-in">2. AI가 준 JSON 붙여 넣기</label><textarea class="in" id="ml-in" rows="6" spellcheck="false" placeholder="{&quot;schema&quot;:&quot;datasmith-workout-meals-v1&quot;, ...}" style="font-size:13px"></textarea></div>'
       + '<div class="row"><button class="btn" data-act="mealCheck">3. 검사하기</button></div><div id="ml-out">' + (S.diet.mig && S.diet.mig.html || '') + '</div>'
-      + '<p class="note" style="margin-top:10px">AI 결과는 틀릴 수 있어요. 검사 결과의 음식·칼로리를 확인한 뒤 저장하세요. 같은 날 같은 음식·칼로리는 건너뛰어요.</p></div>';
+      + '<p class="note" style="margin-top:10px">AI 결과는 틀릴 수 있어요. 검사 결과의 음식·칼로리를 확인한 뒤 저장해 주세요. 같은 날 같은 음식·칼로리는 건너뛰어요.</p></div>';
   }
   function exnum(v, lo, hi) { if (v == null || v === '') return null; v = typeof v === 'number' ? v : parseFloat(String(v).replace(/,/g, '').replace(/[^\d.\-]/g, '')); return isFinite(v) && v >= lo && v <= hi ? Math.round(v * 10) / 10 : undefined; }
   function parse(txt) {
@@ -225,7 +225,7 @@
   };
   ACT.mealRun = function () {
     var r = S.diet.mig; if (!r || !r.rows.length) return toast('먼저 검사해 주세요', true);
-    C.confirmDlg('식단 불러오기', r.rows.length + '건을 식단에 저장합니다. 예상 값은 「예상」으로 표시돼요. 저장할까요?', '저장').then(function (ok) {
+    C.confirmDlg('식단 불러오기', r.rows.length + '건을 식단에 저장해요. 예상 값은 「예상」으로 표시돼요. 저장할까요?', '저장').then(function (ok) {
       if (!ok) return; var rows = r.rows.map(function (x) { return Object.assign({ user_id: S.uid }, x); }), p = Promise.resolve(), err = null;
       for (var i = 0; i < rows.length; i += 100) (function (ch) { p = p.then(function () { return S.sb.from('wk_meals').insert(ch).then(function (q) { if (q.error) throw q.error; }); }); })(rows.slice(i, i + 100));
       p.then(function () { S.diet.mig = null; var ds = r.rows.map(function (x) { return x.eaten_on; }).sort(); S.diet.day = ds[ds.length - 1]; return load(); }).then(function () { toast(r.rows.length + '건을 저장했어요'); C.render(); }).catch(function (e) { toast('저장하지 못했어요 — ' + (e && e.message || e), true); });

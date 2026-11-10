@@ -23,7 +23,7 @@
       if (b) { if (b.parentNode !== document.body) document.body.appendChild(b); return; }
       b = document.createElement('button'); b.type = 'button'; b.id = 'ds-back'; b.setAttribute('aria-label', '뒤로가기');
       b.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg>';
-      b.addEventListener('click', function () { if (history.length > 1) history.back(); else location.href = '/'; });
+      b.addEventListener('click', function () { try { if (window.DS_BACK_GUARD && window.DS_BACK_GUARD()) return; } catch (x) {} if (history.length > 1) history.back(); else location.href = '/'; });
       document.body.appendChild(b);
     }
     /* ---------- 화면 이동 기록: 탭·메뉴를 옮기거나 입력창(팝업)을 열면 브라우저 "이전 기록"을 한 칸 남겨서,

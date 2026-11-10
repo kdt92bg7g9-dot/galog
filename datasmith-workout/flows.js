@@ -254,7 +254,7 @@
       return '<div class="li" style="display:block"><div><b>' + esc(f.name) + '</b>' + (f.is_public ? ' <span class="badge">공유 중</span>' : '') + (f.source_id ? ' <span class="badge">불러온 방식</span>' : '') + '<div class="sub">' + esc(summ(f)) + '</div></div><div class="row" style="margin:8px 0 0;gap:6px;flex-wrap:wrap"><button class="btn sm" data-act="flPv" data-v="' + f.id + '">미리보기</button><button class="btn sm" data-act="flEdit" data-v="' + f.id + '">수정</button><button class="btn sm" data-act="flPub" data-v="' + f.id + '">' + (f.is_public ? '공유 끄기' : '공유') + '</button><button class="btn sm dng" data-act="flDel" data-v="' + f.id + '">삭제</button></div></div>';
     }).join('') + '</div>' : '<p class="sub">아직 만든 방식이 없어요. 아래 예시로 시작하거나 직접 만들어 보세요.</p>';
     h += '<button class="btn pri" data-act="flNew" style="margin-top:10px;width:100%">+ 방식 직접 만들기</button></div>';
-    h += '<div class="card"><h2>예시로 시작하기</h2><p class="sub">' + esc(nm) + '에 맞는 예시예요. 「미리보기」로 먼저 체험하고, 마음에 들면 「추가」하세요. 추가한 뒤 자유롭게 고칠 수 있어요.</p><div class="list">' + ps.map(function (p, i) {
+    h += '<div class="card"><h2>예시로 시작하기</h2><p class="sub">' + esc(nm) + '에 맞는 예시예요. 「미리보기」로 먼저 체험하고, 마음에 들면 「추가」를 눌러 주세요. 추가한 뒤 자유롭게 고칠 수 있어요.</p><div class="list">' + ps.map(function (p, i) {
       return '<div class="li" style="display:block"><div><b>' + esc(p.name) + '</b><div class="sub">' + p.n + p.unit + ' · ' + esc(p.f.map(function (x) { return x.l; }).join(', ')) + '</div></div><div class="row" style="margin:8px 0 0;gap:6px"><button class="btn sm" data-act="flPrePv" data-v="' + i + '">미리보기</button><button class="btn sm pri" data-act="flPreset" data-v="' + i + '">추가</button></div></div>';
     }).join('') + '</div><button class="btn" data-act="flTour" style="margin-top:10px">튜토리얼 보기 (헬스 예시)</button></div>';
     h += '<div class="card"><h2>다른 사람이 만든 방식 불러오기</h2><p class="sub">커뮤니티 탭 → 「기록 방식」에서 다른 이용자가 공유한 방식을 내 방식으로 가져올 수 있어요.</p><button class="btn" data-act="flGoCom">기록 방식 둘러보기</button></div>';
@@ -271,7 +271,7 @@
   ACT.flPrePv = function (b) { var d = presetsFor(S.msport)[+b.getAttribute('data-v')]; if (d) openPreview(d, { title: d.name + ' — 미리보기' }); };
   ACT.flPreset = function (b) {
     var d = presetsFor(S.msport)[+b.getAttribute('data-v')]; if (!d) return;
-    createFlow(d, S.msport).then(function (f) { if (!f) return; toast('내 방식에 추가했어요'); openPreview(defOf(f), { title: '등록 완료! 이렇게 진행돼요' }); });
+    createFlow(d, S.msport).then(function (f) { if (!f) return; toast('내 방식에 추가했어요'); openPreview(defOf(f), { title: '등록했어요. 이렇게 진행돼요' }); });
   };
   ACT.flPv = function (b) { var f = S.flows.filter(function (x) { return x.id === b.getAttribute('data-v'); })[0]; if (f) openPreview(defOf(f), { title: f.name + ' — 미리보기' }); };
 
@@ -316,14 +316,14 @@
     if (S.flows.length >= 50) return toast('내 방식은 최대 50개까지 만들 수 있어요', true);
     var sport = S.msport === 'gym' ? S.sport : S.msport; if (!sport || sport === 'gym') sport = 'etc';
     openBuilder(toVals(exFor(sport)), { sport: sport, save: function (p) {
-      createFlow(p.d, sport).then(function (f) { if (!f) return; toast('만들었어요'); openPreview(defOf(f), { title: '등록 완료! 이렇게 진행돼요' }); });
+      createFlow(p.d, sport).then(function (f) { if (!f) return; toast('만들었어요'); openPreview(defOf(f), { title: '등록했어요. 이렇게 진행돼요' }); });
     } });
   };
   ACT.flEdit = function (b) {
     var f = S.flows.filter(function (x) { return x.id === b.getAttribute('data-v'); })[0]; if (!f) return;
     openBuilder(toVals(defOf(f)), { sport: f.sport, flow: f, save: function (p) {
       S.sb.from('wk_flows').update({ name: p.name, steps: expand(p.d), updated_at: new Date().toISOString() }).eq('id', f.id).select().single().then(function (r) {
-        if (r.error) return toast('저장하지 못했어요 — ' + errMsg(r.error), true); Object.assign(f, r.data); toast('수정했어요'); C.render(); openPreview(defOf(f), { title: '수정 완료! 이렇게 진행돼요' });
+        if (r.error) return toast('저장하지 못했어요 — ' + errMsg(r.error), true); Object.assign(f, r.data); toast('수정했어요'); C.render(); openPreview(defOf(f), { title: '수정했어요. 이렇게 진행돼요' });
       });
     } });
   };
@@ -336,7 +336,7 @@
     var f = S.flows.filter(function (x) { return x.id === b.getAttribute('data-v'); })[0]; if (!f) return;
     function go(p) { S.sb.rpc('wk_flow_publish', { p_id: f.id, p_public: p }).then(function (r) { if (r.error) return toast(errMsg(r.error), true); f.is_public = p; toast(p ? '커뮤니티에 공유했어요' : '공유를 껐어요'); C.render(); }); }
     if (f.is_public) return go(false);
-    C.confirmDlg('이 방식을 공유할까요?', '<b>방식의 이름·구간 구성·기록 항목</b>이 내 닉네임과 함께 커뮤니티를 켠 다른 이용자에게 보여요. <b>내 운동 기록은 공유되지 않습니다.</b> 이름에 개인정보를 쓰지 마세요. 언제든 공유를 끌 수 있고, 이미 불러간 사람의 복사본은 남을 수 있어요. 커뮤니티가 꺼져 있으면 먼저 켜 주세요.', '공유').then(function (ok) { if (ok) go(true); });
+    C.confirmDlg('이 방식을 공유할까요?', '<b>방식의 이름·구간 구성·기록 항목</b>이 내 닉네임과 함께 커뮤니티를 켠 다른 이용자에게 보여요. <b>내 운동 기록은 공유되지 않아요.</b> 이름에는 개인정보를 쓰지 말아 주세요. 언제든 공유를 끌 수 있고, 이미 불러간 사람의 복사본은 남을 수 있어요. 커뮤니티가 꺼져 있으면 먼저 켜 주세요.', '공유').then(function (ok) { if (ok) go(true); });
   };
 
   /* ---------- 커뮤니티: 기록 방식 ---------- */
@@ -455,7 +455,7 @@
     if (FT.w != null) { gpsStop(); return run(); }
     function on() { gpsStart(); run(); }
     if (C.lsGet('wk-gps-ok') === '1') return on();
-    C.confirmDlg('위치(GPS) 사용 안내', '걸은 거리를 재기 위해 <b>이 기기의 위치</b>를 사용합니다.<ul style="margin:8px 0 0;padding-left:18px"><li>위치 좌표는 <b>저장하거나 서버로 보내지 않습니다.</b> 계산된 <b>거리 숫자</b>만 기록에 저장돼요.</li><li>이 화면이 켜져 있는 동안만 측정하고, 끄기 버튼이나 운동 종료 시 멈춰요. 화면이 꺼지면 측정이 멈추거나 부정확할 수 있어요.</li><li>브라우저가 위치 권한을 한 번 물어봅니다. 실제 거리와 차이가 있을 수 있어요.</li></ul>', '사용하기').then(function (ok) { if (!ok) return; C.lsSet('wk-gps-ok', '1'); on(); });
+    C.confirmDlg('위치(GPS) 사용 안내', '걸은 거리를 재기 위해 <b>이 기기의 위치</b>를 사용해요.<ul style="margin:8px 0 0;padding-left:18px"><li>위치 좌표는 <b>저장하거나 서버로 보내지 않아요.</b> 계산된 <b>거리 숫자</b>만 기록에 저장돼요.</li><li>이 화면이 켜져 있는 동안만 측정하고, 끄기 버튼이나 운동 종료 시 멈춰요. 화면이 꺼지면 측정이 멈추거나 부정확할 수 있어요.</li><li>브라우저가 위치 권한을 한 번 물어봐요. 실제 거리와 차이가 있을 수 있어요.</li></ul>', '사용하기').then(function (ok) { if (!ok) return; C.lsSet('wk-gps-ok', '1'); on(); });
   };
 
   /* ---------- 저장 ---------- */
@@ -596,7 +596,7 @@
     var arr = defs().slice(), old = idx != null ? arr[idx] : null;
     sheet(defForm(sport, old), function (v) { return v._m === 'del' || !!readDef(v, sport, old); }).then(function (v) {
       if (!v) return;
-      if (v._m === 'del') return C.confirmDel('이 보고서 항목').then(function (ok) { if (!ok) return; arr.splice(idx, 1); saveDefs(arr).then(function (k) { if (k) { toast('삭제했습니다'); C.render(); } }); });
+      if (v._m === 'del') return C.confirmDel('이 보고서 항목').then(function (ok) { if (!ok) return; arr.splice(idx, 1); saveDefs(arr).then(function (k) { if (k) { toast('삭제했어요'); C.render(); } }); });
       if (v._m !== 'ok') return; var d = readDef(v, sport, old); if (!d) return;
       if (old) arr[idx] = d; else { if (arr.length >= 40) return toast('항목은 최대 40개까지 만들 수 있어요', true); arr.push(d); }
       saveDefs(arr).then(function (k) { if (k) { toast('저장했어요'); C.render(); } });
