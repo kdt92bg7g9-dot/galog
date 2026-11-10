@@ -193,3 +193,8 @@ button,[data-act],.stp input{touch-action:manipulation;-webkit-tap-highlight-col
 
 /* 입력 탭: + 종목 추가 칩(일반 종목 칩과 색을 다르게) */
 .chips button.sportnew{border:1px dashed var(--gold);color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,transparent);font-weight:700}
+
+/* 모바일: 위쪽 메뉴 탭을 공통 상단 바 바로 아래에 붙여 스크롤해도 가만히 있게 해요 */
+@media (max-width:760px){
+  .tabs{position:sticky;top:calc(var(--livera-cbar-h,44px) + env(safe-area-inset-top,0px) + var(--livera-banner-h,0px));z-index:40;background:var(--u-surf,var(--surf,var(--card,#fff)));box-shadow:0 8px 14px -10px rgba(0,0,0,.28)}
+}
