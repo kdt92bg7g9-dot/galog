@@ -243,3 +243,5 @@ psql로 실행할 때는 이 파일들을 쓰지 말고 000-master-all-in-one.sq
 | 1053-live-chat.sql | 실시간 문의(오른쪽 아래 말풍선) 사용 시 필요 | ds_chat_conversations·ds_chat_messages 표(RLS: 본인·최고관리자만 열람), ds_chat_start/send/read/close, 최고관리자용 ds_chat_admin_list·ds_chat_stats, 알림 종류(os/실시간 문의) 추가, Realtime 발행 등록 | 1053-live-chat-rollback.sql (모든 대화 삭제 — 먼저 관리자 화면에서 CSV 받기) |
 
 - **1056-community-nick-policy.sql** — 커뮤니티 닉네임 정책: 욕설·부적절 표현 차단, 공식 표현(DATASMITH·관리·운영 등)은 최고관리자만. 필요: 1034, 1054, 1018. 되돌리기: 1056-community-nick-policy-rollback.sql
+
+- **1064-feedback-reset.sql** — (선택) 서비스 평가 집계 초기화. 백업 후 비움, 「다시 보지 않기」 선택은 유지. 되돌리기: 1064-feedback-reset-rollback.sql
