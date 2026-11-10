@@ -208,6 +208,7 @@
       return '<div class="qi"><div class="qn"><b>' + esc(x.name) + '</b><span class="sub"> ' + esc(x.part) + '</span><button type="button" class="exi" data-act="exdemo" data-v="' + esc(x.key) + '" aria-label="' + esc(x.name) + ' 동작 영상 검색(YouTube, 새 탭)">▶ 영상</button>' + '<button class="btn sm" data-act="qdel" data-v="' + i + '" aria-label="' + esc(x.name) + ' 빼기">빼기</button>' + '</div><div class="qc">' + stepper(i, 'sets', x.sets, '세트', 1, 20) + stepper(i, 'reps', x.reps, '회', 1, 100) + (x.part === '유산소' ? '' : stepper(i, 'w', x.w || 0, 'kg', 0, 500, 2.5)) + stepper(i, 'rest', x.rest, '초 휴식', 0, 600, 15) + '</div></div>';
     }).join('') + '<p class="sub" style="margin-top:8px">무게(kg)를 미리 적어 두면 첫 세트에 채워져요. 세트를 시작할 때마다 다시 확인해요.</p>';
     h += pubBox() + '<button class="btn pri" data-act="startGym" style="width:100%;margin-top:10px"' + (S.queue.length ? '' : ' disabled') + '>운동 시작</button></div>';
+    h += '<div class="card"><h2>부위 더하기</h2><p class="sub">처음에 고른 부위 말고 다른 부위도 더할 수 있어요. 담아 둔 운동은 그대로예요.</p><div class="chips" style="margin-top:8px">' + PARTS.map(function (p) { return '<button type="button" data-act="pickPart" data-v="' + p + '" aria-pressed="' + (S.sel.indexOf(p) >= 0) + '">' + p + '</button>'; }).join('') + '</div></div>';
     h += '<div class="card"><h2>운동 종목</h2><div class="fld" style="margin-top:8px"><input class="in" id="exq" placeholder="종목 검색 (예: 벤치, 스쿼트)" value="' + esc(S.q) + '" aria-label="종목 검색" autocomplete="off"></div><div id="exres">';
     S.sel.forEach(function (p) {
       var g = list.filter(function (e) { return e.part === p; }); if (!g.length) return;
@@ -399,6 +400,9 @@
         + '<div class="row" style="margin-top:10px">' + (q.length ? '<button class="btn pri" data-act="startPlan" data-v="' + key + '">이 루틴으로 바로 시작</button>' : '') + '<button class="btn" data-act="loadPlan" data-v="' + key + '">' + (q.length ? '종목 바꿔서 하기' : '이 부위로 운동 고르기') + '</button></div></div>';
     }
     if (withRecent) {
+      var saved = [1, 2, 3, 4, 5, 6, 0].map(function (n) { return { key: DKEYS[n], label: DAYS[n], x: planFor(DKEYS[n]) }; }).filter(function (o) { return o.x; });
+      if (saved.length) h += '<div class="card"><h2>요일별 루틴 불러오기</h2><p class="sub">요일마다 저장해 둔 부위와 종목을 불러와요. 불러온 뒤에 바꿀 수 있어요.</p><div class="list">'
+        + saved.map(function (o) { var q = queueFor(o.x); return '<div class="li tap" tabindex="0" data-act="loadPlan" data-v="' + o.key + '"><div><b>' + o.label + '요일</b><div class="sub">' + esc(partsFor(o.x).join('·') || '부위 없음') + ' · ' + (q.length ? '종목 ' + q.length + '개' : '종목은 아직 안 정했어요') + '</div></div><span class="sub">불러오기</span></div>'; }).join('') + '</div></div>';
       var rc = recentGym(3);
       if (rc.length) h += '<div class="card"><h2>최근 루틴 불러오기</h2><p class="sub">최근에 한 운동을 그대로 불러와요. 불러온 뒤에 바꿀 수 있어요.</p><div class="list">'
         + rc.map(function (s) { var n = {}; setsOf(s.id).forEach(function (t) { n[t.exercise_key] = 1; }); return '<div class="li tap" tabindex="0" data-act="loadRecent" data-v="' + s.id + '"><div><b>' + dlabel(s.started_at) + '</b><div class="sub">' + esc((s.parts || []).join('·') || '헬스') + ' · ' + Object.keys(n).length + '종목</div></div><span class="num">불러오기</span></div>'; }).join('') + '</div></div>';
@@ -679,6 +683,11 @@
     view: function (b) { S.view = b.getAttribute('data-v'); render(); },
     part: function (b) { var p = b.getAttribute('data-v'), i = S.sel.indexOf(p); if (i >= 0) S.sel.splice(i, 1); else S.sel.push(p); render(); },
     rec: function (b) { var r = recs()[+b.getAttribute('data-v')]; if (r) { S.sel = r.parts.slice(); render(); } },
+    pickPart: function (b) {   /* 운동 고르는 화면에서 부위 더하기·빼기 (마지막 한 부위는 남겨 둠) */
+      var p = b.getAttribute('data-v'), i = S.sel.indexOf(p);
+      if (i >= 0) { if (S.sel.length <= 1) return toast('부위는 하나 이상 있어야 해요'); S.sel.splice(i, 1); } else S.sel.push(p);
+      var y = window.scrollY; render(); window.scrollTo(0, y);
+    },
     toPick: function () { if (S.sel.length) { S.pick = true; S.q = ''; render(); } },
     backInput: function () { S.pick = false; render(); },
     exadd: function (b) {
