@@ -14,7 +14,7 @@
   var P = location.pathname;
   if (/^\/(admin-|policies\/|brand)/.test(P) || /\/(admin-)/.test(P)) return;   /* 관리자·약관·브랜드 페이지는 제외 */
 
-  var NOTICE = '베타 테스트 중이에요';
+  var NOTICE = '지금은 베타 테스트 중이에요';
   var TEXT = [
     'DATASMITH는 정식 서비스를 준비하는 <b>베타 테스트 단계</b>예요. 공식 서비스로 전환하기 전까지는 환경이 다소 불안정할 수 있어, 양해를 부탁드려요.',
     '기능과 화면이 예고 없이 바뀌거나, 서비스가 잠시 멈추는 일이 있을 수 있어요.',
@@ -96,7 +96,7 @@
     if (isLogin) clearHidden(); else if (hiddenNow()) return;
     /* 화면 맨 위(상단 메뉴 위)에 가로 띠로 표시 */
     var d = document.createElement('div'); d.className = 'ds-beta-note'; d.setAttribute('role', 'note');
-    d.innerHTML = '<i>BETA</i><span class="tx"><b>' + NOTICE + '.</b> 공식 서비스로 전환하기 전까지 환경이 다소 불안정할 수 있어 양해 부탁드려요. 데이터 저장과 개인정보 보호(접근 제한·마스킹)는 같은 기준으로 지키고 있어요.</span>' +
+    d.innerHTML = '<i>BETA</i><span class="tx"><b>' + NOTICE + '.</b> 정식 오픈 전이라 가끔 느려지거나 멈출 수 있어요. 내 데이터는 나만 볼 수 있게 보관하고, 이메일 같은 개인정보는 가려서 다뤄요.</span>' +
       '<button type="button" class="mo">자세히</button>' +
       '<button type="button" class="x" aria-label="안내 닫기 (1시간 뒤 다시 보여드려요)" title="닫기 (1시간 뒤 다시 보여드려요)">×</button>';
     d.querySelector('.x').addEventListener('click', function () { setHidden(); d.remove(); });
