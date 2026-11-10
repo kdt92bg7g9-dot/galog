@@ -56,7 +56,7 @@ window.PetSoft = (function () {
       const wk7 = last7(d => walks.filter(w => day(new Date(w.start)) === d).reduce((s, w) => s + (w.distanceKm || 0), 0));
       const pN = poops.filter(x => day(new Date(x.ts)) === k).length + pees.filter(x => day(new Date(x.ts)) === k).length;
       const p7 = last7(d => poops.filter(x => day(new Date(x.ts)) === d).length + pees.filter(x => day(new Date(x.ts)) === d).length);
-      const ts = (window.MOAPET_INTAKE && MOAPET_INTAKE.todaySummary && MOAPET_INTAKE.todaySummary()) || {};
+      const ts = (window.DS_PET_INTAKE && DS_PET_INTAKE.todaySummary && DS_PET_INTAKE.todaySummary()) || {};
       const wMl = ts.ml || 0, wPct = ts.goal ? Math.round(wMl / ts.goal * 100) : 0;
       const w7 = last7(d => (S.waters || []).filter(w => day(new Date(w.ts)) === d).reduce((s, w) => s + (Number(w.ml) || 0), 0));
       const st = status();

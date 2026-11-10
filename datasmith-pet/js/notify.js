@@ -19,7 +19,7 @@
     c.rpc('push_service_notification', {
       p_svc: 'moapet', p_type: o.type, p_title: o.title, p_body: o.body || '',
       p_href: o.href || '/datasmith-pet/', p_dedupe: o.dedupe, p_important: !!o.important
-    }).then(function (r) { if (r && r.error) console.warn('[moapet-notify]', r.error.message); })
+    }).then(function (r) { if (r && r.error) console.warn('[ds-pet-notify]', r.error.message); })
       .catch(function () {});
   }
   function pad(n) { return (n < 10 ? '0' : '') + n; }

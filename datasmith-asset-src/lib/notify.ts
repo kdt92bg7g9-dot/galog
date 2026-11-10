@@ -18,7 +18,7 @@ async function pushServiceNotice(o: {
       p_svc: 'livfolio', p_type: o.type, p_title: o.title, p_body: o.body ?? '',
       p_href: o.href ?? '/datasmith-asset/assets', p_dedupe: o.dedupe, p_important: !!o.important,
     });
-    if (error) console.warn('[livfolio-notify]', error.message);
+    if (error) console.warn('[ds-asset-notify]', error.message);
   } catch {
     // 알림 전송 실패가 앱 사용을 막지 않습니다.
   }

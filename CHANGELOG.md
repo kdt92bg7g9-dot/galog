@@ -1,3 +1,9 @@
+## v3.4.6 — 화면 안 옛 이름 추가 정리 (2026-11-11)
+
+- 내부 변수·이벤트·콘솔 표시: `MOAPET_*`→`DS_PET_*`, `moapet:sync`→`datasmith:pet-sync`, `[moapet-…]`/`[livfolio-notify]`→`[ds-pet-…]`/`[ds-asset-notify]`, 주석·문구의 LIVFOLIO/MOAPET→Asset/Pet.
+- Asset 공통 바 스타일 `--livera-cbar-h`/`#livera-cbar`→`--ds-cbar-h`/`#ds-cbar`, 가입 메타 `app:'livera'`→`'datasmith'`(가입 처리 SQL 은 이 값을 구분하지 않아 동작 동일).
+- 남은 것(데이터와 직결, 별도 이전 SQL 필요): 서비스 구분값('livfolio'·'moapet'·'resume'·'cnc'), 스키마명(1048), 브라우저 저장 키(moapet.*), 옛 주소 리다이렉트.
+
 ## v3.4.5 — DB 안 옛 이름(livera_…) → datasmith_… 정리 (스테이징 먼저) (2026-11-11)
 
 - 신규 `sql/1074-rename-livera-objects.sql`: 표·함수·인덱스·제약·트리거·정책 이름의 `livera_` 를 `datasmith_` 로 교체(데이터·권한 그대로, 한 번에 전부 성공/전부 취소, 재실행 안전). 되돌리기 `1074-…-rollback.sql`.

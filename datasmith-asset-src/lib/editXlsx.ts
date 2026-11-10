@@ -48,7 +48,7 @@ export async function buildEditXlsx(
   // 번들러·검사 환경에 따라 default 가 다르게 들어와서 둘 다 받아 둡니다.
   const ExcelJS = ((mod as unknown as { default?: unknown }).default ?? mod) as typeof import('exceljs');
   const wb = new ExcelJS.Workbook();
-  wb.creator = 'LIVFOLIO';
+  wb.creator = 'Asset';
   wb.created = new Date();
 
   const columns = editColumnsForExport();

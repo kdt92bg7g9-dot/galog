@@ -240,7 +240,7 @@ export async function restoreBackup(payload:BackupPayload,mode:'replace'|'merge'
  }finally{finish();}
 }
 
-/** 이 기기의 LIVFOLIO 데이터를 전부 삭제합니다. (백업 파일은 남아 있습니다) */
+/** 이 기기의 Asset 데이터를 전부 삭제합니다. (백업 파일은 남아 있습니다) */
 export async function clearAllData():Promise<void>{
  await restoreBackup({app:BACKUP_APP,schema:BACKUP_SCHEMA,exportedAt:new Date().toISOString(),counts:{assets:0,disposals:0,transactions:0,photos:0},data:{assets:[],disposals:[],transactions:[],xp:[],prefs:DEFAULT_PREFS,workspace:loadWorkspace(),evidence:[],market:[],templates:[]}},'replace');
 }

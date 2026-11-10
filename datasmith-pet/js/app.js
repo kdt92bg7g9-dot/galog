@@ -3,7 +3,7 @@ function dsCode(c) { return String(c || '').replace(/^\s*MOA-/i, 'DS-'); }
 /* Pet · 상태·라우팅·뷰·이벤트 */
 /* ---------------- state ---------------- */
 const KEY = 'moapet.v1';
-const MOAPET_DEVICE = (function () {
+const DS_PET_DEVICE = (function () {
   try {
     let d = localStorage.getItem('moapet.device.id');
     if (!d) { d = 'd' + Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('moapet.device.id', d); }
@@ -262,7 +262,7 @@ function importBackupJSON(file) {
     toast('백업 파일을 내려받았어요');
   }).catch(() => toast('백업 파일을 내려받지 못했어요'));
 }
-window.addEventListener('moapet:sync', function (e) {
+window.addEventListener('datasmith:pet-sync', function (e) {
   const d = (e && e.detail) || {};
   if (d.ok) { syncFailHide(); syncOkToast(); } else { syncFailBanner(d.error); }
 });
@@ -385,15 +385,15 @@ function render() {
   const v = $('#view');
   if (S.route === 'today') v.innerHTML = viewToday();
   else if (S.route === 'health') v.innerHTML = viewHealth();
-  else if (S.route === 'report') v.innerHTML = (window.MOAPET_HEALTH ? window.MOAPET_HEALTH.viewReport() : '');
+  else if (S.route === 'report') v.innerHTML = (window.DS_PET_HEALTH ? window.DS_PET_HEALTH.viewReport() : '');
   else if (S.route === 'visits') v.innerHTML = viewVisits();
   else if (S.route === 'activity') v.innerHTML = viewActivity();
   else if (S.route === 'share') v.innerHTML = viewShare();
   else if (S.route === 'log') v.innerHTML = viewLog();
   else if (S.route === 'scan') v.innerHTML = viewScan();
-  else if (S.route === 'bulk') v.innerHTML = (window.MOAPET_BULK ? window.MOAPET_BULK.view() : '');
-  else if (S.route === 'water') v.innerHTML = (window.MOAPET_INTAKE ? window.MOAPET_INTAKE.viewWater() : '');
-  else if (S.route === 'food') v.innerHTML = (window.MOAPET_INTAKE ? window.MOAPET_INTAKE.viewFood() : '');
+  else if (S.route === 'bulk') v.innerHTML = (window.DS_PET_BULK ? window.DS_PET_BULK.view() : '');
+  else if (S.route === 'water') v.innerHTML = (window.DS_PET_INTAKE ? window.DS_PET_INTAKE.viewWater() : '');
+  else if (S.route === 'food') v.innerHTML = (window.DS_PET_INTAKE ? window.DS_PET_INTAKE.viewFood() : '');
   else if (S.route === 'community') v.innerHTML = viewCommunity();
   else if (S.route === 'party') v.innerHTML = (window.WalkParty ? window.WalkParty.view() : '');
   else v.innerHTML = viewProfile();
@@ -541,8 +541,8 @@ function viewToday() {
   ${window.PetSoft ? window.PetSoft.hero() : ''}
   ${impactCard()}
   ${visitInsightCard()}
-  ${(window.MOAPET_HEALTH && window.MOAPET_HEALTH.homeCard()) || ''}
-  ${(window.MOAPET_INTAKE ? window.MOAPET_INTAKE.homeCards() : '')}
+  ${(window.DS_PET_HEALTH && window.DS_PET_HEALTH.homeCard()) || ''}
+  ${(window.DS_PET_INTAKE ? window.DS_PET_INTAKE.homeCards() : '')}
 
   <div class="hero">
     <div class="hero-main">
@@ -877,7 +877,7 @@ function saveLogFromSheet() {
     if (l) Object.assign(l, { name, type, amount, unit, brand, ingredients, note, reaction: reactionFinal, risk, ts: d.toISOString() });
   } else {
     const rec = { id: uid(), ts: d.toISOString(), type, name, brand, amount, unit, ingredients, note, reaction: reactionFinal, risk };
-    try { if (window.MOAPET_INTAKE) window.MOAPET_INTAKE.linkLog(rec); } catch (eLnk) {}
+    try { if (window.DS_PET_INTAKE) window.DS_PET_INTAKE.linkLog(rec); } catch (eLnk) {}
     S.logs.push(rec); lastSavedId = rec.id;
   }
   closeSheet(); render();
@@ -3307,7 +3307,7 @@ function startSession(acc) {
       }
       adoptOwner();
       /* 이 기기를 '현재 활성 기기'로 등록 → 다른 기기는 다음 확인 때 로그아웃됩니다 */
-      S.activeSession = { d: MOAPET_DEVICE, at: Date.now() };
+      S.activeSession = { d: DS_PET_DEVICE, at: Date.now() };
       S.dirty = true;
       try { await Cloud.push(S); S.dirty = false; } catch (e) {}
       Cloud.startWatch(() => S, (r, ts) => {
@@ -4245,7 +4245,7 @@ function walkNoteModal(id) {
         <div class="tiny muted" style="margin-top:6px">${w.weightKg ? (w.weightSrc === 'carried' ? '지금 “이전 측정값 재사용”으로 기록돼 있어요.' : '지금 “직접 측정”으로 기록돼 있어요.') : '비워 두면 몸무게 없는 산책 기록으로 남아요.'} 직접 잰 새 값은 체중 기록에도 자동으로 추가돼요.</div>
       </div>
       ${window.WalkGps && window.WalkGps.courseHtml ? window.WalkGps.courseHtml(w.id) : ''}
-      ${window.MOAPET_HEALTH && window.MOAPET_HEALTH.walkLogHtml ? window.MOAPET_HEALTH.walkLogHtml(w.id) : ''}
+      ${window.DS_PET_HEALTH && window.DS_PET_HEALTH.walkLogHtml ? window.DS_PET_HEALTH.walkLogHtml(w.id) : ''}
       ${window.WalkMulti ? window.WalkMulti.photoHtml('wn') : ''}
       <div class="field" style="margin-top:12px"><label>메모</label>
         <textarea class="input" id="wnNote" rows="4" style="height:auto;font-family:inherit;line-height:1.55;padding:10px" placeholder="산책 메모 입력">${esc(w.note || '')}</textarea>
@@ -4472,7 +4472,7 @@ document.addEventListener('click', (e) => {
       w.note = ($('#wnNote') ? $('#wnNote').value.trim() : '');
       if (window.WalkMulti) { const ph = window.WalkMulti.photos('wn'); if (ph.length) w.photos = ph; else delete w.photos; }
       /* 한 아이의 기록을 고치거나 지워도 다른 아이(프로필)의 기록에는 반영하지 않습니다. 단, 산책 파티 글을 수정하면 연결된 모든 아이의 기록에 반영됩니다. */
-      if (window.MOAPET_HEALTH) { const src = window.MOAPET_HEALTH.applyWalkWeight(w, ($('#wnKg') ? $('#wnKg').value : '').trim()); if (w.weightKg) toast('몸무게 ' + w.weightKg + 'kg' + (src === 'carried' ? ' (이전 값 재사용)' : ' (직접 측정)') + ' 반영'); }
+      if (window.DS_PET_HEALTH) { const src = window.DS_PET_HEALTH.applyWalkWeight(w, ($('#wnKg') ? $('#wnKg').value : '').trim()); if (w.weightKg) toast('몸무게 ' + w.weightKg + 'kg' + (src === 'carried' ? ' (이전 값 재사용)' : ' (직접 측정)') + ' 반영'); }
       if (window.WalkParty && window.WalkParty.syncWalk) { if (typeof save === 'function') save(); window.WalkParty.syncWalk(w, oldStartWn); }
       closeModal(); render(); toast('산책 기록을 저장했어요'); break;
     }
@@ -4547,7 +4547,7 @@ document.addEventListener('click', (e) => {
       const wmIds = window.WalkMulti ? window.WalkMulti.selected() : [S.activePetId];
       if (!wmIds.length) { toast('함께 산책한 반려동물을 1마리 이상 골라 주세요'); break; }
       if (window.WalkMulti) { const ph = window.WalkMulti.photos('walk'); if (ph.length) wrec.photos = ph; }
-      if (window.MOAPET_HEALTH) window.MOAPET_HEALTH.applyWalkWeight(wrec, ($('#wkWeight') ? $('#wkWeight').value : '').trim());
+      if (window.DS_PET_HEALTH) window.DS_PET_HEALTH.applyWalkWeight(wrec, ($('#wkWeight') ? $('#wkWeight').value : '').trim());
       if (window.WalkMulti) window.WalkMulti.place(wrec, wmIds); else S.walks.push(wrec);
       if (window.WalkParty) window.WalkParty.shareWalk(wrec);
       closeModal(); render(); toast('산책 기록을 저장했어요');
@@ -4587,7 +4587,7 @@ document.addEventListener('click', (e) => {
       if (g && g.pts && g.pts.length >= 2) { window.WalkGps.saveRoute(rec.id, g.pts); window.WalkGps.makeImage(rec.id, g.pts, ok => { if (ok) { toast('산책 코스 이미지를 저장했어요'); if (typeof render === 'function' && S.route === 'activity') render(); } }); }
       if (pw && window.WalkParty) window.WalkParty.shareWalk(rec, pw.id);
       S.walkActive = null; render(); toast(`${min}분 · ${km}km 기록했어요${useG ? ' (위치 기준)' : ' (시간으로 추정한 거리)'}`);
-      if ((S.walks || []).some(x => x.id === rec.id)) setTimeout(() => { if (window.MOAPET_HEALTH) window.MOAPET_HEALTH.walkEndModal(rec.id); else walkNoteModal(rec.id); }, 260);
+      if ((S.walks || []).some(x => x.id === rec.id)) setTimeout(() => { if (window.DS_PET_HEALTH) window.DS_PET_HEALTH.walkEndModal(rec.id); else walkNoteModal(rec.id); }, 260);
       break;
     }
     case 'save-act': {

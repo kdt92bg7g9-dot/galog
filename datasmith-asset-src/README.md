@@ -1,4 +1,4 @@
-# LIVFOLIO (리브폴리오)
+# DATASMITH Asset
 
 개인 자산을 등록하고, 감가상각·일일 사용 비용·처분 손익·중고 판매글까지 한 곳에서 관리하는 모바일 우선 웹 애플리케이션입니다.
 슬로건: **Every Asset. One Place.**

@@ -82,7 +82,7 @@
         let ok = false;
         try { ok = await this.push(state); } catch (e) { this.lastError = e && e.message; ok = false; }
         if (ok) { state.dirty = false; this.lastSync = Date.now(); }
-        try { window.dispatchEvent(new CustomEvent('moapet:sync', { detail: { ok: ok, error: this.lastError || '' } })); } catch (e) {}
+        try { window.dispatchEvent(new CustomEvent('datasmith:pet-sync', { detail: { ok: ok, error: this.lastError || '' } })); } catch (e) {}
       }, 400);
     },
 
@@ -94,7 +94,7 @@
         if (!this.enabled || document.hidden || this.busy) return;
         const st = getState();
         if (!st) return;
-        if (st.dirty) { let ok = false; try { ok = await this.push(st); } catch (e) {} if (ok) { st.dirty = false; this.lastSync = Date.now(); } try { window.dispatchEvent(new CustomEvent('moapet:sync', { detail: { ok: ok, error: this.lastError || '' } })); } catch (e) {} return; }
+        if (st.dirty) { let ok = false; try { ok = await this.push(st); } catch (e) {} if (ok) { st.dirty = false; this.lastSync = Date.now(); } try { window.dispatchEvent(new CustomEvent('datasmith:pet-sync', { detail: { ok: ok, error: this.lastError || '' } })); } catch (e) {} return; }
         this.busy = true;
         try {
           const row = await this.pull();

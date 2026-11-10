@@ -1,6 +1,6 @@
 /* DATASMITH Asset — DS v3 (다크 프리미엄 톤 유지 · 구조는 공통) */
-:root{--livera-cbar-h:var(--ds-topbar-h)}
-#livera-cbar{background:rgba(10,10,11,.94)!important;border-bottom-color:rgba(244,243,239,.14)!important;backdrop-filter:blur(10px)}
+:root{--ds-cbar-h:var(--ds-topbar-h)}
+#ds-cbar{background:rgba(10,10,11,.94)!important;border-bottom-color:rgba(244,243,239,.14)!important;backdrop-filter:blur(10px)}
 main{max-width:var(--ds-max-content)}
 .btn{border-radius:var(--ds-r-sm);min-height:var(--ds-btn-h);font-size:var(--ds-fs-button);font-weight:600}
 .card{border-radius:var(--ds-r-lg);border-color:var(--ds-line);background:var(--ds-surface);box-shadow:var(--ds-shadow-xs)}

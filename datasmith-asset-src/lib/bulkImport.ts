@@ -77,11 +77,11 @@ export function buildTemplateCsv(): string {
   return `\uFEFF${lines.join('\r\n')}\r\n`;
 }
 
-/** LIVFOLIO 데이터 구조를 안내하는 AI 데이터 변환 지시문입니다.
+/** Asset 데이터 구조를 안내하는 AI 데이터 변환 지시문입니다.
  *  기존 자산 자료(엑셀·CSV·영수증·문서)를 AI에 전달할 때 함께 붙여넣습니다. */
 export function buildAiPrompt(): string {
   const L: string[] = [];
-  L.push('당신은 사용자의 기존 자산 자료를 정리하는 도우미예요. 사용자가 제공한 자료(엑셀·CSV·영수증·문서)에서 아래 규칙에 따라 LIVFOLIO 일괄 등록용 JSON 배열만 출력하세요. 설명 없이 JSON만 출력해요.');
+  L.push('당신은 사용자의 기존 자산 자료를 정리하는 도우미예요. 사용자가 제공한 자료(엑셀·CSV·영수증·문서)에서 아래 규칙에 따라 Asset 일괄 등록용 JSON 배열만 출력하세요. 설명 없이 JSON만 출력해요.');
   L.push('');
   L.push('[출력 형식] JSON 배열. 각 행은 아래 열 이름을 그대로 키로 사용해요.');
   L.push('[필드 정의]');

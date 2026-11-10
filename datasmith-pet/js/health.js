@@ -2,7 +2,7 @@
    - 실제 기록된 데이터만 사용하며, 측정하지 않은 값을 임의로 만들지 않습니다.
    - 모든 분석은 수의학적 진단이 아니라 기록 기반의 참고용 인사이트입니다.
    - 몸무게는 '직접 측정(measured)'과 '이전 측정값 재사용(carried)'을 구분해 저장합니다. */
-window.MOAPET_HEALTH = (function () {
+window.DS_PET_HEALTH = (function () {
   const SHAPES = [
     { v: 1, t: '매우 딱딱함', d: '작고 단단한 알갱이 모양' },
     { v: 2, t: '딱딱함', d: '단단하고 건조한 형태' },

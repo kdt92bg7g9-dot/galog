@@ -3,7 +3,7 @@
    - 기존 고유 ID가 있으면 수정, 없으면 신규로 반영합니다. 삭제는 '삭제' 표시 행만 명시적으로 처리합니다.
    - 반영 전 미리보기·검증을 거치고, 처리 이력과 되돌리기(복구)를 제공합니다.
    - 기록은 현재 선택된 강아지(또는 행별로 지정한 강아지)에 연결되며, 강아지별 데이터는 섞이지 않습니다. */
-window.MOAPET_BULK = (function () {
+window.DS_PET_BULK = (function () {
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   const SHAPES = ['매우 딱딱함', '딱딱함', '약간 단단함', '적정 형태', '부드러움', '매우 무름', '물설사'];
   const POOP_COLORS = ['갈색(정상)', '검은색', '흰색·회색', '초록색', '붉은색(혈변)', '노란색', '기타'];
@@ -536,7 +536,7 @@ window.MOAPET_BULK = (function () {
 
   /* ---------- 일괄 관리 화면 ---------- */
   function ensureCss() {
-    if (window.__moapetBulkCss) return; window.__moapetBulkCss = 1;
+    if (window.__dsPetBulkCss) return; window.__dsPetBulkCss = 1;
     const st = document.createElement('style');
     st.textContent = [
       '/* 일괄관리: 박스 배경을 페이지 배경과 통일 — 구분은 테두리·여백·타이포로 */',

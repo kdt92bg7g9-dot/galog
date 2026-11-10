@@ -1,4 +1,4 @@
-// LIVFOLIO 공통 타입 정의
+// Asset 공통 타입 정의
 // 이 파일은 "데이터가 어떤 모양인지"를 정해 두는 설계도입니다.
 
 // 개인 사용자 기준으로 정리했습니다. 공간 종류는 'personal' 하나입니다.
@@ -188,7 +188,7 @@ export type PriceBasis =
   | 'confirmed_deal' // 실제 거래가 확인된 가격
   | 'estimated' // 예상 판매 가격
   | 'reference' // 참고용 추정
-  | 'internal_depreciation'; // LIVFOLIO 내부 감가상각 추정
+  | 'internal_depreciation'; // Asset 내부 감가상각 추정
 
 export type MarketSample = {
   id: string;

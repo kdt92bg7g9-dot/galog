@@ -1,4 +1,4 @@
-/* DATASMITH 공통 규격 오버레이 (v2.1.0) — 폰트 통일 + 공통 상단 바 + MOAPET 정렬 토큰 */
+/* DATASMITH 공통 규격 오버레이 (v2.1.0) — 폰트 통일 + 공통 상단 바 + Pet 정렬 토큰 */
 :root{--font:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif}
 body,button,input,select,textarea,.topbar,.rail,.mobile-bar,.fab,.modal,.sheet,.toast{font-family:var(--font)}
 .topbar-in{height:52px}
@@ -6,7 +6,7 @@ body,button,input,select,textarea,.topbar,.rail,.mobile-bar,.fab,.modal,.sheet,.
 .tb-btn{border-radius:0}
 
 /* =========================================================
-   MOAPET 좌우 정렬 시스템 (v2.1.0)
+   Pet 좌우 정렬 시스템 (v2.1.0)
    · 모든 화면이 하나의 좌우 기준선(--mx-gutter)과 카드 패딩(--mx-card-x/y)을 공유
    · 카드마다 제각각이던 margin/padding 을 토큰으로 통일 — 기능·데이터 변경 없음
    ========================================================= */
@@ -88,7 +88,7 @@ body,button,input,select,textarea,.topbar,.rail,.mobile-bar,.fab,.modal,.sheet,.
 }
 
 /* =========================================================
-   MOAPET 공통 Modal 규격 (v2.3.0)
+   Pet 공통 Modal 규격 (v2.3.0)
    · 모든 팝업(기록·사료·반려동물·배변/소변/체중/활동/pH/내원·삭제 확인·일괄 수정/삭제·가져오기·공유)
      는 openModal/openSheet → #modalIn/#sheetIn 한 곳을 지나므로 아래 규칙이 전체에 공통 적용됩니다.
    · 모달 바깥 여백(.modal padding:0) ≠ 내부 여백(--mx-modal-*) — 둘을 분리
@@ -121,7 +121,7 @@ body,button,input,select,textarea,.topbar,.rail,.mobile-bar,.fab,.modal,.sheet,.
   .modal.on{transform:translateY(0)}
 }
 
-/* ===== MOAPET 로고 — topbar 왼쪽으로 이동 (v2.3.0) =====
+/* ===== Pet 로고 — topbar 왼쪽으로 이동 (v2.3.0) =====
    · 로고가 사이드바 내부에 있어 모바일에서 사라지고 좁게 말리던 문제를 구조적으로 해소:
      Header = [Pet 로고 | 현재 페이지 | 오른쪽 액션], Sidebar = 메뉴 전용 */
 .topbar-in .brand{flex-direction:row;align-items:baseline;gap:8px;padding:0;overflow:visible;flex:0 0 auto}
@@ -137,7 +137,7 @@ body,button,input,select,textarea,.topbar,.rail,.mobile-bar,.fab,.modal,.sheet,.
 }
 
 /* =========================================================
-   MOAPET 가독성 개선 (v2.9.0) — 여백 · 배경 대비 · 세로 리듬
+   Pet 가독성 개선 (v2.9.0) — 여백 · 배경 대비 · 세로 리듬
    · JS 가 문자열로 만드는 팝업(사료 등록·접종 일괄 등록 등)은 인라인 margin-top:10px 을
      갖고 있어 아래 !important 규칙이 한 곧에서 일괄 정규화합니다. 기능·데이터 변경 없음.
    ========================================================= */

@@ -6,7 +6,7 @@
      기록에 당시 계산 스냅샷(perG·kcal)을 저장해 사료 정보가 바뀌어도 과거값은 보존됩니다.
    · 모든 수치는 기록에 기반한 참고치이며 진단·처방이 아닙니다.
    ============================================================= */
-window.MOAPET_INTAKE = (function () {
+window.DS_PET_INTAKE = (function () {
   const WATER_METHODS = ['물그릇', '급수기', '기타'];
   const FOOD_TYPES = ['건식', '습식', '간식', '기타'];
   const DAY = 864e5;
@@ -535,7 +535,7 @@ window.MOAPET_INTAKE = (function () {
         const w = waterByDay(waters());
         const kd = kcalByDay(s.logs || []);
         const push = (type, title, body, key, imp) => sb.rpc('push_service_notification', { p_svc: 'moapet', p_type: type, p_title: title, p_body: body || '', p_href: '/datasmith-pet/', p_dedupe: key, p_important: !!imp })
-          .then((x) => { if (x && x.error) console.warn('[moapet-intake]', x.error.message); }).catch(() => {});
+          .then((x) => { if (x && x.error) console.warn('[ds-pet-intake]', x.error.message); }).catch(() => {});
         const w2 = windowAvg(w, 0, 2), wp = windowAvg(w, 2, 7);
         if (w2 && w2.days >= 2 && wp && wp.days >= 3) {
           const d = (w2.avg - wp.avg) / wp.avg;
