@@ -170,8 +170,9 @@
     if (!p) h += '<div class="warn"><b>건강 관련 정보 수집·이용 동의</b><ul><li>성별·키·몸무게·출생연도·인바디 수치는 <b>건강 관련 정보</b>예요.</li><li>목적: 예상 소모 칼로리 계산, 참고용 분석 표시. <b>본인 계정에서만</b> 보이며 커뮤니티·다른 이용자·관리팀에 공개되지 않아요.</li><li>보관: 삭제할 때까지. 언제든 아래 「신체 정보 모두 삭제」로 철회하면 즉시 삭제돼요. 동의하지 않아도 다른 기능은 그대로 쓸 수 있어요.</li></ul><label class="chk"><input type="checkbox" id="bd-consent"><span>위 내용을 확인했고 건강 관련 정보 수집·이용에 동의합니다.</span></label></div>';
     h += '<button class="btn pri" data-act="bdSave">' + (p ? '저장' : '동의하고 저장') + '</button></div>';
     if (!p) return h;
-    h += '<div class="card"><h2>인바디 기록</h2><p class="sub">인바디 결과지 <b>사진은 DATASMITH 로 보내지 않아요.</b> 아래 명령어를 복사해 내가 쓰는 AI 도구(예: ChatGPT·Claude·Gemini)에 사진과 함께 붙여 넣으면 JSON 이 나와요. 그 JSON 을 파일(.json)로 저장해 올려 주세요. 사진 속 이름·ID 같은 개인정보가 AI 도구에 전달되지 않도록 주의하고, 그 도구의 약관과 개인정보 정책은 직접 확인해 주세요. 올린 사진은 그 AI 서비스의 정책(학습 활용·해외 저장 등)을 따라요.</p>';
+    h += '<div class="card"><h2>인바디 기록</h2><p class="sub">인바디 결과지 <b>사진은 DATASMITH 로 보내지 않아요.</b> 아래 명령어를 복사해 내가 쓰는 AI 도구(예: ChatGPT·Claude·Gemini)에 사진과 함께 붙여 넣으면 JSON 이 나와요. 그 JSON 을 아래 칸에 <b>그대로 복사해 붙여 넣거나</b>, 파일(.json)로 저장해 올려 주세요. 사진 속 이름·ID 같은 개인정보가 AI 도구에 전달되지 않도록 주의하고, 그 도구의 약관과 개인정보 정책은 직접 확인해 주세요. 올린 사진은 그 AI 서비스의 정책(학습 활용·해외 저장 등)을 따라요.</p>';
     h += '<div class="fld"><label for="bd-pr">AI 명령어</label><textarea class="in" id="bd-pr" rows="7" readonly style="font-size:12px;line-height:1.5">' + esc(PROMPT) + '</textarea></div><div class="row"><button class="btn" data-act="bdCopy">명령어 복사</button><label class="btn" for="bd-file" style="display:inline-flex;align-items:center">인바디 JSON 올리기</label><input type="file" id="bd-file" accept="application/json,.json" hidden></div>';
+    h += '<div class="fld" style="margin-top:10px"><label for="bd-paste">인바디 결과값 붙여넣기</label><textarea class="in" id="bd-paste" rows="6" maxlength="60000" placeholder="AI 도구가 알려준 JSON 을 여기에 붙여 넣어 주세요" style="font-size:12px;line-height:1.5"></textarea></div><div class="row"><button class="btn pri" data-act="bdPaste">붙여넣은 값 저장</button></div>';
     h += '<p class="sub" style="margin-top:8px">같은 날짜로 올리면 그 날 기록을 덮어써요. AI 가 읽은 값은 틀릴 수 있으니 올리기 전에 결과지와 맞는지 확인해 보세요.</p>';
     h += S.body.length ? '<div class="list" style="margin-top:8px">' + S.body.slice(0, 30).map(function (b) {
       var d = b.data; return '<div class="li"><div><b>' + esc(b.measured_at) + '</b><div class="sub">' + [d.weight_kg != null ? '체중 ' + fmt(d.weight_kg) + 'kg' : '', d.skeletal_muscle_kg != null ? '골격근 ' + fmt(d.skeletal_muscle_kg) + 'kg' : '', d.body_fat_pct != null ? '체지방률 ' + fmt(d.body_fat_pct) + '%' : '', d.inbody_score != null ? d.inbody_score + '점' : ''].filter(Boolean).join(' · ') + '</div></div><button class="btn sm dng" data-act="bdDel" data-v="' + b.id + '">삭제</button></div>';
@@ -199,7 +200,13 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(PROMPT).then(function () { toast('명령어를 복사했어요'); }, fb); else fb();
   };
   function parseInbody(txt) {
-    var j; try { j = JSON.parse(txt); } catch (e) { return { err: 'JSON 형식이 올바르지 않아요. AI 가 설명 문장을 함께 썼다면 JSON 부분만 남겨 주세요' }; }
+    txt = String(txt || '').trim();
+    var j; try { j = JSON.parse(txt); } catch (e0) {
+      /* 붙여넣은 글에 설명 문장이나 ```json 표시가 섞여 있으면 JSON 부분만 골라냄 */
+      var a = txt.search(/[\[{]/), z = Math.max(txt.lastIndexOf('}'), txt.lastIndexOf(']'));
+      if (a >= 0 && z > a) { try { j = JSON.parse(txt.slice(a, z + 1)); } catch (e1) { j = undefined; } }
+    }
+    if (j === undefined) return { err: 'JSON 형식이 올바르지 않아요. AI 가 설명 문장을 함께 썼다면 JSON 부분만 남겨 주세요' };
     var arr = Array.isArray(j) ? j : (j && Array.isArray(j.logs) ? j.logs : [j]); if (arr.length > 60) return { err: '한 번에 60건까지 올릴 수 있어요' };
     var out = [], today = C.dstr(new Date());
     for (var i = 0; i < arr.length; i++) {
@@ -215,8 +222,12 @@
   function onFile(f) {
     if (f.size > 200 * 1024) return toast('파일이 너무 커요 (200KB 이하)', true);
     var rd = new FileReader();
-    rd.onload = function () {
-      var r = parseInbody(rd.result); if (r.err) return toast(r.err, true);
+    rd.onload = function () { onText(rd.result); };
+    rd.readAsText(f);
+  }
+  function onText(txt) {
+    {
+      var r = parseInbody(txt); if (r.err) return toast(r.err, true);
       C.confirmDlg('인바디 기록 저장', r.rows.length + '건(' + r.rows.map(function (x) { return x.measured_at; }).slice(0, 3).join(', ') + (r.rows.length > 3 ? ' 외' : '') + ')을 저장할까요? 같은 날짜 기록은 덮어써요. 수치가 결과지와 맞는지 확인해 주세요.', '저장').then(function (ok) {
         if (!ok) return;
         S.sb.from('wk_body_logs').upsert(r.rows.map(function (x) { return { user_id: S.uid, measured_at: x.measured_at, data: x.data }; }), { onConflict: 'user_id,measured_at' }).then(function (q) {
@@ -224,9 +235,14 @@
           return S.sb.from('wk_body_logs').select('*').order('measured_at', { ascending: false }).limit(500).then(function (z) { if (!z.error) S.body = z.data || []; toast('저장했어요'); C.render(); });
         });
       });
-    };
-    rd.readAsText(f);
+    }
   }
+  ACT.bdPaste = function () {
+    var t = document.getElementById('bd-paste'), v = t ? t.value.trim() : '';
+    if (!v) return toast('붙여넣을 값을 먼저 적어 주세요', true);
+    if (v.length > 60000) return toast('내용이 너무 길어요', true);
+    onText(v);
+  };
   var rt = document.getElementById('app');
   function bindFile() { var r = document.getElementById('app'); if (!r || r.__bdf) return; r.__bdf = 1; r.addEventListener('change', function (e) { if (e.target && e.target.id === 'bd-file') { var f = e.target.files && e.target.files[0]; if (f) onFile(f); e.target.value = ''; } }); }
   document.addEventListener('DOMContentLoaded', bindFile); bindFile();
