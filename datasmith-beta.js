@@ -30,8 +30,12 @@
       '#ds-beta-pill{position:fixed;left:14px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:2147482000;height:24px;padding:0 10px;border-radius:999px;border:1px solid var(--ds-beta-line,#6E58B8);background:var(--ds-beta-bg,#fff);color:var(--ds-beta-ink,#6E58B8);font:600 11px/22px system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.04em;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18)}' +
       'html[data-ds-theme=dark] #ds-beta-pill{--ds-beta-bg:#18181B;--ds-beta-ink:#C3B4F2;--ds-beta-line:#C3B4F2}' +
       '#ds-beta-pill:focus-visible{outline:2px solid currentColor;outline-offset:2px}' +
-      '.ds-beta-note{margin:10px 0;padding:10px 12px;border-radius:12px;border:1px solid var(--ds-beta-line,#6E58B8);font-size:13px;line-height:1.55;color:inherit}' +
-      '.ds-beta-note b{font-weight:600}' +
+      '.ds-beta-note{position:relative;margin:14px 0;padding:14px 44px 14px 14px;border-radius:14px;border:1px solid var(--ds-beta-line,#6E58B8);background:rgba(110,88,184,.10);font-size:13px;line-height:1.7;color:inherit;word-break:keep-all}' +
+      '.ds-beta-note .bt{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-weight:600;font-size:14px}' +
+      '.ds-beta-note .bt i{font-style:normal;font-size:10px;letter-spacing:.06em;padding:3px 8px;border-radius:999px;background:var(--ds-beta-line,#6E58B8);color:#fff}' +
+      '.ds-beta-note p{margin:0;opacity:.9}.ds-beta-note p+p{margin-top:4px}' +
+      '.ds-beta-note .x{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;border:0;background:transparent;color:inherit;font-size:18px;line-height:1;cursor:pointer;opacity:.7}.ds-beta-note .x:hover{opacity:1;background:rgba(127,127,127,.18)}' +
+      '.ds-beta-note .x:focus-visible{outline:2px solid currentColor}' +
       '#ds-beta-ov{position:fixed;inset:0;z-index:2147483100;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}' +
       '#ds-beta-ov .bx{width:100%;max-width:520px;box-sizing:border-box;padding:20px 20px calc(22px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;background:#fff;color:#0A0A0B;font:400 14px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}' +
       'html[data-ds-theme=dark] #ds-beta-ov .bx{background:#18181B;color:#F4F4F5}' +
@@ -79,15 +83,27 @@
   }
 
   /* 로그인·가입·환영 화면 안내 문구 */
+  /* 안내 숨김: 닫으면 1시간 동안 숨기고, 로그인 화면을 거치면(= 로그인할 때마다) 다시 보여줍니다. 기기별 저장(서버 저장 없음). */
+  var HIDE_KEY = 'ds-beta-hide-at', HIDE_MS = 60 * 60 * 1000;
+  function hiddenNow() { try { var t = +localStorage.getItem(HIDE_KEY) || 0; return t && Date.now() - t < HIDE_MS; } catch (e) { return false; } }
+  function setHidden() { try { localStorage.setItem(HIDE_KEY, String(Date.now())); } catch (e) {} }
+  function clearHidden() { try { localStorage.removeItem(HIDE_KEY); } catch (e) {} }
+
   function note() {
     if (document.querySelector('.ds-beta-note')) return;
-    var host = null, isHome = /^\/(index\.html)?$/.test(P);
-    if (/login(\.html)?\/?$/.test(P)) host = document.querySelector('form, .card, main');
+    var host = null, isHome = /^\/(index\.html)?$/.test(P), isLogin = /login(\.html)?\/?$/.test(P);
+    if (isLogin) clearHidden();
+    else if (hiddenNow()) return;
+    if (isLogin) host = document.querySelector('form, .card, main');
     else if (/welcome(\.html)?\/?$/.test(P)) host = document.querySelector('main, .wrap, .card, body > div');
     else if (isHome) host = document.getElementById('os-greet');
     if (!host) return;
     var d = document.createElement('div'); d.className = 'ds-beta-note'; d.setAttribute('role', 'note');
-    d.innerHTML = '<b>' + NOTICE + '.</b> 공식 서비스로 전환하기 전까지 환경이 다소 불안정할 수 있어 양해를 부탁드려요. 데이터 저장과 개인정보 보호(접근 제한·마스킹)는 베타 기간에도 같은 기준으로 지키고 있어요. 중요한 기록은 「내 계정 → 통합 JSON 백업」으로 따로 보관해 주시길 권해요.';
+    d.innerHTML = '<div class="bt"><i>BETA</i>' + NOTICE + '</div>' +
+      '<p>공식 서비스로 전환하기 전까지 환경이 다소 불안정할 수 있어요. 양해 부탁드려요.</p>' +
+      '<p>데이터 저장과 개인정보 보호(접근 제한·마스킹)는 베타 기간에도 같은 기준으로 지키고 있어요. 중요한 기록은 「내 계정 → 통합 JSON 백업」으로 따로 보관해 주세요.</p>' +
+      '<button type="button" class="x" aria-label="안내 닫기 (1시간 뒤 다시 보여드려요)" title="닫기 (1시간 뒤 다시 보여드려요)">×</button>';
+    d.querySelector('.x').addEventListener('click', function () { setHidden(); d.remove(); });
     if (isHome) host.insertAdjacentElement('afterend', d); else host.insertBefore(d, host.firstChild);
   }
 
@@ -95,4 +111,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
   /* 화면이 다시 그려져 사라지면 복구 (한 번만 가볍게) */
   var n = 0, iv = setInterval(function () { if (++n > 20) return clearInterval(iv); pill(); greet(); acct(); }, 1500);
+  setInterval(function () { if (!hiddenNow()) note(); }, 60000);   /* 열어 둔 채로 1시간이 지나면 다시 표시 */
 })();
