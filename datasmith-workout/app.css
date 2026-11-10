@@ -149,3 +149,7 @@ button,[data-act],.stp input{touch-action:manipulation;-webkit-tap-highlight-col
 .bigdone:active{background:var(--hair2)}
 .bigdone .bd1{font-size:44px;font-weight:700}
 .bigdone .bd2{font-size:20px;color:var(--mid)}
+
+.qo{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;border-radius:50%;background:var(--gold);color:#0A0A0B;font:700 12px/1 system-ui,sans-serif}
+.qmv{margin-left:auto;display:inline-flex;gap:4px}.qmv+.btn{margin-left:4px!important}.qmv .btn{min-width:34px;padding:0 8px;margin-left:0!important}.qmv .btn[disabled]{opacity:.3}
+.chips button .ord{font-style:normal;display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;margin-right:5px;border-radius:50%;background:var(--gold);color:#0A0A0B;font:700 10px/1 system-ui,sans-serif}
