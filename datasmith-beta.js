@@ -96,7 +96,7 @@
     if (isLogin) clearHidden(); else if (hiddenNow()) return;
     /* 화면 맨 위(상단 메뉴 위)에 가로 띠로 표시 */
     var d = document.createElement('div'); d.className = 'ds-beta-note'; d.setAttribute('role', 'note');
-    d.innerHTML = '<i>BETA</i><span class="tx"><b>' + NOTICE + '.</b> 정식 오픈 전이라 가끔 느려지거나 멈출 수 있어요. 내 데이터는 나만 볼 수 있게 보관하고, 이메일 같은 개인정보는 가려서 다뤄요. 중요한 기록은 JSON 백업을 권해요.</span>' +
+    d.innerHTML = '<i>BETA</i><span class="tx"><b>' + NOTICE + '.</b> 정식 오픈 전이라 느려지거나 작동하지 않을 수 있어요. 내 데이터는 나만 볼 수 있게 보관하고, 이메일 같은 개인정보는 가려서 다뤄요. 중요한 기록은 JSON 백업을 권해요.</span>' +
       '<button type="button" class="mo">자세히</button>' +
       '<button type="button" class="x" aria-label="안내 닫기 (1시간 뒤 다시 보여드려요)" title="닫기 (1시간 뒤 다시 보여드려요)">×</button>';
     d.querySelector('.x').addEventListener('click', function () { setHidden(); d.remove(); });
