@@ -327,7 +327,7 @@ html[data-ds-theme="dark"] .rule{border-left-color:var(--lav)}
         var list=(d&&d.services)||[]; if(!list.length)return;
         g.innerHTML=list.map(function(s,i){
           var no=('0'+(i+1)).slice(-2);
-          return '<div class="tile"><div class="box dk" style="flex-direction:column;gap:14px;padding:26px 18px"><img class="hz" style="width:min(260px,100%)" src="/brand/'+esc(s.key)+'-on-dark.svg" alt="DATASMITH '+esc(s.name)+' 가로형 로고"></div>'
+          return '<div class="tile"><div class="box dk" style="flex-direction:column;gap:14px;padding:26px 18px"><img class="hz" style="width:min(260px,100%)" src="/brand/'+esc(s.key)+'-on-dark.svg?v=20261110b" alt="DATASMITH '+esc(s.name)+' 가로형 로고"></div>'
             +'<div class="card" style="padding:18px 18px 20px"><p class="k" style="margin-bottom:8px">WORKPIECE No.'+no+' · <span style="color:'+esc(s.color)+';filter:brightness(.8)">'+esc(s.initial)+'</span></p><h3 style="margin-bottom:6px">'+esc(s.name)+'</h3>'
             +'<p style="font-size:13.5px;line-height:1.8;margin:0"><span style="color:#6B6B6E">원석</span> '+esc(s.raw)+'<br><span style="color:#6B6B6E">다듬어서</span> '+esc(s.made)+'</p>'
             +'<p style="font-size:12.5px;line-height:1.7;margin:10px 0 0;color:#6B6B6E">'+esc(s.open)+'</p></div></div>';
