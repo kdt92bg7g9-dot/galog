@@ -2460,15 +2460,21 @@ function sexOptionsHtml(p) { const c = sexCode(p); return SEX_OPTS.map(o => `<op
 function sexFromCode(c) { return c === 'o' ? { sex: '없음', neutered: false } : { sex: c[0] === 'f' ? '여아' : '남아', neutered: c.length === 2 }; }
 
 /* 성별·중성화 기반 파생 분석 (참고용) */
+/* 하루 권장 에너지 계수(휴식 에너지 RER × 계수) — MSD 수의학 매뉴얼 · AAHA 영양 가이드 기준 평균값. 강아지·고양이만 해당 */
+function kcalFactor(p) {
+  const f = { dog: { n: 1.6, i: 1.8 }, cat: { n: 1.2, i: 1.4 } }[(p && p.species) || 'dog'];
+  return f ? { v: p.neutered ? f.n : f.i, n: f.n, i: f.i, cut: Math.round((1 - f.n / f.i) * 100) } : null;
+}
 function sexNeuterSummary(p) {
   if (p.sex === '없음') return '성별을 「없음」으로 두면 성별·중성화에 따른 권장 칼로리 계수와 체중 분석은 반영하지 않아요. 필요하면 남아·여아로 바꿔 주세요. 참고용이에요. 정확한 판단은 수의사와 상담하세요.';
   const sx = p.sex === '여아' ? '여아' : '남아';
   const n = p.neutered ? '중성화 완료' : '중성화 미완료';
-  const kcal = p.neutered ? '권장 칼로리 계수 1.6 (중성화 기준)' : '권장 칼로리 계수 1.8 (미중성화 기준)';
+  const f = kcalFactor(p);
+  const kcal = f ? `권장 칼로리 계수 ${f.v} (${p.neutered ? '중성화' : '미중성화'} 기준, MSD 수의학 매뉴얼·AAHA 가이드)` : '이 동물은 칼로리 계수를 따로 안내하지 않아요';
   const tail = p.neutered
-    ? '중성화 후에는 호르몬 변화로 대사량이 줄고 식욕이 늘어 살이 찌기 쉬워요. 체중 변화 분석에 반영해요.'
-    : (sx === '여아' ? '중성화 전 여아는 발정 주기 전후로 식욕·활동이 달라질 수 있어요.' : '중성화 전 남아는 활동량과 영역 표시 행동이 더 많을 수 있어요.');
-  return `${sx} · ${n} → ${kcal}. ${tail} 참고용이에요. 정확한 판단은 수의사와 상담하세요.`;
+    ? `중성화 후에는 성호르몬이 줄면서 쉴 때 쓰는 에너지(대사량)가 줄고 식욕은 늘어 살이 찌기 쉬워요.${f ? ` 같은 몸무게라도 필요한 열량이 미중성화보다 평균 ${f.cut}% 정도 적어요(계수 ${f.n} ↔ ${f.i}).` : ''}${f ? ' 일부 자료는 수술 직후 급여량을 더 크게(최대 약 30%) 줄이라고도 해서, 몸무게와 체형을 2~4주마다 보며 조절해 주세요.' : ' 몸무게와 체형을 2~4주마다 보며 급여량을 조절해 주세요.'}`
+    : (sx === '여아' ? '중성화 전 여아는 발정 주기 전후로 식욕·활동이 달라질 수 있어요.' : '중성화 전 남아는 활동량과 영역 표시 행동이 더 많을 수 있어요.') + (f ? ` 중성화하면 필요한 열량이 평균 ${f.cut}% 정도 줄어요(계수 ${f.i} → ${f.n}).` : '');
+  return `${sx} · ${n} → ${kcal}. ${tail} 평균적인 참고 값이라 개체마다 달라요. 정확한 판단은 수의사와 상담하세요.`;
 }
 
 /* 체중 증가 시 중성화 영향 메시지. 증가가 아니면 null */
@@ -2485,9 +2491,9 @@ function neuterWeightInsight() {
   const recent = p.neutered && since != null && since <= 180;
   let body;
   if (p.neutered) {
-    body = `${base.kg}kg → ${cur.kg}kg (+${pct.toFixed(1)}%). 중성화 후에는 호르몬 변화로 대사량이 줄고 식욕이 늘어 체중이 늘 수 있어요${recent ? ` (중성화 ${since}일 경과)` : ''}. 급여량을 중성화 기준(1.6)으로 점검하고 활동량을 늘려 보세요.`;
+    body = `${base.kg}kg → ${cur.kg}kg (+${pct.toFixed(1)}%). 중성화 후에는 호르몬 변화로 대사량이 줄고 식욕이 늘어 체중이 늘 수 있어요${recent ? ` (중성화 ${since}일 경과)` : ''}. 급여량을 중성화 기준${kcalFactor(p) ? `(계수 ${kcalFactor(p).n})` : ''}으로 점검하고 활동량을 늘려 보세요.`;
   } else {
-    body = `${base.kg}kg → ${cur.kg}kg (+${pct.toFixed(1)}%). 미중성화 상태 기준 체중이 늘고 있어요. 급여량(계수 1.8)과 활동량을 점검해 주세요.`;
+    body = `${base.kg}kg → ${cur.kg}kg (+${pct.toFixed(1)}%). ${p.sex === '없음' ? '' : '미중성화 상태 기준 '}체중이 늘고 있어요. 급여량${kcalFactor(p) && p.sex !== '없음' ? `(계수 ${kcalFactor(p).v})` : ''}과 활동량을 점검해 주세요.`;
   }
   return { pct, title: p.neutered ? '체중 증가 — 중성화 영향 가능성' : '체중이 늘고 있어요', body: body + ' (참고용, 수의사 상담 우선)' };
 }
