@@ -37,6 +37,7 @@
   function unitMap() { try { var o = JSON.parse(lsGet(UNITS_KEY) || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
   function unitOf(key) { return unitMap()[key] === 'sec' ? 'sec' : 'rep'; }
   function setUnit(key, u) { var m = unitMap(); if (u === 'sec') m[key] = 'sec'; else delete m[key]; lsSet(UNITS_KEY, JSON.stringify(m)); }
+  function secL(n) { n = Math.round(+n || 0); var m = Math.floor(n / 60), r = n % 60; return m ? m + '분' + (r ? ' ' + r + '초' : '') : r + '초'; }
   function uLbl(key) { return unitOf(key) === 'sec' ? '초' : '회'; }
   function repLim(key) { return unitOf(key) === 'sec' ? [5, 600] : [1, 100]; }
   function volOf(x) { return unitOf(x.exercise_key) === 'sec' ? 0 : x.reps * x.weight_kg; }   /* 초로 하는 종목은 볼륨(횟수×무게)에 넣지 않아요 */
@@ -505,7 +506,7 @@
     if (pk.length) h += '<div class="card"><h2>부위별 볼륨</h2>' + pk.map(function (p) { return '<div class="bar"><span class="n">' + esc(p) + '</span><span class="t"><i style="width:' + Math.round(byP[p] / mx * 100) + '%"></i></span><span class="num">' + vol(byP[p]) + '</span></div>'; }).join('') + '</div>';
     var best = {}; sets.forEach(function (x) { if (!best[x.exercise_key] || x.weight_kg > best[x.exercise_key].w) best[x.exercise_key] = { n: x.exercise_name, w: x.weight_kg, r: x.reps, u: uLbl(x.exercise_key) }; });
     var bk = Object.keys(best).filter(function (k) { return best[k].w > 0; }).sort(function (a, b) { return best[b].w - best[a].w; }).slice(0, 8);
-    if (bk.length) h += '<div class="card"><h2>종목별 최고 무게</h2><div class="list">' + bk.map(function (k) { return '<div class="li"><b>' + esc(best[k].n) + '</b><span class="num">' + kg(best[k].w) + ' × ' + best[k].r + best[k].u + '</span></div>'; }).join('') + '</div></div>';
+    if (bk.length) h += '<div class="card"><h2>종목별 최고 무게</h2><div class="list">' + bk.map(function (k) { return '<div class="li"><b>' + esc(best[k].n) + '</b><span class="num">' + kg(best[k].w) + ' × ' + (best[k].u === '초' ? secL(best[k].r) : best[k].r + best[k].u) + '</span></div>'; }).join('') + '</div></div>';
     if (X('WK_FLOW')) h += WK_FLOW.report(m, rs, ss);
     h += '<div class="card"><h2>운동 기록</h2>' + (ss.length ? '<div class="list">' + ss.map(sessRow).join('') + '</div>' : '<p class="sub">이 달에는 기록이 없어요.</p>') + '</div>';
     return h + foot();
@@ -518,30 +519,52 @@
     if (st.length) h += '<div style="max-height:46vh;overflow:auto;margin:8px 0">' + st.map(function (x) {
       var sec = unitOf(x.exercise_key) === 'sec';
       return '<div class="li" style="display:block"><b>' + esc(x.exercise_name) + '</b> <span class="sub">' + x.set_no + '세트</span><div class="row" style="margin-top:6px;gap:8px;align-items:center">'
-        + '<label class="sub">' + (sec ? '초' : '횟수') + '</label><input class="in" style="width:72px" inputmode="numeric" data-f="r-' + x.id + '" value="' + x.reps + '" aria-label="' + esc(x.exercise_name) + ' ' + x.set_no + '세트 ' + (sec ? '초' : '횟수') + '">'
+        + (sec ? '<input class="in" style="width:56px" inputmode="numeric" data-f="m-' + x.id + '" value="' + Math.floor(x.reps / 60) + '" aria-label="' + esc(x.exercise_name) + ' ' + x.set_no + '세트 분"><label class="sub">분</label><input class="in" style="width:56px" inputmode="numeric" data-f="r-' + x.id + '" value="' + (x.reps % 60) + '" aria-label="' + esc(x.exercise_name) + ' ' + x.set_no + '세트 초"><label class="sub">초</label>'
+          : '<label class="sub">횟수</label><input class="in" style="width:72px" inputmode="numeric" data-f="r-' + x.id + '" value="' + x.reps + '" aria-label="' + esc(x.exercise_name) + ' ' + x.set_no + '세트 횟수">')
         + '<label class="sub">kg</label><input class="in" style="width:80px" inputmode="decimal" data-f="w-' + x.id + '" value="' + x.weight_kg + '" aria-label="' + esc(x.exercise_name) + ' ' + x.set_no + '세트 무게">'
         + '<select class="sel" data-f="d-' + x.id + '" aria-label="' + esc(x.exercise_name) + ' ' + x.set_no + '세트 빼기"><option value="">그대로</option><option value="1">빼기</option></select></div></div>';
     }).join('') + '</div>';
-    h += '<div class="fld"><label>제목 (선택)</label><input class="in" data-f="title" maxlength="40" value="' + esc(s.title || '') + '"></div>'
+    h += '<details class="dt"><summary>종목 추가 <span class="muted">빠뜨린 운동을 이 기록에 더해요</span></summary><div class="fld" style="margin-top:8px"><label>종목</label><select class="sel" data-f="addKey"><option value="">고르지 않음</option>'
+      + PARTS.map(function (pt) { var g = allEx().filter(function (e) { return e.part === pt; }); return g.length ? '<optgroup label="' + esc(pt) + '">' + g.map(function (e) { return '<option value="' + esc(e.key) + '">' + esc(e.name) + '</option>'; }).join('') + '</optgroup>' : ''; }).join('')
+      + '</select></div><div class="fld"><label>기록 방식</label><select class="sel" data-f="addUnit"><option value="rep">횟수</option><option value="sec">시간 (분·초)</option></select></div>'
+      + '<div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><label class="sub">세트</label><input class="in" style="width:56px" inputmode="numeric" data-f="addSets" value="3"><label class="sub">횟수</label><input class="in" style="width:64px" inputmode="numeric" data-f="addReps" value="10"><label class="sub">또는 시간</label><input class="in" style="width:56px" inputmode="numeric" data-f="addMin" value="0"><label class="sub">분</label><input class="in" style="width:56px" inputmode="numeric" data-f="addSec" value="30"><label class="sub">초</label><label class="sub">무게</label><input class="in" style="width:72px" inputmode="decimal" data-f="addW" value="0"><label class="sub">kg</label></div><p class="sub" style="margin-top:6px">「횟수」로 했으면 횟수 칸, 「시간」으로 했으면 분·초 칸이 쓰여요. 세트마다 같은 값으로 더해져요. 시간은 최대 16분 40초까지 기록할 수 있어요.</p></details>'
+      + '<div class="fld"><label>제목 (선택)</label><input class="in" data-f="title" maxlength="40" value="' + esc(s.title || '') + '"></div>'
       + '<div class="fld"><label>메모 (선택)</label><textarea class="in" data-f="note" rows="2" maxlength="500">' + esc(s.note || '') + '</textarea></div>'
       + '<div class="row"><button class="btn" data-m="cancel">취소</button><button class="btn pri" data-m="ok">저장</button></div>';
     sheet(h, function (z) {
       for (var i = 0; i < st.length; i++) {
-        var r = z['r-' + st[i].id], w = String(z['w-' + st[i].id]).replace(',', '.');
-        if (r === '' || isNaN(+r) || +r < 0 || +r > 1000) { toast('횟수(초)는 0~1000 사이로 적어 주세요', true); return false; }
+        var sx = unitOf(st[i].exercise_key) === 'sec', r = sx ? (+z['m-' + st[i].id] || 0) * 60 + (+z['r-' + st[i].id] || 0) : z['r-' + st[i].id], w = String(z['w-' + st[i].id]).replace(',', '.');
+        if (sx && (z['m-' + st[i].id] === '' || z['r-' + st[i].id] === '' || isNaN(+z['m-' + st[i].id]) || isNaN(+z['r-' + st[i].id]))) { toast('시간은 분과 초를 숫자로 적어 주세요', true); return false; }
+        if (r === '' || isNaN(+r) || +r < 0 || +r > 1000) { toast(sx ? '시간은 16분 40초(1000초)까지 적을 수 있어요' : '횟수는 0~1000 사이로 적어 주세요', true); return false; }
         if (w === '' || isNaN(+w) || +w < 0 || +w > 1000) { toast('무게는 0~1000 사이로 적어 주세요', true); return false; }
+      }
+      if (z.addKey) {
+        var au = z.addUnit === 'sec', an = +z.addSets, av = au ? (+z.addMin || 0) * 60 + (+z.addSec || 0) : +z.addReps, aw = +String(z.addW).replace(',', '.');
+        if (!(an >= 1 && an <= 20)) { toast('추가할 세트 수는 1~20 사이로 적어 주세요', true); return false; }
+        if (isNaN(av) || av < (au ? 1 : 0) || av > 1000) { toast(au ? '시간은 1초~16분 40초 사이로 적어 주세요' : '횟수는 0~1000 사이로 적어 주세요', true); return false; }
+        if (isNaN(aw) || aw < 0 || aw > 1000) { toast('무게는 0~1000 사이로 적어 주세요', true); return false; }
       }
       return true;
     }).then(function (z) {
       if (!z || z._m !== 'ok') return;
-      var jobs = [], rm = [];
+      var jobs = [], rm = [], added = [];
       st.forEach(function (x) {
         if (z['d-' + x.id] === '1') { rm.push(x.id); jobs.push(S.sb.from('wk_sets').delete().eq('id', x.id)); return; }
-        var nr = Math.round(+z['r-' + x.id]), nw = Math.round(+String(z['w-' + x.id]).replace(',', '.') * 10) / 10;
+        var nr = Math.round(unitOf(x.exercise_key) === 'sec' ? (+z['m-' + x.id] || 0) * 60 + (+z['r-' + x.id] || 0) : +z['r-' + x.id]), nw = Math.round(+String(z['w-' + x.id]).replace(',', '.') * 10) / 10;
         if (nr !== x.reps || nw !== +x.weight_kg) jobs.push(S.sb.from('wk_sets').update({ reps: nr, weight_kg: nw }).eq('id', x.id).then(function (r) { if (!r.error) { x.reps = nr; x.weight_kg = nw; } return r; }));
       });
       var nt = (z.title || '').trim().slice(0, 40), nn = (z.note || '').trim().slice(0, 500);
       if (nt !== (s.title || '') || nn !== (s.note || '')) jobs.push(S.sb.from('wk_sessions').update({ title: nt || null, note: nn || null }).eq('id', id).then(function (r) { if (!r.error) { s.title = nt || null; s.note = nn || null; } return r; }));
+      if (z.addKey) {
+        var ae = exByKey(z.addKey), au2 = z.addUnit === 'sec';
+        if (ae) {
+          var base = st.filter(function (x) { return x.exercise_key === ae.key; }).reduce(function (a, x) { return Math.max(a, x.set_no); }, 0), t0 = new Date(s.ended_at || s.started_at).getTime(), rows = [];
+          var av2 = au2 ? Math.round((+z.addMin || 0) * 60 + (+z.addSec || 0)) : Math.round(+z.addReps), aw2 = Math.round(+String(z.addW).replace(',', '.') * 10) / 10;
+          for (var q = 1; q <= Math.min(20, Math.round(+z.addSets)) && base + q <= 50; q++) rows.push({ session_id: id, exercise_key: ae.key, exercise_name: ae.name, part: ae.part, set_no: base + q, reps: av2, weight_kg: aw2, done_at: new Date(t0 + q).toISOString() });
+          setUnit(ae.key, au2 ? 'sec' : 'rep');
+          if (rows.length) jobs.push(S.sb.from('wk_sets').insert(rows).select().then(function (r) { if (!r.error && r.data) r.data.forEach(function (d) { S.sets.push(d); }); return r; }));
+        }
+      }
       if (!jobs.length) return toast('바뀐 내용이 없어요');
       Promise.all(jobs).then(function (rs) {
         var er = rs.filter(function (r) { return r && r.error; })[0];
@@ -555,7 +578,7 @@
     var s = S.sessions.filter(function (x) { return x.id === id; })[0]; if (!s) return;
     var st = setsOf(id), by = {}, order = []; st.forEach(function (x) { if (!by[x.exercise_key]) { by[x.exercise_key] = []; order.push(x.exercise_key); } by[x.exercise_key].push(x); });
     var h = '<h2>' + dlabel(s.started_at) + '</h2><p>' + esc((s.parts || []).join('·') || SPORT_KO[s.sport]) + (s.duration_sec ? ' · ' + mins(s.duration_sec) : '') + (s.title ? ' · ' + esc(s.title) : '') + '</p>';
-    h += order.map(function (k) { return '<div class="li"><div><b>' + esc(by[k][0].exercise_name) + '</b><div class="sub">' + by[k].map(function (x) { return x.set_no + '세트 ' + kg(x.weight_kg) + '×' + x.reps + (unitOf(x.exercise_key) === 'sec' ? '초' : ''); }).join(' · ') + '</div></div></div>'; }).join('');
+    h += order.map(function (k) { return '<div class="li"><div><b>' + esc(by[k][0].exercise_name) + '</b><div class="sub">' + by[k].map(function (x) { return x.set_no + '세트 ' + kg(x.weight_kg) + '×' + (unitOf(x.exercise_key) === 'sec' ? secL(x.reps) : x.reps); }).join(' · ') + '</div></div></div>'; }).join('');
     if (X('WK_BODY')) h += WK_BODY.sessLine(s, st);
     if (X('WK_FLOW')) h += WK_FLOW.sessLine(s);
     if (s.note) h += '<p style="margin-top:10px">' + esc(s.note) + '</p>';
