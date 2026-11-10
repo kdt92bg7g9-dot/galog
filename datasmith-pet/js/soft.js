@@ -73,6 +73,7 @@ window.PetSoft = (function () {
       <button class="sf-tile" data-act="route" data-v="health"><span class="sf-ico">${ic('leaf')}</span><span class="sf-k">배변</span><span class="sf-v">${pN}<small>번</small></span><span class="sf-d">${pN ? '오늘 기록 있어요' : '오늘 기록 없어요'}</span>${spark(p7)}</button>
     </div>
     ${(vax || al) ? `<div class="sf-chips">${vax}${al}</div>` : ''}
+    ${quick()}
   </section>`;
     } catch (e) { return ''; }
   }
@@ -86,5 +87,50 @@ window.PetSoft = (function () {
     const d = e.target; if (!d || !d.matches || !d.matches('details.sf-fold')) return;
     try { localStorage.setItem('moapet.fold.' + d.dataset.fold, d.open ? '1' : '0'); } catch (x) {}
   }, true);
-  return { hero, fold };
+  /* 원탭 기록 줄 + 시작 3단계 + 백업 안내 (새 데이터를 만들지 않고, 이미 있는 기록 동작으로 연결만 해요) */
+  const BK = 'moapet.bk.last', BKS = 'moapet.bk.snooze';
+  function lsg(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function quick() {
+    return `<div class="sf-quick" role="group" aria-label="빠른 기록">
+      <button class="sf-q" data-act="quick-add">밥·간식</button>
+      <button class="sf-q" data-iact="w-quick">물 마셨어요</button>
+      <button class="sf-q" data-act="h-poop-add">대변</button>
+      <button class="sf-q" data-act="h-pee-add">소변</button>
+      <button class="sf-q" data-act="walk-start">산책 시작</button></div>`;
+  }
+  function guide() {
+    try {
+      if (!window.S || !S.pet) return '';
+      const p = S.pet;
+      const steps = [
+        { t: '아이 프로필 채우기', d: !!(p.breed || (Number(p.weight) > 0)), a: 'route', v: 'profile', hint: '품종·체중을 넣으면 알러지·물·칼로리가 자동으로 맞춰져요' },
+        { t: '첫 급여 기록', d: (S.logs || []).length > 0, a: 'quick-add', v: '', hint: '먹은 밥이나 간식을 한 번 남겨 보세요' },
+        { t: '첫 산책 기록', d: (S.walks || []).length > 0, a: 'walk-start', v: '', hint: '산책 시작을 누르고 다녀오면 시간·거리가 자동으로 남아요' }
+      ];
+      const n = steps.filter(x => x.d).length;
+      let out = '';
+      if (n < 3) {
+        const nx = steps.find(x => !x.d);
+        out += `<section class="sf-guide" aria-label="시작 안내"><div class="sf-gh"><b>${esc(p.name)}와 시작하기</b><span>${n}/3 완료</span></div>
+          <ul>${steps.map(x => `<li class="${x.d ? 'd' : ''}">${esc(x.t)}</li>`).join('')}</ul>
+          <p>${n === 0 ? '세 가지만 해 두면 오늘 화면이 채워져요.' : n === 1 ? '좋아요. 하나 했어요. 다음은 ' + esc(nx.t) + '이에요.' : '거의 다 왔어요. 마지막은 ' + esc(nx.t) + '이에요.'} ${esc(nx.hint)}.</p>
+          <button class="btn btn-primary btn-sm" data-act="${nx.a}"${nx.v ? ` data-v="${nx.v}"` : ''}>${esc(nx.t)}</button></section>`;
+      }
+      const recs = (S.logs || []).length + (S.walks || []).length + (S.poops || []).length + (S.waters || []).length;
+      const last = Number(lsg(BK)) || 0, snz = Number(lsg(BKS)) || 0, now = Date.now();
+      if (recs >= 10 && now - last > 7 * 864e5 && now > snz) {
+        const d = last ? Math.floor((now - last) / 864e5) + '일 전' : '아직 없어요';
+        out += `<section class="sf-guide" aria-label="백업 안내"><div class="sf-gh"><b>백업 파일 받아 두셨어요?</b><span>마지막 백업 ${d}</span></div>
+          <p>기록이 ${recs}건 쌓였어요. 파일로 받아 두면 기기를 바꿔도 안전해요. 일주일에 한 번 정도를 권해요.</p>
+          <div class="row" style="gap:8px"><button class="btn btn-primary btn-sm" data-act="export">백업 파일 받기</button><button class="btn btn-line btn-sm" data-sf="bk-later">일주일 뒤에</button></div></section>`;
+      }
+      return out;
+    } catch (e) { return ''; }
+  }
+  document.addEventListener('click', function (e) {
+    const b = e.target.closest('[data-sf="bk-later"]'); if (!b) return;
+    try { localStorage.setItem(BKS, String(Date.now() + 7 * 864e5)); } catch (x) {}
+    if (typeof render === 'function') render();
+  });
+  return { hero, fold, quick, guide };
 })();

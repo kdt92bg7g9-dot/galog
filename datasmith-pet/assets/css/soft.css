@@ -26,3 +26,14 @@ html[data-ds-service="pet"] .card{border-radius:18px}
 /* 커뮤니티 「내 기록 7일 자동 요약」 카드 — 라이트·다크 모두 글자가 또렷하게, 왼쪽 포인트 선 */
 .adv-card{background:var(--card)!important;border:1px solid var(--line)!important;box-shadow:inset 3px 0 0 var(--accent,#7FD1B9)!important;border-radius:16px}
 .adv-card .tag.g{background:transparent;border:1px solid currentColor}
+
+/* 원탭 기록 줄 · 시작 3단계 · 백업 안내 */
+.sf-quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line,rgba(127,127,127,.25))}
+.sf-q{font:inherit;font-size:13px;font-weight:600;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--accent,#7FD1B9);background:transparent;color:inherit;cursor:pointer}
+.sf-q:active{background:var(--accent,#7FD1B9);color:#101917}
+.sf-guide{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px;box-shadow:inset 3px 0 0 var(--accent,#7FD1B9)}
+.sf-gh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.sf-gh b{font-size:14.5px}.sf-gh span{font-size:12px;opacity:.7}
+.sf-guide ul{list-style:none;margin:10px 0 6px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.sf-guide li{font-size:12.5px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;opacity:.75}
+.sf-guide li.d{opacity:1;border-color:var(--accent,#7FD1B9);text-decoration:line-through}
+.sf-guide p{font-size:13px;line-height:1.65;margin:6px 0 10px;opacity:.9}

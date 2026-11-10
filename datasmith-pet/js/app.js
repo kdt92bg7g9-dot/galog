@@ -258,6 +258,7 @@ function importBackupJSON(file) {
     a.download = name;
     document.body.appendChild(a); a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1200);
+    try { localStorage.setItem('moapet.bk.last', String(Date.now())); } catch (e) {}
     toast('백업 파일을 내려받았어요');
   }).catch(() => toast('백업 파일을 내려받지 못했어요'));
 }
@@ -536,6 +537,7 @@ function viewToday() {
     </div>
   </div>
 
+  ${window.PetSoft ? window.PetSoft.guide() : ''}
   ${window.PetSoft ? window.PetSoft.hero() : ''}
   ${impactCard()}
   ${visitInsightCard()}
@@ -2902,6 +2904,7 @@ document.addEventListener('click', (e) => {
         a.href = URL.createObjectURL(blob);
         a.download = `datasmith-pet-log-${dkey()}.json`;
         a.click(); URL.revokeObjectURL(a.href);
+        try { localStorage.setItem('moapet.bk.last', String(Date.now())); } catch (e) {}
         toast('내보내기를 마쳤어요');
       }).catch(() => toast('내보내지 못했어요'));
       break;

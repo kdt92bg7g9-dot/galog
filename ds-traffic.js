@@ -4,6 +4,7 @@
    · 탭 이름은 화면에 보이는 메뉴 글자(예: 대시보드·입력·관리)만 써요. 입력한 내용은 읽지 않아요.
    · 새 방문일 때만 「어디서 들어왔는지(이전 사이트 도메인 또는 주소의 utm_source 값)·브라우저 종류」도 숫자로 세요(SQL 1067). 전체 주소·계정 정보는 보내지 않아요.
    · 방문 중 마지막으로 본 화면(서비스·화면 주소·탭 이름)과 그 화면만 보고 나갔는지·머문 시간(초)도 숫자로만 세요(이탈 구간, SQL 1069). 잠깐 다른 앱을 보다 돌아오면 이탈로 세지 않아요.
+   · 저장 성공·실패도 서비스별 횟수만 세요(SQL 1070).
    · 최고관리자는 ADMIN CONSOLE ▸ 「트래픽 분석」「성장 분석」에서 확인해요. */
 (function () {
   'use strict';
@@ -18,7 +19,7 @@
     var URL_ = 'https://rnyfvhttbqkuaixotloc.supabase.co/rest/v1/rpc/ds_traffic_hit', KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
     var PET = { today: '대시보드', health: '건강', report: '보고서', visits: '내원 기록', activity: '활동', share: '함께 쓰기', log: '급여 일지', scan: '성분 분석', bulk: '일괄 입력', water: '음수량', food: '급여·칼로리', community: '커뮤니티', party: '산책 파티', profile: '설정' };
     var mobile = /Mobi|Android|iPhone|iPad|iPod/i.test(ua) || (window.matchMedia && matchMedia('(max-width: 760px)').matches);
-    var sent = 0, lastKey = '', started = false, cur = null, exited = false, scr = 0;
+    var sent = 0, lastKey = '', started = false, cur = null, exited = false, scr = 0, evN = 0;
     try { scr = +sessionStorage.getItem('ds-trs') || 0; } catch (e) {}
 
     function service() {
@@ -91,6 +92,19 @@
       send(svc, lab, isNew);
       if (isNew && first) visit();
     }
+    /* 저장 성공·실패 횟수(서비스별 숫자만, SQL 1070): 저장이 끝났을 때·저장 실패 안내가 뜰 때 한 번씩 */
+    function evt(name) {
+      if (evN >= 60) return; evN++;
+      try {
+        fetch(URL_.replace('ds_traffic_hit', 'ds_event_hit'), {
+          method: 'POST', keepalive: true,
+          headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Profile': 'public', 'Accept-Profile': 'public' },
+          body: JSON.stringify({ p_service: service(), p_event: name })
+        }).catch(function () {});
+      } catch (e) {}
+    }
+    window.addEventListener('ds:write', function () { evt('save_ok'); });
+    window.addEventListener('ds:savefail', function () { evt('save_fail'); });
     /* 이탈 구간: 화면이 숨겨지거나 닫힐 때 「마지막으로 본 화면」을 한 번 세고, 곧 다시 보이면 되돌려요 */
     function exitSend(undo, c) {
       c = c || cur; if (!c) return;

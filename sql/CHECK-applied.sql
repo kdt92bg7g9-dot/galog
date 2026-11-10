@@ -27,6 +27,7 @@ from (values
   ('1066', '최고관리자 Pet 프로필 조회', to_regprocedure('public.admin_pet_list(text,integer,integer)') is not null),
   ('1067', '성장 분석', to_regprocedure('public.admin_growth_trend()') is not null),
   ('1068', '계정당 재방문·체류 시간', to_regprocedure('public.admin_usage_summary(integer)') is not null),
-  ('1069', '이탈 구간 트래킹', to_regprocedure('public.admin_exit_summary(integer,text)') is not null)
+  ('1069', '이탈 구간 트래킹', to_regprocedure('public.admin_exit_summary(integer,text)') is not null),
+  ('1070', '운영 인사이트(저장·오류 알림·알림 시간대)', to_regprocedure('public.admin_event_summary(integer)') is not null)
 ) t(sql_no, 내용, ok)
 order by sql_no;

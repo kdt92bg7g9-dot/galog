@@ -81,6 +81,7 @@
       if (shown[key] && Date.now() - shown[key] < 10 * 60000) return;
       if (count >= 3) return;
       shown[key] = Date.now(); count++;
+      try { window.dispatchEvent(new Event('ds:savefail')); } catch (e) {}
       report(cur);
     }, WAIT);
   }
