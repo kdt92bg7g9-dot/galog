@@ -43,6 +43,9 @@ jobs:
       - name: 멤버십 만료 알림 (매일 09:00 KST + 수동 실행)
         if: github.event.schedule == '0 0 * * *' || github.event_name == 'workflow_dispatch'
         run: node scripts/run-scheduled.js membership-reminders
+      - name: Pet 첫 기록 안내 (매일 09:00 KST + 수동 실행 · 알림 설정을 끈 분께는 보내지 않음)
+        if: github.event.schedule == '0 0 * * *' || github.event_name == 'workflow_dispatch'
+        run: node scripts/run-scheduled.js pet-nudge
       - name: 휴면 계정 점검 (매일 09:30 KST + 수동 실행 · 관리자 화면에서 켜기 전에는 대상 수만 계산)
         if: github.event.schedule == '30 0 * * *' || github.event_name == 'workflow_dispatch'
         run: node scripts/run-scheduled.js dormancy-sweep

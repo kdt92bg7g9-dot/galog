@@ -3,7 +3,7 @@
    - 위치·경로는 이 기기의 저장소에만 보관되며 DATASMITH 서버로 전송되지 않습니다.
    - 산책을 마칠 때 코스 이미지를 만들기 위해 OpenStreetMap 지도 조각(타일)을 내려받습니다. 이때 정확한 위치·경로는 보내지 않고,
      지도 조각 주소(대략적인 지역)와 접속 정보(IP)만 지도 서버에 전달됩니다. 실패하면 지도 없이 코스만 그린 이미지로 저장합니다.
-   - 계정에는 거리·시간만 저장됩니다(기존 산책 기록과 동일). 코스 이미지는 이 기기에만 저장되고 백업 파일에는 담깁니다. */
+   - 계정에는 거리·시간만 저장됩니다(기존 산책 기록과 동일). 코스 이미지는 내 계정(본인만 열람)과 이 기기에 저장되고 백업 파일에도 담깁니다. */
 (function () {
   var PREF = 'ds.walkgps.pref', ROUTE = 'ds.walkgps.cur', RK = 'ds.walkroute.';
   var T = { id: null, pts: [], km: 0, wake: null, on: false, last: null };
@@ -56,7 +56,7 @@
     if (p === 'on') { go(true); return; }
     if (p === 'off') { go(false); return; }
     openModal('<div class="m-head"><div><h3>산책 위치 기록</h3><div class="s">걸은 거리와 경로를 위치(GPS)로 정확하게 기록할 수 있어요</div></div><button class="icon-btn x" data-act="close-modal">✕</button></div>' +
-      '<div class="m-body"><div class="alert" style="margin:0 0 12px"><span class="ai">i</span><div>위치는 <b>산책 중에만</b> 읽고, 경로는 <b>이 기기에만 저장</b>돼요. 서버로 보내지 않고, 계정에는 거리·시간만 남아요. 산책을 마치면 코스 그림을 만들려고 OpenStreetMap 지도 조각을 내려받아요(정확한 위치·경로는 보내지 않아요). 다음에 브라우저의 위치 허용 창이 한 번 더 나올 수 있어요.</div></div>' +
+      '<div class="m-body"><div class="alert" style="margin:0 0 12px"><span class="ai">i</span><div>위치는 <b>산책 중에만</b> 읽고, 이동 경로 좌표는 <b>이 기기에만 저장</b>돼요. 서버로 보내지 않고, 계정에는 거리·시간과 완성된 코스 이미지(나만 볼 수 있어요)만 남아요. 산책을 마치면 코스 그림을 만들려고 OpenStreetMap 지도 조각을 내려받아요(정확한 위치·경로는 보내지 않아요). 다음에 브라우저의 위치 허용 창이 한 번 더 나올 수 있어요.</div></div>' +
       '<div class="tiny muted" style="line-height:1.7">· 화면이 꺼지거나 다른 앱으로 이동하면 기록이 끊길 수 있어, 산책 중에는 화면을 켜 두도록 요청해요 (지원 기기).<br>· 건물 안·터널 등 신호가 약한 곳은 거리가 정확하지 않을 수 있어요.<br>· 걸으면서 휴대폰 보는 건 조심해 주세요.</div>' +
       '<label class="tiny" style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="wgRemember"> 이번 선택을 다음에도 사용 (나중에 언제든 해제할 수 있어요)</label></div>' +
       '<div class="m-foot"><button class="btn btn-line" data-wg="no">위치 없이 시작</button><button class="btn btn-primary" data-wg="yes">허용하고 시작</button></div>');
@@ -100,7 +100,7 @@
   function getPref() { var v = pref(); return v === 'on' || v === 'off' ? v : null; }
   function setPref(v) { if (v === 'on' || v === 'off') lsSet(PREF, v); }
   function hasRoute(id) { return !!lsGet(RK + id) || !!lsGet('ds.walkimg.' + id); }
-  function dropRoute(id) { lsDel(RK + id); dropImg(id); }
+  function dropRoute(id) { lsDel(RK + id); dropImg(id); cloudDel(id); }
   /* ---------- 코스 이미지(지도 위에 색칠한 산책 코스) ---------- */
   var IK = 'ds.walkimg.', IIDX = 'ds.walkimg.idx', IMAX = 30;
   function imgGet(id) { return lsGet(IK + id); }
@@ -166,7 +166,7 @@
     var tryDraw = function (withMap) {
       draw(pts, withMap, function (url) {
         if (!url) { if (withMap) { tryDraw(false); return; } if (cb) cb(false); return; }
-        var ok = imgSave(id, url); if (cb) cb(ok);
+        var ok = imgSave(id, url); cloudUp(id, url); if (cb) cb(ok);
       });
     };
     tryDraw(true);
@@ -234,10 +234,52 @@
   function courseHtml(id) {
     var im = imgGet(id), has = hasRoute(id);
     var head = '<div class="field" style="margin-top:12px"><label>산책 코스</label>';
-    if (im) return head + '<button type="button" data-wg="route" data-id="' + id + '" style="display:block;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:none;width:100%;cursor:pointer"><img src="' + im + '" alt="산책 코스 이미지" style="display:block;width:100%;height:auto"></button><div class="tiny muted" style="margin-top:6px">눌러서 크게 보고 이미지로 저장할 수 있어요. 이 기기에 저장돼요.</div></div>';
+    if (im) return head + '<button type="button" data-wg="route" data-id="' + id + '" style="display:block;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:none;width:100%;cursor:pointer"><img src="' + im + '" alt="산책 코스 이미지" style="display:block;width:100%;height:auto"></button><div class="tiny muted" style="margin-top:6px">눌러서 크게 보고 이미지로 저장할 수 있어요. 코스 이미지는 내 계정에도 저장돼 다른 기기에서도 보여요.</div></div>';
     if (has) return head + '<button type="button" class="chip" data-wg="route" data-id="' + id + '">코스 보기</button></div>';
     return head + '<div class="tiny muted">이 산책은 위치 기록 없이 시작해서 코스가 없어요. 다음 산책부터 「허용하고 시작」을 누르면 지도 위에 코스가 색으로 그려져 저장돼요.</div></div>';
   }
 
-  window.WalkGps = { ask: ask, start: start, finish: finish, saveRoute: saveRoute, hasRoute: hasRoute, dropRoute: dropRoute, makeImage: makeImage, thumb: thumb, courseHtml: courseHtml, exportImages: exportImages, importImages: importImages, getPref: getPref, setPref: setPref, exportRoutes: exportRoutes, importRoutes: importRoutes, tick: tick, liveHtml: liveHtml, supported: supported, pref: pref };
+  /* ---------- 코스 이미지 계정 저장(SQL 1071): 다른 기기에서도 보이도록 내 계정에 올리고, 이 기기에 없는 건 내려받아요. 표가 없으면 조용히 이 기기에만 저장해요. ---------- */
+  var UPK = 'ds.walkimg.up', cloudDead = false;
+  function sbc() { return window.__liveraGateSb || null; }
+  async function uid() { try { var s = await sbc().auth.getSession(); return s && s.data && s.data.session ? s.data.session.user.id : null; } catch (e) { return null; } }
+  function upList() { try { return JSON.parse(lsGet(UPK) || '[]'); } catch (e) { return []; } }
+  function upMark(id) { var l = upList(); if (l.indexOf(id) < 0) { l.push(id); lsSet(UPK, JSON.stringify(l.slice(-400))); } }
+  async function cloudUp(id, url) {
+    if (cloudDead || !sbc() || !id || !url) return;
+    try {
+      var u = await uid(); if (!u) return;
+      var r = await sbc().from('ds_walk_images').upsert({ user_id: u, walk_id: String(id).slice(0, 80), img: url, updated_at: new Date().toISOString() });
+      if (r && r.error) { if (/does not exist|Could not find|42P01|PGRST205/i.test(String(r.error.message || r.error.code))) cloudDead = true; return; }
+      upMark(id);
+    } catch (e) {}
+  }
+  async function cloudDel(id) {
+    if (cloudDead || !sbc() || !id) return;
+    try { var u = await uid(); if (u) await sbc().from('ds_walk_images').delete().eq('user_id', u).eq('walk_id', String(id)); } catch (e) {}
+  }
+  var pulling = false, asked = {};
+  async function pull() {
+    if (pulling || cloudDead || !sbc() || !window.S) return; pulling = true;
+    try {
+      var u = await uid(); if (!u) return;
+      var ids = allWalkIds(), miss = ids.filter(function (x) { return !hasImg(x) && !asked[x]; }).slice(-30), got = 0;
+      miss.forEach(function (x) { asked[x] = 1; });
+      if (miss.length) {
+        var r = await sbc().from('ds_walk_images').select('walk_id,img').eq('user_id', u).in('walk_id', miss);
+        if (r.error) { if (/does not exist|Could not find|42P01|PGRST205/i.test(String(r.error.message || r.error.code))) cloudDead = true; return; }
+        (r.data || []).forEach(function (row) {
+          if (row && typeof row.img === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(row.img) && imgSave(row.walk_id, row.img)) { got++; upMark(row.walk_id); }
+        });
+      }
+      /* 이 기기에만 있던 이미지는 한 번씩 올려 둬요(한 번에 최대 5장) */
+      var up = upList(), n = 0;
+      for (var i = 0; i < ids.length && n < 5; i++) { if (hasImg(ids[i]) && up.indexOf(ids[i]) < 0) { n++; await cloudUp(ids[i], imgGet(ids[i])); } }
+      if (got && typeof render === 'function' && window.S && (S.route === 'activity' || S.route === 'today')) render();
+    } catch (e) {} finally { pulling = false; }
+  }
+  setTimeout(pull, 5000); setTimeout(pull, 30000);
+  window.addEventListener('focus', function () { setTimeout(pull, 800); });
+
+  window.WalkGps = { ask: ask, start: start, finish: finish, saveRoute: saveRoute, hasRoute: hasRoute, dropRoute: dropRoute, makeImage: makeImage, pull: pull, thumb: thumb, courseHtml: courseHtml, exportImages: exportImages, importImages: importImages, getPref: getPref, setPref: setPref, exportRoutes: exportRoutes, importRoutes: importRoutes, tick: tick, liveHtml: liveHtml, supported: supported, pref: pref };
 })();
