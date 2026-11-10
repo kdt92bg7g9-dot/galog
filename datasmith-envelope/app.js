@@ -535,7 +535,7 @@
   function restore(f) {
     if (!f) return; var r = new FileReader(); r.onload = function () {
       var o; try { o = JSON.parse(r.result); } catch (e) { return toast('백업 파일을 읽지 못했어요. 파일을 확인하고 다시 골라 주세요', true); }
-      if (!o || o.app !== 'datasmith-cnc' || !Array.isArray(o.entries)) return toast('Envelope 백업 파일이 아니에요. 파일을 다시 확인해 주세요', true);
+      if (!o || (o.app !== 'datasmith-cnc' && o.app !== 'datasmith-envelope') || !Array.isArray(o.entries)) return toast('Envelope 백업 파일이 아니에요. 파일을 다시 확인해 주세요', true);
       confirmDlg('백업 복원', '백업에 있는 <b>' + o.entries.length + '건</b>을 불러와요. 같은 기록은 백업 내용으로 덮어쓰고, 지금 기록은 지우지 않아요.', '복원').then(function (ok) {
         if (!ok) return; S.sb.rpc('cnc_import', { p_json: o }).then(function (x) { if (x.error) throw x.error; return loadAll(); }).then(function () { render(); toast('복원했어요'); }).catch(function (e) { toast('복원하지 못했어요 — ' + errMsg(e), true); });
       });
@@ -578,7 +578,7 @@
     aiprompt: function () { sheet('<h2>AI 안내문</h2><p>아래 내용을 전부 복사해 쓰려는 AI 대화창에 붙여넣고, <b>마지막 줄을 내 자료로 바꿔</b> 보내세요. 이름은 가명·이니셜로 바꾸고, 연락처·계좌·주소는 지운 뒤 붙여넣는 걸 권해요.</p><textarea class="in ta" id="aip" rows="12" readonly>' + esc(D.AI_PROMPT) + '</textarea><div class="row" style="margin-top:10px"><button class="btn" data-m="cancel">닫기</button><button class="btn pri" data-copy="#aip">복사</button></div>'); },
     impcancel: function () { S.imp = null; render(); },
     impgo: importGo,
-    bexp: function () { download('datasmith-cnc-backup-' + D.today() + '.json', JSON.stringify(backupObj(), null, 1), 'application/json'); },
+    bexp: function () { download('datasmith-envelope-backup-' + D.today() + '.json', JSON.stringify(backupObj(), null, 1), 'application/json'); },
     csvexp: function () { download('경조사_장부_' + D.today() + '.csv', D.toCsv(S.rows), 'text/csv;charset=utf-8'); },
     delall: delAll, reload: function () { location.reload(); }
   };

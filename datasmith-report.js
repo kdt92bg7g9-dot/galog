@@ -50,7 +50,7 @@
   } catch (e) {}
 
   /* ---------- 보낼 내용 만들기 ---------- */
-  function svcKey() { var m = /^\/datasmith-(asset|pet|cv|workout|business|cnc)(\/|$)/.exec(P); return m ? m[1] : 'os'; }
+  function svcKey() { var m = /^\/datasmith-(asset|pet|cv|workout|business|cnc|envelope)(\/|$)/.exec(P); return m ? (m[1]==='envelope'?'cnc':m[1]) : 'os'; }
   function build(msg) {
     var recent = Date.now() - 10 * 60 * 1000;
     var e = errs.filter(function (x) { return x.t > recent; }).slice(-3).map(function (x) { return x.m + ' — ' + x.at + (x.st ? '\n  ' + x.st : ''); }).join('\n');

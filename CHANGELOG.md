@@ -1,3 +1,9 @@
+## v3.3.78 — Envelope 주소를 /datasmith-envelope/ 로 변경 (2026-11-11)
+
+- Envelope 서비스 폴더·주소를 `/datasmith-cnc/` → `/datasmith-envelope/` 로 바꿨어요. 옛 주소로 들어와도 새 주소로 자동 이동(주소 뒤의 값 유지)
+- 서비스 구분 값(`cnc`)과 계정·데이터(DB)·저장소는 그대로예요. 백업 파일은 예전·새 형식 모두 불러올 수 있고, 새로 받는 파일 이름은 `datasmith-envelope-backup-…`
+- 개인정보 처리방침·이용약관: 변경 없음
+
 ## v3.3.77 — Pet 트래픽 집계 실패 원인 수정 (2026-11-11)
 
 - 원인: Pet 설정 파일이 Supabase로 가는 모든 요청에 「moapet 전용」 표시를 붙여서, 공용 트래픽 집계 요청도 moapet 쪽에서 함수를 찾다 실패하고 있었어요(그래서 Pet만 0건). 집계 요청에 「public」임을 직접 밝혀 해결

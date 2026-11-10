@@ -12,8 +12,8 @@
   var P = location.pathname;
   if (/^\/(admin-|login|reset|auth)/.test(P)) return;
   var ON_SUPPORT = /^\/support(\.html)?$/.test(P);
-  var SVC = (function () { var m = /^\/(datasmith-(asset|pet|cv|workout|business|cnc)|livfolio|moapet|resume)(\/|$)/.exec(P); if (!m) return null;
-    return ({ asset: 'livfolio', pet: 'moapet', cv: 'resume', workout: 'workout', business: 'business', cnc: 'cnc', livfolio: 'livfolio', moapet: 'moapet', resume: 'resume' })[m[2] || m[1]] || null; })();
+  var SVC = (function () { var m = /^\/(datasmith-(asset|pet|cv|workout|business|cnc|envelope)|livfolio|moapet|resume)(\/|$)/.exec(P); if (!m) return null;
+    return ({ asset: 'livfolio', pet: 'moapet', cv: 'resume', workout: 'workout', business: 'business', cnc: 'cnc', envelope: 'cnc', livfolio: 'livfolio', moapet: 'moapet', resume: 'resume' })[m[2] || m[1]] || null; })();
   var TOPICS = [['howto', '이용 방법'], ['bug', '오류 신고'], ['billing', '결제·멤버십'], ['account', '계정'], ['idea', '제안'], ['etc', '기타']];
   var TOPIC_KO = {}; TOPICS.forEach(function (t) { TOPIC_KO[t[0]] = t[1]; });
   var sb = null, me = null, ready = false, convs = [], cur = null, msgs = [], view = 'list', chan = null, pollT = null, badgeT = null, sending = false;

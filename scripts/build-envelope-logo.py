@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Envelope(구 C/C) 로고·아이콘 생성 — 글자 모양은 기존 로고의 글리프를 그대로 쓰고(E·N·V·O·P 재사용), L 만 같은 규칙으로 추가.
- 실행: python3 scripts/build-envelope-logo.py   (brand/cnc-on-*.svg · datasmith-cnc 아이콘 · 로고 키트 06_ENVELOPE 를 다시 만듭니다)
+ 실행: python3 scripts/build-envelope-logo.py   (brand/cnc-on-*.svg · datasmith-envelope 아이콘 · 로고 키트 06_ENVELOPE 를 다시 만듭니다)
  파일 이름의 cnc 는 서비스 키라서 그대로 둡니다(주소·DB 키 변경 없음). """
 import re, os, shutil, zipfile, io
 from playwright.sync_api import sync_playwright
@@ -51,7 +51,7 @@ print('logo width', W, 'ratio R =', round((W - 120) / 100, 2))
 
 ic_dark = icon_svg('#0A0A0B', '#F4F3EF', '#D79AAE'); ic_light = icon_svg('#F4F3EF', '#0A0A0B', '#94506A')
 ic_mask = icon_svg('#0A0A0B', '#F4F3EF', '#D79AAE', 0.62)
-D = os.path.join(ROOT, 'datasmith-cnc')
+D = os.path.join(ROOT, 'datasmith-envelope')
 open(os.path.join(D, 'favicon.svg'), 'w').write(ic_dark); open(os.path.join(D, 'favicon-light.svg'), 'w').write(ic_light)
 
 def render(p, svg, w, h, bg=True):

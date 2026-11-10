@@ -4,8 +4,8 @@
 (function () {
   'use strict';
   if (window.__DS_FAB__) return; window.__DS_FAB__ = true;
-  var m = /^\/datasmith-(pet|cv|workout|business|cnc)(\/|$)/.exec(location.pathname); if (!m) return;
-  var SVC = m[1];
+  var m = /^\/datasmith-(pet|cv|workout|business|cnc|envelope)(\/|$)/.exec(location.pathname); if (!m) return;
+  var SVC = m[1] === 'envelope' ? 'cnc' : m[1];
   function q(s) { return document.querySelector(s); }
   function tabBtn(label) { var bs = document.querySelectorAll('.tabs button'); for (var i = 0; i < bs.length; i++) if ((bs[i].textContent || '').trim() === label) return bs[i]; return null; }
   /* 서비스 화면의 기존 단추(data-act)를 대신 눌러 주는 도우미 — 새 기능·저장 없음 */

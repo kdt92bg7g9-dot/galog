@@ -85,19 +85,19 @@
 /datasmith-business/templates.js
   Cache-Control: public, max-age=31536000, immutable
 
-/datasmith-cnc/app.css
+/datasmith-envelope/app.css
   Cache-Control: public, max-age=31536000, immutable
 
-/datasmith-cnc/app.js
+/datasmith-envelope/app.js
   Cache-Control: public, max-age=31536000, immutable
 
-/datasmith-cnc/contacts.js
+/datasmith-envelope/contacts.js
   Cache-Control: public, max-age=31536000, immutable
 
-/datasmith-cnc/favicon-light.svg
+/datasmith-envelope/favicon-light.svg
   Cache-Control: public, max-age=2592000
 
-/datasmith-cnc/favicon.svg
+/datasmith-envelope/favicon.svg
   Cache-Control: public, max-age=2592000
 
 /datasmith-cv/assets/img/favicon-light.svg
