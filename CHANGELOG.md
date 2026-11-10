@@ -1,3 +1,9 @@
+## v3.5.1 — 보안: Redeem Code 목록이 일반 계정에 노출되던 문제 차단 (2026-11-11)
+
+- 운영 검증 SQL 이 발견: 일반 계정이 `admin_list_codes()` 로 Redeem Code 목록(코드·등급·사용 내역)을 받을 수 있었음(코드 표 직접 조회는 막혀 있었고 함수가 높은 권한으로 우회). 스테이징은 코드가 없어 가려져 있었음.
+- 신규 `sql/1076-lock-admin-list-codes.sql`: 함수 앞에 관리자 확인(관리자 아니면 빈 목록), 익명 실행 권한 회수. 관리자 화면 동작은 그대로. 모의 DB: 수정 전 일반 계정 2건 노출 → 수정 후 0건, 관리자 2건.
+- 검증 SQL 보완 예정: 관리자 함수 점검에 실제 데이터가 있는 환경 대응.
+
 ## v3.5.0 — 운영 이름 전환 (스키마 datasmith_asset·pet·cv, 표·함수 datasmith_*) (2026-11-11)
 
 - 운영 스위치 `scripts/schema-names.production`·`scripts/db-names.production` 을 `new` 로 전환(운영 DB 에 `RUN-PRODUCTION-1050-1075.sql` 적용과 같은 시간대에 배포).
