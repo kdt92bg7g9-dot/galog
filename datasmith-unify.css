@@ -200,6 +200,8 @@ html[data-ds-service="pet"][data-ds-theme="dark"] .stepper button:hover{backgrou
 html[data-ds-service="pet"][data-ds-theme="dark"] .tile{background:var(--u-surf)}
 html[data-ds-service="pet"][data-ds-theme="dark"] .mobile-bar{background:var(--u-surf)}
 html[data-ds-service="pet"][data-ds-theme="dark"] .vax-hero{background:var(--u-surf)}
+html[data-ds-service="pet"][data-ds-theme="dark"] .vax-hero .vh-top{background:var(--u-surf);border-bottom-color:var(--u-hair)}
+html[data-ds-service="pet"][data-ds-theme="dark"] .snap,html[data-ds-service="pet"][data-ds-theme="dark"] .code-box{background:var(--u-surf)}
 html[data-ds-service="pet"][data-ds-theme="dark"] .vax-card{background:var(--u-surf)}
 html[data-ds-service="pet"][data-ds-theme="dark"] .vstep .dot{background:var(--u-surf)}
 html[data-ds-service="pet"][data-ds-theme="dark"] .vstep.next .dot{background:var(--u-surf)}
