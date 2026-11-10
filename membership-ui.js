@@ -16,7 +16,7 @@
     plus:    { name: 'Plus',    svc: 1, desc: '서비스 1개 선택', price: '이용 코드로 시작' },
     premium: { name: 'Premium', svc: 2, desc: '서비스 2개 선택', price: '이용 코드로 시작' },
     elite:   { name: 'Elite',   svc: 3, desc: '서비스 3개 선택 (Business 제외)', price: '이용 코드로 시작' },
-    master:  { name: 'Master',  svc: 4, desc: '전체 서비스 이용 (Business 제외)', price: '이용 코드로만 시작' },
+    master:  { name: 'Master',  svc: 4, desc: '전체 서비스 이용 (Business 제외)', price: '이용 코드로 시작' },
     business: { name: 'Business', svc: 0, desc: 'Business 전용 · 별도 등급', price: '이용 코드로 시작' },
   };
   var ERR = {
