@@ -1,3 +1,11 @@
+## v3.4.5 — DB 안 옛 이름(livera_…) → datasmith_… 정리 (스테이징 먼저) (2026-11-11)
+
+- 신규 `sql/1074-rename-livera-objects.sql`: 표·함수·인덱스·제약·트리거·정책 이름의 `livera_` 를 `datasmith_` 로 교체(데이터·권한 그대로, 한 번에 전부 성공/전부 취소, 재실행 안전). 되돌리기 `1074-…-rollback.sql`.
+- 화면 쪽 스위치: `scripts/db-names.<환경>`(staging=new, production=old) + `scripts/apply-db-names.js` 가 빌드 때 이름을 치환. 점검 `scripts/check-db-names.js`.
+- Netlify 함수(알림·멤버십 안내·Pet 알림)는 이름을 자동 감지해 변경 전·후 모두 동작.
+- 자동저장 보호 규칙에 `datasmith_my_` 추가, 검증 SQL 알림 표 이름 보완.
+- 운영(production)은 아직 변경하지 않음 — 스테이징 검증 후 대표님 승인 시 진행.
+
 ## v3.4.4 — 검증 SQL 이 찾은 문제 보완(통합 백업 누락 수정판) (2026-11-11)
 
 - 스테이징 검증 결과: 통합 백업(`ds_export_complete`)이 옛 이름으로 다시 등록돼 Asset·Pet·CV 표가 백업에서 빠질 위험 → 새 이름판 `sql/RUN-STAGING-fix-1040-backup.sql` 추가(모의 DB: 71개 → 123개 표로 복구 확인).

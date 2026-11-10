@@ -21,8 +21,9 @@ exports.handler = async function () {
   if (!url || !key) return { statusCode: 200, body: JSON.stringify({ skipped: "SUPABASE_URL/SUPABASE_SERVICE_KEY 미설정" }) };
   const { createClient } = require("@supabase/supabase-js");
   const sb = createClient(url, key, { auth: { persistSession: false } });
+  const P = await require("./_dbnames").dbPrefix(sb);   // 이름 변경(1074) 전/후 자동 선택
   const today = new Date(); today.setUTCHours(0, 0, 0, 0);
-  const { data: rows, error } = await sb.from("livera_memberships")
+  const { data: rows, error } = await sb.from((P + "memberships"))
     .select("user_id,tier,status,current_period_end").neq("tier", "free").eq("status", "active").not("current_period_end", "is", null);
   if (error) return { statusCode: 200, body: JSON.stringify({ error: error.message }) };
   let sent = 0;
@@ -32,11 +33,11 @@ exports.handler = async function () {
     const dLeft = Math.round((endDay - today) / 86400000);
     if (DAYS.indexOf(dLeft) === -1) continue;
     const evt = "expiry.d" + dLeft;
-    const gate = await sb.rpc("livera_notif_channel_ok", { p_user: m.user_id, p_service: "os", p_category: "계정 및 멤버십", p_event: evt, p_channel: "in_app" });
+    const gate = await sb.rpc((P + "notif_channel_ok"), { p_user: m.user_id, p_service: "os", p_category: "계정 및 멤버십", p_event: evt, p_channel: "in_app" });
     if (gate.error || !gate.data) continue;
-    const dup = await sb.from("livera_notifications").select("id").eq("event_id", "os:" + evt + ":" + m.user_id + ":" + m.current_period_end).limit(1);
+    const dup = await sb.from((P + "notifications")).select("id").eq("event_id", "os:" + evt + ":" + m.user_id + ":" + m.current_period_end).limit(1);
     if (dup.error || (dup.data && dup.data.length)) continue;
-    const ins = await sb.from("livera_notifications").insert({
+    const ins = await sb.from((P + "notifications")).insert({
       user_id: m.user_id, svc: "os", title: TITLE[dLeft],
       body: "멤버십 만료일: " + end.toISOString().slice(0, 10) + " (tier: " + m.tier + ")",
       category: "계정 및 멤버십", event_id: "os:" + evt + ":" + m.user_id + ":" + m.current_period_end, is_read: false

@@ -559,7 +559,7 @@ begin
     after_clear := pg_temp.vr_owned(u1);
     for t in select key, value::bigint v from jsonb_each_text(after_clear) order by 1 loop
       if coalesce((before_owned->>t.key)::bigint, 0) < t.v then
-        perform pg_temp.vr_add('H', '지운 뒤 남은 행 · ' || t.key, case when t.key ~ '(account_sync_state|research_usage|workspace_members|workspaces|user_state|community_profiles|ds_account_state|ds_link_attempts|ds_profiles|wk_titles|\.profile$|wk_party_members|livera_notifications|info_requests)' then 'INFO' else 'WARN' end, t.v || '건 남음(가입 때 0건 → 지금 ' || t.v || '건). 빈 껍데기 행이면 정상, 실제 기록이면 확인 필요');
+        perform pg_temp.vr_add('H', '지운 뒤 남은 행 · ' || t.key, case when t.key ~ '(account_sync_state|research_usage|workspace_members|workspaces|user_state|community_profiles|ds_account_state|ds_link_attempts|ds_profiles|wk_titles|\.profile$|wk_party_members|livera_notifications|datasmith_notifications|info_requests)' then 'INFO' else 'WARN' end, t.v || '건 남음(가입 때 0건 → 지금 ' || t.v || '건). 빈 껍데기 행이면 정상, 실제 기록이면 확인 필요');
       end if;
     end loop;
     perform pg_temp.vr_add('H', '샘플 지우기 후 점검 끝', 'OK', '');

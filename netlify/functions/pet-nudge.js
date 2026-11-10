@@ -9,7 +9,8 @@ exports.handler = async function () {
   if (!url || !key) return { statusCode: 200, body: JSON.stringify({ skipped: "SUPABASE_URL/SUPABASE_SERVICE_KEY 미설정" }) };
   const { createClient } = require("@supabase/supabase-js");
   const sb = createClient(url, key, { auth: { persistSession: false } });
-  const r = await sb.rpc("livera_pet_nudge");
+  const P = await require("./_dbnames").dbPrefix(sb);   // 이름 변경(1074) 전/후 자동 선택
+  const r = await sb.rpc((P + "pet_nudge"));
   if (r.error) {
     if (/does not exist|Could not find|42883|PGRST202/i.test(String(r.error.message || r.error.code))) return { statusCode: 200, body: JSON.stringify({ sent: 0, note: "SQL 1071 미실행" }) };
     return { statusCode: 200, body: JSON.stringify({ error: r.error.message }) };

@@ -46,6 +46,7 @@ exports.handler = async function () {
   if (!url || !key) return { statusCode: 200, body: JSON.stringify({ skipped: "SUPABASE_URL/SUPABASE_SERVICE_KEY 미설정" }) };
   const { createClient } = require("@supabase/supabase-js");
   const sb = createClient(url, key, { auth: { persistSession: false } });
+  const P = await require("./_dbnames").dbPrefix(sb);   // 이름 변경(1074) 전/후 자동 선택
   const summary = { email: 0, push: 0, fail: 0 };
 
   // Envelope 경조사 일정·답례 알림 생성(sql/1050): 서비스 키로만 호출 · 멱등 · 함수가 아직 없거나 실패해도 아래 발송은 그대로 진행
@@ -54,7 +55,7 @@ exports.handler = async function () {
   // 사용 목표 알림 생성(sql/1060): 금요일 목표 남음 · 7일 이상 쉼. 함수가 없거나 실패해도 아래 발송은 그대로 진행
   try { const eg = await sb.rpc("engage_due_notifications"); if (!eg.error && typeof eg.data === "number") summary.engage = eg.data; } catch (e) { /* 무시 */ }
 
-  const { data: rows, error } = await sb.from("livera_notifications")
+  const { data: rows, error } = await sb.from((P + "notifications"))
     .select("*").or("emailed_at.is.null,pushed_at.is.null")
     .order("created_at", { ascending: false }).limit(100);
   if (error) return { statusCode: 200, body: JSON.stringify({ error: error.message }) };
@@ -66,7 +67,7 @@ exports.handler = async function () {
     const evt = parts[1] || "*";
     const cat = n.category || "*";
     const gate = async (ch) => {
-      const r = await sb.rpc("livera_notif_channel_ok", { p_user: n.user_id, p_service: svc, p_category: cat, p_event: evt, p_channel: ch });
+      const r = await sb.rpc((P + "notif_channel_ok"), { p_user: n.user_id, p_service: svc, p_category: cat, p_event: evt, p_channel: ch });
       return !(r.error) ? !!r.data : false;
     };
     const patch = {};
@@ -91,17 +92,17 @@ exports.handler = async function () {
         if (process.env.VAPID_PRIVATE_KEY) {
           const webpush = require("web-push");
           webpush.setVapidKeys ? webpush.setVapidKeys(process.env.VAPID_PUBLIC_KEY || "", process.env.VAPID_PRIVATE_KEY, process.env.VAPID_SUBJECT || "mailto:admin@datasmith.co.kr") : null;
-          const { data: subs } = await sb.from("livera_push_subs").select("*").eq("user_id", n.user_id);
+          const { data: subs } = await sb.from((P + "push_subs")).select("*").eq("user_id", n.user_id);
           for (const s of subs || []) {
             try {
               await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth_key } }, JSON.stringify({ title: n.title || "DATASMITH", body: n.body || "", url: n.url || "/" }));
-            } catch (e) { if (e && e.statusCode === 410) await sb.from("livera_push_subs").delete().eq("endpoint", s.endpoint); }
+            } catch (e) { if (e && e.statusCode === 410) await sb.from((P + "push_subs")).delete().eq("endpoint", s.endpoint); }
           }
           patch.pushed_at = new Date().toISOString(); summary.push++;
         }
       } catch (e) { summary.fail++; }
     }
-    if (Object.keys(patch).length) await sb.from("livera_notifications").update(patch).eq("id", n.id);
+    if (Object.keys(patch).length) await sb.from((P + "notifications")).update(patch).eq("id", n.id);
   }
   return { statusCode: 200, body: JSON.stringify(summary) };
 };

@@ -44,6 +44,8 @@ jobs:
           test -f _site/index.html && test -f _site/404.html && test -d _site/datasmith-asset/_next
       - name: 내부 저장 이름 전환 스위치 (scripts/schema-names.production)
         run: node scripts/apply-schema-names.js _site production
+      - name: DB 개체 이름 전환 스위치 (scripts/db-names.production)
+        run: node scripts/apply-db-names.js _site production
       # 직접 작성한 JS·CSS 만 압축(공백·주석 제거, 지역 변수명 축약). 이미 빌드된 Asset(_next)·외부 라이브러리(vendor·*.min.*·tesseract)는 건드리지 않음.
       # 파일 하나라도 압축에 실패하면 그 파일은 원본 그대로 배포(사이트가 깨지지 않도록).
       - name: Minify own JS/CSS
