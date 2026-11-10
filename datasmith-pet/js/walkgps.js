@@ -281,5 +281,27 @@
   setTimeout(pull, 5000); setTimeout(pull, 30000);
   window.addEventListener('focus', function () { setTimeout(pull, 800); });
 
+  /* 산책 기록 줄을 누르면 아래에서 코스 이미지가 올라와요(기록·수정·삭제 버튼을 누른 경우는 제외) */
+  function courseSheet(id) {
+    var w = (S.walks || []).filter(function (x) { return x.id === id; })[0] || {};
+    var im = imgGet(id), d = w.start ? new Date(w.start) : null;
+    var ttl = (d ? (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' : '') + (w.place || '산책') + ' 코스';
+    if (!im) {
+      if (lsGet(RK + id)) { showRoute(id); return; }
+      toast(w.gps ? '코스 이미지를 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요' : '이 산책은 위치 기록 없이 시작해서 코스가 없어요');
+      if (w.gps && typeof pull === 'function') pull();
+      return;
+    }
+    openSheet('<div class="sheet-grab"></div><div class="sheet-head"><div class="t">' + String(ttl).replace(/[<>&]/g, '') + '</div><button class="icon-btn" style="margin-left:auto" data-act="close-sheet">✕</button></div>' +
+      '<div class="sheet-body" style="padding-bottom:18px"><img src="' + im + '" alt="산책 코스 이미지" style="width:100%;border-radius:12px;display:block">' +
+      '<div class="tiny muted" style="margin-top:8px">' + (w.distanceKm || 0) + 'km · ' + (w.durationMin || 0) + '분 · 초록(출발) → 주황(도착), 지도 위 색칠한 선이 걸어간 길이에요.</div>' +
+      '<div class="row" style="gap:8px;margin-top:10px"><a class="btn btn-line btn-sm" download="walk-course.jpg" href="' + im + '">이미지 저장</a><button class="btn btn-line btn-sm" data-act="close-sheet">닫기</button></div></div>');
+  }
+  document.addEventListener('click', function (e) {
+    var row = e.target.closest && e.target.closest('[data-wrow]'); if (!row) return;
+    if (e.target.closest('button,a,input,select,textarea,[data-act],[data-wg]')) return;
+    courseSheet(row.getAttribute('data-wrow'));
+  });
+
   window.WalkGps = { ask: ask, start: start, finish: finish, saveRoute: saveRoute, hasRoute: hasRoute, dropRoute: dropRoute, makeImage: makeImage, pull: pull, thumb: thumb, courseHtml: courseHtml, exportImages: exportImages, importImages: importImages, getPref: getPref, setPref: setPref, exportRoutes: exportRoutes, importRoutes: importRoutes, tick: tick, liveHtml: liveHtml, supported: supported, pref: pref };
 })();

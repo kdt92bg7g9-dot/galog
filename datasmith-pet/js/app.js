@@ -3728,7 +3728,7 @@ function viewActivity() {
     <div class="card">
       ${walks.length ? walks.slice(0, 12).map(w => {
         const d = new Date(w.start);
-        return `<div class="act-row" style="padding:13px 18px">
+        return `<div class="act-row" data-wrow="${w.id}" style="padding:13px 18px;cursor:pointer">
           <div class="act-ic">${w.distanceKm >= 2.5 ? '장' : '산'}</div>
           <div style="flex:1;min-width:0">
             <div style="font-size:13.5px;font-weight:600;letter-spacing:-.02em">${esc(w.place || '산책')} ${w.met ? `<span class="tag n" style="margin-left:4px">${esc(w.met)}</span>` : ''}${window.WalkFriends ? window.WalkFriends.tags(w) : ''} ${w.distanceKm >= 2.5 ? '<span class="tag g" style="margin-left:4px">장거리</span>' : ''}</div>
