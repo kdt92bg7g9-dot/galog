@@ -94,6 +94,50 @@
     out.di.push('식사는 채소·과일·통곡물·단백질을 고르게, 체중 조절은 급격하지 않게(주당 체중의 약 0.5~1% 이내) 하는 것이 일반적인 원칙이에요.');
     return out;
   }
+  /* ---------- 하루 목표 칼로리 · 영양소 계산 (공식은 ref.js · 카드에서 그대로 보여 줘요) ---------- */
+  var ACTK = 'ds.wk.act.v1', GOALK = 'ds.wk.goal.v1';
+  function autoAct() {
+    var R = window.WK_REF, now = Date.now(), days = {};
+    C.done().forEach(function (s) { if (now - new Date(s.started_at) <= 28 * 864e5) days[C.dstr(s.started_at)] = 1; });
+    var pw = Object.keys(days).length / 4;
+    return R.activity[pw >= 6 ? 3 : pw >= 3 ? 2 : pw >= 1 ? 1 : 0];
+  }
+  function goalCalc() {
+    var R = window.WK_REF, p = S.profile, w = weightKg(), bm = bmrEst(); if (!R || !p || !w || !bm) return null;
+    var a = age(); if (a && a < R.minAge) return { young: true };
+    var ak = C.lsGet(ACTK) || 'auto', act = ak === 'auto' ? autoAct() : (R.activity.filter(function (x) { return x.k === ak; })[0] || autoAct());
+    var gk = C.lsGet(GOALK) || 'keep', g = R.goals.filter(function (x) { return x.k === gk; })[0] || R.goals[1];
+    var tdee = Math.round(bm.v * act.f), raw = Math.round(tdee * (1 + g.adj)), tgt = Math.max(raw, bm.v), floored = tgt > raw;
+    var pLo = Math.round(w * g.protein[0]), pHi = Math.round(w * g.protein[1]), pMid = Math.round((pLo + pHi) / 2);
+    var fat = Math.round(tgt * R.fatShare / R.kcalPerG.f), carb = Math.max(0, Math.round((tgt - pMid * R.kcalPerG.p - fat * R.kcalPerG.f) / R.kcalPerG.c));
+    return { bmr: bm, w: w, act: act, auto: ak === 'auto', g: g, tdee: tdee, tgt: tgt, floored: floored, pLo: pLo, pHi: pHi, pMid: pMid, fat: fat, carb: carb, delta: tgt - tdee };
+  }
+  function goalCard() {
+    var R = window.WK_REF; if (!R || !S.profile) return '';
+    var r = goalCalc();
+    if (!r) return '<div class="bsec"><h3 class="sec">하루 목표 칼로리</h3><p class="sub">키·몸무게·성별·출생연도를 적으면 계산해 드려요. 「설정」의 「내 신체 정보」에서 입력할 수 있어요.</p></div>';
+    if (r.young) return '<div class="bsec"><h3 class="sec">하루 목표 칼로리</h3><p class="sub">성장기(만 ' + (R.minAge - 1) + '세 이하)는 성인 기준 계산이 맞지 않아 보여 드리지 않아요.</p></div>';
+    var ak = C.lsGet(ACTK) || 'auto', gk = r.g.k;
+    var h = '<div class="bsec"><h3 class="sec">하루 목표 칼로리</h3>'
+      + '<div class="sgc col"><div class="sgrow"><div class="sgx"><div class="sgb num">' + r.tgt.toLocaleString('ko-KR') + '<small>kcal / 일</small></div><div class="sgm">' + esc(r.g.label) + ' 목표 · 유지 시 ' + r.tdee.toLocaleString('ko-KR') + 'kcal' + (r.delta ? ' (' + (r.delta > 0 ? '+' : '') + r.delta.toLocaleString('ko-KR') + ')' : '') + '</div></div></div></div>'
+      + '<p class="sub" style="margin-top:10px">목표</p><div class="chips">' + R.goals.map(function (x) { return '<button type="button" data-act="tgGoal" data-v="' + x.k + '" aria-pressed="' + (gk === x.k) + '">' + esc(x.label) + '</button>'; }).join('') + '</div>'
+      + '<p class="sub" style="margin-top:10px">활동량 ' + (r.auto ? '(최근 4주 운동 기록으로 자동 계산: ' + esc(r.act.label) + ')' : '') + '</p><div class="chips"><button type="button" data-act="tgAct" data-v="auto" aria-pressed="' + (ak === 'auto') + '">자동</button>'
+      + R.activity.map(function (x) { return '<button type="button" data-act="tgAct" data-v="' + x.k + '" aria-pressed="' + (ak === x.k) + '" title="' + esc(x.desc) + '">' + esc(x.label) + '</button>'; }).join('') + '</div>'
+      + '<div class="mns" style="margin-top:12px">' + mini2('단백질', r.pLo + '~' + r.pHi, 'g') + mini2('지방', r.fat, 'g') + mini2('탄수화물', r.carb, 'g') + '</div>'
+      + '<p class="sub" style="margin-top:8px">' + esc(r.g.note) + (r.floored ? ' 이번 목표는 기초대사량보다 낮아질 수 있어 기초대사량으로 맞췄어요.' : '') + ' 탄수화물은 단백질 ' + r.pMid + 'g·지방을 뺀 나머지예요.</p>'
+      + '<details class="dt"><summary>계산식 보기</summary><div class="sub" style="line-height:1.9;margin-top:8px">'
+      + '① 기초대사량(BMR) = 10 × 체중(' + fmt(r.w) + 'kg) + 6.25 × 키 − 5 × 나이 + (남 +5 / 여 −161 / 선택 안 함 −78)' + (r.bmr.src === '인바디 값' ? '<br>　→ 인바디에서 읽은 기초대사량 ' + r.bmr.v.toLocaleString('ko-KR') + 'kcal을 대신 써요' : ' = <b>' + r.bmr.v.toLocaleString('ko-KR') + 'kcal</b>') + '<br>'
+      + '② 하루 필요 에너지(TDEE) = BMR × 활동계수(' + r.act.f + ', ' + esc(r.act.label) + ') = <b>' + r.tdee.toLocaleString('ko-KR') + 'kcal</b><br>'
+      + '③ 목표 칼로리 = TDEE × (1 ' + (r.g.adj >= 0 ? '+' : '−') + ' ' + Math.abs(Math.round(r.g.adj * 100)) + '%) = <b>' + r.tgt.toLocaleString('ko-KR') + 'kcal</b> (BMR 아래로는 내려가지 않아요)<br>'
+      + '④ 단백질 = 체중 × ' + r.g.protein[0] + '~' + r.g.protein[1] + 'g · 지방 = 목표 칼로리의 ' + Math.round(R.fatShare * 100) + '% ÷ 9kcal · 탄수화물 = 나머지 ÷ 4kcal<br>'
+      + '활동계수: ' + R.activity.map(function (x) { return x.f + ' ' + esc(x.desc); }).join(' · ') + '<br>'
+      + '근거: Mifflin-St Jeor 식(1990), 한국인 영양소 섭취기준 에너지적정비율(탄수화물 55~65%·단백질 7~20%·지방 15~30%), 스포츠영양 학계의 단백질 권장 범위. 기준 확인일 ' + esc(R.checked) + '. 나이·체성분·질환에 따라 개인차가 커서 참고용이에요. 임신·수유 중이거나 질환 관리 중이면 의사·영양사와 상담하세요.</div></details></div>';
+    return h;
+  }
+  function mini2(l, v, u) { return '<div class="mn"><div class="mnl">' + l + '</div><div class="mnv num">' + v + '<small>' + u + '</small></div></div>'; }
+  ACT.tgGoal = function (b) { C.lsSet(GOALK, b.getAttribute('data-v')); var y = window.scrollY; C.render(); window.scrollTo(0, y); };
+  ACT.tgAct = function (b) { C.lsSet(ACTK, b.getAttribute('data-v')); var y = window.scrollY; C.render(); window.scrollTo(0, y); };
+
   /* 지표를 한눈에 보이게: 타일 · 게이지 · 목표 막대 */
   var ZC = ['#6FB7FF', '#7FD1B9', '#FFB74D', '#FF7043'];
   function gauge(val, lo, hi, zones, label) {
@@ -155,6 +199,7 @@
       + (tiles ? '<div class="tg">' + tiles + '</div>' : '') + (gg ? '<div class="bsec"><h3 class="sec">내 지표 위치</h3>' + gg + '</div>' : '')
       + '<div class="bsec"><h3 class="sec">이번 주 활동</h3>' + pgs + '</div>'
       + '<div class="bsec"><h3 class="sec">운동 제안 (일반 기준)</h3>' + exH + '</div>'
+      + goalCard()
       + '<div class="bsec"><h3 class="sec">식단 제안 (일반 원칙)</h3>' + diH + '</div>'
       + '<div class="warn"><b>확인해 주세요</b><br>이 내용은 공개된 일반 기준(대한비만학회 BMI 분류, WHO 신체활동 지침 2020, 스포츠영양 학계의 단백질 권장 범위 등)으로 계산한 <b>참고용 정보</b>이며 진단·처방이 아니에요. 건강 상태·질환·복용 약·임신 여부에 따라 맞지 않을 수 있어요. 목표 설정, 식단 변경, 운동 강도처럼 중요한 결정은 <b>의사·영양사·운동처방사 등 전문가와 상담</b>해 보세요. 기준은 바뀔 수 있고 마지막 확인일은 ' + REF_DATE + '이에요.</div></div>';
   }
@@ -304,5 +349,5 @@
       });
     });
   }
-  window.WK_BODY = { welcome: welcome, _bmr: bmrEst, _w: weightKg, _age: age, _sess: sessKcal, load: load, dash: dash, settings: settings, doneKpi: doneKpi, sessLine: sessLine, repKpi: repKpi, exportExt: exportExt, importExt: importExt, _kcal: kcalOf, _parse: parseInbody, _analysis: analysis };
+  window.WK_BODY = { _goal: goalCalc, welcome: welcome, _bmr: bmrEst, _w: weightKg, _age: age, _sess: sessKcal, load: load, dash: dash, settings: settings, doneKpi: doneKpi, sessLine: sessLine, repKpi: repKpi, exportExt: exportExt, importExt: importExt, _kcal: kcalOf, _parse: parseInbody, _analysis: analysis };
 })();
