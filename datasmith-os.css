@@ -180,12 +180,12 @@ body.os-drawer-open #os-bar{z-index:90}
 #os-notif .nrow .nact{display:flex;gap:8px;margin-top:10px}#os-notif .nrow .nact span{flex:1 1 0;text-align:center;font-size:12px;font-weight:700;padding:9px 0;border:1px solid var(--hair2,var(--hair));cursor:pointer;border-radius:8px}#os-notif .nrow .nact .nac{background:var(--ink,#F4F3EF);color:var(--bg,#0A0A0B);border-color:var(--ink,#F4F3EF)}
 
 /* v3.3.42 앱 바로가기: 하단 작은 Dock → 화면 위쪽 큰 아이콘 2줄 (시계·위젯보다 위) */
-#os-dock{position:static;left:auto;right:auto;bottom:auto;z-index:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;margin:18px 0 0;padding:0;background:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none}
+#os-dock{position:static;left:auto;right:auto;bottom:auto;z-index:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;margin:18px 0 0;padding:0;background:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none}
 #os-dock.hide{display:none}
 #os-dock .dk{flex:none;min-height:76px;padding:12px 4px 10px;gap:8px;font-size:12px;font-weight:600;letter-spacing:0;border:1px solid var(--hair);background:var(--panel,transparent)}
 #os-dock .dk .ic svg{width:26px;height:26px}
 #os-dock .dk .lbl{font-size:12px}
-@media (min-width:720px){#os-dock{grid-template-columns:repeat(8,1fr)}}
+@media (min-width:720px){#os-dock{grid-template-columns:repeat(6,1fr)}}
 #os-main{padding-bottom:60px}
 /* v3.3.48 앱 바로가기를 색을 입힌 상자 안에 배치 — 배경과 구분되게 */
 #os-dock{padding:14px;border-radius:18px;border:1px solid color-mix(in srgb,var(--os-accent) 38%,transparent);background:color-mix(in srgb,var(--os-accent) 17%,var(--bg,#0A0A0B));gap:10px}
@@ -209,7 +209,7 @@ html[data-theme="light"] #os-dock .dk{border-top-color:var(--scl,var(--os-accent
 #os-dock .dk{height:100%}
 #os-dock .dk .kl:empty{display:none}
 #os-dock .dk:not(:has(.kl)){justify-content:center}
-@media (min-width:720px){#os-dock{grid-template-columns:repeat(7,1fr)}}
+@media (min-width:720px){#os-dock{grid-template-columns:repeat(6,1fr)}}
 
 /* 브라우저 알림 안내 (알림 센터 줄 · 가입 직후 한 번 묻는 카드) */
 .os-pushrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--hair);font-size:12px;line-height:1.5;color:var(--mid);word-break:keep-all}

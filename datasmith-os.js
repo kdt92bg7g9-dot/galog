@@ -217,7 +217,7 @@
             + '<button type="button" class="pinbtn on" data-fav="' + key + '" aria-label="' + a.name + ' 즐겨찾기 해제">' + ICO.pin + '</button></div>';
         }).join('');
         html += '<div class="os-w" data-w="fav"><span class="wtag">즐겨찾는 앱</span>'
-          + (frows || '<div class="empty">전체 앱에서 핀을 누르면 즐겨찾기에 추가돼요.</div>') + ctl(k) + '</div>';
+          + (frows || '<div class="empty">즐겨찾기에 추가한 앱이 여기에 보여요.</div>') + ctl(k) + '</div>';
       } else if (k === 'recent') {
         var rkeys = Object.keys(P.recent || {}).sort(function (a, b) { return new Date(P.recent[b]) - new Date(P.recent[a]); }).slice(0, 4);
         var rrows = rkeys.map(function (key) {
@@ -323,8 +323,7 @@
       return '<button type="button" class="dk' + (st.ok ? '' : ' lk') + (pinned ? ' pinned' : '') + (ran ? ' running' : '') + '" data-app="' + a.key + '" style="--scd:' + a.cd + ';--scl:' + a.cl + '">'
         + (pinned ? '<span class="pin">◆</span>' : '')
         + '<span class="ic">' + (APPICO[a.key] || esc(a.ko.charAt(0))) + '</span><span class="lbl">' + esc(a.name) + '</span><span class="kl">' + esc(a.lbl || '') + '</span><span class="run"></span></button>';
-    }).join('')
-      + '<button type="button" class="dk" data-open="os-launcher"><span class="ic">' + ICO.grid + '</span><span class="lbl">전체 앱</span><span class="run"></span></button>';
+    }).join('');
   }
   function renderLauncher(q) {
     q = (q || '').toLowerCase();
