@@ -37,3 +37,9 @@ html[data-ds-service="pet"] .card{border-radius:18px}
 .sf-guide li{font-size:12.5px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;opacity:.75}
 .sf-guide li.d{opacity:1;border-color:var(--accent,#7FD1B9);text-decoration:line-through}
 .sf-guide p{font-size:13px;line-height:1.65;margin:6px 0 10px;opacity:.9}
+
+/* 알러지 주의 칩 접기·펼치기 */
+.sf-al{flex:1 1 100%}.sf-al>summary{list-style:none;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.sf-al>summary::-webkit-details-marker{display:none}
+.sf-al-c{width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+.sf-al[open] .sf-al-c{transform:rotate(-135deg) translateY(-2px)}

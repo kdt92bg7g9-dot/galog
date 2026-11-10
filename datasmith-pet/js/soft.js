@@ -58,7 +58,9 @@ window.PetSoft = (function () {
       const vax = nx ? (nx.st.state === 'overdue'
         ? `<button class="sf-chip bad" data-act="route" data-v="health">${esc(nx.v.name)} 접종 ${-nx.st.days}일 지났어요</button>`
         : `<button class="sf-chip" data-act="route" data-v="health">${esc(nx.v.name)} 접종까지 ${nx.st.days}일</button>`) : '';
-      const al = (typeof petAllergens === 'function' ? petAllergens() : []).map(a => `<button class="sf-chip" data-act="scan-focus" data-v="${esc(a)}">${esc(a)} 주의</button>`).join('');
+      const alList = (typeof petAllergens === 'function' ? petAllergens() : []);
+      let alOpen = false; try { alOpen = localStorage.getItem('moapet.fold.al') === '1'; } catch (e) {}
+      const al = !alList.length ? '' : `<details class="sf-al" data-fold="al"${alOpen ? ' open' : ''}><summary class="sf-chip sf-al-s">알러지 주의 ${alList.length}개 <i class="sf-al-c" aria-hidden="true"></i></summary><div class="sf-chips" style="margin-top:8px">${alList.map(a => `<button class="sf-chip" data-act="scan-focus" data-v="${esc(a)}">${esc(a)} 주의</button>`).join('')}</div></details>`;
       return `
   <section class="sf-hero" aria-label="오늘 한눈에">
     <div class="sf-top">
@@ -84,7 +86,7 @@ window.PetSoft = (function () {
     return `<details class="sf-fold" data-fold="${key}"${open ? ' open' : ''}><summary><span class="sf-ft"><b>${esc(title)}</b><small>${esc(hint)}</small></span><i class="sf-chev" aria-hidden="true"></i></summary>${html}</details>`;
   }
   document.addEventListener('toggle', function (e) {
-    const d = e.target; if (!d || !d.matches || !d.matches('details.sf-fold')) return;
+    const d = e.target; if (!d || !d.matches || !d.matches('details.sf-fold,details.sf-al')) return;
     try { localStorage.setItem('moapet.fold.' + d.dataset.fold, d.open ? '1' : '0'); } catch (x) {}
   }, true);
   /* 원탭 기록 줄 + 시작 3단계 + 백업 안내 (새 데이터를 만들지 않고, 이미 있는 기록 동작으로 연결만 해요) */
