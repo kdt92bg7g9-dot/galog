@@ -563,6 +563,7 @@ window.MOAPET_BULK = (function () {
       + '<div class="card bp-card"><div class="chip-wrap"><button class="chip" data-act="b-dl-xlsx">현재 데이터 엑셀로 내려받기 (편집용)</button><button class="chip" data-act="b-dl-xlsx-all">전체 데이터 엑셀로 내려받기</button><button class="chip" data-act="b-xlsx">엑셀 파일 재업로드</button></div><input type="file" accept=".xlsx" id="bXlsxFile" style="display:none"><div class="tiny muted" style="margin-top:8px">파일 구성: 데이터 시트(기록) + 안내 시트 + 코드·선택값 시트 · ID로 기존 기록을 정확히 수정하며, ID 없는 행은 신규 등록됩니다. 행 삭제만으로는 기록이 지워지지 않습니다(삭제 열에 "예").</div></div>'
       + '<div class="sec-head"><h2>3 · AI 데이터 붙여넣기</h2><span class="rule"></span></div>'
       + '<div class="card bp-card"><div class="chip-wrap"><button class="chip" data-act="b-copy-prompt">AI 데이터 변환 지시문 복사</button></div>'
+      + '<div class="tiny muted" style="margin-top:8px">복사한 내용은 DATASMITH가 아니라 내가 고른 AI 서비스로 직접 보내지며, 그 서비스의 정책(학습 활용·해외 저장 등)을 따라요. 이름·연락처·계좌·주민번호는 지우고 붙여 넣으세요.</div>'
       + '<div class="field" style="margin-top:10px"><label>AI가 정리한 데이터 붙여넣기 (JSON · CSV · 탭 표)</label><textarea class="input" id="bPaste" rows="7" style="font-family:var(--mono);font-size:12px" placeholder=\'[{"강아지":"몽치","산책시작":"2026-11-01 07:30","시간(분)":35,"거리km":2.4,"몸무게kg":5.2}]\'></textarea></div>'
       + '<div style="margin-top:8px"><button class="btn btn-primary btn-sm" data-act="b-parse">데이터 검증 · 미리보기</button></div>'
       + '<div class="tiny muted" style="margin-top:8px">기존 엑셀·CSV·문서를 AI에 전달해 위 지시문과 함께 정리하면, 그 결과를 붙여넣어 미리보기 후 일괄 등록할 수 있습니다. 붙여넣는 것만으로 저장되지 않습니다.</div></div>'
