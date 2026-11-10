@@ -128,7 +128,7 @@ a{color:inherit}
   <div class="h3">문의하기</div>
   <form id="cf" class="card" novalidate>
     <div class="fh"><i>1</i><h2>컨설팅 받을 서비스</h2></div>
-    <p class="sub">해당하는 서비스를 모두 골라 주세요.</p>
+    <p class="sub">컨설팅은 지금 Business 서비스에서 받으실 수 있어요.</p>
     <div class="chips" id="svc" role="group" aria-label="컨설팅 받을 서비스"></div>
     <div class="cnt" id="cnt">선택한 서비스 <b>0</b>개</div>
     <div class="sep"></div>
@@ -153,14 +153,15 @@ a{color:inherit}
 </div>
 <script>
 (function () {
-  /* 컨설팅 대상 = 존재하는 모든 서비스(홈·컨설팅 자신 제외). 서비스가 추가되면 global-nav.js 의 DS_SERVICES 에 추가하면 자동으로 보입니다 */
-  var FALLBACK = ['Asset', 'Pet', 'CV', 'Business', 'Workout', 'Envelope'];
-  function names() { var a = window.DS_SERVICES; return a && a.length ? a.filter(function (x) { return x.key !== 'home'; }).map(function (x) { return x.name; }) : FALLBACK; }
+  /* 컨설팅 대상 = Business 만(2026-11-10). 다른 서비스를 다시 열려면 아래 CONSULT 목록에 서비스 이름을 추가하세요 */
+  var CONSULT = ['Business'];
+  function names() { return CONSULT; }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   var EMO = { Asset: 'asset', Pet: 'pet', CV: 'cv', Business: 'biz', Workout: 'gym', 'Envelope': 'asset' };
   function cnt() { var n = document.querySelectorAll('#svc input:checked').length; document.getElementById('cnt').innerHTML = '선택한 서비스 <b>' + n + '</b>개'; }
   function draw() { document.getElementById('svc').innerHTML = names().map(function (n, i) { return '<label><input type="checkbox" name="s" value="' + esc(n) + '"><span class="em"><svg class="ic" aria-hidden="true"><use href="#i-' + (EMO[n.replace('DATASMITH ', '')] || 'grid') + '"/></svg></span><span>' + esc(n.replace('DATASMITH ', '')) + '</span><span class="ck"></span></label>'; }).join(''); cnt(); }
-  draw(); window.addEventListener('load', function () { setTimeout(function () { if (!document.querySelector('#svc input:checked')) draw(); }, 400); });
+  function pre() { var c = document.querySelector('#svc input'); if (c && names().length === 1) { c.checked = true; cnt(); } }
+  draw(); pre(); window.addEventListener('load', function () { setTimeout(function () { if (!document.querySelector('#svc input:checked')) { draw(); pre(); } }, 400); });
   var $ = function (id) { return document.getElementById(id); };
   $('svc').addEventListener('change', cnt);
   $('ttl').addEventListener('input', function () { $('tc').textContent = this.value.length + ' / 80'; });
