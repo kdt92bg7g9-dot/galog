@@ -206,6 +206,6 @@
   }
 
   window.BIZ_OPS = { TAX: TAX, SOURCES: SOURCES, STALE_DAYS: STALE_DAYS, taxAge: taxAge, taxStale: taxStale, DEP_GROUPS: DEP_GROUPS, num: num, parseD: parseD, validateAsset: validateAsset, dep: dep, depInMonth: depInMonth, fixMarker: fixMarker, fixDue: fixDue,
-    HIGH_FIXED: HIGH_FIXED, spendRank: spendRank, fixedInsight: fixedInsight, surge: surge, fixNear: fixNear, dayLabel: dayLabel, kwTokens: kwTokens, entryMatch: entryMatch, topWords: topWords,
+    HIGH_FIXED: HIGH_FIXED, spendRank: spendRank, fixedInsight: fixedInsight, surge: surge, fixNear: fixNear, dayLabel: dayLabel, dayDiff: dayDiff, kwTokens: kwTokens, entryMatch: entryMatch, topWords: topWords,
     calcWithhold: calcWithhold, calcVatGeneral: calcVatGeneral, calcVatSimple: calcVatSimple, calcIncomeTax: calcIncomeTax, calcCorpTax: calcCorpTax, dayDiff: dayDiff, billState: billState, billSummary: billSummary, goalProgress: goalProgress };
 })();
