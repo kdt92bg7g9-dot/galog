@@ -110,7 +110,7 @@ export default function Reports(){
       )}
       <button
         className="btn-ghost mt-3 w-full"
-        onClick={()=>downloadFile(`livfolio-ledger-${month}.csv`,transactionsCsv(filtered,assets),'text/csv;charset=utf-8')}
+        onClick={()=>downloadFile(`asset-ledger-${month}.csv`,transactionsCsv(filtered,assets),'text/csv;charset=utf-8')}
       >
         <span className="inline-flex items-center justify-center gap-[6px]">
           <svg width="13" height="13" viewBox="0 0 20 20" fill="none" aria-hidden>

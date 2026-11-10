@@ -90,7 +90,7 @@ Authentication → URL Configuration:
 ## 6. Asset 재빌드 방법 (소스 수정 시)
 
 ```bash
-cd livfolio-src
+cd datasmith-asset-src
 npm install
 NEXT_PUBLIC_BASE_PATH=/datasmith-asset npm run build   # out/ 생성
 rm -rf ../datasmith-asset && cp -r out ../datasmith-asset     # 통합 사이트로 반영

@@ -1,3 +1,11 @@
+## v3.4.1 — 옛 이름(livfolio·moapet·resumearchive) 정리, 스테이징 먼저 (2026-11-11)
+
+- 사용하지 않는 옛 Asset 소스 폴더(`livfolio-src`, 433개 파일) 삭제: 실제 사용 소스는 `datasmith-asset-src`. 기록은 git 이력에 남아 있어 복구 가능.
+- 내려받는 파일 이름 변경: `livfolio-backup-…json` → `asset-backup-…json`, `livfolio-ledger-…csv` → `asset-ledger-…csv` (백업 JSON 내용·복원 호환은 그대로).
+- 주석·설명 속 옛 이름(모아펫·livfolio) 정리, 안내 문서의 빌드 경로 수정.
+- 그대로 둔 것(데이터·로그인 호환): 서비스 구분값, 백업 JSON 키, 브라우저 저장소 키, 옛 주소 이동(/moapet 등).
+- DB 보관함 이름은 `sql/1048`(스테이징 먼저)로 별도 진행.
+
 ## v3.4.0 — 서비스별 소개 영상 · 카드 제목 아이콘 · Pet 빠른 등록 재구성 · 문구 정리 (2026-11-11)
 
 - 서비스 진입 창에 「서비스 소개 영상 보기」 추가: Asset·Pet·CV·Workout·Envelope·Business 각 약 1분, 소리 없음, 화면 속 데이터는 모두 가상 예시(intro-media/svc/). 새 기능이 생기면 영상도 함께 갱신하도록 `scripts/check-intro-videos.js`(기능 목록 해시 점검)와 `scripts/build-intro-videos.js`(렌더링), docs/ADDING-A-SERVICE.md 규칙 추가.

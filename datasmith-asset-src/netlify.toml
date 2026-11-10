@@ -1,4 +1,4 @@
-# livfolio · Netlify 빌드 설정 (GitHub 저장소와 연결해서 배포)
+# Asset · Netlify 빌드 설정 (GitHub 저장소와 연결해서 배포)
 # 비밀 값은 이 파일에 쓰지 않습니다. Netlify 화면 > Site configuration > Environment variables 에 넣습니다.
 # 공개되어도 되는 값 2개: NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY
 

@@ -123,7 +123,7 @@ body,button,input,select,textarea,.topbar,.rail,.mobile-bar,.fab,.modal,.sheet,.
 
 /* ===== MOAPET 로고 — topbar 왼쪽으로 이동 (v2.3.0) =====
    · 로고가 사이드바 내부에 있어 모바일에서 사라지고 좁게 말리던 문제를 구조적으로 해소:
-     Header = [모아펫 로고 | 현재 페이지 | 오른쪽 액션], Sidebar = 메뉴 전용 */
+     Header = [Pet 로고 | 현재 페이지 | 오른쪽 액션], Sidebar = 메뉴 전용 */
 .topbar-in .brand{flex-direction:row;align-items:baseline;gap:8px;padding:0;overflow:visible;flex:0 0 auto}
 .topbar-in .brand .ko{font-size:19px;letter-spacing:-.04em;white-space:nowrap}
 .topbar-in .brand .ko span{color:var(--green-2)}

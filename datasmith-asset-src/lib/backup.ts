@@ -247,6 +247,6 @@ export async function clearAllData():Promise<void>{
 
 export function backupFileName(now: Date = new Date()): string {
   const p = (n: number) => String(n).padStart(2, '0');
-  // 파일명은 현재 서비스명(livfolio)을 씁니다. JSON 내부 app:'assetly'는 기존 백업 복원용 legacy 식별자라 그대로 둡니다.
-  return `livfolio-backup-${now.getFullYear()}${p(now.getMonth() + 1)}${p(now.getDate())}-${p(now.getHours())}${p(now.getMinutes())}.json`;
+  // 파일명은 현재 서비스명(asset)을 씁니다. JSON 내부 app:'assetly'는 기존 백업 복원용 legacy 식별자라 그대로 둡니다.
+  return `asset-backup-${now.getFullYear()}${p(now.getMonth() + 1)}${p(now.getDate())}-${p(now.getHours())}${p(now.getMinutes())}.json`;
 }
