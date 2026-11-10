@@ -261,7 +261,7 @@
     var oldPath = S.me && S.me.exists ? S.me.avatar_path : null, newPath = null;
     (S.pend.blob ? upload(S.pend.blob) : Promise.resolve(pendPath())).then(function (path) {
       newPath = S.pend.blob ? path : null;
-      return rpc('community_profile_save', { p_nick: p.nick, p_bio: p.bio, p_avatar_path: path || null, p_consent_ver: create ? DSCommunityConsent.VER : null });
+      return rpc('community_profile_save', { p_nick: p.nick, p_bio: p.bio, p_avatar_path: path || (create ? null : ''), p_consent_ver: create ? DSCommunityConsent.VER : null });
     }).then(function () { return loadMe(); }).then(function () {
       if (oldPath && S.me.avatar_path !== oldPath) { try { S.sb.storage.from(BUCKET).remove([oldPath]); } catch (e) {} }
       dropPend(); S.busy = false;

@@ -37,7 +37,7 @@ img.av{display:block}
 .cmt .cn{font-size:13px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 .cmt .cn span{font-size:11.5px;color:var(--mid)}
 .cmt .pbody{font-size:14px;margin-top:2px}
-.cmt .ca{display:flex;gap:4px;margin-top:2px}
+.cmt .ca{display:flex;gap:4px;margin-top:0}.cmt .lnk{min-height:30px}
 .cnt{font-size:11.5px;color:var(--mid);text-align:right;font-variant-numeric:tabular-nums}
 .cnt.hi{color:var(--err)}
 .err2{font-size:12.5px;color:var(--err);margin-top:8px;line-height:1.7}
