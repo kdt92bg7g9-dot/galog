@@ -9,7 +9,7 @@ from (values
   ('1036', 'Envelope 서비스',              exists (select 1 from pg_proc where proname like 'cnc_%')),
   ('1037', '서비스 평가',             to_regclass('public.ds_feedback') is not null),
   ('1040', '통합 백업(복구 포함)',    to_regprocedure('public.ds_export_complete()') is not null),
-  ('1047', '오류 기록',               to_regclass('public.livera_client_errors') is not null),
+  ('1047', '오류 기록',               (to_regclass('public.livera_client_errors') is not null or to_regclass('public.datasmith_client_errors') is not null)),
   ('1048', '내부 저장 이름 변경(datasmith_asset·pet·cv)', to_regnamespace('datasmith_asset') is not null and to_regnamespace('livfolio') is null),
   ('1049', '알림 제목 표기',          exists (select 1 from pg_proc where prosrc like '%DATASMITH %|| lbl || %이용 권한이 추가됐어요%')),
   ('1050', 'Envelope 알림',                to_regprocedure('public.cnc_due_notifications(timestamptz)') is not null),
@@ -24,14 +24,17 @@ from (values
   ('1060', '사용 목표·리마인드',      to_regprocedure('public.engage_due_notifications(timestamptz)') is not null),
   ('1061', '트래픽 분석',            to_regclass('public.ds_traffic_hourly') is not null),
   ('1062', '신규 가입 알림',          to_regprocedure('public.ds_signup_alert()') is not null),
-  ('1065', '가입 즉시 무료 7일 자동',  to_regprocedure('public.livera_grant_free_trial(uuid)') is not null),
+  ('1065', '가입 즉시 무료 7일 자동',  (to_regprocedure('public.livera_grant_free_trial(uuid)') is not null or to_regprocedure('public.datasmith_grant_free_trial(uuid)') is not null)),
   ('1066', '최고관리자 Pet 프로필 조회', to_regprocedure('public.admin_pet_list(text,integer,integer)') is not null),
   ('1067', '성장 분석', to_regprocedure('public.admin_growth_trend()') is not null),
   ('1068', '계정당 재방문·체류 시간', to_regprocedure('public.admin_usage_summary(integer)') is not null),
   ('1069', '이탈 구간 트래킹', to_regprocedure('public.admin_exit_summary(integer,text)') is not null),
   ('1070', '운영 인사이트(저장·오류 알림·알림 시간대)', to_regprocedure('public.admin_event_summary(integer)') is not null),
-  ('1071', 'Pet 첫 기록 안내·코스 이미지 계정 저장·공동 보호자 알림', to_regprocedure('public.livera_pet_nudge()') is not null),
+  ('1071', 'Pet 첫 기록 안내·코스 이미지 계정 저장·공동 보호자 알림', (to_regprocedure('public.livera_pet_nudge()') is not null or to_regprocedure('public.datasmith_pet_nudge()') is not null)),
   ('1072', '트래픽 기기 필터', to_regprocedure('public.admin_traffic_summary(integer,text,text)') is not null),
-  ('1073', 'Pet 가족 연결 점검', to_regprocedure('public.admin_pet_link_audit()') is not null)
+  ('1073', 'Pet 가족 연결 점검', to_regprocedure('public.admin_pet_link_audit()') is not null),
+  ('1074', '표·함수 이름 livera_→datasmith_ 변경', to_regclass('public._ds_rename_1074') is not null),
+  ('1075', '탈퇴 시 계정 연결 시도 기록 삭제', exists (select 1 from pg_trigger where tgname = 'ds_link_attempts_cleanup' and not tgisinternal)),
+  ('환경', case when to_regnamespace('datasmith_asset') is not null then '이 DB = 새 스키마 이름(스테이징형)' else '이 DB = 옛 스키마 이름(운영형)' end, true)
 ) t(sql_no, 내용, ok)
 order by sql_no;
