@@ -14,11 +14,30 @@
         + 'background:var(--u-surf,var(--surf,#fff));color:var(--u-acc,var(--gold,#8A5F10));border:1.5px solid var(--u-acc,var(--gold,#8A5F10));box-shadow:0 2px 10px rgba(0,0,0,.18);-webkit-tap-highlight-color:transparent;touch-action:manipulation}'
         + 'html[data-ds-theme=dark] #ds-back{background:#18181B}html[data-ds-theme=light] #ds-back{background:#fff}'
         + '#ds-back:active{transform:translateZ(0) scale(.94)}#ds-back:focus-visible{outline:2px solid var(--u-acc,var(--gold,#8A5F10));outline-offset:3px}'
-        + '@media print{#ds-back{display:none!important}}';
+        + '#ds-reload{position:fixed;left:66px;right:auto;top:auto;bottom:calc(14px + env(safe-area-inset-bottom));width:44px;height:44px;margin:0;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;z-index:2147482900;transform:translateZ(0);background:var(--u-surf,var(--surf,#fff));color:var(--u-acc,var(--gold,#8A5F10));border:1.5px solid var(--u-acc,var(--gold,#8A5F10));box-shadow:0 2px 10px rgba(0,0,0,.18);-webkit-tap-highlight-color:transparent;touch-action:manipulation}'
+        + 'html[data-ds-theme=dark] #ds-reload{background:#18181B}html[data-ds-theme=light] #ds-reload{background:#fff}#ds-reload:active{transform:translateZ(0) scale(.94)}#ds-reload:focus-visible{outline:2px solid var(--u-acc,var(--gold,#8A5F10));outline-offset:3px}'
+        + '@media print{#ds-back,#ds-reload{display:none!important}}';
       (document.head || document.documentElement).appendChild(st);
+    }
+    /* 새로고침 버튼: 뒤로가기(왼쪽 아래) 옆. 「?」(사용법) 버튼이 있으면 그 오른쪽에 놓습니다. */
+    function putReload() {
+      if (!document.body) return;
+      var r = document.getElementById('ds-reload');
+      if (!r) {
+        r = document.createElement('button'); r.type = 'button'; r.id = 'ds-reload'; r.setAttribute('aria-label', '새로고침'); r.title = '새로고침';
+        r.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg>';
+        r.addEventListener('click', function () {
+          try { var a = document.activeElement; if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value && !window.confirm('적어 둔 내용이 사라질 수 있어요. 새로고침할까요?')) return; } catch (x) {}
+          location.reload();
+        });
+        document.body.appendChild(r);
+      }
+      if (r.parentNode !== document.body) document.body.appendChild(r);
+      var h = document.getElementById('ds-help'); r.style.left = (h ? 118 : 66) + 'px';
     }
     function put() {
       if (!document.body) return;
+      putReload();
       var b = document.getElementById('ds-back');
       if (b) { if (b.parentNode !== document.body) document.body.appendChild(b); return; }
       b = document.createElement('button'); b.type = 'button'; b.id = 'ds-back'; b.setAttribute('aria-label', '뒤로가기');
@@ -107,6 +126,6 @@
     })();
     if (document.body) put(); else document.addEventListener('DOMContentLoaded', put);
     /* 화면이 다시 그려져 사라져도 복구(Asset 같은 앱이 body 를 바꾸는 경우) */
-    setInterval(function () { if (!document.getElementById('ds-back')) put(); }, 2000);
+    setInterval(function () { if (!document.getElementById('ds-back') || !document.getElementById('ds-reload')) put(); else putReload(); }, 2000);
   } catch (e) {}
 })();
