@@ -26,6 +26,7 @@ table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}th,td{
 .tw{overflow-x:auto}.msg{font-size:12px;margin-top:10px;min-height:1em}.msg.bad{color:var(--bad)}.msg.ok{color:var(--ok)}
 #blocked{display:none;text-align:center;padding:60px 20px}
 @media(max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}}
+label.tiny{font-size:11px;color:var(--mid)}input[type=number]{font:inherit;font-size:13px;padding:9px 10px;margin-top:4px;border:1px solid var(--hair);background:transparent;color:var(--white);border-radius:0;box-sizing:border-box}
 </style>
 <script src="/ds-mfa.js?v=de9f50a44e"></script>
 <script>if(location.hash==="#embed"&&window.top!==window.self){document.documentElement.classList.add("embed");document.write("<style>.embed .tag{display:none}.embed .wrap{padding-top:6px}</style>")}</script>
@@ -39,7 +40,17 @@ table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}th,td{
   <p class="msg" id="msg" role="status"></p>
   <div id="box">불러오는 중이에요</div>
   <div class="card"><h2>설문 노출 설정</h2><p class="sub" id="cfg"></p>
-    <div class="row"><button id="ph-early">초창기(여러 번 표시)</button><button id="ph-paid">유료화 이후(서비스당 1번)</button></div></div>
+    <div class="row"><button id="ph-early">초창기(여러 번 표시)</button><button id="ph-paid">유료화 이후(서비스당 1번)</button></div>
+    <h3 style="font-size:13px;margin:18px 0 4px">언제 띄울지 정하기</h3>
+    <p class="sub" style="margin:0 0 8px">아래 조건을 모두 채운 이용자에게만 평가 창이 떠요. 저장하면 바로 적용돼요(이용자 화면은 다음 접속부터).</p>
+    <div class="row" style="align-items:end">
+      <label class="tiny">서비스에 머문 시간(분)<br><input id="c-min" type="number" min="0.5" max="60" step="0.5" style="width:96px"></label>
+      <label class="tiny">방문 횟수(번 이상)<br><input id="c-vis" type="number" min="1" max="50" step="1" style="width:96px"></label>
+      <label class="tiny">다시 띄우기까지 간격(일)<br><input id="c-cool" type="number" min="1" max="365" step="1" style="width:96px"></label>
+      <label class="tiny">최대 표시 횟수(서비스당, 초창기)<br><input id="c-max" type="number" min="1" max="50" step="1" style="width:96px"></label>
+      <button id="c-save" class="primary">기준 저장</button>
+    </div>
+    <p class="sub" style="margin:8px 0 0">※ 평가를 제출한 이용자는 30일, 「다시 보지 않기」를 고른 이용자는 계속 표시하지 않아요. 유료화 이후 단계에서는 최대 표시 횟수와 상관없이 서비스당 1번만 떠요.</p></div>
 </div>
 <div id="blocked"><h1>접근 권한이 없어요</h1><p class="sub">최고관리자만 볼 수 있는 화면이에요.</p></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -64,7 +75,7 @@ async function boot(){
   if(!(ia&&ia.data===true)){$('blocked').style.display='block';return}
   $('app').style.display='block';
   $('dl').onclick=dlSummary;$('dl2').onclick=dlAll;
-  $('ph-early').onclick=function(){setPhase('early')};$('ph-paid').onclick=function(){setPhase('paid')};
+  $('c-save').onclick=saveCfg;$('ph-early').onclick=function(){setPhase('early')};$('ph-paid').onclick=function(){setPhase('paid')};
   load();
 }
 async function load(){
@@ -83,7 +94,8 @@ function draw(){
   h+='<div class="card"><h2>서비스별</h2><div class="tw"><table><tr><th>서비스</th><th>평가 수</th><th>평균 별점</th><th>희망 금액 중앙값</th><th>나중에</th><th>다시 안 봄</th></tr>'+((d.by_service||[]).map(function(x){return '<tr><td>'+esc(SVC[x.service]||x.service)+'</td><td>'+x.n+'</td><td>'+(x.avg_stars==null?'—':x.avg_stars)+'</td><td>'+won(x.price_median)+'</td><td>'+x.later+'</td><td>'+x.never+'</td></tr>'}).join('')||'<tr><td colspan="6">아직 응답이 없어요.</td></tr>')+'</table></div></div>';
   $('box').innerHTML=h;
   var sel=$('svc');if(sel.options.length<2)(d.by_service||[]).forEach(function(x){var o=document.createElement('option');o.value=x.service;o.textContent=SVC[x.service]||x.service;sel.appendChild(o)});
-  var c=d.config||{};$('cfg').textContent='현재 단계: '+(d.phase==='paid'?'유료화 이후 (서비스당 1번만 표시)':'초창기 (최대 '+c.max_prompts+'번, '+c.cooldown_days+'일 간격)')+' · 서비스에 '+Math.round(c.min_seconds/60*10)/10+'분 이상 머물고 '+c.min_visits+'번 이상 방문한 이용자에게 표시';
+  var c=d.config||{};CUR=d.phase||'early';$('c-min').value=Math.round(c.min_seconds/60*10)/10;$('c-vis').value=c.min_visits;$('c-cool').value=c.cooldown_days;$('c-max').value=c.max_prompts;
+  $('cfg').textContent='현재 단계: '+(d.phase==='paid'?'유료화 이후 (서비스당 1번만 표시)':'초창기 (최대 '+c.max_prompts+'번, '+c.cooldown_days+'일 간격)')+' · 서비스에 '+Math.round(c.min_seconds/60*10)/10+'분 이상 머물고 '+c.min_visits+'번 이상 방문한 이용자에게 표시';
 }
 function dlSummary(){
   if(!SUM)return;var d=SUM,rows=[['항목','값']];
@@ -101,6 +113,17 @@ async function dlAll(){
   var rows=[['시각(UTC)','서비스','구분','별점','계속 쓸 의향','희망 구간','희망 금액(원)','의견','단계','버전','익명 코드']];
   (r.data||[]).forEach(function(x){rows.push([x.created_at,SVC[x.service]||x.service,x.action==='submit'?'제출':x.action==='later'?'나중에':'다시 안 봄',x.stars,INT[x.intent]||'',BAND[x.price_band]||'',x.price_krw,x.comment,x.phase,x.app_version,x.anon])});
   download('datasmith-서비스평가-응답-'+stamp()+'.csv',rows);msg((r.data||[]).length+'건을 내려받았어요. 이메일은 포함되지 않아요.');
+}
+var CUR='early';
+async function saveCfg(){
+  var min=Math.round(parseFloat($('c-min').value)*60),vis=parseInt($('c-vis').value,10),cool=parseInt($('c-cool').value,10),mx=parseInt($('c-max').value,10);
+  if(!(min>=30&&min<=3600))return msg('머문 시간은 0.5분~60분 사이로 넣어 주세요.',true);
+  if(!(vis>=1&&vis<=50))return msg('방문 횟수는 1~50 사이로 넣어 주세요.',true);
+  if(!(cool>=1&&cool<=365))return msg('간격은 1~365일 사이로 넣어 주세요.',true);
+  if(!(mx>=1&&mx<=50))return msg('최대 표시 횟수는 1~50 사이로 넣어 주세요.',true);
+  if(!confirm('평가 창 기준을 바꿀까요?\n· 머문 시간 '+Math.round(min/6)/10+'분 이상\n· 방문 '+vis+'번 이상\n· 간격 '+cool+'일\n· 최대 '+mx+'번'))return;
+  var r=await sb.rpc('ds_feedback_set_phase',{p_phase:CUR,p_min_seconds:min,p_min_visits:vis,p_cooldown_days:cool,p_max_prompts:mx});
+  if(r.error)return msg('저장하지 못했어요 — '+r.error.message,true);msg('기준을 저장했어요.');load();
 }
 async function setPhase(ph){
   if(!confirm((ph==='paid'?'유료화 이후 단계(서비스당 1번만 표시)':'초창기 단계(여러 번 표시)')+'로 바꿀까요?'))return;
