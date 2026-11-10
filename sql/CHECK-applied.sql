@@ -1,0 +1,22 @@
+-- SQL 적용 점검 (읽기만 해요 · 아무것도 바꾸지 않아요)
+-- 운영·스테이징 Supabase의 SQL Editor에서 각각 실행해, 두 결과를 비교하세요. 「적용됨」이 아닌 줄이 빠진 SQL이에요.
+select sql_no, 내용, case when ok then '적용됨' else '빠짐' end as 상태
+from (values
+  ('1017', 'Workout 기본',            to_regclass('public.wk_sessions') is not null),
+  ('1018', 'Workout 커뮤니티',        to_regprocedure('public.wk_feed(integer)') is not null),
+  ('1030', 'Workout 함께 운동',       exists (select 1 from pg_proc where proname like 'wk_party%')),
+  ('1034', '커뮤니티 신고·제재',      to_regprocedure('public.cm_restricted(uuid)') is not null),
+  ('1036', 'C/C 서비스',              exists (select 1 from pg_proc where proname like 'cnc_%')),
+  ('1037', '서비스 평가',             to_regclass('public.ds_feedback') is not null),
+  ('1040', '통합 백업(복구 포함)',    to_regprocedure('public.ds_export_complete()') is not null),
+  ('1047', '오류 기록',               to_regclass('public.livera_client_errors') is not null),
+  ('1050', 'C/C 알림',                to_regprocedure('public.cnc_due_notifications(timestamptz)') is not null),
+  ('1052', '샘플 데이터',             to_regprocedure('public._ds_sample_src(text)') is not null),
+  ('1053', '실시간 문의',             to_regclass('public.ds_chat_conversations') is not null),
+  ('1054', '공용 커뮤니티',           to_regclass('public.community_threads') is not null),
+  ('1055', '오류 보고',               to_regclass('public.ds_error_reports') is not null),
+  ('1056', '닉네임 정책',             to_regprocedure('public.community_nick_violation(text,uuid)') is not null),
+  ('1057', '커뮤니티 글 수정',        to_regprocedure('public.community_thread_edit(uuid,text)') is not null),
+  ('1058', '자주 고른 종목 추천',     to_regprocedure('public.wk_popular_exercises()') is not null)
+) t(sql_no, 내용, ok)
+order by sql_no;

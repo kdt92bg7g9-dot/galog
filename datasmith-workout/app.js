@@ -100,7 +100,7 @@
       if (r[4].error && !isMissing(r[4].error)) throw r[4].error;
       S.com.miss = !!(r[4].error); S.com.cm = (r[4].data) || null;
       S.sessions = r[0].data || []; S.sets = r[1].data || []; S.custom = r[2].data || []; S.plan = r[3].data || null; S.missing = false;
-    }).then(function () { return Promise.all([X('WK_FLOW') && WK_FLOW.load(), X('WK_BODY') && WK_BODY.load()]).then(function () { return Promise.all([X('WK_MEAL') && WK_MEAL.load(), X('WK_PARTY') && WK_PARTY.load()]); }).catch(function () {}); });
+    }).then(function () { return Promise.resolve(sb.rpc('wk_popular_exercises')).then(function (r) { S.pop = (r && !r.error && r.data) || []; }).catch(function () { S.pop = []; }); }).then(function () { return Promise.all([X('WK_FLOW') && WK_FLOW.load(), X('WK_BODY') && WK_BODY.load()]).then(function () { return Promise.all([X('WK_MEAL') && WK_MEAL.load(), X('WK_PARTY') && WK_PARTY.load()]); }).catch(function () {}); });
   }
   function setsOf(sid) { return S.sets.filter(function (x) { return x.session_id === sid; }); }
   function sessVol(sid) { return setsOf(sid).reduce(function (a, x) { return a + volOf(x); }, 0); }
@@ -211,19 +211,53 @@
     var goal = onDays().length, wkN = Object.keys(wk).length;
     var mo = d.filter(function (s) { return ym(new Date(s.started_at)) === ym(now); });
     var moSec = mo.reduce(function (a, s) { return a + (s.duration_sec || 0); }, 0), moVol = mo.reduce(function (a, s) { return a + sessVol(s.id); }, 0);
-    var h = '<div class="kpis"><div class="kpi hi"><div class="l">이번 주 운동한 날</div><div class="v num">' + wkN + '일' + (goal ? ' <span class="muted" style="font-size:13px">/ 목표 ' + goal + '일</span>' : '') + '</div><div class="s">' + (goal ? (wkN >= goal ? '목표 달성' : (goal - wkN) + '일 남았어요') : '「관리」에서 주간 목표를 정해 보세요') + '</div></div>'
-      + '<div class="kpi"><div class="l">이번 달 운동 시간</div><div class="v num">' + mins(moSec) + '</div><div class="s">' + mo.length + '회</div></div>'
-      + '<div class="kpi"><div class="l">이번 달 총 볼륨</div><div class="v num">' + vol(moVol) + '</div><div class="s">횟수 × 무게 합계</div></div>'
-      + '<div class="kpi"><div class="l">마지막 운동</div><div class="v num">' + (d[0] ? dayDiff(d[0].started_at, now) === 0 ? '오늘' : dayDiff(d[0].started_at, now) + '일 전' : '-') + '</div><div class="s">' + (d[0] ? esc((d[0].parts || []).join('·') || SPORT_KO[d[0].sport]) : '아직 기록이 없어요') + '</div></div></div>';
+    var h = dashHero(d, wk, wkN, goal, wkStart, now) + '<div class="kpis k3"><div class="kpi"><div class="l">이번 달 운동 시간</div><div class="v num">' + mins(moSec) + '</div><div class="s">' + mo.length + '회</div></div>'
+      + '<div class="kpi"><div class="l">이번 달 총 볼륨</div><div class="v num">' + vol(moVol) + '</div><div class="s">횟수 × 무게</div></div>'
+      + '<div class="kpi"><div class="l">마지막 운동</div><div class="v num">' + (d[0] ? dayDiff(d[0].started_at, now) === 0 ? '오늘' : dayDiff(d[0].started_at, now) + '일 전' : '-') + '</div><div class="s">' + (d[0] ? esc((d[0].parts || []).join('·') || SPORT_KO[d[0].sport]) : '기록 없음') + '</div></div></div>';
+    h += weeksChart(d, wkStart) + partMix(now);
     h += routineHtml(false);
     h += '<div class="card"><h2>오늘 운동하러 갈까요?</h2><p class="sub">세트를 마칠 때마다 큰 완료 버튼만 누르면 돼요.</p><button class="btn pri" data-act="tab" data-v="input" style="width:100%">운동 기록하기</button></div>';
     var lb = lastByPart(), ks = Object.keys(lb).sort(function (a, b) { return new Date(lb[a]) - new Date(lb[b]); });
-    if (ks.length) h += '<div class="card"><h2>부위별 마지막 운동</h2><p class="sub">쉰 지 오래된 부위부터 보여 드려요.</p><div class="list">' + ks.map(function (p) { var n = dayDiff(lb[p], now); return '<div class="li"><b>' + esc(p) + '</b><span class="num ' + (n >= 7 ? 'neg' : '') + '">' + (n === 0 ? '오늘' : n + '일 전') + '</span></div>'; }).join('') + '</div></div>';
+    if (ks.length) h += '<div class="card"><h2>부위별 마지막 운동</h2><p class="sub">쉰 지 오래된 부위부터 보여 드려요.</p><div class="rcv">' + ks.map(function (p) { var n = dayDiff(lb[p], now), w = Math.max(6, 100 - Math.min(n, 14) / 14 * 94); return '<div class="rc"><b>' + esc(p) + '</b><div class="bar"><i class="' + (n >= 7 ? 'old' : n >= 4 ? 'mid' : '') + '" style="width:' + w + '%"></i></div><span class="num ' + (n >= 7 ? 'neg' : '') + '">' + (n === 0 ? '오늘' : n + '일 전') + '</span></div>'; }).join('') + '</div></div>';
     if (X('WK_BODY')) h += WK_BODY.dash();
     if (X('WK_PARTY')) h += WK_PARTY.dashCard();
     if (X('WK_MEAL')) h += WK_MEAL.dashCard();
     if (d.length) h += '<div class="card"><h2>최근 기록</h2><div class="list">' + d.slice(0, 5).map(sessRow).join('') + '</div></div>';
     return h + foot();
+  }
+  /* 대시보드 시각화: 이번 주 링 · 요일 점 · 최근 8주 막대 · 부위 비중 */
+  function dashHero(d, wk, wkN, goal, wkStart, now) {
+    var tg = goal || 7, pct = Math.min(1, wkN / tg), C = 276.46, off = (C * (1 - pct)).toFixed(1);
+    var ring = '<svg viewBox="0 0 100 100" class="ring" aria-hidden="true"><circle cx="50" cy="50" r="44" class="rt"/><circle cx="50" cy="50" r="44" class="rp' + (goal && wkN >= goal ? ' ok' : '') + '" style="stroke-dashoffset:' + off + '" transform="rotate(-90 50 50)"/></svg>';
+    var dots = '', nm = ['월', '화', '수', '목', '금', '토', '일'], plan = {};
+    onDays().forEach(function (x) { plan[x.day] = 1; });
+    for (var i = 0; i < 7; i++) {
+      var dt = new Date(wkStart); dt.setDate(dt.getDate() + i);
+      var on = !!wk[dstr(dt)], today = dstr(dt) === dstr(now), pl = !!plan[KEYS[i][0]];
+      dots += '<div class="dd' + (on ? ' on' : '') + (today ? ' td' : '') + (pl && !on ? ' pl' : '') + '"><i></i><span>' + nm[i] + '</span></div>';
+    }
+    var msg = goal ? (wkN >= goal ? '이번 주 목표를 달성했어요' : (goal - wkN) + '일 더 하면 목표예요') : '「관리」에서 주간 목표를 정해 보세요';
+    return '<div class="card hero"><div class="hr1"><div class="rw">' + ring + '<div class="rn"><b class="num">' + wkN + '</b><span>' + (goal ? '/ ' + goal + '일' : '일') + '</span></div></div>'
+      + '<div class="ht"><div class="l">이번 주 운동한 날</div><div class="hm">' + msg + '</div></div></div><div class="dds" role="img" aria-label="이번 주 요일별 운동 여부">' + dots + '</div></div>';
+  }
+  function weeksChart(d, wkStart) {
+    var n = 8, cnt = [], i;
+    for (i = 0; i < n; i++) cnt.push({}); 
+    d.forEach(function (x) { var t = new Date(x.started_at), idx = t >= wkStart ? 0 : Math.ceil((wkStart - t) / 6048e5); if (idx < n) cnt[idx][dstr(x.started_at)] = 1; });
+    var vals = cnt.map(function (o) { return Object.keys(o).length; }).reverse(), mx = Math.max(4, Math.max.apply(null, vals)), tot = vals.reduce(function (a, b) { return a + b; }, 0);
+    if (!tot) return '';
+    var W = 300, H = 110, bw = 22, gap = (W - n * bw) / (n + 1), g = '';
+    vals.forEach(function (v, k) {
+      var hh = Math.round(v / mx * 80), x = Math.round(gap + k * (bw + gap)), cur = k === n - 1, ws = new Date(wkStart); ws.setDate(ws.getDate() - 7 * (n - 1 - k));
+      g += '<rect x="' + x + '" y="' + (90 - hh) + '" width="' + bw + '" height="' + Math.max(hh, 2) + '" rx="5" class="' + (cur ? 'cur' : '') + '"/>' + (v ? '<text x="' + (x + bw / 2) + '" y="' + (86 - hh) + '" class="vt">' + v + '</text>' : '') + '<text x="' + (x + bw / 2) + '" y="106" class="xt">' + (ws.getMonth() + 1) + '/' + ws.getDate() + '</text>';
+    });
+    return '<div class="card"><h2>최근 8주 운동한 날</h2><p class="sub">주마다 며칠 운동했는지 보여 드려요. 날짜는 그 주 월요일이에요.</p><svg viewBox="0 0 ' + W + ' ' + H + '" class="wbar" role="img" aria-label="최근 8주 주별 운동한 날 수">' + g + '</svg></div>';
+  }
+  function partMix(now) {
+    var from = new Date(now), m = {}, tot = 0; from.setDate(from.getDate() - 30);
+    S.sets.forEach(function (x) { if (new Date(x.done_at) >= from && x.part) { m[x.part] = (m[x.part] || 0) + 1; tot++; } });
+    var ks = Object.keys(m).sort(function (a, b) { return m[b] - m[a]; }); if (!tot) return '';
+    return '<div class="card"><h2>최근 30일 부위 비중</h2><p class="sub">세트 수 기준이에요. 적은 부위는 다음 운동에 넣어 보세요.</p><div class="rcv">' + ks.map(function (p) { var pc = Math.round(m[p] / tot * 100); return '<div class="rc"><b>' + esc(p) + '</b><div class="bar"><i style="width:' + Math.max(pc, 4) + '%"></i></div><span class="num">' + pc + '%</span></div>'; }).join('') + '</div></div>';
   }
   function sessRow(s) {
     return '<div class="li tap" tabindex="0" data-act="sess" data-v="' + s.id + '"><div><b>' + dlabel(s.started_at) + '</b><div class="sub">' + esc((s.parts && s.parts.length ? s.parts.join('·') : SPORT_KO[s.sport]) + (s.title ? ' · ' + s.title : '')) + '</div></div><div class="num" style="text-align:right">' + (s.duration_sec ? mins(s.duration_sec) : '-') + '<div class="sub">' + (s.sport === 'gym' ? setsOf(s.id).length + '세트' : '') + '</div></div></div>';
@@ -255,7 +289,7 @@
     h += '<div class="card"><h2>운동 종목</h2><div class="fld" style="margin-top:8px"><input class="in" id="exq" placeholder="종목 검색 (예: 벤치, 스쿼트)" value="' + esc(S.q) + '" aria-label="종목 검색" autocomplete="off"></div><div id="exres">';
     S.sel.forEach(function (p) {
       var g = list.filter(function (e) { return e.part === p; }); if (!g.length) return;
-      h += '<h3 class="gh">' + esc(p) + '</h3><div class="chips">' + g.map(function (e) { var on = S.queue.some(function (x) { return x.key === e.key; }); return '<span class="exw"><button type="button" data-act="exadd" data-v="' + esc(e.key) + '" aria-pressed="' + on + '" title="' + esc(e.sub + (e.gear ? ' · ' + e.gear : '')) + '">' + (on ? '<em class="ord">' + (S.queue.findIndex(function (x) { return x.key === e.key; }) + 1) + '</em>' : '') + esc(e.name) + '</button><button type="button" class="exi" data-act="exdemo" data-v="' + esc(e.key) + '" aria-label="' + esc(e.name) + ' 동작 영상 검색(YouTube, 새 탭)">▶</button>' + (e.custom ? '<button type="button" class="exx" data-act="customDel" data-v="' + esc(e.id) + '" aria-label="' + esc(e.name) + ' 삭제(내가 추가한 운동)">' + '<svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' : '') + '</span>'; }).join('') + '</div>';
+      h += '<h3 class="gh">' + esc(p) + '</h3><div class="chips">' + g.map(function (e) { var on = S.queue.some(function (x) { return x.key === e.key; }); return '<span class="exw"><button type="button" data-act="exadd" data-v="' + esc(e.key) + '" aria-pressed="' + on + '" title="' + esc(e.sub + (e.gear ? ' · ' + e.gear : '')) + '">' + (on ? '<em class="ord">' + (S.queue.findIndex(function (x) { return x.key === e.key; }) + 1) + '</em>' : '') + esc(e.name) + '</button><button type="button" class="exi" data-act="exdemo" data-v="' + esc(e.key) + '" aria-label="' + esc(e.name) + ' 동작 영상 검색(YouTube, 새 탭)">▶</button>' + (e.custom ? '<button type="button" class="exx" data-act="customDel" data-v="' + esc(e.id) + '" aria-label="' + esc(e.name) + ' 삭제(내가 추가한 운동)">' + '<svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' : '') + '</span>'; }).join('') + '</div>' + popHtml(p, S.queue.map(function (x) { return x.key; }), 'exadd');
     });
     if (!list.length) h += '<p class="sub" style="margin-top:10px">검색 결과가 없어요. 아래에서 직접 추가해 보세요.</p>';
     h += '</div><button class="btn" data-act="customAdd" style="margin-top:14px;width:100%">+ 목록에 없는 운동 직접 추가</button></div>';
@@ -418,6 +452,15 @@
   var DKEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
   function dayEntry(key) { return planSplit().filter(function (x) { return x.day === key; })[0] || null; }
   function planFor(key) { var x = dayEntry(key); return x && ((x.parts && x.parts.length) || (x.ex && x.ex.length)) ? x : null; }
+  /* 다른 이용자들이 자주 하는 종목(기본 목록에 있는 것만, 이미 고른 것 제외) */
+  function popFor(part, chosen, n) {
+    var cat = {}; CATALOG.forEach(function (e) { cat[e.key] = e; });
+    return (S.pop || []).filter(function (x) { return x.part === part && cat[x.key] && chosen.indexOf(x.key) < 0; }).slice(0, n || 5).map(function (x) { return cat[x.key]; });
+  }
+  function popHtml(part, chosen, act, d) {
+    var l = popFor(part, chosen, 5); if (!l.length) return '';
+    return '<div class="pop"><span class="sub">다른 이용자들이 자주 고른 ' + esc(part) + ' 종목</span><div class="chips q">' + l.map(function (e) { return '<button type="button" class="pp" data-act="' + act + '"' + (d ? ' data-d="' + d + '"' : '') + ' data-v="' + esc(e.key) + '">+ ' + esc(e.name) + '</button>'; }).join('') + '</div></div>';
+  }
   function exByKey(key) { return allEx().filter(function (e) { return e.key === key; })[0] || null; }
   function lastPerf(key) {   /* 이 종목을 마지막으로 했던 기록(세트 수·횟수·무게·쉬는 시간) */
     var ds = done();
@@ -493,7 +536,7 @@
           h += '<details class="dt"' + (S.plOpen && S.plOpen[x.day] ? ' open' : '') + '><summary>종목 정하기 <span class="muted">' + (ex.length ? ex.length + '개 선택' : '선택 안 함') + '</span></summary>'
             + cur.map(function (p) {
               var g = allEx().filter(function (e) { return e.part === p; });
-              return '<h3 class="gh">' + esc(p) + '</h3><div class="chips q">' + g.map(function (e) { return '<span class="exw"><button type="button" data-act="plex" data-d="' + x.day + '" data-v="' + esc(e.key) + '" aria-pressed="' + ex.some(function (o) { return o.key === e.key; }) + '">' + esc(e.name) + '</button><button type="button" class="exi" data-act="exdemo" data-v="' + esc(e.key) + '" aria-label="' + esc(e.name) + ' 동작 영상 검색(YouTube, 새 탭)">▶</button></span>'; }).join('') + '</div>';
+              return '<h3 class="gh">' + esc(p) + '</h3><div class="chips q">' + g.map(function (e) { return '<span class="exw"><button type="button" data-act="plex" data-d="' + x.day + '" data-v="' + esc(e.key) + '" aria-pressed="' + ex.some(function (o) { return o.key === e.key; }) + '">' + esc(e.name) + '</button><button type="button" class="exi" data-act="exdemo" data-v="' + esc(e.key) + '" aria-label="' + esc(e.name) + ' 동작 영상 검색(YouTube, 새 탭)">▶</button></span>'; }).join('') + '</div>' + popHtml(p, ex.map(function (o) { return o.key; }), 'plex', x.day);
             }).join('') + '<p class="sub" style="margin-top:8px">고르면 바로 저장돼요. 그 요일에 「이 루틴으로 바로 시작」을 누르면 이 종목들로 시작해요. 세트·횟수·무게는 마지막 기록을 따라가요.</p></details>';
         }
         h += '</div>';
