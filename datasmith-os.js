@@ -13,7 +13,7 @@
     { key: 'resume', name: 'CV', ko: '이력서·포트폴리오', lbl: '이력서 · 포트폴리오', cd: '#C0CE7A', cl: '#5F6E1E', desc: '이력서 · 포트폴리오', url: '/datasmith-cv/#/admin' },
     { key: 'business', name: 'Business', ko: 'Business', lbl: '매출 · 손익 관리', cd: '#E8B04B', cl: '#8A5F10', desc: '매출 · 손익 · 업종별 관리', url: '/datasmith-business/' },
     { key: 'workout', name: 'Workout', ko: 'Workout', lbl: '운동기록 · 분석', cd: '#F0A58F', cl: '#9A3D2B', desc: '종합 운동 기록 · 분석 · 커뮤니티', url: '/datasmith-workout/' },
-    { key: 'cnc', name: 'Envelope', ko: 'Envelope', lbl: '경조사 · 결혼식 · 장례식', cd: '#D79AAE', cl: '#94506A', desc: '경조사 장부 · 주고받은 경조사비', url: '/datasmith-cnc/' }
+    { key: 'cnc', name: 'Envelope', ko: 'Envelope', lbl: '경조사 · 축의·부의', cd: '#D79AAE', cl: '#94506A', desc: '경조사 장부 · 주고받은 경조사비', url: '/datasmith-cnc/' }
   ];
   var OPEN_APPS = {};
   var TIER_KO = { free: 'Free', plus: 'Plus', premium: 'Premium', elite: 'Elite', master: 'Master', business: 'Business', super: 'Super' };
@@ -324,8 +324,8 @@
         + (pinned ? '<span class="pin">◆</span>' : '')
         + '<span class="ic">' + (APPICO[a.key] || esc(a.ko.charAt(0))) + '</span><span class="lbl">' + esc(a.name) + '</span><span class="kl">' + esc(a.lbl || '') + '</span><span class="run"></span></button>';
     }).join('')
-      + '<button type="button" class="dk" data-open="os-launcher"><span class="ic">' + ICO.grid + '</span><span class="lbl">전체 앱</span><span class="kl">모든 서비스 보기</span><span class="run"></span></button>'
-      + '<button type="button" class="dk" data-open="os-settings"><span class="ic">' + ICO.gear + '</span><span class="lbl">설정</span><span class="kl">화면 · 알림</span><span class="run"></span></button>';
+      + '<button type="button" class="dk" data-open="os-launcher"><span class="ic">' + ICO.grid + '</span><span class="lbl">전체 앱</span><span class="run"></span></button>'
+      + '<button type="button" class="dk" data-open="os-settings"><span class="ic">' + ICO.gear + '</span><span class="lbl">설정</span><span class="run"></span></button>';
   }
   function renderLauncher(q) {
     q = (q || '').toLowerCase();

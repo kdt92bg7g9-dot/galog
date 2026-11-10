@@ -207,3 +207,5 @@ html[data-theme="light"] #os-dock .dk{border-top-color:var(--scl,var(--os-accent
 @media (max-width:719px){#os-dock .dk{min-height:112px}}
 #os-dock{align-items:stretch}
 #os-dock .dk{height:100%}
+#os-dock .dk .kl:empty{display:none}
+#os-dock .dk:not(:has(.kl)){justify-content:center}
