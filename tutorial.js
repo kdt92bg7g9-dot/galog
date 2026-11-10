@@ -154,11 +154,13 @@
     var ov = document.getElementById('ov');
     if (ov && !ov.classList.contains('hide')) return false;
     if (!document.querySelector('#os-widgets .os-w')) return false;
+    if (window.__dsNotice === 'pending' || window.__dsNotice === 'shown') return false;   // 공지 팝업을 먼저 보고(닫고) 나서 안내 시작
     if (document.getElementById('ds-intro') || document.querySelector('.os-panel.show')) return false;
     return true;
   }
   function when(fn) {
     var tries = 0, iv = setInterval(function () {
+      if (window.__dsNotice === 'shown') tries = Math.min(tries, 30);   // 공지를 읽는 동안은 기다림
       if (++tries > 60) return clearInterval(iv);
       if (!ready()) return;
       clearInterval(iv); setTimeout(fn, 600);

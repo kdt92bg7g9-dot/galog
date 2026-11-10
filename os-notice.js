@@ -11,6 +11,8 @@
   var SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
   var HKEY = 'datasmith.notice.hidden';
   var box = null, sessionClosed = false;
+  window.__dsNotice = 'pending';   // 튜토리얼이 공지 정리를 기다리도록 상태 공유(pending → shown → done)
+  setTimeout(function () { if (window.__dsNotice === 'pending') window.__dsNotice = 'done'; }, 12000);
 
   function client() { try { return window.supabase && window.supabase.createClient(SB_URL, SB_KEY); } catch (e) { return null; } }
   function uidKey(uid) { return HKEY + '.' + (uid || 'anon'); }
@@ -95,7 +97,7 @@
     + '@media (max-width:420px){.livera-notice{width:calc(100vw - 24px);padding:16px 14px 12px}.livera-notice button{flex:1 1 100%}}';
 
   function dismiss() {
-    sessionClosed = true;
+    sessionClosed = true; window.__dsNotice = 'done';
     if (box) { var b = box; b.classList.add('out'); setTimeout(function () { b.remove(); }, 300); box = null; }
   }
 
@@ -124,7 +126,7 @@
       dismiss();
     };
     box.querySelector('.b1').onclick = dismiss;
-    document.body.appendChild(box);
+    document.body.appendChild(box); window.__dsNotice = 'shown';
     requestAnimationFrame(function () { requestAnimationFrame(function () { if (box) box.classList.add('in'); }); });
   }
 
@@ -136,7 +138,7 @@
   function withTimeout(p, ms) { return Promise.race([p, new Promise(function (res) { setTimeout(function () { res(null); }, ms); })]); }
 
   async function boot() {
-    var sb = client(); if (!sb) return;
+    var sb = client(); if (!sb) { window.__dsNotice = 'done'; return; }
     var uid = await currentUser();
     localDropLegacy();
     var merged = localGet(uid);
@@ -147,11 +149,11 @@
     var r = await sb.from('announcements').select('id,title,message,published_at')
       .eq('is_active', true).order('published_at', { ascending: false }).limit(1);
     var n = r && r.data && r.data[0];
-    if (!n || sessionClosed) return;
+    if (!n || sessionClosed) { window.__dsNotice = 'done'; return; }
     if (stillHidden(merged[String(n.id)])) {
       /* 이 기기에만 있던 기록은 계정에도 동기화 (기기 간 유지) */
       if (uid) cloudSave(uid, String(n.id), merged[String(n.id)]);
-      return;   // 7일 미경과 — 새로고침·재로그인·다른 기기 모두 유지
+      window.__dsNotice = 'done'; return;   // 7일 미경과 — 새로고침·재로그인·다른 기기 모두 유지
     }
     show(n, uid);
   }

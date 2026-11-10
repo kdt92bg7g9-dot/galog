@@ -24,7 +24,6 @@ html[data-theme="light"]{--os-accent:#6E58B8}
 .os-w .wctl button:active{background:rgba(244,243,239,.08)}
 
 /* ---------- Dock ---------- */
-#os-dock{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 #os-dock .dk{border-radius:var(--ds-r-md);transition:opacity var(--ds-dur) var(--ds-ease),border-color var(--ds-dur) var(--ds-ease)}
 #os-dock .dk:active{opacity:.7}
 

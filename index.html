@@ -69,6 +69,7 @@ body{min-height:100vh;background:var(--bg);color:var(--white);font-family:'Prete
   <h1 id="os-greet" class="rise d1"></h1>
   <p id="os-mail" class="rise d1"></p>
   <p id="os-lede" class="rise d2">DATASMITH는 흩어진 기록을 한곳에 모아 정리하고,<br>더 나은 하루의 판단으로 이어 주는 <span style="white-space:nowrap">올인원 기록 관리 서비스예요</span>.<br>멤버십과 알림, 모든 앱을 아래 위젯에서 한 번에 확인해요.</p>
+  <nav id="os-dock" aria-label="앱 바로가기"></nav>
   <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
     <button type="button" id="os-wadd" style="font-size:11px;min-height:34px;padding:0 14px;border:1px solid var(--hair2);background:none;color:var(--white);cursor:pointer">+ 위젯 추가</button>
     <button type="button" id="os-wedit" aria-pressed="false" style="font-size:11px;min-height:34px;padding:0 14px;border:1px solid var(--hair);background:none;color:var(--white);cursor:pointer">위젯 편집</button>
@@ -82,7 +83,6 @@ body{min-height:100vh;background:var(--bg);color:var(--white);font-family:'Prete
   <div class="ds-biz" style="margin-top:10px;font-size:11px;line-height:1.8;color:var(--mid,#8E8D8A);word-break:keep-all">이메일 : <a href="mailto:admin@datasmith.co.kr?subject=%5BDATASMITH%20%EB%AC%B8%EC%9D%98%5D&amp;body=%EB%AC%B8%EC%9D%98%20%EB%82%B4%EC%9A%A9%EC%9D%84%20%EC%A0%81%EC%96%B4%20%EC%A3%BC%EC%84%B8%EC%9A%94.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EC%9D%B4%EC%9A%A9%20%EC%A4%91%EC%9D%B8%20%EC%84%9C%EB%B9%84%EC%8A%A4%3A%20" style="color:inherit!important;text-decoration:underline;font:inherit!important;display:inline!important;padding:0!important;margin:0!important;min-height:0!important;width:auto!important;border:0!important;letter-spacing:inherit!important">admin@datasmith.co.kr</a><br>대표자 : 현기범<b style="display:block;margin-top:.8em;font-weight:700;color:var(--white,var(--ink,#F4F3EF))">본 서비스는 현재 시점에서 영업(사업) 활동을 영위하고 있지 않습니다. 추후 영업 활동을 시작하거나 법인으로 전환하는 경우, 서비스 홈 화면에 사전 공지한 후 사업자 정보 등 추가 정보를 기재할 예정입니다. 공지는 상시 게시될 수 있으며, 공지 후 내용이 변경될 수 있습니다.</b></div>
 </main>
 
-<nav id="os-dock" aria-label="앱 Dock"></nav>
 
 <div class="os-panel" id="os-launcher" role="dialog" aria-label="전체 앱">
   <div class="os-sheet">
@@ -108,7 +108,7 @@ body{min-height:100vh;background:var(--bg);color:var(--white);font-family:'Prete
       <button type="button" class="opt" data-theme="light">라이트 모드</button>
       <button type="button" class="opt" data-theme="system">시스템 기본</button>
     </div></div>
-    <div class="grp"><h3>앱 Dock</h3><div class="opts" id="os-dockopt">
+    <div class="grp"><h3>앱 바로가기</h3><div class="opts" id="os-dockopt">
       <button type="button" class="opt" data-dock="true">표시</button>
       <button type="button" class="opt" data-dock="false">숨김</button>
     </div></div>

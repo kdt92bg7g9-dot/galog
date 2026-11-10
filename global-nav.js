@@ -168,7 +168,7 @@ function __dsMountSvc() {
     try { __dsMountSvc(); } catch (e) {}
     if (window.__LIVERA_NAV_NOBAR) return;
     if (document.body && !document.getElementById('livera-cbar') && typeof __liveraMountCbar === 'function') __liveraMountCbar();
-    if (bnWanted && !document.getElementById('livera-freebn')) ensureBn();
+    if (bnWanted && !document.getElementById('livera-freebn') && !document.getElementById('livera-freebn-chip')) ensureBn();
   }
   var t0 = Date.now();
   (function chk() {
@@ -182,17 +182,45 @@ function __dsMountSvc() {
 
   /* ===== Free 플랜 상시 안내 배너 (로그인 중 계속 표시 · 실제 멤버십 데이터 기준) ===== */
   var bn = null, bnWanted = false, lastBnKey = undefined, bnRetry = 0;
+  /* 모바일에서 배너가 화면을 많이 가려서: 그날 처음 열 때만 펼치고, 이후에는 작은 「FREE」 칩으로 접어 둠(누르면 펼침 · 배너의 「접기」로 다시 접음) */
+  var bnCollapsed, bnChip = null;
+  function todayKey() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function decideBn() {
+    if (bnCollapsed !== undefined) return;
+    var first = true;
+    try { first = localStorage.getItem('ds.freebn.d') !== todayKey(); if (first) localStorage.setItem('ds.freebn.d', todayKey()); } catch (e) {}
+    bnCollapsed = !first;
+  }
   function ensureBn() {
+    decideBn();
+    bnWanted = true;
+    if (bnCollapsed) {
+      if (bn && bn.parentNode) bn.parentNode.removeChild(bn);
+      document.body.classList.remove('livera-has-banner');
+      document.documentElement.style.setProperty('--livera-banner-h', '0px');
+      if (!bnChip) {
+        bnChip = document.createElement('button');
+        bnChip.id = 'livera-freebn-chip'; bnChip.type = 'button';
+        bnChip.setAttribute('aria-label', 'Free 플랜 안내 펼치기');
+        bnChip.innerHTML = 'FREE<span aria-hidden="true"> ▾</span>';
+        bnChip.addEventListener('click', function () { bnCollapsed = false; if (bnChip && bnChip.parentNode) bnChip.parentNode.removeChild(bnChip); ensureBn(); });
+      }
+      if (!bnChip.parentNode) document.body.appendChild(bnChip);
+      layoutBn();
+      return;
+    }
+    if (bnChip && bnChip.parentNode) bnChip.parentNode.removeChild(bnChip);
     if (!bn) {
       bn = document.createElement('div');
       bn.id = 'livera-freebn';
       bn.innerHTML = '<span class="fb-badge">FREE PLAN</span>'
         + '<div class="fb-txt"><b>지금 Free 플랜을 쓰고 있어요.</b>'
         + '<span class="fb-sub">일부 서비스와 기능은 쓸 수 없어요. 모든 기능을 쓰려면 멤버십을 업그레이드해 보세요.</span></div>'
-        + '<a class="fb-btn" href="/account.html">멤버십 업그레이드</a>';
+        + '<a class="fb-btn" href="/account.html">멤버십 업그레이드</a>'
+        + '<button type="button" class="fb-x" aria-label="안내 접기">접기 ▴</button>';
+      bn.querySelector('.fb-x').addEventListener('click', function () { bnCollapsed = true; ensureBn(); });
     }
     if (!bn.parentNode) document.body.appendChild(bn);
-    bnWanted = true;
     document.body.classList.add('livera-has-banner');
     layoutBn();
     setTimeout(layoutBn, 800); setTimeout(layoutBn, 2000);   // 웹폰트 적용 후 높이 재측정
@@ -201,10 +229,15 @@ function __dsMountSvc() {
     if (bn && bn.parentNode) {
       document.documentElement.style.setProperty('--livera-banner-h', bn.offsetHeight + 'px');
     }
+    if (bnChip && bnChip.parentNode) {
+      var bar = document.getElementById('livera-cbar') || document.getElementById('os-bar');
+      document.documentElement.style.setProperty('--livera-chip-top', (bar ? bar.getBoundingClientRect().bottom : 44) + 'px');
+    }
   }
   function hideBn() {
     bnWanted = false;
     if (bn && bn.parentNode) bn.parentNode.removeChild(bn);
+    if (bnChip && bnChip.parentNode) bnChip.parentNode.removeChild(bnChip);
     document.body.classList.remove('livera-has-banner');
     document.documentElement.style.setProperty('--livera-banner-h', '0px');
   }
@@ -239,6 +272,10 @@ function __dsMountSvc() {
       "#livera-freebn .fb-sub{display:block;font-size:11px;color:rgba(244,243,239,.68);line-height:1.6}",
       "#livera-freebn .fb-btn{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;font:inherit;font-size:11.5px;font-weight:600;letter-spacing:.06em;min-height:36px;padding:8px 18px;background:#E3C98F;color:#0A0A0B;border:1px solid #E3C98F;cursor:pointer;text-decoration:none;white-space:nowrap;transition:background .2s,color .2s}",
       "#livera-freebn .fb-btn:hover{background:transparent;color:#E3C98F}",
+      "#livera-freebn .fb-x{flex:0 0 auto;font:inherit;font-size:11px;min-height:36px;min-width:44px;padding:0 8px;background:none;border:0;color:inherit;opacity:.7;cursor:pointer;white-space:nowrap}",
+      "#livera-freebn-chip{position:fixed;right:10px;top:calc(var(--livera-chip-top,44px) + 6px);z-index:84;min-height:30px;padding:0 12px;border-radius:15px;border:1px solid rgba(227,201,143,.6);background:rgba(10,10,11,.88);color:#E3C98F;font:700 10.5px/1 " + FONT + ";letter-spacing:.14em;cursor:pointer}",
+      "html[data-ds-themed=\"1\"][data-ds-theme=\"light\"] #livera-freebn-chip{background:rgba(255,255,255,.92);color:#8A5F10;border-color:rgba(138,95,16,.5)}",
+      "@media (max-width:560px){#livera-freebn .fb-x{align-self:flex-end;min-height:32px}}",
       "@media (max-width:560px){#livera-freebn{flex-direction:column;align-items:stretch;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}#livera-freebn .fb-btn{width:100%;min-height:42px}}"
     ].join('\n');
     document.head.appendChild(css);

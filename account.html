@@ -572,24 +572,26 @@ $('btn-del').onclick=async function(){
         /* 구글로 가입한 경우: 가입 화면에서 받은 약관 동의를 계정 정보에 저장(이메일 가입은 가입할 때 이미 저장됨) */
         if(pend.consent&&!(u.user_metadata&&u.user_metadata.consent)){try{await sb2.auth.updateUser({data:{consent:pend.consent}})}catch(e){}}
         var wel=pend.sso?'가입이 끝났어요. ':'';
-        var hasM=false;
+        var hasM=false,goHome=false;
         if(pend.sso){try{var mq=await sb2.rpc('my_membership');hasM=!!(mq&&mq.data&&mq.data.tier)}catch(e){}}
         if(hasM){ mmsg('이미 가입된 계정이에요. 로그인했어요.',true); }
         else if(pend.plan==='free'){
           try{
             var r=await sb2.rpc('start_free_trial',{p_service:null});
-            if(!r.error)mmsg(wel+'7일 무료 이용이 시작됐어요.',true);
+            if(!r.error){mmsg(wel+'7일 무료 이용이 시작됐어요.',true);goHome=true}
             else mmsg(wel+((M&&M.ERR&&M.ERR[r.error.message])||'무료 이용을 시작하지 못했어요.'),false);
           }catch(e){}
         } else if(pend.code){
           /* 가입 때 입력한 이용 코드를 지금 적용(코드는 사용 후 기기에서 삭제됨) */
           try{
             var r2=await sb2.rpc('redeem_code',{p_code:pend.code,p_services:(pend.services&&pend.services.length)?pend.services:null});
-            if(!r2.error)mmsg(wel+'멤버십이 시작됐어요.',true);
+            if(!r2.error){mmsg(wel+'멤버십이 시작됐어요.',true);goHome=true}
             else{mmsg(wel+((M&&M.ERR&&M.ERR[r2.error.message])||'코드를 적용하지 못했어요. 아래에서 다시 입력해 주세요.'),false);openRedeem(pend.plan)}
           }catch(e){openRedeem(pend.plan)}
         } else openRedeem(pend.plan);
       }
+      /* 가입이 끝나면 곧장 홈으로 이동해 튜토리얼 시작(클릭 수 줄이기) — 실패한 경우는 이 화면에 남아 안내 */
+      if(pend&&goHome){setTimeout(function(){location.replace('/?tour=1')},700);return}
       if(window.LIVERA_MEMBERSHIP)loadMembership().then(function(m){curTier=m?m.tier:null;if(location.hash==='#plans'&&M){$('btn-plans').click();try{$('ms-plans').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}}});
       else $('ms-sub').textContent='멤버십 화면을 불러오지 못했어요. 새로고침해 주세요.';
     }catch(e){mmsg('문제가 생겼어요. 새로고침해 주세요. ('+e.message+')',false)}
