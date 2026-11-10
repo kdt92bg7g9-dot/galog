@@ -8,7 +8,7 @@
   if (window.DS_intro) return;
   var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co';
   var SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
-  var TIER_KO = { free: 'Free', plus: 'Plus', premium: 'Premium', elite: 'Elite', master: 'Master', business: 'Business' };
+  var TIER_KO = { free: 'Free', plus: 'Plus', premium: 'Premium', elite: 'Elite', master: 'Master', business: 'Business', super: 'Super' };
   var cur = null, lastFocus = null;
 
   function list() { return window.DS_SERVICES || []; }

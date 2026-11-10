@@ -1,3 +1,10 @@
+## v3.4.3 — 멤버십 이름·알림 필터 보완, 전체 동작 검증 SQL (2026-11-11)
+
+- 서비스 진입 창의 「현재 멤버십: super」→「Super」(등급 이름표에 Super 누락). 다른 화면은 이미 정상.
+- 알림 센터 필터에 빠져 있던 Workout·Envelope 추가(전체·Asset·Pet·CV·Workout·Business·Envelope).
+- 스테이징 전체 동작 검증 `sql/VERIFY-staging-full.sql`: 가짜 계정·가짜 데이터로 등록·조회·수정·삭제·권한·흐름·백업·탈퇴까지 시험하고, 끝에 전부 자동 취소(기존 데이터 변동 없음). 상세 로그 전체가 결과 메시지에 담겨 복사 가능.
+- `sql/CHECK-applied.sql` 에 1048(이름 변경) 점검 줄 추가.
+
 ## v3.4.2 — 옛 브랜드 이름(livera) 화면 쪽 전부 새 이름으로 (2026-11-11)
 
 - 안 쓰는 옛 파일 삭제: `livera-os.js`·`livera-os.css`·`livera.css`·`livera-version.js`·`datasmith-pet/assets/css/livera-unify.css` (어디서도 불러오지 않음 — 현재 쓰는 `datasmith-os.*` 가 있음).

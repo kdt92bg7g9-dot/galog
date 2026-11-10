@@ -10,6 +10,7 @@ from (values
   ('1037', '서비스 평가',             to_regclass('public.ds_feedback') is not null),
   ('1040', '통합 백업(복구 포함)',    to_regprocedure('public.ds_export_complete()') is not null),
   ('1047', '오류 기록',               to_regclass('public.livera_client_errors') is not null),
+  ('1048', '내부 저장 이름 변경(datasmith_asset·pet·cv)', to_regnamespace('datasmith_asset') is not null and to_regnamespace('livfolio') is null),
   ('1049', '알림 제목 표기',          exists (select 1 from pg_proc where prosrc like '%DATASMITH %|| lbl || %이용 권한이 추가됐어요%')),
   ('1050', 'Envelope 알림',                to_regprocedure('public.cnc_due_notifications(timestamptz)') is not null),
   ('1052', '샘플 데이터',             to_regprocedure('public._ds_sample_src(text)') is not null),
