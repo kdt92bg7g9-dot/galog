@@ -43,6 +43,10 @@
       '#ds-intro .st.ok i{background:#6FCF97}#ds-intro .st.no i{background:#E58A7B}#ds-intro .st.wait i{background:#8E8D8A;animation:dsIntroP 1s ease-in-out infinite}',
       '#ds-intro .st b{display:block;font-weight:700;color:#F4F3EF}',
       '#ds-intro .st span{color:#B5B4AF;font-size:12.5px}',
+      '#ds-intro .vd{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin:0 0 12px;padding:10px 14px;border:1px dashed var(--ds-c,#C3B4F2);background:transparent;color:var(--ds-c,#C3B4F2);font:inherit;font-size:13px;cursor:pointer;box-sizing:border-box;text-align:left}',
+      '#ds-intro .vd small{margin-left:auto;color:#8E8D8A;font-size:11.5px}',
+      '#ds-intro .vbox{margin:0 0 16px}#ds-intro .vbox video{display:block;width:100%;aspect-ratio:16/9;background:#000}',
+      '#ds-intro .vbox p{margin:8px 0 0;font-size:12px;line-height:1.6;color:#8E8D8A}',
       '#ds-intro .row{display:grid;gap:10px}',
       '#ds-intro .go{display:flex;align-items:center;justify-content:center;min-height:46px;padding:12px 16px;border:1px solid #F4F3EF;background:#F4F3EF;color:#0A0A0B;font:inherit;font-size:13.5px;font-weight:700;letter-spacing:.06em;text-decoration:none;cursor:pointer;box-sizing:border-box;width:100%}',
       '#ds-intro .go[disabled]{opacity:.4;cursor:default}',
@@ -73,6 +77,7 @@
       + '<div class="logo">' + logo + '</div>'
       + '<div class="sec"><p class="lb">OVERVIEW · 개요</p><p class="tx">' + esc(sv.overview || sv.desc || '') + '</p></div>'
       + '<div class="sec"><p class="lb">PURPOSE · 목적</p><p class="tx">' + esc(sv.purpose || '') + '</p></div>'
+      + '<button type="button" class="vd" id="ds-intro-vd" aria-label="' + esc(sv.name) + ' 서비스 소개 영상 보기">▶ 서비스 소개 영상 보기<small>약 1분 · 소리 없음</small></button>'
       + '<div class="st wait" id="ds-intro-st" role="status" aria-live="polite"><i></i><div><b>멤버십 확인 중…</b><span>이용할 수 있는지 확인하고 있어요.</span></div></div>'
       + '<div class="row"><button type="button" class="go" id="ds-intro-go" disabled>확인 중…</button><button type="button" class="cl" id="ds-intro-x">닫기</button></div>'
       + '</div>';
@@ -80,6 +85,16 @@
     document.addEventListener('keydown', onKey, true);
     o.addEventListener('mousedown', function (e) { if (e.target === o) close(); });
     o.querySelector('#ds-intro-x').onclick = close;
+    /* 서비스 소개 영상(소리 없음, 가상 예시 화면) — 누르면 이 창 안에서 재생해요. 다시 누르면 접어요. */
+    o.querySelector('#ds-intro-vd').onclick = function () {
+      var box = o.querySelector('.vbox');
+      if (box) { var v0 = box.querySelector('video'); try { v0.pause(); } catch (e) {} box.parentNode.removeChild(box); return; }
+      box = document.createElement('div'); box.className = 'vbox';
+      box.innerHTML = '<video controls playsinline muted preload="metadata" poster="/intro-media/svc/' + esc(sv.key) + '.jpg" src="/intro-media/svc/' + esc(sv.key) + '.mp4" aria-label="' + esc(sv.name) + ' 서비스 소개 영상"></video><p>영상 속 화면의 이름·금액·기록은 모두 가상의 예시이며 실제 이용자 데이터가 아니에요.</p>';
+      this.parentNode.insertBefore(box, this.nextSibling);
+      var v = box.querySelector('video'); v.addEventListener('error', function () { var p = box.querySelector('p'); if (p) p.textContent = '영상을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.'; });
+      try { v.play(); } catch (e) {}
+    };
     var st = o.querySelector('#ds-intro-st'), go = o.querySelector('#ds-intro-go');
     function set(cls, title, sub, label, fn) {
       if (cur !== sv) return;

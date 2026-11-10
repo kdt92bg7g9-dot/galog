@@ -42,7 +42,14 @@
     book: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M9 8h6"/>',
     contact: '<path d="M4 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4zM8 4v16M12 9.5a2 2 0 1 0 4 0 2 2 0 0 0-4 0M11 16c.4-1.6 1.6-2.4 3-2.4s2.6.8 3 2.4"/>',
     download: '<path d="M12 4v11M7 11l5 5 5-5M4 20h16"/>',
-    dot: '<circle cx="12" cy="12" r="3"/>'
+    dot: '<circle cx="12" cy="12" r="3"/>',
+    calendar: '<path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/>',
+    pie: '<path d="M12 3v9h9A9 9 0 1 1 12 3zM15 3.5A9 9 0 0 1 20.5 9H15z"/>',
+    won: '<path d="M4 7l3 10 2.5-7 2.5 7 2.5-7L17 17l3-10M3 11h18M4 14h16"/>',
+    bell: '<path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4"/>',
+    eye: '<path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.6"/>',
+    image: '<path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M9 9.5h.01"/>',
+    doc: '<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/>'
   };
   /* 라벨(글자) → 아이콘. 위에서부터 먼저 맞는 규칙 사용 */
   var RULES = [
@@ -54,6 +61,14 @@
     [/거래처|미수|미지급/, 'receipt'], [/목표/, 'target'], [/고정비/, 'repeat'], [/재고|유통/, 'box'], [/자산|감가/, 'building'], [/세금|계산/, 'calc'], [/항목/, 'folder'],
     [/운동|루틴|종목|기록/, 'dumbbell']
   ];
+  /* 카드·섹션 제목 → 아이콘(먼저 맞는 규칙 사용, 없으면 문서 아이콘) */
+  var HRULES = [
+    [/알림|안내|주의|경고|급증|늘어난|못 갚은/, 'bell'], [/접종|체중|건강|알러지/, 'heart'], [/손익|매출|이익|수익|금액|경조사비|세금/, 'won'],
+    [/비중|그래프|분포|순위|지출/, 'pie'], [/8주|월별|주별|일정|추이|기간|달력|요일/, 'calendar'], [/부위|운동|세트|루틴|종목/, 'dumbbell'], [/최근/, 'calendar'],
+    [/참석|사람|지인|가족|공유|함께|멤버/, 'users'], [/조회|보기 코드|코드/, 'eye'], [/사진|이미지|코스|영상/, 'image'], [/백업|내보내기|내려받/, 'download'],
+    [/재고|유통/, 'box'], [/고정비/, 'repeat'], [/목표/, 'target'], [/설정/, 'gear'], [/요약|한눈|대시보드/, 'home'], [/산책|활동/, 'walk'], [/급여|식단|물|음수/, 'bowl']
+  ];
+  function pickH(label) { label = String(label || '').replace(/\s+/g, ' ').trim(); for (var i = 0; i < HRULES.length; i++) if (HRULES[i][0].test(label)) return HRULES[i][1]; var m = pick(label); return m === 'dot' ? 'doc' : m; }
   function pick(label) { label = String(label || '').replace(/\s+/g, ' ').trim(); for (var i = 0; i < RULES.length; i++) if (RULES[i][0].test(label)) return RULES[i][1]; return 'dot'; }
   var cache = {};
   function uri(name) {
@@ -70,6 +85,11 @@
         var b = c.querySelector('b'); if (!b) return;
         var t = document.createElement('em'); t.className = 'ds-mit'; t.setAttribute('aria-hidden', 'true'); t.appendChild(glyph(pick(b.textContent)));
         c.insertBefore(t, c.firstChild); c.classList.add('hasmi');
+      });
+      /* 카드·섹션 제목 앞 아이콘 — 서비스 색, 같은 크기(20px)·같은 선 굵기 */
+      document.querySelectorAll('.card>h2:not(.hasmh),.card h3.dhd:not(.hasmh),.sec-head h2:not(.hasmh),.panel__title:not(.hasmh),h3.h-sec:not(.hasmh),.ds-fold-h:not(.hasmh)').forEach(function (h) {
+        var label = (h.textContent || '').trim(); if (!label || h.querySelector('.ds-mi')) { h.classList.add('hasmh'); return; }
+        var g = glyph(pickH(label)); g.className += ' hd'; h.insertBefore(g, h.firstChild); h.classList.add('hasmh');
       });
       /* 하단·상단 탭 */
       document.querySelectorAll('.tabs button:not(.hasmi),.ds-tabs button:not(.hasmi)').forEach(function (btn) {

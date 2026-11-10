@@ -124,6 +124,8 @@ html .ds-hubc.hasmi>i,html .hubc.hasmi>i{grid-column:3!important;grid-row:1/3!im
 /* 탭: 아이콘이 글자 위에 (선택된 탭은 글자색을 따라감) */
 html .tabs button.hasmi,html .ds-tabs button.hasmi{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;line-height:1.2}
 html .tabs button.hasmi .ds-mi.tab,html .ds-tabs button.hasmi .ds-mi.tab{width:19px;height:19px}
+html .ds-mi.hd{width:20px;height:20px;margin:0 9px 0 0;vertical-align:-4px;color:var(--mi-c)}
+html h2.ds-fold-h>.ds-mi.hd,html h3.ds-fold-h>.ds-mi.hd{margin-right:10px;vertical-align:baseline;align-self:center}
 html .tabs button[aria-selected=true] .ds-mi.tab,html .ds-tabs button[aria-selected=true] .ds-mi.tab{color:inherit}
 
 /* ── Pet 「함께 산책한 반려동물」 체크 칩: 체크 상자가 글자 위로 뜨던 정렬 문제 → 알약 칩 + 같은 크기 체크 상자 ── */

@@ -11,6 +11,7 @@ window.PetSoft = (function () {
     shield: '<path d="M12 3l7 3v5.5c0 4.2-2.8 7.4-7 9-4.2-1.6-7-4.8-7-9V6z"/><path d="M9 12l2.2 2.2L15.5 10"/>',
     eye: '<path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.6"/>',
     alert: '<path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.3v.1"/>',
+    pee: '<path d="M12 3.5c2.4 3 4.2 5 4.2 7.3a4.2 4.2 0 0 1-8.4 0c0-2.3 1.8-4.3 4.2-7.3z"/><path d="M5 20h14"/>',
     needle: '<path d="M15 4l5 5M13 6l5 5-8.5 8.5-3 .5.5-3zM8 14l2 2"/>'
   };
   const ic = (k) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
@@ -62,11 +63,11 @@ window.PetSoft = (function () {
       const nx = (typeof vaxNext === 'function') ? vaxNext() : null;
       const sub = [sp().label, S.pet.breed].filter(Boolean).map(esc).join(' · ');
       const vax = nx ? (nx.st.state === 'overdue'
-        ? `<button class="sf-chip bad" data-act="route" data-v="health">${esc(nx.v.name)} 접종 ${-nx.st.days}일 지났어요</button>`
-        : `<button class="sf-chip" data-act="route" data-v="health">${esc(nx.v.name)} 접종까지 ${nx.st.days}일</button>`) : '';
+        ? `<button class="sf-chip bad" data-act="route" data-v="health"><span class="sf-ico">${ic('needle')}</span>${esc(nx.v.name)} 접종 ${-nx.st.days}일 지났어요</button>`
+        : `<button class="sf-chip" data-act="route" data-v="health"><span class="sf-ico">${ic('needle')}</span>${esc(nx.v.name)} 접종까지 ${nx.st.days}일</button>`) : '';
       const alList = (typeof petAllergens === 'function' ? petAllergens() : []);
       let alOpen = false; try { alOpen = localStorage.getItem('moapet.fold.al') === '1'; } catch (e) {}
-      const al = !alList.length ? '' : `<details class="sf-al" data-fold="al"${alOpen ? ' open' : ''}><summary class="sf-chip sf-al-s">알러지 주의 ${alList.length}개 <i class="sf-al-c" aria-hidden="true"></i></summary><div class="sf-chips" style="margin-top:8px">${alList.map(a => `<button class="sf-chip" data-act="scan-focus" data-v="${esc(a)}">${esc(a)} 주의</button>`).join('')}</div></details>`;
+      const al = !alList.length ? '' : `<details class="sf-al" data-fold="al"${alOpen ? ' open' : ''}><summary class="sf-chip sf-al-s"><span class="sf-ico">${ic('alert')}</span>알러지 주의 ${alList.length}개 <i class="sf-al-c" aria-hidden="true"></i></summary><div class="sf-chips" style="margin-top:8px">${alList.map(a => `<button class="sf-chip" data-act="scan-focus" data-v="${esc(a)}">${esc(a)} 주의</button>`).join('')}</div></details>`;
       return `
   <section class="sf-hero" aria-label="오늘 한눈에">
     <div class="sf-top">
@@ -100,12 +101,12 @@ window.PetSoft = (function () {
   const BK = 'moapet.bk.last', BKS = 'moapet.bk.snooze';
   function lsg(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function quick() {
-    return `<div class="sf-quick-h">빠른 등록</div><div class="sf-quick" role="group" aria-label="빠른 등록">
-      <button class="sf-q" data-act="quick-add">밥·간식 먹었어요</button>
-      <button class="sf-q" data-iact="w-quick">물 마셨어요</button>
-      <button class="sf-q" data-act="h-poop-add">대변 봤어요</button>
-      <button class="sf-q" data-act="h-pee-add">소변 봤어요</button>
-      <button class="sf-q" data-act="walk-start">산책 시작했어요</button></div>`;
+    return `<div class="sf-quick-h"><span class="sf-ico sf-ico-s">${ic('paw')}</span>빠른 등록<small>한 번 눌러 바로 기록해요</small></div><div class="sf-quick" role="group" aria-label="빠른 등록">
+      <button class="sf-q" data-act="quick-add"><span class="sf-ico">${ic('bowl')}</span>밥·간식 먹었어요</button>
+      <button class="sf-q" data-iact="w-quick"><span class="sf-ico">${ic('drop')}</span>물 마셨어요</button>
+      <button class="sf-q" data-act="h-poop-add"><span class="sf-ico">${ic('leaf')}</span>대변 봤어요</button>
+      <button class="sf-q" data-act="h-pee-add"><span class="sf-ico">${ic('pee')}</span>소변 봤어요</button>
+      <button class="sf-q sf-q-w" data-act="walk-start"><span class="sf-ico">${ic('walk')}</span>산책 시작했어요</button></div>`;
   }
   function guide() {
     try {

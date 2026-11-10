@@ -15,8 +15,8 @@
 .sf-ring .bg{stroke:var(--u-hair2,rgba(0,0,0,.12))}.sf-ring circle:not(.bg){stroke:var(--u-acc,#0F4A3F);stroke-linecap:round}
 .sf-ring.warn circle:not(.bg){stroke:#E8B04B}.sf-ring.bad circle:not(.bg){stroke:#E0625C}
 .sf-spark{display:flex;align-items:flex-end;gap:3px;height:22px;margin-top:auto;width:100%}.sf-spark i{flex:1;background:var(--u-soft2,rgba(15,74,63,.18));border-radius:3px}.sf-spark i.now{background:var(--u-acc,#0F4A3F)}
-.sf-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.sf-chip{font:inherit;font-size:12px;padding:7px 12px;border-radius:999px;border:1px solid var(--u-hair2,var(--line,#ccc));background:transparent;color:var(--u-ink,inherit);cursor:pointer}
+.sf-chips{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.sf-chip{box-sizing:border-box;font:inherit;font-size:13px;min-height:44px;padding:8px 14px;border-radius:12px;display:flex;align-items:center;gap:10px;text-align:left;width:100%;border:1px solid var(--u-hair2,var(--line,#ccc));background:transparent;color:var(--u-ink,inherit);cursor:pointer}
 .sf-chip.bad{border-color:#E0625C;color:var(--u-ink,inherit)}
 /* 상단 큰 제목 — 카드와 같은 둥근 느낌 */
 html[data-ds-service="pet"] .page-head h1{letter-spacing:-.01em}
@@ -28,10 +28,18 @@ html[data-ds-service="pet"] .card{border-radius:18px}
 .adv-card .tag.g{background:transparent;border:1px solid currentColor}
 
 /* 원탭 기록 줄 · 시작 3단계 · 백업 안내 */
-.sf-quick-h{margin-top:14px;padding-top:12px;border-top:1px solid var(--line,rgba(127,127,127,.25));font-size:12px;font-weight:700;letter-spacing:.02em;opacity:.75}
-.sf-quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.sf-q{font:inherit;font-size:13px;font-weight:600;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--accent,#7FD1B9);background:transparent;color:inherit;cursor:pointer}
+.sf-quick-h{display:flex;align-items:center;gap:8px;margin-top:16px;font-size:14px;font-weight:700}
+.sf-quick-h small{margin-left:auto;font-size:11.5px;font-weight:400;opacity:.65}
+.sf-ico{display:inline-flex;align-items:center;justify-content:center;flex:none;width:22px;height:22px;color:var(--accent,#7FD1B9)}
+.sf-ico svg{width:20px;height:20px}
+.sf-ico-s svg{width:18px;height:18px}
+.sf-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.sf-q{font:inherit;font-size:14px;font-weight:600;min-height:52px;padding:0 14px;border-radius:14px;border:1px solid var(--u-hair2,rgba(127,127,127,.3));background:var(--u-bg,rgba(127,127,127,.06));color:inherit;cursor:pointer;display:flex;align-items:center;gap:10px;text-align:left;line-height:1.3}
+.sf-q:hover,.sf-q:focus-visible{border-color:var(--accent,#7FD1B9);outline:none}
 .sf-q:active{background:var(--accent,#7FD1B9);color:#101917}
+.sf-q:active .sf-ico{color:#101917}
+.sf-q-w{grid-column:1/-1;justify-content:center;border-color:var(--accent,#7FD1B9);background:var(--accent,#7FD1B9);color:#101917;font-weight:700}
+.sf-q-w .sf-ico{color:#101917}
 .sf-guide{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px;box-shadow:inset 3px 0 0 var(--accent,#7FD1B9)}
 .sf-gh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.sf-gh b{font-size:14.5px}.sf-gh span{font-size:12px;opacity:.7}
 .sf-guide ul{list-style:none;margin:10px 0 6px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
@@ -40,7 +48,7 @@ html[data-ds-service="pet"] .card{border-radius:18px}
 .sf-guide p{font-size:13px;line-height:1.65;margin:6px 0 10px;opacity:.9}
 
 /* 알러지 주의 칩 접기·펼치기 */
-.sf-al{flex:1 1 100%}.sf-al>summary{list-style:none;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.sf-al{flex:1 1 100%}.sf-al>summary{list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer;width:100%}
 .sf-al>summary::-webkit-details-marker{display:none}
 .sf-al-c{width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
 .sf-al[open] .sf-al-c{transform:rotate(-135deg) translateY(-2px)}

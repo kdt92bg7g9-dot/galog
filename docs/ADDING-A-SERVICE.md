@@ -42,7 +42,11 @@
 
 - `global-nav.js` 의 `DS_SERVICES` 에 서비스를 넣은 뒤, `node scripts/check-service-coverage.js` 를 실행한다. 로그인창(login.html)·소개(welcome.html)·컨설팅·BI/CI·정책·내 계정·튜토리얼·멤버십·피드백·저장 실패 안내·메뉴 아이콘·관리자 회원 화면 등 「서비스를 나열하는 파일」 17곳(스크립트 FILES 목록)에 새 서비스가 없으면 실패한다.
 - 새로 「서비스를 나열하는 화면」을 만들면 스크립트 FILES 목록에 그 파일을 추가한다.
-- 소개 영상(intro-media)은 이미 만들어진 mp4 라서 장면을 바꾸려면 다시 렌더링해야 한다 — 새 서비스를 넣을 때 영상 재제작 필요 여부를 보고에 적는다.
+- 홈 소개 영상(intro-media/intro.mp4)은 이미 만들어진 mp4 라서 장면을 바꾸려면 다시 렌더링해야 한다 — 새 서비스를 넣을 때 영상 재제작 필요 여부를 보고에 적는다.
+- **서비스별 소개 영상(약 1분·무음·가상 예시 데이터)** — 서비스 진입 창의 「서비스 소개 영상 보기」에서 재생된다. 새 서비스를 넣거나 기능(`DS_SERVICES` 의 `features`·`overview`·`purpose`)을 바꿀 때마다 반드시 갱신한다(대표님 지시 · 요청하지 않아도).
+  1. `intro-media/src/svc-data.js` 에 장면 추가·수정(화면은 실제 서비스 구성을 따르고, 이름·금액·기록은 모두 가상 예시).
+  2. `node scripts/build-intro-videos.js <key>` 로 해당 서비스만 다시 렌더링 → `intro-media/svc/<key>.mp4·.jpg·manifest.json` 갱신.
+  3. `node scripts/check-intro-videos.js` 가 기능 목록 해시가 영상과 맞는지 점검한다(안 맞으면 실패). 영상에 보일 변화가 없는 문구 수정이면 확인 후 `--accept <key>`.
 - 새 서비스는 오른쪽 ＋ 기록 버튼(datasmith-fab.js)에 입력 종류 메뉴도 같이 넣는다.
 
 ## 4. 화면
