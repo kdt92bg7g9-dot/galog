@@ -45,6 +45,9 @@ body.embed .tag{display:none}
     <div class="tag">DATASMITH ADMIN</div>
     <h1>Pet 반려동물 프로필 조회</h1>
     <p class="sub">이용자 문의 대응·오류 확인을 위한 화면이에요. 반려동물 프로필만 보이고, 급여·산책·방문 기록, 사진, 메모, 위치 같은 기록 내용은 보이지 않아요. 조회할 때마다 감사 기록에 남아요.</p>
+    <div class="card"><h2>가족 연결 점검</h2><p class="sub">「함께 쓰기」로 서로 연결하고 Pet 공유를 켰는데, 공동 보호자 연결이 비어 있는 가족을 찾아요. 비어 있으면 한 카드로 묶이지 않고 공동 보호자 알림도 가지 않아요. 「다시 맞추기」는 기존 연결 함수를 다시 돌릴 뿐 기록은 지우지 않아요.</p>
+      <div class="row"><button id="lk" type="button">점검하기</button><button class="primary" id="lkfix" type="button" style="display:none">다시 맞추기</button><span class="msg" id="lkmsg" role="status"></span></div>
+      <div id="lkout" class="sub" style="margin-top:10px"></div></div>
     <div class="card">
       <div class="row">
         <input id="q" type="search" placeholder="이름 · 품종 · 보호자 이메일 검색" style="flex:1;min-width:200px;font:inherit;font-size:13px;padding:10px 12px;border:1px solid var(--hair);background:var(--coal);color:var(--white);border-radius:0" autocomplete="off">
@@ -92,6 +95,23 @@ async function load(){
   $('pg').textContent=total?((off+1)+'–'+Math.min(off+PAGE,total)+' / '+total):'';
   $('prev').disabled=off<=0;$('next').disabled=off+PAGE>=total;
 }
+async function lkAudit(){
+  $('lkmsg').className='msg';$('lkmsg').textContent='점검 중이에요';
+  var r=await sb.rpc('admin_pet_link_audit');
+  if(r.error){$('lkmsg').className='msg bad';$('lkmsg').textContent='불러오지 못했어요 — '+r.error.message+' (SQL 1073 실행 여부를 확인해 주세요)';return}
+  var d=r.data||{};$('lkmsg').textContent='';
+  $('lkout').innerHTML='연결된 계정 '+(d.links||0)+'쌍 · 양쪽 Pet 공유 켬 '+(d.pet_on||0)+'쌍 · <b'+(d.missing>0?' class="dn"':'')+'>공동 보호자 연결 비어 있음 '+(d.missing||0)+'쌍</b>'
+    +((d.sample||[]).length?'<br>'+d.sample.map(function(x){return esc(x.a)+' ↔ '+esc(x.b)}).join('<br>'):'');
+  $('lkfix').style.display=d.missing>0?'inline-block':'none';
+}
+async function lkFix(){
+  if(!window.confirm('비어 있는 가족 연결을 다시 맞출까요? 기록은 지워지지 않아요.'))return;
+  $('lkmsg').textContent='맞추는 중이에요';
+  var r=await sb.rpc('admin_pet_link_repair');
+  if(r.error){$('lkmsg').className='msg bad';$('lkmsg').textContent='실패했어요 — '+r.error.message;return}
+  var d=r.data||{};$('lkmsg').textContent='맞춘 쌍 '+(d.fixed||0)+' · 남은 쌍 '+(d.remaining||0);lkAudit();
+}
+$('lk').onclick=lkAudit;$('lkfix').onclick=lkFix;
 $('go').onclick=function(){off=0;load()};$('q').addEventListener('keydown',function(e){if(e.key==='Enter'){off=0;load()}});
 $('prev').onclick=function(){off=Math.max(0,off-PAGE);load()};$('next').onclick=function(){off+=PAGE;load()};
 guard().then(function(ok){if(ok)load()});
