@@ -49,7 +49,9 @@
   }
   var cache = { sig: '', foods: [] };
   function foods() {
-    var sig = (S.logs || []).length + ':' + ((S.logs || [])[(S.logs || []).length - 1] || {}).id + ':' + petAllergens().join(',');
+    /* 기록을 고쳤을 때(시간·성분 수정)도 다시 계산하도록, 개수뿐 아니라 각 기록의 id·시각·이름·성분 글자 수까지 서명에 넣어요 */
+    var sg = 0; (S.logs || []).forEach(function (l) { sg = (sg * 31 + String(l.id).length + String(l.ts || '').length * 7 + new Date(l.ts).getTime() % 100003 + String(l.name || '').length * 13 + String(l.ingredients || '').length * 17 + String(l.type || '').length) % 2147483647; });
+    var sig = (S.logs || []).length + ':' + sg + ':' + petAllergens().join(',');
     if (cache.sig === sig) return cache.foods;
     var out = [];
     (S.logs || []).forEach(function (l) {
@@ -63,7 +65,7 @@
         });
       } catch (e) {}
       var hydro = {}; Object.keys(keys).forEach(function (k) { if (!plain[k]) hydro[k] = true; });
-      out.push({ t: t, name: l.name || l.type || '급여', keys: Object.keys(keys), hydro: hydro });
+      out.push({ t: t, name: l.name || l.type || '급여', type: l.type || '', keys: Object.keys(keys), hydro: hydro });
     });
     out.sort(function (a, b) { return a.t - b.t; });
     cache = { sig: sig, foods: out };

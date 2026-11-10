@@ -19,7 +19,7 @@
       if (r.length) out.push({ id: 'r' + l.id, t: new Date(l.ts).getTime() + H, kind: '반응 ' + r.join('·'), parts: [], src: 'r', wmax: WMAX });
     });
     (S.poops || []).forEach(function (p) {
-      var k = Number(p.shape) >= 6 ? (Number(p.shape) === 7 ? '물설사' : '무른 변') : (p.blood || /혈변/.test(p.color || '')) ? '혈변' : p.mucus ? '점액변' : '';
+      var k = Number(p.shape) >= 6 ? (Number(p.shape) === 7 ? '물설사' : '무른 변') : p.diarrhea ? '설사' : (p.blood || /혈변/.test(p.color || '')) ? '혈변' : p.mucus ? '점액변' : '';
       if (k) out.push({ id: 'p' + p.id, t: new Date(p.ts).getTime(), kind: k, parts: [], src: 'p', wmax: 24 });
     });
     (S.pees || []).forEach(function (p) {
@@ -28,7 +28,7 @@
     });
     return out.filter(function (e) { return isFinite(e.t); }).sort(function (a, b) { return a.t - b.t; });
   }
-  function feeds() { try { return window.PetBehavior ? PetBehavior._foods() : []; } catch (e) { return []; } }
+  function feeds() { try { return window.PetBehavior ? PetBehavior._foods().filter(function (f) { return f.type !== '약'; }) : []; } catch (e) { return []; } }   /* 약은 급여로 세지 않아요 */
   function inWin(f, s) { var h = (s.t - f.t) / H; return h >= WMIN && h <= (s.wmax || WMAX); }
 
   function compute() {
@@ -49,7 +49,11 @@
     var rows = Object.keys(per).map(function (k) {
       var p = per[k], rate = (p.hit + 2 * base) / (p.n + 2);
       return { key: k, label: label(k), n: p.n, hit: p.hit, sy: Object.keys(p.ids).length, rate: rate, lift: rate - base, foods: Object.keys(p.foods).sort(function (a, b) { return p.foods[b] - p.foods[a]; }).slice(0, 2) };
-    }).filter(function (r) { return r.n >= 2; }).sort(function (a, b) { return b.rate - a.rate || b.n - a.n; });
+    }).filter(function (r) { return r.n >= 2; }).sort(function (a, b) { return b.rate - a.rate || b.n - a.n || risk(b.key) - risk(a.key); });
+    /* 늘 같은 급여에 함께 들어 있어서 결과가 똑같은 성분은 한 줄로 묶어요(구분이 안 되는데 따로 보이면 헷갈려요) */
+    var grp = {}, merged = [];
+    rows.forEach(function (r) { var sg = r.n + '|' + r.hit + '|' + r.sy + '|' + r.foods.join(','); if (grp[sg]) { grp[sg].more.push(r.label); } else { r.more = []; grp[sg] = r; merged.push(r); } });
+    rows = merged.map(function (r) { if (r.more.length) { r.label = r.label + ' 외 ' + r.more.length + '개'; r.alsoTxt = r.more.join('·'); } return r; });
     var days = {}; sy.forEach(function (s) { days[dk(s.t)] = 1; }); fd.forEach(function (f) { days[dk(f.t)] = 1; });
     var nd = Object.keys(days).length, ns = sy.length, nf = fd.length;
     var level = (ns >= 10 && nf >= 40 && nd >= 14) ? 2 : (ns >= 5 && nf >= 20 && nd >= 7) ? 1 : 0;
@@ -58,6 +62,7 @@
     return { rows: rows, base: base, ns: ns, nf: nf, nd: nd, nm: matured.length, level: level, srcTxt: srcTxt };
   }
 
+  function risk(k) { return (typeof ALLERGENS !== 'undefined' && ALLERGENS[k] && ALLERGENS[k].risk) || 0; }
   function wmL(t) { return Math.round(t); }
   function median(a) { var b = a.slice().sort(function (x, y) { return x - y; }), m = b.length >> 1; return b.length ? (b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2) : 0; }
   /* 날 단위 생활 요인: 요인이 있던 날과 없던 날의 「증상이 있었던 날」 비율 비교 */
@@ -74,17 +79,18 @@
     (S.logs || []).forEach(function (l) { var t = new Date(l.ts).getTime(); if (t >= from && /간식|수제/.test(l.type || '')) treat[dk(t)] = 1; });
     sy.forEach(function (e) { var d = dk(e.t); symD[d] = 1; rec[d] = 1; });
     var days = Object.keys(rec).filter(function (d) { return d <= td; });
-    var wv = Object.keys(water).map(function (d) { return water[d]; }), med = wv.length >= 7 ? median(wv) : 0, out = [];
+    /* 오늘 음수량은 아직 하루가 안 끝나 적게 보이므로, 평소 값·날 단위 비교에서는 빼요 */
+    var wv = Object.keys(water).filter(function (d) { return d < td; }).map(function (d) { return water[d]; }), med = wv.length >= 7 ? median(wv) : 0, out = [];
     function cmp(name, hasFn, domain) {
       var a = 0, ah = 0, b = 0, bh = 0;
       (domain || days).forEach(function (d) { if (hasFn(d)) { a++; if (symD[d]) ah++; } else { b++; if (symD[d]) bh++; } });
       if (a >= 3 && b >= 3) out.push({ name: name, a: a, ah: ah, b: b, bh: bh, ra: ah / a, rb: bh / b, lift: ah / a - bh / b });
     }
     if (med > 0) {
-      var wd = days.filter(function (d) { return water[d] !== undefined; });
+      var wd = days.filter(function (d) { return d < td && water[d] !== undefined; });
       cmp('음수량이 평소(중앙값 ' + wmL(med) + 'ml)의 75% 미만인 날', function (d) { return water[d] < med * 0.75; }, wd);
     }
-    var wdays = days.filter(function (d) { return water[d] !== undefined; });
+    var wdays = days.filter(function (d) { return d < td && water[d] !== undefined; });
     var wSy = wdays.filter(function (d) { return symD[d]; }).map(function (d) { return water[d]; }), wNo = wdays.filter(function (d) { return !symD[d]; }).map(function (d) { return water[d]; });
     var avgW = (wSy.length >= 3 && wNo.length >= 3) ? { sy: wSy.reduce(function (x, y) { return x + y; }, 0) / wSy.length, no: wNo.reduce(function (x, y) { return x + y; }, 0) / wNo.length, ns: wSy.length, nn: wNo.length } : null;
     if ((S.walks || []).length) cmp('산책을 안 한 날', function (d) { return !walkN[d]; });
@@ -101,7 +107,7 @@
       allF.forEach(function (f) { if (inWin(f, s)) f.keys.forEach(function (k) { seen[k] = 1; }); });
       Object.keys(seen).forEach(function (k) { cnt[k] = (cnt[k] || 0) + 1; });
     });
-    var top = Object.keys(cnt).map(function (k) { return { key: k, label: label(k), c: cnt[k] }; }).sort(function (a, b) { return b.c - a.c; });
+    var top = Object.keys(cnt).map(function (k) { return { key: k, label: label(k), c: cnt[k] }; }).sort(function (a, b) { return b.c - a.c || risk(b.key) - risk(a.key); });
     var tl = fd.map(function (f) { return { t: f.t, txt: '급여 · ' + f.name + (f.keys.length ? ' (' + f.keys.slice(0, 3).map(label).join('·') + ')' : ''), sy: false }; })
       .concat(sy.map(function (s) { return { t: s.t, txt: s.kind + (s.parts.length ? ' (' + s.parts.join('·') + ')' : ''), sy: true }; })).sort(function (a, b) { return a.t - b.t; });
     return { ns: sy.length, nf: fd.length, top: top, tl: tl };
@@ -116,7 +122,7 @@
     }
     h += '<div style="font-size:14px;font-weight:600;letter-spacing:-.02em">오늘 하루</div>';
     var F = factors();
-    h += '<div class="tiny muted" style="margin:4px 0 8px">급여 ' + T.nf + '회 · 증상 ' + T.ns + '건 · 음수량 ' + (F.tw ? Math.round(F.tw) + 'ml' + (F.med ? '(평소의 ' + Math.round(F.tw / F.med * 100) + '%)' : '') : '기록 없음') + ' · 산책 ' + F.twn + '회</div>';
+    h += '<div class="tiny muted" style="margin:4px 0 8px">급여 ' + T.nf + '회 · 증상 ' + T.ns + '건 · 음수량 ' + (F.tw ? Math.round(F.tw) + 'ml' + (F.med ? (new Date().getHours() >= 20 ? '(평소의 ' + Math.round(F.tw / F.med * 100) + '%)' : '(지금까지)') : '') : '기록 없음') + ' · 산책 ' + F.twn + '회</div>';
     if (T.ns && T.top.length) {
       var mx = T.top[0].c;
       h += '<p style="margin:0 0 8px;font-size:13px;line-height:1.65">오늘 증상 ' + T.ns + '건 앞 12시간 안에 가장 많이 겹친 성분은 <b>' + esc(T.top[0].label) + '</b>(' + T.top[0].c + '건)이에요.</p>';
@@ -135,10 +141,10 @@
       h += '<div class="tiny muted" style="margin:4px 0 8px">성분이 든 급여 뒤 12시간 안에 증상이 있었던 비율 (전체 평균 ' + Math.round(C.base * 100) + '%)</div>';
       h += C.rows.slice(0, 6).map(function (r) {
         var pc = Math.round(r.rate * 100), col = r.lift >= 0.15 ? 'var(--signal,#d4472a)' : r.lift >= 0.05 ? '#C2600F' : 'var(--ok,#2f8f5f)';
-        return '<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px"><span>' + esc(r.label) + ' <span class="muted">· ' + esc(r.foods.join(', ')) + '</span></span><b>' + pc + '%</b></div>' + bar(pc, col) + '<div class="tiny muted" style="margin-top:2px">급여 ' + r.n + '회 중 ' + r.hit + '회 뒤 증상 · 증상 ' + r.sy + '건</div></div>';
+        return '<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px"><span>' + esc(r.label) + ' <span class="muted">· ' + esc(r.foods.join(', ')) + '</span></span><b>' + pc + '%</b></div>' + bar(pc, col) + '<div class="tiny muted" style="margin-top:2px">급여 ' + r.n + '회 중 ' + r.hit + '회 뒤 증상 · 증상 ' + r.sy + '건' + (r.alsoTxt ? ' · 늘 함께 먹어서 구분이 안 되는 성분: ' + esc(r.alsoTxt) : '') + '</div></div>';
       }).join('');
       var top = C.rows[0];
-      if (C.level >= 1 && top.lift >= 0.15) h += '<div class="alert" style="margin:12px 0 0"><span class="ai">i</span><div><b>' + esc(top.label) + '</b>을(를) 먹은 뒤에 증상이 더 자주 나타났어요. 그 성분이 없는 사료·간식으로 2주 정도 바꿔 비교해 보세요.</div></div>';
+      if (C.level >= 1 && top.lift >= 0.15) h += '<div class="alert" style="margin:12px 0 0"><span class="ai">i</span><div><b>' + esc(top.label) + '</b> 성분이 든 급여 뒤에 증상이 더 자주 나타났어요. 그 성분이 없는 사료·간식으로 2주 정도 바꿔 비교해 보세요.</div></div>';
       if (C.base >= 0.85) h += '<p class="tiny muted" style="margin-top:8px;line-height:1.6">거의 모든 급여 뒤에 증상이 기록돼서 성분을 구분하기 어려워요. 증상이 없던 날의 급여도 함께 쌓아 주세요.</p>';
     }
     h += factorsHtml(F);

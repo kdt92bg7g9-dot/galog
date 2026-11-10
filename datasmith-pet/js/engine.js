@@ -17,10 +17,18 @@ function norm(s) {
 
 function tokenize(text) {
   const out = [];
-  String(text).split(/[,，、\n;·•]/).forEach(seg => {
+  /* 쉼표는 괄호 밖에서만 나눠요: 「육류(닭고기 30%, 소고기 10%), 곡류(현미, 귀리)」가 두 묶음으로 읽혀요 */
+  const segs = []; let depth = 0, cur = '';
+  for (const ch of String(text)) {
+    if (ch === '(' || ch === '（') depth++;
+    else if ((ch === ')' || ch === '）') && depth > 0) depth--;
+    if (depth === 0 && /[,，、\n;·•]/.test(ch)) { segs.push(cur); cur = ''; } else cur += ch;
+  }
+  segs.push(cur);
+  segs.forEach(seg => {
     const s = seg.trim();
     if (!s) return;
-    const m = s.match(/^([^(（]*)[(（]([^)）]*)[)）]\s*$/);
+    const m = s.match(/^([^(（]*)[(（](.*)[)）]\s*$/);
     if (m && m[1].trim()) {
       out.push({ raw: m[1].trim() });
       m[2].split(/[,，、\/]/).forEach(x => { if (x.trim()) out.push({ raw: x.trim() }); });
@@ -31,11 +39,20 @@ function tokenize(text) {
   return out;
 }
 
+/* 같은 글자가 들어 있어도 다른 재료인 경우(오탐 방지): 키 → 이런 표기는 해당 성분이 아니에요 */
+const KEY_NOT = {
+  '버터': /(땅콩|아몬드|시어|코코아|카카오|견과|피넛|peanut|almond|shea|cocoa)버터/,
+  '오리': /오리엔|오리지|오리진|오리건|오리온/,
+  '돼지': /돼지감자/,
+  '치즈': /치즈버거/
+};
+
 function bestMatch(t, keys) {
   let best = null;
   for (const key of keys) {
     const k = norm(key);
     if (!k) continue;
+    if (KEY_NOT[k] && KEY_NOT[k].test(t)) continue;
     if (t === k) { if (!best || k.length > best.len) best = { len: k.length, strength: 1 }; continue; }
     if (k.length >= 2 && t.includes(k)) {
       if (!best || k.length > best.len) best = { len: k.length, strength: 0.9 };

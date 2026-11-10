@@ -3112,9 +3112,25 @@ function ensureState() {
   try { migrateWalkKm(); } catch (e) {}
 }
 
+/* 다른 기기에서 Pet을 열어 이 기기가 밀려났을 때: 자동으로 다시 들어오면(포털 로그인이 이어져 있어서) 두 기기가 서로를 계속 밀어내며
+   화면이 반복해서 새로고침돼요. 그래서 밀려난 기기는 안내만 보여 주고, 이용자가 직접 「이 기기에서 계속 쓰기」를 누를 때만 다시 시작해요. */
+function showDisplaced() {
+  try { document.documentElement.classList.remove('ds-boot'); } catch (e) {}
+  const host = $('#auth'); if (!host) return false;
+  document.body.classList.add('locked'); host.hidden = false;
+  host.innerHTML = '<div class="auth auth-setup"><section class="auth-panel" style="max-width:420px;margin:110px auto 0;padding:0 16px;text-align:center">'
+    + '<h2 class="auth-h2" style="margin-bottom:8px">다른 기기에서 Pet을 쓰고 있어요</h2>'
+    + '<p class="auth-lead" style="color:var(--ink-3);max-width:none;margin-bottom:16px">한 계정은 한 번에 한 기기에서만 Pet을 쓸 수 있어요. 저장된 기록은 그대로예요. 여기서 계속 쓰려면 아래 버튼을 눌러 주세요. 그러면 다른 기기가 멈춰요.</p>'
+    + '<button type="button" class="btn btn-primary auth-submit" id="pTake" style="width:100%">이 기기에서 계속 쓰기</button></section></div>';
+  const b = host.querySelector('#pTake');
+  if (b) b.onclick = () => { try { localStorage.removeItem(KEY + '.displaced'); } catch (e) {} location.reload(); };
+  return true;
+}
+
 function init() {
   const q0 = new URLSearchParams(location.search);
   if (q0.get('preview') === '1') { startPreview(); return; }
+  try { if (localStorage.getItem(KEY + '.displaced') === '1' && showDisplaced()) return; } catch (e) {}
   Auth.init().then(r => {
     if (r && r.setup) { Auth.showSetup(); return; }
     if (r && r.recovery) { Auth.showReset(); return; }
