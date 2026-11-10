@@ -87,7 +87,7 @@
       (st.i > 0 ? '<button type="button" data-a="prev">이전</button>' : '') +
       (last ? '<button type="button" data-a="consult">컨설팅 문의</button>' : '') + '<button type="button" class="pri" data-a="next">' + (last ? '시작하기' : '다음') + '</button></div>';
     st.card.querySelector('h3').textContent = x.t;
-    st.card.querySelector('p').textContent = x.d + (last ? ' 사용법이 어렵거나 잘 모르겠다면 전문 컨설턴트가 1:1로 도와드리는 컨설팅이 있어요.' : '');
+    st.card.querySelector('p').textContent = x.d + (last ? ' 사용법이 어렵거나 잘 모르겠다면 전문 컨설턴트가 1:1로 도와드리는 컨설팅이 있어요(현재는 Business 서비스에서 받을 수 있어요).' : '');
     place();
     var nb = st.card.querySelector('[data-a=next]'); if (nb) nb.focus({ preventScroll: true });
   }

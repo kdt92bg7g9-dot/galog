@@ -49,3 +49,5 @@ input:focus,select:focus,textarea:focus{border-color:var(--ds-accent);box-shadow
 .sec-head{margin-top:40px;margin-bottom:16px}
 .card + .alert,.alert + .card,.card + .stat4,.stat4 + .card{margin-top:20px}
 @media (max-width:640px){.card + .card{margin-top:16px}.sec-head{margin-top:32px}.dash-grid{row-gap:20px}}
+
+.fab{display:none!important}   /* 공통 「＋」(#ds-fab)로 대체 */

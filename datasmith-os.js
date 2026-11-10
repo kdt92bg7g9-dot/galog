@@ -29,7 +29,7 @@
     theme: 'system', accent: '#E3C98F', dock: true, tz: 'Asia/Seoul',
     widgets: { clock: true, today: true, member: true, notif: true, fav: true, recent: true },
     widgetOrder: ['clock', 'today', 'fav', 'member', 'notif', 'recent'],
-    favs: [], recent: {}
+    favs: [], dockHide: [], recent: {}
   };
   function fixN(a) { var f = window.DS_NAME_FIX; return f ? a.map(function (n) { n.title = f(n.title); n.body = f(n.body); return n; }) : a; }
   var uid = '', TODAY = { done: false, items: [] };
@@ -312,18 +312,22 @@
     cnc: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1.6 2.3L12 12.1l6.4-4.8H5.6z"/></svg>',
     business: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9 3h6a1 1 0 0 1 1 1v2h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4V4a1 1 0 0 1 1-1zm1 2v1h4V5h-4zm-6 7v6h16v-6h-7v1.5h-2V12H4z"/></svg>'
   };
+  var dockEdit = false;
   function renderDock() {
     var d = $('os-dock');
     d.classList.toggle('hide', P.dock === false);
     var cur = location.pathname;
-    d.innerHTML = APPS.map(function (a) {
-      var st = appState(a.key);
+    var hid = P.dockHide || [];
+    d.classList.toggle('editing', !!dockEdit);
+    d.innerHTML = APPS.filter(function (a) { return dockEdit || hid.indexOf(a.key) < 0; }).map(function (a) {
+      var st = appState(a.key), isH = hid.indexOf(a.key) >= 0;
+      if (dockEdit) return '<button type="button" class="dk ed' + (isH ? ' off' : '') + '" data-dkedit="' + a.key + '" aria-label="' + esc(a.name) + (isH ? ' 바로가기에 추가' : ' 바로가기에서 빼기') + '" style="--scd:' + a.cd + ';--scl:' + a.cl + '"><span class="bdg">' + (isH ? '+' : '−') + '</span><span class="ic">' + (APPICO[a.key] || esc(a.ko.charAt(0))) + '</span><span class="lbl">' + esc(a.name) + '</span></button>';
       var pinned = (P.favs || []).indexOf(a.key) >= 0;
       var ran = P.recent && P.recent[a.key] && (Date.now() - new Date(P.recent[a.key]).getTime() < 30 * 60000);
       return '<button type="button" class="dk' + (st.ok ? '' : ' lk') + (pinned ? ' pinned' : '') + (ran ? ' running' : '') + '" data-app="' + a.key + '" style="--scd:' + a.cd + ';--scl:' + a.cl + '">'
         + (pinned ? '<span class="pin">◆</span>' : '')
         + '<span class="ic">' + (APPICO[a.key] || esc(a.ko.charAt(0))) + '</span><span class="lbl">' + esc(a.name) + '</span><span class="kl">' + esc(a.lbl || '') + '</span><span class="run"></span></button>';
-    }).join('');
+    }).join('') + (dockEdit ? '<button type="button" class="dk dkdone" data-dkdone="1"><span class="ic">✓</span><span class="lbl">완료</span></button>' : '<button type="button" class="dk dkpen" data-dkpen="1" aria-label="바로가기 편집"><span class="ic">✎</span><span class="lbl">편집</span></button>');
   }
   function renderLauncher(q) {
     q = (q || '').toLowerCase();
@@ -542,6 +546,13 @@
     });
     $('os-dock').addEventListener('click', function (e) {
       var b = e.target.closest('.dk'); if (!b) return;
+      if (b.dataset.dkpen) { dockEdit = true; renderDock(); return; }
+      if (b.dataset.dkdone) { dockEdit = false; renderDock(); return; }
+      if (b.dataset.dkedit) {
+        var k = b.dataset.dkedit, h = (P.dockHide || []).slice(), i = h.indexOf(k);
+        if (i >= 0) h.splice(i, 1); else { h.push(k); toast('바로가기에서 뺐어요. 서비스는 그대로 쓸 수 있고, 왼쪽 위 ☰ 메뉴나 전체 앱에서 들어가면 돼요.'); }
+        savePrefs({ dockHide: h }); renderDock(); return;
+      }
       if (b.dataset.open) { openPanel(b.dataset.open); return; }
       if (b.classList.contains('pinned') && e.altKey) { savePrefs({ favs: (P.favs || []).filter(function (k) { return k !== b.dataset.app; }) }); return; }
       launch(b.dataset.app);

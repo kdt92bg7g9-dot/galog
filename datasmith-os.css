@@ -221,3 +221,7 @@ html[data-theme="light"] #os-dock .dk{border-top-color:var(--scl,var(--os-accent
 .os-pushask div{display:flex;gap:8px}
 .os-pushask button{flex:1;min-height:44px;font:inherit;font-size:13px;font-weight:600;border:1px solid var(--hair);background:none;color:var(--white);cursor:pointer}
 .os-pushask button.pri{background:var(--white);color:var(--coal);border-color:var(--white)}
+
+#os-dock .dk .bdg{position:absolute;top:2px;right:4px;width:16px;height:16px;border-radius:50%;background:var(--os-accent);color:var(--bg,#0b0b0c);font-size:12px;line-height:16px;text-align:center;font-weight:700}
+#os-dock .dk.ed.off{opacity:.45;border:1px dashed var(--hair)}
+#os-dock .dk.dkpen,#os-dock .dk.dkdone{flex:0 0 52px;opacity:.75}
