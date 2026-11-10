@@ -1,3 +1,8 @@
+## v3.4.7 — 탈퇴 시 계정 연결 시도 기록 삭제 (2026-11-11)
+
+- 스테이징 검증(1074 적용 후): FAIL 0 · OK 264 · WARN 1. 남은 WARN 은 탈퇴 후 `ds_link_attempts`(회원번호+시각) 잔존.
+- 신규 `sql/1075-link-attempts-cleanup.sql`: 계정 삭제 시 해당 기록도 함께 삭제(기존 데이터 변경 없음, 재실행 안전). 모의 DB 시험: 탈퇴한 계정 것만 삭제, 다른 계정 것 유지.
+
 ## v3.4.6 — 화면 안 옛 이름 추가 정리 (2026-11-11)
 
 - 내부 변수·이벤트·콘솔 표시: `MOAPET_*`→`DS_PET_*`, `moapet:sync`→`datasmith:pet-sync`, `[moapet-…]`/`[livfolio-notify]`→`[ds-pet-…]`/`[ds-asset-notify]`, 주석·문구의 LIVFOLIO/MOAPET→Asset/Pet.
