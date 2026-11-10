@@ -34,9 +34,9 @@ window.PetSoft = (function () {
       const over = (Array.isArray(al) ? al : []).some(a => a.t === 'r');
       if (risky.length || over) { level = 2; why = risky.length ? '오늘 알러지 성분이 든 기록이 있어요' : '지난 일정을 확인해 주세요'; }
       else if (ex.length || (Array.isArray(al) && al.length)) { level = 1; why = ex.length ? '오늘 기록에 알러지 성분이 조금 있어요' : '챙길 일정이 있어요'; }
-      else why = '오늘 기록은 등록한 알러지와 겹치지 않아요';
+      else why = '오늘 기록은 알러지와 겹치지 않았어요';
     } catch (e) { why = ''; }
-    return { level, why, label: ['오늘은 안정적이에요', '살펴볼 게 있어요', '확인이 필요해요'][level], icon: ['shield', 'eye', 'alert'][level], tone: ['ok', 'warn', 'bad'][level] };
+    return { level, why, label: ['오늘도 든든해요', '살짝 살펴봐 주세요', '지금 확인해 주세요'][level], icon: ['shield', 'eye', 'alert'][level], tone: ['ok', 'warn', 'bad'][level] };
   }
   function hero() {
     try {

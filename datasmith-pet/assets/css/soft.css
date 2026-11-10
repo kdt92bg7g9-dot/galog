@@ -1,0 +1,24 @@
+/* Pet · 부드러운 화면 — 「오늘 한눈에」 카드와 접이식 카드. 글꼴은 기존 그대로(상속), 색은 서비스 색 토큰만 써서 라이트·다크 모두 읽혀요. */
+.sf-hero{color:var(--u-ink,var(--ink,#101917));background:var(--u-surf,var(--paper,#fff));border:1px solid var(--u-hair,var(--line,#ddd));border-radius:20px;padding:16px;margin:0 0 16px}
+.sf-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.sf-av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--u-soft,rgba(15,74,63,.1));color:var(--u-acc,#0F4A3F);flex:0 0 44px}
+.sf-who{display:flex;flex-direction:column;min-width:0;flex:1}.sf-who b{font-size:16px;font-weight:700}.sf-who span{font-size:12px;opacity:.7}
+.sf-state{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:var(--u-soft,rgba(15,74,63,.1));color:var(--u-acc,#0F4A3F);max-width:100%}
+.sf-state div{display:flex;flex-direction:column;line-height:1.3}.sf-state b{font-size:12.5px;font-weight:700}.sf-state span{font-size:11px;opacity:.8}
+.sf-state.warn{background:rgba(232,176,75,.2);color:var(--u-ink,inherit)}.sf-state.bad{background:rgba(224,98,92,.18);color:var(--u-ink,inherit)}
+.sf-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+@media(max-width:560px){.sf-tiles{grid-template-columns:repeat(2,1fr)}}
+.sf-tile{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:12px;border-radius:16px;border:1px solid var(--u-hair,var(--line,#ddd));background:var(--u-bg,transparent);color:var(--u-ink,inherit);font:inherit;cursor:pointer;min-height:112px;position:relative}
+.sf-tile:hover{border-color:var(--u-acc,#0F4A3F)}
+.sf-ico{color:var(--u-acc,#0F4A3F)}.sf-k{font-size:12px;opacity:.75}.sf-v{font-size:26px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}.sf-v small{font-size:12px;font-weight:500;margin-left:2px;opacity:.7}
+.sf-d{font-size:11px;opacity:.7;line-height:1.35}.sf-vr{margin:2px 0}
+.sf-ring .bg{stroke:var(--u-hair2,rgba(0,0,0,.12))}.sf-ring circle:not(.bg){stroke:var(--u-acc,#0F4A3F);stroke-linecap:round}
+.sf-ring.warn circle:not(.bg){stroke:#E8B04B}.sf-ring.bad circle:not(.bg){stroke:#E0625C}
+.sf-spark{display:flex;align-items:flex-end;gap:3px;height:22px;margin-top:auto;width:100%}.sf-spark i{flex:1;background:var(--u-soft2,rgba(15,74,63,.18));border-radius:3px}.sf-spark i.now{background:var(--u-acc,#0F4A3F)}
+.sf-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.sf-chip{font:inherit;font-size:12px;padding:7px 12px;border-radius:999px;border:1px solid var(--u-hair2,var(--line,#ccc));background:transparent;color:var(--u-ink,inherit);cursor:pointer}
+.sf-chip.bad{border-color:#E0625C;color:var(--u-ink,inherit)}
+/* 상단 큰 제목 — 카드와 같은 둥근 느낌 */
+html[data-ds-service="pet"] .page-head h1{letter-spacing:-.01em}
+html[data-ds-service="pet"] .btn{border-radius:999px}
+html[data-ds-service="pet"] .card{border-radius:18px}
