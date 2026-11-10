@@ -450,6 +450,35 @@ window.MOAPET_HEALTH = (function () {
     SEL = Object.create(null); closeModal(); save(); render(); toast(n + '개 기록을 삭제했어요. 건강 분석에도 바로 반영돼요');
   }
 
+  /* ---------- 산책 기록 수정 창에 붙는 「배변 · 배뇨」 칸 — 이 산책에 연결된 기록을 보여 주고, 추가·수정하면 건강(배변·배뇨) 내역에 그대로 쌓여요 ---------- */
+  function walkLogHtml(walkId) {
+    const ps = (S.poops || []).filter(x => x.walkId === walkId).map(x => ({ k: 'poop', r: x }));
+    const us = (S.pees || []).filter(x => x.walkId === walkId).map(x => ({ k: 'pee', r: x }));
+    const all = ps.concat(us).sort((a, b) => (a.r.ts < b.r.ts ? -1 : 1));
+    const rows = all.map(o => {
+      const r = o.r, d = dt(r.ts), tm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      const t = o.k === 'poop' ? `대변 · ${shapeOf(r.shape).v}단계 ${shapeOf(r.shape).t}${r.color ? ' · ' + esc(r.color) : ''}` : `소변 · ${esc(r.color || '')}${r.status ? ' · ' + esc(r.status) : ''}`;
+      return `<button type="button" class="act-row" data-act="h-walk-rec" data-k="${o.k}" data-v="${r.id}" data-walk="${walkId}" style="width:100%;text-align:left;margin-top:6px"><div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600">${t}</div><div class="tiny muted">${tm} · 눌러서 수정</div></div></button>`;
+    }).join('');
+    return `<div class="field" style="margin-top:12px"><label>배변 · 배뇨 — 이 산책 중 기록 ${all.length}건</label>${rows || '<div class="tiny muted" style="margin-top:6px">연결된 기록이 없어요.</div>'}
+      <div class="chip-wrap" style="margin-top:8px"><button type="button" class="chip" data-act="h-walk-add" data-k="poop" data-v="${walkId}">대변 추가</button><button type="button" class="chip" data-act="h-walk-add" data-k="pee" data-v="${walkId}">소변 추가</button></div>
+      <div class="tiny muted" style="margin-top:6px">추가·수정한 기록은 건강 탭의 배변·배뇨 내역에도 쌓여요. 위에 고친 내용은 그대로 이어서 저장할 수 있어요.</div></div>`;
+  }
+  function stashWalk() {
+    const ids = ['wnDate', 'wnTime', 'wnMin', 'wnKm', 'wnPlace', 'wnMet', 'wnKg', 'wnNote'], o = {};
+    ids.forEach(i => { const e = ph(i); if (e) o[i] = e.value; });
+    window.__wnDraft = o;
+  }
+  window.__wnRestore = function () {
+    const o = window.__wnDraft; window.__wnDraft = null; if (!o) return;
+    Object.keys(o).forEach(i => { const e = ph(i); if (e) { e.value = o[i]; if (i === 'wnKm') e.dataset.t = '1'; } });
+  };
+  function backToWalk() {
+    const id = window.__hBackWalk; window.__hBackWalk = null;
+    if (id && typeof walkNoteModal === 'function') { setTimeout(() => { walkNoteModal(id); if (window.__wnRestore) window.__wnRestore(); }, 0); return true; }
+    return false;
+  }
+
   /* ---------- 저장 · 삭제 · 이벤트 ---------- */
   function ph(c) { return document.getElementById(c); }
   function savePoop(editId, walkId) {
@@ -465,7 +494,7 @@ window.MOAPET_HEALTH = (function () {
     S.poops = S.poops || [];
     if (editId) { const i = S.poops.findIndex(x => x.id === editId); if (i >= 0) S.poops[i] = rec; }
     else S.poops.push(rec);
-    window.__hPhoto = null; closeModal(); save(); render(); toast(editId ? '대변 기록을 수정했어요' : '대변 기록을 저장했어요');
+    window.__hPhoto = null; closeModal(); save(); render(); toast(editId ? '대변 기록을 수정했어요' : '대변 기록을 저장했어요'); backToWalk();
   }
   function savePee(editId, walkId) {
     const ts = (ph('huTs') || {}).value; if (!ts) { toast('날짜를 확인해 주세요'); return; }
@@ -477,7 +506,7 @@ window.MOAPET_HEALTH = (function () {
     S.pees = S.pees || [];
     if (editId) { const i = S.pees.findIndex(x => x.id === editId); if (i >= 0) S.pees[i] = rec; }
     else S.pees.push(rec);
-    closeModal(); save(); render(); toast(editId ? '소변 기록을 수정했어요' : '소변 기록을 저장했어요');
+    closeModal(); save(); render(); toast(editId ? '소변 기록을 수정했어요' : '소변 기록을 저장했어요'); backToWalk();
   }
   function saveUtest(editId) {
     const ts = (ph('htTs') || {}).value; if (!ts) { toast('검사 날짜를 확인해 주세요'); return; }
@@ -499,16 +528,20 @@ window.MOAPET_HEALTH = (function () {
   document.addEventListener('click', (e) => {
     const el = e.target.closest('[data-act]'); if (!el) return;
     const act = el.dataset.act, v = el.dataset.v;
+    if (act === 'close-modal' && window.__hBackWalk) { if (ph('hpTs') || ph('huTs')) backToWalk(); else window.__hBackWalk = null; }
     if (act === 'walk-start' || act === 'add-weight') { try { closeModal(); } catch (e2) {} }
     switch (act) {
-      case 'h-poop-add': e.preventDefault(); poopModal('', null); break;
-      case 'h-pee-add': e.preventDefault(); peeModal('', null); break;
+      case 'h-poop-add': e.preventDefault(); window.__hBackWalk = null; poopModal('', null); break;
+      case 'h-pee-add': e.preventDefault(); window.__hBackWalk = null; peeModal('', null); break;
       case 'h-utest-add': e.preventDefault(); utestModal(''); break;
       case 'h-poop-edit': poopModal(v, null); break;
       case 'h-pee-edit': peeModal(v, null); break;
       case 'h-utest-edit': utestModal(v); break;
       case 'h-poop-del': del('poop', v); break;
       case 'h-pee-del': del('pee', v); break;
+      case 'h-walk-add': { e.preventDefault(); const w = (S.walks || []).find(x => x.id === v); if (!w) break; stashWalk(); window.__hBackWalk = v;
+        const pre = { ts: w.end || w.start, walkId: v }; if (el.dataset.k === 'pee') peeModal('', pre); else poopModal('', pre); break; }
+      case 'h-walk-rec': { e.preventDefault(); stashWalk(); window.__hBackWalk = el.dataset.walk; if (el.dataset.k === 'pee') peeModal(v, null); else poopModal(v, null); break; }
       case 'h-save-poop': e.preventDefault(); savePoop(v, el.dataset.walk || ''); break;
       case 'h-save-pee': e.preventDefault(); savePee(v, el.dataset.walk || ''); break;
       case 'h-save-utest': e.preventDefault(); saveUtest(v); break;
@@ -593,7 +626,7 @@ window.MOAPET_HEALTH = (function () {
   ].join('');
   document.head.appendChild(css);
 
-  H.homeCard = homeCard; H.viewReport = viewReport; H.walkEndModal = walkEndModal; H.applyWalkWeight = applyWalkWeight;
+  H.homeCard = homeCard; H.viewReport = viewReport; H.walkEndModal = walkEndModal; H.applyWalkWeight = applyWalkWeight; H.walkLogHtml = walkLogHtml;
   H.__test = { bulkDelete: bulkDelete, bulkEditApply: bulkEditApply, partitionKeys: partitionKeys };
   watchView();
   return H;

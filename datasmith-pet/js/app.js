@@ -4203,6 +4203,7 @@ function walkNoteModal(id) {
         <input class="input" type="number" step="0.05" id="wnKg" value="${w.weightKg || ''}" style="font-family:var(--mono)" placeholder="${(S.weights || []).slice().sort((a, b) => (a.date < b.date ? 1 : -1))[0] ? (S.weights || []).slice().sort((a, b) => (a.date < b.date ? 1 : -1))[0].kg : ''}">
         <div class="tiny muted" style="margin-top:6px">${w.weightKg ? (w.weightSrc === 'carried' ? '지금 “이전 측정값 재사용”으로 기록돼 있어요.' : '지금 “직접 측정”으로 기록돼 있어요.') : '비워 두면 몸무게 없는 산책 기록으로 남아요.'} 직접 잰 새 값은 체중 기록에도 자동으로 추가돼요.</div>
       </div>
+      ${window.MOAPET_HEALTH && window.MOAPET_HEALTH.walkLogHtml ? window.MOAPET_HEALTH.walkLogHtml(w.id) : ''}
       ${window.WalkMulti ? window.WalkMulti.photoHtml('wn') : ''}
       <div class="field" style="margin-top:12px"><label>메모</label>
         <textarea class="input" id="wnNote" rows="4" style="height:auto;font-family:inherit;line-height:1.55;padding:10px" placeholder="산책 메모 입력">${esc(w.note || '')}</textarea>
