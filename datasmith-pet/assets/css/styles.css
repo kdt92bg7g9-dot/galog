@@ -547,6 +547,8 @@ img{display:block;max-width:100%}
 
 /* runtime layout additions */
 .dash-grid{display:grid;grid-template-columns:minmax(0,1fr) 316px;gap:22px;align-items:start}
+/* 오른쪽 칸(다음 접종 등)이 위 카드에 붙어 겹쳐 보이던 문제: 왼쪽 칸 제목의 윗 여백(34px)과 맞춰 아래로 내림 */
+.dash-grid>div:last-child{padding-top:34px}
 .chart{display:flex;align-items:flex-end;gap:7px;height:92px;padding-top:4px}
 .chart .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%}
 .chart .v{font-family:var(--mono);font-size:9.5px;color:var(--ink-3);height:12px}
