@@ -266,7 +266,7 @@
 
   /* ---------- 입력: 부위 선택 → 종목 고르기 ---------- */
   function viewInput() {
-    var h = '<div class="card"><h2>오늘은 어떤 운동을 하시겠어요?</h2><div class="chips" style="margin-bottom:10px">' + SPORTS.map(function (s) { return '<button type="button" data-act="sport" data-v="' + s[0] + '" aria-pressed="' + (S.sport === s[0]) + '">' + s[1] + '</button>'; }).join('') + '</div>';
+    var h = '<div class="card"><h2>오늘은 어떤 운동을 하시겠어요?</h2><div class="chips" style="margin-bottom:10px">' + SPORTS.map(function (s) { return '<button type="button" data-act="sport" data-v="' + s[0] + '" aria-pressed="' + (S.sport === s[0]) + '">' + s[1] + '</button>'; }).join('') + (X('WK_FLOW') ? '<button type="button" class="sportnew" data-act="sportAdd">+ 종목 추가</button>' : '') + '</div>';
     if (S.sport !== 'gym') return head0(h + (X('WK_FLOW') ? WK_FLOW.input(S.sport) : '') + '</div>');
     var rc = recs(), rt = routineHtml(true);
     if (rc.length) h += '<div class="rec"><div class="sub" style="margin-bottom:6px">추천 (내 기록 기준)</div>' + rc.map(function (r, i) { return '<button type="button" class="btn sm" data-act="rec" data-v="' + i + '">' + esc(r.t) + '</button>'; }).join('') + '</div>';

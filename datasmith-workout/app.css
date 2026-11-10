@@ -190,3 +190,6 @@ button,[data-act],.stp input{touch-action:manipulation;-webkit-tap-highlight-col
 .pop .chips{margin-top:6px}
 .chips .pp{border-style:dashed;color:var(--mid)}
 @media (prefers-reduced-motion:reduce){.ring .rp{transition:none}}
+
+/* 입력 탭: + 종목 추가 칩(일반 종목 칩과 색을 다르게) */
+.chips button.sportnew{border:1px dashed var(--gold);color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,transparent);font-weight:700}

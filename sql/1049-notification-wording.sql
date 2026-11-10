@@ -1,7 +1,7 @@
 -- ============================================================
 -- 1049-notification-wording.sql  (v3.02.3)
 -- 알림 문구를 쉬운 말로 · 서비스 이름 표기 통일
---   · 「cnc 이용 권한이 추가되었습니다」 → 「C/C 이용 권한이 추가됐어요」 (Asset·Pet·CV·Business·Workout·C/C 모두 같은 형식)
+--   · 「cnc 이용 권한이 추가되었습니다」 → 「DATASMITH C/C 이용 권한이 추가됐어요」 (DATASMITH Asset·Pet·CV·Business·Workout·C/C 모두 같은 형식)
 --   · 「~되었습니다」 → 「~됐어요」 등 알림을 만드는 함수 속 문구와, 이미 쌓인 알림 제목을 함께 정리
 -- 표·데이터 구조·알림 종류 값(event_key 등)은 바꾸지 않습니다. 글자만 바뀝니다.
 -- 여러 번 실행해도 안전합니다. 되돌리기: 1049-notification-wording-rollback.sql(서비스 이름 표기만 복원, 문장은 원문 파일에서 재설치)
@@ -38,7 +38,7 @@ begin
                                 else new.service_key end;
     insert into public.livera_notifications(user_id, svc, notification_type, title, body, href, important, dedupe_key)
     values (new.user_id, new.service_key, 'entitlement',
-      lbl || ' 이용 권한이 추가됐어요.',
+      'DATASMITH ' || lbl || ' 이용 권한이 추가됐어요.',
       case new.source when 'free7' then '7일 무료 체험이 시작됐어요.'
                       when 'admin' then '운영자가 이용 권한을 추가했어요.'
                       else '이용 권한이 활성화됐어요.' end
@@ -65,11 +65,10 @@ begin
   end loop;
 
   -- 3) 이미 쌓인 알림 정리: 서비스 이름 표기 + 제목 문구(본문은 구체적 문구만)
-  update public.livera_notifications set title =
-      regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(title,
-        '^DATASMITH Asset 이용 권한', 'Asset 이용 권한'), '^DATASMITH Pet 이용 권한', 'Pet 이용 권한'), '^DATASMITH CV 이용 권한', 'CV 이용 권한'),
-        '^(business|Business) 이용 권한', 'Business 이용 권한'), '^(workout|Workout) 이용 권한', 'Workout 이용 권한'), '^(cnc|CNC) 이용 권한', 'C/C 이용 권한')
-   where notification_type = 'entitlement' and title ~ '^(DATASMITH (Asset|Pet|CV)|business|Business|workout|Workout|cnc|CNC) 이용 권한';
+  update public.livera_notifications set title = 'DATASMITH ' || case lower(substring(title from '^(?:DATASMITH )?(\S+) 이용 권한'))
+      when 'asset' then 'Asset' when 'pet' then 'Pet' when 'cv' then 'CV' when 'business' then 'Business'
+      when 'workout' then 'Workout' else 'C/C' end || substring(title from ' 이용 권한.*$')
+   where notification_type = 'entitlement' and title ~ '^(DATASMITH )?(Asset|Pet|CV|business|Business|workout|Workout|cnc|CNC) 이용 권한';
   get diagnostics c = row_count; n_rows := n_rows + c;
 
   for i in 1..array_length(pairs,1) loop
