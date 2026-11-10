@@ -362,3 +362,9 @@ html[data-ds-service="pet"][data-ds-theme="dark"] .h-cell,html[data-ds-service="
 html[data-ds-service="pet"] .chip.sig.on,html[data-ds-service="pet"][data-ds-theme="dark"] .chip.sig.on{background:var(--u-acc);border-color:var(--u-acc);color:var(--u-on);box-shadow:none}
 html[data-ds-service="pet"] .chip.sig.on .pct{background:rgba(0,0,0,.18);color:inherit}
 html[data-ds-service="pet"][data-ds-theme="dark"] .chip.on:not(.sig),html[data-ds-service="pet"][data-ds-theme="dark"] .vf-chip.on{background:var(--u-acc);border-color:var(--u-acc);color:var(--u-on)}
+
+/* Pet 형광 표시(.hl) — 어두운 화면에서 밝은 글자가 형광 배경에 묻히던 문제: 형광 위 글자는 항상 진하게 */
+html[data-ds-service="pet"] .hl,html[data-ds-service="pet"] .hl *{color:#101917}
+html[data-ds-service="pet"] .hl.sig,html[data-ds-service="pet"] .hl.sig *{color:#101917}
+html[data-ds-service="pet"] .day.on .dt{color:#101917}
+html[data-ds-service="pet"] ::selection{background:#E9F87A;color:#101917}
