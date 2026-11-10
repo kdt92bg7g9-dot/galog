@@ -27,21 +27,21 @@ table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}th,td{
 #blocked{display:none;text-align:center;padding:60px 20px}
 @media(max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}}
 </style>
-<script src="/ds-mfa.js?v=424531b855"></script>
+<script src="/ds-mfa.js?v=de9f50a44e"></script>
 <script>if(location.hash==="#embed"&&window.top!==window.self){document.documentElement.classList.add("embed");document.write("<style>.embed .tag{display:none}.embed .wrap{padding-top:6px}</style>")}</script>
 </head>
 <body>
 <div class="wrap" id="app" style="display:none">
   <div class="tag">DATASMITH ADMIN</div>
   <h1>서비스 평가 집계</h1>
-  <p class="sub">이용자가 남긴 별점·희망 월 구독료·의견을 모아 봅니다. 이메일은 표시하지 않고 익명 코드만 보입니다. 희망 금액은 "의견"이며 실제 요금을 확정하지 않습니다. 표본이 작을 때(10명 미만)는 참고만 하세요.</p>
+  <p class="sub">이용자가 남긴 별점·희망 월 구독료·의견을 모아 봐요. 이메일은 표시하지 않고 익명 코드만 보여요. 희망 금액은 "의견"이며 실제 요금을 확정하지 않아요. 표본이 작을 때(10명 미만)는 참고만 하세요.</p>
   <div class="row"><select id="svc" aria-label="서비스"><option value="">전체 서비스</option></select><button id="dl" class="primary">집계 결과 CSV 내려받기</button><button id="dl2">전체 응답 CSV</button></div>
   <p class="msg" id="msg" role="status"></p>
-  <div id="box">불러오는 중입니다</div>
+  <div id="box">불러오는 중이에요</div>
   <div class="card"><h2>설문 노출 설정</h2><p class="sub" id="cfg"></p>
     <div class="row"><button id="ph-early">초창기(여러 번 표시)</button><button id="ph-paid">유료화 이후(서비스당 1번)</button></div></div>
 </div>
-<div id="blocked"><h1>접근 권한이 없습니다</h1><p class="sub">최고관리자만 볼 수 있는 화면입니다.</p></div>
+<div id="blocked"><h1>접근 권한이 없어요</h1><p class="sub">최고관리자만 볼 수 있는 화면이에요.</p></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 "use strict";
@@ -69,7 +69,7 @@ async function boot(){
 }
 async function load(){
   var r=await sb.rpc('ds_feedback_summary');
-  if(r.error){$('box').innerHTML='<div class="card">불러오지 못했습니다 — '+esc(r.error.message)+' (SQL 1037 적용 여부를 확인하세요)</div>';return}
+  if(r.error){$('box').innerHTML='<div class="card">불러오지 못했어요 — '+esc(r.error.message)+' (SQL 1037 적용 여부를 확인하세요)</div>';return}
   SUM=r.data;draw();
 }
 function bars(obj,keys,labels){var mx=Math.max.apply(null,keys.map(function(k){return obj[k]||0}).concat([1]));
@@ -80,7 +80,7 @@ function draw(){
   h+='<div class="card"><h2>별점 분포</h2>'+bars(d.stars||{},['5','4','3','2','1'],{5:'★5',4:'★4',3:'★3',2:'★2',1:'★1'})+'</div>';
   h+='<div class="card"><h2>유료가 되어도 계속 쓸 의향</h2>'+bars(d.intent||{},['yes','maybe','no'],INT)+'</div>';
   h+='<div class="card"><h2>희망 월 구독료 구간</h2>'+bars(d.bands||{},['free','p1','p2','p3','p4','p5','custom'],BAND)+'<p class="sub" style="margin-top:8px">직접 입력한 금액 평균 '+won(d.price_avg)+' · 중앙값 '+won(d.price_median)+'</p></div>';
-  h+='<div class="card"><h2>서비스별</h2><div class="tw"><table><tr><th>서비스</th><th>평가 수</th><th>평균 별점</th><th>희망 금액 중앙값</th><th>나중에</th><th>다시 안 봄</th></tr>'+((d.by_service||[]).map(function(x){return '<tr><td>'+esc(SVC[x.service]||x.service)+'</td><td>'+x.n+'</td><td>'+(x.avg_stars==null?'—':x.avg_stars)+'</td><td>'+won(x.price_median)+'</td><td>'+x.later+'</td><td>'+x.never+'</td></tr>'}).join('')||'<tr><td colspan="6">아직 응답이 없습니다.</td></tr>')+'</table></div></div>';
+  h+='<div class="card"><h2>서비스별</h2><div class="tw"><table><tr><th>서비스</th><th>평가 수</th><th>평균 별점</th><th>희망 금액 중앙값</th><th>나중에</th><th>다시 안 봄</th></tr>'+((d.by_service||[]).map(function(x){return '<tr><td>'+esc(SVC[x.service]||x.service)+'</td><td>'+x.n+'</td><td>'+(x.avg_stars==null?'—':x.avg_stars)+'</td><td>'+won(x.price_median)+'</td><td>'+x.later+'</td><td>'+x.never+'</td></tr>'}).join('')||'<tr><td colspan="6">아직 응답이 없어요.</td></tr>')+'</table></div></div>';
   $('box').innerHTML=h;
   var sel=$('svc');if(sel.options.length<2)(d.by_service||[]).forEach(function(x){var o=document.createElement('option');o.value=x.service;o.textContent=SVC[x.service]||x.service;sel.appendChild(o)});
   var c=d.config||{};$('cfg').textContent='현재 단계: '+(d.phase==='paid'?'유료화 이후 (서비스당 1번만 표시)':'초창기 (최대 '+c.max_prompts+'번, '+c.cooldown_days+'일 간격)')+' · 서비스에 '+Math.round(c.min_seconds/60*10)/10+'분 이상 머물고 '+c.min_visits+'번 이상 방문한 이용자에게 표시';
@@ -93,19 +93,19 @@ function dlSummary(){
   Object.keys(BAND).forEach(function(k){rows.push(['구간: '+BAND[k],(d.bands||{})[k]||0])});
   rows.push([],['서비스','평가 수','평균 별점','희망 금액 중앙값(원)','나중에','다시 안 봄']);
   (d.by_service||[]).forEach(function(x){rows.push([SVC[x.service]||x.service,x.n,x.avg_stars,x.price_median,x.later,x.never])});
-  download('datasmith-서비스평가-집계-'+stamp()+'.csv',rows);msg('집계 결과를 내려받았습니다.');
+  download('datasmith-서비스평가-집계-'+stamp()+'.csv',rows);msg('집계 결과를 내려받았어요.');
 }
 async function dlAll(){
   var r=await sb.rpc('ds_feedback_list',{p_limit:20000,p_service:$('svc').value||null});
-  if(r.error)return msg('내려받지 못했습니다 — '+r.error.message,true);
+  if(r.error)return msg('내려받지 못했어요 — '+r.error.message,true);
   var rows=[['시각(UTC)','서비스','구분','별점','계속 쓸 의향','희망 구간','희망 금액(원)','의견','단계','버전','익명 코드']];
   (r.data||[]).forEach(function(x){rows.push([x.created_at,SVC[x.service]||x.service,x.action==='submit'?'제출':x.action==='later'?'나중에':'다시 안 봄',x.stars,INT[x.intent]||'',BAND[x.price_band]||'',x.price_krw,x.comment,x.phase,x.app_version,x.anon])});
-  download('datasmith-서비스평가-응답-'+stamp()+'.csv',rows);msg((r.data||[]).length+'건을 내려받았습니다. 이메일은 포함되지 않습니다.');
+  download('datasmith-서비스평가-응답-'+stamp()+'.csv',rows);msg((r.data||[]).length+'건을 내려받았어요. 이메일은 포함되지 않아요.');
 }
 async function setPhase(ph){
   if(!confirm((ph==='paid'?'유료화 이후 단계(서비스당 1번만 표시)':'초창기 단계(여러 번 표시)')+'로 바꿀까요?'))return;
   var r=await sb.rpc('ds_feedback_set_phase',{p_phase:ph});
-  if(r.error)return msg('바꾸지 못했습니다 — '+r.error.message,true);msg('바꿨습니다.');load();
+  if(r.error)return msg('바꾸지 못했어요 — '+r.error.message,true);msg('바꿨어요.');load();
 }
 boot();
 </script>

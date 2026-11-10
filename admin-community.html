@@ -65,13 +65,13 @@ code.cd{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malg
 <div class="wrap" id="app" style="display:none;padding:28px 16px 60px">
   <div class="tag">DATASMITH ADMIN</div>
   <h1>커뮤니티 관리</h1>
-  <p class="sub">Pet 산책 파티·쪽지 신고를 확인하고 조치합니다. 조치는 「커뮤니티 정책」 제6~8조 절차를 따르며 모든 처리는 이력(감사 로그)에 남습니다. 제재를 줄 때는 이용자에게 보이는 사유를 꼭 적어 주세요. 최고관리자만 볼 수 있습니다.</p>
+  <p class="sub">Pet 산책 파티·쪽지 신고를 확인하고 조치해요. 조치는 「커뮤니티 정책」 제6~8조 절차를 따르며 모든 처리는 이력(감사 로그)에 남아요. 제재를 줄 때는 이용자에게 보이는 사유를 꼭 적어 주세요. 최고관리자만 볼 수 있어요.</p>
   <div class="tabs2" role="group"><button data-t="rep" aria-pressed="true">신고</button><button data-t="san" aria-pressed="false">제재·이의 제기</button><button data-t="log" aria-pressed="false">처리 이력</button></div>
-  <div class="card"><div id="box">불러오는 중입니다</div><p class="msg" id="msg" role="status"></p></div>
+  <div class="card"><div id="box">불러오는 중이에요</div><p class="msg" id="msg" role="status"></p></div>
 </div>
-<div id="blocked"><h1>접근 권한이 없습니다</h1><p class="sub">최고관리자만 볼 수 있는 화면입니다.</p></div>
+<div id="blocked"><h1>접근 권한이 없어요</h1><p class="sub">최고관리자만 볼 수 있는 화면이에요.</p></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="/ds-mfa.js?v=424531b855"></script>
+<script src="/ds-mfa.js?v=de9f50a44e"></script>
 <script>
 "use strict";
 var sb = supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co','sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-');
@@ -96,7 +96,7 @@ async function boot(){
 async function load(){
   var a=await sb.rpc('community_admin_list',{p_status:filt}), b=await sb.rpc('community_admin_sanctions'), c=await sb.rpc('community_admin_audit',{p_limit:100});
   var er=a.error||b.error||c.error;
-  if(er){ $('box').textContent='불러오지 못했습니다 — '+er.message+' (SQL 1034 적용 여부를 확인하세요)'; return }
+  if(er){ $('box').textContent='불러오지 못했어요 — '+er.message+' (SQL 1034 적용 여부를 확인하세요)'; return }
   REP=a.data||[]; SAN=b.data||[]; LOG=c.data||[]; draw();
 }
 function draw(){
@@ -112,7 +112,7 @@ function draw(){
         +(open?'<textarea data-f="note" rows="2" maxlength="300" placeholder="이용자에게 보이는 사유 (경고·제한·정지 때 필수)"></textarea>'
           +'<div class="row"><input class="days" data-f="days" type="number" min="1" max="365" placeholder="일수" aria-label="제한 일수">'
           +'<button data-a="dismiss">문제 없음</button>'+(r.kind!=='chat'?'<button data-a="hide">내용 숨김(삭제)</button>':'')+'<button data-a="warn">경고</button><button data-a="restrict">글쓰기 제한</button><button data-a="suspend">이용 정지</button></div>':'')+'</div>';
-    }).join(''):'<p class="sub" style="margin-top:12px">신고가 없습니다.</p>';
+    }).join(''):'<p class="sub" style="margin-top:12px">신고가 없어요.</p>';
   } else if(tab==='san'){
     h=SAN.length?SAN.map(function(s){
       var pend=s.appeal_status==='pending';
@@ -121,9 +121,9 @@ function draw(){
         +(s.appeal_status?'<p style="margin-top:6px"><b>이의 제기</b> <span class="badge '+(pend?'used':s.appeal_status==='accepted'?'active':'revoked')+'">'+(pend?'검토 대기':s.appeal_status==='accepted'?'수락':'거절')+'</span></p><div class="snap">'+esc(s.appeal_text||'')+'</div>'+(s.appeal_note?'<p class="meta">답변: '+esc(s.appeal_note)+'</p>':''):'')
         +(pend?'<textarea data-f="note" rows="2" maxlength="300" placeholder="이용자에게 보이는 답변"></textarea><div class="row"><button class="primary" data-a="acc-appeal">수락(제재 해제)</button><button data-a="rej-appeal">거절</button></div>'
           :(s.active?'<div class="row"><button data-a="lift">제재 해제</button></div>':''))+'</div>';
-    }).join(''):'<p class="sub" style="margin-top:12px">제재 내역이 없습니다.</p>';
+    }).join(''):'<p class="sub" style="margin-top:12px">제재 내역이 없어요.</p>';
   } else {
-    h=LOG.length?'<table><tr><th>시각</th><th>처리</th><th>관리자</th><th>대상</th><th>내용</th></tr>'+LOG.map(function(l){return '<tr><td>'+fd(l.at)+'</td><td>'+esc(l.action)+'</td><td>'+esc(l.actor||'')+'</td><td>'+esc(l.target||'')+'</td><td>'+esc(l.detail||'')+'</td></tr>'}).join('')+'</table>':'<p class="sub" style="margin-top:12px">이력이 없습니다.</p>';
+    h=LOG.length?'<table><tr><th>시각</th><th>처리</th><th>관리자</th><th>대상</th><th>내용</th></tr>'+LOG.map(function(l){return '<tr><td>'+fd(l.at)+'</td><td>'+esc(l.action)+'</td><td>'+esc(l.actor||'')+'</td><td>'+esc(l.target||'')+'</td><td>'+esc(l.detail||'')+'</td></tr>'}).join('')+'</table>':'<p class="sub" style="margin-top:12px">이력이 없어요.</p>';
   }
   $('box').innerHTML=h; var f=$('f'); if(f) f.onchange=function(){filt=f.value;load()};
 }
@@ -134,7 +134,7 @@ async function onClick(e){
   if(a==='dismiss'||a==='hide'||a==='warn'||a==='restrict'||a==='suspend'){
     if((a==='warn'||a==='restrict'||a==='suspend')&&note.trim().length<2) return msg('이용자에게 보일 사유를 적어 주세요.',true);
     var txt={dismiss:'문제 없음으로 처리',hide:'내용을 삭제(숨김)',warn:'경고 조치',restrict:'글쓰기 제한 조치',suspend:'이용 정지 조치'}[a];
-    if(!confirm(txt+'할까요? 처리 이력이 남습니다.')) return;
+    if(!confirm(txt+'할까요? 처리 이력이 남아요.')) return;
     b.disabled=true; r=await sb.rpc('community_admin_act',{p_id:id,p_action:a,p_days:days,p_note:note.trim()||null});
   } else if(a==='lift'){
     if(!confirm('제재를 해제할까요?')) return; b.disabled=true; r=await sb.rpc('community_admin_lift',{p_id:id,p_note:note.trim()||null});
@@ -142,8 +142,8 @@ async function onClick(e){
     if(!confirm((a==='acc-appeal'?'이의 제기를 수락하고 제재를 해제':'이의 제기를 거절')+'할까요?')) return; b.disabled=true;
     r=await sb.rpc('community_admin_appeal',{p_id:id,p_accept:a==='acc-appeal',p_note:note.trim()||null});
   } else return;
-  if(r.error){b.disabled=false;return msg('처리하지 못했습니다 — '+r.error.message,true)}
-  msg('처리했습니다.'); load();
+  if(r.error){b.disabled=false;return msg('처리하지 못했어요 — '+r.error.message,true)}
+  msg('처리했어요.'); load();
 }
 boot();
 </script>

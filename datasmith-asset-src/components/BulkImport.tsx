@@ -268,7 +268,7 @@ export default function BulkImport() {
         </button>
         <p className="mt-2 text-[11.5px] leading-5 text-slate-500">
           기존에 관리하던 엑셀·CSV·문서 자료를 AI에 전달해 위 지시문과 함께 정리하면, 돌아온 JSON을 아래 표 입력 칸에 그대로
-          붙여넣어 등록할 수 있어요. AI가 임의로 만든 값은 저장되지 않고, 검증 결과가 미리보기로 표시돼요.
+          붙여넣어 등록할 수 있어요. 임의로 채운 값은 저장하지 않고, 검증 결과를 미리보기로 보여 줘요.
         </p>
 
         <div className="mt-3 rounded-[9px] bg-slate-50 p-2.5">

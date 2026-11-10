@@ -200,7 +200,7 @@ export default function LoginPage() {
         </button>
       </form>
 
-      <section className="card card-pad"><h3 className="h-sec">메일이 오지 않는 경우</h3><p className="sub mt-2">기본 발송 서비스는 허용 주소·발송 횟수가 제한돼요. 재요청은 도착 보장이 아니에요. localhost로 이동하면 운영자가 Site URL과 허용 주소를 고쳐야 해요.</p><button type="button" className="btn-ghost mt-2 w-full" disabled={busy} onClick={async()=>{if(!email.includes('@')){setError('위에 이메일을 먼저 입력해 주세요.');return;}setBusy(true);setError('');try{const r=await resendConfirmation(email);if(r.ok)setMessage(r.message);else setError(r.message);}catch{setError('확인 메일 요청에 실패했어요.');}finally{setBusy(false);}}}>가입 확인 메일 다시 받기</button></section>
+      <section className="card card-pad"><h3 className="h-sec">메일이 오지 않는 경우</h3><p className="sub mt-2">기본 발송 서비스는 허용 주소·발송 횟수가 제한돼요. 재요청은 도착 보장이 아니에요. localhost로 이동하면 운영자가 Site URL과 허용 주소를 고쳐야 해요.</p><button type="button" className="btn-ghost mt-2 w-full" disabled={busy} onClick={async()=>{if(!email.includes('@')){setError('위에 이메일을 먼저 입력해 주세요.');return;}setBusy(true);setError('');try{const r=await resendConfirmation(email);if(r.ok)setMessage(r.message);else setError(r.message);}catch{setError('확인 메일을 요청하지 못했어요. 잠시 뒤 다시 눌러 주세요.');}finally{setBusy(false);}}}>가입 확인 메일 다시 받기</button></section>
       <section className="card card-pad">
         <h3 className="h-sec">안전 안내</h3>
         <ul className="mt-1.5 space-y-1">

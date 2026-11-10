@@ -51,7 +51,7 @@ export default function BackupPanel() {
         `내려받았어요 — 자산 ${payload.counts.assets} · 처분 ${payload.counts.disposals} · 사진 ${payload.counts.photos}장`,
       );
     } catch (e) {
-      setError(e instanceof Error ? e.message : '내보내기에 실패했어요.');
+      setError(e instanceof Error ? e.message : '내보내지 못했어요. 잠시 뒤 다시 눌러 주세요.');
     } finally {
       setBusy(false);
     }
@@ -91,12 +91,12 @@ export default function BackupPanel() {
       const r = await restoreBackup(parsed.payload, mode);
       setMessage(
         `${mode === 'replace' ? '교체' : '합치기'} 완료 — 자산 ${r.assets} · 처분 ${r.disposals} · 거래 ${r.transactions} · 사진 ${r.photos}장` +
-          (r.photoFailures > 0 ? ` (사진 ${r.photoFailures}장 실패)` : ''),
+          (r.photoFailures > 0 ? ` (사진 ${r.photoFailures}장은 복구하지 못했어요)` : ''),
       );
       setPendingText('');
       refresh();
     } catch (e) {
-      setError(e instanceof Error ? e.message : '복구에 실패했어요.');
+      setError(e instanceof Error ? e.message : '복구하지 못했어요. 파일을 확인하고 다시 눌러 주세요.');
     } finally {
       setBusy(false);
     }
@@ -110,7 +110,7 @@ export default function BackupPanel() {
     if(!window.confirm('계정의 현재 기록을 모두 삭제해요. 계정과 다른 기기에도 반영돼요. 별도 백업 파일은 남아요. 계속할까요?'))return;
     setBusy(true);setError('');
     try{await clearAllData();setConfirmWipe(false);setMessage('기록 삭제를 요청했어요. 계정 저장 완료 표시를 확인해 주세요. 별도 백업은 남아요.');refresh();}
-    catch(e){setError(e instanceof Error?e.message:'삭제에 실패했어요.');}finally{setBusy(false);}
+    catch(e){setError(e instanceof Error?e.message:'삭제하지 못했어요. 기록은 그대로예요. 연결을 확인하고 다시 눌러 주세요.');}finally{setBusy(false);}
   }
 
   return (

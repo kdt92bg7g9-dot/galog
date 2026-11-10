@@ -326,7 +326,7 @@ footer{flex-wrap:wrap;justify-content:center}
 
 <div class="card rise d2">
   <h2>계정 탈퇴</h2>
-  <p class="warn">연결된 모든 서비스의 기록과 계정이 영구 삭제되고, 되돌릴 수 없어요. 삭제하기 전에 각 서비스에서 백업 파일을 내려받아 두세요.</p>
+  <p class="warn">연결된 모든 서비스의 기록과 계정이 삭제돼요. 삭제하면 되돌릴 수 없으니, 먼저 각 서비스에서 백업 파일을 내려받아 두는 걸 권해요.</p>
   <label>진행하려면 <b>계정 영구 삭제</b>라고 입력하세요</label>
   <input type="text" id="confirm" autocomplete="off" placeholder="계정 영구 삭제">
   <div class="row"><button class="danger" id="btn-del">탈퇴 진행</button></div>
@@ -356,14 +356,14 @@ $('btn-email').onclick=async function(){
   if(!v.includes('@')){say('이메일 주소 형식이 맞지 않아요.',false);return}
   say('확인 메일을 보내고 있어요',true);
   var r=await sb.auth.updateUser({email:v});
-  say(r.error?('실패했어요 — '+r.error.message):'새 이메일 주소로 확인 메일을 보냈어요. 메일의 링크를 누르면 변경이 끝나요. 메일이 안 오면 스팸 메일함을 확인해 보세요.',!r.error);
+  say(r.error?('변경하지 못했어요 — '+r.error.message+'. 잠시 뒤 다시 눌러 주세요.'):'새 이메일 주소로 확인 메일을 보냈어요. 메일의 링크를 누르면 변경이 끝나요. 메일이 안 오면 스팸 메일함을 확인해 보세요.',!r.error);
 };
 $('btn-pw').onclick=async function(){
   if($('pw1').value.length<8){say('비밀번호는 8자 이상으로 입력해 주세요.',false);return}
   if($('pw1').value!==$('pw2').value){say('비밀번호가 서로 달라요.',false);return}
   say('변경하고 있어요',true);
   var r=await sb.auth.updateUser({password:$('pw1').value});
-  if(r.error){say('실패했어요 — '+r.error.message,false);return}
+  if(r.error){say('변경하지 못했어요 — '+r.error.message+'. 잠시 뒤 다시 눌러 주세요.',false);return}
   $('pw1').value='';$('pw2').value='';say('비밀번호를 바꿨어요.',true);
 };
 $('btn-out').onclick=async function(){await sb.auth.signOut();location.replace('/login.html')};
@@ -446,7 +446,7 @@ $('btn-del').onclick=async function(){
 <div id="notif-prefs-root"></div>
 <footer style="margin-top:36px;font-size:11px;color:var(--mid);display:flex;gap:18px;align-items:center;flex-wrap:wrap" data-ds-links><a href="/brand.html" style="color:inherit">BI/CI 소개</a><a href="/policies/privacy.html" style="color:inherit">개인정보 처리방침</a><a href="/policies/terms.html" style="color:inherit">이용약관</a><a href="/policies/community.html" style="color:inherit">커뮤니티 정책</a><a href="/version.html" style="color:inherit">버전 관리</a><span style="letter-spacing:.1em">© DATASMITH</span></footer>
 <div class="ds-biz" style="margin-top:10px;font-size:11px;line-height:1.8;color:var(--mid);word-break:keep-all">이메일 : <a href="mailto:admin@datasmith.co.kr?subject=%5BDATASMITH%20%EB%AC%B8%EC%9D%98%5D&amp;body=%EB%AC%B8%EC%9D%98%20%EB%82%B4%EC%9A%A9%EC%9D%84%20%EC%A0%81%EC%96%B4%20%EC%A3%BC%EC%84%B8%EC%9A%94.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EC%9D%B4%EC%9A%A9%20%EC%A4%91%EC%9D%B8%20%EC%84%9C%EB%B9%84%EC%8A%A4%3A%20" style="color:inherit!important;text-decoration:underline;font:inherit!important;display:inline!important;padding:0!important;margin:0!important;min-height:0!important;width:auto!important;border:0!important;letter-spacing:inherit!important">admin@datasmith.co.kr</a><br>대표자 : 현기범<b style="display:block;margin-top:.8em;font-weight:700;color:var(--white,var(--ink,#F4F3EF))">본 서비스는 현재 시점에서 영업(사업) 활동을 영위하고 있지 않습니다. 추후 영업 활동을 시작하거나 법인으로 전환하는 경우, 서비스 홈 화면에 사전 공지한 후 사업자 정보 등 추가 정보를 기재할 예정입니다. 공지는 상시 게시될 수 있으며, 공지 후 내용이 변경될 수 있습니다.</b></div>
-<script src="/ds-mfa.js?v=424531b855"></script>
+<script src="/ds-mfa.js?v=de9f50a44e"></script>
 <script src="/membership-ui.js?v=957adeb4ee"></script>
 <script>
 (function(){
@@ -649,7 +649,7 @@ $('btn-del').onclick=async function(){
   var SV=[['livfolio','Asset',1],['moapet','Pet',1],['business','Business',1],['workout','Workout',1]];
   var BM=[['report','대시보드·보고서'],['entry','매출·비용 입력'],['inv','재고'],['fix','고정비'],['asset','자산·감가상각'],['tax','세금 계산'],['ar','거래처·미수/미지급'],['goal','월 목표'],['cats','항목 관리']],BL={none:'없음',view:'보기',edit:'편집'};
   var BP={all:['전체 편집',{report:'edit',entry:'edit',inv:'edit',fix:'edit',asset:'edit',tax:'edit',ar:'edit',goal:'edit',cats:'edit'}],work:['입력 담당',{entry:'edit',inv:'edit'}],read:['보기 전용',{report:'view',entry:'view',inv:'view',fix:'view',asset:'view',ar:'view',goal:'view'}]};
-  function bizPanel(x){var sc=((x.my_scope||{}).business||{}).perms||{};return '<div class="sh-p" data-pp="'+x.id+'"><p class="sub" style="margin:0 0 4px">메뉴별 권한 · 내 모든 사업장에 적용돼요 (새 사업장도 자동)</p><div class="pr">'+Object.keys(BP).map(function(k){return '<button type="button" data-bp="'+k+'">'+BP[k][0]+'</button>'}).join('')+'</div>'+BM.map(function(m){var v=sc[m[0]]||'none';return '<div class="r"><span>'+m[1]+'</span><select data-pm="'+m[0]+'" aria-label="'+m[1]+' 권한">'+['none','view','edit'].map(function(l){return '<option value="'+l+'"'+(v===l?' selected':'')+'>'+BL[l]+'</option>'}).join('')+'</select></div>'}).join('')+'<button type="button" class="sv" data-ps="'+x.id+'" style="margin-top:8px;width:100%">권한 저장</button><p class="sub" style="margin:6px 0 0">비워 두면 「보기 전용」으로 시작합니다. 저장하면 상대에게 즉시 적용됩니다.</p></div>'}
+  function bizPanel(x){var sc=((x.my_scope||{}).business||{}).perms||{};return '<div class="sh-p" data-pp="'+x.id+'"><p class="sub" style="margin:0 0 4px">메뉴별 권한 · 내 모든 사업장에 적용돼요 (새 사업장도 자동)</p><div class="pr">'+Object.keys(BP).map(function(k){return '<button type="button" data-bp="'+k+'">'+BP[k][0]+'</button>'}).join('')+'</div>'+BM.map(function(m){var v=sc[m[0]]||'none';return '<div class="r"><span>'+m[1]+'</span><select data-pm="'+m[0]+'" aria-label="'+m[1]+' 권한">'+['none','view','edit'].map(function(l){return '<option value="'+l+'"'+(v===l?' selected':'')+'>'+BL[l]+'</option>'}).join('')+'</select></div>'}).join('')+'<button type="button" class="sv" data-ps="'+x.id+'" style="margin-top:8px;width:100%">권한 저장</button><p class="sub" style="margin:6px 0 0">비워 두면 「보기 전용」으로 시작해요. 저장하면 상대에게 바로 적용돼요.</p></div>'}
   function $s(i){return document.getElementById(i)}
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(ch){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]})}
   function say(t,ok){var m=$s('sh-msg');m.textContent=t;m.className='msg '+(ok?'ok':'bad')}

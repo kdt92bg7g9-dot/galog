@@ -53,9 +53,9 @@ body.chk header,body.chk #nav,body.chk #main{visibility:hidden}
 <header><span class="logo"><img src="/brand/datasmith-on-dark.svg?v=31e8f82b17" alt="DATASMITH" style="height:18px;width:auto;display:block"></span><span class="con">ADMIN CONSOLE</span><span class="sp"></span><span class="who" id="who"></span><a href="/account.html">내 계정</a></header>
 <nav id="nav" aria-label="관리 메뉴"></nav>
 <main id="main"><div id="home"></div></main>
-<div id="blocked"><h1>접근 권한이 없습니다</h1><p style="color:var(--mid);margin-top:8px;font-size:13px">이 화면은 최고관리자만 열 수 있습니다.<br>아래 버튼으로 돌아가 주세요.</p><div style="margin-top:18px"><a class="pri" href="/account.html">내 계정으로 돌아가기</a><a href="/">홈으로</a></div></div>
+<div id="blocked"><h1>접근 권한이 없어요</h1><p style="color:var(--mid);margin-top:8px;font-size:13px">이 화면은 최고관리자만 열 수 있어요.<br>아래 버튼으로 돌아가 주세요.</p><div style="margin-top:18px"><a class="pri" href="/account.html">내 계정으로 돌아가기</a><a href="/">홈으로</a></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="/ds-mfa.js?v=424531b855"></script>
+<script src="/ds-mfa.js?v=de9f50a44e"></script>
 <script>
 "use strict";
 var sb=supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co','sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-');
@@ -77,17 +77,17 @@ var IC={
 /* 메뉴: 이름 · 아이콘 · 페이지 · 설명 · super(최고관리자 전용 여부). 새 관리 화면은 여기에 한 줄만 추가하세요. */
 var GROUPS=[
  {t:'회원·권한',items:[
-  {id:'members',n:'회원 권한 관리',i:'users',u:'/admin-members.html',d:'회원 등급·이용 서비스·만료일을 확인하고 바꿉니다.',super:1},
-  {id:'codes',n:'코드 관리',i:'key',u:'/admin-codes.html',d:'쿠폰·초대 코드를 만들고 사용 현황을 봅니다.',super:1},
+  {id:'members',n:'회원 권한 관리',i:'users',u:'/admin-members.html',d:'회원 등급·이용 서비스·만료일을 확인하고 바꿔요.',super:1},
+  {id:'codes',n:'코드 관리',i:'key',u:'/admin-codes.html',d:'쿠폰·초대 코드를 만들고 사용 현황을 봐요.',super:1},
   {id:'storage',n:'저장 용량 관리',i:'disk',u:'/admin-storage.html',d:'이용자별 사용량 집계, 추가 용량 신청 승인·직접 부여.',super:1},
-  {id:'dormant',n:'휴면 계정 관리',i:'moon',u:'/admin-dormant.html',d:'휴면 예정·휴면 계정을 확인합니다.',super:1}]},
+  {id:'dormant',n:'휴면 계정 관리',i:'moon',u:'/admin-dormant.html',d:'휴면 예정·휴면 계정을 확인해요.',super:1}]},
  {t:'홈페이지',items:[
-  {id:'notice',n:'공지',i:'bell',u:'/admin-notice.html',d:'홈에 보이는 공지를 올리고 내립니다.',super:1},
-  {id:'site',n:'조건 설정',i:'sliders',u:'/admin-site.html',d:'서비스별 공개·점검 등 홈페이지 조건을 설정합니다.',super:1}]},
+  {id:'notice',n:'공지',i:'bell',u:'/admin-notice.html',d:'홈에 보이는 공지를 올리고 내려요.',super:1},
+  {id:'site',n:'조건 설정',i:'sliders',u:'/admin-site.html',d:'서비스별 공개·점검 등 홈페이지 조건을 설정해요.',super:1}]},
  {t:'운영',items:[
-  {id:'community',n:'커뮤니티 관리',i:'chat',u:'/admin-community.html',d:'신고 처리, 제재, 이의 제기를 다룹니다.',super:1},
-  {id:'workout',n:'Workout 관리',i:'dumbbell',u:'/admin-experts.html',d:'전문가 인증 심사와 신고를 처리합니다.',super:1},
-  {id:'chat',n:'실시간 문의',i:'chat',u:'/admin-chat.html',d:'회원 1:1 문의에 바로 답하고, 문의 유형·응답 시간·키워드를 분석합니다.',super:1},
+  {id:'community',n:'커뮤니티 관리',i:'chat',u:'/admin-community.html',d:'신고 처리, 제재, 이의 제기를 다뤄요.',super:1},
+  {id:'workout',n:'Workout 관리',i:'dumbbell',u:'/admin-experts.html',d:'전문가 인증 심사와 신고를 처리해요.',super:1},
+  {id:'chat',n:'실시간 문의',i:'chat',u:'/admin-chat.html',d:'회원 1:1 문의에 바로 답하고, 문의 유형·응답 시간·키워드를 분석해요.',super:1},
   {id:'feedback',n:'서비스 평가 집계',i:'star',u:'/admin-feedback.html',d:'별점·희망 구독료·의견 집계와 CSV 내려받기.',super:1},
   {id:'audit',n:'관리자 활동 기록',i:'shield',u:'/admin-audit.html',d:'관리자가 한 조회·변경 기록(수정·삭제 불가). 2단계 인증 상태는 내 계정에서.',super:1},
   {id:'payments',n:'결제 관리',i:'card',u:'/admin-payments.html',d:'결제 스위치(기본 꺼짐)·가격표·주문 현황.',super:1},
@@ -97,7 +97,7 @@ var ROLE='admin',ITEMS=[];
 function svg(n){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(IC[n]||'')+'</svg>'}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function build(){
-  var nav='',home='<h1>ADMIN CONSOLE</h1><p class="sub">운영에 필요한 모든 관리 화면을 한곳에 모았습니다. 왼쪽(모바일은 위) 메뉴에서 고르세요.</p>';
+  var nav='',home='<h1>ADMIN CONSOLE</h1><p class="sub">운영에 필요한 모든 관리 화면을 한곳에 모았어요. 왼쪽(모바일은 위) 메뉴에서 골라 주세요.</p>';
   GROUPS.forEach(function(g){
     var its=g.items.filter(function(x){return !x.super||ROLE==='super_admin'});if(!its.length)return;
     nav+='<h3>'+esc(g.t)+'</h3>';home+='<div class="grp">'+esc(g.t)+'</div><div class="grid">';

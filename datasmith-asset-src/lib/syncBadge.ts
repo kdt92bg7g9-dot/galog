@@ -14,7 +14,7 @@ export const SHORT_LABEL: Record<string, string> = {
   saving: '저장 중',
   starting: '확인 중',
   offline: '연결 대기',
-  error: '저장 실패',
+  error: '저장 못 함',
   conflict: '확인 필요.',
 };
 

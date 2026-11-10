@@ -31,6 +31,12 @@
 /brand/business-on-dark.svg
   Cache-Control: public, max-age=2592000
 
+/brand/card-back.png
+  Cache-Control: public, max-age=2592000
+
+/brand/card-front.png
+  Cache-Control: public, max-age=2592000
+
 /brand/cnc-on-dark.svg
   Cache-Control: public, max-age=2592000
 

@@ -65,29 +65,29 @@ button:disabled{opacity:.45;cursor:default}
 .sw input{width:22px;height:22px;flex:none;padding:0;margin:0}
 a.mt{color:var(--white);text-decoration:underline;text-underline-offset:3px}
 </style>
-<script src="/ds-mfa.js?v=424531b855"></script>
+<script src="/ds-mfa.js?v=de9f50a44e"></script>
 <script>if(location.hash==="#embed"&&window.top!==window.self){document.documentElement.classList.add("embed");document.write("<style>.embed .tag{display:none}.embed .wrap{padding-top:6px!important}</style>")}</script>
 </head>
 <body>
 <div class="wrap">
   <p class="tag">DATASMITH ADMIN</p>
   <h1>홈페이지 조건 설정</h1>
-  <p class="sub">서비스 이용과 신규 회원가입을 막거나 풀 수 있습니다. 막을 때는 이용자에게 보여줄 사유를 꼭 적어 주세요. 최고관리자는 차단 중에도 정상 이용할 수 있어 화면을 확인할 수 있습니다.</p>
+  <p class="sub">서비스 이용과 신규 회원가입을 막거나 풀 수 있어요. 막을 때는 이용자에게 보여줄 사유를 꼭 적어 주세요. 최고관리자는 차단 중에도 정상 이용할 수 있어 화면을 확인할 수 있어요.</p>
 
   <div id="blocked">
-    <p class="sub">최고관리자(super_admin 권한)만 접근할 수 있는 페이지입니다.<br>권한이 필요하면 <a class="mt" href="mailto:admin@datasmith.co.kr">관리팀</a>에 문의해 주세요.</p>
+    <p class="sub">최고관리자(super_admin 권한)만 접근할 수 있는 페이지예요.<br>권한이 필요하면 <a class="mt" href="mailto:admin@datasmith.co.kr">관리팀</a>에 문의해 주세요.</p>
     <div class="row" style="justify-content:center"><a href="/account.html" style="color:var(--white)"><button>돌아가기</button></a></div>
   </div>
 
   <div id="app" style="display:none">
     <div class="card">
       <h2>서비스 이용 제한</h2>
-      <p class="sub">차단하면 이용자가 해당 서비스에 들어갔을 때 아래 사유와 「돌아가기」 버튼이 있는 안내 화면이 나옵니다. 데이터는 삭제되지 않습니다.</p>
+      <p class="sub">차단하면 이용자가 해당 서비스에 들어갔을 때 아래 사유와 「돌아가기」 버튼이 있는 안내 화면이 나와요. 데이터는 삭제되지 않아요.</p>
       <div id="list-svc"></div>
     </div>
     <div class="card">
       <h2>신규 회원가입</h2>
-      <p class="sub">차단하면 가입 화면에 「현재는 가입 가능 기간이 아닙니다. 자세한 내용은 관리팀에 문의해 주세요.」 안내가 나옵니다(관리팀 글자는 이메일 링크). 이미 가입한 회원의 로그인에는 영향이 없습니다.</p>
+      <p class="sub">차단하면 가입 화면에 「현재는 가입 가능 기간이 아닙니다. 자세한 내용은 관리팀에 문의해 주세요.」 안내가 나와요(관리팀 글자는 이메일 링크). 이미 가입한 회원의 로그인에는 영향이 없어요.</p>
       <div id="list-signup"></div>
     </div>
     <p class="msg" id="g-msg" role="status"></p>
@@ -114,9 +114,9 @@ function msg(t, ok){ var m = $('g-msg'); m.className = 'msg ' + (ok ? 'ok' : 'ba
 function errText(e){
   var m = (e && e.message) || '';
   if (/REASON_REQUIRED/.test(m)) return '차단하려면 이용자에게 보여줄 사유를 적어 주세요.';
-  if (/SUPER_ADMIN_ONLY/.test(m)) return '최고관리자만 변경할 수 있습니다.';
-  if (/site_control|schema cache|does not exist|Could not find/i.test(m)) return '서버 설정이 아직 적용되지 않았습니다. 안내드린 SQL(997)을 먼저 실행해 주세요.';
-  return '저장하지 못했습니다 — ' + m;
+  if (/SUPER_ADMIN_ONLY/.test(m)) return '최고관리자만 변경할 수 있어요.';
+  if (/site_control|schema cache|does not exist|Could not find/i.test(m)) return '서버 설정이 아직 적용되지 않았어요. 안내드린 SQL(997)을 먼저 실행해 주세요.';
+  return '저장하지 못했어요 — ' + m;
 }
 boot();
 async function boot(){
@@ -129,7 +129,7 @@ async function boot(){
 }
 async function load(){
   var r = await sb.rpc('site_controls_get');
-  if(r.error){ msg('설정을 불러오지 못했습니다 — SQL(997)이 적용됐는지 확인해 주세요. (' + r.error.message + ')', false); }
+  if(r.error){ msg('설정을 불러오지 못했어요 — SQL(997)이 적용됐는지 확인해 주세요. (' + r.error.message + ')', false); }
   state = {};
   (Array.isArray(r.data) ? r.data : []).forEach(function(x){ state[x.key] = x; });
   render();
@@ -143,8 +143,8 @@ function card(it){
   return '<div class="ctl" data-key="'+it.key+'">'
     + '<div class="top"><div><div class="nm">'+esc(it.name)+'</div><div class="ds">'+esc(it.desc)+'</div></div>'+badge+'</div>'
     + '<label class="sw"><input type="checkbox" class="blk"'+(blocked?' checked':'')+'><span>'+(isSignup?'신규 가입 차단':'이용 차단')+'</span></label>'
-    + '<textarea class="rsn" maxlength="500" placeholder="'+(isSignup?'이용자에게 함께 보여줄 안내(선택). 비워 두면 기본 문구만 표시됩니다.':'이용자에게 보여줄 차단 사유를 적어 주세요. 예: 서비스 점검 중입니다. 3시간 후 다시 이용해 주세요.')+'">'+esc(st.reason||'')+'</textarea>'
-    + '<div class="meta">'+'변경 사항은 「저장」을 눌러야 적용됩니다.</div>'
+    + '<textarea class="rsn" maxlength="500" placeholder="'+(isSignup?'이용자에게 함께 보여줄 안내(선택). 비워 두면 기본 문구만 표시돼요.':'이용자에게 보여줄 차단 사유를 적어 주세요. 예: 서비스 점검 중이에요. 3시간 후 다시 이용해 주세요.')+'">'+esc(st.reason||'')+'</textarea>'
+    + '<div class="meta">'+'변경 사항은 「저장」을 눌러야 적용돼요.</div>'
     + '<div class="row"><button class="primary sv">저장</button></div></div>';
 }
 function render(){
@@ -158,14 +158,14 @@ function render(){
       var cur = (state[key] && state[key].blocked) || false;
       if(blk && !cur && it.grp==='svc' && !rs){ msg('차단하려면 이용자에게 보여줄 사유를 적어 주세요.', false); return; }
       if(blk && !cur){
-        var q = it.grp==='signup' ? '신규 회원가입을 차단할까요?\n새로 가입하려는 사람은 「가입 가능 기간이 아닙니다」 안내를 보게 됩니다.' : '「'+it.name+'」 이용을 차단할까요?\n최고관리자를 제외한 모든 이용자가 입력하신 사유 안내 화면만 보게 됩니다. (데이터는 삭제되지 않습니다)';
+        var q = it.grp==='signup' ? '신규 회원가입을 차단할까요?\n새로 가입하려는 사람은 「가입 가능 기간이 아닙니다」 안내를 보게 돼요.' : '「'+it.name+'」 이용을 차단할까요?\n최고관리자를 제외한 모든 이용자가 입력하신 사유 안내 화면만 보게 돼요. (데이터는 삭제되지 않아요)';
         if(!confirm(q)) return;
       }
       b.disabled = true;
       var r = await sb.rpc('site_control_set', { p_key:key, p_blocked:blk, p_reason: rs || (blk && it.grp==='signup' ? '현재는 가입 가능 기간이 아닙니다.' : '') });
       b.disabled = false;
       if(r.error){ msg(errText(r.error), false); return; }
-      msg('「'+it.name+'」 설정이 저장되었습니다.' + (blk ? ' 지금부터 차단됩니다.' : ' 지금부터 이용 가능합니다.'), true);
+      msg('「'+it.name+'」 설정이 저장됐어요.' + (blk ? ' 지금부터 차단돼요.' : ' 지금부터 이용 가능해요.'), true);
       load();
     };
   });

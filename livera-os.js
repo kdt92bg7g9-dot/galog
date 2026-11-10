@@ -97,7 +97,7 @@
     P = merge(P, patch);
     applyTheme();
     renderAll();
-    sb.rpc('upsert_os_prefs', { p_prefs: P }).then(function (r) { if (r && r.error) toast('설정을 저장하지 못했어요 — ' + r.error.message); }).catch(function () { toast('설정 저장에 실패했습니다 — 연결 상태를 확인해 주세요.'); });
+    sb.rpc('upsert_os_prefs', { p_prefs: P }).then(function (r) { if (r && r.error) toast('설정을 저장하지 못했어요 — ' + r.error.message); }).catch(function () { toast('설정을 저장하지 못했어요. 연결 상태를 확인하고 다시 눌러 주세요.'); });
   }
 
   /* ---------- 시간 표시 ---------- */
@@ -133,7 +133,7 @@
     function proceed() {
       var rec = clone(P.recent || {}); rec[key] = new Date().toISOString();
       P.recent = rec;
-      sb.rpc('upsert_os_prefs', { p_prefs: P }).then(function (r) { if (r && r.error) toast('설정을 저장하지 못했어요 — ' + r.error.message); }).catch(function () { toast('설정 저장에 실패했습니다 — 연결 상태를 확인해 주세요.'); });
+      sb.rpc('upsert_os_prefs', { p_prefs: P }).then(function (r) { if (r && r.error) toast('설정을 저장하지 못했어요 — ' + r.error.message); }).catch(function () { toast('설정을 저장하지 못했어요. 연결 상태를 확인하고 다시 눌러 주세요.'); });
       location.href = app.url;
     }
     function denied() {   // 무반응 금지 — 런처를 열고 이유를 반드시 안내한다

@@ -28,7 +28,7 @@ export default function ListingComposer({
   const [suggestion,setSuggestion]=useState<ReturnType<typeof suggestPrice>>(null);
   useEffect(()=>{setTemplates(loadListingTemplates());setSuggestion(suggestPrice(priceStats(marketSamplesFor(record.assetId)),record.conditionScore));},[record.assetId,record.conditionScore]);
   useRemoteRefresh(()=>{setTemplates(loadListingTemplates());setSuggestion(suggestPrice(priceStats(marketSamplesFor(record.assetId)),record.conditionScore));});
-  function saveTemplate(){if(!templateName.trim()){setCopied('서식 이름을 입력해 주세요.');return;}const next=[...templates,{id:newId('tpl'),name:templateName.trim(),place:record.place,tradeMethod:record.tradeMethod,deliveryNote:record.deliveryNote,includes:record.includes}];if(saveListingTemplates(next)){setTemplates(next);setTemplateName('');setCopied('서식을 저장했어요.');}else setCopied('서식 저장 실패');}
+  function saveTemplate(){if(!templateName.trim()){setCopied('서식 이름을 입력해 주세요.');return;}const next=[...templates,{id:newId('tpl'),name:templateName.trim(),place:record.place,tradeMethod:record.tradeMethod,deliveryNote:record.deliveryNote,includes:record.includes}];if(saveListingTemplates(next)){setTemplates(next);setTemplateName('');setCopied('서식을 저장했어요.');}else setCopied('서식을 저장하지 못했어요. 저장 공간을 확인하고 다시 눌러 주세요.');}
 
   const isFree = record.transferKind === 'free';
   const gaps = useMemo(() => draftGaps(record.listingDraft), [record.listingDraft]);

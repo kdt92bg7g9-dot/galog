@@ -23,15 +23,15 @@ td small{display:block;color:var(--mid);font-size:11px}.act{color:var(--gold);fo
 #blocked{display:none;text-align:center;padding:60px 20px}
 body.embed .tag{display:none}
 </style>
-<script src="/ds-mfa.js?v=424531b855"></script>
+<script src="/ds-mfa.js?v=de9f50a44e"></script>
 </head>
 <body>
 <div class="wrap">
-  <div id="blocked"><h1>접근 권한이 없습니다</h1><p class="sub" style="margin-top:8px">최고관리자만 볼 수 있습니다.</p></div>
+  <div id="blocked"><h1>접근 권한이 없어요</h1><p class="sub" style="margin-top:8px">최고관리자만 볼 수 있어요.</p></div>
   <div id="app" style="display:none">
     <div class="tag">DATASMITH ADMIN</div>
     <h1>관리자 활동 기록</h1>
-    <p class="sub">관리자가 회원 정보를 조회·변경하거나 권한·코드·용량·사이트 설정·공지·제재를 바꾼 기록입니다. 기록은 추가만 가능하며 수정·삭제할 수 없고, 최고관리자만 볼 수 있습니다.</p>
+    <p class="sub">관리자가 회원 정보를 조회·변경하거나 권한·코드·용량·사이트 설정·공지·제재를 바꾼 기록이에요. 기록은 추가만 가능하며 수정·삭제할 수 없고, 최고관리자만 볼 수 있어요.</p>
     <div class="card">
       <div class="row"><input id="q" type="search" placeholder="작업·관리자 이메일·대상 일부로 검색 (예: member, storage, 관리자 이메일)" autocomplete="off"><button class="primary" id="go" type="button">검색</button></div>
       <div class="msg" id="msg" role="status"></div>
@@ -55,15 +55,15 @@ function det(d){if(!d)return '';var s;try{s=JSON.stringify(d)}catch(e){s=''}retu
 var last=null;
 async function load(reset){
   if(reset){last=null;$('tb').innerHTML=''}
-  $('msg').className='msg';$('msg').textContent='불러오는 중입니다';
+  $('msg').className='msg';$('msg').textContent='불러오는 중이에요';
   var r=await sb.rpc('admin_audit_list',{p_limit:100,p_before:last,p_q:$('q').value.trim()});
-  if(r.error){$('msg').className='msg bad';$('msg').textContent='불러오지 못했습니다 — '+r.error.message+' (SQL 1045 를 실행했는지 확인해 주세요)';return}
+  if(r.error){$('msg').className='msg bad';$('msg').textContent='불러오지 못했어요 — '+r.error.message+' (SQL 1045 를 실행했는지 확인해 주세요)';return}
   var a=r.data||[];
   $('tb').insertAdjacentHTML('beforeend',a.map(function(x){
     return '<tr><td>'+esc(kst(x.at))+'</td><td>'+esc(x.actor_email||'—')+'</td><td class="act'+(/reveal/.test(x.action)?' rv':'')+'">'+esc(label(x.action))+'<small>'+esc(x.action)+'</small></td><td>'+esc(x.target||'')+'<small>'+esc(det(x.detail))+'</small></td></tr>'}).join(''));
   if(a.length)last=a[a.length-1].id;
   $('more').style.display=a.length===100?'':'none';
-  $('msg').textContent=$('tb').children.length?'':'기록이 없습니다.';
+  $('msg').textContent=$('tb').children.length?'':'기록이 없어요.';
 }
 async function boot(){
   var s=await sb.auth.getSession();

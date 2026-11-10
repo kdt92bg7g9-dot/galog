@@ -180,7 +180,7 @@ export default function BulkEdit() {
       setMessage(`${fresh.changes.length}건을 기기에 반영했어요. 계정 저장 상태는 오른쪽 하단에 잠깐 보여요.`);
       localStorage.removeItem(snapshotKey());
     } catch (err) {
-      setMessage(err instanceof Error ? err.message : '반영에 실패했어요.');
+      setMessage(err instanceof Error ? err.message : '반영하지 못했어요. 파일을 확인하고 다시 올려 주세요.');
     } finally {
       setBusy(false);
     }
