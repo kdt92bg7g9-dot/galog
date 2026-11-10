@@ -223,6 +223,7 @@ html[data-ds-theme=light] .lg-lt,html[data-theme=light] .lg-lt{display:inline-bl
               <div id="su-summary" class="note" style="border:1px solid var(--hair);padding:10px 12px;margin-top:6px"></div>
               <div class="cs" id="up-consent" role="group" aria-label="약관 동의">
                 <label class="ci all"><input type="checkbox" id="cs-all"><span>전체 동의</span></label>
+                <label class="ci"><input type="checkbox" class="cs-i" id="cs-age"><span>만 14세 이상입니다 <em>(필수)</em></span></label>
                 <label class="ci"><input type="checkbox" class="cs-i" id="cs-terms"><span><a href="/policies/terms.html" target="_blank" rel="noopener">이용약관</a> 동의 <em>(필수)</em></span></label>
                 <label class="ci"><input type="checkbox" class="cs-i" id="cs-privacy"><span><a href="/policies/privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a> 동의 <em>(필수)</em></span></label>
                 <label class="ci"><input type="checkbox" class="cs-i" id="cs-mkt"><span>마케팅 정보 수신 동의 <em>(선택)</em></span></label>
@@ -357,9 +358,9 @@ $('su-next2').onclick=async function(){
 /* 가입 약관 동의(이용약관·개인정보 처리방침 필수, 마케팅 수신 선택) — v3.02.19.
    동의 내용(버전·일시·마케팅 여부)은 계정 정보(user_metadata.consent)에 남깁니다. 구글 가입은 돌아온 뒤 내 계정 화면에서 저장합니다. */
 var CONSENT_VER='2026-11-10';
-function consentOk(){return $('cs-terms').checked&&$('cs-privacy').checked}
-function consentData(){var t=new Date().toISOString(),m=$('cs-mkt').checked;return {ver:CONSENT_VER,terms_at:t,privacy_at:t,marketing:m,marketing_at:t}}
-function consentNeed(){say('이용약관과 개인정보 처리방침에 동의해 주세요.',false);try{$('up-consent').scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}}
+function consentOk(){return $('cs-age').checked&&$('cs-terms').checked&&$('cs-privacy').checked}
+function consentData(){var t=new Date().toISOString(),m=$('cs-mkt').checked;return {ver:CONSENT_VER,age14:true,age14_at:t,terms_at:t,privacy_at:t,marketing:m,marketing_at:t}}
+function consentNeed(){say('만 14세 이상 확인과 이용약관·개인정보 처리방침 동의가 필요해요.',false);try{$('up-consent').scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}}
 (function(){
   var all=$('cs-all'),items=[].slice.call(document.querySelectorAll('.cs-i'));
   if(!all)return;
