@@ -168,18 +168,16 @@
   }
 
   var q = /[?&]tour=1\b/.test(location.search);
-  if (q) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} when(start); return; }
+  if (q) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} when(function () { try { if (window.DS_user && window.DS_user.id) localStorage.setItem('ds.tour.home.' + window.DS_user.id, '1'); } catch (e) {} start(); }); return; }
 
-  /* 최초 가입 직후 1회 — 가입 후 48시간 이내 + 아직 안 본 계정만 */
-  var fresh = false;
-  if (!get()) {
-    var iv0 = setInterval(function () { // 계정 정보가 준비되면 판정
-      if (!window.DS_user) return; clearInterval(iv0);
-      var c = Date.parse(window.DS_user.created_at || '');
-      if (!get() && c && Date.now() - c < 48 * 3600000) when(function () { if (!get()) { set('seen'); start(); } });   /* 자동 표시는 최초 1번 — 보여 주는 순간 기록해 중간에 닫아도 다시 뜨지 않음 */
-      else if (!get()) set('n/a'); // 기존 회원은 자동 표시 안 함
-    }, 300);
-    setTimeout(function () { clearInterval(iv0); }, 15000);
-    fresh = true;
-  }
+  /* 홈 튜토리얼 자동 표시 = 이 계정의 「최초 접속」 1번만(가입 시점과 무관). 그 뒤에는 설정 > 튜토리얼 다시 보기로만 열려요.
+     봤는지는 이 기기에 계정별로 기록(ds.tour.home.<계정>) — 보여 주는 순간 기록해 중간에 닫아도 다시 뜨지 않음 */
+  var iv0 = setInterval(function () {
+    if (!window.DS_user || !window.DS_user.id) return; clearInterval(iv0);
+    var hk = 'ds.tour.home.' + window.DS_user.id, seen = null;
+    try { seen = localStorage.getItem(hk); } catch (e) {}
+    if (seen) return;
+    when(function () { try { if (localStorage.getItem(hk)) return; localStorage.setItem(hk, '1'); } catch (e) {} set('seen'); start(); });
+  }, 300);
+  setTimeout(function () { clearInterval(iv0); }, 15000);
 })();
