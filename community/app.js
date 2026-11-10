@@ -120,7 +120,7 @@
   function dropPend() { if (S.pend.url) { try { URL.revokeObjectURL(S.pend.url); } catch (e) {} } S.pend = { blob: null, url: null, clear: false }; }
   function pendPath() { return S.me && S.me.exists && !S.pend.clear ? S.me.avatar_path : null; }
   function prevHtml() {
-    var nick = ($('cm-nick') && $('cm-nick').value.trim()) || (S.me && S.me.nickname) || '';
+    var nick = ($('cm-nick') && $('cm-nick').value.trim()) || (S.me && S.me.nickname) || S.suggest || '';
     if (S.pend.url) return '<img class="av l" src="' + esc(S.pend.url) + '" alt="">';
     return av(nick, pendPath(), 'l');
   }
@@ -210,13 +210,14 @@
   }
   function viewFeed() {
     var h = '<div class="cm-top"><div class="grow"><h1>커뮤니티</h1><p class="sub">회원끼리 이야기를 나누는 공간이에요</p></div>' + meBtn() + '</div>';
+    h += '<button type="button" class="cm-compose" data-act="compose">' + av(S.me && S.me.nickname, S.me && S.me.avatar_path, 's') + '<span class="ph">나누고 싶은 이야기를 적어 보세요</span><b>글쓰기</b></button>';
     h += '<div class="cm-tabs" role="tablist" aria-label="분류"><button type="button" role="tab" data-act="cat" data-id="" aria-selected="' + !S.cat + '">전체</button>'
       + S.cats.map(function (c) { return '<button type="button" role="tab" data-act="cat" data-id="' + esc(c.id) + '" aria-selected="' + (S.cat === c.id) + '">' + esc(c.name) + '</button>'; }).join('') + '</div>';
     if (!S.loaded) h += '<div class="skel">불러오는 중…</div>';
     else if (!S.feed.length) h += '<div class="empty2">아직 글이 없어요.<br>첫 글을 남겨 보세요.</div>';
     else h += S.feed.map(postHtml).join('');
     if (S.more) h += '<button type="button" class="btn moreb" data-act="more">더 보기</button>';
-    return h + '<button type="button" class="cm-fab" data-act="compose">글쓰기</button>';
+    return h;
   }
   function cmtHtml(c) {
     var a = c.author || {};
