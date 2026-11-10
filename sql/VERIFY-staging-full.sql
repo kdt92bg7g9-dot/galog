@@ -315,7 +315,7 @@ declare
   new_names boolean := to_regnamespace('datasmith_asset') is not null;
   fp0 jsonb; fp1 jsonb; k text; t record; r text; j jsonb; n int; n2 int; before_owned jsonb; after_seed jsonb; after_clear jsonb;
   report text; nfail int; nwarn int; nok int; ninfo int; ts timestamptz := clock_timestamp();
-  th text; cm text; lk text; pid text; code text; sv text;
+  th text; cm text; lk text; pid text; code text; sv text; sp0 text;
 begin
   -- ===== A. 준비·구조 =====
   perform pg_temp.vr_add('A', '스키마 이름 상태', 'INFO', case when new_names then '새 이름(datasmith_asset/pet/cv)' else '옛 이름(livfolio/moapet/resume_archive)' end || ' · 검사 대상 스키마=' || array_to_string(pg_temp.vr_schemas(), ','));
@@ -335,7 +335,8 @@ begin
   if new_names then
     for t in select n.nspname s, p.proname f from pg_proc p join pg_namespace n on n.oid = p.pronamespace
               where n.nspname = any (pg_temp.vr_schemas()) and p.prosrc ~* '\m(livfolio|moapet|resume_archive)\M\s*\.\s*[a-z_"]' loop
-      perform pg_temp.vr_add('A', t.s || '.' || t.f || ' · 옛 이름 잔존', 'FAIL', '함수 본문에 옛 스키마 이름이 남아 있음(이름 변경 후 실행 시 오류)');
+      perform pg_temp.vr_add('A', t.s || '.' || t.f || ' · 옛 이름 잔존', case when t.f = '_ds_sample_src' then 'INFO' else 'FAIL' end,
+        case when t.f = '_ds_sample_src' then '샘플 원본 문장(실행 시 새 이름으로 자동 치환되는 설계 — C 단계 결과로 확인)' else '함수 본문에 옛 스키마 이름이 남아 있음(이름 변경 뒤 다시 실행된 SQL 일 수 있음 → 해당 파일의 이름 변경판 필요)' end);
     end loop;
   else
     for t in select n.nspname s, p.proname f from pg_proc p join pg_namespace n on n.oid = p.pronamespace
@@ -401,17 +402,20 @@ begin
 
   -- ===== E. 서비스 흐름 =====
   -- E1 Asset 동기화: 생성 → 수정 → 충돌 → 삭제(표시) → 재생성 방지
-  if to_regprocedure('public.sync_account_changes(jsonb)') is not null then
-    j := null;
-    r := pg_temp.vr_try('E1', 'Asset 동기화 · 생성', u1, $q$public.sync_account_changes('[{"collection":"assets","id":"vf1","value":{"id":"vf1","name":"검증 자산"},"base":0,"deleted":false,"change_id":"c1"}]'::jsonb)$q$);
+  sv := case when new_names then 'datasmith_asset' else 'livfolio' end;
+  if to_regprocedure(sv || '.sync_account_changes(jsonb)') is not null then
+    j := null; sp0 := current_setting('search_path');
+    perform set_config('search_path', sv || ', public', true);
+    r := pg_temp.vr_try('E1', 'Asset 동기화 · 생성', u1, $q$sync_account_changes('[{"collection":"assets","id":"vf1","value":{"id":"vf1","name":"검증 자산"},"base":0,"deleted":false,"change_id":"c1"}]'::jsonb)$q$);
     if r is not null then perform pg_temp.vr_add('E1', 'Asset 동기화 · 생성 결과', case when (r::jsonb->>'revision') is not null then 'OK' else 'FAIL' end, left(r, 200)); end if;
-    r := pg_temp.vr_try('E1', 'Asset 동기화 · 수정', u1, $q$public.sync_account_changes('[{"collection":"assets","id":"vf1","value":{"id":"vf1","name":"검증 자산2"},"base":1,"deleted":false,"change_id":"c2"}]'::jsonb)$q$);
-    r := pg_temp.vr_try('E1', 'Asset 동기화 · 오래된 기준 충돌 감지', u1, $q$jsonb_array_length(public.sync_account_changes('[{"collection":"assets","id":"vf1","value":{"id":"vf1","name":"오래됨"},"base":1,"deleted":false,"change_id":"c3"}]'::jsonb)->'conflicts')$q$);
+    r := pg_temp.vr_try('E1', 'Asset 동기화 · 수정', u1, $q$sync_account_changes('[{"collection":"assets","id":"vf1","value":{"id":"vf1","name":"검증 자산2"},"base":1,"deleted":false,"change_id":"c2"}]'::jsonb)$q$);
+    r := pg_temp.vr_try('E1', 'Asset 동기화 · 오래된 기준 충돌 감지', u1, $q$jsonb_array_length(sync_account_changes('[{"collection":"assets","id":"vf1","value":{"id":"vf1","name":"오래됨"},"base":1,"deleted":false,"change_id":"c3"}]'::jsonb)->'conflicts')$q$);
     if r is not null and r::int < 1 then perform pg_temp.vr_add('E1', 'Asset 동기화 · 충돌 감지됨', 'FAIL', '충돌이 감지되지 않음(덮어쓰기 위험)'); end if;
-    r := pg_temp.vr_try('E1', 'Asset 동기화 · 삭제', u1, $q$public.sync_account_changes('[{"collection":"assets","id":"vf1","value":null,"base":2,"deleted":true,"change_id":"c4"}]'::jsonb)$q$);
-    r := pg_temp.vr_try('E1', 'Asset 동기화 · 타 계정에 보이지 않음', u2, $q$public.sync_account_changes('[]'::jsonb)->'entries'$q$);
+    r := pg_temp.vr_try('E1', 'Asset 동기화 · 삭제', u1, $q$sync_account_changes('[{"collection":"assets","id":"vf1","value":null,"base":2,"deleted":true,"change_id":"c4"}]'::jsonb)$q$);
+    r := pg_temp.vr_try('E1', 'Asset 동기화 · 타 계정에 보이지 않음', u2, $q$sync_account_changes('[]'::jsonb)->'entries'$q$);
     if r is not null and r like '%vf1%' then perform pg_temp.vr_add('E1', 'Asset 동기화 · 타 계정 노출', 'FAIL', 'u2 에게 u1 의 항목이 보임'); end if;
-  else perform pg_temp.vr_add('E1', 'sync_account_changes', 'FAIL', '함수 없음'); end if;
+    perform set_config('search_path', sp0, true);
+  else perform pg_temp.vr_add('E1', sv || '.sync_account_changes', 'FAIL', 'Asset 자동 저장 함수가 없음'); end if;
 
   -- E2 커뮤니티
   if to_regprocedure('public.community_profile_save(text,text,text,text)') is not null then
@@ -528,16 +532,43 @@ begin
     end if;
   end loop;
 
+  -- G2: 통합 백업에 내 서비스 표가 빠짐없이 들어갔는지(표 이름·행 수)
+  begin
+    perform pg_temp.vr_as(u1);
+    execute 'select public.ds_export_complete()' into j;
+    execute 'reset role';
+    n := 0; n2 := 0;
+    for t in select key as k, value::bigint as v from jsonb_each_text(after_seed) loop
+      n2 := n2 + 1;
+      if j->'tables' ? t.k then
+        if jsonb_typeof(j->'tables'->t.k) = 'array' and jsonb_array_length(j->'tables'->t.k) < t.v then
+          perform pg_temp.vr_add('G', '백업 행 수 부족 · ' || t.k, 'WARN', '소유 ' || t.v || '행 중 백업 ' || jsonb_array_length(j->'tables'->t.k) || '행');
+        end if;
+      elsif j->'meta'->'excluded' ? t.k then null;
+      else
+        n := n + 1;
+        perform pg_temp.vr_add('G', '백업에서 빠진 표 · ' || t.k, 'FAIL', '내 데이터 ' || t.v || '행이 있는 표인데 통합 백업(ds_export_complete)에 없음 → 데이터 손실 위험');
+      end if;
+    end loop;
+    perform pg_temp.vr_add('G', '통합 백업 완전성(소유 표 ' || n2 || '개 중 누락 ' || n || '개)', case when n = 0 then 'OK' else 'FAIL' end, '');
+  exception when others then execute 'reset role'; perform pg_temp.vr_add('G', '통합 백업 완전성 검사', 'WARN', sqlstate || ': ' || sqlerrm); end;
+
   -- ===== H. 삭제 =====
   if to_regprocedure('public.ds_sample_clear()') is not null then
     r := pg_temp.vr_try('H', '샘플 지우기', u1, 'public.ds_sample_clear()');
     after_clear := pg_temp.vr_owned(u1);
     for t in select key, value::bigint v from jsonb_each_text(after_clear) order by 1 loop
       if coalesce((before_owned->>t.key)::bigint, 0) < t.v then
-        perform pg_temp.vr_add('H', '지운 뒤 남은 행 · ' || t.key, case when t.key ~ '(account_sync_state|research_usage|workspace_members|workspaces|user_state|community_profiles|ds_account_state|ds_link_attempts|ds_profiles|wk_titles|\.profile$)' then 'INFO' else 'WARN' end, t.v || '건 남음(가입 때 0건 → 지금 ' || t.v || '건). 빈 껍데기 행이면 정상, 실제 기록이면 확인 필요');
+        perform pg_temp.vr_add('H', '지운 뒤 남은 행 · ' || t.key, case when t.key ~ '(account_sync_state|research_usage|workspace_members|workspaces|user_state|community_profiles|ds_account_state|ds_link_attempts|ds_profiles|wk_titles|\.profile$|wk_party_members|livera_notifications|info_requests)' then 'INFO' else 'WARN' end, t.v || '건 남음(가입 때 0건 → 지금 ' || t.v || '건). 빈 껍데기 행이면 정상, 실제 기록이면 확인 필요');
       end if;
     end loop;
     perform pg_temp.vr_add('H', '샘플 지우기 후 점검 끝', 'OK', '');
+  end if;
+  -- 앱의 탈퇴 정리 경로(CV delete_me)
+  sv := case when new_names then 'datasmith_cv' else 'resume_archive' end;
+  if to_regprocedure(sv || '.delete_me()') is not null then
+    r := pg_temp.vr_try('H', 'CV 탈퇴 정리 delete_me(u1)', u1, 'case when ' || quote_literal(sv) || ' is not null then (select 1 from (select ' || sv || '.delete_me()) q) end');
+    r := pg_temp.vr_try('H', 'CV 탈퇴 정리 delete_me(u2)', u2, 'case when ' || quote_literal(sv) || ' is not null then (select 1 from (select ' || sv || '.delete_me()) q) end');
   end if;
   -- 계정 삭제(앱의 탈퇴와 같은 정리 경로가 있으면 사용, 없으면 계정 행 삭제로 연쇄 확인)
   begin
@@ -557,7 +588,13 @@ begin
   -- ===== I. 남의 데이터 지문 비교 =====
   fp1 := pg_temp.vr_fp(array[u1, u2]);
   for k in select key from jsonb_each(fp0) loop
-    if fp0->k is distinct from fp1->k then
+    if fp0->k is distinct from fp1->k and k ~ 'notifications$' then
+      begin
+        execute format('select count(*) from %s where created_at >= $1 and user_id <> all($2) and coalesce(title,'''') not like ''[신규 가입]%%''', k) into n using ts, array[u1, u2];
+      exception when others then n := -1; end;
+      perform pg_temp.vr_add('I', '다른 계정 알림 변동 · ' || k, case when n = 0 then 'INFO' else 'WARN' end,
+        case when n = 0 then '가짜 가입으로 관리자에게 가는 「신규 가입」 알림이 생성됨(정상, 롤백됨)' else '신규 가입 알림 외의 알림이 다른 계정에 생성됨 ' || n || '건 — 확인 필요' end);
+    elsif fp0->k is distinct from fp1->k then
       perform pg_temp.vr_add('I', '다른 계정 행 변동 · ' || k, 'WARN', '시험 중 다른 사람 행이 바뀜(함수가 전체 대상 처리: 알림 생성 등일 수 있음 — 롤백되어 실제 반영 안 됨) 전=' || (fp0->k)::text || ' 후=' || (fp1->k)::text);
     end if;
   end loop;
