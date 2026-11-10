@@ -3,7 +3,7 @@
 // =====================================================================
 // 알림 센터 (v2.13.0)
 //
-// v2.13.0: 서버 알림 데이터 소스를 DATASMITH 통합 알림(public.livera_notifications, my_notifications RPC)으로
+// v2.13.0: 서버 알림 데이터 소스를 DATASMITH 통합 알림(public.datasmith_notifications, my_notifications RPC)으로
 //   바꾸었습니다. DATASMITH 홈 · 공통 상단바 · DATASMITH Asset 알림 센터가 같은 저장소를 보므로
 //   알림 수와 읽음 상태가 항상 같습니다. 읽음 처리도 통합 저장소의 RPC
 //   (mark_notification_read / mark_all_notifications_read)로 하고,
@@ -38,7 +38,7 @@ import {
   type Notice,
 } from '@/lib/notifications';
 
-/** DATASMITH 통합 알림 행 — public.livera_notifications (my_notifications RPC 반환) */
+/** DATASMITH 통합 알림 행 — public.datasmith_notifications (my_notifications RPC 반환) */
 export type UnifiedNotification = {
   id: string;
   svc: string;
@@ -52,9 +52,9 @@ export type UnifiedNotification = {
 };
 
 const SVC_LABEL: Record<string, string> = {
-  livfolio: 'DATASMITH Asset',
-  moapet: 'DATASMITH Pet',
-  resume: 'DATASMITH CV',
+  asset: 'DATASMITH Asset',
+  pet: 'DATASMITH Pet',
+  cv: 'DATASMITH CV',
   os: 'DATASMITH',
 };
 

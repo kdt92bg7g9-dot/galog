@@ -58,7 +58,7 @@ label.tiny{font-size:11px;color:var(--mid)}input[type=number]{font:inherit;font-
 "use strict";
 var sb=supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co','sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-');
 var $=function(i){return document.getElementById(i)};
-var SVC={livfolio:'Asset',moapet:'Pet',resume:'CV',workout:'Workout',business:'Business',cnc:'Envelope'};
+var SVC={asset:'Asset',pet:'Pet',cv:'CV',workout:'Workout',business:'Business',envelope:'Envelope'};
 var BAND={free:'무료로만 쓰고 싶어요',p1:'3천원 이하',p2:'3천~5천원',p3:'5천~1만원',p4:'1만~2만원',p5:'2만원 초과',custom:'직접 입력'};
 var INT={yes:'계속 쓸 것 같아요',maybe:'고민돼요',no:'어려울 것 같아요'};
 var SUM=null;
@@ -71,7 +71,7 @@ function stamp(){return new Date().toISOString().slice(0,10)}
 async function boot(){
   var s=await sb.auth.getSession();
   if(!(s&&s.data&&s.data.session)){location.replace('/login.html?next='+encodeURIComponent('/admin-feedback.html'));return}
-  if(window.DSMFA){try{await DSMFA.ensure(sb)}catch(e){}} var ia=await sb.rpc('livera_is_super_admin');
+  if(window.DSMFA){try{await DSMFA.ensure(sb)}catch(e){}} var ia=await sb.rpc('datasmith_is_super_admin');
   if(!(ia&&ia.data===true)){$('blocked').style.display='block';return}
   $('app').style.display='block';
   $('dl').onclick=dlSummary;$('dl2').onclick=dlAll;

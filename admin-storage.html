@@ -68,7 +68,7 @@ function nice(e){return String(e||'').indexOf('does not exist')>-1||String(e||''
 async function boot(){
   var s=await sb.auth.getSession();
   if(!(s&&s.data&&s.data.session)){location.replace('/login.html?next='+encodeURIComponent('/admin-storage.html'));return}
-  if(window.DSMFA){try{await DSMFA.ensure(sb)}catch(e){}} var ia=await sb.rpc('livera_is_super_admin');
+  if(window.DSMFA){try{await DSMFA.ensure(sb)}catch(e){}} var ia=await sb.rpc('datasmith_is_super_admin');
   if(!(ia&&ia.data===true)){$('blocked').style.display='block';return}
   $('app').style.display='block';
   $('rv').onclick=async function(){SHOW=!SHOW;this.setAttribute('aria-pressed',SHOW);this.textContent=SHOW?'이메일 가리기':'이메일 원본 보기';if(SHOW){try{await sb.rpc('admin_audit_reveal',{p_page:'storage'})}catch(e){}}loadReq();loadList()};$('go').onclick=loadList;$('q').onkeydown=function(e){if(e.key==='Enter')loadList()};
@@ -76,7 +76,7 @@ async function boot(){
 }
 var PLAN={};
 async function loadPlans(){
-  var r=await sb.from('livera_storage_plans').select('tier,label,quota_bytes,db_quota_bytes,sort').order('sort');
+  var r=await sb.from('datasmith_storage_plans').select('tier,label,quota_bytes,db_quota_bytes,sort').order('sort');
   if(r.error||!r.data){$('plans').innerHTML=esc(r.error?r.error.message:'없음');return}
   r.data.forEach(function(p){PLAN[p.tier]=p});
   $('plans').innerHTML='<div class="tw"><table class="pl"><tr><th>등급</th><th>사진·파일 (GB)</th><th>기록 데이터 (MB)</th><th></th></tr>'+r.data.map(function(p){return '<tr><td>'+esc(p.label)+'</td><td><input type="number" min="0" step="0.5" data-pf="'+p.tier+'" value="'+(+(p.quota_bytes/1073741824).toFixed(2))+'"></td><td><input type="number" min="0" step="10" data-pd="'+p.tier+'" value="'+Math.round(p.db_quota_bytes/1048576)+'"></td><td><button class="primary" data-ps="'+p.tier+'">저장</button></td></tr>'}).join('')+'</table></div>';

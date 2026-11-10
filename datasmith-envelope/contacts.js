@@ -3,8 +3,8 @@
    · 주민등록번호 형태는 저장하지 않습니다(화면 + 서버 이중 차단). 계좌번호는 목록에서 가려 보여 주고 눌러야 보입니다. */
 (function () {
   'use strict';
-  var C = window.CNC_CORE, D = window.CNC_DATA; if (!C || !D) return;
-  var S = C.S, esc = C.esc, T = 'cnc_contacts';
+  var C = window.ENVELOPE_CORE, D = window.ENVELOPE_DATA; if (!C || !D) return;
+  var S = C.S, esc = C.esc, T = 'envelope_contacts';
   var A = { rows: [], loaded: false, loading: false, missing: false, q: '', selecting: false, sel: {}, limit: 150, reveal: {}, imp: null, undo: null };
   var RELS = [['family', '가족'], ['relative', '친척'], ['friend', '친구'], ['school', '학교'], ['work', '직장'], ['acquaint', '지인'], ['etc', '기타']];
   var RN = /(^|[^0-9])[0-9]{6}[ -]?[1-8][0-9]{6}([^0-9]|$)/;
@@ -37,7 +37,7 @@
   function key(s) { return String(s || '').replace(/\s/g, '').toLowerCase(); }
   function dbf(r) { return { name: r.name, phone: r.phone || null, relation: r.relation, bank: r.bank || null, account_no: r.account_no || null, holder: r.holder || null, memo: r.memo || null }; }
   function errOf(e) {
-    var m = String(e && (e.message || e) || ''); if (/cnc_rrn_blocked/.test(m)) return '주민등록번호 형태는 저장할 수 없어요.'; if (/cnc_contacts_limit/.test(m)) return '주소록은 5,000명까지 저장할 수 있어요.'; return C.errMsg(e);
+    var m = String(e && (e.message || e) || ''); if (/envelope_rrn_blocked/.test(m)) return '주민등록번호 형태는 저장할 수 없어요.'; if (/envelope_contacts_limit/.test(m)) return '주소록은 5,000명까지 저장할 수 있어요.'; return C.errMsg(e);
   }
 
   /* ---------- 불러오기/저장 ---------- */

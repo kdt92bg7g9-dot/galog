@@ -1305,7 +1305,7 @@ textarea.input,.input--area{
 @media (max-width:640px){.infrow{grid-template-columns:minmax(0,1fr) auto;padding-bottom:12px;border-bottom:1px dashed var(--line-2)}.infrow>:nth-child(1){grid-column:1/-1}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@300;400;500;600&family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="/service-gate.js?v=2.35.0" data-service="resume"></script>
+<script src="/service-gate.js?v=2.35.0" data-service="cv"></script>
 
 <style id="ds-mfix">
 /* DATASMITH 모바일 관리자 콘솔 보강 — 상단바·배너 높이 연동 + 360~430px 대응 */
@@ -1425,7 +1425,7 @@ function notifyEmail() {
   const live = me && me.email ? String(me.email).trim() : "";
   return live || String(NOTIFY_FALLBACK_EMAIL || "").trim();
 }
-const UNLOCK_KEY = "resume_unlock";
+const UNLOCK_KEY = "cv_unlock";
 
 /* 메일 발송 서버: Supabase Edge Function (GitHub Pages 는 서버 코드를 실행하지 못하므로) */
 const MAIL_FN_URL = "https://rnyfvhttbqkuaixotloc.supabase.co/functions/v1/send-mail";
@@ -1793,8 +1793,8 @@ async function refreshAdmin() {
             var days = Math.round((d - t0) / 864e5);
             if (days > 7) return;
             var pad = function (n) { return (n < 10 ? "0" : "") + n; };
-            var key = "resume:code:" + c0.code + ":" + d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
-            sbN.rpc("push_service_notification", { p_svc: "resume", p_type: days < 0 ? "code_expired" : "code_expiry", p_title: days < 0 ? "초대 코드가 만료됐어요" : "초대 코드가 " + days + "일 후 만료돼요", p_body: "코드 " + c0.code + (c0.label ? " · " + c0.label : "") + " — 관리자 화면에서 갱신할 수 있어요.", p_href: "/datasmith-cv/#/admin", p_dedupe: key, p_important: false });
+            var key = "cv:code:" + c0.code + ":" + d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+            sbN.rpc("push_service_notification", { p_svc: "cv", p_type: days < 0 ? "code_expired" : "code_expiry", p_title: days < 0 ? "초대 코드가 만료됐어요" : "초대 코드가 " + days + "일 후 만료돼요", p_body: "코드 " + c0.code + (c0.label ? " · " + c0.label : "") + " — 관리자 화면에서 갱신할 수 있어요.", p_href: "/datasmith-cv/#/admin", p_dedupe: key, p_important: false });
           } catch (e2) {}
         });
       });
@@ -1891,7 +1891,7 @@ async function boot() {
 
   sb = window.supabase.createClient(SB_URL, SB_KEY, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
-    db: { schema: "resume_archive" }
+    db: { schema: "datasmith_cv" }
   });
   await handleAuthHash();
 
@@ -3150,11 +3150,11 @@ async function exportResumeJSON() {
         .map(function (i) { const x = Object.assign({}, i); ["id", "section_id", "owner_id", "created_at"].forEach(function (k) { delete x[k]; }); return x; });
       return o;
     });
-    const data = { app: "resume-archive", version: 1, exported_at: new Date().toISOString(), profile: p, sections: secs };
+    const data = { app: "datasmith-cv", version: 1, exported_at: new Date().toISOString(), profile: p, sections: secs };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
-    a.href = url; a.download = "resume-archive-" + dkey() + ".json";
+    a.href = url; a.download = "datasmith-cv-" + dkey() + ".json";
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
     toast("백업 파일을 내려받았어요.");

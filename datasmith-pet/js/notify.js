@@ -17,7 +17,7 @@
   function push(o) {
     var c = client(); if (!c) return;
     c.rpc('push_service_notification', {
-      p_svc: 'moapet', p_type: o.type, p_title: o.title, p_body: o.body || '',
+      p_svc: 'pet', p_type: o.type, p_title: o.title, p_body: o.body || '',
       p_href: o.href || '/datasmith-pet/', p_dedupe: o.dedupe, p_important: !!o.important
     }).then(function (r) { if (r && r.error) console.warn('[ds-pet-notify]', r.error.message); })
       .catch(function () {});
@@ -51,7 +51,7 @@
           /* 주기 안내: 30·14·7·3·1일 전, 당일, 지난 뒤 1·7·14·30·60일 — 단계마다 한 번씩만(같은 단계는 다시 만들지 않아요) */
           var ms = days < 0 ? [60, 30, 14, 7, 1].filter(function (m) { return -days >= m; })[0] : [0, 1, 3, 7, 14, 30].filter(function (m) { return days <= m; })[0];
           if (ms == null) return;
-          var key = 'moapet:vax2:' + pet.id + ':' + (v.id || v.key) + ':' + next.getFullYear() + '-' + pad(next.getMonth() + 1) + '-' + pad(next.getDate()) + ':' + (days < 0 ? 'o' : 'd') + ms;
+          var key = 'pet:vax2:' + pet.id + ':' + (v.id || v.key) + ':' + next.getFullYear() + '-' + pad(next.getMonth() + 1) + '-' + pad(next.getDate()) + ':' + (days < 0 ? 'o' : 'd') + ms;
           var nm = pet.name, vn = v.name || '예방접종', title, msg;
           if (days < 0) { title = nm + '의 ' + vn + ' 접종일이 ' + (-days) + '일 지났어요'; msg = '시간 될 때 병원에 같이 다녀올까요? 다녀오셨다면 접종 기록만 남겨 주세요.'; }
           else if (days === 0) { title = '오늘은 ' + nm + '의 ' + vn + ' 접종일이에요'; msg = '씩씩하게 다녀오면 간식과 칭찬을 듬뿍 챙겨 주세요.'; }
@@ -76,7 +76,7 @@
               [pet.name + '가 산책을 기다리고 있을지도 몰라요', '10분만 걸어도 기분이 한결 좋아져요. 오늘 콧바람 한 번 쐬어 줄까요?'],
               ['오늘 산책은 아직이에요', '날씨 좋을 때 동네 한 바퀴 어때요? ' + pet.name + '가 킁킁 냄새 맡는 시간도 소중해요.']
             ][now.getDate() % 3];
-            push({ type: 'walk_nudge', title: pick[0], body: pick[1], href: '/datasmith-pet/', dedupe: 'moapet:walk:' + pet.id + ':' + kd, important: false });
+            push({ type: 'walk_nudge', title: pick[0], body: pick[1], href: '/datasmith-pet/', dedupe: 'pet:walk:' + pet.id + ':' + kd, important: false });
           }
         }
       } catch (e) {}

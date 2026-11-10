@@ -35,14 +35,14 @@
     notice(kind);
     return Promise.resolve(new Response(JSON.stringify({ message: 'download_limit', kind: kind }), { status: 429, headers: { 'Content-Type': 'application/json' } }));
   }
-  /* 최고관리자(super_admin)는 이 한도를 적용하지 않아요. 역할은 기존 livera_my_role 로 확인하고(10분에 한 번만),
+  /* 최고관리자(super_admin)는 이 한도를 적용하지 않아요. 역할은 기존 datasmith_my_role 로 확인하고(10분에 한 번만),
      결과를 이 브라우저에 잠깐 기억해 둬요. 확인 전·확인 실패 때는 일반 이용자와 똑같이 한도가 적용돼요(보수적). */
   var SAK = 'ds-rl.sa', SA_TTL = 600000;
   function saRead() { try { var v = String(localStorage.getItem(SAK) || '').split('|'); return { sa: v[0] === '1', t: +v[1] || 0 }; } catch (e) { return { sa: false, t: 0 }; } }
   function setSuper(isSa) { try { localStorage.setItem(SAK, (isSa ? '1' : '0') + '|' + Date.now()); } catch (e) {} }
   function checkRole(client) {
     var c = saRead(); if (c.t && Date.now() - c.t < SA_TTL) return;
-    try { Promise.resolve(client.rpc('livera_my_role')).then(function (r) { if (r && !r.error) setSuper(r.data === 'super_admin'); }, function () {}); } catch (e) {}
+    try { Promise.resolve(client.rpc('datasmith_my_role')).then(function (r) { if (r && !r.error) setSuper(r.data === 'super_admin'); }, function () {}); } catch (e) {}
   }
   (function pollGate() { var n = 0; (function t() { if (window.__dsGateSb) return checkRole(window.__dsGateSb); if (++n < 40) setTimeout(t, 500); })(); })();
   window.fetch = function (input, init) {

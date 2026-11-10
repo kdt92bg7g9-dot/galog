@@ -1,10 +1,10 @@
 /* 서비스별 소개 영상(무음 약 1분) 제작 — 장면 소스: intro-media/src/svc.html + svc-data.js (가상 예시 데이터)
-   사용: node scripts/build-intro-videos.js [asset pet cv workout cnc business]   (인자 없으면 전부)
+   사용: node scripts/build-intro-videos.js [asset pet cv workout envelope business]   (인자 없으면 전부)
    준비: playwright(chromium)·ffmpeg 필요. 결과: intro-media/svc/<key>.mp4 + <key>.jpg(포스터) + manifest.json(기능 목록 해시)
    기능이 바뀌면 svc-data.js 를 고친 뒤 해당 서비스만 다시 만들고, 이 스크립트가 manifest 의 해시를 갱신합니다. */
 const fs = require('fs'), path = require('path'), cp = require('child_process'), crypto = require('crypto'), vm = require('vm');
 const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 'intro-media', 'svc');
-const KEYS = ['asset', 'pet', 'cv', 'workout', 'cnc', 'business'];
+const KEYS = ['asset', 'pet', 'cv', 'workout', 'envelope', 'business'];
 function featuresHash(key) {
   const src = fs.readFileSync(path.join(ROOT, 'global-nav.js'), 'utf8');
   const m = src.match(/window\.DS_SERVICES = \[[\s\S]*?\n\];/); const ctx = { window: {} };

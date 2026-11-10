@@ -306,7 +306,7 @@
    }
   ]
  },
- "cnc": {
+ "envelope": {
   "name": "Envelope",
   "steps": [
    {
@@ -337,7 +337,7 @@
  }
 };
   function svcKey() {
-    var m = P.match(/^\/datasmith-(asset|pet|cv|business|workout|cnc|envelope)(\/|$)/); return m ? (m[1]==='envelope'?'cnc':m[1]) : null;
+    var m = P.match(/^\/datasmith-(asset|pet|cv|business|workout|envelope)(\/|$)/); return m ? m[1] : null;
   }
   function colors(key) {
     var a = window.DS_SERVICES || [], x = a.filter(function (s) { return s.key === key; })[0] || {}, dk = document.documentElement.getAttribute('data-ds-theme') !== 'light';
@@ -459,7 +459,7 @@
     });
     show(at || 0);
   }
-  function loggedIn() { try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^sb-.*-auth-token$/.test(k) || k === 'moapet.session.v2') return true; } } catch (e) {} return false; }
+  function loggedIn() { try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^sb-.*-auth-token$/.test(k) || k === 'pet.session.v2') return true; } } catch (e) {} return false; }
   function eligible(k) { if (!k || !T[k] || !loggedIn()) return false; if (k === 'cv' && !/^#\/admin/.test(location.hash)) return false; return true; }
   function blocked() {
     if (document.hidden) return true;

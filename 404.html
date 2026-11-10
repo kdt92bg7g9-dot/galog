@@ -4,15 +4,11 @@
 <meta name="robots" content="noindex">
 <script>
 /* GitHub Pages 는 서버 리다이렉트·재작성(_redirects)을 지원하지 않아, 없는 주소는 이 페이지가 받아 처리합니다.
-   1) 옛 주소(/resume, /livfolio, /moapet) → 새 주소
-   2) 이력서 열람 주소 /datasmith-cv/{코드} → CV 앱으로 전달(앱이 주소의 코드를 읽도록 주소를 복원)
-   3) /datasmith-asset/auth-login/ → auth-login.html */
+   1) 이력서 열람 주소 /datasmith-cv/{코드} → CV 앱으로 전달(앱이 주소의 코드를 읽도록 주소를 복원)
+   2) /datasmith-asset/auth-login/ → auth-login.html */
 (function () {
   var p = location.pathname, q = location.search || '', h = location.hash || '', m;
   function go(u) { location.replace(u + q + h); }
-  if ((m = p.match(/^\/resume(\/.*)?$/))) return go('/datasmith-cv' + (m[1] || ''));
-  if ((m = p.match(/^\/livfolio(\/.*)?$/))) return go('/datasmith-asset' + (m[1] || '/'));
-  if ((m = p.match(/^\/moapet(\/.*)?$/))) return go('/datasmith-pet' + (m[1] || '/'));
   if (/^\/datasmith-asset\/auth-login\/?$/.test(p)) return go('/datasmith-asset/auth-login.html');
   m = p.match(/^\/datasmith-cv\/([^\/.]+)\/?$/);          // 마지막 조각에 점(.)이 없으면 열람 코드로 간주
   if (m) {

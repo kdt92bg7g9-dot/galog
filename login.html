@@ -530,7 +530,7 @@ buildSso();
         if(onlyOauth){
           var mm=null,ia=null;
           for(var tr=0;tr<3;tr++){   /* 로그인 직후 일시적 빈 응답 대비 재시도 */
-            mm=await sb.rpc('my_membership');ia=await sb.rpc('livera_is_admin');
+            mm=await sb.rpc('my_membership');ia=await sb.rpc('datasmith_is_admin');
             if((mm&&mm.data&&mm.data.tier)||(ia&&ia.data===true))break;
             if(mm&&mm.error||ia&&ia.error){await new Promise(function(r){setTimeout(r,500)});continue}
             if(tr<2)await new Promise(function(r){setTimeout(r,400)});

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Envelope(구 C/C) 로고·아이콘 생성 — 글자 모양은 기존 로고의 글리프를 그대로 쓰고(E·N·V·O·P 재사용), L 만 같은 규칙으로 추가.
- 실행: python3 scripts/build-envelope-logo.py   (brand/cnc-on-*.svg · datasmith-envelope 아이콘 · 로고 키트 06_ENVELOPE 를 다시 만듭니다)
- 파일 이름의 cnc 는 서비스 키라서 그대로 둡니다(주소·DB 키 변경 없음). """
+ 실행: python3 scripts/build-envelope-logo.py   (brand/envelope-on-*.svg · datasmith-envelope 아이콘 · 로고 키트 06_ENVELOPE 를 다시 만듭니다)
+ """
 import re, os, shutil, zipfile, io
 from playwright.sync_api import sync_playwright
 from PIL import Image
@@ -23,7 +23,7 @@ def name_paths(text, fill, x0=1048.0):
         x += w + 24
     return ''.join(out), x - 24   # 마지막 글자 오른쪽 끝
 def build(theme_src):
-    s = open(os.path.join(ROOT, 'brand', f'cnc-on-{theme_src}.svg'), encoding='utf-8').read()
+    s = open(os.path.join(ROOT, 'brand', f'envelope-on-{theme_src}.svg'), encoding='utf-8').read()
     head = s[:s.index('<rect')]          # DATASM/TH 부분 그대로
     rect = re.search(r'<rect[^>]*/>', s).group(0)
     fill = re.search(r'<path fill="(#[0-9A-Fa-f]+)"', s[s.index('<rect'):]).group(1)
@@ -45,8 +45,8 @@ def icon_svg(bg, fg, accent, safe=1.0):
             f'<path fill="{accent}" fill-rule="evenodd" transform="translate({x0 + (wE + gap) * sc:.2f} {y0:.2f}) scale({sc:.4f})" d="{SLASH}"/></svg>')
 
 dark, W = build('dark'); light, _ = build('light')
-open(os.path.join(ROOT, 'brand/cnc-on-dark.svg'), 'w', encoding='utf-8').write(dark)
-open(os.path.join(ROOT, 'brand/cnc-on-light.svg'), 'w', encoding='utf-8').write(light)
+open(os.path.join(ROOT, 'brand/envelope-on-dark.svg'), 'w', encoding='utf-8').write(dark)
+open(os.path.join(ROOT, 'brand/envelope-on-light.svg'), 'w', encoding='utf-8').write(light)
 print('logo width', W, 'ratio R =', round((W - 120) / 100, 2))
 
 ic_dark = icon_svg('#0A0A0B', '#F4F3EF', '#D79AAE'); ic_light = icon_svg('#F4F3EF', '#0A0A0B', '#94506A')

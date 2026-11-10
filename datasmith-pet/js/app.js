@@ -2,11 +2,11 @@
 function dsCode(c) { return String(c || '').replace(/^\s*MOA-/i, 'DS-'); }
 /* Pet · 상태·라우팅·뷰·이벤트 */
 /* ---------------- state ---------------- */
-const KEY = 'moapet.v1';
+const KEY = 'pet.v1';
 const DS_PET_DEVICE = (function () {
   try {
-    let d = localStorage.getItem('moapet.device.id');
-    if (!d) { d = 'd' + Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('moapet.device.id', d); }
+    let d = localStorage.getItem('pet.device.id');
+    if (!d) { d = 'd' + Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('pet.device.id', d); }
     return d;
   } catch (e) { return 'd' + Math.random().toString(36).slice(2); }
 })();
@@ -58,7 +58,7 @@ function setAllergyPct(name, pct) {
   S.pet.allergyPct[name] = Math.max(0, Math.min(100, Math.round(pct)));
 }
 /* ---------- 선택 인기도 (많이 고른 항목을 위로) ---------- */
-const POP_KEY = 'moapet.popularity.v1';
+const POP_KEY = 'pet.popularity.v1';
 function popData() {
   try { return JSON.parse(localStorage.getItem(POP_KEY)) || { species: {}, breed: {} }; }
   catch (e) { return { species: {}, breed: {} }; }
@@ -258,7 +258,7 @@ function importBackupJSON(file) {
     a.download = name;
     document.body.appendChild(a); a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1200);
-    try { localStorage.setItem('moapet.bk.last', String(Date.now())); } catch (e) {}
+    try { localStorage.setItem('pet.bk.last', String(Date.now())); } catch (e) {}
     toast('백업 파일을 내려받았어요');
   }).catch(() => toast('백업 파일을 내려받지 못했어요'));
 }
@@ -2793,9 +2793,9 @@ document.addEventListener('click', (e) => {
         try {
           if (window.Auth && window.Auth.deleteAccount) await window.Auth.deleteAccount();
         } catch (e) { err = (e && e.message) || err; }
-        try { localStorage.removeItem('moapet.v1.' + ((S.user && S.user.email) || 'guest')); } catch (e) {}
+        try { localStorage.removeItem('pet.v1.' + ((S.user && S.user.email) || 'guest')); } catch (e) {}
         try { if (window.Cloud && Cloud.clear) Cloud.clear(); } catch (e) {}
-        try { localStorage.removeItem('moapet.session.v2'); localStorage.removeItem('sb-rnyfvhttbqkuaixotloc-auth-token'); } catch (e) {}
+        try { localStorage.removeItem('pet.session.v2'); localStorage.removeItem('sb-rnyfvhttbqkuaixotloc-auth-token'); } catch (e) {}
         closeModal();
         toast(err ? ('탈퇴 처리 중 문제가 생겼어요 — ' + err + ' (이 이메일은 7일간 재가입·로그인이 차단돼요)') : '탈퇴했어요');
         setTimeout(() => location.reload(), 1400);
@@ -2941,7 +2941,7 @@ document.addEventListener('click', (e) => {
         a.href = URL.createObjectURL(blob);
         a.download = `datasmith-pet-log-${dkey()}.json`;
         a.click(); URL.revokeObjectURL(a.href);
-        try { localStorage.setItem('moapet.bk.last', String(Date.now())); } catch (e) {}
+        try { localStorage.setItem('pet.bk.last', String(Date.now())); } catch (e) {}
         toast('내보내기를 마쳤어요');
       }).catch(() => toast('내보내지 못했어요'));
       break;

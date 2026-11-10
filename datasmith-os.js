@@ -2,18 +2,18 @@
    DATASMITH 엔진 — 홈 위젯 · Dock · 앱 런처 · 통합 알림 · 통합 검색 · 개인화 설정
    · 모든 데이터는 로그인한 회원 본인 것만 조회합니다 (RLS + security invoker RPC).
    · 앱 실행 권한은 서버 함수(my_service_access)로 판정하고, 없는 앱은 잠금 상태로 표시합니다.
-   · 개인 설정/실행 기록은 livera_user_prefs 에 회원별로 저장되어 기기와 관계없이 유지됩니다.
+   · 개인 설정/실행 기록은 datasmith_user_prefs 에 회원별로 저장되어 기기와 관계없이 유지됩니다.
    ============================================================ */
 (function () {
   var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co';
   var SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
   var APPS = [
-    { key: 'livfolio', name: 'Asset', ko: 'Asset', lbl: '자산관리 · 물품관리', cd: '#8FBFE3', cl: '#2B4C7E', desc: '내 자산 · 가치 관리', url: '/datasmith-asset/' },
-    { key: 'moapet', name: 'Pet', ko: 'Pet', lbl: '반려동물 · 건강기록', cd: '#7FD1B9', cl: '#0F4A3F', desc: '반려동물 라이프 · 케어 기록', url: '/datasmith-pet/' },
-    { key: 'resume', name: 'CV', ko: '이력서·포트폴리오', lbl: '이력서 · 포트폴리오', cd: '#C0CE7A', cl: '#5F6E1E', desc: '이력서 · 포트폴리오', url: '/datasmith-cv/#/admin' },
+    { key: 'asset', name: 'Asset', ko: 'Asset', lbl: '자산관리 · 물품관리', cd: '#8FBFE3', cl: '#2B4C7E', desc: '내 자산 · 가치 관리', url: '/datasmith-asset/' },
+    { key: 'pet', name: 'Pet', ko: 'Pet', lbl: '반려동물 · 건강기록', cd: '#7FD1B9', cl: '#0F4A3F', desc: '반려동물 라이프 · 케어 기록', url: '/datasmith-pet/' },
+    { key: 'cv', name: 'CV', ko: '이력서·포트폴리오', lbl: '이력서 · 포트폴리오', cd: '#C0CE7A', cl: '#5F6E1E', desc: '이력서 · 포트폴리오', url: '/datasmith-cv/#/admin' },
     { key: 'business', name: 'Business', ko: 'Business', lbl: '매출 · 손익 관리', cd: '#E8B04B', cl: '#8A5F10', desc: '매출 · 손익 · 업종별 관리', url: '/datasmith-business/' },
     { key: 'workout', name: 'Workout', ko: 'Workout', lbl: '운동기록 · 분석', cd: '#F0A58F', cl: '#9A3D2B', desc: '종합 운동 기록 · 분석 · 커뮤니티', url: '/datasmith-workout/' },
-    { key: 'cnc', name: 'Envelope', ko: 'Envelope', lbl: '경조사 · 축의·부의', cd: '#D79AAE', cl: '#94506A', desc: '경조사 장부 · 주고받은 경조사비', url: '/datasmith-envelope/' }
+    { key: 'envelope', name: 'Envelope', ko: 'Envelope', lbl: '경조사 · 축의·부의', cd: '#D79AAE', cl: '#94506A', desc: '경조사 장부 · 주고받은 경조사비', url: '/datasmith-envelope/' }
   ];
   var OPEN_APPS = {};
   var TIER_KO = { free: 'Free', plus: 'Plus', premium: 'Premium', elite: 'Elite', master: 'Master', business: 'Business', super: 'Super' };
@@ -34,7 +34,7 @@
   function fixN(a) { var f = window.DS_NAME_FIX; return f ? a.map(function (n) { n.title = f(n.title); n.body = f(n.body); return n; }) : a; }
   var uid = '', TODAY = { done: false, items: [] };
   var sb = null, P = null, mem = null, access = {}, notifs = [], unread = 0, email = '';
-  var SVC_KO = { livfolio: 'Asset', moapet: 'Pet', resume: 'CV', business: 'Business', workout: 'Workout', cnc: 'Envelope', os: 'DATASMITH' };
+  var SVC_KO = { asset: 'Asset', pet: 'Pet', cv: 'CV', business: 'Business', workout: 'Workout', envelope: 'Envelope', os: 'DATASMITH' };
   var nfilter = 'all';
   function toast(msg) {
     var t = document.getElementById('os-toast'); if (!t) return;
@@ -254,8 +254,8 @@
         });
       });
     });
-    job('moapet', function () {
-      return sb.schema('moapet').from('user_state').select('payload').eq('user_id', uid).maybeSingle().then(function (r) {
+    job('pet', function () {
+      return sb.schema('datasmith_pet').from('user_state').select('payload').eq('user_id', uid).maybeSingle().then(function (r) {
         if (r.error) throw r.error;
         var pl = r.data && r.data.payload; if (!pl) return;
         var pets = Array.isArray(pl.pets) ? pl.pets : [], st = pl.store || {};
@@ -267,7 +267,7 @@
             if (!v.nextDue) nx.setMonth(nx.getMonth() + (+v.months || 0));
             if (isNaN(nx.getTime())) return;
             var d = dLeft(ymd(nx)); if (isNaN(d) || d > 7) return;
-            add(20 + d / 1000, ICO.dot, (p.name || '반려동물') + ' · ' + (v.name || '예방접종'), dTxt(d), 'moapet');
+            add(20 + d / 1000, ICO.dot, (p.name || '반려동물') + ' · ' + (v.name || '예방접종'), dTxt(d), 'pet');
           });
         });
       });
@@ -281,17 +281,17 @@
         add(30, ICO.play, '오늘 운동 · ' + pl.parts.join('/'), '계획', 'workout');
       });
     });
-    job('cnc', function () {
-      return sb.from('cnc_entries').select('person,kind,kind_label,event_date,direction').gte('event_date', t0).lte('event_date', t7).order('event_date').limit(50).then(function (r) {
+    job('envelope', function () {
+      return sb.from('envelope_entries').select('person,kind,kind_label,event_date,direction').gte('event_date', t0).lte('event_date', t7).order('event_date').limit(50).then(function (r) {
         if (r.error) throw r.error;
         var K = { wedding: '결혼', funeral: '장례', baby: '돌잔치·출산', birthday: '생신·환갑', housewarm: '집들이·개업', etc: '기타' };
-        (r.data || []).slice(0, 3).forEach(function (e) { add(40 + dLeft(e.event_date) / 1000, ICO.dot, String(e.person || '') + ' ' + (e.kind === 'etc' && e.kind_label ? e.kind_label : (K[e.kind] || '경조사')), dTxt(dLeft(e.event_date)), 'cnc'); });
+        (r.data || []).slice(0, 3).forEach(function (e) { add(40 + dLeft(e.event_date) / 1000, ICO.dot, String(e.person || '') + ' ' + (e.kind === 'etc' && e.kind_label ? e.kind_label : (K[e.kind] || '경조사')), dTxt(dLeft(e.event_date)), 'envelope'); });
       });
     });
-    job('resume', function () {
-      return sb.schema('resume_archive').from('info_requests').select('id', { count: 'exact', head: true }).eq('owner_id', uid).neq('status', 'resolved').then(function (r) {
+    job('cv', function () {
+      return sb.schema('datasmith_cv').from('info_requests').select('id', { count: 'exact', head: true }).eq('owner_id', uid).neq('status', 'resolved').then(function (r) {
         if (r.error) throw r.error;
-        if (r.count > 0) add(50, ICO.dot, '정보 요청 ' + r.count + '건 대기', '확인하기', 'resume');
+        if (r.count > 0) add(50, ICO.dot, '정보 요청 ' + r.count + '건 대기', '확인하기', 'cv');
       });
     });
     return Promise.all(jobs).then(function () {
@@ -305,11 +305,11 @@
     return '<div class="wctl"><button type="button" data-wup="' + k + '">↑ 위로</button><button type="button" data-wdown="' + k + '">↓ 아래로</button><button type="button" data-whide="' + k + '">숨기기</button></div>';
   }
   var APPICO = {
-    livfolio: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><rect x="4" y="12.5" width="4.4" height="8" rx="1"/><rect x="9.8" y="8" width="4.4" height="12.5" rx="1"/><rect x="15.6" y="3.5" width="4.4" height="17" rx="1"/></svg>',
-    moapet: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><ellipse cx="12" cy="15.8" rx="4.6" ry="3.9"/><circle cx="6.2" cy="11.2" r="2"/><circle cx="9.9" cy="8.2" r="2.1"/><circle cx="14.1" cy="8.2" r="2.1"/><circle cx="17.8" cy="11.2" r="2"/></svg>',
-    resume: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M6 2h8l5 5v15H6V2zm2.5 10.2h7v1.8h-7v-1.8zm0 3.6h7v1.8h-7v-1.8z"/></svg>',
+    asset: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><rect x="4" y="12.5" width="4.4" height="8" rx="1"/><rect x="9.8" y="8" width="4.4" height="12.5" rx="1"/><rect x="15.6" y="3.5" width="4.4" height="17" rx="1"/></svg>',
+    pet: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><ellipse cx="12" cy="15.8" rx="4.6" ry="3.9"/><circle cx="6.2" cy="11.2" r="2"/><circle cx="9.9" cy="8.2" r="2.1"/><circle cx="14.1" cy="8.2" r="2.1"/><circle cx="17.8" cy="11.2" r="2"/></svg>',
+    cv: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M6 2h8l5 5v15H6V2zm2.5 10.2h7v1.8h-7v-1.8zm0 3.6h7v1.8h-7v-1.8z"/></svg>',
     workout: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M3 9.5h2V7h2v10H5v-2.5H3zm18 0h-2V7h-2v10h2v-2.5h2zM8 11h8v2H8z"/></svg>',
-    cnc: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1.6 2.3L12 12.1l6.4-4.8H5.6z"/></svg>',
+    envelope: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1.6 2.3L12 12.1l6.4-4.8H5.6z"/></svg>',
     business: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9 3h6a1 1 0 0 1 1 1v2h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4V4a1 1 0 0 1 1-1zm1 2v1h4V5h-4zm-6 7v6h16v-6h-7v1.5h-2V12H4z"/></svg>'
   };
   var dockEdit = false;
@@ -399,7 +399,7 @@
     pushRow();
     var fbox = $('os-nfilter');
     if (fbox) {
-      fbox.innerHTML = ['all', 'livfolio', 'moapet', 'resume', 'workout', 'business', 'cnc'].map(function (k) {
+      fbox.innerHTML = ['all', 'asset', 'pet', 'cv', 'workout', 'business', 'envelope'].map(function (k) {
         var cnt = notifs.filter(function (n) { return !n.read_at && (k === 'all' || n.svc === k); }).length;  /* 읽지 않은 알림 수 */
         return '<button type="button" class="nf' + (nfilter === k ? ' on' : '') + (cnt > 0 ? ' has' : '') + '" data-nf="' + k + '"><span class="nfl">' + (k === 'all' ? '전체' : SVC_KO[k]) + '</span>' + (cnt > 0 ? '<i>' + cnt + '</i>' : '') + '</button>';
       }).join('');
@@ -506,11 +506,11 @@
      실시간 연결(SQL 1062가 알림 표를 실시간 목록에 넣어요)이 안 되면 15초마다 확인하는 방식으로 대신해요. 일반 회원은 기존대로 1분 주기예요. */
   function watchLive() {
     try {
-      Promise.resolve(sb.rpc('livera_is_super_admin')).then(function (r) {
+      Promise.resolve(sb.rpc('datasmith_is_super_admin')).then(function (r) {
         if (!(r && r.data === true)) return;
         setInterval(refreshNotifs, 15000);
         try {
-          sb.channel('ds-notif-' + uid).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'livera_notifications', filter: 'user_id=eq.' + uid }, function (m) {
+          sb.channel('ds-notif-' + uid).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'datasmith_notifications', filter: 'user_id=eq.' + uid }, function (m) {
             var n = (m && m.new) || {}; refreshNotifs();
             if (/^\[신규 가입\]/.test(String(n.title || ''))) toast(String(n.title).slice(0, 60) + ' — 새 회원이 가입했어요');
           }).subscribe();
@@ -598,7 +598,7 @@
       sb.rpc('mark_all_notifications_read').then(function (r) {
         if (!r || !r.error) return done();
         /* 함수 호출이 막힌 경우: 내 알림을 직접 읽음으로 바꿉니다(본인 알림만 수정 가능) */
-        return sb.from('livera_notifications').update({ read_at: now }).is('read_at', null).then(function (r2) { if (r2 && r2.error) toast('모두 읽음으로 바꾸지 못했어요 — ' + r2.error.message); done(); });
+        return sb.from('datasmith_notifications').update({ read_at: now }).is('read_at', null).then(function (r2) { if (r2 && r2.error) toast('모두 읽음으로 바꾸지 못했어요 — ' + r2.error.message); done(); });
       }).catch(function () { toast('모두 읽음으로 바꾸지 못했어요. 연결 상태를 확인해 주세요.'); done(); });
     };
     var nfx = $('os-nfilter');

@@ -91,7 +91,7 @@ select option{background:var(--coal)}input{font-weight:400;cursor:text}
 var sb=supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co','sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-');
 var $=function(i){return document.getElementById(i)};
 var TOPIC={howto:'이용 방법',bug:'오류 신고',billing:'결제·멤버십',account:'계정',idea:'제안',etc:'기타'};
-var SVC={livfolio:'Asset',moapet:'Pet',resume:'CV',workout:'Workout',business:'Business',cnc:'Envelope',home:'홈·기타'};
+var SVC={asset:'Asset',pet:'Pet',cv:'CV',workout:'Workout',business:'Business',envelope:'Envelope',home:'홈·기타'};
 var ST={open:'답변 대기',answered:'답변 완료',closed:'종료'};
 var LIST=[],CUR=null,MSGS=[],chan=null,sending=false;
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -102,7 +102,7 @@ function csvCell(v){v=v==null?'':String(v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;ret
 async function boot(){
   var s=await sb.auth.getSession();
   if(!(s&&s.data&&s.data.session)){location.replace('/login.html?next='+encodeURIComponent(location.pathname+location.search));return}
-  if(window.DSMFA){try{await DSMFA.ensure(sb)}catch(e){}} var ia=await sb.rpc('livera_is_super_admin');
+  if(window.DSMFA){try{await DSMFA.ensure(sb)}catch(e){}} var ia=await sb.rpc('datasmith_is_super_admin');
   if(!(ia&&ia.data===true)){$('blocked').style.display='block';return}
   $('app').style.display='block';
   $('t-chat').onclick=function(){tab('chat')};$('t-stat').onclick=function(){tab('stat')};

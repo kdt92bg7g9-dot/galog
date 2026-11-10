@@ -4,8 +4,8 @@
 (function () {
   'use strict';
   if (window.__DS_FAB__) return; window.__DS_FAB__ = true;
-  var m = /^\/datasmith-(pet|cv|workout|business|cnc|envelope)(\/|$)/.exec(location.pathname); if (!m) return;
-  var SVC = m[1] === 'envelope' ? 'cnc' : m[1];
+  var m = /^\/datasmith-(pet|cv|workout|business|envelope)(\/|$)/.exec(location.pathname); if (!m) return;
+  var SVC = m[1];
   function q(s) { return document.querySelector(s); }
   function tabBtn(label) { var bs = document.querySelectorAll('.tabs button'); for (var i = 0; i < bs.length; i++) if ((bs[i].textContent || '').trim() === label) return bs[i]; return null; }
   /* 서비스 화면의 기존 단추(data-act)를 대신 눌러 주는 도우미 — 새 기능·저장 없음 */
@@ -23,7 +23,7 @@
       items: [['매출·비용', 'entry'], ['미수·미지급(거래처)', 'ar'], ['재고 입출고', 'inv'], ['고정비', 'fix'], ['자산', 'asset'], ['월 목표', 'goal']],
       ok: function (k) { try { return !window.__BIZ_OK || window.__BIZ_OK(k); } catch (e) { return true; } },
       go: function (v) { act('tab', { v: v }); window.scrollTo(0, 0); } },
-    cnc: { label: '기록 추가', ready: function () { return !!q('.tabs') && !q('.skel') && !!q('#app .tabs button[data-act="tab"]'); },
+    envelope: { label: '기록 추가', ready: function () { return !!q('.tabs') && !q('.skel') && !!q('#app .tabs button[data-act="tab"]'); },
       items: [['보낸 경조사비', 'recout'], ['받은 경조사비', 'recin'], ['주소록에 사람', 'abadd'], ['파일로 한꺼번에', 'imp']],
       go: function (v) { if (v === 'imp') act('tab', { v: 'imp' }); else if (v === 'abadd') { act('tab', { v: 'ab' }); setTimeout(function () { act('abadd'); }, 200); } else act(v); } }
   }[SVC];

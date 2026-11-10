@@ -28,7 +28,7 @@ export function getSupabase(): SupabaseClient | null {
       detectSessionInUrl: true,
       flowType: 'pkce',
     },
-    db: { schema: 'livfolio' },
+    db: { schema: 'datasmith_asset' },
   }) as unknown as SupabaseClient;
   return cached;
 }

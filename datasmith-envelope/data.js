@@ -232,5 +232,5 @@
     else { out.suggest = roundWon((out.guide.lo + out.guide.hi) / 2); out.basis = '많이 쓰는 금액 범위의 가운데(참고값)'; }
     return out;
   }
-  window.CNC_DATA = { UNK: UNK, KINDS: KINDS, RELS: RELS, GIFTS: GIFTS, DIRS: DIRS, KO: KO, build: build, dupKey: dupKey, parseTable: parseTable, parseJsonText: parseJsonText, toCsv: toCsv, TEMPLATE: TEMPLATE, AI_PROMPT: AI_PROMPT, GUIDE: GUIDE, advise: advise, today: today, pAmount: pAmount, pDate: pDate, key: key, splitRows: splitRows, pRel: pRel };
+  window.ENVELOPE_DATA = { UNK: UNK, KINDS: KINDS, RELS: RELS, GIFTS: GIFTS, DIRS: DIRS, KO: KO, build: build, dupKey: dupKey, parseTable: parseTable, parseJsonText: parseJsonText, toCsv: toCsv, TEMPLATE: TEMPLATE, AI_PROMPT: AI_PROMPT, GUIDE: GUIDE, advise: advise, today: today, pAmount: pAmount, pDate: pDate, key: key, splitRows: splitRows, pRel: pRel };
 })();

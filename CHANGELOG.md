@@ -1,3 +1,14 @@
+## v3.6.0 — 서비스 이름 통일: livfolio→asset · moapet→pet · resume→cv · cnc→envelope (스테이징 전용, 2026-11-11)
+
+- 화면·서버 어디에도 옛 이름(livfolio·moapet·resume·cnc)이 남지 않도록 전부 새 이름으로 교체. 데이터는 행을 지우거나 옮기지 않고 서비스 칸의 글자만 바꿉니다.
+- 신규 `sql/1077-service-keys.sql`: 알림·멤버십·서비스 목록·알림 설정·계정 연결 공유·피드백·집계 등 22개 표의 서비스 칸, 알림 중복방지 키(`livfolio:warranty:…`→`asset:warranty:…`), 이용자 설정 JSON 안의 서비스 이름, 사이트 제어 키(`svc:livfolio`→`svc:asset`)를 변환. 허용 목록(CHECK)·정책·함수 본문의 옛 이름도 새 이름으로 교체. 시작 전 자동 점검(기본키 충돌·기본키 없는 표)에서 문제가 있으면 아무것도 바꾸지 않고 중단. 바꾼 칸마다 기록 표에 남겨 정확히 되돌릴 수 있음(`1077-service-keys-rollback.sql`). 통합 백업 파일 표지는 `datasmith-integrated`, 구역 이름은 asset·pet·cv.
+- 신규 `sql/1078-rename-cnc-objects.sql`: `cnc_contacts`·`cnc_entries`·`cnc_*` 함수·인덱스·제약·트리거·정책·가드 오류 이름을 `envelope_*` 로 변경(1074 와 같은 번호 기반 이름 교체, 데이터 이동 없음, 되돌리기 SQL 포함).
+- 화면: 서비스 구분값·표/함수 이름·저장소 키를 새 이름으로 전부 교체(Pet 기기 저장값 `moapet.*`→`pet.*`, Envelope 보기 설정 `cnc.view`→`envelope.view` 는 처음 열 때 값 그대로 새 이름으로 옮김). 스키마·표 이름 전환 스위치(scripts/apply-*-names.js 등)는 더는 필요 없어 삭제.
+- 삭제: 옛 주소 이동(/resume·/livfolio·/moapet·/datasmith-cnc), 옛 이름 백업 파일 읽기(통합 `livera-integrated`·Envelope `datasmith-cnc`).
+- 파일 이름 변경: `brand/cnc-on-*.svg`→`envelope-on-*.svg`, `intro-media/svc/cnc.*`→`envelope.*`(영상 내용은 그대로).
+- 모의 DB 시험: 옛 이름 값을 넣어 둔 표 전부 행 수 변동 0·옛 값 0, 재실행 안전, 되돌리기 후 데이터·함수 정의 완전 일치, 옛 화면(열려 있는 탭)이 옛 이름으로 저장해도 새 이름으로 자동 변환, 검증 SQL FAIL 0·WARN 0, 관리자 함수 점검 문제 0, 화면이 부르는 함수·표 이름 전부 존재 확인.
+- 운영 반영은 스테이징 확인과 대표님 승인 후(main 합치기 + 운영 DB 에 같은 SQL).
+
 ## v3.5.2 — Pet 산책 코스 없음 안내 문구 보완 (2026-11-11)
 
 - 코스가 없는 산책 줄을 눌렀을 때 「위치 기록 없이 시작해서」로만 안내하던 문구를, 위치를 켰어도 50m 이상 움직이지 않으면 코스가 만들어지지 않는다는 점까지 알려 주도록 변경(동작·저장 방식은 그대로).

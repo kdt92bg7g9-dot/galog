@@ -7,7 +7,7 @@
 (function () {
   var tag = document.currentScript;
   var SVC = tag && tag.getAttribute('data-service');
-  if (!SVC || ['livfolio','moapet','resume','workout','business','cnc'].indexOf(SVC) < 0) return;
+  if (!SVC || ['asset','pet','cv','workout','business','envelope'].indexOf(SVC) < 0) return;
   var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co';
   // 사용 기록(sql/1060): 이 서비스에서 자료를 저장·수정하면 'ds:write' 신호만 보내요(내용은 읽지 않아요). 플랫폼 관리용 요청은 제외해요.
   try {
@@ -19,7 +19,7 @@
           var u = typeof input === 'string' ? input : (input && input.url) || '', m = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
           if (m !== 'GET' && m !== 'HEAD' && u.indexOf(SB_URL + '/rest/v1/') === 0) {
             var t = u.slice((SB_URL + '/rest/v1/').length).replace(/^rpc\//, '').split('?')[0];
-            if (!/^(livera_|ds_|start_free|has_|cm_|community|engage|cnc_due|admin_|notif|push|wk_popular|[a-z_]*(get|list|search|fetch|find|check|count|stats|summary)_)/.test(t)) {
+            if (!/^(datasmith_|ds_|start_free|has_|cm_|community|engage|envelope_due|admin_|notif|push|wk_popular|[a-z_]*(get|list|search|fetch|find|check|count|stats|summary)_)/.test(t)) {
               window.__dsWriteAt = Date.now();
               setTimeout(function () { try { window.dispatchEvent(new Event('ds:write')); } catch (e) {} }, 0);
             }
@@ -104,7 +104,7 @@
       if (!s) {
         /* v2.74.1: CV 열람자(채용 담당자 등)는 가입 없이 「열람 코드」로만 들어옵니다 — 로그인 없는 일반 열람 화면은 통과시킵니다.
            (이력서 데이터는 코드 검증 RPC 로만 읽힙니다.) 소유자 관리 화면(#/admin · ?admin · ?invite)은 기존처럼 포털 로그인으로 보냅니다. */
-        if (SVC === 'resume' && !/^#\/admin/.test(location.hash) && !/[?&](admin|invite)\b/.test(location.search)) { allow(); return; }
+        if (SVC === 'cv' && !/^#\/admin/.test(location.hash) && !/[?&](admin|invite)\b/.test(location.search)) { allow(); return; }
         location.replace('/login.html?next=' + encodeURIComponent(location.pathname + location.search)); return;
       }
       /* 홈페이지 조건 설정(최고관리자): 이 서비스가 차단돼 있으면 사유 안내. 최고관리자는 통과. 조회 실패(SQL 997 미적용 등)는 막지 않음 */
@@ -114,7 +114,7 @@
         var hit = null;
         list.forEach(function (x) { if (x && x.key === 'svc:' + SVC && x.blocked) hit = x; });
         if (!hit) return false;
-        return rpcRetry(sb, 'livera_my_role', undefined, 1).then(function (rr) {
+        return rpcRetry(sb, 'datasmith_my_role', undefined, 1).then(function (rr) {
           if (rr && rr.data === 'super_admin') return false;
           block('site', hit.reason); return true;
         });

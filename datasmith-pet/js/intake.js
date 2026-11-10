@@ -534,7 +534,7 @@ window.DS_PET_INTAKE = (function () {
         const t = targetInfo();
         const w = waterByDay(waters());
         const kd = kcalByDay(s.logs || []);
-        const push = (type, title, body, key, imp) => sb.rpc('push_service_notification', { p_svc: 'moapet', p_type: type, p_title: title, p_body: body || '', p_href: '/datasmith-pet/', p_dedupe: key, p_important: !!imp })
+        const push = (type, title, body, key, imp) => sb.rpc('push_service_notification', { p_svc: 'pet', p_type: type, p_title: title, p_body: body || '', p_href: '/datasmith-pet/', p_dedupe: key, p_important: !!imp })
           .then((x) => { if (x && x.error) console.warn('[ds-pet-intake]', x.error.message); }).catch(() => {});
         const w2 = windowAvg(w, 0, 2), wp = windowAvg(w, 2, 7);
         if (w2 && w2.days >= 2 && wp && wp.days >= 3) {

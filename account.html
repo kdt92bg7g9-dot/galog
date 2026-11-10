@@ -254,7 +254,7 @@ footer{flex-wrap:wrap;justify-content:center}
   var SAMPLE_ON_PROD=false;
   var isProd=/(^|\.)datasmith\.co\.kr$/i.test(location.hostname);
   if(!isProd||SAMPLE_ON_PROD){var c=document.getElementById('sample-card');if(c)c.hidden=false}
-  var NAMES={asset:'Asset',pet:'Pet',cv:'CV',workout:'Workout',business:'Business',cnc:'Envelope'};
+  var NAMES={asset:'Asset',pet:'Pet',cv:'CV',workout:'Workout',business:'Business',envelope:'Envelope'};
   var $e=function(i){return document.getElementById(i)};
   function msg(t,ok){var m=$e('sample-msg');m.textContent=t;m.className='msg '+(ok?'ok':'bad')}
   function num(n){return (+n||0).toLocaleString('ko-KR')}
@@ -381,7 +381,7 @@ $('btn-del').onclick=async function(){
   if(r.error){say('탈퇴를 처리하지 못했어요 — '+r.error.message+' (다만 이 이메일은 7일간 재가입·로그인이 막혀요)',false);return}
   var hd=await sb.rpc('hard_delete_auth_user',{p_uid:u.id});
   if(hd.error){say('계정을 삭제하지 못했어요 — '+hd.error.message+' (기록은 남아 있고, 이 이메일의 로그인·재가입은 7일간 막혀요)',false);return}
-  await sb.auth.signOut();localStorage.removeItem('moapet.session.v2');alert('탈퇴가 끝났어요.');location.replace('/');
+  await sb.auth.signOut();localStorage.removeItem('pet.session.v2');alert('탈퇴가 끝났어요.');location.replace('/');
 };
 </script>
 
@@ -402,7 +402,7 @@ $('btn-del').onclick=async function(){
       if(r.error){m('백업 파일을 만들지 못했어요 — '+r.error.message,false);return}
       try{var rb=await sb.rpc('biz_export');if(!rb.error&&rb.data){r.data.business=rb.data}else{r.data.meta=r.data.meta||{};(r.data.meta.warnings=r.data.meta.warnings||[]).push({table:'Business',note:'백업에서 제외(저장소 미준비)'})}}catch(eB){}
       try{var rw=await sb.rpc('wk_export');if(!rw.error&&rw.data){r.data.workout=rw.data;var ex={};for(var tn of ['wk_flows','wk_laps','wk_session_metrics','wk_profile','wk_body_logs','wk_meals']){try{var rq=await sb.from(tn).select('*');if(!rq.error)ex[tn]=rq.data}catch(eT){}}if(Object.keys(ex).length)r.data.workout_ext=ex}}catch(eW){}
-      try{var rc=await sb.rpc('cnc_export');if(!rc.error&&rc.data)r.data.cnc=rc.data}catch(eC){}
+      try{var rc=await sb.rpc('envelope_export');if(!rc.error&&rc.data)r.data.envelope=rc.data}catch(eC){}
       /* 빠짐없이 보강(1040): 계정에 연결된 모든 테이블을 자동으로 찾아 담음 + 파일 목록. 아직 SQL 미실행이면 안내만 남기고 기존 백업은 그대로 */
       try{var rx=await sb.rpc('ds_export_complete');if(!rx.error&&rx.data){r.data.complete=rx.data}else{r.data.meta=r.data.meta||{};(r.data.meta.warnings=r.data.meta.warnings||[]).push({table:'전체 보강 백업',note:'아직 준비되지 않아 기본 백업만 담김'})}}catch(eX){}
       var blob=new Blob([JSON.stringify(r.data,null,2)],{type:'application/json'});
@@ -419,10 +419,10 @@ $('btn-del').onclick=async function(){
   if(f) f.onchange=async function(){
     var file=this.files&&this.files[0];if(!file)return;
     var obj=null;try{obj=JSON.parse(await file.text())}catch(e){m('백업 파일 형식이 맞지 않아요.',false);return}
-    if(!obj||(obj.app!=='livera-integrated'&&obj.app!=='datasmith-integrated')){m('DATASMITH 통합 백업 파일이 아니에요.',false);this.value='';return}
+    if(!obj||obj.app!=='datasmith-integrated'){m('DATASMITH 통합 백업 파일이 아니에요.',false);this.value='';return}
     var cnt=function(x){return Array.isArray(x)?x.length:0};
-    var ra=obj.resume_archive||{};
-    var summary='백업 파일 내용 — Asset 자산 '+cnt((obj.livfolio||{}).assets)+'개 · Pet 반려동물 '+cnt((obj.moapet||{}).pets)+'마리 · CV 섹션 '+cnt(ra.sections)+'개 · 항목 '+cnt(ra.items)+'개'+(obj.business?' · Business 사업장 '+cnt(obj.business.profiles)+'개 · 기록 '+cnt(obj.business.entries)+'건':'');
+    var ra=obj.cv||{};
+    var summary='백업 파일 내용 — Asset 자산 '+cnt((obj.asset||{}).assets)+'개 · Pet 반려동물 '+cnt((obj.pet||{}).pets)+'마리 · CV 섹션 '+cnt(ra.sections)+'개 · 항목 '+cnt(ra.items)+'개'+(obj.business?' · Business 사업장 '+cnt(obj.business.profiles)+'개 · 기록 '+cnt(obj.business.entries)+'건':'');
     if(!cnt(ra.sections)&&!cnt(ra.items)){m(summary+'\n이 백업 파일에는 CV 데이터가 없어요. CV 데이터가 들어 있는 백업 파일로 다시 해 주세요.',false);this.value='';return}
     m(summary,false);
     if(!confirm('현재 데이터가 백업 파일의 내용으로 바뀌어요. 계속할까요?')){this.value='';return}
@@ -432,13 +432,13 @@ $('btn-del').onclick=async function(){
       try { if (obj && obj.os) { await sb.rpc('import_os_data', { p_os: obj.os }); } } catch (eOs) {}
       var bizNote='';if(obj&&obj.business){try{var rbz=await sb.rpc('biz_import',{p_json:obj.business});if(rbz.error){bizNote=' (Business 데이터는 복원되지 않았어요 — '+(/NO_ACCESS/.test(rbz.error.message)?'Business 이용 권한이 필요해요':rbz.error.message)+'. 기존 Business 데이터는 그대로예요.)';}}catch(eBz){bizNote=' (Business 데이터는 복원되지 않았어요.)';}}
       var wkNote='';if(obj&&obj.workout){try{var rwk=await sb.rpc('wk_import',{p_json:obj.workout});if(rwk.error){wkNote=' (Workout 데이터는 복원되지 않았어요 — '+rwk.error.message+'. 기존 Workout 데이터는 그대로예요.)';}else if(obj.workout_ext){var wx=obj.workout_ext,wu=(await sb.auth.getUser()).data.user.id;var wmap={wk_flows:['id',function(f){return{id:f.id,user_id:wu,name:f.name,sport:f.sport,steps:f.steps}}],wk_laps:['id',function(l){return{id:l.id,session_id:l.session_id,user_id:wu,lap_no:l.lap_no,label:l.label,duration_sec:l.duration_sec,vals:l.vals,note:l.note}}],wk_session_metrics:['session_id,mkey',function(m){return{session_id:m.session_id,user_id:wu,sport:m.sport,mkey:m.mkey,label:m.label,unit:m.unit,value:m.value,started_at:m.started_at}}],wk_profile:['user_id',function(q){return{user_id:wu,sex:q.sex,height_cm:q.height_cm,weight_kg:q.weight_kg,birth_year:q.birth_year,consent_at:q.consent_at}}],wk_body_logs:['user_id,measured_at',function(q){return{user_id:wu,measured_at:q.measured_at,data:q.data}}],wk_meals:['id',function(m){return{id:m.id,user_id:wu,eaten_on:m.eaten_on,meal_type:m.meal_type,name:m.name,kcal:m.kcal,carb_g:m.carb_g,protein_g:m.protein_g,fat_g:m.fat_g,sugar_g:m.sugar_g,sodium_mg:m.sodium_mg,source:m.source,estimated:m.estimated,memo:m.memo}}]};for(var wt in wmap){var wrows=wx[wt];if(wt==='wk_profile'&&wrows&&!Array.isArray(wrows))wrows=[wrows];if(!Array.isArray(wrows)||!wrows.length)continue;try{for(var wi=0;wi<wrows.length;wi+=400)await sb.from(wt).upsert(wrows.slice(wi,wi+400).map(wmap[wt][1]),{onConflict:wmap[wt][0]})}catch(eX){}}}}catch(eWk){wkNote=' (Workout 데이터는 복원되지 않았어요.)';}}
-      var cncNote='';if(obj&&obj.cnc){try{var rcn=await sb.rpc('cnc_import',{p_json:obj.cnc});if(rcn.error){cncNote=' (Envelope 데이터는 복원되지 않았어요 — '+rcn.error.message+'. 기존 Envelope 데이터는 그대로예요.)';}}catch(eCn){cncNote=' (Envelope 데이터는 복원되지 않았어요.)';}}
+      var envNote='';if(obj&&obj.envelope){try{var renv=await sb.rpc('envelope_import',{p_json:obj.envelope});if(renv.error){envNote=' (Envelope 데이터는 복원되지 않았어요 — '+renv.error.message+'. 기존 Envelope 데이터는 그대로예요.)';}}catch(eEnv){envNote=' (Envelope 데이터는 복원되지 않았어요.)';}}
       if(r.error){m('복원하지 못했어요 — '+r.error.message,false);return}
       var LINK=' <a href="mailto:admin@datasmith.co.kr?subject=%5B%EA%B3%84%EC%A0%95%20%EB%AC%B8%EC%9D%98%5D&amp;body=%EA%B3%84%EC%A0%95%20%EA%B4%80%EB%A0%A8%20%EB%AC%B8%EC%9D%98%EC%9E%85%EB%8B%88%EB%8B%A4.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EB%AC%B8%EC%9D%98%20%EB%82%B4%EC%9A%A9%3A%20" style="color:#8FBFE3;font-weight:700;text-decoration:underline">관리팀</a>';
       var hadRes=cnt(ra.sections)>0||cnt(ra.items)>0||(ra.profile&&ra.profile.length>0);
       var msg,okFlag;
       if(hadRes){msg='Asset와 Pet 데이터는 복원했지만, CV 데이터는 복원하지 못했어요. 백업 파일은 잘 보관해 두시고'+LINK+'에 문의해 주세요.';okFlag=false;}
-      else{msg='복원이 끝났어요.'+bizNote+wkNote+cncNote;okFlag=!(bizNote||wkNote||cncNote);}
+      else{msg='복원이 끝났어요.'+bizNote+wkNote+envNote;okFlag=!(bizNote||wkNote||envNote);}
       m(msg,okFlag);
     }catch(e){m('복원하지 못했어요 — '+e.message,false);}
   };
@@ -458,7 +458,7 @@ $('btn-del').onclick=async function(){
   var sb2=(function(){try{return window.__dsSb||(window.__dsSb=window.supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co','sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-'))}catch(e){return null}})();
   function mmsg(t,ok){var e=$('ms-msg');if(e){e.textContent=t;e.className='msg '+(ok?'ok':'bad');e.style.display='block'}}
   var TIER_LABEL={free:'Free',plus:'Plus',premium:'Premium',elite:'Elite',master:'Master',business:'Business',super:'Super'};
-  var SVC_LABEL={livfolio:'Asset',moapet:'Pet',resume:'CV',workout:'Workout',cnc:'Envelope',business:'Business'};
+  var SVC_LABEL={asset:'Asset',pet:'Pet',cv:'CV',workout:'Workout',envelope:'Envelope',business:'Business'};
   async function loadMembership(){
     try{
       var r=await sb2.rpc('my_membership');
@@ -544,7 +544,7 @@ $('btn-del').onclick=async function(){
       if($$('st-go').disabled)$$('st-go').textContent='승인 대기 중';else $$('st-go').textContent='추가 용량 신청';
     })}
     window.DS_storageExtras=function(d){
-      sb.from('livera_storage_plans').select('tier,label,quota_bytes,db_quota_bytes,sort').order('sort').then(function(r){
+      sb.from('datasmith_storage_plans').select('tier,label,quota_bytes,db_quota_bytes,sort').order('sort').then(function(r){
         if(!r||r.error||!r.data)return;
         $$('st-plans-t').innerHTML='<table><tr><th>등급</th><th>사진·파일</th><th>기록 데이터</th></tr>'+r.data.map(function(p){return '<tr'+(p.tier===d.tier?' class="me"':'')+'><td>'+esc(p.label)+'</td><td>'+fm(p.quota_bytes)+'</td><td>'+fm(p.db_quota_bytes)+'</td></tr>'}).join('')+'</table>';
       });
@@ -567,7 +567,7 @@ $('btn-del').onclick=async function(){
       var s=await sb2.auth.getSession();if(!(s&&s.data&&s.data.session))return;
       var u=s.data.session.user;
       if(window.DS_loadStorage)window.DS_loadStorage();
-      sb.rpc('livera_my_role').then(function(iaR){ if(iaR && iaR.data === 'super_admin'){ var bc = document.getElementById('btn-console'); if(bc) bc.style.display=''; if(window.DSMFA) DSMFA.mount(sb, document.getElementById('mfa-card')); } });
+      sb.rpc('datasmith_my_role').then(function(iaR){ if(iaR && iaR.data === 'super_admin'){ var bc = document.getElementById('btn-console'); if(bc) bc.style.display=''; if(window.DSMFA) DSMFA.mount(sb, document.getElementById('mfa-card')); } });
       var pend=null;try{pend=JSON.parse(localStorage.getItem('datasmith.pending')||'null')}catch(e){}
       if(pend){
         localStorage.removeItem('datasmith.pending');
@@ -650,7 +650,7 @@ $('btn-del').onclick=async function(){
 <script>
 (function(){
   var sbx=window.__dsSb||sb;
-  var SV=[['livfolio','Asset',1],['moapet','Pet',1],['business','Business',1],['workout','Workout',1]];
+  var SV=[['asset','Asset',1],['pet','Pet',1],['business','Business',1],['workout','Workout',1]];
   var BM=[['report','대시보드·보고서'],['entry','매출·비용 입력'],['inv','재고'],['fix','고정비'],['asset','자산·감가상각'],['tax','세금 계산'],['ar','거래처·미수/미지급'],['goal','월 목표'],['cats','항목 관리']],BL={none:'없음',view:'보기',edit:'편집'};
   var BP={all:['전체 편집',{report:'edit',entry:'edit',inv:'edit',fix:'edit',asset:'edit',tax:'edit',ar:'edit',goal:'edit',cats:'edit'}],work:['입력 담당',{entry:'edit',inv:'edit'}],read:['보기 전용',{report:'view',entry:'view',inv:'view',fix:'view',asset:'view',ar:'view',goal:'view'}]};
   function bizPanel(x){var sc=((x.my_scope||{}).business||{}).perms||{};return '<div class="sh-p" data-pp="'+x.id+'"><p class="sub" style="margin:0 0 4px">메뉴별 권한 · 내 모든 사업장에 적용돼요 (새 사업장도 자동)</p><div class="pr">'+Object.keys(BP).map(function(k){return '<button type="button" data-bp="'+k+'">'+BP[k][0]+'</button>'}).join('')+'</div>'+BM.map(function(m){var v=sc[m[0]]||'none';return '<div class="r"><span>'+m[1]+'</span><select data-pm="'+m[0]+'" aria-label="'+m[1]+' 권한">'+['none','view','edit'].map(function(l){return '<option value="'+l+'"'+(v===l?' selected':'')+'>'+BL[l]+'</option>'}).join('')+'</select></div>'}).join('')+'<button type="button" class="sv" data-ps="'+x.id+'" style="margin-top:8px;width:100%">권한 저장</button><p class="sub" style="margin:6px 0 0">비워 두면 「보기 전용」으로 시작해요. 저장하면 상대에게 바로 적용돼요.</p></div>'}
@@ -670,7 +670,7 @@ $('btn-del').onclick=async function(){
     var h='';
     if(out.length)h+='<p class="sh-lb">보낸 요청 (상대 수락 대기)</p>'+out.map(function(x){return '<div class="sh-u"><div class="h"><b>'+esc(x.name)+'</b><button data-rm="'+x.id+'" type="button">요청 취소</button></div></div>'}).join('');
     h+='<p class="sh-lb">함께 쓰는 사용자 · '+ok.length+'명</p>';
-    h+=ok.length?ok.map(function(x){return '<div class="sh-u"><div class="h"><b>'+esc(x.name)+'</b><button data-rm="'+x.id+'" data-end="1" type="button">연결 끊기</button></div>'+SV.map(function(v){var on=!!(x.my||{})[v[0]],th=!!(x.their||{})[v[0]];if(!v[2])return '<div class="sh-s"><div>'+v[1]+'<span class="t">다음 업데이트에서 연결돼요 (지금은 서비스 안 설정 그대로예요)</span></div></div>';var mu=v[0]==='moapet'||v[0]==='workout';var tt=mu?(on&&th?'서로 켜져 있어 함께 하는 중':on?'내가 켬 · 상대도 켜야 함께 보여요':th?'상대는 켬 · 내가 켜야 함께 보여요':'둘 다 꺼져 있음'):(th?'상대가 나에게 공유 중':'상대는 공유하지 않음');return '<div class="sh-s"><div>'+v[1]+'<span class="t'+((mu?(on&&th):th)?' on':'')+'">'+tt+'</span></div><button type="button" class="sh-sw" role="switch" aria-checked="'+on+'" aria-label="'+v[1]+' 내 기록 공유" data-sw="'+x.id+'" data-sv="'+v[0]+'"></button></div>'+(v[0]==='business'&&on?bizPanel(x):'')}).join('')+'<p class="sub" style="margin-top:6px">스위치를 켜면 「내 기록을 이 사용자에게 공유」해요. Pet·Workout은 두 사람이 모두 켜야 함께 쓰고, Asset은 내가 켠 사람에게만 내가 고른 항목이 보여요.</p></div>'}).join(''):'<p class="sub" style="margin-top:8px">아직 연결된 사용자가 없어요. 위에서 이메일이나 고유 ID로 요청을 보내 보세요.</p>';
+    h+=ok.length?ok.map(function(x){return '<div class="sh-u"><div class="h"><b>'+esc(x.name)+'</b><button data-rm="'+x.id+'" data-end="1" type="button">연결 끊기</button></div>'+SV.map(function(v){var on=!!(x.my||{})[v[0]],th=!!(x.their||{})[v[0]];if(!v[2])return '<div class="sh-s"><div>'+v[1]+'<span class="t">다음 업데이트에서 연결돼요 (지금은 서비스 안 설정 그대로예요)</span></div></div>';var mu=v[0]==='pet'||v[0]==='workout';var tt=mu?(on&&th?'서로 켜져 있어 함께 하는 중':on?'내가 켬 · 상대도 켜야 함께 보여요':th?'상대는 켬 · 내가 켜야 함께 보여요':'둘 다 꺼져 있음'):(th?'상대가 나에게 공유 중':'상대는 공유하지 않음');return '<div class="sh-s"><div>'+v[1]+'<span class="t'+((mu?(on&&th):th)?' on':'')+'">'+tt+'</span></div><button type="button" class="sh-sw" role="switch" aria-checked="'+on+'" aria-label="'+v[1]+' 내 기록 공유" data-sw="'+x.id+'" data-sv="'+v[0]+'"></button></div>'+(v[0]==='business'&&on?bizPanel(x):'')}).join('')+'<p class="sub" style="margin-top:6px">스위치를 켜면 「내 기록을 이 사용자에게 공유」해요. Pet·Workout은 두 사람이 모두 켜야 함께 쓰고, Asset은 내가 켠 사람에게만 내가 고른 항목이 보여요.</p></div>'}).join(''):'<p class="sub" style="margin-top:8px">아직 연결된 사용자가 없어요. 위에서 이메일이나 고유 ID로 요청을 보내 보세요.</p>';
     $s('sh-list').innerHTML=h;
     document.querySelectorAll('[data-ac],[data-rj]').forEach(function(b){b.onclick=async function(){var a=b.hasAttribute('data-ac');b.disabled=true;var q=await sbx.rpc('ds_link_respond',{p_link:b.getAttribute(a?'data-ac':'data-rj'),p_accept:a});if(q.error)say(err(q.error),false);else say(a?'연결됐어요. 함께 쓸 서비스를 켜 보세요.':'요청을 거절했어요.',true);load()}});
     document.querySelectorAll('[data-rm]').forEach(function(b){b.onclick=async function(){if(b.hasAttribute('data-end')&&!confirm('연결을 끊을까요?\n서로의 공유 설정이 사라지고, 각자의 기록은 지워지지 않아요.'))return;b.disabled=true;var q=await sbx.rpc('ds_link_remove',{p_link:b.getAttribute('data-rm')});if(q.error)say(err(q.error),false);else say('처리했어요.',true);load()}});

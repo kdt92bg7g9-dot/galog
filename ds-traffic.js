@@ -54,7 +54,7 @@
       try {
         fetch(URL_, {
           method: 'POST', keepalive: true,
-          headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Profile': 'public', 'Accept-Profile': 'public' },   /* Pet 은 모든 요청에 moapet 표시를 붙이므로(config.js) public 임을 직접 밝혀요 */
+          headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Profile': 'public', 'Accept-Profile': 'public' },   /* Pet 은 모든 요청에 datasmith_pet 표시를 붙이므로(config.js) public 임을 직접 밝혀요 */
           body: JSON.stringify({ p_service: svc, p_path: path.slice(0, 80), p_device: mobile ? 'mobile' : 'desktop', p_authed: authed(), p_new: !!isNew })
         }).catch(function () {});
       } catch (e) {}

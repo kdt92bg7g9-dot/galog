@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   if (window.DS_DOCK) return; window.DS_DOCK = 1;
-  if (!/^\/datasmith-(pet|workout|business|cnc|envelope|cv|asset)(\/|$)/.test(location.pathname)) return;
+  if (!/^\/datasmith-(pet|workout|business|envelope|cv|asset)(\/|$)/.test(location.pathname)) return;
   var st = document.createElement('style');
   st.textContent = '.ds-dock-i{transition:opacity .2s ease}body.ds-dock-off .ds-dock-i{opacity:0!important;pointer-events:none!important}';
   document.head.appendChild(st);

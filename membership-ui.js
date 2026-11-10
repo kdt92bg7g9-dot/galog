@@ -1,14 +1,14 @@
 /* DATASMITH 멤버십 공통 UI — 가입 마법사·계정 페이지가 함께 사용합니다.
    현재는 결제 없음: 유료 멤버십(Plus/Premium/Elite)은 Redeem Code로만 활성화됩니다. */
 (function () {
-  var ALL = ['livfolio', 'moapet', 'resume', 'workout'];   /* 서버(tier_info)에서 받은 목록으로 자동 갱신됩니다 */
-  var LABEL = { livfolio: 'Asset', moapet: 'Pet', resume: 'CV', workout: 'Workout', cnc: 'Envelope', business: 'Business' };
+  var ALL = ['asset', 'pet', 'cv', 'workout'];   /* 서버(tier_info)에서 받은 목록으로 자동 갱신됩니다 */
+  var LABEL = { asset: 'Asset', pet: 'Pet', cv: 'CV', workout: 'Workout', envelope: 'Envelope', business: 'Business' };
   var CAT = {
-    livfolio: '내 자산 · 가치 관리',
-    moapet: '반려동물 라이프 · 케어 기록',
-    resume: '이력서 · 포트폴리오',
+    asset: '내 자산 · 가치 관리',
+    pet: '반려동물 라이프 · 케어 기록',
+    cv: '이력서 · 포트폴리오',
     workout: '종합 운동 기록 · 분석 · 커뮤니티',
-    cnc: '경조사 장부 · 주고받은 경조사비',
+    envelope: '경조사 장부 · 주고받은 경조사비',
     business: '매출 · 손익 · 업종별 관리',
   };
   var PLANS = {
@@ -33,7 +33,7 @@
 
   function applyInfo(i) {
     if (!i || !i.services) return;
-    ALL.length = 0; i.services.forEach(function (x) { ALL.push(x.key); LABEL[x.key] = ({ livfolio: 'Asset', moapet: 'Pet', resume: 'CV', workout: 'Workout', cnc: 'Envelope', business: 'Business' })[x.key] || x.label; });
+    ALL.length = 0; i.services.forEach(function (x) { ALL.push(x.key); LABEL[x.key] = ({ asset: 'Asset', pet: 'Pet', cv: 'CV', workout: 'Workout', envelope: 'Envelope', business: 'Business' })[x.key] || x.label; });
     var n = i.n;
     PLANS.plus.svc = i.plus; PLANS.plus.desc = '서비스 ' + i.plus + '개 선택';
     PLANS.premium.svc = i.premium; PLANS.premium.desc = '서비스 ' + i.premium + '개 선택';

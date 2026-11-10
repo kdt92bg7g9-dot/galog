@@ -90,7 +90,7 @@ workout: { n: 'WORKOUT', name: 'Workout', logo: 'workout', c: '#F0A58F', rgb: '2
     { t: 'hbars', title: '최근 30일 부위 비중', items: [['가슴', 30, '30%'], ['등', 26, '26%'], ['하체', 22, '22%'], ['어깨', 14, '14%'], ['복근', 8, '8%']] }] }
   ] },
 
-cnc: { n: 'ENVELOPE', name: 'Envelope', logo: 'cnc', c: '#D79AAE', rgb: '215,154,174',
+envelope: { n: 'ENVELOPE', name: 'Envelope', logo: 'envelope', c: '#D79AAE', rgb: '215,154,174',
   title: '마음을 주고받은 기록, 장부 한 권에', lead: '보낸 경조사비와 받은 경조사비를 사람별로 모아 다음을 부담 없이 준비해요',
   outro: '잊지 않고, 부담 없이', tabs: ['장부', '사람', '분석', '주소록'],
   scenes: [

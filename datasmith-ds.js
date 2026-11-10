@@ -18,8 +18,8 @@
   /* ---------------------------------------------------------- 1. 서비스 식별 */
   function detectService() {
     var p = location.pathname || '';
-    if (/\/datasmith-pet\b|\/moapet\b/.test(p)) return 'pet';
-    if (/\/datasmith-cv\b|\/resume\b/.test(p)) return 'cv';
+    if (/\/datasmith-pet\b/.test(p)) return 'pet';
+    if (/\/datasmith-cv\b/.test(p)) return 'cv';
     if (/\/datasmith-asset\b/.test(p)) return 'asset';
     return root.getAttribute('data-ds-service') || '';
   }

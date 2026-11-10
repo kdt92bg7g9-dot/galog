@@ -5,10 +5,10 @@
 (function () {
   'use strict';
   if (window.DS_ENGAGE) return;
-  var P = location.pathname, M = { 'datasmith-asset': 'asset', 'datasmith-pet': 'pet', 'datasmith-cv': 'cv', 'datasmith-workout': 'workout', 'datasmith-business': 'business', 'datasmith-cnc': 'cnc', 'datasmith-envelope': 'cnc' };
+  var P = location.pathname, M = { 'datasmith-asset': 'asset', 'datasmith-pet': 'pet', 'datasmith-cv': 'cv', 'datasmith-workout': 'workout', 'datasmith-business': 'business', 'datasmith-envelope': 'envelope' };
   var SVC = null, k; for (k in M) if (P.indexOf('/' + k + '/') === 0) SVC = M[k];
   if (!SVC) return;
-  var NAME = { asset: 'Asset', pet: 'Pet', cv: 'CV', workout: 'Workout', business: 'Business', cnc: 'Envelope' }[SVC];
+  var NAME = { asset: 'Asset', pet: 'Pet', cv: 'CV', workout: 'Workout', business: 'Business', envelope: 'Envelope' }[SVC];
   var VAPID = 'BHB0raJJKss_mwywRSTJrTFRQUX_LY1vbKGlwRgOoPavLgAm6JIw__MIF3Ttb-YVkwAEBJIfNkis9u8xOxWY5J4';
   var sb = null, uid = null, S = null, chip = null, sheet = null;
   function ls(g, key, v) { try { if (g) return localStorage.getItem(key); localStorage.setItem(key, v); } catch (e) {} return null; }
@@ -117,14 +117,14 @@
       var reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription();
       if (sub && sub.options && sub.options.applicationServerKey) {
         var cur = new Uint8Array(sub.options.applicationServerKey), want = b64u(VAPID);
-        if (!(cur.length === want.length && cur.every(function (v, i) { return v === want[i]; }))) { try { await sb.from('livera_push_subs').delete().eq('endpoint', sub.endpoint); } catch (_) {} await sub.unsubscribe(); sub = null; }
+        if (!(cur.length === want.length && cur.every(function (v, i) { return v === want[i]; }))) { try { await sb.from('datasmith_push_subs').delete().eq('endpoint', sub.endpoint); } catch (_) {} await sub.unsubscribe(); sub = null; }
       }
       if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID) });
       var j = sub.toJSON();
-      var r = await sb.from('livera_push_subs').upsert({ user_id: uid, endpoint: sub.endpoint, p256dh: j.keys && j.keys.p256dh, auth_key: j.keys && j.keys.auth });
+      var r = await sb.from('datasmith_push_subs').upsert({ user_id: uid, endpoint: sub.endpoint, p256dh: j.keys && j.keys.p256dh, auth_key: j.keys && j.keys.auth });
       if (r.error) { msg('알림 설정을 저장하지 못했어요. 잠시 뒤 다시 해 주세요.', true); return; }
       // 목표 알림 종류는 푸시도 함께 켜 둬요(알림 설정에서 언제든 끌 수 있어요)
-      try { await sb.from('livera_notif_prefs').upsert([{ user_id: uid, service: 'os', category: '목표·리마인드', event_key: 'engage.goal', in_app_enabled: true, push_enabled: true, email_enabled: false }, { user_id: uid, service: 'os', category: '목표·리마인드', event_key: 'engage.comeback', in_app_enabled: true, push_enabled: true, email_enabled: false }], { onConflict: 'user_id,service,category,event_key' }); } catch (_) {}
+      try { await sb.from('datasmith_notif_prefs').upsert([{ user_id: uid, service: 'os', category: '목표·리마인드', event_key: 'engage.goal', in_app_enabled: true, push_enabled: true, email_enabled: false }, { user_id: uid, service: 'os', category: '목표·리마인드', event_key: 'engage.comeback', in_app_enabled: true, push_enabled: true, email_enabled: false }], { onConflict: 'user_id,service,category,event_key' }); } catch (_) {}
       open(); msg('알림을 켰어요.');
     } catch (e) { msg('알림을 켜지 못했어요. 이 브라우저에서는 지원되지 않을 수 있어요.', true); }
   }

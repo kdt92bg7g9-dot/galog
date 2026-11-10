@@ -1,14 +1,11 @@
 # 통합 사이트 리다이렉트 (Netlify)
-# --- livfolio (하위 경로) ---
+# --- asset (하위 경로) ---
 /datasmith-asset/login/ /datasmith-asset/login/index.html 200!
 /datasmith-asset/login /datasmith-asset/login/index.html 200!
 /datasmith-asset/reset/ /datasmith-asset/reset/index.html 200!
 /datasmith-asset/reset /datasmith-asset/reset/index.html 200!
 /datasmith-asset/auth-login/ /datasmith-asset/auth-login.html 200!
 /datasmith-asset/auth-login /datasmith-asset/auth-login.html 200!
-# --- resume: 이력서 열람 슬라그(/datasmith-cv/{코드}) 폴백 ---
+# --- cv: 이력서 열람 슬라그(/datasmith-cv/{코드}) 폴백 ---
 /datasmith-cv/* /datasmith-cv/index.html 200
 
-# --- resume: 구 주소 → 신규 주소 (고유 ID·쿼리 보존) ---
-/resume /datasmith-cv 301
-/resume/* /datasmith-cv/:splat 301

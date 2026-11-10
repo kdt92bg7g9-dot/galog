@@ -18,34 +18,3 @@
   [headers.values]
     X-Content-Type-Options = "nosniff"
 
-# ── 구 서비스 URL → 신규 디렉토리 301 (기존 링크·PWA·알림 호환) ──
-[[redirects]]
-  from = "/livfolio"
-  to = "/datasmith-asset"
-  status = 301
-
-[[redirects]]
-  from = "/livfolio/*"
-  to = "/datasmith-asset/:splat"
-  status = 301
-
-[[redirects]]
-  from = "/moapet"
-  to = "/datasmith-pet"
-  status = 301
-
-[[redirects]]
-  from = "/moapet/*"
-  to = "/datasmith-pet/:splat"
-  status = 301
-
-[[redirects]]
-  from = "/resume"
-  to = "/datasmith-cv"
-  status = 301
-
-[[redirects]]
-  from = "/resume/*"
-  to = "/datasmith-cv/:splat"
-  status = 301
-

@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   if (window.DS_FOLD) return; window.DS_FOLD = 1;
-  var m = location.pathname.match(/^\/(datasmith-(?:pet|workout|business|cnc|envelope|cv|asset))(?:\/|$)/);
+  var m = location.pathname.match(/^\/(datasmith-(?:pet|workout|business|envelope|cv|asset))(?:\/|$)/);
   if (!m) return;
   var SVC = m[1], KEY = 'ds.fold.v1', busy = false, timer = 0, root = null, obs = null;
   var css = '.ds-fold-h{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;min-height:46px;align-items:center}'

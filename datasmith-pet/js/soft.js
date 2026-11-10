@@ -66,7 +66,7 @@ window.PetSoft = (function () {
         ? `<button class="sf-chip bad" data-act="route" data-v="health"><span class="sf-ico">${ic('needle')}</span>${esc(nx.v.name)} 접종 ${-nx.st.days}일 지났어요</button>`
         : `<button class="sf-chip" data-act="route" data-v="health"><span class="sf-ico">${ic('needle')}</span>${esc(nx.v.name)} 접종까지 ${nx.st.days}일</button>`) : '';
       const alList = (typeof petAllergens === 'function' ? petAllergens() : []);
-      let alOpen = false; try { alOpen = localStorage.getItem('moapet.fold.al') === '1'; } catch (e) {}
+      let alOpen = false; try { alOpen = localStorage.getItem('pet.fold.al') === '1'; } catch (e) {}
       const al = !alList.length ? '' : `<details class="sf-al" data-fold="al"${alOpen ? ' open' : ''}><summary class="sf-chip sf-al-s"><span class="sf-ico">${ic('alert')}</span>알러지 주의 ${alList.length}개 <i class="sf-al-c" aria-hidden="true"></i></summary><div class="sf-chips" style="margin-top:8px">${alList.map(a => `<button class="sf-chip" data-act="scan-focus" data-v="${esc(a)}">${esc(a)} 주의</button>`).join('')}</div></details>`;
       return `
   <section class="sf-hero" aria-label="오늘 한눈에">
@@ -90,15 +90,15 @@ window.PetSoft = (function () {
   /* 자세한 분석 카드는 접어 두고, 필요할 때만 펼쳐요(펼침 상태는 이 기기에 기억) */
   function fold(key, title, hint, html) {
     if (!html) return '';
-    let open = false; try { open = localStorage.getItem('moapet.fold.' + key) === '1'; } catch (e) {}
+    let open = false; try { open = localStorage.getItem('pet.fold.' + key) === '1'; } catch (e) {}
     return `<details class="sf-fold" data-fold="${key}"${open ? ' open' : ''}><summary><span class="sf-ft"><b>${esc(title)}</b><small>${esc(hint)}</small></span><i class="sf-chev" aria-hidden="true"></i></summary>${html}</details>`;
   }
   document.addEventListener('toggle', function (e) {
     const d = e.target; if (!d || !d.matches || !d.matches('details.sf-fold,details.sf-al')) return;
-    try { localStorage.setItem('moapet.fold.' + d.dataset.fold, d.open ? '1' : '0'); } catch (x) {}
+    try { localStorage.setItem('pet.fold.' + d.dataset.fold, d.open ? '1' : '0'); } catch (x) {}
   }, true);
   /* 원탭 기록 줄 + 시작 3단계 + 백업 안내 (새 데이터를 만들지 않고, 이미 있는 기록 동작으로 연결만 해요) */
-  const BK = 'moapet.bk.last', BKS = 'moapet.bk.snooze';
+  const BK = 'pet.bk.last', BKS = 'pet.bk.snooze';
   function lsg(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function quick() {
     return `<div class="sf-quick-h"><span class="sf-ico sf-ico-s">${ic('paw')}</span>빠른 등록<small>한 번 눌러 바로 기록해요</small></div><div class="sf-quick" role="group" aria-label="빠른 등록">

@@ -75,7 +75,7 @@ async function guard(){
   var s=await sb.auth.getSession();
   if(!(s&&s.data&&s.data.session)){location.replace('/login.html?next='+encodeURIComponent('/admin-console.html'));return false}
   if(window.DSMFA){try{await DSMFA.ensure(sb)}catch(e){}}
-  var a=await sb.rpc('livera_is_super_admin');
+  var a=await sb.rpc('datasmith_is_super_admin');
   if(!(a&&a.data===true)){$('blocked').style.display='block';return false}
   $('app').style.display='block';return true;
 }

@@ -102,10 +102,10 @@ var sb = supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co','sb_pu
 var $ = function(id){ return document.getElementById(id) };
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 var ITEMS = [
-  { key:'svc:livfolio', grp:'svc', name:'Asset', desc:'자산 기록 서비스 전체' },
-  { key:'svc:moapet',   grp:'svc', name:'Pet',   desc:'반려동물 기록 서비스 전체' },
-  { key:'svc:resume',   grp:'svc', name:'CV',    desc:'이력서 관리 서비스(관리 화면)' },
-  { key:'svc:cnc',      grp:'svc', name:'Envelope',   desc:'경조사 장부 서비스 전체' },
+  { key:'svc:asset', grp:'svc', name:'Asset', desc:'자산 기록 서비스 전체' },
+  { key:'svc:pet',   grp:'svc', name:'Pet',   desc:'반려동물 기록 서비스 전체' },
+  { key:'svc:cv',   grp:'svc', name:'CV',    desc:'이력서 관리 서비스(관리 화면)' },
+  { key:'svc:envelope',      grp:'svc', name:'Envelope',   desc:'경조사 장부 서비스 전체' },
   { key:'svc:business', grp:'svc', name:'Business', desc:'사업자 매출·손익 관리 서비스 전체' },
   { key:'signup',       grp:'signup', name:'신규 회원가입 받기', desc:'이메일 가입과 구글 가입' }
 ];
@@ -122,7 +122,7 @@ boot();
 async function boot(){
   var s = await sb.auth.getSession();
   if(!(s && s.data && s.data.session)){ location.replace('/login.html?next='+encodeURIComponent('/admin-site.html')); return; }
-  if(window.DSMFA){try{await DSMFA.ensure(sb)}catch(e){}} var mr = await sb.rpc('livera_my_role');
+  if(window.DSMFA){try{await DSMFA.ensure(sb)}catch(e){}} var mr = await sb.rpc('datasmith_my_role');
   if(!(mr && mr.data === 'super_admin')){ $('blocked').style.display='block'; return; }
   $('app').style.display='block';
   load();

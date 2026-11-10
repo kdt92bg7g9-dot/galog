@@ -10,7 +10,7 @@
   const C = window.DATASMITH_CONFIG || {};
   const CLOUD = !!(C.supabaseUrl && C.supabaseAnonKey);
   const BASE = (C.supabaseUrl || '').replace(/\/$/, '');
-  const LS_SES = 'moapet.session.v2';
+  const LS_SES = 'pet.session.v2';
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -42,7 +42,7 @@
     if (/not_authenticated/i.test(m)) return '로그인 시간이 지났어요. 다시 로그인해 주세요.';
     if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return '연결이 불안정해요. 네트워크 상태를 확인해 주세요.';
     if (/rate limit|too many/i.test(m)) return '요청이 너무 많아요. 잠시 후 다시 시도해 주세요.';
-    if (/PGRST106|schema/i.test(m)) return 'API Settings > Exposed schemas 에 moapet 을 추가해야 합니다.';
+    if (/PGRST106|schema/i.test(m)) return 'API Settings > Exposed schemas 에 datasmith_pet 을 추가해야 합니다.';
     return m || '문제가 생겼어요. 잠시 후 다시 시도해 주세요.';
   }
 
@@ -106,7 +106,7 @@
       const o = Object.assign({}, opts || {});
       o.headers = Object.assign({
         apikey: C.supabaseAnonKey, 'Content-Type': 'application/json',
-        'Accept-Profile': 'moapet', 'Content-Profile': 'moapet',
+        'Accept-Profile': 'datasmith_pet', 'Content-Profile': 'datasmith_pet',
         Authorization: 'Bearer ' + this.session.access_token
       }, o.headers || {});
       const r = await netRetry(() => fetch(BASE + path, o), !o.method || /^GET$/i.test(o.method));
@@ -195,7 +195,7 @@
         throw new Error('탈퇴 처리된 계정이에요. ' + df + '부터 다시 가입할 수 있어요.');
       }
     } catch (e) { if (/탈퇴 처리된/.test(e && e.message)) throw e; }
-      try { sessionStorage.removeItem('moapet.portalLoop'); } catch (e) {}
+      try { sessionStorage.removeItem('pet.portalLoop'); } catch (e) {}
       let profile = null;
       try {
         const rows = await this.rest('/rest/v1/profiles?id=eq.' + id + '&select=id,display_name,invite_code');
@@ -235,7 +235,7 @@
       const data = await this.authFetch('/auth/v1/signup', {
         email, password: pw,
         // [MP] 이 프로젝트를 공유하는 [RA] 가입자와 구분되는 태그
-        data: { display_name: (f.name || '').trim() || email.split('@')[0], app: 'moapet' },
+        data: { display_name: (f.name || '').trim() || email.split('@')[0], app: 'pet' },
         // [MP] 인증 메일의 링크가 리줌 아카이브가 아니라 Pet으로 돌아오게 함
         email_redirect_to: (location.origin + location.pathname).replace(/index\.html$/, '')
       });
@@ -363,7 +363,7 @@
     },
 
     forcePortalLogin() {
-    try { var pl = Number(sessionStorage.getItem('moapet.portalLoop') || 0); if (pl && Date.now() - pl < 20000) return null; sessionStorage.setItem('moapet.portalLoop', String(Date.now())); } catch (e) {}
+    try { var pl = Number(sessionStorage.getItem('pet.portalLoop') || 0); if (pl && Date.now() - pl < 20000) return null; sessionStorage.setItem('pet.portalLoop', String(Date.now())); } catch (e) {}
     try { location.replace('/login.html?next=' + encodeURIComponent(location.pathname + location.search + location.hash)); } catch (e) {}
     return { redirect: true };
   },
@@ -381,7 +381,7 @@
           + '<button type="button" class="btn btn-primary auth-submit" id="pRetry" style="width:100%;margin-bottom:10px">다시 확인</button>'
           + '<a href="/login.html?next=%2Fdatasmith-pet%2F" class="btn btn-line" style="display:flex;align-items:center;justify-content:center;text-decoration:none">DATASMITH 로그인으로 이동</a></section></div>';
         var rb = host.querySelector('#pRetry');
-        if (rb) rb.onclick = function () { try { sessionStorage.removeItem('moapet.portalLoop'); } catch (e) {} location.reload(); };
+        if (rb) rb.onclick = function () { try { sessionStorage.removeItem('pet.portalLoop'); } catch (e) {} location.reload(); };
         return;
       }
       let view = mode || 'signin'; if (view === 'signup') view = 'signin'; // [REENTRY]

@@ -47,7 +47,7 @@ var $=function(i){return document.getElementById(i)};
 if(location.hash==='#embed')document.body.classList.add('embed');
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var LABEL={'member.view':'회원 상세 조회','member.search':'회원 검색','member.search.reveal_email':'회원 검색(이메일 원본 보기)','reveal_email':'이메일 원본 보기'};
-var TBL={user_roles:'관리자 권한',livera_memberships:'회원 등급',livera_entitlements:'이용 서비스',livera_redeem_codes:'코드',livera_storage_extra:'추가 용량',livera_storage_plans:'기본 용량',livera_storage_requests:'용량 신청',site_controls:'사이트 조건',announcements:'공지',community_sanctions:'커뮤니티 제재',community_reports:'커뮤니티 신고',ds_dormancy_config:'휴면 설정',ds_feedback_config:'평가 설정'};
+var TBL={user_roles:'관리자 권한',datasmith_memberships:'회원 등급',datasmith_entitlements:'이용 서비스',datasmith_redeem_codes:'코드',datasmith_storage_extra:'추가 용량',datasmith_storage_plans:'기본 용량',datasmith_storage_requests:'용량 신청',site_controls:'사이트 조건',announcements:'공지',community_sanctions:'커뮤니티 제재',community_reports:'커뮤니티 신고',ds_dormancy_config:'휴면 설정',ds_feedback_config:'평가 설정'};
 var OP={insert:'추가',update:'변경',delete:'삭제'};
 function label(a){if(LABEL[a])return LABEL[a];var m=/^(insert|update|delete) (.+)$/.exec(a||'');return m?((TBL[m[2]]||m[2])+' '+OP[m[1]]):a}
 function kst(t){var d=new Date(t);if(isNaN(d))return '';var k=new Date(d.getTime()+9*3600e3).toISOString();return k.slice(0,10)+' '+k.slice(11,16)}
@@ -69,7 +69,7 @@ async function boot(){
   var s=await sb.auth.getSession();
   if(!(s&&s.data&&s.data.session)){location.replace('/login.html?next='+encodeURIComponent('/admin-console.html#audit'));return}
   if(window.DSMFA){try{await DSMFA.ensure(sb)}catch(e){}}
-  var a=await sb.rpc('livera_is_super_admin');
+  var a=await sb.rpc('datasmith_is_super_admin');
   if(!(a&&a.data===true)){$('blocked').style.display='block';return}
   $('app').style.display='block';load(true);
 }

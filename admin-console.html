@@ -129,10 +129,10 @@ function route(){var id=location.hash.slice(1);if(id&&ITEMS.some(function(x){ret
 async function boot(){
   var s=await sb.auth.getSession();
   if(!(s&&s.data&&s.data.session)){location.replace('/login.html?next='+encodeURIComponent('/admin-console.html'+location.hash));return}
-  if(window.DSMFA){try{await DSMFA.ensure(sb)}catch(e){}} var a=await sb.rpc('livera_is_super_admin');
+  if(window.DSMFA){try{await DSMFA.ensure(sb)}catch(e){}} var a=await sb.rpc('datasmith_is_super_admin');
   if(!(a&&a.data===true)){document.body.classList.remove('chk');document.querySelector('header').style.display='none';$('nav').style.display='none';$('main').style.display='none';$('blocked').style.display='block';return}
   document.body.classList.remove('chk');
-  var r=await sb.rpc('livera_my_role');ROLE='super_admin';
+  var r=await sb.rpc('datasmith_my_role');ROLE='super_admin';
   $('who').textContent=ROLE==='super_admin'?'SUPER ADMIN':'ADMIN';
   build();HOME=$('home').innerHTML;route();
 }

@@ -1,5 +1,5 @@
 // DATASMITH Pet 첫 기록 안내 — 하루 1회(00:00 UTC = 09:00 KST) 실행.
-//  · SQL 1071 의 livera_pet_nudge() 를 호출해, 가입 3일 뒤에도 Pet 기록이 없는 분께 「첫 기록」 앱 알림을 딱 1번만 넣습니다.
+//  · SQL 1071 의 datasmith_pet_nudge() 를 호출해, 가입 3일 뒤에도 Pet 기록이 없는 분께 「첫 기록」 앱 알림을 딱 1번만 넣습니다.
 //  · 알림 설정에서 「목표·리마인드」를 끈 분께는 보내지 않습니다. (푸시·이메일은 기존 notify-channels 가 설정대로 처리)
 //  · 필수 환경변수: SUPABASE_URL, SUPABASE_SERVICE_KEY (없으면 조용히 건너뜁니다). SQL 1071 이 없으면 오류 없이 0건으로 끝납니다.
 exports.config = { schedule: "0 0 * * *" };

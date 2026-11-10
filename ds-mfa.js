@@ -11,7 +11,7 @@
    +'.dsmfa-qr{background:#fff;padding:8px;display:inline-block}.dsmfa-qr img{display:block;width:176px;height:176px}.dsmfa-sec{font-size:11px;word-break:break-all;color:#8E8D8A;margin:8px 0}';
   function css(){if(document.getElementById('dsmfa-css'))return;var s=document.createElement('style');s.id='dsmfa-css';s.textContent=CSS;document.head.appendChild(s)}
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-  async function status(sb){try{var r=await sb.rpc('livera_mfa_status');return (r&&r.data)||null}catch(e){return null}}
+  async function status(sb){try{var r=await sb.rpc('datasmith_mfa_status');return (r&&r.data)||null}catch(e){return null}}
   async function factor(sb){var f=await sb.auth.mfa.listFactors();var l=(f&&f.data&&f.data.totp)||[];return l.filter(function(x){return x.status==='verified'})[0]||null}
   async function verify(sb,factorId,code){
     var ch=await sb.auth.mfa.challenge({factorId:factorId});if(ch.error)return ch.error.message;

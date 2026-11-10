@@ -6,8 +6,8 @@
   var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co';
   var SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
   var MAIL = '<a href="mailto:admin@datasmith.co.kr?subject=%5BC%2FC%20%EB%AC%B8%EC%9D%98%5D&body=C%2FC%20%EA%B4%80%EB%A0%A8%20%EB%AC%B8%EC%9D%98%EC%9E%85%EB%8B%88%EB%8B%A4.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EB%AC%B8%EC%9D%98%20%EB%82%B4%EC%9A%A9%3A%20">관리팀</a>';
-  var D = window.CNC_DATA, KO = D.KO, TABLE = 'cnc_entries', PAGE = 150;
-  var S = { dy: 'all', view: (function () { try { return localStorage.getItem('cnc.view') === 'spine' ? 'spine' : 'list'; } catch (e) { return 'list'; } })(), sort: 'date_desc', gopen: {}, sb: null, uid: null, rows: [], tab: 'book', year: 'all', kind: 'all', rel: 'all', gift: 'all', att: 'all', inv: 'all', dir: 'all', q: '', selecting: false, sel: {}, limit: PAGE, missing: false, imp: null, pq: '', prep: { kind: 'wedding', relation: 'friend', person: '', attended: true }, undo: null };
+  var D = window.ENVELOPE_DATA, KO = D.KO, TABLE = 'envelope_entries', PAGE = 150;
+  var S = { dy: 'all', view: (function () { try { return localStorage.getItem('envelope.view') === 'spine' ? 'spine' : 'list'; } catch (e) { return 'list'; } })(), sort: 'date_desc', gopen: {}, sb: null, uid: null, rows: [], tab: 'book', year: 'all', kind: 'all', rel: 'all', gift: 'all', att: 'all', inv: 'all', dir: 'all', q: '', selecting: false, sel: {}, limit: PAGE, missing: false, imp: null, pq: '', prep: { kind: 'wedding', relation: 'friend', person: '', attended: true }, undo: null };
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function won(n) { n = +n || 0; if (n >= 10000 && n % 10000 === 0) return (n / 10000).toLocaleString('ko-KR') + '만원'; return n.toLocaleString('ko-KR') + '원'; }
@@ -25,7 +25,7 @@
   function md(d) { if (d === D.UNK) return '날짜 모름'; var p = String(d).split('-'); return (+p[1]) + '.' + (+p[2]); }
   function ymL(d) { if (d === D.UNK) return '날짜 모름'; var p = String(d).split('-'); return p[0] + '년 ' + (+p[1]) + '월'; }
   function isMissing(err) { var m = String(err && (err.message || err.code) || ''); return /42P01|PGRST20[45]|does not exist|schema cache|Could not find/i.test(m); }
-  function errMsg(e) { var m = String(e && (e.message || e) || ''); if (/cnc_limit_reached/.test(m)) return '기록은 5,000건까지 저장할 수 있어요. 오래된 기록을 백업한 뒤 정리해 주세요.'; if (/quota_exceeded/.test(m)) return '저장 공간이 가득 찼어요. 내 계정 > 저장 용량을 확인해 주세요.'; if (/download_limit/.test(m)) return '잠시 후 다시 시도해 주세요.'; return m || '처리하지 못했어요. 잠시 뒤에 다시 해 주세요'; }
+  function errMsg(e) { var m = String(e && (e.message || e) || ''); if (/envelope_limit_reached/.test(m)) return '기록은 5,000건까지 저장할 수 있어요. 오래된 기록을 백업한 뒤 정리해 주세요.'; if (/quota_exceeded/.test(m)) return '저장 공간이 가득 찼어요. 내 계정 > 저장 용량을 확인해 주세요.'; if (/download_limit/.test(m)) return '잠시 후 다시 시도해 주세요.'; return m || '처리하지 못했어요. 잠시 뒤에 다시 해 주세요'; }
   function toast(t, err, act) {
     var e = $('toast'); if (!e) { e = document.createElement('div'); e.id = 'toast'; e.setAttribute('role', 'status'); document.body.appendChild(e); }
     e.className = err ? 'err' : ''; e.innerHTML = '<span>' + esc(t) + '</span>' + (act ? '<button type="button" class="tact" data-act="' + act[0] + '">' + esc(act[1]) + '</button>' : ''); e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { e.hidden = true; }, act ? 12000 : (err ? 4500 : 2400));
@@ -130,10 +130,10 @@
   function notReady() { return '<div class="card"><h2>저장소를 준비하고 있어요</h2><p class="sub">경조사 기록 저장소가 아직 준비되지 않았어요. 준비가 끝나면 바로 쓸 수 있어요. 문의: ' + MAIL + '</p></div>'; }
   function render() {
     if (S.missing) return draw(head() + notReady());
-    var b = S.tab === 'ab' ? (window.CNC_CORE.ext ? window.CNC_CORE.ext.view() : '') : S.tab === 'people' ? viewPeople() : S.tab === 'dash' ? viewDash() : S.tab === 'prep' ? viewPrep() : S.tab === 'imp' ? viewImp() : S.tab === 'set' ? viewSet() : viewBook();
+    var b = S.tab === 'ab' ? (window.ENVELOPE_CORE.ext ? window.ENVELOPE_CORE.ext.view() : '') : S.tab === 'people' ? viewPeople() : S.tab === 'dash' ? viewDash() : S.tab === 'prep' ? viewPrep() : S.tab === 'imp' ? viewImp() : S.tab === 'set' ? viewSet() : viewBook();
     draw(head() + b + foot());
     if (S.tab === 'book') drawList();
-    if (S.tab === 'ab' && window.CNC_CORE.ext) window.CNC_CORE.ext.after();
+    if (S.tab === 'ab' && window.ENVELOPE_CORE.ext) window.ENVELOPE_CORE.ext.after();
   }
 
   /* ---------- 장부 (양면) ---------- */
@@ -270,7 +270,7 @@
       + '<div class="fld" id="kl-wrap"' + (r.kind === 'etc' ? '' : ' hidden') + '><label>직접 입력 (예: 상견례, 입학식, 퇴임식)</label><input class="in" data-f="kind_label" maxlength="20" value="' + esc(r.kind_label || '') + '" placeholder="경조사 이름을 적어 주세요" autocomplete="off"></div>'
       + '<div class="fld"><label>날짜</label><input class="in" type="date" data-f="date" value="' + esc(r.event_date === D.UNK ? '' : r.event_date) + '"' + (r.event_date === D.UNK ? ' disabled' : '') + '><p class="sub" style="margin:6px 0 0">아직 안 지난 날짜도 적을 수 있어요. 「예정」으로 표시되고, 7일 전·하루 전에 알려 드려요.</p>'
       + '<label class="chk" style="margin-top:8px"><input type="checkbox" data-f="dunk"' + (r.event_date === D.UNK ? ' checked' : '') + '><span>날짜를 몰라요<em>오래된 기록은 날짜 없이도 남길 수 있어요. 대신 월별 분류·분석에는 「날짜 모름」으로 따로 모여요.</em></span></label></div>'
-      + '<div class="fld"><label>이름</label><input class="in" data-f="person" list="cnc-people" maxlength="30" value="' + esc(r.person) + '" placeholder="예: 김민준" autocomplete="off"><datalist id="cnc-people">' + p.slice(0, 200).map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist></div>'
+      + '<div class="fld"><label>이름</label><input class="in" data-f="person" list="envelope-people" maxlength="30" value="' + esc(r.person) + '" placeholder="예: 김민준" autocomplete="off"><datalist id="envelope-people">' + p.slice(0, 200).map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist></div>'
       + '<div class="fld"><label>관계</label><select class="sel" data-f="relation">' + opts(D.RELS, r.relation) + '</select></div>'
       + '<div class="fld"><label>금액 (원)</label><input class="in" data-f="amount" inputmode="numeric" value="' + (r.amount ? fmtNum(r.amount) : '') + '" placeholder="예: 100,000 또는 10만"><div class="chips q"><button type="button" data-qa="30000">+3만</button><button type="button" data-qa="50000">+5만</button><button type="button" data-qa="100000">+10만</button></div></div>'
       + '<div class="fld"><label>형태</label><select class="sel" data-f="gift">' + opts(D.GIFTS, r.gift) + '</select></div>'
@@ -542,13 +542,13 @@
       + '<div class="card"><h2>전체 삭제</h2><p class="sub">경조사 기록이 모두 삭제돼요. 삭제하면 <b>되돌릴 수 없어요.</b> 먼저 백업을 내려받으세요.</p><button class="btn dng" data-act="delall">전체 삭제</button></div>'
       + '<div class="card"><h2>개인정보 안내</h2><p class="sub">이 서비스에는 지인의 이름처럼 <b>다른 사람의 정보</b>가 들어가요. 경조사에 필요한 이름·관계·금액·날짜를 기록하고, 연락처·계좌번호는 「주소록」 탭에 보관할 수 있어요(장부 메모에 적으면 자동으로 가려져요). 이 정보는 내 계정에만 저장되고, 지인에게 연락하거나 정보를 보내는 기능은 없어요. 주민등록번호는 저장되지 않아요. 자세한 내용은 <a href="/policies/privacy.html">개인정보 처리방침</a>에서 확인해 주세요.</p></div>';
   }
-  function backupObj() { return { app: 'datasmith-cnc', version: 1, exported_at: new Date().toISOString().slice(0, 19), entries: S.rows.map(function (r) { var o = Object.assign({}, r); delete o.user_id; return o; }) }; }
+  function backupObj() { return { app: 'datasmith-envelope', version: 1, exported_at: new Date().toISOString().slice(0, 19), entries: S.rows.map(function (r) { var o = Object.assign({}, r); delete o.user_id; return o; }) }; }
   function restore(f) {
     if (!f) return; var r = new FileReader(); r.onload = function () {
       var o; try { o = JSON.parse(r.result); } catch (e) { return toast('백업 파일을 읽지 못했어요. 파일을 확인하고 다시 골라 주세요', true); }
-      if (!o || (o.app !== 'datasmith-cnc' && o.app !== 'datasmith-envelope') || !Array.isArray(o.entries)) return toast('Envelope 백업 파일이 아니에요. 파일을 다시 확인해 주세요', true);
+      if (!o || o.app !== 'datasmith-envelope' || !Array.isArray(o.entries)) return toast('Envelope 백업 파일이 아니에요. 파일을 다시 확인해 주세요', true);
       confirmDlg('백업 복원', '백업에 있는 <b>' + o.entries.length + '건</b>을 불러와요. 같은 기록은 백업 내용으로 덮어쓰고, 지금 기록은 지우지 않아요.', '복원').then(function (ok) {
-        if (!ok) return; S.sb.rpc('cnc_import', { p_json: o }).then(function (x) { if (x.error) throw x.error; return loadAll(); }).then(function () { render(); toast('복원했어요'); }).catch(function (e) { toast('복원하지 못했어요 — ' + errMsg(e), true); });
+        if (!ok) return; S.sb.rpc('envelope_import', { p_json: o }).then(function (x) { if (x.error) throw x.error; return loadAll(); }).then(function () { render(); toast('복원했어요'); }).catch(function (e) { toast('복원하지 못했어요 — ' + errMsg(e), true); });
       });
     }; r.readAsText(f);
   }
@@ -571,7 +571,7 @@
     selall: function () { filtered().forEach(function (r) { S.sel[r.id] = true; }); drawList(); },
     selnone: function () { S.sel = {}; drawList(); },
     more: function () { S.limit += PAGE; drawList(); },
-    view: function (b) { S.view = b.getAttribute('data-v'); try { localStorage.setItem('cnc.view', S.view); } catch (e) {} S.limit = PAGE; render(); },
+    view: function (b) { S.view = b.getAttribute('data-v'); try { localStorage.setItem('envelope.view', S.view); } catch (e) {} S.limit = PAGE; render(); },
     gtoggle: function (b) { var k = b.getAttribute('data-k'); S.gopen[k] = !S.gopen[k]; drawList(); },
     gsel: function (b) { var k = b.getAttribute('data-k'), rs = S.rows.filter(function (r) { return gk(r) === k; }), all = rs.every(function (r) { return S.sel[r.id]; }); rs.forEach(function (r) { S.sel[r.id] = !all; }); drawList(); },
     repay: function (b) { var r = byId(b.getAttribute('data-id')); if (!r) return; openEntry({ direction: 'out', kind: r.kind, kind_label: r.kind_label || null, event_date: D.today(), person: r.person, relation: r.relation, amount: r.amount || 0, gift: 'cash', attended: true, memo: '' }); },
@@ -620,11 +620,11 @@
     if (!window.supabase || !window.supabase.createClient) return setTimeout(init, 150);
     S.sb = window.__dsGateSb || (window.__dsGateSb = window.supabase.createClient(SB_URL, SB_KEY));
     /* 관계 「학교」: SQL 1041 실행 전에는 DB 가 거부하므로 「친구」로 저장하고 한 번 안내 (실행 후에는 그대로 저장) */
-    S.noSchool = true; try { Promise.resolve(S.sb.rpc('cnc_has_school')).then(function (r) { S.noSchool = !!(r && r.error); }, function () {}); } catch (e) {}
-    if (!S.sb.__cncRel) {
-      S.sb.__cncRel = true; var ofrom = S.sb.from.bind(S.sb), told = false;
+    S.noSchool = true; try { Promise.resolve(S.sb.rpc('envelope_has_school')).then(function (r) { S.noSchool = !!(r && r.error); }, function () {}); } catch (e) {}
+    if (!S.sb.__envRel) {
+      S.sb.__envRel = true; var ofrom = S.sb.from.bind(S.sb), told = false;
       var fx = function (v) { if (!S.noSchool || !v) return v; var hit = false, m = function (o) { if (o && o.relation === 'school') { hit = true; return Object.assign({}, o, { relation: 'friend' }); } return o; }; var out = Array.isArray(v) ? v.map(m) : m(v); if (hit && !told) { told = true; setTimeout(function () { toast('「학교」는 아직 준비 중이라 「친구」로 저장했어요. 준비되면 학교로 바꿀 수 있어요.'); }, 300); } return out; };
-      S.sb.from = function (t) { var q = ofrom(t); if (t !== 'cnc_entries' && t !== 'cnc_contacts') return q; var oi = q.insert.bind(q), ou = q.update.bind(q); q.insert = function (v, o) { return oi(fx(v), o); }; q.update = function (v, o) { return ou(fx(v), o); }; return q; };
+      S.sb.from = function (t) { var q = ofrom(t); if (t !== 'envelope_entries' && t !== 'envelope_contacts') return q; var oi = q.insert.bind(q), ou = q.update.bind(q); q.insert = function (v, o) { return oi(fx(v), o); }; q.update = function (v, o) { return ou(fx(v), o); }; return q; };
     }
     S.sb.auth.getSession().then(function (r) {
       var s = r && r.data && r.data.session; if (!s) { location.replace('/login.html?next=' + encodeURIComponent(location.pathname)); return; }
@@ -632,5 +632,5 @@
     }).catch(fail);
   }
   document.addEventListener('DOMContentLoaded', function () { bind(); init(); });
-  window.CNC_CORE = { S: S, ACT: ACT, sheet: sheet, confirmDlg: confirmDlg, toast: toast, esc: esc, download: download, opts: opts, render: function () { render(); }, errMsg: errMsg, isMissing: isMissing };
+  window.ENVELOPE_CORE = { S: S, ACT: ACT, sheet: sheet, confirmDlg: confirmDlg, toast: toast, esc: esc, download: download, opts: opts, render: function () { render(); }, errMsg: errMsg, isMissing: isMissing };
 })();

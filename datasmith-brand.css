@@ -22,20 +22,20 @@ html[data-ds-service] body,html[data-ds-brand] body{font-size:14.5px;line-height
 /* 다크 */
 html[data-ds-brand="workout"]{--gold:#F0A58F;--goldink:#2A0F07}
 html[data-ds-brand="business"]{--gold:#E8B04B;--goldink:#1A1306}
-html[data-ds-brand="cnc"]{--gold:#D79AAE;--goldink:#2A1019}
+html[data-ds-brand="envelope"]{--gold:#D79AAE;--goldink:#2A1019}
 /* 라이트(기기 설정 따름) */
 @media (prefers-color-scheme:light){
   html[data-ds-brand="workout"]:not([data-ds-theme]){--gold:#B4492B;--goldink:#FFFFFF}
   html[data-ds-brand="business"]:not([data-ds-theme]){--gold:#8A5F10;--goldink:#FFFFFF}
-  html[data-ds-brand="cnc"]:not([data-ds-theme]){--gold:#94506A;--goldink:#FFFFFF}
+  html[data-ds-brand="envelope"]:not([data-ds-theme]){--gold:#94506A;--goldink:#FFFFFF}
 }
 /* 라이트(사용자 선택) / 다크(사용자 선택) */
 html[data-ds-brand="workout"][data-ds-theme="light"]{--gold:#B4492B;--goldink:#FFFFFF}
 html[data-ds-brand="business"][data-ds-theme="light"]{--gold:#8A5F10;--goldink:#FFFFFF}
-html[data-ds-brand="cnc"][data-ds-theme="light"]{--gold:#94506A;--goldink:#FFFFFF}
+html[data-ds-brand="envelope"][data-ds-theme="light"]{--gold:#94506A;--goldink:#FFFFFF}
 html[data-ds-brand="workout"][data-ds-theme="dark"]{--gold:#F0A58F;--goldink:#2A0F07}
 html[data-ds-brand="business"][data-ds-theme="dark"]{--gold:#E8B04B;--goldink:#1A1306}
-html[data-ds-brand="cnc"][data-ds-theme="dark"]{--gold:#D79AAE;--goldink:#2A1019}
+html[data-ds-brand="envelope"][data-ds-theme="dark"]{--gold:#D79AAE;--goldink:#2A1019}
 /* 포인트 색 위의 글자색은 항상 --goldink (진한 색 위에 어두운 글씨가 되는 일 방지) */
 html[data-ds-brand] .chips button[aria-pressed=true]{color:var(--goldink)}
 
@@ -106,7 +106,7 @@ html[data-ds-service="cv"] h1,html[data-ds-service="cv"] h2{letter-spacing:-.01e
 html[data-ds-brand="asset"] button[aria-label="자산 등록 메뉴"]{background:var(--u-acc)!important;color:var(--u-on)!important}
 
 /* ── 5-b. 위쪽 은은한 포인트 색 번짐 통일 (v3.02.11) — Workout(선형) · Pet(방사형)처럼 나머지 서비스도 같은 느낌으로. 겉모습 전용 ── */
-html[data-ds-brand="business"] body,html[data-ds-brand="cnc"] body{background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 13%,var(--bg)) 0,var(--bg) 300px) no-repeat,var(--bg)}
+html[data-ds-brand="business"] body,html[data-ds-brand="envelope"] body{background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 13%,var(--bg)) 0,var(--bg) 300px) no-repeat,var(--bg)}
 html[data-ds-service="asset"] body,html[data-ds-brand="asset"] body,html[data-ds-service="cv"] body{background:radial-gradient(120% 340px at 15% 0,color-mix(in srgb,var(--u-acc) 16%,var(--u-bg)) 0,var(--u-bg) 100%) no-repeat,var(--u-bg)}
 
 /* ============================================================================

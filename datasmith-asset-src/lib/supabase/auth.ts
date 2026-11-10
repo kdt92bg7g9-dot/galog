@@ -26,7 +26,7 @@ export async function signUp(email: string, password: string, displayName?: stri
     email: email.trim(),
     password,
     options: {
-      data: { app: 'livfolio', display_name: displayName?.trim() || undefined },
+      data: { app: 'asset', display_name: displayName?.trim() || undefined },
       emailRedirectTo: typeof window !== 'undefined' ? `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/login/` : undefined,
     },
   });

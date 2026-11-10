@@ -38,6 +38,5 @@ DATASMITH — GitHub Pages 설정 안내 (v2.34.34)
 
 [4] 확인 목록
  · https://datasmith.co.kr/datasmith-cv/{열람코드} 가 열리는지(404.html 이 CV 로 전달)
- · /resume, /livfolio, /moapet 옛 주소가 새 주소로 이동하는지
  · CV 관리 ▸ 메일 설정 점검이 "정상" 인지
  · Zoho 도메인 설정의 SPF·DKIM DNS 레코드 등록(스팸함 방지)

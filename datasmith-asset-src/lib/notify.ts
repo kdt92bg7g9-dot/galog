@@ -15,7 +15,7 @@ async function pushServiceNotice(o: {
     const sb = getSupabase();
     if (!sb) return;
     const { error } = await sb.rpc('push_service_notification', {
-      p_svc: 'livfolio', p_type: o.type, p_title: o.title, p_body: o.body ?? '',
+      p_svc: 'asset', p_type: o.type, p_title: o.title, p_body: o.body ?? '',
       p_href: o.href ?? '/datasmith-asset/assets', p_dedupe: o.dedupe, p_important: !!o.important,
     });
     if (error) console.warn('[ds-asset-notify]', error.message);
@@ -51,7 +51,7 @@ export async function warrantyAlerts(assets: Asset[]): Promise<void> {
         title,
         body: `보증 종료일 ${ymd} — DATASMITH Asset 자산 목록에서 확인하세요.`,
         href: '/datasmith-asset/assets',
-        dedupe: `livfolio:warranty:${a.id}:${ymd}`,
+        dedupe: `asset:warranty:${a.id}:${ymd}`,
         important: days < 0,
       });
     });

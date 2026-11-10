@@ -8,7 +8,7 @@
   var HOST = 'rnyfvhttbqkuaixotloc.supabase.co', MAIL_FN = 'https://' + HOST + '/functions/v1/send-mail', TO = 'admin@datasmith.co.kr';
   var origFetch = window.fetch ? window.fetch.bind(window) : null; if (!origFetch) return;
   var okAt = 0, pending = null, shown = {}, count = 0, WAIT = 8000, email = '';
-  var SVC = [['/datasmith-asset', 'Asset'], ['/datasmith-pet', 'Pet'], ['/datasmith-cv', 'CV'], ['/datasmith-business', 'Business'], ['/datasmith-workout', 'Workout'], ['/datasmith-envelope', 'Envelope'], ['/datasmith-cnc', 'Envelope']];
+  var SVC = [['/datasmith-asset', 'Asset'], ['/datasmith-pet', 'Pet'], ['/datasmith-cv', 'CV'], ['/datasmith-business', 'Business'], ['/datasmith-workout', 'Workout'], ['/datasmith-envelope', 'Envelope']];
   function svc() { var p = location.pathname; for (var i = 0; i < SVC.length; i++) if (p.indexOf(SVC[i][0]) === 0) return SVC[i][1]; return 'DATASMITH'; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
@@ -23,7 +23,7 @@
     var m = String(method || 'GET').toUpperCase(); if (m === 'GET' || m === 'HEAD' || m === 'OPTIONS') return null;
     var isRpc = path.indexOf('/rest/v1/rpc/') === 0;
     /* 조회용 함수(내 멤버십·안 읽은 알림 수·상태 확인 등)는 「저장」이 아니므로 실패해도 알리지 않음 */
-    if (isRpc && /^(my_|is_|can_|get_|list_|check_|search_|has_|livera_my_|datasmith_my_|ds_feedback_my_)|(_count|_state|_status|_export|_list|_me|_info|_summary)$/.test(path.slice(13))) return null;
+    if (isRpc && /^(my_|is_|can_|get_|list_|check_|search_|has_|datasmith_my_|ds_feedback_my_)|(_count|_state|_status|_export|_list|_me|_info|_summary)$/.test(path.slice(13))) return null;
     var target = isRpc ? '함수 ' + path.slice(13) : (isStore ? '파일 저장소' : '표 ' + path.slice(9));
     if (netErr && (document.visibilityState === 'hidden' || unloading)) return null;   // 화면을 떠나거나 앱을 전환하는 중의 끊김은 알리지 않음
     if (netErr) return { kind: 'net', target: target, status: 0, detail: String(netErr) };
@@ -93,7 +93,7 @@
         var s = k && JSON.parse(localStorage.getItem(k) || 'null'); var u = s && (s.user || (s.currentSession && s.currentSession.user));
         if (u && u.email) return res(u.email);
       } catch (e) {}
-      try { var m = JSON.parse(localStorage.getItem('moapet.session.v2') || 'null'); if (m && m.user && m.user.email) return res(m.user.email); } catch (e) {}
+      try { var m = JSON.parse(localStorage.getItem('pet.session.v2') || 'null'); if (m && m.user && m.user.email) return res(m.user.email); } catch (e) {}
       res('');
     });
   }

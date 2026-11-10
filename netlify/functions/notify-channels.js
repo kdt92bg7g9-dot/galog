@@ -1,6 +1,6 @@
 // DATASMITH 알림 채널 발송기 (v2.26.0) — 15분마다 실행되는 예약 함수.
 //  · 서비스 내 알림은 DB 트리거가 즉시 생성하고, 이 함수는 이메일·브라우저 푸시 채널을 담당합니다.
-//  · 개인 설정(livera_notif_prefs)과 카탈로그(livera_notif_events)를 반드시 거쳐 허용된 경우만 발송.
+//  · 개인 설정(datasmith_notif_prefs)과 카탈로그(datasmith_notif_events)를 반드시 거쳐 허용된 경우만 발송.
 //  · 필수 환경변수(Netlify 대시보드에 등록): SUPABASE_URL, SUPABASE_SERVICE_KEY,
 //    VAPID_PRIVATE_KEY, VAPID_SUBJECT (예: mailto:admin@datasmith.co.kr)
 //    SMTP_USER·SMTP_PASS 는 기존 send-mail.js와 동일 값을 재사용합니다.
@@ -8,7 +8,7 @@
 const nodemailer = require("nodemailer");
 
 // ── 알림 메일 양식: 서비스·종류에 맞는 제목과 본문 ──
-const SVC_LABEL = { livfolio: "Asset", moapet: "Pet", resume: "CV", business: "Business", workout: "Workout", cnc: "Envelope", os: "내 계정" };
+const SVC_LABEL = { asset: "Asset", pet: "Pet", cv: "CV", business: "Business", workout: "Workout", envelope: "Envelope", os: "내 계정" };
 const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 function notifMail(n, svc) {
   const label = SVC_LABEL[svc] || "DATASMITH";
@@ -50,7 +50,7 @@ exports.handler = async function () {
   const summary = { email: 0, push: 0, fail: 0 };
 
   // Envelope 경조사 일정·답례 알림 생성(sql/1050): 서비스 키로만 호출 · 멱등 · 함수가 아직 없거나 실패해도 아래 발송은 그대로 진행
-  try { const due = await sb.rpc("cnc_due_notifications"); if (!due.error && typeof due.data === "number") summary.cnc = due.data; } catch (e) { /* 무시 */ }
+  try { const due = await sb.rpc("envelope_due_notifications"); if (!due.error && typeof due.data === "number") summary.envelope = due.data; } catch (e) { /* 무시 */ }
 
   // 사용 목표 알림 생성(sql/1060): 금요일 목표 남음 · 7일 이상 쉼. 함수가 없거나 실패해도 아래 발송은 그대로 진행
   try { const eg = await sb.rpc("engage_due_notifications"); if (!eg.error && typeof eg.data === "number") summary.engage = eg.data; } catch (e) { /* 무시 */ }

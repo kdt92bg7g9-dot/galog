@@ -74,14 +74,14 @@ if(location.hash==='#embed')document.body.classList.add('embed');
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function num(n){return (+n||0).toLocaleString('ko-KR')}
 function pct(a,b){return b>0?Math.round(a/b*100)+'%':'-'}
-var SVN={pet:'Pet',cv:'CV',asset:'Asset',workout:'Workout',business:'Business',cnc:'Envelope',platform:'로그인·계정 등',os:'DATASMITH 공통',moapet:'Pet',livfolio:'Asset',resume:'CV'};
+var SVN={pet:'Pet',cv:'CV',asset:'Asset',workout:'Workout',business:'Business',envelope:'Envelope',platform:'로그인·계정 등',os:'DATASMITH 공통'};
 function k(l,v,sub){return '<div class="k"><span>'+esc(l)+'</span><b>'+v+'</b>'+(sub?'<span>'+esc(sub)+'</span>':'')+'</div>'}
 function bar(label,v,max,c){return '<div style="display:grid;grid-template-columns:120px 1fr 70px;gap:10px;align-items:center;margin-top:10px"><span>'+esc(label)+'</span><div class="bar" style="--c:'+c+';height:14px"><i style="width:'+(max?Math.round(v/max*100):0)+'%"></i></div><b style="text-align:right">'+num(v)+'</b></div>'}
 async function guard(){
   var s=await sb.auth.getSession();
   if(!(s&&s.data&&s.data.session)){location.replace('/login.html?next='+encodeURIComponent('/admin-console.html'));return false}
   if(window.DSMFA){try{await DSMFA.ensure(sb)}catch(e){}}
-  var a=await sb.rpc('livera_is_super_admin');
+  var a=await sb.rpc('datasmith_is_super_admin');
   if(!(a&&a.data===true)){$('blocked').style.display='block';return false}
   $('app').style.display='block';return true;
 }

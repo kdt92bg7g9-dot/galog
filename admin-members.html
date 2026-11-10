@@ -143,11 +143,11 @@ th{background:#1B1B1D;font-size:11px;letter-spacing:.06em;color:var(--mid);font-
       </div>
       <label>허용할 서비스 — 등급과 별개로 직접 선택할 수 있어요</label>
       <div class="svc">
-        <label class="cb"><input type="checkbox" value="livfolio" class="ed-svc"> Asset</label>
-        <label class="cb"><input type="checkbox" value="moapet" class="ed-svc"> Pet</label>
-        <label class="cb"><input type="checkbox" value="resume" class="ed-svc"> CV</label>
+        <label class="cb"><input type="checkbox" value="asset" class="ed-svc"> Asset</label>
+        <label class="cb"><input type="checkbox" value="pet" class="ed-svc"> Pet</label>
+        <label class="cb"><input type="checkbox" value="cv" class="ed-svc"> CV</label>
         <label class="cb"><input type="checkbox" value="workout" class="ed-svc"> Workout</label>
-        <label class="cb"><input type="checkbox" value="cnc" class="ed-svc"> Envelope</label>
+        <label class="cb"><input type="checkbox" value="envelope" class="ed-svc"> Envelope</label>
         <label class="cb"><input type="checkbox" value="business" class="ed-svc"> Business</label>
       </div>
       <p class="hint">Plus는 1개, Premium은 2개가 일반적이며, 필요하면 등급과 별개로 직접 조정할 수 있어요. Elite는 서비스 수−1개, Master는 멤버십 대상 서비스 전체(Business는 별도로 체크해야 함께 유지됨). 서비스가 늘면 Master는 자동으로 전체를 포함하도록 서버가 처리해요, Business 등급은 Business 전용, Free는 선택할 수 없어요.</p>
@@ -182,7 +182,7 @@ var myRole='user', ROLES={}, ROLE_KO={user:'일반 사용자',admin:'관리자',
 var sb = supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co','sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-');
 var $ = function(id){return document.getElementById(id)};
 var TIER = { free:'Free', plus:'Plus', premium:'Premium', elite:'Elite', master:'Master', business:'Business', super:'Super' };
-var SVC  = { livfolio:'Asset', moapet:'Pet', resume:'CV', workout:'Workout', cnc:'Envelope', business:'Business' };
+var SVC  = { asset:'Asset', pet:'Pet', cv:'CV', workout:'Workout', envelope:'Envelope', business:'Business' };
 var SRC  = { admin_grant:'관리자 직접', membership:'Redeem Code', free7:'무료 체험', grandfathered:'그랜드파더', redeem_code:'Redeem Code' };
 var ACT  = { grant:'부여', change:'변경', extend:'연장', revoke:'회수' };
 var ST   = { active:'Active', grandfathered:'그랜드파더', revoked:'회수됨', canceled:'Canceled', past_due:'Past Due' };
@@ -201,7 +201,7 @@ async function boot(){
   var s = await sb.auth.getSession();
   if(!(s && s.data && s.data.session)){ location.replace('/login.html?next='+encodeURIComponent('/admin-members.html')); return; }
   var u = s.data.session.user;
-  if(window.DSMFA){try{await DSMFA.ensure(sb)}catch(e){}} var ia = await sb.rpc('livera_is_super_admin');
+  if(window.DSMFA){try{await DSMFA.ensure(sb)}catch(e){}} var ia = await sb.rpc('datasmith_is_super_admin');
   if(!(ia && ia.data === true)){ showBlocked(); return; }
   $('app').style.display='block';
   await loadMyRole();
@@ -323,8 +323,8 @@ $('ed-save').onclick = async function(){
   if(reason.length < 2){ msg.className='msg bad'; msg.textContent='변경 사유를 입력해 주세요.'; return; }
   var svc = [].slice.call(document.querySelectorAll('.ed-svc')).filter(function(c){ return c.checked; }).map(function(c){ return c.value; });
   var wantB = svc.indexOf('business') >= 0;
-  var hasCnc = false; try{ var ti = await sb.rpc('tier_info'); hasCnc = !!(ti && ti.data && (ti.data.services||[]).some(function(x){ return x.key === 'cnc'; })); }catch(e){}   /* Envelope(SQL 1036)가 적용된 뒤에만 Master·Super 에 포함 */
-  var BASE = ['livfolio','moapet','resume','workout'].concat(hasCnc ? ['cnc'] : []);
+  var hasEnv = false; try{ var ti = await sb.rpc('tier_info'); hasEnv = !!(ti && ti.data && (ti.data.services||[]).some(function(x){ return x.key === 'envelope'; })); }catch(e){}   /* Envelope(SQL 1036)가 적용된 뒤에만 Master·Super 에 포함 */
+  var BASE = ['asset','pet','cv','workout'].concat(hasEnv ? ['envelope'] : []);
   if(tier === 'super') svc = BASE.concat(['business']);
   if(tier === 'master') svc = BASE.concat(wantB ? ['business'] : []);
   if(tier === 'business') svc = ['business'];
@@ -361,7 +361,7 @@ $('q').addEventListener('keydown', function(e){ if(e.key==='Enter') search(); })
 
 
 async function loadMyRole(){
-  try { var mr = await sb.rpc('livera_my_role'); myRole = (mr && mr.data) || 'user'; } catch(e) { myRole = 'user'; }
+  try { var mr = await sb.rpc('datasmith_my_role'); myRole = (mr && mr.data) || 'user'; } catch(e) { myRole = 'user'; }
   if(myRole === 'super_admin'){
     try { var rr = await sb.rpc('admin_list_roles'); (rr.data||[]).forEach(function(x){ ROLES[x.user_id] = x.role; }); } catch(e2) {}
   }
@@ -398,7 +398,7 @@ async function saveRole(uid, email){
   var sel = document.querySelector('[data-role-sel="'+uid+'"]');
   var m = $('role-msg'), nrole = sel ? sel.value : 'user';
   m.className='msg'; m.textContent='권한을 변경하는 중이에요';
-  var r = await sb.rpc('livera_grant_role', { p_user_id: uid, p_role: nrole });
+  var r = await sb.rpc('datasmith_grant_role', { p_user_id: uid, p_role: nrole });
   if(r.error){ m.className='msg bad'; m.textContent='변경하지 못했어요 — '+r.error.message; return; }
   ROLES[uid] = nrole;
   m.className='msg ok'; m.textContent='권한이 변경됐어요 ('+ROLE_KO[nrole]+')'+(email?' — '+email:'');

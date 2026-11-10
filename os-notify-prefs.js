@@ -1,6 +1,6 @@
 /* DATASMITH 알림 받기 설정 (v2.26.0) — 계정 페이지(account.html) 전용.
-   · 기존 통합 알림(livera_notifications·상단바 벨)의 "받기 범위"를 계정별로 저장합니다.
-   · 카탈로그: livera_notif_events / 설정: livera_notif_prefs (RLS 본인만)
+   · 기존 통합 알림(datasmith_notifications·상단바 벨)의 "받기 범위"를 계정별로 저장합니다.
+   · 카탈로그: datasmith_notif_events / 설정: datasmith_notif_prefs (RLS 본인만)
    · 우선순위: 개별 이벤트 > 카테고리 > 서비스 전체 (상위 OFF면 하위 발송 차단, 값은 보존)
    · 채널: 서비스 내 알림(기본 ON) · 브라우저 푸시(명시적 허용 시) · 이메일(동의 시)
    · 변경 즉시 저장 — 저장 중/완료/실패 표시. OFF→ON 시 이전 세부 선택 그대로 복구. */
@@ -9,7 +9,7 @@
   var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co';
   var SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
   var VAPID_PUBLIC = 'BHB0raJJKss_mwywRSTJrTFRQUX_LY1vbKGlwRgOoPavLgAm6JIw__MIF3Ttb-YVkwAEBJIfNkis9u8xOxWY5J4';
-  var SVC_NAME = { livfolio: 'Asset', moapet: 'Pet', resume: 'CV', cnc: 'Envelope', os: 'DATASMITH 공통' };
+  var SVC_NAME = { asset: 'Asset', pet: 'Pet', cv: 'CV', envelope: 'Envelope', os: 'DATASMITH 공통' };
   var CH_NAME = { in_app_enabled: '앱 내', push_enabled: '푸시', email_enabled: '이메일' };
   var secOpen = false, openC = {}, sb = null, uid = null, catalog = [], prefs = {}, root = null, statusEl = null;
 
@@ -21,7 +21,7 @@
   async function save(s, c, e) {
     var row = pref(s, c, e);
     setStatus('저장하는 중…');
-    var q = sb.from('livera_notif_prefs').upsert({
+    var q = sb.from('datasmith_notif_prefs').upsert({
       user_id: uid, service: s, category: c, event_key: e,
       in_app_enabled: row.in_app_enabled, push_enabled: row.push_enabled, email_enabled: row.email_enabled,
       updated_at: new Date().toISOString()
@@ -50,9 +50,9 @@
     var s = await sb.auth.getSession();
     uid = s && s.data && s.data.session ? s.data.session.user.id : null;
     if (!uid) { root.innerHTML = '<p style="color:#8E8D8A">알림 받기 설정은 로그인하면 쓸 수 있어요.</p>'; return; }
-    var cat = await sb.from('livera_notif_events').select('service,category,event_key,label').order('service').order('category').order('event_key');
+    var cat = await sb.from('datasmith_notif_events').select('service,category,event_key,label').order('service').order('category').order('event_key');
     catalog = cat.data || [];
-    var pr = await sb.from('livera_notif_prefs').select('*').eq('user_id', uid);
+    var pr = await sb.from('datasmith_notif_prefs').select('*').eq('user_id', uid);
     (pr.data || []).forEach(function (r) { prefs[pkey(r.service, r.category, r.event_key)] = r; });
     render();
   }
@@ -156,11 +156,11 @@
           // 서버 키가 교체된 경우 이전 구독은 무효 → 해지 후 새 키로 재구독
           var cur = new Uint8Array(sub.options.applicationServerKey), want = b64u(VAPID_PUBLIC);
           var same = cur.length === want.length && cur.every(function (v, i) { return v === want[i]; });
-          if (!same) { try { await sb.from('livera_push_subs').delete().eq('endpoint', sub.endpoint); } catch (_) {} await sub.unsubscribe(); sub = null; }
+          if (!same) { try { await sb.from('datasmith_push_subs').delete().eq('endpoint', sub.endpoint); } catch (_) {} await sub.unsubscribe(); sub = null; }
         }
         if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID_PUBLIC) });
         var j = sub.toJSON();
-        var r = await sb.from('livera_push_subs').upsert({ user_id: uid, endpoint: sub.endpoint, p256dh: j.keys && j.keys.p256dh, auth_key: j.keys && j.keys.auth });
+        var r = await sb.from('datasmith_push_subs').upsert({ user_id: uid, endpoint: sub.endpoint, p256dh: j.keys && j.keys.p256dh, auth_key: j.keys && j.keys.auth });
         if (r.error) { setStatus('푸시 설정을 저장하지 못했어요 — ' + r.error.message, true); return; }
         setStatus('푸시를 켰어요');
         alert('브라우저 푸시를 켰어요. "푸시"로 골라 둔 알림이 이 브라우저로 와요.');
