@@ -1164,5 +1164,6 @@ h1,h2,h3,h4{text-wrap:balance}
 .walk-ctl.run .walk-main{width:100%}
 .walk-cancel{background:none;border:0;padding:8px 6px;font:inherit;font-size:12.5px;color:var(--ink-3);text-decoration:underline;text-underline-offset:3px;cursor:pointer;align-self:center}
 .walk-cancel:hover{color:var(--ink)}
+.walk-acts:has(.route){opacity:1}
 .wk-btn.route{color:var(--u-acc,var(--accent,#2f6f4f));border-color:var(--u-acc,var(--accent,#2f6f4f));font-weight:700}
 @media (max-width:760px){.walk-ctl{width:100%;margin-left:0;min-width:0}.walk-ctl .btn{flex:1 1 auto}.walk-ctl.run .walk-main{min-height:54px;font-size:16px}}

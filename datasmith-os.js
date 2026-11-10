@@ -339,7 +339,54 @@
     }).join('');
     $('os-apps').innerHTML = rows || '<div class="empty" style="color:var(--mid);font-size:12.5px">검색 결과가 없어요.</div>';
   }
+  /* 브라우저 알림 — 알림 센터 맨 위 한 줄 + 가입 직후 한 번 묻기 (datasmith-webpush.js) */
+  function pushRow() {
+    var box = $('os-nfilter'); if (!box || !window.DS_WEBPUSH) return;
+    var row = $('os-pushrow');
+    if (!row) {
+      row = document.createElement('div'); row.id = 'os-pushrow'; row.className = 'os-pushrow'; box.parentNode.insertBefore(row, box);
+      row.addEventListener('click', function (e) {
+        if (!e.target.closest('[data-pushon]')) return;
+        var b = e.target.closest('[data-pushon]'); b.disabled = true; b.textContent = '켜는 중…';
+        window.DS_WEBPUSH.enable(sb, uid).then(function (r) {
+          toast(r.ok ? '브라우저 알림을 켰어요. 알림 종류는 알림 설정에서 바꿀 수 있어요.' : r.why === 'denied' ? '브라우저에서 알림이 허용되지 않았어요.' : '알림을 켜지 못했어요. 잠시 뒤 다시 해 주세요.');
+          pushRow();
+        });
+      });
+    }
+    window.DS_WEBPUSH.status().then(function (st) {
+      row.innerHTML = st === 'on' ? '<span>브라우저 알림이 켜져 있어요</span>'
+        : st === 'off' ? '<span>브라우저 알림을 켜면 새 알림이 바로 와요</span><button type="button" data-pushon>알림 켜기</button>'
+        : '<span>' + esc(window.DS_WEBPUSH.hint(st)) + '</span>';
+    });
+  }
+  function askPush() {
+    try {
+      if (!window.DS_WEBPUSH || !uid) return;
+      var key = 'ds.push.ask.' + uid, created = Date.parse(window.DS_user && window.DS_user.created_at);
+      if (localStorage.getItem(key) || !created || Date.now() - created > 14 * 864e5) return;   // 가입한 지 2주 안 된 계정에게만, 한 번만
+      var tries = 0, quiet = 0;
+      (function wait() {
+        if (++tries > 160) return;
+        var busy = window.__dsNotice === 'pending' || window.__dsNotice === 'shown' || document.getElementById('ds-tour') || document.querySelector('.os-panel.show');
+        quiet = busy ? 0 : quiet + 1;
+        if (quiet < 3) { setTimeout(wait, 1500); return; }   // 공지·튜토리얼이 끝나고 잠시 조용할 때
+        window.DS_WEBPUSH.status().then(function (st) {
+          if (st !== 'off' || Notification.permission !== 'default') { try { localStorage.setItem(key, 'skip'); } catch (e) {} return; }
+          var c = document.createElement('div'); c.id = 'os-pushask'; c.className = 'os-pushask'; c.setAttribute('role', 'dialog'); c.setAttribute('aria-label', '브라우저 알림 안내');
+          c.innerHTML = '<b>브라우저 알림을 받아 볼까요?</b><p>공지, 기록 알림, 이번 주 목표 같은 새 알림이 오면 브라우저 알림으로 알려드려요. 알림 종류는 알림 설정에서 언제든 바꾸거나 끌 수 있어요.</p><div><button type="button" class="pri" data-ok>알림 받기</button><button type="button" data-no>나중에</button></div>';
+          document.body.appendChild(c);
+          function done(v) { try { localStorage.setItem(key, v); } catch (e) {} c.remove(); }
+          c.querySelector('[data-no]').onclick = function () { done('later'); };
+          c.querySelector('[data-ok]').onclick = function () {
+            window.DS_WEBPUSH.enable(sb, uid).then(function (r) { done(r.ok ? 'on' : 'tried'); toast(r.ok ? '브라우저 알림을 켰어요.' : r.why === 'denied' ? '알림을 허용하지 않았어요. 알림 센터에서 다시 켤 수 있어요.' : '알림을 켜지 못했어요. 알림 센터에서 다시 해 볼 수 있어요.'); pushRow(); });
+          };
+        });
+      })();
+    } catch (e) {}
+  }
   function renderNotifs() {
+    pushRow();
     var fbox = $('os-nfilter');
     if (fbox) {
       fbox.innerHTML = ['all', 'livfolio', 'moapet', 'resume', 'business'].map(function (k) {
@@ -553,6 +600,8 @@
       $('os-greet').textContent = nm ? '안녕하세요, ' + nm + '님' : '안녕하세요';
     })();
     bind();
+    try { if (window.DS_RATELIMIT && window.DS_RATELIMIT.checkRole) window.DS_RATELIMIT.checkRole(sb); } catch (e) {}
+    askPush();
     try { if (new URLSearchParams(location.search).get('panel') === 'notif') setTimeout(function () { openPanel('os-notif'); }, 150); } catch (e) {}
     hideOv();                             // UI 준비 완료 — 오버레이 제거(데이터는 도착 대로 채움)
     // 휴면 계정: 접속 기록을 남기고, 휴면·삭제 안내 상태면 이메일 인증 해제 화면으로 이동(SQL 1031 미적용 시 조용히 건너뜀)

@@ -4,6 +4,7 @@
    · 규칙(기기·브라우저 기준, 한국 시간 하루):
        1) 같은 내용을 1분 안에 20번 넘게 내려받으면 10분간 잠시 멈춤(반복 오류 방지)
        2) 하루 무거운 내려받기 200번 또는 합계 300MB를 넘으면 그날은 멈춤(자정에 초기화)
+   · 예외: 최고관리자(super_admin)는 한도를 적용하지 않습니다(역할 확인 전·실패 시에는 일반 이용자와 동일).
    · 한계(솔직하게): 브라우저 안에서 동작하므로 일반 이용자·앱 오류에는 효과적이지만, 일부러 우회하는 자동화 프로그램까지 서버에서 막지는 못합니다.
      그 경우는 서버 앞단(Cloudflare 속도 제한)에서 막는 것이 맞습니다(docs/STORAGE-QUOTA.md §6). */
 (function () {
@@ -34,10 +35,21 @@
     notice(kind);
     return Promise.resolve(new Response(JSON.stringify({ message: 'download_limit', kind: kind }), { status: 429, headers: { 'Content-Type': 'application/json' } }));
   }
+  /* 최고관리자(super_admin)는 이 한도를 적용하지 않아요. 역할은 기존 livera_my_role 로 확인하고(10분에 한 번만),
+     결과를 이 브라우저에 잠깐 기억해 둬요. 확인 전·확인 실패 때는 일반 이용자와 똑같이 한도가 적용돼요(보수적). */
+  var SAK = 'ds-rl.sa', SA_TTL = 600000;
+  function saRead() { try { var v = String(localStorage.getItem(SAK) || '').split('|'); return { sa: v[0] === '1', t: +v[1] || 0 }; } catch (e) { return { sa: false, t: 0 }; } }
+  function setSuper(isSa) { try { localStorage.setItem(SAK, (isSa ? '1' : '0') + '|' + Date.now()); } catch (e) {} }
+  function checkRole(client) {
+    var c = saRead(); if (c.t && Date.now() - c.t < SA_TTL) return;
+    try { Promise.resolve(client.rpc('livera_my_role')).then(function (r) { if (r && !r.error) setSuper(r.data === 'super_admin'); }, function () {}); } catch (e) {}
+  }
+  (function pollGate() { var n = 0; (function t() { if (window.__liveraGateSb) return checkRole(window.__liveraGateSb); if (++n < 40) setTimeout(t, 500); })(); })();
   window.fetch = function (input, init) {
     var url = typeof input === 'string' ? input : (input && input.url) || '', method = (init && init.method) || (input && input.method) || 'GET', u;
     try { u = new URL(url, location.href); } catch (e) { return origFetch(input, init); }
     if (u.hostname !== HOST || !heavyRead(u, method)) return origFetch(input, init);
+    if (saRead().sa) return origFetch(input, init);   // 최고관리자는 한도 없음
     var o = load(), now = Date.now();
     if (o.until > now) return blocked('burst');
     if (o.n >= DAY_N || o.b >= DAY_B) return blocked('day');
@@ -50,5 +62,5 @@
       return res;
     });
   };
-  window.DS_RATELIMIT = { state: function () { var o = load(); return { count: o.n, bytes: o.b, paused: o.until > Date.now() }; } };
+  window.DS_RATELIMIT = { checkRole: checkRole, setSuper: setSuper, state: function () { var o = load(); return { count: o.n, bytes: o.b, paused: o.until > Date.now() }; } };
 })();
