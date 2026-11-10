@@ -29,6 +29,7 @@ from (values
   ('1068', '계정당 재방문·체류 시간', to_regprocedure('public.admin_usage_summary(integer)') is not null),
   ('1069', '이탈 구간 트래킹', to_regprocedure('public.admin_exit_summary(integer,text)') is not null),
   ('1070', '운영 인사이트(저장·오류 알림·알림 시간대)', to_regprocedure('public.admin_event_summary(integer)') is not null),
-  ('1071', 'Pet 첫 기록 안내·코스 이미지 계정 저장·공동 보호자 알림', to_regprocedure('public.livera_pet_nudge()') is not null)
+  ('1071', 'Pet 첫 기록 안내·코스 이미지 계정 저장·공동 보호자 알림', to_regprocedure('public.livera_pet_nudge()') is not null),
+  ('1072', '트래픽 기기 필터', to_regprocedure('public.admin_traffic_summary(integer,text,text)') is not null)
 ) t(sql_no, 내용, ok)
 order by sql_no;
