@@ -168,10 +168,10 @@ img{display:block;max-width:100%}
   transition:.14s;white-space:nowrap;
 }
 .chip:hover{border-color:var(--green);color:var(--green)}
-.chip.on{background:var(--green);border-color:var(--green);color:#fff;font-weight:500}
+.chip.on{background:var(--green);border-color:var(--green);color:var(--u-on,#fff);font-weight:500}
 .chip.on .x{opacity:.7}
 .chip .x{font-family:var(--mono);font-size:11px;opacity:.4}
-.chip.sig.on{background:var(--signal);border-color:var(--signal)}
+.chip.sig.on{background:var(--signal);border-color:var(--signal);color:#fff}
 .chip.sm{height:28px;padding:0 10px;font-size:12px;border-radius:14px}
 .chip-wrap{display:flex;flex-wrap:wrap;gap:7px}
 
@@ -270,7 +270,7 @@ img{display:block;max-width:100%}
 .label-sheet .ls-head .t{font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-3)}
 .label-sheet .items{font-family:var(--mono);font-size:12.5px;line-height:2.2;letter-spacing:-.01em;color:var(--ink-2);word-break:keep-all}
 .ing{position:relative;padding:1px 1px;border-radius:2px}
-.ing.hit{background:linear-gradient(180deg,transparent 8%,var(--highlight) 8%,var(--highlight) 92%,transparent 92%);color:var(--ink);font-weight:500}
+.ing.hit{background:linear-gradient(180deg,transparent 8%,var(--highlight) 8%,var(--highlight) 92%,transparent 92%);color:#101917;font-weight:500}
 .ing.hit.hi{background:linear-gradient(180deg,transparent 8%,#FBC9CD 8%,#FBC9CD 92%,transparent 92%)}
 .ing.hit sup{font-size:8.5px;color:var(--signal);font-weight:600;margin-left:1px;vertical-align:super;line-height:0}
 .ing.safe{color:var(--ink-3)}
@@ -523,7 +523,8 @@ img{display:block;max-width:100%}
   .mobile-bar button.on .dot{opacity:1}
   .main{padding-bottom:96px}
   /* 모바일: 「＋ 기록」은 오른쪽 가운데 동그란 ＋ 버튼으로(아래 줄은 뒤로·도움말·새로고침·목표·문의 창이 한 줄로 써요) */
-  .fab{top:50%;bottom:auto;transform:translateY(-50%);right:8px;width:44px;height:44px;padding:0;border-radius:50%;justify-content:center;gap:0;font-size:0;opacity:.9}
+  .fab{top:calc(50% - 24px);bottom:auto;transform:none;right:8px;width:48px;height:48px;min-height:48px!important;padding:0;border-radius:50%;justify-content:center;gap:0;font-size:0;opacity:.9}
+  .fab,.fab::before{color:var(--u-on,#fff)}
   .fab::before{content:"＋";font-size:26px;font-weight:400;line-height:1}
   body:has(#ds-fab.on) .fab{display:none}
   .page-head{margin-top:22px}

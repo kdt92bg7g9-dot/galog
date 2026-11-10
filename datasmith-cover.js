@@ -12,7 +12,7 @@
     + 'body::after{content:"";display:block;flex:none;width:100%;height:calc(84px + env(safe-area-inset-bottom,0px))}'
     + 'html:has(' + OPEN + ') :is(' + BTNS + ',.lvi-wrap){opacity:0!important;visibility:hidden!important;pointer-events:none!important}'
     + ':is(' + BTNS + '){transition:opacity .22s ease,visibility .22s}'
-    + 'html.ds-ui-hide :is(' + BTNS + ',.lvi-wrap){opacity:0!important;pointer-events:none!important}'
+    + 'html.ds-ui-hide :is(' + BTNS + ',.lvi-wrap){opacity:.16!important}'
     + '}';
   try { var st = document.createElement('style'); st.id = 'ds-cover-css'; st.textContent = css; document.head.appendChild(st); } catch (e) {}
   var last = window.pageYOffset || 0, tm = 0, root = document.documentElement;
@@ -20,7 +20,7 @@
     var y = window.pageYOffset || 0, dy = y - last; last = y;
     if (dy > 8 && y > 60) root.classList.add('ds-ui-hide');
     else if (dy < -6) root.classList.remove('ds-ui-hide');
-    clearTimeout(tm); tm = setTimeout(function () { root.classList.remove('ds-ui-hide'); }, 900);
+    clearTimeout(tm); tm = setTimeout(function () { root.classList.remove('ds-ui-hide'); }, 450);
   }
   window.addEventListener('scroll', onScroll, { passive: true });
 })();

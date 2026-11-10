@@ -280,6 +280,7 @@ function userIsEditing() {
 }
 
 function openModal(html, wide) {
+  { const sh0 = $('#sheet'); if (sh0) sh0.className = 'sheet'; }   /* 아래에서 올라온 시트가 열려 있으면 먼저 닫아요(두 창이 겹쳐 보이지 않게) */
   $('#modalIn').innerHTML = html;
   $('#modal').className = 'modal on' + (wide ? ' wide' : '');
   $('#overlay').className = 'overlay on';
@@ -291,6 +292,7 @@ function closeModal() {
   document.body.style.overflow = '';
 }
 function openSheet(html) {
+  { const m0 = $('#modal'); if (m0) m0.className = 'modal'; }
   $('#sheetIn').innerHTML = html;
   $('#sheet').className = 'sheet on';
   $('#overlay').className = 'overlay on';
