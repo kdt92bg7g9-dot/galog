@@ -78,7 +78,7 @@
       'html[data-ds-theme="light"] #ds-chat .cv,html[data-ds-theme="light"] #ds-chat .m .b{background:#F2F1EE}',
       'html[data-ds-theme="light"] #ds-chat .m.me .b,html[data-ds-theme="light"] #ds-chat .pri,html[data-ds-theme="light"] #ds-chat .chips button[aria-pressed=true]{background:#1A1A1D;color:#FFFFFF;border-color:#1A1A1D}',
       'html[data-ds-theme="light"] #ds-chat .who{color:#6E58B8}',
-      '@media (max-width:520px){#ds-chat{right:8px;left:8px;width:auto;bottom:calc(80px + env(safe-area-inset-bottom) + var(--ds-chat-lift,0px));height:calc(100dvh - 110px)}#ds-chat-btn{right:14px;width:52px;height:52px}}',
+      '@media (max-width:520px){#ds-chat{right:8px;left:8px;width:auto;bottom:calc(80px + env(safe-area-inset-bottom) + var(--ds-chat-lift,0px));height:calc(100dvh - 110px)}#ds-chat-btn{right:14px;width:44px;height:44px;bottom:calc(14px + env(safe-area-inset-bottom) + var(--ds-chat-lift,0px))}#ds-chat{bottom:calc(66px + env(safe-area-inset-bottom) + var(--ds-chat-lift,0px))}}',
       '@media print{#ds-chat,#ds-chat-btn{display:none!important}}'
     ].join('\n');
     document.head.appendChild(s);
