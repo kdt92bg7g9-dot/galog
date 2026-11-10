@@ -157,7 +157,7 @@
 
   async function boot() {
     var n = 0;
-    while (n++ < 80) { sb = window.__liveraGateSb; if (sb) { try { var s = await sb.auth.getSession(); if (s.data && s.data.session) { uid = s.data.session.user.id; break; } } catch (e) {} } await new Promise(function (r) { setTimeout(r, 500); }); }
+    while (n++ < 80) { sb = window.__dsGateSb; if (sb) { try { var s = await sb.auth.getSession(); if (s.data && s.data.session) { uid = s.data.session.user.id; break; } } catch (e) {} } await new Promise(function (r) { setTimeout(r, 500); }); }
     if (!uid) return;
     try { dwell(); } catch (e) {}
     try { if (!(await load())) return; } catch (e) { return; }

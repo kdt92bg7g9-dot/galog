@@ -618,7 +618,7 @@
   function init() {
     draw('<div class="skel" style="padding:60px 0;text-align:center;color:#9A9994">불러오는 중…</div>');
     if (!window.supabase || !window.supabase.createClient) return setTimeout(init, 150);
-    S.sb = window.__liveraGateSb || (window.__liveraGateSb = window.supabase.createClient(SB_URL, SB_KEY));
+    S.sb = window.__dsGateSb || (window.__dsGateSb = window.supabase.createClient(SB_URL, SB_KEY));
     /* 관계 「학교」: SQL 1041 실행 전에는 DB 가 거부하므로 「친구」로 저장하고 한 번 안내 (실행 후에는 그대로 저장) */
     S.noSchool = true; try { Promise.resolve(S.sb.rpc('cnc_has_school')).then(function (r) { S.noSchool = !!(r && r.error); }, function () {}); } catch (e) {}
     if (!S.sb.__cncRel) {

@@ -82,7 +82,7 @@
     }
     function toggle() { isOpen() ? close() : open(); }
 
-    doc.addEventListener('livera:drawer-toggle', function (e) {
+    doc.addEventListener('datasmith:drawer-toggle', function (e) {
       if (e && e.preventDefault) e.preventDefault();
       toggle();
     });

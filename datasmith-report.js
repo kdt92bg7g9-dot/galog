@@ -59,7 +59,7 @@
       env: clip(red((navigator.userAgent || '') + ' · ' + innerWidth + 'x' + innerHeight + (matchMedia && matchMedia('(display-mode: standalone)').matches ? ' · 앱 모드' : '')), 240) };
   }
   function version(cb) { var done = 0; function fin(v) { if (!done) { done = 1; cb(v); } } try { fetch('/VERSION', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { fin(clip(String(t).trim(), 20) || '-'); }, function () { fin('-'); }); setTimeout(function () { fin('-'); }, 2500); } catch (e) { fin('-'); } }
-  function client() { return window.__liveraGateSb || window.__dsIntroSb || null; }
+  function client() { return window.__dsGateSb || window.__dsIntroSb || null; }
 
   /* ---------- 화면(대화상자) ---------- */
   function css() {

@@ -11,7 +11,7 @@
   --ink-3:var(--ds-ink-3);
   --ink-4:var(--ds-ink-4);
   --sh:var(--ds-shadow-sm);
-  --livera-cbar-h:var(--ds-topbar-h);
+  --ds-cbar-h:var(--ds-topbar-h);
   --mx-gutter:var(--ds-gutter);
   --mx-card-x:var(--ds-s-4);
   --mx-card-y:var(--ds-s-4);

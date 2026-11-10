@@ -127,7 +127,7 @@ rm -rf ../datasmith-asset && cp -r out ../datasmith-asset     # 통합 사이트
 
 ## 8. GitHub 업로드 (경량 버전)
 
-`livera-github.zip` 은 빌드 산출물(`datasmith-asset/`)이 들어 있지 않은 **GitHub 업로드용 경량 패키지**입니다.
+`ds-github.zip` 은 빌드 산출물(`datasmith-asset/`)이 들어 있지 않은 **GitHub 업로드용 경량 패키지**입니다.
 압축을 풀어 폴더 내용물을 GitHub 에 올리면(브라우저 드래그&드롭 가능), Netlify 가 푸시 때
 `scripts/build-datasmith-asset.sh` 로 Asset 을 빌드해 `/datasmith-asset/` 에 자동으로 끼웁니다.
 

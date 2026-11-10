@@ -31,20 +31,20 @@
   } catch (e) {}
   var SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
 
-  if (!document.getElementById('livera-gate-style')) {
+  if (!document.getElementById('ds-gate-style')) {
     var st = document.createElement('style');
-    st.id = 'livera-gate-style';
-    st.textContent = 'body.livera-gate-wait{visibility:hidden!important}body.livera-gate-wait #livera-cbar{visibility:visible!important}';
+    st.id = 'ds-gate-style';
+    st.textContent = 'body.ds-gate-wait{visibility:hidden!important}body.ds-gate-wait #ds-cbar{visibility:visible!important}';
     document.head.appendChild(st);
   }
-  function waitHide(){ if (document.body) document.body.classList.add('livera-gate-wait'); else setTimeout(waitHide, 8); }
+  function waitHide(){ if (document.body) document.body.classList.add('ds-gate-wait'); else setTimeout(waitHide, 8); }
   waitHide();
-  function allow(){ if (document.body) document.body.classList.remove('livera-gate-wait'); }
+  function allow(){ if (document.body) document.body.classList.remove('ds-gate-wait'); }
 
   var MAILTO = '<a href="mailto:admin@datasmith.co.kr?subject=%5B%EC%84%9C%EB%B9%84%EC%8A%A4%20%EC%9D%B4%EC%9A%A9%20%EA%B6%8C%ED%95%9C%20%EC%9A%94%EC%B2%AD%5D&body=%EC%84%9C%EB%B9%84%EC%8A%A4%20%EC%9D%B4%EC%9A%A9%20%EA%B6%8C%ED%95%9C%EC%9D%84%20%EC%9A%94%EC%B2%AD%ED%95%A9%EB%8B%88%EB%8B%A4.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EC%9D%B4%EC%9A%A9%ED%95%98%EB%A0%A4%EB%8A%94%20%EC%84%9C%EB%B9%84%EC%8A%A4%3A%20%0A%E2%80%94%20%EC%9A%94%EC%B2%AD%20%EC%82%AC%EC%9C%A0%3A%20" style="color:#F4F3EF;text-decoration:underline;text-underline-offset:3px">관리팀</a>';
   function escH(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]; }); }
   function block(kind, reason) {
-    if (document.getElementById('livera-gate-block')) { allow(); return; }
+    if (document.getElementById('ds-gate-block')) { allow(); return; }
     try { window.stop && window.stop(); } catch (e) {}
     var free = kind === 'free', net = kind === 'net', site = kind === 'site';
     var h1 = site ? '지금은 이용할 수 없는 서비스예요' : net ? '서버 연결을 확인하지 못했어요' : free ? '멤버십 업그레이드가 필요해요' : '이용 권한이 없어요';
@@ -53,29 +53,29 @@
     var p2 = site ? '자세한 내용은 ' + MAILTO + '에 문의해 주세요.' : net ? '잠시 뒤 다시 해 주세요. 계속 안 되면 다른 네트워크(Wi-Fi/LTE)로 해 보세요.' : free ? '멤버십을 업그레이드하면 더 많은 서비스와 기능을 쓸 수 있어요.'
                   : '이 서비스를 쓰려면 멤버십 등급을 올리거나 ' + MAILTO + '로 이용 권한을 요청해 주세요.';
     var btns = site
-      ? '<button type="button" id="livera-gate-back" style="font:inherit;font-size:12.5px;font-weight:700;letter-spacing:.08em;min-height:44px;padding:12px 16px;border:1px solid #F4F3EF;background:#F4F3EF;color:#0A0A0B;cursor:pointer;border-radius:0">돌아가기</button>'
-        + '<a href="/" id="livera-gate-home" style="display:flex;align-items:center;justify-content:center;font:inherit;font-size:12.5px;font-weight:600;letter-spacing:.08em;min-height:44px;padding:12px 16px;border:1px solid rgba(244,243,239,.42);background:transparent;color:#F4F3EF;text-decoration:none">홈으로 가기</a>'
+      ? '<button type="button" id="ds-gate-back" style="font:inherit;font-size:12.5px;font-weight:700;letter-spacing:.08em;min-height:44px;padding:12px 16px;border:1px solid #F4F3EF;background:#F4F3EF;color:#0A0A0B;cursor:pointer;border-radius:0">돌아가기</button>'
+        + '<a href="/" id="ds-gate-home" style="display:flex;align-items:center;justify-content:center;font:inherit;font-size:12.5px;font-weight:600;letter-spacing:.08em;min-height:44px;padding:12px 16px;border:1px solid rgba(244,243,239,.42);background:transparent;color:#F4F3EF;text-decoration:none">홈으로 가기</a>'
       : net
-      ? '<button type="button" id="livera-gate-retry" style="font:inherit;font-size:12.5px;font-weight:700;min-height:44px;padding:12px 16px;border:1px solid #F4F3EF;background:#F4F3EF;color:#0A0A0B;cursor:pointer;border-radius:0">다시 시도</button>'
+      ? '<button type="button" id="ds-gate-retry" style="font:inherit;font-size:12.5px;font-weight:700;min-height:44px;padding:12px 16px;border:1px solid #F4F3EF;background:#F4F3EF;color:#0A0A0B;cursor:pointer;border-radius:0">다시 시도</button>'
         + '<a href="/" style="display:flex;align-items:center;justify-content:center;font:inherit;font-size:12.5px;font-weight:600;min-height:44px;padding:12px 16px;border:1px solid rgba(244,243,239,.42);color:#F4F3EF;text-decoration:none">홈으로</a>'
       : free
-      ? '<a href="/account.html" id="livera-gate-up" style="display:flex;align-items:center;justify-content:center;font:inherit;font-size:12.5px;font-weight:700;letter-spacing:.08em;min-height:44px;padding:12px 16px;border:1px solid #F4F3EF;background:#F4F3EF;color:#0A0A0B;cursor:pointer;text-decoration:none">멤버십 업그레이드</a>'
-        + '<button type="button" id="livera-gate-back" style="font:inherit;font-size:12.5px;font-weight:600;letter-spacing:.08em;min-height:44px;padding:12px 16px;border:1px solid rgba(244,243,239,.42);background:transparent;color:#F4F3EF;cursor:pointer">돌아가기</button>'
-      : '<button type="button" id="livera-gate-back" style="font:inherit;font-size:12.5px;font-weight:700;letter-spacing:.08em;min-height:44px;padding:12px 16px;border:1px solid #F4F3EF;background:#F4F3EF;color:#0A0A0B;cursor:pointer;border-radius:0">이전 화면으로</button>'
-        + '<a href="/" id="livera-gate-home" style="display:flex;align-items:center;justify-content:center;font:inherit;font-size:12.5px;font-weight:600;letter-spacing:.08em;min-height:44px;padding:12px 16px;border:1px solid rgba(244,243,239,.42);background:transparent;color:#F4F3EF;text-decoration:none">홈으로 가기</a>'
-        + '<a href="/account.html" id="livera-gate-up" style="display:flex;align-items:center;justify-content:center;font:inherit;font-size:12.5px;font-weight:600;letter-spacing:.08em;min-height:44px;padding:12px 16px;border:1px solid rgba(244,243,239,.42);background:transparent;color:#F4F3EF;text-decoration:none">멤버십 업그레이드하러 가기</a>';
+      ? '<a href="/account.html" id="ds-gate-up" style="display:flex;align-items:center;justify-content:center;font:inherit;font-size:12.5px;font-weight:700;letter-spacing:.08em;min-height:44px;padding:12px 16px;border:1px solid #F4F3EF;background:#F4F3EF;color:#0A0A0B;cursor:pointer;text-decoration:none">멤버십 업그레이드</a>'
+        + '<button type="button" id="ds-gate-back" style="font:inherit;font-size:12.5px;font-weight:600;letter-spacing:.08em;min-height:44px;padding:12px 16px;border:1px solid rgba(244,243,239,.42);background:transparent;color:#F4F3EF;cursor:pointer">돌아가기</button>'
+      : '<button type="button" id="ds-gate-back" style="font:inherit;font-size:12.5px;font-weight:700;letter-spacing:.08em;min-height:44px;padding:12px 16px;border:1px solid #F4F3EF;background:#F4F3EF;color:#0A0A0B;cursor:pointer;border-radius:0">이전 화면으로</button>'
+        + '<a href="/" id="ds-gate-home" style="display:flex;align-items:center;justify-content:center;font:inherit;font-size:12.5px;font-weight:600;letter-spacing:.08em;min-height:44px;padding:12px 16px;border:1px solid rgba(244,243,239,.42);background:transparent;color:#F4F3EF;text-decoration:none">홈으로 가기</a>'
+        + '<a href="/account.html" id="ds-gate-up" style="display:flex;align-items:center;justify-content:center;font:inherit;font-size:12.5px;font-weight:600;letter-spacing:.08em;min-height:44px;padding:12px 16px;border:1px solid rgba(244,243,239,.42);background:transparent;color:#F4F3EF;text-decoration:none">멤버십 업그레이드하러 가기</a>';
     document.body.innerHTML =
-      '<div id="livera-gate-block" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;padding-top:calc(24px + env(safe-area-inset-top));margin:0;background:#0A0A0B;color:#F4F3EF;font-family:\'IBM Plex Sans KR\',\'Apple SD Gothic Neo\',\'Malgun Gothic\',system-ui,sans-serif;box-sizing:border-box">'
+      '<div id="ds-gate-block" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;padding-top:calc(24px + env(safe-area-inset-top));margin:0;background:#0A0A0B;color:#F4F3EF;font-family:\'IBM Plex Sans KR\',\'Apple SD Gothic Neo\',\'Malgun Gothic\',system-ui,sans-serif;box-sizing:border-box">'
       + '<div style="max-width:430px;width:100%;text-align:center">'
       + '<div style="font-family:\'Hahmlet\',serif;font-weight:800;font-size:13px;letter-spacing:.3em;color:#8E8D8A">DATASMITH</div>'
       + '<h1 style="font-family:\'Hahmlet\',serif;font-size:22px;font-weight:700;margin:18px 0 10px;letter-spacing:-.01em;color:#F4F3EF;word-break:keep-all">' + h1 + '</h1>'
       + '<p style="font-size:13px;color:#B9B8B4;line-height:1.9;margin:0 0 6px;word-break:keep-all">' + p1 + '</p>'
       + '<p style="font-size:12.5px;color:#8E8D8A;line-height:1.9;margin:0 0 26px;word-break:keep-all">' + p2 + '</p>'
       + '<div style="display:flex;flex-direction:column;gap:10px">' + btns + '</div></div></div>';
-    try { var kb = document.getElementById('livera-cbar'); if (kb && !document.body.contains(kb)) document.body.insertBefore(kb, document.body.firstChild); } catch (e) {}
-    document.body.classList.remove('livera-gate-wait');
-    var back = document.getElementById('livera-gate-back');
-    var rt = document.getElementById('livera-gate-retry');
+    try { var kb = document.getElementById('ds-cbar'); if (kb && !document.body.contains(kb)) document.body.insertBefore(kb, document.body.firstChild); } catch (e) {}
+    document.body.classList.remove('ds-gate-wait');
+    var back = document.getElementById('ds-gate-back');
+    var rt = document.getElementById('ds-gate-retry');
     if (rt) rt.onclick = function () { location.reload(); };
     if (back) back.onclick = function () { if (history.length > 1) history.back(); else location.replace('/'); };
   }
@@ -98,7 +98,7 @@
   }
   function run() {
     if (!window.supabase || !window.supabase.createClient) { setTimeout(run, 120); return; }
-    var sb = window.__liveraGateSb || (window.__liveraGateSb = window.supabase.createClient(SB_URL, SB_KEY));
+    var sb = window.__dsGateSb || (window.__dsGateSb = window.supabase.createClient(SB_URL, SB_KEY));
     sb.auth.getSession().then(function (r) {
       var s = r && r.data && r.data.session;
       if (!s) {

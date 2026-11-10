@@ -153,7 +153,7 @@ textarea{resize:vertical;min-height:96px;line-height:1.7}
 /* ---------- document (resume) ---------- */
 .docwrap{min-height:100svh}
 .rail{
-  position:fixed;top:var(--livera-cbar-h,44px);left:0;bottom:0;width:278px;z-index:20;
+  position:fixed;top:var(--ds-cbar-h,44px);left:0;bottom:0;width:278px;z-index:20;
   padding:40px 30px 32px;border-right:1px solid var(--line);background:var(--paper);
   display:flex;flex-direction:column;justify-content:space-between;gap:30px;overflow:auto;
 }
@@ -236,7 +236,7 @@ textarea{resize:vertical;min-height:96px;line-height:1.7}
 /* ---------- admin ---------- */
 .admin{display:grid;grid-template-columns:242px 1fr;min-height:100svh}
 .side{
-  position:sticky;top:var(--livera-cbar-h,44px);height:calc(100svh - var(--livera-cbar-h,44px));border-right:1px solid var(--line);background:var(--paper);
+  position:sticky;top:var(--ds-cbar-h,44px);height:calc(100svh - var(--ds-cbar-h,44px));border-right:1px solid var(--line);background:var(--paper);
   padding:32px 22px 24px;display:flex;flex-direction:column;justify-content:space-between;gap:24px;
 }
 .side__nav{display:flex;flex-direction:column;margin-top:34px;gap:2px}
@@ -1277,7 +1277,7 @@ textarea.input,.input--area{
   .ds-pw{width:calc(100% - 26mm);margin:0 13mm;border-collapse:collapse;border:0}
   .ds-pw>thead>tr>td,.ds-pw>tfoot>tr>td,.ds-pw>tbody>tr>td{padding:0;border:0}
   .ds-ps{height:12mm}
-  #livera-cbar,#livera-cbar-sp,#ds-svc,#livera-freebn,#livera-toast,#livera-cnpop,.ds-legal{display:none!important}
+  #ds-cbar,#ds-cbar-sp,#ds-svc,#ds-freebn,#ds-navtoast,#ds-cnpop,.ds-legal{display:none!important}
 }
 
 /* 추가 정보(선택) 입력 줄: 종류 | 값 | 삭제 를 한 줄로 정렬, 좁은 화면에서는 종류가 위·값과 삭제가 아래 */
@@ -1307,10 +1307,10 @@ textarea.input,.input--area{
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@300;400;500;600&family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="/service-gate.js?v=2.35.0" data-service="resume"></script>
 
-<style id="livera-mfix">
+<style id="ds-mfix">
 /* DATASMITH 모바일 관리자 콘솔 보강 — 상단바·배너 높이 연동 + 360~430px 대응 */
 @media (min-width:1081px){
-  .side{top:var(--livera-gnav-h,0px)!important;height:calc(100svh - var(--livera-gnav-h,0px))!important}
+  .side{top:var(--ds-gnav-h,0px)!important;height:calc(100svh - var(--ds-gnav-h,0px))!important}
 }
 @media (max-width:1080px){
   .side__nav{flex-wrap:nowrap;-webkit-overflow-scrolling:touch}
@@ -1329,7 +1329,7 @@ textarea.input,.input--area{
   .main{padding:20px 16px 72px}
 }
 </style>
-<!-- livera-fav -->
+<!-- ds-fav -->
 <link rel="icon" href="/datasmith-cv/assets/img/favicon.svg?v=3417e7c6a0" type="image/svg+xml"><link rel="icon" href="/datasmith-cv/assets/img/favicon-light.svg?v=320cc41907" type="image/svg+xml" media="(prefers-color-scheme: light)">
 <link rel="icon" href="/favicon.ico?v=d77c4c86d2" sizes="48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="/datasmith-cv/assets/img/favicon-32.png?v=4ec983a35e">
@@ -1339,7 +1339,7 @@ textarea.input,.input--area{
 <meta name="theme-color" content="#0A0A0B">
 <meta name="application-name" content="DATASMITH CV">
 <meta name="apple-mobile-web-app-title" content="DATASMITH CV">
-<style id="livera-mfix2">
+<style id="ds-mfix2">
   /* v2.13.0 모바일 사용성 보강 — 가로 스크롤 근원 차단, iOS 자동 확대 방지, 터치 영역 확보 */
   html,body{overflow-x:clip}
   html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -1353,7 +1353,7 @@ textarea.input,.input--area{
     .xbtn{font-size:20px;padding:8px 10px}
     .codecell,.logcell--dt{white-space:normal;word-break:break-all}
     .codetable{font-size:12px}
-    .side,.rail,.mobilebar{top:calc(var(--livera-cbar-h,44px) + var(--livera-banner-h,0px))}
+    .side,.rail,.mobilebar{top:calc(var(--ds-cbar-h,44px) + var(--ds-banner-h,0px))}
     .gate-foot,.foot,.footer,doc__foot,gate__foot,modal__foot,rail__foot{flex-wrap:wrap;row-gap:6px;column-gap:10px}
   }
 </style>
@@ -1781,7 +1781,7 @@ async function refreshAdmin() {
   admin.codes = c.data || [];
   try { (function (codes) {
     try {
-      var sbN = (window.__liveraSb && window.__liveraSb.auth) ? window.__liveraSb : (window.supabase && window.supabase.createClient ? window.supabase.createClient("https://rnyfvhttbqkuaixotloc.supabase.co", "sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-") : null);
+      var sbN = (window.__dsSb && window.__dsSb.auth) ? window.__dsSb : (window.supabase && window.supabase.createClient ? window.supabase.createClient("https://rnyfvhttbqkuaixotloc.supabase.co", "sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-") : null);
       if (!sbN) return;
       sbN.auth.getSession().then(function (s) {
         if (!s || !s.data || !s.data.session) return;
@@ -2744,12 +2744,12 @@ async function savePdfMobile() {
       ignoreElements: (n) => {
         if (!n || !n.classList) return false;
         if (n.classList.contains("doc__tools") || n.classList.contains("ir-btn") || n.classList.contains("mobilebar") || n.classList.contains("topbar") || n.classList.contains("rail")) return true;
-        if (n.id === "os-bar" || n.id === "livera-cbar" || (n.className && /cb-bar|cbar|livera-cbar|os-bar/.test(String(n.className)))) return true;
+        if (n.id === "os-bar" || n.id === "ds-cbar" || (n.className && /cb-bar|cbar|ds-cbar|os-bar/.test(String(n.className)))) return true;
         try { const cs = getComputedStyle(n); if ((cs.position === "fixed" || cs.position === "sticky") && n !== el && !el.contains(n)) return true; } catch (e) {}
         return false;
       },
       onclone: (doc) => {
-        doc.querySelectorAll(".mobilebar,.topbar,.rail,.doc__tools,.ir-btn,#os-bar,#livera-cbar,[class*='cbar'],[class*='cb-bar']").forEach((x) => { x.style.display = "none"; });
+        doc.querySelectorAll(".mobilebar,.topbar,.rail,.doc__tools,.ir-btn,#os-bar,#ds-cbar,[class*='cbar'],[class*='cb-bar']").forEach((x) => { x.style.display = "none"; });
         /* 종이 느낌(크림 배경·옆 테두리)은 PDF 에서 빼고 흰 바탕으로: 테두리는 쪽마다 따로 그립니다 */
         try {
           const a0 = doc.querySelector("article.doc");
@@ -5344,18 +5344,18 @@ function render(){ __render(); }
   window.addEventListener('afterprint',after);
 })();
 </script>
-<script>window.LIVERA_NAV_DRAWER = 1;</script>
+<script>window.DS_NAV_DRAWER = 1;</script>
 <script src="/global-nav.js?v=2.74.8" defer></script>
 <script src="/ds-traffic.js?v=0" defer></script>
 <script src="/install-prompt.js?v=1e061d22e2" defer></script>
 <script>
 /* DATASMITH 공통 헤더 연동 */
-document.addEventListener('livera:logout', function () { location.reload(); });
+document.addEventListener('datasmith:logout', function () { location.reload(); });
 document.addEventListener('click', function (e) {
   var t = e.target;
   while (t && t !== document) {
     if (t.getAttribute && t.getAttribute('data-act') === 'logout') {
-      setTimeout(function () { try { document.dispatchEvent(new Event('livera:signedout')); } catch (e) {} }, 60);
+      setTimeout(function () { try { document.dispatchEvent(new Event('datasmith:signedout')); } catch (e) {} }, 60);
       break;
     }
     t = t.parentNode;

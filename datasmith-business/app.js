@@ -1451,7 +1451,7 @@
     var msg = $('bmsg'); var say = function (t, ok) { msg.style.color = ok ? 'var(--ok)' : 'var(--err)'; msg.textContent = t; };
     file.text().then(function (txt) {
       var o; try { o = JSON.parse(txt); } catch (e) { return say('백업 파일 형식이 올바르지 않아요.'); }
-      if (o && o.app === 'livera-integrated' && o.business) o = o.business;
+      if (o && o.app === 'datasmith-integrated' && o.business) o = o.business;
       if (!o || o.app !== 'datasmith-business') return say('Business 백업 파일이 아니에요.');
       var n = [o.profiles, o.categories, o.entries, o.items, o.stock_moves].map(function (a) { return Array.isArray(a) ? a.length : 0; });
       var info = '백업 내용 — 사업장 ' + n[0] + '개 · 항목 ' + n[1] + '개 · 기록 ' + n[2] + '건' + (o.items ? ' · 재고 품목 ' + n[3] + '개 · 입출고 ' + n[4] + '건' : '');
@@ -1494,7 +1494,7 @@
   function init() {
     draw('<div class="skel">불러오는 중…</div>');
     if (!window.supabase || !window.supabase.createClient) return setTimeout(init, 150);
-    S.sb = window.__liveraGateSb || (window.__liveraGateSb = window.supabase.createClient(SB_URL, SB_KEY));
+    S.sb = window.__dsGateSb || (window.__dsGateSb = window.supabase.createClient(SB_URL, SB_KEY));
     S.sb.auth.getSession().then(function (r) {
       var s = r && r.data && r.data.session; if (!s) return;   // 로그인 이동은 service-gate가 처리
       S.uid = s.user.id;

@@ -41,7 +41,7 @@ html:root{
 html body{background:var(--u-bg);color:var(--u-ink);line-height:1.7;word-break:keep-all}
 
 /* 상단바 햄버거(≡) 제거 — Business 와 같은 상단바. 모든 메뉴는 아래 5개 탭에서 열립니다 */
-html #livera-cbar .cb-menu,html #livera-cbar #cb-menu{display:none!important}
+html #ds-cbar .cb-menu,html #ds-cbar #cb-menu{display:none!important}
 
 /* ── 3. 공통 컴포넌트 규격 (카드 14px · 컨트롤 44px/12px · 입력 46px · 글씨) ── */
 /* 카드 */

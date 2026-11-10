@@ -22,7 +22,7 @@
   --danger:var(--ds-err);
   --danger-soft:var(--ds-err-soft);
   --shadow:var(--ds-shadow-sm);
-  --livera-cbar-h:var(--ds-topbar-h);
+  --ds-cbar-h:var(--ds-topbar-h);
 }
 
 /* ---------------------------------------------------- 2. 타이포 · 리듬 */

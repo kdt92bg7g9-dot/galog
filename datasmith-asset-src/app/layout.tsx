@@ -51,7 +51,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-screen">
         {/* DATASMITH 는 좌측 메뉴를 그룹형 드로어로 제공 — 공통 상단 바가 햄버거(#cb-menu)를 만들도록 플래그를 먼저 설정 */}
-        <script dangerouslySetInnerHTML={{ __html: 'window.LIVERA_NAV_DRAWER=1' }} />
+        <script dangerouslySetInnerHTML={{ __html: 'window.DS_NAV_DRAWER=1' }} />
         <script src="/global-nav.js" defer />
         <Script src="/service-gate.js" data-service="livfolio" strategy="beforeInteractive" />
         <GlobalErrorCatcher />

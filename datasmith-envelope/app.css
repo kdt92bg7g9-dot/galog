@@ -204,8 +204,8 @@ label.chk em{display:block;margin-top:3px;font-weight:400;font-size:12px;line-he
 
 /* 선택 막대: 맨 위에 붙여 목록이 길어도 항상 보이게 */
 #bulkbar:empty{display:none}
-#bulkbar .bb{position:sticky;top:calc(var(--livera-banner-h,0px) + var(--livera-cbar-h,44px) + env(safe-area-inset-top,0px) + 8px);bottom:auto;margin:0 0 10px;z-index:30}
-#bulkbar{position:sticky;top:calc(var(--livera-banner-h,0px) + var(--livera-cbar-h,44px) + env(safe-area-inset-top,0px) + 8px);z-index:30}
+#bulkbar .bb{position:sticky;top:calc(var(--ds-banner-h,0px) + var(--ds-cbar-h,44px) + env(safe-area-inset-top,0px) + 8px);bottom:auto;margin:0 0 10px;z-index:30}
+#bulkbar{position:sticky;top:calc(var(--ds-banner-h,0px) + var(--ds-cbar-h,44px) + env(safe-area-inset-top,0px) + 8px);z-index:30}
 #bulkbar .bb{position:static;top:auto}
 
 /* 보답 완료(같은 사람에게 이후 보낸 기록이 있음) → 이름 회색 */
@@ -236,7 +236,7 @@ b.nm .nab{flex:none;white-space:nowrap}
 
 /* 모바일: 위쪽 메뉴 탭을 공통 상단 바 바로 아래에 붙여 스크롤해도 가만히 있게 해요 */
 @media (max-width:760px){
-  .tabs{position:sticky;top:calc(var(--livera-cbar-h,44px) + env(safe-area-inset-top,0px) + var(--livera-banner-h,0px));z-index:40;background:var(--u-surf,var(--surf,var(--card,#fff)));box-shadow:0 8px 14px -10px rgba(0,0,0,.28)}
+  .tabs{position:sticky;top:calc(var(--ds-cbar-h,44px) + env(safe-area-inset-top,0px) + var(--ds-banner-h,0px));z-index:40;background:var(--u-surf,var(--surf,var(--card,#fff)));box-shadow:0 8px 14px -10px rgba(0,0,0,.28)}
 }
 
 .dsgl{margin:0 0 12px;padding:12px 14px;border:1px solid var(--hair2);border-left:3px solid var(--gold);border-radius:10px;background:var(--bg);font-size:14px;font-weight:600;line-height:1.6}

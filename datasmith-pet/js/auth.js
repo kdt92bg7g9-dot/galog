@@ -77,7 +77,7 @@
       try {
         for (let i = 0; i < 25 && !(window.supabase && window.supabase.createClient); i++) await new Promise(r => setTimeout(r, 120));
         if (!(window.supabase && window.supabase.createClient)) return null;
-        const sbp = window.__liveraGateSb || (window.__liveraGateSb = window.supabase.createClient(BASE, C.supabaseAnonKey));
+        const sbp = window.__dsGateSb || (window.__dsGateSb = window.supabase.createClient(BASE, C.supabaseAnonKey));
         const r = await sbp.auth.getSession();
         const ss = r && r.data && r.data.session;
         if (!ss || !ss.access_token) return null;

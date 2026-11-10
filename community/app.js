@@ -451,7 +451,7 @@
   function init() {
     draw('<div class="skel">불러오는 중…</div>');
     if (!window.supabase || !window.supabase.createClient) return setTimeout(init, 150);
-    S.sb = window.__liveraGateSb || (window.__liveraGateSb = window.supabase.createClient(SB_URL, SB_KEY));
+    S.sb = window.__dsGateSb || (window.__dsGateSb = window.supabase.createClient(SB_URL, SB_KEY));
     S.sb.auth.getSession().then(function (r) {
       var s = r && r.data && r.data.session;
       if (!s) { location.replace('/login.html?next=' + encodeURIComponent('/community/')); return; }

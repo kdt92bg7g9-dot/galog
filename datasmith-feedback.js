@@ -24,7 +24,7 @@
     return !!document.querySelector('dialog[open],[aria-modal="true"],.ov.on,.ov.open,.sheet.on,.sheet.open,.dsq-ov,.ds-modal');
   }
   function client() {
-    if (sb) return sb; if (window.__liveraGateSb) return (sb = window.__liveraGateSb);
+    if (sb) return sb; if (window.__dsGateSb) return (sb = window.__dsGateSb);
     return null;
   }
   function loadState(cb) {

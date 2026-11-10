@@ -96,7 +96,7 @@ html,body{max-width:100%;overflow-x:hidden}
 .pagehead .actions--end,.pagehead__acts .actions--end{border-top:0!important;padding-top:0!important;margin-top:0!important}
 
 /* v2.34.25: 이력서 PDF 저장(인쇄) 시 공통 상단바 제외 */
-@media print{#livera-cbar,#os-bar,.cb-menu,[class*="cbar"]{display:none!important}}
+@media print{#ds-cbar,#os-bar,.cb-menu,[class*="cbar"]{display:none!important}}
 
 /* v2.34.28: 관리자 미리보기 — 어디서든 보이는 「관리자로 돌아가기」 바 */
 .pv-bar{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 24px);padding:8px 8px 8px 16px;border-radius:999px;background:#101917;color:#fff;box-shadow:0 10px 30px -8px rgba(0,0,0,.45)}

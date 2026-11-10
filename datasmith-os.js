@@ -586,15 +586,15 @@
       var del = e.target.closest('[data-del]');
       if (del) { e.stopPropagation(); sb.rpc('delete_notification', { p_id: del.dataset.del }).then(refreshNotifs); return; }
       var lr = e.target.closest('[data-linkres]');
-      if (lr) { e.stopPropagation(); var acc = lr.dataset.linkres === '1'; sb.rpc('ds_link_respond', { p_link: lr.dataset.id, p_accept: acc }).then(function (r) { toast(r && r.error ? '처리하지 못했어요. 잠시 뒤 다시 시도해 주세요.' : (r.data && r.data.ok === false ? '이미 처리됐거나 만료된 요청이에요.' : (acc ? '연결됐어요. 내 계정 > 함께 쓰기에서 공유할 서비스를 정해 보세요.' : '요청을 거절했어요.'))); try { document.dispatchEvent(new CustomEvent('livera:notif-changed')); } catch (e2) {} refreshNotifs(); }); return; }
+      if (lr) { e.stopPropagation(); var acc = lr.dataset.linkres === '1'; sb.rpc('ds_link_respond', { p_link: lr.dataset.id, p_accept: acc }).then(function (r) { toast(r && r.error ? '처리하지 못했어요. 잠시 뒤 다시 시도해 주세요.' : (r.data && r.data.ok === false ? '이미 처리됐거나 만료된 요청이에요.' : (acc ? '연결됐어요. 내 계정 > 함께 쓰기에서 공유할 서비스를 정해 보세요.' : '요청을 거절했어요.'))); try { document.dispatchEvent(new CustomEvent('datasmith:notif-changed')); } catch (e2) {} refreshNotifs(); }); return; }
       var b = e.target.closest('[data-notif]'); if (!b) return;
       if (String(b.dataset.href || '').indexOf('ds-link:') === 0) return;
-      sb.rpc('mark_notification_read', { p_id: b.dataset.notif }).then(function () { try { document.dispatchEvent(new CustomEvent('livera:notif-changed')); } catch (e) {} refreshNotifs(); go(b.dataset.href); });
+      sb.rpc('mark_notification_read', { p_id: b.dataset.notif }).then(function () { try { document.dispatchEvent(new CustomEvent('datasmith:notif-changed')); } catch (e) {} refreshNotifs(); go(b.dataset.href); });
     });
     $('os-nall').onclick = function () {
       var btn = this, now = new Date().toISOString(); btn.disabled = true;
       notifs.forEach(function (n) { if (!n.read_at) n.read_at = now; }); unread = 0; renderBar(); renderWidgets(); renderNotifs();
-      function done() { btn.disabled = false; try { document.dispatchEvent(new CustomEvent('livera:notif-changed')); } catch (e) {} refreshNotifs(); }
+      function done() { btn.disabled = false; try { document.dispatchEvent(new CustomEvent('datasmith:notif-changed')); } catch (e) {} refreshNotifs(); }
       sb.rpc('mark_all_notifications_read').then(function (r) {
         if (!r || !r.error) return done();
         /* 함수 호출이 막힌 경우: 내 알림을 직접 읽음으로 바꿉니다(본인 알림만 수정 가능) */

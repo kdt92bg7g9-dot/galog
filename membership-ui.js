@@ -49,12 +49,12 @@
   try { ready = Promise.resolve(sbClient().rpc('tier_info')).then(function (r) { if (r && r.data) applyInfo(r.data); }).catch(function () {}); } catch (e) {}
 
   function sbClient() {
-    if (!window.__liveraSb) {
-      window.__liveraSb = window.supabase.createClient(
+    if (!window.__dsSb) {
+      window.__dsSb = window.supabase.createClient(
         'https://rnyfvhttbqkuaixotloc.supabase.co',
         'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-');
     }
-    return window.__liveraSb;
+    return window.__dsSb;
   }
 
   function renderPlanCards(el, opts) {
@@ -176,7 +176,7 @@
     });
   }
 
-  window.LIVERA_MEMBERSHIP = { ready: ready, PLANS: PLANS, ALL: ALL, LABEL: LABEL, CAT: CAT, ERR: ERR,
+  window.DS_MEMBERSHIP = { ready: ready, PLANS: PLANS, ALL: ALL, LABEL: LABEL, CAT: CAT, ERR: ERR,
     renderPlanCards: renderPlanCards, renderServicePicker: renderServicePicker, renderRedeemPanel: renderRedeemPanel, sbClient: sbClient };
 
   var css = document.createElement('style');

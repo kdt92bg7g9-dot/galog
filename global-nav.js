@@ -125,7 +125,7 @@ function __dsMountSvc() {
     }).join('');
     var box = document.createElement('div'); box.id = 'ds-svc'; box.innerHTML = h;
     box.addEventListener('click', function (e) {
-      if (e.target.closest && e.target.closest('[data-ds-close]')) document.dispatchEvent(new CustomEvent('livera:drawer-toggle'));
+      if (e.target.closest && e.target.closest('[data-ds-close]')) document.dispatchEvent(new CustomEvent('datasmith:drawer-toggle'));
     });
     t.insertBefore(box, t.firstChild);
   }
@@ -136,12 +136,12 @@ function __dsMountSvc() {
    · v2.7.0: 모바일(767px 이하)에서 공통 상단 바를 compact 하게 — 높이 40px, 여백·간격 축소.
      로그인 환영 알림의 「이용 중인 서비스」 개수를 my_service_access(실제 접근 권한) 기준으로 계산해
      만료·회수된 권한은 개수에서 제외하고, 조회 전에는 잘못된 문구를 보여주지 않습니다.
-   · v2.5.0: 공통 상단 바가 화면 전체 폭을 차지하도록 body 왼쪽 여백(--livera-body-pad)을 상쇄해 full-bleed 로 렌더하고,
-     좌측 메뉴 드로어가 있는 서비스(window.LIVERA_NAV_DRAWER=1)에는 모바일용 햄버거(#cb-menu)를 제공하며,
-     알림 배지에 서비스 자체 알림 수 병합(window.__liveraCbBadgeOverride)을 지원합니다.
+   · v2.5.0: 공통 상단 바가 화면 전체 폭을 차지하도록 body 왼쪽 여백(--ds-body-pad)을 상쇄해 full-bleed 로 렌더하고,
+     좌측 메뉴 드로어가 있는 서비스(window.DS_NAV_DRAWER=1)에는 모바일용 햄버거(#cb-menu)를 제공하며,
+     알림 배지에 서비스 자체 알림 수 병합(window.__dsCbBadgeOverride)을 지원합니다.
    · 이 파일이 모든 페이지(계정·관리·로그인·정책·Asset·Pet·CV·향후 신규 포함)에
-     공통 상단 바(#livera-cbar)를 자동 주입합니다. DATASMITH 홈만 자체 #os-bar 가 공통 바 역할을 하며
-     이중 주입하지 않습니다(window.__LIVERA_NAV_NOBAR=1). 규격은 파일 말단 공통 상단 바 섹션 참고.
+     공통 상단 바(#ds-cbar)를 자동 주입합니다. DATASMITH 홈만 자체 #os-bar 가 공통 바 역할을 하며
+     이중 주입하지 않습니다(window.__DS_NAV_NOBAR=1). 규격은 파일 말단 공통 상단 바 섹션 참고.
    · 이 파일이 모든 페이지에서 수행하는 공통 역할:
      1) 단일 폰트(Pretendard)·디자인 토큰 주입  2) Free 플랜 상시 안내 배너
      3) 로그인 직후 멤버십 환영 알림  4) Asset 사이드바의 「DATASMITH로 돌아가기」 유지
@@ -152,12 +152,12 @@ function __dsMountSvc() {
   var FONT = "'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif";
 
   /* 공통 디자인 토큰 — 폰트 통일 (테마 색상은 각 서비스가 자체 유지) */
-  if (!document.getElementById('livera-tokens')) {
+  if (!document.getElementById('ds-tokens')) {
     var css = document.createElement('style');
-    css.id = 'livera-tokens';
+    css.id = 'ds-tokens';
     css.textContent = [
       "@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');",
-      "html{--livera-font:" + FONT + ";--livera-gnav-h:0px}",
+      "html{--ds-nav-font:" + FONT + ";--ds-gnav-h:0px}",
       "html,body,button,input,select,textarea{font-family:" + FONT + " !important}"
     ].join('\n');
     document.head.appendChild(css);
@@ -168,9 +168,9 @@ function __dsMountSvc() {
      공통 상단 바·배너가 사라지면 즉시 복원하는 감시를 돌립니다(구조적 복원 — z-index 회피책이 아님). */
   function ensureCommon() {
     try { __dsMountSvc(); } catch (e) {}
-    if (window.__LIVERA_NAV_NOBAR) return;
-    if (document.body && !document.getElementById('livera-cbar') && typeof __liveraMountCbar === 'function') __liveraMountCbar();
-    if (bnWanted && !document.getElementById('livera-freebn')) ensureBn();
+    if (window.__DS_NAV_NOBAR) return;
+    if (document.body && !document.getElementById('ds-cbar') && typeof __dsMountCbar === 'function') __dsMountCbar();
+    if (bnWanted && !document.getElementById('ds-freebn')) ensureBn();
   }
   var t0 = Date.now();
   (function chk() {
@@ -195,7 +195,7 @@ function __dsMountSvc() {
   }
   /* 접힌 상태: 따로 떠 있는 칩 대신, 상단 바에 원래 있던 「Free」 등급 표시를 눌러 다시 펼침(바에 표시가 없는 서비스 화면에는 같은 모양의 작은 표시를 바 안에 넣음) */
   function expandFromBadge(e) {
-    var t = e.target.closest && e.target.closest('.ds-fb-fold,#livera-cb-tier'); if (!t) return;
+    var t = e.target.closest && e.target.closest('.ds-fb-fold,#ds-cb-tier'); if (!t) return;
     if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
     e.preventDefault(); bnCollapsed = false; ensureBn();
   }
@@ -207,10 +207,10 @@ function __dsMountSvc() {
       if (!t.classList.contains('ds-fb-fold')) { t.classList.add('ds-fb-fold'); t.setAttribute('role', 'button'); t.tabIndex = 0; t.setAttribute('aria-label', 'Free 플랜 안내 펼치기'); }
       return true;
     }
-    var bar = document.getElementById('livera-cbar');
+    var bar = document.getElementById('ds-cbar');
     if (bar) {
-      if (!document.getElementById('livera-cb-tier')) {
-        var b = document.createElement('button'); b.type = 'button'; b.id = 'livera-cb-tier'; b.setAttribute('aria-label', 'Free 플랜 안내 펼치기'); b.textContent = 'Free';
+      if (!document.getElementById('ds-cb-tier')) {
+        var b = document.createElement('button'); b.type = 'button'; b.id = 'ds-cb-tier'; b.setAttribute('aria-label', 'Free 플랜 안내 펼치기'); b.textContent = 'Free';
         var bell = document.getElementById('cb-bell'); if (bell) bar.insertBefore(b, bell); else bar.appendChild(b);
       }
       return true;
@@ -220,19 +220,19 @@ function __dsMountSvc() {
   function detachFold() {
     var t = document.getElementById('os-tierbadge');
     if (t && t.classList.contains('ds-fb-fold')) { t.classList.remove('ds-fb-fold'); t.removeAttribute('role'); t.removeAttribute('tabindex'); t.removeAttribute('aria-label'); }
-    var b = document.getElementById('livera-cb-tier'); if (b && b.parentNode) b.parentNode.removeChild(b);
+    var b = document.getElementById('ds-cb-tier'); if (b && b.parentNode) b.parentNode.removeChild(b);
   }
   function ensureBn() {
     decideBn();
     bnWanted = true;
     if (bnCollapsed) {
       if (bn && bn.parentNode) bn.parentNode.removeChild(bn);
-      document.body.classList.remove('livera-has-banner');
-      document.documentElement.style.setProperty('--livera-banner-h', '0px');
+      document.body.classList.remove('ds-has-banner');
+      document.documentElement.style.setProperty('--ds-banner-h', '0px');
       if (attachFold()) { if (bnChip && bnChip.parentNode) bnChip.parentNode.removeChild(bnChip); return; }
       if (!bnChip) {   // 상단 바가 없는 화면(예: 내 계정)에서만 쓰는 대체 표시
         bnChip = document.createElement('button');
-        bnChip.id = 'livera-freebn-chip'; bnChip.type = 'button';
+        bnChip.id = 'ds-freebn-chip'; bnChip.type = 'button';
         bnChip.setAttribute('aria-label', 'Free 플랜 안내 펼치기');
         bnChip.innerHTML = 'FREE<span aria-hidden="true"> ▾</span>';
         bnChip.addEventListener('click', function () { bnCollapsed = false; if (bnChip && bnChip.parentNode) bnChip.parentNode.removeChild(bnChip); ensureBn(); });
@@ -245,7 +245,7 @@ function __dsMountSvc() {
     if (bnChip && bnChip.parentNode) bnChip.parentNode.removeChild(bnChip);
     if (!bn) {
       bn = document.createElement('div');
-      bn.id = 'livera-freebn';
+      bn.id = 'ds-freebn';
       bn.innerHTML = '<span class="fb-badge">FREE PLAN</span>'
         + '<div class="fb-txt"><b>지금 Free 플랜을 쓰고 있어요.</b>'
         + '<span class="fb-sub">일부 서비스와 기능은 쓸 수 없어요. 모든 기능을 쓰려면 멤버십을 업그레이드해 보세요.</span></div>'
@@ -254,17 +254,17 @@ function __dsMountSvc() {
       bn.querySelector('.fb-x').addEventListener('click', function () { bnCollapsed = true; ensureBn(); });
     }
     if (!bn.parentNode) document.body.appendChild(bn);
-    document.body.classList.add('livera-has-banner');
+    document.body.classList.add('ds-has-banner');
     layoutBn();
     setTimeout(layoutBn, 800); setTimeout(layoutBn, 2000);   // 웹폰트 적용 후 높이 재측정
   }
   function layoutBn() {
     if (bn && bn.parentNode) {
-      document.documentElement.style.setProperty('--livera-banner-h', bn.offsetHeight + 'px');
+      document.documentElement.style.setProperty('--ds-banner-h', bn.offsetHeight + 'px');
     }
     if (bnChip && bnChip.parentNode) {
-      var bar = document.getElementById('livera-cbar') || document.getElementById('os-bar');
-      document.documentElement.style.setProperty('--livera-chip-top', (bar ? bar.getBoundingClientRect().bottom : 44) + 'px');
+      var bar = document.getElementById('ds-cbar') || document.getElementById('os-bar');
+      document.documentElement.style.setProperty('--ds-chip-top', (bar ? bar.getBoundingClientRect().bottom : 44) + 'px');
     }
   }
   function hideBn() {
@@ -272,8 +272,8 @@ function __dsMountSvc() {
     if (bn && bn.parentNode) bn.parentNode.removeChild(bn);
     if (bnChip && bnChip.parentNode) bnChip.parentNode.removeChild(bnChip);
     detachFold();
-    document.body.classList.remove('livera-has-banner');
-    document.documentElement.style.setProperty('--livera-banner-h', '0px');
+    document.body.classList.remove('ds-has-banner');
+    document.documentElement.style.setProperty('--ds-banner-h', '0px');
   }
   function evalBanner(session) {
     var st = session && session.user ? 'u' : 'out';
@@ -294,26 +294,26 @@ function __dsMountSvc() {
   (function () {
     var css = document.createElement('style');
     css.textContent = [
-      "#livera-freebn{position:fixed;left:0;right:0;width:100%;top:0;z-index:84;box-sizing:border-box;background:#0A0A0B;color:#F4F3EF;border-bottom:1px solid rgba(227,201,143,.45);font-family:" + FONT + ";display:flex;align-items:center;gap:14px;padding:9px 18px;flex-wrap:wrap}",
-      "html[data-ds-themed=\"1\"][data-ds-theme=\"light\"] #livera-freebn{background:#FFFFFF;color:#1A1A1D;border-bottom-color:rgba(10,10,11,.14)}",
-      "html[data-ds-themed=\"1\"][data-ds-theme=\"light\"] #livera-freebn .fb-txt,html[data-ds-themed=\"1\"][data-ds-theme=\"light\"] #livera-freebn .fb-txt b{color:#1A1A1D}",
-      "html[data-ds-themed=\"1\"][data-ds-theme=\"light\"] #livera-freebn .fb-sub{color:#6B6B6E}",
-      "html[data-ds-themed=\"1\"][data-ds-theme=\"light\"] #livera-freebn .fb-badge,html[data-ds-themed=\"1\"][data-ds-theme=\"light\"] #livera-freebn .fb-btn{background:#8A5F10;border-color:#8A5F10;color:#fff}",
-      "body.livera-has-banner{padding-top:var(--livera-banner-h,0px)!important}",
-      "#livera-freebn .fb-badge{flex:0 0 auto;background:#E3C98F;color:#0A0A0B;font-size:10px;font-weight:700;letter-spacing:.18em;padding:4px 10px;white-space:nowrap}",
-      "#livera-freebn .fb-txt{flex:1 1 auto;min-width:0;font-size:12px;line-height:1.65;color:rgba(244,243,239,.92);word-break:keep-all}",
-      "#livera-freebn .fb-txt b{font-weight:600;color:#F4F3EF}",
-      "#livera-freebn .fb-sub{display:block;font-size:11px;color:rgba(244,243,239,.68);line-height:1.6}",
-      "#livera-freebn .fb-btn{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;font:inherit;font-size:11.5px;font-weight:600;letter-spacing:.06em;min-height:36px;padding:8px 18px;background:#E3C98F;color:#0A0A0B;border:1px solid #E3C98F;cursor:pointer;text-decoration:none;white-space:nowrap;transition:background .2s,color .2s}",
-      "#livera-freebn .fb-btn:hover{background:transparent;color:#E3C98F}",
+      "#ds-freebn{position:fixed;left:0;right:0;width:100%;top:0;z-index:84;box-sizing:border-box;background:#0A0A0B;color:#F4F3EF;border-bottom:1px solid rgba(227,201,143,.45);font-family:" + FONT + ";display:flex;align-items:center;gap:14px;padding:9px 18px;flex-wrap:wrap}",
+      "html[data-ds-themed=\"1\"][data-ds-theme=\"light\"] #ds-freebn{background:#FFFFFF;color:#1A1A1D;border-bottom-color:rgba(10,10,11,.14)}",
+      "html[data-ds-themed=\"1\"][data-ds-theme=\"light\"] #ds-freebn .fb-txt,html[data-ds-themed=\"1\"][data-ds-theme=\"light\"] #ds-freebn .fb-txt b{color:#1A1A1D}",
+      "html[data-ds-themed=\"1\"][data-ds-theme=\"light\"] #ds-freebn .fb-sub{color:#6B6B6E}",
+      "html[data-ds-themed=\"1\"][data-ds-theme=\"light\"] #ds-freebn .fb-badge,html[data-ds-themed=\"1\"][data-ds-theme=\"light\"] #ds-freebn .fb-btn{background:#8A5F10;border-color:#8A5F10;color:#fff}",
+      "body.ds-has-banner{padding-top:var(--ds-banner-h,0px)!important}",
+      "#ds-freebn .fb-badge{flex:0 0 auto;background:#E3C98F;color:#0A0A0B;font-size:10px;font-weight:700;letter-spacing:.18em;padding:4px 10px;white-space:nowrap}",
+      "#ds-freebn .fb-txt{flex:1 1 auto;min-width:0;font-size:12px;line-height:1.65;color:rgba(244,243,239,.92);word-break:keep-all}",
+      "#ds-freebn .fb-txt b{font-weight:600;color:#F4F3EF}",
+      "#ds-freebn .fb-sub{display:block;font-size:11px;color:rgba(244,243,239,.68);line-height:1.6}",
+      "#ds-freebn .fb-btn{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;font:inherit;font-size:11.5px;font-weight:600;letter-spacing:.06em;min-height:36px;padding:8px 18px;background:#E3C98F;color:#0A0A0B;border:1px solid #E3C98F;cursor:pointer;text-decoration:none;white-space:nowrap;transition:background .2s,color .2s}",
+      "#ds-freebn .fb-btn:hover{background:transparent;color:#E3C98F}",
       "#os-tierbadge.ds-fb-fold{cursor:pointer}#os-tierbadge.ds-fb-fold:after{content:' ▾';font-size:9px}",
-      "#livera-cb-tier{flex:0 0 auto;font:600 10px/1 " + FONT + ";letter-spacing:.1em;padding:3px 8px;background:none;border:1px solid #E3C98F;color:#E3C98F;cursor:pointer;white-space:nowrap}#livera-cb-tier:after{content:' ▾';font-size:9px}",
-      "html[data-ds-themed=\"1\"][data-ds-theme=\"light\"] #livera-cb-tier{color:#8A5F10;border-color:#8A5F10}",
-      "#livera-freebn .fb-x{flex:0 0 auto;font:inherit;font-size:11px;min-height:36px;min-width:44px;padding:0 8px;background:none;border:0;color:inherit;opacity:.7;cursor:pointer;white-space:nowrap}",
-      "#livera-freebn-chip{position:fixed;right:10px;top:calc(var(--livera-chip-top,44px) + 6px);z-index:84;min-height:30px;padding:0 12px;border-radius:15px;border:1px solid rgba(227,201,143,.6);background:rgba(10,10,11,.88);color:#E3C98F;font:700 10.5px/1 " + FONT + ";letter-spacing:.14em;cursor:pointer}",
-      "html[data-ds-themed=\"1\"][data-ds-theme=\"light\"] #livera-freebn-chip{background:rgba(255,255,255,.92);color:#8A5F10;border-color:rgba(138,95,16,.5)}",
-      "@media (max-width:560px){#livera-freebn .fb-x{align-self:flex-end;min-height:32px}}",
-      "@media (max-width:560px){#livera-freebn{flex-direction:column;align-items:stretch;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}#livera-freebn .fb-btn{width:100%;min-height:42px}}"
+      "#ds-cb-tier{flex:0 0 auto;font:600 10px/1 " + FONT + ";letter-spacing:.1em;padding:3px 8px;background:none;border:1px solid #E3C98F;color:#E3C98F;cursor:pointer;white-space:nowrap}#ds-cb-tier:after{content:' ▾';font-size:9px}",
+      "html[data-ds-themed=\"1\"][data-ds-theme=\"light\"] #ds-cb-tier{color:#8A5F10;border-color:#8A5F10}",
+      "#ds-freebn .fb-x{flex:0 0 auto;font:inherit;font-size:11px;min-height:36px;min-width:44px;padding:0 8px;background:none;border:0;color:inherit;opacity:.7;cursor:pointer;white-space:nowrap}",
+      "#ds-freebn-chip{position:fixed;right:10px;top:calc(var(--ds-chip-top,44px) + 6px);z-index:84;min-height:30px;padding:0 12px;border-radius:15px;border:1px solid rgba(227,201,143,.6);background:rgba(10,10,11,.88);color:#E3C98F;font:700 10.5px/1 " + FONT + ";letter-spacing:.14em;cursor:pointer}",
+      "html[data-ds-themed=\"1\"][data-ds-theme=\"light\"] #ds-freebn-chip{background:rgba(255,255,255,.92);color:#8A5F10;border-color:rgba(138,95,16,.5)}",
+      "@media (max-width:560px){#ds-freebn .fb-x{align-self:flex-end;min-height:32px}}",
+      "@media (max-width:560px){#ds-freebn{flex-direction:column;align-items:stretch;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}#ds-freebn .fb-btn{width:100%;min-height:42px}}"
     ].join('\n');
     document.head.appendChild(css);
   })();
@@ -345,7 +345,7 @@ function __dsMountSvc() {
     last = key;
     lastBnKey = undefined; evalBanner(session);
   }
-  document.addEventListener('livera:signedout', function () { last = undefined; lastBnKey = undefined; evalBanner(null); });
+  document.addEventListener('datasmith:signedout', function () { last = undefined; lastBnKey = undefined; evalBanner(null); });
 
   if (window.supabase && window.supabase.createClient) start();
   else {
@@ -361,11 +361,11 @@ function __dsMountSvc() {
   var SVC_KO = { livfolio:'Asset', moapet:'Pet', resume:'CV', workout:'Workout', business:'Business', cnc:'Envelope' };
   function showToast(html, ms) {
     try {
-      var prev = document.getElementById('livera-toast');
+      var prev = document.getElementById('ds-navtoast');
       if (prev && prev.parentNode) prev.parentNode.removeChild(prev);
       var t = document.createElement('div');
-      t.id = 'livera-toast';
-      t.setAttribute('style', 'position:fixed;top:calc(var(--livera-banner-h,0px) + var(--livera-cbar-h,44px) + env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%) translateY(-8px);z-index:1000;width:max-content;max-width:min(400px,calc(100vw - 32px));background:rgba(22,22,24,.97);color:#F4F3EF;border:1px solid rgba(244,243,239,.16);border-radius:14px;padding:12px 18px 12px 14px;font-family:' + FONT + ';font-size:13.5px;line-height:1.55;box-shadow:0 12px 32px rgba(0,0,0,.32);opacity:0;transition:opacity .3s ease,transform .3s ease;pointer-events:none;display:flex;align-items:center;gap:12px;text-align:left;white-space:normal;word-break:keep-all');
+      t.id = 'ds-navtoast';
+      t.setAttribute('style', 'position:fixed;top:calc(var(--ds-banner-h,0px) + var(--ds-cbar-h,44px) + env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%) translateY(-8px);z-index:1000;width:max-content;max-width:min(400px,calc(100vw - 32px));background:rgba(22,22,24,.97);color:#F4F3EF;border:1px solid rgba(244,243,239,.16);border-radius:14px;padding:12px 18px 12px 14px;font-family:' + FONT + ';font-size:13.5px;line-height:1.55;box-shadow:0 12px 32px rgba(0,0,0,.32);opacity:0;transition:opacity .3s ease,transform .3s ease;pointer-events:none;display:flex;align-items:center;gap:12px;text-align:left;white-space:normal;word-break:keep-all');
       t.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7FD1B9" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5-6"/></svg><div>' + html + '</div>';
       document.body.appendChild(t);
       requestAnimationFrame(function () { t.style.opacity = '1'; t.style.transform = 'translateX(-50%) translateY(0)'; });
@@ -375,7 +375,7 @@ function __dsMountSvc() {
   }
   function welcome() {
     var flag = null;
-    try { flag = sessionStorage.getItem('livera.welcome'); sessionStorage.removeItem('livera.welcome'); } catch (e) {}
+    try { flag = sessionStorage.getItem('datasmith.welcome'); sessionStorage.removeItem('datasmith.welcome'); } catch (e) {}
     if (flag !== '1' || !sb) return;
     function basic() { showToast('<b style="font-weight:600">로그인했어요</b>', 4000); }
     try {
@@ -411,16 +411,16 @@ function __dsMountSvc() {
 
 /* ============================================================
    DATASMITH 공통 상단 바 (v2.0.0) — OS 전체 페이지 공통 레이아웃 정책
-   · DATASMITH 홈(window.__LIVERA_NAV_NOBAR=1)은 자체 #os-bar 가 공통 바 역할을 하므로 이중 주입하지 않습니다.
+   · DATASMITH 홈(window.__DS_NAV_NOBAR=1)은 자체 #os-bar 가 공통 바 역할을 하므로 이중 주입하지 않습니다.
    · 그 외 모든 페이지(계정 · 관리 · 로그인 · 정책 · Asset · Pet · CV · 향후 신규 포함)에
      sticky 공통 바를 자동 주입합니다 — 페이지가 global-nav.js 만 넣으면 됩니다.
    · 로고=홈 이동 · 현재 위치 표시 · 알림(읽지 않은 수) · 계정 · 로그아웃.
      인증 확인 전에도 바는 즉시 렌더되고, 세션 확인 후 알림 수만 채웁니다(전체가 숨어지지 않음).
-   · 현재 위치는 window.LIVERA_NAV.setLoc('표시명') 으로 페이지가 직접 갱신할 수도 있습니다.
+   · 현재 위치는 window.DS_NAV.setLoc('표시명') 으로 페이지가 직접 갱신할 수도 있습니다.
    ============================================================ */
-function __liveraMountCbar() {
-  if (window.__LIVERA_NAV_NOBAR) return;
-  if (document.getElementById('livera-cbar')) return;
+function __dsMountCbar() {
+  if (window.__DS_NAV_NOBAR) return;
+  if (document.getElementById('ds-cbar')) return;
   var FONT = "'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif";
   var path = location.pathname;
   var LOCS = [
@@ -435,15 +435,15 @@ function __liveraMountCbar() {
   /* v2.37.4: 공식 로고 — 서비스 안에서는 해당 서비스 로고(DATASM/TH | 서비스명), 그 외는 DATASMITH 대표 로고 */
   var svcKey = 'home';
   for (var __i = 0; __i < window.DS_SERVICES.length; __i++) { var __x = window.DS_SERVICES[__i]; if (__x.key !== 'home' && path.indexOf(__x.prefix) === 0) svcKey = __x.key; }
-  function __liveraLogo(k, theme, h) { return window.DS_LOGO.html(k, theme, h); }
+  function __dsLogo(k, theme, h) { return window.DS_LOGO.html(k, theme, h); }
   var bar = document.createElement('div');
-  bar.id = 'livera-cbar';
+  bar.id = 'ds-cbar';
   bar.setAttribute('role', 'navigation');
   bar.innerHTML =
-    (window.LIVERA_NAV_DRAWER
+    (window.DS_NAV_DRAWER
       ? '<button type="button" class="cb-ic cb-menu" id="cb-menu" aria-label="메뉴 열기"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button>'
       : '')
-    + '<a class="cb-brand" href="/" aria-label="DATASMITH 홈">' + __liveraLogo(svcKey, 'on-dark', 14) + '</a>'
+    + '<a class="cb-brand" href="/" aria-label="DATASMITH 홈">' + __dsLogo(svcKey, 'on-dark', 14) + '</a>'
     + '<span class="cb-loc" id="cb-loc"></span>'
     + '<span class="cb-sp"></span>'
     + '<a class="cb-ic" href="/?panel=notif" id="cb-bell" aria-label="알림 센터로 이동"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="cb-unread" id="cb-unread" hidden></span></a>'
@@ -451,40 +451,40 @@ function __liveraMountCbar() {
     + (isLogin ? '' : '<button type="button" class="cb-ic" id="cb-out" aria-label="로그아웃"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></button>');
   var css = document.createElement('style');
   css.textContent = [
-    'html{--livera-cbar-h:44px}',
-    '#livera-cbar{position:fixed;top:0;left:0;right:0;z-index:999;display:flex;align-items:center;gap:12px;height:calc(var(--livera-cbar-h,44px) + env(safe-area-inset-top));padding:env(safe-area-inset-top) 16px 0 16px;box-sizing:border-box;margin-left:0;width:auto;background:#0A0A0B;border-bottom:1px solid rgba(244,243,239,.14);color:#F4F3EF;font-family:' + FONT + '}',
-    'html[data-ds-themed="1"][data-ds-theme="light"] #livera-cbar{background:#FFFFFF;border-bottom-color:rgba(10,10,11,.12);color:#1A1A1D}',
-    'html[data-ds-themed="1"][data-ds-theme="light"] #livera-cbar .cb-brand,html[data-ds-themed="1"][data-ds-theme="light"] #livera-cbar .cb-loc{color:#1A1A1D}',
-    'html[data-ds-themed="1"][data-ds-theme="light"] #livera-cbar .cb-ic{color:rgba(26,26,29,.78)}',
-    'html[data-ds-themed="1"][data-ds-theme="light"] #livera-cbar .cb-ic:hover{color:#000}',
-    'html[data-ds-themed="1"][data-ds-theme="light"] #livera-cbar .cb-unread{background:#8A5F10;color:#fff}',
-    'body.livera-has-banner #livera-cbar{top:var(--livera-banner-h,0px)}',
-    '#livera-cbar-sp{height:calc(var(--livera-cbar-h,44px) + env(safe-area-inset-top))}',
-    '#livera-cbar .cb-brand{font-weight:700;font-size:12.5px;letter-spacing:.14em;color:#F4F3EF;text-decoration:none;white-space:nowrap}',
-    '#livera-cbar .cb-brand b{color:#E3C98F}',
-    '#livera-cbar .cb-loc{flex:0 1 auto;min-width:0;font-size:11px;color:rgba(244,243,239,.72);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;word-break:keep-all}',
-    '#livera-cbar .cb-sp{flex:1 1 auto}',
-    '#livera-cbar .cb-ic{position:relative;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:none;background:none;color:rgba(244,243,239,.85);cursor:pointer;text-decoration:none}',
-    '#livera-cbar .cb-ic:hover{color:#fff}',
-    '#livera-cbar .cb-unread{position:absolute;top:1px;right:0;min-width:14px;height:14px;padding:0 3px;box-sizing:border-box;border-radius:7px;background:#E3C98F;color:#0A0A0B;font-size:9px;font-weight:700;line-height:14px;text-align:center}',
-    '#livera-cbar .cb-menu{display:none}',
-    'html[data-livera-drawer="1"] #livera-cbar .cb-menu{display:inline-flex;margin-left:-6px}',
-    '@media (max-width:767px){html{--livera-cbar-h:40px}#livera-cbar{gap:6px;padding-left:10px;padding-right:10px;width:auto;max-width:100vw}#livera-cbar .cb-brand{font-size:11.5px;letter-spacing:.1em}#livera-cbar .cb-ic{width:38px;height:38px}}',
-    '@media (max-width:620px){#livera-cbar .cb-loc{display:none}}'
+    'html{--ds-cbar-h:44px}',
+    '#ds-cbar{position:fixed;top:0;left:0;right:0;z-index:999;display:flex;align-items:center;gap:12px;height:calc(var(--ds-cbar-h,44px) + env(safe-area-inset-top));padding:env(safe-area-inset-top) 16px 0 16px;box-sizing:border-box;margin-left:0;width:auto;background:#0A0A0B;border-bottom:1px solid rgba(244,243,239,.14);color:#F4F3EF;font-family:' + FONT + '}',
+    'html[data-ds-themed="1"][data-ds-theme="light"] #ds-cbar{background:#FFFFFF;border-bottom-color:rgba(10,10,11,.12);color:#1A1A1D}',
+    'html[data-ds-themed="1"][data-ds-theme="light"] #ds-cbar .cb-brand,html[data-ds-themed="1"][data-ds-theme="light"] #ds-cbar .cb-loc{color:#1A1A1D}',
+    'html[data-ds-themed="1"][data-ds-theme="light"] #ds-cbar .cb-ic{color:rgba(26,26,29,.78)}',
+    'html[data-ds-themed="1"][data-ds-theme="light"] #ds-cbar .cb-ic:hover{color:#000}',
+    'html[data-ds-themed="1"][data-ds-theme="light"] #ds-cbar .cb-unread{background:#8A5F10;color:#fff}',
+    'body.ds-has-banner #ds-cbar{top:var(--ds-banner-h,0px)}',
+    '#ds-cbar-sp{height:calc(var(--ds-cbar-h,44px) + env(safe-area-inset-top))}',
+    '#ds-cbar .cb-brand{font-weight:700;font-size:12.5px;letter-spacing:.14em;color:#F4F3EF;text-decoration:none;white-space:nowrap}',
+    '#ds-cbar .cb-brand b{color:#E3C98F}',
+    '#ds-cbar .cb-loc{flex:0 1 auto;min-width:0;font-size:11px;color:rgba(244,243,239,.72);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;word-break:keep-all}',
+    '#ds-cbar .cb-sp{flex:1 1 auto}',
+    '#ds-cbar .cb-ic{position:relative;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:none;background:none;color:rgba(244,243,239,.85);cursor:pointer;text-decoration:none}',
+    '#ds-cbar .cb-ic:hover{color:#fff}',
+    '#ds-cbar .cb-unread{position:absolute;top:1px;right:0;min-width:14px;height:14px;padding:0 3px;box-sizing:border-box;border-radius:7px;background:#E3C98F;color:#0A0A0B;font-size:9px;font-weight:700;line-height:14px;text-align:center}',
+    '#ds-cbar .cb-menu{display:none}',
+    'html[data-ds-drawer="1"] #ds-cbar .cb-menu{display:inline-flex;margin-left:-6px}',
+    '@media (max-width:767px){html{--ds-cbar-h:40px}#ds-cbar{gap:6px;padding-left:10px;padding-right:10px;width:auto;max-width:100vw}#ds-cbar .cb-brand{font-size:11.5px;letter-spacing:.1em}#ds-cbar .cb-ic{width:38px;height:38px}}',
+    '@media (max-width:620px){#ds-cbar .cb-loc{display:none}}'
   ].join('\n');
   document.head.appendChild(css);
   document.body.insertBefore(bar, document.body.firstChild);
   /* fixed 전환 — 스크롤해도 상단바가 항상 화면 맨 위에 있습니다. 뒤 콘텐츠는 같은 높이의 스페이서가 밀어냅니다. */
   var spacer = document.createElement('div');
-  spacer.id = 'livera-cbar-sp';
+  spacer.id = 'ds-cbar-sp';
   document.body.insertBefore(spacer, bar.nextSibling);
   /* 화면 모드에 맞춰 로고(밝은 배경용/어두운 배경용) 교체 */
   function __logoTheme() { return document.documentElement.getAttribute('data-ds-themed') === '1' && document.documentElement.getAttribute('data-ds-theme') === 'light' ? 'on-light' : 'on-dark'; }
   var __brand = bar.querySelector('.cb-brand');
-  function __paintLogo() { if (__brand) __brand.innerHTML = __liveraLogo(svcKey, __logoTheme(), 14); }
+  function __paintLogo() { if (__brand) __brand.innerHTML = __dsLogo(svcKey, __logoTheme(), 14); }
   __paintLogo(); document.addEventListener('ds:theme', __paintLogo);
   var menuBtn = bar.querySelector('#cb-menu');
-  if (menuBtn) menuBtn.addEventListener('click', function () { document.dispatchEvent(new CustomEvent('livera:drawer-toggle')); });
+  if (menuBtn) menuBtn.addEventListener('click', function () { document.dispatchEvent(new CustomEvent('datasmith:drawer-toggle')); });
 
   var locEl = bar.querySelector('#cb-loc');
   function setLoc(t) {
@@ -494,20 +494,20 @@ function __liveraMountCbar() {
     locEl.textContent = t;
   }
   setLoc(base);
-  window.LIVERA_NAV = {
+  window.DS_NAV = {
     setLoc: function (t) { setLoc(base + (t ? ' — ' + t : '')); },
     /* 드로어 햄버거 — 플래그가 뒤늦게 설정된 경우를 위한 재주입 API */
     enableDrawer: function () {
-      if (bar.querySelector('#cb-menu') || !window.LIVERA_NAV_DRAWER) return;
+      if (bar.querySelector('#cb-menu') || !window.DS_NAV_DRAWER) return;
       var b = document.createElement('button');
       b.type = 'button'; b.id = 'cb-menu'; b.className = 'cb-ic cb-menu'; b.setAttribute('aria-label', '메뉴 열기');
       b.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>';
-      b.addEventListener('click', function () { document.dispatchEvent(new CustomEvent('livera:drawer-toggle')); });
+      b.addEventListener('click', function () { document.dispatchEvent(new CustomEvent('datasmith:drawer-toggle')); });
       bar.insertBefore(b, bar.firstChild);
     },
     refresh: null
   };
-  window.LIVERA_NAV.enableDrawer();
+  window.DS_NAV.enableDrawer();
   // 현재 메뉴 추적 — Pet 좌측 메뉴 · 리쥬메 해시 · 그 외 페이지는 서비스명 유지
   if (path.indexOf('/datasmith-pet') === 0) {
     setInterval(function () {
@@ -534,28 +534,28 @@ function __liveraMountCbar() {
       var s = r && r.data && r.data.session;
       var out = bar.querySelector('#cb-out');
       if (out) out.hidden = !s;
-      if (!s) { var u = bar.querySelector('#cb-unread'); if (u) u.hidden = true; window.__liveraCommonUnread = 0; return; }
+      if (!s) { var u = bar.querySelector('#cb-unread'); if (u) u.hidden = true; window.__dsCommonUnread = 0; return; }
       return sb2.rpc('my_unread_count').then(function (ru) {
         var n = (ru && ru.data) || 0;
-        window.__liveraCommonUnread = n;
+        window.__dsCommonUnread = n;
         var u = bar.querySelector('#cb-unread');
-        if (u && !window.__liveraCbBadgeOverride) { u.hidden = !n; u.textContent = n > 99 ? '99+' : n; }
+        if (u && !window.__dsCbBadgeOverride) { u.hidden = !n; u.textContent = n > 99 ? '99+' : n; }
       });
     }).catch(function () {});
   }
   function startBar() {
     sb2 = bootSb(); if (!sb2) { setTimeout(startBar, 600); return; }
-    if (window.LIVERA_NAV && !window.LIVERA_NAV.refresh) window.LIVERA_NAV.refresh = poll;
+    if (window.DS_NAV && !window.DS_NAV.refresh) window.DS_NAV.refresh = poll;
     poll(); setInterval(poll, 60000);
   }
   /* v2.13.0: 어떤 화면(홈·Asset 센터)에서 알림을 읽음 처리해도 상단바 배지가 즉시 다시 셉니다. */
-  document.addEventListener('livera:notif-changed', function () { setTimeout(poll, 400); });
+  document.addEventListener('datasmith:notif-changed', function () { setTimeout(poll, 400); });
   startBar();
   var outBtn = bar.querySelector('#cb-out');
   if (outBtn) outBtn.addEventListener('click', function () {
     if (!sb2) { location.replace('/login.html'); return; }
     sb2.auth.signOut().then(function () {
-      try { window.dispatchEvent(new CustomEvent('livera:signedout')); } catch (e) {}
+      try { window.dispatchEvent(new CustomEvent('datasmith:signedout')); } catch (e) {}
       location.replace('/login.html');
     });
   });
@@ -587,7 +587,7 @@ function __liveraMountCbar() {
     if (!pop) return;
     var box = pop.querySelector('.cnp-box'); if (!box) return;
     var s = null;
-    try { s = window.__liveraSession === undefined ? null : window.__liveraSession; } catch (e) {}
+    try { s = window.__dsSession === undefined ? null : window.__dsSession; } catch (e) {}
     if (popItems === null) box.innerHTML = '<p class="cnp-empty">알림을 불러오는 중이에요…</p>';
     else if (!popItems.length) box.innerHTML = '<p class="cnp-empty">아직 알림이 없어요.</p>';
     else {
@@ -613,7 +613,7 @@ function __liveraMountCbar() {
   function openPop() {
     if (!pop) {
       pop = document.createElement('div');
-      pop.id = 'livera-cnpop';
+      pop.id = 'ds-cnpop';
       pop.innerHTML = '<div class="cnp-head"><b>알림</b>'
         + '<button type="button" class="cnp-all">모두 읽음</button>'
         + '<button type="button" class="cnp-x" aria-label="알림 닫기">×</button></div>'
@@ -651,37 +651,37 @@ function __liveraMountCbar() {
   document.addEventListener('click', function (e) {
     if (!popOpen) return;
     var t = e.target;
-    if (t && typeof t.closest === 'function' && (t.closest('#livera-cnpop') || t.closest('#cb-bell'))) return;
+    if (t && typeof t.closest === 'function' && (t.closest('#ds-cnpop') || t.closest('#cb-bell'))) return;
     closePop();
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && popOpen) closePop(); });
-  window.addEventListener('livera:signedout', function () { closePop(); popLoaded = false; });
+  window.addEventListener('datasmith:signedout', function () { closePop(); popLoaded = false; });
   var popCss = document.createElement('style');
   popCss.textContent = [
-    '#livera-cnpop{display:none;position:fixed;z-index:1001;right:8px;top:calc(var(--livera-cbar-h,44px) + var(--livera-banner-h,0px) + env(safe-area-inset-top) + 8px);width:min(400px,calc(100vw - 16px));max-height:min(70dvh,560px);display:flex;flex-direction:column;background:#101013;color:#F4F3EF;border:1px solid rgba(244,243,239,.18);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.5);overflow:hidden;font-family:' + FONT + '}',
-    '#livera-cnpop .cnp-head{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid rgba(244,243,239,.14);flex:0 0 auto}',
-    '#livera-cnpop .cnp-head b{flex:1 1 auto;font-size:13px;font-weight:700;letter-spacing:.04em}',
-    '#livera-cnpop .cnp-all{border:1px solid rgba(244,243,239,.3);background:none;color:#F4F3EF;font:inherit;font-size:11.5px;min-height:34px;padding:0 12px;border-radius:8px;cursor:pointer;white-space:nowrap}',
-    '#livera-cnpop .cnp-x{border:none;background:none;color:rgba(244,243,239,.8);font-size:20px;width:38px;height:38px;cursor:pointer;line-height:1}',
-    '#livera-cnpop .cnp-box{overflow-y:auto;flex:1 1 auto;-webkit-overflow-scrolling:touch}',
-    '#livera-cnpop .cnp-empty{padding:26px 16px;text-align:center;font-size:12px;color:rgba(244,243,239,.6)}',
-    '#livera-cnpop .cnp-list{list-style:none;margin:0;padding:4px 0}',
-    '#livera-cnpop .cnp-item{display:flex;align-items:flex-start;gap:9px;width:100%;padding:11px 14px;border:none;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:44px;box-sizing:border-box}',
-    '#livera-cnpop .cnp-item:hover{background:rgba(244,243,239,.07)}',
-    '#livera-cnpop .cnp-dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:#E3C98F;margin-top:6px}',
-    '#livera-cnpop .cnp-main{flex:1 1 auto;min-width:0}',
-    '#livera-cnpop .cnp-row{display:flex;align-items:baseline;gap:6px;min-width:0}',
-    '#livera-cnpop .cnp-svc{flex:0 0 auto;font-size:9px;font-weight:700;letter-spacing:.08em;color:#0A0A0B;background:rgba(227,201,143,.9);border-radius:4px;padding:2px 5px;white-space:nowrap}',
-    '#livera-cnpop .cnp-title{flex:1 1 auto;min-width:0;font-size:12.5px;line-height:1.5;color:rgba(244,243,239,.78);word-break:keep-all}',
-    '#livera-cnpop .cnp-title.unread{font-weight:700;color:#F4F3EF}',
-    '#livera-cnpop .cnp-body{display:block;margin-top:2px;font-size:11px;line-height:1.55;color:rgba(244,243,239,.6);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;word-break:break-all}',
-    '#livera-cnpop .cnp-time{display:block;margin-top:2px;font-size:10px;color:rgba(244,243,239,.45)}',
-    '#livera-cnpop .cnp-foot{flex:0 0 auto;display:flex;align-items:center;justify-content:center;min-height:42px;border-top:1px solid rgba(244,243,239,.14);color:#E3C98F;font-size:11.5px;font-weight:600;letter-spacing:.05em;text-decoration:none}',
-    '@media (max-width:560px){#livera-cnpop{left:8px;right:8px;width:auto;top:calc(var(--livera-cbar-h,40px) + var(--livera-banner-h,0px) + env(safe-area-inset-top) + 6px);max-height:74dvh}}'
+    '#ds-cnpop{display:none;position:fixed;z-index:1001;right:8px;top:calc(var(--ds-cbar-h,44px) + var(--ds-banner-h,0px) + env(safe-area-inset-top) + 8px);width:min(400px,calc(100vw - 16px));max-height:min(70dvh,560px);display:flex;flex-direction:column;background:#101013;color:#F4F3EF;border:1px solid rgba(244,243,239,.18);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.5);overflow:hidden;font-family:' + FONT + '}',
+    '#ds-cnpop .cnp-head{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid rgba(244,243,239,.14);flex:0 0 auto}',
+    '#ds-cnpop .cnp-head b{flex:1 1 auto;font-size:13px;font-weight:700;letter-spacing:.04em}',
+    '#ds-cnpop .cnp-all{border:1px solid rgba(244,243,239,.3);background:none;color:#F4F3EF;font:inherit;font-size:11.5px;min-height:34px;padding:0 12px;border-radius:8px;cursor:pointer;white-space:nowrap}',
+    '#ds-cnpop .cnp-x{border:none;background:none;color:rgba(244,243,239,.8);font-size:20px;width:38px;height:38px;cursor:pointer;line-height:1}',
+    '#ds-cnpop .cnp-box{overflow-y:auto;flex:1 1 auto;-webkit-overflow-scrolling:touch}',
+    '#ds-cnpop .cnp-empty{padding:26px 16px;text-align:center;font-size:12px;color:rgba(244,243,239,.6)}',
+    '#ds-cnpop .cnp-list{list-style:none;margin:0;padding:4px 0}',
+    '#ds-cnpop .cnp-item{display:flex;align-items:flex-start;gap:9px;width:100%;padding:11px 14px;border:none;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:44px;box-sizing:border-box}',
+    '#ds-cnpop .cnp-item:hover{background:rgba(244,243,239,.07)}',
+    '#ds-cnpop .cnp-dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:#E3C98F;margin-top:6px}',
+    '#ds-cnpop .cnp-main{flex:1 1 auto;min-width:0}',
+    '#ds-cnpop .cnp-row{display:flex;align-items:baseline;gap:6px;min-width:0}',
+    '#ds-cnpop .cnp-svc{flex:0 0 auto;font-size:9px;font-weight:700;letter-spacing:.08em;color:#0A0A0B;background:rgba(227,201,143,.9);border-radius:4px;padding:2px 5px;white-space:nowrap}',
+    '#ds-cnpop .cnp-title{flex:1 1 auto;min-width:0;font-size:12.5px;line-height:1.5;color:rgba(244,243,239,.78);word-break:keep-all}',
+    '#ds-cnpop .cnp-title.unread{font-weight:700;color:#F4F3EF}',
+    '#ds-cnpop .cnp-body{display:block;margin-top:2px;font-size:11px;line-height:1.55;color:rgba(244,243,239,.6);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;word-break:break-all}',
+    '#ds-cnpop .cnp-time{display:block;margin-top:2px;font-size:10px;color:rgba(244,243,239,.45)}',
+    '#ds-cnpop .cnp-foot{flex:0 0 auto;display:flex;align-items:center;justify-content:center;min-height:42px;border-top:1px solid rgba(244,243,239,.14);color:#E3C98F;font-size:11.5px;font-weight:600;letter-spacing:.05em;text-decoration:none}',
+    '@media (max-width:560px){#ds-cnpop{left:8px;right:8px;width:auto;top:calc(var(--ds-cbar-h,40px) + var(--ds-banner-h,0px) + env(safe-area-inset-top) + 6px);max-height:74dvh}}'
   ].join('\n');
   document.head.appendChild(popCss);
 }
-if (document.body) __liveraMountCbar(); else document.addEventListener('DOMContentLoaded', __liveraMountCbar);
+if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLoaded', __dsMountCbar);
 
 
 /* ============================================================

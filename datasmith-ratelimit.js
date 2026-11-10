@@ -44,7 +44,7 @@
     var c = saRead(); if (c.t && Date.now() - c.t < SA_TTL) return;
     try { Promise.resolve(client.rpc('livera_my_role')).then(function (r) { if (r && !r.error) setSuper(r.data === 'super_admin'); }, function () {}); } catch (e) {}
   }
-  (function pollGate() { var n = 0; (function t() { if (window.__liveraGateSb) return checkRole(window.__liveraGateSb); if (++n < 40) setTimeout(t, 500); })(); })();
+  (function pollGate() { var n = 0; (function t() { if (window.__dsGateSb) return checkRole(window.__dsGateSb); if (++n < 40) setTimeout(t, 500); })(); })();
   window.fetch = function (input, init) {
     var url = typeof input === 'string' ? input : (input && input.url) || '', method = (init && init.method) || (input && input.method) || 'GET', u;
     try { u = new URL(url, location.href); } catch (e) { return origFetch(input, init); }

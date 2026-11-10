@@ -1,3 +1,11 @@
+## v3.4.2 — 옛 브랜드 이름(livera) 화면 쪽 전부 새 이름으로 (2026-11-11)
+
+- 안 쓰는 옛 파일 삭제: `livera-os.js`·`livera-os.css`·`livera.css`·`livera-version.js`·`datasmith-pet/assets/css/livera-unify.css` (어디서도 불러오지 않음 — 현재 쓰는 `datasmith-os.*` 가 있음).
+- 화면 코드 안의 이름을 새 이름으로: 클래스·아이디 `livera-…` → `ds-…`, 변수 `--livera-…` → `--ds-…`, 전역 `LIVERA_…`·`__livera…` → `DS_…`·`__ds…`, 화면 간 신호 `livera:…` → `datasmith:…`, 임시 저장 키 `livera.welcome/pending/oauth` → `datasmith.…`. (기존 디자인 시스템과 겹치는 3개는 `ds-popnotice`·`ds-navtoast`·`--ds-nav-font` 로 구분)
+- 통합 백업 복원은 옛 파일(`livera-integrated`)과 새 이름(`datasmith-integrated`) 둘 다 받아들입니다(예전 백업 파일 복원 보장).
+- 그대로 둔 것: 최고관리자 계정 이메일(실제 계정이라 바꿀 수 없음), 옛 문구 정리 규칙(옛 이름을 찾아 바꾸는 코드).
+- 아직 남은 것: DB 안의 `livera_…` 표·함수 이름 → 별도 SQL(스테이징 먼저)로 진행.
+
 ## v3.4.1 — 옛 이름(livfolio·moapet·resumearchive) 정리, 스테이징 먼저 (2026-11-11)
 
 - 사용하지 않는 옛 Asset 소스 폴더(`livfolio-src`, 433개 파일) 삭제: 실제 사용 소스는 `datasmith-asset-src`. 기록은 git 이력에 남아 있어 복구 가능.

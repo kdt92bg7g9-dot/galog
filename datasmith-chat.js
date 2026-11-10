@@ -109,7 +109,7 @@
   }
   // 아래쪽에 고정된 띠(무료 체험 안내 등)가 있으면 그 위로 올림
   function lift() {
-    var h = 0; var bn = document.getElementById('livera-freebn');
+    var h = 0; var bn = document.getElementById('ds-freebn');
     if (bn && bn.offsetParent !== null) { var r = bn.getBoundingClientRect(); if (r.bottom >= window.innerHeight - 2) h = Math.ceil(r.height); }
     document.documentElement.style.setProperty('--ds-chat-lift', h + 'px');
   }

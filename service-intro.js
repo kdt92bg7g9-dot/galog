@@ -17,7 +17,7 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
   function withSb(cb) {
-    function mk() { try { cb(window.__dsIntroSb || (window.__dsIntroSb = window.__liveraGateSb || window.supabase.createClient(SB_URL, SB_KEY))); } catch (e) { cb(null); } }
+    function mk() { try { cb(window.__dsIntroSb || (window.__dsIntroSb = window.__dsGateSb || window.supabase.createClient(SB_URL, SB_KEY))); } catch (e) { cb(null); } }
     if (window.supabase && window.supabase.createClient) return mk();
     var s = document.getElementById('ds-intro-sb');
     if (!s) { s = document.createElement('script'); s.id = 'ds-intro-sb'; s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'; document.head.appendChild(s); }

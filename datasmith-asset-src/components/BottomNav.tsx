@@ -2,7 +2,7 @@
 
 // 왼쪽 세로 메뉴.
 // v2.8.0: 메뉴를 사용 목적 그룹(Overview / Assets / Insight / Community / System)으로 정리하고,
-//   알림을 메뉴에서 분리해 공통 상단 바(#livera-cbar)의 벨로 옮겼습니다.
+//   알림을 메뉴에서 분리해 공통 상단 바(#ds-cbar)의 벨로 옮겼습니다.
 //   - v2.34.0: 모든 화면 폭(PC 포함)에서 공통 상단 바의 햄버거(#cb-menu)로 여는 그룹형 드로어 하나만 사용합니다.
 //     PC 상시 사이드바(184px)와 본문 좌측 여백은 제거 — 본문은 항상 전체 폭을 사용합니다.
 //   - 「DATASMITH로 돌아가기」는 공통 상단 바의 로고가 담당하므로 메뉴에 없습니다.
@@ -68,15 +68,15 @@ export default function BottomNav() {
   const pathname = usePathname();
   // 알림은 로그인한 계정에만 쌓입니다. 로그인 전에는 벨 연결을 만들지 않습니다.
   const [uid, setUid] = useState<string | null>(null);
-  // 모바일 드로어 열림 상태 — 공통 상단 바의 햄버거(#cb-menu)가 livera:drawer-toggle 이벤트로 토글합니다.
+  // 모바일 드로어 열림 상태 — 공통 상단 바의 햄버거(#cb-menu)가 datasmith:drawer-toggle 이벤트로 토글합니다.
   const [drawer, setDrawer] = useState(false);
   useEffect(() => {
     setUid(currentScope());
   }, []);
   useEffect(() => {
     const toggle = () => setDrawer((v) => !v);
-    document.addEventListener('livera:drawer-toggle', toggle);
-    return () => document.removeEventListener('livera:drawer-toggle', toggle);
+    document.addEventListener('datasmith:drawer-toggle', toggle);
+    return () => document.removeEventListener('datasmith:drawer-toggle', toggle);
   }, []);
   // ESC 로 닫기 (Pet·CV 와 동일)
   useEffect(() => {
@@ -92,9 +92,9 @@ export default function BottomNav() {
   }, [pathname]);
   // 드로어가 실제로 존재하는 화면에서만 햄버거를 표시합니다(로그인 화면 등에서는 숨김).
   useEffect(() => {
-    document.documentElement.setAttribute('data-livera-drawer', '1');
+    document.documentElement.setAttribute('data-ds-drawer', '1');
     return () => {
-      document.documentElement.removeAttribute('data-livera-drawer');
+      document.documentElement.removeAttribute('data-ds-drawer');
     };
   }, []);
   const isActive = (href: string) => {
@@ -137,7 +137,7 @@ export default function BottomNav() {
           visibility: drawer ? 'visible' : 'hidden',
           transition: `transform 200ms ease, visibility 0s linear ${drawer ? '0s' : '200ms'}`,
           // 공통 DATASMITH 상단 바 아래에서 시작합니다 (아이폰 상태 표시줄 포함).
-          paddingTop: 'calc(var(--livera-cbar-h, 44px) + env(safe-area-inset-top))',
+          paddingTop: 'calc(var(--ds-cbar-h, 44px) + env(safe-area-inset-top))',
           paddingBottom: 'env(safe-area-inset-bottom)',
         }}
       >

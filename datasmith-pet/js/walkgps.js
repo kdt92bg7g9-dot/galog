@@ -241,7 +241,7 @@
 
   /* ---------- 코스 이미지 계정 저장(SQL 1071): 다른 기기에서도 보이도록 내 계정에 올리고, 이 기기에 없는 건 내려받아요. 표가 없으면 조용히 이 기기에만 저장해요. ---------- */
   var UPK = 'ds.walkimg.up', cloudDead = false;
-  function sbc() { return window.__liveraGateSb || null; }
+  function sbc() { return window.__dsGateSb || null; }
   async function uid() { try { var s = await sbc().auth.getSession(); return s && s.data && s.data.session ? s.data.session.user.id : null; } catch (e) { return null; } }
   function upList() { try { return JSON.parse(lsGet(UPK) || '[]'); } catch (e) { return []; } }
   function upMark(id) { var l = upList(); if (l.indexOf(id) < 0) { l.push(id); lsSet(UPK, JSON.stringify(l.slice(-400))); } }

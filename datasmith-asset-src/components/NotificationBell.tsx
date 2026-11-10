@@ -7,8 +7,8 @@
 //   바꾸었습니다. DATASMITH 홈 · 공통 상단바 · DATASMITH Asset 알림 센터가 같은 저장소를 보므로
 //   알림 수와 읽음 상태가 항상 같습니다. 읽음 처리도 통합 저장소의 RPC
 //   (mark_notification_read / mark_all_notifications_read)로 하고,
-//   livera:notif-changed 이벤트로 공통 상단바 배지를 즉시 다시 계산합니다.
-//   기존의 배지 병합 오버라이드(window.__liveraCbBadgeOverride)는 제거했습니다 —
+//   datasmith:notif-changed 이벤트로 공통 상단바 배지를 즉시 다시 계산합니다.
+//   기존의 배지 병합 오버라이드(window.__dsCbBadgeOverride)는 제거했습니다 —
 //   배지는 통합 알림 수 하나로 통일합니다.
 //
 // 두 종류의 알림을 한 곳에서 보여 줍니다.
@@ -114,7 +114,7 @@ export default function NotificationBell({ uid }: { uid: string }) {
     if (sb) {
       const res = await sb.rpc('mark_notification_read', { p_id: n.id });
       if (!res.error) {
-        try { document.dispatchEvent(new CustomEvent('livera:notif-changed')); } catch {}
+        try { document.dispatchEvent(new CustomEvent('datasmith:notif-changed')); } catch {}
       }
     }
     refresh();
@@ -129,7 +129,7 @@ export default function NotificationBell({ uid }: { uid: string }) {
     if (sb) {
       const res = await sb.rpc('mark_all_notifications_read');
       if (!res.error) {
-        try { document.dispatchEvent(new CustomEvent('livera:notif-changed')); } catch {}
+        try { document.dispatchEvent(new CustomEvent('datasmith:notif-changed')); } catch {}
       }
     }
     refresh();

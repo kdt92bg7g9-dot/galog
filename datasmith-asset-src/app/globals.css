@@ -432,10 +432,10 @@ h4 {
 .btn-mini-ghost:disabled { opacity: 0.55; }
 
 /* v2.5.0: 공통 Header(화면 전체 폭 상단 바) 아래에서 Sidebar/본문이 시작되는 구조.
-   본문 왼쪽 여백을 --livera-body-pad 로 내어 global-nav.js 의 #livera-cbar 가 이를 상쇄해
+   본문 왼쪽 여백을 --ds-body-pad 로 내어 global-nav.js 의 #ds-cbar 가 이를 상쇄해
    화면 전체 폭으로 렌더합니다. 모바일(767px 이하)은 좌측 56px 아이콘 바 대신
    상단 바 햄버거(#cb-menu) 드로어를 사용하므로 여백이 없습니다. */
-:root { --livera-body-pad: 0px; }
+:root { --ds-body-pad: 0px; }
 /* v2.34.0: PC 상시 사이드바 제거 — 모든 폭에서 본문 좌측 여백 없음 (메뉴는 상단 ☰ Drawer) */
 
 /* =====================================================================

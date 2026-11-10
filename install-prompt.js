@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   if (window.__DS_A2HS__) return; window.__DS_A2HS__ = true;   /* 같은 안내창이 두 번 겹쳐 뜨지 않게 */
-  var KEY = 'livera-a2hs';
+  var KEY = 'ds-a2hs';
   try { if (localStorage.getItem(KEY) === 'hide') return; } catch (e) { return; }
   try { if (window.top !== window.self) return; } catch (e) { return; }
   var standalone = false;

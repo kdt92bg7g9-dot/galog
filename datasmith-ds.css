@@ -483,8 +483,8 @@ select{
 }
 
 /* ---------------------------------------------------- 14. NAV · DRAWER */
-/* 공통 상단바 (global-nav.js 가 생성하는 #livera-cbar) — 세 서비스 동일 규격 */
-#livera-cbar{
+/* 공통 상단바 (global-nav.js 가 생성하는 #ds-cbar) — 세 서비스 동일 규격 */
+#ds-cbar{
   min-height:calc(var(--ds-topbar-h) + env(safe-area-inset-top));
   padding-top:env(safe-area-inset-top);
   padding-left:var(--ds-s-3)!important;padding-right:var(--ds-s-3)!important;
@@ -493,19 +493,19 @@ select{
   border-bottom:1px solid var(--ds-line)!important;
   box-shadow:none!important;
 }
-#livera-cbar #cb-menu,#livera-cbar #cb-bell,#livera-cbar #cb-out{
+#ds-cbar #cb-menu,#ds-cbar #cb-bell,#ds-cbar #cb-out{
   width:var(--ds-tap-min);height:var(--ds-tap-min);min-width:var(--ds-tap-min);
   display:inline-flex;align-items:center;justify-content:center;
   border-radius:var(--ds-r-sm);border:1px solid transparent;background:transparent;
   color:var(--ds-ink);cursor:pointer;flex:0 0 auto;
 }
-#livera-cbar #cb-menu:hover,#livera-cbar #cb-bell:hover,#livera-cbar #cb-out:hover{background:var(--ds-bg-sunken);border-color:var(--ds-line)}
-#livera-cbar #cb-menu{margin-left:-6px}
-#livera-cbar #cb-unread{background:var(--ds-accent-ink)!important;color:var(--ds-accent-on)!important;border-color:var(--ds-surface)!important}
-#livera-cbar #cb-loc{flex:1 1 auto;min-width:0;text-align:center;font-size:var(--ds-fs-card);font-weight:var(--ds-fw-semibold);letter-spacing:.02em;color:var(--ds-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ds-cbar #cb-menu:hover,#ds-cbar #cb-bell:hover,#ds-cbar #cb-out:hover{background:var(--ds-bg-sunken);border-color:var(--ds-line)}
+#ds-cbar #cb-menu{margin-left:-6px}
+#ds-cbar #cb-unread{background:var(--ds-accent-ink)!important;color:var(--ds-accent-on)!important;border-color:var(--ds-surface)!important}
+#ds-cbar #cb-loc{flex:1 1 auto;min-width:0;text-align:center;font-size:var(--ds-fs-card);font-weight:var(--ds-fw-semibold);letter-spacing:.02em;color:var(--ds-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (min-width:768px){
-  #livera-cbar{padding-left:var(--ds-s-5)!important;padding-right:var(--ds-s-5)!important}
-  #livera-cbar #cb-loc{text-align:left}
+  #ds-cbar{padding-left:var(--ds-s-5)!important;padding-right:var(--ds-s-5)!important}
+  #ds-cbar #cb-loc{text-align:left}
 }
 
 /* 통합 드로어 — Asset / Pet / CV 가 같은 기하학을 사용 */
@@ -588,7 +588,7 @@ select{
 
 /* ---------------------------------------------------- 18. PRINT / EXPORT */
 @media print{
-  #livera-cbar,.rail,.side,.fab,.mobile-bar,.ds-actions-bar,#os-dock{display:none!important}
+  #ds-cbar,.rail,.side,.fab,.mobile-bar,.ds-actions-bar,#os-dock{display:none!important}
   body{background:#fff}
   .ds-card{box-shadow:none;border-color:#ddd}
 }

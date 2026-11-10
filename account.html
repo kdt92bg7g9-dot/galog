@@ -71,7 +71,7 @@ button:disabled{opacity:.45;cursor:default}
 .sh-p{border:1px solid var(--hair);padding:10px 12px;margin:2px 0 6px}.sh-p .r{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 0;font-size:13px}.sh-p select{min-height:40px;min-width:96px;background:transparent;color:inherit;border:1px solid var(--hair);padding:0 8px;font:inherit}.sh-p .pr{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.sh-p .pr button,.sh-p .sv{min-height:40px;padding:0 12px;border:1px solid var(--hair);background:transparent;color:inherit;font:inherit;font-size:12.5px;cursor:pointer}.sh-lb{font-size:11px;color:var(--mid);margin:16px 0 0;letter-spacing:.04em}
 </style>
 <link rel="stylesheet" href="/brand/brand.css?v=8721a0ec60">
-<!-- livera-fav -->
+<!-- ds-fav -->
 <link rel="icon" href="/favicon.svg?v=b93e3387cd" type="image/svg+xml"><link rel="icon" href="/favicon-light.svg?v=c1bba22b19" type="image/svg+xml" media="(prefers-color-scheme: light)">
 <link rel="icon" href="/favicon.ico?v=d77c4c86d2" sizes="48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=3794415567">
@@ -220,7 +220,7 @@ footer{flex-wrap:wrap;justify-content:center}
   (function(){
     var box=document.getElementById('mkt-on'),at=document.getElementById('mkt-at');if(!box)return;
     function fmt(t){var d=new Date(t);return isNaN(d)?'':(d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0'))}
-    function cl(){return window.__liveraSb||window.sb}
+    function cl(){return window.__dsSb||window.sb}
     function show(c){box.checked=!!(c&&c.marketing);at.textContent=c&&c.marketing_at?((c.marketing?'동의':'미동의')+' · '+fmt(c.marketing_at)+' 기준'):''}
     var tries=0;(function init(){var s=cl();if(!s){if(tries++<40)setTimeout(init,250);return}
       s.auth.getUser().then(function(r){var u=r&&r.data&&r.data.user;show(u&&u.user_metadata&&u.user_metadata.consent)});
@@ -419,7 +419,7 @@ $('btn-del').onclick=async function(){
   if(f) f.onchange=async function(){
     var file=this.files&&this.files[0];if(!file)return;
     var obj=null;try{obj=JSON.parse(await file.text())}catch(e){m('백업 파일 형식이 맞지 않아요.',false);return}
-    if(!obj||obj.app!=='livera-integrated'){m('DATASMITH 통합 백업 파일이 아니에요.',false);this.value='';return}
+    if(!obj||(obj.app!=='livera-integrated'&&obj.app!=='datasmith-integrated')){m('DATASMITH 통합 백업 파일이 아니에요.',false);this.value='';return}
     var cnt=function(x){return Array.isArray(x)?x.length:0};
     var ra=obj.resume_archive||{};
     var summary='백업 파일 내용 — Asset 자산 '+cnt((obj.livfolio||{}).assets)+'개 · Pet 반려동물 '+cnt((obj.moapet||{}).pets)+'마리 · CV 섹션 '+cnt(ra.sections)+'개 · 항목 '+cnt(ra.items)+'개'+(obj.business?' · Business 사업장 '+cnt(obj.business.profiles)+'개 · 기록 '+cnt(obj.business.entries)+'건':'');
@@ -453,9 +453,9 @@ $('btn-del').onclick=async function(){
 <script>
 (function(){
   
-  var M=window.LIVERA_MEMBERSHIP;var $=function(id){return document.getElementById(id)};
+  var M=window.DS_MEMBERSHIP;var $=function(id){return document.getElementById(id)};
   var curTier=null;
-  var sb2=(function(){try{return window.__liveraSb||(window.__liveraSb=window.supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co','sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-'))}catch(e){return null}})();
+  var sb2=(function(){try{return window.__dsSb||(window.__dsSb=window.supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co','sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-'))}catch(e){return null}})();
   function mmsg(t,ok){var e=$('ms-msg');if(e){e.textContent=t;e.className='msg '+(ok?'ok':'bad');e.style.display='block'}}
   var TIER_LABEL={free:'Free',plus:'Plus',premium:'Premium',elite:'Elite',master:'Master',business:'Business',super:'Super'};
   var SVC_LABEL={livfolio:'Asset',moapet:'Pet',resume:'CV',workout:'Workout',cnc:'Envelope',business:'Business'};
@@ -484,7 +484,7 @@ $('btn-del').onclick=async function(){
     }
   }
   function openRedeem(tier){
-    if(!window.LIVERA_MEMBERSHIP)return;
+    if(!window.DS_MEMBERSHIP)return;
     $('ms-plans').style.display='none';
     var w=$('ms-redeem');w.style.display='block';
     M.renderRedeemPanel(w,tier,{onSuccess:function(){loadMembership();}});
@@ -568,9 +568,9 @@ $('btn-del').onclick=async function(){
       var u=s.data.session.user;
       if(window.DS_loadStorage)window.DS_loadStorage();
       sb.rpc('livera_my_role').then(function(iaR){ if(iaR && iaR.data === 'super_admin'){ var bc = document.getElementById('btn-console'); if(bc) bc.style.display=''; if(window.DSMFA) DSMFA.mount(sb, document.getElementById('mfa-card')); } });
-      var pend=null;try{pend=JSON.parse(localStorage.getItem('livera.pending')||'null')}catch(e){}
+      var pend=null;try{pend=JSON.parse(localStorage.getItem('datasmith.pending')||'null')}catch(e){}
       if(pend){
-        localStorage.removeItem('livera.pending');
+        localStorage.removeItem('datasmith.pending');
         /* 구글로 가입한 경우: 가입 화면에서 받은 약관 동의를 계정 정보에 저장(이메일 가입은 가입할 때 이미 저장됨) */
         if(pend.consent&&!(u.user_metadata&&u.user_metadata.consent)){try{await sb2.auth.updateUser({data:{consent:pend.consent}})}catch(e){}}
         var wel=pend.sso?'가입이 끝났어요. ':'';
@@ -594,13 +594,13 @@ $('btn-del').onclick=async function(){
       }
       /* 가입이 끝나면 곧장 홈으로 이동해 튜토리얼 시작(클릭 수 줄이기) — 실패한 경우는 이 화면에 남아 안내 */
       if(pend&&goHome){setTimeout(function(){location.replace('/?tour=1')},700);return}
-      if(window.LIVERA_MEMBERSHIP)loadMembership().then(function(m){curTier=m?m.tier:null;if(location.hash==='#plans'&&M){$('btn-plans').click();try{$('ms-plans').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}}});
+      if(window.DS_MEMBERSHIP)loadMembership().then(function(m){curTier=m?m.tier:null;if(location.hash==='#plans'&&M){$('btn-plans').click();try{$('ms-plans').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}}});
       else $('ms-sub').textContent='멤버십 화면을 불러오지 못했어요. 새로고침해 주세요.';
     }catch(e){mmsg('문제가 생겼어요. 새로고침해 주세요. ('+e.message+')',false)}
   })();
 })();
 </script>
-<script>window.__LIVERA_NAV_NOBAR=1</script>
+<script>window.__DS_NAV_NOBAR=1</script>
 <script src="/global-nav.js?v=2.74.8" defer></script>
 <script src="/install-prompt.js?v=1e061d22e2" defer></script>
 <script src="/datasmith-version.js?v=a8cd74eb65" defer></script>
@@ -611,7 +611,7 @@ $('btn-del').onclick=async function(){
   var PR={email:'이메일·비밀번호',google:'구글'};
   var LINKS=[{p:'google',n:'구글'}];
   var $i=function(id){return document.getElementById(id)};
-  var sbx=window.__liveraSb||sb;
+  var sbx=window.__dsSb||sb;
   function say(t,ok){var m=$i('idn-msg');if(!m)return;m.textContent=t;m.className='msg '+(ok?'ok':'bad')}
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(ch){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]})}
   function nm(p){return PR[p]||p}
@@ -649,7 +649,7 @@ $('btn-del').onclick=async function(){
 </script>
 <script>
 (function(){
-  var sbx=window.__liveraSb||sb;
+  var sbx=window.__dsSb||sb;
   var SV=[['livfolio','Asset',1],['moapet','Pet',1],['business','Business',1],['workout','Workout',1]];
   var BM=[['report','대시보드·보고서'],['entry','매출·비용 입력'],['inv','재고'],['fix','고정비'],['asset','자산·감가상각'],['tax','세금 계산'],['ar','거래처·미수/미지급'],['goal','월 목표'],['cats','항목 관리']],BL={none:'없음',view:'보기',edit:'편집'};
   var BP={all:['전체 편집',{report:'edit',entry:'edit',inv:'edit',fix:'edit',asset:'edit',tax:'edit',ar:'edit',goal:'edit',cats:'edit'}],work:['입력 담당',{entry:'edit',inv:'edit'}],read:['보기 전용',{report:'view',entry:'view',inv:'view',fix:'view',asset:'view',ar:'view',goal:'view'}]};
