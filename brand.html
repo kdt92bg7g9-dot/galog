@@ -81,6 +81,7 @@ ol.pr li p{color:#4A4946;font-size:14.5px}
 #holo-play{font:inherit;font-size:13px;padding:10px 18px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer;min-height:44px;margin-top:14px}
 #holo-note{font-size:13.5px;line-height:1.8;color:var(--mid);min-height:3.6em;margin:12px 0 0}
 .kit-dl{display:inline-flex;align-items:center;gap:12px;min-height:48px;padding:0 22px;background:var(--ink);color:var(--paper)!important;text-decoration:none;font-weight:700;font-size:15px}.kit-dl span{font-weight:400;font-size:12px;opacity:.7}.kit-dl:hover{opacity:.88}
+.sc{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:8px}
 .holo-ring{display:flex;height:10px;margin:14px 0 6px;border:1px solid var(--hair)}
 .holo-ring i{flex:1}
 .holo-note{font-size:12.5px;color:var(--mid);line-height:1.8}
@@ -173,7 +174,7 @@ html[data-ds-theme="dark"] .rule{border-left-color:var(--lav)}
     <p class="kicker sk">01 · Who we are</p>
     <h2>흩어진 기록을 두드려,<br>한 사람의 이야기로.</h2>
     <p class="lead" style="margin-top:20px"><b>DATASMITH는 삶의 기록을 한곳에 모아 정리하고, 일상의 더 나은 판단으로 이어 주는 <span style="white-space:nowrap">올인원 기록 관리 플랫폼입니다</span>.</b></p>
-    <p class="lead" style="margin-top:14px">이름은 두 단어로 되어 있습니다. DATA는 재료이고, SMITH는 그 재료를 다루는 장인입니다. 대장장이가 쇠를 달구고 두드려 도구를 만들듯, 우리는 일상의 기록을 모으고 다듬고 서로 엮어 <b>새로운 데이터</b>를 만들어 냅니다. 비용, 위험도, 추세, 다음 시점처럼 기록 하나만으로는 보이지 않던 값이 그 결과물입니다.</p>
+    <p class="lead" style="margin-top:14px">이름은 두 단어로 되어 있습니다. DATA는 재료이고, SMITH는 그 재료를 다루는 장인입니다. 영어에서 ○○smith는 앞말에 다루는 재료를 붙여 만듭니다. 금을 다루면 goldsmith, 자물쇠를 만들면 locksmith, 말을 다루면 wordsmith. 그래서 DATASMITH는 <b>데이터를 재료로 다루는 장인</b>입니다. 대장장이가 쇠를 달구고 두드려 도구를 만들듯, 우리는 일상의 기록을 모으고 다듬고 서로 엮어 <b>새로운 데이터</b>를 만들어 냅니다. 비용, 위험도, 추세, 다음 시점처럼 기록 하나만으로는 보이지 않던 값이 그 결과물입니다.</p>
     <p class="lead" style="margin-top:14px">DATASMITH는 한 분야에 머물지 않습니다. 기록할 가치가 있는 삶의 영역이라면 어디든, 같은 계정·같은 규칙 위에 새 서비스로 더해 갑니다.</p>
     <p class="lead" style="margin-top:14px">그래서 우리의 약속은 한 줄입니다. <b>Craft Your Life with Data.</b> 데이터가 삶을 대신 결정하지 않습니다. 사람이 자기 삶을 설계하도록 데이터가 손에 쥐어지는 도구가 됩니다.</p>
   </section>
@@ -363,7 +364,7 @@ html[data-ds-theme="dark"] .rule{border-left-color:var(--lav)}
   <section>
     <p class="kicker sk">12 · Color · Type</p>
     <h2>차콜 위에 아이보리, 색은 오직 '/' 하나</h2>
-    <p class="lead" style="margin:16px 0 0">차콜 바탕에 아이보리 글자, 색은 오직 '/' 하나. 미니멀함은 비워 둔 것이 아니라, 깎아내고 남은 것입니다. 그리고 그 '/'의 색은 <b>라벤더</b>, 흰빛이 처음 색을 띠는 순간의 색입니다.</p>
+    <p class="lead" style="margin:16px 0 0">차콜 바탕에 아이보리 글자, 색은 오직 '/' 하나. 미니멀함은 비워 둔 것이 아니라, 깎아내고 남은 것입니다. 그리고 그 '/'의 색은 <b>라벤더</b>, 모든 기록을 다루는 장인의 색입니다.</p>
     <div class="grid g4" style="margin-top:28px">
       <div class="sw"><div class="chip" style="background:#0A0A0B"></div><b>Charcoal</b><span>#0A0A0B · 기본 바탕</span></div>
       <div class="sw"><div class="chip" style="background:#F4F3EF"></div><b>Ivory</b><span>#F4F3EF · 로고·글자, 밝은 바탕</span></div>
@@ -381,30 +382,28 @@ html[data-ds-theme="dark"] .rule{border-left-color:var(--lav)}
         <p id="holo-note">정면 — 은빛입니다. 빛이 나뉘지 않고 그대로 반사됩니다.</p>
       </div>
       <div>
-        <p class="kicker" style="margin-bottom:10px">Lavender — 색의 세계관</p>
-        <h3 style="margin-bottom:12px">흰빛이 처음 색을 띠는 순간, 라벤더</h3>
-        <p style="font-size:14.5px;color:#3A3936;margin:0 0 12px">CD 뒷면이나 홀로그램 스티커를 기울여 본 적 있으신가요? 정면에서는 은빛인데, 기울이면 무지개가 나타납니다. 표면의 아주 미세한 홈이 흰빛을 여러 색으로 나누기 때문입니다.</p>
-        <p style="font-size:14.5px;color:#3A3936;margin:0 0 12px">그 무지개가 처음 시작될 때, 가장 먼저 보이는 색은 푸른 보라입니다. 파장이 짧은 빛일수록 덜 꺾여서 정면 가까이에서 먼저 나타납니다. 라벤더는 '흰빛에 푸른 보라를 더한 색'입니다. 은빛이 처음 색을 띠기 시작하는 바로 그 순간을 닮은 색입니다.</p>
-        <p style="font-size:14.5px;color:#3A3936;margin:0">DATASMITH가 하는 일도 그렇습니다. 흩어진 운동 기록, 병원 기록, 영수증은 아직 아무 의미 없는 흰빛과 같습니다. DATASMITH는 그 기록이 처음으로 쓸모 있는 색을 띠는 순간을 만듭니다. 그리고 어떤 각도에서 보느냐에 따라 운동, 반려동물, 자산, 경력, 경조사, 사업의 색이 나타납니다.</p>
+        <p class="kicker" style="margin-bottom:10px">Color — 장인의 색</p>
+        <h3 style="margin-bottom:12px">옛 장인들은 다루는 재료의 색으로 이름이 갈렸습니다</h3>
+        <p style="font-size:14.5px;color:#3A3936;margin:0 0 12px">검은 쇠를 다루면 blacksmith, 흰 주석을 다루면 whitesmith, 금을 다루면 goldsmith. 대장장이를 뜻하는 blacksmith의 black은 다루는 금속, 쇠의 색입니다.</p>
+        <p style="font-size:14.5px;color:#3A3936;margin:0 0 12px">DATASMITH가 다루는 재료는 데이터, 곧 삶의 기록입니다. 기록도 종류마다 색이 다릅니다. 운동은 주황, 사업은 금색, 경력은 라임, 반려동물은 민트, 자산은 파랑, 경조사는 분홍.</p>
+        <p style="font-size:15.5px;color:#1A1A1D;margin:0;font-weight:700">그 모든 기록을 다루는 장인의 색, 라벤더.</p>
         <div class="holo-ring" aria-hidden="true"><i style="background:#F0A58F" title="Workout"></i><i style="background:#E8B04B" title="Business"></i><i style="background:#C0CE7A" title="CV"></i><i style="background:#7FD1B9" title="Pet"></i><i style="background:#8FBFE3" title="Asset"></i><i style="background:#D79AAE" title="C/C"></i></div>
-        <p class="holo-note">서비스 색(색상환 순서): Workout · Business · CV · Pet · Asset · C/C — 라벤더는 어느 서비스의 색도 아닌, DATASMITH의 색입니다.</p>
+        <p class="holo-note">왼쪽 '/'는 명함에 찍는 홀로그램 박입니다. 돌려 보면 각도마다 다른 색이 보입니다.</p>
       </div>
     </div>
-    <div class="tw" style="margin-top:22px"><table class="bt"><tr><th>사실</th><th>근거</th></tr>
-      <tr><td>홀로그램·CD를 기울이면 무지개가 보이고, 정면은 은빛</td><td>표면의 미세한 홈(회절격자)이 흰빛을 파장별로 나눕니다. 정면 반사에서는 나뉘지 않습니다.</td></tr>
-      <tr><td>가장 먼저 보이는 색은 푸른 보라</td><td>회절 각도는 파장이 짧을수록 작습니다. 그래서 보라·파랑이 정면 가까이에서 먼저 나타납니다.</td></tr>
-      <tr><td>라벤더 = 흰빛 + 푸른 보라</td><td>사전 정의 "a pale bluish purple"(연한 푸른 보라). 물감으로는 보라에 흰색을 섞어 만듭니다.</td></tr>
+    <h3 style="margin:36px 0 12px">재료마다 다른 색 — 서비스 색의 의미</h3>
+    <div class="tw"><table class="bt"><tr><th>서비스</th><th>색</th><th>의미</th><th>쓰임</th></tr>
+      <tr><td>Workout</td><td><i class="sc" style="background:#F0A58F"></i>주황 #F0A58F</td><td>몸의 열</td><td>땀 흘린 기록이 체력이 됩니다</td></tr>
+      <tr><td>Business</td><td><i class="sc" style="background:#E8B04B"></i>금색 #E8B04B</td><td>돈의 흐름</td><td>매출과 손익을 한눈에 봅니다</td></tr>
+      <tr><td>CV</td><td><i class="sc" style="background:#C0CE7A"></i>라임 #C0CE7A</td><td>자라는 새잎</td><td>경력이 쌓이며 자랍니다</td></tr>
+      <tr><td>Pet</td><td><i class="sc" style="background:#7FD1B9"></i>민트 #7FD1B9</td><td>산책길의 풀빛</td><td>함께한 하루하루를 돌봅니다</td></tr>
+      <tr><td>Asset</td><td><i class="sc" style="background:#8FBFE3"></i>파랑 #8FBFE3</td><td>차분히 지키는 가치</td><td>가진 것의 가치를 지킵니다</td></tr>
+      <tr><td>C/C</td><td><i class="sc" style="background:#D79AAE"></i>분홍 #D79AAE</td><td>주고받은 마음</td><td>경조사로 이어진 관계를 남깁니다</td></tr>
+      <tr><td><b>DATASMITH</b></td><td><i class="sc" style="background:#C3B4F2"></i><b>라벤더 #C3B4F2</b></td><td><b>장인의 색</b></td><td><b>모든 기록을 다루는 DATASMITH 자신. 서비스 색으로는 쓰지 않습니다</b></td></tr>
     </table></div>
-    <h3 style="margin:40px 0 10px">빛은 기록, 홈은 DATASMITH, 각도는 당신</h3>
-    <p style="font-size:14.5px;color:#3A3936;margin:0 0 16px;max-width:820px">홀로그램에서 색이 보이려면 두 가지가 함께 있어야 합니다. 빛을 나누는 정밀한 구조, 그리고 그것을 바라보는 각도. DATASMITH는 그 구조이고, 각도는 한 사람의 기준입니다. '/'는 원래 기울어진 선, 곧 각도입니다.</p>
-    <div class="tw"><table class="bt"><tr><th>홀로그램</th><th>DATASMITH</th><th>네 단계</th></tr>
-      <tr><td>흰빛 — 모든 색을 품었지만 아직 어떤 색도 아님</td><td>흩어진 모든 기록</td><td>SOMETHING · UNDEFINED DATA</td></tr>
-      <tr><td>미세한 홈 — 빛을 같은 규칙으로 파장마다 나눔</td><td>DATASMITH의 구조와 분석 (같은 규칙, 같은 45° 절단)</td><td>CUT · 나누기(÷)</td></tr>
-      <tr><td>보는 각도 — 서 있는 자리에 따라 색이 달라짐</td><td>한 사람의 기준</td><td>'/' · 기운 사람(I)</td></tr>
-      <tr><td>나타난 색 — 그 각도에서만 보이는 빛</td><td>그 사람에게 의미 있는 데이터, 서비스별 결과</td><td>DEFINED</td></tr>
-    </table></div>
-    <p class="quote" style="margin-top:26px">All colors are in the data. Your angle decides which one appears.</p>
-    <p style="font-size:14px;color:var(--mid);margin:6px 0 0">모든 색은 데이터 안에 있습니다. 어떤 색이 보일지는 당신의 각도가 정합니다.</p>
+    <p class="quote" style="margin-top:26px">Craft Your Life with Data.</p>
+    <p style="font-size:14px;color:var(--mid);margin:6px 0 0">Undefined data, defined by you. — 정의되지 않은 데이터를, 나의 기준으로.</p>
+    <p style="font-size:12.5px;color:var(--mid);margin:16px 0 0;line-height:1.8">근거: blacksmith의 black은 쇠(검은 금속)와 주석(흰 금속)을 구분한 데서 나왔습니다(Merriam-Webster). smith는 '숙련된 장인'을 뜻하는 옛 게르만어에서 왔습니다(Etymonline). goldsmith는 gold + smith입니다. 서비스 색의 의미는 색에서 떠오르는 인상을 담은 브랜드 해석입니다.</p>
     <div class="tw" style="margin-top:22px"><table class="bt"><tr><th>쓰는 곳</th><th>표현</th></tr>
       <tr><td>공식 로고 · 일반 인쇄 · 문서 · 작은 화면</td><td>라벤더 단색 (어두운 배경 #C3B4F2 · 밝은 배경 #6E58B8)</td></tr>
       <tr><td>박 인쇄 · 패키지 · 명함</td><td>'/'만 홀로그램박 — 실버 베이스, 무패턴</td></tr>
@@ -435,7 +434,7 @@ html[data-ds-theme="dark"] .rule{border-left-color:var(--lav)}
         el.style.setProperty('--sy',(50-Math.sin(rad)*50).toFixed(0)+'%');
         el.style.setProperty('--so',(Math.min(1,t0*1.4)*0.6).toFixed(2));
         ang.textContent=nd+'°';
-        note.textContent=t<0.18?'살짝 기울임 — 은빛 위로 푸른 보라가 가장 먼저 번집니다. 라벤더를 닮은 순간입니다.':t<0.55?'더 기울임 — 파랑, 초록 순서로 색이 나타납니다.':'많이 기울임 — 노랑, 빨강까지. 각도마다 다른 색이 보입니다.';
+        note.textContent=t<0.18?'살짝 기울임 — 은빛 위로 푸른 보라가 가장 먼저 번집니다.':t<0.55?'더 기울임 — 파랑, 초록 순서로 색이 나타납니다.':'많이 기울임 — 노랑, 빨강까지. 각도마다 다른 색이 보입니다.';
       }
       r.addEventListener('input',function(){stop();var v=+r.value;if(Math.abs(v)<3){v=0;}draw(v);});
       r.addEventListener('change',function(){if(Math.abs(+r.value)<3){r.value=0;draw(0);}});

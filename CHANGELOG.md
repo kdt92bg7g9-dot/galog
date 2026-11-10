@@ -1,3 +1,9 @@
+## v3.02.24 — 브랜드 설명: 장인의 색 (2026-11-10)
+
+- [SQL 없음] 브랜드 페이지 「01 · Who we are」에 이름 풀이 추가(○○smith = 다루는 재료 + 장인 → DATASMITH = 데이터를 재료로 다루는 장인)
+- 「12 · Color」 색 세계관을 「장인의 색」으로 교체 — blacksmith·whitesmith·goldsmith처럼 장인은 재료의 색으로 이름이 갈렸다는 사실에서 출발, 서비스 색 = 기록(재료)마다 다른 색, 라벤더 = 모든 기록을 다루는 장인의 색. 서비스 색 의미 표 추가, 근거(Merriam-Webster·Etymonline) 명시. 홀로그램은 명함 박 표현으로만 안내
+- 개인정보 처리방침·이용약관: 변경 없음
+
 ## v3.02.23 — 서비스 앱 아이콘 '/' 색 통일 (2026-11-10)
 
 - [SQL 없음] CV·Asset·Pet 앱 아이콘(파비콘·홈 화면 아이콘·apple-touch·maskable)의 '/' 색을 현재 서비스 색으로 변경 — CV 라임 #C0CE7A(밝은 화면 #5F6E1E), Asset #8FBFE3(#2B4C7E), Pet #7FD1B9(#0F4A3F). Asset 원본(datasmith-asset-src/public)과 예전 경로(resume·moapet)도 함께
