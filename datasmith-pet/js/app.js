@@ -265,6 +265,20 @@ window.addEventListener('moapet:sync', function (e) {
   if (d.ok) { syncFailHide(); syncOkToast(); } else { syncFailBanner(d.error); }
 });
 
+/* 지금 이용자가 뭔가 입력·편집 중인지 — 열린 창, 포커스된 입력칸, 최근 10초 안의 입력 */
+let _lastInputAt = 0;
+['input', 'keydown', 'change', 'paste'].forEach(ev => document.addEventListener(ev, () => { _lastInputAt = Date.now(); }, true));
+function userIsEditing() {
+  try {
+    const m = $('#modal'), sh = $('#sheet');
+    if ((m && m.classList.contains('on')) || (sh && sh.classList.contains('on'))) return true;
+    const a = document.activeElement;
+    if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
+    if (Date.now() - _lastInputAt < 10000) return true;
+  } catch (e) {}
+  return false;
+}
+
 function openModal(html, wide) {
   $('#modalIn').innerHTML = html;
   $('#modal').className = 'modal on' + (wide ? ' wide' : '');
@@ -3130,7 +3144,7 @@ function showDisplaced() {
 function init() {
   const q0 = new URLSearchParams(location.search);
   if (q0.get('preview') === '1') { startPreview(); return; }
-  try { if (localStorage.getItem(KEY + '.displaced') === '1' && showDisplaced()) return; } catch (e) {}
+  try { localStorage.removeItem(KEY + '.displaced'); } catch (e) {}   /* 예전에 남은 「밀려남」 표시는 지워요 — 이용 도중·시작 때 강제로 막지 않아요 */
   Auth.init().then(r => {
     if (r && r.setup) { Auth.showSetup(); return; }
     if (r && r.recovery) { Auth.showReset(); return; }
@@ -3234,12 +3248,6 @@ function startSession(acc) {
         adopt(merged, Math.max(oTs, myTs) || Date.now(), ownHasPet ? '연결된 보호자의 최신 기록을 반영했어요' : '연결된 보호자의 반려동물 기록을 불러왔어요');
       }).catch(() => {});
     };
-    const goOut = () => {
-      try { Cloud.stopWatch(); } catch (e) {}
-      S.activeSession = null; S.dirty = false;
-      try { localStorage.setItem(KEY + '.displaced', '1'); } catch (e) {}
-      (async () => { try { if (window.Auth) await Auth.signOut(); } catch (e) {} location.reload(); })();
-    };
     Cloud.pull().then(async row => {
       const localTs = S.lastSavedAt || 0;
       const remoteTs = row && row.updated_at ? Date.parse(row.updated_at) : 0;
@@ -3261,16 +3269,9 @@ function startSession(acc) {
       Cloud.startWatch(() => S, (r, ts) => {
         const rp = r && r.payload;
         if (!rp || !rp.pet) return;
-        const sess = rp.activeSession;
-        if (sess && sess.d && sess.d !== MOAPET_DEVICE) {
-          /* 다른 기기에서 로그인함 → 지금까지의 데이터를 먼저 저장한 뒤 로그아웃 */
-          S.activeSession = sess; S.dirty = true;
-          try { Cloud.push(S); } catch (e) {}
-          Cloud.stopWatch();
-          try { localStorage.setItem(KEY + '.displaced', '1'); } catch (e) {}
-          (async () => { try { if (window.Auth) await Auth.signOut(); } catch (e) {} location.reload(); })();
-          return;
-        }
+        /* 이용 도중에는 절대 로그아웃·새로고침하지 않아요(입력 중인 내용이 사라질 수 있어서).
+           다른 기기의 기록은 입력창·입력 중인 내용이 없을 때만 조용히 반영하고, 입력 중이면 다음 확인 때로 미뤄요. */
+        if (userIsEditing()) return;
         if (ts > (S.lastSavedAt || 0) + 800) adopt(rp, ts, '다른 기기의 최신 기록을 반영했어요');
       }, 10000);
       hhStartSync();
