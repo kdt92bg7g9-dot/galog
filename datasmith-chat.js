@@ -146,6 +146,7 @@
     else if (a === 'start') start();
     else if (a === 'send') send();
     else if (a === 'close') closeConv();
+    else if (a === 'del') delConv();
     else if (a === 'login') location.href = '/login.html?next=' + encodeURIComponent(location.pathname + location.search + '#chat');
   }
 
@@ -221,7 +222,7 @@
       prev = m.sender;
     });
     if (cur.status !== 'closed' && msgs.length && msgs[msgs.length - 1].sender === 'user') html += '<p class="note" style="text-align:center">' + (openHours() ? '확인 후 답변드릴게요.' : '다음 영업일에 답변드리고, 알림과 메일로 알려 드려요.') + '</p>';
-    if (cur.status !== 'closed') html += '<div style="text-align:center;margin-top:10px"><button type="button" class="gh" data-a="close">문의 종료하기</button></div>';
+    html += '<div style="text-align:center;margin-top:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">' + (cur.status !== 'closed' ? '<button type="button" class="gh" data-a="close">문의 종료하기</button>' : '') + '<button type="button" class="gh" data-a="del">문의 내역 삭제</button></div>';
     bd.innerHTML = html; bd.scrollTop = bd.scrollHeight;
   }
 
@@ -235,6 +236,15 @@
     });
   }
 
+  function delConv() {
+    if (!cur) return;
+    if (!confirm('이 문의 내역을 삭제할까요? 대화 내용이 모두 지워지고 되돌릴 수 없어요.')) return;
+    var id = cur.id;
+    sb.rpc('ds_chat_delete', { p_conv: id }).then(function (r) {
+      if (r && r.error) { var e = $('ds-chat-err'); if (e) e.textContent = ''; alert('삭제하지 못했어요. 잠시 뒤 다시 눌러 주세요.'); return; }
+      stopLive(); cur = null; loadList();
+    }, function () { alert('삭제하지 못했어요. 인터넷 연결을 확인해 주세요.'); });
+  }
   function closeConv() {
     if (!cur) return;
     if (!confirm('이 문의를 종료할까요? 종료한 뒤에도 메시지를 보내면 다시 열려요.')) return;
