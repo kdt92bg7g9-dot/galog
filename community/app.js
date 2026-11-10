@@ -28,6 +28,41 @@
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function draw(h) { $('app').innerHTML = h; }
+  /* 마크다운 표시 — 글자를 먼저 esc() 로 모두 막은 뒤, 아래 규칙만 태그로 바꿔요(직접 쓴 HTML·이미지는 그려지지 않음).
+     지원: **굵게** *기울임* ~~취소선~~ `코드` ```코드블록``` # 제목 > 인용 - 목록 1. 번호목록 [글자](https://주소) · 바로 쓴 https 주소 */
+  function md(src) {
+    var keep = [];
+    function hold(h) { keep.push(h); return '\u0000' + (keep.length - 1) + '\u0000'; }
+    var t = esc(String(src == null ? '' : src).replace(/\u0000/g, '').replace(/\r\n?/g, '\n'));
+    t = t.replace(/```[^\n]*\n?([\s\S]*?)```/g, function (m, c) { return hold('<pre><code>' + c.replace(/\n$/, '') + '</code></pre>'); });
+    t = t.replace(/`([^`\n]+)`/g, function (m, c) { return hold('<code>' + c + '</code>'); });
+    function a(u, txt) { return hold('<a href="' + u + '" target="_blank" rel="noopener noreferrer nofollow">' + txt + '</a>'); }
+    function inline(x) {
+      x = x.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)"<>]+)\)/g, function (m, tx, u) { return a(u, tx); });
+      x = x.replace(/(^|[\s(])(https?:\/\/[^\s<>"]+?)(?=[.,!?)]*(?:\s|$))/g, function (m, pre, u) { return pre + a(u, u); });
+      x = x.replace(/\*\*([^*\n]+?)\*\*/g, '<b>$1</b>').replace(/~~([^~\n]+?)~~/g, '<s>$1</s>');
+      x = x.replace(/(^|[^*\w])\*([^*\s][^*\n]*?)\*(?!\*)/g, '$1<i>$2</i>').replace(/(^|[^\w])_([^_\s][^_\n]*?)_(?!\w)/g, '$1<i>$2</i>');
+      return x;
+    }
+    var lines = t.split('\n'), out = [], list = null, para = [];
+    function flushP() { if (para.length) { out.push('<p>' + para.map(inline).join('<br>') + '</p>'); para = []; } }
+    function flushL() { if (list) { out.push('<' + list.t + '>' + list.i.join('') + '</' + list.t + '>'); list = null; } }
+    lines.forEach(function (ln) {
+      var m;
+      if (/^\s*$/.test(ln)) { flushP(); flushL(); return; }
+      if ((m = ln.match(/^(#{1,3})\s+(.+)$/))) { flushP(); flushL(); out.push('<h' + (m[1].length + 2) + '>' + inline(m[2]) + '</h' + (m[1].length + 2) + '>'); return; }
+      if ((m = ln.match(/^&gt;\s?(.*)$/))) { flushP(); flushL(); out.push('<blockquote>' + inline(m[1]) + '</blockquote>'); return; }
+      if ((m = ln.match(/^\s*([-*]|\d+\.)\s+(.+)$/))) {
+        flushP(); var tg = /\d/.test(m[1]) ? 'ol' : 'ul';
+        if (list && list.t !== tg) flushL();
+        if (!list) list = { t: tg, i: [] };
+        list.i.push('<li>' + inline(m[2]) + '</li>'); return;
+      }
+      flushL(); para.push(ln);
+    });
+    flushP(); flushL();
+    return out.join('').replace(/<p>(\u0000\d+\u0000)<\/p>/g, function (m, k) { return keep[+k.replace(/\u0000/g, '')].indexOf('<pre') === 0 ? k : m; }).replace(/\u0000(\d+)\u0000/g, function (m, i) { return keep[+i]; });
+  }
   function toast(t, err) {
     var e = $('toast'); if (!e) { e = document.createElement('div'); e.id = 'toast'; e.setAttribute('role', 'status'); document.body.appendChild(e); }
     e.className = err ? 'err' : ''; e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { e.hidden = true; }, err ? 4500 : 2200);
@@ -201,12 +236,12 @@
   }
   function head(t) {
     var a = t.author || {};
-    return '<div class="ph2">' + av(a.nickname, a.avatar_path) + '<div class="who"><b>' + esc(a.nickname || '알 수 없음') + '</b><span>' + (t.category_name ? '<span class="chip">' + esc(t.category_name) + '</span>' : '') + esc(ago(t.created_at)) + '</span></div></div>';
+    return '<div class="ph2">' + av(a.nickname, a.avatar_path) + '<div class="who"><b>' + esc(a.nickname || '알 수 없음') + '</b><span>' + (t.category_name ? '<span class="chip">' + esc(t.category_name) + '</span>' : '') + esc(ago(t.created_at)) + (t.edited_at ? ' · 수정됨' : '') + '</span></div></div>';
   }
   function postHtml(t) {
     var long = String(t.body || '').length > 200 || (String(t.body || '').match(/\n/g) || []).length > 5;
     return '<article class="post" data-id="' + esc(t.id) + '">' + head(t)
-      + '<div class="pbody cl" data-act="open" data-id="' + esc(t.id) + '">' + esc(t.body) + '</div>'
+      + '<div class="pbody md cl" data-act="open" data-id="' + esc(t.id) + '">' + md(t.body) + '</div>'
       + (long ? '<button type="button" class="more" data-act="open" data-id="' + esc(t.id) + '">자세히 보기</button>' : '')
       + '<div class="pact">' + likeBtn(t) + '<button type="button" class="pbtn" data-act="open" data-id="' + esc(t.id) + '" aria-label="댓글 ' + (+t.comments || 0) + '개">' + BUBBLE + '<span class="num">' + (+t.comments || 0) + '</span></button></div></article>';
   }
@@ -223,15 +258,15 @@
   }
   function cmtHtml(c) {
     var a = c.author || {};
-    return '<div class="cmt" data-cid="' + esc(c.id) + '">' + av(a.nickname, a.avatar_path, 's') + '<div class="cb"><div class="cn"><b>' + esc(a.nickname || '알 수 없음') + '</b><span>' + esc(ago(c.created_at)) + '</span></div><div class="pbody">' + esc(c.body) + '</div>'
-      + '<div class="ca">' + (c.mine ? '<button type="button" class="lnk dng" data-act="delCmt" data-id="' + esc(c.id) + '">삭제</button>' : '<button type="button" class="lnk" data-act="report" data-kind="comment" data-id="' + esc(c.id) + '">신고</button>') + '</div></div></div>';
+    return '<div class="cmt" data-cid="' + esc(c.id) + '">' + av(a.nickname, a.avatar_path, 's') + '<div class="cb"><div class="cn"><b>' + esc(a.nickname || '알 수 없음') + '</b><span>' + esc(ago(c.created_at)) + (c.edited_at ? ' · 수정됨' : '') + '</span></div><div class="pbody md">' + md(c.body) + '</div>'
+      + '<div class="ca">' + (c.mine ? '<button type="button" class="lnk" data-act="editCmt" data-id="' + esc(c.id) + '">수정</button><button type="button" class="lnk dng" data-act="delCmt" data-id="' + esc(c.id) + '">삭제</button>' : '<button type="button" class="lnk" data-act="report" data-kind="comment" data-id="' + esc(c.id) + '">신고</button>') + '</div></div></div>';
   }
   function viewThread() {
     var t = S.thread; if (!t) return '<div class="skel">불러오는 중…</div>';
     var cs = t.comments || [];
     return '<button type="button" class="back2" data-act="toFeed">‹ 목록으로</button>'
-      + '<article class="post" data-id="' + esc(t.id) + '">' + head(t) + '<div class="pbody">' + esc(t.body) + '</div>'
-      + '<div class="pact">' + likeBtn(t) + '<span class="sp"></span>' + (t.mine ? '<button type="button" class="lnk dng" data-act="delThread" data-id="' + esc(t.id) + '">삭제</button>' : '<button type="button" class="lnk" data-act="report" data-kind="thread" data-id="' + esc(t.id) + '">신고</button>') + '</div></article>'
+      + '<article class="post" data-id="' + esc(t.id) + '">' + head(t) + '<div class="pbody md">' + md(t.body) + '</div>'
+      + '<div class="pact">' + likeBtn(t) + '<span class="sp"></span>' + (t.mine ? '<button type="button" class="lnk" data-act="editThread" data-id="' + esc(t.id) + '">수정</button><button type="button" class="lnk dng" data-act="delThread" data-id="' + esc(t.id) + '">삭제</button>' : '<button type="button" class="lnk" data-act="report" data-kind="thread" data-id="' + esc(t.id) + '">신고</button>') + '</div></article>'
       + '<div class="card"><h2>댓글 ' + cs.length + '개</h2>'
       + (cs.length ? '<div>' + cs.map(cmtHtml).join('') + '</div>' : '<p class="sub" style="margin-top:6px">아직 댓글이 없어요. 첫 댓글을 남겨 보세요.</p>')
       + '<div class="fld" style="margin-top:14px"><label for="cm-cbody">댓글 쓰기</label><textarea class="in" id="cm-cbody" rows="3" data-max="' + CMT_MAX + '" data-btn="cm-cbtn" maxlength="' + CMT_MAX + '" placeholder="따뜻한 말을 남겨 주세요"></textarea><div class="cnt">0 / ' + CMT_MAX + '</div></div>'
@@ -303,6 +338,30 @@
         });
       });
   }
+  function editSheet(kind, id, cur) {
+    var isT = kind === 'thread', max = isT ? BODY_MAX : CMT_MAX;
+    sheet('<h2>' + (isT ? '글' : '댓글') + ' 수정</h2><div class="fld"><label for="ed-body">내용</label><textarea class="in" id="ed-body" data-max="' + max + '" data-btn="ed-ok" maxlength="' + max + '"></textarea><div class="cnt">0 / ' + max + '</div></div>'
+      + '<div class="err2" id="ed-err" role="alert" hidden></div>'
+      + '<p class="cm-note" style="margin-top:0">**굵게**, *기울임*, - 목록, [글자](https://주소) 같은 마크다운을 쓸 수 있어요.</p>'
+      + '<div class="row"><button class="btn" data-m="cancel">취소</button><button class="btn pri" id="ed-ok" data-m="ok" disabled>저장</button></div>', function (ov, close) {
+        var ta = ov.querySelector('#ed-body'), ok = ov.querySelector('#ed-ok'); ta.value = cur;
+        ta.dispatchEvent(new Event('input', { bubbles: true }));
+        ok.addEventListener('click', function () {
+          if (S.busy) return; var body = ta.value.trim(); if (!body) return;
+          if (body === String(cur).trim()) return close(null);
+          var g = screen(body); if (!g.ok) return setErr('ed-err', g.msg);
+          S.busy = true; ok.disabled = true; setErr('ed-err', '');
+          rpc(isT ? 'community_thread_edit' : 'community_comment_edit', { p_id: id, p_body: g.text }).then(function () {
+            S.busy = false; close(true); toast(g.note || '수정했어요');
+            if (isT) { bump(id, { body: g.text, edited_at: new Date().toISOString() }); render(); return; }
+            return reloadThread();
+          }).catch(function (e) {
+            S.busy = false; ok.disabled = false; if (handle(e)) { close(null); return; }
+            setErr('ed-err', isMissing(e) ? '수정 기능을 준비하고 있어요. 조금 뒤에 다시 시도해 주세요' : errText(e));
+          });
+        });
+      });
+  }
   function reportSheet(kind, id) {
     sheet('<h2>' + (kind === 'thread' ? '글' : '댓글') + ' 신고</h2><p>어떤 문제인지 골라 주세요. 관리팀이 확인해요.</p><div class="rd" role="radiogroup" aria-label="신고 사유">'
       + REASONS.map(function (r, i) { return '<label><input type="radio" name="rp" value="' + r[0] + '"' + (i === 0 ? ' checked' : '') + '>' + esc(r[1]) + '</label>'; }).join('') + '</div>'
@@ -351,6 +410,8 @@
       rpc('community_comment_add', { p_thread: S.tid, p_body: g.text }).then(function () { S.busy = false; toast(g.note || '댓글을 올렸어요'); return reloadThread(); })
         .catch(function (e) { S.busy = false; b.disabled = false; if (!handle(e)) setErr('cm-cerr', errText(e)); });
     },
+    editThread: function (b) { var id = b.getAttribute('data-id'), t = S.thread && S.thread.id === id ? S.thread : S.feed.filter(function (x) { return x.id === id; })[0]; if (t) editSheet('thread', id, t.body); },
+    editCmt: function (b) { var id = b.getAttribute('data-id'), c = ((S.thread && S.thread.comments) || []).filter(function (x) { return x.id === id; })[0]; if (c) editSheet('comment', id, c.body); },
     delThread: function (b) {
       confirmDlg('글을 삭제할까요?', '삭제하면 복원할 수 없어요.', '삭제').then(function (ok) {
         if (!ok) return; var id = b.getAttribute('data-id');
