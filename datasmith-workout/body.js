@@ -273,5 +273,36 @@
     return p.catch(function () {});
   }
 
-  window.WK_BODY = { _bmr: bmrEst, _w: weightKg, _age: age, _sess: sessKcal, load: load, dash: dash, settings: settings, doneKpi: doneKpi, sessLine: sessLine, repKpi: repKpi, exportExt: exportExt, importExt: importExt, _kcal: kcalOf, _parse: parseInbody, _analysis: analysis };
+  /* 처음 들어왔을 때 1회: 내 신체 정보(선택) 입력 창 — 「건너뛰기」로 닫으면 다시 묻지 않고, 설정 > 내 신체 정보에서 언제든 입력 */
+  var ASK = 'ds.wk.body.ask.v1';
+  function welcome() {
+    if (!S.ext.body || S.profile || S.body.length || C.lsGet(ASK) || document.querySelector('.ov') || (S.draft && S.draft.sid)) return;
+    C.lsSet(ASK, '1');
+    var h = '<h2>내 신체 정보 (선택)</h2><p class="sub">적으면 운동 후 예상 소모 칼로리와 참고용 분석을 보여 드려요. 건너뛰어도 모든 기능을 그대로 쓸 수 있고, 나중에 「설정」에서 입력할 수 있어요.</p>'
+      + '<div class="fld"><label for="bw-sex">성별</label><select class="sel" id="bw-sex" data-f="sex"><option value="">선택 안 함</option><option value="male">남성</option><option value="female">여성</option><option value="other">기타·답하고 싶지 않음</option></select></div>'
+      + '<div class="row" style="gap:8px"><div class="fld" style="flex:1"><label for="bw-h">키 (cm)</label><input class="in" id="bw-h" data-f="h" inputmode="decimal"></div><div class="fld" style="flex:1"><label for="bw-w">몸무게 (kg)</label><input class="in" id="bw-w" data-f="w" inputmode="decimal"></div></div>'
+      + '<div class="fld"><label for="bw-y">출생연도 (선택)</label><input class="in" id="bw-y" data-f="y" inputmode="numeric" maxlength="4" placeholder="예: 1990"></div>'
+      + '<div class="warn"><b>건강 관련 정보 수집·이용 동의</b><ul><li>성별·키·몸무게·출생연도는 <b>건강 관련 정보</b>예요.</li><li>목적: 예상 소모 칼로리 계산, 참고용 분석. <b>본인 계정에서만</b> 보이며 커뮤니티·다른 이용자·관리팀에 공개되지 않아요.</li><li>보관: 삭제할 때까지. 「설정」의 「신체 정보 모두 삭제」로 언제든 철회할 수 있어요.</li></ul><label class="chk"><input type="checkbox" id="bw-consent"><span>위 내용을 확인했고 건강 관련 정보 수집·이용에 동의해요</span></label></div>'
+      + '<div class="err" id="bw-err" role="alert" hidden style="color:var(--err);font-size:13px;margin:8px 0"></div>'
+      + '<div class="row"><button class="btn" data-m="cancel">건너뛰기</button><button class="btn pri" data-m="ok">동의하고 저장</button></div>';
+    function rng(t, lo, hi) { t = String(t || '').trim().replace(',', '.'); if (!t) return { v: null }; var v = parseFloat(t); return (!isFinite(v) || v < lo || v > hi) ? { err: 1 } : { v: Math.round(v * 10) / 10 }; }
+    C.sheet(h, function (z) {
+      var hh = rng(z.h, 80, 250), ww = rng(z.w, 20, 400), yy = rng(z.y, 1900, new Date().getFullYear() - 5), er = document.getElementById('bw-err');
+      function bad(m) { if (er) { er.textContent = m; er.hidden = false; } return false; }
+      if (hh.err) return bad('키는 80~250 사이로 적어 주세요');
+      if (ww.err) return bad('몸무게는 20~400 사이로 적어 주세요');
+      if (yy.err) return bad('출생연도를 다시 확인해 주세요');
+      if (hh.v == null && ww.v == null && yy.v == null && !z.sex) return bad('적을 값이 없으면 「건너뛰기」를 눌러 주세요');
+      var c = document.getElementById('bw-consent'); if (!c || !c.checked) return bad('동의에 체크해 주세요');
+      return true;
+    }).then(function (z) {
+      if (!z || z._m !== 'ok') return;
+      var hh = rng(z.h, 80, 250), ww = rng(z.w, 20, 400), yy = rng(z.y, 1900, 3000), now = new Date().toISOString();
+      S.sb.from('wk_profile').upsert({ user_id: S.uid, sex: z.sex || null, height_cm: hh.v, weight_kg: ww.v, birth_year: yy.v == null ? null : Math.round(yy.v), consent_at: now, updated_at: now }, { onConflict: 'user_id' }).select().single().then(function (r) {
+        if (r.error) { C.lsSet(ASK, ''); return toast('저장하지 못했어요. 「설정」에서 다시 입력해 주세요', true); }
+        S.profile = r.data; toast('저장했어요'); C.render();
+      });
+    });
+  }
+  window.WK_BODY = { welcome: welcome, _bmr: bmrEst, _w: weightKg, _age: age, _sess: sessKcal, load: load, dash: dash, settings: settings, doneKpi: doneKpi, sessLine: sessLine, repKpi: repKpi, exportExt: exportExt, importExt: importExt, _kcal: kcalOf, _parse: parseInbody, _analysis: analysis };
 })();

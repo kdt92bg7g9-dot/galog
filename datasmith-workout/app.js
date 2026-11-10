@@ -1052,7 +1052,7 @@
       var s = r && r.data && r.data.session;
       if (!s) { location.replace('/login.html?next=' + encodeURIComponent(location.pathname)); return; }
       S.uid = s.user.id;
-      return loadAll().then(function () { if (resume()) { var ok = S.sessions.some(function (x) { return x.id === S.draft.sid && !x.ended_at; }); if (!ok) { S.draft = null; lsDel(DRAFT_KEY); } } render(); });
+      return loadAll().then(function () { if (resume()) { var ok = S.sessions.some(function (x) { return x.id === S.draft.sid && !x.ended_at; }); if (!ok) { S.draft = null; lsDel(DRAFT_KEY); } } render(); if (X('WK_BODY') && WK_BODY.welcome) setTimeout(WK_BODY.welcome, 900); });
     }).catch(fail);
   }
   document.addEventListener('DOMContentLoaded', function () { bind(); init(); setInterval(pollCom, 10000); });
