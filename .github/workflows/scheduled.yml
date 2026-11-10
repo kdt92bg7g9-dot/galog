@@ -1,11 +1,11 @@
 # 예약 알림 (Netlify 예약 함수 대체)
-#  · notify-channels: 15분마다 이메일·푸시 발송  · membership-reminders: 매일 09:00 KST 만료 예정 알림
+#  · notify-channels: 30분마다 이메일·푸시 발송  · membership-reminders: 매일 09:00 KST 만료 예정 알림
 # 설정: 저장소 Settings ▸ Secrets and variables ▸ Actions ▸ Secrets 에 아래 이름으로 등록 (GITHUB-PAGES-SETUP.txt 참고)
 # 참고: GitHub 예약 실행은 몇 분 지연될 수 있고, 60일간 저장소 활동이 없으면 자동 중지됩니다(Actions 탭에서 다시 켬).
 name: Scheduled notifications
 on:
   schedule:
-    - cron: '*/15 * * * *'
+    - cron: '*/30 * * * *'
     - cron: '0 0 * * *'
     - cron: '30 0 * * *'
   workflow_dispatch:
@@ -37,7 +37,7 @@ jobs:
           cache: npm
           cache-dependency-path: netlify/functions/package-lock.json
       - run: npm ci --prefix netlify/functions --no-audit --no-fund
-      - name: 알림 발송 (15분마다 + 수동 실행)
+      - name: 알림 발송 (30분마다 + 수동 실행)
         if: github.event.schedule != '0 0 * * *' && github.event.schedule != '30 0 * * *'
         run: node scripts/run-scheduled.js notify-channels
       - name: 멤버십 만료 알림 (매일 09:00 KST + 수동 실행)
