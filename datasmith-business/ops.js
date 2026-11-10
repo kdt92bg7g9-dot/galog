@@ -73,6 +73,74 @@
     }).map(function (f) { return { fix: f, date: month + '-' + pad(Math.min(f.day_of_month, dim)), amount: +f.amount }; });
   }
 
+  /* ---------- 지출 분석 (대시보드) : 입력한 기록으로만 계산 ----------
+     t = 화면의 손익 집계(pnl) 결과 { C 원가, F 고정 운영비, V 변동 운영비, by: {항목id: 금액} }, cats = 항목 목록.
+     「전체 지출」 = 원가 + 운영비(고정 + 변동). 고정·변동은 항목 설정의 behavior 값을 그대로 따릅니다. */
+  var HIGH_FIXED = 0.6;            // 고정비가 전체 지출의 60% 이상이면 줄일 수 있는지 살펴보도록 안내
+  var SURGE_RATIO = 1.5, SURGE_MIN = 50000;   // 지난달보다 50% 이상, 5만 원 이상 늘어난 항목만 안내
+  function spendRank(t, cats) {
+    var total = t.C + t.F + t.V, list = [];
+    cats.forEach(function (c) {
+      if (c.kind === 'revenue') return; var v = +t.by[c.id] || 0; if (!(v > 0)) return;
+      list.push({ id: c.id, name: c.name, kind: c.kind, behavior: c.behavior, amount: v, share: total > 0 ? v / total : 0 });
+    });
+    list.sort(function (a, b) { return b.amount - a.amount; });
+    return { total: total, list: list };
+  }
+  function fixedInsight(t, cats) {
+    var total = t.C + t.F + t.V, share = total > 0 ? t.F / total : 0, items = [];
+    cats.forEach(function (c) {
+      if (c.kind !== 'expense' || c.behavior !== 'fixed') return; var v = +t.by[c.id] || 0; if (v > 0) items.push({ id: c.id, name: c.name, amount: v, shareOfFixed: t.F > 0 ? v / t.F : 0, shareOfTotal: total > 0 ? v / total : 0 });
+    });
+    items.sort(function (a, b) { return b.amount - a.amount; });
+    var level = !(total > 0) ? 'none' : !(t.F > 0) ? 'nofixed' : share >= HIGH_FIXED ? 'high' : 'ok';
+    return { total: total, fixed: t.F, share: share, level: level, items: items, top: items[0] || null };
+  }
+  function surge(t, pv, cats) {
+    var out = [];
+    cats.forEach(function (c) {
+      if (c.kind === 'revenue') return; var cur = +t.by[c.id] || 0, prev = +pv.by[c.id] || 0;
+      if (prev > 0 && cur >= prev * SURGE_RATIO && cur - prev >= SURGE_MIN) out.push({ id: c.id, name: c.name, cur: cur, prev: prev, diff: cur - prev, pct: Math.round((cur - prev) / prev * 100) });
+    });
+    out.sort(function (a, b) { return b.diff - a.diff; });
+    return out.slice(0, 3);
+  }
+  /* 아직 기록하지 않은 고정비 중 결제일이 7일 안(이미 지난 것 포함)인 것 */
+  function fixNear(due, today) {
+    return due.map(function (x) { return { fix: x.fix, date: x.date, amount: x.amount, days: dayDiff(today, x.date) }; })
+      .filter(function (x) { return x.days <= 7; }).sort(function (a, b) { return a.days - b.days; });
+  }
+  function dayLabel(d) { return d < 0 ? (-d) + '일 지남' : d === 0 ? '오늘' : 'D-' + d; }
+
+  /* ---------- 키워드 (항목 이름 · 메모 안의 단어) ---------- */
+  var STOP_WORDS = { '고정비': 1, '지난달': 1 };
+  /* 메모를 [{t:글자, w:true/false}] 조각으로 나눔 — w 가 true 인 조각이 눌러서 찾을 수 있는 단어 */
+  function kwTokens(memo) {
+    var parts = String(memo == null ? '' : memo).split(/([\s,./()\[\]{}:;!?'"~·]+)/), out = [];
+    parts.forEach(function (p, i) {
+      if (!p) return;
+      out.push({ t: p, w: i % 2 === 0 && p.length >= 2 && !/^[0-9][0-9,.\-+%]*$/.test(p) && !STOP_WORDS[p] });
+    });
+    return out;
+  }
+  function entryMatch(e, c, f) {
+    if (f.cat && e.category_id !== f.cat) return false;
+    if (f.word) { var hay = ((c && c.name) || '') + ' ' + (e.memo || ''); if (hay.toLowerCase().indexOf(String(f.word).toLowerCase()) < 0) return false; }
+    return true;
+  }
+  /* 메모에 두 번 이상 나온 단어를 지출(원가·운영비) 금액 순으로 — 거래처·품목 이름을 모아 볼 때 */
+  function topWords(ents, catOf, limit) {
+    var m = {};
+    ents.forEach(function (e) {
+      var c = catOf(e.category_id); if (!c || c.kind === 'revenue') return; var seen = {};
+      kwTokens(e.memo).forEach(function (s) {
+        if (!s.w) return; var k = s.t.toLowerCase(); if (seen[k]) return; seen[k] = 1;
+        var x = m[k] || (m[k] = { w: s.t, n: 0, sum: 0 }); x.n++; x.sum += (+e.amount || 0);
+      });
+    });
+    return Object.keys(m).map(function (k) { return m[k]; }).filter(function (x) { return x.n >= 2; }).sort(function (a, b) { return b.sum - a.sum; }).slice(0, limit || 8);
+  }
+
   /* ---------- 세금 ---------- */
   function calcWithhold(p) {            // {type:'biz'|'other', amount, mode:'gross'|'net'}
     var t = TAX.withhold[p.type] || TAX.withhold.biz, a = num(p.amount), gross = a;
@@ -138,5 +206,6 @@
   }
 
   window.BIZ_OPS = { TAX: TAX, SOURCES: SOURCES, STALE_DAYS: STALE_DAYS, taxAge: taxAge, taxStale: taxStale, DEP_GROUPS: DEP_GROUPS, num: num, parseD: parseD, validateAsset: validateAsset, dep: dep, depInMonth: depInMonth, fixMarker: fixMarker, fixDue: fixDue,
+    HIGH_FIXED: HIGH_FIXED, spendRank: spendRank, fixedInsight: fixedInsight, surge: surge, fixNear: fixNear, dayLabel: dayLabel, kwTokens: kwTokens, entryMatch: entryMatch, topWords: topWords,
     calcWithhold: calcWithhold, calcVatGeneral: calcVatGeneral, calcVatSimple: calcVatSimple, calcIncomeTax: calcIncomeTax, calcCorpTax: calcCorpTax, dayDiff: dayDiff, billState: billState, billSummary: billSummary, goalProgress: goalProgress };
 })();
