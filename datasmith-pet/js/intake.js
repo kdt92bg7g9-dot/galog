@@ -502,6 +502,7 @@ window.MOAPET_INTAKE = (function () {
 
   return {
     viewWater, viewFood, homeCards, linkLog,
+    todaySummary: function () { try { const t = targetInfo(), w = todayWater(), k = todayKcal(), m = mer(active().pet, active().weights); return { ml: w.ml, has: w.recs.length > 0, goal: t.goal != null ? t.goal : null, kcal: k.recs.length ? Math.round(k.kcal) : null, mer: m && m.mer ? m.mer : null }; } catch (e) { return null; } },
     view: function () { return S.route === 'water' ? viewWater() : viewFood(); },
     __test: {
       dayKey, latestWeight, perGram, kcalFor, waterBase, foodWaterMl, waterTarget,

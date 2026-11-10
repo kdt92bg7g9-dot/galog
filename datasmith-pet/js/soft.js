@@ -1,0 +1,90 @@
+/* 모아펫 · 「오늘 한눈에」 — 처음 쓰는 분도 숫자·표 없이 바로 읽히는 시각 요약 카드
+   · 새 데이터를 만들지 않아요. 이미 있는 급여·음수·산책·배변 기록을 큰 숫자·링·막대로 보여 주기만 해요.
+   · 아이콘은 선(line) SVG 한 가지 색(docs/ICON-RULES.md). 문구는 docs/VOICE-GUIDE.md(해요체, 느낌표·이모지 없음). */
+window.PetSoft = (function () {
+  const I = {
+    bowl: '<path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M8 7c0-1.2 1-1.6 1-2.8M12 7c0-1.2 1-1.6 1-2.8M16 7c0-1.2 1-1.6 1-2.8"/>',
+    drop: '<path d="M12 3.5c3 3.8 5.5 6.6 5.5 9.6a5.5 5.5 0 0 1-11 0c0-3 2.5-5.8 5.5-9.6z"/>',
+    paw: '<circle cx="6.5" cy="11" r="1.8"/><circle cx="10" cy="6.8" r="1.8"/><circle cx="14" cy="6.8" r="1.8"/><circle cx="17.5" cy="11" r="1.8"/><path d="M12 12.5c-2.8 0-5 2.2-5 4.2 0 1.6 1.3 2.3 2.8 2.3.9 0 1.5-.4 2.2-.4s1.3.4 2.2.4c1.5 0 2.8-.7 2.8-2.3 0-2-2.2-4.2-5-4.2z"/>',
+    walk: '<path d="M9 20c-.8-2.4-.6-4.2.5-6.2L8 9.5c-.4-1.6.3-3 1.7-3.4 1.4-.4 2.6.4 3 1.8l1.6 5.6c.4 1.4-.1 2.6-1.3 3.4l-1.2 3"/><path d="M14.5 20l-1-2.8"/>',
+    leaf: '<path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14"/><path d="M5 19c3-4 6-7 10-9"/>',
+    shield: '<path d="M12 3l7 3v5.5c0 4.2-2.8 7.4-7 9-4.2-1.6-7-4.8-7-9V6z"/><path d="M9 12l2.2 2.2L15.5 10"/>',
+    eye: '<path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.6"/>',
+    alert: '<path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.3v.1"/>',
+    needle: '<path d="M15 4l5 5M13 6l5 5-8.5 8.5-3 .5.5-3zM8 14l2 2"/>'
+  };
+  const ic = (k) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
+  const day = (d) => dkey(d || new Date());
+  function last7(fn) { const out = []; for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); out.push(fn(day(d))); } return out; }
+  function spark(vals, cls) {
+    const mx = Math.max(1, ...vals);
+    return `<div class="sf-spark ${cls || ''}" aria-hidden="true">${vals.map((v, i) => `<i class="${i === 6 ? 'now' : ''}" style="height:${Math.max(12, Math.round(v / mx * 100))}%"></i>`).join('')}</div>`;
+  }
+  function ring(pct, tone) {
+    const r = 21, c = 2 * Math.PI * r, p = Math.max(0, Math.min(100, pct));
+    return `<svg class="sf-ring ${tone}" viewBox="0 0 52 52" width="52" height="52" aria-hidden="true"><circle cx="26" cy="26" r="${r}" fill="none" stroke-width="6" class="bg"/><circle cx="26" cy="26" r="${r}" fill="none" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(c * p / 100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 26 26)" class="fg"/></svg>`;
+  }
+  function status() {
+    let level = 0, why = '';
+    try {
+      const today = logsOfDay(dkey());
+      const risky = today.filter(l => l.risk >= 40);
+      const ex = exposedList(today);
+      const al = careAlerts();
+      const over = (Array.isArray(al) ? al : []).some(a => a.t === 'r');
+      if (risky.length || over) { level = 2; why = risky.length ? '오늘 알러지 성분이 든 기록이 있어요' : '지난 일정을 확인해 주세요'; }
+      else if (ex.length || (Array.isArray(al) && al.length)) { level = 1; why = ex.length ? '오늘 기록에 알러지 성분이 조금 있어요' : '챙길 일정이 있어요'; }
+      else why = '오늘 기록은 등록한 알러지와 겹치지 않아요';
+    } catch (e) { why = ''; }
+    return { level, why, label: ['오늘은 안정적이에요', '살펴볼 게 있어요', '확인이 필요해요'][level], icon: ['shield', 'eye', 'alert'][level], tone: ['ok', 'warn', 'bad'][level] };
+  }
+  function hero() {
+    try {
+      if (!window.S || !S.pet) return '';
+      const k = dkey();
+      const logs = S.logs || [], poops = S.poops || [], pees = S.pees || [], walks = S.walks || [];
+      const feedN = logs.filter(l => l.type !== '약' && l.type !== '영양제' && day(new Date(l.ts)) === k).length;
+      const feed7 = last7(d => logs.filter(l => l.type !== '약' && l.type !== '영양제' && day(new Date(l.ts)) === d).length);
+      const wk = walks.filter(w => day(new Date(w.start)) === k).reduce((s, w) => s + (w.distanceKm || 0), 0);
+      const wk7 = last7(d => walks.filter(w => day(new Date(w.start)) === d).reduce((s, w) => s + (w.distanceKm || 0), 0));
+      const pN = poops.filter(x => day(new Date(x.ts)) === k).length + pees.filter(x => day(new Date(x.ts)) === k).length;
+      const p7 = last7(d => poops.filter(x => day(new Date(x.ts)) === d).length + pees.filter(x => day(new Date(x.ts)) === d).length);
+      const ts = (window.MOAPET_INTAKE && MOAPET_INTAKE.todaySummary && MOAPET_INTAKE.todaySummary()) || {};
+      const wMl = ts.ml || 0, wPct = ts.goal ? Math.round(wMl / ts.goal * 100) : 0;
+      const w7 = last7(d => (S.waters || []).filter(w => day(new Date(w.ts)) === d).reduce((s, w) => s + (Number(w.ml) || 0), 0));
+      const st = status();
+      const nx = (typeof vaxNext === 'function') ? vaxNext() : null;
+      const sub = [sp().label, S.pet.breed].filter(Boolean).map(esc).join(' · ');
+      const vax = nx ? (nx.st.state === 'overdue'
+        ? `<button class="sf-chip bad" data-act="route" data-v="health">${esc(nx.v.name)} 접종 ${-nx.st.days}일 지났어요</button>`
+        : `<button class="sf-chip" data-act="route" data-v="health">${esc(nx.v.name)} 접종까지 ${nx.st.days}일</button>`) : '';
+      const al = (typeof petAllergens === 'function' ? petAllergens() : []).map(a => `<button class="sf-chip" data-act="scan-focus" data-v="${esc(a)}">${esc(a)} 주의</button>`).join('');
+      return `
+  <section class="sf-hero" aria-label="오늘 한눈에">
+    <div class="sf-top">
+      <div class="sf-av">${ic('paw')}</div>
+      <div class="sf-who"><b>${esc(S.pet.name)}</b><span>${sub}</span></div>
+      <div class="sf-state ${st.tone}">${ic(st.icon)}<div><b>${st.label}</b><span>${esc(st.why)}</span></div></div>
+    </div>
+    <div class="sf-tiles">
+      <button class="sf-tile" data-act="route" data-v="food"><span class="sf-ico">${ic('bowl')}</span><span class="sf-k">밥·간식</span><span class="sf-v">${feedN}<small>번</small></span><span class="sf-d">${ts.kcal != null ? ts.kcal + 'kcal' : '오늘 기록 ' + (feedN ? '있어요' : '없어요')}</span>${spark(feed7)}</button>
+      <button class="sf-tile" data-act="route" data-v="water"><span class="sf-ico">${ic('drop')}</span><span class="sf-k">물</span>${ts.goal ? `<span class="sf-vr">${ring(wPct, wPct >= 70 ? 'ok' : wPct >= 40 ? 'warn' : 'low')}<span class="sf-v">${ts.has ? wMl : '—'}<small>ml</small></span></span>` : `<span class="sf-v">${ts.has ? wMl : '—'}<small>ml</small></span>`}<span class="sf-d">${ts.goal ? '참고 목표 ' + ts.goal + 'ml' : '오늘 기록 ' + (ts.has ? '있어요' : '없어요')}</span>${ts.goal ? '' : spark(w7)}</button>
+      <button class="sf-tile" data-act="route" data-v="activity"><span class="sf-ico">${ic('walk')}</span><span class="sf-k">산책</span><span class="sf-v">${wk.toFixed(1)}<small>km</small></span><span class="sf-d">최근 7일 ${wk7.reduce((a, b) => a + b, 0).toFixed(1)}km</span>${spark(wk7)}</button>
+      <button class="sf-tile" data-act="route" data-v="health"><span class="sf-ico">${ic('leaf')}</span><span class="sf-k">배변</span><span class="sf-v">${pN}<small>번</small></span><span class="sf-d">${pN ? '오늘 기록 있어요' : '오늘 기록 없어요'}</span>${spark(p7)}</button>
+    </div>
+    ${(vax || al) ? `<div class="sf-chips">${vax}${al}</div>` : ''}
+  </section>`;
+    } catch (e) { return ''; }
+  }
+  /* 자세한 분석 카드는 접어 두고, 필요할 때만 펼쳐요(펼침 상태는 이 기기에 기억) */
+  function fold(key, title, hint, html) {
+    if (!html) return '';
+    let open = false; try { open = localStorage.getItem('moapet.fold.' + key) === '1'; } catch (e) {}
+    return `<details class="sf-fold" data-fold="${key}"${open ? ' open' : ''}><summary><span class="sf-ft"><b>${esc(title)}</b><small>${esc(hint)}</small></span><i class="sf-chev" aria-hidden="true"></i></summary>${html}</details>`;
+  }
+  document.addEventListener('toggle', function (e) {
+    const d = e.target; if (!d || !d.matches || !d.matches('details.sf-fold')) return;
+    try { localStorage.setItem('moapet.fold.' + d.dataset.fold, d.open ? '1' : '0'); } catch (x) {}
+  }, true);
+  return { hero, fold };
+})();
