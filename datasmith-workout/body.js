@@ -156,7 +156,7 @@
       + '<div class="bsec"><h3 class="sec">이번 주 활동</h3>' + pgs + '</div>'
       + '<div class="bsec"><h3 class="sec">운동 제안 (일반 기준)</h3>' + exH + '</div>'
       + '<div class="bsec"><h3 class="sec">식단 제안 (일반 원칙)</h3>' + diH + '</div>'
-      + '<div class="warn"><b>꼭 확인하세요</b><br>이 내용은 공개된 일반 기준(대한비만학회 BMI 분류, WHO 신체활동 지침 2020, 스포츠영양 학계의 단백질 권장 범위 등)으로 계산한 <b>참고용 정보</b>이며 진단·처방이 아닙니다. 건강 상태·질환·복용 약·임신 여부에 따라 맞지 않을 수 있어요. 목표 설정, 식단 변경, 운동 강도처럼 중요한 결정은 <b>의사·영양사·운동처방사 등 전문가와 상담</b>하세요. 기준은 바뀔 수 있으며 마지막 확인일은 ' + REF_DATE + '입니다.</div></div>';
+      + '<div class="warn"><b>확인해 주세요</b><br>이 내용은 공개된 일반 기준(대한비만학회 BMI 분류, WHO 신체활동 지침 2020, 스포츠영양 학계의 단백질 권장 범위 등)으로 계산한 <b>참고용 정보</b>이며 진단·처방이 아니에요. 건강 상태·질환·복용 약·임신 여부에 따라 맞지 않을 수 있어요. 목표 설정, 식단 변경, 운동 강도처럼 중요한 결정은 <b>의사·영양사·운동처방사 등 전문가와 상담</b>해 보세요. 기준은 바뀔 수 있고 마지막 확인일은 ' + REF_DATE + '이에요.</div></div>';
   }
 
   /* ---------- 설정 화면 ---------- */
@@ -167,12 +167,12 @@
     h += '<div class="fld"><label for="bd-sex">성별</label><select class="sel" id="bd-sex"><option value="">선택 안 함</option>' + [['male', '남성'], ['female', '여성'], ['other', '기타·답하고 싶지 않음']].map(function (o) { return '<option value="' + o[0] + '"' + (sx === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div>';
     h += '<div class="row" style="gap:8px"><div class="fld" style="flex:1"><label for="bd-h">키 (cm)</label><input class="in" id="bd-h" inputmode="decimal" value="' + (p && p.height_cm || '') + '"></div><div class="fld" style="flex:1"><label for="bd-w">몸무게 (kg)</label><input class="in" id="bd-w" inputmode="decimal" value="' + (p && p.weight_kg || '') + '"></div></div>';
     h += '<div class="fld"><label for="bd-y">출생연도 (선택, 기초대사량 추정에만 사용)</label><input class="in" id="bd-y" inputmode="numeric" maxlength="4" placeholder="예: 1990" value="' + (p && p.birth_year || '') + '"></div>';
-    if (!p) h += '<div class="warn"><b>건강 관련 정보 수집·이용 동의</b><ul><li>성별·키·몸무게·출생연도·인바디 수치는 <b>건강 관련 정보</b>입니다.</li><li>목적: 예상 소모 칼로리 계산, 참고용 분석 표시. <b>본인 계정에서만</b> 보이며 커뮤니티·다른 이용자·관리팀에 공개되지 않습니다.</li><li>보관: 삭제할 때까지. 언제든 아래 「신체 정보 모두 삭제」로 철회하면 즉시 삭제돼요. 동의하지 않아도 다른 기능은 그대로 쓸 수 있어요.</li></ul><label class="chk"><input type="checkbox" id="bd-consent"><span>위 내용을 확인했고 건강 관련 정보 수집·이용에 동의합니다.</span></label></div>';
+    if (!p) h += '<div class="warn"><b>건강 관련 정보 수집·이용 동의</b><ul><li>성별·키·몸무게·출생연도·인바디 수치는 <b>건강 관련 정보</b>예요.</li><li>목적: 예상 소모 칼로리 계산, 참고용 분석 표시. <b>본인 계정에서만</b> 보이며 커뮤니티·다른 이용자·관리팀에 공개되지 않아요.</li><li>보관: 삭제할 때까지. 언제든 아래 「신체 정보 모두 삭제」로 철회하면 즉시 삭제돼요. 동의하지 않아도 다른 기능은 그대로 쓸 수 있어요.</li></ul><label class="chk"><input type="checkbox" id="bd-consent"><span>위 내용을 확인했고 건강 관련 정보 수집·이용에 동의합니다.</span></label></div>';
     h += '<button class="btn pri" data-act="bdSave">' + (p ? '저장' : '동의하고 저장') + '</button></div>';
     if (!p) return h;
     h += '<div class="card"><h2>인바디 기록</h2><p class="sub">인바디 결과지 <b>사진은 DATASMITH 로 보내지 않아요.</b> 아래 명령어를 복사해 내가 쓰는 AI 도구(예: ChatGPT·Claude·Gemini)에 사진과 함께 붙여 넣으면 JSON 이 나와요. 그 JSON 을 파일(.json)로 저장해 올려 주세요. 사진 속 이름·ID 같은 개인정보가 AI 도구에 전달되지 않도록 주의하고, 그 도구의 약관과 개인정보 정책은 직접 확인해 주세요.</p>';
     h += '<div class="fld"><label for="bd-pr">AI 명령어</label><textarea class="in" id="bd-pr" rows="7" readonly style="font-size:12px;line-height:1.5">' + esc(PROMPT) + '</textarea></div><div class="row"><button class="btn" data-act="bdCopy">명령어 복사</button><label class="btn" for="bd-file" style="display:inline-flex;align-items:center">인바디 JSON 올리기</label><input type="file" id="bd-file" accept="application/json,.json" hidden></div>';
-    h += '<p class="sub" style="margin-top:8px">같은 날짜로 올리면 그 날 기록을 덮어써요. AI 가 읽은 값은 틀릴 수 있으니 올리기 전에 결과지와 맞는지 확인하세요.</p>';
+    h += '<p class="sub" style="margin-top:8px">같은 날짜로 올리면 그 날 기록을 덮어써요. AI 가 읽은 값은 틀릴 수 있으니 올리기 전에 결과지와 맞는지 확인해 보세요.</p>';
     h += S.body.length ? '<div class="list" style="margin-top:8px">' + S.body.slice(0, 30).map(function (b) {
       var d = b.data; return '<div class="li"><div><b>' + esc(b.measured_at) + '</b><div class="sub">' + [d.weight_kg != null ? '체중 ' + fmt(d.weight_kg) + 'kg' : '', d.skeletal_muscle_kg != null ? '골격근 ' + fmt(d.skeletal_muscle_kg) + 'kg' : '', d.body_fat_pct != null ? '체지방률 ' + fmt(d.body_fat_pct) + '%' : '', d.inbody_score != null ? d.inbody_score + '점' : ''].filter(Boolean).join(' · ') + '</div></div><button class="btn sm dng" data-act="bdDel" data-v="' + b.id + '">삭제</button></div>';
     }).join('') + '</div>' : '<p class="sub">아직 올린 기록이 없어요.</p>';

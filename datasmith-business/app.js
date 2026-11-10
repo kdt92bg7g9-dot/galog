@@ -63,7 +63,7 @@
   function confirmDelete(what, detail) {
     return confirmDlg(what + ' 삭제', esc(what) + '을(를) 삭제할까요?' + (detail ? '<br>' + detail : ''), '삭제', true).then(function (a) {
       if (!a) return false;
-      return confirmDlg('정말 삭제할까요?', '삭제한 데이터는 <b>복원할 수 없어요.</b> 계속할까요?', '영구 삭제', true);
+      return confirmDlg('정말 삭제할까요?', '삭제한 데이터는 <b>복원할 수 없어요.</b> 계속할까요?', '삭제', true);
     });
   }
 
@@ -144,7 +144,7 @@
   function viewOnboard(first) {
     var tp = window.BIZ_TEMPLATES, k, cards = '';
     for (k in tp) cards += '<button type="button" class="tpl" data-act="pick" data-v="' + k + '" aria-pressed="' + (S.tpl === k) + '"><b>' + esc(tp[k].name) + '</b><span>' + esc(tp[k].desc) + '</span></button>';
-    draw((first ? '<p class="tag">DATASMITH BUSINESS</p><h1 style="margin-top:8px">사업장을 만들어 시작하세요</h1><p class="sub" style="margin:6px 0 4px">업종을 고르면 그 업종에 맞는 매출·원가·운영비 항목이 자동으로 채워져요. 만든 뒤에는 항목을 자유롭게 추가·수정할 수 있어요.</p>' :
+    draw((first ? '<p class="tag">DATASMITH BUSINESS</p><h1 style="margin-top:8px">사업장을 만들면 시작할 수 있어요</h1><p class="sub" style="margin:6px 0 4px">업종을 고르면 그 업종에 맞는 매출·원가·운영비 항목이 자동으로 채워져요. 만든 뒤에는 항목을 자유롭게 추가·수정할 수 있어요.</p>' :
       '<h1>새 사업장 만들기</h1><p class="sub" style="margin:6px 0 4px">업종을 고르면 항목이 자동으로 채워져요.</p>') +
       '<div class="tpls">' + cards + '</div>' +
       '<div class="fld"><label for="pname">사업장 이름</label><input class="in" id="pname" maxlength="60" placeholder="예: 성수동 로스터리" value=""></div>' +
@@ -290,7 +290,7 @@
         html += '<div class="card"><h2>재고 품목을 등록해 보세요</h2><p class="sub">재료·상품의 입고와 사용을 기록하면 재고 금액, 회전율, 유통기한 임박 알림이 자동으로 계산돼요.</p>' +
           (sug ? '<button class="btn pri" data-act="sugg">' + esc(window.BIZ_TEMPLATES[tp.template_key].name) + ' 추천 품목 ' + sug.length + '개 추가</button>' : '') + '</div>';
       } else {
-        html += '<div class="card"><h2>품목</h2><p class="sub">' + S.items.filter(function (i) { return !i.archived; }).length + '개 · 입고·사용을 바로 기록하세요</p><div class="list">' + iv.items.map(function (r) {
+        html += '<div class="card"><h2>품목</h2><p class="sub">' + S.items.filter(function (i) { return !i.archived; }).length + '개 · 입고·사용을 바로 기록할 수 있어요</p><div class="list">' + iv.items.map(function (r) {
           var it = r.item, flag = r.expired.length ? '<span class="pill" style="color:var(--err);border-color:var(--err)">유통기한 경과</span>' : r.soon.length ? '<span class="pill" style="color:var(--gold);border-color:var(--gold)">임박</span>' : r.low ? '<span class="pill" style="color:var(--gold);border-color:var(--gold)">부족</span>' : '';
           return '<div class="li" style="' + (it.archived ? 'opacity:.55' : '') + '"><div>' + flag + '<b>' + esc(it.name) + '</b>' + (it.archived ? ' <span class="muted">(보관)</span>' : '') + '</div><div class="a num">' + qf(r.qty) + ' ' + esc(it.unit) + '</div>' +
             '<div class="d">평균 ' + won(r.avg) + '/' + esc(it.unit) + ' · 금액 ' + won(r.value) + (r.next ? ' · 가장 빠른 유통기한 ' + r.next.exp.slice(5).replace('-', '/') + ' (' + dLabel(r.next.days) + ')' : '') + '</div>' +
@@ -401,7 +401,7 @@
       '<tr class="t"><td>운영비 (고정 ' + kfmt(t.F) + ' · 변동 ' + kfmt(t.V) + ')</td><td class="num">' + won(t.F + t.V) + '</td><td class="num">' + pct(t.F + t.V, t.R) + '</td></tr>' + lines('expense') +
       '<tr class="t"><td>영업이익(손실)</td><td class="num ' + (t.OP < 0 ? 'neg' : '') + '">' + sgn(t.OP) + '</td><td class="num">' + pct(t.OP, t.R) + '</td></tr></table>';
     var as = S.repAssets || [];
-    if (as.length) { var dv = rg.ms.reduce(function (a, mm) { return a + as.reduce(function (b2, x) { return b2 + O.depInMonth(x, mm); }, 0); }, 0); if (dv) h += '<h2 class="rp-h">감가상각비 (참고)</h2>' + tblRows([['감가상각비 (비현금 비용)', won(dv)], ['감가상각 반영 영업이익(손실)', sgn(t.OP - dv), '', 't']]) + '<p class="rp-note">영업이익(손실)에는 포함하지 않은 참고 수치이며, 세무 처리는 세무사와 확인하세요.</p>'; }
+    if (as.length) { var dv = rg.ms.reduce(function (a, mm) { return a + as.reduce(function (b2, x) { return b2 + O.depInMonth(x, mm); }, 0); }, 0); if (dv) h += '<h2 class="rp-h">감가상각비 (참고)</h2>' + tblRows([['감가상각비 (비현금 비용)', won(dv)], ['감가상각 반영 영업이익(손실)', sgn(t.OP - dv), '', 't']]) + '<p class="rp-note">영업이익(손실)에는 포함하지 않은 참고 수치이며, 세무 처리는 세무사와 확인해 보세요.</p>'; }
     // 비용 비중
     var costs = S.cats.filter(function (c) { return c.kind !== 'revenue' && t.by[c.id]; }).sort(function (a, b) { return t.by[b.id] - t.by[a.id]; }).slice(0, 6), tot = t.C + t.F + t.V;
     if (costs.length) h += '<h2 class="rp-h">비용이 큰 항목</h2>' + costs.map(function (c) { var p = t.by[c.id] / tot * 100; return '<div class="bar"><span class="n">' + esc(c.name) + '</span><span class="t"><i style="width:' + p.toFixed(1) + '%"></i></span><span class="num">' + p.toFixed(0) + '% · ' + kfmt(t.by[c.id]) + '</span></div>'; }).join('');
@@ -463,7 +463,7 @@
     { k: 'cats', t: '항목 관리', d: '매출·원가·운영비 항목 추가·이름 변경·보관' }
   ];
   function lsSetSafe() {}
-  function disclaimer() { return '<p class="note">참고용 추정이에요. 공제·감면·가산세 등에 따라 실제 세액은 달라지므로, 신고 전에 <b>세무사 상담</b> 또는 국세청(홈택스·126 국세상담센터)에서 확인하세요.</p>'; }
+  function disclaimer() { return '<p class="note">참고용 추정이에요. 공제·감면·가산세 등에 따라 실제 세액은 달라지므로, 신고 전에 <b>세무사 상담</b> 또는 국세청(홈택스·126 국세상담센터)에서 확인해 보세요.</p>'; }
   function srcBox(kind) {
     var s = O.SOURCES[kind]; if (!s) return '';
     var st = O.taxStale(today()), age = st.age, stale = st.stale;
@@ -568,7 +568,7 @@
       head: function (r) { return '원천징수 ' + won(r.tax) + ' · 실수령 ' + won(r.net); },
       view: function (r) { return tblRows([['세전 지급액', won(r.gross)], ['소득세 (' + (r.type === 'other' ? '8%' : '3%') + ')', won(r.income)], ['지방소득세 (소득세의 10%)', won(r.local)], ['원천징수 합계 (' + (r.rate * 100).toFixed(1) + '%)', won(r.tax), '', 't'], ['실수령액', won(r.net), '', 't']]); } },
     vat_general: { name: '부가가치세 (일반과세)', short: '부가세', intro: '매출에 포함된 부가세에서 매입 부가세를 빼서 낼 세금을 계산해요.', prefill: 'vatsales',
-      fields: [seg('incl', '금액 기준', [['1', '부가세 포함'], ['0', '부가세 별도']], '1'), money('sales', '매출 합계 (원)'), money('purchases', '매입 합계 (원)', '세금계산서·카드영수증 등 매입세액 공제 대상만 입력하세요')],
+      fields: [seg('incl', '금액 기준', [['1', '부가세 포함'], ['0', '부가세 별도']], '1'), money('sales', '매출 합계 (원)'), money('purchases', '매입 합계 (원)', '세금계산서·카드영수증 등 매입세액 공제 대상만 입력해 주세요')],
       run: function (i) { return O.calcVatGeneral({ sales: i.sales, purchases: i.purchases, incl: i.incl === '1' }); },
       head: function (r) { return (r.payable >= 0 ? '납부 ' : '환급 ') + won(Math.abs(r.payable)); },
       view: function (r) { return tblRows([['매출 공급가액', won(r.salesSupply)], ['매출세액 (10%)', won(r.salesTax)], ['매입 공급가액', won(r.purchSupply)], ['매입세액 (10%)', won(r.purchTax)], [r.payable >= 0 ? '납부세액' : '환급세액', won(Math.abs(r.payable)), r.payable < 0 ? 'pos' : '', 't']]); } },
@@ -576,7 +576,7 @@
       fields: [{ k: 'sector', t: 'select', label: '업종', opts: O.TAX.simple.sectors.map(function (x) { return [x[0], x[1] + ' (' + Math.round(x[2] * 100) + '%)']; }), def: 'retail' }, money('supply', '공급대가 합계 (원)', '신고 기간 동안 손님에게 받은 금액(부가세 포함)'), money('purchases', '매입 공급대가 (원)', '세금계산서·카드 등을 받은 매입 금액(부가세 포함)'), money('year', '연 공급대가 합계 (선택)', '납부면제(연 4,800만 원 미만) 판단용 — 비우면 위 금액으로 봐요')],
       run: function (i) { return O.calcVatSimple({ sector: i.sector, supply: i.supply, purchases: i.purchases, year: i.year }); },
       head: function (r) { return r.exempt ? '납부 면제' : '납부 ' + won(r.payable); },
-      view: function (r) { return tblRows([['업종 부가가치율', Math.round(r.rate * 100) + '%'], ['매출세액 (공급대가 × 부가가치율 × 10%)', won(r.gross)], ['매입세액공제 (매입 공급대가 × 0.5%)', won(r.credit)], ['납부세액', r.exempt ? '0원 (면제)' : won(r.payable), '', 't']]) + (r.exempt ? '<p class="rp-note">연 공급대가 4,800만 원 미만이라 납부의무가 면제돼요(신고는 해야 해요).</p>' : '') + (r.over ? '<p class="rp-note neg">연 공급대가가 1억 400만 원 이상이면 간이과세가 적용되지 않을 수 있어요. 일반과세 전환 여부를 확인하세요.</p>' : ''); } },
+      view: function (r) { return tblRows([['업종 부가가치율', Math.round(r.rate * 100) + '%'], ['매출세액 (공급대가 × 부가가치율 × 10%)', won(r.gross)], ['매입세액공제 (매입 공급대가 × 0.5%)', won(r.credit)], ['납부세액', r.exempt ? '0원 (면제)' : won(r.payable), '', 't']]) + (r.exempt ? '<p class="rp-note">연 공급대가 4,800만 원 미만이라 납부의무가 면제돼요(신고는 해야 해요).</p>' : '') + (r.over ? '<p class="rp-note neg">연 공급대가가 1억 400만 원 이상이면 간이과세가 적용되지 않을 수 있어요. 일반과세 전환 여부를 확인해 보세요.</p>' : ''); } },
     income: { name: '종합소득세 (사업소득)', short: '종합소득세', intro: '개인사업자·프리랜서의 1년 소득에 대한 세금을 예상해요.', prefill: 'incyear',
       fields: [money('revenue', '총수입금액 (원)', '1년 동안의 매출 합계'), money('expense', '필요경비 (원)', '1년 동안의 원가·운영비 등 비용'), money('deduct', '소득공제 합계 (원)', '기본공제·국민연금·건강보험료 등 공제받는 금액'), money('credit', '세액공제·감면 합계 (원)', '있을 때만'), money('prepaid', '이미 낸 세금 (원)', '3.3% 원천징수·중간예납 등 국세 기준')],
       run: function (i) { return O.calcIncomeTax(i); },
@@ -687,7 +687,7 @@
       var h = head() + monthBar();
       GOALS.forEach(function (g) {
         var row = cur.filter(function (x) { return x.metric === g[0]; })[0], act = goalActual(t, g[0]), gp = row ? O.goalProgress(g[0], act, row.target) : null;
-        h += '<div class="card"><h2>' + g[1] + '</h2>' + (gp ? '<p class="sub">' + g[2] + ' ' + won(act) + ' / 목표 ' + won(row.target) + ' (' + Math.round(gp.pct) + '%)</p><div class="bep" role="img" aria-label="' + g[1] + ' ' + Math.round(gp.pct) + '%"><i class="' + (gp.ok || g[0] !== 'cost_cap' ? '' : 'lo') + '" style="width:' + Math.min(100, Math.max(0, gp.pct)) + '%"></i></div><p class="sub ' + ((g[0] === 'cost_cap' ? !gp.ok : false) ? 'neg' : '') + '" style="margin-top:6px">' + (g[0] === 'cost_cap' ? (gp.ok ? '한도까지 ' + won(gp.left) + ' 남았어요' : '한도를 ' + won(-gp.left) + ' 넘었어요') : (gp.ok ? '목표를 달성했어요' : '목표까지 ' + won(gp.left) + ' 남았어요')) + '</p>' : '<p class="sub">아직 목표가 없어요. 아래에 금액을 입력하세요. (' + g[3] + ')</p>');
+        h += '<div class="card"><h2>' + g[1] + '</h2>' + (gp ? '<p class="sub">' + g[2] + ' ' + won(act) + ' / 목표 ' + won(row.target) + ' (' + Math.round(gp.pct) + '%)</p><div class="bep" role="img" aria-label="' + g[1] + ' ' + Math.round(gp.pct) + '%"><i class="' + (gp.ok || g[0] !== 'cost_cap' ? '' : 'lo') + '" style="width:' + Math.min(100, Math.max(0, gp.pct)) + '%"></i></div><p class="sub ' + ((g[0] === 'cost_cap' ? !gp.ok : false) ? 'neg' : '') + '" style="margin-top:6px">' + (g[0] === 'cost_cap' ? (gp.ok ? '한도까지 ' + won(gp.left) + ' 남았어요' : '한도를 ' + won(-gp.left) + ' 넘었어요') : (gp.ok ? '목표를 달성했어요' : '목표까지 ' + won(gp.left) + ' 남았어요')) + '</p>' : '<p class="sub">아직 목표가 없어요. 아래에 금액을 입력해 주세요. (' + g[3] + ')</p>');
         if (canE('goal')) h += '<div class="row" style="margin-top:10px;gap:8px"><input class="in num grow" id="g-' + g[0] + '" data-fmt="1" inputmode="numeric" placeholder="목표 금액(원)" value="' + (row ? Math.round(row.target).toLocaleString('ko-KR') : '') + '" aria-label="' + g[1] + '"><button class="btn pri" data-act="goalsave" data-m="' + g[0] + '" style="min-height:46px">저장</button>' + (row ? '<button class="btn" data-act="goaldel" data-m="' + g[0] + '" style="min-height:46px">삭제</button>' : '') + '</div>';
         h += '</div>';
       });
@@ -744,7 +744,7 @@
     }).catch(fail);
   }
   function joinCard() {
-    return '<p class="note">다른 사람의 사업장에 함께 쓰려면 DATASMITH <a href="/account.html#share">내 계정 &gt; 함께 쓰기</a>에서 연결하세요. 상대가 Business 공유를 켜면 이 화면에 나타나요.</p>';
+    return '<p class="note">다른 사람의 사업장에 함께 쓰려면 DATASMITH <a href="/account.html#share">내 계정 &gt; 함께 쓰기</a>에서 연결해 주세요. 상대가 Business 공유를 켜면 이 화면에 나타나요.</p>';
   }
   function viewSetMember() {
     var p = curP(), m = (S.mine || {})[S.pid] || {};
@@ -906,8 +906,8 @@
     rpcsv: function () { repCsv(); },
     rpcopy: function () {
       if (!S.rep) return; var tx = repSummaryText(S.rep.d, curP().name);
-      var done = function () { toast('요약을 복사했어요. 메신저에 붙여넣기 하세요'); };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(tx).then(done, function () { toast('복사하지 못했어요', true); }); else toast('이 브라우저에서는 복사가 안 돼요', true);
+      var done = function () { toast('요약을 복사했어요. 메신저에 붙여넣어 주세요'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(tx).then(done, function () { toast('복사하지 못했어요. 길게 눌러 직접 복사해 주세요', true); }); else toast('이 브라우저에서는 복사가 안 돼요', true);
     },
     fixrec: function () {
       var due = S.fixDue || []; if (!due.length) return;
@@ -1064,7 +1064,7 @@
         if (!v) return;
         guard(function () { return S.sb.rpc('biz_invite_create', { p_profile: S.pid, p_perms: permFrom(v, 'p_'), p_label: v.label || '' }).then(function (r) {
           if (r.error) throw r.error;
-          return sheet('<h2>초대 코드</h2><p class="sub">지금만 볼 수 있어요. 복사해서 안전하게 전달하세요. (7일·1회)</p><div class="code" id="inv-code">' + esc(r.data) + '</div><div class="row"><button class="btn" data-m="cancel">닫기</button><button class="btn pri" data-m="copy">복사</button></div>').then(function (x) {
+          return sheet('<h2>초대 코드</h2><p class="sub">지금만 볼 수 있어요. 복사해서 안전하게 전달해 주세요. (7일·1회)</p><div class="code" id="inv-code">' + esc(r.data) + '</div><div class="row"><button class="btn" data-m="cancel">닫기</button><button class="btn pri" data-m="copy">복사</button></div>').then(function (x) {
             if (x && x._m === 'copy' && navigator.clipboard) navigator.clipboard.writeText(r.data).then(function () { toast('코드를 복사했어요'); }, function () {});
             viewMembers();
           });
@@ -1196,7 +1196,7 @@
     mv: function (b) { openMove(b.dataset.id, b.dataset.k); },
     more: function (b) {
       var it = S.items.filter(function (i) { return i.id === b.dataset.id; })[0]; if (!it) return;
-      sheet('<h2>' + esc(it.name) + '</h2><p>필요한 작업을 선택하세요.</p><div class="row" style="justify-content:stretch"><button class="btn" style="flex:1" data-m="waste">폐기 기록</button><button class="btn" style="flex:1" data-m="adjust">실사 조정</button></div><div class="row" style="justify-content:stretch;margin-top:8px"><button class="btn" style="flex:1" data-m="edit">이름·설정 수정</button><button class="btn" style="flex:1" data-m="arch">' + (it.archived ? '보관 해제' : '보관') + '</button></div><div class="row" style="margin-top:8px"><button class="btn dng" data-m="del">품목 삭제</button><button class="btn" data-m="cancel">닫기</button></div>').then(function (v) {
+      sheet('<h2>' + esc(it.name) + '</h2><p>필요한 작업을 골라 주세요.</p><div class="row" style="justify-content:stretch"><button class="btn" style="flex:1" data-m="waste">폐기 기록</button><button class="btn" style="flex:1" data-m="adjust">실사 조정</button></div><div class="row" style="justify-content:stretch;margin-top:8px"><button class="btn" style="flex:1" data-m="edit">이름·설정 수정</button><button class="btn" style="flex:1" data-m="arch">' + (it.archived ? '보관 해제' : '보관') + '</button></div><div class="row" style="margin-top:8px"><button class="btn dng" data-m="del">품목 삭제</button><button class="btn" data-m="cancel">닫기</button></div>').then(function (v) {
         if (!v) return;
         if (v._m === 'waste' || v._m === 'adjust') return openMove(it.id, v._m);
         if (v._m === 'edit') return editItem(it);

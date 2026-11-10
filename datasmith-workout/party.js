@@ -81,7 +81,7 @@
       var cheerBtn = d.live && !m.is_me && m.status === 'joined' && me && me.status === 'joined' ? '<button class="btn sm" data-act="partyCheer" data-v="' + esc(m.user_id) + '">응원 ' + (m.cheers || 0) + '</button>' : (m.cheers ? '<span class="sub">응원 ' + m.cheers + '</span>' : '');
       return '<div class="li"><div style="min-width:0"><b>' + (m.is_me ? '나' : esc(m.name)) + '</b>' + (m.is_host ? ' <span class="badge">주최</span>' : '') + '<div style="margin-top:3px">' + memberLine(m) + '</div></div><div>' + cheerBtn + '</div></div>';
     }).join('') + '</div></div>';
-    if (me && me.status === 'invited' && d.live) h += '<div class="card"><h2>초대받았어요</h2><p class="sub">참여하면 내가 운동하는 동안의 종목·세트·경과 시간이 파티원에게 보입니다.</p><div class="row"><button class="btn" data-act="partyNo" data-v="' + esc(d.id) + '">거절</button><button class="btn pri" data-act="partyYes" data-v="' + esc(d.id) + '">참여하기</button></div></div>';
+    if (me && me.status === 'invited' && d.live) h += '<div class="card"><h2>초대받았어요</h2><p class="sub">참여하면 내가 운동하는 동안의 종목·세트·경과 시간이 파티원에게 보여요.</p><div class="row"><button class="btn" data-act="partyNo" data-v="' + esc(d.id) + '">거절</button><button class="btn pri" data-act="partyYes" data-v="' + esc(d.id) + '">참여하기</button></div></div>';
     if (me && me.status === 'joined' && d.live) h += '<div class="row" style="justify-content:space-between"><button class="btn" data-act="partyLeave" data-v="' + esc(d.id) + '">파티에서 나가기</button>' + (host ? '<button class="btn dng" data-act="partyEnd" data-v="' + esc(d.id) + '">파티 종료</button>' : '') + '</div>';
     return h;
   }

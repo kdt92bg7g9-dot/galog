@@ -97,13 +97,13 @@
       + '<div class="fld"><label>계좌번호 (선택)</label><input class="in" data-f="account_no" inputmode="numeric" maxlength="40" value="' + esc(r.account_no || '') + '" autocomplete="off"></div>'
       + '<div class="fld"><label>예금주 (선택)</label><input class="in" data-f="holder" maxlength="30" value="' + esc(r.holder || '') + '" autocomplete="off"></div>'
       + '<div class="fld"><label>메모 (선택)</label><textarea class="in" data-f="memo" maxlength="200" rows="2" style="height:auto;padding:10px 14px">' + esc(r.memo || '') + '</textarea></div>'
-      + '<p class="sub" style="font-size:12px">주민등록번호는 저장되지 않습니다.</p>'
+      + '<p class="sub" style="font-size:12px">주민등록번호는 저장되지 않아요.</p>'
       + '<div class="row spread">' + (r.id ? '<button class="btn dng" data-m="del">삭제</button>' : '') + '<span class="grow"></span><button class="btn" data-m="cancel">취소</button><button class="btn pri" data-m="ok">저장</button></div>';
   }
   function openForm(r) {
     C.sheet(form(r), function (v) { var b = build(v); return b.err; }).then(function (v) {
       if (!v) return;
-      if (v._m === 'del') return C.confirmDlg('삭제', '<b>' + esc(r.name) + '</b> 님을 주소록에서 삭제할까요? 경조사 기록은 그대로 남습니다.', '삭제', true).then(function (ok) { if (ok) removeRows([r]); });
+      if (v._m === 'del') return C.confirmDlg('삭제', '<b>' + esc(r.name) + '</b> 님을 주소록에서 삭제할까요? 경조사 기록은 그대로 남아요.', '삭제', true).then(function (ok) { if (ok) removeRows([r]); });
       var b = build(v); if (b.err) return C.toast(b.err, true); var f = dbf(b.v);
       var p = r.id ? C.S.sb.from(T).update(f).eq('id', r.id).select().single() : C.S.sb.from(T).insert(f).select().single();
       p.then(function (x) { if (x.error) throw x.error; if (r.id) A.rows = A.rows.map(function (o) { return o.id === r.id ? x.data : o; }); else A.rows.push(x.data); sortRows(); draw(); C.toast('저장했어요'); })
@@ -235,7 +235,7 @@
   C.ACT.abdel = function () {
     var ids = selIds(); if (!ids.length) return; var L = ids.map(byId).filter(Boolean);
     C.confirmDlg(ids.length + '명 삭제', '선택한 <b>' + ids.length + '명</b>을 주소록에서 삭제해요. 경조사 기록은 그대로 남아요. 바로 뒤에는 「되돌리기」를 누를 수 있지만, 화면을 나가면 복구할 수 없어요.', '삭제', true,
-      '<label class="chk"><input type="checkbox" data-f="bk" checked><span>삭제 전에 이 기기에 CSV 백업 저장<em>계좌번호가 들어 있으니 보관에 주의하세요</em></span></label>').then(function (v) {
+      '<label class="chk"><input type="checkbox" data-f="bk" checked><span>삭제 전에 이 기기에 CSV 백업 저장<em>계좌번호가 들어 있으니 보관에 신경 써 주세요</em></span></label>').then(function (v) {
       if (!v) return; if (v.bk) C.download('주소록_삭제전_백업_' + D.today() + '.csv', toCsv(L), 'text/csv;charset=utf-8'); removeRows(L);
     });
   };
