@@ -415,7 +415,7 @@
       c.querySelector('h3').textContent = s.t; c.querySelector('p').textContent = s.d;
     } else {
       c.innerHTML = '<div class="k"><span>' + t.name.toUpperCase() + '</span><span>' + n + ' / ' + n + '</span></div><h3>이제 시작해 보세요</h3><p>핵심 기능을 둘러봤어요. 언제든 왼쪽 아래 「?」 버튼이나 내 계정 &gt; 튜토리얼에서 다시 볼 수 있어요.</p>'
-        + '<div class="cs"><b>어렵거나 잘 모르겠나요?</b><br>전문 컨설턴트가 1:1로 도와드리는 컨설팅(맞춤형 시작·데이터 옮기기)이 있어요. 편하게 문의해 주세요.<button type="button" class="pri" data-a="consult" style="margin-top:8px">컨설팅 문의하기</button></div>'
+        + '<div class="cs"><b>어렵거나 잘 모르겠나요?</b><br>전문 컨설턴트가 1:1로 도와드리는 컨설팅(맞춤형 시작·데이터 옮기기)이 있어요. 현재는 Business 서비스에서 받을 수 있어요. 편하게 문의해 주세요.<button type="button" class="pri" data-a="consult" style="margin-top:8px">컨설팅 문의하기</button></div>'
         + '<div class="bar"><div class="dots">' + dots + '</div><button type="button" data-a="prev">이전</button><button type="button" data-a="done">시작하기</button></div>';
     }
     var f = c.querySelector('[data-a=next],[data-a=done]'); if (f) f.focus({ preventScroll: true });

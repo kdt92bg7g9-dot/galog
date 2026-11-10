@@ -78,6 +78,7 @@ window.DS_LOGO = (function () {
       .replace(/LIVERA\s*OS/gi, 'DATASMITH').replace(/LIVERA/gi, 'DATASMITH')
       .replace(/(^|[^A-Za-z])business(?=\s*이용)/g, '$1Business')
       .replace(/(등급이?\s*)(free|plus|premium|elite|master|business|super)(?![A-Za-z])/gi, function (m, a, t) { return a + t.charAt(0).toUpperCase() + t.slice(1).toLowerCase(); })
+      .replace(/(^|[^A-Za-z0-9_\/.@-])(free|plus|premium|elite|master|super)(?![A-Za-z0-9_\/@-])/g, function (m, a, t) { return a + t.charAt(0).toUpperCase() + t.slice(1); })
       .replace(/DATASMITH\s+DATASMITH/g, 'DATASMITH');
   };
 })();
@@ -755,4 +756,5 @@ if (document.body) __liveraMountCbar(); else document.addEventListener('DOMConte
 (function () { try { if (window.DS_ERRLOG) return; var t = document.createElement('script'); t.src = '/ds-errlog.js?v=3.0.0'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 (function () { try { if (window.DS_TRAFFIC) return; var t = document.createElement('script'); t.src = '/ds-traffic.js?v=0'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 (function () { try { if (window.DS_COVER || /^\/admin-/.test(location.pathname)) return; var t = document.createElement('script'); t.src = '/datasmith-cover.js?v=0'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
+(function () { try { if (window.DS_FOLD || !/^\/datasmith-(pet|workout|business|cnc|cv|asset)(\/|$)/.test(location.pathname)) return; var t = document.createElement('script'); t.src = '/datasmith-fold.js?v=0'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 (function () { try { if (document.getElementById('ds-back-js') || window.DS_BACK) return; var t = document.createElement('script'); t.id = 'ds-back-js'; t.src = '/datasmith-back.js?v=3.0.4'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();

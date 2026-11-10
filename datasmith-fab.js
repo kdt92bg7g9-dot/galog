@@ -12,8 +12,7 @@
   function act(name, data) { var app = q('#app'); if (!app) return; var b = document.createElement('button'); b.type = 'button'; b.hidden = true; b.setAttribute('data-act', name); if (data) for (var k in data) b.setAttribute('data-' + k, data[k]); app.appendChild(b); b.click(); if (b.parentNode) b.parentNode.removeChild(b); }
   var CFG = {
     pet: { label: '기록 추가', ready: function () { return !!q('#railNav .nav-item[data-v="health"]') && !document.body.classList.contains('locked'); },
-      items: [['건강 기록', 'health'], ['내원 기록', 'visits'], ['산책·활동', 'activity'], ['급여·행동', 'log'], ['음수량', 'water']],
-      go: function (v) { var b = q('#railNav .nav-item[data-v="' + v + '"]'); if (b) b.click(); } },
+      go: function () { var b = document.createElement('button'); b.type = 'button'; b.hidden = true; b.setAttribute('data-act', 'quick-menu'); document.body.appendChild(b); b.click(); b.remove(); } },   /* Pet: 「기록 유형 선택」 시트를 바로 열어요 */
     cv: { label: '항목 추가', ready: function () { return !!q('.side__nav [data-tab="sections"]') && !!q('#ds-tabs'); },
       items: [['섹션 편집', 'sections'], ['일괄 관리', 'bulk']],
       go: function (v) { var b = q('.side__nav [data-tab="' + v + '"]'); if (b) b.click(); } },
@@ -31,7 +30,8 @@
 
   var css = '#ds-fab{position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:60;display:none}' +
     '#ds-fab.on{display:block}' +
-    '#ds-fab .fb{width:56px;height:56px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;cursor:pointer;background:var(--u-acc,var(--gold,#E8B04B));color:var(--u-on,var(--goldink,#1A1306));box-shadow:0 6px 20px rgba(0,0,0,.28);-webkit-tap-highlight-color:transparent}' +
+        '#ds-fab .fb{width:56px;height:56px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;cursor:pointer;background:var(--u-acc,var(--gold,#E8B04B));color:var(--u-on,var(--goldink,#1A1306));box-shadow:0 6px 20px rgba(0,0,0,.28);-webkit-tap-highlight-color:transparent}' +
+    '@media (max-width:760px){#ds-fab{right:10px}#ds-fab .fb{width:48px;height:48px}}' +
     '#ds-fab .fb:active{opacity:.85}#ds-fab .fb svg{transition:transform .2s}#ds-fab.open .fb svg{transform:rotate(45deg)}' +
     '#ds-fab .fm{position:absolute;right:0;bottom:calc(100% + 8px);display:flex;flex-direction:column;align-items:flex-end;gap:8px;visibility:hidden;opacity:0;transform:scale(.95);transform-origin:bottom right;transition:all .15s}' +
     '#ds-fab.open .fm{visibility:visible;opacity:1;transform:none}' +
@@ -51,7 +51,7 @@
   document.addEventListener('pointerdown', function (e) { if (box.classList.contains('open') && !box.contains(e.target)) setOpen(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
 
-  function sync() { try { mount(); var ok = CFG.ready() && !document.querySelector('.modal.open,[role=dialog]:not([hidden]),#onb.on'); box.classList.toggle('on', !!ok); if (!ok) setOpen(false); } catch (e) {} }
+  function sync() { try { mount(); var ok = CFG.ready() && !document.querySelector('.modal.open,.modal.on,.sheet.on,[role=dialog]:not([hidden]):not(.lvi-wrap):not([id^=ds-]),#onb.on'); box.classList.toggle('on', !!ok); if (!ok) setOpen(false); } catch (e) {} }
   var t = 0; function queue() { if (!t) t = setTimeout(function () { t = 0; sync(); }, 150); }
   function start() { sync(); try { new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-selected', 'class', 'hidden'] }); } catch (e) {} setInterval(sync, 2000); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();

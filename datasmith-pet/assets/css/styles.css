@@ -522,11 +522,8 @@ img{display:block;max-width:100%}
   .mobile-bar button .dot{width:4px;height:4px;border-radius:50%;background:currentColor;opacity:0}
   .mobile-bar button.on .dot{opacity:1}
   .main{padding-bottom:96px}
-  /* 모바일: 「＋ 기록」은 오른쪽 가운데 동그란 ＋ 버튼으로(아래 줄은 뒤로·도움말·새로고침·목표·문의 창이 한 줄로 써요) */
-  .fab{top:calc(50% - 24px);bottom:auto;transform:none;right:8px;width:48px;height:48px;min-height:48px!important;padding:0;border-radius:50%;justify-content:center;gap:0;font-size:0;opacity:.9}
-  .fab,.fab::before{color:var(--u-on,#fff)}
-  .fab::before{content:"＋";font-size:26px;font-weight:400;line-height:1}
-  body:has(#ds-fab.on) .fab{display:none}
+  /* 기록 「＋」 버튼은 다른 서비스와 같은 공통 버튼(#ds-fab)을 써요 — Pet 자체 버튼은 숨겨요 */
+  .fab{display:none!important}
   .page-head{margin-top:22px}
   .snap{grid-template-columns:repeat(3,1fr)}
 }

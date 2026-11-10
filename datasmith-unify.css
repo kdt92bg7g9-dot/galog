@@ -357,3 +357,8 @@ html[data-ds-service="pet"][data-ds-theme="dark"] .h-cell,html[data-ds-service="
   html[data-ds-service="pet"] .ds-tabs{background:linear-gradient(var(--u-soft),var(--u-soft)),linear-gradient(var(--u-bg),var(--u-bg))!important}
   html[data-ds-service="cv"] .ds-tabs{background:var(--u-bg)!important}}
 }
+
+/* Pet 알러젠 칩(선택됨) — 다크모드에서 글씨가 배경에 묻히던 문제 */
+html[data-ds-service="pet"] .chip.sig.on,html[data-ds-service="pet"][data-ds-theme="dark"] .chip.sig.on{background:var(--u-acc);border-color:var(--u-acc);color:var(--u-on);box-shadow:none}
+html[data-ds-service="pet"] .chip.sig.on .pct{background:rgba(0,0,0,.18);color:inherit}
+html[data-ds-service="pet"][data-ds-theme="dark"] .chip.on:not(.sig),html[data-ds-service="pet"][data-ds-theme="dark"] .vf-chip.on{background:var(--u-acc);border-color:var(--u-acc);color:var(--u-on)}
