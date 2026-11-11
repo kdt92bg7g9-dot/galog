@@ -120,7 +120,7 @@ function render(d){
 }
 async function load(){
   $('msg').className='msg';$('msg').textContent='불러오는 중이에요';
-  var p=pick(),dvv=$('dv').value;var r=await sb.rpc('admin_traffic_summary',dvv?{p_days:p.d,p_service:p.s||null,p_device:dvv}:{p_days:p.d,p_service:p.s||null});
+  var p=pick(),dvv=$('dv').value;var r=await sb.rpc('admin_traffic_summary',{p_days:p.d,p_service:p.s||null,p_device:dvv||null});
   if(r.error&&dvv){$('dv').value='';r=await sb.rpc('admin_traffic_summary',{p_days:p.d,p_service:p.s||null});if(!r.error){$('msg').className='msg bad';$('msg').textContent='기기별 보기는 SQL 1072 실행 후 사용할 수 있어요. 전체 기기로 보여드려요.';render(r.data||{});return}}
   if(r.error){$('msg').className='msg bad';$('msg').textContent='불러오지 못했어요 — '+r.error.message+' (SQL 1061 실행 여부를 확인해 주세요)';return}
   $('msg').textContent='';render(r.data||{});
