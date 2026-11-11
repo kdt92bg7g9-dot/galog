@@ -8,12 +8,12 @@
   var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co';
   var SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
   var APPS = [
-    { key: 'asset', name: 'Asset', ko: 'Asset', lbl: '자산관리 · 물품관리', cd: '#8FBFE3', cl: '#2B4C7E', desc: '내 자산 · 가치 관리', url: '/datasmith-asset/' },
-    { key: 'pet', name: 'Pet', ko: 'Pet', lbl: '반려동물 · 건강기록', cd: '#7FD1B9', cl: '#0F4A3F', desc: '반려동물 라이프 · 케어 기록', url: '/datasmith-pet/' },
-    { key: 'cv', name: 'CV', ko: '이력서·포트폴리오', lbl: '이력서 · 포트폴리오', cd: '#C0CE7A', cl: '#5F6E1E', desc: '이력서 · 포트폴리오', url: '/datasmith-cv/#/admin' },
-    { key: 'business', name: 'Business', ko: 'Business', lbl: '매출 · 손익 관리', cd: '#E8B04B', cl: '#8A5F10', desc: '매출 · 손익 · 업종별 관리', url: '/datasmith-business/' },
-    { key: 'workout', name: 'Workout', ko: 'Workout', lbl: '운동기록 · 분석', cd: '#F0A58F', cl: '#9A3D2B', desc: '종합 운동 기록 · 분석 · 커뮤니티', url: '/datasmith-workout/' },
-    { key: 'envelope', name: 'Envelope', ko: 'Envelope', lbl: '경조사 · 축의·부의', cd: '#D79AAE', cl: '#94506A', desc: '경조사 장부 · 주고받은 경조사비', url: '/datasmith-envelope/' }
+    { key: 'asset', kw: ['자산관리', '물품관리', '감가상각'], kwx: ['처분 손익', '구독·고정비', '중고 시세', '영수증 보관'], name: 'Asset', ko: 'Asset', lbl: '자산관리 · 물품관리', cd: '#8FBFE3', cl: '#2B4C7E', desc: '내 자산 · 가치 관리', url: '/datasmith-asset/' },
+    { key: 'pet', kw: ['건강기록', '예방접종', '산책'], kwx: ['체중', '사료·급여', '함께 쓰기', '통계'], name: 'Pet', ko: 'Pet', lbl: '반려동물 · 건강기록', cd: '#7FD1B9', cl: '#0F4A3F', desc: '반려동물 라이프 · 케어 기록', url: '/datasmith-pet/' },
+    { key: 'cv', kw: ['이력서', '포트폴리오', 'PDF 저장'], kwx: ['영문 번역', '공유 코드', '조회 기록'], name: 'CV', ko: '이력서·포트폴리오', lbl: '이력서 · 포트폴리오', cd: '#C0CE7A', cl: '#5F6E1E', desc: '이력서 · 포트폴리오', url: '/datasmith-cv/#/admin' },
+    { key: 'business', kw: ['매출', '손익', '재고'], kwx: ['고정비', '세금 계산', '거래처', '보고서'], name: 'Business', ko: 'Business', lbl: '매출 · 손익 관리', cd: '#E8B04B', cl: '#8A5F10', desc: '매출 · 손익 · 업종별 관리', url: '/datasmith-business/' },
+    { key: 'workout', kw: ['운동기록', '루틴', '분석'], kwx: ['동작 영상', '인바디', '커뮤니티', '랭킹'], name: 'Workout', ko: 'Workout', lbl: '운동기록 · 분석', cd: '#F0A58F', cl: '#9A3D2B', desc: '종합 운동 기록 · 분석 · 커뮤니티', url: '/datasmith-workout/' },
+    { key: 'envelope', kw: ['경조사', '축의금', '부의금'], kwx: ['주소록', '답례', '분석', '한 번에 불러오기'], name: 'Envelope', ko: 'Envelope', lbl: '경조사 · 축의·부의', cd: '#D79AAE', cl: '#94506A', desc: '경조사 장부 · 주고받은 경조사비', url: '/datasmith-envelope/' }
   ];
   var OPEN_APPS = {};
   var TIER_KO = { free: 'Free', plus: 'Plus', premium: 'Premium', elite: 'Elite', master: 'Master', business: 'Business', super: 'Super' };
@@ -314,6 +314,15 @@
     envelope: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1.6 2.3L12 12.1l6.4-4.8H5.6z"/></svg>',
     business: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9 3h6a1 1 0 0 1 1 1v2h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4V4a1 1 0 0 1 1-1zm1 2v1h4V5h-4zm-6 7v6h16v-6h-7v1.5h-2V12H4z"/></svg>'
   };
+  /* 앱 바로가기 칸: 서비스 이름 대신 대표 키워드 3개, 나머지는 「+n」을 누르면 펼쳐져요(펼친 상태는 이 화면에서만 기억) */
+  var kwOpen = {};
+  function kwHtml(a) {
+    var k = a.kw || [], x = a.kwx || [], open = !!kwOpen[a.key];
+    if (!k.length) return '<span class="lbl">' + esc(a.name) + '</span><span class="kl">' + esc(a.lbl || '') + '</span>';
+    return '<span class="kws">' + k.map(function (t) { return '<span class="kw">' + esc(t) + '</span>'; }).join('')
+      + (open ? x.map(function (t) { return '<span class="kw x">' + esc(t) + '</span>'; }).join('') : '')
+      + (x.length ? '<span class="kw more" data-kwmore="' + a.key + '" title="' + (open ? '접기' : '키워드 더 보기') + '">' + (open ? '접기' : '+' + x.length) + '</span>' : '') + '</span>';
+  }
   var dockEdit = false;
   function renderDock() {
     var d = $('os-dock');
@@ -326,9 +335,9 @@
       if (dockEdit) return '<button type="button" class="dk ed' + (isH ? ' off' : '') + '" data-dkedit="' + a.key + '" aria-label="' + esc(a.name) + (isH ? ' 바로가기에 추가' : ' 바로가기에서 빼기') + '" style="--scd:' + a.cd + ';--scl:' + a.cl + '"><span class="bdg">' + (isH ? '+' : '−') + '</span><span class="ic">' + (APPICO[a.key] || esc(a.ko.charAt(0))) + '</span><span class="lbl">' + esc(a.name) + '</span></button>';
       var pinned = (P.favs || []).indexOf(a.key) >= 0;
       var ran = P.recent && P.recent[a.key] && (Date.now() - new Date(P.recent[a.key]).getTime() < 30 * 60000);
-      return '<button type="button" class="dk' + (st.ok ? '' : ' lk') + (pinned ? ' pinned' : '') + (ran ? ' running' : '') + '" data-app="' + a.key + '" style="--scd:' + a.cd + ';--scl:' + a.cl + '">'
+      return '<button type="button" class="dk' + (st.ok ? '' : ' lk') + (pinned ? ' pinned' : '') + (ran ? ' running' : '') + '" data-app="' + a.key + '" aria-label="' + esc(a.name) + ' — ' + esc((a.kw || []).join(', ')) + '" style="--scd:' + a.cd + ';--scl:' + a.cl + '">'
         + (pinned ? '<span class="pin">◆</span>' : '')
-        + '<span class="ic">' + (APPICO[a.key] || esc(a.ko.charAt(0))) + '</span><span class="lbl">' + esc(a.name) + '</span><span class="kl">' + esc(a.lbl || '') + '</span><span class="run"></span></button>';
+        + '<span class="ic">' + (APPICO[a.key] || esc(a.ko.charAt(0))) + '</span>' + kwHtml(a) + '<span class="run"></span></button>';
     };
     /* 서비스 묶음(Wealth · Health · Social)별로 한 칸씩 — 묶음 정보는 global-nav.js 의 DS_CATS·각 서비스의 cat */
     var shown = APPS.filter(function (a) { return dockEdit || hid.indexOf(a.key) < 0; }), catOf = {};
@@ -502,46 +511,35 @@
     if (P.onb) { window.__dsOnb = 'done'; return; }
     var created = Date.parse(window.DS_user && window.DS_user.created_at), force = /[?&]onboard=1\b/.test(location.search);
     if (!force && (!created || Date.now() - created > 7 * 864e5 || (P.dockHide && P.dockHide.length))) { window.__dsOnb = 'done'; return; }
-    var CATS = window.DS_CATS || [], SV = window.DS_SERVICES || [], catOf = {};
-    SV.forEach(function (x) { if (x.cat) catOf[x.key] = x.cat; });
-    if (!CATS.length) { window.__dsOnb = 'done'; return; }
     onbDone = true; window.__dsOnb = 'shown';
-    var KO = { wealth: ['자산관리', '내 물건·자산과 매출을 기록해요'], health: ['건강', '운동과 반려동물 돌봄을 기록해요'], social: ['소셜', '경조사와 이력을 기록해요'] };
-    var pickC = {}, pickS = {}, step = 1;
+    var pickS = {}, open = {};
     var ov = document.createElement('div'); ov.id = 'os-onb'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'os-onb-h');
-    function chip(on, attrs, inner) { return '<button type="button" class="oc' + (on ? ' on' : '') + '" aria-pressed="' + !!on + '" ' + attrs + '>' + inner + '<i aria-hidden="true">✓</i></button>'; }
     function draw() {
-      var h;
-      if (step === 1) {
-        h = '<p class="st">1 / 2</p><h2 id="os-onb-h">관심 있는 분야를 골라 주세요</h2><p class="sub">여러 개를 골라도 돼요. 고른 분야에 맞는 서비스를 추천해 드려요.</p><div class="ol">'
-          + CATS.map(function (c) { var k = KO[c.key] || [c.name, c.desc]; return chip(pickC[c.key], 'data-c="' + c.key + '"', '<span><b>' + esc(k[0]) + '</b><small>' + esc(k[1]) + '</small></span>'); }).join('')
-          + '</div><div class="ob"><button type="button" class="sk" data-o="skip">나중에 할게요</button><button type="button" class="pri" data-o="next"' + (CATS.some(function (c) { return pickC[c.key]; }) ? '' : ' disabled') + '>다음</button></div>';
-      } else {
-        var groups = CATS.map(function (c) { return { c: c, on: !!pickC[c.key], items: APPS.filter(function (a) { return catOf[a.key] === c.key; }) }; });
-        groups.sort(function (x, y) { return (y.on ? 1 : 0) - (x.on ? 1 : 0); });
-        h = '<p class="st">2 / 2</p><h2 id="os-onb-h">이 서비스들을 추천해요</h2><p class="sub">홈의 「앱 바로가기」에 둘 서비스를 확인해 주세요. 나중에 「편집」에서 언제든 바꿀 수 있어요.</p>'
-          + groups.map(function (g) {
-            return '<div class="og"><div class="ogt">' + esc(g.c.name) + (g.on ? '<em>추천</em>' : '') + '</div><div class="ol two">' + g.items.map(function (a) {
-              var lock = !appState(a.key).ok;
-              return chip(pickS[a.key], 'data-s="' + a.key + '" style="--scd:' + a.cd + '"', '<span><b>' + esc(a.name) + '</b><small>' + esc(a.lbl || a.desc || '') + (lock ? ' · 멤버십 확인 필요' : '') + '</small></span>');
-            }).join('') + '</div></div>';
-          }).join('')
-          + '<div class="ob"><button type="button" class="sk" data-o="back">이전</button><button type="button" class="pri" data-o="done"' + (APPS.some(function (a) { return pickS[a.key]; }) ? '' : ' disabled') + '>이대로 시작하기</button></div>';
-      }
-      ov.innerHTML = '<div class="bx">' + h + '</div>';
-      var f = ov.querySelector('.pri:not([disabled])') || ov.querySelector('.oc'); if (f) try { f.focus({ preventScroll: true }); } catch (e) {}
+      var n = APPS.filter(function (a) { return pickS[a.key]; }).length;
+      var h = '<div class="ot"><img src="/brand/mark.svg" alt="DATASMITH" width="32" height="32"><span>시작하기</span></div><h2 id="os-onb-h">가장 관심 있는 분야는?</h2><p class="sub">여러 개를 골라도 돼요. 고른 분야가 홈의 「앱 바로가기」에 놓여요. 나중에 언제든 바꿀 수 있어요.</p><div class="ol two">'
+        + APPS.map(function (a) {
+          var on = !!pickS[a.key], k = a.kw || [a.lbl || a.name], x = a.kwx || [], op = !!open[a.key];
+          return '<div class="oc' + (on ? ' on' : '') + '" role="checkbox" tabindex="0" aria-checked="' + on + '" aria-label="' + esc(k.concat(x).join(', ')) + '" data-s="' + a.key + '" style="--scd:' + a.cd + ';--scl:' + a.cl + '"><span class="oi">' + (APPICO[a.key] || '') + '</span><span class="okw">'
+            + k.map(function (t) { return '<b>' + esc(t) + '</b>'; }).join('') + (op ? x.map(function (t) { return '<b class="x">' + esc(t) + '</b>'; }).join('') : '')
+            + (x.length ? '<button type="button" class="om" data-m="' + a.key + '">' + (op ? '접기' : '+' + x.length) + '</button>' : '') + '</span><i aria-hidden="true">✓</i></div>';
+        }).join('')
+        + '</div><div class="ob"><button type="button" class="sk" data-o="skip">나중에 할게요</button><button type="button" class="pri" data-o="done"' + (n ? '' : ' disabled') + '>' + (n ? n + '개 골랐어요 · 시작하기' : '시작하기') + '</button></div>';
+      var bx = ov.querySelector('.bx'), sc = bx ? bx.scrollTop : 0;
+      ov.innerHTML = '<div class="bx">' + h + '</div>'; ov.querySelector('.bx').scrollTop = sc;
     }
     function close(patch) { ov.remove(); window.__dsOnb = 'done'; savePrefs(patch); }
-    ov.addEventListener('click', function (e) {
-      var b = e.target.closest && e.target.closest('button'); if (!b) return;
-      var c = b.getAttribute('data-c'), sv = b.getAttribute('data-s'), o = b.getAttribute('data-o');
-      if (c) { pickC[c] = !pickC[c]; draw(); }
-      else if (sv) { pickS[sv] = !pickS[sv]; draw(); }
-      else if (o === 'next') { pickS = {}; APPS.forEach(function (a) { if (pickC[catOf[a.key]]) pickS[a.key] = true; }); step = 2; draw(); }
-      else if (o === 'back') { step = 1; draw(); }
-      else if (o === 'skip') close({ onb: 1 });
-      else if (o === 'done') { close({ onb: 1, dock: true, dockHide: APPS.filter(function (a) { return !pickS[a.key]; }).map(function (a) { return a.key; }) }); toast('고른 서비스를 앱 바로가기에 넣었어요.'); }
-    });
+    function act(e) {
+      var m = e.target.closest && e.target.closest('[data-m]'); if (m) { var mk = m.getAttribute('data-m'); open[mk] = !open[mk]; draw(); return; }
+      var o = e.target.closest && e.target.closest('[data-o]');
+      if (o) {
+        if (o.getAttribute('data-o') === 'skip') close({ onb: 1 });
+        else { close({ onb: 1, dock: true, dockHide: APPS.filter(function (a) { return !pickS[a.key]; }).map(function (a) { return a.key; }) }); toast('고른 분야를 앱 바로가기에 넣었어요.'); }
+        return;
+      }
+      var c = e.target.closest && e.target.closest('[data-s]'); if (c) { var sk = c.getAttribute('data-s'); pickS[sk] = !pickS[sk]; draw(); var again = ov.querySelector('[data-s="' + sk + '"]'); if (again) try { again.focus({ preventScroll: true }); } catch (x) {} }
+    }
+    ov.addEventListener('click', act);
+    ov.addEventListener('keydown', function (e) { if ((e.key === ' ' || e.key === 'Enter') && e.target.getAttribute && e.target.getAttribute('data-s')) { e.preventDefault(); act(e); } });
     draw(); document.body.appendChild(ov);
   }
   function finishLoad(seq, rs) {
@@ -629,6 +627,7 @@
       if (p.dataset.wpick === 'today' && wgt.today !== false) loadToday().catch(function () {});
     });
     $('os-dock').addEventListener('click', function (e) {
+      var km = e.target.closest && e.target.closest('[data-kwmore]'); if (km) { e.preventDefault(); e.stopPropagation(); var kk = km.getAttribute('data-kwmore'); kwOpen[kk] = !kwOpen[kk]; renderDock(); return; }
       var b = e.target.closest('.dk'); if (!b) return;
       if (b.dataset.dkpen) { dockEdit = true; renderDock(); return; }
       if (b.dataset.dkdone) { dockEdit = false; renderDock(); return; }
