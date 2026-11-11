@@ -105,7 +105,7 @@ th{background:#1B1B1D;font-size:11px;letter-spacing:.06em;color:var(--mid);font-
       <div style="overflow-x:auto">
       <table class="m-tbl">
         <thead><tr>
-          <th>이메일</th><th class="lvp-hide-m">가입일</th><th>등급 · 출처</th><th>상태</th><th class="lvp-hide-m">이용중 서비스</th><th>관리</th>
+          <th>이메일</th><th class="lvp-hide-m">가입일</th><th>마지막 접속</th><th>등급 · 출처</th><th>상태</th><th class="lvp-hide-m">이용중 서비스</th><th>관리</th>
         </tr></thead>
         <tbody id="tbody"><tr><td colspan="6">검색해 주세요</td></tr></tbody>
       </table>
@@ -191,6 +191,8 @@ var cur = null, curEmail = '';
 var lastRows = null;
 
 function esc(t){ return (t==null?'':String(t)).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+/* 마지막 접속(최고관리자 전용, sql/1106): 날짜 + 며칠 전. 하루 안에서는 12시간 단위로만 갱신되는 값이라 날짜까지만 믿을 수 있습니다. */
+function seenTxt(x){ if(!x) return '—'; var d=new Date(x), n=Math.floor((Date.now()-d.getTime())/864e5); return d.toLocaleDateString('ko-KR')+' <span class="uses">'+(n<=0?'오늘':n+'일 전')+'</span>'; }
 function fmtD(x){ return x ? new Date(x).toLocaleDateString('ko-KR') : '—'; }
 function fmtDT(x){ return x ? new Date(x).toLocaleString('ko-KR') : '—'; }
 function isActive(e){ return e && (!e.expires_at || new Date(e.expires_at) > new Date()); }
@@ -217,13 +219,14 @@ async function search(){
   var rows = r.data || [];
   lastRows = rows;
   msg.className='msg'; msg.textContent = rows.length + '명의 회원이 일치합니다. 관리할 회원의 [권한 관리]를 눌러 주세요.';
-  if(!rows.length){ $('tbody').innerHTML = '<tr><td colspan="6">일치하는 회원이 없습니다</td></tr>'; $('mcards').innerHTML = '<p class="sub">일치하는 회원이 없습니다</p>'; renderRoles(); return; }
+  if(!rows.length){ $('tbody').innerHTML = '<tr><td colspan="7">일치하는 회원이 없습니다</td></tr>'; $('mcards').innerHTML = '<p class="sub">일치하는 회원이 없습니다</p>'; renderRoles(); return; }
   $('mcards').innerHTML = rows.map(function(u){
     var tierTxt = u.tier ? TIER[u.tier] : '미설정';
     var srcTxt = u.source ? (SRC[u.source]||u.source) : '—';
     return '<div class="mcard">'
       + '<div class="mrow"><span class="memail">'+esc(u.email||u.id)+'</span>'+(ROLES[u.id]?' <span class="badge" style="color:#8FE3B0;border-color:#8FE3B0">'+ROLE_KO[ROLES[u.id]]+'</span>':'')+'<span class="badge '+(u.status||'')+'">'+esc(ST[u.status]||u.status||'미설정')+'</span></div>'
       + '<div style="margin-top:10px"><span class="mlabel">등급 · 출처</span><br><b>'+tierTxt+'</b> <span class="uses">'+esc(srcTxt)+'</span></div>'
+      + '<div style="margin-top:8px"><span class="mlabel">마지막 접속</span><br><span class="uses">'+seenTxt(u.last_seen)+'</span></div>'
       + '<div style="margin-top:8px"><span class="mlabel">이용중 서비스</span><br><span class="uses">'+svcLine(u.services)+'</span></div>'
       + '<button class="mbtn" data-uid="'+u.id+'" data-email="'+esc(u.email||'')+'">권한 관리</button>'
       + '</div>';
@@ -234,6 +237,7 @@ async function search(){
     return '<tr>'
       + '<td>'+esc(u.email||u.id)+(ROLES[u.id]?' <span class="badge" style="color:#8FE3B0;border-color:#8FE3B0">'+ROLE_KO[ROLES[u.id]]+'</span>':'')+'</td>'
       + '<td class="lvp-hide-m">'+fmtD(u.created_at)+'</td>'
+      + '<td>'+seenTxt(u.last_seen)+'</td>'
       + '<td>'+tierTxt+'<br><span class="uses">'+esc(srcTxt)+'</span></td>'
       + '<td><span class="badge '+(u.status||'')+'">'+esc(ST[u.status]||u.status||'미설정')+'</span></td>'
       + '<td class="lvp-hide-m">'+svcLine(u.services)+'</td>'
