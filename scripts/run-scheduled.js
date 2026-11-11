@@ -5,6 +5,15 @@
 const path = require('path');
 const name = process.argv[2];
 if (!['notify-channels', 'membership-reminders', 'dormancy-sweep', 'pet-nudge'].includes(name)) { console.error('사용법: run-scheduled.js notify-channels|membership-reminders|dormancy-sweep'); process.exit(2); }
+/* 서비스 키 점검: 공개 키(anon·publishable)가 들어 있으면 RLS 때문에 아무것도 못 읽어 「0건」으로 조용히 끝나므로, 분명한 오류로 멈춘다 */
+(function () {
+  const k = process.env.SUPABASE_SERVICE_KEY || '';
+  let role = '';
+  if (k.startsWith('sb_publishable_')) role = 'publishable';
+  else if (k.startsWith('sb_secret_')) role = 'service_role';
+  else { try { role = JSON.parse(Buffer.from((k.split('.')[1] || ''), 'base64url').toString()).role || ''; } catch (e) {} }
+  if (k && role !== 'service_role') { console.error('오류: GitHub 비밀값 SUPABASE_SERVICE_KEY 가 서비스(비밀) 키가 아니에요(' + (role || '알 수 없음') + '). Supabase ▸ Settings ▸ API Keys 의 service_role(또는 secret) 키로 바꿔 주세요.'); process.exit(1); }
+})();
 const mod = require(path.join(__dirname, '..', 'netlify', 'functions', name + '.js'));
 mod.handler().then((r) => {
   console.log(name, r && r.body);
