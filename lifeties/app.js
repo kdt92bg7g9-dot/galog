@@ -89,6 +89,30 @@
       if (v && v._m === 'ics') { download('lifeties-일정.ics', icsText(L), 'text/calendar;charset=utf-8'); toast('일정 ' + L.length + '건을 파일로 받았어요'); }
     });
   }
+  /* 달력: 월 보기. 날짜를 누르면 그날 경조사가 아래에 떠요 */
+  function ymd(y, m, d) { return y + '-' + ('0' + m).slice(-2) + '-' + ('0' + d).slice(-2); }
+  function calHtml() {
+    var t = D.today(), cm = S.calM || t.slice(0, 7), y = +cm.slice(0, 4), m = +cm.slice(5, 7);
+    var first = new Date(y, m - 1, 1).getDay(), dim = new Date(y, m, 0).getDate(), by = {};
+    S.rows.forEach(function (r) { if (r.event_date === D.UNK || r.event_date.slice(0, 7) !== cm) return; (by[r.event_date] = by[r.event_date] || []).push(r); });
+    var sel = S.calSel && S.calSel.slice(0, 7) === cm ? S.calSel : (t.slice(0, 7) === cm ? t : (Object.keys(by).sort()[0] || ymd(y, m, 1)));
+    var cells = '';
+    for (var i = 0; i < first; i++) cells += '<span class="cd e"></span>';
+    for (var d = 1; d <= dim; d++) {
+      var ds = ymd(y, m, d), ev = by[ds] || [], wd = (first + d - 1) % 7;
+      cells += '<button type="button" class="cd' + (ds === t ? ' td' : '') + (ds === sel ? ' sl' : '') + (wd === 0 ? ' su' : wd === 6 ? ' sa' : '') + '" data-act="calpick" data-d="' + ds + '" aria-label="' + m + '월 ' + d + '일' + (ev.length ? ' 경조사 ' + ev.length + '건' : '') + '"><i class="n num">' + d + '</i><span class="dots">' + ev.slice(0, 3).map(function (r) { return '<u class="' + (ds >= t ? 'fu' : 'pa') + (r.kind === 'funeral' ? ' fn' : '') + '"></u>'; }).join('') + '</span></button>';
+    }
+    var list = (by[sel] || []), owed = owedMap(), sd = sel.split('-');
+    var lh = list.length ? list.map(function (r) {
+      var ow = r.direction === 'out' && sel >= t && owed[D.key(r.person)] >= 1000 ? owed[D.key(r.person)] : 0;
+      return '<button type="button" class="tp upr" data-act="ent" data-id="' + r.id + '"><span class="ud num' + (dayDiff(r.event_date) >= 0 && dayDiff(r.event_date) <= 1 ? ' urg' : '') + '">' + (sel >= t ? dLabel(dayDiff(sel)) : '지남') + '</span><b>' + esc(r.person) + ' <span class="muted">' + esc(KO.kindOf(r)) + '</span></b>' + (ow ? '<span class="uw">답례 ' + manwon(ow) + '</span>' : '<span class="num">' + (r.amount ? won(r.amount) : '—') + '</span>') + '</button>';
+    }).join('') : '<p class="sub calempty">이 날은 등록된 경조사가 없어요.</p>';
+    var next = S.rows.filter(function (r) { return r.direction === 'out' && r.event_date !== D.UNK && r.event_date >= t; }).sort(function (a, b) { return a.event_date < b.event_date ? -1 : 1; })[0];
+    return '<div class="card cal"><div class="calh"><button type="button" class="cn" data-act="calnav" data-d="-1" aria-label="이전 달">‹</button><b>' + y + '년 ' + m + '월</b><button type="button" class="cn" data-act="calnav" data-d="1" aria-label="다음 달">›</button>'
+      + '<button type="button" class="btn sm ctd" data-act="caltoday">오늘</button><button type="button" class="btn sm cad" data-act="calsheet"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>캘린더에 추가</button></div>'
+      + '<div class="cw"><span class="su">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sa">토</span></div><div class="cg">' + cells + '</div>'
+      + '<div class="cl"><div class="cls"><b>' + (+sd[1]) + '월 ' + (+sd[2]) + '일</b>' + (next && sel !== next.event_date && cm === t.slice(0, 7) ? '<button type="button" class="lnk" data-act="calpick" data-d="' + next.event_date + '">다음 일정 ' + dLabel(dayDiff(next.event_date)) + '</button>' : '') + '<button type="button" class="lnk" data-act="addon" data-d="' + sel + '">+ 이 날 예정 등록</button></div>' + lh + '</div></div>';
+  }
   function upcHtml() {
     var t = D.today(), owed = owedMap();
     var L = S.rows.filter(function (r) { return r.direction === 'out' && r.event_date !== D.UNK && r.event_date >= t && dayDiff(r.event_date) <= 30; }).sort(function (a, b) { return a.event_date < b.event_date ? -1 : a.event_date > b.event_date ? 1 : 0; });
@@ -285,7 +309,7 @@
   function years() { var m = {}; S.rows.forEach(function (r) { m[r.event_date.slice(0, 4)] = 1; }); return Object.keys(m).sort().reverse(); }
   function viewBook() {
     var ys = years();
-    var h = '<div id="bulkbar"></div>' + homeHtml() + upcHtml() + '<div id="kp"></div>';
+    var h = '<div id="bulkbar"></div>' + calHtml() + homeHtml() + '<div id="kp"></div>';
     h += '<div class="card ft">'
       + '<div class="fqrow"><div class="fsr"><svg class="fsi" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input class="in" id="f-q" type="search" placeholder="이름·메모 검색" value="' + esc(S.q) + '" aria-label="검색" autocomplete="off"><button type="button" class="fchev" id="f-tg" data-act="ftoggle" aria-expanded="' + !!S.fopen + '" aria-controls="f-pan" aria-label="검색 조건 펼치기·접기"><b id="f-cnt"></b><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>'
       + '<button type="button" class="fplus" data-act="fplus" aria-label="경조사 등록"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>'
@@ -849,6 +873,10 @@
     },
     plan: function () { openPlan(); },
     ftoggle: function () { fOpen(!S.fopen); },
+    calnav: function (b) { var cm = S.calM || D.today().slice(0, 7), y = +cm.slice(0, 4), m = +cm.slice(5, 7) + (+b.getAttribute('data-d')); var dt = new Date(y, m - 1, 1); S.calM = dt.getFullYear() + '-' + ('0' + (dt.getMonth() + 1)).slice(-2); S.calSel = ''; render(); },
+    caltoday: function () { S.calM = D.today().slice(0, 7); S.calSel = D.today(); render(); },
+    calpick: function (b) { S.calSel = b.getAttribute('data-d'); S.calM = S.calSel.slice(0, 7); render(); },
+    addon: function (b) { openEntry({ direction: 'out', kind: 'wedding', event_date: b.getAttribute('data-d'), person: '', relation: 'friend', amount: 0, gift: 'cash', attended: true, memo: '' }); },
     fplus: function () {
       sheet('<h2>경조사 등록</h2><div class="plusm"><button type="button" data-m="rec"><b>경조사 내역 등록</b><span>이미 주고받은 경조사비를 기록해요</span></button><button type="button" data-m="plan"><b>예정 경조사 등록</b><span>앞으로 참석할 경조사를 미리 등록해요</span></button><button type="button" data-m="sel"><b>내역 일괄 선택</b><span>여러 건을 골라 한 번에 정리해요</span></button></div><div class="row spread"><button class="btn" data-m="cancel">닫기</button></div>').then(function (v) {
         if (!v) return; if (v._m === 'rec') ACT.add(); else if (v._m === 'plan') ACT.addplan(); else if (v._m === 'sel') { S.selecting = true; S.sel = {}; render(); }
