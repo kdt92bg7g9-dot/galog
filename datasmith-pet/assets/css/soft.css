@@ -73,3 +73,11 @@ html[data-ds-service="pet"] .page-head h1{letter-spacing:-.01em}
   .act-row[data-wrow] .walk-acts{flex:0 0 100%;margin:0 0 0 46px;gap:8px;opacity:1;justify-content:flex-start}
   .act-row[data-wrow] .wk-btn{padding:9px 16px;font-size:12px;min-height:36px}
 }
+
+/* 물 카드: 링과 숫자 정렬·간격, 배경 링을 연하게 (v3.11.5) */
+.sf-vr{display:flex;align-items:center;gap:14px;margin:8px 0 6px}
+.sf-vr .sf-ring{flex:0 0 auto;width:48px;height:48px}
+.sf-vr .sf-v{font-size:24px;line-height:1.1;display:flex;align-items:baseline;gap:3px}
+.sf-ring .bg{stroke:rgba(127,127,127,.18)}
+.sf-tile .sf-d{margin-top:2px}
+.sf-tile{gap:6px}
