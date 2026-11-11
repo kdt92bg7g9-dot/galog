@@ -33,9 +33,12 @@
     var list = (window.DS_SERVICES || []).filter(function (x) { return x.svc && x.features; });
     var ov = document.createElement('div'); ov.id = 'ds-cat'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'ds-cat-t');
     var html = '<div class="sh"><div class="hd"><h2 id="ds-cat-t">DATASMITH 서비스 둘러보기</h2><button type="button" class="x" data-c="close" aria-label="닫기">✕</button></div>' +
-      '<p class="lead">계정 하나로 ' + list.length + '개 서비스를 쓸 수 있어요. 서비스별 주요 기능과 필요한 멤버십을 확인하고 가입해 보세요.</p>';
-    list.forEach(function (x) {
+      '<p class="lead">계정 하나로 ' + list.length + '개 서비스를 쓸 수 있어요. Wealth(자산) · Health(건강) · Social(사회생활) 세 묶음으로 나뉘어 있어요. 서비스별 주요 기능과 필요한 멤버십을 확인하고 가입해 보세요.</p>';
+    var ordered = [], heads = {};
+    (window.DS_GROUPS ? window.DS_GROUPS(list) : [{ cat: null, items: list }]).forEach(function (g) { g.items.forEach(function (x, n) { if (n === 0 && g.cat) heads[x.key] = g.cat; ordered.push(x); }); });
+    ordered.forEach(function (x) {
       var c = x.dark || '#C3B4F2';
+      if (heads[x.key]) html += '<h3 style="margin:18px 0 2px;font-size:15px;letter-spacing:.02em">' + esc(heads[x.key].name) + ' <span style="font-weight:500;opacity:.65;font-size:12.5px">' + esc(heads[x.key].ko) + ' · ' + esc(heads[x.key].desc) + '</span></h3>';
       html += '<section class="sv" style="--c:' + c + '"><div class="lg">' + (window.DS_LOGO ? window.DS_LOGO.html(x.logo || x.key, 'on-dark', 13) : '<b>' + esc(x.name) + '</b>') + '</div>' +
         '<p class="ds"><b>' + esc(x.desc) + '</b> — ' + esc(x.overview || '') + '</p>' +
         '<h3>주요 기능</h3><ul>' + x.features.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul>' +

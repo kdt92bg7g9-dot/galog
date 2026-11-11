@@ -25,6 +25,12 @@
 
 # >>> AUTO-CACHE (scripts/stamp-assets.js — 직접 수정하지 마세요)
 
+/admin-ui.css
+  Cache-Control: public, max-age=31536000, immutable
+
+/apple-touch-icon.png
+  Cache-Control: public, max-age=2592000
+
 /brand/asset-on-dark.svg
   Cache-Control: public, max-age=2592000
 
@@ -37,9 +43,6 @@
 /brand/card-front.png
   Cache-Control: public, max-age=2592000
 
-/brand/envelope-on-dark.svg
-  Cache-Control: public, max-age=2592000
-
 /brand/cv-on-dark.svg
   Cache-Control: public, max-age=2592000
 
@@ -49,17 +52,29 @@
 /brand/datasmith-on-light.svg
   Cache-Control: public, max-age=2592000
 
+/brand/envelope-on-dark.svg
+  Cache-Control: public, max-age=2592000
+
 /brand/pet-on-dark.svg
   Cache-Control: public, max-age=2592000
 
 /brand/workout-on-dark.svg
   Cache-Control: public, max-age=2592000
 
+/community/app.css
+  Cache-Control: public, max-age=31536000, immutable
+
+/community/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /datasmith-business/app.css
   Cache-Control: public, max-age=31536000, immutable
 
 /datasmith-business/app.js
   Cache-Control: public, max-age=31536000, immutable
+
+/datasmith-business/apple-touch-icon.png
+  Cache-Control: public, max-age=2592000
 
 /datasmith-business/favicon-light.svg
   Cache-Control: public, max-age=2592000
@@ -85,19 +100,13 @@
 /datasmith-business/templates.js
   Cache-Control: public, max-age=31536000, immutable
 
-/datasmith-envelope/app.css
+/datasmith-community-consent.js
   Cache-Control: public, max-age=31536000, immutable
 
-/datasmith-envelope/app.js
-  Cache-Control: public, max-age=31536000, immutable
-
-/datasmith-envelope/contacts.js
-  Cache-Control: public, max-age=31536000, immutable
-
-/datasmith-envelope/favicon-light.svg
+/datasmith-cv/assets/img/apple-touch-icon.png
   Cache-Control: public, max-age=2592000
 
-/datasmith-envelope/favicon.svg
+/datasmith-cv/assets/img/favicon-32.png
   Cache-Control: public, max-age=2592000
 
 /datasmith-cv/assets/img/favicon-light.svg
@@ -115,8 +124,26 @@
 /datasmith-cv/premium.css
   Cache-Control: public, max-age=31536000, immutable
 
-/datasmith-guard.js
+/datasmith-envelope/app.css
   Cache-Control: public, max-age=31536000, immutable
+
+/datasmith-envelope/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/datasmith-envelope/apple-touch-icon.png
+  Cache-Control: public, max-age=2592000
+
+/datasmith-envelope/contacts.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/datasmith-envelope/favicon-32.png
+  Cache-Control: public, max-age=2592000
+
+/datasmith-envelope/favicon-light.svg
+  Cache-Control: public, max-age=2592000
+
+/datasmith-envelope/favicon.svg
+  Cache-Control: public, max-age=2592000
 
 /datasmith-lightpage.css
   Cache-Control: public, max-age=31536000, immutable
@@ -133,11 +160,20 @@
 /datasmith-pet/assets/css/premium.css
   Cache-Control: public, max-age=31536000, immutable
 
+/datasmith-pet/assets/css/soft.css
+  Cache-Control: public, max-age=31536000, immutable
+
 /datasmith-pet/assets/css/styles.css
   Cache-Control: public, max-age=31536000, immutable
 
 /datasmith-pet/assets/css/unify.css
   Cache-Control: public, max-age=31536000, immutable
+
+/datasmith-pet/assets/img/apple-touch-icon.png
+  Cache-Control: public, max-age=2592000
+
+/datasmith-pet/assets/img/favicon-32.png
+  Cache-Control: public, max-age=2592000
 
 /datasmith-pet/assets/img/favicon-light.svg
   Cache-Control: public, max-age=2592000
@@ -163,6 +199,9 @@
 /datasmith-pet/js/cloud.js
   Cache-Control: public, max-age=31536000, immutable
 
+/datasmith-pet/js/correlate.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /datasmith-pet/js/engine.js
   Cache-Control: public, max-age=31536000, immutable
 
@@ -173,6 +212,12 @@
   Cache-Control: public, max-age=31536000, immutable
 
 /datasmith-pet/js/notify.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/datasmith-pet/js/ref.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/datasmith-pet/js/soft.js
   Cache-Control: public, max-age=31536000, immutable
 
 /datasmith-pet/js/vendor/exceljs.min.js
@@ -208,6 +253,12 @@
 /datasmith-version.js
   Cache-Control: public, max-age=31536000, immutable
 
+/datasmith-viz.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/datasmith-webpush.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /datasmith-workout/app.css
   Cache-Control: public, max-age=31536000, immutable
 
@@ -229,11 +280,17 @@
 /datasmith-workout/party.js
   Cache-Control: public, max-age=31536000, immutable
 
+/datasmith-workout/ref.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /datasmith.css
   Cache-Control: public, max-age=31536000, immutable
 
 /ds-mfa.js
   Cache-Control: public, max-age=31536000, immutable
+
+/favicon-32.png
+  Cache-Control: public, max-age=2592000
 
 /favicon-light.svg
   Cache-Control: public, max-age=2592000
@@ -245,6 +302,36 @@
   Cache-Control: public, max-age=2592000
 
 /install-prompt.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/intro-media/src/svc-data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/lifeties/app.css
+  Cache-Control: public, max-age=31536000, immutable
+
+/lifeties/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/lifeties/apple-touch-icon.png
+  Cache-Control: public, max-age=2592000
+
+/lifeties/contacts.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/lifeties/demo.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/lifeties/favicon-32.png
+  Cache-Control: public, max-age=2592000
+
+/lifeties/favicon-light.svg
+  Cache-Control: public, max-age=2592000
+
+/lifeties/favicon.svg
+  Cache-Control: public, max-age=2592000
+
+/lifeties/theme.css
   Cache-Control: public, max-age=31536000, immutable
 
 /md-lite.js
@@ -261,7 +348,6 @@
 
 /os-notify-prefs.js
   Cache-Control: public, max-age=31536000, immutable
-
 
 /service-catalog.js
   Cache-Control: public, max-age=31536000, immutable
