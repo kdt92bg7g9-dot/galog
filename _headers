@@ -262,6 +262,9 @@
 /datasmith-tokens.css
   Cache-Control: public, max-age=31536000, immutable
 
+/datasmith-touch.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /datasmith-unify.css
   Cache-Control: public, max-age=31536000, immutable
 
