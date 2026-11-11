@@ -367,8 +367,8 @@
       });
     }
     window.DS_WEBPUSH.status().then(function (st) {
-      row.innerHTML = st === 'on' ? '<span>브라우저 알림이 켜져 있어요</span>'
-        : st === 'off' ? '<span>브라우저 알림을 켜면 새 알림이 바로 와요</span><button type="button" data-pushon>알림 켜기</button>'
+      row.innerHTML = st === 'on' ? '<span>브라우저 알림이 켜져 있어요. 새 알림은 조금 늦게 올 수 있어요</span>'
+        : st === 'off' ? '<span>브라우저 알림을 켜면 새 알림을 이 기기로도 받아요. 조금 늦게 올 수 있어요</span><button type="button" data-pushon>알림 켜기</button>'
         : '<span>' + esc(window.DS_WEBPUSH.hint(st)) + '</span>';
     });
   }
