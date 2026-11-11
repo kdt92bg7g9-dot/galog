@@ -1,3 +1,8 @@
+## v3.6.3 — 저장공간 함수 옛 버전 정리 (2026-11-11)
+
+- 운영 점검(CHECK-duplicate-functions)에서 같은 이름 함수가 겹친 곳 발견: `datasmith_storage_quota(uuid)`·`datasmith_storage_used(uuid)`·`admin_storage_set_extra(uuid,bigint,int,text)`. 신규 `sql/1081-drop-old-storage-overloads.sql` 로 옛 버전만 삭제(새 버전이 있을 때만, 표·데이터 무관). 모의 DB 시험: 재실행 안전, 겹침 해소.
+- 신규 `sql/CHECK-duplicate-functions.sql`: 같은 이름 함수 겹침 점검(읽기 전용).
+
 ## v3.6.2 — 접속 통계 불러오기 오류 수정 (2026-11-11)
 
 - 접속 통계 화면이 「가장 알맞은 함수를 고를 수 없음」으로 안 열리던 문제 수정. 원인은 1061 의 2개 인자 `admin_traffic_summary` 와 1072 의 3개 인자 함수가 함께 있어 호출이 모호했던 것. 화면은 항상 기기 인자를 함께 보내도록 수정, 신규 `sql/1080-traffic-drop-old-overload.sql` 로 옛 2개 인자 함수 삭제(표·데이터 무관). 모의 DB 시험: 재실행 안전, 함수 2개→1개.
