@@ -3,7 +3,7 @@
 - 가입 STEP 1(대표 지시): 멤버십 선택을 welcome 의 등급 카드와 같은 모양으로(membership-ui.js renderPlanCards 에 style:'tier'). 눌러서 고르면 체크 표시 + 테두리, 나머지는 흐리게. Super 는 안내용(선택 불가) 그대로. Business 는 금색 테두리. 계정 화면의 멤버십 카드는 그대로.
 - Free 등급 표시(대표 지시): 막대 5개 채움은 유지하고 색만 회색으로(welcome · 가입 화면).
 - welcome 첫 화면 문구(대표 지시): 「…계정 하나에 모으고, 가치 있는 결과를 얻습니다.」(공유 미리보기 설명 포함).
-- 브랜드 소개 부속 문장(대표 지시): 「Undefined data, defined by you.」 → 「Make something into a THING.」(대표 안은 to — 영어 어법상 into 로 적용, 대표 확인 필요). 국문 병기는 뺌.
+- 브랜드 소개 부속 문장(대표 지시): 「Undefined data, defined by you.」 → 해시태그 「#MakesomethingtoaTHING」(대표가 표기 확정). 국문 병기는 뺌.
 - 시험: 가짜 화면에서 카드 7개 표시, Premium 선택 시 값 전달 확인(모바일 390 · PC 1100). 실기기·실제 가입 완료까지는 미확인.
 
 ## v3.14.35 — 서비스 주소에서 「datasmith-」 떼기 · 운영 통합 백업 함수 맞춤 (2026-11-12)
