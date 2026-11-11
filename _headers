@@ -274,9 +274,6 @@
 /datasmith-unify.js
   Cache-Control: public, max-age=31536000, immutable
 
-/datasmith-version.js
-  Cache-Control: public, max-age=31536000, immutable
-
 /datasmith-viz.js
   Cache-Control: public, max-age=31536000, immutable
 

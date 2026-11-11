@@ -1904,7 +1904,6 @@ async function boot() {
     const user = !error && data && data.user;
     if (user) {
       me = user;
-      try { await sb.rpc("ensure_profile"); } catch (e) {}
       await refreshAdmin();
       ui.screen = "admin";
       applySlugRoute();
@@ -1926,7 +1925,6 @@ async function boot() {
     const s2 = await sb.auth.getSession();
     if (!(s2 && s2.data && s2.data.session)) { location.replace("/login.html?next=" + encodeURIComponent("/datasmith-cv/#/admin")); return; }
     me = s2.data.session.user;
-    try { await sb.rpc("ensure_profile"); } catch (e3) {}
     ui.screen = "admin";
     try { await refreshAdmin(); } catch (e2) { ui.err = (e2 && e2.message) || String(e2); ui.screen = "denied"; }
     applySlugRoute();
@@ -2912,7 +2910,7 @@ function bePlan(sec, raw, sel) {
   const isArr = raw.charAt(i0) === "[";
   const i1 = raw.lastIndexOf(isArr ? "]" : "}");
   if (i0 >= 1e9 || i1 <= i0) throw new Error("no json");
-  let data = JSON.parse(raw.slice(i0, i1 + 1));
+  let data; try { data = JSON.parse(raw.slice(i0, i1 + 1)); } catch (e) { data = parseLooseJson(raw); if (data === null) throw e; }   /* 휴대폰의 둥근 따옴표·끝 쉼표도 받아 줍니다 */
   const rows = Array.isArray(data) ? data : (Array.isArray(data.items) ? data.items : null);
   if (!rows) throw new Error("항목(items)이 없습니다");
   const known = {}; (sec.items || []).forEach((it) => { known[it.id] = it; });
@@ -3249,22 +3247,40 @@ function parseBulkDelimited(text) {
   if (cell.length > 0 || row.length) { row.push(cell); rows.push(row); }
   return rows.filter(function (r) { return r.some(function (c) { return String(c).trim() !== ""; }); });
 }
+/* 붙여넣은 글에서 JSON 을 너그럽게 읽습니다: ``` 코드 표시, 앞뒤 설명 글, 휴대폰이 바꿔 놓은 둥근 따옴표(“ ” ‘ ’), 끝에 남은 쉼표를 걸러 냅니다. 읽지 못하면 null. */
+function parseLooseJson(raw) {
+  let t = String(raw || "").replace(/^\uFEFF/, "").trim();
+  const fence = /```(?:json|JSON)?\s*([\s\S]*?)```/.exec(t); if (fence) t = fence[1].trim();
+  const tries = [t];
+  const a = t.search(/[\[{]/), b = Math.max(t.lastIndexOf("]"), t.lastIndexOf("}"));
+  if (a >= 0 && b > a) tries.push(t.slice(a, b + 1));
+  for (let i = 0, n = tries.length; i < n; i++) {
+    tries.push(tries[i].replace(/[\u201C\u201D\u201E\u201F\u2033\uFF02]/g, '"').replace(/[\u2018\u2019\u201A\u201B\u2032\uFF07]/g, "'").replace(/\u00A0/g, " ").replace(/,\s*([\]}])/g, "$1"));
+  }
+  for (let i = 0; i < tries.length; i++) { const x = tries[i]; if (x[0] !== "[" && x[0] !== "{") continue; try { return JSON.parse(x); } catch (e) {} }
+  return null;
+}
 function parseBulkInput(text) {
   const t = String(text || "").trim();
-  if (t[0] === "[" || t[0] === "{") {
+  const loose = parseLooseJson(t);
+  if (loose !== null && typeof loose === "object") {
     try {
-      let o = JSON.parse(t);
+      let o = loose;
       if (!Array.isArray(o)) o = [o];
       if (o.length && typeof o[0] === "object" && o[0] !== null) {
-        const flat = [];
+        const flat = []; let editShape = false;
         o.forEach(function (r) {
+          if (r && !Array.isArray(r.sections) && r.section && Array.isArray(r.items)) {
+            if (r.items.some(function (it) { return it && it.id; })) { editShape = true; return; }   /* 이미 있는 항목을 고치는 「일괄 수정」용 자료 — 여기서 등록하면 같은 항목이 한 벌 더 생기므로 받지 않습니다 */
+            r = { sections: [{ title: r.section.title || "", items: r.items }] };
+          }
           if (r && Array.isArray(r.sections)) {
             (r.sections || []).forEach(function (s) {
               ((s && s.items) || []).forEach(function (it) { flat.push(Object.assign({}, it, { section_title: (it && it.section_title) || (s && s.title) || "" })); });
             });
           } else flat.push(r);
         });
-        return { kind: "json", objects: flat };
+        return { kind: "json", objects: flat, editShape: editShape };
       }
     } catch (e) {}
   }
@@ -3391,6 +3407,7 @@ document.addEventListener("click", async function (e) {
   if (act === "bulkParse") {
     const ta = document.getElementById("bulkPaste");
     const parsed = parseBulkInput(ta ? ta.value : "");
+    if (!parsed.objects.length && parsed.editShape) { toast("이 자료는 이미 있는 항목을 고치는 「일괄 수정」용입니다. 해당 섹션의 「일괄 수정」에 붙여 넣어 주세요."); return; }
     if (!parsed.objects.length) { toast("붙여넣은 데이터를 읽지 못했습니다. JSON 배열 또는 표 형식인지 확인해 주세요."); return; }
     bulkClassify(parsed.objects);
     renderBulkPrev();

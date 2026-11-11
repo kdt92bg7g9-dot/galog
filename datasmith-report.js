@@ -58,7 +58,7 @@
     return { service: svcKey(), page: P, message: clip(red(msg), 300), code: e, request: q,
       env: clip(red((navigator.userAgent || '') + ' · ' + innerWidth + 'x' + innerHeight + (matchMedia && matchMedia('(display-mode: standalone)').matches ? ' · 앱 모드' : '')), 240) };
   }
-  function version(cb) { var done = 0; function fin(v) { if (!done) { done = 1; cb(v); } } try { fetch('/VERSION', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { fin(clip(String(t).trim(), 20) || '-'); }, function () { fin('-'); }); setTimeout(function () { fin('-'); }, 2500); } catch (e) { fin('-'); } }
+  function version(cb) { var done = 0; function fin(v) { if (!done) { done = 1; cb(v); } } if (window.DATASMITH_VERSION) return fin(String(window.DATASMITH_VERSION)); try { fetch('/datasmith-version.js', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { var m = /DATASMITH_VERSION\s*=\s*'([^']+)'/.exec(String(t)); if (m) { fin(m[1]); throw 0; } return ''; }).catch(function () {}); if (0) fetch('/VERSION', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { fin(clip(String(t).trim(), 20) || '-'); }, function () { fin('-'); }); setTimeout(function () { fin('-'); }, 2500); } catch (e) { fin('-'); } }
   function client() { return window.__dsGateSb || window.__dsIntroSb || null; }
 
   /* ---------- 화면(대화상자) ---------- */
