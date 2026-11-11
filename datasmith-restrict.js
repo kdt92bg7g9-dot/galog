@@ -1,6 +1,6 @@
 /* DATASMITH 계정 이용 제한 화면 (v3.9.1, SQL 1086)
    · 부정 이용 감시로 이용이 제한된 계정은 관리자가 풀기 전까지 모든 화면을 쓸 수 없게 가립니다.
-   · 막지 않는 화면: 관리자 화면, 로그인, 약관·개인정보 처리방침. 실시간 문의(메신저)·로그아웃은 가림 위에서 쓸 수 있습니다.
+   · 막지 않는 화면: 관리자 화면, 로그인, 약관·개인정보 처리방침. 실시간 문의(메신저)·로그아웃은 가림 위에서 쓸 수 있습니다(v3.11.12: 문의를 눌러도 가림은 그대로, 메신저만 위에 뜸).
    · 서버(ds_my_restriction)가 판정합니다. SQL 1086 이 없으면 아무것도 하지 않습니다.
    · 되돌리기: global-nav.js 의 "v3.9.1 RESTRICT" 줄 삭제. */
 (function () {
@@ -29,7 +29,7 @@
       + '<p class="f">메신저가 열리지 않으면 admin@datasmith.co.kr 로 보내 주세요.</p></div>';
     el.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
-      if (b.getAttribute('data-g') === 'chat') { try { if (window.DS_CHAT && window.DS_CHAT.open) { el.style.display = 'none'; document.body.classList.remove('ds-guarded'); window.DS_CHAT.open(); setTimeout(function () { el.style.display = ''; document.body.classList.add('ds-guarded'); }, 120000); } } catch (x) {} }
+      if (b.getAttribute('data-g') === 'chat') { try { if (window.DS_CHAT && window.DS_CHAT.open) { window.DS_CHAT.open(); } } catch (x) {} }
       if (b.getAttribute('data-g') === 'out') { try { sb.auth.signOut().then(function () { location.href = '/login.html'; }); } catch (x) { location.href = '/login.html'; } }
     });
     document.body.appendChild(el); document.body.classList.add('ds-guarded');
