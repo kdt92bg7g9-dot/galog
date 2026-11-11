@@ -101,12 +101,12 @@ window.PetSoft = (function () {
   const BK = 'pet.bk.last', BKS = 'pet.bk.snooze';
   function lsg(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function quick() {
-    return `<div class="sf-quick-h"><span class="sf-ico sf-ico-s">${ic('paw')}</span>빠른 등록<small>한 번 눌러 바로 기록해요</small></div><div class="sf-quick" role="group" aria-label="빠른 등록">
-      <button class="sf-q" data-act="quick-add"><span class="sf-ico">${ic('bowl')}</span>밥·간식 먹었어요</button>
-      <button class="sf-q" data-iact="w-quick"><span class="sf-ico">${ic('drop')}</span>물 마셨어요</button>
-      <button class="sf-q" data-act="h-poop-add"><span class="sf-ico">${ic('leaf')}</span>대변 봤어요</button>
-      <button class="sf-q" data-act="h-pee-add"><span class="sf-ico">${ic('pee')}</span>소변 봤어요</button>
-      <button class="sf-q sf-q-w" data-act="walk-start"><span class="sf-ico">${ic('walk')}</span>산책 시작했어요</button></div>`;
+    return `<div class="sf-quick-h"><span class="sf-ico sf-ico-s">${ic('paw')}</span><h3 class="sf-quick-t">빠른 등록</h3><p class="hint sf-quick-d">한 번 누르면 지금 시각으로 바로 기록됩니다.</p></div><div class="sf-quick sf-quick5" role="group" aria-label="빠른 등록">
+      <button class="sf-q" data-act="quick-add" aria-label="밥·간식 먹었어요"><span class="sf-ico">${ic('bowl')}</span>밥·간식</button>
+      <button class="sf-q" data-iact="w-quick" aria-label="물 마셨어요"><span class="sf-ico">${ic('drop')}</span>물</button>
+      <button class="sf-q" data-act="h-poop-add" aria-label="대변 봤어요"><span class="sf-ico">${ic('leaf')}</span>대변</button>
+      <button class="sf-q" data-act="h-pee-add" aria-label="소변 봤어요"><span class="sf-ico">${ic('pee')}</span>소변</button>
+      <button class="sf-q sf-q-w" data-act="walk-start" aria-label="산책 시작했어요"><span class="sf-ico">${ic('walk')}</span>산책</button></div>`;
   }
   function guide() {
     try {

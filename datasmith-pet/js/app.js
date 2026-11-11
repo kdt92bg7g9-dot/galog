@@ -437,14 +437,14 @@ function heroHeadline() {
   const today = logsOfDay(dkey());
   const risky = today.filter(l => l.risk >= 40);
   const name = esc(S.pet.name);
-  if (!today.length) return `${name}가 오늘 첫 끼니를 기다리고 있어요. 같이 <span class="hl">기록</span>해 볼까요`;
+  if (!today.length) return `${name} · 오늘 <span class="hl">첫 끼니 전</span>`;
   const ex = exposedList(today);
   if (ex.length) {
     const names = ex.slice(0, 4).map(e => `<button class="hl sig hl-btn" data-act="scan-focus" data-v="${esc(e.name)}">${esc(e.name)}</button> ${e.n}회`).join(', ')
       + (ex.length > 4 ? ` 외 ${ex.length - 4}종` : '');
-    return `${name}는 오늘 ${names} 나왔어요.`;
+    return `${name} · 오늘 ${names}`;
   }
-  return `${name}의 오늘 ${today.length}끼, 알러지 성분은 <span class="hl">하나도 없었어요</span>. 잘 먹었어요.`;
+  return `${name} · 오늘 ${today.length}끼 · <span class="hl">알러지 성분 없음</span>`;
 }
 
 function careCard() {
