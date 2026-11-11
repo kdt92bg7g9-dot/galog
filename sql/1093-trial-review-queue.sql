@@ -1,7 +1,7 @@
 -- 1093 체험 종료 「팀 확인 요청」 승인/철회 대기열 (Super Admin ▸ Redeem Code 관리)
 -- 하는 일
 --  1) 요청마다 상태(대기·승인·철회·승인 취소)와 처리 기록(누가·언제·사유) 칸 추가
---  2) 알림센터 알림을 실제로 만들게 고침(알림 함수가 없어서 지금까지 조용히 건너뛰고 있었음) + 누르면 /admin-codes.html#review 로 이동
+--  2) 팀 확인 요청 알림이 누르면 /admin-codes.html#review 로 이동하게 함(공통 알림 함수 우선, 없으면 알림 표에 직접)
 --  3) 승인(코드 발급) · 철회 · 승인 취소 · 목록 함수(최고관리자 전용)
 --  4) 이용자 화면용: 철회된 요청은 자동 발급으로 다시 통과되지 않음, 상태·사유를 돌려줌
 -- 이용자 기록은 바꾸거나 지우지 않아요(요청 상태 칸만 추가). 되돌리기: 1093-trial-review-queue-rollback.sql
@@ -25,17 +25,21 @@ alter table public.ds_trial_survey add constraint ds_trial_survey_review_note_ch
 update public.ds_trial_survey set review_status = 'pending' where choice = 'review' and code_id is null and review_status is null;
 create index if not exists ds_trial_survey_review_idx on public.ds_trial_survey(review_requested_at desc) where choice = 'review';
 
--- 2) 최고관리자 알림: 알림 표에 직접 넣음(함수 유무와 상관없이) ----------------------
+-- 2) 최고관리자 알림 ----------------------
 drop function if exists public._ds_trial_notify_admins(text, text);
 create or replace function public._ds_trial_notify_admins(p_title text, p_body text, p_href text default '/admin-feedback.html')
 returns void language plpgsql volatile security definer set search_path = public, pg_temp as $f$
-declare a record;
+declare a record; h text := coalesce(p_href, '/admin-feedback.html'); has_fn boolean;
 begin
-  if to_regclass('public.datasmith_notifications') is null or to_regclass('public.user_roles') is null then return; end if;
+  if to_regclass('public.user_roles') is null then return; end if;
+  has_fn := to_regprocedure('public.datasmith_notif_insert(uuid,text,text,text,text,text,text,uuid)') is not null;
   for a in select distinct user_id from public.user_roles where role = 'super_admin' loop
     begin
-      insert into public.datasmith_notifications(user_id, svc, title, body, href, important)
-      values (a.user_id, 'os', p_title, p_body, coalesce(p_href, '/admin-feedback.html'), true);
+      if has_fn then
+        perform public.datasmith_notif_insert(a.user_id, 'os', p_title, p_body, h, '체험 종료', null, null);   -- 공통 알림 함수(서비스 이름 정리 포함)
+      elsif to_regclass('public.datasmith_notifications') is not null then
+        insert into public.datasmith_notifications(user_id, svc, title, body, href, important) values (a.user_id, 'os', p_title, p_body, h, true);
+      end if;
     exception when others then null;
     end;
   end loop;
@@ -188,7 +192,8 @@ end $f$;
 revoke all on function public.ds_trial_review_decide(uuid, text, text, text) from public, anon;
 grant execute on function public.ds_trial_review_decide(uuid, text, text, text) to authenticated;
 
--- 5) 이미 쌓여 있는 대기 요청이 있으면 알림 1개로 알려 줌(중복 방지)
+-- 5) 읽지 않은 예전 팀 확인 알림의 이동 주소를 새 화면으로 바꾸고, 쌓인 대기 요청이 있으면 알림 1개로 알려 줌(중복 방지)
+update public.datasmith_notifications set href = '/admin-codes.html#review' where title = '체험 종료 · 팀 확인 요청' and read_at is null and href = '/admin-feedback.html';
 do $n$ declare k int;
 begin
   select count(*) into k from public.ds_trial_survey where choice = 'review' and code_id is null and coalesce(review_status, 'pending') = 'pending';
