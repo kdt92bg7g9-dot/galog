@@ -1,3 +1,7 @@
+## v3.12.2 — CV 설정에서 「회원 탈퇴」 카드 제거 (2026-11-11)
+
+- CV 설정의 「계정 · 회원 탈퇴」 칸을 화면에서 제거. Workout·Business·Envelope 에는 원래 탈퇴 카드가 없었음(확인함). 탈퇴는 DATASMITH 「내 계정」에서 그대로 가능. 데이터 변경 없음
+
 ## v3.12.1 — 최고관리자에게만 「ADMIN CONSOLE」 바로가기 (홈·서비스 맨 위 왼쪽) (2026-11-11)
 
 - 홈과 각 서비스(Asset·Pet·CV·Workout·Business·Envelope)·내 계정 화면 맨 위 왼쪽에 얇은 한 줄 「ADMIN CONSOLE ›」 표시. 누르면 관리자 콘솔로 이동
