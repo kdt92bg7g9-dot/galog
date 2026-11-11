@@ -140,3 +140,11 @@ button.ltlogo{background:none;border:0;padding:0;margin:0;cursor:pointer;display
   .head .grow{flex-wrap:nowrap}
   #app{padding-bottom:32px}
 }
+
+/* 프리미엄 비교·제휴 자리(시연) */
+.planr{display:grid;grid-template-columns:1.3fr 1fr 1.2fr;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--hair);font-size:12.5px}
+.planr:last-child{border-bottom:0}.planr span{font-weight:700;color:var(--ink)}.planr em{font-style:normal;color:var(--mid)}.planr em.pp{color:var(--navy);font-weight:700}
+.planr.plh b{font-size:12px;color:var(--mid)}.planr.plh b:last-child{color:var(--navy)}
+.adr{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--hair)}
+.adr div{flex:1;display:flex;flex-direction:column;min-width:0}.adr b{font-size:14px;color:var(--ink)}.adr div span{font-size:12px;color:var(--mid)}
+.adr i{font-style:normal;color:#9A9DB3}.adb{font-size:10.5px;font-weight:700;color:#8A5A00;background:#FFF1D6;border-radius:6px;padding:3px 7px}

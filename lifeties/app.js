@@ -773,8 +773,19 @@
   }
 
   /* ---------- 설정 ---------- */
+  var PLANS = [['연간 관계 보고서', '요약', '전체·통계·인사이트'], ['행사별 맞춤 페이지', '—', '결혼·돌잔치·장례'], ['디지털 카드·초대장', '기본 3종', '고급 테마 전체'], ['개인 맞춤 알림', '달력 추가', '맞춤 시간 알림'], ['메시지 초안 제안', '—', '관계·상황별 초안']];
+  var ADS = [['[결혼식장 이름]', '예식장 · 웨딩홀'], ['[꽃 배달 업체]', '축하 화환 · 근조 화환'], ['[예복 대여 업체]', '예복 · 한복 대여']];
+  function openPlan() {
+    sheet('<h2>프리미엄 안내 <span class="demo-b">시연 화면</span></h2><p class="sub">요금제를 비교하는 화면 예시예요. 아직 결제는 연결되어 있지 않아요.</p>'
+      + '<div class="card" style="padding:4px 12px"><div class="planr plh"><span></span><b>기본</b><b>프리미엄</b></div>' + PLANS.map(function (x) { return '<div class="planr"><span>' + esc(x[0]) + '</span><em>' + esc(x[1]) + '</em><em class="pp">' + esc(x[2]) + '</em></div>'; }).join('') + '</div>'
+      + '<p class="sub">요금은 정해지지 않았어요. 아래 버튼은 눌러도 결제되지 않아요.</p>'
+      + '<div class="row spread"><button class="btn" data-m="cancel">닫기</button><button class="btn pri grow" data-m="ok">프리미엄 시작하기</button></div>').then(function (v) { if (v && v._m === 'ok') toast('시연 화면이에요. 결제되지 않았어요'); });
+  }
   function viewSet() {
-    return '<div class="card"><h2>백업 · 복원</h2><p class="sub">내 경조사 기록을 모두 파일 하나로 내려받거나 되돌릴 수 있어요. 복원하면 같은 기록은 덮어쓰고, 백업에 없는 지금 기록은 지우지 않아요. (통합 백업에도 들어 있어요)</p><div class="row"><button class="btn" data-act="bexp">백업 JSON 다운로드</button><label class="btn filebtn">백업 복원<input type="file" id="bk-file" accept=".json,application/json" hidden></label><button class="btn" data-act="csvexp">엑셀용 CSV 내려받기</button></div></div>'
+    return '<div class="card"><h2>프리미엄 <span class="demo-b">시연</span></h2><p class="sub">연간 보고서 전체, 행사별 페이지, 고급 카드 등을 쓸 수 있는 유료 요금제예요. ' + (S.demo ? '지금은 둘러보기라 체험 중으로 보여요.' : '아직 준비 중이에요.') + '</p><button class="btn pri" data-act="plan">요금제 보기</button></div>'
+      + '<div class="card"><h2>경조사 도우미 업체 <span class="demo-b">시연</span></h2><p class="sub">경조사에 필요한 업체를 소개하는 자리 예시예요. 내 기록은 업체에 전달되지 않아요.</p>'
+      + ADS.map(function (a) { return '<div class="adr"><span class="adb">광고</span><div><b>' + esc(a[0]) + '</b><span>' + esc(a[1]) + '</span></div><i aria-hidden="true">›</i></div>'; }).join('') + '</div>'
+      + '<div class="card"><h2>백업 · 복원</h2><p class="sub">내 경조사 기록을 모두 파일 하나로 내려받거나 되돌릴 수 있어요. 복원하면 같은 기록은 덮어쓰고, 백업에 없는 지금 기록은 지우지 않아요. (통합 백업에도 들어 있어요)</p><div class="row"><button class="btn" data-act="bexp">백업 JSON 다운로드</button><label class="btn filebtn">백업 복원<input type="file" id="bk-file" accept=".json,application/json" hidden></label><button class="btn" data-act="csvexp">엑셀용 CSV 내려받기</button></div></div>'
       + '<div class="card"><h2>내 기록 현황</h2><p class="sub">저장된 기록 <b>' + S.rows.length.toLocaleString('ko-KR') + '건</b> (최대 5,000건)</p></div>'
       + '<div class="card"><h2>전체 삭제</h2><p class="sub">경조사 기록이 모두 삭제돼요. 삭제하면 <b>되돌릴 수 없어요.</b> 먼저 백업을 내려받으세요.</p><button class="btn dng" data-act="delall">전체 삭제</button></div>'
       + '<div class="card"><h2>개인정보 안내</h2><p class="sub">이 서비스에는 지인의 이름처럼 <b>다른 사람의 정보</b>가 들어가요. 경조사에 필요한 이름·관계·금액·날짜를 기록하고, 연락처·계좌번호는 「관리 → 주소록」에 보관할 수 있어요(장부 메모에 적으면 자동으로 가려져요). 이 정보는 내 계정에만 저장되고, 지인에게 연락하거나 정보를 보내는 기능은 없어요. 주민등록번호는 저장되지 않아요. 자세한 내용은 <a href="/policies/privacy.html">개인정보 처리방침</a>에서 확인해 주세요.</p></div>';
@@ -830,6 +841,7 @@
       S.invShared = false;
       openEntry({ direction: 'out', kind: o.kind, kind_label: o.label || null, event_date: date, person: '', relation: o.relation, amount: 0, gift: 'cash', attended: true, memo: memo });
     },
+    plan: function () { openPlan(); },
     send: function (b) { var r = byId(b.getAttribute('data-id')); if (r) openSend(r); },
     repay: function (b) { var r = byId(b.getAttribute('data-id')); if (!r) return; openEntry({ direction: 'out', kind: r.kind, kind_label: r.kind_label || null, event_date: D.today(), person: r.person, relation: r.relation, amount: r.amount || 0, gift: 'cash', attended: true, memo: '' }); },
     dyear: function (b) { S.dy = b.getAttribute('data-v'); render(); },
