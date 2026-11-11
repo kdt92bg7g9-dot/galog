@@ -91,7 +91,7 @@
       + '<p class="fine">닫아도 페이지를 새로 열면 다시 보여요.</p>');
   }
   function vIntro() {
-    if (st.review && !issued) return vReview(st.review.reason, st.review.services);
+    if (st.review && !issued) return vReview(st.review.reason, st.review.services, st.review.status, st.review.note);
     var already = issued && !issued.redeemed;
     if (!st.enabled && !already) return vUpgrade();
     open('<div class="k">FREE PLAN</div><h2 id="ds-te-h">7일 무료 체험이 끝났어요</h2>'
@@ -102,11 +102,17 @@
       + '<button class="x" data-a="close">닫기</button></div>'
       + '<p class="fine">닫아도 페이지를 새로 열면 다시 보여요. 베타 기간의 무료 코드 제공 정책은 상시 변경되거나 종료될 수 있어요. ' + RECALL + '</p>');
   }
-  function vReview(reason, svcs) {
+  function vReview(reason, svcs, status, note) {
+    if (status === 'rejected') {
+      return open('<div class="k">팀 확인</div><h2 id="ds-te-h">이번에는 발급이 어려워요</h2>'
+        + '<p>' + esc(note || '확인한 결과 이번에는 Redeem Code를 발급해 드리기 어려워요.') + '</p>'
+        + '<div class="act"><button class="bt pri" data-a="chat">메신저로 문의하기</button><button class="x" data-a="close">닫기</button></div>'
+        + '<p class="fine">메신저가 열리지 않으면 admin@datasmith.co.kr 로 보내 주세요.</p>');
+    }
     open('<div class="k">팀 확인</div><h2 id="ds-te-h">팀이 확인한 뒤 발급해 드릴게요</h2>'
       + '<p>' + esc(WHY[reason] || WHY.tier) + '</p>'
       + ((svcs || []).length ? '<div class="card"><b>요청한 서비스</b><span>' + (svcs || []).map(label).map(esc).join(' · ') + '</span></div>' : '')
-      + '<p style="margin-top:12px">메신저로 한 줄만 남겨 주시면 확인 후 이 계정에 맞는 코드를 보내 드려요.</p>'
+      + '<p style="margin-top:12px">요청이 접수됐어요. 확인이 끝나면 알림 센터로 알려 드려요. 급하면 메신저로 한 줄 남겨 주세요.</p>'
       + '<div class="act"><button class="bt pri" data-a="chat">메신저로 문의하기</button>'
       + (reason === 'tier' ? '<button class="bt" data-a="no">Premium 범위로 서비스 다시 고르기</button>' : '')
       + '<button class="x" data-a="close">닫기</button></div>'
@@ -207,7 +213,7 @@
   function issue(choice, svcs) {
     var btn = root.querySelector('[data-a="' + (choice === 'recommended' ? 'yes' : 'issue') + '"]'); lock(true, btn);
     sb.rpc('ds_trial_issue_code', { p_choice: choice, p_services: svcs })
-      .then(function (r) { lock(false, btn); if (r.error) return msg(errText(r.error)); if (r.data && r.data.error) return blocked(r.data.error); if (r.data && r.data.review) return vReview(r.data.reason, r.data.services); issued = r.data; vIssued(); }, function (x) { lock(false, btn); msg(errText(x)); });
+      .then(function (r) { lock(false, btn); if (r.error) return msg(errText(r.error)); if (r.data && r.data.error) return blocked(r.data.error); if (r.data && r.data.review) return vReview(r.data.reason, r.data.services, r.data.status, r.data.note); issued = r.data; vIssued(); }, function (x) { lock(false, btn); msg(errText(x)); });
   }
   function redeem() {
     var need = issued.tier === 'master' ? 0 : (issued.slots || 0);

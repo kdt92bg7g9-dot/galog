@@ -10,6 +10,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
+.rv-badge{display:inline-block;min-width:20px;padding:1px 8px;margin-left:6px;border-radius:999px;background:#e5484d;color:#fff;font-size:12px;font-weight:700;vertical-align:middle}
+.rv-list .rv-item{border:1px solid var(--line,rgba(255,255,255,.14));border-radius:12px;padding:12px 14px;margin-top:10px}
+.rv-item .t{font-weight:700}.rv-item .m{font-size:12.5px;opacity:.78;margin-top:4px;line-height:1.55}
+.rv-item .why{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:999px;border:1px solid currentColor;margin-left:6px;opacity:.9}
+.rv-item .act{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.rv-item .act input[type=text]{flex:1 1 200px;min-width:0}
+.rv-item .act select{flex:0 0 auto}
 :root{--bg:#0A0A0B;--coal:#121214;--white:#F4F3EF;--mid:#8E8D8A;--hair:rgba(244,243,239,.16);--hair2:rgba(244,243,239,.42);--ok:#8FE3B0;--bad:#FF9B8F}
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:var(--bg);color:var(--white);font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-size:14px;line-height:1.8;-webkit-font-smoothing:antialiased;min-height:100vh;padding:40px 24px 80px}
@@ -91,6 +98,14 @@ code.cd{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malg
   </div>
 
   <div id="app" style="display:none">
+    <div class="card" id="review">
+      <h2>체험 종료 승인/철회 <span id="rv-badge" class="rv-badge" style="display:none"></span></h2>
+      <p class="sub">7일 무료 체험이 끝난 뒤 자동 발급이 안 돼 「팀 확인 요청」으로 넘어온 건이에요. 승인하면 그 계정 전용 코드가 바로 발급되고, 철회하면 이용자에게 사유가 안내돼요. 알림 센터의 체험 종료 알림이 여기로 연결돼요.</p>
+      <div class="row" style="margin:6px 0"><button type="button" id="rv-tab-p" class="primary">대기</button><button type="button" id="rv-tab-d">처리 내역</button><button type="button" id="rv-refresh">새로고침</button></div>
+      <div id="rv-list" class="rv-list">불러오는 중이에요</div>
+      <p class="msg" id="rv-msg" role="status"></p>
+    </div>
+
     <div class="card">
       <h2>코드 생성</h2>
       <div class="grid2">
@@ -179,6 +194,60 @@ function copy(t){
   else { var ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
 }
 
+var RV={tab:'p',rows:[],pending:0};
+var RVWHY={tier:'Elite 이상 요청',repeat:'같은 이메일 재요청',no_record:'체험 중 기록 없음'};
+var RVST={pending:'대기',approved:'승인',rejected:'철회',revoked:'승인 취소'};
+var RVTIER={plus:'Plus',premium:'Premium',elite:'Elite',master:'Master'};
+var RVSVC={workout:'Workout',cv:'CV',pet:'Pet',asset:'Asset',envelope:'Envelope',business:'Business'};
+function rvEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function rvDt(x){if(!x)return '—';var d=new Date(x);return d.toLocaleDateString('ko-KR')+' '+d.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}
+function rvSvc(a){return (a||[]).map(function(k){return RVSVC[k]||k}).join(' · ')||'—'}
+async function loadReview(){
+  var r=await sb.rpc('ds_trial_review_list');
+  if(r.error){$('rv-list').textContent='목록을 불러오지 못했어요 — '+r.error.message;return}
+  RV.rows=(r.data&&r.data.rows)||[];RV.pending=(r.data&&r.data.pending)||0;
+  var b=$('rv-badge');b.textContent=RV.pending;b.style.display=RV.pending?'inline-block':'none';
+  $('rv-tab-p').textContent='대기 '+RV.pending;
+  renderReview();
+  if(location.hash==='#review'){var c=$('review');if(c&&c.scrollIntoView)c.scrollIntoView()}
+}
+function renderReview(){
+  var rows=RV.rows.filter(function(x){return RV.tab==='p'?x.status==='pending':x.status!=='pending'});
+  $('rv-tab-p').className=RV.tab==='p'?'primary':'';$('rv-tab-d').className=RV.tab==='d'?'primary':'';
+  if(!rows.length){$('rv-list').innerHTML='<p class="sub" style="margin:10px 0 0">'+(RV.tab==='p'?'기다리는 요청이 없어요.':'처리한 내역이 없어요.')+'</p>';return}
+  $('rv-list').innerHTML=rows.map(function(x){
+    var h='<div class="rv-item" data-id="'+rvEsc(x.id)+'"><div class="t">'+rvEsc(x.email_mask||('계정 '+x.anon))+' <span class="why">'+rvEsc(RVWHY[x.reason]||'확인 필요')+'</span>'+(x.status!=='pending'?' <span class="why">'+rvEsc(RVST[x.status])+'</span>':'')+'</div>'
+      +'<div class="m">요청 '+rvEsc(rvDt(x.requested_at))+' · 요청 서비스 '+rvEsc(rvSvc(x.services))+' ('+x.n_services+'개 → '+rvEsc(RVTIER[x.req_tier]||'—')+')<br>체험 중 기록 저장 '+x.record_days+'일 · 체험 중 쓴 서비스 '+rvEsc(rvSvc(x.used_services))+' · 계정 '+rvEsc(x.anon)
+      +(x.status!=='pending'?'<br>처리 '+rvEsc(rvDt(x.decided_at))+(x.issued_tier?' · 발급 '+rvEsc(RVTIER[x.issued_tier]||x.issued_tier):'')+(x.redeemed?' · 이미 적용됨':'')+(x.note?' · 사유: '+rvEsc(x.note):''):'')+'</div>';
+    if(x.status==='pending'){
+      h+='<div class="act"><select class="rv-tier" aria-label="발급 등급">'+['plus','premium','elite','master'].map(function(k){return '<option value="'+k+'"'+(k===x.req_tier?' selected':'')+'>'+RVTIER[k]+'</option>'}).join('')+'</select>'
+        +'<input type="text" class="rv-note" maxlength="200" placeholder="이용자에게 보일 메모 (철회할 때 사유 · 선택)">'
+        +'<button type="button" class="primary" data-rv="approve">승인</button><button type="button" data-rv="reject">철회</button></div>';
+    }else if(x.status==='approved'&&!x.redeemed){
+      h+='<div class="act"><input type="text" class="rv-note" maxlength="200" placeholder="취소 사유 (선택)"><button type="button" data-rv="revoke">승인 취소</button></div>';
+    }
+    return h+'</div>';
+  }).join('');
+}
+async function rvAct(btn){
+  var it=btn.closest('.rv-item'),act=btn.getAttribute('data-rv'),id=it.getAttribute('data-id');
+  var note=(it.querySelector('.rv-note')||{}).value||'',tier=(it.querySelector('.rv-tier')||{}).value||null;
+  var ask={approve:'이 요청을 승인하고 코드를 발급할까요?',reject:'이 요청을 철회할까요? 이용자에게 알림이 가요.',revoke:'승인을 취소할까요? 아직 적용 전인 코드만 취소돼요.'}[act];
+  if(!window.confirm(ask))return;
+  btn.disabled=true;
+  var r=await sb.rpc('ds_trial_review_decide',{p_id:id,p_action:act,p_tier:act==='approve'?tier:null,p_note:note||null});
+  var m=$('rv-msg');
+  if(r.error){btn.disabled=false;m.textContent=({NOT_PENDING:'이미 처리된 요청이에요. 새로고침해 주세요.',ALREADY_APPLIED:'이미 이용자가 적용한 코드라 취소할 수 없어요.'}[(r.error.message||'').replace(/^.*?([A-Z_]{6,}).*$/,'$1')])||('처리하지 못했어요 — '+r.error.message);m.className='msg bad';return}
+  m.textContent={approve:'승인했어요. 이 계정 전용 코드가 발급됐고 이용자에게 알림이 갔어요.',reject:'철회했어요. 이용자에게 알림이 갔어요.',revoke:'승인을 취소했어요.'}[act];m.className='msg ok';
+  loadReview();load();
+}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-rv]');if(b)rvAct(b)});
+document.addEventListener('DOMContentLoaded',function(){
+  $('rv-tab-p').addEventListener('click',function(){RV.tab='p';renderReview()});
+  $('rv-tab-d').addEventListener('click',function(){RV.tab='d';renderReview()});
+  $('rv-refresh').addEventListener('click',loadReview);
+});
+
 async function boot(){
   var s = await sb.auth.getSession();
   if(!(s && s.data && s.data.session)){ location.replace('/login.html?next='+encodeURIComponent('/admin-codes.html')); return; }
@@ -186,6 +255,7 @@ async function boot(){
     if(window.DSMFA){try{await DSMFA.ensure(sb)}catch(e){}} var ia = await sb.rpc('datasmith_is_super_admin');
   if(!(ia && ia.data === true)){ $('blocked').style.display='block'; $('app').style.display='none'; return; }
   $('app').style.display='block';
+  loadReview();
   load();
 }
 
