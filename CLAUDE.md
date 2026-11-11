@@ -12,7 +12,7 @@
 - 긴 설명 대신 그림·단계·「자세히」(datasmith-help.js).
 - 약관·처리방침 변경은 「판」으로 모아서 개정(OPERATING_RULES 20): 이전 판 보관, 바뀐 점 요약, 이력은 판 단위 한 줄, 다시 동의받기 버전 올리기.
 - 개인정보 처리방침·이용약관·brand.html·DS_SERVICES(global-nav.js)·service-tour.js 를 같은 말로 함께 갱신.
-- **Lifeties(`/lifeties/`)는 DATASMITH 와 별개 프로젝트**: 약관·처리방침·brand·DS_SERVICES·UPDATES 에 넣지 않는다(docs/LIFETIES.md).
+- **Lifeties(`/lifeties/`)는 DATASMITH 와 별개 프로젝트**: 약관·처리방침·brand·DS_SERVICES·UPDATES 에 넣지 않는다(docs/LIFETIES.md). **Lifeties 에 새 기능을 넣을 때마다 demo@datasmith.co.kr 계정(스테이징)에 그 기능을 볼 수 있는 가짜 데이터를 함께 넣는다**(표식 「[데모]」, 대표 지시 2026-11-11).
 - 대표 요청이라도 법적으로 문제가 될 수 있으면 반영 전에 먼저 알리고 대안 제시.
 - 판을 올릴 때 CHANGELOG.md(내부·비공개)와 UPDATES.md(공개 「업데이트 소식」, 2~3줄 쉬운 말, 내부 정보 금지)에 함께 적기(OPERATING_RULES 21).
 - 작업 시작·커밋 직전 `git pull --rebase`, 판 번호는 최신 VERSION 다음으로(OPERATING_RULES 22).
