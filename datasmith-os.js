@@ -495,6 +495,11 @@
       (rs[1].d || []).forEach(function (r) { if (r && r.service_key) access[r.service_key] = r.allowed; });
       if (access.workout === undefined) access.workout = true;   /* 멤버십 개편(SQL 1020) 적용 전에는 Workout을 기존처럼 모든 회원에게 엽니다 */
       var fb = APPS.filter(function (a) { return access[a.key] === undefined && !OPEN_APPS[a.key]; });
+      /* Business 패밀리: 마스터가 초대한 멤버는 Business 멤버십이 없어도 초대받은 사업장에 들어갑니다(메일 초대는 여기서 멤버로 바뀜) */
+      if (!rs[1].err && !fb.length && access.business === false) {
+        Promise.resolve(sb.rpc('biz_family_claim')).catch(function () {}).then(function () { return part(sb.rpc('biz_is_member')); }).then(function (x) { if (seq !== loadSeq) return; if (x && x.d === true) access.business = true; finishLoad(seq, rs); }).catch(function () { if (seq === loadSeq) finishLoad(seq, rs); });
+        return;
+      }
       if (!rs[1].err && !fb.length) { finishLoad(seq, rs); return; }
       // my_service_access 가 실패했거나 일부 판정이 비어 있으면 — 앱별 has_service_access 로 서버 권한을 다시 확인합니다.
       Promise.all(fb.map(function (a) {

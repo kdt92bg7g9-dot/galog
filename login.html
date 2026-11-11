@@ -285,8 +285,10 @@ var sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 var $=function(id){return document.getElementById(id)};
 var msg=$('msg');
 function say(t,ok){msg.textContent=t;msg.className='msg '+(ok?'ok':'bad')}
+/* Business 메일 초대로 온 사람(?family=1): 멤버십 고르기를 건너뛰고, 가입·로그인 뒤 Business 로 갑니다. */
+var FAMILY=new URLSearchParams(location.search).get('family')==='1';
 function nextPath(){
-  var raw=new URLSearchParams(location.search).get('next')||'/';
+  var raw=new URLSearchParams(location.search).get('next')||(FAMILY?'/business/':'/');
   if(raw.startsWith('/')&&!raw.startsWith('//')&&!raw.includes('\\'))return raw;
   return '/';
 }
@@ -399,7 +401,7 @@ function showDone(email){
   msg.className='msg';var d=$('su-done');d.style.display='block';
   d.innerHTML='<div style="text-align:center;padding:10px 0 6px"><div style="font-size:20px;font-weight:700;margin-bottom:12px">가입이 끝났습니다</div>'
     +'<p class="note" style="font-size:13px;color:var(--white);margin:0 0 10px">'+(email?'<b>'+email.replace(/[&<>"]/g,function(ch){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]})+'</b> 으로 인증 메일을 보냈습니다.<br>':'')+'메일의 링크를 눌러 인증한 뒤, <b>가입한 계정으로 로그인</b>해 주세요.</p>'
-    +'<p class="note" style="margin:0">'+(k==='free'?'로그인하면 7일 무료 이용이 시작됩니다.':'로그인하면 입력한 이용 코드로 멤버십이 시작됩니다.')+' 메일이 안 오면 스팸 메일함을 확인해 보세요.</p>'
+    +'<p class="note" style="margin:0">'+(k==='family'?'로그인하면 초대받은 사업장이 바로 열립니다.':k==='free'?'로그인하면 7일 무료 이용이 시작됩니다.':'로그인하면 입력한 이용 코드로 멤버십이 시작됩니다.')+' 메일이 안 오면 스팸 메일함을 확인해 보세요.</p>'
     +'<button class="primary" type="button" id="su-golog">로그인하러 가기</button></div>';
   $('su-golog').onclick=function(){setMode('in');var bt=document.querySelector('[data-sso=email][data-m=in]');if(bt)bt.click();if(email)$('in-email').value=email;try{window.scrollTo(0,0)}catch(e){}};
 }
@@ -558,7 +560,10 @@ buildSso();
             if(tr<2)await new Promise(function(r){setTimeout(r,400)});
           }
           var lookupFailed=!!((mm&&mm.error)||(ia&&ia.error));   /* 조회 자체가 실패한 경우엔 로그아웃시키지 않음 */
-          if(!lookupFailed&&!(mm&&mm.data&&mm.data.tier)&&!(ia&&ia.data===true)){
+          /* Business 메일 초대로 들어온 계정은 멤버십이 없어도 정상 가입으로 봅니다 */
+          var famOk=false;
+          if(!lookupFailed&&!(mm&&mm.data&&mm.data.tier)&&!(ia&&ia.data===true)){try{await sb.rpc('biz_family_claim');var bmq=await sb.rpc('biz_is_member');famOk=!!(bmq&&bmq.data===true)}catch(e){}}
+          if(!famOk&&!lookupFailed&&!(mm&&mm.data&&mm.data.tier)&&!(ia&&ia.data===true)){
             try{sessionStorage.removeItem('datasmith.welcome')}catch(e){}
             await sb.auth.signOut();setMode('up');
             say('가입하지 않았거나 가입이 끝나지 않은 계정입니다. 아래에서 회원가입을 해 주세요.',false);return;
@@ -569,6 +574,16 @@ buildSso();
     }
     location.replace(nextPath());return}   // 이미 로그인 → 곧장
   if(q.get('mode')==='up')setMode('up');else setMode('in');
+  if(FAMILY){
+    var fem=(q.get('email')||'').trim();
+    if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fem)){$('in-email').value=fem;$('up-email').value=fem}
+    window.__upPlan='family';
+    $('su-summary').innerHTML='<b>Business 사업장 초대</b><br>초대받은 메일 주소로 가입하면 그 사업장의 Business만 이용합니다. 다른 서비스는 가입 후 내 계정에서 시작할 수 있습니다.';
+    suShow(3);$('su-steps').textContent='초대받은 메일 주소로 가입';
+    var fn=document.createElement('p');fn.className='note';fn.style.cssText='margin:0 0 12px;font-size:13px;color:var(--white)';
+    fn.textContent='사업장 초대를 받았습니다. 초대받은 메일 주소로 로그인하거나, 처음이면 「회원가입」을 눌러 주십시오.';
+    var card=$('form-in').parentNode;card.insertBefore(fn,card.firstChild);
+  }
   if(errHtml){msg.innerHTML=errHtml;msg.className='msg bad'}
 })();
 </script>

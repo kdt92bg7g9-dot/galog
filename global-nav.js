@@ -354,7 +354,13 @@ function __dsMountSvc() {
       bnRetry = 0;
       var m = rs[0].data;
       var paid = !!(m && m.tier && m.tier !== 'free' && (m.status === 'active' || m.status === 'grandfathered'));
-      if (paid) hideBn(); else ensureBn();
+      if (paid) { hideBn(); return; }
+      /* Business 패밀리(메일 초대로 시작, 일반 멤버십 없음)에게는 Free 안내 띠를 띄우지 않습니다 */
+      if (!m || !m.tier) {
+        Promise.resolve(sb.rpc('biz_family_state')).then(function (f) { if (f && !f.error && f.data && f.data.member) hideBn(); else ensureBn(); }).catch(function () { ensureBn(); });
+        return;
+      }
+      ensureBn();
     }).catch(function () { /* 판정 실패 시 기존 화면 유지 */ });
   }
   (function () {
@@ -454,7 +460,13 @@ function __dsMountSvc() {
         var es = Array.isArray(rs[2] && rs[2].data) ? rs[2].data : [];
         /* 조회 실패·지연(로그인 직후 일시적 빈 응답)은 「멤버십 없음」으로 단정하지 않고 기본 알림만 표시 */
         if ((rs[0] && rs[0].error) || (rs[1] && rs[1].error)) { basic(); return; }
-        if (!m || !m.tier) { showToast('<b style="font-weight:600">로그인했습니다</b><br><span style="color:rgba(244,243,239,.62);font-size:12px">현재 이용 중인 멤버십이 없습니다</span>', 4500); return; }
+        if (!m || !m.tier) {
+          Promise.resolve(sb.rpc('biz_family_state')).then(function (f) {
+            var fam = !!(f && !f.error && f.data && f.data.member);
+            showToast('<b style="font-weight:600">로그인했습니다</b><br><span style="color:rgba(244,243,239,.62);font-size:12px">' + (fam ? 'Business Family · 초대받은 사업장 이용' : '현재 이용 중인 멤버십이 없습니다') + '</span>', 4500);
+          }).catch(basic);
+          return;
+        }
         var col = TIER_COL[m.tier] || '#F4F3EF';
         // v2.34.35: 한 줄 + 보조 한 줄로 간결하게. 서비스 이름 나열·'기존 이용자' 같은 부연은 생략합니다.
         var stTxt = m.status === 'revoked' ? ' · 권한 회수됨' : m.status === 'canceled' ? ' · 해지됨' : '';

@@ -121,8 +121,17 @@
           var a = rs[0], m = rs[1], tier = m && m.data && m.data.tier ? (TIER_KO[m.data.tier] || m.data.tier) : null;
           if (a && a.error) return set('no', '확인하지 못했습니다', '서버 응답을 받지 못했습니다. 바로가기를 눌러도 서비스 입구에서 권한을 다시 확인합니다.', '바로가기', enter);
           if (a && a.data === true) return set('ok', '이용 가능', tier ? esc(tier) + ' 멤버십' : '', '바로가기', enter);
+          if (sv.svc === 'business') {
+            return Promise.resolve(sb.rpc('biz_family_claim')).catch(function () {}).then(function () { return sb.rpc('biz_is_member'); }).then(function (bm) {
+              if (bm && bm.data === true) return set('ok', '이용 가능', '초대받은 사업장', '바로가기', enter);
+              noAccess();
+            }).catch(noAccess);
+          }
+          noAccess();
+          function noAccess() {
           var only = sv.tierOnly ? esc(TIER_KO[sv.tierOnly] || sv.tierOnly) + ' 등급 전용 서비스입니다. ' : '';
           set('no', '이용 불가', only + '현재 멤버십' + (tier ? '(' + esc(tier) + ')' : '') + '으로는 이 서비스를 이용할 수 없습니다. 플랜을 업그레이드하거나 이용 코드를 입력해 주세요.', '플랜 업그레이드', toPlans);
+          }
         });
       }).catch(function () { set('no', '확인하지 못했습니다', '연결 상태를 확인하고 다시 해 주세요. 바로가기를 눌러도 서비스 입구에서 권한을 다시 확인합니다.', '바로가기', enter); });
     });

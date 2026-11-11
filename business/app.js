@@ -862,11 +862,27 @@
       if (r.error) throw r.error;
       var mem = r.data || [];
       S.mem = mem;
+      if (S.famOk && !S._invLoaded) {
+        S._invLoaded = true;
+        return Promise.resolve(S.sb.from('biz_invites').select('id,email,expires_at,used_at').eq('profile_id', S.pid).not('email', 'is', null).is('used_at', null).gt('expires_at', new Date().toISOString()).order('created_at')).then(function (ri) { S.inv = (ri && !ri.error && ri.data) || []; viewMembers(); });
+      }
+      S._invLoaded = false;
+      var inv = S.inv || [];
       draw(head() + '<div class="card"><h2>멤버 · ' + mem.length + '명</h2><p class="sub">이 사업장(' + esc(curP().name) + ')에 참여 중인 사람입니다. 멤버 추가·권한 변경·제거는 모두 <b>DATASMITH 내 계정 &gt; 함께 쓰기</b>에서 합니다.</p><div class="list">' + (mem.length ? mem.map(function (m) {
         return '<div class="li"><div>' + esc(m.display_name) + '</div><div class="d">' + esc(permSummary(m.perms)) + '</div></div>';
       }).join('') : '<div class="empty">아직 멤버가 없습니다.<br>내 계정에서 연결 요청을 보내고 Business 공유를 켜면 여기에 나타납니다.</div>') + '</div><a class="btn pri" href="/account.html#share" style="width:100%;min-height:50px;margin-top:12px;font-size:15px;display:flex;align-items:center;justify-content:center;text-decoration:none">내 계정에서 설정하기</a></div>' +
+        (S.famOk ? '<div class="card"><h2>메일로 초대</h2><p class="sub">메일 주소만 넣으면 초대 메일이 갑니다. 그 메일로 가입하거나 로그인하면 바로 이 사업장 멤버가 됩니다.</p><div class="list">' + (inv.length ? inv.map(function (i) {
+          return '<div class="li"><div>' + esc(i.email) + '</div><div class="d">초대 메일 보냄 · ' + String(i.expires_at).slice(0, 10) + '까지</div><div class="row" style="gap:6px"><button class="btn sm" data-act="invmail" data-id="' + i.id + '">다시 보내기</button><button class="btn sm dng" data-act="invdel" data-id="' + i.id + '">취소</button></div></div>';
+        }).join('') : '') + '</div><button class="btn pri" data-act="meminvite-mail" style="width:100%;min-height:50px;margin-top:12px;font-size:15px">메일로 초대하기</button></div>' : '') +
         '<div class="card"><h2>안내</h2><ul class="ins"><li>마스터(사업장을 만든 사람)의 Business 이용 권한이 유효한 동안에만 멤버가 기록을 추가·수정할 수 있습니다.</li><li>멤버가 입력한 기록의 소유자는 항상 마스터입니다. 멤버를 제거해도 기록은 그대로 남습니다.</li><li>멤버에게는 이메일 등 개인정보가 보이지 않고 표시 이름만 보입니다.</li><li>메뉴별 권한은 내 모든 사업장에 똑같이 적용됩니다. 사업장 데이터 관리 책임은 마스터에게 있습니다.</li></ul></div>');
     }).catch(fail);
+  }
+  /* 초대 메일 발송: 받는 주소와 내용은 서버가 초대 기록에서 꺼냅니다(화면에서 보내는 것은 초대 번호뿐). */
+  function sendInviteMail(id) {
+    return Promise.resolve(S.sb.functions.invoke('send-mail', { body: { kind: 'biz_invite', invite_id: id } })).then(function (r) {
+      if (r && !r.error && r.data && r.data.ok) { toast('초대 메일을 보냈습니다'); return; }
+      toast('초대는 만들었지만 메일을 보내지 못했습니다. 잠시 뒤 「다시 보내기」를 눌러 주세요', true);
+    }).catch(function () { toast('초대는 만들었지만 메일을 보내지 못했습니다. 잠시 뒤 「다시 보내기」를 눌러 주세요', true); });
   }
   function joinCard() {
     return '<p class="note">다른 사람의 사업장에 함께 쓰려면 DATASMITH <a href="/account.html#share">내 계정 &gt; 함께 쓰기</a>에서 연결해 주세요. 상대가 Business 공유를 켜면 이 화면에 나타납니다.</p>';
@@ -1204,6 +1220,23 @@
         guard(function () { return S.sb.rpc('biz_member_set_perms', { p_member: m.id, p_perms: permFrom(v, 'p_'), p_name: v.name }).then(function (r) { if (r.error) throw r.error; toast('권한을 저장했습니다'); viewMembers(); }); });
       });
     },
+    'meminvite-mail': function () {
+      sheet('<h2>메일로 초대</h2><div class="fld"><label>초대할 사람의 메일 주소</label><input class="in" type="email" inputmode="email" autocomplete="off" data-f="email" maxlength="254" placeholder="name@example.com"></div>' +
+        '<div class="fld"><label>표시 이름 (선택)</label><input class="in" data-f="label" maxlength="30" placeholder="예: 홍길동 매니저"></div>' +
+        '<div class="fld"><label>권한</label><div class="chips">' + Object.keys(PRESETS).map(function (k) { return '<button type="button" data-preset="' + k + '">' + PRESETS[k][0] + '</button>'; }).join('') + '</div></div>' + permSelects(PRESETS.all[1], 'p_') +
+        '<p class="sub" style="margin-top:8px">초대받은 사람은 이 사업장의 기록만 보고 수정할 수 있습니다. 사업장을 추가하거나 삭제할 수는 없습니다. 초대는 30일 동안 유효합니다.</p><div class="row"><button class="btn" data-m="cancel">취소</button><button class="btn pri" data-m="ok">초대 메일 보내기</button></div>',
+        function (v) {
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((v.email || '').trim())) { toast('메일 주소를 확인해 주세요', true); return false; }
+          if (!Object.keys(permFrom(v, 'p_')).length) { toast('권한을 하나 이상 선택해 주세요', true); return false; } return true; }
+      ).then(function (v) {
+        if (!v) return;
+        guard(function () { return S.sb.rpc('biz_invite_email_create', { p_profile: S.pid, p_email: v.email.trim(), p_perms: permFrom(v, 'p_'), p_label: v.label || '' }).then(function (r) {
+          if (r.error) { if (/ALREADY_MASTER/.test(r.error.message || '')) { toast('내 메일 주소로는 초대할 수 없습니다', true); return; } if (/TOO_MANY/.test(r.error.message || '')) { toast('초대를 더 만들 수 없습니다. 쓰지 않는 초대를 취소해 주세요', true); return; } throw r.error; }
+          return sendInviteMail(r.data).then(function () { viewMembers(); });
+        }); });
+      });
+    },
+    invmail: function (b) { guard(function () { return sendInviteMail(b.dataset.id); }); },
     invdel: function (b) { guard(function () { return S.sb.from('biz_invites').delete().eq('id', b.dataset.id).then(function (r) { if (r.error) throw r.error; toast('초대를 취소했습니다'); viewMembers(); }); }); },
     joinbiz: function () {
       var code = ($('j-code').value || '').trim(); if (code.replace(/[^A-Za-z0-9]/g, '').length < 12) return toast('초대 코드를 확인해 주세요', true);
@@ -1498,7 +1531,8 @@
       var s = r && r.data && r.data.session; if (!s) return;   // 로그인 이동은 service-gate가 처리
       S.uid = s.user.id;
       Promise.resolve(S.sb.rpc('has_service_access', { p_service: 'business' })).then(function (r) { S.canOwn = !!(r && r.data === true); if (S.profiles && S.profiles.length) render(); }).catch(function () {});
-      return loadProfiles().then(loadCats).then(render);
+      /* 메일 초대(Business 패밀리): 내 메일로 온 초대가 있으면 들어오는 순간 멤버가 됩니다. 서버 규칙(SQL 1109)이 없으면 조용히 건너뜁니다. */
+      return Promise.resolve(S.sb.rpc('biz_family_claim')).then(function (c) { S.famOk = !!(c && !c.error); if (c && c.data && c.data.joined > 0) toast('초대받은 사업장에 참여했습니다'); }).catch(function () { S.famOk = false; }).then(function () { return loadProfiles(); }).then(loadCats).then(render);
     }).catch(fail);
   }
   document.addEventListener('DOMContentLoaded', function () { bind(); init(); });

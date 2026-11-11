@@ -138,7 +138,8 @@
         if (a && a.error && isNetErr(a.error)) { block('net'); return; }
         // Business: 마스터가 초대한 멤버는 이용 권한이 없어도 해당 사업장에 한해 입장합니다 (SQL 1015 가 없으면 이 호출은 실패하고 기존 안내를 그대로 보여 줍니다)
         if (SVC === 'business') {
-          return rpcRetry(sb, 'biz_is_member', undefined, 2).then(function (bm) {
+          /* 메일 초대(Business 패밀리): 내 메일로 온 초대를 먼저 멤버로 바꿉니다(서버 규칙이 없으면 그냥 지나감) */
+          return Promise.resolve(sb.rpc('biz_family_claim')).catch(function () {}).then(function () { return rpcRetry(sb, 'biz_is_member', undefined, 2); }).then(function (bm) {
             if (bm && bm.data === true) { allow(); return; }
             return deny();
           });

@@ -504,6 +504,22 @@ $('btn-del').onclick=async function(){
         ? (TIER_LABEL[m.tier]||m.tier)
           + (m.status==='grandfathered'?' · 기존 이용자':m.status==='canceled'?' · 해지됨':'')
         : '이용 중인 멤버십이 없습니다';
+      /* Business 패밀리(메일 초대로 시작한 계정): 공식 멤버십이 아니라 표시만 다릅니다. 서버 규칙이 없으면 건너뜁니다. */
+      try{
+        var fq=await sb2.rpc('biz_family_state'),fs=(fq&&!fq.error&&fq.data)||null;
+        if(fs){
+          var bp=$('btn-plans');
+          if(!m&&fs.member){
+            $('ms-sub').textContent='Business Family';
+            lines.unshift('<div class="ms-chip"><b>Business</b><span>초대받은 사업장만 이용</span></div>');
+            if(bp)bp.textContent='통합 계정으로 전환';
+            if(!$('ms-fam')){var fn=document.createElement('p');fn.id='ms-fam';fn.className='warn';fn.style.marginTop='8px';fn.textContent='다른 서비스도 쓰려면 「통합 계정으로 전환」에서 멤버십을 골라 주십시오. 초대받은 사업장은 그대로 이용합니다.';$('ms-ent').parentNode.insertBefore(fn,$('ms-ent').nextSibling)}
+          }else if(m&&fs.origin){
+            $('ms-sub').textContent=$('ms-sub').textContent.replace(/^(\S+)/,'$1 (/Business Family)');
+            var of=$('ms-fam');if(of)of.remove();
+          }
+        }
+      }catch(e){}
       $('ms-ent').innerHTML=((m&&m.status==='grandfathered')?'<div class="ms-chip ms-all"><b>모든 서비스 이용</b><span>기존 이용자 혜택</span></div>':'')+lines.join('');
       return m;
     }catch(e){
