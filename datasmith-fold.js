@@ -68,7 +68,7 @@
     var made = 0;
     root.querySelectorAll('.sec-head').forEach(function (h) { if (!h.closest('.ds-fold-body') && build(h, until(h, '.sec-head'))) made++; });
     root.querySelectorAll('.card,.panel,.seccard').forEach(function (c) {
-      if (c.getAttribute('data-dsf') || c.closest('.ds-fold-body') || c.closest('.modal,.sheet,.ov')) return;
+      if (c.getAttribute('data-dsf') || c.closest('.ds-fold-body') || c.closest('.modal,.sheet,.ov') || c.matches('.tint,.warn,.alert')) return;   // 알림 카드는 접지 않아요
       var f = c.firstElementChild; if (!f || !f.matches('h2,h3,.card-head')) return;
       var nodes = until(f, '.nope'); if (!nodes.length) return;
       if (nodes[0].matches('p,.sub,.tiny') && String(nodes[0].textContent || '').length < 90 && nodes.length > 1) nodes.shift();   // 한 줄 설명은 제목 아래에 그대로 보여요
