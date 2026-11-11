@@ -416,6 +416,10 @@
     } catch (e) {}
   }
   /* 알림 본문은 첫 문장만 — 「더 보기」를 누르면 전체가 펼쳐져요 */
+  /* 알림의 서비스 표시: 홈 바로가기와 같은 한글 이름 + 마크(A/·B/…), 공통 알림은 「/」 */
+  function nfApp(k) { for (var i = 0; i < APPS.length; i++) if (APPS[i].key === k) return APPS[i]; return null; }
+  function nfName(k) { var a = nfApp(k); return a ? (a.ti || a.name) : (k === 'os' || !k ? '공통' : (SVC_KO[k] || k)); }
+  function nfMark(k, size) { size = size || 20; if (k === 'all') return ''; var a = nfApp(k); if (a && window.DS_LOGO && window.DS_LOGO.mark) return '<span class="nmk">' + window.DS_LOGO.mark(k, size) + '</span>'; return '<span class="nmk"><img src="/brand/mark.svg" alt="" width="' + size + '" height="' + size + '"></span>'; }
   var nOpen = {};
   function firstSentence(t) { t = String(t || '').replace(/\s+/g, ' ').trim(); var m = /^.{6,}?(?:[.!?。](?=\s|$)|(?:요|다|죠)\.(?=\s|$))/.exec(t); var o = m ? m[0] : t; return o.length > 70 ? o.slice(0, 68).trim() + '…' : o; }
   function renderNotifs() {
@@ -424,7 +428,7 @@
     if (fbox) {
       fbox.innerHTML = ['all', 'os', 'asset', 'pet', 'cv', 'workout', 'business', 'envelope'].map(function (k) {
         var cnt = notifs.filter(function (n) { return !n.read_at && nmatch(n, k); }).length;  /* 읽지 않은 알림 수 */
-        return '<button type="button" class="nf' + (nfilter === k ? ' on' : '') + (cnt > 0 ? ' has' : '') + '" data-nf="' + k + '"><span class="nfl">' + (k === 'all' ? '전체' : SVC_KO[k]) + '</span>' + (cnt > 0 ? '<i>' + cnt + '</i>' : '') + '</button>';
+        return '<button type="button" class="nf' + (nfilter === k ? ' on' : '') + (cnt > 0 ? ' has' : '') + '" data-nf="' + k + '">' + nfMark(k) + '<span class="nfl">' + (k === 'all' ? '전체' : nfName(k)) + '</span>' + (cnt > 0 ? '<i>' + cnt + '</i>' : '') + '</button>';
       }).join('');
     }
     var list = notifs.filter(function (n) { return nmatch(n, nfilter); });
@@ -432,7 +436,7 @@
       return '<button type="button" class="nrow' + (n.read_at ? '' : ' unread') + '" data-notif="' + n.id + '" data-href="' + esc(n.href || '/') + '">'
         + '<div class="nb"><div class="nt">' + esc(n.title) + '</div>'
         + (n.body ? (function () { var full = String(n.body), one = firstSentence(full), more = one.length < full.trim().length, op = !!nOpen[n.id]; return '<div class="nbody' + (op ? '' : ' one') + '">' + esc(op || !more ? full : one) + (more ? ' <span class="nmore" data-nmore="' + n.id + '">' + (op ? '접기' : '더 보기') + '</span>' : '') + '</div>'; })() : '')
-        + '<div class="nmeta"><span class="nsvc">' + esc(SVC_KO[n.svc] || n.svc || 'DATASMITH') + '</span>' + (n.important ? '<span class="imp">중요</span>' : '') + '<span>' + esc(dateTxt2(n.created_at)) + ' · ' + rel(n.created_at) + '</span></div>' + (String(n.href || '').indexOf('ds-link:') === 0 ? '<div class="nact"><span class="nac" data-linkres="1" data-id="' + esc(String(n.href).slice(8)) + '">수락</span><span class="nrj" data-linkres="0" data-id="' + esc(String(n.href).slice(8)) + '">거절</span></div>' : '') + '</div>'
+        + '<div class="nmeta"><span class="nsvc">' + nfMark(n.svc || 'os', 16) + esc(nfName(n.svc || 'os')) + '</span>' + (n.important ? '<span class="imp">중요</span>' : '') + '<span>' + esc(dateTxt2(n.created_at)) + ' · ' + rel(n.created_at) + '</span></div>' + (String(n.href || '').indexOf('ds-link:') === 0 ? '<div class="nact"><span class="nac" data-linkres="1" data-id="' + esc(String(n.href).slice(8)) + '">수락</span><span class="nrj" data-linkres="0" data-id="' + esc(String(n.href).slice(8)) + '">거절</span></div>' : '') + '</div>'
         + '<span class="ndel" data-del="' + n.id + '">삭제</span></button>';
     }).join('');
     $('os-nlist').innerHTML = rows || '<div class="empty" style="color:var(--mid);font-size:12.5px;padding:10px 0">아직 알림이 없어요.</div>';
@@ -603,7 +607,12 @@
   function bind() {
     $('os-bell').onclick = function () { openPanel('os-notif'); };
     $('os-gear').onclick = function () { openPanel('os-settings'); };
-    $('os-searchbtn').onclick = function () { openPanel('os-search'); $('os-q').focus(); };
+    $('os-searchbtn').onclick = function () {   /* 검색은 위쪽 띠 자리에서 바로 열려요(띠의 위치·폭을 그대로 따라감) */
+      var sp = $('os-search'), bar = $('os-bar');
+      if (sp.classList.contains('show')) { sp.classList.remove('show'); return; }
+      try { var r = bar.getBoundingClientRect(); sp.style.setProperty('--sb-top', Math.max(8, r.top) + 'px'); sp.style.setProperty('--sb-left', r.left + 'px'); sp.style.setProperty('--sb-w', r.width + 'px'); sp.style.setProperty('--sb-h', r.height + 'px'); } catch (e) {}
+      openPanel('os-search'); var q = $('os-sq'); q.value = ''; renderSearch(''); try { q.focus(); } catch (e) {}
+    };
     $('os-acct').onclick = function () { location.href = '/account.html'; };
     $('os-logout').onclick = async function () { await sb.auth.signOut(); location.replace('/welcome.html'); };
     document.querySelectorAll('.os-panel').forEach(function (p) {
