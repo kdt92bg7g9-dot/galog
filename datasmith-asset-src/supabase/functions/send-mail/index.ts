@@ -22,7 +22,7 @@ let cors: Record<string, string> = {};
 const buildCors = (origin: string): Record<string, string> => ({
   ...(origin && ORIGINS.includes(origin) ? { 'Access-Control-Allow-Origin': origin } : {}),
   'Vary': 'Origin',
-  'Access-Control-Allow-Headers': 'content-type, authorization',
+  'Access-Control-Allow-Headers': 'content-type',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
   'Cache-Control': 'no-store',
   'Content-Type': 'application/json',
@@ -177,40 +177,6 @@ Deno.serve(async (req: Request) => {
     // 입력 길이 제한(메일 본문 악용·과대 요청 방지)
     p.item_title = clip(p.item_title, 200); p.message = clip(p.message, 2000);
     p.requester_email = clip(p.requester_email, 254); p.services = clip(p.services, 300); p.owner_email = clip(p.owner_email, 254);
-    // Business 메일 초대: 받는 사람·내용을 요청에서 받지 않습니다. 로그인한 마스터의 토큰으로 서버 함수(biz_invite_mail_payload)를 불러
-    // 「이 사람이 방금 만든 초대」가 맞을 때만, 서버가 돌려준 주소로 보냅니다(임의 주소로 메일을 보내는 악용 방지).
-    if (p.kind === 'biz_invite') {
-      const auth = req.headers.get('Authorization') || '';
-      const SB_URL = Deno.env.get('SUPABASE_URL') || '', SB_ANON = Deno.env.get('SUPABASE_ANON_KEY') || '';
-      if (!/^Bearer\s+\S+/.test(auth) || !SB_URL || !SB_ANON) return reply({ error: '로그인이 필요합니다.' }, 401);
-      const r = await fetch(SB_URL + '/rest/v1/rpc/biz_invite_mail_payload', {
-        method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB_ANON, Authorization: auth },
-        body: JSON.stringify({ p_invite: clip(p.invite_id, 40) }),
-      });
-      const d = await r.json().catch(() => null);
-      if (!r.ok || !d || !EM.test(String(d.email || ''))) {
-        const m = String((d && d.message) || '');
-        return reply({ error: /MAIL_TOO_SOON/.test(m) ? '방금 보냈습니다. 10분 뒤에 다시 보낼 수 있습니다.' : '초대를 확인하지 못했습니다.' }, 400);
-      }
-      if (limited('to:' + String(d.email).toLowerCase(), 5, 60 * 60_000)) return reply({ error: '같은 받는 사람에게 짧은 시간에 너무 많이 발송되었습니다.' }, 429);
-      const link = (ORIGINS[0] || 'https://datasmith.co.kr') + '/login.html?family=1&email=' + encodeURIComponent(d.email);
-      const wp = String(d.workplace || '사업장').slice(0, 60);
-      const box =
-        '<div style="font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,\'Malgun Gothic\',sans-serif;max-width:560px;margin:0 auto;padding:32px 24px;background:#F7F8FA;">' +
-        '<div style="background:#fff;border:1px solid #E5E9F1;border-radius:12px;padding:28px;">' +
-        '<p style="margin:0 0 4px;font-size:11px;letter-spacing:.2em;color:#8A94A6;">DATASMITH BUSINESS</p>' +
-        '<h2 style="margin:0 0 16px;font-size:18px;color:#0F172A;">사업장 멤버 초대</h2>' +
-        '<div style="font-size:14px;line-height:1.7;color:#475569;">' +
-        '<p><b>' + esc(wp) + '</b> 사업장에 함께 기록할 멤버로 초대되었습니다.</p>' +
-        '<p>이 메일 주소(' + esc(d.email) + ')로 DATASMITH에 가입하거나 로그인하면 바로 참여됩니다. 따로 입력할 코드는 없습니다.</p>' +
-        '<p style="margin:20px 0"><a href="' + esc(link) + '" style="display:inline-block;background:#0F172A;color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:700">DATASMITH Business 열기</a></p>' +
-        '<p style="font-size:12px;color:#8A94A6">초대는 30일 동안 유효합니다. 초대한 분을 모르시면 이 메일을 무시해 주십시오. 가입하지 않으면 아무 일도 일어나지 않습니다.</p>' +
-        '</div><hr style="border:none;border-top:1px solid #E5E9F1;margin:24px 0 12px;" />' +
-        '<p style="margin:0;font-size:11px;color:#8A94A6;">이 메일은 사업장 마스터의 요청으로 DATASMITH에서 한 번 발송되었습니다. 광고 메일이 아닙니다.</p>' +
-        '</div></div>';
-      await transport().sendMail({ from: 'DATASMITH <' + USER + '>', to: [d.email], subject: '[DATASMITH Business] ' + wp + ' 사업장에 초대되었습니다', html: box });
-      return reply({ ok: true });
-    }
     // 메일 종류는 아래 5가지만 허용합니다. 알 수 없는 종류를 CV「추가 정보 요청」양식으로 대신 보내지 않습니다(엉뚱한 양식 발송 방지).
     const KINDS = ['admin', 'requester', 'receipt', 'bug', 'consult'];
     if (!KINDS.includes(String(p.kind))) return reply({ error: '알 수 없는 메일 종류입니다.' }, 400);
