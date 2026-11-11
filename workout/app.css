@@ -233,3 +233,6 @@ button,[data-act],.stp input{touch-action:manipulation;-webkit-tap-highlight-col
 .bdst li span{flex:1;min-width:0;font-size:13px}.bdst .btn{flex:none;display:inline-flex;align-items:center}
 .bdmore{margin-top:8px}.bdmore>summary{font-size:12px;color:var(--mid);cursor:pointer}
 .card.dzc{padding-top:12px;padding-bottom:12px}.dz{display:flex;align-items:center;gap:12px}.dz>div{flex:1;min-width:0}.dz b{display:block;font-size:14px}.dz span{display:block;font-size:12px;color:var(--mid);margin-top:2px}.dz .btn{flex:none}
+.wkrt{margin-top:10px;border:1px solid var(--hair);border-radius:16px;padding:10px 12px;background:var(--bg)}
+.wkrt-h{display:flex;align-items:center;gap:8px;margin-bottom:6px}.wkrt-h b{font-size:13px}.wkrt-h span{flex:1;min-width:0;font-size:11.5px;color:var(--mid)}.wkrt-h .btn{flex:none;min-height:30px;padding:0 10px;font-size:11.5px}
+.wkrt svg{display:block;width:100%;height:auto}
