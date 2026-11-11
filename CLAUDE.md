@@ -13,6 +13,7 @@
 - 약관·처리방침 변경은 「판」으로 모아서 개정(OPERATING_RULES 20): 이전 판 보관, 바뀐 점 요약, 이력은 판 단위 한 줄, 다시 동의받기 버전 올리기.
 - 개인정보 처리방침·이용약관·brand.html·DS_SERVICES(global-nav.js)·service-tour.js 를 같은 말로 함께 갱신.
 - 대표 요청이라도 법적으로 문제가 될 수 있으면 반영 전에 먼저 알리고 대안 제시.
+- 판을 올릴 때 CHANGELOG.md(내부·비공개)와 UPDATES.md(공개 「업데이트 소식」, 2~3줄 쉬운 말, 내부 정보 금지)에 함께 적기(OPERATING_RULES 21).
 - `node scripts/check-*.js` 와 `node scripts/security-scan.js` 실행.
 - 답변마다: 미뤄 둔 일과 서버·GitHub 에서 발견한 불안정 요소를 쉬운 말로 다시 알려 준다.
 - SQL 안내: 파일 링크 + Supabase SQL 편집기 링크 + 순서·필수/선택·되돌리기.

@@ -68,9 +68,9 @@ strong{font-weight:600}
 <main class="doc">
   <p class="kicker">Version History</p>
   <h1>DATASMITH 버전 관리</h1>
-  <p class="meta-line">DATASMITH 홈과 Asset · Pet · CV 서비스는 하나의 버전으로 함께 관리해요.</p>
+  <p class="meta-line">DATASMITH 홈과 모든 서비스는 하나의 버전으로 함께 관리해요. 이용에 필요한 바뀐 점만 짧게 알려 드려요.</p>
   <div class="ver-now">현재 버전 <b id="cur">-</b></div>
-  <div id="list"><p class="small" style="margin-top:28px">업데이트 내역을 불러오는 중…</p></div>
+  <div id="list"><p class="small" style="margin-top:28px">업데이트 소식을 불러오는 중…</p></div>
 </main>
 
 <footer class="foot">
@@ -85,19 +85,14 @@ window.addEventListener('load', function () {
   var cur = document.getElementById('cur');
   cur.textContent = 'v' + (window.DATASMITH_VERSION || '');
   var list = document.getElementById('list');
-  fetch('/CHANGELOG.md?_=' + (window.DATASMITH_VERSION || ''), { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (txt) {
-    var parts = txt.split(/^## /m).slice(1, 41), html = '';
+  fetch('/UPDATES.md?_=' + (window.DATASMITH_VERSION || ''), { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (txt) {
+    var parts = txt.split(/^## /m).slice(1), html = '';
     parts.forEach(function (p, i) {
       var lines = p.split('\n'), title = lines.shift();
-      var OLD = /(moapet|livfolio|livera|resume ?archive|r[ée]sum[ée]|모아펫|리브폴리오|리베라|에셋리|assetly)/i;
-      var fixT = function (t) { return t.replace(/R[ÉE]SUM[ÉE]\s*ARCHIVE/gi, 'CV').replace(/LIVFOLIO/gi, 'Asset').replace(/MOAPET/gi, 'Pet').replace(/모아펫/g, 'Pet').replace(/리브폴리오/g, 'Asset'); };
-      title = fixT(title);
-      var body = lines.map(fixT).filter(function (l) { return !/SQL/.test(l) && !OLD.test(l); }).join('\n').trim();
-      if (OLD.test(title)) return;
-      html += '<section class="rel"><h2>' + window.datasmithMd('**' + title + '**').replace(/<\/?p>/g, '') + (i === 0 ? '<span class="tag">LATEST</span>' : '') + '</h2>' + window.datasmithMd(body) + '</section>';
+      html += '<section class="rel"><h2>' + window.datasmithMd('**' + title + '**').replace(/<\/?p>/g, '') + (i === 0 ? '<span class="tag">LATEST</span>' : '') + '</h2>' + window.datasmithMd(lines.join('\n').trim()) + '</section>';
     });
-    list.innerHTML = html || '<p class="small">표시할 내역이 없어요.</p>';
-  }).catch(function () { list.innerHTML = '<p class="small" style="margin-top:28px">업데이트 내역을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.</p>'; });
+    list.innerHTML = html || '<p class="small">표시할 소식이 없어요.</p>';
+  }).catch(function () { list.innerHTML = '<p class="small" style="margin-top:28px">업데이트 소식을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.</p>'; });
 });
 </script>
 <script src="/datasmith-back.js?v=485d28f223" defer></script>
