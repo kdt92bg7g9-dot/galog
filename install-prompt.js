@@ -94,7 +94,7 @@
         ? '브라우저의 공유 버튼(모서리가 둥근 사각형에 위쪽 화살표)을 누르고 아래로 내려서 「홈 화면에 추가」를 눌러 주세요.'
         : '브라우저에서 ' + (isMac ? '⌘(Cmd)+D' : 'Ctrl+D') + ' 를 누르면 지금 화면이 즐겨찾기에 추가돼요.');
     var wrap = mount(
-      '<p class="lvi-t">' + (isMobile ? '홈 화면에 추가하는 방법' : '즐겨찾기에 추가하는 방법') + '</p><p class="lvi-d">' + g + '</p>',
+      '<p class="lvi-t">' + (isMobile ? '홈 화면에 추가하는 방법' : '즐겨찾기에 추가하는 방법') + '</p>' + (isMobile ? '<img src="/guide-' + (isAndroid ? 'android' : 'ios') + '.gif" alt="홈 화면에 추가하는 순서 안내" width="320" height="460" style="display:block;width:100%;max-width:260px;height:auto;margin:6px auto;border-radius:12px">' : '') + '<p class="lvi-d">' + g + '</p>',
       '<button type="button" class="lvi-btn pri" data-act="ok">확인</button>'
     );
     wrap.addEventListener('click', function (ev) {
