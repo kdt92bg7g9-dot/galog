@@ -12,7 +12,8 @@ window.PetSoft = (function () {
     eye: '<path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.6"/>',
     alert: '<path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.3v.1"/>',
     pee: '<path d="M12 3.5c2.4 3 4.2 5 4.2 7.3a4.2 4.2 0 0 1-8.4 0c0-2.3 1.8-4.3 4.2-7.3z"/><path d="M5 20h14"/>',
-    needle: '<path d="M15 4l5 5M13 6l5 5-8.5 8.5-3 .5.5-3zM8 14l2 2"/>'
+    needle: '<path d="M15 4l5 5M13 6l5 5-8.5 8.5-3 .5.5-3zM8 14l2 2"/>',
+    doc: '<path d="M12 3v12M7 10l5 5 5-5M5 20h14"/>'
   };
   const ic = (k) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
   const day = (d) => dkey(d || new Date());
@@ -130,9 +131,7 @@ window.PetSoft = (function () {
       const last = Number(lsg(BK)) || 0, snz = Number(lsg(BKS)) || 0, now = Date.now();
       if (recs >= 10 && now - last > 7 * 864e5 && now > snz) {
         const d = last ? Math.floor((now - last) / 864e5) + '일 전' : '아직 없습니다';
-        out += `<section class="sf-guide" aria-label="백업 안내"><div class="sf-gh"><b>백업 파일 받아 두셨습니까?</b><span>마지막 백업 ${d}</span></div>
-          <p>기록이 ${recs}건 쌓였습니다. 파일로 받아 두면 기기를 바꿔도 안전합니다. 일주일에 한 번 정도를 권합니다.</p>
-          <div class="row" style="gap:8px"><button class="btn btn-primary btn-sm" data-act="export">백업 파일 받기</button><button class="btn btn-line btn-sm" data-sf="bk-later">일주일 뒤에</button></div></section>`;
+        out += `<section class="sf-guide sf-bk" aria-label="백업 안내" title="기록이 ${recs}건 쌓였습니다. 파일로 받아 두면 기기를 바꿔도 안전합니다. 일주일에 한 번 정도를 권합니다."><span class="sf-ico">${ic('doc')}</span><div class="sf-bkt"><b>백업 받기</b><span>기록 ${recs}건 · 마지막 ${d}</span></div><button class="btn btn-primary btn-sm" data-act="export">받기</button><button class="sf-bkx" data-sf="bk-later" aria-label="일주일 뒤에 다시 알림">✕</button></section>`;
       }
       return out;
     } catch (e) { return ''; }

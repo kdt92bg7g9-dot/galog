@@ -97,3 +97,15 @@ html[data-ds-service="pet"] .page-head h1{letter-spacing:-.01em}
 #hpShapes .chip.shp{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:66px;height:auto;padding:8px 2px;border-radius:14px;font-size:10.5px;line-height:1.2;white-space:nowrap}
 #hpShapes .chip.shp svg{flex:none}
 @media (max-width:420px){#hpShapes{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* 모바일 최적화(v3.14.13): 백업 안내는 한 줄로, 위쪽 「빠른 등록·급여 기록」 단추는 숨김(입력은 ＋ 와 아래 빠른 등록 타일로) */
+.sf-guide.sf-bk{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 14px;border-radius:16px;box-shadow:none}
+.sf-bk .sf-ico{flex:none}
+.sf-bkt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.35}
+.sf-bkt b{font-size:13.5px;font-weight:700}
+.sf-bkt span{font-size:11.5px;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sf-bk .btn{flex:none;min-height:34px!important;height:34px;padding:0 14px!important;border-radius:999px!important;box-shadow:none!important}
+.sf-bkx{flex:none;width:30px;height:30px;border:0;border-radius:50%;background:rgba(127,127,127,.14);color:inherit;font-size:12px;cursor:pointer;opacity:.7}
+.page-head .ph-right{display:none!important}
+.page-head{margin-bottom:10px!important}
+.page-head .eyebrow{font-size:10.5px;letter-spacing:.06em}
