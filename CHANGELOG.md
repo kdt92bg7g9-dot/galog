@@ -1,5 +1,6 @@
 ## v3.13.2 — Lifeties 분리 (스테이징 전용) (2026-11-11)
 
+- [스테이징 시안] 왼쪽 메뉴의 구역 이름을 영어로(Services·Home·Shortcuts).
 - [스테이징 시안] 홈 「앱 바로가기」도 묶음별 세로 칸(Wealth·Health·Social)으로 배치, 편집 버튼은 아래 한 줄로.
 - [스테이징 시안] 서비스 묶음 Wealth(Asset·Business) · Health(Pet·Workout) · Social(CV·Envelope): global-nav.js 에 DS_CATS·DS_GROUPS 추가(서비스 배열 순서는 그대로), 서비스 메뉴(홈 Drawer·서비스 안 메뉴)와 「서비스 둘러보기」에 묶음 제목 표시. 묶음 제목은 영어만 표시(대표 지시). 대표 확정 전이라 brand.html·service-tour·홈 화면·UPDATES 는 아직 안 바꿈.
 - Lifeties 「청첩장 받았어요」(입력 탭): 받은 청첩장·부고·돌잔치·칠순·집들이·개업·졸업·출산·승진 등 경조사 문자를 붙여 넣으면 종류·날짜·시간·장소·링크·이름(신랑신부·故·상주·발인)·관계를 찾아 예정 기록 초안으로 채움(저장은 확인 뒤). 이 기기 안에서만 분석, 서버로 보내지 않음. 안드로이드 설치형 웹앱 공유받기(manifest share_target) 추가, 실기기 미검증.

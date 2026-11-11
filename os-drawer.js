@@ -21,13 +21,13 @@
   }
   function build() {
     var nav = $("os-drawer-nav"); if (!nav) return;
-    var h = '<div class="dr-t">서비스</div>'
-      + '<a href="/" class="on" aria-current="page" data-close="1"><i class="dot" style="background:#F4F3EF"></i><span>홈<span class="dr-sub">통합 홈 · 위젯</span></span></a>'
+    var h = '<div class="dr-t">Services</div>'
+      + '<a href="/" class="on" aria-current="page" data-close="1"><i class="dot" style="background:#F4F3EF"></i><span>Home<span class="dr-sub">통합 홈 · 위젯</span></span></a>'
       + (window.DS_GROUPS ? window.DS_GROUPS(SVC) : [{ cat: null, items: SVC.filter(function (x) { return x.key !== "home"; }) }]).map(function (g) {
         return (g.cat ? '<div class="dr-g" style="display:flex;align-items:baseline;gap:6px;padding:10px 12px 4px;font-size:11px;font-weight:700;letter-spacing:.04em;opacity:.85">' + esc(g.cat.name) + '</div>' : '')
           + g.items.map(function (x) { return '<a href="' + esc(x.url) + '"><i class="dot" style="background:' + esc(x.dark) + '"></i><span>' + esc(x.name) + '<span class="dr-sub">' + esc(x.desc) + '</span></span></a>'; }).join("");
       }).join("")
-      + '<div class="dr-t" style="margin-top:8px">바로가기</div>'
+      + '<div class="dr-t" style="margin-top:8px">Shortcuts</div>'
       + '<a href="/community/"><span>커뮤니티<span class="dr-sub">회원끼리 이야기 나누는 곳</span></span></a>'
       + '<a href="/account.html"><span>계정 설정</span></a>'
       + '<a href="/consulting.html"><span>컨설팅 문의<span class="dr-sub">Business 시작·데이터 옮기기 컨설팅</span></span></a>'
