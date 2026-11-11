@@ -295,7 +295,7 @@
     h += '<div class="card"><h2>오늘 할 운동 (' + S.queue.length + ')</h2>';
     if (!S.queue.length) h += '<p class="sub">아래 목록에서 운동을 눌러 담아 주세요.</p>';
     else h += '<p class="sub" style="margin:0 0 4px">위에서부터 차례로 합니다. ▲▼로 순서를 바꿀 수 있습니다.</p>' + S.queue.map(function (x, i) {
-      return '<div class="qi"><div class="qn"><span class="qo" aria-label="' + (i + 1) + '번째 운동">' + (i + 1) + '</span><b>' + esc(x.name) + '</b><span class="sub"> ' + esc(x.part) + '</span><button type="button" class="exi" data-act="exdemo" data-v="' + esc(x.key) + '" aria-label="' + esc(x.name) + ' 동작 영상 검색(YouTube, 새 탭)">▶ 영상</button>' + '<span class="qmv"><button type="button" class="btn sm" data-act="qmove" data-v="' + i + '" data-d="-1"' + (i === 0 ? ' disabled' : '') + ' aria-label="' + esc(x.name) + ' 순서 위로">▲</button><button type="button" class="btn sm" data-act="qmove" data-v="' + i + '" data-d="1"' + (i === S.queue.length - 1 ? ' disabled' : '') + ' aria-label="' + esc(x.name) + ' 순서 아래로">▼</button></span>' + '<button class="btn sm" data-act="qdel" data-v="' + i + '" aria-label="' + esc(x.name) + ' 빼기">빼기</button>' + '</div><div class="qc">' + stepper(i, 'sets', x.sets, '세트', 1, 20) + unitToggle(i, x) + stepper(i, 'reps', x.reps, x.unit === 'sec' ? '초' : '회', x.unit === 'sec' ? 5 : 1, x.unit === 'sec' ? 600 : 100, x.unit === 'sec' ? 5 : 1) + (x.part === '유산소' ? '' : stepper(i, 'w', x.w || 0, 'kg', 0, 500, 2.5)) + stepper(i, 'rest', x.rest, '초 휴식', 0, 600, 15) + '</div></div>';
+      return '<div class="qi"><div class="qn"><span class="qo" aria-label="' + (i + 1) + '번째 운동">' + (i + 1) + '</span><b>' + esc(x.name) + '</b><span class="sub"> ' + esc(x.part) + '</span><button type="button" class="exi" data-act="exdemo" data-v="' + esc(x.key) + '" aria-label="' + esc(x.name) + ' 동작 영상 검색(YouTube, 새 탭)">▶ 영상</button>' + '<span class="qmv"><button type="button" class="btn sm" data-act="qmove" data-v="' + i + '" data-d="-1"' + (i === 0 ? ' disabled' : '') + ' aria-label="' + esc(x.name) + ' 순서 위로">▲</button><button type="button" class="btn sm" data-act="qmove" data-v="' + i + '" data-d="1"' + (i === S.queue.length - 1 ? ' disabled' : '') + ' aria-label="' + esc(x.name) + ' 순서 아래로">▼</button></span>' + '<button class="btn sm" data-act="qdel" data-v="' + i + '" aria-label="' + esc(x.name) + ' 빼기">빼기</button>' + '</div><div class="qc qg">' + stepper(i, 'sets', x.sets, '세트', 1, 20) + stepper(i, 'reps', x.reps, x.unit === 'sec' ? '초' : '회', x.unit === 'sec' ? 5 : 1, x.unit === 'sec' ? 600 : 100, x.unit === 'sec' ? 5 : 1, unitToggle(i, x)) + (x.part === '유산소' ? '' : stepper(i, 'w', x.w || 0, 'kg', 0, 500, 2.5, '무게')) + stepper(i, 'rest', x.rest, '초', 0, 600, 15, '휴식') + '</div></div>';
     }).join('') + '<p class="sub" style="margin-top:8px">무게(kg)를 미리 적어 두면 첫 세트에 채워집니다. 세트를 시작할 때마다 다시 확인합니다.</p>';
     h += pubBox() + '<button class="btn pri" data-act="startGym" style="width:100%;margin-top:10px"' + (S.queue.length ? '' : ' disabled') + '>운동 시작</button></div>';
     h += '<div class="card"><h2>부위 더하기</h2><p class="sub">처음에 고른 부위 말고 다른 부위도 더할 수 있습니다. 담아 둔 운동은 그대로입니다.</p><div class="chips" style="margin-top:8px">' + PARTS.map(function (p) { return '<button type="button" data-act="pickPart" data-v="' + p + '" aria-pressed="' + (S.sel.indexOf(p) >= 0) + '">' + p + '</button>'; }).join('') + '</div></div>';
@@ -309,10 +309,11 @@
     return h + foot();
   }
   function unitToggle(i, x) {
-    return '<span class="stp" role="group" aria-label="' + esc(x.name) + ' 기록 방식" style="margin-right:6px"><button type="button" data-act="qunit" data-i="' + i + '" data-v="rep" aria-pressed="' + (x.unit !== 'sec') + '">횟수</button><button type="button" data-act="qunit" data-i="' + i + '" data-v="sec" aria-pressed="' + (x.unit === 'sec') + '">시간</button></span>';
+    return '<span class="useg" role="group" aria-label="' + esc(x.name) + ' 기록 방식"><button type="button" data-act="qunit" data-i="' + i + '" data-v="rep" aria-pressed="' + (x.unit !== 'sec') + '">횟수</button><button type="button" data-act="qunit" data-i="' + i + '" data-v="sec" aria-pressed="' + (x.unit === 'sec') + '">시간</button></span>';
   }
-  function stepper(i, f, v, unit, min, max, step) {
-    return '<span class="stp"><button type="button" data-act="stp" data-i="' + i + '" data-f="' + f + '" data-d="-' + (step || 1) + '" aria-label="' + unit + ' 줄이기">−</button><input class="stn num" type="text" inputmode="decimal" autocomplete="off" data-i="' + i + '" data-f="' + f + '" value="' + v + '" aria-label="' + unit + ' 직접 입력"><button type="button" data-act="stp" data-i="' + i + '" data-f="' + f + '" data-d="' + (step || 1) + '" aria-label="' + unit + ' 늘리기">+</button><em>' + unit + '</em></span>';
+  /* 한 칸 = 위에 이름(또는 횟수/시간 고르기), 아래에 − 숫자 + 단위. 칸은 2열로 가지런히 놓입니다. */
+  function stepper(i, f, v, unit, min, max, step, lab) {
+    return '<div class="qf"><span class="qfl">' + (lab || unit) + '</span><span class="stp"><button type="button" data-act="stp" data-i="' + i + '" data-f="' + f + '" data-d="-' + (step || 1) + '" aria-label="' + unit + ' 줄이기">−</button><input class="stn num" type="text" inputmode="decimal" autocomplete="off" data-i="' + i + '" data-f="' + f + '" value="' + v + '" aria-label="' + unit + ' 직접 입력"><button type="button" data-act="stp" data-i="' + i + '" data-f="' + f + '" data-d="' + (step || 1) + '" aria-label="' + unit + ' 늘리기">+</button>' + (lab ? '<em>' + unit + '</em>' : '') + '</span></div>';
   }
 
   /* ---------- 진행 화면 (스톱워치 · 안내 모드) ---------- */
@@ -340,7 +341,7 @@
     h += '<div class="prog"><i style="width:' + Math.min(100, doneN / Math.max(1, tot) * 100) + '%"></i></div><p class="sub" style="text-align:center">전체 ' + doneN + ' / ' + tot + ' 세트 · ' + esc(D.queue.map(function (x, i) { return (i === D.qi ? '▶ ' : '') + x.name; }).join(' · ')) + '</p>';
     h += '<div class="card ph"><div class="exn"><b>' + esc(e.name) + '</b><span class="sub">' + (D.qi + 1) + '/' + D.queue.length + ' 종목 · ' + D.setNo + '/' + e.sets + ' 세트 · 목표 ' + e.reps + (e.unit === 'sec' ? '초' : '회') + '</span></div>';
     if (D.phase === 'weight') {
-      h += '<div class="fld" style="margin-top:14px"><label for="w-in">' + D.setNo + '세트 무게는 몇 kg인가요? (맨몸이면 0)</label><input class="in big" id="w-in" inputmode="decimal" value="' + (D.weight || '') + '" placeholder="0"></div>'
+      h += '<div class="fld" style="margin-top:14px"><label for="w-in">' + D.setNo + '세트 무게는 몇 kg인가요? (맨몸이면 0)</label><input class="in big" id="w-in" inputmode="decimal" value="' + (D.weight || '') + '" placeholder="0"></div>' + (D.setNo > 1 ? '<div class="wq" role="group" aria-label="무게 빠르게 바꾸기">' + [-5, -2.5, 2.5, 5].map(function (d) { return '<button type="button" class="btn sm" data-act="wq" data-d="' + d + '">' + (d > 0 ? '+' : '−') + Math.abs(d) + '</button>'; }).join('') + '</div>' : '')
         + '<p class="sub" style="margin:4px 0 12px">' + (e.unit === 'sec' ? '세트를 시작하면 시간이 흘러갑니다. 목표 ' + e.reps + '초를 채우거나 다 했으면 큰 원을 눌러 완료합니다. 버틴 시간이 기록됩니다.' : '세트를 시작해서 끝까지 한 뒤, 큰 원을 눌러 완료합니다. 횟수를 세지 않아서 버티기 운동도 괜찮습니다.') + '</p>'
         + '<button class="btn pri big" data-act="setGo" style="width:100%">' + D.setNo + '세트 시작</button>';
     } else if (D.phase === 'count') {
@@ -350,10 +351,10 @@
     } else if (D.phase === 'rest') {
       h += '<div class="cnt"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" class="rt"/><circle cx="60" cy="60" r="54" class="rp rs" id="rp"/></svg><div class="cn" id="cn">' + clock(Math.max(0, D.restEnd - Date.now()) / 1000) + '</div></div><p class="sub" style="text-align:center">쉬는 시간 — 다음은 ' + esc(nextLabel()) + '</p>' + (D.lastId ? '<div class="row" style="justify-content:center;margin:6px 0"><label class="sub">방금 기록</label><span class="stp"><button type="button" data-act="lreps" data-d="-1" aria-label="횟수 줄이기">−</button><b class="num" id="dr">' + D.doneReps + '</b><button type="button" data-act="lreps" data-d="1" aria-label="횟수 늘리기">+</button></span><span class="sub">' + (e.unit === 'sec' ? '초' : '회') + ' · ' + kg(+D.weight || 0) + '</span></div>' : '') + '<div class="row" style="justify-content:center"><button class="btn" data-act="restPlus">+10초</button><button class="btn pri" data-act="restSkip">바로 시작</button></div>';
     }
-    h += '</div><div class="row" style="justify-content:space-between"><button class="btn sm" data-act="skipEx">이 종목 건너뛰기</button><button class="btn sm dng" data-act="finish">운동 끝내기</button></div><div class="row" style="justify-content:center;margin-top:8px"><button class="btn sm" data-act="cancelRun">운동 취소 (저장 안 함)</button></div></div>';
+    h += '</div><div class="runact"><button class="btn sm" data-act="skipEx">건너뛰기</button><button class="btn sm" data-act="cancelRun">취소</button><button class="btn sm dng" data-act="finish">운동 끝내기</button></div></div>';
     h += otherExHtml(D);
     draw(h); startTick();
-    if (D.phase === 'weight') { var w = $('w-in'); if (w) try { w.focus(); w.select(); } catch (er) {} }
+    if (D.phase === 'weight' && (D.setNo <= 1 || D.weight === '' || D.weight == null)) { var w = $('w-in'); if (w) try { w.focus(); w.select(); } catch (er) {} }   /* 2세트부터는 앞 무게가 들어 있어 자판을 자동으로 띄우지 않습니다 */
   }
   function otherExHtml(D) {   /* 운동 중에 다른 종목을 먼저 하기: 남은 종목 + 전체 종목 */
     var rest = D.queue.slice(D.qi + 1);
@@ -397,7 +398,7 @@
   function nextSet() {
     var D = S.draft, e = curEx(); clearTimeout(CT.t);
     if (D.setNo > e.sets) { D.qi++; D.setNo = ((curEx() || {}).dn || 0) + 1; if (!curEx()) return confirmFinish(true); D.weight = (curEx().w || lastWeight(curEx().key)) || ''; }
-    if (D.setNo > 1 && D.weight !== '' && D.weight != null) { D.phase = 'count'; D.t0 = Date.now(); D.t1 = 0; D.lastId = null; } else D.phase = 'weight';   /* 같은 종목의 다음 세트는 바로 시작 */
+    D.phase = 'weight';   /* 매 세트 시작 전에 무게를 크게 묻습니다(앞 세트 무게가 미리 들어 있음) — 작은 무게 칸을 놓치고 넘어가는 일을 막으려고(2026-11-12 대표 지시) */
     persist(); viewActive();
   }
 
@@ -970,6 +971,7 @@
     lreps: function (b) { var D = S.draft; if (!D.lastId) return; D.doneReps = Math.min(1000, Math.max(0, D.doneReps + (+b.getAttribute('data-d')))); var el = $('dr'); if (el) el.textContent = D.doneReps; persist(); var id = D.lastId, v = D.doneReps; clearTimeout(CT.u); CT.u = setTimeout(function () { S.sb.from('wk_sets').update({ reps: v }).eq('id', id).then(function (r) { if (r.error) return toast('횟수를 고치지 못했습니다. 인터넷 연결을 확인해 주세요', true); var x = S.sets.filter(function (z) { return z.id === id; })[0]; if (x) x.reps = v; }); }, 400); },
     skipCount: function () { clearTimeout(CT.t); S.draft.doneReps = curEx().reps; S.draft.t1 = Date.now(); S.draft.phase = 'confirm'; persist(); viewActive(); },
     dreps: function (b) { var D = S.draft; D.doneReps = Math.min(1000, Math.max(0, D.doneReps + (+b.getAttribute('data-d')))); var e = $('dr'); if (e) e.textContent = D.doneReps; },
+    wq: function (b) { var w = $('w-in'); if (!w) return; var v = Math.max(0, Math.round(((parseFloat(w.value) || 0) + parseFloat(b.dataset.d)) * 10) / 10); w.value = v; },
     redo: function () { S.draft.phase = 'weight'; persist(); viewActive(); },
     setSave: function () { saveSet(); },
     restPlus: function () { S.draft.restEnd += 10000; S.draft.restTotal += 10; persist(); },
