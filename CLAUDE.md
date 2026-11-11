@@ -10,6 +10,7 @@
 - **이용자 데이터는 절대 바꾸거나 지우지 않는다**(OPERATING_RULES 18). 저장은 이용자가 그 칸을 직접 바꿨을 때만.
 - 같은 5개 탭(대시보드·입력·관리·보고서·설정), 같은 모양, 다른 것은 포인트 색뿐.
 - 긴 설명 대신 그림·단계·「자세히」(datasmith-help.js).
+- 약관·처리방침 변경은 「판」으로 모아서 개정(OPERATING_RULES 20): 이전 판 보관, 바뀐 점 요약, 이력은 판 단위 한 줄, 다시 동의받기 버전 올리기.
 - 개인정보 처리방침·이용약관·brand.html·DS_SERVICES(global-nav.js)·service-tour.js 를 같은 말로 함께 갱신.
 - 대표 요청이라도 법적으로 문제가 될 수 있으면 반영 전에 먼저 알리고 대안 제시.
 - `node scripts/check-*.js` 와 `node scripts/security-scan.js` 실행.
