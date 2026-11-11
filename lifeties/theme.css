@@ -1,23 +1,25 @@
 /* Lifeties 화면 모양 — 시안(남색 · 연한 카드 · 분홍 포인트 · 아래 탭) 기준. 기능과 무관한 모양만 바꿔요 */
-html:root:root:root{--bg:#EEF0F7;--coal:#FFFFFF;--surf:#FFFFFF;--ink:#14143A;--mid:#5A5A70;--hair:rgba(10,10,107,.12);--hair2:rgba(10,10,107,.3);--gold:#0A0A6B;--goldink:#FFFFFF;--ok:#1F8A5B;--err:#C2384B;--r:12px;--pink:#F4C7D6;--slate:#151E2D;color-scheme:light}
+html:root:root:root{--bg:#EEF0F7;--coal:#FFFFFF;--surf:#FFFFFF;--ink:#14143A;--mid:#5A5A70;--hair:rgba(10,10,107,.12);--hair2:rgba(10,10,107,.3);--gold:#0A0A6B;--goldink:#FFFFFF;--ok:#1F8A5B;--err:#C2384B;--r:12px;--pink:#F4C7D6;--slate:#0A0A6B;--navy2:#14148F;color-scheme:light}
 body{font-family:'Noto Sans KR','Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;background:var(--bg);color:var(--ink)}
 #app{padding:0 16px calc(104px + env(safe-area-inset-bottom));max-width:560px}
 @media (min-width:900px){#app{max-width:720px}}
 
-/* 위쪽 띠 */
-.head{background:var(--slate);margin:0 -16px 16px;padding:22px 16px 20px;border-radius:0 0 24px 24px;color:#fff}
-.head h1{color:#fff;font-size:20px;font-weight:900}
-.head .sub{color:#B9C2D3}
-.head .tag{margin-bottom:6px;color:#fff}
+/* 위쪽 띠 — 남색 바탕에 흰 글자 */
+.head{background:linear-gradient(160deg,#0A0A6B 0%,#15159A 100%);margin:0 -16px 18px;padding:20px 20px 26px;border-radius:0 0 28px 28px;color:#fff;box-shadow:0 10px 24px -14px rgba(10,10,107,.55)}
+.head .grow{display:flex;flex-direction:column;gap:2px}
+.head .tag{margin:0 0 8px;color:#fff;letter-spacing:0}
+.head h1{color:#fff;font-size:17px;font-weight:700;letter-spacing:-.2px;opacity:.95}
+.head .sub{color:rgba(255,255,255,.72);font-size:12px;line-height:1.5}
 .head .sel{background-color:#fff;color:var(--ink)}
 .head .btn{border-color:rgba(255,255,255,.4);color:#fff}
 
 /* 아래 탭 */
-.tabs{position:fixed;top:auto;left:0;right:0;bottom:0;box-shadow:0 -6px 14px -10px rgba(10,10,107,.3);z-index:30;margin:0 auto;max-width:720px;border-radius:0;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:#E9E9F2;border:0;border-top:1px solid var(--hair);overflow:visible}
-.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;font-size:11px;color:#5A5A70;border-radius:10px}
-.tabs button svg{width:22px;height:22px;display:block}
+.tabs{position:fixed;top:auto;left:0;right:0;bottom:0;z-index:30;margin:0 auto;max-width:720px;border-radius:20px 20px 0 0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border:0;box-shadow:0 -8px 24px -12px rgba(10,10,107,.35);overflow:visible;gap:0}
+.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:48px;padding:0;font-size:10.5px;letter-spacing:-.2px;color:#8A8AA0;border-radius:12px;font-weight:500}
+.tabs button svg{width:18px;height:18px;display:block}
 .tabs button[aria-selected=true]{background:none;color:#0A0A6B;font-weight:700}
-.tabs button[aria-selected=true] svg{stroke-width:2.4}
+.tabs button[aria-selected=true] svg{stroke-width:2.3}
+.tabs button[aria-selected=true]::after{content:"";width:16px;height:3px;border-radius:3px;background:#0A0A6B;margin-top:1px}
 .crumb{margin-top:-4px}
 
 /* 카드 · 버튼 */
@@ -45,4 +47,32 @@ body{font-family:'Noto Sans KR','Pretendard Variable',Pretendard,'Apple SD Gothi
 .tli.in{border-left-color:#F4C7D6}
 .pill{border-radius:999px}
 .ltlogo{background:transparent;padding:0}
-.ltlogo img{filter:brightness(0) invert(1);height:24px}
+.ltlogo img{filter:brightness(0) invert(1);height:20px}
+
+/* 다듬기 */
+#app{padding-left:18px;padding-right:18px}
+.head{margin-left:-18px;margin-right:-18px}
+.card{padding:18px;margin-bottom:14px;box-shadow:0 2px 14px -8px rgba(10,10,107,.25)}
+.card>h2{font-size:15px;color:#0A0A6B;margin-bottom:6px}
+.dhd{color:#0A0A6B}
+.kpis{gap:8px}
+.kpi{background:#fff;border:0;border-radius:16px;padding:12px 12px 10px;box-shadow:0 2px 14px -8px rgba(10,10,107,.25)}
+.kpi.hi{background:#0A0A6B;color:#fff}.kpi.hi .l,.kpi.hi .s,.kpi.hi .v{color:#fff}
+.kpi .l{font-size:11px;color:var(--mid)}.kpi .v{font-size:18px;font-weight:900;color:#0A0A6B}
+.card.ft .sel,.sel{height:42px;font-size:13px}
+.in{height:44px}
+.hubc{border:0;border-radius:18px;box-shadow:0 2px 14px -8px rgba(10,10,107,.25)}
+.hubc i{color:#0A0A6B;font-size:18px}
+.hubc b{color:#0A0A6B}
+.coinfo{margin:18px 4px 28px;font-size:11px;line-height:1.6;color:#6B6B85;opacity:1}
+.coinfo b{font-size:12px;color:#3A3A58}
+.coinfo dl{gap:1px 10px}.coinfo dt{font-weight:500}
+.note{font-size:11px;color:#6B6B85;margin:6px 4px}
+.ec{border-radius:0}
+.btn.pri{box-shadow:0 6px 14px -8px rgba(10,10,107,.7)}
+.hmc{box-shadow:0 2px 14px -8px rgba(10,10,107,.25)}
+.hmc .v{font-size:16px}
+.card.upc .upr{border-bottom-color:#ECECF4}
+.card.flist{padding:6px 0 4px;overflow:hidden}
+.card.flist .fl-h{padding:12px 16px 8px}
+#app{padding-left:16px;padding-right:16px}.head{margin-left:-16px;margin-right:-16px}
