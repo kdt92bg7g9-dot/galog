@@ -512,59 +512,40 @@
     var created = Date.parse(window.DS_user && window.DS_user.created_at), force = /[?&]onboard=1\b/.test(location.search);
     if (!force && (!created || Date.now() - created > 7 * 864e5 || (P.dockHide && P.dockHide.length))) { window.__dsOnb = 'done'; return; }
     onbDone = true; window.__dsOnb = 'shown';
-    var CATS = window.DS_CATS || [], catOf = {};
-    (window.DS_SERVICES || []).forEach(function (x) { if (x.cat) catOf[x.key] = x.cat; });
-    var KO = { wealth: ['자산관리', '내 물건·자산과 매출을 기록해요'], health: ['건강', '운동과 반려동물 돌봄을 기록해요'], social: ['소셜', '경조사와 이력을 기록해요'] };
-    var CICO = {
-      wealth: '<path d="M4 19V11M10 19V5M16 19v-6M3 21h18"/>',
-      health: '<path d="M12 20s-7-4.4-7-9.6A4 4 0 0 1 12 8a4 4 0 0 1 7 2.4C19 15.6 12 20 12 20z"/>',
-      social: '<circle cx="9" cy="9" r="3"/><path d="M3.5 19c.5-3 2.7-5 5.5-5s5 2 5.5 5M16 6.5a3 3 0 0 1 0 5M17.5 14.5c1.7.7 2.800 2.3 3 4.5"/>'
-    };
-    function cico(k) { return '<span class="oi ci"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (CICO[k] || '') + '</svg></span>'; }
-    function mark(a) { var m = window.DS_LOGO && window.DS_LOGO.mark ? window.DS_LOGO.mark(a.key, 40) : ''; return '<span class="oi mk">' + (m || APPICO[a.key] || '') + '</span>'; }
-    var pickC = {}, pickS = {}, open = {}, step = 1;
+    /* 한 화면: 대표 키워드를 쭉 늘어놓고 고르면, 아래에 맞는 서비스 마크(A/·B/…)가 하나씩 떠올라요 */
+    var chips = [], mx = 0;
+    APPS.forEach(function (a) { mx = Math.max(mx, (a.kw || []).length); });
+    for (var r = 0; r < mx; r++) APPS.forEach(function (a) { if (a.kw && a.kw[r]) chips.push({ t: a.kw[r], k: a.key }); });   /* 서비스가 섞이도록 한 줄씩 번갈아 */
+    var pick = {};
     var ov = document.createElement('div'); ov.id = 'os-onb'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'os-onb-h');
-    function card(a) {
-      var on = !!pickS[a.key], k = a.kw || [a.lbl || a.name], x = a.kwx || [], op = !!open[a.key];
-      return '<div class="oc sv' + (on ? ' on' : '') + '" role="checkbox" tabindex="0" aria-checked="' + on + '" aria-label="' + esc(k.concat(x).join(', ')) + '" data-s="' + a.key + '" style="--scd:' + a.cd + ';--scl:' + a.cl + '">' + mark(a) + '<span class="okw">'
-        + k.map(function (t) { return '<b>' + esc(t) + '</b>'; }).join('') + (op ? x.map(function (t) { return '<b class="x">' + esc(t) + '</b>'; }).join('') : '')
-        + (x.length ? '<button type="button" class="om" data-m="' + a.key + '">' + (op ? '접기' : '+' + x.length) + '</button>' : '') + '</span><i aria-hidden="true">✓</i></div>';
-    }
-    function draw() {
-      var top = '<div class="ot"><img src="/brand/mark.svg" alt="DATASMITH" width="32" height="32"><span>시작하기 · ' + step + ' / 2</span></div>', h;
-      if (step === 1) {
-        h = top + '<h2 id="os-onb-h">가장 관심 있는 분야는?</h2><p class="sub">여러 개를 골라도 돼요. 고른 분야에 맞는 기록 도구를 추천해 드려요.</p><div class="ol">'
-          + CATS.map(function (c) { var kk = KO[c.key] || [c.name, c.desc], on = !!pickC[c.key]; return '<div class="oc ct' + (on ? ' on' : '') + '" role="checkbox" tabindex="0" aria-checked="' + on + '" data-c="' + c.key + '">' + cico(c.key) + '<span class="otx"><b>' + esc(kk[0]) + '</b><small>' + esc(kk[1]) + '</small></span><i aria-hidden="true">✓</i></div>'; }).join('')
-          + '</div><div class="ob"><button type="button" class="sk" data-o="skip">나중에 할게요</button><button type="button" class="pri" data-o="next"' + (CATS.some(function (c) { return pickC[c.key]; }) ? '' : ' disabled') + '>다음</button></div>';
-      } else {
-        var n = APPS.filter(function (a) { return pickS[a.key]; }).length;
-        var groups = CATS.map(function (c) { return { c: c, on: !!pickC[c.key], items: APPS.filter(function (a) { return catOf[a.key] === c.key; }) }; });
-        groups.sort(function (x, y) { return (y.on ? 1 : 0) - (x.on ? 1 : 0); });
-        h = top + '<h2 id="os-onb-h">이런 기록을 추천해요</h2><p class="sub">홈의 「앱 바로가기」에 둘 것을 확인해 주세요. 나중에 언제든 바꿀 수 있어요.</p>'
-          + groups.map(function (g) { return '<div class="og"><div class="ogt">' + esc((KO[g.c.key] || [g.c.name])[0]) + (g.on ? '<em>추천</em>' : '') + '</div><div class="ol two">' + g.items.map(card).join('') + '</div></div>'; }).join('')
-          + '<div class="ob"><button type="button" class="sk" data-o="back">이전</button><button type="button" class="pri" data-o="done"' + (n ? '' : ' disabled') + '>' + (n ? n + '개 골랐어요 · 시작하기' : '시작하기') + '</button></div>';
-      }
-      var sc = ov.scrollTop;
-      ov.innerHTML = '<div class="bx">' + h + '</div>'; ov.scrollTop = sc;
+    ov.innerHTML = '<div class="bx"><div class="ot"><img src="/brand/mark.svg" alt="DATASMITH" width="32" height="32"><span>시작하기</span></div>'
+      + '<h2 id="os-onb-h">가장 관심 있는 분야는?</h2><p class="sub">끌리는 키워드를 모두 골라 주세요. 고른 내용에 맞춰 홈을 준비해 드려요.</p>'
+      + '<div class="kc" role="group" aria-label="관심 키워드">' + chips.map(function (c, n) { return '<button type="button" class="kq" aria-pressed="false" data-q="' + n + '">' + esc(c.t) + '</button>'; }).join('') + '</div></div>'
+      + '<div class="ob2"><div class="tray" id="os-onb-tray" hidden><p class="tc" id="os-onb-tc" aria-live="polite"></p><div class="tm" id="os-onb-tm"></div></div>'
+      + '<div class="ob"><button type="button" class="sk" data-o="skip">나중에 할게요</button><button type="button" class="pri" data-o="done" disabled>시작하기</button></div></div>';
+    function picked() { var m = {}; chips.forEach(function (c, n) { if (pick[n]) m[c.k] = 1; }); return APPS.filter(function (a) { return m[a.key]; }); }
+    function sync() {
+      var list = picked(), tm = ov.querySelector('#os-onb-tm'), tray = ov.querySelector('#os-onb-tray'), have = {};
+      Array.prototype.forEach.call(tm.children, function (el) { var k = el.getAttribute('data-k'); if (list.some(function (a) { return a.key === k; }) && !el.classList.contains('out')) have[k] = 1; else if (!el.classList.contains('out')) { el.classList.add('out'); setTimeout(function () { el.remove(); }, 220); } });
+      list.forEach(function (a) {
+        if (have[a.key]) return;
+        var el = document.createElement('span'); el.className = 'mk'; el.setAttribute('data-k', a.key); el.setAttribute('role', 'img'); el.setAttribute('aria-label', a.name);
+        el.innerHTML = (window.DS_LOGO && window.DS_LOGO.mark ? window.DS_LOGO.mark(a.key, 46) : '') || '<b>' + esc(a.name.charAt(0)) + '/</b>';
+        tm.appendChild(el);
+      });
+      tray.hidden = !list.length;
+      ov.querySelector('#os-onb-tc').textContent = list.length ? '선택하신 관심사에 맞춰 서비스 ' + list.length + '개를 구성했어요.' : '';
+      var b = ov.querySelector('[data-o=done]'); b.disabled = !list.length;
     }
     function close(patch) { ov.remove(); window.__dsOnb = 'done'; savePrefs(patch); }
-    function refocus(sel) { var el = ov.querySelector(sel); if (el) try { el.focus({ preventScroll: true }); } catch (x) {} }
-    function act(e) {
-      var t = e.target, m = t.closest && t.closest('[data-m]'); if (m) { var mk = m.getAttribute('data-m'); open[mk] = !open[mk]; draw(); return; }
-      var o = t.closest && t.closest('[data-o]');
-      if (o) {
-        var v = o.getAttribute('data-o');
-        if (v === 'skip') close({ onb: 1 });
-        else if (v === 'next') { pickS = {}; APPS.forEach(function (a) { if (pickC[catOf[a.key]]) pickS[a.key] = true; }); step = 2; draw(); ov.scrollTop = 0; }
-        else if (v === 'back') { step = 1; draw(); ov.scrollTop = 0; }
-        else { close({ onb: 1, dock: true, dockHide: APPS.filter(function (a) { return !pickS[a.key]; }).map(function (a) { return a.key; }) }); toast('고른 기록을 앱 바로가기에 넣었어요.'); }
-        return;
-      }
-      var c = t.closest && t.closest('[data-c]'); if (c) { var ck = c.getAttribute('data-c'); pickC[ck] = !pickC[ck]; draw(); refocus('[data-c="' + ck + '"]'); return; }
-      var sv = t.closest && t.closest('[data-s]'); if (sv) { var sk = sv.getAttribute('data-s'); pickS[sk] = !pickS[sk]; draw(); refocus('[data-s="' + sk + '"]'); }
-    }
-    ov.addEventListener('click', act);
-    ov.addEventListener('keydown', function (e) { if ((e.key === ' ' || e.key === 'Enter') && e.target.getAttribute && (e.target.getAttribute('data-s') || e.target.getAttribute('data-c'))) { e.preventDefault(); act(e); } });
+    ov.addEventListener('click', function (e) {
+      var t = e.target, q = t.closest && t.closest('[data-q]');
+      if (q) { var n = +q.getAttribute('data-q'); pick[n] = !pick[n]; q.classList.toggle('on', !!pick[n]); q.setAttribute('aria-pressed', String(!!pick[n])); sync(); return; }
+      var o = t.closest && t.closest('[data-o]'); if (!o || o.disabled) return;
+      if (o.getAttribute('data-o') === 'skip') close({ onb: 1 });
+      else { var keep = {}; picked().forEach(function (a) { keep[a.key] = 1; }); close({ onb: 1, dock: true, dockHide: APPS.filter(function (a) { return !keep[a.key]; }).map(function (a) { return a.key; }) }); toast('관심사에 맞춰 앱 바로가기를 구성했어요.'); }
+    });
+    function draw() {}
     draw(); document.body.appendChild(ov);
   }
   function finishLoad(seq, rs) {
