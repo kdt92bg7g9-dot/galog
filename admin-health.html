@@ -31,13 +31,26 @@ body.embed .tag{display:none}
   <div id="app" style="display:none">
     <div class="tag">DATASMITH ADMIN</div>
     <h1>오류·상태</h1>
-    <p class="sub">이용자 화면에서 발생한 오류를 모아 보여 줘요.</p>
+    <p class="sub">이용자 화면에서 발생한 오류와 공격이 의심되는 내역을 모아 보여 줘요.</p>
     <div class="card">
       <div class="row"><select id="d" style="padding:10px"><option value="1">최근 1일</option><option value="7" selected>최근 7일</option><option value="30">최근 30일</option></select><button class="primary" id="go" type="button">새로고침</button></div>
       <div class="msg" id="msg" role="status"></div>
       <div class="row" id="kp" style="margin-top:8px"></div>
       <div class="tw"><table><thead><tr><th>횟수</th><th>화면</th><th>오류</th><th>최근 발생</th></tr></thead><tbody id="tb"></tbody></table></div>
       <p class="sub" style="margin-top:12px">이용자 화면에서 난 자바스크립트 오류를 익명으로 모았어요(계정 정보 없음, 30일 후 자동 삭제). 같은 오류가 갑자기 늘면 새 배포가 원인인지 먼저 확인하세요.</p>
+    </div>
+    <div class="card" id="sec">
+      <b>보안 이벤트 집계 — 공격 의심 내역</b>
+      <p class="sub" style="margin-top:4px">공격용 코드 입력 · 계정 이용 제한 · IP 차단 · 차단된 IP 재접근을 기간별로 모아 봐요. 새 방어 기능이 생기면 같은 집계에 자동으로 합쳐져요. 조치(제한 풀기·IP 차단 해제)는 「서비스 평가 집계 ▸ 부정 이용 감시」에서 해요.</p>
+      <div class="row" style="margin-top:10px"><select id="sd" style="padding:10px"><option value="1">최근 1일</option><option value="7" selected>최근 7일</option><option value="30">최근 30일</option><option value="90">최근 90일</option></select><button type="button" id="sgo">새로고침</button></div>
+      <div class="msg" id="smsg" role="status"></div>
+      <div class="row" id="skp" style="margin-top:6px"></div>
+      <div id="sbars" style="margin-top:12px"></div>
+      <div class="tw"><table><thead><tr><th>종류</th><th>횟수</th><th>계정 수</th><th>마지막</th></tr></thead><tbody id="stype"></tbody></table></div>
+      <div class="tw"><table><thead><tr><th>반복 계정 TOP 10</th><th>횟수</th><th>마지막</th></tr></thead><tbody id="sacc"></tbody></table></div>
+      <div class="tw"><table><thead><tr><th>반복 IP TOP 10 (앞 8자리)</th><th>횟수</th><th>계정 수</th><th>마지막</th></tr></thead><tbody id="sip"></tbody></table></div>
+      <div class="tw"><table><thead><tr><th>시각</th><th>종류</th><th>내용</th><th>계정</th><th>IP</th></tr></thead><tbody id="srec"></tbody></table></div>
+      <p class="sub" style="margin-top:10px">입력한 글 원문·비밀번호는 저장하지 않아요(사유·화면 위치·시각만). 계정 이메일은 일부만 가려서 보여 줘요. 기록은 종류에 따라 90~180일 뒤 자동 삭제돼요. 같은 계정·IP가 반복되면 사람이 직접 확인해 주세요.</p>
     </div>
     <div class="card"><b>사이트 상태 자동 점검</b>
       <p class="sub" style="margin-top:6px">GitHub Actions 「Uptime check」가 15분마다 홈페이지와 데이터 서버 응답을 확인하고, 실패하면 저장소 소유자 이메일로 GitHub 알림이 가요. 실행 기록은 GitHub ▸ Actions ▸ Uptime check 에서 볼 수 있어요.</p></div>
@@ -67,7 +80,25 @@ async function load(){
   $('tb').innerHTML=(d.groups||[]).map(function(g){return '<tr><td>'+g.n+'</td><td>'+esc(g.page)+'</td><td>'+esc(g.msg)+'<small>'+esc((g.stack||'').slice(0,160))+'</small><small>'+esc(g.ua||'')+'</small></td><td>'+esc(kst(g.last_at))+'</td></tr>'}).join('')||'<tr><td colspan="4">오류 기록이 없어요</td></tr>';
 }
 $('go').onclick=load;$('d').onchange=load;
-(async function(){if(await guard())load()})();
+var STYPE={input_strike:'공격용 코드 입력(차단됨)',restricted:'계정 이용 제한',ip_block:'IP 차단',blocked_try:'차단된 IP 재접근'};
+var SREAS={ip_issue_burst:'같은 IP 다계정 발급',ip_survey_burst:'같은 IP 설문 몰림',too_fast:'사람이 할 수 없는 속도',blocked_ip:'차단 IP',manual:'관리자 직접 제한',malicious_input:'공격용 코드 3회'};
+function stype(t){return STYPE[t]||('기타 · '+t)}
+function sdetail(t,d){d=String(d||'');if(t==='restricted'||t==='ip_block'){var k=d.split(' · ')[0];return (SREAS[k]||k)+(d.indexOf(' · ')>0?' · '+d.slice(d.indexOf(' · ')+3):'')}return d}
+async function sload(){
+  var m=$('smsg');m.className='msg';m.textContent='불러오는 중이에요';
+  var r=await sb.rpc('ds_security_summary',{p_days:+$('sd').value});
+  if(r.error){m.className='msg bad';m.textContent='불러오지 못했어요 — '+r.error.message+' (SQL 1088 실행 여부를 확인해 주세요)';return}
+  var d=r.data||{};m.textContent='';
+  $('skp').innerHTML='<span class="badge">전체 '+(d.total||0)+'건</span> <span class="badge">높은 위험 '+(d.high||0)+'건</span> <span class="badge">관련 계정 '+(d.accounts||0)+'명</span> <span class="badge">관련 IP '+(d.ips||0)+'개</span>';
+  var days=d.daily||[],mx=1;days.forEach(function(x){if(x.count>mx)mx=x.count});
+  $('sbars').innerHTML=days.length?days.map(function(x){return '<div style="display:flex;align-items:center;gap:8px;font-size:11.5px;margin:2px 0"><span style="width:78px;color:var(--mid)">'+esc(x.day)+'</span><span style="flex:1;background:rgba(244,243,239,.07);height:10px"><i style="display:block;height:10px;width:'+Math.max(2,Math.round(x.count/mx*100))+'%;background:var(--gold)"></i></span><b style="width:36px;text-align:right">'+x.count+'</b></div>'}).join(''):'<p class="sub">이 기간에는 공격 의심 내역이 없어요.</p>';
+  $('stype').innerHTML=(d.by_type||[]).map(function(x){return '<tr><td>'+esc(stype(x.type))+'</td><td>'+x.count+'</td><td>'+x.accounts+'</td><td>'+esc(kst(x.last_at))+'</td></tr>'}).join('')||'<tr><td colspan="4">없어요</td></tr>';
+  $('sacc').innerHTML=(d.top_accounts||[]).map(function(x){return '<tr><td>'+esc(x.who)+'</td><td>'+x.count+'</td><td>'+esc(kst(x.last_at))+'</td></tr>'}).join('')||'<tr><td colspan="3">없어요</td></tr>';
+  $('sip').innerHTML=(d.top_ips||[]).map(function(x){return '<tr><td>'+esc(x.ip)+'</td><td>'+x.count+'</td><td>'+x.accounts+'</td><td>'+esc(kst(x.last_at))+'</td></tr>'}).join('')||'<tr><td colspan="4">없어요</td></tr>';
+  $('srec').innerHTML=(d.recent||[]).map(function(x){return '<tr><td>'+esc(kst(x.at))+'</td><td>'+(x.severity==='high'?'<span class="rv">'+esc(stype(x.type))+'</span>':esc(stype(x.type)))+'</td><td>'+esc(sdetail(x.type,x.detail))+'</td><td>'+esc(x.who||'—')+'</td><td>'+esc(x.ip||'—')+'</td></tr>'}).join('')||'<tr><td colspan="5">없어요</td></tr>';
+}
+$('sgo').onclick=sload;$('sd').onchange=sload;
+(async function(){if(await guard()){load();sload()}})();
 </script>
 </body>
 </html>
