@@ -31,7 +31,17 @@
     e.className = err ? 'err' : ''; e.innerHTML = '<span>' + esc(t) + '</span>' + (act ? '<button type="button" class="tact" data-act="' + act[0] + '">' + esc(act[1]) + '</button>' : ''); e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { e.hidden = true; }, act ? 12000 : (err ? 4500 : 2400));
   }
   function root() { return $('app'); }
-  function draw(h) { root().innerHTML = h; }
+  function draw(h) { root().innerHTML = (S.demo ? '<div class="demobar"><span>둘러보기 모드 · 샘플 기록이에요. 저장되지 않아요</span><button type="button" data-act="demoexit">나가기</button></div>' : '') + h; }
+  /* 로그인 전 첫 화면: 로그인 또는 코드로 둘러보기 */
+  function landing(msg) {
+    draw('<div class="head"><div class="grow"><div class="tag"><span class="ltlogo"><img src="/lifeties/logo.png" alt="Lifeties" width="104" height="22"></span></div></div></div>'
+      + '<div class="card"><h2>코드로 둘러보기</h2><p class="sub">받은 코드를 입력하면 로그인 없이 샘플 기록으로 화면을 둘러볼 수 있어요. 아무것도 저장되지 않아요.</p>'
+      + '<div class="fld"><label for="lt-code">코드</label><input class="in" id="lt-code" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>'
+      + '<p class="sub" id="lt-msg" role="status" style="color:var(--err);min-height:1.2em">' + (msg || '') + '</p>'
+      + '<button type="button" class="btn pri" style="width:100%" data-act="democode">둘러보기</button></div>'
+      + '<div class="card"><h2>계정이 있어요</h2><p class="sub">허용된 계정으로 로그인하면 내 기록을 볼 수 있어요.</p><a class="btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="/login.html?next=' + encodeURIComponent(location.pathname) + '">로그인</a></div>' + coInfo());
+  }
+  function startDemo() { S.demo = true; S.sb = window.LIFETIES_DEMO.client(); S.uid = 'demo'; S.missing = false; S.tab = 'book'; return loadAll().then(render); }
   function download(name, text, type) { var b = new Blob([text], { type: type || 'text/plain;charset=utf-8' }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
   function guard(list) { return window.DS_GUARD ? window.DS_GUARD.screen(list) : { ok: true, values: list, masked: [], message: '' }; }
 
@@ -744,6 +754,8 @@
     gtoggle: function (b) { var k = b.getAttribute('data-k'); S.gopen[k] = !S.gopen[k]; drawList(); },
     gsel: function (b) { var k = b.getAttribute('data-k'), rs = S.rows.filter(function (r) { return gk(r) === k; }), all = rs.every(function (r) { return S.sel[r.id]; }); rs.forEach(function (r) { S.sel[r.id] = !all; }); drawList(); },
     calsheet: function () { openCal(); },
+    democode: function () { var el = $('lt-code'), v = el ? el.value : ''; if (!window.LIFETIES_DEMO) return; window.LIFETIES_DEMO.enter(v).then(function (ok) { if (ok) startDemo().catch(fail); else { var m = $('lt-msg'); if (m) m.textContent = '코드가 맞지 않아요. 다시 확인해 주세요.'; } }); },
+    demoexit: function () { if (window.LIFETIES_DEMO) window.LIFETIES_DEMO.exit(); location.reload(); },
     send: function (b) { var r = byId(b.getAttribute('data-id')); if (r) openSend(r); },
     repay: function (b) { var r = byId(b.getAttribute('data-id')); if (!r) return; openEntry({ direction: 'out', kind: r.kind, kind_label: r.kind_label || null, event_date: D.today(), person: r.person, relation: r.relation, amount: r.amount || 0, gift: 'cash', attended: true, memo: '' }); },
     dyear: function (b) { S.dy = b.getAttribute('data-v'); render(); },
@@ -790,8 +802,9 @@
     draw('<div class="skel" style="padding:60px 0;text-align:center;color:#9A9994">불러오는 중…</div>');
     if (!window.supabase || !window.supabase.createClient) return setTimeout(init, 150);
     S.sb = window.__dsGateSb || (window.__dsGateSb = window.supabase.createClient(SB_URL, SB_KEY));
+    if (window.LIFETIES_DEMO && window.LIFETIES_DEMO.on()) { return startDemo().catch(fail); }
     S.sb.auth.getSession().then(function (r) {
-      var s = r && r.data && r.data.session; if (!s) { location.replace('/login.html?next=' + encodeURIComponent(location.pathname)); return; }
+      var s = r && r.data && r.data.session; if (!s) { landing(); return; }
       S.uid = s.user.id; return Promise.resolve(S.sb.rpc('lifeties_has_access')).then(function (g) { if (!g || g.error || g.data !== true) { draw('<div class="card"><h2>아직 이용할 수 없어요</h2><p class="sub">Lifeties는 허용된 계정만 쓸 수 있어요. 이용을 원하면 ' + MAIL + '로 알려 주세요.</p></div>'); return; } try { S.sb.from(TABLE).select('kind_label').limit(1).then(function (x) { if (x && x.error) S.noLabel = true; }); S.sb.from(TABLE).select('invited').limit(1).then(function (x) { if (x && x.error) S.noInv = true; }); } catch (e) {} return loadAll().then(render); });
     }).catch(fail);
   }
