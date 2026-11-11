@@ -25,6 +25,7 @@
     CODE_EXPIRED: '만료된 코드예요. 관리팀에 새 코드를 문의해 주세요.',
     CODE_USED_UP: '사용 횟수를 모두 쓴 코드예요.',
     CODE_ALREADY_USED: '이미 사용한 코드예요.',
+    CODE_BOUND_OTHER: '이 코드는 다른 계정에서 자동 발급된 코드라 이 계정에는 적용할 수 없어요. 발급받은 계정으로 로그인해 주세요.',
     SERVICE_SELECT_REQUIRED: '이용할 서비스를 골라 주세요.',
     INVALID_SERVICE: '서비스 선택이 맞지 않아요.',
     LOGIN_REQUIRED: '로그인이 필요해요.',

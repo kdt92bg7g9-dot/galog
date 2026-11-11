@@ -252,3 +252,10 @@ psql로 실행할 때는 이 파일들을 쓰지 말고 000-master-all-in-one.sq
 - https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1085-trial-end-redeem.sql
 - 되돌리기: https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1085-trial-end-redeem-rollback.sql (발급된 코드는 유지)
 - 선행: 999 · 1020 · 1060 · 1068 · 1074 · 1077. 실행 전에는 화면에 아무것도 표시되지 않습니다.
+- v3.9.1 보강(같은 파일 다시 실행): 자동 발급 Premium 까지 · 코드를 발급 계정에 묶음(bound_user) · 같은 이메일 반복 발급 방지 장부(해시, 2년) · 체험 중 기록 필요 · 코드 숨김 바로 적용(ds_trial_apply) · 만료 코드 1회 연장 · 하루 발급 알림/자동 멈춤. 기존 v3.9.0 위에 다시 실행해도 안전.
+
+## 1086 부정 이용 감시 · 계정 이용 제한 · 이용 시간 부풀리기 방지 (권장, 1085 다음에 실행)
+- 같은 IP 에서 여러 계정이 자동 발급·설문을 몰아 하거나 너무 빠르게 요청하면 IP 차단 + 계정 이용 제한 + 미사용 자동 코드 회수 + 최고관리자 알림. 제한 계정은 어떤 코드도 적용 불가. 화면 이용 시간(ds_dwell_add)을 서버 시계 기준으로 바꿔 부풀리기 차단, 크레딧 지급일 판정(ds_credit_day_ok)에 제한·실제 사용 조건 추가. 원래 함수는 보관해 되돌리기 가능.
+- https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1086-abuse-guard.sql
+- 되돌리기: https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1086-abuse-guard-rollback.sql (1085 를 되돌릴 땐 이것 먼저)
+- 선행: 1085 · 1068 · (있으면) 1084.

@@ -47,10 +47,26 @@ label.tiny{font-size:11px;color:var(--mid)}input[type=number]{font:inherit;font-
       <label class="tiny">코드로 여는 이용 기간(일)<br><input id="tr-dur" type="number" min="1" max="3650" step="1" style="width:110px"></label>
       <label class="tiny">발급 후 코드 사용 기한(일)<br><input id="tr-val" type="number" min="1" max="365" step="1" style="width:110px"></label>
       <label class="tiny">「이용한 서비스」 기준(하루 화면 시간, 초)<br><input id="tr-sec" type="number" min="0" max="3600" step="10" style="width:110px"></label>
+      <label class="tiny">자동 발급 최대 등급<br><select id="tr-cap"><option value="plus">Plus</option><option value="premium">Premium</option><option value="elite">Elite</option><option value="master">Master</option></select></label>
+      <label class="tiny">체험 중 기록 저장 필요<br><select id="tr-rec"><option value="1">필요(권장)</option><option value="0">필요 없음</option></select></label>
+      <label class="tiny">하루 발급 알림 기준(개)<br><input id="tr-al" type="number" min="1" max="10000" step="1" style="width:90px"></label>
+      <label class="tiny">하루 발급 자동 멈춤 기준(개)<br><input id="tr-pa" type="number" min="1" max="10000" step="1" style="width:90px"></label>
       <button id="tr-save" class="primary">발급 설정 저장</button>
       <button id="tr-dl">설문 응답 CSV 내려받기</button>
     </div>
-    <p class="sub" style="margin-top:8px">※ 발급된 코드는 회원·멤버십 관리의 코드 목록에서 메모 「[자동 발급]」으로 확인하고 중지할 수 있어요. 추천 등급은 체험 기간에 쓴 서비스 수가 모두 들어가는 가장 작은 등급이에요.</p>
+    <p class="sub" style="margin-top:8px">※ 발급된 코드는 회원·멤버십 관리의 코드 목록에서 메모 「[자동 발급]」으로 확인하고 중지할 수 있어요. 추천 등급은 체험 기간에 쓴 서비스 수가 모두 들어가는 가장 작은 등급이에요. 최대 등급을 넘거나, 같은 이메일로 받은 적이 있거나, 체험 중 기록이 없으면 「팀 확인」으로 넘어가고 알림센터에 알려 드려요(이용자는 메신저로 문의).</p>
+  </div>
+  <div class="card" id="guard"><h2>부정 이용 감시 · 계정 이용 제한</h2>
+    <p class="sub">같은 IP 에서 자동 발급·설문이 몰리거나 사람이 할 수 없는 속도로 요청하면 그 IP 를 막고 계정 이용을 제한해요. 제한된 계정은 풀기 전까지 서비스 화면을 쓸 수 없어요(메신저 문의는 가능). IP 는 되돌릴 수 없는 값으로만 저장해요.</p>
+    <div id="gd-box" style="margin-top:10px">불러오는 중이에요</div>
+    <div class="row" style="align-items:flex-end">
+      <label class="tiny">감시<br><select id="gd-on"><option value="1">켜기</option><option value="0">끄기</option></select></label>
+      <label class="tiny">같은 IP · 24시간 자동 발급 허용(계정 수)<br><input id="gd-iss" type="number" min="1" max="100" style="width:90px"></label>
+      <label class="tiny">같은 IP · 1시간 설문 허용(계정 수)<br><input id="gd-sv" type="number" min="1" max="200" style="width:90px"></label>
+      <label class="tiny">설문 → 발급 최소 간격(밀리초)<br><input id="gd-ms" type="number" min="0" max="60000" step="100" style="width:100px"></label>
+      <button id="gd-save" class="primary">감시 기준 저장</button>
+    </div>
+    <div class="row" style="align-items:flex-end"><label class="tiny">이메일로 직접 제한<br><input id="gd-em" type="email" placeholder="user@example.com" style="font:inherit;font-size:13px;padding:9px 10px;margin-top:4px;border:1px solid var(--hair);background:transparent;color:var(--white);width:240px"></label><button id="gd-mr">이 계정 이용 제한</button></div>
   </div>
   <div class="card"><h2>설문 노출 설정</h2><p class="sub" id="cfg"></p>
     <div class="row"><button id="ph-early">초창기(여러 번 표시)</button><button id="ph-paid">유료화 이후(서비스당 1번)</button></div>
@@ -87,9 +103,9 @@ async function boot(){
   if(window.DSMFA){try{await DSMFA.ensure(sb)}catch(e){}} var ia=await sb.rpc('datasmith_is_super_admin');
   if(!(ia&&ia.data===true)){$('blocked').style.display='block';return}
   $('app').style.display='block';
-  $('dl').onclick=dlSummary;$('dl2').onclick=dlAll;$('tr-save').onclick=saveTrial;$('tr-dl').onclick=dlTrial;
+  $('dl').onclick=dlSummary;$('dl2').onclick=dlAll;$('tr-save').onclick=saveTrial;$('tr-dl').onclick=dlTrial;$('gd-save').onclick=saveGuard;$('gd-mr').onclick=manualRestrict;$('gd-box').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.lu)liftGuard(b.dataset.lu,null);if(b.dataset.li)liftGuard(null,b.dataset.li)});
   $('c-save').onclick=saveCfg;$('ph-early').onclick=function(){setPhase('early')};$('ph-paid').onclick=function(){setPhase('paid')};
-  load();loadTrial();
+  load();loadTrial();loadGuard();if(location.hash==='#guard')setTimeout(function(){var g=$('guard');if(g)g.scrollIntoView()},600);
 }
 async function load(){
   var r=await sb.rpc('ds_feedback_summary');
@@ -127,19 +143,21 @@ async function dlAll(){
   (r.data||[]).forEach(function(x){rows.push([x.created_at,SVC[x.service]||x.service,x.action==='submit'?'제출':x.action==='later'?'나중에':'다시 안 봄',x.stars,INT[x.intent]||'',BAND[x.price_band]||'',x.price_krw,x.comment,x.phase,x.app_version,x.anon])});
   download('datasmith-서비스평가-응답-'+stamp()+'.csv',rows);msg((r.data||[]).length+'건을 내려받았어요. 이메일은 포함되지 않아요.');
 }
-var TR=null,TIERN={plus:'Plus',premium:'Premium',elite:'Elite',master:'Master'},EASEN={5:'전혀 없음',4:'거의 없음',3:'보통',2:'조금 불편',1:'많이 불편'},CHN={recommended:'추천 플랜 수락',custom:'직접 선택',pending:'발급 전'};
+var TR=null,TIERN={plus:'Plus',premium:'Premium',elite:'Elite',master:'Master'},EASEN={5:'전혀 없음',4:'거의 없음',3:'보통',2:'조금 불편',1:'많이 불편'},CHN={recommended:'추천 플랜 수락',custom:'직접 선택',review:'팀 확인 요청',pending:'발급 전'};
 async function loadTrial(){
   var r=await sb.rpc('ds_trial_survey_summary');
   if(r.error){$('tr-box').innerHTML='<p class="sub">불러오지 못했어요 — '+esc(r.error.message)+' (SQL 1085 적용 여부를 확인하세요)</p>';return}
   TR=r.data;var d=TR,c=d.config||{};
-  var h='<div class="kpis" style="margin-top:0"><div class="kpi"><small>설문 제출</small><b>'+(d.n||0)+'명</b></div><div class="kpi"><small>평균 사용 편의</small><b>'+(d.avg_ease==null?'—':d.avg_ease+' / 5')+'</b></div><div class="kpi"><small>코드 발급</small><b>'+(d.issued||0)+'개</b></div><div class="kpi"><small>코드 적용</small><b>'+(d.redeemed||0)+'명</b></div></div>';
+  var h='<div class="kpis" style="margin-top:0"><div class="kpi"><small>설문 제출</small><b>'+(d.n||0)+'명</b></div><div class="kpi"><small>평균 사용 편의</small><b>'+(d.avg_ease==null?'—':d.avg_ease+' / 5')+'</b></div><div class="kpi"><small>코드 발급 · 24시간</small><b>'+(d.issued||0)+'개 · '+(d.issued_24h||0)+'</b></div><div class="kpi"><small>적용 · 팀 확인 대기</small><b>'+(d.redeemed||0)+' · '+(d.review||0)+'</b></div></div>';
+  h+='<h2 style="margin-top:16px">팀 확인 대기 사유</h2>'+bars(d.review_reason||{},['tier','repeat','no_record'],{tier:'Elite 이상',repeat:'같은 이메일 재요청',no_record:'체험 중 기록 없음'});
   h+='<h2 style="margin-top:16px">사용하면서 불편함</h2>'+bars(d.ease||{},['5','4','3','2','1'],EASEN);
   h+='<h2 style="margin-top:16px">유료화 시 희망 월 금액</h2>'+bars(d.bands||{},['free','p1','p2','p3','p4','p5','custom'],BAND)+'<p class="sub">직접 입력 금액 중앙값 '+won(d.price_median)+'</p>';
   h+='<h2 style="margin-top:16px">가장 관심 있는 서비스</h2>'+bars(d.fav||{},['asset','pet','cv','workout','envelope','business'],SVC);
   h+='<h2 style="margin-top:16px">체험 기간에 실제로 쓴 서비스</h2>'+bars(d.used||{},['asset','pet','cv','workout','envelope'],SVC);
-  h+='<h2 style="margin-top:16px">플랜 선택 · 발급 등급</h2>'+bars(d.choice||{},['recommended','custom','pending'],CHN)+bars(d.tiers||{},['plus','premium','elite','master'],TIERN);
+  h+='<h2 style="margin-top:16px">플랜 선택 · 발급 등급</h2>'+bars(d.choice||{},['recommended','custom','review','pending'],CHN)+bars(d.tiers||{},['plus','premium','elite','master'],TIERN);
   $('tr-box').innerHTML=h;
   $('tr-on').value=c.enabled===false?'0':'1';$('tr-dur').value=c.duration_days||90;$('tr-val').value=c.code_valid_days||30;$('tr-sec').value=c.min_secs==null?60:c.min_secs;
+  $('tr-cap').value=c.max_custom_tier||'premium';$('tr-rec').value=c.require_records===false?'0':'1';$('tr-al').value=c.alert_daily||20;$('tr-pa').value=c.pause_daily||50;
 }
 async function saveTrial(){
   var on=$('tr-on').value==='1',dur=parseInt($('tr-dur').value,10),val=parseInt($('tr-val').value,10),sec=parseInt($('tr-sec').value,10);
@@ -147,17 +165,50 @@ async function saveTrial(){
   if(!(val>=1&&val<=365))return msg('코드 사용 기한은 1~365일 사이로 넣어 주세요.',true);
   if(!(sec>=0&&sec<=3600))return msg('화면 시간 기준은 0~3600초 사이로 넣어 주세요.',true);
   if(!confirm('자동 발급 설정을 바꿀까요?\n· 자동 발급 '+(on?'켜기':'끄기')+'\n· 이용 기간 '+dur+'일\n· 코드 사용 기한 '+val+'일\n· 이용한 서비스 기준 하루 '+sec+'초 이상\n(이미 발급된 코드는 바뀌지 않아요)'))return;
-  var r=await sb.rpc('ds_trial_set_config',{p_enabled:on,p_duration_days:dur,p_code_valid_days:val,p_min_secs:sec});
+  var r=await sb.rpc('ds_trial_set_config',{p_enabled:on,p_duration_days:dur,p_code_valid_days:val,p_min_secs:sec,p_max_custom_tier:$('tr-cap').value,p_alert_daily:parseInt($('tr-al').value,10)||20,p_pause_daily:parseInt($('tr-pa').value,10)||50,p_require_records:$('tr-rec').value==='1'});
   if(r.error)return msg('저장하지 못했어요 — '+r.error.message,true);
   msg('자동 발급 설정을 저장했어요.');loadTrial();
 }
 async function dlTrial(){
   var r=await sb.rpc('ds_trial_survey_list',{p_limit:20000});
   if(r.error)return msg('내려받지 못했어요 — '+r.error.message,true);
-  var rows=[['제출 시각(UTC)','사용 편의(1~5)','희망 금액 구간','직접 입력 금액(원)','관심 서비스','개선할 점','체험 중 쓴 서비스','추천 등급','선택 방식','고른 서비스','발급 등급','발급 시각(UTC)','코드','코드 상태','적용 여부','체험 종료(UTC)','버전','익명 코드']];
+  var RR={tier:'Elite 이상',repeat:'같은 이메일 재요청',no_record:'체험 중 기록 없음'};
+  var rows=[['제출 시각(UTC)','사용 편의(1~5)','희망 금액 구간','직접 입력 금액(원)','관심 서비스','개선할 점','체험 중 쓴 서비스','추천 등급','선택 방식','고른 서비스','발급 등급','발급 시각(UTC)','팀 확인 사유','코드','코드 상태','적용 여부','체험 종료(UTC)','버전','익명 코드']];
   var J=function(a){return (a||[]).map(function(k){return SVC[k]||k}).join(' · ')};
-  (r.data||[]).forEach(function(x){rows.push([x.created_at,x.ease,BAND[x.price_band]||x.price_band,x.price_krw,SVC[x.fav_service]||x.fav_service||'',x.improve,J(x.used_services),TIERN[x.recommended_tier]||'',CHN[x.choice]||'',J(x.selected_services),TIERN[x.issued_tier]||'',x.issued_at,x.code,x.code_status,x.redeemed?'적용':'미적용',x.trial_ended_at,x.app_version,x.anon])});
+  (r.data||[]).forEach(function(x){rows.push([x.created_at,x.ease,BAND[x.price_band]||x.price_band,x.price_krw,SVC[x.fav_service]||x.fav_service||'',x.improve,J(x.used_services),TIERN[x.recommended_tier]||'',CHN[x.choice]||'',J(x.selected_services),TIERN[x.issued_tier]||'',x.issued_at,RR[x.review_reason]||'',x.code,x.code_status,x.redeemed?'적용':'미적용',x.trial_ended_at,x.app_version,x.anon])});
   download('datasmith-체험종료설문-'+stamp()+'.csv',rows);msg((r.data||[]).length+'건을 내려받았어요. 이메일은 포함되지 않아요.');
+}
+var GR={ip_issue_burst:'같은 IP 자동 발급 몰림',ip_survey_burst:'같은 IP 설문 몰림',too_fast:'비정상적으로 빠른 요청',blocked_ip:'차단된 IP 에서 요청',manual:'관리자 직접 제한'};
+async function loadGuard(){
+  var r=await sb.rpc('ds_guard_admin_list');
+  if(r.error){$('gd-box').innerHTML='<p class="sub">불러오지 못했어요 — '+esc(r.error.message)+' (SQL 1086 적용 여부를 확인하세요)</p>';return}
+  var d=r.data,c=d.config||{},h='';
+  h+='<h2>이용 제한 중인 계정 ('+(d.accounts||[]).length+')</h2>'+((d.accounts||[]).length?'<div class="tw"><table><tr><th>계정</th><th>사유</th><th>내용</th><th>IP(앞자리)</th><th>제한 시각</th><th></th></tr>'+d.accounts.map(function(a){return '<tr><td>'+esc(a.who)+'</td><td>'+esc(GR[a.reason]||a.reason)+'</td><td>'+esc(a.detail||'')+'</td><td>'+esc(a.ip||'—')+'</td><td>'+esc(String(a.at||'').slice(0,16).replace('T',' '))+'</td><td><button data-lu="'+esc(a.user_id)+'">풀기</button></td></tr>'}).join('')+'</table></div>':'<p class="sub">없어요</p>');
+  h+='<h2 style="margin-top:14px">차단된 IP ('+(d.ips||[]).length+')</h2>'+((d.ips||[]).length?'<div class="tw"><table><tr><th>IP(앞자리)</th><th>사유</th><th>제한 계정</th><th>차단 시각</th><th></th></tr>'+d.ips.map(function(b){return '<tr><td>'+esc(String(b.ip).slice(0,10))+'</td><td>'+esc(b.reason)+'</td><td>'+(b.accounts||0)+'</td><td>'+esc(String(b.at||'').slice(0,16).replace('T',' '))+'</td><td><button data-li="'+esc(b.ip)+'">풀기</button></td></tr>'}).join('')+'</table></div>':'<p class="sub">없어요</p>');
+  if((d.lifted||[]).length)h+='<p class="sub" style="margin-top:10px">최근 푼 기록: '+d.lifted.slice(0,5).map(function(x){return esc(x.who)+'('+esc(GR[x.reason]||x.reason)+(x.note?' · '+esc(x.note):'')+')'}).join(', ')+'</p>';
+  $('gd-box').innerHTML=h;
+  $('gd-on').value=c.enabled===false?'0':'1';$('gd-iss').value=c.ip_issue_limit||2;$('gd-sv').value=c.ip_survey_limit||4;$('gd-ms').value=c.min_issue_ms==null?1000:c.min_issue_ms;
+}
+async function liftGuard(u,ip){
+  var note=prompt(u?'이 계정의 이용 제한을 풀까요? 푸는 이유를 적어 주세요(선택).':'이 IP 차단을 풀까요? 같은 IP 의 계정 제한은 따로 풀어야 해요. 이유(선택):','');
+  if(note===null)return;
+  var r=await sb.rpc('ds_guard_admin_lift',{p_user:u||null,p_ip:ip||null,p_note:note||null});
+  if(r.error)return msg('풀지 못했어요 — '+r.error.message,true);
+  msg(u?'계정 이용 제한을 풀었어요.':'IP 차단을 풀었어요.');loadGuard();
+}
+async function saveGuard(){
+  var iss=parseInt($('gd-iss').value,10),sv=parseInt($('gd-sv').value,10),ms=parseInt($('gd-ms').value,10);
+  if(!(iss>=1&&iss<=100&&sv>=1&&sv<=200&&ms>=0&&ms<=60000))return msg('감시 기준 값을 확인해 주세요.',true);
+  if(!confirm('부정 이용 감시 기준을 바꿀까요?'))return;
+  var r=await sb.rpc('ds_guard_admin_config',{p_enabled:$('gd-on').value==='1',p_ip_issue_limit:iss,p_ip_survey_limit:sv,p_min_issue_ms:ms});
+  if(r.error)return msg('저장하지 못했어요 — '+r.error.message,true);msg('감시 기준을 저장했어요.');loadGuard();
+}
+async function manualRestrict(){
+  var em=$('gd-em').value.trim();if(!em)return msg('이메일을 넣어 주세요.',true);
+  var note=prompt(em+' 계정의 이용을 제한할까요? 이유를 적어 주세요.','');if(note===null)return;
+  var r=await sb.rpc('ds_guard_admin_restrict',{p_email:em,p_note:note||null});
+  if(r.error)return msg(r.error.message==='USER_NOT_FOUND'?'그 이메일의 계정이 없어요.':'제한하지 못했어요 — '+r.error.message,true);
+  msg('계정 이용을 제한했어요.');$('gd-em').value='';loadGuard();
 }
 var CUR='early';
 async function saveCfg(){

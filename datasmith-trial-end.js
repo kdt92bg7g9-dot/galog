@@ -1,8 +1,9 @@
-/* DATASMITH 7일 무료 체험 종료 안내 → 설문 → 플랜 추천 → Redeem Code 자동 발급 (v3.9.0, SQL 1085)
+/* DATASMITH 7일 무료 체험 종료 안내 → 설문 → 플랜 추천 → Redeem Code 자동 발급 (v3.9.1, SQL 1085)
    · 체험이 끝났고 다른 이용 권한이 없는 Free 이용자에게만, 페이지를 열 때마다(새로고침 포함) 안내를 띄웁니다.
      「닫기」는 지금 보고 있는 화면에서만 닫히고, 며칠씩 숨기는 기능은 없습니다.
    · 표시 여부·추천·발급은 모두 서버(ds_trial_state · ds_trial_survey_submit · ds_trial_issue_code)가 정합니다. SQL 이 없으면 아무것도 표시하지 않습니다.
-   · 코드 적용은 기존 redeem_code 를 그대로 씁니다. 외부 호출 없음(자사 Supabase 만).
+   · 코드 본문은 화면에 보내지 않고, 「지금 바로 시작하기」를 누르면 서버(ds_trial_apply)가 이 계정에 바로 적용합니다(기존 redeem_code 규칙 그대로).
+   · 자동 발급은 Premium 까지. Elite 이상·같은 이메일 재요청·기록 없는 체험은 「팀 확인」 → 메신저(DS_CHAT) 문의로 안내. 외부 호출 없음.
    · 되돌리기: global-nav.js 의 "v3.9.0 TRIAL-END" 줄 삭제. */
 (function () {
   'use strict';
@@ -11,6 +12,10 @@
   var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co', SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
   var sb = null, st = null, rec = null, issued = null, root = null, sel = {}, busyNow = false;
   var TIER = { plus: 'Plus', premium: 'Premium', elite: 'Elite', master: 'Master', business: 'Business' };
+  var RANK = { plus: 1, premium: 2, elite: 3, master: 4 };
+  var WHY = { tier: 'Elite 이상 멤버십은 팀이 직접 확인한 뒤 발급해요.', repeat: '이 이메일로 이미 자동 발급을 받은 적이 있어 팀 확인이 필요해요.', no_record: '체험 기간에 저장한 기록이 없어 자동 발급 대상이 아니에요. 팀이 확인해 드릴게요.' };
+  function overCap(t) { return !!(t && rec && RANK[t] > RANK[rec.cap || 'premium']); }
+  function chat() { try { if (window.DS_CHAT && window.DS_CHAT.open) { close(); window.DS_CHAT.open(); return true; } } catch (e) {} return false; }
   var BAND = [['free', '무료일 때만 쓸래요'], ['p1', '월 3천원 이하'], ['p2', '월 3천~5천원'], ['p3', '월 5천~1만원'], ['p4', '월 1만~2만원'], ['p5', '월 2만원 초과'], ['custom', '직접 입력']];
   var EASE = [[5, '전혀 없었어요'], [4, '거의 없었어요'], [3, '보통이에요'], [2, '조금 불편했어요'], [1, '많이 불편했어요']];
   var FAV = [['asset', 'Asset'], ['pet', 'Pet'], ['cv', 'CV'], ['workout', 'Workout'], ['envelope', 'Envelope'], ['business', 'Business']];
@@ -19,7 +24,9 @@
     SERVICE_SELECT_REQUIRED: '이용할 서비스를 1개 이상 골라 주세요.', INVALID_SERVICE: '서비스 선택이 맞지 않아요.', SURVEY_REQUIRED: '설문을 먼저 제출해 주세요.',
     INVALID_EASE: '사용 편의를 골라 주세요.', INVALID_PRICE: '희망 금액을 골라 주세요(직접 입력이면 금액도 적어 주세요).', LOGIN_REQUIRED: '로그인이 필요해요.',
     CODE_INVALID: '쓸 수 없는 코드예요. 새로고침 후 다시 시도해 주세요.', CODE_EXPIRED: '코드 사용 기한이 지났어요. 문의로 알려 주세요.', CODE_ALREADY_USED: '이미 적용한 코드예요. 새로고침해 주세요.',
-    CODE_USED_UP: '이미 사용된 코드예요. 문의로 알려 주세요.'
+    CODE_USED_UP: '이미 사용된 코드예요. 문의로 알려 주세요.', NOT_ISSUED: '아직 발급된 코드가 없어요. 새로고침해 주세요.',
+    IP_BLOCKED: '같은 곳에서 짧은 시간에 요청이 몰려 잠시 막혔어요. 메신저로 문의해 주세요.', ACCOUNT_RESTRICTED: '계정 이용이 잠시 제한됐어요. 메신저로 문의해 주세요.',
+    CODE_BOUND_OTHER: '이 코드는 다른 계정에서 자동 발급된 코드라 이 계정에는 적용할 수 없어요.'
   };
   function errText(e) { var m = String((e && (e.message || e.details)) || e || ''); for (var k in ERR) if (m.indexOf(k) >= 0) return ERR[k]; if (/SERVICE_COUNT/.test(m)) return '이 등급에서 고를 수 있는 서비스 개수에 맞게 골라 주세요.'; return '잠시 후 다시 시도해 주세요. 계속 안 되면 문의로 알려 주세요.'; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -72,14 +79,26 @@
 
   /* ===== 화면 ===== */
   function vIntro() {
+    if (st.review && !issued) return vReview(st.review.reason, st.review.services);
     var already = issued && !issued.redeemed;
     open('<div class="k">FREE PLAN</div><h2 id="ds-te-h">7일 무료 체험이 끝났어요</h2>'
-      + '<p>' + (st.ended_at ? day(st.ended_at) + '에 체험 기간이 끝났어요. ' : '') + '지금은 유료화 전이라, 짧은 설문에 답해 주시면 계속 쓸 수 있는 <b>Redeem Code</b>를 바로 드려요.</p>'
-      + (already ? '<div class="card"><span>이미 받은 코드가 있어요</span><div class="code">' + esc(issued.code) + '</div><span>' + esc(TIER[issued.tier] || issued.tier) + ' · 아직 적용하지 않았어요</span></div>' : '')
-      + '<div class="act">' + (already ? '<button class="bt pri" data-a="apply">코드 적용하기</button>' : st.survey_done && rec ? '<button class="bt pri" data-a="torec">Redeem Code 요청하기</button>' : '<button class="bt pri" data-a="survey">Redeem Code 요청하기</button>')
-      + (!st.enabled && !already ? '<p class="fine" style="margin-top:4px">지금은 자동 발급을 잠시 멈췄어요. 요청하시면 안내해 드릴게요(오른쪽 아래 문의 또는 admin@datasmith.co.kr).</p>' : '')
+      + '<p>' + (st.ended_at ? day(st.ended_at) + '에 개인 7일 무료 체험이 끝났어요. ' : '') + '지금은 유료화 전이라, 짧은 설문에 답해 주시면 계속 쓸 수 있는 <b>Redeem Code</b>를 이 계정에 바로 드려요.</p>'
+      + (st.biz_family ? '<p class="fine" style="margin-top:0">Business 패밀리(초대받은 사업장) 이용은 이와 상관없이 그대로 유지돼요.</p>' : '')
+      + (already ? '<div class="card"><b>' + esc(TIER[issued.tier] || issued.tier) + ' 멤버십이 준비돼 있어요</b><span>아직 시작하지 않았어요 · 이 계정 전용 코드(…' + esc(issued.code_hint || '') + ')</span></div>' : '')
+      + '<div class="act">' + (already ? '<button class="bt pri" data-a="apply">지금 바로 시작하기</button>' : st.survey_done && rec ? '<button class="bt pri" data-a="torec">Redeem Code 요청하기</button>' : '<button class="bt pri" data-a="survey">Redeem Code 요청하기</button>')
+      + (!st.enabled && !already ? '<p class="fine" style="margin-top:4px">지금은 자동 발급을 잠시 멈췄어요. 오른쪽 아래 메신저로 문의하시면 안내해 드릴게요.</p>' : '')
       + '<button class="x" data-a="close">닫기</button></div>'
       + '<p class="fine">닫아도 페이지를 새로 열면 다시 보여요. 베타 기간의 무료 코드 제공 정책은 상시 변경되거나 종료될 수 있어요.</p>');
+  }
+  function vReview(reason, svcs) {
+    open('<div class="k">팀 확인</div><h2 id="ds-te-h">팀이 확인한 뒤 발급해 드릴게요</h2>'
+      + '<p>' + esc(WHY[reason] || WHY.tier) + '</p>'
+      + ((svcs || []).length ? '<div class="card"><b>요청한 서비스</b><span>' + (svcs || []).map(label).map(esc).join(' · ') + '</span></div>' : '')
+      + '<p style="margin-top:12px">메신저로 한 줄만 남겨 주시면 확인 후 이 계정에 맞는 코드를 보내 드려요.</p>'
+      + '<div class="act"><button class="bt pri" data-a="chat">메신저로 문의하기</button>'
+      + (reason === 'tier' ? '<button class="bt" data-a="no">Premium 범위로 서비스 다시 고르기</button>' : '')
+      + '<button class="x" data-a="close">닫기</button></div>'
+      + '<p class="fine">메신저가 열리지 않으면 admin@datasmith.co.kr 로 보내 주세요.</p>');
   }
   var form = { ease: null, band: null, krw: '', fav: null, improve: '' };
   function vSurvey() {
@@ -98,7 +117,8 @@
     open('<div class="k">플랜 추천</div><h2 id="ds-te-h">' + esc(TIER[rec.tier]) + ' 플랜을 추천해요</h2>'
       + '<p>체험 기간에 <b>' + used.map(label).map(esc).join(' · ') + '</b>' + (used.length > 1 ? '를' : '을') + ' 쓰셨어요. 이 서비스가 모두 열리는 가장 알맞은 플랜이에요.</p>'
       + '<div class="card"><b>' + esc(TIER[rec.tier]) + '</b><span>' + (rec.tier === 'master' ? 'Business를 뺀 전체 서비스' : '서비스 ' + slots + '개까지 선택') + '</span></div>'
-      + '<div class="act"><button class="bt pri" data-a="yes">네, 이 플랜으로 할게요</button><button class="bt" data-a="no">아니요, 다른 서비스도 앞으로 써 볼래요</button><button class="x" data-a="close">닫기</button></div>');
+      + (overCap(rec.tier) ? '<p class="fine">' + esc(TIER[rec.tier]) + ' 멤버십은 자동 발급이 아니라 팀을 통해 발급해요. 「네」를 누르면 팀 확인 요청으로 넘어가요.</p>' : '')
+      + '<div class="act"><button class="bt pri" data-a="yes">' + (overCap(rec.tier) ? '네, 팀에 요청할게요' : '네, 이 플랜으로 할게요') + '</button><button class="bt" data-a="no">아니요, 다른 서비스도 앞으로 써 볼래요</button><button class="x" data-a="close">닫기</button></div>');
   }
   function tierFor(k) { var n = (rec.services || []).length; if (k >= n) return 'master'; if (k <= rec.slots.plus) return 'plus'; if (k <= rec.slots.premium) return 'premium'; if (k <= rec.slots.elite) return 'elite'; return 'master'; }
   function vPick(none) {
@@ -109,19 +129,20 @@
       + '<p>고른 서비스가 모두 열리는 플랜으로 코드를 만들어 드려요. 여러 개 고를 수 있어요.</p>'
       + '<div class="q">' + multi(keys, sel) + '</div>'
       + '<div class="card"><b>' + (t ? esc(TIER[t]) + ' 플랜' : '서비스를 골라 주세요') + '</b><span>' + (t ? (t === 'master' ? 'Business를 뺀 전체 서비스' : '서비스 ' + rec.slots[t] + '개까지') + ' · ' + k + '개 선택' : '1개 이상') + '</span></div>'
-      + '<p class="fine">Business(사업자용)는 별도 등급이라 문의로 요청해 주세요.</p>'
-      + '<div class="act"><button class="bt pri" data-a="issue"' + (k ? '' : ' disabled') + '>이 서비스들로 코드 받기</button><button class="bt" data-a="back">뒤로</button><button class="x" data-a="close">닫기</button></div>');
+      + (overCap(t) ? '<p class="fine">자동 발급은 ' + esc(TIER[rec.cap || 'premium']) + '(서비스 ' + rec.slots[rec.cap || 'premium'] + '개)까지예요. 그보다 많이 고르면 팀 확인 후 메신저로 안내해 드려요.</p>' : '')
+      + '<p class="fine">Business(사업자용)는 팀을 통해 진행돼요. 메신저로 문의해 주세요.</p>'
+      + '<div class="act"><button class="bt pri" data-a="issue"' + (k ? '' : ' disabled') + '>' + (overCap(t) ? '팀에 요청하기' : '이 서비스들로 코드 받기') + '</button><button class="bt" data-a="back">뒤로</button><button class="x" data-a="close">닫기</button></div>');
   }
   var applySel = {};
   function vIssued() {
     var need = issued.tier === 'master' ? 0 : (issued.slots || 0), have = (issued.services || []).length;
     applySel = {}; (issued.services || []).forEach(function (k) { applySel[k] = true; });
     var extra = need > have;
-    open('<div class="k">코드 발급 완료</div><h2 id="ds-te-h">' + esc(TIER[issued.tier] || issued.tier) + ' 코드를 드렸어요</h2>'
-      + '<div class="card"><span>Redeem Code</span><div class="code">' + esc(issued.code) + '</div><span>' + (issued.duration_days ? issued.duration_days + '일 이용' : '기간 제한 없음') + (issued.code_expires_at ? ' · ' + day(issued.code_expires_at) + '까지 적용 가능' : '') + '</span></div>'
-      + (extra ? '<div class="q"><b>' + esc(TIER[issued.tier]) + '는 서비스 ' + need + '개를 고를 수 있어요. ' + (need - have) + '개 더 골라 주세요.</b>' + multi((rec && rec.services || []).map(function (s) { return s.key; }), applySel) + '</div>' : '')
-      + '<div class="act"><button class="bt pri" data-a="redeem">지금 바로 적용하기</button><button class="bt" data-a="copy">코드 복사</button><button class="x" data-a="close">나중에 적용할게요</button></div>'
-      + '<p class="fine">이 코드는 1회용이에요. 다른 사람에게 주지 마세요. 내 계정 ▸ 멤버십에서도 입력할 수 있어요.</p>');
+    open('<div class="k">코드 발급 완료</div><h2 id="ds-te-h">' + esc(TIER[issued.tier] || issued.tier) + ' 멤버십을 준비했어요</h2>'
+      + '<div class="card"><b>' + (issued.services || []).map(label).map(esc).join(' · ') + '</b><span>' + (issued.duration_days ? issued.duration_days + '일 이용' : '기간 제한 없음')
+      + (issued.expired ? ' · 시작 기한이 지났지만 1번은 자동으로 연장돼요' : (issued.code_expires_at ? ' · ' + day(issued.code_expires_at) + '까지 시작 가능' : '')) + '</span><span>이 계정 전용 코드(…' + esc(issued.code_hint || '') + ') · 다른 계정에서는 쓸 수 없어요</span></div>'
+      + (extra ? '<div class="q"><b>' + esc(TIER[issued.tier]) + '는 서비스 ' + need + '개를 쓸 수 있어요. ' + (need - have) + '개 더 골라 주세요.</b>' + multi((rec && rec.services || []).map(function (s) { return s.key; }), applySel) + '</div>' : '')
+      + '<div class="act"><button class="bt pri" data-a="redeem">지금 바로 시작하기</button><button class="x" data-a="close">나중에 시작할게요</button></div>');
   }
   function vDone() {
     open('<div class="k">적용 완료</div><h2 id="ds-te-h">' + esc(TIER[issued.tier] || '') + ' 플랜이 시작됐어요</h2><p>이제 고른 서비스를 계속 쓸 수 있어요. 의견 주셔서 고마워요!</p>'
@@ -153,7 +174,7 @@
     if (a === 'issue') return issue('custom', Object.keys(sel).filter(function (k) { return sel[k]; }));
     if (a === 'apply') return vIssued();
     if (a === 'redeem') return redeem();
-    if (a === 'copy') { try { navigator.clipboard.writeText(issued.code).then(function () { msg('코드를 복사했어요.', true); }); } catch (x) { msg('코드를 길게 눌러 복사해 주세요.'); } return; }
+    if (a === 'chat') { if (!chat()) msg('메신저를 열지 못했어요. admin@datasmith.co.kr 로 보내 주세요.'); return; }
     if (a === 'reload') return location.reload();
   }
   function keepText() { var t = document.getElementById('ds-te-imp'); if (t) form.improve = t.value; var n = document.getElementById('ds-te-krw'); if (n) form.krw = n.value; }
@@ -167,20 +188,24 @@
     if (!form.fav) return msg('가장 관심 있는 서비스를 골라 주세요.');
     var btn = root.querySelector('[data-a="submit"]'); lock(true, btn);
     sb.rpc('ds_trial_survey_submit', { p_ease: form.ease, p_price_band: form.band, p_price_krw: krw, p_fav: form.fav, p_improve: (form.improve || '').slice(0, 500) || null, p_app_version: String(window.DATASMITH_VERSION || '').slice(0, 20) || null })
-      .then(function (r) { lock(false, btn); if (r.error) return msg(errText(r.error)); rec = r.data; if (rec && rec.already_issued) return refresh(); vRec(); }, function (x) { lock(false, btn); msg(errText(x)); });
+      .then(function (r) { lock(false, btn); if (r.error) return msg(errText(r.error)); if (r.data && r.data.error) return blocked(r.data.error); rec = r.data; if (rec && rec.already_issued) return refresh(); vRec(); }, function (x) { lock(false, btn); msg(errText(x)); });
   }
   function issue(choice, svcs) {
     var btn = root.querySelector('[data-a="' + (choice === 'recommended' ? 'yes' : 'issue') + '"]'); lock(true, btn);
     sb.rpc('ds_trial_issue_code', { p_choice: choice, p_services: svcs })
-      .then(function (r) { lock(false, btn); if (r.error) return msg(errText(r.error)); issued = r.data; vIssued(); }, function (x) { lock(false, btn); msg(errText(x)); });
+      .then(function (r) { lock(false, btn); if (r.error) return msg(errText(r.error)); if (r.data && r.data.error) return blocked(r.data.error); if (r.data && r.data.review) return vReview(r.data.reason, r.data.services); issued = r.data; vIssued(); }, function (x) { lock(false, btn); msg(errText(x)); });
   }
   function redeem() {
     var need = issued.tier === 'master' ? 0 : (issued.slots || 0);
     var svcs = Object.keys(applySel).filter(function (k) { return applySel[k]; });
-    if (need && svcs.length !== need) return msg(TIER[issued.tier] + ' 플랜은 서비스를 정확히 ' + need + '개 골라야 해요. 지금 ' + svcs.length + '개예요.');
+    if (need && svcs.length !== need) return msg(TIER[issued.tier] + ' 멤버십은 서비스를 정확히 ' + need + '개 골라야 해요. 지금 ' + svcs.length + '개예요.');
     var btn = root.querySelector('[data-a="redeem"]'); lock(true, btn);
-    sb.rpc('redeem_code', { p_code: issued.code, p_services: need ? svcs : (issued.services || []) })
+    sb.rpc('ds_trial_apply', { p_services: need ? svcs : null })
       .then(function (r) { lock(false, btn); if (r.error) return msg(errText(r.error)); vDone(); }, function (x) { lock(false, btn); msg(errText(x)); });
+  }
+  function blocked(code) {
+    if (code === 'ACCOUNT_RESTRICTED' || code === 'IP_BLOCKED') { close(); setTimeout(function () { location.reload(); }, 300); return; }
+    msg(errText(code));
   }
   function refresh() {
     return sb.rpc('ds_trial_state').then(function (r) {
@@ -198,6 +223,7 @@
         if (!x || x.error || !x.data || !x.data.show) return;           /* SQL 1085 미적용·대상 아님 → 표시 안 함 */
         st = x.data; rec = st.rec || null; issued = st.issued && !st.issued.redeemed ? st.issued : null;
         if (st.issued && st.issued.redeemed) return;
+        if (issued && issued.status && issued.status !== 'active') issued = null;
         vIntro();
       });
     }).catch(function () {});
