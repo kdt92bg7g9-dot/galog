@@ -22,7 +22,7 @@
   function build() {
     var nav = $("os-drawer-nav"); if (!nav) return;
     var h = '<div class="dr-t">Services</div>'
-      + '<a href="/" class="on" aria-current="page" data-close="1"><i class="dot" style="background:#F4F3EF"></i><span>Home<span class="dr-sub">통합 홈 · 위젯</span></span></a>'
+      + '<a href="/" class="on" aria-current="page" data-close="1"><i class="dot" style="background:#F4F3EF"></i><span>Home<span class="dr-sub">내 서비스 모아 보기</span></span></a>'
       + (window.DS_GROUPS ? window.DS_GROUPS(SVC) : [{ cat: null, items: SVC.filter(function (x) { return x.key !== "home"; }) }]).map(function (g) {
         return (g.cat ? '<div class="dr-g" style="display:flex;align-items:baseline;gap:6px;padding:10px 12px 4px;font-size:11px;font-weight:700;letter-spacing:.04em;opacity:.85">' + esc(g.cat.name) + '</div>' : '')
           + g.items.map(function (x) { return '<a href="' + esc(x.url) + '"><i class="dot" style="background:' + esc(x.dark) + '"></i><span>' + esc(x.name) + '<span class="dr-sub">' + esc(x.desc) + '</span></span></a>'; }).join("");

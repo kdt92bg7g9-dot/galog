@@ -58,3 +58,40 @@ html[data-theme="light"]{--os-accent:#6E58B8}
   .os-sheet .sh-head .acts button{min-height:40px}
   #os-err button{min-height:44px}
 }
+
+/* ============================================================
+   홈 화면 B2C 다듬기 (스테이징 시안) — 글자는 크게·말은 짧게·모서리는 둥글게.
+   기능·순서·저장 로직은 그대로, 모양만 바꿔요.
+   ============================================================ */
+#os-main .eyebrow{display:none}
+#os-main #os-greet{margin-top:2px;font-size:clamp(24px,6.2vw,30px);font-weight:800;line-height:1.3;letter-spacing:-.025em;color:var(--white)}
+html[data-theme="light"] #os-main #os-greet{color:#0A0A0B}
+#os-main #os-lede{font-size:15px;line-height:1.65;margin-top:8px}
+/* 앱 바로가기: 상자 테두리를 걷어 내고 큼직한 둥근 버튼으로 */
+#os-main #os-dock{margin-top:22px;padding:18px 16px 16px;border:0;border-radius:24px;background:color-mix(in srgb,var(--os-accent) 9%,var(--coal,#141416));gap:12px 10px}
+#os-main #os-dock::before{font-size:16px;font-weight:800;letter-spacing:-.01em;color:var(--white);align-self:center}
+html[data-theme="light"] #os-main #os-dock{background:#fff;box-shadow:0 1px 2px rgba(10,10,11,.05),0 12px 28px -18px rgba(10,10,11,.25)}
+html[data-theme="light"] #os-main #os-dock::before{color:#0A0A0B}
+#os-main #os-dock.grouped::before{grid-column:1/3;grid-row:1}
+#os-main #os-dock.grouped>.dk.dkpen,#os-main #os-dock.grouped>.dk.dkdone{grid-column:3;grid-row:1;justify-self:end;width:auto;min-height:34px;padding:0 14px;border:1px solid var(--hair);border-radius:999px;background:none;font-size:12.5px;opacity:.9;flex-direction:row;gap:6px}
+#os-main #os-dock.grouped>.dk.dkdone{border-color:var(--os-accent);color:var(--os-accent)}
+#os-main #os-dock.grouped .dkt{font-size:12.5px;font-weight:700;letter-spacing:.02em;opacity:.7;padding:0 0 2px}
+#os-main #os-dock .dkg .dk{border:0;border-top:0;border-radius:20px;min-height:118px;padding:16px 6px 14px;gap:8px;background:color-mix(in srgb,var(--scd,var(--os-accent)) 10%,var(--bg,#0A0A0B));transition:transform .15s ease,background-color .2s ease}
+#os-main #os-dock .dkg .dk:active{transform:scale(.97)}
+html[data-theme="light"] #os-main #os-dock .dkg .dk{background:color-mix(in srgb,var(--scl,var(--os-accent)) 9%,#fff);box-shadow:none}
+#os-main #os-dock .dkg .dk .ic{width:52px;height:52px;border-radius:17px;background:color-mix(in srgb,var(--scd,var(--os-accent)) 22%,transparent)}
+#os-main #os-dock .dkg .dk .ic svg{width:28px;height:28px}
+#os-main #os-dock .dkg .dk .lbl{font-size:14.5px;font-weight:800;letter-spacing:-.01em}
+#os-main #os-dock .dkg .dk .kl{font-size:11.5px;line-height:1.4;opacity:.72}
+@media (max-width:719px){#os-main #os-dock.grouped .dkg .dk{min-height:134px}}
+/* 위젯 추가·편집: 작은 알약 버튼 */
+#os-main #os-wadd,#os-main #os-wedit{flex:0 0 auto!important;min-height:36px!important;padding:0 16px!important;border-radius:999px;font-size:12.5px!important;font-weight:600;opacity:.85}
+/* 위젯 카드: 넉넉한 둥근 카드, 제목은 보통 글씨로 */
+#os-main .os-w{border-radius:22px;padding:20px 20px 18px;border-color:transparent;background:var(--coal,#141416)}
+html[data-theme="light"] #os-main .os-w{background:#fff;border-color:rgba(10,10,11,.06);box-shadow:0 1px 2px rgba(10,10,11,.05)}
+#os-main .os-w .wtag{font-size:13.5px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--white);opacity:.8}
+html[data-theme="light"] #os-main .os-w .wtag{color:#0A0A0B}
+#os-main .foot{letter-spacing:0;text-transform:none;font-size:12px}
+
+/* 홈 위젯 숨김(대표 지시, 스테이징 시안): 화면에서만 감추고 저장된 위젯 설정은 그대로 둬요 */
+#os-main #os-widgets,#os-main div:has(>#os-wadd){display:none!important}
