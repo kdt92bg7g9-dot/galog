@@ -90,7 +90,8 @@ var GROUPS=[
   {id:'members',n:'권한 관리',i:'users',u:'/admin-members.html',d:'회원 등급·이용 서비스·만료일을 바꾸고, 같은 화면 위쪽에서 Redeem Code 관리(체험 종료 승인/철회 포함)와 Credit 관리로 넘어가요.',super:1,
    kids:[{id:'payments',n:'결제 관리',i:'card',u:'/admin-payments.html',d:'결제 스위치(기본 꺼짐)·가격표·주문 현황.',super:1}]},
   {id:'storage',n:'용량 관리',i:'disk',u:'/admin-storage.html',d:'이용자별 사용량 집계, 추가 용량 신청 승인·직접 부여.',super:1},
-  {id:'lifeties',n:'Lifeties 접속 관리',i:'key',u:'/admin-lifeties.html',d:'별개 프로젝트 Lifeties에 들어갈 수 있는 계정을 정해요.',super:1},
+  /* Lifeties 는 스테이징 전용(운영 사이트에는 화면이 없어요) */
+  ...(/staging|localhost|127\.0\.0\.1/.test(location.hostname) ? [{id:'lifeties',n:'Lifeties 접속 관리',i:'key',u:'/admin-lifeties.html',d:'별개 프로젝트 Lifeties에 들어갈 수 있는 계정을 정해요.',super:1}] : []),
   {id:'dormant',n:'휴면 관리',i:'moon',u:'/admin-dormant.html',d:'휴면 예정·휴면 계정을 확인해요.',super:1},
   {id:'profiles',n:'프로필 관리',i:'pulse',u:'/admin-pets.html',d:'서비스별 프로필(Pet·CV·Business·Workout·커뮤니티 등)을 서비스별로 걸러서 조회해요. 기록 내용은 볼 수 없고 조회는 감사 기록에 남아요.',super:1}]},
  {t:'문의·소통',items:[

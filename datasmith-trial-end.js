@@ -168,7 +168,7 @@
       + '<div class="act"><button class="bt pri" data-a="redeem">지금 바로 시작하기</button><button class="x" data-a="close">나중에 시작할게요</button></div>');
   }
   function vDone() {
-    open('<div class="k">적용 완료</div><h2 id="ds-te-h">' + esc(TIER[issued.tier] || '') + ' 플랜이 시작됐어요</h2><p>이제 고른 서비스를 계속 쓸 수 있어요. 의견 주셔서 고마워요.</p><p class="fine">' + RECALL + '</p>'
+    open('<div class="k">적용 완료</div><h2 id="ds-te-h">' + esc(TIER[issued.tier] || '') + ' 플랜이 시작됐어요</h2><p>이제 고른 서비스를 계속 쓸 수 있어요. 의견 주셔서 감사해요.</p><p class="fine">' + RECALL + '</p>'
       + '<div class="act"><button class="bt pri" data-a="reload">새로고침하고 계속하기</button></div>');
   }
 

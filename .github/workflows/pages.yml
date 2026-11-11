@@ -45,7 +45,7 @@ jobs:
           rsync -a ./ _site/ \
             --exclude='.git' --exclude='.github' --exclude='_site' --exclude='node_modules' \
             --exclude='datasmith-asset-src' --exclude='netlify' --exclude='netlify.toml' \
-            --exclude='sql' --exclude='scripts' --exclude='_headers' --exclude='_redirects' \
+            --exclude='sql' --exclude='scripts' --exclude='_headers' --exclude='_redirects' --exclude='/lifeties' --exclude='/admin-lifeties.html' \
             --exclude='ENV-NOTIFY-SETUP.txt' --exclude='GITHUB-PAGES-SETUP.txt' --exclude='README.md' \
             --exclude='package.json' --exclude='package-lock.json' --exclude='VERSION' --exclude='.gitignore' \
             --exclude='/OPERATING_RULES.md' --exclude='/CLAUDE.md' --exclude='/docs' --exclude='/SECURITY.md' --exclude='/intro-media/src' \
