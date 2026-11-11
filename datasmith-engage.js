@@ -123,7 +123,7 @@
   function crSheet() {
     if (!CR || (!CR.enabled && !(CR.balance > 0))) return '';
     var exp = CR.expire_days ? '적립한 날부터 ' + CR.expire_days + '일 안에 써야 해요' : '유효기간은 지금은 없어요(바뀌면 미리 알려 드려요)';
-    var note = '<div class="s">크레딧은 추후 유료 전환 시 사용할 수 있어요. 현금이 아니고 환불·양도는 안 돼요. ' + exp + '. 운영 정책에 따라 바뀔 수 있어요.</div>';
+    var note = '<div class="s">크레딧은 유료 서비스가 시작될 때 쓸 수 있도록 준비 중이에요(보장하지는 않아요). 현금이 아니고 환불·양도는 안 돼요. ' + exp + '. 운영 정책에 따라 바뀔 수 있어요.</div>';
     var h = '<div class="sec cr"><b>크레딧</b>';
     if (CR.balance > 0 || CR.earned) {
       h += '<div class="crb">' + won(CR.balance) + '<small> 크레딧</small></div>';
