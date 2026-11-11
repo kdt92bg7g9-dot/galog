@@ -19,7 +19,7 @@
     'DATASMITH는 정식 오픈을 준비하는 <b>베타 테스트</b> 중이에요. 정식 오픈 전까지는 아래 점들을 미리 알려드려요.',
     '기능과 화면이 미리 알림 없이 바뀌거나, 서비스가 잠시 멈출 수 있어요.',
     '<b>내 데이터는 베타 기간에도 똑같이 지켜요.</b> 계정마다 따로 저장해서 나만 볼 수 있고, 관리 화면에서도 이메일 같은 개인정보는 가려서 다뤄요. 걱정하지 않으셔도 돼요.',
-    '그래도 중요한 기록은 「내 계정 → 통합 JSON 백업」으로 내려받아 따로 보관해 주세요. 불편한 점은 <a href="#" data-ds-beta-chat>화면 아래 문의 창</a>이나 <a href="mailto:admin@datasmith.co.kr?subject=%5BDATASMITH%20%EB%B2%A0%ED%83%80%20%EC%9D%98%EA%B2%AC%5D">admin@datasmith.co.kr</a>로 알려 주시면 큰 도움이 돼요.'
+    '그래도 중요한 기록은 「내 계정 → 통합 백업」으로 내려받아 따로 보관해 주세요. 불편한 점은 <a href="#" data-ds-beta-chat>화면 아래 문의 창</a>이나 <a href="mailto:admin@datasmith.co.kr?subject=%5BDATASMITH%20%EB%B2%A0%ED%83%80%20%EC%9D%98%EA%B2%AC%5D">admin@datasmith.co.kr</a>로 알려 주시면 큰 도움이 돼요.'
   ];
 
   /* 앱처럼 쓰기 안내 — DATASMITH는 웹 애플리케이션이라 앱스토어·구글 플레이에 없어요. 홈 화면·즐겨찾기 추가를 권해요. */
@@ -114,7 +114,7 @@
     if (isLogin) clearHidden(); else if (hiddenNow()) return;
     /* 화면 맨 위(상단 메뉴 위)에 가로 띠로 표시 */
     var d = document.createElement('div'); d.className = 'ds-beta-note'; d.setAttribute('role', 'note');
-    d.innerHTML = '<i>BETA</i><span class="tx"><b>' + NOTICE + '.</b> 느려지거나 멈출 수 있어요. 데이터는 나만 볼 수 있고, 중요한 기록은 JSON 백업을 권해요.' +
+    d.innerHTML = '<i>BETA</i><span class="tx"><b>' + NOTICE + '.</b> 느려지거나 멈출 수 있어요. 데이터는 나만 볼 수 있고, 중요한 기록은 백업을 권해요.' +
       (INSTALLED ? '' : '<span class="ins">앱스토어·구글 플레이에는 없어요. <button type="button" data-ds-ins>' + INS_BTN + ' ›</button></span>') + '</span>' +
       '<button type="button" class="mo">자세히</button>' +
       '<button type="button" class="x" aria-label="안내 닫기 (1시간 뒤 다시 보여드려요)" title="닫기 (1시간 뒤 다시 보여드려요)">×</button>';
