@@ -26,6 +26,15 @@
     + '.dsh-flow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:4px 0}'
     + '.dsh-flow span{padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--u-acc,var(--gold,#E8B04B)) 14%,transparent);color:var(--u-ink,var(--ink,inherit));font-size:12px;font-weight:600}'
     + '.dsh-flow i{font-style:normal;opacity:.55;font-size:12px}';
+  css += '.dsi{display:inline-flex;align-items:center;justify-content:center;flex:none;width:20px;height:20px;margin-left:6px;padding:0;border-radius:50%;border:1.5px solid currentColor;background:none;color:var(--u-mid,var(--mid,#8E8D8A));font:italic 700 12px/1 Georgia,"Times New Roman",serif;cursor:pointer;vertical-align:middle;opacity:.75;transition:opacity .15s,transform .2s cubic-bezier(.2,1.4,.4,1),color .15s}'
+    + '.dsi:hover,.dsi[aria-expanded=true]{opacity:1;color:var(--u-acc,var(--gold,#C3B4F2));transform:scale(1.12)}'
+    + '.dsi:focus-visible{outline:2px solid var(--u-acc,var(--gold,#C3B4F2));outline-offset:2px}'
+    + '#dsi-pop{position:fixed;z-index:2147482500;box-sizing:border-box;max-width:min(320px,calc(100vw - 24px));padding:12px 14px;border-radius:14px;background:#22222B;color:#F4F3EF;border:1px solid rgba(244,243,239,.16);box-shadow:0 18px 40px -16px rgba(0,0,0,.7);font:400 13px/1.65 "Pretendard Variable",Pretendard,system-ui,sans-serif;word-break:keep-all;animation:dsiIn .18s cubic-bezier(.2,1.2,.3,1)}'
+    + '#dsi-pop a{color:#C3B4F2}#dsi-pop b,#dsi-pop strong{color:#fff}'
+    + '@keyframes dsiIn{from{opacity:0;transform:translateY(4px) scale(.96)}to{opacity:1;transform:none}}'
+    + '.dsh-chips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}'
+    + '.dsh-chips span{display:inline-flex;align-items:center;min-height:26px;padding:0 10px;border-radius:999px;background:color-mix(in srgb,var(--u-acc,var(--gold,#C3B4F2)) 14%,transparent);color:var(--u-ink,var(--ink,inherit));font-size:12.5px;font-weight:600;white-space:nowrap}'
+    + '@media (prefers-reduced-motion:reduce){#dsi-pop{animation:none}.dsi{transition:none}}';
   var st = document.createElement('style'); st.id = 'ds-help-css'; st.textContent = css; (document.head || document.documentElement).appendChild(st);
 
   var CIRC = '①②③④⑤⑥⑦⑧⑨⑩';
@@ -61,6 +70,53 @@
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
+  /* ── ⓘ 설명 숨기기(v3.13.2 시안): 제목 바로 아래 설명 글과 이름 뒤 괄호 풀이는 ⓘ 뒤로 감추고, 누르거나 올리면 말풍선으로 보여 줘요.
+        꼭 보여야 하는 글(참고용·자문 아님·되돌릴 수 없음·동의 등 주의 문구)은 감추지 않아요. ── */
+  var KEEP = /참고용|자문|진단|수의사|의사와|법률|세무사|책임|동의|되돌릴 수 없|복구할 수 없|주의|개인정보|삭제돼|삭제해요|유료|결제|환불/;
+  var pop = null, popBtn = null;
+  function hidePop() { if (pop) { pop.remove(); pop = null; } if (popBtn) { popBtn.setAttribute('aria-expanded', 'false'); popBtn = null; } }
+  function showPop(btn) {
+    if (popBtn === btn) return; hidePop();
+    pop = el('div'); pop.id = 'dsi-pop'; pop.setAttribute('role', 'tooltip'); pop.innerHTML = btn.__tip || '';
+    document.body.appendChild(pop); popBtn = btn; btn.setAttribute('aria-expanded', 'true');
+    var r = btn.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
+    var left = Math.min(Math.max(12, r.left + r.width / 2 - w / 2), vw - w - 12), top = r.bottom + 8;
+    if (top + h > vh - 12 && r.top - 8 - h > 12) top = r.top - 8 - h;
+    pop.style.left = left + 'px'; pop.style.top = top + 'px';
+  }
+  function infoBtn(html, label) {
+    var b = el('button', 'dsi', 'i'); b.type = 'button'; b.setAttribute('aria-label', (label ? label + ' ' : '') + '설명 보기'); b.setAttribute('aria-expanded', 'false'); b.__tip = html;
+    b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); if (popBtn === b) hidePop(); else showPop(b); });
+    b.addEventListener('mouseenter', function () { showPop(b); });
+    b.addEventListener('mouseleave', function () { setTimeout(function () { if (popBtn === b && !(pop && pop.matches(':hover'))) hidePop(); }, 180); });
+    return b;
+  }
+  document.addEventListener('click', function (e) { if (pop && !(e.target.closest && e.target.closest('#dsi-pop,.dsi'))) hidePop(); }, true);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hidePop(); }, true);
+  window.addEventListener('scroll', function () { hidePop(); }, { passive: true, capture: true });
+  /* 제목 바로 뒤 설명 문단 → 제목 옆 ⓘ */
+  function toInfo(p, t) {
+    var h = p.previousElementSibling; if (!h || !/^H[1-4]$/.test(h.tagName)) return false;
+    if (t.length < 14 || KEEP.test(t) || p.closest('.sheet,.modal,[role=dialog],#ds-intro,#os-onb,.empty')) return false;
+    var old = h.querySelector('.dsi'); if (old) old.remove();
+    h.appendChild(infoBtn(p.innerHTML, txt(h).replace(/\s*i$/, '')));
+    p.hidden = true; p.__dsh = t; return true;
+  }
+  /* 이름 뒤 괄호 풀이: 「영업이익(손실) (매출 − 원가 − 운영비)」 → 「영업이익(손실) ⓘ」 */
+  var LSEL = '.kpi .l,.card h2,.card h3,th,.dh b,.fl-h b';
+  function labelInfo(l) {
+    if (!l || l.nodeType !== 1 || l.children.length || l.__dsl) return;
+    var t = txt(l), m = /^(.*\S)\s+\(([^()]{6,90})\)$/.exec(t); l.__dsl = 1;
+    if (!m || !/[\s−\-+×÷=·,]/.test(m[2]) || KEEP.test(m[2])) return;
+    l.textContent = m[1]; l.appendChild(infoBtn(esc(m[2]), m[1]));
+  }
+  /* 「A · B · C」 짧은 나열 → 칩 */
+  function chipsOf(t) {
+    var segs = t.split(/\s+·\s+/); if (segs.length < 3 || segs.length > 12) return null;
+    if (segs.some(function (x) { return !x || x.length > 18 || /[.。]$/.test(x); })) return null;
+    return segs;
+  }
+
   var seq = 0;
   function apply(p) {
     if (!p || p.nodeType !== 1 || p.closest(SKIP) || p.querySelector('input,select,textarea,button,.dsh-btn')) return;
@@ -71,6 +127,9 @@
       p.innerHTML = '<span class="dsh-flow" role="img" aria-label="' + esc(t) + '">' + fl.map(function (s, i) { return (i ? '<i aria-hidden="true">→</i>' : '') + '<span>' + esc(s) + '</span>'; }).join('') + '</span>';
       p.__dsh = txt(p); return;
     }
+    var ch = !p.children.length && chipsOf(t);
+    if (ch) { p.innerHTML = '<span class="dsh-chips" role="list" aria-label="' + esc(t) + '">' + ch.map(function (x) { return '<span role="listitem">' + esc(x) + '</span>'; }).join('') + '</span>'; p.__dsh = txt(p); return; }
+    if (!stepsOf(t) && toInfo(p, t)) return;
     var stp = !p.querySelector('a,b,strong') && stepsOf(t);
     if (stp) {   /* 순서 설명은 길이와 상관없이 번호 단계 그림으로 바로 보여 줌 */
       var hh = stp.head ? '<span>' + esc(stp.head) + '</span>' : '';
@@ -109,13 +168,15 @@
     if (root.matches && root.matches(SEL)) apply(root);
     var list = root.querySelectorAll ? root.querySelectorAll(SEL) : [];
     for (var i = 0; i < list.length; i++) apply(list[i]);
+    if (root.matches && root.matches(LSEL)) labelInfo(root);
+    var ll = root.querySelectorAll ? root.querySelectorAll(LSEL) : []; for (var j = 0; j < ll.length; j++) labelInfo(ll[j]);
   }
   var q = [], tm = 0;
   function flush() { tm = 0; var a = q; q = []; for (var i = 0; i < a.length; i++) if (a[i].isConnected) scan(a[i]); }
   function go() {
     scan(document.body);
     new MutationObserver(function (ms) {
-      for (var i = 0; i < ms.length; i++) { var n = ms[i].target; if (n.nodeType !== 1) n = n.parentElement; if (n && !(n.closest && n.closest('.dsh-more,.dsh-btn'))) q.push(n); }
+      for (var i = 0; i < ms.length; i++) { var n = ms[i].target; if (n.nodeType !== 1) n = n.parentElement; if (n && !(n.closest && n.closest('.dsh-more,.dsh-btn,.dsi,#dsi-pop'))) q.push(n); }
       if (!tm && q.length) tm = setTimeout(flush, 120);
     }).observe(document.body, { childList: true, subtree: true, characterData: true });
   }

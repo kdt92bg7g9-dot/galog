@@ -197,3 +197,30 @@ html[data-ds-brand] :is(.tabs,.ds-tabs) button.hasmi .ds-mi.tab{width:22px;heigh
 html[data-ds-brand] :is(.tabs,.ds-tabs) button.hasmi:not([aria-selected=true]){opacity:.78}
 @media (hover:hover){html[data-ds-brand] :is(.tabs,.ds-tabs) button.hasmi:hover{opacity:1}html[data-ds-brand] :is(.tabs,.ds-tabs) button.hasmi:hover .ds-mi.tab{transform:scale(1.15)}}
 html[data-ds-brand] :is(.tabs,.ds-tabs) button.hasmi .ds-mi.tab{transition:transform .25s cubic-bezier(.2,1.4,.4,1)}
+
+/* 모바일 최적화: 큰 숫자가 다음 줄로 넘어가지 않게(아이콘은 오른쪽 위로 작게, 숫자는 화면 폭에 맞춰 줄어듦) */
+html[data-ds-brand] .kpi .v{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-ds-brand] .kpi .l{display:flex;align-items:center;flex-wrap:wrap}
+@media (max-width:640px){
+  html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .kpi{padding:16px 14px 14px!important;min-height:0}
+  html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .kpi::before{left:auto;right:12px;top:12px;width:30px;height:30px}
+  html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .kpi::after{left:auto;right:19px;top:19px;width:16px;height:16px}
+  html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .kpi .l{padding-right:36px;font-size:13px}
+  html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .kpi .v{font-size:clamp(17px,5.4vw,24px)!important;letter-spacing:-.03em}
+  html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .kpi .s{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html[data-ds-brand] .card h2,html[data-ds-brand] .card h3{word-break:keep-all;overflow-wrap:anywhere}
+}
+html[data-ds-brand] :is(h2,h3){display:flex;align-items:center;flex-wrap:wrap;gap:0}
+/* 지표 상자 밀도: Asset 요약 상자와 같은 크기감(작은 이름·20px 안팎 숫자·좁은 여백) */
+@media (max-width:640px){
+  html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .kpis{gap:10px!important}
+  html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .kpi{padding:13px 14px 12px!important;border-radius:14px!important}
+  html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .kpi::before{right:10px;top:10px;width:26px;height:26px}
+  html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .kpi::after{right:16px;top:16px;width:14px;height:14px}
+  html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .kpi .l{font-size:12.5px;padding-right:30px;min-height:20px}
+  html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .kpi .v{font-size:clamp(16px,4.7vw,20px)!important;margin-top:4px;line-height:1.25}
+  html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .kpi .s{font-size:11.5px;margin-top:2px}
+  html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .card{padding:16px 16px 14px!important;border-radius:16px!important}
+  html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .card h2{font-size:15.5px!important}
+  .dsi{width:17px;height:17px;font-size:10.5px;margin-left:5px}
+}
