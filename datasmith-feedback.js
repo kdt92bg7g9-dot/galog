@@ -113,7 +113,7 @@
       if (cm && window.DS_GUARD && DS_GUARD.screen) { try { var r = DS_GUARD.screen([cm]); if (!r.ok) { er.textContent = r.message || '의견 내용을 확인해 주세요.'; return; } cm = (r.values && r.values[0]) || cm; } catch (e) {} }
       var krw = $('ds-fb-krw').value ? Math.max(0, Math.min(1000000, parseInt($('ds-fb-krw').value, 10) || 0)) : null;
       log('submit', { p_stars: stars, p_intent: intent || null, p_price_band: krw != null ? 'custom' : (band || null), p_price_krw: krw, p_comment: cm || null });
-      d.innerHTML = '<b class="t">의견 고마워요</b><span class="s">보내 주신 내용으로 더 쓰기 편하게 다듬을게요.</span>';
+      d.innerHTML = '<b class="t">의견 감사해요</b><span class="s">보내 주신 내용으로 더 쓰기 편하게 다듬을게요.</span>';
       setTimeout(close, 3000);   /* 3초 뒤 자동으로 사라짐 */
     };
     document.addEventListener('keydown', function esc2(e) { if (e.key === 'Escape' && d.parentNode) { later(); document.removeEventListener('keydown', esc2); } });
