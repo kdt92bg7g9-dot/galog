@@ -70,6 +70,10 @@ if(location.hash==='#embed')document.body.classList.add('embed');
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var PAGE=30,off=0,total=0;
 var SP={dog:'강아지',cat:'고양이'};
+var ST={active:'활성',deleted:'삭제됨',nostate:'앱 저장 없음',orphan:'계정 없음'};
+function stBadge(st,at){var t=ST[st]||'-';return '<b'+(st==='active'?'':' class="dn"')+'>'+t+'</b>'+(at?' · 마지막 저장 '+esc(kst(at)):'')}
+function daysAgo(t){return t?Math.floor((Date.now()-new Date(t).getTime())/86400000):null}
+function staleNote(st,at){if(st==='deleted')return '<p class="sub" style="margin-top:6px">이용자가 앱에서 지운 프로필이에요(서버 표에만 남아 있어요).</p>';if(st==='nostate')return '<p class="sub" style="margin-top:6px">이 계정의 앱 저장값이 없어요. 지웠는지 확인할 수 없어요.</p>';var d=daysAgo(at);return d!=null&&d>=3?'<p class="sub" style="margin-top:6px">마지막 저장이 '+d+'일 전이에요. 그 뒤에 이용자가 지웠다면 서버에는 아직 반영되지 않았을 수 있어요.</p>':''}
 function age(b){if(!b)return '-';var d=new Date(b);if(isNaN(d))return '-';var m=(new Date().getFullYear()-d.getFullYear())*12+new Date().getMonth()-d.getMonth();return m<12?m+'개월':Math.floor(m/12)+'살 '+(m%12)+'개월'}
 function kst(t){return t?new Date(t).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'}):'-'}
 function tags(a){return a&&a.length?a.map(esc).join(', '):'-'}
@@ -95,7 +99,7 @@ async function loadOther(){
   var c=d.counts||{};Object.keys(c).forEach(function(k){CNT[k]=c[k]});renderFilter();
   $('cnt').textContent='전체 '+total.toLocaleString('ko-KR')+'개'+(SV==='all'?' (Pet 반려동물 프로필은 「Pet」 탭에서 가족 단위로 봐요)':'');
   $('list').innerHTML=rows.length?rows.map(function(p){
-    return '<div class="pc"><h3>'+esc(p.name)+'<small>'+esc(SVN[p.service]||p.service)+'</small></h3>'
+    return '<div class="pc"><h3>'+esc(p.name)+'<small>'+esc(SVN[p.service]||p.service)+' · '+stBadge(p.status)+'</small></h3>'
       +(p.sub?'<p class="sub" style="margin-top:6px">'+esc(p.sub)+'</p>':'')
       +'<p class="sub" style="margin-top:6px">'+esc(extraLine(p.extra))+'</p>'
       +'<div class="gd"><b>계정 (일부 가림)</b><div>'+esc(p.email||'-')+' · 고친 날 '+esc(kst(p.updated_at))+(p.created_at?' · 만든 날 '+esc(kst(p.created_at)):'')+'</div></div></div>';
@@ -112,7 +116,7 @@ async function loadPet(){
   $('cnt').textContent='전체 '+total.toLocaleString('ko-KR')+'마리 (같은 가족이 함께 돌보는 아이는 한 줄로 묶었어요)';
   $('list').innerHTML=rows.length?rows.map(function(p){
     var g=p.guardians||[];
-    return '<div class="pc"><h3>'+esc(p.name)+'<small>'+esc(SP[p.species]||p.species||'-')+' · 보호자 '+g.length+'명</small></h3><dl>'
+    return '<div class="pc"><h3>'+esc(p.name)+'<small>'+esc(SP[p.species]||p.species||'-')+' · 보호자 '+g.length+'명 · '+stBadge(p.status,p.last_saved)+'</small></h3>'+staleNote(p.status,p.last_saved)+'<dl>'
      +[['품종',p.breed||'-'],['나이',age(p.birth)+(p.birth?' ('+p.birth+')':'')],['성별',(p.sex||'-')+(p.neutered===true?' · 중성화':'')],['체중 / 목표',(p.weight!=null?p.weight+'kg':'-')+' / '+(p.target_weight!=null?p.target_weight+'kg':'-')],['알러지',tags(p.allergies)],['건강 상태',tags(p.conditions)]]
       .map(function(x){return '<div><dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd></div>'}).join('')+'</dl>'
      +'<div class="gd"><b>보호자 (일부 가림)</b>'+g.map(function(u){return '<div><span>'+esc(u.role)+'</span>'+esc(u.name)+' · '+esc(u.email)+'</div>'}).join('')+'</div></div>';
