@@ -80,7 +80,7 @@ export default function FixedCostPanel({
                   key={x.month}
                   title={`${x.month}월 ${formatKrw(x.total)}`}
                   style={{ height: h + 'px' }}
-                  className={'flex-1 rounded-[2px] ' + (x.total > 0 ? 'bg-[#7A3E9D]' : 'bg-slate-200')}
+                  className={'flex-1 rounded-[2px] ' + (x.total > 0 ? 'bg-[#0C1E36]' : 'bg-slate-200')}
                 />
               );
             })}
@@ -111,13 +111,13 @@ export default function FixedCostPanel({
                       <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] text-slate-500">
                         <span>{it.kind === 'loan' ? '대출' : '고정비'}</span>
                         {it.variability === 'yearly' ? (
-                          <span className="rounded-[4px] bg-[#F4EEF9] px-1.5 py-[1px] text-[10px] font-bold text-[#7A3E9D]">매년 변동</span>
+                          <span className="rounded-[4px] bg-slate-100 px-1.5 py-[1px] text-[10px] font-bold text-[#0C1E36]">매년 변동</span>
                         ) : null}
                         {it.variability === 'variable' ? (
                           <span
                             className={
                               'rounded-[4px] px-1.5 py-[1px] text-[10px] font-bold ' +
-                              (it.monthFilled ? 'bg-[#F4EEF9] text-[#7A3E9D]' : 'bg-amber-50 text-amber-800')
+                              (it.monthFilled ? 'bg-slate-100 text-[#0C1E36]' : 'bg-amber-50 text-amber-800')
                             }
                           >
                             {it.lastDate
@@ -148,7 +148,7 @@ export default function FixedCostPanel({
                       <div className="mt-2">
                         {ci.started ? (
                           <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100" role="img" aria-label={`약정 ${ratio}% 경과`}>
-                            <div className="h-full rounded-full bg-[#7A3E9D]" style={{ width: ratio + '%' }} />
+                            <div className="h-full rounded-full bg-[#0C1E36]" style={{ width: ratio + '%' }} />
                           </div>
                         ) : null}
                         <div className="num mt-1 flex flex-wrap items-baseline justify-between gap-x-3 text-[11px] leading-4 text-slate-500">

@@ -95,7 +95,7 @@
       /* 하단·상단 탭 */
       document.querySelectorAll('.tabs button:not(.hasmi),.ds-tabs button:not(.hasmi)').forEach(function (btn) {
         var label = (btn.textContent || '').trim(); if (!label || btn.querySelector('.ds-mi')) return;
-        var g = glyph(pick(label)); g.className += ' tab'; btn.insertBefore(g, btn.firstChild); btn.classList.add('hasmi'); if (!btn.title) btn.title = label; if (!btn.getAttribute('aria-label')) btn.setAttribute('aria-label', label);
+        var g = glyph(pick(label)); g.className += ' tab'; btn.insertBefore(g, btn.firstChild); btn.classList.add('hasmi'); if (label === '입력') btn.classList.add('tab-input'); if (!btn.title) btn.title = label; if (!btn.getAttribute('aria-label')) btn.setAttribute('aria-label', label);
       });
     } catch (e) {}
   }

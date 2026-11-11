@@ -224,3 +224,6 @@ html :is(.ds-hubc,.hubc).hasmi:active>.ds-mit{transform:scale(.94)}
 html :is(.ds-hubc,.hubc).hasmi:focus-visible{outline:none}html :is(.ds-hubc,.hubc).hasmi:focus-visible>.ds-mit{outline:2px solid var(--u-acc,var(--gold,#C3B4F2));outline-offset:3px}
 @media (max-width:420px){html :is(.ds-hubgrid,.hub):has(.hasmi){grid-template-columns:repeat(3,minmax(0,1fr))!important}html :is(.ds-hubc,.hubc).hasmi>.ds-mit{width:76px!important;height:76px!important;border-radius:22px!important}}
 @media (prefers-reduced-motion:reduce){html :is(.ds-hubc,.hubc).hasmi>.ds-mit{transition:none}}
+
+/* v3.14.6(대표 지시): 「입력」 화면은 떠 있는 ＋ 단추로만 들어가요 → 탭 줄에서는 「입력」을 숨겨요(화면·기능은 그대로, 들어가는 길만 하나로). */
+html[data-ds-brand] :is(.tabs,.ds-tabs) button:is(.tab-input,[aria-label="입력"],[title="입력"]){display:none!important}
