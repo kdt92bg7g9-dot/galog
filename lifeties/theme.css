@@ -148,3 +148,11 @@ button.ltlogo{background:none;border:0;padding:0;margin:0;cursor:pointer;display
 .adr{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--hair)}
 .adr div{flex:1;display:flex;flex-direction:column;min-width:0}.adr b{font-size:14px;color:var(--ink)}.adr div span{font-size:12px;color:var(--mid)}
 .adr i{font-style:normal;color:#9A9DB3}.adb{font-size:10.5px;font-weight:700;color:#8A5A00;background:#FFF1D6;border-radius:6px;padding:3px 7px}
+
+/* 필터 접기 */
+.fqrow{display:flex;gap:8px;align-items:stretch}.fqrow .in{flex:1;min-width:0}
+.fbtn{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;padding:0 14px;min-height:44px;font-weight:700}
+.fbtn b{font-size:11px;background:var(--navy);color:#fff;border-radius:999px;min-width:18px;padding:1px 6px;text-align:center}.fbtn b:empty{display:none}
+.fbtn.on,.fbtn[aria-expanded=true]{border-color:var(--navy);color:var(--navy)}
+.fpan{margin-top:10px;padding-top:10px;border-top:1px solid var(--hair)}.fpan[hidden]{display:none}
+.fpan .row:first-child{margin-top:0}
