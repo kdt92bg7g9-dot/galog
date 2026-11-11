@@ -287,17 +287,18 @@
     var ys = years();
     var h = '<div id="bulkbar"></div>' + homeHtml() + upcHtml() + '<div id="kp"></div>';
     h += '<div class="card ft">'
-      + '<div class="fqrow"><input class="in" id="f-q" type="search" placeholder="이름·메모 검색" value="' + esc(S.q) + '" aria-label="검색" autocomplete="off"><button type="button" class="btn fbtn" id="f-tg" data-act="ftoggle" aria-expanded="' + !!S.fopen + '" aria-controls="f-pan"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>필터<b id="f-cnt"></b></button></div>'
-      + '<div id="f-pan" class="fpan"' + (S.fopen ? '' : ' hidden') + '><div class="row"><select class="sel" id="f-year" aria-label="연도"><option value="all">전체 기간</option>' + ys.map(function (y) { return '<option value="' + y + '"' + (String(S.year) === y ? ' selected' : '') + '>' + (y === '1990' ? '날짜 모름' : y + '년') + '</option>'; }).join('') + '</select>'
+      + '<div class="fqrow"><div class="fsr"><svg class="fsi" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input class="in" id="f-q" type="search" placeholder="이름·메모 검색" value="' + esc(S.q) + '" aria-label="검색" autocomplete="off"><button type="button" class="fchev" id="f-tg" data-act="ftoggle" aria-expanded="' + !!S.fopen + '" aria-controls="f-pan" aria-label="검색 조건 펼치기·접기"><b id="f-cnt"></b><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>'
+      + '<button type="button" class="fplus" data-act="fplus" aria-label="경조사 등록"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>'
+      + '<div id="f-pan" class="fpan' + (S.fopen ? ' open' : '') + '"' + (S.fopen ? '' : ' aria-hidden="true"') + '><div class="fin">'
+      + '<div class="row" style="margin-top:8px"><div class="seg2 wide" id="f-dir"><button type="button" data-act="dir" data-v="all" aria-pressed="' + (S.dir === 'all') + '">전체</button><button type="button" data-act="dir" data-v="out" aria-pressed="' + (S.dir === 'out') + '">보낸 경조사비</button><button type="button" data-act="dir" data-v="in" aria-pressed="' + (S.dir === 'in') + '">받은 경조사비</button></div></div>'
+      + '<div class="row" style="margin-top:8px"><select class="sel" id="f-sort" aria-label="정렬">' + opts([['date_desc', '정렬: 날짜 최신순'], ['date_asc', '정렬: 날짜 오래된순'], ['amt_desc', '정렬: 금액 높은 순'], ['amt_asc', '정렬: 금액 낮은 순'], ['plan', '정렬: 예정 먼저']], S.sort) + '</select><div class="seg2" id="f-view" aria-label="보기 방식"><button type="button" data-act="view" data-v="list" aria-pressed="' + (S.view === 'list') + '">목록</button><button type="button" data-act="view" data-v="spine" aria-pressed="' + (S.view === 'spine') + '">양면</button></div></div>'
+      + '<div class="row"><select class="sel" id="f-year" aria-label="연도"><option value="all">전체 기간</option>' + ys.map(function (y) { return '<option value="' + y + '"' + (String(S.year) === y ? ' selected' : '') + '>' + (y === '1990' ? '날짜 모름' : y + '년') + '</option>'; }).join('') + '</select>'
       + '<select class="sel" id="f-kind" aria-label="구분"><option value="all">모든 구분</option>' + opts(D.KINDS, S.kind) + '</select></div>'
       + '<div class="row" style="margin-top:8px"><select class="sel" id="f-rel" aria-label="관계"><option value="all">모든 관계</option>' + opts(D.RELS, S.rel) + '</select>'
       + '<select class="sel" id="f-gift" aria-label="형태"><option value="all">모든 형태</option>' + opts(D.GIFTS, S.gift) + '</select></div>'
       + '<div class="row" style="margin-top:8px"><select class="sel" id="f-att" aria-label="참석"><option value="all">참석·불참 전체</option>' + opts([['y', '참석만'], ['n', '불참만']], S.att) + '</select>'
-      + '<select class="sel" id="f-inv" aria-label="초대"><option value="all">초대·미초대 전체</option>' + opts([['y', '초대만'], ['n', '미초대만']], S.inv) + '</select></div></div>'
-      + '<div class="row" style="margin-top:8px"><div class="seg2 wide" id="f-dir"><button type="button" data-act="dir" data-v="all" aria-pressed="' + (S.dir === 'all') + '">전체</button><button type="button" data-act="dir" data-v="out" aria-pressed="' + (S.dir === 'out') + '">보낸 경조사비</button><button type="button" data-act="dir" data-v="in" aria-pressed="' + (S.dir === 'in') + '">받은 경조사비</button></div></div>'
-      + '<div class="row" style="margin-top:8px"><select class="sel" id="f-sort" aria-label="정렬">' + opts([['date_desc', '정렬: 날짜 최신순'], ['date_asc', '정렬: 날짜 오래된순'], ['amt_desc', '정렬: 금액 높은 순'], ['amt_asc', '정렬: 금액 낮은 순'], ['plan', '정렬: 예정 먼저']], S.sort) + '</select><div class="seg2" id="f-view" aria-label="보기 방식"><button type="button" data-act="view" data-v="list" aria-pressed="' + (S.view === 'list') + '">목록</button><button type="button" data-act="view" data-v="spine" aria-pressed="' + (S.view === 'spine') + '">양면</button></div></div>'
-      + '</div>';
-    h += '<div class="row spread" style="margin:4px 0 10px"><button class="btn pri grow" data-act="add">+ 기록 추가</button><button class="btn" data-act="addplan">+ 예정</button><button class="btn" data-act="selmode" aria-pressed="' + S.selecting + '">' + (S.selecting ? '선택 끝내기' : '선택') + '</button></div>';
+      + '<select class="sel" id="f-inv" aria-label="초대"><option value="all">초대·미초대 전체</option>' + opts([['y', '초대만'], ['n', '미초대만']], S.inv) + '</select></div>'
+      + '<div class="row" style="margin-top:8px"><button type="button" class="btn sm" data-act="ftoggle" style="margin-left:auto">접기</button></div></div></div></div>';
     h += '<div id="lst"></div>';
     return h;
   }
@@ -312,6 +313,7 @@
       + (S.selecting ? '<span class="ck" aria-hidden="true">' + (on ? '✓' : '') + '</span>' : '')
       + '<span class="d">' + md(r.event_date) + '</span><b class="nm"><span class="nt">' + esc(r.person) + '</span>' + lbls(r) + '</b><span class="m">' + esc(KO.kindOf(r)) + ' · ' + esc(KO.rel(r.relation)) + '' + (r.gift !== 'cash' ? ' · ' + esc(KO.gift(r.gift)) : '') + '</span><span class="a num">' + (r.amount ? won(r.amount) : '—') + '</span></button>';
   }
+  function fOpen(on) { S.fopen = !!on; var pn = $('f-pan'), t = $('f-tg'); if (pn) { pn.classList.toggle('open', S.fopen); pn.setAttribute('aria-hidden', String(!S.fopen)); } if (t) t.setAttribute('aria-expanded', String(S.fopen)); }
   function fCount() { var n = ['year', 'kind', 'rel', 'gift', 'att', 'inv'].filter(function (k) { return S[k] && S[k] !== 'all'; }).length, c = $('f-cnt'); if (c) c.textContent = n ? ' ' + n : ''; var t = $('f-tg'); if (t) t.classList.toggle('on', n > 0); }
   function drawList() {
     fCount(); var list = filtered(), el = $('lst'); if (!el) return;
@@ -385,7 +387,7 @@
   function bulk() {
     var el = $('bulkbar'); if (!el) return; var n = selIds().length;
     if (!S.selecting) { el.innerHTML = ''; return; }
-    el.innerHTML = '<div class="bb"><span><b>' + n + '</b>건 선택</span><button class="btn sm" data-act="selall">현재 목록 전체 선택</button><button class="btn sm" data-act="selnone"' + (n ? '' : ' disabled') + '>해제</button><button class="btn sm pri" data-act="bedit"' + (n ? '' : ' disabled') + '>일괄 수정</button><button class="btn sm dng" data-act="bdel"' + (n ? '' : ' disabled') + '>일괄 삭제</button></div>';
+    el.innerHTML = '<div class="bb"><span><b>' + n + '</b>건 선택</span><button class="btn sm" data-act="selall">현재 목록 전체 선택</button><button class="btn sm" data-act="selmode">선택 종료</button><button class="btn sm" data-act="selnone"' + (n ? '' : ' disabled') + '>해제</button><button class="btn sm pri" data-act="bedit"' + (n ? '' : ' disabled') + '>일괄 수정</button><button class="btn sm dng" data-act="bdel"' + (n ? '' : ' disabled') + '>일괄 삭제</button></div>';
   }
 
   /* ---------- 기록 추가·수정 ---------- */
@@ -846,7 +848,12 @@
       openEntry({ direction: 'out', kind: o.kind, kind_label: o.label || null, event_date: date, person: '', relation: o.relation, amount: 0, gift: 'cash', attended: true, memo: memo });
     },
     plan: function () { openPlan(); },
-    ftoggle: function (b) { S.fopen = !S.fopen; var pn = $('f-pan'); if (pn) pn.hidden = !S.fopen; b.setAttribute('aria-expanded', String(!!S.fopen)); },
+    ftoggle: function () { fOpen(!S.fopen); },
+    fplus: function () {
+      sheet('<h2>경조사 등록</h2><div class="plusm"><button type="button" data-m="rec"><b>경조사 내역 등록</b><span>이미 주고받은 경조사비를 기록해요</span></button><button type="button" data-m="plan"><b>예정 경조사 등록</b><span>앞으로 참석할 경조사를 미리 등록해요</span></button><button type="button" data-m="sel"><b>내역 일괄 선택</b><span>여러 건을 골라 한 번에 정리해요</span></button></div><div class="row spread"><button class="btn" data-m="cancel">닫기</button></div>').then(function (v) {
+        if (!v) return; if (v._m === 'rec') ACT.add(); else if (v._m === 'plan') ACT.addplan(); else if (v._m === 'sel') { S.selecting = true; S.sel = {}; render(); }
+      });
+    },
     send: function (b) { var r = byId(b.getAttribute('data-id')); if (r) openSend(r); },
     repay: function (b) { var r = byId(b.getAttribute('data-id')); if (!r) return; openEntry({ direction: 'out', kind: r.kind, kind_label: r.kind_label || null, event_date: D.today(), person: r.person, relation: r.relation, amount: r.amount || 0, gift: 'cash', attended: true, memo: '' }); },
     dyear: function (b) { S.dy = b.getAttribute('data-v'); render(); },
@@ -883,6 +890,7 @@
       else if (t.id === 'im-file') { readFile(t.files && t.files[0]); t.value = ''; } else if (t.id === 'bk-file') { restore(t.files && t.files[0]); t.value = ''; }
       else if (t.id === 'pr-person') { S.prep.person = t.value.trim(); var m = S.rows.filter(function (r) { return D.key(r.person) === D.key(t.value) && r.relation; })[0]; if (m) S.prep.relation = m.relation; render(); }
     });
+    document.addEventListener('focusin', function (e) { if (e.target && e.target.id === 'f-q' && !S.fopen) fOpen(true); });
     var tm; document.addEventListener('input', function (e) {
       var t = e.target; if (t.id === 'f-q') { S.q = t.value; S.limit = PAGE; clearTimeout(tm); tm = setTimeout(drawList, 150); } else if (t.id === 'pq') { S.pq = t.value; clearTimeout(tm); tm = setTimeout(drawPeople, 150); }
     });
