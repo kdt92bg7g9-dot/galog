@@ -1175,7 +1175,7 @@ function runScan(text, silent) {
   S.scans.push({ ts: new Date().toISOString(), pct: res.pct, hits: res.hits.length, title: res.hits.length ? res.hits[0].label + ' 외 ' + (res.hits.length - 1) + '개' : '일치 없음' });
   S.scans = S.scans.slice(-8);
   save(); renderRail();
-  if (!silent) toast(res.pct >= 40 ? `위험도 ${res.pct}% · 먹이지 않는 게 좋아요` : `성분표를 확인했어요 · 위험도 ${res.pct}%`, res.pct >= 40 ? 'sig' : '');
+  if (!silent) toast(res.pct >= 40 ? `위험도 ${res.pct}%(참고용) · 급여 전 성분을 다시 확인하고, 걱정되면 수의사와 상담해 주세요` : `성분표를 확인했어요 · 위험도 ${res.pct}%`, res.pct >= 40 ? 'sig' : '');
 }
 
 /* =========================================================
@@ -1694,7 +1694,7 @@ function visitInsightCard() {
   if (!v.count) return `
   <div class="card" style="margin-top:16px">
     <div class="card-head"><h3>내원 기록 분석</h3><span class="side">기록 없음</span></div>
-    <div class="card-pad"><div class="empty" style="padding:14px 0"><p>내원 기록을 남기면 진료 패턴을 정리해 드려요.<br>병원에 간 이유와 간격이 쌓이면 다음 검진 시기를 알려 드려요.</p>
+    <div class="card-pad"><div class="empty" style="padding:14px 0"><p>내원 기록을 남기면 진료 패턴을 정리해 드려요.<br>병원에 간 이유와 간격이 쌓이면 다음 검진 시기를 참고로 보여 드려요.</p>
       <button class="btn btn-line btn-sm" style="margin-top:10px" data-act="route" data-v="visits">내원 기록 추가</button></div></div>
   </div>`;
   const last = v.last;
@@ -1724,7 +1724,7 @@ function visitInsightCard() {
         ? `최근 ${v.daysSince}일 안에 진료를 받았어요. 처방 후 어떻게 지냈는지 기록해 두면 다음 진료에 도움이 돼요.`
         : v.gap && v.daysSince > v.gap * 1.5
           ? `평균 내원 간격(${v.gap}일)보다 ${Math.round(v.daysSince - v.gap)}일 지났어요. 정기 검진 시기를 확인해 보세요.`
-          : `진료 패턴이 안정적이에요. 다음에 병원에 가면 이유와 처방을 남겨 주세요.`}</div>
+          : `진료 기록 간격이 일정해요. 다음에 병원에 가면 이유와 처방을 남겨 주세요.`}</div>
     </div>
   </div>`;
 }
