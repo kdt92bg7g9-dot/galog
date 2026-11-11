@@ -137,7 +137,7 @@
   var SUBS = { people: '사람별 정리', ab: '주소록', imp: '한 번에 불러오기', card: '카드 메시지' };
   var SUBD = { people: '사람마다 주고받은 경조사비를 한눈에', ab: '휴대폰 연락처·CSV 로 지인 목록 관리', imp: '엑셀·CSV·AI 정리 결과를 한 번에 옮기기', card: '축하·위로 말을 카드 이미지로 만들어 직접 전하기' };
   function head() {
-    return '<div class="head"><div class="grow"><div class="tag">Lifeties</div><h1>경조사 장부</h1><p class="sub">기쁜 일 슬픈 일에 주고받은 경조사비를 기록해요</p></div></div>'
+    return '<div class="head"><div class="grow"><div class="tag"><span class="ltlogo"><img src="/lifeties/logo.png" alt="Lifeties" width="104" height="22"></span></div><h1>경조사 장부</h1><p class="sub">기쁜 일 슬픈 일에 주고받은 경조사비를 기록해요</p></div></div>'
       + '<div class="tabs" role="tablist">' + TABS.map(function (t) { return '<button role="tab" aria-selected="' + (S.tab === t[0] || (t[0] === 'hub' && !!SUBS[S.tab])) + '" data-act="tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>'
       + (SUBS[S.tab] ? '<div class="crumb"><button class="btn sm" data-act="tab" data-v="hub">‹ 관리</button><b>' + SUBS[S.tab] + '</b></div>' : '');
   }
@@ -192,7 +192,18 @@
   }
   function cmBlob(cb) { drawCard(); $('cm-cv').toBlob(cb, 'image/png'); }
   function viewHub() { return '<div class="hub">' + Object.keys(SUBS).map(function (k) { return '<button type="button" class="hubc" data-act="tab" data-v="' + k + '"><b>' + esc(SUBS[k]) + '</b><span>' + esc(SUBD[k]) + '</span><i aria-hidden="true">›</i></button>'; }).join('') + '</div>'; }
-  function foot() { return '<p class="note">경조사 기록은 내 계정에만 저장되고 다른 이용자에게 공개되지 않아요. 지인의 이름·연락처·계좌번호 같은 <b>다른 사람의 정보</b>는 경조사 용도로만 보관해 주세요(주민등록번호는 저장되지 않아요). 「경조사비 참고」의 일반 범위는 많이 쓰는 관행을 정리한 참고값이에요. 공식 기준이나 통계는 아니에요. 문의: ' + MAIL + '</p>'; }
+  function foot() { return '<p class="note">경조사 기록은 내 계정에만 저장되고 다른 이용자에게 공개되지 않아요. 지인의 이름·연락처·계좌번호 같은 <b>다른 사람의 정보</b>는 경조사 용도로만 보관해 주세요(주민등록번호는 저장되지 않아요). 「경조사비 참고」의 일반 범위는 많이 쓰는 관행을 정리한 참고값이에요. 공식 기준이나 통계는 아니에요. 문의: ' + MAIL + '</p>' + coInfo(); }
+  /* 회사 정보 — 시안용 가짜 값이 섞여 있어요(출시 전 실제 값으로 교체) */
+  function coInfo() {
+    return '<div class="coinfo"><b>㈜와이즈앤코</b><dl>'
+      + '<dt>대표이사</dt><dd>현명호</dd>'
+      + '<dt>설립일</dt><dd>2014. 11. 5</dd>'
+      + '<dt>본사 소재지</dt><dd>서울특별시 마포구 양화로6길 67, 4층 403호</dd>'
+      + '<dt>사업자등록번호</dt><dd>000-00-00000 (시안)</dd>'
+      + '<dt>연락처</dt><dd>02-0000-0000 · help@lifeties.example</dd>'
+      + '<dt>호스팅 서비스</dt><dd>샘플클라우드㈜ (시안)</dd></dl>'
+      + '<p><a href="/lifeties/terms.html">이용약관</a></p></div>';
+  }
   function notReady() { return '<div class="card"><h2>저장소를 준비하고 있어요</h2><p class="sub">경조사 기록 저장소가 아직 준비되지 않았어요. 준비가 끝나면 바로 쓸 수 있어요. 문의: ' + MAIL + '</p></div>'; }
   function render() {
     if (S.missing) return draw(head() + notReady());
