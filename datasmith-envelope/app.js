@@ -521,7 +521,7 @@
     t += pend.length ? ' · 받은 게 더 많아 아직 못 갚은 분은 ' + pend.length + '명(' + won(sum) + ')이에요.' : ' · 아직 못 갚은 분은 없어요.';
     return '<div class="dsgl" data-glance="envelope">' + esc(t) + '</div>';
   }
-  /* v3.13.0 연간 관계 리포트 — 내 기록만으로 한 해를 돌아봐요 */
+  /* v3.13.0 연간 관계 보고서 — 내 기록만으로 한 해를 돌아봐요 */
   function yearReport(yl) {
     var Y = S.dy !== 'all' ? S.dy : (yl.filter(function (y) { return y !== '1990'; })[0] || ''); if (!Y) return '';
     var cur = S.rows.filter(function (r) { return r.event_date !== D.UNK && r.event_date.slice(0, 4) === Y; }); if (!cur.length) return '';
@@ -541,7 +541,7 @@
     if (rk) li.push('<li>가장 많이 만난 관계는 ' + esc(KO.rel(rk)) + '(' + rl[rk] + '건)</li>');
     if (pk && ppl[pk] > 1) li.push('<li>가장 자주 마주한 분은 ' + esc(pn) + '님(' + ppl[pk] + '건)</li>');
     if (prev.length) li.push('<li>보낸 마음은 지난해보다 ' + (o === po ? '같아요' : won(Math.abs(o - po)) + (o > po ? ' 늘었어요' : ' 줄었어요')) + '</li>');
-    return '<div class="card yrr"><h3 class="dhd">' + Y + '년 관계 리포트</h3><p class="sub">' + esc(line) + '</p><ul class="yl">' + li.join('') + '</ul><p class="sub">내가 적은 기록만으로 계산해요. 다른 사람의 정보는 쓰지 않아요.</p></div>';
+    return '<div class="card yrr"><h3 class="dhd">' + Y + '년 관계 보고서</h3><p class="sub">' + esc(line) + '</p><ul class="yl">' + li.join('') + '</ul><p class="sub">내가 적은 기록만으로 계산해요. 다른 사람의 정보는 쓰지 않아요.</p></div>';
   }
   function viewDash() {
     var yrs = {}; S.rows.forEach(function (r) { yrs[r.event_date.slice(0, 4)] = 1; }); var yl = Object.keys(yrs).sort().reverse();
