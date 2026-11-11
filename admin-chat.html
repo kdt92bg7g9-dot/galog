@@ -14,9 +14,8 @@ body{background:var(--bg);color:var(--white);font-family:'Pretendard Variable',P
 .tag{font-size:10px;letter-spacing:.3em;color:var(--mid);text-transform:uppercase}
 h1{font-size:21px;font-weight:700;margin:8px 0 2px}h2{font-size:15px;font-weight:600;margin-bottom:10px}
 .sub{font-size:12px;color:var(--mid)}
-.tabs{display:flex;gap:6px;margin:14px 0}
-.tabs button,button,select,input{font:inherit;font-size:13px;font-weight:600;padding:9px 14px;border:1px solid var(--hair);background:transparent;color:var(--white);cursor:pointer;border-radius:10px}
-.tabs button[aria-selected=true]{background:var(--white);color:#0A0A0B;border-color:var(--white)}
+.frow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0}
+button,select,input{font:inherit;font-size:13px;font-weight:600;padding:9px 14px;border:1px solid var(--hair);background:transparent;color:var(--white);cursor:pointer;border-radius:10px}
 button:hover{border-color:var(--hair2)}button.primary{background:var(--white);color:#0A0A0B;border-color:var(--white)}button:disabled{opacity:.5;cursor:default}
 select option{background:var(--coal)}input{font-weight:400;cursor:text}
 .grid{display:grid;grid-template-columns:340px 1fr;gap:12px;height:calc(100vh - 170px);min-height:480px}
@@ -57,6 +56,7 @@ select option{background:var(--coal)}input{font-weight:400;cursor:text}
 </style>
 <script src="/ds-mfa.js?v=de9f50a44e"></script>
 <script>if(location.hash.indexOf("embed")>-1&&window.top!==window.self){document.documentElement.classList.add("embed");document.write("<style>.embed .tag{display:none}.embed .wrap{padding-top:6px}</style>")}</script>
+<link rel="stylesheet" href="/admin-ui.css">
 </head>
 <body>
 <div class="wrap" id="app" style="display:none">
@@ -80,7 +80,7 @@ select option{background:var(--coal)}input{font-weight:400;cursor:text}
     </div>
   </section>
   <section id="v-stat" hidden>
-    <div class="tabs"><select id="s-days" aria-label="기간"><option value="7">최근 7일</option><option value="30" selected>최근 30일</option><option value="90">최근 90일</option><option value="365">최근 1년</option></select><button id="s-csv">대화 목록 CSV</button></div>
+    <div class="frow"><select id="s-days" aria-label="기간"><option value="7">최근 7일</option><option value="30" selected>최근 30일</option><option value="90">최근 90일</option><option value="365">최근 1년</option></select><button id="s-csv">대화 목록 CSV</button></div>
     <div id="stat"><div class="empty">불러오는 중입니다</div></div>
   </section>
 </div>
