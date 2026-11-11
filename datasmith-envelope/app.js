@@ -121,16 +121,21 @@
   function people() { var m = {}; S.rows.forEach(function (r) { m[r.person] = (m[r.person] || 0) + 1; }); return Object.keys(m).sort(function (a, b) { return m[b] - m[a]; }); }
 
   /* ---------- 틀 ---------- */
-  var TABS = [['book', '장부'], ['people', '사람'], ['dash', '분석'], ['ab', '주소록'], ['prep', '기록하기'], ['imp', '가져오기'], ['set', '설정']];
+  /* v3.10.0 메뉴 통일: 모든 서비스와 같은 5개 탭(대시보드·입력·관리·보고서·설정). 사람·주소록·불러오기는 「관리」 안으로 */
+  var TABS = [['book', '대시보드'], ['prep', '입력'], ['hub', '관리'], ['dash', '보고서'], ['set', '설정']];
+  var SUBS = { people: '사람별 정리', ab: '주소록', imp: '한 번에 불러오기' };
+  var SUBD = { people: '사람마다 주고받은 경조사비를 한눈에', ab: '휴대폰 연락처·CSV 로 지인 목록 관리', imp: '엑셀·CSV·AI 정리 결과를 한 번에 옮기기' };
   function head() {
     return '<div class="head"><div class="grow"><div class="tag">Envelope</div><h1>경조사 장부</h1><p class="sub">기쁜 일 슬픈 일에 주고받은 경조사비를 기록해요</p></div></div>'
-      + '<div class="tabs" role="tablist">' + TABS.map(function (t) { return '<button role="tab" aria-selected="' + (S.tab === t[0]) + '" data-act="tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
+      + '<div class="tabs" role="tablist">' + TABS.map(function (t) { return '<button role="tab" aria-selected="' + (S.tab === t[0] || (t[0] === 'hub' && !!SUBS[S.tab])) + '" data-act="tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>'
+      + (SUBS[S.tab] ? '<div class="crumb"><button class="btn sm" data-act="tab" data-v="hub">‹ 관리</button><b>' + SUBS[S.tab] + '</b></div>' : '');
   }
+  function viewHub() { return '<div class="hub">' + Object.keys(SUBS).map(function (k) { return '<button type="button" class="hubc" data-act="tab" data-v="' + k + '"><b>' + esc(SUBS[k]) + '</b><span>' + esc(SUBD[k]) + '</span><i aria-hidden="true">›</i></button>'; }).join('') + '</div>'; }
   function foot() { return '<p class="note">경조사 기록은 내 계정에만 저장되고 다른 이용자에게 공개되지 않아요. 지인의 이름·연락처·계좌번호 같은 <b>다른 사람의 정보</b>는 경조사 용도로만 보관해 주세요(주민등록번호는 저장되지 않아요). 「경조사비 참고」의 일반 범위는 많이 쓰는 관행을 정리한 참고값이에요. 공식 기준이나 통계는 아니에요. 문의: ' + MAIL + '</p>'; }
   function notReady() { return '<div class="card"><h2>저장소를 준비하고 있어요</h2><p class="sub">경조사 기록 저장소가 아직 준비되지 않았어요. 준비가 끝나면 바로 쓸 수 있어요. 문의: ' + MAIL + '</p></div>'; }
   function render() {
     if (S.missing) return draw(head() + notReady());
-    var b = S.tab === 'ab' ? (window.ENVELOPE_CORE.ext ? window.ENVELOPE_CORE.ext.view() : '') : S.tab === 'people' ? viewPeople() : S.tab === 'dash' ? viewDash() : S.tab === 'prep' ? viewPrep() : S.tab === 'imp' ? viewImp() : S.tab === 'set' ? viewSet() : viewBook();
+    var b = S.tab === 'ab' ? (window.ENVELOPE_CORE.ext ? window.ENVELOPE_CORE.ext.view() : '') : S.tab === 'people' ? viewPeople() : S.tab === 'dash' ? viewDash() : S.tab === 'prep' ? viewPrep() : S.tab === 'imp' ? viewImp() : S.tab === 'set' ? viewSet() : S.tab === 'hub' ? viewHub() : viewBook();
     draw(head() + b + foot());
     if (S.tab === 'book') drawList();
     if (S.tab === 'ab' && window.ENVELOPE_CORE.ext) window.ENVELOPE_CORE.ext.after();
@@ -192,7 +197,7 @@
     else if (S.sort === 'amt_desc' || S.sort === 'amt_asc') { var dirn = S.sort === 'amt_desc' ? -1 : 1; list = list.slice().sort(function (a, b) { return (a.amount - b.amount) * dirn || (a.event_date < b.event_date ? 1 : -1); }); }
     if (S.sort === 'plan') { var tdy = D.today(), isF = function (r) { return r.event_date >= tdy && r.event_date !== D.UNK; }; list = list.filter(isF).sort(function (x, y) { return x.event_date < y.event_date ? -1 : x.event_date > y.event_date ? 1 : 0; }).concat(list.filter(function (r) { return !isF(r); }).sort(function (x, y) { return x.event_date < y.event_date ? 1 : x.event_date > y.event_date ? -1 : 0; })); }
     var kp = $('kp'); if (kp) kp.innerHTML = kpiHtml(S.rows.filter(function (r) { return (S.year === 'all' || r.event_date.slice(0, 4) === String(S.year)) && (S.kind === 'all' || r.kind === S.kind) && subOk(r); }));
-    if (!S.rows.length) { el.innerHTML = '<div class="card empty"><b>아직 기록이 없어요</b><p class="sub" style="margin:6px 0 14px">그동안 다녀온 경조사를 한 번에 옮기거나, 하나씩 적어 보세요.</p><div class="row" style="justify-content:center"><button class="btn pri" data-act="tab" data-v="imp">한 번에 가져오기</button><button class="btn" data-act="add">직접 입력</button></div></div>'; bulk(); return; }
+    if (!S.rows.length) { el.innerHTML = '<div class="card empty"><b>아직 기록이 없어요</b><p class="sub" style="margin:6px 0 14px">그동안 다녀온 경조사를 한 번에 옮기거나, 하나씩 적어 보세요.</p><div class="row" style="justify-content:center"><button class="btn pri" data-act="tab" data-v="imp">한 번에 불러오기</button><button class="btn" data-act="add">직접 입력</button></div></div>'; bulk(); return; }
     if (!list.length) { el.innerHTML = '<div class="card empty">조건에 맞는 기록이 없어요.</div>'; bulk(); return; }
     if (S.sort === 'amt_desc' || S.sort === 'amt_asc' || S.sort === 'plan') {   /* 금액순·예정순: 날짜 묶음 없이 한 줄씩 */
       var fl = list.slice(0, S.limit), tot = list.reduce(function (t, r) { return t + r.amount; }, 0);
@@ -276,7 +281,7 @@
       + '<div class="fld"><label>형태</label><select class="sel" data-f="gift">' + opts(D.GIFTS, r.gift) + '</select></div>'
       + '<label class="chk"><input type="checkbox" data-f="attended"' + (r.attended ? ' checked' : '') + '><span>직접 참석했어요<em>체크를 풀면 불참(부조만 전함)으로 기록돼요. 형태가 화환·선물이면 「대체」 표시도 붙어요</em></span></label>'
       + '<label class="chk"><input type="checkbox" data-f="invited"' + (r.invited === false ? '' : ' checked') + '><span>초대한(받은) 경조사예요<em>체크를 풀면 「미초대」로 기록돼요. 내가 초대하지 않았는데 보내 준 분이나, 초대받지 않고 부조만 한 경우예요</em></span></label>'
-      + '<div class="fld"><label>메모 (선택)</label><textarea class="in" data-f="memo" maxlength="200" rows="2" style="height:auto;padding:10px 14px" placeholder="예: 대학 동기 (연락처·계좌는 「주소록」 탭에)">' + esc(r.memo || '') + '</textarea></div>'
+      + '<div class="fld"><label>메모 (선택)</label><textarea class="in" data-f="memo" maxlength="200" rows="2" style="height:auto;padding:10px 14px" placeholder="예: 대학 동기 (연락처·계좌는 「관리 → 주소록」에)">' + esc(r.memo || '') + '</textarea></div>'
       + '<div class="row spread">' + (r.id ? '<button class="btn dng" data-m="del">삭제</button>' : '') + '<span class="grow"></span><button class="btn" data-m="cancel">취소</button><button class="btn pri" data-m="ok">저장</button></div>';
   }
   function check(v) {
@@ -463,7 +468,7 @@
     h += top('보낸 경조사비 많은 순 TOP 5', 'o', '보낸 기록이 없어요.') + top('받은 경조사비 많은 순 TOP 5', 'i', '받은 기록이 없어요.');
     var pend = pl.filter(function (p) { return p.i - p.o > 0; }).sort(function (x, y) { return (y.i - y.o) - (x.i - x.o); });
     h += '<div class="card"><h3 class="dhd">아직 못 갚은 경조사비 <span class="muted">(받은 게 더 많은 분 ' + pend.length + '명 · 합계 ' + won(pend.reduce(function (t, p) { return t + p.i - p.o; }, 0)) + ')</span></h3>'
-      + (pend.length ? pend.slice(0, 5).map(function (p) { return '<div class="tp"><b>' + esc(p.name) + '</b><span class="num">' + won(p.i - p.o) + '</span></div>'; }).join('') + (pend.length > 5 ? '<p class="sub">외 ' + (pend.length - 5) + '명 — 「사람」 탭에서 전체를 볼 수 있어요.</p>' : '') : '<p class="sub">모두 서로 균형이에요.</p>') + '</div>';
+      + (pend.length ? pend.slice(0, 5).map(function (p) { return '<div class="tp"><b>' + esc(p.name) + '</b><span class="num">' + won(p.i - p.o) + '</span></div>'; }).join('') + (pend.length > 5 ? '<p class="sub">외 ' + (pend.length - 5) + '명 — 「관리 → 사람별 정리」에서 전체를 볼 수 있어요.</p>' : '') : '<p class="sub">모두 서로 균형이에요.</p>') + '</div>';
     return h;
   }
 
@@ -486,17 +491,17 @@
     return h;
   }
 
-  /* ---------- 가져오기 ---------- */
+  /* ---------- 불러오기 ---------- */
   function viewImp() {
     if (S.imp) return viewPreview();
-    return '<div class="card"><h2>한 번에 가져오기</h2><p class="sub">엑셀이나 장부에 적어 둔 기록을 옮겨 와 주세요. 아래 세 가지 중 편한 방법을 고르면 돼요. 어느 방법이든 등록하기 전에 미리보기로 확인할 수 있고, 오류가 있는 줄은 따로 알려 드려요.</p></div>'
+    return '<div class="card"><h2>한 번에 불러오기</h2><p class="sub">엑셀이나 장부에 적어 둔 기록을 옮겨 와 주세요. 아래 세 가지 중 편한 방법을 고르면 돼요. 어느 방법이든 등록하기 전에 미리보기로 확인할 수 있고, 오류가 있는 줄은 따로 알려 드려요.</p></div>'
       + '<div class="card"><h2>① 엑셀에서 복사해서 붙여넣기 <span class="pill">가장 쉬움</span></h2><p class="sub">엑셀·구글 시트에서 표를 드래그해 복사(Ctrl+C)한 뒤 아래에 붙여넣으세요. 첫 줄이 제목이면 자동으로 알아봐요.</p><textarea class="in ta" id="im-paste" rows="5" placeholder="날짜 / 구분 / 이름 / 관계 / 금액 …"></textarea><div class="row" style="margin-top:8px"><button class="btn pri" data-act="readpaste">읽어서 미리보기</button></div></div>'
-      + '<div class="card"><h2>② CSV 파일로 가져오기 <span class="pill">개인정보가 걱정될 때</span></h2><p class="sub">파일은 <b>내 기기 안에서만 읽어요</b>(AI나 외부 서버로 보내지 않아요). 엑셀에서 「다른 이름으로 저장 → CSV」로 저장한 파일을 고르세요. 양식이 필요하면 샘플을 받아 채우세요.</p><div class="row"><button class="btn" data-act="tpl">CSV 양식 받기</button><label class="btn pri filebtn">CSV 파일 선택<input type="file" id="im-file" accept=".csv,.tsv,.txt,text/csv" hidden></label></div></div>'
-      + '<div class="card"><h2>③ AI로 정리해서 가져오기</h2><p class="sub">표가 복잡하거나 형식이 제각각일 때 쓰세요. 아래 안내문과 내 자료를 <b>내가 직접</b> 원하는 AI에 붙여넣고, 나온 JSON 결과를 가져오면 돼요. DATASMITH가 AI에 자료를 대신 보내지는 않아요. 붙여 넣은 자료는 그 AI 서비스의 정책(학습 활용·해외 저장 등)을 따라요.</p>'
+      + '<div class="card"><h2>② CSV 파일로 불러오기 <span class="pill">개인정보가 걱정될 때</span></h2><p class="sub">파일은 <b>내 기기 안에서만 읽어요</b>(AI나 외부 서버로 보내지 않아요). 엑셀에서 「다른 이름으로 저장 → CSV」로 저장한 파일을 고르세요. 양식이 필요하면 샘플을 받아 채우세요.</p><div class="row"><button class="btn" data-act="tpl">CSV 양식 받기</button><label class="btn pri filebtn">CSV 파일 선택<input type="file" id="im-file" accept=".csv,.tsv,.txt,text/csv" hidden></label></div></div>'
+      + '<div class="card"><h2>③ AI로 정리해서 불러오기</h2><p class="sub">표가 복잡하거나 형식이 제각각일 때 쓰세요. 아래 안내문과 내 자료를 <b>내가 직접</b> 원하는 AI에 붙여넣고, 나온 JSON 결과를 가져오면 돼요. DATASMITH가 AI에 자료를 대신 보내지는 않아요. 붙여 넣은 자료는 그 AI 서비스의 정책(학습 활용·해외 저장 등)을 따라요.</p>'
       + '<div class="warn">⚠ 장부에는 <b>다른 사람(경조사 상대)의 정보</b>가 들어 있어요. AI에 넣기 전에 <b>이름은 가명·이니셜로 바꾸고, 연락처·계좌·주소는 꼭 지워</b> 주세요. 번거롭다면 AI 없이 ①이나 ② 방법을 쓰세요.</div>'
       + '<div class="row"><button class="btn" data-act="aiprompt">1. 안내문 복사하기</button></div>'
       + '<textarea class="in ta" id="im-json" rows="5" placeholder="2. AI가 준 결과(JSON)를 여기에 붙여넣으세요" style="margin-top:8px"></textarea><div class="row" style="margin-top:8px"><button class="btn pri" data-act="readjson">3. 읽어서 미리보기</button></div></div>'
-      + '<div class="card"><p class="sub">엑셀 파일(.xlsx)은 바로 읽지 못해요. ①번처럼 복사해 붙여넣거나, 엑셀에서 CSV로 저장해 주세요. 한 번에 5,000건까지 가져올 수 있어요.</p></div>';
+      + '<div class="card"><p class="sub">엑셀 파일(.xlsx)은 바로 읽지 못해요. ①번처럼 복사해 붙여넣거나, 엑셀에서 CSV로 저장해 주세요. 한 번에 5,000건까지 불러올 수 있어요.</p></div>';
   }
   function prepareImport(res, source) {
     if (res.error) return toast(res.error, true);
@@ -540,7 +545,7 @@
     return '<div class="card"><h2>백업 · 복원</h2><p class="sub">내 경조사 기록을 모두 파일 하나로 내려받거나 되돌릴 수 있어요. 복원하면 같은 기록은 덮어쓰고, 백업에 없는 지금 기록은 지우지 않아요. (통합 백업에도 들어 있어요)</p><div class="row"><button class="btn" data-act="bexp">백업 JSON 다운로드</button><label class="btn filebtn">백업 복원<input type="file" id="bk-file" accept=".json,application/json" hidden></label><button class="btn" data-act="csvexp">엑셀용 CSV 내려받기</button></div></div>'
       + '<div class="card"><h2>내 기록 현황</h2><p class="sub">저장된 기록 <b>' + S.rows.length.toLocaleString('ko-KR') + '건</b> (최대 5,000건)</p></div>'
       + '<div class="card"><h2>전체 삭제</h2><p class="sub">경조사 기록이 모두 삭제돼요. 삭제하면 <b>되돌릴 수 없어요.</b> 먼저 백업을 내려받으세요.</p><button class="btn dng" data-act="delall">전체 삭제</button></div>'
-      + '<div class="card"><h2>개인정보 안내</h2><p class="sub">이 서비스에는 지인의 이름처럼 <b>다른 사람의 정보</b>가 들어가요. 경조사에 필요한 이름·관계·금액·날짜를 기록하고, 연락처·계좌번호는 「주소록」 탭에 보관할 수 있어요(장부 메모에 적으면 자동으로 가려져요). 이 정보는 내 계정에만 저장되고, 지인에게 연락하거나 정보를 보내는 기능은 없어요. 주민등록번호는 저장되지 않아요. 자세한 내용은 <a href="/policies/privacy.html">개인정보 처리방침</a>에서 확인해 주세요.</p></div>';
+      + '<div class="card"><h2>개인정보 안내</h2><p class="sub">이 서비스에는 지인의 이름처럼 <b>다른 사람의 정보</b>가 들어가요. 경조사에 필요한 이름·관계·금액·날짜를 기록하고, 연락처·계좌번호는 「관리 → 주소록」에 보관할 수 있어요(장부 메모에 적으면 자동으로 가려져요). 이 정보는 내 계정에만 저장되고, 지인에게 연락하거나 정보를 보내는 기능은 없어요. 주민등록번호는 저장되지 않아요. 자세한 내용은 <a href="/policies/privacy.html">개인정보 처리방침</a>에서 확인해 주세요.</p></div>';
   }
   function backupObj() { return { app: 'datasmith-envelope', version: 1, exported_at: new Date().toISOString().slice(0, 19), entries: S.rows.map(function (r) { var o = Object.assign({}, r); delete o.user_id; return o; }) }; }
   function restore(f) {
@@ -585,7 +590,7 @@
     prepadd: function () { var P = S.prep, a = D.advise(S.rows, P); openEntry({ direction: 'out', kind: P.kind, event_date: D.today(), person: P.person, relation: P.relation, amount: a.suggest, gift: 'cash', attended: true, memo: '' }); },
     readpaste: function () { var t = $('im-paste'); if (!t || !t.value.trim()) return toast('붙여넣은 내용이 없어요', true); prepareImport(D.parseTable(t.value), 'paste'); },
     readjson: function () { var t = $('im-json'); if (!t || !t.value.trim()) return toast('AI 결과를 붙여넣어 주세요', true); prepareImport(D.parseJsonText(t.value), 'ai'); },
-    tpl: function () { download('경조사_가져오기_양식.csv', D.TEMPLATE, 'text/csv;charset=utf-8'); },
+    tpl: function () { download('경조사_불러오기_양식.csv', D.TEMPLATE, 'text/csv;charset=utf-8'); },
     aiprompt: function () { sheet('<h2>AI 안내문</h2><p>아래 내용을 전부 복사해 쓰려는 AI 대화창에 붙여넣고, <b>마지막 줄을 내 자료로 바꿔</b> 보내세요. 이름은 가명·이니셜로 바꾸고, 연락처·계좌·주소는 지운 뒤 붙여넣는 걸 권해요.</p><textarea class="in ta" id="aip" rows="12" readonly>' + esc(D.AI_PROMPT) + '</textarea><div class="row" style="margin-top:10px"><button class="btn" data-m="cancel">닫기</button><button class="btn pri" data-copy="#aip">복사</button></div>'); },
     impcancel: function () { S.imp = null; render(); },
     impgo: importGo,

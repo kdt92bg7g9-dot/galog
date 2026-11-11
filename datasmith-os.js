@@ -144,7 +144,7 @@
     if (st.ok) { st.label = '이용 가능'; st.cls = 'ok'; return st; }
     if (mem && mem.status === 'revoked') { st.label = '관리자가 사용 중지함'; return st; }
     if (mem && mem.tier && mem.tier !== 'free' && mem.status !== 'active' && mem.status !== 'grandfathered') { st.label = '이용이 제한됨'; return st; }
-    st.label = '멤버십 업그레이드 필요'; return st;
+    st.label = '플랜 업그레이드 필요'; return st;
   }
   function launch(key) {
     var app = APPS.filter(function (a) { return a.key === key; })[0];
@@ -158,7 +158,7 @@
     function denied() {   // 무반응 금지 — 런처를 열고 이유를 반드시 안내한다
       openPanel('os-launcher');
       try { var q = $('os-q'); if (q) { q.value = ''; renderLauncher(''); } } catch (e) {}
-      toast(app.name + ' — 이용 권한이 없어요. 멤버십을 업그레이드하거나 이용 코드를 입력해 주세요.');
+      toast(app.name + ' — 이용 권한이 없어요. 플랜을 업그레이드하거나 이용 코드를 입력해 주세요.');
     }
     /* v2.39.0: 서비스에 들어가기 전에 소개 박스(로고·개요·목적·실시간 멤버십 상태)를 먼저 보여 주고, 「바로가기」를 한 번 더 눌러야 입장합니다. */
     if (window.DS_intro && !launch._intro) { launch._intro = true; setTimeout(function () { launch._intro = false; }, 400); window.DS_intro.open(key, { onGo: proceed }); return; }
@@ -346,7 +346,7 @@
         + '<span class="an">' + esc(a.name) + '</span><span class="ad">' + esc(a.desc) + '</span>'
         + '<span class="st">' + esc(st.label) + '</span>'
         + '<span class="pinbtn card' + ((P.favs || []).indexOf(a.key) >= 0 ? ' on' : '') + '" data-fav="' + a.key + '" role="button" aria-label="' + a.name + ' 즐겨찾기">' + ICO.pin + '</span>'
-        + (st.ok ? '' : '<span class="ad"><a href="/account.html" style="color:inherit">멤버십 업그레이드 →</a></span>')
+        + (st.ok ? '' : '<span class="ad"><a href="/account.html#plans" style="color:inherit">플랜 업그레이드 →</a></span>')
         + '</button>';
     }).join('');
     $('os-apps').innerHTML = rows || '<div class="empty" style="color:var(--mid);font-size:12.5px">검색 결과가 없어요.</div>';

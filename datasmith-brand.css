@@ -45,69 +45,16 @@ html[data-ds-brand] .chips button[aria-pressed=true]{color:var(--goldink)}
 }
 
 /* ============================================================================
-   4. Workout ↔ Business 차별화 (v2.74.4) — 같은 틀(색·글자·폭·상단바)은 그대로, "분위기"만 다르게
-      · Business = 장부·리포트 느낌: 각진 작은 모서리, 밑줄 탭, 위쪽 포인트 선 숫자 카드, 촘촘한 표
-      · Workout  = 활동·에너지 느낌: 큼직한 둥근 모서리, 알약(pill) 탭·버튼, 포인트 색을 은은히 깐 숫자 카드, 큰 숫자
+   4·5. 모든 서비스 같은 모양 (v3.10.0) — 서비스를 옮겨 다녀도 이질감이 없도록 탭·카드·버튼·입력칸·숫자 카드의
+        모양(모서리·두께·크기)은 Business 기준 하나로 통일하고, 서비스마다 다른 것은 「포인트 색」 하나뿐.
+        (예전 v2.74.4·v2.74.6 의 서비스별 모서리·알약 탭·밑줄 탭 차이는 없앴어요 — OPERATING_RULES 12·16)
    ============================================================================ */
-/* ── Business ── */
-html[data-ds-brand="business"] .card,html[data-ds-brand="business"] .kpi,html[data-ds-brand="business"] .hubc{border-radius:8px}
-html[data-ds-brand="business"] .tabs{background:none;border:0;border-bottom:1px solid var(--hair);border-radius:0;padding:0;gap:0}
-html[data-ds-brand="business"] .tabs button{border-radius:0;min-height:46px;border-bottom:3px solid transparent;margin-bottom:-1px;background:none!important}
-html[data-ds-brand="business"] .tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--gold);font-weight:700}
-html[data-ds-brand="business"] .kpi{border-top:3px solid var(--gold);padding-top:12px}
-html[data-ds-brand="business"] .kpi .v{font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-html[data-ds-brand="business"] .btn,html[data-ds-brand="business"] .in,html[data-ds-brand="business"] .sel,html[data-ds-brand="business"] .iconb{border-radius:8px}
-html[data-ds-brand="business"] .tbl th{font-size:11.5px;letter-spacing:.04em;color:var(--mid);font-weight:600}
-html[data-ds-brand="business"] h1{letter-spacing:-.01em}
-/* ── Workout ── */
-html[data-ds-brand="workout"] body{background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 13%,var(--bg)) 0,var(--bg) 300px) no-repeat,var(--bg)}
-html[data-ds-brand="workout"] .card{border-radius:22px;padding:18px}
-html[data-ds-brand="workout"] .kpi{border-radius:20px;border-color:transparent;background:color-mix(in srgb,var(--gold) 10%,var(--surf));padding:16px 16px 14px}
-html[data-ds-brand="workout"] .kpi.hi{border-color:var(--gold)}
-html[data-ds-brand="workout"] .kpi .v{font-size:27px;font-weight:800;letter-spacing:-.02em}
-html[data-ds-brand="workout"] .tabs{border-radius:999px;padding:5px}
-html[data-ds-brand="workout"] .tabs button{border-radius:999px}
-html[data-ds-brand="workout"] .btn,html[data-ds-brand="workout"] .iconb{border-radius:999px}
-html[data-ds-brand="workout"] .btn.pri{min-height:50px;font-size:15px}
-html[data-ds-brand="workout"] .in,html[data-ds-brand="workout"] .sel{border-radius:16px}
-html[data-ds-brand="workout"] h1{font-size:22px;font-weight:800;letter-spacing:-.02em}
-html[data-ds-brand="workout"] h2{font-weight:800}
-
-/* ============================================================================
-   5. Asset · Pet · CV 차별화 (v2.74.6) — 같은 틀(색·글자·폭·상단바·5개 탭)은 그대로, 서비스 취지에 맞는 "분위기"만 구분
-      · Asset = 자산 대장(차분·신뢰): 연한 색 채움 탭, 왼쪽 포인트 선 메뉴 카드, 숫자 가지런히
-      · Pet   = 반려 케어(따뜻·부드러움): 큰 둥근 카드·그림자, 알약 탭(선택은 흰 칩), 위쪽 은은한 민트 번짐
-      · CV    = 문서·이력서(단정한 에디토리얼): 거의 각진 모서리, 위쪽 굵은 줄 카드, 테두리만 있는 탭
-   ============================================================================ */
-/* ── Asset ── */
-html[data-ds-brand="asset"]:root .ds-tabs{background:var(--u-surf);border-radius:12px}
-html[data-ds-brand="asset"]:root .ds-tabs button{border-radius:9px}
-html[data-ds-brand="asset"]:root .ds-tabs button[aria-selected=true]{background:var(--u-soft)!important;color:var(--u-acc)!important;font-weight:800}
-html[data-ds-brand="asset"]:root .ds-hubc{border-left:3px solid var(--u-acc);border-radius:10px}
-html[data-ds-brand="asset"]:root .btn-primary,html[data-ds-brand="asset"]:root .btn-ghost{border-radius:10px}
-html[data-ds-brand="asset"]:root main{font-variant-numeric:tabular-nums}
-/* ── Pet ── */
-html[data-ds-service="pet"] body{background:radial-gradient(120% 340px at 15% 0,color-mix(in srgb,var(--u-acc) 16%,var(--u-bg)) 0,var(--u-bg) 100%) no-repeat,var(--u-bg)}
-html[data-ds-service="pet"] .card,html[data-ds-service="pet"] .panel,html[data-ds-service="pet"] .tile,html[data-ds-service="pet"] .ds-hubc{border-radius:24px;border-color:transparent;box-shadow:0 6px 22px rgba(20,40,34,.07)}
-html[data-ds-service="pet"][data-ds-theme="dark"] .card,html[data-ds-service="pet"][data-ds-theme="dark"] .ds-hubc{box-shadow:none;border-color:var(--u-hair)}
-html[data-ds-service="pet"] .btn,html[data-ds-service="pet"] .ds-btn{border-radius:999px}
-html[data-ds-service="pet"] input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),html[data-ds-service="pet"] select,html[data-ds-service="pet"] textarea{border-radius:16px}
-html[data-ds-service="pet"] .ds-tabs{border-radius:999px;background:var(--u-soft);border-color:transparent;padding:5px}
-html[data-ds-service="pet"] .ds-tabs button{border-radius:999px}
-html[data-ds-service="pet"] .ds-tabs button[aria-selected=true]{background:var(--u-surf)!important;color:var(--u-acc)!important;box-shadow:0 2px 8px rgba(0,0,0,.14);font-weight:800}
-/* ── CV ── */
-html[data-ds-service="cv"] .card,html[data-ds-service="cv"] .panel,html[data-ds-service="cv"] .seccard,html[data-ds-service="cv"] .ds-hubc{border-radius:3px;border-top:2px solid var(--u-ink)}
-html[data-ds-service="cv"] .btn,html[data-ds-service="cv"] .ds-btn,html[data-ds-service="cv"] input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),html[data-ds-service="cv"] select,html[data-ds-service="cv"] textarea{border-radius:3px}
-html[data-ds-service="cv"] .ds-tabs{background:none;border:0;border-bottom:1px solid var(--u-hair2);border-radius:0;padding:0 0 8px;gap:6px}
-html[data-ds-service="cv"] .ds-tabs button{border-radius:3px;border:1px solid transparent;letter-spacing:.02em}
-html[data-ds-service="cv"] .ds-tabs button[aria-selected=true]{background:none!important;color:var(--u-acc)!important;border-color:var(--u-acc);font-weight:800}
-html[data-ds-service="cv"] h1,html[data-ds-service="cv"] h2{letter-spacing:-.01em}
 /* Asset 등록 ＋ 단추(자체 구현, 고정 남색)도 서비스 색으로 */
 html[data-ds-brand="asset"] button[aria-label="자산 등록 메뉴"]{background:var(--u-acc)!important;color:var(--u-on)!important}
 
-/* ── 5-b. 위쪽 은은한 포인트 색 번짐 통일 (v3.02.11) — Workout(선형) · Pet(방사형)처럼 나머지 서비스도 같은 느낌으로. 겉모습 전용 ── */
-html[data-ds-brand="business"] body,html[data-ds-brand="envelope"] body{background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 13%,var(--bg)) 0,var(--bg) 300px) no-repeat,var(--bg)}
-html[data-ds-service="asset"] body,html[data-ds-brand="asset"] body,html[data-ds-service="cv"] body{background:radial-gradient(120% 340px at 15% 0,color-mix(in srgb,var(--u-acc) 16%,var(--u-bg)) 0,var(--u-bg) 100%) no-repeat,var(--u-bg)}
+/* 위쪽 은은한 포인트 색 번짐 — 모든 서비스 같은 모양(선형), 색만 서비스 색 */
+html[data-ds-brand] body{background:linear-gradient(180deg,color-mix(in srgb,var(--u-acc,var(--gold)) 13%,var(--u-bg,var(--bg))) 0,var(--u-bg,var(--bg)) 300px) no-repeat,var(--u-bg,var(--bg))}
+html[data-ds-service] body{background:linear-gradient(180deg,color-mix(in srgb,var(--u-acc,var(--gold)) 13%,var(--u-bg,var(--bg))) 0,var(--u-bg,var(--bg)) 300px) no-repeat,var(--u-bg,var(--bg))}
 
 /* ============================================================================
    6. 메뉴 아이콘 (v2.74.9) — 본체: /datasmith-menuicons.js · 같은 크기(22px 아이콘·44px 타일)·같은 선 굵기·서비스 색

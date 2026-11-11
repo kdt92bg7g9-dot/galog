@@ -147,9 +147,11 @@
   }
 
   /* ---------- 화면 틀 ---------- */
-  var TABS = [['dash', '대시보드'], ['input', '입력'], ['manage', '관리'], ['rep', '보고서'], ['set', '설정'], ['com', '커뮤니티']];
+  /* v3.10.0 메뉴 통일: 모든 서비스와 같은 5개 탭. 커뮤니티는 Pet·Asset 처럼 「관리」 안으로 */
+  var TABS = [['dash', '대시보드'], ['input', '입력'], ['manage', '관리'], ['rep', '보고서'], ['set', '설정']];
   function head() {
-    return '<div class="tabs" role="tablist">' + TABS.map(function (t) { return '<button role="tab" aria-selected="' + (S.tab === t[0] || (t[0] === 'dash' && S.tab === 'diet')) + '" data-act="tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
+    return '<div class="tabs" role="tablist">' + TABS.map(function (t) { return '<button role="tab" aria-selected="' + (S.tab === t[0] || (t[0] === 'dash' && S.tab === 'diet') || (t[0] === 'manage' && S.tab === 'com')) + '" data-act="tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>'
+      + (S.tab === 'com' ? '<div class="crumb"><button class="btn sm" data-act="tab" data-v="manage">‹ 관리</button><b>커뮤니티</b></div>' : '');
   }
   function notReady() {
     return '<div class="card"><h2>저장소를 준비하고 있어요</h2><p class="sub">운동 기록 저장소가 아직 준비 중이에요. 준비되면 바로 쓸 수 있어요. 문의: ' + MAIL + '</p></div>';
@@ -532,7 +534,8 @@
   function viewManage() {
     var sp = planSplit(), od = onDays();
     function isOn(k) { return od.some(function (x) { return x.day === k; }); }
-    var h = '<div class="card"><div class="mhd"><h2>운동하는 요일</h2><span class="sub">' + (od.length ? '주 ' + od.length + '일' : '골라 주세요') + '</span></div><div class="wkdays">'
+    var h = '<div class="hub" style="margin-bottom:12px"><button type="button" class="hubc" data-act="tab" data-v="com"><b>커뮤니티</b><span>운동 기록을 나누고 랭킹·루틴을 함께 보기</span><i aria-hidden="true">›</i></button></div>';
+    h += '<div class="card"><div class="mhd"><h2>운동하는 요일</h2><span class="sub">' + (od.length ? '주 ' + od.length + '일' : '골라 주세요') + '</span></div><div class="wkdays">'
       + KEYS.map(function (k) { return '<button type="button" data-act="plday" data-v="' + k[0] + '" aria-pressed="' + isOn(k[0]) + '">' + k[1] + '</button>'; }).join('') + '</div><p class="sub" style="margin-top:8px">고른 요일이 주간 목표가 되고, 운동한 날로 세어져요. 누르면 바로 저장돼요.</p></div>';
     h += '<div class="sportwrap"><div class="sportbar" role="tablist" aria-label="종목">' + SPORTS.map(function (x) { return '<button type="button" role="tab" data-act="msport" data-v="' + esc(x[0]) + '" aria-selected="' + (S.msport === x[0]) + '">' + esc(x[1]) + '</button>'; }).join('') + '</div>' + (X('WK_FLOW') ? '<button type="button" class="sportadd" data-act="sportAdd" aria-label="종목 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>추가</span></button>' : '') + '</div>';
     if (X('WK_FLOW')) h += '<div class="sdel"><button type="button" class="btn sm" data-act="sportDel" data-v="' + esc(S.msport) + '"' + (SPORTS.length <= 1 ? ' disabled' : '') + '>「' + esc(SPORT_KO[S.msport]) + '」 종목 삭제</button>' + (SPORTS.length <= 1 ? '<span class="sub">종목은 최소 1개가 남아 있어야 해요</span>' : '<span class="sub">기록은 지워지지 않아요</span>') + '</div>';
@@ -688,7 +691,7 @@
     return S.sb.rpc('wk_rank_today', { p_metric: S.com.metric }).then(function (r) { if (r.error) throw r.error; var same = JSON.stringify(r.data) === JSON.stringify(S.com.rank); S.com.rank = r.data; return same; });
   }
   function pubBox() {
-    var c = S.com.cm; if (!c || !c.enabled) return '<p class="sub" style="margin:10px 0 0">커뮤니티 탭에서 켜면 이번 운동을 다른 이용자에게 공개할 수 있어요.</p>';
+    var c = S.com.cm; if (!c || !c.enabled) return '<p class="sub" style="margin:10px 0 0">「관리 → 커뮤니티」에서 켜면 이번 운동을 다른 이용자에게 공개할 수 있어요.</p>';
     return '<label class="chk"><input type="checkbox" id="pub-next"' + (S.pubNext ? ' checked' : '') + '><span>이번 운동을 커뮤니티에 공개 <em>진행 중인 기록도 닉네임과 함께 다른 이용자에게 보여요</em></span></label>';
   }
   function readPub() { var c = $('pub-next'); if (c) S.pubNext = c.checked; }

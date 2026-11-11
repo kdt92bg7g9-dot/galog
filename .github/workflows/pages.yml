@@ -27,6 +27,8 @@ jobs:
         run: bash scripts/build-datasmith-asset.sh
       - name: 위치정보 약속 점검
         run: node scripts/check-location.js
+      - name: 어휘 통일 점검 (docs/VOCABULARY.md)
+        run: node scripts/check-vocab.js
       - name: Stamp asset URLs
         run: node scripts/stamp-assets.js
       - name: Assemble site (비공개·개발용 파일 제외)
@@ -38,7 +40,7 @@ jobs:
             --exclude='sql' --exclude='scripts' --exclude='_headers' --exclude='_redirects' \
             --exclude='ENV-NOTIFY-SETUP.txt' --exclude='GITHUB-PAGES-SETUP.txt' --exclude='README.md' \
             --exclude='package.json' --exclude='package-lock.json' --exclude='VERSION' --exclude='.gitignore' \
-            --exclude='/OPERATING_RULES.md' \
+            --exclude='/OPERATING_RULES.md' --exclude='/CLAUDE.md' \
             --exclude='/DESIGN-SYSTEM-v3.md' --exclude='.DS_Store'
           touch _site/.nojekyll
           test -f _site/index.html && test -f _site/404.html && test -d _site/datasmith-asset/_next

@@ -109,7 +109,7 @@ export default function BackupPanel() {
     }
     if(!window.confirm('계정의 현재 기록을 모두 삭제해요. 계정과 다른 기기에도 반영돼요. 별도 백업 파일은 남아요. 계속할까요?'))return;
     setBusy(true);setError('');
-    try{await clearAllData();setConfirmWipe(false);setMessage('기록 삭제를 요청했어요. 계정 저장 완료 표시를 확인해 주세요. 별도 백업은 남아요.');refresh();}
+    try{await clearAllData();setConfirmWipe(false);setMessage('기록 삭제를 요청했어요. 「계정에 저장됨」 표시를 확인해 주세요. 별도 백업은 남아요.');refresh();}
     catch(e){setError(e instanceof Error?e.message:'삭제하지 못했어요. 기록은 그대로예요. 연결을 확인하고 다시 눌러 주세요.');}finally{setBusy(false);}
   }
 
@@ -192,7 +192,7 @@ export default function BackupPanel() {
           {confirmWipe ? '정말 전부 삭제해요 — 한 번 더 누르세요' : '계정 기록 전체 삭제'}
         </button>
         <p className="sub-2 mt-1.5">
-          계정과 다른 기기의 현재 기록에도 반영돼요. 계정 탈퇴나 별도 계정 백업 삭제는 아니에요. 먼저 파일 백업을 보관해 주세요.
+          계정과 다른 기기의 현재 기록에도 반영돼요. 회원 탈퇴나 별도 계정 백업 삭제는 아니에요. 먼저 파일 백업을 보관해 주세요.
         </p>
       </div>
     </section>

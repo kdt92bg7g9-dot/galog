@@ -1,7 +1,7 @@
 /* DATASMITH Service Gate — 서비스별 접근 권한 검사
    · 모든 접근 경로(메뉴 클릭, URL 직접 입력, 새로고침, 복사한 URL)에서 페이지 진입 시 검증합니다.
    · 검증이 끝날 때까지 서비스 화면을 숨기고, 권한이 없으면 전용 안내 화면만 표시합니다.
-   · Free 플랜 회원에게는 멤버십 업그레이드 안내 화면을, 그 외(만료·미부여 등)에는 권한 없음 화면을 표시합니다.
+   · Free 플랜 회원에게는 플랜 업그레이드 안내 화면을, 그 외(만료·미부여 등)에는 권한 없음 화면을 표시합니다.
    · 관리자가 부여한 서비스 권한이 있으면 has_service_access 가 true 이므로 기존 권한 정책이 우선합니다.
    · 데이터 자체는 백엔드 RLS(sql/920)가 has_service_access 로 이중 보호합니다. */
 (function () {
@@ -47,10 +47,10 @@
     if (document.getElementById('ds-gate-block')) { allow(); return; }
     try { window.stop && window.stop(); } catch (e) {}
     var free = kind === 'free', net = kind === 'net', site = kind === 'site';
-    var h1 = site ? '지금은 이용할 수 없는 서비스예요' : net ? '서버 연결을 확인하지 못했어요' : free ? '멤버십 업그레이드가 필요해요' : '이용 권한이 없어요';
+    var h1 = site ? '지금은 이용할 수 없는 서비스예요' : net ? '서버 연결을 확인하지 못했어요' : free ? '플랜 업그레이드가 필요해요' : '이용 권한이 없어요';
     var p1 = site ? '<span style="white-space:pre-wrap">' + escH(reason || '관리팀이 이 서비스 이용을 잠시 제한했어요.') + '</span>' : net ? '네트워크가 불안정하거나 서버가 잠시 응답하지 않는 것일 수 있어요. 이용 권한과는 관계없어요.' : free ? '지금 쓰는 Free 플랜에서는 이 기능을 쓸 수 없어요.'
                   : '이 서비스를 쓸 수 있는 권한이 아직 없어요.';
-    var p2 = site ? '자세한 내용은 ' + MAILTO + '에 문의해 주세요.' : net ? '잠시 뒤 다시 해 주세요. 계속 안 되면 다른 네트워크(Wi-Fi/LTE)로 해 보세요.' : free ? '멤버십을 업그레이드하면 더 많은 서비스와 기능을 쓸 수 있어요.'
+    var p2 = site ? '자세한 내용은 ' + MAILTO + '에 문의해 주세요.' : net ? '잠시 뒤 다시 해 주세요. 계속 안 되면 다른 네트워크(Wi-Fi/LTE)로 해 보세요.' : free ? '플랜을 업그레이드하면 더 많은 서비스와 기능을 쓸 수 있어요.'
                   : '이 서비스를 쓰려면 멤버십 등급을 올리거나 ' + MAILTO + '로 이용 권한을 요청해 주세요.';
     var btns = site
       ? '<button type="button" id="ds-gate-back" style="font:inherit;font-size:12.5px;font-weight:700;letter-spacing:.08em;min-height:44px;padding:12px 16px;border:1px solid #F4F3EF;background:#F4F3EF;color:#0A0A0B;cursor:pointer;border-radius:0">돌아가기</button>'
@@ -59,11 +59,11 @@
       ? '<button type="button" id="ds-gate-retry" style="font:inherit;font-size:12.5px;font-weight:700;min-height:44px;padding:12px 16px;border:1px solid #F4F3EF;background:#F4F3EF;color:#0A0A0B;cursor:pointer;border-radius:0">다시 시도</button>'
         + '<a href="/" style="display:flex;align-items:center;justify-content:center;font:inherit;font-size:12.5px;font-weight:600;min-height:44px;padding:12px 16px;border:1px solid rgba(244,243,239,.42);color:#F4F3EF;text-decoration:none">홈으로</a>'
       : free
-      ? '<a href="/account.html" id="ds-gate-up" style="display:flex;align-items:center;justify-content:center;font:inherit;font-size:12.5px;font-weight:700;letter-spacing:.08em;min-height:44px;padding:12px 16px;border:1px solid #F4F3EF;background:#F4F3EF;color:#0A0A0B;cursor:pointer;text-decoration:none">멤버십 업그레이드</a>'
+      ? '<a href="/account.html#plans" id="ds-gate-up" style="display:flex;align-items:center;justify-content:center;font:inherit;font-size:12.5px;font-weight:700;letter-spacing:.08em;min-height:44px;padding:12px 16px;border:1px solid #F4F3EF;background:#F4F3EF;color:#0A0A0B;cursor:pointer;text-decoration:none">플랜 업그레이드</a>'
         + '<button type="button" id="ds-gate-back" style="font:inherit;font-size:12.5px;font-weight:600;letter-spacing:.08em;min-height:44px;padding:12px 16px;border:1px solid rgba(244,243,239,.42);background:transparent;color:#F4F3EF;cursor:pointer">돌아가기</button>'
       : '<button type="button" id="ds-gate-back" style="font:inherit;font-size:12.5px;font-weight:700;letter-spacing:.08em;min-height:44px;padding:12px 16px;border:1px solid #F4F3EF;background:#F4F3EF;color:#0A0A0B;cursor:pointer;border-radius:0">이전 화면으로</button>'
         + '<a href="/" id="ds-gate-home" style="display:flex;align-items:center;justify-content:center;font:inherit;font-size:12.5px;font-weight:600;letter-spacing:.08em;min-height:44px;padding:12px 16px;border:1px solid rgba(244,243,239,.42);background:transparent;color:#F4F3EF;text-decoration:none">홈으로 가기</a>'
-        + '<a href="/account.html" id="ds-gate-up" style="display:flex;align-items:center;justify-content:center;font:inherit;font-size:12.5px;font-weight:600;letter-spacing:.08em;min-height:44px;padding:12px 16px;border:1px solid rgba(244,243,239,.42);background:transparent;color:#F4F3EF;text-decoration:none">멤버십 업그레이드하러 가기</a>';
+        + '<a href="/account.html#plans" id="ds-gate-up" style="display:flex;align-items:center;justify-content:center;font:inherit;font-size:12.5px;font-weight:600;letter-spacing:.08em;min-height:44px;padding:12px 16px;border:1px solid rgba(244,243,239,.42);background:transparent;color:#F4F3EF;text-decoration:none">플랜 업그레이드하러 가기</a>';
     document.body.innerHTML =
       '<div id="ds-gate-block" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;padding-top:calc(24px + env(safe-area-inset-top));margin:0;background:#0A0A0B;color:#F4F3EF;font-family:\'IBM Plex Sans KR\',\'Apple SD Gothic Neo\',\'Malgun Gothic\',system-ui,sans-serif;box-sizing:border-box">'
       + '<div style="max-width:430px;width:100%;text-align:center">'

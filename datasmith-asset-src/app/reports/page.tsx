@@ -9,7 +9,7 @@ import {formatKrw,formatSignedKrw} from '@/lib/format';
 import {usageCostSummary} from '@/lib/usageCost';
 import {getMethod} from '@/lib/disposal';
 
-// v2.6.0: 처분 리포트를 '회계 화면'이 아니라 '기록 화면'처럼 읽히게 다시 정리했습니다.
+// v2.6.0: 처분 보고서를 '회계 화면'이 아니라 '기록 화면'처럼 읽히게 다시 정리했습니다.
 //  - 조회 월은 「2026년 11월」 형태의 select 한 줄로 정리했습니다.
 //  - 수입·지출·순수익은 숫자 중심 summary 로, 보증금·환불은 보조 지표 영역으로 분리했습니다.
 //  - 숫자와 단위(원)의 크기·굵기를 나눠 제목 → 숫자 → 단위 → 설명 위계를 만들었습니다.
@@ -47,7 +47,7 @@ export default function Reports(){
       <Link prefetch={false} href="/" className="inline-flex min-h-[28px] items-center gap-1 text-[11.5px] font-bold text-slate-500">
         <span aria-hidden>←</span> 홈
       </Link>
-      <h1 className="t-title mt-1">처분 리포트</h1>
+      <h1 className="t-title mt-1">처분 보고서</h1>
       <p className="sub mt-1">이 달에 처분을 마친 자산의 돈 흐름을 정리해요.</p>
     </header>
 

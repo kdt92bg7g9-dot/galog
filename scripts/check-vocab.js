@@ -1,0 +1,67 @@
+#!/usr/bin/env node
+/* 어휘 통일 점검 (docs/VOCABULARY.md) — 화면에 보이는 글에서 「쓰지 않는 말」을 찾는다.
+   주석은 보지 않고 따옴표 안 글자·HTML 글자만 본다. 실패하면 exit 1.
+   사용: node scripts/check-vocab.js            (전체)
+         node scripts/check-vocab.js --list     (어디에 있는지 모두 출력) */
+'use strict';
+const fs = require('fs'), path = require('path');
+const ROOT = path.join(__dirname, '..');
+
+/* [찾을 말, 바꿀 말, 예외(이 정규식이 같은 글에 있으면 통과)] */
+const BANNED = [
+  [/리포트|레포트/, '보고서'],
+  [/가져오기|가져올 |가져온 /, '불러오기'],
+  [/저장 완료|저장되었습니다|성공적으로/, '저장했어요 / 저장됨'],
+  [/데이터가 없습니다|결과가 없습니다|내역이 없습니다/, '아직 기록이 없어요 / 조건에 맞는 기록이 없어요'],
+  [/\bLoading\b|로딩 중/, '불러오는 중이에요'],
+  [/오류가 발생했습니다|실패했습니다/, '~하지 못했어요 + 다음에 할 일'],
+  [/계정 삭제|계정 탈퇴/, '회원 탈퇴'],
+  [/알림함|알림센터/, '알림 센터'],
+  [/멤버십 업그레이드|멤버십을 업그레이드/, '플랜 업그레이드'],
+  [/멤버쉽|맴버십/, '멤버십'],
+  [/체험판|무료 플랜/, '7일 무료 체험 · Free Plan'],
+  [/C&C|C\/C\b/, 'Envelope (E/)'],
+  [/®/, '(상표 등록 전 사용 금지)'],
+  [/[가-힣]!(\s|$|<|['"`])/, '느낌표 없이'],
+  [/일자/, '날짜', /시행일자|구매 일자/],
+];
+
+function walk(d, out) {
+  for (const n of fs.readdirSync(d)) {
+    if (/^(node_modules|\.git|out|\.next|vendor|tesseract|sql|docs|scripts|intro-media|netlify|_next|tests|brand|datasmith-asset|_site)$/.test(n)) continue;
+    const p = path.join(d, n), s = fs.statSync(p);
+    if (s.isDirectory()) walk(p, out);
+    else if (/\.(html|js|tsx|ts)$/.test(n) && !/\.min\.js$|\.d\.ts$|^admin-|results|check|e2e|diag|cloudcheck|delcheck|mcheck|pcheck|v13check|launch_check/.test(n)) out.push(p);
+  }
+  return out;
+}
+function strip(s) {
+  return s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:"'`\\])\/\/[^\n]*/gm, '$1').replace(/<!--[\s\S]*?-->/g, '');
+}
+/* AI 에게 주는 안내문(프롬프트)은 「~습니다/합니다」 등 다른 말투를 쓰므로 검사하지 않음 */
+const PROMPT = /당신은|JSON|skipped|source:|estimated|```|function |=>|^\s*· 20\d\d년|“/;  /* 프롬프트·코드 조각·개정 이력(과거 기록)·「피하는 말」 예시는 제외 */
+function strings(src) {
+  const out = [], re = /'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"|`((?:[^`\\]|\\.)*)`|>([^<>{}]+)</g;
+  let m; while ((m = re.exec(src))) { const t = m[1] ?? m[2] ?? m[3] ?? m[4]; if (/[가-힣]/.test(t) && !PROMPT.test(t)) out.push([src.slice(0, m.index).split('\n').length, t]); }
+  return out;
+}
+const list = process.argv.includes('--list');
+const files = walk(ROOT, []);
+let bad = 0; const per = {};
+for (const f of files) {
+  const rel = path.relative(ROOT, f);
+  if (/^datasmith-asset-src\/(?!app|components|lib)/.test(rel)) continue;
+  const src = strip(fs.readFileSync(f, 'utf8')), lines = src.split('\n');
+  for (const [ln, t] of strings(src)) {
+    if (/data-vocab-ex/.test(lines[ln - 1] || '')) continue;   /* 「쓰지 않는 말」을 보여 주는 예시 표 */
+    for (const [re, good, ok] of BANNED) {
+      const mm = t.match(re); if (!mm || (ok && ok.test(t))) continue;
+      /* 불러올 엑셀 머리글 별명(일자·비고 등)은 사용자가 쓴 표를 읽으려는 값이라 예외 */
+      if (/^(일자|비고|노트|일시)$/.test(t.trim())) continue;
+      bad++; per[good] = (per[good] || 0) + 1;
+      if (list || bad <= 40) console.log(`✗ ${rel}:${ln}  「${mm[0].trim()}」 → ${good}  | ${t.replace(/\s+/g, ' ').trim().slice(0, 90)}`);
+    }
+  }
+}
+if (bad) { console.log(`\n어휘 점검: 고칠 곳 ${bad}개 — docs/VOCABULARY.md 기준`); Object.entries(per).forEach(([k, v]) => console.log(`  · ${k}: ${v}`)); process.exit(1); }
+console.log(`✓ 어휘 점검 통과 (파일 ${files.length}개 · 금지어 ${BANNED.length}종)`);

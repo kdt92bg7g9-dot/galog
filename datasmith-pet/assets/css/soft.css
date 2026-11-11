@@ -1,5 +1,5 @@
 /* Pet · 부드러운 화면 — 「오늘 한눈에」 카드와 접이식 카드. 글꼴은 기존 그대로(상속), 색은 서비스 색 토큰만 써서 라이트·다크 모두 읽혀요. */
-.sf-hero{color:var(--u-ink,var(--ink,#101917));background:var(--u-surf,var(--paper,#fff));border:1px solid var(--u-hair,var(--line,#ddd));border-radius:20px;padding:16px;margin:0 0 16px}
+.sf-hero{color:var(--u-ink,var(--ink,#101917));background:var(--u-surf,var(--paper,#fff));border:1px solid var(--u-hair,var(--line,#ddd));border-radius:14px;padding:16px;margin:0 0 16px}
 .sf-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .sf-av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--u-soft,rgba(15,74,63,.1));color:var(--u-acc,#0F4A3F);flex:0 0 44px}
 .sf-who{display:flex;flex-direction:column;min-width:0;flex:1}.sf-who b{font-size:16px;font-weight:700}.sf-who span{font-size:12px;opacity:.7}
@@ -20,8 +20,7 @@
 .sf-chip.bad{border-color:#E0625C;color:var(--u-ink,inherit)}
 /* 상단 큰 제목 — 카드와 같은 둥근 느낌 */
 html[data-ds-service="pet"] .page-head h1{letter-spacing:-.01em}
-html[data-ds-service="pet"] .btn{border-radius:999px}
-html[data-ds-service="pet"] .card{border-radius:18px}
+/* v3.10.0: 카드·버튼 모서리는 모든 서비스 공통(14px·12px)을 따름 — 여기서 따로 바꾸지 않음 */
 
 /* 커뮤니티 「내 기록 7일 자동 요약」 카드 — 라이트·다크 모두 글자가 또렷하게, 왼쪽 포인트 선 */
 .adv-card{background:var(--card)!important;border:1px solid var(--line)!important;box-shadow:inset 3px 0 0 var(--accent,#7FD1B9)!important;border-radius:16px}

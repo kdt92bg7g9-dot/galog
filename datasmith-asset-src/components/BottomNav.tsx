@@ -51,7 +51,7 @@ const GROUPS: Group[] = [
     label: 'Insight',
     items: [
       { href: '/metrics/', label: '가치·비용 분석', path: 'M4 16v-6m6 6V4m6 12v-4' },
-      { href: '/reports/', label: '처분 리포트', path: 'M5.5 3.5H11l4 4v9a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5v-12a.5.5 0 0 1 .5-.5zM11 3.5V7h4M7.5 10.5h5M7.5 13h5' },
+      { href: '/reports/', label: '처분 보고서', path: 'M5.5 3.5H11l4 4v9a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5v-12a.5.5 0 0 1 .5-.5zM11 3.5V7h4M7.5 10.5h5M7.5 13h5' },
       { href: '/disposals/', label: '처분 관리', path: 'M4 7h9M10 4l3 3-3 3M16 13H7M10 10l-3 3 3 3' },
     ],
   },

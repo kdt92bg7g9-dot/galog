@@ -88,7 +88,7 @@ export function startAutoSync(uid:string){
  }
  async function flushLocked(){
   if(!valid()||isMaintenance(uid))return;if(busy){again=true;return;}if(!navigator.onLine){notify({state:'offline',message:'인터넷 연결을 기다리는 중 · 변경은 기기에 보관돼요.',pending:Object.keys(readJournal(uid).pending).length});return;}
-  busy=true;const waiting=Object.keys(readJournal(uid).pending).length;notify({state:waiting?'saving':status.lastSaved?'saved':'starting',pending:waiting,message:waiting?'계정에 자동 저장 중':status.lastSaved?'계정 저장 완료':'계정 기록 확인 중'});
+  busy=true;const waiting=Object.keys(readJournal(uid).pending).length;notify({state:waiting?'saving':status.lastSaved?'saved':'starting',pending:waiting,message:waiting?'계정에 자동 저장 중':status.lastSaved?'계정에 저장됨':'계정 기록 확인 중'});
   try{
    await initialize();assert();await preparePhotos();assert();
    const sent=Object.values(readJournal(uid).pending).slice(0,200);const response=await rpc(sent);assert();
@@ -100,7 +100,7 @@ export function startAutoSync(uid:string){
    const cleanupPaths=readJournal(uid).cleanup;
    if(cleanupPaths.length){if(cleanupPaths.some(path=>!path.startsWith(uid+'/')))throw new Error('잘못된 사진 정리 경로를 거부했어요.');const removed=await sb!.storage.from('evidence').remove(cleanupPaths);assert();if(removed.error)throw new Error('사진 변경은 저장했지만 이전 사진 파일 정리를 재시도해야 해요.');const latest=readJournal(uid);latest.cleanup=latest.cleanup.filter(p=>!cleanupPaths.includes(p));writeJournal(uid,latest);}
    const conflicts=response.conflicts.map(c=>c.key);const pending=Object.keys(readJournal(uid).pending).length;
-   notify({state:conflicts.length?'conflict':pending?'saving':'saved',pending,conflicts,lastSaved:pending?status.lastSaved:new Date().toISOString(),message:conflicts.length?'동일한 기록이 다른 기기에서 바뀌었어요. 저장할 내용을 선택해 주세요.':pending?'남은 변경 자동 전송 중':remoteDeferred?'다른 기기 변경은 입력을 마치면 반영돼요.':'계정 저장 완료'});
+   notify({state:conflicts.length?'conflict':pending?'saving':'saved',pending,conflicts,lastSaved:pending?status.lastSaved:new Date().toISOString(),message:conflicts.length?'동일한 기록이 다른 기기에서 바뀌었어요. 저장할 내용을 선택해 주세요.':pending?'남은 변경 자동 전송 중':remoteDeferred?'다른 기기 변경은 입력을 마치면 반영돼요.':'계정에 저장됨'});
    if(pending&&!conflicts.length)again=true;
   }catch(e){if(valid())notify({state:navigator.onLine?'error':'offline',pending:Object.keys(readJournal(uid).pending).length,message:e instanceof Error?e.message:'자동 저장 실패 · 다시 시도해요.'});}
   finally{busy=false;if(again&&valid()){again=false;schedule(300);}}

@@ -78,17 +78,27 @@
   function multi(list, on) { return '<div class="ch" data-multi="1">' + list.map(function (k) { var o = !!on[k]; return '<button type="button" data-m="' + esc(k) + '" class="' + (o ? 'on' : '') + '" aria-pressed="' + o + '">' + esc(label(k)) + '</button>'; }).join('') + '</div>'; }
 
   /* ===== 화면 ===== */
+  var RECALL = '자동 발급 코드로 받은 멤버십 권한은 추후 정책에 따라 회수될 수 있어요. 회수할 때는 최소 30일 전에 공지해 드려요.';
+  /* 자동 발급이 꺼져 있으면(최고관리자 설정) 예전처럼 플랜 업그레이드 안내만 보여요 */
+  function vUpgrade() {
+    open('<div class="k">FREE PLAN</div><h2 id="ds-te-h">7일 무료 체험이 끝났어요</h2>'
+      + '<p>' + (st.ended_at ? day(st.ended_at) + '에 개인 7일 무료 체험이 끝났어요. ' : '') + '플랜을 업그레이드하면 쓰던 서비스와 기록을 그대로 이어서 쓸 수 있어요.</p>'
+      + (st.biz_family ? '<p class="fine" style="margin-top:0">Business 패밀리(초대받은 사업장) 이용은 이와 상관없이 그대로 유지돼요.</p>' : '')
+      + '<div class="card"><b>기록은 그대로 남아 있어요</b><span>업그레이드하면 바로 다시 열려요</span></div>'
+      + '<div class="act"><button class="bt pri" data-a="plans">플랜 업그레이드</button><button class="x" data-a="close">닫기</button></div>'
+      + '<p class="fine">닫아도 페이지를 새로 열면 다시 보여요.</p>');
+  }
   function vIntro() {
     if (st.review && !issued) return vReview(st.review.reason, st.review.services);
     var already = issued && !issued.redeemed;
+    if (!st.enabled && !already) return vUpgrade();
     open('<div class="k">FREE PLAN</div><h2 id="ds-te-h">7일 무료 체험이 끝났어요</h2>'
       + '<p>' + (st.ended_at ? day(st.ended_at) + '에 개인 7일 무료 체험이 끝났어요. ' : '') + '지금은 유료화 전이라, 짧은 설문에 답해 주시면 계속 쓸 수 있는 <b>Redeem Code</b>를 이 계정에 바로 드려요.</p>'
       + (st.biz_family ? '<p class="fine" style="margin-top:0">Business 패밀리(초대받은 사업장) 이용은 이와 상관없이 그대로 유지돼요.</p>' : '')
       + (already ? '<div class="card"><b>' + esc(TIER[issued.tier] || issued.tier) + ' 멤버십이 준비돼 있어요</b><span>아직 시작하지 않았어요 · 이 계정 전용 코드(…' + esc(issued.code_hint || '') + ')</span></div>' : '')
       + '<div class="act">' + (already ? '<button class="bt pri" data-a="apply">지금 바로 시작하기</button>' : st.survey_done && rec ? '<button class="bt pri" data-a="torec">Redeem Code 요청하기</button>' : '<button class="bt pri" data-a="survey">Redeem Code 요청하기</button>')
-      + (!st.enabled && !already ? '<p class="fine" style="margin-top:4px">지금은 자동 발급을 잠시 멈췄어요. 오른쪽 아래 메신저로 문의하시면 안내해 드릴게요.</p>' : '')
       + '<button class="x" data-a="close">닫기</button></div>'
-      + '<p class="fine">닫아도 페이지를 새로 열면 다시 보여요. 베타 기간의 무료 코드 제공 정책은 상시 변경되거나 종료될 수 있어요.</p>');
+      + '<p class="fine">닫아도 페이지를 새로 열면 다시 보여요. 베타 기간의 무료 코드 제공 정책은 상시 변경되거나 종료될 수 있어요. ' + RECALL + '</p>');
   }
   function vReview(reason, svcs) {
     open('<div class="k">팀 확인</div><h2 id="ds-te-h">팀이 확인한 뒤 발급해 드릴게요</h2>'
@@ -142,10 +152,11 @@
       + '<div class="card"><b>' + (issued.services || []).map(label).map(esc).join(' · ') + '</b><span>' + (issued.duration_days ? issued.duration_days + '일 이용' : '기간 제한 없음')
       + (issued.expired ? ' · 시작 기한이 지났지만 1번은 자동으로 연장돼요' : (issued.code_expires_at ? ' · ' + day(issued.code_expires_at) + '까지 시작 가능' : '')) + '</span><span>이 계정 전용 코드(…' + esc(issued.code_hint || '') + ') · 다른 계정에서는 쓸 수 없어요</span></div>'
       + (extra ? '<div class="q"><b>' + esc(TIER[issued.tier]) + '는 서비스 ' + need + '개를 쓸 수 있어요. ' + (need - have) + '개 더 골라 주세요.</b>' + multi((rec && rec.services || []).map(function (s) { return s.key; }), applySel) + '</div>' : '')
+      + '<p class="fine" style="margin-top:10px"><b>안내</b> · ' + RECALL + '</p>'
       + '<div class="act"><button class="bt pri" data-a="redeem">지금 바로 시작하기</button><button class="x" data-a="close">나중에 시작할게요</button></div>');
   }
   function vDone() {
-    open('<div class="k">적용 완료</div><h2 id="ds-te-h">' + esc(TIER[issued.tier] || '') + ' 플랜이 시작됐어요</h2><p>이제 고른 서비스를 계속 쓸 수 있어요. 의견 주셔서 고마워요!</p>'
+    open('<div class="k">적용 완료</div><h2 id="ds-te-h">' + esc(TIER[issued.tier] || '') + ' 플랜이 시작됐어요</h2><p>이제 고른 서비스를 계속 쓸 수 있어요. 의견 주셔서 고마워요.</p><p class="fine">' + RECALL + '</p>'
       + '<div class="act"><button class="bt pri" data-a="reload">새로고침하고 계속하기</button></div>');
   }
 
@@ -165,6 +176,7 @@
     }
     var a = b.getAttribute('data-a');
     if (a === 'close') return close();
+    if (a === 'plans') { close(); location.href = '/account.html#plans'; return; }
     if (a === 'survey') return vSurvey();
     if (a === 'torec') return vRec();
     if (a === 'submit') return submit();

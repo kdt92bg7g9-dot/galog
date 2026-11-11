@@ -281,7 +281,7 @@ window.DS_PET_INTAKE = (function () {
       '<path d="' + body + '" fill="none" stroke="var(--ink-2,#555)" stroke-width="3" stroke-linejoin="round"/>' +
       '<path d="M6 22H114" stroke="var(--ink-2,#555)" stroke-width="4" stroke-linecap="round"/>' +
       '<path d="M40 68H80" stroke="var(--ink-2,#555)" stroke-width="4" stroke-linecap="round"/>' +
-      (left === 0 ? '<text x="60" y="50" text-anchor="middle" font-size="11" fill="var(--ink-2,#555)">바닥!</text>' : '') +
+      (left === 0 ? '<text x="60" y="50" text-anchor="middle" font-size="11" fill="var(--ink-2,#555)">바닥이에요</text>' : '') +
       '</svg><div class="bt"><b>물그릇 ' + left + '/' + n + '칸 남음</b><br>하루 목표 ' + t.goal + 'ml를 ' + n + '번으로 나눠, 「물 마셨어요」를 누를 때마다 한 칸씩 줄어요.<br>오늘 마신 합계 ' + tw.ml + 'ml' + (left === 0 ? ' · 오늘 목표를 다 채웠어요' : '') + '</div></div>';
   }
   function todayWater() {

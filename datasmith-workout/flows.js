@@ -17,7 +17,7 @@
   function fieldsOf(fl) { return (fl.steps && fl.steps[0] && fl.steps[0].f) || []; }
   function errMsg(e) {
     var m = String(e && (e.message || e) || '');
-    var map = { FLOW_HIDDEN: '신고가 쌓여서 숨겨진 방식이에요', TOO_MANY_FLOWS: '내 방식은 최대 50개까지 만들 수 있어요', COMMUNITY_OFF: '커뮤니티를 먼저 켜 주세요(커뮤니티 탭)', NOT_FOUND: '찾을 수 없어요' };
+    var map = { FLOW_HIDDEN: '신고가 쌓여서 숨겨진 방식이에요', TOO_MANY_FLOWS: '내 방식은 최대 50개까지 만들 수 있어요', COMMUNITY_OFF: '커뮤니티를 먼저 켜 주세요(관리 → 커뮤니티)', NOT_FOUND: '찾을 수 없어요' };
     var k = Object.keys(map).filter(function (x) { return m.indexOf(x) >= 0; })[0]; return k ? map[k] : C.comErr(e);
   }
 
@@ -257,7 +257,7 @@
     h += '<div class="card"><h2>예시로 시작하기</h2><p class="sub">' + esc(nm) + '에 맞는 예시예요. 「미리보기」로 먼저 체험하고, 마음에 들면 「추가」를 눌러 주세요. 추가한 뒤 자유롭게 고칠 수 있어요.</p><div class="list">' + ps.map(function (p, i) {
       return '<div class="li" style="display:block"><div><b>' + esc(p.name) + '</b><div class="sub">' + p.n + p.unit + ' · ' + esc(p.f.map(function (x) { return x.l; }).join(', ')) + '</div></div><div class="row" style="margin:8px 0 0;gap:6px"><button class="btn sm" data-act="flPrePv" data-v="' + i + '">미리보기</button><button class="btn sm pri" data-act="flPreset" data-v="' + i + '">추가</button></div></div>';
     }).join('') + '</div><button class="btn" data-act="flTour" style="margin-top:10px">튜토리얼 보기 (헬스 예시)</button></div>';
-    h += '<div class="card"><h2>다른 사람이 만든 방식 불러오기</h2><p class="sub">커뮤니티 탭 → 「기록 방식」에서 다른 이용자가 공유한 방식을 내 방식으로 가져올 수 있어요.</p><button class="btn" data-act="flGoCom">기록 방식 둘러보기</button></div>';
+    h += '<div class="card"><h2>다른 사람이 만든 방식 불러오기</h2><p class="sub">관리 → 커뮤니티 → 「기록 방식」에서 다른 이용자가 공유한 방식을 내 방식으로 불러올 수 있어요.</p><button class="btn" data-act="flGoCom">기록 방식 둘러보기</button></div>';
     return h;
   }
   ACT.flGoCom = function () { S.com.sub = 'flows'; C.enterCom(); setTimeout(function () { comLoad(); }, 50); };

@@ -202,7 +202,7 @@ export default function DeleteAccountPanel() {
       {open ? (
         <div className="mt-3 space-y-3">
           <p className="sub leading-5 text-red-700">
-            진행 전에 파일 백업을 보관해 주세요. 계정 삭제를 확인하지 못한 경우 완료로 표시하지 않으며, 계정은
+            진행 전에 파일 백업을 보관해 주세요. 회원 탈퇴를 확인하지 못한 경우 완료로 표시하지 않으며, 계정은
             유지돼요. 서비스 제공자의 재해 복구용 백업 보관 기간은 별도 정책을 따라요.
           </p>
           <label className="block text-xs font-semibold text-slate-700">

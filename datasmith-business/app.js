@@ -815,7 +815,7 @@
         if (canE('goal')) h += '<div class="row" style="margin-top:10px;gap:8px"><input class="in num grow" id="g-' + g[0] + '" data-fmt="1" inputmode="numeric" placeholder="목표 금액(원)" value="' + (row ? Math.round(row.target).toLocaleString('ko-KR') : '') + '" aria-label="' + g[1] + '"><button class="btn pri" data-act="goalsave" data-m="' + g[0] + '" style="min-height:46px">저장</button>' + (row ? '<button class="btn" data-act="goaldel" data-m="' + g[0] + '" style="min-height:46px">삭제</button>' : '') + '</div>';
         h += '</div>';
       });
-      if (!cur.length && pv.length && canE('goal')) h += '<div class="card tint"><h2>지난달 목표 가져오기</h2><p class="sub">' + pv.map(function (g) { return GOALS.filter(function (x) { return x[0] === g.metric; })[0][1] + ' ' + kfmt(+g.target); }).join(' · ') + '</p><button class="btn" data-act="goalcopy">같은 금액으로 설정</button></div>';
+      if (!cur.length && pv.length && canE('goal')) h += '<div class="card tint"><h2>지난달 목표 불러오기</h2><p class="sub">' + pv.map(function (g) { return GOALS.filter(function (x) { return x[0] === g.metric; })[0][1] + ' ' + kfmt(+g.target); }).join(' · ') + '</p><button class="btn" data-act="goalcopy">같은 금액으로 설정</button></div>';
       if (!canE('goal')) h += roBanner();
       draw(h + '<p class="note">목표 대비 현황은 입력한 매출·비용 기록으로 계산해요. 대시보드에도 이번 달 목표가 표시돼요.</p>');
     }).catch(fail);

@@ -2914,7 +2914,7 @@ function bePlan(sec, raw, sel) {
   if (i0 >= 1e9 || i1 <= i0) throw new Error("no json");
   let data = JSON.parse(raw.slice(i0, i1 + 1));
   const rows = Array.isArray(data) ? data : (Array.isArray(data.items) ? data.items : null);
-  if (!rows) throw new Error("items 가 없습니다");
+  if (!rows) throw new Error("항목(items)이 없어요");
   const known = {}; (sec.items || []).forEach((it) => { known[it.id] = it; });
   const upd = [], add = [], skip = []; let unsel = 0;
   rows.forEach((r) => {

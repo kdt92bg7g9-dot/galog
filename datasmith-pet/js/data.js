@@ -232,7 +232,7 @@ function seed() {
         },
         {
           id: 'a2', author: '고양이집사 9년차', role: '보호자 9년', ts: new Date(Date.now() - 1 * 3600e3).toISOString(),
-          text: '발진이 귀 뒤라면 닭 지방이 들어간 간식도 의심해보세요. 성분표에 "가수분해닭고기"가 있어도 완전히 안전하진 않습니다. 기록에 반응을 꼭 같이 남기면 다음 진료 때 큰 도움이 돼요.',
+          text: '발진이 귀 뒤라면 닭 지방이 들어간 간식도 의심해보세요. 성분표에 "가수분해닭고기"가 있어도 완전히 안전하진 않아요. 기록에 반응을 꼭 같이 남기면 다음 진료 때 큰 도움이 돼요.',
           plan: { mealsPerDay: 4, portionG: 38, treatPct: 15, proteinCount: 2, exposureWeek: 0, observeDays: 42 }
         }
       ]

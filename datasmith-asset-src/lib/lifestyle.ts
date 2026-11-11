@@ -43,7 +43,7 @@ export const LIFESTYLE_MODES: LifestyleMode[] = [
     name: 'Saver Mode · 절약',
     emoji: '💰',
     goal: '구매 비용과 유지 비용을 확인하고 지출 효율을 높여요.',
-    focus: ['구매가·수리비 기록', '자산별 총비용 추적', '비용 리포트'],
+    focus: ['구매가·수리비 기록', '자산별 총비용 추적', '비용 보고서'],
   },
   {
     key: 'collector',

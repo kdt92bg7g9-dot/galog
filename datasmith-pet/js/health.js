@@ -138,7 +138,7 @@ window.DS_PET_HEALTH = (function () {
     const pp = pst.last ? `${shapeOf(pst.last.shape).t} · ${esc(pst.last.color || '')}${pst.softRun >= 2 ? ' · 무른 변 반복' : pst.hardRun >= 2 ? ' · 딱딱한 변 반복' : ''}` : '아직 기록이 없어요';
     const uu = pe.last ? `${esc(pe.last.color || '')} · ${esc(pe.last.status || '')}${pe.phCur ? ` · pH ${pe.phCur.ph}` : ''}` : '아직 기록이 없어요';
     const one = urgent ? urgent.m : (ins.find(i => i.t === 'a') || ins.find(i => i.t === 'g') || ins[0] || {}).m || '기록이 쌓이면 건강 인사이트를 보여 드려요.';
-    return `<div class="sec-head"><h2>건강 분석</h2><span class="rule"></span><span class="side"><button class="linkbtn" data-act="route" data-v="report">상세 리포트</button></span></div>
+    return `<div class="sec-head"><h2>건강 분석</h2><span class="rule"></span><span class="side"><button class="linkbtn" data-act="route" data-v="report">상세 보고서</button></span></div>
     <div class="card h-card">
       <div class="h-grid">
         <div class="h-cell"><div class="k">현재 몸무게</div><div class="v">${wt}</div></div>
@@ -264,7 +264,7 @@ window.DS_PET_HEALTH = (function () {
       <button class="btn btn-primary" style="flex:1" data-act="h-save-utest" data-v="${editId || ''}">저장</button></div>`, true);
   }
 
-  /* ---------- 상세 리포트 ---------- */
+  /* ---------- 상세 보고서 ---------- */
   function viewReport() {
     const days = PERIOD === 0 ? 0 : PERIOD;
     const w = walkStats(days), wst = weightStats(), pst = poopStats(days), pe = peeStats(days), ins = insights();
@@ -279,7 +279,7 @@ window.DS_PET_HEALTH = (function () {
     let walkDays = [];
     if (days !== 0) { for (let i = days - 1; i >= 0; i--) { const d = ago(i), k = dts(d.toISOString()); walkDays.push({ label: String(d.getMonth() + 1) + '.' + String(d.getDate()).slice(-2), v: (S.walks || []).filter(x => dts(x.start) === k).reduce((s, x) => s + (x.durationMin || 0), 0) }); } }
     else { for (let i = 29; i >= 0; i--) { const d = ago(i), k = dts(d.toISOString()); walkDays.push({ label: i % 5 === 0 ? String(d.getMonth() + 1) + '.' + String(d.getDate()).slice(-2) : '', v: (S.walks || []).filter(x => dts(x.start) === k).reduce((s, x) => s + (x.durationMin || 0), 0) }); } }
-    return `<div class="page-head"><div><div class="eyebrow">Health report · ${esc(S.pet.name)}</div><h1>건강 리포트</h1></div>
+    return `<div class="page-head"><div><div class="eyebrow">Health report · ${esc(S.pet.name)}</div><h1>건강 보고서</h1></div>
       <div class="ph-right"><div class="chip-wrap">
         ${[['7', 7], ['30', 30], ['전체', 0]].map(x => `<button class="chip sm ${PERIOD === x[1] ? 'on' : ''}" data-act="h-period" data-v="${x[1]}">${x[0]}${x[1] ? "일" : ""}</button>`).join('')}
       </div>

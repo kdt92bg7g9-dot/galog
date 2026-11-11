@@ -66,7 +66,7 @@
     var j; try { j = JSON.parse(raw); } catch (e) { out.fatal = 'JSON 형식이 맞지 않아요. AI에게 「JSON만 다시 출력해 주세요」라고 요청해 보세요.'; return out; }
     if (!j || j.schema !== SCHEMA) { out.fatal = '이 JSON은 Business 옮기기용 형식이 아니에요. 「AI 명령어 복사」로 받은 명령어로 다시 만들어 주세요.'; return out; }
     var names = ['entries', 'items', 'stock', 'fixed_costs', 'partners', 'bills'], any = false;
-    for (var q = 0; q < names.length; q++) { var arr = j[names[q]]; if (arr == null) continue; if (!Array.isArray(arr)) { out.fatal = names[q] + ' 는 목록이어야 해요.'; return out; } if (arr.length > MAX) { out.fatal = names[q] + ' 가 ' + MAX + '건을 넘습니다(지금 ' + arr.length + '건). 나눠서 붙여 넣어 주세요.'; return out; } if (arr.length) any = true; }
+    for (var q = 0; q < names.length; q++) { var arr = j[names[q]]; if (arr == null) continue; if (!Array.isArray(arr)) { out.fatal = names[q] + ' 는 목록이어야 해요.'; return out; } if (arr.length > MAX) { out.fatal = names[q] + ' 가 ' + MAX + '건을 넘어요(지금 ' + arr.length + '건). 나눠서 붙여 넣어 주세요.'; return out; } if (arr.length) any = true; }
     if (!any) { out.fatal = '옮길 내용이 없어요.'; return out; }
     if (Array.isArray(j.skipped)) out.skipped = j.skipped.slice(0, 20).map(function (x) { return String((x && x.reason) || x || '').slice(0, 120); }).filter(Boolean);
     var have = {}; (cats || []).forEach(function (c) { have[c.kind + '|' + c.name] = 1; });

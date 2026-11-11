@@ -43,7 +43,7 @@ label.tiny{font-size:11px;color:var(--mid)}input[type=number]{font:inherit;font-
     <p class="sub">7일 무료 체험이 끝난 Free 이용자가 「Redeem Code 요청하기」에서 제출한 설문과, 그에 따라 자동 발급된 코드를 모아 봐요. 이메일은 표시하지 않아요.</p>
     <div id="tr-box" style="margin-top:10px">불러오는 중이에요</div>
     <div class="row" style="align-items:flex-end">
-      <label class="tiny">자동 발급<br><select id="tr-on"><option value="1">켜기</option><option value="0">끄기(안내만 표시)</option></select></label>
+      <label class="tiny">자동 발급<br><select id="tr-on"><option value="1">켜기</option><option value="0">끄기(플랜 업그레이드 안내만)</option></select></label>
       <label class="tiny">코드로 여는 이용 기간(일)<br><input id="tr-dur" type="number" min="1" max="3650" step="1" style="width:110px"></label>
       <label class="tiny">발급 후 코드 사용 기한(일)<br><input id="tr-val" type="number" min="1" max="365" step="1" style="width:110px"></label>
       <label class="tiny">「이용한 서비스」 기준(하루 화면 시간, 초)<br><input id="tr-sec" type="number" min="0" max="3600" step="10" style="width:110px"></label>
@@ -54,7 +54,7 @@ label.tiny{font-size:11px;color:var(--mid)}input[type=number]{font:inherit;font-
       <button id="tr-save" class="primary">발급 설정 저장</button>
       <button id="tr-dl">설문 응답 CSV 내려받기</button>
     </div>
-    <p class="sub" style="margin-top:8px">※ 발급된 코드는 회원·멤버십 관리의 코드 목록에서 메모 「[자동 발급]」으로 확인하고 중지할 수 있어요. 추천 등급은 체험 기간에 쓴 서비스 수가 모두 들어가는 가장 작은 등급이에요. 최대 등급을 넘거나, 같은 이메일로 받은 적이 있거나, 체험 중 기록이 없으면 「팀 확인」으로 넘어가고 알림센터에 알려 드려요(이용자는 메신저로 문의).</p>
+    <p class="sub" style="margin-top:8px">※ 자동 발급을 끄면 체험이 끝난 이용자에게 설문·코드 대신 「플랜 업그레이드」 버튼만 보여요. 발급 화면에는 「자동 발급 코드로 받은 멤버십 권한은 정책에 따라 회수될 수 있고, 회수 최소 30일 전에 공지한다」는 안내가 함께 표시돼요. 발급된 코드는 회원·멤버십 관리의 코드 목록에서 메모 「[자동 발급]」으로 확인하고 중지할 수 있어요. 추천 등급은 체험 기간에 쓴 서비스 수가 모두 들어가는 가장 작은 등급이에요. 최대 등급을 넘거나, 같은 이메일로 받은 적이 있거나, 체험 중 기록이 없으면 「팀 확인」으로 넘어가고 알림센터에 알려 드려요(이용자는 메신저로 문의).</p>
   </div>
   <div class="card" id="guard"><h2>부정 이용 감시 · 계정 이용 제한</h2>
     <p class="sub">같은 IP 에서 자동 발급·설문이 몰리거나 사람이 할 수 없는 속도로 요청하면 그 IP 를 막고 계정 이용을 제한해요. 제한된 계정은 풀기 전까지 서비스 화면을 쓸 수 없어요(메신저 문의는 가능). IP 는 되돌릴 수 없는 값으로만 저장해요.</p>

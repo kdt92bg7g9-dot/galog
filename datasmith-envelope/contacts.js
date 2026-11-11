@@ -1,4 +1,4 @@
-/* Envelope — 주소록 (연락처·계좌번호 보관) · .vcf/연락처 선택/CSV 가져오기 · CSV 일괄 추가·수정 · 체크박스 일괄 삭제
+/* Envelope — 주소록 (연락처·계좌번호 보관) · .vcf/연락처 선택/CSV 불러오기 · CSV 일괄 추가·수정 · 체크박스 일괄 삭제
    · 이용자 본인 계정 안에만 저장(SQL 1038, RLS). 지인에게 연락하거나 정보를 보내는 기능은 없습니다.
    · 주민등록번호 형태는 저장하지 않습니다(화면 + 서버 이중 차단). 계좌번호는 목록에서 가려 보여 주고 눌러야 보입니다. */
 (function () {
@@ -122,7 +122,7 @@
     Promise.all(jobs).then(function () { sortRows(); draw(); C.toast('삭제를 되돌렸어요'); }).catch(function (e) { C.toast('되돌리지 못했어요 — ' + errOf(e), true); });
   }
 
-  /* ---------- 가져오기 (연락처 앱 · .vcf · CSV) ---------- */
+  /* ---------- 불러오기 (연락처 앱 · .vcf · CSV) ---------- */
   function csvCell(v) { v = v == null ? '' : String(v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }
   var HDR = ['id', '이름', '전화번호', '관계', '은행', '계좌번호', '예금주', '메모'];
   function toCsv(L) { return '﻿' + [HDR.join(',')].concat(L.map(function (r) { return [r.id, r.name, r.phone, relKo(r.relation), r.bank, r.account_no, r.holder, r.memo].map(csvCell).join(','); })).join('\r\n'); }
@@ -132,7 +132,7 @@
     var head = rows[0].map(function (h) { return key(h).replace(/[()]/g, ''); }), idx = {}, hasHead = false;
     Object.keys(HM).forEach(function (f) { HM[f].forEach(function (n) { var i = head.indexOf(key(n)); if (i >= 0 && idx[f] == null) { idx[f] = i; if (f === 'name') hasHead = true; } }); });
     if (!hasHead) { idx = { name: 0, phone: 1, relation: 2, bank: 3, account_no: 4, holder: 5, memo: 6 }; } else rows = rows.slice(1);
-    if (rows.length > 5000) return { error: '한 번에 5,000명까지 가져올 수 있어요.' };
+    if (rows.length > 5000) return { error: '한 번에 5,000명까지 불러올 수 있어요.' };
     return { items: rows.map(function (r) { var g = function (f) { var v = idx[f] == null ? '' : String(r[idx[f]] || '').trim(); return v.replace(/^'(?=[=+\-@])/, ''); }; return { id: g('id'), name: g('name'), phone: g('phone'), relation: g('relation'), bank: g('bank'), account_no: g('account_no'), holder: g('holder'), memo: g('memo') }; }) };
   }
   function qp(s) { try { return decodeURIComponent(s.replace(/=\r?\n/g, '').replace(/=([0-9A-F]{2})/gi, '%$1')); } catch (e) { return s; } }
@@ -170,7 +170,7 @@
     }).catch(function () { C.toast('연락처를 불러오지 못했어요. 파일로 올려 보세요.', true); });
   }
   function prepare(res, src) {
-    if (res.error) return C.toast(res.error, true); if (!res.items.length) return C.toast('가져올 연락처가 보이지 않아요.', true);
+    if (res.error) return C.toast(res.error, true); if (!res.items.length) return C.toast('불러올 연락처가 보이지 않아요.', true);
     var byKey = {}, byId = {}, byNamePhone = {}; A.rows.forEach(function (r) { (byKey[key(r.name)] = byKey[key(r.name)] || []).push(r); byId[r.id] = r; byNamePhone[key(r.name) + '|' + (r.phone || '').replace(/\D/g, '')] = r; });
     var seen = {}, items = res.items.map(function (o, i) {
       var b = build(o), it = { line: i + 1, v: b.v, err: b.err, action: 'add', target: null };
@@ -190,10 +190,10 @@
   function cnt(a) { return A.imp.items.filter(function (x) { return x.action === a; }).length; }
   function viewPreview() {
     var I = A.imp, add = cnt('add'), upd = cnt('upd'), skip = cnt('skip'), er = cnt('err');
-    return '<div class="card"><h2>가져오기 미리보기</h2><div class="kpis"><div class="kpi"><div class="l">새로 추가</div><div class="v num">' + add + '</div></div><div class="kpi"><div class="l">수정</div><div class="v num">' + upd + '</div></div><div class="kpi"><div class="l">건너뜀</div><div class="v num">' + skip + '</div></div><div class="kpi"><div class="l">오류</div><div class="v num">' + er + '</div></div></div>'
+    return '<div class="card"><h2>불러오기 미리보기</h2><div class="kpis"><div class="kpi"><div class="l">새로 추가</div><div class="v num">' + add + '</div></div><div class="kpi"><div class="l">수정</div><div class="v num">' + upd + '</div></div><div class="kpi"><div class="l">건너뜀</div><div class="v num">' + skip + '</div></div><div class="kpi"><div class="l">오류</div><div class="v num">' + er + '</div></div></div>'
       + (upd ? '<p class="sub" style="margin-top:8px">「수정」은 이미 있는 사람(같은 이름·전화번호 또는 파일의 id)에게 새 내용을 덮어써요. 되돌릴 수 없으니 필요하면 먼저 지금 주소록을 CSV로 내려받아 두세요.</p>' : '')
       + '<div class="row" style="margin-top:12px"><button class="btn" data-act="abimpcancel">취소</button><button class="btn pri" data-act="abimpgo"' + (add + upd ? '' : ' disabled') + '>' + (add + upd) + '명 반영하기</button></div>'
-      + '</div><div class="card" style="overflow:auto"><table class="tbl pv"><thead><tr><th>줄</th><th>상태</th><th>이름</th><th>전화</th><th>비고</th></tr></thead><tbody>' + I.items.slice(0, 200).map(function (x) { return '<tr class="' + (x.action === 'err' ? 'bad' : x.action === 'skip' ? 'dup' : '') + '"><td>' + x.line + '</td><td>' + ({ add: '추가', upd: '수정', skip: '건너뜀', err: '오류' })[x.action] + '</td><td>' + esc(x.v.name) + '</td><td>' + esc(x.v.phone || '') + '</td><td>' + esc(x.err || x.note || '') + '</td></tr>'; }).join('') + '</tbody></table>'
+      + '</div><div class="card" style="overflow:auto"><table class="tbl pv"><thead><tr><th>줄</th><th>상태</th><th>이름</th><th>전화</th><th>메모</th></tr></thead><tbody>' + I.items.slice(0, 200).map(function (x) { return '<tr class="' + (x.action === 'err' ? 'bad' : x.action === 'skip' ? 'dup' : '') + '"><td>' + x.line + '</td><td>' + ({ add: '추가', upd: '수정', skip: '건너뜀', err: '오류' })[x.action] + '</td><td>' + esc(x.v.name) + '</td><td>' + esc(x.v.phone || '') + '</td><td>' + esc(x.err || x.note || '') + '</td></tr>'; }).join('') + '</tbody></table>'
       + (I.items.length > 200 ? '<p class="sub">미리보기는 200줄까지만 보여 드려요(전체 ' + I.items.length + '줄 처리).</p>' : '')
       + '</div>';
   }
@@ -210,7 +210,7 @@
     var canPick = !!(navigator.contacts && navigator.contacts.select && window.ContactsManager);
     C.sheet('<h2>연락처 불러오기 · CSV</h2>'
       + (canPick ? '<div class="warn"><b>이 기기에서는 연락처 앱에서 바로 고를 수 있어요.</b><br><button class="btn pri" data-m="pick" style="margin-top:8px">연락처에서 선택</button></div>' : '')
-      + '<div class="warn"><b>① 휴대폰 연락처 파일(.vcf)</b><br><span class="sub">아이폰·갤럭시 모두 연락처 앱에서 <b>.vcf</b> 파일로 내보낼 수 있어요. 아이폰은 웹에서 연락처를 바로 열 수 없어 이 방법을 써요.<br>· 갤럭시: 연락처 앱 → 메뉴(≡) → 연락처 관리 → 연락처 가져오기/내보내기 → 내보내기<br>· 아이폰: 연락처 앱에서 사람을 골라 「연락처 공유」(여러 명은 iCloud.com 의 주소록에서 선택 후 vCard 내보내기)<br>기종·버전에 따라 메뉴 이름이 조금 다를 수 있어요.</span></div>'
+      + '<div class="warn"><b>① 휴대폰 연락처 파일(.vcf)</b><br><span class="sub">아이폰·갤럭시 모두 연락처 앱에서 <b>.vcf</b> 파일로 내보낼 수 있어요. 아이폰은 웹에서 연락처를 바로 열 수 없어 이 방법을 써요.<br>· 갤럭시: 연락처 앱 → 메뉴(≡) → 연락처 관리 → 연락처 불러오기/내보내기 → 내보내기<br>· 아이폰: 연락처 앱에서 사람을 골라 「연락처 공유」(여러 명은 iCloud.com 의 주소록에서 선택 후 vCard 내보내기)<br>기종·버전에 따라 메뉴 이름이 조금 다를 수 있어요.</span></div>'
       + '<div class="warn"><b>② CSV 파일로 한꺼번에 추가·수정</b><br><span class="sub">양식을 내려받아 엑셀에서 채운 뒤 올리세요. 「현재 주소록 CSV」를 내려받아 고쳐 올리면 <b>일괄 수정</b>이 됩니다(id 칸은 지우지 마세요). 엑셀에서 앞자리 0 이 사라져도 전화번호는 자동 보정돼요.</span><div class="row" style="margin-top:8px"><button class="btn sm" data-m="tpl">양식 내려받기</button><button class="btn sm" data-m="cur">현재 주소록 CSV 내려받기</button></div></div>'
       + '<label class="btn pri" style="margin-top:10px">파일 선택 (.vcf · .csv)<input id="ab-file" type="file" accept=".vcf,.csv,.txt,text/vcard,text/csv" hidden></label>'
       + '<div class="row" style="margin-top:10px"><span class="grow"></span><button class="btn" data-m="cancel">닫기</button></div>').then(function (v) {

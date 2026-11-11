@@ -10,7 +10,7 @@ export default function PrivacyPage() {
         <h2 className="text-[16px] font-extrabold tracking-[-0.02em]">DATASMITH 개인정보 처리방침</h2>
       </div>
       <section className="card card-pad">
-        <p className="sub">정책은 DATASMITH로 통합되었습니다. 잠시 후 이동합니다.</p>
+        <p className="sub">정책은 DATASMITH로 통합됐어요. 잠시 후 이동해요.</p>
         <p className="mt-1.5">
           <a href="https://datasmith.co.kr/policies/privacy.html" className="underline">DATASMITH 개인정보 처리방침</a>
         </p>

@@ -1,4 +1,4 @@
-/* Envelope — 데이터 규칙·가져오기 변환·경조사비 참고 (화면 코드 app.js 와 분리)
+/* Envelope — 데이터 규칙·불러오기 변환·경조사비 참고 (화면 코드 app.js 와 분리)
    · 이 파일은 외부 서버·AI 를 호출하지 않습니다. 모든 계산은 이용자 기기 안에서 이루어집니다. */
 (function () {
   'use strict';
@@ -167,7 +167,7 @@
     if (data == null) return { error: '붙여넣은 내용에서 JSON을 찾지 못했어요. AI 답변 전체를 그대로 붙여넣어 주세요.' };
     var list = Array.isArray(data) ? data : (data.entries || data.items || data.records || data.data);
     if (!Array.isArray(list)) return { error: 'entries 목록이 보이지 않아요. 안내문대로 AI에게 다시 요청해 보세요.' };
-    if (list.length > 5000) return { error: '한 번에 5,000건까지 가져올 수 있어요.' };
+    if (list.length > 5000) return { error: '한 번에 5,000건까지 불러올 수 있어요.' };
     return { items: list.map(function (o, i) { var b = build({ date: o.date || o.event_date || o['날짜'], direction: o.direction || o['방향'], kind: o.kind || o['구분'], kind_label: o.kind_label, person: o.person || o.name || o['이름'], relation: o.relation || o['관계'], amount: o.amount != null ? o.amount : o['금액'], gift: o.gift || o['형태'], attended: o.attended != null ? o.attended : o['참석'], invited: o.invited != null ? o.invited : o['초대'], memo: o.memo || o['메모'] }); b.line = i + 1; b.raw = JSON.stringify(o).slice(0, 80); return b; }) };
   }
 

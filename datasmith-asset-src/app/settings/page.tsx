@@ -60,7 +60,7 @@ export default function SettingsPage() {
       <Link prefetch={false} href="/shared/" className="btn-ghost w-full">함께 보는 항목</Link>
       <AccountSecurityPanel />
       <CloudBackupPanel />
-      <Link prefetch={false} href="/reports/" className="btn-ghost w-full">월별 리포트 · 장부 내려받기</Link>
+      <Link prefetch={false} href="/reports/" className="btn-ghost w-full">월별 보고서 · 장부 내려받기</Link>
 
       <BackupPanel />
 
