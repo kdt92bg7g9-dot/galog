@@ -261,6 +261,6 @@
     var on = b.getAttribute('data-on') === '1'; el.textContent = on ? mask(r.account_no) : (r.account_no || ''); b.setAttribute('data-on', on ? '0' : '1'); b.textContent = on ? '계좌 보기' : '가리기';
   };
   C.ACT.abxadd = function (b) { var nm = b.getAttribute('data-name') || ''; var ov = b.closest('.ov'); var cb = ov && ov.querySelector('[data-m="cancel"]'); if (cb) cb.click(); setTimeout(function () { openForm({ relation: 'friend', name: nm }); }, 60); };
-  var pre = 0, piv = setInterval(function () { if (A.loaded || ++pre > 60) return clearInterval(piv); if (C.S && C.S.sb && !A.loading) load(); }, 700);   // 로그인 뒤 조용히 미리 불러옴
+  var pre = 0, piv = setInterval(function () { if (A.loaded || ++pre > 60) return clearInterval(piv); if (C.S && C.S.sb && C.S.uid && !A.loading) load(); }, 700);   // 로그인 뒤 조용히 미리 불러옴
   C.ext = { view: view, after: after, cardHtml: cardHtml, reset: function () { A.loaded = false; A.rows = []; A.imp = null; A.sel = {}; A.selecting = false; }, count: function () { return A.rows.length; }, csv: function () { return toCsv(A.rows); } };
 })();

@@ -174,9 +174,9 @@
     set: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'
   };
   var SUBS = { people: '사람별 정리', ab: '주소록', imp: '한 번에 불러오기', card: '카드 메시지' };
-  var SUBD = { people: '사람마다 주고받은 경조사비를 한눈에', ab: '휴대폰 연락처·CSV 로 지인 목록 관리', imp: '엑셀·CSV·AI 정리 결과를 한 번에 옮기기', card: '축하·위로 말을 카드 이미지로 만들어 직접 전하기' };
+  var SUBD = { people: '사람별로 주고받은 금액과 더 보낼 곳을 한눈에', ab: '지인의 이름·연락처·계좌를 모아 두고 기록에 바로 연결', imp: '엑셀·CSV 로 적어 둔 옛 장부를 한 번에 옮기기', card: '축하·위로 말을 예쁜 카드 이미지로 만들어 전하기' };
   function head() {
-    return '<div class="head"><div class="grow"><div class="tag"><span class="ltlogo"><img src="/lifeties/logo.png" alt="Lifeties" width="104" height="22"></span></div><h1>경조사 장부</h1><p class="sub">기쁜 일 슬픈 일에 주고받은 경조사비를 기록해요</p></div></div>'
+    return '<div class="head"><div class="grow"><div class="tag"><button type="button" class="ltlogo" data-act="gohome" aria-label="홈으로"><img src="/lifeties/logo.png" alt="Lifeties" width="104" height="22"></button></div><h1>경조사 장부</h1><p class="sub">기쁜 일 슬픈 일에 주고받은 경조사비를 기록해요</p></div></div>'
       + '<div class="tabs" role="tablist">' + TABS.map(function (t) { return '<button role="tab" aria-selected="' + (S.tab === t[0] || (t[0] === 'hub' && !!SUBS[S.tab])) + '" data-act="tab" data-v="' + t[0] + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (TICON[t[0]] || '') + '</svg>' + t[1] + '</button>'; }).join('') + '</div>'
       + (SUBS[S.tab] ? '<div class="crumb"><button class="btn sm" data-act="tab" data-v="hub">‹ 기록관리</button><b>' + SUBS[S.tab] + '</b></div>' : '');
   }
@@ -230,7 +230,14 @@
     drawCard();
   }
   function cmBlob(cb) { drawCard(); $('cm-cv').toBlob(cb, 'image/png'); }
-  function viewHub() { return '<div class="hub">' + Object.keys(SUBS).map(function (k) { return '<button type="button" class="hubc" data-act="tab" data-v="' + k + '"><b>' + esc(SUBS[k]) + '</b><span>' + esc(SUBD[k]) + '</span><i aria-hidden="true">›</i></button>'; }).join('') + '</div>'; }
+  var HICON = {
+    people: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.2a3.2 3.2 0 0 1 0 5.6M18 14.4c1.8.8 3 2.6 3 4.6"/></svg>',
+    ab: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="2.6"/><path d="M8 17c.6-2 2.2-3 4-3s3.4 1 4 3M3 8h2M3 12h2M3 16h2"/></svg>',
+    imp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>',
+    card: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>'
+  };
+  var HTONE = { people: 'a', ab: 'b', imp: 'c', card: 'd' };
+  function viewHub() { return '<div class="hub">' + Object.keys(SUBS).map(function (k) { return '<button type="button" class="hubc" data-act="tab" data-v="' + k + '"><em class="hic t-' + HTONE[k] + '" aria-hidden="true">' + HICON[k] + '</em><b>' + esc(SUBS[k]) + '</b><span>' + esc(SUBD[k]) + '</span><i aria-hidden="true">›</i></button>'; }).join('') + '</div>'; }
   function foot() { return '<p class="note">경조사 기록은 내 계정에만 저장되고 다른 이용자에게 공개되지 않아요. 지인의 이름·연락처·계좌번호 같은 <b>다른 사람의 정보</b>는 경조사 용도로만 보관해 주세요(주민등록번호는 저장되지 않아요). 「경조사비 참고」의 일반 범위는 많이 쓰는 관행을 정리한 참고값이에요. 공식 기준이나 통계는 아니에요. 문의: ' + MAIL + '</p>' + coInfo(); }
   /* 회사 정보 — 시안용 가짜 값이 섞여 있어요(출시 전 실제 값으로 교체) */
   function coInfo() {
@@ -644,9 +651,63 @@
   }
 
   /* ---------- 준비 (경조사비 참고) ---------- */
+  /* 받은 모바일 청첩장·부고 문구에서 날짜·시간·장소·링크를 찾아 예정 기록 초안으로 — 문구는 이 기기 안에서만 읽고, 저장은 확인 뒤에만 해요 */
+  function parseInvite(t) {
+    t = String(t || ''); var o = { kind: 'wedding', label: '', word: '청첩장', date: '', time: '', place: '', link: '', names: '', relation: 'friend', sub: '' }, m, now = new Date(), y = now.getFullYear();
+    m = /https?:\/\/[^\s)>"']+/.exec(t); if (m) o.link = m[0];
+    /* 경조사 종류 — 위에서부터 먼저 맞는 것으로 정해요 */
+    var K = [
+      [/부고|訃告|별세|영면|상을 당|부친상|모친상|본인상|빙부상|빙모상|장인상|장모상|시부상|시모상|조부상|조모상|형제상|배우자상|장례|빈소|발인|삼가 고인/, 'funeral', '', '부고'],
+      [/청첩|결혼식|결혼합니다|화촉|신랑|신부|웨딩|예식/, 'wedding', '', '청첩장'],
+      [/돌잔치|돌잡이|첫돌|첫 생일|돌을 맞|백일잔치|백일/, 'baby', '', '초대'],
+      [/출산|득남|득녀|순산|아기가 태어/, 'etc', '출산', '소식'],
+      [/칠순|팔순|환갑|회갑|고희|희수|산수|미수|생신|생일|반수연/, 'birthday', '', '초대'],
+      [/집들이|입주|이사/, 'housewarm', '', '초대'],
+      [/개업|오픈식|개원|창립|준공|기념식/, 'etc', '개업', '초대'],
+      [/졸업|학위수여/, 'etc', '졸업식', '초대'],
+      [/입학/, 'etc', '입학식', '초대'],
+      [/퇴임|정년|퇴직|송별|환송/, 'etc', '퇴임식', '초대'],
+      [/승진|취임|영전|당선/, 'etc', '승진', '소식'],
+      [/상견례/, 'etc', '상견례', '초대'],
+      [/병문안|입원|쾌유|수술/, 'etc', '병문안', '소식'],
+      [/결혼기념|금혼|은혼|리마인드/, 'etc', '기념일', '초대']
+    ];
+    for (var k = 0; k < K.length; k++) { if (K[k][0].test(t)) { o.kind = K[k][1]; o.label = K[k][2]; o.word = K[k][3]; break; } if (k === K.length - 1) { o.kind = 'etc'; o.label = ''; o.word = '초대'; } }
+    /* 날짜 — 부고는 발인(장례) 날짜를 먼저, 없으면 처음 나온 날짜 */
+    var scope = t; if (o.kind === 'funeral' && (m = /발인[^\n]{0,40}/.exec(t))) { var tt = m[0]; if (/\d{1,2}\s*월\s*\d{1,2}\s*일|\d{1,2}[.\/]\d{1,2}/.test(tt)) scope = tt; }
+    var mo, da, yy;
+    if ((m = /(20\d{2})\s*[년.\-\/]\s*(\d{1,2})\s*[월.\-\/]\s*(\d{1,2})/.exec(scope))) { yy = +m[1]; mo = +m[2]; da = +m[3]; }
+    else if ((m = /(\d{1,2})\s*월\s*(\d{1,2})\s*일/.exec(scope))) { yy = y; mo = +m[1]; da = +m[2]; if (new Date(yy, mo - 1, da) < new Date(now.getFullYear(), now.getMonth(), now.getDate() - 30)) yy = y + 1; }
+    else if ((m = /(?:^|[^\d])(\d{1,2})[.\/](\d{1,2})(?:\s|\(|$)/.exec(scope))) { yy = y; mo = +m[1]; da = +m[2]; if (new Date(yy, mo - 1, da) < new Date(now.getFullYear(), now.getMonth(), now.getDate() - 30)) yy = y + 1; }
+    if (mo >= 1 && mo <= 12 && da >= 1 && da <= 31) o.date = yy + '-' + ('0' + mo).slice(-2) + '-' + ('0' + da).slice(-2);
+    if ((m = /(오전|오후)\s*(\d{1,2})\s*시(?:\s*(\d{1,2})\s*분|\s*반)?/.exec(t))) o.time = m[1] + ' ' + m[2] + '시' + (m[3] ? ' ' + m[3] + '분' : /시\s*반/.test(m[0]) ? ' 30분' : '');
+    else if ((m = /(\d{1,2}):(\d{2})/.exec(t))) o.time = m[1] + ':' + m[2];
+    if ((m = /(?:장소|예식장|위치|빈소|장례식장|식장)\s*[:：]\s*([^\n]+)/.exec(t))) o.place = m[1].trim().slice(0, 60);
+    else { var ls = t.split(/\n/); for (var i = 0; i < ls.length; i++) { if (/웨딩|컨벤션|호텔|예식장|하우스|채플|장례식장|병원|추모|레스토랑|홀/.test(ls[i]) && ls[i].length < 60 && !/https?:/.test(ls[i])) { o.place = ls[i].trim(); break; } } }
+    /* 이름 */
+    if (o.kind === 'wedding') { if ((m = /신랑\s*[:：]?\s*([가-힣]{2,4})[\s\S]{0,20}?신부\s*[:：]?\s*([가-힣]{2,4})/.exec(t))) o.names = '신랑 ' + m[1] + '·신부 ' + m[2]; }
+    if (o.kind === 'funeral') {
+      if ((m = /(?:故|고)\s*([가-힣]{2,4})(?:\s*님)?/.exec(t))) o.names = '故 ' + m[1];
+      var sj = /([가-힣]{2,4})\s*(?:님\s*)?(부친상|모친상|본인상|빙부상|빙모상|장인상|장모상|시부상|시모상|조부상|조모상|형제상|배우자상)/.exec(t); if (sj) { o.sub = sj[2]; if (!o.names) o.names = sj[1] + ' ' + sj[2]; }
+      if (!o.sub && (m = /(부친상|모친상|본인상|빙부상|빙모상|장인상|장모상|시부상|시모상|조부상|조모상|형제상|배우자상)/.exec(t))) o.sub = m[1];
+      if ((m = /상주\s*[:：]?\s*([^\n]{2,30})/.exec(t))) o.names = (o.names ? o.names + ' · ' : '') + '상주 ' + m[1].trim();
+      if ((m = /발인\s*[:：]?\s*([^\n]{2,30})/.exec(t))) o.sub = (o.sub ? o.sub + ' · ' : '') + '발인 ' + m[1].trim();
+    }
+    if (o.kind === 'baby' || o.kind === 'birthday') { if ((m = /([가-힣]{2,4})\s*(?:의|이의)?\s*(?:첫\s*돌|돌잔치|돌|백일|생신|칠순|팔순|환갑|회갑)/.exec(t))) o.names = m[1]; }
+    /* 보낸 사람 서명으로 관계 짐작 */
+    if (/회사|팀|부서|직장|사우|대표|이사님|과장|부장|차장|대리/.test(t)) o.relation = 'work'; else if (/동창|동기|졸업|학번|학교|선배|후배/.test(t)) o.relation = 'school'; else if (/삼촌|이모|고모|사촌|큰아버지|작은아버지|외삼촌|조카|친척/.test(t)) o.relation = 'relative'; else if (/아들|딸|엄마|아빠|부모|동생|언니|오빠|누나|형|가족/.test(t)) o.relation = 'family';
+    return o;
+  }
+  var INV_WORD = {};
+  function invSample() { var d = new Date(); d.setDate(d.getDate() + 30); return '[모바일 청첩장] 두 사람이 하나가 되는 날 초대합니다.\n신랑 김민준 · 신부 이서연\n' + d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 토요일 오후 2시\n장소: 서울 [예식장 이름] 3층 그랜드홀\nhttps://example.com/invite/sample'; }
   function viewPrep() {
     var P = S.prep, a = D.advise(S.rows, P), p = people();
-    var h = '<div class="card"><h2>경조사비 기록하기</h2><p class="sub">경조사가 있을 때마다 바로 남겨 두세요. 이름과 금액만 적으면 돼요.</p><div class="row" style="gap:8px"><button class="btn pri" data-act="recout" style="flex:1">보낸 경조사비 기록</button><button class="btn" data-act="recin" style="flex:1">받은 경조사비 기록</button></div></div>'
+    var h = '<div class="card"><h2>청첩장 받았어요</h2><p class="sub">받은 청첩장·부고·돌잔치·칠순·집들이·개업·졸업 등 경조사 문자나 링크를 붙여 넣으면 날짜와 장소를 찾아 예정 기록으로 만들어 드려요. 확인하고 저장하면 돼요.</p>'
+      + (S.invShared ? '<p class="warn">공유로 받은 내용이에요. 아래 「일정으로 만들기」를 눌러 확인해 주세요.</p>' : '')
+      + '<textarea class="in" id="iv-text" rows="4" maxlength="1500" placeholder="받은 청첩장 문자나 링크를 여기에 붙여 넣어요">' + esc(S.invText || '') + '</textarea>'
+      + '<div class="row" style="margin-top:8px"><button type="button" class="btn pri" data-act="invparse">일정으로 만들기</button><button type="button" class="btn" data-act="invsample">예시 넣기</button></div>'
+      + '<p class="sub" style="margin-top:8px">다른 앱의 메시지를 자동으로 읽어 오지는 않아요. 붙여 넣거나, 안드로이드 크롬에서 앱처럼 설치해 두면 카카오톡 등의 「공유」로 바로 보낼 수 있어요.</p></div>'
+      + '<div class="card"><h2>경조사비 기록하기</h2><p class="sub">경조사가 있을 때마다 바로 남겨 두세요. 이름과 금액만 적으면 돼요.</p><div class="row" style="gap:8px"><button class="btn pri" data-act="recout" style="flex:1">보낸 경조사비 기록</button><button class="btn" data-act="recin" style="flex:1">받은 경조사비 기록</button></div></div>'
       + '<div class="card"><h2>경조사비 참고</h2><p class="sub">갈 곳의 종류와 관계를 고르면, 내 기록과 받은 경조사비를 바탕으로 금액을 알려 드려요.</p>'
       + '<div class="fld"><label>구분</label><select class="sel" id="pr-kind">' + opts(D.KINDS, P.kind) + '</select></div>'
       + '<div class="fld"><label>관계</label><select class="sel" id="pr-rel">' + opts(D.RELS, P.relation) + '</select></div>'
@@ -740,6 +801,7 @@
 
   /* ---------- 이벤트 ---------- */
   var ACT = {
+    gohome: function () { S.tab = 'book'; S.selecting = false; S.sel = {}; render(); try { window.scrollTo(0, 0); } catch (e) {} },
     tab: function (b) { S.tab = b.getAttribute('data-v'); S.selecting = false; S.sel = {}; render(); },
     dir: function (b) { S.dir = b.getAttribute('data-v'); S.limit = PAGE; render(); },
     add: function () { var P = S.prep; openEntry({ direction: 'out', kind: 'wedding', event_date: D.today(), person: '', relation: 'friend', amount: 0, gift: 'cash', attended: true, memo: '' }); },
@@ -756,6 +818,18 @@
     calsheet: function () { openCal(); },
     democode: function () { var el = $('lt-code'), v = el ? el.value : ''; if (!window.LIFETIES_DEMO) return; window.LIFETIES_DEMO.enter(v).then(function (ok) { if (ok) startDemo().catch(fail); else { var m = $('lt-msg'); if (m) m.textContent = '코드가 맞지 않아요. 다시 확인해 주세요.'; } }); },
     demoexit: function () { if (window.LIFETIES_DEMO) window.LIFETIES_DEMO.exit(); location.reload(); },
+    invsample: function () { S.invText = invSample(); S.invShared = false; render(); },
+    invparse: function () {
+      var el = $('iv-text'), t = el ? el.value : (S.invText || ''); S.invText = t;
+      if (!String(t).trim()) return toast('청첩장 문구나 링크를 붙여 넣어 주세요', true);
+      var o = parseInvite(t), d = new Date(); d.setDate(d.getDate() + 14);
+      var date = o.date || (d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2));
+      var parts = [o.word]; if (o.names) parts.push(o.names); if (o.sub) parts.push(o.sub); if (o.time) parts.push(o.time); if (o.place) parts.push(o.place); if (o.link) parts.push(o.link);
+      var memo = parts.join(' · ').slice(0, 200);
+      if (!o.date) toast('날짜를 찾지 못했어요. 직접 확인해 주세요', true);
+      S.invShared = false;
+      openEntry({ direction: 'out', kind: o.kind, kind_label: o.label || null, event_date: date, person: '', relation: o.relation, amount: 0, gift: 'cash', attended: true, memo: memo });
+    },
     send: function (b) { var r = byId(b.getAttribute('data-id')); if (r) openSend(r); },
     repay: function (b) { var r = byId(b.getAttribute('data-id')); if (!r) return; openEntry({ direction: 'out', kind: r.kind, kind_label: r.kind_label || null, event_date: D.today(), person: r.person, relation: r.relation, amount: r.amount || 0, gift: 'cash', attended: true, memo: '' }); },
     dyear: function (b) { S.dy = b.getAttribute('data-v'); render(); },
@@ -808,6 +882,13 @@
       S.uid = s.user.id; return Promise.resolve(S.sb.rpc('lifeties_has_access')).then(function (g) { if (!g || g.error || g.data !== true) { draw('<div class="card"><h2>아직 이용할 수 없어요</h2><p class="sub">Lifeties는 허용된 계정만 쓸 수 있어요. 이용을 원하면 ' + MAIL + '로 알려 주세요.</p></div>'); return; } try { S.sb.from(TABLE).select('kind_label').limit(1).then(function (x) { if (x && x.error) S.noLabel = true; }); S.sb.from(TABLE).select('invited').limit(1).then(function (x) { if (x && x.error) S.noInv = true; }); } catch (e) {} return loadAll().then(render); });
     }).catch(fail);
   }
-  document.addEventListener('DOMContentLoaded', function () { bind(); init(); });
+  /* 공유로 들어온 청첩장(안드로이드 설치형 웹앱의 공유 기능): 입력 탭에 채워 두고 확인을 기다려요 */
+  function takeShared() {
+    try {
+      var q = new URLSearchParams(location.search), t = [q.get('title'), q.get('text'), q.get('url')].filter(Boolean).join('\n').slice(0, 1500);
+      if (!t) return; S.invText = t; S.invShared = true; S.tab = 'prep'; history.replaceState(null, '', location.pathname);
+    } catch (e) {}
+  }
+  document.addEventListener('DOMContentLoaded', function () { bind(); takeShared(); init(); });
   window.ENVELOPE_CORE = { S: S, ACT: ACT, sheet: sheet, confirmDlg: confirmDlg, toast: toast, esc: esc, download: download, opts: opts, render: function () { render(); }, errMsg: errMsg, isMissing: isMissing };
 })();

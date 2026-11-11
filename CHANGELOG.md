@@ -1,5 +1,8 @@
 ## v3.13.2 — Lifeties 분리 (스테이징 전용) (2026-11-11)
 
+- Lifeties 「청첩장 받았어요」(입력 탭): 받은 청첩장·부고·돌잔치·칠순·집들이·개업·졸업·출산·승진 등 경조사 문자를 붙여 넣으면 종류·날짜·시간·장소·링크·이름(신랑신부·故·상주·발인)·관계를 찾아 예정 기록 초안으로 채움(저장은 확인 뒤). 이 기기 안에서만 분석, 서버로 보내지 않음. 안드로이드 설치형 웹앱 공유받기(manifest share_target) 추가, 실기기 미검증.
+- Lifeties 기록관리 목록에 아이콘·설명 보강, 로고를 누르면 홈으로 이동, 로그인 전 주소록 선불러오기 방지.
+- Lifeties 데모 계정(스테이징)에 청첩장·부고 예정 기록 3건 추가([데모]).
 - Envelope 를 운영 기준(v3.12.23)으로 되돌림(v3.13.0·3.13.1 의 홈 두 카드·추억·연간 보고서·카드 메시지는 Envelope 에서 제거).
 - 위 기능은 별개 프로젝트 「Lifeties」(/lifeties/)로 옮김. 기록은 lifeties_entries·lifeties_contacts 에만 저장, 접속은 lifeties_access(허용 목록)에 있는 계정만. 허용 목록은 최고관리자만 관리(admin-lifeties.html, 관리자 메뉴 「Lifeties 접속 관리」). 처음 허용: demo@datasmith.co.kr.
 - Lifeties 는 DATASMITH 와 별개라 약관·처리방침·brand·DS_SERVICES·서비스 소개에 넣지 않음(대표 지시 2026-11-11, docs/LIFETIES.md).

@@ -121,3 +121,12 @@ textarea.in{height:auto}
 .demobar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px;padding:8px 12px;border-radius:10px;background:#F6E3EA;color:#7A2742;font-size:12px;font-weight:500}
 .demobar button{border:0;background:none;color:#7A2742;font-weight:700;font-size:12px;text-decoration:underline;cursor:pointer;min-height:28px}
 .kpi .v{font-size:clamp(13px,4.3vw,17px);overflow-wrap:anywhere;line-height:1.3}
+
+/* 기록관리 목록: 아이콘 타일 */
+.hubc{grid-template-columns:44px 1fr 14px;column-gap:14px;align-items:center}
+.hubc .hic{grid-column:1;grid-row:1/3;width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-style:normal}
+.hubc .hic svg{width:22px;height:22px}
+.hubc b{grid-column:2}.hubc span{grid-column:2}.hubc i{grid-column:3}
+.hic.t-a{background:#E8ECFF;color:#2A3AA8}.hic.t-b{background:#E3F4EE;color:#17775A}.hic.t-c{background:#FFF1DC;color:#A66310}.hic.t-d{background:#FCE8EE;color:#B03A5F}
+
+button.ltlogo{background:none;border:0;padding:0;margin:0;cursor:pointer;display:inline-flex;font:inherit}

@@ -22,6 +22,9 @@
       rows.push({ id: nid(), user_id: 'demo', direction: dir, kind: k, event_date: ev, person: NAMES[(i * 3 + Math.floor(i / 4)) % 25], relation: RELS[(i * 5) % 7], amount: g === 'gift' ? a / 2 : a, gift: g, attended: !(i % 9 === 0 && ev <= ds(new Date())), invited: i % 11 !== 0,
         memo: '[데모] 둘러보기 ' + i + (i % 13 === 0 ? ' · 모바일 청첩장 받음' : i % 17 === 0 ? ' · 답례 필요' : ''), kind_label: k === 'etc' ? LABELS[i % 4] : null, created_at: new Date(Date.now() - i * 3600e3).toISOString(), updated_at: new Date().toISOString() });
     }
+    [['wedding', 12, '청첩장 · 신랑 김민준·신부 이서연 · 오후 2시 · 서울 [예식장 이름] · https://example.com/invite/1'], ['wedding', 26, '청첩장 · 오전 11시 30분 · 부산 [예식장 이름] · https://example.com/invite/2'], ['funeral', 4, '부고 · 빈소: [장례식장 이름] 3호실 · https://example.com/notice/1']].forEach(function (x, n) {
+      rows.push({ id: nid(), user_id: 'demo', direction: 'out', kind: x[0], event_date: off(x[1]), person: NAMES[n + 20], relation: RELS[n + 1], amount: 0, gift: 'cash', attended: true, invited: true, memo: '[데모] ' + x[2], kind_label: null, created_at: new Date().toISOString(), updated_at: new Date().toISOString() });
+    });
     var seen = {}, contacts = []; rows.forEach(function (r, n) { if (seen[r.person]) return; seen[r.person] = 1; contacts.push({ id: nid(), user_id: 'demo', name: r.person, phone: '010-0000-' + ('000' + (n + 1)).slice(-4), relation: r.relation, bank: BANKS[n % 3], account_no: '000-0000-' + ('00000' + n * 137).slice(-6), holder: r.person, memo: '[데모] 시험용 연락처', created_at: r.created_at, updated_at: r.created_at }); });
     return { lifeties_entries: rows, lifeties_contacts: contacts };
   }
