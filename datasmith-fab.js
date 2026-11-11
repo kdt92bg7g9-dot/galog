@@ -48,7 +48,13 @@
   function setOpen(o) { box.classList.toggle('open', !!o); box.querySelector('.fb').setAttribute('aria-expanded', o ? 'true' : 'false'); }
   box.addEventListener('click', function (e) {
     var it = e.target.closest('.fm button'); if (it) { setOpen(false); CFG.go(it.getAttribute('data-v')); return; }
-    if (e.target.closest('.fb')) { if (CFG.items) { if (!box.classList.contains('open')) fill(); setOpen(!box.classList.contains('open')); } else CFG.go(); }
+    if (e.target.closest('.fb')) {
+      /* v3.13.2 시안: ＋ 를 누르면 작은 메뉴 대신 「입력」 화면으로 바로 가요(입력 탭이 없을 때만 예전 방식) */
+      var tb = null, bs = document.querySelectorAll('.tabs button,.ds-tabs button');
+      for (var i = 0; i < bs.length; i++) { var lb = (bs[i].getAttribute('aria-label') || bs[i].title || bs[i].textContent || '').trim(); if (lb === '입력') { tb = bs[i]; break; } }
+      if (tb) { setOpen(false); tb.click(); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (x) { window.scrollTo(0, 0); } return; }
+      if (CFG.items) { if (!box.classList.contains('open')) fill(); setOpen(!box.classList.contains('open')); } else CFG.go();
+    }
   });
   document.addEventListener('pointerdown', function (e) { if (box.classList.contains('open') && !box.contains(e.target)) setOpen(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
