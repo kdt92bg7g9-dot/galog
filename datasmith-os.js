@@ -336,6 +336,7 @@
     var groups = (window.DS_CATS || []).map(function (c) { return { c: c, items: shown.filter(function (a) { return catOf[a.key] === c.key; }) }; }).filter(function (g) { return g.items.length; });
     var rest = shown.filter(function (a) { return !catOf[a.key] || !(window.DS_CATS || []).some(function (c) { return c.key === catOf[a.key]; }); });
     d.classList.toggle('grouped', groups.length > 0);
+    var gn = groups.length + (rest.length ? 1 : 0); d.classList.toggle('g1', gn === 1); d.classList.toggle('g2', gn === 2);
     d.innerHTML = groups.map(function (g) { return '<div class="dkg" role="group" aria-label="' + esc(g.c.name) + '"><div class="dkt">' + esc(g.c.name) + '</div>' + g.items.map(tile).join('') + '</div>'; }).join('')
       + (rest.length ? '<div class="dkg"><div class="dkt">&nbsp;</div>' + rest.map(tile).join('') + '</div>' : '')
       + (dockEdit ? '<button type="button" class="dk dkdone" data-dkdone="1"><span class="ic">✓</span><span class="lbl">완료</span></button>' : '<button type="button" class="dk dkpen" data-dkpen="1" aria-label="바로가기 편집"><span class="ic">✎</span><span class="lbl">편집</span></button>');
@@ -491,6 +492,58 @@
         .catch(function (e) { if (seq === loadSeq) showDataError(e); });
     });
   }
+  /* 가입 직후 「관심 분야」 고르기 → 고른 서비스만 앱 바로가기에 두고 → 이어서 홈 튜토리얼.
+     · 가입한 지 7일 안이고 아직 안 본 계정에만 한 번 떠요(기존 회원의 바로가기는 건드리지 않아요).
+     · 저장하는 것은 「봤다」 표시(onb)와 바로가기에서 뺄 서비스(dockHide)뿐 — 관심 분야 자체는 저장하지 않아요.
+     · 열려 있는 동안 window.__dsOnb='shown' 이라 튜토리얼(tutorial.js)이 기다렸다가 닫힌 뒤 시작해요. */
+  var onbDone = false;
+  function maybeOnboard() {
+    if (onbDone || document.getElementById('os-onb')) return;
+    if (P.onb) { window.__dsOnb = 'done'; return; }
+    var created = Date.parse(window.DS_user && window.DS_user.created_at), force = /[?&]onboard=1\b/.test(location.search);
+    if (!force && (!created || Date.now() - created > 7 * 864e5 || (P.dockHide && P.dockHide.length))) { window.__dsOnb = 'done'; return; }
+    var CATS = window.DS_CATS || [], SV = window.DS_SERVICES || [], catOf = {};
+    SV.forEach(function (x) { if (x.cat) catOf[x.key] = x.cat; });
+    if (!CATS.length) { window.__dsOnb = 'done'; return; }
+    onbDone = true; window.__dsOnb = 'shown';
+    var KO = { wealth: ['자산관리', '내 물건·자산과 매출을 기록해요'], health: ['건강', '운동과 반려동물 돌봄을 기록해요'], social: ['소셜', '경조사와 이력을 기록해요'] };
+    var pickC = {}, pickS = {}, step = 1;
+    var ov = document.createElement('div'); ov.id = 'os-onb'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'os-onb-h');
+    function chip(on, attrs, inner) { return '<button type="button" class="oc' + (on ? ' on' : '') + '" aria-pressed="' + !!on + '" ' + attrs + '>' + inner + '<i aria-hidden="true">✓</i></button>'; }
+    function draw() {
+      var h;
+      if (step === 1) {
+        h = '<p class="st">1 / 2</p><h2 id="os-onb-h">관심 있는 분야를 골라 주세요</h2><p class="sub">여러 개를 골라도 돼요. 고른 분야에 맞는 서비스를 추천해 드려요.</p><div class="ol">'
+          + CATS.map(function (c) { var k = KO[c.key] || [c.name, c.desc]; return chip(pickC[c.key], 'data-c="' + c.key + '"', '<span><b>' + esc(k[0]) + '</b><small>' + esc(k[1]) + '</small></span>'); }).join('')
+          + '</div><div class="ob"><button type="button" class="sk" data-o="skip">나중에 할게요</button><button type="button" class="pri" data-o="next"' + (CATS.some(function (c) { return pickC[c.key]; }) ? '' : ' disabled') + '>다음</button></div>';
+      } else {
+        var groups = CATS.map(function (c) { return { c: c, on: !!pickC[c.key], items: APPS.filter(function (a) { return catOf[a.key] === c.key; }) }; });
+        groups.sort(function (x, y) { return (y.on ? 1 : 0) - (x.on ? 1 : 0); });
+        h = '<p class="st">2 / 2</p><h2 id="os-onb-h">이 서비스들을 추천해요</h2><p class="sub">홈의 「앱 바로가기」에 둘 서비스를 확인해 주세요. 나중에 「편집」에서 언제든 바꿀 수 있어요.</p>'
+          + groups.map(function (g) {
+            return '<div class="og"><div class="ogt">' + esc(g.c.name) + (g.on ? '<em>추천</em>' : '') + '</div><div class="ol two">' + g.items.map(function (a) {
+              var lock = !appState(a.key).ok;
+              return chip(pickS[a.key], 'data-s="' + a.key + '" style="--scd:' + a.cd + '"', '<span><b>' + esc(a.name) + '</b><small>' + esc(a.lbl || a.desc || '') + (lock ? ' · 멤버십 확인 필요' : '') + '</small></span>');
+            }).join('') + '</div></div>';
+          }).join('')
+          + '<div class="ob"><button type="button" class="sk" data-o="back">이전</button><button type="button" class="pri" data-o="done"' + (APPS.some(function (a) { return pickS[a.key]; }) ? '' : ' disabled') + '>이대로 시작하기</button></div>';
+      }
+      ov.innerHTML = '<div class="bx">' + h + '</div>';
+      var f = ov.querySelector('.pri:not([disabled])') || ov.querySelector('.oc'); if (f) try { f.focus({ preventScroll: true }); } catch (e) {}
+    }
+    function close(patch) { ov.remove(); window.__dsOnb = 'done'; savePrefs(patch); }
+    ov.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('button'); if (!b) return;
+      var c = b.getAttribute('data-c'), sv = b.getAttribute('data-s'), o = b.getAttribute('data-o');
+      if (c) { pickC[c] = !pickC[c]; draw(); }
+      else if (sv) { pickS[sv] = !pickS[sv]; draw(); }
+      else if (o === 'next') { pickS = {}; APPS.forEach(function (a) { if (pickC[catOf[a.key]]) pickS[a.key] = true; }); step = 2; draw(); }
+      else if (o === 'back') { step = 1; draw(); }
+      else if (o === 'skip') close({ onb: 1 });
+      else if (o === 'done') { close({ onb: 1, dock: true, dockHide: APPS.filter(function (a) { return !pickS[a.key]; }).map(function (a) { return a.key; }) }); toast('고른 서비스를 앱 바로가기에 넣었어요.'); }
+    });
+    draw(); document.body.appendChild(ov);
+  }
   function finishLoad(seq, rs) {
     if (seq !== loadSeq) return;
     var saved = rs[2].d || {};
@@ -499,6 +552,7 @@
     notifs = fixN(rs[3].d || []); unread = rs[4].d || 0;
     if ((P.widgetOrder || []).indexOf('today') < 0) { var wo = (P.widgetOrder || []).slice(); wo.splice(Math.min(1, wo.length), 0, 'today'); P.widgetOrder = wo; }   /* 기존 회원의 저장된 순서에도 새 위젯을 시계 다음에 넣어요 */
     applyTheme(); renderAll();
+    maybeOnboard();
     /* 자가 복구: 가입 직후 7일 무료 이용이 시작되지 못한 계정(인스타그램 등 앱 안 브라우저에서 가입 메일 확인 등)을 한 번 시작해 줘요.
        이미 쓴 계정·유료 계정·관리자가 중지한 계정에는 서버가 거절하므로 아무 일도 일어나지 않아요 */
     try {
@@ -651,6 +705,7 @@
     try { sessionStorage.removeItem('ds_home_bounce'); } catch (e) {}
     email = session.user.email || ''; uid = session.user.id || '';
     window.DS_user = { id: session.user.id || '', created_at: session.user.created_at || '' };
+    window.__dsOnb = 'pending';            // 관심 분야 고르기를 띄울지 정해질 때까지 튜토리얼은 기다려요(finishLoad → maybeOnboard)
     (function () {   // 「안녕하세요, 이름님!」 — 가입 때 적은 이름(display_name), 소셜 로그인은 name, 없으면 이메일 앞부분
       var md = session.user.user_metadata || {}, nm = String(md.display_name || md.full_name || md.name || '').trim() || String(email).split('@')[0];
       nm = nm.replace(/[<>]/g, '').slice(0, 30);
