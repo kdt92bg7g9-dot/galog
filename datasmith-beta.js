@@ -55,7 +55,18 @@
       'html[data-ds-theme=dark] #ds-beta-ov .bx{background:#18181B;color:#F4F4F5}' +
       '#ds-beta-ov a{color:#6E58B8;text-decoration:underline}html[data-ds-theme=dark] #ds-beta-ov a{color:#C3B4F2}#ds-beta-ov h2{margin:0 0 8px;font-size:17px}#ds-beta-ov ul{margin:8px 0 14px;padding-left:18px}#ds-beta-ov li{margin:4px 0}' +
       '#ds-beta-ov button{width:100%;height:44px;border-radius:12px;border:0;background:#6E58B8;color:#fff;font:600 14px system-ui,sans-serif;cursor:pointer}' +
-      '@media print{#ds-beta-pill,#ds-beta-ov,.ds-beta-note{display:none!important}}';
+      '#ds-beta-bub{position:fixed;left:14px;bottom:calc(100px + env(safe-area-inset-bottom));z-index:2147482000;box-sizing:border-box;width:min(320px,calc(100vw - 28px));padding:14px 40px 14px 16px;border-radius:18px 18px 18px 6px;background:#2A2150;color:#F4F3EF;border:1px solid #6E58B8;box-shadow:0 18px 40px -16px rgba(20,12,60,.7);font:400 13px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;word-break:keep-all;transform-origin:18px calc(100% + 22px);animation:dsBubIn .45s cubic-bezier(.2,1.3,.3,1) both}' +
+      '#ds-beta-bub::after{content:"";position:absolute;left:18px;top:100%;border:8px solid transparent;border-top-color:#6E58B8;border-bottom:0}' +
+      '#ds-beta-bub b{display:block;font-size:14px;font-weight:700;margin-bottom:2px}#ds-beta-bub span{display:block}' +
+      '#ds-beta-bub .ins{margin-top:6px;color:#C3B4F2}#ds-beta-bub .ins button{background:none;border:0;padding:2px 0;font:inherit;font-weight:700;color:#fff;text-decoration:underline;cursor:pointer}' +
+      '#ds-beta-bub .x{position:absolute;top:6px;right:6px;width:30px;height:30px;border:0;border-radius:50%;background:none;color:inherit;font-size:18px;line-height:1;cursor:pointer;opacity:.75}#ds-beta-bub .x:hover{opacity:1;background:rgba(255,255,255,.12)}' +
+      '#ds-beta-bub.out{animation:dsBubOut .4s cubic-bezier(.5,0,.8,.4) forwards}' +
+      '#ds-beta-pill.pulse{animation:dsPillPulse .6s cubic-bezier(.2,1.4,.4,1)}' +
+      '@keyframes dsBubIn{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:none}}' +
+      '@keyframes dsBubOut{to{opacity:0;transform:scale(.12)}}' +
+      '@keyframes dsPillPulse{0%{transform:scale(1)}45%{transform:scale(1.25)}100%{transform:scale(1)}}' +
+      '@media (prefers-reduced-motion:reduce){#ds-beta-bub,#ds-beta-bub.out,#ds-beta-pill.pulse{animation:none}}' +
+      '@media print{#ds-beta-pill,#ds-beta-ov,.ds-beta-note,#ds-beta-bub{display:none!important}}';
     document.head.appendChild(st);
   }
 
@@ -101,32 +112,31 @@
     m.__beta = 1; fix(); new MutationObserver(function () { fix(); }).observe(m, { childList: true, characterData: true, subtree: true });
   }
 
-  /* 로그인·가입·환영 화면 안내 문구 */
-  /* 안내 숨김: 닫으면 1시간 동안 숨기고, 로그인 화면을 거치면(= 로그인할 때마다) 다시 보여줍니다. 기기별 저장(서버 저장 없음). */
-  var HIDE_KEY = 'ds-beta-hide-at', HIDE_MS = 60 * 60 * 1000;
-  function hiddenNow() { try { var t = +localStorage.getItem(HIDE_KEY) || 0; return t && Date.now() - t < HIDE_MS; } catch (e) { return false; } }
-  function setHidden() { try { localStorage.setItem(HIDE_KEY, String(Date.now())); } catch (e) {} }
-  function clearHidden() { try { localStorage.removeItem(HIDE_KEY); } catch (e) {} }
-
+  /* 베타 안내 = 「BETA」 알약에서 나오는 말풍선.
+     · 위쪽 가로 띠는 없앴어요. 로그인 화면을 거친 뒤 처음 열리는 화면에서 한 번, 알약 위로 말풍선이 떴다가 10초 뒤 알약 속으로 들어가요.
+     · 그 밖에는 알약만 보여요(누르면 자세한 안내). 기기에만 표시 여부를 적어 두고 서버에는 저장하지 않아요. */
+  var SHOW_KEY = 'ds-beta-bubble';
   function note() {
-    if (document.querySelector('.ds-beta-note') || !document.body) return;
     var isLogin = /login(\.html)?\/?$/.test(P);
-    if (isLogin) clearHidden(); else if (hiddenNow()) return;
-    /* 화면 맨 위(상단 메뉴 위)에 가로 띠로 표시 */
-    var d = document.createElement('div'); d.className = 'ds-beta-note'; d.setAttribute('role', 'note');
-    d.innerHTML = '<i>BETA</i><span class="tx"><b>' + NOTICE + '.</b> 느려지거나 멈출 수 있어요. 데이터는 나만 볼 수 있고, 중요한 기록은 백업을 권해요.' +
-      (INSTALLED ? '' : '<span class="ins">앱스토어·구글 플레이에는 없어요. <button type="button" data-ds-ins>' + INS_BTN + ' ›</button></span>') + '</span>' +
-      '<button type="button" class="mo">자세히</button>' +
-      '<button type="button" class="x" aria-label="안내 닫기 (1시간 뒤 다시 보여드려요)" title="닫기 (1시간 뒤 다시 보여드려요)">×</button>';
-    d.querySelector('.x').addEventListener('click', function () { setHidden(); d.remove(); });
-    d.querySelector('.mo').addEventListener('click', function () { sheet(); });
-    var ib = d.querySelector('[data-ds-ins]'); if (ib) ib.addEventListener('click', function () { sheet(true); });
-    document.body.insertBefore(d, document.body.firstChild);
+    if (isLogin) { try { localStorage.setItem(SHOW_KEY, '1'); } catch (e) {} return; }
+    var want = false; try { want = localStorage.getItem(SHOW_KEY) === '1'; } catch (e) {}
+    if (!want || document.getElementById('ds-beta-bub') || !document.body || /welcome(\.html)?\/?$/.test(P)) return;
+    try { localStorage.removeItem(SHOW_KEY); } catch (e) {}
+    var d = document.createElement('div'); d.id = 'ds-beta-bub'; d.setAttribute('role', 'note');
+    d.innerHTML = '<b>' + NOTICE + '</b><span>느려지거나 멈출 수 있어요. 데이터는 나만 볼 수 있고, 중요한 기록은 백업을 권해요.</span>' +
+      (INSTALLED ? '' : '<span class="ins">앱스토어·구글 플레이에는 없어요. <button type="button" data-ds-ins>' + INS_BTN + ' ›</button></span>') +
+      '<button type="button" class="x" aria-label="안내 닫기">×</button>';
+    var t = null, gone = false;
+    function away() { if (gone) return; gone = true; clearTimeout(t); d.classList.add('out'); setTimeout(function () { d.remove(); }, 420); var pl = document.getElementById('ds-beta-pill'); if (pl) { pl.classList.add('pulse'); setTimeout(function () { pl.classList.remove('pulse'); }, 700); } }
+    function arm(ms) { clearTimeout(t); t = setTimeout(away, ms); }
+    d.querySelector('.x').addEventListener('click', away);
+    var ib = d.querySelector('[data-ds-ins]'); if (ib) ib.addEventListener('click', function () { away(); sheet(true); });
+    d.addEventListener('mouseenter', function () { clearTimeout(t); }); d.addEventListener('mouseleave', function () { arm(4000); });
+    setTimeout(function () { if (!document.body) return; document.body.appendChild(d); arm(10000); }, 900);
   }
 
   function run() { css(); pill(); greet(); acct(); note(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
   /* 화면이 다시 그려져 사라지면 복구 (한 번만 가볍게) */
   var n = 0, iv = setInterval(function () { if (++n > 20) return clearInterval(iv); pill(); greet(); acct(); }, 1500);
-  setInterval(function () { if (!hiddenNow()) note(); }, 60000);   /* 열어 둔 채로 1시간이 지나면 다시 표시 */
 })();
