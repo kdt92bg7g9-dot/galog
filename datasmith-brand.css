@@ -257,3 +257,16 @@ html[data-ds-service="pet"] .chip.sig.on .pct.hi{color:#E0625C!important}
 .imgpick .imgpick__side{flex-direction:row!important;flex-wrap:wrap;align-items:center!important;gap:8px;min-width:0}
 .imgpick .imgpick__side .hint{flex:1 1 100%}
 label.btn{display:inline-flex!important;align-items:center;justify-content:center;line-height:1!important;margin:0!important;cursor:pointer}
+
+/* CV 입력 양식: 이름표와 입력칸, 칸과 칸 사이 간격을 한 가지 규칙으로(이름표–칸 6px, 칸–칸 16px) (2026-11-12) */
+html[data-ds-service="cv"] .field{gap:6px!important;margin:0!important}
+html[data-ds-service="cv"] .field>label,html[data-ds-service="cv"] .flabel{margin:0!important;font-size:12px!important;letter-spacing:0!important;text-transform:none!important;font-weight:600!important;line-height:1.3}
+html[data-ds-service="cv"] .field .hint{margin:0!important;line-height:1.5}
+html[data-ds-service="cv"] .row{gap:16px!important}
+html[data-ds-service="cv"] :is(.stack,.modal__body,.sheet__body,form)>.field+.field,html[data-ds-service="cv"] :is(.stack,.modal__body,.sheet__body,form)>.field+.row,html[data-ds-service="cv"] :is(.stack,.modal__body,.sheet__body,form)>.row+.field{margin-top:0!important}
+html[data-ds-service="cv"] .enbox{border-radius:16px!important;padding:0 14px 16px!important;margin-top:16px!important}
+html[data-ds-service="cv"] .enbox>summary{display:flex;align-items:center;gap:8px;padding:14px 0!important;font-size:13px!important;font-weight:700!important;color:var(--u-ink,inherit)!important}
+html[data-ds-service="cv"] .enbox>summary::before{content:""!important;order:2;margin-left:auto;width:7px;height:7px;border-right:1.8px solid currentColor;border-bottom:1.8px solid currentColor;transform:rotate(45deg);opacity:.7;transition:transform .2s}
+html[data-ds-service="cv"] .enbox[open]>summary::before{transform:rotate(-135deg)}
+html[data-ds-service="cv"] .enbox>:is(.field,.row,.hint,p)+:is(.field,.row,.hint,p){margin-top:16px!important}
+html[data-ds-service="cv"] .enbox>.field:first-of-type{margin-top:0!important}
