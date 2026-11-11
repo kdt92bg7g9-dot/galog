@@ -7,6 +7,8 @@
 (function () { try {
   var m = /^\/datasmith-(asset|pet|cv|workout|business|envelope)(\/|$)/.exec(location.pathname); if (!m) return;
   var r = document.documentElement; r.setAttribute('data-ds-brand', m[1]);
+  /* Asset(Next)은 화면을 다시 그릴 때 <html> 속성을 지워서 공통 모양이 풀려요 → 지워지면 바로 다시 붙여요 */
+  try { new MutationObserver(function () { if (r.getAttribute('data-ds-brand') !== m[1]) r.setAttribute('data-ds-brand', m[1]); }).observe(r, { attributes: true, attributeFilter: ['data-ds-brand'] }); } catch (e) {}
   if (document.querySelector('link[data-ds-brand-css]')) return;
   var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/datasmith-brand.css?v=2.75.0'; l.setAttribute('data-ds-brand-css', '1');
   (document.head || r).appendChild(l);

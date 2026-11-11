@@ -242,3 +242,6 @@ html[data-ds-theme="dark"] .rounded-\[12px\].bg-\[\#0C1E36\] .num.mt-1\.5{color:
 /* 밝은 화면: 짙은 대표색 바탕 위 보조 글씨도 충분히 밝게 */
 html:not([data-ds-theme="dark"]) .rounded-\[12px\].bg-\[\#0C1E36\]{border-radius:22px!important}
 html:not([data-ds-theme="dark"]) .rounded-\[12px\].bg-\[\#0C1E36\] :is(.text-slate-300,.text-slate-400){color:rgba(255,255,255,.82)!important}
+
+/* 규격 v2(2026-11-12): Asset 은 글씨가 10~13px 로 다른 서비스보다 작아서, 본문 전체를 1.15배로 키워 같은 눈금(제목 15·본문 12·큰 숫자 25)에 맞춰요. 탭·상단바는 그대로. */
+main>*{zoom:1.15}

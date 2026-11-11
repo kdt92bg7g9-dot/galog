@@ -85,10 +85,9 @@
     dock(heads);
   }
   function labelOf(h) {
-    var t = h.querySelector('h2,h3,b') || h, out = '';
-    t.childNodes.forEach(function (n) { if (n.nodeType === 3) out += n.textContent; else if (n.nodeType === 1 && !n.matches('button,a,small,.tag,.dsi,.ds-mi,i,em')) out += n.textContent; });
-    out = out.replace(/\s+/g, ' ').trim() || String(h.textContent || '').replace(/\s+/g, ' ').trim();
-    return out.replace(/\s*\(.*$/, '').slice(0, 16);
+    var t = (h.matches('h2,h3,h4') ? h : h.querySelector('h2,h3,h4,b,strong')) || h, c = t.cloneNode(true);
+    c.querySelectorAll('.ds-mi,.dsi,small,.tag,.side,i,em').forEach(function (x) { x.remove(); });
+    return String(c.textContent || '').replace(/\s+/g, ' ').trim().replace(/\s*\(.*$/, '').slice(0, 16);
   }
   function dock(heads) {
     var d = root.querySelector('.ds-fold-dock');
