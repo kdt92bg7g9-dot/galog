@@ -124,7 +124,11 @@ exports.handler = async function () {
         }
         if (send && process.env.VAPID_PRIVATE_KEY) {
           const webpush = require("web-push");
-          webpush.setVapidDetails(process.env.VAPID_SUBJECT || "mailto:admin@datasmith.co.kr", process.env.VAPID_PUBLIC_KEY || "", process.env.VAPID_PRIVATE_KEY);
+          /* 공개 키는 화면(datasmith-webpush.js)과 같은 값이어야 해요. 비밀값이 비어 있으면 화면의 공개 키를 씀. 연락처는 mailto: 또는 https: 형식이어야 해요 */
+          const pub = (process.env.VAPID_PUBLIC_KEY || "").trim() || "BHB0raJJKss_mwywRSTJrTFRQUX_LY1vbKGlwRgOoPavLgAm6JIw__MIF3Ttb-YVkwAEBJIfNkis9u8xOxWY5J4";
+          let subj = (process.env.VAPID_SUBJECT || "").trim() || "mailto:admin@datasmith.co.kr";
+          if (!/^(mailto:|https:)/.test(subj)) subj = subj.includes("@") ? "mailto:" + subj : "mailto:admin@datasmith.co.kr";
+          webpush.setVapidDetails(subj, pub, process.env.VAPID_PRIVATE_KEY.trim());
           const { data: subs } = await sb.from((P + "push_subs")).select("*").eq("user_id", n.user_id);
           for (const s of subs || []) {
             try {
@@ -137,7 +141,7 @@ exports.handler = async function () {
           }
           patch.pushed_at = new Date().toISOString(); summary.push++;
         } else if (send && !process.env.VAPID_PRIVATE_KEY) summary.push_nokey = true;
-      } catch (e) { summary.fail++; }
+      } catch (e) { summary.fail++; summary.push_setup_err = String((e && e.message) || e).slice(0, 120); }
     }
     if (Object.keys(patch).length) await sb.from((P + "notifications")).update(patch).eq("id", n.id);
   }
