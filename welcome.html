@@ -237,6 +237,40 @@ details p{padding:0 0 22px;color:var(--soft);font-size:15.5px}
 }
 @media (max-width:820px) and (max-height:760px){.pin-panel .svc .mock{display:none}}
 @media (prefers-reduced-motion:reduce){.pin .stage .sg.on svg{animation:none}.pin-panel .svc,.pin .stage .sg{transition:opacity .3s}}
+
+/* v3.14.9 3단계 고정 구역 + 카드 다듬기 */
+.pin-steps{height:calc(100vh + 3 * 58vh);height:calc(100svh + 3 * 58svh)}
+.pin-steps .pin-in{padding-top:110px}
+.pin-steps .hd{margin-bottom:0;text-align:center}
+.stp-ind{display:flex;align-items:center;justify-content:center;gap:0;margin:22px auto 0;flex:none}
+.stp-ind i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(244,243,239,.25);font:800 14px/1 system-ui,sans-serif;color:rgba(244,243,239,.5);transition:background-color .3s,color .3s,border-color .3s,transform .35s cubic-bezier(.2,1.5,.4,1)}
+.stp-ind u{display:block;width:44px;height:2px;background:rgba(244,243,239,.16);transition:background-color .3s}
+.stp-ind i.on{background:#C3B4F2;border-color:#C3B4F2;color:#111;transform:scale(1.18);box-shadow:0 0 22px -2px rgba(195,180,242,.8)}
+.stp-ind i.done{background:rgba(195,180,242,.25);border-color:transparent;color:#F4F3EF}
+.stp-ind u.done{background:#C3B4F2}
+.pin-steps .pin-panel{margin-top:26px}
+.pin-steps .pin-panel>.card{position:absolute;left:0;right:0;top:0;max-width:520px;margin:0 auto;opacity:0;visibility:hidden;transform:translateY(34px) scale(.96);transition:opacity .45s ease,transform .55s cubic-bezier(.2,1,.2,1),visibility 0s .45s;padding:34px 24px 30px;border-radius:26px;background:linear-gradient(180deg,rgba(195,180,242,.09),rgba(244,243,239,.02) 65%),var(--card)}
+.pin-steps .pin-panel>.card.on{opacity:1;visibility:visible;transform:none;transition:opacity .45s ease,transform .55s cubic-bezier(.2,1,.2,1)}
+.pin-steps .pin-panel>.card.prev{transform:translateY(-34px) scale(.96)}
+.pin-steps .steps .card::after{display:none!important}
+.pin-steps .stp{width:96px;height:96px;border-radius:28px}.pin-steps .stp svg{width:40px;height:40px}.pin-steps .stp b{display:none}
+.pin-steps .card h3{font-size:22px;margin-top:6px}.pin-steps .card p{font-size:15.5px;margin-top:10px}
+.pin-steps .card.on .stp svg path,.pin-steps .card.on .stp svg rect,.pin-steps .card.on .stp svg circle{stroke-dasharray:90;stroke-dashoffset:90;animation:vzDraw 1.1s ease .2s forwards}
+/* 함께·보관·보안 카드: 아이콘과 제목을 한 줄에, 은은한 보라 빛, 휴대폰에서는 옆으로 넘기는 카드 */
+:is(#together,#safe,#security) .card{position:relative;display:grid;grid-template-columns:50px 1fr;column-gap:14px;align-items:center;padding:22px 20px 22px;border-radius:24px;background:linear-gradient(180deg,rgba(195,180,242,.08),rgba(244,243,239,.015) 62%),var(--card);overflow:hidden}
+:is(#together,#safe,#security) .card::before{content:"";position:absolute;left:22px;right:22px;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(195,180,242,.65),transparent)}
+:is(#together,#safe,#security) .card .tile{width:50px;height:50px;margin:0;border:0;border-radius:16px;background:rgba(195,180,242,.15);color:#C3B4F2}
+:is(#together,#safe,#security) .card .tile .ic{width:24px;height:24px;stroke:#C3B4F2}
+:is(#together,#safe,#security) .card h3{margin:0;font-size:17px;line-height:1.35}
+:is(#together,#safe,#security) .card>p,:is(#together,#safe,#security) .card>ul{grid-column:1/-1;margin-top:14px}
+:is(#together,#safe,#security) .card>p{font-size:14.5px;line-height:1.7}
+#together .chk li{font-size:14.5px}
+@media (max-width:820px){
+  :is(#safe,#security) .grid3{display:flex!important;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:4px 16px 14px;scrollbar-width:none}
+  :is(#safe,#security) .grid3::-webkit-scrollbar{display:none}
+  :is(#safe,#security) .grid3>.card{flex:0 0 80%;scroll-snap-align:center;align-content:start;opacity:1!important;transform:none!important;filter:none!important;clip-path:none!important}
+}
+@media (prefers-reduced-motion:reduce){.pin-steps .card.on .stp svg *{animation:none;stroke-dashoffset:0}}
 </style>
 </head>
 <body>
@@ -364,15 +398,16 @@ details p{padding:0 0 22px;color:var(--soft);font-size:15.5px}
   <div class="rv" style="max-width:760px;margin:36px auto 0;text-align:center"><h3 style="font-size:20px;line-height:1.5;margin:0 0 12px">그렇다고 무거운 솔루션이 답은 아닙니다</h3><p style="color:var(--soft);font-size:16px;line-height:1.85;margin:0">큰 시스템을 들이면 비용도, 관리 부담도 먼저 커집니다. DATASMITH는 <b>'쉽게'</b>를 가장 중요하게 생각합니다. 누구나 쉽게 기록하도록 만들고, 적어 둔 데이터가 <b>쓸모 있게</b> 계산하고 정리해서 보여 드립니다.</p></div>
 </div></section>
 
-<!-- 3. 이용 방법 -->
-<section class="s" style="padding-top:0"><div class="wrap">
-  <div class="hd rv"><div class="eyebrow">How it works</div><h2>시작은 3단계면 충분합니다</h2></div>
-  <div class="grid3 steps">
-    <div class="card rv"><div class="stp" aria-hidden="true"><b>1</b><span><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg></span></div><div class="num">STEP 1</div><h3>계정 생성하기</h3><p>이메일 또는 Google로 가입합니다. 계정은 딱 하나만 있으면 됩니다.</p></div>
-    <div class="card rv"><div class="stp" aria-hidden="true"><b>2</b><span><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><path d="m14.5 17.5 2.2 2.2 4.3-4.700"/></svg></span></div><div class="num">STEP 2</div><h3>쓰고 싶은 서비스 고르기</h3><p>자산·반려동물·이력서·포트폴리오·운동·비즈니스 등 중 필요한 서비스를 골라 시작합니다.</p></div>
-    <div class="card rv"><div class="stp" aria-hidden="true"><b>3</b><span><svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V5M16 20v-7M22 20H2"/></svg></span></div><div class="num">STEP 3</div><h3>기록하면 정리는 자동</h3><p>숫자와 사진을 적어 두면 계산, 통계, 보고서가 알아서 만들어집니다.</p></div>
+<!-- 3. 이용 방법(고정 구역): 한 번에 한 단계만 보이고, 스크롤하면 1 → 2 → 3 으로 바뀌어요 -->
+<section class="pin pin-steps" id="steps"><div class="pin-in"><div class="wrap">
+  <div class="hd"><h2>시작은 3단계면 충분합니다</h2></div>
+  <div class="stp-ind" aria-hidden="true"><i>1</i><u></u><i>2</i><u></u><i>3</i></div>
+  <div class="pin-panel steps">
+    <div class="card"><div class="stp" aria-hidden="true"><b>1</b><span><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg></span></div><div class="num">STEP 1</div><h3>계정 생성하기</h3><p>이메일 또는 Google로 가입합니다. 계정은 딱 하나만 있으면 됩니다.</p></div>
+    <div class="card"><div class="stp" aria-hidden="true"><b>2</b><span><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><path d="m14.5 17.5 2.2 2.2 4.3-4.700"/></svg></span></div><div class="num">STEP 2</div><h3>쓰고 싶은 서비스 고르기</h3><p>자산·반려동물·이력서·포트폴리오·운동·비즈니스 등 중 필요한 서비스를 골라 시작합니다.</p></div>
+    <div class="card"><div class="stp" aria-hidden="true"><b>3</b><span><svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V5M16 20v-7M22 20H2"/></svg></span></div><div class="num">STEP 3</div><h3>기록하면 정리는 자동</h3><p>숫자와 사진을 적어 두면 계산, 통계, 보고서가 알아서 만들어집니다.</p></div>
   </div>
-</div></section>
+</div></div></section>
 
 <!-- 4. 서비스 -->
 
@@ -455,19 +490,21 @@ details p{padding:0 0 22px;color:var(--soft);font-size:15.5px}
   v.addEventListener('play',function(){box.classList.add('on')});
   document.getElementById('to-video').addEventListener('click',function(){setTimeout(start,350)});
 
-  /* 서비스 고정 구역: 스크롤 위치로 강조할 서비스를 정해요 */
-  (function(){var sec=document.getElementById('services');if(!sec||!sec.classList.contains('pin'))return;
-    var sg=sec.querySelectorAll('.stage .sg'),sv=sec.querySelectorAll('.pin-panel .svc'),dt=sec.querySelectorAll('.pin-dots i'),cur=-1,tick=0,N=sv.length;
-    function set(i){if(i===cur)return;for(var k=0;k<N;k++){sg[k]&&sg[k].classList.toggle('on',k===i);dt[k]&&dt[k].classList.toggle('on',k===i);sv[k].classList.toggle('on',k===i);sv[k].classList.toggle('prev',k<i)}cur=i}
+  /* 고정 구역: 스크롤 위치로 보여 줄 항목을 정해요(서비스 6개 · 시작 3단계) */
+  function pinSec(sec,items,inds,clickers){var cur=-1,tick=0,N=items.length;if(!sec||!N)return;
+    function set(i){if(i===cur)return;for(var k=0;k<N;k++){items[k].classList.toggle('on',k===i);items[k].classList.toggle('prev',k<i);inds.forEach(function(g){if(g[k]){g[k].classList.toggle('on',k===i);g[k].classList.toggle('done',k<i)}})}cur=i}
     function upd(){tick=0;var r=sec.getBoundingClientRect(),span=sec.offsetHeight-window.innerHeight,p=span>0?Math.min(1,Math.max(0,-r.top/span)):0;set(Math.min(N-1,Math.floor(p*N)))}
     function req(){if(!tick)tick=requestAnimationFrame(upd)}
     window.addEventListener('scroll',req,{passive:true});window.addEventListener('resize',req);upd();
-    sg.forEach(function(a,i){a.addEventListener('click',function(e){e.preventDefault();var span=sec.offsetHeight-window.innerHeight,top=sec.getBoundingClientRect().top+window.pageYOffset;window.scrollTo({top:top+span*((i+.35)/N),behavior:'smooth'})})});
+    (clickers||[]).forEach(function(a,i){a.addEventListener('click',function(e){e.preventDefault();var span=sec.offsetHeight-window.innerHeight,top=sec.getBoundingClientRect().top+window.pageYOffset;window.scrollTo({top:top+span*((i+.35)/N),behavior:'smooth'})})});
+  }
+  (function(){var s1=document.getElementById('services');if(s1&&s1.classList.contains('pin')){var sg=[].slice.call(s1.querySelectorAll('.stage .sg'));pinSec(s1,s1.querySelectorAll('.pin-panel .svc'),[sg,s1.querySelectorAll('.pin-dots i')],sg)}
+    var s2=document.getElementById('steps');if(s2){var ii=[].slice.call(s2.querySelectorAll('.stp-ind i'));pinSec(s2,s2.querySelectorAll('.pin-panel>.card'),[ii,s2.querySelectorAll('.stp-ind u')],ii)}
   })();
   if('IntersectionObserver' in window){
     var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});
     /* 구역마다 다른 움직임 + 같은 줄 카드는 차례로 */
-    var VAR={why:['left','right'],services:['zoom'],together:['clip'],safe:['flip'],security:['rise'],faq:['left'],start:['pop']};
+    var VAR={why:['left','right'],services:['zoom'],together:['left','right'],safe:['flip'],security:['rise'],faq:['left'],start:['pop']};
     document.querySelectorAll('section').forEach(function(sec,si){
       var set=sec.classList.contains('hero')?null:(VAR[sec.id]||(sec.querySelector('.steps')?['pop']:['rise']));if(!set)return;
       var n=0;sec.querySelectorAll('.rv').forEach(function(el){if(el.classList.contains('hd')){el.setAttribute('data-a','rise');return}el.setAttribute('data-a',set[n%set.length]);el.style.setProperty('--d',Math.min(n%3,3)*0.12+'s');n++});
