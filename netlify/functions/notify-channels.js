@@ -10,7 +10,10 @@ const nodemailer = require("nodemailer");
 // ── 알림 메일 양식: 서비스·종류에 맞는 제목과 본문 ──
 const SVC_LABEL = { asset: "Asset", pet: "Pet", cv: "CV", business: "Business", workout: "Workout", envelope: "Envelope", os: "내 계정" };
 const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-function notifMail(n, svc) {
+// 광고성(마케팅) 알림: 마케팅 정보 수신에 동의한 이용자에게만 이메일로 보내고, 메일에 수신 거부 링크를 넣습니다(정보통신망법 제50조).
+const MARKETING = { "os:team.announced": 1, "os:engage.goal": 1, "os:engage.comeback": 1 };
+const SITE = "https://datasmith.co.kr";
+function notifMail(n, svc, unsub) {
   const label = SVC_LABEL[svc] || "DATASMITH";
   const title = String(n.title || "새 알림").trim();
   const u0 = n.url || n.href;
@@ -25,8 +28,10 @@ function notifMail(n, svc) {
       '</div></div>';
     return { subject: "[DATASMITH] " + title, text: title + "\n\n" + rb, html: rhtml };
   }
-  const subject = "[DATASMITH " + label + "] " + title;
-  const text = "[DATASMITH " + label + "] " + title + "\n\n" + (n.body ? n.body + "\n\n" : "") + "바로 가기: " + link + "\n\n알림 종류는 내 계정 ▸ 알림 설정에서 바꿀 수 있어요.";
+  const subject = (unsub ? "(광고) " : "") + "[DATASMITH " + label + "] " + title;
+  const unsubText = unsub ? "\n\n마케팅 정보 수신 거부: " + unsub : "";
+  const unsubHtml = unsub ? '<p style="margin:8px 0 0;font-size:11px;line-height:1.6;color:#8A94A6;">이 메일은 마케팅 정보 수신에 동의하신 분께 보내는 광고성 정보예요. 더 받고 싶지 않으면 <a href="' + esc(unsub) + '" style="color:#475569;">수신 거부</a>를 눌러 주세요.</p>' : "";
+  const text = "[DATASMITH " + label + "] " + title + "\n\n" + (n.body ? n.body + "\n\n" : "") + "바로 가기: " + link + "\n\n알림 종류는 내 계정 ▸ 알림 설정에서 바꿀 수 있어요." + unsubText;
   const html = '<div style="font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,\'Malgun Gothic\',sans-serif;max-width:560px;margin:0 auto;padding:28px 16px;background:#F7F8FA;">' +
     '<div style="background:#fff;border:1px solid #E5E9F1;border-radius:12px;padding:26px;">' +
     '<p style="margin:0 0 6px;font-size:11px;letter-spacing:.2em;color:#8A94A6;">DATASMITH ' + esc(label.toUpperCase()) + '</p>' +
@@ -34,7 +39,7 @@ function notifMail(n, svc) {
     (n.body ? '<div style="font-size:14px;line-height:1.7;color:#475569;white-space:pre-wrap;">' + esc(n.body) + '</div>' : '') +
     '<p style="margin:22px 0 0;"><a href="' + esc(link) + '" style="display:inline-block;padding:11px 20px;border-radius:10px;background:#0F172A;color:#fff;font-size:14px;font-weight:600;text-decoration:none;">바로 확인하기</a></p>' +
     '<hr style="border:none;border-top:1px solid #E5E9F1;margin:24px 0 12px;" />' +
-    '<p style="margin:0;font-size:11px;line-height:1.6;color:#8A94A6;">받고 싶은 알림만 골라 받으려면 내 계정 ▸ 알림 설정에서 서비스·종류별로 켜고 끌 수 있어요.</p>' +
+    '<p style="margin:0;font-size:11px;line-height:1.6;color:#8A94A6;">받고 싶은 알림만 골라 받으려면 내 계정 ▸ 알림 설정에서 서비스·종류별로 켜고 끌 수 있어요.</p>' + unsubHtml +
     '</div></div>';
   return { subject, text, html };
 }
@@ -78,10 +83,19 @@ exports.handler = async function () {
         if (process.env.SMTP_USER && process.env.SMTP_PASS) {
           const u = await sb.auth.admin.getUserById(n.user_id);
           const mail = u && u.data && u.data.user && u.data.user.email;
-          if (mail) {
+          let unsub = null, skipMkt = false;
+          if (MARKETING[svc + ":" + evt]) {   // 마케팅 동의(consent.marketing === true)가 있는 이용자만. 동의 없음·확인 불가면 보내지 않음
+            const um = u && u.data && u.data.user && u.data.user.user_metadata;
+            const agreed = !!(um && um.consent && um.consent.marketing === true);
+            const tk = agreed ? await sb.rpc("ds_marketing_token", { p_uid: n.user_id }) : null;
+            if (agreed && tk && !tk.error && tk.data) unsub = SITE + "/unsubscribe.html?u=" + encodeURIComponent(n.user_id) + "&t=" + encodeURIComponent(tk.data);
+            else { skipMkt = true; summary.mkt_skipped = (summary.mkt_skipped || 0) + 1; patch.emailed_at = new Date().toISOString(); }
+          }
+          if (mail && !skipMkt) {
             const t = nodemailer.createTransport({ host: process.env.SMTP_HOST || "smtppro.zoho.com", port: Number(process.env.SMTP_PORT || 465), secure: true, auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } });
-            const m = notifMail(n, svc);
-            await t.sendMail({ from: (process.env.MAIL_FROM_NAME || "DATASMITH") + " <" + process.env.SMTP_USER + ">", to: mail, subject: m.subject, text: m.text, html: m.html });
+            const m = notifMail(n, svc, unsub);
+            await t.sendMail({ from: (process.env.MAIL_FROM_NAME || "DATASMITH") + " <" + process.env.SMTP_USER + ">", to: mail, subject: m.subject, text: m.text, html: m.html,
+              headers: unsub ? { "List-Unsubscribe": "<" + unsub + ">" } : undefined });
             patch.emailed_at = new Date().toISOString(); summary.email++;
           }
         }
