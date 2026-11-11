@@ -99,7 +99,13 @@ window.DS_LOGO = (function () {
     return '<span style="display:inline-block;position:relative;overflow:hidden;vertical-align:middle;height:' + h + 'px;width:' + (h * R[k]).toFixed(1) + 'px">'
       + '<img src="' + file(k, theme) + '" alt="' + alt + '" style="position:absolute;max-width:none;display:block;height:' + (h * 2.2).toFixed(1) + 'px;width:auto;left:' + (-h * 0.6).toFixed(1) + 'px;top:' + (-h * 0.6).toFixed(1) + 'px"></span>';
   }
-  return { html: html, file: file, mark: mark };
+  /* 위쪽 띠용 「바탕 없는」 로고: 홈은 「/」 하나, 서비스는 글자 + 서비스 색 사선(P/ 등). 네모 상자는 쓰지 않아요 */
+  function bare(k, h) {
+    if (k === 'home' || !GL[k]) return '<i class="ds-slash" aria-hidden="true" style="height:' + h + 'px;width:' + (h / 2).toFixed(1) + 'px"></i>';
+    var g = GL[k], sv = (window.DS_SERVICES || []).filter(function (x) { return x.key === k; })[0] || {}, w = g[1] + 14 + 44;
+    return '<svg class="ds-bare" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + w + ' 100" height="' + h + '" width="' + (h * w / 100).toFixed(1) + '" role="img" aria-label="' + (sv.name || k) + '" style="display:block;overflow:visible"><path fill="currentColor" fill-rule="evenodd" d="' + g[0] + '"/><path class="sl" fill="' + (sv.dark || '#C3B4F2') + '" fill-rule="evenodd" transform="translate(' + (g[1] + 14) + ' 0)" d="M28 0 H44 L16 100 H0 Z"/></svg>';
+  }
+  return { html: html, file: file, mark: mark, bare: bare };
 })();
 /* 서비스 소개 박스(서비스 접속 전 안내·실시간 멤버십 확인) 로더 */
 (function () { /* 알림·안내 문구에 남은 과거 서비스 명칭을 현재 명칭으로 표시 — 저장된 데이터는 바꾸지 않고 화면 표시만 교정 */
@@ -493,7 +499,7 @@ function __dsMountCbar() {
   /* v2.37.4: 공식 로고 — 서비스 안에서는 해당 서비스 로고(DATASM/TH | 서비스명), 그 외는 DATASMITH 대표 로고 */
   var svcKey = 'home';
   for (var __i = 0; __i < window.DS_SERVICES.length; __i++) { var __x = window.DS_SERVICES[__i]; if (__x.key !== 'home' && path.indexOf(__x.prefix) === 0) svcKey = __x.key; }
-  function __dsLogo(k, theme, h) { return window.DS_LOGO.html(k, theme, h); }
+  function __dsLogo(k, theme, h) { return window.DS_LOGO.bare ? window.DS_LOGO.bare(k, 28) : window.DS_LOGO.html(k, theme, h); }
   var bar = document.createElement('div');
   bar.id = 'ds-cbar';
   bar.setAttribute('role', 'navigation');
@@ -530,19 +536,27 @@ function __dsMountCbar() {
     '@media (max-width:767px){html{--ds-cbar-h:40px}#ds-cbar{gap:6px;padding-left:10px;padding-right:10px;width:auto;max-width:100vw}#ds-cbar .cb-brand{font-size:11.5px;letter-spacing:.1em}#ds-cbar .cb-ic{width:38px;height:38px}}',
     '@media (max-width:620px){#ds-cbar .cb-loc{display:none}}',
     /* 스테이징 시안: 홈과 같은 둥근 띠 — 글자 없이 마크와 아이콘만. 띠 자리(높이)는 그대로 두고 안쪽에 둥근 판을 그려요 */
-    'html{--ds-cbar-h:64px}',
-    '#ds-cbar{background:none!important;border-bottom:0!important;padding-left:max(26px,calc(50% - 526px))!important;padding-right:max(22px,calc(50% - 530px))!important;gap:6px;color:#F4F3EF!important}',
-    '#ds-cbar::before{content:"";position:absolute;z-index:-1;left:max(12px,calc(50% - 540px));right:max(12px,calc(50% - 540px));top:calc(env(safe-area-inset-top) + 7px);bottom:5px;border-radius:18px;background:#12121A;box-shadow:0 14px 30px -18px rgba(10,10,20,.7),inset 0 0 0 1px rgba(244,243,239,.07)}',
-    '#ds-cbar .cb-brand,html[data-ds-themed="1"][data-ds-theme="light"] #ds-cbar .cb-brand{color:#F4F3EF;display:flex;align-items:center}',
-    '#ds-cbar .cb-brand b{display:none}',
-    '#ds-cbar .cb-brand svg,#ds-cbar .cb-brand img{width:30px!important;height:30px!important}',
+    'html{--ds-cbar-h:76px}',
+    '#ds-cbar{background:none!important;border-bottom:0!important;padding-left:max(30px,calc(50% - 522px))!important;padding-right:max(24px,calc(50% - 528px))!important;gap:4px;color:#F4F3EF!important}',
+    '#ds-cbar::before{content:"";position:absolute;z-index:-1;left:max(12px,calc(50% - 540px));right:max(12px,calc(50% - 540px));top:calc(env(safe-area-inset-top) + 10px);bottom:6px;border-radius:18px;background:#1A1A22;box-shadow:0 14px 30px -18px rgba(0,0,0,.9),inset 0 0 0 1px rgba(244,243,239,.08)}',
+    'html[data-ds-themed="1"][data-ds-theme="light"] #ds-cbar::before{background:#12121A;box-shadow:0 14px 30px -18px rgba(10,10,20,.55)}',
+    '#ds-cbar .cb-brand,html[data-ds-themed="1"][data-ds-theme="light"] #ds-cbar .cb-brand{color:#F4F3EF;display:flex;align-items:center;justify-content:center;min-width:46px;height:46px;padding:0 4px;border-radius:14px;margin-top:4px;transition:transform .2s cubic-bezier(.2,.8,.2,1),filter .25s ease}',
+    '#ds-cbar .cb-brand .ds-slash{display:block;clip-path:polygon(62% 0,100% 0,38% 100%,0 100%);background:#C3B4F2;transition:transform .3s cubic-bezier(.2,1.3,.4,1)}',
+    '#ds-cbar .cb-brand:hover .ds-slash,#ds-cbar .cb-brand:focus-visible .ds-slash{background:linear-gradient(115deg,#7DF9FF 0%,#C3B4F2 18%,#FF8AD8 36%,#FFE27A 54%,#7DFFB2 72%,#7DF9FF 90%,#C3B4F2 100%);background-size:320% 320%;animation:dsHolo 2.2s linear infinite;transform:scale(1.18)}',
+    '#ds-cbar .cb-brand:hover,#ds-cbar .cb-brand:focus-visible{filter:drop-shadow(0 0 7px rgba(125,249,255,.55)) drop-shadow(0 0 14px rgba(255,138,216,.35))}',
+    '#ds-cbar .cb-brand:hover .ds-bare{transform:scale(1.08)}#ds-cbar .cb-brand .ds-bare{transition:transform .3s cubic-bezier(.2,1.3,.4,1)}',
+    '#ds-cbar .cb-brand:hover .ds-bare .sl{animation:dsHue 2.2s linear infinite}',
+    '@keyframes dsHolo{0%{background-position:0% 50%}100%{background-position:100% 50%}}',
+    '@keyframes dsHue{0%{filter:hue-rotate(0deg) saturate(1.6)}100%{filter:hue-rotate(360deg) saturate(1.6)}}',
     '#ds-cbar .cb-loc{display:none!important}',
+    '#ds-cbar>*{margin-top:4px}',
     '#ds-cbar .cb-ic,html[data-ds-themed="1"][data-ds-theme="light"] #ds-cbar .cb-ic{width:42px;height:42px;border-radius:13px;color:rgba(244,243,239,.82);transition:background-color .2s ease,color .2s ease,transform .15s ease}',
     '#ds-cbar .cb-ic svg{width:19px;height:19px}',
     '#ds-cbar .cb-ic:hover,html[data-ds-themed="1"][data-ds-theme="light"] #ds-cbar .cb-ic:hover{background:rgba(244,243,239,.12);color:#fff}',
     '#ds-cbar .cb-ic:active{transform:scale(.92)}',
     '#ds-cbar .cb-unread{top:4px;right:3px}',
-    '@media (max-width:767px){html{--ds-cbar-h:60px}#ds-cbar{padding-left:20px!important;padding-right:16px!important;gap:0}#ds-cbar .cb-ic{width:40px;height:40px}#ds-cbar::before{left:8px;right:8px;border-radius:16px}}'
+    '@media (max-width:560px){html{--ds-cbar-h:70px}#ds-cbar{padding-left:24px!important;padding-right:20px!important;gap:0}#ds-cbar .cb-ic{width:38px;height:38px}#ds-cbar::before{border-radius:16px;bottom:4px}}',
+    '@media (prefers-reduced-motion:reduce){#ds-cbar .cb-brand:hover .ds-slash,#ds-cbar .cb-brand:hover .ds-bare .sl{animation:none}}'
   ].join('\n');
   document.head.appendChild(css);
   document.body.insertBefore(bar, document.body.firstChild);
