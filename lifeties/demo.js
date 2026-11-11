@@ -3,7 +3,7 @@
    · 코드는 해시로만 들어 있어요. 샘플 데이터라서 코드가 알려져도 개인 정보는 없어요.
    · 코드를 바꾸려면 CODE_HASH 를 새 코드의 SHA-256 으로 바꿔요. */
 (function () {
-  var CODE_HASH = 'a5145647789fd1e4de8a894a4e09433f083a051be938e0b660ebd66ad7d62294';
+  var CODE_HASH = 'e9fcc34d4cd9e9029fc45fc7a28c578bfc4cce91a57c73531e9f3f943b702df7';
   function sha(t) { return crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)).then(function (b) { return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }); }
   function pad(n) { return ('0' + n).slice(-2); }
   function ds(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
