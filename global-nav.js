@@ -100,6 +100,15 @@ window.DS_LOGO = (function () {
 (function () { try { if (!/^\/(admin-|policies\/|login)/.test(location.pathname) && !window.DS_GUARD && !document.getElementById('ds-gd-js')) { var gd = document.createElement('script'); gd.id = 'ds-gd-js'; gd.src = '/datasmith-guard.js?v=3.11.0'; gd.defer = true; document.head.appendChild(gd); } } catch (e) {} })();
 /* v3.10.0 HELP: 긴 설명은 첫 문장 + 「자세히」(같은 창 안에서 펼침), ①②③ 순서는 단계 그림, A→B→C 는 흐름도 (OPERATING_RULES 16) — 되돌리기: 아래 한 줄 삭제 */
 (function () { try { if (/^\/(datasmith-(asset|pet|cv|workout|business|envelope)(\/|$)|account\.html|welcome\.html|support\.html|index\.html$|$)/.test(location.pathname) && !document.getElementById('ds-hp-js')) { var hp = document.createElement('script'); hp.id = 'ds-hp-js'; hp.src = '/datasmith-help.js?v=3.10.0'; hp.defer = true; document.head.appendChild(hp); } } catch (e) {} })();
+/* v3.12.3 TOPNOTE: 맨 위 안내 띠(베타 안내·ADMIN CONSOLE 줄)에 상단 메뉴바가 가려지지 않게, 띠 아래 끝 위치(--ds-note-vis)를 재서 고정 상단 바가 그 밑에 놓이게 함 — 되돌리기: 아래 한 블록 삭제 */
+(function () { try {
+  var raf = 0;
+  function calc() { raf = 0; var b = 0; var els = document.querySelectorAll('.ds-beta-note,#ds-adminlink'); for (var i = 0; i < els.length; i++) { var r = els[i].getBoundingClientRect(); if (r.height > 0 && r.bottom > b) b = r.bottom; } document.documentElement.style.setProperty('--ds-note-vis', Math.max(0, Math.round(b)) + 'px'); }
+  function sched() { if (!raf) raf = requestAnimationFrame(calc); }
+  window.addEventListener('scroll', sched, { passive: true }); window.addEventListener('resize', sched);
+  function start() { try { new MutationObserver(sched).observe(document.body, { childList: true }); } catch (e) {} sched(); setTimeout(sched, 800); setTimeout(sched, 2500); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+} catch (e) {} })();
 /* v3.12.1 ADMINLINK: 최고관리자에게만 맨 위 왼쪽에 「ADMIN CONSOLE」 바로가기 — 되돌리기: 아래 한 줄 삭제 */
 (function () { try { if (!/^\/(admin-|login|signup|policies\/|reset|auth|dormant)/.test(location.pathname) && !document.getElementById('ds-al-js')) { var al = document.createElement('script'); al.id = 'ds-al-js'; al.src = '/datasmith-adminlink.js?v=3.12.1'; al.defer = true; document.head.appendChild(al); } } catch (e) {} })();
 /* v3.9.1 RESTRICT: 부정 이용 감시로 제한된 계정은 관리자가 풀기 전까지 화면 이용 불가(SQL 1086 이 있을 때만 동작) — 되돌리기: 아래 한 줄 삭제 */
@@ -471,13 +480,13 @@ function __dsMountCbar() {
   var css = document.createElement('style');
   css.textContent = [
     'html{--ds-cbar-h:44px}',
-    '#ds-cbar{position:fixed;top:0;left:0;right:0;z-index:999;display:flex;align-items:center;gap:12px;height:calc(var(--ds-cbar-h,44px) + env(safe-area-inset-top));padding:env(safe-area-inset-top) 16px 0 16px;box-sizing:border-box;margin-left:0;width:auto;background:#0A0A0B;border-bottom:1px solid rgba(244,243,239,.14);color:#F4F3EF;font-family:' + FONT + '}',
+    '#ds-cbar{position:fixed;top:max(var(--ds-note-vis,0px),0px);left:0;right:0;z-index:999;display:flex;align-items:center;gap:12px;height:calc(var(--ds-cbar-h,44px) + env(safe-area-inset-top));padding:env(safe-area-inset-top) 16px 0 16px;box-sizing:border-box;margin-left:0;width:auto;background:#0A0A0B;border-bottom:1px solid rgba(244,243,239,.14);color:#F4F3EF;font-family:' + FONT + '}',
     'html[data-ds-themed="1"][data-ds-theme="light"] #ds-cbar{background:#FFFFFF;border-bottom-color:rgba(10,10,11,.12);color:#1A1A1D}',
     'html[data-ds-themed="1"][data-ds-theme="light"] #ds-cbar .cb-brand,html[data-ds-themed="1"][data-ds-theme="light"] #ds-cbar .cb-loc{color:#1A1A1D}',
     'html[data-ds-themed="1"][data-ds-theme="light"] #ds-cbar .cb-ic{color:rgba(26,26,29,.78)}',
     'html[data-ds-themed="1"][data-ds-theme="light"] #ds-cbar .cb-ic:hover{color:#000}',
     'html[data-ds-themed="1"][data-ds-theme="light"] #ds-cbar .cb-unread{background:#8A5F10;color:#fff}',
-    'body.ds-has-banner #ds-cbar{top:var(--ds-banner-h,0px)}',
+    'body.ds-has-banner #ds-cbar{top:max(var(--ds-banner-h,0px),var(--ds-note-vis,0px))}',
     '#ds-cbar-sp{height:calc(var(--ds-cbar-h,44px) + env(safe-area-inset-top))}',
     '#ds-cbar .cb-brand{font-weight:700;font-size:12.5px;letter-spacing:.14em;color:#F4F3EF;text-decoration:none;white-space:nowrap}',
     '#ds-cbar .cb-brand b{color:#E3C98F}',
