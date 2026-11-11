@@ -2945,7 +2945,7 @@ function infoRowHtml(it, i) {
   const f = infoDef(it.key), used = (admin.profile.info || []).map((x) => x.key);
   const head = f.k === "custom"
     ? '<input class="input" data-info-label="' + i + '" value="' + esc(it.label || "") + '" placeholder="항목 이름 (예: 희망 근무지)" aria-label="항목 이름" maxlength="30" />'
-    : '<select class="input" data-info-key="' + i + '" aria-label="항목 종류" onchange="window.__infoKey(this)">' +
+    : '<select class="input" data-nochips data-info-key="' + i + '" aria-label="항목 종류" onchange="window.__infoKey(this)">' +
         INFO_FIELDS.map((o) => '<option value="' + o.k + '"' + (o.k === f.k ? " selected" : "") + (o.k !== "custom" && o.k !== f.k && used.indexOf(o.k) >= 0 ? " disabled" : "") + ">" + esc(o.ko) + "</option>").join("") + "</select>";
   let val;
   if (f.type === "select") val = '<select class="input" data-info-val="' + i + '" aria-label="' + esc(f.ko) + '"><option value="">선택</option>' + f.opts.map((o) => '<option value="' + esc(o[0]) + '"' + (o[0] === it.value ? " selected" : "") + ">" + esc(o[0]) + "</option>").join("") + "</select>";

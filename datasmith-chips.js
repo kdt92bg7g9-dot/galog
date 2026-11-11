@@ -12,6 +12,7 @@
     + '.dsx-seg button[aria-pressed=true]{background:var(--u-acc,var(--accent,var(--gold,#C3B4F2)));border-color:transparent;color:var(--u-on,#111);font-weight:700}'
     + '.dsx-seg button:focus-visible{outline:2px solid currentColor;outline-offset:2px}'
     + 'select.dsx-hid{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;margin:-1px!important;border:0!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;opacity:0!important;pointer-events:none!important}'
+    + '.dsx-row{display:flex!important;flex-wrap:wrap!important;align-items:center;gap:8px;height:auto!important;min-height:0}.dsx-row>.dsx-seg{flex:1 1 100%;order:0}.dsx-row>:is(input,textarea,select:not(.dsx-hid)){flex:1 1 160px;min-width:0}'
     + '.dsx-seg[data-n="1"]{display:none}';
   try { var st = document.createElement('style'); st.id = 'dsx-seg-css'; st.textContent = css; document.head.appendChild(st); } catch (e) {}
   function ok(s) {
@@ -21,6 +22,18 @@
     return len <= 90 && !s.querySelector('optgroup');
   }
   function sig(s) { var a = []; for (var i = 0; i < s.options.length; i++) a.push(s.options[i].value + '=' + s.options[i].textContent); return a.join('|'); }
+  /* 버튼 줄이 좁은 칸(격자·한 줄 배치)에 끼어 세로로 쌓이거나 겹치면, 그 줄을 줄바꿈 배치로 바꿔 버튼 줄이 한 줄을 통째로 쓰게 합니다. */
+  function fit(seg) {
+    requestAnimationFrame(function () {
+      try {
+        var p = seg.parentNode; if (!p || p.classList.contains('dsx-row')) return;
+        var cs = getComputedStyle(p), grid = cs.display.indexOf('grid') >= 0, row = cs.display.indexOf('flex') >= 0 && cs.flexDirection.indexOf('row') === 0 && cs.flexWrap === 'nowrap';
+        if (!(grid || row)) return;
+        var n = seg.children.length, narrow = seg.clientWidth < Math.min(240, p.clientWidth * 0.6);
+        if (n >= 3 && (narrow || seg.offsetHeight > 96)) p.classList.add('dsx-row');
+      } catch (e) {}
+    });
+  }
   function build(s) {
     var seg = s.__seg; if (seg && !seg.isConnected) seg = null;
     if (!ok(s)) { if (seg) seg.remove(); s.classList.remove('dsx-hid'); s.__seg = null; return; }
@@ -35,6 +48,7 @@
         s.selectedIndex = i; s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true })); paint(s);
       });
       s.insertAdjacentElement('afterend', seg); s.__seg = seg; s.classList.add('dsx-hid');
+      fit(seg);
       if (!s.__dsxOn) { s.__dsxOn = 1; s.addEventListener('change', function () { paint(s); }); }
     }
     paint(s);

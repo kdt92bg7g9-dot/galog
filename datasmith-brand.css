@@ -243,3 +243,17 @@ html[data-ds-service="pet"] .chip.sig.on{background:color-mix(in srgb,var(--u-ac
 html[data-ds-service="pet"] .chip.sig.on .pct{background:rgba(128,128,128,.22)!important;color:var(--u-mid,#A3A29E)!important}
 html[data-ds-service="pet"] .chip.sig.on .pct.md{color:#E8B04B!important}
 html[data-ds-service="pet"] .chip.sig.on .pct.hi{color:#E0625C!important}
+
+/* CV 항목 수정 창: 「연결할 내역」 고르기와 사진 고르기 정돈(2026-11-12) */
+.relpick{border:0!important;padding:0!important;max-height:248px;display:flex;flex-direction:column;gap:6px}
+.relpick .relpick__i{display:flex!important;flex-direction:row!important;align-items:center!important;gap:10px;margin:0!important;padding:11px 12px!important;border:1px solid var(--u-hair,rgba(128,128,128,.25));border-radius:14px!important;font-size:13px!important;line-height:1.3;cursor:pointer;transition:border-color .15s,background-color .15s}
+.relpick .relpick__i input{flex:none;width:18px!important;height:18px!important;min-height:0!important;margin:0!important;accent-color:var(--u-acc,#C0CE7A)}
+.relpick .relpick__i:has(input:checked){border-color:var(--u-acc,#C0CE7A);background:color-mix(in srgb,var(--u-acc,#C0CE7A) 12%,transparent)}
+.relpick .relpick__i:has(input:disabled){opacity:.5;cursor:not-allowed}
+.relpick .relpick__n{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.relpick .relpick__s{flex:none;font-size:10.5px!important;letter-spacing:0!important;padding:3px 8px;border-radius:999px;border:1px solid var(--u-hair,rgba(128,128,128,.25));color:var(--u-mid,#A3A29E)}
+.imgpick{align-items:center!important;gap:14px}
+.imgpick .imgpick__box{border-radius:16px!important;width:88px;height:88px}
+.imgpick .imgpick__side{flex-direction:row!important;flex-wrap:wrap;align-items:center!important;gap:8px;min-width:0}
+.imgpick .imgpick__side .hint{flex:1 1 100%}
+label.btn{display:inline-flex!important;align-items:center;justify-content:center;line-height:1!important;margin:0!important;cursor:pointer}
