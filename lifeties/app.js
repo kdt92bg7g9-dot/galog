@@ -57,12 +57,34 @@
     var b = '<div class="l">이달에 전한 마음</div><div class="v num">' + won(sum) + '</div><div class="s">' + cnt + '건</div><button type="button" class="btn sm" data-act="hmlist">내역 확인하기</button>';
     return '<div class="hm2"><div class="card hmc">' + a + '</div><div class="card hmc">' + b + '</div></div>';
   }
+  /* 캘린더에 추가 — 이용자가 직접 누를 때만 열려요. 구글·아웃룩은 일정 추가 화면으로 이동, 그 밖의 캘린더(애플·네이버 등)는 .ics 파일로 */
+  function calList() { var t = D.today(); return S.rows.filter(function (r) { return r.direction === 'out' && r.event_date !== D.UNK && r.event_date >= t && dayDiff(r.event_date) <= 90; }).sort(function (a, b) { return a.event_date < b.event_date ? -1 : a.event_date > b.event_date ? 1 : 0; }).slice(0, 8); }
+  function nextDay(d) { var a = String(d).split('-'), x = new Date(Date.UTC(+a[0], +a[1] - 1, +a[2] + 1)); return x.getUTCFullYear() + '-' + ('0' + (x.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + x.getUTCDate()).slice(-2); }
+  function calTitle(r) { return '[경조사] ' + r.person + '님 ' + KO.kindOf(r); }
+  function gcalUrl(r) { return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(calTitle(r)) + '&dates=' + r.event_date.replace(/-/g, '') + '/' + nextDay(r.event_date).replace(/-/g, '') + '&details=' + encodeURIComponent('Lifeties에서 추가한 일정이에요.'); }
+  function outlookUrl(r) { return 'https://outlook.live.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent&allday=true&subject=' + encodeURIComponent(calTitle(r)) + '&startdt=' + r.event_date + '&enddt=' + nextDay(r.event_date) + '&body=' + encodeURIComponent('Lifeties에서 추가한 일정이에요.'); }
+  function icsText(list) {
+    var esc2 = function (x) { return String(x).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n'); }, st = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+    var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Lifeties//KO', 'CALSCALE:GREGORIAN'];
+    list.forEach(function (r) { L.push('BEGIN:VEVENT', 'UID:' + r.id + '@lifeties', 'DTSTAMP:' + st, 'DTSTART;VALUE=DATE:' + r.event_date.replace(/-/g, ''), 'DTEND;VALUE=DATE:' + nextDay(r.event_date).replace(/-/g, ''), 'SUMMARY:' + esc2(calTitle(r)), 'DESCRIPTION:' + esc2('Lifeties에서 추가한 일정이에요.'),
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc2(calTitle(r)), 'TRIGGER:-P7D', 'END:VALARM', 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc2(calTitle(r)), 'TRIGGER:-P1D', 'END:VALARM', 'END:VEVENT'); });
+    L.push('END:VCALENDAR'); return L.join('\r\n');
+  }
+  function openCal() {
+    var L = calList(); if (!L.length) return toast('90일 안에 예정된 경조사가 없어요');
+    sheet('<h2>캘린더에 추가하기</h2><p class="sub">쓰는 캘린더를 골라 주세요. 일정 이름과 날짜만 해당 캘린더로 전달돼요. 7일 전·하루 전 알림도 같이 들어가는 건 파일(.ics) 방식이에요.</p>'
+      + '<div class="calx">' + L.map(function (r) { return '<div class="cali"><div><b>' + esc(calTitle(r)) + '</b><span>' + md(r.event_date) + ' · ' + dLabel(dayDiff(r.event_date)) + '</span></div><div class="calb"><a class="btn sm" target="_blank" rel="noopener noreferrer" href="' + esc(gcalUrl(r)) + '">구글</a><a class="btn sm" target="_blank" rel="noopener noreferrer" href="' + esc(outlookUrl(r)) + '">아웃룩</a></div></div>'; }).join('') + '</div>'
+      + '<div class="row spread" style="margin-top:12px"><button class="btn" data-m="cancel">닫기</button><button class="btn pri grow" data-m="ics">모두 파일(.ics)로 받기</button></div><p class="sub" style="margin-top:8px">애플 캘린더·네이버 캘린더 등은 받은 파일을 열거나 캘린더에서 「가져오기」를 해 주세요.</p>').then(function (v) {
+      if (v && v._m === 'ics') { download('lifeties-일정.ics', icsText(L), 'text/calendar;charset=utf-8'); toast('일정 ' + L.length + '건을 파일로 받았어요'); }
+    });
+  }
   function upcHtml() {
     var t = D.today(), owed = owedMap();
     var L = S.rows.filter(function (r) { return r.direction === 'out' && r.event_date !== D.UNK && r.event_date >= t && dayDiff(r.event_date) <= 30; }).sort(function (a, b) { return a.event_date < b.event_date ? -1 : a.event_date > b.event_date ? 1 : 0; });
     var n7 = L.filter(function (r) { return dayDiff(r.event_date) <= 7; }).length;
+    var cb = '<div class="calbar"><button type="button" class="btn sm" data-act="calsheet"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>캘린더에 추가하기</button></div>';
     if (!L.length) return '<div class="card upc"><h3 class="dhd">다가오는 경조사</h3><p class="sub">30일 안에 예정된 경조사가 없어요. 청첩장을 받았다면 「+ 예정」으로 미리 적어 두면 7일 전·하루 전에 알려 드려요.</p></div>';
-    return '<div class="card upc"><h3 class="dhd">다가오는 경조사 <span class="muted">(7일 이내 ' + n7 + '건 · 30일 이내 ' + L.length + '건)</span></h3>'
+    return cb + '<div class="card upc"><h3 class="dhd">다가오는 경조사 <span class="muted">(7일 이내 ' + n7 + '건 · 30일 이내 ' + L.length + '건)</span></h3>'
       + L.slice(0, 5).map(function (r) {
         var ow = owed[D.key(r.person)] >= 1000 ? owed[D.key(r.person)] : 0;
         return '<button type="button" class="tp upr" data-act="ent" data-id="' + r.id + '"><span class="ud num' + (dayDiff(r.event_date) <= 1 ? ' urg' : '') + '">' + dLabel(dayDiff(r.event_date)) + '</span><b>' + esc(r.person) + ' <span class="muted">' + esc(KO.kindOf(r)) + ' · ' + md(r.event_date) + '</span></b>'
@@ -721,6 +743,7 @@
     view: function (b) { S.view = b.getAttribute('data-v'); try { localStorage.setItem('lifeties.view', S.view); } catch (e) {} S.limit = PAGE; render(); },
     gtoggle: function (b) { var k = b.getAttribute('data-k'); S.gopen[k] = !S.gopen[k]; drawList(); },
     gsel: function (b) { var k = b.getAttribute('data-k'), rs = S.rows.filter(function (r) { return gk(r) === k; }), all = rs.every(function (r) { return S.sel[r.id]; }); rs.forEach(function (r) { S.sel[r.id] = !all; }); drawList(); },
+    calsheet: function () { openCal(); },
     send: function (b) { var r = byId(b.getAttribute('data-id')); if (r) openSend(r); },
     repay: function (b) { var r = byId(b.getAttribute('data-id')); if (!r) return; openEntry({ direction: 'out', kind: r.kind, kind_label: r.kind_label || null, event_date: D.today(), person: r.person, relation: r.relation, amount: r.amount || 0, gift: 'cash', attended: true, memo: '' }); },
     dyear: function (b) { S.dy = b.getAttribute('data-v'); render(); },

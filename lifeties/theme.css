@@ -102,3 +102,13 @@ textarea.in{height:auto}
 }
 .fr b.nm{font-size:14.5px}
 .hm2 .hmc:first-child .btn{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:600}
+
+/* 캘린더에 추가 */
+.calbar{display:flex;justify-content:flex-end;margin:0 0 8px}
+.calbar .btn{display:inline-flex;align-items:center;gap:6px;color:var(--navy);border-color:var(--hair2)}
+.calx{display:flex;flex-direction:column;border:1px solid var(--hair);border-radius:12px;overflow:hidden;max-height:40vh;overflow-y:auto}
+.cali{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--hair)}
+.cali:last-child{border-bottom:0}
+.cali b{display:block;font-size:13.5px}.cali span{font-size:12px;color:var(--mid)}
+.calb{display:flex;gap:6px;flex:none}
+.calb a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--navy)}
