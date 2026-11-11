@@ -85,6 +85,20 @@ function pctTag(name) {
   return `<span class="pct ${v >= 70 ? 'hi' : v >= 40 ? 'md' : 'lo'}">${v}%</span>`;
 }
 
+/* 프로필의 알러지 목록: 민감도 높은 순으로 위 6개만 막대로 보이고, 나머지는 접어 둡니다(많은 아이도 한눈에). 표시만 바꾸며 기록은 그대로입니다. */
+function allergyBoard() {
+  const list = petAllergens().map(n => ({ n, v: Number(allergyPct(n)) || 0 })).sort((a, b) => b.v - a.v);
+  if (!list.length) return '';
+  const lv = v => v >= 70 ? 'hi' : v >= 40 ? 'md' : v > 0 ? 'lo' : 'zero';
+  const top = list.filter(x => x.v > 0).slice(0, 6), rest = list.filter(x => top.indexOf(x) < 0), zero = rest.filter(x => x.v === 0).length;
+  const row = x => `<div class="alb-r ${lv(x.v)}"><span class="alb-n">${esc(x.n)}</span><i><u style="width:${Math.max(4, Math.min(100, x.v))}%"></u></i><b>${x.v}%</b></div>`;
+  return `<div class="alb">
+    <div class="alb-h"><b>알러지 민감도</b><span>${list.length}개 등록${top.length ? ' · 높은 순' : ''}</span></div>
+    ${top.length ? `<div class="alb-g">${top.map(row).join('')}</div>` : ''}
+    ${rest.length ? `<details class="alb-d"${top.length ? '' : ' open'}><summary>나머지 ${rest.length}개${zero ? ` <small>0% ${zero}개</small>` : ''}</summary><div class="alb-c">${rest.map(x => `<span class="${lv(x.v)}">${esc(x.n)}<em>${x.v}%</em></span>`).join('')}</div></details>` : ''}
+  </div>`;
+}
+
 /* ---------- 멀티 프로필 ---------- */
 const PET_KEYS = ['logs','walks','acts','poops','pees','utests','vax','weights','posts','members','checks','care','scans','visits','waters','behaviors'];
 function ensurePets() {
@@ -2210,15 +2224,14 @@ function viewProfile() {
       <div style="flex:1">
         <div class="nm">${esc(p.name)}</div>
         <div class="meta">${esc(s.label)} · ${esc(p.breed || '품종 미입력')} · ${esc(p.sex === '없음' ? '성별 선택 안함' : (p.sex || ''))}${p.neutered ? ' · 중성화' : ''}</div>
-        <div class="chip-wrap" style="margin-top:8px">
-          ${petAllergens().length ? petAllergens().map(a => `<span class="tag r">${esc(a)} ${pctTag(a)}</span>`).join('') : '<span class="tag n">알러지 미등록</span>'}
-        </div>
+        ${petAllergens().length ? '' : '<div class="chip-wrap" style="margin-top:8px"><span class="tag n">알러지 미등록</span></div>'}
       </div>
       <div style="text-align:right">
         <div class="mono" style="font-size:24px;font-weight:600;letter-spacing:-.04em">${p.weight || '—'}<small style="font-size:11px;color:var(--ink-3)">kg</small></div>
         <div class="tiny muted">${p.birth ? new Date(p.birth).toLocaleDateString('ko-KR') + ' 출생' : '생년월일 미입력'}</div>
       </div>
     </div>
+    ${allergyBoard()}
   </div>
 
   ${allergyDonutCard()}
