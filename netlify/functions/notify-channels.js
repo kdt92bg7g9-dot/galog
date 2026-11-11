@@ -136,7 +136,7 @@ exports.handler = async function () {
               summary.push_sent = (summary.push_sent || 0) + 1;
             } catch (e) {
               if (e && (e.statusCode === 404 || e.statusCode === 410)) { await sb.from((P + "push_subs")).delete().eq("endpoint", s.endpoint); summary.push_gone = (summary.push_gone || 0) + 1; }
-              else { summary.push_err = (summary.push_err || 0) + 1; summary.push_err_code = String((e && e.statusCode) || (e && e.message) || "?").slice(0, 60); }
+              else { summary.push_err = (summary.push_err || 0) + 1; summary.push_err_code = String((e && e.statusCode) || (e && e.message) || "?").slice(0, 60); summary.push_err_detail = (String(s.endpoint).split("/")[2] || "?") + " " + String((e && e.body) || "").slice(0, 80); }
             }
           }
           patch.pushed_at = new Date().toISOString(); summary.push++;
