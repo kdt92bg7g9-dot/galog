@@ -167,7 +167,7 @@ function __dsMountSvc() {
                 : '<a href="' + x.url + '">' + inner + '</a>';
     };
     var h = '<div class="t">서비스</div>' + window.DS_SERVICES.filter(function (x) { return x.key === 'home'; }).map(one).join('')
-      + window.DS_GROUPS().map(function (g) { return (g.cat ? '<div class="g">' + g.cat.name + '<em>' + g.cat.ko + '</em></div>' : '') + g.items.map(one).join(''); }).join('');
+      + window.DS_GROUPS().map(function (g) { return (g.cat ? '<div class="g">' + g.cat.name + '</div>' : '') + g.items.map(one).join(''); }).join('');
     var box = document.createElement('div'); box.id = 'ds-svc'; box.innerHTML = h;
     box.addEventListener('click', function (e) {
       if (e.target.closest && e.target.closest('[data-ds-close]')) document.dispatchEvent(new CustomEvent('datasmith:drawer-toggle'));
