@@ -7,7 +7,8 @@
   var KEY = 'ds-theme', root = document.documentElement, mq = null;
   try { mq = window.matchMedia('(prefers-color-scheme: dark)'); } catch (e) {}
   var themed = /^\/datasmith-(pet|cv|asset|business|workout|envelope)(\/|$)|^\/community(\/|$)/.test(location.pathname);
-  function mode() { var m = null; try { m = localStorage.getItem(KEY); } catch (e) {} return m === 'dark' || m === 'light' ? m : 'system'; }
+  /* 기본은 다크(대표 지시 2026-11-11). 「시스템」을 고른 사람만 기기 설정을 따라가요. 이미 라이트·다크를 고른 기기는 그대로 둬요 */
+  function mode() { var m = null; try { m = localStorage.getItem(KEY); } catch (e) {} return m === 'dark' || m === 'light' || m === 'system' ? m : 'dark'; }
   function eff(m) { return m === 'dark' ? 'dark' : m === 'light' ? 'light' : (mq && !mq.matches ? 'light' : 'dark'); }
   function apply() {
     var m = mode(), t = eff(m);
@@ -25,7 +26,7 @@
   window.DS_THEME = {
     get: mode,
     effective: function () { return eff(mode()); },
-    set: function (m) { try { if (m === 'system') localStorage.removeItem(KEY); else localStorage.setItem(KEY, m); } catch (e) {} apply(); }
+    set: function (m) { try { localStorage.setItem(KEY, m === 'light' || m === 'system' ? m : 'dark'); } catch (e) {} apply(); }
   };
   apply();
   /* Asset(Next.js)는 화면을 다시 그리며 <html> 속성을 지울 수 있어 즉시 복원합니다 */

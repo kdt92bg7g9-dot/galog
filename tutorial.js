@@ -8,8 +8,7 @@
     { s: '#os-dock', act: 'dock', t: '바로가기 · 내가 직접 정해요', d: '자주 쓰는 서비스를 여기서 바로 열어요. 어떤 서비스를 둘지는 직접 정하는 거예요. 아래 「직접 정하기」를 누르면 튜토리얼이 닫히고 편집 모드가 켜져요. 서비스를 눌러 켜고 끄면 바로 저장되고, 다 정했으면 「완료」를 눌러 마치면 돼요. 나중에는 바로가기 줄 끝의 「편집」에서 언제든 다시 바꿀 수 있어요.' },
     { s: '#os-searchbtn', t: '통합 검색', d: '앱, 알림, 설정을 이름으로 빠르게 찾을 수 있어요.' },
     { s: '#os-bell', t: '알림', d: '서비스 소식과 중요한 안내가 모여요. 안 읽은 알림은 숫자로 보여요.' },
-    { s: '#os-gear', t: '설정', d: '화면 모드(다크·라이트), Dock 표시를 바꿀 수 있어요.' },
-    { s: '#os-acct', t: '내 계정 · 멤버십', d: '플랜 변경, 이용 코드 입력, 계정 관리는 여기서 해요. 이 튜토리얼도 내 계정 > 튜토리얼에서 다시 볼 수 있어요. 이제 시작해 볼까요?' }
+    { s: '#os-acct', t: '내 계정 · 멤버십', d: '플랜 변경, 이용 코드 입력, 계정 관리는 여기서 해요. 이 안내는 왼쪽 아래 「?」를 누르면 언제든 다시 볼 수 있어요. 이제 시작해 볼까요?' }
   ];
   var st = null;
 
@@ -93,7 +92,7 @@
   function confirmSkip() {
     if (!st || st.confirm) return;
     st.confirm = true;
-    st.card.innerHTML = '<div class="k">TUTORIAL</div><h3>튜토리얼을 건너뛸까요?</h3><p>나중에 필요하면 <b>내 계정 &gt; 튜토리얼</b>에서 언제든 다시 볼 수 있어요.</p>' +
+    st.card.innerHTML = '<div class="k">TUTORIAL</div><h3>튜토리얼을 건너뛸까요?</h3><p>나중에 필요하면 왼쪽 아래 <b>「?」</b>를 누르면 언제든 다시 볼 수 있어요.</p>' +
       '<div class="bar"><div class="dots"></div><button type="button" data-a="stay">계속 보기</button><button type="button" class="pri" data-a="yes">건너뛰기</button></div>';
     var b = st.card.querySelector('[data-a=stay]'); if (b) b.focus({ preventScroll: true });
     place();
@@ -106,7 +105,7 @@
     set(why === 'done' ? 'done' : 'skipped');
     if (why === 'skip') {
       var t = document.getElementById('os-toast');
-      if (t) { t.textContent = '튜토리얼을 건너뛰었어요. 내 계정 > 튜토리얼에서 다시 볼 수 있어요.'; t.hidden = false; setTimeout(function () { t.hidden = true; }, 3500); }
+      if (t) { t.textContent = '튜토리얼을 건너뛰었어요. 왼쪽 아래 「?」를 누르면 다시 볼 수 있어요.'; t.hidden = false; setTimeout(function () { t.hidden = true; }, 3500); }
     }
   }
   function start() {
@@ -141,6 +140,16 @@
     st.i = j; render();
   }
   window.DS_tour = { start: start, reset: function () { try { localStorage.removeItem(KEY); } catch (e) {} } };
+
+  /* 「?」 — BETA 알약 옆에 늘 떠 있어요. 누르면 홈 안내를 다시 보여 줘요(다른 서비스의 「?」와 같은 역할) */
+  (function () {
+    function add() {
+      if (document.getElementById('os-help') || !document.body || !document.getElementById('os-main')) return;
+      var b = document.createElement('button'); b.type = 'button'; b.id = 'os-help'; b.textContent = '?'; b.setAttribute('aria-label', '홈 사용법 안내 보기');
+      b.addEventListener('click', function () { start(); }); document.body.appendChild(b);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add); else add();
+  })();
 
   /* 설정의 「튜토리얼 다시 보기」 */
   document.addEventListener('click', function (e) {

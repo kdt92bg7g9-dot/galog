@@ -93,11 +93,7 @@
   function merge(a, b) { var r = clone(a); Object.keys(b || {}).forEach(function (k) { r[k] = b[k]; }); return r; }
 
   /* ---------- 설정 적용 · 저장 ---------- */
-  function applyTheme() {
-    /* 화면 모드는 모든 서비스 공통(DS_THEME) 한 곳에서 적용합니다. 이 OS 설정이 그 리모컨입니다 */
-    if (window.DS_THEME) { if (window.DS_THEME.get() !== P.theme) window.DS_THEME.set(P.theme); }
-    else document.documentElement.setAttribute('data-theme', P.theme === 'system' ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : P.theme);
-  }
+  function applyTheme() { /* 홈의 OS 설정(화면 모드·Dock 표시)은 없앴어요. 화면 모드는 공통 DS_THEME(기본 다크) 한 곳만 따라요. 저장돼 있던 P.theme 값은 지우지 않고 쓰지만 않아요 */ }
   /* v2.74.3: 설정 저장 — 순간적인 네트워크 끊김(iPhone "Load failed")이면 잠시 뒤 두 번까지 다시 시도하고, 그래도 안 되면 쉬운 말로 안내합니다. (같은 값을 덮어쓰는 저장이라 반복해도 안전) */
   function pushPrefs(n) {
     var netErr = function (m) { return /Load failed|Failed to fetch|NetworkError|network/i.test(String(m || '')); };
@@ -605,8 +601,13 @@
 
   /* ---------- 이벤트 ---------- */
   function bind() {
-    $('os-bell').onclick = function () { openPanel('os-notif'); };
-    $('os-gear').onclick = function () { openPanel('os-settings'); };
+    $('os-bell').onclick = function () {   /* 알림은 종 아이콘 아래 말풍선으로 — 다시 누르거나 바깥을 누르면 접혀요 */
+      var np = $('os-notif'), bell = $('os-bell');
+      if (np.classList.contains('show')) { np.classList.remove('show'); bell.setAttribute('aria-expanded', 'false'); return; }
+      try { var r = bell.getBoundingClientRect(), W = Math.min(420, window.innerWidth - 24), right = Math.max(12, window.innerWidth - r.right - 60); if (window.innerWidth - right - W < 12) right = window.innerWidth - W - 12; np.style.setProperty('--nb-top', (r.bottom + 14) + 'px'); np.style.setProperty('--nb-right', right + 'px'); np.style.setProperty('--nb-w', W + 'px'); np.style.setProperty('--nb-tail', Math.max(18, Math.min(W - 30, window.innerWidth - right - (r.left + r.width / 2) - 9)) + 'px'); } catch (e) {}
+      openPanel('os-notif'); bell.setAttribute('aria-expanded', 'true');
+    };
+    if ($('os-gear')) $('os-gear').onclick = function () {};
     $('os-searchbtn').onclick = function () {   /* 검색은 위쪽 띠 자리에서 바로 열려요(띠의 위치·폭을 그대로 따라감) */
       var sp = $('os-search'), bar = $('os-bar');
       if (sp.classList.contains('show')) { sp.classList.remove('show'); return; }

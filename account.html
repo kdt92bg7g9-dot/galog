@@ -148,6 +148,15 @@ footer{flex-wrap:wrap;justify-content:center}
 #mship #btn-plans{grid-column:auto}
 </style>
 <link rel="stylesheet" href="/datasmith-lightpage.css?v=eee69b196d">
+<style id="acct-home-layout">
+/* 스테이징 시안: 홈과 같은 배치 — 가운데 로고·표어를 없애고, 공통 둥근 띠 아래에 왼쪽 정렬 */
+body>.brand,body>.tag{display:none!important}
+body{align-items:stretch!important;padding:18px 20px 60px!important}
+body>h1,body>p.sub,body>.card,body>.ds-biz{margin-left:max(0px,calc(50% - 540px))!important;margin-right:auto!important;text-align:left!important}
+body>h1{font-size:clamp(24px,6.2vw,30px)!important;font-weight:800!important;letter-spacing:-.025em!important;margin-top:14px!important;margin-bottom:4px!important;max-width:1080px}
+body>p.sub{font-size:15px!important;max-width:1080px;margin-bottom:8px!important}
+body>.card{max-width:720px!important;width:100%;border-radius:22px!important;box-sizing:border-box}
+</style>
 </head>
 <body>
 <a class="brand rise" href="/" aria-label="DATASMITH 홈"><span class="ds-logo lg-dk k-mark" style="--h:20px"><img src="/brand/mark.svg?v=c8fee8e25b" alt="DATASMITH"></span><span class="ds-logo lg-lt k-mark" style="--h:20px"><img src="/brand/mark.svg?v=c8fee8e25b" alt="DATASMITH"></span></a>
@@ -608,7 +617,7 @@ $('btn-del').onclick=async function(){
   })();
 })();
 </script>
-<script>window.__DS_NAV_NOBAR=1</script>
+<!-- 공통 위쪽 띠를 써요(홈과 같은 둥근 띠) -->
 <script src="/global-nav.js?v=2.74.8" defer></script>
 <script src="/install-prompt.js?v=eeb8d1d8aa" defer></script>
 <script src="/datasmith-version.js?v=6d6aa4db2e" defer></script>
@@ -691,6 +700,6 @@ $('btn-del').onclick=async function(){
   if(location.hash==='#share')setTimeout(function(){var e=$s('share');if(e)e.scrollIntoView({behavior:'smooth'})},600);
 })();
 </script>
-<script src="/datasmith-saveguard.js?v=20556aa52e"></script><script src="/datasmith-theme.js?v=2809b62efc"></script><script>window.addEventListener("load",function(){setTimeout(function(){try{var b=document.getElementById("svc-tours");if(!b||!window.DS_SVCTOUR)return;b.innerHTML=DS_SVCTOUR.list().map(function(x){return '<button type="button" class="secondary" data-k="'+x.key+'">'+x.name.replace("DATASMITH ","")+"</button>"}).join("");b.onclick=function(e){var t=e.target.closest("button[data-k]");if(t)DS_SVCTOUR.start(t.getAttribute("data-k"))}}catch(e){}},700)})</script>
+<script src="/datasmith-saveguard.js?v=20556aa52e"></script><script src="/datasmith-theme.js?v=21ffdf6642"></script><script>window.addEventListener("load",function(){setTimeout(function(){try{var b=document.getElementById("svc-tours");if(!b||!window.DS_SVCTOUR)return;b.innerHTML=DS_SVCTOUR.list().map(function(x){return '<button type="button" class="secondary" data-k="'+x.key+'">'+x.name.replace("DATASMITH ","")+"</button>"}).join("");b.onclick=function(e){var t=e.target.closest("button[data-k]");if(t)DS_SVCTOUR.start(t.getAttribute("data-k"))}}catch(e){}},700)})</script>
 </body>
 </html>
