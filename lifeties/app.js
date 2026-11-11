@@ -925,6 +925,8 @@
       else if (t.id === 'im-file') { readFile(t.files && t.files[0]); t.value = ''; } else if (t.id === 'bk-file') { restore(t.files && t.files[0]); t.value = ''; }
       else if (t.id === 'pr-person') { S.prep.person = t.value.trim(); var m = S.rows.filter(function (r) { return D.key(r.person) === D.key(t.value) && r.relation; })[0]; if (m) S.prep.relation = m.relation; render(); }
     });
+    document.addEventListener('pointerdown', function (e) { if (S.fopen && e.target && e.target.closest && !e.target.closest('.ft') && !e.target.closest('.ov')) fOpen(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && S.fopen && !document.querySelector('.ov')) { fOpen(false); var q = $('f-q'); if (q) q.blur(); } });
     document.addEventListener('focusin', function (e) { if (e.target && e.target.id === 'f-q' && !S.fopen) fOpen(true); });
     var tm; document.addEventListener('input', function (e) {
       var t = e.target; if (t.id === 'f-q') { S.q = t.value; S.limit = PAGE; clearTimeout(tm); tm = setTimeout(drawList, 150); } else if (t.id === 'pq') { S.pq = t.value; clearTimeout(tm); tm = setTimeout(drawPeople, 150); }
