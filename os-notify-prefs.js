@@ -27,8 +27,8 @@
       updated_at: new Date().toISOString()
     });
     var r = await q;
-    if (r.error) { setStatus('저장하지 못했어요 — ' + r.message, true); return; }
-    setStatus('저장했어요');
+    if (r.error) { setStatus('저장하지 못했습니다 — ' + r.message, true); return; }
+    setStatus('저장했습니다');
     try { localStorage.setItem('datasmith.notif.prefs.mirror', JSON.stringify({ uid: uid, rows: prefs })); } catch (err) {}
     if (window.__notifData !== undefined) window.__notifData = snapshotSync();
   }
@@ -46,10 +46,10 @@
 
   async function boot() {
     root = document.getElementById('notif-prefs-root'); if (!root) return;
-    sb = client(); if (!sb) { root.innerHTML = '<p style="color:#8E8D8A">알림 설정을 불러오지 못했어요.</p>'; return; }
+    sb = client(); if (!sb) { root.innerHTML = '<p style="color:#8E8D8A">알림 설정을 불러오지 못했습니다.</p>'; return; }
     var s = await sb.auth.getSession();
     uid = s && s.data && s.data.session ? s.data.session.user.id : null;
-    if (!uid) { root.innerHTML = '<p style="color:#8E8D8A">알림 받기 설정은 로그인하면 쓸 수 있어요.</p>'; return; }
+    if (!uid) { root.innerHTML = '<p style="color:#8E8D8A">알림 받기 설정은 로그인하면 쓸 수 있습니다.</p>'; return; }
     var cat = await sb.from('datasmith_notif_events').select('service,category,event_key,label').order('service').order('category').order('event_key');
     catalog = cat.data || [];
     var pr = await sb.from('datasmith_notif_prefs').select('*').eq('user_id', uid);
@@ -95,9 +95,9 @@
     catalog.forEach(function (e) { if (!seen[e.service]) { seen[e.service] = 1; svcs.push(e.service); } });
     injectCss();
     var h = '<section style="border:1px solid rgba(244,243,239,.16);border-radius:14px;background:#121214;color:#F4F3EF;padding:0;margin:18px 0;font-family:\'Pretendard Variable\',Pretendard,system-ui,sans-serif">'
-      + '<details id="np-sec"' + (secOpen ? ' open' : '') + '><summary class="np-sum"><span><b>알림 받기 설정</b><small>받고 싶은 알림만 골라요 · 바꾸면 바로 저장돼요 <span id="np-status" style="margin-left:4px"></span></small></span><i aria-hidden="true">›</i></summary>'
+      + '<details id="np-sec"' + (secOpen ? ' open' : '') + '><summary class="np-sum"><span><b>알림 받기 설정</b><small>받고 싶은 알림만 고릅니다 · 바꾸면 바로 저장됩니다 <span id="np-status" style="margin-left:4px"></span></small></span><i aria-hidden="true">›</i></summary>'
       + '<div class="np-body">'
-      + '<div class="np-push"><div><b>브라우저 푸시</b><small>푸시·이메일은 아래에서 알림별로 켠 경우에만 보내요.</small></div>'
+      + '<div class="np-push"><div><b>브라우저 푸시</b><small>푸시·이메일은 아래에서 알림별로 켠 경우에만 보냅니다.</small></div>'
       + '<button id="np-push" type="button">푸시 켜기</button></div>';
     svcs.forEach(function (s) {
       var on = svcOn(s);
@@ -144,9 +144,9 @@
     });
     var pb = document.getElementById('np-push');
     if (pb) pb.addEventListener('click', async function () {
-      if (!('serviceWorker' in navigator) || !('PushManager' in window)) { alert('이 브라우저는 푸시를 지원하지 않아요. 서비스 안 알림은 그대로 받을 수 있어요.'); return; }
+      if (!('serviceWorker' in navigator) || !('PushManager' in window)) { alert('이 브라우저는 푸시를 지원하지 않습니다. 서비스 안 알림은 그대로 받을 수 있습니다.'); return; }
       var perm = await Notification.requestPermission();
-      if (perm !== 'granted') { alert('푸시 권한이 거부됐어요. 서비스 안 알림은 그대로 받을 수 있어요.'); return; }
+      if (perm !== 'granted') { alert('푸시 권한이 거부됐습니다. 서비스 안 알림은 그대로 받을 수 있습니다.'); return; }
       try {
         setStatus('푸시를 켜는 중…');
         await navigator.serviceWorker.register('/sw.js');
@@ -161,10 +161,10 @@
         if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID_PUBLIC) });
         var j = sub.toJSON();
         var r = await sb.from('datasmith_push_subs').upsert({ user_id: uid, endpoint: sub.endpoint, p256dh: j.keys && j.keys.p256dh, auth_key: j.keys && j.keys.auth });
-        if (r.error) { setStatus('푸시 설정을 저장하지 못했어요 — ' + r.error.message, true); return; }
-        setStatus('푸시를 켰어요');
-        alert('브라우저 푸시를 켰어요. "푸시"로 골라 둔 알림이 이 브라우저로 와요.');
-      } catch (e) { setStatus('푸시를 켜지 못했어요 — ' + e.message, true); }
+        if (r.error) { setStatus('푸시 설정을 저장하지 못했습니다 — ' + r.error.message, true); return; }
+        setStatus('푸시를 켰습니다');
+        alert('브라우저 푸시를 켰습니다. "푸시"로 골라 둔 알림이 이 브라우저로 옵니다.');
+      } catch (e) { setStatus('푸시를 켜지 못했습니다 — ' + e.message, true); }
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 600); });

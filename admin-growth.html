@@ -30,31 +30,31 @@ select{background:var(--coal)}button{font-weight:600;cursor:pointer}button:hover
 #blocked{display:none;text-align:center;padding:60px 20px}
 body.embed .tag{display:none}
 </style>
-<script src="/ds-mfa.js?v=401bc70e56"></script>
+<script src="/ds-mfa.js?v=9aa7a38f39"></script>
 <link rel="stylesheet" href="/admin-ui.css?v=9cd99bc568">
 </head>
 <body>
 <div class="wrap">
-  <div id="blocked"><h1>접근 권한이 없어요</h1><p class="sub" style="margin-top:8px">최고관리자만 볼 수 있어요.</p></div>
+  <div id="blocked"><h1>접근 권한이 없습니다</h1><p class="sub" style="margin-top:8px">최고관리자만 볼 수 있습니다.</p></div>
   <div id="app" style="display:none">
     <div class="tag">DATASMITH ADMIN</div>
     <h1>성장 분석</h1>
-    <p class="sub">가입한 분들이 얼마나 이어서 쓰는지, 어디서 들어오는지 숫자로 보여 줘요. 모두 개인을 알 수 없는 합계예요. 시간은 한국 시간이에요.</p>
+    <p class="sub">가입한 분들이 얼마나 이어서 쓰는지, 어디서 들어오는지 숫자로 보여 줍니다. 모두 개인을 알 수 없는 합계입니다. 시간은 한국 시간입니다.</p>
     <div class="card"><div class="row">
       <select id="d"><option value="7">최근 7일</option><option value="14" selected>최근 14일</option><option value="30">최근 30일</option><option value="90">최근 90일</option></select>
       <button class="primary" id="go" type="button">새로고침</button><span class="msg" id="msg" role="status"></span></div>
       <div class="kp" id="kp"></div></div>
-    <div class="card"><h2>월별 증감 (MoM · QoQ · YoY)</h2><p class="sub">끝난 달·분기끼리 비교해요(진행 중인 달은 제외). MoM = 지난달 대비, QoQ = 지난 분기 대비(분기 합계), YoY = 1년 전 같은 달 대비예요. 비교할 이전 자료가 없으면 「-」로 보여요.</p><div class="tw"><table><thead><tr><th>지표</th><th class="n">지난달</th><th class="n">MoM</th><th class="n">지난 분기</th><th class="n">QoQ</th><th class="n">YoY</th></tr></thead><tbody id="trend"></tbody></table></div><div class="tw"><table><thead><tr><th>월</th><th class="n">가입</th><th class="n">기록한 이용자</th><th class="n">화면 열림</th><th class="n">방문</th></tr></thead><tbody id="months"></tbody></table></div><p class="sub" style="margin-top:10px">「기록한 이용자」는 그 달에 한 번이라도 자료를 저장한 이용자 수예요. 화면 열림·방문은 트래픽 집계(SQL 1061) 이후부터라 이전 달은 0으로 보여요.</p></div>
-    <div class="card"><h2>가입 후 이어지는 단계</h2><p class="sub">선택한 기간에 가입한 계정 기준이에요. 「이용 권한」은 무료 7일 또는 멤버십이 시작된 계정이에요. 이 수가 가입자보다 적으면 무료 7일이 시작되지 못한 거예요.</p><div id="funnel"></div></div>
+    <div class="card"><h2>월별 증감 (MoM · QoQ · YoY)</h2><p class="sub">끝난 달·분기끼리 비교해요(진행 중인 달은 제외). MoM = 지난달 대비, QoQ = 지난 분기 대비(분기 합계), YoY = 1년 전 같은 달 대비입니다. 비교할 이전 자료가 없으면 「-」로 보입니다.</p><div class="tw"><table><thead><tr><th>지표</th><th class="n">지난달</th><th class="n">MoM</th><th class="n">지난 분기</th><th class="n">QoQ</th><th class="n">YoY</th></tr></thead><tbody id="trend"></tbody></table></div><div class="tw"><table><thead><tr><th>월</th><th class="n">가입</th><th class="n">기록한 이용자</th><th class="n">화면 열림</th><th class="n">방문</th></tr></thead><tbody id="months"></tbody></table></div><p class="sub" style="margin-top:10px">「기록한 이용자」는 그 달에 한 번이라도 자료를 저장한 이용자 수입니다. 화면 열림·방문은 트래픽 집계(SQL 1061) 이후부터라 이전 달은 0으로 보입니다.</p></div>
+    <div class="card"><h2>가입 후 이어지는 단계</h2><p class="sub">선택한 기간에 가입한 계정 기준입니다. 「이용 권한」은 무료 7일 또는 멤버십이 시작된 계정입니다. 이 수가 가입자보다 적으면 무료 7일이 시작되지 못한 것입니다.</p><div id="funnel"></div></div>
     <div class="card"><h2>일별 가입</h2><div class="chart" id="signups"></div></div>
     <div class="card"><h2>다시 찾아오는 비율</h2><p class="sub">처음 기록을 남긴 날을 기준으로, 다음 날 다시 기록했는지와 7일 안에 다시 기록했는지를 봐요(전체 기간 기준).</p><div class="kp" id="ret"></div></div>
-    <div class="card"><h2>계정당 재방문 · 체류 시간</h2><p class="sub">선택한 기간에 서비스를 이용한(기록을 남기거나 화면을 본) 계정 기준이에요. 「재방문」은 기간 안에 2일 이상 이용한 계정의 비율, 「꾸준히」는 4일 이상이에요. 체류 시간은 화면을 실제로 보고 있던 시간(최근 1분 안에 조작이 있을 때만)의 하루 합계예요. 개인별 목록은 없고 합계·평균만 보여요.</p>
+    <div class="card"><h2>계정당 재방문 · 체류 시간</h2><p class="sub">선택한 기간에 서비스를 이용한(기록을 남기거나 화면을 본) 계정 기준입니다. 「재방문」은 기간 안에 2일 이상 이용한 계정의 비율, 「꾸준히」는 4일 이상입니다. 체류 시간은 화면을 실제로 보고 있던 시간(최근 1분 안에 조작이 있을 때만)의 하루 합계입니다. 개인별 목록은 없고 합계·평균만 보입니다.</p>
       <p class="sub" id="usub"></p><div class="tw"><table><thead><tr><th>서비스</th><th class="n">이용 계정</th><th class="n">재방문(2일+)</th><th class="n">꾸준히(4일+)</th><th class="n">계정당 이용일</th><th class="n">하루 평균 체류</th><th class="n">1분 미만</th><th class="n">1~5분</th><th class="n">5~15분</th><th class="n">15분+</th></tr></thead><tbody id="usage"></tbody></table></div>
       <div class="chart" id="dwd"></div></div>
-    <div class="card"><h2>이탈 구간 (어디서 나갔나요)</h2><p class="sub">방문 중 「마지막으로 본 화면」을 센 값이에요. 이탈률 = 그 화면이 열린 횟수 중 마지막 화면이었던 비율(높을수록 여기서 많이 나가요). 「한 화면만」은 이 화면만 보고 나간 경우, 「머문 시간」은 그 화면에서 나갈 때까지의 평균이에요. 잠깐 다른 앱을 보다 돌아오면 세지 않아요.</p>
+    <div class="card"><h2>이탈 구간 (어디서 나갔나요)</h2><p class="sub">방문 중 「마지막으로 본 화면」을 센 값입니다. 이탈률 = 그 화면이 열린 횟수 중 마지막 화면이었던 비율(높을수록 여기서 많이 나갑니다). 「한 화면만」은 이 화면만 보고 나간 경우, 「머문 시간」은 그 화면에서 나갈 때까지의 평균입니다. 잠깐 다른 앱을 보다 돌아오면 세지 않습니다.</p>
       <p class="sub" id="xsub"></p><div class="kp" id="xkp"></div>
       <div class="tw"><table><thead><tr><th>서비스</th><th>화면 · 탭</th><th class="n">열림</th><th class="n">나감</th><th class="n">이탈률</th><th class="n">한 화면만</th><th class="n">머문 시간</th></tr></thead><tbody id="xrows"></tbody></table></div></div>
-    <div class="card" id="dwell"><h2>화면별 체류 시간 (최소 · 평균 · 최대)</h2><p class="sub">그 화면에서 나갈 때까지 머문 시간이에요(나간 횟수가 있는 화면만). 익명 숫자로만 모으고 계정과 연결하지 않아요. 최소·최대는 <span id="dwsince">집계가 쌓이는 중이에요</span>.</p>
+    <div class="card" id="dwell"><h2>화면별 체류 시간 (최소 · 평균 · 최대)</h2><p class="sub">그 화면에서 나갈 때까지 머문 시간이에요(나간 횟수가 있는 화면만). 익명 숫자로만 모으고 계정과 연결하지 않습니다. 최소·최대는 <span id="dwsince">집계가 쌓이는 중입니다</span>.</p>
       <div class="row" style="margin-top:10px"><select id="dw-svc" aria-label="서비스"><option value="">전체 서비스</option><option value="asset">Asset</option><option value="pet">Pet</option><option value="cv">CV</option><option value="business">Business</option><option value="workout">Workout</option><option value="envelope">Envelope</option><option value="community">커뮤니티</option><option value="platform">로그인·계정 등</option><option value="home">DATASMITH 공통</option></select>
         <select id="dw-dev" aria-label="기기"><option value="">전체 기기</option><option value="mobile">휴대폰</option><option value="desktop">컴퓨터</option></select>
         <select id="dw-sort" aria-label="정렬"><option value="avg">평균 긴 순</option><option value="max">최대 긴 순</option><option value="min">최소 긴 순</option><option value="exits">나간 횟수 많은 순</option></select>
@@ -62,24 +62,24 @@ body.embed .tag{display:none}
       <div class="kp" id="dwkp"></div>
       <div class="tw"><table><thead><tr><th>서비스</th><th>화면 주소</th><th class="n">나간 횟수</th><th class="n">최소</th><th class="n">평균</th><th class="n">최대</th></tr></thead><tbody id="dwrows"></tbody></table></div></div>
     <div class="card"><h2>저장 성공 · 실패</h2><p class="sub" id="esub"></p><div class="tw"><table><thead><tr><th>서비스</th><th class="n">방문</th><th class="n">저장 성공</th><th class="n">저장 실패 안내</th><th class="n">실패 비율</th></tr></thead><tbody id="erows"></tbody></table></div></div>
-    <div class="card"><h2>오류가 난 화면</h2><p class="sub">최근 선택 기간에 기록된 화면 오류를 화면별로 묶었어요. 같은 화면의 열림·이탈과 나란히 보면, 오류 때문에 나간 건지 알 수 있어요. 오류가 최근 15분에 10건 이상이면 최고관리자에게 앱 알림이 가요(1시간에 한 번).</p><div class="tw"><table><thead><tr><th>화면</th><th class="n">오류</th><th class="n">기기 수</th><th class="n">열림</th><th class="n">나감</th><th>최근 메시지</th></tr></thead><tbody id="xerr"></tbody></table></div></div>
-    <div class="card"><h2>알림 시간대별 읽음</h2><p class="sub">보낸 시각(한국 시간) 기준 최근 30일 발송 수와 읽음 비율이에요. 읽음 비율이 높은 시간대에 보내면 좋아요.</p><div class="chart" id="nh"></div></div>
-    <div class="card"><h2>무료 7일 이용 현황</h2><div class="kp" id="trial"></div><p class="sub" style="margin-top:10px">「유료 전환」은 무료 7일을 썼던 계정 중 지금 유료 멤버십인 계정이에요.</p></div>
-    <div class="card" id="journey"><h2>체험 → Redeem Code → 유료 전환 여정</h2><p class="sub">선택한 기간에 무료 체험을 시작한 계정이 어느 단계까지 갔는지 봐요. 집계 숫자만 보여 주고 개인별 목록은 없어요. 「유료 전환」은 관리자 부여·코드가 아닌 결제로 시작한 유료 멤버십이라, 결제 연동 전에는 0으로 보여요.</p>
+    <div class="card"><h2>오류가 난 화면</h2><p class="sub">최근 선택 기간에 기록된 화면 오류를 화면별로 묶었습니다. 같은 화면의 열림·이탈과 나란히 보면, 오류 때문에 나간 건지 알 수 있습니다. 오류가 최근 15분에 10건 이상이면 최고관리자에게 앱 알림이 가요(1시간에 한 번).</p><div class="tw"><table><thead><tr><th>화면</th><th class="n">오류</th><th class="n">기기 수</th><th class="n">열림</th><th class="n">나감</th><th>최근 메시지</th></tr></thead><tbody id="xerr"></tbody></table></div></div>
+    <div class="card"><h2>알림 시간대별 읽음</h2><p class="sub">보낸 시각(한국 시간) 기준 최근 30일 발송 수와 읽음 비율입니다. 읽음 비율이 높은 시간대에 보내면 좋습니다.</p><div class="chart" id="nh"></div></div>
+    <div class="card"><h2>무료 7일 이용 현황</h2><div class="kp" id="trial"></div><p class="sub" style="margin-top:10px">「유료 전환」은 무료 7일을 썼던 계정 중 지금 유료 멤버십인 계정입니다.</p></div>
+    <div class="card" id="journey"><h2>체험 → Redeem Code → 유료 전환 여정</h2><p class="sub">선택한 기간에 무료 체험을 시작한 계정이 어느 단계까지 갔는지 봅니다. 집계 숫자만 보여 주고 개인별 목록은 없습니다. 「유료 전환」은 관리자 부여·코드가 아닌 결제로 시작한 유료 멤버십이라, 결제 연동 전에는 0으로 보입니다.</p>
       <div class="row" style="margin-top:10px"><select id="jd" aria-label="여정 기간"><option value="30">체험 시작 최근 30일</option><option value="90" selected>체험 시작 최근 90일</option><option value="180">체험 시작 최근 180일</option><option value="365">체험 시작 최근 1년</option></select></div>
       <div id="jfun"></div><div class="kp" id="jkp"></div>
       <h2 style="margin-top:18px">단계 사이 걸린 시간(가운데 값)</h2><div class="kp" id="jtime"></div>
-      <h2 style="margin-top:18px">코드를 적용한 계정 · 안 한 계정 비교</h2><p class="sub">체험 기간 동안의 평균이에요. 체험이 끝난 계정만 비교해요.</p><div class="tw"><table><thead><tr><th>구분</th><th class="n">계정</th><th class="n">기록한 날</th><th class="n">화면 이용(분)</th><th class="n">쓴 서비스 수</th></tr></thead><tbody id="jus"></tbody></table></div>
+      <h2 style="margin-top:18px">코드를 적용한 계정 · 안 한 계정 비교</h2><p class="sub">체험 기간 동안의 평균입니다. 체험이 끝난 계정만 비교합니다.</p><div class="tw"><table><thead><tr><th>구분</th><th class="n">계정</th><th class="n">기록한 날</th><th class="n">화면 이용(분)</th><th class="n">쓴 서비스 수</th></tr></thead><tbody id="jus"></tbody></table></div>
       <h2 style="margin-top:18px">체험 중 쓴 서비스별 적용 · 미적용</h2><div class="tw"><table><thead><tr><th>서비스</th><th class="n">코드 적용</th><th class="n">미적용</th><th class="n">적용 비율</th></tr></thead><tbody id="jsv"></tbody></table></div>
       <h2 style="margin-top:18px">낼 의향이 있는 월 금액대별 적용</h2><div class="tw"><table><thead><tr><th>금액대</th><th class="n">설문 제출</th><th class="n">코드 적용</th><th class="n">적용 비율</th></tr></thead><tbody id="jbd"></tbody></table></div>
       <p class="sub" id="jmsg" style="margin-top:10px"></p></div>
     <div class="card"><h2>어디서 들어왔나요</h2><p class="sub" id="vsince"></p><div class="tw"><table><thead><tr><th>유입 경로</th><th class="n">방문</th><th>비중</th></tr></thead><tbody id="src"></tbody></table></div>
-      <p class="sub" style="margin-top:10px">「direct」는 주소를 직접 입력했거나 앱에서 열어 경로를 알 수 없는 경우예요. 인스타 스토리 링크에 <b>?utm_source=insta_story</b> 처럼 붙이면 그 이름으로 따로 보여요.</p></div>
+      <p class="sub" style="margin-top:10px">「direct」는 주소를 직접 입력했거나 앱에서 열어 경로를 알 수 없는 경우입니다. 인스타 스토리 링크에 <b>?utm_source=insta_story</b> 처럼 붙이면 그 이름으로 따로 보입니다.</p></div>
     <div class="card"><h2>브라우저 · 기기</h2><div class="tw"><table><thead><tr><th>브라우저</th><th class="n">방문</th><th>비중</th></tr></thead><tbody id="br"></tbody></table></div><div class="kp" id="dev"></div>
-      <p class="sub" style="margin-top:10px">「instagram」「kakaotalk」는 앱 안에서 열리는 브라우저예요. 가입·로그인 문제가 이쪽에서만 생기는지 볼 때 참고하세요.</p></div>
+      <p class="sub" style="margin-top:10px">「instagram」「kakaotalk」는 앱 안에서 열리는 브라우저입니다. 가입·로그인 문제가 이쪽에서만 생기는지 볼 때 참고하세요.</p></div>
     <div class="card"><h2>Pet 기록량(전체 합계)</h2><div class="kp" id="pet"></div></div>
     <div class="card"><h2>서비스별 화면 오류(최근 기간)</h2><div class="tw"><table><thead><tr><th>서비스</th><th class="n">오류 보고 수</th></tr></thead><tbody id="err"></tbody></table></div></div>
-    <div class="card"><h2>알림 효과</h2><div class="tw"><table><thead><tr><th>구분</th><th class="n">보낸 알림</th><th class="n">읽은 알림</th><th class="n">읽은 비율</th></tr></thead><tbody id="nt"></tbody></table></div><p class="sub" style="margin-top:10px">이용자가 지운 알림은 빠져서 실제보다 적게 보일 수 있어요.</p></div>
+    <div class="card"><h2>알림 효과</h2><div class="tw"><table><thead><tr><th>구분</th><th class="n">보낸 알림</th><th class="n">읽은 알림</th><th class="n">읽은 비율</th></tr></thead><tbody id="nt"></tbody></table></div><p class="sub" style="margin-top:10px">이용자가 지운 알림은 빠져서 실제보다 적게 보일 수 있습니다.</p></div>
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
@@ -101,27 +101,27 @@ async function guard(){
   if(!(a&&a.data===true)){$('blocked').style.display='block';return false}
   $('app').style.display='block';return true;
 }
-function tbl(rows,key,tot){return rows.length?rows.map(function(r){return '<tr><td>'+esc(r[key])+'</td><td class="n">'+num(r.visits)+'</td><td><div class="bar" style="--c:#E3C98F"><i style="width:'+(tot?Math.round(r.visits/tot*100):0)+'%"></i></div></td></tr>'}).join(''):'<tr><td colspan="3" class="sub">아직 자료가 없어요</td></tr>'}
+function tbl(rows,key,tot){return rows.length?rows.map(function(r){return '<tr><td>'+esc(r[key])+'</td><td class="n">'+num(r.visits)+'</td><td><div class="bar" style="--c:#E3C98F"><i style="width:'+(tot?Math.round(r.visits/tot*100):0)+'%"></i></div></td></tr>'}).join(''):'<tr><td colspan="3" class="sub">아직 자료가 없습니다</td></tr>'}
 function render(d){
   var f=d.funnel||{},rt=d.retention||{},tr=d.trial||{},pe=d.pet||{};
   $('kp').innerHTML=k('가입(기간)',num(f.signed))+k('이용 권한 시작',num(f.with_access),pct(f.with_access,f.signed))+k('첫 기록 저장',num(f.recorded),pct(f.recorded,f.signed))+k('Pet 기록 시작',num(f.recorded_pet),pct(f.recorded_pet,f.signed));
   var mx=f.signed||1;$('funnel').innerHTML=bar('가입',f.signed,mx,'#F4F3EF')+bar('이용 권한 시작',f.with_access,mx,'#8FE3B0')+bar('첫 기록 저장',f.recorded,mx,'#E3C98F')+bar('Pet 기록 시작',f.recorded_pet,mx,'#7FD1B9');
   var sg=d.signups||[],sm=1;sg.forEach(function(r){if(r.n>sm)sm=r.n});
-  $('signups').innerHTML=sg.length?sg.map(function(r){return bar(r.day.slice(5),r.n,sm,'#B9A6F0')}).join(''):'<p class="sub">가입 기록이 없어요</p>';
+  $('signups').innerHTML=sg.length?sg.map(function(r){return bar(r.day.slice(5),r.n,sm,'#B9A6F0')}).join(''):'<p class="sub">가입 기록이 없습니다</p>';
   $('ret').innerHTML=k('다음 날 다시 기록',pct(rt.d1_back,rt.d1_base),num(rt.d1_back)+' / '+num(rt.d1_base)+'명')+k('7일 안에 다시 기록',pct(rt.d7_back,rt.d7_base),num(rt.d7_back)+' / '+num(rt.d7_base)+'명');
   $('trial').innerHTML=k('무료 시작',num(tr.started))+k('이용 중',num(tr.active))+k('48시간 안에 만료',num(tr.expiring_48h))+k('만료',num(tr.expired))+k('유료 전환',num(tr.converted),pct(tr.converted,tr.started));
   var sr=d.sources||[],tv=0;sr.forEach(function(r){tv+=r.visits});$('src').innerHTML=tbl(sr,'src',tv);
-  $('vsince').textContent=d.visit_first?('유입 경로 집계는 '+d.visit_first+' 부터 쌓였어요(SQL 1067 이후).'):'아직 집계된 방문이 없어요. SQL 1067을 실행하고 새로 방문이 생기면 쌓여요.';
+  $('vsince').textContent=d.visit_first?('유입 경로 집계는 '+d.visit_first+' 부터 쌓였어요(SQL 1067 이후).'):'아직 집계된 방문이 없습니다. SQL 1067을 실행하고 새로 방문이 생기면 쌓입니다.';
   var br=d.browsers||[],tb=0;br.forEach(function(r){tb+=r.visits});$('br').innerHTML=tbl(br,'browser',tb);
   var dv={};(d.devices||[]).forEach(function(r){dv[r.device]=r.visits});var td=(dv.mobile||0)+(dv.desktop||0);
   $('dev').innerHTML=k('휴대폰',pct(dv.mobile||0,td))+k('컴퓨터',pct(dv.desktop||0,td));
-  $('pet').innerHTML=pe.accounts==null?'<p class="sub">Pet 자료를 불러오지 못했어요</p>':k('Pet 계정',num(pe.accounts))+k('급여·간식 기록',num(pe.feed))+k('산책 기록',num(pe.walks))+k('음수 기록',num(pe.waters))+k('배변 기록',num(pe.poops))+k('접종 기록',num(pe.vax))+k('행동 기록',num(pe.behaviors));
-  $('err').innerHTML=(d.errors||[]).length?d.errors.map(function(r){return '<tr><td>'+esc(SVN[r.service]||r.service)+'</td><td class="n">'+num(r.n)+'</td></tr>'}).join(''):'<tr><td colspan="2" class="sub">오류 보고가 없어요</td></tr>';
-  $('nt').innerHTML=(d.notif||[]).length?d.notif.map(function(r){return '<tr><td>'+esc(SVN[r.svc]||r.svc)+'</td><td class="n">'+num(r.sent)+'</td><td class="n">'+num(r.read)+'</td><td class="n">'+pct(r.read,r.sent)+'</td></tr>'}).join(''):'<tr><td colspan="4" class="sub">알림이 없어요</td></tr>';
+  $('pet').innerHTML=pe.accounts==null?'<p class="sub">Pet 자료를 불러오지 못했습니다</p>':k('Pet 계정',num(pe.accounts))+k('급여·간식 기록',num(pe.feed))+k('산책 기록',num(pe.walks))+k('음수 기록',num(pe.waters))+k('배변 기록',num(pe.poops))+k('접종 기록',num(pe.vax))+k('행동 기록',num(pe.behaviors));
+  $('err').innerHTML=(d.errors||[]).length?d.errors.map(function(r){return '<tr><td>'+esc(SVN[r.service]||r.service)+'</td><td class="n">'+num(r.n)+'</td></tr>'}).join(''):'<tr><td colspan="2" class="sub">오류 보고가 없습니다</td></tr>';
+  $('nt').innerHTML=(d.notif||[]).length?d.notif.map(function(r){return '<tr><td>'+esc(SVN[r.svc]||r.svc)+'</td><td class="n">'+num(r.sent)+'</td><td class="n">'+num(r.read)+'</td><td class="n">'+pct(r.read,r.sent)+'</td></tr>'}).join(''):'<tr><td colspan="4" class="sub">알림이 없습니다</td></tr>';
 }
 function chg(a,b){if(!(b>0))return '<span class="sub">-</span>';var v=Math.round((a-b)/b*1000)/10;return '<b class="'+(v>0?'up':v<0?'dn':'')+'">'+(v>0?'▲ +':v<0?'▼ ':'')+v+'%</b>'}
 function renderTrend(ms){
-  var n=ms.length;if(n<2){$('trend').innerHTML='<tr><td colspan="6" class="sub">자료가 없어요</td></tr>';return}
+  var n=ms.length;if(n<2){$('trend').innerHTML='<tr><td colspan="6" class="sub">자료가 없습니다</td></tr>';return}
   var cur=n-1,last=n-2; /* 진행 중인 달(cur)은 제외하고 끝난 달 기준 */
   function qsum(end,key){var t=0;for(var i=end-2;i<=end;i++){if(i<0)return null;t+=+ms[i][key]||0}return t}
   var rows=[['가입','signups'],['기록한 이용자(월)','active'],['화면 열림','views'],['방문','visits']];
@@ -131,45 +131,45 @@ function renderTrend(ms){
   $('months').innerHTML=ms.slice().reverse().map(function(m,i){return '<tr><td>'+esc(m.m)+(i===0?' (진행 중)':'')+'</td><td class="n">'+num(m.signups)+'</td><td class="n">'+num(m.active)+'</td><td class="n">'+num(m.views)+'</td><td class="n">'+num(m.visits)+'</td></tr>'}).join('');
 }
 async function load(){
-  $('msg').className='msg';$('msg').textContent='불러오는 중이에요';
+  $('msg').className='msg';$('msg').textContent='불러오는 중입니다';
   var r=await sb.rpc('admin_growth_summary',{p_days:+$('d').value});
-  if(r.error){$('msg').className='msg bad';$('msg').textContent='불러오지 못했어요 — '+r.error.message+' (SQL 1067 실행 여부를 확인해 주세요)';return}
+  if(r.error){$('msg').className='msg bad';$('msg').textContent='불러오지 못했습니다 — '+r.error.message+' (SQL 1067 실행 여부를 확인해 주세요)';return}
   $('msg').textContent='';render(r.data||{});
   loadUsage();loadExit();loadDwell();loadJourney();loadOps();
-  var t=await sb.rpc('admin_growth_trend');if(!t.error)renderTrend(t.data||[]);else $('trend').innerHTML='<tr><td colspan="6" class="sub">월별 자료를 불러오지 못했어요 — SQL 1067을 다시 실행해 주세요</td></tr>';
+  var t=await sb.rpc('admin_growth_trend');if(!t.error)renderTrend(t.data||[]);else $('trend').innerHTML='<tr><td colspan="6" class="sub">월별 자료를 불러오지 못했습니다 — SQL 1067을 다시 실행해 주세요</td></tr>';
 }
 async function loadOps(){
   var e=await sb.rpc('admin_event_summary',{p_days:+$('d').value});
-  if(e.error){$('erows').innerHTML='<tr><td colspan="5" class="sub">불러오지 못했어요 — SQL 1070을 실행해 주세요</td></tr>'}
-  else{var ed=e.data||{},er=ed.rows||[];$('esub').textContent=ed.first?('집계는 '+ed.first+' 부터 쌓였어요. 방문 대비 저장 성공이 너무 낮은 서비스는 입력 단계에서 막히는 거예요.'):'SQL 1070 실행 후 새로 이용하는 때부터 쌓여요.';
-    $('erows').innerHTML=er.length?er.map(function(r){return '<tr><td>'+esc(SVN[r.service]||r.service)+'</td><td class="n">'+num(r.visits)+'</td><td class="n">'+num(r.ok)+'</td><td class="n">'+num(r.fail)+'</td><td class="n">'+pct(r.fail,r.ok+r.fail)+'</td></tr>'}).join(''):'<tr><td colspan="5" class="sub">아직 자료가 없어요</td></tr>'}
+  if(e.error){$('erows').innerHTML='<tr><td colspan="5" class="sub">불러오지 못했습니다 — SQL 1070을 실행해 주세요</td></tr>'}
+  else{var ed=e.data||{},er=ed.rows||[];$('esub').textContent=ed.first?('집계는 '+ed.first+' 부터 쌓였습니다. 방문 대비 저장 성공이 너무 낮은 서비스는 입력 단계에서 막히는 것입니다.'):'SQL 1070 실행 후 새로 이용하는 때부터 쌓입니다.';
+    $('erows').innerHTML=er.length?er.map(function(r){return '<tr><td>'+esc(SVN[r.service]||r.service)+'</td><td class="n">'+num(r.visits)+'</td><td class="n">'+num(r.ok)+'</td><td class="n">'+num(r.fail)+'</td><td class="n">'+pct(r.fail,r.ok+r.fail)+'</td></tr>'}).join(''):'<tr><td colspan="5" class="sub">아직 자료가 없습니다</td></tr>'}
   var x=await sb.rpc('admin_error_screens',{p_days:+$('d').value});
-  $('xerr').innerHTML=x.error?'<tr><td colspan="6" class="sub">불러오지 못했어요 — SQL 1070을 실행해 주세요</td></tr>':((x.data||[]).length?(x.data||[]).map(function(r){return '<tr><td>'+esc(r.page)+'</td><td class="n"><b class="dn">'+num(r.errors)+'</b></td><td class="n">'+num(r.devices)+'</td><td class="n">'+num(r.views)+'</td><td class="n">'+num(r.exits)+'</td><td>'+esc(r.last_msg||'')+'</td></tr>'}).join(''):'<tr><td colspan="6" class="sub">기록된 오류가 없어요</td></tr>');
+  $('xerr').innerHTML=x.error?'<tr><td colspan="6" class="sub">불러오지 못했습니다 — SQL 1070을 실행해 주세요</td></tr>':((x.data||[]).length?(x.data||[]).map(function(r){return '<tr><td>'+esc(r.page)+'</td><td class="n"><b class="dn">'+num(r.errors)+'</b></td><td class="n">'+num(r.devices)+'</td><td class="n">'+num(r.views)+'</td><td class="n">'+num(r.exits)+'</td><td>'+esc(r.last_msg||'')+'</td></tr>'}).join(''):'<tr><td colspan="6" class="sub">기록된 오류가 없습니다</td></tr>');
   var h=await sb.rpc('admin_notif_hours',{p_days:30});
-  if(h.error){$('nh').innerHTML='<p class="sub">불러오지 못했어요 — SQL 1070을 실행해 주세요</p>'}
-  else{var hs=h.data||[],mx=1;hs.forEach(function(r){if(r.sent>mx)mx=r.sent});$('nh').innerHTML=hs.length?hs.map(function(r){return bar(r.h+'시 · 읽음 '+pct(r.read,r.sent),r.sent,mx,'#B9A6F0')}).join(''):'<p class="sub">아직 발송 기록이 없어요</p>'}
+  if(h.error){$('nh').innerHTML='<p class="sub">불러오지 못했습니다 — SQL 1070을 실행해 주세요</p>'}
+  else{var hs=h.data||[],mx=1;hs.forEach(function(r){if(r.sent>mx)mx=r.sent});$('nh').innerHTML=hs.length?hs.map(function(r){return bar(r.h+'시 · 읽음 '+pct(r.read,r.sent),r.sent,mx,'#B9A6F0')}).join(''):'<p class="sub">아직 발송 기록이 없습니다</p>'}
 }
 async function loadExit(){
   var u=await sb.rpc('admin_exit_summary',{p_days:+$('d').value});
-  if(u.error){$('xrows').innerHTML='<tr><td colspan="7" class="sub">불러오지 못했어요 — SQL 1069를 실행해 주세요</td></tr>';return}
+  if(u.error){$('xrows').innerHTML='<tr><td colspan="7" class="sub">불러오지 못했습니다 — SQL 1069를 실행해 주세요</td></tr>';return}
   var d=u.data||{},t=d.total||{},rs=d.rows||[];
-  $('xsub').textContent=d.first?('이탈 집계는 '+d.first+' 부터 쌓였어요.'):'SQL 1069 실행 후 새로 방문하는 때부터 쌓여요.';
+  $('xsub').textContent=d.first?('이탈 집계는 '+d.first+' 부터 쌓였습니다.'):'SQL 1069 실행 후 새로 방문하는 때부터 쌓입니다.';
   $('xkp').innerHTML=k('나간 횟수',num(t.exits))+k('한 화면만 보고 나감',pct(t.bounces,t.exits),num(t.bounces)+'건')+k('나갈 때까지 평균',t.exits?Math.round(t.secs/t.exits)+'초':'-');
-  $('xrows').innerHTML=rs.length?rs.map(function(r){return '<tr><td>'+esc(SVN[r.service]||r.service)+'</td><td>'+esc(r.path)+'</td><td class="n">'+num(r.views)+'</td><td class="n">'+num(r.exits)+'</td><td class="n">'+(r.views>0?'<b'+(r.exits/r.views>=0.5?' class="dn"':'')+'>'+pct(r.exits,r.views)+'</b>':'-')+'</td><td class="n">'+pct(r.bounces,r.exits)+'</td><td class="n">'+(r.exits?Math.round(r.secs/r.exits)+'초':'-')+'</td></tr>'}).join(''):'<tr><td colspan="7" class="sub">아직 자료가 없어요</td></tr>';
+  $('xrows').innerHTML=rs.length?rs.map(function(r){return '<tr><td>'+esc(SVN[r.service]||r.service)+'</td><td>'+esc(r.path)+'</td><td class="n">'+num(r.views)+'</td><td class="n">'+num(r.exits)+'</td><td class="n">'+(r.views>0?'<b'+(r.exits/r.views>=0.5?' class="dn"':'')+'>'+pct(r.exits,r.views)+'</b>':'-')+'</td><td class="n">'+pct(r.bounces,r.exits)+'</td><td class="n">'+(r.exits?Math.round(r.secs/r.exits)+'초':'-')+'</td></tr>'}).join(''):'<tr><td colspan="7" class="sub">아직 자료가 없습니다</td></tr>';
 }
 function sec(v){if(v==null)return '<span class="sub">-</span>';v=+v;return v>=60?(Math.floor(v/60)+'분 '+Math.round(v%60)+'초'):(Math.round(v*10)/10+'초')}
 async function loadDwell(){
   var u=await sb.rpc('admin_dwell_summary',{p_days:+$('d').value,p_service:$('dw-svc').value||null,p_device:$('dw-dev').value||null,p_sort:$('dw-sort').value,p_min_exits:+$('dw-min').value});
-  if(u.error){$('dwrows').innerHTML='<tr><td colspan="6" class="sub">불러오지 못했어요 — SQL 1094를 실행해 주세요</td></tr>';return}
+  if(u.error){$('dwrows').innerHTML='<tr><td colspan="6" class="sub">불러오지 못했습니다 — SQL 1094를 실행해 주세요</td></tr>';return}
   var d=u.data||{},t=d.total||{},rs=d.rows||[];
-  $('dwsince').textContent=d.minmax_since?(d.minmax_since+' 부터 쌓였어요(그 전 날짜는 평균만 있어요)'):'오늘부터 새로 쌓여요(아직 값이 없어요)';
+  $('dwsince').textContent=d.minmax_since?(d.minmax_since+' 부터 쌓였어요(그 전 날짜는 평균만 있습니다)'):'오늘부터 새로 쌓여요(아직 값이 없습니다)';
   $('dwkp').innerHTML=k('나간 횟수',num(t.exits))+k('전체 평균',sec(t.avg))+k('가장 짧음',sec(t.min))+k('가장 김',sec(t.max));
-  $('dwrows').innerHTML=rs.length?rs.map(function(r){return '<tr><td>'+esc(SVN[r.service]||r.service)+'</td><td>'+esc(r.path)+'</td><td class="n">'+num(r.exits)+'</td><td class="n">'+sec(r.min)+'</td><td class="n">'+sec(r.avg)+'</td><td class="n">'+sec(r.max)+'</td></tr>'}).join(''):'<tr><td colspan="6" class="sub">조건에 맞는 화면이 없어요</td></tr>';
+  $('dwrows').innerHTML=rs.length?rs.map(function(r){return '<tr><td>'+esc(SVN[r.service]||r.service)+'</td><td>'+esc(r.path)+'</td><td class="n">'+num(r.exits)+'</td><td class="n">'+sec(r.min)+'</td><td class="n">'+sec(r.avg)+'</td><td class="n">'+sec(r.max)+'</td></tr>'}).join(''):'<tr><td colspan="6" class="sub">조건에 맞는 화면이 없습니다</td></tr>';
 }
 var BANDN={free:'무료일 때만',p1:'월 3천원 이하',p2:'월 3천~5천원',p3:'월 5천~1만원',p4:'월 1만~2만원',p5:'월 2만원 초과',custom:'직접 입력'};
 async function loadJourney(){
   var u=await sb.rpc('admin_journey_summary',{p_days:+$('jd').value});
-  if(u.error){$('jfun').innerHTML='<p class="sub">불러오지 못했어요 — SQL 1094를 실행해 주세요</p>';return}
+  if(u.error){$('jfun').innerHTML='<p class="sub">불러오지 못했습니다 — SQL 1094를 실행해 주세요</p>';return}
   var d=u.data||{},s=d.steps||{},mx=s.started||1;
   $('jfun').innerHTML=bar('체험 시작',s.started,mx,'#F4F3EF')+bar('체험 중 기록 저장',s.recorded,mx,'#E3C98F')+bar('체험 종료',s.ended,mx,'#8E8D8A')+bar('설문 제출',s.surveyed,mx,'#B9A6F0')+bar('코드 발급',s.issued,mx,'#7FD1B9')+bar('코드 적용',s.applied,mx,'#8FE3B0')+bar('유료 전환',s.paid,mx,'#FF9B8F');
   $('jkp').innerHTML=k('자동 발급',num(s.issued_auto))+k('팀 승인 발급',num(s.issued_team))+k('팀 확인 대기',num(s.team_wait))+k('철회',num(s.team_rejected))+k('설문 → 코드 적용',pct(s.applied,s.surveyed),num(s.applied)+' / '+num(s.surveyed)+'명');
@@ -177,17 +177,17 @@ async function loadJourney(){
   $('jtime').innerHTML=k('체험 종료 → 설문',dd(t.end_to_survey),nn(t.end_to_survey))+k('설문 → 코드 발급',dd(t.survey_to_code),nn(t.survey_to_code))+k('코드 발급 → 적용',dd(t.code_to_apply),nn(t.code_to_apply));
   var us=d.usage||{};function ur(l,o){return '<tr><td>'+l+'</td><td class="n">'+num(o&&o.n)+'</td><td class="n">'+(o&&o.n?o.rec_days+'일':'-')+'</td><td class="n">'+(o&&o.n?o.dwell_min+'분':'-')+'</td><td class="n">'+(o&&o.n?o.svc+'개':'-')+'</td></tr>'}
   $('jus').innerHTML=ur('코드 적용',us.applied)+ur('코드 미적용(체험 종료)',us.not_applied)+ur('유료 전환',us.paid);
-  var sv=d.by_service||[];$('jsv').innerHTML=sv.length?sv.map(function(r){return '<tr><td>'+esc(SVN[r.service]||r.service)+'</td><td class="n">'+num(r.applied)+'</td><td class="n">'+num(r.not_applied)+'</td><td class="n">'+pct(r.applied,r.applied+r.not_applied)+'</td></tr>'}).join(''):'<tr><td colspan="4" class="sub">자료가 없어요</td></tr>';
-  var bd=d.by_band||[];$('jbd').innerHTML=bd.length?bd.map(function(r){return '<tr><td>'+esc(BANDN[r.band]||r.band)+'</td><td class="n">'+num(r.n)+'</td><td class="n">'+num(r.applied)+'</td><td class="n">'+pct(r.applied,r.n)+'</td></tr>'}).join(''):'<tr><td colspan="4" class="sub">자료가 없어요</td></tr>';
+  var sv=d.by_service||[];$('jsv').innerHTML=sv.length?sv.map(function(r){return '<tr><td>'+esc(SVN[r.service]||r.service)+'</td><td class="n">'+num(r.applied)+'</td><td class="n">'+num(r.not_applied)+'</td><td class="n">'+pct(r.applied,r.applied+r.not_applied)+'</td></tr>'}).join(''):'<tr><td colspan="4" class="sub">자료가 없습니다</td></tr>';
+  var bd=d.by_band||[];$('jbd').innerHTML=bd.length?bd.map(function(r){return '<tr><td>'+esc(BANDN[r.band]||r.band)+'</td><td class="n">'+num(r.n)+'</td><td class="n">'+num(r.applied)+'</td><td class="n">'+pct(r.applied,r.n)+'</td></tr>'}).join(''):'<tr><td colspan="4" class="sub">자료가 없습니다</td></tr>';
   $('jmsg').textContent=s.started<10?'계정 수가 적어서 비율은 참고만 해 주세요.':'';
 }
 async function loadUsage(){
   var u=await sb.rpc('admin_usage_summary',{p_days:Math.max(7,+$('d').value)});
-  if(u.error){$('usage').innerHTML='<tr><td colspan="10" class="sub">불러오지 못했어요 — SQL 1068을 실행해 주세요</td></tr>';return}
+  if(u.error){$('usage').innerHTML='<tr><td colspan="10" class="sub">불러오지 못했습니다 — SQL 1068을 실행해 주세요</td></tr>';return}
   var d=u.data||{},sv=d.services||[];
-  $('usub').textContent=d.dwell_first?('체류 시간 집계는 '+d.dwell_first+' 부터 쌓였어요(그 전 날짜는 비어 있어요).'):'체류 시간은 SQL 1068 실행 후 새로 이용하는 때부터 쌓여요. 재방문은 기록을 남긴 날 기준으로 지금도 보여요.';
+  $('usub').textContent=d.dwell_first?('체류 시간 집계는 '+d.dwell_first+' 부터 쌓였어요(그 전 날짜는 비어 있습니다).'):'체류 시간은 SQL 1068 실행 후 새로 이용하는 때부터 쌓입니다. 재방문은 기록을 남긴 날 기준으로 지금도 보입니다.';
   $('usage').innerHTML=sv.length?sv.map(function(r){var m=r.t_days?Math.round(r.t_secs/60/r.t_days*10)/10+'분':'-';
-    return '<tr><td>'+(r.service==='all'?'<b>전체</b>':esc(SVN[r.service]||r.service))+'</td><td class="n">'+num(r.accounts)+'</td><td class="n">'+pct(r.back2,r.accounts)+'</td><td class="n">'+pct(r.back4,r.accounts)+'</td><td class="n">'+r.avg_days+'일</td><td class="n">'+m+'</td><td class="n">'+num(r.b0)+'</td><td class="n">'+num(r.b1)+'</td><td class="n">'+num(r.b2)+'</td><td class="n">'+num(r.b3)+'</td></tr>'}).join(''):'<tr><td colspan="10" class="sub">아직 자료가 없어요</td></tr>';
+    return '<tr><td>'+(r.service==='all'?'<b>전체</b>':esc(SVN[r.service]||r.service))+'</td><td class="n">'+num(r.accounts)+'</td><td class="n">'+pct(r.back2,r.accounts)+'</td><td class="n">'+pct(r.back4,r.accounts)+'</td><td class="n">'+r.avg_days+'일</td><td class="n">'+m+'</td><td class="n">'+num(r.b0)+'</td><td class="n">'+num(r.b1)+'</td><td class="n">'+num(r.b2)+'</td><td class="n">'+num(r.b3)+'</td></tr>'}).join(''):'<tr><td colspan="10" class="sub">아직 자료가 없습니다</td></tr>';
   var dl=d.daily||[],mx=1;dl.forEach(function(r){if(r.avg_min>mx)mx=r.avg_min});
   $('dwd').innerHTML=dl.length?'<p class="sub" style="margin-top:12px">일별 계정당 평균 체류(분)</p>'+dl.map(function(r){return bar(r.day.slice(5),r.avg_min,mx,'#8FE3B0')}).join(''):'';
 }

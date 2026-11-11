@@ -1,5 +1,5 @@
 /* 모아펫 · 「오늘 한눈에」 — 처음 쓰는 분도 숫자·표 없이 바로 읽히는 시각 요약 카드
-   · 새 데이터를 만들지 않아요. 이미 있는 급여·음수·산책·배변 기록을 큰 숫자·링·막대로 보여 주기만 해요.
+   · 새 데이터를 만들지 않습니다. 이미 있는 급여·음수·산책·배변 기록을 큰 숫자·링·막대로 보여 주기만 합니다.
    · 아이콘은 선(line) SVG 한 가지 색(docs/ICON-RULES.md). 문구는 docs/VOICE-GUIDE.md(해요체, 느낌표·이모지 없음). */
 window.PetSoft = (function () {
   const I = {
@@ -33,16 +33,16 @@ window.PetSoft = (function () {
       const ex = exposedList(today);
       const al = careAlerts();
       const over = (Array.isArray(al) ? al : []).some(a => a.t === 'r');
-      if (risky.length || over) { level = 2; why = risky.length ? '오늘 알러지 성분이 든 기록이 있어요' : '지난 일정을 확인해 주세요'; }
-      else if (ex.length || (Array.isArray(al) && al.length)) { level = 1; why = ex.length ? '오늘 기록에 알러지 성분이 조금 있어요' : '챙길 일정이 있어요'; }
-      else why = '오늘 기록은 알러지와 겹치지 않았어요';
+      if (risky.length || over) { level = 2; why = risky.length ? '오늘 알러지 성분이 든 기록이 있습니다' : '지난 일정을 확인해 주세요'; }
+      else if (ex.length || (Array.isArray(al) && al.length)) { level = 1; why = ex.length ? '오늘 기록에 알러지 성분이 조금 있습니다' : '챙길 일정이 있습니다'; }
+      else why = '오늘 기록은 알러지와 겹치지 않았습니다';
     } catch (e) { why = ''; }
-    return { level, why, label: ['오늘도 든든해요', '살짝 살펴봐 주세요', '지금 확인해 주세요'][level], icon: ['shield', 'eye', 'alert'][level], tone: ['ok', 'warn', 'bad'][level] };
+    return { level, why, label: ['오늘도 든든합니다', '살짝 살펴봐 주세요', '지금 확인해 주세요'][level], icon: ['shield', 'eye', 'alert'][level], tone: ['ok', 'warn', 'bad'][level] };
   }
-  /* 오늘 한 줄 요약 — 위 상태(알러지·일정)와 물 목표 달성률, 아래 카드가 쓰는 값만 문장으로 묶어요 */
+  /* 오늘 한 줄 요약 — 위 상태(알러지·일정)와 물 목표 달성률, 아래 카드가 쓰는 값만 문장으로 묶습니다 */
   function glance(st, ts) {
     const a = ['알러지와 겹치는 기록이 없고', '오늘은 살펴볼 점이 하나 있고', '지금 확인할 점이 있고'][st.level] || '';
-    const w = ts && ts.goal ? `물은 목표의 ${Math.round((ts.ml || 0) / ts.goal * 100)}%를 마셨어요.` : '물 목표를 정하면 마신 양도 같이 알려 드려요.';
+    const w = ts && ts.goal ? `물은 목표의 ${Math.round((ts.ml || 0) / ts.goal * 100)}%를 마셨습니다.` : '물 목표를 정하면 마신 양도 같이 알려 드립니다.';
     return `${a} ${w}`.trim();
   }
   function hero() {
@@ -63,7 +63,7 @@ window.PetSoft = (function () {
       const nx = (typeof vaxNext === 'function') ? vaxNext() : null;
       const sub = [sp().label, S.pet.breed].filter(Boolean).map(esc).join(' · ');
       const vax = nx ? (nx.st.state === 'overdue'
-        ? `<button class="sf-chip bad" data-act="route" data-v="health"><span class="sf-ico">${ic('needle')}</span>${esc(nx.v.name)} 접종 ${-nx.st.days}일 지났어요</button>`
+        ? `<button class="sf-chip bad" data-act="route" data-v="health"><span class="sf-ico">${ic('needle')}</span>${esc(nx.v.name)} 접종 ${-nx.st.days}일 지났습니다</button>`
         : `<button class="sf-chip" data-act="route" data-v="health"><span class="sf-ico">${ic('needle')}</span>${esc(nx.v.name)} 접종까지 ${nx.st.days}일</button>`) : '';
       const alList = (typeof petAllergens === 'function' ? petAllergens() : []);
       let alOpen = false; try { alOpen = localStorage.getItem('pet.fold.al') === '1'; } catch (e) {}
@@ -77,10 +77,10 @@ window.PetSoft = (function () {
     </div>
     <p class="sf-gl" data-glance="pet">${esc(glance(st, ts))}</p>
     <div class="sf-tiles">
-      <button class="sf-tile" data-act="route" data-v="food"><span class="sf-ico">${ic('bowl')}</span><span class="sf-k">밥·간식</span><span class="sf-v">${feedN}<small>번</small></span><span class="sf-d">${ts.kcal != null ? ts.kcal + 'kcal' : '오늘 기록 ' + (feedN ? '있어요' : '없어요')}</span>${spark(feed7)}</button>
-      <button class="sf-tile" data-act="route" data-v="water"><span class="sf-ico">${ic('drop')}</span><span class="sf-k">물</span>${ts.goal ? `<span class="sf-vr">${ring(wPct, wPct >= 70 ? 'ok' : wPct >= 40 ? 'warn' : 'low')}<span class="sf-v">${ts.has ? wMl : '—'}<small>ml</small></span></span>` : `<span class="sf-v">${ts.has ? wMl : '—'}<small>ml</small></span>`}<span class="sf-d">${ts.goal ? '하루 목표 ' + ts.goal + 'ml' : '오늘 기록 ' + (ts.has ? '있어요' : '없어요')}</span>${ts.goal ? '' : spark(w7)}</button>
+      <button class="sf-tile" data-act="route" data-v="food"><span class="sf-ico">${ic('bowl')}</span><span class="sf-k">밥·간식</span><span class="sf-v">${feedN}<small>번</small></span><span class="sf-d">${ts.kcal != null ? ts.kcal + 'kcal' : '오늘 기록 ' + (feedN ? '있습니다' : '없습니다')}</span>${spark(feed7)}</button>
+      <button class="sf-tile" data-act="route" data-v="water"><span class="sf-ico">${ic('drop')}</span><span class="sf-k">물</span>${ts.goal ? `<span class="sf-vr">${ring(wPct, wPct >= 70 ? 'ok' : wPct >= 40 ? 'warn' : 'low')}<span class="sf-v">${ts.has ? wMl : '—'}<small>ml</small></span></span>` : `<span class="sf-v">${ts.has ? wMl : '—'}<small>ml</small></span>`}<span class="sf-d">${ts.goal ? '하루 목표 ' + ts.goal + 'ml' : '오늘 기록 ' + (ts.has ? '있습니다' : '없습니다')}</span>${ts.goal ? '' : spark(w7)}</button>
       <button class="sf-tile" data-act="route" data-v="activity"><span class="sf-ico">${ic('walk')}</span><span class="sf-k">산책</span><span class="sf-v">${wk.toFixed(1)}<small>km</small></span><span class="sf-d">최근 7일 ${wk7.reduce((a, b) => a + b, 0).toFixed(1)}km</span>${spark(wk7)}</button>
-      <button class="sf-tile" data-act="route" data-v="health"><span class="sf-ico">${ic('leaf')}</span><span class="sf-k">배변</span><span class="sf-v">${pN}<small>번</small></span><span class="sf-d">${pN ? '오늘 기록 있어요' : '오늘 기록 없어요'}</span>${spark(p7)}</button>
+      <button class="sf-tile" data-act="route" data-v="health"><span class="sf-ico">${ic('leaf')}</span><span class="sf-k">배변</span><span class="sf-v">${pN}<small>번</small></span><span class="sf-d">${pN ? '오늘 기록 있습니다' : '오늘 기록 없습니다'}</span>${spark(p7)}</button>
     </div>
     ${(vax || al) ? `<div class="sf-chips">${vax}${al}</div>` : ''}
     ${quick()}
@@ -97,25 +97,25 @@ window.PetSoft = (function () {
     const d = e.target; if (!d || !d.matches || !d.matches('details.sf-fold,details.sf-al')) return;
     try { localStorage.setItem('pet.fold.' + d.dataset.fold, d.open ? '1' : '0'); } catch (x) {}
   }, true);
-  /* 원탭 기록 줄 + 시작 3단계 + 백업 안내 (새 데이터를 만들지 않고, 이미 있는 기록 동작으로 연결만 해요) */
+  /* 원탭 기록 줄 + 시작 3단계 + 백업 안내 (새 데이터를 만들지 않고, 이미 있는 기록 동작으로 연결만 합니다) */
   const BK = 'pet.bk.last', BKS = 'pet.bk.snooze';
   function lsg(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function quick() {
     return `<div class="sf-quick-h"><span class="sf-ico sf-ico-s">${ic('paw')}</span><h3 class="sf-quick-t">빠른 등록</h3><p class="hint sf-quick-d">한 번 누르면 지금 시각으로 바로 기록됩니다.</p></div><div class="sf-quick sf-quick5" role="group" aria-label="빠른 등록">
-      <button class="sf-q" data-act="quick-add" aria-label="밥·간식 먹었어요"><span class="sf-ico">${ic('bowl')}</span>밥·간식</button>
-      <button class="sf-q" data-iact="w-quick" aria-label="물 마셨어요"><span class="sf-ico">${ic('drop')}</span>물</button>
-      <button class="sf-q" data-act="h-poop-add" aria-label="대변 봤어요"><span class="sf-ico">${ic('leaf')}</span>대변</button>
-      <button class="sf-q" data-act="h-pee-add" aria-label="소변 봤어요"><span class="sf-ico">${ic('pee')}</span>소변</button>
-      <button class="sf-q sf-q-w" data-act="walk-start" aria-label="산책 시작했어요"><span class="sf-ico">${ic('walk')}</span>산책</button></div>`;
+      <button class="sf-q" data-act="quick-add" aria-label="밥·간식 먹었습니다"><span class="sf-ico">${ic('bowl')}</span>밥·간식</button>
+      <button class="sf-q" data-iact="w-quick" aria-label="물 마셨습니다"><span class="sf-ico">${ic('drop')}</span>물</button>
+      <button class="sf-q" data-act="h-poop-add" aria-label="대변 봤습니다"><span class="sf-ico">${ic('leaf')}</span>대변</button>
+      <button class="sf-q" data-act="h-pee-add" aria-label="소변 봤습니다"><span class="sf-ico">${ic('pee')}</span>소변</button>
+      <button class="sf-q sf-q-w" data-act="walk-start" aria-label="산책 시작했습니다"><span class="sf-ico">${ic('walk')}</span>산책</button></div>`;
   }
   function guide() {
     try {
       if (!window.S || !S.pet) return '';
       const p = S.pet;
       const steps = [
-        { t: '아이 프로필 채우기', d: !!(p.breed || (Number(p.weight) > 0)), a: 'route', v: 'profile', hint: '품종·체중을 넣으면 알러지·물·칼로리가 자동으로 맞춰져요' },
+        { t: '아이 프로필 채우기', d: !!(p.breed || (Number(p.weight) > 0)), a: 'route', v: 'profile', hint: '품종·체중을 넣으면 알러지·물·칼로리가 자동으로 맞춰집니다' },
         { t: '첫 급여 기록', d: (S.logs || []).length > 0, a: 'quick-add', v: '', hint: '먹은 밥이나 간식을 한 번 남겨 보세요' },
-        { t: '첫 산책 기록', d: (S.walks || []).length > 0, a: 'walk-start', v: '', hint: '산책 시작을 누르고 다녀오면 시간·거리가 자동으로 남아요' }
+        { t: '첫 산책 기록', d: (S.walks || []).length > 0, a: 'walk-start', v: '', hint: '산책 시작을 누르고 다녀오면 시간·거리가 자동으로 남습니다' }
       ];
       const n = steps.filter(x => x.d).length;
       let out = '';
@@ -123,15 +123,15 @@ window.PetSoft = (function () {
         const nx = steps.find(x => !x.d);
         out += `<section class="sf-guide" aria-label="시작 안내"><div class="sf-gh"><b>${esc(p.name)}와 시작하기</b><span>${n}/3 완료</span></div>
           <ul>${steps.map(x => `<li class="${x.d ? 'd' : ''}">${esc(x.t)}</li>`).join('')}</ul>
-          <p>${n === 0 ? '세 가지만 해 두면 오늘 화면이 채워져요.' : n === 1 ? '좋아요. 하나 했어요. 다음은 ' + esc(nx.t) + '이에요.' : '거의 다 왔어요. 마지막은 ' + esc(nx.t) + '이에요.'} ${esc(nx.hint)}.</p>
+          <p>${n === 0 ? '세 가지만 해 두면 오늘 화면이 채워집니다.' : n === 1 ? '좋습니다. 하나 했습니다. 다음은 ' + esc(nx.t) + '입니다.' : '거의 다 왔습니다. 마지막은 ' + esc(nx.t) + '입니다.'} ${esc(nx.hint)}.</p>
           <button class="btn btn-primary btn-sm" data-act="${nx.a}"${nx.v ? ` data-v="${nx.v}"` : ''}>${esc(nx.t)}</button></section>`;
       }
       const recs = (S.logs || []).length + (S.walks || []).length + (S.poops || []).length + (S.waters || []).length;
       const last = Number(lsg(BK)) || 0, snz = Number(lsg(BKS)) || 0, now = Date.now();
       if (recs >= 10 && now - last > 7 * 864e5 && now > snz) {
-        const d = last ? Math.floor((now - last) / 864e5) + '일 전' : '아직 없어요';
-        out += `<section class="sf-guide" aria-label="백업 안내"><div class="sf-gh"><b>백업 파일 받아 두셨어요?</b><span>마지막 백업 ${d}</span></div>
-          <p>기록이 ${recs}건 쌓였어요. 파일로 받아 두면 기기를 바꿔도 안전해요. 일주일에 한 번 정도를 권해요.</p>
+        const d = last ? Math.floor((now - last) / 864e5) + '일 전' : '아직 없습니다';
+        out += `<section class="sf-guide" aria-label="백업 안내"><div class="sf-gh"><b>백업 파일 받아 두셨습니까?</b><span>마지막 백업 ${d}</span></div>
+          <p>기록이 ${recs}건 쌓였습니다. 파일로 받아 두면 기기를 바꿔도 안전합니다. 일주일에 한 번 정도를 권합니다.</p>
           <div class="row" style="gap:8px"><button class="btn btn-primary btn-sm" data-act="export">백업 파일 받기</button><button class="btn btn-line btn-sm" data-sf="bk-later">일주일 뒤에</button></div></section>`;
       }
       return out;

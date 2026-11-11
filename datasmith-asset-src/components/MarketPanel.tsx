@@ -95,12 +95,12 @@ export default function MarketPanel({ asset }: { asset: Asset }) {
       conditionNote: conditionNote.trim() || undefined,
     };
     if (!upsertMarketSample(sample)) {
-      setMessage('저장하지 못했어요. 기기 저장 공간을 확인해 주세요.');
+      setMessage('저장하지 못했습니다. 기기 저장 공간을 확인해 주세요.');
       return;
     }
     setPrice('');
     setConditionNote('');
-    setMessage('추가했어요.');
+    setMessage('추가했습니다.');
     load();
     setTimeout(() => setMessage(''), 2000);
   }
@@ -175,7 +175,7 @@ export default function MarketPanel({ asset }: { asset: Asset }) {
           </div>
           <p className="sub-2 mt-1 leading-4">해외 검색어: {overseasQuery || query}</p>
           <p className="sub-2 mt-0.5 leading-4">
-            해외 가격은 환율·배송비·관세가 달라 국내 시세와 그대로 비교할 수 없어요. 참고용으로만 보세요.
+            해외 가격은 환율·배송비·관세가 달라 국내 시세와 그대로 비교할 수 없습니다. 참고용으로만 보세요.
           </p>
         </>
       ) : null}
@@ -192,7 +192,7 @@ export default function MarketPanel({ asset }: { asset: Asset }) {
             표본 충분도: <strong className="text-slate-700">{stats.reliability}</strong> · {stats.reliabilityWhy}
           </p>
         ) : null}
-        <p className="sub-2 mt-1">표본 수에 따른 표시이며 가격 정확도·판매 성사를 보증하지 않아요.</p>
+        <p className="sub-2 mt-1">표본 수에 따른 표시이며 가격 정확도·판매 성사를 보증하지 않습니다.</p>
       </div>
 
       <label className="mt-3 block text-sm">보유 자산 상태 <select aria-label="시세 상태 점수" className="ml-2 border rounded p-2" value={score??''} onChange={e=>setScore(e.target.value?Number(e.target.value):undefined)}><option value="">미확인 · 보정 없음</option>{[10,9,8,7,6,5,4,3,2,1].map(n=><option key={n} value={n}>{n}/10</option>)}</select></label>
@@ -329,7 +329,7 @@ export default function MarketPanel({ asset }: { asset: Asset }) {
       ) : null}
 
       <p className="sub-2 mt-2 leading-4">
-        직접 확인한 가격을 기록해 비교해 주세요. 시세 기록은 사진 포함 계정 백업에도 담겨요.
+        직접 확인한 가격을 기록해 비교해 주세요. 시세 기록은 사진 포함 계정 백업에도 담깁니다.
       </p>
     </section>
   );

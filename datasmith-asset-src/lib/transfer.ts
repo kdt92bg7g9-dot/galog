@@ -52,10 +52,10 @@ export function canHandoff(method: DisposalMethodKey): boolean {
 /** 넘길 수 없을 때 이유를 한 줄로 알려 줍니다. 넘길 수 있으면 빈 문자열. */
 export function handoffBlockedReason(method: DisposalMethodKey): string {
   if (canHandoff(method)) return '';
-  if (method === 'lend') return '대여는 소유권이 사용자에게 남아 있어 상대 계정으로 양도하지 않아요.';
-  if (method === 'donation') return '기부는 기관에 전달하는 것이라 계정 양도 대상이 아니에요.';
-  if (method === 'return_refund') return '반품은 자산이 판매자에게 돌아가므로 양도할 수 없어요.';
-  return '폐기·재활용으로 보낸 자산은 양도할 수 없어요.';
+  if (method === 'lend') return '대여는 소유권이 사용자에게 남아 있어 상대 계정으로 양도하지 않습니다.';
+  if (method === 'donation') return '기부는 기관에 전달하는 것이라 계정 양도 대상이 아닙니다.';
+  if (method === 'return_refund') return '반품은 자산이 판매자에게 돌아가므로 양도할 수 없습니다.';
+  return '폐기·재활용으로 보낸 자산은 양도할 수 없습니다.';
 }
 
 /** 이메일 형식 검사 (초대 검사와 같은 규칙) */
@@ -63,7 +63,7 @@ export function checkEmail(value: string): TransferResult<string> {
   const email = value.trim().toLowerCase();
   if (!email) return { ok: false, message: '받는 사람의 DATASMITH Asset 가입 이메일을 입력해 주세요.' };
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false, message: '이메일 주소 형식을 확인해 주세요.' };
-  if (email.length > 200) return { ok: false, message: '이메일이 너무 길어요.' };
+  if (email.length > 200) return { ok: false, message: '이메일이 너무 깁니다.' };
   return { ok: true, data: email };
 }
 
@@ -104,7 +104,7 @@ export function normalizeTransfer(raw: unknown, myEmail: string): TransferRow | 
 // ---------------------------------------------------------------------
 async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<TransferResult<T>> {
   const sb = getSupabase();
-  if (!sb) return { ok: false, message: '계정에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.' };
+  if (!sb) return { ok: false, message: '계정에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요.' };
   const { data, error } = await sb.rpc(fn, args);
   if (error) return { ok: false, message: friendly(error.message ?? '') };
   return { ok: true, data: data as T };
@@ -113,16 +113,16 @@ async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<Transf
 /** 서버가 주는 영어 오류를 화면에 보여 줄 말로 */
 export function friendly(message: string): string {
   const text = (message ?? '').trim();
-  if (!text) return '알 수 없는 문제가 생겼어요. 잠시 뒤 다시 시도해 주세요.';
+  if (!text) return '알 수 없는 문제가 생겼습니다. 잠시 뒤 다시 시도해 주세요.';
   const pairs: [string, string][] = [
-    ['could not find the function', '서비스 준비가 아직 완료되지 않았어요. 관리자에게 알려 주세요.'],
-    ['does not exist', '서비스 준비가 아직 완료되지 않았어요. 관리자에게 알려 주세요.'],
-    ['schema cache', '서비스 준비가 아직 완료되지 않았어요. 관리자에게 알려 주세요.'],
-    ['authentication required', '로그인이 필요해요. 다시 로그인해 주세요.'],
-    ['cannot send to yourself', '본인 계정으로는 양도할 수 없어요.'],
-    ['asset not found', '양도할 자산을 찾지 못했어요. 화면을 새로고침해 주세요.'],
-    ['transfer not found', '이미 처리되었거나 만료된 양도예요.'],
-    ['no pending transfer', '이미 처리된 양도예요.'],
+    ['could not find the function', '서비스 준비가 아직 완료되지 않았습니다. 관리자에게 알려 주세요.'],
+    ['does not exist', '서비스 준비가 아직 완료되지 않았습니다. 관리자에게 알려 주세요.'],
+    ['schema cache', '서비스 준비가 아직 완료되지 않았습니다. 관리자에게 알려 주세요.'],
+    ['authentication required', '로그인이 필요합니다. 다시 로그인해 주세요.'],
+    ['cannot send to yourself', '본인 계정으로는 양도할 수 없습니다.'],
+    ['asset not found', '양도할 자산을 찾지 못했습니다. 화면을 새로고침해 주세요.'],
+    ['transfer not found', '이미 처리되었거나 만료된 양도입니다.'],
+    ['no pending transfer', '이미 처리된 양도입니다.'],
   ];
   for (const [needle, korean] of pairs) if (text.includes(needle)) return korean;
   return text;

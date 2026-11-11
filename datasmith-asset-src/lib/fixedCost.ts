@@ -33,9 +33,9 @@ export function monthlyAmountForCycle(amount: number, cycle: BillingCycle | unde
 }
 
 export const LOAN_REPAYMENTS: { key: LoanRepaymentKey; label: string; help: string }[] = [
-  { key: 'equal_payment', label: '원리금균등', help: '매달 같은 금액을 내요. 가장 흔해요.' },
-  { key: 'equal_principal', label: '원금균등', help: '매달 원금을 같게 나눠 내요. 처음에 많이 내고 점점 줄어들어요.' },
-  { key: 'interest_only', label: '이자만 내고 만기 상환', help: '매달 이자만 내다가 마지막에 원금을 한 번에 갚아요.' },
+  { key: 'equal_payment', label: '원리금균등', help: '매달 같은 금액을 냅니다. 가장 흔합니다.' },
+  { key: 'equal_principal', label: '원금균등', help: '매달 원금을 같게 나눠 냅니다. 처음에 많이 내고 점점 줄어듭니다.' },
+  { key: 'interest_only', label: '이자만 내고 만기 상환', help: '매달 이자만 내다가 마지막에 원금을 한 번에 갚습니다.' },
 ];
 
 export const DEFAULT_LOAN_REPAYMENT: LoanRepaymentKey = 'equal_payment';

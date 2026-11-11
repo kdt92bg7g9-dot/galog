@@ -51,7 +51,7 @@ export function buildSharedHome(items: SharedItem[]): SharedHomeView {
 
   for (const item of Array.isArray(items) ? items : []) {
     const asset = item.value;
-    if (!asset) continue; // 이름을 만들 수 없는 항목은 건너뛰어요.
+    if (!asset) continue; // 이름을 만들 수 없는 항목은 건너뜁니다.
     const name = String(asset.name ?? '').trim();
     if (!name) continue;
 

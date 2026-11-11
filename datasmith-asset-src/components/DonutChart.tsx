@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 export type DonutItem = { key: string; label: string; value: number; href?: string; tip?: string };
 const HUES = [210, 28, 340, 160, 48, 270, 12, 190];
 
-/* 목록을 도넛 그래프로 보여 줍니다. 올리면(키보드는 포커스) 말풍선, 누르면 href 로 이동합니다. 새 데이터는 만들지 않아요. */
+/* 목록을 도넛 그래프로 보여 줍니다. 올리면(키보드는 포커스) 말풍선, 누르면 href 로 이동합니다. 새 데이터는 만들지 않습니다. */
 export default function DonutChart({ items, centerTop, centerBottom, label }: { items: DonutItem[]; centerTop: string; centerBottom: string; label: string }) {
   const router = useRouter();
   const [tip, setTip] = useState<{ x: number; y: number; text: string; sub: string } | null>(null);

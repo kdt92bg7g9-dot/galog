@@ -91,20 +91,20 @@
   function build(raw) {
     var err = [], warn = [], e = {};
     var rd = raw.date == null ? '' : String(raw.date).trim();
-    if (rd === '' || /^(날짜\s*모름|모름|미상|불명|unknown|\?+)$/i.test(rd)) { e.date = UNK; e.unk = true; warn.push('날짜 모름으로 저장돼요. 월별 분류·분석이 정확하지 않을 수 있어요'); }
+    if (rd === '' || /^(날짜\s*모름|모름|미상|불명|unknown|\?+)$/i.test(rd)) { e.date = UNK; e.unk = true; warn.push('날짜 모름으로 저장됩니다. 월별 분류·분석이 정확하지 않을 수 있습니다'); }
     else e.date = pDate(raw.date);
-    if (!e.date) err.push('날짜를 읽지 못했어요');
-    else if (!e.unk) { var y = +e.date.slice(0, 4); if (y < 1990 || y > new Date().getFullYear() + 2) err.push('날짜 범위(1990~내후년)를 벗어났어요'); }
+    if (!e.date) err.push('날짜를 읽지 못했습니다');
+    else if (!e.unk) { var y = +e.date.slice(0, 4); if (y < 1990 || y > new Date().getFullYear() + 2) err.push('날짜 범위(1990~내후년)를 벗어났습니다'); }
     e.person = String(raw.person == null ? '' : raw.person).replace(/\s+/g, ' ').trim();
-    if (!e.person) err.push('이름이 비었어요'); else if (e.person.length > 30) { e.person = e.person.slice(0, 30); warn.push('이름이 길어 30자로 줄였어요'); }
+    if (!e.person) err.push('이름이 비었습니다'); else if (e.person.length > 30) { e.person = e.person.slice(0, 30); warn.push('이름이 길어 30자로 줄였습니다'); }
     var a = pAmount(raw.amount);
-    if (a === null) { err.push('금액을 읽지 못했어요'); a = 0; }
-    else if (a < 0 || a > 1e9) { err.push('금액 범위를 벗어났어요'); a = 0; }
-    else if (a > 0 && a < 1000) warn.push('금액이 ' + a + '원이에요. 만원 단위가 맞나요?');
+    if (a === null) { err.push('금액을 읽지 못했습니다'); a = 0; }
+    else if (a < 0 || a > 1e9) { err.push('금액 범위를 벗어났습니다'); a = 0; }
+    else if (a > 0 && a < 1000) warn.push('금액이 ' + a + '원입니다. 만원 단위가 맞나요?');
     e.amount = a;
     e.direction = pDir(raw.direction); e.kind = pKind(raw.kind) || 'etc'; (function () { var lab = String(raw.kind_label || '').trim(); if (!lab && e.kind === 'etc') { var t = String(raw.kind == null ? '' : raw.kind).trim(); if (t && !/^(etc|기타|그외|그 외|기타 경조사)$/i.test(t)) lab = t; } e.kind_label = e.kind === 'etc' && lab ? lab.replace(/\s+/g, ' ').slice(0, 20) : ''; })(); e.relation = pRel(raw.relation); e.gift = pGift(raw.gift); e.attended = pBool(raw.attended); e.invited = pInv(raw.invited);
     var memo = String(raw.memo == null ? '' : raw.memo).replace(/\s+/g, ' ').trim();
-    if (memo.length > 200) { memo = memo.slice(0, 200); warn.push('메모가 길어 200자로 줄였어요'); }
+    if (memo.length > 200) { memo = memo.slice(0, 200); warn.push('메모가 길어 200자로 줄였습니다'); }
     e.memo = memo;
     return { entry: e, errors: err, warns: warn };
   }
@@ -164,10 +164,10 @@
     if (c >= 0 && d > c && (a < 0 || c < a)) cand.push(s.slice(c, d + 1));
     if (a >= 0 && b > a) cand.push(s.slice(a, b + 1));
     var data = null; for (var i = 0; i < cand.length && data == null; i++) { try { data = JSON.parse(cand[i]); } catch (e) {} }
-    if (data == null) return { error: '붙여넣은 내용에서 JSON을 찾지 못했어요. AI 답변 전체를 그대로 붙여넣어 주세요.' };
+    if (data == null) return { error: '붙여넣은 내용에서 JSON을 찾지 못했습니다. AI 답변 전체를 그대로 붙여넣어 주세요.' };
     var list = Array.isArray(data) ? data : (data.entries || data.items || data.records || data.data);
-    if (!Array.isArray(list)) return { error: 'entries 목록이 보이지 않아요. 안내문대로 AI에게 다시 요청해 보세요.' };
-    if (list.length > 5000) return { error: '한 번에 5,000건까지 불러올 수 있어요.' };
+    if (!Array.isArray(list)) return { error: 'entries 목록이 보이지 않습니다. 안내문대로 AI에게 다시 요청해 보세요.' };
+    if (list.length > 5000) return { error: '한 번에 5,000건까지 불러올 수 있습니다.' };
     return { items: list.map(function (o, i) { var b = build({ date: o.date || o.event_date || o['날짜'], direction: o.direction || o['방향'], kind: o.kind || o['구분'], kind_label: o.kind_label, person: o.person || o.name || o['이름'], relation: o.relation || o['관계'], amount: o.amount != null ? o.amount : o['금액'], gift: o.gift || o['형태'], attended: o.attended != null ? o.attended : o['참석'], invited: o.invited != null ? o.invited : o['초대'], memo: o.memo || o['메모'] }); b.line = i + 1; b.raw = JSON.stringify(o).slice(0, 80); return b; }) };
   }
 
@@ -181,7 +181,7 @@
   var TEMPLATE = '﻿날짜,방향,구분,이름,관계,금액,형태,참석,메모\r\n2024-05-18,보냄,결혼,김민준,친구,100000,현금,참석,대학 동기\r\n2024-09-02,보냄,장례,박서연,직장,50000,현금,불참,팀 동료 부친상\r\n2025-03-09,받음,결혼,이지우,친척,300000,현금,참석,내 결혼식\r\n';
 
   var AI_PROMPT = [
-    '아래 "원본 자료"는 내가 정리해 둔 경조사(결혼·장례·돌잔치 등) 주고받은 기록이에요.',
+    '아래 "원본 자료"는 내가 정리해 둔 경조사(결혼·장례·돌잔치 등) 주고받은 기록입니다.',
     '이 자료를 아래 JSON 형식 하나로만 바꿔 주세요. 설명이나 인사말 없이 JSON만 출력하세요.',
     '',
     '{"entries":[{"date":"YYYY-MM-DD","direction":"out 또는 in","kind":"wedding|funeral|baby|birthday|housewarm|etc","person":"이름","relation":"family|relative|friend|school|work|acquaint|etc","amount":숫자(원 단위),"gift":"cash|gift|wreath|etc","attended":true 또는 false,"invited":true 또는 false,"memo":"짧은 메모"}]}',

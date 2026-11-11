@@ -66,14 +66,14 @@ export default function BulkImport() {
     if (!file || photoBusy) return;
     setPhotoBusy(true);
     setPhotoProgress(0);
-    setPhotoNote('사진을 준비하는 중이에요.');
+    setPhotoNote('사진을 준비하는 중입니다.');
     setQuickDraft(null);
     try {
       const dataUrl = await shrinkImageForOcr(file);
-      setPhotoNote('글자를 읽는 중이에요. 사진에 따라 30초 정도 걸릴 수 있어요.');
+      setPhotoNote('글자를 읽는 중입니다. 사진에 따라 30초 정도 걸릴 수 있습니다.');
       const { fields } = await readReceiptFromImage(dataUrl, (ratio) => setPhotoProgress(ratio));
       if (!fields.name) {
-        setPhotoNote('사진에서 읽을 수 있는 값이 없어요. 직접 입력해 주세요.');
+        setPhotoNote('사진에서 읽을 수 있는 값이 없습니다. 직접 입력해 주세요.');
         return;
       }
       setQuickDraft({
@@ -85,9 +85,9 @@ export default function BulkImport() {
         brand: fields.brand ?? '',
         model: fields.model ?? '',
       });
-      setPhotoNote('사진에서 읽은 값이에요. 확인하고 등록해 주세요.');
+      setPhotoNote('사진에서 읽은 값입니다. 확인하고 등록해 주세요.');
     } catch {
-      setPhotoNote('글자를 읽지 못했어요. 사진을 다시 고르거나 아래 표로 입력해 주세요.');
+      setPhotoNote('글자를 읽지 못했습니다. 사진을 다시 고르거나 아래 표로 입력해 주세요.');
     } finally {
       setPhotoBusy(false);
     }
@@ -117,7 +117,7 @@ export default function BulkImport() {
       updatedBy: currentScope() ?? '',
     };
     if (!saveAssets([record, ...loadAssets()])) {
-      setPhotoNote('저장하지 못했어요. 아이폰 사파리 저장 공간이 가득 찼을 수 있어요.');
+      setPhotoNote('저장하지 못했습니다. 아이폰 사파리 저장 공간이 가득 찼을 수 있습니다.');
       return;
     }
     const ledger = awardXp(loadXp(), {
@@ -129,7 +129,7 @@ export default function BulkImport() {
     saveXp(ledger);
     setQuickCount((c) => c + 1);
     setQuickDraft(null);
-    setPhotoNote(`${record.name} 등록했어요. 다음 사진을 계속 읽을 수 있어요.`);
+    setPhotoNote(`${record.name} 등록했습니다. 다음 사진을 계속 읽을 수 있습니다.`);
   }
 
   const result = useMemo(() => {
@@ -163,10 +163,10 @@ export default function BulkImport() {
     try {
       await navigator.clipboard.writeText(buildAiPrompt());
       setFailed(false);
-      setMessage('AI 데이터 변환 지시문을 복사했어요. 기존 자료와 함께 AI에 전달하고, 돌아온 JSON을 아래 표 입력 칸에 붙여넣으세요. 붙여넣은 데이터는 미리보기에서 검증한 뒤에만 저장돼요.');
+      setMessage('AI 데이터 변환 지시문을 복사했습니다. 기존 자료와 함께 AI에 전달하고, 돌아온 JSON을 아래 표 입력 칸에 붙여넣으세요. 붙여넣은 데이터는 미리보기에서 검증한 뒤에만 저장됩니다.');
     } catch {
       setFailed(true);
-      setMessage('복사하지 못했어요. 브라우저 클립보드 설정을 확인해 주세요.');
+      setMessage('복사하지 못했습니다. 브라우저 클립보드 설정을 확인해 주세요.');
     }
   }
 
@@ -191,7 +191,7 @@ export default function BulkImport() {
       setFileName(file.name);
     } catch {
       setFailed(true);
-      setMessage('파일을 읽지 못했어요. CSV 형식으로 저장했는지 확인해 주세요.');
+      setMessage('파일을 읽지 못했습니다. CSV 형식으로 저장했는지 확인해 주세요.');
     }
   }
 
@@ -200,13 +200,13 @@ export default function BulkImport() {
     const targets = result.rows.map((row) => row.asset).filter((a): a is NonNullable<typeof a> => a !== null);
     if (targets.length === 0) {
       setFailed(true);
-      setMessage('등록할 수 있는 줄이 없어요.');
+      setMessage('등록할 수 있는 줄이 없습니다.');
       return;
     }
 
     if (!saveAssets([...targets, ...loadAssets()])) {
       setFailed(true);
-      setMessage('저장하지 못했어요. 아이폰 사파리 저장 공간이 가득 찼을 수 있어요.');
+      setMessage('저장하지 못했습니다. 아이폰 사파리 저장 공간이 가득 찼을 수 있습니다.');
       return;
     }
 
@@ -233,10 +233,10 @@ export default function BulkImport() {
 
     setFailed(false);
     setMessage(
-      `${targets.length}건을 등록했어요.` +
+      `${targets.length}건을 등록했습니다.` +
         (shareTargets.length ? ` 함께 보기 ${shareTargets.length - shareFailed}건 설정.` : '') +
         (shareFailed ? ` 공유 설정 ${shareFailed}건은 계정에 저장하지 못했어요(로그인·연결 확인 필요).` : '') +
-        ' 계정 저장 상태는 오른쪽 하단에 잠깐 보여요.',
+        ' 계정 저장 상태는 오른쪽 하단에 잠깐 보입니다.',
     );
     setText('');
     setFileName('');
@@ -249,7 +249,7 @@ export default function BulkImport() {
       <section className="card card-pad">
         <h3 className="h-sec">1. 양식 내려받기</h3>
         <p className="sub mt-1">
-          엑셀이나 아이폰 &lsquo;Numbers&rsquo;에서 열 수 있는 표 파일이에요. 한 번 받아 두고 계속 쓰시면 돼요.
+          엑셀이나 아이폰 &lsquo;Numbers&rsquo;에서 열 수 있는 표 파일입니다. 한 번 받아 두고 계속 쓰시면 됩니다.
         </p>
         <button
           type="button"
@@ -268,7 +268,7 @@ export default function BulkImport() {
         </button>
         <p className="mt-2 text-[11.5px] leading-5 text-slate-500">
           기존에 관리하던 엑셀·CSV·문서 자료를 AI에 전달해 위 지시문과 함께 정리하면, 돌아온 JSON을 아래 표 입력 칸에 그대로
-          붙여넣어 등록할 수 있어요. 임의로 채운 값은 저장하지 않고, 검증 결과를 미리보기로 보여 줘요.
+          붙여넣어 등록할 수 있습니다. 임의로 채운 값은 저장하지 않고, 검증 결과를 미리보기로 보여 줍니다.
         </p>
 
         <div className="mt-3 rounded-[9px] bg-slate-50 p-2.5">
@@ -280,7 +280,7 @@ export default function BulkImport() {
           </p>
           <p className="mt-1.5 text-[11.5px] leading-5 text-slate-500">
             이 칸이 비었거나 잘못되면 <span className="font-semibold text-slate-700">아무것도 저장되지 않고</span>, 어느 줄
-            어느 칸이 왜 잘못됐는지 안내해요. 값을 대신 입력하지 않아요.
+            어느 칸이 왜 잘못됐는지 안내합니다. 값을 대신 입력하지 않습니다.
           </p>
         </div>
 
@@ -304,9 +304,9 @@ export default function BulkImport() {
       <section className="card card-pad">
         <h3 className="h-sec">2. 표 입력</h3>
         <ol className="mt-1 space-y-1 text-[12.5px] leading-5 text-slate-600">
-          <li>① 내려받은 파일을 엑셀·Numbers로 열어요.</li>
-          <li>② 예시 두 줄은 삭제하고, 보유 자산을 한 줄에 하나씩 입력해요.</li>
-          <li>③ 파일을 &lsquo;CSV&rsquo; 형식 그대로 저장해요.</li>
+          <li>① 내려받은 파일을 엑셀·Numbers로 엽니다.</li>
+          <li>② 예시 두 줄은 삭제하고, 보유 자산을 한 줄에 하나씩 입력합니다.</li>
+          <li>③ 파일을 &lsquo;CSV&rsquo; 형식 그대로 저장합니다.</li>
         </ol>
       </section>
 
@@ -314,8 +314,8 @@ export default function BulkImport() {
       <section className="card card-pad">
         <h3 className="h-sec">사진으로 빠르게 등록</h3>
         <p className="sub mt-1">
-          구매 내역·영수증·상품 화면 사진 한 장을 읽어 바로 등록해요. 사진을 여러 장 반복해서 읽히면 일괄 등록이
-          돼요. 사진은 이 기기 안에서만 읽으며 어디에도 저장하지 않아요.
+          구매 내역·영수증·상품 화면 사진 한 장을 읽어 바로 등록합니다. 사진을 여러 장 반복해서 읽히면 일괄 등록이
+          됩니다. 사진은 이 기기 안에서만 읽으며 어디에도 저장하지 않습니다.
         </p>
         <input ref={quickRef} type="file" accept="image/*" className="hidden" onChange={onQuickPhoto} />
         <button
@@ -328,7 +328,7 @@ export default function BulkImport() {
         </button>
         {photoNote ? <p className="sub-2 mt-2">{photoNote}</p> : null}
         {quickCount > 0 && !quickDraft ? (
-          <p className="sub-2 mt-1">사진으로 {quickCount}건을 등록했어요.</p>
+          <p className="sub-2 mt-1">사진으로 {quickCount}건을 등록했습니다.</p>
         ) : null}
         {quickDraft ? (
           <div className="mt-2 space-y-2 rounded-[9px] border border-slate-200 p-2.5">
@@ -366,7 +366,7 @@ export default function BulkImport() {
                 type="button"
                 onClick={() => {
                   setQuickDraft(null);
-                  setPhotoNote('등록하지 않고 버렸어요. 다음 사진을 고르세요.');
+                  setPhotoNote('등록하지 않고 버렸습니다. 다음 사진을 고르세요.');
                 }}
                 className="btn-ghost flex-1 text-[12.5px]"
               >
@@ -390,7 +390,7 @@ export default function BulkImport() {
         {fileName ? <p className="mt-2 text-[12px] text-slate-500">선택한 파일: {fileName}</p> : null}
         <details className="mt-3">
           <summary className="cursor-pointer text-[12.5px] font-semibold text-slate-600">
-            파일 없이 표를 붙여넣고 싶어요
+            파일 없이 표를 붙여넣고 싶습니다
           </summary>
           <textarea
             value={text}
@@ -404,7 +404,7 @@ export default function BulkImport() {
             placeholder={'자산이름\t카테고리\t수량\t상태\n스마트폰 A\t전자기기\t1\t사용 중'}
             className="mt-2 w-full rounded-[9px] border border-slate-300 p-2.5 text-[12.5px] leading-5 outline-none focus:border-blue-500"
           />
-          <p className="mt-1 text-[11.5px] text-slate-400">엑셀에서 표를 복사해 그대로 붙여입력해도 돼요.</p>
+          <p className="mt-1 text-[11.5px] text-slate-400">엑셀에서 표를 복사해 그대로 붙여입력해도 됩니다.</p>
         </details>
       </section>
 
@@ -422,11 +422,11 @@ export default function BulkImport() {
       {result && !result.fatal && result.issues.length > 0 ? (
         <section className="rounded-[10px] border border-red-200 bg-red-50 px-3.5 py-3.5" role="alert">
           <p className="text-[13px] font-bold text-red-700">
-            등록하지 못했어요 · 수정할 곳 {result.issues.length}개
+            등록하지 못했습니다 · 수정할 곳 {result.issues.length}개
           </p>
           <p className="mt-1 text-[11.5px] leading-5 text-red-700">
-            한 줄이라도 문제가 있으면 <span className="font-bold">전부 저장하지 않아요.</span> 아래 내용을 수정한 뒤 파일을
-            다시 업로드해 주세요. 기존에 등록된 자산은 그대로 있어요.
+            한 줄이라도 문제가 있으면 <span className="font-bold">전부 저장하지 않습니다.</span> 아래 내용을 수정한 뒤 파일을
+            다시 업로드해 주세요. 기존에 등록된 자산은 그대로 있습니다.
           </p>
 
           <ul className="mt-2.5 space-y-2">
@@ -486,7 +486,7 @@ export default function BulkImport() {
               className="mt-0.5"
             />
             <span className="text-[11.5px] leading-5 text-slate-600">
-              같은 이름·브랜드·모델이어도 그대로 등록해요 (같은 자산을 두 개 가진 경우)
+              같은 이름·브랜드·모델이어도 그대로 등록합니다 (같은 자산을 두 개 가진 경우)
             </span>
           </label>
 
@@ -512,7 +512,7 @@ export default function BulkImport() {
       ) : null}
 
       <p className="text-[11px] leading-5 text-slate-400">
-        한 번에 최대 {MAX_BULK_ROWS}줄까지 등록할 수 있어요.
+        한 번에 최대 {MAX_BULK_ROWS}줄까지 등록할 수 있습니다.
       </p>
 
       <Link prefetch={false} href="/assets/" className="btn-ghost w-full">

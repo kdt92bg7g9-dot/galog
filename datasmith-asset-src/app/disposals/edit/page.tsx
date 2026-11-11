@@ -71,11 +71,11 @@ function Editor() {
     [draft, spec, asset],
   );
 
-  if (!ready) return <p className="sub">불러오는 중이에요.</p>;
+  if (!ready) return <p className="sub">불러오는 중입니다.</p>;
   if (!draft || !original || !spec) {
     return (
       <main className="space-y-3">
-        <p className="card px-4 py-6 text-center text-[12.5px] text-slate-600">처분 기록을 찾을 수 없어요.</p>
+        <p className="card px-4 py-6 text-center text-[12.5px] text-slate-600">처분 기록을 찾을 수 없습니다.</p>
         <Link prefetch={false} href="/disposals/" className="block text-center text-[12.5px] font-bold text-blue-600">
           처분 목록으로
         </Link>
@@ -109,7 +109,7 @@ function Editor() {
     const { record, changes } = applyEdit(original, draft, currentScope()??'', now);
 
     if (changes.length === 0) {
-      setNotice('바뀐 내용이 없어요.');
+      setNotice('바뀐 내용이 없습니다.');
       return;
     }
 
@@ -119,7 +119,7 @@ function Editor() {
       const status=record.method==='lend'?'lent' as const:outcomeStatus(getMethod(record.method),record);
       updates.assets=loadAssets().map(a=>a.id===asset.id?{...a,status,updatedAt:now,updatedBy:currentScope()??''}:a);
     }
-    if(!commitRecords(updates)){setErrors(['수정 내용을 저장하지 못했어요. 기존 기록은 유지돼요.']);return;}
+    if(!commitRecords(updates)){setErrors(['수정 내용을 저장하지 못했습니다. 기존 기록은 유지됩니다.']);return;}
 
     removeSessionDraft(currentScope(),`disposal-edit:${id}`);
     setOriginal(record);
@@ -130,7 +130,7 @@ function Editor() {
 
   return (
     <main className="space-y-3" data-unsaved={JSON.stringify(draft)!==JSON.stringify(original)?"true":"false"}>
-      {(draft.method==='sell'||draft.method==='private_transfer'&&draft.transferKind==='paid')?<section className="card card-pad"><label className="block"><span className="text-xs font-semibold">대금 받은 날</span><input aria-label="대금 받은 날" type="date" min={asset?.purchaseDate} max={todayString()} className="w-full border rounded-lg p-2 mt-1" value={draft.recoveredAt??''} onChange={e=>patch({recoveredAt:e.target.value||undefined})}/><span className="sub-2 block mt-1">실제로 입금받은 날짜를 입력해 주세요. 수정하면 일일 사용 비용도 다시 계산돼요.</span></label></section>:null}
+      {(draft.method==='sell'||draft.method==='private_transfer'&&draft.transferKind==='paid')?<section className="card card-pad"><label className="block"><span className="text-xs font-semibold">대금 받은 날</span><input aria-label="대금 받은 날" type="date" min={asset?.purchaseDate} max={todayString()} className="w-full border rounded-lg p-2 mt-1" value={draft.recoveredAt??''} onChange={e=>patch({recoveredAt:e.target.value||undefined})}/><span className="sub-2 block mt-1">실제로 입금받은 날짜를 입력해 주세요. 수정하면 일일 사용 비용도 다시 계산됩니다.</span></label></section>:null}
       {spec.requires.listing ? <ListingComposer record={draft} asset={asset??undefined} onChange={patch} /> : null}
       <div className="flex items-center justify-between">
         <Link prefetch={false}
@@ -150,14 +150,14 @@ function Editor() {
         </div>
         <p className="sub mt-1">
           {isCompleted(draft)
-            ? '완료된 기록이에요. 고치면 장부 금액도 다시 계산되고, 수정 이력이 남아요.'
-            : '진행 중인 기록이에요. 수정한 내용은 즉시 저장돼요.'}
+            ? '완료된 기록입니다. 고치면 장부 금액도 다시 계산되고, 수정 이력이 남습니다.'
+            : '진행 중인 기록입니다. 수정한 내용은 즉시 저장됩니다.'}
         </p>
       </section>
 
       {saved.length > 0 ? (
         <section className="rounded-[10px] border border-green-200 bg-green-50 px-3.5 py-3.5">
-          <p className="text-[12.5px] font-bold text-green-900">저장했어요</p>
+          <p className="text-[12.5px] font-bold text-green-900">저장했습니다</p>
           <ul className="mt-1 space-y-0.5">
             {saved.map((c) => (
               <li key={c} className="text-[11.5px] text-green-800">
@@ -373,7 +373,7 @@ function Editor() {
         </label>
 
         <p className="sub-2 mt-2 border-t border-slate-200 pt-2">
-          사진은 기록 화면에서 추가·삭제할 수 있어요. 이 화면에서는 종류와 메모만 고쳐요.
+          사진은 기록 화면에서 추가·삭제할 수 있습니다. 이 화면에서는 종류와 메모만 고칩니다.
         </p>
       </section>
 
@@ -430,7 +430,7 @@ function Line({ label, value, strong }: { label: string; value: string; strong?:
 
 export default function DisposalEditPage() {
   return (
-    <Suspense fallback={<p className="sub">불러오는 중이에요.</p>}>
+    <Suspense fallback={<p className="sub">불러오는 중입니다.</p>}>
       <Editor />
     </Suspense>
   );

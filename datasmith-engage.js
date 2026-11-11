@@ -1,6 +1,6 @@
 /* DATASMITH 사용 목표 · 연속 기록 — Asset · Pet · CV · Business · Workout · Envelope 공통 (sql/1060)
    · 왼쪽 아래 새로고침 버튼 바로 옆의 작은 칩(이번 주 n/목표) → 누르면 목표 정하기 · 이번 주 기록 · 연속 · 오랜만 안내 · 첫 7일 가이드 · 브라우저 알림 켜기
-   · 「기록한 날」은 이용자가 이 서비스에 자료를 저장·수정한 날(서비스 이름 + 날짜)만 서버에 남기고, 내용은 저장하지 않아요.
+   · 「기록한 날」은 이용자가 이 서비스에 자료를 저장·수정한 날(서비스 이름 + 날짜)만 서버에 남기고, 내용은 저장하지 않습니다.
    · sql/1060 을 아직 안 돌렸으면 아무것도 보이지 않아요(오류도 없음). */
 (function () {
   'use strict';
@@ -77,25 +77,25 @@
     var h = '<div class="c"><button class="x" type="button" aria-label="닫기">×</button><h3>' + NAME + ' 사용 목표</h3>';
     h += crSheet();
     var away = S.last_day ? days(S.last_day) : null;
-    if (S.goal && away !== null && away >= 7) h += '<p>마지막 기록이 ' + away + '일 전이에요. 천천히 다시 시작해 볼까요? 오늘은 한 줄만 남겨도 괜찮아요.</p>';
-    else if (S.goal && S.week_n >= S.goal) h += '<p>이번 주 목표를 채웠어요.' + (S.weeks_met >= 2 ? ' ' + S.weeks_met + '주 연속이에요.' : '') + '</p>';
-    else if (S.goal) h += '<p>이번 주 목표까지 ' + (S.goal - S.week_n) + '일 남았어요.</p>';
-    else h += '<p>일주일에 며칠 쓸지 정해 두면 꾸준히 이어가기 쉬워요. 나중에 언제든 바꿀 수 있어요.</p>';
+    if (S.goal && away !== null && away >= 7) h += '<p>마지막 기록이 ' + away + '일 전입니다. 천천히 다시 시작해 볼까요? 오늘은 한 줄만 남겨도 괜찮습니다.</p>';
+    else if (S.goal && S.week_n >= S.goal) h += '<p>이번 주 목표를 채웠습니다.' + (S.weeks_met >= 2 ? ' ' + S.weeks_met + '주 연속입니다.' : '') + '</p>';
+    else if (S.goal) h += '<p>이번 주 목표까지 ' + (S.goal - S.week_n) + '일 남았습니다.</p>';
+    else h += '<p>일주일에 며칠 쓸지 정해 두면 꾸준히 이어가기 쉽습니다. 나중에 언제든 바꿀 수 있습니다.</p>';
     h += '<div class="g" id="eg">' + [1, 2, 3, 4, 5, 6, 7].map(function (n) { return '<button type="button" data-g="' + n + '" class="' + (S.goal === n ? 'on' : '') + '" aria-label="주 ' + n + '일">' + n + '일</button>'; }).join('') + '</div>';
     var DN = ['월', '화', '수', '목', '금', '토', '일'];
     h += '<div class="sec"><b>이번 주 기록한 날</b><div class="wk">' + DN.map(function (d, i) { return '<span class="' + (S.week[i] ? 'd' : '') + (i === S.today_idx ? ' t' : '') + '">' + d + '<em></em></span>'; }).join('') + '</div>'
-      + '<div class="s">' + (S.streak ? S.streak + '일 연속 기록 중' : '연속 기록은 오늘부터 시작해요') + (S.goal && S.weeks_met ? ' · 목표 달성 ' + S.weeks_met + '주 연속' : '') + '<br>자료를 저장하거나 수정한 날이 기록돼요. 내용은 저장하지 않아요.</div></div>';
+      + '<div class="s">' + (S.streak ? S.streak + '일 연속 기록 중' : '연속 기록은 오늘부터 시작합니다') + (S.goal && S.weeks_met ? ' · 목표 달성 ' + S.weeks_met + '주 연속' : '') + '<br>자료를 저장하거나 수정한 날이 기록됩니다. 내용은 저장하지 않습니다.</div></div>';
     var ps = pushState();
     var firstWeek = !S.first_day || days(S.first_day) < 7;
     var items = [['서비스 둘러보기', ls(1, 'ds.tour.' + (SVC === 'cv' ? 'cv' : SVC) + '.v1') ? 1 : 0], ['첫 기록 남기기', S.days_total >= 1], ['이번 주 목표 정하기', !!S.goal], ['사흘 기록해 보기', S.days_total >= 3], ['알림 켜기', ps === 'on']];
     var done = items.filter(function (x) { return x[1]; }).length;
     if (firstWeek && done < items.length) h += '<div class="sec"><b>첫 7일 시작 가이드 (' + done + '/' + items.length + ')</b><ul>' + items.map(function (x) { return '<li class="' + (x[1] ? 'd' : '') + '">' + x[0] + '</li>'; }).join('') + '</ul></div>';
     h += '<div class="sec"><b>브라우저 알림</b>';
-    if (ps === 'on') h += '<p>이 기기에서 알림을 받을 수 있어요. 받을 알림 종류는 내 계정 > 알림 설정에서 골라요.</p><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="/account.html">알림 설정 열기</a>';
-    else if (ps === 'off') h += '<p>목표를 알려 드릴 때 이 기기로 알림이 오게 할 수 있어요. 켜도 알림 설정에서 종류별로 끌 수 있어요.</p><button class="btn pri" type="button" id="egp">알림 켜기</button>';
-    else if (ps === 'denied') h += '<p>이 브라우저에서 알림이 꺼져 있어요. 주소창 옆 자물쇠 > 사이트 설정에서 알림을 허용으로 바꾼 뒤 다시 열어 주세요.</p>';
+    if (ps === 'on') h += '<p>이 기기에서 알림을 받을 수 있습니다. 받을 알림 종류는 내 계정 > 알림 설정에서 고릅니다.</p><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="/account.html">알림 설정 열기</a>';
+    else if (ps === 'off') h += '<p>목표를 알려 드릴 때 이 기기로 알림이 오게 할 수 있습니다. 켜도 알림 설정에서 종류별로 끌 수 있습니다.</p><button class="btn pri" type="button" id="egp">알림 켜기</button>';
+    else if (ps === 'denied') h += '<p>이 브라우저에서 알림이 꺼져 있습니다. 주소창 옆 자물쇠 > 사이트 설정에서 알림을 허용으로 바꾼 뒤 다시 열어 주세요.</p>';
     else if (ps === 'ios-add') h += '<p>아이폰·아이패드는 Safari 공유 버튼 > 「홈 화면에 추가」로 앱처럼 추가한 뒤, 그 아이콘으로 열어야 알림을 켤 수 있어요(iOS 16.4 이상).</p>';
-    else h += '<p>이 브라우저는 알림을 지원하지 않아요. 서비스 안 알림은 그대로 받아요.</p>';
+    else h += '<p>이 브라우저는 알림을 지원하지 않습니다. 서비스 안 알림은 그대로 받습니다.</p>';
     h += '<div class="s" id="egs"></div></div></div>';
     sheet.innerHTML = h; document.body.appendChild(sheet);
     sheet.addEventListener('click', function (e) { if (e.target === sheet) close(); });
@@ -110,7 +110,7 @@
 
   async function load() {
     var r = await sb.rpc('ds_engage_state', { p_service: SVC }); if (r.error || !r.data) return false; S = r.data;
-    try { var c = await sb.rpc('ds_credit_state'); CR = c.error ? null : c.data; } catch (e) { CR = null; }   // sql/1084 를 아직 안 돌렸으면 크레딧 안내만 안 보여요
+    try { var c = await sb.rpc('ds_credit_state'); CR = c.error ? null : c.data; } catch (e) { CR = null; }   // sql/1084 를 아직 안 돌렸으면 크레딧 안내만 안 보입니다
     if (CR && CR.just_earned) setTimeout(function () { if (S) { drawChip(); open(); } }, 400);
     return true;
   }
@@ -122,8 +122,8 @@
   }
   function crSheet() {
     if (!CR || (!CR.enabled && !(CR.balance > 0))) return '';
-    var exp = CR.expire_days ? '적립한 날부터 ' + CR.expire_days + '일 안에 써야 해요' : '유효기간은 지금은 없어요(바뀌면 미리 알려 드려요)';
-    var note = '<div class="s">크레딧은 유료 서비스가 시작될 때 쓸 수 있도록 준비 중이에요(보장하지는 않아요). 현금이 아니고 환불·양도는 안 돼요. ' + exp + '. 운영 정책에 따라 바뀔 수 있어요.</div>';
+    var exp = CR.expire_days ? '적립한 날부터 ' + CR.expire_days + '일 안에 써야 합니다' : '유효기간은 지금은 없어요(바뀌면 미리 알려 드립니다)';
+    var note = '<div class="s">크레딧은 유료 서비스가 시작될 때 쓸 수 있도록 준비 중이에요(보장하지는 않습니다). 현금이 아니고 환불·양도는 안 됩니다. ' + exp + '. 운영 정책에 따라 바뀔 수 있습니다.</div>';
     var h = '<div class="sec cr"><b>크레딧</b>';
     if (CR.balance > 0 || CR.earned) {
       h += '<div class="crb">' + won(CR.balance) + '<small> 크레딧</small></div>';
@@ -132,18 +132,18 @@
     } else {
       var n = Math.min(CR.streak || 0, CR.days), i, dots = '';
       for (i = 0; i < CR.days; i++) dots += '<span class="' + (i < n ? 'd' : '') + '"></span>';
-      h += '<p style="margin:0 0 8px"><b style="display:inline;color:#F4F3EF">' + CR.days + '일 연속 ' + (CR.basis === 'visit' ? '접속' : '기록') + (CR.min_minutes > 0 ? ' + 접속 ' + mm(CR.min_minutes) + ' 이상' : '') + '하면 +' + won(CR.reward) + ' 크레딧</b>을 드려요. (1인 1회)</p><div class="crd">' + dots + '</div><div class="s">지금 ' + n + '일 연속' + (CR.min_minutes > 0 ? ' · 접속 ' + Math.min(CR.minutes || 0, CR.min_minutes) + '분 / ' + CR.min_minutes + '분' : '') + ' · 서비스 구분 없이 ' + (CR.basis === 'visit' ? '하루 한 번이라도 열어 보면' : '하루 한 번이라도 기록하면') + ' 이어져요.</div>';
+      h += '<p style="margin:0 0 8px"><b style="display:inline;color:#F4F3EF">' + CR.days + '일 연속 ' + (CR.basis === 'visit' ? '접속' : '기록') + (CR.min_minutes > 0 ? ' + 접속 ' + mm(CR.min_minutes) + ' 이상' : '') + '하면 +' + won(CR.reward) + ' 크레딧</b>을 드립니다. (1인 1회)</p><div class="crd">' + dots + '</div><div class="s">지금 ' + n + '일 연속' + (CR.min_minutes > 0 ? ' · 접속 ' + Math.min(CR.minutes || 0, CR.min_minutes) + '분 / ' + CR.min_minutes + '분' : '') + ' · 서비스 구분 없이 ' + (CR.basis === 'visit' ? '하루 한 번이라도 열어 보면' : '하루 한 번이라도 기록하면') + ' 이어집니다.</div>';
     }
     return h + note + '</div>';
   }
   async function setGoal(n) {
     var r = await sb.rpc('ds_engage_set', { p_service: SVC, p_goal: n });
-    if (r.error) { msg('목표를 저장하지 못했어요. 잠시 뒤 다시 해 주세요.', true); return; }
+    if (r.error) { msg('목표를 저장하지 못했습니다. 잠시 뒤 다시 해 주세요.', true); return; }
     await load(); drawChip(); open();
   }
   async function enablePush() {
     try {
-      msg('알림을 켜는 중이에요…');
+      msg('알림을 켜는 중입니다…');
       var perm = await Notification.requestPermission();
       if (perm !== 'granted') { open(); return; }
       await navigator.serviceWorker.register('/sw.js');
@@ -155,11 +155,11 @@
       if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID) });
       var j = sub.toJSON();
       var r = await sb.from('datasmith_push_subs').upsert({ user_id: uid, endpoint: sub.endpoint, p256dh: j.keys && j.keys.p256dh, auth_key: j.keys && j.keys.auth });
-      if (r.error) { msg('알림 설정을 저장하지 못했어요. 잠시 뒤 다시 해 주세요.', true); return; }
-      // 목표 알림 종류는 푸시도 함께 켜 둬요(알림 설정에서 언제든 끌 수 있어요)
+      if (r.error) { msg('알림 설정을 저장하지 못했습니다. 잠시 뒤 다시 해 주세요.', true); return; }
+      // 목표 알림 종류는 푸시도 함께 켜 둬요(알림 설정에서 언제든 끌 수 있습니다)
       try { await sb.from('datasmith_notif_prefs').upsert([{ user_id: uid, service: 'os', category: '목표·리마인드', event_key: 'engage.goal', in_app_enabled: true, push_enabled: true, email_enabled: false }, { user_id: uid, service: 'os', category: '목표·리마인드', event_key: 'engage.comeback', in_app_enabled: true, push_enabled: true, email_enabled: false }], { onConflict: 'user_id,service,category,event_key' }); } catch (_) {}
-      open(); msg('알림을 켰어요.');
-    } catch (e) { msg('알림을 켜지 못했어요. 이 브라우저에서는 지원되지 않을 수 있어요.', true); }
+      open(); msg('알림을 켰습니다.');
+    } catch (e) { msg('알림을 켜지 못했습니다. 이 브라우저에서는 지원되지 않을 수 있습니다.', true); }
   }
 
   var marking = false;
@@ -173,7 +173,7 @@
   function onWrite() { if (sb && S) mark(); }
   window.addEventListener('ds:write', onWrite);
 
-  /* 화면을 실제로 보고 있던 시간(체류 시간) — 화면이 보이고 최근 1분 안에 터치·클릭·스크롤·입력이 있을 때만 5초 단위로 재고, 서비스·날짜별 초 합계만 서버에 보내요(SQL 1068, 없으면 조용히 무시). 내용은 읽지 않아요. */
+  /* 화면을 실제로 보고 있던 시간(체류 시간) — 화면이 보이고 최근 1분 안에 터치·클릭·스크롤·입력이 있을 때만 5초 단위로 재고, 서비스·날짜별 초 합계만 서버에 보내요(SQL 1068, 없으면 조용히 무시). 내용은 읽지 않습니다. */
   function dwell() {
     var acc = 0, last = Date.now(), dead = false;
     function act() { last = Date.now(); }

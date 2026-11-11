@@ -7,7 +7,7 @@
 (function () { try {
   var m = /^\/datasmith-(asset|pet|cv|workout|business|envelope)(\/|$)/.exec(location.pathname); if (!m) return;
   var r = document.documentElement; r.setAttribute('data-ds-brand', m[1]);
-  /* Asset(Next)은 화면을 다시 그릴 때 <html> 속성을 지워서 공통 모양이 풀려요 → 지워지면 바로 다시 붙여요 */
+  /* Asset(Next)은 화면을 다시 그릴 때 <html> 속성을 지워서 공통 모양이 풀립니다 → 지워지면 바로 다시 붙입니다 */
   try { new MutationObserver(function () { if (r.getAttribute('data-ds-brand') !== m[1]) r.setAttribute('data-ds-brand', m[1]); }).observe(r, { attributes: true, attributeFilter: ['data-ds-brand'] }); } catch (e) {}
   if (document.querySelector('link[data-ds-brand-css]')) return;
   var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/datasmith-brand.css?v=f23c45a6f9'; l.setAttribute('data-ds-brand-css', '1');
@@ -19,7 +19,7 @@
   var t = document.createElement('script'); t.id = 'ds-motion-js'; t.src = '/datasmith-motion.js?v=6f2bfb2fe5'; t.defer = true; (document.head || document.documentElement).appendChild(t);
 } catch (e) {} })();
 /* v2.74.1 FAB: Pet·CV·Workout·Business 기록 ＋ 버튼 (본체 /datasmith-fab.js · 되돌리기: 이 블록 삭제) */
-(function () { try { if (document.getElementById('ds-fab-js') || !/^\/datasmith-(pet|cv|workout|business|envelope)(\/|$)/.test(location.pathname)) return; var t = document.createElement('script'); t.id = 'ds-fab-js'; t.src = '/datasmith-fab.js?v=d8e2eb8028'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
+(function () { try { if (document.getElementById('ds-fab-js') || !/^\/datasmith-(pet|cv|workout|business|envelope)(\/|$)/.test(location.pathname)) return; var t = document.createElement('script'); t.id = 'ds-fab-js'; t.src = '/datasmith-fab.js?v=039639c2c0'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 /* v2.74.9 MENUICONS: 메뉴 카드·탭 앞 아이콘 (본체 /datasmith-menuicons.js · 되돌리기: 이 블록 삭제) */
 (function () { try { if (document.getElementById('ds-mi-js') || !/^\/datasmith-(asset|pet|cv|workout|business|envelope)(\/|$)/.test(location.pathname)) return; var t = document.createElement('script'); t.id = 'ds-mi-js'; t.src = '/datasmith-menuicons.js?v=3d3bee2888'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 /* ===== v2.34.3: 서비스 전환 — 홈·Asset·Pet·CV 공통 목록 + Pet·CV Drawer 상단 주입 =====
@@ -32,37 +32,37 @@
 window.DS_SERVICES = [
   { key: 'home',  name: 'DATASMITH',       desc: '통합 홈',                url: '/',                    prefix: '/__home__',        light: '#101822', dark: '#F4F3EF' },
   { key: 'asset', svc: 'asset', cat: 'wealth', logo: 'asset', name: 'Asset', desc: '내 자산 · 가치 관리',    url: '/datasmith-asset/',    prefix: '/datasmith-asset', light: '#2B4C7E', dark: '#8FBFE3',
-    overview: '내 자산과 처분 기록을 한곳에 모으고, 가치 변화와 손익을 보고서로 보여 주는 개인 자산 관리 서비스예요.',
-    purpose: '흩어진 자산 정보를 정리해서, 지금 내 자산이 얼마인지, 팔면 얼마가 남는지 근거와 함께 보여 줘요.',
+    overview: '내 자산과 처분 기록을 한곳에 모으고, 가치 변화와 손익을 보고서로 보여 주는 개인 자산 관리 서비스입니다.',
+    purpose: '흩어진 자산 정보를 정리해서, 지금 내 자산이 얼마인지, 팔면 얼마가 남는지 근거와 함께 보여 줍니다.',
     features: ['자산 등록·수정, 사진·영수증 첨부(글자 읽기 보조)', '감가상각·일일 사용 비용·처분 손익 자동 계산', '중고 시세 참고 링크, 구독·고정비 금액 변경 이력', '한꺼번에 등록·수정, 데이터 내보내기·복원', '가족·워크스페이스 함께 관리, 자산 공유, 토론장', '홈 위쪽 한 줄 요약, 카테고리 비중 그래프(올리면 수치·누르면 목록)'],
-    access: ['Free · 7일 체험', 'Plus', 'Premium', 'Elite', 'Master'], accessNote: 'Free는 7일 무료 체험(Business 를 뺀 모든 서비스·계정당 1회), Plus · Premium · Elite는 등급에 따라 정해진 개수만큼 서비스를 고르고, Master는 멤버십 대상 서비스를 모두 쓸 수 있어요.' },
+    access: ['Free · 7일 체험', 'Plus', 'Premium', 'Elite', 'Master'], accessNote: 'Free는 7일 무료 체험(Business 를 뺀 모든 서비스·계정당 1회), Plus · Premium · Elite는 등급에 따라 정해진 개수만큼 서비스를 고르고, Master는 멤버십 대상 서비스를 모두 쓸 수 있습니다.' },
   { key: 'pet',   svc: 'pet', cat: 'health',   logo: 'pet',   name: 'Pet',   desc: '반려동물 라이프 · 케어', url: '/datasmith-pet/',      prefix: '/datasmith-pet',   light: '#0F4A3F', dark: '#7FD1B9',
-    overview: '반려동물의 프로필, 접종·건강·식사·산책 기록을 남기고 가족과 함께 관리하는 반려동물 케어 서비스예요.',
-    purpose: '매일의 돌봄 기록을 쌓아 일정과 변화를 놓치지 않게 도와요. 진단이 아닌 참고 정보예요. 건강 문제는 수의사와 상담해 주세요.',
+    overview: '반려동물의 프로필, 접종·건강·식사·산책 기록을 남기고 가족과 함께 관리하는 반려동물 케어 서비스입니다.',
+    purpose: '매일의 돌봄 기록을 쌓아 일정과 변화를 놓치지 않게 돕습니다. 진단이 아닌 참고 정보입니다. 건강 문제는 수의사와 상담해 주세요.',
     features: ['반려동물 등록, 예방접종·체중·건강 기록', '산책(거리·경로)·배변·음수량 등 활동 기록', '급여 성분 알러지 의심도 분석, 사료 칼로리 기록', '함께 쓰기(공동 보호자), 산책 파티와 사진 게시판', '통계·보고서', '빠른 등록(밥·물·배변·산책)과 물 자동 추정, 알러지 민감도 비중 그래프'],
-    access: ['Free · 7일 체험', 'Plus', 'Premium', 'Elite', 'Master'], accessNote: 'Free는 7일 무료 체험(Business 를 뺀 모든 서비스·계정당 1회), Plus · Premium · Elite는 등급에 따라 정해진 개수만큼 서비스를 고르고, Master는 멤버십 대상 서비스를 모두 쓸 수 있어요.' },
+    access: ['Free · 7일 체험', 'Plus', 'Premium', 'Elite', 'Master'], accessNote: 'Free는 7일 무료 체험(Business 를 뺀 모든 서비스·계정당 1회), Plus · Premium · Elite는 등급에 따라 정해진 개수만큼 서비스를 고르고, Master는 멤버십 대상 서비스를 모두 쓸 수 있습니다.' },
   { key: 'cv',    svc: 'cv', cat: 'social',   logo: 'cv',    name: 'CV',    desc: '이력서 · 포트폴리오',  url: '/datasmith-cv/#/admin', prefix: '/datasmith-cv',    light: '#5F6E1E', dark: '#C0CE7A',
-    overview: '경력, 프로젝트, 기술을 섹션별로 기록하고 이력서·포트폴리오 문서로 만들어 내보내는 서비스예요.',
-    purpose: '쌓아 둔 경력 기록을 한곳에서 관리하고, 필요할 때 목적에 맞는 문서로 바로 만들 수 있게 도와요.',
+    overview: '경력, 프로젝트, 기술을 섹션별로 기록하고 이력서·포트폴리오 문서로 만들어 내보내는 서비스입니다.',
+    purpose: '쌓아 둔 경력 기록을 한곳에서 관리하고, 필요할 때 목적에 맞는 문서로 바로 만들 수 있게 돕습니다.',
     features: ['경력·경험·성과 문서 등록·수정', 'PDF 저장·인쇄, 영문 자동 번역(참고용)', '문서별 고유 ID 공유, 초대·보기 코드 발급·만료·회수', '보기 요청과 안내 메일', '조회 기록(누가 언제 봤는지)과 한 줄 요약'],
-    access: ['Free · 7일 체험', 'Plus', 'Premium', 'Elite', 'Master'], accessNote: 'Free는 7일 무료 체험(Business 를 뺀 모든 서비스·계정당 1회), Plus · Premium · Elite는 등급에 따라 정해진 개수만큼 서비스를 고르고, Master는 멤버십 대상 서비스를 모두 쓸 수 있어요.' },
+    access: ['Free · 7일 체험', 'Plus', 'Premium', 'Elite', 'Master'], accessNote: 'Free는 7일 무료 체험(Business 를 뺀 모든 서비스·계정당 1회), Plus · Premium · Elite는 등급에 따라 정해진 개수만큼 서비스를 고르고, Master는 멤버십 대상 서비스를 모두 쓸 수 있습니다.' },
   { key: 'workout', svc: 'workout', cat: 'health', name: 'Workout', desc: '종합 운동 기록 · 분석 · 커뮤니티', url: '/datasmith-workout/', prefix: '/datasmith-workout', light: '#9A3D2B', dark: '#F0A58F',
-    overview: '헬스·골프·러닝 등 여러 운동을 스톱워치로 기록하고, 종목마다 기록 방식을 직접 만들어 보고서로 확인해요. 원하면 다른 이용자와 방식과 운동을 나눌 수도 있는 종합 운동 기록 서비스예요.',
-    purpose: '헬스·골프·러닝 등 어떤 운동이든 나만의 방식으로 기록하고, 쌓인 기록을 보고서와 통계로 돌아보며 꾸준히 운동하는 습관을 만들도록 도와요. 의학·건강 상담이 아닌 기록 도구이며, 칼로리·분석은 참고용 추정값이에요.',
-    features: ['운동별 ▶ 버튼으로 YouTube 동작 영상 찾아보기', '세트마다 큰 「완료」 버튼만 누르면 기록(횟수 세기 없음, 휴식 알려 줌)', '몸 그림으로 부위 선택, 종목 목록·직접 추가', '요일별 분할 루틴과 내 기록 기반 추천', '종목 직접 추가와 종목별 기록 방식 만들기·미리보기(예: 골프 18홀 홀별 타수·시간·거리) — 헬스가 기본 예시, 튜토리얼 제공', '월별 보고서와 내가 정하는 보고서 항목(평균·최소·최대·합계·수식)', '예상 소모 칼로리와 인바디 기록 쌓기·참고용 분석(선택, 별도 동의)', '내가 만든 기록 방식 나누기·불러오기', '커뮤니티(선택): 운동 공개·좋아요, 인증 전문가 조언', '실시간 랭킹과 타이틀(오늘은 내가 1등 등), 대표 타이틀 선택', '백업 내보내기·복원', '대시보드 위쪽 한 줄 요약, 최근 8주·부위 비중 그래프'],
-    access: ['Free · 7일 체험', 'Plus', 'Premium', 'Elite', 'Master'], accessNote: '멤버십 등급에 따라 쓸 서비스를 골라요. Master는 모든 서비스를 쓸 수 있어요.' },
+    overview: '헬스·골프·러닝 등 여러 운동을 스톱워치로 기록하고, 종목마다 기록 방식을 직접 만들어 보고서로 확인합니다. 원하면 다른 이용자와 방식과 운동을 나눌 수도 있는 종합 운동 기록 서비스입니다.',
+    purpose: '헬스·골프·러닝 등 어떤 운동이든 나만의 방식으로 기록하고, 쌓인 기록을 보고서와 통계로 돌아보며 꾸준히 운동하는 습관을 만들도록 돕습니다. 의학·건강 상담이 아닌 기록 도구이며, 칼로리·분석은 참고용 추정값입니다.',
+    features: ['운동별 ▶ 버튼으로 YouTube 동작 영상 찾아보기', '세트마다 큰 「완료」 버튼만 누르면 기록(횟수 세기 없음, 휴식 알려 줌)', '몸 그림으로 부위 선택, 종목 목록·직접 추가', '요일별 분할 루틴과 내 기록 기반 추천', '종목 직접 추가와 종목별 기록 방식 만들기·미리보기(예: 골프 18홀 홀별 타수·시간·거리) — 헬스가 기본 예시, 튜토리얼 제공', '월별 보고서와 내가 정하는 보고서 항목(평균·최소·최대·합계·수식)', '예상 소모 칼로리와 인바디 기록 쌓기·참고용 분석(선택, 별도 동의)', '내가 만든 기록 방식 나누기·불러오기', '커뮤니티(선택): 운동 공개·좋습니다, 인증 전문가 조언', '실시간 랭킹과 타이틀(오늘은 내가 1등 등), 대표 타이틀 선택', '백업 내보내기·복원', '대시보드 위쪽 한 줄 요약, 최근 8주·부위 비중 그래프'],
+    access: ['Free · 7일 체험', 'Plus', 'Premium', 'Elite', 'Master'], accessNote: '멤버십 등급에 따라 쓸 서비스를 고릅니다. Master는 모든 서비스를 쓸 수 있습니다.' },
   { key: 'envelope', svc: 'envelope', cat: 'social', logo: 'envelope', name: 'Envelope', desc: '경조사 장부 · 주고받은 경조사비', url: '/datasmith-envelope/', prefix: '/datasmith-envelope', light: '#94506A', dark: '#D79AAE',
-    overview: '결혼·장례·돌 등 경조사에서 내가 보낸 경조사비와 받은 경조사비를 한 장부에 기록하고, 사람별로 주고받은 내역을 보고, 다음 경조사비도 내 기록을 보고 참고할 수 있는 경조사 장부 서비스예요.',
-    purpose: '수기 장부·엑셀에 흩어진 경조사 기록을 한곳에 모아, 누구와 언제 어떤 마음을 주고받았는지 잊지 않고 다음 경조사를 부담 없이 준비하도록 도와요. 일반 범위는 많이 쓰이는 관행을 정리한 참고값이며 공식 기준이 아니에요. 경조사에 필요한 지인의 연락처·계좌번호는 원하면 주소록에 보관할 수 있고, 내 계정에만 저장돼요.',
-    features: ['주소록: 연락처·계좌번호 보관, 휴대폰 연락처(.vcf)·CSV 일괄 추가·수정, 체크박스 일괄 삭제', '목록·양면 두 가지 장부 보기(월별 총 인원·참석·불참 요약)와 받은 경조사비에 바로 답하는 「답례」 버튼', '경조사(결혼·장례·돌·생신·집들이 등) 기록: 날짜·이름·관계·금액·형태·참석 여부·메모', '사람별 주고받음 요약과 이름 합치기, 분석 탭(월별·종류별·관계별 그래프, 참석률, 아직 못 갚은 경조사비)', '경조사비 참고: 내 기록·받은 경조사비·일반적으로 많이 쓰는 범위를 함께 보여 줘요', '엑셀 복사·붙여넣기, CSV 파일, AI 변환(직접 붙여넣는 방식)으로 한 번에 불러오기', '한꺼번에 수정·삭제(삭제 직후 되돌리기, 삭제 전 CSV 백업)', '엑셀용 CSV 내려받기, JSON 백업·복원', '분석 위쪽 한 줄 요약, 아직 못 갚은 경조사비 안내'],
-    access: ['Free · 7일 체험', 'Plus', 'Premium', 'Elite', 'Master'], accessNote: '멤버십 등급에 따라 쓸 서비스를 골라요. Master는 모든 서비스를 쓸 수 있어요.' },
+    overview: '결혼·장례·돌 등 경조사에서 내가 보낸 경조사비와 받은 경조사비를 한 장부에 기록하고, 사람별로 주고받은 내역을 보고, 다음 경조사비도 내 기록을 보고 참고할 수 있는 경조사 장부 서비스입니다.',
+    purpose: '수기 장부·엑셀에 흩어진 경조사 기록을 한곳에 모아, 누구와 언제 어떤 마음을 주고받았는지 잊지 않고 다음 경조사를 부담 없이 준비하도록 돕습니다. 일반 범위는 많이 쓰이는 관행을 정리한 참고값이며 공식 기준이 아닙니다. 경조사에 필요한 지인의 연락처·계좌번호는 원하면 주소록에 보관할 수 있고, 내 계정에만 저장됩니다.',
+    features: ['주소록: 연락처·계좌번호 보관, 휴대폰 연락처(.vcf)·CSV 일괄 추가·수정, 체크박스 일괄 삭제', '목록·양면 두 가지 장부 보기(월별 총 인원·참석·불참 요약)와 받은 경조사비에 바로 답하는 「답례」 버튼', '경조사(결혼·장례·돌·생신·집들이 등) 기록: 날짜·이름·관계·금액·형태·참석 여부·메모', '사람별 주고받음 요약과 이름 합치기, 분석 탭(월별·종류별·관계별 그래프, 참석률, 아직 못 갚은 경조사비)', '경조사비 참고: 내 기록·받은 경조사비·일반적으로 많이 쓰는 범위를 함께 보여 줍니다', '엑셀 복사·붙여넣기, CSV 파일, AI 변환(직접 붙여넣는 방식)으로 한 번에 불러오기', '한꺼번에 수정·삭제(삭제 직후 되돌리기, 삭제 전 CSV 백업)', '엑셀용 CSV 내려받기, JSON 백업·복원', '분석 위쪽 한 줄 요약, 아직 못 갚은 경조사비 안내'],
+    access: ['Free · 7일 체험', 'Plus', 'Premium', 'Elite', 'Master'], accessNote: '멤버십 등급에 따라 쓸 서비스를 고릅니다. Master는 모든 서비스를 쓸 수 있습니다.' },
   { key: 'business', svc: 'business', cat: 'wealth', logo: 'business', name: 'Business', desc: '매출 · 손익 · 업종별 관리', url: '/datasmith-business/', prefix: '/datasmith-business', light: '#8A5F10', dark: '#E8B04B', tierOnly: 'business',
-    overview: '매출과 비용을 기록하면 원가와 손익을 자동으로 계산해 대시보드로 보여 주는 사업자용 관리 서비스예요. 업종별 템플릿에 항목을 직접 추가·수정할 수 있어요.',
-    purpose: '자영업자·프리랜서·기업이 매출과 손익을 한눈에 보고 다음 운영을 정하도록 도와요. 세무·회계 자문이 아닌 참고 자료예요. Business 등급 전용 서비스예요.',
+    overview: '매출과 비용을 기록하면 원가와 손익을 자동으로 계산해 대시보드로 보여 주는 사업자용 관리 서비스입니다. 업종별 템플릿에 항목을 직접 추가·수정할 수 있습니다.',
+    purpose: '자영업자·프리랜서·기업이 매출과 손익을 한눈에 보고 다음 운영을 정하도록 돕습니다. 세무·회계 자문이 아닌 참고 자료입니다. Business 등급 전용 서비스입니다.',
     features: ['업종별 템플릿(카페·식당·프리랜서·1인 사업자)과 항목 직접 추가·수정', '매출·원가·운영비 입력, 영업이익(손실)·원가율 자동 계산', '손익분기점·월별 추이·손익 계산서 대시보드', '지출이 많은 항목 순위, 고정비 비중, 지난달보다 늘어난 항목 안내', '재고 관리: 재고 회전율, 유통기한 임박·안전재고 알림', '고정비 등록·입력 탭에서 불러오기·매달 한 번에 기록, 항목별 고정비·변동비 구분', '항목 이름이나 메모의 단어를 눌러 해당 내역만 모아보기(CSV 내보내기)', '자산 감가상각 자동 계산(내용연수 기준)', '세금 계산기(3.3% 원천징수·부가세·종합소득세·법인세) + 출처 링크·결과 저장', '월간·연간 보고서(PDF·엑셀·요약 복사)', '거래처·미수금/미지급금 관리(기한 알림), 월 매출·이익 목표와 지출 한도 달성률', '멤버 공유·권한: 초대 코드로 멤버를 초대하고 메뉴별 보기·편집 권한 설정', 'JSON 백업·복원', '대시보드 위쪽 한 줄 요약, 지출 순위 비중 그래프'],
-    access: ['Business 등급 전용'], accessNote: '7일 무료 체험에는 포함되지 않아요. 이용 코드로 Business 등급을 시작하면 쓸 수 있어요.' }
+    access: ['Business 등급 전용'], accessNote: '7일 무료 체험에는 포함되지 않습니다. 이용 코드로 Business 등급을 시작하면 쓸 수 있습니다.' }
 ];
-/* 서비스 묶음: Wealth · Health · Social — 메뉴·둘러보기에서 같은 순서와 말로 보여 줘요. 묶음을 바꾸려면 여기와 각 서비스의 cat 만 고쳐요. */
+/* 서비스 묶음: Wealth · Health · Social — 메뉴·둘러보기에서 같은 순서와 말로 보여 줍니다. 묶음을 바꾸려면 여기와 각 서비스의 cat 만 고칩니다. */
 window.DS_CATS = [
   { key: 'wealth', name: 'Wealth', ko: '자산', desc: '자산과 매출·손익 기록' },
   { key: 'health', name: 'Health', ko: '건강', desc: '내 몸과 반려동물 돌봄 기록' },
@@ -81,7 +81,7 @@ window.DS_LOGO = (function () {
   // 로고 파일은 브라우저에 30일 캐시됩니다. 로고 색·모양을 바꾸면 LOGO_REV 를 올려 새 파일을 받게 합니다.
   var LOGO_REV = '20261110c';
   function file(k, theme) { return '/brand/' + (k === 'home' ? 'datasmith' : k) + '-' + theme + (PNG[k] ? '.png' : '.svg') + '?v=' + LOGO_REV; }
-  /* 서비스 로고: 「DATASMITH Pet」 가로 로고 대신 정사각형 마크(P/ 등) + 서비스 이름. 홈(home)만 DATASMITH 가로 로고를 써요 */
+  /* 서비스 로고: 「DATASMITH Pet」 가로 로고 대신 정사각형 마크(P/ 등) + 서비스 이름. 홈(home)만 DATASMITH 가로 로고를 씁니다 */
   var GL = {"asset":["M14 0 H84 V86 L70 100 H68 V62 H16 V100 H0 V14 Z M16 16 H68 V46 H16 Z",84.0],"pet":["M14 0 H84 V48 L70 62 H16 V100 H0 V14 Z M16 16 H68 V46 H16 Z",84.0],"cv":["M14 0 H84 V16 H16 V84 H84 V86 L70 100 H0 V14 Z",84.0],"business":["M14 0 H76 V42 H84 V86 L70 100 H0 V14 Z M16 16 H60 V42 H16 Z M16 58 H68 V84 H16 Z",84.0],"workout":["M14 0 H16 V84 H42 V0 H58 V84 H84 V0 H100 V86 L86 100 H0 V14 Z",100.0],"envelope":["M14 0 H80 V16 H16 V42 H66 V58 H16 V84 H80 V86 L66 100 H0 V14 Z",80.0]};
   function mark(k, size) {
     var g = GL[k]; if (!g) return '';
@@ -101,7 +101,7 @@ window.DS_LOGO = (function () {
     return '<span style="display:inline-block;position:relative;overflow:hidden;vertical-align:middle;height:' + h + 'px;width:' + (h * R[k]).toFixed(1) + 'px">'
       + '<img src="' + file(k, theme) + '" alt="' + alt + '" style="position:absolute;max-width:none;display:block;height:' + (h * 2.2).toFixed(1) + 'px;width:auto;left:' + (-h * 0.6).toFixed(1) + 'px;top:' + (-h * 0.6).toFixed(1) + 'px"></span>';
   }
-  /* 위쪽 띠용 「바탕 없는」 로고: 홈은 「/」 하나, 서비스는 글자 + 서비스 색 사선(P/ 등). 네모 상자는 쓰지 않아요 */
+  /* 위쪽 띠용 「바탕 없는」 로고: 홈은 「/」 하나, 서비스는 글자 + 서비스 색 사선(P/ 등). 네모 상자는 쓰지 않습니다 */
   function bare(k, h) {
     if (k === 'home' || !GL[k]) return '<i class="ds-slash" aria-hidden="true" style="height:' + h + 'px;width:' + (h / 2).toFixed(1) + 'px"></i>';
     var g = GL[k], sv = (window.DS_SERVICES || []).filter(function (x) { return x.key === k; })[0] || {}, w = g[1] + 14 + 44;
@@ -125,16 +125,16 @@ window.DS_LOGO = (function () {
 (function () { try { if (!sessionStorage.getItem('ds.sv')) { sessionStorage.setItem('ds.sv', '1'); var l = localStorage.getItem('ds.last'); if (l) localStorage.setItem('ds.prev', l); localStorage.setItem('ds.last', String(Date.now())); } } catch (e) {} })();
 /* v3.03.0 CHAT: 실시간 채팅 문의 말풍선(SQL 1053 이 있을 때만 표시) — 되돌리기: 이 줄 삭제 */
 /* BETA-REMOVABLE: 베타 테스트 표시 (정식 오픈 때 이 줄과 /datasmith-beta.js 삭제 — docs/BETA-REMOVAL.md) */
-(function () { try { if (!document.getElementById('ds-beta-js')) { var bt = document.createElement('script'); bt.id = 'ds-beta-js'; bt.src = '/datasmith-beta.js?v=9e9fdad32d'; bt.defer = true; document.head.appendChild(bt); } } catch (e) {} })();
-(function () { try { if (!/^\/admin-/.test(location.pathname) && !document.getElementById('ds-chat-js')) { var ch = document.createElement('script'); ch.id = 'ds-chat-js'; ch.src = '/datasmith-chat.js?v=0696832910'; ch.defer = true; document.head.appendChild(ch); } } catch (e) {} })();
+(function () { try { if (!document.getElementById('ds-beta-js')) { var bt = document.createElement('script'); bt.id = 'ds-beta-js'; bt.src = '/datasmith-beta.js?v=17d212a8eb'; bt.defer = true; document.head.appendChild(bt); } } catch (e) {} })();
+(function () { try { if (!/^\/admin-/.test(location.pathname) && !document.getElementById('ds-chat-js')) { var ch = document.createElement('script'); ch.id = 'ds-chat-js'; ch.src = '/datasmith-chat.js?v=39d6385782'; ch.defer = true; document.head.appendChild(ch); } } catch (e) {} })();
 /* v3.12.17 CONSENT: 약관이 바뀌면 다음 로그인 때 다시 동의받기(2026-11-18 시행분) — 되돌리기: 아래 한 줄 삭제 */
-(function () { try { if (!/^\/(admin-|policies\/|login)/.test(location.pathname) && !document.getElementById('ds-cs-js')) { var cs = document.createElement('script'); cs.id = 'ds-cs-js'; cs.src = '/datasmith-consent.js?v=c8045af4d5'; cs.defer = true; document.head.appendChild(cs); } } catch (e) {} })();
+(function () { try { if (!/^\/(admin-|policies\/|login)/.test(location.pathname) && !document.getElementById('ds-cs-js')) { var cs = document.createElement('script'); cs.id = 'ds-cs-js'; cs.src = '/datasmith-consent.js?v=a6f451b747'; cs.defer = true; document.head.appendChild(cs); } } catch (e) {} })();
 /* v3.11.0 SHIELD: 클릭재킹(다른 사이트의 틀 안) 차단 · 복제 사이트 안내 · 콘솔 저작권/붙여넣기 사기 경고 — 되돌리기: 아래 한 줄 삭제 */
-(function () { try { if (!document.getElementById('ds-sh-js')) { var sh = document.createElement('script'); sh.id = 'ds-sh-js'; sh.src = '/datasmith-shield.js?v=2845e043fc'; document.head.appendChild(sh); } } catch (e) {} })();
+(function () { try { if (!document.getElementById('ds-sh-js')) { var sh = document.createElement('script'); sh.id = 'ds-sh-js'; sh.src = '/datasmith-shield.js?v=fd63370e9f'; document.head.appendChild(sh); } } catch (e) {} })();
 /* v3.11.0 GUARD: 모든 서비스에서 공격용 코드(스크립트·SQL 공격·시스템 명령·자동화 요청)가 든 글은 저장 전에 막고 사유 안내, 경고 3번이면 자동 이용 제한(SQL 1087) — 되돌리기: 아래 한 줄 삭제 */
-(function () { try { if (!/^\/(admin-|policies\/|login)/.test(location.pathname) && !window.DS_GUARD && !document.getElementById('ds-gd-js')) { var gd = document.createElement('script'); gd.id = 'ds-gd-js'; gd.src = '/datasmith-guard.js?v=0294b393d2'; gd.defer = true; document.head.appendChild(gd); } } catch (e) {} })();
+(function () { try { if (!/^\/(admin-|policies\/|login)/.test(location.pathname) && !window.DS_GUARD && !document.getElementById('ds-gd-js')) { var gd = document.createElement('script'); gd.id = 'ds-gd-js'; gd.src = '/datasmith-guard.js?v=45b9a33f96'; gd.defer = true; document.head.appendChild(gd); } } catch (e) {} })();
 /* v3.10.0 HELP: 긴 설명은 첫 문장 + 「자세히」(같은 창 안에서 펼침), ①②③ 순서는 단계 그림, A→B→C 는 흐름도 (OPERATING_RULES 16) — 되돌리기: 아래 한 줄 삭제 */
-(function () { try { if (/^\/(datasmith-(asset|pet|cv|workout|business|envelope)(\/|$)|account\.html|welcome\.html|support\.html|index\.html$|$)/.test(location.pathname) && !document.getElementById('ds-hp-js')) { var hp = document.createElement('script'); hp.id = 'ds-hp-js'; hp.src = '/datasmith-help.js?v=35e7676f1c'; hp.defer = true; document.head.appendChild(hp); } } catch (e) {} })();
+(function () { try { if (/^\/(datasmith-(asset|pet|cv|workout|business|envelope)(\/|$)|account\.html|welcome\.html|support\.html|index\.html$|$)/.test(location.pathname) && !document.getElementById('ds-hp-js')) { var hp = document.createElement('script'); hp.id = 'ds-hp-js'; hp.src = '/datasmith-help.js?v=44c91b4c3f'; hp.defer = true; document.head.appendChild(hp); } } catch (e) {} })();
 /* v3.12.3 TOPNOTE: 맨 위 안내 띠(베타 안내·ADMIN CONSOLE 줄)에 상단 메뉴바가 가려지지 않게, 띠 아래 끝 위치(--ds-note-vis)를 재서 고정 상단 바가 그 밑에 놓이게 함 — 되돌리기: 아래 한 블록 삭제 */
 (function () { try {
   var raf = 0;
@@ -147,18 +147,18 @@ window.DS_LOGO = (function () {
 /* v3.12.1 ADMINLINK: 최고관리자에게만 맨 위 왼쪽에 「ADMIN CONSOLE」 바로가기 — 되돌리기: 아래 한 줄 삭제 */
 (function () { try { if (!/^\/(admin-|login|signup|policies\/|reset|auth|dormant)/.test(location.pathname) && !document.getElementById('ds-al-js')) { var al = document.createElement('script'); al.id = 'ds-al-js'; al.src = '/datasmith-adminlink.js?v=a268261067'; al.defer = true; document.head.appendChild(al); } } catch (e) {} })();
 /* v3.9.1 RESTRICT: 부정 이용 감시로 제한된 계정은 관리자가 풀기 전까지 화면 이용 불가(SQL 1086 이 있을 때만 동작) — 되돌리기: 아래 한 줄 삭제 */
-(function () { try { if (!/^\/admin-/.test(location.pathname) && !document.getElementById('ds-rs-js')) { var rs = document.createElement('script'); rs.id = 'ds-rs-js'; rs.src = '/datasmith-restrict.js?v=a0f6d6bb11'; rs.defer = true; document.head.appendChild(rs); } } catch (e) {} })();
+(function () { try { if (!/^\/admin-/.test(location.pathname) && !document.getElementById('ds-rs-js')) { var rs = document.createElement('script'); rs.id = 'ds-rs-js'; rs.src = '/datasmith-restrict.js?v=dd649e17fd'; rs.defer = true; document.head.appendChild(rs); } } catch (e) {} })();
 /* v3.9.0 TRIAL-END: 7일 무료 체험 종료 → 설문 → 플랜 추천 → Redeem Code 자동 발급(SQL 1085 가 있을 때만 동작) — 되돌리기: 아래 한 줄 삭제 */
-(function () { try { if (!/^\/admin-/.test(location.pathname) && !document.getElementById('ds-te-js')) { var te = document.createElement('script'); te.id = 'ds-te-js'; te.src = '/datasmith-trial-end.js?v=fb84ed33b8'; te.defer = true; document.head.appendChild(te); } } catch (e) {} })();
+(function () { try { if (!/^\/admin-/.test(location.pathname) && !document.getElementById('ds-te-js')) { var te = document.createElement('script'); te.id = 'ds-te-js'; te.src = '/datasmith-trial-end.js?v=8c6f774c37'; te.defer = true; document.head.appendChild(te); } } catch (e) {} })();
 /* v2.82.0 FEEDBACK: 서비스 평가 카드(SQL 1037 이 있을 때만 동작) — 되돌리기: 이 줄 삭제 */
-(function () { try { if (/^\/datasmith-(asset|pet|cv|workout|business|envelope)(\/|$)/.test(location.pathname) && !document.getElementById('ds-fb-js')) { var fb = document.createElement('script'); fb.id = 'ds-fb-js'; fb.src = '/datasmith-feedback.js?v=28d2d77827'; fb.defer = true; document.head.appendChild(fb); } } catch (e) {} })();
-(function () { try { if (!window.DS_RATELIMIT && !document.getElementById('ds-rl-js')) { var rl = document.createElement('script'); rl.id = 'ds-rl-js'; rl.src = '/datasmith-ratelimit.js?v=349e4e6900'; document.head.appendChild(rl); } } catch (e) {} })();
-(function () { try { if (!window.DS_SAVEGUARD && !document.getElementById('ds-sg-js')) { var sg = document.createElement('script'); sg.id = 'ds-sg-js'; sg.src = '/datasmith-saveguard.js?v=89eb5adfcf'; document.head.appendChild(sg); } } catch (e) {} })();
+(function () { try { if (/^\/datasmith-(asset|pet|cv|workout|business|envelope)(\/|$)/.test(location.pathname) && !document.getElementById('ds-fb-js')) { var fb = document.createElement('script'); fb.id = 'ds-fb-js'; fb.src = '/datasmith-feedback.js?v=46180dc07f'; fb.defer = true; document.head.appendChild(fb); } } catch (e) {} })();
+(function () { try { if (!window.DS_RATELIMIT && !document.getElementById('ds-rl-js')) { var rl = document.createElement('script'); rl.id = 'ds-rl-js'; rl.src = '/datasmith-ratelimit.js?v=e3f5af96c4'; document.head.appendChild(rl); } } catch (e) {} })();
+(function () { try { if (!window.DS_SAVEGUARD && !document.getElementById('ds-sg-js')) { var sg = document.createElement('script'); sg.id = 'ds-sg-js'; sg.src = '/datasmith-saveguard.js?v=b665ab4ad1'; document.head.appendChild(sg); } } catch (e) {} })();
 (function () { try { if (!window.DS_LEGAL_LINKS && !document.getElementById('ds-links-js')) { var lk = document.createElement('script'); lk.id = 'ds-links-js'; lk.src = '/datasmith-links.js?v=096166dbcb'; document.head.appendChild(lk); } } catch (e) {} })();
 (function () { try { if (!window.DS_THEME && !document.getElementById('ds-theme-js')) { var th = document.createElement('script'); th.id = 'ds-theme-js'; th.src = '/datasmith-theme.js?v=2c2d74057c'; document.head.appendChild(th); } } catch (e) {} })();
-(function () { try { if (document.getElementById('ds-st-js') || window.DS_SVCTOUR) return; var t = document.createElement('script'); t.id = 'ds-st-js'; t.src = '/service-tour.js?v=855b6efaeb'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
-(function () { try { if (document.getElementById('ds-eng-js') || window.DS_ENGAGE) return; var t = document.createElement('script'); t.id = 'ds-eng-js'; t.src = '/datasmith-engage.js?v=aae4c009c2'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
-(function () { try { if (document.getElementById('ds-intro-js')) return; var s = document.createElement('script'); s.id = 'ds-intro-js'; s.src = '/service-intro.js?v=bf21ef804e'; s.defer = true; document.head.appendChild(s); } catch (e) {} })();
+(function () { try { if (document.getElementById('ds-st-js') || window.DS_SVCTOUR) return; var t = document.createElement('script'); t.id = 'ds-st-js'; t.src = '/service-tour.js?v=63d19b29ec'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
+(function () { try { if (document.getElementById('ds-eng-js') || window.DS_ENGAGE) return; var t = document.createElement('script'); t.id = 'ds-eng-js'; t.src = '/datasmith-engage.js?v=9906ae92b0'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
+(function () { try { if (document.getElementById('ds-intro-js')) return; var s = document.createElement('script'); s.id = 'ds-intro-js'; s.src = '/service-intro.js?v=f421105032'; s.defer = true; document.head.appendChild(s); } catch (e) {} })();
 function __dsMountSvc() {
   var path = location.pathname;
   if (path.indexOf('/datasmith-pet') !== 0 && path.indexOf('/datasmith-cv') !== 0) return;
@@ -313,8 +313,8 @@ function __dsMountSvc() {
       bn = document.createElement('div');
       bn.id = 'ds-freebn';
       bn.innerHTML = '<span class="fb-badge">FREE PLAN</span>'
-        + '<div class="fb-txt"><b>지금 Free 플랜을 쓰고 있어요.</b>'
-        + '<span class="fb-sub">일부 서비스와 기능은 쓸 수 없어요. 모든 기능을 쓰려면 플랜을 업그레이드해 보세요.</span></div>'
+        + '<div class="fb-txt"><b>지금 Free 플랜을 쓰고 있습니다.</b>'
+        + '<span class="fb-sub">일부 서비스와 기능은 쓸 수 없습니다. 모든 기능을 쓰려면 플랜을 업그레이드해 보세요.</span></div>'
         + '<a class="fb-btn" href="/account.html#plans">플랜 업그레이드</a>'
         + '<button type="button" class="fb-x" aria-label="안내 접기">접기 ▴</button>';
       bn.querySelector('.fb-x').addEventListener('click', function () { bnCollapsed = true; ensureBn(); });
@@ -418,7 +418,7 @@ function __dsMountSvc() {
     var s = document.createElement('script');
     s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js';
     s.onload = start;
-    /* Asset 은 보안 설정(CSP)상 바깥 주소의 스크립트를 못 불러와요 → 같은 주소에 둔 같은 버전(2.119.0)으로 대신 불러요. 이게 없으면 권한 확인이 끝나지 않아 화면이 계속 가려져요. */
+    /* Asset 은 보안 설정(CSP)상 바깥 주소의 스크립트를 못 불러옵니다 → 같은 주소에 둔 같은 버전(2.119.0)으로 대신 부릅니다. 이게 없으면 권한 확인이 끝나지 않아 화면이 계속 가려집니다. */
     s.onerror = function () { var l = document.createElement('script'); l.src = '/vendor/supabase-js-2.119.0.js'; l.onload = start; document.head.appendChild(l); };
     document.head.appendChild(s);
   }
@@ -445,7 +445,7 @@ function __dsMountSvc() {
     var flag = null;
     try { flag = sessionStorage.getItem('datasmith.welcome'); sessionStorage.removeItem('datasmith.welcome'); } catch (e) {}
     if (flag !== '1' || !sb) return;
-    function basic() { showToast('<b style="font-weight:600">로그인했어요</b>', 4000); }
+    function basic() { showToast('<b style="font-weight:600">로그인했습니다</b>', 4000); }
     try {
       // v2.7.0: 개수는 my_service_access(실제 접근 권한) 기준 — 만료·회수된 권한은 allowed=false 라서 제외됩니다.
       Promise.all([sb.rpc('my_membership'), sb.rpc('my_service_access'), sb.rpc('my_entitlements')]).then(function (rs) {
@@ -454,7 +454,7 @@ function __dsMountSvc() {
         var es = Array.isArray(rs[2] && rs[2].data) ? rs[2].data : [];
         /* 조회 실패·지연(로그인 직후 일시적 빈 응답)은 「멤버십 없음」으로 단정하지 않고 기본 알림만 표시 */
         if ((rs[0] && rs[0].error) || (rs[1] && rs[1].error)) { basic(); return; }
-        if (!m || !m.tier) { showToast('<b style="font-weight:600">로그인했어요</b><br><span style="color:rgba(244,243,239,.62);font-size:12px">현재 이용 중인 멤버십이 없어요</span>', 4500); return; }
+        if (!m || !m.tier) { showToast('<b style="font-weight:600">로그인했습니다</b><br><span style="color:rgba(244,243,239,.62);font-size:12px">현재 이용 중인 멤버십이 없습니다</span>', 4500); return; }
         var col = TIER_COL[m.tier] || '#F4F3EF';
         // v2.34.35: 한 줄 + 보조 한 줄로 간결하게. 서비스 이름 나열·'기존 이용자' 같은 부연은 생략합니다.
         var stTxt = m.status === 'revoked' ? ' · 권한 회수됨' : m.status === 'canceled' ? ' · 해지됨' : '';
@@ -488,7 +488,7 @@ function __dsMountSvc() {
    ============================================================ */
 /* 화면 전환 연출(v3.13.2 시안): 지금 있던 곳의 로고가 작아지며 사라지고(줌아웃), 가려는 곳의 로고가 커지며 나타나요(줌인).
    홈은 「/」, 서비스는 그 서비스 로고. 홈 ↔ 서비스, 서비스 ↔ 서비스로 옮길 때만(새로고침·같은 곳 안 이동은 생략), 약 1.7초.
-   「/」는 전환 동안 홀로그램 색으로 빛나요. 움직임 줄이기 설정이면 생략. */
+   「/」는 전환 동안 홀로그램 색으로 빛납니다. 움직임 줄이기 설정이면 생략. */
 (function () { try {
   var m = /^\/datasmith-(asset|pet|cv|workout|business|envelope)(\/|$)/.exec(location.pathname), home = /^\/(index\.html)?$/.test(location.pathname);
   if ((!m && !home) || !window.DS_LOGO || !window.DS_LOGO.bare) return;
@@ -497,7 +497,7 @@ function __dsMountSvc() {
   if (last === k || (home && !last) || (window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches) || window.top !== window.self) return;
   var HOLO = 'linear-gradient(115deg,#7DF9FF 0%,#C3B4F2 18%,#FF8AD8 36%,#FFE27A 54%,#7DFFB2 72%,#7DF9FF 90%,#C3B4F2 100%)';
   function logo(x) { return x === 'home' ? '<i class="hs"></i>' : window.DS_LOGO.bare(x, 64); }
-  var t0 = last ? .55 : 0;      /* 떠나는 로고가 있으면 그만큼 뒤에 도착 로고가 나와요 */
+  var t0 = last ? .55 : 0;      /* 떠나는 로고가 있으면 그만큼 뒤에 도착 로고가 나옵니다 */
   var st = document.createElement('style');
   st.textContent = '#ds-splash{position:fixed;inset:0;z-index:2147483646;display:grid;place-items:center;background:#0A0A0B;color:#F4F3EF;visibility:visible!important;animation:dsSpOut .4s ease ' + (t0 + .95) + 's forwards}'
     + '#ds-splash>*{grid-area:1/1;line-height:0}'
@@ -575,7 +575,7 @@ function __dsMountCbar() {
     'html[data-ds-drawer="1"] #ds-cbar .cb-menu{display:inline-flex;margin-left:-6px}',
     '@media (max-width:767px){html{--ds-cbar-h:40px}#ds-cbar{gap:6px;padding-left:10px;padding-right:10px;width:auto;max-width:100vw}#ds-cbar .cb-brand{font-size:11.5px;letter-spacing:.1em}#ds-cbar .cb-ic{width:38px;height:38px}}',
     '@media (max-width:620px){#ds-cbar .cb-loc{display:none}}',
-    /* 스테이징 시안: 홈과 같은 둥근 띠 — 글자 없이 마크와 아이콘만. 띠 자리(높이)는 그대로 두고 안쪽에 둥근 판을 그려요 */
+    /* 스테이징 시안: 홈과 같은 둥근 띠 — 글자 없이 마크와 아이콘만. 띠 자리(높이)는 그대로 두고 안쪽에 둥근 판을 그립니다 */
     'html{--ds-cbar-h:76px}',
     '#ds-cbar{background:none!important;border-bottom:0!important;padding-left:max(30px,calc(50% - 522px))!important;padding-right:max(24px,calc(50% - 528px))!important;gap:4px;color:#F4F3EF!important}',
     '#ds-cbar::before{content:"";position:absolute;z-index:-1;left:max(12px,calc(50% - 540px));right:max(12px,calc(50% - 540px));top:calc(env(safe-area-inset-top) + 10px);bottom:6px;border-radius:18px;background:#1A1A22;box-shadow:0 14px 30px -18px rgba(0,0,0,.9),inset 0 0 0 1px rgba(244,243,239,.08)}',
@@ -716,8 +716,8 @@ function __dsMountCbar() {
     var box = pop.querySelector('.cnp-box'); if (!box) return;
     var s = null;
     try { s = window.__dsSession === undefined ? null : window.__dsSession; } catch (e) {}
-    if (popItems === null) box.innerHTML = '<p class="cnp-empty">알림을 불러오는 중이에요…</p>';
-    else if (!popItems.length) box.innerHTML = '<p class="cnp-empty">아직 알림이 없어요.</p>';
+    if (popItems === null) box.innerHTML = '<p class="cnp-empty">알림을 불러오는 중입니다…</p>';
+    else if (!popItems.length) box.innerHTML = '<p class="cnp-empty">아직 알림이 없습니다.</p>';
     else {
       box.innerHTML = '<ul class="cnp-list">' + popItems.map(function (n) {
         var unread = !n.read_at;
@@ -734,7 +734,7 @@ function __dsMountCbar() {
     if (!sb2) { popItems = []; renderPop(); return; }
     sb2.auth.getSession().then(function (r) {
       var sess = r && r.data && r.data.session;
-      if (!sess) { popItems = []; renderPop(); pop && (pop.querySelector('.cnp-box').innerHTML = '<p class="cnp-empty">로그인하면 볼 수 있어요.</p>'); return; }
+      if (!sess) { popItems = []; renderPop(); pop && (pop.querySelector('.cnp-box').innerHTML = '<p class="cnp-empty">로그인하면 볼 수 있습니다.</p>'); return; }
       return sb2.rpc('my_notifications').then(function (rr) { popItems = (rr && rr.data) || []; renderPop(); });
     }).catch(function () { popItems = []; renderPop(); });
   }
@@ -745,7 +745,7 @@ function __dsMountCbar() {
       pop.innerHTML = '<div class="cnp-head"><b>알림</b>'
         + '<button type="button" class="cnp-all">모두 읽음</button>'
         + '<button type="button" class="cnp-x" aria-label="알림 닫기">×</button></div>'
-        + '<div class="cnp-box"><p class="cnp-empty">알림을 불러오는 중이에요…</p></div>'
+        + '<div class="cnp-box"><p class="cnp-empty">알림을 불러오는 중입니다…</p></div>'
         + '<a class="cnp-foot" href="/?panel=notif">알림 전체 보기</a>';
       document.body.appendChild(pop);
       pop.querySelector('.cnp-x').addEventListener('click', closePop);
@@ -881,11 +881,13 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
 })();
 
 /* BETA-REMOVABLE: 베타 테스트 표시 (정식 오픈 때 이 줄과 /datasmith-beta.js 삭제 — docs/BETA-REMOVAL.md) */
-(function () { try { if (!document.getElementById('ds-beta-js')) { var bt = document.createElement('script'); bt.id = 'ds-beta-js'; bt.src = '/datasmith-beta.js?v=9e9fdad32d'; bt.defer = true; document.head.appendChild(bt); } } catch (e) {} })();
+(function () { try { if (!document.getElementById('ds-beta-js')) { var bt = document.createElement('script'); bt.id = 'ds-beta-js'; bt.src = '/datasmith-beta.js?v=17d212a8eb'; bt.defer = true; document.head.appendChild(bt); } } catch (e) {} })();
 /* 뒤로가기 버튼 — 모든 화면(홈 제외) 왼쪽 아래 고정. 본체는 /datasmith-back.js (global-nav 가 없는 화면도 같은 파일을 직접 불러옵니다) */
 (function () { try { if (window.DS_ERRLOG) return; var t = document.createElement('script'); t.src = '/ds-errlog.js?v=e5fe75b151'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
-(function () { try { if (window.DS_TRAFFIC) return; var t = document.createElement('script'); t.src = '/ds-traffic.js?v=f1b8a2590f'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
-(function () { try { if (window.DS_COVER || /^\/admin-/.test(location.pathname)) return; var t = document.createElement('script'); t.src = '/datasmith-cover.js?v=4bef391673'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
-(function () { try { if (window.DS_FOLD || !/^\/datasmith-(pet|workout|business|envelope|cv|asset)(\/|$)/.test(location.pathname)) return; var t = document.createElement('script'); t.src = '/datasmith-fold.js?v=66729bbbe2'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
-(function () { try { if (window.DS_DOCK || !/^\/datasmith-(pet|workout|business|envelope|cv|asset)(\/|$)/.test(location.pathname)) return; var t = document.createElement('script'); t.src = '/datasmith-dock.js?v=50d89c50a5'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
-(function () { try { if (document.getElementById('ds-back-js') || window.DS_BACK) return; var t = document.createElement('script'); t.id = 'ds-back-js'; t.src = '/datasmith-back.js?v=62a3304177'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
+(function () { try { if (window.DS_TRAFFIC) return; var t = document.createElement('script'); t.src = '/ds-traffic.js?v=01f9a4db48'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
+(function () { try { if (window.DS_COVER || /^\/admin-/.test(location.pathname)) return; var t = document.createElement('script'); t.src = '/datasmith-cover.js?v=53866c2938'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
+(function () { try { if (window.DS_FOLD || !/^\/datasmith-(pet|workout|business|envelope|cv|asset)(\/|$)/.test(location.pathname)) return; var t = document.createElement('script'); t.src = '/datasmith-fold.js?v=0ba8fbbf5b'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
+/* v3.14.3 CHIPS: 고를 것이 적은 드롭다운을 버튼 줄로(되돌리기: 이 줄 삭제) */
+(function () { try { if (window.DS_CHIPS || !/^\/datasmith-(pet|workout|business|envelope|cv)(\/|$)/.test(location.pathname)) return; var t = document.createElement('script'); t.src = '/datasmith-chips.js?v=7a090bd84e'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
+(function () { try { if (window.DS_DOCK || !/^\/datasmith-(pet|workout|business|envelope|cv|asset)(\/|$)/.test(location.pathname)) return; var t = document.createElement('script'); t.src = '/datasmith-dock.js?v=e105bb3b2a'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
+(function () { try { if (document.getElementById('ds-back-js') || window.DS_BACK) return; var t = document.createElement('script'); t.id = 'ds-back-js'; t.src = '/datasmith-back.js?v=18a4447a2c'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();

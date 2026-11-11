@@ -82,12 +82,12 @@ code.cd{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malg
 <div class="wrap">
   <p class="tag">DATASMITH ADMIN</p>
   <h1>Credit 관리</h1>
-  <p class="sub">최고관리자 전용 — 크레딧 발행·수정·회수, 보상 조건 설정, 이용자별 내역을 관리해요. 장부는 지우지 않고 한 줄씩 쌓여서(회수는 −로 추가) 기록이 남아요. 크레딧은 현금이 아니고 지금은 쓸 곳이 없어요(추후 유료 전환 때 사용).</p>
+  <p class="sub">최고관리자 전용 — 크레딧 발행·수정·회수, 보상 조건 설정, 이용자별 내역을 관리합니다. 장부는 지우지 않고 한 줄씩 쌓여서(회수는 −로 추가) 기록이 남습니다. 크레딧은 현금이 아니고 지금은 쓸 곳이 없어요(추후 유료 전환 때 사용).</p>
   <div class="row" style="margin-top:6px"><a href="/admin-members.html"><button type="button">권한 관리</button></a><a href="/admin-codes.html"><button type="button">Redeem Code 관리</button></a><button type="button" class="primary" disabled>Credit 관리</button></div>
 
   <div id="blocked" class="card">
-    <h2>권한이 없어요</h2>
-    <p class="sub">이 페이지는 지정된 관리자 계정에서만 사용할 수 있어요.</p>
+    <h2>권한이 없습니다</h2>
+    <p class="sub">이 페이지는 지정된 관리자 계정에서만 사용할 수 있습니다.</p>
     <div class="row" style="justify-content:center"><a href="/" style="color:var(--white)"><button>DATASMITH 메인으로</button></a></div>
   </div>
 
@@ -104,7 +104,7 @@ code.cd{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malg
         <div><label>유효기간(일) — 비우면 기간 없음</label><input type="number" id="s-exp" min="1" max="3650" placeholder="기간 없음"></div>
       </div>
       <p class="sub" id="s-cond" style="margin-top:8px;color:var(--white)"></p>
-      <p class="sub" style="margin-top:8px">접속 시간은 이용자가 실제로 화면을 보며 조작한 시간만 재요(연속한 날들의 합계). 유효기간은 <b>저장한 뒤 새로 적립·발행되는 크레딧</b>에만 적용돼요. 이미 쌓인 크레딧은 그대로예요. 연속 기록은 서비스 구분 없이 날짜 기준이에요.</p>
+      <p class="sub" style="margin-top:8px">접속 시간은 이용자가 실제로 화면을 보며 조작한 시간만 재요(연속한 날들의 합계). 유효기간은 <b>저장한 뒤 새로 적립·발행되는 크레딧</b>에만 적용됩니다. 이미 쌓인 크레딧은 그대로입니다. 연속 기록은 서비스 구분 없이 날짜 기준입니다.</p>
       <div class="row"><button class="primary" id="s-save">설정 저장</button></div>
       <p class="msg" id="s-msg" role="status"></p>
     </div>
@@ -113,10 +113,10 @@ code.cd{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malg
       <h2>발행 · 수정 · 회수</h2>
       <div class="grid2">
         <div><label>이용자 이메일</label><input type="email" id="a-email" placeholder="user@example.com" autocomplete="off"></div>
-        <div><label>작업</label><select id="a-act"><option value="grant">발행 — 크레딧을 더해요</option><option value="revoke">회수 — 잔액에서 빼요(잔액까지만)</option><option value="set">수정 — 잔액을 이 숫자로 맞춰요</option></select></div>
+        <div><label>작업</label><select id="a-act"><option value="grant">발행 — 크레딧을 더합니다</option><option value="revoke">회수 — 잔액에서 빼요(잔액까지만)</option><option value="set">수정 — 잔액을 이 숫자로 맞춥니다</option></select></div>
         <div><label id="a-amt-l">크레딧</label><input type="number" id="a-amt" min="0" max="10000000" step="100" placeholder="예: 5000"></div>
         <div><label>유효기간(일) — 발행·수정(증가)에만, 비우면 위 설정값</label><input type="number" id="a-exp" min="1" max="3650" placeholder="설정값 따름"></div>
-        <div style="grid-column:1/-1"><label>사유(필수 · 장부에 남아요)</label><input type="text" id="a-note" maxlength="200" placeholder="예: 오픈 이벤트 / 오발행 회수"></div>
+        <div style="grid-column:1/-1"><label>사유(필수 · 장부에 남습니다)</label><input type="text" id="a-note" maxlength="200" placeholder="예: 오픈 이벤트 / 오발행 회수"></div>
       </div>
       <div class="row"><button class="primary" id="a-go">실행</button></div>
       <p class="msg" id="a-msg" role="status"></p>
@@ -125,7 +125,7 @@ code.cd{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malg
     <div class="card">
       <h2>이용자별 크레딧</h2>
       <div class="toolbar"><input type="text" id="q" placeholder="이메일 검색 (비우면 크레딧 내역이 있는 이용자)"><button id="q-btn">검색</button></div>
-      <div style="overflow-x:auto"><table class="m-tbl" style="display:table"><thead><tr><th>이메일</th><th>잔액</th><th>마지막 변동</th><th>내역</th></tr></thead><tbody id="tbody"><tr><td colspan="4">불러오는 중이에요</td></tr></tbody></table></div>
+      <div style="overflow-x:auto"><table class="m-tbl" style="display:table"><thead><tr><th>이메일</th><th>잔액</th><th>마지막 변동</th><th>내역</th></tr></thead><tbody id="tbody"><tr><td colspan="4">불러오는 중입니다</td></tr></tbody></table></div>
       <p class="msg" id="l-msg" role="status"></p>
       <div id="led" style="display:none;margin-top:12px"><h2 id="led-t"></h2><div style="overflow-x:auto"><table style="display:table"><thead><tr><th>일시</th><th>변동</th><th>종류</th><th>사유</th><th>만료</th><th>처리자</th></tr></thead><tbody id="led-b"></tbody></table></div></div>
     </div>
@@ -133,7 +133,7 @@ code.cd{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malg
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
-<script src="/ds-mfa.js?v=401bc70e56"></script>
+<script src="/ds-mfa.js?v=9aa7a38f39"></script>
 <script>
 "use strict";
 var sb = supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co','sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-');
@@ -143,8 +143,8 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
 function n(x){return Number(x||0).toLocaleString('ko-KR')}
 function fd(x){return x?new Date(x).toLocaleString('ko-KR',{dateStyle:'short',timeStyle:'short'}):'—'}
 function say(id,t,bad){var e=$(id);e.textContent=t;e.className='msg '+(bad?'bad':'ok')}
-var ERR={forbidden:'권한이 없어요',note_required:'사유를 적어 주세요',user_not_found:'그 이메일의 회원이 없어요',invalid_amount:'크레딧 숫자를 확인해 주세요',exceeds_balance:'회수할 크레딧이 잔액보다 커요',no_change:'잔액이 이미 그 숫자예요',invalid_expire:'유효기간(일)을 확인해 주세요',invalid_days:'연속 일수를 확인해 주세요',invalid_reward:'보상 크레딧을 확인해 주세요',invalid_basis:'연속의 기준을 확인해 주세요',invalid_minutes:'접속 시간(분)을 확인해 주세요'};
-function em(e){var m=(e&&e.message)||'';return ERR[m]||('실패했어요 — '+m)}
+var ERR={forbidden:'권한이 없습니다',note_required:'사유를 적어 주세요',user_not_found:'그 이메일의 회원이 없습니다',invalid_amount:'크레딧 숫자를 확인해 주세요',exceeds_balance:'회수할 크레딧이 잔액보다 큽니다',no_change:'잔액이 이미 그 숫자입니다',invalid_expire:'유효기간(일)을 확인해 주세요',invalid_days:'연속 일수를 확인해 주세요',invalid_reward:'보상 크레딧을 확인해 주세요',invalid_basis:'연속의 기준을 확인해 주세요',invalid_minutes:'접속 시간(분)을 확인해 주세요'};
+function em(e){var m=(e&&e.message)||'';return ERR[m]||('실패했습니다 — '+m)}
 
 async function boot(){
   var s=await sb.auth.getSession();
@@ -157,7 +157,7 @@ async function boot(){
 }
 async function settings(){
   var r=await sb.rpc('admin_credit_settings_get');
-  if(r.error){say('s-msg','불러오지 못했어요 — '+r.error.message+' (sql/1084 를 먼저 실행해 주세요)',true);return}
+  if(r.error){say('s-msg','불러오지 못했습니다 — '+r.error.message+' (sql/1084 를 먼저 실행해 주세요)',true);return}
   var d=r.data;
   $('s-on').value=d.enabled?'1':'0';$('s-reward').value=d.reward;$('s-days').value=d.days;$('s-exp').value=d.expire_days||'';$('s-basis').value=d.basis||'record';$('s-min').value=d.min_minutes||0;
   $('s-cond').textContent='현재 조건: '+d.days+'일 연속 '+(d.basis==='visit'?'접속':'기록')+(d.min_minutes>0?' + 접속 시간 합계 '+d.min_minutes+'분 이상':'')+' → '+n(d.reward)+' 크레딧(1인 1회)';
@@ -165,10 +165,10 @@ async function settings(){
 }
 $('s-save').onclick=async function(){
   var ex=$('s-exp').value.trim();
-  if(!confirm('보상 설정을 저장할까요? 이미 쌓인 크레딧에는 영향이 없어요.'))return;
+  if(!confirm('보상 설정을 저장할까요? 이미 쌓인 크레딧에는 영향이 없습니다.'))return;
   var r=await sb.rpc('admin_credit_settings_set',{p_enabled:$('s-on').value==='1',p_days:parseInt($('s-days').value,10),p_reward:parseInt($('s-reward').value,10),p_expire_days:ex?parseInt(ex,10):null,p_basis:$('s-basis').value,p_min_minutes:parseInt($('s-min').value||'0',10)});
   if(r.error){say('s-msg',em(r.error),true);return}
-  say('s-msg','저장했어요.');settings();
+  say('s-msg','저장했습니다.');settings();
 };
 $('a-act').onchange=function(){$('a-amt-l').textContent=$('a-act').value==='set'?'맞출 잔액(크레딧)':($('a-act').value==='revoke'?'회수할 크레딧':'발행할 크레딧')};
 $('a-act').onchange();
@@ -181,14 +181,14 @@ $('a-go').onclick=async function(){
   var r=await sb.rpc('admin_credit_apply',{p_email:email,p_action:act,p_amount:amt,p_note:$('a-note').value,p_expire_days:ex?parseInt(ex,10):null});
   $('a-go').disabled=false;
   if(r.error){say('a-msg',em(r.error),true);return}
-  say('a-msg','처리했어요. 현재 잔액 '+n(r.data.balance)+' 크레딧');
+  say('a-msg','처리했습니다. 현재 잔액 '+n(r.data.balance)+' 크레딧');
   settings();users();ledger(r.data.user_id,email);
 };
 async function users(){
   var r=await sb.rpc('admin_credit_users',{p_q:$('q').value,p_limit:100});
-  if(r.error){say('l-msg','불러오지 못했어요 — '+r.error.message,true);return}
+  if(r.error){say('l-msg','불러오지 못했습니다 — '+r.error.message,true);return}
   var a=r.data||[];
-  $('tbody').innerHTML=a.length?a.map(function(u){return '<tr><td>'+esc(u.email)+'</td><td>'+n(u.balance)+'</td><td>'+fd(u.last_at)+'</td><td><button class="linkbtn" data-u="'+u.user_id+'" data-e="'+esc(u.email)+'">보기</button> <button class="linkbtn" data-f="'+esc(u.email)+'">이 이메일로 작업</button></td></tr>'}).join(''):'<tr><td colspan="4">조건에 맞는 이용자가 없어요</td></tr>';
+  $('tbody').innerHTML=a.length?a.map(function(u){return '<tr><td>'+esc(u.email)+'</td><td>'+n(u.balance)+'</td><td>'+fd(u.last_at)+'</td><td><button class="linkbtn" data-u="'+u.user_id+'" data-e="'+esc(u.email)+'">보기</button> <button class="linkbtn" data-f="'+esc(u.email)+'">이 이메일로 작업</button></td></tr>'}).join(''):'<tr><td colspan="4">조건에 맞는 이용자가 없습니다</td></tr>';
   $('tbody').querySelectorAll('[data-u]').forEach(function(b){b.onclick=function(){ledger(b.getAttribute('data-u'),b.getAttribute('data-e'))}});
   $('tbody').querySelectorAll('[data-f]').forEach(function(b){b.onclick=function(){$('a-email').value=b.getAttribute('data-f');$('a-amt').focus();window.scrollTo({top:0,behavior:'smooth'})}});
   say('l-msg',a.length+'명','');$('l-msg').className='msg';
@@ -197,7 +197,7 @@ async function ledger(uid,email){
   var r=await sb.rpc('admin_credit_ledger',{p_user:uid,p_limit:100});
   if(r.error){say('l-msg',em(r.error),true);return}
   $('led').style.display='block';$('led-t').textContent=email+' · 잔액 '+n(r.data.balance)+' 크레딧';
-  $('led-b').innerHTML=(r.data.rows||[]).map(function(x){return '<tr><td>'+fd(x.at)+'</td><td>'+(x.amount>0?'+':'')+n(x.amount)+'</td><td>'+(KIND[x.kind]||x.kind)+'</td><td>'+esc(x.note)+'</td><td>'+(x.expires_at?fd(x.expires_at):'—')+'</td><td>'+esc(x.by||'자동')+'</td></tr>'}).join('')||'<tr><td colspan="6">내역이 없어요</td></tr>';
+  $('led-b').innerHTML=(r.data.rows||[]).map(function(x){return '<tr><td>'+fd(x.at)+'</td><td>'+(x.amount>0?'+':'')+n(x.amount)+'</td><td>'+(KIND[x.kind]||x.kind)+'</td><td>'+esc(x.note)+'</td><td>'+(x.expires_at?fd(x.expires_at):'—')+'</td><td>'+esc(x.by||'자동')+'</td></tr>'}).join('')||'<tr><td colspan="6">내역이 없습니다</td></tr>';
 }
 $('q-btn').onclick=users;$('q').addEventListener('keydown',function(e){if(e.key==='Enter')users()});
 boot();

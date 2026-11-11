@@ -59,12 +59,12 @@ export default function DepreciationPanel({ asset }: { asset: Asset }) {
 
           {result.clampedToResidual ? (
             <p className="sub mt-2 rounded-[8px] bg-amber-50 px-2.5 py-2 text-amber-800">
-              {result.method === 'declining_balance' ? '잔존가치 아래로는 줄지 않아 거기서 멈췄어요.' : '내용연수를 지나 잔존가치에서 멈췄어요.'}
+              {result.method === 'declining_balance' ? '잔존가치 아래로는 줄지 않아 거기서 멈췄습니다.' : '내용연수를 지나 잔존가치에서 멈췄습니다.'}
             </p>
           ) : null}
           {result.clampedToPurchaseDate ? (
             <p className="sub mt-2 rounded-[8px] bg-amber-50 px-2.5 py-2 text-amber-800">
-              기준일이 구매일보다 빨라 경과일을 0일로 두었어요.
+              기준일이 구매일보다 빨라 경과일을 0일로 두었습니다.
             </p>
           ) : null}
 
@@ -74,13 +74,13 @@ export default function DepreciationPanel({ asset }: { asset: Asset }) {
               : result.method === 'manual_market'
                 ? '직접 입력한 시세'
                 : '정액법'}{' '}
-            · 기준 {result.asOf} · 회계·세무상 감가상각이 아니며 실제 중고 거래가도 아니에요.
+            · 기준 {result.asOf} · 회계·세무상 감가상각이 아니며 실제 중고 거래가도 아닙니다.
           </p>
         </>
       ) : (
         <div className="mt-3 rounded-[8px] bg-slate-50 px-3 py-2.5">
           <p className="sub text-slate-600">{result.message}</p>
-          <p className="sub-2 mt-1">구매가·구매일·내용연수를 입력하면 계산해요.</p>
+          <p className="sub-2 mt-1">구매가·구매일·내용연수를 입력하면 계산합니다.</p>
         </div>
       )}
     </section>

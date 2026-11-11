@@ -107,14 +107,14 @@ export default function AutoSync({ uid }: { uid: string }) {
             <p className="break-keep text-[11.5px] leading-4 text-slate-700">{status.message}</p>
             {status.pending > 0 ? (
               <p className="num mt-1 text-[10.5px] font-semibold text-slate-500">
-                미전송 {status.pending}건 · 기기에 보관 중이에요
+                미전송 {status.pending}건 · 기기에 보관 중입니다
               </p>
             ) : null}
 
             {status.conflicts.map((key) => (
               <div key={key} className="mt-2 border-t border-slate-200 pt-2">
                 <p className="break-keep text-[11px] leading-4 text-slate-700">
-                  두 기기에서 같은 기록을 고쳤어요.
+                  두 기기에서 같은 기록을 고쳤습니다.
                 </p>
                 <div className="mt-1.5 flex gap-1.5">
                   <button

@@ -1,10 +1,10 @@
 /* DATASMITH 설명 줄이기 · 그림으로 보여 주기 (v3.10.0) — 모든 서비스 공통
    철학(OPERATING_RULES 16): 설명은 친절하되 글이 길면 안 된다. 그래서
-   · 긴 안내 문단(100자 넘음)은 첫 문장만 보이고, 「자세히」를 누르면 그 자리(같은 카드·창 안)에서 펼쳐져요.
-   · 「① … ② … ③ …」처럼 순서가 있는 설명은 번호 단계 그림으로 바꿔 보여 줘요.
-   · 「A → B → C」처럼 짧은 흐름은 칩 흐름도로 바꿔 보여 줘요.
+   · 긴 안내 문단(100자 넘음)은 첫 문장만 보이고, 「자세히」를 누르면 그 자리(같은 카드·창 안)에서 펼쳐집니다.
+   · 「① … ② … ③ …」처럼 순서가 있는 설명은 번호 단계 그림으로 바꿔 보여 줍니다.
+   · 「A → B → C」처럼 짧은 흐름은 칩 흐름도로 바꿔 보여 줍니다.
    겉모습 전용 — 문구·데이터·기능은 바꾸지 않아요(원래 글은 그대로 두고 감싸기만 함).
-   빼고 싶은 문단은 data-nohelp 를 붙이면 돼요. */
+   빼고 싶은 문단은 data-nohelp 를 붙이면 됩니다. */
 (function () {
   'use strict';
   if (window.__dsHelp) return; window.__dsHelp = 1;
@@ -12,7 +12,7 @@
   if (/^\/(admin-|policies\/|login|dormant|404|version)/.test(P)) return;
 
   var MIN = 100;          /* 이 글자 수보다 길면 접기 (휴대폰 약 3줄) */
-  var SEL = '.sub,.note,.hint,.desc,.card>p,.m-body>p,.panel>p,.sheet p,.modal p,p.tiny,.muted';
+  var SEL = '.sub,.note,.hint,.desc,.card>p,.m-body>p,.panel>p,.sheet p,.modal p,p.tiny,.muted,.panel__note,.pagehead p';
   var SKIP = '.warn,.err,.ds-help-skip,[data-nohelp],.toast,.kpi,.tabs,.ds-tabs,nav,header,footer,.dsh,#ds-tour,#os-onb,#dsi-pop,#ds-te,#ds-rs,.foot,.ds-foot,label,button,a,table,.policy';
 
   var css = '.dsh-lead{display:inline}.dsh-lead[hidden],.dsh-more[hidden]{display:none!important}'
@@ -38,6 +38,7 @@
   css += '.dsx-del{display:inline-flex!important;align-items:center;justify-content:center;flex:none!important;width:38px!important;min-width:38px!important;height:38px!important;min-height:38px!important;padding:0!important;border-radius:50%!important;border:0!important;background:rgba(229,115,115,.12)!important;color:#E57373!important;cursor:pointer;transition:background-color .15s,transform .15s}'
     + '.dsx-del:hover{background:rgba(229,115,115,.22)!important}.dsx-del:active{transform:scale(.92)}.dsx-del svg{display:block}'
     + 'html[data-ds-theme=light] .dsx-del{color:#B3261E!important;background:rgba(179,38,30,.08)!important}';
+  css += '.panel__title,.pagehead h1{display:flex;align-items:center}';
   var st = document.createElement('style'); st.id = 'ds-help-css'; st.textContent = css; (document.head || document.documentElement).appendChild(st);
 
   var CIRC = '①②③④⑤⑥⑦⑧⑨⑩';
@@ -73,9 +74,9 @@
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
-  /* ── ⓘ 설명 숨기기(v3.13.2 시안): 제목 바로 아래 설명 글과 이름 뒤 괄호 풀이는 ⓘ 뒤로 감추고, 누르거나 올리면 말풍선으로 보여 줘요.
-        꼭 보여야 하는 글(참고용·자문 아님·되돌릴 수 없음·동의 등 주의 문구)은 감추지 않아요. ── */
-  var KEEP = /참고용|자문|진단|수의사|의사와|법률|세무사|책임|동의|되돌릴 수 없|복구할 수 없|주의|개인정보|삭제돼|삭제해요|유료|결제|환불/;
+  /* ── ⓘ 설명 숨기기(v3.13.2 시안): 제목 바로 아래 설명 글과 이름 뒤 괄호 풀이는 ⓘ 뒤로 감추고, 누르거나 올리면 말풍선으로 보여 줍니다.
+        꼭 보여야 하는 글(참고용·자문 아님·되돌릴 수 없음·동의 등 주의 문구)은 감추지 않습니다. ── */
+  var KEEP = /참고용|자문|진단|수의사|의사와|법률|세무사|책임|동의|되돌릴 수 없|복구할 수 없|주의|개인정보|삭제돼|삭제해요|삭제됩니다|삭제합니다|유료|결제|환불/;
   var pop = null, popBtn = null;
   function hidePop() { if (pop) { pop.remove(); pop = null; } if (popBtn) { popBtn.setAttribute('aria-expanded', 'false'); popBtn = null; } }
   function showPop(btn) {
@@ -96,7 +97,7 @@
   }
   document.addEventListener('click', function (e) { if (pop && !(e.target.closest && e.target.closest('#dsi-pop,.dsi'))) hidePop(); }, true);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hidePop(); }, true);
-  /* Asset 「오늘의 할 일」 버튼: 누르면 목록을 펼치고 접어요(모양만, 기록은 건드리지 않아요) */
+  /* Asset 「오늘의 할 일」 버튼: 누르면 목록을 펼치고 접어요(모양만, 기록은 건드리지 않습니다) */
   document.addEventListener('click', function (e) {
     var t = e.target && e.target.closest ? e.target.closest('main>section.card.card-pad>div.mt-3') : null;
     if (t && /오늘의 할 일/.test(t.textContent || '') && t.parentNode.querySelector('ul.grid.grid-cols-3')) t.parentNode.classList.toggle('dsx-todo');
@@ -104,7 +105,7 @@
   window.addEventListener('scroll', function () { hidePop(); }, { passive: true, capture: true });
   /* 제목 바로 뒤 설명 문단 → 제목 옆 ⓘ */
   function toInfo(p, t) {
-    var h = p.previousElementSibling; if (!h || !/^H[1-4]$/.test(h.tagName)) return false;
+    var h = p.previousElementSibling; if (!h || !(/^H[1-4]$/.test(h.tagName) || h.matches('.panel__title,.card-title,.sec-title'))) return false;
     if (t.length < 14 || KEEP.test(t) || p.closest('.sheet,.modal,[role=dialog],#ds-intro,#os-onb,.empty')) return false;
     var old = h.querySelector('.dsi'); if (old) old.remove();
     h.appendChild(infoBtn(p.innerHTML, txt(h).replace(/\s*i$/, '')));
@@ -125,7 +126,7 @@
     return segs;
   }
 
-  /* 「삭제」 글자 버튼 → 휴지통 아이콘(이름은 화면 읽기 프로그램·툴팁에 그대로 남겨요). 확인 창의 주 버튼은 글자 그대로 둬요. */
+  /* 「삭제」 글자 버튼 → 휴지통 아이콘(이름은 화면 읽기 프로그램·툴팁에 그대로 남깁니다). 확인 창의 주 버튼은 글자 그대로 둡니다. */
   var TRASH = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
   function delIcon(b) {
     if (b.__dsd || b.children.length || txt(b) !== '삭제') return; b.__dsd = 1;
@@ -185,7 +186,7 @@
     var list = root.querySelectorAll ? root.querySelectorAll(SEL) : [];
     for (var i = 0; i < list.length; i++) apply(list[i]);
     if (root.matches && root.matches(LSEL)) labelInfo(root);
-    /* Asset 「나의 목표」: 점수 기준·안내 글은 화면에서 감추고(datasmith-unify-asset.css) ⓘ 로 보여 줘요 */
+    /* Asset 「나의 목표」: 점수 기준·안내 글은 화면에서 감추고(datasmith-unify-asset.css) ⓘ 로 보여 줍니다 */
     try {
       var gp = document.querySelector('main>section.card.card-pad:has(ul.grid.grid-cols-3)'), cap = gp && gp.querySelector('.h-cap');
       if (cap && !cap.querySelector('.dsi')) {

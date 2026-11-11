@@ -28,7 +28,7 @@
     tx.appendChild(link('/policies/community.html', '커뮤니티 이용 정책'));
     tx.appendChild(document.createTextNode('과 '));
     tx.appendChild(link('/policies/privacy.html', '개인정보 처리방침'));
-    tx.appendChild(document.createTextNode('에 동의해요. 닉네임·소개·프로필 사진·내가 쓴 글과 댓글은 다른 회원에게 공개돼요.'));
+    tx.appendChild(document.createTextNode('에 동의합니다. 닉네임·소개·프로필 사진·내가 쓴 글과 댓글은 다른 회원에게 공개됩니다.'));
     label.appendChild(box); label.appendChild(tx);
     el.textContent = ''; el.appendChild(label);
     box.addEventListener('change', function () { on = box.checked; if (onChange) { try { onChange(on); } catch (e) {} } });

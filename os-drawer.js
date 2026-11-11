@@ -39,7 +39,7 @@
   function init() {
     build();
     var m = $("os-menu"); if (m) m.addEventListener("click", function () { open(); });
-/* 왼쪽 메뉴는 쓰지 않아요(대표 지시 2026-11-11, 스테이징). 「/」는 로고로만 남기고, 누르면 홈 맨 위로 가요. 되살리려면 이 줄과 CSS 의 #os-drawer 숨김을 지워요 */
+/* 왼쪽 메뉴는 쓰지 않아요(대표 지시 2026-11-11, 스테이징). 「/」는 로고로만 남기고, 누르면 홈 맨 위로 가요. 되살리려면 이 줄과 CSS 의 #os-drawer 숨김을 지웁니다 */
     var sl = $("os-slash"); if (sl) sl.addEventListener("click", function () { try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { window.scrollTo(0, 0); } });
     var ov = $("os-drawer-ov"); if (ov) ov.addEventListener("click", function () { open(false); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") open(false); });

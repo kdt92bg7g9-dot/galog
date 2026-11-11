@@ -65,35 +65,35 @@ export function serializeBackup(payload: BackupPayload): string {
 
 /** 백업 파일을 읽을 때 "우리 파일이 맞는지" 먼저 확인합니다. */
 export function parseBackup(text: string): { ok: true; payload: BackupPayload } | { ok: false; error: string } {
-  if(new Blob([text]).size>MAX_BACKUP_BYTES)return {ok:false,error:'백업 파일은 25MB 이하만 불러올 수 있어요.'};
+  if(new Blob([text]).size>MAX_BACKUP_BYTES)return {ok:false,error:'백업 파일은 25MB 이하만 불러올 수 있습니다.'};
   let raw: unknown;
   try {
     raw = JSON.parse(text);
   } catch {
-    return { ok: false, error: 'JSON 파일이 아니거나 내용이 깨졌어요.' };
+    return { ok: false, error: 'JSON 파일이 아니거나 내용이 깨졌습니다.' };
   }
-  if (!raw || typeof raw !== 'object') return { ok: false, error: '파일 내용이 비어 있어요.' };
+  if (!raw || typeof raw !== 'object') return { ok: false, error: '파일 내용이 비어 있습니다.' };
 
   const obj = raw as Partial<BackupPayload>;
-  if (obj.app !== BACKUP_APP) return { ok: false, error: 'DATASMITH Asset 백업 파일이 아니에요.' };
-  if (typeof obj.schema !== 'number') return { ok: false, error: '백업 형식 번호가 없어요.' };
-  if (!Number.isInteger(obj.schema)||obj.schema<1)return {ok:false,error:'올바르지 않은 백업 형식 번호예요.'};
+  if (obj.app !== BACKUP_APP) return { ok: false, error: 'DATASMITH Asset 백업 파일이 아닙니다.' };
+  if (typeof obj.schema !== 'number') return { ok: false, error: '백업 형식 번호가 없습니다.' };
+  if (!Number.isInteger(obj.schema)||obj.schema<1)return {ok:false,error:'올바르지 않은 백업 형식 번호입니다.'};
   if (obj.schema > BACKUP_SCHEMA) {
-    return { ok: false, error: '더 새로운 버전에서 만든 파일이에요. 앱을 업데이트한 뒤 다시 시도해 주세요.' };
+    return { ok: false, error: '더 새로운 버전에서 만든 파일입니다. 앱을 업데이트한 뒤 다시 시도해 주세요.' };
   }
   const d = obj.data;
-  if (!d || typeof d !== 'object') return { ok: false, error: '데이터 부분이 없어요.' };
+  if (!d || typeof d !== 'object') return { ok: false, error: '데이터 부분이 없습니다.' };
   if (!Array.isArray(d.assets) || !Array.isArray(d.disposals)) {
-    return { ok: false, error: '자산·처분 기록 목록이 없어요.' };
+    return { ok: false, error: '자산·처분 기록 목록이 없습니다.' };
   }
 
   const lists=[['assets',d.assets],['disposals',d.disposals],['tx',d.transactions??[]],['xp',d.xp??[]],['market',d.market??[]],['templates',d.templates??[]]] as const;
-  for(const [collection,rows]of lists)if(!validateRows(collection,rows))return {ok:false,error:`${collection} 기록 형식이 잘못되었거나 번호가 중복돼요. 원본 기록은 변경하지 않았어요.`};
-  if(d.prefs&&!validateRecord('prefs',d.prefs))return {ok:false,error:'설정 데이터 형식이 올바르지 않아요.'};
-  if(d.workspace&&!validateRecord('workspace',d.workspace))return {ok:false,error:'개인 공간 데이터 형식이 올바르지 않아요.'};
-  if(d.evidence!==undefined&&!Array.isArray(d.evidence))return {ok:false,error:'사진 목록 형식이 올바르지 않아요.'};
+  for(const [collection,rows]of lists)if(!validateRows(collection,rows))return {ok:false,error:`${collection} 기록 형식이 잘못되었거나 번호가 중복됩니다. 원본 기록은 변경하지 않았습니다.`};
+  if(d.prefs&&!validateRecord('prefs',d.prefs))return {ok:false,error:'설정 데이터 형식이 올바르지 않습니다.'};
+  if(d.workspace&&!validateRecord('workspace',d.workspace))return {ok:false,error:'개인 공간 데이터 형식이 올바르지 않습니다.'};
+  if(d.evidence!==undefined&&!Array.isArray(d.evidence))return {ok:false,error:'사진 목록 형식이 올바르지 않습니다.'};
   const photoIds=new Set<string>();
-  for(const e of d.evidence??[]){if(!e||!validateRecord('photos',e.meta)||!safePhotoDataUrl(e.dataUrl)||photoIds.has(e.meta.id))return {ok:false,error:'사진 파일이 손상되었거나 지원하지 않는 형식이에요. 복원하지 않았어요.'};photoIds.add(e.meta.id);}
+  for(const e of d.evidence??[]){if(!e||!validateRecord('photos',e.meta)||!safePhotoDataUrl(e.dataUrl)||photoIds.has(e.meta.id))return {ok:false,error:'사진 파일이 손상되었거나 지원하지 않는 형식입니다. 복원하지 않았습니다.'};photoIds.add(e.meta.id);}
   const comments: Record<string, Comment[]> = {};
   if (d.comments && typeof d.comments === 'object' && !Array.isArray(d.comments)) {
     let total = 0;
@@ -133,7 +133,7 @@ function blobToDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result ?? ''));
-    reader.onerror = () => reject(new Error('사진을 읽지 못했어요.'));
+    reader.onerror = () => reject(new Error('사진을 읽지 못했습니다.'));
     reader.readAsDataURL(blob);
   });
 }
@@ -150,7 +150,7 @@ export function dataUrlToBlob(dataUrl: string): Blob {
 /** 지금 이 기기에 저장된 내용을 한 덩어리로 모읍니다. */
 export async function collectBackup(): Promise<BackupPayload> {
   const owner=currentScope();
-  const ensureOwner=()=>{if(!owner||currentScope()!==owner)throw new Error('로그인 계정이 바뀌어 백업을 중단했어요.');};
+  const ensureOwner=()=>{if(!owner||currentScope()!==owner)throw new Error('로그인 계정이 바뀌어 백업을 중단했습니다.');};
   ensureOwner();
   const assets = loadAssets();
   const disposals = loadDisposals();
@@ -171,7 +171,7 @@ export async function collectBackup(): Promise<BackupPayload> {
         ensureOwner();
         evidence.push({ meta: meta as EvidencePhoto, dataUrl });
       } catch {
-        throw new Error('사진을 읽지 못해 백업을 중단했어요.');
+        throw new Error('사진을 읽지 못해 백업을 중단했습니다.');
       }
     }
   }
@@ -210,10 +210,10 @@ export type RestoreResult = {
  * mode='merge'    : 같은 id 는 백업 내용으로 덮고, 새 항목은 추가
  */
 export async function restoreBackup(payload:BackupPayload,mode:'replace'|'merge'='replace'):Promise<RestoreResult>{
- const uid=currentScope();if(!uid)throw new Error('로그인이 필요해요.');
+ const uid=currentScope();if(!uid)throw new Error('로그인이 필요합니다.');
  const check=parseBackup(serializeBackup(payload));if(!check.ok)throw new Error(check.error);
  const d=check.payload.data,finish=beginMaintenance(uid);
- const ensure=()=>{if(currentScope()!==uid)throw new Error('계정이 바뀌어 복원을 중단했어요.');};
+ const ensure=()=>{if(currentScope()!==uid)throw new Error('계정이 바뀌어 복원을 중단했습니다.');};
  const journalKey=`assetly.u.${uid}.outbox.v1`,oldJournal=window.localStorage.getItem(journalKey);
  const merge=<T extends {id:string}>(a:T[],b:T[])=>Array.from(new Map([...a,...b].map(v=>[v.id,v])).values());
  const assets=mode==='merge'?merge(loadAssets(),d.assets):d.assets;
@@ -223,17 +223,17 @@ export async function restoreBackup(payload:BackupPayload,mode:'replace'|'merge'
  try{
   before=await listAllEvidence();ensure();
   const nextIds=new Set(d.evidence.map(e=>e.meta.id));
-  for(const e of d.evidence){ensure();const {storagePath:ignoredPath,...meta}=e.meta as EvidencePhoto&{storagePath?:string};touched=true;if(!await saveEvidence(meta,dataUrlToBlob(e.dataUrl),true))throw new Error('사진 복원 실패. 기존 기록을 복구해요.');ensure();}
-  if(mode==='replace')for(const old of before){ensure();if(!nextIds.has(old.id)){touched=true;if(!await deleteEvidence(old.id,true))throw new Error('이전 사진 정리에 실패했어요.');}}
+  for(const e of d.evidence){ensure();const {storagePath:ignoredPath,...meta}=e.meta as EvidencePhoto&{storagePath?:string};touched=true;if(!await saveEvidence(meta,dataUrlToBlob(e.dataUrl),true))throw new Error('사진 복원 실패. 기존 기록을 복구합니다.');ensure();}
+  if(mode==='replace')for(const old of before){ensure();if(!nextIds.has(old.id)){touched=true;if(!await deleteEvidence(old.id,true))throw new Error('이전 사진 정리에 실패했습니다.');}}
   const after=await listAllEvidence();ensure();
   enqueueDiff(uid,'photos',before.map(({blob,...meta})=>meta),after.map(({blob,...meta})=>meta));
   const ok=commitRecords({assets,disposals,tx:transactions,xp:mode==='merge'?merge(loadXp(),d.xp):d.xp,market:mode==='merge'?merge(loadMarketSamples(),d.market??[]):d.market??[],templates:mode==='merge'?merge(loadListingTemplates(),d.templates??[]):d.templates??[],prefs:d.prefs,workspace:d.workspace});
-  if(!ok)throw new Error('복원 기록 저장하지 못했어요. 원본 백업을 보관해 주세요.');
+  if(!ok)throw new Error('복원 기록 저장하지 못했습니다. 원본 백업을 보관해 주세요.');
   for(const [rid,list] of Object.entries(d.comments??{})){const cur=mode==='merge'?loadLocalComments(rid):[];saveLocalComments(rid,merge(cur,list).slice(0,200));}
   return {assets:assets.length,disposals:disposals.length,transactions:transactions.length,photos:d.evidence.length,photoFailures:0};
  }catch(e){
   if(currentScope()===uid){
-   if(touched){const now=await listAllEvidence();ensure();const ids=new Set(before.map(x=>x.id));for(const row of now){ensure();if(!ids.has(row.id))await deleteEvidence(row.id,true);}for(const old of before){ensure();const {blob,...meta}=old;if(!await saveEvidence(meta,blob,true))throw new Error('사진 원상복구에도 실패했어요. 원본 백업 파일을 반드시 보관해 주세요.');}}
+   if(touched){const now=await listAllEvidence();ensure();const ids=new Set(before.map(x=>x.id));for(const row of now){ensure();if(!ids.has(row.id))await deleteEvidence(row.id,true);}for(const old of before){ensure();const {blob,...meta}=old;if(!await saveEvidence(meta,blob,true))throw new Error('사진 원상복구에도 실패했습니다. 원본 백업 파일을 반드시 보관해 주세요.');}}
    if(oldJournal===null)window.localStorage.removeItem(journalKey);else window.localStorage.setItem(journalKey,oldJournal);
   }
   throw e;

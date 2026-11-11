@@ -19,8 +19,8 @@ export function shareBadge(scope: ShareScope | undefined | null, field: ShareFie
   const shared = safe?.[field] === true;
   const hint = shared
     ? field === 'fixedCost'
-      ? '월 고정비를 함께 보고 있어요.'
-      : '자산 정보를 함께 보고 있어요.'
-    : '나만 보고 있어요.';
+      ? '월 고정비를 함께 보고 있습니다.'
+      : '자산 정보를 함께 보고 있습니다.'
+    : '나만 보고 있습니다.';
   return { shared, label: shared ? '공동' : '개인', hint };
 }

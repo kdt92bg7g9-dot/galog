@@ -83,7 +83,7 @@ export default function WindDownPanel({
           {isLoan ? <p className="num sub mt-0.5">남은 원금 {formatKrw(remainingPrincipal(asset))}</p> : null}
           {asset.saleProceeds != null ? <p className="num sub mt-0.5">받은 금액 {formatKrw(asset.saleProceeds)}</p> : null}
           <p className="sub-2 mt-1.5 leading-4">
-            기록은 삭제하지 않아요. 잘못 눌렀다면 아래에서 다시 청산할 수 있어요.
+            기록은 삭제하지 않습니다. 잘못 눌렀다면 아래에서 다시 청산할 수 있습니다.
           </p>
         </div>
       ) : null}
@@ -169,7 +169,7 @@ export default function WindDownPanel({
           </select>
           {loans.length === 0 ? (
             <span className="sub-2 mt-1 block">
-              등록된 대출이 없어요. 먼저 <Link prefetch={false} href="/assets/new/" className="font-bold underline">대출을 등록</Link>해
+              등록된 대출이 없습니다. 먼저 <Link prefetch={false} href="/assets/new/" className="font-bold underline">대출을 등록</Link>해
               주세요.
             </span>
           ) : null}
@@ -212,7 +212,7 @@ export default function WindDownPanel({
       </button>
 
       <p className="sub-2 mt-2 leading-4">
-        누르기 전에는 아무것도 바뀌지 않아요. 남은 원금·잔액은 기록으로 다시 계산되며, 원래 값은 삭제하지 않아요.
+        누르기 전에는 아무것도 바뀌지 않습니다. 남은 원금·잔액은 기록으로 다시 계산되며, 원래 값은 삭제하지 않습니다.
       </p>
     </section>
   );

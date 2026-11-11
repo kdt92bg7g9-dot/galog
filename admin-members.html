@@ -85,12 +85,12 @@ th{background:#1B1B1D;font-size:11px;letter-spacing:.06em;color:var(--mid);font-
 <div class="wrap">
   <p class="tag">DATASMITH ADMIN</p>
   <h1>권한 관리</h1>
-  <p class="sub">관리자 전용 페이지 — 가입 회원에게 멤버십과 서비스 이용 권한을 Redeem Code 없이 직접 부여·변경·연장·회수해요. 일반 계정은 접근할 수 없어요.</p>
+  <p class="sub">관리자 전용 페이지 — 가입 회원에게 멤버십과 서비스 이용 권한을 Redeem Code 없이 직접 부여·변경·연장·회수합니다. 일반 계정은 접근할 수 없습니다.</p>
   <div class="row" style="margin-top:6px"><button type="button" class="primary" disabled>권한 관리</button><a href="/admin-codes.html"><button type="button">Redeem Code 관리</button></a><a href="/admin-credits.html"><button type="button">Credit 관리</button></a></div>
 
   <div id="blocked" class="card">
-    <h2>권한이 없어요</h2>
-    <p class="sub">이 페이지는 지정된 관리자 계정에서만 사용할 수 있어요.</p>
+    <h2>권한이 없습니다</h2>
+    <p class="sub">이 페이지는 지정된 관리자 계정에서만 사용할 수 있습니다.</p>
     <div class="row" style="justify-content:center"><a href="/" style="color:var(--white)"><button>DATASMITH 메인으로</button></a></div>
   </div>
 
@@ -100,7 +100,7 @@ th{background:#1B1B1D;font-size:11px;letter-spacing:.06em;color:var(--mid);font-
       <div class="toolbar">
         <input type="text" id="q" placeholder="이메일 또는 회원 ID(UUID) 검색 — 비우고 검색하면 전체">
         <button class="primary" id="q-btn">검색</button>
-        <button id="q-reveal" type="button" aria-pressed="false" title="이메일을 가리지 않고 보여 줘요. 이 조회는 감사 로그에 기록돼요.">이메일 원본 보기</button>
+        <button id="q-reveal" type="button" aria-pressed="false" title="이메일을 가리지 않고 보여 줍니다. 이 조회는 감사 로그에 기록됩니다.">이메일 원본 보기</button>
       </div>
       <div style="overflow-x:auto">
       <table class="m-tbl">
@@ -116,11 +116,11 @@ th{background:#1B1B1D;font-size:11px;letter-spacing:.06em;color:var(--mid);font-
 
     <div class="card" id="role-card" style="display:none">
       <h2>시스템 권한</h2>
-      <p class="sub">회원별 시스템 접근 권한을 관리해요. 최고 관리자만 권한을 변경할 수 있어요.</p>
+      <p class="sub">회원별 시스템 접근 권한을 관리합니다. 최고 관리자만 권한을 변경할 수 있습니다.</p>
       <div style="overflow-x:auto">
       <table class="m-tbl">
         <thead><tr><th>회원</th><th>현재 권한</th><th>권한 변경</th><th>저장</th></tr></thead>
-        <tbody id="role-tbody"><tr><td colspan="4">회원 검색 후 권한이 표시돼요</td></tr></tbody>
+        <tbody id="role-tbody"><tr><td colspan="4">회원 검색 후 권한이 표시됩니다</td></tr></tbody>
       </table>
       </div>
       <div class="m-cards" id="role-cards"></div>
@@ -142,7 +142,7 @@ th{background:#1B1B1D;font-size:11px;letter-spacing:.06em;color:var(--mid);font-
           </select></div>
         <div><label>이용 만료일 — 비우면 무제한</label><input type="date" id="ed-exp"></div>
       </div>
-      <label>허용할 서비스 — 등급과 별개로 직접 선택할 수 있어요</label>
+      <label>허용할 서비스 — 등급과 별개로 직접 선택할 수 있습니다</label>
       <div class="svc">
         <label class="cb"><input type="checkbox" value="asset" class="ed-svc"> Asset</label>
         <label class="cb"><input type="checkbox" value="pet" class="ed-svc"> Pet</label>
@@ -151,7 +151,7 @@ th{background:#1B1B1D;font-size:11px;letter-spacing:.06em;color:var(--mid);font-
         <label class="cb"><input type="checkbox" value="envelope" class="ed-svc"> Envelope</label>
         <label class="cb"><input type="checkbox" value="business" class="ed-svc"> Business</label>
       </div>
-      <p class="hint">Plus는 1개, Premium은 2개가 일반적이며, 필요하면 등급과 별개로 직접 조정할 수 있어요. Elite는 서비스 수−1개, Master는 멤버십 대상 서비스 전체(Business는 별도로 체크해야 함께 유지됨). 서비스가 늘면 Master는 자동으로 전체를 포함하도록 서버가 처리해요, Business 등급은 Business 전용, Free는 선택할 수 없어요.</p>
+      <p class="hint">Plus는 1개, Premium은 2개가 일반적이며, 필요하면 등급과 별개로 직접 조정할 수 있습니다. Elite는 서비스 수−1개, Master는 멤버십 대상 서비스 전체(Business는 별도로 체크해야 함께 유지됨). 서비스가 늘면 Master는 자동으로 전체를 포함하도록 서버가 처리합니다, Business 등급은 Business 전용, Free는 선택할 수 없습니다.</p>
       <div><label>변경 사유 (필수)</label><input type="text" id="ed-reason" placeholder="예: 고객 문의 대응, 이벤트 보상"></div>
       <div><label>관리자 메모 (선택)</label><input type="text" id="ed-note" placeholder="예: 2026-11 프로모션"></div>
       <div class="row">
@@ -167,7 +167,7 @@ th{background:#1B1B1D;font-size:11px;letter-spacing:.06em;color:var(--mid);font-
         <thead><tr>
           <th>일시</th><th>작업</th><th class="lvp-hide-m">변경 전</th><th>변경 후</th><th class="lvp-hide-m">만료</th><th class="lvp-hide-m">사유 · 메모</th><th class="lvp-hide-m">관리자</th>
         </tr></thead>
-        <tbody id="hist"><tr><td colspan="7">이력이 없어요</td></tr></tbody>
+        <tbody id="hist"><tr><td colspan="7">이력이 없습니다</td></tr></tbody>
       </table>
       </div>
       <div class="m-cards" id="hcards"></div>
@@ -176,7 +176,7 @@ th{background:#1B1B1D;font-size:11px;letter-spacing:.06em;color:var(--mid);font-
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
-<script src="/ds-mfa.js?v=401bc70e56"></script>
+<script src="/ds-mfa.js?v=9aa7a38f39"></script>
 <script>
 "use strict";
 var myRole='user', ROLES={}, ROLE_KO={user:'일반 사용자',admin:'관리자',super_admin:'최고 관리자'};
@@ -211,13 +211,13 @@ async function boot(){
 
 var REVEAL=false;
 async function search(){
-  var msg=$('q-msg'); msg.className='msg'; msg.textContent='검색하는 중이에요';
+  var msg=$('q-msg'); msg.className='msg'; msg.textContent='검색하는 중입니다';
   var r = await sb.rpc('admin_search_members', { p_query: $('q').value.trim() || null, p_reveal: REVEAL });
-  if(r.error){ msg.className='msg bad'; msg.textContent='검색하지 못했어요 — '+r.error.message; return; }
+  if(r.error){ msg.className='msg bad'; msg.textContent='검색하지 못했습니다 — '+r.error.message; return; }
   var rows = r.data || [];
   lastRows = rows;
-  msg.className='msg'; msg.textContent = rows.length + '명의 회원이 일치해요. 관리할 회원의 [권한 관리]를 눌러 주세요.';
-  if(!rows.length){ $('tbody').innerHTML = '<tr><td colspan="6">일치하는 회원이 없어요</td></tr>'; $('mcards').innerHTML = '<p class="sub">일치하는 회원이 없어요</p>'; renderRoles(); return; }
+  msg.className='msg'; msg.textContent = rows.length + '명의 회원이 일치합니다. 관리할 회원의 [권한 관리]를 눌러 주세요.';
+  if(!rows.length){ $('tbody').innerHTML = '<tr><td colspan="6">일치하는 회원이 없습니다</td></tr>'; $('mcards').innerHTML = '<p class="sub">일치하는 회원이 없습니다</p>'; renderRoles(); return; }
   $('mcards').innerHTML = rows.map(function(u){
     var tierTxt = u.tier ? TIER[u.tier] : '미설정';
     var srcTxt = u.source ? (SRC[u.source]||u.source) : '—';
@@ -255,7 +255,7 @@ async function open(u, scroll){
   $('ed-email').textContent = curEmail;
   $('ed-msg').className='msg'; $('ed-msg').textContent='';
   var r = await sb.rpc('admin_member_detail', { p_user: cur });
-  if(r.error){ $('ed-msg').className='msg bad'; $('ed-msg').textContent='회원 정보를 불러오지 못했어요 — '+r.error.message; return; }
+  if(r.error){ $('ed-msg').className='msg bad'; $('ed-msg').textContent='회원 정보를 불러오지 못했습니다 — '+r.error.message; return; }
   var d = r.data || {};
   var m = d.membership || {};
   var active = (d.services||[]).filter(isActive);
@@ -290,7 +290,7 @@ function applyTier(){
 }
 
 function renderHist(list){
-  if(!list || !list.length){ $('hist').innerHTML = '<tr><td colspan="7">이력이 없어요</td></tr>'; $('hcards').innerHTML = '<p class="sub">이력이 없어요</p>'; return; }
+  if(!list || !list.length){ $('hist').innerHTML = '<tr><td colspan="7">이력이 없습니다</td></tr>'; $('hcards').innerHTML = '<p class="sub">이력이 없습니다</p>'; return; }
   $('hcards').innerHTML = list.map(function(g){
     function stc(tier, svcs){ return (tier ? TIER[tier] : '—') + ' / ' + ((svcs&&svcs.length) ? svcs.map(function(x){ return SVC[x]||x; }).join(', ') : '서비스 없음'); }
     return '<div class="mhist">'
@@ -332,12 +332,12 @@ $('ed-save').onclick = async function(){
   if(tier === 'free') svc = [];
   if(tier !== 'free' && tier !== 'master' && tier !== 'super' && tier !== 'business' && !svc.length){ msg.className='msg bad'; msg.textContent='허용할 서비스를 선택해 주세요.'; return; }
   var exp = $('ed-exp').value ? new Date($('ed-exp').value + 'T23:59:59+09:00').toISOString() : null;
-  btn.disabled=true; msg.className='msg'; msg.textContent='반영하는 중이에요';
+  btn.disabled=true; msg.className='msg'; msg.textContent='반영하는 중입니다';
   var r = await sb.rpc('admin_set_membership', { p_user:cur, p_tier:tier, p_services:svc, p_expires:exp, p_reason:reason, p_note:note });
   btn.disabled=false;
-  if(r.error){ msg.className='msg bad'; msg.textContent='저장하지 못했어요 — '+r.error.message+(/INVALID_TIER/.test(r.error.message)?' (서버에 이 등급이 아직 적용되지 않았어요. Master는 SQL 1020, Super는 SQL 1033을 실행해 주세요.)':''); return; }
+  if(r.error){ msg.className='msg bad'; msg.textContent='저장하지 못했습니다 — '+r.error.message+(/INVALID_TIER/.test(r.error.message)?' (서버에 이 등급이 아직 적용되지 않았습니다. Master는 SQL 1020, Super는 SQL 1033을 실행해 주세요.)':''); return; }
   msg.className='msg ok';
-  msg.textContent = '권한이 저장됐어요 — ' + TIER[tier] + ', 서비스 ' + (svc.length ? svc.map(function(s){return SVC[s];}).join(', ') : '없음') + (exp ? ', 만료 ' + fmtD(exp) : ', 기간 무제한') + '.';
+  msg.textContent = '권한이 저장됐습니다 — ' + TIER[tier] + ', 서비스 ' + (svc.length ? svc.map(function(s){return SVC[s];}).join(', ') : '없음') + (exp ? ', 만료 ' + fmtD(exp) : ', 기간 무제한') + '.';
   search(); open({ id:cur, email:curEmail }, false);
 };
 
@@ -346,12 +346,12 @@ $('ed-revoke').onclick = async function(){
   var btn=$('ed-revoke'), msg=$('ed-msg');
   var reason=$('ed-reason').value.trim();
   if(reason.length < 2){ msg.className='msg bad'; msg.textContent='회수 사유를 입력해 주세요.'; return; }
-  if(!confirm('이 회원의 서비스 이용 권한을 회수해요. 회원 계정과 기존 데이터는 삭제되지 않아요. 계속할까요?')) return;
-  btn.disabled=true; msg.className='msg'; msg.textContent='처리하는 중이에요';
+  if(!confirm('이 회원의 서비스 이용 권한을 회수합니다. 회원 계정과 기존 데이터는 삭제되지 않습니다. 계속할까요?')) return;
+  btn.disabled=true; msg.className='msg'; msg.textContent='처리하는 중입니다';
   var r = await sb.rpc('admin_revoke_membership', { p_user:cur, p_reason:reason, p_note:$('ed-note').value.trim() || null });
   btn.disabled=false;
-  if(r.error){ msg.className='msg bad'; msg.textContent='회수하지 못했어요 — '+r.error.message; return; }
-  msg.className='msg ok'; msg.textContent='권한이 회수됐어요. 회원 계정과 기존 데이터는 그대로 유지돼요.';
+  if(r.error){ msg.className='msg bad'; msg.textContent='회수하지 못했습니다 — '+r.error.message; return; }
+  msg.className='msg ok'; msg.textContent='권한이 회수됐습니다. 회원 계정과 기존 데이터는 그대로 유지됩니다.';
   search(); open({ id:cur, email:curEmail }, false);
 };
 
@@ -378,8 +378,8 @@ function renderRoles(){
   if(myRole !== 'super_admin'){ card.style.display='none'; return; }
   card.style.display='block';
   var rows = lastRows || [];
-  var empty = '<tr><td colspan="4">회원 검색 후 권한이 표시돼요</td></tr>';
-  if(!rows.length){ $('role-tbody').innerHTML = empty; $('role-cards').innerHTML = '<p class="sub" style="margin-top:12px">회원 검색 후 권한이 표시돼요</p>'; return; }
+  var empty = '<tr><td colspan="4">회원 검색 후 권한이 표시됩니다</td></tr>';
+  if(!rows.length){ $('role-tbody').innerHTML = empty; $('role-cards').innerHTML = '<p class="sub" style="margin-top:12px">회원 검색 후 권한이 표시됩니다</p>'; return; }
   $('role-cards').innerHTML = rows.map(function(u){
     return '<div class="mcard"><div class="mrow"><span class="memail">'+esc(u.email||u.id)+'</span><span class="badge" style="color:#8FE3B0;border-color:#8FE3B0">'+ROLE_KO[ROLES[u.id]||'user']+'</span></div>'
       + '<select data-role-sel="'+u.id+'" style="margin-top:10px">'+roleOpts(ROLES[u.id]||'user')+'</select>'
@@ -398,11 +398,11 @@ async function saveRole(uid, email){
   if(myRole !== 'super_admin') return;
   var sel = document.querySelector('[data-role-sel="'+uid+'"]');
   var m = $('role-msg'), nrole = sel ? sel.value : 'user';
-  m.className='msg'; m.textContent='권한을 변경하는 중이에요';
+  m.className='msg'; m.textContent='권한을 변경하는 중입니다';
   var r = await sb.rpc('datasmith_grant_role', { p_user_id: uid, p_role: nrole });
-  if(r.error){ m.className='msg bad'; m.textContent='변경하지 못했어요 — '+r.error.message; return; }
+  if(r.error){ m.className='msg bad'; m.textContent='변경하지 못했습니다 — '+r.error.message; return; }
   ROLES[uid] = nrole;
-  m.className='msg ok'; m.textContent='권한이 변경됐어요 ('+ROLE_KO[nrole]+')'+(email?' — '+email:'');
+  m.className='msg ok'; m.textContent='권한이 변경됐습니다 ('+ROLE_KO[nrole]+')'+(email?' — '+email:'');
   renderRoles(); search();
 }
 

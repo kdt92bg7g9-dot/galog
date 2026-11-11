@@ -43,7 +43,7 @@ export default function ValueSummary({ asset }: { asset: Asset }) {
         <h3 className="h-sec">현재 가치</h3>
         <div className="mt-2 rounded-[9px] bg-slate-50 px-3 py-3">
           <p className="text-[12.5px] font-semibold leading-5 text-slate-700">{result.message}</p>
-          <p className="sub-2 mt-1.5 leading-4">구매가 · 구매일 · 내용연수를 입력하면 감가상각까지 계산해 드려요.</p>
+          <p className="sub-2 mt-1.5 leading-4">구매가 · 구매일 · 내용연수를 입력하면 감가상각까지 계산해 드립니다.</p>
         </div>
         <a
           href={`/assets/edit/?id=${encodeURIComponent(asset.id)}`}
@@ -110,21 +110,21 @@ export default function ValueSummary({ asset }: { asset: Asset }) {
       <p className="mt-3 rounded-[9px] bg-slate-50 px-3 py-2.5 text-[12px] leading-5 text-slate-700">
         {result.method === 'manual_market' ? (
           <>
-            <strong className="num">{result.marketValueAt}</strong>에 내가 적은 시세예요. 이후 시세 변화는 반영되지
-            않아요. 시세가 바뀌면 수정 화면에서 다시 적어 주세요.
+            <strong className="num">{result.marketValueAt}</strong>에 내가 적은 시세입니다. 이후 시세 변화는 반영되지
+            않습니다. 시세가 바뀌면 수정 화면에서 다시 적어 주세요.
           </>
         ) : dropPerDay > 0 ? (
           <>
             하루에 <strong className="num">{formatKrw(dropPerDay)}</strong>씩, 1년에{' '}
             <strong className="num">{formatKrw(result.annualDepreciation)}</strong>씩 값이 줄어든다고 보고
-            계산했어요.
+            계산했습니다.
           </>
         ) : (
-          <>지금은 값이 줄지 않는 것으로 계산됐어요.</>
+          <>지금은 값이 줄지 않는 것으로 계산됐습니다.</>
         )}
       </p>
 
-      {/* 3. 앞으로의 변화 — 막대 (직접 입력 시세는 앞날을 예측하지 않아 보여 주지 않아요) */}
+      {/* 3. 앞으로의 변화 — 막대 (직접 입력 시세는 앞날을 예측하지 않아 보여 주지 않습니다) */}
       {result.method !== 'manual_market' ? (
       <div className="mt-3">
         <div className="h-cap">같은 기준으로 계산하면</div>
@@ -184,17 +184,17 @@ export default function ValueSummary({ asset }: { asset: Asset }) {
 
       {result.clampedToResidual ? (
         <p className="sub mt-2 rounded-[8px] bg-amber-50 px-2.5 py-2 text-amber-800">
-          {result.method === 'declining_balance' ? '남는 값 아래로는 줄지 않아 거기서 멈췄어요.' : '내용연수를 지나 남는 값에서 멈췄어요.'}
+          {result.method === 'declining_balance' ? '남는 값 아래로는 줄지 않아 거기서 멈췄습니다.' : '내용연수를 지나 남는 값에서 멈췄습니다.'}
         </p>
       ) : null}
       {result.clampedToPurchaseDate ? (
         <p className="sub mt-2 rounded-[8px] bg-amber-50 px-2.5 py-2 text-amber-800">
-          기준일이 구매일보다 빨라 0일로 두었어요.
+          기준일이 구매일보다 빨라 0일로 두었습니다.
         </p>
       ) : null}
 
       <p className="sub-2 mt-2.5 leading-4">
-        참고용 추정이에요. 회계·세무상 감가상각도, 실제 중고 판매가도 아니에요.
+        참고용 추정입니다. 회계·세무상 감가상각도, 실제 중고 판매가도 아닙니다.
       </p>
     </section>
   );

@@ -47,7 +47,7 @@ export default function DisposalNudge() {
         <span className="chip num">{rows.length}건</span>
       </div>
       <p className="sub-2 mt-1 leading-4">
-        구매가에서 지금 가치를 뺀 금액이 큰 자산이에요. 팔지 않아도, 내보낼 방법을 한 번 정해 두면 지출이 줄어들어요.
+        구매가에서 지금 가치를 뺀 금액이 큰 자산입니다. 팔지 않아도, 내보낼 방법을 한 번 정해 두면 지출이 줄어듭니다.
       </p>
       <ul className="mt-2">
         {rows.map((row) => (

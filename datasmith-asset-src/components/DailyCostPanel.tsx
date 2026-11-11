@@ -30,10 +30,10 @@ function Result({ result }: { result: UsageCostResult }) {
       </p>
       <p className="sub mt-1">
         {result.dailyCost < 0
-          ? '구매가보다 높은 가격에 판매했어요.'
+          ? '구매가보다 높은 가격에 판매했습니다.'
           : result.dailyCost === 0
-            ? '구매가를 모두 회수했어요.'
-            : '사용 후 판매했을 때 최종적으로 남는 부담액이에요.'}
+            ? '구매가를 모두 회수했습니다.'
+            : '사용 후 판매했을 때 최종적으로 남는 부담액입니다.'}
       </p>
       <dl className="mt-3">
         <div className="stmt-row">
@@ -100,7 +100,7 @@ export default function DailyCostPanel({ asset, transactions }: { asset: Asset; 
 
       {actual.length > 1 ? (
         <p className="sub mt-2">
-          같은 자산의 판매 기록이 여러 개라 보유 기간이 겹칠 수 있어요. 중복 기록이나 부분 판매를 확인해 주세요.
+          같은 자산의 판매 기록이 여러 개라 보유 기간이 겹칠 수 있습니다. 중복 기록이나 부분 판매를 확인해 주세요.
         </p>
       ) : null}
 
@@ -117,7 +117,7 @@ export default function DailyCostPanel({ asset, transactions }: { asset: Asset; 
 
       {!actual.length ? (
         <>
-          <p className="sub mt-2">얼마에, 언제 판다고 가정하면 하루에 얼마를 쓰는 셈인지 볼 수 있어요.</p>
+          <p className="sub mt-2">얼마에, 언제 판다고 가정하면 하루에 얼마를 쓰는 셈인지 볼 수 있습니다.</p>
 
           <div className="daily-cost-grid mt-3">
             <label className="min-w-0">
@@ -134,7 +134,7 @@ export default function DailyCostPanel({ asset, transactions }: { asset: Asset; 
               <span className="block text-[11.5px] font-semibold text-slate-600">회수 예상일</span>
               {/* v2.1.7: 아이폰 기본 날짜칸은 글자를 상자 위쪽에 붙여 그립니다.
                   그래서 보이는 글자는 우리가 직접 가운데에 그리고, 진짜 날짜칸은 투명하게 덮어
-                  누르면 달력이 열리게 했어요. */}
+                  누르면 달력이 열리게 했습니다. */}
               <span className="daily-cost-input daily-cost-date mt-1">
                 <span className="daily-cost-date-text num">{dateText(date)}</span>
                 <input
@@ -163,7 +163,7 @@ export default function DailyCostPanel({ asset, transactions }: { asset: Asset; 
               </button>
             ) : null}
             <span className="text-[11px] text-slate-400">
-              구매일부터 오늘까지만 선택할 수 있어요.
+              구매일부터 오늘까지만 선택할 수 있습니다.
             </span>
           </div>
 
@@ -180,7 +180,7 @@ export default function DailyCostPanel({ asset, transactions }: { asset: Asset; 
 
           <Result result={hypothetical} />
           <p className="sub-2 mt-2">
-            가정한 값은 장부에 저장하거나 실제 수익에 더하지 않아요. 오늘까지의 보유 기간을 비교하는 참고용이에요.
+            가정한 값은 장부에 저장하거나 실제 수익에 더하지 않습니다. 오늘까지의 보유 기간을 비교하는 참고용입니다.
           </p>
         </>
       ) : null}
@@ -192,8 +192,8 @@ export default function DailyCostPanel({ asset, transactions }: { asset: Asset; 
           판매가) ÷ 같은 일수.
         </p>
         <p className="sub-2 mt-1">
-          실제 대여 요금이나 시장의 렌트 가격이 아니에요. 사용하지 않은 보관 기간도 포함되며, 수리비·전기료 등 기록하지
-          않은 유지비는 제외해요. 감가상각 계산과는 별개예요.
+          실제 대여 요금이나 시장의 렌트 가격이 아닙니다. 사용하지 않은 보관 기간도 포함되며, 수리비·전기료 등 기록하지
+          않은 유지비는 제외합니다. 감가상각 계산과는 별개입니다.
         </p>
       </details>
     </section>

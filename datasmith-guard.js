@@ -5,11 +5,11 @@
    · 한계: 브라우저 검사라 우회될 수 있어, 서버 측 검사(SQL)는 2단계에서 보강합니다.
    · (v3.11.0) 웹페이지 조작·데이터베이스 공격·시스템 명령·자동화 요청 같은 「공격용 코드」가 있으면 등록을 막고 사유를 알려 줍니다.
      막힐 때마다 경고 1회가 서버에 기록되고(SQL 1087), 90일 안에 3번이면 계정 이용이 자동으로 제한됩니다(최고관리자 알림).
-     참고: DATASMITH 화면은 입력한 글을 항상 글자로만 보여 줘서(코드로 실행하지 않음) 막지 못한 코드도 실행되지는 않아요.
+     참고: DATASMITH 화면은 입력한 글을 항상 글자로만 보여 줘서(코드로 실행하지 않음) 막지 못한 코드도 실행되지는 않습니다.
    사용: DS_GUARD.screen([제목, 본문]) → { ok, message, values, masked, code } */
 (function (root) {
-  var MSG_BAD = '커뮤니티 정책에 맞지 않는 표현(욕설·비방·위협)이 포함되어 있어요. 표현을 바꿔 다시 등록해 주세요.';
-  var MSG_PII = '개인정보로 보이는 부분은 가려서 등록했어요.';
+  var MSG_BAD = '커뮤니티 정책에 맞지 않는 표현(욕설·비방·위협)이 포함되어 있습니다. 표현을 바꿔 다시 등록해 주세요.';
+  var MSG_PII = '개인정보로 보이는 부분은 가려서 등록했습니다.';
   var H = '가-힣';
   /* 오탐(예: 출시발표, 고양이 새끼)을 피하려고 단어 경계를 두고, 반려동물 맥락의 일반어는 넣지 않습니다. */
   var BAD = [
@@ -51,7 +51,7 @@
     for (var i = 0; i < CODE.length; i++) { try { if (CODE[i][1].test(d)) return CODE[i][0]; } catch (e) {} }
     return null;
   }
-  var MSG_CODE = function (why) { return '보안 정책에 따라 등록하지 않았어요 — 사유: ' + why + '로 보이는 내용이 있어요. 이런 내용은 서비스 안에서 실행되지 않으며, 같은 일이 3번 반복되면 계정 이용이 자동으로 제한돼요. 실수였다면 해당 부분을 지우고 다시 등록해 주세요.'; };
+  var MSG_CODE = function (why) { return '보안 정책에 따라 등록하지 않았습니다 — 사유: ' + why + '로 보이는 내용이 있습니다. 이런 내용은 서비스 안에서 실행되지 않으며, 같은 일이 3번 반복되면 계정 이용이 자동으로 제한됩니다. 실수였다면 해당 부분을 지우고 다시 등록해 주세요.'; };
   var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co', SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-', lastStrike = 0;
   /* 경고 기록(서버) — 3번이면 서버가 계정 이용을 제한. 결과를 화면에 한 번 더 알려 줌 */
   function strike(why) {
@@ -64,7 +64,7 @@
         var d = r.data, el = document.createElement('div');
         el.setAttribute('role', 'alert');
         el.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483000;max-width:min(92vw,520px);padding:14px 16px;border-radius:12px;background:#2A1416;color:#FFE3E0;border:1px solid #E5697A;font:13.5px/1.6 system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35)';
-        el.textContent = d.restricted ? '보안 경고가 ' + d.limit + '번 쌓여 계정 이용이 제한됐어요. 메신저나 admin@datasmith.co.kr 로 문의해 주세요.' : '보안 경고 ' + d.count + '/' + d.limit + ' — ' + (d.limit - d.count) + '번 더 반복되면 계정 이용이 자동으로 제한돼요.';
+        el.textContent = d.restricted ? '보안 경고가 ' + d.limit + '번 쌓여 계정 이용이 제한됐습니다. 메신저나 admin@datasmith.co.kr 로 문의해 주세요.' : '보안 경고 ' + d.count + '/' + d.limit + ' — ' + (d.limit - d.count) + '번 더 반복되면 계정 이용이 자동으로 제한됩니다.';
         document.body.appendChild(el); setTimeout(function () { el.remove(); if (d.restricted) location.reload(); }, d.restricted ? 3500 : 6000);
       }, function () {});
     } catch (e) {}
@@ -93,7 +93,7 @@
     return { ok: true, message: all.length ? MSG_PII + ' (' + all.join('·') + ')' : '', values: vals, masked: all };
   }
   /* (v3.11.0) 모든 서비스 공통 저장 막기 — 저장·등록 버튼을 누를 때 같은 카드·창 안의 글 칸에 공격용 코드가 있으면
-     그 버튼 동작을 멈추고 사유를 보여 준 뒤 경고 1회를 기록해요. 입력한 글은 지우지 않아요(이용자가 직접 고침). */
+     그 버튼 동작을 멈추고 사유를 보여 준 뒤 경고 1회를 기록합니다. 입력한 글은 지우지 않아요(이용자가 직접 고침). */
   function notice(msg) {
     var el = document.getElementById('ds-guard-msg'); if (el) el.remove();
     el = document.createElement('div'); el.id = 'ds-guard-msg'; el.setAttribute('role', 'alert');

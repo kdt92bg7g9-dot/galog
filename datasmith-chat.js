@@ -25,12 +25,12 @@
   function hhmm(iso) { try { var d = new Date(iso); var t = new Date(); var same = d.toDateString() === t.toDateString();
     return (same ? '' : (d.getMonth() + 1) + '.' + d.getDate() + ' ') + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); } catch (e) { return ''; } }
   function errKo(e) { var m = String((e && e.message) || e || '');
-    if (/RATE_LIMIT/.test(m)) return '잠시 후 다시 보내 주세요(짧은 시간에 너무 많이 보냈어요).';
-    if (/TOO_LONG/.test(m)) return '2,000자까지 보낼 수 있어요.';
+    if (/RATE_LIMIT/.test(m)) return '잠시 후 다시 보내 주세요(짧은 시간에 너무 많이 보냈습니다).';
+    if (/TOO_LONG/.test(m)) return '2,000자까지 보낼 수 있습니다.';
     if (/EMPTY/.test(m)) return '내용을 적어 주세요.';
-    if (/not_authenticated|JWT/.test(m)) return '로그인이 필요해요.';
-    if (/PGRST20[25]|Could not find the (function|table)|schema cache/.test(m + ' ' + ((e && e.code) || ''))) return '실시간 문의를 준비하고 있어요. 지금은 아래 이메일로 문의해 주세요.';
-    return '보내지 못했어요. 잠시 후 다시 시도해 주세요.'; }
+    if (/not_authenticated|JWT/.test(m)) return '로그인이 필요합니다.';
+    if (/PGRST20[25]|Could not find the (function|table)|schema cache/.test(m + ' ' + ((e && e.code) || ''))) return '실시간 문의를 준비하고 있습니다. 지금은 아래 이메일로 문의해 주세요.';
+    return '보내지 못했습니다. 잠시 후 다시 시도해 주세요.'; }
 
   /* ---------- 스타일 ---------- */
   function css() {
@@ -131,8 +131,8 @@
     var oh = openHours();
     p.innerHTML = '<div class="hd">' + (back ? '<button type="button" data-a="back" aria-label="목록으로">‹</button>' : '') + '<b>' + esc(title) + '</b>'
       + '<button type="button" data-a="x" aria-label="닫기">×</button></div>'
-      + '<div class="st' + (oh ? '' : ' off') + '"><i aria-hidden="true"></i><span>' + (oh ? '지금은 운영 시간이에요(평일 09:00~18:00). 보통 몇 시간 안에 답변드려요.'
-        : '지금은 운영 시간이 아니에요(평일 09:00~18:00). 남겨 주시면 다음 영업일에 답변드리고, 답변이 오면 알림과 메일로 알려 드려요.') + '</span></div>'
+      + '<div class="st' + (oh ? '' : ' off') + '"><i aria-hidden="true"></i><span>' + (oh ? '지금은 운영 시간이에요(평일 09:00~18:00). 보통 몇 시간 안에 답변드립니다.'
+        : '지금은 운영 시간이 아니에요(평일 09:00~18:00). 남겨 주시면 다음 영업일에 답변드리고, 답변이 오면 알림과 메일로 알려 드립니다.') + '</span></div>'
       + '<div class="bd" id="ds-chat-bd">' + body + '</div>' + (foot ? '<div class="ft">' + foot + '</div>' : '');
     p.onclick = onClick;
   }
@@ -151,15 +151,15 @@
   }
 
   function loginView() {
-    shell('실시간 문의', false, '<div class="empty">실시간 문의는 로그인한 회원만 이용할 수 있어요.<br>로그인 없이 문의하려면 <a href="mailto:admin@datasmith.co.kr" style="color:inherit">admin@datasmith.co.kr</a> 로 메일을 보내 주세요.</div>',
+    shell('실시간 문의', false, '<div class="empty">실시간 문의는 로그인한 회원만 이용할 수 있습니다.<br>로그인 없이 문의하려면 <a href="mailto:admin@datasmith.co.kr" style="color:inherit">admin@datasmith.co.kr</a> 로 메일을 보내 주세요.</div>',
       '<button type="button" class="pri" style="width:100%" data-a="login">로그인하고 문의하기</button>');
   }
 
   function loadList() {
     if (!me) return loginView();
-    shell('실시간 문의', false, '<div class="empty">불러오는 중이에요</div>', '<button type="button" class="pri" style="width:100%" data-a="new">새 문의 남기기</button>');
+    shell('실시간 문의', false, '<div class="empty">불러오는 중입니다</div>', '<button type="button" class="pri" style="width:100%" data-a="new">새 문의 남기기</button>');
     sb.from('ds_chat_conversations').select('id,topic,status,updated_at,user_unread').order('updated_at', { ascending: false }).limit(30).then(function (r) {
-      if (r.error) { $('ds-chat-bd').innerHTML = '<div class="empty">문의 내역을 불러오지 못했어요.</div>'; return; }
+      if (r.error) { $('ds-chat-bd').innerHTML = '<div class="empty">문의 내역을 불러오지 못했습니다.</div>'; return; }
       convs = r.data || [];
       var total = convs.reduce(function (s, c) { return s + (c.user_unread || 0); }, 0); badge(total);
       if (!convs.length) return newView(true);
@@ -175,8 +175,8 @@
     var sel = pick && TOPIC_KO[pick] ? pick : TOPICS[0][0];
     var chips = TOPICS.map(function (t) { return '<button type="button" data-a="topic" data-v="' + t[0] + '" aria-pressed="' + (t[0] === sel ? 'true' : 'false') + '">' + t[1] + '</button>'; }).join('');
     shell('새 문의', !first, '<p class="lb">어떤 문의인가요?</p><div class="chips" role="group" aria-label="문의 유형">' + chips + '</div>'
-      + '<p class="lb">내용</p><textarea id="ds-chat-new" rows="6" maxlength="2000" placeholder="궁금한 점이나 불편한 점을 적어 주세요. 어느 화면에서 어떤 일이 있었는지 적어 주시면 더 빨리 도와드릴 수 있어요."></textarea>'
-      + '<p class="note">연락처·계좌번호·비밀번호는 적지 마세요. 대화 내용은 답변과 서비스 개선에만 쓰여요.</p><p class="err" id="ds-chat-err" role="alert"></p>',
+      + '<p class="lb">내용</p><textarea id="ds-chat-new" rows="6" maxlength="2000" placeholder="궁금한 점이나 불편한 점을 적어 주세요. 어느 화면에서 어떤 일이 있었는지 적어 주시면 더 빨리 도와드릴 수 있습니다."></textarea>'
+      + '<p class="note">연락처·계좌번호·비밀번호는 적지 마세요. 대화 내용은 답변과 서비스 개선에만 쓰입니다.</p><p class="err" id="ds-chat-err" role="alert"></p>',
       '<button type="button" class="pri" style="width:100%" data-a="start">보내기</button>');
     setTimeout(function () { var t = $('ds-chat-new'); if (t) t.focus(); }, 30);
   }
@@ -195,7 +195,7 @@
 
   function openConv(id) {
     cur = { id: id };
-    shell('문의 대화', true, '<div class="empty">불러오는 중이에요</div>',
+    shell('문의 대화', true, '<div class="empty">불러오는 중입니다</div>',
       '<div class="row"><textarea id="ds-chat-in" rows="1" maxlength="2000" placeholder="메시지 입력" aria-label="메시지"></textarea><button type="button" class="pri" data-a="send">보내기</button></div>'
       + '<p class="err" id="ds-chat-err" role="alert"></p>');
     var ta = $('ds-chat-in');
@@ -205,7 +205,7 @@
       sb.from('ds_chat_conversations').select('*').eq('id', id).maybeSingle(),
       sb.from('ds_chat_messages').select('id,sender,body,created_at').eq('conversation_id', id).order('created_at', { ascending: true }).limit(500)
     ]).then(function (rs) {
-      if (rs[0].error || !rs[0].data) { $('ds-chat-bd').innerHTML = '<div class="empty">대화를 불러오지 못했어요.</div>'; return; }
+      if (rs[0].error || !rs[0].data) { $('ds-chat-bd').innerHTML = '<div class="empty">대화를 불러오지 못했습니다.</div>'; return; }
       cur = rs[0].data; msgs = rs[1].data || [];
       drawMsgs(); live(); sb.rpc('ds_chat_read', { p_conv: id }).then(function () { refreshBadge(); });
       setTimeout(function () { ta.focus(); }, 30);
@@ -222,7 +222,7 @@
       html += '<div class="m ' + (mine ? 'me' : 'op') + '"><div class="b">' + esc(m.body) + '<span class="t">' + esc(hhmm(m.created_at)) + '</span></div></div>';
       prev = m.sender;
     });
-    if (cur.status !== 'closed' && msgs.length && msgs[msgs.length - 1].sender === 'user') html += '<p class="note" style="text-align:center">' + (openHours() ? '확인 후 답변드릴게요.' : '다음 영업일에 답변드리고, 알림과 메일로 알려 드려요.') + '</p>';
+    if (cur.status !== 'closed' && msgs.length && msgs[msgs.length - 1].sender === 'user') html += '<p class="note" style="text-align:center">' + (openHours() ? '확인 후 답변드리겠습니다.' : '다음 영업일에 답변드리고, 알림과 메일로 알려 드립니다.') + '</p>';
     if (cur.status !== 'closed') html += '<div style="text-align:center;margin-top:10px"><button type="button" class="gh" data-a="close">문의 종료하기</button></div>';
     bd.innerHTML = html; bd.scrollTop = bd.scrollHeight;
   }
@@ -239,7 +239,7 @@
 
   function closeConv() {
     if (!cur) return;
-    if (!confirm('이 문의를 종료할까요? 종료한 뒤에도 메시지를 보내면 다시 열려요.')) return;
+    if (!confirm('이 문의를 종료할까요? 종료한 뒤에도 메시지를 보내면 다시 열립니다.')) return;
     sb.rpc('ds_chat_close', { p_conv: cur.id }).then(function () { cur.status = 'closed'; pull(); });
   }
 
@@ -292,7 +292,7 @@
     });
     window.addEventListener('hashchange', function () { if (ready && /(^|#)chat/.test(location.hash)) toggle(true, hashTopic()); });
   }
-  // #chat=billing 처럼 주소에 문의 유형을 붙이면 그 유형을 미리 골라 둔 채로 열려요
+  // #chat=billing 처럼 주소에 문의 유형을 붙이면 그 유형을 미리 골라 둔 채로 열립니다
   function hashTopic() { var m = /(?:^|[#&?])chat=([a-z]+)/.exec(location.hash + '&' + location.search); return m && TOPIC_KO[m[1]] ? m[1] : null; }
   // DS_CHAT.open() 또는 DS_CHAT.open({ topic: 'billing' }) — 열었으면 true, 메신저를 쓸 수 없는 상태면 false
   window.DS_CHAT = { open: function (o) { if (!ready) return false; toggle(true, o && o.topic); return true; }, ready: function () { return ready; } };

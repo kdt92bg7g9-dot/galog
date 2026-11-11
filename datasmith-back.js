@@ -27,7 +27,7 @@
         r = document.createElement('button'); r.type = 'button'; r.id = 'ds-reload'; r.setAttribute('aria-label', '새로고침'); r.title = '새로고침';
         r.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg>';
         r.addEventListener('click', function () {
-          try { var a = document.activeElement; if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value && !window.confirm('적어 둔 내용이 사라질 수 있어요. 새로고침할까요?')) return; } catch (x) {}
+          try { var a = document.activeElement; if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value && !window.confirm('적어 둔 내용이 사라질 수 있습니다. 새로고침할까요?')) return; } catch (x) {}
           location.reload();
         });
         document.body.appendChild(r);

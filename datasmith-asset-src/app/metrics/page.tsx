@@ -61,7 +61,7 @@ function MetricInner() {
   if (!detail) {
     return (
       <div className="card card-pad mt-3">
-        <p className="text-[13px] font-bold text-slate-900">지원하지 않는 지표예요.</p>
+        <p className="text-[13px] font-bold text-slate-900">지원하지 않는 지표입니다.</p>
         <p className="sub-2 mt-1">홈으로 이동한 뒤 다시 눌러 주세요.</p>
         <Link prefetch={false}
           href="/"
@@ -166,7 +166,7 @@ function MetricInner() {
               </Link>
             ) : null}
             <p className="sub-2 mt-2">
-              목록은 저장된 기록에서 바로 계산해요. 위의 개수와 이 목록의 길이는 항상 같아요.
+              목록은 저장된 기록에서 바로 계산합니다. 위의 개수와 이 목록의 길이는 항상 같습니다.
             </p>
           </>
         )}
@@ -346,7 +346,7 @@ function ValueCostAnalysis() {
     const totalMonths =
       (Number(todayYm.slice(0, 4)) - Number(fromYm.slice(0, 4))) * 12 +
       (Number(todayYm.slice(5, 7)) - Number(fromYm.slice(5, 7)));
-    const step = totalMonths > 72 ? 3 : 1; // 6년을 넘으면 분기 간격으로 모아 그려요.
+    const step = totalMonths > 72 ? 3 : 1; // 6년을 넘으면 분기 간격으로 모아 그립니다.
     const calc = (ym: string): Point => {
       const asOf = ym === todayYm ? today : monthEnd(ym);
       const rs = valueRows(assets, asOf);
@@ -383,15 +383,15 @@ function ValueCostAnalysis() {
           <span aria-hidden>←</span> 홈
         </Link>
         <h1 className="t-title mt-1">가치·비용 분석</h1>
-        <p className="sub mt-1">가지고 있는 자산의 지금 가치와 줄어든 값(감가)을 정리해요.</p>
+        <p className="sub mt-1">가지고 있는 자산의 지금 가치와 줄어든 값(감가)을 정리합니다.</p>
       </header>
 
       {rows.length === 0 ? (
         <section className="card card-pad mt-3">
-          <h2 className="h-sec">아직 계산할 수 있는 자산이 없어요</h2>
+          <h2 className="h-sec">아직 계산할 수 있는 자산이 없습니다</h2>
           <p className="sub mt-2">
             구매가·구매일·내용연수가 입력된 보유 자산이 있으면 지금 가치와 누적 감가를 이 화면에서
-            함께 보여 드려요. 현금·예금·대출·고정비는 감가 계산 대상이 아니에요.
+            함께 보여 드립니다. 현금·예금·대출·고정비는 감가 계산 대상이 아닙니다.
           </p>
           <Link prefetch={false} href="/assets/new/" className="btn-primary mt-3">
             자산 등록하기
@@ -424,8 +424,8 @@ function ValueCostAnalysis() {
             </div>
             <p className="sub-2 mt-3">
               {rows.some((r) => r.asset.depMethod === 'rate' || r.asset.depMethod === 'manual')
-                ? `보유 자산 ${rows.length}건 기준. 자산마다 고른 감가 방식(정액·정률·직접 입력 시세)으로 계산한 참고용 추정치이며, 회계·세무상 감가상각이나 실제 중고 시세가 아니에요.`
-                : `보유 자산 ${rows.length}건 기준. 자산 상세와 같은 정액법 참고용 추정치이며, 회계·세무상 감가상각이나 실제 중고 시세가 아니에요.`}
+                ? `보유 자산 ${rows.length}건 기준. 자산마다 고른 감가 방식(정액·정률·직접 입력 시세)으로 계산한 참고용 추정치이며, 회계·세무상 감가상각이나 실제 중고 시세가 아닙니다.`
+                : `보유 자산 ${rows.length}건 기준. 자산 상세와 같은 정액법 참고용 추정치이며, 회계·세무상 감가상각이나 실제 중고 시세가 아닙니다.`}
             </p>
           </section>
 
@@ -448,7 +448,7 @@ function ValueCostAnalysis() {
           {series.clamped ? (
             <p className="sub-2 mt-1.5">
               기록이 {series.clamped.slice(0, 4)}년 {Number(series.clamped.slice(5, 7))}월부터 시작되어
-              표시 기간을 그 이후로 맞췄어요.
+              표시 기간을 그 이후로 맞췄습니다.
             </p>
           ) : null}
 
@@ -459,7 +459,7 @@ function ValueCostAnalysis() {
               <LineChart points={series.points} tone="value" name="자산 가치 변화" />
             ) : (
               <p className="sub mt-2">
-                그래프를 그릴 만큼 기간이 쌓이지 않았어요. 위의 현재 가치를 먼저 확인해 주세요.
+                그래프를 그릴 만큼 기간이 쌓이지 않았습니다. 위의 현재 가치를 먼저 확인해 주세요.
               </p>
             )}
           </section>
@@ -470,7 +470,7 @@ function ValueCostAnalysis() {
               <LineChart points={series.depPoints} tone="dep" name="누적 감가" />
             ) : (
               <p className="sub mt-2">
-                그래프를 그릴 만큼 기간이 쌓이지 않았어요. 위의 누적 감가를 먼저 확인해 주세요.
+                그래프를 그릴 만큼 기간이 쌓이지 않았습니다. 위의 누적 감가를 먼저 확인해 주세요.
               </p>
             )}
           </section>
@@ -515,7 +515,7 @@ function ValueCostAnalysis() {
               ))}
             </ul>
             <p className="sub-2 mt-2">
-              감가 계산에 필요한 값(구매가·구매일·내용연수)이 없는 자산은 목록에 넣지 않았어요.
+              감가 계산에 필요한 값(구매가·구매일·내용연수)이 없는 자산은 목록에 넣지 않았습니다.
             </p>
           </section>
         </>
@@ -536,7 +536,7 @@ export default function MetricPage() {
     <Suspense
       fallback={
         <div className="card card-pad mt-3">
-          <p className="sub-2">불러오는 중이에요.</p>
+          <p className="sub-2">불러오는 중입니다.</p>
         </div>
       }
     >

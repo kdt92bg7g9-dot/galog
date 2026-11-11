@@ -9,7 +9,7 @@
   var SVC = tag && tag.getAttribute('data-service');
   if (!SVC || ['asset','pet','cv','workout','business','envelope'].indexOf(SVC) < 0) return;
   var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co';
-  // 사용 기록(sql/1060): 이 서비스에서 자료를 저장·수정하면 'ds:write' 신호만 보내요(내용은 읽지 않아요). 플랫폼 관리용 요청은 제외해요.
+  // 사용 기록(sql/1060): 이 서비스에서 자료를 저장·수정하면 'ds:write' 신호만 보내요(내용은 읽지 않습니다). 플랫폼 관리용 요청은 제외합니다.
   try {
     if (!window.__dsWriteHook && window.fetch) {
       window.__dsWriteHook = 1;
@@ -47,10 +47,10 @@
     if (document.getElementById('ds-gate-block')) { allow(); return; }
     try { window.stop && window.stop(); } catch (e) {}
     var free = kind === 'free', net = kind === 'net', site = kind === 'site';
-    var h1 = site ? '지금은 이용할 수 없는 서비스예요' : net ? '서버 연결을 확인하지 못했어요' : free ? '플랜 업그레이드가 필요해요' : '이용 권한이 없어요';
-    var p1 = site ? '<span style="white-space:pre-wrap">' + escH(reason || '관리팀이 이 서비스 이용을 잠시 제한했어요.') + '</span>' : net ? '네트워크가 불안정하거나 서버가 잠시 응답하지 않는 것일 수 있어요. 이용 권한과는 관계없어요.' : free ? '지금 쓰는 Free 플랜에서는 이 기능을 쓸 수 없어요.'
-                  : '이 서비스를 쓸 수 있는 권한이 아직 없어요.';
-    var p2 = site ? '자세한 내용은 ' + MAILTO + '에 문의해 주세요.' : net ? '잠시 뒤 다시 해 주세요. 계속 안 되면 다른 네트워크(Wi-Fi/LTE)로 해 보세요.' : free ? '플랜을 업그레이드하면 더 많은 서비스와 기능을 쓸 수 있어요.'
+    var h1 = site ? '지금은 이용할 수 없는 서비스입니다' : net ? '서버 연결을 확인하지 못했습니다' : free ? '플랜 업그레이드가 필요합니다' : '이용 권한이 없습니다';
+    var p1 = site ? '<span style="white-space:pre-wrap">' + escH(reason || '관리팀이 이 서비스 이용을 잠시 제한했습니다.') + '</span>' : net ? '네트워크가 불안정하거나 서버가 잠시 응답하지 않는 것일 수 있습니다. 이용 권한과는 관계없습니다.' : free ? '지금 쓰는 Free 플랜에서는 이 기능을 쓸 수 없습니다.'
+                  : '이 서비스를 쓸 수 있는 권한이 아직 없습니다.';
+    var p2 = site ? '자세한 내용은 ' + MAILTO + '에 문의해 주세요.' : net ? '잠시 뒤 다시 해 주세요. 계속 안 되면 다른 네트워크(Wi-Fi/LTE)로 해 보세요.' : free ? '플랜을 업그레이드하면 더 많은 서비스와 기능을 쓸 수 있습니다.'
                   : '이 서비스를 쓰려면 멤버십 등급을 올리거나 ' + MAILTO + '로 이용 권한을 요청해 주세요.';
     var btns = site
       ? '<button type="button" id="ds-gate-back" style="font:inherit;font-size:12.5px;font-weight:700;letter-spacing:.08em;min-height:44px;padding:12px 16px;border:1px solid #F4F3EF;background:#F4F3EF;color:#0A0A0B;cursor:pointer;border-radius:0">돌아가기</button>'

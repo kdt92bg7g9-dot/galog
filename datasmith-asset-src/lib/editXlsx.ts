@@ -121,11 +121,11 @@ export async function buildEditXlsx(
   const intro = guide.addRow([
     '',
     '',
-    '빨간 머리글 = 절대 건드리면 되지 않는 칸이에요. 파란 머리글 = 수정 가능 항목이에요.',
+    '빨간 머리글 = 절대 건드리면 되지 않는 칸입니다. 파란 머리글 = 수정 가능 항목입니다.',
   ]);
   intro.font = { size: 10, color: { argb: 'FF475569' } };
   guide.mergeCells(`B${intro.number}:C${intro.number}`);
-  const intro2 = guide.addRow(['', '', '수정한 뒤에는 이 파일(.xlsx)을 그대로 업로드하거나, CSV로 저장해 업로드해도 돼요.']);
+  const intro2 = guide.addRow(['', '', '수정한 뒤에는 이 파일(.xlsx)을 그대로 업로드하거나, CSV로 저장해 업로드해도 됩니다.']);
   intro2.font = { size: 10, color: { argb: 'FF475569' } };
   guide.mergeCells(`B${intro2.number}:C${intro2.number}`);
 
@@ -158,7 +158,7 @@ export async function buildEditXlsx(
   });
 
   guide.addRow([]);
-  const foot = guide.addRow(['', '주의', `'${LOCK_MARK.trim()}' 표식이 붙은 열은 CSV에서도 고치면 되지 않아요.`]);
+  const foot = guide.addRow(['', '주의', `'${LOCK_MARK.trim()}' 표식이 붙은 열은 CSV에서도 고치면 되지 않습니다.`]);
   foot.getCell(2).font = { bold: true, size: 10 };
   foot.getCell(3).font = { size: 10, color: { argb: 'FF334155' } };
   foot.getCell(3).alignment = { wrapText: true };
@@ -199,7 +199,7 @@ export async function readEditXlsx(data: ArrayBuffer): Promise<string> {
   const wb = new ExcelJS.Workbook();
   await wb.xlsx.load(data);
   const ws = wb.worksheets.find((s) => s.name === '자산') ?? wb.worksheets[0];
-  if (!ws) throw new Error('엑셀 파일에서 표를 찾지 못했어요. 이 화면에서 내려받은 파일을 사용해 주세요.');
+  if (!ws) throw new Error('엑셀 파일에서 표를 찾지 못했습니다. 이 화면에서 내려받은 파일을 사용해 주세요.');
 
   const lines: string[] = [];
   const quote = (v: string) => (/[",\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);

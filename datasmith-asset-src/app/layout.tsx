@@ -6,7 +6,7 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: 'DATASMITH Asset',
-  description: 'Every Asset. One Place. 구매부터 처분까지, 모든 자산을 한곳에서 관리해요.',
+  description: 'Every Asset. One Place. 구매부터 처분까지, 모든 자산을 한곳에서 관리합니다.',
   applicationName: 'DATASMITH',
   manifest: '/datasmith-asset/manifest.webmanifest?v=151',
   appleWebApp: {

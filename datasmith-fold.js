@@ -1,7 +1,7 @@
-/* DATASMITH 대시보드 드롭다운 — 한 화면에 정보가 너무 많아 보이지 않게, 대시보드의 각 항목을 눌러서 펼쳐 보게 해요.
-   · 대시보드(첫 탭)에서만 동작해요. 항목 제목 줄을 누르면 분석 내용이 열리고 닫혀요. 처음에는 모두 접혀 있어요.
-   · 펼침 상태는 이 기기에 기억해요(내용·데이터는 건드리지 않아요). 화면 위쪽의 「모두 펼치기」로 한 번에 열 수 있어요.
-   · 경고·알림 줄은 접지 않아요. 제목 줄 안의 버튼(상세 보기 등)은 그대로 눌려요.
+/* DATASMITH 대시보드 드롭다운 — 한 화면에 정보가 너무 많아 보이지 않게, 대시보드의 각 항목을 눌러서 펼쳐 보게 합니다.
+   · 대시보드(첫 탭)에서만 동작합니다. 항목 제목 줄을 누르면 분석 내용이 열리고 닫힙니다. 처음에는 모두 접혀 있습니다.
+   · 펼침 상태는 이 기기에 기억해요(내용·데이터는 건드리지 않습니다). 화면 위쪽의 「모두 펼치기」로 한 번에 열 수 있습니다.
+   · 경고·알림 줄은 접지 않습니다. 제목 줄 안의 버튼(상세 보기 등)은 그대로 눌립니다.
    · 되돌리기: global-nav.js 의 datasmith-fold.js 로더 한 줄 삭제 */
 (function () {
   'use strict';
@@ -17,7 +17,7 @@
     + '.ds-fold-body[hidden]{display:none!important}'
     + '.ds-fold-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 10px;font-size:12.5px;opacity:.75}'
     + '.ds-fold-bar button{font:inherit;font-size:12.5px;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid currentColor;background:none;color:inherit;cursor:pointer}';
-  /* 아이콘 타일(v3.13.2 시안): 접힌 항목을 줄 목록 대신 큰 네모 아이콘 + 한 단어로 모아 보여 주고, 누른 항목만 아래에 펼쳐요. */
+  /* 아이콘 타일(v3.13.2 시안): 접힌 항목을 줄 목록 대신 큰 네모 아이콘 + 한 단어로 모아 보여 주고, 누른 항목만 아래에 펼칩니다. */
   css += '.ds-fold-dock{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:14px 4px;justify-items:center;margin:8px 0 18px;padding:6px 0}'
     + '.ds-fold-dock button{display:flex;flex-direction:column;align-items:center;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}'
     + '.ds-fold-dock em{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:#0E0E11;border:1.5px solid rgba(244,243,239,.2);transition:transform .22s cubic-bezier(.2,1.3,.4,1),border-color .2s,background-color .2s}'
@@ -71,10 +71,10 @@
     var made = 0;
     root.querySelectorAll('.sec-head').forEach(function (h) { if (!h.closest('.ds-fold-body') && build(h, until(h, '.sec-head'))) made++; });
     root.querySelectorAll('.card,.panel,.seccard').forEach(function (c) {
-      if (c.getAttribute('data-dsf') || c.closest('.ds-fold-body') || c.closest('.modal,.sheet,.ov') || c.matches('.tint,.warn,.alert')) return;   // 알림 카드는 접지 않아요
+      if (c.getAttribute('data-dsf') || c.closest('.ds-fold-body') || c.closest('.modal,.sheet,.ov') || c.matches('.tint,.warn,.alert')) return;   // 알림 카드는 접지 않습니다
       var f = c.firstElementChild; if (!f || !f.matches('h2,h3,.card-head')) return;
       var nodes = until(f, '.nope'); if (!nodes.length) return;
-      if (nodes[0].matches('p,.sub,.tiny') && String(nodes[0].textContent || '').length < 90 && nodes.length > 1) nodes.shift();   // 한 줄 설명은 제목 아래에 그대로 보여요
+      if (nodes[0].matches('p,.sub,.tiny') && String(nodes[0].textContent || '').length < 90 && nodes.length > 1) nodes.shift();   // 한 줄 설명은 제목 아래에 그대로 보입니다
       if (build(f, nodes)) { c.setAttribute('data-dsf', '1'); made++; }
     });
     var heads = root.querySelectorAll('.ds-fold-h');
@@ -92,7 +92,7 @@
     c.querySelectorAll('.ds-mi,.dsi,small,.tag,.side,i,em').forEach(function (x) { x.remove(); });
     return String(c.textContent || '').replace(/\s+/g, ' ').trim().replace(/\s*\(.*$/, '').slice(0, 16);
   }
-  /* 타일 순서 편집: 「순서 편집」을 누르고 타일의 왼쪽·오른쪽 화살표로 옮겨요. 순서는 이 기기에만 기억해요(기록은 건드리지 않아요). */
+  /* 타일 순서 편집: 「순서 편집」을 누르고 타일의 왼쪽·오른쪽 화살표로 옮깁니다. 순서는 이 기기에만 기억해요(기록은 건드리지 않습니다). */
   var OKEY = 'ds.fold.order.' + SVC, editing = false;
   function ordLoad() { try { return JSON.parse(localStorage.getItem(OKEY) || '[]') || []; } catch (e) { return []; } }
   function ordSave(a) { try { localStorage.setItem(OKEY, JSON.stringify(a)); } catch (e) {} }

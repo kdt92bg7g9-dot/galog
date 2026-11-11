@@ -142,10 +142,10 @@ export default function BottomNav() {
         }}
       >
         {/* v2.25.0: DATASMITH Asset 전용 로고 블록(심볼+워드마크)은 제거 — 서비스 진입 표시와 홈 이동은
-            공통 상단 바(로고=홈, DATASMITH)가 담당하고, 메뉴는 로고가 있던 자리부터 자연스럽게 시작해요. */}
+            공통 상단 바(로고=홈, DATASMITH)가 담당하고, 메뉴는 로고가 있던 자리부터 자연스럽게 시작합니다. */}
 
         {/* 알림 진입은 통합 상단바의 벨 하나로 통일합니다(v2.23.0) — 별도 알림 센터 모달과 벨 클릭 가로채기는 제거.
-            알림 데이터·RPC(my_notifications·mark_notification_read·mark_all_notifications_read)·읽음 상태 로직은 그대로 유지돼요. */}
+            알림 데이터·RPC(my_notifications·mark_notification_read·mark_all_notifications_read)·읽음 상태 로직은 그대로 유지됩니다. */}
 
         <div className="shrink-0 border-b border-slate-100 pb-2">
           <p aria-hidden className="px-6 pb-1 pt-[14px]">

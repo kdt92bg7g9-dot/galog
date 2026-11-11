@@ -1,5 +1,5 @@
-/* DATASMITH 커뮤니티 — 로그인한 모든 회원이 쓰는 SNS형 화면 (프로필 · 피드 · 글 · 댓글 · 좋아요 · 신고)
-   · 서버 호출은 Supabase(rpc · storage)만 씁니다. 외부 주소로 보내는 것은 없어요.
+/* DATASMITH 커뮤니티 — 로그인한 모든 회원이 쓰는 SNS형 화면 (프로필 · 피드 · 글 · 댓글 · 좋습니다 · 신고)
+   · 서버 호출은 Supabase(rpc · storage)만 씁니다. 외부 주소로 보내는 것은 없습니다.
    · 사용자가 쓴 글자는 모두 esc() 로 걸러서 그려요(innerHTML 에 날 것으로 넣지 않음). */
 (function () {
   'use strict';
@@ -8,17 +8,17 @@
   var BUCKET = 'community-avatars', PAGE = 20, BODY_MAX = 1000, CMT_MAX = 300, BIO_MAX = 120, NICK_RE = /^[가-힣A-Za-z0-9_]{2,12}$/;
   var CODES = ['NEED_LOGIN', 'NEED_PROFILE', 'NICK_BAD', 'NICK_RESERVED', 'NICK_INVALID', 'NICK_TAKEN', 'CONSENT_REQUIRED', 'RESTRICTED', 'BAD_BODY', 'NOT_FOUND', 'NO_PERMISSION'];
   var ERR = {
-    NEED_LOGIN: '로그인이 필요해요. 다시 로그인해 주세요',
+    NEED_LOGIN: '로그인이 필요합니다. 다시 로그인해 주세요',
     NEED_PROFILE: '먼저 프로필을 만들어 주세요',
     NICK_INVALID: '닉네임은 띄어쓰기 없이 한글·영문·숫자·_ 2~12자로 정해 주세요',
-    NICK_BAD: '욕설이나 부적절한 표현은 닉네임으로 쓸 수 없어요',
-    NICK_RESERVED: 'DATASMITH·관리·운영처럼 공식 계정으로 오해할 수 있는 표현은 쓸 수 없어요',
-    NICK_TAKEN: '이미 쓰는 닉네임이에요. 다른 닉네임을 입력해 주세요',
+    NICK_BAD: '욕설이나 부적절한 표현은 닉네임으로 쓸 수 없습니다',
+    NICK_RESERVED: 'DATASMITH·관리·운영처럼 공식 계정으로 오해할 수 있는 표현은 쓸 수 없습니다',
+    NICK_TAKEN: '이미 쓰는 닉네임입니다. 다른 닉네임을 입력해 주세요',
     CONSENT_REQUIRED: '동의 항목에 체크해 주세요',
-    RESTRICTED: '지금은 커뮤니티 이용이 제한돼 있어요. 커뮤니티 정책에서 이유와 이의 제기 방법을 확인해 주세요',
-    BAD_BODY: '내용을 확인해 주세요. 비어 있거나 글자 수를 넘었어요',
-    NOT_FOUND: '이미 지워졌거나 찾을 수 없어요',
-    NO_PERMISSION: '이 작업을 할 수 있는 권한이 없어요'
+    RESTRICTED: '지금은 커뮤니티 이용이 제한돼 있습니다. 커뮤니티 정책에서 이유와 이의 제기 방법을 확인해 주세요',
+    BAD_BODY: '내용을 확인해 주세요. 비어 있거나 글자 수를 넘었습니다',
+    NOT_FOUND: '이미 지워졌거나 찾을 수 없습니다',
+    NO_PERMISSION: '이 작업을 할 수 있는 권한이 없습니다'
   };
   var REASONS = [['abuse', '욕설·비방'], ['privacy', '개인정보 노출'], ['spam', '광고·도배'], ['scam', '사기'], ['danger', '위험한 내용'], ['illegal', '불법 내용'], ['other', '기타']];
   var HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.8a4.3 4.3 0 0 1 7.5 2.7c0 5.4-7.5 10-7.5 10z"/></svg>';
@@ -88,8 +88,8 @@
   function isMissing(e) { var m = String(e && (e.message || e.code) || ''); return /42883|PGRST20[245]|Could not find the function|does not exist|schema cache/i.test(m); }
   function errText(e) {
     var c = errCode(e); if (c) return ERR[c];
-    if (isMissing(e)) return '커뮤니티를 준비하고 있어요. 조금 뒤에 다시 들어와 주세요';
-    return '처리하지 못했어요. 연결을 확인하고 다시 눌러 주세요';
+    if (isMissing(e)) return '커뮤니티를 준비하고 있습니다. 조금 뒤에 다시 들어와 주세요';
+    return '처리하지 못했습니다. 연결을 확인하고 다시 눌러 주세요';
   }
   function rpc(fn, args) {
     return Promise.resolve(S.sb.rpc(fn, args)).then(function (r) { if (r && r.error) throw r.error; return r ? r.data : null; });
@@ -103,7 +103,7 @@
   function fail(e) {
     if (handle(e)) return;
     var miss = isMissing(e);
-    draw('<div class="card"><h2>' + (miss ? '커뮤니티를 준비하고 있어요' : '불러오지 못했어요') + '</h2><p class="sub">' + esc(errText(e)) + '</p><button class="btn pri" data-act="reload">다시 시도</button></div>');
+    draw('<div class="card"><h2>' + (miss ? '커뮤니티를 준비하고 있습니다' : '불러오지 못했습니다') + '</h2><p class="sub">' + esc(errText(e)) + '</p><button class="btn pri" data-act="reload">다시 시도</button></div>');
   }
 
   /* ---------- 팝업(시트) ---------- */
@@ -166,7 +166,7 @@
     var c = $('av-clear'); if (c) c.hidden = !(S.pend.url || pendPath());
   }
   function avatarEditor() {
-    return '<div class="pro"><span id="av-prev">' + prevHtml() + '</span><div class="col"><button type="button" class="btn sm" data-act="pickPhoto">사진 고르기</button><button type="button" class="btn sm" id="av-clear" data-act="clearPhoto"' + (S.pend.url || pendPath() ? '' : ' hidden') + '>사진 빼기</button><span class="sub">선택 사항이에요. 256px 정사각으로 줄여서 올려요</span></div></div><input type="file" id="cm-file" accept="image/*" hidden>';
+    return '<div class="pro"><span id="av-prev">' + prevHtml() + '</span><div class="col"><button type="button" class="btn sm" data-act="pickPhoto">사진 고르기</button><button type="button" class="btn sm" id="av-clear" data-act="clearPhoto"' + (S.pend.url || pendPath() ? '' : ' hidden') + '>사진 빼기</button><span class="sub">선택 사항입니다. 256px 정사각으로 줄여서 올립니다</span></div></div><input type="file" id="cm-file" accept="image/*" hidden>';
   }
 
   /* ---------- 데이터 ---------- */
@@ -204,7 +204,7 @@
       var btn = $('cm-create'), box = $('cm-consent');
       if (btn) btn.disabled = true;
       if (window.DSCommunityConsent && box) DSCommunityConsent.mount(box, function (on) { if (btn) btn.disabled = !on || S.busy; });
-      else if (box) box.textContent = '동의 항목을 불러오지 못했어요. 새로 고침해 주세요';
+      else if (box) box.textContent = '동의 항목을 불러오지 못했습니다. 새로 고침해 주세요';
     }
     if (S.view === 'feed' && S.feedY) { var y = S.feedY; S.feedY = 0; window.scrollTo(0, y); }
   }
@@ -213,7 +213,7 @@
     return '<button type="button" class="cm-me" data-act="profile" aria-label="내 프로필">' + av(m.nickname, m.avatar_path, 's') + '<span class="nm">' + esc(m.nickname || '') + '</span></button>';
   }
   function viewCreate() {
-    return '<div class="card"><h1>프로필 만들기</h1><p class="sub" style="margin-top:4px">커뮤니티에서 쓸 프로필을 만들어요. 프로필이 있어야 글을 볼 수 있어요.</p>'
+    return '<div class="card"><h1>프로필 만들기</h1><p class="sub" style="margin-top:4px">커뮤니티에서 쓸 프로필을 만듭니다. 프로필이 있어야 글을 볼 수 있습니다.</p>'
       + avatarEditor()
       + '<div class="fld"><label for="cm-nick">닉네임 (한글·영문·숫자·_ 2~12자)</label><input class="in" id="cm-nick" maxlength="12" autocomplete="off" value="' + esc(S.suggest || '') + '"></div>'
       + '<div class="fld"><label for="cm-bio">한 줄 소개 (선택)</label><input class="in" id="cm-bio" data-max="' + BIO_MAX + '" maxlength="' + BIO_MAX + '" autocomplete="off"><div class="cnt">0 / ' + BIO_MAX + '</div></div>'
@@ -223,7 +223,7 @@
   }
   function viewProfile() {
     var m = S.me || {};
-    return '<button type="button" class="back2" data-act="toFeed">‹ 피드로</button><div class="card"><h1>내 프로필</h1><p class="sub" style="margin-top:4px">닉네임·소개·사진은 다른 회원에게 공개돼요.</p>'
+    return '<button type="button" class="back2" data-act="toFeed">‹ 피드로</button><div class="card"><h1>내 프로필</h1><p class="sub" style="margin-top:4px">닉네임·소개·사진은 다른 회원에게 공개됩니다.</p>'
       + avatarEditor()
       + '<div class="fld"><label for="cm-nick">닉네임 (한글·영문·숫자·_ 2~12자)</label><input class="in" id="cm-nick" maxlength="12" autocomplete="off" value="' + esc(m.nickname || '') + '"></div>'
       + '<div class="fld"><label for="cm-bio">한 줄 소개 (선택)</label><input class="in" id="cm-bio" data-max="' + BIO_MAX + '" maxlength="' + BIO_MAX + '" autocomplete="off" value="' + esc(m.bio || '') + '"><div class="cnt">' + String(m.bio || '').length + ' / ' + BIO_MAX + '</div></div>'
@@ -232,7 +232,7 @@
       + '<p class="cm-note"><a href="/policies/community.html" target="_blank" rel="noopener">커뮤니티 이용 정책</a> · <a href="/policies/privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a></p></div>';
   }
   function likeBtn(t) {
-    return '<button type="button" class="pbtn" data-act="like" data-id="' + esc(t.id) + '" aria-pressed="' + !!t.liked + '" aria-label="좋아요">' + HEART + '<span class="n num">' + (+t.likes || 0) + '</span></button>';
+    return '<button type="button" class="pbtn" data-act="like" data-id="' + esc(t.id) + '" aria-pressed="' + !!t.liked + '" aria-label="좋습니다">' + HEART + '<span class="n num">' + (+t.likes || 0) + '</span></button>';
   }
   function head(t) {
     var a = t.author || {};
@@ -246,12 +246,12 @@
       + '<div class="pact">' + likeBtn(t) + '<button type="button" class="pbtn" data-act="open" data-id="' + esc(t.id) + '" aria-label="댓글 ' + (+t.comments || 0) + '개">' + BUBBLE + '<span class="num">' + (+t.comments || 0) + '</span></button></div></article>';
   }
   function viewFeed() {
-    var h = '<div class="cm-top"><div class="grow"><h1>커뮤니티</h1><p class="sub">회원끼리 이야기를 나누는 공간이에요</p></div>' + meBtn() + '</div>';
+    var h = '<div class="cm-top"><div class="grow"><h1>커뮤니티</h1><p class="sub">회원끼리 이야기를 나누는 공간입니다</p></div>' + meBtn() + '</div>';
     h += '<button type="button" class="cm-compose" data-act="compose">' + av(S.me && S.me.nickname, S.me && S.me.avatar_path, 's') + '<span class="ph">나누고 싶은 이야기를 적어 보세요</span><b>글쓰기</b></button>';
     h += '<div class="cm-tabs" role="tablist" aria-label="분류"><button type="button" role="tab" data-act="cat" data-id="" aria-selected="' + !S.cat + '">전체</button>'
       + S.cats.map(function (c) { return '<button type="button" role="tab" data-act="cat" data-id="' + esc(c.id) + '" aria-selected="' + (S.cat === c.id) + '">' + esc(c.name) + '</button>'; }).join('') + '</div>';
     if (!S.loaded) h += '<div class="skel">불러오는 중…</div>';
-    else if (!S.feed.length) h += '<div class="empty2">아직 글이 없어요.<br>첫 글을 남겨 보세요.</div>';
+    else if (!S.feed.length) h += '<div class="empty2">아직 글이 없습니다.<br>첫 글을 남겨 보세요.</div>';
     else h += S.feed.map(postHtml).join('');
     if (S.more) h += '<button type="button" class="btn moreb" data-act="more">더 보기</button>';
     return h;
@@ -268,7 +268,7 @@
       + '<article class="post" data-id="' + esc(t.id) + '">' + head(t) + '<div class="pbody md">' + md(t.body) + '</div>'
       + '<div class="pact">' + likeBtn(t) + '<span class="sp"></span>' + (t.mine ? '<button type="button" class="lnk" data-act="editThread" data-id="' + esc(t.id) + '">수정</button><button type="button" class="lnk dng" data-act="delThread" data-id="' + esc(t.id) + '">삭제</button>' : '<button type="button" class="lnk" data-act="report" data-kind="thread" data-id="' + esc(t.id) + '">신고</button>') + '</div></article>'
       + '<div class="card"><h2>댓글 ' + cs.length + '개</h2>'
-      + (cs.length ? '<div>' + cs.map(cmtHtml).join('') + '</div>' : '<p class="sub" style="margin-top:6px">아직 댓글이 없어요. 첫 댓글을 남겨 보세요.</p>')
+      + (cs.length ? '<div>' + cs.map(cmtHtml).join('') + '</div>' : '<p class="sub" style="margin-top:6px">아직 댓글이 없습니다. 첫 댓글을 남겨 보세요.</p>')
       + '<div class="fld" style="margin-top:14px"><label for="cm-cbody">댓글 쓰기</label><textarea class="in" id="cm-cbody" rows="3" data-max="' + CMT_MAX + '" data-btn="cm-cbtn" maxlength="' + CMT_MAX + '" placeholder="따뜻한 말을 남겨 주세요"></textarea><div class="cnt">0 / ' + CMT_MAX + '</div></div>'
       + '<div class="err2" id="cm-cerr" role="alert" hidden></div>'
       + '<button type="button" class="btn pri" id="cm-cbtn" data-act="addCmt" disabled>댓글 등록</button></div>';
@@ -302,12 +302,12 @@
     }).then(function () { return loadMe(); }).then(function () {
       if (oldPath && S.me.avatar_path !== oldPath) { try { S.sb.storage.from(BUCKET).remove([oldPath]); } catch (e) {} }
       dropPend(); S.busy = false;
-      if (create) { toast('프로필을 만들었어요'); return enterFeed(); }
-      toast('저장했어요'); S.view = 'profile'; render();
+      if (create) { toast('프로필을 만들었습니다'); return enterFeed(); }
+      toast('저장했습니다'); S.view = 'profile'; render();
     }).catch(function (e) {
       S.busy = false; if (btn) btn.disabled = false;
       if (newPath) { try { S.sb.storage.from(BUCKET).remove([newPath]); } catch (x) {} }
-      if (e && e.message === 'UPLOAD') return setErr('cm-err', '사진을 올리지 못했어요. 사진을 빼거나 잠시 뒤에 다시 해 주세요');
+      if (e && e.message === 'UPLOAD') return setErr('cm-err', '사진을 올리지 못했습니다. 사진을 빼거나 잠시 뒤에 다시 해 주세요');
       if (handle(e)) return; setErr('cm-err', errText(e));
       if (create && window.DSCommunityConsent && btn) btn.disabled = !DSCommunityConsent.checked();
     });
@@ -320,12 +320,12 @@
   }
   function toFeed() { S.thread = null; S.tid = null; dropPend(); S.view = 'feed'; render(); }
   function composeSheet() {
-    if (!S.cats.length) return toast('분류를 불러오는 중이에요. 잠시 뒤에 다시 눌러 주세요', true);
+    if (!S.cats.length) return toast('분류를 불러오는 중입니다. 잠시 뒤에 다시 눌러 주세요', true);
     var opts = S.cats.map(function (c) { return '<option value="' + esc(c.id) + '"' + (S.cat === c.id ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('');
     sheet('<h2>글쓰기</h2><div class="fld"><label for="cp-cat">분류</label><select class="sel" id="cp-cat">' + opts + '</select></div>'
       + '<div class="fld"><label for="cp-body">내용</label><textarea class="in" id="cp-body" data-max="' + BODY_MAX + '" data-btn="cp-ok" maxlength="' + BODY_MAX + '" placeholder="나누고 싶은 이야기를 적어 주세요"></textarea><div class="cnt">0 / ' + BODY_MAX + '</div></div>'
       + '<div class="err2" id="cp-err" role="alert" hidden></div>'
-      + '<p class="cm-note" style="margin-top:0">쓴 글은 다른 회원에게 공개돼요. 전화번호·주소 같은 개인정보는 적지 말아 주세요.</p>'
+      + '<p class="cm-note" style="margin-top:0">쓴 글은 다른 회원에게 공개됩니다. 전화번호·주소 같은 개인정보는 적지 말아 주세요.</p>'
       + '<div class="row"><button class="btn" data-m="cancel">취소</button><button class="btn pri" id="cp-ok" data-m="ok" disabled>올리기</button></div>', function (ov, close) {
         var ok = ov.querySelector('#cp-ok');
         ok.addEventListener('click', function () {
@@ -333,7 +333,7 @@
           var g = screen(body); if (!g.ok) return setErr('cp-err', g.msg);
           S.busy = true; ok.disabled = true; setErr('cp-err', '');
           rpc('community_thread_add', { p_category: ov.querySelector('#cp-cat').value, p_body: g.text }).then(function () {
-            S.busy = false; close(true); toast(g.note || '올렸어요'); window.scrollTo(0, 0); return loadFeed(true).then(function () { if (S.view === 'feed') render(); });
+            S.busy = false; close(true); toast(g.note || '올렸습니다'); window.scrollTo(0, 0); return loadFeed(true).then(function () { if (S.view === 'feed') render(); });
           }).catch(function (e) { S.busy = false; ok.disabled = false; if (handle(e)) { close(null); return; } setErr('cp-err', errText(e)); });
         });
       });
@@ -342,7 +342,7 @@
     var isT = kind === 'thread', max = isT ? BODY_MAX : CMT_MAX;
     sheet('<h2>' + (isT ? '글' : '댓글') + ' 수정</h2><div class="fld"><label for="ed-body">내용</label><textarea class="in" id="ed-body" data-max="' + max + '" data-btn="ed-ok" maxlength="' + max + '"></textarea><div class="cnt">0 / ' + max + '</div></div>'
       + '<div class="err2" id="ed-err" role="alert" hidden></div>'
-      + '<p class="cm-note" style="margin-top:0">**굵게**, *기울임*, - 목록, [글자](https://주소) 같은 마크다운을 쓸 수 있어요.</p>'
+      + '<p class="cm-note" style="margin-top:0">**굵게**, *기울임*, - 목록, [글자](https://주소) 같은 마크다운을 쓸 수 있습니다.</p>'
       + '<div class="row"><button class="btn" data-m="cancel">취소</button><button class="btn pri" id="ed-ok" data-m="ok" disabled>저장</button></div>', function (ov, close) {
         var ta = ov.querySelector('#ed-body'), ok = ov.querySelector('#ed-ok'); ta.value = cur;
         ta.dispatchEvent(new Event('input', { bubbles: true }));
@@ -352,18 +352,18 @@
           var g = screen(body); if (!g.ok) return setErr('ed-err', g.msg);
           S.busy = true; ok.disabled = true; setErr('ed-err', '');
           rpc(isT ? 'community_thread_edit' : 'community_comment_edit', { p_id: id, p_body: g.text }).then(function () {
-            S.busy = false; close(true); toast(g.note || '수정했어요');
+            S.busy = false; close(true); toast(g.note || '수정했습니다');
             if (isT) { bump(id, { body: g.text, edited_at: new Date().toISOString() }); render(); return; }
             return reloadThread();
           }).catch(function (e) {
             S.busy = false; ok.disabled = false; if (handle(e)) { close(null); return; }
-            setErr('ed-err', isMissing(e) ? '수정 기능을 준비하고 있어요. 조금 뒤에 다시 시도해 주세요' : errText(e));
+            setErr('ed-err', isMissing(e) ? '수정 기능을 준비하고 있습니다. 조금 뒤에 다시 시도해 주세요' : errText(e));
           });
         });
       });
   }
   function reportSheet(kind, id) {
-    sheet('<h2>' + (kind === 'thread' ? '글' : '댓글') + ' 신고</h2><p>어떤 문제인지 골라 주세요. 관리팀이 확인해요.</p><div class="rd" role="radiogroup" aria-label="신고 사유">'
+    sheet('<h2>' + (kind === 'thread' ? '글' : '댓글') + ' 신고</h2><p>어떤 문제인지 골라 주세요. 관리팀이 확인합니다.</p><div class="rd" role="radiogroup" aria-label="신고 사유">'
       + REASONS.map(function (r, i) { return '<label><input type="radio" name="rp" value="' + r[0] + '"' + (i === 0 ? ' checked' : '') + '>' + esc(r[1]) + '</label>'; }).join('') + '</div>'
       + '<div class="fld"><label for="rp-t">자세한 내용 (선택, 기타는 필수)</label><textarea class="in" id="rp-t" maxlength="300" style="min-height:90px"></textarea></div>'
       + '<div class="err2" id="rp-err" role="alert" hidden></div>'
@@ -373,14 +373,14 @@
           if (S.busy) return; var code = ov.querySelector('input[name=rp]:checked').value, why = ov.querySelector('#rp-t').value.trim();
           if (code === 'other' && !why) return setErr('rp-err', '기타를 고른 경우에는 내용을 적어 주세요');
           S.busy = true; ok.disabled = true;
-          rpc('community_report', { p_kind: kind, p_id: id, p_code: code, p_reason: why }).then(function () { S.busy = false; close(true); toast('신고했어요. 관리팀이 확인해요'); })
+          rpc('community_report', { p_kind: kind, p_id: id, p_code: code, p_reason: why }).then(function () { S.busy = false; close(true); toast('신고했습니다. 관리팀이 확인합니다'); })
             .catch(function (e) { S.busy = false; ok.disabled = false; if (handle(e)) { close(null); return; } setErr('rp-err', errText(e)); });
         });
       });
   }
   function reloadThread() {
     return loadThread(S.tid).then(function (t) {
-      S.feed.forEach(function (x) { if (x.id === S.tid && t) { x.comments = (t.comments || []).length; x.likes = t.likes; x.liked = t.liked; } });   /* 목록의 숫자도 맞춰 둬요 */
+      S.feed.forEach(function (x) { if (x.id === S.tid && t) { x.comments = (t.comments || []).length; x.likes = t.likes; x.liked = t.liked; } });   /* 목록의 숫자도 맞춰 둡니다 */
       if (S.view === 'thread') render();
     });
   }
@@ -407,22 +407,22 @@
       if (S.busy) return; var ta = $('cm-cbody'), body = ta.value.trim(); if (!body) return; setErr('cm-cerr', '');
       var g = screen(body); if (!g.ok) return setErr('cm-cerr', g.msg);
       S.busy = true; b.disabled = true;
-      rpc('community_comment_add', { p_thread: S.tid, p_body: g.text }).then(function () { S.busy = false; toast(g.note || '댓글을 올렸어요'); return reloadThread(); })
+      rpc('community_comment_add', { p_thread: S.tid, p_body: g.text }).then(function () { S.busy = false; toast(g.note || '댓글을 올렸습니다'); return reloadThread(); })
         .catch(function (e) { S.busy = false; b.disabled = false; if (!handle(e)) setErr('cm-cerr', errText(e)); });
     },
     editThread: function (b) { var id = b.getAttribute('data-id'), t = S.thread && S.thread.id === id ? S.thread : S.feed.filter(function (x) { return x.id === id; })[0]; if (t) editSheet('thread', id, t.body); },
     editCmt: function (b) { var id = b.getAttribute('data-id'), c = ((S.thread && S.thread.comments) || []).filter(function (x) { return x.id === id; })[0]; if (c) editSheet('comment', id, c.body); },
     delThread: function (b) {
-      confirmDlg('글을 삭제할까요?', '삭제하면 복원할 수 없어요.', '삭제').then(function (ok) {
+      confirmDlg('글을 삭제할까요?', '삭제하면 복원할 수 없습니다.', '삭제').then(function (ok) {
         if (!ok) return; var id = b.getAttribute('data-id');
-        rpc('community_thread_delete', { p_id: id }).then(function () { S.feed = S.feed.filter(function (t) { return t.id !== id; }); toast('삭제했어요'); toFeed(); window.scrollTo(0, 0); })
+        rpc('community_thread_delete', { p_id: id }).then(function () { S.feed = S.feed.filter(function (t) { return t.id !== id; }); toast('삭제했습니다'); toFeed(); window.scrollTo(0, 0); })
           .catch(function (e) { if (!handle(e)) toast(errText(e), true); });
       });
     },
     delCmt: function (b) {
-      confirmDlg('댓글을 삭제할까요?', '삭제하면 복원할 수 없어요.', '삭제').then(function (ok) {
+      confirmDlg('댓글을 삭제할까요?', '삭제하면 복원할 수 없습니다.', '삭제').then(function (ok) {
         if (!ok) return;
-        rpc('community_comment_delete', { p_id: b.getAttribute('data-id') }).then(function () { toast('삭제했어요'); return reloadThread(); })
+        rpc('community_comment_delete', { p_id: b.getAttribute('data-id') }).then(function () { toast('삭제했습니다'); return reloadThread(); })
           .catch(function (e) { if (!handle(e)) toast(errText(e), true); });
       });
     },
@@ -440,10 +440,10 @@
       if (!e.target || e.target.id !== 'cm-file') return;
       var f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
       squareJpeg(f).then(function (blob) { dropPend(); S.pend = { blob: blob, url: URL.createObjectURL(blob), clear: false }; syncPhoto(); setErr('cm-err', ''); })
-        .catch(function (er) { setErr('cm-err', er && er.message === 'BIG_IMG' ? '사진이 너무 커요. 20MB보다 작은 사진을 골라 주세요' : '사진을 읽지 못했어요. 다른 사진을 골라 주세요'); });
+        .catch(function (er) { setErr('cm-err', er && er.message === 'BIG_IMG' ? '사진이 너무 큽니다. 20MB보다 작은 사진을 골라 주세요' : '사진을 읽지 못했습니다. 다른 사진을 골라 주세요'); });
     });
   }
-  /* 왼쪽 아래 뒤로가기: 글·프로필 화면에서는 먼저 피드로 돌아가요 */
+  /* 왼쪽 아래 뒤로가기: 글·프로필 화면에서는 먼저 피드로 돌아갑니다 */
   window.DS_BACK_GUARD = function () {
     if ((S.view === 'thread' || S.view === 'profile') && S.me && S.me.exists) { toFeed(); window.scrollTo(0, 0); return true; }
     return false;

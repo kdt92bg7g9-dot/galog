@@ -63,7 +63,7 @@ export default function AuthConfirmPage() {
         <section className="card card-pad">
           <h2 className="text-[16px] font-extrabold tracking-[-0.02em]">이메일 변경 완료</h2>
           <p className="sub mt-1.5">
-            이메일이 <strong>{email || '새 주소'}</strong>(으)로 변경됐어요. 다음 로그인부터 새 주소를 사용해 주세요.
+            이메일이 <strong>{email || '새 주소'}</strong>(으)로 변경됐습니다. 다음 로그인부터 새 주소를 사용해 주세요.
           </p>
           <Link prefetch={false} href="/settings/" className="btn-primary mt-2.5 w-full">
             설정으로 이동
@@ -71,10 +71,10 @@ export default function AuthConfirmPage() {
         </section>
       ) : (
         <section className="card card-pad">
-          <h2 className="text-[16px] font-extrabold tracking-[-0.02em]">링크를 확인하지 못했어요</h2>
+          <h2 className="text-[16px] font-extrabold tracking-[-0.02em]">링크를 확인하지 못했습니다</h2>
           <p className="sub mt-1.5">
-            링크가 만료되었거나 이미 사용됐어요. 설정의 이메일 변경에서 확인 메일을 다시 보내세요. 설정에
-            「변경 대기 중」 주소가 보이면 아직 완료되지 않은 것이에요.
+            링크가 만료되었거나 이미 사용됐습니다. 설정의 이메일 변경에서 확인 메일을 다시 보내세요. 설정에
+            「변경 대기 중」 주소가 보이면 아직 완료되지 않은 것입니다.
           </p>
           <Link prefetch={false} href="/settings/" className="btn-primary mt-2.5 w-full">
             설정으로 이동

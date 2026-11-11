@@ -34,7 +34,7 @@ input{font:inherit;font-size:12px;background:transparent;color:var(--white);bord
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:90vw;padding:12px 18px;border:1px solid var(--hair2);background:#1b1b1e;color:var(--white);font-size:13px;z-index:50;display:none}#toast.ok{border-color:var(--ok)}#toast.bad{border-color:var(--bad);color:var(--bad)}
 .pl input{width:100px}.pl td{vertical-align:middle}
 </style>
-<script src="/ds-mfa.js?v=401bc70e56"></script>
+<script src="/ds-mfa.js?v=9aa7a38f39"></script>
 <script>if(location.hash==="#embed"&&window.top!==window.self){document.documentElement.classList.add("embed");document.write("<style>.embed .tag{display:none}.embed .wrap{padding-top:6px}</style>")}</script>
 <link rel="stylesheet" href="/admin-ui.css?v=9cd99bc568">
 </head>
@@ -42,16 +42,16 @@ input{font:inherit;font-size:12px;background:transparent;color:var(--white);bord
 <div class="wrap" id="app" style="display:none">
   <div class="tag">DATASMITH ADMIN</div>
   <h1>용량 관리</h1>
-  <p class="sub">이용자별 사용량을 집계하고, 추가 용량 신청을 승인하거나 직접 용량을 더해 줘요. 결제는 연결돼 있지 않아 승인 시 바로 추가돼요. 집계는 최근 접속한 500명 기준이에요.</p>
+  <p class="sub">이용자별 사용량을 집계하고, 추가 용량 신청을 승인하거나 직접 용량을 더해 줍니다. 결제는 연결돼 있지 않아 승인 시 바로 추가됩니다. 집계는 최근 접속한 500명 기준입니다.</p>
   <p class="msg" id="msg" role="status"></p>
-  <div id="sum">불러오는 중이에요</div>
-  <div class="card"><h2>등급별 기본 용량 <small class="m">· 숫자를 고치고 저장하면 그 등급 모두에게 바로 적용돼요</small></h2><div id="plans">불러오는 중이에요</div></div>
-  <div class="card"><h2>추가 용량 신청 <small class="m" id="pcount"></small></h2><div id="req">불러오는 중이에요</div></div>
+  <div id="sum">불러오는 중입니다</div>
+  <div class="card"><h2>등급별 기본 용량 <small class="m">· 숫자를 고치고 저장하면 그 등급 모두에게 바로 적용됩니다</small></h2><div id="plans">불러오는 중입니다</div></div>
+  <div class="card"><h2>추가 용량 신청 <small class="m" id="pcount"></small></h2><div id="req">불러오는 중입니다</div></div>
   <div class="card"><h2>이용자별 사용량</h2>
-    <div class="row" style="margin-top:0"><input id="q" type="search" placeholder="이메일 일부로 검색" autocomplete="off" style="flex:1;min-width:180px"><button id="go" class="primary">검색</button><button id="rv" type="button" aria-pressed="false" title="이메일을 가리지 않고 보여 줍니다. 이 조회는 감사 로그에 기록돼요.">이메일 원본 보기</button></div>
-    <div id="list" style="margin-top:10px">불러오는 중이에요</div></div>
+    <div class="row" style="margin-top:0"><input id="q" type="search" placeholder="이메일 일부로 검색" autocomplete="off" style="flex:1;min-width:180px"><button id="go" class="primary">검색</button><button id="rv" type="button" aria-pressed="false" title="이메일을 가리지 않고 보여 줍니다. 이 조회는 감사 로그에 기록됩니다.">이메일 원본 보기</button></div>
+    <div id="list" style="margin-top:10px">불러오는 중입니다</div></div>
 </div>
-<div id="blocked"><h1>접근 권한이 없어요</h1><p class="sub">최고관리자만 볼 수 있는 화면이에요.</p></div>
+<div id="blocked"><h1>접근 권한이 없습니다</h1><p class="sub">최고관리자만 볼 수 있는 화면입니다.</p></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
 <script>
 "use strict";
@@ -86,15 +86,15 @@ async function loadPlans(){
 async function savePlan(t){
   var f=parseFloat(document.querySelector('[data-pf="'+t+'"]').value),d=parseFloat(document.querySelector('[data-pd="'+t+'"]').value);
   if(!(f>=0&&d>=0))return msg('숫자를 확인해 주세요.',true);
-  if(!confirm((PLAN[t]?PLAN[t].label:t)+' 등급의 기본 용량을 사진·파일 '+f+'GB, 기록 데이터 '+d+'MB 로 바꿀까요? 해당 등급 모든 이용자에게 적용돼요.'))return;
+  if(!confirm((PLAN[t]?PLAN[t].label:t)+' 등급의 기본 용량을 사진·파일 '+f+'GB, 기록 데이터 '+d+'MB 로 바꿀까요? 해당 등급 모든 이용자에게 적용됩니다.'))return;
   var r=await sb.rpc('admin_storage_plan_set',{p_tier:t,p_file_bytes:Math.round(f*1073741824),p_db_bytes:Math.round(d*1048576)});
-  if(r.error)return msg('저장하지 못했어요 — '+(/does not exist|Could not find/.test(r.error.message)?'SQL 1043 을 먼저 실행하세요.':r.error.message),true);
-  msg('기본 용량을 저장했어요.');loadAll();
+  if(r.error)return msg('저장하지 못했습니다 — '+(/does not exist|Could not find/.test(r.error.message)?'SQL 1043 을 먼저 실행하세요.':r.error.message),true);
+  msg('기본 용량을 저장했습니다.');loadAll();
 }
 function loadAll(){loadPlans().then(function(){loadList()});loadSum();loadReq()}
 async function loadSum(){
   var r=await sb.rpc('admin_storage_summary');
-  if(r.error){$('sum').innerHTML='<div class="card">불러오지 못했어요 — '+esc(nice(r.error.message))+'</div>';return}
+  if(r.error){$('sum').innerHTML='<div class="card">불러오지 못했습니다 — '+esc(nice(r.error.message))+'</div>';return}
   var d=r.data;
   var h='<div class="kpis"><div class="kpi"><small>전체 이용자</small><b>'+d.users_total+'명</b></div><div class="kpi"><small>사진·파일 사용</small><b>'+fmt(d.file_used)+'</b></div><div class="kpi"><small>기록 데이터 사용</small><b>'+fmt(d.db_used)+'</b></div><div class="kpi"><small>승인 대기 신청</small><b>'+d.pending+'건</b></div><div class="kpi"><small>집계 대상</small><b>'+d.sampled+'명</b></div></div>';
   h+='<div class="card"><h2>등급별</h2><div class="tw"><table><tr><th>등급</th><th>인원</th><th>사진·파일</th><th>기록 데이터</th></tr>'+(d.by_tier||[]).map(function(t){return '<tr><td>'+esc(TIER[t.tier]||t.tier)+'</td><td>'+t.users+'</td><td>'+fmt(t.file_used)+'</td><td>'+fmt(t.db_used)+'</td></tr>'}).join('')+'</table></div></div>';
@@ -104,27 +104,27 @@ async function loadReq(){
   var r=await sb.rpc('admin_storage_requests');
   if(r.error){$('req').innerHTML=esc(nice(r.error.message));return}
   var a=r.data||[];$('pcount').textContent=a.length?'· 대기 '+a.length+'건':'';
-  if(!a.length){$('req').innerHTML='<p class="sub">대기 중인 신청이 없어요.</p>';return}
+  if(!a.length){$('req').innerHTML='<p class="sub">대기 중인 신청이 없습니다.</p>';return}
   $('req').innerHTML='<div class="tw"><table><tr><th>이메일</th><th>신청</th><th>메모</th><th>신청일</th><th>처리</th></tr>'+a.map(function(x){return '<tr><td>'+esc(mk(x.r_email))+'</td><td>+'+x.r_gb+'GB</td><td>'+esc(x.r_note)+'</td><td>'+esc(String(x.r_created).slice(0,10))+'</td><td><select data-d="'+x.r_id+'" aria-label="기간"><option value="">계속</option><option value="30">30일</option><option value="90">90일</option><option value="365">1년</option></select> <button class="primary" data-ok="'+x.r_id+'">승인</button> <button data-no="'+x.r_id+'">거절</button></td></tr>'}).join('')+'</table></div>';
   $('req').querySelectorAll('[data-ok]').forEach(function(b){b.onclick=function(){resolve(+b.dataset.ok,true)}});
   $('req').querySelectorAll('[data-no]').forEach(function(b){b.onclick=function(){resolve(+b.dataset.no,false)}});
 }
 async function resolve(id,ok){
   var d=document.querySelector('[data-d="'+id+'"]'),days=d&&d.value?+d.value:null;
-  if(!confirm(ok?'승인하면 바로 추가 용량이 반영돼요. 승인할까요?':'이 신청을 거절할까요?'))return;
+  if(!confirm(ok?'승인하면 바로 추가 용량이 반영됩니다. 승인할까요?':'이 신청을 거절할까요?'))return;
   var r=await sb.rpc('admin_storage_resolve',{p_id:id,p_approve:ok,p_days:days,p_note:ok?'':'거절'});
-  if(r.error)return msg('처리하지 못했어요 — '+r.error.message,true);
-  msg(ok?'승인했어요.':'거절했어요.');loadAll();
+  if(r.error)return msg('처리하지 못했습니다 — '+r.error.message,true);
+  msg(ok?'승인했습니다.':'거절했습니다.');loadAll();
 }
 var ROWS={};
 async function loadList(){
   var r=await sb.rpc('admin_storage_list',{p_q:$('q').value.trim(),p_limit:50});
   if(r.error){$('list').innerHTML=esc(nice(r.error.message));return}
   var a=r.data||[];ROWS={};a.forEach(function(x){ROWS[x.r_user]=x});
-  if(!a.length){$('list').innerHTML='<p class="sub">이용자가 없어요.</p>';return}
+  if(!a.length){$('list').innerHTML='<p class="sub">이용자가 없습니다.</p>';return}
   $('list').innerHTML='<div class="tw"><table><tr><th>이메일 · 등급</th><th>사진·파일</th><th>기록 데이터</th><th>추가 용량</th></tr>'+a.map(function(x){
     var ex=(x.r_extra>0||x.r_extra_db>0)?'+'+fmt(x.r_extra)+' / +'+fmt(x.r_extra_db)+(x.r_expires?'<br><small class="m">~'+esc(String(x.r_expires).slice(0,10))+'</small>':''):'<small class="m">없음</small>';
-    return '<tr><td>'+esc(mk(x.r_email))+'<br><small class="m">'+esc(TIER[x.r_tier]||x.r_tier)+'</small></td><td>'+bar(x.r_file_used,x.r_file_quota)+'</td><td>'+bar(x.r_db_used,x.r_db_quota)+'</td><td>'+ex+'<br><button data-ed="'+x.r_user+'">설정</button><div class="ed" id="ed-'+x.r_user+'"><label>사진·파일 총 용량(GB)<input type="number" min="0" step="0.5" data-f="gb" value="'+(+(x.r_file_quota/1073741824).toFixed(2))+'"></label><label>기록 데이터 총 용량(MB)<input type="number" min="0" step="10" data-f="mb" value="'+Math.round(x.r_db_quota/1048576)+'"></label><label>기간(일, 빈칸=계속)<input type="number" min="1" max="3650" data-f="days"></label><label>메모<input class="nt" data-f="note" maxlength="200"></label><button class="primary" data-sv="'+x.r_user+'">저장</button><div class="sub" style="margin-top:6px">등급 기본('+(PLAN[x.r_tier]?fmt(PLAN[x.r_tier].quota_bytes)+' / '+fmt(PLAN[x.r_tier].db_quota_bytes):'?')+')보다 큰 만큼이 「추가 용량」으로 저장돼요. 기본보다 작게는 못 하고, 그때는 위 「등급별 기본 용량」을 고치세요.</div></div></td></tr>'}).join('')+'</table></div>';
+    return '<tr><td>'+esc(mk(x.r_email))+'<br><small class="m">'+esc(TIER[x.r_tier]||x.r_tier)+'</small></td><td>'+bar(x.r_file_used,x.r_file_quota)+'</td><td>'+bar(x.r_db_used,x.r_db_quota)+'</td><td>'+ex+'<br><button data-ed="'+x.r_user+'">설정</button><div class="ed" id="ed-'+x.r_user+'"><label>사진·파일 총 용량(GB)<input type="number" min="0" step="0.5" data-f="gb" value="'+(+(x.r_file_quota/1073741824).toFixed(2))+'"></label><label>기록 데이터 총 용량(MB)<input type="number" min="0" step="10" data-f="mb" value="'+Math.round(x.r_db_quota/1048576)+'"></label><label>기간(일, 빈칸=계속)<input type="number" min="1" max="3650" data-f="days"></label><label>메모<input class="nt" data-f="note" maxlength="200"></label><button class="primary" data-sv="'+x.r_user+'">저장</button><div class="sub" style="margin-top:6px">등급 기본('+(PLAN[x.r_tier]?fmt(PLAN[x.r_tier].quota_bytes)+' / '+fmt(PLAN[x.r_tier].db_quota_bytes):'?')+')보다 큰 만큼이 「추가 용량」으로 저장됩니다. 기본보다 작게는 못 하고, 그때는 위 「등급별 기본 용량」을 고치세요.</div></div></td></tr>'}).join('')+'</table></div>';
   $('list').querySelectorAll('[data-ed]').forEach(function(b){b.onclick=function(){$('ed-'+b.dataset.ed).classList.toggle('on')}});
   $('list').querySelectorAll('[data-sv]').forEach(function(b){b.onclick=function(){save(b.dataset.sv)}});
 }
@@ -132,13 +132,13 @@ async function save(uid){
   var box=$('ed-'+uid),g=function(f){return box.querySelector('[data-f="'+f+'"]').value},x=ROWS[uid]||{},pl=PLAN[x.r_tier];
   var gb=parseFloat(g('gb')),mb=parseFloat(g('mb')),days=g('days')?parseInt(g('days'),10):null;
   if(!(gb>=0&&mb>=0)||(days!=null&&!(days>0)))return msg('숫자를 확인해 주세요.',true);
-  if(!pl)return msg('등급 기본 용량을 불러오지 못했어요. 새로고침해 주세요.',true);
+  if(!pl)return msg('등급 기본 용량을 불러오지 못했습니다. 새로고침해 주세요.',true);
   var ef=Math.round(gb*1073741824)-pl.quota_bytes,ed=Math.round(mb*1048576)-pl.db_quota_bytes;
-  if(ef<0||ed<0)return msg('등급 기본 용량('+fmt(pl.quota_bytes)+' / '+fmt(pl.db_quota_bytes)+')보다 작게는 설정할 수 없어요. 위 「등급별 기본 용량」을 고쳐 주세요.',true);
+  if(ef<0||ed<0)return msg('등급 기본 용량('+fmt(pl.quota_bytes)+' / '+fmt(pl.db_quota_bytes)+')보다 작게는 설정할 수 없습니다. 위 「등급별 기본 용량」을 고쳐 주세요.',true);
   if(!confirm(mk(x.r_email)+' 의 총 용량을 사진·파일 '+gb+'GB, 기록 데이터 '+mb+'MB 로 설정할까요? (추가분: 파일 '+fmt(ef)+', 데이터 '+fmt(ed)+')'))return;
   var r=await sb.rpc('admin_storage_set_extra',{p_user:uid,p_extra_bytes:ef,p_days:days,p_note:g('note'),p_extra_db_bytes:ed});
-  if(r.error)return msg('저장하지 못했어요 — '+r.error.message+' (SQL 1035 를 최신으로 다시 실행해 보세요)',true);
-  msg('저장했어요. 총 용량이 바뀌었어요.');loadAll();
+  if(r.error)return msg('저장하지 못했습니다 — '+r.error.message+' (SQL 1035 를 최신으로 다시 실행해 보세요)',true);
+  msg('저장했습니다. 총 용량이 바뀌었습니다.');loadAll();
 }
 boot();
 </script>

@@ -12,7 +12,7 @@
   function act(name, data) { var app = q('#app'); if (!app) return; var b = document.createElement('button'); b.type = 'button'; b.hidden = true; b.setAttribute('data-act', name); if (data) for (var k in data) b.setAttribute('data-' + k, data[k]); app.appendChild(b); b.click(); if (b.parentNode) b.parentNode.removeChild(b); }
   var CFG = {
     pet: { label: '기록 추가', ready: function () { return !!q('#railNav .nav-item[data-v="health"]') && !document.body.classList.contains('locked'); },
-      go: function () { var b = document.createElement('button'); b.type = 'button'; b.hidden = true; b.setAttribute('data-act', 'quick-menu'); document.body.appendChild(b); b.click(); b.remove(); } },   /* Pet: 「기록 유형 선택」 시트를 바로 열어요 */
+      go: function () { var b = document.createElement('button'); b.type = 'button'; b.hidden = true; b.setAttribute('data-act', 'quick-menu'); document.body.appendChild(b); b.click(); b.remove(); } },   /* Pet: 「기록 유형 선택」 시트를 바로 엽니다 */
     cv: { label: '항목 추가', ready: function () { return !!q('.side__nav [data-tab="sections"]') && !!q('#ds-tabs'); },
       items: [['섹션 편집', 'sections'], ['일괄 관리', 'bulk']],
       go: function (v) { var b = q('.side__nav [data-tab="' + v + '"]'); if (b) b.click(); } },

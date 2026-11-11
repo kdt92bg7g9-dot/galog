@@ -156,7 +156,7 @@ export default function NotificationBell({ uid }: { uid: string }) {
 
         {items.length === 0 && unified.length === 0 ? (
           <p className="sub-2 py-6 text-center leading-5">
-            아직 알림이 없어요. 자산을 등록하거나 처분을 마치면, 다른 서비스의 소식이 생기면 여기에 표시돼요.
+            아직 알림이 없습니다. 자산을 등록하거나 처분을 마치면, 다른 서비스의 소식이 생기면 여기에 표시됩니다.
           </p>
         ) : null}
 
@@ -237,7 +237,7 @@ export default function NotificationBell({ uid }: { uid: string }) {
           <button
             type="button"
             onClick={() => {
-              if (!window.confirm('알림을 모두 지울까요? 지운 알림은 복원할 수 없어요.')) return;
+              if (!window.confirm('알림을 모두 지울까요? 지운 알림은 복원할 수 없습니다.')) return;
               clearNotices();
               refresh();
             }}
@@ -257,7 +257,7 @@ export default function NotificationBell({ uid }: { uid: string }) {
         </a>
 
         <p className="sub-2 mt-2 leading-4">
-          DATASMITH 통합 알림은 계정에 저장되어 모든 서비스·기기에서 같은 상태로 표시돼요. 이 기기 기록은 이 기기의 사용자 계정에만 저장돼요.
+          DATASMITH 통합 알림은 계정에 저장되어 모든 서비스·기기에서 같은 상태로 표시됩니다. 이 기기 기록은 이 기기의 사용자 계정에만 저장됩니다.
         </p>
       </div>
     </div>

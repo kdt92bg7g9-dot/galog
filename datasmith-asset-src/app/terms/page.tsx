@@ -10,7 +10,7 @@ export default function TermsPage() {
         <h2 className="text-[16px] font-extrabold tracking-[-0.02em]">DATASMITH 이용약관</h2>
       </div>
       <section className="card card-pad">
-        <p className="sub">정책은 DATASMITH로 통합됐어요. 잠시 후 이동해요.</p>
+        <p className="sub">정책은 DATASMITH로 통합됐습니다. 잠시 후 이동합니다.</p>
         <p className="mt-1.5">
           <a href="https://datasmith.co.kr/policies/terms.html" className="underline">DATASMITH 이용약관</a>
         </p>

@@ -1,6 +1,6 @@
 /* Pet · 행동 기록 + 급여 기반 알러지 의심도 분석
    - 기록은 반려동물 프로필의 S.behaviors 에 저장(기존 스냅샷 동기화·함께 쓰기에 그대로 포함, 서버 구조 변경 없음).
-   - 분석은 기기에서 계산하는 참고용 수치예요. 진단이 아니고, 확률이 아니라 "의심도"입니다. */
+   - 분석은 기기에서 계산하는 참고용 수치입니다. 진단이 아니고, 확률이 아니라 "의심도"입니다. */
 (function () {
   var KINDS = [
     { k: '긁기', itch: true, parts: true }, { k: '핥기', itch: true, parts: true }, { k: '깨물기', itch: true, parts: true },
@@ -49,7 +49,7 @@
   }
   var cache = { sig: '', foods: [] };
   function foods() {
-    /* 기록을 고쳤을 때(시간·성분 수정)도 다시 계산하도록, 개수뿐 아니라 각 기록의 id·시각·이름·성분 글자 수까지 서명에 넣어요 */
+    /* 기록을 고쳤을 때(시간·성분 수정)도 다시 계산하도록, 개수뿐 아니라 각 기록의 id·시각·이름·성분 글자 수까지 서명에 넣습니다 */
     var sg = 0; (S.logs || []).forEach(function (l) { sg = (sg * 31 + String(l.id).length + String(l.ts || '').length * 7 + new Date(l.ts).getTime() % 100003 + String(l.name || '').length * 13 + String(l.ingredients || '').length * 17 + String(l.type || '').length) % 2147483647; });
     var sig = (S.logs || []).length + ':' + sg + ':' + petAllergens().join(',');
     if (cache.sig === sig) return cache.foods;
@@ -107,7 +107,7 @@
     var out = Object.keys(cand).map(function (k) {
       var c = cand[k], pr = priorOf(k, owned), E = (L.by[k] && L.by[k].E) || 0;
       var s = 1 - (1 - pr.p * c.w) * (1 - E * Math.min(1, c.w + 0.25));
-      return { key: k, label: ALLERGENS[k].label, pct: Math.round(Math.min(0.92, s) * 100), food: c.food, h: c.h, hydro: c.hydro, why: pr.why + (c.hydro ? ' · 가수분해 원료라 가능성은 낮아지지만 0은 아니에요' : ''), lift: L.by[k] };
+      return { key: k, label: ALLERGENS[k].label, pct: Math.round(Math.min(0.92, s) * 100), food: c.food, h: c.h, hydro: c.hydro, why: pr.why + (c.hydro ? ' · 가수분해 원료라 가능성은 낮아지지만 0은 아닙니다' : ''), lift: L.by[k] };
     }).sort(function (a, b) { return b.pct - a.pct; });
     return out;
   }
@@ -115,11 +115,11 @@
     var cnt = {}; ev.forEach(function (e) { (e.parts || []).forEach(function (p) { cnt[p] = (cnt[p] || 0) + 1; }); });
     var has = function (a) { return a.filter(function (p) { return cnt[p]; }).length; };
     var tips = [];
-    if (has(['앞발', '뒷발']) && has(['귀', '얼굴·눈'])) tips.push('발과 귀·얼굴을 함께 긁거나 핥는 패턴은 음식·환경 알러지에서 흔한 부위예요.');
+    if (has(['앞발', '뒷발']) && has(['귀', '얼굴·눈'])) tips.push('발과 귀·얼굴을 함께 긁거나 핥는 패턴은 음식·환경 알러지에서 흔한 부위입니다.');
     else if (has(['앞발', '뒷발']) >= 1) tips.push('발을 자주 핥거나 긁는다면 음식·환경 알러지, 산책 후 이물질·습기도 함께 살펴보세요.');
-    if (has(['귀']) && !has(['앞발', '뒷발'])) tips.push('귀를 자꾸 긁으면 귓속 염증(외이염)일 수 있어요. 귀 안쪽 냄새와 분비물을 확인해 보세요.');
-    if (has(['엉덩이', '꼬리 뿌리'])) tips.push('엉덩이·꼬리 뿌리는 벼룩 알러지나 항문낭 불편에서도 자주 나타나요. 음식 외 원인도 확인해 보세요.');
-    if (has(['겨드랑이', '사타구니', '가슴·배'])) tips.push('겨드랑이·사타구니·배는 피부가 얇아서 접촉·환경 알러지 반응이 먼저 보이는 부위예요.');
+    if (has(['귀']) && !has(['앞발', '뒷발'])) tips.push('귀를 자꾸 긁으면 귓속 염증(외이염)일 수 있습니다. 귀 안쪽 냄새와 분비물을 확인해 보세요.');
+    if (has(['엉덩이', '꼬리 뿌리'])) tips.push('엉덩이·꼬리 뿌리는 벼룩 알러지나 항문낭 불편에서도 자주 나타납니다. 음식 외 원인도 확인해 보세요.');
+    if (has(['겨드랑이', '사타구니', '가슴·배'])) tips.push('겨드랑이·사타구니·배는 피부가 얇아서 접촉·환경 알러지 반응이 먼저 보이는 부위입니다.');
     return tips;
   }
   function analyze() {
@@ -142,7 +142,7 @@
     var week = ev.filter(function (e) { return Date.now() - new Date(e.ts) < 7 * DAY; });
     var h = '<div class="sec-head"><h2>행동 기록 · 알러지 분석</h2><span class="rule"></span><span class="side"><button class="linkbtn" data-bh="open">＋ 행동 기록</button></span></div><div class="card" style="padding:16px 18px">';
     if (!ev.length) {
-      return h + '<div class="empty" style="padding:18px"><p>긁거나 핥는 모습을 보면 버튼 한 번으로 시간을 남겨 두세요.<br>급여 기록과 함께 보고 어떤 성분이 의심되는지 알려 드려요.</p>' +
+      return h + '<div class="empty" style="padding:18px"><p>긁거나 핥는 모습을 보면 버튼 한 번으로 시간을 남겨 두세요.<br>급여 기록과 함께 보고 어떤 성분이 의심되는지 알려 드립니다.</p>' +
         '<button class="btn btn-primary btn-sm" style="margin-top:10px" data-bh="open">행동 기록하기</button></div></div>';
     }
     var byKind = {}; week.forEach(function (e) { byKind[e.kind] = (byKind[e.kind] || 0) + 1; });
@@ -154,30 +154,30 @@
       var s = a.suspects;
       if (s.length) {
         var top = s[0], foodTxt = esc(top.food) + ' ' + (top.h < 1 ? '방금' : Math.round(top.h) + '시간 전') + ' 급여';
-        h += '<p style="margin:8px 0 10px;font-size:13px;line-height:1.65">' + foodTxt + '가 있어 <b>' + esc(top.label) + '</b>' + josa(top.label, '이', '가') + ' ' + esc(f.kind) + josa(f.kind, '과', '와') + ' 관련됐을 가능성이 <b>약 ' + top.pct + '%</b>로 나왔어요. <span class="muted">(' + esc(top.why) + ')</span></p>';
+        h += '<p style="margin:8px 0 10px;font-size:13px;line-height:1.65">' + foodTxt + '가 있어 <b>' + esc(top.label) + '</b>' + josa(top.label, '이', '가') + ' ' + esc(f.kind) + josa(f.kind, '과', '와') + ' 관련됐을 가능성이 <b>약 ' + top.pct + '%</b>로 나왔습니다. <span class="muted">(' + esc(top.why) + ')</span></p>';
         h += s.slice(0, 4).map(function (x) {
           return '<div style="margin:6px 0"><div style="display:flex;justify-content:space-between;font-size:12.5px"><span>' + esc(x.label) + ' <span class="muted">· ' + esc(x.food) + '</span></span><b>' + x.pct + '%</b></div>' +
             '<div style="height:6px;border-radius:3px;background:var(--line,#e6e8e6);overflow:hidden"><div style="height:100%;width:' + x.pct + '%;background:' + (x.pct >= 50 ? 'var(--signal,#d4472a)' : x.pct >= 25 ? '#C2600F' : 'var(--ok,#2f8f5f)') + '"></div></div></div>';
         }).join('');
       } else {
-        h += '<p style="margin:8px 0;font-size:13px;line-height:1.65">이 반응 전 72시간 안에 알러지 후보 성분이 든 급여 기록이 없어요. 빠뜨린 급여가 있다면 성분까지 추가해 주세요. 더 정확해져요. 기록이 맞다면 건조함·벼룩·산책 환경 등 음식 말고 다른 원인도 살펴보세요.</p>';
+        h += '<p style="margin:8px 0;font-size:13px;line-height:1.65">이 반응 전 72시간 안에 알러지 후보 성분이 든 급여 기록이 없습니다. 빠뜨린 급여가 있다면 성분까지 추가해 주세요. 더 정확해집니다. 기록이 맞다면 건조함·벼룩·산책 환경 등 음식 말고 다른 원인도 살펴보세요.</p>';
       }
     } else {
-      h += '<p style="font-size:13px;line-height:1.65;margin:4px 0">최근 3일 안에 새 행동 기록이 없어요. 마지막 기록은 ' + ago(Date.now() - new Date(ev[0].ts)) + '이에요.</p>';
+      h += '<p style="font-size:13px;line-height:1.65;margin:4px 0">최근 3일 안에 새 행동 기록이 없습니다. 마지막 기록은 ' + ago(Date.now() - new Date(ev[0].ts)) + '입니다.</p>';
     }
     // 누적 패턴
     var pat = Object.keys(a.L.by).map(function (k) { var x = a.L.by[k]; return x.enough && x.pe - x.pn >= 0.2 ? { k: k, x: x } : null; }).filter(Boolean).sort(function (p, q) { return (q.x.pe - q.x.pn) - (p.x.pe - p.x.pn); }).slice(0, 2);
     if (pat.length) {
       h += '<div class="alert" style="margin:12px 0 0"><span class="ai">i</span><div>' + pat.map(function (p) {
-        return '<b>' + esc(ALLERGENS[p.k].label) + '</b> 급여 후(당일·다음날)에는 반응이 있던 날이 ' + Math.round(p.x.pe * 100) + '%, 안 먹인 날은 ' + Math.round(p.x.pn * 100) + '%였어요.';
+        return '<b>' + esc(ALLERGENS[p.k].label) + '</b> 급여 후(당일·다음날)에는 반응이 있던 날이 ' + Math.round(p.x.pe * 100) + '%, 안 먹인 날은 ' + Math.round(p.x.pn * 100) + '%였습니다.';
       }).join('<br>') + '</div></div>';
     } else if (!a.L.days || a.L.n < 3) {
-      h += '<p class="tiny muted" style="margin-top:10px">행동 기록이 3건 이상, 기록 기간이 7일 이상 쌓이면 성분별 패턴 비교도 보여 드려요.</p>';
+      h += '<p class="tiny muted" style="margin-top:10px">행동 기록이 3건 이상, 기록 기간이 7일 이상 쌓이면 성분별 패턴 비교도 보여 드립니다.</p>';
     }
     var tips = partHints(week);
     if (tips.length) h += '<p class="tiny" style="margin-top:10px;line-height:1.6">' + tips.map(esc).join('<br>') + '</p>';
     h += '<div class="row" style="gap:8px;margin-top:12px"><button class="btn btn-line btn-sm" data-bh="detail">분석 자세히</button><button class="btn btn-line btn-sm" data-bh="history">기록 보기</button></div>';
-    h += '<p class="tiny muted" style="margin-top:10px;line-height:1.55">참고용 의심도이고 진단이 아니에요. 급여·성분 기록과 행동 시각만으로 계산해서 벼룩·환경·피부 질환 등 다른 원인은 반영되지 않아요. 증상이 심하거나 반복되면 수의사와 상담하세요.</p></div>';
+    h += '<p class="tiny muted" style="margin-top:10px;line-height:1.55">참고용 의심도이고 진단이 아닙니다. 급여·성분 기록과 행동 시각만으로 계산해서 벼룩·환경·피부 질환 등 다른 원인은 반영되지 않습니다. 증상이 심하거나 반복되면 수의사와 상담하세요.</p></div>';
     return h;
   }
 
@@ -201,13 +201,13 @@
   function kindSheet() {
     cur = null;
     openSheet('<div class="sheet-grab"></div><div class="sheet-head"><div class="t">지금 무엇을 하나요?</div><button class="icon-btn" style="margin-left:auto" data-act="close-sheet">✕</button></div>' +
-      '<div class="sheet-body" style="padding-bottom:18px"><p class="tiny muted" style="margin:0 0 10px">누르면 바로 지금 시각으로 저장돼요. 부위는 다음 화면에서 고를 수 있어요.</p><div class="quick-grid">' +
+      '<div class="sheet-body" style="padding-bottom:18px"><p class="tiny muted" style="margin:0 0 10px">누르면 바로 지금 시각으로 저장됩니다. 부위는 다음 화면에서 고를 수 있습니다.</p><div class="quick-grid">' +
       KINDS.map(function (x) { return '<button class="qbtn" data-bh="kind" data-k="' + esc(x.k) + '"><div class="t">' + esc(x.k) + '</div><div class="d">' + (x.hint || (x.parts ? '탭하면 바로 기록' : '탭하면 바로 기록')) + '</div></button>'; }).join('') + '</div></div>');
   }
   function detailSheet() {
     var r = list().filter(function (x) { return x.id === cur; })[0]; if (!r) return kindSheet();
     var K = kindOf(r.kind), d = new Date(r.ts);
-    var h = '<div class="sheet-grab"></div><div class="sheet-head"><div class="t">' + esc(r.kind) + ' 기록했어요 · ' + clock(d) + '</div><button class="icon-btn" style="margin-left:auto" data-bh="done">✕</button></div><div class="sheet-body" style="padding-bottom:18px">';
+    var h = '<div class="sheet-grab"></div><div class="sheet-head"><div class="t">' + esc(r.kind) + ' 기록했습니다 · ' + clock(d) + '</div><button class="icon-btn" style="margin-left:auto" data-bh="done">✕</button></div><div class="sheet-body" style="padding-bottom:18px">';
     if (K.parts) {
       h += '<div class="tiny muted" style="margin-bottom:6px">어느 부위인가요? (여러 곳 선택 가능)</div>';
       PART_GROUPS.forEach(function (g) {
@@ -231,18 +231,18 @@
         var d = new Date(e.ts);
         return '<div class="act-row" style="padding:10px 14px"><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:13.5px">' + esc(e.kind) + ((e.parts || []).length ? ' · ' + esc(e.parts.join('·')) : '') + ' <span class="tag n">' + esc(e.level || '보통') + '</span></div>' +
           '<div class="tiny muted">' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + clock(d) + (e.note ? ' · ' + esc(e.note) : '') + '</div></div><button class="wk-btn del" data-bh="del" data-id="' + e.id + '">✕</button></div>';
-      }).join('') + '</div>' : '<div class="empty"><p>아직 기록이 없어요.</p></div>') + '</div>');
+      }).join('') + '</div>' : '<div class="empty"><p>아직 기록이 없습니다.</p></div>') + '</div>');
   }
   function detailModal() {
     var a = analyze(), by = a.L.by;
     var keys = Object.keys(by).filter(function (k) { return by[k].ne > 0; }).sort(function (p, q) { return (by[q].pe - by[q].pn) - (by[p].pe - by[p].pn); });
-    var body = '<p class="tiny muted" style="line-height:1.6">지난 45일 동안 각 성분이 든 걸 먹은 날(당일·다음날)과 안 먹은 날의 반응 비율을 비교해요. 기록이 적으면 참고하기 어려워 「데이터 부족」으로 보여 드려요. 현재 행동 기록 ' + a.L.n + '건, 비교 가능 기간 ' + a.L.days + '일.</p>';
+    var body = '<p class="tiny muted" style="line-height:1.6">지난 45일 동안 각 성분이 든 걸 먹은 날(당일·다음날)과 안 먹은 날의 반응 비율을 비교합니다. 기록이 적으면 참고하기 어려워 「데이터 부족」으로 보여 드립니다. 현재 행동 기록 ' + a.L.n + '건, 비교 가능 기간 ' + a.L.days + '일.</p>';
     body += keys.length ? '<div class="card" style="margin-top:8px">' + keys.map(function (k) {
       var x = by[k];
       return '<div class="act-row" style="padding:10px 14px"><div style="flex:1"><div style="font-weight:600;font-size:13.5px">' + esc(ALLERGENS[k].label) + (a.owned[k] ? ' <span class="tag r">등록 알러지</span>' : '') + '</div>' +
         '<div class="tiny muted">급여한 날 ' + x.ne + '일 중 반응 ' + x.ee + '일(' + Math.round(x.pe * 100) + '%) · 급여 안 한 날 ' + x.nn + '일 중 ' + x.en + '일(' + Math.round(x.pn * 100) + '%)</div></div>' +
         '<span class="tag ' + (!x.enough ? 'n' : x.pe - x.pn >= 0.2 ? 'r' : 'g') + '">' + (!x.enough ? '데이터 부족' : x.pe - x.pn >= 0.2 ? '의심' : '뚜렷하지 않음') + '</span></div>';
-    }).join('') + '</div>' : '<div class="empty"><p>급여 기록에 성분(또는 알러지 성분 이름)이 있어야 비교할 수 있어요.</p></div>';
+    }).join('') + '</div>' : '<div class="empty"><p>급여 기록에 성분(또는 알러지 성분 이름)이 있어야 비교할 수 있습니다.</p></div>';
     openModal('<div class="m-head"><div><h3>알러지 의심도 분석</h3><div class="s">행동 기록 × 급여 성분</div></div><button class="icon-btn x" data-act="close-modal">✕</button></div><div class="m-body">' + body + '</div>');
   }
 
@@ -254,15 +254,15 @@
       var K = kindOf(el.dataset.k);
       var r = { id: uid(), ts: new Date().toISOString(), kind: K.k, parts: [], level: '보통', note: '', by: (S.user && S.user.name) || '나' };
       list().push(r); cur = r.id;
-      if (K.parts) detailSheet(); else { closeSheet(); render(); toast(K.k + ' 기록했어요 · ' + clock(new Date())); }
+      if (K.parts) detailSheet(); else { closeSheet(); render(); toast(K.k + ' 기록했습니다 · ' + clock(new Date())); }
       if (K.parts) render();
     }
     else if (a === 'part') { var r1 = rec(); if (!r1) return; var p = el.dataset.p; r1.parts = r1.parts || []; var i = r1.parts.indexOf(p); if (i >= 0) r1.parts.splice(i, 1); else r1.parts.push(p); detailSheet(); }
     else if (a === 'level') { var r2 = rec(); if (r2) { r2.level = el.dataset.l; detailSheet(); } }
     else if (a === 'shift') { var r3 = rec(); if (r3) { r3.ts = new Date(Date.now() - Number(el.dataset.m) * 60000).toISOString(); detailSheet(); } }
-    else if (a === 'done') { var r4 = rec(); if (r4) { var n = document.getElementById('bhNote'); if (n) r4.note = n.value.trim(); } closeSheet(); cur = null; render(); toast('행동 기록을 저장했어요'); }
-    else if (a === 'cancel') { S.behaviors = list().filter(function (x) { return x.id !== cur; }); cur = null; closeSheet(); render(); toast('기록을 취소했어요'); }
-    else if (a === 'del') { if (window.confirm('이 기록을 삭제할까요?\n삭제하면 되돌릴 수 없어요.')) { S.behaviors = list().filter(function (x) { return x.id !== el.dataset.id; }); historyModal(); render(); } }
+    else if (a === 'done') { var r4 = rec(); if (r4) { var n = document.getElementById('bhNote'); if (n) r4.note = n.value.trim(); } closeSheet(); cur = null; render(); toast('행동 기록을 저장했습니다'); }
+    else if (a === 'cancel') { S.behaviors = list().filter(function (x) { return x.id !== cur; }); cur = null; closeSheet(); render(); toast('기록을 취소했습니다'); }
+    else if (a === 'del') { if (window.confirm('이 기록을 삭제할까요?\n삭제하면 되돌릴 수 없습니다.')) { S.behaviors = list().filter(function (x) { return x.id !== el.dataset.id; }); historyModal(); render(); } }
     else if (a === 'history') historyModal();
     else if (a === 'detail') detailModal();
   });

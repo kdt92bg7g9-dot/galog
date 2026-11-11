@@ -106,10 +106,10 @@ export default function HomePage() {
   // 위쪽 한 줄 요약 — 아래 카드에서 이미 계산한 값(보유 수·현재 가치·구매가·처분 준비)만 문장으로 묶습니다.
   const heldCount = assets.filter((a) => isHeld(a)).length;
   const glance = (() => {
-    if (assets.length === 0) return '아직 등록한 자산이 없어요. 첫 자산을 등록하면 현재 가치와 감가상각을 계산해 드려요.';
+    if (assets.length === 0) return '아직 등록한 자산이 없습니다. 첫 자산을 등록하면 현재 가치와 감가상각을 계산해 드립니다.';
     const gap = stats.totalPurchase > 0 ? Math.round((stats.totalEstimated / stats.totalPurchase - 1) * 100) : null;
     const val = gap === null ? '' : gap === 0 ? '로 구매가와 같고' : `로 구매가보다 ${Math.abs(gap)}% ${gap < 0 ? '낮고' : '높고'}`;
-    const tail = pending > 0 ? `처분 준비 중인 자산이 ${pending}건 있어요.` : '지금 챙길 처분 건은 없어요.';
+    const tail = pending > 0 ? `처분 준비 중인 자산이 ${pending}건 있습니다.` : '지금 챙길 처분 건은 없습니다.';
     return `보유 자산 ${heldCount}개의 현재 가치는 ${formatKrwShort(stats.totalEstimated)}${val || '이고'}, ${tail}`;
   })();
 
@@ -179,7 +179,7 @@ export default function HomePage() {
         </div>
         {ready && assets.length === 0 ? (
           <p className="card px-4 py-6 text-center text-[12.5px] leading-5 text-slate-500">
-            등록된 자산이 없어요.
+            등록된 자산이 없습니다.
             <br />
             아래 <strong className="text-slate-700">+ 개별 등록</strong>을 눌러 시작해 주세요.
           </p>
@@ -241,7 +241,7 @@ export default function HomePage() {
       <Link prefetch={false} href="/settings/" className="flex min-h-[46px] flex-col items-center justify-center rounded-[10px] border border-slate-300 bg-white px-3">
         <span className="text-[13px] font-bold text-slate-900">목표 재설정</span>
         <span className="mt-0.5 text-[11px] font-medium text-slate-500">
-          현재는 {progress.name.split(' · ')[0]}(으)로 설정되어 있어요.
+          현재는 {progress.name.split(' · ')[0]}(으)로 설정되어 있습니다.
         </span>
       </Link>
 

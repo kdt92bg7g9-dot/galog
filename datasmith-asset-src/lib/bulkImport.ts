@@ -44,7 +44,7 @@ export const BULK_COLUMNS: Column[] = [
   { key: 'name', header: '자산이름', help: '필수. 자산 이름', sample: '스마트폰 A', required: true },
   { key: 'category', header: '카테고리', help: '필수. 전자기기 · 패션잡화 · 가전제품 · 가구 · 현금·예금 · 투자자산 · 고정비 · 대출 · 문구류 · 기타', sample: '전자기기', required: true },
   { key: 'brand', header: '브랜드', help: '선택. 제조사나 브랜드 이름', sample: '○○전자', required: false },
-  { key: 'model', header: '모델명', help: '선택. 정확한 제품 이름 (시세 검색에 쓰여요)', sample: '모델 A', required: false },
+  { key: 'model', header: '모델명', help: '선택. 정확한 제품 이름 (시세 검색에 쓰입니다)', sample: '모델 A', required: false },
   { key: 'purchaseDate', header: '구매일', help: '선택. 2026-01-31 형식', sample: '2025-09-20', required: false },
   { key: 'purchasePrice', header: '구매가격', help: '선택. 숫자만 (쉼표·"원" 있어도 됨)', sample: '1550000', required: false },
   { key: 'purchaseVendor', header: '구매처', help: '선택. 산 곳 (매장·사이트 이름)', sample: '○○스토어', required: false },
@@ -55,7 +55,7 @@ export const BULK_COLUMNS: Column[] = [
   { key: 'status', header: '상태', help: '필수. 사용 중 · 보관 중 · 수리 중 · 판매 준비 등', sample: '사용 중', required: true },
   { key: 'memo', header: '메모', help: '선택. 자유롭게 적는 칸', sample: '통신사 약정 2년', required: false },
   { key: 'share', header: '공유', help: '선택. 1 = 함께 보기(공동), 0 = 나만 보기(개인). 비우면 개인', sample: '0', required: false },
-  { key: 'depMethod', header: '감가방식', help: '선택. 정액 · 정률 · 직접 입력. 비우면 정액이에요', sample: '', required: false },
+  { key: 'depMethod', header: '감가방식', help: '선택. 정액 · 정률 · 직접 입력. 비우면 정액입니다', sample: '', required: false },
   { key: 'depRate', header: '연감가율', help: '선택. 정률일 때만. 해마다 줄어드는 비율(%) 예: 15', sample: '', required: false },
   { key: 'marketValue', header: '현재시세', help: '선택. 직접 입력일 때만. 지금 시세(원)', sample: '', required: false },
   { key: 'marketValueAt', header: '시세입력일', help: '선택. 직접 입력일 때만. 시세를 적은 날 2026-01-31 형식', sample: '', required: false },
@@ -81,9 +81,9 @@ export function buildTemplateCsv(): string {
  *  기존 자산 자료(엑셀·CSV·영수증·문서)를 AI에 전달할 때 함께 붙여넣습니다. */
 export function buildAiPrompt(): string {
   const L: string[] = [];
-  L.push('당신은 사용자의 기존 자산 자료를 정리하는 도우미예요. 사용자가 제공한 자료(엑셀·CSV·영수증·문서)에서 아래 규칙에 따라 Asset 일괄 등록용 JSON 배열만 출력하세요. 설명 없이 JSON만 출력해요.');
+  L.push('당신은 사용자의 기존 자산 자료를 정리하는 도우미입니다. 사용자가 제공한 자료(엑셀·CSV·영수증·문서)에서 아래 규칙에 따라 Asset 일괄 등록용 JSON 배열만 출력하세요. 설명 없이 JSON만 출력합니다.');
   L.push('');
-  L.push('[출력 형식] JSON 배열. 각 행은 아래 열 이름을 그대로 키로 사용해요.');
+  L.push('[출력 형식] JSON 배열. 각 행은 아래 열 이름을 그대로 키로 사용합니다.');
   L.push('[필드 정의]');
   BULK_COLUMNS.forEach((c) => L.push(`- ${c.header} (${c.required ? '필수' : '선택'}): ${c.help}`));
   L.push('');
@@ -400,7 +400,7 @@ export function prepareBulkImport(text: string, context: BulkContext): BulkResul
 
   const table = parseDelimited(text);
   if (table.length === 0) {
-    return { ...empty, fatal: '표에서 읽을 내용을 찾지 못했어요. 양식을 다시 내려받아 작성해 주세요.' };
+    return { ...empty, fatal: '표에서 읽을 내용을 찾지 못했습니다. 양식을 다시 내려받아 작성해 주세요.' };
   }
 
   const headers = table[0].map((h) => h.trim());
@@ -417,7 +417,7 @@ export function prepareBulkImport(text: string, context: BulkContext): BulkResul
         column: '',
         reason: 'header',
         rawValue: headers.join(', '),
-        message: `머리글에 "${column.header}" 칸이 없어요. 양식의 첫 줄을 삭제하지 말고 그대로 사용해 주세요.`,
+        message: `머리글에 "${column.header}" 칸이 없습니다. 양식의 첫 줄을 삭제하지 말고 그대로 사용해 주세요.`,
       });
     }
   }
@@ -426,7 +426,7 @@ export function prepareBulkImport(text: string, context: BulkContext): BulkResul
       ...empty,
       headers,
       fatal:
-        '머리글 줄에서 "자산이름" 칸을 찾지 못했어요. 양식을 다시 내려받아 첫 줄을 그대로 두고 사용해 주세요.',
+        '머리글 줄에서 "자산이름" 칸을 찾지 못했습니다. 양식을 다시 내려받아 첫 줄을 그대로 두고 사용해 주세요.',
       issues: fileIssues,
     };
   }
@@ -436,7 +436,7 @@ export function prepareBulkImport(text: string, context: BulkContext): BulkResul
     return {
       ...empty,
       headers,
-      fatal: `머리글에 필수 칸 ${missing}이(가) 없어요. 양식의 첫 줄을 삭제하지 말고 그대로 사용해 주세요. 아무것도 저장하지 않았어요.`,
+      fatal: `머리글에 필수 칸 ${missing}이(가) 없습니다. 양식의 첫 줄을 삭제하지 말고 그대로 사용해 주세요. 아무것도 저장하지 않았습니다.`,
       issues: fileIssues,
     };
   }
@@ -444,13 +444,13 @@ export function prepareBulkImport(text: string, context: BulkContext): BulkResul
   // 2) 줄 수 제한 — 넘으면 일부만 등록하지 않고 아무것도 저장하지 않습니다.
   const body = table.slice(1);
   if (body.length === 0) {
-    return { ...empty, headers, fatal: '표에 데이터 줄이 없어요. 예시 두 줄을 삭제하고 보유 자산을 입력해 주세요.' };
+    return { ...empty, headers, fatal: '표에 데이터 줄이 없습니다. 예시 두 줄을 삭제하고 보유 자산을 입력해 주세요.' };
   }
   if (body.length > MAX_BULK_ROWS) {
     return {
       ...empty,
       headers,
-      fatal: `한 번에 ${MAX_BULK_ROWS}줄까지만 등록할 수 있어요. 지금은 ${body.length}줄이라 아무것도 저장하지 않았어요. 파일을 나눠서 업로드해 주세요.`,
+      fatal: `한 번에 ${MAX_BULK_ROWS}줄까지만 등록할 수 있습니다. 지금은 ${body.length}줄이라 아무것도 저장하지 않았습니다. 파일을 나눠서 업로드해 주세요.`,
     };
   }
 
@@ -481,22 +481,22 @@ export function prepareBulkImport(text: string, context: BulkContext): BulkResul
     // 자산이름 — 필수
     const rawName = get('name');
     if (!rawName) {
-      addIssue('name', 'missing', '', '자산이름이 비어 있어요. 자산 이름을 입력해 주세요.');
+      addIssue('name', 'missing', '', '자산이름이 비어 있습니다. 자산 이름을 입력해 주세요.');
     } else if (rawName.length > 120) {
-      addIssue('name', 'invalid', rawName, '자산이름이 너무 길어요. 120자 이내로 입력해 주세요.');
+      addIssue('name', 'invalid', rawName, '자산이름이 너무 깁니다. 120자 이내로 입력해 주세요.');
     }
 
     // 카테고리 — 필수
     const rawCategory = get('category');
     const categoryKey = matchCategoryKey(rawCategory);
     if (!rawCategory) {
-      addIssue('category', 'missing', '', '카테고리가 비어 있어요. 예: 전자기기, 패션잡화, 가전제품, 가구, 기타');
+      addIssue('category', 'missing', '', '카테고리가 비어 있습니다. 예: 전자기기, 패션잡화, 가전제품, 가구, 기타');
     } else if (!categoryKey) {
       addIssue(
         'category',
         'invalid',
         rawCategory,
-        `"${rawCategory}"는(은) 쓰지 않는 카테고리예요. ${CATEGORY_KEYS.map((k) => CATEGORY_META[k].label).join(' · ')} 중에서 입력해 주세요.`,
+        `"${rawCategory}"는(은) 쓰지 않는 카테고리입니다. ${CATEGORY_KEYS.map((k) => CATEGORY_META[k].label).join(' · ')} 중에서 입력해 주세요.`,
       );
     }
 
@@ -504,13 +504,13 @@ export function prepareBulkImport(text: string, context: BulkContext): BulkResul
     const rawStatus = get('status');
     const statusKey = matchStatusKey(rawStatus);
     if (!rawStatus) {
-      addIssue('status', 'missing', '', '상태가 비어 있어요. 예: 사용 중, 보관 중, 판매 준비');
+      addIssue('status', 'missing', '', '상태가 비어 있습니다. 예: 사용 중, 보관 중, 판매 준비');
     } else if (!statusKey) {
       addIssue(
         'status',
         'invalid',
         rawStatus,
-        `"${rawStatus}"는(은) 쓰지 않는 상태예요. ${STATUS_KEYS.map((k) => STATUS_META[k].label).join(' · ')} 중에서 입력해 주세요.`,
+        `"${rawStatus}"는(은) 쓰지 않는 상태입니다. ${STATUS_KEYS.map((k) => STATUS_META[k].label).join(' · ')} 중에서 입력해 주세요.`,
       );
     }
 
@@ -518,20 +518,20 @@ export function prepareBulkImport(text: string, context: BulkContext): BulkResul
     const rawQuantity = get('quantity');
     const quantity = parsePrice(rawQuantity);
     if (!rawQuantity) {
-      addIssue('quantity', 'missing', '', '수량이 비어 있어요. 1 이상의 숫자를 입력해 주세요.');
+      addIssue('quantity', 'missing', '', '수량이 비어 있습니다. 1 이상의 숫자를 입력해 주세요.');
     } else if (quantity === null || quantity < 1) {
-      addIssue('quantity', 'invalid', rawQuantity, '수량은 1 이상의 숫자여야 해요.');
+      addIssue('quantity', 'invalid', rawQuantity, '수량은 1 이상의 숫자여야 합니다.');
     }
 
     // 구매일 — 선택. 적었다면 날짜 형식이어야 합니다.
     const rawPurchaseDate = get('purchaseDate');
     const purchaseDate = normalizeDate(rawPurchaseDate);
     if (rawPurchaseDate && !purchaseDate) {
-      addIssue('purchaseDate', 'invalid', rawPurchaseDate, '구매일을 날짜로 읽을 수 없어요. 2026-01-31 형식으로 입력해 주세요.');
+      addIssue('purchaseDate', 'invalid', rawPurchaseDate, '구매일을 날짜로 읽을 수 없습니다. 2026-01-31 형식으로 입력해 주세요.');
     } else if (purchaseDate) {
       const parsed = parseDateStrict(purchaseDate);
       if (parsed && parsed.getTime() > today.getTime() + dayMs) {
-        addIssue('purchaseDate', 'invalid', rawPurchaseDate, '구매일이 오늘보다 뒤예요. 실제로 산 날짜를 입력해 주세요.');
+        addIssue('purchaseDate', 'invalid', rawPurchaseDate, '구매일이 오늘보다 뒤입니다. 실제로 산 날짜를 입력해 주세요.');
       }
     }
 
@@ -546,22 +546,22 @@ export function prepareBulkImport(text: string, context: BulkContext): BulkResul
     const rawWarranty = get('warrantyEndDate');
     const warrantyEndDate = normalizeDate(rawWarranty);
     if (rawWarranty && !warrantyEndDate) {
-      addIssue('warrantyEndDate', 'invalid', rawWarranty, '보증종료일을 날짜로 읽을 수 없어요. 2026-01-31 형식으로 입력해 주세요.');
+      addIssue('warrantyEndDate', 'invalid', rawWarranty, '보증종료일을 날짜로 읽을 수 없습니다. 2026-01-31 형식으로 입력해 주세요.');
     }
     const rawUseStart = get('useStartDate');
     const useStartDate = normalizeDate(rawUseStart);
     if (rawUseStart && !useStartDate) {
-      addIssue('useStartDate', 'invalid', rawUseStart, '사용시작일을 날짜로 읽을 수 없어요. 2026-01-31 형식으로 입력해 주세요.');
+      addIssue('useStartDate', 'invalid', rawUseStart, '사용시작일을 날짜로 읽을 수 없습니다. 2026-01-31 형식으로 입력해 주세요.');
     }
 
     // 공유 — 선택. 0(나만 보기) 또는 1(함께 보기)만 받고, 비우면 개인으로 등록합니다.
     const rawShare = get('share');
     const shareFlag = parseShareFlag(rawShare);
     if (shareFlag === null) {
-      addIssue('share', 'invalid', rawShare, '공유 칸은 0(나만 보기) 또는 1(함께 보기)로 입력해 주세요. 비우면 나만 보기로 등록돼요.');
+      addIssue('share', 'invalid', rawShare, '공유 칸은 0(나만 보기) 또는 1(함께 보기)로 입력해 주세요. 비우면 나만 보기로 등록됩니다.');
     }
 
-    // 감가 방식 — 선택. 비우면 정액(기존 방식)이에요. 정률·직접 입력은 필요한 값이 모두 있어야 해요.
+    // 감가 방식 — 선택. 비우면 정액(기존 방식)입니다. 정률·직접 입력은 필요한 값이 모두 있어야 합니다.
     const rawDepMethod = get('depMethod');
     const depMethod = parseDepMethodText(rawDepMethod);
     const rawDepRate = get('depRate');
@@ -571,7 +571,7 @@ export function prepareBulkImport(text: string, context: BulkContext): BulkResul
     const marketValue = parsePrice(rawMarketValue);
     const marketValueAt = normalizeDate(rawMarketAt);
     if (depMethod === null) {
-      addIssue('depMethod', 'invalid', rawDepMethod, '감가방식은 정액 · 정률 · 직접 입력 중에서 적어 주세요. 비우면 정액이에요.');
+      addIssue('depMethod', 'invalid', rawDepMethod, '감가방식은 정액 · 정률 · 직접 입력 중에서 적어 주세요. 비우면 정액입니다.');
     } else if (depMethod === 'rate') {
       if (depRate === null) addIssue('depRate', rawDepRate ? 'invalid' : 'missing', rawDepRate, '정률은 연 감가율(%)을 0보다 크고 100보다 작은 숫자로 적어 주세요. 예: 15');
     } else if (depMethod === 'manual') {
@@ -590,7 +590,7 @@ export function prepareBulkImport(text: string, context: BulkContext): BulkResul
       const key = duplicateKey({ name: rawName, brand, model });
       if (seen.has(key)) {
         duplicate = true;
-        addIssue('name', 'duplicate', rawName, '같은 이름·브랜드·모델의 자산이 이미 있어요. 같은 자산을 두 개 가진 경우 아래 "중복 허용"을 켜 주세요.');
+        addIssue('name', 'duplicate', rawName, '같은 이름·브랜드·모델의 자산이 이미 있습니다. 같은 자산을 두 개 가진 경우 아래 "중복 허용"을 켜 주세요.');
       }
       seen.add(key);
     }
@@ -631,7 +631,7 @@ export function prepareBulkImport(text: string, context: BulkContext): BulkResul
           updatedBy: context.userId,
         }
       : null;
-    // 정률·직접 입력만 필드를 붙입니다. 정액이면 예전과 똑같은 모양이에요.
+    // 정률·직접 입력만 필드를 붙입니다. 정액이면 예전과 똑같은 모양입니다.
     const asset: Asset | null =
       baseAsset && !noDepreciation && (depMethod === 'rate' || depMethod === 'manual')
         ? applyDepMethod(baseAsset, { method: depMethod, rate: depRate, marketValue, marketValueAt })

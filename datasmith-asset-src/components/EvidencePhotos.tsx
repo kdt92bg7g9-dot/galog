@@ -61,7 +61,7 @@ export default function EvidencePhotos({
     const room = Math.max(0, limit - items.length);
     if (room === 0) {
       setBusy(false);
-      setError(`안정적인 저장을 위해 한 기록에 사진 ${limit}장까지 첨부할 수 있어요.`);
+      setError(`안정적인 저장을 위해 한 기록에 사진 ${limit}장까지 첨부할 수 있습니다.`);
       if (inputRef.current) inputRef.current.value = '';
       return;
     }
@@ -91,14 +91,14 @@ export default function EvidencePhotos({
         if (!ok) failed += 1;
       } catch (e) {
         failed += 1;
-        setError(e instanceof Error ? e.message : '사진을 저장하지 못했어요.');
+        setError(e instanceof Error ? e.message : '사진을 저장하지 못했습니다.');
       }
     }
 
     await load();
     setBusy(false);
     if (inputRef.current) inputRef.current.value = '';
-    if (failed > 0) setError(`사진 ${failed}장을 저장하지 못했어요. 기기 저장 공간을 확인해 주세요.`);
+    if (failed > 0) setError(`사진 ${failed}장을 저장하지 못했습니다. 기기 저장 공간을 확인해 주세요.`);
   }
 
   async function onRemove(id: string) {
@@ -138,7 +138,7 @@ export default function EvidencePhotos({
             {busy ? '저장 중…' : '사진 추가 — 앨범 · 카메라'}
           </label>
           <p className="sub-2 mt-2 leading-4">
-            누르면 “사진 보관함 / 사진 찍기 / 파일 선택”이 나와요. 자동으로 줄여서 저장해요.
+            누르면 “사진 보관함 / 사진 찍기 / 파일 선택”이 나옵니다. 자동으로 줄여서 저장합니다.
           </p>
 
         </>
@@ -152,7 +152,7 @@ export default function EvidencePhotos({
 
       {items.length === 0 ? (
         <p className="sub mt-2.5">
-          {readOnly ? '첨부된 사진이 없어요.' : '영수증 · 인계 사진 · 신고필증을 남겨 두면 나중에 근거가 돼요.'}
+          {readOnly ? '첨부된 사진이 없습니다.' : '영수증 · 인계 사진 · 신고필증을 남겨 두면 나중에 근거가 됩니다.'}
         </p>
       ) : (
         <ul className="mt-2.5 space-y-2">
@@ -192,8 +192,8 @@ export default function EvidencePhotos({
       )}
 
       <p className="sub-2 mt-2.5 border-t border-slate-200 pt-2">
-        사진은 먼저 이 기기에 저장되며 설정의 사진 포함 계정 백업으로 따로 보관할 수 있어요. 지문(SHA-256)은 사진이 바뀌지 않았는지 확인하는 값이며, 법적 효력을
-        보증하지는 않아요.
+        사진은 먼저 이 기기에 저장되며 설정의 사진 포함 계정 백업으로 따로 보관할 수 있습니다. 지문(SHA-256)은 사진이 바뀌지 않았는지 확인하는 값이며, 법적 효력을
+        보증하지는 않습니다.
         {usage ? ` 저장 공간 ${usage.usedMB}MB / ${usage.quotaMB}MB 사용 중.` : ''}
       </p>
     </section>

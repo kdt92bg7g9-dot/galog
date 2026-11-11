@@ -24,7 +24,7 @@ window.DS_PET_HEALTH = (function () {
   const PEE_COLORS = ['매우 옅은 노란색', '옅은 노란색', '일반적인 노란색', '진한 노란색', '붉은색 또는 분홍색', '갈색', '기타'];
   const PEE_STATUS = ['정상적으로 배뇨', '소변량이 적음', '평소보다 자주 배뇨', '배뇨 시 힘을 줌', '배뇨 시 불편해 보임', '기타'];
   const UT_METHODS = ['시험지', '측정 기기', '동물병원', '기타'];
-  const DISCLAIMER = '건강 분석은 기록한 내용을 바탕으로 한 참고용이에요. 진단을 대신하지 않아요.';
+  const DISCLAIMER = '건강 분석은 기록한 내용을 바탕으로 한 참고용입니다. 진단을 대신하지 않습니다.';
   let PERIOD = 7;
   let SEL = Object.create(null); // 내역 다중 선택 상태 — UI 전용 휘발성 값(백업 스키마 불변)
 
@@ -88,28 +88,28 @@ window.DS_PET_HEALTH = (function () {
     const w7 = walkStats(7), wPrev = walkStatsByRange(7, 14);
     const wst = weightStats(), pst = poopStats(30), pe = peeStats(30);
     if (w7.n && wPrev.min >= 0 && (wPrev.n || w7.n)) {
-      if (w7.min > wPrev.min * 1.2) out.push({ t: 'g', m: '이전 7일보다 산책 시간이 증가했어요.' });
-      else if (w7.min < wPrev.min * 0.8) out.push({ t: 'a', m: '이전 7일보다 산책 시간이 줄었어요. 컨디션을 관찰해 주세요.' });
-      else out.push({ t: 'n', m: '산책 활동량이 비교적 일정하게 유지되고 있어요.' });
-    } else if (!w7.n) out.push({ t: 'n', m: '산책 기록이 더 쌓이면 건강 분석을 보여 드려요.' });
+      if (w7.min > wPrev.min * 1.2) out.push({ t: 'g', m: '이전 7일보다 산책 시간이 증가했습니다.' });
+      else if (w7.min < wPrev.min * 0.8) out.push({ t: 'a', m: '이전 7일보다 산책 시간이 줄었습니다. 컨디션을 관찰해 주세요.' });
+      else out.push({ t: 'n', m: '산책 활동량이 비교적 일정하게 유지되고 있습니다.' });
+    } else if (!w7.n) out.push({ t: 'n', m: '산책 기록이 더 쌓이면 건강 분석을 보여 드립니다.' });
     if (wst.cur && wst.prev && wst.delta !== null) {
       const d = wst.delta;
-      if (Math.abs(d) >= 0.05) out.push({ t: Math.abs(d) > wst.cur.kg * 0.05 ? 'a' : 'n', m: `몸무게가 지난 실측보다 ${d > 0 ? '+' : ''}${d}kg (${wst.pct > 0 ? '+' : ''}${wst.pct}%) 달라졌어요.` });
-      else out.push({ t: 'g', m: '몸무게가 이전 실측과 비슷하게 유지되고 있어요.' });
-    } else if (wst.n < 2) out.push({ t: 'n', m: '몸무게를 잰 기록이 적어서 변화를 보기 어려워요. (산책이 끝날 때 몸무게를 남기면 자동으로 쌓여요)' });
+      if (Math.abs(d) >= 0.05) out.push({ t: Math.abs(d) > wst.cur.kg * 0.05 ? 'a' : 'n', m: `몸무게가 지난 실측보다 ${d > 0 ? '+' : ''}${d}kg (${wst.pct > 0 ? '+' : ''}${wst.pct}%) 달라졌습니다.` });
+      else out.push({ t: 'g', m: '몸무게가 이전 실측과 비슷하게 유지되고 있습니다.' });
+    } else if (wst.n < 2) out.push({ t: 'n', m: '몸무게를 잰 기록이 적어서 변화를 보기 어렵습니다. (산책이 끝날 때 몸무게를 남기면 자동으로 쌓입니다)' });
     if (pst.last) {
-      if (pst.softRun >= 2) out.push({ t: 'a', m: '최근 무른 변이 자꾸 나와요. 사료와 간식을 살펴봐 주세요.' });
-      else if (pst.hardRun >= 2) out.push({ t: 'a', m: '최근 딱딱한 변이 자꾸 나와요. 물을 잘 마시는지 봐 주세요.' });
-      else out.push({ t: 'g', m: `최근 대변 형태는 ${shapeOf(pst.last.shape).t}에 가깝게 유지되고 있어요.` });
-      if (pst.bloodEver || pst.flags >= 2) out.push({ t: 'r', m: '혈변·점액·힘주기 같은 주의 기록이 있어요. 반복되면 수의사와 상담해 보세요.' });
-    } else out.push({ t: 'n', m: '아직 대변 기록이 없어요.' });
+      if (pst.softRun >= 2) out.push({ t: 'a', m: '최근 무른 변이 자꾸 나옵니다. 사료와 간식을 살펴봐 주세요.' });
+      else if (pst.hardRun >= 2) out.push({ t: 'a', m: '최근 딱딱한 변이 자꾸 나옵니다. 물을 잘 마시는지 봐 주세요.' });
+      else out.push({ t: 'g', m: `최근 대변 형태는 ${shapeOf(pst.last.shape).t}에 가깝게 유지되고 있습니다.` });
+      if (pst.bloodEver || pst.flags >= 2) out.push({ t: 'r', m: '혈변·점액·힘주기 같은 주의 기록이 있습니다. 반복되면 수의사와 상담해 보세요.' });
+    } else out.push({ t: 'n', m: '아직 대변 기록이 없습니다.' });
     if (pe.last) {
-      if (pe.red || pe.noVoid) out.push({ t: 'r', m: '소변에 피가 보이거나 소변보기 힘들어한 기록이 있어요. 소변을 아예 못 보면 응급일 수 있으니 빨리 병원에 가 보세요.' });
-      else if (pe.discomfort >= 2) out.push({ t: 'a', m: '소변볼 때 불편해한 기록이 반복돼요. 계속되면 수의사와 상담해 보세요.' });
-      else if (pe.dark >= 2) out.push({ t: 'a', m: '최근 소변 색이 진하게 기록됐어요. 물을 얼마나 마시는지 봐 주세요.' });
-      if (pe.phCur && pe.phPrev && Math.abs(pe.phCur.ph - pe.phPrev.ph) >= 0.5) out.push({ t: 'a', m: `소변 pH가 이전 측정(${pe.phPrev.ph}) 대비 ${pe.phCur.ph}로 변화했어요. 측정 시점·식단에 따라 달라질 수 있어요.` });
-      else if (pe.phCur) out.push({ t: 'n', m: `최근 소변 pH는 ${pe.phCur.ph}로 나왔어요.` });
-    } else out.push({ t: 'n', m: '아직 소변 기록이 없어요.' });
+      if (pe.red || pe.noVoid) out.push({ t: 'r', m: '소변에 피가 보이거나 소변보기 힘들어한 기록이 있습니다. 소변을 아예 못 보면 응급일 수 있으니 빨리 병원에 가 보세요.' });
+      else if (pe.discomfort >= 2) out.push({ t: 'a', m: '소변볼 때 불편해한 기록이 반복됩니다. 계속되면 수의사와 상담해 보세요.' });
+      else if (pe.dark >= 2) out.push({ t: 'a', m: '최근 소변 색이 진하게 기록됐습니다. 물을 얼마나 마시는지 봐 주세요.' });
+      if (pe.phCur && pe.phPrev && Math.abs(pe.phCur.ph - pe.phPrev.ph) >= 0.5) out.push({ t: 'a', m: `소변 pH가 이전 측정(${pe.phPrev.ph}) 대비 ${pe.phCur.ph}로 변화했습니다. 측정 시점·식단에 따라 달라질 수 있습니다.` });
+      else if (pe.phCur) out.push({ t: 'n', m: `최근 소변 pH는 ${pe.phCur.ph}로 나왔습니다.` });
+    } else out.push({ t: 'n', m: '아직 소변 기록이 없습니다.' });
     return out;
   }
   function walkStatsByRange(a, b) { // [a일 전, b일 전) 구간
@@ -120,7 +120,7 @@ window.DS_PET_HEALTH = (function () {
 
   /* ---------- 차트 (SVG · 실측값만) ---------- */
   function lineChart(pts, unit, color) {
-    if (!pts || pts.length < 2) return `<div class="h-empty">기록이 적어서 그래프를 그리지 않았어요. 실측 기록이 2회 이상 쌓이면 보여 드려요.</div>`;
+    if (!pts || pts.length < 2) return `<div class="h-empty">기록이 적어서 그래프를 그리지 않았습니다. 실측 기록이 2회 이상 쌓이면 보여 드립니다.</div>`;
     const W = 640, Hh = 180, P = 28;
     const ys = pts.map(p => p.y), ymin = Math.min(...ys), ymax = Math.max(...ys), span = (ymax - ymin) || 1;
     const X = i => P + i * (W - P * 2) / (pts.length - 1);
@@ -141,11 +141,11 @@ window.DS_PET_HEALTH = (function () {
   function homeCard() {
     const w7 = walkStats(7), wst = weightStats(), pst = poopStats(7), pe = peeStats(30), ins = insights();
     const urgent = ins.find(i => i.t === 'r');
-    const wt = wst.cur ? `${wst.cur.kg}<small>kg</small>${wst.delta !== null && Math.abs(wst.delta) >= 0.05 ? `<em style="font-style:normal;font-size:11px;color:var(--ink-3)"> · 이전 실측 대비 ${wst.delta > 0 ? '+' : ''}${wst.delta}kg</em>` : wst.n < 2 ? '<em style="font-style:normal;font-size:11px;color:var(--ink-3)"> · 실측 1회</em>' : ''}` : '아직 기록이 없어요';
-    const wk = w7.n ? `${w7.n}회 · 총 ${w7.min}분 · ${w7.km.toFixed(1)}km` : '아직 기록이 없어요';
-    const pp = pst.last ? `${shapeOf(pst.last.shape).t} · ${esc(pst.last.color || '')}${pst.softRun >= 2 ? ' · 무른 변 반복' : pst.hardRun >= 2 ? ' · 딱딱한 변 반복' : ''}` : '아직 기록이 없어요';
-    const uu = pe.last ? `${esc(pe.last.color || '')} · ${esc(pe.last.status || '')}${pe.phCur ? ` · pH ${pe.phCur.ph}` : ''}` : '아직 기록이 없어요';
-    const one = urgent ? urgent.m : (ins.find(i => i.t === 'a') || ins.find(i => i.t === 'g') || ins[0] || {}).m || '기록이 쌓이면 건강 인사이트를 보여 드려요.';
+    const wt = wst.cur ? `${wst.cur.kg}<small>kg</small>${wst.delta !== null && Math.abs(wst.delta) >= 0.05 ? `<em style="font-style:normal;font-size:11px;color:var(--ink-3)"> · 이전 실측 대비 ${wst.delta > 0 ? '+' : ''}${wst.delta}kg</em>` : wst.n < 2 ? '<em style="font-style:normal;font-size:11px;color:var(--ink-3)"> · 실측 1회</em>' : ''}` : '아직 기록이 없습니다';
+    const wk = w7.n ? `${w7.n}회 · 총 ${w7.min}분 · ${w7.km.toFixed(1)}km` : '아직 기록이 없습니다';
+    const pp = pst.last ? `${shapeOf(pst.last.shape).t} · ${esc(pst.last.color || '')}${pst.softRun >= 2 ? ' · 무른 변 반복' : pst.hardRun >= 2 ? ' · 딱딱한 변 반복' : ''}` : '아직 기록이 없습니다';
+    const uu = pe.last ? `${esc(pe.last.color || '')} · ${esc(pe.last.status || '')}${pe.phCur ? ` · pH ${pe.phCur.ph}` : ''}` : '아직 기록이 없습니다';
+    const one = urgent ? urgent.m : (ins.find(i => i.t === 'a') || ins.find(i => i.t === 'g') || ins[0] || {}).m || '기록이 쌓이면 건강 인사이트를 보여 드립니다.';
     return `<div class="sec-head"><h2>건강 분석</h2><span class="rule"></span><span class="side"><button class="linkbtn" data-act="route" data-v="report">상세 보고서</button></span></div>
     <div class="card h-card">
       <div class="h-grid">
@@ -164,12 +164,12 @@ window.DS_PET_HEALTH = (function () {
     if (!w) return;
     const ws = (S.weights || []).slice().sort((a, b) => (a.date < b.date ? 1 : -1));
     const latest = ws[0] ? ws[0].kg : '';
-    openModal(`<div class="m-head"><div><h3>산책 종료 · ${w.durationMin}분 ${w.distanceKm}km</h3><div class="s">몸무게는 선택이에요. 재지 않았다면 그대로 두세요</div></div>
+    openModal(`<div class="m-head"><div><h3>산책 종료 · ${w.durationMin}분 ${w.distanceKm}km</h3><div class="s">몸무게는 선택입니다. 재지 않았다면 그대로 두세요</div></div>
       <button class="icon-btn x" data-act="close-modal">✕</button></div>
     <div class="m-body">
       <div class="field"><label>몸무게 (kg) — 선택</label>
         <input class="input" type="number" step="0.05" id="hwKg" value="${latest}" style="font-family:var(--mono)">
-        <div class="tiny muted" style="margin-top:6px">${latest ? '보이는 값은 지난번에 잰 몸무게예요. 새로 쟀다면 고쳐 주세요. 그대로 저장하면 “이전 값 재사용”으로 기록돼요.' : '이전 몸무게 기록이 없어요. 비워 두면 몸무게 없이 저장돼요.'}</div>
+        <div class="tiny muted" style="margin-top:6px">${latest ? '보이는 값은 지난번에 잰 몸무게입니다. 새로 쟀다면 고쳐 주세요. 그대로 저장하면 “이전 값 재사용”으로 기록됩니다.' : '이전 몸무게 기록이 없습니다. 비워 두면 몸무게 없이 저장됩니다.'}</div>
       </div>
       <div class="field" style="margin-top:12px"><label>산책 중 배변·배뇨 — 선택</label>
         <div class="chip-wrap">
@@ -201,7 +201,7 @@ window.DS_PET_HEALTH = (function () {
     window.__hPhoto = null;
     const p = editId ? (S.poops || []).find(x => x.id === editId) : null;
     const d = p ? dtl(p.ts) : dtl((pre && pre.ts) || new Date().toISOString());
-    openModal(`<div class="m-head"><div><h3>${p ? '대변 기록 수정' : '대변 기록'}</h3><div class="s">형태는 수의학 7단계 척도를 참고해요</div></div>
+    openModal(`<div class="m-head"><div><h3>${p ? '대변 기록 수정' : '대변 기록'}</h3><div class="s">형태는 수의학 7단계 척도를 참고합니다</div></div>
       <button class="icon-btn x" data-act="close-modal">✕</button></div>
     <div class="m-body">
       <div class="field"><label>날짜 · 시간</label><input class="input" type="datetime-local" id="hpTs" value="${d}" style="font-family:var(--mono)"></div>
@@ -222,7 +222,7 @@ window.DS_PET_HEALTH = (function () {
       </div>
       <div class="field" style="margin-top:12px"><label>사진 — 선택</label><input type="file" accept="image/*" id="hpPhoto" class="input" style="padding:8px"><div id="hpThumb"></div></div>
       <div class="field" style="margin-top:12px"><label>메모 — 선택</label><input class="input" id="hpMemo" value="${esc((p && p.memo) || '')}" placeholder="예: 산책 중 배변"></div>
-      <div class="alert a" style="margin-top:12px"><span class="ai">i</span><div>혈변이나 반복 설사를 기록하면 건강 분석에서 수의사 상담을 안내해 드려요. 기록 한 번만으로 판단하지는 않아요.</div></div>
+      <div class="alert a" style="margin-top:12px"><span class="ai">i</span><div>혈변이나 반복 설사를 기록하면 건강 분석에서 수의사 상담을 안내해 드립니다. 기록 한 번만으로 판단하지는 않습니다.</div></div>
     </div>
     <div class="m-foot">${p ? `<button class="btn btn-line" data-act="h-poop-del" data-v="${p.id}" style="color:var(--signal)">삭제</button>` : ''}
       <button class="btn btn-line" data-act="close-modal">취소</button>
@@ -231,7 +231,7 @@ window.DS_PET_HEALTH = (function () {
   function peeModal(editId, pre) {
     const p = editId ? (S.pees || []).find(x => x.id === editId) : null;
     const d = p ? dtl(p.ts) : dtl((pre && pre.ts) || new Date().toISOString());
-    openModal(`<div class="m-head"><div><h3>${p ? '소변 기록 수정' : '소변 기록'}</h3><div class="s">색상과 배뇨 상태를 기록해요</div></div>
+    openModal(`<div class="m-head"><div><h3>${p ? '소변 기록 수정' : '소변 기록'}</h3><div class="s">색상과 배뇨 상태를 기록합니다</div></div>
       <button class="icon-btn x" data-act="close-modal">✕</button></div>
     <div class="m-body">
       <div class="field"><label>날짜 · 시간</label><input class="input" type="datetime-local" id="huTs" value="${d}" style="font-family:var(--mono)"></div>
@@ -244,7 +244,7 @@ window.DS_PET_HEALTH = (function () {
         <div class="field"><label>배뇨 시 불편함</label><label class="h-check" style="margin-top:10px"><input type="checkbox" id="huDis" ${(p && p.discomfort) ? 'checked' : ''}> 불편해 보임</label></div>
       </div>
       <div class="field" style="margin-top:12px"><label>메모 — 선택</label><input class="input" id="huMemo" value="${esc((p && p.memo) || '')}"></div>
-      <div class="alert r" style="margin-top:12px"><span class="ai">▲</span><div>소변에 피가 보이거나 소변을 전혀 못 보면 응급일 수 있어요. 바로 수의사에게 가 보세요.</div></div>
+      <div class="alert r" style="margin-top:12px"><span class="ai">▲</span><div>소변에 피가 보이거나 소변을 전혀 못 보면 응급일 수 있습니다. 바로 수의사에게 가 보세요.</div></div>
     </div>
     <div class="m-foot">${p ? `<button class="btn btn-line" data-act="h-pee-del" data-v="${p.id}" style="color:var(--signal)">삭제</button>` : ''}
       <button class="btn btn-line" data-act="close-modal">취소</button>
@@ -253,7 +253,7 @@ window.DS_PET_HEALTH = (function () {
   function utestModal(editId) {
     const t = editId ? (S.utests || []).find(x => x.id === editId) : null;
     const d = t ? dtl(t.ts) : dtl(new Date().toISOString());
-    openModal(`<div class="m-head"><div><h3>${t ? '소변 pH 검사 수정' : '소변 pH 검사'}</h3><div class="s">실제로 잰 값만 저장해요 (선택)</div></div>
+    openModal(`<div class="m-head"><div><h3>${t ? '소변 pH 검사 수정' : '소변 pH 검사'}</h3><div class="s">실제로 잰 값만 저장합니다 (선택)</div></div>
       <button class="icon-btn x" data-act="close-modal">✕</button></div>
     <div class="m-body">
       <div class="grid2">
@@ -265,7 +265,7 @@ window.DS_PET_HEALTH = (function () {
         <div class="field"><label>검사 키트 · 제품 — 선택</label><input class="input" id="htKit" value="${esc((t && t.kit) || '')}"></div>
       </div>
       <div class="field" style="margin-top:12px"><label>메모 — 선택</label><input class="input" id="htMemo" value="${esc((t && t.memo) || '')}"></div>
-      <div class="alert g" style="margin-top:12px"><span class="ai">i</span><div>pH는 식단·측정 시점·소변 상태에 따라 달라져요. 달라지는 흐름 위주로 기록해 주세요. pH만으로 질환을 판단하지 않아요.</div></div>
+      <div class="alert g" style="margin-top:12px"><span class="ai">i</span><div>pH는 식단·측정 시점·소변 상태에 따라 달라집니다. 달라지는 흐름 위주로 기록해 주세요. pH만으로 질환을 판단하지 않습니다.</div></div>
     </div>
     <div class="m-foot">${t ? `<button class="btn btn-line" data-act="h-utest-del" data-v="${t.id}" style="color:var(--signal)">삭제</button>` : ''}
       <button class="btn btn-line" data-act="close-modal">취소</button>
@@ -296,14 +296,14 @@ window.DS_PET_HEALTH = (function () {
       </div></div>
 
     <div class="card h-card" style="margin-top:12px"><div class="h-grid">
-      <div class="h-cell"><div class="k">활동량 (${PERIOD === 0 ? '전체' : '최근 ' + PERIOD + '일'})</div><div class="v">${w.n ? `${w.n}회 · ${w.min}분 · ${w.km.toFixed(1)}km` : '아직 기록이 없어요'}</div>
-        <div class="tiny" style="color:var(--ink-3);margin-top:4px">${wm.n && wmPrev.n ? (wm.min > wmPrev.min ? '이전 주보다 산책 시간이 증가했어요.' : wm.min < wmPrev.min ? '이전 주보다 산책 시간이 줄었어요.' : '이전 주와 비슷해요.') : ''}</div></div>
-      <div class="h-cell"><div class="k">몸무게</div><div class="v">${wst.cur ? `${wst.cur.kg}kg` : '아직 기록이 없어요'}</div>
-        <div class="tiny" style="color:var(--ink-3);margin-top:4px">${wst.delta !== null ? `이전 실측(${wst.prev.kg}kg) 대비 ${wst.delta > 0 ? '+' : ''}${wst.delta}kg (${wst.pct > 0 ? '+' : ''}${wst.pct}%)` : '실측 기록이 적어서 변화를 보기 어려워요'}</div></div>
-      <div class="h-cell"><div class="k">대변</div><div class="v">${pst.last ? `${shapeOf(pst.last.shape).t} · 배변 ${pst.n7}회/7일` : '아직 기록이 없어요'}</div>
-        <div class="tiny" style="color:var(--ink-3);margin-top:4px">${pst.softRun >= 2 ? '무른 변이 반복되고 있어요' : pst.hardRun >= 2 ? '딱딱한 변이 반복되고 있어요' : '형태가 비교적 일정하게 유지되고 있어요'}</div></div>
-      <div class="h-cell"><div class="k">소변 · pH</div><div class="v">${pe.last ? `${esc(pe.last.color || '')} · ${esc(pe.last.status || '')}` : '아직 기록이 없어요'}</div>
-        <div class="tiny" style="color:var(--ink-3);margin-top:4px">${pe.phCur ? `최근 pH ${pe.phCur.ph}${pe.phPrev ? ` · 이전 ${pe.phPrev.ph}` : ''} (${dts(pe.phCur.ts)})` : 'pH 측정 기록이 없어요'}</div></div>
+      <div class="h-cell"><div class="k">활동량 (${PERIOD === 0 ? '전체' : '최근 ' + PERIOD + '일'})</div><div class="v">${w.n ? `${w.n}회 · ${w.min}분 · ${w.km.toFixed(1)}km` : '아직 기록이 없습니다'}</div>
+        <div class="tiny" style="color:var(--ink-3);margin-top:4px">${wm.n && wmPrev.n ? (wm.min > wmPrev.min ? '이전 주보다 산책 시간이 증가했습니다.' : wm.min < wmPrev.min ? '이전 주보다 산책 시간이 줄었습니다.' : '이전 주와 비슷합니다.') : ''}</div></div>
+      <div class="h-cell"><div class="k">몸무게</div><div class="v">${wst.cur ? `${wst.cur.kg}kg` : '아직 기록이 없습니다'}</div>
+        <div class="tiny" style="color:var(--ink-3);margin-top:4px">${wst.delta !== null ? `이전 실측(${wst.prev.kg}kg) 대비 ${wst.delta > 0 ? '+' : ''}${wst.delta}kg (${wst.pct > 0 ? '+' : ''}${wst.pct}%)` : '실측 기록이 적어서 변화를 보기 어렵습니다'}</div></div>
+      <div class="h-cell"><div class="k">대변</div><div class="v">${pst.last ? `${shapeOf(pst.last.shape).t} · 배변 ${pst.n7}회/7일` : '아직 기록이 없습니다'}</div>
+        <div class="tiny" style="color:var(--ink-3);margin-top:4px">${pst.softRun >= 2 ? '무른 변이 반복되고 있습니다' : pst.hardRun >= 2 ? '딱딱한 변이 반복되고 있습니다' : '형태가 비교적 일정하게 유지되고 있습니다'}</div></div>
+      <div class="h-cell"><div class="k">소변 · pH</div><div class="v">${pe.last ? `${esc(pe.last.color || '')} · ${esc(pe.last.status || '')}` : '아직 기록이 없습니다'}</div>
+        <div class="tiny" style="color:var(--ink-3);margin-top:4px">${pe.phCur ? `최근 pH ${pe.phCur.ph}${pe.phPrev ? ` · 이전 ${pe.phPrev.ph}` : ''} (${dts(pe.phCur.ts)})` : 'pH 측정 기록이 없습니다'}</div></div>
     </div></div>
 
     <div class="sec-head"><h2>몸무게 변화 <span style="font-weight:400;font-size:11px;color:var(--ink-3)">— 실측값만 표시</span></h2><span class="rule"></span><span class="side"><button class="linkbtn" data-act="b-open" data-v="weights">일괄 관리</button></span></div>
@@ -313,20 +313,20 @@ window.DS_PET_HEALTH = (function () {
     <div class="card">${barChart(walkDays, '분')}</div>
 
     <div class="sec-head"><h2>대변 형태 기록</h2><span class="rule"></span><span class="side"><button class="linkbtn" data-act="h-poop-add">＋ 추가</button> <button class="linkbtn" data-act="b-open" data-v="poops">일괄 관리</button></span></div>
-    <div class="card">${pst.rows.length ? `<div class="h-rows">${pst.rows.slice(0, 12).map(p => rowHtml('poop', p)).join('')}</div>` : '<div class="h-empty">아직 기록이 없어요.</div>'}</div>
+    <div class="card">${pst.rows.length ? `<div class="h-rows">${pst.rows.slice(0, 12).map(p => rowHtml('poop', p)).join('')}</div>` : '<div class="h-empty">아직 기록이 없습니다.</div>'}</div>
 
     <div class="sec-head"><h2>소변 pH 변화 <span style="font-weight:400;font-size:11px;color:var(--ink-3)">— 측정한 날짜만</span></h2><span class="rule"></span><span class="side"><button class="linkbtn" data-act="h-utest-add">＋ pH 검사</button> <button class="linkbtn" data-act="b-open" data-v="utests">일괄 관리</button></span></div>
     <div class="card">${lineChart(phPts, 'pH', '#42544E')}${pe.tests.length ? `<div class="h-rows" style="margin-top:10px">${pe.tests.slice(0, 8).map(t => rowHtml('utest', t)).join('')}</div>` : ''}</div>
 
     <div class="sec-head"><h2>소변 · 배뇨 기록</h2><span class="rule"></span><span class="side"><button class="linkbtn" data-act="h-pee-add">＋ 추가</button> <button class="linkbtn" data-act="b-open" data-v="pees">일괄 관리</button></span></div>
-    <div class="card">${pe.rows.length ? `<div class="h-rows">${pe.rows.slice(0, 12).map(p => rowHtml('pee', p)).join('')}</div>` : '<div class="h-empty">아직 기록이 없어요.</div>'}</div>
+    <div class="card">${pe.rows.length ? `<div class="h-rows">${pe.rows.slice(0, 12).map(p => rowHtml('pee', p)).join('')}</div>` : '<div class="h-empty">아직 기록이 없습니다.</div>'}</div>
 
     <div class="sec-head"><h2>건강 인사이트</h2><span class="rule"></span></div>
-    <div class="card h-card">${ins.map(i => `<div class="alert ${i.t === 'r' ? 'r' : i.t === 'a' ? 'a' : i.t === 'g' ? 'g' : 'n'}" style="margin-bottom:8px"><span class="ai">${i.t === 'r' ? '▲' : i.t === 'a' ? '!' : 'i'}</span><div>${esc(i.m)}</div></div>`).join('') || '<div class="h-empty">기록이 더 쌓이면 건강 분석을 보여 드려요.</div>'}
-      <div class="tiny" style="color:var(--ink-3);margin-top:6px">${esc(DISCLAIMER)} 품종·나이·체형 정보가 부족해서 적정 체중이나 비만인지는 판단하지 않아요.</div></div>
+    <div class="card h-card">${ins.map(i => `<div class="alert ${i.t === 'r' ? 'r' : i.t === 'a' ? 'a' : i.t === 'g' ? 'g' : 'n'}" style="margin-bottom:8px"><span class="ai">${i.t === 'r' ? '▲' : i.t === 'a' ? '!' : 'i'}</span><div>${esc(i.m)}</div></div>`).join('') || '<div class="h-empty">기록이 더 쌓이면 건강 분석을 보여 드립니다.</div>'}
+      <div class="tiny" style="color:var(--ink-3);margin-top:6px">${esc(DISCLAIMER)} 품종·나이·체형 정보가 부족해서 적정 체중이나 비만인지는 판단하지 않습니다.</div></div>
 
     <div class="sec-head"><h2>건강 기록 내역</h2><span class="rule"></span><span class="side"><label class="h-check" style="margin-right:10px"><input type="checkbox" id="hSelAll" data-act="h-sel-all"> 전체 선택</label><span class="mono">${merged.length}건</span></span></div>
-    <div class="card">${merged.length ? `<div class="h-rows">${merged.map(x => rowHtml(x.k, x.r, true)).join('')}</div>` : '<div class="h-empty">이 기간의 기록이 없어요.</div>'}</div>`;
+    <div class="card">${merged.length ? `<div class="h-rows">${merged.map(x => rowHtml(x.k, x.r, true)).join('')}</div>` : '<div class="h-empty">이 기간의 기록이 없습니다.</div>'}</div>`;
   }
   function rowHtml(kind, r, selOn) {
     const d = dt(r.ts);
@@ -376,7 +376,7 @@ window.DS_PET_HEALTH = (function () {
     return n;
   }
   function addMenuModal() {
-    openModal(`<div class="m-head"><div><h3>기록 추가</h3><div class="s">기록 종류를 고르면 입력 화면이 열려요</div></div>
+    openModal(`<div class="m-head"><div><h3>기록 추가</h3><div class="s">기록 종류를 고르면 입력 화면이 열립니다</div></div>
       <button class="icon-btn x" data-act="close-modal">✕</button></div>
     <div class="m-body"><div class="quick-grid">
       <button class="qbtn" data-act="walk-start"><div class="t">활동 · 산책</div><div class="d">타이머로 시작 · 종료 시 자동 기록</div></button>
@@ -425,14 +425,14 @@ window.DS_PET_HEALTH = (function () {
   }
   function bulkEditModal() {
     const n = selCount();
-    openModal(`<div class="m-head"><div><h3>${n}개 기록 일괄 수정</h3><div class="s">체크한 항목만 바뀌어요. 체크하지 않은 값은 그대로 남아요</div></div>
+    openModal(`<div class="m-head"><div><h3>${n}개 기록 일괄 수정</h3><div class="s">체크한 항목만 바뀝니다. 체크하지 않은 값은 그대로 남습니다</div></div>
       <button class="icon-btn x" data-act="close-modal">✕</button></div>
     <div class="m-body">
       <div class="field"><label class="h-check"><input type="checkbox" id="heTsOn"> 날짜·시간 변경</label>
         <input class="input" type="datetime-local" id="heTs" style="margin-top:6px;font-family:var(--mono)" disabled></div>
       <div class="field" style="margin-top:12px"><label class="h-check"><input type="checkbox" id="heMemoOn"> 메모 변경</label>
         <input class="input" id="heMemo" placeholder="변경할 메모" style="margin-top:6px" disabled></div>
-      <div class="tiny" style="color:var(--ink-3);margin-top:10px">형태·색상·pH처럼 기록마다 다른 값은 한꺼번에 고칠 수 없어요. 각 기록의 수정 버튼을 눌러 주세요.</div>
+      <div class="tiny" style="color:var(--ink-3);margin-top:10px">형태·색상·pH처럼 기록마다 다른 값은 한꺼번에 고칠 수 없습니다. 각 기록의 수정 버튼을 눌러 주세요.</div>
     </div>
     <div class="m-foot"><button class="btn btn-line" data-act="close-modal">취소</button><button class="btn btn-primary" data-act="h-bulk-edit-save">저장</button></div>`, true);
   }
@@ -442,23 +442,23 @@ window.DS_PET_HEALTH = (function () {
     if ((ph('heMemoOn') || {}).checked) patch.memo = ((ph('heMemo') || {}).value || '').trim();
     if (!patch.ts && patch.memo === undefined) { toast('변경할 항목을 체크해 주세요'); return; }
     const n = bulkEditApply({ poops: S.poops || [], pees: S.pees || [], utests: S.utests || [] }, partitionKeys(), patch);
-    SEL = Object.create(null); closeModal(); save(); render(); toast(n + '개 기록을 수정했어요');
+    SEL = Object.create(null); closeModal(); save(); render(); toast(n + '개 기록을 수정했습니다');
   }
   function bulkDelModal() {
     const n = selCount();
     openModal(`<div class="m-head"><div><h3>기록 삭제 확인</h3></div><button class="icon-btn x" data-act="close-modal">✕</button></div>
-    <div class="m-body"><div class="alert r"><span class="ai">▲</span><div>선택한 <b>${n}개</b> 기록을 삭제할까요? 삭제하면 되돌릴 수 없어요.</div></div>
-    <div class="tiny" style="color:var(--ink-3);margin-top:10px">선택한 기록만 삭제돼요. 다른 종류나 다른 반려동물의 기록은 그대로예요.</div></div>
+    <div class="m-body"><div class="alert r"><span class="ai">▲</span><div>선택한 <b>${n}개</b> 기록을 삭제할까요? 삭제하면 되돌릴 수 없습니다.</div></div>
+    <div class="tiny" style="color:var(--ink-3);margin-top:10px">선택한 기록만 삭제됩니다. 다른 종류나 다른 반려동물의 기록은 그대로입니다.</div></div>
     <div class="m-foot"><button class="btn btn-line" data-act="close-modal">취소</button><button class="btn btn-sig" data-act="h-bulk-del-go">삭제</button></div>`, true);
   }
   function bulkDelGo() {
     const arrs = { poops: S.poops || [], pees: S.pees || [], utests: S.utests || [] };
     const n = bulkDelete(arrs, partitionKeys());
     S.poops = arrs.poops; S.pees = arrs.pees; S.utests = arrs.utests;
-    SEL = Object.create(null); closeModal(); save(); render(); toast(n + '개 기록을 삭제했어요. 건강 분석에도 바로 반영돼요');
+    SEL = Object.create(null); closeModal(); save(); render(); toast(n + '개 기록을 삭제했습니다. 건강 분석에도 바로 반영됩니다');
   }
 
-  /* ---------- 산책 기록 수정 창에 붙는 「배변 · 배뇨」 칸 — 이 산책에 연결된 기록을 보여 주고, 추가·수정하면 건강(배변·배뇨) 내역에 그대로 쌓여요 ---------- */
+  /* ---------- 산책 기록 수정 창에 붙는 「배변 · 배뇨」 칸 — 이 산책에 연결된 기록을 보여 주고, 추가·수정하면 건강(배변·배뇨) 내역에 그대로 쌓입니다 ---------- */
   function walkLogHtml(walkId) {
     const ps = (S.poops || []).filter(x => x.walkId === walkId).map(x => ({ k: 'poop', r: x }));
     const us = (S.pees || []).filter(x => x.walkId === walkId).map(x => ({ k: 'pee', r: x }));
@@ -468,9 +468,9 @@ window.DS_PET_HEALTH = (function () {
       const t = o.k === 'poop' ? `대변 · ${shapeOf(r.shape).v}단계 ${shapeOf(r.shape).t}${r.color ? ' · ' + esc(r.color) : ''}` : `소변 · ${esc(r.color || '')}${r.status ? ' · ' + esc(r.status) : ''}`;
       return `<button type="button" class="act-row" data-act="h-walk-rec" data-k="${o.k}" data-v="${r.id}" data-walk="${walkId}" style="width:100%;text-align:left;margin-top:6px"><div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600">${t}</div><div class="tiny muted">${tm} · 눌러서 수정</div></div></button>`;
     }).join('');
-    return `<div class="field" style="margin-top:12px"><label>배변 · 배뇨 — 이 산책 중 기록 ${all.length}건</label>${rows || '<div class="tiny muted" style="margin-top:6px">연결된 기록이 없어요.</div>'}
+    return `<div class="field" style="margin-top:12px"><label>배변 · 배뇨 — 이 산책 중 기록 ${all.length}건</label>${rows || '<div class="tiny muted" style="margin-top:6px">연결된 기록이 없습니다.</div>'}
       <div class="chip-wrap" style="margin-top:8px"><button type="button" class="chip" data-act="h-walk-add" data-k="poop" data-v="${walkId}">대변 추가</button><button type="button" class="chip" data-act="h-walk-add" data-k="pee" data-v="${walkId}">소변 추가</button></div>
-      <div class="tiny muted" style="margin-top:6px">추가·수정한 기록은 건강 탭의 배변·배뇨 내역에도 쌓여요. 위에 고친 내용은 그대로 이어서 저장할 수 있어요.</div></div>`;
+      <div class="tiny muted" style="margin-top:6px">추가·수정한 기록은 건강 탭의 배변·배뇨 내역에도 쌓입니다. 위에 고친 내용은 그대로 이어서 저장할 수 있습니다.</div></div>`;
   }
   function stashWalk() {
     const ids = ['wnDate', 'wnTime', 'wnMin', 'wnKm', 'wnPlace', 'wnMet', 'wnKg', 'wnNote'], o = {};
@@ -502,7 +502,7 @@ window.DS_PET_HEALTH = (function () {
     S.poops = S.poops || [];
     if (editId) { const i = S.poops.findIndex(x => x.id === editId); if (i >= 0) S.poops[i] = rec; }
     else S.poops.push(rec);
-    window.__hPhoto = null; closeModal(); save(); render(); toast(editId ? '대변 기록을 수정했어요' : '대변 기록을 저장했어요'); backToWalk();
+    window.__hPhoto = null; closeModal(); save(); render(); toast(editId ? '대변 기록을 수정했습니다' : '대변 기록을 저장했습니다'); backToWalk();
   }
   function savePee(editId, walkId) {
     const ts = (ph('huTs') || {}).value; if (!ts) { toast('날짜를 확인해 주세요'); return; }
@@ -514,7 +514,7 @@ window.DS_PET_HEALTH = (function () {
     S.pees = S.pees || [];
     if (editId) { const i = S.pees.findIndex(x => x.id === editId); if (i >= 0) S.pees[i] = rec; }
     else S.pees.push(rec);
-    closeModal(); save(); render(); toast(editId ? '소변 기록을 수정했어요' : '소변 기록을 저장했어요'); backToWalk();
+    closeModal(); save(); render(); toast(editId ? '소변 기록을 수정했습니다' : '소변 기록을 저장했습니다'); backToWalk();
   }
   function saveUtest(editId) {
     const ts = (ph('htTs') || {}).value; if (!ts) { toast('검사 날짜를 확인해 주세요'); return; }
@@ -524,14 +524,14 @@ window.DS_PET_HEALTH = (function () {
     S.utests = S.utests || [];
     if (editId) { const i = S.utests.findIndex(x => x.id === editId); if (i >= 0) S.utests[i] = rec; }
     else S.utests.push(rec);
-    closeModal(); save(); render(); toast('pH 검사 기록을 저장했어요');
+    closeModal(); save(); render(); toast('pH 검사 기록을 저장했습니다');
   }
   function del(kind, id) {
     const nm = { poop: '대변', pee: '소변', utest: 'pH 검사' }[kind];
-    if (!window.confirm(nm + ' 기록을 삭제할까요?\n삭제하면 되돌릴 수 없어요.')) return;
+    if (!window.confirm(nm + ' 기록을 삭제할까요?\n삭제하면 되돌릴 수 없습니다.')) return;
     const key = { poop: 'poops', pee: 'pees', utest: 'utests' }[kind];
     S[key] = (S[key] || []).filter(x => x.id !== id);
-    save(); render(); toast('삭제했어요. 건강 분석에도 바로 반영돼요');
+    save(); render(); toast('삭제했습니다. 건강 분석에도 바로 반영됩니다');
   }
   document.addEventListener('click', (e) => {
     const el = e.target.closest('[data-act]'); if (!el) return;
@@ -570,7 +570,7 @@ window.DS_PET_HEALTH = (function () {
         w.note = ((ph('hwNote') || {}).value || '').trim() || w.note || '';
         closeModal(); save(); render();
         if (window.WalkParty && window.WalkParty.syncWalk) window.WalkParty.syncWalk(w, w.start);
-        toast(`몸무게 ${w.weightKg ? (w.weightKg + 'kg' + (src === 'carried' ? ' (이전 값 재사용)' : ' (직접 측정)')) : '없이'} 저장했어요`);
+        toast(`몸무게 ${w.weightKg ? (w.weightKg + 'kg' + (src === 'carried' ? ' (이전 값 재사용)' : ' (직접 측정)')) : '없이'} 저장했습니다`);
         break;
       }
       case 'h-end-poop': {

@@ -49,7 +49,7 @@ export function clearLogs(): void {
 
 export function logsAsText(): string {
   const list = loadLogs();
-  if (list.length === 0) return '기록된 오류가 없어요.';
+  if (list.length === 0) return '기록된 오류가 없습니다.';
   const head = `DATASMITH Asset 오류 기록 (${list.length}건)\n브라우저: ${isBrowser() ? navigator.userAgent : '-'}\n`;
   return (
     head +

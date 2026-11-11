@@ -33,7 +33,7 @@
     var list = (window.DS_SERVICES || []).filter(function (x) { return x.svc && x.features; });
     var ov = document.createElement('div'); ov.id = 'ds-cat'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'ds-cat-t');
     var html = '<div class="sh"><div class="hd"><h2 id="ds-cat-t">DATASMITH 서비스 둘러보기</h2><button type="button" class="x" data-c="close" aria-label="닫기">✕</button></div>' +
-      '<p class="lead">계정 하나로 ' + list.length + '개 서비스를 쓸 수 있어요. Wealth · Health · Social 세 묶음으로 나뉘어 있어요. 서비스별 주요 기능과 필요한 멤버십을 확인하고 가입해 보세요.</p>';
+      '<p class="lead">계정 하나로 ' + list.length + '개 서비스를 쓸 수 있습니다. Wealth · Health · Social 세 묶음으로 나뉘어 있습니다. 서비스별 주요 기능과 필요한 멤버십을 확인하고 가입해 보세요.</p>';
     var ordered = [], heads = {};
     (window.DS_GROUPS ? window.DS_GROUPS(list) : [{ cat: null, items: list }]).forEach(function (g) { g.items.forEach(function (x, n) { if (n === 0 && g.cat) heads[x.key] = g.cat; ordered.push(x); }); });
     ordered.forEach(function (x) {
@@ -46,7 +46,7 @@
         (x.accessNote ? '<p class="nt">' + esc(x.accessNote) + '</p>' : '') +
         '<button type="button" class="go" data-c="signup">' + (x.tierOnly ? 'Business 코드로 가입하기' : '가입하고 시작하기') + '</button></section>';
     });
-    html += '<p class="ft">가입 후 멤버십에 따라 쓸 수 있는 서비스가 달라져요. 내 계정에서 언제든 확인하고 바꿀 수 있어요. 이용 코드는 <a href="mailto:admin@datasmith.co.kr?subject=%5B%EC%9D%B4%EC%9A%A9%20%EC%BD%94%EB%93%9C%20%EB%AC%B8%EC%9D%98%5D&body=%EC%9D%B4%EC%9A%A9%20%EC%BD%94%EB%93%9C%28%EB%A9%A4%EB%B2%84%EC%8B%AD%29%20%EA%B4%80%EB%A0%A8%20%EB%AC%B8%EC%9D%98%EC%9E%85%EB%8B%88%EB%8B%A4.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EC%9D%B4%EC%9A%A9%ED%95%98%EB%A0%A4%EB%8A%94%20%EC%84%9C%EB%B9%84%EC%8A%A4%C2%B7%EB%93%B1%EA%B8%89%3A%20%0A%E2%80%94%20%EB%AC%B8%EC%9D%98%20%EB%82%B4%EC%9A%A9%3A%20">관리팀</a>에 문의해 주세요.</p></div>';
+    html += '<p class="ft">가입 후 멤버십에 따라 쓸 수 있는 서비스가 달라집니다. 내 계정에서 언제든 확인하고 바꿀 수 있습니다. 이용 코드는 <a href="mailto:admin@datasmith.co.kr?subject=%5B%EC%9D%B4%EC%9A%A9%20%EC%BD%94%EB%93%9C%20%EB%AC%B8%EC%9D%98%5D&body=%EC%9D%B4%EC%9A%A9%20%EC%BD%94%EB%93%9C%28%EB%A9%A4%EB%B2%84%EC%8B%AD%29%20%EA%B4%80%EB%A0%A8%20%EB%AC%B8%EC%9D%98%EC%9E%85%EB%8B%88%EB%8B%A4.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EC%9D%B4%EC%9A%A9%ED%95%98%EB%A0%A4%EB%8A%94%20%EC%84%9C%EB%B9%84%EC%8A%A4%C2%B7%EB%93%B1%EA%B8%89%3A%20%0A%E2%80%94%20%EB%AC%B8%EC%9D%98%20%EB%82%B4%EC%9A%A9%3A%20">관리팀</a>에 문의해 주세요.</p></div>';
     ov.innerHTML = html;
     var prev = document.activeElement;
     function close(act) { document.removeEventListener('keydown', key, true); ov.remove(); try { if (prev && prev.focus) prev.focus(); } catch (e) {} if (act === 'signup' && opts.onSignup) opts.onSignup(); }

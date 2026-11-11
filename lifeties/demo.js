@@ -1,7 +1,7 @@
-/* Lifeties 둘러보기 — 코드를 입력하면 로그인 없이 샘플 기록으로 화면을 둘러봐요.
-   · 서버에는 아무것도 보내지 않고, 기록은 이 화면을 닫으면 사라져요(메모리에만 있어요).
-   · 코드는 해시로만 들어 있어요. 샘플 데이터라서 코드가 알려져도 개인 정보는 없어요.
-   · 코드를 바꾸려면 CODE_HASH 를 새 코드의 SHA-256 으로 바꿔요. */
+/* Lifeties 둘러보기 — 코드를 입력하면 로그인 없이 샘플 기록으로 화면을 둘러봅니다.
+   · 서버에는 아무것도 보내지 않고, 기록은 이 화면을 닫으면 사라져요(메모리에만 있습니다).
+   · 코드는 해시로만 들어 있습니다. 샘플 데이터라서 코드가 알려져도 개인 정보는 없습니다.
+   · 코드를 바꾸려면 CODE_HASH 를 새 코드의 SHA-256 으로 바꿉니다. */
 (function () {
   var CODE_HASH = 'e9fcc34d4cd9e9029fc45fc7a28c578bfc4cce91a57c73531e9f3f943b702df7';
   function sha(t) { return crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)).then(function (b) { return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }); }

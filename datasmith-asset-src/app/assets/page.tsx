@@ -198,10 +198,10 @@ export default function AssetsPage() {
       {ready && filtered.length === 0 ? (
         <p className="card px-4 py-6 text-center text-[12.5px] leading-5 text-slate-500">
           {assets.length === 0
-            ? '등록된 자산이 없어요.'
+            ? '등록된 자산이 없습니다.'
             : shareFilter === 'shared'
-              ? '아직 함께 보는 자산이 없어요. 자산을 열어 [자산 정보 공유]를 선택해 주세요.'
-              : '조건에 맞는 자산이 없어요.'}
+              ? '아직 함께 보는 자산이 없습니다. 자산을 열어 [자산 정보 공유]를 선택해 주세요.'
+              : '조건에 맞는 자산이 없습니다.'}
         </p>
       ) : (
         <ul className="grid grid-cols-1 gap-2 md:grid-cols-2">

@@ -26,17 +26,17 @@
     var dark = document.documentElement.getAttribute('data-ds-theme') !== 'light';
     var ov = document.createElement('div'); ov.id = 'ds-rl'; ov.setAttribute('role', 'alertdialog'); ov.setAttribute('aria-modal', 'true');
     ov.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px;font-family:inherit';
-    var msg = kind === 'burst' ? '같은 내용을 짧은 시간에 너무 많이 불러와 10분 동안 잠시 멈췄어요. 화면을 닫았다가 10분 뒤에 다시 열어 주세요. 저장된 기록은 안전해요.'
-      : '오늘 불러올 수 있는 사진·기록 양을 모두 썼어요. 서버를 안정적으로 지키기 위한 하루 한도예요. 자정(한국 시간)에 다시 열려요. 기록 입력·저장은 계속 할 수 있어요.';
-    ov.innerHTML = '<div style="width:100%;max-width:400px;box-sizing:border-box;padding:22px 20px 18px;border-radius:16px;background:' + (dark ? '#1A1A1E' : '#FFFFFF') + ';color:' + (dark ? '#F4F3EF' : '#0A0A0B') + '"><h2 style="margin:0 0 10px;font-size:17px;line-height:1.5">잠시 쉬어갈게요</h2><p style="margin:0;font-size:13.5px;line-height:1.75;word-break:keep-all">' + msg + '</p><button type="button" id="ds-rl-x" style="margin-top:14px;width:100%;min-height:46px;border-radius:10px;border:1px solid currentColor;background:none;color:inherit;font:inherit;font-size:14px;cursor:pointer">확인</button></div>';
+    var msg = kind === 'burst' ? '같은 내용을 짧은 시간에 너무 많이 불러와 10분 동안 잠시 멈췄습니다. 화면을 닫았다가 10분 뒤에 다시 열어 주세요. 저장된 기록은 안전합니다.'
+      : '오늘 불러올 수 있는 사진·기록 양을 모두 썼습니다. 서버를 안정적으로 지키기 위한 하루 한도입니다. 자정(한국 시간)에 다시 열립니다. 기록 입력·저장은 계속 할 수 있습니다.';
+    ov.innerHTML = '<div style="width:100%;max-width:400px;box-sizing:border-box;padding:22px 20px 18px;border-radius:16px;background:' + (dark ? '#1A1A1E' : '#FFFFFF') + ';color:' + (dark ? '#F4F3EF' : '#0A0A0B') + '"><h2 style="margin:0 0 10px;font-size:17px;line-height:1.5">잠시 쉬어가겠습니다</h2><p style="margin:0;font-size:13.5px;line-height:1.75;word-break:keep-all">' + msg + '</p><button type="button" id="ds-rl-x" style="margin-top:14px;width:100%;min-height:46px;border-radius:10px;border:1px solid currentColor;background:none;color:inherit;font:inherit;font-size:14px;cursor:pointer">확인</button></div>';
     (document.body || document.documentElement).appendChild(ov); ov.querySelector('#ds-rl-x').onclick = function () { ov.remove(); };
   }
   function blocked(kind) {
     notice(kind);
     return Promise.resolve(new Response(JSON.stringify({ message: 'download_limit', kind: kind }), { status: 429, headers: { 'Content-Type': 'application/json' } }));
   }
-  /* 최고관리자(super_admin)는 이 한도를 적용하지 않아요. 역할은 기존 datasmith_my_role 로 확인하고(10분에 한 번만),
-     결과를 이 브라우저에 잠깐 기억해 둬요. 확인 전·확인 실패 때는 일반 이용자와 똑같이 한도가 적용돼요(보수적). */
+  /* 최고관리자(super_admin)는 이 한도를 적용하지 않습니다. 역할은 기존 datasmith_my_role 로 확인하고(10분에 한 번만),
+     결과를 이 브라우저에 잠깐 기억해 둡니다. 확인 전·확인 실패 때는 일반 이용자와 똑같이 한도가 적용돼요(보수적). */
   var SAK = 'ds-rl.sa', SA_TTL = 600000;
   function saRead() { try { var v = String(localStorage.getItem(SAK) || '').split('|'); return { sa: v[0] === '1', t: +v[1] || 0 }; } catch (e) { return { sa: false, t: 0 }; } }
   function setSuper(isSa) { try { localStorage.setItem(SAK, (isSa ? '1' : '0') + '|' + Date.now()); } catch (e) {} }

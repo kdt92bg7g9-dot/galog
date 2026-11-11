@@ -48,10 +48,10 @@ export default function BackupPanel() {
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 4000);
       setMessage(
-        `내려받았어요 — 자산 ${payload.counts.assets} · 처분 ${payload.counts.disposals} · 사진 ${payload.counts.photos}장`,
+        `내려받았습니다 — 자산 ${payload.counts.assets} · 처분 ${payload.counts.disposals} · 사진 ${payload.counts.photos}장`,
       );
     } catch (e) {
-      setError(e instanceof Error ? e.message : '내보내지 못했어요. 잠시 뒤 다시 눌러 주세요.');
+      setError(e instanceof Error ? e.message : '내보내지 못했습니다. 잠시 뒤 다시 눌러 주세요.');
     } finally {
       setBusy(false);
     }
@@ -62,8 +62,8 @@ export default function BackupPanel() {
     if (!file) return;
     setError('');
     setMessage('');
-    if(file.size>25*1024*1024){setError('백업 파일은 25MB 이하만 불러올 수 있어요.');return;}
-    let text:string;try{text=await file.text();}catch{setError('파일을 읽지 못했어요. 다시 선택해 주세요.');return;}
+    if(file.size>25*1024*1024){setError('백업 파일은 25MB 이하만 불러올 수 있습니다.');return;}
+    let text:string;try{text=await file.text();}catch{setError('파일을 읽지 못했습니다. 다시 선택해 주세요.');return;}
     const parsed = parseBackup(text);
     if (!parsed.ok) {
       setError(parsed.error);
@@ -79,7 +79,7 @@ export default function BackupPanel() {
 
   async function onRestore(mode: 'replace' | 'merge') {
     if (!pendingText) return;
-    if(mode==='replace'&&!window.confirm('현재 기록을 백업 내용으로 교체해요. 이 변경은 계정과 다른 기기에도 반영돼요. 계속할까요?'))return;
+    if(mode==='replace'&&!window.confirm('현재 기록을 백업 내용으로 교체합니다. 이 변경은 계정과 다른 기기에도 반영됩니다. 계속할까요?'))return;
     const parsed = parseBackup(pendingText);
     if (!parsed.ok) {
       setError(parsed.error);
@@ -91,12 +91,12 @@ export default function BackupPanel() {
       const r = await restoreBackup(parsed.payload, mode);
       setMessage(
         `${mode === 'replace' ? '교체' : '합치기'} 완료 — 자산 ${r.assets} · 처분 ${r.disposals} · 거래 ${r.transactions} · 사진 ${r.photos}장` +
-          (r.photoFailures > 0 ? ` (사진 ${r.photoFailures}장은 복구하지 못했어요)` : ''),
+          (r.photoFailures > 0 ? ` (사진 ${r.photoFailures}장은 복구하지 못했습니다)` : ''),
       );
       setPendingText('');
       refresh();
     } catch (e) {
-      setError(e instanceof Error ? e.message : '복구하지 못했어요. 파일을 확인하고 다시 눌러 주세요.');
+      setError(e instanceof Error ? e.message : '복구하지 못했습니다. 파일을 확인하고 다시 눌러 주세요.');
     } finally {
       setBusy(false);
     }
@@ -107,10 +107,10 @@ export default function BackupPanel() {
       setConfirmWipe(true);
       return;
     }
-    if(!window.confirm('계정의 현재 기록을 모두 삭제해요. 계정과 다른 기기에도 반영돼요. 별도 백업 파일은 남아요. 계속할까요?'))return;
+    if(!window.confirm('계정의 현재 기록을 모두 삭제합니다. 계정과 다른 기기에도 반영됩니다. 별도 백업 파일은 남습니다. 계속할까요?'))return;
     setBusy(true);setError('');
-    try{await clearAllData();setConfirmWipe(false);setMessage('기록 삭제를 요청했어요. 「계정에 저장됨」 표시를 확인해 주세요. 별도 백업은 남아요.');refresh();}
-    catch(e){setError(e instanceof Error?e.message:'삭제하지 못했어요. 기록은 그대로예요. 연결을 확인하고 다시 눌러 주세요.');}finally{setBusy(false);}
+    try{await clearAllData();setConfirmWipe(false);setMessage('기록 삭제를 요청했습니다. 「계정에 저장됨」 표시를 확인해 주세요. 별도 백업은 남습니다.');refresh();}
+    catch(e){setError(e instanceof Error?e.message:'삭제하지 못했습니다. 기록은 그대로입니다. 연결을 확인하고 다시 눌러 주세요.');}finally{setBusy(false);}
   }
 
   return (
@@ -123,11 +123,11 @@ export default function BackupPanel() {
       </div>
 
       <p className="sub mt-1.5">
-        변경은 계정에 자동 저장돼요. 다만 사진과 기록은 파일로 한 번 더 백업해 두세요.
+        변경은 계정에 자동 저장됩니다. 다만 사진과 기록은 파일로 한 번 더 백업해 두세요.
       </p>
 
       <button type="button" onClick={() => void onExport()} className="btn-primary mt-2.5 w-full" disabled={busy}>
-        {busy ? '처리 중이에요.' : '파일로 내려받기 (사진 포함)'}
+        {busy ? '처리 중입니다.' : '파일로 내려받기 (사진 포함)'}
       </button>
 
       <input
@@ -189,10 +189,10 @@ export default function BackupPanel() {
           }`}
           disabled={busy}
         >
-          {confirmWipe ? '정말 전부 삭제해요 — 한 번 더 누르세요' : '계정 기록 전체 삭제'}
+          {confirmWipe ? '정말 전부 삭제합니다 — 한 번 더 누르세요' : '계정 기록 전체 삭제'}
         </button>
         <p className="sub-2 mt-1.5">
-          계정과 다른 기기의 현재 기록에도 반영돼요. 회원 탈퇴나 별도 계정 백업 삭제는 아니에요. 먼저 파일 백업을 보관해 주세요.
+          계정과 다른 기기의 현재 기록에도 반영됩니다. 회원 탈퇴나 별도 계정 백업 삭제는 아닙니다. 먼저 파일 백업을 보관해 주세요.
         </p>
       </div>
     </section>

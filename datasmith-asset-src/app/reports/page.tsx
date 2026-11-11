@@ -48,7 +48,7 @@ export default function Reports(){
         <span aria-hidden>←</span> 홈
       </Link>
       <h1 className="t-title mt-1">처분 보고서</h1>
-      <p className="sub mt-1">이 달에 처분을 마친 자산의 돈 흐름을 정리해요.</p>
+      <p className="sub mt-1">이 달에 처분을 마친 자산의 돈 흐름을 정리합니다.</p>
     </header>
 
     {/* 조회 월 */}
@@ -69,8 +69,8 @@ export default function Reports(){
       <h2 className="h-sec">처분 요약</h2>
       {report.count===0 ? (
         <>
-          <p className="sub mt-2">이 달에 완료된 처분이 없어요.</p>
-          <p className="sub-2 mt-1">조회 월을 바꾸거나, 처분 관리에서 기록을 완료하면 이곳에 집계돼요.</p>
+          <p className="sub mt-2">이 달에 완료된 처분이 없습니다.</p>
+          <p className="sub-2 mt-1">조회 월을 바꾸거나, 처분 관리에서 기록을 완료하면 이곳에 집계됩니다.</p>
         </>
       ) : (
         <>
@@ -105,7 +105,7 @@ export default function Reports(){
               <strong className="stmt-value num text-slate-700">{formatKrw(report.refunds)}</strong>
             </div>
           </div>
-          <p className="sub-2 mt-2">보증금·구매 취소 환불은 판매 수익에 포함하지 않았어요.</p>
+          <p className="sub-2 mt-2">보증금·구매 취소 환불은 판매 수익에 포함하지 않았습니다.</p>
         </>
       )}
       <button
@@ -129,14 +129,14 @@ export default function Reports(){
           <p className="sub mt-1">판매 {usage.count}건 · 보유 기간 합계 {usage.totalDays}일</p>
           <p className="sub mt-1">판매 비용 포함: 하루 {Math.abs(usage.netDailyCost??0).toLocaleString('ko-KR',{maximumFractionDigits:1})}원{(usage.netDailyCost??0)<0?' 이익':''}</p>
         </>
-      :<p className="sub mt-2">구매일·구매가·대금 받은 날이 있는 판매를 완료하면 표시돼요.</p>}
-      <p className="sub-2 mt-2">구매가와 처분 금액의 차액 합계 ÷ 보유 일수 합계. 여러 자산의 날짜가 겹칠 수 있어 내 하루 전체 지출이나 실제 대여 요금은 아니에요.{usage.excluded?` 날짜·자산 정보 누락 또는 중복 판매 ${usage.excluded}건 제외.`:''}</p>
+      :<p className="sub mt-2">구매일·구매가·대금 받은 날이 있는 판매를 완료하면 표시됩니다.</p>}
+      <p className="sub-2 mt-2">구매가와 처분 금액의 차액 합계 ÷ 보유 일수 합계. 여러 자산의 날짜가 겹칠 수 있어 내 하루 전체 지출이나 실제 대여 요금은 아닙니다.{usage.excluded?` 날짜·자산 정보 누락 또는 중복 판매 ${usage.excluded}건 제외.`:''}</p>
     </section>
 
     <section className="card card-pad mt-2.5">
       <h3 className="h-sec">방법별 집계</h3>
       {report.byMethod.map(m=><div key={m.key} className="stmt-row"><span>{m.label} · {m.count}건</span><strong>{formatSignedKrw(m.net)}</strong></div>)}
-      {report.count===0?<p className="sub mt-2">완료된 기록이 없어요. 진행 중인 기록은 합계에 포함되지 않아요.</p>:null}
+      {report.count===0?<p className="sub mt-2">완료된 기록이 없습니다. 진행 중인 기록은 합계에 포함되지 않습니다.</p>:null}
     </section>
 
     <section className="card card-pad mt-2.5">
@@ -153,7 +153,7 @@ export default function Reports(){
           </Link>
         );
       })}
-      <p className="sub-2 mt-2">예상 금액을 입력하지 않은 기록은 0원으로 간주하지 않아요.</p>
+      <p className="sub-2 mt-2">예상 금액을 입력하지 않은 기록은 0원으로 간주하지 않습니다.</p>
     </section>
   </main>
  );

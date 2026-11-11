@@ -8,11 +8,11 @@ export function createSessionGuard(client:GuardClient,scope:(uid:string|null)=>v
  let alive=true,epoch=0,identity:string|null=null,expires=0,flight:Promise<void>|null=null,flightEpoch=-1;
  let state:GuardState={userId:null,checked:false,blocked:true,needsLogin:false,message:''};
  const emit=(patch:Partial<GuardState>)=>{if(!alive)return;state={...state,...patch};publish({...state});};
- function invalidate(message='로그인이 필요해요.'){
+ function invalidate(message='로그인이 필요합니다.'){
   epoch++;identity=null;expires=0;scope(null);emit({userId:null,checked:true,blocked:true,needsLogin:true,message});
  }
- function suspendForAccountChange(){epoch++;identity=null;expires=0;scope(null);emit({userId:null,checked:false,blocked:true,needsLogin:false,message:'로그인 계정을 확인하고 있어요.'});}
- function transient(){const usable=!!identity&&expires>Date.now()/1000;if(!usable)scope(null);emit({userId:identity,checked:true,blocked:!usable,needsLogin:false,message:usable?'연결을 다시 확인하고 있어요.':'로그인을 확인할 수 없어요. 연결 후 다시 시도해 주세요.'});}
+ function suspendForAccountChange(){epoch++;identity=null;expires=0;scope(null);emit({userId:null,checked:false,blocked:true,needsLogin:false,message:'로그인 계정을 확인하고 있습니다.'});}
+ function transient(){const usable=!!identity&&expires>Date.now()/1000;if(!usable)scope(null);emit({userId:identity,checked:true,blocked:!usable,needsLogin:false,message:usable?'연결을 다시 확인하고 있습니다.':'로그인을 확인할 수 없습니다. 연결 후 다시 시도해 주세요.'});}
  async function bounded<T>(request:Promise<T>):Promise<T>{let timer:ReturnType<typeof setTimeout>|undefined;try{return await Promise.race([request,new Promise<T>((_,reject)=>{timer=setTimeout(()=>reject(new Error('auth verification timeout')),timeoutMs);})]);}finally{if(timer)clearTimeout(timer);}}
  function verify(expectedId?:string):Promise<void>{
   if(!alive)return Promise.resolve();if(flight&&flightEpoch===epoch)return flight;

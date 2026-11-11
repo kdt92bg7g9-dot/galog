@@ -8,7 +8,7 @@
   'use strict';
   if (window.DS_REPORT_LOADED) return; window.DS_REPORT_LOADED = 1;
   var MAIL = 'admin@datasmith.co.kr';
-  var FAIL = /(못했|못해요|못 했|실패|오류|에러|불러오지 못|저장하지 못|처리하지 못|문제가 (생|발생))/;
+  var FAIL = /(못했|못해요|못합니다|못 했|실패|오류|에러|불러오지 못|저장하지 못|처리하지 못|문제가 (생|발생))/;
   var SEL = '.toast,#toast,[role="alert"],.err,.error,.er,.erm,.ds-err,.msg.bad,.msg.err,#ds-chat-err,#msg,#msgbox';
   var P = location.pathname, MARK = 'data-ds-rp';
   var errs = [], reqs = [];
@@ -89,7 +89,7 @@
     version(function (ver) {
       r.version = ver;
       var ov = document.createElement('div'); ov.id = 'ds-rp-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'DATASMITH팀에 보고하기');
-      ov.innerHTML = '<div class="bx"><h2>DATASMITH팀에 보고하기</h2><p>아래 내용이 DATASMITH팀에 메일로 전달돼요. 이메일 주소와 입력하신 내용은 포함되지 않아요.</p><pre></pre><div class="st" style="font-size:12.5px;min-height:18px;margin-bottom:8px" role="status"></div><div class="act"><button type="button" class="no">닫기</button><button type="button" class="go">보내기</button></div></div>';
+      ov.innerHTML = '<div class="bx"><h2>DATASMITH팀에 보고하기</h2><p>아래 내용이 DATASMITH팀에 메일로 전달됩니다. 이메일 주소와 입력하신 내용은 포함되지 않습니다.</p><pre></pre><div class="st" style="font-size:12.5px;min-height:18px;margin-bottom:8px" role="status"></div><div class="act"><button type="button" class="no">닫기</button><button type="button" class="go">보내기</button></div></div>';
       ov.querySelector('pre').textContent = fmt(r, ver);
       document.body.appendChild(ov);
       var st = ov.querySelector('.st'), go = ov.querySelector('.go'), no = ov.querySelector('.no');
@@ -103,22 +103,22 @@
         go.onclick = function () { location.href = 'mailto:' + MAIL + '?subject=' + encodeURIComponent('[오류 보고] ' + r.service.toUpperCase() + ' · ' + clip(r.message, 40)) + '&body=' + encodeURIComponent(clip(body, 1800)); };
       }
       var c = client();
-      if (!c || !c.auth) { st.textContent = '로그인하지 않아 메일 앱으로 보내요.'; return viaMail(); }
+      if (!c || !c.auth) { st.textContent = '로그인하지 않아 메일 앱으로 보냅니다.'; return viaMail(); }
       go.disabled = true; c.auth.getSession().then(function (x) {
-        if (!(x && x.data && x.data.session)) { st.textContent = '로그인하지 않아 메일 앱으로 보내요.'; return viaMail(); }
+        if (!(x && x.data && x.data.session)) { st.textContent = '로그인하지 않아 메일 앱으로 보냅니다.'; return viaMail(); }
         go.disabled = false;
         go.onclick = function () {
-          go.disabled = true; st.textContent = '보내는 중이에요…';
+          go.disabled = true; st.textContent = '보내는 중입니다…';
           c.rpc('ds_error_report', { p_service: r.service, p_page: r.page, p_version: r.version, p_message: r.message, p_code: r.code, p_request: r.request, p_env: r.env }).then(function (res) {
             if (res && res.error) {
               var m = String(res.error.message || '');
-              if (/RATE_LIMITED/.test(m)) st.textContent = '짧은 시간에 여러 번 보냈어요. 잠시 뒤에 다시 눌러 주세요.';
-              else st.textContent = '접수하지 못했어요. 메일 앱으로 대신 보낼 수 있어요.';
+              if (/RATE_LIMITED/.test(m)) st.textContent = '짧은 시간에 여러 번 보냈습니다. 잠시 뒤에 다시 눌러 주세요.';
+              else st.textContent = '접수하지 못했습니다. 메일 앱으로 대신 보낼 수 있습니다.';
               if (!/RATE_LIMITED/.test(m)) viaMail(); else go.disabled = false;
               return;
             }
-            st.textContent = '보고했어요. 확인하고 고칠게요.'; go.style.display = 'none'; no.textContent = '닫기';
-          }, function () { st.textContent = '접수하지 못했어요. 메일 앱으로 대신 보낼 수 있어요.'; viaMail(); });
+            st.textContent = '보고했습니다. 확인하고 고치겠습니다.'; go.style.display = 'none'; no.textContent = '닫기';
+          }, function () { st.textContent = '접수하지 못했습니다. 메일 앱으로 대신 보낼 수 있습니다.'; viaMail(); });
         };
       }, function () { viaMail(); });
     });
@@ -167,5 +167,5 @@
     scan(document.body);
   }
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
-  window.DS_REPORT = { open: open };   /* 화면 코드가 직접 부를 때: DS_REPORT.open('못했어요 …') */
+  window.DS_REPORT = { open: open };   /* 화면 코드가 직접 부를 때: DS_REPORT.open('못했습니다 …') */
 })();

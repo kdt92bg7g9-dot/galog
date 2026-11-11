@@ -14,15 +14,15 @@
   var P = location.pathname;
   if (/\/admin-/.test(P)) return;   /* 관리자 페이지만 제외 (약관·처리방침·브랜드·버전 페이지는 띠만 위에 얹고 본문은 건드리지 않음) */
 
-  var NOTICE = '지금은 베타 테스트 중이에요';
+  var NOTICE = '지금은 베타 테스트 중입니다';
   var TEXT = [
-    'DATASMITH는 정식 오픈을 준비하는 <b>베타 테스트</b> 중이에요. 정식 오픈 전까지는 아래 점들을 미리 알려드려요.',
-    '기능과 화면이 미리 알림 없이 바뀌거나, 서비스가 잠시 멈출 수 있어요.',
-    '<b>내 데이터는 베타 기간에도 똑같이 지켜요.</b> 계정마다 따로 저장해서 나만 볼 수 있고, 관리 화면에서도 이메일 같은 개인정보는 가려서 다뤄요. 걱정하지 않으셔도 돼요.',
-    '그래도 중요한 기록은 「내 계정 → 통합 백업」으로 내려받아 따로 보관해 주세요. 불편한 점은 <a href="#" data-ds-beta-chat>화면 아래 문의 창</a>이나 <a href="mailto:admin@datasmith.co.kr?subject=%5BDATASMITH%20%EB%B2%A0%ED%83%80%20%EC%9D%98%EA%B2%AC%5D">admin@datasmith.co.kr</a>로 알려 주시면 큰 도움이 돼요.'
+    'DATASMITH는 정식 오픈을 준비하는 <b>베타 테스트</b> 중입니다. 정식 오픈 전까지는 아래 점들을 미리 알려드립니다.',
+    '기능과 화면이 미리 알림 없이 바뀌거나, 서비스가 잠시 멈출 수 있습니다.',
+    '<b>내 데이터는 베타 기간에도 똑같이 지킵니다.</b> 계정마다 따로 저장해서 나만 볼 수 있고, 관리 화면에서도 이메일 같은 개인정보는 가려서 다룹니다. 걱정하지 않으셔도 됩니다.',
+    '그래도 중요한 기록은 「내 계정 → 통합 백업」으로 내려받아 따로 보관해 주세요. 불편한 점은 <a href="#" data-ds-beta-chat>화면 아래 문의 창</a>이나 <a href="mailto:admin@datasmith.co.kr?subject=%5BDATASMITH%20%EB%B2%A0%ED%83%80%20%EC%9D%98%EA%B2%AC%5D">admin@datasmith.co.kr</a>로 알려 주시면 큰 도움이 됩니다.'
   ];
 
-  /* 앱처럼 쓰기 안내 — DATASMITH는 웹 애플리케이션이라 앱스토어·구글 플레이에 없어요. 홈 화면·즐겨찾기 추가를 권해요. */
+  /* 앱처럼 쓰기 안내 — DATASMITH는 웹 애플리케이션이라 앱스토어·구글 플레이에 없습니다. 홈 화면·즐겨찾기 추가를 권합니다. */
   var UA = navigator.userAgent || '';
   var IOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var ANDROID = /Android/.test(UA), MAC = /Macintosh|Mac OS X/.test(UA) && !IOS, MOBILE = IOS || ANDROID;
@@ -31,7 +31,7 @@
   var INS_BTN = MOBILE ? '홈 화면에 추가하기' : '즐겨찾기에 추가하기';
   var INS_STEPS = IOS ? '<b>iPhone·iPad</b> — 브라우저 아래(또는 위)의 공유 버튼(네모에 위쪽 화살표)을 누르고, 아래로 내려서 「홈 화면에 추가」를 눌러 주세요.'
     : ANDROID ? '<b>Android</b> — 브라우저 오른쪽 위 메뉴(점 세 개)에서 「홈 화면에 추가」(또는 「앱 설치」)를 눌러 주세요.'
-    : '<b>PC</b> — ' + (MAC ? '⌘(Cmd)+D' : 'Ctrl+D') + ' 를 누르면 즐겨찾기에 추가돼요. Chrome·Edge는 주소창 오른쪽의 설치 아이콘으로 앱처럼 설치할 수도 있어요.';
+    : '<b>PC</b> — ' + (MAC ? '⌘(Cmd)+D' : 'Ctrl+D') + ' 를 누르면 즐겨찾기에 추가됩니다. Chrome·Edge는 주소창 오른쪽의 설치 아이콘으로 앱처럼 설치할 수도 있습니다.';
 
   function css() {
     if (document.getElementById('ds-beta-css')) return;
@@ -80,7 +80,7 @@
   function sheet(toInstall) {
     if (document.getElementById('ds-beta-ov')) return;
     var ov = document.createElement('div'); ov.id = 'ds-beta-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', NOTICE);
-    ov.innerHTML = '<div class="bx"><h2>' + NOTICE + '</h2><p style="margin:0">' + TEXT[0] + '</p><ul><li>' + TEXT[1] + '</li><li>' + TEXT[2] + '</li><li>' + TEXT[3] + '</li></ul>' + (INSTALLED ? '' : '<div class="ins" id="ds-beta-ins"><h3>앱처럼 쓰려면</h3><p>DATASMITH는 웹 애플리케이션이라 앱스토어·구글 플레이에서는 내려받을 수 없어요. 홈 화면(또는 즐겨찾기)에 추가해 두면 아이콘으로 바로 열 수 있어요.</p><p>' + INS_STEPS + '</p></div>') + '<button type="button">확인</button></div>';
+    ov.innerHTML = '<div class="bx"><h2>' + NOTICE + '</h2><p style="margin:0">' + TEXT[0] + '</p><ul><li>' + TEXT[1] + '</li><li>' + TEXT[2] + '</li><li>' + TEXT[3] + '</li></ul>' + (INSTALLED ? '' : '<div class="ins" id="ds-beta-ins"><h3>앱처럼 쓰려면</h3><p>DATASMITH는 웹 애플리케이션이라 앱스토어·구글 플레이에서는 내려받을 수 없습니다. 홈 화면(또는 즐겨찾기)에 추가해 두면 아이콘으로 바로 열 수 있습니다.</p><p>' + INS_STEPS + '</p></div>') + '<button type="button">확인</button></div>';
     function close() { ov.remove(); document.removeEventListener('keydown', key, true); }
     function key(e) { if (e.key === 'Escape') close(); }
     ov.addEventListener('click', function (e) {
@@ -120,8 +120,8 @@
   }
 
   /* 베타 안내 = 「BETA」 알약에서 나오는 말풍선.
-     · 위쪽 가로 띠는 없앴어요. 로그인 화면을 거친 뒤 처음 열리는 화면에서 한 번, 알약 위로 말풍선이 떴다가 10초 뒤 알약 속으로 들어가요.
-     · 그 밖에는 알약만 보여요(누르면 자세한 안내). 기기에만 표시 여부를 적어 두고 서버에는 저장하지 않아요. */
+     · 위쪽 가로 띠는 없앴습니다. 로그인 화면을 거친 뒤 처음 열리는 화면에서 한 번, 알약 위로 말풍선이 떴다가 10초 뒤 알약 속으로 들어갑니다.
+     · 그 밖에는 알약만 보여요(누르면 자세한 안내). 기기에만 표시 여부를 적어 두고 서버에는 저장하지 않습니다. */
   var SHOW_KEY = 'ds-beta-bubble';
   function note() {
     var isLogin = /login(\.html)?\/?$/.test(P);
@@ -130,8 +130,8 @@
     if (!want || document.getElementById('ds-beta-bub') || !document.body || /welcome(\.html)?\/?$/.test(P)) return;
     try { localStorage.removeItem(SHOW_KEY); } catch (e) {}
     var d = document.createElement('div'); d.id = 'ds-beta-bub'; d.setAttribute('role', 'note');
-    d.innerHTML = '<b>' + NOTICE + '</b><span>느려지거나 멈출 수 있어요. 데이터는 나만 볼 수 있고, 중요한 기록은 백업을 권해요.</span>' +
-      (INSTALLED ? '' : '<span class="ins">앱스토어·구글 플레이에는 없어요. <button type="button" data-ds-ins>' + INS_BTN + ' ›</button></span>') +
+    d.innerHTML = '<b>' + NOTICE + '</b><span>느려지거나 멈출 수 있습니다. 데이터는 나만 볼 수 있고, 중요한 기록은 백업을 권합니다.</span>' +
+      (INSTALLED ? '' : '<span class="ins">앱스토어·구글 플레이에는 없습니다. <button type="button" data-ds-ins>' + INS_BTN + ' ›</button></span>') +
       '<button type="button" class="x" aria-label="안내 닫기">×</button>';
     var t = null, gone = false;
     function away() { if (gone) return; gone = true; clearTimeout(t); d.classList.add('out'); setTimeout(function () { d.remove(); }, 420); var pl = document.getElementById('ds-beta-pill'); if (pl) { pl.classList.add('pulse'); setTimeout(function () { pl.classList.remove('pulse'); }, 700); } }

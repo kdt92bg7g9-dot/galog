@@ -109,7 +109,7 @@ export default function CommunityPage() {
     }
     setBody('');
     setAssetId('');
-    setNote('글을 올렸어요.');
+    setNote('글을 올렸습니다.');
     window.dispatchEvent(new Event('assetly-community-change'));
     await refresh();
   }
@@ -167,7 +167,7 @@ export default function CommunityPage() {
         </Link>
       </div>
       <p className="sub">
-        자산에 대한 조언을 주고받고, 나의 목표와 기록을 공유하는 토론장이에요. 글에는 요약 지표가 담기며, 조언을 받고 싶은 자산 하나를 직접 첨부할 수 있어요.
+        자산에 대한 조언을 주고받고, 나의 목표와 기록을 공유하는 토론장입니다. 글에는 요약 지표가 담기며, 조언을 받고 싶은 자산 하나를 직접 첨부할 수 있습니다.
       </p>
 
       {error ? (
@@ -205,7 +205,7 @@ export default function CommunityPage() {
               aria-label="첨부할 자산"
               className="mt-1 w-full rounded-[9px] border border-slate-300 bg-white px-3 py-2.5 text-[13px]"
             >
-              <option value="">첨부하지 않아요</option>
+              <option value="">첨부하지 않습니다</option>
               {assets.map((a) => (
                 <option key={a.id} value={a.id}>
                   {a.name}
@@ -221,7 +221,7 @@ export default function CommunityPage() {
 
           {/* 내 글에 함께 담길 기록 카드 미리보기 */}
           <div className="mt-2 rounded-[10px] border border-slate-200 bg-slate-50 px-3 py-2.5">
-            <p className="text-[10.5px] font-bold uppercase tracking-[0.08em] text-slate-400">이 기록이 글에 함께 담겨요</p>
+            <p className="text-[10.5px] font-bold uppercase tracking-[0.08em] text-slate-400">이 기록이 글에 함께 담깁니다</p>
             <SnapshotCard s={snapshot} />
           </div>
 
@@ -245,7 +245,7 @@ export default function CommunityPage() {
           </button>
           <PostCard post={thread} me={me} onOpen={() => {}} onDelete={() => void removePost(thread)} />
           <h3 className="h-sec pt-1">답글 {replies ? replies.length : '…'}</h3>
-          {replies && replies.length === 0 ? <p className="sub">아직 답글이 없어요. 첫 조언을 남겨 보세요.</p> : null}
+          {replies && replies.length === 0 ? <p className="sub">아직 답글이 없습니다. 첫 조언을 남겨 보세요.</p> : null}
           {replies?.map((r) => (
             <div key={r.id} className="card px-3 py-2.5">
               <div className="flex items-baseline justify-between gap-2">
@@ -279,10 +279,10 @@ export default function CommunityPage() {
         </section>
       ) : (
         <section className="space-y-2">
-          {posts === null && !error ? <p className="sub">불러오는 중이에요.</p> : null}
+          {posts === null && !error ? <p className="sub">불러오는 중입니다.</p> : null}
           {posts !== null && posts.length === 0 ? (
             <p className="card px-4 py-6 text-center text-[12.5px] leading-5 text-slate-500">
-              아직 글이 없어요. 첫 글로 나의 기록을 소개해 보세요.
+              아직 글이 없습니다. 첫 글로 나의 기록을 소개해 보세요.
             </p>
           ) : null}
           {posts?.map((post) => (
@@ -420,8 +420,8 @@ function AssetCardView({ c }: { c: CommunityAssetCard }) {
       </div>
       <p className="mt-1.5 text-[9.5px] leading-4 text-slate-400">
         {c.dailyFromDepreciation
-          ? '일일 사용 비용은 등록하신 감가 기준(내용연수·잔존가치)으로 계산됐어요.'
-          : '감가 정보(내용연수)가 없어 구매가 ÷ 보유 기간으로 계산됐어요.'}
+          ? '일일 사용 비용은 등록하신 감가 기준(내용연수·잔존가치)으로 계산됐습니다.'
+          : '감가 정보(내용연수)가 없어 구매가 ÷ 보유 기간으로 계산됐습니다.'}
       </p>
     </div>
   );

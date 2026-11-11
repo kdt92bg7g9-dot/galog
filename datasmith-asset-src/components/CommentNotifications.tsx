@@ -1,6 +1,6 @@
 'use client';
 
-// 로그인하면 화면 상단에 뜨는 '덧글이 달렸어요' 알림.
+// 로그인하면 화면 상단에 뜨는 '덧글이 달렸습니다' 알림.
 //
 // 지키는 것
 //  - 내 알림만 읽습니다(서버가 본인 것만 돌려줌). 없으면 아무것도 그리지 않습니다.
@@ -59,7 +59,7 @@ export default function CommentNotifications({ uid }: { uid: string }) {
       <div className="rounded-[12px] border border-[#0C1E36] bg-white p-3 shadow-lg">
         <div className="flex items-start justify-between gap-2">
           <p className="text-[13px] font-bold text-slate-900">
-            함께 보는 항목에 덧글이 {items.length}개 달렸어요
+            함께 보는 항목에 덧글이 {items.length}개 달렸습니다
           </p>
           <button
             type="button"

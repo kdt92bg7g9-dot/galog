@@ -17,9 +17,9 @@ export default function ErrorLogPanel() {
     const text = logsAsText();
     try {
       await navigator.clipboard.writeText(text);
-      setCopied('복사했어요. 문의할 때 붙여입력해 주세요.');
+      setCopied('복사했습니다. 문의할 때 붙여입력해 주세요.');
     } catch {
-      setCopied('복사가 막혔어요. 화면의 내용을 길게 눌러 복사해 주세요.');
+      setCopied('복사가 막혔습니다. 화면의 내용을 길게 눌러 복사해 주세요.');
     }
   }
 
@@ -30,7 +30,7 @@ export default function ErrorLogPanel() {
         <span className="num sub-2">{count}건</span>
       </div>
       <p className="sub mt-1.5">
-        화면에서 문제가 생기면 이 기기에만 짧게 남아요. 서버로 보내지 않아요.
+        화면에서 문제가 생기면 이 기기에만 짧게 남습니다. 서버로 보내지 않습니다.
       </p>
 
       <div className="mt-2 flex gap-2">
@@ -43,7 +43,7 @@ export default function ErrorLogPanel() {
         <button
           type="button"
           onClick={() => {
-            if (!window.confirm('오류 기록을 모두 지울까요? 복원할 수 없어요.')) return;
+            if (!window.confirm('오류 기록을 모두 지울까요? 복원할 수 없습니다.')) return;
             clearLogs();
             setCount(0);
             setOpen(false);

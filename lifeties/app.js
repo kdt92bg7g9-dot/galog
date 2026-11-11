@@ -26,17 +26,17 @@
   function md(d) { if (d === D.UNK) return '날짜 모름'; var p = String(d).split('-'); return (+p[1]) + '.' + (+p[2]); }
   function ymL(d) { if (d === D.UNK) return '날짜 모름'; var p = String(d).split('-'); return p[0] + '년 ' + (+p[1]) + '월'; }
   function isMissing(err) { var m = String(err && (err.message || err.code) || ''); return /42P01|PGRST20[45]|does not exist|schema cache|Could not find/i.test(m); }
-  function errMsg(e) { var m = String(e && (e.message || e) || ''); if (/envelope_limit_reached/.test(m)) return '기록은 5,000건까지 저장할 수 있어요. 오래된 기록을 백업한 뒤 정리해 주세요.'; if (/quota_exceeded/.test(m)) return '저장 공간이 가득 찼어요. 내 계정 > 저장 용량을 확인해 주세요.'; if (/download_limit/.test(m)) return '잠시 후 다시 시도해 주세요.'; return m || '처리하지 못했어요. 잠시 뒤에 다시 해 주세요'; }
+  function errMsg(e) { var m = String(e && (e.message || e) || ''); if (/envelope_limit_reached/.test(m)) return '기록은 5,000건까지 저장할 수 있습니다. 오래된 기록을 백업한 뒤 정리해 주세요.'; if (/quota_exceeded/.test(m)) return '저장 공간이 가득 찼습니다. 내 계정 > 저장 용량을 확인해 주세요.'; if (/download_limit/.test(m)) return '잠시 후 다시 시도해 주세요.'; return m || '처리하지 못했습니다. 잠시 뒤에 다시 해 주세요'; }
   function toast(t, err, act) {
     var e = $('toast'); if (!e) { e = document.createElement('div'); e.id = 'toast'; e.setAttribute('role', 'status'); document.body.appendChild(e); }
     e.className = err ? 'err' : ''; e.innerHTML = '<span>' + esc(t) + '</span>' + (act ? '<button type="button" class="tact" data-act="' + act[0] + '">' + esc(act[1]) + '</button>' : ''); e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { e.hidden = true; }, act ? 12000 : (err ? 4500 : 2400));
   }
   function root() { return $('app'); }
-  function draw(h) { root().innerHTML = (S.demo ? '<div class="demobar"><span>둘러보기 모드 · 샘플 기록이에요. 저장되지 않아요</span><button type="button" data-act="demoexit">나가기</button></div>' : '') + h; }
+  function draw(h) { root().innerHTML = (S.demo ? '<div class="demobar"><span>둘러보기 모드 · 샘플 기록입니다. 저장되지 않습니다</span><button type="button" data-act="demoexit">나가기</button></div>' : '') + h; }
   /* 로그인 전 첫 화면: 로그인 또는 코드로 둘러보기 */
   function landing(msg) {
     draw('<div class="head hero"><div class="grow"><div class="tag"><span class="ltlogo"><img src="/lifeties/logo.png" alt="Lifeties" width="104" height="22"></span></div></div><p class="ltag">마음을 주고받은 기록,<br>한 곳에 차분히 모아 두세요</p></div>'
-      + '<div class="card"><h2>코드로 둘러보기</h2><p class="sub">받은 코드를 입력하면 로그인 없이 샘플 기록으로 화면을 둘러볼 수 있어요. 아무것도 저장되지 않아요.</p>'
+      + '<div class="card"><h2>코드로 둘러보기</h2><p class="sub">받은 코드를 입력하면 로그인 없이 샘플 기록으로 화면을 둘러볼 수 있습니다. 아무것도 저장되지 않습니다.</p>'
       + '<div class="fld"><label for="lt-code">코드</label><input class="in" id="lt-code" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>'
       + '<p class="sub" id="lt-msg" role="status" style="color:var(--err);min-height:1.2em">' + (msg || '') + '</p>'
       + '<button type="button" class="btn pri" style="width:100%" data-act="democode">둘러보기</button></div>'
@@ -46,7 +46,7 @@
   function download(name, text, type) { var b = new Blob([text], { type: type || 'text/plain;charset=utf-8' }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
   function guard(list) { return window.DS_GUARD ? window.DS_GUARD.screen(list) : { ok: true, values: list, masked: [], message: '' }; }
 
-  /* 예정: 오늘 이후 날짜의 기록(「날짜 모름」 제외). 새 컬럼 없이 날짜로만 판단해요 */
+  /* 예정: 오늘 이후 날짜의 기록(「날짜 모름」 제외). 새 컬럼 없이 날짜로만 판단합니다 */
   function isPlanned(r) { return !!r && r.event_date !== D.UNK && r.event_date > D.today(); }
   function dayDiff(d) { var a = String(d).split('-'), b = D.today().split('-'); return Math.round((Date.UTC(+a[0], +a[1] - 1, +a[2]) - Date.UTC(+b[0], +b[1] - 1, +b[2])) / 864e5); }
   function dLabel(n) { return n <= 0 ? '오늘' : n === 1 ? '내일' : 'D-' + n; }
@@ -64,32 +64,32 @@
     var sum = 0, cnt = 0; S.rows.forEach(function (r) { if (r.direction === 'out' && r.event_date !== D.UNK && String(r.event_date).slice(0, 7) === ym && !isPlanned(r)) { sum += r.amount; cnt++; } });
     var a = nx
       ? '<div class="l">곧 다가오는 일정</div><div class="v"><span class="ud num' + (dayDiff(nx.event_date) <= 1 ? ' urg' : '') + '">' + dLabel(dayDiff(nx.event_date)) + '</span> ' + esc(nx.person) + '님의 ' + esc(KO.kindOf(nx)) + '</div><div class="s">' + md(nx.event_date) + '</div><button type="button" class="btn sm" data-act="send" data-id="' + nx.id + '">송금하러 가기</button>'
-      : '<div class="l">곧 다가오는 일정</div><div class="v">예정된 일정이 없어요</div><div class="s">청첩장을 받았다면 미리 적어 두세요</div><button type="button" class="btn sm" data-act="addplan">기록하러 가기</button>';
+      : '<div class="l">곧 다가오는 일정</div><div class="v">예정된 일정이 없습니다</div><div class="s">청첩장을 받았다면 미리 적어 두세요</div><button type="button" class="btn sm" data-act="addplan">기록하러 가기</button>';
     var b = '<div class="l">이달에 전한 마음</div><div class="v num" title="' + wonL(sum) + '">' + wonC(sum) + '</div><div class="s">' + cnt + '건</div><button type="button" class="btn sm" data-act="hmlist">내역 확인하기</button>';
     return '<div class="hm2"><div class="card hmc">' + a + '</div><div class="card hmc">' + b + '</div></div>';
   }
-  /* 캘린더에 추가 — 이용자가 직접 누를 때만 열려요. 구글·아웃룩은 일정 추가 화면으로 이동, 그 밖의 캘린더(애플·네이버 등)는 .ics 파일로 */
+  /* 캘린더에 추가 — 이용자가 직접 누를 때만 열립니다. 구글·아웃룩은 일정 추가 화면으로 이동, 그 밖의 캘린더(애플·네이버 등)는 .ics 파일로 */
   function calList() { var t = D.today(); return S.rows.filter(function (r) { return r.direction === 'out' && r.event_date !== D.UNK && r.event_date >= t && dayDiff(r.event_date) <= 90; }).sort(function (a, b) { return a.event_date < b.event_date ? -1 : a.event_date > b.event_date ? 1 : 0; }).slice(0, 8); }
   function nextDay(d) { var a = String(d).split('-'), x = new Date(Date.UTC(+a[0], +a[1] - 1, +a[2] + 1)); return x.getUTCFullYear() + '-' + ('0' + (x.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + x.getUTCDate()).slice(-2); }
   function calTitle(r) { return '[경조사] ' + r.person + '님 ' + KO.kindOf(r); }
-  function gcalUrl(r) { return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(calTitle(r)) + '&dates=' + r.event_date.replace(/-/g, '') + '/' + nextDay(r.event_date).replace(/-/g, '') + '&details=' + encodeURIComponent('Lifeties에서 추가한 일정이에요.'); }
-  function outlookUrl(r) { return 'https://outlook.live.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent&allday=true&subject=' + encodeURIComponent(calTitle(r)) + '&startdt=' + r.event_date + '&enddt=' + nextDay(r.event_date) + '&body=' + encodeURIComponent('Lifeties에서 추가한 일정이에요.'); }
+  function gcalUrl(r) { return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(calTitle(r)) + '&dates=' + r.event_date.replace(/-/g, '') + '/' + nextDay(r.event_date).replace(/-/g, '') + '&details=' + encodeURIComponent('Lifeties에서 추가한 일정입니다.'); }
+  function outlookUrl(r) { return 'https://outlook.live.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent&allday=true&subject=' + encodeURIComponent(calTitle(r)) + '&startdt=' + r.event_date + '&enddt=' + nextDay(r.event_date) + '&body=' + encodeURIComponent('Lifeties에서 추가한 일정입니다.'); }
   function icsText(list) {
     var esc2 = function (x) { return String(x).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n'); }, st = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
     var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Lifeties//KO', 'CALSCALE:GREGORIAN'];
-    list.forEach(function (r) { L.push('BEGIN:VEVENT', 'UID:' + r.id + '@lifeties', 'DTSTAMP:' + st, 'DTSTART;VALUE=DATE:' + r.event_date.replace(/-/g, ''), 'DTEND;VALUE=DATE:' + nextDay(r.event_date).replace(/-/g, ''), 'SUMMARY:' + esc2(calTitle(r)), 'DESCRIPTION:' + esc2('Lifeties에서 추가한 일정이에요.'),
+    list.forEach(function (r) { L.push('BEGIN:VEVENT', 'UID:' + r.id + '@lifeties', 'DTSTAMP:' + st, 'DTSTART;VALUE=DATE:' + r.event_date.replace(/-/g, ''), 'DTEND;VALUE=DATE:' + nextDay(r.event_date).replace(/-/g, ''), 'SUMMARY:' + esc2(calTitle(r)), 'DESCRIPTION:' + esc2('Lifeties에서 추가한 일정입니다.'),
       'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc2(calTitle(r)), 'TRIGGER:-P7D', 'END:VALARM', 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc2(calTitle(r)), 'TRIGGER:-P1D', 'END:VALARM', 'END:VEVENT'); });
     L.push('END:VCALENDAR'); return L.join('\r\n');
   }
   function openCal() {
-    var L = calList(); if (!L.length) return toast('90일 안에 예정된 경조사가 없어요');
-    sheet('<h2>캘린더에 추가하기</h2><p class="sub">쓰는 캘린더를 골라 주세요. 일정 이름과 날짜만 해당 캘린더로 전달돼요. 7일 전·하루 전 알림도 같이 들어가는 건 파일(.ics) 방식이에요.</p>'
+    var L = calList(); if (!L.length) return toast('90일 안에 예정된 경조사가 없습니다');
+    sheet('<h2>캘린더에 추가하기</h2><p class="sub">쓰는 캘린더를 골라 주세요. 일정 이름과 날짜만 해당 캘린더로 전달됩니다. 7일 전·하루 전 알림도 같이 들어가는 건 파일(.ics) 방식입니다.</p>'
       + '<div class="calx">' + L.map(function (r) { return '<div class="cali"><div><b>' + esc(calTitle(r)) + '</b><span>' + md(r.event_date) + ' · ' + dLabel(dayDiff(r.event_date)) + '</span></div><div class="calb"><a class="btn sm" target="_blank" rel="noopener noreferrer" href="' + esc(gcalUrl(r)) + '">구글</a><a class="btn sm" target="_blank" rel="noopener noreferrer" href="' + esc(outlookUrl(r)) + '">아웃룩</a></div></div>'; }).join('') + '</div>'
       + '<div class="row spread" style="margin-top:12px"><button class="btn" data-m="cancel">닫기</button><button class="btn pri grow" data-m="ics">모두 파일(.ics)로 받기</button></div><p class="sub" style="margin-top:8px">애플 캘린더·네이버 캘린더 등은 받은 파일을 열거나 캘린더에서 「불러오기」를 해 주세요.</p>').then(function (v) {
-      if (v && v._m === 'ics') { download('lifeties-일정.ics', icsText(L), 'text/calendar;charset=utf-8'); toast('일정 ' + L.length + '건을 파일로 받았어요'); }
+      if (v && v._m === 'ics') { download('lifeties-일정.ics', icsText(L), 'text/calendar;charset=utf-8'); toast('일정 ' + L.length + '건을 파일로 받았습니다'); }
     });
   }
-  /* 달력: 월 보기. 날짜를 누르면 그날 경조사가 아래에 떠요 */
+  /* 달력: 월 보기. 날짜를 누르면 그날 경조사가 아래에 뜹니다 */
   function ymd(y, m, d) { return y + '-' + ('0' + m).slice(-2) + '-' + ('0' + d).slice(-2); }
   function calHtml() {
     var t = D.today(), cm = S.calM || t.slice(0, 7), y = +cm.slice(0, 4), m = +cm.slice(5, 7);
@@ -106,7 +106,7 @@
     var lh = list.length ? list.map(function (r) {
       var ow = r.direction === 'out' && sel >= t && owed[D.key(r.person)] >= 1000 ? owed[D.key(r.person)] : 0;
       return '<button type="button" class="tp upr" data-act="ent" data-id="' + r.id + '"><span class="ud num' + (dayDiff(r.event_date) >= 0 && dayDiff(r.event_date) <= 1 ? ' urg' : '') + '">' + (sel >= t ? dLabel(dayDiff(sel)) : '지남') + '</span><b>' + esc(r.person) + ' <span class="muted">' + esc(KO.kindOf(r)) + '</span></b>' + (ow ? '<span class="uw">답례 ' + manwon(ow) + '</span>' : '<span class="num">' + (r.amount ? won(r.amount) : '—') + '</span>') + '</button>';
-    }).join('') : '<p class="sub calempty">이 날은 등록된 경조사가 없어요.</p>';
+    }).join('') : '<p class="sub calempty">이 날은 등록된 경조사가 없습니다.</p>';
     var WD = ['일', '월', '화', '수', '목', '금', '토'];
     var mlist = Object.keys(by).sort().map(function (ds) { return by[ds].map(function (r) {
       var df = dayDiff(ds), ow = r.direction === 'out' && ds >= t && owed[D.key(r.person)] >= 1000 ? owed[D.key(r.person)] : 0;
@@ -116,7 +116,7 @@
     var next = S.rows.filter(function (r) { return r.direction === 'out' && r.event_date !== D.UNK && r.event_date >= t; }).sort(function (a, b) { return a.event_date < b.event_date ? -1 : 1; })[0];
     return '<div class="card cal"><div class="calh"><button type="button" class="cn" data-act="calnav" data-d="-1" aria-label="이전 달">‹</button><b>' + y + '년 ' + m + '월</b><button type="button" class="cn" data-act="calnav" data-d="1" aria-label="다음 달">›</button>'
       + '<div class="cvt" role="group" aria-label="보기 방식"><button type="button" data-act="calview" data-v="cal" aria-pressed="' + !LIST + '" aria-label="달력으로 보기"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button><button type="button" data-act="calview" data-v="list" aria-pressed="' + LIST + '" aria-label="목록으로 보기"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button></div><button type="button" class="btn sm ctd" data-act="caltoday">오늘</button><button type="button" class="btn sm cad" data-act="calsheet"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>캘린더에 추가</button></div>'
-      + (LIST ? '<div class="cl lst">' + (mlist || '<p class="sub calempty">이 달에는 등록된 경조사가 없어요.</p>') + '<div class="cls"><button type="button" class="lnk" data-act="addon" data-d="' + (cm === t.slice(0, 7) ? t : ymd(y, m, 1)) + '">+ 예정 경조사 등록</button></div></div>' : '<div class="cw"><span class="su">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sa">토</span></div><div class="cg">' + cells + '</div>'
+      + (LIST ? '<div class="cl lst">' + (mlist || '<p class="sub calempty">이 달에는 등록된 경조사가 없습니다.</p>') + '<div class="cls"><button type="button" class="lnk" data-act="addon" data-d="' + (cm === t.slice(0, 7) ? t : ymd(y, m, 1)) + '">+ 예정 경조사 등록</button></div></div>' : '<div class="cw"><span class="su">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sa">토</span></div><div class="cg">' + cells + '</div>'
       + '<div class="cl"><div class="cls"><b>' + (+sd[1]) + '월 ' + (+sd[2]) + '일</b>' + (next && sel !== next.event_date && cm === t.slice(0, 7) ? '<button type="button" class="lnk" data-act="calpick" data-d="' + next.event_date + '">다음 일정 ' + dLabel(dayDiff(next.event_date)) + '</button>' : '') + '<button type="button" class="lnk" data-act="addon" data-d="' + sel + '">+ 이 날 예정 등록</button></div>' + lh + '</div>') + '</div>';
   }
   function upcHtml() {
@@ -124,15 +124,15 @@
     var L = S.rows.filter(function (r) { return r.direction === 'out' && r.event_date !== D.UNK && r.event_date >= t && dayDiff(r.event_date) <= 30; }).sort(function (a, b) { return a.event_date < b.event_date ? -1 : a.event_date > b.event_date ? 1 : 0; });
     var n7 = L.filter(function (r) { return dayDiff(r.event_date) <= 7; }).length;
     var cb = '<div class="calbar"><button type="button" class="btn sm" data-act="calsheet"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>캘린더에 추가하기</button></div>';
-    if (!L.length) return '<div class="card upc"><h3 class="dhd">다가오는 경조사</h3><p class="sub">30일 안에 예정된 경조사가 없어요. 청첩장을 받았다면 「+ 예정」으로 미리 적어 두면 7일 전·하루 전에 알려 드려요.</p></div>';
+    if (!L.length) return '<div class="card upc"><h3 class="dhd">다가오는 경조사</h3><p class="sub">30일 안에 예정된 경조사가 없습니다. 청첩장을 받았다면 「+ 예정」으로 미리 적어 두면 7일 전·하루 전에 알려 드립니다.</p></div>';
     return cb + '<div class="card upc"><h3 class="dhd">다가오는 경조사 <span class="muted">(7일 이내 ' + n7 + '건 · 30일 이내 ' + L.length + '건)</span></h3>'
       + L.slice(0, 5).map(function (r) {
         var ow = owed[D.key(r.person)] >= 1000 ? owed[D.key(r.person)] : 0;
         return '<button type="button" class="tp upr" data-act="ent" data-id="' + r.id + '"><span class="ud num' + (dayDiff(r.event_date) <= 1 ? ' urg' : '') + '">' + dLabel(dayDiff(r.event_date)) + '</span><b>' + esc(r.person) + ' <span class="muted">' + esc(KO.kindOf(r)) + ' · ' + md(r.event_date) + '</span></b>'
           + (ow ? '<span class="uw">답례 ' + manwon(ow) + '</span>' : '<span class="num">' + (r.amount ? won(r.amount) : '—') + '</span>') + '</button>';
       }).join('')
-      + (L.length > 5 ? '<p class="sub">외 ' + (L.length - 5) + '건 — 정렬을 「예정 먼저」로 바꾸면 모두 볼 수 있어요.</p>' : '')
-      + '<p class="sub upn">오늘·내일 일정은 빨간 표시로 보여 드려요.</p></div>';
+      + (L.length > 5 ? '<p class="sub">외 ' + (L.length - 5) + '건 — 정렬을 「예정 먼저」로 바꾸면 모두 볼 수 있습니다.</p>' : '')
+      + '<p class="sub upn">오늘·내일 일정은 빨간 표시로 보여 드립니다.</p></div>';
   }
 
   /* 이름 옆 라벨(불참·대체·미초대): 좁은 화면에서는 첫 라벨만 보이고 나머지는 「+N」으로 묶습니다(넓은 화면·삭제 확인창은 모두 표시) */
@@ -188,7 +188,7 @@
   function dbFields(e) { var lab = e.kind === 'etc' ? String(e.kind_label || '').trim() : '', memo = e.memo || null; if (lab && S.noLabel && !(memo || '').startsWith('[' + lab + ']')) memo = ('[' + lab + '] ' + (memo || '')).trim().slice(0, 200);
     var o = { direction: e.direction, kind: e.kind, event_date: e.date || e.event_date, person: e.person, relation: e.relation, amount: e.amount, gift: e.gift, attended: e.attended, memo: memo };
     if (!S.noLabel) o.kind_label = lab || null;
-    if (!S.noInv) o.invited = e.invited !== false; else if (e.invited === false && !S.noInvTold) { S.noInvTold = 1; toast('미초대 표시는 아직 저장할 수 없어요. 지금은 「초대」로 저장돼요', true); }
+    if (!S.noInv) o.invited = e.invited !== false; else if (e.invited === false && !S.noInvTold) { S.noInvTold = 1; toast('미초대 표시는 아직 저장할 수 없습니다. 지금은 「초대」로 저장됩니다', true); }
     return o; }
   function byId(id) { for (var i = 0; i < S.rows.length; i++) if (S.rows[i].id === id) return S.rows[i]; return null; }
   function sortRows() { S.rows.sort(function (a, b) { return a.event_date < b.event_date ? 1 : a.event_date > b.event_date ? -1 : (a.created_at < b.created_at ? 1 : -1); }); }
@@ -211,26 +211,26 @@
     return '<div class="head"><div class="grow"><div class="tag"><button type="button" class="ltlogo" data-act="gohome" aria-label="홈으로"><img src="/lifeties/logo.png" alt="Lifeties" width="104" height="22"></button></div>' + tabsH + '</div></div>'
       + (SUBS[S.tab] ? '<div class="crumb"><button class="btn sm" data-act="tab" data-v="hub">‹ 기록관리</button><b>' + SUBS[S.tab] + '</b></div>' : '');
   }
-  /* v3.13.0 카드 메시지 이미지 — 내 화면에서만 그려요. 저장한 그림을 직접 전해 주세요(자동 전송 없음) */
-  var CM_KINDS = { wedding: '결혼을 축하드려요', baby: '새 생명을 축하드려요', birthday: '생신을 축하드려요', housewarm: '새 출발을 응원해요', funeral: '삼가 고인의 명복을 빕니다', etc: '마음을 전해요' };
+  /* v3.13.0 카드 메시지 이미지 — 내 화면에서만 그립니다. 저장한 그림을 직접 전해 주세요(자동 전송 없음) */
+  var CM_KINDS = { wedding: '결혼을 축하드립니다', baby: '새 생명을 축하드립니다', birthday: '생신을 축하드립니다', housewarm: '새 출발을 응원합니다', funeral: '삼가 고인의 명복을 빕니다', etc: '마음을 전합니다' };
   var CM_TEXT = {
-    wedding: '{n}님, 두 분의 새로운 시작을 진심으로 축하드려요.\n오래도록 서로의 가장 좋은 친구로 행복하세요.',
-    baby: '{n}님, 소중한 아이의 탄생을 진심으로 축하드려요.\n건강하게 자라 가족에게 큰 기쁨이 되길 바라요.',
-    birthday: '{n}님, 생신을 진심으로 축하드려요.\n늘 건강하시고 웃음 가득한 한 해 보내세요.',
-    housewarm: '{n}님, 새 출발을 진심으로 응원해요.\n하시는 일마다 잘 풀리고 복이 가득하길 바라요.',
-    funeral: '{n}님, 갑작스러운 슬픔에 깊은 위로를 전해요.\n부디 몸과 마음 잘 돌보시길 바랍니다.',
-    etc: '{n}님, 마음을 담아 응원과 축하를 전해요.\n늘 좋은 일이 함께하길 바라요.'
+    wedding: '{n}님, 두 분의 새로운 시작을 진심으로 축하드립니다.\n오래도록 서로의 가장 좋은 친구로 행복하세요.',
+    baby: '{n}님, 소중한 아이의 탄생을 진심으로 축하드립니다.\n건강하게 자라 가족에게 큰 기쁨이 되길 바랍니다.',
+    birthday: '{n}님, 생신을 진심으로 축하드립니다.\n늘 건강하시고 웃음 가득한 한 해 보내세요.',
+    housewarm: '{n}님, 새 출발을 진심으로 응원합니다.\n하시는 일마다 잘 풀리고 복이 가득하길 바랍니다.',
+    funeral: '{n}님, 갑작스러운 슬픔에 깊은 위로를 전합니다.\n부디 몸과 마음 잘 돌보시길 바랍니다.',
+    etc: '{n}님, 마음을 담아 응원과 축하를 전합니다.\n늘 좋은 일이 함께하길 바랍니다.'
   };
   var CM_STYLES = [['gold', '따뜻한 금빛', '#FBF4E4', '#B8862B', '#3A2E14'], ['sage', '차분한 초록', '#EEF4EE', '#4F7A5E', '#1F3326'], ['ink', '단정한 회색', '#F2F2F4', '#555B66', '#1B1D22']];
   function cmState() { if (!S.cm) S.cm = { kind: 'wedding', name: '', style: 'gold', text: '' }; return S.cm; }
   function cmText(c) { return (c.text && c.text.trim()) ? c.text : CM_TEXT[c.kind].replace(/\{n\}/g, (c.name || '○○').trim() || '○○'); }
   function viewCard() {
     var c = cmState();
-    return '<div class="card"><h2>카드 메시지 만들기</h2><p class="sub">종류와 이름을 고르면 말이 채워져요. 고쳐 쓴 뒤 그림으로 저장해서 직접 전해 주세요. 입력한 내용은 저장되거나 어디로도 보내지지 않아요.</p>'
+    return '<div class="card"><h2>카드 메시지 만들기</h2><p class="sub">종류와 이름을 고르면 말이 채워집니다. 고쳐 쓴 뒤 그림으로 저장해서 직접 전해 주세요. 입력한 내용은 저장되거나 어디로도 보내지지 않습니다.</p>'
       + '<div class="fld"><label>종류</label><select class="sel" id="cm-kind">' + opts(D.KINDS, c.kind) + '</select></div>'
       + '<div class="fld"><label>받는 분 이름</label><input class="in" id="cm-name" maxlength="20" placeholder="예: 민준" value="' + esc(c.name) + '" autocomplete="off"></div>'
       + '<div class="fld"><label>카드 색</label><div class="seg2 wide" id="cm-style">' + CM_STYLES.map(function (x) { return '<button type="button" data-cs="' + x[0] + '" aria-pressed="' + (c.style === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div></div>'
-      + '<div class="fld"><label>전할 말 <span class="muted">(비워 두면 기본 문장)</span></label><textarea class="in" id="cm-text" rows="4" maxlength="160" placeholder="직접 쓰고 싶다면 여기에 적어요">' + esc(c.text) + '</textarea></div></div>'
+      + '<div class="fld"><label>전할 말 <span class="muted">(비워 두면 기본 문장)</span></label><textarea class="in" id="cm-text" rows="4" maxlength="160" placeholder="직접 쓰고 싶다면 여기에 적습니다">' + esc(c.text) + '</textarea></div></div>'
       + '<div class="card cmv"><canvas id="cm-cv" width="1080" height="1350" aria-label="카드 미리보기"></canvas><div class="row spread" style="margin-top:10px"><button type="button" class="btn pri grow" data-act="cmsave">이미지로 저장</button>' + (navigator.canShare ? '<button type="button" class="btn" data-act="cmshare">공유하기</button>' : '') + '</div></div>';
   }
   function cmWrap(ctx, txt, x, y, w, lh) {
@@ -269,7 +269,7 @@
   };
   var HTONE = { people: 'a', ab: 'b', imp: 'c', card: 'd' };
   function viewHub() { return '<div class="hub">' + Object.keys(SUBS).map(function (k) { return '<button type="button" class="hubc" data-act="tab" data-v="' + k + '"><em class="hic t-' + HTONE[k] + '" aria-hidden="true">' + HICON[k] + '</em><b>' + esc(SUBS[k]) + '</b><span>' + esc(SUBD[k]) + '</span><i aria-hidden="true">›</i></button>'; }).join('') + '</div>'; }
-  function foot() { return '<p class="note">경조사 기록은 내 계정에만 저장되고 다른 이용자에게 공개되지 않아요. 지인의 이름·연락처·계좌번호 같은 <b>다른 사람의 정보</b>는 경조사 용도로만 보관해 주세요(주민등록번호는 저장되지 않아요). 「경조사비 참고」의 일반 범위는 많이 쓰는 관행을 정리한 참고값이에요. 공식 기준이나 통계는 아니에요. 문의: ' + MAIL + '</p>' + coInfo(); }
+  function foot() { return '<p class="note">경조사 기록은 내 계정에만 저장되고 다른 이용자에게 공개되지 않습니다. 지인의 이름·연락처·계좌번호 같은 <b>다른 사람의 정보</b>는 경조사 용도로만 보관해 주세요(주민등록번호는 저장되지 않습니다). 「경조사비 참고」의 일반 범위는 많이 쓰는 관행을 정리한 참고값입니다. 공식 기준이나 통계는 아닙니다. 문의: ' + MAIL + '</p>' + coInfo(); }
   /* 회사 정보 — 시안용 가짜 값이 섞여 있어요(출시 전 실제 값으로 교체) */
   function coInfo() {
     return '<div class="coinfo"><b>㈜와이즈앤코</b><dl>'
@@ -281,7 +281,7 @@
       + '<dt>호스팅 서비스</dt><dd>샘플클라우드㈜ (시안)</dd></dl>'
       + '<p><a href="/lifeties/terms.html">이용약관</a></p></div>';
   }
-  function notReady() { return '<div class="card"><h2>저장소를 준비하고 있어요</h2><p class="sub">경조사 기록 저장소가 아직 준비되지 않았어요. 준비가 끝나면 바로 쓸 수 있어요. 문의: ' + MAIL + '</p></div>'; }
+  function notReady() { return '<div class="card"><h2>저장소를 준비하고 있습니다</h2><p class="sub">경조사 기록 저장소가 아직 준비되지 않았습니다. 준비가 끝나면 바로 쓸 수 있습니다. 문의: ' + MAIL + '</p></div>'; }
   function render() {
     if (S.missing) return draw(head() + notReady());
     var b = S.tab === 'ab' ? (window.ENVELOPE_CORE.ext ? window.ENVELOPE_CORE.ext.view() : '') : S.tab === 'people' ? viewPeople() : S.tab === 'dash' ? viewDash() : S.tab === 'prep' ? viewPrep() : S.tab === 'imp' ? viewImp() : S.tab === 'card' ? viewCard() : S.tab === 'set' ? viewSet() : S.tab === 'hub' ? viewHub() : viewBook();
@@ -343,7 +343,7 @@
       + (S.selecting ? '<span class="ck" aria-hidden="true">' + (on ? '✓' : '') + '</span>' : '')
       + '<span class="d">' + md(r.event_date) + '</span><b class="nm"><span class="nt">' + esc(r.person) + '</span>' + lbls(r) + '</b><span class="m">' + esc(KO.kindOf(r)) + ' · ' + esc(KO.rel(r.relation)) + '' + (r.gift !== 'cash' ? ' · ' + esc(KO.gift(r.gift)) : '') + '</span><span class="a num">' + (r.amount ? won(r.amount) : '—') + '</span></button>';
   }
-  /* 조건 고르기: 버튼 하나를 누르면 그것만 남고 나머지는 접혀요. 남은 버튼을 다시 누르면 펼쳐져요 */
+  /* 조건 고르기: 버튼 하나를 누르면 그것만 남고 나머지는 접힙니다. 남은 버튼을 다시 누르면 펼쳐집니다 */
   function chipCol(key, cur, def) { return key === 'sort' ? !S.fx[key] : (String(cur) !== def && !S.fx[key]); }
   function chipGroup(key, label, list, cur, def) {
     return '<div class="cg2' + (chipCol(key, cur, def) ? ' col' : '') + '" data-k="' + key + '" data-d="' + def + '"><span class="cgl">' + label + '</span><div class="chs">' + list.map(function (x) {
@@ -367,8 +367,8 @@
     else if (S.sort === 'amt_desc' || S.sort === 'amt_asc') { var dirn = S.sort === 'amt_desc' ? -1 : 1; list = list.slice().sort(function (a, b) { return (a.amount - b.amount) * dirn || (a.event_date < b.event_date ? 1 : -1); }); }
     if (S.sort === 'plan') { var tdy = D.today(), isF = function (r) { return r.event_date >= tdy && r.event_date !== D.UNK; }; list = list.filter(isF).sort(function (x, y) { return x.event_date < y.event_date ? -1 : x.event_date > y.event_date ? 1 : 0; }).concat(list.filter(function (r) { return !isF(r); }).sort(function (x, y) { return x.event_date < y.event_date ? 1 : x.event_date > y.event_date ? -1 : 0; })); }
     var kp = $('kp'); if (kp) kp.innerHTML = kpiHtml(S.rows.filter(function (r) { return (S.year === 'all' || r.event_date.slice(0, 4) === String(S.year)) && (S.kind === 'all' || r.kind === S.kind) && subOk(r); }));
-    if (!S.rows.length) { el.innerHTML = '<div class="card empty"><b>아직 기록이 없어요</b><p class="sub" style="margin:6px 0 14px">그동안 다녀온 경조사를 한 번에 옮기거나, 하나씩 적어 보세요.</p><div class="row" style="justify-content:center"><button class="btn pri" data-act="tab" data-v="imp">한 번에 불러오기</button><button class="btn" data-act="add">직접 입력</button></div></div>'; bulk(); return; }
-    if (!list.length) { el.innerHTML = '<div class="card empty">조건에 맞는 기록이 없어요.</div>'; bulk(); return; }
+    if (!S.rows.length) { el.innerHTML = '<div class="card empty"><b>아직 기록이 없습니다</b><p class="sub" style="margin:6px 0 14px">그동안 다녀온 경조사를 한 번에 옮기거나, 하나씩 적어 보세요.</p><div class="row" style="justify-content:center"><button class="btn pri" data-act="tab" data-v="imp">한 번에 불러오기</button><button class="btn" data-act="add">직접 입력</button></div></div>'; bulk(); return; }
+    if (!list.length) { el.innerHTML = '<div class="card empty">조건에 맞는 기록이 없습니다.</div>'; bulk(); return; }
     if (S.sort === 'amt_desc' || S.sort === 'amt_asc' || S.sort === 'plan') {   /* 금액순·예정순: 날짜 묶음 없이 한 줄씩 */
       var fl = list.slice(0, S.limit), tot = list.reduce(function (t, r) { return t + r.amount; }, 0);
       el.innerHTML = '<div class="card flist"><div class="fl-h"><b>' + (S.sort === 'plan' ? '예정 먼저 (가까운 순)' : S.sort === 'amt_desc' ? '금액 높은 순' : '금액 낮은 순') + '</b><span class="muted">' + list.length + '건 · 합계 ' + won(tot) + '</span></div>' + fl.map(flRow).join('') + '</div>' + (list.length > fl.length ? '<button class="btn" data-act="more" style="width:100%;margin-top:10px">더 보기 (' + (list.length - fl.length) + '건 남음)</button>' : ''); bulk(); return;
@@ -454,14 +454,14 @@
       + '<div class="fld"><label>방향</label>' + seg('direction', D.DIRS, r.direction) + '</div>'
       + '<div class="fld"><label>구분</label><select class="sel" data-f="kind">' + opts(D.KINDS, r.kind) + '</select></div>'
       + '<div class="fld" id="kl-wrap"' + (r.kind === 'etc' ? '' : ' hidden') + '><label>직접 입력 (예: 상견례, 입학식, 퇴임식)</label><input class="in" data-f="kind_label" maxlength="20" value="' + esc(r.kind_label || '') + '" placeholder="경조사 이름을 적어 주세요" autocomplete="off"></div>'
-      + '<div class="fld"><label>날짜</label><input class="in" type="date" data-f="date" value="' + esc(r.event_date === D.UNK ? '' : r.event_date) + '"' + (r.event_date === D.UNK ? ' disabled' : '') + '><p class="sub" style="margin:6px 0 0">아직 안 지난 날짜도 적을 수 있어요. 「예정」으로 표시되고, 7일 전·하루 전에 알려 드려요.</p>'
-      + '<label class="chk" style="margin-top:8px"><input type="checkbox" data-f="dunk"' + (r.event_date === D.UNK ? ' checked' : '') + '><span>날짜를 몰라요<em>오래된 기록은 날짜 없이도 남길 수 있어요. 대신 월별 분류·분석에는 「날짜 모름」으로 따로 모여요.</em></span></label></div>'
+      + '<div class="fld"><label>날짜</label><input class="in" type="date" data-f="date" value="' + esc(r.event_date === D.UNK ? '' : r.event_date) + '"' + (r.event_date === D.UNK ? ' disabled' : '') + '><p class="sub" style="margin:6px 0 0">아직 안 지난 날짜도 적을 수 있습니다. 「예정」으로 표시되고, 7일 전·하루 전에 알려 드립니다.</p>'
+      + '<label class="chk" style="margin-top:8px"><input type="checkbox" data-f="dunk"' + (r.event_date === D.UNK ? ' checked' : '') + '><span>날짜를 모릅니다<em>오래된 기록은 날짜 없이도 남길 수 있습니다. 대신 월별 분류·분석에는 「날짜 모름」으로 따로 모입니다.</em></span></label></div>'
       + '<div class="fld"><label>이름</label><input class="in" data-f="person" list="envelope-people" maxlength="30" value="' + esc(r.person) + '" placeholder="예: 김민준" autocomplete="off"><datalist id="envelope-people">' + p.slice(0, 200).map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist></div>'
       + '<div class="fld"><label>관계</label><select class="sel" data-f="relation">' + opts(D.RELS, r.relation) + '</select></div>'
       + '<div class="fld"><label>금액 (원)</label><input class="in" data-f="amount" inputmode="numeric" value="' + (r.amount ? fmtNum(r.amount) : '') + '" placeholder="예: 100,000 또는 10만"><div class="chips q"><button type="button" data-qa="30000">+3만</button><button type="button" data-qa="50000">+5만</button><button type="button" data-qa="100000">+10만</button></div></div>'
       + '<div class="fld"><label>형태</label><select class="sel" data-f="gift">' + opts(D.GIFTS, r.gift) + '</select></div>'
-      + '<label class="chk"><input type="checkbox" data-f="attended"' + (r.attended ? ' checked' : '') + '><span>직접 참석했어요<em>체크를 풀면 불참(부조만 전함)으로 기록돼요. 형태가 화환·선물이면 「대체」 표시도 붙어요</em></span></label>'
-      + '<label class="chk"><input type="checkbox" data-f="invited"' + (r.invited === false ? '' : ' checked') + '><span>초대한(받은) 경조사예요<em>체크를 풀면 「미초대」로 기록돼요. 내가 초대하지 않았는데 보내 준 분이나, 초대받지 않고 부조만 한 경우예요</em></span></label>'
+      + '<label class="chk"><input type="checkbox" data-f="attended"' + (r.attended ? ' checked' : '') + '><span>직접 참석했습니다<em>체크를 풀면 불참(부조만 전함)으로 기록됩니다. 형태가 화환·선물이면 「대체」 표시도 붙습니다</em></span></label>'
+      + '<label class="chk"><input type="checkbox" data-f="invited"' + (r.invited === false ? '' : ' checked') + '><span>초대한(받은) 경조사입니다<em>체크를 풀면 「미초대」로 기록됩니다. 내가 초대하지 않았는데 보내 준 분이나, 초대받지 않고 부조만 한 경우입니다</em></span></label>'
       + '<div class="fld"><label>메모 (선택)</label><textarea class="in" data-f="memo" maxlength="200" rows="2" style="height:auto;padding:10px 14px" placeholder="예: 대학 동기 (연락처·계좌는 「관리 → 주소록」에)">' + esc(r.memo || '') + '</textarea></div>'
       + '<div class="row spread">' + (r.id ? '<button class="btn dng" data-m="del">삭제</button>' : '') + '<span class="grow"></span><button class="btn" data-m="cancel">취소</button><button class="btn pri" data-m="ok">저장</button></div>';
   }
@@ -473,15 +473,15 @@
     b.entry.person = g.values[0] || b.entry.person; b.entry.memo = g.values[1]; b.masked = g.masked.length ? g.message : '';
     return b;
   }
-  /* 송금 시연 화면 — 화면 모양만 보여 줘요. 서버로 아무것도 보내지 않고, 실제 송금·결제도 일어나지 않아요 */
+  /* 송금 시연 화면 — 화면 모양만 보여 줍니다. 서버로 아무것도 보내지 않고, 실제 송금·결제도 일어나지 않습니다 */
   function openSend(r) {
     var base = +r.amount || 100000, near = [50000, 100000, 200000].reduce(function (a, b) { return Math.abs(b - base) < Math.abs(a - base) ? b : a; });
-    sheet('<h2>송금하기 <span class="demo-b">시연 화면</span></h2><p class="sub">' + esc(r.person) + '님께 마음을 전하는 화면 예시예요. 아직 연결 전이라 실제 송금은 되지 않아요.</p>'
+    sheet('<h2>송금하기 <span class="demo-b">시연 화면</span></h2><p class="sub">' + esc(r.person) + '님께 마음을 전하는 화면 예시입니다. 아직 연결 전이라 실제 송금은 되지 않습니다.</p>'
       + '<div class="fld"><label>금액</label>' + seg('amt', [['50000', '5만원'], ['100000', '10만원'], ['200000', '20만원']], String(near)) + '<input class="in" data-f="custom" inputmode="numeric" maxlength="12" placeholder="직접 입력 (원)" autocomplete="off" style="margin-top:8px"></div>'
       + '<div class="fld"><label>결제수단</label>' + seg('pay', [['quick', '퀵계좌이체'], ['card', '신용·체크카드']], 'quick')
       + '<div style="margin-top:6px">' + seg('pay2', [['a', '[간편결제 A]'], ['b', '[간편결제 B]']], 'a') + '</div></div>'
       + '<div class="row spread"><button class="btn" data-m="cancel">닫기</button><button class="btn pri grow" data-m="ok">보내기</button></div>').then(function (v) {
-      if (v && v._m === 'ok') toast('시연 화면이에요. 실제로 돈은 가지 않았고 기록도 남기지 않았어요');
+      if (v && v._m === 'ok') toast('시연 화면입니다. 실제로 돈은 가지 않았고 기록도 남기지 않았습니다');
     });
   }
   function openEntry(r) {
@@ -489,8 +489,8 @@
       if (!v) return;
       if (v._m === 'del') return confirmDlg('기록 삭제', '<b>' + esc(r.person) + lbls(r, true) + '</b> 님의 ' + esc(KO.kindOf(r)) + ' 기록을 삭제할까요?', '삭제', true).then(function (ok) { if (ok) removeRows([r]); });
       var c = check(v); if (c.msg) return toast(c.msg, true);
-      if (c.entry.unk && !v.dunk) return confirmDlg('날짜가 비어 있어요', '날짜를 비워 두면 <b>월별 분류·분석이 정확하지 않을 수 있어요.</b> 「날짜 모름」으로 저장할까요?<br><span class="muted">날짜를 알게 되면 나중에 기록을 눌러 고칠 수 있어요.</span>', '날짜 모름으로 저장').then(function (ok) { if (ok) saveEntry(r, c.entry, c.masked || '날짜 모름으로 저장했어요'); });
-      saveEntry(r, c.entry, c.masked || (c.entry.unk ? '날짜 모름으로 저장했어요' : ''));
+      if (c.entry.unk && !v.dunk) return confirmDlg('날짜가 비어 있습니다', '날짜를 비워 두면 <b>월별 분류·분석이 정확하지 않을 수 있습니다.</b> 「날짜 모름」으로 저장할까요?<br><span class="muted">날짜를 알게 되면 나중에 기록을 눌러 고칠 수 있습니다.</span>', '날짜 모름으로 저장').then(function (ok) { if (ok) saveEntry(r, c.entry, c.masked || '날짜 모름으로 저장했습니다'); });
+      saveEntry(r, c.entry, c.masked || (c.entry.unk ? '날짜 모름으로 저장했습니다' : ''));
     });
   }
   function saveEntry(r, e, maskedMsg) {
@@ -498,26 +498,26 @@
     p.then(function (x) {
       if (x.error) throw x.error;
       if (r.id) { var i = S.rows.indexOf(byId(r.id)); if (i >= 0) S.rows[i] = x.data; } else S.rows.push(x.data);
-      sortRows(); toast(maskedMsg || '저장했어요'); render();
-    }).catch(function (er) { if (/kind_label|invited/.test(String(er && er.message))) { if (/invited/.test(String(er.message))) S.noInv = true; else S.noLabel = true; return saveEntry(r, e, maskedMsg); } if (isMissing(er)) { S.missing = true; return render(); } toast('저장하지 못했어요 — ' + errMsg(er), true); });
+      sortRows(); toast(maskedMsg || '저장했습니다'); render();
+    }).catch(function (er) { if (/kind_label|invited/.test(String(er && er.message))) { if (/invited/.test(String(er.message))) S.noInv = true; else S.noLabel = true; return saveEntry(r, e, maskedMsg); } if (isMissing(er)) { S.missing = true; return render(); } toast('저장하지 못했습니다 — ' + errMsg(er), true); });
   }
   function removeRows(list) {
     var ids = list.map(function (r) { return r.id; }), jobs = [];
     for (var i = 0; i < ids.length; i += 100) (function (part) { jobs.push(S.sb.from(TABLE).delete().in('id', part).then(function (x) { if (x.error) throw x.error; })); })(ids.slice(i, i + 100));
     return Promise.all(jobs).then(function () {
       var set = {}; ids.forEach(function (id) { set[id] = 1; }); S.rows = S.rows.filter(function (r) { return !set[r.id]; }); S.sel = {}; S.undo = list.slice();
-      render(); toast(list.length + '건을 삭제했어요', false, ['undo', '되돌리기']);
-    }).catch(function (e) { toast('삭제하지 못했어요 — ' + errMsg(e), true); });
+      render(); toast(list.length + '건을 삭제했습니다', false, ['undo', '되돌리기']);
+    }).catch(function (e) { toast('삭제하지 못했습니다 — ' + errMsg(e), true); });
   }
   function undoDelete() {
     var list = S.undo; if (!list || !list.length) return; S.undo = null;
     var rows = list.map(function (r) { return { id: r.id, direction: r.direction, kind: r.kind, kind_label: S.noLabel ? undefined : (r.kind_label || null), event_date: r.event_date, person: r.person, relation: r.relation, amount: r.amount, gift: r.gift, attended: r.attended, invited: S.noInv ? undefined : r.invited !== false, memo: r.memo }; }), jobs = [];
     for (var i = 0; i < rows.length; i += 200) jobs.push(S.sb.from(TABLE).insert(rows.slice(i, i + 200)).select().then(function (x) { if (x.error) throw x.error; S.rows = S.rows.concat(x.data || []); }));
-    Promise.all(jobs).then(function () { sortRows(); render(); toast('삭제를 되돌렸어요'); }).catch(function (e) { toast('되돌리지 못했어요 — ' + errMsg(e), true); });
+    Promise.all(jobs).then(function () { sortRows(); render(); toast('삭제를 되돌렸습니다'); }).catch(function (e) { toast('되돌리지 못했습니다 — ' + errMsg(e), true); });
   }
   function bulkEdit() {
     var ids = selIds(); if (!ids.length) return;
-    sheet('<h2>' + ids.length + '건 일괄 수정</h2><p>바꾸고 싶은 항목만 고르세요. 「변경 안 함」은 그대로 둬요.</p><div class="fmsg warn" hidden></div>'
+    sheet('<h2>' + ids.length + '건 일괄 수정</h2><p>바꾸고 싶은 항목만 고르세요. 「변경 안 함」은 그대로 둡니다.</p><div class="fmsg warn" hidden></div>'
       + '<div class="fld"><label>방향</label><select class="sel" data-f="direction">' + opts(D.DIRS, '', '변경 안 함') + '</select></div>'
       + '<div class="fld"><label>구분</label><select class="sel" data-f="kind">' + opts(D.KINDS, '', '변경 안 함') + '</select></div>'
       + '<div class="fld"><label>관계</label><select class="sel" data-f="relation">' + opts(D.RELS, '', '변경 안 함') + '</select></div>'
@@ -528,7 +528,7 @@
       + '<div class="fld"><label>이름에서 글자 찾아 바꾸기 (예: 「님」 지우기)</label><div class="row" style="margin:0"><input class="in" data-f="find" maxlength="20" placeholder="찾을 글자" style="flex:1"><input class="in" data-f="repl" maxlength="20" placeholder="바꿀 글자(없으면 삭제)" style="flex:1"></div></div>'
       + '<div class="fld"><label>금액 (원)</label><div class="seg2" data-f="amode" data-val="none"><button type="button" data-sv="none" aria-pressed="true">변경 안 함</button><button type="button" data-sv="set" aria-pressed="false">모두 같은 금액</button><button type="button" data-sv="add" aria-pressed="false">더하기·빼기</button></div><input class="in" data-f="amt" data-comma inputmode="numeric" placeholder="예: 100,000 (빼기는 -50,000)" style="margin-top:8px"></div>'
       + '<div class="fld"><label>날짜</label><div class="seg2" data-f="dmode" data-val="none"><button type="button" data-sv="none" aria-pressed="true">변경 안 함</button><button type="button" data-sv="set" aria-pressed="false">모두 같은 날짜</button><button type="button" data-sv="shift" aria-pressed="false">며칠 이동</button></div><input class="in" data-f="dval" placeholder="날짜 2024-09-28 · 이동은 일수(예: -1, 7)" style="margin-top:8px"></div>'
-      + '<div class="fld"><label>메모</label><input class="in" data-f="memo" maxlength="200" placeholder="변경 안 함 (적으면 모두 이 메모로 바뀌어요)"><label class="chk"><input type="checkbox" data-f="memoclr"><span>메모 모두 지우기</span></label></div>'
+      + '<div class="fld"><label>메모</label><input class="in" data-f="memo" maxlength="200" placeholder="변경 안 함 (적으면 모두 이 메모로 바뀝니다)"><label class="chk"><input type="checkbox" data-f="memoclr"><span>메모 모두 지우기</span></label></div>'
       + '<div class="row"><button class="btn" data-m="cancel">취소</button><button class="btn pri" data-m="ok">수정하기</button></div>',
       function (v) {
         var any = v.direction || v.kind || v.relation || v.gift || v.attended || v.invited || String(v.person).trim() || String(v.find).length || v.amode !== 'none' || v.dmode !== 'none' || String(v.memo).trim() || v.memoclr;
@@ -540,7 +540,7 @@
       }).then(function (v) {
       if (!v || v._m !== 'ok') return;
       var patch = {}; ['direction', 'kind', 'relation', 'gift'].forEach(function (k) { if (v[k]) patch[k] = v[k]; });
-      if (v.attended !== '') patch.attended = v.attended === '1'; if (v.invited !== '' && v.invited != null) { if (S.noInv) return toast('초대·미초대 저장은 아직 쓸 수 없어요', true); patch.invited = v.invited === '1'; } if (String(v.person).trim()) { var g = guard([String(v.person).trim()]); if (!g.ok) return toast(g.message, true); patch.person = g.values[0].slice(0, 30); }
+      if (v.attended !== '') patch.attended = v.attended === '1'; if (v.invited !== '' && v.invited != null) { if (S.noInv) return toast('초대·미초대 저장은 아직 쓸 수 없습니다', true); patch.invited = v.invited === '1'; } if (String(v.person).trim()) { var g = guard([String(v.person).trim()]); if (!g.ok) return toast(g.message, true); patch.person = g.values[0].slice(0, 30); }
       if (v.memoclr) patch.memo = null; else if (String(v.memo).trim()) { var gm = guard([String(v.memo).trim()]); if (!gm.ok) return toast(gm.message, true); patch.memo = gm.values[0].slice(0, 200); }
       var per = ids.map(byId).filter(Boolean), needPer = String(v.find).length || v.amode === 'add' || v.dmode === 'shift' || v.dmode === 'set' || v.amode === 'set', jobs = [];
       if (needPer) {   /* 행마다 값이 달라지는 수정(찾아 바꾸기·금액 더하기·날짜 이동) */
@@ -554,19 +554,19 @@
         });
         pend.forEach(function (u) { jobs.push(S.sb.from(TABLE).update(u.f).eq('id', u.id).select().single().then(function (x) { if (x.error) throw x.error; return [x.data]; })); });
         return Promise.all(jobs).then(function (parts) {
-          var upd = {}; parts.forEach(function (p) { p.forEach(function (r) { upd[r.id] = r; }); }); S.rows = S.rows.map(function (r) { return upd[r.id] || r; }); S.sel = {}; S.selecting = false; sortRows(); render(); toast(ids.length + '건을 수정했어요');
-        }).catch(function (e) { toast('일부만 수정됐을 수 있어요 — ' + errMsg(e), true); loadAll().then(render); });
+          var upd = {}; parts.forEach(function (p) { p.forEach(function (r) { upd[r.id] = r; }); }); S.rows = S.rows.map(function (r) { return upd[r.id] || r; }); S.sel = {}; S.selecting = false; sortRows(); render(); toast(ids.length + '건을 수정했습니다');
+        }).catch(function (e) { toast('일부만 수정됐을 수 있습니다 — ' + errMsg(e), true); loadAll().then(render); });
       }
       for (var i = 0; i < ids.length; i += 100) (function (part) { jobs.push(S.sb.from(TABLE).update(patch).in('id', part).select().then(function (x) { if (x.error) throw x.error; return x.data || []; })); })(ids.slice(i, i + 100));
       Promise.all(jobs).then(function (parts) {
-        var upd = {}; parts.forEach(function (p) { p.forEach(function (r) { upd[r.id] = r; }); }); S.rows = S.rows.map(function (r) { return upd[r.id] || r; }); S.sel = {}; S.selecting = false; sortRows(); render(); toast(ids.length + '건을 수정했어요');
-      }).catch(function (e) { toast('수정하지 못했어요 — ' + errMsg(e), true); });
+        var upd = {}; parts.forEach(function (p) { p.forEach(function (r) { upd[r.id] = r; }); }); S.rows = S.rows.map(function (r) { return upd[r.id] || r; }); S.sel = {}; S.selecting = false; sortRows(); render(); toast(ids.length + '건을 수정했습니다');
+      }).catch(function (e) { toast('수정하지 못했습니다 — ' + errMsg(e), true); });
     });
   }
   function bulkDelete() {
     var ids = selIds(); if (!ids.length) return; var list = ids.map(byId).filter(Boolean);
-    confirmDlg(ids.length + '건 삭제', '선택한 <b>' + ids.length + '건</b>을 삭제해요. 바로 뒤에는 「되돌리기」를 누를 수 있지만, 화면을 나가면 복구할 수 없어요.', '삭제', true,
-      '<label class="chk"><input type="checkbox" data-f="bk" checked><span>삭제 전에 이 기기에 CSV 백업 저장<em>엑셀에서 열 수 있어요</em></span></label>').then(function (v) {
+    confirmDlg(ids.length + '건 삭제', '선택한 <b>' + ids.length + '건</b>을 삭제합니다. 바로 뒤에는 「되돌리기」를 누를 수 있지만, 화면을 나가면 복구할 수 없습니다.', '삭제', true,
+      '<label class="chk"><input type="checkbox" data-f="bk" checked><span>삭제 전에 이 기기에 CSV 백업 저장<em>엑셀에서 열 수 있습니다</em></span></label>').then(function (v) {
       if (!v) return; if (v.bk) download('경조사_삭제전_백업_' + D.today() + '.csv', D.toCsv(list), 'text/csv;charset=utf-8');
       removeRows(list);
     });
@@ -582,16 +582,16 @@
     return Object.keys(m).map(function (k) { var p = m[k]; p.key = k; p.relation = Object.keys(p.rel).sort(function (a, b) { return p.rel[b] - p.rel[a]; })[0]; return p; }).sort(function (a, b) { return a.last < b.last ? 1 : -1; });
   }
   function viewPeople() {
-    var h = '<div class="card"><h2>사람별 주고받음</h2><p class="sub">같은 사람과 경조사비를 얼마나 주고받았는지 한눈에 봐요. 같은 사람인데 이름이 다르게 적혔다면, 사람을 눌러 「이름 합치기」로 정리해 보세요.</p><input class="in" id="pq" type="search" placeholder="이름 검색" value="' + esc(S.pq) + '" style="margin-top:8px" autocomplete="off"></div><div id="plist"></div>';
+    var h = '<div class="card"><h2>사람별 주고받음</h2><p class="sub">같은 사람과 경조사비를 얼마나 주고받았는지 한눈에 봅니다. 같은 사람인데 이름이 다르게 적혔다면, 사람을 눌러 「이름 합치기」로 정리해 보세요.</p><input class="in" id="pq" type="search" placeholder="이름 검색" value="' + esc(S.pq) + '" style="margin-top:8px" autocomplete="off"></div><div id="plist"></div>';
     return h;
   }
   function drawPeople() {
     var el = $('plist'); if (!el) return; var q = S.pq.trim().toLowerCase(), L = personList().filter(function (p) { return !q || p.name.toLowerCase().indexOf(q) >= 0; });
-    if (!L.length) { el.innerHTML = '<div class="card empty">' + (S.rows.length ? '검색 결과가 없어요.' : '기록을 추가하면 사람별로 모아 보여 드려요.') + '</div>'; return; }
+    if (!L.length) { el.innerHTML = '<div class="card empty">' + (S.rows.length ? '검색 결과가 없습니다.' : '기록을 추가하면 사람별로 모아 보여 드립니다.') + '</div>'; return; }
     var mx = Math.max.apply(null, L.map(function (p) { return Math.max(p.o, p.i); }).concat([1]));
     el.innerHTML = '<div class="card plist">' + L.slice(0, 300).map(function (p) {
       var bal = p.i - p.o;
-      var tot = p.o + p.i, po = tot ? Math.round(p.o / tot * 100) : 0, st = bal === 0 ? ['eq', p.o || p.i ? '서로 균형' : '금액 없음'] : bal > 0 ? ['pos', '받은 게 ' + won(bal) + ' 더 많아요'] : ['neg', '보낸 게 ' + won(-bal) + ' 더 많아요'];
+      var tot = p.o + p.i, po = tot ? Math.round(p.o / tot * 100) : 0, st = bal === 0 ? ['eq', p.o || p.i ? '서로 균형' : '금액 없음'] : bal > 0 ? ['pos', '받은 게 ' + won(bal) + ' 더 많습니다'] : ['neg', '보낸 게 ' + won(-bal) + ' 더 많습니다'];
       return '<button type="button" class="pr" data-act="person" data-k="' + esc(p.key) + '"><div class="top"><b>' + esc(p.name) + '</b><span class="pill">' + esc(KO.rel(p.relation)) + '</span><span class="muted num" style="margin-left:auto;font-size:12px">' + (p.last === D.UNK ? '날짜 모름' : p.last) + '</span></div>'
         + '<div class="pg"><div class="pc"><span class="pl"><i class="dt o"></i>보낸 경조사비</span><span><b class="num">' + won(p.o) + '</b><span class="pn"> · ' + p.on + '건</span></span></div><div class="pc"><span class="pl"><i class="dt n"></i>받은 경조사비</span><span><b class="num">' + won(p.i) + '</b><span class="pn"> · ' + p.inn + '건</span></span></div></div>'
         + (tot ? '<div class="pbar" aria-hidden="true"><i class="o" style="width:' + po + '%"></i><i class="n" style="width:' + (100 - po) + '%"></i></div>' : '')
@@ -608,7 +608,7 @@
       if (yy !== y) { y = yy; h = '<div class="tly" data-yr="1">' + yy + '</div>'; }
       return h + '<div class="li tli ' + (r.direction === 'out' ? 'out' : 'in') + '"><div><b>' + (r.event_date === D.UNK ? '날짜 모름' : md(r.event_date)) + '</b> <span class="pill">' + esc(KO.dir(r.direction)) + '</span><div class="d">' + esc(KO.kindOf(r)) + (r.memo ? ' · ' + esc(r.memo) : '') + '</div></div><div class="a num ' + (r.direction === 'in' ? 'pos' : '') + '">' + won(r.amount) + '</div></div>';
     }).join('');
-    return '<h3 class="mh">나와 ' + esc(p.name) + '님과의 추억</h3><p class="sub">' + (first ? String(first.event_date).slice(0, 4) + '년 첫 기록부터 ' : '') + '모두 ' + L.length + '번 마음을 주고받았어요.</p>'
+    return '<h3 class="mh">나와 ' + esc(p.name) + '님과의 추억</h3><p class="sub">' + (first ? String(first.event_date).slice(0, 4) + '년 첫 기록부터 ' : '') + '모두 ' + L.length + '번 마음을 주고받았습니다.</p>'
       + '<div class="seg2 wide tlseg" style="margin-bottom:8px"><button type="button" data-tl="all" aria-pressed="true">전체 ' + L.length + '</button><button type="button" data-tl="in" aria-pressed="false">받은 ' + nIn + '</button><button type="button" data-tl="out" aria-pressed="false">보낸 ' + nOut + '</button></div>'
       + '<div class="list tl" data-show="all" style="max-height:38vh;overflow:auto;margin-bottom:12px">' + body + '</div>';
   }
@@ -635,23 +635,23 @@
       var g = guard([nn]); if (!g.ok) return toast(g.message, true); nn = g.values[0].slice(0, 30);
       var ids = hist.map(function (r) { return r.id; }), jobs = [];
       for (var i = 0; i < ids.length; i += 100) (function (part) { jobs.push(S.sb.from(TABLE).update({ person: nn }).in('id', part).select().then(function (x) { if (x.error) throw x.error; return x.data || []; })); })(ids.slice(i, i + 100));
-      Promise.all(jobs).then(function (parts) { var u = {}; parts.forEach(function (a) { a.forEach(function (r) { u[r.id] = r; }); }); S.rows = S.rows.map(function (r) { return u[r.id] || r; }); render(); toast('이름을 바꿨어요'); }).catch(function (e) { toast('바꾸지 못했어요 — ' + errMsg(e), true); });
+      Promise.all(jobs).then(function (parts) { var u = {}; parts.forEach(function (a) { a.forEach(function (r) { u[r.id] = r; }); }); S.rows = S.rows.map(function (r) { return u[r.id] || r; }); render(); toast('이름을 바꿨습니다'); }).catch(function (e) { toast('바꾸지 못했습니다 — ' + errMsg(e), true); });
     });
   }
 
   /* ---------- 분석 (시각 대시보드) ---------- */
-  /* 위쪽 한 줄 요약 — 아래 카드(보낸·받은 합계, 못 갚은 경조사비)와 같은 계산값만 써요 */
+  /* 위쪽 한 줄 요약 — 아래 카드(보낸·받은 합계, 못 갚은 경조사비)와 같은 계산값만 씁니다 */
   function glanceLine(rows) {
-    if (!rows.length) return '<div class="dsgl" data-glance="envelope">이 기간에는 기록이 없어요. 경조사비를 기록하면 주고받은 흐름을 한 줄로 알려 드려요.</div>';
+    if (!rows.length) return '<div class="dsgl" data-glance="envelope">이 기간에는 기록이 없습니다. 경조사비를 기록하면 주고받은 흐름을 한 줄로 알려 드립니다.</div>';
     var o = 0, i = 0, pm = {};
     rows.forEach(function (r) { var k = D.key(r.person); pm[k] = pm[k] || { o: 0, i: 0 }; if (r.direction === 'out') { o += r.amount; pm[k].o += r.amount; } else { i += r.amount; pm[k].i += r.amount; } });
     var pend = Object.keys(pm).map(function (k) { return pm[k].i - pm[k].o; }).filter(function (x) { return x > 0; });
     var sum = pend.reduce(function (a, b) { return a + b; }, 0);
-    var t = rows.length + '건 중 보낸 경조사비는 ' + won(o) + ', 받은 경조사비는 ' + won(i) + '이에요';
-    t += pend.length ? ' · 받은 게 더 많아 아직 못 갚은 분은 ' + pend.length + '명(' + won(sum) + ')이에요.' : ' · 아직 못 갚은 분은 없어요.';
+    var t = rows.length + '건 중 보낸 경조사비는 ' + won(o) + ', 받은 경조사비는 ' + won(i) + '입니다';
+    t += pend.length ? ' · 받은 게 더 많아 아직 못 갚은 분은 ' + pend.length + '명(' + won(sum) + ')입니다.' : ' · 아직 못 갚은 분은 없습니다.';
     return '<div class="dsgl" data-glance="envelope">' + esc(t) + '</div>';
   }
-  /* v3.13.0 연간 관계 보고서 — 내 기록만으로 한 해를 돌아봐요 */
+  /* v3.13.0 연간 관계 보고서 — 내 기록만으로 한 해를 돌아봅니다 */
   function yearReport(yl) {
     var Y = S.dy !== 'all' ? S.dy : (yl.filter(function (y) { return y !== '1990'; })[0] || ''); if (!Y) return '';
     var cur = S.rows.filter(function (r) { return r.event_date !== D.UNK && r.event_date.slice(0, 4) === Y; }); if (!cur.length) return '';
@@ -664,23 +664,23 @@
     var rl = {}; cur.forEach(function (r) { rl[r.relation] = (rl[r.relation] || 0) + 1; });
     var rk = Object.keys(rl).sort(function (a, b) { return rl[b] - rl[a]; })[0];
     var att = cur.filter(function (r) { return r.attended; }).length;
-    var line = Y + '년에는 ' + Object.keys(ppl).length + '분과 ' + cur.length + '번 마음을 주고받았어요.';
+    var line = Y + '년에는 ' + Object.keys(ppl).length + '분과 ' + cur.length + '번 마음을 주고받았습니다.';
     var li = ['<li>보낸 마음 ' + won(o) + ' · 받은 마음 ' + won(i) + '</li>',
       '<li>직접 참석한 자리 ' + att + '번</li>',
       '<li>새로 기록이 생긴 분 ' + Object.keys(nw).length + '명</li>'];
     if (rk) li.push('<li>가장 많이 만난 관계는 ' + esc(KO.rel(rk)) + '(' + rl[rk] + '건)</li>');
     if (pk && ppl[pk] > 1) li.push('<li>가장 자주 마주한 분은 ' + esc(pn) + '님(' + ppl[pk] + '건)</li>');
-    if (prev.length) li.push('<li>보낸 마음은 지난해보다 ' + (o === po ? '같아요' : won(Math.abs(o - po)) + (o > po ? ' 늘었어요' : ' 줄었어요')) + '</li>');
-    return '<div class="card yrr"><h3 class="dhd">' + Y + '년 관계 보고서</h3><p class="sub">' + esc(line) + '</p><ul class="yl">' + li.join('') + '</ul><p class="sub">내가 적은 기록만으로 계산해요. 다른 사람의 정보는 쓰지 않아요.</p></div>';
+    if (prev.length) li.push('<li>보낸 마음은 지난해보다 ' + (o === po ? '같습니다' : won(Math.abs(o - po)) + (o > po ? ' 늘었습니다' : ' 줄었습니다')) + '</li>');
+    return '<div class="card yrr"><h3 class="dhd">' + Y + '년 관계 보고서</h3><p class="sub">' + esc(line) + '</p><ul class="yl">' + li.join('') + '</ul><p class="sub">내가 적은 기록만으로 계산합니다. 다른 사람의 정보는 쓰지 않습니다.</p></div>';
   }
   function viewDash() {
     var yrs = {}; S.rows.forEach(function (r) { yrs[r.event_date.slice(0, 4)] = 1; }); var yl = Object.keys(yrs).sort().reverse();
     if (S.dy !== 'all' && yl.indexOf(S.dy) < 0) S.dy = 'all';
     var rows = S.dy === 'all' ? S.rows : S.rows.filter(function (r) { return r.event_date.slice(0, 4) === S.dy; });
-    var h = glanceLine(rows) + '<div class="card"><h2>분석</h2><p class="sub">기록을 한눈에 볼 수 있는 그림이에요. 기간을 골라 보세요.</p><div class="seg2 wrapseg" role="group" aria-label="기간">'
+    var h = glanceLine(rows) + '<div class="card"><h2>분석</h2><p class="sub">기록을 한눈에 볼 수 있는 그림입니다. 기간을 골라 보세요.</p><div class="seg2 wrapseg" role="group" aria-label="기간">'
       + ['all'].concat(yl).map(function (y) { return '<button type="button" data-act="dyear" data-v="' + y + '" aria-pressed="' + (S.dy === y) + '">' + (y === 'all' ? '전체' : y === '1990' ? '날짜 모름' : y + '년') + '</button>'; }).join('') + '</div></div>';
     h += yearReport(yl);
-    if (!rows.length) return h + '<div class="card empty">이 기간에는 기록이 없어요. 장부에 기록을 추가하면 그림이 채워져요.</div>';
+    if (!rows.length) return h + '<div class="card empty">이 기간에는 기록이 없습니다. 장부에 기록을 추가하면 그림이 채워집니다.</div>';
     var o = 0, i = 0, no = 0, ni = 0, att = 0, ab = 0, ppl = {};
     rows.forEach(function (r) { if (r.direction === 'out') { o += r.amount; no++; } else { i += r.amount; ni++; } if (r.attended) att++; else ab++; ppl[D.key(r.person)] = 1; });
     var ap = Math.round(att / rows.length * 100);
@@ -691,7 +691,7 @@
     var mx = Math.max.apply(null, ks.map(function (k) { return Math.max(mm[k].o, mm[k].i); }).concat([1]));
     h += '<div class="card"><h3 class="dhd">월별 주고받은 경조사비' + (many ? ' <span class="muted">(최근 12개월)</span>' : '') + '</h3><div class="mbars" role="img" aria-label="월별 보낸 경조사비와 받은 경조사비 막대 그래프">'
       + ks.map(function (k) { return '<div class="mb"><div class="bars"><i class="o" style="height:' + Math.round(mm[k].o / mx * 100) + '%" title="보냄 ' + wonL(mm[k].o) + '"></i><i class="n" style="height:' + Math.round(mm[k].i / mx * 100) + '%" title="받음 ' + wonL(mm[k].i) + '"></i></div><span class="ml num">' + k.slice(2).replace('-', '.') + '</span></div>'; }).join('')
-      + '</div><div class="dleg"><span><i class="dt o"></i>보낸 경조사비</span><span><i class="dt n"></i>받은 경조사비</span></div>' + (unkN ? '<p class="sub" style="margin-top:8px">날짜 모름 ' + unkN + '건은 월별 그래프에서 빠져 있어요.</p>' : '') + '</div>';
+      + '</div><div class="dleg"><span><i class="dt o"></i>보낸 경조사비</span><span><i class="dt n"></i>받은 경조사비</span></div>' + (unkN ? '<p class="sub" style="margin-top:8px">날짜 모름 ' + unkN + '건은 월별 그래프에서 빠져 있습니다.</p>' : '') + '</div>';
     function hb(title, map, lab) {
       var arr = Object.keys(map).map(function (k) { return [k, map[k]]; }).sort(function (a, b) { return b[1].o + b[1].i - a[1].o - a[1].i; }).slice(0, 8), m2 = Math.max.apply(null, arr.map(function (x) { return x[1].o + x[1].i; }).concat([1]));
       return '<div class="card"><h3 class="dhd">' + title + '</h3>' + arr.map(function (x) { var t = x[1].o + x[1].i; return '<div class="hb"><span class="hl">' + esc(lab(x[0])) + '</span><div class="ht"><i class="o" style="width:' + Math.round(x[1].o / m2 * 100) + '%"></i><i class="n" style="width:' + Math.round(x[1].i / m2 * 100) + '%"></i></div><span class="hv num">' + won(t) + '</span></div>'; }).join('') + '<div class="dleg"><span><i class="dt o"></i>보냄</span><span><i class="dt n"></i>받음</span></div></div>';
@@ -705,19 +705,19 @@
       var a = pl.filter(function (p) { return p[key] > 0; }).sort(function (x, y) { return y[key] - x[key]; }).slice(0, 5);
       return '<div class="card"><h3 class="dhd">' + title + '</h3>' + (a.length ? a.map(function (p, n) { return '<div class="tp"><span class="rk num">' + (n + 1) + '</span><b>' + esc(p.name) + '</b><span class="num">' + won(p[key]) + '</span></div>'; }).join('') : '<p class="sub">' + empty + '</p>') + '</div>';
     }
-    h += top('보낸 경조사비 많은 순 TOP 5', 'o', '보낸 기록이 없어요.') + top('받은 경조사비 많은 순 TOP 5', 'i', '받은 기록이 없어요.');
+    h += top('보낸 경조사비 많은 순 TOP 5', 'o', '보낸 기록이 없습니다.') + top('받은 경조사비 많은 순 TOP 5', 'i', '받은 기록이 없습니다.');
     var pend = pl.filter(function (p) { return p.i - p.o > 0; }).sort(function (x, y) { return (y.i - y.o) - (x.i - x.o); });
     h += '<div class="card"><h3 class="dhd">아직 못 갚은 경조사비 <span class="muted">(받은 게 더 많은 분 ' + pend.length + '명 · 합계 ' + won(pend.reduce(function (t, p) { return t + p.i - p.o; }, 0)) + ')</span></h3>'
-      + (pend.length ? pend.slice(0, 5).map(function (p) { return '<div class="tp"><b>' + esc(p.name) + '</b><span class="num">' + won(p.i - p.o) + '</span></div>'; }).join('') + (pend.length > 5 ? '<p class="sub">외 ' + (pend.length - 5) + '명 — 「관리 → 사람별 정리」에서 전체를 볼 수 있어요.</p>' : '') : '<p class="sub">모두 서로 균형이에요.</p>') + '</div>';
+      + (pend.length ? pend.slice(0, 5).map(function (p) { return '<div class="tp"><b>' + esc(p.name) + '</b><span class="num">' + won(p.i - p.o) + '</span></div>'; }).join('') + (pend.length > 5 ? '<p class="sub">외 ' + (pend.length - 5) + '명 — 「관리 → 사람별 정리」에서 전체를 볼 수 있습니다.</p>' : '') : '<p class="sub">모두 서로 균형입니다.</p>') + '</div>';
     return h;
   }
 
   /* ---------- 준비 (경조사비 참고) ---------- */
-  /* 받은 모바일 청첩장·부고 문구에서 날짜·시간·장소·링크를 찾아 예정 기록 초안으로 — 문구는 이 기기 안에서만 읽고, 저장은 확인 뒤에만 해요 */
+  /* 받은 모바일 청첩장·부고 문구에서 날짜·시간·장소·링크를 찾아 예정 기록 초안으로 — 문구는 이 기기 안에서만 읽고, 저장은 확인 뒤에만 합니다 */
   function parseInvite(t) {
     t = String(t || ''); var o = { kind: 'wedding', label: '', word: '청첩장', date: '', time: '', place: '', link: '', names: '', relation: 'friend', sub: '' }, m, now = new Date(), y = now.getFullYear();
     m = /https?:\/\/[^\s)>"']+/.exec(t); if (m) o.link = m[0];
-    /* 경조사 종류 — 위에서부터 먼저 맞는 것으로 정해요 */
+    /* 경조사 종류 — 위에서부터 먼저 맞는 것으로 정합니다 */
     var K = [
       [/부고|訃告|별세|영면|상을 당|부친상|모친상|본인상|빙부상|빙모상|장인상|장모상|시부상|시모상|조부상|조모상|형제상|배우자상|장례|빈소|발인|삼가 고인/, 'funeral', '', '부고'],
       [/청첩|결혼식|결혼합니다|화촉|신랑|신부|웨딩|예식/, 'wedding', '', '청첩장'],
@@ -764,23 +764,23 @@
   function invSample() { var d = new Date(); d.setDate(d.getDate() + 30); return '[모바일 청첩장] 두 사람이 하나가 되는 날 초대합니다.\n신랑 김민준 · 신부 이서연\n' + d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 토요일 오후 2시\n장소: 서울 [예식장 이름] 3층 그랜드홀\nhttps://example.com/invite/sample'; }
   function viewPrep() {
     var P = S.prep, a = D.advise(S.rows, P), p = people();
-    var h = '<div class="card"><h2>청첩장 받았어요</h2><p class="sub">받은 청첩장·부고·돌잔치·칠순·집들이·개업·졸업 등 경조사 문자나 링크를 붙여 넣으면 날짜와 장소를 찾아 예정 기록으로 만들어 드려요. 확인하고 저장하면 돼요.</p>'
-      + (S.invShared ? '<p class="warn">공유로 받은 내용이에요. 아래 「일정으로 만들기」를 눌러 확인해 주세요.</p>' : '')
-      + '<textarea class="in" id="iv-text" rows="4" maxlength="1500" placeholder="받은 청첩장 문자나 링크를 여기에 붙여 넣어요">' + esc(S.invText || '') + '</textarea>'
+    var h = '<div class="card"><h2>청첩장 받았습니다</h2><p class="sub">받은 청첩장·부고·돌잔치·칠순·집들이·개업·졸업 등 경조사 문자나 링크를 붙여 넣으면 날짜와 장소를 찾아 예정 기록으로 만들어 드립니다. 확인하고 저장하면 됩니다.</p>'
+      + (S.invShared ? '<p class="warn">공유로 받은 내용입니다. 아래 「일정으로 만들기」를 눌러 확인해 주세요.</p>' : '')
+      + '<textarea class="in" id="iv-text" rows="4" maxlength="1500" placeholder="받은 청첩장 문자나 링크를 여기에 붙여 넣습니다">' + esc(S.invText || '') + '</textarea>'
       + '<div class="row" style="margin-top:8px"><button type="button" class="btn pri" data-act="invparse">일정으로 만들기</button><button type="button" class="btn" data-act="invsample">예시 넣기</button></div>'
-      + '<p class="sub" style="margin-top:8px">다른 앱의 메시지를 자동으로 읽어 오지는 않아요. 붙여 넣거나, 안드로이드 크롬에서 앱처럼 설치해 두면 카카오톡 등의 「공유」로 바로 보낼 수 있어요.</p></div>'
-      + '<div class="card"><h2>경조사비 기록하기</h2><p class="sub">경조사가 있을 때마다 바로 남겨 두세요. 이름과 금액만 적으면 돼요.</p><div class="row" style="gap:8px"><button class="btn pri" data-act="recout" style="flex:1">보낸 경조사비 기록</button><button class="btn" data-act="recin" style="flex:1">받은 경조사비 기록</button></div></div>'
-      + '<div class="card"><h2>경조사비 참고</h2><p class="sub">갈 곳의 종류와 관계를 고르면, 내 기록과 받은 경조사비를 바탕으로 금액을 알려 드려요.</p>'
+      + '<p class="sub" style="margin-top:8px">다른 앱의 메시지를 자동으로 읽어 오지는 않습니다. 붙여 넣거나, 안드로이드 크롬에서 앱처럼 설치해 두면 카카오톡 등의 「공유」로 바로 보낼 수 있습니다.</p></div>'
+      + '<div class="card"><h2>경조사비 기록하기</h2><p class="sub">경조사가 있을 때마다 바로 남겨 두세요. 이름과 금액만 적으면 됩니다.</p><div class="row" style="gap:8px"><button class="btn pri" data-act="recout" style="flex:1">보낸 경조사비 기록</button><button class="btn" data-act="recin" style="flex:1">받은 경조사비 기록</button></div></div>'
+      + '<div class="card"><h2>경조사비 참고</h2><p class="sub">갈 곳의 종류와 관계를 고르면, 내 기록과 받은 경조사비를 바탕으로 금액을 알려 드립니다.</p>'
       + '<div class="fld"><label>구분</label><select class="sel" id="pr-kind">' + opts(D.KINDS, P.kind) + '</select></div>'
       + '<div class="fld"><label>관계</label><select class="sel" id="pr-rel">' + opts(D.RELS, P.relation) + '</select></div>'
-      + '<div class="fld"><label>이름 (기록에 있는 분이면 더 정확해요)</label><input class="in" id="pr-person" list="pr-people" maxlength="30" value="' + esc(P.person) + '" placeholder="예: 김민준" autocomplete="off"><datalist id="pr-people">' + p.slice(0, 200).map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist></div></div>';
+      + '<div class="fld"><label>이름 (기록에 있는 분이면 더 정확합니다)</label><input class="in" id="pr-person" list="pr-people" maxlength="30" value="' + esc(P.person) + '" placeholder="예: 김민준" autocomplete="off"><datalist id="pr-people">' + p.slice(0, 200).map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist></div></div>';
     h += '<div class="card res"><div class="l">참고 금액</div><div class="big num">' + won(a.suggest) + '</div><p class="sub">' + esc(a.basis) + '</p>'
       + '<div class="ins2">'
       + (a.back ? '<div><span>이분이 보내 주신 경조사비</span><b class="num">' + won(a.back.amount) + '</b><em>' + esc(KO.kindOf(a.back)) + ' · ' + a.back.date + '</em></div>' : '')
       + (a.last ? '<div><span>내가 마지막으로 보낸 경조사비</span><b class="num">' + won(a.last.amount) + '</b><em>' + esc(KO.kindOf(a.last)) + ' · ' + a.last.date + '</em></div>' : '')
       + (a.mine ? '<div><span>내 기록 (같은 구분·관계 ' + a.mine.n + '건)</span><b class="num">' + won(a.mine.med) + '</b><em>중간값 · ' + won(a.mine.min) + ' ~ ' + won(a.mine.max) + '</em></div>' : '')
       + '<div><span>일반적으로 많이 쓰이는 범위</span><b class="num">' + won(a.guide.lo) + (a.guide.hi !== a.guide.lo ? ' ~ ' + won(a.guide.hi) : '') + '</b><em>참고용 · 공식 기준 아님</em></div></div>'
-      + '<p class="sub" style="margin-top:10px">식사 여부·거리·친밀도·지역과 나이에 따라 달라질 수 있어요. 최종 금액은 상황에 맞게 정해 주세요.</p>'
+      + '<p class="sub" style="margin-top:10px">식사 여부·거리·친밀도·지역과 나이에 따라 달라질 수 있습니다. 최종 금액은 상황에 맞게 정해 주세요.</p>'
       + '<div class="row" style="margin-top:10px"><button class="btn pri" data-act="prepadd">이 금액으로 기록 추가</button></div></div>';
     return h;
   }
@@ -788,18 +788,18 @@
   /* ---------- 불러오기 ---------- */
   function viewImp() {
     if (S.imp) return viewPreview();
-    return '<div class="card"><h2>한 번에 불러오기</h2><p class="sub">엑셀이나 장부에 적어 둔 기록을 옮겨 와 주세요. 아래 세 가지 중 편한 방법을 고르면 돼요. 어느 방법이든 등록하기 전에 미리보기로 확인할 수 있고, 오류가 있는 줄은 따로 알려 드려요.</p></div>'
-      + '<div class="card"><h2>① 엑셀에서 복사해서 붙여넣기 <span class="pill">가장 쉬움</span></h2><p class="sub">엑셀·구글 시트에서 표를 드래그해 복사(Ctrl+C)한 뒤 아래에 붙여넣으세요. 첫 줄이 제목이면 자동으로 알아봐요.</p><textarea class="in ta" id="im-paste" rows="5" placeholder="날짜 / 구분 / 이름 / 관계 / 금액 …"></textarea><div class="row" style="margin-top:8px"><button class="btn pri" data-act="readpaste">읽어서 미리보기</button></div></div>'
-      + '<div class="card"><h2>② CSV 파일로 불러오기 <span class="pill">개인정보가 걱정될 때</span></h2><p class="sub">파일은 <b>내 기기 안에서만 읽어요</b>(AI나 외부 서버로 보내지 않아요). 엑셀에서 「다른 이름으로 저장 → CSV」로 저장한 파일을 고르세요. 양식이 필요하면 샘플을 받아 채우세요.</p><div class="row"><button class="btn" data-act="tpl">CSV 양식 받기</button><label class="btn pri filebtn">CSV 파일 선택<input type="file" id="im-file" accept=".csv,.tsv,.txt,text/csv" hidden></label></div></div>'
-      + '<div class="card"><h2>③ AI로 정리해서 불러오기</h2><p class="sub">표가 복잡하거나 형식이 제각각일 때 쓰세요. 아래 안내문과 내 자료를 <b>내가 직접</b> 원하는 AI에 붙여넣고, 나온 JSON 결과를 가져오면 돼요. DATASMITH가 AI에 자료를 대신 보내지는 않아요. 붙여 넣은 자료는 그 AI 서비스의 정책(학습 활용·해외 저장 등)을 따라요.</p>'
-      + '<div class="warn">⚠ 장부에는 <b>다른 사람(경조사 상대)의 정보</b>가 들어 있어요. AI에 넣기 전에 <b>이름은 가명·이니셜로 바꾸고, 연락처·계좌·주소는 꼭 지워</b> 주세요. 번거롭다면 AI 없이 ①이나 ② 방법을 쓰세요.</div>'
+    return '<div class="card"><h2>한 번에 불러오기</h2><p class="sub">엑셀이나 장부에 적어 둔 기록을 옮겨 와 주세요. 아래 세 가지 중 편한 방법을 고르면 됩니다. 어느 방법이든 등록하기 전에 미리보기로 확인할 수 있고, 오류가 있는 줄은 따로 알려 드립니다.</p></div>'
+      + '<div class="card"><h2>① 엑셀에서 복사해서 붙여넣기 <span class="pill">가장 쉬움</span></h2><p class="sub">엑셀·구글 시트에서 표를 드래그해 복사(Ctrl+C)한 뒤 아래에 붙여넣으세요. 첫 줄이 제목이면 자동으로 알아봅니다.</p><textarea class="in ta" id="im-paste" rows="5" placeholder="날짜 / 구분 / 이름 / 관계 / 금액 …"></textarea><div class="row" style="margin-top:8px"><button class="btn pri" data-act="readpaste">읽어서 미리보기</button></div></div>'
+      + '<div class="card"><h2>② CSV 파일로 불러오기 <span class="pill">개인정보가 걱정될 때</span></h2><p class="sub">파일은 <b>내 기기 안에서만 읽습니다</b>(AI나 외부 서버로 보내지 않습니다). 엑셀에서 「다른 이름으로 저장 → CSV」로 저장한 파일을 고르세요. 양식이 필요하면 샘플을 받아 채우세요.</p><div class="row"><button class="btn" data-act="tpl">CSV 양식 받기</button><label class="btn pri filebtn">CSV 파일 선택<input type="file" id="im-file" accept=".csv,.tsv,.txt,text/csv" hidden></label></div></div>'
+      + '<div class="card"><h2>③ AI로 정리해서 불러오기</h2><p class="sub">표가 복잡하거나 형식이 제각각일 때 쓰세요. 아래 안내문과 내 자료를 <b>내가 직접</b> 원하는 AI에 붙여넣고, 나온 JSON 결과를 가져오면 됩니다. DATASMITH가 AI에 자료를 대신 보내지는 않습니다. 붙여 넣은 자료는 그 AI 서비스의 정책(학습 활용·해외 저장 등)을 따릅니다.</p>'
+      + '<div class="warn">⚠ 장부에는 <b>다른 사람(경조사 상대)의 정보</b>가 들어 있습니다. AI에 넣기 전에 <b>이름은 가명·이니셜로 바꾸고, 연락처·계좌·주소는 꼭 지워</b> 주세요. 번거롭다면 AI 없이 ①이나 ② 방법을 쓰세요.</div>'
       + '<div class="row"><button class="btn" data-act="aiprompt">1. 안내문 복사하기</button></div>'
       + '<textarea class="in ta" id="im-json" rows="5" placeholder="2. AI가 준 결과(JSON)를 여기에 붙여넣으세요" style="margin-top:8px"></textarea><div class="row" style="margin-top:8px"><button class="btn pri" data-act="readjson">3. 읽어서 미리보기</button></div></div>'
-      + '<div class="card"><p class="sub">엑셀 파일(.xlsx)은 바로 읽지 못해요. ①번처럼 복사해 붙여넣거나, 엑셀에서 CSV로 저장해 주세요. 한 번에 5,000건까지 불러올 수 있어요.</p></div>';
+      + '<div class="card"><p class="sub">엑셀 파일(.xlsx)은 바로 읽지 못합니다. ①번처럼 복사해 붙여넣거나, 엑셀에서 CSV로 저장해 주세요. 한 번에 5,000건까지 불러올 수 있습니다.</p></div>';
   }
   function prepareImport(res, source) {
     if (res.error) return toast(res.error, true);
-    if (!res.items.length) return toast('읽을 수 있는 줄이 없어요. 내용을 다시 확인해 주세요.', true);
+    if (!res.items.length) return toast('읽을 수 있는 줄이 없습니다. 내용을 다시 확인해 주세요.', true);
     var exist = {}; S.rows.forEach(function (r) { exist[D.dupKey(r)] = 1; }); var seen = {};
     res.items.forEach(function (it) { if (it.errors.length) return; var k = D.dupKey(it.entry); it.dup = !!(exist[k] || seen[k]); seen[k] = 1; });
     S.imp = { items: res.items, source: source, skipDup: true, header: res.header, unknown: res.unknown || [] }; render(); window.scrollTo(0, 0);
@@ -807,13 +807,13 @@
   function viewPreview() {
     var I = S.imp, ok = I.items.filter(function (x) { return !x.errors.length; }), bad = I.items.length - ok.length, dup = ok.filter(function (x) { return x.dup; }).length, go = ok.length - (I.skipDup ? dup : 0);
     var unkN = ok.filter(function (x) { return x.entry.unk; }).length;
-    var h = (unkN ? '<div class="card tint"><b>날짜가 비어 있는 ' + unkN + '건은 「날짜 모름」으로 저장돼요.</b><p class="sub" style="margin:6px 0 0">월별 분류·분석이 정확하지 않을 수 있어요. 날짜를 알게 되면 엑셀에서 채워 다시 올리거나, 나중에 기록을 눌러 고치세요.</p></div>' : '') + '<div class="card"><h2>미리보기</h2><p class="sub">총 ' + I.items.length + '줄 중 <b>등록 가능 ' + ok.length + '</b> · 중복 의심 ' + dup + ' · 오류 ' + bad + '. 아직 저장되지 않았어요.</p>'
+    var h = (unkN ? '<div class="card tint"><b>날짜가 비어 있는 ' + unkN + '건은 「날짜 모름」으로 저장됩니다.</b><p class="sub" style="margin:6px 0 0">월별 분류·분석이 정확하지 않을 수 있습니다. 날짜를 알게 되면 엑셀에서 채워 다시 올리거나, 나중에 기록을 눌러 고치세요.</p></div>' : '') + '<div class="card"><h2>미리보기</h2><p class="sub">총 ' + I.items.length + '줄 중 <b>등록 가능 ' + ok.length + '</b> · 중복 의심 ' + dup + ' · 오류 ' + bad + '. 아직 저장되지 않았습니다.</p>'
       + (I.unknown.length ? '<div class="warn">읽지 못해 건너뛴 열: ' + esc(I.unknown.join(', ')) + '</div>' : '')
-      + '<label class="chk"><input type="checkbox" id="im-skip"' + (I.skipDup ? ' checked' : '') + '><span>중복 의심(같은 날짜·이름·금액·방향)은 건너뛰기<em>이미 있는 기록과 같으면 중복으로 봐요</em></span></label>'
+      + '<label class="chk"><input type="checkbox" id="im-skip"' + (I.skipDup ? ' checked' : '') + '><span>중복 의심(같은 날짜·이름·금액·방향)은 건너뛰기<em>이미 있는 기록과 같으면 중복으로 봅니다</em></span></label>'
       + '<div class="row" style="margin-top:12px"><button class="btn" data-act="impcancel">취소</button><button class="btn pri" data-act="impgo"' + (go ? '' : ' disabled') + '>' + go + '건 등록</button></div></div>';
     h += '<div class="card" style="overflow:auto"><table class="tbl pv"><thead><tr><th>줄</th><th>날짜</th><th>방향</th><th>구분</th><th>이름</th><th>관계</th><th>금액</th><th>상태</th></tr></thead><tbody>' + I.items.slice(0, 200).map(function (x) {
       var e = x.entry; return '<tr class="' + (x.errors.length ? 'bad' : x.dup ? 'dup' : '') + '"><td>' + x.line + '</td><td>' + (e.unk ? '<span class="nab">날짜 모름</span>' : esc(e.date || '—')) + '</td><td>' + esc(KO.dir(e.direction)) + '</td><td>' + esc(KO.kindOf(e)) + '</td><td>' + esc(e.person) + '</td><td>' + esc(KO.rel(e.relation)) + '</td><td class="num">' + wonL(e.amount) + '</td><td>' + (x.errors.length ? '⚠ ' + esc(x.errors.join(', ')) : x.dup ? '중복 의심' : x.warns.length ? '확인 · ' + esc(x.warns.join(', ')) : '정상') + '</td></tr>';
-    }).join('') + '</tbody></table>' + (I.items.length > 200 ? '<p class="sub">처음 200줄만 보여 드려요. 나머지도 같은 방식으로 등록돼요.</p>' : '') + '</div>';
+    }).join('') + '</tbody></table>' + (I.items.length > 200 ? '<p class="sub">처음 200줄만 보여 드립니다. 나머지도 같은 방식으로 등록됩니다.</p>' : '') + '</div>';
     return h;
   }
   function importGo() {
@@ -821,15 +821,15 @@
     var masked = 0, rows = list.map(function (x) { var e = x.entry, g = guard([e.person, e.memo]); if (g.ok) { if (g.masked.length) masked++; e = Object.assign({}, e, { person: g.values[0] || e.person, memo: g.values[1] }); } return dbFields(e); }), jobs = [], done = 0;
     var btn = document.querySelector('[data-act="impgo"]'); if (btn) { btn.disabled = true; btn.textContent = '등록 중…'; }
     (function next(i) {
-      if (i >= rows.length) { S.imp = null; S.tab = 'book'; return loadAll().then(function () { render(); toast(done + '건을 등록했어요 · 고칠 게 있으면 「선택」→「일괄 수정」' + (masked ? ' (연락처 등 개인정보 ' + masked + '건은 가림 처리)' : '')); }); }
+      if (i >= rows.length) { S.imp = null; S.tab = 'book'; return loadAll().then(function () { render(); toast(done + '건을 등록했습니다 · 고칠 게 있으면 「선택」→「일괄 수정」' + (masked ? ' (연락처 등 개인정보 ' + masked + '건은 가림 처리)' : '')); }); }
       return S.sb.from(TABLE).insert(rows.slice(i, i + 200)).then(function (x) { if (x.error) throw x.error; done += Math.min(200, rows.length - i); return next(i + 200); });
-    })(0).catch(function (e) { toast((done ? done + '건까지 등록 후 ' : '') + '멈췄어요 — ' + errMsg(e), true); loadAll().then(render); });
+    })(0).catch(function (e) { toast((done ? done + '건까지 등록 후 ' : '') + '멈췄습니다 — ' + errMsg(e), true); loadAll().then(render); });
   }
   function readFile(f) {
-    if (!f) return; if (/\.xlsx?$/i.test(f.name)) return toast('엑셀 파일은 바로 읽지 못해요. 엑셀에서 CSV로 저장하거나, 셀을 복사해서 붙여넣어 주세요.', true);
-    if (f.size > 5 * 1024 * 1024) return toast('파일은 5MB 이하여야 해요', true);
+    if (!f) return; if (/\.xlsx?$/i.test(f.name)) return toast('엑셀 파일은 바로 읽지 못합니다. 엑셀에서 CSV로 저장하거나, 셀을 복사해서 붙여넣어 주세요.', true);
+    if (f.size > 5 * 1024 * 1024) return toast('파일은 5MB 이하여야 합니다', true);
     var r = new FileReader(); r.onload = function () {
-      var buf = r.result, text; try { text = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { try { text = new TextDecoder('euc-kr').decode(buf); } catch (e2) { return toast('파일 글자 형식을 읽지 못했어요. UTF-8 CSV로 저장해 주세요.', true); } }
+      var buf = r.result, text; try { text = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { try { text = new TextDecoder('euc-kr').decode(buf); } catch (e2) { return toast('파일 글자 형식을 읽지 못했습니다. UTF-8 CSV로 저장해 주세요.', true); } }
       prepareImport(D.parseTable(text), 'csv');
     }; r.readAsArrayBuffer(f);
   }
@@ -838,36 +838,36 @@
   var PLANS = [['연간 관계 보고서', '요약', '전체·통계·인사이트'], ['행사별 맞춤 페이지', '—', '결혼·돌잔치·장례'], ['디지털 카드·초대장', '기본 3종', '고급 테마 전체'], ['개인 맞춤 알림', '달력 추가', '맞춤 시간 알림'], ['메시지 초안 제안', '—', '관계·상황별 초안']];
   var ADS = [['[결혼식장 이름]', '예식장 · 웨딩홀'], ['[꽃 배달 업체]', '축하 화환 · 근조 화환'], ['[예복 대여 업체]', '예복 · 한복 대여']];
   function openPlan() {
-    sheet('<h2>프리미엄 안내 <span class="demo-b">시연 화면</span></h2><p class="sub">요금제를 비교하는 화면 예시예요. 아직 결제는 연결되어 있지 않아요.</p>'
+    sheet('<h2>프리미엄 안내 <span class="demo-b">시연 화면</span></h2><p class="sub">요금제를 비교하는 화면 예시입니다. 아직 결제는 연결되어 있지 않습니다.</p>'
       + '<div class="card" style="padding:4px 12px"><div class="planr plh"><span></span><b>기본</b><b>프리미엄</b></div>' + PLANS.map(function (x) { return '<div class="planr"><span>' + esc(x[0]) + '</span><em>' + esc(x[1]) + '</em><em class="pp">' + esc(x[2]) + '</em></div>'; }).join('') + '</div>'
-      + '<p class="sub">요금은 정해지지 않았어요. 아래 버튼은 눌러도 결제되지 않아요.</p>'
-      + '<div class="row spread"><button class="btn" data-m="cancel">닫기</button><button class="btn pri grow" data-m="ok">프리미엄 시작하기</button></div>').then(function (v) { if (v && v._m === 'ok') toast('시연 화면이에요. 결제되지 않았어요'); });
+      + '<p class="sub">요금은 정해지지 않았습니다. 아래 버튼은 눌러도 결제되지 않습니다.</p>'
+      + '<div class="row spread"><button class="btn" data-m="cancel">닫기</button><button class="btn pri grow" data-m="ok">프리미엄 시작하기</button></div>').then(function (v) { if (v && v._m === 'ok') toast('시연 화면입니다. 결제되지 않았습니다'); });
   }
   function viewSet() {
-    return '<div class="card"><h2>프리미엄 <span class="demo-b">시연</span></h2><p class="sub">연간 보고서 전체, 행사별 페이지, 고급 카드 등을 쓸 수 있는 유료 요금제예요. ' + (S.demo ? '지금은 둘러보기라 체험 중으로 보여요.' : '아직 준비 중이에요.') + '</p><button class="btn pri" data-act="plan">요금제 보기</button></div>'
-      + '<div class="card"><h2>경조사 도우미 업체 <span class="demo-b">시연</span></h2><p class="sub">경조사에 필요한 업체를 소개하는 자리 예시예요. 내 기록은 업체에 전달되지 않아요.</p>'
+    return '<div class="card"><h2>프리미엄 <span class="demo-b">시연</span></h2><p class="sub">연간 보고서 전체, 행사별 페이지, 고급 카드 등을 쓸 수 있는 유료 요금제입니다. ' + (S.demo ? '지금은 둘러보기라 체험 중으로 보입니다.' : '아직 준비 중입니다.') + '</p><button class="btn pri" data-act="plan">요금제 보기</button></div>'
+      + '<div class="card"><h2>경조사 도우미 업체 <span class="demo-b">시연</span></h2><p class="sub">경조사에 필요한 업체를 소개하는 자리 예시입니다. 내 기록은 업체에 전달되지 않습니다.</p>'
       + ADS.map(function (a) { return '<div class="adr"><span class="adb">광고</span><div><b>' + esc(a[0]) + '</b><span>' + esc(a[1]) + '</span></div><i aria-hidden="true">›</i></div>'; }).join('') + '</div>'
-      + '<div class="card"><h2>백업 · 복원</h2><p class="sub">내 경조사 기록을 모두 파일 하나로 내려받거나 되돌릴 수 있어요. 복원하면 같은 기록은 덮어쓰고, 백업에 없는 지금 기록은 지우지 않아요. (통합 백업에도 들어 있어요)</p><div class="row"><button class="btn" data-act="bexp">백업 JSON 다운로드</button><label class="btn filebtn">백업 복원<input type="file" id="bk-file" accept=".json,application/json" hidden></label><button class="btn" data-act="csvexp">엑셀용 CSV 내려받기</button></div></div>'
+      + '<div class="card"><h2>백업 · 복원</h2><p class="sub">내 경조사 기록을 모두 파일 하나로 내려받거나 되돌릴 수 있습니다. 복원하면 같은 기록은 덮어쓰고, 백업에 없는 지금 기록은 지우지 않습니다. (통합 백업에도 들어 있습니다)</p><div class="row"><button class="btn" data-act="bexp">백업 JSON 다운로드</button><label class="btn filebtn">백업 복원<input type="file" id="bk-file" accept=".json,application/json" hidden></label><button class="btn" data-act="csvexp">엑셀용 CSV 내려받기</button></div></div>'
       + '<div class="card"><h2>내 기록 현황</h2><p class="sub">저장된 기록 <b>' + S.rows.length.toLocaleString('ko-KR') + '건</b> (최대 5,000건)</p></div>'
-      + '<div class="card"><h2>전체 삭제</h2><p class="sub">경조사 기록이 모두 삭제돼요. 삭제하면 <b>되돌릴 수 없어요.</b> 먼저 백업을 내려받으세요.</p><button class="btn dng" data-act="delall">전체 삭제</button></div>'
-      + '<div class="card"><h2>개인정보 안내</h2><p class="sub">이 서비스에는 지인의 이름처럼 <b>다른 사람의 정보</b>가 들어가요. 경조사에 필요한 이름·관계·금액·날짜를 기록하고, 연락처·계좌번호는 「관리 → 주소록」에 보관할 수 있어요(장부 메모에 적으면 자동으로 가려져요). 이 정보는 내 계정에만 저장되고, 지인에게 연락하거나 정보를 보내는 기능은 없어요. 주민등록번호는 저장되지 않아요. 자세한 내용은 <a href="/policies/privacy.html">개인정보 처리방침</a>에서 확인해 주세요.</p></div>';
+      + '<div class="card"><h2>전체 삭제</h2><p class="sub">경조사 기록이 모두 삭제됩니다. 삭제하면 <b>되돌릴 수 없습니다.</b> 먼저 백업을 내려받으세요.</p><button class="btn dng" data-act="delall">전체 삭제</button></div>'
+      + '<div class="card"><h2>개인정보 안내</h2><p class="sub">이 서비스에는 지인의 이름처럼 <b>다른 사람의 정보</b>가 들어갑니다. 경조사에 필요한 이름·관계·금액·날짜를 기록하고, 연락처·계좌번호는 「관리 → 주소록」에 보관할 수 있어요(장부 메모에 적으면 자동으로 가려집니다). 이 정보는 내 계정에만 저장되고, 지인에게 연락하거나 정보를 보내는 기능은 없습니다. 주민등록번호는 저장되지 않습니다. 자세한 내용은 <a href="/policies/privacy.html">개인정보 처리방침</a>에서 확인해 주세요.</p></div>';
   }
   function backupObj() { return { app: 'lifeties', version: 1, exported_at: new Date().toISOString().slice(0, 19), entries: S.rows.map(function (r) { var o = Object.assign({}, r); delete o.user_id; return o; }) }; }
   function restore(f) {
     if (!f) return; var r = new FileReader(); r.onload = function () {
-      var o; try { o = JSON.parse(r.result); } catch (e) { return toast('백업 파일을 읽지 못했어요. 파일을 확인하고 다시 골라 주세요', true); }
-      if (!o || o.app !== 'lifeties' || !Array.isArray(o.entries)) return toast('Lifeties 백업 파일이 아니에요. 파일을 다시 확인해 주세요', true);
-      confirmDlg('백업 복원', '백업에 있는 <b>' + o.entries.length + '건</b>을 불러와요. 같은 기록은 백업 내용으로 덮어쓰고, 지금 기록은 지우지 않아요.', '복원').then(function (ok) {
-        if (!ok) return; S.sb.rpc('lifeties_import', { p_json: o }).then(function (x) { if (x.error) throw x.error; return loadAll(); }).then(function () { render(); toast('복원했어요'); }).catch(function (e) { toast('복원하지 못했어요 — ' + errMsg(e), true); });
+      var o; try { o = JSON.parse(r.result); } catch (e) { return toast('백업 파일을 읽지 못했습니다. 파일을 확인하고 다시 골라 주세요', true); }
+      if (!o || o.app !== 'lifeties' || !Array.isArray(o.entries)) return toast('Lifeties 백업 파일이 아닙니다. 파일을 다시 확인해 주세요', true);
+      confirmDlg('백업 복원', '백업에 있는 <b>' + o.entries.length + '건</b>을 불러옵니다. 같은 기록은 백업 내용으로 덮어쓰고, 지금 기록은 지우지 않습니다.', '복원').then(function (ok) {
+        if (!ok) return; S.sb.rpc('lifeties_import', { p_json: o }).then(function (x) { if (x.error) throw x.error; return loadAll(); }).then(function () { render(); toast('복원했습니다'); }).catch(function (e) { toast('복원하지 못했습니다 — ' + errMsg(e), true); });
       });
     }; r.readAsText(f);
   }
   function delAll() {
-    if (!S.rows.length) return toast('삭제할 기록이 없어요');
-    confirmDlg('전체 삭제', '<b>' + S.rows.length + '건</b>을 모두 삭제해요. 삭제하면 되돌릴 수 없어요.', '다음', true).then(function (a) {
+    if (!S.rows.length) return toast('삭제할 기록이 없습니다');
+    confirmDlg('전체 삭제', '<b>' + S.rows.length + '건</b>을 모두 삭제합니다. 삭제하면 되돌릴 수 없습니다.', '다음', true).then(function (a) {
       if (!a) return; return confirmDlg('한 번 더 확인', '정말 경조사 기록을 모두 삭제할까요?', '전체 삭제', true, '<label class="chk"><input type="checkbox" data-f="bk" checked><span>삭제 전에 CSV 백업 저장</span></label>').then(function (v) {
         if (!v) return; if (v.bk) download('경조사_전체_백업_' + D.today() + '.csv', D.toCsv(S.rows), 'text/csv;charset=utf-8');
-        S.sb.from(TABLE).delete().eq('user_id', S.uid).then(function (x) { if (x.error) throw x.error; S.rows = []; S.sel = {}; render(); toast('모두 삭제했어요'); }).catch(function (e) { toast('삭제하지 못했어요 — ' + errMsg(e), true); });
+        S.sb.from(TABLE).delete().eq('user_id', S.uid).then(function (x) { if (x.error) throw x.error; S.rows = []; S.sel = {}; render(); toast('모두 삭제했습니다'); }).catch(function (e) { toast('삭제하지 못했습니다 — ' + errMsg(e), true); });
       });
     });
   }
@@ -879,7 +879,7 @@
     dir: function (b) { S.dir = b.getAttribute('data-v'); S.limit = PAGE; render(); },
     add: function () { var P = S.prep; openEntry({ direction: 'out', kind: 'wedding', event_date: D.today(), person: '', relation: 'friend', amount: 0, gift: 'cash', attended: true, memo: '' }); },
     hmlist: function () { S.dir = 'out'; S.year = D.today().slice(0, 4); S.limit = PAGE; render(); var e = $('lst'); if (e && e.scrollIntoView) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
-    cmsave: function () { cmBlob(function (b) { if (!b) return toast('그림을 만들지 못했어요', true); var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = '카드메시지.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); toast('그림으로 저장했어요'); }); },
+    cmsave: function () { cmBlob(function (b) { if (!b) return toast('그림을 만들지 못했습니다', true); var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = '카드메시지.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); toast('그림으로 저장했습니다'); }); },
     cmshare: function () { cmBlob(function (b) { if (!b) return; var f = new File([b], '카드메시지.png', { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f] }).catch(function () {}); else toast('이 기기에서는 저장 후 직접 보내 주세요', true); }); },
     selmode: function () { S.selecting = !S.selecting; S.sel = {}; render(); },
     selall: function () { filtered().forEach(function (r) { S.sel[r.id] = true; }); drawList(); },
@@ -894,7 +894,7 @@
     gtoggle: function (b) { var k = b.getAttribute('data-k'); S.gopen[k] = !S.gopen[k]; drawList(); },
     gsel: function (b) { var k = b.getAttribute('data-k'), rs = S.rows.filter(function (r) { return gk(r) === k; }), all = rs.every(function (r) { return S.sel[r.id]; }); rs.forEach(function (r) { S.sel[r.id] = !all; }); drawList(); },
     calsheet: function () { openCal(); },
-    democode: function () { var el = $('lt-code'), v = el ? el.value : ''; if (!window.LIFETIES_DEMO) return; window.LIFETIES_DEMO.enter(v).then(function (ok) { if (ok) startDemo().catch(fail); else { var m = $('lt-msg'); if (m) m.textContent = '코드가 맞지 않아요. 다시 확인해 주세요.'; } }); },
+    democode: function () { var el = $('lt-code'), v = el ? el.value : ''; if (!window.LIFETIES_DEMO) return; window.LIFETIES_DEMO.enter(v).then(function (ok) { if (ok) startDemo().catch(fail); else { var m = $('lt-msg'); if (m) m.textContent = '코드가 맞지 않습니다. 다시 확인해 주세요.'; } }); },
     demoexit: function () { if (window.LIFETIES_DEMO) window.LIFETIES_DEMO.exit(); location.reload(); },
     invsample: function () { S.invText = invSample(); S.invShared = false; render(); },
     invparse: function () {
@@ -904,7 +904,7 @@
       var date = o.date || (d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2));
       var parts = [o.word]; if (o.names) parts.push(o.names); if (o.sub) parts.push(o.sub); if (o.time) parts.push(o.time); if (o.place) parts.push(o.place); if (o.link) parts.push(o.link);
       var memo = parts.join(' · ').slice(0, 200);
-      if (!o.date) toast('날짜를 찾지 못했어요. 직접 확인해 주세요', true);
+      if (!o.date) toast('날짜를 찾지 못했습니다. 직접 확인해 주세요', true);
       S.invShared = false;
       openEntry({ direction: 'out', kind: o.kind, kind_label: o.label || null, event_date: date, person: '', relation: o.relation, amount: 0, gift: 'cash', attended: true, memo: memo });
     },
@@ -916,7 +916,7 @@
     calpick: function (b) { S.calSel = b.getAttribute('data-d'); S.calM = S.calSel.slice(0, 7); render(); },
     addon: function (b) { openEntry({ direction: 'out', kind: 'wedding', event_date: b.getAttribute('data-d'), person: '', relation: 'friend', amount: 0, gift: 'cash', attended: true, memo: '' }); },
     fplus: function () {
-      sheet('<h2>경조사 등록</h2><div class="plusm"><button type="button" data-m="rec"><b>경조사 내역 등록</b><span>이미 주고받은 경조사비를 기록해요</span></button><button type="button" data-m="plan"><b>예정 경조사 등록</b><span>앞으로 참석할 경조사를 미리 등록해요</span></button><button type="button" data-m="prep"><b>문자로 등록 · 금액 참고</b><span>받은 청첩장·부고 문자를 붙여 넣거나 참고 금액을 확인해요</span></button><button type="button" data-m="sel"><b>내역 일괄 선택</b><span>여러 건을 골라 한 번에 정리해요</span></button></div><div class="row spread"><button class="btn" data-m="cancel">닫기</button></div>').then(function (v) {
+      sheet('<h2>경조사 등록</h2><div class="plusm"><button type="button" data-m="rec"><b>경조사 내역 등록</b><span>이미 주고받은 경조사비를 기록합니다</span></button><button type="button" data-m="plan"><b>예정 경조사 등록</b><span>앞으로 참석할 경조사를 미리 등록합니다</span></button><button type="button" data-m="prep"><b>문자로 등록 · 금액 참고</b><span>받은 청첩장·부고 문자를 붙여 넣거나 참고 금액을 확인합니다</span></button><button type="button" data-m="sel"><b>내역 일괄 선택</b><span>여러 건을 골라 한 번에 정리합니다</span></button></div><div class="row spread"><button class="btn" data-m="cancel">닫기</button></div>').then(function (v) {
         if (!v) return; if (v._m === 'rec') ACT.add(); else if (v._m === 'plan') ACT.addplan(); else if (v._m === 'prep') { S.tab = 'prep'; render(); try { window.scrollTo(0, 0); } catch (e) {} } else if (v._m === 'sel') { S.selecting = true; S.sel = {}; render(); }
       });
     },
@@ -930,10 +930,10 @@
     recout: function () { openEntry({ direction: 'out', kind: 'wedding', event_date: D.today(), person: '', relation: 'friend', amount: 0, gift: 'cash', attended: true, memo: '' }); },
     recin: function () { openEntry({ direction: 'in', kind: 'wedding', event_date: D.today(), person: '', relation: 'friend', amount: 0, gift: 'cash', attended: true, memo: '' }); },
     prepadd: function () { var P = S.prep, a = D.advise(S.rows, P); openEntry({ direction: 'out', kind: P.kind, event_date: D.today(), person: P.person, relation: P.relation, amount: a.suggest, gift: 'cash', attended: true, memo: '' }); },
-    readpaste: function () { var t = $('im-paste'); if (!t || !t.value.trim()) return toast('붙여넣은 내용이 없어요', true); prepareImport(D.parseTable(t.value), 'paste'); },
+    readpaste: function () { var t = $('im-paste'); if (!t || !t.value.trim()) return toast('붙여넣은 내용이 없습니다', true); prepareImport(D.parseTable(t.value), 'paste'); },
     readjson: function () { var t = $('im-json'); if (!t || !t.value.trim()) return toast('AI 결과를 붙여넣어 주세요', true); prepareImport(D.parseJsonText(t.value), 'ai'); },
     tpl: function () { download('경조사_불러오기_양식.csv', D.TEMPLATE, 'text/csv;charset=utf-8'); },
-    aiprompt: function () { sheet('<h2>AI 안내문</h2><p>아래 내용을 전부 복사해 쓰려는 AI 대화창에 붙여넣고, <b>마지막 줄을 내 자료로 바꿔</b> 보내세요. 이름은 가명·이니셜로 바꾸고, 연락처·계좌·주소는 지운 뒤 붙여넣는 걸 권해요.</p><textarea class="in ta" id="aip" rows="12" readonly>' + esc(D.AI_PROMPT) + '</textarea><div class="row" style="margin-top:10px"><button class="btn" data-m="cancel">닫기</button><button class="btn pri" data-copy="#aip">복사</button></div>'); },
+    aiprompt: function () { sheet('<h2>AI 안내문</h2><p>아래 내용을 전부 복사해 쓰려는 AI 대화창에 붙여넣고, <b>마지막 줄을 내 자료로 바꿔</b> 보내세요. 이름은 가명·이니셜로 바꾸고, 연락처·계좌·주소는 지운 뒤 붙여넣는 걸 권합니다.</p><textarea class="in ta" id="aip" rows="12" readonly>' + esc(D.AI_PROMPT) + '</textarea><div class="row" style="margin-top:10px"><button class="btn" data-m="cancel">닫기</button><button class="btn pri" data-copy="#aip">복사</button></div>'); },
     impcancel: function () { S.imp = null; render(); },
     impgo: importGo,
     bexp: function () { download('lifeties-backup-' + D.today() + '.json', JSON.stringify(backupObj(), null, 1), 'application/json'); },
@@ -964,7 +964,7 @@
     });
   }
   var _render = render; render = function () { _render(); if (S.tab === 'people') drawPeople(); if (S.tab === 'card') bindCard(); };
-  function fail(e) { console.error(e); if (isMissing(e)) { S.missing = true; return render(); } draw('<div class="card"><h2>불러오지 못했어요</h2><p class="sub">' + esc(errMsg(e)) + '</p><button class="btn pri" data-act="reload">다시 시도</button></div>'); }
+  function fail(e) { console.error(e); if (isMissing(e)) { S.missing = true; return render(); } draw('<div class="card"><h2>불러오지 못했습니다</h2><p class="sub">' + esc(errMsg(e)) + '</p><button class="btn pri" data-act="reload">다시 시도</button></div>'); }
   function init() {
     draw('<div class="skel" style="padding:60px 0;text-align:center;color:#9A9994">불러오는 중…</div>');
     if (!window.supabase || !window.supabase.createClient) return setTimeout(init, 150);
@@ -972,10 +972,10 @@
     if (window.LIFETIES_DEMO && window.LIFETIES_DEMO.on()) { return startDemo().catch(fail); }
     S.sb.auth.getSession().then(function (r) {
       var s = r && r.data && r.data.session; if (!s) { landing(); return; }
-      S.uid = s.user.id; return Promise.resolve(S.sb.rpc('lifeties_has_access')).then(function (g) { if (!g || g.error || g.data !== true) { draw('<div class="card"><h2>아직 이용할 수 없어요</h2><p class="sub">Lifeties는 허용된 계정만 쓸 수 있어요. 이용을 원하면 ' + MAIL + '로 알려 주세요.</p></div>'); return; } try { S.sb.from(TABLE).select('kind_label').limit(1).then(function (x) { if (x && x.error) S.noLabel = true; }); S.sb.from(TABLE).select('invited').limit(1).then(function (x) { if (x && x.error) S.noInv = true; }); } catch (e) {} return loadAll().then(render); });
+      S.uid = s.user.id; return Promise.resolve(S.sb.rpc('lifeties_has_access')).then(function (g) { if (!g || g.error || g.data !== true) { draw('<div class="card"><h2>아직 이용할 수 없습니다</h2><p class="sub">Lifeties는 허용된 계정만 쓸 수 있습니다. 이용을 원하면 ' + MAIL + '로 알려 주세요.</p></div>'); return; } try { S.sb.from(TABLE).select('kind_label').limit(1).then(function (x) { if (x && x.error) S.noLabel = true; }); S.sb.from(TABLE).select('invited').limit(1).then(function (x) { if (x && x.error) S.noInv = true; }); } catch (e) {} return loadAll().then(render); });
     }).catch(fail);
   }
-  /* 공유로 들어온 청첩장(안드로이드 설치형 웹앱의 공유 기능): 입력 탭에 채워 두고 확인을 기다려요 */
+  /* 공유로 들어온 청첩장(안드로이드 설치형 웹앱의 공유 기능): 입력 탭에 채워 두고 확인을 기다립니다 */
   function takeShared() {
     try {
       var q = new URLSearchParams(location.search), t = [q.get('title'), q.get('text'), q.get('url')].filter(Boolean).join('\n').slice(0, 1500);

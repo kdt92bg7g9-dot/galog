@@ -74,7 +74,7 @@ export default function TransferPanel({
     }
     setEmail('');
     setNote('');
-    setMessage(`${checked.data} 님에게 보냈어요. 상대가 [내 자산으로 받기]를 누르면 전달돼요.`);
+    setMessage(`${checked.data} 님에게 보냈습니다. 상대가 [내 자산으로 받기]를 누르면 전달됩니다.`);
     void refresh();
   }
 
@@ -89,10 +89,10 @@ export default function TransferPanel({
     }
     setMessage(
       kind === 'accept'
-        ? '내 자산으로 받았어요. 자산 목록 최상단에 있어요.'
+        ? '내 자산으로 받았습니다. 자산 목록 최상단에 있습니다.'
         : kind === 'decline'
-          ? '거절했어요. 보낸 사람에게 알려지지 않아요.'
-          : '보내기를 취소했어요.',
+          ? '거절했습니다. 보낸 사람에게 알려지지 않습니다.'
+          : '보내기를 취소했습니다.',
     );
     void refresh();
   }
@@ -114,8 +114,8 @@ export default function TransferPanel({
       </div>
 
       <p className="sub-2 leading-4">
-        같은 앱을 쓰는 사람에게 자산 정보를 그대로 양도해요. 상대가 수락해야 계정에서 이동해요. 구매 가격·구매처·메모는
-        전달하지 않아요.
+        같은 앱을 쓰는 사람에게 자산 정보를 그대로 양도합니다. 상대가 수락해야 계정에서 이동합니다. 구매 가격·구매처·메모는
+        전달하지 않습니다.
       </p>
 
       {blocked ? <p className="sub-2 leading-4 text-amber-700">{blocked}</p> : null}
@@ -139,7 +139,7 @@ export default function TransferPanel({
               value={note}
               onChange={(e) => setNote(e.target.value)}
               maxLength={300}
-              placeholder="예: 상자 같이 보냈어요."
+              placeholder="예: 상자 같이 보냈습니다."
               className="mt-1 w-full rounded-[9px] border border-slate-300 bg-white px-3 py-2.5 text-[13px]"
             />
           </label>
@@ -200,12 +200,12 @@ export default function TransferPanel({
       ) : null}
 
       {rows.length === 0 && !blocked ? (
-        <p className="sub-2 border-t border-slate-100 pt-2">아직 주고받은 양도가 없어요.</p>
+        <p className="sub-2 border-t border-slate-100 pt-2">아직 주고받은 양도가 없습니다.</p>
       ) : null}
 
       {!recordId && rows.some((r) => r.status === 'accepted') ? (
         <p className="sub-2">
-          받은 자산은 <span className="font-bold">자산</span> 목록에서 확인할 수 있어요.
+          받은 자산은 <span className="font-bold">자산</span> 목록에서 확인할 수 있습니다.
         </p>
       ) : null}
     </section>

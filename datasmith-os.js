@@ -15,6 +15,7 @@
     { key: 'envelope', ti: '경조사', kw: ['경조사', '축의금', '부의금'], kwx: ['주소록', '답례', '분석', '한 번에 불러오기'], name: 'Envelope', ko: 'Envelope', lbl: '경조사 · 축의·부의', cd: '#D79AAE', cl: '#94506A', desc: '경조사 장부 · 주고받은 경조사비', url: '/datasmith-envelope/' },
     { key: 'cv', ti: '이력서', kw: ['이력서', '포트폴리오', 'PDF 저장'], kwx: ['영문 번역', '공유 코드', '조회 기록'], name: 'CV', ko: '이력서·포트폴리오', lbl: '이력서 · 포트폴리오', cd: '#C0CE7A', cl: '#5F6E1E', desc: '이력서 · 포트폴리오', url: '/datasmith-cv/#/admin' }
   ];
+  var WIDGETS_ON = false;
   var OPEN_APPS = {};
   var TIER_KO = { free: 'Free', plus: 'Plus', premium: 'Premium', elite: 'Elite', master: 'Master', business: 'Business', super: 'Super' };
   var WIDGETS = [
@@ -48,8 +49,8 @@
     if (i >= 0) f.splice(i, 1); else f.push(key);
     P.favs = f; renderAll();                    // 즉시 반영
     sb.rpc('upsert_os_prefs', { p_prefs: P }).then(function (r) {
-      if (r && r.error) toast('즐겨찾기를 저장하지 못했어요 — ' + r.error.message);
-    }).catch(function () { toast('즐겨찾기를 저장하지 못했어요. 연결 상태를 확인해 주세요.'); });
+      if (r && r.error) toast('즐겨찾기를 저장하지 못했습니다 — ' + r.error.message);
+    }).catch(function () { toast('즐겨찾기를 저장하지 못했습니다. 연결 상태를 확인해 주세요.'); });
   }
   var ICO = {
     pin: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg>',
@@ -64,7 +65,7 @@
   function ovError(kind, detail) {        // 무한 로딩 금지 — 원인별 안내 + 재시도
     var ov = $('ov'); if (!ov) return;
     var sp = $('ov-spin'); if (sp) sp.style.display = 'none';
-    $('ov-msg').textContent = kind === 'auth' ? '로그인 상태를 확인하지 못했어요' : 'DATASMITH를 열지 못했어요';
+    $('ov-msg').textContent = kind === 'auth' ? '로그인 상태를 확인하지 못했습니다' : 'DATASMITH를 열지 못했습니다';
     var e = $('ov-err'); if (e) e.hidden = false;
     var d = $('ov-errdetail');
     if (d) d.textContent = detail || (kind === 'auth' ? '다시 로그인해 주세요.' : '인터넷 연결을 확인해 주세요.');
@@ -81,10 +82,10 @@
     var b = $('os-err'); if (!b) return;
     var k = errKind(err), m = String((err && err.message) || '');
     $('os-errtxt').textContent =
-      k === 'net' ? '네트워크 문제로 멤버십·권한 정보를 불러오지 못했어요. 연결 상태를 확인해 주세요.' :
-      k === 'rpc' ? '필요한 기능이 아직 준비되지 않았어요. 잠시 뒤 다시 시도해 주세요.' :
-      k === 'auth' ? '로그인이 만료됐어요. 다시 로그인해 주세요.' :
-      '멤버십·권한 정보를 불러오지 못했어요 — ' + m;
+      k === 'net' ? '네트워크 문제로 멤버십·권한 정보를 불러오지 못했습니다. 연결 상태를 확인해 주세요.' :
+      k === 'rpc' ? '필요한 기능이 아직 준비되지 않았습니다. 잠시 뒤 다시 시도해 주세요.' :
+      k === 'auth' ? '로그인이 만료됐습니다. 다시 로그인해 주세요.' :
+      '멤버십·권한 정보를 불러오지 못했습니다 — ' + m;
     b.hidden = false;
     $('os-errretry').onclick = function () { b.hidden = true; load(); };
   }
@@ -93,13 +94,13 @@
   function merge(a, b) { var r = clone(a); Object.keys(b || {}).forEach(function (k) { r[k] = b[k]; }); return r; }
 
   /* ---------- 설정 적용 · 저장 ---------- */
-  function applyTheme() { /* 홈의 OS 설정(화면 모드·Dock 표시)은 없앴어요. 화면 모드는 공통 DS_THEME(기본 다크) 한 곳만 따라요. 저장돼 있던 P.theme 값은 지우지 않고 쓰지만 않아요 */ }
+  function applyTheme() { /* 홈의 OS 설정(화면 모드·Dock 표시)은 없앴습니다. 화면 모드는 공통 DS_THEME(기본 다크) 한 곳만 따릅니다. 저장돼 있던 P.theme 값은 지우지 않고 쓰지만 않습니다 */ }
   /* v2.74.3: 설정 저장 — 순간적인 네트워크 끊김(iPhone "Load failed")이면 잠시 뒤 두 번까지 다시 시도하고, 그래도 안 되면 쉬운 말로 안내합니다. (같은 값을 덮어쓰는 저장이라 반복해도 안전) */
   function pushPrefs(n) {
     var netErr = function (m) { return /Load failed|Failed to fetch|NetworkError|network/i.test(String(m || '')); };
-    var again = function () { if (n < 2) setTimeout(function () { pushPrefs(n + 1); }, 1200 * (n + 1)); else toast('설정을 저장하지 못했어요. 연결이 안정되면 다시 해 주세요.'); };
+    var again = function () { if (n < 2) setTimeout(function () { pushPrefs(n + 1); }, 1200 * (n + 1)); else toast('설정을 저장하지 못했습니다. 연결이 안정되면 다시 해 주세요.'); };
     sb.rpc('upsert_os_prefs', { p_prefs: P }).then(function (r) {
-      if (r && r.error) { if (netErr(r.error.message)) again(); else toast('설정을 저장하지 못했어요 — ' + r.error.message); }
+      if (r && r.error) { if (netErr(r.error.message)) again(); else toast('설정을 저장하지 못했습니다 — ' + r.error.message); }
     }).catch(function () { again(); });
   }
   function savePrefs(patch) {
@@ -154,7 +155,7 @@
     function denied() {   // 무반응 금지 — 런처를 열고 이유를 반드시 안내한다
       openPanel('os-launcher');
       try { var q = $('os-q'); if (q) { q.value = ''; renderLauncher(''); } } catch (e) {}
-      toast(app.name + ' — 이용 권한이 없어요. 플랜을 업그레이드하거나 이용 코드를 입력해 주세요.');
+      toast(app.name + ' — 이용 권한이 없습니다. 플랜을 업그레이드하거나 이용 코드를 입력해 주세요.');
     }
     /* v2.39.0: 서비스에 들어가기 전에 소개 박스(로고·개요·목적·실시간 멤버십 상태)를 먼저 보여 주고, 「바로가기」를 한 번 더 눌러야 입장합니다. */
     if (window.DS_intro && !launch._intro) { launch._intro = true; setTimeout(function () { launch._intro = false; }, 400); window.DS_intro.open(key, { onGo: proceed }); return; }
@@ -192,7 +193,7 @@
       } else if (k === 'today') {
         var trows = TODAY.items.slice(0, 6).map(function (it) { return wRow(it.ico, it.label, it.meta, it.href); }).join('');
         html += '<div class="os-w" data-w="today"><span class="wtag">오늘 할 일</span>'
-          + (TODAY.done ? (trows || '<div class="empty">오늘은 챙길 일이 없어요.</div>') : '<div class="empty">챙길 일을 확인하고 있어요…</div>')
+          + (TODAY.done ? (trows || '<div class="empty">오늘은 챙길 일이 없습니다.</div>') : '<div class="empty">챙길 일을 확인하고 있습니다…</div>')
           + ctl(k) + '</div>';
       } else if (k === 'member') {
         var stTxt = !mem ? '정보 없음' : mem.status === 'grandfathered' ? '기존 이용자 · 전체 서비스' : mem.status === 'revoked' ? '권한 회수됨' : mem.status === 'canceled' ? '해지됨' : '활성';
@@ -205,7 +206,7 @@
           return wRow(n.read_at ? '' : ICO.dot, n.title, rel(n.created_at), 'n:' + n.id);
         }).join('');
         html += '<div class="os-w" data-w="notif"><span class="wtag">알림</span>'
-          + (rows || '<div class="empty">새 알림이 없어요.</div>')
+          + (rows || '<div class="empty">새 알림이 없습니다.</div>')
           + '<button type="button" class="wrow" data-href="#notif"><em>알림 보기</em><small>' + unread + '건 안 읽음</small></button>'
           + ctl(k) + '</div>';
       } else if (k === 'fav') {
@@ -215,7 +216,7 @@
             + '<button type="button" class="pinbtn on" data-fav="' + key + '" aria-label="' + a.name + ' 즐겨찾기 해제">' + ICO.pin + '</button></div>';
         }).join('');
         html += '<div class="os-w" data-w="fav"><span class="wtag">즐겨찾는 앱</span>'
-          + (frows || '<div class="empty">즐겨찾기에 추가한 앱이 여기에 보여요.</div>') + ctl(k) + '</div>';
+          + (frows || '<div class="empty">즐겨찾기에 추가한 앱이 여기에 보입니다.</div>') + ctl(k) + '</div>';
       } else if (k === 'recent') {
         var rkeys = Object.keys(P.recent || {}).sort(function (a, b) { return new Date(P.recent[b]) - new Date(P.recent[a]); }).slice(0, 4);
         var rrows = rkeys.map(function (key) {
@@ -223,7 +224,7 @@
           return wRow(ICO.play, a.name, rel(P.recent[key]), 'a:' + key);
         }).join('');
         html += '<div class="os-w" data-w="recent"><span class="wtag">최근 연 앱</span>'
-          + (rrows || '<div class="empty">아직 연 앱이 없어요.</div>') + ctl(k) + '</div>';
+          + (rrows || '<div class="empty">아직 연 앱이 없습니다.</div>') + ctl(k) + '</div>';
       }
     });
     $('os-widgets').innerHTML = html;
@@ -326,7 +327,7 @@
     var cur = location.pathname;
     var hid = P.dockHide || [];
     d.classList.toggle('editing', !!dockEdit);
-    /* 화면 가운데 큼직한 서비스 마크 줄: 올리면 그 마크만 떠오르고 빛이 번지며 나머지는 물러나요(자체 디자인 — 특정 OS 의 독 모양·확대 방식을 따라 하지 않아요) */
+    /* 화면 가운데 큼직한 서비스 마크 줄: 올리면 그 마크만 떠오르고 빛이 번지며 나머지는 물러나요(자체 디자인 — 특정 OS 의 독 모양·확대 방식을 따라 하지 않습니다) */
     var tile = function (a) {
       var st = appState(a.key), isH = hid.indexOf(a.key) >= 0, ti = esc(a.ti || a.name);
       var mk = '<span class="mi">' + ((window.DS_LOGO && window.DS_LOGO.mark ? window.DS_LOGO.mark(a.key, 56) : '') || APPICO[a.key] || esc(a.ko.charAt(0))) + '</span><span class="tip">' + ti + '</span>';
@@ -363,7 +364,7 @@
         + (st.ok ? '' : '<span class="ad"><a href="/account.html#plans" style="color:inherit">플랜 업그레이드 →</a></span>')
         + '</button>';
     }).join('');
-    $('os-apps').innerHTML = rows || '<div class="empty" style="color:var(--mid);font-size:12.5px">검색 결과가 없어요.</div>';
+    $('os-apps').innerHTML = rows || '<div class="empty" style="color:var(--mid);font-size:12.5px">검색 결과가 없습니다.</div>';
   }
   /* 브라우저 알림 — 알림 센터 맨 위 한 줄 + 가입 직후 한 번 묻기 (datasmith-webpush.js) */
   function pushRow() {
@@ -375,14 +376,14 @@
         if (!e.target.closest('[data-pushon]')) return;
         var b = e.target.closest('[data-pushon]'); b.disabled = true; b.textContent = '켜는 중…';
         window.DS_WEBPUSH.enable(sb, uid).then(function (r) {
-          toast(r.ok ? '브라우저 알림을 켰어요. 알림 종류는 알림 설정에서 바꿀 수 있어요.' : r.why === 'denied' ? '브라우저에서 알림이 허용되지 않았어요.' : '알림을 켜지 못했어요. 잠시 뒤 다시 해 주세요.');
+          toast(r.ok ? '브라우저 알림을 켰습니다. 알림 종류는 알림 설정에서 바꿀 수 있습니다.' : r.why === 'denied' ? '브라우저에서 알림이 허용되지 않았습니다.' : '알림을 켜지 못했습니다. 잠시 뒤 다시 해 주세요.');
           pushRow();
         });
       });
     }
     window.DS_WEBPUSH.status().then(function (st) {
-      row.innerHTML = st === 'on' ? '<span>브라우저 알림이 켜져 있어요. 새 알림은 조금 늦게 올 수 있어요</span>'
-        : st === 'off' ? '<span>브라우저 알림을 켜면 새 알림을 이 기기로도 받아요. 조금 늦게 올 수 있어요</span><button type="button" data-pushon>알림 켜기</button>'
+      row.innerHTML = st === 'on' ? '<span>브라우저 알림이 켜져 있습니다. 새 알림은 조금 늦게 올 수 있습니다</span>'
+        : st === 'off' ? '<span>브라우저 알림을 켜면 새 알림을 이 기기로도 받습니다. 조금 늦게 올 수 있습니다</span><button type="button" data-pushon>알림 켜기</button>'
         : '<span>' + esc(window.DS_WEBPUSH.hint(st)) + '</span>';
     });
   }
@@ -400,18 +401,18 @@
         window.DS_WEBPUSH.status().then(function (st) {
           if (st !== 'off' || Notification.permission !== 'default') { try { localStorage.setItem(key, 'skip'); } catch (e) {} return; }
           var c = document.createElement('div'); c.id = 'os-pushask'; c.className = 'os-pushask'; c.setAttribute('role', 'dialog'); c.setAttribute('aria-label', '브라우저 알림 안내');
-          c.innerHTML = '<b>브라우저 알림을 받아 볼까요?</b><p>공지, 기록 알림, 이번 주 목표 같은 새 알림이 오면 브라우저 알림으로 알려드려요. 알림 종류는 알림 설정에서 언제든 바꾸거나 끌 수 있어요.</p><div><button type="button" class="pri" data-ok>알림 받기</button><button type="button" data-no>나중에</button></div>';
+          c.innerHTML = '<b>브라우저 알림을 받아 볼까요?</b><p>공지, 기록 알림, 이번 주 목표 같은 새 알림이 오면 브라우저 알림으로 알려드립니다. 알림 종류는 알림 설정에서 언제든 바꾸거나 끌 수 있습니다.</p><div><button type="button" class="pri" data-ok>알림 받기</button><button type="button" data-no>나중에</button></div>';
           document.body.appendChild(c);
           function done(v) { try { localStorage.setItem(key, v); } catch (e) {} c.remove(); }
           c.querySelector('[data-no]').onclick = function () { done('later'); };
           c.querySelector('[data-ok]').onclick = function () {
-            window.DS_WEBPUSH.enable(sb, uid).then(function (r) { done(r.ok ? 'on' : 'tried'); toast(r.ok ? '브라우저 알림을 켰어요.' : r.why === 'denied' ? '알림을 허용하지 않았어요. 알림 센터에서 다시 켤 수 있어요.' : '알림을 켜지 못했어요. 알림 센터에서 다시 해 볼 수 있어요.'); pushRow(); });
+            window.DS_WEBPUSH.enable(sb, uid).then(function (r) { done(r.ok ? 'on' : 'tried'); toast(r.ok ? '브라우저 알림을 켰습니다.' : r.why === 'denied' ? '알림을 허용하지 않았습니다. 알림 센터에서 다시 켤 수 있습니다.' : '알림을 켜지 못했습니다. 알림 센터에서 다시 해 볼 수 있습니다.'); pushRow(); });
           };
         });
       })();
     } catch (e) {}
   }
-  /* 알림 본문은 첫 문장만 — 「더 보기」를 누르면 전체가 펼쳐져요 */
+  /* 알림 본문은 첫 문장만 — 「더 보기」를 누르면 전체가 펼쳐집니다 */
   /* 알림의 서비스 표시: 홈 바로가기와 같은 한글 이름 + 마크(A/·B/…), 공통 알림은 「/」 */
   function nfApp(k) { for (var i = 0; i < APPS.length; i++) if (APPS[i].key === k) return APPS[i]; return null; }
   function nfName(k) { var a = nfApp(k); return a ? (a.ti || a.name) : (k === 'os' || !k ? '공통' : (SVC_KO[k] || k)); }
@@ -435,7 +436,7 @@
         + '<div class="nmeta"><span class="nsvc">' + nfMark(n.svc || 'os', 16) + esc(nfName(n.svc || 'os')) + '</span>' + (n.important ? '<span class="imp">중요</span>' : '') + '<span>' + esc(dateTxt2(n.created_at)) + ' · ' + rel(n.created_at) + '</span></div>' + (String(n.href || '').indexOf('ds-link:') === 0 ? '<div class="nact"><span class="nac" data-linkres="1" data-id="' + esc(String(n.href).slice(8)) + '">수락</span><span class="nrj" data-linkres="0" data-id="' + esc(String(n.href).slice(8)) + '">거절</span></div>' : '') + '</div>'
         + '<span class="ndel" data-del="' + n.id + '">삭제</span></button>';
     }).join('');
-    $('os-nlist').innerHTML = rows || '<div class="empty" style="color:var(--mid);font-size:12.5px;padding:10px 0">아직 알림이 없어요.</div>';
+    $('os-nlist').innerHTML = rows || '<div class="empty" style="color:var(--mid);font-size:12.5px;padding:10px 0">아직 알림이 없습니다.</div>';
   }
   function dateTxt2(ts) {
     var o = tzParts(ts), z = function (n) { n = String(n); return n.length < 2 ? '0' + n : n; };
@@ -461,14 +462,14 @@
       if ((n.title + ' ' + n.body).toLowerCase().indexOf(q) >= 0)
         out += '<button type="button" class="srow" data-href="' + esc(n.href || '/') + '"><em>NOTI</em><b>' + esc(n.title) + '</b><small style="color:var(--mid)">' + rel(n.created_at) + '</small></button>';
     });
-    $('os-slist').innerHTML = out || '<div class="empty" style="color:var(--mid);font-size:12.5px;padding:8px 0">검색 결과가 없어요.</div>';
+    $('os-slist').innerHTML = out || '<div class="empty" style="color:var(--mid);font-size:12.5px;padding:8px 0">검색 결과가 없습니다.</div>';
   }
   /* v2.7.0: 위젯 추가 — 기존 WIDGETS 목록과 P.widgets 저장 구조만 그대로 사용하는 선택 UI */
   function renderWidgetPick() {
     var box = $('os-wopts'); if (!box) return;
     box.innerHTML = WIDGETS.map(function (w) {
       var on = !(P.widgets && P.widgets[w.key] === false);
-      return '<button type="button" class="opt' + (on ? ' on' : '') + '" data-wpick="' + w.key + '" aria-pressed="' + on + '" style="display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;width:100%;box-sizing:border-box"><span>' + esc(w.tag) + '</span><span style="font-size:10.5px;color:' + (on ? 'var(--os-accent,#E3C98F)' : 'var(--mid)') + '">' + (on ? '보이는 중 — 누르면 숨겨요' : '숨김 — 누르면 추가돼요') + '</span></button>';
+      return '<button type="button" class="opt' + (on ? ' on' : '') + '" data-wpick="' + w.key + '" aria-pressed="' + on + '" style="display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;width:100%;box-sizing:border-box"><span>' + esc(w.tag) + '</span><span style="font-size:10.5px;color:' + (on ? 'var(--os-accent,#E3C98F)' : 'var(--mid)') + '">' + (on ? '보이는 중 — 누르면 숨깁니다' : '숨김 — 누르면 추가됩니다') + '</span></button>';
     }).join('');
   }
   function renderAll() { renderBar(); renderWidgets(); renderDock(); renderLauncher($('os-q') ? $('os-q').value : ''); renderNotifs(); renderSettings(); }
@@ -504,9 +505,9 @@
     });
   }
   /* 가입 직후 「관심 분야」 고르기 → 고른 서비스만 앱 바로가기에 두고 → 이어서 홈 튜토리얼.
-     · 가입한 지 7일 안이고 아직 안 본 계정에만 한 번 떠요(기존 회원의 바로가기는 건드리지 않아요).
-     · 저장하는 것은 「봤다」 표시(onb)와 바로가기에서 뺄 서비스(dockHide)뿐 — 관심 분야 자체는 저장하지 않아요.
-     · 열려 있는 동안 window.__dsOnb='shown' 이라 튜토리얼(tutorial.js)이 기다렸다가 닫힌 뒤 시작해요. */
+     · 가입한 지 7일 안이고 아직 안 본 계정에만 한 번 떠요(기존 회원의 바로가기는 건드리지 않습니다).
+     · 저장하는 것은 「봤다」 표시(onb)와 바로가기에서 뺄 서비스(dockHide)뿐 — 관심 분야 자체는 저장하지 않습니다.
+     · 열려 있는 동안 window.__dsOnb='shown' 이라 튜토리얼(tutorial.js)이 기다렸다가 닫힌 뒤 시작합니다. */
   var onbDone = false;
   function maybeOnboard() {
     if (onbDone || document.getElementById('os-onb')) return;
@@ -514,17 +515,17 @@
     var created = Date.parse(window.DS_user && window.DS_user.created_at), force = /[?&]onboard=1\b/.test(location.search);
     if (!force && (!created || Date.now() - created > 7 * 864e5 || (P.dockHide && P.dockHide.length))) { window.__dsOnb = 'done'; return; }
     onbDone = true; window.__dsOnb = 'shown';
-    /* 한 화면: 대표 키워드를 쭉 늘어놓고 고르면, 아래에 맞는 서비스 마크(A/·B/…)가 하나씩 떠올라요 */
+    /* 한 화면: 대표 키워드를 쭉 늘어놓고 고르면, 아래에 맞는 서비스 마크(A/·B/…)가 하나씩 떠오릅니다 */
     var chips = [], mx = 0;
     APPS.forEach(function (a) { mx = Math.max(mx, (a.kw || []).length); });
     for (var r = 0; r < mx; r++) APPS.forEach(function (a) { if (a.kw && a.kw[r]) chips.push({ t: a.kw[r], k: a.key }); });   /* 서비스가 섞이도록 한 줄씩 번갈아 */
     var pick = {};
     var ov = document.createElement('div'); ov.id = 'os-onb'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'os-onb-h');
     ov.innerHTML = '<div class="bx"><div class="ot"><img src="/brand/mark.svg" alt="DATASMITH" width="32" height="32"><span>시작하기</span></div>'
-      + '<h2 id="os-onb-h">가장 관심 있는 분야는?</h2><p class="sub">끌리는 키워드를 모두 골라 주세요. 고른 내용에 맞춰 홈을 준비해 드려요.</p>'
+      + '<h2 id="os-onb-h">가장 관심 있는 분야는?</h2><p class="sub">끌리는 키워드를 모두 골라 주세요. 고른 내용에 맞춰 홈을 준비해 드립니다.</p>'
       + '<div class="kc" role="group" aria-label="관심 키워드">' + chips.map(function (c, n) { return '<button type="button" class="kq" aria-pressed="false" data-q="' + n + '" style="--i:' + n + '">' + esc(c.t) + '</button>'; }).join('') + '</div></div>'
       + '<div class="ob2"><div class="tray" id="os-onb-tray" hidden><p class="tc" id="os-onb-tc" aria-live="polite"></p><div class="tm" id="os-onb-tm"></div></div>'
-      + '<div class="ob"><button type="button" class="sk" data-o="skip">나중에 할게요</button><button type="button" class="pri" data-o="done" disabled>시작하기</button></div></div>';
+      + '<div class="ob"><button type="button" class="sk" data-o="skip">나중에 하겠습니다</button><button type="button" class="pri" data-o="done" disabled>시작하기</button></div></div>';
     function picked() { var m = {}; chips.forEach(function (c, n) { if (pick[n]) m[c.k] = 1; }); return APPS.filter(function (a) { return m[a.key]; }); }
     function sync() {
       var list = picked(), tm = ov.querySelector('#os-onb-tm'), tray = ov.querySelector('#os-onb-tray'), have = {};
@@ -536,7 +537,7 @@
         tm.appendChild(el);
       });
       tray.hidden = !list.length;
-      ov.querySelector('#os-onb-tc').textContent = list.length ? '선택하신 관심사에 맞춰 서비스 ' + list.length + '개를 구성했어요.' : '';
+      ov.querySelector('#os-onb-tc').textContent = list.length ? '선택하신 관심사에 맞춰 서비스 ' + list.length + '개를 구성했습니다.' : '';
       var b = ov.querySelector('[data-o=done]'); b.disabled = !list.length;
     }
     function close(patch) { ov.remove(); window.__dsOnb = 'done'; savePrefs(patch); }
@@ -545,7 +546,7 @@
       if (q) { var n = +q.getAttribute('data-q'); pick[n] = !pick[n]; q.classList.toggle('on', !!pick[n]); q.setAttribute('aria-pressed', String(!!pick[n])); sync(); return; }
       var o = t.closest && t.closest('[data-o]'); if (!o || o.disabled) return;
       if (o.getAttribute('data-o') === 'skip') close({ onb: 1 });
-      else { var keep = {}; picked().forEach(function (a) { keep[a.key] = 1; }); close({ onb: 1, dock: true, dockHide: APPS.filter(function (a) { return !keep[a.key]; }).map(function (a) { return a.key; }) }); toast('관심사에 맞춰 앱 바로가기를 구성했어요.'); }
+      else { var keep = {}; picked().forEach(function (a) { keep[a.key] = 1; }); close({ onb: 1, dock: true, dockHide: APPS.filter(function (a) { return !keep[a.key]; }).map(function (a) { return a.key; }) }); toast('관심사에 맞춰 앱 바로가기를 구성했습니다.'); }
     });
     function draw() {}
     draw(); document.body.appendChild(ov);
@@ -556,26 +557,27 @@
     P = merge(merge(DEFAULTS, saved), { widgets: merge(DEFAULTS.widgets, saved.widgets || {}) });
     delete P.widgets.apps; P.widgetOrder = (P.widgetOrder || []).filter(function (k) { return k !== 'apps'; });  /* 「설치된 앱」 위젯 제거 */
     notifs = fixN(rs[3].d || []); unread = rs[4].d || 0;
-    if ((P.widgetOrder || []).indexOf('today') < 0) { var wo = (P.widgetOrder || []).slice(); wo.splice(Math.min(1, wo.length), 0, 'today'); P.widgetOrder = wo; }   /* 기존 회원의 저장된 순서에도 새 위젯을 시계 다음에 넣어요 */
+    if ((P.widgetOrder || []).indexOf('today') < 0) { var wo = (P.widgetOrder || []).slice(); wo.splice(Math.min(1, wo.length), 0, 'today'); P.widgetOrder = wo; }   /* 기존 회원의 저장된 순서에도 새 위젯을 시계 다음에 넣습니다 */
     applyTheme(); renderAll();
     try { var dk0 = $('os-dock'); if (dk0 && !dk0.dataset.intro) { dk0.dataset.intro = '1'; dk0.classList.add('intro'); setTimeout(function () { dk0.classList.remove('intro'); }, 1500); } } catch (e) {}   /* 첫 등장 때만 차례로 떠오르는 움직임 */
     maybeOnboard();
-    /* 자가 복구: 가입 직후 7일 무료 이용이 시작되지 못한 계정(인스타그램 등 앱 안 브라우저에서 가입 메일 확인 등)을 한 번 시작해 줘요.
-       이미 쓴 계정·유료 계정·관리자가 중지한 계정에는 서버가 거절하므로 아무 일도 일어나지 않아요 */
+    /* 자가 복구: 가입 직후 7일 무료 이용이 시작되지 못한 계정(인스타그램 등 앱 안 브라우저에서 가입 메일 확인 등)을 한 번 시작해 줍니다.
+       이미 쓴 계정·유료 계정·관리자가 중지한 계정에는 서버가 거절하므로 아무 일도 일어나지 않습니다 */
     try {
       if (!healTried && !rs[0].err && !rs[1].err && (!mem || !mem.tier || mem.tier === 'free') && !(mem && mem.status === 'revoked')
           && APPS.every(function (a) { return access[a.key] !== true; })) {
         healTried = true;
         Promise.resolve(sb.rpc('start_free_trial', { p_service: null })).then(function (r) {
-          if (r && !r.error) { toast('7일 무료 이용을 시작했어요'); load(); }
+          if (r && !r.error) { toast('7일 무료 이용을 시작했습니다'); load(); }
         }).catch(function () {});
       }
     } catch (e) {}
-    if (!(P.widgets && P.widgets.today === false)) loadToday().catch(function () {});
+    /* 위젯은 v3.13.2 부터 화면에서 뺐어요 → 보이지 않는 「오늘」 위젯을 위해 여러 서비스 기록을 읽던 조회도 멈춰요(위젯을 되살리면 WIDGETS_ON 을 true 로). */
+    if (WIDGETS_ON && !(P.widgets && P.widgets.today === false)) loadToday().catch(function () {});
     if (rs[0].err || rs[1].err) showDataError(rs[0].err || rs[1].err);
   }
-  /* 최고관리자 전용: 새 알림(신규 가입 등)을 기다리지 않고 바로 알림 센터에 반영해요.
-     실시간 연결(SQL 1062가 알림 표를 실시간 목록에 넣어요)이 안 되면 15초마다 확인하는 방식으로 대신해요. 일반 회원은 기존대로 1분 주기예요. */
+  /* 최고관리자 전용: 새 알림(신규 가입 등)을 기다리지 않고 바로 알림 센터에 반영합니다.
+     실시간 연결(SQL 1062가 알림 표를 실시간 목록에 넣습니다)이 안 되면 15초마다 확인하는 방식으로 대신합니다. 일반 회원은 기존대로 1분 주기입니다. */
   function watchLive() {
     try {
       Promise.resolve(sb.rpc('datasmith_is_super_admin')).then(function (r) {
@@ -584,7 +586,7 @@
         try {
           sb.channel('ds-notif-' + uid).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'datasmith_notifications', filter: 'user_id=eq.' + uid }, function (m) {
             var n = (m && m.new) || {}; refreshNotifs();
-            if (/^\[신규 가입\]/.test(String(n.title || ''))) toast(String(n.title).slice(0, 60) + ' — 새 회원이 가입했어요');
+            if (/^\[신규 가입\]/.test(String(n.title || ''))) toast(String(n.title).slice(0, 60) + ' — 새 회원이 가입했습니다');
           }).subscribe();
         } catch (e) {}
       }).catch(function () {});
@@ -601,7 +603,7 @@
 
   /* ---------- 이벤트 ---------- */
   function bind() {
-    $('os-bell').onclick = function () {   /* 알림은 종 아이콘 아래 말풍선으로 — 다시 누르거나 바깥을 누르면 접혀요 */
+    $('os-bell').onclick = function () {   /* 알림은 종 아이콘 아래 말풍선으로 — 다시 누르거나 바깥을 누르면 접힙니다 */
       var np = $('os-notif'), bell = $('os-bell');
       if (np.classList.contains('show')) { np.classList.remove('show'); bell.setAttribute('aria-expanded', 'false'); return; }
       try { var r = bell.getBoundingClientRect(), W = Math.min(420, window.innerWidth - 24), right = Math.max(12, window.innerWidth - r.right - 60); if (window.innerWidth - right - W < 12) right = window.innerWidth - W - 12; np.style.setProperty('--nb-top', (r.bottom + 14) + 'px'); np.style.setProperty('--nb-right', right + 'px'); np.style.setProperty('--nb-w', W + 'px'); np.style.setProperty('--nb-tail', Math.max(18, Math.min(W - 30, window.innerWidth - right - (r.left + r.width / 2) - 9)) + 'px'); } catch (e) {}
@@ -643,7 +645,7 @@
       var p = e.target.closest('[data-wpick]'); if (!p) return;
       var wgt = clone(P.widgets); wgt[p.dataset.wpick] = wgt[p.dataset.wpick] === false;
       savePrefs({ widgets: wgt }); renderWidgetPick();
-      if (p.dataset.wpick === 'today' && wgt.today !== false) loadToday().catch(function () {});
+      if (WIDGETS_ON && p.dataset.wpick === 'today' && wgt.today !== false) loadToday().catch(function () {});
     });
     $('os-dock').addEventListener('click', function (e) {
       var km = e.target.closest && e.target.closest('[data-kwmore]'); if (km) { e.preventDefault(); e.stopPropagation(); var kk = km.getAttribute('data-kwmore'); kwOpen[kk] = !kwOpen[kk]; renderDock(); return; }
@@ -652,7 +654,7 @@
       if (b.dataset.dkdone) { dockEdit = false; renderDock(); return; }
       if (b.dataset.dkedit) {
         var k = b.dataset.dkedit, h = (P.dockHide || []).slice(), i = h.indexOf(k);
-        if (i >= 0) h.splice(i, 1); else { h.push(k); toast('바로가기에서 뺐어요. 서비스는 그대로 쓸 수 있고, 왼쪽 위 ☰ 메뉴나 전체 앱에서 들어가면 돼요.'); }
+        if (i >= 0) h.splice(i, 1); else { h.push(k); toast('바로가기에서 뺐습니다. 서비스는 그대로 쓸 수 있고, 왼쪽 위 ☰ 메뉴나 전체 앱에서 들어가면 됩니다.'); }
         savePrefs({ dockHide: h }); renderDock(); return;
       }
       if (b.dataset.open) { openPanel(b.dataset.open); return; }
@@ -670,7 +672,7 @@
       var del = e.target.closest('[data-del]');
       if (del) { e.stopPropagation(); sb.rpc('delete_notification', { p_id: del.dataset.del }).then(refreshNotifs); return; }
       var lr = e.target.closest('[data-linkres]');
-      if (lr) { e.stopPropagation(); var acc = lr.dataset.linkres === '1'; sb.rpc('ds_link_respond', { p_link: lr.dataset.id, p_accept: acc }).then(function (r) { toast(r && r.error ? '처리하지 못했어요. 잠시 뒤 다시 시도해 주세요.' : (r.data && r.data.ok === false ? '이미 처리됐거나 만료된 요청이에요.' : (acc ? '연결됐어요. 내 계정 > 함께 쓰기에서 공유할 서비스를 정해 보세요.' : '요청을 거절했어요.'))); try { document.dispatchEvent(new CustomEvent('datasmith:notif-changed')); } catch (e2) {} refreshNotifs(); }); return; }
+      if (lr) { e.stopPropagation(); var acc = lr.dataset.linkres === '1'; sb.rpc('ds_link_respond', { p_link: lr.dataset.id, p_accept: acc }).then(function (r) { toast(r && r.error ? '처리하지 못했습니다. 잠시 뒤 다시 시도해 주세요.' : (r.data && r.data.ok === false ? '이미 처리됐거나 만료된 요청입니다.' : (acc ? '연결됐습니다. 내 계정 > 함께 쓰기에서 공유할 서비스를 정해 보세요.' : '요청을 거절했습니다.'))); try { document.dispatchEvent(new CustomEvent('datasmith:notif-changed')); } catch (e2) {} refreshNotifs(); }); return; }
       var b = e.target.closest('[data-notif]'); if (!b) return;
       if (String(b.dataset.href || '').indexOf('ds-link:') === 0) return;
       sb.rpc('mark_notification_read', { p_id: b.dataset.notif }).then(function () { try { document.dispatchEvent(new CustomEvent('datasmith:notif-changed')); } catch (e) {} refreshNotifs(); go(b.dataset.href); });
@@ -682,8 +684,8 @@
       sb.rpc('mark_all_notifications_read').then(function (r) {
         if (!r || !r.error) return done();
         /* 함수 호출이 막힌 경우: 내 알림을 직접 읽음으로 바꿉니다(본인 알림만 수정 가능) */
-        return sb.from('datasmith_notifications').update({ read_at: now }).is('read_at', null).then(function (r2) { if (r2 && r2.error) toast('모두 읽음으로 바꾸지 못했어요 — ' + r2.error.message); done(); });
-      }).catch(function () { toast('모두 읽음으로 바꾸지 못했어요. 연결 상태를 확인해 주세요.'); done(); });
+        return sb.from('datasmith_notifications').update({ read_at: now }).is('read_at', null).then(function (r2) { if (r2 && r2.error) toast('모두 읽음으로 바꾸지 못했습니다 — ' + r2.error.message); done(); });
+      }).catch(function () { toast('모두 읽음으로 바꾸지 못했습니다. 연결 상태를 확인해 주세요.'); done(); });
     };
     var nfx = $('os-nfilter');
     if (nfx) nfx.addEventListener('click', function (e) { var b = e.target.closest('[data-nf]'); if (b) { nfilter = b.dataset.nf; renderNotifs(); } });
@@ -746,10 +748,10 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     try { sb = supabase.createClient(SB_URL, SB_KEY); }
-    catch (e) { ovError('net', '앱을 불러오지 못했어요. 연결 상태를 확인해 주세요.'); return; }
+    catch (e) { ovError('net', '앱을 불러오지 못했습니다. 연결 상태를 확인해 주세요.'); return; }
     setTimeout(function () {              // 감시자 — 12초 후에도 시작하지 못하면 무한 로딩 중단
       var ov = $('ov');
-      if (ov && !ov.classList.contains('hide')) ovError('net', '응답이 늦어지고 있어요. 연결 상태를 확인하고 다시 해 주세요.');
+      if (ov && !ov.classList.contains('hide')) ovError('net', '응답이 늦어지고 있습니다. 연결 상태를 확인하고 다시 해 주세요.');
     }, 12000);
     sb.auth.getSession().then(function (r) { init(r && r.data && r.data.session); })
       .catch(function (e) { ovError('net', String(e && e.message || e)); });

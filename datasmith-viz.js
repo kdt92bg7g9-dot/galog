@@ -1,6 +1,6 @@
-/* DATASMITH 공통 시각화 — 글씨가 많은 목록을 도넛 그래프로 보여 줘요.
-   · 마우스를 올리거나(키보드는 포커스) 하면 상세를 말풍선으로, 누르면 서비스가 정한 상세 화면을 열어요.
-   · 새 데이터를 만들지 않아요. 이미 있는 값을 그림으로 바꿔 보여 주기만 해요.
+/* DATASMITH 공통 시각화 — 글씨가 많은 목록을 도넛 그래프로 보여 줍니다.
+   · 마우스를 올리거나(키보드는 포커스) 하면 상세를 말풍선으로, 누르면 서비스가 정한 상세 화면을 엽니다.
+   · 새 데이터를 만들지 않습니다. 이미 있는 값을 그림으로 바꿔 보여 주기만 합니다.
    · 사용: DS_VIZ.donut([{k:'닭고기',label:'닭고기',v:45,tip:'민감도 45%'}], {act:'allergen-detail', center:['4종','반응'], aria:'알러지 민감도 분포'})
      → HTML 문자열. 조각·범례를 누르면 data-act=act, data-v=k 인 버튼처럼 동작(서비스의 기존 클릭 처리에 연결).
    · 되돌리기: 이 파일과 global-nav.js 의 로더 한 줄 삭제 */
@@ -33,7 +33,7 @@
       '#ds-viz-tip.on{opacity:1}#ds-viz-tip b{display:block;font-size:13px}';
     document.head.appendChild(s);
   }
-  /* items: [{k,label,v,tip?}] — 값이 큰 순으로 최대 max개(나머지는 「기타」로 묶음, 기타는 눌러도 상세가 없어요) */
+  /* items: [{k,label,v,tip?}] — 값이 큰 순으로 최대 max개(나머지는 「기타」로 묶음, 기타는 눌러도 상세가 없습니다) */
   function donut(items, o) {
     o = o || {}; css();
     var list = (items || []).filter(function (x) { return +x.v > 0; }).sort(function (a, b) { return b.v - a.v; });

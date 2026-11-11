@@ -97,7 +97,7 @@ export default function CommentPanel({
       return;
     }
     if (list.length >= MAX_COMMENTS) {
-      setNotice(`한 항목에 ${MAX_COMMENTS}개까지 남길 수 있어요. 오래된 코멘트를 삭제하 주세요.`);
+      setNotice(`한 항목에 ${MAX_COMMENTS}개까지 남길 수 있습니다. 오래된 코멘트를 삭제하 주세요.`);
       return;
     }
     setBusy(true);
@@ -122,7 +122,7 @@ export default function CommentPanel({
         setList(next);
         setText('');
         setLocalOnly(true);
-        setNotice('이 기기에만 저장했어요. 상대 계정에는 보이지 않아요.');
+        setNotice('이 기기에만 저장했습니다. 상대 계정에는 보이지 않습니다.');
         return;
       }
       setNotice(res.message);
@@ -134,7 +134,7 @@ export default function CommentPanel({
     pushNotice(
       {
         type: 'comment',
-        title: '코멘트를 남겼어요.',
+        title: '코멘트를 남겼습니다.',
         detail: check.value.slice(0, 80),
         href: `/assets/view/?id=${encodeURIComponent(recordId)}`,
       },
@@ -204,12 +204,12 @@ export default function CommentPanel({
         <span className="chip num">{list.length}</span>
       </div>
       <p className="sub-2 mt-1 leading-4">
-        함께 쓰는 사람과 주고받는 짧은 메모예요. 대표 코멘트로 정하면 이 항목 최상단에 계속 보여요.
+        함께 쓰는 사람과 주고받는 짧은 메모입니다. 대표 코멘트로 정하면 이 항목 최상단에 계속 보입니다.
       </p>
 
       {localOnly ? (
         <p className="mt-2 rounded-[8px] bg-amber-50 px-2.5 py-2 text-[11px] leading-4 text-amber-800">
-          {notice || '이 기기에만 저장돼요.'} 상대 계정과 주고받으려면 함께 쓰기 준비가 필요해요.
+          {notice || '이 기기에만 저장됩니다.'} 상대 계정과 주고받으려면 함께 쓰기 준비가 필요합니다.
         </p>
       ) : notice ? (
         <p role="status" className="mt-2 rounded-[8px] bg-slate-50 px-2.5 py-2 text-[11px] leading-4 text-slate-700">
@@ -241,7 +241,7 @@ export default function CommentPanel({
       </div>
 
       {list.length === 0 ? (
-        <p className="sub-2 mt-2 border-t border-slate-100 pt-2">아직 코멘트가 없어요.</p>
+        <p className="sub-2 mt-2 border-t border-slate-100 pt-2">아직 코멘트가 없습니다.</p>
       ) : (
         <ul className="mt-2 border-t border-slate-200 pt-1">
           {sortComments(list).map((c) => {

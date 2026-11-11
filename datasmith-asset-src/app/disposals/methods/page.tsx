@@ -45,7 +45,7 @@ export default function DisposalMethodsPage() {
           <Rule sign="BACK" label="환불금" desc="지불 금액의 반환 · 차액 제외" />
         </ul>
         <p className="sub-2 mt-2 border-t border-slate-200 pt-2">
-          어떤 방법이든 마지막에 사용자가 직접 승인해야 완료돼요.
+          어떤 방법이든 마지막에 사용자가 직접 승인해야 완료됩니다.
         </p>
       </section>
 
@@ -133,7 +133,7 @@ export default function DisposalMethodsPage() {
       </section>
 
       <p className="sub-2 pb-2 text-center">
-        세금·법적 판단(증여세·양도소득·기부금영수증 요건·반품 기한)은 DATASMITH Asset가 정하지 않아요.
+        세금·법적 판단(증여세·양도소득·기부금영수증 요건·반품 기한)은 DATASMITH Asset가 정하지 않습니다.
       </p>
     </main>
   );

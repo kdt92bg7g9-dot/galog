@@ -84,12 +84,12 @@ function Wizard() {
   const totals = useMemo(() => (d ? moneyTotals(d) : null), [d]);
   const realized = useMemo(() => (d && spec ? realizedOutcome(spec, d, asset?.purchasePrice) : null), [d, spec, asset]);
 
-  if (!ready) return <p className="text-[13px] text-slate-500">불러오는 중이에요.</p>;
+  if (!ready) return <p className="text-[13px] text-slate-500">불러오는 중입니다.</p>;
   if (!d || !spec) {
     return (
       <main className="space-y-3">
         <p className="card px-4 py-6 text-center text-[13px] text-slate-600">
-          처분 기록을 찾을 수 없어요.
+          처분 기록을 찾을 수 없습니다.
         </p>
         <Link prefetch={false} href="/disposals/" className="block text-center text-[13px] font-semibold text-blue-600">
           처분 목록으로
@@ -100,7 +100,7 @@ function Wizard() {
 
   const patch = (next: Partial<DisposalCase>) => {
     const merged: DisposalCase = { ...d, ...next, updatedAt: new Date().toISOString() };
-    if(!upsertDisposal(merged).saved){setErrors(['저장하지 못했어요. 입력 내용은 보관되어 있으니 저장 공간을 확인해 주세요.']);return;}
+    if(!upsertDisposal(merged).saved){setErrors(['저장하지 못했습니다. 입력 내용은 보관되어 있으니 저장 공간을 확인해 주세요.']);return;}
     setD(merged);setErrors([]);
   };
 
@@ -111,7 +111,7 @@ function Wizard() {
       money: { ...(d.money ?? {}), [key]: value },
       updatedAt: new Date().toISOString(),
     };
-    if(!upsertDisposal(merged).saved){setErrors(['저장하지 못했어요. 입력 내용은 보관되어 있으니 저장 공간을 확인해 주세요.']);return;}
+    if(!upsertDisposal(merged).saved){setErrors(['저장하지 못했습니다. 입력 내용은 보관되어 있으니 저장 공간을 확인해 주세요.']);return;}
     setD(merged);setErrors([]);
   };
 
@@ -143,24 +143,24 @@ function Wizard() {
     const now = new Date().toISOString();
     const newStatus = outcomeStatus(spec, d);
 
-    if(!asset){setErrors(['자산이 없어 완료할 수 없어요. 먼저 자산을 확인해 주세요.']);return;}
+    if(!asset){setErrors(['자산이 없어 완료할 수 없습니다. 먼저 자산을 확인해 주세요.']);return;}
     const completed={...d,stage:'complete' as const,completedAt:now,approvedByUser:true,approvedAt:now};
     const transaction=buildTransaction(completed,asset,now);
     const updated={...asset,status:spec.key==='lend'?'lent' as const:newStatus,updatedAt:now,updatedBy:currentScope()??''};
     const ok=commitRecords({assets:loadAssets().map(a=>a.id===asset.id?updated:a),disposals:loadDisposals().map(x=>x.id===d.id?completed:x),tx:[...loadTransactions().filter(x=>x.disposalId!==d.id),transaction]});
-    if(!ok){setErrors(['완료 기록을 저장하지 못했어요. 다시 시도해 주세요.']);return;}
+    if(!ok){setErrors(['완료 기록을 저장하지 못했습니다. 다시 시도해 주세요.']);return;}
     setAsset(updated);setD(completed);setErrors([]);
   }
 
   async function onDelete() {
     if(!d)return;
-    if(!window.confirm('이 처분 기록·장부·첨부 사진을 삭제해요. 계정과 다른 기기에도 반영돼요. 자산의 실제 보유 상태는 자동으로 되돌리지 않으므로 자산 수정에서 확인해 주세요. 계속할까요?'))return;
+    if(!window.confirm('이 처분 기록·장부·첨부 사진을 삭제합니다. 계정과 다른 기기에도 반영됩니다. 자산의 실제 보유 상태는 자동으로 되돌리지 않으므로 자산 수정에서 확인해 주세요. 계속할까요?'))return;
     if(!confirmTwice('이 처분 기록·장부·첨부 사진'))return;
     const uid=currentScope();try{
-     await deleteEvidenceForDisposal(d.id);if(!uid||currentScope()!==uid)throw new Error('계정이 바뀌어 중단했어요.');
-     if(!commitRecords({disposals:loadDisposals().filter(x=>x.id!==d.id),tx:loadTransactions().filter(x=>x.disposalId!==d.id)}))throw new Error('기록을 삭제하지 못했어요. 다시 시도해 주세요.');
+     await deleteEvidenceForDisposal(d.id);if(!uid||currentScope()!==uid)throw new Error('계정이 바뀌어 중단했습니다.');
+     if(!commitRecords({disposals:loadDisposals().filter(x=>x.id!==d.id),tx:loadTransactions().filter(x=>x.disposalId!==d.id)}))throw new Error('기록을 삭제하지 못했습니다. 다시 시도해 주세요.');
      router.push('/disposals/');
-    }catch(e){setErrors([e instanceof Error?e.message:'삭제하지 못했어요. 다시 시도해 주세요.']);}
+    }catch(e){setErrors([e instanceof Error?e.message:'삭제하지 못했습니다. 다시 시도해 주세요.']);}
   }
 
   const done = d.stage === 'complete';
@@ -244,12 +244,12 @@ function Wizard() {
                 value={d.conditionNotes ?? ''}
                 onChange={(e) => patch({ conditionNotes: e.target.value })}
                 rows={3}
-                placeholder="예: 외관에 생활 흠집이 있고, 배터리는 확인하지 않았어요."
+                placeholder="예: 외관에 생활 흠집이 있고, 배터리는 확인하지 않았습니다."
                 className="w-full rounded-[9px] border border-slate-300 px-3 py-2.5 text-[15px] outline-none focus:border-blue-500"
               />
             </label>
             <p className="mt-2 rounded-[9px] bg-amber-50 p-3 text-[11px] leading-5 text-amber-800">
-              확인하지 않은 기능(배터리·카메라 등)은 쓰지 마세요. 이후 분쟁의 원인이 돼요.
+              확인하지 않은 기능(배터리·카메라 등)은 쓰지 마세요. 이후 분쟁의 원인이 됩니다.
             </p>
           </div>
 
@@ -258,7 +258,7 @@ function Wizard() {
             <p className="sub mt-1">
               {asset && categorySpecific
                 ? `${asset.name} · ${CATEGORY_META[asset.category].label} 기준`
-                : '자산 종류를 알 수 없어 일반 항목으로 보여 줘요.'}
+                : '자산 종류를 알 수 없어 일반 항목으로 보여 줍니다.'}
             </p>
             <ul className="mt-2 space-y-1.5">
               {checklist.map((item, i) => (
@@ -276,7 +276,7 @@ function Wizard() {
               ))}
             </ul>
             <p className="mt-2 text-[11px] text-slate-400">
-              확인은 참고용이며, 확인하지 않아도 저장은 돼요. 필요 없는 항목은 그대로 두세요.
+              확인은 참고용이며, 확인하지 않아도 저장은 됩니다. 필요 없는 항목은 그대로 두세요.
             </p>
           </div>
         </section>
@@ -290,7 +290,7 @@ function Wizard() {
             <div className="card card-pad">
               <h3 className="h-sec">무상인가요, 유상인가요?</h3>
               <p className="sub mt-1">
-                무상 양도는 대금을 받지 않고, 유상 양도는 받은 금액을 기록해요. 선택에 따라 작성할 항목이 달라져요.
+                무상 양도는 대금을 받지 않고, 유상 양도는 받은 금액을 기록합니다. 선택에 따라 작성할 항목이 달라집니다.
               </p>
               <div className="mt-3 grid grid-cols-2 gap-2">
                 <button
@@ -386,7 +386,7 @@ function Wizard() {
             ) : null}
           </div>
 
-          {(d.method==='sell'||d.method==='private_transfer'&&d.transferKind==='paid')?<label className="mt-3 block"><span className="block text-xs font-semibold">대금 받은 날</span><input aria-label="대금 받은 날" type="date" min={asset?.purchaseDate} max={todayString()} className="w-full border rounded-lg p-2 mt-1" value={d.recoveredAt??''} onChange={e=>patch({recoveredAt:e.target.value||undefined})}/><span className="sub-2 block mt-1">실제로 돈을 받은 날짜예요. 일일 사용 비용 계산에 써요. 미입력 시 임의로 추정하지 않아요.</span></label>:null}
+          {(d.method==='sell'||d.method==='private_transfer'&&d.transferKind==='paid')?<label className="mt-3 block"><span className="block text-xs font-semibold">대금 받은 날</span><input aria-label="대금 받은 날" type="date" min={asset?.purchaseDate} max={todayString()} className="w-full border rounded-lg p-2 mt-1" value={d.recoveredAt??''} onChange={e=>patch({recoveredAt:e.target.value||undefined})}/><span className="sub-2 block mt-1">실제로 돈을 받은 날짜입니다. 일일 사용 비용 계산에 씁니다. 미입력 시 임의로 추정하지 않습니다.</span></label>:null}
           {/* 상대방·경로 */}
           <div className="card card-pad">
             <h3 className="h-sec">상대방·경로</h3>
@@ -459,7 +459,7 @@ function Wizard() {
             <div className="card card-pad">
               <h3 className="h-sec">새로 구매한 자산</h3>
               <p className="mt-1 text-[12px] leading-5 text-slate-600">
-                보상판매로 받은 새 제품은 자산으로 따로 등록해야 전체 자산이 맞아요.
+                보상판매로 받은 새 제품은 자산으로 따로 등록해야 전체 자산이 맞습니다.
               </p>
               <Link prefetch={false}
                 href="/assets/new/"
@@ -529,7 +529,7 @@ function Wizard() {
       {d.stage === 'approve' && totals && realized ? (
         <section className="space-y-4">
           <div className="card card-pad">
-            <h3 className="h-sec">이렇게 기록돼요</h3>
+            <h3 className="h-sec">이렇게 기록됩니다</h3>
             <dl className="mt-3 space-y-2 text-[13px]">
               <Row label="자산" value={asset?.name ?? '-'} />
               <Row label="방법" value={`${spec.emoji} ${spec.label}${isPaidTransfer ? ' (유상)' : ''}`} />
@@ -624,7 +624,7 @@ function Wizard() {
                 className="mt-0.5 h-5 w-5 accent-blue-600"
               />
               <span>
-                수리 후 사용 <strong>계속 보유</strong>하겠어요 (팔지 않고 보유)
+                수리 후 사용 <strong>계속 보유</strong>하겠습니다 (팔지 않고 보유)
               </span>
             </label>
           ) : null}
@@ -636,13 +636,13 @@ function Wizard() {
               onChange={(e) => patch({ approvedByUser: e.target.checked })}
               className="mt-0.5 h-5 w-5 accent-blue-600"
             />
-            <span>위 내용을 직접 확인했고, 이대로 기록하는 데 동의해요.</span>
+            <span>위 내용을 직접 확인했고, 이대로 기록하는 데 동의합니다.</span>
           </label>
 
           {spec.key === 'lend' ? (
             <p className="rounded-[8px] bg-slate-50 px-3 py-2.5 text-[11px] leading-5 text-slate-600">
-              대여는 처분이 아니에요. 완료하면 자산이 &ldquo;대여 중&rdquo;으로 바뀌고 목록에 그대로 남아요.
-              {totals.deposit > 0 ? ' 보증금은 돌려줄 돈으로 따로 기록돼요.' : ''}
+              대여는 처분이 아닙니다. 완료하면 자산이 &ldquo;대여 중&rdquo;으로 바뀌고 목록에 그대로 남습니다.
+              {totals.deposit > 0 ? ' 보증금은 돌려줄 돈으로 따로 기록됩니다.' : ''}
             </p>
           ) : null}
         </section>
@@ -653,9 +653,9 @@ function Wizard() {
         <section className="space-y-3 rounded-[10px] border border-green-200 bg-green-50 px-4 py-4">
           <div className="text-center">
             <p className="text-2xl">✓</p>
-            <h3 className="mt-1 text-[15px] font-extrabold text-green-900">기록을 마쳤어요</h3>
+            <h3 className="mt-1 text-[15px] font-extrabold text-green-900">기록을 마쳤습니다</h3>
             <p className="mt-1 text-[12px] leading-5 text-green-800">
-              {asset?.name ?? '자산'}은(는) &ldquo;{STATUS_META[asset?.status ?? 'other']?.label ?? '-'}&rdquo; 상태가 됐어요.
+              {asset?.name ?? '자산'}은(는) &ldquo;{STATUS_META[asset?.status ?? 'other']?.label ?? '-'}&rdquo; 상태가 됐습니다.
             </p>
           </div>
           <dl className="rounded-[9px] bg-white/70 p-3 text-[12px]">
@@ -748,7 +748,7 @@ function Row({ label, value, tone }: { label: string; value: string; tone?: stri
 
 export default function DisposalWizardPage() {
   return (
-    <Suspense fallback={<p className="text-[13px] text-slate-500">불러오는 중이에요.</p>}>
+    <Suspense fallback={<p className="text-[13px] text-slate-500">불러오는 중입니다.</p>}>
       <Wizard />
     </Suspense>
   );

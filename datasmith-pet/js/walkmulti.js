@@ -11,7 +11,7 @@
     var ps = pets(); name = name || 'wm';
     if (ps.length < 2) return '';
     var on = checkedIds && checkedIds.length ? checkedIds : [S.activePetId];
-    return '<div class="field" style="margin-top:10px"><label>함께 산책한 반려동물 <span style="font-weight:400;color:var(--ink-3);font-size:11px">— 체크한 아이 모두의 산책 기록에 남아요</span></label><div class="wm-checks">' +
+    return '<div class="field" style="margin-top:10px"><label>함께 산책한 반려동물 <span style="font-weight:400;color:var(--ink-3);font-size:11px">— 체크한 아이 모두의 산책 기록에 남습니다</span></label><div class="wm-checks">' +
       ps.map(function (p) {
         return '<label class="wm-chk"><input type="checkbox" data-wmpet="' + name + '" value="' + esc2(p.id) + '"' + (on.indexOf(p.id) >= 0 ? ' checked' : '') + '><span>' + esc2(p.name || '이름 없음') + '</span></label>';
       }).join('') + '</div></div>';
@@ -73,8 +73,8 @@
     var files = Array.prototype.slice.call(f.files || []); f.value = '';
     (function next() {
       var file = files.shift(); if (!file) { draw(key); return; }
-      if (st[key].length >= 2) { toast('사진은 최대 2장까지 붙일 수 있어요'); draw(key); return; }
-      shrink(file).then(function (d) { if (d) st[key].push(d); else toast('사진을 줄이지 못했어요'); next(); });
+      if (st[key].length >= 2) { toast('사진은 최대 2장까지 붙일 수 있습니다'); draw(key); return; }
+      shrink(file).then(function (d) { if (d) st[key].push(d); else toast('사진을 줄이지 못했습니다'); next(); });
     })();
   });
   document.addEventListener('click', function (e) {

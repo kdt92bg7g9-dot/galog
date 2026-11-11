@@ -22,9 +22,9 @@
       + 'body.ds-guarded>*:not(#ds-guard):not([id^="ds-chat"]):not(script):not(style){visibility:hidden!important}';
     document.head.appendChild(st);
     var el = document.createElement('div'); el.id = 'ds-guard'; el.setAttribute('role', 'alertdialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'ds-guard-h');
-    el.innerHTML = '<div class="b"><div class="k">ACCOUNT RESTRICTED</div><h2 id="ds-guard-h">계정 이용이 잠시 제한됐어요</h2>'
-      + '<p>' + esc(r.reason || '관리자 확인이 필요해요') + (r.since ? ' (' + day(r.since) + ')' : '') + '</p>'
-      + '<p>관리자가 확인한 뒤 바로 풀어 드려요. 잘못 제한된 것 같다면 메신저로 알려 주세요.</p>'
+    el.innerHTML = '<div class="b"><div class="k">ACCOUNT RESTRICTED</div><h2 id="ds-guard-h">계정 이용이 잠시 제한됐습니다</h2>'
+      + '<p>' + esc(r.reason || '관리자 확인이 필요합니다') + (r.since ? ' (' + day(r.since) + ')' : '') + '</p>'
+      + '<p>관리자가 확인한 뒤 바로 풀어 드립니다. 잘못 제한된 것 같다면 메신저로 알려 주세요.</p>'
       + '<div class="a"><button class="p" data-g="chat">메신저로 문의하기</button><button data-g="out">로그아웃</button></div>'
       + '<p class="f">메신저가 열리지 않으면 admin@datasmith.co.kr 로 보내 주세요.</p></div>';
     el.addEventListener('click', function (e) {

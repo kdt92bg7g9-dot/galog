@@ -30,11 +30,11 @@
     if (dt > 90) T.gap += dt;                              // 다른 앱을 쓰는 등으로 위치가 끊겼던 시간(초) — 그 구간은 직선으로 이어 계산
     T.km += d / 1000; T.pts.push(pt); persist(); live();
   }
-  function onErr(e) { T.err = e && e.code; if (e && e.code === 1) { stopWatch(); toast('위치 사용이 거부돼서 시간 기준으로 기록해요'); } live(); }
+  function onErr(e) { T.err = e && e.code; if (e && e.code === 1) { stopWatch(); toast('위치 사용이 거부돼서 시간 기준으로 기록합니다'); } live(); }
   function stopWatch() { if (T.id != null) { try { navigator.geolocation.clearWatch(T.id); } catch (e) {} T.id = null; } T.on = false; releaseWake(); }
   function wake() { try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (l) { T.wake = l; }).catch(function () {}); } catch (e) {} }
   function releaseWake() { try { if (T.wake) T.wake.release(); } catch (e) {} T.wake = null; }
-  /* 산책 앱으로 돌아오면: 멈췄을 수 있는 위치 추적을 다시 켜고 바로 한 번 읽어서 끊긴 구간을 이어 붙임(웹은 다른 앱을 쓰는 동안 위치를 못 읽어요) */
+  /* 산책 앱으로 돌아오면: 멈췄을 수 있는 위치 추적을 다시 켜고 바로 한 번 읽어서 끊긴 구간을 이어 붙임(웹은 다른 앱을 쓰는 동안 위치를 못 읽습니다) */
   function resume() {
     if (typeof S === 'undefined' || !S.walkActive || !S.walkActive.gps || !supported()) return;
     if (!T.pts.length) { var cur = null; try { cur = JSON.parse(lsGet(ROUTE) || 'null'); } catch (e) {} if (cur && Array.isArray(cur.pts)) { T.pts = cur.pts; T.km = cur.km || 0; T.gap = cur.gap || 0; } }
@@ -64,10 +64,10 @@
     var p = pref();
     if (p === 'on') { go(true); return; }
     if (p === 'off') { go(false); return; }
-    openModal('<div class="m-head"><div><h3>산책 위치 기록</h3><div class="s">걸은 거리와 경로를 위치(GPS)로 정확하게 기록할 수 있어요</div></div><button class="icon-btn x" data-act="close-modal">✕</button></div>' +
-      '<div class="m-body"><div class="alert" style="margin:0 0 12px"><span class="ai">i</span><div>위치는 <b>산책 중에만</b> 읽고, 이동 경로 좌표는 <b>이 기기에만 저장</b>돼요. 서버로 보내지 않고, 계정에는 거리·시간과 완성된 코스 이미지(나만 볼 수 있어요)만 남아요. 산책을 마치면 코스 그림을 만들려고 OpenStreetMap 지도 조각을 내려받아요(정확한 위치·경로는 보내지 않아요). 다음에 브라우저의 위치 허용 창이 한 번 더 나올 수 있어요.</div></div>' +
-      '<div class="tiny muted" style="line-height:1.7">· 화면이 꺼지거나 다른 앱으로 이동하면 기록이 끊길 수 있어, 산책 중에는 화면을 켜 두도록 요청해요 (지원 기기).<br>· 건물 안·터널 등 신호가 약한 곳은 거리가 정확하지 않을 수 있어요.<br>· 걸으면서 휴대폰 보는 건 조심해 주세요.</div>' +
-      '<label class="tiny" style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="wgRemember"> 이번 선택을 다음에도 사용 (나중에 언제든 해제할 수 있어요)</label></div>' +
+    openModal('<div class="m-head"><div><h3>산책 위치 기록</h3><div class="s">걸은 거리와 경로를 위치(GPS)로 정확하게 기록할 수 있습니다</div></div><button class="icon-btn x" data-act="close-modal">✕</button></div>' +
+      '<div class="m-body"><div class="alert" style="margin:0 0 12px"><span class="ai">i</span><div>위치는 <b>산책 중에만</b> 읽고, 이동 경로 좌표는 <b>이 기기에만 저장</b>됩니다. 서버로 보내지 않고, 계정에는 거리·시간과 완성된 코스 이미지(나만 볼 수 있습니다)만 남습니다. 산책을 마치면 코스 그림을 만들려고 OpenStreetMap 지도 조각을 내려받아요(정확한 위치·경로는 보내지 않습니다). 다음에 브라우저의 위치 허용 창이 한 번 더 나올 수 있습니다.</div></div>' +
+      '<div class="tiny muted" style="line-height:1.7">· 화면이 꺼지거나 다른 앱으로 이동하면 기록이 끊길 수 있어, 산책 중에는 화면을 켜 두도록 요청합니다 (지원 기기).<br>· 건물 안·터널 등 신호가 약한 곳은 거리가 정확하지 않을 수 있습니다.<br>· 걸으면서 휴대폰 보는 건 조심해 주세요.</div>' +
+      '<label class="tiny" style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="wgRemember"> 이번 선택을 다음에도 사용 (나중에 언제든 해제할 수 있습니다)</label></div>' +
       '<div class="m-foot"><button class="btn btn-line" data-wg="no">위치 없이 시작</button><button class="btn btn-primary" data-wg="yes">허용하고 시작</button></div>');
     T.go = go;
   }
@@ -79,7 +79,7 @@
       if (rem && rem.checked) lsSet(PREF, a === 'yes' ? 'on' : 'off');
       closeModal(); var go = T.go; T.go = null; if (go) go(a === 'yes');
     } else if (a === 'route') { showRoute(el.dataset.id); }
-    else if (a === 'reset') { lsDel(PREF); toast('위치 허용 설정을 해제했어요. 다음 산책부터 다시 물어볼게요'); var b2 = document.getElementById('wgResetBtn'); if (b2) b2.remove(); }
+    else if (a === 'reset') { lsDel(PREF); toast('위치 허용 설정을 해제했습니다. 다음 산책부터 다시 물어보겠습니다'); var b2 = document.getElementById('wgResetBtn'); if (b2) b2.remove(); }
   });
 
   function start() { T.pts = []; T.km = 0; T.gap = 0; T.last = null; T.err = null; persist(); watch(); }
@@ -219,12 +219,12 @@
     var w = (S.walks || []).filter(function (x) { return x.id === id; })[0] || {};
     var im = imgGet(id);
     if (im) {
-      openModal('<div class="m-head"><div><h3>산책 코스</h3><div class="s">' + (w.distanceKm || 0) + 'km · ' + (w.durationMin || 0) + '분 · 이 기기에 저장된 이미지예요</div></div><button class="icon-btn x" data-act="close-modal">✕</button></div>' +
-        '<div class="m-body"><img src="' + im + '" alt="산책 코스 이미지" style="width:100%;border-radius:12px;display:block"><div class="tiny muted" style="margin-top:8px">초록(출발) → 주황(도착) 순서로 색이 바뀌어요. 이미지는 이 기기에만 저장되고 백업 파일에는 함께 담겨요.</div></div>' +
+      openModal('<div class="m-head"><div><h3>산책 코스</h3><div class="s">' + (w.distanceKm || 0) + 'km · ' + (w.durationMin || 0) + '분 · 이 기기에 저장된 이미지입니다</div></div><button class="icon-btn x" data-act="close-modal">✕</button></div>' +
+        '<div class="m-body"><img src="' + im + '" alt="산책 코스 이미지" style="width:100%;border-radius:12px;display:block"><div class="tiny muted" style="margin-top:8px">초록(출발) → 주황(도착) 순서로 색이 바뀝니다. 이미지는 이 기기에만 저장되고 백업 파일에는 함께 담깁니다.</div></div>' +
         '<div class="m-foot"><a class="btn btn-line" download="walk-course.jpg" href="' + im + '">이미지 저장</a><button class="btn btn-line" data-act="close-modal">닫기</button></div>');
       return;
     }
-    if (!pts || pts.length < 2) { toast('이 기기에 저장된 경로가 없어요'); return; }
+    if (!pts || pts.length < 2) { toast('이 기기에 저장된 경로가 없습니다'); return; }
     var la = pts.map(function (p) { return p[0]; }), lo = pts.map(function (p) { return p[1]; });
     var minLa = Math.min.apply(null, la), maxLa = Math.max.apply(null, la), minLo = Math.min.apply(null, lo), maxLo = Math.max.apply(null, lo);
     var k = Math.cos(((minLa + maxLa) / 2) * Math.PI / 180), W = 320, H = 260, pad = 22;
@@ -233,10 +233,10 @@
     var xy = pts.map(function (p) { return [(ox + (p[1] - minLo) * k * sc).toFixed(1), (H - oy - (p[0] - minLa) * sc).toFixed(1)]; });
     var path = xy.map(function (p) { return p.join(','); }).join(' ');
     var a = xy[0], b = xy[xy.length - 1];
-    openModal('<div class="m-head"><div><h3>산책 경로</h3><div class="s">' + (w.distanceKm || 0) + 'km · ' + (w.durationMin || 0) + '분 · 이 기기에만 저장된 경로예요</div></div><button class="icon-btn x" data-act="close-modal">✕</button></div>' +
+    openModal('<div class="m-head"><div><h3>산책 경로</h3><div class="s">' + (w.distanceKm || 0) + 'km · ' + (w.durationMin || 0) + '분 · 이 기기에만 저장된 경로입니다</div></div><button class="icon-btn x" data-act="close-modal">✕</button></div>' +
       '<div class="m-body"><svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;border-radius:12px;background:var(--bg-2,#eef1ee)"><polyline points="' + path + '" fill="none" stroke="var(--accent,#2f6f4f)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>' +
       '<circle cx="' + a[0] + '" cy="' + a[1] + '" r="6" fill="#fff" stroke="var(--accent,#2f6f4f)" stroke-width="3"/><circle cx="' + b[0] + '" cy="' + b[1] + '" r="6" fill="var(--accent,#2f6f4f)" stroke="#fff" stroke-width="2"/></svg>' +
-      '<div class="tiny muted" style="margin-top:8px">○ 출발 · ● 도착. 지도 없이 이동선만 그려요. 기기를 바꾸거나 브라우저 데이터를 지우면 경로는 사라지고 거리·시간은 남아요.</div></div>' +
+      '<div class="tiny muted" style="margin-top:8px">○ 출발 · ● 도착. 지도 없이 이동선만 그립니다. 기기를 바꾸거나 브라우저 데이터를 지우면 경로는 사라지고 거리·시간은 남습니다.</div></div>' +
       '<div class="m-foot"><button class="btn btn-line" data-act="close-modal">닫기</button></div>');
   }
 
@@ -248,12 +248,12 @@
   function courseHtml(id) {
     var im = imgGet(id), has = hasRoute(id);
     var head = '<div class="field" style="margin-top:12px"><label>산책 코스</label>';
-    if (im) return head + '<button type="button" data-wg="route" data-id="' + id + '" style="display:block;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:none;width:100%;cursor:pointer"><img src="' + im + '" alt="산책 코스 이미지" style="display:block;width:100%;height:auto"></button><div class="tiny muted" style="margin-top:6px">눌러서 크게 보고 이미지로 저장할 수 있어요. 코스 이미지는 내 계정에도 저장돼 다른 기기에서도 보여요.</div></div>';
+    if (im) return head + '<button type="button" data-wg="route" data-id="' + id + '" style="display:block;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:none;width:100%;cursor:pointer"><img src="' + im + '" alt="산책 코스 이미지" style="display:block;width:100%;height:auto"></button><div class="tiny muted" style="margin-top:6px">눌러서 크게 보고 이미지로 저장할 수 있습니다. 코스 이미지는 내 계정에도 저장돼 다른 기기에서도 보입니다.</div></div>';
     if (has) return head + '<button type="button" class="chip" data-wg="route" data-id="' + id + '">코스 보기</button></div>';
-    return head + '<div class="tiny muted">이 산책은 코스가 없어요. 위치 없이 시작했거나, 위치를 켰어도 위치가 한 번도 잡히지 않으면 코스가 만들어지지 않아요. 다음 산책부터 「허용하고 시작」을 누르고 밖에서 걸으면 지도 위에 코스가 색으로 그려져 저장돼요.</div></div>';
+    return head + '<div class="tiny muted">이 산책은 코스가 없습니다. 위치 없이 시작했거나, 위치를 켰어도 위치가 한 번도 잡히지 않으면 코스가 만들어지지 않습니다. 다음 산책부터 「허용하고 시작」을 누르고 밖에서 걸으면 지도 위에 코스가 색으로 그려져 저장됩니다.</div></div>';
   }
 
-  /* ---------- 코스 이미지 계정 저장(SQL 1071): 다른 기기에서도 보이도록 내 계정에 올리고, 이 기기에 없는 건 내려받아요. 표가 없으면 조용히 이 기기에만 저장해요. ---------- */
+  /* ---------- 코스 이미지 계정 저장(SQL 1071): 다른 기기에서도 보이도록 내 계정에 올리고, 이 기기에 없는 건 내려받습니다. 표가 없으면 조용히 이 기기에만 저장합니다. ---------- */
   var UPK = 'ds.walkimg.up', cloudDead = false;
   function sbc() { return window.__dsGateSb || null; }
   async function uid() { try { var s = await sbc().auth.getSession(); return s && s.data && s.data.session ? s.data.session.user.id : null; } catch (e) { return null; } }
@@ -302,13 +302,13 @@
     var ttl = (d ? (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' : '') + (w.place || '산책') + ' 코스';
     if (!im) {
       if (lsGet(RK + id)) { showRoute(id); return; }
-      toast(w.gps ? '코스 이미지를 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요' : '코스가 없어요 — 위치 없이 시작했거나 위치가 잡히지 않은 산책이에요');
+      toast(w.gps ? '코스 이미지를 불러오는 중입니다. 잠시 뒤 다시 눌러 주세요' : '코스가 없습니다 — 위치 없이 시작했거나 위치가 잡히지 않은 산책입니다');
       if (w.gps && typeof pull === 'function') pull();
       return;
     }
     openSheet('<div class="sheet-grab"></div><div class="sheet-head"><div class="t">' + String(ttl).replace(/[<>&]/g, '') + '</div><button class="icon-btn" style="margin-left:auto" data-act="close-sheet">✕</button></div>' +
       '<div class="sheet-body" style="padding-bottom:18px"><img src="' + im + '" alt="산책 코스 이미지" style="width:100%;border-radius:12px;display:block">' +
-      '<div class="tiny muted" style="margin-top:8px">' + (w.distanceKm || 0) + 'km · ' + (w.durationMin || 0) + '분 · 초록(출발) → 주황(도착), 지도 위 색칠한 선이 걸어간 길이에요.</div>' +
+      '<div class="tiny muted" style="margin-top:8px">' + (w.distanceKm || 0) + 'km · ' + (w.durationMin || 0) + '분 · 초록(출발) → 주황(도착), 지도 위 색칠한 선이 걸어간 길입니다.</div>' +
       '<div class="row" style="gap:8px;margin-top:10px"><a class="btn btn-line btn-sm" download="walk-course.jpg" href="' + im + '">이미지 저장</a><button class="btn btn-line btn-sm" data-act="close-sheet">닫기</button></div></div>');
   }
   document.addEventListener('click', function (e) {

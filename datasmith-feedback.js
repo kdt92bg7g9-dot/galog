@@ -74,7 +74,7 @@
     document.head.appendChild(s);
   }
   var BANDS = [['free', '무료로만 쓸래요'], ['p1', '3천원 이하'], ['p2', '3천~5천원'], ['p3', '5천~1만원'], ['p4', '1만~2만원'], ['p5', '2만원 초과']];
-  var INTENT = [['yes', '계속 쓸 것 같아요'], ['maybe', '고민돼요'], ['no', '어려울 것 같아요']];
+  var INTENT = [['yes', '계속 쓸 것 같습니다'], ['maybe', '고민됩니다'], ['no', '어려울 것 같습니다']];
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function chips(name, arr) { return '<div class="chips" data-g="' + name + '">' + arr.map(function (x) { return '<button type="button" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>'; }
 
@@ -82,7 +82,7 @@
     shown = true; css();
     var d = document.createElement('div'); d.id = 'ds-fb'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', '서비스 평가');
     var paid = state && state.phase === 'paid';
-    d.innerHTML = '<b class="t">DATASMITH ' + esc(NAME) + ', 어떠셨나요?</b><span class="s">1분이면 돼요. 남겨 주신 의견은 서비스를 더 좋게 만드는 데 써요.</span>'
+    d.innerHTML = '<b class="t">DATASMITH ' + esc(NAME) + ', 어떠셨나요?</b><span class="s">1분이면 됩니다. 남겨 주신 의견은 서비스를 더 좋게 만드는 데 씁니다.</span>'
       + '<div class="stars" role="radiogroup" aria-label="별점">' + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" role="radio" aria-checked="false" aria-label="' + n + '점" data-n="' + n + '">★</button>'; }).join('') + '</div>'
       + '<div id="ds-fb-more" style="display:none">'
       + '<div class="q">나중에 유료가 되어도 계속 쓰실 것 같나요?</div>' + chips('intent', INTENT)
@@ -93,7 +93,7 @@
       + '<div class="act"><button type="button" class="go" id="ds-fb-go">보내기</button><button type="button" id="ds-fb-later">나중에</button></div></div>'
       + '<div class="act" id="ds-fb-act0"><button type="button" id="ds-fb-later0">나중에</button></div>'
       + '<button type="button" class="nv" id="ds-fb-never">다시 보지 않기</button>'
-      + '<div class="fine">※ 희망 금액은 의견을 듣기 위한 질문이에요. 실제 요금을 약속하거나 정하는 것은 아니에요.' + (paid ? '' : ' 이 질문은 가끔 다시 나올 수 있어요.') + '</div>';
+      + '<div class="fine">※ 희망 금액은 의견을 듣기 위한 질문입니다. 실제 요금을 약속하거나 정하는 것은 아닙니다.' + (paid ? '' : ' 이 질문은 가끔 다시 나올 수 있습니다.') + '</div>';
     document.body.appendChild(d);
     var stars = 0, band = '', intent = '', $ = function (id) { return document.getElementById(id); };
     function close() { if (d.parentNode) d.parentNode.removeChild(d); }
@@ -113,7 +113,7 @@
       if (cm && window.DS_GUARD && DS_GUARD.screen) { try { var r = DS_GUARD.screen([cm]); if (!r.ok) { er.textContent = r.message || '의견 내용을 확인해 주세요.'; return; } cm = (r.values && r.values[0]) || cm; } catch (e) {} }
       var krw = $('ds-fb-krw').value ? Math.max(0, Math.min(1000000, parseInt($('ds-fb-krw').value, 10) || 0)) : null;
       log('submit', { p_stars: stars, p_intent: intent || null, p_price_band: krw != null ? 'custom' : (band || null), p_price_krw: krw, p_comment: cm || null });
-      d.innerHTML = '<b class="t">의견 감사해요</b><span class="s">보내 주신 내용으로 더 쓰기 편하게 다듬을게요.</span>';
+      d.innerHTML = '<b class="t">의견 감사합니다</b><span class="s">보내 주신 내용으로 더 쓰기 편하게 다듬겠습니다.</span>';
       setTimeout(close, 3000);   /* 3초 뒤 자동으로 사라짐 */
     };
     document.addEventListener('keydown', function esc2(e) { if (e.key === 'Escape' && d.parentNode) { later(); document.removeEventListener('keydown', esc2); } });

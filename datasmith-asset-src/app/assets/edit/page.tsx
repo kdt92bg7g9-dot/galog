@@ -23,12 +23,12 @@ function EditAsset() {
     setReady(true);
   });
 
-  if (!ready) return <p className="text-[13px] text-slate-500">불러오는 중이에요.</p>;
+  if (!ready) return <p className="text-[13px] text-slate-500">불러오는 중입니다.</p>;
   if (!asset) {
     return (
       <main className="space-y-3">
         <p className="card px-4 py-6 text-center text-[13px] text-slate-600">
-          수정할 자산을 찾을 수 없어요.
+          수정할 자산을 찾을 수 없습니다.
         </p>
         <Link prefetch={false} href="/assets/" className="block text-center text-[13px] font-semibold text-blue-600">
           목록으로
@@ -55,7 +55,7 @@ function EditAsset() {
 
 export default function EditAssetPage() {
   return (
-    <Suspense fallback={<p className="text-[13px] text-slate-500">불러오는 중이에요.</p>}>
+    <Suspense fallback={<p className="text-[13px] text-slate-500">불러오는 중입니다.</p>}>
       <EditAsset />
     </Suspense>
   );

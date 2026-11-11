@@ -1,17 +1,17 @@
 /* DATASMITH 트래픽 집계 — 화면이 열릴 때, 그리고 한 화면 안에서 탭·메뉴를 옮길 때 「서비스 · 화면(탭) 이름 · 기기 종류 · 로그인 여부」만 숫자로 세요.
-   · 계정·이메일·IP·쿠키·기기 식별값은 보내지도 저장하지도 않아요. 같은 탭(브라우저 탭)에서 처음 열릴 때만 「방문」으로 한 번 더 세요(브라우저 탭 안에서만 쓰는 표시).
-   · 관리자 화면, 운영 주소가 아닌 곳, 봇, 브라우저의 「추적 안 함」 설정은 세지 않아요. SQL 1061 실행 전에는 조용히 무시돼요.
-   · 탭 이름은 화면에 보이는 메뉴 글자(예: 대시보드·입력·관리)만 써요. 입력한 내용은 읽지 않아요.
-   · 새 방문일 때만 「어디서 들어왔는지(이전 사이트 도메인 또는 주소의 utm_source 값)·브라우저 종류」도 숫자로 세요(SQL 1067). 전체 주소·계정 정보는 보내지 않아요.
-   · 방문 중 마지막으로 본 화면(서비스·화면 주소·탭 이름)과 그 화면만 보고 나갔는지·머문 시간(초)도 숫자로만 세요(이탈 구간, SQL 1069). 잠깐 다른 앱을 보다 돌아오면 이탈로 세지 않아요.
+   · 계정·이메일·IP·쿠키·기기 식별값은 보내지도 저장하지도 않습니다. 같은 탭(브라우저 탭)에서 처음 열릴 때만 「방문」으로 한 번 더 세요(브라우저 탭 안에서만 쓰는 표시).
+   · 관리자 화면, 운영 주소가 아닌 곳, 봇, 브라우저의 「추적 안 함」 설정은 세지 않습니다. SQL 1061 실행 전에는 조용히 무시됩니다.
+   · 탭 이름은 화면에 보이는 메뉴 글자(예: 대시보드·입력·관리)만 씁니다. 입력한 내용은 읽지 않습니다.
+   · 새 방문일 때만 「어디서 들어왔는지(이전 사이트 도메인 또는 주소의 utm_source 값)·브라우저 종류」도 숫자로 세요(SQL 1067). 전체 주소·계정 정보는 보내지 않습니다.
+   · 방문 중 마지막으로 본 화면(서비스·화면 주소·탭 이름)과 그 화면만 보고 나갔는지·머문 시간(초)도 숫자로만 세요(이탈 구간, SQL 1069). 잠깐 다른 앱을 보다 돌아오면 이탈로 세지 않습니다.
    · 저장 성공·실패도 서비스별 횟수만 세요(SQL 1070).
-   · 최고관리자는 ADMIN CONSOLE ▸ 「트래픽 분석」「성장 분석」에서 확인해요. */
+   · 최고관리자는 ADMIN CONSOLE ▸ 「트래픽 분석」「성장 분석」에서 확인합니다. */
 (function () {
   'use strict';
   if (window.DS_TRAFFIC) return; window.DS_TRAFFIC = 1;
   try {
     var h = location.hostname;
-    if (!/(^|\.)datasmith\.co\.kr$/i.test(h)) return;               /* 운영 주소만 — 개발·시험 주소는 세지 않아요 */
+    if (!/(^|\.)datasmith\.co\.kr$/i.test(h)) return;               /* 운영 주소만 — 개발·시험 주소는 세지 않습니다 */
     if (/^\/admin-/.test(location.pathname)) return;
     if (navigator.doNotTrack === '1' || window.doNotTrack === '1') return;
     var ua = navigator.userAgent || '';
@@ -54,7 +54,7 @@
       try {
         fetch(URL_, {
           method: 'POST', keepalive: true,
-          headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Profile': 'public', 'Accept-Profile': 'public' },   /* Pet 은 모든 요청에 datasmith_pet 표시를 붙이므로(config.js) public 임을 직접 밝혀요 */
+          headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Profile': 'public', 'Accept-Profile': 'public' },   /* Pet 은 모든 요청에 datasmith_pet 표시를 붙이므로(config.js) public 임을 직접 밝힙니다 */
           body: JSON.stringify({ p_service: svc, p_path: path.slice(0, 80), p_device: mobile ? 'mobile' : 'desktop', p_authed: authed(), p_new: !!isNew })
         }).catch(function () {});
       } catch (e) {}
@@ -105,7 +105,7 @@
     }
     window.addEventListener('ds:write', function () { evt('save_ok'); });
     window.addEventListener('ds:savefail', function () { evt('save_fail'); });
-    /* 이탈 구간: 화면이 숨겨지거나 닫힐 때 「마지막으로 본 화면」을 한 번 세고, 곧 다시 보이면 되돌려요 */
+    /* 이탈 구간: 화면이 숨겨지거나 닫힐 때 「마지막으로 본 화면」을 한 번 세고, 곧 다시 보이면 되돌립니다 */
     function exitSend(undo, c) {
       c = c || cur; if (!c) return;
       try {
@@ -121,7 +121,7 @@
     document.addEventListener('visibilitychange', function () { if (document.hidden) leave(); else back(); });
     window.addEventListener('pagehide', leave);
     window.addEventListener('pageshow', function (e) { if (e.persisted) back(); });
-    /* 같은 탭에서 다른 페이지로 이어진 경우(이탈 아님): 직전 페이지에서 센 나감을 되돌려요 */
+    /* 같은 탭에서 다른 페이지로 이어진 경우(이탈 아님): 직전 페이지에서 센 나감을 되돌립니다 */
     try { var px = sessionStorage.getItem('ds-trx'); if (px) { sessionStorage.removeItem('ds-trx'); exitSend(true, JSON.parse(px)); } } catch (e) {}
     /* 첫 열림은 탭 이름이 나올 때까지 잠깐(최대 2.5초) 기다렸다가 한 번만 세요 */
     var tries = 0;

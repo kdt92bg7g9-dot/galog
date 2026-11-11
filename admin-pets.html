@@ -36,18 +36,18 @@ select{background:var(--coal)}button{font-weight:600;cursor:pointer}button:hover
 #blocked{display:none;text-align:center;padding:60px 20px}
 body.embed .tag{display:none}
 </style>
-<script src="/ds-mfa.js?v=401bc70e56"></script>
+<script src="/ds-mfa.js?v=9aa7a38f39"></script>
 <link rel="stylesheet" href="/admin-ui.css?v=9cd99bc568">
 </head>
 <body>
 <div class="wrap">
-  <div id="blocked"><h1>접근 권한이 없어요</h1><p class="sub" style="margin-top:8px">최고관리자만 볼 수 있어요.</p></div>
+  <div id="blocked"><h1>접근 권한이 없습니다</h1><p class="sub" style="margin-top:8px">최고관리자만 볼 수 있습니다.</p></div>
   <div id="app" style="display:none">
     <div class="tag">DATASMITH ADMIN</div>
     <h1>프로필 관리</h1>
-    <p class="sub">이용자 문의 대응·오류 확인을 위한 화면이에요. 서비스별 프로필(Pet·CV·Business·Workout·Asset·커뮤니티)의 겉 정보만 보이고, 기록 내용·연락처·사진·위치·키와 몸무게 같은 건강 정보는 보이지 않아요. 조회할 때마다 관리자 활동 기록에 남아요.</p>
+    <p class="sub">이용자 문의 대응·오류 확인을 위한 화면입니다. 서비스별 프로필(Pet·CV·Business·Workout·Asset·커뮤니티)의 겉 정보만 보이고, 기록 내용·연락처·사진·위치·키와 몸무게 같은 건강 정보는 보이지 않습니다. 조회할 때마다 관리자 활동 기록에 남습니다.</p>
     <div class="card"><div class="row" id="svrow"></div><div class="kp" id="svkp" style="margin-top:12px"></div></div>
-    <div class="card" id="lkcard"><h2>가족 연결 점검</h2><p class="sub">「함께 쓰기」로 서로 연결하고 Pet 공유를 켰는데, 공동 보호자 연결이 비어 있는 가족을 찾아요. 비어 있으면 한 카드로 묶이지 않고 공동 보호자 알림도 가지 않아요. 「다시 맞추기」는 기존 연결 함수를 다시 돌릴 뿐 기록은 지우지 않아요.</p>
+    <div class="card" id="lkcard"><h2>가족 연결 점검</h2><p class="sub">「함께 쓰기」로 서로 연결하고 Pet 공유를 켰는데, 공동 보호자 연결이 비어 있는 가족을 찾습니다. 비어 있으면 한 카드로 묶이지 않고 공동 보호자 알림도 가지 않습니다. 「다시 맞추기」는 기존 연결 함수를 다시 돌릴 뿐 기록은 지우지 않습니다.</p>
       <div class="row"><button id="lk" type="button">점검하기</button><button class="primary" id="lkfix" type="button" style="display:none">다시 맞추기</button><span class="msg" id="lkmsg" role="status"></span></div>
       <div id="lkout" class="sub" style="margin-top:10px"></div></div>
     <div class="card">
@@ -73,7 +73,7 @@ var SP={dog:'강아지',cat:'고양이'};
 var ST={active:'활성',deleted:'삭제됨',nostate:'앱 저장 없음',orphan:'계정 없음'};
 function stBadge(st,at){var t=ST[st]||'-';return '<b'+(st==='active'?'':' class="dn"')+'>'+t+'</b>'+(at?' · 마지막 저장 '+esc(kst(at)):'')}
 function daysAgo(t){return t?Math.floor((Date.now()-new Date(t).getTime())/86400000):null}
-function staleNote(st,at){if(st==='deleted')return '<p class="sub" style="margin-top:6px">이용자가 앱에서 지운 프로필이에요(서버 표에만 남아 있어요).</p>';if(st==='nostate')return '<p class="sub" style="margin-top:6px">이 계정의 앱 저장값이 없어요. 지웠는지 확인할 수 없어요.</p>';var d=daysAgo(at);return d!=null&&d>=3?'<p class="sub" style="margin-top:6px">마지막 저장이 '+d+'일 전이에요. 그 뒤에 이용자가 지웠다면 서버에는 아직 반영되지 않았을 수 있어요.</p>':''}
+function staleNote(st,at){if(st==='deleted')return '<p class="sub" style="margin-top:6px">이용자가 앱에서 지운 프로필이에요(서버 표에만 남아 있습니다).</p>';if(st==='nostate')return '<p class="sub" style="margin-top:6px">이 계정의 앱 저장값이 없습니다. 지웠는지 확인할 수 없습니다.</p>';var d=daysAgo(at);return d!=null&&d>=3?'<p class="sub" style="margin-top:6px">마지막 저장이 '+d+'일 전입니다. 그 뒤에 이용자가 지웠다면 서버에는 아직 반영되지 않았을 수 있습니다.</p>':''}
 function age(b){if(!b)return '-';var d=new Date(b);if(isNaN(d))return '-';var m=(new Date().getFullYear()-d.getFullYear())*12+new Date().getMonth()-d.getMonth();return m<12?m+'개월':Math.floor(m/12)+'살 '+(m%12)+'개월'}
 function kst(t){return t?new Date(t).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'}):'-'}
 function tags(a){return a&&a.length?a.map(esc).join(', '):'-'}
@@ -94,51 +94,51 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 function extraLine(x){var o=x||{},k=Object.keys(o).filter(function(a){return o[a]!==null&&o[a]!==''&&o[a]!==undefined});return k.map(function(a){var v=o[a];return a+' '+(v===true?'있음':v===false?'없음':v)}).join(' · ')}
 async function loadOther(){
   var r=await sb.rpc('admin_profile_list',{p_service:SV,p_q:$('q').value.trim()||null,p_limit:PAGE,p_offset:off});
-  if(r.error){$('msg').className='msg bad';$('msg').textContent='불러오지 못했어요 — '+r.error.message+' (SQL 1097 실행 여부를 확인해 주세요)';return}
+  if(r.error){$('msg').className='msg bad';$('msg').textContent='불러오지 못했습니다 — '+r.error.message+' (SQL 1097 실행 여부를 확인해 주세요)';return}
   $('msg').textContent='';var d=r.data||{};total=d.total||0;var rows=d.rows||[];
   var c=d.counts||{};Object.keys(c).forEach(function(k){CNT[k]=c[k]});renderFilter();
-  $('cnt').textContent='전체 '+total.toLocaleString('ko-KR')+'개'+(SV==='all'?' (Pet 반려동물 프로필은 「Pet」 탭에서 가족 단위로 봐요)':'');
+  $('cnt').textContent='전체 '+total.toLocaleString('ko-KR')+'개'+(SV==='all'?' (Pet 반려동물 프로필은 「Pet」 탭에서 가족 단위로 봅니다)':'');
   $('list').innerHTML=rows.length?rows.map(function(p){
     return '<div class="pc"><h3>'+esc(p.name)+'<small>'+esc(SVN[p.service]||p.service)+' · '+stBadge(p.status)+'</small></h3>'
       +(p.sub?'<p class="sub" style="margin-top:6px">'+esc(p.sub)+'</p>':'')
       +'<p class="sub" style="margin-top:6px">'+esc(extraLine(p.extra))+'</p>'
       +'<div class="gd"><b>계정 (일부 가림)</b><div>'+esc(p.email||'-')+' · 고친 날 '+esc(kst(p.updated_at))+(p.created_at?' · 만든 날 '+esc(kst(p.created_at)):'')+'</div></div></div>';
-  }).join(''):'<p class="sub" style="margin-top:14px">조회된 프로필이 없어요.</p>';
+  }).join(''):'<p class="sub" style="margin-top:14px">조회된 프로필이 없습니다.</p>';
   $('pg').textContent=total?((off+1)+'–'+Math.min(off+PAGE,total)+' / '+total):'';
   $('prev').disabled=off<=0;$('next').disabled=off+PAGE>=total;
 }
 async function loadPet(){
-  $('msg').className='msg';$('msg').textContent='불러오는 중이에요';
+  $('msg').className='msg';$('msg').textContent='불러오는 중입니다';
   var r=await sb.rpc('admin_pet_list',{p_q:$('q').value.trim()||null,p_limit:PAGE,p_offset:off});
-  if(r.error){$('msg').className='msg bad';$('msg').textContent='불러오지 못했어요 — '+r.error.message+' (SQL 1066 실행 여부를 확인해 주세요)';return}
+  if(r.error){$('msg').className='msg bad';$('msg').textContent='불러오지 못했습니다 — '+r.error.message+' (SQL 1066 실행 여부를 확인해 주세요)';return}
   $('msg').textContent='';var d=r.data||{};total=d.total||0;var rows=d.rows||[];
   CNT.pet=total;renderFilter();
-  $('cnt').textContent='전체 '+total.toLocaleString('ko-KR')+'마리 (같은 가족이 함께 돌보는 아이는 한 줄로 묶었어요)';
+  $('cnt').textContent='전체 '+total.toLocaleString('ko-KR')+'마리 (같은 가족이 함께 돌보는 아이는 한 줄로 묶었습니다)';
   $('list').innerHTML=rows.length?rows.map(function(p){
     var g=p.guardians||[];
     return '<div class="pc"><h3>'+esc(p.name)+'<small>'+esc(SP[p.species]||p.species||'-')+' · 보호자 '+g.length+'명 · '+stBadge(p.status,p.last_saved)+'</small></h3>'+staleNote(p.status,p.last_saved)+'<dl>'
      +[['품종',p.breed||'-'],['나이',age(p.birth)+(p.birth?' ('+p.birth+')':'')],['성별',(p.sex||'-')+(p.neutered===true?' · 중성화':'')],['체중 / 목표',(p.weight!=null?p.weight+'kg':'-')+' / '+(p.target_weight!=null?p.target_weight+'kg':'-')],['알러지',tags(p.allergies)],['건강 상태',tags(p.conditions)]]
       .map(function(x){return '<div><dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd></div>'}).join('')+'</dl>'
      +'<div class="gd"><b>보호자 (일부 가림)</b>'+g.map(function(u){return '<div><span>'+esc(u.role)+'</span>'+esc(u.name)+' · '+esc(u.email)+'</div>'}).join('')+'</div></div>';
-  }).join(''):'<p class="sub" style="margin-top:14px">조회된 반려동물이 없어요.</p>';
+  }).join(''):'<p class="sub" style="margin-top:14px">조회된 반려동물이 없습니다.</p>';
   $('pg').textContent=total?((off+1)+'–'+Math.min(off+PAGE,total)+' / '+total):'';
   $('prev').disabled=off<=0;$('next').disabled=off+PAGE>=total;
 }
 async function load(){if(SV==='pet')return loadPet();return loadOther()}
 async function lkAudit(){
-  $('lkmsg').className='msg';$('lkmsg').textContent='점검 중이에요';
+  $('lkmsg').className='msg';$('lkmsg').textContent='점검 중입니다';
   var r=await sb.rpc('admin_pet_link_audit');
-  if(r.error){$('lkmsg').className='msg bad';$('lkmsg').textContent='불러오지 못했어요 — '+r.error.message+' (SQL 1073 실행 여부를 확인해 주세요)';return}
+  if(r.error){$('lkmsg').className='msg bad';$('lkmsg').textContent='불러오지 못했습니다 — '+r.error.message+' (SQL 1073 실행 여부를 확인해 주세요)';return}
   var d=r.data||{};$('lkmsg').textContent='';
   $('lkout').innerHTML='연결된 계정 '+(d.links||0)+'쌍 · 양쪽 Pet 공유 켬 '+(d.pet_on||0)+'쌍 · <b'+(d.missing>0?' class="dn"':'')+'>공동 보호자 연결 비어 있음 '+(d.missing||0)+'쌍</b>'
     +((d.sample||[]).length?'<br>'+d.sample.map(function(x){return esc(x.a)+' ↔ '+esc(x.b)}).join('<br>'):'');
   $('lkfix').style.display=d.missing>0?'inline-block':'none';
 }
 async function lkFix(){
-  if(!window.confirm('비어 있는 가족 연결을 다시 맞출까요? 기록은 지워지지 않아요.'))return;
-  $('lkmsg').textContent='맞추는 중이에요';
+  if(!window.confirm('비어 있는 가족 연결을 다시 맞출까요? 기록은 지워지지 않습니다.'))return;
+  $('lkmsg').textContent='맞추는 중입니다';
   var r=await sb.rpc('admin_pet_link_repair');
-  if(r.error){$('lkmsg').className='msg bad';$('lkmsg').textContent='실패했어요 — '+r.error.message;return}
+  if(r.error){$('lkmsg').className='msg bad';$('lkmsg').textContent='실패했습니다 — '+r.error.message;return}
   var d=r.data||{};$('lkmsg').textContent='맞춘 쌍 '+(d.fixed||0)+' · 남은 쌍 '+(d.remaining||0);lkAudit();
 }
 $('lk').onclick=lkAudit;$('lkfix').onclick=lkFix;

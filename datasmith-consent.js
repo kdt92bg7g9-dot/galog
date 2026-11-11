@@ -1,10 +1,10 @@
 /* DATASMITH 약관 변경 다시 동의받기 (v3.12.17)
-   · 로그인한 계정의 동의 버전(user_metadata.consent.ver)이 VER 보다 낮거나 없으면 창을 띄워요.
+   · 로그인한 계정의 동의 버전(user_metadata.consent.ver)이 VER 보다 낮거나 없으면 창을 띄웁니다.
    · 시행일(EFF) 전: 「나중에」·「7일간 다시 보지 않기」 가능(공정위 반복 간섭 예외 기준).
-   · 시행일부터: 동의해야 서비스 화면을 쓸 수 있어요. 대신 「백업 받기·회원 탈퇴」(내 계정)와 「문의하기」는 언제든 가능,
+   · 시행일부터: 동의해야 서비스 화면을 쓸 수 있습니다. 대신 「백업 받기·회원 탈퇴」(내 계정)와 「문의하기」는 언제든 가능,
      내 계정·약관·고객 지원 화면에서는 창을 띄우지 않아요(제12조의2 ③: 동의하지 않으면 위약금 없이 탈퇴, 탈퇴 전 백업 가능).
    · 저장은 이용자가 「동의하고 계속하기」를 눌렀을 때만, 이전 동의 기록은 지우지 않고 그대로 두고 새 날짜만 더해요(OPERATING_RULES 18).
-   · 다음에 약관을 바꿀 때는 VER·EFF·CHANGES 만 고치면 돼요. 가입 화면(login.html)의 CONSENT_VER 도 같은 값으로. */
+   · 다음에 약관을 바꿀 때는 VER·EFF·CHANGES 만 고치면 됩니다. 가입 화면(login.html)의 CONSENT_VER 도 같은 값으로. */
 (function () {
   'use strict';
   if (window.__dsConsent) return; window.__dsConsent = 1;
@@ -46,18 +46,18 @@
     var mk = !!(prev && prev.marketing);
     var dt = new Date(EFF), effTxt = dt.getFullYear() + '년 ' + (dt.getMonth() + 1) + '월 ' + dt.getDate() + '일';
     root = document.createElement('div'); root.id = 'ds-cs'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-labelledby', 'ds-cs-h');
-    root.innerHTML = '<div class="bx"><h2 id="ds-cs-h">이용약관과 개인정보 처리방침이 바뀌어요</h2>'
-      + '<p class="sub">' + effTxt + '부터 적용돼요. ' + (locked ? '계속 이용하려면 아래 내용에 동의해 주세요.' : '미리 확인하고 동의해 주세요.') + '</p>'
+    root.innerHTML = '<div class="bx"><h2 id="ds-cs-h">이용약관과 개인정보 처리방침이 바뀝니다</h2>'
+      + '<p class="sub">' + effTxt + '부터 적용됩니다. ' + (locked ? '계속 이용하려면 아래 내용에 동의해 주세요.' : '미리 확인하고 동의해 주세요.') + '</p>'
       + '<ol>' + CHANGES.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ol>'
       + '<p class="lk">전문 보기: <a href="/policies/terms.html" target="_blank" rel="noopener">이용약관</a> · <a href="/policies/privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a></p>'
       + '<label class="all"><input type="checkbox" id="cs2-all">전체 동의</label>'
-      + '<label><input type="checkbox" class="cs2-r" id="cs2-age"><span><span class="tag">[필수]</span>만 14세 이상이에요</span></label>'
-      + '<label><input type="checkbox" class="cs2-r" id="cs2-terms"><span><span class="tag">[필수]</span>바뀐 이용약관에 동의해요</span></label>'
-      + '<label><input type="checkbox" class="cs2-r" id="cs2-priv"><span><span class="tag">[필수]</span>바뀐 개인정보 처리방침에 동의해요</span></label>'
-      + '<label><input type="checkbox" id="cs2-mkt"' + (mk ? ' checked' : '') + '><span><span class="tag">[선택]</span>새 기능·이벤트 소식을 이메일로 받을게요 (언제든 내 계정에서 끌 수 있어요)</span></label>'
+      + '<label><input type="checkbox" class="cs2-r" id="cs2-age"><span><span class="tag">[필수]</span>만 14세 이상입니다</span></label>'
+      + '<label><input type="checkbox" class="cs2-r" id="cs2-terms"><span><span class="tag">[필수]</span>바뀐 이용약관에 동의합니다</span></label>'
+      + '<label><input type="checkbox" class="cs2-r" id="cs2-priv"><span><span class="tag">[필수]</span>바뀐 개인정보 처리방침에 동의합니다</span></label>'
+      + '<label><input type="checkbox" id="cs2-mkt"' + (mk ? ' checked' : '') + '><span><span class="tag">[선택]</span>새 기능·이벤트 소식을 이메일로 받겠습니다 (언제든 내 계정에서 끌 수 있습니다)</span></label>'
       + '<div class="act"><button class="pri" id="cs2-ok" disabled>동의하고 계속하기</button><p class="msg" id="cs2-msg" role="status"></p>'
       + (locked
-        ? '<div class="row"><a class="x" href="/account.html">백업 받기·회원 탈퇴</a><button class="x" id="cs2-chat">문의하기</button></div><p class="sub" style="text-align:center;margin:4px 0 0">동의하지 않으면 위약금 없이 탈퇴할 수 있고, 탈퇴 전에 기록을 백업할 수 있어요.</p>'
+        ? '<div class="row"><a class="x" href="/account.html">백업 받기·회원 탈퇴</a><button class="x" id="cs2-chat">문의하기</button></div><p class="sub" style="text-align:center;margin:4px 0 0">동의하지 않으면 위약금 없이 탈퇴할 수 있고, 탈퇴 전에 기록을 백업할 수 있습니다.</p>'
         : '<div class="row"><button class="x" id="cs2-later">나중에</button><button class="x" id="cs2-snz">7일간 다시 보지 않기</button></div>')
       + '</div></div>';
     document.body.appendChild(root);
@@ -77,13 +77,13 @@
     var d = new Date(Date.parse(prev.marketing_at)), dTxt = d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
     root = document.createElement('div'); root.id = 'ds-cs'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-labelledby', 'ds-cs-h');
     root.innerHTML = '<div class="bx"><h2 id="ds-cs-h">마케팅 정보 수신, 계속 받으실래요?</h2>'
-      + '<p class="sub">' + dTxt + '에 새 기능·이벤트 소식(광고성 정보) 수신에 동의하셨어요. 법에 따라 2년마다 계속 받으실지 여쭤봐요.</p>'
-      + '<div class="act"><button class="pri" id="cs2-keep">계속 받을게요</button><button class="x" id="cs2-stop">이제 그만 받을게요</button><p class="msg" id="cs2-msg" role="status"></p></div></div>';
+      + '<p class="sub">' + dTxt + '에 새 기능·이벤트 소식(광고성 정보) 수신에 동의하셨습니다. 법에 따라 2년마다 계속 받으실지 여쭤봅니다.</p>'
+      + '<div class="act"><button class="pri" id="cs2-keep">계속 받겠습니다</button><button class="x" id="cs2-stop">이제 그만 받겠습니다</button><p class="msg" id="cs2-msg" role="status"></p></div></div>';
     document.body.appendChild(root);
     function put(m) {
       var t = new Date().toISOString(), c = {}; for (var k in prev) if (Object.prototype.hasOwnProperty.call(prev, k)) c[k] = prev[k];
       c.marketing = m; c.marketing_at = t; c.marketing_reconfirm_at = t;
-      sb.auth.updateUser({ data: { consent: c } }).then(function (r) { if (r && r.error) { root.querySelector('#cs2-msg').textContent = '저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.'; return; } close(); });
+      sb.auth.updateUser({ data: { consent: c } }).then(function (r) { if (r && r.error) { root.querySelector('#cs2-msg').textContent = '저장하지 못했습니다. 잠시 뒤 다시 눌러 주세요.'; return; } close(); });
     }
     root.querySelector('#cs2-keep').onclick = function () { put(true); };
     root.querySelector('#cs2-stop').onclick = function () { put(false); };
@@ -97,9 +97,9 @@
     if (p.ver) c.prev_ver = p.ver; c.reconsent_at = t;
     if (m !== !!p.marketing || !p.marketing_at) { c.marketing = m; c.marketing_at = t; }
     sb.auth.updateUser({ data: { consent: c } }).then(function (r) {
-      if (r && r.error) { ok.disabled = false; msg.textContent = '저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.'; return; }
+      if (r && r.error) { ok.disabled = false; msg.textContent = '저장하지 못했습니다. 잠시 뒤 다시 눌러 주세요.'; return; }
       close();
-    }, function () { ok.disabled = false; msg.textContent = '저장하지 못했어요. 인터넷 연결을 확인해 주세요.'; });
+    }, function () { ok.disabled = false; msg.textContent = '저장하지 못했습니다. 인터넷 연결을 확인해 주세요.'; });
   }
   function start() {
     if (!sb) { if (!window.supabase || !window.supabase.createClient) return setTimeout(start, 300); sb = window.__dsGateSb || window.supabase.createClient(SB_URL, SB_KEY); }

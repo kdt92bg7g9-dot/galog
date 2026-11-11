@@ -47,7 +47,7 @@ const SPECIES = {
       { k: 'stool', label: '배변 상태 확인', hint: '오늘' },
       { k: 'skin', label: '피부·귀 상태 확인', hint: '가려움 체크' }
     ],
-    careNote: '산책은 밥 먹고 30분 뒤가 소화에 좋아요.'
+    careNote: '산책은 밥 먹고 30분 뒤가 소화에 좋습니다.'
   },
   cat: {
     label: '고양이', en: 'CAT',
@@ -71,7 +71,7 @@ const SPECIES = {
       { k: 'bath', label: '목욕·분무', hint: '주 2회' },
       { k: 'voice', label: '발성·활동량', hint: '컨디션' }
     ],
-    careNote: '아보카도·초콜릿·양파는 새에게 독이 될 수 있어요.'
+    careNote: '아보카도·초콜릿·양파는 새에게 독이 될 수 있습니다.'
   },
   rabbit: {
     label: '토끼', en: 'RABBIT',
@@ -83,7 +83,7 @@ const SPECIES = {
       { k: 'teeth', label: '치아·이빨 길이', hint: '주 1회' },
       { k: 'water', label: '물그릇 교체', hint: '1일 1회' }
     ],
-    careNote: '건초가 하루 먹이의 70% 이상이면 좋아요.'
+    careNote: '건초가 하루 먹이의 70% 이상이면 좋습니다.'
   },
   hamster: {
     label: '햄스터', en: 'HAMSTER',
@@ -95,7 +95,7 @@ const SPECIES = {
       { k: 'bedding', label: '베딩 교체', hint: '주 1회' },
       { k: 'teeth', label: '앞니 길이', hint: '주 1회' }
     ],
-    careNote: '볼주머니에 먹이를 오래 두면 상할 수 있어요.'
+    careNote: '볼주머니에 먹이를 오래 두면 상할 수 있습니다.'
   },
   reptile: {
     label: '파충류', en: 'REPTILE',
@@ -107,7 +107,7 @@ const SPECIES = {
       { k: 'feed', label: '먹이 준 뒤 소화 확인', hint: '48시간' },
       { k: 'clean', label: '사육장 청소', hint: '주 1회' }
     ],
-    careNote: '종마다 알맞은 온도가 달라요. 꼭 우리 아이 종의 기준을 확인해 주세요.'
+    careNote: '종마다 알맞은 온도가 다릅니다. 꼭 우리 아이 종의 기준을 확인해 주세요.'
   },
   fish: {
     label: '물고기', en: 'FISH',
@@ -119,7 +119,7 @@ const SPECIES = {
       { k: 'feed', label: '남은 사료 치우기', hint: '먹이 준 뒤' },
       { k: 'check', label: '유영·지느러미 상태', hint: '컨디션' }
     ],
-    careNote: '먹이를 너무 많이 주면 물이 가장 빨리 나빠져요.'
+    careNote: '먹이를 너무 많이 주면 물이 가장 빨리 나빠집니다.'
   },
   other: {
     label: '직접 입력', en: 'OTHER',
@@ -220,19 +220,19 @@ function seed() {
     {
       id: 'p1', author: '몽치보호자', petName: '몽치', species: 'dog', mine: true,
       ts: new Date(Date.now() - 3 * 3600e3).toISOString(),
-      title: '닭고기·밀 알러지인데 간식 비중이 38%예요. 이대로 가도 될까요?',
-      body: '하이포알러제닉 사료로 바꾼 지 2주 됐는데, 산책 후 간식을 자꾸 달라고 해서 육포를 자주 줬어요. 그런데 이틀 전부터 발바닥을 핥고 귀 뒤에 발진이 생겼어요. 기록을 보면 간식이 하루 4번까지 올라갔어요.',
+      title: '닭고기·밀 알러지인데 간식 비중이 38%입니다. 이대로 가도 될까요?',
+      body: '하이포알러제닉 사료로 바꾼 지 2주 됐는데, 산책 후 간식을 자꾸 달라고 해서 육포를 자주 줬습니다. 그런데 이틀 전부터 발바닥을 핥고 귀 뒤에 발진이 생겼습니다. 기록을 보면 간식이 하루 4번까지 올라갔습니다.',
       snapshot: { mealsPerDay: 3, portionG: 45, treatPct: 38, proteinCount: 4, exposureWeek: 3, observeDays: 14 },
       likes: 12,
       answers: [
         {
           id: 'a1', author: '보더콜리 라떼', role: '보호자 3년', ts: new Date(Date.now() - 2 * 3600e3).toISOString(),
-          text: '간식은 훈련용으로만 쓰고, 하루 총량의 10% 안으로 줄여보세요. 단백질원은 오리 하나로 8주 고정하면 원인 파악이 훨씬 빨라집니다. 급여 횟수는 늘리되 1회량을 줄이면 공복 구토도 줄어요.',
+          text: '간식은 훈련용으로만 쓰고, 하루 총량의 10% 안으로 줄여보세요. 단백질원은 오리 하나로 8주 고정하면 원인 파악이 훨씬 빨라집니다. 급여 횟수는 늘리되 1회량을 줄이면 공복 구토도 줍니다.',
           plan: { mealsPerDay: 4, portionG: 34, treatPct: 10, proteinCount: 2, exposureWeek: 0, observeDays: 56 }
         },
         {
           id: 'a2', author: '고양이집사 9년차', role: '보호자 9년', ts: new Date(Date.now() - 1 * 3600e3).toISOString(),
-          text: '발진이 귀 뒤라면 닭 지방이 들어간 간식도 의심해보세요. 성분표에 "가수분해닭고기"가 있어도 완전히 안전하진 않아요. 기록에 반응을 꼭 같이 남기면 다음 진료 때 큰 도움이 돼요.',
+          text: '발진이 귀 뒤라면 닭 지방이 들어간 간식도 의심해보세요. 성분표에 "가수분해닭고기"가 있어도 완전히 안전하진 않습니다. 기록에 반응을 꼭 같이 남기면 다음 진료 때 큰 도움이 됩니다.',
           plan: { mealsPerDay: 4, portionG: 38, treatPct: 15, proteinCount: 2, exposureWeek: 0, observeDays: 42 }
         }
       ]
@@ -241,13 +241,13 @@ function seed() {
       id: 'p2', author: '치즈누나', petName: '치즈', species: 'cat', mine: false,
       ts: new Date(Date.now() - 9 * 3600e3).toISOString(),
       title: '해산물 알러지 고양이, 습식만 바꿔도 될까요?',
-      body: '치즈가 참치 습식을 먹고 3일 연속 토했어요. 지금은 닭고기 건식만 주고 있는데 물을 거의 안 마셔서 습식을 다시 넣고 싶어요. 대체할 단백질 추천해 주세요.',
+      body: '치즈가 참치 습식을 먹고 3일 연속 토했습니다. 지금은 닭고기 건식만 주고 있는데 물을 거의 안 마셔서 습식을 다시 넣고 싶습니다. 대체할 단백질 추천해 주세요.',
       snapshot: { mealsPerDay: 2, portionG: 35, treatPct: 22, proteinCount: 3, exposureWeek: 2, observeDays: 10 },
       likes: 8,
       answers: [
         {
           id: 'a3', author: '냥박사', role: '보호자 6년', ts: new Date(Date.now() - 6 * 3600e3).toISOString(),
-          text: '오리나 돼지 단백질 습식으로 바꾸고 2주만 관찰해보세요. 물 섭취는 습식 30g만 더해도 크게 달라집니다. 급여 횟수를 3회로 나누면 구토도 줄어요.',
+          text: '오리나 돼지 단백질 습식으로 바꾸고 2주만 관찰해보세요. 물 섭취는 습식 30g만 더해도 크게 달라집니다. 급여 횟수를 3회로 나누면 구토도 줍니다.',
           plan: { mealsPerDay: 3, portionG: 28, treatPct: 10, proteinCount: 1, exposureWeek: 0, observeDays: 28 }
         }
       ]
@@ -255,16 +255,16 @@ function seed() {
     {
       id: 'p3', author: '토끼와 나', petName: '모카', species: 'rabbit', mine: false,
       ts: new Date(Date.now() - 26 * 3600e3).toISOString(),
-      title: '건초를 거의 안 먹어요. 알러지인지 그냥 입맛인지 모르겠어요',
-      body: '티모시 건초로 바꾼 뒤부터 먹는 양이 절반으로 줄었어요. 알팔파는 잘 먹어요. 배변 구슬은 작아졌고 숫자는 비슷해요.',
+      title: '건초를 거의 안 먹습니다. 알러지인지 그냥 입맛인지 모르겠습니다',
+      body: '티모시 건초로 바꾼 뒤부터 먹는 양이 절반으로 줄었습니다. 알팔파는 잘 먹습니다. 배변 구슬은 작아졌고 숫자는 비슷합니다.',
       snapshot: { mealsPerDay: 2, portionG: 20, treatPct: 30, proteinCount: 2, exposureWeek: 1, observeDays: 7 },
       likes: 5, answers: []
     },
     {
       id: 'p4', author: '앵무새 삼촌', petName: '코코', species: 'bird', mine: false,
       ts: new Date(Date.now() - 40 * 3600e3).toISOString(),
-      title: '씨앗 사료만 주는데 깃털이 빠져요',
-      body: '코뉴어 3살이에요. 씨앗 위주로 주고 있었는데 가슴 깃털이 비어요. 펠릿으로 바꾸는 방법과 알러지 체크 포인트 알려주세요.',
+      title: '씨앗 사료만 주는데 깃털이 빠집니다',
+      body: '코뉴어 3살입니다. 씨앗 위주로 주고 있었는데 가슴 깃털이 빕니다. 펠릿으로 바꾸는 방법과 알러지 체크 포인트 알려주세요.',
       snapshot: { mealsPerDay: 2, portionG: 15, treatPct: 40, proteinCount: 3, exposureWeek: 2, observeDays: 21 },
       likes: 15, answers: []
     }
@@ -290,24 +290,24 @@ function seed() {
    효소 등으로 단백질을 잘게 쪼갠 원료(보통 약 1만 달톤 이하). 알러지를 일으키는 부분(단백질 조각)이 작아져
    반응 가능성은 낮아지지만, 분해 정도가 제품마다 달라 0이 되지는 않습니다. */
 const HYDRO_NOTES = {
-  chicken: '닭 단백질이에요. 닭고기뿐 아니라 닭간·닭지방에서 나온 단백질도 같은 닭 알러지로 봐요.',
-  beef: '소 단백질이에요. 소고기 알러지가 있으면 유제품(우유 단백)에도 비슷하게 반응하는지 함께 살펴보세요.',
-  lamb: '양 단백질이에요. 소·양 사이에 비슷하게 반응하는 경우가 있어요.',
-  duck: '오리 단백질이에요. 닭·칠면조 같은 가금류와 비슷하게 반응할 수 있어요.',
-  turkey: '칠면조 단백질이에요. 닭 알러지가 있다면 비슷하게 반응할 가능성이 큰 편이에요.',
-  fish: '생선 단백질이에요. 연어·참치처럼 어종이 달라도 생선 알러지는 겹치는 경우가 많아요.',
-  egg: '계란(흰자·노른자) 단백질이에요. 닭 알러지와 비슷하게 반응하는 경우가 있어요.',
-  dairy: '우유 단백질(유청·카제인)이에요. 덜 분해된 조각이 남아 있으면 우유 알러지에 반응할 수 있어요.',
-  shellfish: '갑각류 단백질이에요. 분해한 뒤에도 반응이 남는 경우가 있어 더 조심해 주세요.',
-  wheat: '밀(글루텐) 단백질이에요. 밀 알러지가 있으면 얼마나 분해했는지 제조사에 확인해 보세요.',
-  corn: '옥수수 단백질이에요.',
-  soybean: '대두 단백질이에요. 저알러지 사료에 자주 쓰이지만 대두 알러지가 있으면 피하세요.',
-  rice: '쌀 단백질이에요.',
-  potato: '감자 단백질이에요.',
-  peanut: '땅콩·견과 단백질이에요. 알러지가 있다면 분해한 원료도 피하는 게 좋아요.'
+  chicken: '닭 단백질입니다. 닭고기뿐 아니라 닭간·닭지방에서 나온 단백질도 같은 닭 알러지로 봅니다.',
+  beef: '소 단백질입니다. 소고기 알러지가 있으면 유제품(우유 단백)에도 비슷하게 반응하는지 함께 살펴보세요.',
+  lamb: '양 단백질입니다. 소·양 사이에 비슷하게 반응하는 경우가 있습니다.',
+  duck: '오리 단백질입니다. 닭·칠면조 같은 가금류와 비슷하게 반응할 수 있습니다.',
+  turkey: '칠면조 단백질입니다. 닭 알러지가 있다면 비슷하게 반응할 가능성이 큰 편입니다.',
+  fish: '생선 단백질입니다. 연어·참치처럼 어종이 달라도 생선 알러지는 겹치는 경우가 많습니다.',
+  egg: '계란(흰자·노른자) 단백질입니다. 닭 알러지와 비슷하게 반응하는 경우가 있습니다.',
+  dairy: '우유 단백질(유청·카제인)입니다. 덜 분해된 조각이 남아 있으면 우유 알러지에 반응할 수 있습니다.',
+  shellfish: '갑각류 단백질입니다. 분해한 뒤에도 반응이 남는 경우가 있어 더 조심해 주세요.',
+  wheat: '밀(글루텐) 단백질입니다. 밀 알러지가 있으면 얼마나 분해했는지 제조사에 확인해 보세요.',
+  corn: '옥수수 단백질입니다.',
+  soybean: '대두 단백질입니다. 저알러지 사료에 자주 쓰이지만 대두 알러지가 있으면 피하세요.',
+  rice: '쌀 단백질입니다.',
+  potato: '감자 단백질입니다.',
+  peanut: '땅콩·견과 단백질입니다. 알러지가 있다면 분해한 원료도 피하는 게 좋습니다.'
 };
 function hydroLevel(kind, directRegistered) {
   /* 가수분해로 위험도가 내려간 뒤의 대략적인 안내 단계 */
-  if (kind === 'cross') return { k: 'low', label: '낮음~관찰', color: 'var(--ok)', text: '비슷하게 반응할 수 있는 성분이 가수분해돼 있어 위험이 더 낮아요. 처음엔 조금만 주고 48시간 지켜봐 주세요.' };
-  return { k: 'mid', label: '주의 (소량 시험 · 관찰)', color: '#C2600F', text: '등록한 알러지 성분이라 안전하다고 단정하기 어려워요. 먹이기 전에 수의사와 상의하고, 조금씩 시작해 48시간 동안 피부·귀·배변을 지켜봐 주세요.' };
+  if (kind === 'cross') return { k: 'low', label: '낮음~관찰', color: 'var(--ok)', text: '비슷하게 반응할 수 있는 성분이 가수분해돼 있어 위험이 더 낮습니다. 처음엔 조금만 주고 48시간 지켜봐 주세요.' };
+  return { k: 'mid', label: '주의 (소량 시험 · 관찰)', color: '#C2600F', text: '등록한 알러지 성분이라 안전하다고 단정하기 어렵습니다. 먹이기 전에 수의사와 상의하고, 조금씩 시작해 48시간 동안 피부·귀·배변을 지켜봐 주세요.' };
 }

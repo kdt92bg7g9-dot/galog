@@ -31,19 +31,19 @@ input:focus{outline:2px solid var(--white);outline-offset:1px}
 <body>
 <div class="box">
   <div class="tag">DATASMITH</div>
-  <div id="load"><p>계정 상태를 확인하고 있어요…</p></div>
+  <div id="load"><p>계정 상태를 확인하고 있습니다…</p></div>
 
   <div id="main">
-    <h1 id="h1">휴면 계정이에요</h1>
-    <p id="why">오랫동안 이용하지 않아 안전하게 지키려고 휴면 상태로 바뀌었어요. 기록과 사진은 지워지지 않고 그대로 있어요.</p>
+    <h1 id="h1">휴면 계정입니다</h1>
+    <p id="why">오랫동안 이용하지 않아 안전하게 지키려고 휴면 상태로 바뀌었습니다. 기록과 사진은 지워지지 않고 그대로 있습니다.</p>
     <p class="note" id="del-note"></p>
-    <div class="card"><b>이메일로 본인 확인하면 바로 풀려요</b>
-      <span class="note" style="display:block;line-height:1.8">가입한 이메일(<span id="em"></span>)로 로그인 링크와 인증 코드를 보내 드려요. 링크를 누르거나 코드를 입력하면 모든 서비스를 다시 쓸 수 있어요.</span>
+    <div class="card"><b>이메일로 본인 확인하면 바로 풀립니다</b>
+      <span class="note" style="display:block;line-height:1.8">가입한 이메일(<span id="em"></span>)로 로그인 링크와 인증 코드를 보내 드립니다. 링크를 누르거나 코드를 입력하면 모든 서비스를 다시 쓸 수 있습니다.</span>
     </div>
     <button class="primary" id="send">인증 메일 보내기</button>
     <div id="code-box" class="card">
-      <b>메일을 보냈어요</b>
-      <span class="note" style="display:block;line-height:1.8">메일의 <u>로그인 링크</u>를 누르면 자동으로 풀려요. 메일에 6자리 코드가 있다면 아래에 입력해 주세요. 메일이 안 보이면 스팸함을 확인해 보세요.</span>
+      <b>메일을 보냈습니다</b>
+      <span class="note" style="display:block;line-height:1.8">메일의 <u>로그인 링크</u>를 누르면 자동으로 풀립니다. 메일에 6자리 코드가 있다면 아래에 입력해 주세요. 메일이 안 보이면 스팸함을 확인해 보세요.</span>
       <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="인증 코드" aria-label="인증 코드">
       <button class="primary" id="verify">코드로 해제하기</button>
     </div>
@@ -53,8 +53,8 @@ input:focus{outline:2px solid var(--white);outline-offset:1px}
   </div>
 
   <div id="done">
-    <h1>휴면이 해제됐어요</h1>
-    <p>본인 확인이 끝나서 모든 서비스를 다시 쓸 수 있어요.</p>
+    <h1>휴면이 해제됐습니다</h1>
+    <p>본인 확인이 끝나서 모든 서비스를 다시 쓸 수 있습니다.</p>
     <a class="btn primary" id="go" href="/" style="background:var(--white);color:#0A0A0B">DATASMITH로 가기</a>
   </div>
 </div>
@@ -74,7 +74,7 @@ function recentOtp(session){
 }
 async function release(){
   var r = await sb.rpc('ds_dormant_release');
-  if(r.error){ say(/EMAIL_VERIFY_REQUIRED/.test(r.error.message) ? '이메일 인증이 아직 확인되지 않았어요. 인증 메일의 링크나 코드를 사용해 주세요.' : '해제하지 못했어요. 잠시 뒤 다시 시도해 주세요.', false); return false; }
+  if(r.error){ say(/EMAIL_VERIFY_REQUIRED/.test(r.error.message) ? '이메일 인증이 아직 확인되지 않았습니다. 인증 메일의 링크나 코드를 사용해 주세요.' : '해제하지 못했습니다. 잠시 뒤 다시 시도해 주세요.', false); return false; }
   $('go').href = nextPath(); show('done'); return true;
 }
 async function boot(){
@@ -86,24 +86,24 @@ async function boot(){
   if(t.error || !st || st==='active'){ location.replace(nextPath()); return; }   // SQL 미적용·활성 계정은 그대로 통과
   if(recentOtp(session)){ if(await release()) return; }
   if(st==='delete_notice'){
-    $('h1').textContent='삭제 예정 계정이에요';
+    $('h1').textContent='삭제 예정 계정입니다';
     var d = t.data.delete_after ? new Date(t.data.delete_after) : null;
-    $('del-note').textContent = '장기간 이용하지 않아 ' + (d ? d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일 이후' : '곧') + ' 계정과 모든 기록이 삭제될 예정이에요. 삭제되면 되돌릴 수 없어요. 지금 이메일 인증으로 해제하면 삭제가 취소돼요.';
+    $('del-note').textContent = '장기간 이용하지 않아 ' + (d ? d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일 이후' : '곧') + ' 계정과 모든 기록이 삭제될 예정입니다. 삭제되면 되돌릴 수 없습니다. 지금 이메일 인증으로 해제하면 삭제가 취소됩니다.';
   }
   show('main');
 }
 $('send').onclick = async function(){
   if(cool>0) return; $('send').disabled=true; say('', true);
   var r = await sb.auth.signInWithOtp({ email: EMAIL, options: { shouldCreateUser:false, emailRedirectTo: location.origin+'/dormant.html?next='+encodeURIComponent(nextPath()) } });
-  if(r.error){ say(/rate|seconds|too many/i.test(r.error.message) ? '잠시 뒤 다시 요청해 주세요. 메일은 60초에 한 번만 보낼 수 있어요.' : '메일을 보내지 못했어요. 잠시 뒤 다시 시도해 주세요.', false); $('send').disabled=false; return; }
-  $('code-box').style.display='block'; say('인증 메일을 보냈어요.', true);
+  if(r.error){ say(/rate|seconds|too many/i.test(r.error.message) ? '잠시 뒤 다시 요청해 주세요. 메일은 60초에 한 번만 보낼 수 있습니다.' : '메일을 보내지 못했습니다. 잠시 뒤 다시 시도해 주세요.', false); $('send').disabled=false; return; }
+  $('code-box').style.display='block'; say('인증 메일을 보냈습니다.', true);
   cool = 60; var tm = setInterval(function(){ cool--; $('send').textContent = cool>0 ? '다시 보내기 ('+cool+'초)' : '다시 보내기'; if(cool<=0){ clearInterval(tm); $('send').disabled=false; } }, 1000);
 };
 $('verify').onclick = async function(){
   var c = $('code').value.replace(/\s/g,''); if(c.length<6){ say('메일의 인증 코드를 입력해 주세요.', false); return; }
   $('verify').disabled=true;
   var r = await sb.auth.verifyOtp({ email: EMAIL, token: c, type: 'email' });
-  if(r.error){ $('verify').disabled=false; say('코드가 맞지 않거나 만료됐어요.', false); return; }
+  if(r.error){ $('verify').disabled=false; say('코드가 맞지 않거나 만료됐습니다.', false); return; }
   await release(); $('verify').disabled=false;
 };
 $('out').onclick = async function(){ await sb.auth.signOut(); location.replace('/login.html'); };

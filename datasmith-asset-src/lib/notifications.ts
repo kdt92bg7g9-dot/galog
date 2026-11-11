@@ -208,8 +208,8 @@ export function notifyFromAssetList(prev: Asset[] | null, next: Asset[] | null):
     pushNotice(
       {
         type: 'asset_created',
-        title: `‘${added[0].name}’을 등록했어요.`,
-        detail: '자산 상세에서 금액과 상태를 확인할 수 있어요.',
+        title: `‘${added[0].name}’을 등록했습니다.`,
+        detail: '자산 상세에서 금액과 상태를 확인할 수 있습니다.',
         href: `/assets/view/?id=${encodeURIComponent(added[0].id)}`,
       },
       { dedupeKey: `create:${added[0].id}` },
@@ -218,7 +218,7 @@ export function notifyFromAssetList(prev: Asset[] | null, next: Asset[] | null):
     pushNotice(
       {
         type: 'asset_created',
-        title: `자산 ${added.length}개를 등록했어요.`,
+        title: `자산 ${added.length}개를 등록했습니다.`,
         href: '/assets/',
       },
       { dedupeKey: `create:${added.map((a) => a.id).sort().join(',')}` },
@@ -229,7 +229,7 @@ export function notifyFromAssetList(prev: Asset[] | null, next: Asset[] | null):
     pushNotice(
       {
         type: 'asset_updated',
-        title: `‘${changed[0].name}’ 정보를 수정했어요.`,
+        title: `‘${changed[0].name}’ 정보를 수정했습니다.`,
         href: `/assets/view/?id=${encodeURIComponent(changed[0].id)}`,
       },
       { dedupeKey: `update:${changed[0].id}:${changed[0].updatedAt}` },
@@ -237,7 +237,7 @@ export function notifyFromAssetList(prev: Asset[] | null, next: Asset[] | null):
   } else if (changed.length > 1) {
     pushNotice({
       type: 'asset_updated',
-      title: `자산 ${changed.length}개를 수정했어요.`,
+      title: `자산 ${changed.length}개를 수정했습니다.`,
       href: '/assets/',
     });
   }
@@ -261,8 +261,8 @@ export function notifyFromDisposalList(
     pushNotice(
       {
         type: 'disposal_completed',
-        title: `‘${nameOf(done[0].assetId)}’ 처분을 완료했어요.`,
-        detail: '처분 손익이 장부에 반영됐어요.',
+        title: `‘${nameOf(done[0].assetId)}’ 처분을 완료했습니다.`,
+        detail: '처분 손익이 장부에 반영됐습니다.',
         href: `/disposals/view/?id=${encodeURIComponent(done[0].id)}`,
       },
       { dedupeKey: `disposal:${done[0].id}` },
@@ -271,7 +271,7 @@ export function notifyFromDisposalList(
     pushNotice(
       {
         type: 'disposal_completed',
-        title: `처분 ${done.length}건을 완료했어요.`,
+        title: `처분 ${done.length}건을 완료했습니다.`,
         href: '/disposals/',
       },
       { dedupeKey: `disposal:${done.map((d) => d.id).sort().join(',')}` },

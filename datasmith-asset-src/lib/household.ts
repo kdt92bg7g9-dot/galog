@@ -75,7 +75,7 @@ export function validateInviteEmail(value: string): Result<string> {
   const email = value.trim().toLowerCase();
   if (!email) return { ok: false, message: '초대할 사람의 이메일을 입력해 주세요.' };
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false, message: '이메일 주소 형식을 확인해 주세요.' };
-  if (email.length > 200) return { ok: false, message: '이메일이 너무 길어요.' };
+  if (email.length > 200) return { ok: false, message: '이메일이 너무 깁니다.' };
   return { ok: true, data: email };
 }
 
@@ -165,32 +165,32 @@ export function inviteCodeFromUrl(search: string): string | null {
 }
 
 const MESSAGES: [string, string][] = [
-  ['SQL not applied', '서버 준비(SQL)가 아직 적용되지 않았어요. 안내한 SQL을 먼저 실행해 주세요.'],
-  ['Could not find the function', '서버 준비(SQL)가 아직 적용되지 않았어요. 안내한 SQL을 먼저 실행해 주세요.'],
-  ['does not exist', '서버 준비(SQL)가 아직 적용되지 않았어요. 안내한 SQL을 먼저 실행해 주세요.'],
-  ['authentication required', '로그인이 필요해요.'],
+  ['SQL not applied', '서버 준비(SQL)가 아직 적용되지 않았습니다. 안내한 SQL을 먼저 실행해 주세요.'],
+  ['Could not find the function', '서버 준비(SQL)가 아직 적용되지 않았습니다. 안내한 SQL을 먼저 실행해 주세요.'],
+  ['does not exist', '서버 준비(SQL)가 아직 적용되지 않았습니다. 안내한 SQL을 먼저 실행해 주세요.'],
+  ['authentication required', '로그인이 필요합니다.'],
   ['invalid email', '이메일 주소 형식을 확인해 주세요.'],
-  ['you cannot invite yourself', '내 계정은 초대할 수 없어요.'],
-  ['household member limit reached', '함께 쓰는 사람은 최대 3명까지예요.'],
-  ['already a member', '이미 함께 쓰는 사람이에요.'],
-  ['invite not found', '초대 코드를 찾을 수 없어요. 코드를 다시 확인해 주세요.'],
-  ['invite expired', '초대 기간(7일)이 지났어요. 새로 만들어 주세요.'],
-  ['invite is not usable', '이미 사용했거나 취소된 초대예요.'],
-  ['invite email does not match this account', '초대받은 이메일과 지금 로그인한 계정이 달라요. 초대받은 주소로 로그인해 주세요.'],
-  ['you cannot join your own household', '내가 만든 초대는 내가 받을 수 없어요.'],
+  ['you cannot invite yourself', '내 계정은 초대할 수 없습니다.'],
+  ['household member limit reached', '함께 쓰는 사람은 최대 3명까지입니다.'],
+  ['already a member', '이미 함께 쓰는 사람입니다.'],
+  ['invite not found', '초대 코드를 찾을 수 없습니다. 코드를 다시 확인해 주세요.'],
+  ['invite expired', '초대 기간(7일)이 지났습니다. 새로 만들어 주세요.'],
+  ['invite is not usable', '이미 사용했거나 취소된 초대입니다.'],
+  ['invite email does not match this account', '초대받은 이메일과 지금 로그인한 계정이 다릅니다. 초대받은 주소로 로그인해 주세요.'],
+  ['you cannot join your own household', '내가 만든 초대는 내가 받을 수 없습니다.'],
   ['no household member yet', '먼저 함께 쓸 사람을 초대해 주세요.'],
-  ['this item is not shared with you', '공유된 항목이 아니라 수정할 수 없어요.'],
-  ['shared item not found', '상대 계정에서 그 항목을 찾을 수 없어요. 상대에게 새로고침을 부탁해 주세요.'],
-  ['invalid record', '저장할 내용 형식이 올바르지 않아요.'],
-  ['member not found', '이미 연결이 끊긴 사람이에요. 새로고침해 주세요.'],
-  ['invalid member', '삭제할 사람을 찾을 수 없어요.'],
-  ['use household_leave to leave your own seat', '내 자리는 [나가기]로 나가야 해요.'],
+  ['this item is not shared with you', '공유된 항목이 아니라 수정할 수 없습니다.'],
+  ['shared item not found', '상대 계정에서 그 항목을 찾을 수 없습니다. 상대에게 새로고침을 부탁해 주세요.'],
+  ['invalid record', '저장할 내용 형식이 올바르지 않습니다.'],
+  ['member not found', '이미 연결이 끊긴 사람입니다. 새로고침해 주세요.'],
+  ['invalid member', '삭제할 사람을 찾을 수 없습니다.'],
+  ['use household_leave to leave your own seat', '내 자리는 [나가기]로 나가야 합니다.'],
 ];
 
 /** 서버가 준 영어 오류를 화면에 보여 줄 한국어로 바꿉니다. */
 export function friendlyHouseholdError(message: string | undefined | null): string {
   const text = (message ?? '').trim();
-  if (!text) return '알 수 없는 문제가 생겼어요. 잠시 뒤 다시 시도해 주세요.';
+  if (!text) return '알 수 없는 문제가 생겼습니다. 잠시 뒤 다시 시도해 주세요.';
   for (const [needle, korean] of MESSAGES) if (text.includes(needle)) return korean;
   return text;
 }
@@ -217,7 +217,7 @@ async function rpc<T>(fn: string, args?: Record<string, unknown>): Promise<{ ok:
 
 async function call<T>(fn: string, args?: Record<string, unknown>): Promise<Result<T>> {
   const sb = getSupabase();
-  if (!sb) return { ok: false, message: '계정 연결이 없어 함께 쓰기를 쓸 수 없어요.' };
+  if (!sb) return { ok: false, message: '계정 연결이 없어 함께 쓰기를 쓸 수 없습니다.' };
   const { data, error } = await sb.rpc(fn, args ?? {});
   if (error) return { ok: false, message: friendlyHouseholdError(error.message) };
   return { ok: true, data: data as T };
@@ -361,7 +361,7 @@ export async function setShare(assetId: string, scope: ShareScope): Promise<Resu
         ok: true,
         data: next,
         warning:
-          '사람을 선택해서 공유하려면 서비스 준비가 필요해요. 지금은 함께 쓰는 사람 전원에게 공유됐어요.',
+          '사람을 선택해서 공유하려면 서비스 준비가 필요합니다. 지금은 함께 쓰는 사람 전원에게 공유됐습니다.',
       };
     } else {
       return { ok: false, message: friendlyHouseholdError(raw.raw) };
@@ -394,7 +394,7 @@ export function visibleSelection(
  * 서버가 지운 뒤에만 성공을 돌려주며, 이 기기의 공유 캐시에서도 그 사람을 삭제합니다.
  */
 export async function removeHouseholdMember(memberId: string): Promise<Result<{ removed: number; unshared: number }>> {
-  if (!memberId) return { ok: false, message: '삭제할 사람을 찾을 수 없어요.' };
+  if (!memberId) return { ok: false, message: '삭제할 사람을 찾을 수 없습니다.' };
   const res = await call<{ removed: number; unshared: number }>('household_remove_member', { p_member: memberId });
   if (!res.ok) return res;
   forgetMemberInCache(memberId);
@@ -403,7 +403,7 @@ export async function removeHouseholdMember(memberId: string): Promise<Result<{ 
 
 /** 함께 보던 사람이 스스로 나갑니다(연결 + 공유 기록 삭제). */
 export async function leaveHousehold(ownerId: string): Promise<Result<{ removed: number; unshared: number }>> {
-  if (!ownerId) return { ok: false, message: '나갈 집을 찾을 수 없어요.' };
+  if (!ownerId) return { ok: false, message: '나갈 집을 찾을 수 없습니다.' };
   const res = await call<{ removed: number; unshared: number }>('household_leave', { p_owner: ownerId });
   if (!res.ok) return res;
   clearShareCache();
@@ -447,8 +447,8 @@ export async function updateSharedAsset(
   const clean: Record<string, unknown> = {};
   if (patch.name !== undefined) {
     const name = String(patch.name).trim();
-    if (!name) return { ok: false, message: '이름을 비울 수 없어요.' };
-    if (name.length > 120) return { ok: false, message: '이름이 너무 길어요.' };
+    if (!name) return { ok: false, message: '이름을 비울 수 없습니다.' };
+    if (name.length > 120) return { ok: false, message: '이름이 너무 깁니다.' };
     clean.name = name;
   }
   if (patch.purchasePrice !== undefined) {
@@ -459,7 +459,7 @@ export async function updateSharedAsset(
   if (patch.status !== undefined) clean.status = patch.status;
   if (patch.memo !== undefined) clean.memo = String(patch.memo).slice(0, 2000);
   if (patch.location !== undefined) clean.location = String(patch.location).slice(0, 120);
-  if (Object.keys(clean).length === 0) return { ok: false, message: '바꾼 내용이 없어요.' };
+  if (Object.keys(clean).length === 0) return { ok: false, message: '바꾼 내용이 없습니다.' };
 
   const res = await call<{ revision: number }>('household_update_shared', {
     p_record_id: recordId,

@@ -1,5 +1,5 @@
 /* DATASMITH 최고관리자 2단계 인증(TOTP) 도우미 — admin-*.html, account.html 에서 사용.
-   · DSMFA.ensure(sb): 최고관리자가 인증 앱을 등록했는데 이번 로그인이 2단계 인증 전이면 코드 입력창을 띄워요. 통과/불필요면 true.
+   · DSMFA.ensure(sb): 최고관리자가 인증 앱을 등록했는데 이번 로그인이 2단계 인증 전이면 코드 입력창을 띄웁니다. 통과/불필요면 true.
    · DSMFA.mount(sb, el): 내 계정에서 인증 앱 등록·해제 화면을 그립니다. */
 (function(){
   var CSS='.dsmfa-ov{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:16px}'
@@ -28,10 +28,10 @@
       document.body.appendChild(ov);var inp=ov.querySelector('#dsmfa-code'),msg=ov.querySelector('#dsmfa-msg');inp.focus();
       async function go(){
         var c=inp.value.replace(/\D/g,'');if(c.length!==6){msg.textContent='6자리 숫자를 입력해 주세요.';return}
-        msg.className='dsmfa-msg';msg.textContent='확인하는 중이에요';
-        var f=await factor(sb);if(!f){msg.textContent='등록된 인증 앱을 찾지 못했어요.';return}
+        msg.className='dsmfa-msg';msg.textContent='확인하는 중입니다';
+        var f=await factor(sb);if(!f){msg.textContent='등록된 인증 앱을 찾지 못했습니다.';return}
         var e=await verify(sb,f.id,c);
-        if(e){msg.textContent='코드가 맞지 않아요. 다시 입력해 주세요.';inp.value='';inp.focus();return}
+        if(e){msg.textContent='코드가 맞지 않습니다. 다시 입력해 주세요.';inp.value='';inp.focus();return}
         ov.remove();done(true);
       }
       ov.querySelector('#dsmfa-ok').onclick=go;inp.onkeydown=function(e){if(e.key==='Enter')go()};
@@ -50,33 +50,33 @@
       if(!st||st.role!=='super_admin'){el.style.display='none';return}
       el.style.display='';
       if(st.enrolled){
-        el.querySelector('[data-b]').innerHTML='<p class="sub">사용 중이에요. 최고관리자 기능은 2단계 인증을 거친 로그인에서만 작동해요.</p>'
+        el.querySelector('[data-b]').innerHTML='<p class="sub">사용 중입니다. 최고관리자 기능은 2단계 인증을 거친 로그인에서만 작동합니다.</p>'
           +'<div class="row"><button id="dsmfa-off" type="button">2단계 인증 해제</button></div><p class="sub" id="dsmfa-m" role="alert"></p>';
         el.querySelector('#dsmfa-off').onclick=async function(){
           var m=el.querySelector('#dsmfa-m');
-          if(!st.aal2){m.textContent='해제하려면 먼저 이번 로그인에서 인증 코드를 입력해야 해요. ADMIN CONSOLE 을 열어 코드를 입력한 뒤 다시 시도해 주세요.';return}
-          if(!confirm('2단계 인증을 해제할까요? 해제하면 최고관리자 계정이 비밀번호(또는 소셜 로그인)만으로 보호돼요.'))return;
+          if(!st.aal2){m.textContent='해제하려면 먼저 이번 로그인에서 인증 코드를 입력해야 합니다. ADMIN CONSOLE 을 열어 코드를 입력한 뒤 다시 시도해 주세요.';return}
+          if(!confirm('2단계 인증을 해제할까요? 해제하면 최고관리자 계정이 비밀번호(또는 소셜 로그인)만으로 보호됩니다.'))return;
           var f=await factor(sb);if(!f)return;var r=await sb.auth.mfa.unenroll({factorId:f.id});
-          m.textContent=r.error?('해제하지 못했어요 — '+r.error.message):'해제했어요.';draw();
+          m.textContent=r.error?('해제하지 못했습니다 — '+r.error.message):'해제했습니다.';draw();
         };
       }else{
-        el.querySelector('[data-b]').innerHTML='<p class="sub">최고관리자 계정을 한 번 더 보호해요. 인증 앱(Google Authenticator, Microsoft Authenticator 등)이 필요해요.</p>'
+        el.querySelector('[data-b]').innerHTML='<p class="sub">최고관리자 계정을 한 번 더 보호합니다. 인증 앱(Google Authenticator, Microsoft Authenticator 등)이 필요합니다.</p>'
           +'<div class="row"><button class="primary" id="dsmfa-on" type="button">인증 앱 등록</button></div><div id="dsmfa-w"></div>';
         el.querySelector('#dsmfa-on').onclick=async function(){
-          var w=el.querySelector('#dsmfa-w');w.innerHTML='<p class="sub">준비하는 중이에요</p>';
+          var w=el.querySelector('#dsmfa-w');w.innerHTML='<p class="sub">준비하는 중입니다</p>';
           var r=await sb.auth.mfa.enroll({factorType:'totp',friendlyName:'DATASMITH '+Date.now()});
-          if(r.error){w.innerHTML='<p class="sub" style="color:#FF9B8F">시작하지 못했어요 — '+esc(r.error.message)+'</p>';return}
+          if(r.error){w.innerHTML='<p class="sub" style="color:#FF9B8F">시작하지 못했습니다 — '+esc(r.error.message)+'</p>';return}
           var t=r.data.totp||{};
           w.innerHTML='<p class="sub" style="margin-top:12px">1) 인증 앱에서 QR 을 스캔하세요(스캔이 안 되면 아래 키를 직접 입력).</p>'
             +'<div class="dsmfa-qr"><img alt="인증 앱 등록 QR 코드" src="'+esc(t.qr_code)+'"></div><div class="dsmfa-sec">키: '+esc(t.secret)+'</div>'
-            +'<p class="sub">2) 앱에 표시된 6자리 숫자를 입력하면 등록이 끝나요.</p>'
+            +'<p class="sub">2) 앱에 표시된 6자리 숫자를 입력하면 등록이 끝납니다.</p>'
             +'<div style="max-width:240px"><input id="dsmfa-c2" inputmode="numeric" maxlength="6" aria-label="인증 코드 6자리" style="width:100%;font:inherit;font-size:18px;letter-spacing:.35em;text-align:center;padding:10px;background:transparent;color:inherit;border:1px solid rgba(244,243,239,.3);border-radius:0"></div>'
             +'<div class="row"><button class="primary" id="dsmfa-c2b" type="button">등록 완료</button></div><p class="sub" id="dsmfa-m" role="alert"></p>';
           w.querySelector('#dsmfa-c2b').onclick=async function(){
             var m=w.querySelector('#dsmfa-m'),c=w.querySelector('#dsmfa-c2').value.replace(/\D/g,'');
             if(c.length!==6){m.textContent='6자리 숫자를 입력해 주세요.';return}
             var e=await verify(sb,r.data.id,c);
-            if(e){m.textContent='코드가 맞지 않아요.';return}
+            if(e){m.textContent='코드가 맞지 않습니다.';return}
             draw();
           };
         };

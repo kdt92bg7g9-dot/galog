@@ -21,15 +21,15 @@
     super:   { name: 'Super',   svc: 0, desc: '전체 서비스 이용 (Business 포함)', price: '관리팀 문의 후 시작', info: true },
   };
   var ERR = {
-    CODE_INVALID: '쓸 수 없는 코드예요. 입력한 코드를 다시 확인해 주세요.',
-    CODE_EXPIRED: '만료된 코드예요. 관리팀에 새 코드를 문의해 주세요.',
-    CODE_USED_UP: '사용 횟수를 모두 쓴 코드예요.',
-    CODE_ALREADY_USED: '이미 사용한 코드예요.',
-    CODE_BOUND_OTHER: '이 코드는 다른 계정에서 자동 발급된 코드라 이 계정에는 적용할 수 없어요. 발급받은 계정으로 로그인해 주세요.',
+    CODE_INVALID: '쓸 수 없는 코드입니다. 입력한 코드를 다시 확인해 주세요.',
+    CODE_EXPIRED: '만료된 코드입니다. 관리팀에 새 코드를 문의해 주세요.',
+    CODE_USED_UP: '사용 횟수를 모두 쓴 코드입니다.',
+    CODE_ALREADY_USED: '이미 사용한 코드입니다.',
+    CODE_BOUND_OTHER: '이 코드는 다른 계정에서 자동 발급된 코드라 이 계정에는 적용할 수 없습니다. 발급받은 계정으로 로그인해 주세요.',
     SERVICE_SELECT_REQUIRED: '이용할 서비스를 골라 주세요.',
-    INVALID_SERVICE: '서비스 선택이 맞지 않아요.',
-    LOGIN_REQUIRED: '로그인이 필요해요.',
-    MEMBERSHIP_EXISTS: '이미 유료 멤버십을 이용 중이에요.',
+    INVALID_SERVICE: '서비스 선택이 맞지 않습니다.',
+    LOGIN_REQUIRED: '로그인이 필요합니다.',
+    MEMBERSHIP_EXISTS: '이미 유료 멤버십을 이용 중입니다.',
   };
 
   function applyInfo(i) {
@@ -88,7 +88,7 @@
     (function draw() {
       el.innerHTML = ALL.map(function (s) {
         return '<label class="lvp-svc"><input type="checkbox" value="' + s + '" ' + (sel.indexOf(s) >= 0 ? 'checked' : '') + '> <b>' + LABEL[s] + '</b> <i>' + CAT[s] + '</i></label>';
-      }).join('') + '<p class="lvp-hint">' + (opts.max ? '최대 ' + opts.max + '개까지 고를 수 있어요' : '') + '</p>';
+      }).join('') + '<p class="lvp-hint">' + (opts.max ? '최대 ' + opts.max + '개까지 고를 수 있습니다' : '') + '</p>';
       el.querySelectorAll('input').forEach(function (c) {
         c.addEventListener('change', function () {
           if (c.checked) { if (opts.max && sel.length >= opts.max) { c.checked = false; return; } sel.push(c.value); }
@@ -121,10 +121,10 @@
           msg.textContent = '';
           try {
             var o = await sb.rpc('create_order', { p_tier: tier, p_cycle: b.getAttribute('data-cy'), p_services: getSvc() });
-            if (o.error) { var m = /SERVICE_COUNT_/.test(o.error.message || '') ? '이용할 서비스를 모두 골라 주세요.' : '주문을 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.'; msg.textContent = m; return; }
+            if (o.error) { var m = /SERVICE_COUNT_/.test(o.error.message || '') ? '이용할 서비스를 모두 골라 주세요.' : '주문을 만들지 못했습니다. 잠시 뒤 다시 시도해 주세요.'; msg.textContent = m; return; }
             if (!window.DS_PAY) await new Promise(function (ok) { var t = document.createElement('script'); t.src = '/ds-pay.js'; t.onload = ok; t.onerror = ok; document.head.appendChild(t); });
             await window.DS_PAY.start(o.data);
-          } catch (e) { msg.textContent = '결제를 준비하고 있어요. 잠시 뒤 다시 시도해 주세요.'; }
+          } catch (e) { msg.textContent = '결제를 준비하고 있습니다. 잠시 뒤 다시 시도해 주세요.'; }
         });
       });
     }).catch(function () {});
@@ -135,7 +135,7 @@
     opts = opts || {};
     var p = PLANS[tier] || PLANS.plus;
     var scope = tier === 'business' ? 'Business (사업자용 전용 서비스)'
-      : tier === 'master' ? '전체 ' + ALL.length + '개 서비스 (Business 제외) — 서비스를 따로 고르지 않아도 돼요'
+      : tier === 'master' ? '전체 ' + ALL.length + '개 서비스 (Business 제외) — 서비스를 따로 고르지 않아도 됩니다'
       : '서비스 ' + p.svc + '개 선택 (전체 ' + ALL.length + '개 중)';
     el.innerHTML =
       '<div class="lvp-redeem">'
@@ -163,15 +163,15 @@
       try {
         var r = await sbClient().rpc('redeem_code', { p_code: code, p_services: box ? get() : null });
         if (r.error) {
-          msg.textContent = errText(r.error.message) || '코드를 확인하지 못했어요. 입력한 코드를 다시 확인해 주세요.';
+          msg.textContent = errText(r.error.message) || '코드를 확인하지 못했습니다. 입력한 코드를 다시 확인해 주세요.';
         } else {
           var d = r.data || {};
           input.value = '';
-          msg.textContent = p.name + ' 멤버십이 시작됐어요.';
+          msg.textContent = p.name + ' 멤버십이 시작됐습니다.';
           if (opts.onSuccess) opts.onSuccess(d);
         }
       } catch (e) {
-        msg.textContent = '요청을 처리하지 못했어요. 잠시 뒤 다시 시도해 주세요.';
+        msg.textContent = '요청을 처리하지 못했습니다. 잠시 뒤 다시 시도해 주세요.';
       }
       btn.disabled = false;
     });

@@ -65,7 +65,7 @@ button:disabled{opacity:.45;cursor:default}
 .sw input{width:22px;height:22px;flex:none;padding:0;margin:0}
 a.mt{color:var(--white);text-decoration:underline;text-underline-offset:3px}
 .kpi{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}.kpi div{border:1px solid var(--hair);padding:12px}.kpi b{display:block;font-size:20px;font-weight:700;margin-top:4px}.kpi span{font-size:11.5px;color:var(--mid)}.num{width:96px;display:inline-block;min-height:44px}.fr{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font-size:13px}
-</style><script src="/ds-mfa.js?v=401bc70e56"></script>
+</style><script src="/ds-mfa.js?v=9aa7a38f39"></script>
 <script>if(location.hash==="#embed"&&window.top!==window.self){document.documentElement.classList.add("embed");document.write("<style>.embed .tag{display:none}.embed .wrap{padding-top:6px!important}</style>")}</script>
 <link rel="stylesheet" href="/admin-ui.css?v=9cd99bc568">
 </head>
@@ -73,10 +73,10 @@ a.mt{color:var(--white);text-decoration:underline;text-underline-offset:3px}
 <div class="wrap">
   <p class="tag">DATASMITH ADMIN</p>
   <h1>Lifeties 접속 관리</h1>
-  <p class="sub">Lifeties는 DATASMITH와 별개 프로젝트예요. 아래 목록에 있는 계정만 들어갈 수 있고, 목록은 최고관리자만 바꿀 수 있어요. 기록 내용은 이 화면에서 볼 수 없어요.</p>
+  <p class="sub">Lifeties는 DATASMITH와 별개 프로젝트입니다. 아래 목록에 있는 계정만 들어갈 수 있고, 목록은 최고관리자만 바꿀 수 있습니다. 기록 내용은 이 화면에서 볼 수 없습니다.</p>
 
   <div id="blocked" style="display:none">
-    <p class="sub">최고관리자(super_admin 권한)만 접근할 수 있는 페이지예요.</p>
+    <p class="sub">최고관리자(super_admin 권한)만 접근할 수 있는 페이지입니다.</p>
     <div class="row"><a href="/account.html" style="color:var(--white)"><button>돌아가기</button></a></div>
   </div>
 
@@ -112,13 +112,13 @@ async function boot(){
 }
 async function load(){
   var r = await sb.rpc('lifeties_access_list');
-  if(r.error){ say('불러오지 못했어요 — SQL(1105)을 먼저 실행해 주세요. ('+r.error.message+')', false); return; }
+  if(r.error){ say('불러오지 못했습니다 — SQL(1105)을 먼저 실행해 주세요. ('+r.error.message+')', false); return; }
   var L = r.data || [];
-  $('list').innerHTML = L.length ? L.map(function(x){ return '<div class="mcard"><div class="mrow"><div><div class="ntt">'+esc(x.email||'(이메일 없음)')+'</div><div class="uses">'+esc(x.note||'')+' · 기록 '+x.entries+'건 · '+esc(String(x.created_at).slice(0,10))+' 추가</div></div><button data-u="'+esc(x.user_id)+'" data-e="'+esc(x.email||'')+'">접속 빼기</button></div></div>'; }).join('') : '<p class="sub">허용된 계정이 없어요. 아래에서 추가해 주세요.</p>';
+  $('list').innerHTML = L.length ? L.map(function(x){ return '<div class="mcard"><div class="mrow"><div><div class="ntt">'+esc(x.email||'(이메일 없음)')+'</div><div class="uses">'+esc(x.note||'')+' · 기록 '+x.entries+'건 · '+esc(String(x.created_at).slice(0,10))+' 추가</div></div><button data-u="'+esc(x.user_id)+'" data-e="'+esc(x.email||'')+'">접속 빼기</button></div></div>'; }).join('') : '<p class="sub">허용된 계정이 없습니다. 아래에서 추가해 주세요.</p>';
   Array.prototype.forEach.call($('list').querySelectorAll('button[data-u]'), function(b){ b.onclick = async function(){
-    if(!confirm((b.getAttribute('data-e')||'이 계정')+'의 Lifeties 접속을 빼요.\n쌓인 기록은 지우지 않고, 다시 추가하면 그대로 보여요. 계속할까요?')) return;
+    if(!confirm((b.getAttribute('data-e')||'이 계정')+'의 Lifeties 접속을 뺍니다.\n쌓인 기록은 지우지 않고, 다시 추가하면 그대로 보입니다. 계속할까요?')) return;
     var q = await sb.rpc('lifeties_access_revoke',{p_user_id:b.getAttribute('data-u')});
-    if(q.error){ say('바꾸지 못했어요 — '+q.error.message, false); return; } say('접속을 뺐어요.', true); load();
+    if(q.error){ say('바꾸지 못했습니다 — '+q.error.message, false); return; } say('접속을 뺐습니다.', true); load();
   }; });
 }
 $('add').onclick = async function(){
@@ -126,10 +126,10 @@ $('add').onclick = async function(){
   $('add').disabled = true;
   var r = await sb.rpc('lifeties_access_grant',{p_email:em,p_note:$('nt').value.trim()||null});
   $('add').disabled = false;
-  if(r.error){ say(/NO_SUCH_USER/.test(r.error.message)?'그 이메일로 가입한 계정이 없어요.':/FORBIDDEN/.test(r.error.message)?'최고관리자만 바꿀 수 있어요.':'추가하지 못했어요 — '+r.error.message, false); return; }
-  $('em').value=''; $('nt').value=''; say('추가했어요.', true); load();
+  if(r.error){ say(/NO_SUCH_USER/.test(r.error.message)?'그 이메일로 가입한 계정이 없습니다.':/FORBIDDEN/.test(r.error.message)?'최고관리자만 바꿀 수 있습니다.':'추가하지 못했습니다 — '+r.error.message, false); return; }
+  $('em').value=''; $('nt').value=''; say('추가했습니다.', true); load();
 };
 </script>
-<script src="/datasmith-back.js?v=9e843e4db4" defer></script>
+<script src="/datasmith-back.js?v=5fef8b1707" defer></script>
 </body>
 </html>

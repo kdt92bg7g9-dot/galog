@@ -46,7 +46,7 @@ export default function SettingsPage() {
       notificationsEnabled: notifications,
       updatedAt: new Date().toISOString(),
     });
-    setMessage(ok ? '설정을 저장했어요. 저장 상태는 오른쪽 하단에 잠깐 보여요.' : '저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요.');
+    setMessage(ok ? '설정을 저장했습니다. 저장 상태는 오른쪽 하단에 잠깐 보입니다.' : '저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.');
   }
 
   return (
@@ -66,7 +66,7 @@ export default function SettingsPage() {
       <section className="card card-pad">
         <h3 className="h-sec">가장 중요한 목표</h3>
         <p className="sub mt-1">
-          고른 목표에 따라 점수를 주는 행동과 홈 화면에 크게 보이는 숫자가 달라져요.
+          고른 목표에 따라 점수를 주는 행동과 홈 화면에 크게 보이는 숫자가 달라집니다.
         </p>
         <select
           value={primary}

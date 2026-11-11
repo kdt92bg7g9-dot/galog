@@ -47,14 +47,14 @@ export type NoticeResult =
 
 export async function loadUnreadNotices(): Promise<NoticeResult> {
   const sb = getSupabase();
-  if (!sb) return { ok: false, message: '연결 설정이 없어요.', missing: true };
+  if (!sb) return { ok: false, message: '연결 설정이 없습니다.', missing: true };
   const { data, error } = await sb.rpc('comments_unread');
   if (error) {
     const missing = MISSING.test(error.message ?? '');
     return {
       ok: false,
       missing,
-      message: missing ? '코멘트 알림 준비가 아직 되지 않았어요.' : '알림을 불러오지 못했어요.',
+      message: missing ? '코멘트 알림 준비가 아직 되지 않았습니다.' : '알림을 불러오지 못했습니다.',
     };
   }
   const rows = Array.isArray(data) ? (data as Raw[]) : [];

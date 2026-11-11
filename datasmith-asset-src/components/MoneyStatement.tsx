@@ -71,8 +71,8 @@ export default function MoneyStatement({ ledger, completedCount, pendingCount, f
 
       {footNote ? (
         <p className="sub-2 mt-1.5 border-t border-slate-200 pt-2">
-          보증금과 환불금은 차액에 포함되지 않아요.
-          {typeof pendingCount === 'number' && pendingCount > 0 ? ` 진행 중 ${pendingCount}건은 완료 후 반영돼요.` : ''}
+          보증금과 환불금은 차액에 포함되지 않습니다.
+          {typeof pendingCount === 'number' && pendingCount > 0 ? ` 진행 중 ${pendingCount}건은 완료 후 반영됩니다.` : ''}
         </p>
       ) : null}
     </section>

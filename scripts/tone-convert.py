@@ -17,6 +17,7 @@ BIRR = ('쉬워', '어려워', '가벼워', '무거워', '가까워', '고마워
 EXC = {'도와': '돕습', '그래': '그렇습', '이어': '잇습', '지어': '짓습', '저어': '젓습', '부어': '붓습', '그어': '긋습', '물어': '묻습', '실어': '싣습', '깨달아': '깨닫습',
        '써': '씁', '커': '큽', '꺼': '끕', '떠': '뜹', '아파': '아픕', '고파': '고픕', '바빠': '바쁩', '나빠': '나쁩', '기뻐': '기쁩', '예뻐': '예쁩', '슬퍼': '슬픕', '따라': '따릅', '모아': '모읍', '잠가': '잠급', '담가': '담급',
        '놀라': '놀랍', '들러': '들릅', '치러': '치릅', '아니에': '아닙', '놔': '놓습', '건너': '건넙', '거예': '것입', '게 아니에': '것이 아닙'}
+NA_OK = ('끝나', '나타나', '일어나', '빛나', '만나', '떠나', '지나', '늘어나', '벗어나', '생겨나', '드러나', '태어나', '살아나', '깨어나', '어긋나', '뛰어나', '자라나', '피어나', '일나', '혼나', '화나', '신나', '티나', '소리나', '생각나', '기억나', ' 나')
 QKEEP = set('까나가죠지')
 def conv(stem, q):
     """stem: 「요」 앞 한글 덩어리. 바꾼 문자열(「니다」 포함) 또는 None."""
@@ -44,6 +45,7 @@ def conv(stem, q):
         if x == '어': return stem[:-2] + withB(p) + end                                # 바뀌어 → 바뀝
         return None
     if f: return None
+    if x == '게' and p == '을' and len(stem) > 2: return stem[:-2] + '겠습' + end
     if x == '게' and pd and pd[2] == 8: return stem[:-2] + com(pd[0], pd[1], 0) + '겠습' + end
     if x in '라러' and pd and pd[2] == 8 and len(stem) >= 2: return stem[:-2] + com(pd[0], pd[1], 0) + '릅' + end   # 르 불규칙
     if x == '워':
@@ -54,25 +56,26 @@ def conv(stem, q):
     if x == '돼': return stem[:-1] + '됩' + end
     if x in '내빼깨' or stem.endswith('없애'): return stem[:-1] + withB(x) + end
     if x in '봐와': return stem[:-1] + withB(setV(x, O)) + end
-    if x in '줘둬꿔춰눠궈': return stem[:-1] + withB(setV(x, U)) + end
+    if x in '줘둬꿔춰눠궈뤄': return stem[:-1] + withB(setV(x, U)) + end
     if m == YEO and x not in '며여' or x == '여':
         if x in '켜펴' and not (p and is_h(p)): return stem[:-1] + withB(x) + end
         if x == '여' and not pd: return None
         return stem[:-1] + withB(setV(x, I)) + end
     if x in '가나사자타차라' and pd is not None or x in '가사자타차' :
-        if x == '나' and pd and pd[2] == 20: return None                                # ~있나요/했나요
+        if x == '나' and not stem.endswith(NA_OK): return None                          # ~있나요/되나요 는 질문
         if x in '가나' and p in '는은인던건': return None                              # ~는가요/~ㄴ가요
         return stem[:-1] + withB(x) + end
     return None
 NOUN = ('필요', '중요', '주요', '개요', '소요', '수요', '강요', '동요', '불필요')
-PAT = re.compile(r'([가-힣]+)요(?=([.?!,\'"<)\]」』”’…~\s\\]|$))')
+PAT = re.compile(r'([가-힣]+)요(?=([.?!,\'"<)\]」』”’…~\s\\`]|$))')
+PAT2 = re.compile(r'(?<=[0-9A-Za-z%)>}\]])(이에요|예요)(?=([.?!,\'"<)\]」』”’…~\s\\`]|$))')   # 숫자·기호 뒤 「예요」
 def convert(text):
     def rep(m):
         w = m.group(1); nxt = m.group(2) or ''
         if (w + '요').endswith(NOUN): return m.group(0)
         r = conv(w, nxt == '?')
         return r if r else m.group(0)
-    return PAT.sub(rep, text)
+    return PAT2.sub(lambda m: '입니까' if m.group(2) == '?' else '입니다', PAT.sub(rep, text))
 if __name__ == '__main__':
     args = sys.argv[1:]; write = '--write' in args; files = [a for a in args if not a.startswith('--')]
     for f in files:

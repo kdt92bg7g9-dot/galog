@@ -208,14 +208,14 @@ export default function ModeProgressPanel({ progress }: { progress: ModeProgress
           ))}
         </ul>
       ) : (
-        <p className="sub-2 mt-1.5">아직 점수를 준 활동이 없어요. 위의 오늘의 할 일부터 해 보세요.</p>
+        <p className="sub-2 mt-1.5">아직 점수를 준 활동이 없습니다. 위의 오늘의 할 일부터 해 보세요.</p>
       )}
 
       <p className="sub-2 mt-1.5">
-        점수는 저장된 기록에서 다시 계산해요. 조작할 수 없고, 기기를 바꿔도 같은 값이 나와요.
+        점수는 저장된 기록에서 다시 계산합니다. 조작할 수 없고, 기기를 바꿔도 같은 값이 나옵니다.
       </p>
       <p className="sub-2 mt-1">
-        위의 숫자를 누르면 그 숫자가 무엇인지, 어떤 자산이 들어 있는지 볼 수 있어요.
+        위의 숫자를 누르면 그 숫자가 무엇인지, 어떤 자산이 들어 있는지 볼 수 있습니다.
       </p>
     </section>
   );
