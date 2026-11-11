@@ -322,6 +322,8 @@
   }
   var dockEdit = false;
   function renderDock() {
+    /* 모바일 「편집」 단추를 인사 문장 줄에 맞추기 위한 위치값 */
+    try { var ld = $('os-lede'), mn = $('os-main'); if (ld && mn) mn.style.setProperty('--lede-top', Math.max(0, ld.offsetTop + (ld.offsetHeight - 30) / 2) + 'px'); } catch (e) {}
     var d = $('os-dock');
     d.classList.toggle('hide', P.dock === false);
     var cur = location.pathname;

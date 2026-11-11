@@ -557,3 +557,33 @@ html[data-ds-theme="light"] #os-main details.os-info .oi-logo.lg-lt{display:bloc
   #os-main #os-dock.mac .dk.mc.tool.dkdone{opacity:1;background:var(--os-accent,#C3B4F2)}
   #os-main #os-dock.mac .dk.mc.tool.dkdone .tip{color:#111;opacity:1!important}
 }
+/* 홈 「편집」 위치(v3.14.12): 타일 아래 한가운데 대신, 인사 문장과 같은 줄 오른쪽 끝에 조용히 */
+@media (max-width:700px){
+  #os-main{position:relative}
+  #os-main #os-dock.mac{position:static}
+  #os-main #os-dock.mac .shelf{position:static}
+  #os-main #os-dock.mac .dk.mc.tool{position:absolute!important;right:0;top:var(--lede-top,96px);margin:0!important;justify-self:auto;grid-column:auto;height:30px!important;min-height:30px;padding:0 12px!important;background:rgba(244,243,239,.08);opacity:.9;z-index:2}
+  #os-main #os-dock.mac .dk.mc.tool .mi.t{display:grid!important;width:14px!important;height:14px!important;min-width:14px}
+  #os-main #os-dock.mac .dk.mc.tool .mi.t svg{width:13px;height:13px}
+  #os-main #os-dock.mac .dk.mc.tool .tip{font-size:12px}
+  #os-main #os-lede{padding-right:76px;box-sizing:border-box}
+}
+@media (max-width:700px){
+  #os-main #os-dock.mac .dk.mc.tool{background:rgba(244,243,239,.09)!important;border-radius:999px!important}
+  #os-main #os-dock.mac .dk.mc.tool.dkdone{background:#C3B4F2!important;opacity:1}
+  #os-main #os-dock.mac .dk.mc.tool.dkdone .tip,#os-main #os-dock.mac .dk.mc.tool.dkdone .mi.t{color:#111!important;opacity:1!important}
+}
+/* 편집 모드 v3(v3.14.12): 어긋나던 색 테두리를 없애고, 타일이 서비스 색으로 은은히 빛나며 천천히 숨 쉬듯 움직여요. 배지는 톡 튀어나와요. */
+#os-main #os-dock.mac .mc.ed .mi,#os-main #os-dock.mac .mc.ed.off .mi{box-shadow:none!important;outline:none!important}
+#os-main #os-dock.mac .mc.ed:not(.off) .mi svg{filter:drop-shadow(0 0 10px color-mix(in srgb,var(--scd,#C3B4F2) 70%,transparent))}
+#os-main #os-dock.mac .mc.ed,#os-main #os-dock.mac:not(.intro) .mc.ed{animation:dkBreathe 1.8s ease-in-out infinite!important}
+#os-main #os-dock.mac .mc.ed:nth-child(2n){animation-delay:-.45s!important}
+#os-main #os-dock.mac .mc.ed:nth-child(3n){animation-delay:-.9s!important}
+#os-main #os-dock.mac .mc.ed.off{animation:none!important}
+#os-main #os-dock.mac .mc.ed.off .mi{opacity:.3;filter:grayscale(1)}
+#os-main #os-dock.mac .mc.ed .bdg{top:-6px!important;right:-6px!important;width:22px!important;height:22px!important;border-radius:50%;background:rgba(30,30,38,.92)!important;color:#F4F3EF!important;border:1px solid rgba(244,243,239,.28);box-shadow:0 4px 10px rgba(0,0,0,.5)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:dkPop .38s cubic-bezier(.2,1.7,.4,1) both}
+#os-main #os-dock.mac .mc.ed.off .bdg{background:var(--scd,#C3B4F2)!important;color:#111!important;border-color:transparent}
+#os-main #os-dock.mac .mc.ed:active .mi{transform:scale(.9)}
+@keyframes dkBreathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-3px) scale(1.03)}}
+@keyframes dkPop{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#os-main #os-dock.mac .mc.ed{animation:none!important}#os-main #os-dock.mac .mc.ed .bdg{animation:none}}
