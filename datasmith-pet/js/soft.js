@@ -74,9 +74,10 @@ window.PetSoft = (function () {
     <div class="sf-top">
       <div class="sf-av">${ic('paw')}</div>
       <div class="sf-who"><b>${esc(S.pet.name)}</b><span>${sub}</span></div>
-      <div class="sf-state ${st.tone}">${ic(st.icon)}<div><b>${st.label}</b><span>${esc(st.why)}</span></div></div>
+      <button type="button" class="sf-sw" data-act="pet-picker" aria-label="프로필 전환" title="프로필 전환"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7"/></svg></button>
+      <details class="sf-sd"><summary class="sf-state ${st.tone}">${ic(st.icon)}<div><b>${st.label}</b><span>${esc(st.why)}</span></div><i class="sf-chev" aria-hidden="true"></i></summary>
+        <p class="sf-gl" data-glance="pet">${esc(glance(st, ts))}</p></details>
     </div>
-    <p class="sf-gl" data-glance="pet">${esc(glance(st, ts))}</p>
     <div class="sf-tiles">
       <button class="sf-tile" data-act="route" data-v="food"><span class="sf-ico">${ic('bowl')}</span><span class="sf-k">밥·간식</span><span class="sf-v">${feedN}<small>번</small></span><span class="sf-d">${ts.kcal != null ? ts.kcal + 'kcal' : '오늘 기록 ' + (feedN ? '있습니다' : '없습니다')}</span>${spark(feed7)}</button>
       <button class="sf-tile" data-act="route" data-v="water"><span class="sf-ico">${ic('drop')}</span><span class="sf-k">물</span>${ts.goal ? `<span class="sf-vr">${ring(wPct, wPct >= 70 ? 'ok' : wPct >= 40 ? 'warn' : 'low')}<span class="sf-v">${ts.has ? wMl : '—'}<small>ml</small></span></span>` : `<span class="sf-v">${ts.has ? wMl : '—'}<small>ml</small></span>`}<span class="sf-d">${ts.goal ? '하루 목표 ' + ts.goal + 'ml' : '오늘 기록 ' + (ts.has ? '있습니다' : '없습니다')}</span>${ts.goal ? '' : spark(w7)}</button>
