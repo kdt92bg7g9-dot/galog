@@ -173,3 +173,20 @@ html[data-theme="light"] #os-onb .oc{background:#fff}
 html[data-theme="light"] #os-onb .ob{background:linear-gradient(to top,#F4F3EF 70%,transparent)}
 @media (min-width:640px){#os-onb .ol.two{grid-template-columns:repeat(3,minmax(0,1fr))}}
 #os-onb .oc .om{min-height:26px!important;height:26px;line-height:1;display:inline-flex;align-items:center}
+
+/* 관심 분야 고르기 2단계: ① 분야(같은 규격·같은 색 아이콘) ② 서비스 마크(A/·B/…) + 한국어 키워드 */
+#os-onb .oc.ct{flex-direction:row;align-items:center;gap:14px;padding:16px 48px 16px 16px;min-height:76px}
+#os-onb .oc.ct .oi.ci{flex:none;width:48px;height:48px;border-radius:15px;color:var(--os-accent);background:color-mix(in srgb,var(--os-accent) 18%,transparent)}
+html[data-theme="light"] #os-onb .oc.ct .oi.ci{color:var(--os-accent);background:color-mix(in srgb,var(--os-accent) 13%,#fff)}
+#os-onb .oc.ct .oi.ci svg{width:24px;height:24px}
+#os-onb .oc.ct .otx{display:flex;flex-direction:column;gap:3px;min-width:0;text-align:left}
+#os-onb .oc.ct .otx b{font-size:17px;font-weight:800}#os-onb .oc.ct .otx small{font-size:13px;line-height:1.45;color:var(--mid,#8E8D8A)}
+#os-onb .oc.ct i{top:50%;margin-top:-11px}
+#os-onb .oc.ct.on{border-color:var(--os-accent);background:color-mix(in srgb,var(--os-accent) 12%,var(--coal,#141416))}
+html[data-theme="light"] #os-onb .oc.ct.on{background:color-mix(in srgb,var(--os-accent) 8%,#fff)}
+#os-onb .oc.ct.on i{background:var(--os-accent);border-color:var(--os-accent);color:#0A0A0B}
+html[data-theme="light"] #os-onb .oc.ct.on i{color:#fff}
+#os-onb .oc.sv .oi.mk{background:none!important;width:40px;height:40px;border-radius:0}
+#os-onb .oc.sv .oi.mk svg{width:40px;height:40px}
+#os-onb .ogt{font-size:15px;font-weight:800;opacity:1;margin-top:6px}
+@media (min-width:640px){#os-onb .og .ol.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
