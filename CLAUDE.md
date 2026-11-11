@@ -21,3 +21,4 @@ SQL 실행 (Supabase 연결 사용 — 2026-11-11 대표 지시)
 - 프로젝트: 스테이징 `ocxnznvfunoorxyrfjnl`(datasmith-staging) · 운영 `rnyfvhttbqkuaixotloc`(datasmith).
 - 순서: ① 실행 전 상태 확인(필요한 표·함수가 있는지, 이미 적용됐는지) ② 스테이징 실행 → 결과 직접 확인 ③ 운영에서 무엇이 바뀌는지 한 줄로 알리고, 대표가 「실행해」라고 한 뒤에만 운영 실행 → 결과 확인 후 보고.
 - 이용자 데이터를 바꾸거나 지우는 SQL은 백업 + 되돌리기 파일이 있을 때만(OPERATING_RULES 18). 파일은 지금처럼 sql/ 에 남기고 GitHub 에도 올린다.
+- **웹에서 작동하지 않는 기능은 화면·안내·약관에 절대 보이지 않는다.** 앱 전환은 염두에 두고 개발하되, 앱에서만 되는 것은 `docs/APP-CONVERSION-BACKLOG.md` 에만 적고, 대표가 물어볼 때 정리해서 함께 작업한다.
