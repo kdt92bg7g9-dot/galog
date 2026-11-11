@@ -259,3 +259,9 @@ psql로 실행할 때는 이 파일들을 쓰지 말고 000-master-all-in-one.sq
 - https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1086-abuse-guard.sql
 - 되돌리기: https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1086-abuse-guard-rollback.sql (1085 를 되돌릴 땐 이것 먼저)
 - 선행: 1085 · 1068 · (있으면) 1084.
+
+## 1087 공격용 코드 입력 경고 · 3번이면 자동 이용 제한 (권장, 1086 다음에 실행)
+- 화면이 스크립트·SQL 공격·시스템 명령·자동화 요청 코드가 든 글의 저장을 막을 때 경고 1회 기록(원문 미저장), 90일 안 3번이면 자동 이용 제한 + 최고관리자 알림. 관리자 화면 「부정 이용 감시」에 최근 경고 목록.
+- https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1087-input-strikes.sql
+- 되돌리기: https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1087-input-strikes-rollback.sql
+- 선행: 1086. 실행 전에도 화면의 저장 막기·사유 안내는 동작(경고 횟수 기록·자동 제한만 안 됨).

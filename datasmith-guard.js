@@ -3,7 +3,10 @@
    · 전화번호·주민등록번호 형식·이메일·카드·계좌·상세 도로명주소는 가려서(마스킹) 저장합니다.
    · 모두 이 기기(브라우저)에서만 검사합니다. 입력 내용을 서버·외부 API 로 보내지 않습니다.
    · 한계: 브라우저 검사라 우회될 수 있어, 서버 측 검사(SQL)는 2단계에서 보강합니다.
-   사용: DS_GUARD.screen([제목, 본문]) → { ok, message, values, masked } */
+   · (v3.11.0) 웹페이지 조작·데이터베이스 공격·시스템 명령·자동화 요청 같은 「공격용 코드」가 있으면 등록을 막고 사유를 알려 줍니다.
+     막힐 때마다 경고 1회가 서버에 기록되고(SQL 1087), 90일 안에 3번이면 계정 이용이 자동으로 제한됩니다(최고관리자 알림).
+     참고: DATASMITH 화면은 입력한 글을 항상 글자로만 보여 줘서(코드로 실행하지 않음) 막지 못한 코드도 실행되지는 않아요.
+   사용: DS_GUARD.screen([제목, 본문]) → { ok, message, values, masked, code } */
 (function (root) {
   var MSG_BAD = '커뮤니티 정책에 맞지 않는 표현(욕설·비방·위협)이 포함되어 있어요. 표현을 바꿔 다시 등록해 주세요.';
   var MSG_PII = '개인정보로 보이는 부분은 가려서 등록했어요.';
@@ -29,6 +32,37 @@
     for (var j = 0; j < STRONG.length; j++) if (s.indexOf(STRONG[j]) > -1) return true;
     return false;
   }
+  /* 공격용 코드 — 오탐을 줄이려고 「실행·공격 모양」만 찾습니다(코드라는 단어나 일반 문장은 통과) */
+  var CODE = [
+    ['웹페이지 조작 코드(스크립트)', /<\s*\/?\s*(?:script|iframe|object|embed|applet|meta|base|form)\b|<[^>]{0,80}\bon(?:error|load|click|mouse\w+|focus|blur|key\w+|submit|animation\w*)\s*=|javascript\s*:|vbscript\s*:|data\s*:\s*text\/html|document\s*\.\s*(?:cookie|write|domain)|(?:local|session)Storage\s*\.|\beval\s*\(|new\s+Function\s*\(|String\.fromCharCode\s*\(|\bexpression\s*\(|srcdoc\s*=/i],
+    ['데이터베이스 공격 코드(SQL)', /['"`]\s*(?:or|and)\s+['"`]?\w+['"`]?\s*=\s*['"`]?\w+|\bunion\s+(?:all\s+)?select\b|;\s*(?:drop|truncate|alter|delete\s+from|insert\s+into|update\s+\w+\s+set)\b|\b(?:drop|truncate)\s+(?:table|database|schema)\b|\bsleep\s*\(\s*\d+\s*\)|\bpg_sleep\s*\(|\bwaitfor\s+delay\b|\bxp_cmdshell\b|\binformation_schema\b/i],
+    ['시스템 명령·악성 코드', /\brm\s+-rf\s+[\/~*]|(?:curl|wget)\s+[^\n|]{1,200}\|\s*(?:ba|z)?sh\b|\bpowershell(?:\.exe)?\s+[^\n]{0,40}-(?:e|enc|encodedcommand)\b|\binvoke-(?:expression|webrequest)\b|\biex\s*\(|\bnc(?:at)?\s+-[el]\b|\/bin\/(?:ba)?sh\s+-i|<\?php|\bbase64_decode\s*\(|\bshell_exec\s*\(|\bsystem\s*\(\s*['"]|\bos\.system\s*\(|\bsubprocess\.|\bcoinhive\b|\bcryptonight\b|\bmshta\b|\bcertutil\s+-urlcache/i],
+    ['자동화 요청·인증 정보 코드', /\bset(?:Interval|Timeout)\s*\([^)]{0,200}\b(?:fetch|XMLHttpRequest|axios|\.rpc|\.from)\b|\b(?:fetch|axios\.\w+)\s*\(\s*['"`]https?:\/\/[^'"`]*(?:supabase|datasmith)|\bservice_role\b|\beyJhbGciOi[\w-]{10,}\.[\w-]{20,}\.[\w-]{10,}|\bsb_secret_\w+|\bAuthorization\s*:\s*Bearer\s+\S{20,}/i]
+  ];
+  function hasCode(text) {
+    var t = String(text || ''); if (t.length < 6) return null;
+    var d = t; try { d = t.replace(/&#x?([0-9a-f]+);?/gi, function (m, n) { return String.fromCharCode(parseInt(n, /x/i.test(m) ? 16 : 10)); }).replace(/%3c/gi, '<').replace(/%3e/gi, '>'); } catch (e) {}
+    for (var i = 0; i < CODE.length; i++) { try { if (CODE[i][1].test(d)) return CODE[i][0]; } catch (e) {} }
+    return null;
+  }
+  var MSG_CODE = function (why) { return '보안 정책에 따라 등록하지 않았어요 — 사유: ' + why + '로 보이는 내용이 있어요. 이런 내용은 서비스 안에서 실행되지 않으며, 같은 일이 3번 반복되면 계정 이용이 자동으로 제한돼요. 실수였다면 해당 부분을 지우고 다시 등록해 주세요.'; };
+  var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co', SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-', lastStrike = 0;
+  /* 경고 기록(서버) — 3번이면 서버가 계정 이용을 제한. 결과를 화면에 한 번 더 알려 줌 */
+  function strike(why) {
+    try {
+      if (typeof window === 'undefined' || Date.now() - lastStrike < 4000) return; lastStrike = Date.now();
+      if (!window.supabase || !window.supabase.createClient) return;
+      var sb = window.__dsGateSb || window.__dsGuardSb || (window.__dsGuardSb = window.supabase.createClient(SB_URL, SB_KEY));
+      sb.rpc('ds_input_strike', { p_kind: location.pathname.split('/')[1] || 'home', p_reason: why }).then(function (r) {
+        if (r.error || !r.data) return;
+        var d = r.data, el = document.createElement('div');
+        el.setAttribute('role', 'alert');
+        el.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483000;max-width:min(92vw,520px);padding:14px 16px;border-radius:12px;background:#2A1416;color:#FFE3E0;border:1px solid #E5697A;font:13.5px/1.6 system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35)';
+        el.textContent = d.restricted ? '보안 경고가 ' + d.limit + '번 쌓여 계정 이용이 제한됐어요. 메신저나 admin@datasmith.co.kr 로 문의해 주세요.' : '보안 경고 ' + d.count + '/' + d.limit + ' — ' + (d.limit - d.count) + '번 더 반복되면 계정 이용이 자동으로 제한돼요.';
+        document.body.appendChild(el); setTimeout(function () { el.remove(); if (d.restricted) location.reload(); }, d.restricted ? 3500 : 6000);
+      }, function () {});
+    } catch (e) {}
+  }
   function star(n) { return new Array(n + 1).join('*'); }
   /* 개인정보 마스킹 — 가린 종류를 types 에 모읍니다. */
   function mask(text) {
@@ -46,12 +80,44 @@
   /* 여러 입력(제목·본문 등)을 한 번에 검사 */
   function screen(texts) {
     var list = Array.isArray(texts) ? texts : [texts], i;
+    for (i = 0; i < list.length; i++) { var why = hasCode(list[i]); if (why) { strike(why); return { ok: false, message: MSG_CODE(why), values: list, masked: [], code: why }; } }
     for (i = 0; i < list.length; i++) if (hasBad(list[i])) return { ok: false, message: MSG_BAD, values: list, masked: [] };
     var vals = [], all = [];
     for (i = 0; i < list.length; i++) { var r = mask(list[i]); vals.push(r.text); r.types.forEach(function (x) { all.indexOf(x) < 0 && all.push(x); }); }
     return { ok: true, message: all.length ? MSG_PII + ' (' + all.join('·') + ')' : '', values: vals, masked: all };
   }
-  var api = { screen: screen, hasBad: hasBad, mask: mask, MSG_BAD: MSG_BAD };
+  /* (v3.11.0) 모든 서비스 공통 저장 막기 — 저장·등록 버튼을 누를 때 같은 카드·창 안의 글 칸에 공격용 코드가 있으면
+     그 버튼 동작을 멈추고 사유를 보여 준 뒤 경고 1회를 기록해요. 입력한 글은 지우지 않아요(이용자가 직접 고침). */
+  function notice(msg) {
+    var el = document.getElementById('ds-guard-msg'); if (el) el.remove();
+    el = document.createElement('div'); el.id = 'ds-guard-msg'; el.setAttribute('role', 'alert');
+    el.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 70px);transform:translateX(-50%);z-index:2147483000;max-width:min(92vw,540px);padding:14px 16px;border-radius:12px;background:#2A1416;color:#FFE3E0;border:1px solid #E5697A;font:13.5px/1.6 system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35)';
+    el.textContent = msg; document.body.appendChild(el); setTimeout(function () { if (el.isConnected) el.remove(); }, 8000);
+  }
+  var SAVE = /저장|등록|올리기|올려|보내기|보내|추가|적용|완료|게시|작성|반영|변환|만들기|시작|제출|확인|수정/, NOT = /취소|닫기|삭제|지우|뒤로|나가기|로그아웃|자세히|접기/;
+  function attach() {
+    if (typeof document === 'undefined' || document.__dsGuardOn) return; document.__dsGuardOn = 1;
+    if (/^\/(admin-|policies\/|login|404)/.test(location.pathname)) return;
+    document.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest && e.target.closest('button,[role=button],input[type=submit]'); if (!b) return;
+      var lab = (b.textContent || b.value || b.getAttribute('aria-label') || '').trim();
+      if (!SAVE.test(lab) || NOT.test(lab)) return;
+      var scope = b.closest('form,[role=dialog],.modal,.sheet,.m-body,.card,.panel,section') || document.body;
+      if (scope.classList && scope.classList.contains('m-foot')) scope = scope.parentNode;
+      var dlg = b.closest('[role=dialog],.modal,.sheet'); if (dlg) scope = dlg;
+      var fs = scope.querySelectorAll('textarea,input:not([type]),input[type=text],input[type=search],input[type=url],[contenteditable=true]');
+      for (var i = 0; i < fs.length; i++) {
+        var v = fs[i].value != null ? fs[i].value : fs[i].textContent, why = v && hasCode(v);
+        if (why) {
+          e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+          try { fs[i].style.outline = '2px solid #E5697A'; fs[i].focus({ preventScroll: false }); } catch (x) {}
+          notice(MSG_CODE(why)); strike(why); return;
+        }
+      }
+    }, true);
+  }
+  if (typeof window !== 'undefined' && typeof document !== 'undefined') { if (document.body) attach(); else document.addEventListener('DOMContentLoaded', attach); }
+  var api = { screen: screen, hasBad: hasBad, hasCode: hasCode, mask: mask, MSG_BAD: MSG_BAD };
   root.DS_GUARD = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

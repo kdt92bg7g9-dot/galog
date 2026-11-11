@@ -40,7 +40,7 @@ jobs:
             --exclude='sql' --exclude='scripts' --exclude='_headers' --exclude='_redirects' \
             --exclude='ENV-NOTIFY-SETUP.txt' --exclude='GITHUB-PAGES-SETUP.txt' --exclude='README.md' \
             --exclude='package.json' --exclude='package-lock.json' --exclude='VERSION' --exclude='.gitignore' \
-            --exclude='/OPERATING_RULES.md' --exclude='/CLAUDE.md' \
+            --exclude='/OPERATING_RULES.md' --exclude='/CLAUDE.md' --exclude='/docs' --exclude='/SECURITY.md' --exclude='/intro-media/src' \
             --exclude='/DESIGN-SYSTEM-v3.md' --exclude='.DS_Store'
           touch _site/.nojekyll
           test -f _site/index.html && test -f _site/404.html && test -d _site/datasmith-asset/_next

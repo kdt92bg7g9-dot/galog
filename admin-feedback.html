@@ -57,7 +57,7 @@ label.tiny{font-size:11px;color:var(--mid)}input[type=number]{font:inherit;font-
     <p class="sub" style="margin-top:8px">※ 자동 발급을 끄면 체험이 끝난 이용자에게 설문·코드 대신 「플랜 업그레이드」 버튼만 보여요. 발급 화면에는 「자동 발급 코드로 받은 멤버십 권한은 정책에 따라 회수될 수 있고, 회수 최소 30일 전에 공지한다」는 안내가 함께 표시돼요. 발급된 코드는 회원·멤버십 관리의 코드 목록에서 메모 「[자동 발급]」으로 확인하고 중지할 수 있어요. 추천 등급은 체험 기간에 쓴 서비스 수가 모두 들어가는 가장 작은 등급이에요. 최대 등급을 넘거나, 같은 이메일로 받은 적이 있거나, 체험 중 기록이 없으면 「팀 확인」으로 넘어가고 알림센터에 알려 드려요(이용자는 메신저로 문의).</p>
   </div>
   <div class="card" id="guard"><h2>부정 이용 감시 · 계정 이용 제한</h2>
-    <p class="sub">같은 IP 에서 자동 발급·설문이 몰리거나 사람이 할 수 없는 속도로 요청하면 그 IP 를 막고 계정 이용을 제한해요. 제한된 계정은 풀기 전까지 서비스 화면을 쓸 수 없어요(메신저 문의는 가능). IP 는 되돌릴 수 없는 값으로만 저장해요.</p>
+    <p class="sub">스크립트·SQL 공격·시스템 명령 같은 공격용 코드를 입력하면 저장을 막고 경고하며, 3번이면 자동 제한해요. 같은 IP 에서 자동 발급·설문이 몰리거나 사람이 할 수 없는 속도로 요청하면 그 IP 를 막고 계정 이용을 제한해요. 제한된 계정은 풀기 전까지 서비스 화면을 쓸 수 없어요(메신저 문의는 가능). IP 는 되돌릴 수 없는 값으로만 저장해요.</p>
     <div id="gd-box" style="margin-top:10px">불러오는 중이에요</div>
     <div class="row" style="align-items:flex-end">
       <label class="tiny">감시<br><select id="gd-on"><option value="1">켜기</option><option value="0">끄기</option></select></label>
@@ -178,7 +178,7 @@ async function dlTrial(){
   (r.data||[]).forEach(function(x){rows.push([x.created_at,x.ease,BAND[x.price_band]||x.price_band,x.price_krw,SVC[x.fav_service]||x.fav_service||'',x.improve,J(x.used_services),TIERN[x.recommended_tier]||'',CHN[x.choice]||'',J(x.selected_services),TIERN[x.issued_tier]||'',x.issued_at,RR[x.review_reason]||'',x.code,x.code_status,x.redeemed?'적용':'미적용',x.trial_ended_at,x.app_version,x.anon])});
   download('datasmith-체험종료설문-'+stamp()+'.csv',rows);msg((r.data||[]).length+'건을 내려받았어요. 이메일은 포함되지 않아요.');
 }
-var GR={ip_issue_burst:'같은 IP 자동 발급 몰림',ip_survey_burst:'같은 IP 설문 몰림',too_fast:'비정상적으로 빠른 요청',blocked_ip:'차단된 IP 에서 요청',manual:'관리자 직접 제한'};
+var GR={ip_issue_burst:'같은 IP 자동 발급 몰림',ip_survey_burst:'같은 IP 설문 몰림',too_fast:'비정상적으로 빠른 요청',blocked_ip:'차단된 IP 에서 요청',manual:'관리자 직접 제한',malicious_input:'공격용 코드 입력 경고 3번'};
 async function loadGuard(){
   var r=await sb.rpc('ds_guard_admin_list');
   if(r.error){$('gd-box').innerHTML='<p class="sub">불러오지 못했어요 — '+esc(r.error.message)+' (SQL 1086 적용 여부를 확인하세요)</p>';return}
@@ -186,6 +186,10 @@ async function loadGuard(){
   h+='<h2>이용 제한 중인 계정 ('+(d.accounts||[]).length+')</h2>'+((d.accounts||[]).length?'<div class="tw"><table><tr><th>계정</th><th>사유</th><th>내용</th><th>IP(앞자리)</th><th>제한 시각</th><th></th></tr>'+d.accounts.map(function(a){return '<tr><td>'+esc(a.who)+'</td><td>'+esc(GR[a.reason]||a.reason)+'</td><td>'+esc(a.detail||'')+'</td><td>'+esc(a.ip||'—')+'</td><td>'+esc(String(a.at||'').slice(0,16).replace('T',' '))+'</td><td><button data-lu="'+esc(a.user_id)+'">풀기</button></td></tr>'}).join('')+'</table></div>':'<p class="sub">없어요</p>');
   h+='<h2 style="margin-top:14px">차단된 IP ('+(d.ips||[]).length+')</h2>'+((d.ips||[]).length?'<div class="tw"><table><tr><th>IP(앞자리)</th><th>사유</th><th>제한 계정</th><th>차단 시각</th><th></th></tr>'+d.ips.map(function(b){return '<tr><td>'+esc(String(b.ip).slice(0,10))+'</td><td>'+esc(b.reason)+'</td><td>'+(b.accounts||0)+'</td><td>'+esc(String(b.at||'').slice(0,16).replace('T',' '))+'</td><td><button data-li="'+esc(b.ip)+'">풀기</button></td></tr>'}).join('')+'</table></div>':'<p class="sub">없어요</p>');
   if((d.lifted||[]).length)h+='<p class="sub" style="margin-top:10px">최근 푼 기록: '+d.lifted.slice(0,5).map(function(x){return esc(x.who)+'('+esc(GR[x.reason]||x.reason)+(x.note?' · '+esc(x.note):'')+')'}).join(', ')+'</p>';
+  var sr=await sb.rpc('ds_security_report');
+  if(!sr.error&&sr.data){var tw=sr.data.tables_without_rls||[];h+='<h2 style="margin-top:14px">보안 점검</h2><p class="sub">'+(tw.length?'행 보안(RLS)이 꺼진 표 '+tw.length+'개 — 외부에서 읽힐 수 있으니 확인이 필요해요: '+tw.map(esc).join(', '):'행 보안(RLS)이 꺼진 표가 없어요.')+'</p>';}
+  var st=await sb.rpc('ds_guard_admin_strikes');
+  if(!st.error&&(st.data||[]).length)h+='<h2 style="margin-top:14px">공격용 코드 입력 경고 (최근 '+st.data.length+'건)</h2><div class="tw"><table><tr><th>계정</th><th>화면</th><th>사유</th><th>누적</th><th>시각</th></tr>'+st.data.slice(0,30).map(function(x){return '<tr><td>'+esc(x.who)+'</td><td>'+esc(x.kind)+'</td><td>'+esc(x.reason)+'</td><td>'+(x.total||0)+'</td><td>'+esc(String(x.at||'').slice(0,16).replace('T',' '))+'</td></tr>'}).join('')+'</table></div><p class="sub">입력한 글 원문은 저장하지 않아요. 90일 안에 3번이면 자동으로 이용 제한돼요.</p>';
   $('gd-box').innerHTML=h;
   $('gd-on').value=c.enabled===false?'0':'1';$('gd-iss').value=c.ip_issue_limit||2;$('gd-sv').value=c.ip_survey_limit||4;$('gd-ms').value=c.min_issue_ms==null?1000:c.min_issue_ms;
 }
