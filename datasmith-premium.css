@@ -347,3 +347,60 @@ html[data-theme="light"] #os-dock.mac .sep{background:rgba(10,10,11,.16)}
 #os-notif .nrow .nbody.one{display:block}
 #os-notif .nrow .nmore{margin-left:6px;font-size:12px;font-weight:700;color:var(--os-accent);cursor:pointer;white-space:nowrap}
 #os-notif .nrow .nt{font-size:15px}
+
+/* ============================================================
+   홈 바로가기 「스테이지」(스테이징 시안, 자체 디자인): 화면 가운데 큼직한 마크 줄.
+   유리 선반·물결 확대·흔들림은 쓰지 않아요. 올린 마크만 떠오르고 서비스 색 빛이 번져요.
+   ============================================================ */
+#os-main #os-dock.mac{position:static!important;margin:clamp(36px,9vh,96px) 0 clamp(30px,7vh,80px)!important;pointer-events:auto;z-index:auto}
+#os-main{padding-bottom:60px!important}
+#os-dock.mac .shelf{gap:clamp(14px,2.4vw,28px);padding:0;border:0;border-radius:0;background:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none!important;align-items:flex-start;flex-wrap:wrap;justify-content:center;animation:none}
+#os-main #os-dock.mac .dk.mc{--b:clamp(76px,8.4vw,104px);width:var(--b)!important;height:var(--b)!important;margin-bottom:34px;transition:transform .32s cubic-bezier(.2,.9,.2,1),opacity .25s ease,filter .25s ease}
+#os-dock.mac .mc .mi{border-radius:26%;filter:none;box-shadow:0 10px 24px -14px rgba(0,0,0,.55);transition:box-shadow .3s ease}
+#os-dock.mac .mc .mi svg{border-radius:26%}
+/* 이름은 늘 아래에 */
+#os-dock.mac .mc .tip{position:absolute;left:50%;top:calc(100% + 10px);bottom:auto;transform:translateX(-50%)!important;padding:0;background:none;box-shadow:none;color:var(--white,#F4F3EF);font-size:14px;font-weight:700;letter-spacing:-.01em;opacity:.72!important;transition:opacity .2s ease,color .2s ease}
+html[data-theme="light"] #os-dock.mac .mc .tip{color:#1A1A1D}
+#os-dock.mac .mc .tip::after{display:none}
+@media (hover:hover){
+  #os-dock.mac .shelf:hover .mc:not(:hover){opacity:.45;filter:saturate(.6)}
+  #os-main #os-dock.mac .dk.mc:hover{transform:translateY(-10px)}
+  #os-dock.mac .mc:hover .mi{box-shadow:0 26px 44px -18px color-mix(in srgb,var(--scd,var(--os-accent)) 85%,transparent),0 0 0 2px color-mix(in srgb,var(--scd,var(--os-accent)) 70%,transparent)}
+  #os-dock.mac .mc:hover .tip{opacity:1!important;color:var(--scd,var(--os-accent))}
+  html[data-theme="light"] #os-dock.mac .mc:hover .tip{color:var(--scl,var(--os-accent))}
+}
+#os-main #os-dock.mac .dk.mc:active{transform:translateY(-2px) scale(.96)}
+/* 최근에 연 서비스: 이름 옆 작은 막대 */
+#os-main #os-dock.mac .mc .run{top:calc(100% + 34px);bottom:auto;left:50%;width:16px;height:3px;margin-left:-8px;border-radius:2px}
+/* 묶음 구분선은 빼고 간격으로만 */
+#os-dock.mac .sep{width:clamp(6px,1.6vw,22px);height:1px;background:none!important;margin:0}
+/* 편집: 흔들림 대신 점선 테두리 */
+#os-dock.mac .mc.ed,#os-dock.mac:not(.intro) .mc.ed{animation:none}
+#os-dock.mac .mc.ed .mi{outline:2px dashed color-mix(in srgb,var(--os-accent) 70%,transparent);outline-offset:5px}
+#os-dock.mac .mc.ed.off .mi{outline-color:var(--hair2,rgba(244,243,239,.3))}
+#os-dock.mac .mc .bdg{right:-8px;top:-8px;width:26px;height:26px;font-size:17px;background:var(--white,#F4F3EF);color:#0A0A0B}
+#os-dock.mac .mc.ed.off .bdg{background:var(--os-accent);color:#0A0A0B}
+/* 편집·완료 버튼은 작게 */
+#os-main #os-dock.mac .dk.mc.tool{--b:clamp(52px,5.6vw,64px);align-self:flex-start;margin-top:calc((clamp(76px,8.4vw,104px) - clamp(52px,5.6vw,64px)) / 2)}
+#os-dock.mac .mc.tool .mi.t{border-radius:50%;background:none;border:1.5px solid var(--hair2,rgba(244,243,239,.3))}
+#os-dock.mac .mc.tool .tip{font-size:12.5px;opacity:.6!important}
+/* 등장: 가운데에서 바깥으로 번지듯 */
+#os-dock.mac.intro .shelf>.mc{animation:stageIn .7s cubic-bezier(.2,1.2,.3,1) both}
+@keyframes stageIn{from{opacity:0;transform:translateY(30px) scale(.7)}to{opacity:1;transform:none}}
+/* 폰: 세 개씩 두 줄 */
+@media (max-width:719px){
+  #os-dock.mac .shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 6px;padding:0;justify-items:center;width:100%}
+  #os-main #os-dock.mac .dk.mc{--b:clamp(68px,20vw,86px);margin-bottom:36px}
+  #os-dock.mac .sep{display:none}
+  #os-dock.mac .mc .tip{font-size:13.5px;top:calc(100% + 8px)}
+  #os-main #os-dock.mac .mc .run{top:calc(100% + 31px);bottom:auto}
+  #os-main #os-dock.mac .dk.mc.tool{--b:44px;grid-column:1/-1;margin:0 0 30px}
+  #os-dock.mac .mc.tool .tip{display:block}
+}
+/* 안내 말풍선(토스트)이 바로가기를 가리지 않게 위쪽으로 */
+#os-toast{bottom:auto!important;top:calc(84px + env(safe-area-inset-top))}
+@media (prefers-reduced-motion:reduce){#os-dock.mac.intro .shelf>.mc{animation:none!important}}
+
+/* 왼쪽 메뉴: 설명 글은 빼고 이름만(글자 줄이기) */
+#os-drawer-nav .dr-sub{display:none!important}
+#os-drawer-nav a{min-height:44px}

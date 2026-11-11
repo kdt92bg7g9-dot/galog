@@ -330,7 +330,7 @@
     var cur = location.pathname;
     var hid = P.dockHide || [];
     d.classList.toggle('editing', !!dockEdit);
-    /* 맥 독(Dock) 모양: 유리판 위에 서비스 마크(A/·B/…)가 나란히, 올리면 커지고 이름표가 떠요. 묶음 사이는 가는 선으로 구분 */
+    /* 화면 가운데 큼직한 서비스 마크 줄: 올리면 그 마크만 떠오르고 빛이 번지며 나머지는 물러나요(자체 디자인 — 특정 OS 의 독 모양·확대 방식을 따라 하지 않아요) */
     var tile = function (a) {
       var st = appState(a.key), isH = hid.indexOf(a.key) >= 0, ti = esc(a.ti || a.name);
       var mk = '<span class="mi">' + ((window.DS_LOGO && window.DS_LOGO.mark ? window.DS_LOGO.mark(a.key, 56) : '') || APPICO[a.key] || esc(a.ko.charAt(0))) + '</span><span class="tip">' + ti + '</span>';
@@ -349,20 +349,6 @@
       + (dockEdit ? '<button type="button" class="dk mc tool dkdone" data-dkdone="1" aria-label="편집 완료"><span class="mi t">✓</span><span class="tip">완료</span></button>' : '<button type="button" class="dk mc tool dkpen" data-dkpen="1" aria-label="바로가기 편집"><span class="mi t"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span><span class="tip">편집</span></button>')
       + '</div>';
   }
-  /* 독 확대: 마우스가 가까운 아이콘일수록 커져요(터치 기기·움직임 줄이기에서는 끔) */
-  (function () {
-    var fine = window.matchMedia && window.matchMedia('(hover:hover) and (pointer:fine)').matches, calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches;
-    if (!fine || calm) return;
-    document.addEventListener('mousemove', function (e) {
-      var d = document.getElementById('os-dock'); if (!d || !d.classList.contains('mac')) return;
-      var sh = d.firstElementChild; if (!sh) return; var r = sh.getBoundingClientRect(), near = e.clientY > r.top - 70 && e.clientX > r.left - 60 && e.clientX < r.right + 60;
-      Array.prototype.forEach.call(sh.querySelectorAll('.mc'), function (b) {
-        if (!near) { b.style.removeProperty('--s'); return; }
-        var q = b.getBoundingClientRect(), dist = Math.abs(e.clientX - (q.left + q.width / 2)), s = 1 + 0.55 * Math.max(0, 1 - dist / 150);
-        b.style.setProperty('--s', s.toFixed(3));
-      });
-    }, { passive: true });
-  })();
   /* 튜토리얼에서 「바로가기 직접 정하기」를 누르면 편집 모드를 바로 켜 줘요(고른 즉시 내 계정에 저장, 「완료」로 마침) */
   window.DS_dockEdit = function () {
     if (P.dock === false) savePrefs({ dock: true });

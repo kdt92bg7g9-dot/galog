@@ -164,7 +164,7 @@ function __dsMountSvc() {
       '#ds-svc .on{background:rgba(15,23,42,.07);color:#0f172a;font-weight:700}',
       '#ds-svc i{width:8px;height:8px;border-radius:50%;flex:0 0 8px}',
       '#ds-svc .g{display:flex;align-items:baseline;gap:6px;font-size:11px;font-weight:700;letter-spacing:.04em;color:#475569;padding:10px 10px 4px}','#ds-svc .g em{font-style:normal;font-weight:500;letter-spacing:0;color:#98A1B0}',
-      '#ds-svc small{display:block;font-size:11px;font-weight:400;color:#69737F;margin-top:1px}'
+      '#ds-svc small{display:none;font-size:11px;font-weight:400;color:#69737F;margin-top:1px}'
     ].join('');
     document.head.appendChild(st);
   }
