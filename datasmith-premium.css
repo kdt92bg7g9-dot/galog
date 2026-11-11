@@ -471,3 +471,9 @@ html[data-theme="dark"] #os-search .os-sheet,html:not([data-theme="light"]) #os-
 
 /* 홈 왼쪽 메뉴 숨김(스테이징 시안) */
 #os-drawer,#os-drawer-ov{display:none!important}
+
+/* 홈 바닥: 링크 아래 운영자 정보(이메일·대표자·저작권) — 링크보다 한 단계 어두운 글씨, 왼쪽 정렬 */
+#os-main .foot{justify-content:flex-start}
+#os-main .os-info{display:flex;flex-direction:column;align-items:flex-start;gap:3px;margin-top:14px;font-size:12px;line-height:1.7;text-align:left;color:var(--mid,#8E8D8A);opacity:.62}
+#os-main .os-info a{color:inherit;text-decoration:none}
+#os-main .os-info a:hover{text-decoration:underline}
