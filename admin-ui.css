@@ -1,0 +1,31 @@
+/* DATASMITH 관리 화면 공통 모양 (v3.12.0)
+   · 각 관리 화면의 <head> 맨 끝에서 불러와, 화면마다 달랐던 제목·카드·표·막대·탭을 같은 모양으로 맞춥니다.
+   · 새 관리 화면을 만들 때도 이 파일을 불러오고, 탭이 필요하면 아래 .tabs 를 쓰세요. */
+.wrap{max-width:1120px}
+.tag{margin-bottom:2px}
+h1{font-size:22px;letter-spacing:-.01em}
+.card{border-radius:10px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.kpi{border-radius:10px}
+button,select,input,textarea{border-radius:8px}
+button:focus-visible,select:focus-visible,input:focus-visible,.tabs button:focus-visible{outline:2px solid var(--gold,#E3C98F);outline-offset:2px}
+.tw{max-width:100%}
+table{border-radius:8px}
+/* 탭: 긴 화면을 기능별로 나눕니다 */
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin:18px 0 6px;border-bottom:1px solid var(--hair);position:sticky;top:0;background:var(--bg,#0A0A0B);z-index:4;padding-top:6px}
+.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;padding:12px 16px;color:var(--mid,#8E8D8A);background:none;font-size:13px}
+.tabs button:hover{color:var(--white,#F4F3EF);border-color:transparent;border-bottom-color:var(--hair2)}
+.tabs button[aria-selected=true]{color:var(--white,#F4F3EF);border-bottom-color:var(--gold,#E3C98F)}
+.tabpane[hidden]{display:none!important}
+/* 막대 그래프: 글자 줄바꿈 없이, 0이어도 빈 칸이 보이게 */
+.bar{grid-template-columns:minmax(92px,170px) 1fr 56px;gap:12px}
+.bar>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar em{display:block;height:10px;background:rgba(244,243,239,.1);border-radius:5px;overflow:hidden}
+.bar em i{display:block;height:10px;background:var(--gold,#E3C98F);border-radius:5px;min-width:0}
+.bar>span:last-child{font-variant-numeric:tabular-nums}
+/* 집계 화면: 넓은 화면에서는 카드를 2열로 */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:16px;align-items:start}
+.grid2>.kpis,.grid2>.full{grid-column:1/-1}
+.grid2>.card{margin-top:0}
+.grid2>.card:has(table){grid-column:1/-1}
+@media(max-width:720px){.grid2{grid-template-columns:1fr}.tabs button{padding:11px 12px}}

@@ -40,7 +40,13 @@ main iframe{width:100%;height:100%;border:0;background:var(--bg);display:block}
 body.chk header,body.chk #nav,body.chk #main{visibility:hidden}
 #blocked a,#blocked button{display:inline-block;margin:6px 4px 0;padding:11px 18px;border:1px solid var(--hair2);background:none;color:var(--white);font:inherit;font-size:13px;text-decoration:none;cursor:pointer}#blocked a.pri{background:var(--white);color:#0A0A0B}
 #blocked{display:none;text-align:center;padding:120px 20px}#blocked h1{font-size:20px}
+nav .qw{position:sticky;top:-18px;background:var(--side);padding:0 0 10px;margin:-2px 0 4px;z-index:2}
+nav #q{width:100%;font:inherit;font-size:13px;color:var(--white);background:rgba(244,243,239,.06);border:1px solid var(--hair);border-radius:8px;padding:9px 12px}
+nav #q:focus{outline:2px solid var(--gold);outline-offset:1px}
+.tile{border-radius:10px}
+#home .tile b{font-size:14.5px}
 @media(max-width:820px){
+  nav .qw{position:static;flex:0 0 150px;padding:0;margin:0}
   :root{--hd:52px;--nav:48px}
   header .con{display:none}header{padding:0 12px}
   nav{top:var(--hd);width:auto;right:0;bottom:auto;height:var(--nav);display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;border-right:0;border-bottom:1px solid var(--hair);padding:6px 10px;-webkit-overflow-scrolling:touch}
@@ -79,26 +85,27 @@ var IC={
 };
 /* 메뉴: 이름 · 아이콘 · 페이지 · 설명 · super(최고관리자 전용 여부). 새 관리 화면은 여기에 한 줄만 추가하세요. */
 var GROUPS=[
- {t:'회원·권한',items:[
+ {t:'회원·결제',items:[
   {id:'members',n:'회원 권한 관리',i:'users',u:'/admin-members.html',d:'회원 등급·이용 서비스·만료일을 확인하고 바꿔요.',super:1},
   {id:'codes',n:'코드 관리',i:'key',u:'/admin-codes.html',d:'쿠폰·초대 코드를 만들고 사용 현황을 봐요.',super:1},
   {id:'credits',n:'크레딧 관리',i:'star',u:'/admin-credits.html',d:'크레딧 발행·수정·회수, 7일 연속 보상·유효기간 설정, 이용자별 내역.',super:1},
-  {id:'storage',n:'저장 용량 관리',i:'disk',u:'/admin-storage.html',d:'이용자별 사용량 집계, 추가 용량 신청 승인·직접 부여.',super:1},
-  {id:'dormant',n:'휴면 계정 관리',i:'moon',u:'/admin-dormant.html',d:'휴면 예정·휴면 계정을 확인해요.',super:1}]},
- {t:'홈페이지',items:[
-  {id:'notice',n:'공지',i:'bell',u:'/admin-notice.html',d:'홈에 보이는 공지를 올리고 내려요.',super:1},
-  {id:'site',n:'조건 설정',i:'sliders',u:'/admin-site.html',d:'서비스별 공개·점검 등 홈페이지 조건을 설정해요.',super:1}]},
- {t:'운영',items:[
-  {id:'community',n:'커뮤니티 관리',i:'chat',u:'/admin-community.html',d:'신고 처리, 제재, 이의 제기를 다뤄요.',super:1},
-  {id:'workout',n:'Workout 관리',i:'dumbbell',u:'/admin-experts.html',d:'전문가 인증 심사와 신고를 처리해요.',super:1},
-  {id:'chat',n:'실시간 문의',i:'chat',u:'/admin-chat.html',d:'회원 1:1 문의에 바로 답하고, 문의 유형·응답 시간·키워드를 분석해요.',super:1},
-  {id:'feedback',n:'서비스 평가 집계',i:'star',u:'/admin-feedback.html',d:'별점·희망 구독료·의견 집계와 CSV 내려받기.',super:1},
-  {id:'audit',n:'관리자 활동 기록',i:'shield',u:'/admin-audit.html',d:'관리자가 한 조회·변경 기록(수정·삭제 불가). 2단계 인증 상태는 내 계정에서.',super:1},
   {id:'payments',n:'결제 관리',i:'card',u:'/admin-payments.html',d:'결제 스위치(기본 꺼짐)·가격표·주문 현황.',super:1},
-  {id:'pets',n:'Pet 프로필 조회',i:'pulse',u:'/admin-pets.html',d:'반려동물 프로필(이름·품종·체중·알러지 등)을 조회해요. 기록 내용은 볼 수 없고 조회는 감사 기록에 남아요.',super:1},
+  {id:'storage',n:'저장 용량 관리',i:'disk',u:'/admin-storage.html',d:'이용자별 사용량 집계, 추가 용량 신청 승인·직접 부여.',super:1},
+  {id:'dormant',n:'휴면 계정 관리',i:'moon',u:'/admin-dormant.html',d:'휴면 예정·휴면 계정을 확인해요.',super:1},
+  {id:'pets',n:'Pet 프로필 조회',i:'pulse',u:'/admin-pets.html',d:'반려동물 프로필(이름·품종·체중·알러지 등)을 조회해요. 기록 내용은 볼 수 없고 조회는 감사 기록에 남아요.',super:1}]},
+ {t:'문의·소통',items:[
+  {id:'chat',n:'실시간 문의',i:'chat',u:'/admin-chat.html',d:'회원 1:1 문의에 바로 답하고, 문의 유형·응답 시간·키워드를 분석해요.',super:1},
+  {id:'community',n:'커뮤니티 관리',i:'chat',u:'/admin-community.html',d:'신고 처리, 제재, 이의 제기를 다뤄요.',super:1},
+  {id:'feedback',n:'서비스 평가 집계',i:'star',u:'/admin-feedback.html',d:'별점·희망 구독료·의견 집계와 CSV 내려받기.',super:1},
+  {id:'notice',n:'공지',i:'bell',u:'/admin-notice.html',d:'홈에 보이는 공지를 올리고 내려요.',super:1},
+  {id:'workout',n:'Workout 관리',i:'dumbbell',u:'/admin-experts.html',d:'전문가 인증 심사와 신고를 처리해요.',super:1}]},
+ {t:'분석',items:[
   {id:'growth',n:'성장 분석',i:'pulse',u:'/admin-growth.html',d:'가입 후 이어지는 단계·유입 경로·브라우저·재방문·무료 7일·Pet 기록량·오류·알림 효과를 숫자로 봐요.',super:1},
-  {id:'traffic',n:'트래픽 분석',i:'pulse',u:'/admin-traffic.html',d:'어느 서비스·화면·시간대에 방문이 몰리는지 분석해요.',super:1},
-  {id:'health',n:'오류·상태',i:'pulse',u:'/admin-health.html',d:'이용자 화면 오류 모음, 공격 의심 내역(공격용 코드 입력·이용 제한·IP 차단) 집계, 사이트 상태 점검.',super:1}]}
+  {id:'traffic',n:'트래픽 분석',i:'pulse',u:'/admin-traffic.html',d:'어느 서비스·화면·시간대에 방문이 몰리는지 분석해요.',super:1}]},
+ {t:'보안·시스템',items:[
+  {id:'health',n:'오류·상태',i:'pulse',u:'/admin-health.html',d:'이용자 화면 오류 모음, 공격 의심 내역(공격용 코드 입력·이용 제한·IP 차단) 집계, 사이트 상태 점검.',super:1},
+  {id:'audit',n:'관리자 활동 기록',i:'shield',u:'/admin-audit.html',d:'관리자가 한 조회·변경 기록(수정·삭제 불가). 2단계 인증 상태는 내 계정에서.',super:1},
+  {id:'site',n:'조건 설정',i:'sliders',u:'/admin-site.html',d:'서비스별 공개·점검 등 홈페이지 조건을 설정해요.',super:1}]}
 ];
 var ROLE='admin',ITEMS=[];
 function svg(n){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(IC[n]||'')+'</svg>'}
@@ -113,7 +120,11 @@ function build(){
       home+='<button class="tile" data-id="'+x.id+'">'+svg(x.i)+'<b>'+esc(x.n)+'</b><span>'+esc(x.d)+'</span></button>'});
     home+='</div>';
   });
-  $('nav').innerHTML=nav;$('home').innerHTML=home;
+  var rec=recentList().map(function(id){return ITEMS.filter(function(x){return x.id===id})[0]}).filter(Boolean);
+  if(rec.length){home=home.replace('<div class="grp">','<div class="grp">최근 연 화면</div><div class="grid">'+rec.map(function(x){return '<button class="tile" data-id="'+x.id+'">'+svg(x.i)+'<b>'+esc(x.n)+'</b><span>'+esc(x.d)+'</span></button>'}).join('')+'</div><div class="grp">')}
+  $('nav').innerHTML='<div class="qw"><input id="q" type="search" placeholder="메뉴 검색 ( / )" aria-label="메뉴 검색" autocomplete="off"></div>'+nav;$('home').innerHTML=home;
+  $('q').addEventListener('input',function(){filter(this.value)});
+  document.addEventListener('keydown',function(e){if(e.key==='/'&&!/^(input|textarea|select)$/i.test((e.target.tagName||''))){e.preventDefault();var q=$('q');if(q){if(document.body.classList.contains('nc'))document.body.classList.remove('nc');q.focus()}}});
   document.body.addEventListener('click',function(e){var b=e.target.closest('[data-id]');if(b)open(b.dataset.id,true)});
   window.addEventListener('hashchange',route);
 }
@@ -122,9 +133,17 @@ function open(id,push){
   if(!it){$('main').innerHTML='<div id="home"></div>';build2Home();mark(null);return}
   if(push&&location.hash!=='#'+id)history.replaceState(null,'','#'+id);
   $('main').innerHTML='<iframe title="'+esc(it.n)+'" src="'+it.u+'#embed"></iframe>';
-  mark(id);document.title=it.n+' · DATASMITH ADMIN CONSOLE';
+  mark(id);recent(id);document.title=it.n+' · DATASMITH ADMIN CONSOLE';
 }
-var HOME='';function build2Home(){$('home').innerHTML=HOME}
+var HOME='';function build2Home(){$('home').innerHTML=HOME;var q=$('q');if(q)filter(q.value)}
+function filter(v){v=String(v||'').trim().toLowerCase();
+  document.querySelectorAll('#nav button[data-id]').forEach(function(b){var it=ITEMS.filter(function(x){return x.id===b.dataset.id})[0];var ok=!v||(it&&(it.n+' '+it.d).toLowerCase().indexOf(v)>-1);b.style.display=ok?'':'none'});
+  document.querySelectorAll('#nav h3').forEach(function(h){var n=h.nextElementSibling,any=false;while(n&&n.tagName!=='H3'){if(n.style.display!=='none'&&n.dataset&&n.dataset.id)any=true;n=n.nextElementSibling}h.style.display=any||!v?'':'none'});
+  document.querySelectorAll('#home .tile').forEach(function(b){var it=ITEMS.filter(function(x){return x.id===b.dataset.id})[0];b.style.display=(!v||(it&&(it.n+' '+it.d).toLowerCase().indexOf(v)>-1))?'':'none'});
+  document.querySelectorAll('#home .grid').forEach(function(g){var any=Array.prototype.some.call(g.children,function(c){return c.style.display!=='none'});g.style.display=any?'':'none';if(g.previousElementSibling&&g.previousElementSibling.classList.contains('grp'))g.previousElementSibling.style.display=any?'':'none'});
+}
+function recent(id){try{var r=JSON.parse(localStorage.getItem('ds-adm-recent')||'[]').filter(function(x){return x!==id});r.unshift(id);localStorage.setItem('ds-adm-recent',JSON.stringify(r.slice(0,4)))}catch(e){}}
+function recentList(){try{return JSON.parse(localStorage.getItem('ds-adm-recent')||'[]')}catch(e){return []}}
 function mark(id){document.querySelectorAll('#nav button').forEach(function(b){if(b.dataset.id===id)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 function route(){var id=location.hash.slice(1);if(id&&ITEMS.some(function(x){return x.id===id}))open(id,false);else if(!id){$('main').innerHTML='<div id="home"></div>';build2Home();mark(null);document.title='DATASMITH ADMIN CONSOLE'}}
 async function boot(){

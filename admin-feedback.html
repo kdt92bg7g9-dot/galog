@@ -28,6 +28,7 @@ table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}th,td{
 @media(max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}}
 label.tiny{font-size:11px;color:var(--mid)}input[type=number]{font:inherit;font-size:13px;padding:9px 10px;margin-top:4px;border:1px solid var(--hair);background:transparent;color:var(--white);border-radius:0;box-sizing:border-box}
 </style>
+<link rel="stylesheet" href="/admin-ui.css">
 <script src="/ds-mfa.js?v=de9f50a44e"></script>
 <script>if(location.hash==="#embed"&&window.top!==window.self){document.documentElement.classList.add("embed");document.write("<style>.embed .tag{display:none}.embed .wrap{padding-top:6px}</style>")}</script>
 </head>
@@ -36,9 +37,13 @@ label.tiny{font-size:11px;color:var(--mid)}input[type=number]{font:inherit;font-
   <div class="tag">DATASMITH ADMIN</div>
   <h1>서비스 평가 집계</h1>
   <p class="sub">이용자가 남긴 별점·희망 월 구독료·의견을 모아 봐요. 이메일은 표시하지 않고 익명 코드만 보여요. 희망 금액은 "의견"이며 실제 요금을 확정하지 않아요. 표본이 작을 때(10명 미만)는 참고만 하세요.</p>
+  <div class="tabs" role="tablist" aria-label="화면 구분"><button type="button" role="tab" data-t="sum" aria-selected="true">평가 집계</button><button type="button" role="tab" data-t="trial" aria-selected="false">체험 종료 설문 · 코드</button><button type="button" role="tab" data-t="guard" aria-selected="false">부정 이용 감시</button><button type="button" role="tab" data-t="cfg" aria-selected="false">설문 노출 설정</button></div>
+  <div class="tabpane" data-pane="sum">
   <div class="row"><select id="svc" aria-label="서비스"><option value="">전체 서비스</option></select><button id="dl" class="primary">집계 결과 CSV 내려받기</button><button id="dl2">전체 응답 CSV</button></div>
   <p class="msg" id="msg" role="status"></p>
-  <div id="box">불러오는 중이에요</div>
+  <div id="box" class="grid2">불러오는 중이에요</div>
+  </div>
+  <div class="tabpane" data-pane="trial" hidden>
   <div class="card" id="tr-card"><h2>체험 종료 설문 · Redeem Code 자동 발급</h2>
     <p class="sub">7일 무료 체험이 끝난 Free 이용자가 「Redeem Code 요청하기」에서 제출한 설문과, 그에 따라 자동 발급된 코드를 모아 봐요. 이메일은 표시하지 않아요.</p>
     <div id="tr-box" style="margin-top:10px">불러오는 중이에요</div>
@@ -56,6 +61,8 @@ label.tiny{font-size:11px;color:var(--mid)}input[type=number]{font:inherit;font-
     </div>
     <p class="sub" style="margin-top:8px">※ 자동 발급을 끄면 체험이 끝난 이용자에게 설문·코드 대신 「플랜 업그레이드」 버튼만 보여요. 발급 화면에는 「자동 발급 코드로 받은 멤버십 권한은 정책에 따라 회수될 수 있고, 회수 최소 30일 전에 공지한다」는 안내가 함께 표시돼요. 발급된 코드는 회원·멤버십 관리의 코드 목록에서 메모 「[자동 발급]」으로 확인하고 중지할 수 있어요. 추천 등급은 체험 기간에 쓴 서비스 수가 모두 들어가는 가장 작은 등급이에요. 최대 등급을 넘거나, 같은 이메일로 받은 적이 있거나, 체험 중 기록이 없으면 「팀 확인」으로 넘어가고 알림센터에 알려 드려요(이용자는 메신저로 문의).</p>
   </div>
+  </div>
+  <div class="tabpane" data-pane="guard" hidden>
   <div class="card" id="guard"><h2>부정 이용 감시 · 계정 이용 제한</h2>
     <p class="sub">스크립트·SQL 공격·시스템 명령 같은 공격용 코드를 입력하면 저장을 막고 경고하며, 3번이면 자동 제한해요. 같은 IP 에서 자동 발급·설문이 몰리거나 사람이 할 수 없는 속도로 요청하면 그 IP 를 막고 계정 이용을 제한해요. 제한된 계정은 풀기 전까지 서비스 화면을 쓸 수 없어요(메신저 문의는 가능). IP 는 되돌릴 수 없는 값으로만 저장해요.</p>
     <div id="gd-box" style="margin-top:10px">불러오는 중이에요</div>
@@ -68,6 +75,8 @@ label.tiny{font-size:11px;color:var(--mid)}input[type=number]{font:inherit;font-
     </div>
     <div class="row" style="align-items:flex-end"><label class="tiny">이메일로 직접 제한<br><input id="gd-em" type="email" placeholder="user@example.com" style="font:inherit;font-size:13px;padding:9px 10px;margin-top:4px;border:1px solid var(--hair);background:transparent;color:var(--white);width:240px"></label><button id="gd-mr">이 계정 이용 제한</button></div>
   </div>
+  </div>
+  <div class="tabpane" data-pane="cfg" hidden>
   <div class="card"><h2>설문 노출 설정</h2><p class="sub" id="cfg"></p>
     <div class="row"><button id="ph-early">초창기(여러 번 표시)</button><button id="ph-paid">유료화 이후(서비스당 1번)</button></div>
     <h3 style="font-size:13px;margin:18px 0 4px">언제 띄울지 정하기</h3>
@@ -80,6 +89,7 @@ label.tiny{font-size:11px;color:var(--mid)}input[type=number]{font:inherit;font-
       <button id="c-save" class="primary">기준 저장</button>
     </div>
     <p class="sub" style="margin:8px 0 0">※ 평가를 제출한 이용자는 30일, 「다시 보지 않기」를 고른 이용자는 계속 표시하지 않아요. 유료화 이후 단계에서는 최대 표시 횟수와 상관없이 서비스당 1번만 떠요.</p></div>
+  </div>
 </div>
 <div id="blocked"><h1>접근 권한이 없어요</h1><p class="sub">최고관리자만 볼 수 있는 화면이에요.</p></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -105,15 +115,17 @@ async function boot(){
   $('app').style.display='block';
   $('dl').onclick=dlSummary;$('dl2').onclick=dlAll;$('tr-save').onclick=saveTrial;$('tr-dl').onclick=dlTrial;$('gd-save').onclick=saveGuard;$('gd-mr').onclick=manualRestrict;$('gd-box').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.lu)liftGuard(b.dataset.lu,null);if(b.dataset.li)liftGuard(null,b.dataset.li)});
   $('c-save').onclick=saveCfg;$('ph-early').onclick=function(){setPhase('early')};$('ph-paid').onclick=function(){setPhase('paid')};
-  load();loadTrial();loadGuard();if(location.hash==='#guard')setTimeout(function(){var g=$('guard');if(g)g.scrollIntoView()},600);
+  initTabs();load();loadTrial();loadGuard();
 }
+function showTab(t){var ok=false;document.querySelectorAll('.tabs [data-t]').forEach(function(b){var on=b.dataset.t===t;if(on)ok=true;b.setAttribute('aria-selected',on?'true':'false')});if(!ok)return showTab('sum');document.querySelectorAll('.tabpane').forEach(function(p){p.hidden=p.dataset.pane!==t});try{sessionStorage.setItem('ds-fb-tab',t)}catch(e){}}
+function initTabs(){document.querySelector('.tabs').addEventListener('click',function(e){var b=e.target.closest('[data-t]');if(b)showTab(b.dataset.t)});var t='sum';try{t=location.hash==='#guard'?'guard':(sessionStorage.getItem('ds-fb-tab')||'sum')}catch(e){}showTab(t)}
 async function load(){
   var r=await sb.rpc('ds_feedback_summary');
   if(r.error){$('box').innerHTML='<div class="card">불러오지 못했어요 — '+esc(r.error.message)+' (SQL 1037 적용 여부를 확인하세요)</div>';return}
   SUM=r.data;draw();
 }
 function bars(obj,keys,labels){var mx=Math.max.apply(null,keys.map(function(k){return obj[k]||0}).concat([1]));
-  return keys.map(function(k){var n=obj[k]||0;return '<div class="bar"><span>'+esc(labels[k]||k)+'</span><i style="width:'+Math.round(n/mx*100)+'%"></i><span>'+n+'</span></div>'}).join('')}
+  return keys.map(function(k){var n=obj[k]||0;return '<div class="bar"><span title="'+esc(labels[k]||k)+'">'+esc(labels[k]||k)+'</span><em><i style="width:'+Math.round(n/mx*100)+'%"></i></em><span>'+n+'</span></div>'}).join('')}
 function draw(){
   var d=SUM,p=d.prompts||{};
   var h='<div class="kpis"><div class="kpi"><small>평균 별점</small><b>'+(d.avg_stars==null?'—':d.avg_stars+' / 5')+'</b></div><div class="kpi"><small>평가한 이용자</small><b>'+(d.raters||0)+'명</b></div><div class="kpi"><small>희망 월 구독료 중앙값</small><b>'+won(d.price_median)+'</b></div><div class="kpi"><small>나중에 / 다시 안 봄</small><b>'+(p.later||0)+' / '+(p.never||0)+'</b></div></div>';
