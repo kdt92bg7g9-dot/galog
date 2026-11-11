@@ -91,7 +91,7 @@
     if (window.supabase && window.supabase.createClient) return mk();
     var ex = document.querySelector('script[src*="supabase-js@2"]');
     if (ex) { ex.addEventListener('load', mk); setTimeout(function () { if (!sb && window.supabase) mk(); }, 1500); return; }
-    var s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'; s.onload = mk; document.head.appendChild(s);
+    var s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js'; s.onload = mk; document.head.appendChild(s);
   }
 
   /* ---------- 버튼 ---------- */

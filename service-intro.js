@@ -20,7 +20,7 @@
     function mk() { try { cb(window.__dsIntroSb || (window.__dsIntroSb = window.__dsGateSb || window.supabase.createClient(SB_URL, SB_KEY))); } catch (e) { cb(null); } }
     if (window.supabase && window.supabase.createClient) return mk();
     var s = document.getElementById('ds-intro-sb');
-    if (!s) { s = document.createElement('script'); s.id = 'ds-intro-sb'; s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'; document.head.appendChild(s); }
+    if (!s) { s = document.createElement('script'); s.id = 'ds-intro-sb'; s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js'; document.head.appendChild(s); }
     s.addEventListener('load', mk); s.addEventListener('error', function () { cb(null); });
     if (window.supabase && window.supabase.createClient) mk();
   }

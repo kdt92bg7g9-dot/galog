@@ -251,11 +251,11 @@ html[data-ds-theme=light] .lg-lt,html[data-theme=light] .lg-lt{display:inline-bl
         </div>
         <div id="msg" class="msg" role="status"></div>
       </div>
-      <div class="ds-biz" style="margin-top:12px;font-size:10.5px;line-height:1.8;color:var(--mid);word-break:keep-all">이메일 : <a href="mailto:admin@datasmith.co.kr?subject=%5BDATASMITH%20%EB%AC%B8%EC%9D%98%5D&amp;body=%EB%AC%B8%EC%9D%98%20%EB%82%B4%EC%9A%A9%EC%9D%84%20%EC%A0%81%EC%96%B4%20%EC%A3%BC%EC%84%B8%EC%9A%94.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EC%9D%B4%EC%9A%A9%20%EC%A4%91%EC%9D%B8%20%EC%84%9C%EB%B9%84%EC%8A%A4%3A%20" style="color:inherit!important;text-decoration:underline;font:inherit!important;display:inline!important;padding:0!important;margin:0!important;min-height:0!important;width:auto!important;border:0!important;letter-spacing:inherit!important">admin@datasmith.co.kr</a><br>대표자 : 현기범<b style="display:block;margin-top:.8em;font-weight:700;color:var(--white,var(--ink,#F4F3EF))">본 서비스는 현재 시점에서 영업(사업) 활동을 영위하고 있지 않습니다. 추후 영업 활동을 시작하거나 법인으로 전환하는 경우, 서비스 홈 화면에 사전 공지한 후 사업자 정보 등 추가 정보를 기재할 예정입니다. 공지는 상시 게시될 수 있으며, 공지 후 내용이 변경될 수 있습니다.</b></div>
+      <div class="ds-biz" style="margin-top:12px;font-size:10.5px;line-height:1.8;color:var(--mid);word-break:keep-all">이메일 : <a href="mailto:admin@datasmith.co.kr?subject=%5BDATASMITH%20%EB%AC%B8%EC%9D%98%5D&amp;body=%EB%AC%B8%EC%9D%98%20%EB%82%B4%EC%9A%A9%EC%9D%84%20%EC%A0%81%EC%96%B4%20%EC%A3%BC%EC%84%B8%EC%9A%94.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EC%9D%B4%EC%9A%A9%20%EC%A4%91%EC%9D%B8%20%EC%84%9C%EB%B9%84%EC%8A%A4%3A%20" style="color:inherit!important;text-decoration:underline;font:inherit!important;display:inline!important;padding:0!important;margin:0!important;min-height:0!important;width:auto!important;border:0!important;letter-spacing:inherit!important">admin@datasmith.co.kr</a><br>대표자 : 현기범<b style="display:block;margin-top:.8em;font-weight:700;color:var(--white,var(--ink,#F4F3EF))">DATASMITH는 현재 베타 서비스로 무료 제공 중이며, 사업자등록·통신판매업 신고를 마치면 사업자 정보를 이곳에 기재합니다.</b></div>
     </div>
   </section>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
 <script>
 var SUPABASE_URL='https://rnyfvhttbqkuaixotloc.supabase.co';
 var SUPABASE_KEY='sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
@@ -357,7 +357,7 @@ $('su-next2').onclick=async function(){
 };
 /* 가입 약관 동의(이용약관·개인정보 처리방침 필수, 마케팅 수신 선택) — v3.02.19.
    동의 내용(버전·일시·마케팅 여부)은 계정 정보(user_metadata.consent)에 남깁니다. 구글 가입은 돌아온 뒤 내 계정 화면에서 저장합니다. */
-var CONSENT_VER='2026-11-10';
+var CONSENT_VER='2026-11-18'; /* datasmith-consent.js 의 VER 와 같게 */
 function consentOk(){return $('cs-age').checked&&$('cs-terms').checked&&$('cs-privacy').checked}
 function consentData(){var t=new Date().toISOString(),m=$('cs-mkt').checked;return {ver:CONSENT_VER,age14:true,age14_at:t,terms_at:t,privacy_at:t,marketing:m,marketing_at:t}}
 function consentNeed(){say('만 14세 이상 확인과 이용약관·개인정보 처리방침 동의가 필요해요.',false);try{$('up-consent').scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}}

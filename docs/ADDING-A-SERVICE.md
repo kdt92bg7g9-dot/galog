@@ -58,7 +58,7 @@
 
 ## 5. 문서·정책
 - `policies/terms.html` 제2조·제6조·제9조, `policies/privacy.html` 적용 대상·서비스별 입력 데이터 표, 개정 이력
-- `CHANGELOG.md`, `VERSION`, `datasmith-version.js`, `sql/README.md`
+- `CHANGELOG.md`, `UPDATES.md`, `VERSION`, `datasmith-version.js`, `sql/README.md`
 
 ## 5-1. BI/CI 소개 페이지 (필수 · 항상 최신 유지)
 - 새 서비스는 `brand/services.json` 에 한 항목(key·name·initial·color·raw·made·open)을 추가하고 `brand/<key>-on-dark.svg`·`-on-light.svg` 로고를 넣습니다. `/brand.html` 의 「Smith의 작품들」이 이 파일을 읽어 자동으로 그립니다.

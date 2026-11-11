@@ -20,6 +20,8 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -29,6 +31,12 @@ jobs:
         run: node scripts/check-location.js
       - name: 어휘 통일 점검 (docs/VOCABULARY.md)
         run: node scripts/check-vocab.js
+      - name: 판 점검 (동시 작업 덮어쓰기·약관 판 불일치 방지)
+        run: node scripts/check-version.js
+      - name: 업데이트 소식 점검 (UPDATES.md, 내부 정보 없음)
+        run: node scripts/check-updates.js
+      - name: 현재 버전 표시 (VERSION → datasmith-version.js)
+        run: echo "window.DATASMITH_VERSION = '$(tr -d '[:space:]' < VERSION)';" > datasmith-version.js
       - name: Stamp asset URLs
         run: node scripts/stamp-assets.js
       - name: Assemble site (비공개·개발용 파일 제외)
@@ -41,9 +49,9 @@ jobs:
             --exclude='ENV-NOTIFY-SETUP.txt' --exclude='GITHUB-PAGES-SETUP.txt' --exclude='README.md' \
             --exclude='package.json' --exclude='package-lock.json' --exclude='VERSION' --exclude='.gitignore' \
             --exclude='/OPERATING_RULES.md' --exclude='/CLAUDE.md' --exclude='/docs' --exclude='/SECURITY.md' --exclude='/intro-media/src' \
-            --exclude='/DESIGN-SYSTEM-v3.md' --exclude='.DS_Store'
+            --exclude='/DESIGN-SYSTEM-v3.md' --exclude='/CHANGELOG.md' --exclude='.DS_Store'
           touch _site/.nojekyll
-          test -f _site/index.html && test -f _site/404.html && test -d _site/datasmith-asset/_next
+          test ! -e _site/CHANGELOG.md && test -f _site/UPDATES.md && test -f _site/index.html && test -f _site/404.html && test -d _site/datasmith-asset/_next
       # 직접 작성한 JS·CSS 만 압축(공백·주석 제거, 지역 변수명 축약). 이미 빌드된 Asset(_next)·외부 라이브러리(vendor·*.min.*·tesseract)는 건드리지 않음.
       # 파일 하나라도 압축에 실패하면 그 파일은 원본 그대로 배포(사이트가 깨지지 않도록).
       - name: Minify own JS/CSS

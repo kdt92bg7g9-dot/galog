@@ -69,10 +69,14 @@
       root.addEventListener('click', onClick); root.addEventListener('input', onInput);
       document.body.appendChild(root);
     }
-    root.innerHTML = '<div class="tb">' + html + '<p class="msg" id="ds-te-msg" role="status"></p></div>';
+    root.innerHTML = '<div class="tb">' + html + '<p class="msg" id="ds-te-msg" role="status"></p><div style="text-align:center;margin-top:4px"><button class="x" data-a="snooze">7일간 다시 보지 않기</button></div></div>';
     var f = root.querySelector('.bt.pri,.ch button'); if (f) try { f.focus({ preventScroll: true }); } catch (e) {}
   }
   function close() { if (root) { root.remove(); root = null; } }
+  /* v3.13.x 반복 간섭 방지(공정위 다크패턴 지침): 「7일간 다시 보지 않기」 — 이 기기·이 계정에서 7일 동안 자동으로 띄우지 않음 */
+  var SNZ = 'ds.te.snooze.';
+  function snoozed(uid) { try { var v = +localStorage.getItem(SNZ + uid) || 0; return v > Date.now(); } catch (e) { return false; } }
+  function snooze() { try { if (st && st.uid) localStorage.setItem(SNZ + st.uid, String(Date.now() + 7 * 864e5)); else if (window.__dsTeUid) localStorage.setItem(SNZ + window.__dsTeUid, String(Date.now() + 7 * 864e5)); } catch (e) {} close(); }
   function msg(t, good) { var m = document.getElementById('ds-te-msg'); if (m) { m.textContent = t || ''; m.className = 'msg' + (good ? ' ok' : ''); } }
   function chips(name, list, cur) { return '<div class="ch" data-name="' + name + '">' + list.map(function (x) { return '<button type="button" data-v="' + esc(x[0]) + '" class="' + (String(cur) === String(x[0]) ? 'on' : '') + '" aria-pressed="' + (String(cur) === String(x[0])) + '">' + esc(x[1]) + '</button>'; }).join('') + '</div>'; }
   function favChips() { return '<div class="ch" data-name="fav">' + FAV.map(function (x) { var o = !!form.fav[x[0]]; return '<button type="button" data-v="' + esc(x[0]) + '" class="' + (o ? 'on' : '') + '" aria-pressed="' + o + '">' + esc(x[1]) + '</button>'; }).join('') + '</div>'; }
@@ -80,7 +84,7 @@
   function multi(list, on) { return '<div class="ch" data-multi="1">' + list.map(function (k) { var o = !!on[k]; return '<button type="button" data-m="' + esc(k) + '" class="' + (o ? 'on' : '') + '" aria-pressed="' + o + '">' + esc(label(k)) + '</button>'; }).join('') + '</div>'; }
 
   /* ===== 화면 ===== */
-  var RECALL = '자동 발급 코드로 받은 멤버십 권한은 추후 정책에 따라 회수될 수 있어요. 회수할 때는 미리 공지해 드려요.';
+  var RECALL = '자동 발급 코드로 받은 멤버십 권한은 추후 정책에 따라 회수될 수 있어요. 회수할 때는 최소 30일 전에 공지해 드려요.';
   /* 자동 발급이 꺼져 있으면(최고관리자 설정) 예전처럼 플랜 업그레이드 안내만 보여요 */
   function vUpgrade() {
     open('<div class="k">FREE PLAN</div><h2 id="ds-te-h">7일 무료 체험이 끝났어요</h2>'
@@ -88,7 +92,7 @@
       + (st.biz_family ? '<p class="fine" style="margin-top:0">Business 패밀리(초대받은 사업장) 이용은 이와 상관없이 그대로 유지돼요.</p>' : '')
       + '<div class="card"><b>기록은 그대로 남아 있어요</b><span>업그레이드하면 바로 다시 열려요</span></div>'
       + '<div class="act"><button class="bt pri" data-a="plans">플랜 업그레이드</button><button class="x" data-a="close">닫기</button></div>'
-      + '<p class="fine">닫아도 페이지를 새로 열면 다시 보여요.</p>');
+      + '<p class="fine">닫으면 다음에 페이지를 열 때 다시 보여요. 「7일간 다시 보지 않기」를 누르면 7일 동안 보이지 않아요.</p>');
   }
   function vIntro() {
     if (st.review && !issued) return vReview(st.review.reason, st.review.services, st.review.status, st.review.note);
@@ -100,7 +104,7 @@
       + (already ? '<div class="card"><b>' + esc(TIER[issued.tier] || issued.tier) + ' 멤버십이 준비돼 있어요</b><span>아직 시작하지 않았어요 · 이 계정 전용 코드(…' + esc(issued.code_hint || '') + ')</span></div>' : '')
       + '<div class="act">' + (already ? '<button class="bt pri" data-a="apply">지금 바로 시작하기</button>' : st.survey_done && rec ? '<button class="bt pri" data-a="torec">Redeem Code 요청하기</button>' : '<button class="bt pri" data-a="survey">Redeem Code 요청하기</button>')
       + '<button class="x" data-a="close">닫기</button></div>'
-      + '<p class="fine">닫아도 페이지를 새로 열면 다시 보여요. 베타 기간의 무료 코드 제공 정책은 상시 변경되거나 종료될 수 있어요. ' + RECALL + '</p>');
+      + '<p class="fine">닫으면 다음에 페이지를 열 때 다시 보여요. 「7일간 다시 보지 않기」를 누르면 7일 동안 보이지 않아요. 베타 기간의 무료 코드 제공 정책은 상시 변경되거나 종료될 수 있어요. ' + RECALL + '</p>');
   }
   function vReview(reason, svcs, status, note) {
     if (status === 'rejected') {
@@ -184,6 +188,7 @@
     }
     var a = b.getAttribute('data-a');
     if (a === 'close') return close();
+    if (a === 'snooze') return snooze();
     if (a === 'plans') { close(); location.href = '/account.html#plans'; return; }
     if (a === 'survey') return vSurvey();
     if (a === 'torec') return vRec();
@@ -239,6 +244,8 @@
     if (!sb) { if (!window.supabase || !window.supabase.createClient) return setTimeout(rpcSafe, 300); sb = window.__dsGateSb || window.supabase.createClient(SB_URL, SB_KEY); }
     sb.auth.getSession().then(function (r) {
       if (!(r && r.data && r.data.session)) return;
+      var uid = r.data.session.user && r.data.session.user.id; window.__dsTeUid = uid;
+      if (uid && snoozed(uid)) return;
       return sb.rpc('ds_trial_state').then(function (x) {
         if (!x || x.error || !x.data || !x.data.show) return;           /* SQL 1085 미적용·대상 아님 → 표시 안 함 */
         st = x.data; rec = st.rec || null; issued = st.issued && !st.issued.redeemed ? st.issued : null;

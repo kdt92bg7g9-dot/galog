@@ -29,8 +29,8 @@ function notifMail(n, svc, unsub) {
     return { subject: "[DATASMITH] " + title, text: title + "\n\n" + rb, html: rhtml };
   }
   const subject = (unsub ? "(광고) " : "") + "[DATASMITH " + label + "] " + title;
-  const unsubText = unsub ? "\n\n마케팅 정보 수신 거부: " + unsub : "";
-  const unsubHtml = unsub ? '<p style="margin:8px 0 0;font-size:11px;line-height:1.6;color:#8A94A6;">이 메일은 마케팅 정보 수신에 동의하신 분께 보내는 광고성 정보예요. 더 받고 싶지 않으면 <a href="' + esc(unsub) + '" style="color:#475569;">수신 거부</a>를 눌러 주세요.</p>' : "";
+  const unsubText = unsub ? "\n\n보낸 곳: DATASMITH (admin@datasmith.co.kr)\n마케팅 정보 수신 거부: " + unsub : "";
+  const unsubHtml = unsub ? '<p style="margin:8px 0 0;font-size:11px;line-height:1.6;color:#8A94A6;">보낸 곳: DATASMITH (admin@datasmith.co.kr). 이 메일은 마케팅 정보 수신에 동의하신 분께 보내는 광고성 정보예요. 더 받고 싶지 않으면 <a href="' + esc(unsub) + '" style="color:#475569;">수신 거부</a>를 눌러 주세요.</p>' : "";
   const text = "[DATASMITH " + label + "] " + title + "\n\n" + (n.body ? n.body + "\n\n" : "") + "바로 가기: " + link + "\n\n알림 종류는 내 계정 ▸ 알림 설정에서 바꿀 수 있어요." + unsubText;
   const html = '<div style="font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,\'Malgun Gothic\',sans-serif;max-width:560px;margin:0 auto;padding:28px 16px;background:#F7F8FA;">' +
     '<div style="background:#fff;border:1px solid #E5E9F1;border-radius:12px;padding:26px;">' +
@@ -86,7 +86,13 @@ exports.handler = async function () {
           let unsub = null, skipMkt = false;
           if (MARKETING[svc + ":" + evt]) {   // 마케팅 동의(consent.marketing === true)가 있는 이용자만. 동의 없음·확인 불가면 보내지 않음
             const um = u && u.data && u.data.user && u.data.user.user_metadata;
-            const agreed = !!(um && um.consent && um.consent.marketing === true);
+            /* 정보통신망법 제50조: 동의 후 2년이 지나 다시 확인하지 않았으면 보내지 않음(보수적 처리) */
+            const mAt = um && um.consent && Date.parse(um.consent.marketing_at || um.consent.reconsent_at || "");
+            const fresh = !mAt || (Date.now() - mAt) < 730 * 864e5;
+            const agreed = !!(um && um.consent && um.consent.marketing === true && fresh);
+            /* 야간(오후 9시~오전 8시, 한국 시간) 광고성 메일은 별도 동의가 필요 → 보내지 않고 다음 실행(오전 8시 이후)으로 미룸 */
+            const kh = (new Date().getUTCHours() + 9) % 24;
+            if (agreed && (kh >= 21 || kh < 8)) { summary.mkt_night_deferred = (summary.mkt_night_deferred || 0) + 1; continue; }
             const tk = agreed ? await sb.rpc("ds_marketing_token", { p_uid: n.user_id }) : null;
             if (agreed && tk && !tk.error && tk.data) unsub = SITE + "/unsubscribe.html?u=" + encodeURIComponent(n.user_id) + "&t=" + encodeURIComponent(tk.data);
             else { skipMkt = true; summary.mkt_skipped = (summary.mkt_skipped || 0) + 1; patch.emailed_at = new Date().toISOString(); }
@@ -101,19 +107,36 @@ exports.handler = async function () {
         }
       } catch (e) { summary.fail++; }
     }
-    if (!n.pushed_at && (await gate("push"))) {
+    /* 푸시: 만든 지 6시간이 지난 알림은 보내지 않고 처리 완료로만 표시(쌓인 옛 알림이 한꺼번에 오지 않게 — 알림 센터에는 그대로 있음) */
+    const stale = !n.pushed_at && (Date.now() - Date.parse(n.created_at || 0)) > 6 * 3600e3;
+    if (stale) { patch.pushed_at = new Date().toISOString(); summary.push_stale = (summary.push_stale || 0) + 1; }
+    else if (!n.pushed_at && (await gate("push"))) {
       try {
-        if (process.env.VAPID_PRIVATE_KEY) {
+        let send = true;
+        if (MARKETING[svc + ":" + evt]) {   // 광고성 푸시도 메일과 같은 기준: 마케팅 동의(2년 이내) + 야간(21~08시) 미룸
+          const u = await sb.auth.admin.getUserById(n.user_id);
+          const um = u && u.data && u.data.user && u.data.user.user_metadata;
+          const mAt = um && um.consent && Date.parse(um.consent.marketing_at || um.consent.reconsent_at || "");
+          const agreed = !!(um && um.consent && um.consent.marketing === true && (!mAt || (Date.now() - mAt) < 730 * 864e5));
+          const kh = (new Date().getUTCHours() + 9) % 24;
+          if (!agreed) { send = false; patch.pushed_at = new Date().toISOString(); summary.push_mkt_skipped = (summary.push_mkt_skipped || 0) + 1; }
+          else if (kh >= 21 || kh < 8) { send = false; summary.push_night_deferred = (summary.push_night_deferred || 0) + 1; }
+        }
+        if (send && process.env.VAPID_PRIVATE_KEY) {
           const webpush = require("web-push");
-          webpush.setVapidKeys ? webpush.setVapidKeys(process.env.VAPID_PUBLIC_KEY || "", process.env.VAPID_PRIVATE_KEY, process.env.VAPID_SUBJECT || "mailto:admin@datasmith.co.kr") : null;
+          webpush.setVapidDetails(process.env.VAPID_SUBJECT || "mailto:admin@datasmith.co.kr", process.env.VAPID_PUBLIC_KEY || "", process.env.VAPID_PRIVATE_KEY);
           const { data: subs } = await sb.from((P + "push_subs")).select("*").eq("user_id", n.user_id);
           for (const s of subs || []) {
             try {
-              await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth_key } }, JSON.stringify({ title: n.title || "DATASMITH", body: n.body || "", url: n.url || "/" }));
-            } catch (e) { if (e && e.statusCode === 410) await sb.from((P + "push_subs")).delete().eq("endpoint", s.endpoint); }
+              await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth_key } }, JSON.stringify({ title: n.title || "DATASMITH", body: n.body || "", url: n.url || "/" }), { TTL: 6 * 3600 });
+              summary.push_sent = (summary.push_sent || 0) + 1;
+            } catch (e) {
+              if (e && (e.statusCode === 404 || e.statusCode === 410)) { await sb.from((P + "push_subs")).delete().eq("endpoint", s.endpoint); summary.push_gone = (summary.push_gone || 0) + 1; }
+              else { summary.push_err = (summary.push_err || 0) + 1; summary.push_err_code = String((e && e.statusCode) || (e && e.message) || "?").slice(0, 60); }
+            }
           }
           patch.pushed_at = new Date().toISOString(); summary.push++;
-        }
+        } else if (send && !process.env.VAPID_PRIVATE_KEY) summary.push_nokey = true;
       } catch (e) { summary.fail++; }
     }
     if (Object.keys(patch).length) await sb.from((P + "notifications")).update(patch).eq("id", n.id);
