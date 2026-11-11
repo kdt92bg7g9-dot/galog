@@ -10,7 +10,6 @@ import { loadAssets, loadDisposals, loadMarketSamples, loadTransactions } from '
 import BackupPanel from '@/components/BackupPanel';
 import CloudPanel from '@/components/CloudPanel';
 import ErrorLogPanel from '@/components/ErrorLogPanel';
-import DeleteAccountPanel from '@/components/DeleteAccountPanel';
 import CloudBackupPanel from '@/components/CloudBackupPanel';
 import AccountSecurityPanel from '@/components/AccountSecurityPanel';
 import HouseholdPanel from '@/components/HouseholdPanel';
@@ -119,7 +118,6 @@ export default function SettingsPage() {
       </button>
 
       <ErrorLogPanel />
-      <DeleteAccountPanel />
 
       <section className="card card-pad">
         <h3 className="h-sec">약관 · 방침</h3>
