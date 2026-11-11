@@ -96,6 +96,11 @@
   }
   document.addEventListener('click', function (e) { if (pop && !(e.target.closest && e.target.closest('#dsi-pop,.dsi'))) hidePop(); }, true);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hidePop(); }, true);
+  /* Asset 「오늘의 할 일」 버튼: 누르면 목록을 펼치고 접어요(모양만, 기록은 건드리지 않아요) */
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target.closest('main>section.card.card-pad>div.mt-3') : null;
+    if (t && /오늘의 할 일/.test(t.textContent || '') && t.parentNode.querySelector('ul.grid.grid-cols-3')) t.parentNode.classList.toggle('dsx-todo');
+  });
   window.addEventListener('scroll', function () { hidePop(); }, { passive: true, capture: true });
   /* 제목 바로 뒤 설명 문단 → 제목 옆 ⓘ */
   function toInfo(p, t) {

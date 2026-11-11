@@ -484,37 +484,39 @@ function __dsMountSvc() {
      인증 확인 전에도 바는 즉시 렌더되고, 세션 확인 후 알림 수만 채웁니다(전체가 숨어지지 않음).
    · 현재 위치는 window.DS_NAV.setLoc('표시명') 으로 페이지가 직접 갱신할 수도 있습니다.
    ============================================================ */
-/* 서비스 진입 연출(v3.13.2 시안): 「/」가 커지며 홀로그램으로 빛나다가 그 서비스의 로고로 바뀌고 작아져요.
-   다른 화면에서 서비스로 들어올 때만(새로고침·같은 서비스 안 이동은 생략), 약 1.8초. 움직임 줄이기 설정이면 생략. */
+/* 화면 전환 연출(v3.13.2 시안): 지금 있던 곳의 로고가 작아지며 사라지고(줌아웃), 가려는 곳의 로고가 커지며 나타나요(줌인).
+   홈은 「/」, 서비스는 그 서비스 로고. 홈 ↔ 서비스, 서비스 ↔ 서비스로 옮길 때만(새로고침·같은 곳 안 이동은 생략), 약 1.7초.
+   「/」는 전환 동안 홀로그램 색으로 빛나요. 움직임 줄이기 설정이면 생략. */
 (function () { try {
   var m = /^\/datasmith-(asset|pet|cv|workout|business|envelope)(\/|$)/.exec(location.pathname), home = /^\/(index\.html)?$/.test(location.pathname);
   if ((!m && !home) || !window.DS_LOGO || !window.DS_LOGO.bare) return;
   var k = m ? m[1] : 'home', last = ''; try { last = sessionStorage.getItem('ds-splash') || ''; sessionStorage.setItem('ds-splash', k); } catch (e) {}
-  if (home && !/^(asset|pet|cv|workout|business|envelope)$/.test(last)) return;      /* 홈은 서비스에서 돌아올 때만(반대 방향 연출) */
-  if (last === k || (window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches) || window.top !== window.self) return;
+  if (!/^(home|asset|pet|cv|workout|business|envelope)$/.test(last)) last = '';
+  if (last === k || (home && !last) || (window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches) || window.top !== window.self) return;
+  var HOLO = 'linear-gradient(115deg,#7DF9FF 0%,#C3B4F2 18%,#FF8AD8 36%,#FFE27A 54%,#7DFFB2 72%,#7DF9FF 90%,#C3B4F2 100%)';
+  function logo(x) { return x === 'home' ? '<i class="hs"></i>' : window.DS_LOGO.bare(x, 64); }
+  var t0 = last ? .55 : 0;      /* 떠나는 로고가 있으면 그만큼 뒤에 도착 로고가 나와요 */
   var st = document.createElement('style');
-  st.textContent = '#ds-splash{position:fixed;inset:0;z-index:2147483646;display:grid;place-items:center;background:#0A0A0B;color:#F4F3EF;visibility:visible!important;animation:dsSpOut .4s ease 1.45s forwards}'
-    + '#ds-splash>*{grid-area:1/1}'
-    + '#ds-splash .s{width:26px;height:52px;clip-path:polygon(62% 0,100% 0,38% 100%,0 100%);background:linear-gradient(115deg,#7DF9FF 0%,#C3B4F2 18%,#FF8AD8 36%,#FFE27A 54%,#7DFFB2 72%,#7DF9FF 90%,#C3B4F2 100%);background-size:320% 320%;animation:dsSpHolo .5s linear infinite,dsSpSlash 1.1s cubic-bezier(.3,.8,.3,1) forwards}'
-    + '#ds-splash .g{position:absolute;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(195,180,242,.35),rgba(125,249,255,.12) 45%,transparent 70%);filter:blur(6px);animation:dsSpGlow 1.1s ease forwards}'
-    + '#ds-splash .l{opacity:0;line-height:0;animation:dsSpLogo .75s cubic-bezier(.2,1.1,.3,1) .85s forwards}'
+  st.textContent = '#ds-splash{position:fixed;inset:0;z-index:2147483646;display:grid;place-items:center;background:#0A0A0B;color:#F4F3EF;visibility:visible!important;animation:dsSpOut .4s ease ' + (t0 + .95) + 's forwards}'
+    + '#ds-splash>*{grid-area:1/1;line-height:0}'
+    + '#ds-splash .hs{display:block;width:32px;height:64px;clip-path:polygon(62% 0,100% 0,38% 100%,0 100%);background:' + HOLO + ';background-size:320% 320%;animation:dsSpHolo .6s linear infinite}'
+    + '#ds-splash .ds-bare .sl{animation:dsSpHue .7s linear infinite}'
+    + '#ds-splash .g{width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,rgba(195,180,242,.32),rgba(125,249,255,.1) 45%,transparent 70%);filter:blur(6px);opacity:0;animation:dsSpGlow ' + (t0 + .9) + 's ease forwards}'
+    + '#ds-splash .a{animation:dsSpZoomOut .6s cubic-bezier(.5,0,.8,.5) forwards}'
+    + '#ds-splash .b{opacity:0;animation:dsSpZoomIn .75s cubic-bezier(.2,1.15,.3,1) ' + t0 + 's forwards}'
     + '@keyframes dsSpHolo{0%{background-position:0% 50%}100%{background-position:100% 50%}}'
-    + '@keyframes dsSpSlash{0%{opacity:0;transform:scale(.5)}18%{opacity:1;transform:scale(1.2)}70%{opacity:1;transform:scale(3.4)}100%{opacity:0;transform:scale(4.2)}}'
-    + '@keyframes dsSpGlow{0%{opacity:0;transform:scale(.4)}60%{opacity:1;transform:scale(2.2)}100%{opacity:0;transform:scale(2.8)}}'
-    + '@keyframes dsSpLogo{0%{opacity:0;transform:scale(2.6)}40%{opacity:1}100%{opacity:1;transform:scale(1)}}'
+    + '@keyframes dsSpHue{0%{filter:hue-rotate(0deg) saturate(1.8) brightness(1.15)}100%{filter:hue-rotate(360deg) saturate(1.8) brightness(1.15)}}'
+    + '@keyframes dsSpZoomOut{0%{opacity:1;transform:scale(1.4)}100%{opacity:0;transform:scale(.2)}}'
+    + '@keyframes dsSpZoomIn{0%{opacity:0;transform:scale(.2)}45%{opacity:1}100%{opacity:1;transform:scale(1.4)}}'
+    + '@keyframes dsSpGlow{0%{opacity:0;transform:scale(.5)}55%{opacity:1;transform:scale(1.9)}100%{opacity:0;transform:scale(2.4)}}'
     + '@keyframes dsSpOut{to{opacity:0;visibility:hidden}}';
-  /* 반대 방향(서비스 → 홈): 서비스 로고가 커지며 사라지고, 「/」가 큰 상태에서 작아져요 */
-  if (home) st.textContent += '#ds-splash.rev .l{opacity:1;animation:dsSpLogoR .7s cubic-bezier(.4,0,.7,.4) forwards}'
-    + '#ds-splash.rev .s{opacity:0;animation:dsSpHolo .5s linear infinite,dsSpSlashR .95s cubic-bezier(.2,1,.3,1) .5s forwards}'
-    + '#ds-splash.rev .g{animation:dsSpGlow 1.1s ease .35s both}'
-    + '@keyframes dsSpLogoR{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(3)}}'
-    + '@keyframes dsSpSlashR{0%{opacity:0;transform:scale(4)}25%{opacity:1}100%{opacity:1;transform:scale(1)}}';
   document.head.appendChild(st);
-  var d = document.createElement('div'); d.id = 'ds-splash'; d.setAttribute('aria-hidden', 'true'); if (home) d.className = 'rev';
-  d.innerHTML = '<i class="g"></i><i class="s"></i><span class="l">' + window.DS_LOGO.bare(home ? last : k, 64) + '</span>';
+  var d = document.createElement('div'); d.id = 'ds-splash'; d.setAttribute('aria-hidden', 'true');
+  d.innerHTML = '<i class="g"></i>' + (last ? '<span class="a">' + logo(last) + '</span>' : '') + '<span class="b">' + logo(k) + '</span>';
   document.documentElement.appendChild(d);
-  setTimeout(function () { d.style.pointerEvents = 'none'; }, 1450);
-  setTimeout(function () { d.remove(); st.remove(); }, 2000);
+  var end = (t0 + .95) * 1000;
+  setTimeout(function () { d.style.pointerEvents = 'none'; }, end);
+  setTimeout(function () { d.remove(); st.remove(); }, end + 500);
 } catch (e) {} })();
 
 function __dsMountCbar() {

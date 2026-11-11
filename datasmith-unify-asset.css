@@ -266,3 +266,11 @@ main>section.card.card-pad:has(ul.grid.grid-cols-3)>p,main>section.card.card-pad
 main>section.card.card-pad:has(ul.grid.grid-cols-3) ul.grid.grid-cols-3>li{min-height:34px!important;flex-direction:row!important;gap:5px;border-radius:999px!important}
 main>section.card.card-pad:has(ul.grid.grid-cols-3) ul.grid.grid-cols-3>li>span{margin-top:0!important}
 main>section.card.card-pad:has(ul.grid.grid-cols-3) .h-cap{display:flex;align-items:center}
+
+/* 「오늘의 할 일」은 버튼으로 접어 두고, 누르면 펼쳐요(datasmith-help.js 가 누름을 처리) */
+main>section.card.card-pad:has(ul.grid.grid-cols-3)>div.mt-3.text-\[11px\]{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border-radius:999px;background:rgba(127,127,127,.14);cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+main>section.card.card-pad:has(ul.grid.grid-cols-3)>div.mt-3.text-\[11px\]::after{content:'';width:6px;height:6px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+main>section.card.card-pad:has(ul.grid.grid-cols-3).dsx-todo>div.mt-3.text-\[11px\]::after{transform:rotate(-135deg) translateY(-1px)}
+main>section.card.card-pad:has(ul.grid.grid-cols-3):not(.dsx-todo) ul.mt-1:not(.grid){display:none}
+main>section.card.card-pad:has(ul.grid.grid-cols-3).dsx-todo ul.mt-1:not(.grid){animation:dsFoldIn .25s ease}
+@keyframes dsFoldIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
