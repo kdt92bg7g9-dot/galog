@@ -404,3 +404,28 @@ html[data-theme="light"] #os-dock.mac .mc .tip{color:#1A1A1D}
 /* 왼쪽 메뉴: 설명 글은 빼고 이름만(글자 줄이기) */
 #os-drawer-nav .dr-sub{display:none!important}
 #os-drawer-nav a{min-height:44px}
+
+/* ============================================================
+   홈 위쪽 띠: 둥근 띠 하나에 아이콘만(글자 없음) — 스테이징 시안
+   ============================================================ */
+#os-bar{top:10px;width:min(1080px,calc(100% - 24px));margin:10px auto 0;height:60px;padding:0 12px 0 14px;gap:8px;border:0;border-radius:18px;background:#12121A;color:#F4F3EF;box-shadow:0 14px 30px -18px rgba(10,10,20,.7);-webkit-backdrop-filter:none;backdrop-filter:none}
+html[data-theme="dark"] #os-bar,html:not([data-theme="light"]) #os-bar{background:#1A1A22;box-shadow:0 14px 30px -18px rgba(0,0,0,.9),inset 0 0 0 1px rgba(244,243,239,.08)}
+html[data-theme="light"] #os-bar{background:#12121A;box-shadow:0 14px 30px -18px rgba(10,10,20,.55)}
+#os-bar .os-tier,#os-bar .os-mail{display:none!important}
+#os-bar .os-brand{display:flex;align-items:center;margin-left:4px}
+#os-bar .os-brand .ds-logo.lg-lt{display:none!important}
+#os-bar .os-brand .ds-logo.lg-dk{display:inline-block!important}
+#os-bar .os-right{gap:4px}
+#os-bar .os-ic{width:42px;height:42px;border:0!important;border-radius:13px;background:none;color:rgba(244,243,239,.82);transition:background-color .2s ease,color .2s ease,transform .15s ease}
+#os-bar .os-ic svg{width:19px;height:19px}
+#os-bar .os-ic:hover{background:rgba(244,243,239,.12);color:#fff}
+#os-bar .os-ic:active{transform:scale(.92);background:rgba(244,243,239,.18)}
+#os-bar .os-ic[aria-expanded="true"]{background:rgba(244,243,239,.16);color:#fff}
+#os-bar .os-ic:focus-visible{outline:2px solid var(--os-accent);outline-offset:2px}
+#os-bar .os-ic .dot{top:3px;right:3px;box-shadow:0 0 0 2px #12121A}
+#os-bar #os-menu{margin-left:-2px}
+@media (max-width:560px){#os-bar{height:56px;border-radius:16px;padding:0 8px 0 10px}#os-bar .os-ic{width:38px;height:38px}#os-bar .os-right{gap:0}}
+@media (max-width:480px){#os-bar #os-acct{display:inline-flex}#os-bar #os-gear{display:none}}
+#os-dock.mac .mc .bdg{background:#F4F3EF!important;color:#0A0A0B!important}
+html[data-theme="light"] #os-dock.mac .mc .bdg{background:#12121A!important;color:#fff!important}
+#os-dock.mac .mc.ed.off .bdg,html[data-theme="light"] #os-dock.mac .mc.ed.off .bdg{background:var(--os-accent)!important;color:#fff!important}
