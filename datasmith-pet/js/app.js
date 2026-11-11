@@ -3357,6 +3357,28 @@ function vaxStatus(v) {
   const days = Math.round((next.setHours(0, 0, 0, 0) - today0().getTime()) / 864e5);
   return { next: new Date(next), days, months, def, state: days < 0 ? 'overdue' : days <= 30 ? 'soon' : 'ok' };
 }
+/* 다음 접종 예정일을 캘린더 파일(.ics)로 내려받습니다. 기기의 캘린더 앱이 이 파일을 열어 일정을 추가합니다.
+   기록은 바꾸지 않고, 서버로 보내는 것도 없습니다. */
+function vaxToCalendar() {
+  const nx = vaxNext();
+  if (!nx) { toast('예정된 접종이 없습니다'); return; }
+  const z = n => String(n).padStart(2, '0'), ymd = d => d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate());
+  const d0 = new Date(nx.st.next), d1 = new Date(d0); d1.setDate(d1.getDate() + 1);
+  const now = new Date(), stamp = now.getUTCFullYear() + z(now.getUTCMonth() + 1) + z(now.getUTCDate()) + 'T' + z(now.getUTCHours()) + z(now.getUTCMinutes()) + z(now.getUTCSeconds()) + 'Z';
+  const escI = t => String(t || '').replace(/\\/g, '\\\\').replace(/([,;])/g, '\\$1').replace(/\r?\n/g, '\\n');
+  const title = (S.pet.name ? S.pet.name + ' ' : '') + nx.v.name + ' 접종';
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//DATASMITH//Pet//KO', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT',
+    'UID:pet-vax-' + ymd(d0) + '-' + Math.random().toString(36).slice(2, 10) + '@datasmith.co.kr', 'DTSTAMP:' + stamp,
+    'DTSTART;VALUE=DATE:' + ymd(d0), 'DTEND;VALUE=DATE:' + ymd(d1), 'SUMMARY:' + escI(title),
+    'DESCRIPTION:' + escI('DATASMITH Pet 에 기록한 권장 주기 기준 예정일입니다. 정확한 일정은 병원에 확인하세요.'),
+    'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + escI(title), 'TRIGGER:-P1D', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  try {
+    const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' }), url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = 'pet-vaccine-' + ymd(d0) + '.ics'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    toast('캘린더 파일을 내려받았습니다. 열면 일정이 추가됩니다');
+  } catch (e) { toast('캘린더 파일을 만들지 못했습니다'); }
+}
 function vaxNext() {
   const list = (S.vax || []).map(v => ({ v, st: vaxStatus(v) })).sort((a, b) => a.st.next - b.st.next);
   return list[0] || null;
@@ -3590,6 +3612,7 @@ function healthVax() {
         </div>
         <div class="vh-right">
           <span class="tag ${nxSt.state === 'overdue' ? 'r' : nxSt.state === 'soon' ? 'a' : 'g'}">${nxSt.state === 'overdue' ? '접종 시기 지남' : nxSt.state === 'soon' ? '접종 임박' : '예정'}</span>
+          <button class="btn btn-line btn-sm" data-act="vax-ics">캘린더에 추가</button>
           <button class="btn btn-line btn-sm" data-act="add-vax">기록 추가</button>
         </div>
       </div>
@@ -3969,7 +3992,8 @@ function vaxMini() {
         <div class="tiny" style="color:var(--ink-3);padding-bottom:3px">${st.state === 'overdue' ? '일 지남' : '일 남음'} · ${fmtShort(st.next)}</div>
       </div>
       <div class="tiny" style="color:var(--ink-3);margin-top:7px;line-height:1.55">${st.state === 'overdue' ? '권장 주기가 지났습니다. 병원에 확인해 보세요.' : '권장 주기 기준 예정일입니다.'}</div>
-      <button class="btn btn-line btn-sm btn-block" style="margin-top:9px" data-act="route" data-v="health">건강 기록 보기</button>
+      <button class="btn btn-line btn-sm btn-block" style="margin-top:9px" data-act="vax-ics">캘린더에 추가</button>
+      <button class="btn btn-line btn-sm btn-block" style="margin-top:7px" data-act="route" data-v="health">건강 기록 보기</button>
     </div></div>`;
 }
 
@@ -4361,6 +4385,7 @@ document.addEventListener('click', (e) => {
     }
     case 'bulk-close': closeSheet(); closeModal(); render(); break;
     case 'add-vax': vaxModal({ key: v }); break;
+    case 'vax-ics': vaxToCalendar(); break;
     case 'open-vax': openVax(id); break;
     case 'aftercare': aftercareModal(id); break;
     case 'add-weight': weightModal(); break;
