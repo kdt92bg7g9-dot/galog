@@ -192,7 +192,9 @@ var lastRows = null;
 
 function esc(t){ return (t==null?'':String(t)).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 /* 마지막 접속(최고관리자 전용, sql/1106): 날짜 + 며칠 전. 하루 안에서는 12시간 단위로만 갱신되는 값이라 날짜까지만 믿을 수 있습니다. */
-function seenTxt(x){ if(!x) return '—'; var d=new Date(x), n=Math.floor((Date.now()-d.getTime())/864e5); return d.toLocaleDateString('ko-KR')+' <span class="uses">'+(n<=0?'오늘':n+'일 전')+'</span>'; }
+function seenTxt(x){ if(!x) return '—'; var d=new Date(x), ms=Date.now()-d.getTime(), mi=Math.floor(ms/6e4), n=Math.floor(ms/864e5), p2=function(v){return (v<10?'0':'')+v};
+  var ago = mi<1?'방금':mi<60?mi+'분 전':mi<1440?Math.floor(mi/60)+'시간 전':n+'일 전';
+  return d.toLocaleDateString('ko-KR')+' '+p2(d.getHours())+':'+p2(d.getMinutes())+' <span class="uses">'+ago+'</span>'; }
 function fmtD(x){ return x ? new Date(x).toLocaleDateString('ko-KR') : '—'; }
 function fmtDT(x){ return x ? new Date(x).toLocaleString('ko-KR') : '—'; }
 function isActive(e){ return e && (!e.expires_at || new Date(e.expires_at) > new Date()); }
