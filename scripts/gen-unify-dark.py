@@ -5,9 +5,9 @@
 import re,sys,os
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def rd(p): return open(os.path.join(R,p),encoding='utf-8').read()
-JS={'pet':['datasmith-pet/js/health.js','datasmith-pet/js/intake.js','datasmith-pet/js/bulk.js','datasmith-pet/js/walkfriends.js','datasmith-pet/js/walkmulti.js','datasmith-pet/js/walkparty.js','datasmith-pet/js/walkgps.js','datasmith-pet/js/behavior.js','datasmith-pet/js/aftercare.js','datasmith-pet/js/notify.js','datasmith-pet/js/app.js'],'cv':['datasmith-cv/cv-ui.js']}
-SRC={'pet':['datasmith-pet/assets/css/styles.css','datasmith-pet/assets/css/premium.css','datasmith-pet/assets/css/unify.css','datasmith-pet/assets/css/mobile-drawer.css'],
-     'cv':['datasmith-cv/index.html','datasmith-cv/cv-responsive.css','datasmith-cv/premium.css']}
+JS={'pet':['pet/js/health.js','pet/js/intake.js','pet/js/bulk.js','pet/js/walkfriends.js','pet/js/walkmulti.js','pet/js/walkparty.js','pet/js/walkgps.js','pet/js/behavior.js','pet/js/aftercare.js','pet/js/notify.js','pet/js/app.js'],'cv':['cv/cv-ui.js']}
+SRC={'pet':['pet/assets/css/styles.css','pet/assets/css/premium.css','pet/assets/css/unify.css','pet/assets/css/mobile-drawer.css'],
+     'cv':['cv/index.html','cv/cv-responsive.css','cv/premium.css']}
 def hexrgb(h):
     h=h.lstrip('#')
     if len(h)==3: h=''.join(c*2 for c in h)

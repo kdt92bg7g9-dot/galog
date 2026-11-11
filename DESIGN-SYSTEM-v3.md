@@ -10,8 +10,8 @@
 |---|---|
 | `datasmith-ds.css` | 전 서비스 공통 토큰·컴포넌트·반응형 규칙 (단일 진실 공급원) |
 | `datasmith-ds.js` | 통합 드로어 · 모달 시트 · 키보드 대응 · 토스트/확인 대화상자 |
-| `datasmith-cv/cv-ds.css` | CV 전용 구조 개편 레이어 (모바일 세로 흐름 · 전체화면 편집) |
-| `datasmith-pet/assets/css/ds-pet.css` | Pet 정렬 레이어 (Accent 초록, 구조 공통) |
+| `cv/cv-ds.css` | CV 전용 구조 개편 레이어 (모바일 세로 흐름 · 전체화면 편집) |
+| `pet/assets/css/ds-pet.css` | Pet 정렬 레이어 (Accent 초록, 구조 공통) |
 | `datasmith-asset/assets/asset-ds.css` | Asset 정렬 레이어 (다크 프리미엄 톤 유지) |
 | `datasmith-portal.css` | 포털·계정·관리자 화면 정렬 레이어 |
 

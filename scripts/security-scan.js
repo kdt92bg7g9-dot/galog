@@ -16,7 +16,7 @@ const fail = [], warn = [], info = [];
 /* 1) 비밀 키 노출 */
 const SECRET = [[/sb_secret_[A-Za-z0-9_\-]{10,}/, 'Supabase secret key'], [/-----BEGIN (?:RSA |EC )?PRIVATE KEY-----/, '개인 키'], [/AKIA[0-9A-Z]{16}/, 'AWS 키'], [/gh[pousr]_[A-Za-z0-9]{30,}/, 'GitHub 토큰']];
 for (const p of files) {
-  if (!/\.(html|js|json|css|svg|webmanifest|txt|md)$/.test(p) || /datasmith-asset\/_next|tesseract|vendor|\.min\.|\.wasm/.test(p)) continue;
+  if (!/\.(html|js|json|css|svg|webmanifest|txt|md)$/.test(p) || /asset\/_next|tesseract|vendor|\.min\.|\.wasm/.test(p)) continue;
   const t = text(p);
   for (const [re, name] of SECRET) if (re.test(t)) fail.push(rel(p) + ' — ' + name + ' 가 들어 있습니다');
   for (const m of t.matchAll(/eyJ[A-Za-z0-9_\-]{10,}\.([A-Za-z0-9_\-]{10,})\.[A-Za-z0-9_\-]{10,}/g)) {
@@ -25,7 +25,7 @@ for (const p of files) {
 }
 
 /* 2) HTML: 새 창 링크의 rel, javascript: 주소 */
-for (const p of files.filter(f => /\.html$/.test(f) && isPub(f) && !/datasmith-asset\//.test(f))) {
+for (const p of files.filter(f => /\.html$/.test(f) && isPub(f) && !/asset\//.test(f))) {
   const t = text(p);
   for (const m of t.matchAll(/<a\b[^>]*target=["']_blank["'][^>]*>/gi)) if (!/rel=["'][^"']*noopener/i.test(m[0])) warn.push(rel(p) + ' — target=_blank 링크에 rel="noopener" 없음: ' + m[0].slice(0, 70));
   if (/href=["']\s*javascript:/i.test(t)) fail.push(rel(p) + ' — javascript: 주소');
@@ -33,7 +33,7 @@ for (const p of files.filter(f => /\.html$/.test(f) && isPub(f) && !/datasmith-a
 
 /* 3) 외부 스크립트 버전 고정·무결성 */
 const cdn = {};
-for (const p of files.filter(f => /\.html$/.test(f) && isPub(f) && !/datasmith-asset\//.test(f))) {
+for (const p of files.filter(f => /\.html$/.test(f) && isPub(f) && !/asset\//.test(f))) {
   for (const m of text(p).matchAll(/<script\b[^>]*src=["'](https:\/\/[^"']+)["'][^>]*>/gi)) {
     const u = m[1], sri = /integrity=/.test(m[0]); const k = u.replace(/\?.*$/, '');
     (cdn[k] = cdn[k] || { n: 0, sri, floating: /@(latest|\d+)(\/|$)/.test(u) && !/@\d+\.\d+/.test(u) }).n++;
@@ -52,7 +52,7 @@ for (const p of files.filter(f => /\/sql\/\d{3,4}-.*\.sql$/.test(f) && !/rollbac
 }
 
 /* 5) 위험 함수 사용(참고) */
-let ev = 0; for (const p of files.filter(f => /\.js$/.test(f) && isPub(f) && !/vendor|\.min\.|tesseract|datasmith-asset\//.test(f))) if (/\beval\s*\(/.test(text(p))) ev++;
+let ev = 0; for (const p of files.filter(f => /\.js$/.test(f) && isPub(f) && !/vendor|\.min\.|tesseract|(^|\/)asset\//.test(f))) if (/\beval\s*\(/.test(text(p))) ev++;
 if (ev) warn.push('eval( 사용 파일 ' + ev + '개');
 
 /* 6) 보안 헤더 파일·제보 창구 */

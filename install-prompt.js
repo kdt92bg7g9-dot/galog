@@ -20,7 +20,7 @@
   var state = { deferred: null };
   /* v3.13.2 시안: 서비스 화면에서는 그 서비스의 이름·아이콘으로, 계정당 한 번만(이 기기 기준) 안내합니다. */
   var BK = document.documentElement.getAttribute('data-ds-brand') || '';
-  var m = /^\/datasmith-([a-z]+)\//.exec(location.pathname), SK = m ? m[1] : '';
+  var m = /^\/(asset|pet|cv|workout|envelope|business)\//.exec(location.pathname), SK = m ? m[1] : '';
   var SV = (window.DS_SERVICES || []).filter(function (x) { return x.key === SK; })[0];
   var NAME = SV ? SV.name : 'DATASMITH', UID = '';
   function seen() { try { return !!(UID && localStorage.getItem('ds-a2hs:' + UID)); } catch (e) { return true; } }

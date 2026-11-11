@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# DATASMITH Asset(구 LIVFOLIO) 를 /datasmith-asset/ 하위 경로로 빌드해 통합 사이트에 끼웁니다.
+# DATASMITH Asset(구 LIVFOLIO) 를 /asset/ 하위 경로로 빌드해 통합 사이트에 끼웁니다.
 set -e
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
@@ -22,11 +22,11 @@ if [ -d "$ROOT/datasmith-asset-src" ]; then
     echo "[설치] datasmith-asset-src 의존성 설치(npm ci)..."
     npm ci --no-audit --no-fund
   fi
-  NODE_OPTIONS=--max-old-space-size=3072 NEXT_PUBLIC_BASE_PATH=/datasmith-asset npm run build
-  rm -rf "$ROOT/datasmith-asset"
-  cp -r out "$ROOT/datasmith-asset"
+  NODE_OPTIONS=--max-old-space-size=3072 NEXT_PUBLIC_BASE_PATH=/asset npm run build
+  rm -rf "$ROOT/asset"
+  cp -r out "$ROOT/asset"
   echo "[OK] datasmith-asset 소스 빌드 완료"
-elif [ -f "$ROOT/datasmith-asset/index.html" ] || [ -d "$ROOT/datasmith-asset/_next" ]; then
+elif [ -f "$ROOT/asset/index.html" ] || [ -d "$ROOT/asset/_next" ]; then
   echo "[SKIP] datasmith-asset-src 가 저장소에 없어, 커밋된 빌드 결과물(datasmith-asset/)을 그대로 사용합니다."
 else
   echo "[ERROR] datasmith-asset-src 소스도, 빌드 결과물(datasmith-asset/)도 저장소에 없습니다." >&2

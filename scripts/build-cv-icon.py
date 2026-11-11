@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """CV 앱 아이콘을 서비스 이니셜 규칙 「C/」 로 생성 (v3.3.55, 기존 「CV/」 → 「C/」).
- 실행: python3 scripts/build-cv-icon.py   (datasmith-cv/assets/img 의 favicon·앱 아이콘을 다시 만듭니다)
+ 실행: python3 scripts/build-cv-icon.py   (cv/assets/img 의 favicon·앱 아이콘을 다시 만듭니다)
  글자 모양은 기존 로고 글리프(C)와 '/' 를 그대로 쓰고, 배치는 Envelope 아이콘(build-envelope-logo.py)과 같은 규칙입니다. """
 import os, urllib.parse
 from playwright.sync_api import sync_playwright
@@ -17,7 +17,7 @@ def icon_svg(bg, fg, accent, safe=1.0):
             f'<path fill="{fg}" fill-rule="evenodd" transform="translate({x0:.2f} {y0:.2f}) scale({sc:.4f})" d="{C[0]}"/>'
             f'<path fill="{accent}" fill-rule="evenodd" transform="translate({x0 + (wC + gap) * sc:.2f} {y0:.2f}) scale({sc:.4f})" d="{SLASH}"/></svg>')
 
-D = os.path.join(ROOT, 'datasmith-cv/assets/img')
+D = os.path.join(ROOT, 'cv/assets/img')
 dark = icon_svg('#0A0A0B', '#F4F3EF', '#C0CE7A'); light = icon_svg('#F4F3EF', '#0A0A0B', '#5F6E1E')
 mask = icon_svg('#0A0A0B', '#F4F3EF', '#C0CE7A', 0.62)
 open(os.path.join(D, 'favicon.svg'), 'w').write(dark); open(os.path.join(D, 'favicon-light.svg'), 'w').write(light)

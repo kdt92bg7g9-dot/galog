@@ -11,7 +11,7 @@ const nextConfig = {
   // 정적 내보내기: `npm run build` 하면 out/ 폴더에 완성된 웹사이트 파일이 생깁니다.
   // 이 폴더를 그대로 올리면 서버 없이도 인터넷에 공개할 수 있습니다.
   output: 'export',
-  // /datasmith-asset/ 하위 경로 배포용 (통합 사이트). 루트 배포 시 NEXT_PUBLIC_BASE_PATH 를 비우면 됩니다.
+  // /asset/ 하위 경로 배포용 (통합 사이트). 루트 배포 시 NEXT_PUBLIC_BASE_PATH 를 비우면 됩니다.
   basePath: process.env.NEXT_PUBLIC_BASE_PATH || undefined,
   trailingSlash: true,
   images: { unoptimized: true },

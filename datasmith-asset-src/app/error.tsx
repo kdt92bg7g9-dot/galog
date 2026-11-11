@@ -38,7 +38,7 @@ export default function RouteError({ error, reset }: { error: Error & { digest?:
         <button type="button" className="btn-ghost flex-1" onClick={() => window.location.reload()}>
           새로고침
         </button>
-        <a className="btn-ghost flex-1 text-center" href="/datasmith-asset/assets/">
+        <a className="btn-ghost flex-1 text-center" href="/asset/assets/">
           자산 목록
         </a>
       </div>

@@ -1,11 +1,24 @@
+# --- 옛 주소(datasmith- 접두어) → 새 주소 (2026-11-12) ---
+/datasmith-asset /asset/ 301
+/datasmith-asset/* /asset/:splat 301
+/datasmith-pet /pet/ 301
+/datasmith-pet/* /pet/:splat 301
+/datasmith-cv /cv/ 301
+/datasmith-cv/* /cv/:splat 301
+/datasmith-workout /workout/ 301
+/datasmith-workout/* /workout/:splat 301
+/datasmith-envelope /envelope/ 301
+/datasmith-envelope/* /envelope/:splat 301
+/datasmith-business /business/ 301
+/datasmith-business/* /business/:splat 301
 # 통합 사이트 리다이렉트 (Netlify)
 # --- asset (하위 경로) ---
-/datasmith-asset/login/ /datasmith-asset/login/index.html 200!
-/datasmith-asset/login /datasmith-asset/login/index.html 200!
-/datasmith-asset/reset/ /datasmith-asset/reset/index.html 200!
-/datasmith-asset/reset /datasmith-asset/reset/index.html 200!
-/datasmith-asset/auth-login/ /datasmith-asset/auth-login.html 200!
-/datasmith-asset/auth-login /datasmith-asset/auth-login.html 200!
-# --- cv: 이력서 열람 슬라그(/datasmith-cv/{코드}) 폴백 ---
-/datasmith-cv/* /datasmith-cv/index.html 200
+/asset/login/ /asset/login/index.html 200!
+/asset/login /asset/login/index.html 200!
+/asset/reset/ /asset/reset/index.html 200!
+/asset/reset /asset/reset/index.html 200!
+/asset/auth-login/ /asset/auth-login.html 200!
+/asset/auth-login /asset/auth-login.html 200!
+# --- cv: 이력서 열람 슬라그(/cv/{코드}) 폴백 ---
+/cv/* /cv/index.html 200
 

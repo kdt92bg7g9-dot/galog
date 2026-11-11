@@ -13,7 +13,7 @@
    {
     "t": "내 자산을 한곳에 모읍니다",
     "d": "자산을 등록하면 지금 가치와 처분했을 때의 손익을 자동으로 계산해 보고서로 보여 드립니다. 안내가 실제 화면을 따라 움직이며 보여 드립니다.",
-    "url": "/datasmith-asset/",
+    "url": "/asset/",
     "s": [
      "#ds-tabs"
     ]
@@ -21,7 +21,7 @@
    {
     "t": "자산 등록하기",
     "d": "이름·구입가·구입일 같은 정보를 입력하고, 사진이나 영수증도 붙일 수 있습니다. 영수증 글자 읽기는 보조 기능이라 입력된 값이 맞는지 꼭 확인해 주세요.",
-    "url": "/datasmith-asset/assets/new/",
+    "url": "/asset/assets/new/",
     "s": [
      "main form",
      "main"
@@ -30,7 +30,7 @@
    {
     "t": "가치와 비용 보기",
     "d": "감가상각, 하루 사용 비용, 처분 손익이 자동으로 계산됩니다. 중고 시세 참고 링크와 구독·고정비 금액이 바뀐 이력도 볼 수 있습니다.",
-    "url": "/datasmith-asset/metrics/",
+    "url": "/asset/metrics/",
     "s": [
      "main"
     ]
@@ -38,7 +38,7 @@
    {
     "t": "많은 자료는 한 번에",
     "d": "자산이 많으면 한꺼번에 등록·수정할 수 있고, 데이터 내보내기로 백업해 둘 수 있습니다. 필요하면 백업 파일로 복원하세요.",
-    "url": "/datasmith-asset/assets/bulk/",
+    "url": "/asset/assets/bulk/",
     "s": [
      "main"
     ]
@@ -46,7 +46,7 @@
    {
     "t": "함께 쓰기",
     "d": "가족·워크스페이스와 함께 관리하고 자산을 공유할 수 있습니다. 공유 범위는 내가 정합니다.",
-    "url": "/datasmith-asset/settings/",
+    "url": "/asset/settings/",
     "s": [
      "main section",
      "main"
@@ -338,7 +338,7 @@
  }
 };
   function svcKey() {
-    var m = P.match(/^\/datasmith-(asset|pet|cv|business|workout|envelope)(\/|$)/); return m ? m[1] : null;
+    var m = P.match(/^\/(asset|pet|cv|business|workout|envelope)(\/|$)/); return m ? m[1] : null;
   }
   function colors(key) {
     var a = window.DS_SERVICES || [], x = a.filter(function (s) { return s.key === key; })[0] || {}, dk = document.documentElement.getAttribute('data-ds-theme') !== 'light';

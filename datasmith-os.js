@@ -8,12 +8,12 @@
   var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co';
   var SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
   var APPS = [
-    { key: 'asset', ti: '내 자산', kw: ['자산관리', '물품관리', '감가상각'], kwx: ['처분 손익', '구독·고정비', '중고 시세', '영수증 보관'], name: 'Asset', ko: 'Asset', lbl: '자산관리 · 물품관리', cd: '#8FBFE3', cl: '#2B4C7E', desc: '내 자산 · 가치 관리', url: '/datasmith-asset/' },
-    { key: 'pet', ti: '반려동물', kw: ['건강기록', '예방접종', '산책'], kwx: ['체중', '사료·급여', '함께 쓰기', '통계'], name: 'Pet', ko: 'Pet', lbl: '반려동물 · 건강기록', cd: '#7FD1B9', cl: '#0F4A3F', desc: '반려동물 라이프 · 케어 기록', url: '/datasmith-pet/' },
-    { key: 'cv', ti: '이력서', kw: ['이력서', '포트폴리오', 'PDF 저장'], kwx: ['영문 번역', '공유 코드', '조회 기록'], name: 'CV', ko: '이력서·포트폴리오', lbl: '이력서 · 포트폴리오', cd: '#C0CE7A', cl: '#5F6E1E', desc: '이력서 · 포트폴리오', url: '/datasmith-cv/#/admin' },
-    { key: 'workout', ti: '운동', kw: ['운동기록', '루틴', '분석'], kwx: ['동작 영상', '인바디', '커뮤니티', '랭킹'], name: 'Workout', ko: 'Workout', lbl: '운동기록 · 분석', cd: '#F0A58F', cl: '#9A3D2B', desc: '종합 운동 기록 · 분석 · 커뮤니티', url: '/datasmith-workout/' },
-    { key: 'envelope', ti: '경조사', kw: ['경조사', '축의금', '부의금'], kwx: ['주소록', '답례', '분석', '한 번에 불러오기'], name: 'Envelope', ko: 'Envelope', lbl: '경조사 · 축의·부의', cd: '#D79AAE', cl: '#94506A', desc: '경조사 장부 · 주고받은 경조사비', url: '/datasmith-envelope/' },
-    { key: 'business', ti: '매출·손익', kw: ['매출', '손익', '재고'], kwx: ['고정비', '세금 계산', '거래처', '보고서'], name: 'Business', ko: 'Business', lbl: '매출 · 손익 관리', cd: '#E8B04B', cl: '#8A5F10', desc: '매출 · 손익 · 업종별 관리', url: '/datasmith-business/' }
+    { key: 'asset', ti: '내 자산', kw: ['자산관리', '물품관리', '감가상각'], kwx: ['처분 손익', '구독·고정비', '중고 시세', '영수증 보관'], name: 'Asset', ko: 'Asset', lbl: '자산관리 · 물품관리', cd: '#8FBFE3', cl: '#2B4C7E', desc: '내 자산 · 가치 관리', url: '/asset/' },
+    { key: 'pet', ti: '반려동물', kw: ['건강기록', '예방접종', '산책'], kwx: ['체중', '사료·급여', '함께 쓰기', '통계'], name: 'Pet', ko: 'Pet', lbl: '반려동물 · 건강기록', cd: '#7FD1B9', cl: '#0F4A3F', desc: '반려동물 라이프 · 케어 기록', url: '/pet/' },
+    { key: 'cv', ti: '이력서', kw: ['이력서', '포트폴리오', 'PDF 저장'], kwx: ['영문 번역', '공유 코드', '조회 기록'], name: 'CV', ko: '이력서·포트폴리오', lbl: '이력서 · 포트폴리오', cd: '#C0CE7A', cl: '#5F6E1E', desc: '이력서 · 포트폴리오', url: '/cv/#/admin' },
+    { key: 'workout', ti: '운동', kw: ['운동기록', '루틴', '분석'], kwx: ['동작 영상', '인바디', '커뮤니티', '랭킹'], name: 'Workout', ko: 'Workout', lbl: '운동기록 · 분석', cd: '#F0A58F', cl: '#9A3D2B', desc: '종합 운동 기록 · 분석 · 커뮤니티', url: '/workout/' },
+    { key: 'envelope', ti: '경조사', kw: ['경조사', '축의금', '부의금'], kwx: ['주소록', '답례', '분석', '한 번에 불러오기'], name: 'Envelope', ko: 'Envelope', lbl: '경조사 · 축의·부의', cd: '#D79AAE', cl: '#94506A', desc: '경조사 장부 · 주고받은 경조사비', url: '/envelope/' },
+    { key: 'business', ti: '매출·손익', kw: ['매출', '손익', '재고'], kwx: ['고정비', '세금 계산', '거래처', '보고서'], name: 'Business', ko: 'Business', lbl: '매출 · 손익 관리', cd: '#E8B04B', cl: '#8A5F10', desc: '매출 · 손익 · 업종별 관리', url: '/business/' }
   ];
   var WIDGETS_ON = false;
   var OPEN_APPS = {};

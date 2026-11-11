@@ -51,7 +51,7 @@ jobs:
             --exclude='/OPERATING_RULES.md' --exclude='/CLAUDE.md' --exclude='/docs' --exclude='/SECURITY.md' --exclude='/intro-media/src' \
             --exclude='/DESIGN-SYSTEM-v3.md' --exclude='/CHANGELOG.md' --exclude='.DS_Store'
           touch _site/.nojekyll
-          test ! -e _site/CHANGELOG.md && test -f _site/UPDATES.md && test -f _site/index.html && test -f _site/404.html && test -d _site/datasmith-asset/_next
+          test ! -e _site/CHANGELOG.md && test -f _site/UPDATES.md && test -f _site/index.html && test -f _site/404.html && test -d _site/asset/_next
       # 직접 작성한 JS·CSS 만 압축(공백·주석 제거, 지역 변수명 축약). 이미 빌드된 Asset(_next)·외부 라이브러리(vendor·*.min.*·tesseract)는 건드리지 않음.
       # 파일 하나라도 압축에 실패하면 그 파일은 원본 그대로 배포(사이트가 깨지지 않도록).
       - name: Minify own JS/CSS
@@ -59,7 +59,7 @@ jobs:
           npm i --no-save --no-audit --no-fund --prefix /tmp/minify esbuild@0.25
           ESB=/tmp/minify/node_modules/.bin/esbuild
           find _site -type f \( -name '*.js' -o -name '*.css' \) ! -name '*.min.*' \
-            ! -path '_site/datasmith-asset/*' ! -path '*/vendor/*' ! -path '*/tesseract/*' -print0 |
+            ! -path '_site/asset/*' ! -path '*/vendor/*' ! -path '*/tesseract/*' -print0 |
           while IFS= read -r -d '' f; do
             if "$ESB" "$f" --minify --log-level=error --outfile="$f.tmp" >/dev/null; then mv "$f.tmp" "$f"
             else rm -f "$f.tmp"; echo "::warning::압축 건너뜀(원본 유지): $f"; fi

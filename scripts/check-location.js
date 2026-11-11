@@ -5,7 +5,7 @@
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const SKIP = new Set(['node_modules', '.git', '.next', 'out', '_site', '_staging', 'datasmith-asset', 'datasmith-asset-src', 'vendor', 'intro-media', 'sql', 'docs', 'policies', 'scripts']);
-const ALLOW = new Set(['datasmith-pet/js/walkgps.js', 'datasmith-workout/flows.js']);
+const ALLOW = new Set(['pet/js/walkgps.js', 'workout/flows.js']);
 const SINK = /(fetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket|\.rpc\s*\(|\.insert\s*\(|\.upsert\s*\(|\.update\s*\(|\.from\s*\()/;
 const COORD = /(\.coords\b|\blatitude\b|\blongitude\b|\bpt\.lat\b|\bpt\.lon\b|\b(?:a|b)\.lat\b|\b(?:a|b)\.lon\b|\bLAT\b|\bLNG\b)/;
 const bad = [];

@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   if (window.__DS_FB__) return; window.__DS_FB__ = true;
-  var m = /^\/datasmith-(asset|pet|cv|workout|business|envelope)(\/|$)/.exec(location.pathname); if (!m) return;
+  var m = /^\/(asset|pet|cv|workout|business|envelope)(\/|$)/.exec(location.pathname); if (!m) return;
   var SVC = m[1];
   var NAME = { asset: 'Asset', pet: 'Pet', cv: 'CV', workout: 'Workout', business: 'Business', envelope: 'Envelope' }[m[1]];
   var VKEY = 'ds.fb.v.' + SVC, TKEY = 'ds.fb.t.' + SVC, SKEY = 'ds.fb.s.' + SVC;

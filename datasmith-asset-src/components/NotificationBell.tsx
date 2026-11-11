@@ -119,7 +119,7 @@ export default function NotificationBell({ uid }: { uid: string }) {
     }
     refresh();
     const href = n.href || '/';
-    if (href.indexOf('/datasmith-asset') === 0) router.push(href.replace(/^\/datasmith-asset/, '') || '/');
+    if (href.indexOf('/asset') === 0) router.push(href.replace(/^\/asset/, '') || '/');
     else window.location.href = href;
   }
 

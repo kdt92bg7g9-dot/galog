@@ -51,7 +51,7 @@ print('logo width', W, 'ratio R =', round((W - 120) / 100, 2))
 
 ic_dark = icon_svg('#0A0A0B', '#F4F3EF', '#D79AAE'); ic_light = icon_svg('#F4F3EF', '#0A0A0B', '#94506A')
 ic_mask = icon_svg('#0A0A0B', '#F4F3EF', '#D79AAE', 0.62)
-D = os.path.join(ROOT, 'datasmith-envelope')
+D = os.path.join(ROOT, 'envelope')
 open(os.path.join(D, 'favicon.svg'), 'w').write(ic_dark); open(os.path.join(D, 'favicon-light.svg'), 'w').write(ic_light)
 
 def render(p, svg, w, h, bg=True):

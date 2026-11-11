@@ -38,7 +38,7 @@ for (const h of htmls) {
     const abs = p.startsWith('/') ? path.join(ROOT, p) : path.resolve(path.dirname(h), p);
     if (!abs.startsWith(ROOT) || !fs.existsSync(abs) || !fs.statSync(abs).isFile()) return m;
     const rel = '/' + path.relative(ROOT, abs).split(path.sep).join('/');
-    if (NO_LONG_CACHE.has(path.basename(abs)) || rel.startsWith('/datasmith-asset/')) return m;
+    if (NO_LONG_CACHE.has(path.basename(abs)) || rel.startsWith('/asset/')) return m;
     stamped.add(rel);
     return `${attr}=${q}${p}?v=${hash(abs)}${q}`;
   });
@@ -62,7 +62,7 @@ for (const rel of stamped) {
 const longCache = [...stamped].filter(r => !unsafe.has(r)).sort();
 
 // 자주 안 바뀌는 대용량·정적 자원(이름이 고정이라 주소 보장 불가 → 중간 기간 캐시)
-const MEDIUM = ['/datasmith-asset/tesseract/*'].map(p => `${p}\n  Cache-Control: public, max-age=2592000`);
+const MEDIUM = ['/asset/tesseract/*'].map(p => `${p}\n  Cache-Control: public, max-age=2592000`);
 // 아이콘·이미지는 브라우저가 주소(?v) 없이 직접 요청하기도 하므로 30일 캐시(장기 immutable 아님)
 const isCode = p => /\.(js|css)$/i.test(p);
 

@@ -1,25 +1,25 @@
 {
   "name": "DATASMITH Asset",
   "short_name": "DATASMITH Asset",
-  "id": "/datasmith-asset/",
-  "start_url": "/datasmith-asset/",
-  "scope": "/datasmith-asset/",
+  "id": "/asset/",
+  "start_url": "/asset/",
+  "scope": "/asset/",
   "display": "standalone",
   "background_color": "#0C1E36",
   "theme_color": "#0C1E36",
   "icons": [
     {
-      "src": "/datasmith-asset/icon-192.png",
+      "src": "/asset/icon-192.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "/datasmith-asset/icon-512.png",
+      "src": "/asset/icon-512.png",
       "sizes": "512x512",
       "type": "image/png"
     },
     {
-      "src": "/datasmith-asset/icon-maskable.png",
+      "src": "/asset/icon-maskable.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

@@ -4,9 +4,9 @@
    · 삭제하려면 각 서비스 페이지의 이 스크립트 연결만 빼면 원래대로 돌아갑니다. */
 (function () {
   'use strict';
-  var p = location.pathname, SVC = p.indexOf('/datasmith-pet') === 0 ? 'pet' : p.indexOf('/datasmith-cv') === 0 ? 'cv' : p.indexOf('/datasmith-asset') === 0 ? 'asset' : '';
+  var p = location.pathname, SVC = p.indexOf('/pet') === 0 ? 'pet' : p.indexOf('/cv') === 0 ? 'cv' : p.indexOf('/asset') === 0 ? 'asset' : '';
   if (!SVC) return;
-  var A = '/datasmith-asset/';
+  var A = '/asset/';
   /* 탭: [키, 이름]. 입력·관리는 메뉴 카드 목록(hub), 나머지는 바로 이동 */
   var TABS = [['dash', '대시보드'], ['input', '입력'], ['manage', '관리'], ['rep', '보고서'], ['set', '설정']];
   /* go: 서비스별 이동 값 — pet: 메뉴 data-v / cv: 메뉴 data-tab / asset: 주소 */

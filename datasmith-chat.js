@@ -12,7 +12,7 @@
   var P = location.pathname;
   if (/^\/(admin-|login|reset|auth)/.test(P)) return;
   var ON_SUPPORT = /^\/support(\.html)?$/.test(P);
-  var SVC = (function () { var m = /^\/datasmith-(asset|pet|cv|workout|business|envelope)(\/|$)/.exec(P); if (!m) return null;
+  var SVC = (function () { var m = /^\/(asset|pet|cv|workout|business|envelope)(\/|$)/.exec(P); if (!m) return null;
     return m[1]; })();
   var TOPICS = [['howto', '이용 방법'], ['bug', '오류 신고'], ['billing', '결제·멤버십'], ['account', '계정'], ['idea', '제안'], ['etc', '기타']];
   var TOPIC_KO = {}; TOPICS.forEach(function (t) { TOPIC_KO[t[0]] = t[1]; });

@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   if (window.DS_CHIPS) return; window.DS_CHIPS = 1;
-  if (!/^\/datasmith-(pet|workout|business|envelope|cv)(\/|$)/.test(location.pathname)) return;
+  if (!/^\/(pet|workout|business|envelope|cv)(\/|$)/.test(location.pathname)) return;
   var css = '.dsx-seg{display:flex;flex-wrap:wrap;gap:6px;min-width:0;flex:1 1 100%;width:100%;margin:2px 0}'
     + '.dsx-seg button{font:inherit;font-size:12.5px;font-weight:600;min-height:34px;padding:0 13px;border-radius:999px;border:1px solid var(--u-hair2,var(--hair2,rgba(127,127,127,.35)));background:none;color:var(--u-mid,var(--mid,inherit));cursor:pointer;white-space:nowrap;transition:background-color .15s,color .15s,border-color .15s,transform .12s}'
     + '.dsx-seg button:active{transform:scale(.95)}'

@@ -1,3 +1,13 @@
+## v3.14.35 — 서비스 주소에서 「datasmith-」 떼기 · 운영 통합 백업 함수 맞춤 (2026-11-12)
+
+- 주소 변경(대표 지시): /datasmith-asset → /asset, /datasmith-pet → /pet, /datasmith-cv → /cv, /datasmith-workout → /workout, /datasmith-envelope → /envelope, /datasmith-business → /business. 폴더 이름과 54개 파일의 주소 참조를 함께 변경. Asset 은 새 주소로 다시 빌드.
+- 옛 주소는 계속 열림: GitHub Pages 는 404.html 이, 스테이징(Cloudflare)은 _redirects 가 새 주소로 보냄(뒤 경로·검색어 유지, CV 열람 코드 주소 포함). 즐겨찾기·홈 화면 아이콘·알림 링크·메일 속 링크 대비.
+- 바꾸지 않은 것: 기기에 저장된 이름(localStorage 키), 백업 파일의 app 값(datasmith-business 등), 내려받는 파일 이름, DB 스키마·함수 이름, 소스 폴더 datasmith-asset-src, sql/·docs/·지난 기록. 
+- 시험: 가짜 계정으로 새 주소 6개 + 홈 + welcome 이 열리고 빠진 파일 0개, 옛 주소 3종이 새 주소로 넘어가는 것 확인. 실기기·운영 화면은 미확인.
+- 주의: Asset 의 자체 메일 인증·비밀번호 재설정 링크는 주소에 /asset 이 들어감 → Supabase 의 허용 주소 목록이 /datasmith-asset 으로만 등록돼 있으면 그 메일 링크가 홈으로 떨어질 수 있음(통합 로그인 화면을 쓰는 일반 흐름은 영향 없음). 대시보드에서 확인 필요.
+- 운영 SQL(대표 「해줘」): export_all_my_data · biz_export 를 스테이징과 같은 모양으로(md5 일치 확인 후 반영). 운영에서 시험 내보내기: CV 섹션 5 · 항목 25, 보강 표 146개, 오류 없음. biz_import(복원)는 실행 확인 창이 취소돼 반영하지 못함 — 운영에 거래처·미수미지급·목표 기록은 0건.
+- 회원 관리: 마지막 접속을 시각(시:분)과 「몇 분/시간/일 전」까지 표시. 나의 색: 모든 색에 영어 이름. welcome 멤버십: Free 는 색 없이.
+
 ## 운영 SQL 실행 기록 (2026-11-12 02:58, 대표 「나머지는 다 해 줘」)
 
 - 운영(rnyfvhttbqkuaixotloc)에 1107(Envelope gift_label 칸)·1108(통합 백업 보강의 스키마 이름) 실행. 확인: 칸 1 · 조건 1 · 저장 규칙·복원 함수 반영 · Envelope 기록 138건 → 138건(변동 없음) · 보강 백업이 새 스키마 이름을 봄.

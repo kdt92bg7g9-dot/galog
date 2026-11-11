@@ -28,15 +28,15 @@
   "shortcuts": [
     {
       "name": "DATASMITH Asset",
-      "url": "/datasmith-asset/"
+      "url": "/asset/"
     },
     {
       "name": "DATASMITH Pet",
-      "url": "/datasmith-pet/"
+      "url": "/pet/"
     },
     {
       "name": "DATASMITH CV",
-      "url": "/datasmith-cv/"
+      "url": "/cv/"
     },
     {
       "name": "멤버십",

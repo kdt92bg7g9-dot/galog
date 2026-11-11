@@ -37,6 +37,6 @@ DATASMITH — GitHub Pages 설정 안내 (v2.34.34)
  · GitHub 예약 실행은 몇 분 늦어질 수 있고, 60일간 저장소 활동이 없으면 자동 중지됩니다.
 
 [4] 확인 목록
- · https://datasmith.co.kr/datasmith-cv/{열람코드} 가 열리는지(404.html 이 CV 로 전달)
+ · https://datasmith.co.kr/cv/{열람코드} 가 열리는지(404.html 이 CV 로 전달)
  · CV 관리 ▸ 메일 설정 점검이 "정상" 인지
  · Zoho 도메인 설정의 SPF·DKIM DNS 레코드 등록(스팸함 방지)

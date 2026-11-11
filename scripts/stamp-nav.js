@@ -9,7 +9,7 @@ for (const f of FILES) {
   const p = path.join(ROOT, f); if (!fs.existsSync(p)) continue;
   let s = fs.readFileSync(p, 'utf8'), n = 0;
   s = s.replace(/(['"])(\/[A-Za-z0-9_\/.-]+\.(?:js|css))(\?v=[A-Za-z0-9._-]*)?\1/g, (m, q, url) => {
-    const t = path.join(ROOT, url); if (!fs.existsSync(t) || /^\/(datasmith-asset|vendor)\//.test(url)) return m;
+    const t = path.join(ROOT, url); if (!fs.existsSync(t) || /^\/(asset|vendor)\//.test(url)) return m;
     const h = crypto.createHash('md5').update(fs.readFileSync(t)).digest('hex').slice(0, 10), out = q + url + '?v=' + h + q;
     if (out !== m) n++; return out;
   });

@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   if (window.DS_ENGAGE) return;
-  var P = location.pathname, M = { 'datasmith-asset': 'asset', 'datasmith-pet': 'pet', 'datasmith-cv': 'cv', 'datasmith-workout': 'workout', 'datasmith-business': 'business', 'datasmith-envelope': 'envelope' };
+  var P = location.pathname, M = { 'asset': 'asset', 'pet': 'pet', 'cv': 'cv', 'workout': 'workout', 'business': 'business', 'envelope': 'envelope' };
   var SVC = null, k; for (k in M) if (P.indexOf('/' + k + '/') === 0) SVC = M[k];
   if (!SVC) return;
   var NAME = { asset: 'Asset', pet: 'Pet', cv: 'CV', workout: 'Workout', business: 'Business', envelope: 'Envelope' }[SVC];

@@ -26,9 +26,9 @@ type Tab = { href: string; label: string; path: string };
 // v2.34.3: 서비스 전환 — 홈·Asset·Pet·CV 공통 (다른 서비스는 basePath 밖이라 일반 링크로 이동)
 const SERVICES = [
   { key: 'home', name: 'DATASMITH', desc: '통합 홈', href: '/', color: '#101822' },
-  { key: 'asset', name: 'DATASMITH Asset', desc: '개인 자산 · 가치 관리', href: '/datasmith-asset/', color: '#2B4C7E' },
-  { key: 'pet', name: 'DATASMITH Pet', desc: '반려동물 라이프 · 케어', href: '/datasmith-pet/', color: '#0F4A3F' },
-  { key: 'cv', name: 'DATASMITH CV', desc: '경력 · 전문성 아카이브', href: '/datasmith-cv/#/admin', color: '#6D5BB5' },
+  { key: 'asset', name: 'DATASMITH Asset', desc: '개인 자산 · 가치 관리', href: '/asset/', color: '#2B4C7E' },
+  { key: 'pet', name: 'DATASMITH Pet', desc: '반려동물 라이프 · 케어', href: '/pet/', color: '#0F4A3F' },
+  { key: 'cv', name: 'DATASMITH CV', desc: '경력 · 전문성 아카이브', href: '/cv/#/admin', color: '#6D5BB5' },
 ];
 type Group = { label: string; items: Tab[] };
 

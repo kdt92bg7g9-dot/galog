@@ -35,7 +35,7 @@ const BANNED = [
 
 function walk(d, out) {
   for (const n of fs.readdirSync(d)) {
-    if (/^(archive|node_modules|\.git|out|\.next|vendor|tesseract|sql|docs|scripts|intro-media|netlify|_next|tests|brand|datasmith-asset|_site)$/.test(n)) continue;
+    if (/^(archive|node_modules|\.git|out|\.next|vendor|tesseract|sql|docs|scripts|intro-media|netlify|_next|tests|brand|datasmith-asset|asset|_site)$/.test(n)) continue;
     const p = path.join(d, n), s = fs.statSync(p);
     if (s.isDirectory()) walk(p, out);
     else if (/\.(html|js|tsx|ts)$/.test(n) && !/\.min\.js$|\.d\.ts$|^admin-|results|check|e2e|diag|cloudcheck|delcheck|mcheck|pcheck|v13check|launch_check/.test(n)) out.push(p);
