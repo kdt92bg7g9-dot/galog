@@ -879,7 +879,7 @@
   }
   /* 초대 메일 발송: 받는 주소와 내용은 서버가 초대 기록에서 꺼냅니다(화면에서 보내는 것은 초대 번호뿐). */
   function sendInviteMail(id) {
-    return Promise.resolve(S.sb.functions.invoke('send-mail', { body: { kind: 'biz_invite', invite_id: id } })).then(function (r) {
+    return Promise.resolve(S.sb.functions.invoke('biz-invite-mail', { body: { invite_id: id } })).then(function (r) {
       if (r && !r.error && r.data && r.data.ok) { toast('초대 메일을 보냈습니다'); return; }
       toast('초대는 만들었지만 메일을 보내지 못했습니다. 잠시 뒤 「다시 보내기」를 눌러 주세요', true);
     }).catch(function () { toast('초대는 만들었지만 메일을 보내지 못했습니다. 잠시 뒤 「다시 보내기」를 눌러 주세요', true); });
@@ -1224,7 +1224,7 @@
       sheet('<h2>메일로 초대</h2><div class="fld"><label>초대할 사람의 메일 주소</label><input class="in" type="email" inputmode="email" autocomplete="off" data-f="email" maxlength="254" placeholder="name@example.com"></div>' +
         '<div class="fld"><label>표시 이름 (선택)</label><input class="in" data-f="label" maxlength="30" placeholder="예: 홍길동 매니저"></div>' +
         '<div class="fld"><label>권한</label><div class="chips">' + Object.keys(PRESETS).map(function (k) { return '<button type="button" data-preset="' + k + '">' + PRESETS[k][0] + '</button>'; }).join('') + '</div></div>' + permSelects(PRESETS.all[1], 'p_') +
-        '<p class="sub" style="margin-top:8px">초대받은 사람은 이 사업장의 기록만 보고 수정할 수 있습니다. 사업장을 추가하거나 삭제할 수는 없습니다. 초대는 30일 동안 유효합니다.</p><div class="row"><button class="btn" data-m="cancel">취소</button><button class="btn pri" data-m="ok">초대 메일 보내기</button></div>',
+        '<p class="sub" style="margin-top:8px">초대받는 분의 동의를 받고 메일 주소를 넣어 주십시오. 초대받은 사람은 이 사업장의 기록만 보고 수정할 수 있습니다. 사업장을 추가하거나 삭제할 수는 없습니다. 초대는 30일 동안 유효합니다.</p><div class="row"><button class="btn" data-m="cancel">취소</button><button class="btn pri" data-m="ok">초대 메일 보내기</button></div>',
         function (v) {
           if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((v.email || '').trim())) { toast('메일 주소를 확인해 주세요', true); return false; }
           if (!Object.keys(permFrom(v, 'p_')).length) { toast('권한을 하나 이상 선택해 주세요', true); return false; } return true; }
