@@ -32,6 +32,8 @@
 
 21. 변경 기록은 두 곳에 (2026-11-11 대표 결정): 판을 올릴 때마다 ① CHANGELOG.md(내부용 상세 기록 — 사이트에 올리지 않고 비공개 GitHub 에만, 지우지 않음) ② UPDATES.md(공개용 「업데이트 소식」 — 판마다 2~3줄, 이용자에게 필요한 바뀐 점만 쉬운 말로)에 함께 적는다. 공개용에는 서버 구조·함수·SQL 번호·보안 구멍과 막은 방법·사용 제한 숫자·관리 도구·아직 안 끝난 일·이용자 기록(이름·날짜 등)을 적지 않는다. 보안 수정은 「보안을 보강했어요」로만 적는다. `node scripts/check-updates.js` 통과 필수(배포에서도 자동 점검). 「버전 관리」 화면(version.html)은 UPDATES.md 만 보여 준다.
 
+22. 동시 작업 안전장치 (2026-11-11): 작업 창이 여러 개여도 ① 작업 시작과 커밋 직전에 항상 `git pull --rebase` ② 판 번호는 받아 온 최신 VERSION 다음 번호로만 ③ 약관·처리방침·다시 동의받기(datasmith-consent.js·login.html)는 한 창에서 한 번에 고친다. 배포 전 `node scripts/check-version.js` 가 판 역행·CHANGELOG/UPDATES 불일치·약관 판과 동의 버전 불일치를 찾으면 배포를 멈춘다(사이트는 직전 상태 그대로).
+
 
 ## 상표(®) 사용 금지 — 출원 중 (docs/TRADEMARK-RULES.md)
 - 상표 등록 완료를 대표님이 알려 주기 전에는 ® 를 어디에도 쓰지 않습니다(`node scripts/check-trademark.js` 로 확인).

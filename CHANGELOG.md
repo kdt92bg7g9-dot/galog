@@ -1,3 +1,9 @@
+## v3.12.21 — 동시 작업 안전장치 · 외부 라이브러리 버전 고정 · 서버 함수 권한 정리 (2026-11-11)
+
+- [안정] scripts/check-version.js + 배포 자동 점검: VERSION = CHANGELOG 맨 위 = UPDATES 맨 위, 판 역행(다른 창 판 덮어쓰기) 감지, 약관·처리방침 판 날짜 = 다시 동의받기 VER = 가입 화면 CONSENT_VER. 하나라도 어긋나면 배포 중단(사이트는 직전 상태 유지). 운영 원칙 22(작업 시작·커밋 직전 pull --rebase)
+- [안정] supabase-js@2 → 2.119.0(31곳), @emailjs/browser@4 → 4.4.1 로 정확한 버전 고정(같은 파일, 동작 변화 없음). 무결성 해시(SRI)는 CDN 바이트를 브라우저에서 확인한 뒤 적용 예정(틀리면 사이트 전체가 멈추므로)
+- [보안] sql/1102: ① 알림 만들기 내부 함수(datasmith_notify·notif_insert·channel_ok)와 comments_owner_of·biz_owner_active 를 화면에서 직접 부르지 못하게(로그인 없이도 아무에게나 알림을 넣을 수 있던 상태 — 화면에서 부르는 곳 없음, 부르는 쪽은 모두 서버 내부 높은 권한 함수) ② 트리거 함수 화면 권한 회수(트리거는 그대로 작동 — 스테이징 실험으로 확인) ③ 로그인 필요 기능(채팅·Workout 커뮤니티·체험 시작 등) anon 권한 회수 ④ 내부 계산 함수 15개 search_path 고정. [SQL: 1102 — 스테이징 적용·확인(anon 실행 가능 함수 15개 = 모두 의도한 것, search_path 경고 0), 운영은 「실행해」 후] 되돌리기 1102-…-rollback.sql
+
 ## v3.12.20 — 핫픽스: 서비스별 가입자 수 통계 잠그기 · 공개 「업데이트 소식」 분리 (2026-11-11)
 
 - [보안·핫픽스] public.svc_overview(서비스별 가입자 수 뷰)가 SECURITY DEFINER 라 로그인 없이(anon) 조회 가능했음(개인정보 없음, 숫자만). security_invoker 로 바꾸고 anon·authenticated 권한 회수. 화면·함수에서 쓰지 않는 뷰라 영향 없음. [SQL: 1101 — 스테이징 → 운영 적용·확인 완료(anon·authenticated 조회 불가)] 되돌리기 1101-…-rollback.sql

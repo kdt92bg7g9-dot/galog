@@ -20,6 +20,8 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -29,6 +31,8 @@ jobs:
         run: node scripts/check-location.js
       - name: 어휘 통일 점검 (docs/VOCABULARY.md)
         run: node scripts/check-vocab.js
+      - name: 판 점검 (동시 작업 덮어쓰기·약관 판 불일치 방지)
+        run: node scripts/check-version.js
       - name: 업데이트 소식 점검 (UPDATES.md, 내부 정보 없음)
         run: node scripts/check-updates.js
       - name: 현재 버전 표시 (VERSION → datasmith-version.js)

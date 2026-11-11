@@ -14,6 +14,7 @@
 - 개인정보 처리방침·이용약관·brand.html·DS_SERVICES(global-nav.js)·service-tour.js 를 같은 말로 함께 갱신.
 - 대표 요청이라도 법적으로 문제가 될 수 있으면 반영 전에 먼저 알리고 대안 제시.
 - 판을 올릴 때 CHANGELOG.md(내부·비공개)와 UPDATES.md(공개 「업데이트 소식」, 2~3줄 쉬운 말, 내부 정보 금지)에 함께 적기(OPERATING_RULES 21).
+- 작업 시작·커밋 직전 `git pull --rebase`, 판 번호는 최신 VERSION 다음으로(OPERATING_RULES 22).
 - `node scripts/check-*.js` 와 `node scripts/security-scan.js` 실행.
 - 답변마다: 미뤄 둔 일과 서버·GitHub 에서 발견한 불안정 요소를 쉬운 말로 다시 알려 준다.
 - SQL 안내: 파일 링크 + Supabase SQL 편집기 링크 + 순서·필수/선택·되돌리기.
