@@ -241,26 +241,3 @@ b.nm .nab{flex:none;white-space:nowrap}
 
 .dsgl{margin:0 0 12px;padding:12px 14px;border:1px solid var(--hair2);border-left:3px solid var(--gold);border-radius:10px;background:var(--bg);font-size:14px;font-weight:600;line-height:1.6}
 .abx{border:1px solid var(--hair);border-radius:12px;padding:10px 12px;margin:2px 0 12px;font-size:13px}.abx .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.abx .ln{margin-top:4px}.abx .muted{opacity:.7}
-
-/* 홈 두 카드 */
-.hm2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
-.hmc{margin:0;display:flex;flex-direction:column;gap:4px}
-.hmc .l{font-size:12px;color:var(--mute,#888)}
-.hmc .v{font-weight:800;font-size:15px;line-height:1.35}
-.hmc .s{font-size:12px;color:var(--mute,#888)}
-.hmc .btn{margin-top:auto;align-self:flex-start}
-.hmc .ud{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--gold);color:var(--goldink);font-size:12px;font-weight:800}
-
-/* 나와 ○○님과의 추억 */
-.mh{margin:12px 0 2px;font-size:15px}
-.tly{margin:10px 0 4px;font-size:12px;font-weight:800;color:var(--gold)}
-.tli.out{border-left:3px solid var(--hair2);padding-left:8px}
-.tli.in{border-left:3px solid var(--gold);padding-left:8px}
-.tl[data-show=in] .tli.out,.tl[data-show=out] .tli.in{display:none}
-
-/* 연간 관계 리포트 */
-.yrr .yl{margin:6px 0 8px;padding-left:18px;line-height:1.7;font-size:14px}
-
-/* 카드 메시지 */
-.cmv canvas{width:100%;height:auto;border-radius:12px;display:block;border:1px solid var(--hair)}
-.card.upc .ud.urg,.hmc .ud.urg{background:#C0392B;color:#fff}

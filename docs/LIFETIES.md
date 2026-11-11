@@ -1,0 +1,8 @@
+# Lifeties — DATASMITH 와 별개 프로젝트 (2026-11-11 대표 지시)
+
+- 위치: `/lifeties/`(화면), 서버 표 `lifeties_entries` · `lifeties_contacts` · `lifeties_access`(SQL 1105).
+- **약관·개인정보 처리방침·brand.html·DS_SERVICES(global-nav.js)·service-tour.js·UPDATES.md 에 넣지 않습니다.** DATASMITH 의 판(OPERATING_RULES 20) 개정 대상도 아닙니다.
+- 접속: `lifeties_access` 에 있는 계정만(RLS + 화면 확인). 목록은 최고관리자만 관리 — 관리자 메뉴 「Lifeties 접속 관리」(admin-lifeties.html). 지금은 demo@datasmith.co.kr 만.
+- Envelope(`/datasmith-envelope/`)와 데이터를 나누지 않고 별도 표를 써요. 시험용 가짜 기록은 `[데모] 확장 시험` 표식.
+- 아직 안 만든 것(법무·사업자 정리 뒤): 송금·결제, 연락처 자동 연동, 업체 데이터 제공, 제휴·금융 연계, AI 자동 발송.
+- 로그인은 DATASMITH 와 같은 계정(login.html)을 써요.
