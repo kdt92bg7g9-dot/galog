@@ -4611,7 +4611,7 @@ document.addEventListener('click', (e) => {
       if (window.WalkMulti) window.WalkMulti.place(rec, ids); else S.walks.push(rec);
       if (g && g.pts && g.pts.length >= 2) { window.WalkGps.saveRoute(rec.id, g.pts); window.WalkGps.makeImage(rec.id, g.pts, ok => { if (ok) { toast('산책 코스 이미지를 저장했어요'); if (typeof render === 'function' && S.route === 'activity') render(); } }); }
       if (pw && window.WalkParty) window.WalkParty.shareWalk(rec, pw.id);
-      S.walkActive = null; render(); toast(`${min}분 · ${km}km 기록했어요${useG ? ' (위치 기준)' : (wantGps ? ' (위치가 거의 잡히지 않아 시간으로 추정한 거리 · 코스 없음)' : ' (시간으로 추정한 거리)')}`);
+      S.walkActive = null; render(); toast(`${min}분 · ${km}km 기록했어요${useG ? (g.gapMin >= 2 ? ` (위치 기준 · 다른 앱을 쓰는 동안 끊긴 ${g.gapMin}분은 직선으로 이어 계산해 실제보다 짧을 수 있어요)` : ' (위치 기준)') : (wantGps ? ' (위치가 거의 잡히지 않아 시간으로 추정한 거리 · 코스 없음)' : ' (시간으로 추정한 거리)')}`);
       if ((S.walks || []).some(x => x.id === rec.id)) setTimeout(() => { if (window.DS_PET_HEALTH) window.DS_PET_HEALTH.walkEndModal(rec.id); else walkNoteModal(rec.id); }, 260);
       break;
     }

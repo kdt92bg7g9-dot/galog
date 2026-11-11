@@ -6,7 +6,7 @@
    - 계정에는 거리·시간만 저장됩니다(기존 산책 기록과 동일). 코스 이미지는 내 계정(본인만 열람)과 이 기기에 저장되고 백업 파일에도 담깁니다. */
 (function () {
   var PREF = 'ds.walkgps.pref', ROUTE = 'ds.walkgps.cur', RK = 'ds.walkroute.';
-  var T = { id: null, pts: [], km: 0, wake: null, on: false, last: null };
+  var T = { id: null, pts: [], km: 0, wake: null, on: false, last: null, gap: 0 };
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
@@ -17,7 +17,7 @@
     var x = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLo / 2) * Math.sin(dLo / 2);
     return 2 * R * Math.asin(Math.sqrt(x));
   }
-  function persist() { lsSet(ROUTE, JSON.stringify({ pts: T.pts, km: T.km })); }
+  function persist() { lsSet(ROUTE, JSON.stringify({ pts: T.pts, km: T.km, gap: T.gap })); }
   function onPos(p) {
     var c = p.coords, acc = c.accuracy || 999, pt = [c.latitude, c.longitude, p.timestamp || Date.now()];
     T.last = { acc: acc, at: Date.now() };
@@ -27,13 +27,22 @@
     var d = hav(prev, pt), dt = Math.max(1, (pt[2] - prev[2]) / 1000);
     if (d < Math.max(6, acc * 0.5)) { live(); return; }    // 제자리 흔들림
     if (d / dt > 12) { live(); return; }                   // 비정상 도약(시속 43km 초과)
+    if (dt > 90) T.gap += dt;                              // 다른 앱을 쓰는 등으로 위치가 끊겼던 시간(초) — 그 구간은 직선으로 이어 계산
     T.km += d / 1000; T.pts.push(pt); persist(); live();
   }
   function onErr(e) { T.err = e && e.code; if (e && e.code === 1) { stopWatch(); toast('위치 사용이 거부돼서 시간 기준으로 기록해요'); } live(); }
   function stopWatch() { if (T.id != null) { try { navigator.geolocation.clearWatch(T.id); } catch (e) {} T.id = null; } T.on = false; releaseWake(); }
   function wake() { try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (l) { T.wake = l; }).catch(function () {}); } catch (e) {} }
   function releaseWake() { try { if (T.wake) T.wake.release(); } catch (e) {} T.wake = null; }
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && T.on) wake(); });
+  /* 산책 앱으로 돌아오면: 멈췄을 수 있는 위치 추적을 다시 켜고 바로 한 번 읽어서 끊긴 구간을 이어 붙임(웹은 다른 앱을 쓰는 동안 위치를 못 읽어요) */
+  function resume() {
+    if (typeof S === 'undefined' || !S.walkActive || !S.walkActive.gps || !supported()) return;
+    if (!T.pts.length) { var cur = null; try { cur = JSON.parse(lsGet(ROUTE) || 'null'); } catch (e) {} if (cur && Array.isArray(cur.pts)) { T.pts = cur.pts; T.km = cur.km || 0; T.gap = cur.gap || 0; } }
+    stopWatch(); watch();
+    try { navigator.geolocation.getCurrentPosition(onPos, function () {}, { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 }); } catch (e) {}
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { if (T.on) wake(); resume(); } });
+  window.addEventListener('pageshow', function () { resume(); });
   function watch() {
     if (!supported() || T.id != null) return;
     T.on = true; wake();
@@ -73,12 +82,12 @@
     else if (a === 'reset') { lsDel(PREF); toast('위치 허용 설정을 해제했어요. 다음 산책부터 다시 물어볼게요'); var b2 = document.getElementById('wgResetBtn'); if (b2) b2.remove(); }
   });
 
-  function start() { T.pts = []; T.km = 0; T.last = null; T.err = null; persist(); watch(); }
+  function start() { T.pts = []; T.km = 0; T.gap = 0; T.last = null; T.err = null; persist(); watch(); }
   /* 앱을 다시 열었을 때 진행 중 산책이면 이어서 */
   function tick() {
     if (typeof S === 'undefined' || !S.walkActive || T.on || !(pref() === 'on' || S.walkActive.gps) || !supported()) return;   // 이번 산책을 위치로 시작했다면 설정과 상관없이 이어서
     var cur = null; try { cur = JSON.parse(lsGet(ROUTE) || 'null'); } catch (e) {}
-    if (cur && Array.isArray(cur.pts)) { T.pts = cur.pts; T.km = cur.km || 0; } else { T.pts = []; T.km = 0; }
+    if (cur && Array.isArray(cur.pts)) { T.pts = cur.pts; T.km = cur.km || 0; T.gap = cur.gap || 0; } else { T.pts = []; T.km = 0; T.gap = 0; }
     watch();
   }
   function simplify(pts, max) {
@@ -91,11 +100,11 @@
     var was = T.on; stopWatch();
     if (!was && wantStored && !T.pts.length) {   // 앱이 중간에 닫혔다 다시 열려 추적이 멈춰 있어도, 저장해 둔 경로가 있으면 그걸로 마무리
       var cur = null; try { cur = JSON.parse(lsGet(ROUTE) || 'null'); } catch (e) {}
-      if (cur && Array.isArray(cur.pts) && cur.pts.length >= 2) { T.pts = cur.pts; T.km = cur.km || 0; was = true; }
+      if (cur && Array.isArray(cur.pts) && cur.pts.length >= 2) { T.pts = cur.pts; T.km = cur.km || 0; T.gap = cur.gap || 0; was = true; }
     }
-    var km = T.km, pts = T.pts.slice();
-    T.pts = []; T.km = 0; lsDel(ROUTE);
-    return was && pts.length >= 2 ? { km: +km.toFixed(2), pts: pts } : null;
+    var km = T.km, pts = T.pts.slice(), gapMin = Math.round(T.gap / 60);
+    T.pts = []; T.km = 0; T.gap = 0; lsDel(ROUTE);
+    return was && pts.length >= 2 ? { km: +km.toFixed(2), pts: pts, gapMin: gapMin } : null;
   }
   function saveRoute(walkId, pts) {
     if (!walkId || !pts || pts.length < 2) return;
