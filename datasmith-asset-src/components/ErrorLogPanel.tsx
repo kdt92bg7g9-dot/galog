@@ -26,12 +26,14 @@ export default function ErrorLogPanel() {
   return (
     <section className="card card-pad">
       <div className="flex items-baseline justify-between">
-        <h3 className="h-sec">오류 기록</h3>
+        <div>
+          <h3 className="h-sec">오류 기록</h3>
+          <p className="sub mt-1.5">
+            화면에서 문제가 생기면 이 기기에만 짧게 남습니다. 서버로 보내지 않습니다.
+          </p>
+        </div>
         <span className="num sub-2">{count}건</span>
       </div>
-      <p className="sub mt-1.5">
-        화면에서 문제가 생기면 이 기기에만 짧게 남습니다. 서버로 보내지 않습니다.
-      </p>
 
       <div className="mt-2 flex gap-2">
         <button type="button" onClick={() => setOpen((v) => !v)} className="btn-ghost flex-1">

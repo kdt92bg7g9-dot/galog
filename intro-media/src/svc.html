@@ -20,7 +20,8 @@ html,body{width:1280px;height:720px;overflow:hidden;background:#0A0A0B;font-fami
 .phone .top{height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid rgba(244,243,239,.08);font-size:12px;color:#8E8D8A;letter-spacing:.1em}
 .phone .top b{color:var(--c);letter-spacing:.2em}
 .tabs{display:flex;gap:4px;margin:8px 12px 0;padding:4px;border:1px solid rgba(244,243,239,.1);border-radius:999px;overflow:hidden}
-.tabs span{font-size:12px;padding:6px 10px;border-radius:999px;color:#8E8D8A;white-space:nowrap}
+.tabs span{flex:1;display:grid;place-items:center;height:30px;border-radius:999px;color:var(--c)}.tabs svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.tabs span.on{background:var(--c);color:#0A0A0B}
+.fabm{position:absolute;right:14px;top:330px;z-index:5;width:44px;height:44px;border-radius:50%;background:var(--c);display:grid;place-items:center;box-shadow:0 10px 24px rgba(0,0,0,.5);transition:none}.fabm svg{width:20px;height:20px;fill:none;stroke:#0A0A0B;stroke-width:2.2;stroke-linecap:round}.fabm.on{box-shadow:0 0 0 6px rgba(244,243,239,.18),0 0 30px var(--c);transform:scale(1.12)}
 .tabs span.on{background:var(--c);color:#0A0A0B;font-weight:700}
 .view{position:absolute;left:0;right:0;top:100px;bottom:0;overflow:hidden}
 .in{padding:14px 14px 40px;will-change:transform}
@@ -71,6 +72,9 @@ const params=new URLSearchParams(location.search);const SV=SVC[params.get('s')||
 const INTRO=4,SCN=10.2,N=SV.scenes.length,OUT=5,TOTAL=INTRO+N*SCN+OUT;
 const fmt=n=>Math.round(n).toLocaleString('ko-KR');
 const typed=(s,p)=>s.slice(0,Math.round(s.length*C(p)));
+/* 탭 4개(대시보드·관리·보고서·설정)는 아이콘만, 입력은 떠 있는 ＋ 로(2026-11-12 화면 구성) */
+const TABIC=[['home','<path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/>'],['manage','<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'],['report','<path d="M4 20V11M10 20V5M16 20v-7M22 20H2"/>'],['set','<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>']];
+const tabOf=t=>/^(대시보드|오늘|홈)$/.test(t)?'home':t==='입력'?'add':/^(보고서|분석)$/.test(t)?'report':t==='설정'?'set':'manage';
 /* ---- 블록 ---- */
 const B={
  glance:(d,p)=>`<div class="gl">${typed(d.text,p*1.4)}</div>`,
@@ -95,7 +99,7 @@ function phoneHtml(sc,tl,gp){
   const blocks=sc.blocks,n=blocks.length;
   const inner=blocks.map((b,i)=>{const st=.04+i*.13,pp=P(tl,st*SCN*.9,SCN*.9);const op=C(P(tl,st*SCN,st*SCN+.5));const bp=P(tl,(.4+i*.7),(.4+i*.7)+5.5);return `<div class="b" style="opacity:${op};transform:translateY(${(1-op)*14}px)">${B[b.t](b,bp)}</div>`}).join('');
   const scroll=(sc.scroll||0)*EIO(P(tl,3,SCN-1.5));
-  return `<div class="phone"><div class="top"><img src="bare-${SV.logo}.svg" style="height:18px"><span></span></div><div class="tabs">${SV.tabs.map(t=>`<span class="${t===sc.tab?'on':''}">${t}</span>`).join('')}</div><div class="view"><div class="in" style="transform:translateY(${-scroll}px)">${inner}</div></div></div>`;
+  return `<div class="phone"><div class="top"><img src="bare-${SV.logo}.svg" style="height:18px"><span></span></div><div class="tabs">${TABIC.map(x=>`<span class="${x[0]===tabOf(sc.tab)?'on':''}"><svg viewBox="0 0 24 24">${x[1]}</svg></span>`).join('')}</div><div class="fabm${tabOf(sc.tab)==='add'?' on':''}"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div><div class="view"><div class="in" style="transform:translateY(${-scroll}px)">${inner}</div></div></div>`;
 }
 function frame(t){
   const c=SV.c,rgb=SV.rgb;

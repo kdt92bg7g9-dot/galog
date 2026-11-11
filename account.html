@@ -157,6 +157,7 @@ body>h1{font-size:clamp(24px,6.2vw,30px)!important;font-weight:800!important;let
 body>p.sub{font-size:15px!important;max-width:1080px;margin-bottom:8px!important}
 body>.card{max-width:720px!important;width:100%;border-radius:22px!important;box-sizing:border-box}
 </style>
+<script src="/datasmith-mecolor.js?v=b0f11f99a0"></script>
 </head>
 <body>
 <a class="brand rise" href="/" aria-label="DATASMITH 홈"><span class="ds-logo lg-dk k-mark" style="--h:20px"><img src="/brand/mark.svg?v=c8fee8e25b" alt="DATASMITH"></span><span class="ds-logo lg-lt k-mark" style="--h:20px"><img src="/brand/mark.svg?v=c8fee8e25b" alt="DATASMITH"></span></a>
@@ -170,6 +171,13 @@ body>.card{max-width:720px!important;width:100%;border-radius:22px!important;box
     <span class="meta" id="meta"></span>
   </div>
   <div class="msg" id="msg" role="status"></div>
+</div>
+
+<div class="card rise d1" id="me-color-card">
+  <h2>나의 색</h2>
+  <p class="sub">옛 장인은 다루는 재료의 색으로 불렸습니다. 내 데이터의 장인은 나 자신입니다. 이름에 입힐 색을 고르세요.</p>
+  <div id="me-color"></div>
+  <p id="me-color-msg" role="status" style="font-size:12px;color:var(--mid);min-height:1em;margin:6px 0 0"></p>
 </div>
 
 <div class="card rise d2" id="mfa-card" style="display:none"></div>
@@ -361,7 +369,10 @@ function say(t,ok){msg.textContent=t;msg.className='msg '+(ok?'ok':'bad')}
   $('email').textContent=u.email||'(이메일 없음)';
   var md=u.user_metadata||{};
   var apps=(u.email_confirmed_at?'이메일 확인 완료':'이메일 미확인');
-  $('meta').textContent=apps+(md.display_name?' · 이름: '+md.display_name:'');
+  $('meta').textContent=apps+(md.display_name?' · 이름: ':'');
+  if(md.display_name){var nmS=document.createElement('span');nmS.className='ds-me-name';nmS.style.fontWeight='700';nmS.textContent=md.display_name;$('meta').appendChild(nmS)}
+  try{if(window.DS_ME){DS_ME.fromUser(u);DS_ME.picker($('me-color'),md.name_color||'',function(k){DS_ME.apply(k);DS_ME.cache(k);
+    sb.auth.updateUser({data:{name_color:k}}).then(function(x){$('me-color-msg').textContent=x.error?'저장하지 못했습니다. 다시 시도해 주세요.':'저장했습니다.'})})}}catch(e){}
   if(!u.email_confirmed_at)say('이메일 인증이 아직 끝나지 않았습니다. 확인 메일의 링크를 눌러 주세요.',false);
 })();
 $('btn-email').onclick=async function(){

@@ -20,6 +20,7 @@ export default function SettingsPage() {
   const [secondary, setSecondary] = useState<LifestyleModeKey[]>(['saver']);
   const [notifications, setNotifications] = useState(false);
   const [message, setMessage] = useState('');
+  const [goalOpen, setGoalOpen] = useState(false);
   // 목표를 고를 때 "이 모드로 변경하면 화면이 어떻게 달라지는지"를 미리 보여 줍니다.
   const [preview, setPreview] = useState<Record<string, ReturnType<typeof computeModeProgress>>>({});
 
@@ -68,43 +69,63 @@ export default function SettingsPage() {
         <p className="sub mt-1">
           고른 목표에 따라 점수를 주는 행동과 홈 화면에 크게 보이는 숫자가 달라집니다.
         </p>
-        <select
-          value={primary}
-          onChange={(e) => setPrimary(e.target.value as LifestyleModeKey)}
-          className="mt-2.5 w-full rounded-[9px] border border-slate-300 bg-white px-3 py-2.5 text-[15px]"
-        >
+        <div className="gm-chips" role="radiogroup" aria-label="가장 중요한 목표">
           {LIFESTYLE_MODES.map((m) => (
-            <option key={m.key} value={m.key}>
-              {m.name}
-            </option>
+            <button
+              key={m.key}
+              type="button"
+              role="radio"
+              aria-checked={m.key === primary}
+              title={m.name}
+              className={'gm-chip' + (m.key === primary ? ' on' : '')}
+              onClick={() => { setPrimary(m.key); setGoalOpen(false); }}
+            >
+              {m.name.split(' · ')[1] || m.name}
+            </button>
           ))}
-        </select>
+        </div>
+
+        <div className="gm-cur">
+          <b>{getMode(primary).name.split(' · ')[0]}</b>
+          <button
+            type="button"
+            className="dsi"
+            aria-label="이 목표 설명 보기"
+            aria-expanded={goalOpen}
+            onClick={() => setGoalOpen((v) => !v)}
+          >
+            i
+          </button>
+        </div>
+        {goalOpen ? <p className="gm-tip">{preview[primary]?.goal || getMode(primary).goal}</p> : null}
 
         {preview[primary] ? (
-          <div className="mt-2.5 rounded-[9px] bg-slate-50 px-3 py-2.5">
-            <p className="text-[11.5px] leading-4 text-slate-600">{preview[primary].goal}</p>
-            <ul className="mt-1.5">
-              <li className="flex items-baseline justify-between border-t border-slate-200 py-[5px]">
-                <span className="text-[11px] text-slate-500">현재 등급</span>
-                <span className="text-[11.5px] font-extrabold text-[#0C1E36]">
-                  {preview[primary].rank} · {preview[primary].xp.toLocaleString('ko-KR')}점
-                </span>
-              </li>
-              <li className="flex items-baseline justify-between border-t border-slate-200 py-[5px]">
-                <span className="text-[11px] text-slate-500">홈에 크게 보일 숫자</span>
-                <span className="text-[11.5px] font-bold text-slate-800">
-                  {preview[primary].hero.label} · {preview[primary].hero.value}
-                </span>
-              </li>
-              <li className="border-t border-slate-200 pt-[5px]">
-                <span className="text-[11px] text-slate-500">점수를 주는 행동</span>
-                <p className="mt-0.5 text-[11px] font-semibold leading-4 text-slate-800">{preview[primary].earnLine}</p>
-              </li>
-            </ul>
-          </div>
-        ) : (
-          <p className="sub mt-2 rounded-[8px] bg-slate-50 px-3 py-2.5">{getMode(primary).goal}</p>
-        )}
+          <>
+            <div className="gm-stats">
+              <div className="gm-stat">
+                <span>현재 등급</span>
+                <b>{preview[primary].rank}</b>
+                <em>{preview[primary].xp.toLocaleString('ko-KR')}점</em>
+              </div>
+              <div className="gm-stat">
+                <span>홈에 크게 보일 숫자</span>
+                <b>{preview[primary].hero.value}</b>
+                <em>{preview[primary].hero.label}</em>
+              </div>
+            </div>
+            <div className="gm-earn" aria-label="점수를 주는 행동">
+              {preview[primary].earnLine.split(' · ').map((x) => {
+                const [k, v] = x.split(' = ');
+                return (
+                  <span key={x}>
+                    {k}
+                    {v ? <i>+{v.replace('점', '')}</i> : null}
+                  </span>
+                );
+              })}
+            </div>
+          </>
+        ) : null}
       </section>
 
       {message ? (

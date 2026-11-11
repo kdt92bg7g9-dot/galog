@@ -732,7 +732,9 @@
     (function () {   // 「안녕하세요, 이름님!」 — 가입 때 적은 이름(display_name), 소셜 로그인은 name, 없으면 이메일 앞부분
       var md = session.user.user_metadata || {}, nm = String(md.display_name || md.full_name || md.name || '').trim() || String(email).split('@')[0];
       nm = nm.replace(/[<>]/g, '').slice(0, 30);
-      $('os-greet').textContent = nm ? '안녕하세요, ' + nm + '님' : '안녕하세요';
+      var g = $('os-greet'); g.textContent = nm ? '안녕하세요, ' : '안녕하세요';
+      if (nm) { var sp = document.createElement('span'); sp.className = 'ds-me-name'; sp.textContent = nm; g.appendChild(sp); g.appendChild(document.createTextNode('님')); }
+      try { if (window.DS_ME) window.DS_ME.fromUser(session.user); } catch (e) {}
     })();
     bind();
     try { if (window.DS_RATELIMIT && window.DS_RATELIMIT.checkRole) window.DS_RATELIMIT.checkRole(sb); } catch (e) {}

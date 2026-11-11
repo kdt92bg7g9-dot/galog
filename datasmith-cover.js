@@ -7,7 +7,7 @@
   'use strict';
   if (window.DS_COVER) return; window.DS_COVER = 1;
   var BTNS = '#ds-back,#ds-help,#ds-reload,#ds-eng,#ds-beta-pill,#ds-chat-btn,#ds-fab,#fab';
-  var OPEN = '.overlay.on,.modal.on,.sheet.on,[role=dialog]:not([id^=ds-]):not([hidden]):not(.lvi-wrap),[aria-modal=true]:not([id^=ds-]):not([hidden]):not(.lvi-wrap)';
+  var OPEN = '.overlay.on,.modal.on,.sheet.on,[role=dialog]:not([id^=ds-]):not([hidden]):not(.lvi-wrap):not(.os-panel:not(.show)),[aria-modal=true]:not([id^=ds-]):not([hidden]):not(.lvi-wrap):not(.os-panel:not(.show))';
   var css = '@media (max-width:760px){'
     + 'body::after{content:"";display:block;flex:none;width:100%;height:calc(84px + env(safe-area-inset-bottom,0px))}'
     + 'html:has(' + OPEN + ') :is(' + BTNS + ',.lvi-wrap){opacity:0!important;visibility:hidden!important;pointer-events:none!important}'

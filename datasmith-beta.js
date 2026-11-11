@@ -142,8 +142,8 @@
     setTimeout(function () { if (!document.body) return; document.body.appendChild(d); arm(10000); }, 900);
   }
 
-  function run() { css(); pill(); greet(); acct(); note(); }
+  function run() { css(); pill(); note(); }  /* 「베타테스터」 이름표는 뺐습니다(BETA 알약이 있으므로, 2026-11-12 대표 지시) */
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
   /* 화면이 다시 그려져 사라지면 복구 (한 번만 가볍게) */
-  var n = 0, iv = setInterval(function () { if (++n > 20) return clearInterval(iv); pill(); greet(); acct(); }, 1500);
+  var n = 0, iv = setInterval(function () { if (++n > 20) return clearInterval(iv); pill(); }, 1500);
 })();

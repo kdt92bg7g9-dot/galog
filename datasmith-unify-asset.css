@@ -274,3 +274,21 @@ main>section.card.card-pad:has(ul.grid.grid-cols-3).dsx-todo>div.mt-3.text-\[11p
 main>section.card.card-pad:has(ul.grid.grid-cols-3):not(.dsx-todo) ul.mt-1:not(.grid){display:none}
 main>section.card.card-pad:has(ul.grid.grid-cols-3).dsx-todo ul.mt-1:not(.grid){animation:dsFoldIn .25s ease}
 @keyframes dsFoldIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* 설정 「가장 중요한 목표」 — 드롭다운 대신 버튼, 풀이는 ⓘ 안에(2026-11-12 대표 지시) */
+.gm-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.gm-chip{appearance:none;border:1px solid var(--u-hair);background:transparent;color:var(--u-mid);font:600 12px/1 inherit;padding:8px 11px;border-radius:999px;cursor:pointer;transition:background .18s,color .18s,border-color .18s,transform .12s}
+.gm-chip:active{transform:scale(.96)}
+.gm-chip.on{background:var(--u-acc);border-color:var(--u-acc);color:var(--u-on);font-weight:800}
+.gm-cur{display:flex;align-items:center;gap:6px;margin-top:12px;color:var(--u-ink);font-size:12.5px}
+.gm-cur b{font-weight:800;letter-spacing:-.01em}
+.gm-tip{margin-top:6px;padding:8px 10px;border-radius:9px;background:var(--u-bg);border:1px solid var(--u-hair);color:var(--u-mid);font-size:11.5px;line-height:1.5;animation:dsFoldIn .2s ease}
+.gm-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.gm-stat{display:flex;flex-direction:column;gap:3px;min-width:0;padding:10px 12px;border-radius:12px;background:var(--u-bg);border:1px solid var(--u-hair)}
+.gm-stat span{font-size:10.5px;color:var(--u-mid)}
+.gm-stat b{font-size:15px;font-weight:800;color:var(--u-ink);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gm-stat:first-child b{color:var(--u-acc)}
+.gm-stat em{font-style:normal;font-size:10.5px;color:var(--u-mid);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gm-earn{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.gm-earn span{display:inline-flex;align-items:center;gap:6px;padding:6px 6px 6px 10px;border-radius:999px;border:1px solid var(--u-hair);font-size:11px;font-weight:600;color:var(--u-ink)}
+.gm-earn i{font-style:normal;font-weight:800;font-size:10.5px;padding:3px 7px;border-radius:999px;background:color-mix(in srgb,var(--u-acc) 18%,transparent);color:var(--u-acc)}

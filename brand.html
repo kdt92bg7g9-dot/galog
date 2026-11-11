@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono&display=swap" rel="stylesheet">
 <style>
-:root{--paper:#FBFBF9;--ink:#1A1A1D;--mid:#6B6B6E;--hair:#E4E3DF;--dark:#0A0A0B;--coal:#121214;--ivory:#F4F3EF;--lav:#C3B4F2;--lavd:#6E58B8}
+:root{--paper:#FBFBF9;--ink:#1A1A1D;--ink2:#3A3936;--mid:#6B6B6E;--hair:#E4E3DF;--dark:#0A0A0B;--coal:#121214;--ivory:#F4F3EF;--lav:#C3B4F2;--lavd:#6E58B8}
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:var(--paper);color:var(--ink);font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-size:15px;line-height:1.85;-webkit-font-smoothing:antialiased;word-break:keep-all}
 img{display:block;max-width:100%;height:auto}
@@ -35,7 +35,7 @@ section:last-of-type{border-bottom:0}
 .sh .no{font-family:'Space Grotesk',sans-serif;font-size:12px;letter-spacing:.2em;color:var(--lavd)}
 h2{font-size:clamp(24px,3.2vw,34px);font-weight:700;line-height:1.35;letter-spacing:-.01em}
 h3{font-size:17px;font-weight:700;margin-bottom:6px}
-.lead{font-size:17px;max-width:760px;color:#3A3936}
+.lead{font-size:17px;max-width:760px;color:var(--ink2)}
 .lead b{color:var(--ink)}
 .grid{display:grid;gap:20px}
 .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -67,7 +67,7 @@ ol.pr li p{color:#4A4946;font-size:14.5px}
 .tile .cap{font-size:13px;color:var(--mid)}
 .sq{width:150px}
 .hz{width:min(420px,100%)}
-.rule{margin-top:28px;border-left:2px solid var(--ink);padding:2px 0 2px 16px;font-size:14.5px;color:#3A3936;max-width:820px}
+.rule{margin-top:28px;border-left:2px solid var(--ink);padding:2px 0 2px 16px;font-size:14.5px;color:var(--ink2);max-width:820px}
 .sw .chip{height:110px;border:1px solid var(--hair)}
 .sw b{display:block;margin-top:10px;font-size:14px}
 .sw span{font-family:'Space Mono',monospace;font-size:12.5px;color:var(--mid)}
@@ -91,7 +91,7 @@ ol.pr li p{color:#4A4946;font-size:14.5px}
 .type .t{border-top:1px solid var(--hair);padding-top:16px}
 .type .t .s{font-size:34px;line-height:1.2;margin-bottom:6px}
 .do{list-style:none;display:grid;gap:10px;max-width:820px}
-.do li{padding-left:22px;position:relative;font-size:14.5px;color:#3A3936}
+.do li{padding-left:22px;position:relative;font-size:14.5px;color:var(--ink2)}
 .do li::before{content:"/";position:absolute;left:0;color:var(--lavd);font-family:'Space Grotesk',sans-serif;font-weight:700}
 .do.no li::before{content:"×";color:#B5503F}
 .foot{border-top:1px solid var(--hair);padding:22px 32px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mid)}
@@ -146,10 +146,11 @@ html:not([data-ds-theme="dark"]) .reads div{border-top-color:rgba(10,10,11,.16)}
 html:not([data-ds-theme="dark"]) .reads p{color:#55544F}
 html:not([data-ds-theme="dark"]) .meaning svg path[fill="#F4F3EF"]{fill:#0A0A0B}
 html:not([data-ds-theme="dark"]) .meaning svg path[fill="#C3B4F2"]{fill:#6E58B8}
-html[data-ds-theme="dark"]{--paper:#0E0E10;--ink:#F4F3EF;--mid:#A3A29E;--hair:#2B2B2F;color-scheme:dark}
+html[data-ds-theme="dark"]{--paper:#0E0E10;--ink:#F4F3EF;--ink2:#C9C8C4;--mid:#A3A29E;--hair:#2B2B2F;color-scheme:dark}
 html[data-ds-theme="dark"] .top .bm,html[data-ds-theme="dark"] .top .links a:hover,html[data-ds-theme="dark"] .top .links a[aria-current]{color:#F4F3EF!important}
 html[data-ds-theme="dark"] .hero,html[data-ds-theme="dark"] .doc section.meaning{background:#050506;border:1px solid var(--hair)}
 html[data-ds-theme="dark"] .card{background:#17171A}
+html[data-ds-theme="dark"] .box.lt{--ink:#1A1A1D;--ink2:#3A3936;--mid:#6B6B6E;color:#1A1A1D}
 html[data-ds-theme="dark"] .card p,html[data-ds-theme="dark"] ol.pr li p,html[data-ds-theme="dark"] .rule,html[data-ds-theme="dark"] .do li,html[data-ds-theme="dark"] table.bt td{color:#C9C8C4}
 html[data-ds-theme="dark"] .do li::before{color:var(--lav)}
 html[data-ds-theme="dark"] .card .k,html[data-ds-theme="dark"] ol.pr li::before{color:var(--lav)}
@@ -263,7 +264,7 @@ html[data-ds-theme="dark"] .rule{border-left-color:var(--lav)}
       </svg>
       <div style="width:min(420px,100%)">
         <input id="cr-range" type="range" min="0" max="100" value="0" aria-label="깎는 정도" style="width:100%;accent-color:#8B73E0">
-        <div style="display:flex;justify-content:space-between;font-size:12px;color:#6B6B6E"><span>원석</span><span id="cr-pct">0%</span><span>완성</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--mid)"><span>원석</span><span id="cr-pct">0%</span><span>완성</span></div>
       </div>
       <button id="cr-play" type="button" style="font:inherit;font-size:13px;padding:10px 18px;border:1px solid #0A0A0B;background:transparent;color:#0A0A0B;cursor:pointer;min-height:44px">▶ 깎는 과정 보기</button>
       <p id="cr-note" style="font-size:14px;line-height:1.8;text-align:center;max-width:520px;min-height:3.6em">원석 — 네 모서리가 모두 날카롭습니다.</p>
@@ -329,8 +330,8 @@ html[data-ds-theme="dark"] .rule{border-left-color:var(--lav)}
           var no=('0'+(i+1)).slice(-2);
           return '<div class="tile"><div class="box dk" style="flex-direction:column;gap:14px;padding:26px 18px"><img class="hz" style="width:min(260px,100%)" src="/brand/'+esc(s.key)+'-on-dark.svg?v=20261110b" alt="DATASMITH '+esc(s.name)+' 가로형 로고"></div>'
             +'<div class="card" style="padding:18px 18px 20px"><p class="k" style="margin-bottom:8px">WORKPIECE No.'+no+' · <span style="color:'+esc(s.color)+';filter:brightness(.8)">'+esc(s.initial)+'</span></p><h3 style="margin-bottom:6px">'+esc(s.name)+'</h3>'
-            +'<p style="font-size:13.5px;line-height:1.8;margin:0"><span style="color:#6B6B6E">원석</span> '+esc(s.raw)+'<br><span style="color:#6B6B6E">다듬어서</span> '+esc(s.made)+'</p>'
-            +'<p style="font-size:12.5px;line-height:1.7;margin:10px 0 0;color:#6B6B6E">'+esc(s.open)+'</p></div></div>';
+            +'<p style="font-size:13.5px;line-height:1.8;margin:0"><span style="color:var(--mid)">원석</span> '+esc(s.raw)+'<br><span style="color:var(--mid)">다듬어서</span> '+esc(s.made)+'</p>'
+            +'<p style="font-size:12.5px;line-height:1.7;margin:10px 0 0;color:var(--mid)">'+esc(s.open)+'</p></div></div>';
         }).join('');
       }).catch(function(){});
     })();
@@ -393,11 +394,11 @@ html[data-ds-theme="dark"] .rule{border-left-color:var(--lav)}
       <div>
         <p class="kicker" style="margin-bottom:10px">Color — 장인의 색</p>
         <h3 style="margin-bottom:12px">옛 장인들은 다루는 재료의 색으로 이름이 갈렸습니다</h3>
-        <p style="font-size:14.5px;color:#3A3936;margin:0 0 12px">검은 쇠를 다루면 blacksmith, 흰 주석을 다루면 whitesmith, 금을 다루면 goldsmith. 대장장이를 뜻하는 blacksmith의 black은 다루는 금속, 쇠의 색입니다.</p>
-        <p style="font-size:14.5px;color:#3A3936;margin:0 0 12px">DATASMITH가 다루는 재료는 데이터, 곧 일상의 기록입니다. 기록도 종류마다 색이 다릅니다. 운동은 주황, 사업은 금색, 경력은 라임, 반려동물은 민트, 자산은 파랑, 경조사는 분홍.</p>
-        <p style="font-size:15.5px;color:#1A1A1D;margin:0 0 14px;font-weight:700">그 모든 기록을 다루는 장인의 색, Temper Violet.</p>
+        <p style="font-size:14.5px;color:var(--ink2);margin:0 0 12px">검은 쇠를 다루면 blacksmith, 흰 주석을 다루면 whitesmith, 금을 다루면 goldsmith. 대장장이를 뜻하는 blacksmith의 black은 다루는 금속, 쇠의 색입니다.</p>
+        <p style="font-size:14.5px;color:var(--ink2);margin:0 0 12px">DATASMITH가 다루는 재료는 데이터, 곧 일상의 기록입니다. 기록도 종류마다 색이 다릅니다. 운동은 주황, 사업은 금색, 경력은 라임, 반려동물은 민트, 자산은 파랑, 경조사는 분홍.</p>
+        <p style="font-size:15.5px;color:var(--ink);margin:0 0 14px;font-weight:700">그 모든 기록을 다루는 장인의 색, Temper Violet.</p>
         <p class="kicker" style="margin:0 0 8px">왜 이 색인가</p>
-        <p style="font-size:14.5px;color:#3A3936;margin:0">대장장이는 다듬은 쇠를 다시 불에 데우며, 표면에 올라오는 색을 보고 불을 멈춥니다. 280°C, 쇠가 단단하면서도 부러지지 않게 되는 지점에서 바이올렛이 올라옵니다. DATASMITH의 색은 그 바이올렛을 밝힌 <b>Temper Violet</b>입니다. 단단하게 다듬되, 가볍고 편안하게 건넵니다.</p>
+        <p style="font-size:14.5px;color:var(--ink2);margin:0">대장장이는 다듬은 쇠를 다시 불에 데우며, 표면에 올라오는 색을 보고 불을 멈춥니다. 280°C, 쇠가 단단하면서도 부러지지 않게 되는 지점에서 바이올렛이 올라옵니다. DATASMITH의 색은 그 바이올렛을 밝힌 <b>Temper Violet</b>입니다. 단단하게 다듬되, 가볍고 편안하게 건넵니다.</p>
         <div class="holo-ring" aria-hidden="true"><i style="background:#F0A58F" title="Workout"></i><i style="background:#E8B04B" title="Business"></i><i style="background:#C0CE7A" title="CV"></i><i style="background:#7FD1B9" title="Pet"></i><i style="background:#8FBFE3" title="Asset"></i><i style="background:#D79AAE" title="Envelope"></i></div>
         <p class="holo-note">왼쪽 '/'는 명함에 찍는 홀로그램 박입니다. 돌려 보면 각도마다 다른 색이 보입니다.</p>
       </div>
@@ -536,7 +537,7 @@ html[data-ds-theme="dark"] .rule{border-left-color:var(--lav)}
   <div class="ds-biz" style="display:block;margin-top:8px;font-size:11px;line-height:1.8;color:var(--mid,#8E8D8A);word-break:keep-all;flex-basis:100%">이메일 : <a href="mailto:admin@datasmith.co.kr?subject=%5BDATASMITH%20%EB%AC%B8%EC%9D%98%5D&amp;body=%EB%AC%B8%EC%9D%98%20%EB%82%B4%EC%9A%A9%EC%9D%84%20%EC%A0%81%EC%96%B4%20%EC%A3%BC%EC%84%B8%EC%9A%94.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EC%9D%B4%EC%9A%A9%20%EC%A4%91%EC%9D%B8%20%EC%84%9C%EB%B9%84%EC%8A%A4%3A%20" style="color:inherit!important;text-decoration:underline;font:inherit!important;display:inline!important;padding:0!important;margin:0!important;min-height:0!important;width:auto!important;border:0!important;letter-spacing:inherit!important">admin@datasmith.co.kr</a><br>대표자 : 현기범<b style="display:block;margin-top:.8em;font-weight:700;color:var(--white,var(--ink,#F4F3EF))">DATASMITH는 현재 베타 서비스로 무료 제공 중이며, 사업자등록·통신판매업 신고를 마치면 사업자 정보를 이곳에 기재합니다.</b></div>
 </footer>
 <script src="/datasmith-back.js?v=5fef8b1707" defer></script>
-<script src="/datasmith-beta.js?v=6d033a59d0" defer></script><!-- BETA-REMOVABLE -->
+<script src="/datasmith-beta.js?v=523db331a7" defer></script><!-- BETA-REMOVABLE -->
 <script src="/datasmith-touch.js?v=bdeb07cff2" defer></script>
 </body>
 </html>
