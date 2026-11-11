@@ -491,10 +491,20 @@ function __dsMountSvc() {
    「/」는 전환 동안 홀로그램 색으로 빛납니다. 움직임 줄이기 설정이면 생략. */
 (function () { try {
   var m = /^\/datasmith-(asset|pet|cv|workout|business|envelope)(\/|$)/.exec(location.pathname), home = /^\/(index\.html)?$/.test(location.pathname);
-  if ((!m && !home) || !window.DS_LOGO || !window.DS_LOGO.bare) return;
-  var k = m ? m[1] : 'home', last = ''; try { last = sessionStorage.getItem('ds-splash') || ''; sessionStorage.setItem('ds-splash', k); } catch (e) {}
-  if (!/^(home|asset|pet|cv|workout|business|envelope)$/.test(last)) last = '';
-  if (last === k || (home && !last) || window.top !== window.self) return;
+  if ((!m && !home) || !window.DS_LOGO || !window.DS_LOGO.bare || window.top !== window.self) return;
+  var k = m ? m[1] : 'home';
+  /* 어디서 왔는지는 직전 주소(referrer)로 판단해요. 예전엔 탭에 적어 둔 값으로 판단해서, 「뒤로」로 돌아온 뒤에는 연출이 빠지곤 했어요(v3.14.10 수정). */
+  function from() {
+    try { var r = document.referrer ? new URL(document.referrer) : null; if (!r || r.origin !== location.origin) return '';
+      var mm = /^\/datasmith-(asset|pet|cv|workout|business|envelope)(\/|$)/.exec(r.pathname); return mm ? mm[1] : (/^\/(index\.html)?$/.test(r.pathname) ? 'home' : 'other'); } catch (e) { return ''; }
+  }
+  var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {}, last = from();
+  window.addEventListener('pageshow', function (e) { if (e.persisted) play(''); });      /* 「뒤로」로 되살아난 화면에서도 한 번 보여 줘요 */
+  if (nav.type === 'reload' || last === k || (home && (last === '' || last === 'other'))) return;
+  if (last === 'other') last = '';
+  play(last);
+  function play(last) {
+  if (document.getElementById('ds-splash')) return;
   var calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches);   /* 「동작 줄이기」를 켠 기기: 크게 움직이지 않고 부드럽게 바뀌기만 해요 */
   var HOLO = 'linear-gradient(115deg,#7DF9FF 0%,#C3B4F2 18%,#FF8AD8 36%,#FFE27A 54%,#7DFFB2 72%,#7DF9FF 90%,#C3B4F2 100%)';
   function logo(x) { return x === 'home' ? '<i class="hs"></i>' : window.DS_LOGO.bare(x, 64); }
@@ -521,6 +531,7 @@ function __dsMountSvc() {
   var end = (t0 + .95) * 1000;
   setTimeout(function () { d.style.pointerEvents = 'none'; }, end);
   setTimeout(function () { d.remove(); st.remove(); }, end + 500);
+  }
 } catch (e) {} })();
 
 function __dsMountCbar() {
