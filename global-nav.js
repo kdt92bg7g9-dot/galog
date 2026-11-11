@@ -528,7 +528,21 @@ function __dsMountCbar() {
     '#ds-cbar .cb-menu{display:none}',
     'html[data-ds-drawer="1"] #ds-cbar .cb-menu{display:inline-flex;margin-left:-6px}',
     '@media (max-width:767px){html{--ds-cbar-h:40px}#ds-cbar{gap:6px;padding-left:10px;padding-right:10px;width:auto;max-width:100vw}#ds-cbar .cb-brand{font-size:11.5px;letter-spacing:.1em}#ds-cbar .cb-ic{width:38px;height:38px}}',
-    '@media (max-width:620px){#ds-cbar .cb-loc{display:none}}'
+    '@media (max-width:620px){#ds-cbar .cb-loc{display:none}}',
+    /* 스테이징 시안: 홈과 같은 둥근 띠 — 글자 없이 마크와 아이콘만. 띠 자리(높이)는 그대로 두고 안쪽에 둥근 판을 그려요 */
+    'html{--ds-cbar-h:64px}',
+    '#ds-cbar{background:none!important;border-bottom:0!important;padding-left:max(26px,calc(50% - 526px))!important;padding-right:max(22px,calc(50% - 530px))!important;gap:6px;color:#F4F3EF!important}',
+    '#ds-cbar::before{content:"";position:absolute;z-index:-1;left:max(12px,calc(50% - 540px));right:max(12px,calc(50% - 540px));top:calc(env(safe-area-inset-top) + 7px);bottom:5px;border-radius:18px;background:#12121A;box-shadow:0 14px 30px -18px rgba(10,10,20,.7),inset 0 0 0 1px rgba(244,243,239,.07)}',
+    '#ds-cbar .cb-brand,html[data-ds-themed="1"][data-ds-theme="light"] #ds-cbar .cb-brand{color:#F4F3EF;display:flex;align-items:center}',
+    '#ds-cbar .cb-brand b{display:none}',
+    '#ds-cbar .cb-brand svg,#ds-cbar .cb-brand img{width:30px!important;height:30px!important}',
+    '#ds-cbar .cb-loc{display:none!important}',
+    '#ds-cbar .cb-ic,html[data-ds-themed="1"][data-ds-theme="light"] #ds-cbar .cb-ic{width:42px;height:42px;border-radius:13px;color:rgba(244,243,239,.82);transition:background-color .2s ease,color .2s ease,transform .15s ease}',
+    '#ds-cbar .cb-ic svg{width:19px;height:19px}',
+    '#ds-cbar .cb-ic:hover,html[data-ds-themed="1"][data-ds-theme="light"] #ds-cbar .cb-ic:hover{background:rgba(244,243,239,.12);color:#fff}',
+    '#ds-cbar .cb-ic:active{transform:scale(.92)}',
+    '#ds-cbar .cb-unread{top:4px;right:3px}',
+    '@media (max-width:767px){html{--ds-cbar-h:60px}#ds-cbar{padding-left:20px!important;padding-right:16px!important;gap:0}#ds-cbar .cb-ic{width:40px;height:40px}#ds-cbar::before{left:8px;right:8px;border-radius:16px}}'
   ].join('\n');
   document.head.appendChild(css);
   document.body.insertBefore(bar, document.body.firstChild);

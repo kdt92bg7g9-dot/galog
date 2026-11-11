@@ -127,6 +127,41 @@ details p{padding:0 0 22px;color:var(--soft);font-size:15.5px}
  .strip div.i{padding:20px 4px}
 }
 @media (max-width:480px){.wrap{padding:0 16px}.btn.lg{width:100%}.cta{flex-direction:column}.strip span{font-size:12px}}
+
+/* ===== 스테이징 시안: 우리가 추구하는 방식(미니멀·명확·큼직한 마크·글은 짧게) ===== */
+.eyebrow{display:none!important}
+.nav{top:10px;background:none;border-bottom:0;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0 12px;margin-top:10px}
+.nav .wrap{height:60px;max-width:1080px;padding:0 12px 0 18px;gap:10px;border-radius:18px;background:#1A1A22;box-shadow:0 14px 30px -18px rgba(0,0,0,.9),inset 0 0 0 1px rgba(244,243,239,.08)}
+.nav .links{display:none}
+.nav #nav-in{margin-right:0;border:0;background:none}
+.nav .btn.sm{border-radius:12px;min-height:40px}
+.nav .slash{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:14px}
+.nav .slash i{display:block;width:15px;height:30px;clip-path:polygon(62% 0,100% 0,38% 100%,0 100%);background:#C3B4F2;transition:transform .3s cubic-bezier(.2,1.3,.4,1)}
+.nav .slash:hover i,.nav .slash:focus-visible i{background:linear-gradient(115deg,#7DF9FF 0%,#C3B4F2 18%,#FF8AD8 36%,#FFE27A 54%,#7DFFB2 72%,#7DF9FF 90%,#C3B4F2 100%);background-size:320% 320%;animation:wHolo 2.2s linear infinite;transform:scale(1.18)}
+.nav .slash:hover{filter:drop-shadow(0 0 7px rgba(125,249,255,.55)) drop-shadow(0 0 14px rgba(255,138,216,.35))}
+@keyframes wHolo{0%{background-position:0% 50%}100%{background-position:100% 50%}}
+.hero{padding-top:72px}
+.hero .sub{font-size:clamp(17px,2.2vw,20px);max-width:520px;margin-left:auto;margin-right:auto}
+.btn{border-radius:14px}.btn.lg{border-radius:16px}
+/* 큼직한 서비스 마크 줄 */
+.stage{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(14px,2.4vw,28px);margin:56px auto 8px;max-width:900px;opacity:1!important;transform:none!important}
+.stage .sg{display:flex;flex-direction:column;align-items:center;gap:10px;text-decoration:none;color:var(--white);animation:wUp .7s cubic-bezier(.2,1.2,.3,1) both;animation-delay:calc(.15s + var(--i) * .07s);transition:transform .32s cubic-bezier(.2,.9,.2,1),opacity .25s ease}
+.stage .sg svg{width:clamp(64px,8.4vw,96px);height:auto;border-radius:26%;transition:box-shadow .3s ease}
+.stage .sg span{font-size:14px;font-weight:700;opacity:.75;transition:opacity .2s ease,color .2s ease}
+@media (hover:hover){.stage:hover .sg:not(:hover){opacity:.45}.stage .sg:hover{transform:translateY(-10px)}.stage .sg:hover svg{box-shadow:0 26px 44px -18px var(--c),0 0 0 2px var(--c)}.stage .sg:hover span{opacity:1;color:var(--c)}}
+@keyframes wUp{from{opacity:0;transform:translateY(30px) scale(.7)}to{opacity:1;transform:none}}
+@media (max-width:560px){.stage{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 6px}.stage .sg svg{width:clamp(64px,20vw,84px)}}
+/* 글 줄이기: 머리말 설명·긴 보조 글은 숨기고 제목과 핵심만 */
+.hd{margin-bottom:36px}.hd p{display:none}
+#why .grid3+div{display:none}
+.card{border-radius:22px}
+.card p{font-size:15px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#safe .card p,#security .card p,#faq .card p,#together .card p{display:block;-webkit-line-clamp:unset;overflow:visible}
+.svc{scroll-margin-top:90px;gap:40px;padding:44px 0}
+.svc .lg svg{width:44px!important;height:44px!important}.svc .lg b{font-size:20px!important}
+.svc li:nth-child(n+4){display:none}
+.strip{border:0;margin-top:44px}.strip div.i{border-left:0}
+@media (prefers-reduced-motion:reduce){.stage .sg,.nav .slash:hover i{animation:none!important}}
 </style>
 </head>
 <body>
@@ -148,7 +183,7 @@ details p{padding:0 0 22px;color:var(--soft);font-size:15.5px}
 </defs></svg>
 
 <header class="nav"><div class="wrap">
-  <a href="/welcome.html" aria-label="DATASMITH"><img src="/brand/mark.svg?v=c8fee8e25b" alt="DATASMITH" style="height:30px;width:30px;display:block"></a>
+  <a class="slash" href="/welcome.html" aria-label="DATASMITH"><i aria-hidden="true"></i></a>
   <nav class="links" aria-label="페이지 메뉴"><a href="#why">서비스 개요</a><a href="#services">주요 서비스</a><a href="#together">협업·공유</a><a href="#safe">데이터 관리</a><a href="#faq">FAQ</a></nav>
   <span class="sp"></span>
   <a class="btn ghost sm" href="/login.html" data-go id="nav-in">로그인</a>
@@ -160,12 +195,13 @@ details p{padding:0 0 22px;color:var(--soft);font-size:15.5px}
 <section class="hero"><div class="wrap">
   <div class="eyebrow">Craft Your Life with Data.</div>
   <h1>일상의 기록,<br>하나의 계정으로 정리하세요</h1>
-  <p class="sub">자산, 반려동물, 이력서, 포트폴리오, 운동, 비즈니스, 경조사 등. 여기저기 흩어진 기록을 한곳에 모으면 <b>계산은 자동으로, 결과는 한눈에</b> 보여드려요. <b>앱 설치 없이</b> 브라우저에서 바로 시작해요.</p>
+  <p class="sub">흩어진 기록을 한곳에 모으면, <b>계산과 정리는 알아서</b> 돼요.</p>
   <div class="cta">
     <a class="btn lg" href="/login.html" data-go>지금 바로 시작하기</a>
     <a class="btn ghost lg" href="#video" id="to-video">1분 영상으로 보기</a>
   </div>
   <p class="note">설치 없이 바로 시작 · 가입 후 7일 무료 체험(Business 제외)</p>
+  <div class="stage rv" aria-label="서비스 바로 보기"><a class="sg" href="#svc-asset" style="--c:var(--asset);--i:0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="88" height="88" aria-hidden="true" style="display:block;flex:none"><rect width="256" height="256" rx="58" fill="#0A0A0B"/><rect x="3" y="3" width="250" height="250" rx="55" fill="none" stroke="rgba(244,243,239,.22)" stroke-width="6"/><path fill="#F4F3EF" fill-rule="evenodd" transform="translate(48.5 72.0) scale(1.120)" d="M14 0 H84 V86 L70 100 H68 V62 H16 V100 H0 V14 Z M16 16 H68 V46 H16 Z"/><path fill="#8FBFE3" fill-rule="evenodd" transform="translate(158.2 72.0) scale(1.120)" d="M28 0 H44 L16 100 H0 Z"/></svg><span>내 자산</span></a><a class="sg" href="#svc-biz" style="--c:var(--biz);--i:1"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="88" height="88" aria-hidden="true" style="display:block;flex:none"><rect width="256" height="256" rx="58" fill="#0A0A0B"/><rect x="3" y="3" width="250" height="250" rx="55" fill="none" stroke="rgba(244,243,239,.22)" stroke-width="6"/><path fill="#F4F3EF" fill-rule="evenodd" transform="translate(48.5 72.0) scale(1.120)" d="M14 0 H76 V42 H84 V86 L70 100 H0 V14 Z M16 16 H60 V42 H16 Z M16 58 H68 V84 H16 Z"/><path fill="#E8B04B" fill-rule="evenodd" transform="translate(158.2 72.0) scale(1.120)" d="M28 0 H44 L16 100 H0 Z"/></svg><span>매출·손익</span></a><a class="sg" href="#svc-pet" style="--c:var(--pet);--i:2"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="88" height="88" aria-hidden="true" style="display:block;flex:none"><rect width="256" height="256" rx="58" fill="#0A0A0B"/><rect x="3" y="3" width="250" height="250" rx="55" fill="none" stroke="rgba(244,243,239,.22)" stroke-width="6"/><path fill="#F4F3EF" fill-rule="evenodd" transform="translate(48.5 72.0) scale(1.120)" d="M14 0 H84 V48 L70 62 H16 V100 H0 V14 Z M16 16 H68 V46 H16 Z"/><path fill="#7FD1B9" fill-rule="evenodd" transform="translate(158.2 72.0) scale(1.120)" d="M28 0 H44 L16 100 H0 Z"/></svg><span>반려동물</span></a><a class="sg" href="#svc-wk" style="--c:var(--wk);--i:3"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="88" height="88" aria-hidden="true" style="display:block;flex:none"><rect width="256" height="256" rx="58" fill="#0A0A0B"/><rect x="3" y="3" width="250" height="250" rx="55" fill="none" stroke="rgba(244,243,239,.22)" stroke-width="6"/><path fill="#F4F3EF" fill-rule="evenodd" transform="translate(42.0 73.6) scale(1.089)" d="M14 0 H16 V84 H42 V0 H58 V84 H84 V0 H100 V86 L86 100 H0 V14 Z"/><path fill="#F0A58F" fill-rule="evenodd" transform="translate(166.1 73.6) scale(1.089)" d="M28 0 H44 L16 100 H0 Z"/></svg><span>운동</span></a><a class="sg" href="#svc-cv" style="--c:var(--cv);--i:4"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="88" height="88" aria-hidden="true" style="display:block;flex:none"><rect width="256" height="256" rx="58" fill="#0A0A0B"/><rect x="3" y="3" width="250" height="250" rx="55" fill="none" stroke="rgba(244,243,239,.22)" stroke-width="6"/><path fill="#F4F3EF" fill-rule="evenodd" transform="translate(48.5 72.0) scale(1.120)" d="M14 0 H84 V16 H16 V84 H84 V86 L70 100 H0 V14 Z"/><path fill="#C0CE7A" fill-rule="evenodd" transform="translate(158.2 72.0) scale(1.120)" d="M28 0 H44 L16 100 H0 Z"/></svg><span>이력서</span></a><a class="sg" href="#svc-envelope" style="--c:var(--envelope);--i:5"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="88" height="88" aria-hidden="true" style="display:block;flex:none"><rect width="256" height="256" rx="58" fill="#0A0A0B"/><rect x="3" y="3" width="250" height="250" rx="55" fill="none" stroke="rgba(244,243,239,.22)" stroke-width="6"/><path fill="#F4F3EF" fill-rule="evenodd" transform="translate(50.7 72.0) scale(1.120)" d="M14 0 H80 V16 H16 V42 H66 V58 H16 V84 H80 V86 L66 100 H0 V14 Z"/><path fill="#D79AAE" fill-rule="evenodd" transform="translate(156.0 72.0) scale(1.120)" d="M28 0 H44 L16 100 H0 Z"/></svg><span>경조사</span></a></div>
   <div class="vid" id="video">
     <video id="v" preload="none" playsinline controls poster="/intro-media/intro-poster.jpg?v=3129" aria-label="DATASMITH 서비스 소개 영상(약 1분)"><source src="/intro-media/intro.mp4?v=3129" type="video/mp4"></video>
     <button class="play" id="play" type="button"><i></i><span>소개 영상 보기 · 약 1분 · 소리 포함</span></button>
@@ -204,7 +240,7 @@ details p{padding:0 0 22px;color:var(--soft);font-size:15.5px}
 <section class="s" id="services" style="padding-top:20px"><div class="wrap">
   <div class="hd rv"><div class="eyebrow">Services</div><h2>일상의 여섯 가지 기록,<br>서비스별로 쉽게 알려 드려요</h2></div>
 
-  <article class="svc rv" style="--c:var(--asset)"><div class="txt">
+  <article class="svc rv" id="svc-asset" style="--c:var(--asset)"><div class="txt">
     <div class="lg"><span role="img" aria-label="Asset" style="display:inline-flex;align-items:center;gap:12px;vertical-align:middle;line-height:1"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="35" height="35" aria-hidden="true" style="display:block;flex:none"><rect width="256" height="256" rx="58" fill="#0A0A0B"/><rect x="3" y="3" width="250" height="250" rx="55" fill="none" stroke="rgba(244,243,239,.22)" stroke-width="6"/><path fill="#F4F3EF" fill-rule="evenodd" transform="translate(48.5 72.0) scale(1.120)" d="M14 0 H84 V86 L70 100 H68 V62 H16 V100 H0 V14 Z M16 16 H68 V46 H16 Z"/><path fill="#8FBFE3" fill-rule="evenodd" transform="translate(158.2 72.0) scale(1.120)" d="M28 0 H44 L16 100 H0 Z"/></svg><b style="font-size:23px;font-weight:700;letter-spacing:-.01em">Asset</b></span></div>
     <h3>내 물건의 가치,<br>자동으로 계산해요</h3>
     <p class="when">이런 때 좋아요 · 산 물건이 지금 얼마쯤인지, 하루에 얼마씩 쓴 셈인지 궁금할 때</p>
@@ -214,7 +250,7 @@ details p{padding:0 0 22px;color:var(--soft);font-size:15.5px}
     <svg viewBox="0 0 400 150" width="100%" style="margin-top:16px" aria-hidden="true"><line x1="6" y1="140" x2="394" y2="140" stroke="#2c2c30"/><path d="M6 20C80 30 150 60 220 85S340 118 394 126" fill="none" stroke="#8FBFE3" stroke-width="4" stroke-linecap="round"/><circle cx="394" cy="126" r="7" fill="#8FBFE3"/></svg>
     <div class="mk-s" style="margin-top:6px">구매가 대비 가치 변화를 자동으로 계산해요</div><span class="mk-ex">예시 화면</span></div></article>
 
-  <article class="svc r rv" style="--c:var(--pet)"><div class="txt">
+  <article class="svc r rv" id="svc-pet" style="--c:var(--pet)"><div class="txt">
     <div class="lg"><span role="img" aria-label="Pet" style="display:inline-flex;align-items:center;gap:12px;vertical-align:middle;line-height:1"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="35" height="35" aria-hidden="true" style="display:block;flex:none"><rect width="256" height="256" rx="58" fill="#0A0A0B"/><rect x="3" y="3" width="250" height="250" rx="55" fill="none" stroke="rgba(244,243,239,.22)" stroke-width="6"/><path fill="#F4F3EF" fill-rule="evenodd" transform="translate(48.5 72.0) scale(1.120)" d="M14 0 H84 V48 L70 62 H16 V100 H0 V14 Z M16 16 H68 V46 H16 Z"/><path fill="#7FD1B9" fill-rule="evenodd" transform="translate(158.2 72.0) scale(1.120)" d="M28 0 H44 L16 100 H0 Z"/></svg><b style="font-size:23px;font-weight:700;letter-spacing:-.01em">Pet</b></span></div>
     <h3>반려동물 기록,<br>가족과 함께 남겨요</h3>
     <p class="when">이런 때 좋아요 · 접종일, 체중, 산책을 매번 수첩에 적다가 놓쳤을 때</p>
@@ -223,7 +259,7 @@ details p{padding:0 0 22px;color:var(--soft);font-size:15.5px}
   <div class="mock" style="--g:rgba(127,209,185,.16)"><div class="mk-h">PET</div>
     <div class="mk-row"><span>예방접종</span><b style="color:var(--pet)">완료</b></div><div class="mk-row"><span>체중</span><b>4.2 kg</b></div><div class="mk-row"><span>오늘 산책</span><b>2.1 km</b></div><div class="mk-row"><span>급여 칼로리</span><b>312 kcal</b></div><span class="mk-ex">예시 화면</span></div></article>
 
-  <article class="svc rv" style="--c:var(--cv)"><div class="txt">
+  <article class="svc rv" id="svc-cv" style="--c:var(--cv)"><div class="txt">
     <div class="lg"><span role="img" aria-label="CV" style="display:inline-flex;align-items:center;gap:12px;vertical-align:middle;line-height:1"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="35" height="35" aria-hidden="true" style="display:block;flex:none"><rect width="256" height="256" rx="58" fill="#0A0A0B"/><rect x="3" y="3" width="250" height="250" rx="55" fill="none" stroke="rgba(244,243,239,.22)" stroke-width="6"/><path fill="#F4F3EF" fill-rule="evenodd" transform="translate(48.5 72.0) scale(1.120)" d="M14 0 H84 V16 H16 V84 H84 V86 L70 100 H0 V14 Z"/><path fill="#C0CE7A" fill-rule="evenodd" transform="translate(158.2 72.0) scale(1.120)" d="M28 0 H44 L16 100 H0 Z"/></svg><b style="font-size:23px;font-weight:700;letter-spacing:-.01em">CV</b></span></div>
     <h3>경력을 정리해<br>문서로 내보내요</h3>
     <p class="when">이런 때 좋아요 · 이직·지원 때마다 이력서를 처음부터 다시 쓰고 있을 때</p>
@@ -231,7 +267,7 @@ details p{padding:0 0 22px;color:var(--soft);font-size:15.5px}
   </div>
   <div class="mock" style="--g:rgba(192,206,122,.16)"><div class="mk-h">CV</div><div class="doc"><i class="h"></i><i style="width:90%"></i><i style="width:75%"></i><i style="width:55%"></i><i style="width:90%;margin-top:24px"></i><i style="width:80%"></i><i style="width:60%"></i></div><div class="pill">PDF 저장</div><span class="mk-ex">예시 화면</span></div></article>
 
-  <article class="svc r rv" style="--c:var(--wk)"><div class="txt">
+  <article class="svc r rv" id="svc-wk" style="--c:var(--wk)"><div class="txt">
     <div class="lg"><span role="img" aria-label="Workout" style="display:inline-flex;align-items:center;gap:12px;vertical-align:middle;line-height:1"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="35" height="35" aria-hidden="true" style="display:block;flex:none"><rect width="256" height="256" rx="58" fill="#0A0A0B"/><rect x="3" y="3" width="250" height="250" rx="55" fill="none" stroke="rgba(244,243,239,.22)" stroke-width="6"/><path fill="#F4F3EF" fill-rule="evenodd" transform="translate(42.0 73.6) scale(1.089)" d="M14 0 H16 V84 H42 V0 H58 V84 H84 V0 H100 V86 L86 100 H0 V14 Z"/><path fill="#F0A58F" fill-rule="evenodd" transform="translate(166.1 73.6) scale(1.089)" d="M28 0 H44 L16 100 H0 Z"/></svg><b style="font-size:23px;font-weight:700;letter-spacing:-.01em">Workout</b></span></div>
     <h3>운동을 기록하고<br>보고서로 확인해요</h3>
     <p class="when">이런 때 좋아요 · 헬스·러닝·골프 기록을 한 곳에서 꾸준히 보고 싶을 때</p>
@@ -242,7 +278,7 @@ details p{padding:0 0 22px;color:var(--soft);font-size:15.5px}
     <div class="dots"><i class="f"></i><i class="f"></i><i class="f"></i><i></i></div><div class="mk-s" style="text-align:center;margin-top:10px">세트 진행 · 휴식 안내</div><span class="mk-ex">예시 화면</span></div></article>
 
 
-  <article class="svc rv" style="--c:var(--envelope)"><div class="txt">
+  <article class="svc rv" id="svc-envelope" style="--c:var(--envelope)"><div class="txt">
     <div class="lg"><span role="img" aria-label="Envelope" style="display:inline-flex;align-items:center;gap:12px;vertical-align:middle;line-height:1"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="35" height="35" aria-hidden="true" style="display:block;flex:none"><rect width="256" height="256" rx="58" fill="#0A0A0B"/><rect x="3" y="3" width="250" height="250" rx="55" fill="none" stroke="rgba(244,243,239,.22)" stroke-width="6"/><path fill="#F4F3EF" fill-rule="evenodd" transform="translate(50.7 72.0) scale(1.120)" d="M14 0 H80 V16 H16 V42 H66 V58 H16 V84 H80 V86 L66 100 H0 V14 Z"/><path fill="#D79AAE" fill-rule="evenodd" transform="translate(156.0 72.0) scale(1.120)" d="M28 0 H44 L16 100 H0 Z"/></svg><b style="font-size:23px;font-weight:700;letter-spacing:-.01em">Envelope</b></span></div>
     <h3>주고받은 경조사비를<br>잊지 않게 적어요</h3>
     <p class="when">이런 때 좋아요 · 경조사에 얼마를 냈는지, 누구에게 받았는지 장부와 엑셀이 흩어져 있을 때</p>
@@ -253,7 +289,7 @@ details p{padding:0 0 22px;color:var(--soft);font-size:15.5px}
     <div style="display:grid;grid-template-columns:1fr 22px 1fr;gap:6px;margin-top:8px"><div style="border:1px solid #3a3a40;border-right:3px solid var(--envelope);border-radius:10px;padding:8px;font-size:12px"><b>김민준</b><div class="mk-s">결혼 · 친구</div><b style="font-size:14px">10만원</b></div><i></i><i></i></div>
     <div style="display:grid;grid-template-columns:1fr 22px 1fr;gap:6px;margin-top:6px"><i></i><i></i><div style="border:1px solid #3a3a40;border-left:3px solid var(--envelope);background:rgba(215,154,174,.1);border-radius:10px;padding:8px;font-size:12px"><b>이지우</b><div class="mk-s">결혼 · 친척</div><b style="font-size:14px;color:var(--envelope)">30만원</b></div></div><span class="mk-ex">예시 화면</span></div></article>
 
-  <article class="svc r rv" style="--c:var(--biz)"><div class="txt">
+  <article class="svc r rv" id="svc-biz" style="--c:var(--biz)"><div class="txt">
     <div class="lg"><span role="img" aria-label="Business" style="display:inline-flex;align-items:center;gap:12px;vertical-align:middle;line-height:1"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="35" height="35" aria-hidden="true" style="display:block;flex:none"><rect width="256" height="256" rx="58" fill="#0A0A0B"/><rect x="3" y="3" width="250" height="250" rx="55" fill="none" stroke="rgba(244,243,239,.22)" stroke-width="6"/><path fill="#F4F3EF" fill-rule="evenodd" transform="translate(48.5 72.0) scale(1.120)" d="M14 0 H76 V42 H84 V86 L70 100 H0 V14 Z M16 16 H60 V42 H16 Z M16 58 H68 V84 H16 Z"/><path fill="#E8B04B" fill-rule="evenodd" transform="translate(158.2 72.0) scale(1.120)" d="M28 0 H44 L16 100 H0 Z"/></svg><b style="font-size:23px;font-weight:700;letter-spacing:-.01em">Business</b></span></div>
     <h3>매출을 적으면<br>손익이 계산돼요</h3>
     <p class="when">이런 때 좋아요 · 가게·프리랜서 수입과 비용이 얼마 남는지 한눈에 보고 싶을 때</p>
