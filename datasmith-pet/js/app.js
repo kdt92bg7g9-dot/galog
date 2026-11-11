@@ -973,7 +973,7 @@ function viewScan() {
           <div class="sg-h"><b>사진으로 성분표 읽기</b><span>3단계</span></div>
           <ol class="sg-steps">
             <li><i>1</i><span>사료 봉투의 <b>원재료 목록</b>을 사진으로 찍어요.</span></li>
-            <li><i>2</i><span>ChatGPT·Claude에 사진을 올리고 <b>아래 문구</b>를 그대로 보내요.</span></li>
+            <li><i>2</i><span>ChatGPT·Claude 등의 AI 도구에 사진을 올리고 <b>아래 문구</b>를 그대로 보내요.</span></li>
             <li><i>3</i><span>나온 답변을 <b>성분표 칸에 붙여넣고</b> 분석해요.</span></li>
           </ol>
           <div class="sg-prompt">
@@ -1587,7 +1587,7 @@ function allergyBulkModal() {
       <div class="apct-guide" style="margin-top:0">
         <b>이렇게 하세요</b>
         <p>1. 동물병원 알러지 검사 결과지를 캡처하거나 PDF로 저장하세요.</p>
-        <p>2. ChatGPT·Claude에 사진을 올리고 아래 문구를 그대로 보내세요.</p>
+        <p>2. ChatGPT·Claude 등의 AI 도구에 사진을 올리고 아래 문구를 그대로 보내세요.</p>
         <p>3. 나온 답변을 통째로 복사해서 아래 칸에 붙여넣으세요.</p>
       </div>
       <div class="field" style="margin-top:12px">
@@ -2088,7 +2088,7 @@ function visitsBulkModal() {
         <div class="sg-h"><b>사진·영수증으로 정리하기</b><span>3단계</span></div>
         <ol class="sg-steps">
           <li><i>1</i><span>진료비 영수증·진료 내역서·처방전을 <b>사진으로 찍으세요.</b></span></li>
-          <li><i>2</i><span>ChatGPT·Claude에 올리고 <b>아래 요청 문구</b>를 그대로 보내세요.</span></li>
+          <li><i>2</i><span>ChatGPT·Claude 등의 AI 도구에 올리고 <b>아래 요청 문구</b>를 그대로 보내세요.</span></li>
           <li><i>3</i><span>나온 답변을 그대로 복사해서 붙여넣으세요.</span></li>
         </ol>
         <div class="sg-prompt">
