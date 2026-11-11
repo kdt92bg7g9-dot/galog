@@ -2335,16 +2335,6 @@ function viewProfile() {
             <button class="btn btn-line btn-sm" data-act="logout">로그아웃</button>
             <a class="btn btn-line btn-sm" href="?preview=1" style="text-decoration:none;text-align:center">예시 화면 보기</a>
           </div>
-          <div class="acct-block">
-            <div class="acct-h">계정 관리</div>
-            <div class="acct-acts">
-              <button class="btn btn-line btn-sm" data-act="account-email">보호자 이메일 변경</button>
-              <button class="btn btn-line btn-sm" data-act="account-pw">비밀번호 변경</button>
-              <button class="btn btn-line btn-sm" data-act="account-reset">재설정 메일 받기</button>
-              <button class="btn btn-line btn-sm" data-act="account-del" style="color:var(--signal);border-color:#EFC9CD">회원 탈퇴</button>
-            </div>
-            <div class="tiny" style="color:var(--ink-3);margin-top:8px;line-height:1.6">이메일을 바꾸면 새 주소로 확인 메일이 가요. 탈퇴하면 계정과 저장한 기록이 모두 삭제돼요.</div>
-          </div>
         </div>
         <button class="btn btn-line btn-sm btn-block" data-act="reset-demo" style="color:var(--signal);border-color:#EFC9CD">내 기록 초기화</button>
         </div>
