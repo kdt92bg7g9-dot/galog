@@ -39,7 +39,7 @@
       + '<div class="fld"><label for="lt-code">코드</label><input class="in" id="lt-code" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>'
       + '<p class="sub" id="lt-msg" role="status" style="color:var(--err);min-height:1.2em">' + (msg || '') + '</p>'
       + '<button type="button" class="btn pri" style="width:100%" data-act="democode">둘러보기</button></div>'
-      + '<div class="card"><h2>계정이 있어요</h2><p class="sub">허용된 계정으로 로그인하면 내 기록을 볼 수 있어요.</p><a class="btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="/login.html?next=' + encodeURIComponent(location.pathname) + '">로그인</a></div>' + coInfo());
+      + coInfo());
   }
   function startDemo() { S.demo = true; S.sb = window.LIFETIES_DEMO.client(); S.uid = 'demo'; S.missing = false; S.tab = 'book'; return loadAll().then(render); }
   function download(name, text, type) { var b = new Blob([text], { type: type || 'text/plain;charset=utf-8' }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
