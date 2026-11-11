@@ -126,7 +126,7 @@ window.DS_LOGO = (function () {
 /* v3.03.0 CHAT: 실시간 채팅 문의 말풍선(SQL 1053 이 있을 때만 표시) — 되돌리기: 이 줄 삭제 */
 /* BETA-REMOVABLE: 베타 테스트 표시 (정식 오픈 때 이 줄과 /datasmith-beta.js 삭제 — docs/BETA-REMOVAL.md) */
 (function () { try { if (!document.getElementById('ds-beta-js')) { var bt = document.createElement('script'); bt.id = 'ds-beta-js'; bt.src = '/datasmith-beta.js?v=17d212a8eb'; bt.defer = true; document.head.appendChild(bt); } } catch (e) {} })();
-(function () { try { if (!/^\/admin-/.test(location.pathname) && !document.getElementById('ds-chat-js')) { var ch = document.createElement('script'); ch.id = 'ds-chat-js'; ch.src = '/datasmith-chat.js?v=39d6385782'; ch.defer = true; document.head.appendChild(ch); } } catch (e) {} })();
+(function () { try { if (!/^\/admin-/.test(location.pathname) && !document.getElementById('ds-chat-js')) { var ch = document.createElement('script'); ch.id = 'ds-chat-js'; ch.src = '/datasmith-chat.js?v=74ffd85333'; ch.defer = true; document.head.appendChild(ch); } } catch (e) {} })();
 /* v3.12.17 CONSENT: 약관이 바뀌면 다음 로그인 때 다시 동의받기(2026-11-18 시행분) — 되돌리기: 아래 한 줄 삭제 */
 (function () { try { if (!/^\/(admin-|policies\/|login)/.test(location.pathname) && !document.getElementById('ds-cs-js')) { var cs = document.createElement('script'); cs.id = 'ds-cs-js'; cs.src = '/datasmith-consent.js?v=a6f451b747'; cs.defer = true; document.head.appendChild(cs); } } catch (e) {} })();
 /* v3.11.0 SHIELD: 클릭재킹(다른 사이트의 틀 안) 차단 · 복제 사이트 안내 · 콘솔 저작권/붙여넣기 사기 경고 — 되돌리기: 아래 한 줄 삭제 */
@@ -134,7 +134,7 @@ window.DS_LOGO = (function () {
 /* v3.11.0 GUARD: 모든 서비스에서 공격용 코드(스크립트·SQL 공격·시스템 명령·자동화 요청)가 든 글은 저장 전에 막고 사유 안내, 경고 3번이면 자동 이용 제한(SQL 1087) — 되돌리기: 아래 한 줄 삭제 */
 (function () { try { if (!/^\/(admin-|policies\/|login)/.test(location.pathname) && !window.DS_GUARD && !document.getElementById('ds-gd-js')) { var gd = document.createElement('script'); gd.id = 'ds-gd-js'; gd.src = '/datasmith-guard.js?v=45b9a33f96'; gd.defer = true; document.head.appendChild(gd); } } catch (e) {} })();
 /* v3.10.0 HELP: 긴 설명은 첫 문장 + 「자세히」(같은 창 안에서 펼침), ①②③ 순서는 단계 그림, A→B→C 는 흐름도 (OPERATING_RULES 16) — 되돌리기: 아래 한 줄 삭제 */
-(function () { try { if (/^\/(datasmith-(asset|pet|cv|workout|business|envelope)(\/|$)|account\.html|welcome\.html|support\.html|index\.html$|$)/.test(location.pathname) && !document.getElementById('ds-hp-js')) { var hp = document.createElement('script'); hp.id = 'ds-hp-js'; hp.src = '/datasmith-help.js?v=44c91b4c3f'; hp.defer = true; document.head.appendChild(hp); } } catch (e) {} })();
+(function () { try { if (/^\/(datasmith-(asset|pet|cv|workout|business|envelope)(\/|$)|account\.html|welcome\.html|support\.html|index\.html$|$)/.test(location.pathname) && !document.getElementById('ds-hp-js')) { var hp = document.createElement('script'); hp.id = 'ds-hp-js'; hp.src = '/datasmith-help.js?v=118d0c5be4'; hp.defer = true; document.head.appendChild(hp); } } catch (e) {} })();
 /* v3.12.3 TOPNOTE: 맨 위 안내 띠(베타 안내·ADMIN CONSOLE 줄)에 상단 메뉴바가 가려지지 않게, 띠 아래 끝 위치(--ds-note-vis)를 재서 고정 상단 바가 그 밑에 놓이게 함 — 되돌리기: 아래 한 블록 삭제 */
 (function () { try {
   var raf = 0;
@@ -604,7 +604,7 @@ function __dsMountCbar() {
     '#ds-cbar .cb-loc{display:none!important}',
     '#ds-cbar>*{margin-top:4px}',
     '#ds-cbar .cb-ic,html[data-ds-themed="1"][data-ds-theme="light"] #ds-cbar .cb-ic{width:42px;height:42px;border-radius:13px;color:rgba(244,243,239,.82);transition:background-color .2s ease,color .2s ease,transform .15s ease}',
-    '#ds-cbar .cb-ic svg{width:19px;height:19px}',
+    '#ds-cbar .cb-ic svg{width:19px!important;height:19px!important;min-width:19px;flex:none}',
     '#ds-cbar .cb-ic:hover,html[data-ds-themed="1"][data-ds-theme="light"] #ds-cbar .cb-ic:hover{background:rgba(244,243,239,.12);color:#fff}',
     '#ds-cbar .cb-ic:active{transform:scale(.92)}',
     '#ds-cbar .cb-unread,html[data-ds-themed="1"][data-ds-theme="light"] #ds-cbar .cb-unread{top:3px;right:3px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#C3B4F2;color:#0A0A0B;font-size:9px;font-weight:700;line-height:16px;box-shadow:0 0 0 2px #12121A}',

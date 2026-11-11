@@ -39,7 +39,7 @@
     s.textContent = [
       '#ds-chat-btn{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom) + var(--ds-chat-lift,0px));z-index:2147482990;width:56px;height:56px;border-radius:50%;border:1px solid rgba(244,243,239,.22);background:#121214;color:#F4F3EF;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 12px 32px rgba(0,0,0,.45);transition:transform .18s ease}',
       '#ds-chat-btn:hover{transform:translateY(-2px)}#ds-chat-btn:focus-visible{outline:2px solid #C3B4F2;outline-offset:3px}',
-      '#ds-chat-btn svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}',
+      '#ds-chat-btn svg{width:26px!important;height:26px!important;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}',
       '#ds-chat-btn .dot{position:absolute;top:-2px;right:-2px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#C3B4F2;color:#0A0A0B;font:700 11px/20px system-ui,sans-serif;text-align:center;display:none}',
       '#ds-chat{position:fixed;right:18px;bottom:calc(86px + env(safe-area-inset-bottom) + var(--ds-chat-lift,0px));z-index:2147482991;width:min(380px,calc(100vw - 24px));height:min(600px,calc(100vh - 120px));height:min(600px,calc(100dvh - 120px));display:none;flex-direction:column;background:#121214;color:#F4F3EF;border:1px solid rgba(244,243,239,.18);border-radius:16px;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,.55);font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;font-size:14px;line-height:1.6}',
       '#ds-chat.on{display:flex}',
