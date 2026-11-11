@@ -328,7 +328,7 @@ function suShow(n){
 function upRender(){
   if(!window.DS_MEMBERSHIP)return;
   PL=window.DS_MEMBERSHIP;
-  PL.renderPlanCards(document.getElementById('up-plans'),{currentTier:null,onPick:function(k){window.__upPlan=k}});
+  PL.renderPlanCards(document.getElementById('up-plans'),{style:'tier',currentTier:null,onPick:function(k){window.__upPlan=k}});
 }
 if(window.DS_MEMBERSHIP)upRender();else window.addEventListener('load',upRender);
 function suPrep(){
@@ -572,7 +572,7 @@ buildSso();
   if(errHtml){msg.innerHTML=errHtml;msg.className='msg bad'}
 })();
 </script>
-<script src="/membership-ui.js?v=9f14751639" defer></script>
+<script src="/membership-ui.js?v=6e37c5a41c" defer></script>
 <script src="/datasmith-version.js?v=6d6aa4db2e" defer></script>
 <script src="/datasmith-saveguard.js?v=9e72f5b2ce"></script><script src="/global-nav.js?v=2.74.8" defer></script>
 <script src="/service-catalog.js?v=1321cbbd5a" defer></script>

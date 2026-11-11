@@ -1,3 +1,10 @@
+## v3.14.36 — 가입 화면 멤버십을 등급 카드로 · welcome 문구 (2026-11-12)
+
+- 가입 STEP 1(대표 지시): 멤버십 선택을 welcome 의 등급 카드와 같은 모양으로(membership-ui.js renderPlanCards 에 style:'tier'). 눌러서 고르면 체크 표시 + 테두리, 나머지는 흐리게. Super 는 안내용(선택 불가) 그대로. Business 는 금색 테두리. 계정 화면의 멤버십 카드는 그대로.
+- Free 등급 표시(대표 지시): 막대 5개 채움은 유지하고 색만 회색으로(welcome · 가입 화면).
+- welcome 첫 화면 문구(대표 지시): 「…계정 하나에 모으고, 가치 있는 결과를 얻습니다.」(공유 미리보기 설명 포함).
+- 시험: 가짜 화면에서 카드 7개 표시, Premium 선택 시 값 전달 확인(모바일 390 · PC 1100). 실기기·실제 가입 완료까지는 미확인.
+
 ## v3.14.35 — 서비스 주소에서 「datasmith-」 떼기 · 운영 통합 백업 함수 맞춤 (2026-11-12)
 
 - 주소 변경(대표 지시): /datasmith-asset → /asset, /datasmith-pet → /pet, /datasmith-cv → /cv, /datasmith-workout → /workout, /datasmith-envelope → /envelope, /datasmith-business → /business. 폴더 이름과 54개 파일의 주소 참조를 함께 변경. Asset 은 새 주소로 다시 빌드.

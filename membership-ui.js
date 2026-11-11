@@ -58,8 +58,45 @@
     return window.__dsSb;
   }
 
+  /* 가입 화면용: welcome 의 등급 카드와 같은 모양. 눌러서 고릅니다. */
+  var TIER_LV = { free: 0, plus: 1, premium: 2, elite: 3, master: 4, business: 3, super: 5 };
+  var TIER_ON = { free: [1,1,1,1,1,0], plus: [1,0,0,0,0,0], premium: [1,1,0,0,0,0], elite: [1,1,1,0,0,0], master: [1,1,1,1,1,0], business: [0,0,0,0,0,1], super: [1,1,1,1,1,1] };
+  function tierShort(k) {
+    var p = PLANS[k];
+    if (k === 'free') return 'Business 제외 · 7일 체험';
+    if (k === 'master') return '전체 · Business 제외';
+    if (k === 'business') return 'Business 전용';
+    if (k === 'super') return '전체 · Business 포함';
+    return '서비스 ' + p.svc + '개';
+  }
+  function tierChip(k) { return k === 'free' ? '가입하면 바로' : (k === 'super' ? '관리팀 문의' : '이용 코드'); }
+  function renderTierCards(el, opts) {
+    var html = '<div class="lvt-grid" role="radiogroup" aria-label="멤버십 선택">';
+    Object.keys(PLANS).forEach(function (k) {
+      var p = PLANS[k], lv = TIER_LV[k];
+      html += '<button type="button" class="lvt lvp-card' + (p.info ? ' lvp-info' : '') + '" role="radio" aria-checked="false" data-plan="' + k + '" data-lv="' + lv + '"' + (k === 'business' ? ' data-biz="1"' : '') + (p.info ? ' data-info="1" aria-disabled="true"' : '') + ' style="--lv:' + lv + '">'
+        + '<span class="lvt-in">' + (lv >= 4 ? '<span class="lvt-sp" aria-hidden="true"><b></b><b></b><b></b></span>' : '')
+        + '<span class="lvt-ck" aria-hidden="true"></span>'
+        + '<span class="lvt-n">' + p.name + '</span>'
+        + '<span class="lvt-m" aria-hidden="true">' + TIER_ON[k].map(function (o) { return '<i' + (o ? ' class="on"' : '') + '></i>'; }).join('') + '</span>'
+        + '<span class="lvt-d">' + tierShort(k) + '</span>'
+        + '<span class="lvt-h">' + tierChip(k) + '</span></span></button>';
+    });
+    el.innerHTML = html + '</div>';
+    var grid = el.firstChild;
+    el.querySelectorAll('.lvt').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (b.getAttribute('data-info')) return;
+        el.querySelectorAll('.lvt').forEach(function (x) { x.classList.remove('lvp-pick'); x.setAttribute('aria-checked', 'false'); });
+        b.classList.add('lvp-pick'); b.setAttribute('aria-checked', 'true'); grid.classList.add('has-pick');
+        if (opts.onPick) opts.onPick(b.getAttribute('data-plan'));
+      });
+    });
+  }
+
   function renderPlanCards(el, opts) {
     opts = opts || {};
+    if (opts.style === 'tier') return renderTierCards(el, opts);
     var cur = opts.currentTier;
     var html = '<div class="lvp-grid">';
     Object.keys(PLANS).forEach(function (k) {
@@ -202,7 +239,40 @@
     '.lvp-rd-btn:disabled{opacity:.5;cursor:default}',
     '.lvp-rd-msg{font-size:12px;line-height:1.7;margin-top:10px;min-height:1em}',
     '.lvp-rd-help{font-size:11.5px;opacity:.75;margin-top:10px;line-height:1.7}.lvp-rd-help a{color:inherit;font-weight:700}',
-    '@media (max-width:700px){.lvp-grid{grid-template-columns:1fr}}'
+    '@media (max-width:700px){.lvp-grid{grid-template-columns:1fr}}',
+    "@property --ltg{syntax:'<angle>';inherits:false;initial-value:0deg}",
+    ".lvt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:10px}",
+    ".lvt.lvp-card{position:relative;font:inherit;cursor:pointer;border:0;border-radius:20px;padding:1.5px;background:rgba(244,243,239,.14);min-height:150px;display:flex;isolation:isolate;color:#F4F3EF;text-align:center;white-space:normal;transition:transform .25s cubic-bezier(.2,1.3,.3,1),opacity .25s}",
+    ".lvt-in{position:relative;flex:1;border-radius:18.5px;background:linear-gradient(180deg,#1A1A1E,#111113);padding:16px 8px 13px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;overflow:hidden}",
+    ".lvt-n{font-size:calc(15.5px + var(--lv)*.7px);font-weight:800;letter-spacing:-.02em}",
+    ".lvt-m{display:flex;gap:4px;height:18px;align-items:center}",
+    ".lvt-m i{width:4.5px;height:16px;border-radius:2px;background:rgba(244,243,239,.14);transform:skewX(-16deg)}",
+    ".lvt-m i.on{background:#C3B4F2;box-shadow:0 0 calc(var(--lv)*3px) rgba(195,180,242,.8)}",
+    ".lvt[data-lv='0'] .lvt-m i.on{background:#8E8E96;box-shadow:none}",
+    ".lvt-d{font-size:11.5px;line-height:1.4;color:rgba(244,243,239,.72);min-height:2.8em;display:flex;align-items:center}",
+    ".lvt-h{font-size:10.5px;font-weight:700;padding:4px 9px;border-radius:999px;border:1px solid rgba(244,243,239,.16);color:rgba(244,243,239,.6);white-space:nowrap}",
+    ".lvt[data-lv='1']{background:rgba(195,180,242,.32)}",
+    ".lvt[data-lv='2']{background:linear-gradient(160deg,rgba(195,180,242,.75),rgba(195,180,242,.18))}",
+    ".lvt[data-lv='3']{background:linear-gradient(160deg,#C3B4F2,rgba(143,191,227,.55))}",
+    ".lvt[data-biz]{background:linear-gradient(160deg,#E3C98F,rgba(227,201,143,.3))}.lvt[data-biz] .lvt-m i.on{background:#E3C98F;box-shadow:0 0 8px rgba(227,201,143,.7)}",
+    ".lvt[data-lv='4']{background:conic-gradient(from var(--ltg),#C3B4F2,#8FBFE3,#7FD1B9,#C3B4F2,#F4F3EF,#C3B4F2);animation:lvtSpin 5s linear infinite}",
+    ".lvt[data-lv='5']{background:conic-gradient(from var(--ltg),#C3B4F2,#8FBFE3,#7FD1B9,#C0CE7A,#E8B04B,#F0A58F,#D79AAE,#C3B4F2);animation:lvtSpin 2.8s linear infinite;cursor:default}",
+    ".lvt[data-lv='5'] .lvt-n{background:linear-gradient(100deg,#C3B4F2,#8FBFE3,#7FD1B9,#E8B04B,#F0A58F,#C3B4F2);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:lvtHolo 3s linear infinite}",
+    ".lvt[data-lv='5'] .lvt-h{border-color:rgba(195,180,242,.6);color:#C3B4F2}",
+    ".lvt:is([data-lv='2'],[data-lv='3'],[data-lv='4'],[data-lv='5']) .lvt-in::after{content:'';position:absolute;inset:-20% auto -20% -60%;width:42%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.13),transparent);transform:skewX(-18deg);animation:lvtSheen calc(6.5s - var(--lv)*.9s) ease-in-out infinite}",
+    ".lvt-sp{position:absolute;inset:0;pointer-events:none}",
+    ".lvt-sp b{position:absolute;bottom:-6px;left:calc(18% + var(--i)*30%);width:3px;height:3px;border-radius:50%;background:#F4F3EF;box-shadow:0 0 8px 2px rgba(195,180,242,.9);opacity:0;animation:lvtSpark calc(2.6s + var(--i)*.35s) ease-in infinite;animation-delay:calc(var(--i)*-.6s)}",
+    ".lvt-sp b:nth-child(1){--i:0}.lvt-sp b:nth-child(2){--i:1}.lvt-sp b:nth-child(3){--i:2}",
+    ".lvt-ck{position:absolute;top:9px;right:9px;width:20px;height:20px;border-radius:50%;border:1.5px solid rgba(244,243,239,.28);display:grid;place-items:center}",
+    ".lvt[data-info] .lvt-ck{display:none}",
+    ".lvt.lvp-pick .lvt-ck{background:#F4F3EF;border-color:#F4F3EF}",
+    ".lvt.lvp-pick .lvt-ck::after{content:'';width:9px;height:5px;border-left:2px solid #111113;border-bottom:2px solid #111113;transform:rotate(-45deg) translate(1px,-1px)}",
+    ".lvt.lvp-pick{transform:translateY(-4px);box-shadow:0 0 0 2px #F4F3EF,0 12px 28px rgba(0,0,0,.35)}",
+    ".lvt-grid.has-pick .lvt:not(.lvp-pick){opacity:.62}",
+    ".lvt:focus-visible{outline:2px solid #F4F3EF;outline-offset:3px}",
+    "@keyframes lvtSheen{0%,55%{left:-60%}85%,100%{left:130%}}@keyframes lvtSpin{to{--ltg:360deg}}@keyframes lvtHolo{to{background-position:220% 0}}@keyframes lvtSpark{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translateY(-140px) scale(1.2);opacity:0}}",
+    "@media (max-width:560px){.lvt-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lvt.lvp-card{min-height:138px}}",
+    "@media (prefers-reduced-motion:reduce){.lvt,.lvt *,.lvt-in::after{animation:none!important}}"
   ].join('');
   document.head.appendChild(css);
 })();
