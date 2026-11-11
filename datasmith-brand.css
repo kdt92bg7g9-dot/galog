@@ -132,7 +132,7 @@ html[data-ds-brand] .kpi .v,html[data-ds-brand] .num,html[data-ds-brand] .tbl td
 html[data-ds-brand="business"],html[data-ds-brand="workout"],html[data-ds-brand="envelope"]{--r:14px;--soft:color-mix(in srgb,var(--gold) 13%,transparent)}
 html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"])[data-ds-theme="light"]{--bg:#FAFAFA;--surf:#FFFFFF;--coal:#FFFFFF;--hair:rgba(10,10,11,.09);--hair2:rgba(10,10,11,.16);--ink:#111113;--mid:#6E6E73}
 @media (prefers-color-scheme:light){html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]):not([data-ds-theme]){--bg:#FAFAFA;--surf:#FFFFFF;--coal:#FFFFFF;--hair:rgba(10,10,11,.09);--hair2:rgba(10,10,11,.16);--ink:#111113;--mid:#6E6E73}}
-html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) #app{max-width:920px;padding-top:24px}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) #app{max-width:880px;padding-top:24px}
 html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) h1{font-size:clamp(24px,5.6vw,30px);font-weight:800;letter-spacing:-.025em;line-height:1.25}
 html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .head{margin-bottom:20px}
 html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .head .sub{font-size:14.5px;margin-top:4px}
@@ -170,3 +170,23 @@ html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="env
 html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) :is(#kp .kpis,.kpis.k3) .kpi{padding:14px 12px 12px;min-height:0}
 html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) :is(#kp .kpis,.kpis.k3) .kpi::before,html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) :is(#kp .kpis,.kpis.k3) .kpi::after{display:none}
 html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) :is(#kp .kpis,.kpis.k3) .kpi .v{font-size:clamp(16px,4.8vw,22px)}
+
+/* ============================================================================
+   SOFT v1 · 규격 맞춤 — Asset · Pet · CV 를 Business 기준과 같은 폭·좌우 간격·글자 크기·탭 모양으로.
+   (스테이징 시안, 겉모습 전용. 되돌리기: 이 블록 삭제)
+   기준: 본문 폭 880px · 좌우 16px · 본문 14.5px · 큰 제목 24~30px/800 · 소제목 17px/800 · 카드 모서리 22px · 알약 탭
+   ============================================================================ */
+html[data-ds-service],html[data-ds-brand="asset"]{--u-rc:22px}
+/* 폭·좌우 간격: Asset 의 안쪽 상자가 한 번 더 좁히던 것을 없애요 */
+html[data-ds-brand="asset"] main{max-width:880px!important;padding-left:16px!important;padding-right:16px!important;box-sizing:border-box}
+html[data-ds-brand="asset"] main :is(.mx-auto.w-full,.mx-auto.max-w-xl){max-width:none!important;padding-left:0!important;padding-right:0!important}
+html[data-ds-service="pet"] .wrap,html[data-ds-service="cv"] main.main{box-sizing:border-box}
+/* 탭: Business 와 같은 알약 */
+html:is([data-ds-service],[data-ds-brand="asset"]) .ds-tabs{max-width:848px;border-radius:999px;padding:5px;margin-bottom:18px}
+html:is([data-ds-service],[data-ds-brand="asset"]) .ds-tabs button{border-radius:999px;min-height:42px;font-size:13.5px;font-weight:600;transition:background-color .22s ease,color .22s ease,transform .15s ease}
+html:is([data-ds-service],[data-ds-brand="asset"]) .ds-tabs button:active{transform:scale(.96)}
+/* 글자 크기 */
+html:is([data-ds-service],[data-ds-brand="asset"]) body{font-size:14.5px;line-height:1.7}
+html:is([data-ds-service="pet"],[data-ds-service="cv"],[data-ds-brand="asset"]) main h1,html[data-ds-service="pet"] .wrap h1{font-size:clamp(24px,5.6vw,30px)!important;font-weight:800!important;letter-spacing:-.025em!important;line-height:1.25!important}
+html:is([data-ds-service="pet"],[data-ds-service="cv"],[data-ds-brand="asset"]) main h2,html[data-ds-service="pet"] .wrap h2{font-size:17px!important;font-weight:800!important;letter-spacing:-.015em!important;line-height:1.4!important}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) #app>.tag,html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) #app .tag:first-child{display:none}
