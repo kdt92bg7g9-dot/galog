@@ -15,3 +15,9 @@
 - `node scripts/check-*.js` 와 `node scripts/security-scan.js` 실행.
 - 답변마다: 미뤄 둔 일과 서버·GitHub 에서 발견한 불안정 요소를 쉬운 말로 다시 알려 준다.
 - SQL 안내: 파일 링크 + Supabase SQL 편집기 링크 + 순서·필수/선택·되돌리기.
+
+SQL 실행 (Supabase 연결 사용 — 2026-11-11 대표 지시)
+- 대표에게 붙여 넣기를 부탁하지 않고, Supabase 연결(커넥터)로 직접 실행한다. 연결 도구가 안 보이면 대표에게 도구 메뉴에서 Supabase를 켜 달라고 한다.
+- 프로젝트: 스테이징 `ocxnznvfunoorxyrfjnl`(datasmith-staging) · 운영 `rnyfvhttbqkuaixotloc`(datasmith).
+- 순서: ① 실행 전 상태 확인(필요한 표·함수가 있는지, 이미 적용됐는지) ② 스테이징 실행 → 결과 직접 확인 ③ 운영에서 무엇이 바뀌는지 한 줄로 알리고, 대표가 「실행해」라고 한 뒤에만 운영 실행 → 결과 확인 후 보고.
+- 이용자 데이터를 바꾸거나 지우는 SQL은 백업 + 되돌리기 파일이 있을 때만(OPERATING_RULES 18). 파일은 지금처럼 sql/ 에 남기고 GitHub 에도 올린다.
