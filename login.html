@@ -264,9 +264,9 @@ var $=function(id){return document.getElementById(id)};
 var msg=$('msg');
 function say(t,ok){msg.textContent=t;msg.className='msg '+(ok?'ok':'bad')}
 function nextPath(){
-  var raw=new URLSearchParams(location.search).get('next')||'/account.html';
+  var raw=new URLSearchParams(location.search).get('next')||'/';
   if(raw.startsWith('/')&&!raw.startsWith('//')&&!raw.includes('\\'))return raw;
-  return '/account.html';
+  return '/';
 }
 $('tab-in').onclick=function(){setMode('in')};
 $('tab-up').onclick=function(){setMode('up')};

@@ -1,6 +1,6 @@
 /* DATASMITH 서비스 튜토리얼 — Asset · Pet · CV · Business · Workout 공통. 핵심 기능 위주의 짧은 안내.
    · 처음 들어왔을 때 1회 자동 표시(건너뛰기 가능), 이후에는 왼쪽 아래 「?」 버튼과 내 계정 > 튜토리얼에서 다시 볼 수 있습니다.
-   · 마지막 장에서 컨설팅 문의(/consulting.html)로 바로 갈 수 있습니다.
+   · 마지막 장: Business 는 컨설팅 문의(/consulting.html), 그 외 서비스는 커뮤니티·메신저 문의로 안내합니다.
    · 봤는지 여부는 이 기기 브라우저(localStorage 'ds.tour.<서비스>.v1')에만 저장하며 서버로 보내지 않습니다. */
 (function () {
   'use strict';
@@ -415,7 +415,9 @@
       c.querySelector('h3').textContent = s.t; c.querySelector('p').textContent = s.d;
     } else {
       c.innerHTML = '<div class="k"><span>' + t.name.toUpperCase() + '</span><span>' + n + ' / ' + n + '</span></div><h3>이제 시작해 보세요</h3><p>핵심 기능을 둘러봤어요. 언제든 왼쪽 아래 「?」 버튼이나 내 계정 &gt; 튜토리얼에서 다시 볼 수 있어요.</p>'
-        + '<div class="cs"><b>어렵거나 잘 모르겠나요?</b><br>전문 컨설턴트가 1:1로 도와드리는 컨설팅(맞춤형 시작·데이터 옮기기)이 있어요. 현재는 Business 서비스에서 받을 수 있어요. 편하게 문의해 주세요.<button type="button" class="pri" data-a="consult" style="margin-top:8px">컨설팅 문의하기</button></div>'
+        + (st.k === 'business'
+          ? '<div class="cs"><b>어렵거나 잘 모르겠나요?</b><br>전문 컨설턴트가 1:1로 도와드리는 컨설팅(맞춤형 시작·데이터 옮기기)이 있어요. 현재는 Business 서비스에서 받을 수 있어요. 편하게 문의해 주세요.<button type="button" class="pri" data-a="consult" style="margin-top:8px">컨설팅 문의하기</button></div>'
+          : '<div class="cs"><b>사용하다 궁금한 점이 있나요?</b><br>언제든 편하게 문의해 주세요. 커뮤니티에 질문을 남기거나, 메신저로 바로 문의하실 수 있어요.<button type="button" class="pri" data-a="community" style="margin-top:8px">커뮤니티에 질문하기</button><button type="button" data-a="messenger">메신저로 문의하기</button></div>')
         + '<div class="bar"><div class="dots">' + dots + '</div><button type="button" data-a="prev">이전</button><button type="button" data-a="done">시작하기</button></div>';
     }
     var f = c.querySelector('[data-a=next],[data-a=done]'); if (f) f.focus({ preventScroll: true });
@@ -455,7 +457,7 @@
     root.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('button[data-a]'); if (!b) return; var a = b.getAttribute('data-a'), n = T[st.k].steps.length;
       if (a === 'next') show(Math.min(n, st.i + 1)); else if (a === 'prev') show(Math.max(0, st.i - 1));
-      else if (a === 'skip') end('skipped'); else if (a === 'done') end('done'); else if (a === 'consult') { set(st.k, 'done'); clearRun(); location.href = '/consulting.html'; }
+      else if (a === 'skip') end('skipped'); else if (a === 'done') end('done'); else if (a === 'consult') { set(st.k, 'done'); clearRun(); location.href = '/consulting.html'; } else if (a === 'community') { set(st.k, 'done'); clearRun(); location.href = '/community/'; } else if (a === 'messenger') { set(st.k, 'done'); clearRun(); end('done'); setTimeout(function () { var m = document.getElementById('ds-chat-btn'); if (m) m.click(); else location.href = '/support.html'; }, 200); }
     });
     show(at || 0);
   }

@@ -34,6 +34,7 @@
       '#ds-tour h3{margin:0 0 8px;font-size:15px;font-weight:600;line-height:1.4;word-break:keep-all}' +
       '#ds-tour p{margin:0;font-size:12.5px;line-height:1.75;color:var(--mid,#a8a8a0);word-break:keep-all}' +
       '#ds-tour .bar{display:flex;align-items:center;gap:8px;margin-top:16px}' +
+      '#ds-tour .ask{display:flex;gap:8px;margin-top:12px}#ds-tour .ask button{flex:1}' +
       '#ds-tour .dots{display:flex;gap:5px;flex:1}' +
       '#ds-tour .dots i{width:6px;height:6px;border-radius:50%;background:var(--hair2,rgba(255,255,255,.25))}' +
       '#ds-tour .dots i.on{background:var(--os-accent,#E3C98F)}' +
@@ -81,13 +82,13 @@
     var el = x.s ? document.querySelector(x.use || x.s) : null;
     if (el && vis(el)) { try { el.scrollIntoView({ block: 'center', behavior: 'instant' }); } catch (e) { el.scrollIntoView(); } }
     var dots = ''; for (var k = 0; k < n; k++) dots += '<i' + (k === st.i ? ' class="on"' : '') + '></i>';
-    st.card.innerHTML = '<div class="k">TUTORIAL ' + (st.i + 1) + ' / ' + n + '</div><h3></h3><p></p>' +
+    st.card.innerHTML = '<div class="k">TUTORIAL ' + (st.i + 1) + ' / ' + n + '</div><h3></h3><p></p>' + (last ? '<div class="ask"><button type="button" data-a="community">커뮤니티에 질문</button><button type="button" data-a="messenger">메신저로 문의</button></div>' : '') +
       '<div class="bar"><div class="dots">' + dots + '</div>' +
       (last ? '' : '<button type="button" class="skip" data-a="skip">건너뛰기</button>') +
       (st.i > 0 ? '<button type="button" data-a="prev">이전</button>' : '') +
-      (last ? '<button type="button" data-a="consult">컨설팅 문의</button>' : '') + (x.act === 'dock' ? '<button type="button" data-a="dock">직접 정하기</button>' : '') + '<button type="button" class="pri" data-a="next">' + (last ? '시작하기' : '다음') + '</button></div>';
+      (x.act === 'dock' ? '<button type="button" data-a="dock">직접 정하기</button>' : '') + '<button type="button" class="pri" data-a="next">' + (last ? '시작하기' : '다음') + '</button></div>';
     st.card.querySelector('h3').textContent = x.t;
-    st.card.querySelector('p').textContent = x.d + (last ? ' 사용법이 어렵거나 잘 모르겠다면 전문 컨설턴트가 1:1로 도와드리는 컨설팅이 있어요(현재는 Business 서비스에서 받을 수 있어요).' : '');
+    st.card.querySelector('p').textContent = x.d + (last ? ' 사용하다 궁금한 점이 있으면 언제든 문의해 주세요. 커뮤니티에 질문을 남기거나 메신저로 바로 문의하실 수 있어요.' : '');
     place();
     var nb = st.card.querySelector('[data-a=next]'); if (nb) nb.focus({ preventScroll: true });
   }
@@ -131,7 +132,7 @@
     root.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('button[data-a]'); if (!b) return;
       var a = b.getAttribute('data-a');
-      if (a === 'consult') location.href = '/consulting.html'; else if (a === 'dock') { end('done'); setTimeout(function () { if (window.DS_dockEdit) window.DS_dockEdit(); }, 150); } else if (a === 'skip') confirmSkip(); else if (a === 'yes') end('skip'); else if (a === 'stay') { st.confirm = false; render(); } else if (a === 'prev') go(-1); else go(1);
+      if (a === 'community') { end('done'); location.href = '/community/'; } else if (a === 'messenger') { end('done'); setTimeout(function () { var m = document.getElementById('ds-chat-btn'); if (m) m.click(); else location.href = '/support.html'; }, 200); } else if (a === 'dock') { end('done'); setTimeout(function () { if (window.DS_dockEdit) window.DS_dockEdit(); }, 150); } else if (a === 'skip') confirmSkip(); else if (a === 'yes') end('skip'); else if (a === 'stay') { st.confirm = false; render(); } else if (a === 'prev') go(-1); else go(1);
     });
     render();
   }
