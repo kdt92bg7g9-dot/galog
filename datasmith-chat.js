@@ -116,11 +116,12 @@
   function badge(n) { var d = document.querySelector('#ds-chat-btn .dot'); if (!d) return; d.textContent = n > 9 ? '9+' : String(n); d.style.display = n > 0 ? 'block' : 'none';
     var b = $('ds-chat-btn'); if (b) b.setAttribute('aria-label', n > 0 ? '실시간 문의 열기 — 새 답변 ' + n + '개' : '실시간 문의 열기'); }
 
-  function toggle(force) {
+  function toggle(force, topic) {
     var p = $('ds-chat'), b = $('ds-chat-btn'); if (!p) return;
     var on = force === undefined ? !p.classList.contains('on') : force;
     p.classList.toggle('on', on); b.setAttribute('aria-expanded', on ? 'true' : 'false');
-    if (on) { if (cur) openConv(cur.id); else loadList(); }
+    if (on && topic && TOPIC_KO[topic]) { stopLive(); cur = null; newView(false, topic); }   // 공지·안내에서 연 경우: 문의 유형을 미리 골라 둔 새 문의 화면
+    else if (on) { if (cur) openConv(cur.id); else loadList(); }
     else { stopLive(); }
   }
 
@@ -146,7 +147,7 @@
     else if (a === 'start') start();
     else if (a === 'send') send();
     else if (a === 'close') closeConv();
-    else if (a === 'login') location.href = '/login.html?next=' + encodeURIComponent(location.pathname + location.search + '#chat');
+    else if (a === 'login') location.href = '/login.html?next=' + encodeURIComponent(location.pathname + location.search + (/^#chat/.test(location.hash) ? location.hash : '#chat'));
   }
 
   function loginView() {
@@ -169,9 +170,10 @@
     });
   }
 
-  function newView(first) {
+  function newView(first, pick) {
     if (!me) return loginView();
-    var chips = TOPICS.map(function (t, i) { return '<button type="button" data-a="topic" data-v="' + t[0] + '" aria-pressed="' + (i === 0 ? 'true' : 'false') + '">' + t[1] + '</button>'; }).join('');
+    var sel = pick && TOPIC_KO[pick] ? pick : TOPICS[0][0];
+    var chips = TOPICS.map(function (t) { return '<button type="button" data-a="topic" data-v="' + t[0] + '" aria-pressed="' + (t[0] === sel ? 'true' : 'false') + '">' + t[1] + '</button>'; }).join('');
     shell('새 문의', !first, '<p class="lb">어떤 문의인가요?</p><div class="chips" role="group" aria-label="문의 유형">' + chips + '</div>'
       + '<p class="lb">내용</p><textarea id="ds-chat-new" rows="6" maxlength="2000" placeholder="궁금한 점이나 불편한 점을 적어 주세요. 어느 화면에서 어떤 일이 있었는지 적어 주시면 더 빨리 도와드릴 수 있어요."></textarea>'
       + '<p class="note">연락처·계좌번호·비밀번호는 적지 마세요. 대화 내용은 답변과 서비스 개선에만 쓰여요.</p><p class="err" id="ds-chat-err" role="alert"></p>',
@@ -283,13 +285,16 @@
           if (e && (x.status === 404 || /PGRST205|PGRST202|ds_chat_conversations|relation|schema cache/i.test(t))) return;   // SQL 1053 미적용 → 표시 안 함
           ready = true; mountBtn(); refreshBadge();
           badgeT = setInterval(function () { if (document.visibilityState === 'visible' && !$('ds-chat').classList.contains('on')) refreshBadge(); }, 60000);
-          if (/(^|[#&?])chat(=|$|&)/.test(location.hash + '&' + location.search)) toggle(true);
+          if (/(^|[#&?])chat(=|$|&)/.test(location.hash + '&' + location.search)) toggle(true, hashTopic());
         });
       }).catch(function () {});
       try { c.auth.onAuthStateChange(function (_e, s) { var was = !!me; me = s ? s.user : null; if (was && !me) { var p = $('ds-chat'); if (p) p.classList.remove('on'); badge(0); } }); } catch (e) {}
     });
-    window.addEventListener('hashchange', function () { if (ready && /(^|#)chat/.test(location.hash)) toggle(true); });
+    window.addEventListener('hashchange', function () { if (ready && /(^|#)chat/.test(location.hash)) toggle(true, hashTopic()); });
   }
-  window.DS_CHAT = { open: function () { if (ready) toggle(true); } };
+  // #chat=billing 처럼 주소에 문의 유형을 붙이면 그 유형을 미리 골라 둔 채로 열려요
+  function hashTopic() { var m = /(?:^|[#&?])chat=([a-z]+)/.exec(location.hash + '&' + location.search); return m && TOPIC_KO[m[1]] ? m[1] : null; }
+  // DS_CHAT.open() 또는 DS_CHAT.open({ topic: 'billing' }) — 열었으면 true, 메신저를 쓸 수 없는 상태면 false
+  window.DS_CHAT = { open: function (o) { if (!ready) return false; toggle(true, o && o.topic); return true; }, ready: function () { return ready; } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

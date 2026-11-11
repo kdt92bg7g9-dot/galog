@@ -15,7 +15,7 @@
   var RANK = { plus: 1, premium: 2, elite: 3, master: 4 };
   var WHY = { tier: 'Elite 이상 멤버십은 팀이 직접 확인한 뒤 발급해요.', repeat: '이 이메일로 이미 자동 발급을 받은 적이 있어 팀 확인이 필요해요.', no_record: '체험 기간에 저장한 기록이 없어 자동 발급 대상이 아니에요. 팀이 확인해 드릴게요.' };
   function overCap(t) { return !!(t && rec && RANK[t] > RANK[rec.cap || 'premium']); }
-  function chat() { try { if (window.DS_CHAT && window.DS_CHAT.open) { close(); window.DS_CHAT.open(); return true; } } catch (e) {} return false; }
+  function chat() { try { if (window.DS_CHAT && window.DS_CHAT.open && window.DS_CHAT.open({ topic: 'billing' }) !== false) { close(); return true; } } catch (e) {} return false; }
   var BAND = [['free', '무료일 때만 쓸래요'], ['p1', '월 3천원 이하'], ['p2', '월 3천~5천원'], ['p3', '월 5천~1만원'], ['p4', '월 1만~2만원'], ['p5', '월 2만원 초과'], ['custom', '직접 입력']];
   var EASE = [[5, '전혀 없었어요'], [4, '거의 없었어요'], [3, '보통이에요'], [2, '조금 불편했어요'], [1, '많이 불편했어요']];
   var FAV = [['asset', 'Asset'], ['pet', 'Pet'], ['cv', 'CV'], ['workout', 'Workout'], ['envelope', 'Envelope'], ['business', 'Business']];

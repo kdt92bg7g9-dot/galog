@@ -82,6 +82,8 @@
     + '.ds-popnotice .nm p{margin:0 0 8px}.ds-popnotice .nm p:last-child{margin-bottom:0}'
     + '.ds-popnotice .nm .md-h{font-weight:700;font-size:13.5px;margin:10px 0 4px;word-break:keep-all}'
     + '.ds-popnotice .nm a{color:#F4F3EF;text-decoration:underline;text-underline-offset:3px}'
+    + '.ds-popnotice .nm a.md-btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 16px;margin:4px 0;border-radius:12px;background:#C3B4F2;color:#0A0A0B;border:1px solid #C3B4F2;font-weight:600;font-size:12.5px;text-decoration:none;letter-spacing:.02em}'
+    + '.ds-popnotice .nm a.md-btn:active{transform:scale(.98)}'
     + '.ds-popnotice .nm code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;background:rgba(244,243,239,.1);padding:1px 5px;border:1px solid rgba(244,243,239,.16)}'
     + '.ds-popnotice .nm pre{background:rgba(244,243,239,.07);border:1px solid rgba(244,243,239,.16);padding:10px 12px;overflow-x:auto;margin:8px 0}'
     + '.ds-popnotice .nm pre code{background:none;border:0;padding:0}'
@@ -117,6 +119,14 @@
     var nmEl = box.querySelector('.nm');
     if (window.datasmithMd) nmEl.innerHTML = window.datasmithMd(n.message || '');
     else { nmEl.textContent = n.message || ''; nmEl.style.whiteSpace = 'pre-wrap'; }
+    /* 공지 속 [문의하기](#chat=billing) 버튼 → 이 화면에서 메신저를 문의 유형이 골라진 채로 열기. 못 열면 고객 지원 페이지로 이동 */
+    nmEl.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[data-chat]'); if (!a) return;
+      e.preventDefault();
+      var tp = a.getAttribute('data-chat') || null, ok = false;
+      try { ok = !!(window.DS_CHAT && window.DS_CHAT.open && window.DS_CHAT.open(tp ? { topic: tp } : undefined)); } catch (er) {}
+      if (ok) dismiss(); else location.href = a.getAttribute('href');
+    });
     box.querySelector('.nd').textContent = fmtD(n.published_at) ? '게시 ' + fmtD(n.published_at) : '';
     box.querySelector('.b7').onclick = function () {
       var untilIso = new Date(Date.now() + 7 * 864e5).toISOString();
