@@ -75,6 +75,8 @@
   function close() { if (root) { root.remove(); root = null; } }
   function msg(t, good) { var m = document.getElementById('ds-te-msg'); if (m) { m.textContent = t || ''; m.className = 'msg' + (good ? ' ok' : ''); } }
   function chips(name, list, cur) { return '<div class="ch" data-name="' + name + '">' + list.map(function (x) { return '<button type="button" data-v="' + esc(x[0]) + '" class="' + (String(cur) === String(x[0]) ? 'on' : '') + '" aria-pressed="' + (String(cur) === String(x[0])) + '">' + esc(x[1]) + '</button>'; }).join('') + '</div>'; }
+  function favChips() { return '<div class="ch" data-name="fav">' + FAV.map(function (x) { var o = !!form.fav[x[0]]; return '<button type="button" data-v="' + esc(x[0]) + '" class="' + (o ? 'on' : '') + '" aria-pressed="' + o + '">' + esc(x[1]) + '</button>'; }).join('') + '</div>'; }
+  function favList() { return FAV.map(function (x) { return x[0]; }).filter(function (k) { return form.fav[k]; }); }
   function multi(list, on) { return '<div class="ch" data-multi="1">' + list.map(function (k) { var o = !!on[k]; return '<button type="button" data-m="' + esc(k) + '" class="' + (o ? 'on' : '') + '" aria-pressed="' + o + '">' + esc(label(k)) + '</button>'; }).join('') + '</div>'; }
 
   /* ===== 화면 ===== */
@@ -110,13 +112,13 @@
       + '<button class="x" data-a="close">닫기</button></div>'
       + '<p class="fine">메신저가 열리지 않으면 admin@datasmith.co.kr 로 보내 주세요.</p>');
   }
-  var form = { ease: null, band: null, krw: '', fav: null, improve: '' };
+  var form = { ease: null, band: null, krw: '', fav: {}, improve: '' };
   function vSurvey() {
     open('<div class="k">설문 · 1분</div><h2 id="ds-te-h">써 보신 경험을 알려 주세요</h2><p>답변은 서비스 개선과 요금 정책을 정하는 데만 써요.</p>'
       + '<div class="q"><b>사용하면서 불편한 점은 없었나요?</b>' + chips('ease', EASE, form.ease) + '</div>'
       + '<div class="q"><b>유료가 되면 한 달에 얼마까지 낼 의향이 있나요?</b>' + chips('band', BAND, form.band)
       + (form.band === 'custom' ? '<div style="margin-top:8px"><input type="number" inputmode="numeric" min="0" max="1000000" step="500" id="ds-te-krw" placeholder="월 금액(원)" value="' + esc(form.krw) + '"></div>' : '') + '</div>'
-      + '<div class="q"><b>가장 관심 있는 서비스는?</b>' + chips('fav', FAV, form.fav) + '</div>'
+      + '<div class="q"><b>가장 관심 있는 서비스는? <span style="font-weight:400;opacity:.7">(여러 개 골라도 돼요)</span></b>' + favChips() + '</div>'
       + '<div class="q"><b>개선이 필요한 점 (선택)</b><textarea id="ds-te-imp" maxlength="500" placeholder="불편했던 점, 있었으면 하는 기능 등">' + esc(form.improve) + '</textarea></div>'
       + '<div class="act"><button class="bt pri" data-a="submit">제출하고 플랜 추천받기</button><button class="x" data-a="close">닫기</button></div>');
   }
@@ -168,7 +170,7 @@
   function onClick(e) {
     var b = e.target.closest('button'); if (!b || busyNow) return;
     var grp = b.parentNode && b.parentNode.getAttribute('data-name');
-    if (grp) { form[grp] = grp === 'ease' ? Number(b.getAttribute('data-v')) : b.getAttribute('data-v'); keepText(); return vSurvey(); }
+    if (grp) { if (grp === 'fav') { var fv = b.getAttribute('data-v'); form.fav[fv] = !form.fav[fv]; } else { form[grp] = grp === 'ease' ? Number(b.getAttribute('data-v')) : b.getAttribute('data-v'); } keepText(); return vSurvey(); }
     if (b.hasAttribute('data-m')) {
       var k = b.getAttribute('data-m');
       if (document.querySelector('#ds-te [data-a="redeem"]')) { applySel[k] = !applySel[k]; msg(''); b.classList.toggle('on', !!applySel[k]); b.setAttribute('aria-pressed', String(!!applySel[k])); return; }
@@ -197,9 +199,9 @@
     if (!form.band) return msg('희망 금액을 골라 주세요.');
     var krw = form.band === 'custom' ? Math.round(Number(form.krw)) : null;
     if (form.band === 'custom' && !(krw >= 0 && krw <= 1000000)) return msg('월 금액을 0~1,000,000원 사이로 적어 주세요.');
-    if (!form.fav) return msg('가장 관심 있는 서비스를 골라 주세요.');
+    if (!favList().length) return msg('관심 있는 서비스를 1개 이상 골라 주세요.');
     var btn = root.querySelector('[data-a="submit"]'); lock(true, btn);
-    sb.rpc('ds_trial_survey_submit', { p_ease: form.ease, p_price_band: form.band, p_price_krw: krw, p_fav: form.fav, p_improve: (form.improve || '').slice(0, 500) || null, p_app_version: String(window.DATASMITH_VERSION || '').slice(0, 20) || null })
+    sb.rpc('ds_trial_survey_submit', { p_ease: form.ease, p_price_band: form.band, p_price_krw: krw, p_fav: favList().join(','), p_improve: (form.improve || '').slice(0, 500) || null, p_app_version: String(window.DATASMITH_VERSION || '').slice(0, 20) || null })
       .then(function (r) { lock(false, btn); if (r.error) return msg(errText(r.error)); if (r.data && r.data.error) return blocked(r.data.error); rec = r.data; if (rec && rec.already_issued) return refresh(); vRec(); }, function (x) { lock(false, btn); msg(errText(x)); });
   }
   function issue(choice, svcs) {
