@@ -36,6 +36,8 @@
   var sb = null, P = null, mem = null, access = {}, notifs = [], unread = 0, email = '';
   var SVC_KO = { asset: 'Asset', pet: 'Pet', cv: 'CV', business: 'Business', workout: 'Workout', envelope: 'Envelope', os: 'DATASMITH' };
   var nfilter = 'all';
+  var SVC6 = ['asset', 'pet', 'cv', 'workout', 'business', 'envelope'];
+  function nmatch(n, k) { return k === 'all' || (k === 'os' ? SVC6.indexOf(n.svc) < 0 : n.svc === k); }   /* DATASMITH = 공통 알림(가입 알림·공지 등, 서비스 구분이 없는 것 포함) */
   function toast(msg) {
     var t = document.getElementById('os-toast'); if (!t) return;
     t.textContent = msg; t.hidden = false;
@@ -399,12 +401,12 @@
     pushRow();
     var fbox = $('os-nfilter');
     if (fbox) {
-      fbox.innerHTML = ['all', 'asset', 'pet', 'cv', 'workout', 'business', 'envelope'].map(function (k) {
-        var cnt = notifs.filter(function (n) { return !n.read_at && (k === 'all' || n.svc === k); }).length;  /* 읽지 않은 알림 수 */
+      fbox.innerHTML = ['all', 'os', 'asset', 'pet', 'cv', 'workout', 'business', 'envelope'].map(function (k) {
+        var cnt = notifs.filter(function (n) { return !n.read_at && nmatch(n, k); }).length;  /* 읽지 않은 알림 수 */
         return '<button type="button" class="nf' + (nfilter === k ? ' on' : '') + (cnt > 0 ? ' has' : '') + '" data-nf="' + k + '"><span class="nfl">' + (k === 'all' ? '전체' : SVC_KO[k]) + '</span>' + (cnt > 0 ? '<i>' + cnt + '</i>' : '') + '</button>';
       }).join('');
     }
-    var list = notifs.filter(function (n) { return nfilter === 'all' || n.svc === nfilter; });
+    var list = notifs.filter(function (n) { return nmatch(n, nfilter); });
     var rows = list.map(function (n) {
       return '<button type="button" class="nrow' + (n.read_at ? '' : ' unread') + '" data-notif="' + n.id + '" data-href="' + esc(n.href || '/') + '">'
         + '<div class="nb"><div class="nt">' + esc(n.title) + '</div>'
