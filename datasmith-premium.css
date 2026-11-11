@@ -486,3 +486,12 @@ html[data-theme="dark"] #os-search .os-sheet,html:not([data-theme="light"]) #os-
 #os-main details.os-info[open] summary svg{transform:rotate(180deg)}
 #os-main details.os-info summary:hover{opacity:1}
 #os-main details.os-info .oi{display:flex;flex-direction:column;align-items:flex-start;gap:3px;margin-top:4px;font-size:12px;line-height:1.7;color:var(--mid,#8E8D8A);opacity:.62;animation:dsUp .3s cubic-bezier(.2,.8,.2,1)}
+
+/* 알림 센터 서비스 고르기: 마크만(이름 글자 숨김, 「전체」만 글자) */
+#os-notif .nf:not([data-nf="all"]) .nfl{display:none}
+#os-notif .nf:not([data-nf="all"]){padding:5px;gap:6px;min-height:0;border-radius:12px}
+#os-notif .nf:not([data-nf="all"]).has{padding-right:9px}
+#os-notif .nf .nmk svg,#os-notif .nf .nmk img{width:28px;height:28px;border-radius:8px}
+#os-notif .nf:not([data-nf="all"]):not(.on){border-color:transparent}
+#os-notif .nf{transition:transform .15s ease,border-color .2s ease}
+#os-notif .nf:active{transform:scale(.94)}

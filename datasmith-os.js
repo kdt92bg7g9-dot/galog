@@ -428,7 +428,7 @@
     if (fbox) {
       fbox.innerHTML = ['all', 'os', 'asset', 'pet', 'cv', 'workout', 'business', 'envelope'].map(function (k) {
         var cnt = notifs.filter(function (n) { return !n.read_at && nmatch(n, k); }).length;  /* 읽지 않은 알림 수 */
-        return '<button type="button" class="nf' + (nfilter === k ? ' on' : '') + (cnt > 0 ? ' has' : '') + '" data-nf="' + k + '">' + nfMark(k) + '<span class="nfl">' + (k === 'all' ? '전체' : nfName(k)) + '</span>' + (cnt > 0 ? '<i>' + cnt + '</i>' : '') + '</button>';
+        return '<button type="button" class="nf' + (nfilter === k ? ' on' : '') + (cnt > 0 ? ' has' : '') + '" data-nf="' + k + '"' + (k === 'all' ? '' : ' aria-label="' + esc(nfName(k)) + ' 알림" title="' + esc(nfName(k)) + '"') + '>' + nfMark(k, 28) + '<span class="nfl">' + (k === 'all' ? '전체' : nfName(k)) + '</span>' + (cnt > 0 ? '<i>' + cnt + '</i>' : '') + '</button>';
       }).join('');
     }
     var list = notifs.filter(function (n) { return nmatch(n, nfilter); });
