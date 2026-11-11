@@ -3906,6 +3906,7 @@ function viewShare() {
         <div class="meta">${[['나', me], ...members.map(m => [m.name, memberStats(m.name)])].map(([n, c]) => `${esc(n)} ${c}건`).join(' · ')}</div>
       </div>
       <span class="tag ${Auth.cloud ? 'g' : 'n'}">${Auth.cloud ? '계정 동기화' : '기기 저장'}</span>
+      <button class="btn btn-line btn-sm" data-act="pull-shared" title="연결된 기록 다시 불러오기" aria-label="연결된 기록 다시 불러오기">다시 불러오기</button>
     </div>
   </div>
 
@@ -4045,7 +4046,6 @@ function shareMini() {
         <div class="tiny" style="color:var(--ink-3);line-height:1.4">${m.length ? esc(m.map(x => x.name).join(', ')) + '님과 공유 중' : '아직 초대한 보호자가 없습니다'}</div>
       </div>
       <button class="btn btn-line btn-sm btn-block" style="margin-top:10px" data-act="route" data-v="share">${m.length ? '공유 관리' : '초대 코드 보기'}</button>
-      <button class="btn btn-line btn-sm btn-block" style="margin-top:8px" data-act="pull-shared">연결된 기록 다시 불러오기</button>
     </div></div>`;
 }
 
