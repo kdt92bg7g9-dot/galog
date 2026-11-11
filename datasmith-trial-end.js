@@ -84,7 +84,7 @@
   function multi(list, on) { return '<div class="ch" data-multi="1">' + list.map(function (k) { var o = !!on[k]; return '<button type="button" data-m="' + esc(k) + '" class="' + (o ? 'on' : '') + '" aria-pressed="' + o + '">' + esc(label(k)) + '</button>'; }).join('') + '</div>'; }
 
   /* ===== 화면 ===== */
-  var RECALL = '자동 발급 코드로 받은 멤버십 권한은 추후 정책에 따라 회수될 수 있어요. 회수할 때는 미리 공지해 드려요.';
+  var RECALL = '자동 발급 코드로 받은 멤버십 권한은 추후 정책에 따라 회수될 수 있어요. 회수할 때는 최소 30일 전에 공지해 드려요.';
   /* 자동 발급이 꺼져 있으면(최고관리자 설정) 예전처럼 플랜 업그레이드 안내만 보여요 */
   function vUpgrade() {
     open('<div class="k">FREE PLAN</div><h2 id="ds-te-h">7일 무료 체험이 끝났어요</h2>'

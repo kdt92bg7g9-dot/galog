@@ -1,0 +1,99 @@
+/* DATASMITH 약관 변경 다시 동의받기 (v3.12.17)
+   · 로그인한 계정의 동의 버전(user_metadata.consent.ver)이 VER 보다 낮거나 없으면 창을 띄워요.
+   · 시행일(EFF) 전: 「나중에」·「7일간 다시 보지 않기」 가능(공정위 반복 간섭 예외 기준).
+   · 시행일부터: 동의해야 서비스 화면을 쓸 수 있어요. 대신 「백업 받기·회원 탈퇴」(내 계정)와 「문의하기」는 언제든 가능,
+     내 계정·약관·고객 지원 화면에서는 창을 띄우지 않아요(제12조의2 ③: 동의하지 않으면 위약금 없이 탈퇴, 탈퇴 전 백업 가능).
+   · 저장은 이용자가 「동의하고 계속하기」를 눌렀을 때만, 이전 동의 기록은 지우지 않고 그대로 두고 새 날짜만 더해요(OPERATING_RULES 18).
+   · 다음에 약관을 바꿀 때는 VER·EFF·CHANGES 만 고치면 돼요. 가입 화면(login.html)의 CONSENT_VER 도 같은 값으로. */
+(function () {
+  'use strict';
+  if (window.__dsConsent) return; window.__dsConsent = 1;
+  var P = location.pathname;
+  if (/^\/(admin-|policies\/|login|dormant|404|version)/.test(P)) return;
+  var VER = '2026-11-18', EFF = new Date('2026-11-18T00:00:00+09:00').getTime();
+  var CHANGES = [
+    '베타 서비스 조항 신설: 기능 변경 안내(불리한 변경은 30일 전), 동의 없이 유료로 전환하지 않음, 베타 종료 시 30일 전 안내와 종료 후 30일 백업 기간',
+    '부정 이용 방지: 공격용 코드 입력 경고(3번이면 이용 제한), 접속 IP·이메일은 되돌릴 수 없는 값(해시)으로만 보관',
+    '체험 종료 후 Redeem Code 자동 발급(발급 계정 전용·Premium 까지), 자동 발급 권한 회수 시 최소 30일 전 공지',
+    '운영자의 고의·중대한 과실로 인한 손해는 법령에 따라 책임진다는 내용 명시'
+  ];
+  var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co', SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
+  var sb, user, prev, root, SNZ = 'ds.consent.snooze.';
+  var now = Date.now(), locked = now >= EFF;
+  if (locked && /^\/(account\.html|support\.html)/.test(P)) return;   /* 백업·탈퇴·문의는 늘 열어 둠 */
+
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function snoozed() { try { return (+localStorage.getItem(SNZ + user.id) || 0) > Date.now(); } catch (e) { return false; } }
+  function css() {
+    if (document.getElementById('ds-cs-css')) return;
+    var s = document.createElement('style'); s.id = 'ds-cs-css';
+    s.textContent = '#ds-cs{position:fixed;inset:0;z-index:2147482800;background:rgba(10,10,11,.72);display:flex;align-items:center;justify-content:center;padding:16px;font:14px/1.6 system-ui,-apple-system,"Pretendard",sans-serif;word-break:keep-all}'
+      + '#ds-cs .bx{width:min(560px,100%);max-height:92vh;overflow:auto;background:#141416;color:#F4F3EF;border:1px solid rgba(244,243,239,.14);border-radius:16px;padding:22px 20px}'
+      + '#ds-cs h2{font-size:19px;margin:0 0 6px;letter-spacing:-.02em} #ds-cs .sub{opacity:.7;font-size:13px;margin:0 0 12px}'
+      + '#ds-cs ol{margin:0 0 12px;padding-left:20px;font-size:13px;opacity:.9} #ds-cs ol li{margin:4px 0}'
+      + '#ds-cs .lk{font-size:13px;margin:0 0 12px} #ds-cs a{color:#E8B04B}'
+      + '#ds-cs label{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid rgba(244,243,239,.08);cursor:pointer} #ds-cs label.all{font-weight:700;border-top:0}'
+      + '#ds-cs input[type=checkbox]{width:18px;height:18px;margin-top:2px;flex:none;accent-color:#E8B04B}'
+      + '#ds-cs .tag{font-size:12px;opacity:.65;margin-right:4px}'
+      + '#ds-cs .act{display:flex;flex-direction:column;gap:8px;margin-top:14px} #ds-cs .pri{min-height:46px;border:0;border-radius:12px;background:#F4F3EF;color:#0A0A0B;font:inherit;font-weight:700;cursor:pointer} #ds-cs .pri:disabled{opacity:.4;cursor:not-allowed}'
+      + '#ds-cs .row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap} #ds-cs .x{background:none;border:0;color:inherit;opacity:.65;font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px}'
+      + '#ds-cs .msg{font-size:13px;color:#FF9B8F;min-height:1em;margin-top:6px}';
+    document.head.appendChild(s);
+  }
+  function show() {
+    css();
+    var mk = !!(prev && prev.marketing);
+    var dt = new Date(EFF), effTxt = dt.getFullYear() + '년 ' + (dt.getMonth() + 1) + '월 ' + dt.getDate() + '일';
+    root = document.createElement('div'); root.id = 'ds-cs'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-labelledby', 'ds-cs-h');
+    root.innerHTML = '<div class="bx"><h2 id="ds-cs-h">이용약관과 개인정보 처리방침이 바뀌어요</h2>'
+      + '<p class="sub">' + effTxt + '부터 적용돼요. ' + (locked ? '계속 이용하려면 아래 내용에 동의해 주세요.' : '미리 확인하고 동의해 주세요.') + '</p>'
+      + '<ol>' + CHANGES.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ol>'
+      + '<p class="lk">전문 보기: <a href="/policies/terms.html" target="_blank" rel="noopener">이용약관</a> · <a href="/policies/privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a></p>'
+      + '<label class="all"><input type="checkbox" id="cs2-all">전체 동의</label>'
+      + '<label><input type="checkbox" class="cs2-r" id="cs2-age"><span><span class="tag">[필수]</span>만 14세 이상이에요</span></label>'
+      + '<label><input type="checkbox" class="cs2-r" id="cs2-terms"><span><span class="tag">[필수]</span>바뀐 이용약관에 동의해요</span></label>'
+      + '<label><input type="checkbox" class="cs2-r" id="cs2-priv"><span><span class="tag">[필수]</span>바뀐 개인정보 처리방침에 동의해요</span></label>'
+      + '<label><input type="checkbox" id="cs2-mkt"' + (mk ? ' checked' : '') + '><span><span class="tag">[선택]</span>새 기능·이벤트 소식을 이메일로 받을게요 (언제든 내 계정에서 끌 수 있어요)</span></label>'
+      + '<div class="act"><button class="pri" id="cs2-ok" disabled>동의하고 계속하기</button><p class="msg" id="cs2-msg" role="status"></p>'
+      + (locked
+        ? '<div class="row"><a class="x" href="/account.html">백업 받기·회원 탈퇴</a><button class="x" id="cs2-chat">문의하기</button></div><p class="sub" style="text-align:center;margin:4px 0 0">동의하지 않으면 위약금 없이 탈퇴할 수 있고, 탈퇴 전에 기록을 백업할 수 있어요.</p>'
+        : '<div class="row"><button class="x" id="cs2-later">나중에</button><button class="x" id="cs2-snz">7일간 다시 보지 않기</button></div>')
+      + '</div></div>';
+    document.body.appendChild(root);
+    var req = [].slice.call(root.querySelectorAll('.cs2-r')), all = root.querySelector('#cs2-all'), mkt = root.querySelector('#cs2-mkt'), ok = root.querySelector('#cs2-ok');
+    function sync() { ok.disabled = !req.every(function (x) { return x.checked; }); all.checked = req.every(function (x) { return x.checked; }) && mkt.checked; }
+    all.onchange = function () { req.forEach(function (x) { x.checked = all.checked; }); mkt.checked = all.checked; sync(); };
+    req.concat([mkt]).forEach(function (x) { x.onchange = sync; });
+    ok.onclick = save;
+    var l = root.querySelector('#cs2-later'); if (l) l.onclick = close;
+    var z = root.querySelector('#cs2-snz'); if (z) z.onclick = function () { try { localStorage.setItem(SNZ + user.id, String(Math.min(Date.now() + 7 * 864e5, EFF))); } catch (e) {} close(); };
+    var c = root.querySelector('#cs2-chat'); if (c) c.onclick = function () { try { if (window.DS_CHAT && window.DS_CHAT.open) { close(); window.DS_CHAT.open(); return; } } catch (e) {} location.href = '/support.html'; };
+    try { ok.focus({ preventScroll: true }); } catch (e) {}
+  }
+  function close() { if (root) { root.remove(); root = null; } }
+  function save() {
+    var ok = root.querySelector('#cs2-ok'), msg = root.querySelector('#cs2-msg'); ok.disabled = true; msg.textContent = '';
+    var t = new Date().toISOString(), m = root.querySelector('#cs2-mkt').checked, p = prev || {};
+    var c = {};
+    for (var k in p) if (Object.prototype.hasOwnProperty.call(p, k)) c[k] = p[k];   /* 이전 기록 그대로 두고 */
+    c.ver = VER; c.age14 = true; c.age14_at = p.age14_at || t; c.terms_at = t; c.privacy_at = t;
+    if (p.ver) c.prev_ver = p.ver; c.reconsent_at = t;
+    if (m !== !!p.marketing || !p.marketing_at) { c.marketing = m; c.marketing_at = t; }
+    sb.auth.updateUser({ data: { consent: c } }).then(function (r) {
+      if (r && r.error) { ok.disabled = false; msg.textContent = '저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.'; return; }
+      close();
+    }, function () { ok.disabled = false; msg.textContent = '저장하지 못했어요. 인터넷 연결을 확인해 주세요.'; });
+  }
+  function start() {
+    if (!sb) { if (!window.supabase || !window.supabase.createClient) return setTimeout(start, 300); sb = window.__dsGateSb || window.supabase.createClient(SB_URL, SB_KEY); }
+    sb.auth.getUser().then(function (r) {
+      user = r && r.data && r.data.user; if (!user) return;
+      prev = user.user_metadata && user.user_metadata.consent;
+      if (prev && prev.ver && prev.ver >= VER) return;
+      if (!locked && snoozed()) return;
+      if (!document.getElementById('ds-cs')) show();
+    }).catch(function () {});
+  }
+  function boot() { setTimeout(start, 1500); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
