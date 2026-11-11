@@ -21,6 +21,7 @@
     var pos = 0, seen = 0; while (pos < out.length && seen < caretDigits) { if (out[pos] !== ',') seen++; pos++; } try { el.setSelectionRange(pos, pos); } catch (e) {}
   }
   document.addEventListener('input', function (e) { var t = e.target; if (t && t.tagName === 'INPUT' && (t.getAttribute('data-f') === 'amount' || t.getAttribute('data-comma') != null)) commaInput(t); });
+  function wonC(n) { n = +n || 0; var a = Math.abs(n); if (a < 1000000) return won(n); return (n < 0 ? '−' : '') + Math.round(a / 10000).toLocaleString('ko-KR') + '만원'; }
   function wonL(n) { return (+n || 0).toLocaleString('ko-KR') + '원'; }
   function md(d) { if (d === D.UNK) return '날짜 모름'; var p = String(d).split('-'); return (+p[1]) + '.' + (+p[2]); }
   function ymL(d) { if (d === D.UNK) return '날짜 모름'; var p = String(d).split('-'); return p[0] + '년 ' + (+p[1]) + '월'; }
@@ -34,7 +35,7 @@
   function draw(h) { root().innerHTML = (S.demo ? '<div class="demobar"><span>둘러보기 모드 · 샘플 기록이에요. 저장되지 않아요</span><button type="button" data-act="demoexit">나가기</button></div>' : '') + h; }
   /* 로그인 전 첫 화면: 로그인 또는 코드로 둘러보기 */
   function landing(msg) {
-    draw('<div class="head"><div class="grow"><div class="tag"><span class="ltlogo"><img src="/lifeties/logo.png" alt="Lifeties" width="104" height="22"></span></div></div></div>'
+    draw('<div class="head hero"><div class="grow"><div class="tag"><span class="ltlogo"><img src="/lifeties/logo.png" alt="Lifeties" width="104" height="22"></span></div></div><p class="ltag">마음을 주고받은 기록,<br>한 곳에 차분히 모아 두세요</p></div>'
       + '<div class="card"><h2>코드로 둘러보기</h2><p class="sub">받은 코드를 입력하면 로그인 없이 샘플 기록으로 화면을 둘러볼 수 있어요. 아무것도 저장되지 않아요.</p>'
       + '<div class="fld"><label for="lt-code">코드</label><input class="in" id="lt-code" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>'
       + '<p class="sub" id="lt-msg" role="status" style="color:var(--err);min-height:1.2em">' + (msg || '') + '</p>'
@@ -64,7 +65,7 @@
     var a = nx
       ? '<div class="l">곧 다가오는 일정</div><div class="v"><span class="ud num' + (dayDiff(nx.event_date) <= 1 ? ' urg' : '') + '">' + dLabel(dayDiff(nx.event_date)) + '</span> ' + esc(nx.person) + '님의 ' + esc(KO.kindOf(nx)) + '</div><div class="s">' + md(nx.event_date) + '</div><button type="button" class="btn sm" data-act="send" data-id="' + nx.id + '">송금하러 가기</button>'
       : '<div class="l">곧 다가오는 일정</div><div class="v">예정된 일정이 없어요</div><div class="s">청첩장을 받았다면 미리 적어 두세요</div><button type="button" class="btn sm" data-act="addplan">기록하러 가기</button>';
-    var b = '<div class="l">이달에 전한 마음</div><div class="v num">' + won(sum) + '</div><div class="s">' + cnt + '건</div><button type="button" class="btn sm" data-act="hmlist">내역 확인하기</button>';
+    var b = '<div class="l">이달에 전한 마음</div><div class="v num" title="' + wonL(sum) + '">' + wonC(sum) + '</div><div class="s">' + cnt + '건</div><button type="button" class="btn sm" data-act="hmlist">내역 확인하기</button>';
     return '<div class="hm2"><div class="card hmc">' + a + '</div><div class="card hmc">' + b + '</div></div>';
   }
   /* 캘린더에 추가 — 이용자가 직접 누를 때만 열려요. 구글·아웃룩은 일정 추가 화면으로 이동, 그 밖의 캘린더(애플·네이버 등)는 .ics 파일로 */
@@ -303,7 +304,7 @@
   function kpiHtml(list) {
     var o = 0, i = 0, on = 0, inn = 0; list.forEach(function (r) { if (r.direction === 'out') { o += r.amount; on++; } else { i += r.amount; inn++; } });
     var d = i - o;
-    return '<div class="kpis"><div class="kpi"><div class="l">보낸 경조사비</div><div class="v num">' + won(o) + '</div><div class="s">' + on + '건</div></div><div class="kpi hi"><div class="l">받은 경조사비</div><div class="v num">' + won(i) + '</div><div class="s">' + inn + '건</div></div><div class="kpi"><div class="l">받은 − 보낸</div><div class="v num ' + (d >= 0 ? 'pos' : 'neg') + '">' + (d >= 0 ? '+' : '−') + won(Math.abs(d)) + '</div><div class="s">' + (S.year === 'all' ? '전체 기간' : S.year + '년') + '</div></div></div>';
+    return '<div class="kpis"><div class="kpi"><div class="l">보낸 경조사비</div><div class="v num" title="' + wonL(o) + '">' + wonC(o) + '</div><div class="s">' + on + '건</div></div><div class="kpi hi"><div class="l">받은 경조사비</div><div class="v num" title="' + wonL(i) + '">' + wonC(i) + '</div><div class="s">' + inn + '건</div></div><div class="kpi"><div class="l">받은 − 보낸</div><div class="v num ' + (d >= 0 ? 'pos' : 'neg') + '">' + (d >= 0 ? '+' : '−') + wonC(Math.abs(d)) + '</div><div class="s">' + (S.year === 'all' ? '전체 기간' : S.year + '년') + '</div></div></div>';
   }
   function card(r) {
     var on = !!S.sel[r.id];

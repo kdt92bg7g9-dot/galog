@@ -156,3 +156,26 @@ button.ltlogo{background:none;border:0;padding:0;margin:0;cursor:pointer;display
 .fbtn.on,.fbtn[aria-expanded=true]{border-color:var(--navy);color:var(--navy)}
 .fpan{margin-top:10px;padding-top:10px;border-top:1px solid var(--hair)}.fpan[hidden]{display:none}
 .fpan .row:first-child{margin-top:0}
+
+/* ===== 디자인 다듬기 v2 ===== */
+.num,.kpi .v,.hmc .v{font-variant-numeric:tabular-nums}
+.card{border-radius:16px;box-shadow:0 1px 2px rgba(11,16,96,.04),0 10px 24px -14px rgba(11,16,96,.16)}
+.card h2{font-size:15px;font-weight:800;letter-spacing:-.01em;color:var(--ink)}
+.head{box-shadow:0 12px 28px -16px rgba(11,16,96,.55)}
+.head.hero{padding:22px 20px 24px}
+.head.hero .ltag{margin:18px 0 0;color:#fff;font-size:21px;line-height:1.4;font-weight:700;letter-spacing:-.02em}
+
+/* 홈 첫 카드: 다가오는 일정을 크게 */
+.hm2 .hmc:first-child{background:var(--navy);border-color:var(--navy);color:#fff;box-shadow:0 14px 28px -16px rgba(11,16,96,.7)}
+.hm2 .hmc:first-child .l{color:rgba(255,255,255,.7)}
+.hm2 .hmc:first-child .v{color:#fff;display:flex;flex-direction:column;gap:2px;font-size:14px;font-weight:600;line-height:1.35}
+.hm2 .hmc:first-child .ud{align-self:flex-start;background:none;color:#fff;padding:0;border-radius:0;font-size:34px;font-weight:800;line-height:1.1;letter-spacing:-.03em}
+.hm2 .hmc:first-child .ud.urg{color:#FFB3C6}
+.hm2 .hmc:first-child .s{color:rgba(255,255,255,.7)}
+.hm2 .hmc:first-child .btn{background:#fff;color:var(--navy);border-color:#fff}
+.hm2 .hmc:last-child .v{font-size:22px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+
+/* 지표 3칸: 숫자가 넘치지 않게 */
+.kpi .v{font-size:clamp(15px,4.6vw,21px);font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.kpi{padding:12px 12px 10px}
+.head.hero{display:block}.head.hero .grow{display:block}
