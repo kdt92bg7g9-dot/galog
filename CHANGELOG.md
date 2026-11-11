@@ -1,3 +1,9 @@
+## v3.7.1 — 최고관리자 계정을 접속·이용 분석 지표에서 제외 (2026-11-11)
+
+- 신규 `sql/1083-exclude-superadmin-from-analytics.sql`(+rollback): ① 앞으로 화면 열림·방문 경로·이탈·이벤트·체류 시간 수집 함수 5개가 최고관리자 요청이면 세지 않음 ② 이용한 날·체류 시간·회원·가입·무료 체험·알림·Pet 기록량 계산(admin_usage_summary·admin_growth_summary·admin_growth_trend)에서 최고관리자 계정 제외. 저장된 행은 지우지 않고 계산만 바꿈(원래 함수 정의는 `_ds_fn_1083` 에 보관해 되돌리기 가능).
+- 한계: 접속 횟수 표(시간대별 화면 열림·방문 경로·이탈·이벤트)는 계정 정보 없이 합계만 저장돼 과거 최고관리자 접속분은 뺄 수 없음(이후부터 제외). 본인용 목표 기록(ds_engage_days)은 그대로 저장.
+- 모의 DB 시험: 분석 계정 수 2→1, 가입 3→2, 수집(최고관리자 0·회원 +1·비로그인 +1), 재실행 안전, 되돌리기 후 원상 복구, VERIFY FAIL 0·WARN 0, 관리자 함수 점검 문제 0.
+
 ## v3.7.0 — 서비스 전반 부드러운 움직임(모션 레이어) (2026-11-11)
 
 - 신규 `datasmith-motion.css`·`datasmith-motion.js`: 모든 서비스(홈·로그인·계정·Asset·Pet·CV·Workout·Business·Envelope)에 `global-nav.js` 의 「MOTION」 블록이 자동 연결. 되돌리기는 그 블록 삭제 한 곳.
