@@ -6,3 +6,7 @@
 .ds-logo.lg-lt{display:none}
 html[data-theme="light"] .ds-logo.lg-dk{display:none}
 html[data-theme="light"] .ds-logo.lg-lt{display:inline-block}
+
+/* 정사각형 「/」 마크 — DATASMITH 가로 로고 대신 써요 */
+.ds-logo.k-mark{--r:1;height:calc(var(--h)*1.75);width:calc(var(--h)*1.75);overflow:visible}
+.ds-logo.k-mark img{position:static;height:100%;width:100%;left:auto;top:auto}

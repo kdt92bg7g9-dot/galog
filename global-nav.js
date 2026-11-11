@@ -92,6 +92,7 @@ window.DS_LOGO = (function () {
   function html(k, theme, h) {
     var nm = k.charAt(0).toUpperCase() + k.slice(1); if (k === 'cv') nm = 'CV';
     if (k !== 'home' && GL[k]) return '<span role="img" aria-label="' + nm + '" style="display:inline-flex;align-items:center;gap:' + Math.round(h * 0.6) + 'px;vertical-align:middle;line-height:1">' + mark(k, Math.round(h * 1.75)) + '<b style="font-size:' + Math.round(h * 1.15) + 'px;font-weight:700;letter-spacing:-.01em">' + nm + '</b></span>';
+    if (k === 'home') return '<img src="/brand/mark.svg?v=' + LOGO_REV + '" alt="DATASMITH" style="display:block;height:' + Math.round(h * 1.75) + 'px;width:' + Math.round(h * 1.75) + 'px">';
     if (!R[k] && !PNG[k]) return '<b style="font-size:' + Math.round(h * 0.8) + 'px;letter-spacing:.02em">' + nm + '</b>';
     var alt = k === 'home' ? 'DATASMITH' : nm;
     if (PNG[k]) return '<img src="' + file(k, theme) + '" alt="' + alt + '" style="display:block;height:' + h + 'px;width:auto">';

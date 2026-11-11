@@ -1,5 +1,6 @@
 ## v3.13.2 — Lifeties 분리 (스테이징 전용) (2026-11-11)
 
+- [스테이징 시안] DATASMITH 가로 로고를 정사각형 「/」 마크(brand/mark.svg)로 교체: 홈·로그인·첫 화면·내 계정·고객 지원·버전·약관·처리방침·커뮤니티 정책의 머리 로고, 공통 위쪽 띠(DS_LOGO home). 약관 본문은 안 바꿈. 보관된 이전 판(policies/archive)·brand.html·관리자 화면·소개 영상 원본은 그대로.
 - [스테이징 시안] 서비스 로고를 「DATASMITH {서비스}」 가로 로고에서 정사각형 마크(A/·B/·P/·W/·C/·E/) + 서비스 이름으로 교체: 서비스 위쪽 띠·서비스 소개 박스·서비스 둘러보기(DS_LOGO.html), 첫 화면(welcome.html) 서비스 6곳. 홈의 DATASMITH 로고·brand.html·CV 문서 로고·페이지 제목은 그대로.
 - [스테이징 시안] 왼쪽 메뉴의 구역 이름을 영어로(Services·Home·Shortcuts).
 - [스테이징 시안] 홈 「앱 바로가기」도 묶음별 세로 칸(Wealth·Health·Social)으로 배치, 편집 버튼은 아래 한 줄로.
