@@ -85,7 +85,7 @@
     function key(e) { if (e.key === 'Escape') close(); }
     ov.addEventListener('click', function (e) {
       var a = e.target.closest && e.target.closest('[data-ds-beta-chat]');
-      if (a) { e.preventDefault(); if (window.DS_CHAT && window.DS_CHAT.open) { close(); window.DS_CHAT.open(); } else { location.href = 'mailto:admin@datasmith.co.kr?subject=%5BDATASMITH%20%EB%B2%A0%ED%83%80%20%EC%9D%98%EA%B2%AC%5D'; } return; }
+      if (a) { e.preventDefault(); var cb = document.getElementById('ds-chat-btn'); close(); if (window.DS_CHAT && window.DS_CHAT.open) window.DS_CHAT.open(); else if (cb) cb.click(); else location.href = '/support.html'; return; }
       if (e.target === ov || e.target.tagName === 'BUTTON') close();
     });
     document.addEventListener('keydown', key, true); document.body.appendChild(ov);
