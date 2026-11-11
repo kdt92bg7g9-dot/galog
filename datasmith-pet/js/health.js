@@ -3,14 +3,22 @@
    - 모든 분석은 수의학적 진단이 아니라 기록 기반의 참고용 인사이트입니다.
    - 몸무게는 '직접 측정(measured)'과 '이전 측정값 재사용(carried)'을 구분해 저장합니다. */
 window.DS_PET_HEALTH = (function () {
+  /* 변 모양 그림(직접 그린 단순 선 그림): 알갱이 → 울퉁불퉁 → 금 간 막대 → 매끈한 막대 → 부드러운 덩어리 → 퍼진 모양 → 물 */
+  const SHAPE_IC = { 1: '<circle cx="6" cy="14" r="2.3"/><circle cx="12" cy="9" r="2.3"/><circle cx="18" cy="14" r="2.3"/>',
+    2: '<circle cx="7" cy="12" r="3.6"/><circle cx="12" cy="12" r="3.6"/><circle cx="17" cy="12" r="3.6"/>',
+    3: '<rect x="3" y="8" width="18" height="8" rx="4"/><path d="M9 8.5v3M14 16v-3"/>',
+    4: '<rect x="3" y="8" width="18" height="8" rx="4"/>',
+    5: '<ellipse cx="8" cy="13" rx="4.5" ry="3.2"/><ellipse cx="16.5" cy="11.5" rx="4" ry="3"/>',
+    6: '<path d="M3 15c0-2.5 2.5-3 4.5-3 1 0 1.2-2 4.5-2s3.5 2 4.5 2c2 0 4.5.5 4.5 3s-4 3-9 3-9-.5-9-3z"/>',
+    7: '<path d="M8 4s-3.5 4-3.5 6.5a3.5 3.5 0 0 0 7 0C11.5 8 8 4 8 4zM17 11s-2.5 3-2.5 5a2.5 2.5 0 0 0 5 0c0-2-2.5-5-2.5-5z"/>' };
   const SHAPES = [
-    { v: 1, t: '매우 딱딱함', d: '작고 단단한 알갱이 모양' },
-    { v: 2, t: '딱딱함', d: '단단하고 건조한 형태' },
-    { v: 3, t: '약간 단단함', d: '형태는 유지하지만 다소 건조함' },
-    { v: 4, t: '적정 형태', d: '촉촉하고 형태가 잘 유지됨' },
-    { v: 5, t: '부드러움', d: '형태는 있으나 쉽게 변형됨' },
-    { v: 6, t: '매우 무름', d: '형태가 거의 없는 무른 변' },
-    { v: 7, t: '물설사', d: '형태 없이 액체에 가까움' }
+    { v: 1, t: '매우 딱딱함', s: '매우 딱딱', d: '작고 단단한 알갱이 모양' },
+    { v: 2, t: '딱딱함', s: '딱딱', d: '단단하고 건조한 형태' },
+    { v: 3, t: '약간 단단함', s: '약간 단단', d: '형태는 유지하지만 다소 건조함' },
+    { v: 4, t: '적정 형태', s: '적정', d: '촉촉하고 형태가 잘 유지됨' },
+    { v: 5, t: '부드러움', s: '부드러움', d: '형태는 있으나 쉽게 변형됨' },
+    { v: 6, t: '매우 무름', s: '무름', d: '형태가 거의 없는 무른 변' },
+    { v: 7, t: '물설사', s: '물설사', d: '형태 없이 액체에 가까움' }
   ];
   const POOP_COLORS = ['갈색(정상)', '검은색', '흰색·회색', '초록색', '붉은색(혈변)', '노란색', '기타'];
   const PEE_COLORS = ['매우 옅은 노란색', '옅은 노란색', '일반적인 노란색', '진한 노란색', '붉은색 또는 분홍색', '갈색', '기타'];
@@ -198,7 +206,7 @@ window.DS_PET_HEALTH = (function () {
     <div class="m-body">
       <div class="field"><label>날짜 · 시간</label><input class="input" type="datetime-local" id="hpTs" value="${d}" style="font-family:var(--mono)"></div>
       <div class="field" style="margin-top:12px"><label>형태 · 단단함 (1~7)</label>
-        <div class="chip-wrap" id="hpShapes">${SHAPES.map(s => `<button class="chip sm ${((p ? p.shape : (pre && pre.shape)) || 4) === s.v ? 'on' : ''}" data-act="h-pick-shape" data-v="${s.v}">${s.v} · ${s.t}</button>`).join('')}</div>
+        <div class="chip-wrap" id="hpShapes">${SHAPES.map(s => `<button class="chip sm shp ${((p ? p.shape : (pre && pre.shape)) || 4) === s.v ? 'on' : ''}" data-act="h-pick-shape" data-v="${s.v}" aria-label="${s.v} · ${s.t}" title="${s.t} — ${s.d}"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SHAPE_IC[s.v]}</svg><span>${s.s}</span></button>`).join('')}</div>
         <div class="tiny muted" id="hpShapeDesc" style="margin-top:6px">${shapeOf((p ? p.shape : 4)).d}</div>
       </div>
       <div class="field" style="margin-top:12px"><label>색상</label>

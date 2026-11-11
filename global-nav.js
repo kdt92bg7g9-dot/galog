@@ -418,6 +418,8 @@ function __dsMountSvc() {
     var s = document.createElement('script');
     s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js';
     s.onload = start;
+    /* Asset 은 보안 설정(CSP)상 바깥 주소의 스크립트를 못 불러와요 → 같은 주소에 둔 같은 버전(2.119.0)으로 대신 불러요. 이게 없으면 권한 확인이 끝나지 않아 화면이 계속 가려져요. */
+    s.onerror = function () { var l = document.createElement('script'); l.src = '/vendor/supabase-js-2.119.0.js'; l.onload = start; document.head.appendChild(l); };
     document.head.appendChild(s);
   }
 

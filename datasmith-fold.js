@@ -30,6 +30,9 @@
     + '@media (hover:hover){.ds-fold-dock button:hover em{transform:translateY(-3px) scale(1.05)}}.ds-fold-dock button:active em{transform:scale(.94)}'
     + '.ds-fold-dock button:focus-visible{outline:none}.ds-fold-dock button:focus-visible em{outline:2px solid currentColor;outline-offset:3px}'
     + '.ds-fold-h{scroll-margin-top:calc(var(--ds-cbar-h,76px) + 16px)}'
+    + '.ds-fold-dock button{position:relative}.ds-fold-dock .ord{grid-column:1/-1;justify-self:end;width:auto;flex-direction:row;min-height:28px;padding:0 10px;border-radius:999px;font-size:11px;font-weight:600;opacity:.6;background:rgba(127,127,127,.12)}.ds-fold-dock .ord:hover{opacity:1}'
+    + '.ds-fold-dock .ed em{animation:dsfWig .5s ease-in-out infinite alternate}.ds-fold-dock .mv{position:absolute;top:10px;left:0;width:22px;height:32px;display:grid;place-items:center;border-radius:10px;background:rgba(127,127,127,.28);font-size:16px;font-weight:700;line-height:1}.ds-fold-dock .mv.r{left:auto;right:0}'
+    + '@keyframes dsfWig{from{transform:rotate(-1.5deg)}to{transform:rotate(1.5deg)}}@media (prefers-reduced-motion:reduce){.ds-fold-dock .ed em{animation:none}}'
     + '.has-fold-dock .ds-fold-bar{display:none!important}'
     + '.has-fold-dock .ds-fold-h[aria-expanded="false"]{display:none!important}'
     + '.has-fold-dock [data-dsf="1"]:has(>.ds-fold-h[aria-expanded="false"]){display:none!important}'
@@ -89,10 +92,19 @@
     c.querySelectorAll('.ds-mi,.dsi,small,.tag,.side,i,em').forEach(function (x) { x.remove(); });
     return String(c.textContent || '').replace(/\s+/g, ' ').trim().replace(/\s*\(.*$/, '').slice(0, 16);
   }
+  /* 타일 순서 편집: 「순서 편집」을 누르고 타일의 왼쪽·오른쪽 화살표로 옮겨요. 순서는 이 기기에만 기억해요(기록은 건드리지 않아요). */
+  var OKEY = 'ds.fold.order.' + SVC, editing = false;
+  function ordLoad() { try { return JSON.parse(localStorage.getItem(OKEY) || '[]') || []; } catch (e) { return []; } }
+  function ordSave(a) { try { localStorage.setItem(OKEY, JSON.stringify(a)); } catch (e) {} }
+  function sorted(heads) {
+    var o = ordLoad(), arr = Array.prototype.slice.call(heads);
+    return arr.map(function (h, i) { var x = o.indexOf(h.getAttribute('data-dsf')); return [x < 0 ? 1000 + i : x, h]; }).sort(function (a, b) { return a[0] - b[0]; }).map(function (x) { return x[1]; });
+  }
   function dock(heads) {
     var d = root.querySelector('.ds-fold-dock');
     if (heads.length < 2) { if (d) d.remove(); root.classList.remove('has-fold-dock'); return; }
-    var sig = Array.prototype.map.call(heads, function (h) { return h.getAttribute('data-dsf') + (h.querySelector('.ds-mi') ? '+' : '-') + h.getAttribute('aria-expanded'); }).join('|');
+    heads = sorted(heads);
+    var sig = (editing ? 'E' : '') + ordLoad().join(',') + '#' + Array.prototype.map.call(heads, function (h) { return h.getAttribute('data-dsf') + (h.querySelector('.ds-mi') ? '+' : '-') + h.getAttribute('aria-expanded'); }).join('|');
     if (d && d.__sig === sig && d.isConnected) return;
     if (!d) {
       d = document.createElement('div'); d.className = 'ds-fold-dock'; d.setAttribute('role', 'group'); d.setAttribute('aria-label', '항목 고르기');
@@ -103,8 +115,11 @@
     heads.forEach(function (h) {
       var b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-dsf-go', h.getAttribute('data-dsf')); b.setAttribute('aria-pressed', h.getAttribute('aria-expanded') === 'true' ? 'true' : 'false');
       var em = document.createElement('em'); em.setAttribute('aria-hidden', 'true'); var mi = h.querySelector('.ds-mi'); if (mi) { var c = mi.cloneNode(true); c.className = 'ds-mi'; em.appendChild(c); }
-      var lb = document.createElement('b'); lb.textContent = labelOf(h); b.appendChild(em); b.appendChild(lb); d.appendChild(b);
+      var lb = document.createElement('b'); lb.textContent = labelOf(h); b.appendChild(em); b.appendChild(lb);
+      if (editing) { b.classList.add('ed'); b.insertAdjacentHTML('beforeend', '<span class="mv" data-dsf-mv="-1" role="button" aria-label="앞으로">‹</span><span class="mv r" data-dsf-mv="1" role="button" aria-label="뒤로">›</span>'); }
+      d.appendChild(b);
     });
+    var eb = document.createElement('button'); eb.type = 'button'; eb.className = 'ord'; eb.setAttribute('data-dsf-ord', '1'); eb.textContent = editing ? '완료' : '순서 편집'; d.appendChild(eb);
     root.classList.add('has-fold-dock');
   }
   function syncBar(bar) {
@@ -123,8 +138,18 @@
       var hs = root.querySelectorAll('.ds-fold-h'), want = !Array.prototype.every.call(hs, function (h) { return h.getAttribute('aria-expanded') === 'true'; });
       hs.forEach(function (h) { setOpen(h, want); }); syncBar(all.parentNode); return;
     }
+    var ob = t.closest('[data-dsf-ord]');
+    if (ob && root && root.contains(ob)) { editing = !editing; dock(root.querySelectorAll('.ds-fold-h')); return; }
+    var mv = t.closest('[data-dsf-mv]');
+    if (mv && root && root.contains(mv)) {
+      var keys = Array.prototype.map.call(root.querySelectorAll('.ds-fold-dock [data-dsf-go]'), function (x) { return x.getAttribute('data-dsf-go'); });
+      var me = mv.parentNode.getAttribute('data-dsf-go'), i0 = keys.indexOf(me), i1 = i0 + Number(mv.getAttribute('data-dsf-mv'));
+      if (i1 >= 0 && i1 < keys.length) { keys.splice(i0, 1); keys.splice(i1, 0, me); ordSave(keys); dock(root.querySelectorAll('.ds-fold-h')); }
+      return;
+    }
     var go = t.closest('[data-dsf-go]');
     if (go && root && root.contains(go)) {
+      if (editing) return;
       var k = go.getAttribute('data-dsf-go'), target = null, was = go.getAttribute('aria-pressed') === 'true';
       root.querySelectorAll('.ds-fold-h').forEach(function (x) { if (x.getAttribute('data-dsf') === k) target = x; else if (x.getAttribute('aria-expanded') === 'true') setOpen(x, false); });
       if (target) { setOpen(target, !was); if (!was) setTimeout(function () { try { target.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {} }, 60); }
