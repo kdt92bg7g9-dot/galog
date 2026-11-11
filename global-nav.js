@@ -11,6 +11,11 @@
   var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/datasmith-brand.css?v=2.75.0'; l.setAttribute('data-ds-brand-css', '1');
   (document.head || r).appendChild(l);
 } catch (e) {} })();
+/* v3.7.0 MOTION: 서비스 전반 부드러운 움직임 (본체 /datasmith-motion.css · /datasmith-motion.js · 되돌리기: 이 블록 삭제) */
+(function () { try { if (document.getElementById('ds-motion-js')) return;
+  var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/datasmith-motion.css?v=3.7.0'; l.id = 'ds-motion-css'; (document.head || document.documentElement).appendChild(l);
+  var t = document.createElement('script'); t.id = 'ds-motion-js'; t.src = '/datasmith-motion.js?v=3.7.0'; t.defer = true; (document.head || document.documentElement).appendChild(t);
+} catch (e) {} })();
 /* v2.74.1 FAB: Pet·CV·Workout·Business 기록 ＋ 버튼 (본체 /datasmith-fab.js · 되돌리기: 이 블록 삭제) */
 (function () { try { if (document.getElementById('ds-fab-js') || !/^\/datasmith-(pet|cv|workout|business|envelope)(\/|$)/.test(location.pathname)) return; var t = document.createElement('script'); t.id = 'ds-fab-js'; t.src = '/datasmith-fab.js?v=2.74.1'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 /* v2.74.9 MENUICONS: 메뉴 카드·탭 앞 아이콘 (본체 /datasmith-menuicons.js · 되돌리기: 이 블록 삭제) */
