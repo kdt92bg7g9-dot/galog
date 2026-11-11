@@ -70,13 +70,13 @@ window.PetSoft = (function () {
       let alOpen = false; try { alOpen = localStorage.getItem('pet.fold.al') === '1'; } catch (e) {}
       const al = !alList.length ? '' : `<details class="sf-al" data-fold="al"${alOpen ? ' open' : ''}><summary class="sf-chip sf-al-s"><span class="sf-ico">${ic('alert')}</span>알러지 주의 ${alList.length}개 <i class="sf-al-c" aria-hidden="true"></i></summary><div class="sf-chips" style="margin-top:8px">${alList.map(a => `<button class="sf-chip" data-act="scan-focus" data-v="${esc(a)}">${esc(a)} 주의</button>`).join('')}</div></details>`;
       return `
+  <p class="dsgl sf-gl" data-glance="pet">${esc(glance(st, ts))}</p>
   <section class="sf-hero" aria-label="오늘 한눈에">
     <div class="sf-top">
       <div class="sf-av">${ic('paw')}</div>
       <div class="sf-who"><b>${esc(S.pet.name)}</b><span>${sub}</span></div>
       <button type="button" class="sf-sw" data-act="pet-picker" aria-label="프로필 전환" title="프로필 전환"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7"/></svg></button>
-      <details class="sf-sd"><summary class="sf-state ${st.tone}">${ic(st.icon)}<div><b>${st.label}</b><span>${esc(st.why)}</span></div><i class="sf-chev" aria-hidden="true"></i></summary>
-        <p class="sf-gl" data-glance="pet">${esc(glance(st, ts))}</p></details>
+      <div class="sf-state ${st.tone}">${ic(st.icon)}<div><b>${st.label}</b><span>${esc(st.why)}</span></div></div>
     </div>
     <div class="sf-tiles">
       <button class="sf-tile" data-act="route" data-v="food"><span class="sf-ico">${ic('bowl')}</span><span class="sf-k">밥·간식</span><span class="sf-v">${feedN}<small>번</small></span><span class="sf-d">${ts.kcal != null ? ts.kcal + 'kcal' : '오늘 기록 ' + (feedN ? '있습니다' : '없습니다')}</span>${spark(feed7)}</button>

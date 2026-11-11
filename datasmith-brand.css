@@ -270,3 +270,6 @@ html[data-ds-service="cv"] .enbox>summary::before{content:""!important;order:2;m
 html[data-ds-service="cv"] .enbox[open]>summary::before{transform:rotate(-135deg)}
 html[data-ds-service="cv"] .enbox>:is(.field,.row,.hint,p)+:is(.field,.row,.hint,p){margin-top:16px!important}
 html[data-ds-service="cv"] .enbox>.field:first-of-type{margin-top:0!important}
+
+/* 한 문장 요약 카드 — 모든 서비스 같은 모양(탭 바로 아래, Asset 과 같은 카드) (2026-11-12) */
+.dsgl[data-glance]{display:block;margin:0 0 12px!important;padding:16px 17px!important;border:1px solid var(--u-hair,var(--hair,rgba(128,128,128,.25)))!important;border-radius:22px!important;background:var(--u-surf,var(--surf,var(--surface,#17171B)))!important;color:var(--u-ink,var(--ink,inherit));font-size:14px!important;font-weight:600!important;line-height:1.7!important;word-break:keep-all;animation:none}

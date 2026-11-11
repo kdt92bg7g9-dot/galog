@@ -2859,6 +2859,15 @@ async function savePdfMobile() {
   }
 }
 
+/* 한 문장 요약(전 서비스 같은 모양: 탭 아래 카드 한 장). 이력서에 정리해 둔 양과 발급한 보기 코드 수를 알려 줍니다. */
+function cvGlance() {
+  try {
+    const secs = admin.sections || [], n = secs.reduce((a, x) => a + ((x.items || []).length), 0), codes = (admin.codes || []).length;
+    const t = !secs.length ? "아직 정리한 섹션이 없습니다. 경력과 프로젝트를 기록하면 이력서가 만들어집니다."
+      : "섹션 " + secs.length + "개에 항목 " + n + "건을 정리했고, 발급한 보기 코드는 " + codes + "개입니다.";
+    return '<p class="dsgl" data-glance="cv">' + esc(t) + "</p>";
+  } catch (e) { return ""; }
+}
 function pageHead(title, desc, acts) {
   return '<div class="pagehead"><div><p class="eyebrow" style="margin:0">Admin</p><h1>' + title + "</h1>" +
     (desc ? "<p>" + desc + "</p>" : "") + "</div>" +
@@ -2984,7 +2993,7 @@ window.__infoKey = function (el) {
 function panelProfile() {
   const p = admin.profile || blankProfile();
   const links = p.links || [];
-  return pageHead("프로필", "보기 화면 상단에 표시되는 기본 정보입니다.",
+  return cvGlance() + pageHead("프로필", "보기 화면 상단에 표시되는 기본 정보입니다.",
       '<div class="actions actions--end"><button class="btn btn--ghost" data-act="en-panel">자동 번역</button>' +
         '<button class="btn btn--ghost" data-act="preview">미리보기</button>' +
         '<button class="btn" data-act="save-profile">변경사항 저장</button></div>') +

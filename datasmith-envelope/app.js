@@ -177,7 +177,7 @@
   function years() { var m = {}; S.rows.forEach(function (r) { m[r.event_date.slice(0, 4)] = 1; }); return Object.keys(m).sort().reverse(); }
   function viewBook() {
     var ys = years();
-    var h = '<div id="bulkbar"></div>' + upcHtml() + '<div id="kp"></div>';
+    var h = glanceLine(S.rows) + '<div id="bulkbar"></div>' + upcHtml() + '<div id="kp"></div>';   /* 한 문장 요약은 탭 바로 아래 맨 위에(전 서비스 공통, 2026-11-12) */
     h += '<div class="card ft' + (S.fOpen ? ' open' : '') + '" id="ftc"><div class="ft-top"><input class="in" id="f-q" type="search" placeholder="이름·메모 검색" value="' + esc(S.q) + '" aria-label="검색" autocomplete="off"><button type="button" class="ft-tog" id="ft-tog" aria-expanded="' + !!S.fOpen + '" aria-label="조건 펼치기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button></div><div class="ft-gift" id="ft-gift" role="group" aria-label="형태">' + giftChips() + '</div><div class="ft-more"><div class="row"><select class="sel" id="f-year" aria-label="연도"><option value="all">전체 기간</option>' + ys.map(function (y) { return '<option value="' + y + '"' + (String(S.year) === y ? ' selected' : '') + '>' + (y === '1990' ? '날짜 모름' : y + '년') + '</option>'; }).join('') + '</select>'
       + '<select class="sel" id="f-kind" aria-label="구분"><option value="all">모든 구분</option>' + opts(D.KINDS, S.kind) + '</select></div>'
       + '<div class="row" style="margin-top:8px"><select class="sel" id="f-rel" aria-label="관계"><option value="all">모든 관계</option>' + opts(D.RELS, S.rel) + '</select>'
@@ -438,7 +438,7 @@
   /* ---------- 분석 (시각 대시보드) ---------- */
   /* 위쪽 한 줄 요약 — 아래 카드(보낸·받은 합계, 못 갚은 경조사비)와 같은 계산값만 씁니다 */
   function glanceLine(rows) {
-    if (!rows.length) return '<div class="dsgl" data-glance="envelope">이 기간에는 기록이 없습니다. 경조사비를 기록하면 주고받은 흐름을 한 줄로 알려 드립니다.</div>';
+    if (!rows.length) return '<div class="dsgl" data-glance="envelope">아직 기록이 없습니다. 경조사비를 기록하면 주고받은 흐름을 한 줄로 알려 드립니다.</div>';
     var o = 0, i = 0, pm = {};
     rows.forEach(function (r) { var k = D.key(r.person); pm[k] = pm[k] || { o: 0, i: 0 }; if (r.direction === 'out') { o += r.amount; pm[k].o += r.amount; } else { i += r.amount; pm[k].i += r.amount; } });
     var pend = Object.keys(pm).map(function (k) { return pm[k].i - pm[k].o; }).filter(function (x) { return x > 0; });

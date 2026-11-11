@@ -217,15 +217,8 @@
     var extra = '';
     if (pv.R > 0 && t.R > 0) { var g = Math.round((t.R / pv.R - 1) * 100); extra = Math.abs(g) < 1 ? ', 매출은 지난달과 비슷합니다' : ', 매출은 지난달보다 ' + Math.abs(g) + '% ' + (g > 0 ? '늘었습니다' : '줄었습니다'); }
     try { var fi = O.fixedInsight(t, S.cats); if (fi && fi.level === 'high') extra += (extra ? ' · ' : ', ') + '고정비 비중이 ' + Math.round(fi.share * 100) + '%로 높습니다'; } catch (e) {}
-    /* 한 줄 분석을 그림으로: 매출(큰 숫자) · 지난달 대비 화살표 · 매출 중 영업이익 막대. 문장은 화면 읽기 프로그램·툴팁에 그대로 둡니다. */
-    var full = s1 + extra + '.', chip = '';
-    if (pv.R > 0 && t.R > 0) { var g2 = Math.round((t.R / pv.R - 1) * 100); chip = Math.abs(g2) < 1 ? '<span class="gv-chip">지난달과 비슷</span>' : '<span class="gv-chip ' + (g2 > 0 ? 'up' : 'dn') + '"><i aria-hidden="true">' + (g2 > 0 ? '▲' : '▼') + '</i>' + Math.abs(g2) + '%</span>'; }
-    var rate = t.R > 0 ? Math.round(t.OP / t.R * 1000) / 10 : 0, wdt = Math.max(2, Math.min(100, Math.abs(rate)));
-    return '<div class="dsgl dsgv" data-glance="business" role="img" aria-label="' + esc(full) + '" title="' + esc(full) + '">'
-      + '<div class="gv-top"><span class="gv-k">' + esc(mLabel(S.month)) + ' 매출</span>' + chip + '</div>'
-      + '<div class="gv-v num">' + won(t.R) + '</div>'
-      + '<div class="gv-bar' + (t.OP < 0 ? ' neg' : '') + '"><i style="width:' + wdt + '%"></i></div>'
-      + '<div class="gv-ft"><span>' + (t.OP >= 0 ? '영업이익' : '영업손실') + ' <b class="num">' + won(Math.abs(t.OP)) + '</b></span><span class="num">' + rate + '%</span></div></div>';
+    /* 한 문장 요약(전 서비스 같은 모양: 탭 아래 카드 한 장, 값은 색 상자로 강조 — datasmith-help.js) */
+    return '<div class="dsgl" data-glance="business">' + esc(s1 + extra + '.') + '</div>';
   }
   /* ---------- 대시보드: 지출 순위 · 고정비 비중 · 급증 알림 (Envelope 의 순위 행, Asset 의 고정비 비중 표현과 같은 디자인 언어) ---------- */
   function kwBtn(id, label) { return tabOk('entry') ? '<button type="button" class="kw" data-act="kwcat" data-id="' + id + '" aria-label="' + esc(label) + ' 내역만 보기">' + esc(label) + '</button>' : esc(label); }
