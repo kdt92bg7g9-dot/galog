@@ -9,9 +9,6 @@ import { computeModeProgress } from '@/lib/modeProgress';
 import { loadAssets, loadDisposals, loadMarketSamples, loadTransactions } from '@/lib/storage';
 import BackupPanel from '@/components/BackupPanel';
 import CloudPanel from '@/components/CloudPanel';
-import ErrorLogPanel from '@/components/ErrorLogPanel';
-import CloudBackupPanel from '@/components/CloudBackupPanel';
-import AccountSecurityPanel from '@/components/AccountSecurityPanel';
 import HouseholdPanel from '@/components/HouseholdPanel';
 import AppFooter from '@/components/AppFooter';
 
@@ -58,11 +55,11 @@ export default function SettingsPage() {
       <CloudPanel />
       <HouseholdPanel />
       <Link prefetch={false} href="/shared/" className="btn-ghost w-full">함께 보는 항목</Link>
-      <AccountSecurityPanel />
-      <CloudBackupPanel />
-      <Link prefetch={false} href="/reports/" className="btn-ghost w-full">월별 보고서 · 장부 내려받기</Link>
-
-      <BackupPanel />
+      {/* 내려받기·불러오기·전체 삭제는 평소엔 접어 둡니다. 사진까지 담는 내려받기는 여기에만 있어 없애지 않았습니다(이용자가 자기 기록을 가져가고 지울 수 있어야 함). */}
+      <details className="bk-fold">
+        <summary>기록 내려받기 · 불러오기 · 삭제</summary>
+        <BackupPanel />
+      </details>
 
       <section className="card card-pad">
         <h3 className="h-sec">가장 중요한 목표</h3>
@@ -137,8 +134,6 @@ export default function SettingsPage() {
       <button type="button" onClick={onSave} className="btn-primary w-full">
         설정 저장
       </button>
-
-      <ErrorLogPanel />
 
       <section className="card card-pad">
         <h3 className="h-sec">약관 · 방침</h3>

@@ -292,3 +292,10 @@ main>section.card.card-pad:has(ul.grid.grid-cols-3).dsx-todo ul.mt-1:not(.grid){
 .gm-earn{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .gm-earn span{display:inline-flex;align-items:center;gap:6px;padding:6px 6px 6px 10px;border-radius:999px;border:1px solid var(--u-hair);font-size:11px;font-weight:600;color:var(--u-ink)}
 .gm-earn i{font-style:normal;font-weight:800;font-size:10.5px;padding:3px 7px;border-radius:999px;background:color-mix(in srgb,var(--u-acc) 18%,transparent);color:var(--u-acc)}
+
+/* 설정: 내려받기·불러오기·삭제는 접어 둔 한 줄(2026-11-12) */
+.bk-fold>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px;border:1px solid var(--u-hair);border-radius:var(--u-r,18px);font-size:13px;font-weight:700;color:var(--u-ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bk-fold>summary::-webkit-details-marker{display:none}
+.bk-fold>summary::after{content:"";width:7px;height:7px;border-right:1.8px solid currentColor;border-bottom:1.8px solid currentColor;transform:rotate(45deg);opacity:.7;transition:transform .2s;margin-right:4px}
+.bk-fold[open]>summary::after{transform:rotate(-135deg)}
+.bk-fold[open]>summary{margin-bottom:10px}
