@@ -752,13 +752,15 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
 
-/* 서비스별 전문가 상담 안내 — 모든 서비스 하단에 표시합니다. 새 서비스는 아래 표에 한 줄만 추가하세요. (Workout 은 화면 안에 같은 문구가 이미 있습니다) */
+/* 서비스별 전문가 상담 안내 — 모든 서비스 하단에 표시합니다. 새 서비스는 아래 표에 한 줄만 추가하세요. (v3.13.0: 6개 서비스 모두 표시 — 광고 유입 대비 보수적 안내) */
 (function () {
   try {
     var NOTE = [
       ['/datasmith-asset', 'Asset은 자산 정보를 기록하고 계산해 보여 주는 도구이며 투자·세무·법률 자문이 아닙니다. 중요한 결정이나 정확한 내용은 반드시 전문가와 상담하세요.'],
       ['/datasmith-pet', 'Pet은 반려동물의 기록을 관리하는 도구이며 수의학적 진단·치료를 대신하지 않습니다. 이상 증상이 있거나 정확한 판단이 필요하면 수의사와 상담하세요.'],
       ['/datasmith-cv', 'CV는 이력과 경력을 정리하는 도구입니다. 내용의 정확성과 제출 여부의 판단은 이용자에게 있으며, 법률·노무 등 명확한 확인이 필요한 사항은 전문가와 상담하세요.'],
+      ['/datasmith-envelope', 'Envelope의 금액 참고와 분석은 내 기록을 바탕으로 한 참고 정보이며 정해진 금액이 아닙니다. 주소록·경조사 기록에는 다른 사람의 정보가 들어가므로 본인 관리용으로만 쓰고, 상대가 원하지 않으면 지워 주세요.'],
+      ['/datasmith-workout', 'Workout의 칼로리·신체 분석은 공개된 일반 기준으로 계산한 참고용이며 의학적 진단이나 처방이 아닙니다. 통증이나 건강 문제가 있으면 의사·전문가와 상담하세요.'],
       ['/datasmith-business', 'Business의 계산 결과는 참고용이며 세무·회계·법률 자문이 아닙니다. 신고·납부·계약 등 중요한 사항은 세무사·회계사 등 전문가와 상담하세요.']
     ];
     var path = location.pathname, hit = null;

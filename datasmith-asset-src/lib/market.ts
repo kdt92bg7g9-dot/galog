@@ -11,7 +11,7 @@ export const PRICE_BASIS_META: {
   /** 시세 통계에 넣을지 (내 감가상각 계산값은 섞지 않음) */
   inStats: boolean;
 }[] = [
-  { key: 'confirmed_deal', label: '실제 거래된 가격', short: '실거래', why: '가장 믿을 수 있어요.', inStats: true },
+  { key: 'confirmed_deal', label: '실제 거래된 가격', short: '실거래', why: '실제 거래된 값이라 참고하기 좋아요.', inStats: true },
   { key: 'asking_price', label: '판매자가 부른 가격', short: '부른 가격', why: '보통 깎여서 팔려요.', inStats: true },
   { key: 'estimated', label: '예상 판매가', short: '예상가', why: '내가 본 값', inStats: true },
   { key: 'reference', label: '참고용 추정', short: '참고', why: '참고만 해 주세요', inStats: true },

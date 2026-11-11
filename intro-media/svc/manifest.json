@@ -15,7 +15,9 @@
   "built": "2026-11-11"
  },
  "workout": {
-  "featuresHash": "020c2170736e"
+  "featuresHash": "020c2170736e",
+  "seconds": 60,
+  "built": "2026-11-11"
  },
  "envelope": {
   "featuresHash": "e53ebda1c9b2",
@@ -23,6 +25,8 @@
   "built": "2026-11-11"
  },
  "business": {
-  "featuresHash": "ca95d1a237f1"
+  "featuresHash": "ca95d1a237f1",
+  "seconds": 60,
+  "built": "2026-11-11"
  }
 }
