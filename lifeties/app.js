@@ -176,8 +176,8 @@
   var SUBS = { people: '사람별 정리', ab: '주소록', imp: '한 번에 불러오기', card: '카드 메시지' };
   var SUBD = { people: '사람별로 주고받은 금액과 더 보낼 곳을 한눈에', ab: '지인의 이름·연락처·계좌를 모아 두고 기록에 바로 연결', imp: '엑셀·CSV 로 적어 둔 옛 장부를 한 번에 옮기기', card: '축하·위로 말을 예쁜 카드 이미지로 만들어 전하기' };
   function head() {
-    return '<div class="head"><div class="grow"><div class="tag"><button type="button" class="ltlogo" data-act="gohome" aria-label="홈으로"><img src="/lifeties/logo.png" alt="Lifeties" width="104" height="22"></button></div><h1>경조사 장부</h1><p class="sub">기쁜 일 슬픈 일에 주고받은 경조사비를 기록해요</p></div></div>'
-      + '<div class="tabs" role="tablist">' + TABS.map(function (t) { return '<button role="tab" aria-selected="' + (S.tab === t[0] || (t[0] === 'hub' && !!SUBS[S.tab])) + '" data-act="tab" data-v="' + t[0] + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (TICON[t[0]] || '') + '</svg>' + t[1] + '</button>'; }).join('') + '</div>'
+    var tabsH = '<div class="tabs" role="tablist">' + TABS.map(function (t) { return '<button role="tab" aria-selected="' + (S.tab === t[0] || (t[0] === 'hub' && !!SUBS[S.tab])) + '" data-act="tab" data-v="' + t[0] + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (TICON[t[0]] || '') + '</svg>' + t[1] + '</button>'; }).join('') + '</div>';
+    return '<div class="head"><div class="grow"><div class="tag"><button type="button" class="ltlogo" data-act="gohome" aria-label="홈으로"><img src="/lifeties/logo.png" alt="Lifeties" width="104" height="22"></button></div>' + tabsH + '</div></div>'
       + (SUBS[S.tab] ? '<div class="crumb"><button class="btn sm" data-act="tab" data-v="hub">‹ 기록관리</button><b>' + SUBS[S.tab] + '</b></div>' : '');
   }
   /* v3.13.0 카드 메시지 이미지 — 내 화면에서만 그려요. 저장한 그림을 직접 전해 주세요(자동 전송 없음) */
