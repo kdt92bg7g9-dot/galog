@@ -5,10 +5,22 @@
 (function () {
   'use strict';
   if (window.DS_ME) return;
-  /* [키, 이름, 어두운 바탕용, 밝은 바탕용] */
-  var PAL = [['violet', '바이올렛', '#C3B4F2', '#6E58B8'], ['silver', '은', '#D5D8DD', '#6B7078'], ['gold', '금', '#E8B04B', '#9A6B0C'], ['copper', '구리', '#E08A5B', '#A9562B'],
-    ['coral', '산호', '#F0A58F', '#B85A40'], ['rose', '장미', '#E9A0B5', '#B04E6C'], ['jade', '옥', '#8FD0B4', '#1F7A5C'], ['lime', '라임', '#C5D46B', '#5F6E1E'],
-    ['sky', '하늘', '#9CC0E6', '#2B4C7E'], ['cobalt', '코발트', '#8FA6F7', '#3450B8'], ['ivory', '상아', '#F4F3EF', '#1A1A1D']];
+  /* [키, 이름, 어두운 바탕용, 밝은 바탕용, 장인 이름, 이야기]
+     · 영어 이름(-smith)은 실제로 쓰이던 말에만 붙였습니다(blacksmith·whitesmith·goldsmith·silversmith·coppersmith). 나머지는 DATASMITH 가 재료에 빗댄 풀이입니다.
+     · 키는 저장되는 값이라 바꾸지 않습니다(ivory 는 「주석」으로 이름만 바뀜). */
+  var PAL = [
+    ['violet', '템퍼 바이올렛', '#C3B4F2', '#6E58B8', 'datasmith', '달군 쇠가 가장 알맞게 다듬어졌을 때 떠오르는 색입니다. 단단함과 유연함의 균형을 아는 사람.'],
+    ['iron', '쇠', '#A9B4C2', '#3E4650', 'blacksmith', '검은 쇠를 두드려 모든 도구의 처음을 만든 대장장이의 색입니다. 기본을 단단히 다지는 사람.'],
+    ['ivory', '주석', '#F4F3EF', '#1A1A1D', 'whitesmith', '흰 주석을 다루며 마무리와 광택을 맡은 장인의 색입니다. 끝까지 매만져 완성하는 사람.'],
+    ['silver', '은', '#D5D8DD', '#6B7078', 'silversmith', '은을 얇게 펴고 새기는 은장의 색입니다. 조용하고 정밀하게 기록하는 사람.'],
+    ['gold', '금', '#E8B04B', '#9A6B0C', 'goldsmith', '변하지 않는 금을 세공하는 장인의 색입니다. 가치를 알아보고 오래 지키는 사람.'],
+    ['copper', '구리', '#E08A5B', '#A9562B', 'coppersmith', '구리를 두드려 날마다 쓰는 그릇을 만든 장인의 색입니다. 쓸모를 먼저 생각하는 사람.'],
+    ['rose', '로즈골드', '#E9A0B5', '#B04E6C', '', '금에 구리를 섞어 얻는 장밋빛 합금의 색입니다. 서로 다른 것을 이어 관계를 빚는 사람.'],
+    ['coral', '산호', '#F0A58F', '#B85A40', '', '바다에서 얻어 오래 갈고 다듬는 산호의 색입니다. 따뜻한 온기로 꾸준히 움직이는 사람.'],
+    ['jade', '옥', '#8FD0B4', '#1F7A5C', '', '옥을 갈아 결을 살리는 옥장의 색입니다. 서두르지 않고 끈기로 다듬는 사람.'],
+    ['lime', '대나무', '#C5D46B', '#5F6E1E', '', '푸른 대를 쪼개어 엮는 죽세공 장인의 색입니다. 곧게 자라며 하루하루 성장을 쌓는 사람.'],
+    ['sky', '유리', '#9CC0E6', '#2B4C7E', '', '불어서 빚는 유리의 색입니다. 숨김없이 투명하게 기록하는 사람.'],
+    ['cobalt', '코발트', '#8FA6F7', '#3450B8', '', '백자에 푸른 그림을 올리던 안료의 색입니다. 선명한 원칙으로 선을 긋는 사람.']];
   var KEY = 'ds-me-color', root = document.documentElement;
   function find(k) { for (var i = 0; i < PAL.length; i++) if (PAL[i][0] === k) return PAL[i]; return null; }
   function css() {
@@ -22,7 +34,7 @@
       + '.ds-me-pick button[aria-checked=true]{transform:scale(1.12);box-shadow:0 0 0 2px var(--ds-me-ring,#0E0E10),0 0 0 4px var(--c)}'
       + 'html[data-ds-theme=light] .ds-me-pick button[aria-checked=true]{--ds-me-ring:#fff}'
       + '.ds-me-pick button:focus-visible{outline:2px solid var(--c);outline-offset:3px}'
-      + '.ds-me-say{font-size:12.5px;line-height:1.5;margin:6px 0 0;opacity:.85}.ds-me-say b{color:var(--c);font-weight:800}'
+      + '.ds-me-say{font-size:12.5px;line-height:1.55;margin:10px 0 0;padding:10px 12px;border-radius:12px;border:1px solid rgba(128,128,128,.25);border-left:3px solid var(--c)}.ds-me-say b{display:block;color:var(--c);font-weight:800;font-size:13.5px;letter-spacing:-.01em;margin-bottom:2px}.ds-me-say span{opacity:.85}'
       + '@media (prefers-reduced-motion:reduce){.ds-me-pick button{transition:none}}';
     (document.head || root).appendChild(st);
   }
@@ -41,7 +53,7 @@
     var say = document.createElement('p'); say.className = 'ds-me-say';
     function paint() {
       var bs = row.children; for (var i = 0; i < bs.length; i++) bs[i].setAttribute('aria-checked', String(bs[i].getAttribute('data-k') === el.__me));
-      var p = find(el.__me); say.hidden = !p; if (p) { say.style.setProperty('--c', light ? p[3] : p[2]); say.innerHTML = '<b>' + p[1] + '</b> 색을 골랐습니다.'; }
+      var p = find(el.__me); say.style.setProperty('--c', p ? (light ? p[3] : p[2]) : 'currentColor'); say.innerHTML = p ? '<b>' + p[1] + (p[4] ? ' · ' + p[4] : '') + '</b><span>' + p[5] + '</span>' : '<span>색을 누르면 그 색에 담긴 장인의 이야기가 보입니다.</span>';
     }
     PAL.forEach(function (p) {
       var b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('data-k', p[0]); b.setAttribute('aria-label', p[1]); b.title = p[1];
