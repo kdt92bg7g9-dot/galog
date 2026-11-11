@@ -4,6 +4,7 @@
 - 위 기능은 별개 프로젝트 「Lifeties」(/lifeties/)로 옮김. 기록은 lifeties_entries·lifeties_contacts 에만 저장, 접속은 lifeties_access(허용 목록)에 있는 계정만. 허용 목록은 최고관리자만 관리(admin-lifeties.html, 관리자 메뉴 「Lifeties 접속 관리」). 처음 허용: demo@datasmith.co.kr.
 - Lifeties 는 DATASMITH 와 별개라 약관·처리방침·brand·DS_SERVICES·서비스 소개에 넣지 않음(대표 지시 2026-11-11, docs/LIFETIES.md).
 - [SQL: 1105 — 스테이징 적용·시험 완료, 운영 미적용]
+- Lifeties: 로고(누끼 PNG), 화면 아래 회사 정보(㈜와이즈앤코 — 사진에서 확인한 값 + 사업자등록번호·연락처·호스팅은 시안용 가짜), 이용약관 시안(/lifeties/terms.html). DATASMITH 약관과 무관.
 - 업데이트 소식(UPDATES.md)에서 3.13.0·3.13.1 항목은 해당 기능이 Envelope 에서 빠져 삭제.
 
 ## v3.13.1 — Envelope 카드 메시지·알림 다듬기 (스테이징 전용) (2026-11-11)
