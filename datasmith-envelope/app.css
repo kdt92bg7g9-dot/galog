@@ -241,3 +241,14 @@ b.nm .nab{flex:none;white-space:nowrap}
 
 .dsgl{margin:0 0 12px;padding:12px 14px;border:1px solid var(--hair2);border-left:3px solid var(--gold);border-radius:10px;background:var(--bg);font-size:14px;font-weight:600;line-height:1.6}
 .abx{border:1px solid var(--hair);border-radius:12px;padding:10px 12px;margin:2px 0 12px;font-size:13px}.abx .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.abx .ln{margin-top:4px}.abx .muted{opacity:.7}
+/* 모바일 줄 배치(v3.14.5): 이름이 눌리지 않게 — 보냄/받음 이름표는 숨기고(금액의 +/− 와 색으로 구분), 답례는 아이콘 단추로 */
+.fr b.nm .nt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fr b.nm>*:not(.nt){flex:none;margin-left:6px}
+@media (max-width:560px){
+  .fr{padding:10px 10px 10px 12px;gap:0 8px}
+  .fr .fd{min-width:30px;font-size:11px}
+  .fr .dc{display:none}
+  .fr .a{min-width:0;font-size:14.5px;white-space:nowrap}
+  .rb{width:34px;height:34px;padding:0;margin-right:10px;justify-content:center;gap:0;font-size:0;border-radius:50%;border:1px solid var(--hair2)}
+  .rb svg{width:15px;height:15px}
+}
