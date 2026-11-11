@@ -307,3 +307,19 @@ body.ovo .tabs,body.ovo .card.ft{opacity:.12;filter:blur(2px);transform:translat
 .mb{animation:dbin .26s cubic-bezier(.2,.8,.2,1)}.mb[hidden]{display:none}
 .abtop{margin:6px 0 12px}
 .cg2 .chs>.chp{width:auto!important;min-width:0}
+
+/* 월·날짜 접기 목록 정리 */
+.card.flist.mo{display:block;padding:0;overflow:hidden}
+.card.mo .fl-h.mh{padding:14px 16px}
+.card.mo .fl-h.mh>div{display:flex;flex-direction:column;gap:3px}
+.card.mo .fl-h.mh b{font-size:15.5px;font-weight:800;letter-spacing:-.02em}
+.card.mo .fl-s{font-size:12px;color:var(--mid)}
+.card.mo .fl-h.mh>.muted{text-align:right;font-size:12.5px;line-height:1.55;color:var(--mid);font-variant-numeric:tabular-nums}
+.card.mo.open>.mh{background:#F7F8FC}
+.mb{display:block;width:100%;border-top:1px solid var(--hair)}
+.mb .dg{display:block;width:100%;border-top:1px solid var(--hair)}.mb .dg:first-child{border-top:0}
+.mb .dh{padding:12px 16px;border-radius:0}
+.mb .dg.open .dh{background:#FAFAFD;border-radius:0}
+.mb .db{padding:0 0 6px;background:#FAFAFD}
+.mb .db .frw{padding-left:8px;padding-right:8px}
+.card.mo>.fl-h.mh{margin:0!important}
