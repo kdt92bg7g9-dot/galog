@@ -21,15 +21,20 @@
     d.innerHTML = '<a href="/admin-console.html" aria-label="ADMIN CONSOLE 열기 (최고관리자 전용)">ADMIN CONSOLE <span aria-hidden="true">›</span></a>';
     document.body.insertBefore(d, document.body.firstChild);
   }
-  function known() { try { var v = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (v && Date.now() - v.t < TTL) return v.ok ? 1 : 0; } catch (e) {} return -1; }
-  function save(ok) { try { sessionStorage.setItem(KEY, JSON.stringify({ ok: !!ok, t: Date.now() })); } catch (e) {} }
+  /* 판정 결과는 「계정(user id)별」로만 기억합니다. 같은 탭에서 다른 계정으로 바꿔 로그인해도 이전 계정의 결과를 쓰지 않습니다. */
+  function known(uid) { try { var v = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (v && v.u === uid && Date.now() - v.t < TTL) return v.ok ? 1 : 0; } catch (e) {} return -1; }
+  function save(uid, ok) { try { sessionStorage.setItem(KEY, JSON.stringify({ u: uid, ok: !!ok, t: Date.now() })); } catch (e) {} }
+  function drop() { var d = document.getElementById('ds-adminlink'); if (d && d.parentNode) d.parentNode.removeChild(d); try { sessionStorage.removeItem(KEY); } catch (e) {} }
+  function apply(session) {
+    var uid = session && session.user && session.user.id;
+    if (!uid) return drop();                                   // 로그아웃·미로그인: 보이지 않음
+    var k = known(uid); if (k === 1) return add(); if (k === 0) return drop();
+    return sb.rpc('datasmith_is_super_admin').then(function (r) { var ok = !!(r && !r.error && r.data === true); save(uid, ok); if (ok) add(); else drop(); });
+  }
   function check() {
-    var k = known(); if (k === 1) return add(); if (k === 0) return;
     if (!sb) { if (!window.supabase || !window.supabase.createClient) { if (++tries > 40) return; return setTimeout(check, 400); } sb = window.__dsGateSb || window.supabase.createClient(SB_URL, SB_KEY); }
-    sb.auth.getSession().then(function (s) {
-      if (!(s && s.data && s.data.session)) return;
-      return sb.rpc('datasmith_is_super_admin').then(function (r) { var ok = !!(r && !r.error && r.data === true); save(ok); if (ok) add(); });
-    }).catch(function () {});
+    sb.auth.getSession().then(function (s) { return apply(s && s.data && s.data.session); }).catch(function () { drop(); });
+    try { sb.auth.onAuthStateChange(function (ev, session) { if (ev === 'SIGNED_OUT') drop(); else if (ev === 'SIGNED_IN' || ev === 'USER_UPDATED') { try { Promise.resolve(apply(session)).catch(function () { drop(); }); } catch (e) { drop(); } } }); } catch (e) {}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', check); else check();
 })();
