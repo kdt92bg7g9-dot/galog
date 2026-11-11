@@ -209,3 +209,18 @@ html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="env
 html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .row,html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) td,html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) th{font-size:12.5px}
 .dsh-chips span{min-height:24px;font-size:11.5px}
 .dsi{width:16px;height:16px;font-size:10px;margin-left:5px}
+/* 메뉴 허브 v2(2026-11-12): 줄 목록 → 홈과 같은 큰 네모 아이콘 타일 + 한 단어 + 색 밑줄. 설명은 툴팁(title)으로. */
+html :is(.ds-hubgrid,.hub):has(.hasmi){display:grid!important;grid-template-columns:repeat(auto-fill,minmax(104px,1fr))!important;gap:22px 8px!important;justify-items:center;padding:14px 0 6px}
+html :is(.ds-hubc,.hubc).hasmi{display:flex!important;flex-direction:column;align-items:center;gap:0;width:100%;min-height:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;text-align:center!important;border-radius:0!important}
+html :is(.ds-hubc,.hubc).hasmi>.ds-mit{width:84px!important;height:84px!important;border-radius:24px!important;background:#0E0E11!important;border:1.5px solid rgba(244,243,239,.2);transition:transform .22s cubic-bezier(.2,1.3,.4,1),border-color .2s ease}
+html[data-ds-theme="light"] :is(.ds-hubc,.hubc).hasmi>.ds-mit{background:#fff!important;border-color:rgba(10,10,11,.14)}
+html :is(.ds-hubc,.hubc).hasmi>.ds-mit .ds-mi{width:34px!important;height:34px!important}
+html :is(.ds-hubc,.hubc).hasmi>b{margin-top:12px;font-size:13px!important;font-weight:600;color:var(--u-ink,var(--ink,inherit));opacity:.85;line-height:1.3;word-break:keep-all}
+html :is(.ds-hubc,.hubc).hasmi>b::after{content:"";display:block;width:16px;height:3px;border-radius:2px;margin:7px auto 0;background:var(--u-acc,var(--gold,#C3B4F2))}
+html :is(.ds-hubc,.hubc).hasmi>span,html :is(.ds-hubc,.hubc).hasmi>i{display:none!important}
+html :is(.ds-hubc,.hubc).hasmi:active{background:none!important;transform:none!important}
+@media (hover:hover){html :is(.ds-hubc,.hubc).hasmi:hover{transform:none!important}html :is(.ds-hubc,.hubc).hasmi:hover>.ds-mit{transform:translateY(-4px) scale(1.05);border-color:var(--u-acc,var(--gold,#C3B4F2))}}
+html :is(.ds-hubc,.hubc).hasmi:active>.ds-mit{transform:scale(.94)}
+html :is(.ds-hubc,.hubc).hasmi:focus-visible{outline:none}html :is(.ds-hubc,.hubc).hasmi:focus-visible>.ds-mit{outline:2px solid var(--u-acc,var(--gold,#C3B4F2));outline-offset:3px}
+@media (max-width:420px){html :is(.ds-hubgrid,.hub):has(.hasmi){grid-template-columns:repeat(3,minmax(0,1fr))!important}html :is(.ds-hubc,.hubc).hasmi>.ds-mit{width:76px!important;height:76px!important;border-radius:22px!important}}
+@media (prefers-reduced-motion:reduce){html :is(.ds-hubc,.hubc).hasmi>.ds-mit{transition:none}}

@@ -499,9 +499,10 @@ html[data-theme="dark"] #os-search .os-sheet,html:not([data-theme="light"]) #os-
 /* 홈: 설정 톱니·OS 설정 창 없앰, BETA 옆 「?」 */
 #os-bar #os-gear,#os-settings{display:none!important}
 @media (max-width:480px){#os-bar #os-acct{display:inline-flex}}
-#os-help{position:fixed;left:74px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:2147482000;width:24px;height:24px;padding:0;border-radius:50%;border:1px solid #6E58B8;background:#fff;color:#6E58B8;font:700 13px/1 system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .2s cubic-bezier(.2,1.4,.4,1)}
+#os-help{position:fixed;left:auto!important;right:84px;bottom:calc(26px + env(safe-area-inset-bottom) + var(--ds-chat-lift,0px));width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;max-width:40px;aspect-ratio:1;box-sizing:border-box;padding:0!important;border-radius:50%!important;z-index:2147482000;border:1px solid #6E58B8;background:#fff;color:#6E58B8;font:700 16px/1 system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(0,0,0,.35);transition:transform .2s cubic-bezier(.2,1.4,.4,1)}
 html[data-ds-theme=dark] #os-help{background:#18181B;color:#C3B4F2;border-color:#C3B4F2}
 #os-help:hover{transform:scale(1.15) rotate(8deg)}
+@media (max-width:520px){#os-help{right:68px;bottom:calc(16px + env(safe-area-inset-bottom) + var(--ds-chat-lift,0px))}}
 #os-help:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 body:has(#ds-tour) #os-help{display:none}
 @media print{#os-help{display:none}}

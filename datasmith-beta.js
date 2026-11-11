@@ -55,6 +55,13 @@
       'html[data-ds-theme=dark] #ds-beta-ov .bx{background:#18181B;color:#F4F4F5}' +
       '#ds-beta-ov a{color:#6E58B8;text-decoration:underline}html[data-ds-theme=dark] #ds-beta-ov a{color:#C3B4F2}#ds-beta-ov h2{margin:0 0 8px;font-size:17px}#ds-beta-ov ul{margin:8px 0 14px;padding-left:18px}#ds-beta-ov li{margin:4px 0}' +
       '#ds-beta-ov button{width:100%;height:44px;border-radius:12px;border:0;background:#6E58B8;color:#fff;font:600 14px system-ui,sans-serif;cursor:pointer}' +
+      /* BETA 를 누르면 알림 말풍선과 같은 움직임으로 마크 위에서 펼쳐져요(v3.13.2 시안) */
+      '#ds-beta-ov{background:none!important;align-items:stretch;justify-content:flex-start}' +
+      '#ds-beta-ov .bx,html[data-ds-theme=dark] #ds-beta-ov .bx{position:fixed;left:14px;bottom:calc(102px + env(safe-area-inset-bottom));width:min(400px,calc(100vw - 28px));max-width:none;max-height:min(68vh,calc(100vh - 140px));padding:16px 16px 14px;border-radius:20px;background:#141416;color:#F4F3EF;border:1px solid rgba(244,243,239,.14);box-shadow:0 26px 60px -22px rgba(0,0,0,.75);transform-origin:30px calc(100% + 10px);animation:dsBetaIn .32s cubic-bezier(.2,1.25,.3,1)}' +
+      '#ds-beta-ov .bx::after{content:"";position:fixed;left:36px;bottom:calc(94px + env(safe-area-inset-bottom));width:16px;height:16px;background:#141416;border-right:1px solid rgba(244,243,239,.14);border-bottom:1px solid rgba(244,243,239,.14);transform:rotate(45deg);border-radius:0 0 4px 0}' +
+      '#ds-beta-ov h2{font-size:16px;font-weight:800}#ds-beta-ov .bx{font-size:13px}#ds-beta-ov button{height:42px;border-radius:999px}#ds-beta-ov a{color:#C3B4F2}' +
+      '@keyframes dsBetaIn{from{opacity:0;transform:scale(.6) translateY(10px)}to{opacity:1;transform:none}}' +
+      '@media (prefers-reduced-motion:reduce){#ds-beta-ov .bx{animation:none}}' +
       '#ds-beta-bub{position:fixed;left:14px;bottom:calc(100px + env(safe-area-inset-bottom));z-index:2147482000;box-sizing:border-box;width:min(320px,calc(100vw - 28px));padding:14px 40px 14px 16px;border-radius:18px 18px 18px 6px;background:#2A2150;color:#F4F3EF;border:1px solid #6E58B8;box-shadow:0 18px 40px -16px rgba(20,12,60,.7);font:400 13px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;word-break:keep-all;transform-origin:18px calc(100% + 22px);animation:dsBubIn .45s cubic-bezier(.2,1.3,.3,1) both}' +
       '#ds-beta-bub::after{content:"";position:absolute;left:18px;top:100%;border:8px solid transparent;border-top-color:#6E58B8;border-bottom:0}' +
       '#ds-beta-bub b{display:block;font-size:14px;font-weight:700;margin-bottom:2px}#ds-beta-bub span{display:block}' +

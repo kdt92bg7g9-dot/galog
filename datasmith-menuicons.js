@@ -85,6 +85,7 @@
         var b = c.querySelector('b'); if (!b) return;
         var t = document.createElement('em'); t.className = 'ds-mit'; t.setAttribute('aria-hidden', 'true'); t.appendChild(glyph(pick(b.textContent)));
         c.insertBefore(t, c.firstChild); c.classList.add('hasmi');
+        var ds = c.querySelector('span'); if (ds && !c.title) c.title = (ds.textContent || '').trim();
       });
       /* 카드·섹션 제목 앞 아이콘 — 서비스 색, 같은 크기(20px)·같은 선 굵기 */
       document.querySelectorAll('.card>h2:not(.hasmh),.card h3.dhd:not(.hasmh),.sec-head h2:not(.hasmh),.panel__title:not(.hasmh),h3.h-sec:not(.hasmh),.ds-fold-h:not(.hasmh)').forEach(function (h) {
