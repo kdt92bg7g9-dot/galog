@@ -378,8 +378,10 @@ function renderTopbar() {
     <button class="tb-avatar" data-act="pet-picker" title="프로필 전환">${esc((S.pet.name || 'P').slice(0, 1))}</button>`;
 }
 
+let lastRenderRoute = null;
 function render() {
   try { ensurePets(); } catch (e) {}
+  const keepY = window.scrollY || 0, sameRoute = lastRenderRoute === S.route; lastRenderRoute = S.route;   // 저장·불러오기 뒤 다시 그려도 보던 자리를 지켜요(화면을 옮길 때만 맨 위로)
   try {
   renderRail(); renderTopbar();
   const v = $('#view');
@@ -398,7 +400,7 @@ function render() {
   else if (S.route === 'party') v.innerHTML = (window.WalkParty ? window.WalkParty.view() : '');
   else v.innerHTML = viewProfile();
   v.classList.remove('fade-in'); void v.offsetWidth; v.classList.add('fade-in');
-  window.scrollTo({ top: 0, behavior: 'instant' });
+  window.scrollTo({ top: sameRoute ? keepY : 0, behavior: 'instant' });
   if (window.WalkParty && document.getElementById('wpFeed')) window.WalkParty.mountFeed();
   if (window.WalkGps) window.WalkGps.tick();
   save();
