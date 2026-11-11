@@ -54,7 +54,6 @@ export default function SettingsPage() {
 
       <CloudPanel />
       <HouseholdPanel />
-      <Link prefetch={false} href="/shared/" className="btn-ghost w-full">함께 보는 항목</Link>
       {/* 내려받기·불러오기·전체 삭제는 평소엔 접어 둡니다. 사진까지 담는 내려받기는 여기에만 있어 없애지 않았습니다(이용자가 자기 기록을 가져가고 지울 수 있어야 함). */}
       <details className="bk-fold">
         <summary>기록 내려받기 · 불러오기 · 삭제</summary>

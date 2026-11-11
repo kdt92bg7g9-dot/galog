@@ -2330,25 +2330,9 @@ function viewProfile() {
         </div>
       </div>
 
-      <div class="sec-head"><h2>데이터</h2><span class="rule"></span></div>
-      <div class="card card-pad" style="padding:14px 16px">
-        <div class="kv"><span class="k">기록</span><span class="v">${S.logs.length}건</span></div>
-        <div class="kv"><span class="k">성분 분석</span><span class="v">${S.scans.length}건</span></div>
-        <div class="kv"><span class="k">커뮤니티 글</span><span class="v">${S.posts.length}건</span></div>
-        <div style="display:flex;flex-direction:column;gap:6px;margin-top:12px">
-        <button class="btn btn-line btn-sm btn-block" data-act="sync-upload">백업 파일 불러오기 (덮어쓰기)</button>
-          <div style="padding:14px 0;border-bottom:1px solid var(--line)">
-          <div class="eyebrow">Account</div>
-          <div style="font-size:13px;font-weight:600;margin-top:5px">${esc(S.user.email || '')}</div>
-          <div class="tiny" style="color:var(--ink-3);margin-top:3px">함께 쓰기는 DATASMITH 내 계정에서 설정합니다</div>
-          <div class="row" style="gap:6px;margin-top:10px">
-            <a class="btn btn-line btn-sm" href="/account.html#share" style="text-decoration:none;text-align:center">함께 쓰기 설정</a>
-          </div>
-        </div>
-        <button class="btn btn-line btn-sm btn-block" data-act="reset-demo" style="color:var(--signal);border-color:#EFC9CD">내 기록 초기화</button>
-        </div>
-        <div class="tiny" style="color:var(--ink-4);margin-top:10px;line-height:1.6">기록은 로그인한 계정에 저장돼서 다른 기기에서도 이어 볼 수 있습니다. 오프라인일 때는 이 기기에 잠시 저장했다가 다시 연결되면 올립니다.</div>
-      </div>
+      <!-- 「데이터」 카드(건수·백업 불러오기·계정·함께 쓰기)는 뺐습니다(2026-11-12 대표 지시). 백업·복원은 내 계정의 통합 백업, 함께 쓰기는 내 계정에서 합니다.
+           내 기록을 직접 지우는 길은 남겨야 해서 「내 기록 초기화」만 맨 아래에 둡니다. -->
+      <button class="btn btn-line btn-sm btn-block" data-act="reset-demo" style="color:var(--signal);border-color:#EFC9CD;margin-top:14px">내 기록 초기화</button>
     </div>
   </div>`;
 }

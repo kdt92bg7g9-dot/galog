@@ -831,10 +831,9 @@
 
   /* ---------- 설정 ---------- */
   function viewSet() {
-    return '<div class="card"><h2>백업 · 복원</h2><p class="sub">Workout의 모든 운동 기록·직접 추가한 종목·루틴을 JSON 파일 하나로 내려받고 복원할 수 있습니다. 복원해도 백업에 없는 지금 기록은 지워지지 않습니다. 내 계정의 통합 백업에도 함께 들어갑니다.</p>'
-      + '<div class="row"><button class="btn" data-act="bexp">백업 JSON 다운로드</button><label class="btn" for="bimp" style="display:inline-flex;align-items:center">백업 JSON 업로드 (복원)</label><input type="file" id="bimp" accept="application/json,.json" hidden></div></div>'
-      + '<div class="card"><h2>운동 기록 전체 삭제</h2><p class="sub">모든 운동 기록과 세트 기록이 삭제됩니다. 삭제하면 <b>되돌릴 수 없습니다.</b> 먼저 백업을 내려받아 두세요. (직접 추가한 종목·루틴은 남습니다)</p><button class="btn dng" data-act="wipe">기록 전체 삭제</button></div>'
-      + (X('WK_BODY') ? WK_BODY.settings() : '') + foot();
+    /* 「백업 · 복원」 카드는 뺐습니다(내 계정의 통합 백업에 같은 내용이 들어갑니다). 전체 삭제는 맨 아래로(2026-11-12 대표 지시). */
+    return (X('WK_BODY') ? WK_BODY.settings() : '')
+      + '<div class="card"><h2>운동 기록 전체 삭제</h2><p class="sub">모든 운동 기록과 세트 기록이 삭제됩니다. 삭제하면 <b>되돌릴 수 없습니다.</b> 먼저 내 계정의 「통합 백업」으로 내려받아 두세요. (직접 추가한 종목·루틴은 남습니다)</p><button class="btn dng" data-act="wipe">기록 전체 삭제</button></div>' + foot();
   }
 
   /* ---------- 동작 ---------- */

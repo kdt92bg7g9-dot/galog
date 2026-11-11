@@ -1303,6 +1303,9 @@ textarea.input,.input--area{
 .edubox .field{margin:0}
 @media (max-width:640px){.infsub{grid-template-columns:repeat(2,minmax(0,1fr))}.infsub__f:first-child{grid-column:1/-1}}
 @media (max-width:640px){.infrow{grid-template-columns:minmax(0,1fr) auto;padding-bottom:12px;border-bottom:1px dashed var(--line-2)}.infrow>:nth-child(1){grid-column:1/-1}}
+
+/* 언어 잠금: 언어 바꾸기·번역 편집 화면 요소를 감춥니다(LANG_LOCK) */
+.langsw__sel,.langsw,details.enbox,[data-act="en-panel"],[data-act="en-auto"]{display:none!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@300;400;500;600&family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="/service-gate.js?v=2.35.0" data-service="cv"></script>
@@ -1776,6 +1779,7 @@ async function refreshAdmin() {
     LANG = "ko";
     try { localStorage.setItem("ra.lang", LANG); } catch (e) {}
   }
+  if (LANG_LOCK) LANG = LANG_LOCK;
   const items = i.data || [];
   admin.sections = (s.data || []).map((sec) => Object.assign({}, sec, { items: items.filter((x) => x.section_id === sec.id) }));
   admin.codes = c.data || [];
@@ -2075,7 +2079,11 @@ function viewRecover() {
 
 /* ---------- 4. 문서 ---------- */
 /* ---------- 언어 ---------- */
+/* 언어 잠금(2026-11-12 대표 지시): 지금은 언어가 한국어 하나뿐인 것으로 동작합니다. 영어 등 다른 언어로 바꾸는 기능·번역 편집은 화면에서 감추고 작동도 막습니다.
+   저장돼 있는 번역 내용은 지우지 않습니다. 다시 열 때는 LANG_LOCK 을 "" 로 바꾸면 됩니다. */
+const LANG_LOCK = "ko";
 let LANG = (function () {
+  if (LANG_LOCK) return LANG_LOCK;
   try {
     const v = localStorage.getItem("ra.lang");
     if (v && /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$/.test(v)) return v;
@@ -2085,6 +2093,7 @@ let LANG = (function () {
 })();
 let TR_LANG = (function () { try { const v = localStorage.getItem("ra.editLang"); return v && v !== "ko" ? v : "en"; } catch (e) { return "en"; } })();
 window.__setLang = function (v) {
+  if (LANG_LOCK) { LANG = LANG_LOCK; render(); return; }
   /* 로그인한 본인의 '미리보기'에서 고른 언어는 임시 보기일 뿐: 저장하지 않고, 미리보기를 나가면 원래 설정으로 복귀 */
   if (me) { if (window.__langSaved == null) window.__langSaved = LANG; LANG = isLang(v) ? v : "ko"; render(); return; }
   LANG = isLang(v) ? v : "ko";
@@ -3009,7 +3018,7 @@ function panelProfile() {
           ((p.info || []).length ? (p.info || []).map((it, i) => infoRowHtml(it, i)).join("") : '<p class="infoempty">아직 추가한 항목이 없습니다. 필요한 항목만 아래 버튼으로 추가해 주세요.</p>') +
           '<button type="button" class="btn btn--ghost btn--sm" data-act="info-add" style="align-self:flex-start">항목 추가</button>' +
         "</div></div>" +
-      '<div class="panel"><div class="panel__head"><div><p class="panel__title">번역본</p><p class="panel__note">언어를 고르고 직접 수정할 수 있습니다. 비워두면 한국어 원문이 그대로 표시됩니다.</p></div></div>' +
+      '<div class="panel" style="display:none" aria-hidden="true"><div class="panel__head"><div><p class="panel__title">번역본</p><p class="panel__note">언어를 고르고 직접 수정할 수 있습니다. 비워두면 한국어 원문이 그대로 표시됩니다.</p></div></div>' +
         '<div class="stack"><div class="field"><label for="pf-tr-lang">언어</label>' + langSelect("pf-tr-lang", TR_LANG, ' onchange="window.__setEditLang(this.value)"') + '</div>' +
         '<div class="row row--2">' +
           '<div class="field"><label for="pf-tr-name">이름 (' + esc(langLabel(TR_LANG)) + ')</label><input class="input" id="pf-tr-name" value="' + esc((trGet(p, TR_LANG) || {}).full_name || "") + '" /></div>' +
@@ -3120,12 +3129,12 @@ function panelSettings() {
       '<dl class="kv"><dt>이메일</dt><dd>' + esc((me && me.email) || "—") + "</dd><dt>권한</dt><dd>" + (isSuperAdmin() ? "최고관리자" : "일반 계정") + "</dd>" +
       "<dt>비밀번호</dt><dd><button class=\"linkbtn\" data-act=\"auth-reset\">재설정 메일 보내기</button></dd></dl></div>" +
     myLinkPanel() +
-    '<div class="panel"><div class="panel__head"><div><p class="panel__title">계정 진단</p><p class="panel__note">로그인 계정과 데이터 소유자가 일치하는지 확인합니다.</p></div></div><dl class="kv"><dt>로그인 계정</dt><dd>'+esc((me&&me.email)||"—")+'</dd><dt>프로필 소유자</dt><dd>'+esc((admin.profile&&admin.profile.owner_id)||"—")+'</dd><dt>내 계정 ID</dt><dd>'+esc((me&&me.id)||"—")+'</dd></dl></div>' +
-    '<div class="panel"><div class="panel__head"><div><p class="panel__title">기본 언어</p><p class="panel__note">이력서를 처음 열었을 때 표시되는 언어입니다. 방문자는 보기 화면에서 다른 언어로 바꿀 수 있습니다.</p></div></div>' +
+    '<div class="panel" style="display:none" aria-hidden="true"><div class="panel__head"><div><p class="panel__title">계정 진단</p><p class="panel__note">로그인 계정과 데이터 소유자가 일치하는지 확인합니다.</p></div></div><dl class="kv"><dt>로그인 계정</dt><dd>'+esc((me&&me.email)||"—")+'</dd><dt>프로필 소유자</dt><dd>'+esc((admin.profile&&admin.profile.owner_id)||"—")+'</dd><dt>내 계정 ID</dt><dd>'+esc((me&&me.id)||"—")+'</dd></dl></div>' +
+    '<div class="panel" style="display:none" aria-hidden="true"><div class="panel__head"><div><p class="panel__title">기본 언어</p><p class="panel__note">이력서를 처음 열었을 때 표시되는 언어입니다. 방문자는 보기 화면에서 다른 언어로 바꿀 수 있습니다.</p></div></div>' +
       '<select class="input" id="set-lang" style="max-width:220px"><option value="ko"' + (LANG === "ko" ? " selected" : "") + '>한국어</option><option value="en"' + (LANG === "en" ? " selected" : "") + '>English</option></select></div>' +
     '<div class="panel"><div class="panel__head"><div><p class="panel__title">버전</p><p class="panel__note">배포 확인용 표식입니다. 아래 값이 최신 빌드와 같으면 새 파일이 적용된 상태입니다.</p></div></div>' +
       '<p style="margin:0;font-family:var(--mono);font-size:12px">BUILD v78</p></div>' +
-    '<div class="panel"><div class="panel__head"><div><p class="panel__title">백업 · 복원</p><p class="panel__note">현재 이력서 전체(프로필·섹션·항목)를 JSON 파일로 내려받거나, 백업 파일을 올려 한 번에 복원합니다.</p></div></div><div class="actions"><button class="btn btn--ghost btn--sm" data-act="export-json">JSON 다운로드</button><label class="btn btn--ghost btn--sm" style="cursor:pointer">JSON 업로드<input type="file" accept="application/json,.json" style="display:none" onchange="importResumeJSON(this)"></label></div></div>';
+    '<div class="panel" style="display:none" aria-hidden="true"><div class="panel__head"><div><p class="panel__title">백업 · 복원</p><p class="panel__note">현재 이력서 전체(프로필·섹션·항목)를 JSON 파일로 내려받거나, 백업 파일을 올려 한 번에 복원합니다.</p></div></div><div class="actions"><button class="btn btn--ghost btn--sm" data-act="export-json">JSON 다운로드</button><label class="btn btn--ghost btn--sm" style="cursor:pointer">JSON 업로드<input type="file" accept="application/json,.json" style="display:none" onchange="importResumeJSON(this)"></label></div></div>';
 }
 
 
@@ -3856,7 +3865,7 @@ async function handleAction(act, el) {
     case "modal-close": return closeModal();
     case "export-json": return exportResumeJSON();
     case "copy": return copyText(el.dataset.copy || "");
-    case "en-panel": {
+    case "en-panel": { if (LANG_LOCK) return;
       /* 번역 대상 언어는 이 창 안에서만 쓰며, 편집 언어·보기 언어 설정은 바꾸지 않습니다 */
       if (!ui.trTarget || ui.trTarget === "__custom") ui.trTarget = TR_LANG;
       return openModal('<div class="modal__head"><h2>다른 언어 번역</h2><button class="xbtn" data-act="modal-close">×</button></div>' +
@@ -3871,7 +3880,7 @@ async function handleAction(act, el) {
             '<div class="actions" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn--ghost" data-act="en-auto">자동 번역 실행</button></div></div>' +
         "</div>");
     }
-    case "en-auto": {
+    case "en-auto": { if (LANG_LOCK) return;
       const tg = resolveTrTarget(); if (!tg) return;
       if (tg.code !== "en") { toast("자동 번역은 영어만 지원합니다. 다른 언어는 「AI 명령어 복사」를 이용해 주세요."); return; }
       const tl = "en";
@@ -4484,7 +4493,7 @@ function viewInvite() {
   return '<div class="auth"><div class="auth__card">' + head +
     '<form id="invite-form"><div class="field"><div class="note" style="margin-bottom:10px">이 링크는 <b>' + esc(d.email || "") + '</b> 계정 전용입니다.</div><label for="iv-email">이메일</label><input class="input" id="iv-email" type="email" value="' + esc(d.email || "") + '" readonly /></div>' +
     '<div class="field"><label for="iv-pw">비밀번호</label><input class="input" id="iv-pw" type="password" autocomplete="new-password" placeholder="6자 이상" /></div>' +
-      '<div class="field"><label for="iv-lang">기본 언어</label><select class="input" id="iv-lang"><option value="ko">한국어</option><option value="en">English</option></select></div>' +
+      '<div class="field" style="display:none" aria-hidden="true"><label for="iv-lang">기본 언어</label><select class="input" id="iv-lang"><option value="ko">한국어</option><option value="en">English</option></select></div>' +
     '<button class="btn btn--block" type="submit">계정 생성하기</button></form>' +
     '<div class="auth__alt"><button class="linkbtn" data-act="withdraw-signup">가입 철회</button></div></div></div>';
 }
@@ -5333,7 +5342,8 @@ Object.assign(CHROME_EN, {
 
 
 /* v67.1: 요약 주입 훅 */
-function render(){ __render(); }
+function render(){ if (LANG_LOCK) LANG = LANG_LOCK;   /* 언어 잠금: 어떤 경로로 바뀌었더라도 그리기 직전에 한국어로 되돌립니다 */
+  __render(); }
 </script>
 <script>
 /* v2.34.40: 인쇄 직전에만 문서를 표로 감싸 쪽마다 위·아래 여백을 줌 (인쇄 후 원래대로) */
