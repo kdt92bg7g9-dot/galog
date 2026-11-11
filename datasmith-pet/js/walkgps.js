@@ -104,6 +104,7 @@
     }
     var km = T.km, pts = T.pts.slice(), gapMin = Math.round(T.gap / 60);
     T.pts = []; T.km = 0; T.gap = 0; lsDel(ROUTE);
+    if (pts.length === 1) pts.push(pts[0].slice());   // 제자리에서 마쳐도 위치 한 점은 저장(0m 코스)
     return was && pts.length >= 2 ? { km: +km.toFixed(2), pts: pts, gapMin: gapMin } : null;
   }
   function saveRoute(walkId, pts) {
@@ -249,7 +250,7 @@
     var head = '<div class="field" style="margin-top:12px"><label>산책 코스</label>';
     if (im) return head + '<button type="button" data-wg="route" data-id="' + id + '" style="display:block;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:none;width:100%;cursor:pointer"><img src="' + im + '" alt="산책 코스 이미지" style="display:block;width:100%;height:auto"></button><div class="tiny muted" style="margin-top:6px">눌러서 크게 보고 이미지로 저장할 수 있어요. 코스 이미지는 내 계정에도 저장돼 다른 기기에서도 보여요.</div></div>';
     if (has) return head + '<button type="button" class="chip" data-wg="route" data-id="' + id + '">코스 보기</button></div>';
-    return head + '<div class="tiny muted">이 산책은 코스가 없어요. 위치 없이 시작했거나, 위치를 켰어도 50m 이상 움직이지 않으면 코스가 만들어지지 않아요. 다음 산책부터 「허용하고 시작」을 누르고 밖에서 걸으면 지도 위에 코스가 색으로 그려져 저장돼요.</div></div>';
+    return head + '<div class="tiny muted">이 산책은 코스가 없어요. 위치 없이 시작했거나, 위치를 켰어도 위치가 한 번도 잡히지 않으면 코스가 만들어지지 않아요. 다음 산책부터 「허용하고 시작」을 누르고 밖에서 걸으면 지도 위에 코스가 색으로 그려져 저장돼요.</div></div>';
   }
 
   /* ---------- 코스 이미지 계정 저장(SQL 1071): 다른 기기에서도 보이도록 내 계정에 올리고, 이 기기에 없는 건 내려받아요. 표가 없으면 조용히 이 기기에만 저장해요. ---------- */
@@ -301,7 +302,7 @@
     var ttl = (d ? (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' : '') + (w.place || '산책') + ' 코스';
     if (!im) {
       if (lsGet(RK + id)) { showRoute(id); return; }
-      toast(w.gps ? '코스 이미지를 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요' : '코스가 없어요 — 위치 없이 시작했거나 50m 이상 움직이지 않은 산책이에요');
+      toast(w.gps ? '코스 이미지를 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요' : '코스가 없어요 — 위치 없이 시작했거나 위치가 잡히지 않은 산책이에요');
       if (w.gps && typeof pull === 'function') pull();
       return;
     }

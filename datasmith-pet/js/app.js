@@ -4602,7 +4602,7 @@ document.addEventListener('click', (e) => {
       let km = walkEstKm(min);
       const wantGps = !!S.walkActive.gps;
       const g = window.WalkGps ? window.WalkGps.finish(wantGps) : null;   /* 위치 기록: 거리만 계정에, 경로는 이 기기에만 (앱이 중간에 닫혔어도 저장된 경로를 이어서 씀) */
-      const useG = !!(g && g.km >= 0.05);
+      const useG = !!g;   /* 위치가 한 번이라도 잡혔으면 0m(제자리)여도 위치 기준으로 기록 */
       if (useG) km = g.km;
       const distSrc = useG ? 'gps' : 'est';
       S.walks = S.walks || [];
