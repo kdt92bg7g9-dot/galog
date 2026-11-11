@@ -2336,17 +2336,13 @@ function viewProfile() {
         <div class="kv"><span class="k">성분 분석</span><span class="v">${S.scans.length}건</span></div>
         <div class="kv"><span class="k">커뮤니티 글</span><span class="v">${S.posts.length}건</span></div>
         <div style="display:flex;flex-direction:column;gap:6px;margin-top:12px">
-          <button class="btn btn-line btn-sm btn-block" data-act="export">백업 파일로 내보내기</button>
-        <button class="btn btn-line btn-sm btn-block" data-act="sync-upload" style="margin-top:8px">백업 파일 불러오기 (덮어쓰기)</button>
-          <button class="btn btn-line btn-sm btn-block" data-act="replay-onboarding">시작 안내 다시 보기</button>
+        <button class="btn btn-line btn-sm btn-block" data-act="sync-upload">백업 파일 불러오기 (덮어쓰기)</button>
           <div style="padding:14px 0;border-bottom:1px solid var(--line)">
           <div class="eyebrow">Account</div>
           <div style="font-size:13px;font-weight:600;margin-top:5px">${esc(S.user.email || '')}</div>
           <div class="tiny" style="color:var(--ink-3);margin-top:3px">함께 쓰기는 DATASMITH 내 계정에서 설정합니다</div>
           <div class="row" style="gap:6px;margin-top:10px">
             <a class="btn btn-line btn-sm" href="/account.html#share" style="text-decoration:none;text-align:center">함께 쓰기 설정</a>
-            <button class="btn btn-line btn-sm" data-act="logout">로그아웃</button>
-            <a class="btn btn-line btn-sm" href="?preview=1" style="text-decoration:none;text-align:center">예시 화면 보기</a>
           </div>
         </div>
         <button class="btn btn-line btn-sm btn-block" data-act="reset-demo" style="color:var(--signal);border-color:#EFC9CD">내 기록 초기화</button>
