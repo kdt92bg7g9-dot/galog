@@ -15,6 +15,7 @@
     '베타 서비스 조항 신설: 기능 변경 안내(불리한 변경은 30일 전), 동의 없이 유료로 전환하지 않음, 베타 종료 시 30일 전 안내와 종료 후 30일 백업 기간',
     '부정 이용 방지: 공격용 코드 입력 경고(3번이면 이용 제한), 접속 IP·이메일은 되돌릴 수 없는 값(해시)으로만 보관',
     '체험 종료 후 Redeem Code 자동 발급(발급 계정 전용·Premium 까지), 자동 발급 권한 회수 시 최소 30일 전 공지',
+    '개인정보 처리방침: 처리 근거 구분, 국외 이전 업체·국가(데이터 저장 위치: 아일랜드) 구체화, 광고성 정보는 야간에 보내지 않고 2년마다 수신 여부 확인',
     '운영자의 고의·중대한 과실로 인한 손해는 법령에 따라 책임진다는 내용 명시'
   ];
   var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co', SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
@@ -71,6 +72,22 @@
     try { ok.focus({ preventScroll: true }); } catch (e) {}
   }
   function close() { if (root) { root.remove(); root = null; } }
+  function mktAsk() {
+    css();
+    var d = new Date(Date.parse(prev.marketing_at)), dTxt = d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+    root = document.createElement('div'); root.id = 'ds-cs'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-labelledby', 'ds-cs-h');
+    root.innerHTML = '<div class="bx"><h2 id="ds-cs-h">마케팅 정보 수신, 계속 받으실래요?</h2>'
+      + '<p class="sub">' + dTxt + '에 새 기능·이벤트 소식(광고성 정보) 수신에 동의하셨어요. 법에 따라 2년마다 계속 받으실지 여쭤봐요.</p>'
+      + '<div class="act"><button class="pri" id="cs2-keep">계속 받을게요</button><button class="x" id="cs2-stop">이제 그만 받을게요</button><p class="msg" id="cs2-msg" role="status"></p></div></div>';
+    document.body.appendChild(root);
+    function put(m) {
+      var t = new Date().toISOString(), c = {}; for (var k in prev) if (Object.prototype.hasOwnProperty.call(prev, k)) c[k] = prev[k];
+      c.marketing = m; c.marketing_at = t; c.marketing_reconfirm_at = t;
+      sb.auth.updateUser({ data: { consent: c } }).then(function (r) { if (r && r.error) { root.querySelector('#cs2-msg').textContent = '저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.'; return; } close(); });
+    }
+    root.querySelector('#cs2-keep').onclick = function () { put(true); };
+    root.querySelector('#cs2-stop').onclick = function () { put(false); };
+  }
   function save() {
     var ok = root.querySelector('#cs2-ok'), msg = root.querySelector('#cs2-msg'); ok.disabled = true; msg.textContent = '';
     var t = new Date().toISOString(), m = root.querySelector('#cs2-mkt').checked, p = prev || {};
@@ -89,7 +106,12 @@
     sb.auth.getUser().then(function (r) {
       user = r && r.data && r.data.user; if (!user) return;
       prev = user.user_metadata && user.user_metadata.consent;
-      if (prev && prev.ver && prev.ver >= VER) return;
+      if (prev && prev.ver && prev.ver >= VER) {
+        /* 정보통신망법 제50조 제8항: 광고성 정보 수신 동의는 2년마다 계속 받을지 확인 */
+        var mAt = Date.parse(prev.marketing_at || '');
+        if (prev.marketing === true && mAt && Date.now() - mAt > 730 * 864e5 && !document.getElementById('ds-cs')) mktAsk();
+        return;
+      }
       if (!locked && snoozed()) return;
       if (!document.getElementById('ds-cs')) show();
     }).catch(function () {});
