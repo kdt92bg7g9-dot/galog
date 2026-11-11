@@ -231,3 +231,14 @@ html[data-ds-theme="dark"] .text-\[\#7A3E9D\]{color:#C79BE0}
 html[data-ds-theme="dark"] .bg-\[\#0C1E36\].text-white,html[data-ds-theme="dark"] .bg-blue-700.text-white,html[data-ds-theme="dark"] .bg-blue-600.text-white{color:var(--u-on)}
 html[data-ds-theme="dark"] .hover\:bg-slate-50:hover,html[data-ds-theme="dark"] .active\:bg-slate-50:active,html[data-ds-theme="dark"] .active\:bg-slate-100:active{background-color:var(--u-soft2)}
 html[data-ds-theme="dark"] .disabled\:bg-slate-100:disabled{background-color:var(--u-hair)}
+
+/* 스테이징 시안: 어두운 화면에서 큰 요약 상자(보유 자산 등)가 밝은 하늘색으로 꽉 차 글씨·구분선이 묻히던 것 —
+   짙은 바탕에 대표색을 은은하게 깔고, 글씨는 밝게·구분선은 또렷하게. (작은 배지·버튼은 그대로) */
+html[data-ds-theme="dark"] .rounded-\[12px\].bg-\[\#0C1E36\]{background:linear-gradient(160deg,color-mix(in srgb,var(--u-acc) 24%,#15161B),color-mix(in srgb,var(--u-acc) 9%,#15161B))!important;border:1px solid color-mix(in srgb,var(--u-acc) 42%,transparent);border-radius:22px!important;color:#F4F3EF!important;box-shadow:0 18px 40px -26px color-mix(in srgb,var(--u-acc) 80%,transparent)}
+html[data-ds-theme="dark"] .rounded-\[12px\].bg-\[\#0C1E36\] :is(.text-slate-300,.text-slate-400,.text-slate-200){color:rgba(244,243,239,.7)!important}
+html[data-ds-theme="dark"] .rounded-\[12px\].bg-\[\#0C1E36\] :is(.num,.font-extrabold,.font-bold):not(.text-slate-300):not(.text-slate-400){color:#FFFFFF!important}
+html[data-ds-theme="dark"] .rounded-\[12px\].bg-\[\#0C1E36\] .border-white\/15{border-color:rgba(244,243,239,.2)!important}
+html[data-ds-theme="dark"] .rounded-\[12px\].bg-\[\#0C1E36\] .num.mt-1\.5{color:var(--u-acc)!important;font-size:30px;letter-spacing:-.03em}
+/* 밝은 화면: 짙은 대표색 바탕 위 보조 글씨도 충분히 밝게 */
+html:not([data-ds-theme="dark"]) .rounded-\[12px\].bg-\[\#0C1E36\]{border-radius:22px!important}
+html:not([data-ds-theme="dark"]) .rounded-\[12px\].bg-\[\#0C1E36\] :is(.text-slate-300,.text-slate-400){color:rgba(255,255,255,.82)!important}
