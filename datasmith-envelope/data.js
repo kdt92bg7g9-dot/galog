@@ -7,7 +7,7 @@
   var GIFTS = [['cash', '현금'], ['gift', '선물'], ['wreath', '화환·조화'], ['etc', '기타']];
   var DIRS = [['out', '보낸 경조사비'], ['in', '받은 경조사비']];
   function nameOf(list, k) { for (var i = 0; i < list.length; i++) if (list[i][0] === k) return list[i][1]; return k; }
-  var KO = { kind: function (k) { return nameOf(KINDS, k); }, kindOf: function (r) { if (r && r.kind === 'etc') { if (r.kind_label) return r.kind_label; var m = /^\[([^\]]{1,20})\]/.exec(r.memo || ''); if (m) return m[1]; } return nameOf(KINDS, r && r.kind); }, rel: function (k) { return nameOf(RELS, k); }, gift: function (k) { return nameOf(GIFTS, k); }, dir: function (k) { return nameOf(DIRS, k); } };
+  var KO = { kind: function (k) { return nameOf(KINDS, k); }, kindOf: function (r) { if (r && r.kind === 'etc') { if (r.kind_label) return r.kind_label; var m = /^\[([^\]]{1,20})\]/.exec(r.memo || ''); if (m) return m[1]; } return nameOf(KINDS, r && r.kind); }, rel: function (k) { return nameOf(RELS, k); }, gift: function (k) { return nameOf(GIFTS, k); }, giftOf: function (r) { return r && r.gift === 'etc' && r.gift_label ? r.gift_label : nameOf(GIFTS, (r && r.gift) || 'cash'); }, dir: function (k) { return nameOf(DIRS, k); } };
 
   /* ---------- 값 해석 (한글·영문·약어 모두 허용) ---------- */
   function has(s, words) { for (var i = 0; i < words.length; i++) if (s.indexOf(words[i]) >= 0) return true; return false; }
@@ -102,7 +102,7 @@
     else if (a < 0 || a > 1e9) { err.push('금액 범위를 벗어났습니다'); a = 0; }
     else if (a > 0 && a < 1000) warn.push('금액이 ' + a + '원입니다. 만원 단위가 맞나요?');
     e.amount = a;
-    e.direction = pDir(raw.direction); e.kind = pKind(raw.kind) || 'etc'; (function () { var lab = String(raw.kind_label || '').trim(); if (!lab && e.kind === 'etc') { var t = String(raw.kind == null ? '' : raw.kind).trim(); if (t && !/^(etc|기타|그외|그 외|기타 경조사)$/i.test(t)) lab = t; } e.kind_label = e.kind === 'etc' && lab ? lab.replace(/\s+/g, ' ').slice(0, 20) : ''; })(); e.relation = pRel(raw.relation); e.gift = pGift(raw.gift); e.attended = pBool(raw.attended); e.invited = pInv(raw.invited);
+    e.direction = pDir(raw.direction); e.kind = pKind(raw.kind) || 'etc'; (function () { var lab = String(raw.kind_label || '').trim(); if (!lab && e.kind === 'etc') { var t = String(raw.kind == null ? '' : raw.kind).trim(); if (t && !/^(etc|기타|그외|그 외|기타 경조사)$/i.test(t)) lab = t; } e.kind_label = e.kind === 'etc' && lab ? lab.replace(/\s+/g, ' ').slice(0, 20) : ''; })(); e.relation = pRel(raw.relation); e.gift = pGift(raw.gift); e.gift_label = e.gift === 'etc' ? String(raw.gift_label || '').replace(/\s+/g, ' ').trim().slice(0, 20) : ''; e.attended = pBool(raw.attended); e.invited = pInv(raw.invited);
     var memo = String(raw.memo == null ? '' : raw.memo).replace(/\s+/g, ' ').trim();
     if (memo.length > 200) { memo = memo.slice(0, 200); warn.push('메모가 길어 200자로 줄였습니다'); }
     e.memo = memo;
@@ -175,7 +175,7 @@
   function csvCell(v) { var s = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }   // 엑셀 수식 실행 방지(' 접두)
   function toCsv(rows) {
     var head = ['날짜', '방향', '구분', '이름', '관계', '금액', '형태', '참석', '초대', '메모'];
-    var lines = [head.join(',')].concat(rows.map(function (r) { return [r.event_date === UNK ? '' : r.event_date, KO.dir(r.direction), KO.kindOf(r), r.person, KO.rel(r.relation), r.amount, KO.gift(r.gift), r.attended ? '참석' : '불참', r.invited === false ? '미초대' : '초대', r.memo || ''].map(csvCell).join(','); }));
+    var lines = [head.join(',')].concat(rows.map(function (r) { return [r.event_date === UNK ? '' : r.event_date, KO.dir(r.direction), KO.kindOf(r), r.person, KO.rel(r.relation), r.amount, KO.giftOf(r), r.attended ? '참석' : '불참', r.invited === false ? '미초대' : '초대', r.memo || ''].map(csvCell).join(','); }));
     return '﻿' + lines.join('\r\n');
   }
   var TEMPLATE = '﻿날짜,방향,구분,이름,관계,금액,형태,참석,메모\r\n2024-05-18,보냄,결혼,김민준,친구,100000,현금,참석,대학 동기\r\n2024-09-02,보냄,장례,박서연,직장,50000,현금,불참,팀 동료 부친상\r\n2025-03-09,받음,결혼,이지우,친척,300000,현금,참석,내 결혼식\r\n';

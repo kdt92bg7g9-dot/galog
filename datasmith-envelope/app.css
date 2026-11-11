@@ -252,3 +252,15 @@ b.nm .nab{flex:none;white-space:nowrap}
   .rb{width:34px;height:34px;padding:0;margin-right:10px;justify-content:center;gap:0;font-size:0;border-radius:50%;border:1px solid var(--hair2)}
   .rb svg{width:15px;height:15px}
 }
+
+/* 형태 빠른 고르기(검색창 아래 한 줄) · 양식의 ⓘ 풀이 (v3.14.30) */
+.ft-gift{display:flex;gap:6px;margin-top:10px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:1px}
+.ft-gift::-webkit-scrollbar{display:none}
+.ft-gift button{flex:none;font:inherit;font-size:12.5px;font-weight:600;min-height:32px;padding:0 13px;border-radius:999px;border:1px solid var(--hair2,rgba(127,127,127,.35));background:none;color:var(--mid);cursor:pointer;white-space:nowrap;transition:background-color .15s,color .15s,transform .12s}
+.ft-gift button:active{transform:scale(.95)}
+.ft-gift button[aria-pressed=true]{background:var(--gold);border-color:transparent;color:var(--u-on,#111);font-weight:700}
+.fi-b{appearance:none;-webkit-appearance:none;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:16px;height:16px;min-width:16px;min-height:16px;padding:0;margin:0 0 0 6px;border-radius:50%;border:1.2px solid currentColor;background:none;color:var(--mid);font:italic 700 10px/1 Georgia,"Times New Roman",serif;opacity:.75;cursor:pointer;vertical-align:middle}
+.fi-b[aria-expanded=true]{opacity:1;color:var(--gold)}
+.fi-t{margin:8px 0 0;padding:8px 10px;border-radius:10px;border:1px solid var(--hair2,rgba(127,127,127,.3));font-size:12px;line-height:1.5;color:var(--mid)}
+label.chk{align-items:center!important;padding:11px 14px!important}
+label.chk em:not([hidden]){margin-top:6px}

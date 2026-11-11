@@ -235,8 +235,8 @@ html[data-ds-brand] :is(.tabs,.ds-tabs) button:is(.tab-input,[aria-label="입력
 .glv:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 
 /* 아이폰에서 날짜·시간 입력칸이 카드 밖으로 넘치던 문제(모든 서비스 공통) */
-input[type="date"],input[type="time"],input[type="datetime-local"],input[type="month"]{-webkit-appearance:none;appearance:none;box-sizing:border-box;min-width:0;max-width:100%;width:100%;display:block}
-input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date-and-time-value,input[type="datetime-local"]::-webkit-date-and-time-value,input[type="month"]::-webkit-date-and-time-value{text-align:left;margin:0}
+input[type="date"],input[type="time"],input[type="datetime-local"],input[type="month"]{-webkit-appearance:none;appearance:none;box-sizing:border-box;min-width:0;max-width:100%;width:100%;display:flex;align-items:center}
+input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date-and-time-value,input[type="datetime-local"]::-webkit-date-and-time-value,input[type="month"]::-webkit-date-and-time-value{text-align:left;margin:0;min-height:1.3em;display:flex;align-items:center}
 
 /* Pet 알러지 체크리스트: 고른 칩의 글자가 바탕에 묻히던 문제 — 옅은 서비스 색 바탕 + 밝은 글자 */
 html[data-ds-service="pet"] .chip.sig.on{background:color-mix(in srgb,var(--u-acc,#8FD0B4) 16%,transparent)!important;border-color:var(--u-acc,#8FD0B4)!important;color:var(--u-ink,#F4F3EF)!important;box-shadow:none!important;font-weight:600}
