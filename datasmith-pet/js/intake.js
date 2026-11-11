@@ -181,6 +181,14 @@ window.DS_PET_INTAKE = (function () {
       '.mi-list .act-row .tiny{margin-top:2px;line-height:1.55}',
       '.mi-list .linkbtn{padding:7px 8px;flex:none}',
       '.mi-list .act-ic{flex:none}',
+      '.mi-bowl{display:flex;align-items:center;gap:14px;margin:4px 0 12px}',
+      '.mi-bowl svg{flex:none;width:112px;height:auto}',
+      '.mi-bowl .bw{fill:var(--sky,#6BB6E8)}',
+      '.mi-bowl .bw.mv{animation:mi-wl .9s cubic-bezier(.3,.7,.3,1) both}',
+      '@keyframes mi-wl{from{transform:translateY(var(--from))}to{transform:translateY(var(--to))}}',
+      '.mi-bowl .bt{font-size:12.5px;line-height:1.65;color:var(--ink-2)}',
+      '.mi-bowl .bt b{color:var(--ink);font-weight:700}',
+      '@media(prefers-reduced-motion:reduce){.mi-bowl .bw.mv{animation:none}}',
       '@media(max-width:480px){.mi-list .act-row{padding:10px 12px}}'
     ].join('');
     document.head.appendChild(st);
@@ -229,7 +237,7 @@ window.DS_PET_INTAKE = (function () {
     if (kind === 'bowl') { if (!(c.bowlMl > 0)) { toast('먼저 그릇에 채우는 양을 설정해 주세요'); return; } ml = c.bowlMl; }
     else { const d = drinkEst(); if (!d) { toast('체중을 먼저 등록하면 자동으로 계산돼요. 또는 1회 마신 양을 직접 입력해 주세요'); return; } ml = d.ml; }
     waters().push({ id: uid(), ts: new Date().toISOString(), ml, method: '물그릇', est: true, memo: kind === 'bowl' ? '그릇 다 마심(채운 양 기준)' : '마셨어요(자동 추정)' });
-    save(); render(); toast('물 ' + ml + 'ml 기록했어요 (추정값)');
+    save(); render(); toast('물 ' + ml + 'ml(1회 추정) 기록했어요');
   }
   function saveWaterCfg() {
     const n = (id) => { const v = Number((document.getElementById(id) || {}).value); return v > 0 ? v : 0; };
@@ -242,21 +250,39 @@ window.DS_PET_INTAKE = (function () {
     const basis = t.basis ? ('체중 ' + t.basis.weightKg + 'kg × ' + t.basis.perKg + 'ml/kg' + (t.basis.foodWaterMl != null ? ' − 음식 수분 ' + t.basis.foodWaterMl + 'ml' : '') + (t.basis.adj && t.basis.adj.indexOf('활동량 보정 +10%') >= 0 ? ' + 활동량 10%' : '')) : '';
     return '<div class="sec-head"><h2>물 마셨어요 · 자동 계산</h2><span class="rule"></span></div>' +
       '<div class="card" style="padding:14px 18px">' +
-      '<div class="tiny" style="color:var(--ink-2);line-height:1.7">마신 양을 일일이 잴 수 없으니, 마셨을 때 한 번만 눌러 주세요. 하루 목표를 마신 횟수로 나눈 양이 더해져요(추정값).</div>' +
-      '<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn btn-primary" data-iact="w-quick"' + (d ? '' : ' disabled') + '>물 마셨어요 ' + (d ? '+' + d.ml + 'ml' : '') + '</button>' +
+      '<div class="tiny" style="color:var(--ink-2);line-height:1.7">마신 양을 일일이 잴 수 없으니, 마셨을 때 한 번만 눌러 주세요. 「하루 목표」는 하루 전체에 마실 양이고, 한 번 누르면 그 양을 마시는 횟수로 나눈 「1회 추정량」만 더해져요(추정값).</div>' +
+      '<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn btn-primary" data-iact="w-quick"' + (d ? '' : ' disabled') + '>물 마셨어요 · ' + (d ? '1회 +' + d.ml + 'ml' : '1회 추정량 계산 전') + '</button>' +
       (c.bowlMl > 0 ? '<button class="btn btn-line" data-iact="w-quick" data-v="bowl">그릇 다 마셨어요 +' + c.bowlMl + 'ml</button>' : '') + '</div>' +
-      (d ? '<div class="tiny" style="margin-top:8px;color:var(--ink-3);line-height:1.7">1회 ' + d.ml + 'ml = ' + (d.src === 'manual' ? '직접 입력한 값' : '하루 목표 ' + t.goal + 'ml ÷ 하루 ' + d.times + '번 마신다고 가정') + '</div>' : '<div class="tiny" style="margin-top:8px;color:var(--ink-3)">체중(프로필 또는 체중 기록)을 등록하면 자동 계산돼요.</div>') +
+      (d ? '<div class="tiny" style="margin-top:8px;color:var(--ink-3);line-height:1.7">1회 추정량 ' + d.ml + 'ml = ' + (d.src === 'manual' ? '직접 입력한 값(한 번에 마시는 양)' : '하루 목표 ' + t.goal + 'ml(하루 전체) ÷ 하루 ' + d.times + '번 마신다고 가정') + '</div>' : '<div class="tiny" style="margin-top:8px;color:var(--ink-3)">체중(프로필 또는 체중 기록)을 등록하면 자동 계산돼요.</div>') +
       '<div class="grid2" style="margin-top:12px"><div class="field"><label>그릇에 새로 갈아 주는 양 (ml)</label>' + inp('iwc-bowl', c.bowlMl, '예: 300') + '</div>' +
-      '<div class="field"><label>하루 목표 직접 입력 (ml)</label>' + inp('iwc-goal', c.goalMl, t.auto != null ? '자동 ' + t.auto : (t.goal != null ? '자동 ' + t.goal : '비우면 자동')) + '</div></div>' +
+      '<div class="field"><label>하루 목표 직접 입력 (ml · 하루 전체)</label>' + inp('iwc-goal', c.goalMl, t.auto != null ? '자동 ' + t.auto : (t.goal != null ? '자동 ' + t.goal : '비우면 자동')) + '</div></div>' +
       '<div class="grid2" style="margin-top:10px"><div class="field"><label>하루 마시는 횟수 (가정)</label>' + inp('iwc-times', c.times, '6') + '</div>' +
-      '<div class="field"><label>1회 마신 양 직접 입력 (ml)</label>' + inp('iwc-drink', c.drinkMl, d ? '자동 ' + d.ml : '비우면 자동') + '</div></div>' +
+      '<div class="field"><label>1회 마신 양 직접 입력 (ml · 한 번에)</label>' + inp('iwc-drink', c.drinkMl, d ? '자동 ' + d.ml : '비우면 자동') + '</div></div>' +
       '<div class="row" style="margin-top:12px"><button class="btn btn-line" data-iact="w-cfg-save">설정 저장</button></div>' +
       '<div class="tiny" style="margin-top:12px;color:var(--ink-3);line-height:1.75"><b style="color:var(--ink-2)">어떤 공식인가요</b><br>' +
-      '· 하루 목표 = 체중 × 55ml(강아지) · 50ml(고양이). 수의영양학에서 일반 참고 범위로 널리 인용되는 값(강아지 약 50~60ml/kg, 고양이 약 40~60ml/kg)의 중간값이에요.<br>' +
+      '· 하루 목표(하루 전체) = 체중 × 55ml(강아지) · 50ml(고양이). 수의영양학에서 일반 참고 범위로 널리 인용되는 값(강아지 약 50~60ml/kg, 고양이 약 40~60ml/kg)의 중간값이에요.<br>' +
       '· 습식·수분 함량을 등록한 사료를 먹인 날은 음식으로 먹은 수분만큼 빼고, 최근 7일 산책이 하루 평균 60분 이상이면 10% 더해요.<br>' +
       (mr && mr.mer ? '· 대조값: 미국 NRC(2006) 「개·고양이 영양 요구량」은 물 필요량을 대사 에너지 1kcal당 약 1ml로 봐요. 이 아이의 권장 ' + mr.mer + 'kcal 기준 약 ' + mr.mer + 'ml(음식 속 수분 포함)예요.<br>' : '') +
       (basis ? '· 지금 계산: ' + esc(basis) + (t.manual ? ' → 직접 입력한 ' + t.goal + 'ml 사용 중' : ' = ' + t.goal + 'ml') + '<br>' : '') +
       '· 더운 날, 습식 위주 식사, 운동량, 나이·건강 상태에 따라 실제 필요량은 달라요. 참고용이며 진단이 아니에요. 갑자기 많이 마시거나 거의 안 마시면 수의사와 상담해 주세요.</div></div>';
+  }
+  /* 강아지 물그릇 아이콘: 하루 목표를 「마시는 횟수」 칸으로 나눠, 물 마셨어요를 누를 때마다 한 칸씩 줄어요(물그릇이 바닥나는 그림) */
+  let bowlUid = 0, bowlPrev = null;
+  function bowlCard(t, tw) {
+    const c = waterCfg();
+    if (!(t && t.goal > 0)) return '';
+    const n = c.times, used = Math.min(n, Math.round(tw.ml / t.goal * n)), left = n - used, frac = left / n;
+    const H = 38, to = Math.round((1 - frac) * H), from = bowlPrev == null ? to : bowlPrev;
+    bowlPrev = to;
+    const id = 'mib' + (++bowlUid), body = 'M10 22H110Q108 62 60 64Q12 62 10 22Z';
+    return '<div class="mi-bowl"><svg viewBox="0 0 120 76" role="img" aria-label="물그릇 남은 물 ' + left + '/' + n + '칸">' +
+      '<defs><clipPath id="' + id + '"><path d="' + body + '"/></clipPath></defs>' +
+      '<g clip-path="url(#' + id + ')"><rect class="bw' + (from !== to ? ' mv' : '') + '" x="0" y="24" width="120" height="60" style="--from:' + from + 'px;--to:' + to + 'px;transform:translateY(' + to + 'px)"/></g>' +
+      '<path d="' + body + '" fill="none" stroke="var(--ink-2,#555)" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="M6 22H114" stroke="var(--ink-2,#555)" stroke-width="4" stroke-linecap="round"/>' +
+      '<path d="M40 68H80" stroke="var(--ink-2,#555)" stroke-width="4" stroke-linecap="round"/>' +
+      (left === 0 ? '<text x="60" y="50" text-anchor="middle" font-size="11" fill="var(--ink-2,#555)">바닥!</text>' : '') +
+      '</svg><div class="bt"><b>물그릇 ' + left + '/' + n + '칸 남음</b><br>하루 목표 ' + t.goal + 'ml를 ' + n + '번으로 나눠, 「물 마셨어요」를 누를 때마다 한 칸씩 줄어요.<br>오늘 마신 합계 ' + tw.ml + 'ml' + (left === 0 ? ' · 오늘 목표를 다 채웠어요' : '') + '</div></div>';
   }
   function todayWater() {
     const k = dkey();
@@ -282,8 +308,8 @@ window.DS_PET_INTAKE = (function () {
     const k7 = windowAvg(kcalByDay(s.logs || []), 0, 7);
     const an = analyses({ waters: waters(), logs: s.logs || [], walks: s.walks || [], weights: s.weights || [], target: t.goal });
     const wLine = tw.recs.length
-      ? ('오늘 ' + tw.ml + 'ml 기록' + (t.goal != null ? ' · 참고 목표 ' + t.goal + 'ml · 달성률 ' + (ach ? ach.rate : '-') + '%' : ''))
-      : '아직 기록이 없어요' + (t.goal != null ? ' (참고 목표 ' + t.goal + 'ml)' : '');
+      ? ('오늘 ' + tw.ml + 'ml 기록' + (t.goal != null ? ' · 하루 목표 ' + t.goal + 'ml · 달성률 ' + (ach ? ach.rate : '-') + '%' : ''))
+      : '아직 기록이 없어요' + (t.goal != null ? ' (하루 목표 ' + t.goal + 'ml)' : '');
     const split = mealSplit(s.logs || [], dkey());
     const fLine = tk.recs.length
       ? ('오늘 총 ' + Math.round(tk.kcal) + 'kcal · ' + Math.round(tk.grams) + 'g · ' + tk.recs.length + '회' + (split.length ? ' — ' + split.map((x) => esc(x.label) + ' ' + x.kcal).join(' · ') : ''))
@@ -291,12 +317,13 @@ window.DS_PET_INTAKE = (function () {
     return '' +
       '<div class="sec-head"><h2>오늘의 수분</h2><span class="rule"></span><span class="side"><button class="linkbtn" data-act="route" data-v="water">상세 보기</button></span></div>' +
       '<div class="card" style="padding:14px 18px;cursor:pointer" data-act="route" data-v="water">' +
-      stat('오늘 음수량', (tw.recs.length ? tw.ml + '<small>ml</small>' : '—') ) +
-      stat('참고 목표', t.goal != null ? t.goal + '<small>ml</small>' : '—') +
+      stat('오늘 마신 합계', (tw.recs.length ? tw.ml + '<small>ml</small>' : '—') ) +
+      stat('하루 목표(하루 전체)', t.goal != null ? t.goal + '<small>ml</small>' : '—') +
+      bowlCard(t, tw) +
       '<div class="tiny" style="color:var(--ink-3);line-height:1.6">' + esc(wLine) + (w7 ? ' · 최근 7일 평균 ' + w7.avg + 'ml' : '') + '</div>' +
       (an.length ? '<div class="tiny" style="margin-top:6px;color:var(--ink-2)">' + esc(an[0]) + '</div>' : '') +
       '</div>' +
-      (drinkEst() ? '<div style="margin-top:8px"><button class="btn btn-line btn-sm" data-iact="w-quick">물 마셨어요 +' + drinkEst().ml + 'ml (추정)</button></div>' : '') +
+      (drinkEst() ? '<div style="margin-top:8px"><button class="btn btn-line btn-sm" data-iact="w-quick">물 마셨어요 · 1회 +' + drinkEst().ml + 'ml (추정)</button></div>' : '') +
       '<div class="sec-head"><h2>오늘의 급여 · 칼로리</h2><span class="rule"></span><span class="side"><button class="linkbtn" data-act="route" data-v="food">상세 보기</button></span></div>' +
       '<div class="card" style="padding:14px 18px;cursor:pointer" data-act="route" data-v="food">' +
       stat('오늘 섭취 칼로리', (tk.recs.length ? Math.round(tk.kcal) + '<small>kcal</small>' : '—')) +
@@ -320,11 +347,12 @@ window.DS_PET_INTAKE = (function () {
     return '' +
       '<div class="sec-head"><h2>음수량</h2><span class="rule"></span><span class="side"><button class="btn btn-primary btn-sm" data-iact="w-add">＋ 기록 추가</button></span></div>' +
       '<div class="card" style="padding:14px 18px">' +
-      stat('오늘 실제 음수량', tw.recs.length ? tw.ml + '<small>ml</small>' : '기록 없음') +
-      stat('오늘 참고 목표', t.goal != null ? t.goal + '<small>ml</small>' : '—') +
+      stat('오늘 마신 합계', tw.recs.length ? tw.ml + '<small>ml</small>' : '기록 없음') +
+      stat('하루 목표(하루 전체)', t.goal != null ? t.goal + '<small>ml</small>' : '—') +
+      bowlCard(t, tw) +
       (t.goal == null ? '<div class="tiny" style="color:var(--ink-3)">' + esc(t.reason || '') + ' 몸무게 기록을 먼저 등록해 주세요. 임의로 만든 값은 보여 드리지 않아요.</div>' : '') +
       (ach ? stat('목표 대비', (ach.lack ? '−' + ach.lack : '+' + ach.over) + '<small>ml · 달성률 ' + ach.rate + '%</small>') : '') +
-      (t.basis ? '<div class="tiny" style="color:var(--ink-3);line-height:1.7">참고 기준 — 체중 ' + t.basis.weightKg + 'kg(' + esc(fmtLong(t.basis.weightDate)) + ' 측정) × ' + t.basis.perKg + 'ml/kg' + (t.basis.foodWaterMl != null ? ' · 음식 수분 ' + t.basis.foodWaterMl + 'ml 제외' : ' · 사료 수분 함량 미등록 (추정하지 않아요)') + (t.basis.adj && t.basis.adj.length ? ' · ' + esc(t.basis.adj.join(', ')) : '') + '. 수의학적 일반 참고 범위이며 처방이 아닙니다.</div>' : '') +
+      (t.basis ? '<div class="tiny" style="color:var(--ink-3);line-height:1.7">하루 목표 계산 기준(한 번에 마시는 양이 아니에요) — 체중 ' + t.basis.weightKg + 'kg(' + esc(fmtLong(t.basis.weightDate)) + ' 측정) × ' + t.basis.perKg + 'ml/kg' + (t.basis.foodWaterMl != null ? ' · 음식 수분 ' + t.basis.foodWaterMl + 'ml 제외' : ' · 사료 수분 함량 미등록 (추정하지 않아요)') + (t.basis.adj && t.basis.adj.length ? ' · ' + esc(t.basis.adj.join(', ')) : '') + '. 수의학적 일반 참고 범위이며 처방이 아닙니다.</div>' : '') +
       stat('최근 7일 평균', w7 ? w7.avg + '<small>ml · 기록 ' + w7.days + '일</small>' : '—') +
       stat('최근 30일 평균', w30 ? w30.avg + '<small>ml · 기록 ' + w30.days + '일</small>' : '—') +
       '</div>' +
