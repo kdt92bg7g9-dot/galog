@@ -245,3 +245,5 @@ html:not([data-ds-theme="dark"]) .rounded-\[12px\].bg-\[\#0C1E36\] :is(.text-sla
 
 /* 규격 v2(2026-11-12): Asset 은 글씨가 10~13px 로 다른 서비스보다 작아서, 본문 전체를 1.15배로 키워 같은 눈금(제목 15·본문 12·큰 숫자 25)에 맞춰요. 탭·상단바는 그대로. */
 main>*{zoom:1.15}
+/* 좌우 여백을 다른 서비스와 같게(바깥 틀의 여백 겹침 제거) */
+div.mx-auto.w-full:has(>main){padding-left:0!important;padding-right:0!important;max-width:880px!important}

@@ -484,6 +484,31 @@ function __dsMountSvc() {
      인증 확인 전에도 바는 즉시 렌더되고, 세션 확인 후 알림 수만 채웁니다(전체가 숨어지지 않음).
    · 현재 위치는 window.DS_NAV.setLoc('표시명') 으로 페이지가 직접 갱신할 수도 있습니다.
    ============================================================ */
+/* 서비스 진입 연출(v3.13.2 시안): 「/」가 커지며 홀로그램으로 빛나다가 그 서비스의 로고로 바뀌고 작아져요.
+   다른 화면에서 서비스로 들어올 때만(새로고침·같은 서비스 안 이동은 생략), 약 1.8초. 움직임 줄이기 설정이면 생략. */
+(function () { try {
+  var m = /^\/datasmith-(asset|pet|cv|workout|business|envelope)(\/|$)/.exec(location.pathname); if (!m || !window.DS_LOGO || !window.DS_LOGO.bare) return;
+  var k = m[1], last = ''; try { last = sessionStorage.getItem('ds-splash') || ''; sessionStorage.setItem('ds-splash', k); } catch (e) {}
+  if (last === k || (window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches) || window.top !== window.self) return;
+  var st = document.createElement('style');
+  st.textContent = '#ds-splash{position:fixed;inset:0;z-index:2147483646;display:grid;place-items:center;background:#0A0A0B;color:#F4F3EF;visibility:visible!important;animation:dsSpOut .4s ease 1.45s forwards}'
+    + '#ds-splash>*{grid-area:1/1}'
+    + '#ds-splash .s{width:26px;height:52px;clip-path:polygon(62% 0,100% 0,38% 100%,0 100%);background:linear-gradient(115deg,#7DF9FF 0%,#C3B4F2 18%,#FF8AD8 36%,#FFE27A 54%,#7DFFB2 72%,#7DF9FF 90%,#C3B4F2 100%);background-size:320% 320%;animation:dsSpHolo .5s linear infinite,dsSpSlash 1.1s cubic-bezier(.3,.8,.3,1) forwards}'
+    + '#ds-splash .g{position:absolute;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(195,180,242,.35),rgba(125,249,255,.12) 45%,transparent 70%);filter:blur(6px);animation:dsSpGlow 1.1s ease forwards}'
+    + '#ds-splash .l{opacity:0;line-height:0;animation:dsSpLogo .75s cubic-bezier(.2,1.1,.3,1) .85s forwards}'
+    + '@keyframes dsSpHolo{0%{background-position:0% 50%}100%{background-position:100% 50%}}'
+    + '@keyframes dsSpSlash{0%{opacity:0;transform:scale(.5)}18%{opacity:1;transform:scale(1.2)}70%{opacity:1;transform:scale(3.4)}100%{opacity:0;transform:scale(4.2)}}'
+    + '@keyframes dsSpGlow{0%{opacity:0;transform:scale(.4)}60%{opacity:1;transform:scale(2.2)}100%{opacity:0;transform:scale(2.8)}}'
+    + '@keyframes dsSpLogo{0%{opacity:0;transform:scale(2.6)}40%{opacity:1}100%{opacity:1;transform:scale(1)}}'
+    + '@keyframes dsSpOut{to{opacity:0;visibility:hidden}}';
+  document.head.appendChild(st);
+  var d = document.createElement('div'); d.id = 'ds-splash'; d.setAttribute('aria-hidden', 'true');
+  d.innerHTML = '<i class="g"></i><i class="s"></i><span class="l">' + window.DS_LOGO.bare(k, 64) + '</span>';
+  document.documentElement.appendChild(d);
+  setTimeout(function () { d.style.pointerEvents = 'none'; }, 1450);
+  setTimeout(function () { d.remove(); st.remove(); }, 2000);
+} catch (e) {} })();
+
 function __dsMountCbar() {
   if (window.__DS_NAV_NOBAR) return;
   if (document.getElementById('ds-cbar')) return;
