@@ -119,7 +119,7 @@
       if (editing) { b.classList.add('ed'); b.insertAdjacentHTML('beforeend', '<span class="mv" data-dsf-mv="-1" role="button" aria-label="앞으로">‹</span><span class="mv r" data-dsf-mv="1" role="button" aria-label="뒤로">›</span>'); }
       d.appendChild(b);
     });
-    var eb = document.createElement('button'); eb.type = 'button'; eb.className = 'ord'; eb.setAttribute('data-dsf-ord', '1'); eb.textContent = editing ? '완료' : '순서 편집'; d.appendChild(eb);
+    var eb = document.createElement('button'); eb.type = 'button'; eb.className = 'ord'; eb.setAttribute('data-dsf-ord', '1'); eb.textContent = editing ? '완료' : '편집'; d.appendChild(eb);
     root.classList.add('has-fold-dock');
   }
   function syncBar(bar) {

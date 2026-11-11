@@ -548,3 +548,12 @@ html[data-ds-theme="light"] #os-main details.os-info .oi-logo.lg-lt{display:bloc
 #os-dock.mac .mc.ed.off .bdg{background:var(--os-accent,#C3B4F2)!important;color:#111!important}
 #os-dock.mac .mc.ed .tip{opacity:.9}
 #os-dock.mac .mc.ed.off .tip{opacity:.4}
+
+/* 홈 「편집」을 서비스 화면의 「편집」과 같은 작은 알약으로(오른쪽 정렬, 글자만) — v3.14.7 */
+@media (max-width:700px){
+  #os-main #os-dock.mac .dk.mc.tool{justify-self:end;height:28px!important;min-height:28px;padding:0 10px!important;margin:0 4px 22px 0!important;border:0;background:rgba(127,127,127,.12);opacity:.75}
+  #os-main #os-dock.mac .dk.mc.tool .mi.t{display:none!important}
+  #os-main #os-dock.mac .dk.mc.tool .tip{font-size:11px;font-weight:600}
+  #os-main #os-dock.mac .dk.mc.tool.dkdone{opacity:1;background:var(--os-accent,#C3B4F2)}
+  #os-main #os-dock.mac .dk.mc.tool.dkdone .tip{color:#111;opacity:1!important}
+}
