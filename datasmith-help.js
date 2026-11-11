@@ -180,6 +180,14 @@
     var list = root.querySelectorAll ? root.querySelectorAll(SEL) : [];
     for (var i = 0; i < list.length; i++) apply(list[i]);
     if (root.matches && root.matches(LSEL)) labelInfo(root);
+    /* Asset 「나의 목표」: 점수 기준·안내 글은 화면에서 감추고(datasmith-unify-asset.css) ⓘ 로 보여 줘요 */
+    try {
+      var gp = document.querySelector('main>section.card.card-pad:has(ul.grid.grid-cols-3)'), cap = gp && gp.querySelector('.h-cap');
+      if (cap && !cap.querySelector('.dsi')) {
+        var tip = ''; Array.prototype.forEach.call(gp.children, function (n) { if (n.tagName === 'P' || (n.tagName === 'UL' && !n.classList.contains('grid') && !n.classList.contains('mt-1'))) tip += '<div style="margin:0 0 6px">' + (n.tagName === 'UL' ? Array.prototype.map.call(n.children, function (li) { return esc(txt(li)); }).join('<br>') : esc(txt(n))) + '</div>'; });
+        if (tip) cap.appendChild(infoBtn(tip, '나의 목표'));
+      }
+    } catch (e) {}
     if (root.tagName === 'BUTTON') delIcon(root);
     var bb = root.querySelectorAll ? root.querySelectorAll('button') : []; for (var b2 = 0; b2 < bb.length; b2++) delIcon(bb[b2]);
     var ll = root.querySelectorAll ? root.querySelectorAll(LSEL) : []; for (var j = 0; j < ll.length; j++) labelInfo(ll[j]);

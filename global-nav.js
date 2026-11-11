@@ -487,8 +487,10 @@ function __dsMountSvc() {
 /* 서비스 진입 연출(v3.13.2 시안): 「/」가 커지며 홀로그램으로 빛나다가 그 서비스의 로고로 바뀌고 작아져요.
    다른 화면에서 서비스로 들어올 때만(새로고침·같은 서비스 안 이동은 생략), 약 1.8초. 움직임 줄이기 설정이면 생략. */
 (function () { try {
-  var m = /^\/datasmith-(asset|pet|cv|workout|business|envelope)(\/|$)/.exec(location.pathname); if (!m || !window.DS_LOGO || !window.DS_LOGO.bare) return;
-  var k = m[1], last = ''; try { last = sessionStorage.getItem('ds-splash') || ''; sessionStorage.setItem('ds-splash', k); } catch (e) {}
+  var m = /^\/datasmith-(asset|pet|cv|workout|business|envelope)(\/|$)/.exec(location.pathname), home = /^\/(index\.html)?$/.test(location.pathname);
+  if ((!m && !home) || !window.DS_LOGO || !window.DS_LOGO.bare) return;
+  var k = m ? m[1] : 'home', last = ''; try { last = sessionStorage.getItem('ds-splash') || ''; sessionStorage.setItem('ds-splash', k); } catch (e) {}
+  if (home && !/^(asset|pet|cv|workout|business|envelope)$/.test(last)) return;      /* 홈은 서비스에서 돌아올 때만(반대 방향 연출) */
   if (last === k || (window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches) || window.top !== window.self) return;
   var st = document.createElement('style');
   st.textContent = '#ds-splash{position:fixed;inset:0;z-index:2147483646;display:grid;place-items:center;background:#0A0A0B;color:#F4F3EF;visibility:visible!important;animation:dsSpOut .4s ease 1.45s forwards}'
@@ -501,9 +503,15 @@ function __dsMountSvc() {
     + '@keyframes dsSpGlow{0%{opacity:0;transform:scale(.4)}60%{opacity:1;transform:scale(2.2)}100%{opacity:0;transform:scale(2.8)}}'
     + '@keyframes dsSpLogo{0%{opacity:0;transform:scale(2.6)}40%{opacity:1}100%{opacity:1;transform:scale(1)}}'
     + '@keyframes dsSpOut{to{opacity:0;visibility:hidden}}';
+  /* 반대 방향(서비스 → 홈): 서비스 로고가 커지며 사라지고, 「/」가 큰 상태에서 작아져요 */
+  if (home) st.textContent += '#ds-splash.rev .l{opacity:1;animation:dsSpLogoR .7s cubic-bezier(.4,0,.7,.4) forwards}'
+    + '#ds-splash.rev .s{opacity:0;animation:dsSpHolo .5s linear infinite,dsSpSlashR .95s cubic-bezier(.2,1,.3,1) .5s forwards}'
+    + '#ds-splash.rev .g{animation:dsSpGlow 1.1s ease .35s both}'
+    + '@keyframes dsSpLogoR{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(3)}}'
+    + '@keyframes dsSpSlashR{0%{opacity:0;transform:scale(4)}25%{opacity:1}100%{opacity:1;transform:scale(1)}}';
   document.head.appendChild(st);
-  var d = document.createElement('div'); d.id = 'ds-splash'; d.setAttribute('aria-hidden', 'true');
-  d.innerHTML = '<i class="g"></i><i class="s"></i><span class="l">' + window.DS_LOGO.bare(k, 64) + '</span>';
+  var d = document.createElement('div'); d.id = 'ds-splash'; d.setAttribute('aria-hidden', 'true'); if (home) d.className = 'rev';
+  d.innerHTML = '<i class="g"></i><i class="s"></i><span class="l">' + window.DS_LOGO.bare(home ? last : k, 64) + '</span>';
   document.documentElement.appendChild(d);
   setTimeout(function () { d.style.pointerEvents = 'none'; }, 1450);
   setTimeout(function () { d.remove(); st.remove(); }, 2000);
