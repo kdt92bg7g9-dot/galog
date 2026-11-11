@@ -18,12 +18,12 @@
     + '.ds-fold-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 10px;font-size:12.5px;opacity:.75}'
     + '.ds-fold-bar button{font:inherit;font-size:12.5px;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid currentColor;background:none;color:inherit;cursor:pointer}';
   /* 아이콘 타일(v3.13.2 시안): 접힌 항목을 줄 목록 대신 큰 네모 아이콘 + 한 단어로 모아 보여 주고, 누른 항목만 아래에 펼쳐요. */
-  css += '.ds-fold-dock{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:18px 6px;justify-items:center;margin:8px 0 18px;padding:6px 0}'
+  css += '.ds-fold-dock{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:14px 4px;justify-items:center;margin:8px 0 18px;padding:6px 0}'
     + '.ds-fold-dock button{display:flex;flex-direction:column;align-items:center;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}'
-    + '.ds-fold-dock em{display:grid;place-items:center;width:72px;height:72px;border-radius:22px;background:#0E0E11;border:1.5px solid rgba(244,243,239,.2);transition:transform .22s cubic-bezier(.2,1.3,.4,1),border-color .2s,background-color .2s}'
+    + '.ds-fold-dock em{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:#0E0E11;border:1.5px solid rgba(244,243,239,.2);transition:transform .22s cubic-bezier(.2,1.3,.4,1),border-color .2s,background-color .2s}'
     + 'html[data-ds-theme=light] .ds-fold-dock em{background:#fff;border-color:rgba(10,10,11,.14)}'
-    + '.ds-fold-dock em{color:var(--u-acc,var(--accent,var(--gold,#C3B4F2)))}.ds-fold-dock em .ds-mi{width:30px!important;height:30px!important;margin:0!important;color:inherit!important;background:currentColor!important}'
-    + '.ds-fold-dock b{margin-top:9px;font-size:12px;font-weight:600;line-height:1.3;opacity:.82;word-break:keep-all;text-align:center;max-width:96px}'
+    + '.ds-fold-dock em{color:var(--u-acc,var(--accent,var(--gold,#C3B4F2)))}.ds-fold-dock em .ds-mi{width:22px!important;height:22px!important;margin:0!important;color:inherit!important;background:currentColor!important}'
+    + '.ds-fold-dock b{margin-top:7px;font-size:11px;font-weight:600;line-height:1.3;opacity:.82;word-break:keep-all;text-align:center;max-width:84px}'
     + '.ds-fold-dock b::after{content:"";display:block;width:14px;height:3px;border-radius:2px;margin:6px auto 0;background:var(--u-acc,var(--accent,var(--gold,#C3B4F2)));opacity:0;transform:scaleX(.3);transition:opacity .2s,transform .25s cubic-bezier(.2,1.3,.4,1)}'
     + '.ds-fold-dock button[aria-pressed=true] em{border-color:var(--u-acc,var(--accent,var(--gold,#C3B4F2)));background:color-mix(in srgb,var(--u-acc,var(--accent,var(--gold,#C3B4F2))) 16%,#0E0E11)}'
     + '.ds-fold-dock button[aria-pressed=true] b{opacity:1}.ds-fold-dock button[aria-pressed=true] b::after{opacity:1;transform:none}'
@@ -35,7 +35,7 @@
     + '.has-fold-dock [data-dsf="1"]:has(>.ds-fold-h[aria-expanded="false"]){display:none!important}'
     + '.has-fold-dock .ds-fold-body:not([hidden]){animation:dsFoldIn .3s cubic-bezier(.2,1.1,.3,1)}'
     + '@keyframes dsFoldIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}'
-    + '@media (max-width:420px){.ds-fold-dock{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 2px}.ds-fold-dock em{width:62px;height:62px;border-radius:19px}.ds-fold-dock b{font-size:11.5px}}'
+    + '@media (max-width:420px){.ds-fold-dock{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 2px}.ds-fold-dock em{width:48px;height:48px;border-radius:15px}.ds-fold-dock b{font-size:10.5px}}'
     + '@media (prefers-reduced-motion:reduce){.ds-fold-dock em,.has-fold-dock .ds-fold-body{transition:none;animation:none}}';
   try { var st = document.createElement('style'); st.id = 'ds-fold-css'; st.textContent = css; document.head.appendChild(st); } catch (e) {}
 
