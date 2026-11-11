@@ -510,6 +510,7 @@ function __dsMountCbar() {
     + '<a class="cb-brand" href="/" aria-label="DATASMITH 홈">' + __dsLogo(svcKey, 'on-dark', 14) + '</a>'
     + '<span class="cb-loc" id="cb-loc"></span>'
     + '<span class="cb-sp"></span>'
+    + (isLogin ? '' : '<a class="cb-ic" href="/?panel=search" id="cb-search" aria-label="통합 검색"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4-4"/></svg></a>')
     + '<a class="cb-ic" href="/?panel=notif" id="cb-bell" aria-label="알림 센터로 이동"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="cb-unread" id="cb-unread" hidden></span></a>'
     + '<a class="cb-ic" href="/account.html" aria-label="내 계정"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></a>'
     + (isLogin ? '' : '<button type="button" class="cb-ic" id="cb-out" aria-label="로그아웃"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></button>');
@@ -554,7 +555,8 @@ function __dsMountCbar() {
     '#ds-cbar .cb-ic svg{width:19px;height:19px}',
     '#ds-cbar .cb-ic:hover,html[data-ds-themed="1"][data-ds-theme="light"] #ds-cbar .cb-ic:hover{background:rgba(244,243,239,.12);color:#fff}',
     '#ds-cbar .cb-ic:active{transform:scale(.92)}',
-    '#ds-cbar .cb-unread{top:4px;right:3px}',
+    '#ds-cbar .cb-unread,html[data-ds-themed="1"][data-ds-theme="light"] #ds-cbar .cb-unread{top:3px;right:3px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#C3B4F2;color:#0A0A0B;font-size:9px;font-weight:700;line-height:16px;box-shadow:0 0 0 2px #12121A}',
+    '#ds-cbar .cb-brand{min-width:46px!important;padding:0!important;margin-left:-2px}',
     '@media (max-width:560px){html{--ds-cbar-h:70px}#ds-cbar{padding-left:24px!important;padding-right:20px!important;gap:0}#ds-cbar .cb-ic{width:38px;height:38px}#ds-cbar::before{border-radius:16px;bottom:4px}}',
     '@media (prefers-reduced-motion:reduce){#ds-cbar .cb-brand:hover .ds-slash,#ds-cbar .cb-brand:hover .ds-bare .sl{animation:none}}'
   ].join('\n');
@@ -621,6 +623,7 @@ function __dsMountCbar() {
       var out = bar.querySelector('#cb-out');
       if (out) out.hidden = !s;
       if (!s) { var u = bar.querySelector('#cb-unread'); if (u) u.hidden = true; window.__dsCommonUnread = 0; return; }
+      try { window.__dsA2hsUid = s.user && s.user.id; if (window.__dsA2hs) window.__dsA2hs(window.__dsA2hsUid); else if (!document.querySelector('script[src*="install-prompt"]')) { var ip = document.createElement('script'); ip.src = '/install-prompt.js'; ip.defer = true; document.head.appendChild(ip); } } catch (e) {}
       return sb2.rpc('my_unread_count').then(function (ru) {
         var n = (ru && ru.data) || 0;
         window.__dsCommonUnread = n;

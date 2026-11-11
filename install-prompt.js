@@ -18,6 +18,14 @@
   var isMobile = isIOS || isAndroid || (window.matchMedia('(pointer: coarse)').matches && window.innerWidth < 900);
 
   var state = { deferred: null };
+  /* v3.13.2 시안: 서비스 화면에서는 그 서비스의 이름·아이콘으로, 계정당 한 번만(이 기기 기준) 안내합니다. */
+  var BK = document.documentElement.getAttribute('data-ds-brand') || '';
+  var m = /^\/datasmith-([a-z]+)\//.exec(location.pathname), SK = m ? m[1] : '';
+  var SV = (window.DS_SERVICES || []).filter(function (x) { return x.key === SK; })[0];
+  var NAME = SV ? SV.name : 'DATASMITH', UID = '';
+  function seen() { try { return !!(UID && localStorage.getItem('ds-a2hs:' + UID)); } catch (e) { return true; } }
+  function markSeen() { try { if (UID) localStorage.setItem('ds-a2hs:' + UID, '1'); } catch (e) {} }
+
 
   function hideForever() {
     try { localStorage.setItem(KEY, 'hide'); } catch (e) {}
@@ -35,17 +43,18 @@
       '.lvi-wrap{position:fixed;left:0;right:0;bottom:0;z-index:2147483000;display:flex;justify-content:center;' +
       'padding:0 16px calc(76px + env(safe-area-inset-bottom));pointer-events:none;' +
       'font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Segoe UI",Roboto,sans-serif}' +
-      '.lvi-card{pointer-events:auto;width:100%;max-width:420px;background:#FFFFFF;color:#101917;border:1px solid #DEE3DC;' +
-      'border-radius:14px;box-shadow:0 8px 40px -12px rgba(16,25,23,.35);padding:16px 18px;box-sizing:border-box;' +
+      '.lvi-card{pointer-events:auto;width:100%;max-width:400px;background:#22222B;color:#F4F3EF;border:1px solid rgba(244,243,239,.14);' +
+      'border-radius:20px;box-shadow:0 20px 44px -18px rgba(0,0,0,.75);padding:16px 16px 14px;box-sizing:border-box;' +
       'opacity:0;transform:translateY(12px);transition:opacity .25s ease,transform .25s ease}' +
-      '.lvi-t{font-size:14px;font-weight:700;line-height:1.5;margin:0}' +
-      '.lvi-d{font-size:12.5px;color:#3B4744;line-height:1.65;margin:6px 0 0;word-break:keep-all}' +
-      '.lvi-row{display:flex;gap:8px;margin-top:12px}' +
-      '.lvi-btn{flex:1;height:42px;min-width:0;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;padding:0 10px;margin:0;width:auto;letter-spacing:0;text-transform:none;border-radius:9px;border:1px solid #DEE3DC;background:#FFFFFF;color:#101917;' +
+      '.lvi-h{display:flex;align-items:center;gap:12px}.lvi-h i{flex:none;line-height:0}' +
+      '.lvi-t{font-size:14px;font-weight:700;line-height:1.45;margin:0}' +
+      '.lvi-d{font-size:12.5px;color:rgba(244,243,239,.7);line-height:1.6;margin:2px 0 0;word-break:keep-all}' +
+      '.lvi-row{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin-top:12px}' +
+      '.lvi-btn{height:40px;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;padding:0 14px;margin:0;width:auto;letter-spacing:0;text-transform:none;border-radius:999px;border:0;background:none;color:rgba(244,243,239,.62);' +
       'font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}' +
-      '.lvi-btn:hover{border-color:#C7D0C8}' +
-      '.lvi-btn.pri{background:#0F4A3F;border-color:#0F4A3F;color:#FFFFFF}' +
-      '.lvi-btn.pri:hover{background:#17604F}' +
+      '.lvi-btn:hover{color:#F4F3EF}' +
+      '.lvi-btn.pri{padding:0 20px;background:#F4F3EF;color:#111}' +
+      '.lvi-btn.pri:hover{background:#fff;color:#111}' +
       '@media (min-width:900px){.lvi-wrap{justify-content:flex-end;padding:0 24px 24px 16px}.lvi-card{max-width:360px}}';
     document.head.appendChild(st);
     var wrap = document.createElement('div');
@@ -62,14 +71,13 @@
     return wrap;
   }
   function askView() {
-    var t = isMobile ? '홈 화면에 추가할까요?' : '즐겨찾기에 추가할까요?';
-    var d = isMobile
-      ? '홈 화면에 DATASMITH 아이콘을 추가하면 앱처럼 바로 열 수 있어요.'
-      : '브라우저 즐겨찾기에 추가해 두면 언제든 바로 DATASMITH를 열 수 있어요.';
+    var t = isMobile ? '홈 화면에 ' + NAME + ' 추가' : NAME + ' 즐겨찾기 추가';
+    var d = isMobile ? '앱처럼 한 번에 열 수 있습니다.' : '다음부터 한 번에 열 수 있습니다.';
+    var mk = (SK && window.DS_LOGO && window.DS_LOGO.mark) ? window.DS_LOGO.mark(SK, 40) : '';
     var wrap = mount(
-      '<p class="lvi-t">' + t + '</p><p class="lvi-d">' + d + '</p>',
-      '<button type="button" class="lvi-btn pri" data-act="add">추가하기</button>' +
-      '<button type="button" class="lvi-btn" data-act="hide">숨기기</button>'
+      '<div class="lvi-h">' + (mk ? '<i>' + mk + '</i>' : '') + '<div><p class="lvi-t">' + t + '</p><p class="lvi-d">' + d + '</p></div></div>',
+      '<button type="button" class="lvi-btn" data-act="hide">닫기</button>' +
+      '<button type="button" class="lvi-btn pri" data-act="add">추가 방법 보기</button>'
     );
     wrap.addEventListener('click', function (ev) {
       var b = ev.target.closest ? ev.target.closest('button') : null;
@@ -89,10 +97,10 @@
   }
   function guideView() {
     var g = isAndroid
-      ? '브라우저 오른쪽 위 메뉴(점 세 개)에서 「홈 화면에 추가」를 누르면 홈 화면에 아이콘이 생겨요.'
+      ? '브라우저 오른쪽 위 메뉴에서 「홈 화면에 추가」를 누르면 ' + NAME + ' 아이콘이 생깁니다.'
       : (isIOS
-        ? '브라우저의 공유 버튼(모서리가 둥근 사각형에 위쪽 화살표)을 누르고 아래로 내려서 「홈 화면에 추가」를 눌러 주세요.'
-        : '브라우저에서 ' + (isMac ? '⌘(Cmd)+D' : 'Ctrl+D') + ' 를 누르면 지금 화면이 즐겨찾기에 추가돼요.');
+        ? '공유 버튼을 누른 뒤 「홈 화면에 추가」를 선택하면 ' + NAME + ' 아이콘이 생깁니다.'
+        : '브라우저에서 ' + (isMac ? '⌘(Cmd)+D' : 'Ctrl+D') + ' 를 누르면 지금 화면이 즐겨찾기에 추가됩니다.');
     var wrap = mount(
       '<p class="lvi-t">' + (isMobile ? '홈 화면에 추가하는 방법' : '즐겨찾기에 추가하는 방법') + '</p>' + (isMobile ? '<img src="/guide-' + (isAndroid ? 'android' : 'ios') + '.gif" alt="홈 화면에 추가하는 순서 안내" width="320" height="460" style="display:block;width:100%;max-width:260px;height:auto;margin:6px auto;border-radius:12px">' : '') + '<p class="lvi-d">' + g + '</p>',
       '<button type="button" class="lvi-btn pri" data-act="ok">확인</button>'
@@ -107,6 +115,7 @@
     var again = false;
     try { again = localStorage.getItem(KEY) === 'hide'; } catch (e) {}
     if (again) return;
+    if (SK) { if (!UID || seen()) return; markSeen(); }
     askView();
   }
   function boot() {
@@ -118,7 +127,8 @@
       state.deferred = e;
     });
     window.addEventListener('appinstalled', function () { hideForever(); });
-    setTimeout(show, 1800);
+    if (SK) { window.__dsA2hs = function (uid) { if (UID || !uid) return; UID = uid; setTimeout(show, 1800); }; if (window.__dsA2hsUid) window.__dsA2hs(window.__dsA2hsUid); }
+    else setTimeout(show, 1800);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();

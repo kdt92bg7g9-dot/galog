@@ -13,7 +13,7 @@
 
   var MIN = 100;          /* 이 글자 수보다 길면 접기 (휴대폰 약 3줄) */
   var SEL = '.sub,.note,.hint,.desc,.card>p,.m-body>p,.panel>p,.sheet p,.modal p,p.tiny,.muted';
-  var SKIP = '.warn,.err,.ds-help-skip,[data-nohelp],.toast,.kpi,.tabs,.ds-tabs,nav,header,footer,.dsh,#ds-te,#ds-rs,.foot,.ds-foot,label,button,a,table,.policy';
+  var SKIP = '.warn,.err,.ds-help-skip,[data-nohelp],.toast,.kpi,.tabs,.ds-tabs,nav,header,footer,.dsh,#ds-tour,#os-onb,#dsi-pop,#ds-te,#ds-rs,.foot,.ds-foot,label,button,a,table,.policy';
 
   var css = '.dsh-lead{display:inline}.dsh-lead[hidden],.dsh-more[hidden]{display:none!important}'
     + '.dsh-btn{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:0 8px;min-height:24px;border:1px solid var(--u-hair2,var(--hair2,rgba(127,127,127,.35)));border-radius:999px;background:none;color:var(--u-acc,var(--gold,inherit));font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;vertical-align:baseline;white-space:nowrap}'
@@ -35,6 +35,9 @@
     + '.dsh-chips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}'
     + '.dsh-chips span{display:inline-flex;align-items:center;min-height:26px;padding:0 10px;border-radius:999px;background:color-mix(in srgb,var(--u-acc,var(--gold,#C3B4F2)) 14%,transparent);color:var(--u-ink,var(--ink,inherit));font-size:12.5px;font-weight:600;white-space:nowrap}'
     + '@media (prefers-reduced-motion:reduce){#dsi-pop{animation:none}.dsi{transition:none}}';
+  css += '.dsx-del{display:inline-flex!important;align-items:center;justify-content:center;flex:none!important;width:38px!important;min-width:38px!important;height:38px!important;min-height:38px!important;padding:0!important;border-radius:50%!important;border:0!important;background:rgba(229,115,115,.12)!important;color:#E57373!important;cursor:pointer;transition:background-color .15s,transform .15s}'
+    + '.dsx-del:hover{background:rgba(229,115,115,.22)!important}.dsx-del:active{transform:scale(.92)}.dsx-del svg{display:block}'
+    + 'html[data-ds-theme=light] .dsx-del{color:#B3261E!important;background:rgba(179,38,30,.08)!important}';
   var st = document.createElement('style'); st.id = 'ds-help-css'; st.textContent = css; (document.head || document.documentElement).appendChild(st);
 
   var CIRC = '①②③④⑤⑥⑦⑧⑨⑩';
@@ -117,6 +120,14 @@
     return segs;
   }
 
+  /* 「삭제」 글자 버튼 → 휴지통 아이콘(이름은 화면 읽기 프로그램·툴팁에 그대로 남겨요). 확인 창의 주 버튼은 글자 그대로 둬요. */
+  var TRASH = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
+  function delIcon(b) {
+    if (b.__dsd || b.children.length || txt(b) !== '삭제') return; b.__dsd = 1;
+    if (b.classList.contains('pri') || b.closest('#ds-tour,[role=alertdialog],.confirm,#ds-cbar,#os-bar')) return;
+    b.setAttribute('aria-label', '삭제'); b.title = '삭제'; b.classList.add('dsx-del'); b.innerHTML = TRASH;
+  }
+
   var seq = 0;
   function apply(p) {
     if (!p || p.nodeType !== 1 || p.closest(SKIP) || p.querySelector('input,select,textarea,button,.dsh-btn')) return;
@@ -169,6 +180,8 @@
     var list = root.querySelectorAll ? root.querySelectorAll(SEL) : [];
     for (var i = 0; i < list.length; i++) apply(list[i]);
     if (root.matches && root.matches(LSEL)) labelInfo(root);
+    if (root.tagName === 'BUTTON') delIcon(root);
+    var bb = root.querySelectorAll ? root.querySelectorAll('button') : []; for (var b2 = 0; b2 < bb.length; b2++) delIcon(bb[b2]);
     var ll = root.querySelectorAll ? root.querySelectorAll(LSEL) : []; for (var j = 0; j < ll.length; j++) labelInfo(ll[j]);
   }
   var q = [], tm = 0;

@@ -38,6 +38,15 @@
       '#ds-tour button{font:inherit;font-size:12px;min-height:38px;padding:0 14px;border-radius:8px;cursor:pointer;border:1px solid var(--hair2,rgba(255,255,255,.25));background:none;color:var(--white,#f4f3ef)}' +
       '#ds-tour button.pri{background:var(--os-accent,#E3C98F);border-color:var(--os-accent,#E3C98F);color:#111;font-weight:600}' +
       '#ds-tour button.skip{border-color:transparent;color:var(--mid,#a8a8a0);padding:0 8px}' +
+      /* 버튼 위계(v3.13.2 시안): 주 버튼 하나만 채우고, 이전·건너뛰기는 글자만, 문의는 작은 아이콘 줄 */
+      '#ds-tour .card{border-radius:20px;padding:20px 20px 16px}' +
+      '#ds-tour button.pri{min-height:42px;padding:0 20px;border-radius:999px}' +
+      '#ds-tour .bar button:not(.pri){border-color:transparent;color:var(--mid,#a8a8a0);padding:0 10px}' +
+      '#ds-tour .bar button:not(.pri):hover{color:var(--white,#f4f3ef)}' +
+      '#ds-tour .ask{display:flex;gap:6px;margin-top:14px;padding-top:12px;border-top:1px solid var(--hair,rgba(255,255,255,.1))}' +
+      '#ds-tour .ask button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 8px;border:0;border-radius:12px;background:rgba(244,243,239,.06);color:var(--white,#f4f3ef);font-size:12px}' +
+      '#ds-tour .ask button:hover{background:rgba(244,243,239,.12)}' +
+      '#ds-tour .ask svg{flex:none;color:var(--os-accent,#C3B4F2)}' +
       '#ds-nudge{position:fixed;z-index:2147483500;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));width:min(360px,calc(100vw - 32px));box-sizing:border-box;background:var(--bg,#0a0a0b);color:var(--white,#f4f3ef);border:1px solid var(--os-accent,#E3C98F);border-radius:12px;padding:16px;box-shadow:0 14px 40px rgba(0,0,0,.45)}' +
       '#ds-nudge b{font-size:14px}#ds-nudge p{margin:6px 0 0;font-size:12.5px;line-height:1.7;color:var(--mid,#a8a8a0);word-break:keep-all}#ds-nudge .r{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}' +
       '#ds-nudge button{font:inherit;font-size:12px;min-height:38px;padding:0 14px;border-radius:8px;cursor:pointer;border:1px solid var(--hair2,rgba(255,255,255,.25));background:none;color:var(--white,#f4f3ef)}#ds-nudge button.pri{background:var(--os-accent,#E3C98F);border-color:var(--os-accent,#E3C98F);color:#111;font-weight:600}' +
@@ -79,13 +88,13 @@
     var el = x.s ? document.querySelector(x.use || x.s) : null;
     if (el && vis(el)) { try { el.scrollIntoView({ block: 'center', behavior: 'instant' }); } catch (e) { el.scrollIntoView(); } }
     var dots = ''; for (var k = 0; k < n; k++) dots += '<i' + (k === st.i ? ' class="on"' : '') + '></i>';
-    st.card.innerHTML = '<div class="k">TUTORIAL ' + (st.i + 1) + ' / ' + n + '</div><h3></h3><p></p>' + (last ? '<div class="ask"><button type="button" data-a="community">커뮤니티에 질문</button><button type="button" data-a="messenger">메신저로 문의</button></div>' : '') +
+    st.card.innerHTML = '<div class="k">TUTORIAL ' + (st.i + 1) + ' / ' + n + '</div><h3></h3><p></p>' + (last ? '<div class="ask"><button type="button" data-a="community"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>커뮤니티</button><button type="button" data-a="messenger"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.7A8.4 8.4 0 1 1 21 11.5z"/></svg>메신저 문의</button></div>' : '') +
       '<div class="bar"><div class="dots">' + dots + '</div>' +
       (last ? '' : '<button type="button" class="skip" data-a="skip">건너뛰기</button>') +
       (st.i > 0 ? '<button type="button" data-a="prev">이전</button>' : '') +
       (x.act === 'dock' ? '<button type="button" data-a="dock">직접 정하기</button>' : '') + '<button type="button" class="pri" data-a="next">' + (last ? '시작하기' : '다음') + '</button></div>';
     st.card.querySelector('h3').textContent = x.t;
-    st.card.querySelector('p').textContent = x.d + (last ? ' 사용하다 궁금한 점이 있으면 언제든 문의해 주세요. 커뮤니티에 질문을 남기거나 메신저로 바로 문의하실 수 있어요.' : '');
+    st.card.querySelector('p').textContent = x.d;
     place();
     var nb = st.card.querySelector('[data-a=next]'); if (nb) nb.focus({ preventScroll: true });
   }

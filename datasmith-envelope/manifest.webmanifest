@@ -1,0 +1,28 @@
+{
+  "name": "DATASMITH Envelope",
+  "short_name": "Envelope",
+  "id": "/datasmith-envelope/",
+  "start_url": "/datasmith-envelope/",
+  "scope": "/datasmith-envelope/",
+  "display": "standalone",
+  "background_color": "#0A0A0B",
+  "theme_color": "#0A0A0B",
+  "icons": [
+    {
+      "src": "/datasmith-envelope/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/datasmith-envelope/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/datasmith-envelope/icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

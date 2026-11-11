@@ -73,6 +73,9 @@
 /datasmith-business/inventory.js
   Cache-Control: public, max-age=31536000, immutable
 
+/datasmith-business/manifest.webmanifest
+  Cache-Control: public, max-age=2592000
+
 /datasmith-business/migrate.js
   Cache-Control: public, max-age=31536000, immutable
 
@@ -106,6 +109,9 @@
 /datasmith-cv/cv-ui.js
   Cache-Control: public, max-age=31536000, immutable
 
+/datasmith-cv/manifest.webmanifest
+  Cache-Control: public, max-age=2592000
+
 /datasmith-cv/premium.css
   Cache-Control: public, max-age=31536000, immutable
 
@@ -128,6 +134,9 @@
   Cache-Control: public, max-age=2592000
 
 /datasmith-envelope/favicon.svg
+  Cache-Control: public, max-age=2592000
+
+/datasmith-envelope/manifest.webmanifest
   Cache-Control: public, max-age=2592000
 
 /datasmith-lightpage.css
@@ -220,6 +229,9 @@
 /datasmith-pet/js/walkparty.js
   Cache-Control: public, max-age=31536000, immutable
 
+/datasmith-pet/manifest.webmanifest
+  Cache-Control: public, max-age=2592000
+
 /datasmith-premium.css
   Cache-Control: public, max-age=31536000, immutable
 
@@ -250,14 +262,26 @@
 /datasmith-workout/app.js
   Cache-Control: public, max-age=31536000, immutable
 
+/datasmith-workout/apple-touch-icon.png
+  Cache-Control: public, max-age=2592000
+
 /datasmith-workout/body.js
   Cache-Control: public, max-age=31536000, immutable
 
 /datasmith-workout/exercises.js
   Cache-Control: public, max-age=31536000, immutable
 
+/datasmith-workout/favicon-32.png
+  Cache-Control: public, max-age=2592000
+
+/datasmith-workout/favicon.svg
+  Cache-Control: public, max-age=2592000
+
 /datasmith-workout/flows.js
   Cache-Control: public, max-age=31536000, immutable
+
+/datasmith-workout/manifest.webmanifest
+  Cache-Control: public, max-age=2592000
 
 /datasmith-workout/meals.js
   Cache-Control: public, max-age=31536000, immutable
@@ -286,9 +310,6 @@
 /favicon.svg
   Cache-Control: public, max-age=2592000
 
-/install-prompt.js
-  Cache-Control: public, max-age=31536000, immutable
-
 /intro-media/src/svc-data.js
   Cache-Control: public, max-age=31536000, immutable
 
@@ -316,8 +337,14 @@
 /lifeties/favicon.svg
   Cache-Control: public, max-age=2592000
 
+/lifeties/manifest.webmanifest
+  Cache-Control: public, max-age=2592000
+
 /lifeties/theme.css
   Cache-Control: public, max-age=31536000, immutable
+
+/manifest.webmanifest
+  Cache-Control: public, max-age=2592000
 
 /md-lite.js
   Cache-Control: public, max-age=31536000, immutable
