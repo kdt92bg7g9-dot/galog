@@ -4156,6 +4156,26 @@ function openVax(id) {
       <button class="btn btn-primary" style="flex:1" data-act="close-modal">확인</button></div>`);
 }
 
+/* BCS 자동 추정: 기준(적정) 체중 대비 ±10%마다 1점. 기준은 ① 프로필 목표 체중 ② 없으면 가장 최근 기록의 체중·BCS로 역산 */
+function bcsRef() {
+  const t = Number(S.pet && S.pet.targetWeight);
+  if (t > 0) return t;
+  const ws = (S.weights || []).filter(w => w && Number(w.kg) > 0 && Number(w.bcs) >= 1).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  if (!ws.length) return 0;
+  return Number(ws[0].kg) / (1 + 0.1 * (Number(ws[0].bcs) - 5));
+}
+function bcsFromKg(kg) {
+  const ref = bcsRef(); if (!(kg > 0) || !(ref > 0)) return 0;
+  return Math.max(1, Math.min(9, Math.round(5 + (kg / ref - 1) / 0.1)));
+}
+window.__bcsAuto = function () {
+  const k = document.getElementById('wtKg'), sel = document.getElementById('wtBcs'), h = document.getElementById('wtBcsHint');
+  if (!k || !sel || sel.dataset.manual === '1') return;
+  const b = bcsFromKg(Number(k.value)); if (!b) return;
+  sel.value = String(b);
+  if (h) h.textContent = '체중에 맞춰 체형 점수 ' + b + '/9로 자동 입력했어요(추정). 직접 바꿀 수도 있어요.';
+};
+
 function weightModal() {
   openModal(`
     <div class="m-head"><div><h3>체중 기록</h3><div class="s">변화를 함께 보면 건강 신호가 보여요</div></div>
@@ -4163,16 +4183,18 @@ function weightModal() {
     <div class="m-body">
       <div class="grid2">
         <div class="field"><label>날짜</label><input class="input" type="date" id="wtDate" value="${dkey()}" style="font-family:var(--mono)"></div>
-        <div class="field"><label>체중 (kg)</label><input class="input" type="number" step="0.05" id="wtKg" value="${(S.weights && S.weights[0]) ? S.weights[0].kg : ''}" style="font-family:var(--mono)"></div>
+        <div class="field"><label>체중 (kg)</label><input class="input" type="number" step="0.05" id="wtKg" value="${(S.weights && S.weights[0]) ? S.weights[0].kg : ''}" oninput="window.__bcsAuto()" style="font-family:var(--mono)"></div>
       </div>
       <div class="field" style="margin-top:10px"><label>BCS (체형 점수)</label>
-        <select class="select" id="wtBcs">${[1,2,3,4,5,6,7,8,9].map(n => `<option value="${n}" ${n === 5 ? 'selected' : ''}>${n}/9 · ${n <= 3 ? '마름' : n <= 5 ? '적정' : '과체중'}</option>`).join('')}</select>
+        <select class="select" id="wtBcs" onchange="this.dataset.manual='1'">${[1,2,3,4,5,6,7,8,9].map(n => `<option value="${n}" ${n === 5 ? 'selected' : ''}>${n}/9 · ${n <= 3 ? '마름' : n <= 5 ? '적정' : '과체중'}</option>`).join('')}</select>
       </div>
+      <div class="tiny" id="wtBcsHint" style="color:var(--ink-3);margin-top:4px">${bcsRef() ? '체중을 입력하면 체형 점수를 자동으로 맞춰요(추정). 직접 바꿀 수도 있어요.' : '프로필에 목표 체중을 넣거나 BCS를 한 번 기록해 두면, 다음부터 체중만 입력해도 자동으로 맞춰요.'}</div>
       <div class="field" style="margin-top:10px"><label>메모</label><input class="input" id="wtMemo" placeholder="예: 목욕 후 측정"></div>
       <div class="alert g" style="margin-top:12px"><span class="ai">i</span><div>같은 시간(아침 공복)에 재면 변화를 더 정확히 볼 수 있어요.</div></div>
     </div>
     <div class="m-foot"><button class="btn btn-line" data-act="close-modal">취소</button>
       <button class="btn btn-primary" style="flex:1" data-act="save-weight">저장</button></div>`);
+  window.__bcsAuto();
 }
 
 function walkModal() {

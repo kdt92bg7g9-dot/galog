@@ -53,3 +53,5 @@ html[data-ds-service="pet"] .card{border-radius:18px}
 .sf-al-c{width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
 .sf-al[open] .sf-al-c{transform:rotate(-135deg) translateY(-2px)}
 .sf-gl{margin:0 0 14px;padding:10px 12px;border-left:3px solid var(--u-ink,var(--ink,#101917));border-radius:8px;background:var(--u-bg,var(--paper-2,rgba(127,127,127,.08)));font-size:14px;font-weight:600;line-height:1.6;color:var(--u-ink,var(--ink,inherit))}
+
+@media (max-width:520px){.sf-top{align-items:center}.sf-who{flex:1 1 0;min-width:0}.sf-who span{white-space:normal;line-height:1.35}.sf-state{flex:1 1 100%;border-radius:14px;padding:10px 14px}.sf-state div{min-width:0}.sf-state span{white-space:normal}}
