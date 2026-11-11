@@ -133,13 +133,20 @@
 
   /* ---------- 틀 ---------- */
   /* v3.10.0 메뉴 통일: 모든 서비스와 같은 5개 탭(대시보드·입력·관리·보고서·설정). 사람·주소록·불러오기는 「관리」 안으로 */
-  var TABS = [['book', '대시보드'], ['prep', '입력'], ['hub', '관리'], ['dash', '보고서'], ['set', '설정']];
+  var TABS = [['book', '홈'], ['prep', '입력'], ['hub', '기록관리'], ['dash', '보고서'], ['set', '설정']];
+  var TICON = {
+    book: '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+    prep: '<path d="M12 5v14M5 12h14"/>',
+    hub: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+    dash: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    set: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'
+  };
   var SUBS = { people: '사람별 정리', ab: '주소록', imp: '한 번에 불러오기', card: '카드 메시지' };
   var SUBD = { people: '사람마다 주고받은 경조사비를 한눈에', ab: '휴대폰 연락처·CSV 로 지인 목록 관리', imp: '엑셀·CSV·AI 정리 결과를 한 번에 옮기기', card: '축하·위로 말을 카드 이미지로 만들어 직접 전하기' };
   function head() {
     return '<div class="head"><div class="grow"><div class="tag"><span class="ltlogo"><img src="/lifeties/logo.png" alt="Lifeties" width="104" height="22"></span></div><h1>경조사 장부</h1><p class="sub">기쁜 일 슬픈 일에 주고받은 경조사비를 기록해요</p></div></div>'
-      + '<div class="tabs" role="tablist">' + TABS.map(function (t) { return '<button role="tab" aria-selected="' + (S.tab === t[0] || (t[0] === 'hub' && !!SUBS[S.tab])) + '" data-act="tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>'
-      + (SUBS[S.tab] ? '<div class="crumb"><button class="btn sm" data-act="tab" data-v="hub">‹ 관리</button><b>' + SUBS[S.tab] + '</b></div>' : '');
+      + '<div class="tabs" role="tablist">' + TABS.map(function (t) { return '<button role="tab" aria-selected="' + (S.tab === t[0] || (t[0] === 'hub' && !!SUBS[S.tab])) + '" data-act="tab" data-v="' + t[0] + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (TICON[t[0]] || '') + '</svg>' + t[1] + '</button>'; }).join('') + '</div>'
+      + (SUBS[S.tab] ? '<div class="crumb"><button class="btn sm" data-act="tab" data-v="hub">‹ 기록관리</button><b>' + SUBS[S.tab] + '</b></div>' : '');
   }
   /* v3.13.0 카드 메시지 이미지 — 내 화면에서만 그려요. 저장한 그림을 직접 전해 주세요(자동 전송 없음) */
   var CM_KINDS = { wedding: '결혼을 축하드려요', baby: '새 생명을 축하드려요', birthday: '생신을 축하드려요', housewarm: '새 출발을 응원해요', funeral: '삼가 고인의 명복을 빕니다', etc: '마음을 전해요' };

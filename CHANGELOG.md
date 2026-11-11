@@ -5,6 +5,7 @@
 - Lifeties 는 DATASMITH 와 별개라 약관·처리방침·brand·DS_SERVICES·서비스 소개에 넣지 않음(대표 지시 2026-11-11, docs/LIFETIES.md).
 - [SQL: 1105 — 스테이징 적용·시험 완료, 운영 미적용]
 - Lifeties: 로고(누끼 PNG), 화면 아래 회사 정보(㈜와이즈앤코 — 사진에서 확인한 값 + 사업자등록번호·연락처·호스팅은 시안용 가짜), 이용약관 시안(/lifeties/terms.html). DATASMITH 약관과 무관.
+- Lifeties 디자인: 시안 기준(남색·연한 카드·분홍 포인트·아래 탭 5개·위쪽 어두운 띠, 글꼴 Noto Sans KR). lifeties/theme.css 추가, 탭 이름 홈·입력·기록관리·보고서·설정.
 - 업데이트 소식(UPDATES.md)에서 3.13.0·3.13.1 항목은 해당 기능이 Envelope 에서 빠져 삭제.
 
 ## v3.13.1 — Envelope 카드 메시지·알림 다듬기 (스테이징 전용) (2026-11-11)
