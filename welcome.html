@@ -118,7 +118,7 @@ details p{padding:0 0 22px;color:var(--soft);font-size:15.5px}
 .foot a{text-decoration:none;margin-right:16px}.foot a:hover{color:var(--white)}
 /* 등장 효과 */
 .rv{opacity:0;transform:translateY(22px);transition:opacity .7s,transform .7s cubic-bezier(.2,.6,.2,1)}.rv.in{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+@media (prefers-reduced-motion:reduce){.rv{opacity:0;transform:none!important;filter:none!important;clip-path:none!important;transition:opacity .6s}.rv.in{opacity:1}html{scroll-behavior:auto}}
 /* v3.14.4: 그림 늘리기 + 구역마다 다른 스크롤 움직임 */
 .viz{position:relative;height:92px;margin:-4px 0 18px;border-radius:14px;background:rgba(244,243,239,.04);overflow:hidden}
 .v-scatter .f{position:absolute;display:grid;place-items:center;width:46px;height:56px;border-radius:9px 9px 9px 9px;border:1.5px solid rgba(244,243,239,.35);background:#17171b;font:700 10px/1 system-ui,sans-serif;letter-spacing:.04em;color:rgba(244,243,239,.75);animation:vzFloat 4s ease-in-out infinite}
@@ -156,7 +156,7 @@ details p{padding:0 0 22px;color:var(--soft);font-size:15.5px}
 .rv[data-a="clip"]{transform:none;clip-path:inset(0 100% 0 0);transition:opacity .4s,clip-path .9s cubic-bezier(.2,.7,.2,1)}
 .rv[data-a="rise"]{transform:translateY(60px) scale(.96)}
 .rv.in[data-a]{opacity:1;transform:none;filter:none;clip-path:inset(0 0 0 0)}
-@media (prefers-reduced-motion:reduce){.viz *,.viz *::after,.steps .card.in .stp svg *{animation:none!important;stroke-dashoffset:0!important}.rv[data-a]{transform:none;filter:none;clip-path:none}}
+@media (prefers-reduced-motion:reduce){.viz *,.viz *::after,.steps .card.in .stp svg *{animation:none!important;stroke-dashoffset:0!important}}
 
 @media (max-width:860px){
  .nav .links{display:none}.nav .wrap{gap:10px}.nav #nav-in{margin-right:0}

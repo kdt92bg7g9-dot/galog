@@ -200,7 +200,7 @@ html[data-ds-brand] :is(.tabs,.ds-tabs) button.hasmi .ds-mi.tab{transition:trans
 
 /* 지표 이름 옆 ⓘ 정렬 */
 html[data-ds-brand] .kpi .l{display:flex;align-items:center;flex-wrap:wrap}
-html[data-ds-brand] :is(h2,h3){display:flex;align-items:center;flex-wrap:wrap;gap:0}
+html[data-ds-brand] :is(h2,h3):has(>.dsi){display:flex;align-items:center;flex-wrap:wrap}
 /* 규격 v2(2026-11-12): Business·Workout·Envelope 를 Asset 과 같은 글자 크기·상자 구성으로.
    제목 14.5 · 본문 12~13 · 이름표 12.5 · 지표 숫자 22(좁으면 자동 축소·한 줄) · 지표 왼쪽에 둥근 네모 아이콘 · 카드 안쪽 17 · 카드 사이 12 */
 html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .dsgl{border:1px solid var(--hair)!important;background:var(--surf)!important;border-radius:22px!important;padding:16px 17px!important;font-size:14px!important;font-weight:600;line-height:1.6;margin-bottom:12px}

@@ -1,5 +1,5 @@
 /* DATASMITH 서비스 튜토리얼 — Asset · Pet · CV · Business · Workout 공통. 핵심 기능 위주의 짧은 안내.
-   · 처음 들어왔을 때 1회 자동 표시(건너뛰기 가능), 이후에는 왼쪽 아래 「?」 버튼과 내 계정 > 튜토리얼에서 다시 볼 수 있습니다.
+   · 처음 들어왔을 때 1회 자동 표시(건너뛰기 가능), 이후에는 오른쪽 아래 「?」 버튼과 내 계정 > 튜토리얼에서 다시 볼 수 있습니다.
    · 마지막 장: Business 는 컨설팅 문의(/consulting.html), 그 외 서비스는 커뮤니티·메신저 문의로 안내합니다.
    · 봤는지 여부는 이 기기 브라우저(localStorage 'ds.tour.<서비스>.v1')에만 저장하며 서버로 보내지 않습니다. */
 (function () {
@@ -427,7 +427,7 @@
       c.innerHTML = '<div class="k"><span>' + t.name.toUpperCase() + '</span><span>' + (i + 1) + ' / ' + n + '</span></div><h3></h3><p></p><div class="bar"><div class="dots">' + dots + '</div><button type="button" class="skip" data-a="skip">건너뛰기</button>' + (i > 0 ? '<button type="button" data-a="prev">이전</button>' : '') + '<button type="button" class="pri" data-a="next">다음</button></div>';
       c.querySelector('h3').textContent = s.t; c.querySelector('p').textContent = s.d;
     } else {
-      c.innerHTML = '<div class="k"><span>' + t.name.toUpperCase() + '</span><span>' + n + ' / ' + n + '</span></div><h3>이제 시작해 보세요</h3><p>핵심 기능을 둘러봤습니다. 언제든 왼쪽 아래 「?」 버튼이나 내 계정 &gt; 튜토리얼에서 다시 볼 수 있습니다.</p>'
+      c.innerHTML = '<div class="k"><span>' + t.name.toUpperCase() + '</span><span>' + n + ' / ' + n + '</span></div><h3>이제 시작해 보세요</h3><p>핵심 기능을 둘러봤습니다. 언제든 오른쪽 아래 「?」 버튼이나 내 계정 &gt; 튜토리얼에서 다시 볼 수 있습니다.</p>'
         + (st.k === 'business'
           ? '<div class="cs"><b>어렵거나 잘 모르겠나요?</b><br>전문 컨설턴트가 1:1로 도와드리는 컨설팅(맞춤형 시작·데이터 옮기기)이 있습니다. 현재는 Business 서비스에서 받을 수 있습니다. 편하게 문의해 주세요.<button type="button" class="pri" data-a="consult" style="margin-top:8px">컨설팅 문의하기</button></div>'
           : '<div class="cs"><b>사용하다 궁금한 점이 있나요?</b><br>언제든 편하게 문의해 주세요. 커뮤니티에 질문을 남기거나, 메신저로 바로 문의하실 수 있습니다.<button type="button" class="pri" data-a="community" style="margin-top:8px">커뮤니티에 질문하기</button><button type="button" data-a="messenger">메신저로 문의하기</button></div>')

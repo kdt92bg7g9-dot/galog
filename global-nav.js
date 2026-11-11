@@ -10,7 +10,7 @@
   /* Asset(Next)은 화면을 다시 그릴 때 <html> 속성을 지워서 공통 모양이 풀립니다 → 지워지면 바로 다시 붙입니다 */
   try { new MutationObserver(function () { if (r.getAttribute('data-ds-brand') !== m[1]) r.setAttribute('data-ds-brand', m[1]); }).observe(r, { attributes: true, attributeFilter: ['data-ds-brand'] }); } catch (e) {}
   if (document.querySelector('link[data-ds-brand-css]')) return;
-  var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/datasmith-brand.css?v=f23c45a6f9'; l.setAttribute('data-ds-brand-css', '1');
+  var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/datasmith-brand.css?v=cf5732c5cb'; l.setAttribute('data-ds-brand-css', '1');
   (document.head || r).appendChild(l);
 } catch (e) {} })();
 /* v3.7.0 MOTION: 서비스 전반 부드러운 움직임 (본체 /datasmith-motion.css · /datasmith-motion.js · 되돌리기: 이 블록 삭제) */
@@ -156,7 +156,7 @@ window.DS_LOGO = (function () {
 (function () { try { if (!window.DS_SAVEGUARD && !document.getElementById('ds-sg-js')) { var sg = document.createElement('script'); sg.id = 'ds-sg-js'; sg.src = '/datasmith-saveguard.js?v=b665ab4ad1'; document.head.appendChild(sg); } } catch (e) {} })();
 (function () { try { if (!window.DS_LEGAL_LINKS && !document.getElementById('ds-links-js')) { var lk = document.createElement('script'); lk.id = 'ds-links-js'; lk.src = '/datasmith-links.js?v=096166dbcb'; document.head.appendChild(lk); } } catch (e) {} })();
 (function () { try { if (!window.DS_THEME && !document.getElementById('ds-theme-js')) { var th = document.createElement('script'); th.id = 'ds-theme-js'; th.src = '/datasmith-theme.js?v=2c2d74057c'; document.head.appendChild(th); } } catch (e) {} })();
-(function () { try { if (document.getElementById('ds-st-js') || window.DS_SVCTOUR) return; var t = document.createElement('script'); t.id = 'ds-st-js'; t.src = '/service-tour.js?v=63d19b29ec'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
+(function () { try { if (document.getElementById('ds-st-js') || window.DS_SVCTOUR) return; var t = document.createElement('script'); t.id = 'ds-st-js'; t.src = '/service-tour.js?v=75ea63b384'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 (function () { try { if (document.getElementById('ds-eng-js') || window.DS_ENGAGE) return; var t = document.createElement('script'); t.id = 'ds-eng-js'; t.src = '/datasmith-engage.js?v=9906ae92b0'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 (function () { try { if (document.getElementById('ds-intro-js')) return; var s = document.createElement('script'); s.id = 'ds-intro-js'; s.src = '/service-intro.js?v=f421105032'; s.defer = true; document.head.appendChild(s); } catch (e) {} })();
 function __dsMountSvc() {
@@ -494,7 +494,8 @@ function __dsMountSvc() {
   if ((!m && !home) || !window.DS_LOGO || !window.DS_LOGO.bare) return;
   var k = m ? m[1] : 'home', last = ''; try { last = sessionStorage.getItem('ds-splash') || ''; sessionStorage.setItem('ds-splash', k); } catch (e) {}
   if (!/^(home|asset|pet|cv|workout|business|envelope)$/.test(last)) last = '';
-  if (last === k || (home && !last) || (window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches) || window.top !== window.self) return;
+  if (last === k || (home && !last) || window.top !== window.self) return;
+  var calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches);   /* 「동작 줄이기」를 켠 기기: 크게 움직이지 않고 부드럽게 바뀌기만 해요 */
   var HOLO = 'linear-gradient(115deg,#7DF9FF 0%,#C3B4F2 18%,#FF8AD8 36%,#FFE27A 54%,#7DFFB2 72%,#7DF9FF 90%,#C3B4F2 100%)';
   function logo(x) { return x === 'home' ? '<i class="hs"></i>' : window.DS_LOGO.bare(x, 64); }
   var t0 = last ? .55 : 0;      /* 떠나는 로고가 있으면 그만큼 뒤에 도착 로고가 나옵니다 */
@@ -511,7 +512,8 @@ function __dsMountSvc() {
     + '@keyframes dsSpZoomOut{0%{opacity:1;transform:scale(1.4)}100%{opacity:0;transform:scale(.2)}}'
     + '@keyframes dsSpZoomIn{0%{opacity:0;transform:scale(.2)}45%{opacity:1}100%{opacity:1;transform:scale(1.4)}}'
     + '@keyframes dsSpGlow{0%{opacity:0;transform:scale(.5)}55%{opacity:1;transform:scale(1.9)}100%{opacity:0;transform:scale(2.4)}}'
-    + '@keyframes dsSpOut{to{opacity:0;visibility:hidden}}';
+    + '@keyframes dsSpOut{to{opacity:0;visibility:hidden}}'
+    + (calm ? '#ds-splash .hs,#ds-splash .ds-bare .sl,#ds-splash .g{animation:none}#ds-splash .g{display:none}@keyframes dsSpZoomOut{0%{opacity:1;transform:scale(1.2)}100%{opacity:0;transform:scale(1.1)}}@keyframes dsSpZoomIn{0%{opacity:0;transform:scale(1.1)}100%{opacity:1;transform:scale(1.2)}}' : '');
   document.head.appendChild(st);
   var d = document.createElement('div'); d.id = 'ds-splash'; d.setAttribute('aria-hidden', 'true');
   d.innerHTML = '<i class="g"></i>' + (last ? '<span class="a">' + logo(last) + '</span>' : '') + '<span class="b">' + logo(k) + '</span>';
@@ -597,6 +599,10 @@ function __dsMountCbar() {
     '#ds-cbar .cb-unread,html[data-ds-themed="1"][data-ds-theme="light"] #ds-cbar .cb-unread{top:3px;right:3px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#C3B4F2;color:#0A0A0B;font-size:9px;font-weight:700;line-height:16px;box-shadow:0 0 0 2px #12121A}',
     '#ds-cbar .cb-brand{min-width:46px!important;padding:0!important;margin-left:-2px}',
     '@media (max-width:560px){html{--ds-cbar-h:70px}#ds-cbar{padding-left:24px!important;padding-right:20px!important;gap:0}#ds-cbar .cb-ic{width:38px;height:38px}#ds-cbar::before{border-radius:16px;bottom:4px}}',
+    /* 손가락으로 쓰는 기기에는 마우스 올림이 없어서: 로고의 「/」가 몇 초마다 한 번 홀로그램으로 훑고 지나가고, 누르면 빛나요 */
+    '@media (hover:none){#ds-cbar .cb-brand .ds-bare .sl{animation:dsHueIdle 7s ease-in-out infinite}#ds-cbar .cb-brand .ds-slash{background:linear-gradient(115deg,#C3B4F2 0%,#C3B4F2 58%,#7DF9FF 66%,#FF8AD8 74%,#FFE27A 82%,#7DFFB2 90%,#C3B4F2 100%);background-size:420% 100%;animation:dsHoloIdle 7s ease-in-out infinite}#ds-cbar .cb-brand:active{filter:drop-shadow(0 0 8px rgba(125,249,255,.6)) drop-shadow(0 0 14px rgba(255,138,216,.4))}#ds-cbar .cb-brand:active .ds-bare,#ds-cbar .cb-brand:active .ds-slash{transform:scale(1.15)}}',
+    '@keyframes dsHoloIdle{0%,62%{background-position:0% 50%}100%{background-position:100% 50%}}',
+    '@keyframes dsHueIdle{0%,70%{filter:none}80%{filter:hue-rotate(120deg) saturate(1.8)}90%{filter:hue-rotate(260deg) saturate(1.8)}100%{filter:none}}',
     '@media (prefers-reduced-motion:reduce){#ds-cbar .cb-brand:hover .ds-slash,#ds-cbar .cb-brand:hover .ds-bare .sl{animation:none}}'
   ].join('\n');
   document.head.appendChild(css);
