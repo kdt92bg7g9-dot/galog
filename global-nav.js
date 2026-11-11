@@ -94,6 +94,8 @@ window.DS_LOGO = (function () {
 /* BETA-REMOVABLE: 베타 테스트 표시 (정식 오픈 때 이 줄과 /datasmith-beta.js 삭제 — docs/BETA-REMOVAL.md) */
 (function () { try { if (!document.getElementById('ds-beta-js')) { var bt = document.createElement('script'); bt.id = 'ds-beta-js'; bt.src = '/datasmith-beta.js?v=1'; bt.defer = true; document.head.appendChild(bt); } } catch (e) {} })();
 (function () { try { if (!/^\/admin-/.test(location.pathname) && !document.getElementById('ds-chat-js')) { var ch = document.createElement('script'); ch.id = 'ds-chat-js'; ch.src = '/datasmith-chat.js?v=3.03.0'; ch.defer = true; document.head.appendChild(ch); } } catch (e) {} })();
+/* v3.9.0 TRIAL-END: 7일 무료 체험 종료 → 설문 → 플랜 추천 → Redeem Code 자동 발급(SQL 1085 가 있을 때만 동작) — 되돌리기: 아래 한 줄 삭제 */
+(function () { try { if (!/^\/admin-/.test(location.pathname) && !document.getElementById('ds-te-js')) { var te = document.createElement('script'); te.id = 'ds-te-js'; te.src = '/datasmith-trial-end.js?v=3.9.0'; te.defer = true; document.head.appendChild(te); } } catch (e) {} })();
 /* v2.82.0 FEEDBACK: 서비스 평가 카드(SQL 1037 이 있을 때만 동작) — 되돌리기: 이 줄 삭제 */
 (function () { try { if (/^\/datasmith-(asset|pet|cv|workout|business|envelope)(\/|$)/.test(location.pathname) && !document.getElementById('ds-fb-js')) { var fb = document.createElement('script'); fb.id = 'ds-fb-js'; fb.src = '/datasmith-feedback.js?v=2.82.0'; fb.defer = true; document.head.appendChild(fb); } } catch (e) {} })();
 (function () { try { if (!window.DS_RATELIMIT && !document.getElementById('ds-rl-js')) { var rl = document.createElement('script'); rl.id = 'ds-rl-js'; rl.src = '/datasmith-ratelimit.js?v=2.80.1'; document.head.appendChild(rl); } } catch (e) {} })();

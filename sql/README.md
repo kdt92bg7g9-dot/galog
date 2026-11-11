@@ -245,3 +245,10 @@ psql로 실행할 때는 이 파일들을 쓰지 말고 000-master-all-in-one.sq
 - **1056-community-nick-policy.sql** — 커뮤니티 닉네임 정책: 욕설·부적절 표현 차단, 공식 표현(DATASMITH·관리·운영 등)은 최고관리자만. 필요: 1034, 1054, 1018. 되돌리기: 1056-community-nick-policy-rollback.sql
 
 - **1064-feedback-reset.sql** — (선택) 서비스 평가 집계 초기화. 백업 후 비움, 「다시 보지 않기」 선택은 유지. 되돌리기: 1064-feedback-reset-rollback.sql
+
+
+## 1085 체험 종료 설문 → 플랜 추천 → Redeem Code 자동 발급 (기능 사용 시 필수)
+- 7일 무료 체험이 끝난 Free 이용자 안내 · 설문 저장 · 체험 중 쓴 서비스로 등급 추천 · 1회용 코드 자동 발급(계정당 1번) · 관리자 집계/설정. 새 표 2개(ds_trial_config · ds_trial_survey)와 함수만 추가, 기존 데이터·함수 변경 없음, 재실행 안전.
+- https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1085-trial-end-redeem.sql
+- 되돌리기: https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1085-trial-end-redeem-rollback.sql (발급된 코드는 유지)
+- 선행: 999 · 1020 · 1060 · 1068 · 1074 · 1077. 실행 전에는 화면에 아무것도 표시되지 않습니다.

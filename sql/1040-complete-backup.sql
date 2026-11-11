@@ -22,7 +22,7 @@ declare
     'public.ds_dormancy_config','public.ds_feedback_config','public.livera_redeem_codes','public.livera_admin_grants',
     'public.community_audit','public.announcements','public.biz_invite_attempts','public.ds_link_attempts',
     'livfolio.account_deletions','public.livera_admin_audit','public.livera_payment_config','public.livera_plan_prices','public.livera_payment_events','public.livera_client_errors','public.ds_traffic_hourly','public.ds_traffic_visit','public.ds_traffic_exit','public.ds_event_daily',
-    'public.community_categories','public.ds_credit_settings'];  -- 1054: 공용 커뮤니티 분류(운영자 설정, 이용자 개인 기록 아님)
+    'public.community_categories','public.ds_credit_settings','public.ds_trial_config'];  -- 1054·1085: 공용 커뮤니티 분류(운영자 설정, 이용자 개인 기록 아님)
   -- [SPECIAL] 사용자 컬럼이 없어 관계로 연결하는 테이블: 이름 → 조건식 ($1 = 내 id)
   sp jsonb := jsonb_build_object(
     'livfolio.profiles','id = $1', 'moapet.profiles','id = $1',

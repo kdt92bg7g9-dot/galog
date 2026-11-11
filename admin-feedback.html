@@ -39,6 +39,19 @@ label.tiny{font-size:11px;color:var(--mid)}input[type=number]{font:inherit;font-
   <div class="row"><select id="svc" aria-label="서비스"><option value="">전체 서비스</option></select><button id="dl" class="primary">집계 결과 CSV 내려받기</button><button id="dl2">전체 응답 CSV</button></div>
   <p class="msg" id="msg" role="status"></p>
   <div id="box">불러오는 중이에요</div>
+  <div class="card" id="tr-card"><h2>체험 종료 설문 · Redeem Code 자동 발급</h2>
+    <p class="sub">7일 무료 체험이 끝난 Free 이용자가 「Redeem Code 요청하기」에서 제출한 설문과, 그에 따라 자동 발급된 코드를 모아 봐요. 이메일은 표시하지 않아요.</p>
+    <div id="tr-box" style="margin-top:10px">불러오는 중이에요</div>
+    <div class="row" style="align-items:flex-end">
+      <label class="tiny">자동 발급<br><select id="tr-on"><option value="1">켜기</option><option value="0">끄기(안내만 표시)</option></select></label>
+      <label class="tiny">코드로 여는 이용 기간(일)<br><input id="tr-dur" type="number" min="1" max="3650" step="1" style="width:110px"></label>
+      <label class="tiny">발급 후 코드 사용 기한(일)<br><input id="tr-val" type="number" min="1" max="365" step="1" style="width:110px"></label>
+      <label class="tiny">「이용한 서비스」 기준(하루 화면 시간, 초)<br><input id="tr-sec" type="number" min="0" max="3600" step="10" style="width:110px"></label>
+      <button id="tr-save" class="primary">발급 설정 저장</button>
+      <button id="tr-dl">설문 응답 CSV 내려받기</button>
+    </div>
+    <p class="sub" style="margin-top:8px">※ 발급된 코드는 회원·멤버십 관리의 코드 목록에서 메모 「[자동 발급]」으로 확인하고 중지할 수 있어요. 추천 등급은 체험 기간에 쓴 서비스 수가 모두 들어가는 가장 작은 등급이에요.</p>
+  </div>
   <div class="card"><h2>설문 노출 설정</h2><p class="sub" id="cfg"></p>
     <div class="row"><button id="ph-early">초창기(여러 번 표시)</button><button id="ph-paid">유료화 이후(서비스당 1번)</button></div>
     <h3 style="font-size:13px;margin:18px 0 4px">언제 띄울지 정하기</h3>
@@ -74,9 +87,9 @@ async function boot(){
   if(window.DSMFA){try{await DSMFA.ensure(sb)}catch(e){}} var ia=await sb.rpc('datasmith_is_super_admin');
   if(!(ia&&ia.data===true)){$('blocked').style.display='block';return}
   $('app').style.display='block';
-  $('dl').onclick=dlSummary;$('dl2').onclick=dlAll;
+  $('dl').onclick=dlSummary;$('dl2').onclick=dlAll;$('tr-save').onclick=saveTrial;$('tr-dl').onclick=dlTrial;
   $('c-save').onclick=saveCfg;$('ph-early').onclick=function(){setPhase('early')};$('ph-paid').onclick=function(){setPhase('paid')};
-  load();
+  load();loadTrial();
 }
 async function load(){
   var r=await sb.rpc('ds_feedback_summary');
@@ -113,6 +126,38 @@ async function dlAll(){
   var rows=[['시각(UTC)','서비스','구분','별점','계속 쓸 의향','희망 구간','희망 금액(원)','의견','단계','버전','익명 코드']];
   (r.data||[]).forEach(function(x){rows.push([x.created_at,SVC[x.service]||x.service,x.action==='submit'?'제출':x.action==='later'?'나중에':'다시 안 봄',x.stars,INT[x.intent]||'',BAND[x.price_band]||'',x.price_krw,x.comment,x.phase,x.app_version,x.anon])});
   download('datasmith-서비스평가-응답-'+stamp()+'.csv',rows);msg((r.data||[]).length+'건을 내려받았어요. 이메일은 포함되지 않아요.');
+}
+var TR=null,TIERN={plus:'Plus',premium:'Premium',elite:'Elite',master:'Master'},EASEN={5:'전혀 없음',4:'거의 없음',3:'보통',2:'조금 불편',1:'많이 불편'},CHN={recommended:'추천 플랜 수락',custom:'직접 선택',pending:'발급 전'};
+async function loadTrial(){
+  var r=await sb.rpc('ds_trial_survey_summary');
+  if(r.error){$('tr-box').innerHTML='<p class="sub">불러오지 못했어요 — '+esc(r.error.message)+' (SQL 1085 적용 여부를 확인하세요)</p>';return}
+  TR=r.data;var d=TR,c=d.config||{};
+  var h='<div class="kpis" style="margin-top:0"><div class="kpi"><small>설문 제출</small><b>'+(d.n||0)+'명</b></div><div class="kpi"><small>평균 사용 편의</small><b>'+(d.avg_ease==null?'—':d.avg_ease+' / 5')+'</b></div><div class="kpi"><small>코드 발급</small><b>'+(d.issued||0)+'개</b></div><div class="kpi"><small>코드 적용</small><b>'+(d.redeemed||0)+'명</b></div></div>';
+  h+='<h2 style="margin-top:16px">사용하면서 불편함</h2>'+bars(d.ease||{},['5','4','3','2','1'],EASEN);
+  h+='<h2 style="margin-top:16px">유료화 시 희망 월 금액</h2>'+bars(d.bands||{},['free','p1','p2','p3','p4','p5','custom'],BAND)+'<p class="sub">직접 입력 금액 중앙값 '+won(d.price_median)+'</p>';
+  h+='<h2 style="margin-top:16px">가장 관심 있는 서비스</h2>'+bars(d.fav||{},['asset','pet','cv','workout','envelope','business'],SVC);
+  h+='<h2 style="margin-top:16px">체험 기간에 실제로 쓴 서비스</h2>'+bars(d.used||{},['asset','pet','cv','workout','envelope'],SVC);
+  h+='<h2 style="margin-top:16px">플랜 선택 · 발급 등급</h2>'+bars(d.choice||{},['recommended','custom','pending'],CHN)+bars(d.tiers||{},['plus','premium','elite','master'],TIERN);
+  $('tr-box').innerHTML=h;
+  $('tr-on').value=c.enabled===false?'0':'1';$('tr-dur').value=c.duration_days||90;$('tr-val').value=c.code_valid_days||30;$('tr-sec').value=c.min_secs==null?60:c.min_secs;
+}
+async function saveTrial(){
+  var on=$('tr-on').value==='1',dur=parseInt($('tr-dur').value,10),val=parseInt($('tr-val').value,10),sec=parseInt($('tr-sec').value,10);
+  if(!(dur>=1&&dur<=3650))return msg('이용 기간은 1~3650일 사이로 넣어 주세요.',true);
+  if(!(val>=1&&val<=365))return msg('코드 사용 기한은 1~365일 사이로 넣어 주세요.',true);
+  if(!(sec>=0&&sec<=3600))return msg('화면 시간 기준은 0~3600초 사이로 넣어 주세요.',true);
+  if(!confirm('자동 발급 설정을 바꿀까요?\n· 자동 발급 '+(on?'켜기':'끄기')+'\n· 이용 기간 '+dur+'일\n· 코드 사용 기한 '+val+'일\n· 이용한 서비스 기준 하루 '+sec+'초 이상\n(이미 발급된 코드는 바뀌지 않아요)'))return;
+  var r=await sb.rpc('ds_trial_set_config',{p_enabled:on,p_duration_days:dur,p_code_valid_days:val,p_min_secs:sec});
+  if(r.error)return msg('저장하지 못했어요 — '+r.error.message,true);
+  msg('자동 발급 설정을 저장했어요.');loadTrial();
+}
+async function dlTrial(){
+  var r=await sb.rpc('ds_trial_survey_list',{p_limit:20000});
+  if(r.error)return msg('내려받지 못했어요 — '+r.error.message,true);
+  var rows=[['제출 시각(UTC)','사용 편의(1~5)','희망 금액 구간','직접 입력 금액(원)','관심 서비스','개선할 점','체험 중 쓴 서비스','추천 등급','선택 방식','고른 서비스','발급 등급','발급 시각(UTC)','코드','코드 상태','적용 여부','체험 종료(UTC)','버전','익명 코드']];
+  var J=function(a){return (a||[]).map(function(k){return SVC[k]||k}).join(' · ')};
+  (r.data||[]).forEach(function(x){rows.push([x.created_at,x.ease,BAND[x.price_band]||x.price_band,x.price_krw,SVC[x.fav_service]||x.fav_service||'',x.improve,J(x.used_services),TIERN[x.recommended_tier]||'',CHN[x.choice]||'',J(x.selected_services),TIERN[x.issued_tier]||'',x.issued_at,x.code,x.code_status,x.redeemed?'적용':'미적용',x.trial_ended_at,x.app_version,x.anon])});
+  download('datasmith-체험종료설문-'+stamp()+'.csv',rows);msg((r.data||[]).length+'건을 내려받았어요. 이메일은 포함되지 않아요.');
 }
 var CUR='early';
 async function saveCfg(){
