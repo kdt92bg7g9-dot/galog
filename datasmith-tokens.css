@@ -56,3 +56,6 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 }
 /* 모바일 가로 스크롤 근본 방지 (지시: 모바일 가로 스크롤 금지) */
 html,body{overflow-x:clip}
+
+/* 운영자 정보 줄(이메일·대표자·베타 안내) 임시 숨김 — 대표 지시 2026-11-11, 스테이징. 사업자등록·통신판매업 신고 뒤에는 이 줄을 지워 다시 보이게 해야 해요 */
+.ds-biz{display:none!important}

@@ -330,28 +330,39 @@
     var cur = location.pathname;
     var hid = P.dockHide || [];
     d.classList.toggle('editing', !!dockEdit);
-    var KOCAT = { wealth: '자산관리', health: '건강', social: '소셜' };
+    /* 맥 독(Dock) 모양: 유리판 위에 서비스 마크(A/·B/…)가 나란히, 올리면 커지고 이름표가 떠요. 묶음 사이는 가는 선으로 구분 */
     var tile = function (a) {
-      var st = appState(a.key), isH = hid.indexOf(a.key) >= 0, ico = '<span class="ic">' + (APPICO[a.key] || esc(a.ko.charAt(0))) + '</span>', ti = esc(a.ti || a.name);
-      var k = a.kw || [], x = a.kwx || [], op = !!kwOpen[a.key];
-      var sub = '<span class="sb">' + esc(k.join(' · ')) + (op && x.length ? ' · ' + esc(x.join(' · ')) : '') + (x.length ? ' <span class="more" data-kwmore="' + a.key + '" title="' + (op ? '접기' : '키워드 더 보기') + '">' + (op ? '접기' : '+' + x.length) + '</span>' : '') + '</span>';
-      if (dockEdit) return '<button type="button" class="dk rw ed' + (isH ? ' off' : '') + '" data-dkedit="' + a.key + '" aria-label="' + ti + (isH ? ' 바로가기에 추가' : ' 바로가기에서 빼기') + '">' + ico + '<span class="tx"><b class="ti">' + ti + '</b><span class="sb">' + esc(k.join(' · ')) + '</span></span><span class="bdg">' + (isH ? '+' : '−') + '</span></button>';
+      var st = appState(a.key), isH = hid.indexOf(a.key) >= 0, ti = esc(a.ti || a.name);
+      var mk = '<span class="mi">' + ((window.DS_LOGO && window.DS_LOGO.mark ? window.DS_LOGO.mark(a.key, 56) : '') || APPICO[a.key] || esc(a.ko.charAt(0))) + '</span><span class="tip">' + ti + '</span>';
+      if (dockEdit) return '<button type="button" class="dk mc ed' + (isH ? ' off' : '') + '" data-dkedit="' + a.key + '" aria-label="' + ti + (isH ? ' 바로가기에 추가' : ' 바로가기에서 빼기') + '" style="--scd:' + a.cd + ';--scl:' + a.cl + '">' + mk + '<span class="bdg">' + (isH ? '+' : '−') + '</span></button>';
       var pinned = (P.favs || []).indexOf(a.key) >= 0;
       var ran = P.recent && P.recent[a.key] && (Date.now() - new Date(P.recent[a.key]).getTime() < 30 * 60000);
-      return '<button type="button" class="dk rw' + (st.ok ? '' : ' lk') + (pinned ? ' pinned' : '') + (ran ? ' running' : '') + '" data-app="' + a.key + '" aria-label="' + ti + ' — ' + esc(k.join(', ')) + '">'
-        + ico + '<span class="tx"><b class="ti">' + ti + (pinned ? ' <span class="pin">◆</span>' : '') + '</b>' + sub + '</span><span class="cv" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span><span class="run"></span></button>';
+      return '<button type="button" class="dk mc' + (st.ok ? '' : ' lk') + (pinned ? ' pinned' : '') + (ran ? ' running' : '') + '" data-app="' + a.key + '" aria-label="' + ti + ' — ' + esc((a.kw || []).join(', ')) + '" style="--scd:' + a.cd + ';--scl:' + a.cl + '">' + mk + '<span class="run"></span></button>';
     };
-    /* 서비스 묶음(Wealth · Health · Social)별로 한 칸씩 — 묶음 정보는 global-nav.js 의 DS_CATS·각 서비스의 cat */
     var shown = APPS.filter(function (a) { return dockEdit || hid.indexOf(a.key) < 0; }), catOf = {};
     (window.DS_SERVICES || []).forEach(function (x) { if (x.cat) catOf[x.key] = x.cat; });
-    var groups = (window.DS_CATS || []).map(function (c) { return { c: c, items: shown.filter(function (a) { return catOf[a.key] === c.key; }) }; }).filter(function (g) { return g.items.length; });
-    var rest = shown.filter(function (a) { return !catOf[a.key] || !(window.DS_CATS || []).some(function (c) { return c.key === catOf[a.key]; }); });
-    d.classList.toggle('grouped', groups.length > 0);
-    var gn = groups.length + (rest.length ? 1 : 0); d.classList.toggle('g1', gn === 1); d.classList.toggle('g2', gn === 2);
-    d.innerHTML = groups.map(function (g) { return '<div class="dkg" role="group" aria-label="' + esc(KOCAT[g.c.key] || g.c.name) + '"><div class="dkt">' + esc(KOCAT[g.c.key] || g.c.name) + '</div>' + g.items.map(tile).join('') + '</div>'; }).join('')
-      + (rest.length ? '<div class="dkg"><div class="dkt">&nbsp;</div>' + rest.map(tile).join('') + '</div>' : '')
-      + (dockEdit ? '<button type="button" class="dk dkdone" data-dkdone="1"><span class="ic">✓</span><span class="lbl">완료</span></button>' : '<button type="button" class="dk dkpen" data-dkpen="1" aria-label="바로가기 편집"><span class="ic">✎</span><span class="lbl">편집</span></button>');
+    var groups = (window.DS_CATS || []).map(function (c) { return shown.filter(function (a) { return catOf[a.key] === c.key; }); }).filter(function (g) { return g.length; });
+    var rest = shown.filter(function (a) { return !catOf[a.key]; }); if (rest.length) groups.push(rest);
+    d.classList.remove('grouped', 'g1', 'g2'); d.classList.add('mac');
+    d.innerHTML = '<div class="shelf">' + groups.map(function (g) { return g.map(tile).join(''); }).join('<i class="sep" aria-hidden="true"></i>')
+      + (groups.length ? '<i class="sep" aria-hidden="true"></i>' : '')
+      + (dockEdit ? '<button type="button" class="dk mc tool dkdone" data-dkdone="1" aria-label="편집 완료"><span class="mi t">✓</span><span class="tip">완료</span></button>' : '<button type="button" class="dk mc tool dkpen" data-dkpen="1" aria-label="바로가기 편집"><span class="mi t"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span><span class="tip">편집</span></button>')
+      + '</div>';
   }
+  /* 독 확대: 마우스가 가까운 아이콘일수록 커져요(터치 기기·움직임 줄이기에서는 끔) */
+  (function () {
+    var fine = window.matchMedia && window.matchMedia('(hover:hover) and (pointer:fine)').matches, calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+    if (!fine || calm) return;
+    document.addEventListener('mousemove', function (e) {
+      var d = document.getElementById('os-dock'); if (!d || !d.classList.contains('mac')) return;
+      var sh = d.firstElementChild; if (!sh) return; var r = sh.getBoundingClientRect(), near = e.clientY > r.top - 70 && e.clientX > r.left - 60 && e.clientX < r.right + 60;
+      Array.prototype.forEach.call(sh.querySelectorAll('.mc'), function (b) {
+        if (!near) { b.style.removeProperty('--s'); return; }
+        var q = b.getBoundingClientRect(), dist = Math.abs(e.clientX - (q.left + q.width / 2)), s = 1 + 0.55 * Math.max(0, 1 - dist / 150);
+        b.style.setProperty('--s', s.toFixed(3));
+      });
+    }, { passive: true });
+  })();
   /* 튜토리얼에서 「바로가기 직접 정하기」를 누르면 편집 모드를 바로 켜 줘요(고른 즉시 내 계정에 저장, 「완료」로 마침) */
   window.DS_dockEdit = function () {
     if (P.dock === false) savePrefs({ dock: true });
@@ -418,6 +429,9 @@
       })();
     } catch (e) {}
   }
+  /* 알림 본문은 첫 문장만 — 「더 보기」를 누르면 전체가 펼쳐져요 */
+  var nOpen = {};
+  function firstSentence(t) { t = String(t || '').replace(/\s+/g, ' ').trim(); var m = /^.{6,}?(?:[.!?。](?=\s|$)|(?:요|다|죠)\.(?=\s|$))/.exec(t); var o = m ? m[0] : t; return o.length > 70 ? o.slice(0, 68).trim() + '…' : o; }
   function renderNotifs() {
     pushRow();
     var fbox = $('os-nfilter');
@@ -431,7 +445,7 @@
     var rows = list.map(function (n) {
       return '<button type="button" class="nrow' + (n.read_at ? '' : ' unread') + '" data-notif="' + n.id + '" data-href="' + esc(n.href || '/') + '">'
         + '<div class="nb"><div class="nt">' + esc(n.title) + '</div>'
-        + (n.body ? '<div class="nbody">' + esc(n.body) + '</div>' : '')
+        + (n.body ? (function () { var full = String(n.body), one = firstSentence(full), more = one.length < full.trim().length, op = !!nOpen[n.id]; return '<div class="nbody' + (op ? '' : ' one') + '">' + esc(op || !more ? full : one) + (more ? ' <span class="nmore" data-nmore="' + n.id + '">' + (op ? '접기' : '더 보기') + '</span>' : '') + '</div>'; })() : '')
         + '<div class="nmeta"><span class="nsvc">' + esc(SVC_KO[n.svc] || n.svc || 'DATASMITH') + '</span>' + (n.important ? '<span class="imp">중요</span>' : '') + '<span>' + esc(dateTxt2(n.created_at)) + ' · ' + rel(n.created_at) + '</span></div>' + (String(n.href || '').indexOf('ds-link:') === 0 ? '<div class="nact"><span class="nac" data-linkres="1" data-id="' + esc(String(n.href).slice(8)) + '">수락</span><span class="nrj" data-linkres="0" data-id="' + esc(String(n.href).slice(8)) + '">거절</span></div>' : '') + '</div>'
         + '<span class="ndel" data-del="' + n.id + '">삭제</span></button>';
     }).join('');
@@ -656,6 +670,7 @@
     $('os-q').addEventListener('input', function () { renderLauncher(this.value); });
     $('os-sq').addEventListener('input', function () { renderSearch(this.value); });
     $('os-nlist').addEventListener('click', function (e) {
+      var nm = e.target.closest && e.target.closest('[data-nmore]'); if (nm) { e.preventDefault(); e.stopPropagation(); var nk = nm.getAttribute('data-nmore'); nOpen[nk] = !nOpen[nk]; renderNotifs(); return; }
       var del = e.target.closest('[data-del]');
       if (del) { e.stopPropagation(); sb.rpc('delete_notification', { p_id: del.dataset.del }).then(refreshNotifs); return; }
       var lr = e.target.closest('[data-linkres]');

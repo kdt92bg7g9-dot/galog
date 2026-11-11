@@ -10,3 +10,6 @@ html[data-theme="light"] .ds-logo.lg-lt{display:inline-block}
 /* 정사각형 「/」 마크 — DATASMITH 가로 로고 대신 써요 */
 .ds-logo.k-mark{--r:1;height:calc(var(--h)*1.75);width:calc(var(--h)*1.75);overflow:visible}
 .ds-logo.k-mark img{position:static;height:100%;width:100%;left:auto;top:auto}
+
+/* 운영자 정보 줄(이메일·대표자·베타 안내) 임시 숨김 — 대표 지시 2026-11-11, 스테이징. 사업자등록·통신판매업 신고 뒤에는 이 줄을 지워 다시 보이게 해야 해요 */
+.ds-biz{display:none!important}

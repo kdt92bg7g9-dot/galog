@@ -276,3 +276,74 @@ html[data-theme="light"] #os-main #os-dock .dk.rw .ti{color:#0A0A0B}
 @keyframes kqPick{0%{transform:scale(.92)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){#os-main #os-dock.intro .dkt,#os-main #os-dock.intro .dk.rw,#os-main #os-dock.intro .dk.rw .ic,#os-onb h2,#os-onb .sub,#os-onb .kq,#os-onb .kq.on{animation:none!important}#os-main #os-dock .dk.rw,#os-main #os-dock .dk.rw .ic,#os-main #os-dock .dk.rw .cv{transition:none}}
 #os-main #os-dock .dk.rw.ed .bdg{background:none!important;color:var(--os-accent)!important;font-size:18px;line-height:1;top:auto;right:auto}
+
+/* ============================================================
+   홈 「앱 바로가기」 = 맥 독(Dock) 모양 (스테이징 시안)
+   ============================================================ */
+#os-main #os-dock.mac{display:flex!important;justify-content:center;align-items:flex-end;padding:0;margin:34px 0 0;border:0;background:none!important;box-shadow:none!important;gap:0}
+#os-main #os-dock.mac::before{display:none}
+#os-dock.mac .shelf{display:flex;align-items:flex-end;gap:10px;padding:10px 12px 12px;border-radius:26px;border:1px solid rgba(244,243,239,.16);background:rgba(40,40,46,.55);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);box-shadow:0 22px 50px -20px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.10);animation:dockIn .7s cubic-bezier(.2,1.1,.3,1) both}
+html[data-theme="light"] #os-dock.mac .shelf{background:rgba(255,255,255,.62);border-color:rgba(10,10,11,.10);box-shadow:0 22px 50px -22px rgba(10,10,11,.35),inset 0 1px 0 rgba(255,255,255,.8)}
+#os-main #os-dock.mac .dk.mc{--s:1;--b:52px;position:relative;flex:none;display:block;width:calc(var(--b) * var(--s));height:calc(var(--b) * var(--s));min-height:0;padding:0;margin:0;border:0!important;border-radius:0;background:none!important;box-shadow:none;cursor:pointer;overflow:visible;transition:width .14s cubic-bezier(.2,.8,.2,1),height .14s cubic-bezier(.2,.8,.2,1),transform .2s cubic-bezier(.2,.8,.2,1),opacity .2s ease}
+#os-dock.mac .mc .mi{display:block;width:100%;height:100%;border-radius:24%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
+#os-dock.mac .mc .mi svg{display:block;width:100%;height:100%}
+#os-dock.mac .mc .mi.t{display:flex;align-items:center;justify-content:center;border-radius:24%;background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.06));border:1px solid rgba(244,243,239,.2);color:var(--white,#F4F3EF);font-size:20px;font-weight:800;filter:none;box-sizing:border-box}
+html[data-theme="light"] #os-dock.mac .mc .mi.t{background:linear-gradient(160deg,#fff,#ECEAE4);border-color:rgba(10,10,11,.12);color:#1A1A1D}
+#os-dock.mac .mc .mi.t svg{width:44%;height:44%}
+#os-dock.mac .mc:active{transform:translateY(2px) scale(.94)}
+#os-dock.mac .mc.lk .mi{opacity:.5}
+/* 이름표 */
+#os-dock.mac .mc .tip{position:absolute;left:50%;bottom:calc(100% + 14px);transform:translate(-50%,6px);padding:5px 12px;border-radius:999px;background:rgba(230,230,234,.94);color:#111;font-size:13px;font-weight:700;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .16s ease,transform .2s cubic-bezier(.2,.8,.2,1);box-shadow:0 6px 16px -6px rgba(0,0,0,.5)}
+#os-dock.mac .mc .tip::after{content:'';position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:rgba(230,230,234,.94);border-bottom:0}
+@media (hover:hover){#os-dock.mac .mc:hover .tip,#os-dock.mac .mc:focus-visible .tip{opacity:1;transform:translate(-50%,0)}}
+#os-dock.mac .mc:focus-visible{outline:2px solid var(--os-accent);outline-offset:4px;border-radius:14px}
+/* 실행 중 점·고정·편집 */
+#os-main #os-dock.mac .mc .run{display:block!important;position:absolute;left:50%;top:calc(100% + 3px);bottom:auto;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--scd,var(--os-accent));opacity:0;transform:none}
+#os-main #os-dock.mac .mc.running .run{opacity:1}
+#os-dock.mac .mc .bdg{position:absolute;right:-5px;top:-5px;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#E5484D;color:#fff;font-size:15px;font-weight:800;line-height:1;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+#os-dock.mac .mc.ed.off .bdg{background:#30A46C}
+#os-dock.mac .mc.ed{animation:dockWig .32s ease-in-out infinite alternate}
+#os-dock.mac .mc.ed:nth-child(even){animation-delay:.12s}
+#os-dock.mac .mc.ed.off .mi{opacity:.35;filter:grayscale(1)}
+#os-dock.mac .sep{flex:none;align-self:center;width:1px;height:38px;background:rgba(244,243,239,.22);margin:0 2px}
+html[data-theme="light"] #os-dock.mac .sep{background:rgba(10,10,11,.16)}
+#os-dock.mac .shelf>.mc{animation:dockPop .55s cubic-bezier(.2,1.5,.4,1) both}
+#os-dock.mac .shelf>:nth-child(1){animation-delay:.10s}#os-dock.mac .shelf>:nth-child(2){animation-delay:.15s}#os-dock.mac .shelf>:nth-child(3){animation-delay:.20s}#os-dock.mac .shelf>:nth-child(4){animation-delay:.25s}#os-dock.mac .shelf>:nth-child(5){animation-delay:.30s}#os-dock.mac .shelf>:nth-child(6){animation-delay:.35s}#os-dock.mac .shelf>:nth-child(7){animation-delay:.40s}#os-dock.mac .shelf>:nth-child(8){animation-delay:.45s}#os-dock.mac .shelf>:nth-child(9){animation-delay:.50s}#os-dock.mac .shelf>:nth-child(10){animation-delay:.55s}
+#os-dock.mac:not(.intro) .shelf,#os-dock.mac:not(.intro) .shelf>.mc{animation:none}
+#os-dock.mac:not(.intro) .mc.ed{animation:dockWig .32s ease-in-out infinite alternate}
+@keyframes dockIn{from{opacity:0;transform:translateY(40px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes dockPop{from{opacity:0;transform:translateY(26px) scale(.4)}to{opacity:1;transform:none}}
+@keyframes dockWig{from{transform:rotate(-2.2deg)}to{transform:rotate(2.2deg)}}
+/* 넓은 화면: 화면 아래에 떠 있는 독 */
+@media (min-width:720px){
+  #os-main #os-dock.mac{position:fixed;left:0;right:0;bottom:22px;z-index:60;margin:0;pointer-events:none}
+  #os-dock.mac .shelf{pointer-events:auto}
+  #os-main #os-dock.mac .dk.mc{--b:60px}
+  #os-main{padding-bottom:150px!important}
+}
+/* 폰: 이름표를 아이콘 아래에 늘 보여 줘요(올려 보기가 없으니까요) */
+@media (max-width:719px){
+  #os-dock.mac .shelf{gap:8px;padding:10px 10px 26px;border-radius:24px;max-width:100%}
+  #os-main #os-dock.mac .dk.mc{--b:clamp(40px,11.6vw,50px)}
+  #os-dock.mac .mc .tip{position:absolute;bottom:auto;top:calc(100% + 6px);transform:translateX(-50%);opacity:.8;background:none;box-shadow:none;color:var(--white,#F4F3EF);font-size:10px;font-weight:600;padding:0}
+  html[data-theme="light"] #os-dock.mac .mc .tip{color:#1A1A1D}
+  #os-dock.mac .mc .tip::after{display:none}
+  #os-main #os-dock.mac .mc .run{top:auto;bottom:-22px}
+  #os-dock.mac .sep{height:30px;margin:0}
+}
+@media (prefers-reduced-motion:reduce){#os-dock.mac .shelf,#os-dock.mac .shelf>.mc,#os-dock.mac .mc.ed{animation:none!important}#os-main #os-dock.mac .dk.mc{transition:none}}
+@media (max-width:719px){
+  #os-dock.mac .shelf{gap:6px;padding:10px 10px 26px}
+  #os-main #os-dock.mac .dk.mc{--b:clamp(32px,9.4vw,44px)}
+  #os-dock.mac .sep{height:26px}
+  #os-dock.mac .mc .tip{font-size:9.5px;letter-spacing:-.02em}
+  #os-dock.mac .mc.tool .tip{display:none}
+}
+#os-main #os-dock.mac{flex-direction:row!important;align-items:flex-end!important;justify-content:center!important}
+
+/* 알림: 본문은 한 문장, 더 보기로 펼침 */
+#os-notif .nrow .nbody{font-size:13px;line-height:1.6}
+#os-notif .nrow .nbody.one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:2px;display:flex;gap:8px}
+#os-notif .nrow .nbody.one{display:block}
+#os-notif .nrow .nmore{margin-left:6px;font-size:12px;font-weight:700;color:var(--os-accent);cursor:pointer;white-space:nowrap}
+#os-notif .nrow .nt{font-size:15px}
