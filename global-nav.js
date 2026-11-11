@@ -79,14 +79,26 @@ window.DS_LOGO = (function () {
   // 로고 파일은 브라우저에 30일 캐시됩니다. 로고 색·모양을 바꾸면 LOGO_REV 를 올려 새 파일을 받게 합니다.
   var LOGO_REV = '20261110c';
   function file(k, theme) { return '/brand/' + (k === 'home' ? 'datasmith' : k) + '-' + theme + (PNG[k] ? '.png' : '.svg') + '?v=' + LOGO_REV; }
+  /* 서비스 로고: 「DATASMITH Pet」 가로 로고 대신 정사각형 마크(P/ 등) + 서비스 이름. 홈(home)만 DATASMITH 가로 로고를 써요 */
+  var GL = {"asset":["M14 0 H84 V86 L70 100 H68 V62 H16 V100 H0 V14 Z M16 16 H68 V46 H16 Z",84.0],"pet":["M14 0 H84 V48 L70 62 H16 V100 H0 V14 Z M16 16 H68 V46 H16 Z",84.0],"cv":["M14 0 H84 V16 H16 V84 H84 V86 L70 100 H0 V14 Z",84.0],"business":["M14 0 H76 V42 H84 V86 L70 100 H0 V14 Z M16 16 H60 V42 H16 Z M16 58 H68 V84 H16 Z",84.0],"workout":["M14 0 H16 V84 H42 V0 H58 V84 H84 V0 H100 V86 L86 100 H0 V14 Z",100.0],"envelope":["M14 0 H80 V16 H16 V42 H66 V58 H16 V84 H80 V86 L66 100 H0 V14 Z",80.0]};
+  function mark(k, size) {
+    var g = GL[k]; if (!g) return '';
+    var sv = (window.DS_SERVICES || []).filter(function (x) { return (x.logo || x.key) === k || x.key === k; })[0] || {}, col = sv.dark || '#C3B4F2';
+    var tw = g[1] + 14 + 44, sc = Math.min(1.12, 172 / tw), ox = (256 - tw * sc) / 2, oy = (256 - 100 * sc) / 2;
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="' + size + '" height="' + size + '" aria-hidden="true" style="display:block;flex:none"><rect width="256" height="256" rx="58" fill="#0A0A0B"/><rect x="3" y="3" width="250" height="250" rx="55" fill="none" stroke="rgba(244,243,239,.22)" stroke-width="6"/>'
+      + '<path fill="#F4F3EF" fill-rule="evenodd" transform="translate(' + ox.toFixed(1) + ' ' + oy.toFixed(1) + ') scale(' + sc.toFixed(3) + ')" d="' + g[0] + '"/>'
+      + '<path fill="' + col + '" fill-rule="evenodd" transform="translate(' + (ox + (g[1] + 14) * sc).toFixed(1) + ' ' + oy.toFixed(1) + ') scale(' + sc.toFixed(3) + ')" d="M28 0 H44 L16 100 H0 Z"/></svg>';
+  }
   function html(k, theme, h) {
-    if (!R[k] && !PNG[k]) return '<b style="font-size:' + Math.round(h * 0.8) + 'px;letter-spacing:.02em">DATASMITH ' + k.charAt(0).toUpperCase() + k.slice(1) + '</b>';
-    var alt = k === 'home' ? 'DATASMITH' : 'DATASMITH ' + k.charAt(0).toUpperCase() + k.slice(1);
+    var nm = k.charAt(0).toUpperCase() + k.slice(1); if (k === 'cv') nm = 'CV';
+    if (k !== 'home' && GL[k]) return '<span role="img" aria-label="' + nm + '" style="display:inline-flex;align-items:center;gap:' + Math.round(h * 0.6) + 'px;vertical-align:middle;line-height:1">' + mark(k, Math.round(h * 1.75)) + '<b style="font-size:' + Math.round(h * 1.15) + 'px;font-weight:700;letter-spacing:-.01em">' + nm + '</b></span>';
+    if (!R[k] && !PNG[k]) return '<b style="font-size:' + Math.round(h * 0.8) + 'px;letter-spacing:.02em">' + nm + '</b>';
+    var alt = k === 'home' ? 'DATASMITH' : nm;
     if (PNG[k]) return '<img src="' + file(k, theme) + '" alt="' + alt + '" style="display:block;height:' + h + 'px;width:auto">';
     return '<span style="display:inline-block;position:relative;overflow:hidden;vertical-align:middle;height:' + h + 'px;width:' + (h * R[k]).toFixed(1) + 'px">'
       + '<img src="' + file(k, theme) + '" alt="' + alt + '" style="position:absolute;max-width:none;display:block;height:' + (h * 2.2).toFixed(1) + 'px;width:auto;left:' + (-h * 0.6).toFixed(1) + 'px;top:' + (-h * 0.6).toFixed(1) + 'px"></span>';
   }
-  return { html: html, file: file };
+  return { html: html, file: file, mark: mark };
 })();
 /* 서비스 소개 박스(서비스 접속 전 안내·실시간 멤버십 확인) 로더 */
 (function () { /* 알림·안내 문구에 남은 과거 서비스 명칭을 현재 명칭으로 표시 — 저장된 데이터는 바꾸지 않고 화면 표시만 교정 */

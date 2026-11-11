@@ -31,12 +31,6 @@
 /apple-touch-icon.png
   Cache-Control: public, max-age=2592000
 
-/brand/asset-on-dark.svg
-  Cache-Control: public, max-age=2592000
-
-/brand/business-on-dark.svg
-  Cache-Control: public, max-age=2592000
-
 /brand/card-back.png
   Cache-Control: public, max-age=2592000
 
@@ -50,15 +44,6 @@
   Cache-Control: public, max-age=2592000
 
 /brand/datasmith-on-light.svg
-  Cache-Control: public, max-age=2592000
-
-/brand/envelope-on-dark.svg
-  Cache-Control: public, max-age=2592000
-
-/brand/pet-on-dark.svg
-  Cache-Control: public, max-age=2592000
-
-/brand/workout-on-dark.svg
   Cache-Control: public, max-age=2592000
 
 /community/app.css
