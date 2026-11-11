@@ -10,7 +10,7 @@
   /* Asset(Next)은 화면을 다시 그릴 때 <html> 속성을 지워서 공통 모양이 풀립니다 → 지워지면 바로 다시 붙입니다 */
   try { new MutationObserver(function () { if (r.getAttribute('data-ds-brand') !== m[1]) r.setAttribute('data-ds-brand', m[1]); }).observe(r, { attributes: true, attributeFilter: ['data-ds-brand'] }); } catch (e) {}
   if (document.querySelector('link[data-ds-brand-css]')) return;
-  var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/datasmith-brand.css?v=eaaba699ba'; l.setAttribute('data-ds-brand-css', '1');
+  var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/datasmith-brand.css?v=1faece5e33'; l.setAttribute('data-ds-brand-css', '1');
   (document.head || r).appendChild(l);
 } catch (e) {} })();
 /* v3.7.0 MOTION: 서비스 전반 부드러운 움직임 (본체 /datasmith-motion.css · /datasmith-motion.js · 되돌리기: 이 블록 삭제) */
@@ -134,7 +134,7 @@ window.DS_LOGO = (function () {
 /* v3.11.0 GUARD: 모든 서비스에서 공격용 코드(스크립트·SQL 공격·시스템 명령·자동화 요청)가 든 글은 저장 전에 막고 사유 안내, 경고 3번이면 자동 이용 제한(SQL 1087) — 되돌리기: 아래 한 줄 삭제 */
 (function () { try { if (!/^\/(admin-|policies\/|login)/.test(location.pathname) && !window.DS_GUARD && !document.getElementById('ds-gd-js')) { var gd = document.createElement('script'); gd.id = 'ds-gd-js'; gd.src = '/datasmith-guard.js?v=45b9a33f96'; gd.defer = true; document.head.appendChild(gd); } } catch (e) {} })();
 /* v3.10.0 HELP: 긴 설명은 첫 문장 + 「자세히」(같은 창 안에서 펼침), ①②③ 순서는 단계 그림, A→B→C 는 흐름도 (OPERATING_RULES 16) — 되돌리기: 아래 한 줄 삭제 */
-(function () { try { if (/^\/(datasmith-(asset|pet|cv|workout|business|envelope)(\/|$)|account\.html|welcome\.html|support\.html|index\.html$|$)/.test(location.pathname) && !document.getElementById('ds-hp-js')) { var hp = document.createElement('script'); hp.id = 'ds-hp-js'; hp.src = '/datasmith-help.js?v=118d0c5be4'; hp.defer = true; document.head.appendChild(hp); } } catch (e) {} })();
+(function () { try { if (/^\/(datasmith-(asset|pet|cv|workout|business|envelope)(\/|$)|account\.html|welcome\.html|support\.html|index\.html$|$)/.test(location.pathname) && !document.getElementById('ds-hp-js')) { var hp = document.createElement('script'); hp.id = 'ds-hp-js'; hp.src = '/datasmith-help.js?v=dde21eb4ef'; hp.defer = true; document.head.appendChild(hp); } } catch (e) {} })();
 /* v3.12.3 TOPNOTE: 맨 위 안내 띠(베타 안내·ADMIN CONSOLE 줄)에 상단 메뉴바가 가려지지 않게, 띠 아래 끝 위치(--ds-note-vis)를 재서 고정 상단 바가 그 밑에 놓이게 함 — 되돌리기: 아래 한 블록 삭제 */
 (function () { try {
   var raf = 0;

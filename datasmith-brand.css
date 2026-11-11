@@ -227,3 +227,9 @@ html :is(.ds-hubc,.hubc).hasmi:focus-visible{outline:none}html :is(.ds-hubc,.hub
 
 /* v3.14.6(대표 지시): 「입력」 화면은 떠 있는 ＋ 단추로만 들어가요 → 탭 줄에서는 「입력」을 숨겨요(화면·기능은 그대로, 들어가는 길만 하나로). */
 html[data-ds-brand] :is(.tabs,.ds-tabs) button:is(.tab-input,[aria-label="입력"],[title="입력"]){display:none!important}
+
+/* 한 줄 요약 속 값 강조(v3.14.15): 서비스 색 상자 — 누르면 그 값의 보고서·상세로 */
+.glv{display:inline;font:inherit;font-weight:800;line-height:inherit;padding:1px 7px;margin:0 1px;border:0;border-radius:8px;background:color-mix(in srgb,var(--u-acc,var(--accent,var(--gold,#C3B4F2))) 20%,transparent);color:var(--u-acc,var(--accent,var(--gold,#C3B4F2)))!important;text-decoration:none!important;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:background-color .15s,transform .12s;min-height:0!important;height:auto!important;width:auto!important;box-shadow:none!important}
+.glv:hover{background:color-mix(in srgb,var(--u-acc,var(--accent,var(--gold,#C3B4F2))) 32%,transparent)}
+.glv:active{transform:scale(.95)}
+.glv:focus-visible{outline:2px solid currentColor;outline-offset:2px}

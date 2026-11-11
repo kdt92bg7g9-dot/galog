@@ -112,6 +112,21 @@ export default function HomePage() {
     const tail = pending > 0 ? `처분 준비 중인 자산이 ${pending}건 있습니다.` : '지금 챙길 처분 건은 없습니다.';
     return `보유 자산 ${heldCount}개의 현재 가치는 ${formatKrwShort(stats.totalEstimated)}${val || '이고'}, ${tail}`;
   })();
+  // 한 줄 요약 속 값(개수·금액·%)은 누르면 그 값의 상세 목록으로 갑니다. 문장은 위 glance 와 같은 값으로 만듭니다.
+  const glanceNode = (() => {
+    if (assets.length === 0) return glance;
+    const gap = stats.totalPurchase > 0 ? Math.round((stats.totalEstimated / stats.totalPurchase - 1) * 100) : null;
+    const V = (key: string, text: string) => (
+      <Link prefetch={false} href={`/metrics/?key=${key}`} className="glv">{text}</Link>
+    );
+    return (
+      <>
+        보유 자산 {V('all-assets', `${heldCount}개`)}의 현재 가치는 {V('value', formatKrwShort(stats.totalEstimated))}
+        {gap === null ? '이고' : gap === 0 ? '로 구매가와 같고' : <>로 구매가보다 {V('depreciation', `${Math.abs(gap)}%`)} {gap < 0 ? '낮고' : '높고'}</>}
+        , {pending > 0 ? <>처분 준비 중인 자산이 <Link prefetch={false} href="/disposals/" className="glv">{pending}건</Link> 있습니다.</> : '지금 챙길 처분 건은 없습니다.'}
+      </>
+    );
+  })();
 
   // ── 화면 조각들 (모드에 따라 순서만 바뀝니다)
   const blocks: Record<ModeSection, React.ReactNode> = {
@@ -198,7 +213,7 @@ export default function HomePage() {
 
   return (
     <main className="space-y-3">
-      <section className="card card-pad" aria-label="한 줄 요약" data-glance="asset"><p className="text-[13px] font-semibold leading-relaxed">{glance}</p></section>
+      <section className="card card-pad" aria-label={glance} data-glance="asset"><p className="text-[13px] font-semibold leading-relaxed">{glanceNode}</p></section>
       {/* 모드별 진행 카드 — 이 화면의 중심입니다 */}
       <ModeProgressPanel progress={progress} />
 

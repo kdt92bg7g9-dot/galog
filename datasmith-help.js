@@ -97,6 +97,11 @@
   }
   document.addEventListener('click', function (e) { if (pop && !(e.target.closest && e.target.closest('#dsi-pop,.dsi'))) hidePop(); }, true);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hidePop(); }, true);
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-glv-go]') : null; if (!b) return;
+    var bs = document.querySelectorAll('.tabs button,.ds-tabs button');
+    for (var i = 0; i < bs.length; i++) { var lb = (bs[i].getAttribute('aria-label') || bs[i].title || bs[i].textContent || '').trim(); if (lb === '보고서') { bs[i].click(); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (x) { window.scrollTo(0, 0); } return; } }
+  });
   /* Asset 「오늘의 할 일」 버튼: 누르면 목록을 펼치고 접어요(모양만, 기록은 건드리지 않습니다) */
   document.addEventListener('click', function (e) {
     var t = e.target && e.target.closest ? e.target.closest('main>section.card.card-pad>div.mt-3') : null;
@@ -192,6 +197,17 @@
       if (cap && !cap.querySelector('.dsi')) {
         var tip = ''; Array.prototype.forEach.call(gp.children, function (n) { if (n.tagName === 'P' || (n.tagName === 'UL' && !n.classList.contains('grid') && !n.classList.contains('mt-1'))) tip += '<div style="margin:0 0 6px">' + (n.tagName === 'UL' ? Array.prototype.map.call(n.children, function (li) { return esc(txt(li)); }).join('<br>') : esc(txt(n))) + '</div>'; });
         if (tip) cap.appendChild(infoBtn(tip, '나의 목표'));
+      }
+    } catch (e) {}
+    /* 한 줄 요약 속 값(숫자 + 단위)을 색 상자로 강조하고, 누르면 「보고서」로 가요. Asset 은 화면 코드가 직접 처리(값마다 상세 목록으로). */
+    try {
+      if (document.documentElement.getAttribute('data-ds-brand') !== 'asset') {
+        var gl = document.querySelectorAll('[data-glance]:not(.dsgv):not([data-glv])');
+        for (var g0 = 0; g0 < gl.length; g0++) {
+          var ge = gl[g0]; ge.setAttribute('data-glv', '1'); if (ge.children.length) continue;
+          var gt = ge.textContent || '', gh = esc(gt).replace(/([+−-]?\d[\d,.]*\s?(?:만\s?원|억\s?원|천\s?원|원|개|건|회|명|마리|끼|kg|km|ml|kcal|분|시간|일째|일|주|개월|%))/g, '<button type="button" class="glv" data-glv-go="1">$1</button>');
+          if (gh !== esc(gt)) { ge.setAttribute('aria-label', gt); ge.innerHTML = gh; }
+        }
       }
     } catch (e) {}
     if (root.tagName === 'BUTTON') delIcon(root);
