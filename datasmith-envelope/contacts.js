@@ -241,5 +241,26 @@
   };
   document.addEventListener('change', function (e) { if (e.target.id === 'ab-file') { var ov = e.target.closest('.ov'); if (ov) { var cb = ov.querySelector('[data-m="cancel"]'); if (cb) cb.click(); } readFile(e.target.files && e.target.files[0]); e.target.value = ''; } });
   var tm; document.addEventListener('input', function (e) { if (e.target.id === 'ab-q') { A.q = e.target.value; clearTimeout(tm); tm = setTimeout(after, 150); } });
-  C.ext = { view: view, after: after, reset: function () { A.loaded = false; A.rows = []; A.imp = null; A.sel = {}; A.selecting = false; }, count: function () { return A.rows.length; }, csv: function () { return toCsv(A.rows); } };
+  /* ---------- 경조사 내역 ↔ 주소록 연결: 이름이 같은 사람의 연락처 카드(기록은 그대로, 화면에서 이름으로 찾아 보여 줘요) ---------- */
+  function cardHtml(name) {
+    if (!name) return '';
+    if (!A.loaded) { load(); return '<div class="abx muted">주소록을 불러오는 중이에요…</div>'; }
+    if (A.missing) return '';
+    var m = A.rows.filter(function (r) { return key(r.name) === key(name); });
+    if (!m.length) return '<div class="abx muted">주소록에 없는 분이에요. <button type="button" class="btn sm" data-act="abxadd" data-name="' + esc(name) + '">주소록에 추가</button></div>';
+    return m.map(function (r) {
+      return '<div class="abx"><div class="top"><b>' + esc(r.name) + '</b> <span class="pill">' + esc(relKo(r.relation)) + '</span><span class="muted" style="margin-left:auto;font-size:11.5px">내 주소록</span></div>'
+        + (r.phone ? '<div class="ln"><span class="muted">전화</span> <span class="num">' + esc(r.phone) + '</span></div>' : '')
+        + ((r.bank || r.account_no) ? '<div class="ln"><span class="muted">계좌</span> ' + esc(r.bank || '') + ' <span class="num" data-abxn="' + r.id + '">' + mask(r.account_no) + '</span>' + (r.holder ? ' · ' + esc(r.holder) : '') + (r.account_no ? ' <button type="button" class="btn sm" data-act="abxrev" data-id="' + r.id + '">계좌 보기</button>' : '') + '</div>' : '')
+        + (!r.phone && !r.bank && !r.account_no ? '<div class="ln muted">저장된 연락처·계좌가 없어요</div>' : '')
+        + (r.memo ? '<div class="ln muted">' + esc(r.memo) + '</div>' : '') + '</div>';
+    }).join('');
+  }
+  C.ACT.abxrev = function (b) {
+    var r = byId(b.getAttribute('data-id')); if (!r) return; var el = document.querySelector('[data-abxn="' + r.id + '"]'); if (!el) return;
+    var on = b.getAttribute('data-on') === '1'; el.textContent = on ? mask(r.account_no) : (r.account_no || ''); b.setAttribute('data-on', on ? '0' : '1'); b.textContent = on ? '계좌 보기' : '가리기';
+  };
+  C.ACT.abxadd = function (b) { var nm = b.getAttribute('data-name') || ''; var ov = b.closest('.ov'); var cb = ov && ov.querySelector('[data-m="cancel"]'); if (cb) cb.click(); setTimeout(function () { openForm({ relation: 'friend', name: nm }); }, 60); };
+  var pre = 0, piv = setInterval(function () { if (A.loaded || ++pre > 60) return clearInterval(piv); if (C.S && C.S.sb && !A.loading) load(); }, 700);   // 로그인 뒤 조용히 미리 불러옴
+  C.ext = { view: view, after: after, cardHtml: cardHtml, reset: function () { A.loaded = false; A.rows = []; A.imp = null; A.sel = {}; A.selecting = false; }, count: function () { return A.rows.length; }, csv: function () { return toCsv(A.rows); } };
 })();

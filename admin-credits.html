@@ -80,9 +80,9 @@ code.cd{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malg
 <body>
 <div class="wrap">
   <p class="tag">DATASMITH ADMIN</p>
-  <h1>크레딧 관리</h1>
+  <h1>Credit 관리</h1>
   <p class="sub">최고관리자 전용 — 크레딧 발행·수정·회수, 보상 조건 설정, 이용자별 내역을 관리해요. 장부는 지우지 않고 한 줄씩 쌓여서(회수는 −로 추가) 기록이 남아요. 크레딧은 현금이 아니고 지금은 쓸 곳이 없어요(추후 유료 전환 때 사용).</p>
-  <div class="row" style="margin-top:6px"><a href="/admin-members.html"><button type="button">회원 권한 관리</button></a><a href="/admin-codes.html"><button type="button">Redeem Code 관리</button></a><button type="button" class="primary" disabled>크레딧 관리</button></div>
+  <div class="row" style="margin-top:6px"><a href="/admin-members.html"><button type="button">권한 관리</button></a><a href="/admin-codes.html"><button type="button">Redeem Code 관리</button></a><button type="button" class="primary" disabled>Credit 관리</button></div>
 
   <div id="blocked" class="card">
     <h2>권한이 없어요</h2>
@@ -202,5 +202,6 @@ $('q-btn').onclick=users;$('q').addEventListener('keydown',function(e){if(e.key=
 boot();
 </script>
 <script>(function(){var e=location.hash==="#embed"&&window.top!==window.self;if(e){document.documentElement.classList.add("embed");document.write("<style>.embed .tag{display:none}.embed .wrap{padding-top:6px!important}.embed body{background:transparent}</style>")}else{document.write('<script src="/global-nav.js?v=2.74.8" defer><\/script>')}})();</script>
+<script>(function(){if(location.hash==='#embed'){Array.prototype.forEach.call(document.querySelectorAll('.wrap > .row a[href^="/admin-"]'),function(a){a.setAttribute('href',a.getAttribute('href')+'#embed')})}})();</script>
 </body>
 </html>

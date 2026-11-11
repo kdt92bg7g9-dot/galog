@@ -89,7 +89,7 @@ code.cd{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malg
   <p class="tag">DATASMITH ADMIN</p>
   <h1>Redeem Code 관리</h1>
   <p class="sub">관리자 전용 페이지 — 코드 생성 · 발급 현황 · 사용 내역을 관리해요. 일반 계정은 접근할 수 없어요.</p>
-  <div class="row" style="margin-top:6px"><a href="/admin-members.html"><button type="button">회원 권한 관리</button></a><button type="button" class="primary" disabled>Redeem Code 관리</button><a href="/admin-credits.html"><button type="button">크레딧 관리</button></a></div>
+  <div class="row" style="margin-top:6px"><a href="/admin-members.html"><button type="button">권한 관리</button></a><button type="button" class="primary" disabled>Redeem Code 관리</button><a href="/admin-credits.html"><button type="button">Credit 관리</button></a></div>
 
   <div id="blocked" class="card">
     <h2>권한이 없어요</h2>
@@ -223,6 +223,8 @@ function renderReview(){
       h+='<div class="act"><select class="rv-tier" aria-label="발급 등급">'+['plus','premium','elite','master'].map(function(k){return '<option value="'+k+'"'+(k===x.req_tier?' selected':'')+'>'+RVTIER[k]+'</option>'}).join('')+'</select>'
         +'<input type="text" class="rv-note" maxlength="200" placeholder="이용자에게 보일 메모 (철회할 때 사유 · 선택)">'
         +'<button type="button" class="primary" data-rv="approve">승인</button><button type="button" data-rv="reject">철회</button></div>';
+    }else if(x.status==='rejected'){
+      h+='<div class="act"><button type="button" data-rv="reset">초기화(다시 대기로)</button><span class="sub">철회를 되돌려 이 계정의 요청을 다시 「대기」로 올려요.</span></div>';
     }else if(x.status==='approved'&&!x.redeemed){
       h+='<div class="act"><input type="text" class="rv-note" maxlength="200" placeholder="취소 사유 (선택)"><button type="button" data-rv="revoke">승인 취소</button></div>';
     }
@@ -232,17 +234,18 @@ function renderReview(){
 async function rvAct(btn){
   var it=btn.closest('.rv-item'),act=btn.getAttribute('data-rv'),id=it.getAttribute('data-id');
   var note=(it.querySelector('.rv-note')||{}).value||'',tier=(it.querySelector('.rv-tier')||{}).value||null;
-  var ask={approve:'이 요청을 승인하고 코드를 발급할까요?',reject:'이 요청을 철회할까요? 이용자에게 알림이 가요.',revoke:'승인을 취소할까요? 아직 적용 전인 코드만 취소돼요.'}[act];
+  var ask={reset:'이 계정의 철회를 초기화하고 요청을 다시 대기로 올릴까요?',approve:'이 요청을 승인하고 코드를 발급할까요?',reject:'이 요청을 철회할까요? 이용자에게 알림이 가요.',revoke:'승인을 취소할까요? 아직 적용 전인 코드만 취소돼요.'}[act];
   if(!window.confirm(ask))return;
   btn.disabled=true;
   var r=await sb.rpc('ds_trial_review_decide',{p_id:id,p_action:act,p_tier:act==='approve'?tier:null,p_note:note||null});
   var m=$('rv-msg');
-  if(r.error){btn.disabled=false;m.textContent=({NOT_PENDING:'이미 처리된 요청이에요. 새로고침해 주세요.',ALREADY_APPLIED:'이미 이용자가 적용한 코드라 취소할 수 없어요.'}[(r.error.message||'').replace(/^.*?([A-Z_]{6,}).*$/,'$1')])||('처리하지 못했어요 — '+r.error.message);m.className='msg bad';return}
-  m.textContent={approve:'승인했어요. 이 계정 전용 코드가 발급됐고 이용자에게 알림이 갔어요.',reject:'철회했어요. 이용자에게 알림이 갔어요.',revoke:'승인을 취소했어요.'}[act];m.className='msg ok';
+  if(r.error){btn.disabled=false;m.textContent=({NOT_PENDING:'이미 처리된 요청이에요. 새로고침해 주세요.',ALREADY_APPLIED:'이미 이용자가 적용한 코드라 취소할 수 없어요.',NOT_REJECTED:'철회된 요청만 초기화할 수 있어요. 새로고침해 주세요.'}[(r.error.message||'').replace(/^.*?([A-Z_]{6,}).*$/,'$1')])||('처리하지 못했어요 — '+r.error.message);m.className='msg bad';return}
+  m.textContent={reset:'초기화했어요. 요청이 대기로 돌아갔어요.',approve:'승인했어요. 이 계정 전용 코드가 발급됐고 이용자에게 알림이 갔어요.',reject:'철회했어요. 이용자에게 알림이 갔어요.',revoke:'승인을 취소했어요.'}[act];m.className='msg ok';
   loadReview();load();
 }
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-rv]');if(b)rvAct(b)});
 document.addEventListener('DOMContentLoaded',function(){
+  if(location.hash==='#embed'){Array.prototype.forEach.call(document.querySelectorAll('.wrap > .row a[href^="/admin-"]'),function(a){a.setAttribute('href',a.getAttribute('href')+'#embed')})}
   $('rv-tab-p').addEventListener('click',function(){RV.tab='p';renderReview()});
   $('rv-tab-d').addEventListener('click',function(){RV.tab='d';renderReview()});
   $('rv-refresh').addEventListener('click',loadReview);
