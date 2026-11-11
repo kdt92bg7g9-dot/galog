@@ -51,6 +51,19 @@
       '#ds-intro .go{display:flex;align-items:center;justify-content:center;min-height:46px;padding:12px 16px;border:1px solid #F4F3EF;background:#F4F3EF;color:#0A0A0B;font:inherit;font-size:13.5px;font-weight:700;letter-spacing:.06em;text-decoration:none;cursor:pointer;box-sizing:border-box;width:100%}',
       '#ds-intro .go[disabled]{opacity:.4;cursor:default}',
       '#ds-intro .cl{display:flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;border:1px solid rgba(244,243,239,.28);background:transparent;color:#F4F3EF;font:inherit;font-size:13px;cursor:pointer;box-sizing:border-box;width:100%}',
+      '#ds-intro .card{border-radius:24px;border-top:1px solid rgba(244,243,239,.16);padding:24px 22px 20px}',
+      '#ds-intro .logo{margin:0 0 14px}',
+      '#ds-intro .tx{font-size:15px;line-height:1.65;color:#E9E8E3;margin:0 0 14px}',
+      '#ds-intro .nt{font-size:12.5px;line-height:1.6;color:#8E8D8A;margin:-6px 0 14px}',
+      '#ds-intro .vbox{margin:0 0 14px}#ds-intro .vbox video{border-radius:16px;overflow:hidden;border:1px solid rgba(244,243,239,.12)}',
+      '#ds-intro .vbox p{margin:8px 2px 0;font-size:12px}',
+      '#ds-intro .st{align-items:center;margin:0 0 14px;padding:12px 16px;min-height:0;border-radius:16px;border-color:rgba(244,243,239,.12);background:rgba(244,243,239,.04)}',
+      '#ds-intro .st i{margin-top:0}',
+      '#ds-intro .st.ok{border-color:color-mix(in srgb,#6FCF97 45%,transparent);background:color-mix(in srgb,#6FCF97 10%,transparent)}',
+      '#ds-intro .st.ok>div{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}#ds-intro .st.ok b{display:inline}',
+      '#ds-intro .row{grid-template-columns:1fr 2fr;gap:10px}',
+      '#ds-intro .go{order:2;border-radius:14px;min-height:50px;letter-spacing:0;font-size:15px}',
+      '#ds-intro .cl{order:1;border-radius:14px;min-height:50px;border-color:rgba(244,243,239,.2);font-size:14px}',
       '@keyframes dsIntroP{50%{opacity:.35}}',
       '@media (prefers-reduced-motion:reduce){#ds-intro .st.wait i{animation:none}}'
     ].join('');
@@ -70,14 +83,14 @@
     opts = opts || {}; css(); close();
     lastFocus = document.activeElement; cur = sv;
     var logo = (window.DS_LOGO && window.DS_LOGO.html) ? window.DS_LOGO.html(sv.key, 'on-dark', 13) : '<b>' + esc(sv.name) + '</b>';
+    var note = (String(sv.purpose || '').match(/[^.]*(?:진단|참고 정보|상담)[^.]*\./g) || []).join(' ').trim();   /* 목적 글은 빼되, 꼭 필요한 주의 문장(예: Pet 의 「진단이 아닌 참고 정보」)은 작게 남겨요 */
     var o = document.createElement('div'); o.id = 'ds-intro'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-labelledby', 'ds-intro-t');
     o.innerHTML = '<div class="card" style="--ds-c:' + esc(sv.dark || '#C3B4F2') + '">'
-      + '<p class="tag">SERVICE</p>'
       + '<h2 id="ds-intro-t" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">' + esc(sv.name) + '</h2>'
       + '<div class="logo">' + logo + '</div>'
-      + '<div class="sec"><p class="lb">OVERVIEW · 개요</p><p class="tx">' + esc(sv.overview || sv.desc || '') + '</p></div>'
-      + '<div class="sec"><p class="lb">PURPOSE · 목적</p><p class="tx">' + esc(sv.purpose || '') + '</p></div>'
-      + '<button type="button" class="vd" id="ds-intro-vd" aria-label="' + esc(sv.name) + ' 서비스 소개 영상 보기">▶ 서비스 소개 영상 보기<small>약 1분 · 소리 없음</small></button>'
+      + '<p class="tx">' + esc(sv.overview || sv.desc || '') + '</p>'
+      + (note ? '<p class="nt">' + esc(note) + '</p>' : '')
+      + '<div class="vbox"><video controls playsinline muted preload="none" poster="/intro-media/svc/' + esc(sv.key) + '.jpg" src="/intro-media/svc/' + esc(sv.key) + '.mp4" aria-label="' + esc(sv.name) + ' 서비스 소개 영상"></video><p>약 1분 · 소리 없음 · 화면 속 이름·금액·기록은 모두 가상의 예시예요.</p></div>'
       + '<div class="st wait" id="ds-intro-st" role="status" aria-live="polite"><i></i><div><b>멤버십 확인 중…</b><span>이용할 수 있는지 확인하고 있어요.</span></div></div>'
       + '<div class="row"><button type="button" class="go" id="ds-intro-go" disabled>확인 중…</button><button type="button" class="cl" id="ds-intro-x">닫기</button></div>'
       + '</div>';
@@ -85,16 +98,7 @@
     document.addEventListener('keydown', onKey, true);
     o.addEventListener('mousedown', function (e) { if (e.target === o) close(); });
     o.querySelector('#ds-intro-x').onclick = close;
-    /* 서비스 소개 영상(소리 없음, 가상 예시 화면) — 누르면 이 창 안에서 재생해요. 다시 누르면 접어요. */
-    o.querySelector('#ds-intro-vd').onclick = function () {
-      var box = o.querySelector('.vbox');
-      if (box) { var v0 = box.querySelector('video'); try { v0.pause(); } catch (e) {} box.parentNode.removeChild(box); return; }
-      box = document.createElement('div'); box.className = 'vbox';
-      box.innerHTML = '<video controls playsinline muted preload="metadata" poster="/intro-media/svc/' + esc(sv.key) + '.jpg" src="/intro-media/svc/' + esc(sv.key) + '.mp4" aria-label="' + esc(sv.name) + ' 서비스 소개 영상"></video><p>영상 속 화면의 이름·금액·기록은 모두 가상의 예시이며 실제 이용자 데이터가 아니에요.</p>';
-      this.parentNode.insertBefore(box, this.nextSibling);
-      var v = box.querySelector('video'); v.addEventListener('error', function () { var p = box.querySelector('p'); if (p) p.textContent = '영상을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.'; });
-      try { v.play(); } catch (e) {}
-    };
+    (function () { var v = o.querySelector('.vbox video'); if (v) v.addEventListener('error', function () { var pp = o.querySelector('.vbox p'); if (pp) pp.textContent = '영상을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.'; }); })();
     var st = o.querySelector('#ds-intro-st'), go = o.querySelector('#ds-intro-go');
     function set(cls, title, sub, label, fn) {
       if (cur !== sv) return;
@@ -116,7 +120,7 @@
         return Promise.all([sb.rpc('has_service_access', { p_service: sv.svc }), sb.rpc('my_membership')]).then(function (rs) {
           var a = rs[0], m = rs[1], tier = m && m.data && m.data.tier ? (TIER_KO[m.data.tier] || m.data.tier) : null;
           if (a && a.error) return set('no', '확인하지 못했어요', '서버 응답을 받지 못했어요. 바로가기를 눌러도 서비스 입구에서 권한을 다시 확인해요.', '바로가기', enter);
-          if (a && a.data === true) return set('ok', '이용 가능', tier ? '현재 멤버십: ' + esc(tier) : '', '바로가기', enter);
+          if (a && a.data === true) return set('ok', '이용 가능', tier ? esc(tier) + ' 멤버십' : '', '바로가기', enter);
           var only = sv.tierOnly ? esc(TIER_KO[sv.tierOnly] || sv.tierOnly) + ' 등급 전용 서비스예요. ' : '';
           set('no', '이용 불가', only + '현재 멤버십' + (tier ? '(' + esc(tier) + ')' : '') + '으로는 이 서비스를 이용할 수 없어요. 플랜을 업그레이드하거나 이용 코드를 입력해 주세요.', '플랜 업그레이드', toPlans);
         });
