@@ -170,7 +170,9 @@
   }
 
   /* ---------- 데이터 ---------- */
-  function loadMe() { return rpc('community_my_profile').then(function (p) { S.me = p || { exists: false }; S.suggest = (p && p.suggest_nick) || ''; return S.me; }); }
+  function loadMe() { return rpc('community_my_profile').then(function (p) { S.me = p || { exists: false }; S.suggest = (p && p.suggest_nick) || ''; syncColor(); return S.me; }); }
+  /* 내 「나의 색」을 커뮤니티 프로필에 맞춰 둡니다(다른 사람에게 내 이름이 그 색으로 보이도록). 서버 규칙이 없으면 조용히 지나갑니다. */
+  function syncColor() { try { var k = localStorage.getItem('ds-me-color') || ''; if (S.me && S.me.exists && S._colorSynced !== k) { S._colorSynced = k; Promise.resolve(S.sb.rpc('community_color_set', { p_color: k || null })).catch(function () {}); } } catch (e) {} }
   function loadCats() { return rpc('community_categories').then(function (c) { S.cats = (c || []).slice().sort(function (a, b) { return (a.sort || 0) - (b.sort || 0); }); }); }
   function loadFeed(reset) {
     var tok = ++S.tok, before = !reset && S.feed.length ? S.feed[S.feed.length - 1].created_at : null;
@@ -236,7 +238,7 @@
   }
   function head(t) {
     var a = t.author || {};
-    return '<div class="ph2">' + av(a.nickname, a.avatar_path) + '<div class="who"><b>' + esc(a.nickname || '알 수 없음') + '</b><span>' + (t.category_name ? '<span class="chip">' + esc(t.category_name) + '</span>' : '') + esc(ago(t.created_at)) + (t.edited_at ? ' · 수정됨' : '') + '</span></div></div>';
+    return '<div class="ph2">' + av(a.nickname, a.avatar_path) + '<div class="who"><b' + ((window.DS_ME && DS_ME.nameAttr && DS_ME.nameAttr(a.name_color)) || '') + '>' + esc(a.nickname || '알 수 없음') + '</b><span>' + (t.category_name ? '<span class="chip">' + esc(t.category_name) + '</span>' : '') + esc(ago(t.created_at)) + (t.edited_at ? ' · 수정됨' : '') + '</span></div></div>';
   }
   function postHtml(t) {
     var long = String(t.body || '').length > 200 || (String(t.body || '').match(/\n/g) || []).length > 5;
@@ -258,7 +260,7 @@
   }
   function cmtHtml(c) {
     var a = c.author || {};
-    return '<div class="cmt" data-cid="' + esc(c.id) + '">' + av(a.nickname, a.avatar_path, 's') + '<div class="cb"><div class="cn"><b>' + esc(a.nickname || '알 수 없음') + '</b><span>' + esc(ago(c.created_at)) + (c.edited_at ? ' · 수정됨' : '') + '</span></div><div class="pbody md">' + md(c.body) + '</div>'
+    return '<div class="cmt" data-cid="' + esc(c.id) + '">' + av(a.nickname, a.avatar_path, 's') + '<div class="cb"><div class="cn"><b' + ((window.DS_ME && DS_ME.nameAttr && DS_ME.nameAttr(a.name_color)) || '') + '>' + esc(a.nickname || '알 수 없음') + '</b><span>' + esc(ago(c.created_at)) + (c.edited_at ? ' · 수정됨' : '') + '</span></div><div class="pbody md">' + md(c.body) + '</div>'
       + '<div class="ca">' + (c.mine ? '<button type="button" class="lnk" data-act="editCmt" data-id="' + esc(c.id) + '">수정</button><button type="button" class="lnk dng" data-act="delCmt" data-id="' + esc(c.id) + '">삭제</button>' : '<button type="button" class="lnk" data-act="report" data-kind="comment" data-id="' + esc(c.id) + '">신고</button>') + '</div></div></div>';
   }
   function viewThread() {

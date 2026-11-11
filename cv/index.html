@@ -2864,7 +2864,10 @@ function cvGlance() {
   try {
     const secs = admin.sections || [], n = secs.reduce((a, x) => a + ((x.items || []).length), 0), codes = (admin.codes || []).length;
     const t = !secs.length ? "아직 정리한 섹션이 없습니다. 경력과 프로젝트를 기록하면 이력서가 만들어집니다."
-      : "섹션 " + secs.length + "개에 항목 " + n + "건을 정리했고, 발급한 보기 코드는 " + codes + "개입니다.";
+      : null;
+    /* 값은 색 상자로 강조하고, 누르면 그 메뉴로 갑니다(Asset 과 같은 모양) */
+    const g = (txt, tab) => '<button type="button" class="glv" data-tab="' + tab + '">' + esc(txt) + '</button>';
+    if (t === null) return '<p class="dsgl" data-glance="cv">섹션 ' + g(secs.length + "개", "sections") + '에 항목 ' + g(n + "건", "bulk") + '을 정리했고, 발급한 보기 코드는 ' + g(codes + "개", "codes") + '입니다.</p>';
     return '<p class="dsgl" data-glance="cv">' + esc(t) + "</p>";
   } catch (e) { return ""; }
 }

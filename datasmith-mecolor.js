@@ -28,6 +28,8 @@
     var st = document.createElement('style'); st.id = 'ds-me-css';
     st.textContent = 'html{--ds-me:var(--ds-me-d,#C3B4F2)}html[data-ds-theme=light]{--ds-me:var(--ds-me-l,#6E58B8)}'
       + '.ds-me-name{color:var(--ds-me);font-weight:inherit}'
+      /* 다른 사람 이름의 색(커뮤니티 등): 그 사람의 색을 요소에 직접 싣고, 밝은 테마에서는 진한 쪽을 씁니다 */
+      + '.ds-oc{color:var(--oc-d)}html[data-ds-themed="1"][data-ds-theme="light"] .ds-oc,html[data-theme="light"] .ds-oc{color:var(--oc-l)}'
       + 'html[data-ds-me] #ds-cbar a.cb-ic[href="/account.html"],html[data-ds-me] #os-acct{color:var(--ds-me)!important}'
       + '.ds-me-pick{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 4px}'
       + '.ds-me-pick button{appearance:none;-webkit-appearance:none;box-sizing:border-box;flex:none;width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;max-width:30px;max-height:30px;padding:0!important;border-radius:50%!important;border:1px solid rgba(128,128,128,.45);background:var(--c);cursor:pointer;position:relative;transition:transform .18s cubic-bezier(.2,1.4,.4,1),box-shadow .18s}'
@@ -63,6 +65,8 @@
     });
     el.textContent = ''; el.appendChild(row); el.appendChild(say); paint();
   }
-  window.DS_ME = { PALETTE: PAL, apply: apply, cache: cache, fromUser: fromUser, picker: picker, picked: function (el) { return (el && el.__me) || ''; } };
+  /* 다른 사람 이름에 붙일 속성 문자열(색이 없거나 모르는 색이면 빈 문자열) */
+  function nameAttr(k) { var p = find(k); if (!p) return ''; css(); return ' class="ds-oc" style="--oc-d:' + p[2] + ';--oc-l:' + p[3] + '"'; }
+  window.DS_ME = { PALETTE: PAL, apply: apply, cache: cache, fromUser: fromUser, picker: picker, nameAttr: nameAttr, picked: function (el) { return (el && el.__me) || ''; } };
   try { apply(localStorage.getItem(KEY) || ''); } catch (e) { css(); }
 })();
