@@ -41,9 +41,12 @@ window.PetSoft = (function () {
     return { level, why, label: ['오늘도 든든합니다', '살짝 살펴봐 주세요', '지금 확인해 주세요'][level], icon: ['shield', 'eye', 'alert'][level], tone: ['ok', 'warn', 'bad'][level] };
   }
   /* 오늘 한 줄 요약 — 위 상태(알러지·일정)와 물 목표 달성률, 아래 카드가 쓰는 값만 문장으로 묶습니다 */
+  /* 한 줄 요약: 값(살펴볼 점·물 %)은 색 상자로 강조하고, 누르면 그 내용으로 갑니다(Asset 과 같은 모양). 돌려주는 값은 HTML */
   function glance(st, ts) {
-    const a = ['알러지와 겹치는 기록이 없고', '오늘은 살펴볼 점이 하나 있고', '지금 확인할 점이 있고'][st.level] || '';
-    const w = ts && ts.goal ? `물은 목표의 ${Math.round((ts.ml || 0) / ts.goal * 100)}%를 마셨습니다.` : '물 목표를 정하면 마신 양도 같이 알려 드립니다.';
+    const g = (t, attr) => `<button type="button" class="glv" ${attr}>${esc(t)}</button>`;
+    const a = st.level === 1 ? `오늘은 살펴볼 점이 ${g('하나', 'data-go=".sf-al,.sf-state"')} 있고`
+      : st.level === 2 ? `지금 ${g('확인할 점', 'data-go=".sf-al,.sf-state"')}이 있고` : '알러지와 겹치는 기록이 없고';
+    const w = ts && ts.goal ? `물은 목표의 ${g(Math.round((ts.ml || 0) / ts.goal * 100) + '%', 'data-act="route" data-v="water"')}를 마셨습니다.` : '물 목표를 정하면 마신 양도 같이 알려 드립니다.';
     return `${a} ${w}`.trim();
   }
   function hero() {
@@ -70,7 +73,7 @@ window.PetSoft = (function () {
       let alOpen = false; try { alOpen = localStorage.getItem('pet.fold.al') === '1'; } catch (e) {}
       const al = !alList.length ? '' : `<details class="sf-al" data-fold="al"${alOpen ? ' open' : ''}><summary class="sf-chip sf-al-s"><span class="sf-ico">${ic('alert')}</span>알러지 주의 ${alList.length}개 <i class="sf-al-c" aria-hidden="true"></i></summary><div class="sf-chips" style="margin-top:8px">${alList.map(a => `<button class="sf-chip" data-act="scan-focus" data-v="${esc(a)}">${esc(a)} 주의</button>`).join('')}</div></details>`;
       return `
-  <p class="dsgl sf-gl" data-glance="pet">${esc(glance(st, ts))}</p>
+  <p class="dsgl sf-gl" data-glance="pet">${glance(st, ts)}</p>
   <section class="sf-hero" aria-label="오늘 한눈에">
     <div class="sf-top">
       <div class="sf-av">${ic('paw')}</div>

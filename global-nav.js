@@ -10,7 +10,7 @@
   /* Asset(Next)은 화면을 다시 그릴 때 <html> 속성을 지워서 공통 모양이 풀립니다 → 지워지면 바로 다시 붙입니다 */
   try { new MutationObserver(function () { if (r.getAttribute('data-ds-brand') !== m[1]) r.setAttribute('data-ds-brand', m[1]); }).observe(r, { attributes: true, attributeFilter: ['data-ds-brand'] }); } catch (e) {}
   if (document.querySelector('link[data-ds-brand-css]')) return;
-  var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/datasmith-brand.css?v=060aeea2ee'; l.setAttribute('data-ds-brand-css', '1');
+  var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/datasmith-brand.css?v=9fa3f14697'; l.setAttribute('data-ds-brand-css', '1');
   (document.head || r).appendChild(l);
 } catch (e) {} })();
 /* v3.7.0 MOTION: 서비스 전반 부드러운 움직임 (본체 /datasmith-motion.css · /datasmith-motion.js · 되돌리기: 이 블록 삭제) */
@@ -924,3 +924,15 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
 (function () { try { if (window.DS_CHIPS || !/^\/(pet|workout|business|envelope|cv)(\/|$)/.test(location.pathname)) return; var t = document.createElement('script'); t.src = '/datasmith-chips.js?v=86992165f8'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 (function () { try { if (window.DS_DOCK || !/^\/(pet|workout|business|envelope|cv|asset)(\/|$)/.test(location.pathname)) return; var t = document.createElement('script'); t.src = '/datasmith-dock.js?v=05595bc2d7'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 (function () { try { if (document.getElementById('ds-back-js') || window.DS_BACK) return; var t = document.createElement('script'); t.id = 'ds-back-js'; t.src = '/datasmith-back.js?v=18a4447a2c'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
+
+/* 한 줄 요약 속 강조 값(.glv[data-go]): 누르면 그 내용이 있는 곳으로 내려가 잠깐 표시합니다(전 서비스 공통). */
+(function () {
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('.glv[data-go]') : null; if (!b) return;
+    var el = null; try { el = document.querySelector(b.getAttribute('data-go')); } catch (er) {}
+    if (!el) return;
+    if (el.tagName === 'DETAILS') el.open = true;
+    try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (er) { el.scrollIntoView(); }
+    el.classList.add('glv-flash'); setTimeout(function () { el.classList.remove('glv-flash'); }, 1600);
+  });
+})();

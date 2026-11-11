@@ -217,3 +217,19 @@ button,[data-act],.stp input{touch-action:manipulation;-webkit-tap-highlight-col
 .runact{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px;margin:12px 0 16px}
 .runact .btn{width:100%;min-height:44px;white-space:nowrap;padding:0 6px}
 .wq{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:-4px 0 10px}.wq .btn{min-height:40px;padding:0}
+.tmk{margin:14px 0 0;text-align:center;font-size:12px;font-weight:700;letter-spacing:.04em}
+.tmk-set{color:#8FBFE3}.tmk-rest{color:var(--ok)}
+.cnt .rp.st{stroke:#8FBFE3;transition:stroke-dashoffset .25s linear}
+.cntb{display:block;padding:0;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cntb .cn{font-size:64px}.cntb:active{opacity:.8}
+/* 설정: 긴 설명은 ⓘ 안으로, 칸은 한 줄에, 삭제는 한 줄짜리로 */
+.wkh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}.wkh h2{margin:0}
+.wki>summary{list-style:none;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;border:1.3px solid currentColor;font:italic 700 12px/1 Georgia,serif;color:var(--mid);cursor:pointer}
+.wki>summary::-webkit-details-marker{display:none}.wki[open]>summary{color:var(--gold)}
+.wki[open]{flex:0 0 100%;order:9}.wki[open]>summary{margin-bottom:6px}.wki .sub{margin:0}
+.bd3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.bd3 .fld{margin:0 0 10px}.bd3 .in{padding-left:10px;padding-right:6px}
+.bdst{list-style:none;margin:0;padding:0;counter-reset:b}.bdst li{counter-increment:b;display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--hair)}
+.bdst li::before{content:counter(b);flex:none;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#1a0f0a;font-size:12px;font-weight:700;display:grid;place-items:center}
+.bdst li span{flex:1;min-width:0;font-size:13px}.bdst .btn{flex:none;display:inline-flex;align-items:center}
+.bdmore{margin-top:8px}.bdmore>summary{font-size:12px;color:var(--mid);cursor:pointer}
+.card.dzc{padding-top:12px;padding-bottom:12px}.dz{display:flex;align-items:center;gap:12px}.dz>div{flex:1;min-width:0}.dz b{display:block;font-size:14px}.dz span{display:block;font-size:12px;color:var(--mid);margin-top:2px}.dz .btn{flex:none}

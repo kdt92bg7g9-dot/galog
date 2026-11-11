@@ -276,3 +276,6 @@ html[data-ds-service="cv"] .enbox>.field:first-of-type{margin-top:0!important}
 
 /* Pet 고르기 줄(사료·간식·…): 고른 칸의 글자가 바탕에 묻히던 문제 — 다른 선택 칩과 같은 서비스 색으로 */
 html[data-ds-service="pet"] .seg button.on{background:var(--u-acc,#8FD0B4)!important;color:var(--u-on,#0A0A0B)!important;box-shadow:none!important;font-weight:700}
+
+.glv-flash{outline:2px solid var(--u-acc,var(--accent,var(--gold,#C3B4F2)));outline-offset:3px;border-radius:14px;transition:outline-color .3s}
+button.glv{font-family:inherit;font-size:inherit;vertical-align:baseline}

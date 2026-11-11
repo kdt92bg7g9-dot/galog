@@ -233,10 +233,12 @@
     var from = new Date(now); from.setDate(from.getDate() - 30);
     var m = {}, tot = 0; S.sets.forEach(function (x) { if (new Date(x.done_at) >= from && x.part) { m[x.part] = (m[x.part] || 0) + 1; tot++; } });
     var ks = Object.keys(m).sort(function (a, b) { return m[b] - m[a]; });
-    var ago = dayDiff(d[0].started_at, now), last = ago === 0 ? '오늘 운동했고' : '마지막 운동은 ' + ago + '일 전이고';
-    var wkTxt = goal ? (wkN >= goal ? '이번 주 목표 ' + goal + '일을 채웠고' : '이번 주 ' + wkN + '일 운동해 목표까지 ' + (goal - wkN) + '일 남았고') : '이번 주 ' + wkN + '일 운동했고';
-    var bal = !tot ? '부위 기록이 쌓이면 균형도 알려 드립니다.' : (ks.length >= 2 && m[ks[0]] / tot >= 0.5) ? '최근 30일은 ' + ks[0] + ' 비중이 ' + Math.round(m[ks[0]] / tot * 100) + '%로 높습니다.' : '최근 30일 부위 비중은 고른 편입니다.';
-    return '<div class="dsgl" data-glance="workout">' + esc(wkTxt + ' ' + last + ' ' + bal) + '</div>';
+    /* 값은 색 상자로 강조하고, 누르면 보고서로 갑니다(Asset 과 같은 모양) */
+    function g(txt) { return '<button type="button" class="glv" data-act="tab" data-v="rep">' + esc(txt) + '</button>'; }
+    var ago = dayDiff(d[0].started_at, now), last = ago === 0 ? '오늘 운동했고' : '마지막 운동은 ' + g(ago + '일 전') + '이고';
+    var wkTxt = goal ? (wkN >= goal ? '이번 주 목표 ' + g(goal + '일') + '을 채웠고' : '이번 주 ' + g(wkN + '일') + ' 운동해 목표까지 ' + g((goal - wkN) + '일') + ' 남았고') : '이번 주 ' + g(wkN + '일') + ' 운동했고';
+    var bal = !tot ? '부위 기록이 쌓이면 균형도 알려 드립니다.' : (ks.length >= 2 && m[ks[0]] / tot >= 0.5) ? '최근 30일은 ' + esc(ks[0]) + ' 비중이 ' + g(Math.round(m[ks[0]] / tot * 100) + '%') + '로 높습니다.' : '최근 30일 부위 비중은 고른 편입니다.';
+    return '<div class="dsgl" data-glance="workout">' + wkTxt + ' ' + last + ' ' + bal + '</div>';
   }
   /* 대시보드 시각화: 이번 주 링 · 요일 점 · 최근 8주 막대 · 부위 비중 */
   function dashHero(d, wk, wkN, goal, wkStart, now) {
@@ -309,7 +311,7 @@
     return h + foot();
   }
   function unitToggle(i, x) {
-    return '<span class="useg" role="group" aria-label="' + esc(x.name) + ' 기록 방식"><button type="button" data-act="qunit" data-i="' + i + '" data-v="rep" aria-pressed="' + (x.unit !== 'sec') + '">횟수</button><button type="button" data-act="qunit" data-i="' + i + '" data-v="sec" aria-pressed="' + (x.unit === 'sec') + '">시간</button></span>';
+    return '<span class="useg" role="group" aria-label="' + esc(x.name) + ' 기록 방식"><button type="button" data-act="qunit" data-i="' + i + '" data-v="rep" aria-pressed="' + (x.unit !== 'sec') + '">횟수</button><button type="button" data-act="qunit" data-i="' + i + '" data-v="sec" aria-pressed="' + (x.unit === 'sec') + '">타이머</button></span>';
   }
   /* 한 칸 = 위에 이름(또는 횟수/시간 고르기), 아래에 − 숫자 + 단위. 칸은 2열로 가지런히 놓입니다. */
   function stepper(i, f, v, unit, min, max, step, lab) {
@@ -345,11 +347,15 @@
         + '<p class="sub" style="margin:4px 0 12px">' + (e.unit === 'sec' ? '세트를 시작하면 시간이 흘러갑니다. 목표 ' + e.reps + '초를 채우거나 다 했으면 큰 원을 눌러 완료합니다. 버틴 시간이 기록됩니다.' : '세트를 시작해서 끝까지 한 뒤, 큰 원을 눌러 완료합니다. 횟수를 세지 않아서 버티기 운동도 괜찮습니다.') + '</p>'
         + '<button class="btn pri big" data-act="setGo" style="width:100%">' + D.setNo + '세트 시작</button>';
     } else if (D.phase === 'count') {
+      if (e.unit === 'sec') {   /* 타이머 종목: 스톱워치가 아니라 정한 시간에서 줄어드는 운동 타이머(파란 링 — 초록 휴식 타이머와 구분). 0이 되면 자동으로 세트 완료 */
+        var lf0 = Math.max(0, e.reps - (Date.now() - (D.t0 || Date.now())) / 1000);
+        h += '<p class="tmk tmk-set">운동 타이머</p><button type="button" class="cnt cntb" data-act="setDone" aria-label="' + D.setNo + '세트 타이머 — 누르면 지금 완료"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" class="rt"/><circle cx="60" cy="60" r="54" class="rp st" id="rp" style="stroke-dashoffset:' + (339.3 * (1 - lf0 / Math.max(1, e.reps))) + '"/></svg><span class="cn" id="cn">' + clock(Math.ceil(lf0)) + '</span></button><p class="sub" style="text-align:center">' + e.reps + '초가 지나면 자동으로 완료됩니다. 먼저 끝냈으면 원을 눌러 주십시오.</p><div class="row" style="justify-content:center;margin:6px 0 10px"><label class="sub">무게</label><span class="stp"><button type="button" data-act="wchg" data-d="-2.5" aria-label="무게 줄이기">−</button><b class="num" id="wv">' + (+D.weight || 0) + '</b><button type="button" data-act="wchg" data-d="2.5" aria-label="무게 늘리기">+</button></span><span class="sub">kg</span></div><button class="btn" data-act="redo" style="width:100%">처음으로 (취소)</button>';
+      } else
       h += '<button type="button" class="cnt bigdone" data-act="setDone" aria-label="' + D.setNo + '세트 완료"><span class="bd1">완료</span><span class="bd2 num" id="cn">' + clock((Date.now() - (D.t0 || Date.now())) / 1000) + '</span></button><p class="sub" style="text-align:center">' + D.setNo + '세트를 다 마치면 큰 원을 눌러 주세요</p><div class="row" style="justify-content:center;margin:6px 0 10px"><label class="sub">무게</label><span class="stp"><button type="button" data-act="wchg" data-d="-2.5" aria-label="무게 줄이기">−</button><b class="num" id="wv">' + (+D.weight || 0) + '</b><button type="button" data-act="wchg" data-d="2.5" aria-label="무게 늘리기">+</button></span><span class="sub">kg</span></div><button class="btn" data-act="redo" style="width:100%">처음으로 (취소)</button>';
     } else if (D.phase === 'confirm') {
       h += '<h2 style="margin:14px 0 4px;text-align:center">세트를 끝냈나요?</h2><div class="row" style="justify-content:center;margin:10px 0"><label class="sub">' + (e.unit === 'sec' ? '시간(초)' : '횟수') + '</label><span class="stp"><button type="button" data-act="dreps" data-d="-1" aria-label="횟수 줄이기">−</button><b class="num" id="dr">' + D.doneReps + '</b><button type="button" data-act="dreps" data-d="1" aria-label="횟수 늘리기">+</button></span><span class="sub">· ' + kg(+D.weight || 0) + '</span></div><button class="btn pri big" data-act="setSave" style="width:100%">네, 기록하겠습니다</button><button class="btn" data-act="redo" style="width:100%;margin-top:8px">다시 하기</button>';
     } else if (D.phase === 'rest') {
-      h += '<div class="cnt"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" class="rt"/><circle cx="60" cy="60" r="54" class="rp rs" id="rp"/></svg><div class="cn" id="cn">' + clock(Math.max(0, D.restEnd - Date.now()) / 1000) + '</div></div><p class="sub" style="text-align:center">쉬는 시간 — 다음은 ' + esc(nextLabel()) + '</p>' + (D.lastId ? '<div class="row" style="justify-content:center;margin:6px 0"><label class="sub">방금 기록</label><span class="stp"><button type="button" data-act="lreps" data-d="-1" aria-label="횟수 줄이기">−</button><b class="num" id="dr">' + D.doneReps + '</b><button type="button" data-act="lreps" data-d="1" aria-label="횟수 늘리기">+</button></span><span class="sub">' + (e.unit === 'sec' ? '초' : '회') + ' · ' + kg(+D.weight || 0) + '</span></div>' : '') + '<div class="row" style="justify-content:center"><button class="btn" data-act="restPlus">+10초</button><button class="btn pri" data-act="restSkip">바로 시작</button></div>';
+      h += '<p class="tmk tmk-rest">휴식 타이머</p><div class="cnt"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" class="rt"/><circle cx="60" cy="60" r="54" class="rp rs" id="rp"/></svg><div class="cn" id="cn">' + clock(Math.max(0, D.restEnd - Date.now()) / 1000) + '</div></div><p class="sub" style="text-align:center">쉬는 시간 — 다음은 ' + esc(nextLabel()) + '</p>' + (D.lastId ? '<div class="row" style="justify-content:center;margin:6px 0"><label class="sub">방금 기록</label><span class="stp"><button type="button" data-act="lreps" data-d="-1" aria-label="횟수 줄이기">−</button><b class="num" id="dr">' + D.doneReps + '</b><button type="button" data-act="lreps" data-d="1" aria-label="횟수 늘리기">+</button></span><span class="sub">' + (e.unit === 'sec' ? '초' : '회') + ' · ' + kg(+D.weight || 0) + '</span></div>' : '') + '<div class="row" style="justify-content:center"><button class="btn" data-act="restPlus">+10초</button><button class="btn pri" data-act="restSkip">바로 시작</button></div>';
     }
     h += '</div><div class="runact"><button class="btn sm" data-act="skipEx">건너뛰기</button><button class="btn sm" data-act="cancelRun">취소</button><button class="btn sm dng" data-act="finish">운동 끝내기</button></div></div>';
     h += otherExHtml(D);
@@ -372,7 +378,15 @@
     T.iv = setInterval(function () {
       if (!S.draft) return clearInterval(T.iv);
       var sw = $('sw'); if (sw) sw.textContent = clock(elapsed());
-      if (S.draft.phase === 'count') { var c2 = $('cn'); if (c2) c2.textContent = clock((Date.now() - (S.draft.t0 || Date.now())) / 1000); }
+      if (S.draft.phase === 'count') {
+        var c2 = $('cn'), ce = curEx(), el = (Date.now() - (S.draft.t0 || Date.now())) / 1000;
+        if (ce && ce.unit === 'sec') {
+          var lf = ce.reps - el, rp2 = $('rp');
+          if (c2) c2.textContent = clock(Math.max(0, Math.ceil(lf)));
+          if (rp2) rp2.style.strokeDashoffset = String(339.3 * (1 - Math.max(0, lf) / Math.max(1, ce.reps)));
+          if (lf <= 0) { try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {} setDoneNow(); return; }
+        } else if (c2) c2.textContent = clock(el);
+      }
       if (S.draft.phase === 'rest') {
         var left = (S.draft.restEnd - Date.now()) / 1000, cn = $('cn'), rp = $('rp');
         if (cn) cn.textContent = clock(Math.max(0, Math.ceil(left)));
@@ -381,6 +395,7 @@
       }
     }, 250);
   }
+  function setDoneNow() { var D = S.draft, ce = curEx(); if (!D || !ce || D.phase !== 'count') return; D.doneReps = ce.unit === 'sec' ? Math.min(ce.reps, 600, Math.max(1, Math.round((Date.now() - (D.t0 || Date.now())) / 1000))) : ce.reps; D.t1 = Date.now(); persist(); saveSet(); }
   var CT = { t: 0, u: 0 };
   function countStart() {
     clearTimeout(CT.t); var D = S.draft, e = curEx(), n = 0, step = PACE[D.pace] || PACE.normal, cn = $('cn'), rp = $('rp');
@@ -834,7 +849,7 @@
   function viewSet() {
     /* 「백업 · 복원」 카드는 뺐습니다(내 계정의 통합 백업에 같은 내용이 들어갑니다). 전체 삭제는 맨 아래로(2026-11-12 대표 지시). */
     return (X('WK_BODY') ? WK_BODY.settings() : '')
-      + '<div class="card"><h2>운동 기록 전체 삭제</h2><p class="sub">모든 운동 기록과 세트 기록이 삭제됩니다. 삭제하면 <b>되돌릴 수 없습니다.</b> 먼저 내 계정의 「통합 백업」으로 내려받아 두세요. (직접 추가한 종목·루틴은 남습니다)</p><button class="btn dng" data-act="wipe">기록 전체 삭제</button></div>' + foot();
+      + '<div class="card dzc"><div class="dz"><div><b>운동 기록 전체 삭제</b><span>세트 기록 포함 · 종목·루틴은 남습니다 · 되돌릴 수 없습니다</span></div><button class="btn sm dng" data-act="wipe">삭제</button></div></div>' + foot();
   }
 
   /* ---------- 동작 ---------- */
@@ -967,7 +982,7 @@
     pace: function (b) { S.draft.pace = b.getAttribute('data-v'); lsSet('wk-pace', S.draft.pace); persist(); viewActive(); },
     setGo: function () { var w = $('w-in'); S.draft.weight = w ? String(w.value).replace(',', '.') : S.draft.weight; var n = +S.draft.weight; if (isNaN(n) || n < 0 || n > 1000) return toast('무게는 0~1000 사이로 적어 주세요', true); S.draft.phase = 'count'; S.draft.t0 = Date.now(); S.draft.t1 = 0; S.draft.lastId = null; persist(); viewActive(); },
     wchg: function (b) { var D = S.draft; D.weight = String(Math.round(Math.min(1000, Math.max(0, (+D.weight || 0) + (+b.getAttribute('data-d')))) * 10) / 10); var el = $('wv'); if (el) el.textContent = D.weight; persist(); },
-    setDone: function () { var D = S.draft, ce = curEx(); D.doneReps = ce.unit === 'sec' ? Math.min(600, Math.max(1, Math.round((Date.now() - (D.t0 || Date.now())) / 1000))) : ce.reps; D.t1 = Date.now(); persist(); saveSet(); },
+    setDone: function () { setDoneNow(); },
     lreps: function (b) { var D = S.draft; if (!D.lastId) return; D.doneReps = Math.min(1000, Math.max(0, D.doneReps + (+b.getAttribute('data-d')))); var el = $('dr'); if (el) el.textContent = D.doneReps; persist(); var id = D.lastId, v = D.doneReps; clearTimeout(CT.u); CT.u = setTimeout(function () { S.sb.from('wk_sets').update({ reps: v }).eq('id', id).then(function (r) { if (r.error) return toast('횟수를 고치지 못했습니다. 인터넷 연결을 확인해 주세요', true); var x = S.sets.filter(function (z) { return z.id === id; })[0]; if (x) x.reps = v; }); }, 400); },
     skipCount: function () { clearTimeout(CT.t); S.draft.doneReps = curEx().reps; S.draft.t1 = Date.now(); S.draft.phase = 'confirm'; persist(); viewActive(); },
     dreps: function (b) { var D = S.draft; D.doneReps = Math.min(1000, Math.max(0, D.doneReps + (+b.getAttribute('data-d')))); var e = $('dr'); if (e) e.textContent = D.doneReps; },

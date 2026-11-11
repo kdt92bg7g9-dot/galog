@@ -443,9 +443,11 @@
     rows.forEach(function (r) { var k = D.key(r.person); pm[k] = pm[k] || { o: 0, i: 0 }; if (r.direction === 'out') { o += r.amount; pm[k].o += r.amount; } else { i += r.amount; pm[k].i += r.amount; } });
     var pend = Object.keys(pm).map(function (k) { return pm[k].i - pm[k].o; }).filter(function (x) { return x > 0; });
     var sum = pend.reduce(function (a, b) { return a + b; }, 0);
-    var t = rows.length + '건 중 보낸 경조사비는 ' + won(o) + ', 받은 경조사비는 ' + won(i) + '입니다';
-    t += pend.length ? ' · 받은 게 더 많아 아직 못 갚은 분은 ' + pend.length + '명(' + won(sum) + ')입니다.' : ' · 아직 못 갚은 분은 없습니다.';
-    return '<div class="dsgl" data-glance="envelope">' + esc(t) + '</div>';
+    /* 값은 색 상자로 강조하고, 누르면 그 값만 걸러 보거나 자세한 화면으로 갑니다(Asset 과 같은 모양) */
+    function g(txt, attr) { return '<button type="button" class="glv" ' + attr + '>' + esc(txt) + '</button>'; }
+    var t = g(rows.length + '건', 'data-act="dir" data-v="all"') + ' 중 보낸 경조사비는 ' + g(won(o), 'data-act="dir" data-v="out"') + ', 받은 경조사비는 ' + g(won(i), 'data-act="dir" data-v="in"') + '입니다';
+    t += pend.length ? ' · 받은 게 더 많아 아직 못 갚은 분은 ' + g(pend.length + '명', 'data-act="tab" data-v="dash"') + '(' + esc(won(sum)) + ')입니다.' : ' · 아직 못 갚은 분은 없습니다.';
+    return '<div class="dsgl" data-glance="envelope">' + t + '</div>';
   }
   function viewDash() {
     var yrs = {}; S.rows.forEach(function (r) { yrs[r.event_date.slice(0, 4)] = 1; }); var yl = Object.keys(yrs).sort().reverse();

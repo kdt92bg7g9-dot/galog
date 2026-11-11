@@ -212,13 +212,13 @@
   /* 대시보드 위쪽 한 줄 요약 — 아래 카드(영업이익·지난달 비교·고정비 비중)와 같은 계산값만 씁니다 */
   function glanceLine(t, pv, has) {
     if (!has) return '<div class="dsgl" data-glance="business">' + mLabel(S.month) + '에는 기록이 없습니다. 매출과 비용을 기록하면 손익을 한 줄로 알려 드립니다.</div>';
-    var op = t.OP >= 0 ? '영업이익 ' + won(t.OP) : '영업손실 ' + won(-t.OP);
-    var s1 = mLabel(S.month) + ' 매출 ' + won(t.R) + '에 ' + op + '입니다';
+    /* 값(금액·%)은 색 상자로 강조하고, 누르면 그 값의 자세한 화면으로 갑니다(Asset 과 같은 모양) */
+    function g(txt, tab) { return '<button type="button" class="glv" data-act="tab" data-v="' + tab + '">' + esc(txt) + '</button>'; }
+    var s1 = esc(mLabel(S.month)) + ' 매출 ' + g(won(t.R), 'entry') + '에 ' + (t.OP >= 0 ? '영업이익 ' + g(won(t.OP), 'rep') : '영업손실 ' + g(won(-t.OP), 'rep')) + '입니다';
     var extra = '';
-    if (pv.R > 0 && t.R > 0) { var g = Math.round((t.R / pv.R - 1) * 100); extra = Math.abs(g) < 1 ? ', 매출은 지난달과 비슷합니다' : ', 매출은 지난달보다 ' + Math.abs(g) + '% ' + (g > 0 ? '늘었습니다' : '줄었습니다'); }
-    try { var fi = O.fixedInsight(t, S.cats); if (fi && fi.level === 'high') extra += (extra ? ' · ' : ', ') + '고정비 비중이 ' + Math.round(fi.share * 100) + '%로 높습니다'; } catch (e) {}
-    /* 한 문장 요약(전 서비스 같은 모양: 탭 아래 카드 한 장, 값은 색 상자로 강조 — datasmith-help.js) */
-    return '<div class="dsgl" data-glance="business">' + esc(s1 + extra + '.') + '</div>';
+    if (pv.R > 0 && t.R > 0) { var gr = Math.round((t.R / pv.R - 1) * 100); extra = Math.abs(gr) < 1 ? ', 매출은 지난달과 비슷합니다' : ', 매출은 지난달보다 ' + g(Math.abs(gr) + '%', 'rep') + ' ' + (gr > 0 ? '늘었습니다' : '줄었습니다'); }
+    try { var fi = O.fixedInsight(t, S.cats); if (fi && fi.level === 'high') extra += (extra ? ' · ' : ', ') + '고정비 비중이 ' + g(Math.round(fi.share * 100) + '%', 'fix') + '로 높습니다'; } catch (e) {}
+    return '<div class="dsgl" data-glance="business">' + s1 + extra + '.</div>';
   }
   /* ---------- 대시보드: 지출 순위 · 고정비 비중 · 급증 알림 (Envelope 의 순위 행, Asset 의 고정비 비중 표현과 같은 디자인 언어) ---------- */
   function kwBtn(id, label) { return tabOk('entry') ? '<button type="button" class="kw" data-act="kwcat" data-id="' + id + '" aria-label="' + esc(label) + ' 내역만 보기">' + esc(label) + '</button>' : esc(label); }
