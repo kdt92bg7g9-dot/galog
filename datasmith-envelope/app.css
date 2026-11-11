@@ -260,3 +260,7 @@ b.nm .nab{flex:none;white-space:nowrap}
 
 /* 연간 관계 리포트 */
 .yrr .yl{margin:6px 0 8px;padding-left:18px;line-height:1.7;font-size:14px}
+
+/* 카드 메시지 */
+.cmv canvas{width:100%;height:auto;border-radius:12px;display:block;border:1px solid var(--hair)}
+.card.upc .ud.urg,.hmc .ud.urg{background:#C0392B;color:#fff}

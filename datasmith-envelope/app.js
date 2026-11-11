@@ -38,7 +38,7 @@
   /* 예정: 오늘 이후 날짜의 기록(「날짜 모름」 제외). 새 컬럼 없이 날짜로만 판단해요 */
   function isPlanned(r) { return !!r && r.event_date !== D.UNK && r.event_date > D.today(); }
   function dayDiff(d) { var a = String(d).split('-'), b = D.today().split('-'); return Math.round((Date.UTC(+a[0], +a[1] - 1, +a[2]) - Date.UTC(+b[0], +b[1] - 1, +b[2])) / 864e5); }
-  function dLabel(n) { return n <= 0 ? '오늘' : 'D-' + n; }
+  function dLabel(n) { return n <= 0 ? '오늘' : n === 1 ? '내일' : 'D-' + n; }
   /* 못 갚은 경조사비(오늘 이전 기록 기준, 받은 − 보낸 > 0)를 사람별로 — 서버 답례 알림과 같은 기준 */
   function owedMap() {
     var t = D.today(), m = {}; S.rows.forEach(function (r) { if (r.event_date >= t) return; var k = D.key(r.person); m[k] = (m[k] || 0) + (r.direction === 'in' ? r.amount : -r.amount); });
@@ -52,7 +52,7 @@
     var nx = S.rows.filter(function (r) { return r.direction === 'out' && r.event_date !== D.UNK && r.event_date >= t; }).sort(function (a, b) { return a.event_date < b.event_date ? -1 : a.event_date > b.event_date ? 1 : 0; })[0];
     var sum = 0, cnt = 0; S.rows.forEach(function (r) { if (r.direction === 'out' && r.event_date !== D.UNK && String(r.event_date).slice(0, 7) === ym && !isPlanned(r)) { sum += r.amount; cnt++; } });
     var a = nx
-      ? '<div class="l">곧 다가오는 일정</div><div class="v"><span class="ud num">' + dLabel(dayDiff(nx.event_date)) + '</span> ' + esc(nx.person) + '님의 ' + esc(KO.kindOf(nx)) + '</div><div class="s">' + md(nx.event_date) + '</div><button type="button" class="btn sm" data-act="ent" data-id="' + nx.id + '">기록하러 가기</button>'
+      ? '<div class="l">곧 다가오는 일정</div><div class="v"><span class="ud num' + (dayDiff(nx.event_date) <= 1 ? ' urg' : '') + '">' + dLabel(dayDiff(nx.event_date)) + '</span> ' + esc(nx.person) + '님의 ' + esc(KO.kindOf(nx)) + '</div><div class="s">' + md(nx.event_date) + '</div><button type="button" class="btn sm" data-act="ent" data-id="' + nx.id + '">기록하러 가기</button>'
       : '<div class="l">곧 다가오는 일정</div><div class="v">예정된 일정이 없어요</div><div class="s">청첩장을 받았다면 미리 적어 두세요</div><button type="button" class="btn sm" data-act="addplan">기록하러 가기</button>';
     var b = '<div class="l">이달에 전한 마음</div><div class="v num">' + won(sum) + '</div><div class="s">' + cnt + '건</div><button type="button" class="btn sm" data-act="hmlist">내역 확인하기</button>';
     return '<div class="hm2"><div class="card hmc">' + a + '</div><div class="card hmc">' + b + '</div></div>';
@@ -65,11 +65,11 @@
     return '<div class="card upc"><h3 class="dhd">다가오는 경조사 <span class="muted">(7일 이내 ' + n7 + '건 · 30일 이내 ' + L.length + '건)</span></h3>'
       + L.slice(0, 5).map(function (r) {
         var ow = owed[D.key(r.person)] >= 1000 ? owed[D.key(r.person)] : 0;
-        return '<button type="button" class="tp upr" data-act="ent" data-id="' + r.id + '"><span class="ud num">' + dLabel(dayDiff(r.event_date)) + '</span><b>' + esc(r.person) + ' <span class="muted">' + esc(KO.kindOf(r)) + ' · ' + md(r.event_date) + '</span></b>'
+        return '<button type="button" class="tp upr" data-act="ent" data-id="' + r.id + '"><span class="ud num' + (dayDiff(r.event_date) <= 1 ? ' urg' : '') + '">' + dLabel(dayDiff(r.event_date)) + '</span><b>' + esc(r.person) + ' <span class="muted">' + esc(KO.kindOf(r)) + ' · ' + md(r.event_date) + '</span></b>'
           + (ow ? '<span class="uw">답례 ' + manwon(ow) + '</span>' : '<span class="num">' + (r.amount ? won(r.amount) : '—') + '</span>') + '</button>';
       }).join('')
       + (L.length > 5 ? '<p class="sub">외 ' + (L.length - 5) + '건 — 정렬을 「예정 먼저」로 바꾸면 모두 볼 수 있어요.</p>' : '')
-      + '<p class="sub upn">알림은 내 계정 &gt; 알림 설정(Envelope)에서 켜고 끌 수 있어요. 이메일·푸시는 직접 켜야 와요.</p></div>';
+      + '<p class="sub upn">오늘·내일 일정은 빨간 표시로 알려 드려요. 7일 전·하루 전 알림은 내 계정 &gt; 알림 설정(Envelope)에서 켜고 끌 수 있고, 이메일·푸시는 직접 켜야 와요.</p></div>';
   }
 
   /* 이름 옆 라벨(불참·대체·미초대): 좁은 화면에서는 첫 라벨만 보이고 나머지는 「+N」으로 묶습니다(넓은 화면·삭제 확인창은 모두 표시) */
@@ -134,19 +134,69 @@
   /* ---------- 틀 ---------- */
   /* v3.10.0 메뉴 통일: 모든 서비스와 같은 5개 탭(대시보드·입력·관리·보고서·설정). 사람·주소록·불러오기는 「관리」 안으로 */
   var TABS = [['book', '대시보드'], ['prep', '입력'], ['hub', '관리'], ['dash', '보고서'], ['set', '설정']];
-  var SUBS = { people: '사람별 정리', ab: '주소록', imp: '한 번에 불러오기' };
-  var SUBD = { people: '사람마다 주고받은 경조사비를 한눈에', ab: '휴대폰 연락처·CSV 로 지인 목록 관리', imp: '엑셀·CSV·AI 정리 결과를 한 번에 옮기기' };
+  var SUBS = { people: '사람별 정리', ab: '주소록', imp: '한 번에 불러오기', card: '카드 메시지' };
+  var SUBD = { people: '사람마다 주고받은 경조사비를 한눈에', ab: '휴대폰 연락처·CSV 로 지인 목록 관리', imp: '엑셀·CSV·AI 정리 결과를 한 번에 옮기기', card: '축하·위로 말을 카드 이미지로 만들어 직접 전하기' };
   function head() {
     return '<div class="head"><div class="grow"><div class="tag">Envelope</div><h1>경조사 장부</h1><p class="sub">기쁜 일 슬픈 일에 주고받은 경조사비를 기록해요</p></div></div>'
       + '<div class="tabs" role="tablist">' + TABS.map(function (t) { return '<button role="tab" aria-selected="' + (S.tab === t[0] || (t[0] === 'hub' && !!SUBS[S.tab])) + '" data-act="tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>'
       + (SUBS[S.tab] ? '<div class="crumb"><button class="btn sm" data-act="tab" data-v="hub">‹ 관리</button><b>' + SUBS[S.tab] + '</b></div>' : '');
   }
+  /* v3.13.0 카드 메시지 이미지 — 내 화면에서만 그려요. 저장한 그림을 직접 전해 주세요(자동 전송 없음) */
+  var CM_KINDS = { wedding: '결혼을 축하드려요', baby: '새 생명을 축하드려요', birthday: '생신을 축하드려요', housewarm: '새 출발을 응원해요', funeral: '삼가 고인의 명복을 빕니다', etc: '마음을 전해요' };
+  var CM_TEXT = {
+    wedding: '{n}님, 두 분의 새로운 시작을 진심으로 축하드려요.\n오래도록 서로의 가장 좋은 친구로 행복하세요.',
+    baby: '{n}님, 소중한 아이의 탄생을 진심으로 축하드려요.\n건강하게 자라 가족에게 큰 기쁨이 되길 바라요.',
+    birthday: '{n}님, 생신을 진심으로 축하드려요.\n늘 건강하시고 웃음 가득한 한 해 보내세요.',
+    housewarm: '{n}님, 새 출발을 진심으로 응원해요.\n하시는 일마다 잘 풀리고 복이 가득하길 바라요.',
+    funeral: '{n}님, 갑작스러운 슬픔에 깊은 위로를 전해요.\n부디 몸과 마음 잘 돌보시길 바랍니다.',
+    etc: '{n}님, 마음을 담아 응원과 축하를 전해요.\n늘 좋은 일이 함께하길 바라요.'
+  };
+  var CM_STYLES = [['gold', '따뜻한 금빛', '#FBF4E4', '#B8862B', '#3A2E14'], ['sage', '차분한 초록', '#EEF4EE', '#4F7A5E', '#1F3326'], ['ink', '단정한 회색', '#F2F2F4', '#555B66', '#1B1D22']];
+  function cmState() { if (!S.cm) S.cm = { kind: 'wedding', name: '', style: 'gold', text: '' }; return S.cm; }
+  function cmText(c) { return (c.text && c.text.trim()) ? c.text : CM_TEXT[c.kind].replace(/\{n\}/g, (c.name || '○○').trim() || '○○'); }
+  function viewCard() {
+    var c = cmState();
+    return '<div class="card"><h2>카드 메시지 만들기</h2><p class="sub">종류와 이름을 고르면 말이 채워져요. 고쳐 쓴 뒤 그림으로 저장해서 직접 전해 주세요. 입력한 내용은 저장되거나 어디로도 보내지지 않아요.</p>'
+      + '<div class="fld"><label>종류</label><select class="sel" id="cm-kind">' + opts(D.KINDS, c.kind) + '</select></div>'
+      + '<div class="fld"><label>받는 분 이름</label><input class="in" id="cm-name" maxlength="20" placeholder="예: 민준" value="' + esc(c.name) + '" autocomplete="off"></div>'
+      + '<div class="fld"><label>카드 색</label><div class="seg2 wide" id="cm-style">' + CM_STYLES.map(function (x) { return '<button type="button" data-cs="' + x[0] + '" aria-pressed="' + (c.style === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div></div>'
+      + '<div class="fld"><label>전할 말 <span class="muted">(비워 두면 기본 문장)</span></label><textarea class="in" id="cm-text" rows="4" maxlength="160" placeholder="직접 쓰고 싶다면 여기에 적어요">' + esc(c.text) + '</textarea></div></div>'
+      + '<div class="card cmv"><canvas id="cm-cv" width="1080" height="1350" aria-label="카드 미리보기"></canvas><div class="row spread" style="margin-top:10px"><button type="button" class="btn pri grow" data-act="cmsave">이미지로 저장</button>' + (navigator.canShare ? '<button type="button" class="btn" data-act="cmshare">공유하기</button>' : '') + '</div></div>';
+  }
+  function cmWrap(ctx, txt, x, y, w, lh) {
+    txt.split('\n').forEach(function (para) {
+      var line = '', chars = para.split('');
+      chars.forEach(function (ch) { var t = line + ch; if (ctx.measureText(t).width > w && line) { ctx.fillText(line, x, y); y += lh; line = ch; } else line = t; });
+      ctx.fillText(line, x, y); y += lh * 1.25;
+    });
+  }
+  function drawCard() {
+    var cv = $('cm-cv'); if (!cv) return; var c = cmState(), st = CM_STYLES.filter(function (x) { return x[0] === c.style; })[0] || CM_STYLES[0], ctx = cv.getContext('2d'), W = 1080, H = 1350;
+    ctx.fillStyle = st[2]; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = st[3]; ctx.lineWidth = 6; ctx.strokeRect(60, 60, W - 120, H - 120); ctx.lineWidth = 2; ctx.strokeRect(84, 84, W - 168, H - 168);
+    ctx.textAlign = 'center'; ctx.fillStyle = st[3]; ctx.font = '700 46px "Noto Sans KR","Malgun Gothic",sans-serif';
+    ctx.fillText(CM_KINDS[c.kind], W / 2, 330);
+    ctx.fillRect(W / 2 - 60, 380, 120, 4);
+    ctx.fillStyle = st[4]; ctx.font = '500 50px "Noto Sans KR","Malgun Gothic",sans-serif';
+    cmWrap(ctx, cmText(c), W / 2, 560, W - 280, 82);
+    ctx.fillStyle = st[3]; ctx.font = '400 32px "Noto Sans KR","Malgun Gothic",sans-serif'; ctx.fillText('마음을 담아', W / 2, H - 200);
+  }
+  function bindCard() {
+    var c = cmState();
+    var k = $('cm-kind'), n = $('cm-name'), t = $('cm-text'), sg = $('cm-style'); if (!k) return;
+    k.onchange = function () { c.kind = k.value; drawCard(); };
+    n.oninput = function () { c.name = n.value; drawCard(); };
+    t.oninput = function () { c.text = t.value; drawCard(); };
+    sg.onclick = function (e) { var b = e.target.closest('[data-cs]'); if (!b) return; c.style = b.getAttribute('data-cs'); sg.querySelectorAll('[data-cs]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); drawCard(); };
+    drawCard();
+  }
+  function cmBlob(cb) { drawCard(); $('cm-cv').toBlob(cb, 'image/png'); }
   function viewHub() { return '<div class="hub">' + Object.keys(SUBS).map(function (k) { return '<button type="button" class="hubc" data-act="tab" data-v="' + k + '"><b>' + esc(SUBS[k]) + '</b><span>' + esc(SUBD[k]) + '</span><i aria-hidden="true">›</i></button>'; }).join('') + '</div>'; }
   function foot() { return '<p class="note">경조사 기록은 내 계정에만 저장되고 다른 이용자에게 공개되지 않아요. 지인의 이름·연락처·계좌번호 같은 <b>다른 사람의 정보</b>는 경조사 용도로만 보관해 주세요(주민등록번호는 저장되지 않아요). 「경조사비 참고」의 일반 범위는 많이 쓰는 관행을 정리한 참고값이에요. 공식 기준이나 통계는 아니에요. 문의: ' + MAIL + '</p>'; }
   function notReady() { return '<div class="card"><h2>저장소를 준비하고 있어요</h2><p class="sub">경조사 기록 저장소가 아직 준비되지 않았어요. 준비가 끝나면 바로 쓸 수 있어요. 문의: ' + MAIL + '</p></div>'; }
   function render() {
     if (S.missing) return draw(head() + notReady());
-    var b = S.tab === 'ab' ? (window.ENVELOPE_CORE.ext ? window.ENVELOPE_CORE.ext.view() : '') : S.tab === 'people' ? viewPeople() : S.tab === 'dash' ? viewDash() : S.tab === 'prep' ? viewPrep() : S.tab === 'imp' ? viewImp() : S.tab === 'set' ? viewSet() : S.tab === 'hub' ? viewHub() : viewBook();
+    var b = S.tab === 'ab' ? (window.ENVELOPE_CORE.ext ? window.ENVELOPE_CORE.ext.view() : '') : S.tab === 'people' ? viewPeople() : S.tab === 'dash' ? viewDash() : S.tab === 'prep' ? viewPrep() : S.tab === 'imp' ? viewImp() : S.tab === 'card' ? viewCard() : S.tab === 'set' ? viewSet() : S.tab === 'hub' ? viewHub() : viewBook();
     draw(head() + b + foot());
     if (S.tab === 'book') drawList();
     if (S.tab === 'ab' && window.ENVELOPE_CORE.ext) window.ENVELOPE_CORE.ext.after();
@@ -633,6 +683,8 @@
     dir: function (b) { S.dir = b.getAttribute('data-v'); S.limit = PAGE; render(); },
     add: function () { var P = S.prep; openEntry({ direction: 'out', kind: 'wedding', event_date: D.today(), person: '', relation: 'friend', amount: 0, gift: 'cash', attended: true, memo: '' }); },
     hmlist: function () { S.dir = 'out'; S.year = D.today().slice(0, 4); S.limit = PAGE; render(); var e = $('lst'); if (e && e.scrollIntoView) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
+    cmsave: function () { cmBlob(function (b) { if (!b) return toast('그림을 만들지 못했어요', true); var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = '카드메시지.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); toast('그림으로 저장했어요'); }); },
+    cmshare: function () { cmBlob(function (b) { if (!b) return; var f = new File([b], '카드메시지.png', { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f] }).catch(function () {}); else toast('이 기기에서는 저장 후 직접 보내 주세요', true); }); },
     selmode: function () { S.selecting = !S.selecting; S.sel = {}; render(); },
     selall: function () { filtered().forEach(function (r) { S.sel[r.id] = true; }); drawList(); },
     selnone: function () { S.sel = {}; drawList(); },
@@ -679,7 +731,7 @@
       var t = e.target; if (t.id === 'f-q') { S.q = t.value; S.limit = PAGE; clearTimeout(tm); tm = setTimeout(drawList, 150); } else if (t.id === 'pq') { S.pq = t.value; clearTimeout(tm); tm = setTimeout(drawPeople, 150); }
     });
   }
-  var _render = render; render = function () { _render(); if (S.tab === 'people') drawPeople(); };
+  var _render = render; render = function () { _render(); if (S.tab === 'people') drawPeople(); if (S.tab === 'card') bindCard(); };
   function fail(e) { console.error(e); if (isMissing(e)) { S.missing = true; return render(); } draw('<div class="card"><h2>불러오지 못했어요</h2><p class="sub">' + esc(errMsg(e)) + '</p><button class="btn pri" data-act="reload">다시 시도</button></div>'); }
   function init() {
     draw('<div class="skel" style="padding:60px 0;text-align:center;color:#9A9994">불러오는 중…</div>');
