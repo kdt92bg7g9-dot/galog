@@ -326,12 +326,20 @@ html[data-ds-theme="dark"] .rule{border-left-color:var(--lav)}
     (function(){
       var g=document.getElementById('works-grid'); if(!g)return;
       function esc(x){return String(x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+      /* 서비스 로고는 지금 쓰는 정사각형 마크(A/ · P/ …) — 상단 바·홈과 같은 그림(global-nav.js DS_LOGO 와 같은 모양) */
+      var GL={"asset":["M14 0 H84 V86 L70 100 H68 V62 H16 V100 H0 V14 Z M16 16 H68 V46 H16 Z",84],"pet":["M14 0 H84 V48 L70 62 H16 V100 H0 V14 Z M16 16 H68 V46 H16 Z",84],"cv":["M14 0 H84 V16 H16 V84 H84 V86 L70 100 H0 V14 Z",84],"business":["M14 0 H76 V42 H84 V86 L70 100 H0 V14 Z M16 16 H60 V42 H16 Z M16 58 H68 V84 H16 Z",84],"workout":["M14 0 H16 V84 H42 V0 H58 V84 H84 V0 H100 V86 L86 100 H0 V14 Z",100],"envelope":["M14 0 H80 V16 H16 V42 H66 V58 H16 V84 H80 V86 L66 100 H0 V14 Z",80]};
+      function mark(k,col,nm){
+        var g=GL[k]; if(!g) return '<img class="hz" style="width:min(260px,100%)" src="/brand/'+esc(k)+'-on-dark.svg" alt="'+esc(nm)+'">';
+        var tw=g[1]+14+44,sc=Math.min(1.12,172/tw),ox=(256-tw*sc)/2,oy=(256-100*sc)/2;
+        return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="96" height="96" role="img" aria-label="'+esc(nm)+' 로고" style="display:block"><rect width="256" height="256" rx="58" fill="#0A0A0B"/><rect x="3" y="3" width="250" height="250" rx="55" fill="none" stroke="rgba(244,243,239,.22)" stroke-width="6"/><path fill="#F4F3EF" fill-rule="evenodd" transform="translate('+ox.toFixed(1)+' '+oy.toFixed(1)+') scale('+sc.toFixed(3)+')" d="'+g[0]+'"/><path fill="'+esc(col)+'" fill-rule="evenodd" transform="translate('+(ox+(g[1]+14)*sc).toFixed(1)+' '+oy.toFixed(1)+') scale('+sc.toFixed(3)+')" d="M28 0 H44 L16 100 H0 Z"/></svg>';
+      }
       fetch('/brand/services.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(d){
         var list=(d&&d.services)||[]; if(!list.length)return;
         g.innerHTML=list.map(function(s,i){
           var no=('0'+(i+1)).slice(-2);
-          return '<div class="tile"><div class="box dk" style="flex-direction:column;gap:14px;padding:26px 18px"><img class="hz" style="width:min(260px,100%)" src="/brand/'+esc(s.key)+'-on-dark.svg?v=20261110b" alt="DATASMITH '+esc(s.name)+' 가로형 로고"></div>'
+          return '<div class="tile"><div class="box dk" style="flex-direction:column;gap:12px;padding:26px 18px">'+mark(s.key,s.color,s.name)+'<b style="font-size:17px;font-weight:700;letter-spacing:-.01em;color:#F4F3EF">'+esc(s.name)+'</b></div>'
             +'<div class="card" style="padding:18px 18px 20px"><p class="k" style="margin-bottom:8px">WORKPIECE No.'+no+' · <span style="color:'+esc(s.color)+';filter:brightness(.8)">'+esc(s.initial)+'</span></p><h3 style="margin-bottom:6px">'+esc(s.name)+'</h3>'
+            +(s.what?'<p style="font-size:14px;font-weight:600;line-height:1.6;margin:0 0 10px">'+esc(s.what)+'</p>':'')
             +'<p style="font-size:13.5px;line-height:1.8;margin:0"><span style="color:var(--mid)">원석</span> '+esc(s.raw)+'<br><span style="color:var(--mid)">다듬어서</span> '+esc(s.made)+'</p>'
             +'<p style="font-size:12.5px;line-height:1.7;margin:10px 0 0;color:var(--mid)">'+esc(s.open)+'</p></div></div>';
         }).join('');
