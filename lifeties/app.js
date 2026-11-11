@@ -74,7 +74,7 @@
     var L = calList(); if (!L.length) return toast('90일 안에 예정된 경조사가 없어요');
     sheet('<h2>캘린더에 추가하기</h2><p class="sub">쓰는 캘린더를 골라 주세요. 일정 이름과 날짜만 해당 캘린더로 전달돼요. 7일 전·하루 전 알림도 같이 들어가는 건 파일(.ics) 방식이에요.</p>'
       + '<div class="calx">' + L.map(function (r) { return '<div class="cali"><div><b>' + esc(calTitle(r)) + '</b><span>' + md(r.event_date) + ' · ' + dLabel(dayDiff(r.event_date)) + '</span></div><div class="calb"><a class="btn sm" target="_blank" rel="noopener noreferrer" href="' + esc(gcalUrl(r)) + '">구글</a><a class="btn sm" target="_blank" rel="noopener noreferrer" href="' + esc(outlookUrl(r)) + '">아웃룩</a></div></div>'; }).join('') + '</div>'
-      + '<div class="row spread" style="margin-top:12px"><button class="btn" data-m="cancel">닫기</button><button class="btn pri grow" data-m="ics">모두 파일(.ics)로 받기</button></div><p class="sub" style="margin-top:8px">애플 캘린더·네이버 캘린더 등은 받은 파일을 열거나 캘린더에서 「가져오기」를 해 주세요.</p>').then(function (v) {
+      + '<div class="row spread" style="margin-top:12px"><button class="btn" data-m="cancel">닫기</button><button class="btn pri grow" data-m="ics">모두 파일(.ics)로 받기</button></div><p class="sub" style="margin-top:8px">애플 캘린더·네이버 캘린더 등은 받은 파일을 열거나 캘린더에서 「불러오기」를 해 주세요.</p>').then(function (v) {
       if (v && v._m === 'ics') { download('lifeties-일정.ics', icsText(L), 'text/calendar;charset=utf-8'); toast('일정 ' + L.length + '건을 파일로 받았어요'); }
     });
   }

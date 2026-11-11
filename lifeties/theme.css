@@ -1,12 +1,12 @@
 /* Lifeties 화면 모양 — 차분하고 정돈된 업무용 톤. 기능과 무관한 모양만 바꿔요 */
 html:root:root:root{--bg:#F4F5F9;--coal:#FFFFFF;--surf:#FFFFFF;--ink:#12132B;--mid:#6A6D85;--hair:#E4E6EF;--hair2:#CDD0DE;--gold:#0B1060;--goldink:#FFFFFF;--ok:#1F7A55;--err:#B4323F;--r:10px;--navy:#0B1060;--pink:#F4C7D6;color-scheme:light}
 body{font-family:'Noto Sans KR','Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;letter-spacing:-.1px}
-#app{padding:0 16px calc(96px + env(safe-area-inset-bottom));max-width:560px}
+#app{padding:12px 12px calc(92px + env(safe-area-inset-bottom));max-width:560px}
 @media (min-width:900px){#app{max-width:720px}}
 .num,.a,.v{font-variant-numeric:tabular-nums}
 
 /* 위쪽 띠 — 남색 바탕에 흰 글자, 얇게 */
-.head{background:var(--navy);margin:0 -16px 16px;padding:16px 20px 16px;border-radius:0;color:#fff;gap:0}
+.head{background:var(--navy);margin:0 0 12px;padding:16px 16px;border-radius:14px;color:#fff;gap:0}
 .head .grow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .head .tag{margin:0}
 .head h1{color:rgba(255,255,255,.78);font-size:12.5px;font-weight:500;letter-spacing:0}
@@ -16,13 +16,14 @@ body{font-family:'Noto Sans KR','Pretendard Variable',Pretendard,'Apple SD Gothi
 .ltlogo{background:transparent;padding:0;line-height:0;display:inline-block}
 .ltlogo img{filter:brightness(0) invert(1);height:19px;width:auto;display:block}
 
-/* 아래 탭 */
-.tabs{position:fixed;top:auto;left:0;right:0;bottom:0;z-index:30;margin:0 auto;max-width:720px;border-radius:0;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:#fff;border:0;border-top:1px solid var(--hair);box-shadow:none;overflow:visible;gap:0}
+/* 아래 탭 — 위쪽 띠·카드와 좌우 폭이 같아요 */
+.tabs{position:fixed;top:auto;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;margin:0 auto;max-width:536px;border-radius:14px;padding:6px 8px;background:#fff;border:1px solid var(--hair);box-shadow:0 6px 18px -10px rgba(18,19,43,.28);overflow:visible;gap:0}
+@media (min-width:900px){.tabs{max-width:696px}}
 .tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:46px;padding:0;font-size:10.5px;letter-spacing:0;color:#8B8EA6;border-radius:8px;font-weight:500}
 .tabs button svg{width:19px;height:19px;display:block;stroke-width:1.6}
 .tabs button[aria-selected=true]{background:none;color:var(--navy);font-weight:700}
 .tabs button[aria-selected=true] svg{stroke-width:2}
-.crumb{margin:-4px 0 12px}
+.crumb{margin:0 0 12px}
 
 /* 카드 · 버튼 · 입력 */
 .card{background:#fff;border:1px solid var(--hair);border-radius:14px;box-shadow:none;padding:16px;margin-bottom:12px}
@@ -112,3 +113,6 @@ textarea.in{height:auto}
 .cali b{display:block;font-size:13.5px}.cali span{font-size:12px;color:var(--mid)}
 .calb{display:flex;gap:6px;flex:none}
 .calb a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--navy)}
+
+.head,.card,.tabs,.hmc,.kpi,.hubc{box-sizing:border-box}
+.card,.hubc,.calbar{margin-left:0;margin-right:0}
