@@ -8,12 +8,12 @@
   var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co';
   var SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
   var APPS = [
-    { key: 'asset', kw: ['자산관리', '물품관리', '감가상각'], kwx: ['처분 손익', '구독·고정비', '중고 시세', '영수증 보관'], name: 'Asset', ko: 'Asset', lbl: '자산관리 · 물품관리', cd: '#8FBFE3', cl: '#2B4C7E', desc: '내 자산 · 가치 관리', url: '/datasmith-asset/' },
-    { key: 'pet', kw: ['건강기록', '예방접종', '산책'], kwx: ['체중', '사료·급여', '함께 쓰기', '통계'], name: 'Pet', ko: 'Pet', lbl: '반려동물 · 건강기록', cd: '#7FD1B9', cl: '#0F4A3F', desc: '반려동물 라이프 · 케어 기록', url: '/datasmith-pet/' },
-    { key: 'cv', kw: ['이력서', '포트폴리오', 'PDF 저장'], kwx: ['영문 번역', '공유 코드', '조회 기록'], name: 'CV', ko: '이력서·포트폴리오', lbl: '이력서 · 포트폴리오', cd: '#C0CE7A', cl: '#5F6E1E', desc: '이력서 · 포트폴리오', url: '/datasmith-cv/#/admin' },
-    { key: 'business', kw: ['매출', '손익', '재고'], kwx: ['고정비', '세금 계산', '거래처', '보고서'], name: 'Business', ko: 'Business', lbl: '매출 · 손익 관리', cd: '#E8B04B', cl: '#8A5F10', desc: '매출 · 손익 · 업종별 관리', url: '/datasmith-business/' },
-    { key: 'workout', kw: ['운동기록', '루틴', '분석'], kwx: ['동작 영상', '인바디', '커뮤니티', '랭킹'], name: 'Workout', ko: 'Workout', lbl: '운동기록 · 분석', cd: '#F0A58F', cl: '#9A3D2B', desc: '종합 운동 기록 · 분석 · 커뮤니티', url: '/datasmith-workout/' },
-    { key: 'envelope', kw: ['경조사', '축의금', '부의금'], kwx: ['주소록', '답례', '분석', '한 번에 불러오기'], name: 'Envelope', ko: 'Envelope', lbl: '경조사 · 축의·부의', cd: '#D79AAE', cl: '#94506A', desc: '경조사 장부 · 주고받은 경조사비', url: '/datasmith-envelope/' }
+    { key: 'asset', ti: '내 자산', kw: ['자산관리', '물품관리', '감가상각'], kwx: ['처분 손익', '구독·고정비', '중고 시세', '영수증 보관'], name: 'Asset', ko: 'Asset', lbl: '자산관리 · 물품관리', cd: '#8FBFE3', cl: '#2B4C7E', desc: '내 자산 · 가치 관리', url: '/datasmith-asset/' },
+    { key: 'pet', ti: '반려동물', kw: ['건강기록', '예방접종', '산책'], kwx: ['체중', '사료·급여', '함께 쓰기', '통계'], name: 'Pet', ko: 'Pet', lbl: '반려동물 · 건강기록', cd: '#7FD1B9', cl: '#0F4A3F', desc: '반려동물 라이프 · 케어 기록', url: '/datasmith-pet/' },
+    { key: 'cv', ti: '이력서', kw: ['이력서', '포트폴리오', 'PDF 저장'], kwx: ['영문 번역', '공유 코드', '조회 기록'], name: 'CV', ko: '이력서·포트폴리오', lbl: '이력서 · 포트폴리오', cd: '#C0CE7A', cl: '#5F6E1E', desc: '이력서 · 포트폴리오', url: '/datasmith-cv/#/admin' },
+    { key: 'business', ti: '매출·손익', kw: ['매출', '손익', '재고'], kwx: ['고정비', '세금 계산', '거래처', '보고서'], name: 'Business', ko: 'Business', lbl: '매출 · 손익 관리', cd: '#E8B04B', cl: '#8A5F10', desc: '매출 · 손익 · 업종별 관리', url: '/datasmith-business/' },
+    { key: 'workout', ti: '운동', kw: ['운동기록', '루틴', '분석'], kwx: ['동작 영상', '인바디', '커뮤니티', '랭킹'], name: 'Workout', ko: 'Workout', lbl: '운동기록 · 분석', cd: '#F0A58F', cl: '#9A3D2B', desc: '종합 운동 기록 · 분석 · 커뮤니티', url: '/datasmith-workout/' },
+    { key: 'envelope', ti: '경조사', kw: ['경조사', '축의금', '부의금'], kwx: ['주소록', '답례', '분석', '한 번에 불러오기'], name: 'Envelope', ko: 'Envelope', lbl: '경조사 · 축의·부의', cd: '#D79AAE', cl: '#94506A', desc: '경조사 장부 · 주고받은 경조사비', url: '/datasmith-envelope/' }
   ];
   var OPEN_APPS = {};
   var TIER_KO = { free: 'Free', plus: 'Plus', premium: 'Premium', elite: 'Elite', master: 'Master', business: 'Business', super: 'Super' };
@@ -330,14 +330,16 @@
     var cur = location.pathname;
     var hid = P.dockHide || [];
     d.classList.toggle('editing', !!dockEdit);
+    var KOCAT = { wealth: '자산관리', health: '건강', social: '소셜' };
     var tile = function (a) {
-      var st = appState(a.key), isH = hid.indexOf(a.key) >= 0;
-      if (dockEdit) return '<button type="button" class="dk ed' + (isH ? ' off' : '') + '" data-dkedit="' + a.key + '" aria-label="' + esc(a.name) + (isH ? ' 바로가기에 추가' : ' 바로가기에서 빼기') + '" style="--scd:' + a.cd + ';--scl:' + a.cl + '"><span class="bdg">' + (isH ? '+' : '−') + '</span><span class="ic">' + (APPICO[a.key] || esc(a.ko.charAt(0))) + '</span><span class="lbl">' + esc(a.name) + '</span></button>';
+      var st = appState(a.key), isH = hid.indexOf(a.key) >= 0, ico = '<span class="ic">' + (APPICO[a.key] || esc(a.ko.charAt(0))) + '</span>', ti = esc(a.ti || a.name);
+      var k = a.kw || [], x = a.kwx || [], op = !!kwOpen[a.key];
+      var sub = '<span class="sb">' + esc(k.join(' · ')) + (op && x.length ? ' · ' + esc(x.join(' · ')) : '') + (x.length ? ' <span class="more" data-kwmore="' + a.key + '" title="' + (op ? '접기' : '키워드 더 보기') + '">' + (op ? '접기' : '+' + x.length) + '</span>' : '') + '</span>';
+      if (dockEdit) return '<button type="button" class="dk rw ed' + (isH ? ' off' : '') + '" data-dkedit="' + a.key + '" aria-label="' + ti + (isH ? ' 바로가기에 추가' : ' 바로가기에서 빼기') + '">' + ico + '<span class="tx"><b class="ti">' + ti + '</b><span class="sb">' + esc(k.join(' · ')) + '</span></span><span class="bdg">' + (isH ? '+' : '−') + '</span></button>';
       var pinned = (P.favs || []).indexOf(a.key) >= 0;
       var ran = P.recent && P.recent[a.key] && (Date.now() - new Date(P.recent[a.key]).getTime() < 30 * 60000);
-      return '<button type="button" class="dk' + (st.ok ? '' : ' lk') + (pinned ? ' pinned' : '') + (ran ? ' running' : '') + '" data-app="' + a.key + '" aria-label="' + esc(a.name) + ' — ' + esc((a.kw || []).join(', ')) + '" style="--scd:' + a.cd + ';--scl:' + a.cl + '">'
-        + (pinned ? '<span class="pin">◆</span>' : '')
-        + '<span class="ic">' + (APPICO[a.key] || esc(a.ko.charAt(0))) + '</span>' + kwHtml(a) + '<span class="run"></span></button>';
+      return '<button type="button" class="dk rw' + (st.ok ? '' : ' lk') + (pinned ? ' pinned' : '') + (ran ? ' running' : '') + '" data-app="' + a.key + '" aria-label="' + ti + ' — ' + esc(k.join(', ')) + '">'
+        + ico + '<span class="tx"><b class="ti">' + ti + (pinned ? ' <span class="pin">◆</span>' : '') + '</b>' + sub + '</span><span class="cv" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span><span class="run"></span></button>';
     };
     /* 서비스 묶음(Wealth · Health · Social)별로 한 칸씩 — 묶음 정보는 global-nav.js 의 DS_CATS·각 서비스의 cat */
     var shown = APPS.filter(function (a) { return dockEdit || hid.indexOf(a.key) < 0; }), catOf = {};
@@ -346,7 +348,7 @@
     var rest = shown.filter(function (a) { return !catOf[a.key] || !(window.DS_CATS || []).some(function (c) { return c.key === catOf[a.key]; }); });
     d.classList.toggle('grouped', groups.length > 0);
     var gn = groups.length + (rest.length ? 1 : 0); d.classList.toggle('g1', gn === 1); d.classList.toggle('g2', gn === 2);
-    d.innerHTML = groups.map(function (g) { return '<div class="dkg" role="group" aria-label="' + esc(g.c.name) + '"><div class="dkt">' + esc(g.c.name) + '</div>' + g.items.map(tile).join('') + '</div>'; }).join('')
+    d.innerHTML = groups.map(function (g) { return '<div class="dkg" role="group" aria-label="' + esc(KOCAT[g.c.key] || g.c.name) + '"><div class="dkt">' + esc(KOCAT[g.c.key] || g.c.name) + '</div>' + g.items.map(tile).join('') + '</div>'; }).join('')
       + (rest.length ? '<div class="dkg"><div class="dkt">&nbsp;</div>' + rest.map(tile).join('') + '</div>' : '')
       + (dockEdit ? '<button type="button" class="dk dkdone" data-dkdone="1"><span class="ic">✓</span><span class="lbl">완료</span></button>' : '<button type="button" class="dk dkpen" data-dkpen="1" aria-label="바로가기 편집"><span class="ic">✎</span><span class="lbl">편집</span></button>');
   }
@@ -520,7 +522,7 @@
     var ov = document.createElement('div'); ov.id = 'os-onb'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'os-onb-h');
     ov.innerHTML = '<div class="bx"><div class="ot"><img src="/brand/mark.svg" alt="DATASMITH" width="32" height="32"><span>시작하기</span></div>'
       + '<h2 id="os-onb-h">가장 관심 있는 분야는?</h2><p class="sub">끌리는 키워드를 모두 골라 주세요. 고른 내용에 맞춰 홈을 준비해 드려요.</p>'
-      + '<div class="kc" role="group" aria-label="관심 키워드">' + chips.map(function (c, n) { return '<button type="button" class="kq" aria-pressed="false" data-q="' + n + '">' + esc(c.t) + '</button>'; }).join('') + '</div></div>'
+      + '<div class="kc" role="group" aria-label="관심 키워드">' + chips.map(function (c, n) { return '<button type="button" class="kq" aria-pressed="false" data-q="' + n + '" style="--i:' + n + '">' + esc(c.t) + '</button>'; }).join('') + '</div></div>'
       + '<div class="ob2"><div class="tray" id="os-onb-tray" hidden><p class="tc" id="os-onb-tc" aria-live="polite"></p><div class="tm" id="os-onb-tm"></div></div>'
       + '<div class="ob"><button type="button" class="sk" data-o="skip">나중에 할게요</button><button type="button" class="pri" data-o="done" disabled>시작하기</button></div></div>';
     function picked() { var m = {}; chips.forEach(function (c, n) { if (pick[n]) m[c.k] = 1; }); return APPS.filter(function (a) { return m[a.key]; }); }
@@ -556,6 +558,7 @@
     notifs = fixN(rs[3].d || []); unread = rs[4].d || 0;
     if ((P.widgetOrder || []).indexOf('today') < 0) { var wo = (P.widgetOrder || []).slice(); wo.splice(Math.min(1, wo.length), 0, 'today'); P.widgetOrder = wo; }   /* 기존 회원의 저장된 순서에도 새 위젯을 시계 다음에 넣어요 */
     applyTheme(); renderAll();
+    try { var dk0 = $('os-dock'); if (dk0 && !dk0.dataset.intro) { dk0.dataset.intro = '1'; dk0.classList.add('intro'); setTimeout(function () { dk0.classList.remove('intro'); }, 1500); } } catch (e) {}   /* 첫 등장 때만 차례로 떠오르는 움직임 */
     maybeOnboard();
     /* 자가 복구: 가입 직후 7일 무료 이용이 시작되지 못한 계정(인스타그램 등 앱 안 브라우저에서 가입 메일 확인 등)을 한 번 시작해 줘요.
        이미 쓴 계정·유료 계정·관리자가 중지한 계정에는 서버가 거절하므로 아무 일도 일어나지 않아요 */

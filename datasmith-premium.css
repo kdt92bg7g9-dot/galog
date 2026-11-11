@@ -213,3 +213,66 @@ html[data-theme="light"] #os-onb .ob2{background:linear-gradient(to top,#F4F3EF 
 @keyframes mkout{to{opacity:0;transform:scale(.6)}}
 @keyframes trin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#os-onb .tm .mk,#os-onb .tray{animation:none}}
+
+/* ============================================================
+   홈 「앱 바로가기」 미니멀 목록형(스테이징 시안): 같은 규격·같은 색 아이콘 + 한글 제목 + 한 줄 설명
+   ============================================================ */
+#os-main #os-dock,#os-main #os-dock.grouped,#os-main #os-dock.grouped.g1,#os-main #os-dock.grouped.g2{display:flex;flex-direction:column;gap:22px;padding:0;margin-top:26px;border:0;border-radius:0;background:none!important;box-shadow:none!important;position:relative}
+#os-main #os-dock::before{display:none}
+#os-main #os-dock.grouped .dkg,#os-main #os-dock.grouped.g1 .dkg{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+@media (min-width:900px){#os-main #os-dock.grouped .dkg,#os-main #os-dock.grouped.g1 .dkg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#os-main #os-dock.grouped .dkt,#os-main #os-dock.grouped.g1 .dkt{grid-column:1/-1;text-align:left;font-size:14px;font-weight:700;letter-spacing:0;opacity:.6;padding:0 4px}
+#os-main #os-dock .dkg .dk.rw{flex-direction:row;align-items:center;justify-content:flex-start;gap:16px;width:100%;min-height:92px;height:auto;padding:18px 18px;text-align:left;border:1.5px solid var(--hair,rgba(244,243,239,.14));border-radius:22px;background:var(--coal,#141416)}
+html[data-theme="light"] #os-main #os-dock .dkg .dk.rw{background:#fff;border-color:rgba(10,10,11,.10);box-shadow:none}
+#os-main #os-dock .dkg .dk.rw:hover{border-color:var(--os-accent)}
+#os-main #os-dock .dkg .dk.rw .ic{flex:none;width:52px;height:52px;border-radius:16px;color:var(--os-accent);background:color-mix(in srgb,var(--os-accent) 18%,transparent)}
+html[data-theme="light"] #os-main #os-dock .dkg .dk.rw .ic{color:var(--os-accent);background:color-mix(in srgb,var(--os-accent) 12%,#fff)}
+#os-main #os-dock .dkg .dk.rw .ic svg{width:24px;height:24px}
+#os-main #os-dock .dk.rw .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+#os-main #os-dock .dk.rw .ti{font-size:18px;font-weight:800;letter-spacing:-.02em;line-height:1.25;color:var(--white)}
+html[data-theme="light"] #os-main #os-dock .dk.rw .ti{color:#0A0A0B}
+#os-main #os-dock .dk.rw .sb{font-size:13.5px;font-weight:500;line-height:1.5;color:var(--mid,#8E8D8A);white-space:normal;word-break:keep-all}
+#os-main #os-dock .dk.rw .sb .more{display:inline-block;margin-left:4px;padding:1px 8px;border-radius:999px;border:1px solid var(--hair2,rgba(244,243,239,.3));font-size:12px;font-weight:700;color:var(--os-accent);cursor:pointer}
+#os-main #os-dock .dk.rw .cv{flex:none;display:flex;color:var(--mid,#8E8D8A);opacity:.7}
+#os-main #os-dock .dk.rw .pin{position:static;font-size:11px;color:var(--os-accent)}
+#os-main #os-dock .dk.rw .run{display:none!important}
+#os-main #os-dock .dk.rw.lk{opacity:.6}
+#os-main #os-dock .dk.rw.ed .bdg{position:static;flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--os-accent);color:var(--os-accent);font-weight:800}
+#os-main #os-dock .dk.rw.ed.off{opacity:.45;border-style:dashed}
+#os-main #os-dock.grouped>.dk.dkpen,#os-main #os-dock.grouped>.dk.dkdone,#os-main #os-dock>.dk.dkpen,#os-main #os-dock>.dk.dkdone{order:99;align-self:flex-start;width:auto;min-height:38px;padding:0 16px;border:1px solid var(--hair,rgba(244,243,239,.14));border-radius:999px;background:none;flex-direction:row;gap:6px;font-size:13px;opacity:.85}
+#os-main #os-dock>.dk.dkpen .ic,#os-main #os-dock>.dk.dkdone .ic{width:auto;height:auto;background:none}
+
+#os-main #os-dock,#os-main #os-dock.grouped{align-items:stretch}
+#os-main #os-dock .dkg .dk.rw{justify-self:stretch;max-width:none;box-sizing:border-box}
+/* ---------- 움직임: 미니멀한 화면에 생기를 주는 한 번의 등장 + 손끝 반응 ---------- */
+#os-main #os-dock.intro .dkt{animation:dsUp .5s cubic-bezier(.2,.8,.2,1) both}
+#os-main #os-dock.intro .dkg .dk.rw{animation:dsUp .6s cubic-bezier(.2,.8,.2,1) both}
+#os-main #os-dock.intro .dkg:nth-child(1) .dk.rw:nth-of-type(1){animation-delay:.08s}
+#os-main #os-dock.intro .dkg:nth-child(1) .dk.rw:nth-of-type(2){animation-delay:.16s}
+#os-main #os-dock.intro .dkg:nth-child(2) .dkt{animation-delay:.2s}
+#os-main #os-dock.intro .dkg:nth-child(2) .dk.rw:nth-of-type(1){animation-delay:.26s}
+#os-main #os-dock.intro .dkg:nth-child(2) .dk.rw:nth-of-type(2){animation-delay:.34s}
+#os-main #os-dock.intro .dkg:nth-child(3) .dkt{animation-delay:.38s}
+#os-main #os-dock.intro .dkg:nth-child(3) .dk.rw:nth-of-type(1){animation-delay:.44s}
+#os-main #os-dock.intro .dkg:nth-child(3) .dk.rw:nth-of-type(2){animation-delay:.52s}
+#os-main #os-dock.intro .dk.rw .ic{animation:dsPop .6s cubic-bezier(.2,1.4,.4,1) both;animation-delay:inherit}
+@keyframes dsUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes dsPop{from{opacity:0;transform:scale(.5) rotate(-12deg)}to{opacity:1;transform:none}}
+#os-main #os-dock .dkg .dk.rw{transition:transform .18s cubic-bezier(.2,.8,.2,1),border-color .2s ease,box-shadow .25s ease,background-color .2s ease}
+#os-main #os-dock .dk.rw .ic{transition:transform .3s cubic-bezier(.2,1.4,.4,1),background-color .2s ease}
+#os-main #os-dock .dk.rw .cv{transition:transform .25s cubic-bezier(.2,.8,.2,1),opacity .2s ease,color .2s ease}
+@media (hover:hover){
+  #os-main #os-dock .dkg .dk.rw:hover{transform:translateY(-2px);box-shadow:0 14px 30px -18px color-mix(in srgb,var(--os-accent) 70%,transparent)}
+  #os-main #os-dock .dk.rw:hover .ic{transform:scale(1.08) rotate(-4deg);background:color-mix(in srgb,var(--os-accent) 28%,transparent)}
+  #os-main #os-dock .dk.rw:hover .cv{transform:translateX(4px);opacity:1;color:var(--os-accent)}
+}
+#os-main #os-dock .dkg .dk.rw:active{transform:scale(.975)}
+#os-main #os-dock .dk.rw:active .ic{transform:scale(.92)}
+/* 관심 분야 화면: 키워드가 물결처럼 차례로 등장, 고르면 톡 튀어요 */
+#os-onb h2{animation:dsUp .5s cubic-bezier(.2,.8,.2,1) both}
+#os-onb .sub{animation:dsUp .5s cubic-bezier(.2,.8,.2,1) .06s both}
+#os-onb .kq{animation:dsUp .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.12s + var(--i,0) * .028s)}
+#os-onb .kq.on{animation:kqPick .32s cubic-bezier(.2,1.5,.4,1)}
+@keyframes kqPick{0%{transform:scale(.92)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){#os-main #os-dock.intro .dkt,#os-main #os-dock.intro .dk.rw,#os-main #os-dock.intro .dk.rw .ic,#os-onb h2,#os-onb .sub,#os-onb .kq,#os-onb .kq.on{animation:none!important}#os-main #os-dock .dk.rw,#os-main #os-dock .dk.rw .ic,#os-main #os-dock .dk.rw .cv{transition:none}}
+#os-main #os-dock .dk.rw.ed .bdg{background:none!important;color:var(--os-accent)!important;font-size:18px;line-height:1;top:auto;right:auto}
