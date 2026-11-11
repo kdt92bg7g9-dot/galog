@@ -7,7 +7,9 @@
   var KEY = 'ds-theme', root = document.documentElement, mq = null;
   try { mq = window.matchMedia('(prefers-color-scheme: dark)'); } catch (e) {}
   var themed = /^\/datasmith-(pet|cv|asset|business|workout|envelope)(\/|$)|^\/community(\/|$)/.test(location.pathname);
-  /* 기본은 다크(대표 지시 2026-11-11). 「시스템」을 고른 사람만 기기 설정을 따라가요. 이미 라이트·다크를 고른 기기는 그대로 둬요 */
+  /* 기본은 다크(대표 지시 2026-11-11). 「시스템」을 고른 사람만 기기 설정을 따라갑니다. 이미 라이트·다크를 고른 기기는 그대로 둡니다 */
+  /* v3.14.2(2026-11-12 대표 지시): 예전에 라이트로 골라 둔 기기도 한 번 기본(다크)으로 되돌려요. 화면 모양 설정만 바뀌고 기록은 건드리지 않아요. */
+  try { if (localStorage.getItem(KEY + '-rev') !== '2') { localStorage.removeItem(KEY); localStorage.setItem(KEY + '-rev', '2'); } } catch (e) {}
   function mode() { var m = null; try { m = localStorage.getItem(KEY); } catch (e) {} return m === 'dark' || m === 'light' || m === 'system' ? m : 'dark'; }
   function eff(m) { return m === 'dark' ? 'dark' : m === 'light' ? 'light' : (mq && !mq.matches ? 'light' : 'dark'); }
   function apply() {
@@ -49,7 +51,7 @@
       var m = mode();
       el.innerHTML = '<div class="ds-th-t">화면 모드</div><div class="ds-th-seg" role="radiogroup" aria-label="화면 모드">'
         + L.map(function (x) { return '<button type="button" role="radio" aria-checked="' + (m === x[0]) + '" data-m="' + x[0] + '">' + x[1] + '</button>'; }).join('')
-        + '</div><div class="ds-th-s">' + (m === 'system' ? '기기의 다크/라이트 설정을 따라가요.' : '이 기기에서는 항상 ' + (m === 'dark' ? '다크' : '라이트') + ' 모드로 보여요.') + ' 모든 DATASMITH 서비스에 똑같이 적용돼요.</div>';
+        + '</div><div class="ds-th-s">' + (m === 'system' ? '기기의 다크/라이트 설정을 따라갑니다.' : '이 기기에서는 항상 ' + (m === 'dark' ? '다크' : '라이트') + ' 모드로 보입니다.') + ' 모든 DATASMITH 서비스에 똑같이 적용됩니다.</div>';
     }
     draw();
     el.addEventListener('click', function (e) { var b = e.target.closest('button[data-m]'); if (!b) return; window.DS_THEME.set(b.getAttribute('data-m')); draw(); });
