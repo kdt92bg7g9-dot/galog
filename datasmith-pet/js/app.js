@@ -2209,7 +2209,7 @@ function viewProfile() {
       <div class="av">${ICON[p.species] || ICON.other}</div>
       <div style="flex:1">
         <div class="nm">${esc(p.name)}</div>
-        <div class="meta">${esc(s.label)} · ${esc(p.breed || '품종 미입력')} · ${esc(p.sex || '')}${p.neutered ? ' · 중성화' : ''}</div>
+        <div class="meta">${esc(s.label)} · ${esc(p.breed || '품종 미입력')} · ${esc(p.sex === '없음' ? '성별 선택 안함' : (p.sex || ''))}${p.neutered ? ' · 중성화' : ''}</div>
         <div class="chip-wrap" style="margin-top:8px">
           ${petAllergens().length ? petAllergens().map(a => `<span class="tag r">${esc(a)} ${pctTag(a)}</span>`).join('') : '<span class="tag n">알러지 미등록</span>'}
         </div>
@@ -2515,7 +2515,7 @@ function syncProfileForm() {
 }
 
 /* 성별 선택: 남아 · 남아(중성화) · 여아 · 여아(중성화) · 기타 — 저장은 기존처럼 sex + neutered 두 값 */
-const SEX_OPTS = [['m', '남아'], ['mn', '남아(중성화)'], ['f', '여아'], ['fn', '여아(중성화)'], ['o', '없음']];
+const SEX_OPTS = [['m', '남아'], ['mn', '남아(중성화)'], ['f', '여아'], ['fn', '여아(중성화)'], ['o', '선택 안함']];
 /* v3.10.0 저장된 성별 글자가 「여아」「없음」이 아니어도(엑셀 일괄 입력의 「여」「암컷」「여아(중성화)」「female」 등) 그대로 알아봐요.
    예전에는 모르는 값을 모두 「남아」로 보여 줘서, 프로필 화면에서 다른 항목을 누를 때 성별이 「남아」로 바뀌어 저장되는 문제가 있었어요. */
 function sexKind(v) { const t = String(v == null ? '' : v).trim().toLowerCase(); if (!t) return ''; if (/없음|기타|모름|other|unknown/.test(t)) return 'o'; if (/여|암|female|^f$|girl/.test(t)) return 'f'; if (/남|수컷|male|^m$|boy/.test(t)) return 'm'; return '?'; }
@@ -2530,7 +2530,7 @@ function kcalFactor(p) {
   return f ? { v: p.neutered ? f.neutered : f.intact, n: f.neutered, i: f.intact, cut: Math.round((1 - f.neutered / f.intact) * 100), cutMax: R.postNeuterCutMax || 30 } : null;
 }
 function sexNeuterSummary(p) {
-  if (p.sex === '없음') return '성별을 「없음」으로 두면 성별·중성화에 따른 권장 칼로리 계수와 체중 분석은 반영하지 않아요. 필요하면 남아·여아로 바꿔 주세요. 참고용이에요. 정확한 판단은 수의사와 상담하세요.';
+  if (p.sex === '없음') return '성별을 「선택 안함」으로 두면 성별·중성화에 따른 권장 칼로리 계수와 체중 분석은 반영하지 않아요. 필요하면 남아·여아로 바꿔 주세요. 참고용이에요. 정확한 판단은 수의사와 상담하세요.';
   const sx = sexKind(p.sex) === 'f' ? '여아' : '남아';
   const n = p.neutered ? '중성화 완료' : '중성화 미완료';
   const f = kcalFactor(p);

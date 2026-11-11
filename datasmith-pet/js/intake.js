@@ -93,7 +93,7 @@ window.DS_PET_INTAKE = (function () {
     const lw = latestWeight(weights);
     if (!lw || !pet) return null;
     const rer = Math.round(70 * Math.pow(lw.kg, 0.75));
-    if (pet.sex === '없음') return { rer, mer: null, note: '성별을 「없음」으로 두면 성별·중성화에 따른 권장 칼로리는 계산하지 않아요.' };
+    if (pet.sex === '없음') return { rer, mer: null, note: '성별을 「선택 안함」으로 두면 성별·중성화에 따른 권장 칼로리는 계산하지 않아요.' };
     if (pet.neutered !== true && pet.neutered !== false) return { rer, mer: null, note: '프로필에 중성화 여부를 등록하면 권장 칼로리를 계산해 드려요.' };
     const R = window.DS_PET_REF, f = R && R.kcal[pet.species || 'dog'];
     if (!f) return { rer, mer: null, note: '권장 칼로리 계산은 강아지와 고양이만 지원해요.' };
