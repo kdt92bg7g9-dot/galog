@@ -88,3 +88,6 @@ body{font-family:'Noto Sans KR','Pretendard Variable',Pretendard,'Apple SD Gothi
   b.nm .nt{flex:0 1 auto;min-width:3.2em}
 }
 .fr b.nm{font-size:14.5px}
+
+.demo-b{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:#F4C7D6;color:#0A0A6B;font-size:11px;font-weight:700;vertical-align:middle}
+.sheet .seg2{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;width:100%}

@@ -52,7 +52,7 @@
     var nx = S.rows.filter(function (r) { return r.direction === 'out' && r.event_date !== D.UNK && r.event_date >= t; }).sort(function (a, b) { return a.event_date < b.event_date ? -1 : a.event_date > b.event_date ? 1 : 0; })[0];
     var sum = 0, cnt = 0; S.rows.forEach(function (r) { if (r.direction === 'out' && r.event_date !== D.UNK && String(r.event_date).slice(0, 7) === ym && !isPlanned(r)) { sum += r.amount; cnt++; } });
     var a = nx
-      ? '<div class="l">곧 다가오는 일정</div><div class="v"><span class="ud num' + (dayDiff(nx.event_date) <= 1 ? ' urg' : '') + '">' + dLabel(dayDiff(nx.event_date)) + '</span> ' + esc(nx.person) + '님의 ' + esc(KO.kindOf(nx)) + '</div><div class="s">' + md(nx.event_date) + '</div><button type="button" class="btn sm" data-act="ent" data-id="' + nx.id + '">기록하러 가기</button>'
+      ? '<div class="l">곧 다가오는 일정</div><div class="v"><span class="ud num' + (dayDiff(nx.event_date) <= 1 ? ' urg' : '') + '">' + dLabel(dayDiff(nx.event_date)) + '</span> ' + esc(nx.person) + '님의 ' + esc(KO.kindOf(nx)) + '</div><div class="s">' + md(nx.event_date) + '</div><button type="button" class="btn sm" data-act="send" data-id="' + nx.id + '">송금하러 가기</button>'
       : '<div class="l">곧 다가오는 일정</div><div class="v">예정된 일정이 없어요</div><div class="s">청첩장을 받았다면 미리 적어 두세요</div><button type="button" class="btn sm" data-act="addplan">기록하러 가기</button>';
     var b = '<div class="l">이달에 전한 마음</div><div class="v num">' + won(sum) + '</div><div class="s">' + cnt + '건</div><button type="button" class="btn sm" data-act="hmlist">내역 확인하기</button>';
     return '<div class="hm2"><div class="card hmc">' + a + '</div><div class="card hmc">' + b + '</div></div>';
@@ -322,7 +322,7 @@
   function flRow(r, showDate) {
     var on = !!S.sel[r.id]; if (showDate == null) showDate = true;
     return '<div class="frw' + (on ? ' on' : '') + (repaid(r) ? ' rp' : '') + '"><button type="button" class="fr d-' + r.direction + (on ? ' on' : '') + '" data-act="ent" data-id="' + r.id + '"' + (S.selecting ? ' role="checkbox" aria-checked="' + on + '"' : '') + '>' + (S.selecting ? '<span class="ck2" aria-hidden="true">' + (on ? '✓' : '') + '</span>' : '')
-      + '<span class="fd num">' + (showDate ? (S.sort === 'amt_desc' || S.sort === 'amt_asc' ? (r.event_date === D.UNK ? '날짜 모름' : r.event_date.slice(2).replace(/-/g, '.')) : md(r.event_date)) : '') + '</span><b class="nm"><span class="nt">' + esc(r.person) + '</span>' + lbls(r) + '</b><span class="m">' + esc(KO.kindOf(r)) + ' · ' + esc(KO.rel(r.relation)) + '' + (r.gift !== 'cash' ? ' · ' + esc(KO.gift(r.gift)) : '') + '</span><span class="dc d-' + r.direction + '">' + (r.direction === 'out' ? '보냄' : '받음') + '</span><span class="a num">' + (r.amount ? (r.direction === 'in' ? '+' : '−') + won(r.amount) : '—') + '</span></button>' + (r.direction === 'in' && !S.selecting ? '<button type="button" class="rb" data-act="repay" data-id="' + r.id + '" aria-label="' + esc(r.person) + '님께 답례하기"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>답례</button>' : '') + '</div>';
+      + '<span class="fd num">' + (showDate ? (S.sort === 'amt_desc' || S.sort === 'amt_asc' ? (r.event_date === D.UNK ? '날짜 모름' : r.event_date.slice(2).replace(/-/g, '.')) : md(r.event_date)) : '') + '</span><b class="nm"><span class="nt">' + esc(r.person) + '</span>' + lbls(r) + '</b><span class="m">' + esc(KO.kindOf(r)) + ' · ' + esc(KO.rel(r.relation)) + '' + (r.gift !== 'cash' ? ' · ' + esc(KO.gift(r.gift)) : '') + '</span><span class="dc d-' + r.direction + '">' + (r.direction === 'out' ? '보냄' : '받음') + '</span><span class="a num">' + (r.amount ? (r.direction === 'in' ? '+' : '−') + won(r.amount) : '—') + '</span></button>' + (r.direction === 'in' && !S.selecting ? '<button type="button" class="rb" data-act="send" data-id="' + r.id + '" aria-label="' + esc(r.person) + '님께 송금하기"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>송금하기</button>' : '') + '</div>';
   }
   function groupHtml(u) {
     var rows = u.rows.slice().sort(function (x, y) { return y.amount - x.amount || (x.person < y.person ? -1 : 1); }), r0 = rows[0], k = u.g, sum = rows.reduce(function (t, x) { return t + x.amount; }, 0);
@@ -371,6 +371,17 @@
     if (!g.ok) return { msg: g.message };
     b.entry.person = g.values[0] || b.entry.person; b.entry.memo = g.values[1]; b.masked = g.masked.length ? g.message : '';
     return b;
+  }
+  /* 송금 시연 화면 — 화면 모양만 보여 줘요. 서버로 아무것도 보내지 않고, 실제 송금·결제도 일어나지 않아요 */
+  function openSend(r) {
+    var base = +r.amount || 100000, near = [50000, 100000, 200000].reduce(function (a, b) { return Math.abs(b - base) < Math.abs(a - base) ? b : a; });
+    sheet('<h2>송금하기 <span class="demo-b">시연 화면</span></h2><p class="sub">' + esc(r.person) + '님께 마음을 전하는 화면 예시예요. 아직 연결 전이라 실제 송금은 되지 않아요.</p>'
+      + '<div class="fld"><label>금액</label>' + seg('amt', [['50000', '5만원'], ['100000', '10만원'], ['200000', '20만원']], String(near)) + '<input class="in" data-f="custom" inputmode="numeric" maxlength="12" placeholder="직접 입력 (원)" autocomplete="off" style="margin-top:8px"></div>'
+      + '<div class="fld"><label>결제수단</label>' + seg('pay', [['quick', '퀵계좌이체'], ['card', '신용·체크카드']], 'quick')
+      + '<div style="margin-top:6px">' + seg('pay2', [['a', '[간편결제 A]'], ['b', '[간편결제 B]']], 'a') + '</div></div>'
+      + '<div class="row spread"><button class="btn" data-m="cancel">닫기</button><button class="btn pri grow" data-m="ok">보내기</button></div>').then(function (v) {
+      if (v && v._m === 'ok') toast('시연 화면이에요. 실제로 돈은 가지 않았고 기록도 남기지 않았어요');
+    });
   }
   function openEntry(r) {
     sheet(entryForm(r), function (v) { if (v._m !== 'ok') return ''; var c = check(v); return c.msg || ''; }).then(function (v) {
@@ -710,6 +721,7 @@
     view: function (b) { S.view = b.getAttribute('data-v'); try { localStorage.setItem('lifeties.view', S.view); } catch (e) {} S.limit = PAGE; render(); },
     gtoggle: function (b) { var k = b.getAttribute('data-k'); S.gopen[k] = !S.gopen[k]; drawList(); },
     gsel: function (b) { var k = b.getAttribute('data-k'), rs = S.rows.filter(function (r) { return gk(r) === k; }), all = rs.every(function (r) { return S.sel[r.id]; }); rs.forEach(function (r) { S.sel[r.id] = !all; }); drawList(); },
+    send: function (b) { var r = byId(b.getAttribute('data-id')); if (r) openSend(r); },
     repay: function (b) { var r = byId(b.getAttribute('data-id')); if (!r) return; openEntry({ direction: 'out', kind: r.kind, kind_label: r.kind_label || null, event_date: D.today(), person: r.person, relation: r.relation, amount: r.amount || 0, gift: 'cash', attended: true, memo: '' }); },
     dyear: function (b) { S.dy = b.getAttribute('data-v'); render(); },
     ent: function (b) { var r = byId(b.getAttribute('data-id')); if (!r) return; if (S.selecting) { S.sel[r.id] = !S.sel[r.id]; drawList(); return; } openEntry(r); },
