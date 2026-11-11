@@ -225,3 +225,14 @@ html[data-theme="light"] #os-dock .dk{border-top-color:var(--scl,var(--os-accent
 #os-dock .dk .bdg{position:absolute;top:2px;right:4px;width:16px;height:16px;border-radius:50%;background:var(--os-accent);color:var(--bg,#0b0b0c);font-size:12px;line-height:16px;text-align:center;font-weight:700}
 #os-dock .dk.ed.off{opacity:.45;border:1px dashed var(--hair)}
 #os-dock .dk.dkpen,#os-dock .dk.dkdone{flex:0 0 52px;opacity:.75}
+
+/* 앱 바로가기를 서비스 묶음(Wealth · Health · Social)별 세로 칸으로 */
+#os-dock.grouped{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+#os-dock.grouped .dkg{display:flex;flex-direction:column;gap:10px;min-width:0}
+#os-dock.grouped .dkt{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--white,#F4F3EF);opacity:.85;padding:2px 2px 0;text-align:center}
+html[data-theme="light"] #os-dock.grouped .dkt{color:#0A0A0B}
+#os-dock.grouped .dkg .dk{width:100%;box-sizing:border-box}
+#os-dock.grouped>.dk.dkpen,#os-dock.grouped>.dk.dkdone{grid-column:1/-1;flex-direction:row;justify-content:center;min-height:40px;padding:8px;border-top-width:1px;gap:8px}
+#os-dock.grouped>.dk.dkpen .ic,#os-dock.grouped>.dk.dkdone .ic{width:auto;height:auto;background:none}
+@media (min-width:720px){#os-dock.grouped{grid-template-columns:repeat(3,minmax(0,1fr))}#os-dock.grouped .dkg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#os-dock.grouped .dkt{grid-column:1/-1;text-align:left}}
+@media (max-width:719px){#os-dock.grouped .dkg .dk{min-height:126px}}

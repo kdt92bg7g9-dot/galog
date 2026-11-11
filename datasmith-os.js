@@ -321,7 +321,7 @@
     var cur = location.pathname;
     var hid = P.dockHide || [];
     d.classList.toggle('editing', !!dockEdit);
-    d.innerHTML = APPS.filter(function (a) { return dockEdit || hid.indexOf(a.key) < 0; }).map(function (a) {
+    var tile = function (a) {
       var st = appState(a.key), isH = hid.indexOf(a.key) >= 0;
       if (dockEdit) return '<button type="button" class="dk ed' + (isH ? ' off' : '') + '" data-dkedit="' + a.key + '" aria-label="' + esc(a.name) + (isH ? ' 바로가기에 추가' : ' 바로가기에서 빼기') + '" style="--scd:' + a.cd + ';--scl:' + a.cl + '"><span class="bdg">' + (isH ? '+' : '−') + '</span><span class="ic">' + (APPICO[a.key] || esc(a.ko.charAt(0))) + '</span><span class="lbl">' + esc(a.name) + '</span></button>';
       var pinned = (P.favs || []).indexOf(a.key) >= 0;
@@ -329,7 +329,16 @@
       return '<button type="button" class="dk' + (st.ok ? '' : ' lk') + (pinned ? ' pinned' : '') + (ran ? ' running' : '') + '" data-app="' + a.key + '" style="--scd:' + a.cd + ';--scl:' + a.cl + '">'
         + (pinned ? '<span class="pin">◆</span>' : '')
         + '<span class="ic">' + (APPICO[a.key] || esc(a.ko.charAt(0))) + '</span><span class="lbl">' + esc(a.name) + '</span><span class="kl">' + esc(a.lbl || '') + '</span><span class="run"></span></button>';
-    }).join('') + (dockEdit ? '<button type="button" class="dk dkdone" data-dkdone="1"><span class="ic">✓</span><span class="lbl">완료</span></button>' : '<button type="button" class="dk dkpen" data-dkpen="1" aria-label="바로가기 편집"><span class="ic">✎</span><span class="lbl">편집</span></button>');
+    };
+    /* 서비스 묶음(Wealth · Health · Social)별로 한 칸씩 — 묶음 정보는 global-nav.js 의 DS_CATS·각 서비스의 cat */
+    var shown = APPS.filter(function (a) { return dockEdit || hid.indexOf(a.key) < 0; }), catOf = {};
+    (window.DS_SERVICES || []).forEach(function (x) { if (x.cat) catOf[x.key] = x.cat; });
+    var groups = (window.DS_CATS || []).map(function (c) { return { c: c, items: shown.filter(function (a) { return catOf[a.key] === c.key; }) }; }).filter(function (g) { return g.items.length; });
+    var rest = shown.filter(function (a) { return !catOf[a.key] || !(window.DS_CATS || []).some(function (c) { return c.key === catOf[a.key]; }); });
+    d.classList.toggle('grouped', groups.length > 0);
+    d.innerHTML = groups.map(function (g) { return '<div class="dkg" role="group" aria-label="' + esc(g.c.name) + '"><div class="dkt">' + esc(g.c.name) + '</div>' + g.items.map(tile).join('') + '</div>'; }).join('')
+      + (rest.length ? '<div class="dkg"><div class="dkt">&nbsp;</div>' + rest.map(tile).join('') + '</div>' : '')
+      + (dockEdit ? '<button type="button" class="dk dkdone" data-dkdone="1"><span class="ic">✓</span><span class="lbl">완료</span></button>' : '<button type="button" class="dk dkpen" data-dkpen="1" aria-label="바로가기 편집"><span class="ic">✎</span><span class="lbl">편집</span></button>');
   }
   /* 튜토리얼에서 「바로가기 직접 정하기」를 누르면 편집 모드를 바로 켜 줘요(고른 즉시 내 계정에 저장, 「완료」로 마침) */
   window.DS_dockEdit = function () {
