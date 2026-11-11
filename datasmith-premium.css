@@ -518,3 +518,8 @@ html[data-theme="light"] #os-notif .os-sheet::before{background:#fff}
 #os-notif .os-pushrow{border-radius:12px;font-size:12px}
 @keyframes nbIn{from{opacity:0;transform:scale(.6) translateY(-10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#os-notif .os-sheet{animation:none}}
+
+#os-main details.os-info .oi-logo{display:block;height:16px;width:auto;margin-top:12px;align-self:flex-start}
+#os-main details.os-info .oi-logo.lg-lt{display:none}
+html[data-ds-theme="light"] #os-main details.os-info .oi-logo.lg-dk{display:none}
+html[data-ds-theme="light"] #os-main details.os-info .oi-logo.lg-lt{display:block}
