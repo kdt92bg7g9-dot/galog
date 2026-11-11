@@ -432,7 +432,7 @@ function __dsMountCbar() {
   var path = location.pathname;
   var LOCS = [
     ['/datasmith-pet', 'Pet'], ['/datasmith-cv', 'CV'], ['/datasmith-asset', 'Asset'], ['/datasmith-workout', 'Workout'], ['/datasmith-envelope', 'Envelope'],
-    ['/community', '커뮤니티'], ['/account.html', '내 계정 · 멤버십'], ['/admin-codes.html', 'Redeem Code 관리'],
+    ['/community', '커뮤니티'], ['/account.html', '내 계정 · 멤버십'], ['/admin-codes.html', 'Redeem Code 관리'], ['/admin-credits.html', '크레딧 관리'],
     ['/admin-members.html', '회원 권한 관리'], ['/login.html', '로그인'], ['/policies/', '정책·약관']
   ];
   var base = 'DATASMITH';

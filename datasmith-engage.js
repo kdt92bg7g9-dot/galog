@@ -10,7 +10,7 @@
   if (!SVC) return;
   var NAME = { asset: 'Asset', pet: 'Pet', cv: 'CV', workout: 'Workout', business: 'Business', envelope: 'Envelope' }[SVC];
   var VAPID = 'BHB0raJJKss_mwywRSTJrTFRQUX_LY1vbKGlwRgOoPavLgAm6JIw__MIF3Ttb-YVkwAEBJIfNkis9u8xOxWY5J4';
-  var sb = null, uid = null, S = null, chip = null, sheet = null;
+  var sb = null, uid = null, S = null, CR = null, chip = null, sheet = null;
   function ls(g, key, v) { try { if (g) return localStorage.getItem(key); localStorage.setItem(key, v); } catch (e) {} return null; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function kst() { return new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10); }
@@ -38,6 +38,10 @@
       + '#ds-engs .g button.on,#ds-engs .btn.pri{background:#F4F3EF;color:#0A0A0B;border-color:#F4F3EF}'
       + '#ds-engs .wk{display:flex;gap:6px}#ds-engs .wk span{flex:1;text-align:center;font-size:11px;color:#8E8D8A}#ds-engs .wk em{display:block;margin:4px auto 0;width:22px;height:22px;border-radius:50%;border:1px solid rgba(244,243,239,.28)}#ds-engs .wk .d em{background:#6CC28A;border-color:#6CC28A}#ds-engs .wk .t em{border-color:#F4F3EF}'
       + '#ds-engs ul{list-style:none;margin:0;padding:0}#ds-engs li{font-size:13px;line-height:1.5;padding:6px 0;color:#B9B8B4}#ds-engs li.d{color:#F4F3EF}#ds-engs li.d:before{content:"✓ ";color:#6CC28A}#ds-engs li:not(.d):before{content:"○ "}'
+      + '#ds-eng .t{display:flex;flex-direction:column;gap:3px;min-width:0;line-height:1.1}#ds-eng .t>span,#ds-eng .t>small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ds-eng small{font-size:9.5px;font-weight:600;color:#E8B04A;letter-spacing:0}'
+      + 'html[data-ds-themed="1"][data-ds-theme="light"] #ds-eng small{color:#8A5F10}'
+      + '#ds-engs .cr{margin-top:12px;padding:14px;border:1px solid rgba(232,176,74,.45);border-radius:12px;background:rgba(232,176,74,.07)}#ds-engs .cr .crb{font-size:26px;font-weight:700;line-height:1.2}#ds-engs .cr .crb small{font-size:12px;font-weight:500;color:#B9B8B4}'
+      + '#ds-engs .crd{display:flex;gap:5px}#ds-engs .crd span{flex:1;height:8px;border-radius:4px;background:rgba(244,243,239,.16)}#ds-engs .crd span.d{background:#E8B04A}'
       + '#ds-engs .s{font-size:12px;color:#8E8D8A;margin-top:8px;line-height:1.55}';
     document.head.appendChild(s);
   }
@@ -62,7 +66,8 @@
     if (!chip) { chip = document.createElement('button'); chip.id = 'ds-eng'; chip.type = 'button'; chip.setAttribute('aria-label', NAME + ' 사용 목표'); chip.addEventListener('click', open); }
     place();
     if (!placeT) placeT = setInterval(place, 1500);
-    chip.innerHTML = '<i></i>' + esc(chipText());
+    var cl = crLine();
+    chip.innerHTML = '<i></i>' + (cl ? '<span class="t"><span>' + esc(chipText()) + '</span><small>' + esc(cl) + '</small></span>' : esc(chipText()));
     chip.className = S.goal && S.week_n >= S.goal ? 'ok' : (S.goal && S.last_day && days(S.last_day) >= 7 ? 'warn' : '');
   }
 
@@ -70,6 +75,7 @@
     css(); close();
     sheet = document.createElement('div'); sheet.id = 'ds-engs'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true');
     var h = '<div class="c"><button class="x" type="button" aria-label="닫기">×</button><h3>' + NAME + ' 사용 목표</h3>';
+    h += crSheet();
     var away = S.last_day ? days(S.last_day) : null;
     if (S.goal && away !== null && away >= 7) h += '<p>마지막 기록이 ' + away + '일 전이에요. 천천히 다시 시작해 볼까요? 오늘은 한 줄만 남겨도 괜찮아요.</p>';
     else if (S.goal && S.week_n >= S.goal) h += '<p>이번 주 목표를 채웠어요.' + (S.weeks_met >= 2 ? ' ' + S.weeks_met + '주 연속이에요.' : '') + '</p>';
@@ -102,7 +108,34 @@
   function close() { if (sheet) { sheet.remove(); sheet = null; } }
   function msg(t, bad) { var e = document.getElementById('egs'); if (e) { e.textContent = t; e.style.color = bad ? '#E5484D' : '#8E8D8A'; } }
 
-  async function load() { var r = await sb.rpc('ds_engage_state', { p_service: SVC }); if (r.error || !r.data) return false; S = r.data; return true; }
+  async function load() {
+    var r = await sb.rpc('ds_engage_state', { p_service: SVC }); if (r.error || !r.data) return false; S = r.data;
+    try { var c = await sb.rpc('ds_credit_state'); CR = c.error ? null : c.data; } catch (e) { CR = null; }   // sql/1084 를 아직 안 돌렸으면 크레딧 안내만 안 보여요
+    if (CR && CR.just_earned) setTimeout(function () { if (S) { drawChip(); open(); } }, 400);
+    return true;
+  }
+  function won(n) { return Number(n || 0).toLocaleString('ko-KR'); }
+  function mm(m) { return m >= 60 && m % 60 === 0 ? (m / 60) + '시간' : m + '분'; }
+  function crLine() {   // 칩 두 번째 줄: 아직 못 받았을 때만
+    if (!CR || !CR.enabled || CR.earned || !(CR.reward > 0)) return '';
+    return '+' + won(CR.reward) + ' 크레딧' + (S && S.goal ? ' · ' + Math.min(CR.streak || 0, CR.days) + '/' + CR.days + '일' : '');
+  }
+  function crSheet() {
+    if (!CR || (!CR.enabled && !(CR.balance > 0))) return '';
+    var exp = CR.expire_days ? '적립한 날부터 ' + CR.expire_days + '일 안에 써야 해요' : '유효기간은 지금은 없어요(바뀌면 미리 알려 드려요)';
+    var note = '<div class="s">크레딧은 추후 유료 전환 시 사용할 수 있어요. 현금이 아니고 환불·양도는 안 돼요. ' + exp + '. 운영 정책에 따라 바뀔 수 있어요.</div>';
+    var h = '<div class="sec cr"><b>크레딧</b>';
+    if (CR.balance > 0 || CR.earned) {
+      h += '<div class="crb">' + won(CR.balance) + '<small> 크레딧</small></div>';
+      if (CR.next_expire) h += '<div class="s">가장 빠른 만료 ' + String(CR.next_expire).slice(0, 10) + '</div>';
+      if (CR.recent && CR.recent.length) h += '<ul>' + CR.recent.slice(0, 4).map(function (x) { return '<li class="d">' + (x.amount > 0 ? '+' : '') + won(x.amount) + ' · ' + esc(x.note || '') + '</li>'; }).join('') + '</ul>';
+    } else {
+      var n = Math.min(CR.streak || 0, CR.days), i, dots = '';
+      for (i = 0; i < CR.days; i++) dots += '<span class="' + (i < n ? 'd' : '') + '"></span>';
+      h += '<p style="margin:0 0 8px"><b style="display:inline;color:#F4F3EF">' + CR.days + '일 연속 ' + (CR.basis === 'visit' ? '접속' : '기록') + (CR.min_minutes > 0 ? ' + 접속 ' + mm(CR.min_minutes) + ' 이상' : '') + '하면 +' + won(CR.reward) + ' 크레딧</b>을 드려요. (1인 1회)</p><div class="crd">' + dots + '</div><div class="s">지금 ' + n + '일 연속' + (CR.min_minutes > 0 ? ' · 접속 ' + Math.min(CR.minutes || 0, CR.min_minutes) + '분 / ' + CR.min_minutes + '분' : '') + ' · 서비스 구분 없이 ' + (CR.basis === 'visit' ? '하루 한 번이라도 열어 보면' : '하루 한 번이라도 기록하면') + ' 이어져요.</div>';
+    }
+    return h + note + '</div>';
+  }
   async function setGoal(n) {
     var r = await sb.rpc('ds_engage_set', { p_service: SVC, p_goal: n });
     if (r.error) { msg('목표를 저장하지 못했어요. 잠시 뒤 다시 해 주세요.', true); return; }

@@ -55,3 +55,10 @@ html[data-ds-service="pet"] .card{border-radius:18px}
 .sf-gl{margin:0 0 14px;padding:10px 12px;border-left:3px solid var(--u-ink,var(--ink,#101917));border-radius:8px;background:var(--u-bg,var(--paper-2,rgba(127,127,127,.08)));font-size:14px;font-weight:600;line-height:1.6;color:var(--u-ink,var(--ink,inherit))}
 
 @media (max-width:520px){.sf-top{align-items:center}.sf-who{flex:1 1 0;min-width:0}.sf-who span{white-space:normal;line-height:1.35}.sf-state{flex:1 1 100%;border-radius:14px;padding:10px 14px}.sf-state div{min-width:0}.sf-state span{white-space:normal}}
+/* v3.7.8 첫 카드 정돈: 아이콘 크기 고정, 이름 줄 · 상태 알약 · 한 줄 요약 사이 간격, 요약 상자는 서비스 색 줄로 부드럽게 */
+.sf-av svg{width:24px;height:24px;display:block}
+.sf-who b{line-height:1.25}.sf-who span{margin-top:2px}
+.sf-top{margin-bottom:12px}
+.sf-state svg{width:20px;height:20px;flex:none}
+.sf-gl{margin-top:0;border-left-color:var(--u-acc,#0F4A3F);font-weight:500;font-size:13.5px;line-height:1.65;word-break:keep-all}
+@media (max-width:520px){.sf-hero{padding:16px 14px}.sf-top{gap:10px 12px}.sf-state{padding:9px 14px}.sf-gl{margin-bottom:16px}}
