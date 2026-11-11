@@ -4579,7 +4579,7 @@ document.addEventListener('click', (e) => {
     }
     case 'walk-start': {
       const go = (useGps) => {
-        S.walkActive = { start: new Date().toISOString() };
+        S.walkActive = { start: new Date().toISOString(), gps: !!(useGps && window.WalkGps) };
         const pw = window.__partyWalk; window.__partyWalk = null;
         if (pw) { S.walkActive.party = { id: pw.id, title: pw.title }; if (pw.petIds && pw.petIds.length) S.walkActive.petIds = pw.petIds; }
         if (useGps && window.WalkGps) window.WalkGps.start();
@@ -4600,7 +4600,8 @@ document.addEventListener('click', (e) => {
       if (!S.walkActive) break;
       const min = Math.max(1, Math.round((Date.now() - new Date(S.walkActive.start).getTime()) / 60000));
       let km = walkEstKm(min);
-      const g = window.WalkGps ? window.WalkGps.finish() : null;   /* 위치 기록: 거리만 계정에, 경로는 이 기기에만 */
+      const wantGps = !!S.walkActive.gps;
+      const g = window.WalkGps ? window.WalkGps.finish(wantGps) : null;   /* 위치 기록: 거리만 계정에, 경로는 이 기기에만 (앱이 중간에 닫혔어도 저장된 경로를 이어서 씀) */
       const useG = !!(g && g.km >= 0.05);
       if (useG) km = g.km;
       const distSrc = useG ? 'gps' : 'est';
@@ -4610,7 +4611,7 @@ document.addEventListener('click', (e) => {
       if (window.WalkMulti) window.WalkMulti.place(rec, ids); else S.walks.push(rec);
       if (g && g.pts && g.pts.length >= 2) { window.WalkGps.saveRoute(rec.id, g.pts); window.WalkGps.makeImage(rec.id, g.pts, ok => { if (ok) { toast('산책 코스 이미지를 저장했어요'); if (typeof render === 'function' && S.route === 'activity') render(); } }); }
       if (pw && window.WalkParty) window.WalkParty.shareWalk(rec, pw.id);
-      S.walkActive = null; render(); toast(`${min}분 · ${km}km 기록했어요${useG ? ' (위치 기준)' : ' (시간으로 추정한 거리)'}`);
+      S.walkActive = null; render(); toast(`${min}분 · ${km}km 기록했어요${useG ? ' (위치 기준)' : (wantGps ? ' (위치가 거의 잡히지 않아 시간으로 추정한 거리 · 코스 없음)' : ' (시간으로 추정한 거리)')}`);
       if ((S.walks || []).some(x => x.id === rec.id)) setTimeout(() => { if (window.DS_PET_HEALTH) window.DS_PET_HEALTH.walkEndModal(rec.id); else walkNoteModal(rec.id); }, 260);
       break;
     }

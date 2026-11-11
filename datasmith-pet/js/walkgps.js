@@ -21,7 +21,7 @@
   function onPos(p) {
     var c = p.coords, acc = c.accuracy || 999, pt = [c.latitude, c.longitude, p.timestamp || Date.now()];
     T.last = { acc: acc, at: Date.now() };
-    if (acc > 40) { live(); return; }                      // 부정확한 위치는 버림
+    if (acc > 60) { live(); return; }                      // 부정확한 위치는 버림(40→60m: 건물 사이·흐린 날 신호에서도 코스가 남도록)
     var prev = T.pts[T.pts.length - 1];
     if (!prev) { T.pts.push(pt); persist(); live(); return; }
     var d = hav(prev, pt), dt = Math.max(1, (pt[2] - prev[2]) / 1000);
@@ -76,7 +76,7 @@
   function start() { T.pts = []; T.km = 0; T.last = null; T.err = null; persist(); watch(); }
   /* 앱을 다시 열었을 때 진행 중 산책이면 이어서 */
   function tick() {
-    if (typeof S === 'undefined' || !S.walkActive || T.on || pref() !== 'on' || !supported()) return;
+    if (typeof S === 'undefined' || !S.walkActive || T.on || !(pref() === 'on' || S.walkActive.gps) || !supported()) return;   // 이번 산책을 위치로 시작했다면 설정과 상관없이 이어서
     var cur = null; try { cur = JSON.parse(lsGet(ROUTE) || 'null'); } catch (e) {}
     if (cur && Array.isArray(cur.pts)) { T.pts = cur.pts; T.km = cur.km || 0; } else { T.pts = []; T.km = 0; }
     watch();
@@ -87,8 +87,12 @@
     for (var i = 0; i < max; i++) out.push(pts[Math.floor(i * step)]);
     out.push(pts[pts.length - 1]); return out;
   }
-  function finish() {
+  function finish(wantStored) {
     var was = T.on; stopWatch();
+    if (!was && wantStored && !T.pts.length) {   // 앱이 중간에 닫혔다 다시 열려 추적이 멈춰 있어도, 저장해 둔 경로가 있으면 그걸로 마무리
+      var cur = null; try { cur = JSON.parse(lsGet(ROUTE) || 'null'); } catch (e) {}
+      if (cur && Array.isArray(cur.pts) && cur.pts.length >= 2) { T.pts = cur.pts; T.km = cur.km || 0; was = true; }
+    }
     var km = T.km, pts = T.pts.slice();
     T.pts = []; T.km = 0; lsDel(ROUTE);
     return was && pts.length >= 2 ? { km: +km.toFixed(2), pts: pts } : null;
