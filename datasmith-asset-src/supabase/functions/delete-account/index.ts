@@ -12,13 +12,13 @@ Deno.serve(async(req:Request)=>{
  const auth=req.headers.get('Authorization')??'';if(!/^Bearer\s+\S+$/.test(auth))return reply({error:'로그인이 필요합니다.'},401);
  const userClient=createClient(URL_,PUBLIC_KEY,{auth:{persistSession:false,autoRefreshToken:false},global:{headers:{Authorization:auth}}});
  const verifiedUser=await userClient.auth.getUser(auth.replace(/^Bearer\s+/,'')).catch(()=>null);
- if(!verifiedUser||verifiedUser.error||!verifiedUser.data.user?.email_confirmed_at||!verifiedUser.data.user.email)return reply({error:'로그인을 다시 확인해 주세요.'},401);
+ if(!verifiedUser||verifiedUser.error||!verifiedUser.data.user?.email_confirmed_at||!verifiedUser.data.user.email)return reply({error:'로그인을 다시 확인해 주십시오.'},401);
  const data=verifiedUser.data;const uid=data.user.id,email=data.user.email;if(!email)return reply({error:'이메일 계정 확인이 필요합니다.'},401);
  try{
   if(Number(req.headers.get('Content-Length')??0)>4096)return reply({error:'요청이 너무 큽니다.'},413);
   const text=await req.text();if(text.length>4096)return reply({error:'요청이 너무 큽니다.'},413);
   let body:{confirmation?:string;password?:string};try{body=JSON.parse(text);}catch{return reply({error:'잘못된 요청입니다.'},400);}
-  if(body.confirmation!=='계정 영구 삭제'||typeof body.password!=='string'||body.password.length<8||body.password.length>256)return reply({error:'삭제 확인 문구와 현재 비밀번호를 입력해 주세요.'},400);
+  if(body.confirmation!=='계정 영구 삭제'||typeof body.password!=='string'||body.password.length<8||body.password.length>256)return reply({error:'삭제 확인 문구와 현재 비밀번호를 입력해 주십시오.'},400);
   const check=createClient(URL_,PUBLIC_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
   const verified=await check.auth.signInWithPassword({email,password:body.password});body.password='';
   if(verified.error||verified.data.user?.id!==uid){if(verified.data.session)await check.auth.signOut({scope:'local'});return reply({error:'비밀번호를 확인하지 못했습니다. 삭제하지 않았습니다.'},403);}
@@ -47,5 +47,5 @@ Deno.serve(async(req:Request)=>{
   if(workspaces.data.length){const spaceAudit=await admin.from('audit_logs').delete().in('workspace_id',workspaces.data.map(w=>w.id));if(spaceAudit.error)throw Error('audit_delete');}
   const deleted=await admin.auth.admin.deleteUser(uid);if(deleted.error)throw Error('auth_delete');
   return reply({ok:true,message:'로그인 계정과 서버의 현재 기록·계정별 사진·백업 삭제를 완료했습니다. 다른 기기의 오프라인 사본과 내려받은 파일은 별도로 삭제해야 합니다. 서비스 제공자의 재해복구 백업 보관은 해당 정책을 따릅니다.'});
- }catch{return reply({error:'완전 삭제를 마치지 못했습니다. 일부 사진이 삭제됐을 수 있지만 완료로 표시하지 않았습니다. 원인을 확인한 뒤 다시 시도해 주세요.'},500);}
+ }catch{return reply({error:'완전 삭제를 마치지 못했습니다. 일부 사진이 삭제됐을 수 있지만 완료로 표시하지 않았습니다. 원인을 확인한 뒤 다시 시도해 주십시오.'},500);}
 });
