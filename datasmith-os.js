@@ -321,7 +321,24 @@
       + (x.length ? '<span class="kw more" data-kwmore="' + a.key + '" title="' + (open ? '접기' : '키워드 더 보기') + '">' + (open ? '접기' : '+' + x.length) + '</span>' : '') + '</span>';
   }
   var dockEdit = false;
+  /* 넓은 화면(960px 이상)에서 캘린더가 보이면, 서비스 바로가기를 인사말 아래 왼쪽 칸으로 옮깁니다(대표 지시 2026-11-12).
+     좁은 화면이거나 캘린더가 없으면 원래 자리(인사말·캘린더 아래 가운데)로 돌려놓습니다. */
+  function placeDock() {
+    try {
+      var d = $('os-dock'), l = document.querySelector('.os-hero-l'), h = document.querySelector('.os-hero'), c = $('ds-cal');
+      if (!d || !l || !h) return;
+      var side = window.matchMedia('(min-width:960px)').matches && c && !c.hidden;
+      if (side && d.parentNode !== l) l.appendChild(d);
+      else if (!side && d.parentNode === l) h.parentNode.insertBefore(d, h.nextSibling);
+      d.classList.toggle('side', !!side);
+    } catch (e) {}
+  }
+  try {
+    window.addEventListener('resize', placeDock);
+    document.addEventListener('DOMContentLoaded', function () { var c = $('ds-cal'); if (c && window.MutationObserver) new MutationObserver(placeDock).observe(c, { attributes: true, attributeFilter: ['hidden'] }); placeDock(); });
+  } catch (e) {}
   function renderDock() {
+    placeDock();
     /* 모바일 「편집」 단추를 인사 문장 줄에 맞추기 위한 위치값 */
     try { var ld = $('os-lede'), mn = $('os-main'); if (ld && mn) mn.style.setProperty('--lede-top', Math.max(0, ld.offsetTop + (ld.offsetHeight - 30) / 2) + 'px'); } catch (e) {}
     var d = $('os-dock');
@@ -342,6 +359,7 @@
     (window.DS_SERVICES || []).forEach(function (x) { if (x.cat) catOf[x.key] = x.cat; });
     var groups = (window.DS_CATS || []).map(function (c) { return shown.filter(function (a) { return catOf[a.key] === c.key; }); }).filter(function (g) { return g.length; });
     var rest = shown.filter(function (a) { return !catOf[a.key]; }); if (rest.length) groups.push(rest);
+    groups = shown.length ? [shown] : [];   /* 서비스 순서는 어디서나 A·P·C·W·E·B(운영 규칙) — 분류별로 묶으면 순서가 달라져 한 줄로 둡니다 */
     d.classList.remove('grouped', 'g1', 'g2'); d.classList.add('mac');
     d.innerHTML = '<div class="shelf">' + groups.map(function (g) { return g.map(tile).join(''); }).join('<i class="sep" aria-hidden="true"></i>')
       + (groups.length ? '<i class="sep" aria-hidden="true"></i>' : '')

@@ -1,7 +1,7 @@
--- 1113 CV: 이력서를 메일로 보내기 — 발송 기록 표 + 발송 전 확인 함수
+-- 1114 CV: 이력서를 메일로 보내기 — 발송 기록 표 + 발송 전 확인 함수
 -- · 받는 사람 주소·메일 내용은 저장하지 않습니다(몇 명에게 보냈는지, PDF·보기 코드 포함 여부만 남깁니다).
 -- · 한 번에 10명, 하루(24시간) 30명까지. 이용 제한 계정·CV 이용 권한이 없는 계정은 보낼 수 없습니다.
--- · 이용자 데이터를 바꾸거나 지우지 않습니다(새 표·새 함수만 추가). 되돌리기: 1113-cv-mail-rollback.sql
+-- · 이용자 데이터를 바꾸거나 지우지 않습니다(새 표·새 함수만 추가). 되돌리기: 1114-cv-mail-rollback.sql
 create table if not exists datasmith_cv.mail_log (
   id uuid primary key default gen_random_uuid(),
   owner_id uuid not null,

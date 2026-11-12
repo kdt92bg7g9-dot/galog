@@ -20,8 +20,12 @@
     if (p.indexOf('/storage/v1/object/') === 0) return true;
     return p.indexOf('/rest/v1/') === 0 && /(user_state|pet_state|account_sync_state)/.test(p);
   }
+  /* 오픈 베타(OBT) 기간에는 멈춤 화면을 띄우지 않습니다(대표 지시 2026-11-12: 문의용 화면 캡처를 가려서). 횟수만 조용히 세어 두고 막지는 않습니다.
+     정식 오픈 때 false 로 바꾸면 한도가 다시 적용됩니다. */
+  var OBT_OFF = true;
   var shownAt = 0;
   function notice(kind) {
+    if (OBT_OFF) return;
     if (Date.now() - shownAt < 120000 || document.getElementById('ds-rl')) return; shownAt = Date.now();
     var dark = document.documentElement.getAttribute('data-ds-theme') !== 'light';
     var ov = document.createElement('div'); ov.id = 'ds-rl'; ov.setAttribute('role', 'alertdialog'); ov.setAttribute('aria-modal', 'true');
@@ -31,7 +35,8 @@
     ov.innerHTML = '<div style="width:100%;max-width:400px;box-sizing:border-box;padding:22px 20px 18px;border-radius:16px;background:' + (dark ? '#1A1A1E' : '#FFFFFF') + ';color:' + (dark ? '#F4F3EF' : '#0A0A0B') + '"><h2 style="margin:0 0 10px;font-size:17px;line-height:1.5">잠시 쉬어가겠습니다</h2><p style="margin:0;font-size:13.5px;line-height:1.75;word-break:keep-all">' + msg + '</p><button type="button" id="ds-rl-x" style="margin-top:14px;width:100%;min-height:46px;border-radius:10px;border:1px solid currentColor;background:none;color:inherit;font:inherit;font-size:14px;cursor:pointer">확인</button></div>';
     (document.body || document.documentElement).appendChild(ov); ov.querySelector('#ds-rl-x').onclick = function () { ov.remove(); };
   }
-  function blocked(kind) {
+  function blocked(kind, input, init) {
+    if (OBT_OFF) return origFetch(input, init);
     notice(kind);
     return Promise.resolve(new Response(JSON.stringify({ message: 'download_limit', kind: kind }), { status: 429, headers: { 'Content-Type': 'application/json' } }));
   }
@@ -51,11 +56,11 @@
     if (u.hostname !== HOST || !heavyRead(u, method)) return origFetch(input, init);
     if (saRead().sa) return origFetch(input, init);   // 최고관리자는 한도 없음
     var o = load(), now = Date.now();
-    if (o.until > now) return blocked('burst');
-    if (o.n >= DAY_N || o.b >= DAY_B) return blocked('day');
+    if (o.until > now) return blocked('burst', input, init);
+    if (o.n >= DAY_N || o.b >= DAY_B) return blocked('day', input, init);
     var key = u.pathname + u.search, h = (o.hits[key] || []).filter(function (t) { return now - t < BURST_MS; }); h.push(now); o.hits[key] = h;
     Object.keys(o.hits).forEach(function (k) { if (!o.hits[k].length || now - o.hits[k][o.hits[k].length - 1] > BURST_MS) delete o.hits[k]; });
-    if (h.length > BURST_N) { o.until = now + PAUSE_MS; o.hits = {}; save(o); return blocked('burst'); }
+    if (h.length > BURST_N) { o.until = now + PAUSE_MS; o.hits = {}; save(o); return blocked('burst', input, init); }
     o.n++; save(o);
     return origFetch(input, init).then(function (res) {
       try { var len = +res.headers.get('content-length') || 0; if (len) { var q = load(); q.b += len; save(q); } } catch (e) {}

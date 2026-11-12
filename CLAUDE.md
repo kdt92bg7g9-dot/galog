@@ -10,7 +10,7 @@
 - **이용자 데이터는 절대 바꾸거나 지우지 않는다**(OPERATING_RULES 18). 저장은 이용자가 그 칸을 직접 바꿨을 때만.
 - 같은 탭 4개(대시보드·관리·보고서·설정) + 떠 있는 ＋(「입력」 화면으로 가는 유일한 길, 2026-11-12 대표 지시), 같은 모양, 다른 것은 포인트 색뿐.
 - **서비스 순서는 항상 A·P·C·W·E·B**(Asset → Pet → CV → Workout → Envelope → Business, 2026-11-12 대표 지시). 홈·welcome·목록 어디서나 같은 순서.
-- 긴 설명 대신 그림·단계·「자세히」(datasmith-help.js).
+- 긴 설명 대신 그림·단계·「자세히」(datasmith-help.js). **이용자는 10대부터 60대까지 — 글이 많은 안내는 움직이는 그림(짧은 반복 애니메이션)으로 바꿔 한눈에 알게 한다**(2026-11-12 대표 지시).
 - 약관·처리방침 변경은 「판」으로 모아서 개정(OPERATING_RULES 20): 이전 판 보관, 바뀐 점 요약, 이력은 판 단위 한 줄, 다시 동의받기 버전 올리기.
 - 개인정보 처리방침·이용약관·brand.html·DS_SERVICES(global-nav.js)·service-tour.js 를 같은 말로 함께 갱신.
 - **Lifeties(`/lifeties/`)는 DATASMITH 와 별개 프로젝트**: 약관·처리방침·brand·DS_SERVICES·UPDATES 에 넣지 않는다(docs/LIFETIES.md). **Lifeties 에 새 기능을 넣을 때마다 demo@datasmith.co.kr 계정(스테이징)에 그 기능을 볼 수 있는 가짜 데이터를 함께 넣는다**(표식 「[데모]」, 대표 지시 2026-11-11).

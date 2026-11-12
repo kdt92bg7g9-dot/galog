@@ -587,3 +587,25 @@ html[data-ds-theme="light"] #os-main details.os-info .oi-logo.lg-lt{display:bloc
 @keyframes dkBreathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-3px) scale(1.03)}}
 @keyframes dkPop{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#os-main #os-dock.mac .mc.ed{animation:none!important}#os-main #os-dock.mac .mc.ed .bdg{animation:none}}
+
+/* 홈 「편집」(v3.14.54): 인사말 줄에 떠 있던 알약이 캘린더를 가려서, 바로가기 맨 아래 오른쪽의 조용한 글자 단추로 옮겼습니다 */
+@media (max-width:700px){
+  #os-main #os-dock.mac .dk.mc.tool{position:static!important;grid-column:1/-1;justify-self:end;top:auto;right:auto;height:28px!important;min-height:28px;margin:-18px 2px 10px 0!important;padding:0 8px!important;background:none!important;opacity:.6}
+  #os-main #os-dock.mac .dk.mc.tool.dkdone{background:#C3B4F2!important;opacity:1;padding:0 12px!important}
+  #os-main #os-lede{padding-right:0}
+}
+/* 넓은 화면: 서비스 바로가기를 인사말 아래 왼쪽 칸에(3칸 격자) */
+@media (min-width:960px){
+  .os-hero-l #os-dock.mac.side{margin:34px 0 0;width:100%;display:block}
+  .os-hero-l #os-dock.mac.side .shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 8px;justify-items:center;justify-content:start;width:100%;max-width:300px}
+  #os-main .os-hero-l #os-dock.mac.side .dk.mc{--b:clamp(64px,6vw,76px);margin-bottom:34px}
+  .os-hero-l #os-dock.mac.side .sep{display:none}
+  #os-main .os-hero-l #os-dock.mac.side .dk.mc.tool{grid-column:1/-1;justify-self:end;width:auto!important;height:28px!important;min-height:28px;margin:-10px 0 0!important;padding:0 8px!important;display:inline-flex;align-items:center;gap:6px;border-radius:999px!important;opacity:.6}
+  #os-main .os-hero-l #os-dock.mac.side .dk.mc.tool:hover{opacity:1}
+  #os-main .os-hero-l #os-dock.mac.side .dk.mc.tool .mi.t{display:grid!important;width:14px!important;height:14px!important;min-width:14px;border:0!important;background:none!important}
+  #os-main .os-hero-l #os-dock.mac.side .dk.mc.tool .mi.t svg{width:13px;height:13px}
+  #os-main .os-hero-l #os-dock.mac.side .dk.mc.tool .tip{position:static!important;transform:none!important;opacity:1!important;font-size:12px}
+  #os-main .os-hero-l #os-dock.mac.side .dk.mc.tool.dkdone{background:#C3B4F2!important;opacity:1;padding:0 12px!important}
+  #os-main .os-hero-l #os-dock.mac.side .dk.mc.tool.dkdone .tip,#os-main .os-hero-l #os-dock.mac.side .dk.mc.tool.dkdone .mi.t{color:#111!important}
+}
+@media (min-width:960px){#os-main .os-hero-l #os-dock.mac.side .dk.mc.tool{flex-direction:row!important}}

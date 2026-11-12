@@ -257,9 +257,11 @@
         return '<button type="button" class="fc" data-tog="' + k + '" aria-pressed="' + !hidden[k] + '" style="--sc:var(--cal-' + k + ')"><i></i>' + esc(SVC[k].n) + '</button>';
       }).join('') + '</div>';
     }
+    /* 시간 칸은 비워 두지 않고 지금 시각으로 채워 둡니다(대표 지시 2026-11-12). 지우면 「하루 종일」로 저장됩니다. */
+    var nowHM = function () { var n = new Date(); return ('0' + n.getHours()).slice(-2) + ':' + ('0' + n.getMinutes()).slice(-2); };
     var qa = mineTable ? '<form class="qa" autocomplete="off"><span class="seg" role="group" aria-label="입력 종류"><button type="button" data-mode="event" aria-pressed="' + (mode === 'event') + '">일정</button><button type="button" data-mode="memo" aria-pressed="' + (mode === 'memo') + '">메모</button></span>'
       + '<input id="ds-cal-in" maxlength="' + (mode === 'memo' ? 1000 : 80) + '" placeholder="' + esc((sd.getMonth() + 1) + '월 ' + sd.getDate() + '일 ' + (mode === 'memo' ? '메모를 적어 주세요' : '일정을 적어 주세요')) + '" aria-label="' + (mode === 'memo' ? '빠른 메모' : '빠른 일정 입력') + '">'
-      + (mode === 'event' ? '<input id="ds-cal-tm" type="time" aria-label="시간 (선택)">' : '')
+      + (mode === 'event' ? '<input id="ds-cal-tm" type="time" aria-label="시간 (선택)" value="' + nowHM() + '">' : '')
       + '<button type="submit" class="go"' + (busy ? ' disabled' : '') + '>' + (busy ? '저장 중입니다' : '저장') + '</button></form>' : '';
     root.innerHTML = '<div class="ch"><b>일정<span>' + esc(mLab) + '</span></b>'
       + '<button type="button" class="ib" data-nav="-7" aria-label="이전 주">' + ICON.prev + '</button>'

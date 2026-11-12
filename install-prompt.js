@@ -12,6 +12,7 @@
   if (standalone) return;
 
   var ua = navigator.userAgent || '';
+  if (/KAKAOTALK|Instagram|FBAN|FBAV|FB_IAB|\bLine\/|NAVER\(inapp|DaumApps|BAND\//i.test(ua)) return;   /* 앱 안 브라우저에서는 즐겨찾기 안내 대신 「기본 브라우저로 열기」(datasmith-inapp.js)를 보여 줍니다 */
   var isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var isAndroid = /Android/.test(ua);
   var isMac = /Macintosh|Mac OS X/.test(ua) && !isIOS;
