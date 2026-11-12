@@ -60,6 +60,9 @@ exports.handler = async function () {
   // 홈 캘린더 내 일정 알림 생성(sql/1116): 전날 정한 시각에 한 번, 당일에 한 번. 함수가 아직 없거나 실패해도 아래 발송은 그대로 진행
   try { const cal = await sb.rpc("ds_calendar_due_notifications"); if (!cal.error && typeof cal.data === "number") summary.calendar = cal.data; } catch (e) { /* 무시 */ }
 
+  // Pet 투약 시각 알림 생성(sql/1120): 곧 다가오는 투약 시각인데 「먹였습니다」 기록이 없으면 한 번. 함수가 아직 없거나 실패해도 아래 발송은 그대로 진행
+  try { const md = await sb.rpc("ds_pet_med_due_notifications"); if (!md.error && typeof md.data === "number") summary.petMed = md.data; } catch (e) { /* 무시 */ }
+
   // 사용 목표 알림 생성(sql/1060): 금요일 목표 남음 · 7일 이상 쉼. 함수가 없거나 실패해도 아래 발송은 그대로 진행
   try { const eg = await sb.rpc("engage_due_notifications"); if (!eg.error && typeof eg.data === "number") summary.engage = eg.data; } catch (e) { /* 무시 */ }
 

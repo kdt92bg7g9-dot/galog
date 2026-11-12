@@ -167,6 +167,26 @@ window.DS_PET_MEDS = (function () {
     else if (a === 'med-del') { if (!window.confirm('이 약과 먹인 기록을 모두 삭제하시겠습니까?\n삭제하면 되돌릴 수 없습니다. 그만 먹이는 것이라면 「끝내기」를 쓰면 기록이 남습니다.')) return; S.meds = meds().filter(function (x) { return x.id !== v; }); S.medLogs = logs().filter(function (l) { return l.medId !== v; }); closeModal(); save(); render(); toast('삭제했습니다'); }
   });
 
+  /* 화면이 열려 있는 동안: 먹일 시각이 되면 그 자리에서 알려 줍니다(같은 약·같은 시각은 한 번만). 화면이 닫혀 있을 때의 알림은 서버가 만듭니다(SQL 1120) */
+  var TOLD = {};
+  function tick() {
+    try {
+      if (typeof S === 'undefined' || !S || !S.onboarded || !(S.meds || []).length) return;
+      var day = dayKey(), now = new Date(), nowHM = p2(now.getHours()) + ':' + p2(now.getMinutes());
+      slotsOn(day).forEach(function (s) {
+        var k = s.m.id + '|' + day + '|' + s.t; if (TOLD[k] || s.t > nowHM) return;
+        var mins = (now.getHours() * 60 + now.getMinutes()) - (+s.t.slice(0, 2) * 60 + +s.t.slice(3));
+        if (mins > 10 || logOf(s.m.id, day, s.t)) { TOLD[k] = 1; return; }
+        TOLD[k] = 1;
+        var msg = tLabel(s.t) + ' 투약할 시각입니다: ' + s.m.name + (s.m.dose ? ' ' + s.m.dose : '');
+        toast(msg);
+        try { if (window.Notification && Notification.permission === 'granted' && document.hidden) new Notification('DATASMITH Pet', { body: msg, tag: 'pet-med-' + k }); } catch (e) {}
+        try { render(); } catch (e) {}
+      });
+    } catch (e) {}
+  }
+  setInterval(tick, 30000); setTimeout(tick, 4000);
+
   var css = document.createElement('style');
   css.textContent = [
     '.md-card{padding:14px 16px}',

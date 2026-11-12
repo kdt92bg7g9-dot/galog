@@ -18,8 +18,11 @@
       var w = JSON.parse(localStorage.getItem('ds-live-pet') || 'null'), t = w && Date.parse(w.start);
       if (t && now - t < MAX && !/^\/pet(\/|$)/.test(P)) out.push({ k: 'pet', label: '산책 진행 중', since: t, href: '/pet/', color: '#7FD1B9' });
     } catch (e) {}
+    /* 같은 서비스 안의 다른 화면: 그 서비스가 알려 주는 진행 중 항목(화면만 바꾸는 go 포함 — 페이지를 새로 열지 않아 「서비스 이동」 화면이 뜨지 않습니다) */
+    try { if (typeof window.DS_LIVE_LOCAL === 'function') (window.DS_LIVE_LOCAL() || []).forEach(function (x) { if (x && x.since && now - x.since < MAX) out.push(x); }); } catch (e) {}
     return out;
   }
+  var GO = {};
   function clock(ms) { var s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + (m < 10 ? '0' : '') + m : m) + ':' + (x < 10 ? '0' : '') + x; }
   function css() {
     if (document.getElementById('ds-live-css')) return;
@@ -36,10 +39,13 @@
     var it = read();
     if (!it.length) { if (el) { el.remove(); el = null; } clearInterval(iv); iv = 0; return; }
     css();
-    if (!el) { el = document.createElement('div'); el.id = 'ds-live'; el.setAttribute('role', 'status'); (document.body || document.documentElement).appendChild(el); }
-    el.innerHTML = it.map(function (x) { return '<a href="' + x.href + '" style="--lc:' + x.color + '" aria-label="' + x.label + ' — 눌러서 돌아가기"><i></i><span>' + x.label + '</span><b data-s="' + x.since + '">' + clock(Date.now() - x.since) + '</b><u>돌아가기 ›</u></a>'; }).join('');
+    if (!el) { el = document.createElement('div'); el.id = 'ds-live'; el.setAttribute('role', 'status'); (document.body || document.documentElement).appendChild(el);
+      el.addEventListener('click', function (e) { var a = e.target.closest('a[data-go]'); if (!a) return; e.preventDefault(); e.stopPropagation(); var f = GO[a.getAttribute('data-go')]; try { if (f) f(); } catch (er) {} setTimeout(paint, 60); }, true); }
+    var sig = it.map(function (x) { return x.k + ':' + x.since + ':' + (x.go ? 'l' : 'h'); }).join('|'); GO = {}; it.forEach(function (x) { if (x.go) GO[x.k] = x.go; });
+    if (el.getAttribute('data-sig') === sig) return; el.setAttribute('data-sig', sig);
+    el.innerHTML = it.map(function (x) { return '<a href="' + (x.href || '#') + '"' + (x.go ? ' data-go="' + x.k + '"' : '') + ' style="--lc:' + x.color + '" aria-label="' + x.label + ' — 눌러서 돌아가기"><i></i><span>' + x.label + '</span><b data-s="' + x.since + '">' + clock(Date.now() - x.since) + '</b><u>돌아가기 ›</u></a>'; }).join('');
     if (!iv) iv = setInterval(function () { if (!el) return; var bs = el.querySelectorAll('b[data-s]'); for (var i = 0; i < bs.length; i++) bs[i].textContent = clock(Date.now() - (+bs[i].getAttribute('data-s'))); }, 1000);
   }
-  function boot() { paint(); window.addEventListener('storage', paint); document.addEventListener('visibilitychange', function () { if (!document.hidden) paint(); }); setInterval(paint, 30000); }
+  function boot() { paint(); window.addEventListener('storage', paint); document.addEventListener('visibilitychange', function () { if (!document.hidden) paint(); }); setInterval(paint, 30000); if (/^\/pet(\/|$)/.test(P)) setInterval(paint, 1500); window.__dsLivePaint = paint; }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

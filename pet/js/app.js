@@ -33,6 +33,14 @@ function loadState(id){
 /* 진행 중인 산책 표시(이 기기에만): 다른 화면·서비스로 넘어가도 아래에 「산책 진행 중」 띠를 보여 주기 위해 시작 시각만 따로 적어 둡니다(datasmith-live.js) */
 function liveMark() { try { if (S && S.walkActive && S.walkActive.start) localStorage.setItem('ds-live-pet', JSON.stringify({ start: S.walkActive.start })); else localStorage.removeItem('ds-live-pet'); } catch (e) {} }
 try { window.addEventListener('load', function () { setTimeout(function () { try { if (!PREVIEW) liveMark(); } catch (e) {} }, 1500); }); } catch (e) {}
+/* 같은 Pet 안의 다른 화면에서도 「산책 진행 중」 띠를 보여 주고, 누르면 산책 화면으로 바꿉니다(페이지 이동 없음) */
+window.DS_LIVE_LOCAL = function () {
+  try {
+    if (PREVIEW || !S || !S.walkActive || !S.walkActive.start) return [];
+    if (S.route === 'activity' && actTab === 'walk') return [];
+    return [{ k: 'pet', label: '산책 진행 중', since: Date.parse(S.walkActive.start), color: '#7FD1B9', go: function () { actTab = 'walk'; S.route = 'activity'; render(); try { window.scrollTo(0, 0); } catch (e) {} } }];
+  } catch (e) { return []; }
+};
 const save = () => {
   if (PREVIEW) { if (!window.__pvToast) { window.__pvToast = 1; toast('예시 화면입니다 · 저장되지 않습니다'); } return; }
   S.lastSavedAt = Date.now(); S.dirty = true;
