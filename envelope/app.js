@@ -194,7 +194,7 @@
   function kpiHtml(list) {
     var o = 0, i = 0, on = 0, inn = 0; list.forEach(function (r) { if (r.direction === 'out') { o += r.amount; on++; } else { i += r.amount; inn++; } });
     var d = i - o;
-    return '<div class="kpis"><div class="kpi"><div class="l">보낸 경조사비</div><div class="v num">' + won(o) + '</div><div class="s">' + on + '건</div></div><div class="kpi hi"><div class="l">받은 경조사비</div><div class="v num">' + won(i) + '</div><div class="s">' + inn + '건</div></div><div class="kpi"><div class="l">받은 − 보낸</div><div class="v num ' + (d >= 0 ? 'pos' : 'neg') + '">' + (d >= 0 ? '+' : '−') + won(Math.abs(d)) + '</div><div class="s">' + (S.year === 'all' ? '전체 기간' : S.year + '년') + '</div></div></div>';
+    return '<div class="kpis"><div class="kpi" data-act="dir" data-v="out" role="button" tabindex="0" style="cursor:pointer" aria-label="보낸 경조사비만 보기"><div class="l">보낸 경조사비</div><div class="v num">' + won(o) + '</div><div class="s">' + on + '건</div></div><div class="kpi hi" data-act="dir" data-v="in" role="button" tabindex="0" style="cursor:pointer" aria-label="받은 경조사비만 보기"><div class="l">받은 경조사비</div><div class="v num">' + won(i) + '</div><div class="s">' + inn + '건</div></div><div class="kpi" data-act="dir" data-v="all" role="button" tabindex="0" style="cursor:pointer" aria-label="보낸 것과 받은 것 모두 보기"><div class="l">받은 − 보낸</div><div class="v num ' + (d >= 0 ? 'pos' : 'neg') + '">' + (d >= 0 ? '+' : '−') + won(Math.abs(d)) + '</div><div class="s">' + (S.year === 'all' ? '전체 기간' : S.year + '년') + '</div></div></div>';
   }
   function card(r) {
     var on = !!S.sel[r.id];
@@ -459,7 +459,7 @@
     var o = 0, i = 0, no = 0, ni = 0, att = 0, ab = 0, ppl = {};
     rows.forEach(function (r) { if (r.direction === 'out') { o += r.amount; no++; } else { i += r.amount; ni++; } if (r.attended) att++; else ab++; ppl[D.key(r.person)] = 1; });
     var ap = Math.round(att / rows.length * 100);
-    h += '<div class="card"><div class="kpis"><div class="kpi"><div class="l">보낸 경조사비</div><div class="v num">' + won(o) + '</div><div class="s">' + no + '건</div></div><div class="kpi hi"><div class="l">받은 경조사비</div><div class="v num">' + won(i) + '</div><div class="s">' + ni + '건</div></div><div class="kpi"><div class="l">함께한 사람</div><div class="v num">' + Object.keys(ppl).length + '명</div><div class="s">참석 ' + att + ' · 불참 ' + ab + '</div></div></div>'
+    h += '<div class="card"><div class="kpis"><div class="kpi" data-act="kgo" data-v="out" role="button" tabindex="0" style="cursor:pointer" aria-label="보낸 경조사비 기록 보기"><div class="l">보낸 경조사비</div><div class="v num">' + won(o) + '</div><div class="s">' + no + '건</div></div><div class="kpi hi" data-act="kgo" data-v="in" role="button" tabindex="0" style="cursor:pointer" aria-label="받은 경조사비 기록 보기"><div class="l">받은 경조사비</div><div class="v num">' + won(i) + '</div><div class="s">' + ni + '건</div></div><div class="kpi" data-act="tab" data-v="people" role="button" tabindex="0" style="cursor:pointer" aria-label="함께한 사람 보기"><div class="l">함께한 사람</div><div class="v num">' + Object.keys(ppl).length + '명</div><div class="s">참석 ' + att + ' · 불참 ' + ab + '</div></div></div>'
       + '<h3 class="dhd">참석률</h3><div class="pbar big" aria-hidden="true"><i class="n" style="width:' + ap + '%"></i><i class="o" style="width:' + (100 - ap) + '%"></i></div><div class="dleg"><span><i class="dt n"></i>직접 참석 ' + att + '건 (' + ap + '%)</span><span><i class="dt o"></i>부조만 전함 ' + ab + '건</span></div></div>';
     var mm = {}; var unkN = 0; rows.forEach(function (r) { if (r.event_date === D.UNK) { unkN++; return; } var k = r.event_date.slice(0, 7); mm[k] = mm[k] || { o: 0, i: 0 }; mm[k][r.direction === 'out' ? 'o' : 'i'] += r.amount; });
     var ks = Object.keys(mm).sort(); var many = ks.length > 12; if (many) ks = ks.slice(-12);
@@ -585,6 +585,8 @@
   var ACT = {
     tab: function (b) { S.tab = b.getAttribute('data-v'); S.selecting = false; S.sel = {}; render(); },
     dir: function (b) { S.dir = b.getAttribute('data-v'); S.limit = PAGE; render(); },
+    /* 보고서의 수치를 누르면 장부에서 그 조건으로 걸러 보여 줍니다(서비스 공통 규칙, 2026-11-12 대표 지시) */
+    kgo: function (b) { S.dir = b.getAttribute('data-v'); if (S.dy && S.dy !== 'all') S.year = S.dy; S.tab = 'book'; S.limit = PAGE; S.selecting = false; S.sel = {}; render(); window.scrollTo(0, 0); },
     add: function () { var P = S.prep; openEntry({ direction: 'out', kind: 'wedding', event_date: D.today(), person: '', relation: 'friend', amount: 0, gift: 'cash', attended: true, memo: '' }); },
     selmode: function () { S.selecting = !S.selecting; S.sel = {}; render(); },
     selall: function () { filtered().forEach(function (r) { S.sel[r.id] = true; }); drawList(); },

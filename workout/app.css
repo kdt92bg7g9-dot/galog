@@ -361,3 +361,12 @@ button,[data-act],.stp input{touch-action:manipulation;-webkit-tap-highlight-col
 
 /* 커뮤니티로 가는 버튼을 눈에 띄게(찾기 어렵다는 의견) */
 .hubc.hubc-on{border-color:var(--gold)}.hubc.hubc-on b{color:var(--gold)}
+
+/* v3.14.94 대시보드 수치 누르기(걸러 보기) · 커뮤니티 입장 상자 */
+[data-act="dfl"]{cursor:pointer}
+.kv[data-act="dfl"]:active,.dd[data-act="dfl"]:active{opacity:.75}
+.comgo{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:12px 0;padding:16px 18px;border-radius:20px;border:1px solid var(--hair);background:var(--surf);color:inherit;font:inherit;text-align:left;cursor:pointer;box-sizing:border-box}
+.comgo .cg-t{display:flex;flex-direction:column;gap:3px;min-width:0}
+.comgo b{font-size:16px;font-weight:700}
+.comgo small{font-size:12.5px;color:var(--mid)}
+.comgo i{font-style:normal;font-size:22px;color:var(--gold);flex:0 0 auto}

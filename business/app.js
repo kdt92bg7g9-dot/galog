@@ -158,7 +158,7 @@
       var rows = rs[0];
       var t = pnl(rows, S.month), pv = pnl(rows, addM(S.month, -1));
       var has = rows.some(function (x) { return x.month.slice(0, 7) === S.month; });
-      var kpi = function (l, v, s, cls, hi) { return '<div class="kpi' + (hi ? ' hi' : '') + '"><div class="l">' + l + '</div><div class="v num ' + (cls || '') + '">' + v + '</div><div class="s">' + (s || '&nbsp;') + '</div></div>'; };
+      var kpi = function (l, v, s, cls, hi, go) { return '<div class="kpi' + (hi ? ' hi' : '') + '"' + (go ? ' data-act="kgo" data-v="' + go + '" role="button" tabindex="0" style="cursor:pointer" aria-label="' + l + ' 내역 보기"' : '') + '><div class="l">' + l + '</div><div class="v num ' + (cls || '') + '">' + v + '</div><div class="s">' + (s || '&nbsp;') + '</div></div>'; };
       var html = head() + monthBar() + glanceLine(t, pv, has);
       var dueN = S.month <= ym(new Date()) ? O.fixDue(rs[2], rs[3], S.month) : [];
       if (dueN.length) { var nearN = S.month === ym(new Date()) ? O.fixNear(dueN, today()) : []; html += '<div class="card tint"><h2>고정비 ' + dueN.length + '건을 아직 기록하지 않았습니다</h2><p class="sub">' + dueN.map(function (x) { return esc(x.fix.name); }).join(' · ') + '</p>' + (nearN.length ? '<p class="sub" style="margin:-6px 0 12px">결제일 · ' + nearN.map(function (x) { return esc(x.fix.name) + ' ' + x.date.slice(5).replace('-', '/') + ' (' + O.dayLabel(x.days) + ')'; }).join(' · ') + '</p>' : '') + '<button class="btn pri" data-act="tab" data-v="fix">한 번에 기록하러 가기</button></div>'; }
@@ -166,12 +166,12 @@
       if (bsm && (bsm.overdueN || bsm.soonN)) html += '<div class="card tint"><h2>' + (bsm.overdueN ? '기한이 지난 미수·미지급 ' + bsm.overdueN + '건 (' + won(bsm.overdueAmt) + ')' : '7일 안에 기한이 오는 미수·미지급 ' + bsm.soonN + '건') + '</h2><button class="btn pri" data-act="tab" data-v="ar">확인하러 가기</button></div>';
       if (!has) html += '<div class="card"><div class="empty">이 달에는 기록이 없습니다.<br>「입력」 탭에서 매출과 비용을 기록하면 손익이 자동으로 계산됩니다.<div style="margin-top:14px"><button class="btn pri" data-act="tab" data-v="entry">기록 입력하기</button></div></div></div>';
       html += '<div class="kpis">' +
-        kpi('매출', won(t.R), '', '', false) +
-        kpi('원가', won(t.C), '원가율 ' + pct(t.C, t.R)) +
-        kpi('매출총이익', sgn(t.GP), '총이익률 ' + pct(t.GP, t.R), t.GP < 0 ? 'neg' : '') +
-        kpi('운영비', won(t.F + t.V), '고정 ' + kfmt(t.F) + ' · 변동 ' + kfmt(t.V)) +
+        kpi('매출', won(t.R), '', '', false, 'revenue') +
+        kpi('원가', won(t.C), '원가율 ' + pct(t.C, t.R), '', false, 'cogs') +
+        kpi('매출총이익', sgn(t.GP), '총이익률 ' + pct(t.GP, t.R), t.GP < 0 ? 'neg' : '', false, 'gp') +
+        kpi('운영비', won(t.F + t.V), '고정 ' + kfmt(t.F) + ' · 변동 ' + kfmt(t.V), '', false, 'expense') +
         '</div>' +
-        '<div class="kpis"><div class="kpi hi" style="grid-column:1/-1"><div class="l">영업이익(손실) (매출 − 원가 − 운영비)</div><div class="v num ' + (t.OP < 0 ? 'neg' : (t.OP > 0 ? 'pos' : '')) + '" style="font-size:24px">' + sgn(t.OP) + '</div><div class="s">영업이익률 ' + pct(t.OP, t.R) + '</div></div></div>';
+        '<div class="kpis"><div class="kpi hi" style="grid-column:1/-1;cursor:pointer" data-act="kgo" data-v="all" role="button" tabindex="0" aria-label="이 달 전체 내역 보기"><div class="l">영업이익(손실) (매출 − 원가 − 운영비)</div><div class="v num ' + (t.OP < 0 ? 'neg' : (t.OP > 0 ? 'pos' : '')) + '" style="font-size:24px">' + sgn(t.OP) + '</div><div class="s">영업이익률 ' + pct(t.OP, t.R) + '</div></div></div>';
       html += fixedShareCard(t, pv) + rankCard(t) + surgeCard(t, pv);
       // 손익분기점
       var bepHtml;
@@ -1252,6 +1252,20 @@
         guard(function () { return S.sb.from('biz_members').delete().eq('profile_id', S.pid).eq('user_id', S.uid).then(function (r) { if (r.error) throw r.error; toast('사업장에서 나갔습니다'); S.pid = null; return loadProfiles().then(loadCats).then(function () { S.tab = 'dash'; render(); }); }); }); });
     },
     tab: function (b) { S.tab = b.dataset.v; S.fill = null; render(); },
+    /* 대시보드 수치를 누르면 그 수치를 이루는 내역만 걸러 보여 줍니다(서비스 공통 규칙, 2026-11-12 대표 지시) */
+    kgo: function (b) {
+      var v = b.dataset.v, T = { revenue: '매출', cogs: '원가', expense: '운영비', gp: '매출과 원가', all: '전체' }[v] || '전체';
+      loadEntries().then(function (rows) {
+        var list = rows.filter(function (e) { var c = cat(e.category_id), k = c ? c.kind : ''; return v === 'all' ? true : v === 'gp' ? (k === 'revenue' || k === 'cogs') : v === 'expense' ? (k !== 'revenue' && k !== 'cogs') : k === v; })
+          .sort(function (a, b2) { return (+b2.amount || 0) - (+a.amount || 0); });
+        var sum = list.reduce(function (a, e) { return a + (+e.amount || 0); }, 0);
+        sheet('<h2>' + mLabel(S.month) + ' ' + T + ' 내역</h2><p>' + (list.length ? list.length + '건' + (v === 'gp' || v === 'all' ? '' : ' · 합계 ' + won(sum)) + ' · 금액이 큰 순서입니다.' : '이 달에는 해당 내역이 없습니다.') + '</p>'
+          + '<div style="max-height:52vh;overflow:auto">' + list.slice(0, 200).map(function (e) { var c = cat(e.category_id); return '<div style="display:flex;justify-content:space-between;gap:12px;padding:10px 2px;border-bottom:1px solid var(--hair)"><div style="min-width:0"><b>' + esc(c ? c.name : '(삭제된 항목)') + '</b><div class="sub" style="margin:2px 0 0">' + e.entry_date.slice(5).replace('-', '/') + ' · ' + (c ? KIND_KO[c.kind] || '' : '') + (e.memo ? ' · ' + esc(String(e.memo).slice(0, 40)) : '') + '</div></div><div class="num" style="white-space:nowrap">' + won(+e.amount || 0) + '</div></div>'; }).join('') + '</div>'
+          + '<div class="row" style="margin-top:12px"><button class="btn" data-m="cancel">닫기</button>' + (tabOk('entry') ? '<button class="btn pri" data-m="ok">입력 화면에서 보기</button>' : '') + '</div>').then(function (r) {
+            if (r && r._m === 'ok') { if (v === 'revenue' || v === 'cogs' || v === 'expense') S.kind = v; S.tab = 'entry'; S.fill = null; render(); }
+          });
+      }).catch(function () { toast('내역을 불러오지 못했습니다. 잠시 뒤 다시 해 주시길 바랍니다.', true); });
+    },
     mprev: function (b) { S.month = addM(S.month, b && b.dataset.r === 'y' ? -12 : -1); render(); },
     mnext: function (b) { var n = addM(S.month, b && b.dataset.r === 'y' ? 12 : 1), cur = ym(new Date()); if (b && b.dataset.r === 'y' ? +n.slice(0, 4) <= +cur.slice(0, 4) : n <= cur) { S.month = n > cur ? cur : n; render(); } },
     newp: function () { viewOnboard(false); },
