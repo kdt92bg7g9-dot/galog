@@ -821,6 +821,7 @@ code{font-family:var(--mono);font-size:11px;background:var(--paper-2);padding:1p
 /* v61: 추가 정보 요청 버튼 */
 .ir-btn{margin-top:14px;align-self:flex-start}
 @media print{.ir-btn{display:none!important}}
+@media print{.rel,.tl__link,.tl__tags{break-before:avoid;page-break-before:avoid}}
 .prose ul.md-list,.prose ol.md-list{margin:10px 0;padding-left:20px}
 .prose ul.md-list li,.prose ol.md-list li{margin:4px 0}
 .prose pre.md-pre{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:12px;font-family:var(--mono);font-size:12px;overflow-x:auto;white-space:pre-wrap}
@@ -1252,6 +1253,8 @@ html[data-cv-acc][data-cv-acc][data-cv-acc] body article.doc.doc :is(.rel__a,.tl
 html[data-cv-acc][data-cv-acc][data-cv-acc] body article.doc.doc :is(.hero,.sec,.sec__head,.sum,.sum__grp,.tl__item,.card,.notice,hr){border-color:var(--cv-line)!important}
 html[data-cv-acc][data-cv-acc][data-cv-acc] body article.doc.doc .sec__rule{background-color:var(--cv-line)!important}
 html[data-cv-acc],html[data-cv-acc] body,html[data-cv-acc] .docwrap{background:#ffffff!important}
+.pv-bar--out{border-radius:22px!important;max-width:calc(100vw - 24px);box-sizing:border-box}
+.pv-bar--out .pv-bar__t{padding:0 6px;box-sizing:border-box;max-width:100%;overflow-wrap:anywhere;word-break:keep-all}
 .pv-acc{display:flex;flex:1 1 100%;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
 .pv-acc__l{font-size:12px;color:#F4F3EF;opacity:.8}
 .pv-acc button{width:30px;height:30px;border-radius:50%;border:2px solid rgba(244,243,239,.25);padding:0;cursor:pointer;background:var(--c)}
@@ -1259,6 +1262,9 @@ html[data-cv-acc],html[data-cv-acc] body,html[data-cv-acc] .docwrap{background:#
 .pv-bar--out .pv-bar__b{flex:1 1 0;min-height:46px;height:46px;border-radius:999px!important;font-size:14px!important;font-weight:700!important;background:#C0CE7A!important;color:#111!important;border:1px solid #C0CE7A!important}
 .pv-bar--out .pv-bar__b--line{flex:0 1 auto;background:transparent!important;color:#F4F3EF!important;border:1px solid rgba(244,243,239,.35)!important;font-weight:600!important}
 .mlseg{display:flex;flex-wrap:wrap;gap:8px}
+.mlacc{display:flex;flex-wrap:wrap;gap:10px}
+.mlacc button{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);padding:0;cursor:pointer;background:var(--c)}
+.mlacc button[aria-pressed="true"]{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--ink)}
 .mlseg button{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font:600 13px/1 inherit;cursor:pointer}
 .mlseg button.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
 .mlnote{margin:0;padding:10px 12px;border-left:3px solid var(--ink);background:var(--paper);font-size:12.5px;line-height:1.7;color:var(--ink2)}
@@ -2692,7 +2698,7 @@ function viewDoc() {
 
   const nav = secs.map((s, i) => '<a href="#sec-' + esc(s.id) + '" data-nav><i>' + String(i + 1).padStart(2, "0") + "</i><span>" + esc(s.title) + "</span></a>").join("");
 
-  return chrome((adminMode ? (ui.out ? '<div class="pv-bar pv-bar--out ir-btn" role="region" aria-label="보내기 전 검토"><span class="pv-bar__t">' + (ui.out === "mail" ? "지금 보이는 이 이력서가 그대로 보내집니다. 내용을 검토한 뒤 계속하시길 바랍니다." : "지금 보이는 이 이력서를 PDF 파일로 저장합니다. 흰 바탕에 검은 글씨로 저장됩니다. 선과 굵은 글씨의 색을 골라 보시길 바랍니다(지금 보이는 모습 그대로 저장됩니다).") + '</span>' + (ui.out === "mail" ? "" : pdfAccBar()) + '<button type="button" class="pv-bar__b pv-bar__b--line" data-act="back-admin">← 돌아가서 고치기</button><button type="button" class="pv-bar__b" data-act="' + (ui.out === "mail" ? "mail-open" : "print") + '">' + (ui.out === "mail" ? "이 내용으로 메일 쓰기" : "PDF로 저장") + '</button></div>' : '<div class="pv-bar ir-btn" role="region" aria-label="관리자 미리보기"><span class="pv-bar__t">관리자 미리보기 중</span><button type="button" class="pv-bar__b" data-act="back-admin">← 관리자로 돌아가기</button></div>') : "") + '<div class="docwrap"' + (isRTL(LANG) ? ' dir="rtl"' : "") + '>' +
+  return chrome((adminMode ? (ui.out ? '<div class="pv-bar pv-bar--out ir-btn" role="region" aria-label="보내기 전 검토"><span class="pv-bar__t">' + (ui.out === "mail" ? "지금 보이는 이 이력서가 그대로 보내집니다. 내용을 검토한 뒤 계속하시길 바랍니다." : "지금 보이는 모습 그대로 PDF로 저장됩니다. 테마 색을 골라 보시길 바랍니다.") + '</span>' + (ui.out === "mail" ? "" : pdfAccBar()) + '<button type="button" class="pv-bar__b pv-bar__b--line" data-act="back-admin">← 돌아가서 고치기</button><button type="button" class="pv-bar__b" data-act="' + (ui.out === "mail" ? "mail-open" : "print") + '">' + (ui.out === "mail" ? "이 내용으로 메일 쓰기" : "PDF로 저장") + '</button></div>' : '<div class="pv-bar ir-btn" role="region" aria-label="관리자 미리보기"><span class="pv-bar__t">관리자 미리보기 중</span><button type="button" class="pv-bar__b" data-act="back-admin">← 관리자로 돌아가기</button></div>') : "") + '<div class="docwrap"' + (isRTL(LANG) ? ' dir="rtl"' : "") + '>' +
     '<div class="mobilebar"><div class="mobilebar__top">' +
       '<span class="mobilebar__name">' + esc(p.full_name || "이력서") + "</span>" +
       '<span class="eyebrow" style="font-size:9px">' + (adminMode ? "미리보기" : "보는 중") + "</span></div>" +
@@ -2930,7 +2936,7 @@ async function savePdfMobile(opt) {
     });
     const h1 = el.querySelector("h1");
     const nm = ((h1 && h1.textContent) || "CV").replace(/[\\/:*?"<>|]+/g, "").trim() || "CV";
-    const fname = nm + "_CV.pdf";
+    const fname = nm + " (CV).pdf";   /* 2026-11-12 대표 지시: 파일 이름은 「이름 (CV)」 */
     const blob = pdf.output("blob");
     if (opt.blob) { note.remove(); return { blob: blob, fname: fname }; }   /* 메일 첨부용: 저장·공유 없이 파일만 돌려줍니다 */
     const file = new File([blob], fname, { type: "application/pdf" });
@@ -4173,6 +4179,7 @@ async function handleAction(act, el) {
       ui.screen = "doc"; render(); try { window.scrollTo(0, 0); } catch (e) {} return;
     case "mail-open": return openMailModal();
     case "mail-inc": mailDraftKeep(); mailUi.inc = el.dataset.v; return openMailModal();
+    case "mail-acc": mailDraftKeep(); try { localStorage.setItem("cv-pdf-acc", el.dataset.v || ""); } catch (e) {} return openMailModal();
     case "mail-code": mailDraftKeep(); mailUi.code = el.dataset.v; return openMailModal();
     case "back-admin": ui.out = ""; ui.screen = "admin"; return render();
     case "lock":
@@ -4576,6 +4583,7 @@ function openMailModal() {
       '<div class="field"><label for="ml-subject">제목</label><input class="input" id="ml-subject" maxlength="120" placeholder="예: [지원] 프로덕트 매니저 — 홍길동" value="' + esc(mailUi.subject) + '" /></div>' +
       '<div class="field"><label for="ml-msg">내용</label><textarea id="ml-msg" rows="7" maxlength="3000" placeholder="받는 분께 드릴 인사와 지원 내용을 직접 적어 주시길 바랍니다(10자 이상).">' + esc(mailUi.message) + '</textarea><p class="mlcnt"><b>내용은 10자 이상 적어야 보낼 수 있습니다.</b> 이력서만 덩그러니 가는 메일이나 광고 메일로 쓰이는 것을 막기 위해서입니다. 적은 제목과 내용은 다음에 다시 쓸 수 있게 이 기기에만 기억합니다.</p></div>' +
       '<div class="field"><label>함께 보낼 것</label><div class="mlseg">' + seg("pdf", "PDF 첨부") + seg("link", "보기 링크 + 코드") + seg("both", "둘 다") + "</div></div>" +
+      (mailUi.inc !== "link" ? '<div class="field"><label>첨부 PDF 테마 색</label><div class="mlacc" role="group" aria-label="첨부 PDF 테마 색">' + PDF_ACCS.map((a) => '<button type="button" data-act="mail-acc" data-v="' + a[0] + '" style="--c:' + a[2] + '" aria-pressed="' + (pdfAcc() === a[0]) + '" aria-label="' + a[1] + '" title="' + a[1] + '"></button>').join("") + '</div><p class="mlcnt">첨부되는 PDF는 흰 바탕에 검은 글씨이며, 선과 굵은 글씨가 고른 색으로 들어갑니다.</p></div>' : "") +
       codeUi +
       '<p class="mlcnt">답장은 내 계정 메일(' + esc((me && me.email) || "") + ')로 옵니다. 하루에 30명까지 보낼 수 있습니다. 광고·홍보 메일로는 쓸 수 없습니다.</p>' +
     '</div><div class="modal__foot"><button type="button" class="btn btn--ghost" data-act="modal-close">취소</button>' +
@@ -5566,10 +5574,11 @@ function render(){ if (LANG_LOCK) LANG = LANG_LOCK;   /* 언어 잠금: 어떤 �
 /* v2.34.40: 인쇄 직전에만 문서를 표로 감싸 쪽마다 위·아래 여백을 줌 (인쇄 후 원래대로) */
 (function(){
   var wrap=null, home=null, frame=null;
-  var unskin=null;
+  var unskin=null, oldTitle=null;
   function before(){
     /* 인쇄(PDF로 저장)는 항상 흰 종이 + 검은 글씨, 고른 테마 색으로 — 어두운 화면에서 뽑으면 문서가 검게 나오던 문제(2026-11-12) */
     try { if(!unskin && window.__cvPdfSkin && document.querySelector('article.doc')) unskin=window.__cvPdfSkin(document.documentElement, true); } catch(e){}
+    try { var h1=document.querySelector('article.doc h1'), nm=((h1&&h1.textContent)||'').replace(/[\\/:*?"<>|]+/g,'').trim(); if(nm && oldTitle===null){ oldTitle=document.title; document.title=nm+' (CV)'; } } catch(e){}
     var app=document.getElementById('app'); if(!app||wrap) return;
     wrap=document.createElement('table'); wrap.className='ds-pw';
     wrap.innerHTML='<thead><tr><td><div class="ds-ps"></div></td></tr></thead><tbody><tr><td></td></tr></tbody><tfoot><tr><td><div class="ds-ps"></div></td></tr></tfoot>';
@@ -5580,6 +5589,7 @@ function render(){ if (LANG_LOCK) LANG = LANG_LOCK;   /* 언어 잠금: 어떤 �
   }
   function after(){
     try { if(unskin){ unskin(); unskin=null; } if(window.__cvPdfLive) window.__cvPdfLive(); } catch(e){}
+    try { if(oldTitle!==null){ document.title=oldTitle; oldTitle=null; } } catch(e){}
     if(!wrap) return;
     var app=document.getElementById('app');
     if(app&&home.parentNode) home.parentNode.insertBefore(app,home);

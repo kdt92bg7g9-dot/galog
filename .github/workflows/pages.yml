@@ -25,8 +25,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      # Actions 시간 아끼기(2026-11-12): Asset 소스가 그대로면 지난번 빌드 결과를 다시 써서 빌드(몇 분)를 건너뜁니다.
+      - name: Asset 빌드 결과 꺼내 쓰기
+        id: assetcache
+        uses: actions/cache@v4
+        with:
+          path: datasmith-asset-src/out
+          key: asset-out-v1-${{ hashFiles('datasmith-asset-src/**', '!datasmith-asset-src/out/**', '!datasmith-asset-src/node_modules/**', '!datasmith-asset-src/.next/**', 'scripts/build-datasmith-asset.sh') }}
       - name: Build Asset (Next.js static export)
+        if: steps.assetcache.outputs.cache-hit != 'true'
         run: bash scripts/build-datasmith-asset.sh
+      - name: Asset 지난 빌드 결과 사용
+        if: steps.assetcache.outputs.cache-hit == 'true'
+        run: rm -rf asset && cp -r datasmith-asset-src/out asset && echo "[OK] Asset 소스가 그대로라 지난 빌드 결과를 썼습니다"
       - name: 위치정보 약속 점검
         run: node scripts/check-location.js
       - name: 어휘 통일 점검 (docs/VOCABULARY.md)
