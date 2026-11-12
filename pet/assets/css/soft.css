@@ -170,3 +170,24 @@ html[data-ds-service="pet"] .topbar{display:none!important}
 
 /* 화면마다 위에 있던 큰 소개 문구(영문 꼬리표 + 두 줄 제목 + 설명)는 뺐습니다(2026-11-12 대표 지시). 어느 화면인지는 위 탭과 카드 제목으로 알 수 있습니다. */
 html[data-ds-service="pet"] .page-head{display:none!important}
+
+/* 분석 줄(행동·알러지 / 급여·증상 연관): 이름 · % · ⓘ 한 줄 + 막대. 누르면 근거. 넓은 화면은 2열 */
+.ars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px 28px;margin:6px 0 2px}
+.ar{display:block;min-width:0}
+.ar>summary{list-style:none;cursor:pointer;display:block}.ar>summary::-webkit-details-marker{display:none}
+.ar-h{display:flex;align-items:baseline;gap:8px;min-width:0}
+.ar-l{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.ar-l b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ar-l small{font-size:11px;opacity:.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ar-p{flex:none;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
+.ar-i{flex:none;align-self:center;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;box-sizing:border-box;border-radius:50%;border:1.2px solid currentColor;font:italic 700 10px/1 Georgia,"Times New Roman",serif;color:var(--u-mid,#8E8D8A);opacity:.7}
+details[open]>summary .ar-i{opacity:1;color:var(--u-acc,#0F4A3F)}
+.ar-b{display:block;height:6px;border-radius:6px;background:rgba(128,128,128,.22);overflow:hidden;margin-top:6px}
+.ar-b u{display:block;height:100%;border-radius:6px;text-decoration:none}
+.ar-d{margin-top:8px;padding:8px 10px;border-radius:10px;border:1px solid var(--u-hair,rgba(128,128,128,.2));font-size:11.5px;line-height:1.6;opacity:.85;animation:sfIn .2s ease}
+.ar-food{display:inline-block;max-width:100%;margin:2px 0 6px;padding:5px 11px;border-radius:999px;border:1px solid var(--u-hair,rgba(128,128,128,.25));font-size:11.5px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ar-sec{font-size:14px;font-weight:700;letter-spacing:-.02em;margin-top:18px;padding-top:14px;border-top:1px solid var(--u-hair,rgba(128,128,128,.2))}
+.ar-note{margin-top:12px}
+.ar-note>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:11.5px;opacity:.7}
+.ar-note>summary::-webkit-details-marker{display:none}
+.ar-note>div{margin-top:6px;padding:8px 10px;border-radius:10px;border:1px solid var(--u-hair,rgba(128,128,128,.2));font-size:11.5px;line-height:1.6;opacity:.85}

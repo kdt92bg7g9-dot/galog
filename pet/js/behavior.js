@@ -137,6 +137,15 @@
   }
 
   /* ---------------- 홈 카드 ---------------- */
+  /* 분석 한 줄(공통 모양): 이름 · % · ⓘ 가 한 줄, 그 아래 막대. 줄을 누르면 근거가 펼쳐집니다. 넓은 화면에서는 2열. */
+  function arow(label, sub, pct, col, detail, right) {
+    var head = '<span class="ar-l"><b>' + label + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span><span class="ar-p">' + (right || (pct + '%')) + '</span>' + (detail ? '<i class="ar-i" aria-hidden="true">i</i>' : '');
+    var barH = '<span class="ar-b"><u style="width:' + Math.max(0, Math.min(100, pct)) + '%;background:' + col + '"></u></span>';
+    return detail ? '<details class="ar"><summary><span class="ar-h">' + head + '</span>' + barH + '</summary><div class="ar-d">' + detail + '</div></details>'
+      : '<div class="ar"><span class="ar-h">' + head + '</span>' + barH + '</div>';
+  }
+  function anote(short, long) { return '<details class="ar-note"><summary><span>' + short + '</span><i class="ar-i" aria-hidden="true">i</i></summary><div>' + long + '</div></details>'; }
+
   function homeCard() {
     var a = analyze(), ev = a.ev;
     var week = ev.filter(function (e) { return Date.now() - new Date(e.ts) < 7 * DAY; });
@@ -154,11 +163,12 @@
       var s = a.suspects;
       if (s.length) {
         var top = s[0], foodTxt = esc(top.food) + ' ' + (top.h < 1 ? '방금' : Math.round(top.h) + '시간 전') + ' 급여';
-        h += '<p style="margin:8px 0 10px;font-size:13px;line-height:1.65">' + foodTxt + '가 있어 <b>' + esc(top.label) + '</b>' + josa(top.label, '이', '가') + ' ' + esc(f.kind) + josa(f.kind, '과', '와') + ' 관련됐을 가능성이 <b>약 ' + top.pct + '%</b>로 나왔습니다. <span class="muted">(' + esc(top.why) + ')</span></p>';
-        h += s.slice(0, 4).map(function (x) {
-          return '<div style="margin:6px 0"><div style="display:flex;justify-content:space-between;font-size:12.5px"><span>' + esc(x.label) + ' <span class="muted">· ' + esc(x.food) + '</span></span><b>' + x.pct + '%</b></div>' +
-            '<div style="height:6px;border-radius:3px;background:var(--line,#e6e8e6);overflow:hidden"><div style="height:100%;width:' + x.pct + '%;background:' + (x.pct >= 50 ? 'var(--signal,#d4472a)' : x.pct >= 25 ? '#C2600F' : 'var(--ok,#2f8f5f)') + '"></div></div></div>';
-        }).join('');
+        h += '<p style="margin:8px 0 10px;font-size:13px;line-height:1.65">' + foodTxt + '가 있어 <b>' + esc(top.label) + '</b>' + josa(top.label, '이', '가') + ' ' + esc(f.kind) + josa(f.kind, '과', '와') + ' 관련됐을 가능성이 <b>약 ' + top.pct + '%</b>로 나왔습니다.</p>';
+        var s4 = s.slice(0, 4), oneFood = s4.every(function (x) { return x.food === s4[0].food; });
+        /* 모두 같은 사료면 이름을 줄마다 되풀이하지 않습니다(위 문장에 이미 있음) */
+        h += '<div class="ars">' + s4.map(function (x) {
+          return arow(esc(x.label), oneFood && s4.length > 1 ? '' : esc(x.food), x.pct, x.pct >= 50 ? 'var(--signal,#d4472a)' : x.pct >= 25 ? '#C2600F' : 'var(--ok,#2f8f5f)', x.why ? esc(x.why) : '');
+        }).join('') + '</div>';
       } else {
         h += '<p style="margin:8px 0;font-size:13px;line-height:1.65">이 반응 전 72시간 안에 알러지 후보 성분이 든 급여 기록이 없습니다. 빠뜨린 급여가 있다면 성분까지 추가해 주세요. 더 정확해집니다. 기록이 맞다면 건조함·벼룩·산책 환경 등 음식 말고 다른 원인도 살펴보세요.</p>';
       }
@@ -177,7 +187,7 @@
     var tips = partHints(week);
     if (tips.length) h += '<p class="tiny" style="margin-top:10px;line-height:1.6">' + tips.map(esc).join('<br>') + '</p>';
     h += '<div class="row" style="gap:8px;margin-top:12px"><button class="btn btn-line btn-sm" data-bh="detail">분석 자세히</button><button class="btn btn-line btn-sm" data-bh="history">기록 보기</button></div>';
-    h += '<p class="tiny muted" style="margin-top:10px;line-height:1.55">참고용 의심도이고 진단이 아닙니다. 급여·성분 기록과 행동 시각만으로 계산해서 벼룩·환경·피부 질환 등 다른 원인은 반영되지 않습니다. 증상이 심하거나 반복되면 수의사와 상담하세요.</p></div>';
+    h += anote('참고용 의심도 · 진단이 아닙니다', '급여·성분 기록과 행동 시각만으로 계산해서 벼룩·환경·피부 질환 등 다른 원인은 반영되지 않습니다. 증상이 심하거나 반복되면 수의사와 상담해 주십시오.') + '</div>';
     return h;
   }
 

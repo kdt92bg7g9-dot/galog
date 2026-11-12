@@ -126,7 +126,7 @@
     if (T.ns && T.top.length) {
       var mx = T.top[0].c;
       h += '<p style="margin:0 0 8px;font-size:13px;line-height:1.65">오늘 증상 ' + T.ns + '건 앞 12시간 안에 가장 많이 겹친 성분은 <b>' + esc(T.top[0].label) + '</b>(' + T.top[0].c + '건)입니다.</p>';
-      h += T.top.slice(0, 4).map(function (x) { return '<div style="margin:6px 0"><div style="display:flex;justify-content:space-between;font-size:12.5px"><span>' + esc(x.label) + '</span><b>증상 ' + x.c + '건과 겹침</b></div>' + bar(x.c / Math.max(1, T.ns) * 100, x.c === mx ? 'var(--signal,#d4472a)' : '#C2600F') + '</div>'; }).join('');
+      h += '<div class="ars">' + T.top.slice(0, 4).map(function (x) { return arow(esc(x.label), '', Math.round(x.c / Math.max(1, T.ns) * 100), x.c === mx ? 'var(--signal,#d4472a)' : '#C2600F', '', x.c + '건'); }).join('') + '</div>';
     } else if (T.ns) {
       h += '<p style="margin:0 0 8px;font-size:13px;line-height:1.65">오늘 증상 앞 12시간 안에 성분이 확인된 급여 기록이 없습니다. 급여 기록에 성분을 넣어 주면 비교할 수 있습니다.</p>';
     } else {
@@ -134,15 +134,15 @@
     }
     if (T.tl.length) h += '<div style="margin-top:8px;border-top:1px solid var(--line,#e6e8e6);padding-top:8px">' + T.tl.slice(-10).map(function (e) { return '<div style="font-size:12px;margin:3px 0;' + (e.sy ? 'color:var(--signal,#d4472a);font-weight:600' : 'color:var(--muted,#6b6f6b)') + '">' + clock(e.t) + ' · ' + esc(e.txt) + '</div>'; }).join('') + '</div>';
 
-    h += '<div style="font-size:14px;font-weight:600;letter-spacing:-.02em;margin-top:18px;padding-top:14px;border-top:1px solid var(--line,#e6e8e6)">최근 ' + SPAN + '일 성분별 비교</div>';
+    h += '<div class="ar-sec">최근 ' + SPAN + '일 성분별 비교</div>';
     if (!C.rows.length) {
       h += '<p style="margin:8px 0;font-size:13px;line-height:1.65">같은 성분이 든 급여가 2번 이상, 그리고 12시간이 지난 기록이 쌓이면 성분별로 비교해 드립니다.</p>';
     } else {
-      h += '<div class="tiny muted" style="margin:4px 0 8px">성분이 든 급여 뒤 12시간 안에 증상이 있었던 비율 (전체 평균 ' + Math.round(C.base * 100) + '%)</div>';
-      h += C.rows.slice(0, 6).map(function (r) {
+      h += '<div class="tiny muted" style="margin:4px 0 10px">급여 뒤 12시간 안에 증상이 있었던 비율 · 전체 평균 ' + Math.round(C.base * 100) + '%</div>';
+      h += '<div class="ars">' + C.rows.slice(0, 6).map(function (r) {
         var pc = Math.round(r.rate * 100), col = r.lift >= 0.15 ? 'var(--signal,#d4472a)' : r.lift >= 0.05 ? '#C2600F' : 'var(--ok,#2f8f5f)';
-        return '<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px"><span>' + esc(r.label) + ' <span class="muted">· ' + esc(r.foods.join(', ')) + '</span></span><b>' + pc + '%</b></div>' + bar(pc, col) + '<details class="cr-i"><summary aria-label="근거 보기">i</summary><div class="tiny muted">급여 ' + r.n + '회 중 ' + r.hit + '회 뒤 증상 · 증상 ' + r.sy + '건' + (r.alsoTxt ? ' · 늘 함께 먹어서 구분이 안 되는 성분: ' + esc(r.alsoTxt) : '') + '</div></details></div>';
-      }).join('');
+        return arow(esc(r.label), '', pc, col, '<b>먹인 것</b> ' + esc(r.foods.join(', ')) + '<br>급여 ' + r.n + '회 중 ' + r.hit + '회 뒤 증상 · 증상 ' + r.sy + '건' + (r.alsoTxt ? '<br>늘 함께 먹어서 구분이 안 되는 성분: ' + esc(r.alsoTxt) : ''));
+      }).join('') + '</div>';
       var top = C.rows[0];
       if (C.level >= 1 && top.lift >= 0.15) h += '<div class="alert" style="margin:12px 0 0"><span class="ai">i</span><div><b>' + esc(top.label) + '</b> 성분이 든 급여 뒤에 증상이 더 자주 나타났습니다. 그 성분이 없는 사료·간식으로 2주 정도 바꿔 비교해 보세요.</div></div>';
       if (C.base >= 0.85) h += '<p class="tiny muted" style="margin-top:8px;line-height:1.6">거의 모든 급여 뒤에 증상이 기록돼서 성분을 구분하기 어렵습니다. 증상이 없던 날의 급여도 함께 쌓아 주세요.</p>';
@@ -150,15 +150,23 @@
     h += factorsHtml(F);
     return h + note(C) + '</div>';
   }
+  /* 분석 한 줄(공통 모양): 이름 · % · ⓘ 가 한 줄, 그 아래 막대. 줄을 누르면 근거가 펼쳐집니다. 넓은 화면에서는 2열. */
+  function arow(label, sub, pct, col, detail, right) {
+    var head = '<span class="ar-l"><b>' + label + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span><span class="ar-p">' + (right || (pct + '%')) + '</span>' + (detail ? '<i class="ar-i" aria-hidden="true">i</i>' : '');
+    var barH = '<span class="ar-b"><u style="width:' + Math.max(0, Math.min(100, pct)) + '%;background:' + col + '"></u></span>';
+    return detail ? '<details class="ar"><summary><span class="ar-h">' + head + '</span>' + barH + '</summary><div class="ar-d">' + detail + '</div></details>'
+      : '<div class="ar"><span class="ar-h">' + head + '</span>' + barH + '</div>';
+  }
+  function anote(short, long) { return '<details class="ar-note"><summary><span>' + short + '</span><i class="ar-i" aria-hidden="true">i</i></summary><div>' + long + '</div></details>'; }
   function factorsHtml(F) {
-    var h = '<div style="font-size:14px;font-weight:600;letter-spacing:-.02em;margin-top:18px;padding-top:14px;border-top:1px solid var(--line,#e6e8e6)">생활 요인 비교</div>';
-    if (!F.rows.length && !F.avgW) return h + '<details class="cr-i cr-in"><summary aria-label="설명 보기">i</summary><div class="tiny muted">음수량·산책·간식 기록이 쌓이고, 요인이 있던 날과 없던 날이 각각 3일 이상 되면 비교합니다.</div></details><p class="tiny muted" style="margin:6px 0">아직 비교할 기록이 부족합니다</p>';
+    var HEAD = '<div class="ar-sec">생활 요인 비교</div>';
+    if (!F.rows.length && !F.avgW) return HEAD + anote('아직 비교할 기록이 부족합니다', '음수량·산책·간식 기록이 쌓이고, 요인이 있던 날과 없던 날이 각각 3일 이상 되면 비교합니다.');
+    var h = HEAD;
     if (F.avgW) h += '<p style="margin:8px 0;font-size:13px;line-height:1.65">하루 음수량은 증상이 있던 날 평균 <b>' + Math.round(F.avgW.sy) + 'ml</b>, 없던 날 평균 <b>' + Math.round(F.avgW.no) + 'ml</b>였습니다.</p>';
-    h += F.rows.map(function (r) {
+    h += '<div class="ars">' + F.rows.map(function (r) {
       var a = Math.round(r.ra * 100), b = Math.round(r.rb * 100), col = r.lift >= 0.2 ? 'var(--signal,#d4472a)' : r.lift >= 0.08 ? '#C2600F' : 'var(--ok,#2f8f5f)';
-      return '<div style="margin:8px 0"><div style="font-size:12.5px">' + esc(r.name) + '</div>' + bar(a, col) +
-        '<details class="cr-i"><summary aria-label="근거 보기">i</summary><div class="tiny muted">그런 날 ' + r.a + '일 중 ' + r.ah + '일 증상 (' + a + '%) · 아닌 날 ' + r.b + '일 중 ' + r.bh + '일 (' + b + '%)</div></details></div>';
-    }).join('');
+      return arow(esc(r.name), '', a, col, '그런 날 ' + r.a + '일 중 ' + r.ah + '일 증상 (' + a + '%) · 아닌 날 ' + r.b + '일 중 ' + r.bh + '일 (' + b + '%)');
+    }).join('') + '</div>';
     return h;
   }
   function note(C) {
@@ -167,7 +175,7 @@
     return '<div style="position:relative;margin-top:14px;padding:10px 12px;border-radius:12px;background:var(--panel,rgba(127,127,127,.08));font-size:12px;line-height:1.5"><div style="display:flex;align-items:center;gap:6px"><b style="flex:1">' + L + '</b>' +
       '<details class="cr-i cr-in cr-r"><summary aria-label="설명 보기">i</summary><div class="tiny muted">기록이 많을수록 분석 결과가 더 정확해집니다. 최근 ' + SPAN + '일 기준입니다.<br>분석에 쓰는 기록: 급여(사료·간식·수제) · 행동 · 급여 뒤 반응 · 배변 · 배뇨 · 음수량 · 산책' + (C.srcTxt ? ' — 증상 중 ' + C.srcTxt : '') + '<br>같은 성분을 먹은 날과 안 먹은 날이 골고루 있고, 사료·간식 조합이 다양할수록 구분이 잘 됩니다. 함께 먹은 성분은 따로 가리기 어렵습니다.</div></details></div>' +
       '<div class="cr-pgs">' + pg('증상', C.ns, 10) + pg('급여', C.nf, 40) + pg('기록한 날', C.nd, 14) + '</div></div>' +
-      '<p class="tiny muted" style="margin-top:10px;line-height:1.55">참고용 비교이고 진단이 아닙니다. 벼룩·환경·피부 질환 등 다른 원인은 반영되지 않습니다. 증상이 심하거나 반복되면 수의사와 상담하세요.</p>';
+      anote('참고용 비교 · 진단이 아닙니다', '벼룩·환경·피부 질환 등 다른 원인은 반영되지 않습니다. 증상이 심하거나 반복되면 수의사와 상담해 주십시오.');
   }
   window.PetCorrelate = { card: card, _compute: compute, _today: today };
 })();
