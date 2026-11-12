@@ -169,16 +169,17 @@ window.DS_PET_HEALTH = (function () {
       <button class="icon-btn x" data-act="close-modal">✕</button></div>
     <div class="m-body">
       <div class="field"><label>몸무게 (kg) — 선택</label>
-        <input class="input" type="number" step="0.05" id="hwKg" value="${latest}" style="font-family:var(--mono)">
+        <input class="input" type="number" step="0.05" id="hwKg" value="${window.__hEndKg != null ? window.__hEndKg : latest}" style="font-family:var(--mono)">
         <div class="tiny muted" style="margin-top:6px">${latest ? '보이는 값은 지난번에 잰 몸무게입니다. 새로 쟀다면 고쳐 주십시오. 그대로 저장하면 “이전 값 재사용”으로 기록됩니다.' : '이전 몸무게 기록이 없습니다. 비워 두면 몸무게 없이 저장됩니다.'}</div>
       </div>
       <div class="field" style="margin-top:12px"><label>산책 중 배변·배뇨 — 선택</label>
         <div class="chip-wrap">
-          <button class="chip" data-act="h-end-poop">배변 기록하기</button>
-          <button class="chip" data-act="h-end-pee">배뇨 기록하기</button>
+          <button class="chip" data-act="h-end-poop" data-v="${w.id}">배변 기록하기</button>
+          <button class="chip" data-act="h-end-pee" data-v="${w.id}">배뇨 기록하기</button>
         </div>
+        ${(() => { const np = (S.poops || []).filter(x => x.walkId === w.id).length, nu = (S.pees || []).filter(x => x.walkId === w.id).length; return (np || nu) ? `<div class="tiny" style="margin-top:8px;color:var(--green)">이번 산책에 기록했습니다: 대변 ${np}번 · 소변 ${nu}번. 더 있으면 이어서 기록하고, 다 했으면 아래 「저장」을 눌러 주십시오.</div>` : '<div class="tiny muted" style="margin-top:8px">여러 번 기록할 수 있습니다. 기록한 뒤 이 창으로 돌아옵니다.</div>'; })()}
       </div>
-      <div class="field" style="margin-top:12px"><label>메모</label><input class="input" id="hwNote" placeholder="예: 공원에서 배변 1회"></div>
+      <div class="field" style="margin-top:12px"><label>메모</label><input class="input" id="hwNote" value="${esc(w.note || '')}" placeholder="예: 공원에서 배변 1회"></div>
     </div>
     <div class="m-foot"><button class="btn btn-line" data-act="close-modal">건너뛰기</button>
       <button class="btn btn-primary" style="flex:1" data-act="h-walk-end-save" data-v="${w.id}">저장</button></div>`, true);
@@ -483,6 +484,8 @@ window.DS_PET_HEALTH = (function () {
     Object.keys(o).forEach(i => { const e = ph(i); if (e) { e.value = o[i]; if (i === 'wnKm') e.dataset.t = '1'; } });
   };
   function backToWalk() {
+    /* 산책 종료 창에서 배변·배뇨를 기록하러 갔다면, 저장하거나 취소한 뒤 다시 산책 종료 창으로 돌아옵니다(여러 번 기록할 수 있게 — 2026-11-12 대표 지시) */
+    const eid = window.__hEndBack; if (eid) { window.__hEndBack = null; setTimeout(() => { walkEndModal(eid); window.__hEndKg = null; }, 0); return true; }
     const id = window.__hBackWalk; window.__hBackWalk = null;
     if (id && typeof walkNoteModal === 'function') { setTimeout(() => { walkNoteModal(id); if (window.__wnRestore) window.__wnRestore(); }, 0); return true; }
     return false;
@@ -537,6 +540,7 @@ window.DS_PET_HEALTH = (function () {
   document.addEventListener('click', (e) => {
     const el = e.target.closest('[data-act]'); if (!el) return;
     const act = el.dataset.act, v = el.dataset.v;
+    if (act === 'close-modal' && window.__hEndBack) { if (ph('hpTs') || ph('huTs')) backToWalk(); else { window.__hEndBack = null; window.__hEndKg = null; } }
     if (act === 'close-modal' && window.__hBackWalk) { if (ph('hpTs') || ph('huTs')) backToWalk(); else window.__hBackWalk = null; }
     if (act === 'walk-start' || act === 'add-weight') { try { closeModal(); } catch (e2) {} }
     switch (act) {
@@ -574,20 +578,14 @@ window.DS_PET_HEALTH = (function () {
         toast(`몸무게 ${w.weightKg ? (w.weightKg + 'kg' + (src === 'carried' ? ' (이전 값 재사용)' : ' (직접 측정)')) : '없이'} 저장했습니다`);
         break;
       }
-      case 'h-end-poop': {
-        const w = (S.walks || []).find(x => x.id === v);
-        const wid = v; const was = w ? !!w.weightKg : null;
-        if (w) { const src = applyWalkWeight(w, ((ph('hwKg') || {}).value || '').trim()); w.note = ((ph('hwNote') || {}).value || '').trim() || w.note || ''; save(); render(); }
-        closeModal();
-        poopModal('', { ts: w ? w.end : new Date().toISOString(), walkId: wid });
-        break;
-      }
+      case 'h-end-poop':
       case 'h-end-pee': {
         const w = (S.walks || []).find(x => x.id === v);
-        const wid = v;
-        if (w) { applyWalkWeight(w, ((ph('hwKg') || {}).value || '').trim()); w.note = ((ph('hwNote') || {}).value || '').trim() || w.note || ''; save(); render(); }
+        window.__hEndKg = ((ph('hwKg') || {}).value || '');
+        if (w) { w.note = ((ph('hwNote') || {}).value || '').trim() || w.note || ''; save(); }
+        window.__hEndBack = w ? v : null;
         closeModal();
-        peeModal('', { ts: w ? w.end : new Date().toISOString(), walkId: wid });
+        (act === 'h-end-pee' ? peeModal : poopModal)('', { ts: w ? w.end : new Date().toISOString(), walkId: w ? v : '' });
         break;
       }
     }

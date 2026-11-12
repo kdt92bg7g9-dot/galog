@@ -18,10 +18,20 @@
     return 2 * R * Math.asin(Math.sqrt(x));
   }
   function persist() { lsSet(ROUTE, JSON.stringify({ pts: T.pts, km: T.km, gap: T.gap })); }
+  /* 같은 브라우저에서 Pet 을 다른 탭으로 또 열었을 때: 더 길게 기록한 쪽의 코스를 이어받습니다.
+     (예전에는 뒤에 있던 탭이 자기 짧은 코스로 덮어써서, 탭을 옮겨 다니면 코스가 사라졌습니다 — 2026-11-12 대표 산책에서 확인) */
+  function adopt() {
+    try {
+      var cur = JSON.parse(lsGet(ROUTE) || 'null'); if (!cur || !Array.isArray(cur.pts)) return;
+      var mine = T.pts.length ? T.pts[T.pts.length - 1][2] : 0, theirs = cur.pts.length ? cur.pts[cur.pts.length - 1][2] : 0;
+      if (cur.pts.length > T.pts.length || theirs > mine) { T.pts = cur.pts; T.km = cur.km || 0; T.gap = cur.gap || 0; }
+    } catch (e) {}
+  }
   function onPos(p) {
     var c = p.coords, acc = c.accuracy || 999, pt = [c.latitude, c.longitude, p.timestamp || Date.now()];
     T.last = { acc: acc, at: Date.now() };
-    if (acc > 60) { live(); return; }                      // 부정확한 위치는 버림(40→60m: 건물 사이·흐린 날 신호에서도 코스가 남도록)
+    if (acc > 60) { live(); return; }
+    adopt();                      // 부정확한 위치는 버림(40→60m: 건물 사이·흐린 날 신호에서도 코스가 남도록)
     var prev = T.pts[T.pts.length - 1];
     if (!prev) { T.pts.push(pt); persist(); live(); return; }
     var d = hav(prev, pt), dt = Math.max(1, (pt[2] - prev[2]) / 1000);
@@ -37,7 +47,7 @@
   /* 산책 앱으로 돌아오면: 멈췄을 수 있는 위치 추적을 다시 켜고 바로 한 번 읽어서 끊긴 구간을 이어 붙임(웹은 다른 앱을 쓰는 동안 위치를 못 읽습니다) */
   function resume() {
     if (typeof S === 'undefined' || !S.walkActive || !S.walkActive.gps || !supported()) return;
-    if (!T.pts.length) { var cur = null; try { cur = JSON.parse(lsGet(ROUTE) || 'null'); } catch (e) {} if (cur && Array.isArray(cur.pts)) { T.pts = cur.pts; T.km = cur.km || 0; T.gap = cur.gap || 0; } }
+    adopt();
     stopWatch(); watch();
     try { navigator.geolocation.getCurrentPosition(onPos, function () {}, { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 }); } catch (e) {}
   }
@@ -54,7 +64,7 @@
   function liveInner() {
     if (!T.on) return '';
     var q = !T.last ? '위치를 찾는 중…' : (T.last.acc <= 20 ? '신호 좋음' : T.last.acc <= 40 ? '신호 보통' : '신호 약함');
-    return '<b>' + T.km.toFixed(2) + 'km</b> 이동 · 위치 ' + q;
+    return '<b>' + T.km.toFixed(2) + 'km</b> 이동 · 위치 ' + q + (T.gap >= 60 ? ' · 위치가 끊긴 시간 ' + Math.round(T.gap / 60) + '분' : '') + '<br>이 화면을 연 채로 두어야 코스가 기록됩니다. 다른 앱·다른 브라우저를 쓰는 동안에는 기록되지 않습니다.';
   }
   function liveHtml() { return T.on ? '<div class="tiny muted" id="walkGpsLive" style="margin-top:4px">' + liveInner() + '</div>' : ''; }
 
