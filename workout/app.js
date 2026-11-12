@@ -213,9 +213,24 @@
     var goal = onDays().length, wkN = Object.keys(wk).length;
     var mo = d.filter(function (s) { return ym(new Date(s.started_at)) === ym(now); });
     var moSec = mo.reduce(function (a, s) { return a + (s.duration_sec || 0); }, 0), moVol = mo.reduce(function (a, s) { return a + sessVol(s.id); }, 0);
-    var h = glanceLine(d, wkN, goal, now) + dashHero(d, wk, wkN, goal, wkStart, now) + '<div class="kpis k3"><div class="kpi"><div class="l">이번 달 운동 시간</div><div class="v num">' + mins(moSec) + '</div><div class="s">' + mo.length + '회</div></div>'
-      + '<div class="kpi"><div class="l">이번 달 총 볼륨</div><div class="v num">' + vol(moVol) + '</div><div class="s">횟수 × 무게</div></div>'
-      + '<div class="kpi"><div class="l">마지막 운동</div><div class="v num">' + (d[0] ? dayDiff(d[0].started_at, now) === 0 ? '오늘' : dayDiff(d[0].started_at, now) + '일 전' : '-') + '</div><div class="s">' + (d[0] ? esc((d[0].parts || []).join('·') || SPORT_KO[d[0].sport]) : '기록 없음') + '</div></div></div>';
+    /* 위쪽 세 칸: 숫자만 두지 않고 그림을 곁들입니다 — ① 이번 달 날짜별 운동 시간 막대 ② 이번 달 운동별 볼륨 막대 + 지난달 대비 ③ 최근 7일 운동한 날 점 */
+    var pmD = new Date(now.getFullYear(), now.getMonth() - 1, 1), pm = d.filter(function (s) { return ym(new Date(s.started_at)) === ym(pmD); });
+    var pmVol = pm.reduce(function (a, s) { return a + sessVol(s.id); }, 0), pmSec = pm.reduce(function (a, s) { return a + (s.duration_sec || 0); }, 0);
+    function delta(cur, prev, unit) { if (!prev) return ''; var df = Math.round((cur / prev - 1) * 100); return '<span class="kv-d ' + (df >= 0 ? 'up' : 'dn') + '">' + (df >= 0 ? '▲' : '▼') + ' ' + Math.abs(df) + '%</span><span class="kv-n">지난달 ' + unit + '</span>'; }
+    var dim = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate(), byDay = {}, mxDay = 0;
+    mo.forEach(function (s) { var k = new Date(s.started_at).getDate(); byDay[k] = (byDay[k] || 0) + (s.duration_sec || 0); mxDay = Math.max(mxDay, byDay[k]); });
+    var dayBars = ''; for (var di = 1; di <= dim; di++) dayBars += '<i' + (byDay[di] ? ' class="on" style="height:' + Math.max(18, Math.round(byDay[di] / mxDay * 100)) + '%"' : '') + (di === now.getDate() ? ' data-t="1"' : '') + '></i>';
+    var sv = mo.slice().reverse().slice(-12).map(function (s) { return sessVol(s.id); }), mxV = Math.max.apply(null, sv.concat([1]));
+    var volBars = sv.length ? sv.map(function (v) { return '<i class="on" style="height:' + Math.max(10, Math.round(v / mxV * 100)) + '%"></i>'; }).join('') : '<i></i><i></i><i></i><i></i><i></i><i></i>';
+    var doneDays = {}; d.forEach(function (s) { doneDays[dstr(s.started_at)] = 1; });
+    var dots = '', DN = ['일', '월', '화', '수', '목', '금', '토'];
+    for (var k7 = 6; k7 >= 0; k7--) { var dd = new Date(now); dd.setDate(dd.getDate() - k7); dots += '<span class="kd' + (doneDays[dstr(dd)] ? ' on' : '') + (k7 === 0 ? ' td' : '') + '"><i></i><em>' + DN[dd.getDay()] + '</em></span>'; }
+    var lastTxt = d[0] ? (dayDiff(d[0].started_at, now) === 0 ? '오늘' : dayDiff(d[0].started_at, now) + '일 전') : '-';
+    var lastParts = d[0] ? ((d[0].parts || []).length ? d[0].parts : [SPORT_KO[d[0].sport] || '운동']).slice(0, 4).map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') : '<span>기록 없음</span>';
+    var h = glanceLine(d, wkN, goal, now) + dashHero(d, wk, wkN, goal, wkStart, now) + '<div class="kvs">'
+      + '<div class="kv"><div class="kv-l">이번 달 운동 시간</div><div class="kv-v num">' + mins(moSec) + '<small>' + mo.length + '회</small></div><div class="kv-bars" aria-hidden="true">' + dayBars + '</div><div class="kv-f">' + (delta(moSec, pmSec, mins(pmSec)) || '<span class="kv-n">1일 ~ ' + dim + '일</span>') + '</div></div>'
+      + '<div class="kv"><div class="kv-l">이번 달 총 볼륨</div><div class="kv-v num">' + vol(moVol) + '</div><div class="kv-bars wide" aria-hidden="true">' + volBars + '</div><div class="kv-f">' + (delta(moVol, pmVol, vol(pmVol)) || '<span class="kv-n">운동별 볼륨 (횟수 × 무게)</span>') + '</div></div>'
+      + '<div class="kv"><div class="kv-l">마지막 운동</div><div class="kv-v num">' + lastTxt + '</div><div class="kv-dots" aria-label="최근 7일 운동한 날">' + dots + '</div><div class="kv-f kv-chips">' + lastParts + '</div></div></div>';
     h += weeksChart(d, wkStart) + partMix(now);
     h += routineHtml(false);
     h += '<div class="card"><h2>오늘 운동하러 갈까요?</h2><p class="sub">세트를 마칠 때마다 큰 완료 버튼만 누르면 됩니다.</p><button class="btn pri" data-act="tab" data-v="input" style="width:100%">운동 기록하기</button></div>';
@@ -689,10 +704,38 @@
   /* ---------- 커뮤니티 (2단계) ----------
      · 켠 사람만 보고, 켠 사람의 "공개"한 운동만 보입니다. 이메일·실명은 어디에도 보이지 않고 닉네임만 보입니다.
      · 조언은 관리팀이 인증한 전문가만 남길 수 있습니다. */
-  var TITLES = { first_rank: ['오늘은 내가 1등', '#FFD76A', '오늘 공개 운동 시간 1등(참여자 2명 이상, 10분 이상)'], vol_rank: ['볼륨 1등', '#FF8A65', '오늘 공개 운동 볼륨 1등(1,000kg 이상)'],
-    streak3: ['3일 연속', '#7FD1B9', '3일 연속 운동'], streak7: ['7일 연속', '#6FB7FF', '7일 연속 운동'], streak30: ['30일 연속', '#C3A1FF', '30일 연속 운동'],
-    ses10: ['운동 10회', '#A5D6A7', '운동 10회 완료'], ses50: ['운동 50회', '#80CBC4', '운동 50회 완료'], ses100: ['운동 100회', '#F48FB1', '운동 100회 완료'],
-    vol10t: ['누적 10톤', '#FFB74D', '누적 볼륨 10,000kg'], vol100t: ['누적 100톤', '#FF7043', '누적 볼륨 100,000kg'] };
+  /* 타이틀: [이름, 색, 얻는 조건, 묶음, 진행도 계산용 [통계 이름, 목표값]] — 얻는 판정은 서버(wk_titles_sync, SQL 1112)가 합니다. */
+  var TITLES = {
+    first_rank: ['오늘은 내가 1등', '#FFD76A', '오늘 공개 운동 시간 1등 (참여자 2명 이상, 10분 이상)', '오늘의 순위'],
+    vol_rank: ['오늘의 헤라클레스', '#FF8A65', '오늘 공개 운동 볼륨 1등 (1,000kg 이상)', '오늘의 순위'],
+    ses1: ['첫 발걸음', '#B9E4C9', '첫 운동 완료', '횟수', ['sessions', 1]], ses10: ['몸풀기 끝', '#A5D6A7', '운동 10회', '횟수', ['sessions', 10]],
+    ses30: ['단골 손님', '#8FD3A6', '운동 30회', '횟수', ['sessions', 30]], ses50: ['쉰 번의 약속', '#80CBC4', '운동 50회', '횟수', ['sessions', 50]],
+    ses100: ['백전노장', '#F48FB1', '운동 100회', '횟수', ['sessions', 100]], ses200: ['이백 번의 땀', '#F06292', '운동 200회', '횟수', ['sessions', 200]],
+    ses365: ['삼백예순다섯 번', '#E57FB8', '운동 365회', '횟수', ['sessions', 365]], ses500: ['오백 번의 수련', '#D46BD0', '운동 500회', '횟수', ['sessions', 500]],
+    streak3: ['작심삼일 돌파', '#7FD1B9', '3일 연속 운동', '연속', ['streak', 3]], streak7: ['일주일 개근', '#6FB7FF', '7일 연속 운동', '연속', ['streak', 7]],
+    streak14: ['2주 개근', '#7C9CFF', '14일 연속 운동', '연속', ['streak', 14]], streak30: ['한 달 개근', '#C3A1FF', '30일 연속 운동', '연속', ['streak', 30]],
+    streak60: ['습관이 된 사람', '#B388FF', '60일 연속 운동', '연속', ['streak', 60]], streak100: ['백일 정진', '#FFD54F', '100일 연속 운동', '연속', ['streak', 100]],
+    week4: ['꾸준함의 정석', '#81D4FA', '주 3회 이상을 4주 연속', '연속', ['week_run', 4]], week12: ['분기 개근', '#4FC3F7', '주 3회 이상을 12주 연속', '연속', ['week_run', 12]],
+    vol1t: ['1톤 트럭', '#FFE0B2', '누적 볼륨 1,000kg', '볼륨', ['volume', 1000]], vol10t: ['10톤 덤프', '#FFB74D', '누적 볼륨 10,000kg', '볼륨', ['volume', 10000]],
+    vol50t: ['코끼리 열 마리', '#FFA040', '누적 볼륨 50,000kg', '볼륨', ['volume', 50000]], vol100t: ['100톤 클럽', '#FF7043', '누적 볼륨 100,000kg', '볼륨', ['volume', 100000]],
+    vol500t: ['기관차', '#F4511E', '누적 볼륨 500,000kg', '볼륨', ['volume', 500000]], vol1000t: ['천 톤 장인', '#FFD700', '누적 볼륨 1,000,000kg', '볼륨', ['volume', 1000000]],
+    day5t: ['하루 5톤', '#FFAB91', '한 번의 운동에서 볼륨 5,000kg', '볼륨', ['day_volume', 5000]], day10t: ['하루 10톤', '#FF8A65', '한 번의 운동에서 볼륨 10,000kg', '볼륨', ['day_volume', 10000]],
+    heavy100: ['세 자릿수 클럽', '#E0E0E0', '100kg 이상으로 1회 이상', '무게', ['heaviest', 100]], heavy150: ['150 클럽', '#CFD8DC', '150kg 이상으로 1회 이상', '무게', ['heaviest', 150]],
+    heavy200: ['200 클럽', '#FFD700', '200kg 이상으로 1회 이상', '무게', ['heaviest', 200]],
+    sets1000: ['천 세트', '#A5D6F7', '누적 1,000세트', '무게', ['sets', 1000]], sets5000: ['오천 세트', '#7FB8F0', '누적 5,000세트', '무게', ['sets', 5000]],
+    reps10k: ['만 번의 반복', '#B2DFDB', '누적 10,000회 반복', '무게', ['reps', 10000]], reps100k: ['십만 번의 반복', '#80CBC4', '누적 100,000회 반복', '무게', ['reps', 100000]],
+    hrs10: ['열 시간의 땀', '#F8BBD0', '누적 운동 10시간', '시간', ['hours', 10]], hrs50: ['쉰 시간 수련', '#F48FB1', '누적 운동 50시간', '시간', ['hours', 50]],
+    hrs100: ['백 시간 장인', '#EC6FA0', '누적 운동 100시간', '시간', ['hours', 100]], hrs500: ['오백 시간의 내공', '#FFD54F', '누적 운동 500시간', '시간', ['hours', 500]],
+    long90: ['90분 풀타임', '#CE93D8', '한 번에 90분 이상 운동', '시간', ['longest_min', 90]], long120: ['두 시간 완주', '#BA68C8', '한 번에 2시간 이상 운동', '시간', ['longest_min', 120]],
+    early5: ['새벽을 여는 사람', '#FFF59D', '새벽 4~7시에 시작한 운동 5회', '때', ['early', 5]], early30: ['미라클 모닝', '#FFEE58', '새벽 4~7시에 시작한 운동 30회', '때', ['early', 30]],
+    night5: ['올빼미', '#9FA8DA', '밤 10시~새벽 3시에 시작한 운동 5회', '때', ['night', 5]], night30: ['심야 체육관', '#7986CB', '밤 10시~새벽 3시에 시작한 운동 30회', '때', ['night', 30]],
+    wkend10: ['주말 전사', '#FFCC80', '주말 운동 10회', '때', ['weekend', 10]], wkend50: ['주말의 지배자', '#FFB74D', '주말 운동 50회', '때', ['weekend', 50]],
+    comeback: ['다시 돌아온 사람', '#A5D6A7', '2주 넘게 쉬었다가 다시 운동', '때'],
+    half_year: ['반년 동행', '#90CAF9', '첫 운동 뒤 6개월, 최근 30일 안에도 운동', '때', ['days', 180]], one_year: ['1주년', '#FFD700', '첫 운동 뒤 1년, 최근 30일 안에도 운동', '때', ['days', 365]],
+    parts5: ['골고루 단련', '#C5E1A5', '서로 다른 부위 5곳 운동', '다양함', ['parts', 5]], parts7: ['빈틈없는 몸', '#AED581', '서로 다른 부위 7곳 운동', '다양함', ['parts', 7]],
+    sports3: ['다재다능', '#80DEEA', '서로 다른 종목 3가지', '다양함', ['sports', 3]], sports5: ['만능 스포츠인', '#4DD0E1', '서로 다른 종목 5가지', '다양함', ['sports', 5]],
+    pub10: ['함께 달리는 사람', '#FFAB91', '공개한 운동 10회', '다양함', ['public', 10]], pub50: ['커뮤니티의 얼굴', '#FF8A65', '공개한 운동 50회', '다양함', ['public', 50]] };
+  var TITLE_GROUPS = ['오늘의 순위', '횟수', '연속', '볼륨', '무게', '시간', '때', '다양함'];
   /* 닉네임의 「나의 색」: 화면에 나온 닉네임들을 모아 한 번에 색을 물어보고(wk_colors), 받은 색을 그 자리에서 입힙니다.
      서버 규칙(SQL 1111)이 없으면 조용히 지나가고 닉네임은 기본 색으로 보입니다. */
   var NC = { map: {}, asked: {}, q: [], t: 0, off: false, mine: null };
@@ -799,12 +842,17 @@
       h += '</div>';
     }
     var own = (tt && tt.owned) || [], cur = c.cm && c.cm.title_key;
-    h += '<div class="card"><h2>내 타이틀</h2><p class="sub">얻은 타이틀 중 하나를 대표로 정하면 커뮤니티에서 <b>[대표 타이틀] 닉네임</b>으로 보입니다. 타이틀은 내 기록에 따라 자동으로 받습니다.</p><div class="list">'
-      + Object.keys(TITLES).map(function (k) {
-        var on = own.indexOf(k) >= 0, t = TITLES[k];
-        return '<div class="li"><div><b style="color:' + (on ? t[1] : 'var(--mid)') + '">[' + esc(t[0]) + ']</b>' + (cur === k ? ' <span class="badge">대표</span>' : '') + '<div class="sub">' + (on ? '획득 · ' : '미획득 · ') + esc(t[2]) + '</div></div>'
-          + (on && cur !== k ? '<button class="btn sm" data-act="ttlSet" data-v="' + k + '">대표로 설정</button>' : '') + '</div>';
-      }).join('') + '</div>' + (cur ? '<button class="btn sm" data-act="ttlSet" data-v="" style="margin-top:10px">대표 타이틀 해제</button>' : '') + '</div>';
+    var st = (tt && tt.stats) || {}, keys = Object.keys(TITLES), nOwn = keys.filter(function (k) { return own.indexOf(k) >= 0; }).length;
+    function tcard(k) {
+      var on = own.indexOf(k) >= 0, t = TITLES[k], pg = '';
+      if (!on && t[4] && st[t[4][0]] != null) { var pc = Math.max(0, Math.min(100, Math.round(st[t[4][0]] / t[4][1] * 100))); pg = '<span class="tt-pg"><u style="width:' + pc + '%"></u></span>'; }
+      return '<button type="button" class="tt' + (on ? ' on' : '') + (cur === k ? ' cur' : '') + '"' + (on ? ' data-act="ttlSet" data-v="' + (cur === k ? '' : k) + '" style="--tc:' + t[1] + '"' : ' disabled') + ' title="' + esc(t[2]) + '"><b>' + esc(t[0]) + '</b><small>' + esc(t[2]) + '</small>' + pg + (cur === k ? '<i>대표</i>' : '') + '</button>';
+    }
+    h += '<div class="card"><div class="wkh"><h2>내 타이틀 <span class="tt-n">' + nOwn + ' / ' + keys.length + '</span></h2><details class="wki"><summary aria-label="자세히">i</summary><p class="sub">타이틀은 내 기록에 따라 자동으로 받습니다. 얻은 타이틀을 누르면 대표로 정해지고, 커뮤니티에서 <b>[대표 타이틀] 닉네임</b>으로 보입니다. 대표 타이틀을 다시 누르면 해제됩니다. 아직 얻지 못한 타이틀의 막대는 지금까지의 진행 정도입니다.</p></details></div>'
+      + TITLE_GROUPS.map(function (g) {
+        var ks = keys.filter(function (k) { return TITLES[k][3] === g; }); if (!ks.length) return '';
+        return '<div class="tt-g">' + esc(g) + '</div><div class="tts">' + ks.map(tcard).join('') + '</div>';
+      }).join('') + '</div>';
     return h;
   }
   function viewExpert() {
