@@ -1,4 +1,4 @@
-/* DATASMITH 7일 무료 체험 종료 안내 → 설문 → 플랜 추천 → Redeem Code 자동 발급 (v3.9.1, SQL 1085)
+/* DATASMITH 7일 무료 체험 종료 안내 → 설문 → 플랜 추천 → 이용 코드 자동 발급 (v3.9.1, SQL 1085)
    · 체험이 끝났고 다른 이용 권한이 없는 입문 이용자에게만, 페이지를 열 때마다(새로고침 포함) 안내를 띄웁니다.
      「닫기」는 지금 보고 있는 화면에서만 닫히고, 며칠씩 숨기는 기능은 없습니다.
    · 표시 여부·추천·발급은 모두 서버(ds_trial_state · ds_trial_survey_submit · ds_trial_issue_code)가 정합니다. SQL 이 없으면 아무것도 표시하지 않습니다.
@@ -99,17 +99,17 @@
     var already = issued && !issued.redeemed;
     if (!st.enabled && !already) return vUpgrade();
     open('<div class="k">입문</div><h2 id="ds-te-h">7일 무료 체험이 끝났습니다</h2>'
-      + '<p>' + (st.ended_at ? day(st.ended_at) + '에 개인 7일 무료 체험이 끝났습니다. ' : '') + '지금은 유료화 전이라, 짧은 설문에 답해 주시면 계속 쓸 수 있는 <b>Redeem Code</b>를 이 계정에 바로 드립니다.</p>'
+      + '<p>' + (st.ended_at ? day(st.ended_at) + '에 개인 7일 무료 체험이 끝났습니다. ' : '') + '지금은 유료화 전이라, 짧은 설문에 답해 주시면 계속 쓸 수 있는 <b>이용 코드</b>를 이 계정에 바로 드립니다.</p>'
       + (st.biz_family ? '<p class="fine" style="margin-top:0">Business 패밀리(초대받은 사업장) 이용은 이와 상관없이 그대로 유지됩니다.</p>' : '')
       + (already ? '<div class="card"><b>' + esc(TIER[issued.tier] || issued.tier) + ' 멤버십이 준비돼 있습니다</b><span>아직 시작하지 않았습니다 · 이 계정 전용 코드(…' + esc(issued.code_hint || '') + ')</span></div>' : '')
-      + '<div class="act">' + (already ? '<button class="bt pri" data-a="apply">지금 바로 시작하기</button>' : st.survey_done && rec ? '<button class="bt pri" data-a="torec">Redeem Code 요청하기</button>' : '<button class="bt pri" data-a="survey">Redeem Code 요청하기</button>')
+      + '<div class="act">' + (already ? '<button class="bt pri" data-a="apply">지금 바로 시작하기</button>' : st.survey_done && rec ? '<button class="bt pri" data-a="torec">이용 코드 요청하기</button>' : '<button class="bt pri" data-a="survey">이용 코드 요청하기</button>')
       + '<button class="x" data-a="close">닫기</button></div>'
       + '<p class="fine">닫으면 다음에 페이지를 열 때 다시 보입니다. 「7일간 다시 보지 않기」를 누르면 7일 동안 보이지 않습니다. 베타 기간의 무료 코드 제공 정책은 상시 변경되거나 종료될 수 있습니다. ' + RECALL + '</p>');
   }
   function vReview(reason, svcs, status, note) {
     if (status === 'rejected') {
       return open('<div class="k">팀 확인</div><h2 id="ds-te-h">이번에는 발급이 어렵습니다</h2>'
-        + '<p>' + esc(note || '확인한 결과 이번에는 Redeem Code를 발급해 드리기 어렵습니다.') + '</p>'
+        + '<p>' + esc(note || '확인한 결과 이번에는 이용 코드를 발급해 드리기 어렵습니다.') + '</p>'
         + '<div class="act"><button class="bt pri" data-a="chat">메신저로 문의하기</button><button class="x" data-a="close">닫기</button></div>'
         + '<p class="fine">메신저가 열리지 않으면 admin@datasmith.co.kr 로 보내 주세요.</p>');
     }

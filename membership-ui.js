@@ -1,5 +1,5 @@
 /* DATASMITH 멤버십 공통 UI — 가입 마법사·계정 페이지가 함께 사용합니다.
-   현재는 결제 없음: 유료 멤버십(견습/숙련/장인)은 Redeem Code로만 활성화됩니다. */
+   현재는 결제 없음: 유료 멤버십(견습/숙련/장인)은 이용 코드로만 활성화됩니다. */
 (function () {
   var ALL = ['asset', 'pet', 'cv', 'workout'];   /* 서버(tier_info)에서 받은 목록으로 자동 갱신됩니다 */
   var LABEL = { asset: '내 자산 (Asset)', pet: '반려동물 (Pet)', cv: '이력서 (CV)', workout: '운동 (Workout)', envelope: '경조사 (Envelope)', business: '매출·손익 (Business)' };
@@ -167,7 +167,7 @@
     }).catch(function () {});
   }
 
-  /* Redeem Code 입력 화면 — 곧을 제공한 문구 그대로 */
+  /* 이용 코드 입력 화면 — 곧을 제공한 문구 그대로 */
   function renderRedeemPanel(el, tier, opts) {
     opts = opts || {};
     var p = PLANS[tier] || PLANS.plus;
