@@ -7,7 +7,7 @@
   'use strict';
   if (window.__DS_CAL__) return; window.__DS_CAL__ = true;
 
-  var ORDER = ['asset', 'pet', 'cv', 'workout', 'envelope', 'business', 'mine'];
+  var ORDER = ['asset', 'pet', 'cv', 'workout', 'envelope', 'business', 'mine', 'shared'];
   var SVC = {
     asset: { l: 'A', n: 'Asset', k: '내 자산', d: '#8FBFE3', c: '#2E6E99' },
     pet: { l: 'P', n: 'Pet', k: '반려동물', d: '#7FD1B9', c: '#0F4A3F' },
@@ -15,12 +15,13 @@
     workout: { l: 'W', n: 'Workout', k: '운동', d: '#F0A58F', c: '#9A3D2B' },
     envelope: { l: 'E', n: 'Envelope', k: '경조사', d: '#D79AAE', c: '#94506A' },
     business: { l: 'B', n: 'Business', k: '매출·손익', d: '#E8B04B', c: '#8A5F10' },
-    mine: { l: '', n: '내 일정', d: '#C3B4F2', c: '#6E58B8' }
+    mine: { l: '', n: '내 일정', d: '#C3B4F2', c: '#6E58B8' },
+    shared: { l: '', n: '공유받은 일정', d: '#9AD0E0', c: '#2C6C80' }   /* 연결된 계정이 「캘린더 공유」를 켠 경우에만(SQL 1123). 보기 전용 */
   };
   var WD = ['일', '월', '화', '수', '목', '금', '토'];
   var DAYS = 14;
   var H = null, root = null;
-  var hidden = {}, prefsTable = true, mineTable = true;
+  var hidden = {}, prefsTable = true, mineTable = true, sharedFn = true, sharedSeen = false;
   var start = null, sel = null, mode = 'event', busy = false;
   var base = [];                 // 날짜와 무관하게 한 번 읽는 것(반복·예정)
   var ranged = {};               // 기간별로 읽는 것: key → items
@@ -113,6 +114,11 @@
       if (r.error) { if (/ds_calendar_items|schema cache|PGRST20[25]|does not exist/i.test(r.error.message + ' ' + r.error.code)) { mineTable = false; return; } throw r.error; }
       (r.data || []).forEach(function (x) { mine[x.id] = x; });
     }).catch(function () {}));
+    /* 연결된 계정이 공유한 일정(보기 전용). 서버 준비 전(SQL 1123 실행 전)이면 조용히 건너뜁니다 */
+    if (sharedFn) jobs.push(H.sb.rpc('ds_calendar_shared', { p_from: a, p_to: b }).then(function (r) {
+      if (r.error) { if (/ds_calendar_shared|schema cache|PGRST20[25]|does not exist/i.test(r.error.message + ' ' + r.error.code)) sharedFn = false; return; }
+      (Array.isArray(r.data) ? r.data : []).forEach(function (x) { if (!x || !x.day) return; sharedSeen = true; push(out, 'shared', parse(x.day), x.title || '일정', (x.owner || '연결된 계정') + (x.at_time ? ' · ' + x.at_time : ''), '/account.html#share'); });
+    }).catch(function () {}));
     return Promise.all(jobs).then(function () { ranged[key] = out; });
   }
 
@@ -152,10 +158,12 @@
     filter: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>',
     x: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
     check: '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+    people: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5"/><path d="M16 5.5a3 3 0 0 1 0 5.5M18 14.5c1.8.7 3 2.300 3 4.500"/></svg>',
     memo: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v11l-5 5H5z"/><path d="M14 20v-5h5"/></svg>'
   };
   function badge(k) {
     if (k === 'mine') return '<span class="cb mine" aria-hidden="true">' + ICON.memo + '</span>';
+    if (k === 'shared') return '<span class="cb" style="color:var(--cal-shared)" aria-hidden="true">' + ICON.people + '</span>';
     /* 서비스 마크: 화면 위쪽·홈과 같은 「/ + 그림」(DS_LOGO). 내 일정은 메모 그림 */
     var lg = (window.DS_LOGO && window.DS_LOGO.bare) ? window.DS_LOGO.bare(k, 14) : '';
     return '<span class="cb" style="--sc:var(--cal-' + k + ')" aria-hidden="true">' + (lg || (SVC[k].l + '<i>/</i>')) + '</span>';
@@ -228,7 +236,7 @@
     document.head.appendChild(s);
   }
 
-  function visibleSvcs() { return ORDER.filter(function (k) { return k === 'mine' ? mineTable : ok(k); }); }
+  function visibleSvcs() { return ORDER.filter(function (k) { return k === 'mine' ? mineTable : k === 'shared' ? (sharedFn && sharedSeen) : ok(k); }); }
 
   function render() {
     if (!root) return;
@@ -257,7 +265,7 @@
     var flt = '';
     if (root.dataset.flt === '1') {
       flt = '<div class="flt" role="group" aria-label="캘린더에 보일 서비스"><p>누르면 캘린더에서 숨기거나 다시 보입니다. 기록은 그대로입니다.</p>' + visibleSvcs().map(function (k) {
-        return '<button type="button" class="fc" data-tog="' + k + '" aria-pressed="' + !hidden[k] + '" style="--sc:var(--cal-' + k + ')">' + ((k !== 'mine' && window.DS_LOGO && window.DS_LOGO.bare) ? '<span class="fl">' + window.DS_LOGO.bare(k, 13) + '</span>' : '<i></i>') + esc(SVC[k].k || SVC[k].n) + '</button>';
+        return '<button type="button" class="fc" data-tog="' + k + '" aria-pressed="' + !hidden[k] + '" style="--sc:var(--cal-' + k + ')">' + ((k !== 'mine' && k !== 'shared' && window.DS_LOGO && window.DS_LOGO.bare) ? '<span class="fl">' + window.DS_LOGO.bare(k, 13) + '</span>' : '<i></i>') + esc(SVC[k].k || SVC[k].n) + '</button>';
       }).join('') + '</div>'
         + (mineTable ? '<div class="flt" role="group" aria-label="내 일정 알림"><p>내 일정을 전날 한 번, 당일 한 번 알려 드립니다. 브라우저 알림이 켜져 있어야 받을 수 있고, 조금 늦게 올 수 있습니다.</p>'
           + '<button type="button" class="fc" data-rm="on" aria-pressed="' + rem.on + '">' + (rem.on ? '알림 켬' : '알림 끔') + '</button>'
