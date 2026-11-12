@@ -35,12 +35,43 @@
   function flowsOf(sport) { return S.flows.filter(function (f) { return f.sport === sport; }); }
   function summ(f) { return f.steps.length + String(f.steps[0].n).replace(/^\d+/, '') + ' · ' + fieldsOf(f).map(function (x) { return x.l + (x.u ? '(' + x.u + ')' : ''); }).join(', '); }
 
+
+  /* ---------- 종목별 그림(헬스의 몸 그림처럼, 다른 종목도 한눈에 알아보도록) ----------
+     기본 종목 5개는 그 종목의 경기장 그림, 「기타」와 직접 추가한 종목은 종목을 알 수 없으므로 구간 블록 그림(형식만). */
+  function sportArt(sport) {
+    var a = 'fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"', g = 'var(--gold)';
+    var B = {
+      golf: '<path ' + a + ' d="M8 78c20-10 40-12 62-8s46 6 82-4" opacity=".5"/><ellipse cx="112" cy="70" rx="26" ry="7" ' + a + ' opacity=".7"/><path ' + a + ' d="M112 70V22"/><path d="M112 22l24 8-24 8z" fill="' + g + '"/><circle cx="112" cy="70" r="2.4" fill="currentColor"/><circle cx="52" cy="72" r="4" fill="' + g + '"/><path ' + a + ' stroke-dasharray="2 5" d="M56 70c14-22 34-26 52-2" opacity=".7"/>',
+      baseball: '<path ' + a + ' d="M80 84L36 48l44-36 44 36z" opacity=".8"/><path ' + a + ' d="M20 48A60 60 0 0 1 140 48" opacity=".4"/><rect x="75" y="79" width="10" height="10" transform="rotate(45 80 84)" fill="' + g + '"/><rect x="119" y="43" width="10" height="10" transform="rotate(45 124 48)" fill="currentColor"/><rect x="75" y="7" width="10" height="10" transform="rotate(45 80 12)" fill="currentColor"/><rect x="31" y="43" width="10" height="10" transform="rotate(45 36 48)" fill="currentColor"/><circle cx="80" cy="50" r="4" ' + a + '/>',
+      soccer: '<rect x="10" y="12" width="140" height="72" rx="4" ' + a + ' opacity=".8"/><path ' + a + ' d="M80 12v72" opacity=".8"/><circle cx="80" cy="48" r="13" ' + a + '/><path ' + a + ' d="M10 30h18v36H10M150 30h-18v36h18" opacity=".7"/><circle cx="80" cy="48" r="3.5" fill="' + g + '"/>',
+      tennis: '<rect x="14" y="14" width="132" height="68" ' + a + ' opacity=".8"/><path ' + a + ' d="M14 26h132M14 70h132M46 26v44M114 26v44M46 48h68" opacity=".6"/><path d="M80 8v80" stroke="' + g + '" stroke-width="2.4" stroke-linecap="round"/><circle cx="58" cy="38" r="3.5" fill="' + g + '"/>',
+      running: '<rect x="12" y="16" width="136" height="64" rx="32" ' + a + ' opacity=".8"/><rect x="24" y="28" width="112" height="40" rx="20" ' + a + ' opacity=".5"/><path d="M44 22h72" stroke="' + g + '" stroke-width="3.2" stroke-linecap="round"/><circle cx="120" cy="22" r="4.5" fill="' + g + '"/><path ' + a + ' d="M80 16v12" opacity=".8"/>'
+    };
+    var body = B[sport];
+    if (!body) { body = ''; for (var i = 0; i < 6; i++) body += '<rect x="' + (14 + i * 23) + '" y="' + (58 - (i % 3) * 12) + '" width="17" height="' + (26 + (i % 3) * 12) + '" rx="4" ' + (i === 2 ? 'fill="' + g + '"' : a + ' opacity=".7"') + '/>'; }
+    return '<svg class="spa" viewBox="0 0 160 96" aria-hidden="true">' + body + '</svg>';
+  }
+  function sportHero(sport) {
+    var nm = SPORT_KO[sport] || sport, ds = S.sessions.filter(function (x) { return x.ended_at && x.sport === sport; });
+    var sec = ds.reduce(function (a, x) { return a + (x.duration_sec || 0); }, 0), last = ds.length ? ds.slice().sort(function (a, b) { return a.started_at < b.started_at ? 1 : -1; })[0] : null;
+    return '<div class="card sph">' + sportArt(sport) + '<div class="sph-t"><b>' + esc(nm) + '</b><div class="sph-s"><span><em>' + ds.length + '</em>회</span><span><em>' + (sec ? C.mins(sec) : '0분') + '</em></span><span>' + (last ? '마지막 <em>' + C.dlabel(last.started_at) + '</em>' : '아직 기록 없음') + '</span></div></div></div>';
+  }
+  /* 기록 방식 한 장: 이름 + 구간 점(예: 18홀 = 점 18개) + 기록 항목 알약(단위·GPS 표시) + 단추 */
+  function flowCard(d, badges, btns) {
+    var n = Math.max(1, d.n | 0), cells = '';
+    for (var i = 0; i < Math.min(n, 24); i++) cells += '<i></i>';
+    return '<div class="flc"><div class="flc-h"><b>' + esc(d.name) + '</b>' + (badges || '') + '</div>'
+      + '<div class="flc-seg" aria-hidden="true"><span class="flc-n">' + n + esc(d.unit || '구간') + '</span><span class="flc-dots">' + cells + (n > 24 ? '<em>+' + (n - 24) + '</em>' : '') + '</span></div>'
+      + '<div class="flc-f">' + d.f.map(function (x) { return '<span>' + esc(x.l) + (x.u ? '<em>' + esc(x.u) + '</em>' : '') + (x.p ? '<u>GPS</u>' : '') + '</span>'; }).join('') + '</div>'
+      + '<div class="flc-b">' + btns + '</div></div>';
+  }
+
   /* ---------- 입력 탭 (타 종목) ---------- */
   function input(sport) {
     var h = '', fl = S.ext.flow ? flowsOf(sport) : [];
     if (S.ext.flow) {
-      h += '<h3 class="sec">내 기록 방식</h3>';
-      h += fl.length ? '<div class="list">' + fl.map(function (f) { return '<div class="li"><div><b>' + esc(f.name) + '</b><div class="sub">' + esc(summ(f)) + '</div></div><button class="btn sm pri" data-act="flStart" data-v="' + f.id + '">시작</button></div>'; }).join('') + '</div>'
+      h += sportHero(sport) + '<h3 class="sec">내 기록 방식</h3>';
+      h += fl.length ? '<div class="flcs">' + fl.map(function (f) { return flowCard(defOf(f), '', '<button class="btn pri" data-act="flStart" data-v="' + f.id + '">시작</button>'); }).join('') + '</div>'
         : '<p class="sub">아직 만든 방식이 없습니다. <b>관리</b> 탭에서 예시(골프 18홀 등)를 추가하거나 직접 만들 수 있습니다.</p>';
       h += '<button class="btn" data-act="flGoManage" style="margin:10px 0 14px">+ 방식 만들기·불러오기</button>';
     }
@@ -249,14 +280,15 @@
       h += '<div class="card" style="border-color:var(--gold)"><h2>처음이세요? 헬스 예시로 만들어 볼까요</h2><p class="sub">빈 칸에 예시가 자동으로 채워지는 1분 튜토리얼입니다. 이름 → 구간 → 기록 항목을 정하고, 만든 방식이 어떻게 진행되는지 미리보기까지 해 볼 수 있습니다.</p><button class="btn pri" data-act="flTour" style="width:100%">튜토리얼 시작</button></div>';
       if (!C.lsGet('wk-ftour')) setTimeout(function () { if (S.tab === 'manage' && S.msport === sport && !document.querySelector('.ov') && !C.lsGet('wk-ftour')) tutorial(); }, 400);
     }
-    h += '<div class="card"><h2>' + esc(nm) + ' · 내 기록 방식 (' + fl.length + ')</h2>';
-    h += fl.length ? '<div class="list">' + fl.map(function (f) {
-      return '<div class="li" style="display:block"><div><b>' + esc(f.name) + '</b>' + (f.is_public ? ' <span class="badge">공유 중</span>' : '') + (f.source_id ? ' <span class="badge">불러온 방식</span>' : '') + '<div class="sub">' + esc(summ(f)) + '</div></div><div class="row" style="margin:8px 0 0;gap:6px;flex-wrap:wrap"><button class="btn sm" data-act="flPv" data-v="' + f.id + '">미리보기</button><button class="btn sm" data-act="flEdit" data-v="' + f.id + '">수정</button><button class="btn sm" data-act="flPub" data-v="' + f.id + '">' + (f.is_public ? '공유 끄기' : '공유') + '</button><button class="btn sm dng" data-act="flDel" data-v="' + f.id + '">삭제</button></div></div>';
-    }).join('') + '</div>' : '<p class="sub">아직 만든 방식이 없습니다. 아래 예시로 시작하거나 직접 만들어 보세요.</p>';
+    h += sportHero(sport) + '<div class="card"><h2>내 기록 방식 (' + fl.length + ')</h2>';
+    h += fl.length ? '<div class="flcs">' + fl.map(function (f) {
+      return flowCard(defOf(f), (f.is_public ? ' <span class="badge">공유 중</span>' : '') + (f.source_id ? ' <span class="badge">불러온 방식</span>' : ''),
+        '<button class="btn sm" data-act="flPv" data-v="' + f.id + '">미리보기</button><button class="btn sm" data-act="flEdit" data-v="' + f.id + '">수정</button><button class="btn sm" data-act="flPub" data-v="' + f.id + '">' + (f.is_public ? '공유 끄기' : '공유') + '</button><button class="btn sm dng" data-act="flDel" data-v="' + f.id + '">삭제</button>');
+    }).join('') + '</div>' : '<p class="sub">아직 만든 방식이 없습니다. 아래 예시로 시작하거나 직접 만들어 보십시오.</p>';
     h += '<button class="btn pri" data-act="flNew" style="margin-top:10px;width:100%">+ 방식 직접 만들기</button></div>';
-    h += '<div class="card"><h2>예시로 시작하기</h2><p class="sub">' + esc(nm) + '에 맞는 예시입니다. 「미리보기」로 먼저 체험하고, 마음에 들면 「추가」를 눌러 주세요. 추가한 뒤 자유롭게 고칠 수 있습니다.</p><div class="list">' + ps.map(function (p, i) {
-      return '<div class="li" style="display:block"><div><b>' + esc(p.name) + '</b><div class="sub">' + p.n + p.unit + ' · ' + esc(p.f.map(function (x) { return x.l; }).join(', ')) + '</div></div><div class="row" style="margin:8px 0 0;gap:6px"><button class="btn sm" data-act="flPrePv" data-v="' + i + '">미리보기</button><button class="btn sm pri" data-act="flPreset" data-v="' + i + '">추가</button></div></div>';
-    }).join('') + '</div><button class="btn" data-act="flTour" style="margin-top:10px">튜토리얼 보기 (헬스 예시)</button></div>';
+    h += '<div class="card"><div class="wkh"><h2>예시로 시작하기</h2><details class="wki"><summary aria-label="자세히">i</summary><p class="sub">' + esc(nm) + '에 맞는 예시입니다. 「미리보기」로 먼저 체험하고, 마음에 들면 「추가」를 눌러 주십시오. 추가한 뒤 자유롭게 고칠 수 있습니다.</p></details></div><div class="flcs">' + ps.map(function (p, i) {
+      return flowCard(p, '', '<button class="btn sm" data-act="flPrePv" data-v="' + i + '">미리보기</button><button class="btn sm pri" data-act="flPreset" data-v="' + i + '">추가</button>');
+    }).join('') + '</div><button class="btn sm" data-act="flTour" style="margin-top:12px">튜토리얼 보기 (헬스 예시)</button></div>';
     h += '<div class="card"><h2>다른 사람이 만든 방식 불러오기</h2><p class="sub">관리 → 커뮤니티 → 「기록 방식」에서 다른 이용자가 공유한 방식을 내 방식으로 불러올 수 있습니다.</p><button class="btn" data-act="flGoCom">기록 방식 둘러보기</button></div>';
     return h;
   }

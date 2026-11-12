@@ -274,3 +274,23 @@ button,[data-act],.stp input{touch-action:manipulation;-webkit-tap-highlight-col
 @media (max-width:560px){.kvs{grid-template-columns:repeat(2,minmax(0,1fr))}.kvs .kv:last-child{grid-column:1/-1}.kv{padding:12px 12px 10px;border-radius:18px}}
 /* 식단 고리가 넓은 화면에서 찌그러지지 않게 */
 .dring .ring{flex:0 0 132px;width:132px;height:132px}
+/* 종목별 그림 머리 + 기록 방식 카드(헬스 말고 다른 종목도 한눈에) */
+.card.sph{display:flex;align-items:center;gap:16px;padding:14px 16px}
+.spa{flex:none;width:132px;height:auto;color:var(--mid)}
+.sph-t{min-width:0;flex:1}.sph-t>b{font-size:19px;font-weight:800;letter-spacing:-.02em}
+.sph-s{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px;font-size:12px;color:var(--mid)}
+.sph-s em{font-style:normal;font-weight:800;color:var(--ink,inherit);font-size:14px;margin-right:2px}
+.flcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:10px;margin-top:6px}
+.flc{display:flex;flex-direction:column;gap:9px;min-width:0;padding:14px;border-radius:18px;border:1px solid var(--hair);background:var(--bg)}
+.flc-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.flc-h b{font-size:15px;font-weight:800;letter-spacing:-.01em}
+.flc-seg{display:flex;align-items:center;gap:10px}
+.flc-n{flex:none;font-size:12px;font-weight:800;color:var(--gold);min-width:44px}
+.flc-dots{display:flex;flex-wrap:wrap;gap:3px;align-items:center}
+.flc-dots i{width:9px;height:9px;border-radius:3px;background:color-mix(in srgb,var(--gold) 55%,transparent)}
+.flc-dots em{font-style:normal;font-size:10.5px;color:var(--mid);margin-left:3px}
+.flc-f{display:flex;flex-wrap:wrap;gap:6px}
+.flc-f span{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;border:1px solid var(--hair2);font-size:12px;font-weight:600}
+.flc-f em{font-style:normal;font-weight:500;color:var(--mid);font-size:11px}
+.flc-f u{text-decoration:none;font-size:9.5px;font-weight:800;padding:1px 5px;border-radius:999px;background:var(--gold);color:#15110c}
+.flc-b{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}.flc-b .btn.pri:only-child{width:100%}
+@media (max-width:480px){.spa{width:104px}.card.sph{gap:12px}}
