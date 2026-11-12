@@ -17,7 +17,7 @@ const ALL = ['asset', 'pet', 'cv', 'workout', 'envelope', 'business', 'brand'];
     const kinds = key === 'brand' ? ['all'] : NEWSET ? ['hl'] : ['hl', '0', '1', '2', '3', '4'];
     for (const k of kinds) {
       const no = ALL.indexOf(key) + 1, name = key === 'brand' ? '0_DATASMITH_전체' : no + '_' + key + '_' + (NEWSET ? '새기능' : k === 'hl' ? '0_하이라이트' : (+k + 1) + '_기능');
-      await p.goto('file://' + path.join(ROOT, 'intro-media/src/reel.html') + '?s=' + key + '&k=' + k + (NEWSET ? '&set=new' : '')); await p.waitForTimeout(400);
+      await p.goto('file://' + path.join(ROOT, 'intro-media/src/reel.html') + '?s=' + key + '&k=' + k + (NEWSET ? '&set=new&len=30' : '')); await p.waitForTimeout(400);
       const total = await p.evaluate(() => TOTAL), n = Math.round(total * FPS);
       const fd = fs.mkdtempSync(path.join(require('os').tmpdir(), 'reel-'));
       for (let i = 0; i < n; i++) { await p.evaluate(t => render(t), i / FPS); await p.screenshot({ path: path.join(fd, 'f' + String(i).padStart(5, '0') + '.jpg'), type: 'jpeg', quality: 92 }); }

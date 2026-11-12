@@ -304,6 +304,20 @@
   }
 
   /* ---------- 내역 찾기 (키워드 필터) ---------- */
+  /* 메모 낱말 도우미(2026-11-12 대표 지시): 전에 적은 메모에서 자주 쓴 낱말을 보여 주고, 몇 글자만 쳐도 이어서 완성할 수 있게 합니다(이 달과 지난달 내역 기준) */
+  function memoKwBuild(rows) {
+    var cnt = {}, shape = {};
+    (rows || []).forEach(function (e) { var seen = {}; O.kwTokens(e.memo).forEach(function (x) { if (!x.w) return; var k = x.t.toLowerCase(); if (seen[k]) return; seen[k] = 1; cnt[k] = (cnt[k] || 0) + 1; if (!shape[k]) shape[k] = x.t; }); });
+    return Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a] || a.localeCompare(b); }).slice(0, 200).map(function (k) { return shape[k]; });
+  }
+  function memoSgHtml(val) {
+    var kw = S.memoKw || []; if (!kw.length) return '';
+    var m = String(val || '').match(/([^\s,./()\[\]{}:;!?'"~·]*)$/), tok = (m ? m[1] : '').toLowerCase(), used = {};
+    O.kwTokens(val).forEach(function (x) { if (x.w) used[x.t.toLowerCase()] = 1; });
+    var list = tok ? kw.filter(function (k) { return k.toLowerCase().indexOf(tok) === 0 && k.toLowerCase() !== tok; }).concat(kw.filter(function (k) { var l = k.toLowerCase(); return l.indexOf(tok) > 0; })) : kw.filter(function (k) { return !used[k.toLowerCase()]; });
+    list = list.slice(0, 8); if (!list.length) return '';
+    return '<span class="sub" style="margin:0 4px 0 0;align-self:center">' + (tok ? '이어서 쓰기' : '자주 쓴 말') + '</span>' + list.map(function (k) { return '<button type="button" data-act="memokw" data-v="' + esc(k) + '">' + esc(k) + '</button>'; }).join('');
+  }
   function fActive() { return !!(S.f.cat || S.f.word); }
   function allRows() { return (S.rows || []).concat(S.yr ? S.yr.rows : []); }
   function fSrc() { return fActive() && S.f.range === 'y' ? (S.yr ? S.yr.rows : []) : (S.rows || []); }
@@ -363,7 +377,7 @@
       var nm = rs[2] || {};
       if (rs[1].error) throw rs[1].error;
       var rows = rs[0], prev = rs[1].data || [], fixes = rs[3] || [];
-      S.nm = nm; S.rows = rows; S.fixes = fixes;
+      S.nm = nm; S.rows = rows; S.fixes = fixes; S.memoKw = memoKwBuild(rows.concat(prev));
       var cats = activeCats(S.kind), sc = selCat(S.kind), cur = ym(new Date()), dflt = S.month === cur ? today() : mFirst(S.month);
       var fl = S.fill && S.fill.month === S.month ? S.fill : null;
       if (S.entryDate && S.entryDate.slice(0, 7) === S.month) dflt = S.entryDate;
@@ -377,7 +391,7 @@
         [[10000, '+1만'], [50000, '+5만'], [100000, '+10만'], [500000, '+50만'], [1000000, '+100만']].map(function (q) { return '<button type="button" data-act="addamt" data-v="' + q[0] + '">' + q[1] + '</button>'; }).join('') + '<button type="button" data-act="clramt" aria-label="금액 지우기">지움</button></div></div>' +
         '<div class="fld"><label>항목</label>' + (cats.length ? '<div class="chips c">' + cats.map(function (c) { return '<button type="button" data-act="cat" data-v="' + c.id + '" aria-pressed="' + (c.id === sc) + '">' + esc(c.name) + '</button>'; }).join('') + '</div>' : '<p class="sub">이 구분에 항목이 없습니다. 「항목」 탭에서 먼저 추가해 주시길 바랍니다.</p>') + '</div>' +
         '<div class="fld"><label>날짜</label>' + dateCtl('e-date', dflt) + '</div>' +
-        '<details class="memo"' + (fl && fl.memo ? ' open' : '') + '><summary>메모 추가 (선택)</summary><input class="in" id="e-memo" maxlength="200" placeholder="예: 점심 매출 합계" style="margin-top:8px" value="' + esc(fl ? fl.memo : '') + '"></details>' +
+        '<div class="fld" style="margin-top:12px"><label for="e-memo">메모 (선택)</label><input class="in" id="e-memo" maxlength="200" placeholder="예: 점심 매출 합계" autocomplete="off" value="' + esc(fl ? fl.memo : '') + '"><div id="e-memo-sg" class="chips" style="margin-top:8px" aria-live="polite">' + memoSgHtml(fl ? fl.memo : '') + '</div></div>' +
         '<button class="btn pri" data-act="save" style="width:100%;min-height:50px;margin-top:14px;font-size:15px"' + (cats.length ? '' : ' disabled') + '>저장</button></div>';
       // 지난달 고정비 불러오기: 지난달에는 있고 이번 달에는 아직 없는 고정 운영비
       var cand = S.cats.filter(function (c) { return c.kind === 'expense' && c.behavior === 'fixed' && !c.archived; }).map(function (c) {
@@ -1252,6 +1266,11 @@
         guard(function () { return S.sb.from('biz_members').delete().eq('profile_id', S.pid).eq('user_id', S.uid).then(function (r) { if (r.error) throw r.error; toast('사업장에서 나갔습니다'); S.pid = null; return loadProfiles().then(loadCats).then(function () { S.tab = 'dash'; render(); }); }); }); });
     },
     tab: function (b) { S.tab = b.dataset.v; S.fill = null; render(); },
+    memokw: function (b) {
+      var i = $('e-memo'), g = $('e-memo-sg'); if (!i) return;
+      i.value = (i.value.replace(/[^\s,./()\[\]{}:;!?'"~·]*$/, '') + b.dataset.v + ' ').slice(0, 200);
+      if (g) g.innerHTML = memoSgHtml(i.value); i.focus();
+    },
     /* 대시보드 수치를 누르면 그 수치를 이루는 내역만 걸러 보여 줍니다(서비스 공통 규칙, 2026-11-12 대표 지시) */
     kgo: function (b) {
       var v = b.dataset.v, T = { revenue: '매출', cogs: '원가', expense: '운영비', gp: '매출과 원가', all: '전체' }[v] || '전체';
@@ -1527,6 +1546,7 @@
     });
     root().addEventListener('keydown', function (e) { var r = e.target.closest && e.target.closest('.li.tap'); if (r && e.target === r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); r.click(); } });
     root().addEventListener('click', function (e) { var b = e.target.closest('[data-act]'); if (!b || b.disabled) return; var f = ACT[b.getAttribute('data-act')]; if (f) f(b); });
+    root().addEventListener('input', function (e) { if (e.target && e.target.id === 'e-memo') { var g = $('e-memo-sg'); if (g) g.innerHTML = memoSgHtml(e.target.value); } });
     root().addEventListener('change', function (e) {
       if (e.target.id === 'psel') { S.pid = e.target.value; S.f = { cat: '', word: '', range: 'm' }; S.fill = null; lsSet('biz.pid', S.pid); loadCats().then(render).catch(fail); }
       else if (e.target.id === 'e-cat') {}
