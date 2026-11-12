@@ -21,6 +21,7 @@
 - `node scripts/check-*.js` 와 `node scripts/security-scan.js` 실행.
 - 답변마다: 미뤄 둔 일과 서버·GitHub 에서 발견한 불안정 요소를 쉬운 말로 다시 알려 준다.
 - SQL 안내: 파일 링크 + Supabase SQL 편집기 링크 + 순서·필수/선택·되돌리기.
+- **대표가 직접 해야 하는 일에는 항상 바로 가는 링크를 건다**(2026-11-12 대표 지시): 어느 화면에서 무엇을 누르는지 순서대로 적고, 그 화면의 주소를 링크로. 자주 쓰는 곳 — GitHub 비밀값 https://github.com/kdt92bg7g9-dot/datasmith/settings/secrets/actions · GitHub 사용량 https://github.com/settings/billing/usage · GitHub 예산 https://github.com/settings/billing/budgets · 배포 기록 https://github.com/kdt92bg7g9-dot/datasmith/actions · Supabase 운영 비밀값 https://supabase.com/dashboard/project/rnyfvhttbqkuaixotloc/functions/secrets · Supabase 스테이징 비밀값 https://supabase.com/dashboard/project/ocxnznvfunoorxyrfjnl/functions/secrets
 
 SQL 실행 (Supabase 연결 사용 — 2026-11-11 대표 지시)
 - 대표에게 붙여 넣기를 부탁하지 않고, Supabase 연결(커넥터)로 직접 실행한다. 연결 도구가 안 보이면 대표에게 도구 메뉴에서 Supabase를 켜 달라고 한다.
