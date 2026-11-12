@@ -306,3 +306,9 @@ button,[data-act],.stp input{touch-action:manipulation;-webkit-tap-highlight-col
 .cadj{display:grid;grid-template-columns:auto auto auto;justify-content:center;align-items:center;gap:8px 10px;margin:6px 0 12px}
 .cadj label{text-align:right}.cadj .stp b{min-width:44px}
 .exnote{margin:14px 0 0;padding:10px 12px;border:1px dashed var(--hair2);border-radius:12px}
+
+/* 운동 중 진행 현황: 종목·세트·목표를 칸으로 나눠 한눈에(지금 세트만 포인트 색) */
+.exst{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.exst span{display:inline-flex;align-items:baseline;gap:4px;padding:6px 12px;border-radius:999px;border:1px solid var(--hair2);font-size:14px;color:var(--mid)}
+.exst b{font-size:17px;color:var(--ink)}
+.exst .on{border-color:var(--gold);color:var(--ink)}.exst .on b{color:var(--gold)}

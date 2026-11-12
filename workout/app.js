@@ -366,9 +366,9 @@
     }
     var e = curEx(), tot = D.queue.reduce(function (a, x) { return a + x.sets; }, 0), doneN = D.queue.reduce(function (a, x, i) { return a + (i < D.qi ? x.sets : i === D.qi ? D.setNo - 1 : (x.dn || 0)); }, 0);
     h += '<div class="prog"><i style="width:' + Math.min(100, doneN / Math.max(1, tot) * 100) + '%"></i></div><p class="sub" style="text-align:center">전체 ' + doneN + ' / ' + tot + ' 세트 · ' + esc(D.queue.map(function (x, i) { return (i === D.qi ? '▶ ' : '') + x.name; }).join(' · ')) + '</p>';
-    h += '<div class="card ph"><div class="exn"><b>' + esc(e.name) + '</b><span class="sub">' + (D.qi + 1) + '/' + D.queue.length + ' 종목 · ' + D.setNo + '/' + e.sets + ' 세트 · 목표 ' + e.reps + (e.unit === 'sec' ? '초' : '회') + '</span></div>';
+    h += '<div class="card ph"><div class="exn"><b>' + esc(e.name) + '</b><span class="exst"><span>종목 <b class="num">' + (D.qi + 1) + '</b>/' + D.queue.length + '</span><span class="on">세트 <b class="num">' + D.setNo + '</b>/' + e.sets + '</span><span>목표 <b class="num">' + e.reps + '</b>' + (e.unit === 'sec' ? '초' : '회') + '</span></span></div>';
     if (D.phase === 'weight') {
-      h += '<div class="fld" style="margin-top:14px"><label for="w-in">' + D.setNo + '세트 무게는 몇 kg입니까? (맨몸이면 0)</label><input class="in big" id="w-in" inputmode="decimal" value="' + (D.weight || '') + '" placeholder="0"></div>' + (function () {
+      h += '<div class="fld" style="margin-top:14px"><label for="w-in">이번 ' + D.setNo + '세트는 몇 kg으로 하시겠습니까? (맨몸이면 0)</label><input class="in big" id="w-in" inputmode="decimal" value="' + (D.weight || '') + '" placeholder="0"></div>' + (function () {
         /* 지난번 무게 넣기: 이 종목을 마지막으로 했을 때의 같은 세트 무게를 넣습니다. 한 번 누르면 남은 세트도 지난번 세트별 무게로 채워집니다 */
         var ps = prevSets(e.key); if (!ps) return '';
         var d = new Date(ps.day), on = D.prevOn === e.key, pw = prevW(ps, D.setNo);
