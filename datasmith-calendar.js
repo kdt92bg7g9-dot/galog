@@ -9,12 +9,12 @@
 
   var ORDER = ['asset', 'pet', 'cv', 'workout', 'envelope', 'business', 'mine'];
   var SVC = {
-    asset: { l: 'A', n: 'Asset', d: '#8FBFE3', c: '#2E6E99' },
-    pet: { l: 'P', n: 'Pet', d: '#7FD1B9', c: '#0F4A3F' },
-    cv: { l: 'C', n: 'CV', d: '#C0CE7A', c: '#5F6E1E' },
-    workout: { l: 'W', n: 'Workout', d: '#F0A58F', c: '#9A3D2B' },
-    envelope: { l: 'E', n: 'Envelope', d: '#D79AAE', c: '#94506A' },
-    business: { l: 'B', n: 'Business', d: '#E8B04B', c: '#8A5F10' },
+    asset: { l: 'A', n: 'Asset', k: '내 자산', d: '#8FBFE3', c: '#2E6E99' },
+    pet: { l: 'P', n: 'Pet', k: '반려동물', d: '#7FD1B9', c: '#0F4A3F' },
+    cv: { l: 'C', n: 'CV', k: '이력서', d: '#C0CE7A', c: '#5F6E1E' },
+    workout: { l: 'W', n: 'Workout', k: '운동', d: '#F0A58F', c: '#9A3D2B' },
+    envelope: { l: 'E', n: 'Envelope', k: '경조사', d: '#D79AAE', c: '#94506A' },
+    business: { l: 'B', n: 'Business', k: '매출·손익', d: '#E8B04B', c: '#8A5F10' },
     mine: { l: '', n: '내 일정', d: '#C3B4F2', c: '#6E58B8' }
   };
   var WD = ['일', '월', '화', '수', '목', '금', '토'];
@@ -155,7 +155,9 @@
   };
   function badge(k) {
     if (k === 'mine') return '<span class="cb mine" aria-hidden="true">' + ICON.memo + '</span>';
-    return '<span class="cb" style="--sc:var(--cal-' + k + ')" aria-hidden="true">' + SVC[k].l + '<i>/</i></span>';
+    /* 서비스 마크: 화면 위쪽·홈과 같은 「/ + 그림」(DS_LOGO). 내 일정은 메모 그림 */
+    var lg = (window.DS_LOGO && window.DS_LOGO.bare) ? window.DS_LOGO.bare(k, 14) : '';
+    return '<span class="cb" style="--sc:var(--cal-' + k + ')" aria-hidden="true">' + (lg || (SVC[k].l + '<i>/</i>')) + '</span>';
   }
   function css() {
     if (document.getElementById('ds-cal-css')) return;
@@ -215,7 +217,7 @@
       '#ds-cal .flt{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding:10px;border:1px dashed var(--hair);border-radius:14px}',
       '#ds-cal .flt p{width:100%;margin:0 0 2px;font-size:11.5px;color:var(--mid)}',
       '#ds-cal .fc{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--hair);background:none;color:var(--white);font:inherit;font-size:12px;cursor:pointer}',
-      '#ds-cal .fc i{width:8px;height:8px;border-radius:50%;background:var(--sc)}',
+      '#ds-cal .fc i{width:8px;height:8px;border-radius:50%;background:var(--sc)}','#ds-cal .fc .fl{display:inline-flex;align-items:center}','#ds-cal .cb svg{display:block}',
       '#ds-cal .fc[aria-pressed="false"]{opacity:.45;text-decoration:line-through}',
       '#ds-cal .note{font-size:11px;color:var(--mid);margin-top:8px}',
       '.os-hero{display:block}',
@@ -249,12 +251,12 @@
           + '<span class="tx">' + esc(x.title) + '<small>' + esc(x.meta) + '</small></span>'
           + '<button type="button" class="del" data-del="' + r.id + '" aria-label="삭제">' + ICON.x + '</button></div>';
       }
-      return '<a class="it" href="' + esc(x.href) + '">' + badge(x.svc) + '<span class="tx">' + esc(x.title) + '<small>' + esc(SVC[x.svc].n + ' · ' + x.meta) + '</small></span></a>';
+      return '<a class="it" href="' + esc(x.href) + '">' + badge(x.svc) + '<span class="tx">' + esc(x.title) + '<small>' + esc((SVC[x.svc].k || SVC[x.svc].n) + ' · ' + x.meta) + '</small></span></a>';
     }).join('');
     var flt = '';
     if (root.dataset.flt === '1') {
       flt = '<div class="flt" role="group" aria-label="캘린더에 보일 서비스"><p>누르면 캘린더에서 숨기거나 다시 보입니다. 기록은 그대로입니다.</p>' + visibleSvcs().map(function (k) {
-        return '<button type="button" class="fc" data-tog="' + k + '" aria-pressed="' + !hidden[k] + '" style="--sc:var(--cal-' + k + ')"><i></i>' + esc(SVC[k].n) + '</button>';
+        return '<button type="button" class="fc" data-tog="' + k + '" aria-pressed="' + !hidden[k] + '" style="--sc:var(--cal-' + k + ')">' + ((k !== 'mine' && window.DS_LOGO && window.DS_LOGO.bare) ? '<span class="fl">' + window.DS_LOGO.bare(k, 13) + '</span>' : '<i></i>') + esc(SVC[k].k || SVC[k].n) + '</button>';
       }).join('') + '</div>';
     }
     /* 시간 칸은 비워 두지 않고 지금 시각으로 채워 둡니다(대표 지시 2026-11-12). 지우면 「하루 종일」로 저장됩니다. */
