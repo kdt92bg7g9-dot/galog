@@ -68,7 +68,7 @@ begin
   insert into datasmith_cv.mail_log (owner_id, n_to, with_pdf, code) values (v_uid, p_n, coalesce(p_pdf, false), v_code) returning id into v_id;
   if v_cost > 0 then
     insert into public.ds_credit_ledger(user_id, amount, kind, note, created_by) values (v_uid, -v_cost, 'spend_cv_mail', 'CV 이력서 메일 ' || v_over || '명 추가 전송', v_uid);
-    delete from datasmith_cv.mail_credit_ok where owner_id = v_uid;
+    update datasmith_cv.mail_credit_ok set until = now() - interval '1 second' where owner_id = v_uid;   -- 허락은 한 번만 쓰임(줄을 지우지 않고 기한을 끝냄)
   end if;
   return jsonb_build_object('id', v_id, 'name', v_name, 'role', v_role, 'reply_to', v_email, 'code', v_code, 'left', greatest(0, v_lim - v_used - p_n), 'credit_used', v_cost);
 end $fn$;
