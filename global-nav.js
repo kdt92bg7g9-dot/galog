@@ -139,6 +139,8 @@ window.DS_LOGO = (function () {
 /* v3.12.17 CONSENT: 약관이 바뀌면 다음 로그인 때 다시 동의받기(2026-11-18 시행분) — 되돌리기: 아래 한 줄 삭제 */
 (function () { try { if (!/^\/(admin-|policies\/|login)/.test(location.pathname) && !document.getElementById('ds-cs-js')) { var cs = document.createElement('script'); cs.id = 'ds-cs-js'; cs.src = '/datasmith-consent.js?v=207e27704a'; cs.defer = true; document.head.appendChild(cs); } } catch (e) {} })();
 /* v3.11.0 SHIELD: 클릭재킹(다른 사이트의 틀 안) 차단 · 복제 사이트 안내 · 콘솔 저작권/붙여넣기 사기 경고 — 되돌리기: 아래 한 줄 삭제 */
+/* 움직이는 그림 모음(튜토리얼·안내에서 긴 글 대신 씀) */
+(function () { try { if (!window.DS_ANIM && !document.getElementById('ds-an-js')) { var an = document.createElement('script'); an.id = 'ds-an-js'; an.src = '/datasmith-anim.js?v=d1957aa81d'; document.head.appendChild(an); } } catch (e) {} })();
 /* 앱 안 브라우저(카카오톡 등) 안내 — 기본 브라우저로 열기 */
 (function () { try { if (!document.getElementById('ds-ia-js')) { var ia = document.createElement('script'); ia.id = 'ds-ia-js'; ia.src = '/datasmith-inapp.js?v=07f5b38c55'; document.head.appendChild(ia); } } catch (e) {} })();
 (function () { try { if (!document.getElementById('ds-sh-js')) { var sh = document.createElement('script'); sh.id = 'ds-sh-js'; sh.src = '/datasmith-shield.js?v=fd63370e9f'; document.head.appendChild(sh); } } catch (e) {} })();
@@ -167,7 +169,7 @@ window.DS_LOGO = (function () {
 (function () { try { if (!window.DS_SAVEGUARD && !document.getElementById('ds-sg-js')) { var sg = document.createElement('script'); sg.id = 'ds-sg-js'; sg.src = '/datasmith-saveguard.js?v=f4f0115540'; document.head.appendChild(sg); } } catch (e) {} })();
 (function () { try { if (!window.DS_LEGAL_LINKS && !document.getElementById('ds-links-js')) { var lk = document.createElement('script'); lk.id = 'ds-links-js'; lk.src = '/datasmith-links.js?v=096166dbcb'; document.head.appendChild(lk); } } catch (e) {} })();
 (function () { try { if (!window.DS_THEME && !document.getElementById('ds-theme-js')) { var th = document.createElement('script'); th.id = 'ds-theme-js'; th.src = '/datasmith-theme.js?v=01bea572fd'; document.head.appendChild(th); } } catch (e) {} })();
-(function () { try { if (document.getElementById('ds-st-js') || window.DS_SVCTOUR) return; var t = document.createElement('script'); t.id = 'ds-st-js'; t.src = '/service-tour.js?v=1bf45180ed'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
+(function () { try { if (document.getElementById('ds-st-js') || window.DS_SVCTOUR) return; var t = document.createElement('script'); t.id = 'ds-st-js'; t.src = '/service-tour.js?v=034dd1c328'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 (function () { try { if (document.getElementById('ds-eng-js') || window.DS_ENGAGE) return; var t = document.createElement('script'); t.id = 'ds-eng-js'; t.src = '/datasmith-engage.js?v=de6ef4e145'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 (function () { try { if (document.getElementById('ds-intro-js')) return; var s = document.createElement('script'); s.id = 'ds-intro-js'; s.src = '/service-intro.js?v=c1ae2b5449'; s.defer = true; document.head.appendChild(s); } catch (e) {} })();
 function __dsMountSvc() {

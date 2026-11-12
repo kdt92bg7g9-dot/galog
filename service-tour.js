@@ -365,6 +365,7 @@
       + '#ds-st .k{font-size:10.5px;letter-spacing:.14em;margin-bottom:10px;display:flex;justify-content:space-between;color:var(--at,var(--a))}'
       + '#ds-st .n{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;background:var(--a);color:var(--ab,#111);margin-bottom:10px}'
       + '#ds-st h3{margin:0 0 8px;font-size:17px;line-height:1.4;word-break:keep-all}'
+      + '#ds-st .anim{margin:0 0 14px}#ds-st .anim .dsan{max-width:210px}#ds-st button.more{min-height:0;padding:0 2px;border:0;border-radius:0;text-decoration:underline;font-size:12.5px;color:var(--at,var(--a));opacity:1}'
       + '#ds-st p{margin:0;font-size:13.5px;line-height:1.8;opacity:.78;word-break:keep-all}'
       + '#ds-st .bar{display:flex;align-items:center;gap:8px;margin-top:18px}#ds-st .dots{display:flex;gap:5px;flex:1;flex-wrap:wrap}'
       + '#ds-st .dots i{width:6px;height:6px;border-radius:50%;background:rgba(127,127,127,.4)}#ds-st .dots i.on{background:var(--a);width:16px;border-radius:3px}'
@@ -419,13 +420,24 @@
       card.style.left = Math.max(M, (vw - card.offsetWidth) / 2) + 'px'; card.style.top = Math.max(M, (vh - card.offsetHeight) / 2) + 'px';
     }
   }
+  /* 단계마다 보여 줄 움직이는 그림(datasmith-anim.js) — 단계 순서와 같습니다 */
+  var ANIM = { asset: ['tabs', 'form', 'chart', 'list', 'share'], pet: ['tabs', 'form', 'route', 'donut', 'share'], cv: ['doc', 'form', 'pdf', 'lock', 'bell'],
+    business: ['tabs', 'list', 'form', 'list', 'chart', 'share'], workout: ['tabs', 'plus', 'calendar', 'chart', 'form', 'share'], envelope: ['list', 'plus', 'chart', 'list'] };
   function paint() {
     var t = T[st.k], n = t.steps.length + 1, i = st.i, last = i === n - 1, c = st.card, dots = '';
     for (var j = 0; j < n; j++) dots += '<i' + (j === i ? ' class="on"' : '') + '></i>';
     if (!last) {
       var s = t.steps[i];
       c.innerHTML = '<div class="k"><span>' + t.name.toUpperCase() + '</span><span>' + (i + 1) + ' / ' + n + '</span></div><h3></h3><p></p><div class="bar"><div class="dots">' + dots + '</div><button type="button" class="skip" data-a="skip">건너뛰기</button>' + (i > 0 ? '<button type="button" data-a="prev">이전</button>' : '') + '<button type="button" class="pri" data-a="next">다음</button></div>';
-      c.querySelector('h3').textContent = s.t; c.querySelector('p').textContent = s.d;
+      c.querySelector('h3').textContent = s.t;
+      /* 긴 글 대신 움직이는 그림 + 첫 문장만. 나머지는 「자세히」를 누르면 펼쳐집니다(대표 지시 2026-11-12) */
+      var pe = c.querySelector('p'), full = String(s.d || ''), cut = full.search(/[.。]\s/), head = cut > 0 && cut < full.length - 2 ? full.slice(0, cut + 1) : full, rest = head === full ? '' : full.slice(cut + 1).trim();
+      pe.textContent = head;
+      if (rest) { var mo = document.createElement('button'); mo.type = 'button'; mo.className = 'more'; mo.textContent = '자세히'; mo.onclick = function () { pe.textContent = full; mo.remove(); place(); }; pe.appendChild(document.createTextNode(' ')); pe.appendChild(mo); }
+      try {
+        var an = (ANIM[st.k] || [])[i], sv = (window.DS_SERVICES || []).filter(function (x) { return x.key === st.k; })[0];
+        if (an && window.DS_ANIM) { var ad = document.createElement('div'); ad.className = 'anim'; ad.innerHTML = window.DS_ANIM(an, (sv && sv.dark) || '#C3B4F2'); c.insertBefore(ad, c.querySelector('h3')); }
+      } catch (e) {}
     } else {
       c.innerHTML = '<div class="k"><span>' + t.name.toUpperCase() + '</span><span>' + n + ' / ' + n + '</span></div><h3>이제 시작해 보세요</h3><p>핵심 기능을 둘러봤습니다. 언제든 왼쪽 아래 「?」 버튼이나 내 계정 &gt; 튜토리얼에서 다시 볼 수 있습니다.</p>'
         + (st.k === 'business'

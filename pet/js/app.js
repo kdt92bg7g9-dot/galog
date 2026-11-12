@@ -1838,9 +1838,16 @@ function mergeShared(mine, owner) {
   next.care = Object.assign({}, mine.care || {}, owner.care || {});
   next.deletedVisitKeys = [...new Set((mine.deletedVisitKeys || []).concat(owner.deletedVisitKeys || []))];
   next.deletedLogKeys = [...new Set((mine.deletedLogKeys || []).concat(owner.deletedLogKeys || []))];
-  next.prefs = Object.assign({}, mine.prefs || {}, owner.prefs || {});
   next.pets = (owner.pets && owner.pets.length) ? cp(owner.pets) : (mine.pets && mine.pets.length ? cp(mine.pets) : []);
   next.store = owner.store ? cp(owner.store) : (mine.store || {});
+  /* 계정마다 따로여야 하는 것은 상대 것을 받지 않습니다(2026-11-12: 엄마 계정에서 시작한 산책·고른 아이가 내 계정에도 나타난 문제).
+     함께 쓰는 것은 「기록」뿐이고, 진행 중인 산책·보일 프로필·알림 같은 설정·보고 있던 화면은 각자 계정의 것만 씁니다. */
+  ['walkActive', 'petOff', 'route', 'user', 'accountId', 'invite', 'members', 'bulkHistory', 'activeSession', 'dirty'].forEach(k => {
+    if (mine[k] !== undefined && mine[k] !== null) next[k] = (typeof mine[k] === 'object') ? cp(mine[k]) : mine[k]; else delete next[k];
+  });
+  if (Array.isArray(mine.members)) next.members = cp({ m: mine.members }).m;
+  next.prefs = Object.assign({}, owner.prefs || {}, mine.prefs || {});   /* 설정은 내 것이 우선(없는 항목만 채움) */
+  next.onboarded = !!(mine.onboarded || owner.onboarded);
   return next;
 }
 
