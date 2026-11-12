@@ -270,7 +270,7 @@
     /* 시간 칸은 비워 두지 않고 지금 시각으로 채워 둡니다(대표 지시 2026-11-12). 지우면 「하루 종일」로 저장됩니다. */
     var nowHM = function () { var n = new Date(); return ('0' + n.getHours()).slice(-2) + ':' + ('0' + n.getMinutes()).slice(-2); };
     var qa = mineTable ? '<form class="qa" autocomplete="off"><span class="seg" role="group" aria-label="입력 종류"><button type="button" data-mode="event" aria-pressed="' + (mode === 'event') + '">일정</button><button type="button" data-mode="memo" aria-pressed="' + (mode === 'memo') + '">메모</button></span>'
-      + '<input id="ds-cal-in" maxlength="' + (mode === 'memo' ? 1000 : 80) + '" placeholder="' + esc((sd.getMonth() + 1) + '월 ' + sd.getDate() + '일 ' + (mode === 'memo' ? '메모를 적어 주십시오' : '일정을 적어 주십시오')) + '" aria-label="' + (mode === 'memo' ? '빠른 메모' : '빠른 일정 입력') + '">'
+      + '<input id="ds-cal-in" maxlength="' + (mode === 'memo' ? 1000 : 80) + '" placeholder="' + esc((sd.getMonth() + 1) + '월 ' + sd.getDate() + '일 ' + (mode === 'memo' ? '메모를 적어 주시길 바랍니다' : '일정을 적어 주시길 바랍니다')) + '" aria-label="' + (mode === 'memo' ? '빠른 메모' : '빠른 일정 입력') + '">'
       + (mode === 'event' ? '<input id="ds-cal-tm" type="time" aria-label="시간 (선택)" value="' + nowHM() + '">' : '')
       + '<button type="submit" class="go"' + (busy ? ' disabled' : '') + '>' + (busy ? '저장 중입니다' : '저장') + '</button></form>' : '';
     root.innerHTML = '<div class="ch"><b>일정<label class="jmp" style="position:relative;display:inline-flex;align-items:center;gap:4px;cursor:pointer"><span style="text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(127,127,127,.5)">' + esc(mLab) + ' ▾</span><input type="date" id="ds-cal-jump" aria-label="날짜를 골라 그 주로 이동" value="' + esc(sel) + '" min="2000-01-01" max="2100-12-31" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0;font-size:16px"></label></b>'
@@ -286,7 +286,7 @@
   }
 
   function toast(m) { try { if (window.DS_TOAST) return window.DS_TOAST(m); } catch (e) {} var t = document.createElement('div'); t.textContent = m; t.setAttribute('role', 'status'); t.style.cssText = 'position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9500;background:var(--white);color:var(--coal);padding:10px 16px;border-radius:12px;font-size:12.5px;max-width:86vw'; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2400); }
-  function errText(e) { var m = String((e && (e.message || e.code)) || ''); if (/CAL_LIMIT/.test(m)) return '내 일정은 3,000개까지 저장할 수 있습니다.'; if (/CAL_EMPTY/.test(m)) return '내용을 적어 주십시오.'; if (/network|fetch|Load failed/i.test(m)) return '저장하지 못했습니다. 연결을 확인하고 다시 눌러 주십시오.'; return '저장하지 못했습니다. 잠시 후 다시 눌러 주십시오.'; }
+  function errText(e) { var m = String((e && (e.message || e.code)) || ''); if (/CAL_LIMIT/.test(m)) return '내 일정은 3,000개까지 저장할 수 있습니다.'; if (/CAL_EMPTY/.test(m)) return '내용을 적어 주시길 바랍니다.'; if (/network|fetch|Load failed/i.test(m)) return '저장하지 못했습니다. 연결을 확인하고 다시 눌러 주시길 바랍니다.'; return '저장하지 못했습니다. 잠시 후 다시 눌러 주시길 바랍니다.'; }
 
   /* 날짜를 골라 그 주로 바로 이동(일정 옆 「2026년 9월 ▾」) — 2026-11-12 대표 지시 */
   function goDate(v) {
@@ -374,9 +374,9 @@
       ov.style.cssText = 'position:fixed;inset:0;z-index:9600;background:rgba(10,10,11,.72);display:flex;align-items:center;justify-content:center;padding:16px';
       var bs = 'display:block;width:100%;text-align:left;padding:14px 16px;margin-top:10px;border-radius:14px;border:1px solid rgba(127,127,127,.35);background:none;color:inherit;font:inherit;cursor:pointer';
       ov.innerHTML = '<div style="width:min(440px,100%);background:var(--surface,#17171a);color:var(--white,#F4F3EF);border:1px solid rgba(127,127,127,.3);border-radius:18px;padding:20px 18px;font-size:14px;line-height:1.6;word-break:keep-all">'
-        + '<b style="font-size:17px">어떻게 불러오시겠습니까?</b><p style="margin:6px 0 4px;opacity:.75;font-size:13px">파일의 일정 ' + nFile + '개 · 지금 저장된 내 일정 ' + nCur + '개</p>'
+        + '<b style="font-size:17px">어떻게 불러오시겠습니까?</b><p style="margin:6px 0 4px;opacity:.75;font-size:13px">파일의 일정 ' + nFile + '개 · 내가 직접 넣은 일정 ' + nCur + '개</p>'
         + '<button type="button" data-v="add" style="' + bs + '"><b>더하기</b><br><span style="opacity:.75;font-size:13px">지금 일정은 그대로 두고, 파일에만 있는 일정을 더합니다. 이미 있는 일정은 건너뜁니다.</span></button>'
-        + '<button type="button" data-v="replace" style="' + bs + '"><b>대체하기</b><br><span style="opacity:.75;font-size:13px">지금 저장된 내 일정을 모두 지우고, 파일의 일정으로 바꿉니다. 메모는 그대로 둡니다. 되돌릴 수 없어 한 번 더 확인합니다.</span></button>'
+        + '<button type="button" data-v="replace" style="' + bs + '"><b>대체하기</b><br><span style="opacity:.75;font-size:13px">내가 직접 넣은 일정만 지우고, 파일의 일정으로 바꿉니다. 각 서비스에서 온 내역(운동·투약·경조사 등)과 메모는 그대로 둡니다. 되돌릴 수 없어 한 번 더 확인합니다.</span></button>'
         + '<button type="button" data-v="" style="' + bs + ';text-align:center;border-color:transparent;opacity:.8">취소</button></div>';
       ov.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b && e.target !== ov) return; ov.remove(); res(b ? b.getAttribute('data-v') : ''); });
       document.body.appendChild(ov);
@@ -390,7 +390,7 @@
       var fr = new FileReader();
       fr.onload = function () {
         var p; try { p = icsParse(fr.result); } catch (e) { p = { items: [] }; }
-        if (!p.items.length) { toast('불러올 일정을 찾지 못했습니다. .ics 파일인지 확인해 주십시오.'); return; }
+        if (!p.items.length) { toast('불러올 일정을 찾지 못했습니다. .ics 파일인지 확인해 주시길 바랍니다.'); return; }
         icsAll().then(function (cur) {
           var curEv = cur.filter(function (r) { return r.kind === 'event'; }), curMemo = cur.length - curEv.length;
           function ins(rows, msg) {   /* 100개씩 나눠 넣습니다 */
@@ -411,14 +411,14 @@
             var over = Math.max(0, add.length - 500); add = add.slice(0, 500);
             if (cur.length + add.length > 3000) { toast('내 일정은 3,000개까지 저장할 수 있습니다. 지금 ' + cur.length + '개가 있습니다.'); return; }
             if (!add.length) { toast('새로 더할 일정이 없습니다(' + dup + '개는 이미 있습니다).'); return; }
-            if (!window.confirm('일정 ' + add.length + '개를 내 일정에 더합니다.' + (dup ? '\n이미 있는 ' + dup + '개는 건너뜁니다.' : '') + (p.recurring ? '\n반복 일정 ' + p.recurring + '개는 첫 번째 날만 들어옵니다.' : '') + (over ? '\n한 번에 500개까지라 ' + over + '개는 다음에 다시 불러와 주십시오.' : '') + '\n\n더하시겠습니까?')) return;
+            if (!window.confirm('일정 ' + add.length + '개를 내 일정에 더합니다.' + (dup ? '\n이미 있는 ' + dup + '개는 건너뜁니다.' : '') + (p.recurring ? '\n반복 일정 ' + p.recurring + '개는 첫 번째 날만 들어옵니다.' : '') + (over ? '\n한 번에 500개까지라 ' + over + '개는 다음에 다시 불러와 주시길 바랍니다.' : '') + '\n\n더하시겠습니까?')) return;
             ins(add.map(row), '일정 #개를 불러왔습니다.');
           }
           function doReplace() {   /* 대체하기: 내 일정(메모 제외)을 모두 지우고 파일의 일정으로 바꿉니다 — 이용자가 직접 고르고 한 번 더 확인한 경우에만. 지우기 전에 지금 일정을 파일로 내려받아 둡니다 */
             var uq = {}, list = [];
             p.items.forEach(function (x) { var k = x.day + '|' + (x.at_time || '') + '|' + x.title; if (uq[k]) return; uq[k] = 1; list.push(x); });
             if (list.length + curMemo > 3000) { toast('내 일정은 3,000개까지 저장할 수 있습니다. 파일의 일정이 ' + list.length + '개입니다.'); return; }
-            if (!window.confirm('지금 저장된 내 일정 ' + curEv.length + '개를 모두 지우고, 파일의 일정 ' + list.length + '개로 바꿉니다.\n메모는 그대로 둡니다.' + (p.recurring ? '\n반복 일정 ' + p.recurring + '개는 첫 번째 날만 들어옵니다.' : '') + '\n\n지운 일정은 되돌릴 수 없습니다. 지우기 전에 지금 일정을 파일(.ics)로 내려받아 둡니다.\n\n바꾸시겠습니까?')) return;
+            if (!window.confirm('내가 직접 넣은 일정 ' + curEv.length + '개를 지우고, 파일의 일정 ' + list.length + '개로 바꿉니다.\n각 서비스에서 온 내역과 메모는 그대로 둡니다.' + (p.recurring ? '\n반복 일정 ' + p.recurring + '개는 첫 번째 날만 들어옵니다.' : '') + '\n\n지운 일정은 되돌릴 수 없습니다. 지우기 전에 지금 일정을 파일(.ics)로 내려받아 둡니다.\n\n바꾸시겠습니까?')) return;
             try {   /* 지우기 전에, 방금 읽어 둔 지금 일정(메모 포함)을 그대로 파일로 내려받습니다 */
               if (cur.length) { var bb = new Blob([icsBuild(cur)], { type: 'text/calendar;charset=utf-8' }), bu = URL.createObjectURL(bb), ba = document.createElement('a'); ba.href = bu; ba.download = 'DATASMITH_내일정_대체전_' + ymd(today()) + '.ics'; document.body.appendChild(ba); ba.click(); ba.remove(); setTimeout(function () { URL.revokeObjectURL(bu); }, 30000); }
             } catch (e) { if (!window.confirm('지금 일정을 파일로 내려받지 못했습니다. 그래도 바꾸시겠습니까?')) return; }

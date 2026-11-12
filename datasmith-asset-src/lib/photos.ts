@@ -19,7 +19,7 @@ function openDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     if(!currentScope()){reject(new Error('사진을 열려면 로그인해야 합니다.'));return;}
     if (!hasIdb()) {
-      reject(new Error('사진 저장을 지원하지 않는 브라우저입니다. 사파리 최신 버전에서 열어 주십시오.'));
+      reject(new Error('사진 저장을 지원하지 않는 브라우저입니다. 사파리 최신 버전에서 열어 주시길 바랍니다.'));
       return;
     }
     const req = globalThis.indexedDB.open(currentScope() ? `${DB_NAME}_${currentScope()}` : DB_NAME, 1);
@@ -94,7 +94,7 @@ export async function deleteEvidence(id:string,silent=false):Promise<boolean>{
 export async function deleteEvidenceForDisposal(disposalId:string):Promise<number>{
  const uid=currentScope();if(!uid)return 0;
  const rows=await listEvidence(disposalId);if(currentScope()!==uid)throw new Error('계정이 바뀌어 사진 삭제를 중단했습니다.');
- let count=0;for(const row of rows){if(currentScope()!==uid)throw new Error('계정이 바뀌어 사진 삭제를 중단했습니다.');if(!await deleteEvidence(row.id))throw new Error('사진을 삭제하지 못했습니다. 다시 시도해 주십시오.');count++;}return count;
+ let count=0;for(const row of rows){if(currentScope()!==uid)throw new Error('계정이 바뀌어 사진 삭제를 중단했습니다.');if(!await deleteEvidence(row.id))throw new Error('사진을 삭제하지 못했습니다. 다시 시도해 주시길 바랍니다.');count++;}return count;
 }
 
 /** 기기에 남은 공간을 참고로 알려 줍니다. */

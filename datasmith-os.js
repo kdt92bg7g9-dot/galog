@@ -21,7 +21,7 @@
   var WIDGETS = [
     { key: 'clock', tag: '시계 · 날짜' },
     { key: 'today', tag: '오늘 할 일' },
-    { key: 'member', tag: '멤버십 상태' },
+    { key: 'member', tag: '플랜 상태' },
     { key: 'notif', tag: '알림 요약' },
     { key: 'fav', tag: '즐겨찾는 앱' },
     { key: 'recent', tag: '최근 연 앱' }
@@ -50,7 +50,7 @@
     P.favs = f; renderAll();                    // 즉시 반영
     sb.rpc('upsert_os_prefs', { p_prefs: P }).then(function (r) {
       if (r && r.error) toast('즐겨찾기를 저장하지 못했습니다 — ' + r.error.message);
-    }).catch(function () { toast('즐겨찾기를 저장하지 못했습니다. 연결 상태를 확인해 주십시오.'); });
+    }).catch(function () { toast('즐겨찾기를 저장하지 못했습니다. 연결 상태를 확인해 주시길 바랍니다.'); });
   }
   var ICO = {
     pin: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg>',
@@ -68,7 +68,7 @@
     $('ov-msg').textContent = kind === 'auth' ? '로그인 상태를 확인하지 못했습니다' : 'DATASMITH를 열지 못했습니다';
     var e = $('ov-err'); if (e) e.hidden = false;
     var d = $('ov-errdetail');
-    if (d) d.textContent = detail || (kind === 'auth' ? '다시 로그인해 주십시오.' : '인터넷 연결을 확인해 주십시오.');
+    if (d) d.textContent = detail || (kind === 'auth' ? '다시 로그인해 주시길 바랍니다.' : '인터넷 연결을 확인해 주시길 바랍니다.');
     var r = $('ov-retry'); if (r) r.onclick = function () { location.reload(); };
   }
   function errKind(err) {                 // 네트워크 오류와 인증·서버 오류를 구분
@@ -82,10 +82,10 @@
     var b = $('os-err'); if (!b) return;
     var k = errKind(err), m = String((err && err.message) || '');
     $('os-errtxt').textContent =
-      k === 'net' ? '네트워크 문제로 멤버십·권한 정보를 불러오지 못했습니다. 연결 상태를 확인해 주십시오.' :
-      k === 'rpc' ? '필요한 기능이 아직 준비되지 않았습니다. 잠시 뒤 다시 시도해 주십시오.' :
-      k === 'auth' ? '로그인이 만료됐습니다. 다시 로그인해 주십시오.' :
-      '멤버십·권한 정보를 불러오지 못했습니다 — ' + m;
+      k === 'net' ? '네트워크 문제로 플랜·권한 정보를 불러오지 못했습니다. 연결 상태를 확인해 주시길 바랍니다.' :
+      k === 'rpc' ? '필요한 기능이 아직 준비되지 않았습니다. 잠시 뒤 다시 시도해 주시길 바랍니다.' :
+      k === 'auth' ? '로그인이 만료됐습니다. 다시 로그인해 주시길 바랍니다.' :
+      '플랜·권한 정보를 불러오지 못했습니다 — ' + m;
     b.hidden = false;
     $('os-errretry').onclick = function () { b.hidden = true; load(); };
   }
@@ -98,7 +98,7 @@
   /* v2.74.3: 설정 저장 — 순간적인 네트워크 끊김(iPhone "Load failed")이면 잠시 뒤 두 번까지 다시 시도하고, 그래도 안 되면 쉬운 말로 안내합니다. (같은 값을 덮어쓰는 저장이라 반복해도 안전) */
   function pushPrefs(n) {
     var netErr = function (m) { return /Load failed|Failed to fetch|NetworkError|network/i.test(String(m || '')); };
-    var again = function () { if (n < 2) setTimeout(function () { pushPrefs(n + 1); }, 1200 * (n + 1)); else toast('설정을 저장하지 못했습니다. 연결이 안정되면 다시 해 주십시오.'); };
+    var again = function () { if (n < 2) setTimeout(function () { pushPrefs(n + 1); }, 1200 * (n + 1)); else toast('설정을 저장하지 못했습니다. 연결이 안정되면 다시 해 주시길 바랍니다.'); };
     sb.rpc('upsert_os_prefs', { p_prefs: P }).then(function (r) {
       if (r && r.error) { if (netErr(r.error.message)) again(); else toast('설정을 저장하지 못했습니다 — ' + r.error.message); }
     }).catch(function () { again(); });
@@ -141,7 +141,7 @@
     if (st.ok) { st.label = '이용 가능'; st.cls = 'ok'; return st; }
     if (mem && mem.status === 'revoked') { st.label = '관리자가 사용 중지함'; return st; }
     if (mem && mem.tier && mem.tier !== 'free' && mem.status !== 'active' && mem.status !== 'grandfathered') { st.label = '이용이 제한됨'; return st; }
-    st.label = '멤버십 업그레이드 필요'; return st;
+    st.label = '플랜 업그레이드 필요'; return st;
   }
   function launch(key) {
     var app = APPS.filter(function (a) { return a.key === key; })[0];
@@ -155,11 +155,11 @@
     function denied() {   // 무반응 금지 — 런처를 열고 이유를 반드시 안내한다
       openPanel('os-launcher');
       try { var q = $('os-q'); if (q) { q.value = ''; renderLauncher(''); } } catch (e) {}
-      toast(app.name + ' — 이용 권한이 없습니다. 멤버십을 업그레이드하거나 이용 코드를 입력해 주십시오.');
+      toast(app.name + ' — 이용 권한이 없습니다. 플랜을 업그레이드하거나 이용 코드를 입력해 주시길 바랍니다.');
     }
-    /* v2.39.0: 서비스에 들어가기 전에 소개 박스(로고·개요·목적·실시간 멤버십 상태)를 먼저 보여 주고, 「바로가기」를 한 번 더 눌러야 입장합니다. */
+    /* v2.39.0: 서비스에 들어가기 전에 소개 박스(로고·개요·목적·실시간 플랜 상태)를 먼저 보여 주고, 「바로가기」를 한 번 더 눌러야 입장합니다. */
     if (window.DS_intro && !launch._intro) { launch._intro = true; setTimeout(function () { launch._intro = false; }, 400); window.DS_intro.open(key, { onGo: proceed }); return; }
-    if (!sb) { openPanel('os-launcher'); toast('연결 상태를 확인하고 다시 해 주십시오.'); return; }
+    if (!sb) { openPanel('os-launcher'); toast('연결 상태를 확인하고 다시 해 주시길 바랍니다.'); return; }
     if (access[key] === true) { proceed(); return; }
     if (launch._busy) return; launch._busy = true;
     // 권한 판정이 없거나 실패했으면 서버에 다시 확인 — 클릭이 조용히 죽는 일이 없게 한다
@@ -197,9 +197,9 @@
           + ctl(k) + '</div>';
       } else if (k === 'member') {
         var stTxt = !mem ? '정보 없음' : mem.status === 'grandfathered' ? '기존 이용자 · 전체 서비스' : mem.status === 'revoked' ? '권한 회수됨' : mem.status === 'canceled' ? '해지됨' : '활성';
-        html += '<div class="os-w" data-w="member"><span class="wtag">멤버십</span><div class="wbig">' + esc(mem && mem.tier ? (TIER_KO[mem.tier] || mem.tier) : '-') + '</div>'
+        html += '<div class="os-w" data-w="member"><span class="wtag">플랜</span><div class="wbig">' + esc(mem && mem.tier ? (TIER_KO[mem.tier] || mem.tier) : '-') + '</div>'
           + '<div class="wsub">' + esc(stTxt) + ' · 이용 가능 앱 ' + APPS.filter(function (a) { return access[a.key]; }).length + '/' + APPS.length + '</div>'
-          + '<button type="button" class="wrow" data-href="/account.html"><em>멤버십 관리</em><small>→</small></button>'
+          + '<button type="button" class="wrow" data-href="/account.html"><em>플랜 관리</em><small>→</small></button>'
           + ctl(k) + '</div>';
       } else if (k === 'notif') {
         var rows = notifs.slice(0, 4).map(function (n) {
@@ -373,7 +373,7 @@
     if (P.dock === false) savePrefs({ dock: true });
     dockEdit = true; renderDock();
     var d = $('os-dock'); if (d) try { d.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
-    toast('홈에 두고 싶은 서비스를 눌러 켜고 꺼 보십시오. 누르는 즉시 저장되고, 다 정했으면 「완료」를 눌러 주십시오.');
+    toast('홈에 두고 싶은 서비스를 눌러 켜고 꺼 보시길 바랍니다. 누르는 즉시 저장되고, 다 정했으면 「완료」를 눌러 주시길 바랍니다.');
   };
   function renderLauncher(q) {
     q = (q || '').toLowerCase();
@@ -383,7 +383,7 @@
         + '<span class="an">' + esc(a.name) + '</span><span class="ad">' + esc(a.desc) + '</span>'
         + '<span class="st">' + esc(st.label) + '</span>'
         + '<span class="pinbtn card' + ((P.favs || []).indexOf(a.key) >= 0 ? ' on' : '') + '" data-fav="' + a.key + '" role="button" aria-label="' + a.name + ' 즐겨찾기">' + ICO.pin + '</span>'
-        + (st.ok ? '' : '<span class="ad"><a href="/account.html#plans" style="color:inherit">멤버십 업그레이드 →</a></span>')
+        + (st.ok ? '' : '<span class="ad"><a href="/account.html#plans" style="color:inherit">플랜 업그레이드 →</a></span>')
         + '</button>';
     }).join('');
     $('os-apps').innerHTML = rows || '<div class="empty" style="color:var(--mid);font-size:12.5px">검색 결과가 없습니다.</div>';
@@ -398,7 +398,7 @@
         if (!e.target.closest('[data-pushon]')) return;
         var b = e.target.closest('[data-pushon]'); b.disabled = true; b.textContent = '켜는 중…';
         window.DS_WEBPUSH.enable(sb, uid).then(function (r) {
-          toast(r.ok ? '브라우저 알림을 켰습니다. 알림 종류는 알림 설정에서 바꿀 수 있습니다.' : r.why === 'denied' ? '브라우저에서 알림이 허용되지 않았습니다.' : '알림을 켜지 못했습니다. 잠시 뒤 다시 해 주십시오.');
+          toast(r.ok ? '브라우저 알림을 켰습니다. 알림 종류는 알림 설정에서 바꿀 수 있습니다.' : r.why === 'denied' ? '브라우저에서 알림이 허용되지 않았습니다.' : '알림을 켜지 못했습니다. 잠시 뒤 다시 해 주시길 바랍니다.');
           pushRow();
         });
       });
@@ -472,12 +472,12 @@
   function renderSearch(q) {
     q = (q || '').trim().toLowerCase();
     var out = '';
-    if (!q) { $('os-slist').innerHTML = '<div class="empty" style="color:var(--mid);font-size:12.5px;padding:8px 0">앱 · 알림 · 설정을 검색해 보십시오.</div>'; return; }
+    if (!q) { $('os-slist').innerHTML = '<div class="empty" style="color:var(--mid);font-size:12.5px;padding:8px 0">앱 · 알림 · 설정을 검색해 보시길 바랍니다.</div>'; return; }
     APPS.forEach(function (a) {
       if ((a.name + ' ' + a.ko + ' ' + a.desc).toLowerCase().indexOf(q) >= 0)
         out += '<button type="button" class="srow" data-app="' + a.key + '"><em>APP</em><b>' + esc(a.name) + ' — ' + esc(a.desc) + '</b><small style="color:var(--mid)">' + esc(appState(a.key).label) + '</small></button>';
     });
-    [['멤버십 관리', '/account.html'], ['커뮤니티', '/community/'], ['BI/CI 소개', '/brand.html'], ['개인정보 처리방침', '/policies/privacy.html'], ['이용약관', '/policies/terms.html'], ['커뮤니티 정책', '/policies/community.html'], ['버전 관리', '/version.html']].forEach(function (p) {
+    [['플랜 관리', '/account.html'], ['커뮤니티', '/community/'], ['BI/CI 소개', '/brand.html'], ['개인정보 처리방침', '/policies/privacy.html'], ['이용약관', '/policies/terms.html'], ['커뮤니티 정책', '/policies/community.html'], ['버전 관리', '/version.html']].forEach(function (p) {
       if (p[0].toLowerCase().indexOf(q) >= 0) out += '<button type="button" class="srow" data-href="' + p[1] + '"><em>PAGE</em><b>' + esc(p[0]) + '</b></button>';
     });
     notifs.forEach(function (n) {
@@ -513,9 +513,9 @@
       mem = rs[0].d || null;
       access = {};
       (rs[1].d || []).forEach(function (r) { if (r && r.service_key) access[r.service_key] = r.allowed; });
-      if (access.workout === undefined) access.workout = true;   /* 멤버십 개편(SQL 1020) 적용 전에는 Workout을 기존처럼 모든 회원에게 엽니다 */
+      if (access.workout === undefined) access.workout = true;   /* 플랜 개편(SQL 1020) 적용 전에는 Workout을 기존처럼 모든 회원에게 엽니다 */
       var fb = APPS.filter(function (a) { return access[a.key] === undefined && !OPEN_APPS[a.key]; });
-      /* Business 패밀리: 마스터가 초대한 멤버는 Business 멤버십이 없어도 초대받은 사업장에 들어갑니다(메일 초대는 여기서 멤버로 바뀜) */
+      /* Business 패밀리: 마스터가 초대한 멤버는 Business 플랜이 없어도 초대받은 사업장에 들어갑니다(메일 초대는 여기서 멤버로 바뀜) */
       if (!rs[1].err && !fb.length && access.business === false) {
         Promise.resolve(sb.rpc('biz_family_claim')).catch(function () {}).then(function () { return part(sb.rpc('biz_is_member')); }).then(function (x) { if (seq !== loadSeq) return; if (x && x.d === true) access.business = true; finishLoad(seq, rs); }).catch(function () { if (seq === loadSeq) finishLoad(seq, rs); });
         return;
@@ -549,7 +549,7 @@
     var pick = {};
     var ov = document.createElement('div'); ov.id = 'os-onb'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'os-onb-h');
     ov.innerHTML = '<div class="bx"><div class="ot"><img src="/brand/mark.svg" alt="DATASMITH" width="32" height="32"><span>시작하기</span></div>'
-      + '<h2 id="os-onb-h">가장 관심 있는 분야는?</h2><p class="sub">끌리는 키워드를 모두 골라 주십시오. 고른 내용에 맞춰 홈을 준비해 드립니다.</p>'
+      + '<h2 id="os-onb-h">가장 관심 있는 분야는?</h2><p class="sub">끌리는 키워드를 모두 골라 주시길 바랍니다. 고른 내용에 맞춰 홈을 준비해 드립니다.</p>'
       + '<div class="kc" role="group" aria-label="관심 키워드">' + chips.map(function (c, n) { return '<button type="button" class="kq" aria-pressed="false" data-q="' + n + '" style="--i:' + n + '">' + esc(c.t) + '</button>'; }).join('') + '</div></div>'
       + '<div class="ob2"><div class="tray" id="os-onb-tray" hidden><p class="tc" id="os-onb-tc" aria-live="polite"></p><div class="tm" id="os-onb-tm"></div></div>'
       + '<div class="ob"><button type="button" class="sk" data-o="skip">나중에 하겠습니다</button><button type="button" class="pri" data-o="done" disabled>시작하기</button></div></div>';
@@ -705,7 +705,7 @@
       var del = e.target.closest('[data-del]');
       if (del) { e.stopPropagation(); sb.rpc('delete_notification', { p_id: del.dataset.del }).then(refreshNotifs); return; }
       var lr = e.target.closest('[data-linkres]');
-      if (lr) { e.stopPropagation(); var acc = lr.dataset.linkres === '1'; sb.rpc('ds_link_respond', { p_link: lr.dataset.id, p_accept: acc }).then(function (r) { toast(r && r.error ? '처리하지 못했습니다. 잠시 뒤 다시 시도해 주십시오.' : (r.data && r.data.ok === false ? '이미 처리됐거나 만료된 요청입니다.' : (acc ? '연결됐습니다. 내 계정 > 함께 쓰기에서 공유할 서비스를 정해 보십시오.' : '요청을 거절했습니다.'))); try { document.dispatchEvent(new CustomEvent('datasmith:notif-changed')); } catch (e2) {} refreshNotifs(); }); return; }
+      if (lr) { e.stopPropagation(); var acc = lr.dataset.linkres === '1'; sb.rpc('ds_link_respond', { p_link: lr.dataset.id, p_accept: acc }).then(function (r) { toast(r && r.error ? '처리하지 못했습니다. 잠시 뒤 다시 시도해 주시길 바랍니다.' : (r.data && r.data.ok === false ? '이미 처리됐거나 만료된 요청입니다.' : (acc ? '연결됐습니다. 내 계정 > 함께 쓰기에서 공유할 서비스를 정해 보시길 바랍니다.' : '요청을 거절했습니다.'))); try { document.dispatchEvent(new CustomEvent('datasmith:notif-changed')); } catch (e2) {} refreshNotifs(); }); return; }
       var b = e.target.closest('[data-notif]'); if (!b) return;
       if (String(b.dataset.href || '').indexOf('ds-link:') === 0) return;
       sb.rpc('mark_notification_read', { p_id: b.dataset.notif }).then(function () { try { document.dispatchEvent(new CustomEvent('datasmith:notif-changed')); } catch (e) {} refreshNotifs(); go(b.dataset.href); });
@@ -718,7 +718,7 @@
         if (!r || !r.error) return done();
         /* 함수 호출이 막힌 경우: 내 알림을 직접 읽음으로 바꿉니다(본인 알림만 수정 가능) */
         return sb.from('datasmith_notifications').update({ read_at: now }).is('read_at', null).then(function (r2) { if (r2 && r2.error) toast('모두 읽음으로 바꾸지 못했습니다 — ' + r2.error.message); done(); });
-      }).catch(function () { toast('모두 읽음으로 바꾸지 못했습니다. 연결 상태를 확인해 주십시오.'); done(); });
+      }).catch(function () { toast('모두 읽음으로 바꾸지 못했습니다. 연결 상태를 확인해 주시길 바랍니다.'); done(); });
     };
     var nfx = $('os-nfilter');
     if (nfx) nfx.addEventListener('click', function (e) { var b = e.target.closest('[data-nf]'); if (b) { nfilter = b.dataset.nf; renderNotifs(); } });
@@ -783,10 +783,10 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     try { sb = supabase.createClient(SB_URL, SB_KEY); }
-    catch (e) { ovError('net', '앱을 불러오지 못했습니다. 연결 상태를 확인해 주십시오.'); return; }
+    catch (e) { ovError('net', '앱을 불러오지 못했습니다. 연결 상태를 확인해 주시길 바랍니다.'); return; }
     setTimeout(function () {              // 감시자 — 12초 후에도 시작하지 못하면 무한 로딩 중단
       var ov = $('ov');
-      if (ov && !ov.classList.contains('hide')) ovError('net', '응답이 늦어지고 있습니다. 연결 상태를 확인하고 다시 해 주십시오.');
+      if (ov && !ov.classList.contains('hide')) ovError('net', '응답이 늦어지고 있습니다. 연결 상태를 확인하고 다시 해 주시길 바랍니다.');
     }, 12000);
     sb.auth.getSession().then(function (r) { init(r && r.data && r.data.session); })
       .catch(function (e) { ovError('net', String(e && e.message || e)); });

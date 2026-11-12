@@ -34,11 +34,11 @@ window.PetSoft = (function () {
       const ex = exposedList(today);
       const al = careAlerts();
       const over = (Array.isArray(al) ? al : []).some(a => a.t === 'r');
-      if (risky.length || over) { level = 2; why = risky.length ? '오늘 알러지 성분이 든 기록이 있습니다' : '지난 일정을 확인해 주십시오'; }
+      if (risky.length || over) { level = 2; why = risky.length ? '오늘 알러지 성분이 든 기록이 있습니다' : '지난 일정을 확인해 주시길 바랍니다'; }
       else if (ex.length || (Array.isArray(al) && al.length)) { level = 1; why = ex.length ? '오늘 기록에 알러지 성분이 조금 있습니다' : '챙길 일정이 있습니다'; }
       else why = '오늘 기록은 알러지와 겹치지 않았습니다';
     } catch (e) { why = ''; }
-    return { level, why, label: ['오늘도 든든합니다', '살짝 살펴봐 주십시오', '지금 확인해 주십시오'][level], icon: ['shield', 'eye', 'alert'][level], tone: ['ok', 'warn', 'bad'][level] };
+    return { level, why, label: ['오늘도 든든합니다', '살짝 살펴봐 주시길 바랍니다', '지금 확인해 주시길 바랍니다'][level], icon: ['shield', 'eye', 'alert'][level], tone: ['ok', 'warn', 'bad'][level] };
   }
   /* 오늘 한 줄 요약 — 위 상태(알러지·일정)와 물 목표 달성률, 아래 카드가 쓰는 값만 문장으로 묶습니다 */
   /* 한 줄 요약: 값(살펴볼 점·물 %)은 색 상자로 강조하고, 누르면 그 내용으로 갑니다(Asset 과 같은 모양). 돌려주는 값은 HTML */
@@ -120,7 +120,7 @@ window.PetSoft = (function () {
       const p = S.pet;
       const steps = [
         { t: '아이 프로필 채우기', d: !!(p.breed || (Number(p.weight) > 0)), a: 'route', v: 'profile', hint: '품종·체중을 넣으면 알러지·물·칼로리가 자동으로 맞춰집니다' },
-        { t: '첫 급여 기록', d: (S.logs || []).length > 0, a: 'quick-add', v: '', hint: '먹은 밥이나 간식을 한 번 남겨 보십시오' },
+        { t: '첫 급여 기록', d: (S.logs || []).length > 0, a: 'quick-add', v: '', hint: '먹은 밥이나 간식을 한 번 남겨 보시길 바랍니다' },
         { t: '첫 산책 기록', d: (S.walks || []).length > 0, a: 'walk-start', v: '', hint: '산책 시작을 누르고 다녀오면 시간·거리가 자동으로 남습니다' }
       ];
       const n = steps.filter(x => x.d).length;

@@ -4,22 +4,22 @@
 (function () {
   var st = { tab: 'my', my: [], found: null, q: '', profile: null, loaded: false, off: false, cur: null, detail: null, busy: false, timer: null, shareId: '' };
   var ERR = {
-    need_profile: '먼저 「내 프로필」에서 파티 프로필을 만들어 주십시오.', party_full: '정원이 가득 찼습니다. 파티장에게 정원을 늘려 달라고 요청해 보십시오.', too_many_pets: '반려동물은 최대 6마리까지 참여할 수 있습니다.', bad_photo: '사진을 확인해 주세요(최대 2장).', bad_title: '파티 이름은 2~30자로 적어 주십시오.',
+    need_profile: '먼저 「내 프로필」에서 파티 프로필을 만들어 주시길 바랍니다.', party_full: '정원이 가득 찼습니다. 파티장에게 정원을 늘려 달라고 요청해 보시길 바랍니다.', too_many_pets: '반려동물은 최대 6마리까지 참여할 수 있습니다.', bad_photo: '사진을 확인해 주세요(최대 2장).', bad_title: '파티 이름은 2~30자로 적어 주시길 바랍니다.',
     too_many_parties: '파티장은 파티를 최대 5개까지 열 수 있습니다.', not_found: '찾을 수 없는 파티입니다.',
-    already_member: '이미 가입한 파티입니다.', already_requested: '이미 요청했습니다. 파티장이 수락할 때까지 기다려 주십시오.',
+    already_member: '이미 가입한 파티입니다.', already_requested: '이미 요청했습니다. 파티장이 수락할 때까지 기다려 주시길 바랍니다.',
     too_many: '기다리는 요청이 너무 많습니다.', not_leader: '파티장만 할 수 있습니다.', capacity_low: '지금 인원보다 정원을 줄일 수 없습니다.',
-    capacity_max: '정원은 최대 60명까지입니다.', not_member: '파티원만 볼 수 있습니다.', bad_body: '내용을 확인해 주십시오.',
+    capacity_max: '정원은 최대 60명까지입니다.', not_member: '파티원만 볼 수 있습니다.', bad_body: '내용을 확인해 주시길 바랍니다.',
     not_author: '내가 올린 글만 수정할 수 있습니다.',
     rate_limited: '잠시 후 다시 올려 주세요(짧은 시간에 너무 많이 올렸습니다).',
-    policy_violation: '커뮤니티 정책에 맞지 않는 표현(욕설·비방·위협)이 들어 있습니다. 표현을 바꿔 다시 시도해 주십시오.',
-    restricted: '커뮤니티 이용이 제한된 상태라 지금은 글을 올릴 수 없습니다. 안내 문구에서 이유와 이의 제기 방법을 확인해 주십시오.',
+    policy_violation: '커뮤니티 정책에 맞지 않는 표현(욕설·비방·위협)이 들어 있습니다. 표현을 바꿔 다시 시도해 주시길 바랍니다.',
+    restricted: '커뮤니티 이용이 제한된 상태라 지금은 글을 올릴 수 없습니다. 안내 문구에서 이유와 이의 제기 방법을 확인해 주시길 바랍니다.',
     already_appealed: '이미 이의 제기를 접수했습니다.', appeal_expired: '이의 제기 가능 기간(14일)이 지났습니다.'
   };
   function msg(e) {
     var m = (e && e.message) || '';
     if (/Could not find the function|PGRST202|does not exist|schema cache/i.test(m)) return st.off ? '산책 파티는 곧 열립니다.' : '이 기능은 서버 설정(SQL 994·996)을 적용한 뒤에 쓸 수 있습니다.';
     for (var k in ERR) if (m.indexOf(k) >= 0) return ERR[k];
-    return '처리하지 못했습니다. 잠시 후 다시 시도해 주십시오.';
+    return '처리하지 못했습니다. 잠시 후 다시 시도해 주시길 바랍니다.';
   }
   function rpc(fn, body) { return Auth.rest('/rest/v1/rpc/' + fn, { method: 'POST', body: JSON.stringify(body || {}) }); }
   function signed() { return !!(window.Auth && Auth.session); }
@@ -59,15 +59,15 @@
     if (st.tab === 'my') {
       h += '<div class="row" style="justify-content:flex-end;margin-bottom:10px"><button class="btn btn-primary btn-sm" data-wp="new">＋ 파티 만들기</button></div><div class="card">' +
         (st.my.length ? st.my.map(function (p) { return '<div data-wp="open" data-id="' + p.id + '" style="cursor:pointer">' + partyCard(p, '<span class="tiny" style="color:var(--ink-3)">열기 ›</span>') + '</div>'; }).join('')
-          : '<div class="empty"><p>아직 가입한 파티가 없습니다.<br>파티를 만들거나 「파티 찾기」에서 가입을 요청해 보십시오.</p></div>') + '</div>';
+          : '<div class="empty"><p>아직 가입한 파티가 없습니다.<br>파티를 만들거나 「파티 찾기」에서 가입을 요청해 보시길 바랍니다.</p></div>') + '</div>';
     } else if (st.tab === 'find') {
       h += '<div class="row" style="gap:8px"><input class="input" id="wpQ" style="flex:1" placeholder="파티 이름·소개 검색 (비우면 최신순)" value="' + esc(st.q) + '"><button class="btn btn-line btn-sm" data-wp="search">검색</button></div>' +
-        '<div class="card" style="margin-top:10px">' + (st.found === null ? '<div class="empty"><p>검색을 눌러 공개 파티를 찾아보십시오.</p></div>' : st.found.length ? st.found.map(function (p) {
+        '<div class="card" style="margin-top:10px">' + (st.found === null ? '<div class="empty"><p>검색을 눌러 공개 파티를 찾아보시길 바랍니다.</p></div>' : st.found.length ? st.found.map(function (p) {
           var full = p.count >= p.capacity;
           var b = p.state === 'member' ? '<span class="tag g">가입함</span>' : p.state === 'requested' ? '<span class="tag n">요청함</span>'
             : '<button class="btn ' + (full ? 'btn-line' : 'btn-primary') + ' btn-sm" data-wp="req" data-id="' + p.id + '">' + (full ? '추가 자리 요청' : '가입 요청') + '</button>';
           return partyCard(p, b);
-        }).join('') : '<div class="empty"><p>공개 파티가 없습니다. 직접 만들어 보십시오.</p></div>') + '</div>';
+        }).join('') : '<div class="empty"><p>공개 파티가 없습니다. 직접 만들어 보시길 바랍니다.</p></div>') + '</div>';
     } else {
       h += '<div class="card card-pad"><div class="field"><label>초대 코드 (비공개 파티)</label><input class="input" id="wpCode" maxlength="6" placeholder="예: A1B2C3" style="text-transform:uppercase;font-family:var(--mono)"></div>' +
         '<div class="field" style="margin-top:10px"><label>파티장에게 한마디 (선택)</label><input class="input" id="wpMsg" maxlength="100" placeholder="예: 초코(소형견)와 함께 가고 싶습니다"></div>' +
@@ -218,9 +218,9 @@
   }
   function manualSave() {
     var date = $('#pqDate').value, tm = ($('#pqTime').value || '09:00').split(':').map(Number);
-    if (!date) { toast('날짜를 입력해 주십시오'); return; }
+    if (!date) { toast('날짜를 입력해 주시길 바랍니다'); return; }
     var p3 = date.split('-').map(Number), st2 = new Date(p3[0], p3[1] - 1, p3[2], tm[0] || 0, tm[1] || 0, 0, 0);
-    var mn = Math.max(0, Math.min(1440, Number($('#pqMin').value) || 0)); if (mn < 1) { toast('시간(분)을 입력해 주십시오'); return; }
+    var mn = Math.max(0, Math.min(1440, Number($('#pqMin').value) || 0)); if (mn < 1) { toast('시간(분)을 입력해 주시길 바랍니다'); return; }
     var kEl = $('#pqKm'), autoKm = !kEl.dataset.t && !!window.__walkEstKm;
     var km = autoKm ? window.__walkEstKm(mn) : +Math.max(0, Math.min(500, Number(kEl.value) || 0)).toFixed(2);
     var place = ($('#pqPlace').value || '').trim().slice(0, 60), note = ($('#pqNote').value || '').trim().slice(0, 200), ph = window.WalkMulti ? WalkMulti.photos('wpq') : [];
@@ -255,14 +255,14 @@
         var k = po.id + ':' + i;
         jobs.push(phCache[k] ? Promise.resolve(phCache[k]) : rpc('walk_party_photo', { _post_id: Number(po.id), _i: i }).then(function (x) { if (x) phCache[k] = x; return x; }));
       })(i);
-      Promise.all(jobs).then(function (arr) { if (st.pe && st.pe.id === po.id) { WalkMulti.set('wpe', arr.filter(Boolean)); st.pe.ready = true; } }).catch(function () { toast('사진을 불러오지 못했습니다. 닫고 다시 열어 주십시오', 'err'); });
+      Promise.all(jobs).then(function (arr) { if (st.pe && st.pe.id === po.id) { WalkMulti.set('wpe', arr.filter(Boolean)); st.pe.ready = true; } }).catch(function () { toast('사진을 불러오지 못했습니다. 닫고 다시 열어 주시길 바랍니다', 'err'); });
     }
   }
   function editPostSave(postId) {
     var po = ((st.detail && st.detail.posts) || []).filter(function (x) { return String(x.id) === String(postId); })[0]; if (!po || !po.data) return;
-    if (!st.pe || !st.pe.ready) { toast('사진을 불러오고 있습니다. 잠시 후 다시 눌러 주십시오'); return; }
+    if (!st.pe || !st.pe.ready) { toast('사진을 불러오고 있습니다. 잠시 후 다시 눌러 주시길 바랍니다'); return; }
     var old = po.data, date = $('#peDate').value, tm = ($('#peTime').value || '09:00').split(':').map(Number);
-    if (!date) { toast('날짜를 입력해 주십시오'); return; }
+    if (!date) { toast('날짜를 입력해 주시길 바랍니다'); return; }
     var p3 = date.split('-').map(Number), st2 = new Date(p3[0], p3[1] - 1, p3[2], tm[0] || 0, tm[1] || 0, 0, 0);
     var mn = Math.max(0, Math.min(1440, Number($('#peMin').value) || 0)), kEl = $('#peKm'), autoKm = !!kEl && !kEl.dataset.t && !!window.__walkEstKm;
     var km = autoKm ? window.__walkEstKm(mn) : +Math.max(0, Math.min(500, Number(kEl.value) || 0)).toFixed(2);
@@ -304,8 +304,8 @@
   function report(kind, ref) {
     if (st.busy) return;
     var c = window.prompt('신고 이유 번호를 입력해 주세요\n' + REASONS.map(function (r, i) { return (i + 1) + ' = ' + r[1]; }).join('\n'), '1');
-    if (c === null) return; var r = REASONS[Number(c) - 1]; if (!r) { toast('1~7 사이 번호를 입력해 주십시오'); return; }
-    var why = window.prompt('자세한 내용을 적어 주십시오 (선택, 200자)', '');
+    if (c === null) return; var r = REASONS[Number(c) - 1]; if (!r) { toast('1~7 사이 번호를 입력해 주시길 바랍니다'); return; }
+    var why = window.prompt('자세한 내용을 적어 주시길 바랍니다 (선택, 200자)', '');
     if (why === null) return;
     st.busy = true;
     rpc('community_report', { p_kind: kind, p_ref: String(ref), p_code: r[0], p_reason: why || null })
@@ -313,7 +313,7 @@
       .catch(function (e) { st.busy = false; toast(msg(e), 'err'); });
   }
   function appeal(id) {
-    var t = window.prompt('이의 제기 이유를 적어 주십시오 (5~500자)', ''); if (t === null) return;
+    var t = window.prompt('이의 제기 이유를 적어 주시길 바랍니다 (5~500자)', ''); if (t === null) return;
     act('community_appeal', { p_id: id, p_text: t }, '이의 제기를 접수했습니다');
   }
   function postHtml(po) {
@@ -346,10 +346,10 @@
         (lead && !m.me ? '<button class="wk-btn del" data-wp="kick" data-h="' + esc(m.handle) + '" title="내보내기">내보내기</button>' : '') + '</div>';
     }).join('') + '</div>';
     h += '<div class="sec-head wp-h"><h2>파티 게시판</h2><span class="rule"></span></div>' +
-      '<div class="wp-compose"><textarea class="input" id="wpPost" rows="3" maxlength="500" placeholder="공지·일정·후기를 남겨 보십시오 (500자). 전화번호·주소 등 개인정보는 적지 마십시오."></textarea>' + (window.WalkMulti ? WalkMulti.photoHtml('wpp') : '') +
+      '<div class="wp-compose"><textarea class="input" id="wpPost" rows="3" maxlength="500" placeholder="공지·일정·후기를 남겨 보시길 바랍니다 (500자). 전화번호·주소 등 개인정보는 적지 마시길 바랍니다."></textarea>' + (window.WalkMulti ? WalkMulti.photoHtml('wpp') : '') +
       '<button class="btn btn-primary wp-post" data-wp="post">올리기</button>' +
       '<button class="btn btn-line wp-post" data-wp="manual">산책 기록 직접 입력</button></div>' +
-      '<div class="wp-feed">' + (d.posts.length ? d.posts.map(postHtml).join('') : '<div class="empty wp-empty"><p>아직 글이 없습니다. 첫 글이나 산책 기록을 올려 보십시오.<br><span class="tiny muted">「산책 기록 직접 입력」으로 바로 올리거나, 산책 기록 입력 화면에서 「파티에 공유」를 고르면 이곳에 쌓입니다.</span></p></div>') + '</div></div>' +
+      '<div class="wp-feed">' + (d.posts.length ? d.posts.map(postHtml).join('') : '<div class="empty wp-empty"><p>아직 글이 없습니다. 첫 글이나 산책 기록을 올려 보시길 바랍니다.<br><span class="tiny muted">「산책 기록 직접 입력」으로 바로 올리거나, 산책 기록 입력 화면에서 「파티에 공유」를 고르면 이곳에 쌓입니다.</span></p></div>') + '</div></div>' +
       '<div class="m-foot wp-foot"><button class="btn btn-primary" data-wp="walk">▶ 산책하기</button><button class="btn btn-line" data-wp="pets">내 반려동물 참여</button>' + (lead ? '<button class="btn btn-line" data-wp="settings">파티 설정</button><button class="btn btn-line" data-wp="del-party">파티 삭제</button>' : '<button class="btn btn-line" data-wp="leave">파티 탈퇴</button>') + '</div>';
     return h;
   }
@@ -431,10 +431,10 @@
     var el = e.target.closest('[data-wp]'); if (!el) return;
     var a = el.dataset.wp, id = el.dataset.id, v = el.dataset.v;
     if (a === 'tab') { st.tab = v; redraw(); }
-    else if (a === 'new') { if (!st.profile) { toast('먼저 파티 프로필을 만들어 주십시오'); if (window.WalkFriends) WalkFriends.open(); return; } formModal(null); }
+    else if (a === 'new') { if (!st.profile) { toast('먼저 파티 프로필을 만들어 주시길 바랍니다'); if (window.WalkFriends) WalkFriends.open(); return; } formModal(null); }
     else if (a === 'save-new') {
       var mine = myPetList('wpc'), capN = Number($('#wpCap').value);
-      if (mine.length > capN) { toast('정원(' + capN + ')보다 많은 반려동물을 고를 수 없습니다. 정원을 늘려 주십시오'); return; }
+      if (mine.length > capN) { toast('정원(' + capN + ')보다 많은 반려동물을 고를 수 없습니다. 정원을 늘려 주시길 바랍니다'); return; }
       var _gc = dsG([$('#wpTitle').value, $('#wpDescr').value]); if (!_gc) return;
       act('walk_party_create', { _title: _gc[0], _descr: _gc[1], _capacity: capN, _visibility: $('#wpVis').value }, '파티를 만들었습니다', function (r) {
         var after = function () { closeModal(); return load().then(function () { redraw(); if (r && r.id) openParty(r.id); }); };

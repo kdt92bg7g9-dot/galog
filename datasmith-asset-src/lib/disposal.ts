@@ -149,8 +149,8 @@ export const DISPOSAL_METHODS: Record<DisposalMethodKey, DisposalMethodSpec> = {
     flow: FLOW_FULL,
     checklist: ['전달 전 상태를 한 번 더 확인했는가', '개인정보(계정·사진) 삭제 완료', '구성품을 함께 전달했는가', '고장 난 부분을 상대에게 알렸는가'],
     cautions: [
-      '고장·하자를 숨기고 거래하면 나중에 문제가 됩니다. 상태를 먼저 알려 주십시오.',
-      '유상 양도는 중고 판매와 세금·소비자 보호 적용이 다를 수 있습니다. 금액을 정확히 남겨 두십시오.',
+      '고장·하자를 숨기고 거래하면 나중에 문제가 됩니다. 상태를 먼저 알려 주시길 바랍니다.',
+      '유상 양도는 중고 판매와 세금·소비자 보호 적용이 다를 수 있습니다. 금액을 정확히 남겨 두시길 바랍니다.',
     ],
     taxNote: '무상으로 양도하는 경우에도 고가 물품이면 증여로 볼 수 있습니다. 유상 양도는 양도소득 여부를 따질 수 있습니다. 세금 판단은 세무 전문가 확인이 필요하며, DATASMITH Asset은 기록만 남깁니다.',
   },
@@ -181,8 +181,8 @@ export const DISPOSAL_METHODS: Record<DisposalMethodKey, DisposalMethodSpec> = {
     outcome: 'donated',
     flow: FLOW_FULL,
     checklist: ['기관이 그 물품을 받는지 미리 확인했는가', '세탁·소독·청산 완료', '파손된 부분이 없는가', '기부금영수증 발급 가능 여부 확인'],
-    cautions: ['기부금영수증은 기관마다 발급 조건이 다릅니다. 발급 여부를 먼저 확인해 주십시오.'],
-    taxNote: '기부금영수증은 연말정산에 쓰일 수 있지만, 요건과 한도는 해마다 달라집니다. 국세청 안내를 확인해 주십시오.',
+    cautions: ['기부금영수증은 기관마다 발급 조건이 다릅니다. 발급 여부를 먼저 확인해 주시길 바랍니다.'],
+    taxNote: '기부금영수증은 연말정산에 쓰일 수 있지만, 요건과 한도는 해마다 달라집니다. 국세청 안내를 확인해 주시길 바랍니다.',
   },
 
   trade_in: {
@@ -218,7 +218,7 @@ export const DISPOSAL_METHODS: Record<DisposalMethodKey, DisposalMethodSpec> = {
     flow: FLOW_FULL,
     checklist: ['기존 제품 초기화 완료', '보상 금액 견적 확인', '새 제품 구매 내역 확인', '반납 후 기존 기기 접속 차단 확인'],
     cautions: [
-      '보상 금액은 매장 견적에 따라 달라집니다. 견적서에 적힌 금액과 실제 적용 금액을 비교해 보십시오.',
+      '보상 금액은 매장 견적에 따라 달라집니다. 견적서에 적힌 금액과 실제 적용 금액을 비교해 보시길 바랍니다.',
       '보상판매로 새로 구매한 자산은 자산으로 다시 등록해야 전체 자산이 맞습니다.',
     ],
   },
@@ -267,7 +267,7 @@ export const DISPOSAL_METHODS: Record<DisposalMethodKey, DisposalMethodSpec> = {
     oneLiner: '수리 후 사용 계속 쓰거나, 재활용 업체에 넘겨 자원을 되살립니다.',
     moneyLabel: '수리비가 나갑니다. 부품을 팔면 조금 들어옵니다.',
     moneyFields: [
-      { key: 'costActual', label: '수리·처리 비용', help: '직접 수리했다면 0원으로 두십시오.', required: true, direction: 'out' },
+      { key: 'costActual', label: '수리·처리 비용', help: '직접 수리했다면 0원으로 두시길 바랍니다.', required: true, direction: 'out' },
       { key: 'costExpected', label: '예상했던 수리비 (선택)', required: false, direction: 'out' },
       { key: 'incomeActual', label: '부품 판매 등으로 받은 금액 (선택)', required: false, direction: 'in' },
     ],
@@ -300,7 +300,7 @@ export const DISPOSAL_METHODS: Record<DisposalMethodKey, DisposalMethodSpec> = {
     oneLiner: '지자체 규칙에 따라 배출 신고하고 버립니다.',
     moneyLabel: '수수료가 나갑니다.',
     moneyFields: [
-      { key: 'costActual', label: '폐기 수수료', help: '무상 수거라면 0원으로 두십시오.', required: true, direction: 'out' },
+      { key: 'costActual', label: '폐기 수수료', help: '무상 수거라면 0원으로 두시길 바랍니다.', required: true, direction: 'out' },
       { key: 'costExpected', label: '예상했던 수수료 (선택)', required: false, direction: 'out' },
     ],
     recipientLabel: '배출 지자체·수거 업체',
@@ -324,7 +324,7 @@ export const DISPOSAL_METHODS: Record<DisposalMethodKey, DisposalMethodSpec> = {
     checklist: ['개인정보가 든 저장장치를 제거·초기화했는가', '지자체 배출 규칙을 확인했는가', '수수료를 납부했는가', '재활용 가능 부품을 먼저 분리했는가'],
     cautions: [
       '냉장고·에어컨 등은 폐가전 무상 방문수거를 먼저 확인하면 비용을 줄일 수 있습니다.',
-      '저장장치(하드·SSD·SD카드)는 반드시 따로 처리해 주십시오.',
+      '저장장치(하드·SSD·SD카드)는 반드시 따로 처리해 주시길 바랍니다.',
     ],
   },
 
@@ -339,7 +339,7 @@ export const DISPOSAL_METHODS: Record<DisposalMethodKey, DisposalMethodSpec> = {
     moneyLabel: '환불금은 돌아온 돈(수익 아님), 반품 배송비는 지출한 금액',
     moneyFields: [
       { key: 'refund', label: '환불받은 금액', help: '구매를 취소하고 돌려받은 금액입니다. 판매 수익과 합산하지 않습니다.', required: true, direction: 'back' },
-      { key: 'costActual', label: '반품 배송비', help: '무료 반품이면 0원으로 두십시오.', required: true, direction: 'out' },
+      { key: 'costActual', label: '반품 배송비', help: '무료 반품이면 0원으로 두시길 바랍니다.', required: true, direction: 'out' },
     ],
     recipientLabel: '구매처',
     recipientType: 'store',
@@ -592,23 +592,23 @@ export function prevStage(spec: DisposalMethodSpec, stage: DisposalStage): Dispo
 export function missingForStage(spec: DisposalMethodSpec, d: DisposalCase): string[] {
   const missing: string[] = [];
   const order = stepIndex(spec, d.stage);
-  if(d.recoveredAt){const date=parseDateStrict(d.recoveredAt);const today=parseDateStrict(todayString())!;if(!date)missing.push('대금 받은 날을 올바르게 입력해 주십시오.');else if(date>today)missing.push('실제 대금 받은 날은 미래일 수 없습니다.');}
+  if(d.recoveredAt){const date=parseDateStrict(d.recoveredAt);const today=parseDateStrict(todayString())!;if(!date)missing.push('대금 받은 날을 올바르게 입력해 주시길 바랍니다.');else if(date>today)missing.push('실제 대금 받은 날은 미래일 수 없습니다.');}
 
   if (spec.requires.condition && order >= stepIndex(spec, 'condition')) {
     if (d.conditionScore === undefined || d.conditionScore === null) {
-      missing.push('상태 점수(1~10)를 선택해 주십시오.');
+      missing.push('상태 점수(1~10)를 선택해 주시길 바랍니다.');
     } else if (d.conditionScore < 1 || d.conditionScore > 10) {
       missing.push('상태 점수는 1에서 10 사이여야 합니다.');
     }
   }
 
   if (spec.requires.transferKind && order >= stepIndex(spec, 'terms') && !d.transferKind) {
-    missing.push('무상 양도인지, 대금을 받는 유상 양도인지 선택해 주십시오.');
+    missing.push('무상 양도인지, 대금을 받는 유상 양도인지 선택해 주시길 바랍니다.');
   }
 
   if (order >= stepIndex(spec, 'terms')) {
     if (spec.requires.recipient && !d.recipientName?.trim()) {
-      missing.push(`${spec.recipientLabel}을(를) 입력해 주십시오.`);
+      missing.push(`${spec.recipientLabel}을(를) 입력해 주시길 바랍니다.`);
     }
 
     for (const field of moneyFieldsFor(spec, d)) {
@@ -622,15 +622,15 @@ export function missingForStage(spec: DisposalMethodSpec, d: DisposalCase): stri
         continue;
       }
       if (field.required && (value === undefined || value === null || value === ('' as unknown as number))) {
-        missing.push(`${field.label}을(를) 입력해 주십시오. (0원도 문제없습니다)`);
+        missing.push(`${field.label}을(를) 입력해 주시길 바랍니다. (0원도 문제없습니다)`);
       }
     }
 
-    if (spec.requires.schedule && !d.scheduledAt) missing.push('날짜를 정해 주십시오.');
+    if (spec.requires.schedule && !d.scheduledAt) missing.push('날짜를 정해 주시길 바랍니다.');
   }
 
   if (order >= stepIndex(spec, 'document')) {
-    if (spec.requires.document && !d.proofType) missing.push('증빙 종류를 선택해 주십시오. (없으면 "증빙 없음")');
+    if (spec.requires.document && !d.proofType) missing.push('증빙 종류를 선택해 주시길 바랍니다. (없으면 "증빙 없음")');
   }
 
   return missing;

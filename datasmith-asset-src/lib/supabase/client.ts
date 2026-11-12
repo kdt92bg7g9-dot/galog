@@ -41,7 +41,7 @@ export function configProblem(): string | null {
     return 'URL 형식이 https://프로젝트.supabase.co 가 아닙니다.';
   }
   if (/service_role|secret/i.test(SUPABASE_KEY)) {
-    return 'secret/service_role 로 보이는 키가 들어 있습니다. 공개 키(publishable/anon)로 변경해 주십시오.';
+    return 'secret/service_role 로 보이는 키가 들어 있습니다. 공개 키(publishable/anon)로 변경해 주시길 바랍니다.';
   }
   return null;
 }

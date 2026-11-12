@@ -95,7 +95,7 @@
     if (p === 'off') { go(false); return; }
     openModal('<div class="m-head"><div><h3>산책 위치 기록</h3><div class="s">걸은 거리와 경로를 위치(GPS)로 정확하게 기록할 수 있습니다</div></div><button class="icon-btn x" data-act="close-modal">✕</button></div>' +
       '<div class="m-body"><div class="alert" style="margin:0 0 12px"><span class="ai">i</span><div>위치는 <b>산책 중에만</b> 읽고, 이동 경로 좌표는 <b>이 기기에만 저장</b>됩니다. 서버로 보내지 않고, 계정에는 거리·시간과 완성된 코스 이미지(나만 볼 수 있습니다)만 남습니다. 산책을 마치면 코스 그림을 만들려고 OpenStreetMap 지도 조각을 내려받아요(정확한 위치·경로는 보내지 않습니다). 다음에 브라우저의 위치 허용 창이 한 번 더 나올 수 있습니다.</div></div>' +
-      '<div class="tiny muted" style="line-height:1.7">· 화면이 꺼지거나 다른 앱으로 이동하면 기록이 끊길 수 있어, 산책 중에는 화면을 켜 두도록 요청합니다 (지원 기기).<br>· 건물 안·터널 등 신호가 약한 곳은 거리가 정확하지 않을 수 있습니다.<br>· 걸으면서 휴대폰 보는 건 조심해 주십시오.</div>' +
+      '<div class="tiny muted" style="line-height:1.7">· 화면이 꺼지거나 다른 앱으로 이동하면 기록이 끊길 수 있어, 산책 중에는 화면을 켜 두도록 요청합니다 (지원 기기).<br>· 건물 안·터널 등 신호가 약한 곳은 거리가 정확하지 않을 수 있습니다.<br>· 걸으면서 휴대폰 보는 건 조심해 주시길 바랍니다.</div>' +
       '<label class="tiny" style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="wgRemember"> 이번 선택을 다음에도 사용 (나중에 언제든 해제할 수 있습니다)</label></div>' +
       '<div class="m-foot"><button class="btn btn-line" data-wg="no">위치 없이 시작</button><button class="btn btn-primary" data-wg="yes">허용하고 시작</button></div>');
     T.go = go;
@@ -334,7 +334,7 @@
     var ttl = (d ? (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' : '') + (w.place || '산책') + ' 코스';
     if (!im) {
       if (lsGet(RK + id)) { showRoute(id); return; }
-      toast(w.gps ? '코스 이미지를 불러오는 중입니다. 잠시 뒤 다시 눌러 주십시오' : '코스가 없습니다 — 위치 없이 시작했거나 위치가 잡히지 않은 산책입니다');
+      toast(w.gps ? '코스 이미지를 불러오는 중입니다. 잠시 뒤 다시 눌러 주시길 바랍니다' : '코스가 없습니다 — 위치 없이 시작했거나 위치가 잡히지 않은 산책입니다');
       if (w.gps && typeof pull === 'function') pull();
       return;
     }

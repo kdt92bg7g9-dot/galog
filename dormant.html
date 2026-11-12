@@ -43,7 +43,7 @@ input:focus{outline:2px solid var(--white);outline-offset:1px}
     <button class="primary" id="send">인증 메일 보내기</button>
     <div id="code-box" class="card">
       <b>메일을 보냈습니다</b>
-      <span class="note" style="display:block;line-height:1.8">메일의 <u>로그인 링크</u>를 누르면 자동으로 풀립니다. 메일에 6자리 코드가 있다면 아래에 입력해 주십시오. 메일이 안 보이면 스팸함을 확인해 보십시오.</span>
+      <span class="note" style="display:block;line-height:1.8">메일의 <u>로그인 링크</u>를 누르면 자동으로 풀립니다. 메일에 6자리 코드가 있다면 아래에 입력해 주시길 바랍니다. 메일이 안 보이면 스팸함을 확인해 보시길 바랍니다.</span>
       <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="인증 코드" aria-label="인증 코드">
       <button class="primary" id="verify">코드로 해제하기</button>
     </div>
@@ -74,7 +74,7 @@ function recentOtp(session){
 }
 async function release(){
   var r = await sb.rpc('ds_dormant_release');
-  if(r.error){ say(/EMAIL_VERIFY_REQUIRED/.test(r.error.message) ? '이메일 인증이 아직 확인되지 않았습니다. 인증 메일의 링크나 코드를 사용해 주십시오.' : '해제하지 못했습니다. 잠시 뒤 다시 시도해 주십시오.', false); return false; }
+  if(r.error){ say(/EMAIL_VERIFY_REQUIRED/.test(r.error.message) ? '이메일 인증이 아직 확인되지 않았습니다. 인증 메일의 링크나 코드를 사용해 주시길 바랍니다.' : '해제하지 못했습니다. 잠시 뒤 다시 시도해 주시길 바랍니다.', false); return false; }
   $('go').href = nextPath(); show('done'); return true;
 }
 async function boot(){
@@ -95,12 +95,12 @@ async function boot(){
 $('send').onclick = async function(){
   if(cool>0) return; $('send').disabled=true; say('', true);
   var r = await sb.auth.signInWithOtp({ email: EMAIL, options: { shouldCreateUser:false, emailRedirectTo: location.origin+'/dormant.html?next='+encodeURIComponent(nextPath()) } });
-  if(r.error){ say(/rate|seconds|too many/i.test(r.error.message) ? '잠시 뒤 다시 요청해 주십시오. 메일은 60초에 한 번만 보낼 수 있습니다.' : '메일을 보내지 못했습니다. 잠시 뒤 다시 시도해 주십시오.', false); $('send').disabled=false; return; }
+  if(r.error){ say(/rate|seconds|too many/i.test(r.error.message) ? '잠시 뒤 다시 요청해 주시길 바랍니다. 메일은 60초에 한 번만 보낼 수 있습니다.' : '메일을 보내지 못했습니다. 잠시 뒤 다시 시도해 주시길 바랍니다.', false); $('send').disabled=false; return; }
   $('code-box').style.display='block'; say('인증 메일을 보냈습니다.', true);
   cool = 60; var tm = setInterval(function(){ cool--; $('send').textContent = cool>0 ? '다시 보내기 ('+cool+'초)' : '다시 보내기'; if(cool<=0){ clearInterval(tm); $('send').disabled=false; } }, 1000);
 };
 $('verify').onclick = async function(){
-  var c = $('code').value.replace(/\s/g,''); if(c.length<6){ say('메일의 인증 코드를 입력해 주십시오.', false); return; }
+  var c = $('code').value.replace(/\s/g,''); if(c.length<6){ say('메일의 인증 코드를 입력해 주시길 바랍니다.', false); return; }
   $('verify').disabled=true;
   var r = await sb.auth.verifyOtp({ email: EMAIL, token: c, type: 'email' });
   if(r.error){ $('verify').disabled=false; say('코드가 맞지 않거나 만료됐습니다.', false); return; }

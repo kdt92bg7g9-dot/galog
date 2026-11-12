@@ -32,7 +32,7 @@ export default function AmountHistoryPanel({ asset, onSaved }: { asset: Asset; o
     const seed = asset.billingCycle === 'monthly' || !asset.billingCycle ? withEntry(undefined, date, price) : null;
     const updated: Asset = { ...asset, amountVariability: 'variable', amountHistory: seed ?? {}, updatedAt: new Date().toISOString() };
     const res = upsertAsset(updated);
-    if (!res.saved) { setError('저장하지 못했습니다. 잠시 후 다시 시도해 주십시오.'); return; }
+    if (!res.saved) { setError('저장하지 못했습니다. 잠시 후 다시 시도해 주시길 바랍니다.'); return; }
     setError(''); setConfirming(false);
     onSaved(res.assets.find((a) => a.id === asset.id) ?? updated);
   }
@@ -44,7 +44,7 @@ export default function AmountHistoryPanel({ asset, onSaved }: { asset: Asset; o
       if (top) updated = { ...updated, purchasePrice: top.amount, purchaseDate: top.date, purchaseDateUnknown: false };
     }
     const res = upsertAsset(updated);
-    if (!res.saved) { setError('저장하지 못했습니다. 잠시 후 다시 시도해 주십시오.'); return; }
+    if (!res.saved) { setError('저장하지 못했습니다. 잠시 후 다시 시도해 주시길 바랍니다.'); return; }
     setError('');
     onSaved(res.assets.find((a) => a.id === asset.id) ?? updated);
   }
@@ -58,7 +58,7 @@ export default function AmountHistoryPanel({ asset, onSaved }: { asset: Asset; o
         <p className="sub-2 mb-2 mt-1">
           {yearly
             ? '이 항목은 「매년 변동」 방식입니다. 해마다 낸 금액은 자산 수정 화면의 연도별 금액에 적습니다.'
-            : '이 항목은 「매월 동일」 방식이라 금액이 항상 같습니다. 관리비·전기료처럼 매달 달라지는 비용이라면 「매월 변동」으로 바꾸고, 낸 금액을 날짜별로 쌓아 가십시오.'}
+            : '이 항목은 「매월 동일」 방식이라 금액이 항상 같습니다. 관리비·전기료처럼 매달 달라지는 비용이라면 「매월 변동」으로 바꾸고, 낸 금액을 날짜별로 쌓아 가시길 바랍니다.'}
         </p>
         {!yearly && !hasContract ? (
           confirming ? (

@@ -199,7 +199,7 @@ export async function readEditXlsx(data: ArrayBuffer): Promise<string> {
   const wb = new ExcelJS.Workbook();
   await wb.xlsx.load(data);
   const ws = wb.worksheets.find((s) => s.name === '자산') ?? wb.worksheets[0];
-  if (!ws) throw new Error('엑셀 파일에서 표를 찾지 못했습니다. 이 화면에서 내려받은 파일을 사용해 주십시오.');
+  if (!ws) throw new Error('엑셀 파일에서 표를 찾지 못했습니다. 이 화면에서 내려받은 파일을 사용해 주시길 바랍니다.');
 
   const lines: string[] = [];
   const quote = (v: string) => (/[",\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);

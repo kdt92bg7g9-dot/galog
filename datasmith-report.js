@@ -112,7 +112,7 @@
           c.rpc('ds_error_report', { p_service: r.service, p_page: r.page, p_version: r.version, p_message: r.message, p_code: r.code, p_request: r.request, p_env: r.env }).then(function (res) {
             if (res && res.error) {
               var m = String(res.error.message || '');
-              if (/RATE_LIMITED/.test(m)) st.textContent = '짧은 시간에 여러 번 보냈습니다. 잠시 뒤에 다시 눌러 주십시오.';
+              if (/RATE_LIMITED/.test(m)) st.textContent = '짧은 시간에 여러 번 보냈습니다. 잠시 뒤에 다시 눌러 주시길 바랍니다.';
               else st.textContent = '접수하지 못했습니다. 메일 앱으로 대신 보낼 수 있습니다.';
               if (!/RATE_LIMITED/.test(m)) viaMail(); else go.disabled = false;
               return;

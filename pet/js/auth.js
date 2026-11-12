@@ -31,19 +31,19 @@
 
   function human(msg) {
     const m = String(msg || '');
-    if (/already registered|already been registered|User already exists/i.test(m)) return '이미 가입된 이메일입니다. 로그인하거나 비밀번호를 재설정해 주십시오.';
+    if (/already registered|already been registered|User already exists/i.test(m)) return '이미 가입된 이메일입니다. 로그인하거나 비밀번호를 재설정해 주시길 바랍니다.';
     if (/Invalid login credentials/i.test(m)) return '이메일 또는 비밀번호가 맞지 않습니다.';
-    if (/Email not confirmed/i.test(m)) return '메일 인증이 아직 안 됐습니다. 받은 메일함을 확인해 주십시오.';
-    if (/Password should be at least/i.test(m)) return '비밀번호는 6자 이상으로 입력해 주십시오.';
-    if (/invalid_code/i.test(m)) return '없는 코드입니다. 다시 확인해 주십시오.';
+    if (/Email not confirmed/i.test(m)) return '메일 인증이 아직 안 됐습니다. 받은 메일함을 확인해 주시길 바랍니다.';
+    if (/Password should be at least/i.test(m)) return '비밀번호는 6자 이상으로 입력해 주시길 바랍니다.';
+    if (/invalid_code/i.test(m)) return '없는 코드입니다. 다시 확인해 주시길 바랍니다.';
     if (/own_code/i.test(m)) return '내 계정 코드입니다.';
-    if (/no_pet/i.test(m)) return '상대 계정에 등록된 반려동물이 없습니다. 상대가 앱에서 반려동물을 만든 뒤 다시 시도해 주십시오.';
-    if (/no_selection/i.test(m)) return '선택한 반려동물이 없습니다. 1마리 이상 골라 주십시오.';
-    if (/not_authenticated/i.test(m)) return '로그인 시간이 지났습니다. 다시 로그인해 주십시오.';
-    if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return '연결이 불안정합니다. 네트워크 상태를 확인해 주십시오.';
-    if (/rate limit|too many/i.test(m)) return '요청이 너무 많습니다. 잠시 후 다시 시도해 주십시오.';
+    if (/no_pet/i.test(m)) return '상대 계정에 등록된 반려동물이 없습니다. 상대가 앱에서 반려동물을 만든 뒤 다시 시도해 주시길 바랍니다.';
+    if (/no_selection/i.test(m)) return '선택한 반려동물이 없습니다. 1마리 이상 골라 주시길 바랍니다.';
+    if (/not_authenticated/i.test(m)) return '로그인 시간이 지났습니다. 다시 로그인해 주시길 바랍니다.';
+    if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return '연결이 불안정합니다. 네트워크 상태를 확인해 주시길 바랍니다.';
+    if (/rate limit|too many/i.test(m)) return '요청이 너무 많습니다. 잠시 후 다시 시도해 주시길 바랍니다.';
     if (/PGRST106|schema/i.test(m)) return 'API Settings > Exposed schemas 에 datasmith_pet 을 추가해야 합니다.';
-    return m || '문제가 생겼습니다. 잠시 후 다시 시도해 주십시오.';
+    return m || '문제가 생겼습니다. 잠시 후 다시 시도해 주시길 바랍니다.';
   }
 
   const Auth = {
@@ -210,7 +210,7 @@
           profile = rows && rows[0];
         } catch (e) {}
       }
-      if (!profile) throw new Error('계정 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주십시오.');
+      if (!profile) throw new Error('계정 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주시길 바랍니다.');
       let pet = null;
       try {
         const pets = await this.rest('/rest/v1/pets?select=id,name&order=created_at.asc&limit=1');
@@ -231,7 +231,7 @@
       const email = (f.email || '').trim().toLowerCase();
       const pw = f.pw || '';
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('이메일 주소가 올바르지 않습니다.');
-      if (pw.length < 6) throw new Error('비밀번호는 6자 이상으로 입력해 주십시오.');
+      if (pw.length < 6) throw new Error('비밀번호는 6자 이상으로 입력해 주시길 바랍니다.');
       const data = await this.authFetch('/auth/v1/signup', {
         email, password: pw,
         // [MP] 이 프로젝트를 공유하는 [RA] 가입자와 구분되는 태그
@@ -258,7 +258,7 @@
     async signIn(f) {
       const email = (f.email || '').trim().toLowerCase();
       const pw = f.pw || '';
-      if (!email || !pw) throw new Error('이메일과 비밀번호를 입력해 주십시오.');
+      if (!email || !pw) throw new Error('이메일과 비밀번호를 입력해 주시길 바랍니다.');
       const data = await this.authFetch('/auth/v1/token?grant_type=password', { email, password: pw });
       this.setSession(data);
       return await this.buildAccount(data.user.id, data.user.email);
@@ -273,7 +273,7 @@
       return true;
     },
     async updatePassword(pw) {
-      if (!pw || pw.length < 6) throw new Error('비밀번호는 6자 이상으로 입력해 주십시오.');
+      if (!pw || pw.length < 6) throw new Error('비밀번호는 6자 이상으로 입력해 주시길 바랍니다.');
       await this.ensureToken();
       const r = await fetch(BASE + '/auth/v1/user', {
         method: 'PUT',
@@ -335,10 +335,10 @@
     <h1 style="font-size:26px;line-height:1.35;margin:0 0 10px">서버 연결이 필요합니다</h1>
     <p class="auth-lead" style="color:var(--ink-3);max-width:none">Pet은 계정과 기기 간 동기화에 Supabase를 씁니다. 아래 4단계를 마치면 이메일 인증 가입을 바로 쓸 수 있습니다.</p>
     <ol class="setup-steps">
-      <li><b>1</b><div>supabase.com 에서 새 프로젝트를 만드십시오 (무료).</div></li>
+      <li><b>1</b><div>supabase.com 에서 새 프로젝트를 만드시길 바랍니다 (무료).</div></li>
       <li><b>2</b><div>SQL Editor 에 <code>sql/supabase_all_in_one.sql</code> 전체를 붙여넣고 Run.</div></li>
-      <li><b>3</b><div>Authentication → Providers → Email 활성화. <b>Confirm email</b> 을 켜 두십시오.</div></li>
-      <li><b>4</b><div>Project Settings → API 의 URL 과 anon key 를 <code>js/config.js</code> 에 넣으십시오.</div></li>
+      <li><b>3</b><div>Authentication → Providers → Email 활성화. <b>Confirm email</b> 을 켜 두시길 바랍니다.</div></li>
+      <li><b>4</b><div>Project Settings → API 의 URL 과 anon key 를 <code>js/config.js</code> 에 넣으시길 바랍니다.</div></li>
     </ol>
     <pre class="setup-code">${esc(cfg)}</pre>
     <div class="row" style="gap:8px;margin-top:6px">
@@ -356,8 +356,8 @@
         try {
           var C = window.DATASMITH_CONFIG || {};
           var r = await fetch((C.supabaseUrl || '') + '/rest/v1/', { headers: { apikey: C.supabaseAnonKey || '', Authorization: 'Bearer ' + (C.supabaseAnonKey || '') } });
-          err.textContent = r.ok ? '연결됐습니다. 설정이 잘 저장돼 있습니다.' : '서버 응답 코드가 ' + r.status + '입니다. URL과 키를 다시 확인해 주십시오.';
-        } catch (ex) { err.textContent = '연결하지 못했습니다. 네트워크 상태와 설정 값을 확인해 주십시오.'; }
+          err.textContent = r.ok ? '연결됐습니다. 설정이 잘 저장돼 있습니다.' : '서버 응답 코드가 ' + r.status + '입니다. URL과 키를 다시 확인해 주시길 바랍니다.';
+        } catch (ex) { err.textContent = '연결하지 못했습니다. 네트워크 상태와 설정 값을 확인해 주시길 바랍니다.'; }
         btn.disabled = false;
       };
     },
@@ -377,7 +377,7 @@
       if (mode !== 'reset') {
         host.innerHTML = '<div class="auth auth-setup"><section class="auth-panel" style="max-width:420px;margin:110px auto 0;padding:0 16px;text-align:center">'
           + '<h2 class="auth-h2" style="margin-bottom:8px">로그인 상태를 확인하지 못했습니다</h2>'
-          + '<p class="auth-lead" style="color:var(--ink-3);max-width:none;margin-bottom:16px">네트워크가 불안정하거나 로그인 시간이 지났을 수 있습니다. 다시 확인해 주십시오.</p>'
+          + '<p class="auth-lead" style="color:var(--ink-3);max-width:none;margin-bottom:16px">네트워크가 불안정하거나 로그인 시간이 지났을 수 있습니다. 다시 확인해 주시길 바랍니다.</p>'
           + '<button type="button" class="btn btn-primary auth-submit" id="pRetry" style="width:100%;margin-bottom:10px">다시 확인</button>'
           + '<a href="/login.html?next=%2Fpet%2F" class="btn btn-line" style="display:flex;align-items:center;justify-content:center;text-decoration:none">DATASMITH 로그인으로 이동</a></section></div>';
         var rb = host.querySelector('#pRetry');
@@ -400,7 +400,7 @@
       <li><b>02</b><div>접종을 저장하면 그날의 케어까지 안내합니다</div></li>
       <li><b>03</b><div>계정 코드로 보호자 둘이 같은 기록을 함께 봅니다</div></li>
     </ul>
-    <div class="auth-foot">기록·분석은 참고용입니다. 진단과 처방은 수의사와 상담하십시오.</div>
+    <div class="auth-foot">기록·분석은 참고용입니다. 진단과 처방은 수의사와 상담하시길 바랍니다.</div>
   </section>
   <section class="auth-panel">
     ${view === 'verify' ? verifyBox() : view === 'reset' ? resetBox() : `
@@ -417,7 +417,7 @@
       <button class="btn btn-primary auth-submit" type="submit">${view === 'signup' ? '계정 생성하기' : view === 'forgot' ? '재설정 메일 받기' : '로그인'}</button>
       <div class="auth-note">
         ${view === 'signup' ? '가입하면 인증 메일을 보내 드립니다. 메일 인증 후 로그인할 수 있고, 계정마다 <b>함께 쓰기 코드</b>가 생깁니다.' : ''}
-        ${view === 'signin' ? '비밀번호가 기억나지 않으십시오? <b data-go="forgot" style="cursor:pointer;text-decoration:underline">재설정</b>' : ''}
+        ${view === 'signin' ? '비밀번호가 기억나지 않으십니까? <b data-go="forgot" style="cursor:pointer;text-decoration:underline">재설정</b>' : ''}
         ${view === 'forgot' ? '가입한 이메일로 재설정 링크를 보내 드립니다.' : ''}
       </div>
     </form>`}
@@ -441,7 +441,7 @@
               done(await Auth.signIn({ email: fd.get('email'), pw: fd.get('pw') }));
             } else if (view === 'forgot') {
               await Auth.sendReset((fd.get('email') || '').trim().toLowerCase());
-              view = 'signin'; draw('재설정 링크를 메일로 보냈습니다. 받은 메일함에 없으면 스팸 메일함도 확인해 주십시오.'); return;
+              view = 'signin'; draw('재설정 링크를 메일로 보냈습니다. 받은 메일함에 없으면 스팸 메일함도 확인해 주시길 바랍니다.'); return;
             }
           } catch (ex) {
             errEl.textContent = human(ex.message);
@@ -451,7 +451,7 @@
       };
 
       const verifyBox = () => `
-        <h2 class="auth-h2">메일을 확인해 주십시오</h2>
+        <h2 class="auth-h2">메일을 확인해 주시길 바랍니다</h2>
         <p class="auth-lead" style="color:var(--ink-3)"><b>${esc(Auth.pendingEmail)}</b> 로 인증 메일을 보냈습니다. 메일 속 링크를 누르면 가입이 끝납니다.</p>
         <div class="row" style="gap:8px;margin-top:16px">
           <button class="btn btn-line" id="resend">메일 다시 받기</button>

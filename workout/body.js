@@ -8,8 +8,8 @@
   var S = C.S, esc = C.esc, ACT = C.ACT, toast = C.toast, MAIL = '<a href="mailto:admin@datasmith.co.kr">관리팀</a>';
   var REF_DATE = '2026-11-09';
   var LIM = { weight_kg: [20, 400, '체중', 'kg'], skeletal_muscle_kg: [5, 100, '골격근량', 'kg'], body_fat_kg: [1, 200, '체지방량', 'kg'], body_fat_pct: [1, 70, '체지방률', '%'], bmi: [8, 70, 'BMI', ''], bmr_kcal: [500, 5000, '기초대사량', 'kcal'], visceral_fat_level: [1, 30, '내장지방 레벨', ''], total_body_water_l: [10, 100, '체수분', 'L'], inbody_score: [0, 150, '인바디 점수', '점'] };
-  var PROMPT = '첨부한 "인바디(체성분 분석) 결과지" 사진을 읽고, 아래 JSON 형식으로만 답해 주십시오.\n'
-    + '- 설명, 마크다운, 코드블록 없이 JSON 하나만 출력합니다.\n- 결과지에 없거나 읽기 어려운 값은 null 로 두고, 절대 추측하지 마십시오.\n- 숫자만 쓰고 단위는 쓰지 마십시오.\n- 이름·ID·전화번호 등 개인 식별 정보는 절대 포함하지 마십시오.\n- 측정일은 YYYY-MM-DD 형식입니다.\n\n'
+  var PROMPT = '첨부한 "인바디(체성분 분석) 결과지" 사진을 읽고, 아래 JSON 형식으로만 답해 주시길 바랍니다.\n'
+    + '- 설명, 마크다운, 코드블록 없이 JSON 하나만 출력합니다.\n- 결과지에 없거나 읽기 어려운 값은 null 로 두고, 절대 추측하지 마시길 바랍니다.\n- 숫자만 쓰고 단위는 쓰지 마시길 바랍니다.\n- 이름·ID·전화번호 등 개인 식별 정보는 절대 포함하지 마시길 바랍니다.\n- 측정일은 YYYY-MM-DD 형식입니다.\n\n'
     + '{\n  "schema": "datasmith-inbody-v1",\n  "measured_at": "YYYY-MM-DD",\n  "weight_kg": null,\n  "skeletal_muscle_kg": null,\n  "body_fat_kg": null,\n  "body_fat_pct": null,\n  "bmi": null,\n  "bmr_kcal": null,\n  "visceral_fat_level": null,\n  "total_body_water_l": null,\n  "inbody_score": null\n}';
   var BODYMISS = '<div class="card"><h2>신체·인바디 기능을 준비하고 있습니다</h2><p class="sub">아직 준비 중입니다. 준비되면 바로 쓸 수 있습니다. 문의: ' + MAIL + '</p></div>';
 
@@ -85,7 +85,7 @@
     d7.forEach(function (s) { if (s.sport === 'gym') gym7[C.dstr(s.started_at)] = 1; });
     var gd = Object.keys(gym7).length, kc7 = 0; d7.forEach(function (s) { var k = sessKcal(s); if (k) kc7 += k; });
     out.ex.push('최근 7일: 운동 ' + d7.length + '회 · 약 ' + Math.round(min7) + '분' + (kc7 ? ' · 소모 추정 약 ' + kc7.toLocaleString('ko-KR') + 'kcal' : '') + '.');
-    out.ex.push('WHO(2020) 성인 신체활동 지침은 <b>주 150~300분의 중강도 유산소</b>(또는 그 절반의 고강도)와 <b>주 2일 이상 근력운동</b>을 권장합니다. 이번 주 근력운동은 ' + gd + '일입니다' + (gd < 2 ? ' — 무리하지 않게 조금씩 늘려 보십시오.' : '.'));
+    out.ex.push('WHO(2020) 성인 신체활동 지침은 <b>주 150~300분의 중강도 유산소</b>(또는 그 절반의 고강도)와 <b>주 2일 이상 근력운동</b>을 권장합니다. 이번 주 근력운동은 ' + gd + '일입니다' + (gd < 2 ? ' — 무리하지 않게 조금씩 늘려 보시길 바랍니다.' : '.'));
     if (L && L.body_fat_pct && p && (p.sex === 'male' || p.sex === 'female') && +L.body_fat_pct > (p.sex === 'male' ? 20 : 28)) out.ex.push('체지방을 줄이고 싶다면 유산소와 근력운동을 함께, 강도는 천천히 올리는 방식이 일반적으로 안내됩니다.');
     if (L && L.skeletal_muscle_kg && S.body[1] && S.body[1].data.skeletal_muscle_kg != null && +L.skeletal_muscle_kg < +S.body[1].data.skeletal_muscle_kg) out.ex.push('골격근량이 직전보다 줄었습니다. 수면·식사량·운동 강도를 함께 점검해 보세요(측정 오차도 있을 수 있습니다).');
     var bm = bmrEst();
@@ -131,7 +131,7 @@
       + '③ 목표 칼로리 = TDEE × (1 ' + (r.g.adj >= 0 ? '+' : '−') + ' ' + Math.abs(Math.round(r.g.adj * 100)) + '%) = <b>' + r.tgt.toLocaleString('ko-KR') + 'kcal</b> (BMR 아래로는 내려가지 않습니다)<br>'
       + '④ 단백질 = 체중 × ' + r.g.protein[0] + '~' + r.g.protein[1] + 'g · 지방 = 목표 칼로리의 ' + Math.round(R.fatShare * 100) + '% ÷ 9kcal · 탄수화물 = 나머지 ÷ 4kcal<br>'
       + '활동계수: ' + R.activity.map(function (x) { return x.f + ' ' + esc(x.desc); }).join(' · ') + '<br>'
-      + '근거: Mifflin-St Jeor 식(1990), 한국인 영양소 섭취기준 에너지적정비율(탄수화물 55~65%·단백질 7~20%·지방 15~30%), 스포츠영양 학계의 단백질 권장 범위. 기준 확인일 ' + esc(R.checked) + '. 나이·체성분·질환에 따라 개인차가 커서 참고용입니다. 임신·수유 중이거나 질환 관리 중이면 의사·영양사와 상담하십시오.</div></details></div>';
+      + '근거: Mifflin-St Jeor 식(1990), 한국인 영양소 섭취기준 에너지적정비율(탄수화물 55~65%·단백질 7~20%·지방 15~30%), 스포츠영양 학계의 단백질 권장 범위. 기준 확인일 ' + esc(R.checked) + '. 나이·체성분·질환에 따라 개인차가 커서 참고용입니다. 임신·수유 중이거나 질환 관리 중이면 의사·영양사와 상담하시길 바랍니다.</div></details></div>';
     return h;
   }
   function mini2(l, v, u) { return '<div class="mn"><div class="mnl">' + l + '</div><div class="mnv num">' + v + '<small>' + u + '</small></div></div>'; }
@@ -201,7 +201,7 @@
       + '<div class="bsec"><h3 class="sec">운동 제안 (일반 기준)</h3>' + exH + '</div>'
       + goalCard()
       + '<div class="bsec"><h3 class="sec">식단 제안 (일반 원칙)</h3>' + diH + '</div>'
-      + '<div class="warn"><b>확인해 주십시오</b><br>이 내용은 공개된 일반 기준(대한비만학회 BMI 분류, WHO 신체활동 지침 2020, 스포츠영양 학계의 단백질 권장 범위 등)으로 계산한 <b>참고용 정보</b>이며 진단·처방이 아닙니다. 건강 상태·질환·복용 약·임신 여부에 따라 맞지 않을 수 있습니다. 목표 설정, 식단 변경, 운동 강도처럼 중요한 결정은 <b>의사·영양사·운동처방사 등 전문가와 상담</b>해 보십시오. 기준은 바뀔 수 있고 마지막 확인일은 ' + REF_DATE + '입니다.</div></div>';
+      + '<div class="warn"><b>확인해 주시길 바랍니다</b><br>이 내용은 공개된 일반 기준(대한비만학회 BMI 분류, WHO 신체활동 지침 2020, 스포츠영양 학계의 단백질 권장 범위 등)으로 계산한 <b>참고용 정보</b>이며 진단·처방이 아닙니다. 건강 상태·질환·복용 약·임신 여부에 따라 맞지 않을 수 있습니다. 목표 설정, 식단 변경, 운동 강도처럼 중요한 결정은 <b>의사·영양사·운동처방사 등 전문가와 상담</b>해 보시길 바랍니다. 기준은 바뀔 수 있고 마지막 확인일은 ' + REF_DATE + '입니다.</div></div>';
   }
 
   /* ---------- 설정 화면 ---------- */
@@ -214,7 +214,7 @@
     if (!p) h += '<div class="warn"><b>건강 관련 정보 수집·이용 동의</b><ul><li>성별·키·몸무게·출생연도·인바디 수치는 <b>건강 관련 정보</b>입니다.</li><li>목적: 예상 소모 칼로리 계산, 참고용 분석 표시. <b>본인 계정에서만</b> 보이며 커뮤니티·다른 이용자·관리팀에 공개되지 않습니다.</li><li>저장 위치: 데이터 저장 업체 Supabase의 아일랜드(유럽연합) 서버(개인정보 처리방침 제10조).</li><li>보관: 삭제할 때까지. 언제든 아래 「신체 정보 모두 삭제」로 철회하면 즉시 삭제됩니다. 동의를 거부할 권리가 있으며, 동의하지 않아도 다른 기능은 그대로 쓸 수 있습니다.</li></ul><label class="chk"><input type="checkbox" id="bd-consent"><span>위 내용을 확인했고 건강 관련 정보 수집·이용에 동의합니다.</span></label></div>';
     h += '<button class="btn pri" data-act="bdSave" style="width:100%;margin-top:4px">' + (p ? '저장' : '동의하고 저장') + '</button></div>';
     if (!p) return h;
-    h += '<div class="card"><div class="wkh"><h2>인바디 기록</h2><details class="wki"><summary aria-label="자세히">i</summary><p class="sub">인바디 결과지 <b>사진은 DATASMITH 로 보내지 않습니다.</b> 명령어를 복사해 내가 쓰는 ChatGPT·Claude 등의 AI 도구에 사진과 함께 붙여 넣으면 JSON 이 나옵니다. 그 JSON 을 붙여 넣거나 파일(.json)로 올려 주십시오. 사진 속 이름·ID 같은 개인정보가 AI 도구에 전달되지 않도록 주의하고, 그 도구의 약관과 개인정보 정책은 직접 확인해 주십시오. 올린 사진은 그 AI 서비스의 정책(학습 활용·해외 저장 등)을 따릅니다. 같은 날짜로 올리면 그 날 기록을 덮어씁니다. AI 가 읽은 값은 틀릴 수 있으니 결과지와 맞는지 확인해 주십시오.</p></details></div>';
+    h += '<div class="card"><div class="wkh"><h2>인바디 기록</h2><details class="wki"><summary aria-label="자세히">i</summary><p class="sub">인바디 결과지 <b>사진은 DATASMITH 로 보내지 않습니다.</b> 명령어를 복사해 내가 쓰는 ChatGPT·Claude 등의 AI 도구에 사진과 함께 붙여 넣으면 JSON 이 나옵니다. 그 JSON 을 붙여 넣거나 파일(.json)로 올려 주시길 바랍니다. 사진 속 이름·ID 같은 개인정보가 AI 도구에 전달되지 않도록 주의하고, 그 도구의 약관과 개인정보 정책은 직접 확인해 주시길 바랍니다. 올린 사진은 그 AI 서비스의 정책(학습 활용·해외 저장 등)을 따릅니다. 같은 날짜로 올리면 그 날 기록을 덮어씁니다. AI 가 읽은 값은 틀릴 수 있으니 결과지와 맞는지 확인해 주시길 바랍니다.</p></details></div>';
     h += '<ol class="bdst"><li><span>AI 도구에 사진과 함께 붙여 넣을 명령어</span><button class="btn sm" data-act="bdCopy">명령어 복사</button></li><li><span>AI 가 알려 준 결과(JSON)</span><label class="btn sm" for="bd-file">파일 올리기</label><input type="file" id="bd-file" accept="application/json,.json" hidden></li></ol>';
     h += '<details class="bdmore"><summary>명령어 보기</summary><textarea class="in" id="bd-pr" rows="7" readonly aria-label="AI 명령어" style="font-size:12px;line-height:1.5;margin-top:8px">' + esc(PROMPT) + '</textarea></details>';
     h += '<div class="fld" style="margin-top:10px"><label for="bd-paste">또는 결과 붙여넣기</label><textarea class="in" id="bd-paste" rows="3" maxlength="60000" placeholder="AI 도구가 알려 준 JSON" style="font-size:12px;line-height:1.5"></textarea></div><button class="btn pri" data-act="bdPaste" style="width:100%">붙여넣은 값 저장</button>';
@@ -226,13 +226,13 @@
   }
   function num(id, lo, hi, name) {
     var el = document.getElementById(id), t = el ? String(el.value).trim().replace(',', '.') : ''; if (t === '') return { v: null };
-    var v = parseFloat(t); if (!isFinite(v) || v < lo || v > hi) return { err: name + '은(는) ' + lo + '~' + hi + ' 사이로 적어 주십시오' };
+    var v = parseFloat(t); if (!isFinite(v) || v < lo || v > hi) return { err: name + '은(는) ' + lo + '~' + hi + ' 사이로 적어 주시길 바랍니다' };
     return { v: Math.round(v * 10) / 10 };
   }
   ACT.bdSave = function () {
     var hh = num('bd-h', 80, 250, '키'), ww = num('bd-w', 20, 400, '몸무게'), yy = num('bd-y', 1900, new Date().getFullYear() - 5, '출생연도');
     var e = hh.err || ww.err || yy.err; if (e) return toast(e, true);
-    if (!S.profile) { var c = document.getElementById('bd-consent'); if (!c || !c.checked) return toast('동의에 체크해 주십시오', true); }
+    if (!S.profile) { var c = document.getElementById('bd-consent'); if (!c || !c.checked) return toast('동의에 체크해 주시길 바랍니다', true); }
     var sx = document.getElementById('bd-sex').value || null;
     var row = { user_id: S.uid, sex: sx, height_cm: hh.v, weight_kg: ww.v, birth_year: yy.v == null ? null : Math.round(yy.v), consent_at: S.profile ? S.profile.consent_at : new Date().toISOString(), updated_at: new Date().toISOString() };
     S.sb.from('wk_profile').upsert(row, { onConflict: 'user_id' }).select().single().then(function (r) {
@@ -240,7 +240,7 @@
     });
   };
   ACT.bdCopy = function () {
-    function fb() { var t = document.getElementById('bd-pr'); if (t) { t.focus(); t.select(); try { document.execCommand('copy'); toast('명령어를 복사했습니다'); } catch (e) { toast('길게 눌러 직접 복사해 주십시오', true); } } }
+    function fb() { var t = document.getElementById('bd-pr'); if (t) { t.focus(); t.select(); try { document.execCommand('copy'); toast('명령어를 복사했습니다'); } catch (e) { toast('길게 눌러 직접 복사해 주시길 바랍니다', true); } } }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(PROMPT).then(function () { toast('명령어를 복사했습니다'); }, fb); else fb();
   };
   function parseInbody(txt) {
@@ -250,7 +250,7 @@
       var a = txt.search(/[\[{]/), z = Math.max(txt.lastIndexOf('}'), txt.lastIndexOf(']'));
       if (a >= 0 && z > a) { try { j = JSON.parse(txt.slice(a, z + 1)); } catch (e1) { j = undefined; } }
     }
-    if (j === undefined) return { err: 'JSON 형식이 올바르지 않습니다. AI 가 설명 문장을 함께 썼다면 JSON 부분만 남겨 주십시오' };
+    if (j === undefined) return { err: 'JSON 형식이 올바르지 않습니다. AI 가 설명 문장을 함께 썼다면 JSON 부분만 남겨 주시길 바랍니다' };
     var arr = Array.isArray(j) ? j : (j && Array.isArray(j.logs) ? j.logs : [j]); if (arr.length > 60) return { err: '한 번에 60건까지 올릴 수 있습니다' };
     var out = [], today = C.dstr(new Date());
     for (var i = 0; i < arr.length; i++) {
@@ -260,7 +260,7 @@
       Object.keys(LIM).forEach(function (k) { var v = o[k]; if (v == null || v === '') return; v = typeof v === 'number' ? v : parseFloat(String(v).replace(',', '.')); if (isFinite(v) && v >= LIM[k][0] && v <= LIM[k][1]) { data[k] = Math.round(v * 10) / 10; n++; } });
       if (!n) continue; out.push({ measured_at: d, data: data });
     }
-    if (!out.length) return { err: '읽을 수 있는 수치가 없습니다. 형식이 맞는지 확인해 주십시오' };
+    if (!out.length) return { err: '읽을 수 있는 수치가 없습니다. 형식이 맞는지 확인해 주시길 바랍니다' };
     return { rows: out };
   }
   function onFile(f) {
@@ -272,7 +272,7 @@
   function onText(txt) {
     {
       var r = parseInbody(txt); if (r.err) return toast(r.err, true);
-      C.confirmDlg('인바디 기록 저장', r.rows.length + '건(' + r.rows.map(function (x) { return x.measured_at; }).slice(0, 3).join(', ') + (r.rows.length > 3 ? ' 외' : '') + ')을 저장하시겠습니까? 같은 날짜 기록은 덮어씁니다. 수치가 결과지와 맞는지 확인해 주십시오.', '저장').then(function (ok) {
+      C.confirmDlg('인바디 기록 저장', r.rows.length + '건(' + r.rows.map(function (x) { return x.measured_at; }).slice(0, 3).join(', ') + (r.rows.length > 3 ? ' 외' : '') + ')을 저장하시겠습니까? 같은 날짜 기록은 덮어씁니다. 수치가 결과지와 맞는지 확인해 주시길 바랍니다.', '저장').then(function (ok) {
         if (!ok) return;
         S.sb.from('wk_body_logs').upsert(r.rows.map(function (x) { return { user_id: S.uid, measured_at: x.measured_at, data: x.data }; }), { onConflict: 'user_id,measured_at' }).then(function (q) {
           if (q.error) return toast('저장하지 못했습니다 — ' + q.error.message, true);
@@ -283,7 +283,7 @@
   }
   ACT.bdPaste = function () {
     var t = document.getElementById('bd-paste'), v = t ? t.value.trim() : '';
-    if (!v) return toast('붙여넣을 값을 먼저 적어 주십시오', true);
+    if (!v) return toast('붙여넣을 값을 먼저 적어 주시길 바랍니다', true);
     if (v.length > 60000) return toast('내용이 너무 깁니다', true);
     onText(v);
   };
@@ -333,17 +333,17 @@
     C.sheet(h, function (z) {
       var hh = rng(z.h, 80, 250), ww = rng(z.w, 20, 400), yy = rng(z.y, 1900, new Date().getFullYear() - 5), er = document.getElementById('bw-err');
       function bad(m) { if (er) { er.textContent = m; er.hidden = false; } return false; }
-      if (hh.err) return bad('키는 80~250 사이로 적어 주십시오');
-      if (ww.err) return bad('몸무게는 20~400 사이로 적어 주십시오');
-      if (yy.err) return bad('출생연도를 다시 확인해 주십시오');
-      if (hh.v == null && ww.v == null && yy.v == null && !z.sex) return bad('적을 값이 없으면 「건너뛰기」를 눌러 주십시오');
-      var c = document.getElementById('bw-consent'); if (!c || !c.checked) return bad('동의에 체크해 주십시오');
+      if (hh.err) return bad('키는 80~250 사이로 적어 주시길 바랍니다');
+      if (ww.err) return bad('몸무게는 20~400 사이로 적어 주시길 바랍니다');
+      if (yy.err) return bad('출생연도를 다시 확인해 주시길 바랍니다');
+      if (hh.v == null && ww.v == null && yy.v == null && !z.sex) return bad('적을 값이 없으면 「건너뛰기」를 눌러 주시길 바랍니다');
+      var c = document.getElementById('bw-consent'); if (!c || !c.checked) return bad('동의에 체크해 주시길 바랍니다');
       return true;
     }).then(function (z) {
       if (!z || z._m !== 'ok') return;
       var hh = rng(z.h, 80, 250), ww = rng(z.w, 20, 400), yy = rng(z.y, 1900, 3000), now = new Date().toISOString();
       S.sb.from('wk_profile').upsert({ user_id: S.uid, sex: z.sex || null, height_cm: hh.v, weight_kg: ww.v, birth_year: yy.v == null ? null : Math.round(yy.v), consent_at: now, updated_at: now }, { onConflict: 'user_id' }).select().single().then(function (r) {
-        if (r.error) { C.lsSet(ASK, ''); return toast('저장하지 못했습니다. 「설정」에서 다시 입력해 주십시오', true); }
+        if (r.error) { C.lsSet(ASK, ''); return toast('저장하지 못했습니다. 「설정」에서 다시 입력해 주시길 바랍니다', true); }
         S.profile = r.data; toast('저장했습니다'); C.render();
       });
     });

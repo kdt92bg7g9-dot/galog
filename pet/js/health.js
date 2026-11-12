@@ -89,7 +89,7 @@ window.DS_PET_HEALTH = (function () {
     const wst = weightStats(), pst = poopStats(30), pe = peeStats(30);
     if (w7.n && wPrev.min >= 0 && (wPrev.n || w7.n)) {
       if (w7.min > wPrev.min * 1.2) out.push({ t: 'g', m: '이전 7일보다 산책 시간이 증가했습니다.' });
-      else if (w7.min < wPrev.min * 0.8) out.push({ t: 'a', m: '이전 7일보다 산책 시간이 줄었습니다. 컨디션을 관찰해 주십시오.' });
+      else if (w7.min < wPrev.min * 0.8) out.push({ t: 'a', m: '이전 7일보다 산책 시간이 줄었습니다. 컨디션을 관찰해 주시길 바랍니다.' });
       else out.push({ t: 'n', m: '산책 활동량이 비교적 일정하게 유지되고 있습니다.' });
     } else if (!w7.n) out.push({ t: 'n', m: '산책 기록이 더 쌓이면 건강 분석을 보여 드립니다.' });
     if (wst.cur && wst.prev && wst.delta !== null) {
@@ -98,15 +98,15 @@ window.DS_PET_HEALTH = (function () {
       else out.push({ t: 'g', m: '몸무게가 이전 실측과 비슷하게 유지되고 있습니다.' });
     } else if (wst.n < 2) out.push({ t: 'n', m: '몸무게를 잰 기록이 적어서 변화를 보기 어렵습니다. (산책이 끝날 때 몸무게를 남기면 자동으로 쌓입니다)' });
     if (pst.last) {
-      if (pst.softRun >= 2) out.push({ t: 'a', m: '최근 무른 변이 자꾸 나옵니다. 사료와 간식을 살펴봐 주십시오.' });
-      else if (pst.hardRun >= 2) out.push({ t: 'a', m: '최근 딱딱한 변이 자꾸 나옵니다. 물을 잘 마시는지 봐 주십시오.' });
+      if (pst.softRun >= 2) out.push({ t: 'a', m: '최근 무른 변이 자꾸 나옵니다. 사료와 간식을 살펴봐 주시길 바랍니다.' });
+      else if (pst.hardRun >= 2) out.push({ t: 'a', m: '최근 딱딱한 변이 자꾸 나옵니다. 물을 잘 마시는지 봐 주시길 바랍니다.' });
       else out.push({ t: 'g', m: `최근 대변 형태는 ${shapeOf(pst.last.shape).t}에 가깝게 유지되고 있습니다.` });
-      if (pst.bloodEver || pst.flags >= 2) out.push({ t: 'r', m: '혈변·점액·힘주기 같은 주의 기록이 있습니다. 반복되면 수의사와 상담해 보십시오.' });
+      if (pst.bloodEver || pst.flags >= 2) out.push({ t: 'r', m: '혈변·점액·힘주기 같은 주의 기록이 있습니다. 반복되면 수의사와 상담해 보시길 바랍니다.' });
     } else out.push({ t: 'n', m: '아직 대변 기록이 없습니다.' });
     if (pe.last) {
-      if (pe.red || pe.noVoid) out.push({ t: 'r', m: '소변에 피가 보이거나 소변보기 힘들어한 기록이 있습니다. 소변을 아예 못 보면 응급일 수 있으니 빨리 병원에 가 보십시오.' });
-      else if (pe.discomfort >= 2) out.push({ t: 'a', m: '소변볼 때 불편해한 기록이 반복됩니다. 계속되면 수의사와 상담해 보십시오.' });
-      else if (pe.dark >= 2) out.push({ t: 'a', m: '최근 소변 색이 진하게 기록됐습니다. 물을 얼마나 마시는지 봐 주십시오.' });
+      if (pe.red || pe.noVoid) out.push({ t: 'r', m: '소변에 피가 보이거나 소변보기 힘들어한 기록이 있습니다. 소변을 아예 못 보면 응급일 수 있으니 빨리 병원에 가 보시길 바랍니다.' });
+      else if (pe.discomfort >= 2) out.push({ t: 'a', m: '소변볼 때 불편해한 기록이 반복됩니다. 계속되면 수의사와 상담해 보시길 바랍니다.' });
+      else if (pe.dark >= 2) out.push({ t: 'a', m: '최근 소변 색이 진하게 기록됐습니다. 물을 얼마나 마시는지 봐 주시길 바랍니다.' });
       if (pe.phCur && pe.phPrev && Math.abs(pe.phCur.ph - pe.phPrev.ph) >= 0.5) out.push({ t: 'a', m: `소변 pH가 이전 측정(${pe.phPrev.ph}) 대비 ${pe.phCur.ph}로 변화했습니다. 측정 시점·식단에 따라 달라질 수 있습니다.` });
       else if (pe.phCur) out.push({ t: 'n', m: `최근 소변 pH는 ${pe.phCur.ph}로 나왔습니다.` });
     } else out.push({ t: 'n', m: '아직 소변 기록이 없습니다.' });
@@ -165,19 +165,19 @@ window.DS_PET_HEALTH = (function () {
     if (!w) return;
     const ws = (S.weights || []).slice().sort((a, b) => (a.date < b.date ? 1 : -1));
     const latest = ws[0] ? ws[0].kg : '';
-    openModal(`<div class="m-head"><div><h3>산책 종료 · ${w.durationMin}분 ${w.distanceKm}km</h3><div class="s">몸무게는 선택입니다. 재지 않았다면 그대로 두십시오</div></div>
+    openModal(`<div class="m-head"><div><h3>산책 종료 · ${w.durationMin}분 ${w.distanceKm}km</h3><div class="s">몸무게는 선택입니다. 재지 않았다면 그대로 두시길 바랍니다</div></div>
       <button class="icon-btn x" data-act="close-modal">✕</button></div>
     <div class="m-body">
       <div class="field"><label>몸무게 (kg) — 선택</label>
         <input class="input" type="number" step="0.05" id="hwKg" value="${window.__hEndKg != null ? window.__hEndKg : latest}" style="font-family:var(--mono)">
-        <div class="tiny muted" style="margin-top:6px">${latest ? '보이는 값은 지난번에 잰 몸무게입니다. 새로 쟀다면 고쳐 주십시오. 그대로 저장하면 “이전 값 재사용”으로 기록됩니다.' : '이전 몸무게 기록이 없습니다. 비워 두면 몸무게 없이 저장됩니다.'}</div>
+        <div class="tiny muted" style="margin-top:6px">${latest ? '보이는 값은 지난번에 잰 몸무게입니다. 새로 쟀다면 고쳐 주시길 바랍니다. 그대로 저장하면 “이전 값 재사용”으로 기록됩니다.' : '이전 몸무게 기록이 없습니다. 비워 두면 몸무게 없이 저장됩니다.'}</div>
       </div>
       <div class="field" style="margin-top:12px"><label>산책 중 배변·배뇨 — 선택</label>
         <div class="chip-wrap">
           <button class="chip" data-act="h-end-poop" data-v="${w.id}">배변 기록하기</button>
           <button class="chip" data-act="h-end-pee" data-v="${w.id}">배뇨 기록하기</button>
         </div>
-        ${(() => { const np = (S.poops || []).filter(x => x.walkId === w.id).length, nu = (S.pees || []).filter(x => x.walkId === w.id).length; return (np || nu) ? `<div class="tiny" style="margin-top:8px;color:var(--green)">이번 산책에 기록했습니다: 대변 ${np}번 · 소변 ${nu}번. 더 있으면 이어서 기록하고, 다 했으면 아래 「저장」을 눌러 주십시오.</div>` : '<div class="tiny muted" style="margin-top:8px">여러 번 기록할 수 있습니다. 기록한 뒤 이 창으로 돌아옵니다.</div>'; })()}
+        ${(() => { const np = (S.poops || []).filter(x => x.walkId === w.id).length, nu = (S.pees || []).filter(x => x.walkId === w.id).length; return (np || nu) ? `<div class="tiny" style="margin-top:8px;color:var(--green)">이번 산책에 기록했습니다: 대변 ${np}번 · 소변 ${nu}번. 더 있으면 이어서 기록하고, 다 했으면 아래 「저장」을 눌러 주시길 바랍니다.</div>` : '<div class="tiny muted" style="margin-top:8px">여러 번 기록할 수 있습니다. 기록한 뒤 이 창으로 돌아옵니다.</div>'; })()}
       </div>
       <div class="field" style="margin-top:12px"><label>메모</label><input class="input" id="hwNote" value="${esc(w.note || '')}" placeholder="예: 공원에서 배변 1회"></div>
     </div>
@@ -246,7 +246,7 @@ window.DS_PET_HEALTH = (function () {
         <div class="field"><label>배뇨 시 불편함</label><label class="h-check" style="margin-top:10px"><input type="checkbox" id="huDis" ${(p && p.discomfort) ? 'checked' : ''}> 불편해 보임</label></div>
       </div>
       <div class="field" style="margin-top:12px"><label>메모 — 선택</label><input class="input" id="huMemo" value="${esc((p && p.memo) || '')}"></div>
-      <div class="alert r" style="margin-top:12px"><span class="ai">▲</span><div>소변에 피가 보이거나 소변을 전혀 못 보면 응급일 수 있습니다. 바로 수의사에게 가 보십시오.</div></div>
+      <div class="alert r" style="margin-top:12px"><span class="ai">▲</span><div>소변에 피가 보이거나 소변을 전혀 못 보면 응급일 수 있습니다. 바로 수의사에게 가 보시길 바랍니다.</div></div>
     </div>
     <div class="m-foot">${p ? `<button class="btn btn-line" data-act="h-pee-del" data-v="${p.id}" style="color:var(--signal)">삭제</button>` : ''}
       <button class="btn btn-line" data-act="close-modal">취소</button>
@@ -267,7 +267,7 @@ window.DS_PET_HEALTH = (function () {
         <div class="field"><label>검사 키트 · 제품 — 선택</label><input class="input" id="htKit" value="${esc((t && t.kit) || '')}"></div>
       </div>
       <div class="field" style="margin-top:12px"><label>메모 — 선택</label><input class="input" id="htMemo" value="${esc((t && t.memo) || '')}"></div>
-      <div class="alert g" style="margin-top:12px"><span class="ai">i</span><div>pH는 식단·측정 시점·소변 상태에 따라 달라집니다. 달라지는 흐름 위주로 기록해 주십시오. pH만으로 질환을 판단하지 않습니다.</div></div>
+      <div class="alert g" style="margin-top:12px"><span class="ai">i</span><div>pH는 식단·측정 시점·소변 상태에 따라 달라집니다. 달라지는 흐름 위주로 기록해 주시길 바랍니다. pH만으로 질환을 판단하지 않습니다.</div></div>
     </div>
     <div class="m-foot">${t ? `<button class="btn btn-line" data-act="h-utest-del" data-v="${t.id}" style="color:var(--signal)">삭제</button>` : ''}
       <button class="btn btn-line" data-act="close-modal">취소</button>
@@ -387,7 +387,7 @@ window.DS_PET_HEALTH = (function () {
       <button class="qbtn" data-act="h-pee-add"><div class="t">소변</div><div class="d">색상 · 배뇨 상태</div></button>
       <button class="qbtn" data-act="h-utest-add"><div class="t">소변 pH</div><div class="d">측정값 · 검사 방법</div></button>
     </div>
-    <div class="tiny" style="color:var(--ink-3);margin-top:12px">여러 날짜의 기록을 한 번에 넣을 땐 <b>일괄 등록</b>을 써 보십시오.</div></div>`);
+    <div class="tiny" style="color:var(--ink-3);margin-top:12px">여러 날짜의 기록을 한 번에 넣을 땐 <b>일괄 등록</b>을 써 보시길 바랍니다.</div></div>`);
   }
   function toggleSelAll() {
     const all = Array.prototype.slice.call(document.querySelectorAll('#view .h-sel'));
@@ -434,15 +434,15 @@ window.DS_PET_HEALTH = (function () {
         <input class="input" type="datetime-local" id="heTs" style="margin-top:6px;font-family:var(--mono)" disabled></div>
       <div class="field" style="margin-top:12px"><label class="h-check"><input type="checkbox" id="heMemoOn"> 메모 변경</label>
         <input class="input" id="heMemo" placeholder="변경할 메모" style="margin-top:6px" disabled></div>
-      <div class="tiny" style="color:var(--ink-3);margin-top:10px">형태·색상·pH처럼 기록마다 다른 값은 한꺼번에 고칠 수 없습니다. 각 기록의 수정 버튼을 눌러 주십시오.</div>
+      <div class="tiny" style="color:var(--ink-3);margin-top:10px">형태·색상·pH처럼 기록마다 다른 값은 한꺼번에 고칠 수 없습니다. 각 기록의 수정 버튼을 눌러 주시길 바랍니다.</div>
     </div>
     <div class="m-foot"><button class="btn btn-line" data-act="close-modal">취소</button><button class="btn btn-primary" data-act="h-bulk-edit-save">저장</button></div>`, true);
   }
   function bulkEditGo() {
     const patch = {};
-    if ((ph('heTsOn') || {}).checked) { const v = (ph('heTs') || {}).value; if (!v) { toast('변경할 날짜·시간을 입력해 주십시오'); return; } patch.ts = new Date(v).toISOString(); }
+    if ((ph('heTsOn') || {}).checked) { const v = (ph('heTs') || {}).value; if (!v) { toast('변경할 날짜·시간을 입력해 주시길 바랍니다'); return; } patch.ts = new Date(v).toISOString(); }
     if ((ph('heMemoOn') || {}).checked) patch.memo = ((ph('heMemo') || {}).value || '').trim();
-    if (!patch.ts && patch.memo === undefined) { toast('변경할 항목을 체크해 주십시오'); return; }
+    if (!patch.ts && patch.memo === undefined) { toast('변경할 항목을 체크해 주시길 바랍니다'); return; }
     const n = bulkEditApply({ poops: S.poops || [], pees: S.pees || [], utests: S.utests || [] }, partitionKeys(), patch);
     SEL = Object.create(null); closeModal(); save(); render(); toast(n + '개 기록을 수정했습니다');
   }
@@ -494,7 +494,7 @@ window.DS_PET_HEALTH = (function () {
   /* ---------- 저장 · 삭제 · 이벤트 ---------- */
   function ph(c) { return document.getElementById(c); }
   function savePoop(editId, walkId) {
-    const ts = (ph('hpTs') || {}).value; if (!ts) { toast('날짜를 확인해 주십시오'); return; }
+    const ts = (ph('hpTs') || {}).value; if (!ts) { toast('날짜를 확인해 주시길 바랍니다'); return; }
     const shape = Number((document.querySelector('#hpShapes .chip.on') || { dataset: {} }).dataset.v || 4);
     const rec = {
       id: editId || uid(), ts: new Date(ts).toISOString(), shape,
@@ -509,7 +509,7 @@ window.DS_PET_HEALTH = (function () {
     window.__hPhoto = null; closeModal(); save(); render(); toast(editId ? '대변 기록을 수정했습니다' : '대변 기록을 저장했습니다'); backToWalk();
   }
   function savePee(editId, walkId) {
-    const ts = (ph('huTs') || {}).value; if (!ts) { toast('날짜를 확인해 주십시오'); return; }
+    const ts = (ph('huTs') || {}).value; if (!ts) { toast('날짜를 확인해 주시길 바랍니다'); return; }
     const rec = {
       id: editId || uid(), ts: new Date(ts).toISOString(), color: (ph('huColor') || {}).value || '', status: (ph('huStatus') || {}).value || '',
       amount: ((ph('huAmount') || {}).value || '').trim(), discomfort: !!(ph('huDis') || {}).checked,
@@ -521,9 +521,9 @@ window.DS_PET_HEALTH = (function () {
     closeModal(); save(); render(); toast(editId ? '소변 기록을 수정했습니다' : '소변 기록을 저장했습니다'); backToWalk();
   }
   function saveUtest(editId) {
-    const ts = (ph('htTs') || {}).value; if (!ts) { toast('검사 날짜를 확인해 주십시오'); return; }
+    const ts = (ph('htTs') || {}).value; if (!ts) { toast('검사 날짜를 확인해 주시길 바랍니다'); return; }
     const v = Number((ph('htPh') || {}).value);
-    if (!(v > 0) || v > 14) { toast('실제로 잰 pH 수치를 입력해 주십시오'); return; }
+    if (!(v > 0) || v > 14) { toast('실제로 잰 pH 수치를 입력해 주시길 바랍니다'); return; }
     const rec = { id: editId || uid(), ts: new Date(ts).toISOString(), ph: +v.toFixed(2), method: (ph('htMethod') || {}).value || '', kit: ((ph('htKit') || {}).value || '').trim(), memo: ((ph('htMemo') || {}).value || '').trim(), by: '나' };
     S.utests = S.utests || [];
     if (editId) { const i = S.utests.findIndex(x => x.id === editId); if (i >= 0) S.utests[i] = rec; }

@@ -125,7 +125,7 @@ export function planBulkDelete(
       continue;
     }
     if (disposals.some((d) => d.assetId === id)) {
-      blocked.push({ id, name: a.name, reason: '처분 기록이 있어 삭제할 수 없습니다. 처분 화면에서 정리해 주십시오.' });
+      blocked.push({ id, name: a.name, reason: '처분 기록이 있어 삭제할 수 없습니다. 처분 화면에서 정리해 주시길 바랍니다.' });
       continue;
     }
     ok.push(id);
@@ -213,10 +213,10 @@ export function applyBulkDisposeNow(
     return { plan, completed: 0, totalIncome: 0, error: '나간 비용은 0원 이상의 숫자여야 합니다.', saved: false };
   }
   if (spec.requires.transferKind && !transferKind) {
-    return { plan, completed: 0, totalIncome: 0, error: '무상 양도인지, 대금을 받는 유상 양도인지 먼저 선택해 주십시오.', saved: false };
+    return { plan, completed: 0, totalIncome: 0, error: '무상 양도인지, 대금을 받는 유상 양도인지 먼저 선택해 주시길 바랍니다.', saved: false };
   }
   if (requiresIncome(method, transferKind) && !(amount !== null && amount > 0)) {
-    return { plan, completed: 0, totalIncome: 0, error: '받은 금액을 입력해 주십시오. (모르면 0원으로 두고 기록만 생성)', saved: false };
+    return { plan, completed: 0, totalIncome: 0, error: '받은 금액을 입력해 주시길 바랍니다. (모르면 0원으로 두고 기록만 생성)', saved: false };
   }
   if (plan.ids.length === 0) {
     return {
@@ -277,7 +277,7 @@ export function applyBulkDisposeNow(
   // 세 목록을 한 번에 저장합니다. 하나라도 실패하면 storage 가 이전 값으로 되돌립니다.
   const saved = commitRecords({ assets: nextAssets, disposals: nextDisposals, tx: nextTx });
   if (!saved) {
-    return { plan, completed: 0, totalIncome: 0, error: '저장하지 못했습니다. 기기 저장 공간을 확인해 주십시오.', saved: false };
+    return { plan, completed: 0, totalIncome: 0, error: '저장하지 못했습니다. 기기 저장 공간을 확인해 주시길 바랍니다.', saved: false };
   }
   return { plan, completed, totalIncome, saved: true };
 }

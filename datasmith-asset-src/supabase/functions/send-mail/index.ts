@@ -16,7 +16,7 @@ const PASS = Deno.env.get('SMTP_PASS') || '';
 const EM = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const mask = (v: string) => String(v).replace(/^(.).*(@.*)$/, '$1***$2');
 
-// [보안] 허용된 사이트 주소에서 온 요청만 받습니다(기본: datasmith.co.kr). 다른 주소를 쓰려면 ALLOWED_ORIGINS 비밀값을 설정하십시오.
+// [보안] 허용된 사이트 주소에서 온 요청만 받습니다(기본: datasmith.co.kr). 다른 주소를 쓰려면 ALLOWED_ORIGINS 비밀값을 설정하시길 바랍니다.
 const ORIGINS = (Deno.env.get('ALLOWED_ORIGINS') || 'https://datasmith.co.kr,https://www.datasmith.co.kr').split(',').map((x) => x.trim()).filter(Boolean);
 let cors: Record<string, string> = {};
 const buildCors = (origin: string): Record<string, string> => ({
@@ -112,7 +112,7 @@ function buildMail(kind: string, p: any) {
       '<div style="margin-top:6px;font-size:12.5px;color:#B9B3A2;">' + esc(when) + ' (KST) 접수 · ' + esc(pick('서비스') || 'DATASMITH') + '</div></td></tr>' +
       '<tr><td style="padding:8px 28px 4px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">' +
       row('이용자', p.requester_email || '(로그인 정보 없음)') + rows.map((r) => row(r[0], r[1])).join('') + '</table></td></tr>' +
-      '<tr><td style="padding:18px 28px 24px;"><div style="padding:14px 16px;border-radius:12px;background:#FBF6E8;border:1px solid #EBDDB4;font-size:12.5px;line-height:1.8;color:#6B4E0E;"><b>처리 안내</b><br>일시적인 인터넷 끊김이면 이용자 화면에서 자동으로 다시 저장됩니다. 같은 오류가 반복될 때만 확인해 주십시오. 이 메일에 <b>회신</b>하면 이용자(' + who + ')에게 전달됩니다.</div></td></tr>' +
+      '<tr><td style="padding:18px 28px 24px;"><div style="padding:14px 16px;border-radius:12px;background:#FBF6E8;border:1px solid #EBDDB4;font-size:12.5px;line-height:1.8;color:#6B4E0E;"><b>처리 안내</b><br>일시적인 인터넷 끊김이면 이용자 화면에서 자동으로 다시 저장됩니다. 같은 오류가 반복될 때만 확인해 주시길 바랍니다. 이 메일에 <b>회신</b>하면 이용자(' + who + ')에게 전달됩니다.</div></td></tr>' +
       '<tr><td style="padding:14px 28px;background:#FAF8F3;border-top:1px solid #EEE9DC;font-size:11px;color:#8A8576;line-height:1.7;">DATASMITH 저장 실패 자동 보고에서 발송된 메일입니다.</td></tr></table></div>';
     return {
       subject: item || '[저장 실패] DATASMITH',
@@ -127,14 +127,14 @@ function buildMail(kind: string, p: any) {
         '<p><b>' + esc(item || '이력서 항목') + '</b> 항목에 대해 열람자가 추가 정보를 요청했습니다.</p>' +
         '<p><b>요청자:</b> ' + esc(p.requester_email || '') + '<br/><b>요청 내용:</b></p>' +
         '<p style="background:#F7F8FA;border:1px solid #E5E9F1;border-radius:8px;padding:12px;white-space:pre-wrap;">' + esc(p.message || '') + '</p>' +
-        '<p>추가 정보를 보완한 뒤 관리자 콘솔 ▸ 정보 요청에서 “추가 정보 보완 완료”를 눌러 요청자에게 알림해 주십시오.</p>'),
+        '<p>추가 정보를 보완한 뒤 관리자 콘솔 ▸ 정보 요청에서 “추가 정보 보완 완료”를 눌러 요청자에게 알림해 주시길 바랍니다.</p>'),
     };
   }
   return {
     subject: '[DATASMITH CV] 요청한 추가 정보 보완이 완료되었습니다 · ' + (item || '이력서 항목'),
     html: html('추가 정보 보완 완료 (Additional Information Provided)',
       '<p>요청하셨던 <b>' + esc(item || '이력서 항목') + '</b> 항목의 추가 정보 보완이 완료되었습니다.</p>' +
-      '<p>이력서를 열람하시어 관련 사항을 확인해 주십시오.</p>'),
+      '<p>이력서를 열람하시어 관련 사항을 확인해 주시길 바랍니다.</p>'),
   };
 }
 
@@ -170,7 +170,7 @@ Deno.serve(async (req: Request) => {
   if (!configured) return reply({ error: 'SMTP 비밀값(SMTP_USER·SMTP_PASS)이 설정되지 않았습니다.' }, 503);
 
   try {
-    if (limited('ip:' + ip, 8, 10 * 60_000) || limited('ip-h:' + ip, 40, 60 * 60_000)) return reply({ error: '요청이 너무 많습니다. 잠시 후 다시 시도해 주십시오.' }, 429);
+    if (limited('ip:' + ip, 8, 10 * 60_000) || limited('ip-h:' + ip, 40, 60 * 60_000)) return reply({ error: '요청이 너무 많습니다. 잠시 후 다시 시도해 주시길 바랍니다.' }, 429);
     const text = await req.text();
     if (text.length > 20000) return reply({ error: '요청이 너무 큽니다.' }, 413);
     const p = JSON.parse(text || '{}');
@@ -195,7 +195,7 @@ Deno.serve(async (req: Request) => {
     // 같은 받는 사람에게 1시간에 5통까지만
     for (const r of recipients) if (limited('to:' + r.toLowerCase(), 5, 60 * 60_000)) return reply({ error: '같은 받는 사람에게 짧은 시간에 너무 많이 발송되었습니다.' }, 429);
 
-    if (kind === 'consult' && !EM.test(reqMail)) return reply({ error: '회신받을 이메일을 정확히 입력해 주십시오.' }, 400);
+    if (kind === 'consult' && !EM.test(reqMail)) return reply({ error: '회신받을 이메일을 정확히 입력해 주시길 바랍니다.' }, 400);
     const mail = buildMail(kind, p);
     const fromName = kind === 'consult' ? 'DATASMITH 컨설팅' : (kind === 'bug' ? 'DATASMITH 알림' : (Deno.env.get('MAIL_FROM_NAME') || 'DATASMITH CV'));
     const replyTo = (kind === 'admin' || kind === 'bug' || kind === 'consult') && EM.test(reqMail) ? reqMail : undefined;

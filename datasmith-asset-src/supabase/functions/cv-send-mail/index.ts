@@ -22,9 +22,9 @@ const esc = (v: unknown) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) =
 const oneLine = (v: unknown, n: number) => String(v == null ? '' : v).replace(/[\r\n\t]+/g, ' ').trim().slice(0, n);
 const ERR: Record<string, string> = {
   AUTH_REQUIRED: '로그인이 필요합니다.', NO_ACCESS: 'CV 이용 권한이 없습니다.', RESTRICTED: '이용이 제한된 계정입니다.',
-  MAIL_TOO_MANY: '한 번에 10명까지 보낼 수 있습니다.', MAIL_DAILY_LIMIT: '하루에 30명까지 보낼 수 있습니다. 내일 다시 보내 주십시오.',
+  MAIL_TOO_MANY: '한 번에 10명까지 보낼 수 있습니다.', MAIL_DAILY_LIMIT: '하루에 30명까지 보낼 수 있습니다. 내일 다시 보내 주시길 바랍니다.',
   MAIL_NOTHING: '첨부 파일이나 보기 링크 중 하나는 골라야 합니다.', CODE_INVALID: '고른 보기 코드를 쓸 수 없습니다(회수되었거나 기간이 지났습니다).',
-  NO_PROFILE: '프로필에 이름을 먼저 적어 주십시오.',
+  NO_PROFILE: '프로필에 이름을 먼저 적어 주시길 바랍니다.',
 };
 
 Deno.serve(async (req: Request) => {
@@ -48,7 +48,7 @@ Deno.serve(async (req: Request) => {
     const auth = req.headers.get('Authorization') || '';
     if (!/^Bearer\s+\S+/.test(auth)) return reply({ error: ERR.AUTH_REQUIRED }, 401);
     const text = await req.text();
-    if (text.length > MAX_PDF_B64 + 20000) return reply({ error: '첨부 파일이 너무 큽니다. 보기 링크로 보내 주십시오.' }, 413);
+    if (text.length > MAX_PDF_B64 + 20000) return reply({ error: '첨부 파일이 너무 큽니다. 보기 링크로 보내 주시길 바랍니다.' }, 413);
     const p = JSON.parse(text || '{}');
 
     const seen: Record<string, 1> = {};
@@ -56,19 +56,19 @@ Deno.serve(async (req: Request) => {
     for (const raw of (Array.isArray(p.to) ? p.to : [])) {
       const a = String(raw || '').trim().toLowerCase().slice(0, 254);
       if (!a) continue;
-      if (!EM.test(a)) return reply({ error: '메일 주소를 확인해 주십시오: ' + a.slice(0, 60) }, 400);
+      if (!EM.test(a)) return reply({ error: '메일 주소를 확인해 주시길 바랍니다: ' + a.slice(0, 60) }, 400);
       if (!seen[a]) { seen[a] = 1; to.push(a); }
     }
-    if (!to.length) return reply({ error: '받는 사람 메일 주소를 적어 주십시오.' }, 400);
+    if (!to.length) return reply({ error: '받는 사람 메일 주소를 적어 주시길 바랍니다.' }, 400);
     if (to.length > 10) return reply({ error: ERR.MAIL_TOO_MANY }, 400);
     const subject = oneLine(p.subject, 120);
     const message = String(p.message == null ? '' : p.message).replace(/\r\n/g, '\n').trim().slice(0, 3000);
-    if (!subject) return reply({ error: '메일 제목을 적어 주십시오.' }, 400);
-    if (message.length < 10) return reply({ error: '메일 내용을 적어 주십시오.' }, 400);
+    if (!subject) return reply({ error: '메일 제목을 적어 주시길 바랍니다.' }, 400);
+    if (message.length < 10) return reply({ error: '메일 내용을 적어 주시길 바랍니다.' }, 400);
     const code = oneLine(p.code, 40);
     const pdf = typeof p.pdf === 'string' ? p.pdf : '';
     if (pdf && (pdf.length > MAX_PDF_B64 || !/^[A-Za-z0-9+/]+=*$/.test(pdf.slice(0, 2000)) || pdf.slice(0, 5) !== 'JVBER')) {
-      return reply({ error: '첨부 파일을 읽지 못했습니다. 보기 링크로 보내 주십시오.' }, 400);
+      return reply({ error: '첨부 파일을 읽지 못했습니다. 보기 링크로 보내 주시길 바랍니다.' }, 400);
     }
 
     // 권한·한도·보기 코드 확인 + 발송 기록(몇 명, PDF 여부만)
@@ -81,7 +81,7 @@ Deno.serve(async (req: Request) => {
     if (!r.ok || !d || !d.id) {
       const m = String((d && d.message) || '');
       const k = Object.keys(ERR).find((x) => m.includes(x));
-      return reply({ error: k ? ERR[k] : '보낼 수 있는지 확인하지 못했습니다. 잠시 후 다시 시도해 주십시오.' }, 400);
+      return reply({ error: k ? ERR[k] : '보낼 수 있는지 확인하지 못했습니다. 잠시 후 다시 시도해 주시길 바랍니다.' }, 400);
     }
 
     const name = oneLine(d.name, 60);
@@ -112,12 +112,12 @@ Deno.serve(async (req: Request) => {
       linkBox + attachNote +
       '</td></tr><tr><td style="padding:18px 36px 24px;border-top:1px solid #E3E5EA">' +
       '<p style="margin:0;font:400 11.5px/1.7 ' + F + ';color:#9A9FAA">이 메일은 ' + esc(name) + ' 님이 DATASMITH CV에서 직접 작성해 보낸 메일입니다. 답장하시면 ' + esc(name) + ' 님에게 전달됩니다.' +
-      ' 원하지 않는 메일이면 admin@datasmith.co.kr 로 알려 주십시오(발송 번호 ' + esc(ref) + ').</p>' +
+      ' 원하지 않는 메일이면 admin@datasmith.co.kr 로 알려 주시길 바랍니다(발송 번호 ' + esc(ref) + ').</p>' +
       '</td></tr></table></div>';
     const plain = name + (role ? ' · ' + role : '') + '\n\n' + message +
       (d.code ? '\n\n온라인 이력서: ' + link + '\n보기 코드: ' + d.code : '') +
       (pdf ? '\n\n이력서를 PDF 파일로 첨부했습니다.' : '') +
-      '\n\n--\n이 메일은 ' + name + ' 님이 DATASMITH CV에서 직접 작성해 보낸 메일입니다. 답장하시면 ' + name + ' 님에게 전달됩니다. 원하지 않는 메일이면 admin@datasmith.co.kr 로 알려 주십시오(발송 번호 ' + ref + ').';
+      '\n\n--\n이 메일은 ' + name + ' 님이 DATASMITH CV에서 직접 작성해 보낸 메일입니다. 답장하시면 ' + name + ' 님에게 전달됩니다. 원하지 않는 메일이면 admin@datasmith.co.kr 로 알려 주시길 바랍니다(발송 번호 ' + ref + ').';
 
     const t = nodemailer.createTransport({ host: HOST, port: PORT, secure: PORT === 465, auth: { user: USER, pass: PASS }, pool: true, maxConnections: 1 });
     const attachments = pdf ? [{ filename: fname, content: pdf, encoding: 'base64', contentType: 'application/pdf' }] : [];
@@ -136,7 +136,7 @@ Deno.serve(async (req: Request) => {
       }
     }
     try { t.close(); } catch (_) { /* 무시 */ }
-    if (!sent.length) return reply({ error: '메일을 보내지 못했습니다. 잠시 후 다시 시도해 주십시오.' }, 502);
+    if (!sent.length) return reply({ error: '메일을 보내지 못했습니다. 잠시 후 다시 시도해 주시길 바랍니다.' }, 502);
     return reply({ ok: true, sent: sent.length, failed, left: d.left });
   } catch (err) {
     console.error('cv-send-mail error:', (err as Error)?.message || err);

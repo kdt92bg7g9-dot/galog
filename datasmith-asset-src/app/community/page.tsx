@@ -245,7 +245,7 @@ export default function CommunityPage() {
           </button>
           <PostCard post={thread} me={me} onOpen={() => {}} onDelete={() => void removePost(thread)} />
           <h3 className="h-sec pt-1">답글 {replies ? replies.length : '…'}</h3>
-          {replies && replies.length === 0 ? <p className="sub">아직 답글이 없습니다. 첫 조언을 남겨 보십시오.</p> : null}
+          {replies && replies.length === 0 ? <p className="sub">아직 답글이 없습니다. 첫 조언을 남겨 보시길 바랍니다.</p> : null}
           {replies?.map((r) => (
             <div key={r.id} className="card px-3 py-2.5">
               <div className="flex items-baseline justify-between gap-2">
@@ -267,7 +267,7 @@ export default function CommunityPage() {
               value={replyBody}
               onChange={(e) => setReplyBody(e.target.value.slice(0, REPLY_MAX))}
               rows={2}
-              placeholder="조언을 남겨 주십시오"
+              placeholder="조언을 남겨 주시길 바랍니다"
               aria-label="답글 내용"
               className="w-full rounded-[9px] border border-slate-300 bg-white px-3 py-2.5 text-[13px]"
             />
@@ -282,7 +282,7 @@ export default function CommunityPage() {
           {posts === null && !error ? <p className="sub">불러오는 중입니다.</p> : null}
           {posts !== null && posts.length === 0 ? (
             <p className="card px-4 py-6 text-center text-[12.5px] leading-5 text-slate-500">
-              아직 글이 없습니다. 첫 글로 나의 기록을 소개해 보십시오.
+              아직 글이 없습니다. 첫 글로 나의 기록을 소개해 보시길 바랍니다.
             </p>
           ) : null}
           {posts?.map((post) => (

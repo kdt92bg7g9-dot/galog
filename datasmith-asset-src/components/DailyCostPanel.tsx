@@ -100,7 +100,7 @@ export default function DailyCostPanel({ asset, transactions }: { asset: Asset; 
 
       {actual.length > 1 ? (
         <p className="sub mt-2">
-          같은 자산의 판매 기록이 여러 개라 보유 기간이 겹칠 수 있습니다. 중복 기록이나 부분 판매를 확인해 주십시오.
+          같은 자산의 판매 기록이 여러 개라 보유 기간이 겹칠 수 있습니다. 중복 기록이나 부분 판매를 확인해 주시길 바랍니다.
         </p>
       ) : null}
 

@@ -1,4 +1,4 @@
-/* DATASMITH 트래픽 집계 — 화면이 열릴 때, 그리고 한 화면 안에서 탭·메뉴를 옮길 때 「서비스 · 화면(탭) 이름 · 기기 종류 · 로그인 여부」만 숫자로 십시오.
+/* DATASMITH 트래픽 집계 — 화면이 열릴 때, 그리고 한 화면 안에서 탭·메뉴를 옮길 때 「서비스 · 화면(탭) 이름 · 기기 종류 · 로그인 여부」만 숫자로 셉니다.
    · 계정·이메일·IP·쿠키·기기 식별값은 보내지도 저장하지도 않습니다. 같은 탭(브라우저 탭)에서 처음 열릴 때만 「방문」으로 한 번 더 세요(브라우저 탭 안에서만 쓰는 표시).
    · 관리자 화면, 운영 주소가 아닌 곳, 봇, 브라우저의 「추적 안 함」 설정은 세지 않습니다. SQL 1061 실행 전에는 조용히 무시됩니다.
    · 탭 이름은 화면에 보이는 메뉴 글자(예: 대시보드·입력·관리)만 씁니다. 입력한 내용은 읽지 않습니다.
@@ -59,7 +59,7 @@
         }).catch(function () {});
       } catch (e) {}
     }
-    /* 새 방문(이 탭에서 처음 열림)일 때만 한 번: 어디서 들어왔는지(도메인 또는 주소의 utm_source 값)와 브라우저 종류를 숫자로만 십시오 */
+    /* 새 방문(이 탭에서 처음 열림)일 때만 한 번: 어디서 들어왔는지(도메인 또는 주소의 utm_source 값)와 브라우저 종류를 숫자로만 셉니다 */
     function browser() {
       if (/Instagram/i.test(ua)) return 'instagram'; if (/KAKAOTALK/i.test(ua)) return 'kakaotalk'; if (/FBAN|FBAV|FB_IAB/i.test(ua)) return 'facebook';
       if (/NAVER\(/i.test(ua)) return 'naver'; if (/\bLine\//i.test(ua)) return 'line'; if (/SamsungBrowser/i.test(ua)) return 'samsung';
@@ -123,7 +123,7 @@
     window.addEventListener('pageshow', function (e) { if (e.persisted) back(); });
     /* 같은 탭에서 다른 페이지로 이어진 경우(이탈 아님): 직전 페이지에서 센 나감을 되돌립니다 */
     try { var px = sessionStorage.getItem('ds-trx'); if (px) { sessionStorage.removeItem('ds-trx'); exitSend(true, JSON.parse(px)); } } catch (e) {}
-    /* 첫 열림은 탭 이름이 나올 때까지 잠깐(최대 2.5초) 기다렸다가 한 번만 십시오 */
+    /* 첫 열림은 탭 이름이 나올 때까지 잠깐(최대 2.5초) 기다렸다가 한 번만 셉니다 */
     var tries = 0;
     (function first() {
       var svc = service();

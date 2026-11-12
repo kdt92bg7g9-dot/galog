@@ -65,7 +65,7 @@ export default function BulkDisposalPanel({
       tx: res.transactions,
       names: res.names,
       blocked: res.plan.blocked.map((b) => ({ name: b.name, reason: b.reason })),
-      failed: res.saved ? null : '저장하지 못했습니다. 기기 저장 공간과 로그인 상태를 확인해 주십시오.',
+      failed: res.saved ? null : '저장하지 못했습니다. 기기 저장 공간과 로그인 상태를 확인해 주시길 바랍니다.',
     });
     if (res.saved && res.deleted > 0) {
       onChanged();
@@ -123,7 +123,7 @@ export default function BulkDisposalPanel({
         </div>
         {tooMany ? (
           <p className="mt-1 text-[11px] leading-4 text-amber-800">
-            한 번에 {BULK_DISPOSAL_LIMIT}건까지 됩니다. 나눠서 삭제하 주십시오.
+            한 번에 {BULK_DISPOSAL_LIMIT}건까지 됩니다. 나눠서 삭제하 주시길 바랍니다.
           </p>
         ) : null}
         <button

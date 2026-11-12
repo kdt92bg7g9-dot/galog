@@ -73,7 +73,7 @@ export default function BulkImport() {
       setPhotoNote('글자를 읽는 중입니다. 사진에 따라 30초 정도 걸릴 수 있습니다.');
       const { fields } = await readReceiptFromImage(dataUrl, (ratio) => setPhotoProgress(ratio));
       if (!fields.name) {
-        setPhotoNote('사진에서 읽을 수 있는 값이 없습니다. 직접 입력해 주십시오.');
+        setPhotoNote('사진에서 읽을 수 있는 값이 없습니다. 직접 입력해 주시길 바랍니다.');
         return;
       }
       setQuickDraft({
@@ -85,9 +85,9 @@ export default function BulkImport() {
         brand: fields.brand ?? '',
         model: fields.model ?? '',
       });
-      setPhotoNote('사진에서 읽은 값입니다. 확인하고 등록해 주십시오.');
+      setPhotoNote('사진에서 읽은 값입니다. 확인하고 등록해 주시길 바랍니다.');
     } catch {
-      setPhotoNote('글자를 읽지 못했습니다. 사진을 다시 고르거나 아래 표로 입력해 주십시오.');
+      setPhotoNote('글자를 읽지 못했습니다. 사진을 다시 고르거나 아래 표로 입력해 주시길 바랍니다.');
     } finally {
       setPhotoBusy(false);
     }
@@ -163,10 +163,10 @@ export default function BulkImport() {
     try {
       await navigator.clipboard.writeText(buildAiPrompt());
       setFailed(false);
-      setMessage('AI 데이터 변환 지시문을 복사했습니다. 기존 자료와 함께 AI에 전달하고, 돌아온 JSON을 아래 표 입력 칸에 붙여넣으십시오. 붙여넣은 데이터는 미리보기에서 검증한 뒤에만 저장됩니다.');
+      setMessage('AI 데이터 변환 지시문을 복사했습니다. 기존 자료와 함께 AI에 전달하고, 돌아온 JSON을 아래 표 입력 칸에 붙여넣으시길 바랍니다. 붙여넣은 데이터는 미리보기에서 검증한 뒤에만 저장됩니다.');
     } catch {
       setFailed(true);
-      setMessage('복사하지 못했습니다. 브라우저 클립보드 설정을 확인해 주십시오.');
+      setMessage('복사하지 못했습니다. 브라우저 클립보드 설정을 확인해 주시길 바랍니다.');
     }
   }
 
@@ -191,7 +191,7 @@ export default function BulkImport() {
       setFileName(file.name);
     } catch {
       setFailed(true);
-      setMessage('파일을 읽지 못했습니다. CSV 형식으로 저장했는지 확인해 주십시오.');
+      setMessage('파일을 읽지 못했습니다. CSV 형식으로 저장했는지 확인해 주시길 바랍니다.');
     }
   }
 
@@ -366,7 +366,7 @@ export default function BulkImport() {
                 type="button"
                 onClick={() => {
                   setQuickDraft(null);
-                  setPhotoNote('등록하지 않고 버렸습니다. 다음 사진을 고르십시오.');
+                  setPhotoNote('등록하지 않고 버렸습니다. 다음 사진을 고르시길 바랍니다.');
                 }}
                 className="btn-ghost flex-1 text-[12.5px]"
               >
@@ -426,7 +426,7 @@ export default function BulkImport() {
           </p>
           <p className="mt-1 text-[11.5px] leading-5 text-red-700">
             한 줄이라도 문제가 있으면 <span className="font-bold">전부 저장하지 않습니다.</span> 아래 내용을 수정한 뒤 파일을
-            다시 업로드해 주십시오. 기존에 등록된 자산은 그대로 있습니다.
+            다시 업로드해 주시길 바랍니다. 기존에 등록된 자산은 그대로 있습니다.
           </p>
 
           <ul className="mt-2.5 space-y-2">

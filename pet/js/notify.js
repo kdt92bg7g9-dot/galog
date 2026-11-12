@@ -55,9 +55,9 @@
           if (ms == null) return;
           var key = 'pet:vax2:' + pet.id + ':' + (v.id || v.key) + ':' + next.getFullYear() + '-' + pad(next.getMonth() + 1) + '-' + pad(next.getDate()) + ':' + (days < 0 ? 'o' : 'd') + ms;
           var nm = pet.name, vn = v.name || '예방접종', title, msg;
-          if (days < 0) { title = nm + '의 ' + vn + ' 접종일이 ' + (-days) + '일 지났습니다'; msg = '시간 될 때 병원에 같이 다녀오시겠습니까? 다녀오셨다면 접종 기록만 남겨 주십시오.'; }
-          else if (days === 0) { title = '오늘은 ' + nm + '의 ' + vn + ' 접종일입니다'; msg = '씩씩하게 다녀오면 간식과 칭찬을 듬뿍 챙겨 주십시오.'; }
-          else if (days === 1) { title = nm + '의 ' + vn + ' 접종이 내일입니다'; msg = '오늘은 푹 쉬고, 내일 병원에서 만납니다. 간식도 살짝 챙겨 가 보십시오.'; }
+          if (days < 0) { title = nm + '의 ' + vn + ' 접종일이 ' + (-days) + '일 지났습니다'; msg = '시간 될 때 병원에 같이 다녀오시겠습니까? 다녀오셨다면 접종 기록만 남겨 주시길 바랍니다.'; }
+          else if (days === 0) { title = '오늘은 ' + nm + '의 ' + vn + ' 접종일입니다'; msg = '씩씩하게 다녀오면 간식과 칭찬을 듬뿍 챙겨 주시길 바랍니다.'; }
+          else if (days === 1) { title = nm + '의 ' + vn + ' 접종이 내일입니다'; msg = '오늘은 푹 쉬고, 내일 병원에서 만납니다. 간식도 살짝 챙겨 가 보시길 바랍니다.'; }
           else if (days <= 3) { title = nm + '의 ' + vn + ' 접종이 ' + days + '일 남았습니다'; msg = '병원 예약은 해 두셨습니까? 잊지 않게 살짝 알려드립니다.'; }
           else if (days <= 7) { title = nm + '의 ' + vn + ' 접종이 ' + days + '일 남았습니다'; msg = '이번 주 안에 병원에 전화 한 통 걸어 보시겠습니까?'; }
           else if (days <= 14) { title = nm + '의 ' + vn + ' 접종이 ' + days + '일 남았습니다'; msg = '접종일이 2주 안쪽으로 다가왔습니다. 미리 예약해 두면 마음이 한결 편합니다.'; }

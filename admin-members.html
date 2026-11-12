@@ -68,7 +68,7 @@ th{background:#1B1B1D;font-size:11px;letter-spacing:.06em;color:var(--mid);font-
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=3794415567">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=e07ab400ad">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=81ddf517c5">
-<link rel="manifest" href="/manifest.webmanifest?v=9d283e352d">
+<link rel="manifest" href="/manifest.webmanifest?v=5bf5de408f">
 <meta name="theme-color" content="#0A0A0B">
 <meta name="application-name" content="DATASMITH">
 <meta name="apple-mobile-web-app-title" content="DATASMITH">
@@ -85,7 +85,7 @@ th{background:#1B1B1D;font-size:11px;letter-spacing:.06em;color:var(--mid);font-
 <div class="wrap">
   <p class="tag">DATASMITH ADMIN</p>
   <h1>권한 관리</h1>
-  <p class="sub">관리자 전용 페이지 — 가입 회원에게 멤버십과 서비스 이용 권한을 Redeem Code 없이 직접 부여·변경·연장·회수합니다. 일반 계정은 접근할 수 없습니다.</p>
+  <p class="sub">관리자 전용 페이지 — 가입 회원에게 플랜과 서비스 이용 권한을 Redeem Code 없이 직접 부여·변경·연장·회수합니다. 일반 계정은 접근할 수 없습니다.</p>
   <div class="row" style="margin-top:6px"><button type="button" class="primary" disabled>권한 관리</button><a href="/admin-codes.html"><button type="button">Redeem Code 관리</button></a><a href="/admin-credits.html"><button type="button">Credit 관리</button></a></div>
 
   <div id="blocked" class="card">
@@ -107,10 +107,10 @@ th{background:#1B1B1D;font-size:11px;letter-spacing:.06em;color:var(--mid);font-
         <thead><tr>
           <th>이메일</th><th class="lvp-hide-m">가입일</th><th>마지막 접속</th><th>등급 · 출처</th><th>상태</th><th class="lvp-hide-m">이용중 서비스</th><th>관리</th>
         </tr></thead>
-        <tbody id="tbody"><tr><td colspan="6">검색해 주십시오</td></tr></tbody>
+        <tbody id="tbody"><tr><td colspan="6">검색해 주시길 바랍니다</td></tr></tbody>
       </table>
       </div>
-      <div class="m-cards" id="mcards"><p class="sub" style="margin-top:12px">검색해 주십시오</p></div>
+      <div class="m-cards" id="mcards"><p class="sub" style="margin-top:12px">검색해 주시길 바랍니다</p></div>
       <p class="msg" id="q-msg" role="status"></p>
     </div>
 
@@ -130,7 +130,7 @@ th{background:#1B1B1D;font-size:11px;letter-spacing:.06em;color:var(--mid);font-
       <h2>권한 지정 — <span id="ed-email"></span></h2>
       <p class="sub" id="ed-cur"></p>
       <div class="grid2">
-        <div><label>멤버십 등급</label>
+        <div><label>플랜 등급</label>
           <select id="ed-tier">
             <option value="free">입문 — 기본 무료 정책</option>
             <option value="plus">견습 — 서비스 일부 (서비스 수에 비례)</option>
@@ -151,7 +151,7 @@ th{background:#1B1B1D;font-size:11px;letter-spacing:.06em;color:var(--mid);font-
         <label class="cb"><input type="checkbox" value="envelope" class="ed-svc"> Envelope</label>
         <label class="cb"><input type="checkbox" value="business" class="ed-svc"> Business</label>
       </div>
-      <p class="hint">견습은 1개, 숙련은 2개가 일반적이며, 필요하면 등급과 별개로 직접 조정할 수 있습니다. 달인은 서비스 수−1개, 명장은 멤버십 대상 서비스 전체(Business는 별도로 체크해야 함께 유지됨). 서비스가 늘면 명장은 자동으로 전체를 포함하도록 서버가 처리합니다, Business 등급은 Business 전용, 입문은 선택할 수 없습니다.</p>
+      <p class="hint">견습은 1개, 숙련은 2개가 일반적이며, 필요하면 등급과 별개로 직접 조정할 수 있습니다. 달인은 서비스 수−1개, 명장은 플랜 대상 서비스 전체(Business는 별도로 체크해야 함께 유지됨). 서비스가 늘면 명장은 자동으로 전체를 포함하도록 서버가 처리합니다, Business 등급은 Business 전용, 입문은 선택할 수 없습니다.</p>
       <div><label>변경 사유 (필수)</label><input type="text" id="ed-reason" placeholder="예: 고객 문의 대응, 이벤트 보상"></div>
       <div><label>관리자 메모 (선택)</label><input type="text" id="ed-note" placeholder="예: 2026-11 프로모션"></div>
       <div class="row">
@@ -176,7 +176,7 @@ th{background:#1B1B1D;font-size:11px;letter-spacing:.06em;color:var(--mid);font-
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
-<script src="/ds-mfa.js?v=ea3c7a6d58"></script>
+<script src="/ds-mfa.js?v=a0753f40e2"></script>
 <script>
 "use strict";
 var myRole='user', ROLES={}, ROLE_KO={user:'일반 사용자',admin:'관리자',super_admin:'최고 관리자'};
@@ -220,7 +220,7 @@ async function search(){
   if(r.error){ msg.className='msg bad'; msg.textContent='검색하지 못했습니다 — '+r.error.message; return; }
   var rows = r.data || [];
   lastRows = rows;
-  msg.className='msg'; msg.textContent = rows.length + '명의 회원이 일치합니다. 관리할 회원의 [권한 관리]를 눌러 주십시오.';
+  msg.className='msg'; msg.textContent = rows.length + '명의 회원이 일치합니다. 관리할 회원의 [권한 관리]를 눌러 주시길 바랍니다.';
   if(!rows.length){ $('tbody').innerHTML = '<tr><td colspan="7">일치하는 회원이 없습니다</td></tr>'; $('mcards').innerHTML = '<p class="sub">일치하는 회원이 없습니다</p>'; renderRoles(); return; }
   $('mcards').innerHTML = rows.map(function(u){
     var tierTxt = u.tier ? TIER[u.tier] : '미설정';
@@ -327,7 +327,7 @@ $('ed-save').onclick = async function(){
   if(!cur) return;
   var btn=$('ed-save'), msg=$('ed-msg');
   var tier=$('ed-tier').value, reason=$('ed-reason').value.trim(), note=$('ed-note').value.trim() || null;
-  if(reason.length < 2){ msg.className='msg bad'; msg.textContent='변경 사유를 입력해 주십시오.'; return; }
+  if(reason.length < 2){ msg.className='msg bad'; msg.textContent='변경 사유를 입력해 주시길 바랍니다.'; return; }
   var svc = [].slice.call(document.querySelectorAll('.ed-svc')).filter(function(c){ return c.checked; }).map(function(c){ return c.value; });
   var wantB = svc.indexOf('business') >= 0;
   var hasEnv = false; try{ var ti = await sb.rpc('tier_info'); hasEnv = !!(ti && ti.data && (ti.data.services||[]).some(function(x){ return x.key === 'envelope'; })); }catch(e){}   /* Envelope(SQL 1036)가 적용된 뒤에만 명장·장인 에 포함 */
@@ -336,12 +336,12 @@ $('ed-save').onclick = async function(){
   if(tier === 'master') svc = BASE.concat(wantB ? ['business'] : []);
   if(tier === 'business') svc = ['business'];
   if(tier === 'free') svc = [];
-  if(tier !== 'free' && tier !== 'master' && tier !== 'super' && tier !== 'business' && !svc.length){ msg.className='msg bad'; msg.textContent='허용할 서비스를 선택해 주십시오.'; return; }
+  if(tier !== 'free' && tier !== 'master' && tier !== 'super' && tier !== 'business' && !svc.length){ msg.className='msg bad'; msg.textContent='허용할 서비스를 선택해 주시길 바랍니다.'; return; }
   var exp = $('ed-exp').value ? new Date($('ed-exp').value + 'T23:59:59+09:00').toISOString() : null;
   btn.disabled=true; msg.className='msg'; msg.textContent='반영하는 중입니다';
   var r = await sb.rpc('admin_set_membership', { p_user:cur, p_tier:tier, p_services:svc, p_expires:exp, p_reason:reason, p_note:note });
   btn.disabled=false;
-  if(r.error){ msg.className='msg bad'; msg.textContent='저장하지 못했습니다 — '+r.error.message+(/INVALID_TIER/.test(r.error.message)?' (서버에 이 등급이 아직 적용되지 않았습니다. 명장은 SQL 1020, 장인은 SQL 1033을 실행해 주십시오.)':''); return; }
+  if(r.error){ msg.className='msg bad'; msg.textContent='저장하지 못했습니다 — '+r.error.message+(/INVALID_TIER/.test(r.error.message)?' (서버에 이 등급이 아직 적용되지 않았습니다. 명장은 SQL 1020, 장인은 SQL 1033을 실행해 주시길 바랍니다.)':''); return; }
   msg.className='msg ok';
   msg.textContent = '권한이 저장됐습니다 — ' + TIER[tier] + ', 서비스 ' + (svc.length ? svc.map(function(s){return SVC[s];}).join(', ') : '없음') + (exp ? ', 만료 ' + fmtD(exp) : ', 기간 무제한') + '.';
   search(); open({ id:cur, email:curEmail }, false);
@@ -351,7 +351,7 @@ $('ed-revoke').onclick = async function(){
   if(!cur) return;
   var btn=$('ed-revoke'), msg=$('ed-msg');
   var reason=$('ed-reason').value.trim();
-  if(reason.length < 2){ msg.className='msg bad'; msg.textContent='회수 사유를 입력해 주십시오.'; return; }
+  if(reason.length < 2){ msg.className='msg bad'; msg.textContent='회수 사유를 입력해 주시길 바랍니다.'; return; }
   if(!confirm('이 회원의 서비스 이용 권한을 회수합니다. 회원 계정과 기존 데이터는 삭제되지 않습니다. 계속하시겠습니까?')) return;
   btn.disabled=true; msg.className='msg'; msg.textContent='처리하는 중입니다';
   var r = await sb.rpc('admin_revoke_membership', { p_user:cur, p_reason:reason, p_note:$('ed-note').value.trim() || null });

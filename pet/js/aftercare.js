@@ -18,7 +18,7 @@ const VAX_CARE = {
     actions: ['2~3일은 격한 운동 자제', '목욕은 7일 뒤', '사료는 평소 양의 80%부터'],
     watch: ['미열', '식욕 저하', '주사 부위 통증', '활동량 감소'],
     emergency: ['얼굴 부종', '반복 구토', '심한 무기력'],
-    note: '2~3일 정도 조용한 건 흔한 반응입니다. 48시간이 지나도 계속되면 병원에 문의하십시오.'
+    note: '2~3일 정도 조용한 건 흔한 반응입니다. 48시간이 지나도 계속되면 병원에 문의하시길 바랍니다.'
   },
   kennel: {
     observeH: 72, walkFreeH: 24, bathDays: 3, contactDays: 7,
@@ -42,7 +42,7 @@ const VAX_CARE = {
     actions: ['투약 후 2시간은 지켜보기', '구토·침 흘림 확인'],
     watch: ['구토', '침 흘림', '식욕 저하', '주사 부위 반응'],
     emergency: ['반복 구토', '심한 무기력', '경련'],
-    note: '백신이 아니라 구충제입니다. 한 달에 한 번 주기를 지켜 주십시오.'
+    note: '백신이 아니라 구충제입니다. 한 달에 한 번 주기를 지켜 주시길 바랍니다.'
   },
   fvrcp: {
     observeH: 48, walkFreeH: 0, bathDays: 7, contactDays: 3,
@@ -50,7 +50,7 @@ const VAX_CARE = {
     actions: ['실외 활동 48시간 자제', '목욕은 7일 뒤', '조용한 공간에서 휴식'],
     watch: ['미열', '식욕 저하', '주사 부위 통증', '숨는 행동 증가'],
     emergency: ['얼굴 부종', '호흡 곤란', '반복 구토'],
-    note: '고양이는 접종 후 자꾸 숨을 수 있습니다. 억지로 꺼내지 마십시오.'
+    note: '고양이는 접종 후 자꾸 숨을 수 있습니다. 억지로 꺼내지 마시길 바랍니다.'
   },
   felv: {
     observeH: 72, walkFreeH: 0, bathDays: 7, contactDays: 7,
@@ -58,7 +58,7 @@ const VAX_CARE = {
     actions: ['다묘·실외 접촉 7일 자제', '주사 부위 3주 관찰'],
     watch: ['주사 부위 혹', '미열', '식욕 저하'],
     emergency: ['주사 부위가 3주 이상 커짐', '호흡 곤란'],
-    note: '주사 부위에 혹이 생기면 크기 변화를 3주간 확인하고 병원에 알리십시오.'
+    note: '주사 부위에 혹이 생기면 크기 변화를 3주간 확인하고 병원에 알리시길 바랍니다.'
   },
   default: {
     observeH: 48, walkFreeH: 24, bathDays: 7, contactDays: 3,
@@ -66,7 +66,7 @@ const VAX_CARE = {
     actions: ['24시간 격한 운동 자제', '목욕은 7일 뒤', '평소 사료를 소량씩'],
     watch: ['미열', '식욕 저하', '주사 부위 반응', '활동량 변화'],
     emergency: ['얼굴 부종', '호흡 곤란', '반복 구토'],
-    note: '접종 후 48시간은 평소보다 조용히 지켜봐 주십시오.'
+    note: '접종 후 48시간은 평소보다 조용히 지켜봐 주시길 바랍니다.'
   }
 };
 
@@ -90,14 +90,14 @@ function foodVerdict(l) {
   let an = null;
   try { an = analyzeIngredients(ing); } catch (e) {}
   if (an && an.pct >= 40 && an.hits.length) {
-    return { v: 'risk', why: `등록된 알러지 성분(${an.hits[0].label})이 들어 있습니다. 접종 후에는 반응을 구분하기 어려우니 먹이지 마십시오.` };
+    return { v: 'risk', why: `등록된 알러지 성분(${an.hits[0].label})이 들어 있습니다. 접종 후에는 반응을 구분하기 어려우니 먹이지 마시길 바랍니다.` };
   }
   if (/생고기|생식|육회|날것/.test(ing)) return { v: 'risk', why: '생식·생고기는 면역 반응 중에 세균 감염 위험이 커질 수 있습니다.' };
   if (/치즈|버터|우유|유청|크림|요거트/.test(ing)) return { v: 'caution', why: '유제품은 접종 후 일시적으로 속이 불편해질 수 있습니다.' };
   if (/삼겹|베이컨|소시지|햄|육포|튀김|고지방/.test(ing)) return { v: 'caution', why: '고지방·가공육은 구토·설사가 나면 접종 반응과 구분하기 어렵습니다.' };
-  if (l.type === '간식') return { v: 'caution', why: '접종 당일 간식은 소량만. 처음 먹는 간식은 반응 구분을 위해 미루십시오.' };
-  if (l.type === '사료') return { v: 'safe', why: '평소 먹던 사료는 그대로 줘도 됩니다. 다만 평소 양의 80%부터 시작하십시오.' };
-  if (l.type === '영양제' || l.type === '약') return { v: 'safe', why: '먹고 있는 영양제·약은 수의사 안내대로 이어가십시오.' };
+  if (l.type === '간식') return { v: 'caution', why: '접종 당일 간식은 소량만. 처음 먹는 간식은 반응 구분을 위해 미루시길 바랍니다.' };
+  if (l.type === '사료') return { v: 'safe', why: '평소 먹던 사료는 그대로 줘도 됩니다. 다만 평소 양의 80%부터 시작하시길 바랍니다.' };
+  if (l.type === '영양제' || l.type === '약') return { v: 'safe', why: '먹고 있는 영양제·약은 수의사 안내대로 이어가시길 바랍니다.' };
   return { v: 'safe', why: '기록된 성분에서 주의할 만한 게 없습니다.' };
 }
 
@@ -143,15 +143,15 @@ function aftercareReport(vax) {
   if (hoursSince < 24) {
     phase = 'D+0 · 접종 당일';
     tone = 'a';
-    headline = `${care.walkFreeH}시간은 격한 산책을 피하고 10분 이내 배변 산책만 하십시오.`;
+    headline = `${care.walkFreeH}시간은 격한 산책을 피하고 10분 이내 배변 산책만 하시길 바랍니다.`;
   } else if (hoursSince < care.observeH) {
     phase = `D+1 · ${Math.floor(hoursSince)}시간 경과`;
     tone = 'a';
-    headline = '아직 지켜보는 기간입니다. 사료는 조금씩, 새 음식은 미뤄 주십시오.';
+    headline = '아직 지켜보는 기간입니다. 사료는 조금씩, 새 음식은 미뤄 주시길 바랍니다.';
   } else if (hoursSince < 24 * 7) {
     phase = `D+${Math.floor(hoursSince / 24)} · 관찰 종료`;
     tone = 'g';
-    headline = '중요한 관찰 기간은 지났습니다. 목욕·접촉만 조금 더 조심해 주십시오.';
+    headline = '중요한 관찰 기간은 지났습니다. 목욕·접촉만 조금 더 조심해 주시길 바랍니다.';
   } else {
     phase = `D+${Math.floor(hoursSince / 24)} · 지난 접종`;
     tone = 'n';
@@ -159,7 +159,7 @@ function aftercareReport(vax) {
   }
   if (riskyFood || riskyWalk) {
     tone = 'r';
-    headline = `접종 후 기록에서 주의할 기록이 ${riskyFood + riskyWalk}건 있습니다. 아래 결과를 확인해 보십시오.`;
+    headline = `접종 후 기록에서 주의할 기록이 ${riskyFood + riskyWalk}건 있습니다. 아래 결과를 확인해 보시길 바랍니다.`;
   }
 
   return { vax, key, care, hoursSince, phase, headline, tone, logs, walks, riskyFood, riskyWalk };
@@ -210,7 +210,7 @@ function aftercareModal(id) {
             <div class="ac-why">${esc(l.verdict.why)}</div>
           </div>
           <div class="mono ac-amt">${l.amount}${esc(l.unit)}</div>
-        </div>`).join('') : `<div class="tiny" style="color:var(--ink-3);padding:8px 0">이 기간에 기록된 급여가 없습니다. 아래 기준을 참고하십시오.</div>`}
+        </div>`).join('') : `<div class="tiny" style="color:var(--ink-3);padding:8px 0">이 기간에 기록된 급여가 없습니다. 아래 기준을 참고하시길 바랍니다.</div>`}
 
       <div class="sec-head" style="margin:20px 0 10px"><h2>오늘 산책한 기록</h2><span class="rule"></span><span class="side">${r.walks.length}건</span></div>
       ${r.walks.length ? r.walks.map(w => `
@@ -239,7 +239,7 @@ function aftercareModal(id) {
         </div>
       </div>
 
-      <div class="tiny" style="color:var(--ink-4);margin-top:14px;line-height:1.6">${esc(r.care.note)} 백신 종류나 아이 상태에 따라 다를 수 있으니 담당 수의사 안내를 먼저 따라 주십시오.</div>
+      <div class="tiny" style="color:var(--ink-4);margin-top:14px;line-height:1.6">${esc(r.care.note)} 백신 종류나 아이 상태에 따라 다를 수 있으니 담당 수의사 안내를 먼저 따라 주시길 바랍니다.</div>
     </div>
     <div class="m-foot">
       <button class="btn btn-line" data-act="close-modal">닫기</button>

@@ -64,9 +64,9 @@ nav #q:focus{outline:2px solid var(--gold);outline-offset:1px}
 <header><button type="button" id="navtog" aria-label="메뉴 접기·펼치기" aria-expanded="true" title="메뉴 접기·펼치기"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><a class="logo" href="/" aria-label="서비스 화면으로 돌아가기" title="서비스 화면으로"><img src="/brand/datasmith-on-dark.svg?v=31e8f82b17" alt="DATASMITH" style="height:18px;width:auto;display:block"></a><span class="con">ADMIN CONSOLE</span><span class="sp"></span><span class="who" id="who"></span><a href="/account.html">내 계정</a></header>
 <nav id="nav" aria-label="관리 메뉴"></nav>
 <main id="main"><div id="home"></div></main>
-<div id="blocked"><h1>접근 권한이 없습니다</h1><p style="color:var(--mid);margin-top:8px;font-size:13px">이 화면은 최고관리자만 열 수 있습니다.<br>아래 버튼으로 돌아가 주십시오.</p><div style="margin-top:18px"><a class="pri" href="/account.html">내 계정으로 돌아가기</a><a href="/">홈으로</a></div></div>
+<div id="blocked"><h1>접근 권한이 없습니다</h1><p style="color:var(--mid);margin-top:8px;font-size:13px">이 화면은 최고관리자만 열 수 있습니다.<br>아래 버튼으로 돌아가 주시길 바랍니다.</p><div style="margin-top:18px"><a class="pri" href="/account.html">내 계정으로 돌아가기</a><a href="/">홈으로</a></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
-<script src="/ds-mfa.js?v=ea3c7a6d58"></script>
+<script src="/ds-mfa.js?v=a0753f40e2"></script>
 <script>
 "use strict";
 var sb=supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co','sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-');
@@ -85,7 +85,7 @@ var IC={
  pulse:'<path d="M3 12h4l2-6 4 12 2-6h6"/>',
  star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'
 };
-/* 메뉴: 이름 · 아이콘 · 페이지 · 설명 · super(최고관리자 전용 여부). 새 관리 화면은 여기에 한 줄만 추가하십시오. */
+/* 메뉴: 이름 · 아이콘 · 페이지 · 설명 · super(최고관리자 전용 여부). 새 관리 화면은 여기에 한 줄만 추가하시길 바랍니다. */
 var GROUPS=[
  {t:'회원',items:[
   {id:'members',n:'권한 관리',i:'users',u:'/admin-members.html',d:'회원 등급·이용 서비스·만료일을 바꾸고, 같은 화면 위쪽에서 Redeem Code 관리(체험 종료 승인/철회 포함)와 Credit 관리로 넘어갑니다.',super:1,
@@ -117,7 +117,7 @@ var ROLE='admin',ITEMS=[];
 function svg(n){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(IC[n]||'')+'</svg>'}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function build(){
-  var nav='',home='<h1>ADMIN CONSOLE</h1><p class="sub">운영에 필요한 모든 관리 화면을 한곳에 모았습니다. 왼쪽(모바일은 위) 메뉴에서 골라 주십시오.</p>';
+  var nav='',home='<h1>ADMIN CONSOLE</h1><p class="sub">운영에 필요한 모든 관리 화면을 한곳에 모았습니다. 왼쪽(모바일은 위) 메뉴에서 골라 주시길 바랍니다.</p>';
   GROUPS.forEach(function(g){
     var its=g.items.filter(function(x){return !x.super||ROLE==='super_admin'});if(!its.length)return;
     nav+='<h3>'+esc(g.t)+'</h3>';home+='<div class="grp">'+esc(g.t)+'</div><div class="grid">';

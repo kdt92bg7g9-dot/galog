@@ -6,7 +6,7 @@
 //
 // v2.1.11 추가
 //   ① 전체 고정비 대비 각 항목의 비중(%)을 함께 적습니다. (모드와 무관하게 항상)
-//   ② 비중이 큰 항목에는 "고정비 비중이 높습니다. 절감을 검토해 보십시오"를 붙이고, 누르면 그 항목으로 갑니다.
+//   ② 비중이 큰 항목에는 "고정비 비중이 높습니다. 절감을 검토해 보시길 바랍니다"를 붙이고, 누르면 그 항목으로 갑니다.
 //   ③ 금액을 올리거나 내린 기록이 있으면 최근 한 건을 ↑/↓ 로 보여 줍니다.
 import Link from 'next/link';
 import type { Asset } from '@/lib/types';
@@ -164,7 +164,7 @@ export default function FixedCostPanel({
                     href={`/assets/view/?id=${encodeURIComponent(it.assetId)}`}
                     className="mb-1.5 block rounded-[8px] bg-amber-50 px-2.5 py-1.5 text-[11px] leading-4 text-amber-800"
                   >
-                    고정비 비중이 높습니다. 절감을 검토해 보십시오 · {pct}%
+                    고정비 비중이 높습니다. 절감을 검토해 보시길 바랍니다 · {pct}%
                   </Link>
                 ) : null}
               </li>
@@ -175,7 +175,7 @@ export default function FixedCostPanel({
 
       {summary.incomplete > 0 ? (
         <p className="mt-2 rounded-[8px] bg-amber-50 px-2.5 py-2 text-[11px] leading-4 text-amber-800">
-          {summary.incomplete}건은 금액·기간이 비어 있어 합계에서 빠졌습니다. 그 자산을 열어 값을 입력해 주십시오.
+          {summary.incomplete}건은 금액·기간이 비어 있어 합계에서 빠졌습니다. 그 자산을 열어 값을 입력해 주시길 바랍니다.
         </p>
       ) : null}
 

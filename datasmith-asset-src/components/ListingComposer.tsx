@@ -29,7 +29,7 @@ export default function ListingComposer({
   const [suggestion,setSuggestion]=useState<ReturnType<typeof suggestPrice>>(null);
   useEffect(()=>{setTemplates(loadListingTemplates());setSuggestion(suggestPrice(priceStats(marketSamplesFor(record.assetId)),record.conditionScore));},[record.assetId,record.conditionScore]);
   useRemoteRefresh(()=>{setTemplates(loadListingTemplates());setSuggestion(suggestPrice(priceStats(marketSamplesFor(record.assetId)),record.conditionScore));});
-  function saveTemplate(){if(!templateName.trim()){setCopied('서식 이름을 입력해 주십시오.');return;}const next=[...templates,{id:newId('tpl'),name:templateName.trim(),place:record.place,tradeMethod:record.tradeMethod,deliveryNote:record.deliveryNote,includes:record.includes}];if(saveListingTemplates(next)){setTemplates(next);setTemplateName('');setCopied('서식을 저장했습니다.');}else setCopied('서식을 저장하지 못했습니다. 저장 공간을 확인하고 다시 눌러 주십시오.');}
+  function saveTemplate(){if(!templateName.trim()){setCopied('서식 이름을 입력해 주시길 바랍니다.');return;}const next=[...templates,{id:newId('tpl'),name:templateName.trim(),place:record.place,tradeMethod:record.tradeMethod,deliveryNote:record.deliveryNote,includes:record.includes}];if(saveListingTemplates(next)){setTemplates(next);setTemplateName('');setCopied('서식을 저장했습니다.');}else setCopied('서식을 저장하지 못했습니다. 저장 공간을 확인하고 다시 눌러 주시길 바랍니다.');}
 
   const isFree = record.transferKind === 'free';
   const gaps = useMemo(() => draftGaps(record.listingDraft), [record.listingDraft]);
@@ -65,7 +65,7 @@ export default function ListingComposer({
       await navigator.clipboard.writeText(record.listingDraft);
       setCopied('복사했습니다.');
     } catch {
-      setCopied('복사가 막혔습니다. 글을 길게 눌러 직접 복사해 주십시오.');
+      setCopied('복사가 막혔습니다. 글을 길게 눌러 직접 복사해 주시길 바랍니다.');
     }
     setTimeout(() => setCopied(''), 2500);
   }
@@ -77,7 +77,7 @@ export default function ListingComposer({
         <span className="sub-2">{len > 0 ? `${len}자` : '선택'}</span>
       </div>
       <p className="sub-2 mt-1 leading-4">
-        빈 항목은 글에 넣지 않습니다. 상태·구성품·가격은 꼭 작성해 주십시오.
+        빈 항목은 글에 넣지 않습니다. 상태·구성품·가격은 꼭 작성해 주시길 바랍니다.
       </p>
 
       <div className="mt-3">
@@ -101,7 +101,7 @@ export default function ListingComposer({
         </div>
       </div>
 
-      {<div className="mt-3 border rounded-lg p-3 space-y-2"><strong className="text-sm">내 판매 서식</strong><div className="flex gap-2"><input aria-label="서식 이름" placeholder="예: 직거래 기본" className="border rounded p-2 min-w-0 flex-1" value={templateName} onChange={e=>setTemplateName(e.target.value)} /><button type="button" className="btn-ghost" onClick={saveTemplate}>서식 저장</button></div>{templates.map(t=><div key={t.id} className="flex justify-between gap-2"><button type="button" className="text-sm text-blue-700" onClick={()=>{const {id,name,...fields}=t;onChange(fields);setCopied('서식을 적용했습니다. 초안 생성로 글에 반영해 주십시오.');}}>{t.name} 적용</button><button type="button" className="text-xs" onClick={()=>{const next=templates.filter(x=>x.id!==t.id);if(saveListingTemplates(next))setTemplates(next);}}>서식 삭제</button></div>)}</div>}
+      {<div className="mt-3 border rounded-lg p-3 space-y-2"><strong className="text-sm">내 판매 서식</strong><div className="flex gap-2"><input aria-label="서식 이름" placeholder="예: 직거래 기본" className="border rounded p-2 min-w-0 flex-1" value={templateName} onChange={e=>setTemplateName(e.target.value)} /><button type="button" className="btn-ghost" onClick={saveTemplate}>서식 저장</button></div>{templates.map(t=><div key={t.id} className="flex justify-between gap-2"><button type="button" className="text-sm text-blue-700" onClick={()=>{const {id,name,...fields}=t;onChange(fields);setCopied('서식을 적용했습니다. 초안 생성로 글에 반영해 주시길 바랍니다.');}}>{t.name} 적용</button><button type="button" className="text-xs" onClick={()=>{const next=templates.filter(x=>x.id!==t.id);if(saveListingTemplates(next))setTemplates(next);}}>서식 삭제</button></div>)}</div>}
       {suggestion && !isFree ? <div className="mt-3 rounded-lg bg-slate-50 p-3"><p className="text-sm">모은 시세로 계산한 가격</p><div className="grid grid-cols-2 gap-2 mt-2"><button type="button" className="btn-ghost" onClick={()=>onChange({money:{...record.money,incomeExpected:suggestion.ask}})}>여유 있게 {formatKrw(suggestion.ask)}</button><button type="button" className="btn-ghost" onClick={()=>onChange({money:{...record.money,incomeExpected:suggestion.quick}})}>빠르게 {formatKrw(suggestion.quick)}</button></div><p className="sub-2 mt-2">누를 때만 예상 금액에 반영됩니다. 실제 받은 금액은 바꾸지 않습니다.</p></div>:null}
       <label className="mt-3 block">
         <span className="mb-1.5 block text-[12px] font-medium text-slate-600">상태 설명</span>
@@ -188,7 +188,7 @@ export default function ListingComposer({
 
       {needsDelivery ? (
         <label className="mt-3 block">
-          <span className="mb-1.5 block text-[12px] font-medium text-slate-600">택배 조건 문구 (고쳐서 쓰십시오)</span>
+          <span className="mb-1.5 block text-[12px] font-medium text-slate-600">택배 조건 문구 (고쳐서 쓰시길 바랍니다)</span>
           <textarea
             value={record.deliveryNote ?? DEFAULT_DELIVERY_NOTE}
             onChange={(e) => onChange({ deliveryNote: e.target.value })}
@@ -196,7 +196,7 @@ export default function ListingComposer({
             className="w-full rounded-[9px] border border-slate-300 px-3 py-2.5 text-[13px] leading-5"
           />
           <span className="sub-2 mt-1 block leading-4">
-            실제로 지킬 수 있는 조건만 남기십시오. 지키지 못할 조건은 분쟁에서 불리합니다.
+            실제로 지킬 수 있는 조건만 남기시길 바랍니다. 지키지 못할 조건은 분쟁에서 불리합니다.
           </span>
         </label>
       ) : null}
@@ -231,7 +231,7 @@ export default function ListingComposer({
             className="mt-2 w-full rounded-[9px] border border-slate-300 px-3 py-2.5 text-[13px] leading-5"
           />
           <p className="sub-2 mt-1.5 leading-4">
-            게시는 직접 진행해 주십시오. 올린 뒤에는 이 화면에서 글을 고칠 수 있습니다.
+            게시는 직접 진행해 주시길 바랍니다. 올린 뒤에는 이 화면에서 글을 고칠 수 있습니다.
           </p>
         </>
       ) : null}

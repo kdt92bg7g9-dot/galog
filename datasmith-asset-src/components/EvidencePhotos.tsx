@@ -98,7 +98,7 @@ export default function EvidencePhotos({
     await load();
     setBusy(false);
     if (inputRef.current) inputRef.current.value = '';
-    if (failed > 0) setError(`사진 ${failed}장을 저장하지 못했습니다. 기기 저장 공간을 확인해 주십시오.`);
+    if (failed > 0) setError(`사진 ${failed}장을 저장하지 못했습니다. 기기 저장 공간을 확인해 주시길 바랍니다.`);
   }
 
   async function onRemove(id: string) {

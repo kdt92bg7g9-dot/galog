@@ -32,12 +32,12 @@
      처분하면 처분한 달까지만 반영, 내용연수가 끝나면 장부가액은 잔존가액에서 멈춥니다. */
   function validateAsset(a) {
     var cost = num(a.cost), res = num(a.residual), life = num(a.life_years);
-    if (!a.name || !String(a.name).trim()) return '자산 이름을 넣어 주십시오.';
+    if (!a.name || !String(a.name).trim()) return '자산 이름을 넣어 주시길 바랍니다.';
     if (!(cost > 0)) return '취득가액은 0보다 커야 합니다.';
     if (res < 0) return '잔존가액은 0 이상이어야 합니다.';
-    if (res > cost) return '잔존가액이 취득가액보다 큽니다. 두 값을 다시 확인해 주십시오.';
-    if (!(life >= 1 && life <= 60) || life !== Math.floor(life)) return '내용연수는 1~60년 사이 정수로 넣어 주십시오.';
-    if (!parseD(a.purchase_date)) return '취득일을 선택해 주십시오.';
+    if (res > cost) return '잔존가액이 취득가액보다 큽니다. 두 값을 다시 확인해 주시길 바랍니다.';
+    if (!(life >= 1 && life <= 60) || life !== Math.floor(life)) return '내용연수는 1~60년 사이 정수로 넣어 주시길 바랍니다.';
+    if (!parseD(a.purchase_date)) return '취득일을 선택해 주시길 바랍니다.';
     if (a.disposed_date && (!parseD(a.disposed_date) || a.disposed_date < a.purchase_date)) return '처분일은 취득일 이후여야 합니다.';
     return '';
   }

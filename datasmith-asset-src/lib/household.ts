@@ -73,8 +73,8 @@ export const MAX_HOUSEHOLD_MEMBERS = 3;
 /** 초대 이메일 검사. 형식이 틀리면 이유를 돌려줍니다. */
 export function validateInviteEmail(value: string): Result<string> {
   const email = value.trim().toLowerCase();
-  if (!email) return { ok: false, message: '초대할 사람의 이메일을 입력해 주십시오.' };
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false, message: '이메일 주소 형식을 확인해 주십시오.' };
+  if (!email) return { ok: false, message: '초대할 사람의 이메일을 입력해 주시길 바랍니다.' };
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false, message: '이메일 주소 형식을 확인해 주시길 바랍니다.' };
   if (email.length > 200) return { ok: false, message: '이메일이 너무 깁니다.' };
   return { ok: true, data: email };
 }
@@ -165,24 +165,24 @@ export function inviteCodeFromUrl(search: string): string | null {
 }
 
 const MESSAGES: [string, string][] = [
-  ['SQL not applied', '서버 준비(SQL)가 아직 적용되지 않았습니다. 안내한 SQL을 먼저 실행해 주십시오.'],
-  ['Could not find the function', '서버 준비(SQL)가 아직 적용되지 않았습니다. 안내한 SQL을 먼저 실행해 주십시오.'],
-  ['does not exist', '서버 준비(SQL)가 아직 적용되지 않았습니다. 안내한 SQL을 먼저 실행해 주십시오.'],
+  ['SQL not applied', '서버 준비(SQL)가 아직 적용되지 않았습니다. 안내한 SQL을 먼저 실행해 주시길 바랍니다.'],
+  ['Could not find the function', '서버 준비(SQL)가 아직 적용되지 않았습니다. 안내한 SQL을 먼저 실행해 주시길 바랍니다.'],
+  ['does not exist', '서버 준비(SQL)가 아직 적용되지 않았습니다. 안내한 SQL을 먼저 실행해 주시길 바랍니다.'],
   ['authentication required', '로그인이 필요합니다.'],
-  ['invalid email', '이메일 주소 형식을 확인해 주십시오.'],
+  ['invalid email', '이메일 주소 형식을 확인해 주시길 바랍니다.'],
   ['you cannot invite yourself', '내 계정은 초대할 수 없습니다.'],
   ['household member limit reached', '함께 쓰는 사람은 최대 3명까지입니다.'],
   ['already a member', '이미 함께 쓰는 사람입니다.'],
-  ['invite not found', '초대 코드를 찾을 수 없습니다. 코드를 다시 확인해 주십시오.'],
-  ['invite expired', '초대 기간(7일)이 지났습니다. 새로 만들어 주십시오.'],
+  ['invite not found', '초대 코드를 찾을 수 없습니다. 코드를 다시 확인해 주시길 바랍니다.'],
+  ['invite expired', '초대 기간(7일)이 지났습니다. 새로 만들어 주시길 바랍니다.'],
   ['invite is not usable', '이미 사용했거나 취소된 초대입니다.'],
-  ['invite email does not match this account', '초대받은 이메일과 지금 로그인한 계정이 다릅니다. 초대받은 주소로 로그인해 주십시오.'],
+  ['invite email does not match this account', '초대받은 이메일과 지금 로그인한 계정이 다릅니다. 초대받은 주소로 로그인해 주시길 바랍니다.'],
   ['you cannot join your own household', '내가 만든 초대는 내가 받을 수 없습니다.'],
-  ['no household member yet', '먼저 함께 쓸 사람을 초대해 주십시오.'],
+  ['no household member yet', '먼저 함께 쓸 사람을 초대해 주시길 바랍니다.'],
   ['this item is not shared with you', '공유된 항목이 아니라 수정할 수 없습니다.'],
-  ['shared item not found', '상대 계정에서 그 항목을 찾을 수 없습니다. 상대에게 새로고침을 부탁해 주십시오.'],
+  ['shared item not found', '상대 계정에서 그 항목을 찾을 수 없습니다. 상대에게 새로고침을 부탁해 주시길 바랍니다.'],
   ['invalid record', '저장할 내용 형식이 올바르지 않습니다.'],
-  ['member not found', '이미 연결이 끊긴 사람입니다. 새로고침해 주십시오.'],
+  ['member not found', '이미 연결이 끊긴 사람입니다. 새로고침해 주시길 바랍니다.'],
   ['invalid member', '삭제할 사람을 찾을 수 없습니다.'],
   ['use household_leave to leave your own seat', '내 자리는 [나가기]로 나가야 합니다.'],
 ];
@@ -190,7 +190,7 @@ const MESSAGES: [string, string][] = [
 /** 서버가 준 영어 오류를 화면에 보여 줄 한국어로 바꿉니다. */
 export function friendlyHouseholdError(message: string | undefined | null): string {
   const text = (message ?? '').trim();
-  if (!text) return '알 수 없는 문제가 생겼습니다. 잠시 뒤 다시 시도해 주십시오.';
+  if (!text) return '알 수 없는 문제가 생겼습니다. 잠시 뒤 다시 시도해 주시길 바랍니다.';
   for (const [needle, korean] of MESSAGES) if (text.includes(needle)) return korean;
   return text;
 }
@@ -259,7 +259,7 @@ export async function createInvite(email: string): Promise<Result<{ token: strin
 
 export async function acceptInvite(token: string): Promise<Result<{ ownerEmail: string; already: boolean }>> {
   const code = token.trim();
-  if (!code) return { ok: false, message: '초대 코드를 입력해 주십시오.' };
+  if (!code) return { ok: false, message: '초대 코드를 입력해 주시길 바랍니다.' };
   const res = await call<{ owner_email: string; already: boolean }>('household_accept', { p_token: code });
   if (!res.ok) return res;
   return { ok: true, data: { ownerEmail: res.data.owner_email, already: Boolean(res.data.already) } };
@@ -453,7 +453,7 @@ export async function updateSharedAsset(
   }
   if (patch.purchasePrice !== undefined) {
     const n = Number(patch.purchasePrice);
-    if (!Number.isSafeInteger(n) || n < 0) return { ok: false, message: '금액은 0 이상의 숫자로 입력해 주십시오.' };
+    if (!Number.isSafeInteger(n) || n < 0) return { ok: false, message: '금액은 0 이상의 숫자로 입력해 주시길 바랍니다.' };
     clean.purchasePrice = n;
   }
   if (patch.status !== undefined) clean.status = patch.status;

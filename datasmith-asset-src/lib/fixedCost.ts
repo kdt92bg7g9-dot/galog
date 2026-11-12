@@ -74,9 +74,9 @@ export function loanPlan(input: {
   const months = Math.round(Number(input.months ?? 0));
   const method = input.method ?? DEFAULT_LOAN_REPAYMENT;
 
-  if (!Number.isFinite(principal) || principal <= 0) return { ok: false, message: '받은 원금을 입력해 주십시오.' };
-  if (!Number.isFinite(rate) || rate < 0) return { ok: false, message: '연 이율은 0 이상의 숫자로 입력해 주십시오.' };
-  if (!Number.isFinite(months) || months < 1) return { ok: false, message: '상환 기간을 1개월 이상으로 입력해 주십시오.' };
+  if (!Number.isFinite(principal) || principal <= 0) return { ok: false, message: '받은 원금을 입력해 주시길 바랍니다.' };
+  if (!Number.isFinite(rate) || rate < 0) return { ok: false, message: '연 이율은 0 이상의 숫자로 입력해 주시길 바랍니다.' };
+  if (!Number.isFinite(months) || months < 1) return { ok: false, message: '상환 기간을 1개월 이상으로 입력해 주시길 바랍니다.' };
 
   const i = rate / 100 / 12;
 

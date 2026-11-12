@@ -36,7 +36,7 @@ select{background:var(--coal)}button{font-weight:600;cursor:pointer}button:hover
 #blocked{display:none;text-align:center;padding:60px 20px}
 body.embed .tag{display:none}
 </style>
-<script src="/ds-mfa.js?v=ea3c7a6d58"></script>
+<script src="/ds-mfa.js?v=a0753f40e2"></script>
 <link rel="stylesheet" href="/admin-ui.css?v=29e5e2cf79">
 </head>
 <body>
@@ -94,7 +94,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 function extraLine(x){var o=x||{},k=Object.keys(o).filter(function(a){return o[a]!==null&&o[a]!==''&&o[a]!==undefined});return k.map(function(a){var v=o[a];return a+' '+(v===true?'있음':v===false?'없음':v)}).join(' · ')}
 async function loadOther(){
   var r=await sb.rpc('admin_profile_list',{p_service:SV,p_q:$('q').value.trim()||null,p_limit:PAGE,p_offset:off});
-  if(r.error){$('msg').className='msg bad';$('msg').textContent='불러오지 못했습니다 — '+r.error.message+' (SQL 1097 실행 여부를 확인해 주십시오)';return}
+  if(r.error){$('msg').className='msg bad';$('msg').textContent='불러오지 못했습니다 — '+r.error.message+' (SQL 1097 실행 여부를 확인해 주시길 바랍니다)';return}
   $('msg').textContent='';var d=r.data||{};total=d.total||0;var rows=d.rows||[];
   var c=d.counts||{};Object.keys(c).forEach(function(k){CNT[k]=c[k]});renderFilter();
   $('cnt').textContent='전체 '+total.toLocaleString('ko-KR')+'개'+(SV==='all'?' (Pet 반려동물 프로필은 「Pet」 탭에서 가족 단위로 봅니다)':'');
@@ -110,7 +110,7 @@ async function loadOther(){
 async function loadPet(){
   $('msg').className='msg';$('msg').textContent='불러오는 중입니다';
   var r=await sb.rpc('admin_pet_list',{p_q:$('q').value.trim()||null,p_limit:PAGE,p_offset:off});
-  if(r.error){$('msg').className='msg bad';$('msg').textContent='불러오지 못했습니다 — '+r.error.message+' (SQL 1066 실행 여부를 확인해 주십시오)';return}
+  if(r.error){$('msg').className='msg bad';$('msg').textContent='불러오지 못했습니다 — '+r.error.message+' (SQL 1066 실행 여부를 확인해 주시길 바랍니다)';return}
   $('msg').textContent='';var d=r.data||{};total=d.total||0;var rows=d.rows||[];
   CNT.pet=total;renderFilter();
   $('cnt').textContent='전체 '+total.toLocaleString('ko-KR')+'마리 (같은 가족이 함께 돌보는 아이는 한 줄로 묶었습니다)';
@@ -128,7 +128,7 @@ async function load(){if(SV==='pet')return loadPet();return loadOther()}
 async function lkAudit(){
   $('lkmsg').className='msg';$('lkmsg').textContent='점검 중입니다';
   var r=await sb.rpc('admin_pet_link_audit');
-  if(r.error){$('lkmsg').className='msg bad';$('lkmsg').textContent='불러오지 못했습니다 — '+r.error.message+' (SQL 1073 실행 여부를 확인해 주십시오)';return}
+  if(r.error){$('lkmsg').className='msg bad';$('lkmsg').textContent='불러오지 못했습니다 — '+r.error.message+' (SQL 1073 실행 여부를 확인해 주시길 바랍니다)';return}
   var d=r.data||{};$('lkmsg').textContent='';
   $('lkout').innerHTML='연결된 계정 '+(d.links||0)+'쌍 · 양쪽 Pet 공유 켬 '+(d.pet_on||0)+'쌍 · <b'+(d.missing>0?' class="dn"':'')+'>공동 보호자 연결 비어 있음 '+(d.missing||0)+'쌍</b>'
     +((d.sample||[]).length?'<br>'+d.sample.map(function(x){return esc(x.a)+' ↔ '+esc(x.b)}).join('<br>'):'');

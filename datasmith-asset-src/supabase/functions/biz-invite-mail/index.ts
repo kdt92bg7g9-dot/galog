@@ -66,7 +66,7 @@ Deno.serve(async (req: Request) => {
       '<p><b>' + esc(wp) + '</b> 사업장에 함께 기록할 멤버로 초대되었습니다.</p>' +
       '<p>이 메일 주소(' + esc(d.email) + ')로 DATASMITH에 가입하거나 로그인하면 바로 참여됩니다. 따로 입력할 코드는 없습니다.</p>' +
       '<p style="margin:20px 0"><a href="' + esc(link) + '" style="display:inline-block;background:#0F172A;color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:700">DATASMITH Business 열기</a></p>' +
-      '<p style="font-size:12px;color:#8A94A6">초대는 30일 동안 유효합니다. 초대한 분을 모르시면 이 메일을 무시해 주십시오. 가입하지 않으면 아무 일도 일어나지 않습니다.</p>' +
+      '<p style="font-size:12px;color:#8A94A6">초대는 30일 동안 유효합니다. 초대한 분을 모르시면 이 메일을 무시해 주시길 바랍니다. 가입하지 않으면 아무 일도 일어나지 않습니다.</p>' +
       '</div><hr style="border:none;border-top:1px solid #E5E9F1;margin:24px 0 12px;" />' +
       '<p style="margin:0;font-size:11px;color:#8A94A6;">이 메일은 사업장 마스터의 요청으로 DATASMITH에서 한 번 발송되었습니다. 광고 메일이 아닙니다.</p>' +
       '</div></div>';
@@ -75,7 +75,7 @@ Deno.serve(async (req: Request) => {
       from: 'DATASMITH <' + USER + '>', to: [d.email],
       subject: '[DATASMITH Business] ' + wp + ' 사업장에 초대되었습니다',
       html: body,
-      text: wp + ' 사업장에 함께 기록할 멤버로 초대되었습니다.\n이 메일 주소로 DATASMITH에 가입하거나 로그인하면 바로 참여됩니다.\n' + link + '\n\n초대는 30일 동안 유효합니다. 초대한 분을 모르시면 이 메일을 무시해 주십시오.',
+      text: wp + ' 사업장에 함께 기록할 멤버로 초대되었습니다.\n이 메일 주소로 DATASMITH에 가입하거나 로그인하면 바로 참여됩니다.\n' + link + '\n\n초대는 30일 동안 유효합니다. 초대한 분을 모르시면 이 메일을 무시해 주시길 바랍니다.',
     });
     return reply({ ok: true });
   } catch (err) {

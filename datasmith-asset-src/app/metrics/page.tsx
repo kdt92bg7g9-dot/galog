@@ -62,7 +62,7 @@ function MetricInner() {
     return (
       <div className="card card-pad mt-3">
         <p className="text-[13px] font-bold text-slate-900">지원하지 않는 지표입니다.</p>
-        <p className="sub-2 mt-1">홈으로 이동한 뒤 다시 눌러 주십시오.</p>
+        <p className="sub-2 mt-1">홈으로 이동한 뒤 다시 눌러 주시길 바랍니다.</p>
         <Link prefetch={false}
           href="/"
           className="mt-3 flex min-h-[44px] items-center justify-center rounded-[10px] border border-slate-300 bg-white text-[13px] font-bold text-slate-800"
@@ -459,7 +459,7 @@ function ValueCostAnalysis() {
               <LineChart points={series.points} tone="value" name="자산 가치 변화" />
             ) : (
               <p className="sub mt-2">
-                그래프를 그릴 만큼 기간이 쌓이지 않았습니다. 위의 현재 가치를 먼저 확인해 주십시오.
+                그래프를 그릴 만큼 기간이 쌓이지 않았습니다. 위의 현재 가치를 먼저 확인해 주시길 바랍니다.
               </p>
             )}
           </section>
@@ -470,7 +470,7 @@ function ValueCostAnalysis() {
               <LineChart points={series.depPoints} tone="dep" name="누적 감가" />
             ) : (
               <p className="sub mt-2">
-                그래프를 그릴 만큼 기간이 쌓이지 않았습니다. 위의 누적 감가를 먼저 확인해 주십시오.
+                그래프를 그릴 만큼 기간이 쌓이지 않았습니다. 위의 누적 감가를 먼저 확인해 주시길 바랍니다.
               </p>
             )}
           </section>

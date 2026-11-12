@@ -61,8 +61,8 @@ export function handoffBlockedReason(method: DisposalMethodKey): string {
 /** 이메일 형식 검사 (초대 검사와 같은 규칙) */
 export function checkEmail(value: string): TransferResult<string> {
   const email = value.trim().toLowerCase();
-  if (!email) return { ok: false, message: '받는 사람의 DATASMITH Asset 가입 이메일을 입력해 주십시오.' };
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false, message: '이메일 주소 형식을 확인해 주십시오.' };
+  if (!email) return { ok: false, message: '받는 사람의 DATASMITH Asset 가입 이메일을 입력해 주시길 바랍니다.' };
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false, message: '이메일 주소 형식을 확인해 주시길 바랍니다.' };
   if (email.length > 200) return { ok: false, message: '이메일이 너무 깁니다.' };
   return { ok: true, data: email };
 }
@@ -104,7 +104,7 @@ export function normalizeTransfer(raw: unknown, myEmail: string): TransferRow | 
 // ---------------------------------------------------------------------
 async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<TransferResult<T>> {
   const sb = getSupabase();
-  if (!sb) return { ok: false, message: '계정에 연결하지 못했습니다. 인터넷 연결을 확인해 주십시오.' };
+  if (!sb) return { ok: false, message: '계정에 연결하지 못했습니다. 인터넷 연결을 확인해 주시길 바랍니다.' };
   const { data, error } = await sb.rpc(fn, args);
   if (error) return { ok: false, message: friendly(error.message ?? '') };
   return { ok: true, data: data as T };
@@ -113,14 +113,14 @@ async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<Transf
 /** 서버가 주는 영어 오류를 화면에 보여 줄 말로 */
 export function friendly(message: string): string {
   const text = (message ?? '').trim();
-  if (!text) return '알 수 없는 문제가 생겼습니다. 잠시 뒤 다시 시도해 주십시오.';
+  if (!text) return '알 수 없는 문제가 생겼습니다. 잠시 뒤 다시 시도해 주시길 바랍니다.';
   const pairs: [string, string][] = [
-    ['could not find the function', '서비스 준비가 아직 완료되지 않았습니다. 관리자에게 알려 주십시오.'],
-    ['does not exist', '서비스 준비가 아직 완료되지 않았습니다. 관리자에게 알려 주십시오.'],
-    ['schema cache', '서비스 준비가 아직 완료되지 않았습니다. 관리자에게 알려 주십시오.'],
-    ['authentication required', '로그인이 필요합니다. 다시 로그인해 주십시오.'],
+    ['could not find the function', '서비스 준비가 아직 완료되지 않았습니다. 관리자에게 알려 주시길 바랍니다.'],
+    ['does not exist', '서비스 준비가 아직 완료되지 않았습니다. 관리자에게 알려 주시길 바랍니다.'],
+    ['schema cache', '서비스 준비가 아직 완료되지 않았습니다. 관리자에게 알려 주시길 바랍니다.'],
+    ['authentication required', '로그인이 필요합니다. 다시 로그인해 주시길 바랍니다.'],
     ['cannot send to yourself', '본인 계정으로는 양도할 수 없습니다.'],
-    ['asset not found', '양도할 자산을 찾지 못했습니다. 화면을 새로고침해 주십시오.'],
+    ['asset not found', '양도할 자산을 찾지 못했습니다. 화면을 새로고침해 주시길 바랍니다.'],
     ['transfer not found', '이미 처리되었거나 만료된 양도입니다.'],
     ['no pending transfer', '이미 처리된 양도입니다.'],
   ];

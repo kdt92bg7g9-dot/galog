@@ -53,7 +53,7 @@ strong{font-weight:600}
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=3794415567">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=e07ab400ad">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=81ddf517c5">
-<link rel="manifest" href="/manifest.webmanifest?v=9d283e352d">
+<link rel="manifest" href="/manifest.webmanifest?v=5bf5de408f">
 <meta name="theme-color" content="#0A0A0B">
 <meta name="application-name" content="DATASMITH">
 <meta name="apple-mobile-web-app-title" content="DATASMITH">
@@ -94,10 +94,10 @@ window.addEventListener('load', function () {
       html += '<section class="rel"><h2>' + window.datasmithMd('**' + title + '**').replace(/<\/?p>/g, '') + (i === 0 ? '<span class="tag">LATEST</span>' : '') + '</h2>' + window.datasmithMd(lines.join('\n').trim()) + '</section>';
     });
     list.innerHTML = html || '<p class="small">표시할 소식이 없습니다.</p>';
-  }).catch(function () { list.innerHTML = '<p class="small" style="margin-top:28px">업데이트 소식을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주십시오.</p>'; });
+  }).catch(function () { list.innerHTML = '<p class="small" style="margin-top:28px">업데이트 소식을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주시길 바랍니다.</p>'; });
 });
 </script>
 <script src="/datasmith-back.js?v=017aa34d70" defer></script>
-<script src="/datasmith-beta.js?v=2ac36d332b" defer></script><!-- BETA-REMOVABLE -->
+<script src="/datasmith-beta.js?v=22642c3b4d" defer></script><!-- BETA-REMOVABLE -->
 </body>
 </html>

@@ -22,7 +22,7 @@
     if (!isRest && !isStore) return null;
     var m = String(method || 'GET').toUpperCase(); if (m === 'GET' || m === 'HEAD' || m === 'OPTIONS') return null;
     var isRpc = path.indexOf('/rest/v1/rpc/') === 0;
-    /* 조회용 함수(내 멤버십·안 읽은 알림 수·상태 확인 등)는 「저장」이 아니므로 실패해도 알리지 않음 */
+    /* 조회용 함수(내 플랜·안 읽은 알림 수·상태 확인 등)는 「저장」이 아니므로 실패해도 알리지 않음 */
     if (isRpc && /^(my_|is_|can_|get_|list_|check_|search_|has_|datasmith_my_|ds_feedback_my_)|(_count|_state|_status|_export|_list|_me|_info|_summary)$/.test(path.slice(13))) return null;
     var target = isRpc ? '함수 ' + path.slice(13) : (isStore ? '파일 저장소' : '표 ' + path.slice(9));
     if (netErr && (document.visibilityState === 'hidden' || unloading)) return null;   // 화면을 떠나거나 앱을 전환하는 중의 끊김은 알리지 않음
@@ -39,7 +39,7 @@
     server: '서버가 잠시 응답하지 못했습니다.',
     busy: '요청이 몰려서 서버가 잠시 저장을 받지 못했습니다.',
     auth: '로그인이 만료돼서 저장 권한을 확인하지 못했습니다. 다시 로그인하면 해결될 수 있습니다.',
-    perm: '이 계정에는 이 데이터를 저장할 권한이 없다고 서버가 응답했습니다. (파일 저장소라면 저장 용량이 가득 찬 경우에도 이렇게 보일 수 있습니다. 내 계정 > 저장 용량을 확인해 주십시오.)'
+    perm: '이 계정에는 이 데이터를 저장할 권한이 없다고 서버가 응답했습니다. (파일 저장소라면 저장 용량이 가득 찬 경우에도 이렇게 보일 수 있습니다. 내 계정 > 저장 용량을 확인해 주시길 바랍니다.)'
   };
 
   window.fetch = function (input, init) {
@@ -67,7 +67,7 @@
     var ov = document.createElement('div'); ov.id = 'ds-qt'; ov.setAttribute('role', 'alertdialog'); ov.setAttribute('aria-modal', 'true');
     var dark = document.documentElement.getAttribute('data-ds-theme') !== 'light';
     ov.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px;font-family:inherit';
-    ov.innerHTML = '<div style="width:100%;max-width:400px;box-sizing:border-box;padding:22px 20px 18px;border-radius:16px;background:' + (dark ? '#1A1A1E' : '#FFFFFF') + ';color:' + (dark ? '#F4F3EF' : '#0A0A0B') + '"><h2 style="margin:0 0 10px;font-size:17px;line-height:1.5">저장 공간이 가득 찼습니다</h2><p style="margin:0 0 6px;font-size:13.5px;line-height:1.75;word-break:keep-all">기본 용량을 모두 써서 새 사진·파일을 저장하지 못했습니다. 기존 기록은 그대로 보고 수정하고 삭제할 수 있습니다. 쓰지 않는 사진을 지우거나 멤버십을 바꾸면 다시 저장할 수 있습니다.</p><div style="display:flex;gap:8px;margin-top:14px"><a href="/account.html#storage" style="flex:1;text-align:center;line-height:46px;border-radius:10px;border:1px solid currentColor;color:inherit;text-decoration:none;font-size:14px">용량 확인</a><button type="button" id="ds-qt-x" style="flex:1;min-height:46px;border-radius:10px;border:1px solid currentColor;background:none;color:inherit;font:inherit;font-size:14px;cursor:pointer">닫기</button></div></div>';
+    ov.innerHTML = '<div style="width:100%;max-width:400px;box-sizing:border-box;padding:22px 20px 18px;border-radius:16px;background:' + (dark ? '#1A1A1E' : '#FFFFFF') + ';color:' + (dark ? '#F4F3EF' : '#0A0A0B') + '"><h2 style="margin:0 0 10px;font-size:17px;line-height:1.5">저장 공간이 가득 찼습니다</h2><p style="margin:0 0 6px;font-size:13.5px;line-height:1.75;word-break:keep-all">기본 용량을 모두 써서 새 사진·파일을 저장하지 못했습니다. 기존 기록은 그대로 보고 수정하고 삭제할 수 있습니다. 쓰지 않는 사진을 지우거나 플랜을 바꾸면 다시 저장할 수 있습니다.</p><div style="display:flex;gap:8px;margin-top:14px"><a href="/account.html#storage" style="flex:1;text-align:center;line-height:46px;border-radius:10px;border:1px solid currentColor;color:inherit;text-decoration:none;font-size:14px">용량 확인</a><button type="button" id="ds-qt-x" style="flex:1;min-height:46px;border-radius:10px;border:1px solid currentColor;background:none;color:inherit;font:inherit;font-size:14px;cursor:pointer">닫기</button></div></div>';
     document.body.appendChild(ov); ov.querySelector('#ds-qt-x').onclick = function () { ov.remove(); };
   }
   function fail(c) {
@@ -136,7 +136,7 @@
         if (ok) { s.className = 'st ok'; s.innerHTML = '실패 내용을 관리팀에 보냈습니다. 최대한 빨리 해결하겠습니다.<br>해결되면 따로 답변드리겠습니다.'; }
         else {
           var body = encodeURIComponent((p && p.message) || ''), sub = encodeURIComponent((p && p.item_title) || '[저장 실패]');
-          s.className = 'st no'; s.innerHTML = '지금은 관리팀에 자동으로 보내지 못했습니다. 연결이 돌아오면 다시 보내고, 급하시면 <a href="mailto:' + TO + '?subject=' + sub + '&body=' + body + '">관리팀에 직접 메일 보내기</a>를 눌러 주십시오.';
+          s.className = 'st no'; s.innerHTML = '지금은 관리팀에 자동으로 보내지 못했습니다. 연결이 돌아오면 다시 보내고, 급하시면 <a href="mailto:' + TO + '?subject=' + sub + '&body=' + body + '">관리팀에 직접 메일 보내기</a>를 눌러 주시길 바랍니다.';
         }
       }
     };

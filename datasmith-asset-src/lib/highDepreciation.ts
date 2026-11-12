@@ -1,4 +1,4 @@
-// 감가가 많이 진행된 자산 찾기 — Saver Mode 의 '처분을 검토해 보십시오' 목록.
+// 감가가 많이 진행된 자산 찾기 — Saver Mode 의 '처분을 검토해 보시길 바랍니다' 목록.
 //
 // 계산 근거
 //   누적 감가상각 = 구매가 − 추정 현재 가치 (lib/depreciation.ts 가 계산한 값 그대로)
@@ -14,7 +14,7 @@ import { computeDepreciation, depMethodFields } from './depreciation';
 import { NON_DEPRECIATING_CATEGORIES } from './categories';
 import { isDoneStatus } from './assetOrder';
 
-/** 이 비율을 넘으면 '처분을 검토해 보십시오'로 알립니다. */
+/** 이 비율을 넘으면 '처분을 검토해 보시길 바랍니다'로 알립니다. */
 export const NUDGE_RATIO = 0.5;
 /** 한 번에 보여 줄 최대 건수 */
 export const NUDGE_LIMIT = 3;

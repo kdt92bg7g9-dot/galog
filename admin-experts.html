@@ -72,7 +72,7 @@ code.cd{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malg
 </div>
 <div id="blocked"><h1>접근 권한이 없습니다</h1><p class="sub">최고관리자만 볼 수 있는 화면입니다.</p></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
-<script src="/ds-mfa.js?v=ea3c7a6d58"></script>
+<script src="/ds-mfa.js?v=a0753f40e2"></script>
 <script>
 "use strict";
 var sb = supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co','sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-');
@@ -93,7 +93,7 @@ async function boot(){
 }
 async function load(){
   var a=await sb.rpc('wk_admin_expert_list'), b=await sb.rpc('wk_admin_reports');
-  if(a.error||b.error){ $('box').textContent='불러오지 못했습니다 — '+((a.error||b.error).message)+' (SQL 1018 적용 여부를 확인하십시오)'; return }
+  if(a.error||b.error){ $('box').textContent='불러오지 못했습니다 — '+((a.error||b.error).message)+' (SQL 1018 적용 여부를 확인하시길 바랍니다)'; return }
   L=a.data; R=b.data||[]; draw();
 }
 function draw(){
@@ -133,7 +133,7 @@ async function onClick(e){
     var r=await sb.rpc('wk_admin_expert_decide',{p_id:card.dataset.id,p_approve:a==='ok',p_reason:a==='no'?(why||null):null});
     if(r.error){b.disabled=false;return msg('처리하지 못했습니다 — '+r.error.message,true)}
     var path=r.data&&r.data.proof_path, rm='';
-    if(path){var d=await sb.storage.from('wk-proofs').remove([path]); if(d.error) rm=' (증빙 파일 삭제는 실패했습니다 — 저장소에서 직접 삭제해 주십시오)'}
+    if(path){var d=await sb.storage.from('wk-proofs').remove([path]); if(d.error) rm=' (증빙 파일 삭제는 실패했습니다 — 저장소에서 직접 삭제해 주시길 바랍니다)'}
     msg((a==='ok'?'승인했습니다.':'거절했습니다. 1개월 뒤 다시 신청할 수 있습니다.')+rm,!!rm); return load();
   }
   if(a==='revoke'){

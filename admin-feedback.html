@@ -29,14 +29,14 @@ table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}th,td{
 label.tiny{font-size:11px;color:var(--mid)}input[type=number]{font:inherit;font-size:13px;padding:9px 10px;margin-top:4px;border:1px solid var(--hair);background:transparent;color:var(--white);border-radius:0;box-sizing:border-box}
 </style>
 <link rel="stylesheet" href="/admin-ui.css?v=29e5e2cf79">
-<script src="/ds-mfa.js?v=ea3c7a6d58"></script>
+<script src="/ds-mfa.js?v=a0753f40e2"></script>
 <script>if(location.hash==="#embed"&&window.top!==window.self){document.documentElement.classList.add("embed");document.write("<style>.embed .tag{display:none}.embed .wrap{padding-top:6px}</style>")}</script>
 </head>
 <body>
 <div class="wrap" id="app" style="display:none">
   <div class="tag">DATASMITH ADMIN</div>
   <h1>평가 관리</h1>
-  <p class="sub">이용자가 남긴 별점·희망 월 구독료·의견을 모아 봅니다. 이메일은 표시하지 않고 익명 코드만 보입니다. 희망 금액은 "의견"이며 실제 요금을 확정하지 않습니다. 표본이 작을 때(10명 미만)는 참고만 하십시오.</p>
+  <p class="sub">이용자가 남긴 별점·희망 월 구독료·의견을 모아 봅니다. 이메일은 표시하지 않고 익명 코드만 보입니다. 희망 금액은 "의견"이며 실제 요금을 확정하지 않습니다. 표본이 작을 때(10명 미만)는 참고만 하시길 바랍니다.</p>
   <div class="tabs" role="tablist" aria-label="화면 구분"><button type="button" role="tab" data-t="sum" aria-selected="true">평가 집계</button><button type="button" role="tab" data-t="trial" aria-selected="false">체험 종료 설문 · 코드</button><button type="button" role="tab" data-t="guard" aria-selected="false">부정 이용 감시</button><button type="button" role="tab" data-t="cfg" aria-selected="false">설문 노출 설정</button></div>
   <div class="tabpane" data-pane="sum">
   <div class="row"><select id="svc" aria-label="서비스"><option value="">전체 서비스</option></select><button id="dl" class="primary">집계 결과 CSV 내려받기</button><button id="dl2">전체 응답 CSV</button></div>
@@ -48,7 +48,7 @@ label.tiny{font-size:11px;color:var(--mid)}input[type=number]{font:inherit;font-
     <p class="sub">7일 무료 체험이 끝난 입문 이용자가 「Redeem Code 요청하기」에서 제출한 설문과, 그에 따라 자동 발급된 코드를 모아 봅니다. 이메일은 표시하지 않습니다.</p>
     <div id="tr-box" style="margin-top:10px">불러오는 중입니다</div>
     <div class="row" style="align-items:flex-end">
-      <label class="tiny">자동 발급<br><select id="tr-on"><option value="1">켜기</option><option value="0">끄기(멤버십 업그레이드 안내만)</option></select></label>
+      <label class="tiny">자동 발급<br><select id="tr-on"><option value="1">켜기</option><option value="0">끄기(플랜 업그레이드 안내만)</option></select></label>
       <label class="tiny">코드로 여는 이용 기간(일)<br><input id="tr-dur" type="number" min="1" max="3650" step="1" style="width:110px"></label>
       <label class="tiny">발급 후 코드 사용 기한(일)<br><input id="tr-val" type="number" min="1" max="365" step="1" style="width:110px"></label>
       <label class="tiny">「이용한 서비스」 기준(하루 화면 시간, 초)<br><input id="tr-sec" type="number" min="0" max="3600" step="10" style="width:110px"></label>
@@ -59,7 +59,7 @@ label.tiny{font-size:11px;color:var(--mid)}input[type=number]{font:inherit;font-
       <button id="tr-save" class="primary">발급 설정 저장</button>
       <button id="tr-dl">설문 응답 CSV 내려받기</button>
     </div>
-    <p class="sub" style="margin-top:8px">※ 자동 발급을 끄면 체험이 끝난 이용자에게 설문·코드 대신 「멤버십 업그레이드」 버튼만 보입니다. 발급 화면에는 「자동 발급 코드로 받은 멤버십 권한은 정책에 따라 회수될 수 있고, 회수 최소 30일 전에 공지한다」는 안내가 함께 표시됩니다. 발급된 코드는 회원·멤버십 관리의 코드 목록에서 메모 「[자동 발급]」으로 확인하고 중지할 수 있습니다. 추천 등급은 체험 기간에 쓴 서비스 수가 모두 들어가는 가장 작은 등급입니다. 최대 등급을 넘거나, 같은 이메일로 받은 적이 있거나, 체험 중 기록이 없으면 「팀 확인」으로 넘어가고 알림센터에 알려 드려요(이용자는 메신저로 문의).</p>
+    <p class="sub" style="margin-top:8px">※ 자동 발급을 끄면 체험이 끝난 이용자에게 설문·코드 대신 「플랜 업그레이드」 버튼만 보입니다. 발급 화면에는 「자동 발급 코드로 받은 플랜 권한은 정책에 따라 회수될 수 있고, 회수 최소 30일 전에 공지한다」는 안내가 함께 표시됩니다. 발급된 코드는 회원·플랜 관리의 코드 목록에서 메모 「[자동 발급]」으로 확인하고 중지할 수 있습니다. 추천 등급은 체험 기간에 쓴 서비스 수가 모두 들어가는 가장 작은 등급입니다. 최대 등급을 넘거나, 같은 이메일로 받은 적이 있거나, 체험 중 기록이 없으면 「팀 확인」으로 넘어가고 알림센터에 알려 드려요(이용자는 메신저로 문의).</p>
   </div>
   </div>
   <div class="tabpane" data-pane="guard" hidden>
@@ -121,7 +121,7 @@ function showTab(t){var ok=false;document.querySelectorAll('.tabs [data-t]').for
 function initTabs(){document.querySelector('.tabs').addEventListener('click',function(e){var b=e.target.closest('[data-t]');if(b)showTab(b.dataset.t)});var t='sum';try{t=location.hash==='#guard'?'guard':(sessionStorage.getItem('ds-fb-tab')||'sum')}catch(e){}showTab(t)}
 async function load(){
   var r=await sb.rpc('ds_feedback_summary');
-  if(r.error){$('box').innerHTML='<div class="card">불러오지 못했습니다 — '+esc(r.error.message)+' (SQL 1037 적용 여부를 확인하십시오)</div>';return}
+  if(r.error){$('box').innerHTML='<div class="card">불러오지 못했습니다 — '+esc(r.error.message)+' (SQL 1037 적용 여부를 확인하시길 바랍니다)</div>';return}
   SUM=r.data;draw();
 }
 function bars(obj,keys,labels){var mx=Math.max.apply(null,keys.map(function(k){return obj[k]||0}).concat([1]));
@@ -155,10 +155,10 @@ async function dlAll(){
   (r.data||[]).forEach(function(x){rows.push([x.created_at,SVC[x.service]||x.service,x.action==='submit'?'제출':x.action==='later'?'나중에':'다시 안 봄',x.stars,INT[x.intent]||'',BAND[x.price_band]||'',x.price_krw,x.comment,x.phase,x.app_version,x.anon])});
   download('datasmith-서비스평가-응답-'+stamp()+'.csv',rows);msg((r.data||[]).length+'건을 내려받았습니다. 이메일은 포함되지 않습니다.');
 }
-var TR=null,TIERN={plus:'견습',premium:'숙련',elite:'달인',master:'명장'},EASEN={5:'전혀 없음',4:'거의 없음',3:'보통',2:'조금 불편',1:'많이 불편'},CHN={recommended:'추천 멤버십 수락',custom:'직접 선택',review:'팀 확인 요청',pending:'발급 전'};
+var TR=null,TIERN={plus:'견습',premium:'숙련',elite:'달인',master:'명장'},EASEN={5:'전혀 없음',4:'거의 없음',3:'보통',2:'조금 불편',1:'많이 불편'},CHN={recommended:'추천 플랜 수락',custom:'직접 선택',review:'팀 확인 요청',pending:'발급 전'};
 async function loadTrial(){
   var r=await sb.rpc('ds_trial_survey_summary');
-  if(r.error){$('tr-box').innerHTML='<p class="sub">불러오지 못했습니다 — '+esc(r.error.message)+' (SQL 1085 적용 여부를 확인하십시오)</p>';return}
+  if(r.error){$('tr-box').innerHTML='<p class="sub">불러오지 못했습니다 — '+esc(r.error.message)+' (SQL 1085 적용 여부를 확인하시길 바랍니다)</p>';return}
   TR=r.data;var d=TR,c=d.config||{};
   var h='<div class="kpis" style="margin-top:0"><div class="kpi"><small>설문 제출</small><b>'+(d.n||0)+'명</b></div><div class="kpi"><small>평균 사용 편의</small><b>'+(d.avg_ease==null?'—':d.avg_ease+' / 5')+'</b></div><div class="kpi"><small>코드 발급 · 24시간</small><b>'+(d.issued||0)+'개 · '+(d.issued_24h||0)+'</b></div><div class="kpi"><small>적용 · 팀 확인 대기</small><b>'+(d.redeemed||0)+' · '+(d.review||0)+'</b></div></div>';
   h+='<h2 style="margin-top:16px">팀 확인 대기 사유</h2>'+bars(d.review_reason||{},['tier','repeat','no_record'],{tier:'달인 이상',repeat:'같은 이메일 재요청',no_record:'체험 중 기록 없음'});
@@ -166,16 +166,16 @@ async function loadTrial(){
   h+='<h2 style="margin-top:16px">유료화 시 희망 월 금액</h2>'+bars(d.bands||{},['free','p1','p2','p3','p4','p5','custom'],BAND)+'<p class="sub">직접 입력 금액 중앙값 '+won(d.price_median)+'</p>';
   h+='<h2 style="margin-top:16px">가장 관심 있는 서비스 <span class="sub" style="font-weight:400">(중복 선택 · 선택 횟수)</span></h2>'+bars(d.fav||{},['asset','pet','cv','workout','envelope','business'],SVC);
   h+='<h2 style="margin-top:16px">체험 기간에 실제로 쓴 서비스</h2>'+bars(d.used||{},['asset','pet','cv','workout','envelope'],SVC);
-  h+='<h2 style="margin-top:16px">멤버십 선택 · 발급 등급</h2>'+bars(d.choice||{},['recommended','custom','review','pending'],CHN)+bars(d.tiers||{},['plus','premium','elite','master'],TIERN);
+  h+='<h2 style="margin-top:16px">플랜 선택 · 발급 등급</h2>'+bars(d.choice||{},['recommended','custom','review','pending'],CHN)+bars(d.tiers||{},['plus','premium','elite','master'],TIERN);
   $('tr-box').innerHTML=h;
   $('tr-on').value=c.enabled===false?'0':'1';$('tr-dur').value=c.duration_days||90;$('tr-val').value=c.code_valid_days||30;$('tr-sec').value=c.min_secs==null?60:c.min_secs;
   $('tr-cap').value=c.max_custom_tier||'premium';$('tr-rec').value=c.require_records===false?'0':'1';$('tr-al').value=c.alert_daily||20;$('tr-pa').value=c.pause_daily||50;
 }
 async function saveTrial(){
   var on=$('tr-on').value==='1',dur=parseInt($('tr-dur').value,10),val=parseInt($('tr-val').value,10),sec=parseInt($('tr-sec').value,10);
-  if(!(dur>=1&&dur<=3650))return msg('이용 기간은 1~3650일 사이로 넣어 주십시오.',true);
-  if(!(val>=1&&val<=365))return msg('코드 사용 기한은 1~365일 사이로 넣어 주십시오.',true);
-  if(!(sec>=0&&sec<=3600))return msg('화면 시간 기준은 0~3600초 사이로 넣어 주십시오.',true);
+  if(!(dur>=1&&dur<=3650))return msg('이용 기간은 1~3650일 사이로 넣어 주시길 바랍니다.',true);
+  if(!(val>=1&&val<=365))return msg('코드 사용 기한은 1~365일 사이로 넣어 주시길 바랍니다.',true);
+  if(!(sec>=0&&sec<=3600))return msg('화면 시간 기준은 0~3600초 사이로 넣어 주시길 바랍니다.',true);
   if(!confirm('자동 발급 설정을 바꾸시겠습니까?\n· 자동 발급 '+(on?'켜기':'끄기')+'\n· 이용 기간 '+dur+'일\n· 코드 사용 기한 '+val+'일\n· 이용한 서비스 기준 하루 '+sec+'초 이상\n(이미 발급된 코드는 바뀌지 않습니다)'))return;
   var r=await sb.rpc('ds_trial_set_config',{p_enabled:on,p_duration_days:dur,p_code_valid_days:val,p_min_secs:sec,p_max_custom_tier:$('tr-cap').value,p_alert_daily:parseInt($('tr-al').value,10)||20,p_pause_daily:parseInt($('tr-pa').value,10)||50,p_require_records:$('tr-rec').value==='1'});
   if(r.error)return msg('저장하지 못했습니다 — '+r.error.message,true);
@@ -193,7 +193,7 @@ async function dlTrial(){
 var GR={ip_issue_burst:'같은 IP 자동 발급 몰림',ip_survey_burst:'같은 IP 설문 몰림',too_fast:'비정상적으로 빠른 요청',blocked_ip:'차단된 IP 에서 요청',manual:'관리자 직접 제한',malicious_input:'공격용 코드 입력 경고 3번'};
 async function loadGuard(){
   var r=await sb.rpc('ds_guard_admin_list');
-  if(r.error){$('gd-box').innerHTML='<p class="sub">불러오지 못했습니다 — '+esc(r.error.message)+' (SQL 1086 적용 여부를 확인하십시오)</p>';return}
+  if(r.error){$('gd-box').innerHTML='<p class="sub">불러오지 못했습니다 — '+esc(r.error.message)+' (SQL 1086 적용 여부를 확인하시길 바랍니다)</p>';return}
   var d=r.data,c=d.config||{},h='';
   h+='<h2>이용 제한 중인 계정 ('+(d.accounts||[]).length+')</h2>'+((d.accounts||[]).length?'<div class="tw"><table><tr><th>계정</th><th>사유</th><th>내용</th><th>IP(앞자리)</th><th>제한 시각</th><th></th></tr>'+d.accounts.map(function(a){return '<tr><td>'+esc(a.who)+'</td><td>'+esc(GR[a.reason]||a.reason)+'</td><td>'+esc(a.detail||'')+'</td><td>'+esc(a.ip||'—')+'</td><td>'+esc(String(a.at||'').slice(0,16).replace('T',' '))+'</td><td><button data-lu="'+esc(a.user_id)+'">풀기</button></td></tr>'}).join('')+'</table></div>':'<p class="sub">없습니다</p>');
   h+='<h2 style="margin-top:14px">차단된 IP ('+(d.ips||[]).length+')</h2>'+((d.ips||[]).length?'<div class="tw"><table><tr><th>IP(앞자리)</th><th>사유</th><th>제한 계정</th><th>차단 시각</th><th></th></tr>'+d.ips.map(function(b){return '<tr><td>'+esc(String(b.ip).slice(0,10))+'</td><td>'+esc(b.reason)+'</td><td>'+(b.accounts||0)+'</td><td>'+esc(String(b.at||'').slice(0,16).replace('T',' '))+'</td><td><button data-li="'+esc(b.ip)+'">풀기</button></td></tr>'}).join('')+'</table></div>':'<p class="sub">없습니다</p>');
@@ -214,14 +214,14 @@ async function liftGuard(u,ip){
 }
 async function saveGuard(){
   var iss=parseInt($('gd-iss').value,10),sv=parseInt($('gd-sv').value,10),ms=parseInt($('gd-ms').value,10);
-  if(!(iss>=1&&iss<=100&&sv>=1&&sv<=200&&ms>=0&&ms<=60000))return msg('감시 기준 값을 확인해 주십시오.',true);
+  if(!(iss>=1&&iss<=100&&sv>=1&&sv<=200&&ms>=0&&ms<=60000))return msg('감시 기준 값을 확인해 주시길 바랍니다.',true);
   if(!confirm('부정 이용 감시 기준을 바꾸시겠습니까?'))return;
   var r=await sb.rpc('ds_guard_admin_config',{p_enabled:$('gd-on').value==='1',p_ip_issue_limit:iss,p_ip_survey_limit:sv,p_min_issue_ms:ms});
   if(r.error)return msg('저장하지 못했습니다 — '+r.error.message,true);msg('감시 기준을 저장했습니다.');loadGuard();
 }
 async function manualRestrict(){
-  var em=$('gd-em').value.trim();if(!em)return msg('이메일을 넣어 주십시오.',true);
-  var note=prompt(em+' 계정의 이용을 제한하시겠습니까? 이유를 적어 주십시오.','');if(note===null)return;
+  var em=$('gd-em').value.trim();if(!em)return msg('이메일을 넣어 주시길 바랍니다.',true);
+  var note=prompt(em+' 계정의 이용을 제한하시겠습니까? 이유를 적어 주시길 바랍니다.','');if(note===null)return;
   var r=await sb.rpc('ds_guard_admin_restrict',{p_email:em,p_note:note||null});
   if(r.error)return msg(r.error.message==='USER_NOT_FOUND'?'그 이메일의 계정이 없습니다.':'제한하지 못했습니다 — '+r.error.message,true);
   msg('계정 이용을 제한했습니다.');$('gd-em').value='';loadGuard();
@@ -229,10 +229,10 @@ async function manualRestrict(){
 var CUR='early';
 async function saveCfg(){
   var min=Math.round(parseFloat($('c-min').value)*60),vis=parseInt($('c-vis').value,10),cool=parseInt($('c-cool').value,10),mx=parseInt($('c-max').value,10);
-  if(!(min>=30&&min<=3600))return msg('머문 시간은 0.5분~60분 사이로 넣어 주십시오.',true);
-  if(!(vis>=1&&vis<=50))return msg('방문 횟수는 1~50 사이로 넣어 주십시오.',true);
-  if(!(cool>=1&&cool<=365))return msg('간격은 1~365일 사이로 넣어 주십시오.',true);
-  if(!(mx>=1&&mx<=50))return msg('최대 표시 횟수는 1~50 사이로 넣어 주십시오.',true);
+  if(!(min>=30&&min<=3600))return msg('머문 시간은 0.5분~60분 사이로 넣어 주시길 바랍니다.',true);
+  if(!(vis>=1&&vis<=50))return msg('방문 횟수는 1~50 사이로 넣어 주시길 바랍니다.',true);
+  if(!(cool>=1&&cool<=365))return msg('간격은 1~365일 사이로 넣어 주시길 바랍니다.',true);
+  if(!(mx>=1&&mx<=50))return msg('최대 표시 횟수는 1~50 사이로 넣어 주시길 바랍니다.',true);
   if(!confirm('평가 창 기준을 바꾸시겠습니까?\n· 머문 시간 '+Math.round(min/6)/10+'분 이상\n· 방문 '+vis+'번 이상\n· 간격 '+cool+'일\n· 최대 '+mx+'번'))return;
   var r=await sb.rpc('ds_feedback_set_phase',{p_phase:CUR,p_min_seconds:min,p_min_visits:vis,p_cooldown_days:cool,p_max_prompts:mx});
   if(r.error)return msg('저장하지 못했습니다 — '+r.error.message,true);msg('기준을 저장했습니다.');load();

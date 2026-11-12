@@ -116,9 +116,9 @@
     var has = function (a) { return a.filter(function (p) { return cnt[p]; }).length; };
     var tips = [];
     if (has(['앞발', '뒷발']) && has(['귀', '얼굴·눈'])) tips.push('발과 귀·얼굴을 함께 긁거나 핥는 패턴은 음식·환경 알러지에서 흔한 부위입니다.');
-    else if (has(['앞발', '뒷발']) >= 1) tips.push('발을 자주 핥거나 긁는다면 음식·환경 알러지, 산책 후 이물질·습기도 함께 살펴보십시오.');
-    if (has(['귀']) && !has(['앞발', '뒷발'])) tips.push('귀를 자꾸 긁으면 귓속 염증(외이염)일 수 있습니다. 귀 안쪽 냄새와 분비물을 확인해 보십시오.');
-    if (has(['엉덩이', '꼬리 뿌리'])) tips.push('엉덩이·꼬리 뿌리는 벼룩 알러지나 항문낭 불편에서도 자주 나타납니다. 음식 외 원인도 확인해 보십시오.');
+    else if (has(['앞발', '뒷발']) >= 1) tips.push('발을 자주 핥거나 긁는다면 음식·환경 알러지, 산책 후 이물질·습기도 함께 살펴보시길 바랍니다.');
+    if (has(['귀']) && !has(['앞발', '뒷발'])) tips.push('귀를 자꾸 긁으면 귓속 염증(외이염)일 수 있습니다. 귀 안쪽 냄새와 분비물을 확인해 보시길 바랍니다.');
+    if (has(['엉덩이', '꼬리 뿌리'])) tips.push('엉덩이·꼬리 뿌리는 벼룩 알러지나 항문낭 불편에서도 자주 나타납니다. 음식 외 원인도 확인해 보시길 바랍니다.');
     if (has(['겨드랑이', '사타구니', '가슴·배'])) tips.push('겨드랑이·사타구니·배는 피부가 얇아서 접촉·환경 알러지 반응이 먼저 보이는 부위입니다.');
     return tips;
   }
@@ -151,7 +151,7 @@
     var week = ev.filter(function (e) { return Date.now() - new Date(e.ts) < 7 * DAY; });
     var h = '<div class="sec-head"><h2>행동 기록 · 알러지 분석</h2><span class="rule"></span><span class="side"><button class="linkbtn" data-bh="open">＋ 행동 기록</button></span></div><div class="card" style="padding:16px 18px">';
     if (!ev.length) {
-      return h + '<div class="empty" style="padding:18px"><p>긁거나 핥는 모습을 보면 버튼 한 번으로 시간을 남겨 두십시오.<br>급여 기록과 함께 보고 어떤 성분이 의심되는지 알려 드립니다.</p>' +
+      return h + '<div class="empty" style="padding:18px"><p>긁거나 핥는 모습을 보면 버튼 한 번으로 시간을 남겨 두시길 바랍니다.<br>급여 기록과 함께 보고 어떤 성분이 의심되는지 알려 드립니다.</p>' +
         '<button class="btn btn-primary btn-sm" style="margin-top:10px" data-bh="open">행동 기록하기</button></div></div>';
     }
     var byKind = {}; week.forEach(function (e) { byKind[e.kind] = (byKind[e.kind] || 0) + 1; });
@@ -170,7 +170,7 @@
           return arow(esc(x.label), oneFood && s4.length > 1 ? '' : esc(x.food), x.pct, x.pct >= 50 ? 'var(--signal,#d4472a)' : x.pct >= 25 ? '#C2600F' : 'var(--ok,#2f8f5f)', x.why ? esc(x.why) : '');
         }).join('') + '</div>';
       } else {
-        h += '<p style="margin:8px 0;font-size:13px;line-height:1.65">이 반응 전 72시간 안에 알러지 후보 성분이 든 급여 기록이 없습니다. 빠뜨린 급여가 있다면 성분까지 추가해 주십시오. 더 정확해집니다. 기록이 맞다면 건조함·벼룩·산책 환경 등 음식 말고 다른 원인도 살펴보십시오.</p>';
+        h += '<p style="margin:8px 0;font-size:13px;line-height:1.65">이 반응 전 72시간 안에 알러지 후보 성분이 든 급여 기록이 없습니다. 빠뜨린 급여가 있다면 성분까지 추가해 주시길 바랍니다. 더 정확해집니다. 기록이 맞다면 건조함·벼룩·산책 환경 등 음식 말고 다른 원인도 살펴보시길 바랍니다.</p>';
       }
     } else {
       h += '<p style="font-size:13px;line-height:1.65;margin:4px 0">최근 3일 안에 새 행동 기록이 없습니다. 마지막 기록은 ' + ago(Date.now() - new Date(ev[0].ts)) + '입니다.</p>';
@@ -187,7 +187,7 @@
     var tips = partHints(week);
     if (tips.length) h += '<p class="tiny" style="margin-top:10px;line-height:1.6">' + tips.map(esc).join('<br>') + '</p>';
     h += '<div class="row" style="gap:8px;margin-top:12px"><button class="btn btn-line btn-sm" data-bh="detail">분석 자세히</button><button class="btn btn-line btn-sm" data-bh="history">기록 보기</button></div>';
-    h += anote('참고용 의심도 · 진단이 아닙니다', '급여·성분 기록과 행동 시각만으로 계산해서 벼룩·환경·피부 질환 등 다른 원인은 반영되지 않습니다. 증상이 심하거나 반복되면 수의사와 상담해 주십시오.') + '</div>';
+    h += anote('참고용 의심도 · 진단이 아닙니다', '급여·성분 기록과 행동 시각만으로 계산해서 벼룩·환경·피부 질환 등 다른 원인은 반영되지 않습니다. 증상이 심하거나 반복되면 수의사와 상담해 주시길 바랍니다.') + '</div>';
     return h;
   }
 

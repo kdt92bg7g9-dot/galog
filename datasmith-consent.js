@@ -16,7 +16,8 @@
     '베타 서비스 조항 신설: 기능 변경 안내(불리한 변경은 30일 전), 동의 없이 유료로 전환하지 않음, 베타 종료 시 30일 전 안내와 종료 후 30일 백업 기간',
     '부정 이용 방지: 공격용 코드 입력 경고(3번이면 이용 제한), 접속 IP·이메일은 되돌릴 수 없는 값(해시)으로만 보관',
     '체험 종료 후 이용 코드 자동 발급(발급 계정 전용·숙련까지), 자동 발급 권한 회수 시 최소 30일 전 공지',
-    '멤버십 이름을 한글로 바꿈(입문·견습·숙련·달인·명장·장인 — 내용은 그대로), 홈 캘린더·이력서 메일 보내기·사업장 메일 초대 항목 추가, 무단 복제·도용 시 조치(제17조)를 분명히 적음',
+    '등급 제도를 부르는 말을 「멤버십」에서 「플랜」으로 통일(말만 바뀌고 내용은 그대로)',
+    '플랜 등급 이름을 한글로 바꿈(입문·견습·숙련·달인·명장·장인 — 내용은 그대로), 홈 캘린더·이력서 메일 보내기·사업장 메일 초대 항목 추가, 무단 복제·도용 시 조치(제17조)를 분명히 적음',
     '개인정보 처리방침: 처리 근거 구분, 국외 이전 업체·국가(데이터 저장 위치: 아일랜드) 구체화, 광고성 정보는 야간에 보내지 않고 2년마다 수신 여부 확인',
     '운영자의 고의·중대한 과실로 인한 손해는 법령에 따라 책임진다는 내용 명시'
   ];
@@ -51,7 +52,7 @@
     var dt = new Date(EFF), effTxt = dt.getFullYear() + '년 ' + (dt.getMonth() + 1) + '월 ' + dt.getDate() + '일';
     root = document.createElement('div'); root.id = 'ds-cs'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-labelledby', 'ds-cs-h');
     root.innerHTML = '<div class="bx"><h2 id="ds-cs-h">이용약관과 개인정보 처리방침이 바뀝니다</h2>'
-      + '<p class="sub">' + effTxt + '부터 적용됩니다. ' + (locked ? '계속 이용하려면 아래 내용에 동의해 주십시오.' : '미리 확인하고 동의해 주십시오.') + '</p>'
+      + '<p class="sub">' + effTxt + '부터 적용됩니다. ' + (locked ? '계속 이용하려면 아래 내용에 동의해 주시길 바랍니다.' : '미리 확인하고 동의해 주시길 바랍니다.') + '</p>'
       + '<ol>' + CHANGES.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ol>'
       + '<p class="lk">전문 보기: <a href="/policies/terms.html" target="_blank" rel="noopener">이용약관</a> · <a href="/policies/privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a></p>'
       + '<label class="all"><input type="checkbox" id="cs2-all">전체 동의</label>'
@@ -87,7 +88,7 @@
     function put(m) {
       var t = new Date().toISOString(), c = {}; for (var k in prev) if (Object.prototype.hasOwnProperty.call(prev, k)) c[k] = prev[k];
       c.marketing = m; c.marketing_at = t; c.marketing_reconfirm_at = t;
-      sb.auth.updateUser({ data: { consent: c } }).then(function (r) { if (r && r.error) { root.querySelector('#cs2-msg').textContent = '저장하지 못했습니다. 잠시 뒤 다시 눌러 주십시오.'; return; } close(); });
+      sb.auth.updateUser({ data: { consent: c } }).then(function (r) { if (r && r.error) { root.querySelector('#cs2-msg').textContent = '저장하지 못했습니다. 잠시 뒤 다시 눌러 주시길 바랍니다.'; return; } close(); });
     }
     root.querySelector('#cs2-keep').onclick = function () { put(true); };
     root.querySelector('#cs2-stop').onclick = function () { put(false); };
@@ -102,9 +103,9 @@
     if (p.ver) c.prev_ver = p.ver; c.reconsent_at = t;
     if (m !== !!p.marketing || !p.marketing_at) { c.marketing = m; c.marketing_at = t; }
     sb.auth.updateUser({ data: { consent: c } }).then(function (r) {
-      if (r && r.error) { ok.disabled = false; msg.textContent = '저장하지 못했습니다. 잠시 뒤 다시 눌러 주십시오.'; return; }
+      if (r && r.error) { ok.disabled = false; msg.textContent = '저장하지 못했습니다. 잠시 뒤 다시 눌러 주시길 바랍니다.'; return; }
       close();
-    }, function () { ok.disabled = false; msg.textContent = '저장하지 못했습니다. 인터넷 연결을 확인해 주십시오.'; });
+    }, function () { ok.disabled = false; msg.textContent = '저장하지 못했습니다. 인터넷 연결을 확인해 주시길 바랍니다.'; });
   }
   function start() {
     if (!sb) { if (!window.supabase || !window.supabase.createClient) return setTimeout(start, 300); sb = window.__dsGateSb || window.supabase.createClient(SB_URL, SB_KEY); }

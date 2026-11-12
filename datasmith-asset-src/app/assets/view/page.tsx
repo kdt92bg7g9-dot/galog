@@ -77,7 +77,7 @@ function AssetDetail() {
     if (!asset) return '자산을 찾을 수 없습니다.';
     const merged = { ...asset, ...result.patch } as Asset;
     const saved = upsertAsset(merged);
-    if (!saved.saved) return '저장하지 못했습니다. 잠시 뒤 다시 시도해 주십시오.';
+    if (!saved.saved) return '저장하지 못했습니다. 잠시 뒤 다시 시도해 주시길 바랍니다.';
     for (const item of result.alsoUpdate ?? []) {
       const target = saved.assets.find((a) => a.id === item.id);
       if (!target) continue;
@@ -113,8 +113,8 @@ function AssetDetail() {
       setConfirmDelete(true);
       return;
     }
-    if(loadDisposals().some(d=>d.assetId===asset.id)||loadTransactions().some(t=>t.assetId===asset.id)){window.alert('연결된 처분·장부 기록이 있습니다. 그 기록을 먼저 정리한 뒤 자산을 삭제해 주십시오.');setConfirmDelete(false);return;}
-    if(!removeAsset(asset.id).saved){window.alert('삭제하지 못했습니다. 다시 시도해 주십시오.');return;}
+    if(loadDisposals().some(d=>d.assetId===asset.id)||loadTransactions().some(t=>t.assetId===asset.id)){window.alert('연결된 처분·장부 기록이 있습니다. 그 기록을 먼저 정리한 뒤 자산을 삭제해 주시길 바랍니다.');setConfirmDelete(false);return;}
+    if(!removeAsset(asset.id).saved){window.alert('삭제하지 못했습니다. 다시 시도해 주시길 바랍니다.');return;}
     router.push('/assets/');
   }
 

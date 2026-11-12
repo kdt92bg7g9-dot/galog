@@ -30,7 +30,7 @@ select{background:var(--coal)}button{font-weight:600;cursor:pointer}button:hover
 #blocked{display:none;text-align:center;padding:60px 20px}
 body.embed .tag{display:none}
 </style>
-<script src="/ds-mfa.js?v=ea3c7a6d58"></script>
+<script src="/ds-mfa.js?v=a0753f40e2"></script>
 <link rel="stylesheet" href="/admin-ui.css?v=29e5e2cf79">
 </head>
 <body>
@@ -51,7 +51,7 @@ body.embed .tag{display:none}
       <div class="kp" id="kp"></div>
       <p class="sub" id="since" style="margin-top:10px"></p>
     </div>
-    <div class="card"><h2>서비스별 비교</h2><p class="sub">화면 열림 = 화면이 열린 횟수(한 화면 안에서 탭을 옮긴 것도 1번으로 십시오), 방문 = 같은 탭에서 처음 연 횟수(대략의 방문 수). 이전 기간은 같은 길이의 바로 앞 기간입니다.</p>
+    <div class="card"><h2>서비스별 비교</h2><p class="sub">화면 열림 = 화면이 열린 횟수(한 화면 안에서 탭을 옮긴 것도 1번으로 셉니다), 방문 = 같은 탭에서 처음 연 횟수(대략의 방문 수). 이전 기간은 같은 길이의 바로 앞 기간입니다.</p>
       <div class="tw"><table><thead><tr><th>서비스</th><th class="n">화면 열림</th><th>비중</th><th class="n">방문</th><th class="n">방문당 화면</th><th class="n">이전 기간 대비</th><th class="n">휴대폰</th><th class="n">로그인</th><th class="n">기록한 이용자(일 평균)</th></tr></thead><tbody id="bs"></tbody></table></div>
       <p class="sub" style="margin-top:10px">「기록한 이용자」는 열람이 아니라 실제로 자료를 저장한 이용자 수(하루 기준 평균)입니다. 열람은 많은데 기록이 적으면 둘러보기만 하고 떠나는 서비스일 수 있습니다.</p>
     </div>
@@ -113,7 +113,7 @@ function render(d){
   var hh='<div></div>';for(var h=0;h<24;h++)hh+='<div>'+(h%3===0?h:'')+'</div>';
   [1,2,3,4,5,6,0].forEach(function(w){hh+='<div>'+DOW[w]+'</div>';for(var h2=0;h2<24;h2++){var v=hv[w+'_'+h2]||0;hh+='<div title="'+DOW[w]+'요일 '+h2+'시 · '+num(v)+'회"'+(v?' class="c" style="opacity:'+(0.12+0.88*v/hmax).toFixed(2)+'"':'')+'></div>'}});
   $('heat').innerHTML=hh;
-  $('peak').textContent=peak?('가장 붐빈 때: '+DOW[peak.dow]+'요일 '+peak.hr+'시대('+num(peak.views)+'회). 점검·배포는 이 시간을 피하십시오.'):'';
+  $('peak').textContent=peak?('가장 붐빈 때: '+DOW[peak.dow]+'요일 '+peak.hr+'시대('+num(peak.views)+'회). 점검·배포는 이 시간을 피하시길 바랍니다.'):'';
   var rc=d.recent||[];$('recent').innerHTML=rc.length?stacked(rc.map(function(r){return {label:r.hour.slice(6),vals:{home:r.views}}}),0,0,Math.min(980,window.innerWidth-70),130):'<p class="sub">최근 48시간 자료가 없습니다</p>';
   $('pg').innerHTML=(d.pages||[]).map(function(r){return '<tr><td>'+esc(nm(r.service))+'</td><td>'+esc(r.path)+'</td><td class="n">'+num(r.views)+'</td><td class="n">'+num(r.visits)+'</td></tr>'}).join('')||'<tr><td colspan="4" class="sub">자료가 없습니다</td></tr>';
   var tdv=(dv.mobile||0)+(dv.desktop||0);
@@ -123,7 +123,7 @@ async function load(){
   $('msg').className='msg';$('msg').textContent='불러오는 중입니다';
   var p=pick(),dvv=$('dv').value;var r=await sb.rpc('admin_traffic_summary',{p_days:p.d,p_service:p.s||null,p_device:dvv||null});
   if(r.error&&dvv){$('dv').value='';r=await sb.rpc('admin_traffic_summary',{p_days:p.d,p_service:p.s||null});if(!r.error){$('msg').className='msg bad';$('msg').textContent='기기별 보기는 SQL 1072 실행 후 사용할 수 있습니다. 전체 기기로 보여드립니다.';render(r.data||{});return}}
-  if(r.error){$('msg').className='msg bad';$('msg').textContent='불러오지 못했습니다 — '+r.error.message+' (SQL 1061 실행 여부를 확인해 주십시오)';return}
+  if(r.error){$('msg').className='msg bad';$('msg').textContent='불러오지 못했습니다 — '+r.error.message+' (SQL 1061 실행 여부를 확인해 주시길 바랍니다)';return}
   $('msg').textContent='';render(r.data||{});
 }
 $('go').onclick=load;$('d').onchange=load;$('s').onchange=load;$('dv').onchange=load;

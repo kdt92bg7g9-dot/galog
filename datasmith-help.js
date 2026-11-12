@@ -60,7 +60,7 @@
 
   /* 첫 문장: 「요.」「다.」「요 」 등 문장 끝에서 자름 */
   function firstSentence(t) {
-    var m = t.match(/^(.{12,110}?(?:요|다|죠|니다|십시오)[.。]?)(?=\s|$)/);
+    var m = t.match(/^(.{12,110}?(?:요|다|죠|니다|시길 바랍니다)[.。]?)(?=\s|$)/);
     if (m && m[1].length < t.length - 12) return m[1];
     if (t.length > 90) { var cut = t.slice(0, 80); var sp = cut.lastIndexOf(' '); return (sp > 40 ? cut.slice(0, sp) : cut) + '…'; }
     return null;

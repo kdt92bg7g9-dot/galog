@@ -36,7 +36,7 @@ try { window.addEventListener('load', function () { setTimeout(function () { try
 /* 산책을 위치 기록으로 시작할 때 한 번: 코스는 이 화면을 열어 둔 동안만 기록된다는 점을 분명히 알립니다(2026-11-12 대표 지시).
    위치 좌표를 서버로 보내지 않기 때문에(개인정보 보호) 다른 브라우저나 다른 앱을 쓰는 동안에는 이어서 기록할 수 없습니다. */
 function walkKeepNotice() {
-  openModal(`<div class="m-head"><div><h3>산책 코스 기록 안내</h3><div class="s">시작하기 전에 한 번만 확인해 주십시오</div></div><button class="icon-btn x" data-act="close-modal">✕</button></div>
+  openModal(`<div class="m-head"><div><h3>산책 코스 기록 안내</h3><div class="s">시작하기 전에 한 번만 확인해 주시길 바랍니다</div></div><button class="icon-btn x" data-act="close-modal">✕</button></div>
     <div class="m-body">
       <div class="alert a"><span class="ai">!</span><div><b>이 화면을 열어 둔 동안에만 코스가 기록됩니다.</b><br>다른 브라우저로 옮기거나, 다른 앱을 쓰거나, 이 페이지를 나가면 그 동안의 코스는 기록되지 않습니다.</div></div>
       <ul style="margin:12px 0 0;padding-left:18px;font-size:13px;line-height:1.8;color:var(--ink-2,inherit)">
@@ -245,7 +245,7 @@ function syncFailBanner(msg) {
     document.body.appendChild(el);
   }
   el.innerHTML = '<div class="sf-txt"><b>실시간 저장에 실패했습니다</b>' +
-    '<span>지금까지 입력한 내용을 파일로 내려받아 두십시오. 연결이 다시 되면 자동으로 저장됩니다.</span>' +
+    '<span>지금까지 입력한 내용을 파일로 내려받아 두시길 바랍니다. 연결이 다시 되면 자동으로 저장됩니다.</span>' +
     (msg ? '<i>' + esc(String(msg)) + '</i>' : '') + '</div>' +
     '<button class="btn btn-sm sf-btn" data-act="sync-download">백업 파일 내려받기</button>' +
         '<button class="btn btn-sm sf-btn" data-act="sync-upload" style="margin-left:8px">백업 파일 불러오기</button>';
@@ -566,7 +566,7 @@ function viewToday() {
   (S.vax || []).forEach(v => {
     const h = (Date.now() - dparse(v.date).getTime()) / 36e5;
     if (h >= 0 && h < 48 && !vaxCare.some(o => o.title.indexOf(v.name) >= 0)) {
-      vaxCare.push({ t: 'a', title: `오늘 ${v.name} 접종`, body: '접종 후 24시간은 격한 산책과 목욕을 피하고, 평소 사료량의 80% 정도로 나눠서 주십시오.', route: 'health' });
+      vaxCare.push({ t: 'a', title: `오늘 ${v.name} 접종`, body: '접종 후 24시간은 격한 산책과 목욕을 피하고, 평소 사료량의 80% 정도로 나눠서 주시길 바랍니다.', route: 'health' });
     }
   });
   const ws = (S.weights || []).slice().sort((a, b) => dparse(b.date) - dparse(a.date));
@@ -605,14 +605,14 @@ function viewToday() {
         ${nx ? `<span class="tag ${nx.st.state === 'overdue' ? 'r' : 'g'}">${esc(nx.v.name)} ${nx.st.state === 'overdue' ? '지연' : 'D-' + nx.st.days}</span>` : ''}
       </div>
       <p class="lede">${risky.length
-        ? (() => { const ex = exposedList(today); const nm = ex.map(e => esc(e.name)).join(', ') || '위험 성분'; return `오늘 기록에서 <b>${nm}</b>이(가) 있습니다. 48시간 동안 피부·배변을 지켜봐 주십시오.`; })()
+        ? (() => { const ex = exposedList(today); const nm = ex.map(e => esc(e.name)).join(', ') || '위험 성분'; return `오늘 기록에서 <b>${nm}</b>이(가) 있습니다. 48시간 동안 피부·배변을 지켜봐 주시길 바랍니다.`; })()
         : (() => {
             const ex2 = exposedList(today);
             if (ex2.length) {
               const nm = ex2.slice(0, 5).map(e => `<b>${esc(e.name)} ${e.n}회</b>`).join(', ');
-              return `오늘 기록에서 ${nm}가 나왔습니다. 위험도는 낮게 나왔지만 48시간 동안 피부·배변을 지켜봐 주십시오.`;
+              return `오늘 기록에서 ${nm}가 나왔습니다. 위험도는 낮게 나왔지만 48시간 동안 피부·배변을 지켜봐 주시길 바랍니다.`;
             }
-            return `오늘 기록된 ${today.length}건 모두 등록한 알러지 성분과 겹치지 않습니다. 먹인 뒤 2시간 안에 가려워하거나 토하면 바로 기록해 주십시오.`;
+            return `오늘 기록된 ${today.length}건 모두 등록한 알러지 성분과 겹치지 않습니다. 먹인 뒤 2시간 안에 가려워하거나 토하면 바로 기록해 주시길 바랍니다.`;
           })()}</p>
       <div class="row wrap" style="margin-top:16px;gap:8px">
         <button class="btn btn-primary btn-sm" data-act="quick-add">급여 기록</button>
@@ -757,7 +757,7 @@ function viewLog() {
     <div>
       <div class="eyebrow">Feeding log · ${S.logs.length} records</div>
       <h1>먹인 건 그때그때 바로.</h1>
-      <p class="ph-sub">한 끼에 두 번만 누르면 됩니다. 반응과 성분은 상세 입력에 남겨 두십시오.</p>
+      <p class="ph-sub">한 끼에 두 번만 누르면 됩니다. 반응과 성분은 상세 입력에 남겨 두시길 바랍니다.</p>
     </div>
     <div class="ph-right"><button class="btn btn-primary" data-act="quick-add">＋ 한 끼 기록</button></div>
   </div>
@@ -894,20 +894,20 @@ function logSheet(preset) {
 
 function humanError(m) {
   const s = String(m || '');
-  if (/invalid_code/.test(s)) return '없는 코드입니다. 다시 확인해 주십시오.';
+  if (/invalid_code/.test(s)) return '없는 코드입니다. 다시 확인해 주시길 바랍니다.';
   if (/own_code/.test(s)) return '내 계정 코드입니다.';
-  if (/no_pet/.test(s)) return '상대 계정에 등록된 반려동물이 없습니다. 상대가 앱에서 반려동물을 만든 뒤 다시 시도해 주십시오.';
-  if (/no_selection/.test(s)) return '선택한 반려동물이 없습니다. 1마리 이상 골라 주십시오.';
-  if (/not_authenticated/.test(s)) return '로그인 시간이 지났습니다. 다시 로그인해 주십시오.';
-  if (/Failed to fetch|NetworkError/.test(s)) return '연결이 불안정합니다. 네트워크 상태를 확인해 주십시오.';
-  return '요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주십시오.';
+  if (/no_pet/.test(s)) return '상대 계정에 등록된 반려동물이 없습니다. 상대가 앱에서 반려동물을 만든 뒤 다시 시도해 주시길 바랍니다.';
+  if (/no_selection/.test(s)) return '선택한 반려동물이 없습니다. 1마리 이상 골라 주시길 바랍니다.';
+  if (/not_authenticated/.test(s)) return '로그인 시간이 지났습니다. 다시 로그인해 주시길 바랍니다.';
+  if (/Failed to fetch|NetworkError/.test(s)) return '연결이 불안정합니다. 네트워크 상태를 확인해 주시길 바랍니다.';
+  return '요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주시길 바랍니다.';
 }
 
 function dtLocal(d){const p=function(n){return String(n).padStart(2,'0')};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes());}
 
 function saveLogFromSheet() {
   const name = ($('#ql-name').value || '').trim();
-  if (!name) { toast('먹인 것을 먼저 입력해 주십시오'); $('#ql-name').focus(); return; }
+  if (!name) { toast('먹인 것을 먼저 입력해 주시길 바랍니다'); $('#ql-name').focus(); return; }
   const type = $('#ql-type-val').value || '사료';
   const amount = Number($('#ql-amt').value) || 0;
   const unit = $('#ql-unit').value;
@@ -1030,8 +1030,8 @@ function viewScan() {
             <li><i>3</i><span>나온 답변을 <b>성분표 칸에 붙여넣고</b> 분석합니다.</span></li>
           </ol>
           <div class="sg-prompt">
-            <textarea id="scanAiPrompt" readonly rows="3">첨부한 사료 봉투 사진에서 원재료명만 순서대로 뽑아 주십시오.
-설명, 인사말, 번호 없이 쉼표로 구분한 한 줄로만 출력해 주십시오.
+            <textarea id="scanAiPrompt" readonly rows="3">첨부한 사료 봉투 사진에서 원재료명만 순서대로 뽑아 주시길 바랍니다.
+설명, 인사말, 번호 없이 쉼표로 구분한 한 줄로만 출력해 주시길 바랍니다.
 예: 닭고기, 옥수수, 밀, 대두박, 닭지방, 비타민E</textarea>
             <button class="btn btn-line btn-sm" data-act="copy-scan-prompt">문구 복사</button>
           </div>
@@ -1080,7 +1080,7 @@ function viewScan() {
       </div>
       <div class="alert a" style="margin-top:12px">
         <span class="ai">!</span>
-        <div>이 결과는 <b>참고용 추정치</b>입니다. 진단과 처방은 수의사와 상담해 주십시오.</div>
+        <div>이 결과는 <b>참고용 추정치</b>입니다. 진단과 처방은 수의사와 상담해 주시길 바랍니다.</div>
       </div>
     </div>
   </div>`;
@@ -1113,7 +1113,7 @@ function hydroCard(res) {
   }).join('');
   return `<div style="padding:0 22px 14px">
     <div class="eyebrow" style="margin-bottom:6px">가수분해 원료 안내</div>
-    <div class="tiny" style="line-height:1.7;color:var(--ink-2)">가수분해 원료는 단백질을 효소 등으로 아주 잘게 쪼갠 것(보통 1만 달톤 이하)이라 면역계가 알러지 원인으로 알아보기 어려워 <b>반응할 가능성이 낮아집니다.</b> 다만 분해 정도가 제품마다 달라 <b>완전히 막지는 못하고</b>, 아주 민감한 아이는 반응할 수 있습니다. 또 삼투압이 높아져 <b>일시적으로 구토·설사</b>가 날 수 있고, 같은 사료의 다른 원료(탄수화물·첨가물)가 원인일 수도 있어서 전체 성분표를 함께 확인해 주십시오.</div>
+    <div class="tiny" style="line-height:1.7;color:var(--ink-2)">가수분해 원료는 단백질을 효소 등으로 아주 잘게 쪼갠 것(보통 1만 달톤 이하)이라 면역계가 알러지 원인으로 알아보기 어려워 <b>반응할 가능성이 낮아집니다.</b> 다만 분해 정도가 제품마다 달라 <b>완전히 막지는 못하고</b>, 아주 민감한 아이는 반응할 수 있습니다. 또 삼투압이 높아져 <b>일시적으로 구토·설사</b>가 날 수 있고, 같은 사료의 다른 원료(탄수화물·첨가물)가 원인일 수도 있어서 전체 성분표를 함께 확인해 주시길 바랍니다.</div>
     ${rows}
     <div class="tiny muted" style="margin-top:6px">참고용 안내입니다. 수의사의 진단·처방을 대신하지 않습니다.</div>
   </div>`;
@@ -1132,8 +1132,8 @@ function scanResultHTML(res, text) {
   const sentence = res.pct >= 40
     ? `등록한 알러지와 같은 성분이 <b>${hitN}개</b> 있습니다. 이 사료는 <b>알러지를 일으킬 수 있습니다.</b>`
     : res.pct >= 15
-      ? `같은 성분은 없지만 비슷하게 반응할 수 있는 성분이 <b>${hitN}개</b> 있습니다. 먹인 뒤 잘 지켜봐 주십시오.`
-      : `등록한 알러지와 겹치는 성분은 없습니다. 다만 처음 먹는 단백질은 조금씩 먹여 보십시오.`;
+      ? `같은 성분은 없지만 비슷하게 반응할 수 있는 성분이 <b>${hitN}개</b> 있습니다. 먹인 뒤 잘 지켜봐 주시길 바랍니다.`
+      : `등록한 알러지와 겹치는 성분은 없습니다. 다만 처음 먹는 단백질은 조금씩 먹여 보시길 바랍니다.`;
 
   return `
   <div class="card fade-in" style="overflow:hidden">
@@ -1216,8 +1216,8 @@ function scanResultHTML(res, text) {
 
 function runScan(text, silent) {
   const src = (text != null ? text : ($('#ingText') ? $('#ingText').value : scanText) || '').trim();
-  if (!src) { toast('성분표를 먼저 붙여넣어 주십시오'); return; }
-  if (!petAllergens().length) { toast('먼저 반려동물의 알러지를 등록해 주십시오'); }
+  if (!src) { toast('성분표를 먼저 붙여넣어 주시길 바랍니다'); return; }
+  if (!petAllergens().length) { toast('먼저 반려동물의 알러지를 등록해 주시길 바랍니다'); }
   scanText = src;
   const res = analyzeIngredients(src);
   scanState = res;
@@ -1300,14 +1300,14 @@ function viewCommunity() {
       <div class="eyebrow">Community · ${S.posts.length} threads</div>
       <h1>같은 알러지를 겪는 보호자들의 기록</h1>
       <p class="ph-sub">내 기록을 그대로 올리면, 답변하는 분이 같은 양식에 숫자를 넣어 개선 방법을 제안해 줍니다.</p>
-      <p class="tiny muted" style="margin-top:6px">글을 올리기 전 <a href="/policies/community.html" target="_blank" rel="noopener" style="text-decoration:underline">커뮤니티 이용 정책</a>을 확인해 주십시오. 부적절한 글은 <a href="mailto:admin@datasmith.co.kr?subject=%5BPet%20%EC%BB%A4%EB%AE%A4%EB%8B%88%ED%8B%B0%20%EC%8B%A0%EA%B3%A0%5D" style="text-decoration:underline">admin@datasmith.co.kr</a>로 신고할 수 있습니다.</p>
+      <p class="tiny muted" style="margin-top:6px">글을 올리기 전 <a href="/policies/community.html" target="_blank" rel="noopener" style="text-decoration:underline">커뮤니티 이용 정책</a>을 확인해 주시길 바랍니다. 부적절한 글은 <a href="mailto:admin@datasmith.co.kr?subject=%5BPet%20%EC%BB%A4%EB%AE%A4%EB%8B%88%ED%8B%B0%20%EC%8B%A0%EA%B3%A0%5D" style="text-decoration:underline">admin@datasmith.co.kr</a>로 신고할 수 있습니다.</p>
     </div>
   </div>
 
   <div class="card adv-card" style="padding:16px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap">
     <div style="flex:1;min-width:220px">
       <div class="row" style="gap:6px"><span class="tag g">내 기록</span><span class="tiny muted">최근 7일 자동 요약</span></div>
-      <div style="font-size:14.5px;font-weight:700;margin-top:8px;letter-spacing:-.02em;color:var(--ink)">내 기록으로 조언을 구해 보십시오</div>
+      <div style="font-size:14.5px;font-weight:700;margin-top:8px;letter-spacing:-.02em;color:var(--ink)">내 기록으로 조언을 구해 보시길 바랍니다</div>
       <div class="tiny" style="color:var(--ink-2,var(--ink-3));margin-top:4px;line-height:1.6">급여 ${snap.mealsPerDay}회/일 · 간식 ${snap.treatPct}% · 알러지 노출 ${snap.exposureWeek}회/주</div>
     </div>
     <button class="btn btn-primary btn-sm" data-act="ask-advice">기록으로 질문 만들기</button>
@@ -1366,7 +1366,7 @@ function accountDeleteModal() {
       <button class="icon-btn x" data-act="close-modal">✕</button></div>
     <div class="m-body">
       <div class="alert r" style="margin:0"><span class="ai">!</span><div>계정과 함께 <b>급여·산책·접종·알러지·커뮤니티 글</b>이 모두 삭제됩니다. 함께 쓰기로 연결된 보호자에게서도 기록이 빠집니다.</div></div>
-      <div class="field" style="margin-top:14px"><label>확인을 위해 <b>탈퇴</b>를 입력해 주십시오</label>
+      <div class="field" style="margin-top:14px"><label>확인을 위해 <b>탈퇴</b>를 입력해 주시길 바랍니다</label>
         <input class="input" id="acctDelWord" placeholder="탈퇴" autocomplete="off"></div>
     </div>
     <div class="m-foot"><button class="btn btn-line" data-act="close-modal">취소</button>
@@ -1432,7 +1432,7 @@ function openPostModal(id) {
             <div class="ph">제안 플랜 · 기존 → 변경</div>
             <div class="pb">${diffTable(a.plan, p.snapshot)}</div>
           </div>` : ''}
-        </div>`).join('') : `<div class="tiny muted" style="padding:14px 0">아직 답변이 없습니다. 첫 답변을 남겨 주십시오.</div>`}
+        </div>`).join('') : `<div class="tiny muted" style="padding:14px 0">아직 답변이 없습니다. 첫 답변을 남겨 주시길 바랍니다.</div>`}
 
       <div style="margin-top:18px">
         <div class="row" style="justify-content:space-between;margin-bottom:8px">
@@ -1537,7 +1537,7 @@ function allergenDetailModal(name) {
 function allergyPctModal(name) {
   const v = allergyPct(name);
   openModal(`
-    <div class="m-head"><div><h3>${esc(name)} · 민감도</h3><div class="s">검사 결과의 등급이나 정도를 %로 적어 주십시오</div></div>
+    <div class="m-head"><div><h3>${esc(name)} · 민감도</h3><div class="s">검사 결과의 등급이나 정도를 %로 적어 주시길 바랍니다</div></div>
       <button class="icon-btn x" data-act="close-modal">✕</button></div>
     <div class="m-body">
       <div class="apct">
@@ -1634,14 +1634,14 @@ function parseAllergyText(txt) {
 }
 function allergyBulkModal() {
   openModal(`
-    <div class="m-head"><div><h3>검사지 일괄 입력</h3><div class="s">AI가 정리한 알러지 표를 그대로 붙여넣어 주십시오</div></div>
+    <div class="m-head"><div><h3>검사지 일괄 입력</h3><div class="s">AI가 정리한 알러지 표를 그대로 붙여넣어 주시길 바랍니다</div></div>
       <button class="icon-btn x" data-act="close-modal">✕</button></div>
     <div class="m-body">
       <div class="apct-guide" style="margin-top:0">
-        <b>이렇게 하십시오</b>
-        <p>1. 동물병원 알러지 검사 결과지를 캡처하거나 PDF로 저장하십시오.</p>
-        <p>2. ChatGPT·Claude 등의 AI 도구에 사진을 올리고 아래 문구를 그대로 보내십시오.</p>
-        <p>3. 나온 답변을 통째로 복사해서 아래 칸에 붙여넣으십시오.</p>
+        <b>이렇게 하시길 바랍니다</b>
+        <p>1. 동물병원 알러지 검사 결과지를 캡처하거나 PDF로 저장하시길 바랍니다.</p>
+        <p>2. ChatGPT·Claude 등의 AI 도구에 사진을 올리고 아래 문구를 그대로 보내시길 바랍니다.</p>
+        <p>3. 나온 답변을 통째로 복사해서 아래 칸에 붙여넣으시길 바랍니다.</p>
       </div>
       <div class="field" style="margin-top:12px">
         <label>AI에 보낼 요청 문구</label>
@@ -1663,7 +1663,7 @@ function allergyBulkModal() {
 function applyAllergyBulk() {
   const txt = $('#bulkAllergy') ? $('#bulkAllergy').value : '';
   const rows = parseAllergyText(txt);
-  if (!rows.length) { toast('읽은 항목이 없습니다. 이름과 수치를 한 줄에 하나씩 입력해 주십시오'); return; }
+  if (!rows.length) { toast('읽은 항목이 없습니다. 이름과 수치를 한 줄에 하나씩 입력해 주시길 바랍니다'); return; }
   syncProfileForm();
   S.pet.allergies = S.pet.allergies || [];
   S.pet.custom = S.pet.custom || [];
@@ -1774,8 +1774,8 @@ function visitInsightCard() {
       <div class="vi-note">${v.daysSince !== null && v.daysSince <= 30
         ? `최근 ${v.daysSince}일 안에 진료를 받았습니다. 처방 후 어떻게 지냈는지 기록해 두면 다음 진료에 도움이 됩니다.`
         : v.gap && v.daysSince > v.gap * 1.5
-          ? `평균 내원 간격(${v.gap}일)보다 ${Math.round(v.daysSince - v.gap)}일 지났습니다. 정기 검진 시기를 확인해 보십시오.`
-          : `진료 기록 간격이 일정합니다. 다음에 병원에 가면 이유와 처방을 남겨 주십시오.`}</div>
+          ? `평균 내원 간격(${v.gap}일)보다 ${Math.round(v.daysSince - v.gap)}일 지났습니다. 정기 검진 시기를 확인해 보시길 바랍니다.`
+          : `진료 기록 간격이 일정합니다. 다음에 병원에 가면 이유와 처방을 남겨 주시길 바랍니다.`}</div>
     </div>
   </div>`;
 }
@@ -2072,7 +2072,7 @@ function viewVisits() {
   <div class="page-head">
     <div>
       <div class="eyebrow">Hospital visits · ${list.length}건</div>
-      <h1>병원에 다녀온 기록을<br>한 줄씩 남겨 두십시오.</h1>
+      <h1>병원에 다녀온 기록을<br>한 줄씩 남겨 두시길 바랍니다.</h1>
       <p class="ph-sub">진료 이유·처방·비용을 모아 두면 다음에 병원 갈 때 바로 보여 줄 수 있습니다.</p>
     </div>
     <div class="ph-right">
@@ -2114,7 +2114,7 @@ function viewVisits() {
           <button class="wk-btn" data-act="edit-visit" data-v="${v.id}">수정</button>
           <button class="wk-btn del" data-act="visit-del" data-v="${v.id}">삭제</button>
         </div>
-      </div>`).join('') : `<div class="empty"><div class="ic">＋</div><p>아직 내원 기록이 없습니다.<br>병원에 다녀오면 진료 이유와 처방을 남겨 두십시오.</p></div>`}
+      </div>`).join('') : `<div class="empty"><div class="ic">＋</div><p>아직 내원 기록이 없습니다.<br>병원에 다녀오면 진료 이유와 처방을 남겨 두시길 바랍니다.</p></div>`}
   </div>`;
 }
 
@@ -2147,9 +2147,9 @@ function visitsBulkModal() {
       <div class="scan-guide" style="margin-top:0">
         <div class="sg-h"><b>사진·영수증으로 정리하기</b><span>3단계</span></div>
         <ol class="sg-steps">
-          <li><i>1</i><span>진료비 영수증·진료 내역서·처방전을 <b>사진으로 찍으십시오.</b></span></li>
-          <li><i>2</i><span>ChatGPT·Claude 등의 AI 도구에 올리고 <b>아래 요청 문구</b>를 그대로 보내십시오.</span></li>
-          <li><i>3</i><span>나온 답변을 그대로 복사해서 붙여넣으십시오.</span></li>
+          <li><i>1</i><span>진료비 영수증·진료 내역서·처방전을 <b>사진으로 찍으시길 바랍니다.</b></span></li>
+          <li><i>2</i><span>ChatGPT·Claude 등의 AI 도구에 올리고 <b>아래 요청 문구</b>를 그대로 보내시길 바랍니다.</span></li>
+          <li><i>3</i><span>나온 답변을 그대로 복사해서 붙여넣으시길 바랍니다.</span></li>
         </ol>
         <div class="sg-prompt">
           <textarea id="visitPrompt" readonly rows="5">${esc(VISIT_PROMPT)}</textarea>
@@ -2227,7 +2227,7 @@ function visitBulkResult(res) {
         <div class="bulk-list">${res.ok.map(r => `<div class="bulk-row"><span>${esc((r.date || '').replace(/-/g, '.'))} · ${esc(r.hospital)}</span><span class="vb-sub">${esc(r.reason)}</span></div>`).join('')}</div></div>` : ''}
       ${dupN ? `<div class="vb-sec"><div class="vb-h warn">중복 ${dupN}건 — 등록하지 않았습니다</div>
         <div class="bulk-list">${res.dup.map(d => `<div class="bulk-row"><span>${esc((d.rec.date || '').replace(/-/g, '.'))} · ${esc(d.rec.hospital)}</span><span class="vb-sub">${esc(d.rec.reason)}</span></div>`).join('')}</div>
-        <div class="vb-note">같은 날짜·병원·이유의 기록이 이미 있습니다. 새 값으로 덮어쓰려면 아래 <b>덮어쓰기 승인</b>을 눌러 주십시오.</div></div>` : ''}
+        <div class="vb-note">같은 날짜·병원·이유의 기록이 이미 있습니다. 새 값으로 덮어쓰려면 아래 <b>덮어쓰기 승인</b>을 눌러 주시길 바랍니다.</div></div>` : ''}
       ${failN ? `<div class="vb-sec"><div class="vb-h bad">실패 ${failN}건</div>
         <div class="bulk-list">${res.fail.map(f => `<div class="bulk-row"><span class="vb-line">${esc(f.line.slice(0, 44))}</span><span class="vb-why">${esc(f.reason)}</span></div>`).join('')}</div></div>` : ''}
       ${!okN && !dupN && !failN ? '<p class="tiny muted">읽은 줄이 없습니다.</p>' : ''}
@@ -2457,7 +2457,7 @@ function renderOnb() {
       <div class="onb-steps">${[0, 1, 2].map(i => `<i class="${i <= onbStep ? 'on' : ''}"></i>`).join('')}</div>
     </div>
     <div class="eyebrow">Step ${onbStep + 1} / 3</div>
-    <h1>${onbStep === 0 ? '한 끼를 남기면,<br>알러지가 보입니다.' : onbStep === 1 ? '조금만 더 알려 주십시오.' : '피해야 할 성분을<br>미리 알려 주십시오.'}</h1>
+    <h1>${onbStep === 0 ? '한 끼를 남기면,<br>알러지가 보입니다.' : onbStep === 1 ? '조금만 더 알려 주시길 바랍니다.' : '피해야 할 성분을<br>미리 알려 주시길 바랍니다.'}</h1>
     <div class="sub">${onbStep === 0 ? '반려동물의 기록·알러지·커뮤니티를 한 곳에서 관리합니다.' : onbStep === 1 ? '나이와 체중은 급여량과 케어 주기를 계산하는 기준이 됩니다.' : '체크한 알러지로 성분표를 분석해 드립니다.'}</div>
     ${body}
     <div class="onb-foot">
@@ -2482,7 +2482,7 @@ function openAdviceReport() {
   }
   if (snap.mealsPerDay < 3) {
     rec.mealsPerDay = S.pet.species === 'cat' ? 3 : 4;
-    notes.push(['급여 횟수를 나눠 주십시오', `하루 <b>${snap.mealsPerDay}회</b>는 공복이 길어 구토·위산 역류가 생길 수 있습니다. 1회량을 줄이고 횟수를 늘리면 소화 부담이 줍니다.`]);
+    notes.push(['급여 횟수를 나눠 주시길 바랍니다', `하루 <b>${snap.mealsPerDay}회</b>는 공복이 길어 구토·위산 역류가 생길 수 있습니다. 1회량을 줄이고 횟수를 늘리면 소화 부담이 줍니다.`]);
   }
   if (snap.exposureWeek > 0) {
     rec.exposureWeek = 0;
@@ -2490,7 +2490,7 @@ function openAdviceReport() {
   }
   if (snap.proteinCount > 2) {
     rec.proteinCount = 2;
-    notes.push(['단백질 종류를 줄여 보십시오', `최근 단백질이 <b>${snap.proteinCount}종</b> 기록됐습니다. 한 가지 단백질로 8주 고정하면 원인을 찾기 쉽습니다.`]);
+    notes.push(['단백질 종류를 줄여 보시길 바랍니다', `최근 단백질이 <b>${snap.proteinCount}종</b> 기록됐습니다. 한 가지 단백질로 8주 고정하면 원인을 찾기 쉽습니다.`]);
   }
   rec.observeDays = Math.max(snap.observeDays, 28);
   if (notes.length < 2) notes.push(['기록 습관이 좋습니다', '급여와 반응을 꾸준히 남기고 있습니다. 이대로 4주 이어가면 패턴이 더 또렷해집니다.']);
@@ -2515,7 +2515,7 @@ function openAdviceReport() {
           <div class="tiny" style="color:var(--ink-3);margin-top:2px;line-height:1.7">${n[1]}</div></div>
         </div>`).join('')}
       </div>
-      <div class="alert a" style="margin-top:14px"><span class="ai">!</span><div>규칙으로 정리한 요약입니다. 진단은 수의사와 먼저 상담하십시오.</div></div>
+      <div class="alert a" style="margin-top:14px"><span class="ai">!</span><div>규칙으로 정리한 요약입니다. 진단은 수의사와 먼저 상담하시길 바랍니다.</div></div>
     </div>
     <div class="m-foot">
       <button class="btn btn-line btn-sm" data-act="close-modal">닫기</button>
@@ -2557,15 +2557,15 @@ function kcalFactor(p) {
   return f ? { v: p.neutered ? f.neutered : f.intact, n: f.neutered, i: f.intact, cut: Math.round((1 - f.neutered / f.intact) * 100), cutMax: R.postNeuterCutMax || 30 } : null;
 }
 function sexNeuterSummary(p) {
-  if (p.sex === '없음') return '성별을 「선택 안함」으로 두면 성별·중성화에 따른 권장 칼로리 계수와 체중 분석은 반영하지 않습니다. 필요하면 남아·여아로 바꿔 주십시오. 참고용입니다. 정확한 판단은 수의사와 상담하십시오.';
+  if (p.sex === '없음') return '성별을 「선택 안함」으로 두면 성별·중성화에 따른 권장 칼로리 계수와 체중 분석은 반영하지 않습니다. 필요하면 남아·여아로 바꿔 주시길 바랍니다. 참고용입니다. 정확한 판단은 수의사와 상담하시길 바랍니다.';
   const sx = sexKind(p.sex) === 'f' ? '여아' : '남아';
   const n = p.neutered ? '중성화 완료' : '중성화 미완료';
   const f = kcalFactor(p);
   const kcal = f ? `권장 칼로리 계수 ${f.v} (${p.neutered ? '중성화' : '미중성화'} 기준, MSD 수의학 매뉴얼·AAHA 가이드)` : '이 동물은 칼로리 계수를 따로 안내하지 않습니다';
   const tail = p.neutered
-    ? `중성화 후에는 성호르몬이 줄면서 쉴 때 쓰는 에너지(대사량)가 줄고 식욕은 늘어 살이 찌기 쉽습니다.${f ? ` 같은 몸무게라도 필요한 열량이 미중성화보다 평균 ${f.cut}% 정도 적어요(계수 ${f.n} ↔ ${f.i}).` : ''}${f ? ' 일부 자료는 수술 직후 급여량을 더 크게(최대 약 ${f.cutMax}%) 줄이라고도 해서, 몸무게와 체형을 2~4주마다 보며 조절해 주십시오.' : ' 몸무게와 체형을 2~4주마다 보며 급여량을 조절해 주십시오.'}`
+    ? `중성화 후에는 성호르몬이 줄면서 쉴 때 쓰는 에너지(대사량)가 줄고 식욕은 늘어 살이 찌기 쉽습니다.${f ? ` 같은 몸무게라도 필요한 열량이 미중성화보다 평균 ${f.cut}% 정도 적어요(계수 ${f.n} ↔ ${f.i}).` : ''}${f ? ' 일부 자료는 수술 직후 급여량을 더 크게(최대 약 ${f.cutMax}%) 줄이라고도 해서, 몸무게와 체형을 2~4주마다 보며 조절해 주시길 바랍니다.' : ' 몸무게와 체형을 2~4주마다 보며 급여량을 조절해 주시길 바랍니다.'}`
     : (sx === '여아' ? '중성화 전 여아는 발정 주기 전후로 식욕·활동이 달라질 수 있습니다.' : '중성화 전 남아는 활동량과 영역 표시 행동이 더 많을 수 있습니다.') + (f ? ` 중성화하면 필요한 열량이 평균 ${f.cut}% 정도 줄어요(계수 ${f.i} → ${f.n}).` : '');
-  return `${sx} · ${n} → ${kcal}. ${tail} 평균적인 참고 값이라 개체마다 다릅니다. 정확한 판단은 수의사와 상담하십시오.`;
+  return `${sx} · ${n} → ${kcal}. ${tail} 평균적인 참고 값이라 개체마다 다릅니다. 정확한 판단은 수의사와 상담하시길 바랍니다.`;
 }
 
 /* 체중 증가 시 중성화 영향 메시지. 증가가 아니면 null */
@@ -2582,9 +2582,9 @@ function neuterWeightInsight() {
   const recent = p.neutered && since != null && since <= 180;
   let body;
   if (p.neutered) {
-    body = `${base.kg}kg → ${cur.kg}kg (+${pct.toFixed(1)}%). 중성화 후에는 호르몬 변화로 대사량이 줄고 식욕이 늘어 체중이 늘 수 있어요${recent ? ` (중성화 ${since}일 경과)` : ''}. 급여량을 중성화 기준${kcalFactor(p) ? `(계수 ${kcalFactor(p).n})` : ''}으로 점검하고 활동량을 늘려 보십시오.`;
+    body = `${base.kg}kg → ${cur.kg}kg (+${pct.toFixed(1)}%). 중성화 후에는 호르몬 변화로 대사량이 줄고 식욕이 늘어 체중이 늘 수 있어요${recent ? ` (중성화 ${since}일 경과)` : ''}. 급여량을 중성화 기준${kcalFactor(p) ? `(계수 ${kcalFactor(p).n})` : ''}으로 점검하고 활동량을 늘려 보시길 바랍니다.`;
   } else {
-    body = `${base.kg}kg → ${cur.kg}kg (+${pct.toFixed(1)}%). ${p.sex === '없음' ? '' : '미중성화 상태 기준 '}체중이 늘고 있습니다. 급여량${kcalFactor(p) && p.sex !== '없음' ? `(계수 ${kcalFactor(p).v})` : ''}과 활동량을 점검해 주십시오.`;
+    body = `${base.kg}kg → ${cur.kg}kg (+${pct.toFixed(1)}%). ${p.sex === '없음' ? '' : '미중성화 상태 기준 '}체중이 늘고 있습니다. 급여량${kcalFactor(p) && p.sex !== '없음' ? `(계수 ${kcalFactor(p).v})` : ''}과 활동량을 점검해 주시길 바랍니다.`;
   }
   return { pct, title: p.neutered ? '체중 증가 — 중성화 영향 가능성' : '체중이 늘고 있습니다', body: body + ' (참고용, 수의사 상담 우선)' };
 }
@@ -2628,7 +2628,7 @@ document.addEventListener('click', (e) => {
     case 'pet-add-save': {
       const nm = ($('#npName') && $('#npName').value || '').trim();
       const spc = ($('#npSpecies') && $('#npSpecies').value) || 'dog';
-      if (!nm) { toast('이름을 입력해 주십시오'); break; }
+      if (!nm) { toast('이름을 입력해 주시길 바랍니다'); break; }
       closeModal(); addPet(nm, spc); break;
     }
     case 'pet-del': {
@@ -2659,7 +2659,7 @@ document.addEventListener('click', (e) => {
     case 'copy-scan-prompt': {
       const t = $('#scanAiPrompt');
       if (t && navigator.clipboard) navigator.clipboard.writeText(t.value).then(() => toast('요청 문구를 복사했습니다'), () => toast('복사하지 못했습니다'));
-      else toast('문구를 직접 선택해서 복사해 주십시오');
+      else toast('문구를 직접 선택해서 복사해 주시길 바랍니다');
       break;
     }
     case 'scan-focus': {
@@ -2707,7 +2707,7 @@ document.addEventListener('click', (e) => {
     case 'quick-save': {
       const inp = $('#quickInput');
       const name = inp ? inp.value.trim() : '';
-      if (!name) { toast('먹인 것을 먼저 입력해 주십시오'); if (inp) inp.focus(); break; }
+      if (!name) { toast('먹인 것을 먼저 입력해 주시길 바랍니다'); if (inp) inp.focus(); break; }
       const last = S.logs.slice().sort((a, b) => new Date(b.ts) - new Date(a.ts))[0];
       quickSave(name, last ? last.type : '사료', last ? last.amount : 40, last ? last.unit : 'g', '', last ? last.brand : '');
       break;
@@ -2765,7 +2765,7 @@ document.addEventListener('click', (e) => {
     case 'clear': {
       const t = $('#ingText'); if (t) t.value = '';
       scanText = ''; scanState = null;
-      const b = $('#scanResult'); if (b) b.innerHTML = `<div class="card"><div class="empty"><div class="ic">⌫</div><p>성분표를 붙여넣고 <b>분석하기</b>를 눌러 주십시오.</p></div></div>`;
+      const b = $('#scanResult'); if (b) b.innerHTML = `<div class="card"><div class="empty"><div class="ic">⌫</div><p>성분표를 붙여넣고 <b>분석하기</b>를 눌러 주시길 바랍니다.</p></div></div>`;
       break;
     }
     case 'use-scan': logSheet({ ingredients: scanText, type: '사료', name: '' }); break;
@@ -2797,7 +2797,7 @@ document.addEventListener('click', (e) => {
       (async () => {
         try {
           await window.Auth.updateEmail(v);
-          closeModal(); toast('새 주소로 확인 메일을 보냈습니다. 받은 메일함에 없으면 스팸 메일함도 확인해 주십시오.');
+          closeModal(); toast('새 주소로 확인 메일을 보냈습니다. 받은 메일함에 없으면 스팸 메일함도 확인해 주시길 바랍니다.');
         } catch (e) { toast(e.message || '이메일을 바꾸지 못했습니다'); }
       })();
       break;
@@ -2806,12 +2806,12 @@ document.addEventListener('click', (e) => {
     case 'account-pw-save': {
       const a = ($('#acctPw') ? $('#acctPw').value : '');
       const b = ($('#acctPw2') ? $('#acctPw2').value : '');
-      if (a.length < 6) { toast('비밀번호는 6자 이상으로 입력해 주십시오'); break; }
+      if (a.length < 6) { toast('비밀번호는 6자 이상으로 입력해 주시길 바랍니다'); break; }
       if (a !== b) { toast('비밀번호가 서로 다릅니다'); break; }
       (async () => {
         try {
           await window.Auth.updatePassword(a);
-          closeModal(); toast('비밀번호를 바꿨습니다. 다시 로그인해 주십시오');
+          closeModal(); toast('비밀번호를 바꿨습니다. 다시 로그인해 주시길 바랍니다');
           setTimeout(() => location.reload(), 900);
         } catch (e) { toast(e.message || '비밀번호를 바꾸지 못했습니다'); }
       })();
@@ -2829,7 +2829,7 @@ document.addEventListener('click', (e) => {
     case 'account-del': accountDeleteModal(); break;
     case 'account-del-confirm': {
       const typed = ($('#acctDelWord') ? $('#acctDelWord').value.trim() : '');
-      if (typed !== '탈퇴') { toast('확인 문구를 정확히 입력해 주십시오'); break; }
+      if (typed !== '탈퇴') { toast('확인 문구를 정확히 입력해 주시길 바랍니다'); break; }
       (async () => {
         let err = '';
         try {
@@ -2855,7 +2855,7 @@ document.addEventListener('click', (e) => {
       if (!p) break;
       const t = ($('#peTitle') ? $('#peTitle').value.trim() : '');
       const b = ($('#peBody') ? $('#peBody').value.trim() : '');
-      if (!t) { toast('제목을 입력해 주십시오'); break; }
+      if (!t) { toast('제목을 입력해 주시길 바랍니다'); break; }
       const _g = guardText([t, b]); if (!_g.ok) break;
       p.title = _g.values[0]; p.body = _g.values[1]; p.edited = new Date().toISOString();
       closeModal(); save(); render(); toast('글을 수정했습니다');
@@ -2884,7 +2884,7 @@ document.addEventListener('click', (e) => {
       text = _g.values[0];
       const plan = readPlan();
       const changed = PLAN_FIELDS.some(f => Number(plan[f.k]) !== Number(p.snapshot[f.k]));
-      if (!text && !changed) { toast('조언이나 바꿀 수치를 하나 이상 입력해 주십시오'); break; }
+      if (!text && !changed) { toast('조언이나 바꿀 수치를 하나 이상 입력해 주시길 바랍니다'); break; }
       p.answers.push({
         id: uid(), author: '나', role: '보호자', ts: new Date().toISOString(),
         text: text || '기록을 보고 수치를 조정해 봤습니다.', plan
@@ -2943,7 +2943,7 @@ document.addEventListener('click', (e) => {
     case 'copy-ai-prompt': {
       const txt = $('#aiPrompt') ? $('#aiPrompt').value : '';
       if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => toast('요청 문구를 복사했습니다'), () => toast('복사하지 못했습니다'));
-      else toast('아래 문구를 직접 선택해서 복사해 주십시오');
+      else toast('아래 문구를 직접 선택해서 복사해 주시길 바랍니다');
       break;
     }
     case 'add-allergy': {
@@ -3059,7 +3059,7 @@ document.addEventListener('click', (e) => {
       if (onbStep === 0) {
         const nm = $('#onbName');
         if (nm) onbDraft.name = nm.value.trim();
-        if (!onbDraft.name) { toast('아이 이름을 먼저 입력해 주십시오'); if (nm) nm.focus(); break; }
+        if (!onbDraft.name) { toast('아이 이름을 먼저 입력해 주시길 바랍니다'); if (nm) nm.focus(); break; }
         onbStep = 1;
       } else if (onbStep === 1) {
         const g = id => { const e = $('#' + id); return e ? e.value : ''; };
@@ -3224,7 +3224,7 @@ function showDisplaced() {
   document.body.classList.add('locked'); host.hidden = false;
   host.innerHTML = '<div class="auth auth-setup"><section class="auth-panel" style="max-width:420px;margin:110px auto 0;padding:0 16px;text-align:center">'
     + '<h2 class="auth-h2" style="margin-bottom:8px">다른 기기에서 Pet을 쓰고 있습니다</h2>'
-    + '<p class="auth-lead" style="color:var(--ink-3);max-width:none;margin-bottom:16px">한 계정은 한 번에 한 기기에서만 Pet을 쓸 수 있습니다. 저장된 기록은 그대로입니다. 여기서 계속 쓰려면 아래 버튼을 눌러 주십시오. 그러면 다른 기기가 멈춥니다.</p>'
+    + '<p class="auth-lead" style="color:var(--ink-3);max-width:none;margin-bottom:16px">한 계정은 한 번에 한 기기에서만 Pet을 쓸 수 있습니다. 저장된 기록은 그대로입니다. 여기서 계속 쓰려면 아래 버튼을 눌러 주시길 바랍니다. 그러면 다른 기기가 멈춥니다.</p>'
     + '<button type="button" class="btn btn-primary auth-submit" id="pTake" style="width:100%">이 기기에서 계속 쓰기</button></section></div>';
   const b = host.querySelector('#pTake');
   if (b) b.onclick = () => { try { localStorage.removeItem(KEY + '.displaced'); } catch (e) {} location.reload(); };
@@ -3430,7 +3430,7 @@ function vaxToCalendar() {
   const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//DATASMITH//Pet//KO', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT',
     'UID:pet-vax-' + ymd(d0) + '-' + Math.random().toString(36).slice(2, 10) + '@datasmith.co.kr', 'DTSTAMP:' + stamp,
     'DTSTART;VALUE=DATE:' + ymd(d0), 'DTEND;VALUE=DATE:' + ymd(d1), 'SUMMARY:' + escI(title),
-    'DESCRIPTION:' + escI('DATASMITH Pet 에 기록한 권장 주기 기준 예정일입니다. 정확한 일정은 병원에 확인하십시오.'),
+    'DESCRIPTION:' + escI('DATASMITH Pet 에 기록한 권장 주기 기준 예정일입니다. 정확한 일정은 병원에 확인하시길 바랍니다.'),
     'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + escI(title), 'TRIGGER:-P1D', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
   try {
     const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' }), url = URL.createObjectURL(blob), a = document.createElement('a');
@@ -3446,8 +3446,8 @@ function vaxNext() {
 function vaxMsg(v) {
   const st = vaxStatus(v);
   const hosp = v.hospital || '병원';
-  if (st.state === 'overdue') return `${S.pet.name}의 ${v.name} 권장 접종일(${fmtLong(st.next)})이 <b>${-st.days}일</b> 지났습니다.<br>마지막 접종은 ${fmtLong(v.date)}입니다.<br>${hosp}에 항체가 검사나 추가 접종 일정을 문의해 보십시오.`;
-  if (st.state === 'soon') return `${S.pet.name}의 ${v.name} 접종일이 <b>${st.days}일</b> 남았습니다 (${fmtLong(st.next)}).<br>${hosp} 예약이 가능한지 미리 확인해 두십시오.`;
+  if (st.state === 'overdue') return `${S.pet.name}의 ${v.name} 권장 접종일(${fmtLong(st.next)})이 <b>${-st.days}일</b> 지났습니다.<br>마지막 접종은 ${fmtLong(v.date)}입니다.<br>${hosp}에 항체가 검사나 추가 접종 일정을 문의해 보시길 바랍니다.`;
+  if (st.state === 'soon') return `${S.pet.name}의 ${v.name} 접종일이 <b>${st.days}일</b> 남았습니다 (${fmtLong(st.next)}).<br>${hosp} 예약이 가능한지 미리 확인해 두시길 바랍니다.`;
   return `${v.name} 접종까지 ${st.days}일 남았습니다.<br>다음 예정일은 ${fmtLong(st.next)}입니다.`;
 }
 
@@ -3575,21 +3575,21 @@ function bulkOcrFile(input) {
     }).then(function (res) {
       const lines = ocrTextToBulk(res.data.text);
       const ta = document.getElementById('bulkText');
-      if (!lines.length) { set('날짜와 백신 이름을 찾지 못했습니다. 직접 입력해 주십시오.'); return; }
+      if (!lines.length) { set('날짜와 백신 이름을 찾지 못했습니다. 직접 입력해 주시길 바랍니다.'); return; }
       if (ta) {
         const pre = ta.value.trim();
         ta.value = (pre ? pre + '\n' : '') + lines.join('\n');
       }
-      set(lines.length + '건을 읽었습니다. 내용을 확인한 뒤 등록해 주십시오.');
+      set(lines.length + '건을 읽었습니다. 내용을 확인한 뒤 등록해 주시길 바랍니다.');
     }).catch(function () {
-      set('사진을 읽지 못했습니다. 아래에 직접 붙여넣어 주십시오.');
+      set('사진을 읽지 못했습니다. 아래에 직접 붙여넣어 주시길 바랍니다.');
     });
   };
   if (window.Tesseract) { run(); return; }
   const sc = document.createElement('script');
   sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
   sc.onload = run;
-  sc.onerror = function () { set('사진 읽기를 쓸 수 없습니다. 직접 입력해 주십시오.'); };
+  sc.onerror = function () { set('사진 읽기를 쓸 수 없습니다. 직접 입력해 주시길 바랍니다.'); };
   document.head.appendChild(sc);
 }
 
@@ -3692,7 +3692,7 @@ function healthVax() {
     ${missing.length ? `<div class="sec-head"><h2>기록 없는 권장 백신</h2><span class="rule"></span><span class="side">${esc(sp().label)} 기준</span></div>
     <div class="card card-pad" style="padding:14px 16px">
       <div class="chip-wrap">${missing.map(d => `<button class="chip sm" data-act="add-vax" data-k="${d.key}">＋ ${esc(d.name)}</button>`).join('')}</div>
-      <div class="tiny" style="color:var(--ink-4);margin-top:10px;line-height:1.6">권장 주기는 WSAVA 2024 가이드라인과 제품 라벨을 기준으로 한 참고 값입니다. 접종 여부는 담당 수의사와 상담하십시오.</div>
+      <div class="tiny" style="color:var(--ink-4);margin-top:10px;line-height:1.6">권장 주기는 WSAVA 2024 가이드라인과 제품 라벨을 기준으로 한 참고 값입니다. 접종 여부는 담당 수의사와 상담하시길 바랍니다.</div>
     </div>` : ''}
   `;
 }
@@ -3745,10 +3745,10 @@ function healthWeight() {
             }).join('')}
           </tbody>
         </table>
-        ${!all.length ? `<div class="empty"><div class="ic">＋</div><p>첫 체중을 기록해 주십시오.<br>체중 변화는 건강을 알려 주는 신호입니다.</p></div>` : ''}
+        ${!all.length ? `<div class="empty"><div class="ic">＋</div><p>첫 체중을 기록해 주시길 바랍니다.<br>체중 변화는 건강을 알려 주는 신호입니다.</p></div>` : ''}
       </div>
     </div>
-    <div class="alert g" style="margin-top:12px"><span class="ai">i</span><div>한 달에 <b>5% 이상</b> 체중이 변하면 알러지·소화기·갑상선 문제 때문일 수 있습니다. 수의사와 상담해 보십시오.</div></div>
+    <div class="alert g" style="margin-top:12px"><span class="ai">i</span><div>한 달에 <b>5% 이상</b> 체중이 변하면 알러지·소화기·갑상선 문제 때문일 수 있습니다. 수의사와 상담해 보시길 바랍니다.</div></div>
   `;
 }
 
@@ -3810,7 +3810,7 @@ function viewActivity() {
   <div class="page-head">
     <div><div class="eyebrow">Activity · ${walks.length} walks · ${acts.length} outings</div>
       <h1>밖에서의 하루도<br>기록으로 남깁니다.</h1>
-      <p class="ph-sub">산책은 실시간으로, 병원·미용·놀이터는 외부 활동으로 남겨 두십시오.</p></div>
+      <p class="ph-sub">산책은 실시간으로, 병원·미용·놀이터는 외부 활동으로 남겨 두시길 바랍니다.</p></div>
     <div class="ph-right"><button class="btn btn-line" data-act="add-act">＋ 외부 활동</button><button class="btn btn-primary" data-act="add-walk">＋ 산책 기록</button></div>
   </div>
 
@@ -3885,7 +3885,7 @@ function viewActivity() {
           </div>
           <div class="mono" style="font-size:11px;color:var(--ink-3)">${a.durationMin || 0}분</div>
         </div>`;
-      }).join('') : `<div class="empty"><div class="ic">＋</div><p>병원·미용·놀이터 같은 외부 활동을 남겨 주십시오.</p></div>`}
+      }).join('') : `<div class="empty"><div class="ic">＋</div><p>병원·미용·놀이터 같은 외부 활동을 남겨 주시길 바랍니다.</p></div>`}
     </div>
   `}`;
 }
@@ -4035,7 +4035,7 @@ function careAlerts() {
     if (b) {
       const ch = (a.kg - b.kg) / b.kg * 100;
       if (ch >= 3 && neuterWeightInsight()) { const ni = neuterWeightInsight(); out.push({ t: 'a', title: ni.title, body: ni.body, route: 'health' }); }
-      else if (Math.abs(ch) >= 5) out.push({ t: 'a', title: `한 달 새 체중이 ${Math.abs(ch).toFixed(1)}% ${ch > 0 ? '늘었습니다' : '줄었습니다'}`, body: `${b.kg}kg → ${a.kg}kg. 급여량과 활동량을 함께 확인하고, 계속되면 수의사와 상담해 주십시오.`, route: 'health' });
+      else if (Math.abs(ch) >= 5) out.push({ t: 'a', title: `한 달 새 체중이 ${Math.abs(ch).toFixed(1)}% ${ch > 0 ? '늘었습니다' : '줄었습니다'}`, body: `${b.kg}kg → ${a.kg}kg. 급여량과 활동량을 함께 확인하고, 계속되면 수의사와 상담해 주시길 바랍니다.`, route: 'health' });
     }
   }
   return out.slice(0, 2);
@@ -4052,7 +4052,7 @@ function vaxMini() {
         <div class="num" style="font-size:30px;font-weight:600;line-height:1;color:${st.state === 'overdue' ? 'var(--signal)' : st.state === 'soon' ? 'var(--amber)' : 'var(--ink)'}">${st.state === 'overdue' ? '+' + (-st.days) : st.days}</div>
         <div class="tiny" style="color:var(--ink-3);padding-bottom:3px">${st.state === 'overdue' ? '일 지남' : '일 남음'} · ${fmtShort(st.next)}</div>
       </div>
-      <div class="tiny" style="color:var(--ink-3);margin-top:7px;line-height:1.55">${st.state === 'overdue' ? '권장 주기가 지났습니다. 병원에 확인해 보십시오.' : '권장 주기 기준 예정일입니다.'}</div>
+      <div class="tiny" style="color:var(--ink-3);margin-top:7px;line-height:1.55">${st.state === 'overdue' ? '권장 주기가 지났습니다. 병원에 확인해 보시길 바랍니다.' : '권장 주기 기준 예정일입니다.'}</div>
       <button class="btn btn-line btn-sm btn-block" style="margin-top:9px" data-act="vax-ics">캘린더에 추가</button>
       <button class="btn btn-line btn-sm btn-block" style="margin-top:7px" data-act="route" data-v="health">건강 기록 보기</button>
     </div></div>`;
@@ -4082,7 +4082,7 @@ async function pullSharedFlow() {
     let p = (os && os.payload) ? JSON.parse(JSON.stringify(os.payload)) : null;
     /* 백엔드 실제 pets 테이블 기준(고유값 pet_id) — 스냅샷 유무와 무관하게 반려동물 인식 */
     const realPets = ((os && os.pets) || []).map(x => ({ id: x.pet_id || x.id, name: x.name }));
-    if (!p && !realPets.length) { toast('공유 기록을 불러오지 못했습니다. 잠시 후 함께 관리 화면에서 다시 해 주십시오'); return false; }
+    if (!p && !realPets.length) { toast('공유 기록을 불러오지 못했습니다. 잠시 후 함께 관리 화면에서 다시 해 주시길 바랍니다'); return false; }
     const pets = realPets.length ? realPets : ((p.pets && p.pets.length) ? p.pets : (p.pet ? [p.pet] : []));
     const hasPet = pets.some(x => x && String((x && x.name) || '').trim());
     if (!hasPet) { toast('연결은 됐지만 상대 계정에 아직 등록한 반려동물이 없습니다'); return false; }
@@ -4197,7 +4197,7 @@ function vaxModal(preset) {
           ${vaxPhotoData ? `<img class="thumb" id="vaxThumb" src="${vaxPhotoData}" alt="접종 증명서">` : `<span class="ph" id="vaxThumb">＋</span>`}
           <div style="flex:1">
             <div style="font-size:12.5px;font-weight:600">사진 첨부 · 자동 인식</div>
-            <div class="tiny" style="color:var(--ink-3)" id="vaxScanMsg">JPG/PNG · 촬영한 접종 기록을 첨부해 주십시오</div>
+            <div class="tiny" style="color:var(--ink-3)" id="vaxScanMsg">JPG/PNG · 촬영한 접종 기록을 첨부해 주시길 바랍니다</div>
           </div>
           <span class="btn btn-line btn-sm" style="pointer-events:none">파일 선택</span>
         </label>
@@ -4295,7 +4295,7 @@ function walkModal() {
       <div class="tiny muted" id="wkHint" data-mi="wkMin" style="margin-top:6px">${walkHintHtml(true, 'wkMin', 'wkKm', 'wkHint')}</div>
       <div class="field" style="margin-top:10px"><label>몸무게 (kg) — 선택</label>
         <input class="input" type="number" step="0.05" id="wkWeight" value="${(S.weights || []).slice().sort((a, b) => (a.date < b.date ? 1 : -1))[0] ? (S.weights || []).slice().sort((a, b) => (a.date < b.date ? 1 : -1))[0].kg : ''}" style="font-family:var(--mono)">
-        <div class="tiny muted" style="margin-top:6px">직접 쟀다면 고쳐 주십시오. 재지 않았다면 보이는 값(이전 측정값)이 “재사용”으로 기록됩니다. 비우면 몸무게 없이 저장됩니다.</div>
+        <div class="tiny muted" style="margin-top:6px">직접 쟀다면 고쳐 주시길 바랍니다. 재지 않았다면 보이는 값(이전 측정값)이 “재사용”으로 기록됩니다. 비우면 몸무게 없이 저장됩니다.</div>
       </div>
       <div class="field" style="margin-top:10px"><label>장소</label>
         <input class="input" id="wkPlace" list="walkPlaces" placeholder="예: 근린공원, 애견카페">
@@ -4417,7 +4417,7 @@ document.addEventListener('click', (e) => {
     case 'bulk-vax': bulkVaxModal(); break;
     case 'bulk-vax-save': {
       const parsed = parseVaxLines($('#bulkText').value);
-      if (!parsed.items.length) { toast('입력 형식을 확인해 주십시오'); break; }
+      if (!parsed.items.length) { toast('입력 형식을 확인해 주시길 바랍니다'); break; }
       const defs = VAX_DB[S.pet.species] || [];
       S.vax = S.vax || [];
       const ok = [], fail = [];
@@ -4462,7 +4462,7 @@ document.addEventListener('click', (e) => {
       render(); break;
     }
     case 'visits-del-selected': {
-      if (!VISIT_SEL.size) { toast('삭제할 항목을 선택해 주십시오'); break; }
+      if (!VISIT_SEL.size) { toast('삭제할 항목을 선택해 주시길 바랍니다'); break; }
       if (!window.confirm(VISIT_SEL.size + '건의 내원 기록을 삭제하시겠습니까?\n삭제하면 되돌릴 수 없습니다.')) break;
       const set = new Set(VISIT_SEL);
       addVisitTombstones((S.visits || []).filter(x => set.has(x.id)));
@@ -4488,7 +4488,7 @@ document.addEventListener('click', (e) => {
         cost: Number(($('#viCost') ? $('#viCost').value : '') || 0),
         note: ($('#viNote') ? $('#viNote').value.trim() : '')
       };
-      if (!rec.reason) { toast('진료 이유를 입력해 주십시오'); const rf = $('#viReason'); if (rf) rf.focus(); break; }
+      if (!rec.reason) { toast('진료 이유를 입력해 주시길 바랍니다'); const rf = $('#viReason'); if (rf) rf.focus(); break; }
       S.visits = S.visits || [];
       if (id) { const i = S.visits.findIndex(x => x.id === id); if (i >= 0) S.visits[i] = rec; }
       else {
@@ -4599,7 +4599,7 @@ document.addEventListener('click', (e) => {
       const defs = VAX_DB[S.pet.species] || [];
       const def = defs.find(d => d.key === key);
       const name = ($('#vaxName').value || '').trim() || (def ? def.name : '');
-      if (!name) { toast('백신 이름을 입력해 주십시오'); break; }
+      if (!name) { toast('백신 이름을 입력해 주시길 바랍니다'); break; }
       const date = $('#vaxDate').value || dkey();
       const months = Number($('#vaxMonths').value) || 12;
       const rec = {
@@ -4632,7 +4632,7 @@ document.addEventListener('click', (e) => {
 
     case 'save-weight': {
       const kg = Number($('#wtKg').value);
-      if (!kg) { toast('체중을 입력해 주십시오'); break; }
+      if (!kg) { toast('체중을 입력해 주시길 바랍니다'); break; }
       S.weights = S.weights || [];
       S.weights.push({ id: uid(), date: $('#wtDate').value || dkey(), kg, bcs: Number($('#wtBcs').value), memo: $('#wtMemo').value.trim(), by: '나' });
       closeModal(); render(); toast(`${kg}kg 기록을 저장했습니다`);
@@ -4650,7 +4650,7 @@ document.addEventListener('click', (e) => {
       S.walks = S.walks || [];
       const wrec = { id: uid(), start: st.toISOString(), end: new Date(st.getTime() + min * 60000).toISOString(), durationMin: min, distanceKm: Number($('#wkKm').value) || 0, distSrc: ($('#wkKm').dataset.t ? 'manual' : 'est'), place: $('#wkPlace').value.trim(), intensity: '보통', met: ($('#wkMet') ? $('#wkMet').value.trim() : ''), note: $('#wkNote').value.trim(), by: '나' };
       const wmIds = window.WalkMulti ? window.WalkMulti.selected() : [S.activePetId];
-      if (!wmIds.length) { toast('함께 산책한 반려동물을 1마리 이상 골라 주십시오'); break; }
+      if (!wmIds.length) { toast('함께 산책한 반려동물을 1마리 이상 골라 주시길 바랍니다'); break; }
       if (window.WalkMulti) { const ph = window.WalkMulti.photos('walk'); if (ph.length) wrec.photos = ph; }
       if (window.DS_PET_HEALTH) window.DS_PET_HEALTH.applyWalkWeight(wrec, ($('#wkWeight') ? $('#wkWeight').value : '').trim());
       if (window.WalkMulti) window.WalkMulti.place(wrec, wmIds); else S.walks.push(wrec);
@@ -4715,7 +4715,7 @@ document.addEventListener('click', (e) => {
     }
     case 'link-member': {
       const code = dsCode((($('#partnerCode') || {}).value || '').trim().toUpperCase());
-      if (!code) { toast('상대방 코드를 입력해 주십시오'); break; }
+      if (!code) { toast('상대방 코드를 입력해 주시길 바랍니다'); break; }
       if (code === dsCode(S.invite || '')) { toast('내 계정 코드입니다'); break; }
       if (!Auth.cloud) { toast('함께 쓰기는 계정을 연결한 뒤에 쓸 수 있습니다'); break; }
       if ((S.members || []).some(m => m.code === code)) { toast('이미 연결된 코드입니다'); break; }
@@ -4724,12 +4724,12 @@ document.addEventListener('click', (e) => {
       Auth.previewHousehold(code).then(res => {
         if (btn) { btn.disabled = false; btn.textContent = '연결'; }
         const pets = (res && res.pets) || [];
-        if (!pets.length) { toast('상대 계정에 등록된 반려동물이 없습니다. 상대가 앱에서 반려동물을 만든 뒤 다시 시도해 주십시오'); return; }
+        if (!pets.length) { toast('상대 계정에 등록된 반려동물이 없습니다. 상대가 앱에서 반려동물을 만든 뒤 다시 시도해 주시길 바랍니다'); return; }
         const nm = (res && res.owner_name) || '공동 보호자';
         const rows = pets.map(p => '<label style="display:flex;align-items:center;gap:10px;padding:11px 14px;border:1px solid var(--line);border-radius:10px;cursor:pointer">'
           + '<input type="checkbox" class="join-pet" value="' + esc(p.pet_id) + '" checked style="width:18px;height:18px;flex:0 0 18px;accent-color:#6E58B8">'
           + '<span style="font-weight:600;font-size:14px">' + esc(p.name) + '</span></label>').join('');
-        openModal('<div class="m-head"><div><h3>연결할 반려동물 선택</h3><div class="s">' + esc(nm) + '님 계정에서 함께 관리할 아이를 골라 주십시오</div></div><button class="icon-btn x">✕</button></div>'
+        openModal('<div class="m-head"><div><h3>연결할 반려동물 선택</h3><div class="s">' + esc(nm) + '님 계정에서 함께 관리할 아이를 골라 주시길 바랍니다</div></div><button class="icon-btn x">✕</button></div>'
           + '<div class="m-body"><div style="display:flex;flex-direction:column;gap:8px">' + rows + '</div>'
           + '<div class="tiny" style="color:var(--ink-3);margin-top:10px">연결하면 상대도 내 반려동물과 자동으로 연결돼서, 서로 기록한 내용이 양쪽에 자동으로 반영됩니다.</div>'
           + '<div class="actions" style="justify-content:flex-end;margin-top:14px"><button class="btn btn-primary" data-act="join-confirm" data-code="' + esc(code) + '">연결</button></div></div>', true);
@@ -4742,7 +4742,7 @@ document.addEventListener('click', (e) => {
     case 'join-confirm': {
       const jcode = e.target.dataset.code || '';
       const ids = Array.prototype.slice.call(document.querySelectorAll('.join-pet')).filter(c => c.checked).map(c => c.value);
-      if (!ids.length) { toast('반려동물을 1마리 이상 골라 주십시오'); break; }
+      if (!ids.length) { toast('반려동물을 1마리 이상 골라 주시길 바랍니다'); break; }
       const jbtn = e.target;
       jbtn.disabled = true; jbtn.textContent = '연결하는 중';
       Auth.joinByCode(jcode, ids).then(res => {
@@ -4796,7 +4796,7 @@ document.addEventListener('change', (e) => {
       if (th.tagName === 'IMG') th.src = data;
       else { const img = document.createElement('img'); img.className = 'thumb'; img.id = 'vaxThumb'; img.src = data; th.replaceWith(img); }
       const msg = $('#vaxScanMsg');
-      if (msg) msg.textContent = '사진을 첨부했습니다. 사진 자동 읽기는 지원하지 않아서 접종 정보는 직접 확인해 입력해 주십시오';
+      if (msg) msg.textContent = '사진을 첨부했습니다. 사진 자동 읽기는 지원하지 않아서 접종 정보는 직접 확인해 입력해 주시길 바랍니다';
     });
   }
 });

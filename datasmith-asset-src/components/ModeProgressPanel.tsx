@@ -208,7 +208,7 @@ export default function ModeProgressPanel({ progress }: { progress: ModeProgress
           ))}
         </ul>
       ) : (
-        <p className="sub-2 mt-1.5">아직 점수를 준 활동이 없습니다. 위의 오늘의 할 일부터 해 보십시오.</p>
+        <p className="sub-2 mt-1.5">아직 점수를 준 활동이 없습니다. 위의 오늘의 할 일부터 해 보시길 바랍니다.</p>
       )}
 
       <p className="sub-2 mt-1.5">

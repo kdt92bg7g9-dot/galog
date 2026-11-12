@@ -63,7 +63,7 @@ export const FREE_COLUMNS: ColumnGuide[] = [
   { header: '설명', locked: false, reason: '자세한 설명' },
   { header: '감가상각기간', locked: false, reason: '1~100 사이의 년 수' },
   { header: '잔존가치', locked: false, reason: '구매가격보다 클 수 없습니다.' },
-  { header: '감가방식', locked: false, reason: '정액 · 정률 · 직접 입력. 비우면 정액입니다. 정률·직접 입력은 아래 칸도 함께 채워 주십시오.' },
+  { header: '감가방식', locked: false, reason: '정액 · 정률 · 직접 입력. 비우면 정액입니다. 정률·직접 입력은 아래 칸도 함께 채워 주시길 바랍니다.' },
   { header: '연감가율', locked: false, reason: '정률일 때만. 0보다 크고 100보다 작은 %' },
   { header: '현재시세', locked: false, reason: '직접 입력일 때만. 지금 시세(원)' },
   { header: '시세입력일', locked: false, reason: '직접 입력일 때만. YYYY-MM-DD 형식' },

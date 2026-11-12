@@ -22,16 +22,16 @@
     css();
     return new Promise(function(done){
       var ov=document.createElement('div');ov.className='dsmfa-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
-      ov.innerHTML='<div class="dsmfa-box"><h2>2단계 인증</h2><p>인증 앱(Google Authenticator 등)에 표시된 6자리 숫자를 입력해 주십시오.</p>'
+      ov.innerHTML='<div class="dsmfa-box"><h2>2단계 인증</h2><p>인증 앱(Google Authenticator 등)에 표시된 6자리 숫자를 입력해 주시길 바랍니다.</p>'
         +'<input inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="인증 코드 6자리" id="dsmfa-code"><div class="dsmfa-msg" id="dsmfa-msg" role="alert"></div>'
         +'<div class="dsmfa-row"><button type="button" id="dsmfa-no">취소</button><button type="button" class="p" id="dsmfa-ok">확인</button></div></div>';
       document.body.appendChild(ov);var inp=ov.querySelector('#dsmfa-code'),msg=ov.querySelector('#dsmfa-msg');inp.focus();
       async function go(){
-        var c=inp.value.replace(/\D/g,'');if(c.length!==6){msg.textContent='6자리 숫자를 입력해 주십시오.';return}
+        var c=inp.value.replace(/\D/g,'');if(c.length!==6){msg.textContent='6자리 숫자를 입력해 주시길 바랍니다.';return}
         msg.className='dsmfa-msg';msg.textContent='확인하는 중입니다';
         var f=await factor(sb);if(!f){msg.textContent='등록된 인증 앱을 찾지 못했습니다.';return}
         var e=await verify(sb,f.id,c);
-        if(e){msg.textContent='코드가 맞지 않습니다. 다시 입력해 주십시오.';inp.value='';inp.focus();return}
+        if(e){msg.textContent='코드가 맞지 않습니다. 다시 입력해 주시길 바랍니다.';inp.value='';inp.focus();return}
         ov.remove();done(true);
       }
       ov.querySelector('#dsmfa-ok').onclick=go;inp.onkeydown=function(e){if(e.key==='Enter')go()};
@@ -54,7 +54,7 @@
           +'<div class="row"><button id="dsmfa-off" type="button">2단계 인증 해제</button></div><p class="sub" id="dsmfa-m" role="alert"></p>';
         el.querySelector('#dsmfa-off').onclick=async function(){
           var m=el.querySelector('#dsmfa-m');
-          if(!st.aal2){m.textContent='해제하려면 먼저 이번 로그인에서 인증 코드를 입력해야 합니다. ADMIN CONSOLE 을 열어 코드를 입력한 뒤 다시 시도해 주십시오.';return}
+          if(!st.aal2){m.textContent='해제하려면 먼저 이번 로그인에서 인증 코드를 입력해야 합니다. ADMIN CONSOLE 을 열어 코드를 입력한 뒤 다시 시도해 주시길 바랍니다.';return}
           if(!confirm('2단계 인증을 해제하시겠습니까? 해제하면 최고관리자 계정이 비밀번호(또는 소셜 로그인)만으로 보호됩니다.'))return;
           var f=await factor(sb);if(!f)return;var r=await sb.auth.mfa.unenroll({factorId:f.id});
           m.textContent=r.error?('해제하지 못했습니다 — '+r.error.message):'해제했습니다.';draw();
@@ -74,7 +74,7 @@
             +'<div class="row"><button class="primary" id="dsmfa-c2b" type="button">등록 완료</button></div><p class="sub" id="dsmfa-m" role="alert"></p>';
           w.querySelector('#dsmfa-c2b').onclick=async function(){
             var m=w.querySelector('#dsmfa-m'),c=w.querySelector('#dsmfa-c2').value.replace(/\D/g,'');
-            if(c.length!==6){m.textContent='6자리 숫자를 입력해 주십시오.';return}
+            if(c.length!==6){m.textContent='6자리 숫자를 입력해 주시길 바랍니다.';return}
             var e=await verify(sb,r.data.id,c);
             if(e){m.textContent='코드가 맞지 않습니다.';return}
             draw();

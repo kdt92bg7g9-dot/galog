@@ -49,7 +49,7 @@ export async function warrantyAlerts(assets: Asset[]): Promise<void> {
       void pushServiceNotice({
         type: days < 0 ? 'warranty_expired' : 'warranty_soon',
         title,
-        body: `보증 종료일 ${ymd} — DATASMITH Asset 자산 목록에서 확인하십시오.`,
+        body: `보증 종료일 ${ymd} — DATASMITH Asset 자산 목록에서 확인하시길 바랍니다.`,
         href: '/asset/assets',
         dedupe: `asset:warranty:${a.id}:${ymd}`,
         important: days < 0,

@@ -18,7 +18,7 @@ import { loadAssets, loadPrefs } from '@/lib/storage';
 import { formatKrw } from '@/lib/format';
 import { highDepreciationAssets } from '@/lib/highDepreciation';
 
-/** 이 비율을 넘으면 '처분을 검토해 보십시오'로 알립니다. (계산은 lib/highDepreciation.ts) */
+/** 이 비율을 넘으면 '처분을 검토해 보시길 바랍니다'로 알립니다. (계산은 lib/highDepreciation.ts) */
 export { NUDGE_RATIO, highDepreciationAssets } from '@/lib/highDepreciation';
 
 export default function DisposalNudge() {
@@ -43,7 +43,7 @@ export default function DisposalNudge() {
   return (
     <section className="card card-pad">
       <div className="flex items-baseline justify-between">
-        <h3 className="h-sec">처분을 검토해 보십시오</h3>
+        <h3 className="h-sec">처분을 검토해 보시길 바랍니다</h3>
         <span className="chip num">{rows.length}건</span>
       </div>
       <p className="sub-2 mt-1 leading-4">

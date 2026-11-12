@@ -30,7 +30,7 @@ function notifMail(n, svc, unsub) {
   }
   const subject = (unsub ? "(광고) " : "") + "[DATASMITH " + label + "] " + title;
   const unsubText = unsub ? "\n\n보낸 곳: DATASMITH (admin@datasmith.co.kr)\n마케팅 정보 수신 거부: " + unsub : "";
-  const unsubHtml = unsub ? '<p style="margin:8px 0 0;font-size:11px;line-height:1.6;color:#8A94A6;">보낸 곳: DATASMITH (admin@datasmith.co.kr). 이 메일은 마케팅 정보 수신에 동의하신 분께 보내는 광고성 정보입니다. 더 받고 싶지 않으면 <a href="' + esc(unsub) + '" style="color:#475569;">수신 거부</a>를 눌러 주십시오.</p>' : "";
+  const unsubHtml = unsub ? '<p style="margin:8px 0 0;font-size:11px;line-height:1.6;color:#8A94A6;">보낸 곳: DATASMITH (admin@datasmith.co.kr). 이 메일은 마케팅 정보 수신에 동의하신 분께 보내는 광고성 정보입니다. 더 받고 싶지 않으면 <a href="' + esc(unsub) + '" style="color:#475569;">수신 거부</a>를 눌러 주시길 바랍니다.</p>' : "";
   const text = "[DATASMITH " + label + "] " + title + "\n\n" + (n.body ? n.body + "\n\n" : "") + "바로 가기: " + link + "\n\n알림 종류는 내 계정 ▸ 알림 설정에서 바꿀 수 있습니다." + unsubText;
   const html = '<div style="font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,\'Malgun Gothic\',sans-serif;max-width:560px;margin:0 auto;padding:28px 16px;background:#F7F8FA;">' +
     '<div style="background:#fff;border:1px solid #E5E9F1;border-radius:12px;padding:26px;">' +

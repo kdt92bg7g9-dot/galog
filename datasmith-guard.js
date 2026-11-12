@@ -8,7 +8,7 @@
      참고: DATASMITH 화면은 입력한 글을 항상 글자로만 보여 줘서(코드로 실행하지 않음) 막지 못한 코드도 실행되지는 않습니다.
    사용: DS_GUARD.screen([제목, 본문]) → { ok, message, values, masked, code } */
 (function (root) {
-  var MSG_BAD = '커뮤니티 정책에 맞지 않는 표현(욕설·비방·위협)이 포함되어 있습니다. 표현을 바꿔 다시 등록해 주십시오.';
+  var MSG_BAD = '커뮤니티 정책에 맞지 않는 표현(욕설·비방·위협)이 포함되어 있습니다. 표현을 바꿔 다시 등록해 주시길 바랍니다.';
   var MSG_PII = '개인정보로 보이는 부분은 가려서 등록했습니다.';
   var H = '가-힣';
   /* 오탐(예: 출시발표, 고양이 새끼)을 피하려고 단어 경계를 두고, 반려동물 맥락의 일반어는 넣지 않습니다. */
@@ -51,7 +51,7 @@
     for (var i = 0; i < CODE.length; i++) { try { if (CODE[i][1].test(d)) return CODE[i][0]; } catch (e) {} }
     return null;
   }
-  var MSG_CODE = function (why) { return '보안 정책에 따라 등록하지 않았습니다 — 사유: ' + why + '로 보이는 내용이 있습니다. 이런 내용은 서비스 안에서 실행되지 않으며, 같은 일이 3번 반복되면 계정 이용이 자동으로 제한됩니다. 실수였다면 해당 부분을 지우고 다시 등록해 주십시오.'; };
+  var MSG_CODE = function (why) { return '보안 정책에 따라 등록하지 않았습니다 — 사유: ' + why + '로 보이는 내용이 있습니다. 이런 내용은 서비스 안에서 실행되지 않으며, 같은 일이 3번 반복되면 계정 이용이 자동으로 제한됩니다. 실수였다면 해당 부분을 지우고 다시 등록해 주시길 바랍니다.'; };
   var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co', SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-', lastStrike = 0;
   /* 경고 기록(서버) — 3번이면 서버가 계정 이용을 제한. 결과를 화면에 한 번 더 알려 줌 */
   function strike(why) {
@@ -64,7 +64,7 @@
         var d = r.data, el = document.createElement('div');
         el.setAttribute('role', 'alert');
         el.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483000;max-width:min(92vw,520px);padding:14px 16px;border-radius:12px;background:#2A1416;color:#FFE3E0;border:1px solid #E5697A;font:13.5px/1.6 system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35)';
-        el.textContent = d.restricted ? '보안 경고가 ' + d.limit + '번 쌓여 계정 이용이 제한됐습니다. 메신저나 admin@datasmith.co.kr 로 문의해 주십시오.' : '보안 경고 ' + d.count + '/' + d.limit + ' — ' + (d.limit - d.count) + '번 더 반복되면 계정 이용이 자동으로 제한됩니다.';
+        el.textContent = d.restricted ? '보안 경고가 ' + d.limit + '번 쌓여 계정 이용이 제한됐습니다. 메신저나 admin@datasmith.co.kr 로 문의해 주시길 바랍니다.' : '보안 경고 ' + d.count + '/' + d.limit + ' — ' + (d.limit - d.count) + '번 더 반복되면 계정 이용이 자동으로 제한됩니다.';
         document.body.appendChild(el); setTimeout(function () { el.remove(); if (d.restricted) location.reload(); }, d.restricted ? 3500 : 6000);
       }, function () {});
     } catch (e) {}

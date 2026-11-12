@@ -62,7 +62,7 @@
     if (!A.loaded) { load(); return '<div class="card empty">주소록을 불러오는 중…</div>'; }
     if (A.missing) return '<div class="card"><h2>주소록을 준비하고 있습니다</h2><p class="sub">주소록 저장소가 아직 준비되지 않았습니다. 준비가 끝나면 바로 쓸 수 있습니다.</p></div>';
     if (A.imp) return viewPreview();
-    var h = '<div class="card"><h2>주소록</h2><p class="sub">경조사에 필요한 지인의 연락처·계좌번호를 모아 두십시오. <b>내 계정에만 저장</b>되고 다른 사람에게 보이지 않습니다. 이 서비스가 지인에게 연락하거나 정보를 보내는 일도 없습니다.</p>'
+    var h = '<div class="card"><h2>주소록</h2><p class="sub">경조사에 필요한 지인의 연락처·계좌번호를 모아 두시길 바랍니다. <b>내 계정에만 저장</b>되고 다른 사람에게 보이지 않습니다. 이 서비스가 지인에게 연락하거나 정보를 보내는 일도 없습니다.</p>'
       + '<div class="row" style="margin-top:10px"><button class="btn pri" data-act="abadd">+ 사람 추가</button><button class="btn" data-act="abimp">연락처 불러오기 · CSV</button><button class="btn" data-act="absel">' + (A.selecting ? '선택 끝' : '선택') + '</button></div>'
       + '<input class="in" id="ab-q" type="search" placeholder="이름·전화·은행 검색" value="' + esc(A.q) + '" style="margin-top:10px" autocomplete="off"></div><div id="ab-list"></div><div id="ab-bulk"></div>';
     return h;
@@ -80,7 +80,7 @@
   function after() {
     if (S.tab !== 'ab' || !A.loaded || A.missing || A.imp) return;
     var el = $('ab-list'); if (!el) return; EC = null; var L = list();
-    if (!A.rows.length) el.innerHTML = '<div class="card empty"><b>주소록이 비어 있습니다</b><p class="sub" style="margin:6px 0 14px">휴대폰 연락처를 불러오거나 CSV 로 한 번에 올려 보십시오.</p><div class="row" style="justify-content:center"><button class="btn pri" data-act="abimp">연락처 불러오기 · CSV</button><button class="btn" data-act="abadd">직접 입력</button></div></div>';
+    if (!A.rows.length) el.innerHTML = '<div class="card empty"><b>주소록이 비어 있습니다</b><p class="sub" style="margin:6px 0 14px">휴대폰 연락처를 불러오거나 CSV 로 한 번에 올려 보시길 바랍니다.</p><div class="row" style="justify-content:center"><button class="btn pri" data-act="abimp">연락처 불러오기 · CSV</button><button class="btn" data-act="abadd">직접 입력</button></div></div>';
     else if (!L.length) el.innerHTML = '<div class="card empty">검색 결과가 없습니다.</div>';
     else { el.innerHTML = '<div class="card abl">' + L.slice(0, A.limit).map(row).join('') + '</div>' + (L.length > A.limit ? '<button class="btn" data-act="abmore" style="width:100%;margin-top:10px">더 보기 (' + (L.length - A.limit) + '명 남음)</button>' : ''); }
     var b = $('ab-bulk'); if (b) { var n = selIds().length; b.innerHTML = A.selecting ? '<div class="bb"><span><b>' + n + '</b>명 선택</span><button class="btn sm" data-act="absall">현재 목록 전체 선택</button><button class="btn sm" data-act="absnone"' + (n ? '' : ' disabled') + '>해제</button><button class="btn sm dng" data-act="abdel"' + (n ? '' : ' disabled') + '>일괄 삭제</button></div>' : ''; }
@@ -155,10 +155,10 @@
   }
   function readFile(f) {
     if (!f) return;
-    if (/\.xlsx?$/i.test(f.name)) return C.toast('엑셀 파일은 CSV로 저장해서 올려 주십시오.', true);
+    if (/\.xlsx?$/i.test(f.name)) return C.toast('엑셀 파일은 CSV로 저장해서 올려 주시길 바랍니다.', true);
     if (f.size > 25 * 1024 * 1024) return C.toast('파일은 25MB 이하여야 해요(사진이 든 연락처 파일은 클 수 있습니다).', true);
     var rd = new FileReader(); rd.onload = function () {
-      var buf = rd.result, text; try { text = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { try { text = new TextDecoder('euc-kr').decode(buf); } catch (e2) { return C.toast('파일 글자 형식을 읽지 못했습니다. UTF-8로 저장해 주십시오.', true); } }
+      var buf = rd.result, text; try { text = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { try { text = new TextDecoder('euc-kr').decode(buf); } catch (e2) { return C.toast('파일 글자 형식을 읽지 못했습니다. UTF-8로 저장해 주시길 바랍니다.', true); } }
       if (/BEGIN:VCARD/i.test(text)) return prepare({ items: parseVcf(text) }, 'vcf');
       prepare(parseCsv(text), 'csv');
     }; rd.readAsArrayBuffer(f);
@@ -167,7 +167,7 @@
     navigator.contacts.select(['name', 'tel'], { multiple: true }).then(function (res) {
       if (!res || !res.length) return;
       prepare({ items: res.map(function (c) { return { name: (c.name && c.name[0]) || '', phone: (c.tel && c.tel[0]) || '' }; }) }, 'pick');
-    }).catch(function () { C.toast('연락처를 불러오지 못했습니다. 파일로 올려 보십시오.', true); });
+    }).catch(function () { C.toast('연락처를 불러오지 못했습니다. 파일로 올려 보시길 바랍니다.', true); });
   }
   function prepare(res, src) {
     if (res.error) return C.toast(res.error, true); if (!res.items.length) return C.toast('불러올 연락처가 보이지 않습니다.', true);
@@ -191,7 +191,7 @@
   function viewPreview() {
     var I = A.imp, add = cnt('add'), upd = cnt('upd'), skip = cnt('skip'), er = cnt('err');
     return '<div class="card"><h2>불러오기 미리보기</h2><div class="kpis"><div class="kpi"><div class="l">새로 추가</div><div class="v num">' + add + '</div></div><div class="kpi"><div class="l">수정</div><div class="v num">' + upd + '</div></div><div class="kpi"><div class="l">건너뜀</div><div class="v num">' + skip + '</div></div><div class="kpi"><div class="l">오류</div><div class="v num">' + er + '</div></div></div>'
-      + (upd ? '<p class="sub" style="margin-top:8px">「수정」은 이미 있는 사람(같은 이름·전화번호 또는 파일의 id)에게 새 내용을 덮어씁니다. 되돌릴 수 없으니 필요하면 먼저 지금 주소록을 CSV로 내려받아 두십시오.</p>' : '')
+      + (upd ? '<p class="sub" style="margin-top:8px">「수정」은 이미 있는 사람(같은 이름·전화번호 또는 파일의 id)에게 새 내용을 덮어씁니다. 되돌릴 수 없으니 필요하면 먼저 지금 주소록을 CSV로 내려받아 두시길 바랍니다.</p>' : '')
       + '<div class="row" style="margin-top:12px"><button class="btn" data-act="abimpcancel">취소</button><button class="btn pri" data-act="abimpgo"' + (add + upd ? '' : ' disabled') + '>' + (add + upd) + '명 반영하기</button></div>'
       + '</div><div class="card" style="overflow:auto"><table class="tbl pv"><thead><tr><th>줄</th><th>상태</th><th>이름</th><th>전화</th><th>메모</th></tr></thead><tbody>' + I.items.slice(0, 200).map(function (x) { return '<tr class="' + (x.action === 'err' ? 'bad' : x.action === 'skip' ? 'dup' : '') + '"><td>' + x.line + '</td><td>' + ({ add: '추가', upd: '수정', skip: '건너뜀', err: '오류' })[x.action] + '</td><td>' + esc(x.v.name) + '</td><td>' + esc(x.v.phone || '') + '</td><td>' + esc(x.err || x.note || '') + '</td></tr>'; }).join('') + '</tbody></table>'
       + (I.items.length > 200 ? '<p class="sub">미리보기는 200줄까지만 보여 드려요(전체 ' + I.items.length + '줄 처리).</p>' : '')
@@ -211,7 +211,7 @@
     C.sheet('<h2>연락처 불러오기 · CSV</h2>'
       + (canPick ? '<div class="warn"><b>이 기기에서는 연락처 앱에서 바로 고를 수 있습니다.</b><br><button class="btn pri" data-m="pick" style="margin-top:8px">연락처에서 선택</button></div>' : '')
       + '<div class="warn"><b>① 휴대폰 연락처 파일(.vcf)</b><br><span class="sub">아이폰·갤럭시 모두 연락처 앱에서 <b>.vcf</b> 파일로 내보낼 수 있습니다. 아이폰은 웹에서 연락처를 바로 열 수 없어 이 방법을 씁니다.<br>· 갤럭시: 연락처 앱 → 메뉴(≡) → 연락처 관리 → 연락처 불러오기/내보내기 → 내보내기<br>· 아이폰: 연락처 앱에서 사람을 골라 「연락처 공유」(여러 명은 iCloud.com 의 주소록에서 선택 후 vCard 내보내기)<br>기종·버전에 따라 메뉴 이름이 조금 다를 수 있습니다.</span></div>'
-      + '<div class="warn"><b>② CSV 파일로 한꺼번에 추가·수정</b><br><span class="sub">양식을 내려받아 엑셀에서 채운 뒤 올리십시오. 「현재 주소록 CSV」를 내려받아 고쳐 올리면 <b>일괄 수정</b>이 됩니다(id 칸은 지우지 마십시오). 엑셀에서 앞자리 0 이 사라져도 전화번호는 자동 보정됩니다.</span><div class="row" style="margin-top:8px"><button class="btn sm" data-m="tpl">양식 내려받기</button><button class="btn sm" data-m="cur">현재 주소록 CSV 내려받기</button></div></div>'
+      + '<div class="warn"><b>② CSV 파일로 한꺼번에 추가·수정</b><br><span class="sub">양식을 내려받아 엑셀에서 채운 뒤 올리시길 바랍니다. 「현재 주소록 CSV」를 내려받아 고쳐 올리면 <b>일괄 수정</b>이 됩니다(id 칸은 지우지 마시길 바랍니다). 엑셀에서 앞자리 0 이 사라져도 전화번호는 자동 보정됩니다.</span><div class="row" style="margin-top:8px"><button class="btn sm" data-m="tpl">양식 내려받기</button><button class="btn sm" data-m="cur">현재 주소록 CSV 내려받기</button></div></div>'
       + '<label class="btn pri" style="margin-top:10px">파일 선택 (.vcf · .csv)<input id="ab-file" type="file" accept=".vcf,.csv,.txt,text/vcard,text/csv" hidden></label>'
       + '<div class="row" style="margin-top:10px"><span class="grow"></span><button class="btn" data-m="cancel">닫기</button></div>').then(function (v) {
       if (!v) return;
@@ -235,7 +235,7 @@
   C.ACT.abdel = function () {
     var ids = selIds(); if (!ids.length) return; var L = ids.map(byId).filter(Boolean);
     C.confirmDlg(ids.length + '명 삭제', '선택한 <b>' + ids.length + '명</b>을 주소록에서 삭제합니다. 경조사 기록은 그대로 남습니다. 바로 뒤에는 「되돌리기」를 누를 수 있지만, 화면을 나가면 복구할 수 없습니다.', '삭제', true,
-      '<label class="chk"><input type="checkbox" data-f="bk" checked><span>삭제 전에 이 기기에 CSV 백업 저장<em>계좌번호가 들어 있으니 보관에 신경 써 주십시오</em></span></label>').then(function (v) {
+      '<label class="chk"><input type="checkbox" data-f="bk" checked><span>삭제 전에 이 기기에 CSV 백업 저장<em>계좌번호가 들어 있으니 보관에 신경 써 주시길 바랍니다</em></span></label>').then(function (v) {
       if (!v) return; if (v.bk) C.download('주소록_삭제전_백업_' + D.today() + '.csv', toCsv(L), 'text/csv;charset=utf-8'); removeRows(L);
     });
   };

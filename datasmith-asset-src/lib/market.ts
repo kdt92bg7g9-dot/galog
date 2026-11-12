@@ -14,7 +14,7 @@ export const PRICE_BASIS_META: {
   { key: 'confirmed_deal', label: '실제 거래된 가격', short: '실거래', why: '실제 거래된 값이라 참고하기 좋습니다.', inStats: true },
   { key: 'asking_price', label: '판매자가 부른 가격', short: '부른 가격', why: '보통 깎여서 팔립니다.', inStats: true },
   { key: 'estimated', label: '예상 판매가', short: '예상가', why: '내가 본 값', inStats: true },
-  { key: 'reference', label: '참고용 추정', short: '참고', why: '참고만 해 주십시오', inStats: true },
+  { key: 'reference', label: '참고용 추정', short: '참고', why: '참고만 해 주시길 바랍니다', inStats: true },
   { key: 'internal_depreciation', label: '내 감가상각 계산값', short: '내 계산', why: '계산값이라 시세와 섞지 않습니다.', inStats: false },
 ];
 
@@ -378,7 +378,7 @@ export function priceStats(samples: MarketSample[] | undefined): PriceStats {
 
   const confirmed = used.filter((s) => s.basis === 'confirmed_deal').length;
   let reliability: PriceStats['reliability'] = '낮음';
-  let reliabilityWhy = '표본이 적어 참고만 해 주십시오.';
+  let reliabilityWhy = '표본이 적어 참고만 해 주시길 바랍니다.';
   if (used.length >= 5 && confirmed >= 2) {
     reliability = '높음';
     reliabilityWhy = `입력 표본 ${used.length}개 중 실거래로 표시한 값 ${confirmed}개. 원문 사실 여부는 자동 검증하지 않았습니다.`;

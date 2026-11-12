@@ -97,7 +97,7 @@ export default function CommentPanel({
       return;
     }
     if (list.length >= MAX_COMMENTS) {
-      setNotice(`한 항목에 ${MAX_COMMENTS}개까지 남길 수 있습니다. 오래된 코멘트를 삭제하 주십시오.`);
+      setNotice(`한 항목에 ${MAX_COMMENTS}개까지 남길 수 있습니다. 오래된 코멘트를 삭제하 주시길 바랍니다.`);
       return;
     }
     setBusy(true);

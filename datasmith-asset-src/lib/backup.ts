@@ -79,7 +79,7 @@ export function parseBackup(text: string): { ok: true; payload: BackupPayload } 
   if (typeof obj.schema !== 'number') return { ok: false, error: '백업 형식 번호가 없습니다.' };
   if (!Number.isInteger(obj.schema)||obj.schema<1)return {ok:false,error:'올바르지 않은 백업 형식 번호입니다.'};
   if (obj.schema > BACKUP_SCHEMA) {
-    return { ok: false, error: '더 새로운 버전에서 만든 파일입니다. 앱을 업데이트한 뒤 다시 시도해 주십시오.' };
+    return { ok: false, error: '더 새로운 버전에서 만든 파일입니다. 앱을 업데이트한 뒤 다시 시도해 주시길 바랍니다.' };
   }
   const d = obj.data;
   if (!d || typeof d !== 'object') return { ok: false, error: '데이터 부분이 없습니다.' };
@@ -228,12 +228,12 @@ export async function restoreBackup(payload:BackupPayload,mode:'replace'|'merge'
   const after=await listAllEvidence();ensure();
   enqueueDiff(uid,'photos',before.map(({blob,...meta})=>meta),after.map(({blob,...meta})=>meta));
   const ok=commitRecords({assets,disposals,tx:transactions,xp:mode==='merge'?merge(loadXp(),d.xp):d.xp,market:mode==='merge'?merge(loadMarketSamples(),d.market??[]):d.market??[],templates:mode==='merge'?merge(loadListingTemplates(),d.templates??[]):d.templates??[],prefs:d.prefs,workspace:d.workspace});
-  if(!ok)throw new Error('복원 기록 저장하지 못했습니다. 원본 백업을 보관해 주십시오.');
+  if(!ok)throw new Error('복원 기록 저장하지 못했습니다. 원본 백업을 보관해 주시길 바랍니다.');
   for(const [rid,list] of Object.entries(d.comments??{})){const cur=mode==='merge'?loadLocalComments(rid):[];saveLocalComments(rid,merge(cur,list).slice(0,200));}
   return {assets:assets.length,disposals:disposals.length,transactions:transactions.length,photos:d.evidence.length,photoFailures:0};
  }catch(e){
   if(currentScope()===uid){
-   if(touched){const now=await listAllEvidence();ensure();const ids=new Set(before.map(x=>x.id));for(const row of now){ensure();if(!ids.has(row.id))await deleteEvidence(row.id,true);}for(const old of before){ensure();const {blob,...meta}=old;if(!await saveEvidence(meta,blob,true))throw new Error('사진 원상복구에도 실패했습니다. 원본 백업 파일을 반드시 보관해 주십시오.');}}
+   if(touched){const now=await listAllEvidence();ensure();const ids=new Set(before.map(x=>x.id));for(const row of now){ensure();if(!ids.has(row.id))await deleteEvidence(row.id,true);}for(const old of before){ensure();const {blob,...meta}=old;if(!await saveEvidence(meta,blob,true))throw new Error('사진 원상복구에도 실패했습니다. 원본 백업 파일을 반드시 보관해 주시길 바랍니다.');}}
    if(oldJournal===null)window.localStorage.removeItem(journalKey);else window.localStorage.setItem(journalKey,oldJournal);
   }
   throw e;

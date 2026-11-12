@@ -6,17 +6,17 @@
 (function () {
   var st = { profile: null, friends: [], results: null, q: '', loaded: false, off: false, busy: false, chat: null, timer: null, picked: [], ownPicked: [] };
   var ERR = {
-    not_authenticated: '로그인이 필요합니다.', bad_handle: '별명은 한글·영문·숫자·밑줄 2~20자로 적어 주십시오.',
-    bad_pet_name: '반려동물 이름을 1~20자로 적어 주십시오.', handle_taken: '이미 쓰고 있는 별명입니다.',
-    need_profile: '먼저 내 산책 친구 프로필을 만들어 주십시오.', not_found: '찾을 수 없는 프로필입니다.', self: '내 프로필입니다.',
-    too_many: '보낸 요청이 너무 많습니다. 상대가 수락한 뒤 다시 시도해 주십시오.', not_friend: '친구끼리만 쪽지를 보낼 수 있습니다.',
-    bad_body: '쪽지는 1~300자로 적어 주십시오.', policy_violation: '커뮤니티 정책에 맞지 않는 표현(욕설·비방·위협)이 들어 있습니다. 표현을 바꿔 다시 시도해 주십시오.', restricted: '커뮤니티 이용이 제한된 상태라 지금은 보낼 수 없습니다. 산책 파티 화면의 안내에서 이유와 이의 제기 방법을 확인해 주십시오.', rate_limited: '잠시 후 다시 보내 주세요(짧은 시간에 너무 많이 보냈습니다).'
+    not_authenticated: '로그인이 필요합니다.', bad_handle: '별명은 한글·영문·숫자·밑줄 2~20자로 적어 주시길 바랍니다.',
+    bad_pet_name: '반려동물 이름을 1~20자로 적어 주시길 바랍니다.', handle_taken: '이미 쓰고 있는 별명입니다.',
+    need_profile: '먼저 내 산책 친구 프로필을 만들어 주시길 바랍니다.', not_found: '찾을 수 없는 프로필입니다.', self: '내 프로필입니다.',
+    too_many: '보낸 요청이 너무 많습니다. 상대가 수락한 뒤 다시 시도해 주시길 바랍니다.', not_friend: '친구끼리만 쪽지를 보낼 수 있습니다.',
+    bad_body: '쪽지는 1~300자로 적어 주시길 바랍니다.', policy_violation: '커뮤니티 정책에 맞지 않는 표현(욕설·비방·위협)이 들어 있습니다. 표현을 바꿔 다시 시도해 주시길 바랍니다.', restricted: '커뮤니티 이용이 제한된 상태라 지금은 보낼 수 없습니다. 산책 파티 화면의 안내에서 이유와 이의 제기 방법을 확인해 주시길 바랍니다.', rate_limited: '잠시 후 다시 보내 주세요(짧은 시간에 너무 많이 보냈습니다).'
   };
   function msg(e) {
     var m = (e && e.message) || '';
     if (/Could not find the function|PGRST202|does not exist|schema cache/i.test(m)) { st.off = true; return '산책 친구 기능은 곧 열립니다.'; }
     for (var k in ERR) if (m.indexOf(k) >= 0) return ERR[k];
-    return '처리하지 못했습니다. 잠시 후 다시 시도해 주십시오.';
+    return '처리하지 못했습니다. 잠시 후 다시 시도해 주시길 바랍니다.';
   }
   function rpc(fn, body) {
     return Auth.rest('/rest/v1/rpc/' + fn, { method: 'POST', body: JSON.stringify(body || {}) });
@@ -80,7 +80,7 @@
       h += '<div class="sec-head" style="margin-top:20px"><h2>산책 친구 <b>' + fri.length + '</b></h2><span class="rule"></span></div><div class="card">' + (fri.length ? fri.map(function (f) {
         return '<div class="act-row" style="padding:10px 14px"><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:13.5px">' + line(f) + (f.unread > 0 ? ' <span class="tag r">새 쪽지 ' + f.unread + '</span>' : '') + '</div><div class="tiny muted">' + meta(f) + '</div></div>' +
           '<button class="btn btn-line btn-sm" data-wf="chat" data-h="' + esc(f.handle) + '">쪽지</button> <button class="btn btn-line btn-sm" data-wf="more" data-h="' + esc(f.handle) + '">⋯</button></div>';
-      }).join('') : '<div class="empty" style="padding:16px"><p>아직 산책 친구가 없습니다. 별명으로 찾아서 요청해 보십시오.</p></div>') + '</div>';
+      }).join('') : '<div class="empty" style="padding:16px"><p>아직 산책 친구가 없습니다. 별명으로 찾아서 요청해 보시길 바랍니다.</p></div>') + '</div>';
       if (sent.length) h += '<p class="tiny muted" style="margin-top:8px">보낸 요청: ' + sent.map(function (f) { return esc(f.pet_name) + ' @' + esc(f.handle); }).join(', ') + '</p>';
       if (blk.length) h += '<p class="tiny muted" style="margin-top:8px">차단한 사용자: ' + blk.map(function (f) { return '@' + esc(f.handle) + ' <a href="#" data-wf="unblock" data-h="' + esc(f.handle) + '">해제</a>'; }).join(', ') + '</p>';
     }
@@ -110,7 +110,7 @@
     return list.length ? list.map(function (m) {
       var d = new Date(m.at); var t = (d.getMonth() + 1) + '/' + d.getDate() + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
       return '<div style="display:flex;justify-content:' + (m.mine ? 'flex-end' : 'flex-start') + ';margin:6px 0"><div style="max-width:78%;padding:8px 11px;border-radius:12px;font-size:13px;line-height:1.5;white-space:pre-wrap;word-break:break-word;background:' + (m.mine ? 'var(--accent, #2f6f4f)' : 'var(--bg-2, #eef0ee)') + ';color:' + (m.mine ? '#fff' : 'inherit') + '">' + esc(m.body) + '<div style="font-size:10px;opacity:.65;margin-top:3px">' + t + '</div></div></div>';
-    }).join('') : '<div class="empty" style="padding:20px"><p>첫 쪽지를 보내 보십시오.</p></div>';
+    }).join('') : '<div class="empty" style="padding:20px"><p>첫 쪽지를 보내 보시길 바랍니다.</p></div>';
   }
   function refreshChat() {
     if (!st.chat) return;
@@ -123,7 +123,7 @@
   function openChat(h) {
     var f = st.friends.filter(function (x) { return x.handle === h; })[0] || { handle: h, pet_name: h };
     st.chat = h;
-    openModal('<div class="m-head"><div><h3>' + esc(f.pet_name) + ' 쪽지</h3><div class="s">@' + esc(h) + ' · 서로 수락한 친구끼리만 · 개인정보(전화·주소)는 적지 마십시오</div></div><button class="icon-btn x" data-wf="back">✕</button></div>' +
+    openModal('<div class="m-head"><div><h3>' + esc(f.pet_name) + ' 쪽지</h3><div class="s">@' + esc(h) + ' · 서로 수락한 친구끼리만 · 개인정보(전화·주소)는 적지 마시길 바랍니다</div></div><button class="icon-btn x" data-wf="back">✕</button></div>' +
       '<div class="m-body"><div id="wfThread" style="max-height:48vh;overflow:auto;padding:4px 2px"></div></div>' +
       '<div class="m-foot"><input class="input" id="wfBody" maxlength="300" style="flex:1" placeholder="쪽지 (300자 이내)"><button class="btn btn-primary" data-wf="send">보내기</button></div>');
     refreshChat(); stopPoll(); st.timer = setInterval(refreshChat, 15000);
@@ -138,7 +138,7 @@
     var chip = function (attrs, label, on, lock) {
       return '<button type="button" class="wf-tag' + (on ? ' on' : '') + '"' + (lock ? ' disabled' : '') + ' ' + attrs + ' aria-pressed="' + (on ? 'true' : 'false') + '">' + (on ? '✓ ' : '+ ') + esc(label) + '</button>';
     };
-    h += '<div class="field" style="margin-top:10px"><label>함께한 반려동물 <span style="font-weight:400;color:var(--ink-3);font-size:11px">— 눌러서 고르십시오 · 고른 아이 모두의 산책 기록에 남습니다</span></label><div class="wf-tags">' +
+    h += '<div class="field" style="margin-top:10px"><label>함께한 반려동물 <span style="font-weight:400;color:var(--ink-3);font-size:11px">— 눌러서 고르시길 바랍니다 · 고른 아이 모두의 산책 기록에 남습니다</span></label><div class="wf-tags">' +
       chip('', me + ' (이 기록)', true, true) +
       own.map(function (p) { return chip('data-wf="own" data-id="' + esc(p.id) + '" data-p="' + esc(p.name || '이름 없음') + '"', p.name || '이름 없음', false); }).join('') + '</div>' +
       (own.length ? '' : '<div class="tiny muted" style="margin-top:6px">프로필에 다른 반려동물을 추가하면 여기서 함께 고를 수 있습니다.</div>') + '</div>';
@@ -178,13 +178,13 @@
     if (a === 'unblock') e.preventDefault();
     if (a === 'open') { open(); }
     else if (a === 'save') {
-      if (!st.profile && !(window.DSCommunityConsent && DSCommunityConsent.checked())) { toast('동의 항목에 체크해 주십시오', 'err'); return; }
+      if (!st.profile && !(window.DSCommunityConsent && DSCommunityConsent.checked())) { toast('동의 항목에 체크해 주시길 바랍니다', 'err'); return; }
       act('walk_profile_save', { _handle: ($('#wfHandle').value || '').trim(), _pet_name: ($('#wfPet').value || '').trim(), _species: $('#wfSp').value, _size: $('#wfSize').value, _bio: $('#wfBio').value, _listed: false }, '프로필을 저장했습니다', function () { return load().then(function () { open(); try { window.dispatchEvent(new Event('wf:profile')); } catch (e) {} }); });
     }
     else if (a === 'del-profile') { if (window.confirm('프로필을 삭제하시겠습니까? 친구 목록과 쪽지도 함께 삭제됩니다.')) act('walk_profile_delete', {}, '프로필을 삭제했습니다', function () { return load().then(function () { open(); try { window.dispatchEvent(new Event('wf:profile')); } catch (e) {} }); }); }
     else if (a === 'search') {
       var q = ($('#wfQ').value || '').trim(); st.q = q;
-      if (q.length < 2) { toast('별명을 2자 이상 입력해 주십시오'); return; }
+      if (q.length < 2) { toast('별명을 2자 이상 입력해 주시길 바랍니다'); return; }
       rpc('walk_search', { _q: q }).then(function (r) { st.results = r || []; open(); }).catch(function (er) { toast(msg(er), 'err'); });
     }
     else if (a === 'req') { act('walk_request', { _handle: h }, '친구 요청을 보냈습니다', function () { return rpc('walk_search', { _q: st.q }).then(function (r) { st.results = r || []; return load().then(open); }); }); }
@@ -199,15 +199,15 @@
       rpc('walk_msg_send', { _handle: st.chat, _body: b }).then(refreshChat).catch(function (er) { inp.value = b; toast(msg(er), 'err'); });
     }
     else if (a === 'more') {
-      var c = window.prompt('1 = 친구 끊기 · 2 = 차단 · 3 = 신고(자동 차단)\n번호를 입력해 주십시오', '');
+      var c = window.prompt('1 = 친구 끊기 · 2 = 차단 · 3 = 신고(자동 차단)\n번호를 입력해 주시길 바랍니다', '');
       if (c === '1') { if (window.confirm('친구를 끊으면 쪽지도 모두 삭제됩니다.')) act('walk_unfriend', { _handle: h }, '친구를 끊었습니다'); }
       else if (c === '2') { if (window.confirm('차단하면 서로 검색·요청·쪽지를 할 수 없습니다.')) act('walk_block', { _handle: h }, '차단했습니다'); }
-      else if (c === '3') { var rs = window.prompt('신고 이유를 간단히 적어 주십시오', '') || ''; act('walk_report', { _handle: h, _reason: rs }, '신고했고, 자동으로 차단했습니다'); }
+      else if (c === '3') { var rs = window.prompt('신고 이유를 간단히 적어 주시길 바랍니다', '') || ''; act('walk_report', { _handle: h, _reason: rs }, '신고했고, 자동으로 차단했습니다'); }
     }
     else if (a === 'unblock') { act('walk_unblock', { _handle: h }, '차단을 해제했습니다'); }
     else if (a === 'fillpet') {
       var pp = (S.pets || []).filter(function (x) { return x.id === el.dataset.id; })[0];
-      if (pp) { var fn = $('#wfPet'), fs = $('#wfSp'); if (fn) fn.value = pp.name || ''; if (fs) fs.value = pp.species === 'cat' ? 'cat' : pp.species === 'other' ? 'other' : 'dog'; toast((pp.name || '') + ' 정보를 불러왔습니다. 저장을 눌러 주십시오'); }
+      if (pp) { var fn = $('#wfPet'), fs = $('#wfSp'); if (fn) fn.value = pp.name || ''; if (fs) fs.value = pp.species === 'cat' ? 'cat' : pp.species === 'other' ? 'other' : 'dog'; toast((pp.name || '') + ' 정보를 불러왔습니다. 저장을 눌러 주시길 바랍니다'); }
     }
     else if (a === 'own') {
       var onO = el.getAttribute('aria-pressed') !== 'true';

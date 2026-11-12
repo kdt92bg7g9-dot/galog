@@ -48,17 +48,17 @@ export default function DeleteAccountPanel() {
     const sb = getSupabase();
     const uid = currentScope();
     if (!sb || !uid) {
-      setMessage('로그인 정보가 없습니다. 다시 로그인하신 뒤 시도해 주십시오.');
+      setMessage('로그인 정보가 없습니다. 다시 로그인하신 뒤 시도해 주시길 바랍니다.');
       return;
     }
     if (!ready) {
-      setMessage('현재 비밀번호(8자 이상)와 확인 문구를 모두 입력해 주십시오.');
+      setMessage('현재 비밀번호(8자 이상)와 확인 문구를 모두 입력해 주시길 바랍니다.');
       return;
     }
     const session = await sb.auth.getSession();
     const email = session.data.session?.user.email;
     if (!email) {
-      setMessage('로그인 정보를 확인할 수 없습니다. 다시 로그인하신 뒤 시도해 주십시오.');
+      setMessage('로그인 정보를 확인할 수 없습니다. 다시 로그인하신 뒤 시도해 주시길 바랍니다.');
       return;
     }
     if (
@@ -133,7 +133,7 @@ export default function DeleteAccountPanel() {
         if (MISSING_FUNCTION.test(call.error.message ?? '')) {
           setNeedsServerSetup(true);
           setMessage(
-            '서버 탈퇴 기능이 없거나 옛 버전이어서 삭제하지 않았습니다. 아래 SQL(11단계)을 실행한 뒤 다시 시도해 주십시오. 계정과 기록은 그대로 유지됩니다.',
+            '서버 탈퇴 기능이 없거나 옛 버전이어서 삭제하지 않았습니다. 아래 SQL(11단계)을 실행한 뒤 다시 시도해 주시길 바랍니다. 계정과 기록은 그대로 유지됩니다.',
           );
           return;
         }
@@ -164,13 +164,13 @@ export default function DeleteAccountPanel() {
       setDataScope(null);
       window.alert(
         `회원 탈퇴가 완료됐습니다. 계정과 기록, 사진·백업 파일 ${purgedFiles}개가 삭제됐습니다.` +
-          (cacheFailed ? ' 이 기기의 자료 일부를 정리하지 못했으니 브라우저 사이트 데이터를 삭제해 주십시오.' : '') +
-          ' 내려받은 파일과 다른 기기의 사본은 직접 삭제해 주십시오.',
+          (cacheFailed ? ' 이 기기의 자료 일부를 정리하지 못했으니 브라우저 사이트 데이터를 삭제해 주시길 바랍니다.' : '') +
+          ' 내려받은 파일과 다른 기기의 사본은 직접 삭제해 주시길 바랍니다.',
       );
       goToLogin('account_deleted');
     } catch (error) {
       setMessage(
-        error instanceof Error ? error.message : '탈퇴를 처리하지 못했습니다. 계정은 그대로입니다. 연결을 확인하고 다시 눌러 주십시오.',
+        error instanceof Error ? error.message : '탈퇴를 처리하지 못했습니다. 계정은 그대로입니다. 연결을 확인하고 다시 눌러 주시길 바랍니다.',
       );
     } finally {
       setPassword('');
@@ -184,7 +184,7 @@ export default function DeleteAccountPanel() {
       <h3 className="h-sec">회원 탈퇴</h3>
       <p className="sub mt-2">
         계정, 계정에 저장된 기록, 첨부 사진 목록, 계정 백업이 삭제됩니다. 내려받은 파일과 다른 기기의 사본은 직접
-        삭제해 주십시오.
+        삭제해 주시길 바랍니다.
       </p>
       <button
         type="button"
@@ -202,7 +202,7 @@ export default function DeleteAccountPanel() {
       {open ? (
         <div className="mt-3 space-y-3">
           <p className="sub leading-5 text-red-700">
-            진행 전에 파일 백업을 보관해 주십시오. 회원 탈퇴를 확인하지 못한 경우 완료로 표시하지 않으며, 계정은
+            진행 전에 파일 백업을 보관해 주시길 바랍니다. 회원 탈퇴를 확인하지 못한 경우 완료로 표시하지 않으며, 계정은
             유지됩니다. 서비스 제공자의 재해 복구용 백업 보관 기간은 별도 정책을 따릅니다.
           </p>
           <label className="block text-xs font-semibold text-slate-700">
@@ -238,7 +238,7 @@ export default function DeleteAccountPanel() {
           {needsServerSetup ? (
             <p className="sub-2 leading-5">
               서버 준비 SQL은 배포 파일의 <strong>supabase/sql-editor/DATASMITH Asset_SQL_11_회원탈퇴_수정.sql</strong>입니다.
-              Supabase 대시보드 → SQL Editor에서 실행해 주십시오.
+              Supabase 대시보드 → SQL Editor에서 실행해 주시길 바랍니다.
             </p>
           ) : null}
         </div>

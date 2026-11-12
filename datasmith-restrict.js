@@ -24,9 +24,9 @@
     var el = document.createElement('div'); el.id = 'ds-guard'; el.setAttribute('role', 'alertdialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'ds-guard-h');
     el.innerHTML = '<div class="b"><div class="k">ACCOUNT RESTRICTED</div><h2 id="ds-guard-h">계정 이용이 잠시 제한됐습니다</h2>'
       + '<p>' + esc(r.reason || '관리자 확인이 필요합니다') + (r.since ? ' (' + day(r.since) + ')' : '') + '</p>'
-      + '<p>관리자가 확인한 뒤 바로 풀어 드립니다. 잘못 제한된 것 같다면 메신저로 알려 주십시오.</p>'
+      + '<p>관리자가 확인한 뒤 바로 풀어 드립니다. 잘못 제한된 것 같다면 메신저로 알려 주시길 바랍니다.</p>'
       + '<div class="a"><button class="p" data-g="chat">메신저로 문의하기</button><button data-g="out">로그아웃</button></div>'
-      + '<p class="f">메신저가 열리지 않으면 admin@datasmith.co.kr 로 보내 주십시오.</p></div>';
+      + '<p class="f">메신저가 열리지 않으면 admin@datasmith.co.kr 로 보내 주시길 바랍니다.</p></div>';
     el.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
       if (b.getAttribute('data-g') === 'chat') { try { if (window.DS_CHAT && window.DS_CHAT.open) { window.DS_CHAT.open(); } } catch (x) {} }

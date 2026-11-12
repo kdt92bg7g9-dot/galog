@@ -81,7 +81,7 @@
     var bar = root.querySelector('.ds-fold-bar');
     if (heads.length >= 2 && !bar) {
       bar = document.createElement('div'); bar.className = 'ds-fold-bar';
-      bar.innerHTML = '<span>항목을 눌러서 펼쳐 보십시오</span><button type="button" data-dsf-all="1">모두 펼치기</button>';
+      bar.innerHTML = '<span>항목을 눌러서 펼쳐 보시길 바랍니다</span><button type="button" data-dsf-all="1">모두 펼치기</button>';
       root.insertBefore(bar, root.firstElementChild);
     }
     if (bar) syncBar(bar);
