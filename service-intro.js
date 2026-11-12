@@ -5,6 +5,8 @@
    · 다른 서비스로 가는 일반 링크(<a>)는 자동으로 이 박스를 거칩니다. 박스를 거치지 않으려면 링크에 data-ds-direct 를 붙입니다.
    · 권한 판정은 안내용입니다. 실제 접근 차단은 서비스 입구(service-gate.js)와 DB(RLS)가 그대로 담당합니다. */
 (function () {
+  /* 영상 주소에 판 번호를 붙입니다 — 영상을 새로 만들어도 브라우저가 예전 영상을 계속 보여 주던 문제(2026-11-12). 판 번호를 모르면 날짜로 */
+  var VID_V = encodeURIComponent(String(window.DATASMITH_VERSION || Math.floor(Date.now() / 864e5)));
   if (window.DS_intro) return;
   var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co';
   var SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
@@ -90,7 +92,7 @@
       + '<div class="logo">' + logo + '</div>'
       + '<p class="tx">' + esc(sv.overview || sv.desc || '') + '</p>'
       + (note ? '<p class="nt">' + esc(note) + '</p>' : '')
-      + '<div class="vbox"><video controls playsinline muted preload="none" poster="/intro-media/svc/' + esc(sv.key) + '.jpg" src="/intro-media/svc/' + esc(sv.key) + '.mp4" aria-label="' + esc(sv.name) + ' 서비스 소개 영상"></video><p>약 1분 · 소리 없음 · 화면 속 이름·금액·기록은 모두 가상의 예시입니다.</p></div>'
+      + '<div class="vbox"><video controls playsinline muted preload="none" poster="/intro-media/svc/' + esc(sv.key) + '.jpg?v=' + VID_V + '" src="/intro-media/svc/' + esc(sv.key) + '.mp4?v=' + VID_V + '" aria-label="' + esc(sv.name) + ' 서비스 소개 영상"></video><p>약 1분 · 소리 없음 · 화면 속 이름·금액·기록은 모두 가상의 예시입니다.</p></div>'
       + '<div class="st wait" id="ds-intro-st" role="status" aria-live="polite"><i></i><div><b>플랜 확인 중…</b><span>이용할 수 있는지 확인하고 있습니다.</span></div></div>'
       + '<div class="row"><button type="button" class="go" id="ds-intro-go" disabled>확인 중…</button><button type="button" class="cl" id="ds-intro-x">닫기</button></div>'
       + '</div>';
