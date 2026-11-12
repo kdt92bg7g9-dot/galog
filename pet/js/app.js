@@ -353,6 +353,7 @@ const NAV = [
   { k: 'share', label: '함께 관리', en: 'SHARE' },
   { k: 'profile', label: '반려동물', en: 'PET' },
   { k: 'water', label: '음수량', en: 'WATER' },
+  { k: 'meds', label: '투약', en: 'MEDS' },
   { k: 'food', label: '급여·칼로리', en: 'FOOD' },
   { k: 'bulk', label: '일괄 관리', en: 'BULK' }
 ];
@@ -371,11 +372,11 @@ function renderRail() {
     share: (S.members || []).length || '', profile: '',
     visits: (S.visits || []).length || ''
   };
-  const NAV_IC = {"today": "M3 10.5 10 4l7 6.5V17a1 1 0 0 1-1 1h-4v-5H8v5H4a1 1 0 0 1-1-1z", "health": "M3 10h3l2-4 3 8 2-4h4", "visits": "M4 4h12v12H4zM10 7v6M7 10h6", "activity": "M3 14l4-5 3 3 4-6 3 4", "log": "M3 10h14a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zM7 6c0-1 1-1 1-2M12 6c0-1 1-1 1-2", "water": "M10 3s5 5.5 5 9a5 5 0 0 1-10 0c0-3.5 5-9 5-9z", "report": "M4 16v-6m6 6V4m6 12v-4", "scan": "M9 3a6 6 0 1 0 0 12A6 6 0 0 0 9 3zM13.5 13.5 17 17", "food": "M10 3c1 3 4 4 4 8a4 4 0 0 1-8 0c0-2 1-3 2-4 0 1 1 2 2 2 0-2-1-3 0-6z", "community": "M4 5h12v8H9l-3 3v-3H4z", "party": "M6 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM14 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM1.5 16c0-2.8 2-4.5 4.5-4.5s4.5 1.7 4.5 4.5M9.5 16c0-2.8 2-4.5 4.5-4.5s4.5 1.7 4.5 4.5", "share": "M7.5 9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM2.5 16c0-3 2.2-4.5 5-4.5s5 1.5 5 4.5M14 8.5a2 2 0 1 0 0-4M14.5 11.8c2 .3 3 1.6 3 4.2", "profile": "M10 16s-6-3.6-6-8a3.2 3.2 0 0 1 6-1.5A3.2 3.2 0 0 1 16 8c0 4.4-6 8-6 8z", "bulk": "M10 3l7 3.5-7 3.5-7-3.5zM3 10l7 3.5 7-3.5M3 13.5 10 17l7-3.5"};
+  const NAV_IC = {"today": "M3 10.5 10 4l7 6.5V17a1 1 0 0 1-1 1h-4v-5H8v5H4a1 1 0 0 1-1-1z", "health": "M3 10h3l2-4 3 8 2-4h4", "visits": "M4 4h12v12H4zM10 7v6M7 10h6", "activity": "M3 14l4-5 3 3 4-6 3 4", "log": "M3 10h14a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zM7 6c0-1 1-1 1-2M12 6c0-1 1-1 1-2", "water": "M10 3s5 5.5 5 9a5 5 0 0 1-10 0c0-3.5 5-9 5-9z", "meds": "M5.5 14.5l9-9a3 3 0 0 1 4.2 4.2l-9 9a3 3 0 0 1-4.2-4.2zM9.8 10.2l4.2 4.2", "report": "M4 16v-6m6 6V4m6 12v-4", "scan": "M9 3a6 6 0 1 0 0 12A6 6 0 0 0 9 3zM13.5 13.5 17 17", "food": "M10 3c1 3 4 4 4 8a4 4 0 0 1-8 0c0-2 1-3 2-4 0 1 1 2 2 2 0-2-1-3 0-6z", "community": "M4 5h12v8H9l-3 3v-3H4z", "party": "M6 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM14 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM1.5 16c0-2.8 2-4.5 4.5-4.5s4.5 1.7 4.5 4.5M9.5 16c0-2.8 2-4.5 4.5-4.5s4.5 1.7 4.5 4.5", "share": "M7.5 9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM2.5 16c0-3 2.2-4.5 5-4.5s5 1.5 5 4.5M14 8.5a2 2 0 1 0 0-4M14.5 11.8c2 .3 3 1.6 3 4.2", "profile": "M10 16s-6-3.6-6-8a3.2 3.2 0 0 1 6-1.5A3.2 3.2 0 0 1 16 8c0 4.4-6 8-6 8z", "bulk": "M10 3l7 3.5-7 3.5-7-3.5zM3 10l7 3.5 7-3.5M3 13.5 10 17l7-3.5"};
   const navIcon = k => `<svg class="nav-ic" width="19" height="19" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="${NAV_IC[k] || ''}" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const NAV_GROUPS = [
     ['Overview', ['today']],
-    ['Records', ['health', 'visits', 'activity', 'log', 'water']],
+    ['Records', ['health', 'visits', 'activity', 'log', 'water', 'meds']],
     ['Insight', ['report', 'scan', 'food']],
     ['Community', ['community', 'party', 'share']],
     ['System', ['profile', 'bulk']]
@@ -429,6 +430,7 @@ function render() {
   else if (S.route === 'scan') v.innerHTML = viewScan();
   else if (S.route === 'bulk') v.innerHTML = (window.DS_PET_BULK ? window.DS_PET_BULK.view() : '');
   else if (S.route === 'water') v.innerHTML = (window.DS_PET_INTAKE ? window.DS_PET_INTAKE.viewWater() : '');
+  else if (S.route === 'meds') v.innerHTML = (window.DS_PET_MEDS ? window.DS_PET_MEDS.view() : '');
   else if (S.route === 'food') v.innerHTML = (window.DS_PET_INTAKE ? window.DS_PET_INTAKE.viewFood() : '');
   else if (S.route === 'community') v.innerHTML = viewCommunity();
   else if (S.route === 'party') v.innerHTML = (window.WalkParty ? window.WalkParty.view() : '');
