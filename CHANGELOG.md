@@ -1,3 +1,8 @@
+## (기록) 업체 처리 계약 확인 — Supabase (2026-11-12)
+
+- 대표가 Supabase 화면에서 확인: 「데이터 처리 계약(DPA)은 이용약관에 포함되어 모든 조직에 자동 적용되며, 따로 서명한 DPA 는 필요 없다」는 안내. → Supabase 는 확인 완료.
+- 남은 것: Zoho(메일 발송) — 관리자 계정에서 Privacy → Data Processing Addendum → Initiate Now 로 신청, Zoho Sign 메일로 서명.
+
 ## v3.15.3 — Pet 목욕·양치 기록, 서비스 영상 첫 화면의 「소리 없음」 삭제 (2026-11-12)
 
 - Pet 목욕·양치(pet/js/groom.js, 새 파일 — 대표 지시):
