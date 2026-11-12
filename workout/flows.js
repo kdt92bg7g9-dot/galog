@@ -424,7 +424,7 @@
       h += '<div class="fld"><label for="fv' + i + '">' + esc(x.l) + (x.u ? ' (' + esc(x.u) + ')' : '') + '</label><input class="in big" id="fv' + i + '" data-fi="' + i + '" inputmode="decimal" autocomplete="off" value="' + esc(v) + '" placeholder="0"></div>';
     });
     var gi = gpsField(D);
-    if (gi >= 0) h += '<div class="warn" style="margin:6px 0 10px"><div class="row" style="margin:0;justify-content:space-between"><span><b>GPS로 걸은 거리 재기 (선택)</b><br><span class="sub" id="gd">' + (FT.w != null ? '측정 중 · ' + Math.round(D.gpsM || 0) + 'm' : '꺼짐 — 직접 입력해도 됩니다') + '</span></span><button type="button" class="btn sm" data-act="gpsToggle">' + (FT.w != null ? '끄기' : '켜기') + '</button></div>' + (C.lsGet('wk-gps-ok2') === '1' ? '<div style="margin-top:6px"><button type="button" class="btn sm" data-act="gpsForget" title="저장해 둔 위치 사용 허용을 지우고 다음에 다시 물어봅니다">위치 허용 해제</button></div>' : '') + '</div>';
+    h += gpsBox(D, gi >= 0);
     h += '<button class="btn pri big" data-act="lapNext" style="width:100%">' + (last ? esc(cur.n) + ' 기록하고 마치기' : esc(cur.n) + ' 기록하고 다음 ▶') + '</button>';
     h += '<div class="fld" style="margin-top:12px"><label for="sp-note">메모 (선택)</label><textarea class="in" id="sp-note" rows="2" maxlength="500" placeholder="오늘 운동은 어땠습니까?"></textarea></div>';
     h += '</div><div class="row" style="justify-content:space-between"><button class="btn sm dng" data-act="cancelRun">기록 버리기</button><button class="btn sm" data-act="finish">여기까지만 저장하고 끝내기</button></div>';
@@ -501,6 +501,28 @@
       + '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="운동 코스 그림"><polyline points="' + P.map(xy).join(' ') + '" fill="none" stroke="var(--gold)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="' + a[0] + '" cy="' + a[1] + '" r="5" fill="var(--ok)"/><circle cx="' + z[0] + '" cy="' + z[1] + '" r="5" fill="var(--gold)" stroke="var(--surf)" stroke-width="2"/></svg></div>';
   }
   ACT.routeDel = function (b) { var sid = b.getAttribute('data-v'); try { localStorage.removeItem(RKEY + sid); } catch (e) {} var el = b.closest('.wkrt'); if (el) el.remove(); toast('코스를 지웠습니다'); };
+  /* 위치 기록 상자: 모든 종목(스톱워치만 쓰는 운동, GPS 항목이 없는 방식 포함)에서 켤 수 있습니다 — 2026-11-12 대표 지시(Pet 산책처럼) */
+  function gpsBox(D, hasField) {
+    var on = FT.w != null;
+    return '<div class="warn" style="margin:6px 0 10px"><div class="row" style="margin:0;justify-content:space-between"><span><b>' + (hasField ? 'GPS로 걸은 거리 재기 (선택)' : '위치 기록 (선택)') + '</b><br><span class="sub" id="gd">' + (on ? '기록 중 · ' + Math.round(D.gpsM || 0) + 'm' : hasField ? '꺼짐 — 직접 입력해도 됩니다' : '꺼짐 — 켜면 이동 거리와 코스를 남깁니다') + '</span></span><button type="button" class="btn sm" data-act="gpsToggle">' + (on ? '끄기' : '켜기') + '</button></div>'
+      + (on ? '<p class="sub" style="margin:6px 0 0">화면이 켜져 있는 동안만 기록됩니다.</p>' : '')
+      + (C.lsGet('wk-gps-ok2') === '1' ? '<div style="margin-top:6px"><button type="button" class="btn sm" data-act="gpsForget" title="저장해 둔 위치 사용 허용을 지우고 다음에 다시 물어봅니다">위치 허용 해제</button></div>' : '') + '</div>';
+  }
+  function rr() { if (S.draft && S.draft.flow) run(); else C.render(); }
+  function hasGpsField(D) { try { return D.flow.steps.some(function (st) { return (st.f || []).some(function (x) { return x.p; }); }); } catch (e) { return false; } }
+  function distMetric(D) { return { session_id: D.sid, sport: D.sport, mkey: '이동 거리', label: '이동 거리', unit: 'km', value: Math.round((D.gpsM || 0) / 10) / 100, started_at: new Date(D.started).toISOString() }; }
+  /* 스톱워치만 쓰는 운동을 끝낼 때: 코스는 이 기기에, 이동 거리 숫자만 계정에 남깁니다 */
+  function saveSimple(D) {
+    try {
+      gpsStop(); routeCommit(D.sid);
+      if (!D || D.flow || !((D.gpsM || 0) >= 10) || !S.ext.flow) return Promise.resolve(true);
+      var m = distMetric(D);
+      return Promise.resolve(S.sb.from('wk_session_metrics').upsert([m], { onConflict: 'session_id,mkey' })).then(function (r) {
+        if (r && r.error) toast('이동 거리를 저장하지 못했습니다 — ' + r.error.message, true); else S.metrics = [m].concat(S.metrics.filter(function (x) { return x.session_id !== D.sid; }));
+        return true;
+      }, function () { return true; });
+    } catch (e) { return Promise.resolve(true); }
+  }
   function gpsStop() {
     if (FT.w != null) { try { navigator.geolocation.clearWatch(FT.w); } catch (e) {} FT.w = null; FT.last = null; }
     if (FT.wl) { try { FT.wl.release(); } catch (e) {} FT.wl = null; }
@@ -510,18 +532,18 @@
     if (!navigator.geolocation) return toast('이 기기는 위치 기능을 지원하지 않습니다. 거리는 직접 적어 주십시오', true);
     FT.last = null;
     FT.w = navigator.geolocation.watchPosition(function (p) {
-      var D = S.draft; if (!D || !D.flow) return gpsStop();
+      var D = S.draft; if (!D) return gpsStop();
       if (p.coords.accuracy > 30) return;
       var pt = { lat: p.coords.latitude, lon: p.coords.longitude };
-      if (FT.last) { var d = hav(FT.last, pt); if (d >= 5 && d < 400) { D.gpsM = (D.gpsM || 0) + d; FT.last = pt; routePush(pt); C.persist(); var g = document.getElementById('gd'); if (g) g.textContent = '측정 중 · ' + Math.round(D.gpsM) + 'm'; } }
+      if (FT.last) { var d = hav(FT.last, pt); if (d >= 5 && d < 400) { D.gpsM = (D.gpsM || 0) + d; FT.last = pt; routePush(pt); C.persist(); var g = document.getElementById('gd'); if (g) g.textContent = '기록 중 · ' + Math.round(D.gpsM) + 'm'; } }
       else { FT.last = pt; routePush(pt); }
-    }, function () { gpsStop(); toast('위치를 가져오지 못했어요(권한을 확인해 주십시오). 거리는 직접 적어 주십시오', true); if (S.draft && S.draft.flow) run(); }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
+    }, function () { gpsStop(); toast('위치를 가져오지 못했습니다(권한을 확인해 주십시오). 거리는 직접 적어 주십시오', true); if (S.draft) rr(); }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
     try { if (navigator.wakeLock && navigator.wakeLock.request) navigator.wakeLock.request('screen').then(function (l) { FT.wl = l; }).catch(function () {}); } catch (e) {}
   }
-  ACT.gpsForget = function () { gpsStop(); try { localStorage.removeItem('wk-gps-ok2'); } catch (e) {} toast('위치 허용을 해제했습니다. 다음에 켤 때 다시 물어보겠습니다'); run(); };
+  ACT.gpsForget = function () { gpsStop(); try { localStorage.removeItem('wk-gps-ok2'); } catch (e) {} toast('위치 허용을 해제했습니다. 다음에 켤 때 다시 물어보겠습니다'); rr(); };
   ACT.gpsToggle = function () {
-    if (FT.w != null) { gpsStop(); return run(); }
-    function on() { gpsStart(); run(); }
+    if (FT.w != null) { gpsStop(); return rr(); }
+    function on() { gpsStart(); rr(); }
     if (C.lsGet('wk-gps-ok2') === '1') return on();
     C.confirmDlg('위치(GPS) 사용 안내', '거리를 재고 지나간 경로를 남기기 위해 <b>이 기기의 위치</b>를 사용합니다.<ul style="margin:8px 0 0;padding-left:18px"><li>지나간 경로(코스)는 <b>이 기기에만</b> 저장되어 운동 기록에서 그림으로 볼 수 있습니다. <b>서버로 보내지 않으며</b>, 계정에는 계산된 <b>거리 숫자</b>만 저장됩니다.</li><li>코스는 기록마다 「코스 지우기」로 지울 수 있고, 최근 30개만 보관합니다. 다른 기기에서는 보이지 않습니다.</li><li>이 화면이 켜져 있는 동안만 측정하고, 끄기 버튼이나 운동 종료 시 멈춥니다. 화면이 꺼지면 측정이 멈추거나 부정확할 수 있습니다.</li><li>브라우저가 위치 권한을 한 번 물어봅니다. 실제 거리와 차이가 있을 수 있습니다.</li></ul>', '사용하기').then(function (ok) { if (!ok) return; C.lsSet('wk-gps-ok2', '1'); on(); });
   };
@@ -542,6 +564,7 @@
       var vs = []; laps.forEach(function (l) { if (l.vals[x.l] != null) vs.push(l.vals[x.l]); });
       var v = reduceVals(vs, x.g); if (v != null) ms.push({ session_id: D.sid, sport: sport, mkey: x.l, label: x.l, unit: x.u || null, value: Math.round(v * 1000) / 1000, started_at: started });
     });
+    if ((D.gpsM || 0) >= 10 && !hasGpsField(D)) ms.push(distMetric(D));
     if (laps.length) {
       ms.push({ session_id: D.sid, sport: sport, mkey: '구간 수', label: '구간 수', unit: '구간', value: laps.length, started_at: started });
       ms.push({ session_id: D.sid, sport: sport, mkey: '구간 평균 시간', label: '구간 평균 시간', unit: '분', value: Math.round(laps.reduce(function (a, l) { return a + l.sec; }, 0) / laps.length / 6) / 10, started_at: started });
@@ -726,5 +749,5 @@
     return p.catch(function () {});
   }
 
-  window.WK_FLOW = { load: load, input: input, manage: manage, com: com, comLoad: comLoad, run: run, save: save, noteVal: function () { return null; }, doneList: doneList, sessLine: sessLine, report: report, exportExt: exportExt, importExt: importExt, _eval: evalDef, _series: series, _expand: expand, tutorial: tutorial, regSports: regSports };
+  window.WK_FLOW = { gpsBox: function (D) { return gpsBox(D, false); }, saveSimple: saveSimple, routeHtml: routeHtml, compareHtml: compareHtml, load: load, input: input, manage: manage, com: com, comLoad: comLoad, run: run, save: save, noteVal: function () { return null; }, doneList: doneList, sessLine: sessLine, report: report, exportExt: exportExt, importExt: importExt, _eval: evalDef, _series: series, _expand: expand, tutorial: tutorial, regSports: regSports };
 })();

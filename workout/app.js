@@ -476,7 +476,7 @@
     var D = S.draft, h = '<div class="act"><div class="sw"><span class="muted">경과 시간</span><b id="sw" class="num">' + clock(elapsed()) + '</b>' + (D.pub ? '<span class="badge live" style="margin-top:6px">커뮤니티에 공개 중</span>' : '') + '</div>';
     if (D.flow && X('WK_FLOW')) return WK_FLOW.run();
     if (D.sport !== 'gym') {
-      h += '<div class="card"><h2>' + esc(SPORT_KO[D.sport]) + ' 기록 중</h2><div class="fld" style="margin-top:10px"><label for="sp-note">메모 (선택)</label><textarea class="in" id="sp-note" rows="3" maxlength="500" placeholder="오늘 운동은 어땠습니까?"></textarea></div><button class="btn pri" data-act="finish" style="width:100%">운동 끝내기</button><button class="btn" data-act="cancelRun" style="width:100%;margin-top:8px">기록 버리기</button></div></div>';
+      h += '<div class="card"><h2>' + esc(SPORT_KO[D.sport]) + ' 기록 중</h2>' + (X('WK_FLOW') && WK_FLOW.gpsBox ? WK_FLOW.gpsBox(D) : '') + '<div class="fld" style="margin-top:10px"><label for="sp-note">메모 (선택)</label><textarea class="in" id="sp-note" rows="3" maxlength="500" placeholder="오늘 운동은 어땠습니까?"></textarea></div><button class="btn pri" data-act="finish" style="width:100%">운동 끝내기</button><button class="btn" data-act="cancelRun" style="width:100%;margin-top:8px">기록 버리기</button></div></div>';
       draw(h); startTick(); return;
     }
     var e = curEx(), tot = D.queue.reduce(function (a, x) { return a + x.sets; }, 0), doneN = D.queue.reduce(function (a, x, i) { return a + (i < D.qi ? x.sets : i === D.qi ? D.setNo - 1 : (x.dn || 0)); }, 0);
@@ -606,7 +606,7 @@
     var noteEl = $('sp-note'), note = noteEl ? noteEl.value.trim() : null, dur = Math.round(elapsed());
     var upd = { ended_at: new Date().toISOString(), duration_sec: Math.min(86400, dur) }; if (note) upd.note = note;
     if (D.flow && X('WK_FLOW')) { var fn = WK_FLOW.noteVal(); if (fn) upd.note = fn; }
-    var pre = D.flow && X('WK_FLOW') ? WK_FLOW.save(D, upd.duration_sec) : Promise.resolve(true);
+    var pre = D.flow && X('WK_FLOW') ? WK_FLOW.save(D, upd.duration_sec) : X('WK_FLOW') && WK_FLOW.saveSimple && D.sport !== 'gym' ? WK_FLOW.saveSimple(D) : Promise.resolve(true);
     pre.then(function (okp) {
       if (!okp) return null;
       return S.sb.from('wk_sessions').update(upd).eq('id', D.sid).select().single();
@@ -619,7 +619,7 @@
   }
   function viewDone() {
     var L = S.last, v = L.sets.reduce(function (a, x) { return a + volOf(x); }, 0);
-    draw('<div class="card"><h2>수고하셨습니다</h2><div class="kpis" style="margin-top:12px"><div class="kpi"><div class="l">운동 시간</div><div class="v num">' + mins(L.s.duration_sec || 0) + '</div></div>' + (L.s.sport === 'gym' ? '<div class="kpi"><div class="l">세트</div><div class="v num">' + L.sets.length + '</div></div><div class="kpi"><div class="l">총 볼륨</div><div class="v num">' + vol(v) + '</div></div><div class="kpi"><div class="l">부위</div><div class="v" style="font-size:15px">' + esc((L.s.parts || []).join('·')) + '</div></div>' : '') + (X('WK_BODY') ? WK_BODY.doneKpi(L.s, L.sets, L.laps) : '') + '</div>' +  (X('WK_FLOW') && L.laps ? WK_FLOW.doneList(L) : '') + coachDoneHtml(L) + '<button class="btn pri" data-act="closeDone" style="width:100%">확인</button></div>');
+    draw('<div class="card"><h2>수고하셨습니다</h2><div class="kpis" style="margin-top:12px"><div class="kpi"><div class="l">운동 시간</div><div class="v num">' + mins(L.s.duration_sec || 0) + '</div></div>' + (L.s.sport === 'gym' ? '<div class="kpi"><div class="l">세트</div><div class="v num">' + L.sets.length + '</div></div><div class="kpi"><div class="l">총 볼륨</div><div class="v num">' + vol(v) + '</div></div><div class="kpi"><div class="l">부위</div><div class="v" style="font-size:15px">' + esc((L.s.parts || []).join('·')) + '</div></div>' : '') + (X('WK_BODY') ? WK_BODY.doneKpi(L.s, L.sets, L.laps) : '') + '</div>' +  (X('WK_FLOW') && L.laps ? WK_FLOW.doneList(L) : '') + (X('WK_FLOW') && !L.laps && L.s.sport !== 'gym' && WK_FLOW.compareHtml ? WK_FLOW.compareHtml(L) : '') + (X('WK_FLOW') && WK_FLOW.routeHtml ? WK_FLOW.routeHtml(L.s.id) : '') + coachDoneHtml(L) + '<button class="btn pri" data-act="closeDone" style="width:100%">확인</button></div>');
   }
 
   /* ---------- 관리 ---------- */
