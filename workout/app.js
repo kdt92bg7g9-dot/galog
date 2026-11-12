@@ -361,6 +361,7 @@
     var lb = lastByPart(), ks = Object.keys(lb).sort(function (a, b) { return new Date(lb[a]) - new Date(lb[b]); });
     if (ks.length) h += '<div class="card"><h2>부위별 마지막 운동</h2><p class="sub">쉰 지 오래된 부위부터 보여 드립니다.</p><div class="rcv">' + ks.map(function (p) { var n = dayDiff(lb[p], now), w = Math.max(6, 100 - Math.min(n, 14) / 14 * 94); return '<div class="rc"><b>' + esc(p) + '</b><div class="bar"><i class="' + (n >= 7 ? 'old' : n >= 4 ? 'mid' : '') + '" style="width:' + w + '%"></i></div><span class="num ' + (n >= 7 ? 'neg' : '') + '">' + (n === 0 ? '오늘' : n + '일 전') + '</span></div>'; }).join('') + '</div></div>';
     if (X('WK_BODY')) h += WK_BODY.dash();
+    h += '<div class="hub" style="margin:12px 0"><button type="button" class="hubc hubc-on" data-act="tab" data-v="com"><b>커뮤니티 · 랭킹 · 내 타이틀</b><span>「관리」 탭 맨 위에서도 열 수 있습니다</span><i aria-hidden="true">›</i></button></div>';
     if (X('WK_PARTY')) h += WK_PARTY.dashCard();
     if (X('WK_MEAL')) h += WK_MEAL.dashCard();
     if (d.length) h += '<div class="card"><h2>최근 기록</h2><div class="list">' + d.slice(0, 5).map(sessRow).join('') + '</div></div>';
@@ -705,7 +706,7 @@
   function viewManage() {
     var sp = planSplit(), od = onDays();
     function isOn(k) { return od.some(function (x) { return x.day === k; }); }
-    var h = '<div class="hub" style="margin-bottom:12px"><button type="button" class="hubc" data-act="tab" data-v="com"><b>커뮤니티</b><span>운동 기록을 나누고 랭킹·루틴을 함께 보기</span><i aria-hidden="true">›</i></button></div>';
+    var h = '<div class="hub" style="margin-bottom:12px"><button type="button" class="hubc hubc-on" data-act="tab" data-v="com"><b>커뮤니티 · 랭킹 · 내 타이틀</b><span>운동 기록을 나누고 오늘의 랭킹과 내가 얻은 타이틀 보기</span><i aria-hidden="true">›</i></button></div>';
     h += '<div class="card"><div class="mhd"><h2>운동하는 요일</h2><span class="sub">' + (od.length ? '주 ' + od.length + '일' : '골라 주십시오') + '</span></div><div class="wkdays">'
       + KEYS.map(function (k) { return '<button type="button" data-act="plday" data-v="' + k[0] + '" aria-pressed="' + isOn(k[0]) + '">' + k[1] + '</button>'; }).join('') + '</div><p class="sub" style="margin-top:8px">고른 요일이 주간 목표가 되고, 운동한 날로 세어집니다. 누르면 바로 저장됩니다.</p></div>';
     h += '<div class="sportwrap"><div class="sportbar" role="tablist" aria-label="종목">' + SPORTS.map(function (x) { return '<button type="button" role="tab" data-act="msport" data-v="' + esc(x[0]) + '" aria-selected="' + (S.msport === x[0]) + '">' + esc(x[1]) + '</button>'; }).join('') + '</div>' + (X('WK_FLOW') ? '<button type="button" class="sportadd" data-act="sportAdd" aria-label="종목 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>추가</span></button>' : '') + '</div>';
