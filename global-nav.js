@@ -136,14 +136,14 @@ window.DS_LOGO = (function () {
 /* BETA-REMOVABLE: 베타 테스트 표시 (정식 오픈 때 이 줄과 /datasmith-beta.js 삭제 — docs/BETA-REMOVAL.md) */
 (function () { try { if (!document.getElementById('ds-beta-js')) { var bt = document.createElement('script'); bt.id = 'ds-beta-js'; bt.src = '/datasmith-beta.js?v=dd9ae5fc47'; bt.defer = true; document.head.appendChild(bt); } } catch (e) {} })();
 (function () { try { if (!/^\/admin-/.test(location.pathname) && !document.getElementById('ds-chat-js')) { var ch = document.createElement('script'); ch.id = 'ds-chat-js'; ch.src = '/datasmith-chat.js?v=42703b130b'; ch.defer = true; document.head.appendChild(ch); } } catch (e) {} })();
-/* v3.12.17 CONSENT: 약관이 바뀌면 다음 로그인 때 다시 동의받기(2026-11-18 시행분) — 되돌리기: 아래 한 줄 삭제 */
-(function () { try { if (!/^\/(admin-|policies\/|login)/.test(location.pathname) && !document.getElementById('ds-cs-js')) { var cs = document.createElement('script'); cs.id = 'ds-cs-js'; cs.src = '/datasmith-consent.js?v=bb7571b03a'; cs.defer = true; document.head.appendChild(cs); } } catch (e) {} })();
+/* v3.12.17 CONSENT: 약관이 바뀌면 다음 로그인 때 다시 동의받기(2026-11-20 시행분) — 되돌리기: 아래 한 줄 삭제 */
+(function () { try { if (!/^\/(admin-|policies\/|login)/.test(location.pathname) && !document.getElementById('ds-cs-js')) { var cs = document.createElement('script'); cs.id = 'ds-cs-js'; cs.src = '/datasmith-consent.js?v=2d04d01356'; cs.defer = true; document.head.appendChild(cs); } } catch (e) {} })();
 /* v3.11.0 SHIELD: 클릭재킹(다른 사이트의 틀 안) 차단 · 복제 사이트 안내 · 콘솔 저작권/붙여넣기 사기 경고 — 되돌리기: 아래 한 줄 삭제 */
 /* 움직이는 그림 모음(튜토리얼·안내에서 긴 글 대신 씀) */
 (function () { try { if (!window.DS_ANIM && !document.getElementById('ds-an-js')) { var an = document.createElement('script'); an.id = 'ds-an-js'; an.src = '/datasmith-anim.js?v=d1957aa81d'; document.head.appendChild(an); } } catch (e) {} })();
 /* 앱 안 브라우저(카카오톡 등) 안내 — 기본 브라우저로 열기 */
 (function () { try { if (!document.getElementById('ds-ia-js')) { var ia = document.createElement('script'); ia.id = 'ds-ia-js'; ia.src = '/datasmith-inapp.js?v=07f5b38c55'; document.head.appendChild(ia); } } catch (e) {} })();
-(function () { try { if (!document.getElementById('ds-live-js')) { var lv = document.createElement('script'); lv.id = 'ds-live-js'; lv.src = '/datasmith-live.js?v=4a16efc318'; lv.defer = true; document.head.appendChild(lv); } } catch (e) {} })();
+(function () { try { if (!document.getElementById('ds-live-js')) { var lv = document.createElement('script'); lv.id = 'ds-live-js'; lv.src = '/datasmith-live.js?v=6fa86a1043'; lv.defer = true; document.head.appendChild(lv); } } catch (e) {} })();
 (function () { try { if (!document.getElementById('ds-sh-js')) { var sh = document.createElement('script'); sh.id = 'ds-sh-js'; sh.src = '/datasmith-shield.js?v=381dcaa50e'; document.head.appendChild(sh); } } catch (e) {} })();
 /* v3.11.0 GUARD: 모든 서비스에서 공격용 코드(스크립트·SQL 공격·시스템 명령·자동화 요청)가 든 글은 저장 전에 막고 사유 안내, 경고 3번이면 자동 이용 제한(SQL 1087) — 되돌리기: 아래 한 줄 삭제 */
 (function () { try { if (!/^\/(admin-|policies\/|login)/.test(location.pathname) && !window.DS_GUARD && !document.getElementById('ds-gd-js')) { var gd = document.createElement('script'); gd.id = 'ds-gd-js'; gd.src = '/datasmith-guard.js?v=f2f01b7368'; gd.defer = true; document.head.appendChild(gd); } } catch (e) {} })();

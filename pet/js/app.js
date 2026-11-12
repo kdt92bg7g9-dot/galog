@@ -31,14 +31,28 @@ function loadState(id){
   return s;
 }
 /* 진행 중인 산책 표시(이 기기에만): 다른 화면·서비스로 넘어가도 아래에 「산책 진행 중」 띠를 보여 주기 위해 시작 시각만 따로 적어 둡니다(datasmith-live.js) */
-function liveMark() { try { if (S && S.walkActive && S.walkActive.start) localStorage.setItem('ds-live-pet', JSON.stringify({ start: S.walkActive.start })); else localStorage.removeItem('ds-live-pet'); } catch (e) {} }
+function liveMark() { try { if (S && S.walkActive && S.walkActive.start) localStorage.setItem('ds-live-pet', JSON.stringify({ start: S.walkActive.start, gps: !!S.walkActive.gps })); else localStorage.removeItem('ds-live-pet'); } catch (e) {} }
 try { window.addEventListener('load', function () { setTimeout(function () { try { if (!PREVIEW) liveMark(); } catch (e) {} }, 1500); }); } catch (e) {}
+/* 산책을 위치 기록으로 시작할 때 한 번: 코스는 이 화면을 열어 둔 동안만 기록된다는 점을 분명히 알립니다(2026-11-12 대표 지시).
+   위치 좌표를 서버로 보내지 않기 때문에(개인정보 보호) 다른 브라우저나 다른 앱을 쓰는 동안에는 이어서 기록할 수 없습니다. */
+function walkKeepNotice() {
+  openModal(`<div class="m-head"><div><h3>산책 코스 기록 안내</h3><div class="s">시작하기 전에 한 번만 확인해 주십시오</div></div><button class="icon-btn x" data-act="close-modal">✕</button></div>
+    <div class="m-body">
+      <div class="alert a"><span class="ai">!</span><div><b>이 화면을 열어 둔 동안에만 코스가 기록됩니다.</b><br>다른 브라우저로 옮기거나, 다른 앱을 쓰거나, 이 페이지를 나가면 그 동안의 코스는 기록되지 않습니다.</div></div>
+      <ul style="margin:12px 0 0;padding-left:18px;font-size:13px;line-height:1.8;color:var(--ink-2,inherit)">
+        <li>걸은 <b>시간과 거리 숫자</b>는 다른 브라우저·기기에서도 이어집니다.</li>
+        <li><b>코스 그림</b>은 산책을 끝낸 화면에서 기록한 구간만 남습니다.</li>
+        <li>이유: 지나간 위치(좌표)는 개인정보 보호를 위해 이 기기에만 두고 서버로 보내지 않기 때문입니다.</li>
+      </ul>
+    </div>
+    <div class="m-foot"><button class="btn btn-primary" style="flex:1" data-act="close-modal">확인했습니다</button></div>`, true);
+}
 /* 같은 Pet 안의 다른 화면에서도 「산책 진행 중」 띠를 보여 주고, 누르면 산책 화면으로 바꿉니다(페이지 이동 없음) */
 window.DS_LIVE_LOCAL = function () {
   try {
     if (PREVIEW || !S || !S.walkActive || !S.walkActive.start) return [];
     if (S.route === 'activity' && actTab === 'walk') return [];
-    return [{ k: 'pet', label: '산책 진행 중', since: Date.parse(S.walkActive.start), color: '#7FD1B9', go: function () { actTab = 'walk'; S.route = 'activity'; render(); try { window.scrollTo(0, 0); } catch (e) {} } }];
+    return [{ k: 'pet', label: '산책 진행 중', note: S.walkActive.gps ? '산책 화면을 열어 둔 동안만 코스가 기록됩니다' : '', since: Date.parse(S.walkActive.start), color: '#7FD1B9', go: function () { actTab = 'walk'; S.route = 'activity'; render(); try { window.scrollTo(0, 0); } catch (e) {} } }];
   } catch (e) { return []; }
 };
 const save = () => {
@@ -4653,6 +4667,7 @@ document.addEventListener('click', (e) => {
         if (pw) { S.walkActive.party = { id: pw.id, title: pw.title }; if (pw.petIds && pw.petIds.length) S.walkActive.petIds = pw.petIds; }
         if (useGps && window.WalkGps) window.WalkGps.start();
         closeSheet(); S.route = 'activity'; actTab = 'walk'; render(); toast(useGps ? '산책을 시작합니다 · 위치 기록 중' : '산책을 시작합니다');
+        if (useGps) setTimeout(() => { try { walkKeepNotice(); } catch (e) {} }, 600);
       };
       if (window.WalkGps) window.WalkGps.ask(go); else go(false);
       break;
