@@ -11,6 +11,20 @@
   var P = location.pathname;
   if (/^\/(admin-|policies\/|login|dormant|404|version)/.test(P)) return;
 
+  /* 움직이는 그림(datasmith-anim.js): 긴 설명을 펼치거나 ⓘ 를 열 때, 글 내용에 맞는 짧은 그림을 맨 위에 보여 줍니다(대표 지시 2026-11-12).
+     글에서 낱말을 찾아 고르며, 맞는 그림이 없으면 글만 보입니다. */
+  var ANIM_RULES = [[/함께|공유|초대|연결된|공동/, 'share'], [/보기 코드|열람 코드|초대 코드|이용 코드/, 'lock'], [/알림/, 'bell'], [/PDF|내보내|백업|내려받/, 'pdf'], [/산책|경로|위치|GPS/, 'route'],
+    [/요일|일정|캘린더|날짜|매달|매주/, 'calendar'], [/비중|비율/, 'donut'], [/그래프|보고서|통계|추이|분석|손익/, 'chart'], [/한꺼번에|일괄|붙여넣|목록/, 'list'], [/탭|메뉴/, 'tabs'], [/입력|등록|기록|저장|적어|적으면/, 'form']];
+  function animFor(text) {
+    try {
+      if (!window.DS_ANIM) return '';
+      var t = String(text || ''), nm = '';
+      for (var i = 0; i < ANIM_RULES.length; i++) if (ANIM_RULES[i][0].test(t)) { nm = ANIM_RULES[i][1]; break; }
+      if (!nm) return '';
+      var m = /^\/(asset|pet|cv|workout|envelope|business)(\/|$)/.exec(P), sv = m && (window.DS_SERVICES || []).filter(function (x) { return x.key === m[1]; })[0];
+      return '<span class="dsh-anim">' + window.DS_ANIM(nm, (sv && sv.dark) || '#C3B4F2') + '</span>';
+    } catch (e) { return ''; }
+  }
   var MIN = 100;          /* 이 글자 수보다 길면 접기 (휴대폰 약 3줄) */
   var SEL = '.sub,.note,.hint,.desc,.card>p,.m-body>p,.panel>p,.sheet p,.modal p,p.tiny,.muted,.panel__note,.pagehead p';
   var SKIP = '.warn,.err,.ds-help-skip,[data-nohelp],.toast,.kpi,.tabs,.ds-tabs,nav,header,footer,.dsh,#ds-tour,#os-onb,#dsi-pop,#ds-te,#ds-rs,.foot,.ds-foot,label,button,a,table,.policy';
@@ -19,7 +33,7 @@
     + '.dsh-btn{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:0 8px;min-height:24px;border:1px solid var(--u-hair2,var(--hair2,rgba(127,127,127,.35)));border-radius:999px;background:none;color:var(--u-acc,var(--gold,inherit));font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;vertical-align:baseline;white-space:nowrap}'
     + '.dsh-btn:focus-visible{outline:2px solid var(--u-acc,var(--gold));outline-offset:2px}'
     + '.dsh-btn i{font-style:normal;display:inline-block;transition:transform .15s}.dsh-btn[aria-expanded=true] i{transform:rotate(180deg)}'
-    + '.dsh-more{display:block;margin-top:6px}'
+    + '.dsh-more{display:block;margin-top:6px}.dsh-anim{display:block;margin:6px 0 10px}.dsh-anim .dsan{max-width:180px;margin:0}#dsi-pop .dsh-anim .dsan{max-width:100%}'
     + '.dsh-steps{list-style:none;margin:8px 0 2px;padding:0;display:grid;gap:6px}'
     + '.dsh-steps li{display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:start;line-height:1.55}'
     + '.dsh-steps b.n{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--u-acc,var(--gold,#E8B04B));color:var(--u-on,var(--goldink,#111));font-size:11.5px;font-weight:800}'
@@ -81,7 +95,7 @@
   function hidePop() { if (pop) { pop.remove(); pop = null; } if (popBtn) { popBtn.setAttribute('aria-expanded', 'false'); popBtn = null; } }
   function showPop(btn) {
     if (popBtn === btn) return; hidePop();
-    pop = el('div'); pop.id = 'dsi-pop'; pop.setAttribute('role', 'tooltip'); pop.innerHTML = btn.__tip || '';
+    pop = el('div'); pop.id = 'dsi-pop'; pop.setAttribute('role', 'tooltip'); pop.innerHTML = animFor(String(btn.__tip || '').replace(/<[^>]+>/g, ' ')) + (btn.__tip || '');
     document.body.appendChild(pop); popBtn = btn; btn.setAttribute('aria-expanded', 'true');
     var r = btn.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
     var left = Math.min(Math.max(12, r.left + r.width / 2 - w / 2), vw - w - 12), top = r.bottom + 8;
@@ -178,6 +192,7 @@
       e.preventDefault(); e.stopPropagation();
       var open = more.hidden; more.hidden = !open; ld.hidden = open && !steps; b.setAttribute('aria-expanded', String(open));
       b.firstChild.nodeValue = open ? '접기 ' : '자세히 ';
+      if (open && !more.__anim) { more.__anim = 1; var ah = animFor(t); if (ah) more.insertAdjacentHTML('afterbegin', ah); }
       if (open) p.appendChild(b); else p.insertBefore(b, more);
     });
     p.appendChild(ld); p.appendChild(b); p.appendChild(more);

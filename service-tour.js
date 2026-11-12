@@ -421,6 +421,7 @@
     }
   }
   /* 단계마다 보여 줄 움직이는 그림(datasmith-anim.js) — 단계 순서와 같습니다 */
+  var TKO = { asset: '내 자산', pet: '반려동물', cv: '이력서', workout: '운동', envelope: '경조사', business: '매출·손익' };   /* 안내 머리글은 한글 이름으로 */
   var ANIM = { asset: ['tabs', 'form', 'chart', 'list', 'share'], pet: ['tabs', 'form', 'route', 'donut', 'share'], cv: ['doc', 'form', 'pdf', 'lock', 'bell'],
     business: ['tabs', 'list', 'form', 'list', 'chart', 'share'], workout: ['tabs', 'plus', 'calendar', 'chart', 'form', 'share'], envelope: ['list', 'plus', 'chart', 'list'] };
   function paint() {
@@ -428,7 +429,7 @@
     for (var j = 0; j < n; j++) dots += '<i' + (j === i ? ' class="on"' : '') + '></i>';
     if (!last) {
       var s = t.steps[i];
-      c.innerHTML = '<div class="k"><span>' + t.name.toUpperCase() + '</span><span>' + (i + 1) + ' / ' + n + '</span></div><h3></h3><p></p><div class="bar"><div class="dots">' + dots + '</div><button type="button" class="skip" data-a="skip">건너뛰기</button>' + (i > 0 ? '<button type="button" data-a="prev">이전</button>' : '') + '<button type="button" class="pri" data-a="next">다음</button></div>';
+      c.innerHTML = '<div class="k"><span>' + (TKO[st.k] || t.name) + '</span><span>' + (i + 1) + ' / ' + n + '</span></div><h3></h3><p></p><div class="bar"><div class="dots">' + dots + '</div><button type="button" class="skip" data-a="skip">건너뛰기</button>' + (i > 0 ? '<button type="button" data-a="prev">이전</button>' : '') + '<button type="button" class="pri" data-a="next">다음</button></div>';
       c.querySelector('h3').textContent = s.t;
       /* 긴 글 대신 움직이는 그림 + 첫 문장만. 나머지는 「자세히」를 누르면 펼쳐집니다(대표 지시 2026-11-12) */
       var pe = c.querySelector('p'), full = String(s.d || ''), cut = full.search(/[.。]\s/), head = cut > 0 && cut < full.length - 2 ? full.slice(0, cut + 1) : full, rest = head === full ? '' : full.slice(cut + 1).trim();
@@ -439,7 +440,7 @@
         if (an && window.DS_ANIM) { var ad = document.createElement('div'); ad.className = 'anim'; ad.innerHTML = window.DS_ANIM(an, (sv && sv.dark) || '#C3B4F2'); c.insertBefore(ad, c.querySelector('h3')); }
       } catch (e) {}
     } else {
-      c.innerHTML = '<div class="k"><span>' + t.name.toUpperCase() + '</span><span>' + n + ' / ' + n + '</span></div><h3>이제 시작해 보세요</h3><p>핵심 기능을 둘러봤습니다. 언제든 왼쪽 아래 「?」 버튼이나 내 계정 &gt; 튜토리얼에서 다시 볼 수 있습니다.</p>'
+      c.innerHTML = '<div class="k"><span>' + (TKO[st.k] || t.name) + '</span><span>' + n + ' / ' + n + '</span></div><h3>이제 시작해 보세요</h3><p>핵심 기능을 둘러봤습니다. 언제든 왼쪽 아래 「?」 버튼이나 내 계정 &gt; 튜토리얼에서 다시 볼 수 있습니다.</p>'
         + (st.k === 'business'
           ? '<div class="cs"><b>어렵거나 잘 모르겠나요?</b><br>전문 컨설턴트가 1:1로 도와드리는 컨설팅(맞춤형 시작·데이터 옮기기)이 있습니다. 현재는 Business 서비스에서 받을 수 있습니다. 편하게 문의해 주세요.<button type="button" class="pri" data-a="consult" style="margin-top:8px">컨설팅 문의하기</button></div>'
           : '<div class="cs"><b>사용하다 궁금한 점이 있나요?</b><br>언제든 편하게 문의해 주세요. 커뮤니티에 질문을 남기거나, 메신저로 바로 문의하실 수 있습니다.<button type="button" class="pri" data-a="community" style="margin-top:8px">커뮤니티에 질문하기</button><button type="button" data-a="messenger">메신저로 문의하기</button></div>')

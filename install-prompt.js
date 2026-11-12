@@ -23,7 +23,7 @@
   var BK = document.documentElement.getAttribute('data-ds-brand') || '';
   var m = /^\/(asset|pet|cv|workout|envelope|business)\//.exec(location.pathname), SK = m ? m[1] : '';
   var SV = (window.DS_SERVICES || []).filter(function (x) { return x.key === SK; })[0];
-  var NAME = SV ? SV.name : 'DATASMITH', UID = '';
+  var NAME = SV ? (({ asset: '내 자산', pet: '반려동물', cv: '이력서', workout: '운동', envelope: '경조사', business: '매출·손익' })[SK] || SV.name) : 'DATASMITH', UID = '';
   function seen() { try { return !!(UID && localStorage.getItem('ds-a2hs:' + UID)); } catch (e) { return true; } }
   function markSeen() { try { if (UID) localStorage.setItem('ds-a2hs:' + UID, '1'); } catch (e) {} }
 
