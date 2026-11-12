@@ -76,6 +76,11 @@
           push(out, 'pet', nx, nm + ' ' + (v.name || '예방접종'), '접종 예정');
         });
         (Array.isArray(b.visits) ? b.visits : []).forEach(function (v) { if (v && v.date) push(out, 'pet', parse(v.date), nm + ' 병원' + (v.reason ? ' · ' + v.reason : ''), v.hospital || '병원'); });
+        /* 목욕·양치 기록(v3.15.3): 최근 400일 */
+        (Array.isArray(b.grooms) ? b.grooms : []).forEach(function (g) {
+          if (!g || !g.ts) return; var gd = new Date(g.ts); if (isNaN(+gd) || (Date.now() - gd) > 400 * 864e5) return;
+          push(out, 'pet', gd, nm + (g.kind === 'bath' ? ' 목욕' : ' 양치'), g.kind === 'bath' ? (g.how || '목욕') : (g.tartar ? '치석 ' + g.tartar : '양치'));
+        });
       });
     }), 'pet'));
     if (ok('cv')) jobs.push(safe(H.sb.schema('datasmith_cv').from('access_codes').select('label,expires_at,revoked').eq('owner_id', H.uid).eq('revoked', false).limit(200).then(function (r) {

@@ -88,6 +88,7 @@ window.PetSoft = (function () {
       <button class="sf-tile" data-act="route" data-v="health"><span class="sf-ico">${ic('leaf')}</span><span class="sf-k">배변</span><span class="sf-v">${pN}<small>번</small></span><span class="sf-d">${pN ? '오늘 기록 있습니다' : '오늘 기록 없습니다'}</span>${spark(p7)}</button>
     </div>
     ${(window.DS_PET_MEDS && window.DS_PET_MEDS.heroHtml) ? window.DS_PET_MEDS.heroHtml() : ''}
+    ${(window.DS_PET_GROOM && window.DS_PET_GROOM.heroHtml) ? window.DS_PET_GROOM.heroHtml() : ''}
     ${(vax || al) ? `<div class="sf-chips">${vax}${al}</div>` : ''}
     ${quick()}
   </section>`;

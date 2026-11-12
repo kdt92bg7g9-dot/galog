@@ -156,4 +156,6 @@ body,button,input,select,textarea,.topbar,.rail,.mobile-bar,.fab,.modal,.sheet,.
 /* v3.15.0 휴대폰: 아래에서 올라오는 창이 위쪽 메뉴 띠 밑으로 들어가 맨 위 칸(종류 고르기 등)이 가려지던 문제 — 창 높이를 띠 아래까지만 */
 @media (max-width:760px){
   .sheet{max-height:calc(100dvh - 136px)!important}
+  /* 가운데 뜨는 창도 같은 문제(위쪽 칸이 메뉴 띠에 가려짐) → 띠 아래로 내려서 띄웁니다 */
+  html body .modal,html body .modal.wide{top:calc(50% + 62px)!important;max-height:calc(100dvh - 156px)!important}
 }
