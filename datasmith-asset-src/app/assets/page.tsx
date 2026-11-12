@@ -12,6 +12,7 @@ import { formatKrw } from '@/lib/format';
 import AssetCard from '@/components/AssetCard';
 import BulkAssetsPanel from '@/components/BulkAssetsPanel';
 import { sortByHeldFirst } from '@/lib/assetOrder';
+import SegSelect from '@/components/SegSelect';
 
 export default function AssetsPage() {
   const [assets, setAssets] = useState<Asset[]>([]);
@@ -140,7 +141,7 @@ export default function AssetsPage() {
         </div>
 
         <div className="grid grid-cols-2 gap-2">
-          <select
+          <SegSelect
             value={category}
             onChange={(e) => setCategory(e.target.value)}
             aria-label="카테고리"
@@ -152,8 +153,8 @@ export default function AssetsPage() {
                 {CATEGORY_META[key].label}
               </option>
             ))}
-          </select>
-          <select
+          </SegSelect>
+          <SegSelect
             value={status}
             onChange={(e) => setStatus(e.target.value)}
             aria-label="상태"
@@ -165,7 +166,7 @@ export default function AssetsPage() {
                 {STATUS_META[key].label}
               </option>
             ))}
-          </select>
+          </SegSelect>
         </div>
       </div>
 

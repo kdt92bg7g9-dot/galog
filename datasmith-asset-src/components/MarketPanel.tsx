@@ -13,6 +13,7 @@ import { loadPrefs, marketSamplesFor, removeMarketSample, upsertMarketSample } f
 import { PRICE_BASIS_META, DOMESTIC_MARKETPLACES, OVERSEAS_MARKETPLACES, buildSearchQuery, buildOverseasQuery, newSampleId, priceStats, statsSentence, suggestPrice } from '@/lib/market';
 import { computeDepreciation, depMethodFields } from '@/lib/depreciation';
 import { formatKrw } from '@/lib/format';
+import SegSelect from '@/components/SegSelect';
 
 const SOURCE_OPTIONS = [
   '당근',
@@ -195,7 +196,7 @@ export default function MarketPanel({ asset }: { asset: Asset }) {
         <p className="sub-2 mt-1">표본 수에 따른 표시이며 가격 정확도·판매 성사를 보증하지 않습니다.</p>
       </div>
 
-      <label className="mt-3 block text-sm">보유 자산 상태 <select aria-label="시세 상태 점수" className="ml-2 border rounded p-2" value={score??''} onChange={e=>setScore(e.target.value?Number(e.target.value):undefined)}><option value="">미확인 · 보정 없음</option>{[10,9,8,7,6,5,4,3,2,1].map(n=><option key={n} value={n}>{n}/10</option>)}</select></label>
+      <label className="mt-3 block text-sm">보유 자산 상태 <SegSelect aria-label="시세 상태 점수" className="ml-2 border rounded p-2" value={score??''} onChange={e=>setScore(e.target.value?Number(e.target.value):undefined)}><option value="">미확인 · 보정 없음</option>{[10,9,8,7,6,5,4,3,2,1].map(n=><option key={n} value={n}>{n}/10</option>)}</SegSelect></label>
       {/* 3. 제안 가격 */}
       {suggestion ? (
         <div className="mt-2">
@@ -242,7 +243,7 @@ export default function MarketPanel({ asset }: { asset: Asset }) {
         </div>
 
         <div className="mt-2 grid grid-cols-2 gap-2">
-          <select
+          <SegSelect
             value={basis}
             onChange={(e) => setBasis(e.target.value as PriceBasis)}
             className="w-full min-w-0"
@@ -252,8 +253,8 @@ export default function MarketPanel({ asset }: { asset: Asset }) {
                 {b.short} · {b.label}
               </option>
             ))}
-          </select>
-          <select
+          </SegSelect>
+          <SegSelect
             value={source}
             onChange={(e) => setSource(e.target.value)}
             className="w-full min-w-0"
@@ -263,7 +264,7 @@ export default function MarketPanel({ asset }: { asset: Asset }) {
                 {s}
               </option>
             ))}
-          </select>
+          </SegSelect>
         </div>
 
         <input

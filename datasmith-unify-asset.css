@@ -299,3 +299,9 @@ main>section.card.card-pad:has(ul.grid.grid-cols-3).dsx-todo ul.mt-1:not(.grid){
 .bk-fold>summary::after{content:"";width:7px;height:7px;border-right:1.8px solid currentColor;border-bottom:1.8px solid currentColor;transform:rotate(45deg);opacity:.7;transition:transform .2s;margin-right:4px}
 .bk-fold[open]>summary::after{transform:rotate(-135deg)}
 .bk-fold[open]>summary{margin-bottom:10px}
+/* 버튼 줄로 바꾼 드롭다운(SegSelect) */
+.gm-chips.seg-sel{margin-top:4px;min-width:0}
+.seg-sel .gm-chip{min-height:34px;font-size:12.5px}
+.seg-sel .gm-chip:disabled{opacity:.45;cursor:default}
+.grid:has(> .seg-sel){grid-template-columns:minmax(0,1fr)!important}
+label:has(> .seg-sel){display:block}

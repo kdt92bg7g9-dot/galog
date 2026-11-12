@@ -693,7 +693,33 @@
     streak3: ['3일 연속', '#7FD1B9', '3일 연속 운동'], streak7: ['7일 연속', '#6FB7FF', '7일 연속 운동'], streak30: ['30일 연속', '#C3A1FF', '30일 연속 운동'],
     ses10: ['운동 10회', '#A5D6A7', '운동 10회 완료'], ses50: ['운동 50회', '#80CBC4', '운동 50회 완료'], ses100: ['운동 100회', '#F48FB1', '운동 100회 완료'],
     vol10t: ['누적 10톤', '#FFB74D', '누적 볼륨 10,000kg'], vol100t: ['누적 100톤', '#FF7043', '누적 볼륨 100,000kg'] };
-  function nm(nick, ttl) { var t = ttl && TITLES[ttl]; return (t ? '<span class="ttl" style="color:' + t[1] + '">[' + esc(t[0]) + ']</span> ' : '') + esc(nick || ''); }
+  /* 닉네임의 「나의 색」: 화면에 나온 닉네임들을 모아 한 번에 색을 물어보고(wk_colors), 받은 색을 그 자리에서 입힙니다.
+     서버 규칙(SQL 1111)이 없으면 조용히 지나가고 닉네임은 기본 색으로 보입니다. */
+  var NC = { map: {}, asked: {}, q: [], t: 0, off: false, mine: null };
+  function ncPaint() {
+    if (!(window.DS_ME && DS_ME.PALETTE)) return;
+    try { DS_ME.nameAttr && DS_ME.nameAttr('violet'); } catch (e) {}   /* 색 규칙(.ds-oc)을 화면에 한 번 심어 둡니다 */
+    var els = document.querySelectorAll('.wknk[data-nk]');
+    for (var i = 0; i < els.length; i++) {
+      var k = NC.map[els[i].getAttribute('data-nk')], p = null;
+      if (k) for (var j = 0; j < DS_ME.PALETTE.length; j++) if (DS_ME.PALETTE[j][0] === k) p = DS_ME.PALETTE[j];
+      if (p) { els[i].classList.add('ds-oc'); els[i].style.setProperty('--oc-d', p[2]); els[i].style.setProperty('--oc-l', p[3]); }
+    }
+  }
+  function ncFlush() {
+    NC.t = 0; var q = NC.q.splice(0, 200); if (!q.length || NC.off || !S.sb) { ncPaint(); return; }
+    if (NC.mine === null && S.com && S.com.cm && S.com.cm.enabled) { NC.mine = ''; try { NC.mine = localStorage.getItem('ds-me-color') || ''; } catch (e) {} Promise.resolve(S.sb.rpc('wk_color_set', { p_color: NC.mine || null })).then(function () {}, function () {}); }
+    Promise.resolve(S.sb.rpc('wk_colors', { p_nicks: q })).then(function (r) {
+      if (!r || r.error) { NC.off = true; return; }
+      var d = r.data || {}; Object.keys(d).forEach(function (k) { NC.map[k] = d[k]; }); ncPaint();
+    }, function () { NC.off = true; });
+  }
+  function nm(nick, ttl) {
+    var t = ttl && TITLES[ttl], n = nick || '';
+    if (n && !NC.asked[n]) { NC.asked[n] = 1; NC.q.push(n); }
+    if (!NC.t) NC.t = setTimeout(ncFlush, 120);
+    return (t ? '<span class="ttl" style="color:' + t[1] + '">[' + esc(t[0]) + ']</span> ' : '') + '<span class="wknk" data-nk="' + esc(n) + '">' + esc(n) + '</span>';
+  }
   function titleSync(quiet) {
     if (!(S.com.cm && S.com.cm.enabled)) return Promise.resolve();
     return S.sb.rpc('wk_titles_sync').then(function (r) {

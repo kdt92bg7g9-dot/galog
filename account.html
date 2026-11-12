@@ -415,7 +415,7 @@ $('btn-del').onclick=async function(){
 
 <div class="card rise d2">
   <h2>통합 백업 · 복원</h2>
-  <p class="sub">연결된 모든 서비스의 데이터를 백업 파일 하나로 내려받고, 한 번에 복원할 수 있습니다. 이 기기에 있는 Asset 사진도 함께 담깁니다. 복원하면 현재 데이터가 백업했을 때의 내용으로 바뀝니다. 백업 파일에는 서비스별 전체 데이터와 함께 일괄 등록·수정 처리 이력, 이전 데이터 변환 정보(출처·변환 방식·스키마 버전)도 들어 있고, 복원할 때 같이 돌아옵니다.<br><span style="color:#E45B5B">*단, CV의 데이터 복원은 <a href="mailto:admin@datasmith.co.kr?subject=%5BCV%20%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EB%B3%B5%EC%9B%90%20%EC%9A%94%EC%B2%AD%5D&amp;body=CV%20%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EB%B3%B5%EC%9B%90%EC%9D%84%20%EC%9A%94%EC%B2%AD%ED%95%A9%EB%8B%88%EB%8B%A4.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EB%B3%B5%EC%9B%90%EC%9D%B4%20%ED%95%84%EC%9A%94%ED%95%9C%20%EB%82%B4%EC%9A%A9%3A%20%0A%E2%80%94%20%EB%B0%B1%EC%97%85%20%ED%8C%8C%EC%9D%BC%20%EB%B3%B4%EC%9C%A0%20%EC%97%AC%EB%B6%80%3A%20" style="color:#E45B5B;font-weight:700;text-decoration:underline">관리팀</a>에 문의해 주세요.</span></p>
+  <p class="sub">연결된 모든 서비스의 데이터를 백업 파일 하나로 내려받고, 한 번에 복원할 수 있습니다. 이 기기에 있는 Asset 사진과 Pet 산책 코스·Workout 코스도 함께 담깁니다. 복원하면 현재 데이터가 백업했을 때의 내용으로 바뀝니다. 백업 파일에는 서비스별 전체 데이터와 함께 일괄 등록·수정 처리 이력, 이전 데이터 변환 정보(출처·변환 방식·스키마 버전)도 들어 있고, 복원할 때 같이 돌아옵니다.<br><span style="color:#E45B5B">*단, CV의 데이터 복원은 <a href="mailto:admin@datasmith.co.kr?subject=%5BCV%20%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EB%B3%B5%EC%9B%90%20%EC%9A%94%EC%B2%AD%5D&amp;body=CV%20%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EB%B3%B5%EC%9B%90%EC%9D%84%20%EC%9A%94%EC%B2%AD%ED%95%A9%EB%8B%88%EB%8B%A4.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EB%B3%B5%EC%9B%90%EC%9D%B4%20%ED%95%84%EC%9A%94%ED%95%9C%20%EB%82%B4%EC%9A%A9%3A%20%0A%E2%80%94%20%EB%B0%B1%EC%97%85%20%ED%8C%8C%EC%9D%BC%20%EB%B3%B4%EC%9C%A0%20%EC%97%AC%EB%B6%80%3A%20" style="color:#E45B5B;font-weight:700;text-decoration:underline">관리팀</a>에 문의해 주세요.</span></p>
   <div class="bk-row"><button id="btn-allexp" class="bk-btn">통합 백업 파일 내려받기</button><label for="file-allimp" id="lbl-allimp" class="bk-btn">통합 백업 파일 올리기 (복원)</label><input type="file" id="file-allimp" accept="application/json,.json" style="display:none"></div>
   <p id="allio-msg" style="font-size:12px;line-height:1.8;margin-top:10px;color:#8FE3B0;white-space:pre-wrap"></p>
 </div>
@@ -451,6 +451,8 @@ $('btn-del').onclick=async function(){
       try{var rx=await sb.rpc('ds_export_complete');if(!rx.error&&rx.data){r.data.complete=rx.data}else{r.data.meta=r.data.meta||{};(r.data.meta.warnings=r.data.meta.warnings||[]).push({table:'전체 보강 백업',note:'아직 준비되지 않아 기본 백업만 담김'})}}catch(eX){}
       var phNote='';
       try{var pu=(await sb.auth.getUser()).data.user.id,pe=await phExport(pu);if(pe.photos.length){r.data.asset_photos=pe.photos;phNote=' Asset 사진 '+pe.photos.length+'장을 함께 담았습니다.'+(pe.skipped?' (용량이 커서 '+pe.skipped+'장은 담지 못했습니다)':'')}}catch(eP){}
+      /* Pet 산책 코스(선·이미지)와 Workout 코스는 이 기기에만 있습니다(localStorage). 함께 담아 둡니다. Pet 접종 사진은 계정 기록 안에 들어 있어 이미 담깁니다. */
+      try{var dl={},dn=0,dsz=0;for(var di=0;di<localStorage.length;di++){var dk=localStorage.key(di);if(/^(ds\.walkroute\.|ds\.walkimg\.|wk-route\.|wk-route-idx$)/.test(dk)&&dk!=='ds.walkimg.up'){var dv=localStorage.getItem(dk)||'';if(dsz+dv.length>40*1024*1024)continue;dl[dk]=dv;dsz+=dv.length;dn++}}if(dn){r.data.device_local={note:'이 기기에만 있던 Pet 산책 코스·Workout 코스',items:dl};phNote+=' 산책·운동 코스 '+dn+'건을 함께 담았습니다.'}}catch(eD){}
       var blob=new Blob([JSON.stringify(r.data,null,2)],{type:'application/json'});
       var a=document.createElement('a');a.href=URL.createObjectURL(blob);
       var d=new Date(),p2=function(n){return (n<10?'0':'')+n};
@@ -483,6 +485,7 @@ $('btn-del').onclick=async function(){
       var LINK=' <a href="mailto:admin@datasmith.co.kr?subject=%5B%EA%B3%84%EC%A0%95%20%EB%AC%B8%EC%9D%98%5D&amp;body=%EA%B3%84%EC%A0%95%20%EA%B4%80%EB%A0%A8%20%EB%AC%B8%EC%9D%98%EC%9E%85%EB%8B%88%EB%8B%A4.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EB%AC%B8%EC%9D%98%20%EB%82%B4%EC%9A%A9%3A%20" style="color:#8FBFE3;font-weight:700;text-decoration:underline">관리팀</a>';
       var hadRes=cnt(ra.sections)>0||cnt(ra.items)>0||(ra.profile&&ra.profile.length>0);
       var phR='';if(obj&&Array.isArray(obj.asset_photos)&&obj.asset_photos.length){try{var pu2=(await sb.auth.getUser()).data.user.id,pi=await phImport(pu2,obj.asset_photos);phR=' Asset 사진 '+pi.n+'장을 이 기기에 되돌렸습니다.'+(pi.fail?' ('+pi.fail+'장은 되돌리지 못했습니다)':'')}catch(ePi){phR=' Asset 사진은 되돌리지 못했습니다.'}}
+      try{var dlo=obj&&obj.device_local&&obj.device_local.items,dr=0;if(dlo&&typeof dlo==='object'){Object.keys(dlo).forEach(function(k){if(/^(ds\.walkroute\.|ds\.walkimg\.|wk-route\.|wk-route-idx$)/.test(k)&&typeof dlo[k]==='string'&&localStorage.getItem(k)===null){try{localStorage.setItem(k,dlo[k]);dr++}catch(eQ){}}});if(dr)phR+=' 산책·운동 코스 '+dr+'건을 이 기기에 되돌렸습니다.'}}catch(eDl){}
       var msg,okFlag;
       if(hadRes){msg='Asset와 Pet 데이터는 복원했지만, CV 데이터는 복원하지 못했습니다. 백업 파일은 잘 보관해 두시고'+LINK+'에 문의해 주세요.';okFlag=false;}
       else{msg='복원이 끝났습니다.'+bizNote+wkNote+envNote+phR;okFlag=!(bizNote||wkNote||envNote);}

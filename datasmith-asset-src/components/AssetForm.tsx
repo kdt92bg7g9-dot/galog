@@ -28,6 +28,7 @@ import {
   contractInfo,
 } from '@/lib/fixedCost';
 import type { BillingCycle, CashKind, LoanRepaymentKey } from '@/lib/types';
+import SegSelect from '@/components/SegSelect';
 
 type FormState = {
   name: string;
@@ -662,7 +663,7 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
             </Field>
           ) : null}
           <Field label="결제 주기">
-            <select
+            <SegSelect
               value={form.amountVariability === 'variable' ? 'monthly' : form.amountVariability === 'yearly' ? 'yearly' : form.billingCycle}
               onChange={(e) => set('billingCycle', e.target.value as BillingCycle)}
               disabled={form.amountVariability === 'variable' || form.amountVariability === 'yearly'}
@@ -673,7 +674,7 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
                   {c.label}
                 </option>
               ))}
-            </select>
+            </SegSelect>
           </Field>
           {form.amountVariability !== 'variable' ? (
             <Field label="약정(계약) 기간 · 선택">
@@ -800,7 +801,7 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
             </Field>
           </div>
           <Field label="상환 방식">
-            <select
+            <SegSelect
               value={form.loanRepayment}
               onChange={(e) => set('loanRepayment', e.target.value as LoanRepaymentKey)}
               className="w-full"
@@ -810,7 +811,7 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
                   {m.label}
                 </option>
               ))}
-            </select>
+            </SegSelect>
           </Field>
           <p className="sub-2">{LOAN_REPAYMENTS.find((m) => m.key === form.loanRepayment)?.help}</p>
           <div className="rounded-[8px] bg-slate-50 px-3 py-2.5">
@@ -838,7 +839,7 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
         <section className="space-y-3 card card-pad">
           <h2 className="h-sec">예금 정보</h2>
           <Field label="종류">
-            <select
+            <SegSelect
               value={form.cashKind}
               onChange={(e) => set('cashKind', e.target.value as CashKind | '')}
               className="w-full"
@@ -849,7 +850,7 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
                   {k.label}
                 </option>
               ))}
-            </select>
+            </SegSelect>
           </Field>
           <Field label="연 이자율 · 선택 (%)">
             <input
@@ -1002,7 +1003,7 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
       <section className="space-y-3 card card-pad">
         <h2 className="h-sec">상태 · 메모</h2>
         <Field label="자산 상태">
-          <select
+          <SegSelect
             value={form.status}
             onChange={(e) => set('status', e.target.value as AssetStatus)}
             className="w-full"
@@ -1012,7 +1013,7 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
                 {STATUS_META[key].label}
               </option>
             ))}
-          </select>
+          </SegSelect>
         </Field>
         {profile.showLocation ? (
         <Field label="보관 위치">

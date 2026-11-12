@@ -10,6 +10,7 @@ import {priceStats,suggestPrice} from '@/lib/market';
 import {formatKrw} from '@/lib/format';
 import type { Asset, DisposalCase, DisposalTradeMethod } from '@/lib/types';
 import { DEFAULT_DELIVERY_NOTE, OWNER_STAGES, TRADE_METHODS, buildListingDraft, draftGaps, draftLength } from '@/lib/listing';
+import SegSelect from '@/components/SegSelect';
 
 
 
@@ -126,7 +127,7 @@ export default function ListingComposer({
 
       <label className="mt-3 block">
         <span className="mb-1.5 block text-[12px] font-medium text-slate-600">내 구매 순서</span>
-        <select
+        <SegSelect
           aria-label="내 구매 순서"
           value={record.ownerStage ?? ''}
           onChange={(e) => onChange({ ownerStage: e.target.value || undefined })}
@@ -139,7 +140,7 @@ export default function ListingComposer({
               {o === '모름' ? o : o.replace('차', '')}
             </option>
           ))}
-        </select>
+        </SegSelect>
       </label>
 
       <label className="mt-3 block">

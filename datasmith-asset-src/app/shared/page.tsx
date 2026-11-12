@@ -19,6 +19,7 @@ import { isDoneStatus, toneForCard } from '@/lib/assetOrder';
 import CommentPanel from '@/components/CommentPanel';
 import PinnedComment from '@/components/PinnedComment';
 import TransferPanel from '@/components/TransferPanel';
+import SegSelect from '@/components/SegSelect';
 
 /** 판매·기부·폐기로 끝난 공유 항목은 목록 최하단로 (같은 무리 안 순서는 그대로) */
 function sortShared(list: SharedItem[]): SharedItem[] {
@@ -180,7 +181,7 @@ export default function SharedPage() {
                     </label>
                     <label className="block">
                       <span className="h-cap">상태</span>
-                      <select
+                      <SegSelect
                         value={draft.status}
                         onChange={(e) => setDraft({ ...draft, status: e.target.value as AssetStatus })}
                         className="mt-1 w-full rounded-[9px] border border-slate-300 bg-white px-3 py-2.5 text-[13.5px]"
@@ -190,7 +191,7 @@ export default function SharedPage() {
                             {STATUS_META[s]?.label ?? s}
                           </option>
                         ))}
-                      </select>
+                      </SegSelect>
                     </label>
                     <label className="block">
                       <span className="h-cap">메모</span>

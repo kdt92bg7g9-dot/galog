@@ -46,6 +46,7 @@ import {todayString} from '@/lib/depreciation';
 import {computeUsageCost} from '@/lib/usageCost';
 import ListingComposer from '@/components/ListingComposer';
 import TransferPanel from '@/components/TransferPanel';
+import SegSelect from '@/components/SegSelect';
 
 function Wizard() {
   const searchParams = useSearchParams();
@@ -423,7 +424,7 @@ function Wizard() {
 
             <label className="mt-3 block">
               <span className="mb-1.5 block text-[12px] font-medium text-slate-600">인계 방법</span>
-              <select
+              <SegSelect
                 value={d.pickupMethod ?? 'none'}
                 onChange={(e) => patch({ pickupMethod: e.target.value as DisposalPickupMethod })}
                 className="w-full rounded-[9px] border border-slate-300 px-3 py-2.5 text-[15px]"
@@ -433,7 +434,7 @@ function Wizard() {
                     {o.label}
                   </option>
                 ))}
-              </select>
+              </SegSelect>
             </label>
 
             {spec.requires.schedule ? (

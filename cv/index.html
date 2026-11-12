@@ -257,6 +257,17 @@ textarea{resize:vertical;min-height:96px;line-height:1.7}
 .pagehead h1{font-family:var(--serif);font-size:27px;font-weight:500;letter-spacing:-.03em;margin:6px 0 0;line-height:1.3}
 .pagehead p{font-size:12.5px;color:var(--muted);margin:6px 0 0;line-height:1.7;max-width:56ch}
 .pagehead__acts{display:flex;gap:8px;flex-wrap:wrap}
+.pagehead.ph2{align-items:center;padding-bottom:12px;margin-bottom:16px;gap:10px}
+.ph2__t{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;flex:0 1 auto}
+.ph2__t:has(.phi[open]){flex:1 1 100%}
+.pagehead.ph2 .pagehead__acts{flex:1 1 auto;justify-content:flex-end;align-items:center}
+.ph2__t h1{margin:0}
+body:has(#ds-crumb) .ph2__t h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.phi>summary{list-style:none;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;border:1.3px solid currentColor;font:italic 700 12px/1 Georgia,serif;color:var(--muted);cursor:pointer}
+.phi>summary::-webkit-details-marker{display:none}
+.phi[open]{flex:0 0 100%}.phi[open]>summary{color:var(--accent,currentColor);margin-bottom:6px}
+.phi p{margin:0;font-size:12.5px;line-height:1.7;color:var(--muted);max-width:60ch}
+body:has(#ds-crumb) .pagehead.ph2:not(:has(.pagehead__acts)):not(:has(.phi)){display:none}
 
 .panel{background:var(--surface);border:1px solid var(--line);padding:24px}
 .panel + .panel{margin-top:18px}
@@ -2872,8 +2883,9 @@ function cvGlance() {
   } catch (e) { return ""; }
 }
 function pageHead(title, desc, acts) {
-  return '<div class="pagehead"><div><p class="eyebrow" style="margin:0">Admin</p><h1>' + title + "</h1>" +
-    (desc ? "<p>" + desc + "</p>" : "") + "</div>" +
+  /* 제목은 위쪽 길잡이 줄(‹ 입력 · 제목)에 이미 있어 겹치지 않게 하고, 긴 설명은 ⓘ 안에 넣습니다(대표 지시: 글 줄이기). */
+  return '<div class="pagehead ph2"><div class="ph2__t"><h1>' + title + "</h1>" +
+    (desc ? '<details class="phi"><summary aria-label="설명 보기">i</summary><p>' + desc + "</p></details>" : "") + "</div>" +
     (acts ? '<div class="pagehead__acts">' + acts + "</div>" : "") + "</div>";
 }
 

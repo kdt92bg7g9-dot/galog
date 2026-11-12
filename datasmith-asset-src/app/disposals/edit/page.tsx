@@ -34,6 +34,7 @@ import type { MoneyKey } from '@/lib/disposal';
 import { applyEdit, wasEdited } from '@/lib/disposalEdit';
 import { DISPOSAL_METHODS, DISPOSAL_METHOD_ORDER } from '@/lib/disposal';
 import { formatKrw, formatSignedKrw } from '@/lib/format';
+import SegSelect from '@/components/SegSelect';
 
 function Editor() {
   const params = useSearchParams();
@@ -177,7 +178,7 @@ function Editor() {
       {/* 방법 */}
       <section className="card card-pad">
         <h3 className="h-sec">방법</h3>
-        <select
+        <SegSelect
           value={draft.method}
           onChange={(e) => patch({ method: e.target.value as DisposalCase['method'], transferKind: undefined })}
           className="mt-2 w-full rounded-[9px] border border-slate-300 bg-white px-3 py-2.5 text-[15px]"
@@ -187,7 +188,7 @@ function Editor() {
               {DISPOSAL_METHODS[k].label}
             </option>
           ))}
-        </select>
+        </SegSelect>
 
         {spec.requires.transferKind ? (
           <div className="mt-2.5 grid grid-cols-2 gap-2">
@@ -288,7 +289,7 @@ function Editor() {
 
         <label className="mt-2 block">
           <span className="mb-1 block text-[11.5px] font-semibold text-slate-600">인계 방법</span>
-          <select
+          <SegSelect
             value={draft.pickupMethod ?? 'none'}
             onChange={(e) => patch({ pickupMethod: e.target.value as DisposalPickupMethod })}
             className="w-full rounded-[9px] border border-slate-300 bg-white px-3 py-2.5 text-[15px]"
@@ -298,7 +299,7 @@ function Editor() {
                 {o.label}
               </option>
             ))}
-          </select>
+          </SegSelect>
         </label>
 
         <label className="mt-2 block">
@@ -339,7 +340,7 @@ function Editor() {
 
         <label className="mt-2.5 block">
           <span className="mb-1 block text-[11.5px] font-semibold text-slate-600">증빙 종류</span>
-          <select
+          <SegSelect
             value={draft.proofType ?? ''}
             onChange={(e) => patch({ proofType: (e.target.value || undefined) as DisposalProofType })}
             className="w-full rounded-[9px] border border-slate-300 bg-white px-3 py-2.5 text-[15px]"
@@ -350,7 +351,7 @@ function Editor() {
                 {o.label}
               </option>
             ))}
-          </select>
+          </SegSelect>
         </label>
 
         <label className="mt-2 block">
