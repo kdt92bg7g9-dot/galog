@@ -340,9 +340,9 @@ body:has(#ds-crumb) .pagehead.ph2:not(:has(.pagehead__acts)):not(:has(.phi)){dis
 @keyframes fade{from{opacity:0}to{opacity:1}}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 
-#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:2147480500;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
 .toast{
-  background:var(--ink);color:#fff;font-size:12.5px;padding:11px 18px;border-radius:6px;
+  background:#17171A;color:#F4F3EF;border:1px solid rgba(244,243,239,.22);font-size:13px;padding:11px 18px;border-radius:10px;   /* 색 고정: 어두운 화면에서 흰 바탕에 흰 글씨가 되던 문제(2026-11-12) */
   box-shadow:0 12px 30px -12px rgba(0,0,0,.5);animation:toastin .22s ease;max-width:88vw;text-align:center;
 }
 @keyframes toastin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -1240,6 +1240,8 @@ textarea.input,.input--area{
 .pv-bar--out .pv-bar__t{display:block!important;white-space:normal;flex:1 1 100%;text-align:center;opacity:.9;line-height:1.5;font-size:12.5px}
 .pv-bar--out{background:#17171A!important;border:1px solid rgba(244,243,239,.18);box-shadow:0 18px 44px -12px rgba(0,0,0,.7);padding:14px 14px 12px!important}
 .pv-bar--out .pv-bar__t{color:#F4F3EF!important;opacity:1!important;font-weight:600}
+/* 창(메일 쓰기 등)이 열려 있는 동안에는 아래 띠를 숨깁니다 — 창의 버튼과 겹쳐 보이던 문제(2026-11-12 대표 지시) */
+body.has-modal .pv-bar{display:none!important}
 .pv-bar--out .pv-bar__b{flex:1 1 0;min-height:46px;height:46px;border-radius:999px!important;font-size:14px!important;font-weight:700!important;background:#C0CE7A!important;color:#111!important;border:1px solid #C0CE7A!important}
 .pv-bar--out .pv-bar__b--line{flex:0 1 auto;background:transparent!important;color:#F4F3EF!important;border:1px solid rgba(244,243,239,.35)!important;font-weight:600!important}
 .mlseg{display:flex;flex-wrap:wrap;gap:8px}
@@ -1669,7 +1671,7 @@ function toast(msg) {
 function openModal(html) {
   const root = $("#modal-root");
   root.innerHTML = '<div class="modal" data-backdrop><div class="modal__card" role="dialog" aria-modal="true">' + html + "</div></div>";
-  document.body.style.overflow = "hidden";
+  document.body.style.overflow = "hidden"; document.body.classList.add("has-modal");
   try { applyChrome(root); } catch (e) {}
   const bd = root.firstElementChild;
   bd.addEventListener("mousedown", (e) => { if (e.target === bd) closeModal(); });
@@ -1678,7 +1680,7 @@ function openModal(html) {
 function onEsc(e) { if (e.key === "Escape") closeModal(); }
 function closeModal() {
   $("#modal-root").innerHTML = "";
-  document.body.style.overflow = "";
+  document.body.style.overflow = ""; document.body.classList.remove("has-modal");
   document.removeEventListener("keydown", onEsc);
 }
 async function copyText(t) {
