@@ -17,7 +17,24 @@
     var x = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLo / 2) * Math.sin(dLo / 2);
     return 2 * R * Math.asin(Math.sqrt(x));
   }
-  function persist() { lsSet(ROUTE, JSON.stringify({ pts: T.pts, km: T.km, gap: T.gap })); }
+  function persist() { lsSet(ROUTE, JSON.stringify({ pts: T.pts, km: T.km, gap: T.gap })); shareKm(); }
+  /* 다른 브라우저·다른 기기로 옮겨 가도 「지금까지 걸은 거리」가 0으로 돌아가지 않게, 거리 숫자만 계정의 진행 중 산책에 함께 적어 둡니다(좌표는 보내지 않음 — 처리방침 그대로).
+     · 옮겨 간 쪽은 그 숫자에서 이어서 더합니다. 옮기는 사이의 구간은 위치를 읽지 못해 더하지 않습니다(직선으로 잇지 않음 — 두 번 세지 않으려고).
+     · 계정 저장은 45초에 한 번까지만(서버를 자주 부르지 않게). 2026-11-12 대표 지시 */
+  function shareKm() {
+    try {
+      if (typeof S === 'undefined' || !S.walkActive) return;
+      var g = +S.walkActive.gkm || 0; if (T.km > g + 0.005) { S.walkActive.gkm = +T.km.toFixed(3); S.walkActive.ggap = Math.round(T.gap); }
+      else return;
+      var now = Date.now(); if (now - (T.sv || 0) > 45000 && typeof save === 'function') { T.sv = now; save(); }
+    } catch (e) {}
+  }
+  function adoptKm() {
+    try {
+      if (typeof S === 'undefined' || !S.walkActive) return;
+      var g = +S.walkActive.gkm || 0; if (g > T.km + 0.005) { T.km = g; T.gap = Math.max(T.gap, +S.walkActive.ggap || 0); T.skip = 1; }
+    } catch (e) {}
+  }
   /* 같은 브라우저에서 Pet 을 다른 탭으로 또 열었을 때: 더 길게 기록한 쪽의 코스를 이어받습니다.
      (예전에는 뒤에 있던 탭이 자기 짧은 코스로 덮어써서, 탭을 옮겨 다니면 코스가 사라졌습니다 — 2026-11-12 대표 산책에서 확인) */
   function adopt() {
@@ -26,6 +43,7 @@
       var mine = T.pts.length ? T.pts[T.pts.length - 1][2] : 0, theirs = cur.pts.length ? cur.pts[cur.pts.length - 1][2] : 0;
       if (cur.pts.length > T.pts.length || theirs > mine) { T.pts = cur.pts; T.km = cur.km || 0; T.gap = cur.gap || 0; }
     } catch (e) {}
+    adoptKm();
   }
   function onPos(p) {
     var c = p.coords, acc = c.accuracy || 999, pt = [c.latitude, c.longitude, p.timestamp || Date.now()];
@@ -33,7 +51,8 @@
     if (acc > 60) { live(); return; }
     adopt();                      // 부정확한 위치는 버림(40→60m: 건물 사이·흐린 날 신호에서도 코스가 남도록)
     var prev = T.pts[T.pts.length - 1];
-    if (!prev) { T.pts.push(pt); persist(); live(); return; }
+    if (!prev) { T.skip = 0; T.pts.push(pt); persist(); live(); return; }
+    if (T.skip) { T.skip = 0; T.pts.push(pt); persist(); live(); return; }   /* 다른 브라우저에서 이어받은 직후의 첫 위치: 거리는 더하지 않고 점만 찍음 */
     var d = hav(prev, pt), dt = Math.max(1, (pt[2] - prev[2]) / 1000);
     if (d < Math.max(6, acc * 0.5)) { live(); return; }    // 제자리 흔들림
     if (d / dt > 12) { live(); return; }                   // 비정상 도약(시속 43km 초과)
@@ -98,6 +117,7 @@
     if (typeof S === 'undefined' || !S.walkActive || T.on || !(pref() === 'on' || S.walkActive.gps) || !supported()) return;   // 이번 산책을 위치로 시작했다면 설정과 상관없이 이어서
     var cur = null; try { cur = JSON.parse(lsGet(ROUTE) || 'null'); } catch (e) {}
     if (cur && Array.isArray(cur.pts)) { T.pts = cur.pts; T.km = cur.km || 0; T.gap = cur.gap || 0; } else { T.pts = []; T.km = 0; T.gap = 0; }
+    adoptKm();
     watch();
   }
   function simplify(pts, max) {
@@ -112,10 +132,12 @@
       var cur = null; try { cur = JSON.parse(lsGet(ROUTE) || 'null'); } catch (e) {}
       if (cur && Array.isArray(cur.pts) && cur.pts.length >= 2) { T.pts = cur.pts; T.km = cur.km || 0; T.gap = cur.gap || 0; was = true; }
     }
-    var km = T.km, pts = T.pts.slice(), gapMin = Math.round(T.gap / 60);
+    adoptKm();
+    var km = T.km, pts = T.pts.slice(), gapMin = Math.round(T.gap / 60), shared = km > 0;
     T.pts = []; T.km = 0; T.gap = 0; lsDel(ROUTE);
     if (pts.length === 1) pts.push(pts[0].slice());   // 제자리에서 마쳐도 위치 한 점은 저장(0m 코스)
-    return was && pts.length >= 2 ? { km: +km.toFixed(2), pts: pts, gapMin: gapMin } : null;
+    T.skip = 0;
+    return (was && pts.length >= 2) || (wantStored && shared) ? { km: +km.toFixed(2), pts: pts, gapMin: gapMin } : null;
   }
   function saveRoute(walkId, pts) {
     if (!walkId || !pts || pts.length < 2) return;
