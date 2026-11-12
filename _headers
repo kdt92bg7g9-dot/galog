@@ -46,6 +46,9 @@
 /brand/datasmith-on-light.svg
   Cache-Control: public, max-age=2592000
 
+/brand/doc.css
+  Cache-Control: public, max-age=31536000, immutable
+
 /business/app.css
   Cache-Control: public, max-age=31536000, immutable
 
