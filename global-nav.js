@@ -434,7 +434,7 @@ function __dsMountSvc() {
   /* ===== 로그인 직후 멤버십 상태 알림 (실제 DB 기준 · 5초 후 자동 소멸) ===== */
   var TIER_KO = { free:'입문', plus:'견습', premium:'숙련', elite:'장인', master:'명장', business:'Business', super:'대장' };
   var TIER_COL = { super:'#F2D98A', master:'#F2D98A', elite:'#E3C98F', premium:'#C9B8E8', plus:'#8FBFE3', free:'#8E8D8A', business:'#E8B04B' };
-  var SVC_KO = { asset:'Asset', pet:'Pet', cv:'CV', workout:'Workout', business:'Business', envelope:'Envelope' };
+  var SVC_KO = { asset:'내 자산 (Asset)', pet:'반려동물 (Pet)', cv:'이력서 (CV)', workout:'운동 (Workout)', business:'매출·손익 (Business)', envelope:'경조사 (Envelope)' };
   function showToast(html, ms) {
     try {
       var prev = document.getElementById('ds-navtoast');
@@ -725,7 +725,7 @@ function __dsMountCbar() {
      · 항목 클릭 → 읽음 처리 후 해당 서비스 화면(href)으로 이동. 「모두 읽음」 지원.
      · 벨은 원래 <a href="/?panel=notif"> (JS 미동작 시 폴백 링크로 남깁니다). */
   var pop = null, popOpen = false, popItems = null, popLoaded = false;
-  function popSvc(s) { return ({ asset: 'Asset', pet: 'Pet', cv: 'CV', workout: 'Workout', business: 'Business', envelope: 'Envelope', os: 'DATASMITH' })[s] || 'DATASMITH'; }
+  function popSvc(s) { return ({ asset: '내 자산 (Asset)', pet: '반려동물 (Pet)', cv: '이력서 (CV)', workout: '운동 (Workout)', business: '매출·손익 (Business)', envelope: '경조사 (Envelope)', os: 'DATASMITH' })[s] || 'DATASMITH'; }
   function popEsc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
