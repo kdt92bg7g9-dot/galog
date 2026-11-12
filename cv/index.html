@@ -1242,6 +1242,20 @@ textarea.input,.input--area{
 .pv-bar--out .pv-bar__t{color:#F4F3EF!important;opacity:1!important;font-weight:600}
 /* 창(메일 쓰기 등)이 열려 있는 동안에는 아래 띠를 숨깁니다 — 창의 버튼과 겹쳐 보이던 문제(2026-11-12 대표 지시) */
 body.has-modal .pv-bar{display:none!important}
+/* v3.14.96 PDF 테마 색(2026-11-12 대표 지시): 내보낼 때 고른 색으로 선·굵은 글씨·단추를 맞춥니다. 인쇄·PDF 를 만드는 동안에만 html[data-cv-acc] 가 붙습니다(값은 모두 #색상 — PDF 그리는 도구가 읽을 수 있게) */
+html[data-cv-acc][data-cv-acc][data-cv-acc] body article.doc.doc{--navy:var(--cv-acc);--navy-soft:var(--cv-soft);--line:var(--cv-line2);--line-2:var(--cv-line);--ink:#111111;--ink2:#333333;--ink3:#666666;--muted:#666666;--surface:#ffffff;--paper:#ffffff;--paper-2:#ffffff;color:#111111!important;background:#ffffff!important}
+/* 화면 모드(어두움)가 어떤 값이든 문서 안은 흰 바탕·검은 글씨로 고정합니다 */
+html[data-cv-acc][data-cv-acc][data-cv-acc] body article.doc.doc *{color:#111111!important;background-color:transparent!important;box-shadow:none!important;text-shadow:none!important;border-color:var(--cv-line2)!important}
+html[data-cv-acc][data-cv-acc][data-cv-acc] body article.doc.doc :is(.sum__k,.sum__when,.tl__when,.tl__period,.hero__contact dt,.hero__contact span,small,.muted,time){color:#555555!important}
+html[data-cv-acc][data-cv-acc][data-cv-acc] body article.doc.doc :is(b,strong,h1,h2,h3,h4,.hero__name,.sum__t,.tl__t,.tl__title,.card__t,.card__title,.sec__title,.tl__org,.card__org,.sec__no){color:var(--cv-ink)!important}
+html[data-cv-acc][data-cv-acc][data-cv-acc] body article.doc.doc :is(.rel__a,.tl__link,.tl__tags span,.tl__tags a,.card__meta a){color:var(--cv-acc)!important;border-color:var(--cv-line)!important}
+html[data-cv-acc][data-cv-acc][data-cv-acc] body article.doc.doc :is(.hero,.sec,.sec__head,.sum,.sum__grp,.tl__item,.card,.notice,hr){border-color:var(--cv-line)!important}
+html[data-cv-acc][data-cv-acc][data-cv-acc] body article.doc.doc .sec__rule{background-color:var(--cv-line)!important}
+html[data-cv-acc],html[data-cv-acc] body,html[data-cv-acc] .docwrap{background:#ffffff!important}
+.pv-acc{display:flex;flex:1 1 100%;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.pv-acc__l{font-size:12px;color:#F4F3EF;opacity:.8}
+.pv-acc button{width:30px;height:30px;border-radius:50%;border:2px solid rgba(244,243,239,.25);padding:0;cursor:pointer;background:var(--c)}
+.pv-acc button[aria-pressed="true"]{border-color:#F4F3EF;box-shadow:0 0 0 2px #17171A,0 0 0 4px #F4F3EF}
 .pv-bar--out .pv-bar__b{flex:1 1 0;min-height:46px;height:46px;border-radius:999px!important;font-size:14px!important;font-weight:700!important;background:#C0CE7A!important;color:#111!important;border:1px solid #C0CE7A!important}
 .pv-bar--out .pv-bar__b--line{flex:0 1 auto;background:transparent!important;color:#F4F3EF!important;border:1px solid rgba(244,243,239,.35)!important;font-weight:600!important}
 .mlseg{display:flex;flex-wrap:wrap;gap:8px}
@@ -2678,7 +2692,7 @@ function viewDoc() {
 
   const nav = secs.map((s, i) => '<a href="#sec-' + esc(s.id) + '" data-nav><i>' + String(i + 1).padStart(2, "0") + "</i><span>" + esc(s.title) + "</span></a>").join("");
 
-  return chrome((adminMode ? (ui.out ? '<div class="pv-bar pv-bar--out ir-btn" role="region" aria-label="보내기 전 검토"><span class="pv-bar__t">' + (ui.out === "mail" ? "지금 보이는 이 이력서가 그대로 보내집니다. 내용을 검토한 뒤 계속하시길 바랍니다." : "지금 보이는 이 이력서를 PDF 파일로 저장합니다.") + '</span><button type="button" class="pv-bar__b pv-bar__b--line" data-act="back-admin">← 돌아가서 고치기</button><button type="button" class="pv-bar__b" data-act="' + (ui.out === "mail" ? "mail-open" : "print") + '">' + (ui.out === "mail" ? "이 내용으로 메일 쓰기" : "PDF로 저장") + '</button></div>' : '<div class="pv-bar ir-btn" role="region" aria-label="관리자 미리보기"><span class="pv-bar__t">관리자 미리보기 중</span><button type="button" class="pv-bar__b" data-act="back-admin">← 관리자로 돌아가기</button></div>') : "") + '<div class="docwrap"' + (isRTL(LANG) ? ' dir="rtl"' : "") + '>' +
+  return chrome((adminMode ? (ui.out ? '<div class="pv-bar pv-bar--out ir-btn" role="region" aria-label="보내기 전 검토"><span class="pv-bar__t">' + (ui.out === "mail" ? "지금 보이는 이 이력서가 그대로 보내집니다. 내용을 검토한 뒤 계속하시길 바랍니다." : "지금 보이는 이 이력서를 PDF 파일로 저장합니다. 흰 바탕에 검은 글씨로 저장됩니다. 선과 굵은 글씨의 색을 골라 보시길 바랍니다(지금 보이는 모습 그대로 저장됩니다).") + '</span>' + (ui.out === "mail" ? "" : pdfAccBar()) + '<button type="button" class="pv-bar__b pv-bar__b--line" data-act="back-admin">← 돌아가서 고치기</button><button type="button" class="pv-bar__b" data-act="' + (ui.out === "mail" ? "mail-open" : "print") + '">' + (ui.out === "mail" ? "이 내용으로 메일 쓰기" : "PDF로 저장") + '</button></div>' : '<div class="pv-bar ir-btn" role="region" aria-label="관리자 미리보기"><span class="pv-bar__t">관리자 미리보기 중</span><button type="button" class="pv-bar__b" data-act="back-admin">← 관리자로 돌아가기</button></div>') : "") + '<div class="docwrap"' + (isRTL(LANG) ? ' dir="rtl"' : "") + '>' +
     '<div class="mobilebar"><div class="mobilebar__top">' +
       '<span class="mobilebar__name">' + esc(p.full_name || "이력서") + "</span>" +
       '<span class="eyebrow" style="font-size:9px">' + (adminMode ? "미리보기" : "보는 중") + "</span></div>" +
@@ -2778,6 +2792,31 @@ function loadScriptOnce(src) {
     document.head.appendChild(sc);
   });
 }
+/* PDF 테마 색: 고른 색은 이 기기에만 기억합니다 */
+const PDF_ACCS = [["", "기본", "#111111"], ["#1F3A5F", "남색", "#1F3A5F"], ["#0F5F5A", "청록", "#0F5F5A"], ["#5F6E1E", "올리브", "#5F6E1E"], ["#8C3A26", "버건디", "#8C3A26"], ["#4B3B8F", "보라", "#4B3B8F"], ["#4A4F57", "회색", "#4A4F57"]];
+function pdfAcc() { try { const v = localStorage.getItem("cv-pdf-acc") || ""; return PDF_ACCS.some((a) => a[0] === v) ? v : ""; } catch (e) { return ""; } }
+function pdfAccBar() { const cur = pdfAcc(); return '<span class="pv-acc" role="group" aria-label="PDF 테마 색"><span class="pv-acc__l">테마 색</span>' + PDF_ACCS.map((a) => '<button type="button" data-act="pdf-acc" data-v="' + a[0] + '" style="--c:' + a[2] + '" aria-pressed="' + (cur === a[0]) + '" aria-label="' + a[1] + '" title="' + a[1] + '"></button>').join("") + "</span>"; }
+function pdfMix(hex, t) { const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255, m = (c) => Math.round(c + (255 - c) * t), h = (c) => ("0" + c.toString(16)).slice(-2); return "#" + h(m(r)) + h(m(g)) + h(m(b)); }
+/* 인쇄·PDF 를 만드는 문서(de)에 밝은 화면과 테마 색을 입히고, 되돌리는 함수를 돌려줍니다 */
+function pdfSkin(de, live) {
+  const keep = { a: de.getAttribute("data-ds-theme"), b: de.getAttribute("data-theme"), c: de.style.colorScheme, d: de.getAttribute("data-cv-acc") }, acc = pdfAcc() || "#111111";
+  if (!live) { de.setAttribute("data-ds-theme", "light"); de.setAttribute("data-theme", "light"); de.style.colorScheme = "light"; }
+  de.setAttribute("data-cv-acc", "1");
+  de.style.setProperty("--cv-acc", acc); de.style.setProperty("--cv-ink", acc); de.style.setProperty("--cv-line", pdfMix(acc, pdfAcc() ? 0.55 : 0.72)); de.style.setProperty("--cv-line2", pdfMix(acc, 0.82)); de.style.setProperty("--cv-soft", pdfMix(acc, 0.92));
+  return function () {
+    (live ? [["data-cv-acc", null]] : [["data-ds-theme", keep.a], ["data-theme", keep.b], ["data-cv-acc", keep.d]]).forEach((x) => { if (x[1] == null) de.removeAttribute(x[0]); else de.setAttribute(x[0], x[1]); });
+    if (!live) de.style.colorScheme = keep.c || ""; ["--cv-acc", "--cv-ink", "--cv-line", "--cv-line2", "--cv-soft"].forEach((k) => de.style.removeProperty(k));
+  };
+}
+window.__cvPdfSkin = pdfSkin;
+/* 「PDF로 저장」 검토 화면에서는 저장될 모습(흰 바탕 + 고른 색)을 미리 보여 줍니다. 그 화면을 벗어나면 원래대로 */
+let pdfLiveOff = null;
+function pdfLiveSync() {
+  const want = !!(ui && ui.out === "export");
+  if (pdfLiveOff) { try { pdfLiveOff(); } catch (e) {} pdfLiveOff = null; }
+  if (want) { try { pdfLiveOff = pdfSkin(document.documentElement, true); } catch (e) {} }
+}
+window.__cvPdfLive = pdfLiveSync;
 async function savePdfMobile(opt) {
   opt = opt || {};
   const el = document.querySelector("article.doc");
@@ -2807,7 +2846,7 @@ async function savePdfMobile(opt) {
       },
       onclone: (doc) => {
         /* PDF 는 항상 흰 종이 + 검은 글씨: 어두운 화면에서 만들면 문서만 검게 찍히던 문제(2026-11-12) — 복제본을 밝은 화면으로 바꿔 그립니다 */
-        try { const de = doc.documentElement; de.setAttribute("data-ds-theme", "light"); de.setAttribute("data-theme", "light"); de.style.colorScheme = "light"; } catch (e) {}
+        try { pdfSkin(doc.documentElement); } catch (e) {}
         doc.querySelectorAll(".mobilebar,.topbar,.rail,.doc__tools,.ir-btn,#os-bar,#ds-cbar,[class*='cbar'],[class*='cb-bar'],#ds-eng,#ds-engs,#ds-inapp,#ds-a2hs,#ds-beta,[id^='ds-chat'],#modal-root,#toast,#ds-svc-note").forEach((x) => { x.style.display = "none"; });
         /* 종이 느낌(크림 배경·옆 테두리)은 PDF 에서 빼고 흰 바탕으로: 테두리는 쪽마다 따로 그립니다 */
         try {
@@ -4103,6 +4142,7 @@ async function handleAction(act, el) {
       try { localStorage.setItem("ra.lang", LANG); } catch (e) {}
       return render();
     }
+    case "pdf-acc": try { localStorage.setItem("cv-pdf-acc", el.dataset.v || ""); } catch (e) {} return render();
     case "print":
       if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform))) { savePdfMobile(); return; }
       ui.printing = true; render(); setTimeout(() => window.print(), 80); return;
@@ -5520,13 +5560,16 @@ Object.assign(CHROME_EN, {
 
 /* v67.1: 요약 주입 훅 */
 function render(){ if (LANG_LOCK) LANG = LANG_LOCK;   /* 언어 잠금: 어떤 경로로 바뀌었더라도 그리기 직전에 한국어로 되돌립니다 */
-  __render(); }
+  __render(); try { if (window.__cvPdfLive) window.__cvPdfLive(); } catch (e) {} }
 </script>
 <script>
 /* v2.34.40: 인쇄 직전에만 문서를 표로 감싸 쪽마다 위·아래 여백을 줌 (인쇄 후 원래대로) */
 (function(){
   var wrap=null, home=null, frame=null;
+  var unskin=null;
   function before(){
+    /* 인쇄(PDF로 저장)는 항상 흰 종이 + 검은 글씨, 고른 테마 색으로 — 어두운 화면에서 뽑으면 문서가 검게 나오던 문제(2026-11-12) */
+    try { if(!unskin && window.__cvPdfSkin && document.querySelector('article.doc')) unskin=window.__cvPdfSkin(document.documentElement, true); } catch(e){}
     var app=document.getElementById('app'); if(!app||wrap) return;
     wrap=document.createElement('table'); wrap.className='ds-pw';
     wrap.innerHTML='<thead><tr><td><div class="ds-ps"></div></td></tr></thead><tbody><tr><td></td></tr></tbody><tfoot><tr><td><div class="ds-ps"></div></td></tr></tfoot>';
@@ -5536,6 +5579,7 @@ function render(){ if (LANG_LOCK) LANG = LANG_LOCK;   /* 언어 잠금: 어떤 �
     frame=document.createElement('div'); frame.className='ds-pframe'; document.body.appendChild(frame);
   }
   function after(){
+    try { if(unskin){ unskin(); unskin=null; } if(window.__cvPdfLive) window.__cvPdfLive(); } catch(e){}
     if(!wrap) return;
     var app=document.getElementById('app');
     if(app&&home.parentNode) home.parentNode.insertBefore(app,home);
