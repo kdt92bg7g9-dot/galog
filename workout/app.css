@@ -348,3 +348,13 @@ button,[data-act],.stp input{touch-action:manipulation;-webkit-tap-highlight-col
 /* 안내 문장은 문장 단위로 줄을 바꿉니다(중간에서 끊기지 않게) */
 .sbr{display:block}
 .wprev{margin-top:12px}
+
+/* 신체 회복: 운동 기록하기와 같은 인체 도안에 회복 단계 색을 입힙니다(누르는 그림이 아님) */
+.figrv .rg{cursor:default}.figrv svg{width:min(100%,300px)}
+.figrv .rg.rv0 path,.figrv .rg.rv0:hover path{fill:#8E8D8A}
+.figrv .rg.rv1 path,.figrv .rg.rv1:hover path{fill:#E57373}
+.figrv .rg.rv2 path,.figrv .rg.rv2:hover path{fill:#FFB74D}
+.figrv .rg.rv3 path,.figrv .rg.rv3:hover path{fill:#C5E1A5}
+.figrv .rg.rv4 path,.figrv .rg.rv4:hover path{fill:#66BB8A}
+.rvw{grid-template-columns:minmax(170px,260px) minmax(0,1fr)}
+@media (max-width:520px){.rvw{grid-template-columns:1fr}}
