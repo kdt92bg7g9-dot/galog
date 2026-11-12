@@ -3,7 +3,7 @@
      「닫기」는 지금 보고 있는 화면에서만 닫히고, 며칠씩 숨기는 기능은 없습니다.
    · 표시 여부·추천·발급은 모두 서버(ds_trial_state · ds_trial_survey_submit · ds_trial_issue_code)가 정합니다. SQL 이 없으면 아무것도 표시하지 않습니다.
    · 코드 본문은 화면에 보내지 않고, 「지금 바로 시작하기」를 누르면 서버(ds_trial_apply)가 이 계정에 바로 적용합니다(기존 redeem_code 규칙 그대로).
-   · 자동 발급은 숙련 까지. 장인 이상·같은 이메일 재요청·기록 없는 체험은 「팀 확인」 → 메신저(DS_CHAT) 문의로 안내. 외부 호출 없음.
+   · 자동 발급은 숙련 까지. 달인 이상·같은 이메일 재요청·기록 없는 체험은 「팀 확인」 → 메신저(DS_CHAT) 문의로 안내. 외부 호출 없음.
    · 되돌리기: global-nav.js 의 "v3.9.0 TRIAL-END" 줄 삭제. */
 (function () {
   'use strict';
@@ -11,9 +11,9 @@
   if (/^\/(admin-|login|signup|dormant|policies\/|reset|auth)/.test(location.pathname)) return;
   var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co', SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
   var sb = null, st = null, rec = null, issued = null, root = null, sel = {}, busyNow = false;
-  var TIER = { plus: '견습', premium: '숙련', elite: '장인', master: '명장', business: 'Business' };
+  var TIER = { plus: '견습', premium: '숙련', elite: '달인', master: '명장', business: 'Business' };
   var RANK = { plus: 1, premium: 2, elite: 3, master: 4 };
-  var WHY = { tier: '장인 이상 멤버십은 팀이 직접 확인한 뒤 발급합니다.', repeat: '이 이메일로 이미 자동 발급을 받은 적이 있어 팀 확인이 필요합니다.', no_record: '체험 기간에 저장한 기록이 없어 자동 발급 대상이 아닙니다. 팀이 확인해 드리겠습니다.' };
+  var WHY = { tier: '달인 이상 멤버십은 팀이 직접 확인한 뒤 발급합니다.', repeat: '이 이메일로 이미 자동 발급을 받은 적이 있어 팀 확인이 필요합니다.', no_record: '체험 기간에 저장한 기록이 없어 자동 발급 대상이 아닙니다. 팀이 확인해 드리겠습니다.' };
   function overCap(t) { return !!(t && rec && RANK[t] > RANK[rec.cap || 'premium']); }
   function chat() { try { if (window.DS_CHAT && window.DS_CHAT.open && window.DS_CHAT.open({ topic: 'billing' }) !== false) { close(); return true; } } catch (e) {} return false; }
   var BAND = [['free', '무료일 때만 쓸래요'], ['p1', '월 3천원 이하'], ['p2', '월 3천~5천원'], ['p3', '월 5천~1만원'], ['p4', '월 1만~2만원'], ['p5', '월 2만원 초과'], ['custom', '직접 입력']];

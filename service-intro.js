@@ -8,7 +8,7 @@
   if (window.DS_intro) return;
   var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co';
   var SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
-  var TIER_KO = { free: '입문', plus: '견습', premium: '숙련', elite: '장인', master: '명장', business: 'Business', super: '대장' };
+  var TIER_KO = { free: '입문', plus: '견습', premium: '숙련', elite: '달인', master: '명장', business: 'Business', super: '장인' };
   var cur = null, lastFocus = null;
 
   function list() { return window.DS_SERVICES || []; }

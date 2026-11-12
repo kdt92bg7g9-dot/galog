@@ -114,7 +114,7 @@ code.cd{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malg
           <select id="gen-tier">
             <option value="plus">견습 — 서비스 일부 선택 (서비스 수에 비례)</option>
             <option value="premium">숙련 — 서비스 더 많이 선택 (서비스 수에 비례)</option>
-            <option value="elite">장인 — 서비스 수−1개 선택 (Business 제외)</option>
+            <option value="elite">달인 — 서비스 수−1개 선택 (Business 제외)</option>
             <option value="master">명장 — 전체 서비스 (Business 제외)</option>
             <option value="business">Business — Business 전용 별도 등급</option>
           </select></div>
@@ -138,7 +138,7 @@ code.cd{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malg
           <option value="">전체 등급</option>
           <option value="plus">견습</option>
           <option value="premium">숙련</option>
-          <option value="elite">장인</option>
+          <option value="elite">달인</option>
           <option value="master">명장</option>
           <option value="business">Business</option>
         </select>
@@ -196,9 +196,9 @@ function copy(t){
 }
 
 var RV={tab:'p',rows:[],pending:0};
-var RVWHY={tier:'장인 이상 요청',repeat:'같은 이메일 재요청',no_record:'체험 중 기록 없음'};
+var RVWHY={tier:'달인 이상 요청',repeat:'같은 이메일 재요청',no_record:'체험 중 기록 없음'};
 var RVST={pending:'대기',approved:'승인',rejected:'철회',revoked:'승인 취소'};
-var RVTIER={plus:'견습',premium:'숙련',elite:'장인',master:'명장'};
+var RVTIER={plus:'견습',premium:'숙련',elite:'달인',master:'명장'};
 var RVSVC={workout:'Workout',cv:'CV',pet:'Pet',asset:'Asset',envelope:'Envelope',business:'Business'};
 function rvEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function rvDt(x){if(!x)return '—';var d=new Date(x);return d.toLocaleDateString('ko-KR')+' '+d.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}

@@ -323,11 +323,11 @@ details p{padding:0 0 22px;color:var(--soft);font-size:15.5px}
 /* 2단계 숙련: 빛줄기가 지나갑니다 */
 .tier[data-lv="2"]{background:linear-gradient(160deg,rgba(195,180,242,.75),rgba(195,180,242,.18))}
 .tier:is([data-lv="2"],[data-lv="3"],[data-lv="4"],[data-lv="5"]) .tier-in::after{content:"";position:absolute;inset:-20% auto -20% -60%;width:42%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.13),transparent);transform:skewX(-18deg);animation:tierSheen calc(6.5s - var(--lv)*.9s) ease-in-out infinite;animation-play-state:paused}
-/* 3단계 장인: 숨 쉬는 후광 */
+/* 3단계 달인: 숨 쉬는 후광 */
 .tier[data-lv="3"]{background:linear-gradient(160deg,#C3B4F2,rgba(143,191,227,.55));--au:rgba(195,180,242,.45);--ar:18px;--at:3.6s}
 /* 4단계 명장: 테두리 빛이 돕니다 */
 .tier[data-lv="4"]{background:conic-gradient(from var(--tg),#C3B4F2,#8FBFE3,#7FD1B9,#C3B4F2,#F4F3EF,#C3B4F2);animation:tierSpin 5s linear infinite;animation-play-state:paused;--au:rgba(143,191,227,.6);--ar:24px;--at:3s}
-/* 5단계 대장: 홀로그램 테두리 + 큰 후광 + 떠오르는 빛 */
+/* 5단계 장인: 홀로그램 테두리 + 큰 후광 + 떠오르는 빛 */
 .tier[data-lv="5"]{background:conic-gradient(from var(--tg),#C3B4F2,#8FBFE3,#7FD1B9,#C0CE7A,#E8B04B,#F0A58F,#D79AAE,#C3B4F2);animation:tierSpin 2.8s linear infinite;animation-play-state:paused;--au:rgba(195,180,242,.85);--ar:34px;--at:2.2s}
 .tier[data-lv="5"] .tier-in{background:radial-gradient(120% 80% at 50% 110%,rgba(195,180,242,.26),transparent 60%),linear-gradient(180deg,#1C1B22,#0F0F12)}
 .tier[data-lv="5"] .tier-n{background:linear-gradient(100deg,#C3B4F2,#8FBFE3,#7FD1B9,#E8B04B,#F0A58F,#C3B4F2);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:tierHolo 3s linear infinite;animation-play-state:paused}
@@ -504,16 +504,16 @@ details p{padding:0 0 22px;color:var(--soft);font-size:15.5px}
   </div>
 </div></div></section>
 
-<!-- 멤버십: 등급이 오를수록 움직임이 커집니다(입문 → 대장). 내용은 이용약관 제6조와 같습니다. -->
+<!-- 멤버십: 등급이 오를수록 움직임이 커집니다(입문 → 장인). 내용은 이용약관 제6조와 같습니다. -->
 <section class="s" id="plans"><div class="wrap">
   <div class="hd rv"><h2>쓰는 만큼 고르는 멤버십</h2></div>
   <div class="tiers">
     <div class="tier rv" data-lv="0" style="--lv:0;--td:0.00s"><div class="tier-in"><div class="tier-n">입문</div><div class="tier-m" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div><p>Business 제외 · 7일 체험</p><span class="tier-h">가입하면 바로</span></div></div>
     <div class="tier rv" data-lv="1" style="--lv:1;--td:0.09s"><div class="tier-in"><div class="tier-n">견습</div><div class="tier-m" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div><p>서비스 1개</p><span class="tier-h">이용 코드</span></div></div>
     <div class="tier rv" data-lv="2" style="--lv:2;--td:0.18s"><div class="tier-in"><div class="tier-n">숙련</div><div class="tier-m" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></div><p>서비스 2개</p><span class="tier-h">이용 코드</span></div></div>
-    <div class="tier rv" data-lv="3" style="--lv:3;--td:0.27s"><div class="tier-in"><div class="tier-n">장인</div><div class="tier-m" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div><p>서비스 3개</p><span class="tier-h">이용 코드</span></div></div>
+    <div class="tier rv" data-lv="3" style="--lv:3;--td:0.27s"><div class="tier-in"><div class="tier-n">달인</div><div class="tier-m" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div><p>서비스 3개</p><span class="tier-h">이용 코드</span></div></div>
     <div class="tier rv" data-lv="4" style="--lv:4;--td:0.36s"><div class="tier-in"><span class="sp" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></span><div class="tier-n">명장</div><div class="tier-m" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div><p>전체 · Business 제외</p><span class="tier-h">이용 코드</span></div></div>
-    <div class="tier rv" data-lv="5" style="--lv:5;--td:0.45s"><div class="tier-in"><span class="sp" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></span><div class="tier-n">대장</div><div class="tier-m" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div><p>전체 · Business 포함</p><span class="tier-h">관리팀 문의</span></div></div>
+    <div class="tier rv" data-lv="5" style="--lv:5;--td:0.45s"><div class="tier-in"><span class="sp" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></span><div class="tier-n">장인</div><div class="tier-m" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div><p>전체 · Business 포함</p><span class="tier-h">관리팀 문의</span></div></div>
     </div>
   <p class="tier-foot rv">Business 는 전용 등급으로 따로 이용합니다. 유료 등급은 지금 결제 없이 이용 코드로 시작합니다.</p>
 </div></section>

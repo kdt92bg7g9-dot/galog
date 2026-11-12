@@ -17,7 +17,7 @@
   ];
   var WIDGETS_ON = false;
   var OPEN_APPS = {};
-  var TIER_KO = { free: '입문', plus: '견습', premium: '숙련', elite: '장인', master: '명장', business: 'Business', super: '대장' };
+  var TIER_KO = { free: '입문', plus: '견습', premium: '숙련', elite: '달인', master: '명장', business: 'Business', super: '장인' };
   var WIDGETS = [
     { key: 'clock', tag: '시계 · 날짜' },
     { key: 'today', tag: '오늘 할 일' },

@@ -1,5 +1,5 @@
 /* DATASMITH 멤버십 공통 UI — 가입 마법사·계정 페이지가 함께 사용합니다.
-   현재는 결제 없음: 유료 멤버십(견습/숙련/장인)은 이용 코드로만 활성화됩니다. */
+   현재는 결제 없음: 유료 멤버십(견습/숙련/달인)은 이용 코드로만 활성화됩니다. */
 (function () {
   var ALL = ['asset', 'pet', 'cv', 'workout'];   /* 서버(tier_info)에서 받은 목록으로 자동 갱신됩니다 */
   var LABEL = { asset: '내 자산 (Asset)', pet: '반려동물 (Pet)', cv: '이력서 (CV)', workout: '운동 (Workout)', envelope: '경조사 (Envelope)', business: '매출·손익 (Business)' };
@@ -15,10 +15,10 @@
     free:    { name: '입문',    svc: 0, desc: 'Business 제외 모든 서비스 · 7일 · 계정당 1회', price: '무료 · 7일' },
     plus:    { name: '견습',    svc: 1, desc: '서비스 1개 선택', price: '이용 코드로 시작' },
     premium: { name: '숙련', svc: 2, desc: '서비스 2개 선택', price: '이용 코드로 시작' },
-    elite:   { name: '장인',   svc: 3, desc: '서비스 3개 선택 (Business 제외)', price: '이용 코드로 시작' },
+    elite:   { name: '달인',   svc: 3, desc: '서비스 3개 선택 (Business 제외)', price: '이용 코드로 시작' },
     master:  { name: '명장',  svc: 4, desc: '전체 서비스 이용 (Business 제외)', price: '이용 코드로 시작' },
     business: { name: 'Business', svc: 0, desc: 'Business 전용 · 별도 등급', price: '이용 코드로 시작' },
-    super:   { name: '대장',   svc: 0, desc: '전체 서비스 이용 (Business 포함)', price: '관리팀 문의 후 시작', info: true },
+    super:   { name: '장인',   svc: 0, desc: '전체 서비스 이용 (Business 포함)', price: '관리팀 문의 후 시작', info: true },
   };
   var ERR = {
     CODE_INVALID: '쓸 수 없는 코드입니다. 입력한 코드를 다시 확인해 주십시오.',
@@ -111,7 +111,7 @@
     el.innerHTML = html;
     el.querySelectorAll('.lvp-card').forEach(function (b) {
       b.addEventListener('click', function () {
-        if (b.getAttribute('data-info')) return;   /* 대장은 안내용 카드(코드로 가입하는 등급이 아님) */
+        if (b.getAttribute('data-info')) return;   /* 장인은 안내용 카드(코드로 가입하는 등급이 아님) */
         el.querySelectorAll('.lvp-card').forEach(function (x) { x.classList.remove('lvp-pick'); });
         b.classList.add('lvp-pick');
         if (opts.onPick) opts.onPick(b.getAttribute('data-plan'));

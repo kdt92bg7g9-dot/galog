@@ -60,7 +60,7 @@ async function guard(next){
   if(!(a&&a.data===true)){$('blocked').style.display='block';return false}
   $('app').style.display='block';return true;
 }
-var TIER={plus:'견습',premium:'숙련',elite:'장인'},CY={month:'월',year:'연'},ST={pending:'결제 대기',paid:'결제 완료',failed:'실패',canceled:'취소',refunded:'환불(등급 회수 확인 필요)'};
+var TIER={plus:'견습',premium:'숙련',elite:'달인'},CY={month:'월',year:'연'},ST={pending:'결제 대기',paid:'결제 완료',failed:'실패',canceled:'취소',refunded:'환불(등급 회수 확인 필요)'};
 function say(t,bad){$('msg').className='msg'+(bad?' bad':'');$('msg').textContent=t}
 var CFG={};
 async function load(){

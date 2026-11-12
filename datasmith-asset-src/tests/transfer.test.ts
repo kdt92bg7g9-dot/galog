@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { canHandoff, canSeeTransfer, checkEmail, handoffBlockedReason, remainingText } from '../lib/transfer';
 
 const SQL_PATH = join(process.cwd(), 'supabase/migrations/202611020004_transfer.sql');
-const EDITOR_PATH = join(process.cwd(), 'supabase/sql-editor/LIVFOLIO_SQL_08_사용자간_양도.sql');
+const EDITOR_PATH = join(process.cwd(), 'supabase/sql-editor/DATASMITH_SQL_08.sql');
 const sql = readFileSync(SQL_PATH, 'utf-8');
 
 describe('어떤 처분이 양도가 되는가', () => {

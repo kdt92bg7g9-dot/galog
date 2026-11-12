@@ -135,10 +135,10 @@ th{background:#1B1B1D;font-size:11px;letter-spacing:.06em;color:var(--mid);font-
             <option value="free">입문 — 기본 무료 정책</option>
             <option value="plus">견습 — 서비스 일부 (서비스 수에 비례)</option>
             <option value="premium">숙련 — 서비스 더 많이 (서비스 수에 비례)</option>
-            <option value="elite">장인 — 서비스 수−1개 선택 (Business 제외)</option>
+            <option value="elite">달인 — 서비스 수−1개 선택 (Business 제외)</option>
             <option value="master">명장 — 전체 서비스 (Business 제외)</option>
             <option value="business">Business — Business 전용 별도 등급</option>
-            <option value="super">대장 — 모든 서비스 전체 (Business 포함 · 관리자 전용 비공개 등급)</option>
+            <option value="super">장인 — 모든 서비스 전체 (Business 포함 · 관리자 전용 비공개 등급)</option>
           </select></div>
         <div><label>이용 만료일 — 비우면 무제한</label><input type="date" id="ed-exp"></div>
       </div>
@@ -151,7 +151,7 @@ th{background:#1B1B1D;font-size:11px;letter-spacing:.06em;color:var(--mid);font-
         <label class="cb"><input type="checkbox" value="envelope" class="ed-svc"> Envelope</label>
         <label class="cb"><input type="checkbox" value="business" class="ed-svc"> Business</label>
       </div>
-      <p class="hint">견습은 1개, 숙련은 2개가 일반적이며, 필요하면 등급과 별개로 직접 조정할 수 있습니다. 장인은 서비스 수−1개, 명장은 멤버십 대상 서비스 전체(Business는 별도로 체크해야 함께 유지됨). 서비스가 늘면 명장은 자동으로 전체를 포함하도록 서버가 처리합니다, Business 등급은 Business 전용, 입문은 선택할 수 없습니다.</p>
+      <p class="hint">견습은 1개, 숙련은 2개가 일반적이며, 필요하면 등급과 별개로 직접 조정할 수 있습니다. 달인은 서비스 수−1개, 명장은 멤버십 대상 서비스 전체(Business는 별도로 체크해야 함께 유지됨). 서비스가 늘면 명장은 자동으로 전체를 포함하도록 서버가 처리합니다, Business 등급은 Business 전용, 입문은 선택할 수 없습니다.</p>
       <div><label>변경 사유 (필수)</label><input type="text" id="ed-reason" placeholder="예: 고객 문의 대응, 이벤트 보상"></div>
       <div><label>관리자 메모 (선택)</label><input type="text" id="ed-note" placeholder="예: 2026-11 프로모션"></div>
       <div class="row">
@@ -182,7 +182,7 @@ th{background:#1B1B1D;font-size:11px;letter-spacing:.06em;color:var(--mid);font-
 var myRole='user', ROLES={}, ROLE_KO={user:'일반 사용자',admin:'관리자',super_admin:'최고 관리자'};
 var sb = supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co','sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-');
 var $ = function(id){return document.getElementById(id)};
-var TIER = { free:'입문', plus:'견습', premium:'숙련', elite:'장인', master:'명장', business:'Business', super:'대장' };
+var TIER = { free:'입문', plus:'견습', premium:'숙련', elite:'달인', master:'명장', business:'Business', super:'장인' };
 var SVC  = { asset:'Asset', pet:'Pet', cv:'CV', workout:'Workout', envelope:'Envelope', business:'Business' };
 var SRC  = { admin_grant:'관리자 직접', membership:'Redeem Code', free7:'무료 체험', grandfathered:'그랜드파더', redeem_code:'Redeem Code' };
 var ACT  = { grant:'부여', change:'변경', extend:'연장', revoke:'회수' };
@@ -330,7 +330,7 @@ $('ed-save').onclick = async function(){
   if(reason.length < 2){ msg.className='msg bad'; msg.textContent='변경 사유를 입력해 주십시오.'; return; }
   var svc = [].slice.call(document.querySelectorAll('.ed-svc')).filter(function(c){ return c.checked; }).map(function(c){ return c.value; });
   var wantB = svc.indexOf('business') >= 0;
-  var hasEnv = false; try{ var ti = await sb.rpc('tier_info'); hasEnv = !!(ti && ti.data && (ti.data.services||[]).some(function(x){ return x.key === 'envelope'; })); }catch(e){}   /* Envelope(SQL 1036)가 적용된 뒤에만 명장·대장 에 포함 */
+  var hasEnv = false; try{ var ti = await sb.rpc('tier_info'); hasEnv = !!(ti && ti.data && (ti.data.services||[]).some(function(x){ return x.key === 'envelope'; })); }catch(e){}   /* Envelope(SQL 1036)가 적용된 뒤에만 명장·장인 에 포함 */
   var BASE = ['asset','pet','cv','workout'].concat(hasEnv ? ['envelope'] : []);
   if(tier === 'super') svc = BASE.concat(['business']);
   if(tier === 'master') svc = BASE.concat(wantB ? ['business'] : []);
@@ -341,7 +341,7 @@ $('ed-save').onclick = async function(){
   btn.disabled=true; msg.className='msg'; msg.textContent='반영하는 중입니다';
   var r = await sb.rpc('admin_set_membership', { p_user:cur, p_tier:tier, p_services:svc, p_expires:exp, p_reason:reason, p_note:note });
   btn.disabled=false;
-  if(r.error){ msg.className='msg bad'; msg.textContent='저장하지 못했습니다 — '+r.error.message+(/INVALID_TIER/.test(r.error.message)?' (서버에 이 등급이 아직 적용되지 않았습니다. 명장은 SQL 1020, 대장은 SQL 1033을 실행해 주십시오.)':''); return; }
+  if(r.error){ msg.className='msg bad'; msg.textContent='저장하지 못했습니다 — '+r.error.message+(/INVALID_TIER/.test(r.error.message)?' (서버에 이 등급이 아직 적용되지 않았습니다. 명장은 SQL 1020, 장인은 SQL 1033을 실행해 주십시오.)':''); return; }
   msg.className='msg ok';
   msg.textContent = '권한이 저장됐습니다 — ' + TIER[tier] + ', 서비스 ' + (svc.length ? svc.map(function(s){return SVC[s];}).join(', ') : '없음') + (exp ? ', 만료 ' + fmtD(exp) : ', 기간 무제한') + '.';
   search(); open({ id:cur, email:curEmail }, false);

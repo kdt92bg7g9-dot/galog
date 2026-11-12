@@ -78,7 +78,7 @@ describe('화면 배치', () => {
 describe('세로 메뉴·본문이 아이폰 상태 표시줄과 겹치지 않는다', () => {
   it('왼쪽 메뉴가 위쪽 안전 영역만큼 내려온다', () => {
     const nav = read('components/BottomNav.tsx');
-    expect(nav).toContain("paddingTop: 'env(safe-area-inset-top)'");
+    expect(nav).toMatch(/paddingTop: '[^']*env\(safe-area-inset-top\)/);   // 공통 상단 바 높이를 더한 뒤에도 안전 영역은 그대로 반영
   });
 
   it('본문 위쪽 여백에 안전 영역을 더한다', () => {

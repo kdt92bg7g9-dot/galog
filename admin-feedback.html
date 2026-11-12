@@ -52,7 +52,7 @@ label.tiny{font-size:11px;color:var(--mid)}input[type=number]{font:inherit;font-
       <label class="tiny">코드로 여는 이용 기간(일)<br><input id="tr-dur" type="number" min="1" max="3650" step="1" style="width:110px"></label>
       <label class="tiny">발급 후 코드 사용 기한(일)<br><input id="tr-val" type="number" min="1" max="365" step="1" style="width:110px"></label>
       <label class="tiny">「이용한 서비스」 기준(하루 화면 시간, 초)<br><input id="tr-sec" type="number" min="0" max="3600" step="10" style="width:110px"></label>
-      <label class="tiny">자동 발급 최대 등급<br><select id="tr-cap"><option value="plus">견습</option><option value="premium">숙련</option><option value="elite">장인</option><option value="master">명장</option></select></label>
+      <label class="tiny">자동 발급 최대 등급<br><select id="tr-cap"><option value="plus">견습</option><option value="premium">숙련</option><option value="elite">달인</option><option value="master">명장</option></select></label>
       <label class="tiny">체험 중 기록 저장 필요<br><select id="tr-rec"><option value="1">필요(권장)</option><option value="0">필요 없음</option></select></label>
       <label class="tiny">하루 발급 알림 기준(개)<br><input id="tr-al" type="number" min="1" max="10000" step="1" style="width:90px"></label>
       <label class="tiny">하루 발급 자동 멈춤 기준(개)<br><input id="tr-pa" type="number" min="1" max="10000" step="1" style="width:90px"></label>
@@ -155,13 +155,13 @@ async function dlAll(){
   (r.data||[]).forEach(function(x){rows.push([x.created_at,SVC[x.service]||x.service,x.action==='submit'?'제출':x.action==='later'?'나중에':'다시 안 봄',x.stars,INT[x.intent]||'',BAND[x.price_band]||'',x.price_krw,x.comment,x.phase,x.app_version,x.anon])});
   download('datasmith-서비스평가-응답-'+stamp()+'.csv',rows);msg((r.data||[]).length+'건을 내려받았습니다. 이메일은 포함되지 않습니다.');
 }
-var TR=null,TIERN={plus:'견습',premium:'숙련',elite:'장인',master:'명장'},EASEN={5:'전혀 없음',4:'거의 없음',3:'보통',2:'조금 불편',1:'많이 불편'},CHN={recommended:'추천 플랜 수락',custom:'직접 선택',review:'팀 확인 요청',pending:'발급 전'};
+var TR=null,TIERN={plus:'견습',premium:'숙련',elite:'달인',master:'명장'},EASEN={5:'전혀 없음',4:'거의 없음',3:'보통',2:'조금 불편',1:'많이 불편'},CHN={recommended:'추천 플랜 수락',custom:'직접 선택',review:'팀 확인 요청',pending:'발급 전'};
 async function loadTrial(){
   var r=await sb.rpc('ds_trial_survey_summary');
   if(r.error){$('tr-box').innerHTML='<p class="sub">불러오지 못했습니다 — '+esc(r.error.message)+' (SQL 1085 적용 여부를 확인하십시오)</p>';return}
   TR=r.data;var d=TR,c=d.config||{};
   var h='<div class="kpis" style="margin-top:0"><div class="kpi"><small>설문 제출</small><b>'+(d.n||0)+'명</b></div><div class="kpi"><small>평균 사용 편의</small><b>'+(d.avg_ease==null?'—':d.avg_ease+' / 5')+'</b></div><div class="kpi"><small>코드 발급 · 24시간</small><b>'+(d.issued||0)+'개 · '+(d.issued_24h||0)+'</b></div><div class="kpi"><small>적용 · 팀 확인 대기</small><b>'+(d.redeemed||0)+' · '+(d.review||0)+'</b></div></div>';
-  h+='<h2 style="margin-top:16px">팀 확인 대기 사유</h2>'+bars(d.review_reason||{},['tier','repeat','no_record'],{tier:'장인 이상',repeat:'같은 이메일 재요청',no_record:'체험 중 기록 없음'});
+  h+='<h2 style="margin-top:16px">팀 확인 대기 사유</h2>'+bars(d.review_reason||{},['tier','repeat','no_record'],{tier:'달인 이상',repeat:'같은 이메일 재요청',no_record:'체험 중 기록 없음'});
   h+='<h2 style="margin-top:16px">사용하면서 불편함</h2>'+bars(d.ease||{},['5','4','3','2','1'],EASEN);
   h+='<h2 style="margin-top:16px">유료화 시 희망 월 금액</h2>'+bars(d.bands||{},['free','p1','p2','p3','p4','p5','custom'],BAND)+'<p class="sub">직접 입력 금액 중앙값 '+won(d.price_median)+'</p>';
   h+='<h2 style="margin-top:16px">가장 관심 있는 서비스 <span class="sub" style="font-weight:400">(중복 선택 · 선택 횟수)</span></h2>'+bars(d.fav||{},['asset','pet','cv','workout','envelope','business'],SVC);
@@ -184,7 +184,7 @@ async function saveTrial(){
 async function dlTrial(){
   var r=await sb.rpc('ds_trial_survey_list',{p_limit:20000});
   if(r.error)return msg('내려받지 못했습니다 — '+r.error.message,true);
-  var RR={tier:'장인 이상',repeat:'같은 이메일 재요청',no_record:'체험 중 기록 없음'};
+  var RR={tier:'달인 이상',repeat:'같은 이메일 재요청',no_record:'체험 중 기록 없음'};
   var rows=[['제출 시각(UTC)','사용 편의(1~5)','희망 금액 구간','직접 입력 금액(원)','관심 서비스','개선할 점','체험 중 쓴 서비스','추천 등급','선택 방식','고른 서비스','발급 등급','발급 시각(UTC)','팀 확인 사유','코드','코드 상태','적용 여부','체험 종료(UTC)','버전','익명 코드']];
   var J=function(a){return (a||[]).map(function(k){return SVC[k]||k}).join(' · ')};
   (r.data||[]).forEach(function(x){rows.push([x.created_at,x.ease,BAND[x.price_band]||x.price_band,x.price_krw,String(x.fav_service||'').split(',').map(function(k){return SVC[k]||k}).join(' · '),x.improve,J(x.used_services),TIERN[x.recommended_tier]||'',CHN[x.choice]||'',J(x.selected_services),TIERN[x.issued_tier]||'',x.issued_at,RR[x.review_reason]||'',x.code,x.code_status,x.redeemed?'적용':'미적용',x.trial_ended_at,x.app_version,x.anon])});

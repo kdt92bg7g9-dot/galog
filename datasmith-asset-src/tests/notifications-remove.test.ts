@@ -33,8 +33,8 @@ import {
 import type { Asset, DisposalCase } from '../lib/types';
 
 const MIGRATION = join(process.cwd(), 'supabase/migrations/202611020005_remove_member.sql');
-const EDITOR = join(process.cwd(), 'supabase/sql-editor/LIVFOLIO_SQL_09_함께보는사람_삭제.sql');
-const COMBINED = join(process.cwd(), 'supabase/sql-editor/LIVFOLIO_SQL_00_전체_한번에.sql');
+const EDITOR = join(process.cwd(), 'supabase/sql-editor/DATASMITH_SQL_09.sql');
+const COMBINED = join(process.cwd(), 'supabase/sql-editor/DATASMITH_SQL_00.sql');
 
 // ---- 아주 작은 localStorage 흉내 (테스트 환경은 node 라서 브라우저가 없음) ----
 class MemoryStorage {
