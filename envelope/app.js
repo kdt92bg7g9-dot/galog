@@ -50,7 +50,7 @@
     var t = D.today(), owed = owedMap();
     var L = S.rows.filter(function (r) { return r.direction === 'out' && r.event_date !== D.UNK && r.event_date >= t && dayDiff(r.event_date) <= 30; }).sort(function (a, b) { return a.event_date < b.event_date ? -1 : a.event_date > b.event_date ? 1 : 0; });
     var n7 = L.filter(function (r) { return dayDiff(r.event_date) <= 7; }).length;
-    if (!L.length) return '<div class="card upc"><h3 class="dhd">다가오는 경조사</h3><p class="sub">30일 안에 예정된 경조사가 없습니다. 청첩장을 받았다면 「+ 예정」으로 미리 적어 두면 7일 전·하루 전에 알려 드립니다.</p></div>';
+    if (!L.length) return '<div class="card upc"><h3 class="dhd">다가오는 경조사</h3><p class="sub">30일 안에 예정된 경조사가 없습니다. 청첩장을 받았다면 ＋ 단추로 날짜를 앞날로 적어 두십시오. 7일 전·하루 전에 알려 드립니다.</p></div>';
     return '<div class="card upc"><h3 class="dhd">다가오는 경조사 <span class="muted">(7일 이내 ' + n7 + '건 · 30일 이내 ' + L.length + '건)</span></h3>'
       + L.slice(0, 5).map(function (r) {
         var ow = owed[D.key(r.person)] >= 1000 ? owed[D.key(r.person)] : 0;
@@ -187,7 +187,7 @@
       + '<div class="row" style="margin-top:8px"><select class="sel" id="f-sort" aria-label="정렬">' + opts([['date_desc', '정렬: 날짜 최신순'], ['date_asc', '정렬: 날짜 오래된순'], ['amt_desc', '정렬: 금액 높은 순'], ['amt_asc', '정렬: 금액 낮은 순'], ['plan', '정렬: 예정 먼저']], S.sort) + '</select><div class="seg2" id="f-view" aria-label="보기 방식"><button type="button" data-act="view" data-v="list" aria-pressed="' + (S.view === 'list') + '">목록</button><button type="button" data-act="view" data-v="spine" aria-pressed="' + (S.view === 'spine') + '">양면</button></div></div>'
       + '<div class="row" style="margin-top:8px"><div class="seg2 wide" id="f-dir"><button type="button" data-act="dir" data-v="all" aria-pressed="' + (S.dir === 'all') + '">전체</button><button type="button" data-act="dir" data-v="out" aria-pressed="' + (S.dir === 'out') + '">보낸 경조사비</button><button type="button" data-act="dir" data-v="in" aria-pressed="' + (S.dir === 'in') + '">받은 경조사비</button></div></div>'
       + '</div></div>';
-    h += '<div class="row spread" style="margin:4px 0 10px"><button class="btn pri grow" data-act="add">+ 기록 추가</button><button class="btn" data-act="addplan">+ 예정</button><button class="btn" data-act="selmode" aria-pressed="' + S.selecting + '">' + (S.selecting ? '선택 끝내기' : '선택') + '</button></div>';
+    h += '<div class="row" style="margin:4px 0 10px;justify-content:flex-end"><button class="btn sm" data-act="selmode" aria-pressed="' + S.selecting + '">' + (S.selecting ? '선택 끝내기' : '선택') + '</button></div>';
     h += '<div id="lst"></div>';
     return h;
   }
