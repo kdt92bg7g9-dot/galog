@@ -21,7 +21,9 @@
   ];
   var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co', SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
   var sb, user, prev, root, SNZ = 'ds.consent.snooze.';
-  var now = Date.now(), locked = now >= EFF;
+  /* 미리보기(대표 확인용): 주소 끝에 ?consent-preview=1 을 붙이면 이미 동의한 계정에서도 창을 보여 줍니다(=after 는 시행일 이후 모습). 미리보기에서는 아무것도 저장하지 않습니다. */
+  var PV = (/[?&]consent-preview=([a-z0-9]+)/.exec(location.search) || [])[1] || '';
+  var now = Date.now(), locked = PV === 'after' ? true : now >= EFF;
   if (locked && /^\/(account\.html|support\.html)/.test(P)) return;   /* 백업·탈퇴·문의는 늘 열어 둠 */
 
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -90,6 +92,7 @@
     root.querySelector('#cs2-stop').onclick = function () { put(false); };
   }
   function save() {
+    if (PV) { close(); return; }   /* 미리보기: 저장하지 않음 */
     var ok = root.querySelector('#cs2-ok'), msg = root.querySelector('#cs2-msg'); ok.disabled = true; msg.textContent = '';
     var t = new Date().toISOString(), m = root.querySelector('#cs2-mkt').checked, p = prev || {};
     var c = {};
@@ -107,6 +110,7 @@
     sb.auth.getUser().then(function (r) {
       user = r && r.data && r.data.user; if (!user) return;
       prev = user.user_metadata && user.user_metadata.consent;
+      if (PV) { if (!document.getElementById('ds-cs')) show(); return; }
       if (prev && prev.ver && prev.ver >= VER) {
         /* 정보통신망법 제50조 제8항: 광고성 정보 수신 동의는 2년마다 계속 받을지 확인 */
         var mAt = Date.parse(prev.marketing_at || '');
