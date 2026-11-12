@@ -44,7 +44,7 @@ window.DS_SERVICES = [
   { key: 'cv',    svc: 'cv', cat: 'social',   logo: 'cv',    name: 'CV',    desc: '이력서 · 포트폴리오',  url: '/cv/#/admin', prefix: '/cv',    light: '#5F6E1E', dark: '#C0CE7A',
     overview: '경력, 프로젝트, 기술을 섹션별로 기록하고 이력서·포트폴리오 문서로 만들어 내보내는 서비스입니다.',
     purpose: '쌓아 둔 경력 기록을 한곳에서 관리하고, 필요할 때 목적에 맞는 문서로 바로 만들 수 있게 돕습니다.',
-    features: ['경력·경험·성과 문서 등록·수정', 'PDF 저장·인쇄, 영문 자동 번역(참고용)', '문서별 고유 ID 공유, 초대·보기 코드 발급·만료·회수', '보기 요청과 안내 메일', '조회 기록(누가 언제 봤는지)과 한 줄 요약'],
+    features: ['경력·경험·성과 문서 등록·수정', 'PDF 저장·인쇄, 문서 미리보기', '문서별 고유 ID 공유, 초대·보기 코드 발급·만료·회수', '보기 요청과 안내 메일', '조회 기록(누가 언제 봤는지)과 한 줄 요약'],
     access: ['Free · 7일 체험', 'Plus', 'Premium', 'Elite', 'Master'], accessNote: 'Free는 7일 무료 체험(Business 를 뺀 모든 서비스·계정당 1회), Plus · Premium · Elite는 등급에 따라 정해진 개수만큼 서비스를 고르고, Master는 멤버십 대상 서비스를 모두 쓸 수 있습니다.' },
   { key: 'workout', svc: 'workout', cat: 'health', name: 'Workout', desc: '종합 운동 기록 · 분석 · 커뮤니티', url: '/workout/', prefix: '/workout', light: '#9A3D2B', dark: '#F0A58F',
     overview: '헬스·골프·러닝 등 여러 운동을 스톱워치로 기록하고, 종목마다 기록 방식을 직접 만들어 보고서로 확인합니다. 원하면 다른 이용자와 방식과 운동을 나눌 수도 있는 종합 운동 기록 서비스입니다.',
@@ -156,7 +156,7 @@ window.DS_LOGO = (function () {
 (function () { try { if (!window.DS_SAVEGUARD && !document.getElementById('ds-sg-js')) { var sg = document.createElement('script'); sg.id = 'ds-sg-js'; sg.src = '/datasmith-saveguard.js?v=f4f0115540'; document.head.appendChild(sg); } } catch (e) {} })();
 (function () { try { if (!window.DS_LEGAL_LINKS && !document.getElementById('ds-links-js')) { var lk = document.createElement('script'); lk.id = 'ds-links-js'; lk.src = '/datasmith-links.js?v=096166dbcb'; document.head.appendChild(lk); } } catch (e) {} })();
 (function () { try { if (!window.DS_THEME && !document.getElementById('ds-theme-js')) { var th = document.createElement('script'); th.id = 'ds-theme-js'; th.src = '/datasmith-theme.js?v=01bea572fd'; document.head.appendChild(th); } } catch (e) {} })();
-(function () { try { if (document.getElementById('ds-st-js') || window.DS_SVCTOUR) return; var t = document.createElement('script'); t.id = 'ds-st-js'; t.src = '/service-tour.js?v=1bf45180ed'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
+(function () { try { if (document.getElementById('ds-st-js') || window.DS_SVCTOUR) return; var t = document.createElement('script'); t.id = 'ds-st-js'; t.src = '/service-tour.js?v=711325578f'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 (function () { try { if (document.getElementById('ds-eng-js') || window.DS_ENGAGE) return; var t = document.createElement('script'); t.id = 'ds-eng-js'; t.src = '/datasmith-engage.js?v=de6ef4e145'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 (function () { try { if (document.getElementById('ds-intro-js')) return; var s = document.createElement('script'); s.id = 'ds-intro-js'; s.src = '/service-intro.js?v=25a717f2ff'; s.defer = true; document.head.appendChild(s); } catch (e) {} })();
 function __dsMountSvc() {

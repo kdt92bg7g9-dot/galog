@@ -56,9 +56,9 @@ cv: { n: 'CV', name: 'CV', logo: 'cv', c: '#C0CE7A', rgb: '192,206,122',
   { tag: '구성', h: '섹션 구성과<br>일괄 관리', s: '섹션 순서와 이름을 바꾸고, 많은 항목은 한꺼번에 추가·수정합니다.', pts: ['섹션 순서 바꾸기', '항목 일괄 추가', '내용 그대로 보존'], tab: '섹션', blocks: [
     { t: 'list', title: '섹션 구성', rows: [['경력', '항목 3개', '01'], ['프로젝트', '항목 4개', '02'], ['기술', '항목 6개', '03'], ['수상', '항목 1개', '04']] },
     { t: 'btnrow', items: ['항목 일괄 추가', '내보내기'], press: 0 }] },
-  { tag: '문서', h: 'PDF로 저장하고<br>영문으로도', s: '인쇄·PDF 저장을 지원하고, 영문 자동 번역은 참고용으로 보여 줍니다.', pts: ['PDF 저장·인쇄', '영문 자동 번역(참고용)', '한국어·영어 전환'], tab: '프로필', blocks: [
-    { t: 'btnrow', items: ['한국어', 'English', 'PDF 저장'], press: 1 },
-    { t: 'doc', name: 'Seoyeon Kim (sample)', role: 'Product Designer', ink: '#5F6E1E', summary: 'A designer who turns user problems into structure, from planning to launch.', secs: [['EXPERIENCE', 'Example Company · Product Designer · 2021–present'], ['PROJECT', 'Sample app redesign · conversion +18%']] }] },
+  { tag: '문서', h: '한 장의 문서로<br>PDF 저장까지', s: '정리한 기록이 한 장의 문서가 되고, 인쇄와 PDF 저장을 지원합니다.', pts: ['문서 미리보기', 'PDF 저장', '인쇄'], tab: '프로필', blocks: [
+    { t: 'btnrow', items: ['미리보기', '인쇄', 'PDF 저장'], press: 2 },
+    { t: 'doc', name: '김서연 (예시)', role: '프로덕트 디자이너', ink: '#5F6E1E', summary: '사용자의 문제를 구조로 풀어내는 디자이너입니다. 기획부터 출시까지 함께합니다.', secs: [['경력', '예시 회사 · 프로덕트 디자이너 · 2021–현재'], ['프로젝트', '예시 앱 개편 · 전환율 +18%']] }] },
   { tag: '공유', h: '보기 코드로<br>원하는 사람에게만', s: '문서마다 고유 주소가 있고, 보기 코드는 만료와 회수를 직접 정합니다.', pts: ['초대·보기 코드 발급', '만료 기간 설정', '언제든 회수'], tab: '보기 코드', blocks: [
     { t: 'form', fields: [['라벨', 'A사 인사팀(예시)'], ['만료', '7일 뒤']], btn: '코드 발급', done: '코드 AB-7K2Q를 만들었습니다. 7일 뒤 만료됩니다.' },
     { t: 'list', title: '발급한 코드', rows: [['AB-7K2Q', 'A사 인사팀 · 7일 뒤 만료', '사용 중'], ['ZX-91LM', 'B사 · 회수됨', '회수']] }] },
