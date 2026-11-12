@@ -110,6 +110,7 @@ window.DS_PET_HEALTH = (function () {
       if (pe.phCur && pe.phPrev && Math.abs(pe.phCur.ph - pe.phPrev.ph) >= 0.5) out.push({ t: 'a', m: `소변 pH가 이전 측정(${pe.phPrev.ph}) 대비 ${pe.phCur.ph}로 변화했습니다. 측정 시점·식단에 따라 달라질 수 있습니다.` });
       else if (pe.phCur) out.push({ t: 'n', m: `최근 소변 pH는 ${pe.phCur.ph}로 나왔습니다.` });
     } else out.push({ t: 'n', m: '아직 소변 기록이 없습니다.' });
+    try { if (window.DS_PET_MEDS) window.DS_PET_MEDS.insights().forEach(x => out.push(x)); } catch (e) {}   /* 투약: 먹인 비율·바뀐 내역(참고용) */
     return out;
   }
   function walkStatsByRange(a, b) { // [a일 전, b일 전) 구간

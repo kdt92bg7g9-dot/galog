@@ -30,9 +30,13 @@ function loadState(id){
   s.pets = Array.isArray(s.pets) ? s.pets : []; s.members = s.members || [];
   return s;
 }
+/* 진행 중인 산책 표시(이 기기에만): 다른 화면·서비스로 넘어가도 아래에 「산책 진행 중」 띠를 보여 주기 위해 시작 시각만 따로 적어 둡니다(datasmith-live.js) */
+function liveMark() { try { if (S && S.walkActive && S.walkActive.start) localStorage.setItem('ds-live-pet', JSON.stringify({ start: S.walkActive.start })); else localStorage.removeItem('ds-live-pet'); } catch (e) {} }
+try { window.addEventListener('load', function () { setTimeout(function () { try { if (!PREVIEW) liveMark(); } catch (e) {} }, 1500); }); } catch (e) {}
 const save = () => {
   if (PREVIEW) { if (!window.__pvToast) { window.__pvToast = 1; toast('예시 화면입니다 · 저장되지 않습니다'); } return; }
   S.lastSavedAt = Date.now(); S.dirty = true;
+  liveMark();
   try { if (S.activePetId) capturePet(); hhStamp(); localStorage.setItem(KEY + '.' + (S.accountId || 'guest'), JSON.stringify(S)); } catch (e) {}
   if (window.Cloud) Cloud.schedule(S);
 };
@@ -100,7 +104,7 @@ function allergyBoard() {
 }
 
 /* ---------- 멀티 프로필 ---------- */
-const PET_KEYS = ['logs','walks','acts','poops','pees','utests','vax','weights','posts','members','checks','care','scans','visits','waters','behaviors'];
+const PET_KEYS = ['logs','walks','acts','poops','pees','utests','vax','weights','posts','members','checks','care','scans','visits','waters','behaviors','meds','medLogs'];
 function ensurePets() {
   if (!Array.isArray(S.pets)) S.pets = [];
   if (!S.pets.length) {
@@ -409,7 +413,7 @@ function render() {
   const v = $('#view');
   if (S.route === 'today') v.innerHTML = viewToday();
   else if (S.route === 'health') v.innerHTML = viewHealth();
-  else if (S.route === 'report') v.innerHTML = (window.DS_PET_HEALTH ? window.DS_PET_HEALTH.viewReport() : '');
+  else if (S.route === 'report') v.innerHTML = (window.DS_PET_HEALTH ? window.DS_PET_HEALTH.viewReport() : '') + (window.DS_PET_MEDS ? window.DS_PET_MEDS.reportHtml(30) : '');
   else if (S.route === 'visits') v.innerHTML = viewVisits();
   else if (S.route === 'activity') v.innerHTML = viewActivity();
   else if (S.route === 'share') v.innerHTML = viewShare();
@@ -565,6 +569,7 @@ function viewToday() {
   ${window.PetSoft ? window.PetSoft.hero() : ''}
   ${impactCard()}
   ${visitInsightCard()}
+  ${(window.DS_PET_MEDS && window.DS_PET_MEDS.homeCard()) || ''}
   ${(window.DS_PET_HEALTH && window.DS_PET_HEALTH.homeCard()) || ''}
   ${(window.DS_PET_INTAKE ? window.DS_PET_INTAKE.homeCards() : '')}
 
@@ -1827,7 +1832,7 @@ function addVisitTombstones(items) {
 
 function mergeShared(mine, owner) {
   /* 함께 쓰기 — 주 보호자 스냅샷(owner)을 기준으로 내 기록(mine)을 id 기반 무손실 유니온 병합 */
-  const LISTS = ['logs', 'walks', 'acts', 'poops', 'pees', 'utests', 'vax', 'weights', 'waters', 'foods', 'scans', 'posts', 'behaviors'];
+  const LISTS = ['logs', 'walks', 'acts', 'poops', 'pees', 'utests', 'vax', 'weights', 'waters', 'foods', 'scans', 'posts', 'behaviors', 'meds', 'medLogs'];
   const cp = (o) => JSON.parse(JSON.stringify(o || {}));
   const next = cp(owner);
   LISTS.forEach(k => {
@@ -1859,7 +1864,7 @@ function mergeShared(mine, owner) {
    - 기록마다 수정 시각(_u)을 남기고, 지운 기록은 삭제표시(S.tomb)로 남겨 되살아나지 않게 합니다.
    - 서버 함수(sql/990)가 없거나 연결된 보호자가 없으면 아무 일도 하지 않습니다.
    ========================================================= */
-const HH_LISTS = ['logs', 'walks', 'acts', 'poops', 'pees', 'utests', 'vax', 'weights', 'posts', 'scans', 'visits', 'waters', 'behaviors'];
+const HH_LISTS = ['logs', 'walks', 'acts', 'poops', 'pees', 'utests', 'vax', 'weights', 'posts', 'scans', 'visits', 'waters', 'behaviors', 'meds', 'medLogs'];
 const HH_OBJS = ['care', 'checks'];
 let HH_SIG = null;
 const hhClone = (o) => JSON.parse(JSON.stringify(o));
