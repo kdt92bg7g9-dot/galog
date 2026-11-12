@@ -152,13 +152,19 @@ function addPet(name, species) {
   S.route = 'profile'; S.onboarded = true;
   render(); paintScan(); toast(name + ' 프로필을 만들었습니다');
 }
+/* 프로필 켜고 끄기(2026-11-12): 함께 관리로 여러 아이가 보일 때, 내 화면에 보일 프로필만 고릅니다.
+   끈 프로필은 지우지 않고 숨기기만 합니다(기록·함께 관리는 그대로). 설정은 내 계정에만 저장되고 상대에게는 영향이 없습니다. */
+function petOn(p) { return !(S.petOff && p && S.petOff[p.id]); }
+function visPets() { ensurePets(); const v = S.pets.filter(petOn); return v.length ? v : S.pets.slice(0, 1); }
+window.PetVis = { on: petOn, list: visPets };
 function petPicker() {
   ensurePets();
+  const vis = visPets(), multi = S.pets.length > 1;
   openModal('<div class="pp">' +
     '<div class="pp-head"><div class="eyebrow">Profiles</div><h2>프로필 선택</h2>' +
     '<p>프로필마다 기록·알러지·접종이 따로 쌓입니다.</p></div>' +
     '<div class="pp-grid">' +
-    S.pets.map(p =>
+    vis.map(p =>
       '<button class="pp-card ' + (p.id === S.activePetId ? 'on' : '') + '" data-act="pet-switch" data-v="' + p.id + '">' +
         (p.id === S.activePetId ? '<span class="pp-badge">현재</span>' : '') +
         '<span class="pp-av">' + (ICON[p.species] || ICON.other) + '</span>' +
@@ -167,6 +173,8 @@ function petPicker() {
       '</button>').join('') +
     '<button class="pp-card add" data-act="pet-add"><span class="pp-av">＋</span><span class="pp-nm">반려동물 추가</span><span class="pp-mt">새 프로필 만들기</span></button>' +
     '</div>' +
+    (multi ? '<div class="pp-vis"><div class="pp-vis-h"><b>보일 프로필</b><span>끄면 내 화면에서만 숨겨집니다. 기록은 지워지지 않고, 함께 관리하는 분의 화면도 그대로입니다.</span></div>' +
+      S.pets.map(p => { const on = petOn(p); return '<button type="button" class="pp-sw' + (on ? ' on' : '') + '" data-act="pet-vis" data-v="' + p.id + '" role="switch" aria-checked="' + on + '"><span class="pp-sw-n">' + esc(p.name || '이름 없음') + '</span><i aria-hidden="true"></i><em>' + (on ? '켬' : '끔') + '</em></button>'; }).join('') + '</div>' : '') +
     (S.pets.length > 1 ? '<div class="pp-foot"><button class="btn btn-line btn-sm" data-act="pet-del">‘' + esc(S.pet.name || '') + '’ 프로필 삭제</button></div>' : '') +
   '</div>');
 }
@@ -372,7 +380,7 @@ function renderRail() {
   $('#railPet').innerHTML = `
     <button class="pet-mini-btn" data-act="pet-picker" title="프로필 전환">
       <span class="av">${ICON[p.species] || ICON.other}</span>
-      <span class="pm-txt"><span class="nm">${esc(p.name)}</span><span class="mt">${esc(sp().label)} · ${(S.pets || []).length}마리</span></span>
+      <span class="pm-txt"><span class="nm">${esc(p.name)}</span><span class="mt">${esc(sp().label)} · ${visPets().length}마리</span></span>
       <span class="pm-sw">⇄</span>
     </button>`;
   $('#mobileNav').innerHTML = ['today', 'health', 'activity', 'log', 'community'].map(k => {
@@ -2569,6 +2577,17 @@ document.addEventListener('click', (e) => {
     case 'route': S.route = v; render(); paintScan(); closeModal(); break;
     case 'pet-picker': petPicker(); break;
     case 'pet-switch': closeModal(); switchPet(v); break;
+    case 'pet-vis': {
+      ensurePets(); S.petOff = S.petOff || {};
+      const tp = S.pets.find(p => p.id === v); if (!tp) break;
+      if (petOn(tp)) {
+        if (S.pets.filter(petOn).length < 2) { toast('프로필 하나는 켜 두어야 합니다'); break; }
+        S.petOff[v] = true;
+        if (v === S.activePetId) { const nx = S.pets.find(petOn); closeModal(); if (nx) switchPet(nx.id); }
+      } else delete S.petOff[v];
+      S.dirty = true; save(); render(); petPicker(); toast(petOn(tp) ? '‘' + (tp.name || '') + '’ 프로필을 켰습니다' : '‘' + (tp.name || '') + '’ 프로필을 껐습니다. 기록은 그대로 있습니다');
+      break;
+    }
     case 'pet-add': petAddForm(); break;
     case 'pet-add-save': {
       const nm = ($('#npName') && $('#npName').value || '').trim();

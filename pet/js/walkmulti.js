@@ -4,7 +4,7 @@
 (function () {
   var MAXLEN = 45000, st = { photos: [] };
   function esc2(s) { return (window.esc ? window.esc(s) : String(s)); }
-  function pets() { return (window.S && Array.isArray(S.pets) ? S.pets : []).filter(function (p) { return p && p.id; }); }
+  function pets() { return (window.S && Array.isArray(S.pets) ? S.pets : []).filter(function (p) { return p && p.id && !(S.petOff && S.petOff[p.id]); }); }   /* 끈 프로필은 함께 산책 목록에서도 뺍니다 */
 
   /* ---- 함께 산책하는 아이들 기억하기 (여러 마리를 키우는 집: 한 번 골라 두면 다음 산책부터 자동으로 같은 아이들이 선택됨) ----
      · 이 기기에만 적어 둡니다(계정별). 산책을 저장하거나 진행 중에 체크를 바꾸면 그 선택을 새로 기억합니다. */

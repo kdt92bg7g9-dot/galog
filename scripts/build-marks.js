@@ -49,5 +49,24 @@ if (require.main === module) (async () => {
   }
   /* Asset 은 소스 폴더(public)에도 같은 아이콘을 둡니다 */
   for (const x of fs.readdirSync(path.join(ROOT, 'asset'))) if (/^(favicon|icon-|apple-touch)/.test(x) && fs.existsSync(path.join(ROOT, 'datasmith-asset-src/public', x))) fs.copyFileSync(path.join(ROOT, 'asset', x), path.join(ROOT, 'datasmith-asset-src/public', x));
+  /* 6) 로고 내려받기 묶음(brand/DATASMITH_Logo_Kit.zip)에 서비스 마크 넣기: 08_SERVICE_MARKS/<서비스>/ — 둥근 타일·바탕 없는 마크(어두운/밝은 배경용)·앱 아이콘 */
+  const os = require('os'), T = fs.mkdtempSync(path.join(os.tmpdir(), 'kit-')), K = path.join(T, 'DATASMITH_Logo_Kit'), M = path.join(K, '08_SERVICE_MARKS');
+  const NM = { asset: 'Asset', pet: 'Pet', cv: 'CV', workout: 'Workout', envelope: 'Envelope', business: 'Business' };
+  for (const k of KEYS) {
+    const d = path.join(M, NM[k]); fs.mkdirSync(d, { recursive: true });
+    const t = tile(k, 512, 'width="512" height="512"', 'm');
+    const bd = bare(k), bl = bd.replace(COL[k][0], COL[k][1]).replace('fill="#F4F3EF"', 'fill="#0A0A0B"');
+    fs.writeFileSync(path.join(d, `DATASMITH_${NM[k]}_mark_tile.svg`), t + '\n');
+    fs.writeFileSync(path.join(d, `DATASMITH_${NM[k]}_mark_on-dark.svg`), bd + '\n');
+    fs.writeFileSync(path.join(d, `DATASMITH_${NM[k]}_mark_on-light.svg`), bl + '\n');
+    await png(t, 1024, path.join(d, `DATASMITH_${NM[k]}_mark_tile.png`));
+    await png(full(k, 0.6), 1024, path.join(d, `DATASMITH_${NM[k]}_app-icon.png`));
+  }
+  const zp = path.join(ROOT, 'brand/DATASMITH_Logo_Kit.zip');
+  let rd = cp.execFileSync('unzip', ['-p', zp, 'DATASMITH_Logo_Kit/README.txt']).toString();
+  if (!rd.includes('08_SERVICE_MARKS')) rd = rd.replace('- 01_DATASMITH/APP_ICON: 앱 아이콘·파비콘', "- 01_DATASMITH/APP_ICON: 앱 아이콘·파비콘\n- 08_SERVICE_MARKS: 서비스 마크('/' + 그림 기호 — 금고·발바닥·이력서·아령·봉투·가게). tile(둥근 네모) · on-dark · on-light · app-icon");
+  rd = rd.replace("- 색은 '/'에만 씁니다. 글자에는 색을 넣지 않습니다.", "- 색은 '/'에만 씁니다. 글자와 그림에는 색을 넣지 않습니다.");
+  fs.writeFileSync(path.join(K, 'README.txt'), rd);
+  cp.execFileSync('zip', ['-q', '-r', zp, 'DATASMITH_Logo_Kit'], { cwd: T }); fs.rmSync(T, { recursive: true, force: true }); console.log('logo kit updated');
   await b.close();
 })().catch(e => { console.error(e); process.exit(1); });
