@@ -205,6 +205,7 @@ html[data-ds-theme="dark"] .rule{border-left-color:var(--lav)}
     </div>
     <p class="lead" style="margin-top:36px">그래서 SM/TH는 이것을 뜻합니다. <b>정의되지 않은 무언가를, 한 사람을 기준으로 깎아, 그 사람에게 의미 있는 것으로 정의한다.</b> 로고에서 색이 들어간 곳이 이 '/' 하나뿐인 이유입니다. 데이터가 의미를 갖는 순간, 그 기준에는 언제나 사람이 서 있습니다.</p>
     <p class="lead" style="margin-top:14px">자리도 뜻이 있습니다. '/'는 SMTH의 <b>한가운데</b>에 서 있습니다. 뒤에는 아직 무엇인지 모르는 SM, 곧 something이 있고, 앞에는 TH, 곧 <b>THING</b>이 있습니다. 장인은 그 사이에서 THING 쪽으로 몸을 기울이고, 지금도 만들고 있습니다. 무언가(something)를 하나의 분명한 것(THING)으로 만드는 일, 그것이 DATASMITH의 자세입니다.</p>
+    <p class="lead" style="margin-top:14px">'/'는 <b>부르는 기호</b>이기도 합니다. 글을 쓰다가 '/'를 치면 쓸 수 있는 명령이 열리고, 고른 도구가 바로 불려 나옵니다. DATASMITH의 '/'도 같은 일을 합니다. '/' 뒤에 금고가 오면 내 자산이, 발바닥이 오면 반려동물이, 아령이 오면 운동 기록이 열립니다. 장인이 손을 뻗어 연장을 집듯, 필요한 순간에 '/' 하나로 내 기록의 도구를 부릅니다. 그래서 서비스 마크는 글자가 아니라 <b>'/'와 그림 하나</b>입니다. 영어를 몰라도, 처음 봐도 무엇을 부르는지 알 수 있어야 하기 때문입니다.</p>
     <p class="quote">#MakesomethingintoaTHING</p>
     <p style="font-size:13px;color:var(--mid);margin:8px 0 0">DATASMITH 공식 해시태그</p>
 </section>
@@ -326,12 +327,13 @@ html[data-ds-theme="dark"] .rule{border-left-color:var(--lav)}
     (function(){
       var g=document.getElementById('works-grid'); if(!g)return;
       function esc(x){return String(x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-      /* 서비스 로고는 지금 쓰는 정사각형 마크(A/ · P/ …) — 상단 바·홈과 같은 그림(global-nav.js DS_LOGO 와 같은 모양) */
-      var GL={"asset":["M14 0 H84 V86 L70 100 H68 V62 H16 V100 H0 V14 Z M16 16 H68 V46 H16 Z",84],"pet":["M14 0 H84 V48 L70 62 H16 V100 H0 V14 Z M16 16 H68 V46 H16 Z",84],"cv":["M14 0 H84 V16 H16 V84 H84 V86 L70 100 H0 V14 Z",84],"business":["M14 0 H76 V42 H84 V86 L70 100 H0 V14 Z M16 16 H60 V42 H16 Z M16 58 H68 V84 H16 Z",84],"workout":["M14 0 H16 V84 H42 V0 H58 V84 H84 V0 H100 V86 L86 100 H0 V14 Z",100],"envelope":["M14 0 H80 V16 H16 V42 H66 V58 H16 V84 H80 V86 L66 100 H0 V14 Z",80]};
+      /* 서비스 로고는 지금 쓰는 정사각형 마크(「/」 + 그림 기호) — 상단 바·홈과 같은 그림(global-nav.js DS_LOGO 와 같은 모양) */
+      /*MARKS-START*/var PIC={"asset":["fM10 2 H90 Q98 2 98 10 V80 Q98 88 90 88 H10 Q2 88 2 80 V10 Q2 2 10 2 Z","fM14 88 H32 V100 H14 Z","fM68 88 H86 V100 H68 Z","cM15 15 H85 V75 H15 Z","fM22 22 H78 V68 H22 Z","cM41 45 a15 15 0 1 0 30 0 a15 15 0 1 0 -30 0 Z","fM50 45 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 Z","cM30 36 H37 V54 H30 Z"],"pet":["fM50 46 C67 46 82 61 82 76 C82 91 67 93 50 87 C33 93 18 91 18 76 C18 61 33 46 50 46 Z","fM9 36 a11 12 0 1 0 22 0 a11 12 0 1 0 -22 0 Z","fM27 15 a11.5 13 0 1 0 23 0 a11.5 13 0 1 0 -23 0 Z","fM50 15 a11.5 13 0 1 0 23 0 a11.5 13 0 1 0 -23 0 Z","fM69 36 a11 12 0 1 0 22 0 a11 12 0 1 0 -22 0 Z"],"cv":["fM8 0 H60 L90 30 V100 H8 Z","cM62 9 L81 28 H62 Z","cM25 40 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0 Z","cM20 68 C20 53 48 53 48 68 V70 H20 Z","cM56 46 H78 V54 H56 Z","cM56 62 H78 V70 H56 Z","cM20 80 H78 V88 H20 Z"],"workout":["fM0 30 H13 V70 H0 Z","fM17 12 H36 V88 H17 Z","fM36 41 H64 V59 H36 Z","fM64 12 H83 V88 H64 Z","fM87 30 H100 V70 H87 Z"],"envelope":["fM0 36 L50 64 L100 36 V100 H0 Z","fM20 0 H80 V40 L50 57 L20 40 Z","cM40 22 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0 Z"],"business":["fM12 0 H88 L100 30 A16.7 12 0 0 1 66.7 30 A16.7 12 0 0 1 33.3 30 A16.7 12 0 0 1 0 30 Z","fM10 47 H90 V100 H10 Z","cM20 57 H48 V80 H20 Z","cM58 57 H80 V100 H58 Z"]};/*MARKS-END*/
+      var mkid=0;
       function mark(k,col,nm){
-        var g=GL[k]; if(!g) return '<img class="hz" style="width:min(260px,100%)" src="/brand/'+esc(k)+'-on-dark.svg" alt="'+esc(nm)+'">';
-        var tw=g[1]+14+44,sc=Math.min(1.12,172/tw),ox=(256-tw*sc)/2,oy=(256-100*sc)/2;
-        return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="96" height="96" role="img" aria-label="'+esc(nm)+' 로고" style="display:block"><rect width="256" height="256" rx="58" fill="#0A0A0B"/><rect x="3" y="3" width="250" height="250" rx="55" fill="none" stroke="rgba(244,243,239,.22)" stroke-width="6"/><path fill="#F4F3EF" fill-rule="evenodd" transform="translate('+ox.toFixed(1)+' '+oy.toFixed(1)+') scale('+sc.toFixed(3)+')" d="'+g[0]+'"/><path fill="'+esc(col)+'" fill-rule="evenodd" transform="translate('+(ox+(g[1]+14)*sc).toFixed(1)+' '+oy.toFixed(1)+') scale('+sc.toFixed(3)+')" d="M28 0 H44 L16 100 H0 Z"/></svg>';
+        var L=PIC[k]; if(!L) return '<img class="hz" style="width:min(260px,100%)" src="/brand/'+esc(k)+'-on-dark.svg" alt="'+esc(nm)+'">';
+        var sc=172/154,ox=(256-154*sc)/2,oy=(256-100*sc)/2,id='bm'+(++mkid);
+        return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="96" height="96" role="img" aria-label="'+esc(nm)+' 로고" style="display:block"><rect width="256" height="256" rx="58" fill="#0A0A0B"/><rect x="3" y="3" width="250" height="250" rx="55" fill="none" stroke="rgba(244,243,239,.22)" stroke-width="6"/><path fill="'+esc(col)+'" transform="translate('+ox.toFixed(1)+' '+oy.toFixed(1)+') scale('+sc.toFixed(3)+')" d="M28 0 H44 L16 100 H0 Z"/><g transform="translate('+(ox+54*sc).toFixed(1)+' '+oy.toFixed(1)+') scale('+sc.toFixed(3)+')"><defs><mask id="'+id+'" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#000"/>'+L.map(function(l){return '<path d="'+l.slice(1)+'" fill="'+(l.charAt(0)==='f'?'#fff':'#000')+'"/>'}).join('')+'</mask></defs><rect width="100" height="100" fill="#F4F3EF" mask="url(#'+id+')"/></g></svg>';
       }
       fetch('/brand/services.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(d){
         var list=(d&&d.services)||[]; if(!list.length)return;
@@ -351,9 +353,9 @@ html[data-ds-theme="dark"] .rule{border-left-color:var(--lav)}
   <section>
     <p class="kicker sk">10 · BI — Service family</p>
     <h2>서비스 패밀리: 하나의 규칙으로 끊임없이 확장</h2>
-    <p class="lead" style="margin:16px 0 24px">DATASMITH의 서비스는 정해진 목록이 아니라, 같은 규칙으로 계속 더해지는 모듈입니다. 새 서비스는 로고를 새로 만들지 않고 아래 규칙에 이름과 색 하나만 더합니다.</p>
-    <div class="tw"><table class="bt"><tr><th>요소</th><th>규칙</th><th>예시</th></tr><tr><td>엠블럼 (정사각형)</td><td>서비스 이니셜(1~2자) + '/'</td><td>X/</td></tr><tr><td>화면 표기</td><td>서비스 화면에서는 엠블럼만 씁니다. DATASMITH 글자는 붙이지 않습니다.</td><td>A/ · P/ · B/</td></tr><tr><td>분류</td><td>서비스는 세 갈래로 묶습니다.</td><td>Wealth · Health · Social</td></tr><tr><td>서비스 컬러</td><td>'/'에만 입힘. 글자는 항상 기본색</td><td>서비스마다 1색</td></tr><tr><td>정식 명칭</td><td>약관·문서에서는 DATASMITH + 서비스명</td><td>DATASMITH Pet</td></tr></table></div>
-    <p class="rule">서비스가 바뀌어도 변하지 않는 것은 '/'입니다. 어느 영역을 기록하든, 그 가운데에 서 있는 것은 같은 한 사람이기 때문입니다. 지금 운영 중인 서비스도 이 규칙을 그대로 따릅니다(A/ · P/ · C/ · W/ · E/ · B/).</p>
+    <p class="lead" style="margin:16px 0 24px">DATASMITH의 서비스는 정해진 목록이 아니라, 같은 규칙으로 계속 더해지는 모듈입니다. 새 서비스는 로고를 새로 만들지 않고 아래 규칙에 그림 하나와 색 하나만 더합니다.</p>
+    <div class="tw"><table class="bt"><tr><th>요소</th><th>규칙</th><th>예시</th></tr><tr><td>엠블럼 (정사각형)</td><td>'/' + 서비스를 바로 알 수 있는 그림 하나</td><td>/ + 그림</td></tr><tr><td>화면 표기</td><td>서비스 화면에서는 엠블럼만 씁니다. DATASMITH 글자는 붙이지 않습니다.</td><td>/금고 · /발바닥 · /가게</td></tr><tr><td>분류</td><td>서비스는 세 갈래로 묶습니다.</td><td>Wealth · Health · Social</td></tr><tr><td>서비스 컬러</td><td>'/'에만 입힘. 그림은 항상 기본색</td><td>서비스마다 1색</td></tr><tr><td>정식 명칭</td><td>약관·문서에서는 DATASMITH + 서비스명</td><td>DATASMITH Pet</td></tr></table></div>
+    <p class="rule">서비스가 바뀌어도 변하지 않는 것은 '/'입니다. 어느 영역을 기록하든, 그 가운데에 서 있는 것은 같은 한 사람이기 때문입니다. 지금 운영 중인 서비스도 이 규칙을 그대로 따릅니다(금고 = 내 자산, 발바닥 = 반려동물, 이력서 = 이력서, 아령 = 운동, 봉투 = 경조사, 가게 = 매출·손익).</p>
   </section>
 
   <section>
@@ -551,7 +553,7 @@ html[data-ds-theme="dark"] .rule{border-left-color:var(--lav)}
   <div class="ds-biz" style="display:block;margin-top:8px;font-size:11px;line-height:1.8;color:var(--mid,#8E8D8A);word-break:keep-all;flex-basis:100%">이메일 : <a href="mailto:admin@datasmith.co.kr?subject=%5BDATASMITH%20%EB%AC%B8%EC%9D%98%5D&amp;body=%EB%AC%B8%EC%9D%98%20%EB%82%B4%EC%9A%A9%EC%9D%84%20%EC%A0%81%EC%96%B4%20%EC%A3%BC%EC%84%B8%EC%9A%94.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EC%9D%B4%EC%9A%A9%20%EC%A4%91%EC%9D%B8%20%EC%84%9C%EB%B9%84%EC%8A%A4%3A%20" style="color:inherit!important;text-decoration:underline;font:inherit!important;display:inline!important;padding:0!important;margin:0!important;min-height:0!important;width:auto!important;border:0!important;letter-spacing:inherit!important">admin@datasmith.co.kr</a><br>대표자 : 현기범<b style="display:block;margin-top:.8em;font-weight:700;color:var(--white,var(--ink,#F4F3EF))">DATASMITH는 현재 베타 서비스로 무료 제공 중이며, 사업자등록·통신판매업 신고를 마치면 사업자 정보를 이곳에 기재합니다.</b></div>
 </footer>
 <script src="/datasmith-back.js?v=5fef8b1707" defer></script>
-<script src="/datasmith-beta.js?v=1e341ac0a1" defer></script><!-- BETA-REMOVABLE -->
+<script src="/datasmith-beta.js?v=28fad171fb" defer></script><!-- BETA-REMOVABLE -->
 <script src="/datasmith-touch.js?v=bdeb07cff2" defer></script>
 </body>
 </html>

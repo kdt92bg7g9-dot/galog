@@ -82,7 +82,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#0A0A0B;font-fam
 <div id="stage"></div>
 <script src="svc-data.js?v=c74fe65d64"></script>
 <script src="reel-data.js?v=96e97851dc"></script>
-<script src="svc-blocks.js?v=b4763eaaf5"></script>
+<script src="svc-blocks.js?v=83b2baf3d8"></script>
 <script>
 /* 인스타그램용 세로 영상(1080×1920). ?s=<서비스>&k=hl(하이라이트)|0~4(기능 하나)  또는  ?s=brand (여섯 서비스 한 번에)
    위 220px·아래 320px 는 인스타 화면 단추에 가려질 수 있어 비워 둡니다. */
@@ -113,7 +113,7 @@ function frame(t){
     body=`<div style="opacity:${o}"><div class="c1" style="top:620px;opacity:${E(P(tl,0,.6))}">${mark}</div><div class="c1" style="top:780px;padding:0 90px;font-size:60px;font-weight:700;line-height:1.3;letter-spacing:-.03em;word-break:keep-all;opacity:${E(P(tl,.3,.9))}">${BR?'Craft your Life with Data':sv.outro}</div><div class="c1" style="top:1010px;font-size:44px;font-weight:700;color:var(--c);opacity:${E(P(tl,.7,1.3))}">datasmith.co.kr</div><div class="c1" style="top:1090px;font-size:27px;color:#B5B4AF;opacity:${E(P(tl,.9,1.5))}">오픈 베타 운영 중 · 설치 없이 바로 시작합니다</div><div class="c1" style="top:1200px;font-size:26px;letter-spacing:.04em;color:var(--c);opacity:${E(P(tl,1.1,1.7))}">#MakesomethingintoaTHING</div><div class="c1" style="top:1480px;padding:0 120px;font-size:22px;line-height:1.6;color:#77767A;opacity:${E(P(tl,1.1,1.7))}">영상 속 화면의 이름·금액·기록은 모두 가상의 예시이며 실제 이용자 데이터가 아닙니다. 분석·계산 결과는 참고용입니다.</div></div>`;
   }
   const c=BR&&t>=HOOK+LIST.length*DUR||BR&&t<HOOK?'#B9A7F0':sv.c,rgb=BR&&(t<HOOK||t>=HOOK+LIST.length*DUR)?'185,167,240':sv.rgb;
-  return `<div style="--c:${c};--gc:rgba(${rgb},.16)"><div class="glow"></div>${body}<div class="prog" style="width:100%;transform:scaleX(${t/TOTAL})"></div></div>`;
+  return `<div style="--c:${c};--rgb:${rgb};--gc:rgba(${rgb},.16)"><div class="glow"></div>${body}<div class="prog" style="width:100%;transform:scaleX(${t/TOTAL})"></div></div>`;
 }
 function render(t){document.getElementById('stage').innerHTML=frame(t)}
 </script></body></html>

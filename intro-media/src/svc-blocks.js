@@ -7,8 +7,10 @@ const typed=(s,p)=>s.slice(0,Math.round(s.length*C(p)));
 const TABIC=[['home','<path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/>'],['manage','<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'],['report','<path d="M4 20V11M10 20V5M16 20v-7M22 20H2"/>'],['set','<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>']];
 const tabOf=t=>/^(대시보드|오늘|홈)$/.test(t)?'home':t==='입력'?'add':/^(보고서|분석)$/.test(t)?'report':t==='설정'?'set':'manage';
 /* ---- 블록 ---- */
+/* 한 줄 요약의 주요 숫자는 실제 화면처럼 서비스 색 상자로 강조합니다 */
+const hi=s=>s.replace(/(\d[\d,.]*\s?(?:만원|원|%|개|건|일|명|번|km|kg|분|시간)?)/g,'<b style="display:inline-block;padding:0 5px;margin:0 1px;border-radius:6px;background:rgba(var(--rgb),.2);color:var(--c)">$1</b>');
 const B={
- glance:(d,p)=>`<div class="gl">${typed(d.text,p*1.4)}</div>`,
+ glance:(d,p)=>`<div class="gl">${hi(typed(d.text,p*1.4))}</div>`,
  hero:(d,p)=>`<div class="cd hi"><div class="lab">${d.label}</div><div class="big num" style="font-size:30px">${d.pre||''}${fmt(d.value*E(p))}${d.unit||''}</div><div class="g2" style="margin-top:12px">${d.items.map(x=>`<div><div class="lab" style="font-size:10px">${x[0]}</div><div class="num" style="font-weight:700;margin-top:2px">${/^\d/.test(String(x[1]))&&x[2]?fmt(parseFloat(x[1])*E(p))+x[2]:x[1]}</div></div>`).join('')}</div></div>`,
  kpis:(d,p)=>`<div class="g2">${d.items.map((x,i)=>`<div class="kp" style="opacity:${C(p*3-i*.3)}"><div class="lab">${x[0]}</div><div class="v num">${x[1]}</div><div class="sm" style="font-size:10.5px">${x[2]||''}</div></div>`).join('')}</div>`,
  form:(d,p)=>{let acc=0;const n=d.fields.length,seg=.7/n;const f=d.fields.map((x,i)=>{const a=i*seg,pp=P(p,a,a+seg*.9),on=pp>0&&pp<1;return `<div class="fld"><div class="lab">${x[0]}</div><div class="inp${on?' on':''}">${typed(x[1],pp)}${on?'<span class="cur"></span>':''}</div></div>`}).join('');const pressed=p>.8&&p<.9;return `<div class="cd">${f}<div class="btn" style="transform:scale(${pressed?.96:1});margin-top:6px">${d.btn||'저장하기'}</div></div>${p>.9?`<div class="gl" style="margin-top:10px;opacity:${P(p,.9,1)}">${d.done}</div>`:''}`},

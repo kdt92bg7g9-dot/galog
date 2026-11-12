@@ -79,21 +79,30 @@ window.DS_LOGO = (function () {
   var R = { home: 8.92, asset: 14.88, pet: 12.8, cv: 11.8, business: 17.44, workout: 17.28, envelope: 18.16 };      // SVG 가로 로고의 글자 영역 가로/세로 비
   var PNG = {};                                                    // PNG 로고 없음 — 모든 서비스가 SVG 키트 사용
   // 로고 파일은 브라우저에 30일 캐시됩니다. 로고 색·모양을 바꾸면 LOGO_REV 를 올려 새 파일을 받게 합니다.
-  var LOGO_REV = '20261110c';
+  var LOGO_REV = '20261112a';
   function file(k, theme) { return '/brand/' + (k === 'home' ? 'datasmith' : k) + '-' + theme + (PNG[k] ? '.png' : '.svg') + '?v=' + LOGO_REV; }
   /* 서비스 로고: 「DATASMITH Pet」 가로 로고 대신 정사각형 마크(P/ 등) + 서비스 이름. 홈(home)만 DATASMITH 가로 로고를 씁니다 */
-  var GL = {"asset":["M14 0 H84 V86 L70 100 H68 V62 H16 V100 H0 V14 Z M16 16 H68 V46 H16 Z",84.0],"pet":["M14 0 H84 V48 L70 62 H16 V100 H0 V14 Z M16 16 H68 V46 H16 Z",84.0],"cv":["M14 0 H84 V16 H16 V84 H84 V86 L70 100 H0 V14 Z",84.0],"business":["M14 0 H76 V42 H84 V86 L70 100 H0 V14 Z M16 16 H60 V42 H16 Z M16 58 H68 V84 H16 Z",84.0],"workout":["M14 0 H16 V84 H42 V0 H58 V84 H84 V0 H100 V86 L86 100 H0 V14 Z",100.0],"envelope":["M14 0 H80 V16 H16 V42 H66 V58 H16 V84 H80 V86 L66 100 H0 V14 Z",80.0]};
+  /* 서비스 마크: 「/」(서비스 색) + 그림 기호(금고·발바닥·이력서·아령·봉투·가게). 2026-11-12 대표 결정 — 글자(A/ P/ …)는 알아보기 어렵다는 의견.
+     그림은 scripts/marks-data.js 가 원본이고, `node scripts/build-marks.js` 가 아래 PIC 를 다시 써넣습니다. 각 층: 앞 글자 f = 칠하기, c = 파내기. */
+  /*PIC-START*/var PIC = {"asset":["fM10 2 H90 Q98 2 98 10 V80 Q98 88 90 88 H10 Q2 88 2 80 V10 Q2 2 10 2 Z","fM14 88 H32 V100 H14 Z","fM68 88 H86 V100 H68 Z","cM15 15 H85 V75 H15 Z","fM22 22 H78 V68 H22 Z","cM41 45 a15 15 0 1 0 30 0 a15 15 0 1 0 -30 0 Z","fM50 45 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 Z","cM30 36 H37 V54 H30 Z"],"pet":["fM50 46 C67 46 82 61 82 76 C82 91 67 93 50 87 C33 93 18 91 18 76 C18 61 33 46 50 46 Z","fM9 36 a11 12 0 1 0 22 0 a11 12 0 1 0 -22 0 Z","fM27 15 a11.5 13 0 1 0 23 0 a11.5 13 0 1 0 -23 0 Z","fM50 15 a11.5 13 0 1 0 23 0 a11.5 13 0 1 0 -23 0 Z","fM69 36 a11 12 0 1 0 22 0 a11 12 0 1 0 -22 0 Z"],"cv":["fM8 0 H60 L90 30 V100 H8 Z","cM62 9 L81 28 H62 Z","cM25 40 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0 Z","cM20 68 C20 53 48 53 48 68 V70 H20 Z","cM56 46 H78 V54 H56 Z","cM56 62 H78 V70 H56 Z","cM20 80 H78 V88 H20 Z"],"workout":["fM0 30 H13 V70 H0 Z","fM17 12 H36 V88 H17 Z","fM36 41 H64 V59 H36 Z","fM64 12 H83 V88 H64 Z","fM87 30 H100 V70 H87 Z"],"envelope":["fM0 36 L50 64 L100 36 V100 H0 Z","fM20 0 H80 V40 L50 57 L20 40 Z","cM40 22 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0 Z"],"business":["fM12 0 H88 L100 30 A16.7 12 0 0 1 66.7 30 A16.7 12 0 0 1 33.3 30 A16.7 12 0 0 1 0 30 Z","fM10 47 H90 V100 H10 Z","cM20 57 H48 V80 H20 Z","cM58 57 H80 V100 H58 Z"]};/*PIC-END*/
+  var GL = PIC, SLASH = 'M28 0 H44 L16 100 H0 Z', mid = 0;
+  function pic(k, fill) {   /* 100×100 상자에 그림 기호를 그립니다(파낸 곳은 비쳐 보임) */
+    var id = 'dsm' + (++mid) + k;
+    return '<defs><mask id="' + id + '" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#000"/>'
+      + PIC[k].map(function (l) { return '<path d="' + l.slice(1) + '" fill="' + (l.charAt(0) === 'f' ? '#fff' : '#000') + '"/>'; }).join('')
+      + '</mask></defs><rect width="100" height="100" fill="' + fill + '" mask="url(#' + id + ')"/>';
+  }
   function mark(k, size) {
-    var g = GL[k]; if (!g) return '';
+    if (!PIC[k]) return '';
     var sv = (window.DS_SERVICES || []).filter(function (x) { return (x.logo || x.key) === k || x.key === k; })[0] || {}, col = sv.dark || '#C3B4F2';
-    var tw = g[1] + 14 + 44, sc = Math.min(1.12, 172 / tw), ox = (256 - tw * sc) / 2, oy = (256 - 100 * sc) / 2;
+    var tw = 154, sc = 172 / tw, ox = (256 - tw * sc) / 2, oy = (256 - 100 * sc) / 2;
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="' + size + '" height="' + size + '" aria-hidden="true" style="display:block;flex:none"><rect width="256" height="256" rx="58" fill="#0A0A0B"/><rect x="3" y="3" width="250" height="250" rx="55" fill="none" stroke="rgba(244,243,239,.22)" stroke-width="6"/>'
-      + '<path fill="#F4F3EF" fill-rule="evenodd" transform="translate(' + ox.toFixed(1) + ' ' + oy.toFixed(1) + ') scale(' + sc.toFixed(3) + ')" d="' + g[0] + '"/>'
-      + '<path fill="' + col + '" fill-rule="evenodd" transform="translate(' + (ox + (g[1] + 14) * sc).toFixed(1) + ' ' + oy.toFixed(1) + ') scale(' + sc.toFixed(3) + ')" d="M28 0 H44 L16 100 H0 Z"/></svg>';
+      + '<path fill="' + col + '" transform="translate(' + ox.toFixed(1) + ' ' + oy.toFixed(1) + ') scale(' + sc.toFixed(3) + ')" d="' + SLASH + '"/>'
+      + '<g transform="translate(' + (ox + 54 * sc).toFixed(1) + ' ' + oy.toFixed(1) + ') scale(' + sc.toFixed(3) + ')">' + pic(k, '#F4F3EF') + '</g></svg>';
   }
   function html(k, theme, h) {
     var nm = k.charAt(0).toUpperCase() + k.slice(1); if (k === 'cv') nm = 'CV';
-    if (k !== 'home' && GL[k]) return '<span role="img" aria-label="' + nm + '" style="display:inline-flex;align-items:center;gap:' + Math.round(h * 0.6) + 'px;vertical-align:middle;line-height:1">' + mark(k, Math.round(h * 1.75)) + '<b style="font-size:' + Math.round(h * 1.15) + 'px;font-weight:700;letter-spacing:-.01em">' + nm + '</b></span>';
+    if (k !== 'home' && PIC[k]) return '<span role="img" aria-label="' + nm + '" style="display:inline-flex;align-items:center;gap:' + Math.round(h * 0.6) + 'px;vertical-align:middle;line-height:1">' + mark(k, Math.round(h * 1.75)) + '<b style="font-size:' + Math.round(h * 1.15) + 'px;font-weight:700;letter-spacing:-.01em">' + nm + '</b></span>';
     if (k === 'home') return '<img src="/brand/mark.svg?v=' + LOGO_REV + '" alt="DATASMITH" style="display:block;height:' + Math.round(h * 1.75) + 'px;width:' + Math.round(h * 1.75) + 'px">';
     if (!R[k] && !PNG[k]) return '<b style="font-size:' + Math.round(h * 0.8) + 'px;letter-spacing:.02em">' + nm + '</b>';
     var alt = k === 'home' ? 'DATASMITH' : nm;
@@ -101,11 +110,11 @@ window.DS_LOGO = (function () {
     return '<span style="display:inline-block;position:relative;overflow:hidden;vertical-align:middle;height:' + h + 'px;width:' + (h * R[k]).toFixed(1) + 'px">'
       + '<img src="' + file(k, theme) + '" alt="' + alt + '" style="position:absolute;max-width:none;display:block;height:' + (h * 2.2).toFixed(1) + 'px;width:auto;left:' + (-h * 0.6).toFixed(1) + 'px;top:' + (-h * 0.6).toFixed(1) + 'px"></span>';
   }
-  /* 위쪽 띠용 「바탕 없는」 로고: 홈은 「/」 하나, 서비스는 글자 + 서비스 색 사선(P/ 등). 네모 상자는 쓰지 않습니다 */
+  /* 위쪽 띠용 「바탕 없는」 로고: 홈은 「/」 하나, 서비스는 서비스 색 사선 + 그림 기호. 네모 상자는 쓰지 않습니다 */
   function bare(k, h) {
-    if (k === 'home' || !GL[k]) return '<i class="ds-slash" aria-hidden="true" style="height:' + h + 'px;width:' + (h / 2).toFixed(1) + 'px"></i>';
-    var g = GL[k], sv = (window.DS_SERVICES || []).filter(function (x) { return x.key === k; })[0] || {}, w = g[1] + 14 + 44;
-    return '<svg class="ds-bare" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + w + ' 100" height="' + h + '" width="' + (h * w / 100).toFixed(1) + '" role="img" aria-label="' + (sv.name || k) + '" style="display:block;overflow:visible"><path fill="currentColor" fill-rule="evenodd" d="' + g[0] + '"/><path class="sl" fill="' + (sv.dark || '#C3B4F2') + '" fill-rule="evenodd" transform="translate(' + (g[1] + 14) + ' 0)" d="M28 0 H44 L16 100 H0 Z"/></svg>';
+    if (k === 'home' || !PIC[k]) return '<i class="ds-slash" aria-hidden="true" style="height:' + h + 'px;width:' + (h / 2).toFixed(1) + 'px"></i>';
+    var sv = (window.DS_SERVICES || []).filter(function (x) { return x.key === k; })[0] || {}, w = 154;
+    return '<svg class="ds-bare" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + w + ' 100" height="' + h + '" width="' + (h * w / 100).toFixed(1) + '" role="img" aria-label="' + (sv.name || k) + '" style="display:block;overflow:visible"><path class="sl" fill="' + (sv.dark || '#C3B4F2') + '" d="' + SLASH + '"/><g transform="translate(54 0)">' + pic(k, 'currentColor') + '</g></svg>';
   }
   return { html: html, file: file, mark: mark, bare: bare };
 })();
@@ -125,7 +134,7 @@ window.DS_LOGO = (function () {
 (function () { try { if (!sessionStorage.getItem('ds.sv')) { sessionStorage.setItem('ds.sv', '1'); var l = localStorage.getItem('ds.last'); if (l) localStorage.setItem('ds.prev', l); localStorage.setItem('ds.last', String(Date.now())); } } catch (e) {} })();
 /* v3.03.0 CHAT: 실시간 채팅 문의 말풍선(SQL 1053 이 있을 때만 표시) — 되돌리기: 이 줄 삭제 */
 /* BETA-REMOVABLE: 베타 테스트 표시 (정식 오픈 때 이 줄과 /datasmith-beta.js 삭제 — docs/BETA-REMOVAL.md) */
-(function () { try { if (!document.getElementById('ds-beta-js')) { var bt = document.createElement('script'); bt.id = 'ds-beta-js'; bt.src = '/datasmith-beta.js?v=3ef819b632'; bt.defer = true; document.head.appendChild(bt); } } catch (e) {} })();
+(function () { try { if (!document.getElementById('ds-beta-js')) { var bt = document.createElement('script'); bt.id = 'ds-beta-js'; bt.src = '/datasmith-beta.js?v=e9f8ba7b93'; bt.defer = true; document.head.appendChild(bt); } } catch (e) {} })();
 (function () { try { if (!/^\/admin-/.test(location.pathname) && !document.getElementById('ds-chat-js')) { var ch = document.createElement('script'); ch.id = 'ds-chat-js'; ch.src = '/datasmith-chat.js?v=0851165249'; ch.defer = true; document.head.appendChild(ch); } } catch (e) {} })();
 /* v3.12.17 CONSENT: 약관이 바뀌면 다음 로그인 때 다시 동의받기(2026-11-18 시행분) — 되돌리기: 아래 한 줄 삭제 */
 (function () { try { if (!/^\/(admin-|policies\/|login)/.test(location.pathname) && !document.getElementById('ds-cs-js')) { var cs = document.createElement('script'); cs.id = 'ds-cs-js'; cs.src = '/datasmith-consent.js?v=207e27704a'; cs.defer = true; document.head.appendChild(cs); } } catch (e) {} })();
@@ -913,7 +922,7 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
 })();
 
 /* BETA-REMOVABLE: 베타 테스트 표시 (정식 오픈 때 이 줄과 /datasmith-beta.js 삭제 — docs/BETA-REMOVAL.md) */
-(function () { try { if (!document.getElementById('ds-beta-js')) { var bt = document.createElement('script'); bt.id = 'ds-beta-js'; bt.src = '/datasmith-beta.js?v=3ef819b632'; bt.defer = true; document.head.appendChild(bt); } } catch (e) {} })();
+(function () { try { if (!document.getElementById('ds-beta-js')) { var bt = document.createElement('script'); bt.id = 'ds-beta-js'; bt.src = '/datasmith-beta.js?v=e9f8ba7b93'; bt.defer = true; document.head.appendChild(bt); } } catch (e) {} })();
 /* 뒤로가기 버튼 — 모든 화면(홈 제외) 왼쪽 아래 고정. 본체는 /datasmith-back.js (global-nav 가 없는 화면도 같은 파일을 직접 불러옵니다) */
 (function () { try { if (window.DS_ERRLOG) return; var t = document.createElement('script'); t.src = '/ds-errlog.js?v=e5fe75b151'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 (function () { try { if (window.DS_TRAFFIC) return; var t = document.createElement('script'); t.src = '/ds-traffic.js?v=01f9a4db48'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();

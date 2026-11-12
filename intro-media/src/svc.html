@@ -65,7 +65,7 @@ html,body{width:1280px;height:720px;overflow:hidden;background:#0A0A0B;font-fami
 </style></head><body>
 <div id="stage"></div><div id="vig"></div>
 <script src="svc-data.js?v=c74fe65d64"></script>
-<script src="svc-blocks.js?v=b4763eaaf5"></script>
+<script src="svc-blocks.js?v=83b2baf3d8"></script>
 <script>
 const params=new URLSearchParams(location.search);const SV=SVC[params.get('s')||'asset'];
 const INTRO=4,SCN=10.2,N=SV.scenes.length,OUT=5,TOTAL=INTRO+N*SCN+OUT;
@@ -84,7 +84,7 @@ function frame(t){
     const tl=t-INTRO-N*SCN;
     body=`<div class="t1" style="top:230px;opacity:${E(P(tl,0,.8))}"><img src="bare-${SV.logo}.svg" style="height:56px"></div><div class="t1" style="top:320px;font-size:38px;font-weight:700;letter-spacing:-.03em;opacity:${E(P(tl,.4,1.2))}">${SV.outro}</div><div class="t1" style="top:400px;font-size:19px;color:#B5B4AF;opacity:${E(P(tl,1,1.8))}">오픈 베타 운영 중 · 설치 없이 datasmith.co.kr 에서 바로 시작합니다</div><div class="t1" style="top:560px;font-size:12.5px;color:#77767A;letter-spacing:.06em;opacity:${E(P(tl,1.4,2))}">영상 속 화면의 이름·금액·기록은 모두 가상의 예시이며 실제 이용자 데이터가 아닙니다. 분석·계산 결과는 참고용입니다.</div>`;
   }
-  return `<div style="--c:${c};--gc:rgba(${rgb},.14);opacity:${fadeAll}"><div class="glow"></div><img class="hud" src="../../brand/datasmith-on-dark.svg?v=31e8f82b17"><div class="hud2">예시 화면 · 가상 데이터</div>${body}<div class="prog" style="width:100%;transform:scaleX(${t/TOTAL})"></div></div>`;
+  return `<div style="--c:${c};--rgb:${rgb};--gc:rgba(${rgb},.14);opacity:${fadeAll}"><div class="glow"></div><img class="hud" src="../../brand/datasmith-on-dark.svg?v=31e8f82b17"><div class="hud2">예시 화면 · 가상 데이터</div>${body}<div class="prog" style="width:100%;transform:scaleX(${t/TOTAL})"></div></div>`;
 }
 function render(t){document.getElementById('stage').innerHTML=frame(t);
   const inn=document.querySelector('.in');if(inn&&inn.dataset)void 0}
