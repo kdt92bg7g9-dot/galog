@@ -321,3 +321,12 @@ button,[data-act],.stp input{touch-action:manipulation;-webkit-tap-highlight-col
   animation:bdholo 5s linear infinite}
 @keyframes bdholo{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.bigdone::before{animation:none}}
+
+/* 코치(참고용 추천) 카드 */
+.coach{margin:12px 0 4px;padding:12px 14px;border:1px solid var(--hair2);border-radius:14px;background:var(--surf)}
+.coach-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.coach-h span,.coach-tip span{font-size:11px;color:var(--mid);border:1px solid var(--hair2);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.coach ul{margin:6px 0 0;padding-left:18px}.coach li{margin:4px 0;line-height:1.5}
+.coach .sub{margin:2px 0}.coach-n{margin:8px 0 0}
+.coach-f{display:flex;gap:10px;align-items:center;margin-top:10px}.coach-f .btn{flex:none}.coach-f .btn.on{border-color:var(--gold);color:var(--gold)}
+.coach-tip{margin:8px 0;padding:10px 12px;border-left:3px solid var(--gold);background:var(--surf);border-radius:8px;font-size:14px;line-height:1.5}

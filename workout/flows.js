@@ -417,6 +417,7 @@
     var h = '<div class="act"><div class="sw"><span class="muted">전체 경과 시간</span><b id="sw" class="num">' + C.clock(C.elapsed()) + '</b>' + (D.pub ? '<span class="badge live" style="margin-top:6px">커뮤니티에 공개 중</span>' : '') + '</div>';
     h += '<div class="prog"><i style="width:' + Math.min(100, D.li / n * 100) + '%"></i></div>';
     h += '<div class="card ph"><div class="exn"><b>' + esc(D.flow.name) + '</b><span class="sub">' + esc(cur.n) + ' (' + (D.li + 1) + '/' + n + ')</span></div>';
+    h += lastHint(D);
     h += '<div style="text-align:center;margin:12px 0"><div class="muted">이번 ' + esc(String(cur.n).replace(/^\d+/, '')) + ' 시간</div><div class="num" id="lt" style="font-size:40px;font-weight:700">' + C.clock(lapSecNow(D)) + '</div><div class="sub" id="eta">' + etaText(D) + '</div></div>';
     fs.forEach(function (x, i) {
       var v = D.cur && D.cur[i] != null ? D.cur[i] : '';
@@ -557,7 +558,32 @@
       S.metrics = ms.concat(S.metrics.filter(function (m) { return m.session_id !== D.sid; })); return true;
     }).catch(function (e) { toast('구간 기록을 저장하지 못했습니다 — ' + (e && e.message || e), true); return false; });
   }
-  function doneList(L) { return '<div class="list" style="margin:10px 0">' + (L.laps || []).map(lapRow).join('') + '</div>'; }
+  /* 지난번과 비교(참고용): 같은 종목·같은 항목의 바로 앞 운동 값과 견줍니다 — 클라이밍 높이, 러닝 거리처럼 내가 만든 항목 모두 */
+  function prevMetric(sport, mkey, sid, before) {
+    var c = S.metrics.filter(function (m) { return m.sport === sport && m.mkey === mkey && m.session_id !== sid && (!before || Date.parse(m.started_at) < before); });
+    c.sort(function (x, y) { return Date.parse(y.started_at) - Date.parse(x.started_at); }); return c[0] || null;
+  }
+  function compareHtml(L) {
+    try {
+      var mine = S.metrics.filter(function (m) { return m.session_id === L.s.id && m.mkey !== '구간 평균 시간'; }), rows = [];
+      mine.forEach(function (m) {
+        var pv = prevMetric(m.sport, m.mkey, m.session_id, Date.parse(m.started_at)); if (!pv) return;
+        var d = Math.round((m.value - pv.value) * 100) / 100, u = m.unit || '';
+        rows.push('<li><b>' + esc(m.label) + '</b> ' + fmt(m.value) + esc(u) + ' — 지난번' + (d === 0 ? '과 같습니다.' : '보다 ' + fmt(Math.abs(d)) + esc(u) + ' ' + (d > 0 ? '늘었습니다.' : '줄었습니다.')) + '</li>');
+      });
+      return rows.length ? '<div class="coach" style="margin-top:12px"><div class="coach-h"><b>지난번과 비교</b><span>참고용</span></div><ul>' + rows.join('') + '</ul></div>' : '';
+    } catch (e) { return ''; }
+  }
+  function lastHint(D) {   /* 시작할 때 한 번: 지난번 기록을 보여 줍니다 */
+    try {
+      if (D.li > 0 || (D.laps && D.laps.length)) return '';
+      var fs = D.flow.steps[0] ? D.flow.steps[0].f : [], t = [], day = null;
+      fs.forEach(function (x) { var pv = prevMetric(D.sport, x.l, D.sid); if (pv) { t.push(esc(x.l) + ' ' + fmt(pv.value) + esc(pv.unit || '')); day = day || pv.started_at; } });
+      if (!t.length) return ''; var d = new Date(day);
+      return '<div class="coach"><div class="coach-h"><b>지난번 기록</b><span>참고용</span></div><p class="sub">' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 · ' + t.join(' · ') + '</p><p class="sub">운동을 마치면 오늘 기록과 비교해 드립니다.</p></div>';
+    } catch (e) { return ''; }
+  }
+  function doneList(L) { return '<div class="list" style="margin:10px 0">' + (L.laps || []).map(lapRow).join('') + '</div>' + compareHtml(L); }
   function sessLine(s) {
     var ms = S.metrics.filter(function (m) { return m.session_id === s.id; }); if (!ms.length) return routeHtml(s.id);
     return '<p class="sub" style="margin-top:8px">' + ms.map(function (m) { return esc(m.label) + ' ' + fmt(+m.value) + (m.unit || ''); }).join(' · ') + '</p>' + routeHtml(s.id);
