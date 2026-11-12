@@ -1315,8 +1315,6 @@ textarea.input,.input--area{
 @media (max-width:640px){.infsub{grid-template-columns:repeat(2,minmax(0,1fr))}.infsub__f:first-child{grid-column:1/-1}}
 @media (max-width:640px){.infrow{grid-template-columns:minmax(0,1fr) auto;padding-bottom:12px;border-bottom:1px dashed var(--line-2)}.infrow>:nth-child(1){grid-column:1/-1}}
 
-/* 언어 잠금: 언어 바꾸기·번역 편집 화면 요소를 감춥니다(LANG_LOCK) */
-.langsw__sel,.langsw,details.enbox,[data-act="en-panel"],[data-act="en-auto"]{display:none!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@300;400;500;600&family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="/service-gate.js?v=2.35.0" data-service="cv"></script>
@@ -1791,6 +1789,7 @@ async function refreshAdmin() {
     try { localStorage.setItem("ra.lang", LANG); } catch (e) {}
   }
   if (LANG_LOCK) LANG = LANG_LOCK;
+  else if (LANG_START && !window.__langStarted) { LANG = LANG_START; window.__langStarted = 1; }   /* 처음 열 때만 한국어로 — 그 뒤 보기에서 고른 언어는 유지 */
   const items = i.data || [];
   admin.sections = (s.data || []).map((sec) => Object.assign({}, sec, { items: items.filter((x) => x.section_id === sec.id) }));
   admin.codes = c.data || [];
@@ -2090,11 +2089,15 @@ function viewRecover() {
 
 /* ---------- 4. 문서 ---------- */
 /* ---------- 언어 ---------- */
-/* 언어 잠금(2026-11-12 대표 지시): 지금은 언어가 한국어 하나뿐인 것으로 동작합니다. 영어 등 다른 언어로 바꾸는 기능·번역 편집은 화면에서 감추고 작동도 막습니다.
-   저장돼 있는 번역 내용은 지우지 않습니다. 다시 열 때는 LANG_LOCK 을 "" 로 바꾸면 됩니다. */
-const LANG_LOCK = "ko";
+/* 기본 언어 고정(2026-11-12 대표 지시, 같은 날 바로잡음): 「기본 언어 설정」 기능만 끕니다 — 문서는 항상 한국어로 먼저 열립니다(LANG_START).
+   영어 번역(번역본 편집·영어 자동 번역)과 보기 화면의 한국어/English 전환은 그대로 씁니다.
+   · LANG_START 를 "" 로 바꾸면 예전처럼 저장된 선택·기기 언어·프로필 기본 언어를 따릅니다.
+   · LANG_LOCK 은 언어를 아예 하나로 묶는 잠금(지금은 끔). */
+const LANG_LOCK = "";
+const LANG_START = "ko";
 let LANG = (function () {
   if (LANG_LOCK) return LANG_LOCK;
+  if (LANG_START) return LANG_START;
   try {
     const v = localStorage.getItem("ra.lang");
     if (v && /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$/.test(v)) return v;
@@ -3042,7 +3045,7 @@ function panelProfile() {
           ((p.info || []).length ? (p.info || []).map((it, i) => infoRowHtml(it, i)).join("") : '<p class="infoempty">아직 추가한 항목이 없습니다. 필요한 항목만 아래 버튼으로 추가해 주세요.</p>') +
           '<button type="button" class="btn btn--ghost btn--sm" data-act="info-add" style="align-self:flex-start">항목 추가</button>' +
         "</div></div>" +
-      '<div class="panel" style="display:none" aria-hidden="true"><div class="panel__head"><div><p class="panel__title">번역본</p><p class="panel__note">언어를 고르고 직접 수정할 수 있습니다. 비워두면 한국어 원문이 그대로 표시됩니다.</p></div></div>' +
+      '<div class="panel"><div class="panel__head"><div><p class="panel__title">번역본</p><p class="panel__note">언어를 고르고 직접 수정할 수 있습니다. 비워두면 한국어 원문이 그대로 표시됩니다.</p></div></div>' +
         '<div class="stack"><div class="field"><label for="pf-tr-lang">언어</label>' + langSelect("pf-tr-lang", TR_LANG, ' onchange="window.__setEditLang(this.value)"') + '</div>' +
         '<div class="row row--2">' +
           '<div class="field"><label for="pf-tr-name">이름 (' + esc(langLabel(TR_LANG)) + ')</label><input class="input" id="pf-tr-name" value="' + esc((trGet(p, TR_LANG) || {}).full_name || "") + '" /></div>' +
