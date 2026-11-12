@@ -193,6 +193,8 @@ html[data-ds-service="pet"] ::selection{background:#E9F87A;color:#101917}
 
 /* ── Asset 전용: Tailwind 로 구워진 남색(#0C1E36)을 대표색(하늘/블루)으로 ── */
 html .bg-\[\#0C1E36\],html .bg-blue-700{background-color:var(--u-acc)}
+/* 대표색 바탕 위의 글씨는 그 바탕에 맞는 색으로(어두운 화면에서는 하늘색 바탕 + 흰 글씨가 되어 안 읽히던 배지 — 2026-11-12) */
+html .bg-\[\#0C1E36\],html .bg-\[\#0C1E36\] .text-white,html .bg-\[\#0C1E36\].text-white{color:var(--u-on)}
 html .bg-\[\#0C1E36\]\/5,html .bg-\[\#0C1E36\]\/\[0\.04\]{background-color:var(--u-soft2)}
 html .bg-blue-700\/25{background-color:color-mix(in srgb,var(--u-acc) 25%,transparent)}
 html .text-\[\#0C1E36\],html .text-blue-700{color:var(--u-acc)}

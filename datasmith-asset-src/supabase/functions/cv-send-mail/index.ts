@@ -64,7 +64,7 @@ Deno.serve(async (req: Request) => {
     const subject = oneLine(p.subject, 120);
     const message = String(p.message == null ? '' : p.message).replace(/\r\n/g, '\n').trim().slice(0, 3000);
     if (!subject) return reply({ error: '메일 제목을 적어 주시길 바랍니다.' }, 400);
-    if (message.length < 10) return reply({ error: '메일 내용을 적어 주시길 바랍니다.' }, 400);
+    if (message.length < 10) return reply({ error: '메일 내용을 10자 이상 적어 주시길 바랍니다.' }, 400);
     const code = oneLine(p.code, 40);
     const pdf = typeof p.pdf === 'string' ? p.pdf : '';
     if (pdf && (pdf.length > MAX_PDF_B64 || !/^[A-Za-z0-9+/]+=*$/.test(pdf.slice(0, 2000)) || pdf.slice(0, 5) !== 'JVBER')) {

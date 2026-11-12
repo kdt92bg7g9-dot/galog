@@ -4574,7 +4574,7 @@ function openMailModal() {
       '<p class="mlnote">방금 검토한 <b>지금 시점의 이력서</b>가 보내집니다. 보낸 메일은 되돌릴 수 없습니다.</p>' +
       '<div class="field"><label for="ml-to">받는 사람 메일 주소</label><textarea id="ml-to" rows="2" placeholder="name@example.com, hr@example.com" autocomplete="off" autocapitalize="off" spellcheck="false">' + esc(mailUi.to) + '</textarea><p class="mlcnt">여러 명은 쉼표나 줄바꿈으로 나눕니다. 한 번에 10명까지이며, 받는 분끼리는 서로의 주소가 보이지 않습니다.</p></div>' +
       '<div class="field"><label for="ml-subject">제목</label><input class="input" id="ml-subject" maxlength="120" placeholder="예: [지원] 프로덕트 매니저 — 홍길동" value="' + esc(mailUi.subject) + '" /></div>' +
-      '<div class="field"><label for="ml-msg">내용</label><textarea id="ml-msg" rows="7" maxlength="3000" placeholder="받는 분께 드릴 인사와 지원 내용을 직접 적어 주시길 바랍니다. 비워 두면 보낼 수 없습니다.">' + esc(mailUi.message) + '</textarea><p class="mlcnt">적은 제목과 내용은 다음에 다시 쓸 수 있게 이 기기에만 기억합니다.</p></div>' +
+      '<div class="field"><label for="ml-msg">내용</label><textarea id="ml-msg" rows="7" maxlength="3000" placeholder="받는 분께 드릴 인사와 지원 내용을 직접 적어 주시길 바랍니다(10자 이상).">' + esc(mailUi.message) + '</textarea><p class="mlcnt"><b>내용은 10자 이상 적어야 보낼 수 있습니다.</b> 이력서만 덩그러니 가는 메일이나 광고 메일로 쓰이는 것을 막기 위해서입니다. 적은 제목과 내용은 다음에 다시 쓸 수 있게 이 기기에만 기억합니다.</p></div>' +
       '<div class="field"><label>함께 보낼 것</label><div class="mlseg">' + seg("pdf", "PDF 첨부") + seg("link", "보기 링크 + 코드") + seg("both", "둘 다") + "</div></div>" +
       codeUi +
       '<p class="mlcnt">답장은 내 계정 메일(' + esc((me && me.email) || "") + ')로 옵니다. 하루에 30명까지 보낼 수 있습니다. 광고·홍보 메일로는 쓸 수 없습니다.</p>' +
