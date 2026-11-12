@@ -65,7 +65,7 @@ function say(t,bad){$('msg').className='msg'+(bad?' bad':'');$('msg').textConten
 var CFG={};
 async function load(){
   var r=await sb.rpc('admin_payment_overview');
-  if(r.error){say('불러오지 못했습니다 — '+r.error.message+' (SQL 1046 실행 여부를 확인해 주세요)',1);return}
+  if(r.error){say('불러오지 못했습니다 — '+r.error.message+' (SQL 1046 실행 여부를 확인해 주십시오)',1);return}
   var d=r.data||{};CFG=d.config||{};
   $('st').textContent=CFG.enabled?'· 현재: 켜짐':'· 현재: 꺼짐';$('tog').textContent=CFG.enabled?'끄기':'켜기';$('prov').value=CFG.provider||'';
   var P={};(d.prices||[]).forEach(function(p){P[p.tier+'|'+p.cycle]=p});
@@ -73,14 +73,14 @@ async function load(){
     h+='<tr><td>'+TIER[t]+'</td><td>'+CY[c]+'</td><td><input type="number" min="0" step="100" data-a="'+t+'|'+c+'" value="'+(p.amount_krw==null?'':p.amount_krw)+'" style="min-width:110px"></td><td><input type="checkbox" data-k="'+t+'|'+c+'"'+(p.active?' checked':'')+'></td><td><button type="button" data-s="'+t+'|'+c+'">저장</button></td></tr>'})});
   $('pr').innerHTML=h;
   $('pr').querySelectorAll('[data-s]').forEach(function(b){b.onclick=async function(){var k=b.dataset.s.split('|'),v=$('pr').querySelector('[data-a="'+b.dataset.s+'"]').value,on=$('pr').querySelector('[data-k="'+b.dataset.s+'"]').checked;
-    if(v===''){say('금액을 입력해 주세요',1);return}var e=await sb.rpc('admin_price_set',{p_tier:k[0],p_cycle:k[1],p_amount:+v,p_active:on});say(e.error?('저장하지 못했습니다 — '+e.error.message):'저장했습니다',!!e.error);if(!e.error)load()}});
+    if(v===''){say('금액을 입력해 주십시오',1);return}var e=await sb.rpc('admin_price_set',{p_tier:k[0],p_cycle:k[1],p_amount:+v,p_active:on});say(e.error?('저장하지 못했습니다 — '+e.error.message):'저장했습니다',!!e.error);if(!e.error)load()}});
   $('od').innerHTML=(d.orders||[]).map(function(o){return '<tr><td>'+esc(kst(o.created_at))+'</td><td>'+esc(o.email||'')+'</td><td>'+esc(TIER[o.tier]||o.tier)+' · '+esc(CY[o.cycle]||o.cycle)+'</td><td>'+Number(o.amount_krw).toLocaleString()+'원</td><td>'+esc(ST[o.status]||o.status)+(o.failure?'<small>'+esc(o.failure)+'</small>':'')+'</td></tr>'}).join('')||'<tr><td colspan="5">주문이 없습니다</td></tr>';
 }
 $('provsave').onclick=async function(){var e=await sb.rpc('admin_payment_provider_set',{p_provider:$('prov').value});say(e.error?('저장하지 못했습니다 — '+e.error.message):'저장했습니다',!!e.error);load()};
 $('tog').onclick=async function(){var on=!CFG.enabled;
-  if(on&&!confirm('결제를 켜면 이용자 화면에 「구독하기」가 나타납니다. 대행사 연결과 시험이 끝났나요?'))return;
+  if(on&&!confirm('결제를 켜면 이용자 화면에 「구독하기」가 나타납니다. 대행사 연결과 시험이 끝났습니까?'))return;
   var e=await sb.rpc('admin_payments_set_enabled',{p_on:on});
-  var M={PROVIDER_REQUIRED:'결제 대행사 이름을 먼저 저장해 주세요.',PRICE_REQUIRED:'활성 가격을 하나 이상 저장해 주세요.'};
+  var M={PROVIDER_REQUIRED:'결제 대행사 이름을 먼저 저장해 주십시오.',PRICE_REQUIRED:'활성 가격을 하나 이상 저장해 주십시오.'};
   say(e.error?(M[(e.error.message||'').replace(/^.*?(PROVIDER_REQUIRED|PRICE_REQUIRED).*$/,'$1')]||('바꾸지 못했습니다 — '+e.error.message)):(on?'켰습니다':'껐습니다'),!!e.error);load()};
 (async function(){if(await guard())load()})();
 </script>

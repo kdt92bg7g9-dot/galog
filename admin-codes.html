@@ -236,12 +236,12 @@ function renderReview(){
 async function rvAct(btn){
   var it=btn.closest('.rv-item'),act=btn.getAttribute('data-rv'),id=it.getAttribute('data-id');
   var note=(it.querySelector('.rv-note')||{}).value||'',tier=(it.querySelector('.rv-tier')||{}).value||null;
-  var ask={reset:'이 계정의 철회를 초기화하고 요청을 다시 대기로 올릴까요?',approve:'이 요청을 승인하고 코드를 발급할까요?',reject:'이 요청을 철회할까요? 이용자에게 알림이 가요.',revoke:'승인을 취소할까요? 아직 적용 전인 코드만 취소됩니다.'}[act];
+  var ask={reset:'이 계정의 철회를 초기화하고 요청을 다시 대기로 올리시겠습니까?',approve:'이 요청을 승인하고 코드를 발급하시겠습니까?',reject:'이 요청을 철회하시겠습니까? 이용자에게 알림이 가요.',revoke:'승인을 취소하시겠습니까? 아직 적용 전인 코드만 취소됩니다.'}[act];
   if(!window.confirm(ask))return;
   btn.disabled=true;
   var r=await sb.rpc('ds_trial_review_decide',{p_id:id,p_action:act,p_tier:act==='approve'?tier:null,p_note:note||null});
   var m=$('rv-msg');
-  if(r.error){btn.disabled=false;m.textContent=({NOT_PENDING:'이미 처리된 요청입니다. 새로고침해 주세요.',ALREADY_APPLIED:'이미 이용자가 적용한 코드라 취소할 수 없습니다.',NOT_REJECTED:'철회된 요청만 초기화할 수 있습니다. 새로고침해 주세요.'}[(r.error.message||'').replace(/^.*?([A-Z_]{6,}).*$/,'$1')])||('처리하지 못했습니다 — '+r.error.message);m.className='msg bad';return}
+  if(r.error){btn.disabled=false;m.textContent=({NOT_PENDING:'이미 처리된 요청입니다. 새로고침해 주십시오.',ALREADY_APPLIED:'이미 이용자가 적용한 코드라 취소할 수 없습니다.',NOT_REJECTED:'철회된 요청만 초기화할 수 있습니다. 새로고침해 주십시오.'}[(r.error.message||'').replace(/^.*?([A-Z_]{6,}).*$/,'$1')])||('처리하지 못했습니다 — '+r.error.message);m.className='msg bad';return}
   m.textContent={reset:'초기화했습니다. 요청이 대기로 돌아갔습니다.',approve:'승인했습니다. 이 계정 전용 코드가 발급됐고 이용자에게 알림이 갔습니다.',reject:'철회했습니다. 이용자에게 알림이 갔습니다.',revoke:'승인을 취소했습니다.'}[act];m.className='msg ok';
   loadReview();load();
 }
@@ -328,7 +328,7 @@ function render(){
     load();
   };});
   $('tbody').querySelectorAll('[data-del]').forEach(function(b){ b.onclick=async function(){
-    if(!confirm('이 코드를 삭제합니다. 삭제 후 복구할 수 없습니다. 계속할까요?')) return;
+    if(!confirm('이 코드를 삭제합니다. 삭제 후 복구할 수 없습니다. 계속하시겠습니까?')) return;
     var r = await sb.rpc('admin_delete_code',{p_id:b.getAttribute('data-del')});
     if(r.error){ $('list-msg').textContent='삭제하지 못했습니다 — '+r.error.message; $('list-msg').className='msg bad'; return; }
     load();
@@ -340,7 +340,7 @@ function render(){
     load();
   };});
   $('ccards').querySelectorAll('[data-del]').forEach(function(b){ b.onclick=async function(){
-    if(!confirm('이 코드를 삭제합니다. 삭제 후 복구할 수 없습니다. 계속할까요?')) return;
+    if(!confirm('이 코드를 삭제합니다. 삭제 후 복구할 수 없습니다. 계속하시겠습니까?')) return;
     var r = await sb.rpc('admin_delete_code',{p_id:b.getAttribute('data-del')});
     if(r.error){ $('list-msg').textContent='삭제하지 못했습니다 — '+r.error.message; $('list-msg').className='msg bad'; return; }
     load();
@@ -365,7 +365,7 @@ $('gen-btn').onclick = async function(){
       if(r.error){ if(r.error.message==='DUPLICATE_CODE') continue; msg.className='msg bad'; msg.textContent='생성하지 못했습니다 — '+r.error.message; btn.disabled=false; return; }
       made.push(code); ok=true;
     }
-    if(!ok){ msg.className='msg bad'; msg.textContent='코드가 겹쳐서 만들지 못했습니다. 다시 눌러 주세요.'; btn.disabled=false; return; }
+    if(!ok){ msg.className='msg bad'; msg.textContent='코드가 겹쳐서 만들지 못했습니다. 다시 눌러 주십시오.'; btn.disabled=false; return; }
   }
   msg.className='msg ok';
   msg.textContent = made.length+'개의 '+tier.toUpperCase()+' 코드를 만들었습니다'+(days?' · 이용 '+days+'일':'')+(exp?' · 코드 만료 '+fmtDate(exp):'')+'.';

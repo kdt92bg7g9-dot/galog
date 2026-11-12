@@ -72,7 +72,7 @@ select option{background:var(--coal)}input{font-weight:400;cursor:text}
         <div class="list" id="list"><div class="empty">불러오는 중입니다</div></div>
       </div>
       <div class="pane r">
-        <div class="hd" id="c-hd"><button class="back" id="c-back">‹ 목록</button><span class="sub">왼쪽에서 대화를 고르세요.</span></div>
+        <div class="hd" id="c-hd"><button class="back" id="c-back">‹ 목록</button><span class="sub">왼쪽에서 대화를 고르십시오.</span></div>
         <div class="conv" id="conv"></div>
         <div class="ft" id="c-ft" style="display:none"><textarea id="c-in" placeholder="답변 입력 (Enter 보내기 · Shift+Enter 줄바꿈)" aria-label="답변"></textarea><div style="display:flex;flex-direction:column;gap:6px"><button class="primary" id="c-send">보내기</button><button id="c-close">종료</button></div></div>
         <p class="msg" id="c-msg" role="status" style="padding:0 12px 8px"></p>
@@ -121,7 +121,7 @@ function tab(n){$('t-chat').setAttribute('aria-selected',n==='chat');$('t-stat')
 async function loadList(quiet){
   var st=$('f-st').value||null;
   var r=await sb.rpc('ds_chat_admin_list',{p_status:st,p_limit:300});
-  if(r.error){if(!quiet)$('list').innerHTML='<div class="empty">불러오지 못했습니다 — '+esc(r.error.message)+'<br>(SQL 1053 적용 여부를 확인하세요)</div>';return}
+  if(r.error){if(!quiet)$('list').innerHTML='<div class="empty">불러오지 못했습니다 — '+esc(r.error.message)+'<br>(SQL 1053 적용 여부를 확인하십시오)</div>';return}
   LIST=r.data||[];drawList();
   var un=LIST.reduce(function(a,c){return a+(c.admin_unread||0)},0);document.title=(un?'('+un+') ':'')+'DATASMITH 실시간 문의';
 }
@@ -173,7 +173,7 @@ async function send(){
   $('c-in').value='';cmsg('보냈습니다. 회원에게 알림이 갑니다.');pull();loadList(true);
 }
 async function closeConv(){
-  if(!CUR||!confirm('이 문의를 종료할까요? 회원이 다시 보내면 자동으로 열립니다.'))return;
+  if(!CUR||!confirm('이 문의를 종료하시겠습니까? 회원이 다시 보내면 자동으로 열립니다.'))return;
   var r=await sb.rpc('ds_chat_close',{p_conv:CUR.id});if(r.error)return cmsg('종료하지 못했습니다 — '+r.error.message,true);
   cmsg('종료했습니다.');pull();loadList(true);
 }

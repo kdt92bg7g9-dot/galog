@@ -112,17 +112,17 @@ async function boot(){
 }
 async function load(){
   var r = await sb.rpc('lifeties_access_list');
-  if(r.error){ say('불러오지 못했습니다 — SQL(1105)을 먼저 실행해 주세요. ('+r.error.message+')', false); return; }
+  if(r.error){ say('불러오지 못했습니다 — SQL(1105)을 먼저 실행해 주십시오. ('+r.error.message+')', false); return; }
   var L = r.data || [];
-  $('list').innerHTML = L.length ? L.map(function(x){ return '<div class="mcard"><div class="mrow"><div><div class="ntt">'+esc(x.email||'(이메일 없음)')+'</div><div class="uses">'+esc(x.note||'')+' · 기록 '+x.entries+'건 · '+esc(String(x.created_at).slice(0,10))+' 추가</div></div><button data-u="'+esc(x.user_id)+'" data-e="'+esc(x.email||'')+'">접속 빼기</button></div></div>'; }).join('') : '<p class="sub">허용된 계정이 없습니다. 아래에서 추가해 주세요.</p>';
+  $('list').innerHTML = L.length ? L.map(function(x){ return '<div class="mcard"><div class="mrow"><div><div class="ntt">'+esc(x.email||'(이메일 없음)')+'</div><div class="uses">'+esc(x.note||'')+' · 기록 '+x.entries+'건 · '+esc(String(x.created_at).slice(0,10))+' 추가</div></div><button data-u="'+esc(x.user_id)+'" data-e="'+esc(x.email||'')+'">접속 빼기</button></div></div>'; }).join('') : '<p class="sub">허용된 계정이 없습니다. 아래에서 추가해 주십시오.</p>';
   Array.prototype.forEach.call($('list').querySelectorAll('button[data-u]'), function(b){ b.onclick = async function(){
-    if(!confirm((b.getAttribute('data-e')||'이 계정')+'의 Lifeties 접속을 뺍니다.\n쌓인 기록은 지우지 않고, 다시 추가하면 그대로 보입니다. 계속할까요?')) return;
+    if(!confirm((b.getAttribute('data-e')||'이 계정')+'의 Lifeties 접속을 뺍니다.\n쌓인 기록은 지우지 않고, 다시 추가하면 그대로 보입니다. 계속하시겠습니까?')) return;
     var q = await sb.rpc('lifeties_access_revoke',{p_user_id:b.getAttribute('data-u')});
     if(q.error){ say('바꾸지 못했습니다 — '+q.error.message, false); return; } say('접속을 뺐습니다.', true); load();
   }; });
 }
 $('add').onclick = async function(){
-  var em = $('em').value.trim(); if(!em){ say('이메일을 입력해 주세요.', false); return; }
+  var em = $('em').value.trim(); if(!em){ say('이메일을 입력해 주십시오.', false); return; }
   $('add').disabled = true;
   var r = await sb.rpc('lifeties_access_grant',{p_email:em,p_note:$('nt').value.trim()||null});
   $('add').disabled = false;

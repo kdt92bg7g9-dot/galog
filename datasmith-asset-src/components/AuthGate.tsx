@@ -17,7 +17,7 @@ export default function AuthGate({children}:{children:React.ReactNode}){
  const path=usePathname()||'/',publicPage=isPublicPath(path);
  const [state,S]=useState<GuardState>({userId:null,checked:false,blocked:true,needsLogin:false,message:''});
  useEffect(()=>{
-  const sb=getSupabase();if(!sb){S({userId:null,checked:true,blocked:true,needsLogin:false,message:'계정 연결이 준비되지 않았습니다. 관리자에게 문의해 주세요.'});return;}
+  const sb=getSupabase();if(!sb){S({userId:null,checked:true,blocked:true,needsLogin:false,message:'계정 연결이 준비되지 않았습니다. 관리자에게 문의해 주십시오.'});return;}
   const guard=createSessionGuard(sb.auth,setDataScope,S);void guard.verify();
   const sub=sb.auth.onAuthStateChange((event,session)=>guard.event(event,session));
   const resume=()=>{if(document.visibilityState==='visible')void guard.verify();};

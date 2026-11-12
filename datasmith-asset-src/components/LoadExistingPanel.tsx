@@ -103,7 +103,7 @@ export default function LoadExistingPanel({ onOpenChange }: { onOpenChange?: (op
             </ul>
           ) : (
             <p className="sub-2 rounded-[10px] bg-slate-50 px-3 py-3 text-center">
-              {items.length ? '검색 결과가 없습니다.' : '불러올 항목이 없습니다. 고정비나 현금·투자자산을 먼저 등록해 주세요.'}
+              {items.length ? '검색 결과가 없습니다.' : '불러올 항목이 없습니다. 고정비나 현금·투자자산을 먼저 등록해 주십시오.'}
             </p>
           )}
         </>

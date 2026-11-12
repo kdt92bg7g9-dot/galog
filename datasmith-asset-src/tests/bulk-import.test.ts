@@ -201,7 +201,7 @@ describe('일괄 등록 — 파일 전체를 막는 경우', () => {
     expect(result.fatal).toContain('카테고리');
     expect(result.fatal).toContain('수량');
     expect(result.fatal).toContain('상태');
-    expect(result.fatal).toContain('아무것도 저장하지 않았어요');
+    expect(result.fatal).toContain('아무것도 저장하지 않았습니다');
     expect(result.issues.some((i) => i.field === '카테고리' && i.reason === 'header')).toBe(true);
     expect(result.issues.some((i) => i.field === '수량' && i.reason === 'header')).toBe(true);
     expect(result.issues.some((i) => i.field === '상태' && i.reason === 'header')).toBe(true);
@@ -209,7 +209,7 @@ describe('일괄 등록 — 파일 전체를 막는 경우', () => {
 
   it('데이터 줄이 없으면 이유를 알려 준다', () => {
     const result = prepareBulkImport(header, context);
-    expect(result.fatal).toContain('데이터 줄이 없어요');
+    expect(result.fatal).toContain('데이터 줄이 없습니다');
   });
 
   it('줄이 너무 많으면 일부만 등록하지 않고 전부 거절한다', () => {

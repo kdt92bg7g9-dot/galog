@@ -66,7 +66,7 @@ export default function BulkEdit() {
       setPlan(null);
       setDone(false);
       setMessage(
-        'CSV를 생성했습니다. 머리글에 [수정금지] 가 붙은 열은 수정하지 마세요. 새로 내려받으면 이전 파일은 쓸 수 없습니다.',
+        'CSV를 생성했습니다. 머리글에 [수정금지] 가 붙은 열은 수정하지 마십시오. 새로 내려받으면 이전 파일은 쓸 수 없습니다.',
       );
     } catch (e) {
       setMessage(e instanceof Error ? e.message : '파일을 만들지 못했습니다.');
@@ -89,7 +89,7 @@ export default function BulkEdit() {
       setPlan(null);
       setDone(false);
       setMessage(
-        '엑셀을 생성했습니다. 빨간 머리글은 수정하지 마세요. 머리글에 마우스를 올리면 이유가 표시되고, 「사용법」 시트에 전체 표가 있습니다.',
+        '엑셀을 생성했습니다. 빨간 머리글은 수정하지 마십시오. 머리글에 마우스를 올리면 이유가 표시되고, 「사용법」 시트에 전체 표가 있습니다.',
       );
     } catch (e) {
       setMessage(e instanceof Error ? e.message : '엑셀 파일을 만들지 못했습니다.');
@@ -125,7 +125,7 @@ export default function BulkEdit() {
     setMessage('');
     setBusy(true);
     try {
-      if (file.size > 5 * 1024 * 1024) throw new Error('파일은 5MB 이하로 나눠 업로드해 주세요.');
+      if (file.size > 5 * 1024 * 1024) throw new Error('파일은 5MB 이하로 나눠 업로드해 주십시오.');
       const buffer = await file.arrayBuffer();
       const isXlsx = /\.xlsx$/i.test(file.name) || new Uint8Array(buffer.slice(0, 2))[0] === 0x50;
       let source: string;
@@ -133,13 +133,13 @@ export default function BulkEdit() {
         source = await readEditXlsx(buffer);
       } else {
         source = new TextDecoder('utf-8', { fatal: true }).decode(buffer);
-        if (source.includes('\u0000')) throw new Error('CSV 또는 엑셀(.xlsx) 파일을 업로드해 주세요.');
+        if (source.includes('\u0000')) throw new Error('CSV 또는 엑셀(.xlsx) 파일을 업로드해 주십시오.');
       }
       setText(source);
       setName(file.name);
       setPlan(inspect(source));
     } catch (err) {
-      setMessage(err instanceof Error ? err.message : '파일을 읽지 못했습니다. UTF-8 CSV로 저장해 주세요.');
+      setMessage(err instanceof Error ? err.message : '파일을 읽지 못했습니다. UTF-8 CSV로 저장해 주십시오.');
     } finally {
       setBusy(false);
     }
@@ -162,7 +162,7 @@ export default function BulkEdit() {
       }
       const changes = new Map(fresh.changes.map((a) => [a.id, a]));
       if (!saveAssets(loadAssets().map((a) => changes.get(a.id) ?? a)))
-        throw new Error('저장하지 못했습니다. 기기 저장 공간과 로그인 상태를 확인해 주세요.');
+        throw new Error('저장하지 못했습니다. 기기 저장 공간과 로그인 상태를 확인해 주십시오.');
       // 단일 자산 목록 쓰기. 처분·장부는 변경하지 않습니다.
       const shares = fresh.shareChanges ?? [];
       void (async () => {
@@ -180,7 +180,7 @@ export default function BulkEdit() {
       setMessage(`${fresh.changes.length}건을 기기에 반영했습니다. 계정 저장 상태는 오른쪽 하단에 잠깐 보입니다.`);
       localStorage.removeItem(snapshotKey());
     } catch (err) {
-      setMessage(err instanceof Error ? err.message : '반영하지 못했습니다. 파일을 확인하고 다시 올려 주세요.');
+      setMessage(err instanceof Error ? err.message : '반영하지 못했습니다. 파일을 확인하고 다시 올려 주십시오.');
     } finally {
       setBusy(false);
     }
@@ -191,7 +191,7 @@ export default function BulkEdit() {
       <section className="card card-pad space-y-3">
         <h3 className="h-sec">1. 현재 기록 내려받기</h3>
         <p className="sub">
-          계정 저장이 끝난 뒤 내려받으세요. 파일을 받은 기기·같은 계정에서 업로드해야 합니다.
+          계정 저장이 끝난 뒤 내려받으십시오. 파일을 받은 기기·같은 계정에서 업로드해야 합니다.
         </p>
         <div className="flex flex-wrap gap-1.5">
           <button className="btn-mini" type="button" onClick={() => void downloadXlsx()} disabled={busy}>
@@ -240,7 +240,7 @@ export default function BulkEdit() {
           </div>
         ) : null}
         <p className="sub-2">
-          처분·거래 내역이 있거나 처분 관련 상태인 자산은 일괄 수정할 수 없습니다. 그 행 전체를 파일에서 제외해 주세요. 파일에서
+          처분·거래 내역이 있거나 처분 관련 상태인 자산은 일괄 수정할 수 없습니다. 그 행 전체를 파일에서 제외해 주십시오. 파일에서
           행을 삭제하도 실제 자산은 삭제되지 않습니다.
         </p>
       </section>
@@ -248,7 +248,7 @@ export default function BulkEdit() {
       <section className="card card-pad space-y-3">
         <h3 className="h-sec">2. 수정한 파일 업로드</h3>
         <p className="sub">
-          엑셀(.xlsx)과 CSV 둘 다 됩니다. CSV로 저장할 때는 UTF-8을 선택해 주세요. 열 이름·순서는 변경하지 마세요. 한 번에{' '}
+          엑셀(.xlsx)과 CSV 둘 다 됩니다. CSV로 저장할 때는 UTF-8을 선택해 주십시오. 열 이름·순서는 변경하지 마십시오. 한 번에{' '}
           {EDIT_LIMIT}건까지 검사합니다.
         </p>
         <label className="btn-ghost w-full">
@@ -268,7 +268,7 @@ export default function BulkEdit() {
       {plan?.issues.length ? (
         <section role="alert" className="card card-pad space-y-2 border-red-200">
           <h3 className="h-sec text-red-700">수정 불가 · 오류 {plan.issues.length}개</h3>
-          <p className="sub">아무것도 반영하지 않았습니다. 모든 오류를 수정한 뒤 다시 업로드해 주세요.</p>
+          <p className="sub">아무것도 반영하지 않았습니다. 모든 오류를 수정한 뒤 다시 업로드해 주십시오.</p>
           <ul className="space-y-2">
             {plan.issues.map((i, n) => (
               <li className="text-xs text-red-700" key={n}>

@@ -383,7 +383,7 @@ export function computeModeProgress(
         label: '중복 후보',
         metricKey: 'dup',
         value: `${dupCount}개`,
-        sub: dupCount > 0 ? '사기 전에 가진 것을 먼저 확인해 주세요' : '겹치는 자산이 없습니다.',
+        sub: dupCount > 0 ? '사기 전에 가진 것을 먼저 확인해 주십시오' : '겹치는 자산이 없습니다.',
         tone: dupCount > 0 ? 'bad' : 'good',
       };
       sub = [

@@ -76,7 +76,7 @@ body.embed .tag{display:none}
     <div class="card"><h2>어디서 들어왔나요</h2><p class="sub" id="vsince"></p><div class="tw"><table><thead><tr><th>유입 경로</th><th class="n">방문</th><th>비중</th></tr></thead><tbody id="src"></tbody></table></div>
       <p class="sub" style="margin-top:10px">「direct」는 주소를 직접 입력했거나 앱에서 열어 경로를 알 수 없는 경우입니다. 인스타 스토리 링크에 <b>?utm_source=insta_story</b> 처럼 붙이면 그 이름으로 따로 보입니다.</p></div>
     <div class="card"><h2>브라우저 · 기기</h2><div class="tw"><table><thead><tr><th>브라우저</th><th class="n">방문</th><th>비중</th></tr></thead><tbody id="br"></tbody></table></div><div class="kp" id="dev"></div>
-      <p class="sub" style="margin-top:10px">「instagram」「kakaotalk」는 앱 안에서 열리는 브라우저입니다. 가입·로그인 문제가 이쪽에서만 생기는지 볼 때 참고하세요.</p></div>
+      <p class="sub" style="margin-top:10px">「instagram」「kakaotalk」는 앱 안에서 열리는 브라우저입니다. 가입·로그인 문제가 이쪽에서만 생기는지 볼 때 참고하십시오.</p></div>
     <div class="card"><h2>Pet 기록량(전체 합계)</h2><div class="kp" id="pet"></div></div>
     <div class="card"><h2>서비스별 화면 오류(최근 기간)</h2><div class="tw"><table><thead><tr><th>서비스</th><th class="n">오류 보고 수</th></tr></thead><tbody id="err"></tbody></table></div></div>
     <div class="card"><h2>알림 효과</h2><div class="tw"><table><thead><tr><th>구분</th><th class="n">보낸 알림</th><th class="n">읽은 알림</th><th class="n">읽은 비율</th></tr></thead><tbody id="nt"></tbody></table></div><p class="sub" style="margin-top:10px">이용자가 지운 알림은 빠져서 실제보다 적게 보일 수 있습니다.</p></div>
@@ -133,25 +133,25 @@ function renderTrend(ms){
 async function load(){
   $('msg').className='msg';$('msg').textContent='불러오는 중입니다';
   var r=await sb.rpc('admin_growth_summary',{p_days:+$('d').value});
-  if(r.error){$('msg').className='msg bad';$('msg').textContent='불러오지 못했습니다 — '+r.error.message+' (SQL 1067 실행 여부를 확인해 주세요)';return}
+  if(r.error){$('msg').className='msg bad';$('msg').textContent='불러오지 못했습니다 — '+r.error.message+' (SQL 1067 실행 여부를 확인해 주십시오)';return}
   $('msg').textContent='';render(r.data||{});
   loadUsage();loadExit();loadDwell();loadJourney();loadOps();
-  var t=await sb.rpc('admin_growth_trend');if(!t.error)renderTrend(t.data||[]);else $('trend').innerHTML='<tr><td colspan="6" class="sub">월별 자료를 불러오지 못했습니다 — SQL 1067을 다시 실행해 주세요</td></tr>';
+  var t=await sb.rpc('admin_growth_trend');if(!t.error)renderTrend(t.data||[]);else $('trend').innerHTML='<tr><td colspan="6" class="sub">월별 자료를 불러오지 못했습니다 — SQL 1067을 다시 실행해 주십시오</td></tr>';
 }
 async function loadOps(){
   var e=await sb.rpc('admin_event_summary',{p_days:+$('d').value});
-  if(e.error){$('erows').innerHTML='<tr><td colspan="5" class="sub">불러오지 못했습니다 — SQL 1070을 실행해 주세요</td></tr>'}
+  if(e.error){$('erows').innerHTML='<tr><td colspan="5" class="sub">불러오지 못했습니다 — SQL 1070을 실행해 주십시오</td></tr>'}
   else{var ed=e.data||{},er=ed.rows||[];$('esub').textContent=ed.first?('집계는 '+ed.first+' 부터 쌓였습니다. 방문 대비 저장 성공이 너무 낮은 서비스는 입력 단계에서 막히는 것입니다.'):'SQL 1070 실행 후 새로 이용하는 때부터 쌓입니다.';
     $('erows').innerHTML=er.length?er.map(function(r){return '<tr><td>'+esc(SVN[r.service]||r.service)+'</td><td class="n">'+num(r.visits)+'</td><td class="n">'+num(r.ok)+'</td><td class="n">'+num(r.fail)+'</td><td class="n">'+pct(r.fail,r.ok+r.fail)+'</td></tr>'}).join(''):'<tr><td colspan="5" class="sub">아직 자료가 없습니다</td></tr>'}
   var x=await sb.rpc('admin_error_screens',{p_days:+$('d').value});
-  $('xerr').innerHTML=x.error?'<tr><td colspan="6" class="sub">불러오지 못했습니다 — SQL 1070을 실행해 주세요</td></tr>':((x.data||[]).length?(x.data||[]).map(function(r){return '<tr><td>'+esc(r.page)+'</td><td class="n"><b class="dn">'+num(r.errors)+'</b></td><td class="n">'+num(r.devices)+'</td><td class="n">'+num(r.views)+'</td><td class="n">'+num(r.exits)+'</td><td>'+esc(r.last_msg||'')+'</td></tr>'}).join(''):'<tr><td colspan="6" class="sub">기록된 오류가 없습니다</td></tr>');
+  $('xerr').innerHTML=x.error?'<tr><td colspan="6" class="sub">불러오지 못했습니다 — SQL 1070을 실행해 주십시오</td></tr>':((x.data||[]).length?(x.data||[]).map(function(r){return '<tr><td>'+esc(r.page)+'</td><td class="n"><b class="dn">'+num(r.errors)+'</b></td><td class="n">'+num(r.devices)+'</td><td class="n">'+num(r.views)+'</td><td class="n">'+num(r.exits)+'</td><td>'+esc(r.last_msg||'')+'</td></tr>'}).join(''):'<tr><td colspan="6" class="sub">기록된 오류가 없습니다</td></tr>');
   var h=await sb.rpc('admin_notif_hours',{p_days:30});
-  if(h.error){$('nh').innerHTML='<p class="sub">불러오지 못했습니다 — SQL 1070을 실행해 주세요</p>'}
+  if(h.error){$('nh').innerHTML='<p class="sub">불러오지 못했습니다 — SQL 1070을 실행해 주십시오</p>'}
   else{var hs=h.data||[],mx=1;hs.forEach(function(r){if(r.sent>mx)mx=r.sent});$('nh').innerHTML=hs.length?hs.map(function(r){return bar(r.h+'시 · 읽음 '+pct(r.read,r.sent),r.sent,mx,'#B9A6F0')}).join(''):'<p class="sub">아직 발송 기록이 없습니다</p>'}
 }
 async function loadExit(){
   var u=await sb.rpc('admin_exit_summary',{p_days:+$('d').value});
-  if(u.error){$('xrows').innerHTML='<tr><td colspan="7" class="sub">불러오지 못했습니다 — SQL 1069를 실행해 주세요</td></tr>';return}
+  if(u.error){$('xrows').innerHTML='<tr><td colspan="7" class="sub">불러오지 못했습니다 — SQL 1069를 실행해 주십시오</td></tr>';return}
   var d=u.data||{},t=d.total||{},rs=d.rows||[];
   $('xsub').textContent=d.first?('이탈 집계는 '+d.first+' 부터 쌓였습니다.'):'SQL 1069 실행 후 새로 방문하는 때부터 쌓입니다.';
   $('xkp').innerHTML=k('나간 횟수',num(t.exits))+k('한 화면만 보고 나감',pct(t.bounces,t.exits),num(t.bounces)+'건')+k('나갈 때까지 평균',t.exits?Math.round(t.secs/t.exits)+'초':'-');
@@ -160,7 +160,7 @@ async function loadExit(){
 function sec(v){if(v==null)return '<span class="sub">-</span>';v=+v;return v>=60?(Math.floor(v/60)+'분 '+Math.round(v%60)+'초'):(Math.round(v*10)/10+'초')}
 async function loadDwell(){
   var u=await sb.rpc('admin_dwell_summary',{p_days:+$('d').value,p_service:$('dw-svc').value||null,p_device:$('dw-dev').value||null,p_sort:$('dw-sort').value,p_min_exits:+$('dw-min').value});
-  if(u.error){$('dwrows').innerHTML='<tr><td colspan="6" class="sub">불러오지 못했습니다 — SQL 1094를 실행해 주세요</td></tr>';return}
+  if(u.error){$('dwrows').innerHTML='<tr><td colspan="6" class="sub">불러오지 못했습니다 — SQL 1094를 실행해 주십시오</td></tr>';return}
   var d=u.data||{},t=d.total||{},rs=d.rows||[];
   $('dwsince').textContent=d.minmax_since?(d.minmax_since+' 부터 쌓였어요(그 전 날짜는 평균만 있습니다)'):'오늘부터 새로 쌓여요(아직 값이 없습니다)';
   $('dwkp').innerHTML=k('나간 횟수',num(t.exits))+k('전체 평균',sec(t.avg))+k('가장 짧음',sec(t.min))+k('가장 김',sec(t.max));
@@ -169,7 +169,7 @@ async function loadDwell(){
 var BANDN={free:'무료일 때만',p1:'월 3천원 이하',p2:'월 3천~5천원',p3:'월 5천~1만원',p4:'월 1만~2만원',p5:'월 2만원 초과',custom:'직접 입력'};
 async function loadJourney(){
   var u=await sb.rpc('admin_journey_summary',{p_days:+$('jd').value});
-  if(u.error){$('jfun').innerHTML='<p class="sub">불러오지 못했습니다 — SQL 1094를 실행해 주세요</p>';return}
+  if(u.error){$('jfun').innerHTML='<p class="sub">불러오지 못했습니다 — SQL 1094를 실행해 주십시오</p>';return}
   var d=u.data||{},s=d.steps||{},mx=s.started||1;
   $('jfun').innerHTML=bar('체험 시작',s.started,mx,'#F4F3EF')+bar('체험 중 기록 저장',s.recorded,mx,'#E3C98F')+bar('체험 종료',s.ended,mx,'#8E8D8A')+bar('설문 제출',s.surveyed,mx,'#B9A6F0')+bar('코드 발급',s.issued,mx,'#7FD1B9')+bar('코드 적용',s.applied,mx,'#8FE3B0')+bar('유료 전환',s.paid,mx,'#FF9B8F');
   $('jkp').innerHTML=k('자동 발급',num(s.issued_auto))+k('팀 승인 발급',num(s.issued_team))+k('팀 확인 대기',num(s.team_wait))+k('철회',num(s.team_rejected))+k('설문 → 코드 적용',pct(s.applied,s.surveyed),num(s.applied)+' / '+num(s.surveyed)+'명');
@@ -179,11 +179,11 @@ async function loadJourney(){
   $('jus').innerHTML=ur('코드 적용',us.applied)+ur('코드 미적용(체험 종료)',us.not_applied)+ur('유료 전환',us.paid);
   var sv=d.by_service||[];$('jsv').innerHTML=sv.length?sv.map(function(r){return '<tr><td>'+esc(SVN[r.service]||r.service)+'</td><td class="n">'+num(r.applied)+'</td><td class="n">'+num(r.not_applied)+'</td><td class="n">'+pct(r.applied,r.applied+r.not_applied)+'</td></tr>'}).join(''):'<tr><td colspan="4" class="sub">자료가 없습니다</td></tr>';
   var bd=d.by_band||[];$('jbd').innerHTML=bd.length?bd.map(function(r){return '<tr><td>'+esc(BANDN[r.band]||r.band)+'</td><td class="n">'+num(r.n)+'</td><td class="n">'+num(r.applied)+'</td><td class="n">'+pct(r.applied,r.n)+'</td></tr>'}).join(''):'<tr><td colspan="4" class="sub">자료가 없습니다</td></tr>';
-  $('jmsg').textContent=s.started<10?'계정 수가 적어서 비율은 참고만 해 주세요.':'';
+  $('jmsg').textContent=s.started<10?'계정 수가 적어서 비율은 참고만 해 주십시오.':'';
 }
 async function loadUsage(){
   var u=await sb.rpc('admin_usage_summary',{p_days:Math.max(7,+$('d').value)});
-  if(u.error){$('usage').innerHTML='<tr><td colspan="10" class="sub">불러오지 못했습니다 — SQL 1068을 실행해 주세요</td></tr>';return}
+  if(u.error){$('usage').innerHTML='<tr><td colspan="10" class="sub">불러오지 못했습니다 — SQL 1068을 실행해 주십시오</td></tr>';return}
   var d=u.data||{},sv=d.services||[];
   $('usub').textContent=d.dwell_first?('체류 시간 집계는 '+d.dwell_first+' 부터 쌓였어요(그 전 날짜는 비어 있습니다).'):'체류 시간은 SQL 1068 실행 후 새로 이용하는 때부터 쌓입니다. 재방문은 기록을 남긴 날 기준으로 지금도 보입니다.';
   $('usage').innerHTML=sv.length?sv.map(function(r){var m=r.t_days?Math.round(r.t_secs/60/r.t_days*10)/10+'분':'-';

@@ -164,7 +164,7 @@ export default function FixedCostPanel({
                     href={`/assets/view/?id=${encodeURIComponent(it.assetId)}`}
                     className="mb-1.5 block rounded-[8px] bg-amber-50 px-2.5 py-1.5 text-[11px] leading-4 text-amber-800"
                   >
-                    고정비 비중이 높습니다. 절감을 검토해 보세요 · {pct}%
+                    고정비 비중이 높습니다. 절감을 검토해 보십시오 · {pct}%
                   </Link>
                 ) : null}
               </li>
@@ -175,7 +175,7 @@ export default function FixedCostPanel({
 
       {summary.incomplete > 0 ? (
         <p className="mt-2 rounded-[8px] bg-amber-50 px-2.5 py-2 text-[11px] leading-4 text-amber-800">
-          {summary.incomplete}건은 금액·기간이 비어 있어 합계에서 빠졌습니다. 그 자산을 열어 값을 입력해 주세요.
+          {summary.incomplete}건은 금액·기간이 비어 있어 합계에서 빠졌습니다. 그 자산을 열어 값을 입력해 주십시오.
         </p>
       ) : null}
 

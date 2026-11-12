@@ -760,10 +760,10 @@
     email = session.user.email || ''; uid = session.user.id || '';
     window.DS_user = { id: session.user.id || '', created_at: session.user.created_at || '' };
     window.__dsOnb = 'pending';            // 관심 분야 고르기를 띄울지 정해질 때까지 튜토리얼은 기다려요(finishLoad → maybeOnboard)
-    (function () {   // 「안녕하십시오, 이름님!」 — 가입 때 적은 이름(display_name), 소셜 로그인은 name, 없으면 이메일 앞부분
+    (function () {   // 「안녕하십니까, 이름님!」 — 가입 때 적은 이름(display_name), 소셜 로그인은 name, 없으면 이메일 앞부분
       var md = session.user.user_metadata || {}, nm = String(md.display_name || md.full_name || md.name || '').trim() || String(email).split('@')[0];
       nm = nm.replace(/[<>]/g, '').slice(0, 30);
-      var g = $('os-greet'); g.textContent = nm ? '안녕하십시오, ' : '안녕하십시오';
+      var g = $('os-greet'); g.textContent = nm ? '안녕하십니까, ' : '안녕하십니까';
       if (nm) { var sp = document.createElement('span'); sp.className = 'ds-me-name'; sp.textContent = nm; g.appendChild(sp); g.appendChild(document.createTextNode('님')); }
       try { if (window.DS_ME) window.DS_ME.fromUser(session.user); } catch (e) {}
     })();

@@ -221,7 +221,7 @@ describe('구매가 대비 손익', () => {
     );
     expect(r.kind).toBe('expense_only');
     expect(r.amount).toBe(-5_000);
-    expect(r.explain).toContain('판매 손익은 없어요');
+    expect(r.explain).toContain('판매 손익은 없습니다');
   });
 
   it('반품은 환불금을 수익으로 계산하지 않는다', () => {
@@ -232,7 +232,7 @@ describe('구매가 대비 손익', () => {
     );
     expect(r.kind).toBe('loss');
     expect(r.amount).toBe(-3_000);
-    expect(r.explain).toContain('환불금 자체는 수익이 아니에요');
+    expect(r.explain).toContain('환불금 자체는 수익이 아닙니다');
   });
 
   it('보상판매는 보상금에서 구매가를 뺀다', () => {
@@ -282,7 +282,7 @@ describe('단계 이동과 필수 입력', () => {
       getMethod('sell'),
       base({ stage: 'terms', conditionScore: 8, recipientName: '구매자', money: { incomeActual: -1 } }),
     );
-    expect(missing.join(' ')).toContain('0원보다 작을 수 없어요');
+    expect(missing.join(' ')).toContain('0원보다 작을 수 없습니다');
   });
 
   it('0원은 통과한다', () => {

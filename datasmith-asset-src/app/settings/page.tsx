@@ -44,7 +44,7 @@ export default function SettingsPage() {
       notificationsEnabled: notifications,
       updatedAt: new Date().toISOString(),
     });
-    setMessage(ok ? '설정을 저장했습니다. 저장 상태는 오른쪽 하단에 잠깐 보입니다.' : '저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.');
+    setMessage(ok ? '설정을 저장했습니다. 저장 상태는 오른쪽 하단에 잠깐 보입니다.' : '저장하지 못했습니다. 브라우저 저장 공간을 확인해 주십시오.');
   }
 
   return (

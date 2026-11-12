@@ -160,7 +160,7 @@ export default function WindDownPanel({
             onChange={(e) => setTargetLoanId(e.target.value)}
             className="w-full rounded-[9px] border border-slate-300 px-3 py-2.5 text-[13.5px]"
           >
-            <option value="">{loans.length === 1 ? `${loans[0].name} (하나뿐이라 자동 선택)` : '선택해 주세요'}</option>
+            <option value="">{loans.length === 1 ? `${loans[0].name} (하나뿐이라 자동 선택)` : '선택해 주십시오'}</option>
             {loans.map((l) => (
               <option key={l.id} value={l.id}>
                 {l.name} · 남은 {formatKrw(remainingPrincipal(l))}
@@ -170,7 +170,7 @@ export default function WindDownPanel({
           {loans.length === 0 ? (
             <span className="sub-2 mt-1 block">
               등록된 대출이 없습니다. 먼저 <Link prefetch={false} href="/assets/new/" className="font-bold underline">대출을 등록</Link>해
-              주세요.
+              주십시오.
             </span>
           ) : null}
         </label>

@@ -53,7 +53,7 @@ export default function ResetPage() {
     setError('');
     setMessage('');
     if (pw.length < 8) {
-      setError('비밀번호는 8자 이상으로 입력해 주세요.');
+      setError('비밀번호는 8자 이상으로 입력해 주십시오.');
       return;
     }
     if (pw !== pw2) {

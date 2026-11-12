@@ -81,19 +81,19 @@ export function buildTemplateCsv(): string {
  *  기존 자산 자료(엑셀·CSV·영수증·문서)를 AI에 전달할 때 함께 붙여넣습니다. */
 export function buildAiPrompt(): string {
   const L: string[] = [];
-  L.push('당신은 사용자의 기존 자산 자료를 정리하는 도우미입니다. 사용자가 제공한 자료(엑셀·CSV·영수증·문서)에서 아래 규칙에 따라 Asset 일괄 등록용 JSON 배열만 출력하세요. 설명 없이 JSON만 출력합니다.');
+  L.push('당신은 사용자의 기존 자산 자료를 정리하는 도우미입니다. 사용자가 제공한 자료(엑셀·CSV·영수증·문서)에서 아래 규칙에 따라 Asset 일괄 등록용 JSON 배열만 출력하십시오. 설명 없이 JSON만 출력합니다.');
   L.push('');
   L.push('[출력 형식] JSON 배열. 각 행은 아래 열 이름을 그대로 키로 사용합니다.');
   L.push('[필드 정의]');
   BULK_COLUMNS.forEach((c) => L.push(`- ${c.header} (${c.required ? '필수' : '선택'}): ${c.help}`));
   L.push('');
   L.push('[규칙]');
-  L.push('1. 원본 자료에 실제로 있는 값만 옮기세요. 없는 값을 추정해 채우지 마세요.');
-  L.push('2. 카테고리·상태는 위에 나열된 값 중 가장 가까운 것으로 표기하고, 대응값이 없으면 비워 두세요.');
-  L.push('3. 구매일 등 날짜는 2026-01-31 형식으로 통일하세요.');
-  L.push('4. 판단이 어려운 값은 비워 두고 메모에 "확인필요: 내용"을 남기세요.');
-  L.push('5. 위 열에 없는 정보는 버리지 말고 메모 끝에 "(확인필요 열이름=값)"으로 남기세요.');
-  L.push('6. 개인 식별 정보(이메일·전화번호 등)는 제거하세요.');
+  L.push('1. 원본 자료에 실제로 있는 값만 옮기십시오. 없는 값을 추정해 채우지 마십시오.');
+  L.push('2. 카테고리·상태는 위에 나열된 값 중 가장 가까운 것으로 표기하고, 대응값이 없으면 비워 두십시오.');
+  L.push('3. 구매일 등 날짜는 2026-01-31 형식으로 통일하십시오.');
+  L.push('4. 판단이 어려운 값은 비워 두고 메모에 "확인필요: 내용"을 남기십시오.');
+  L.push('5. 위 열에 없는 정보는 버리지 말고 메모 끝에 "(확인필요 열이름=값)"으로 남기십시오.');
+  L.push('6. 개인 식별 정보(이메일·전화번호 등)는 제거하십시오.');
   return L.join('\n');
 }
 
@@ -400,7 +400,7 @@ export function prepareBulkImport(text: string, context: BulkContext): BulkResul
 
   const table = parseDelimited(text);
   if (table.length === 0) {
-    return { ...empty, fatal: '표에서 읽을 내용을 찾지 못했습니다. 양식을 다시 내려받아 작성해 주세요.' };
+    return { ...empty, fatal: '표에서 읽을 내용을 찾지 못했습니다. 양식을 다시 내려받아 작성해 주십시오.' };
   }
 
   const headers = table[0].map((h) => h.trim());
@@ -417,7 +417,7 @@ export function prepareBulkImport(text: string, context: BulkContext): BulkResul
         column: '',
         reason: 'header',
         rawValue: headers.join(', '),
-        message: `머리글에 "${column.header}" 칸이 없습니다. 양식의 첫 줄을 삭제하지 말고 그대로 사용해 주세요.`,
+        message: `머리글에 "${column.header}" 칸이 없습니다. 양식의 첫 줄을 삭제하지 말고 그대로 사용해 주십시오.`,
       });
     }
   }
@@ -426,7 +426,7 @@ export function prepareBulkImport(text: string, context: BulkContext): BulkResul
       ...empty,
       headers,
       fatal:
-        '머리글 줄에서 "자산이름" 칸을 찾지 못했습니다. 양식을 다시 내려받아 첫 줄을 그대로 두고 사용해 주세요.',
+        '머리글 줄에서 "자산이름" 칸을 찾지 못했습니다. 양식을 다시 내려받아 첫 줄을 그대로 두고 사용해 주십시오.',
       issues: fileIssues,
     };
   }
@@ -436,7 +436,7 @@ export function prepareBulkImport(text: string, context: BulkContext): BulkResul
     return {
       ...empty,
       headers,
-      fatal: `머리글에 필수 칸 ${missing}이(가) 없습니다. 양식의 첫 줄을 삭제하지 말고 그대로 사용해 주세요. 아무것도 저장하지 않았습니다.`,
+      fatal: `머리글에 필수 칸 ${missing}이(가) 없습니다. 양식의 첫 줄을 삭제하지 말고 그대로 사용해 주십시오. 아무것도 저장하지 않았습니다.`,
       issues: fileIssues,
     };
   }
@@ -444,13 +444,13 @@ export function prepareBulkImport(text: string, context: BulkContext): BulkResul
   // 2) 줄 수 제한 — 넘으면 일부만 등록하지 않고 아무것도 저장하지 않습니다.
   const body = table.slice(1);
   if (body.length === 0) {
-    return { ...empty, headers, fatal: '표에 데이터 줄이 없습니다. 예시 두 줄을 삭제하고 보유 자산을 입력해 주세요.' };
+    return { ...empty, headers, fatal: '표에 데이터 줄이 없습니다. 예시 두 줄을 삭제하고 보유 자산을 입력해 주십시오.' };
   }
   if (body.length > MAX_BULK_ROWS) {
     return {
       ...empty,
       headers,
-      fatal: `한 번에 ${MAX_BULK_ROWS}줄까지만 등록할 수 있습니다. 지금은 ${body.length}줄이라 아무것도 저장하지 않았습니다. 파일을 나눠서 업로드해 주세요.`,
+      fatal: `한 번에 ${MAX_BULK_ROWS}줄까지만 등록할 수 있습니다. 지금은 ${body.length}줄이라 아무것도 저장하지 않았습니다. 파일을 나눠서 업로드해 주십시오.`,
     };
   }
 
@@ -481,9 +481,9 @@ export function prepareBulkImport(text: string, context: BulkContext): BulkResul
     // 자산이름 — 필수
     const rawName = get('name');
     if (!rawName) {
-      addIssue('name', 'missing', '', '자산이름이 비어 있습니다. 자산 이름을 입력해 주세요.');
+      addIssue('name', 'missing', '', '자산이름이 비어 있습니다. 자산 이름을 입력해 주십시오.');
     } else if (rawName.length > 120) {
-      addIssue('name', 'invalid', rawName, '자산이름이 너무 깁니다. 120자 이내로 입력해 주세요.');
+      addIssue('name', 'invalid', rawName, '자산이름이 너무 깁니다. 120자 이내로 입력해 주십시오.');
     }
 
     // 카테고리 — 필수
@@ -496,7 +496,7 @@ export function prepareBulkImport(text: string, context: BulkContext): BulkResul
         'category',
         'invalid',
         rawCategory,
-        `"${rawCategory}"는(은) 쓰지 않는 카테고리입니다. ${CATEGORY_KEYS.map((k) => CATEGORY_META[k].label).join(' · ')} 중에서 입력해 주세요.`,
+        `"${rawCategory}"는(은) 쓰지 않는 카테고리입니다. ${CATEGORY_KEYS.map((k) => CATEGORY_META[k].label).join(' · ')} 중에서 입력해 주십시오.`,
       );
     }
 
@@ -510,7 +510,7 @@ export function prepareBulkImport(text: string, context: BulkContext): BulkResul
         'status',
         'invalid',
         rawStatus,
-        `"${rawStatus}"는(은) 쓰지 않는 상태입니다. ${STATUS_KEYS.map((k) => STATUS_META[k].label).join(' · ')} 중에서 입력해 주세요.`,
+        `"${rawStatus}"는(은) 쓰지 않는 상태입니다. ${STATUS_KEYS.map((k) => STATUS_META[k].label).join(' · ')} 중에서 입력해 주십시오.`,
       );
     }
 
@@ -518,7 +518,7 @@ export function prepareBulkImport(text: string, context: BulkContext): BulkResul
     const rawQuantity = get('quantity');
     const quantity = parsePrice(rawQuantity);
     if (!rawQuantity) {
-      addIssue('quantity', 'missing', '', '수량이 비어 있습니다. 1 이상의 숫자를 입력해 주세요.');
+      addIssue('quantity', 'missing', '', '수량이 비어 있습니다. 1 이상의 숫자를 입력해 주십시오.');
     } else if (quantity === null || quantity < 1) {
       addIssue('quantity', 'invalid', rawQuantity, '수량은 1 이상의 숫자여야 합니다.');
     }
@@ -527,11 +527,11 @@ export function prepareBulkImport(text: string, context: BulkContext): BulkResul
     const rawPurchaseDate = get('purchaseDate');
     const purchaseDate = normalizeDate(rawPurchaseDate);
     if (rawPurchaseDate && !purchaseDate) {
-      addIssue('purchaseDate', 'invalid', rawPurchaseDate, '구매일을 날짜로 읽을 수 없습니다. 2026-01-31 형식으로 입력해 주세요.');
+      addIssue('purchaseDate', 'invalid', rawPurchaseDate, '구매일을 날짜로 읽을 수 없습니다. 2026-01-31 형식으로 입력해 주십시오.');
     } else if (purchaseDate) {
       const parsed = parseDateStrict(purchaseDate);
       if (parsed && parsed.getTime() > today.getTime() + dayMs) {
-        addIssue('purchaseDate', 'invalid', rawPurchaseDate, '구매일이 오늘보다 뒤입니다. 실제로 산 날짜를 입력해 주세요.');
+        addIssue('purchaseDate', 'invalid', rawPurchaseDate, '구매일이 오늘보다 뒤입니다. 실제로 산 날짜를 입력해 주십시오.');
       }
     }
 
@@ -539,26 +539,26 @@ export function prepareBulkImport(text: string, context: BulkContext): BulkResul
     const rawPrice = get('purchasePrice');
     const purchasePrice = parsePrice(rawPrice);
     if (rawPrice && purchasePrice === null) {
-      addIssue('purchasePrice', 'invalid', rawPrice, '구매가격은 숫자만 입력해 주세요. 예: 1550000 또는 1,550,000');
+      addIssue('purchasePrice', 'invalid', rawPrice, '구매가격은 숫자만 입력해 주십시오. 예: 1550000 또는 1,550,000');
     }
 
     // 보증종료일 · 사용시작일 — 선택
     const rawWarranty = get('warrantyEndDate');
     const warrantyEndDate = normalizeDate(rawWarranty);
     if (rawWarranty && !warrantyEndDate) {
-      addIssue('warrantyEndDate', 'invalid', rawWarranty, '보증종료일을 날짜로 읽을 수 없습니다. 2026-01-31 형식으로 입력해 주세요.');
+      addIssue('warrantyEndDate', 'invalid', rawWarranty, '보증종료일을 날짜로 읽을 수 없습니다. 2026-01-31 형식으로 입력해 주십시오.');
     }
     const rawUseStart = get('useStartDate');
     const useStartDate = normalizeDate(rawUseStart);
     if (rawUseStart && !useStartDate) {
-      addIssue('useStartDate', 'invalid', rawUseStart, '사용시작일을 날짜로 읽을 수 없습니다. 2026-01-31 형식으로 입력해 주세요.');
+      addIssue('useStartDate', 'invalid', rawUseStart, '사용시작일을 날짜로 읽을 수 없습니다. 2026-01-31 형식으로 입력해 주십시오.');
     }
 
     // 공유 — 선택. 0(나만 보기) 또는 1(함께 보기)만 받고, 비우면 개인으로 등록합니다.
     const rawShare = get('share');
     const shareFlag = parseShareFlag(rawShare);
     if (shareFlag === null) {
-      addIssue('share', 'invalid', rawShare, '공유 칸은 0(나만 보기) 또는 1(함께 보기)로 입력해 주세요. 비우면 나만 보기로 등록됩니다.');
+      addIssue('share', 'invalid', rawShare, '공유 칸은 0(나만 보기) 또는 1(함께 보기)로 입력해 주십시오. 비우면 나만 보기로 등록됩니다.');
     }
 
     // 감가 방식 — 선택. 비우면 정액(기존 방식)입니다. 정률·직접 입력은 필요한 값이 모두 있어야 합니다.
@@ -571,14 +571,14 @@ export function prepareBulkImport(text: string, context: BulkContext): BulkResul
     const marketValue = parsePrice(rawMarketValue);
     const marketValueAt = normalizeDate(rawMarketAt);
     if (depMethod === null) {
-      addIssue('depMethod', 'invalid', rawDepMethod, '감가방식은 정액 · 정률 · 직접 입력 중에서 적어 주세요. 비우면 정액입니다.');
+      addIssue('depMethod', 'invalid', rawDepMethod, '감가방식은 정액 · 정률 · 직접 입력 중에서 적어 주십시오. 비우면 정액입니다.');
     } else if (depMethod === 'rate') {
-      if (depRate === null) addIssue('depRate', rawDepRate ? 'invalid' : 'missing', rawDepRate, '정률은 연 감가율(%)을 0보다 크고 100보다 작은 숫자로 적어 주세요. 예: 15');
+      if (depRate === null) addIssue('depRate', rawDepRate ? 'invalid' : 'missing', rawDepRate, '정률은 연 감가율(%)을 0보다 크고 100보다 작은 숫자로 적어 주십시오. 예: 15');
     } else if (depMethod === 'manual') {
-      if (marketValue === null) addIssue('marketValue', rawMarketValue ? 'invalid' : 'missing', rawMarketValue, '직접 입력은 현재시세(원)를 숫자로 적어 주세요.');
-      if (!marketValueAt) addIssue('marketValueAt', rawMarketAt ? 'invalid' : 'missing', rawMarketAt, '직접 입력은 시세를 적은 날(예: 2026-01-31)도 함께 적어 주세요.');
+      if (marketValue === null) addIssue('marketValue', rawMarketValue ? 'invalid' : 'missing', rawMarketValue, '직접 입력은 현재시세(원)를 숫자로 적어 주십시오.');
+      if (!marketValueAt) addIssue('marketValueAt', rawMarketAt ? 'invalid' : 'missing', rawMarketAt, '직접 입력은 시세를 적은 날(예: 2026-01-31)도 함께 적어 주십시오.');
     } else if (rawDepRate || rawMarketValue || rawMarketAt) {
-      addIssue('depMethod', 'invalid', rawDepMethod, '연감가율·현재시세·시세입력일을 쓰려면 감가방식에 정률 또는 직접 입력을 적어 주세요.');
+      addIssue('depMethod', 'invalid', rawDepMethod, '연감가율·현재시세·시세입력일을 쓰려면 감가방식에 정률 또는 직접 입력을 적어 주십시오.');
     }
 
     const brand = get('brand');
@@ -590,7 +590,7 @@ export function prepareBulkImport(text: string, context: BulkContext): BulkResul
       const key = duplicateKey({ name: rawName, brand, model });
       if (seen.has(key)) {
         duplicate = true;
-        addIssue('name', 'duplicate', rawName, '같은 이름·브랜드·모델의 자산이 이미 있습니다. 같은 자산을 두 개 가진 경우 아래 "중복 허용"을 켜 주세요.');
+        addIssue('name', 'duplicate', rawName, '같은 이름·브랜드·모델의 자산이 이미 있습니다. 같은 자산을 두 개 가진 경우 아래 "중복 허용"을 켜 주십시오.');
       }
       seen.add(key);
     }

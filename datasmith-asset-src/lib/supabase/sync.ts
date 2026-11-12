@@ -31,8 +31,8 @@ async function requireUser(): Promise<Who> {
   if (!sb) return { ok: false, error: '연결 설정이 없습니다.' };
   const { data, error } = await sb.auth.getUser();
   const user = error ? null : data.user;
-  if (!user) return { ok: false, error: '먼저 로그인해 주세요.' };
-  if(currentScope()!==user.id) return {ok:false,error:'로그인 계정과 기기 저장 공간이 다릅니다. 설정에서 새로 확인해 주세요.'};
+  if (!user) return { ok: false, error: '먼저 로그인해 주십시오.' };
+  if(currentScope()!==user.id) return {ok:false,error:'로그인 계정과 기기 저장 공간이 다릅니다. 설정에서 새로 확인해 주십시오.'};
   return { ok: true, sb, uid: user.id };
 }
 
@@ -324,7 +324,7 @@ export async function pullFromCloud(): Promise<SyncResult> {
   const txs = (t.data ?? []).map(txFromRow);
 
   if(currentScope()!==uid)return {ok:false,message:'계정이 바뀌어 내려받기를 중단했습니다.'};
-  if(!saveAssets(assets)||!saveDisposals(disposals)||!saveTransactions(txs))return {ok:false,message:'이 기기에 저장하지 못했습니다. 계정 기록은 그대로 있습니다. 저장 공간을 확인하고 다시 시도해 주세요.'};
+  if(!saveAssets(assets)||!saveDisposals(disposals)||!saveTransactions(txs))return {ok:false,message:'이 기기에 저장하지 못했습니다. 계정 기록은 그대로 있습니다. 저장 공간을 확인하고 다시 시도해 주십시오.'};
 
   return {
     ok: true,

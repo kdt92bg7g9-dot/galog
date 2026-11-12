@@ -7,20 +7,20 @@ describe('개인 · 공동 이름표', () => {
     const s = shareBadge(undefined);
     expect(s.shared).toBe(false);
     expect(s.label).toBe('개인');
-    expect(s.hint).toBe('나만 보고 있어요.');
+    expect(s.hint).toBe('나만 보고 있습니다.');
   });
 
   it('자산 공유를 켜면 카드에서 공동으로 표시한다', () => {
     const s = shareBadge({ asset: true, fixedCost: false }, 'asset');
     expect(s.label).toBe('공동');
-    expect(s.hint).toBe('자산 정보를 함께 보고 있어요.');
+    expect(s.hint).toBe('자산 정보를 함께 보고 있습니다.');
   });
 
   it('고정비만 공유하면 자산 카드는 개인, 고정비 줄은 공동이다', () => {
     const scope = { asset: false, fixedCost: true };
     expect(shareBadge(scope, 'asset').label).toBe('개인');
     expect(shareBadge(scope, 'fixedCost').label).toBe('공동');
-    expect(shareBadge(scope, 'fixedCost').hint).toBe('월 고정비를 함께 보고 있어요.');
+    expect(shareBadge(scope, 'fixedCost').hint).toBe('월 고정비를 함께 보고 있습니다.');
   });
 
   it('예전 기록처럼 두 가지 모두 켜져 있으면 둘 다 공동이다', () => {

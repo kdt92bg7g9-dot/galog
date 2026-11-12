@@ -143,7 +143,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
 function n(x){return Number(x||0).toLocaleString('ko-KR')}
 function fd(x){return x?new Date(x).toLocaleString('ko-KR',{dateStyle:'short',timeStyle:'short'}):'—'}
 function say(id,t,bad){var e=$(id);e.textContent=t;e.className='msg '+(bad?'bad':'ok')}
-var ERR={forbidden:'권한이 없습니다',note_required:'사유를 적어 주세요',user_not_found:'그 이메일의 회원이 없습니다',invalid_amount:'크레딧 숫자를 확인해 주세요',exceeds_balance:'회수할 크레딧이 잔액보다 큽니다',no_change:'잔액이 이미 그 숫자입니다',invalid_expire:'유효기간(일)을 확인해 주세요',invalid_days:'연속 일수를 확인해 주세요',invalid_reward:'보상 크레딧을 확인해 주세요',invalid_basis:'연속의 기준을 확인해 주세요',invalid_minutes:'접속 시간(분)을 확인해 주세요'};
+var ERR={forbidden:'권한이 없습니다',note_required:'사유를 적어 주십시오',user_not_found:'그 이메일의 회원이 없습니다',invalid_amount:'크레딧 숫자를 확인해 주십시오',exceeds_balance:'회수할 크레딧이 잔액보다 큽니다',no_change:'잔액이 이미 그 숫자입니다',invalid_expire:'유효기간(일)을 확인해 주십시오',invalid_days:'연속 일수를 확인해 주십시오',invalid_reward:'보상 크레딧을 확인해 주십시오',invalid_basis:'연속의 기준을 확인해 주십시오',invalid_minutes:'접속 시간(분)을 확인해 주십시오'};
 function em(e){var m=(e&&e.message)||'';return ERR[m]||('실패했습니다 — '+m)}
 
 async function boot(){
@@ -157,7 +157,7 @@ async function boot(){
 }
 async function settings(){
   var r=await sb.rpc('admin_credit_settings_get');
-  if(r.error){say('s-msg','불러오지 못했습니다 — '+r.error.message+' (sql/1084 를 먼저 실행해 주세요)',true);return}
+  if(r.error){say('s-msg','불러오지 못했습니다 — '+r.error.message+' (sql/1084 를 먼저 실행해 주십시오)',true);return}
   var d=r.data;
   $('s-on').value=d.enabled?'1':'0';$('s-reward').value=d.reward;$('s-days').value=d.days;$('s-exp').value=d.expire_days||'';$('s-basis').value=d.basis||'record';$('s-min').value=d.min_minutes||0;
   $('s-cond').textContent='현재 조건: '+d.days+'일 연속 '+(d.basis==='visit'?'접속':'기록')+(d.min_minutes>0?' + 접속 시간 합계 '+d.min_minutes+'분 이상':'')+' → '+n(d.reward)+' 크레딧(1인 1회)';
@@ -165,7 +165,7 @@ async function settings(){
 }
 $('s-save').onclick=async function(){
   var ex=$('s-exp').value.trim();
-  if(!confirm('보상 설정을 저장할까요? 이미 쌓인 크레딧에는 영향이 없습니다.'))return;
+  if(!confirm('보상 설정을 저장하시겠습니까? 이미 쌓인 크레딧에는 영향이 없습니다.'))return;
   var r=await sb.rpc('admin_credit_settings_set',{p_enabled:$('s-on').value==='1',p_days:parseInt($('s-days').value,10),p_reward:parseInt($('s-reward').value,10),p_expire_days:ex?parseInt(ex,10):null,p_basis:$('s-basis').value,p_min_minutes:parseInt($('s-min').value||'0',10)});
   if(r.error){say('s-msg',em(r.error),true);return}
   say('s-msg','저장했습니다.');settings();
@@ -174,9 +174,9 @@ $('a-act').onchange=function(){$('a-amt-l').textContent=$('a-act').value==='set'
 $('a-act').onchange();
 $('a-go').onclick=async function(){
   var act=$('a-act').value,amt=parseInt($('a-amt').value,10),email=$('a-email').value.trim(),ex=$('a-exp').value.trim();
-  if(!email||isNaN(amt)){say('a-msg','이메일과 크레딧을 입력해 주세요',true);return}
+  if(!email||isNaN(amt)){say('a-msg','이메일과 크레딧을 입력해 주십시오',true);return}
   var ko={grant:'발행',revoke:'회수',set:'잔액을 이 숫자로 수정'}[act];
-  if(!confirm(email+' 에게 '+n(amt)+' 크레딧 '+ko+'할까요?'))return;
+  if(!confirm(email+' 에게 '+n(amt)+' 크레딧 '+ko+'하시겠습니까?'))return;
   $('a-go').disabled=true;
   var r=await sb.rpc('admin_credit_apply',{p_email:email,p_action:act,p_amount:amt,p_note:$('a-note').value,p_expire_days:ex?parseInt(ex,10):null});
   $('a-go').disabled=false;

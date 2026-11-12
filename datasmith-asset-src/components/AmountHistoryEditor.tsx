@@ -35,11 +35,11 @@ export default function AmountHistoryEditor({
 
   function add() {
     const n = Number(amount);
-    if (!date) { setMsg('날짜를 선택해 주세요.'); return; }
+    if (!date) { setMsg('날짜를 선택해 주십시오.'); return; }
     if (date > todayKey()) { setMsg('오늘 이후 날짜는 넣을 수 없습니다.'); return; }
-    if (!Number.isFinite(n) || n <= 0) { setMsg('금액을 입력해 주세요.'); return; }
+    if (!Number.isFinite(n) || n <= 0) { setMsg('금액을 입력해 주십시오.'); return; }
     const next = withEntry(value, date, n);
-    if (!next) { setMsg('날짜와 금액을 확인해 주세요.'); return; }
+    if (!next) { setMsg('날짜와 금액을 확인해 주십시오.'); return; }
     const had = value && value[date] !== undefined;
     onChange(next);
     setAmount('');

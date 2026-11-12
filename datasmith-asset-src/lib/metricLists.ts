@@ -684,7 +684,7 @@ export const METRIC_RECIPES: Record<string, Recipe> = {
       '감가상각으로 계산한 지금의 추정 가치입니다. 실제로 팔면 받은 금액과는 다릅니다.',
     rule: '구매가·구매일이 있고 감가상각이 계산되는 보유 자산 (현금·투자·고정비·대출 제외)',
     countsAs: 'money',
-    emptyText: '계산할 수 있는 자산이 없습니다. 구매가와 구매일을 입력해 주세요.',
+    emptyText: '계산할 수 있는 자산이 없습니다. 구매가와 구매일을 입력해 주십시오.',
     build: listValue,
   },
   depreciation: {
@@ -701,7 +701,7 @@ export const METRIC_RECIPES: Record<string, Recipe> = {
       '전체 구매가를 전체 사용일수로 나눈 값입니다. 자산별 하루 비용을 더한 값이 아니라, 통째로 나눈 평균입니다. 아래 목록은 자산별 하루 비용입니다.',
     rule: '구매가가 있고 구매일(또는 사용 시작일)이 지난 보유 자산',
     countsAs: 'rate',
-    emptyText: '계산할 수 있는 자산이 없습니다. 구매가와 구매일을 입력해 주세요.',
+    emptyText: '계산할 수 있는 자산이 없습니다. 구매가와 구매일을 입력해 주십시오.',
     build: listDailyCost,
   },
   recovered: {
@@ -717,7 +717,7 @@ export const METRIC_RECIPES: Record<string, Recipe> = {
     definition: '보유 자산의 사용 일수를 모두 더해 개수로 나눈 값입니다.',
     rule: '구매일(또는 사용 시작일)이 있는 보유 자산',
     countsAs: 'rate',
-    emptyText: '사용 기간을 계산할 자산이 없습니다. 구매일을 입력해 주세요.',
+    emptyText: '사용 기간을 계산할 자산이 없습니다. 구매일을 입력해 주십시오.',
     build: listAge,
   },
   'profit-rate': {

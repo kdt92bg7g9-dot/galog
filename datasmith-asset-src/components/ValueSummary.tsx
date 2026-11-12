@@ -111,7 +111,7 @@ export default function ValueSummary({ asset }: { asset: Asset }) {
         {result.method === 'manual_market' ? (
           <>
             <strong className="num">{result.marketValueAt}</strong>에 내가 적은 시세입니다. 이후 시세 변화는 반영되지
-            않습니다. 시세가 바뀌면 수정 화면에서 다시 적어 주세요.
+            않습니다. 시세가 바뀌면 수정 화면에서 다시 적어 주십시오.
           </>
         ) : dropPerDay > 0 ? (
           <>

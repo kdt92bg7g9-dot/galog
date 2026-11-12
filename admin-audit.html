@@ -58,7 +58,7 @@ async function load(reset){
   if(reset){last=null;$('tb').innerHTML=''}
   $('msg').className='msg';$('msg').textContent='불러오는 중입니다';
   var r=await sb.rpc('admin_audit_list',{p_limit:100,p_before:last,p_q:$('q').value.trim()});
-  if(r.error){$('msg').className='msg bad';$('msg').textContent='불러오지 못했습니다 — '+r.error.message+' (SQL 1045 를 실행했는지 확인해 주세요)';return}
+  if(r.error){$('msg').className='msg bad';$('msg').textContent='불러오지 못했습니다 — '+r.error.message+' (SQL 1045 를 실행했는지 확인해 주십시오)';return}
   var a=r.data||[];
   $('tb').insertAdjacentHTML('beforeend',a.map(function(x){
     return '<tr><td>'+esc(kst(x.at))+'</td><td>'+esc(x.actor_email||'—')+'</td><td class="act'+(/reveal/.test(x.action)?' rv':'')+'">'+esc(label(x.action))+'<small>'+esc(x.action)+'</small></td><td>'+esc(x.target||'')+'<small>'+esc(det(x.detail))+'</small></td></tr>'}).join(''));

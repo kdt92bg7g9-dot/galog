@@ -367,6 +367,21 @@
     });
     return { items: out, recurring: rec };
   }
+  /* 불러오기 방식 고르기: 더하기(지금 일정은 그대로) / 대체하기(파일이 기준) — 2026-11-12 대표 지시 */
+  function icsAsk(nFile, nCur) {
+    return new Promise(function (res) {
+      var ov = document.createElement('div'); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', '캘린더 파일 불러오기 방식');
+      ov.style.cssText = 'position:fixed;inset:0;z-index:9600;background:rgba(10,10,11,.72);display:flex;align-items:center;justify-content:center;padding:16px';
+      var bs = 'display:block;width:100%;text-align:left;padding:14px 16px;margin-top:10px;border-radius:14px;border:1px solid rgba(127,127,127,.35);background:none;color:inherit;font:inherit;cursor:pointer';
+      ov.innerHTML = '<div style="width:min(440px,100%);background:var(--surface,#17171a);color:var(--white,#F4F3EF);border:1px solid rgba(127,127,127,.3);border-radius:18px;padding:20px 18px;font-size:14px;line-height:1.6;word-break:keep-all">'
+        + '<b style="font-size:17px">어떻게 불러오시겠습니까?</b><p style="margin:6px 0 4px;opacity:.75;font-size:13px">파일의 일정 ' + nFile + '개 · 지금 저장된 내 일정 ' + nCur + '개</p>'
+        + '<button type="button" data-v="add" style="' + bs + '"><b>더하기</b><br><span style="opacity:.75;font-size:13px">지금 일정은 그대로 두고, 파일에만 있는 일정을 더합니다. 이미 있는 일정은 건너뜁니다.</span></button>'
+        + '<button type="button" data-v="replace" style="' + bs + '"><b>대체하기</b><br><span style="opacity:.75;font-size:13px">지금 저장된 내 일정을 모두 지우고, 파일의 일정으로 바꿉니다. 메모는 그대로 둡니다. 되돌릴 수 없어 한 번 더 확인합니다.</span></button>'
+        + '<button type="button" data-v="" style="' + bs + ';text-align:center;border-color:transparent;opacity:.8">취소</button></div>';
+      ov.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b && e.target !== ov) return; ov.remove(); res(b ? b.getAttribute('data-v') : ''); });
+      document.body.appendChild(ov);
+    });
+  }
   function icsPick() {
     var inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.ics,text/calendar'; inp.style.display = 'none';
     inp.onchange = function () {
@@ -377,21 +392,47 @@
         var p; try { p = icsParse(fr.result); } catch (e) { p = { items: [] }; }
         if (!p.items.length) { toast('불러올 일정을 찾지 못했습니다. .ics 파일인지 확인해 주십시오.'); return; }
         icsAll().then(function (cur) {
-          var seen = {}; cur.forEach(function (r) { seen[r.day + '|' + (r.at_time || '') + '|' + (r.title || '')] = 1; });
-          var add = [], dup = 0;
-          p.items.forEach(function (x) { var k = x.day + '|' + (x.at_time || '') + '|' + x.title; if (seen[k]) { dup++; return; } seen[k] = 1; add.push(x); });
-          var over = Math.max(0, add.length - 500); add = add.slice(0, 500);
-          if (cur.length + add.length > 3000) { toast('내 일정은 3,000개까지 저장할 수 있습니다. 지금 ' + cur.length + '개가 있습니다.'); return; }
-          if (!add.length) { toast('새로 더할 일정이 없습니다(' + dup + '개는 이미 있습니다).'); return; }
-          if (!window.confirm('일정 ' + add.length + '개를 내 일정에 더합니다.' + (dup ? '\n이미 있는 ' + dup + '개는 건너뜁니다.' : '') + (p.recurring ? '\n반복 일정 ' + p.recurring + '개는 첫 번째 날만 들어옵니다.' : '') + (over ? '\n한 번에 500개까지라 ' + over + '개는 다음에 다시 불러와 주십시오.' : '') + '\n\n더하시겠습니까?')) return;
-          var rows = add.map(function (x) { return { user_id: H.uid, day: x.day, kind: 'event', title: x.title, body: '', at_time: x.at_time }; }), done = 0;
-          (function next() {
-            var part = rows.splice(0, 100); if (!part.length) { toast('일정 ' + done + '개를 불러왔습니다.'); render(); return; }
-            H.sb.from('ds_calendar_items').insert(part).select('id,day,at_time,kind,title,body,done').then(function (r) {
-              if (r.error) { toast((done ? done + '개까지 불러온 뒤 멈췄습니다. ' : '') + errText(r.error)); render(); return; }
-              (r.data || []).forEach(function (x) { mine[x.id] = x; }); done += (r.data || []).length; next();
-            }).catch(function (e) { toast(errText(e)); render(); });
-          })();
+          var curEv = cur.filter(function (r) { return r.kind === 'event'; }), curMemo = cur.length - curEv.length;
+          function ins(rows, msg) {   /* 100개씩 나눠 넣습니다 */
+            var done = 0;
+            (function next() {
+              var part = rows.splice(0, 100); if (!part.length) { toast(msg.replace('#', done)); render(); return; }
+              H.sb.from('ds_calendar_items').insert(part).select('id,day,at_time,kind,title,body,done').then(function (r) {
+                if (r.error) { toast((done ? done + '개까지 불러온 뒤 멈췄습니다. ' : '') + errText(r.error)); render(); return; }
+                (r.data || []).forEach(function (x) { mine[x.id] = x; }); done += (r.data || []).length; next();
+              }).catch(function (e) { toast(errText(e)); render(); });
+            })();
+          }
+          function row(x) { return { user_id: H.uid, day: x.day, kind: 'event', title: x.title, body: '', at_time: x.at_time }; }
+          function doAdd() {   /* 더하기: 지금 일정은 그대로 두고, 파일에만 있는 일정을 더합니다 */
+            var seen = {}; cur.forEach(function (r) { seen[r.day + '|' + (r.at_time || '') + '|' + (r.title || '')] = 1; });
+            var add = [], dup = 0;
+            p.items.forEach(function (x) { var k = x.day + '|' + (x.at_time || '') + '|' + x.title; if (seen[k]) { dup++; return; } seen[k] = 1; add.push(x); });
+            var over = Math.max(0, add.length - 500); add = add.slice(0, 500);
+            if (cur.length + add.length > 3000) { toast('내 일정은 3,000개까지 저장할 수 있습니다. 지금 ' + cur.length + '개가 있습니다.'); return; }
+            if (!add.length) { toast('새로 더할 일정이 없습니다(' + dup + '개는 이미 있습니다).'); return; }
+            if (!window.confirm('일정 ' + add.length + '개를 내 일정에 더합니다.' + (dup ? '\n이미 있는 ' + dup + '개는 건너뜁니다.' : '') + (p.recurring ? '\n반복 일정 ' + p.recurring + '개는 첫 번째 날만 들어옵니다.' : '') + (over ? '\n한 번에 500개까지라 ' + over + '개는 다음에 다시 불러와 주십시오.' : '') + '\n\n더하시겠습니까?')) return;
+            ins(add.map(row), '일정 #개를 불러왔습니다.');
+          }
+          function doReplace() {   /* 대체하기: 내 일정(메모 제외)을 모두 지우고 파일의 일정으로 바꿉니다 — 이용자가 직접 고르고 한 번 더 확인한 경우에만. 지우기 전에 지금 일정을 파일로 내려받아 둡니다 */
+            var uq = {}, list = [];
+            p.items.forEach(function (x) { var k = x.day + '|' + (x.at_time || '') + '|' + x.title; if (uq[k]) return; uq[k] = 1; list.push(x); });
+            if (list.length + curMemo > 3000) { toast('내 일정은 3,000개까지 저장할 수 있습니다. 파일의 일정이 ' + list.length + '개입니다.'); return; }
+            if (!window.confirm('지금 저장된 내 일정 ' + curEv.length + '개를 모두 지우고, 파일의 일정 ' + list.length + '개로 바꿉니다.\n메모는 그대로 둡니다.' + (p.recurring ? '\n반복 일정 ' + p.recurring + '개는 첫 번째 날만 들어옵니다.' : '') + '\n\n지운 일정은 되돌릴 수 없습니다. 지우기 전에 지금 일정을 파일(.ics)로 내려받아 둡니다.\n\n바꾸시겠습니까?')) return;
+            try {   /* 지우기 전에, 방금 읽어 둔 지금 일정(메모 포함)을 그대로 파일로 내려받습니다 */
+              if (cur.length) { var bb = new Blob([icsBuild(cur)], { type: 'text/calendar;charset=utf-8' }), bu = URL.createObjectURL(bb), ba = document.createElement('a'); ba.href = bu; ba.download = 'DATASMITH_내일정_대체전_' + ymd(today()) + '.ics'; document.body.appendChild(ba); ba.click(); ba.remove(); setTimeout(function () { URL.revokeObjectURL(bu); }, 30000); }
+            } catch (e) { if (!window.confirm('지금 일정을 파일로 내려받지 못했습니다. 그래도 바꾸시겠습니까?')) return; }
+            var ids = curEv.map(function (r) { return r.id; });
+            (function del() {
+              var part = ids.splice(0, 100); if (!part.length) { ins(list.map(row), '내 일정을 파일의 일정 #개로 바꿨습니다.'); return; }
+              H.sb.from('ds_calendar_items').delete().in('id', part).then(function (r) {
+                if (r && r.error) { toast('지우는 중에 멈췄습니다. ' + errText(r.error)); render(); return; }
+                part.forEach(function (id) { delete mine[id]; }); del();
+              }).catch(function (e) { toast(errText(e)); render(); });
+            })();
+          }
+          if (!curEv.length) return doAdd();
+          icsAsk(p.items.length, curEv.length).then(function (v) { if (v === 'add') doAdd(); else if (v === 'replace') doReplace(); });
         }).catch(function (e) { toast(errText(e)); });
       };
       fr.readAsText(f);

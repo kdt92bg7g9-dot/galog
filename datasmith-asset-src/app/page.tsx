@@ -196,7 +196,7 @@ export default function HomePage() {
           <p className="card px-4 py-6 text-center text-[12.5px] leading-5 text-slate-500">
             등록된 자산이 없습니다.
             <br />
-            아래 <strong className="text-slate-700">+ 개별 등록</strong>을 눌러 시작해 주세요.
+            아래 <strong className="text-slate-700">+ 개별 등록</strong>을 눌러 시작해 주십시오.
           </p>
         ) : (
           <ul className="space-y-2">

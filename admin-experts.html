@@ -93,7 +93,7 @@ async function boot(){
 }
 async function load(){
   var a=await sb.rpc('wk_admin_expert_list'), b=await sb.rpc('wk_admin_reports');
-  if(a.error||b.error){ $('box').textContent='불러오지 못했습니다 — '+((a.error||b.error).message)+' (SQL 1018 적용 여부를 확인하세요)'; return }
+  if(a.error||b.error){ $('box').textContent='불러오지 못했습니다 — '+((a.error||b.error).message)+' (SQL 1018 적용 여부를 확인하십시오)'; return }
   L=a.data; R=b.data||[]; draw();
 }
 function draw(){
@@ -127,21 +127,21 @@ async function onClick(e){
   }
   if(a==='ok'||a==='no'){
     var why=card.querySelector('[data-f=why]').value.trim();
-    if(a==='no'&&!why&&!confirm('사유 없이 거절할까요?')) return;
-    if(!confirm((a==='ok'?'승인':'거절')+'하면 증빙 파일이 삭제됩니다. 진행할까요?')) return;
+    if(a==='no'&&!why&&!confirm('사유 없이 거절하시겠습니까?')) return;
+    if(!confirm((a==='ok'?'승인':'거절')+'하면 증빙 파일이 삭제됩니다. 진행하시겠습니까?')) return;
     b.disabled=true;
     var r=await sb.rpc('wk_admin_expert_decide',{p_id:card.dataset.id,p_approve:a==='ok',p_reason:a==='no'?(why||null):null});
     if(r.error){b.disabled=false;return msg('처리하지 못했습니다 — '+r.error.message,true)}
     var path=r.data&&r.data.proof_path, rm='';
-    if(path){var d=await sb.storage.from('wk-proofs').remove([path]); if(d.error) rm=' (증빙 파일 삭제는 실패했습니다 — 저장소에서 직접 삭제해 주세요)'}
+    if(path){var d=await sb.storage.from('wk-proofs').remove([path]); if(d.error) rm=' (증빙 파일 삭제는 실패했습니다 — 저장소에서 직접 삭제해 주십시오)'}
     msg((a==='ok'?'승인했습니다.':'거절했습니다. 1개월 뒤 다시 신청할 수 있습니다.')+rm,!!rm); return load();
   }
   if(a==='revoke'){
-    if(!confirm('인증을 해제할까요? 이 전문가는 더 이상 조언을 남길 수 없습니다.')) return;
+    if(!confirm('인증을 해제하시겠습니까? 이 전문가는 더 이상 조언을 남길 수 없습니다.')) return;
     var r2=await sb.rpc('wk_admin_expert_revoke',{p_user:b.dataset.u}); if(r2.error) return msg('처리하지 못했습니다 — '+r2.error.message,true); msg('해제했습니다.'); return load();
   }
   if(a==='hide'||a==='keep'){
-    if(a==='hide'&&!confirm('신고된 내용을 숨김(운동 기록은 비공개, 조언은 삭제) 처리합니다. 진행할까요?')) return;
+    if(a==='hide'&&!confirm('신고된 내용을 숨김(운동 기록은 비공개, 조언은 삭제) 처리합니다. 진행하시겠습니까?')) return;
     var r3=await sb.rpc('wk_admin_report_handle',{p_id:b.dataset.id,p_hide:a==='hide'}); if(r3.error) return msg('처리하지 못했습니다 — '+r3.error.message,true); msg('처리했습니다.'); return load();
   }
 }

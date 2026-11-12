@@ -139,7 +139,7 @@ describe('computeDepreciation 예외 처리 (8-4 / 27-3)', () => {
     if (!r.ok) throw new Error('should be ok');
     expect(r.method).toBe('straight_line');
     expect(r.asOf).toBe('2026-01-01');
-    expect(r.notes.join(' ')).toContain('실제 중고 거래가와 달라요');
+    expect(r.notes.join(' ')).toContain('실제 중고 거래가와 다릅니다');
   });
 });
 

@@ -77,16 +77,16 @@ export default function RepeatPurchasePanel({
     setError('');
     const priceNum = price.trim() === '' ? null : Number(price.replace(/,/g, ''));
     if (priceNum !== null && (!Number.isFinite(priceNum) || priceNum < 0)) {
-      setError('구매 가격은 0 이상의 숫자로 입력해 주세요.');
+      setError('구매 가격은 0 이상의 숫자로 입력해 주십시오.');
       return;
     }
     if (!parseDateStrict(date)) {
-      setError('구매일을 올바른 날짜로 입력해 주세요.');
+      setError('구매일을 올바른 날짜로 입력해 주십시오.');
       return;
     }
     const cycleNum = cycle.trim() === '' ? null : Number(cycle);
     if (cycleNum !== null && (!Number.isInteger(cycleNum) || cycleNum < 1 || cycleNum > 600)) {
-      setError('교체 주기는 1~600 사이의 개월 수로 입력해 주세요.');
+      setError('교체 주기는 1~600 사이의 개월 수로 입력해 주십시오.');
       return;
     }
 
@@ -131,12 +131,12 @@ export default function RepeatPurchasePanel({
 
     const first = upsertAsset(updatedOld);
     if (!first.saved) {
-      setError('저장하지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
+      setError('저장하지 못했습니다. 잠시 뒤 다시 시도해 주십시오.');
       return;
     }
     const second = upsertAsset(next);
     if (!second.saved) {
-      setError('새 구매 내역을 저장하지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
+      setError('새 구매 내역을 저장하지 못했습니다. 잠시 뒤 다시 시도해 주십시오.');
       return;
     }
     onReplaced(next.id);

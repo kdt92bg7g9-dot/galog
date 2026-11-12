@@ -175,18 +175,18 @@ export function planWindDown(input: WindDownInput): WindDownOutcome | { ok: fals
   }
 
   const date = input.date && input.date.trim() !== '' ? input.date : todayString();
-  if (!parseDateStrict(date)) return { ok: false, message: '날짜를 2026-01-31 형식으로 입력해 주세요.' };
+  if (!parseDateStrict(date)) return { ok: false, message: '날짜를 2026-01-31 형식으로 입력해 주십시오.' };
   const nowIso = input.now ?? new Date().toISOString();
   const note = (input.note ?? '').trim() || undefined;
   const amount = input.amount === null || input.amount === undefined ? null : Number(input.amount);
 
   if (spec.needsAmount) {
     if (amount === null || !Number.isFinite(amount) || amount <= 0) {
-      return { ok: false, message: `${spec.amountLabel}을(를) 0원보다 크게 입력해 주세요.` };
+      return { ok: false, message: `${spec.amountLabel}을(를) 0원보다 크게 입력해 주십시오.` };
     }
   }
   if (amount !== null && (!Number.isFinite(amount) || amount < 0)) {
-    return { ok: false, message: '금액은 0 이상의 숫자로 입력해 주세요.' };
+    return { ok: false, message: '금액은 0 이상의 숫자로 입력해 주십시오.' };
   }
 
   const log = [...(asset.closeLog ?? [])];
@@ -206,7 +206,7 @@ export function planWindDown(input: WindDownInput): WindDownOutcome | { ok: fals
       if (amount !== null && amount < remain) {
         return {
           ok: false,
-          message: `일시납은 남은 원금 ${remain.toLocaleString('ko-KR')}원 전부를 갚는 방법입니다. 덜 갚으려면 ‘부분 상환’을 선택해 주세요.`,
+          message: `일시납은 남은 원금 ${remain.toLocaleString('ko-KR')}원 전부를 갚는 방법입니다. 덜 갚으려면 ‘부분 상환’을 선택해 주십시오.`,
         };
       }
       pushLog('loan_payoff', amount ?? remain);
@@ -220,11 +220,11 @@ export function planWindDown(input: WindDownInput): WindDownOutcome | { ok: fals
     case 'loan_partial': {
       const remain = remainingPrincipal(asset);
       if (remain <= 0) return { ok: false, message: '이미 상환이 끝난 대출입니다.' };
-      if (amount === null) return { ok: false, message: '갚은 금액을 입력해 주세요.' };
+      if (amount === null) return { ok: false, message: '갚은 금액을 입력해 주십시오.' };
       if (amount > remain) {
         return {
           ok: false,
-          message: `남은 원금 ${remain.toLocaleString('ko-KR')}원보다 많이 갚을 수 없습니다. 전부 갚으려면 ‘상환 완료’를 선택해 주세요.`,
+          message: `남은 원금 ${remain.toLocaleString('ko-KR')}원보다 많이 갚을 수 없습니다. 전부 갚으려면 ‘상환 완료’를 선택해 주십시오.`,
         };
       }
       const next = remain - amount;
@@ -255,7 +255,7 @@ export function planWindDown(input: WindDownInput): WindDownOutcome | { ok: fals
     case 'cash_buy': {
       const balance = Number(asset.purchasePrice ?? 0);
       if (balance <= 0) return { ok: false, message: '잔액이 0원이라 차감할 수 없습니다.' };
-      if (amount === null) return { ok: false, message: '결제한 금액을 입력해 주세요.' };
+      if (amount === null) return { ok: false, message: '결제한 금액을 입력해 주십시오.' };
       if (amount > balance) {
         return { ok: false, message: `잔액 ${balance.toLocaleString('ko-KR')}원보다 많이 쓸 수 없습니다.` };
       }
@@ -264,14 +264,14 @@ export function planWindDown(input: WindDownInput): WindDownOutcome | { ok: fals
       return {
         ok: true,
         patch: { purchasePrice: next, closeLog: log, updatedAt: nowIso } as Partial<Asset>,
-        message: `잔액 ${next.toLocaleString('ko-KR')}원 남았습니다. 구매한 자산은 ‘자산 등록’에서 따로 추가해 주세요.`,
+        message: `잔액 ${next.toLocaleString('ko-KR')}원 남았습니다. 구매한 자산은 ‘자산 등록’에서 따로 추가해 주십시오.`,
       };
     }
 
     case 'cash_invest': {
       const balance = Number(asset.purchasePrice ?? 0);
       if (balance <= 0) return { ok: false, message: '잔액이 0원이라 옮길 수 없습니다.' };
-      if (amount === null) return { ok: false, message: '옮긴 금액을 입력해 주세요.' };
+      if (amount === null) return { ok: false, message: '옮긴 금액을 입력해 주십시오.' };
       if (amount > balance) {
         return { ok: false, message: `잔액 ${balance.toLocaleString('ko-KR')}원보다 많이 옮길 수 없습니다.` };
       }
@@ -297,8 +297,8 @@ export function planWindDown(input: WindDownInput): WindDownOutcome | { ok: fals
       const loans = (input.loans ?? []).filter((l) => l.category === 'loan' && l.status !== 'closed');
       const target = loans.find((l) => l.id === input.targetLoanId) ?? (loans.length === 1 ? loans[0] : null);
       if (balance <= 0) return { ok: false, message: '잔액이 0원이라 갚을 수 없습니다.' };
-      if (!target) return { ok: false, message: '갚을 대출을 먼저 등록하거나 선택해 주세요.' };
-      if (amount === null) return { ok: false, message: '갚은 금액을 입력해 주세요.' };
+      if (!target) return { ok: false, message: '갚을 대출을 먼저 등록하거나 선택해 주십시오.' };
+      if (amount === null) return { ok: false, message: '갚은 금액을 입력해 주십시오.' };
       const loanRemain = remainingPrincipal(target);
       if (loanRemain <= 0) return { ok: false, message: '고른 대출은 이미 상환이 끝났습니다.' };
       if (amount > balance) {
@@ -331,7 +331,7 @@ export function planWindDown(input: WindDownInput): WindDownOutcome | { ok: fals
     }
 
     case 'inv_sell': {
-      if (amount === null) return { ok: false, message: '실제로 받은 금액을 입력해 주세요.' };
+      if (amount === null) return { ok: false, message: '실제로 받은 금액을 입력해 주십시오.' };
       const cost = Number(asset.purchasePrice ?? 0);
       pushLog('inv_sell', amount);
       const diff = cost > 0 ? amount - cost : null;

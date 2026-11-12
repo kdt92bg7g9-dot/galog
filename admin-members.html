@@ -107,10 +107,10 @@ th{background:#1B1B1D;font-size:11px;letter-spacing:.06em;color:var(--mid);font-
         <thead><tr>
           <th>이메일</th><th class="lvp-hide-m">가입일</th><th>마지막 접속</th><th>등급 · 출처</th><th>상태</th><th class="lvp-hide-m">이용중 서비스</th><th>관리</th>
         </tr></thead>
-        <tbody id="tbody"><tr><td colspan="6">검색해 주세요</td></tr></tbody>
+        <tbody id="tbody"><tr><td colspan="6">검색해 주십시오</td></tr></tbody>
       </table>
       </div>
-      <div class="m-cards" id="mcards"><p class="sub" style="margin-top:12px">검색해 주세요</p></div>
+      <div class="m-cards" id="mcards"><p class="sub" style="margin-top:12px">검색해 주십시오</p></div>
       <p class="msg" id="q-msg" role="status"></p>
     </div>
 
@@ -220,7 +220,7 @@ async function search(){
   if(r.error){ msg.className='msg bad'; msg.textContent='검색하지 못했습니다 — '+r.error.message; return; }
   var rows = r.data || [];
   lastRows = rows;
-  msg.className='msg'; msg.textContent = rows.length + '명의 회원이 일치합니다. 관리할 회원의 [권한 관리]를 눌러 주세요.';
+  msg.className='msg'; msg.textContent = rows.length + '명의 회원이 일치합니다. 관리할 회원의 [권한 관리]를 눌러 주십시오.';
   if(!rows.length){ $('tbody').innerHTML = '<tr><td colspan="7">일치하는 회원이 없습니다</td></tr>'; $('mcards').innerHTML = '<p class="sub">일치하는 회원이 없습니다</p>'; renderRoles(); return; }
   $('mcards').innerHTML = rows.map(function(u){
     var tierTxt = u.tier ? TIER[u.tier] : '미설정';
@@ -327,7 +327,7 @@ $('ed-save').onclick = async function(){
   if(!cur) return;
   var btn=$('ed-save'), msg=$('ed-msg');
   var tier=$('ed-tier').value, reason=$('ed-reason').value.trim(), note=$('ed-note').value.trim() || null;
-  if(reason.length < 2){ msg.className='msg bad'; msg.textContent='변경 사유를 입력해 주세요.'; return; }
+  if(reason.length < 2){ msg.className='msg bad'; msg.textContent='변경 사유를 입력해 주십시오.'; return; }
   var svc = [].slice.call(document.querySelectorAll('.ed-svc')).filter(function(c){ return c.checked; }).map(function(c){ return c.value; });
   var wantB = svc.indexOf('business') >= 0;
   var hasEnv = false; try{ var ti = await sb.rpc('tier_info'); hasEnv = !!(ti && ti.data && (ti.data.services||[]).some(function(x){ return x.key === 'envelope'; })); }catch(e){}   /* Envelope(SQL 1036)가 적용된 뒤에만 명장·대장 에 포함 */
@@ -336,12 +336,12 @@ $('ed-save').onclick = async function(){
   if(tier === 'master') svc = BASE.concat(wantB ? ['business'] : []);
   if(tier === 'business') svc = ['business'];
   if(tier === 'free') svc = [];
-  if(tier !== 'free' && tier !== 'master' && tier !== 'super' && tier !== 'business' && !svc.length){ msg.className='msg bad'; msg.textContent='허용할 서비스를 선택해 주세요.'; return; }
+  if(tier !== 'free' && tier !== 'master' && tier !== 'super' && tier !== 'business' && !svc.length){ msg.className='msg bad'; msg.textContent='허용할 서비스를 선택해 주십시오.'; return; }
   var exp = $('ed-exp').value ? new Date($('ed-exp').value + 'T23:59:59+09:00').toISOString() : null;
   btn.disabled=true; msg.className='msg'; msg.textContent='반영하는 중입니다';
   var r = await sb.rpc('admin_set_membership', { p_user:cur, p_tier:tier, p_services:svc, p_expires:exp, p_reason:reason, p_note:note });
   btn.disabled=false;
-  if(r.error){ msg.className='msg bad'; msg.textContent='저장하지 못했습니다 — '+r.error.message+(/INVALID_TIER/.test(r.error.message)?' (서버에 이 등급이 아직 적용되지 않았습니다. 명장은 SQL 1020, 대장은 SQL 1033을 실행해 주세요.)':''); return; }
+  if(r.error){ msg.className='msg bad'; msg.textContent='저장하지 못했습니다 — '+r.error.message+(/INVALID_TIER/.test(r.error.message)?' (서버에 이 등급이 아직 적용되지 않았습니다. 명장은 SQL 1020, 대장은 SQL 1033을 실행해 주십시오.)':''); return; }
   msg.className='msg ok';
   msg.textContent = '권한이 저장됐습니다 — ' + TIER[tier] + ', 서비스 ' + (svc.length ? svc.map(function(s){return SVC[s];}).join(', ') : '없음') + (exp ? ', 만료 ' + fmtD(exp) : ', 기간 무제한') + '.';
   search(); open({ id:cur, email:curEmail }, false);
@@ -351,8 +351,8 @@ $('ed-revoke').onclick = async function(){
   if(!cur) return;
   var btn=$('ed-revoke'), msg=$('ed-msg');
   var reason=$('ed-reason').value.trim();
-  if(reason.length < 2){ msg.className='msg bad'; msg.textContent='회수 사유를 입력해 주세요.'; return; }
-  if(!confirm('이 회원의 서비스 이용 권한을 회수합니다. 회원 계정과 기존 데이터는 삭제되지 않습니다. 계속할까요?')) return;
+  if(reason.length < 2){ msg.className='msg bad'; msg.textContent='회수 사유를 입력해 주십시오.'; return; }
+  if(!confirm('이 회원의 서비스 이용 권한을 회수합니다. 회원 계정과 기존 데이터는 삭제되지 않습니다. 계속하시겠습니까?')) return;
   btn.disabled=true; msg.className='msg'; msg.textContent='처리하는 중입니다';
   var r = await sb.rpc('admin_revoke_membership', { p_user:cur, p_reason:reason, p_note:$('ed-note').value.trim() || null });
   btn.disabled=false;

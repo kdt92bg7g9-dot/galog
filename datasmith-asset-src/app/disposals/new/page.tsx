@@ -51,7 +51,7 @@ function MethodPicker() {
     return (
       <main className="space-y-3">
         <p className="card px-4 py-6 text-center text-[13px] text-slate-600">
-          어떤 자산을 내보낼지 먼저 정해야 합니다. 자산 상세 화면에서 시작해 주세요.
+          어떤 자산을 내보낼지 먼저 정해야 합니다. 자산 상세 화면에서 시작해 주십시오.
         </p>
         <Link prefetch={false} href="/assets/" className="block text-center text-[13px] font-semibold text-blue-600">
           자산 목록으로
@@ -88,7 +88,7 @@ function MethodPicker() {
           <span className="text-[13.5px] font-bold text-slate-800">{asset.name}</span>
         </div>
         <p className="mt-1 text-[12px] text-slate-500">
-          판매만 있는 것은 아닙니다. 지금 상황에 맞는 처분 방법을 선택해 주세요.
+          판매만 있는 것은 아닙니다. 지금 상황에 맞는 처분 방법을 선택해 주십시오.
         </p>
       </div>
 

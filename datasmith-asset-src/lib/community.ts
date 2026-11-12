@@ -167,9 +167,9 @@ function clampBody(v: string, max: number): string {
 function friendly(message: string | undefined | null): { message: string; needsSetup?: boolean } {
   const m = message ?? '';
   if (/relation .* does not exist|column .* does not exist|schema cache|42P01|asset_card/i.test(m)) {
-    return { message: '커뮤니티 서버 준비가 아직 없습니다. 관리자에게 DATASMITH_SQL_12와 DATASMITH_SQL_13(자산 첨부·알림) 실행을 요청해 주세요.', needsSetup: true };
+    return { message: '커뮤니티 서버 준비가 아직 없습니다. 관리자에게 DATASMITH_SQL_12와 DATASMITH_SQL_13(자산 첨부·알림) 실행을 요청해 주십시오.', needsSetup: true };
   }
-  return { message: '커뮤니티를 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.' };
+  return { message: '커뮤니티를 불러오지 못했습니다. 잠시 뒤 다시 시도해 주십시오.' };
 }
 
 /** 로그인한 사용자 id (없으면 null) */
@@ -235,7 +235,7 @@ export async function createPost(input: { nickname: string; body: string; snapsh
   const sb = getSupabase();
   if (!sb) return { ok: false, message: '커뮤니티는 로그인이 필요합니다.', needsSetup: true };
   const body = clampBody(input.body, POST_MAX);
-  if (body.length === 0) return { ok: false, message: '내용을 입력해 주세요.' };
+  if (body.length === 0) return { ok: false, message: '내용을 입력해 주십시오.' };
   const { data, error: uErr } = await sb.auth.getUser();
   if (uErr || !data.user) return { ok: false, message: '로그인이 필요합니다.', needLogin: true };
   const row = {
@@ -283,7 +283,7 @@ export async function createReply(postId: string, input: { nickname: string; bod
   const sb = getSupabase();
   if (!sb) return { ok: false, message: '커뮤니티는 로그인이 필요합니다.', needsSetup: true };
   const body = clampBody(input.body, REPLY_MAX);
-  if (body.length === 0) return { ok: false, message: '내용을 입력해 주세요.' };
+  if (body.length === 0) return { ok: false, message: '내용을 입력해 주십시오.' };
   const { data, error: uErr } = await sb.auth.getUser();
   if (uErr || !data.user) return { ok: false, message: '로그인이 필요합니다.', needLogin: true };
   const { error } = await sb.from('community_replies').insert({

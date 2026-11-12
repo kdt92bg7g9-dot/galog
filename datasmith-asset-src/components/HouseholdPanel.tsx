@@ -88,7 +88,7 @@ export default function HouseholdPanel() {
     }
     setCreated({ email: res.data.email, link: inviteLink(res.data.token) });
     setEmail('');
-    setMessage('초대 코드를 생성했습니다. 아래 링크를 상대에게 직접 전송해 주세요. (7일 동안 쓸 수 있습니다)');
+    setMessage('초대 코드를 생성했습니다. 아래 링크를 상대에게 직접 전송해 주십시오. (7일 동안 쓸 수 있습니다)');
     void refresh();
   }
 
@@ -113,7 +113,7 @@ export default function HouseholdPanel() {
   async function onRemoveMember(memberId: string, email: string) {
     if (confirmRemove !== memberId) {
       setConfirmRemove(memberId);
-      setMessage(`${email} 님과의 연결을 끊으려면 [정말 삭제]를 한 번 더 눌러 주세요. 그분이 보던 공유 항목도 함께 사라집니다.`);
+      setMessage(`${email} 님과의 연결을 끊으려면 [정말 삭제]를 한 번 더 눌러 주십시오. 그분이 보던 공유 항목도 함께 사라집니다.`);
       return;
     }
     setBusy(true);
@@ -143,7 +143,7 @@ export default function HouseholdPanel() {
   async function onLeave(ownerId: string, email: string) {
     if (confirmLeave !== ownerId) {
       setConfirmLeave(ownerId);
-      setMessage(`${email} 님의 집에서 나가려면 [정말 나가기]를 한 번 더 눌러 주세요.`);
+      setMessage(`${email} 님의 집에서 나가려면 [정말 나가기]를 한 번 더 눌러 주십시오.`);
       return;
     }
     setBusy(true);
@@ -170,9 +170,9 @@ export default function HouseholdPanel() {
   async function copy(text: string) {
     try {
       await navigator.clipboard.writeText(text);
-      setMessage('복사했습니다. 카카오톡·문자에 붙여넣어 전송해 주세요.');
+      setMessage('복사했습니다. 카카오톡·문자에 붙여넣어 전송해 주십시오.');
     } catch {
-      setMessage('복사가 되지 않았습니다. 링크를 길게 눌러 직접 복사해 주세요.');
+      setMessage('복사가 되지 않았습니다. 링크를 길게 눌러 직접 복사해 주십시오.');
     }
   }
 

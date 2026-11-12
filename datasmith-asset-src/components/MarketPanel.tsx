@@ -82,7 +82,7 @@ export default function MarketPanel({ asset }: { asset: Asset }) {
   function add() {
     const n = Number(price.replace(/[^0-9]/g, ''));
     if (!n || n <= 0) {
-      setMessage('가격을 숫자로 입력해 주세요.');
+      setMessage('가격을 숫자로 입력해 주십시오.');
       return;
     }
     const sample: MarketSample = {
@@ -96,7 +96,7 @@ export default function MarketPanel({ asset }: { asset: Asset }) {
       conditionNote: conditionNote.trim() || undefined,
     };
     if (!upsertMarketSample(sample)) {
-      setMessage('저장하지 못했습니다. 기기 저장 공간을 확인해 주세요.');
+      setMessage('저장하지 못했습니다. 기기 저장 공간을 확인해 주십시오.');
       return;
     }
     setPrice('');
@@ -176,7 +176,7 @@ export default function MarketPanel({ asset }: { asset: Asset }) {
           </div>
           <p className="sub-2 mt-1 leading-4">해외 검색어: {overseasQuery || query}</p>
           <p className="sub-2 mt-0.5 leading-4">
-            해외 가격은 환율·배송비·관세가 달라 국내 시세와 그대로 비교할 수 없습니다. 참고용으로만 보세요.
+            해외 가격은 환율·배송비·관세가 달라 국내 시세와 그대로 비교할 수 없습니다. 참고용으로만 보십시오.
           </p>
         </>
       ) : null}
@@ -330,7 +330,7 @@ export default function MarketPanel({ asset }: { asset: Asset }) {
       ) : null}
 
       <p className="sub-2 mt-2 leading-4">
-        직접 확인한 가격을 기록해 비교해 주세요. 시세 기록은 사진 포함 계정 백업에도 담깁니다.
+        직접 확인한 가격을 기록해 비교해 주십시오. 시세 기록은 사진 포함 계정 백업에도 담깁니다.
       </p>
     </section>
   );

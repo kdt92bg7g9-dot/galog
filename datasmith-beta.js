@@ -99,14 +99,14 @@
     document.body.appendChild(b);
   }
 
-  /* 홈 인사말 「안녕하십시오, 이름님」 → 「안녕하십시오, [베타테스터] 이름님」 */
+  /* 홈 인사말 「안녕하십니까, 이름님」 → 「안녕하십니까, [베타테스터] 이름님」 */
   function greet() {
     var g = document.getElementById('os-greet'); if (!g || g.__beta) return;
     function fix() {
       if (g.querySelector('.ds-beta-tag')) return;
-      var m = /^안녕하십시오, (.+)님$/.exec(g.textContent || ''); if (!m) return;
+      var m = /^안녕하십니까, (.+)님$/.exec(g.textContent || ''); if (!m) return;
       var tag = document.createElement('span'); tag.className = 'ds-beta-tag'; tag.textContent = LABEL;
-      g.textContent = ''; g.appendChild(document.createTextNode('안녕하십시오, ')); g.appendChild(tag); g.appendChild(document.createTextNode(' ' + m[1] + '님'));
+      g.textContent = ''; g.appendChild(document.createTextNode('안녕하십니까, ')); g.appendChild(tag); g.appendChild(document.createTextNode(' ' + m[1] + '님'));
     }
     g.__beta = 1; fix();
     new MutationObserver(function () { if (!g.querySelector('.ds-beta-tag')) fix(); }).observe(g, { childList: true, characterData: true, subtree: true });

@@ -24,8 +24,10 @@ export const metadata: Metadata = {
     apple: [{ url: '/asset/apple-touch-icon.png?v=151', sizes: '180x180' }],
   },
   openGraph: {
-    title: 'DATASMITH Asset',
-    description: 'Every Asset. One Place. 구매부터 처분까지, 모든 자산을 한곳에서.',
+    title: 'DATASMITH Asset — 내 자산',
+    description: '구매부터 처분까지, 가진 물건의 지금 가치와 하루 사용 비용을 한곳에서 봅니다(참고용).',
+    siteName: 'DATASMITH',
+    images: [{ url: 'https://datasmith.co.kr/brand/og.png?v=20261112', width: 1200, height: 630 }],
     type: 'website',
     locale: 'ko_KR',
   },

@@ -101,7 +101,7 @@ function Wizard() {
 
   const patch = (next: Partial<DisposalCase>) => {
     const merged: DisposalCase = { ...d, ...next, updatedAt: new Date().toISOString() };
-    if(!upsertDisposal(merged).saved){setErrors(['저장하지 못했습니다. 입력 내용은 보관되어 있으니 저장 공간을 확인해 주세요.']);return;}
+    if(!upsertDisposal(merged).saved){setErrors(['저장하지 못했습니다. 입력 내용은 보관되어 있으니 저장 공간을 확인해 주십시오.']);return;}
     setD(merged);setErrors([]);
   };
 
@@ -112,7 +112,7 @@ function Wizard() {
       money: { ...(d.money ?? {}), [key]: value },
       updatedAt: new Date().toISOString(),
     };
-    if(!upsertDisposal(merged).saved){setErrors(['저장하지 못했습니다. 입력 내용은 보관되어 있으니 저장 공간을 확인해 주세요.']);return;}
+    if(!upsertDisposal(merged).saved){setErrors(['저장하지 못했습니다. 입력 내용은 보관되어 있으니 저장 공간을 확인해 주십시오.']);return;}
     setD(merged);setErrors([]);
   };
 
@@ -144,24 +144,24 @@ function Wizard() {
     const now = new Date().toISOString();
     const newStatus = outcomeStatus(spec, d);
 
-    if(!asset){setErrors(['자산이 없어 완료할 수 없습니다. 먼저 자산을 확인해 주세요.']);return;}
+    if(!asset){setErrors(['자산이 없어 완료할 수 없습니다. 먼저 자산을 확인해 주십시오.']);return;}
     const completed={...d,stage:'complete' as const,completedAt:now,approvedByUser:true,approvedAt:now};
     const transaction=buildTransaction(completed,asset,now);
     const updated={...asset,status:spec.key==='lend'?'lent' as const:newStatus,updatedAt:now,updatedBy:currentScope()??''};
     const ok=commitRecords({assets:loadAssets().map(a=>a.id===asset.id?updated:a),disposals:loadDisposals().map(x=>x.id===d.id?completed:x),tx:[...loadTransactions().filter(x=>x.disposalId!==d.id),transaction]});
-    if(!ok){setErrors(['완료 기록을 저장하지 못했습니다. 다시 시도해 주세요.']);return;}
+    if(!ok){setErrors(['완료 기록을 저장하지 못했습니다. 다시 시도해 주십시오.']);return;}
     setAsset(updated);setD(completed);setErrors([]);
   }
 
   async function onDelete() {
     if(!d)return;
-    if(!window.confirm('이 처분 기록·장부·첨부 사진을 삭제합니다. 계정과 다른 기기에도 반영됩니다. 자산의 실제 보유 상태는 자동으로 되돌리지 않으므로 자산 수정에서 확인해 주세요. 계속할까요?'))return;
+    if(!window.confirm('이 처분 기록·장부·첨부 사진을 삭제합니다. 계정과 다른 기기에도 반영됩니다. 자산의 실제 보유 상태는 자동으로 되돌리지 않으므로 자산 수정에서 확인해 주십시오. 계속하시겠습니까?'))return;
     if(!confirmTwice('이 처분 기록·장부·첨부 사진'))return;
     const uid=currentScope();try{
      await deleteEvidenceForDisposal(d.id);if(!uid||currentScope()!==uid)throw new Error('계정이 바뀌어 중단했습니다.');
-     if(!commitRecords({disposals:loadDisposals().filter(x=>x.id!==d.id),tx:loadTransactions().filter(x=>x.disposalId!==d.id)}))throw new Error('기록을 삭제하지 못했습니다. 다시 시도해 주세요.');
+     if(!commitRecords({disposals:loadDisposals().filter(x=>x.id!==d.id),tx:loadTransactions().filter(x=>x.disposalId!==d.id)}))throw new Error('기록을 삭제하지 못했습니다. 다시 시도해 주십시오.');
      router.push('/disposals/');
-    }catch(e){setErrors([e instanceof Error?e.message:'삭제하지 못했습니다. 다시 시도해 주세요.']);}
+    }catch(e){setErrors([e instanceof Error?e.message:'삭제하지 못했습니다. 다시 시도해 주십시오.']);}
   }
 
   const done = d.stage === 'complete';
@@ -250,7 +250,7 @@ function Wizard() {
               />
             </label>
             <p className="mt-2 rounded-[9px] bg-amber-50 p-3 text-[11px] leading-5 text-amber-800">
-              확인하지 않은 기능(배터리·카메라 등)은 쓰지 마세요. 이후 분쟁의 원인이 됩니다.
+              확인하지 않은 기능(배터리·카메라 등)은 쓰지 마십시오. 이후 분쟁의 원인이 됩니다.
             </p>
           </div>
 
@@ -277,7 +277,7 @@ function Wizard() {
               ))}
             </ul>
             <p className="mt-2 text-[11px] text-slate-400">
-              확인은 참고용이며, 확인하지 않아도 저장은 됩니다. 필요 없는 항목은 그대로 두세요.
+              확인은 참고용이며, 확인하지 않아도 저장은 됩니다. 필요 없는 항목은 그대로 두십시오.
             </p>
           </div>
         </section>
@@ -289,7 +289,7 @@ function Wizard() {
           {/* 무상 / 유상 선택 */}
           {spec.requires.transferKind ? (
             <div className="card card-pad">
-              <h3 className="h-sec">무상인가요, 유상인가요?</h3>
+              <h3 className="h-sec">무상입니까, 유상입니까?</h3>
               <p className="sub mt-1">
                 무상 양도는 대금을 받지 않고, 유상 양도는 받은 금액을 기록합니다. 선택에 따라 작성할 항목이 달라집니다.
               </p>
@@ -331,7 +331,7 @@ function Wizard() {
 
             {fields.length === 0 ? (
               <p className="mt-3 rounded-[8px] bg-slate-50 px-3 py-2.5 text-[12px] leading-5 text-slate-600">
-                위에서 무상·유상을 먼저 선택해 주세요.
+                위에서 무상·유상을 먼저 선택해 주십시오.
               </p>
             ) : (
               <div className="mt-3 space-y-3">
@@ -479,7 +479,7 @@ function Wizard() {
           <div className="card card-pad">
             <h3 className="h-sec">증빙·서류</h3>
             <p className="mt-1 text-[12px] text-slate-500">
-              나중에 &ldquo;이 자산을 어떻게 내보냈는지&rdquo; 확인할 수 있게 남겨 두세요.
+              나중에 &ldquo;이 자산을 어떻게 내보냈는지&rdquo; 확인할 수 있게 남겨 두십시오.
             </p>
             <div className="mt-3 space-y-2">
               {spec.proofOptions.map((o) => (

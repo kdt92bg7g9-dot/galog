@@ -196,7 +196,7 @@ export function computeDepreciation(input: DepreciationInput): DepreciationResul
     return {
       ok: false,
       code: 'RESIDUAL_EXCEEDS_PRICE',
-      message: '잔존가치가 구매 가격보다 큽니다. 두 값을 확인해 주세요.',
+      message: '잔존가치가 구매 가격보다 큽니다. 두 값을 확인해 주십시오.',
     };
   }
 
@@ -312,7 +312,7 @@ function computeAlternative(input: DepreciationInput, method: 'rate' | 'manual')
       return { ok: false, code: 'RESIDUAL_NOT_NUMERIC', message: '잔존가치는 0 이상의 숫자여야 합니다.' };
     }
     if (residualValue > purchasePrice) {
-      return { ok: false, code: 'RESIDUAL_EXCEEDS_PRICE', message: '잔존가치가 구매 가격보다 큽니다. 두 값을 확인해 주세요.' };
+      return { ok: false, code: 'RESIDUAL_EXCEEDS_PRICE', message: '잔존가치가 구매 가격보다 큽니다. 두 값을 확인해 주십시오.' };
     }
     const keep = 1 - ratePct / 100;
     const rawValue = purchasePrice * Math.pow(keep, elapsedDays / 365);

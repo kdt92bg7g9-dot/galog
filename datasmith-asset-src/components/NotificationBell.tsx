@@ -237,7 +237,7 @@ export default function NotificationBell({ uid }: { uid: string }) {
           <button
             type="button"
             onClick={() => {
-              if (!window.confirm('알림을 모두 지울까요? 지운 알림은 복원할 수 없습니다.')) return;
+              if (!window.confirm('알림을 모두 지우시겠습니까? 지운 알림은 복원할 수 없습니다.')) return;
               clearNotices();
               refresh();
             }}

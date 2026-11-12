@@ -114,7 +114,7 @@ export async function buildEditXlsx(
   guide.getColumn(2).width = 22;
   guide.getColumn(3).width = 74;
 
-  const title = guide.addRow(['', '일괄 수정 — 어디를 고쳐도 되나요?']);
+  const title = guide.addRow(['', '일괄 수정 — 어디를 고쳐도 됩니까?']);
   title.font = { bold: true, size: 13, color: { argb: FREE_TEXT } };
   guide.mergeCells(`B${title.number}:C${title.number}`);
 
@@ -199,7 +199,7 @@ export async function readEditXlsx(data: ArrayBuffer): Promise<string> {
   const wb = new ExcelJS.Workbook();
   await wb.xlsx.load(data);
   const ws = wb.worksheets.find((s) => s.name === '자산') ?? wb.worksheets[0];
-  if (!ws) throw new Error('엑셀 파일에서 표를 찾지 못했습니다. 이 화면에서 내려받은 파일을 사용해 주세요.');
+  if (!ws) throw new Error('엑셀 파일에서 표를 찾지 못했습니다. 이 화면에서 내려받은 파일을 사용해 주십시오.');
 
   const lines: string[] = [];
   const quote = (v: string) => (/[",\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);

@@ -36,7 +36,7 @@ label.tiny{font-size:11px;color:var(--mid)}input[type=number]{font:inherit;font-
 <div class="wrap" id="app" style="display:none">
   <div class="tag">DATASMITH ADMIN</div>
   <h1>평가 관리</h1>
-  <p class="sub">이용자가 남긴 별점·희망 월 구독료·의견을 모아 봅니다. 이메일은 표시하지 않고 익명 코드만 보입니다. 희망 금액은 "의견"이며 실제 요금을 확정하지 않습니다. 표본이 작을 때(10명 미만)는 참고만 하세요.</p>
+  <p class="sub">이용자가 남긴 별점·희망 월 구독료·의견을 모아 봅니다. 이메일은 표시하지 않고 익명 코드만 보입니다. 희망 금액은 "의견"이며 실제 요금을 확정하지 않습니다. 표본이 작을 때(10명 미만)는 참고만 하십시오.</p>
   <div class="tabs" role="tablist" aria-label="화면 구분"><button type="button" role="tab" data-t="sum" aria-selected="true">평가 집계</button><button type="button" role="tab" data-t="trial" aria-selected="false">체험 종료 설문 · 코드</button><button type="button" role="tab" data-t="guard" aria-selected="false">부정 이용 감시</button><button type="button" role="tab" data-t="cfg" aria-selected="false">설문 노출 설정</button></div>
   <div class="tabpane" data-pane="sum">
   <div class="row"><select id="svc" aria-label="서비스"><option value="">전체 서비스</option></select><button id="dl" class="primary">집계 결과 CSV 내려받기</button><button id="dl2">전체 응답 CSV</button></div>
@@ -121,7 +121,7 @@ function showTab(t){var ok=false;document.querySelectorAll('.tabs [data-t]').for
 function initTabs(){document.querySelector('.tabs').addEventListener('click',function(e){var b=e.target.closest('[data-t]');if(b)showTab(b.dataset.t)});var t='sum';try{t=location.hash==='#guard'?'guard':(sessionStorage.getItem('ds-fb-tab')||'sum')}catch(e){}showTab(t)}
 async function load(){
   var r=await sb.rpc('ds_feedback_summary');
-  if(r.error){$('box').innerHTML='<div class="card">불러오지 못했습니다 — '+esc(r.error.message)+' (SQL 1037 적용 여부를 확인하세요)</div>';return}
+  if(r.error){$('box').innerHTML='<div class="card">불러오지 못했습니다 — '+esc(r.error.message)+' (SQL 1037 적용 여부를 확인하십시오)</div>';return}
   SUM=r.data;draw();
 }
 function bars(obj,keys,labels){var mx=Math.max.apply(null,keys.map(function(k){return obj[k]||0}).concat([1]));
@@ -158,7 +158,7 @@ async function dlAll(){
 var TR=null,TIERN={plus:'견습',premium:'숙련',elite:'장인',master:'명장'},EASEN={5:'전혀 없음',4:'거의 없음',3:'보통',2:'조금 불편',1:'많이 불편'},CHN={recommended:'추천 플랜 수락',custom:'직접 선택',review:'팀 확인 요청',pending:'발급 전'};
 async function loadTrial(){
   var r=await sb.rpc('ds_trial_survey_summary');
-  if(r.error){$('tr-box').innerHTML='<p class="sub">불러오지 못했습니다 — '+esc(r.error.message)+' (SQL 1085 적용 여부를 확인하세요)</p>';return}
+  if(r.error){$('tr-box').innerHTML='<p class="sub">불러오지 못했습니다 — '+esc(r.error.message)+' (SQL 1085 적용 여부를 확인하십시오)</p>';return}
   TR=r.data;var d=TR,c=d.config||{};
   var h='<div class="kpis" style="margin-top:0"><div class="kpi"><small>설문 제출</small><b>'+(d.n||0)+'명</b></div><div class="kpi"><small>평균 사용 편의</small><b>'+(d.avg_ease==null?'—':d.avg_ease+' / 5')+'</b></div><div class="kpi"><small>코드 발급 · 24시간</small><b>'+(d.issued||0)+'개 · '+(d.issued_24h||0)+'</b></div><div class="kpi"><small>적용 · 팀 확인 대기</small><b>'+(d.redeemed||0)+' · '+(d.review||0)+'</b></div></div>';
   h+='<h2 style="margin-top:16px">팀 확인 대기 사유</h2>'+bars(d.review_reason||{},['tier','repeat','no_record'],{tier:'장인 이상',repeat:'같은 이메일 재요청',no_record:'체험 중 기록 없음'});
@@ -173,10 +173,10 @@ async function loadTrial(){
 }
 async function saveTrial(){
   var on=$('tr-on').value==='1',dur=parseInt($('tr-dur').value,10),val=parseInt($('tr-val').value,10),sec=parseInt($('tr-sec').value,10);
-  if(!(dur>=1&&dur<=3650))return msg('이용 기간은 1~3650일 사이로 넣어 주세요.',true);
-  if(!(val>=1&&val<=365))return msg('코드 사용 기한은 1~365일 사이로 넣어 주세요.',true);
-  if(!(sec>=0&&sec<=3600))return msg('화면 시간 기준은 0~3600초 사이로 넣어 주세요.',true);
-  if(!confirm('자동 발급 설정을 바꿀까요?\n· 자동 발급 '+(on?'켜기':'끄기')+'\n· 이용 기간 '+dur+'일\n· 코드 사용 기한 '+val+'일\n· 이용한 서비스 기준 하루 '+sec+'초 이상\n(이미 발급된 코드는 바뀌지 않습니다)'))return;
+  if(!(dur>=1&&dur<=3650))return msg('이용 기간은 1~3650일 사이로 넣어 주십시오.',true);
+  if(!(val>=1&&val<=365))return msg('코드 사용 기한은 1~365일 사이로 넣어 주십시오.',true);
+  if(!(sec>=0&&sec<=3600))return msg('화면 시간 기준은 0~3600초 사이로 넣어 주십시오.',true);
+  if(!confirm('자동 발급 설정을 바꾸시겠습니까?\n· 자동 발급 '+(on?'켜기':'끄기')+'\n· 이용 기간 '+dur+'일\n· 코드 사용 기한 '+val+'일\n· 이용한 서비스 기준 하루 '+sec+'초 이상\n(이미 발급된 코드는 바뀌지 않습니다)'))return;
   var r=await sb.rpc('ds_trial_set_config',{p_enabled:on,p_duration_days:dur,p_code_valid_days:val,p_min_secs:sec,p_max_custom_tier:$('tr-cap').value,p_alert_daily:parseInt($('tr-al').value,10)||20,p_pause_daily:parseInt($('tr-pa').value,10)||50,p_require_records:$('tr-rec').value==='1'});
   if(r.error)return msg('저장하지 못했습니다 — '+r.error.message,true);
   msg('자동 발급 설정을 저장했습니다.');loadTrial();
@@ -193,7 +193,7 @@ async function dlTrial(){
 var GR={ip_issue_burst:'같은 IP 자동 발급 몰림',ip_survey_burst:'같은 IP 설문 몰림',too_fast:'비정상적으로 빠른 요청',blocked_ip:'차단된 IP 에서 요청',manual:'관리자 직접 제한',malicious_input:'공격용 코드 입력 경고 3번'};
 async function loadGuard(){
   var r=await sb.rpc('ds_guard_admin_list');
-  if(r.error){$('gd-box').innerHTML='<p class="sub">불러오지 못했습니다 — '+esc(r.error.message)+' (SQL 1086 적용 여부를 확인하세요)</p>';return}
+  if(r.error){$('gd-box').innerHTML='<p class="sub">불러오지 못했습니다 — '+esc(r.error.message)+' (SQL 1086 적용 여부를 확인하십시오)</p>';return}
   var d=r.data,c=d.config||{},h='';
   h+='<h2>이용 제한 중인 계정 ('+(d.accounts||[]).length+')</h2>'+((d.accounts||[]).length?'<div class="tw"><table><tr><th>계정</th><th>사유</th><th>내용</th><th>IP(앞자리)</th><th>제한 시각</th><th></th></tr>'+d.accounts.map(function(a){return '<tr><td>'+esc(a.who)+'</td><td>'+esc(GR[a.reason]||a.reason)+'</td><td>'+esc(a.detail||'')+'</td><td>'+esc(a.ip||'—')+'</td><td>'+esc(String(a.at||'').slice(0,16).replace('T',' '))+'</td><td><button data-lu="'+esc(a.user_id)+'">풀기</button></td></tr>'}).join('')+'</table></div>':'<p class="sub">없습니다</p>');
   h+='<h2 style="margin-top:14px">차단된 IP ('+(d.ips||[]).length+')</h2>'+((d.ips||[]).length?'<div class="tw"><table><tr><th>IP(앞자리)</th><th>사유</th><th>제한 계정</th><th>차단 시각</th><th></th></tr>'+d.ips.map(function(b){return '<tr><td>'+esc(String(b.ip).slice(0,10))+'</td><td>'+esc(b.reason)+'</td><td>'+(b.accounts||0)+'</td><td>'+esc(String(b.at||'').slice(0,16).replace('T',' '))+'</td><td><button data-li="'+esc(b.ip)+'">풀기</button></td></tr>'}).join('')+'</table></div>':'<p class="sub">없습니다</p>');
@@ -206,7 +206,7 @@ async function loadGuard(){
   $('gd-on').value=c.enabled===false?'0':'1';$('gd-iss').value=c.ip_issue_limit||2;$('gd-sv').value=c.ip_survey_limit||4;$('gd-ms').value=c.min_issue_ms==null?1000:c.min_issue_ms;
 }
 async function liftGuard(u,ip){
-  var note=prompt(u?'이 계정의 이용 제한을 풀까요? 푸는 이유를 적어 주세요(선택).':'이 IP 차단을 풀까요? 같은 IP 의 계정 제한은 따로 풀어야 합니다. 이유(선택):','');
+  var note=prompt(u?'이 계정의 이용 제한을 푸시겠습니까? 푸는 이유를 적어 주세요(선택).':'이 IP 차단을 푸시겠습니까? 같은 IP 의 계정 제한은 따로 풀어야 합니다. 이유(선택):','');
   if(note===null)return;
   var r=await sb.rpc('ds_guard_admin_lift',{p_user:u||null,p_ip:ip||null,p_note:note||null});
   if(r.error)return msg('풀지 못했습니다 — '+r.error.message,true);
@@ -214,14 +214,14 @@ async function liftGuard(u,ip){
 }
 async function saveGuard(){
   var iss=parseInt($('gd-iss').value,10),sv=parseInt($('gd-sv').value,10),ms=parseInt($('gd-ms').value,10);
-  if(!(iss>=1&&iss<=100&&sv>=1&&sv<=200&&ms>=0&&ms<=60000))return msg('감시 기준 값을 확인해 주세요.',true);
-  if(!confirm('부정 이용 감시 기준을 바꿀까요?'))return;
+  if(!(iss>=1&&iss<=100&&sv>=1&&sv<=200&&ms>=0&&ms<=60000))return msg('감시 기준 값을 확인해 주십시오.',true);
+  if(!confirm('부정 이용 감시 기준을 바꾸시겠습니까?'))return;
   var r=await sb.rpc('ds_guard_admin_config',{p_enabled:$('gd-on').value==='1',p_ip_issue_limit:iss,p_ip_survey_limit:sv,p_min_issue_ms:ms});
   if(r.error)return msg('저장하지 못했습니다 — '+r.error.message,true);msg('감시 기준을 저장했습니다.');loadGuard();
 }
 async function manualRestrict(){
-  var em=$('gd-em').value.trim();if(!em)return msg('이메일을 넣어 주세요.',true);
-  var note=prompt(em+' 계정의 이용을 제한할까요? 이유를 적어 주세요.','');if(note===null)return;
+  var em=$('gd-em').value.trim();if(!em)return msg('이메일을 넣어 주십시오.',true);
+  var note=prompt(em+' 계정의 이용을 제한하시겠습니까? 이유를 적어 주십시오.','');if(note===null)return;
   var r=await sb.rpc('ds_guard_admin_restrict',{p_email:em,p_note:note||null});
   if(r.error)return msg(r.error.message==='USER_NOT_FOUND'?'그 이메일의 계정이 없습니다.':'제한하지 못했습니다 — '+r.error.message,true);
   msg('계정 이용을 제한했습니다.');$('gd-em').value='';loadGuard();
@@ -229,16 +229,16 @@ async function manualRestrict(){
 var CUR='early';
 async function saveCfg(){
   var min=Math.round(parseFloat($('c-min').value)*60),vis=parseInt($('c-vis').value,10),cool=parseInt($('c-cool').value,10),mx=parseInt($('c-max').value,10);
-  if(!(min>=30&&min<=3600))return msg('머문 시간은 0.5분~60분 사이로 넣어 주세요.',true);
-  if(!(vis>=1&&vis<=50))return msg('방문 횟수는 1~50 사이로 넣어 주세요.',true);
-  if(!(cool>=1&&cool<=365))return msg('간격은 1~365일 사이로 넣어 주세요.',true);
-  if(!(mx>=1&&mx<=50))return msg('최대 표시 횟수는 1~50 사이로 넣어 주세요.',true);
-  if(!confirm('평가 창 기준을 바꿀까요?\n· 머문 시간 '+Math.round(min/6)/10+'분 이상\n· 방문 '+vis+'번 이상\n· 간격 '+cool+'일\n· 최대 '+mx+'번'))return;
+  if(!(min>=30&&min<=3600))return msg('머문 시간은 0.5분~60분 사이로 넣어 주십시오.',true);
+  if(!(vis>=1&&vis<=50))return msg('방문 횟수는 1~50 사이로 넣어 주십시오.',true);
+  if(!(cool>=1&&cool<=365))return msg('간격은 1~365일 사이로 넣어 주십시오.',true);
+  if(!(mx>=1&&mx<=50))return msg('최대 표시 횟수는 1~50 사이로 넣어 주십시오.',true);
+  if(!confirm('평가 창 기준을 바꾸시겠습니까?\n· 머문 시간 '+Math.round(min/6)/10+'분 이상\n· 방문 '+vis+'번 이상\n· 간격 '+cool+'일\n· 최대 '+mx+'번'))return;
   var r=await sb.rpc('ds_feedback_set_phase',{p_phase:CUR,p_min_seconds:min,p_min_visits:vis,p_cooldown_days:cool,p_max_prompts:mx});
   if(r.error)return msg('저장하지 못했습니다 — '+r.error.message,true);msg('기준을 저장했습니다.');load();
 }
 async function setPhase(ph){
-  if(!confirm((ph==='paid'?'유료화 이후 단계(서비스당 1번만 표시)':'초창기 단계(여러 번 표시)')+'로 바꿀까요?'))return;
+  if(!confirm((ph==='paid'?'유료화 이후 단계(서비스당 1번만 표시)':'초창기 단계(여러 번 표시)')+'로 바꾸시겠습니까?'))return;
   var r=await sb.rpc('ds_feedback_set_phase',{p_phase:ph});
   if(r.error)return msg('바꾸지 못했습니다 — '+r.error.message,true);msg('바꿨습니다.');load();
 }

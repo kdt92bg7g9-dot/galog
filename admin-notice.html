@@ -66,7 +66,7 @@ button:disabled{opacity:.45;cursor:default}
   <p class="sub">DATASMITH 홈 첫 화면에 표시되는 공지를 관리합니다. 게시 중인 공지 중 가장 최신 1건이 홈에 표시됩니다.</p>
 
   <div id="blocked">
-    <p class="sub">최고관리자(super_admin 권한)만 접근할 수 있는 페이지입니다.<br>권한이 필요하면 <a href="mailto:admin@datasmith.co.kr?subject=%5B%EA%B4%80%EB%A6%AC%EC%9E%90%20%EA%B6%8C%ED%95%9C%20%EC%9A%94%EC%B2%AD%5D&amp;body=%EA%B4%80%EB%A6%AC%EC%9E%90%20%EA%B6%8C%ED%95%9C%EC%9D%84%20%EC%9A%94%EC%B2%AD%ED%95%A9%EB%8B%88%EB%8B%A4.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%ED%95%84%EC%9A%94%ED%95%9C%20%EA%B6%8C%ED%95%9C%EA%B3%BC%20%EC%82%AC%EC%9C%A0%3A%20" style="color:var(--white);text-decoration:underline">관리팀</a>에 문의해 주세요.</p>
+    <p class="sub">최고관리자(super_admin 권한)만 접근할 수 있는 페이지입니다.<br>권한이 필요하면 <a href="mailto:admin@datasmith.co.kr?subject=%5B%EA%B4%80%EB%A6%AC%EC%9E%90%20%EA%B6%8C%ED%95%9C%20%EC%9A%94%EC%B2%AD%5D&amp;body=%EA%B4%80%EB%A6%AC%EC%9E%90%20%EA%B6%8C%ED%95%9C%EC%9D%84%20%EC%9A%94%EC%B2%AD%ED%95%A9%EB%8B%88%EB%8B%A4.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%ED%95%84%EC%9A%94%ED%95%9C%20%EA%B6%8C%ED%95%9C%EA%B3%BC%20%EC%82%AC%EC%9C%A0%3A%20" style="color:var(--white);text-decoration:underline">관리팀</a>에 문의해 주십시오.</p>
     <div class="row" style="justify-content:center"><a href="/" style="color:var(--white)"><button>DATASMITH 메인으로</button></a></div>
   </div>
 
@@ -76,7 +76,7 @@ button:disabled{opacity:.45;cursor:default}
       <label>제목</label>
       <input id="f-title" maxlength="80" placeholder="예: 서비스 업데이트 안내">
       <label>내용</label>
-      <textarea id="f-body" rows="5" maxlength="2000" placeholder="사용자에게 표시될 공지 내용을 입력하세요."></textarea>
+      <textarea id="f-body" rows="5" maxlength="2000" placeholder="사용자에게 표시될 공지 내용을 입력하십시오."></textarea>
       <p class="sub" style="margin-top:6px">마크다운 지원 — **굵게** · *기울임* · `코드` · [링크](URL) · - 목록 · 1. 번호 목록 · &gt; 인용 · ## 제목 · --- 구분선<br>메신저 열기 버튼 — [문의하기](#chat=billing) (유형: howto 이용 방법 · bug 오류 신고 · billing 결제·멤버십 · account 계정 · idea 제안 · etc 기타)</p>
       <label>미리보기</label>
       <div class="mdprev" id="f-preview"></div>
@@ -123,7 +123,7 @@ async function boot(){
   if(mr && mr.error){
     $('blocked').style.display='block';
     $('blocked').querySelector('.sub').innerHTML = '권한 확인에 실패했습니다 — ' + esc(mr.error.message)
-      + '<br>role 시스템(sql/970-role-based-admin.sql)이 DB에 적용됐는지 확인해 주세요.';
+      + '<br>role 시스템(sql/970-role-based-admin.sql)이 DB에 적용됐는지 확인해 주십시오.';
     return;
   }
   if(!(mr && mr.data === 'super_admin')){ $('blocked').style.display='block'; return; }
@@ -194,7 +194,7 @@ function wire(){
   });
   document.querySelectorAll('[data-del]').forEach(function(b){
     b.onclick = async function(){
-      if(!confirm('이 공지를 삭제할까요? 삭제하면 되돌릴 수 없습니다.')) return;
+      if(!confirm('이 공지를 삭제하시겠습니까? 삭제하면 되돌릴 수 없습니다.')) return;
       if(SAMPLE_MODE){ $('a-msg').className='msg'; $('a-msg').textContent='샘플 미리보기에서는 변경되지 않습니다.'; return; }
       var id = b.getAttribute('data-del');
       b.disabled = true;
@@ -219,8 +219,8 @@ $('f-body').addEventListener('input', updPrev);
 $('f-save').onclick = async function(){
   var t = $('f-title').value.trim(), m = $('f-body').value.trim();
   var box = $('f-msgbox');
-  if(!t || !m){ box.className='msg bad'; box.textContent = t ? '내용을 입력해 주세요.' : '제목을 입력해 주세요.'; return; }
-  if(SAMPLE_MODE){ box.className='msg'; box.textContent='샘플 미리보기에서는 저장되지 않습니다. 실제 게시는 ?sample=1 없이 접속해 주세요.'; return; }
+  if(!t || !m){ box.className='msg bad'; box.textContent = t ? '내용을 입력해 주십시오.' : '제목을 입력해 주십시오.'; return; }
+  if(SAMPLE_MODE){ box.className='msg'; box.textContent='샘플 미리보기에서는 저장되지 않습니다. 실제 게시는 ?sample=1 없이 접속해 주십시오.'; return; }
   box.className='msg'; box.textContent = editingId ? '수정을 저장하는 중입니다' : '게시하는 중입니다';
   $('f-save').disabled = true;
   var r = editingId

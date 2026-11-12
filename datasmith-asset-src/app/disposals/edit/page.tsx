@@ -131,7 +131,7 @@ function Editor() {
 
   return (
     <main className="space-y-3" data-unsaved={JSON.stringify(draft)!==JSON.stringify(original)?"true":"false"}>
-      {(draft.method==='sell'||draft.method==='private_transfer'&&draft.transferKind==='paid')?<section className="card card-pad"><label className="block"><span className="text-xs font-semibold">대금 받은 날</span><input aria-label="대금 받은 날" type="date" min={asset?.purchaseDate} max={todayString()} className="w-full border rounded-lg p-2 mt-1" value={draft.recoveredAt??''} onChange={e=>patch({recoveredAt:e.target.value||undefined})}/><span className="sub-2 block mt-1">실제로 입금받은 날짜를 입력해 주세요. 수정하면 일일 사용 비용도 다시 계산됩니다.</span></label></section>:null}
+      {(draft.method==='sell'||draft.method==='private_transfer'&&draft.transferKind==='paid')?<section className="card card-pad"><label className="block"><span className="text-xs font-semibold">대금 받은 날</span><input aria-label="대금 받은 날" type="date" min={asset?.purchaseDate} max={todayString()} className="w-full border rounded-lg p-2 mt-1" value={draft.recoveredAt??''} onChange={e=>patch({recoveredAt:e.target.value||undefined})}/><span className="sub-2 block mt-1">실제로 입금받은 날짜를 입력해 주십시오. 수정하면 일일 사용 비용도 다시 계산됩니다.</span></label></section>:null}
       {spec.requires.listing ? <ListingComposer record={draft} asset={asset??undefined} onChange={patch} /> : null}
       <div className="flex items-center justify-between">
         <Link prefetch={false}
@@ -215,7 +215,7 @@ function Editor() {
       <section className="card card-pad">
         <h3 className="h-sec">금액</h3>
         {fields.length === 0 ? (
-          <p className="sub mt-1.5">무상·유상을 먼저 선택해 주세요.</p>
+          <p className="sub mt-1.5">무상·유상을 먼저 선택해 주십시오.</p>
         ) : (
           <div className="mt-2 space-y-2.5">
             {fields.map((f) => (

@@ -153,7 +153,7 @@ export default function BulkAssetsPanel({
             ? '처분·거래 기록이 있는 자산은 삭제하지 않고 그대로 두었습니다.'
             : result.kind === 'dispose_now'
               ? `받은 금액 합계 ${formatKrw(result.income ?? 0)} · 장부와 손익에 즉시 반영됐습니다.`
-              : '각 기록을 열어 남은 단계를 확인하고 마지막 확인을 직접 눌러 주세요.'}
+              : '각 기록을 열어 남은 단계를 확인하고 마지막 확인을 직접 눌러 주십시오.'}
         </p>
         {result.blocked.length > 0 ? (
           <ul className="mt-2 max-h-[104px] overflow-y-auto rounded-[8px] bg-slate-50 p-2">
@@ -189,7 +189,7 @@ export default function BulkAssetsPanel({
     return shell(
       <>
         <div className="flex items-center justify-between">
-          <p className="text-[13px] font-bold text-slate-900">어떻게 내보낼까요?</p>
+          <p className="text-[13px] font-bold text-slate-900">어떻게 내보내시겠습니까?</p>
           <button type="button" onClick={reset} className="text-[12px] font-bold text-slate-500 underline">
             취소
           </button>
@@ -301,7 +301,7 @@ export default function BulkAssetsPanel({
               />
             </label>
             <p className="text-[11px] leading-4 text-slate-500">
-              모든 자산에 같은 금액이 들어갑니다. 자산마다 금액이 다르면 하나씩 완료해 주세요.
+              모든 자산에 같은 금액이 들어갑니다. 자산마다 금액이 다르면 하나씩 완료해 주십시오.
             </p>
           </div>
         ) : null}
@@ -341,7 +341,7 @@ export default function BulkAssetsPanel({
     return shell(
       <>
         <div className="flex items-center justify-between">
-          <p className="text-[13px] font-bold text-slate-900">정말 삭제할까요?</p>
+          <p className="text-[13px] font-bold text-slate-900">정말 삭제하시겠습니까?</p>
           <button type="button" onClick={reset} className="text-[12px] font-bold text-slate-500 underline">
             취소
           </button>

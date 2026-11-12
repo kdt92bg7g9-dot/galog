@@ -161,7 +161,7 @@ describe('코멘트 알림', () => {
     commentId: 'c9',
     recordId: 'a1',
     authorLabel: 'wife',
-    bodyPreview: '상자 같이 보내기로 했어요',
+    bodyPreview: '상자 같이 보내기로 했습니다',
     createdAt: '2026-11-02T00:00:00.000Z',
   };
   it('바로가기 주소에 코멘트 위치(#comment-…)가 붙는다', () => {

@@ -129,7 +129,7 @@ export default function DisposalsPage() {
         <p className="card px-4 py-6 text-center text-[12.5px] leading-5 text-slate-500">
           아직 처분 기록이 없습니다.
           <br />
-          자산 상세에서 <strong className="text-slate-700">처분</strong>를 눌러 시작해 주세요.
+          자산 상세에서 <strong className="text-slate-700">처분</strong>를 눌러 시작해 주십시오.
         </p>
       ) : (
         <ul className="grid grid-cols-1 gap-2 md:grid-cols-2">
