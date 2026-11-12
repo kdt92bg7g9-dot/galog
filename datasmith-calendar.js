@@ -270,10 +270,10 @@
     /* 시간 칸은 비워 두지 않고 지금 시각으로 채워 둡니다(대표 지시 2026-11-12). 지우면 「하루 종일」로 저장됩니다. */
     var nowHM = function () { var n = new Date(); return ('0' + n.getHours()).slice(-2) + ':' + ('0' + n.getMinutes()).slice(-2); };
     var qa = mineTable ? '<form class="qa" autocomplete="off"><span class="seg" role="group" aria-label="입력 종류"><button type="button" data-mode="event" aria-pressed="' + (mode === 'event') + '">일정</button><button type="button" data-mode="memo" aria-pressed="' + (mode === 'memo') + '">메모</button></span>'
-      + '<input id="ds-cal-in" maxlength="' + (mode === 'memo' ? 1000 : 80) + '" placeholder="' + esc((sd.getMonth() + 1) + '월 ' + sd.getDate() + '일 ' + (mode === 'memo' ? '메모를 적어 주세요' : '일정을 적어 주세요')) + '" aria-label="' + (mode === 'memo' ? '빠른 메모' : '빠른 일정 입력') + '">'
+      + '<input id="ds-cal-in" maxlength="' + (mode === 'memo' ? 1000 : 80) + '" placeholder="' + esc((sd.getMonth() + 1) + '월 ' + sd.getDate() + '일 ' + (mode === 'memo' ? '메모를 적어 주십시오' : '일정을 적어 주십시오')) + '" aria-label="' + (mode === 'memo' ? '빠른 메모' : '빠른 일정 입력') + '">'
       + (mode === 'event' ? '<input id="ds-cal-tm" type="time" aria-label="시간 (선택)" value="' + nowHM() + '">' : '')
       + '<button type="submit" class="go"' + (busy ? ' disabled' : '') + '>' + (busy ? '저장 중입니다' : '저장') + '</button></form>' : '';
-    root.innerHTML = '<div class="ch"><b>일정<span>' + esc(mLab) + '</span></b>'
+    root.innerHTML = '<div class="ch"><b>일정<label class="jmp" style="position:relative;display:inline-flex;align-items:center;gap:4px;cursor:pointer"><span style="text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(127,127,127,.5)">' + esc(mLab) + ' ▾</span><input type="date" id="ds-cal-jump" aria-label="날짜를 골라 그 주로 이동" value="' + esc(sel) + '" min="2000-01-01" max="2100-12-31" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0;font-size:16px"></label></b>'
       + '<button type="button" class="ib" data-nav="-7" aria-label="이전 주">' + ICON.prev + '</button>'
       + '<button type="button" class="ib" data-nav="0">오늘</button>'
       + '<button type="button" class="ib" data-nav="7" aria-label="다음 주">' + ICON.next + '</button>'
@@ -282,11 +282,18 @@
       + '<div class="strip" role="group" aria-label="날짜 선택">' + strip + '</div>'
       + '<div class="ag"><h3>' + esc(dLabel(sd)) + (+sd === +t ? ' · 오늘' : '') + '</h3>' + (rows || '<p class="empty">' + (root.dataset.ld ? '불러오는 중입니다.' : '이날은 일정이 없습니다.') + '</p>') + qa + '</div>';
     var se = root.querySelector('.dc.sel'); if (se && se.scrollIntoView && root.dataset.scroll !== '0') { try { var st = root.querySelector('.strip'); st.scrollLeft = Math.max(0, se.offsetLeft - st.clientWidth / 2 + se.clientWidth / 2); } catch (e) {} }
+    var jp = root.querySelector('#ds-cal-jump'); if (jp) jp.onchange = function () { goDate(jp.value); };
   }
 
   function toast(m) { try { if (window.DS_TOAST) return window.DS_TOAST(m); } catch (e) {} var t = document.createElement('div'); t.textContent = m; t.setAttribute('role', 'status'); t.style.cssText = 'position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9500;background:var(--white);color:var(--coal);padding:10px 16px;border-radius:12px;font-size:12.5px;max-width:86vw'; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2400); }
-  function errText(e) { var m = String((e && (e.message || e.code)) || ''); if (/CAL_LIMIT/.test(m)) return '내 일정은 3,000개까지 저장할 수 있습니다.'; if (/CAL_EMPTY/.test(m)) return '내용을 적어 주세요.'; if (/network|fetch|Load failed/i.test(m)) return '저장하지 못했습니다. 연결을 확인하고 다시 눌러 주세요.'; return '저장하지 못했습니다. 잠시 후 다시 눌러 주세요.'; }
+  function errText(e) { var m = String((e && (e.message || e.code)) || ''); if (/CAL_LIMIT/.test(m)) return '내 일정은 3,000개까지 저장할 수 있습니다.'; if (/CAL_EMPTY/.test(m)) return '내용을 적어 주십시오.'; if (/network|fetch|Load failed/i.test(m)) return '저장하지 못했습니다. 연결을 확인하고 다시 눌러 주세요.'; return '저장하지 못했습니다. 잠시 후 다시 눌러 주세요.'; }
 
+  /* 날짜를 골라 그 주로 바로 이동(일정 옆 「2026년 9월 ▾」) — 2026-11-12 대표 지시 */
+  function goDate(v) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v || '')) return; var d = parse(v); if (!d || isNaN(+d)) return;
+    start = monday(d); sel = ymd(d); root.dataset.ld = '1'; render();
+    loadRange(addD(start, -1), addD(start, DAYS)).then(function () { delete root.dataset.ld; render(); });
+  }
   function go(n) {
     if (n === 0) { start = monday(today()); sel = ymd(today()); }
     else { start = addD(start, n); var s = parse(sel); if (s < start || s > addD(start, DAYS - 1)) sel = ymd(n > 0 ? start : addD(start, DAYS - 1)); }
@@ -368,7 +375,7 @@
       var fr = new FileReader();
       fr.onload = function () {
         var p; try { p = icsParse(fr.result); } catch (e) { p = { items: [] }; }
-        if (!p.items.length) { toast('불러올 일정을 찾지 못했습니다. .ics 파일인지 확인해 주세요.'); return; }
+        if (!p.items.length) { toast('불러올 일정을 찾지 못했습니다. .ics 파일인지 확인해 주십시오.'); return; }
         icsAll().then(function (cur) {
           var seen = {}; cur.forEach(function (r) { seen[r.day + '|' + (r.at_time || '') + '|' + (r.title || '')] = 1; });
           var add = [], dup = 0;
@@ -413,7 +420,7 @@
       }
       if (b.dataset.del) {
         var d = mine[b.dataset.del]; if (!d) return;
-        if (!window.confirm('「' + String(d.kind === 'memo' ? d.body : d.title).slice(0, 30) + '」을(를) 삭제할까요?\n삭제하면 되돌릴 수 없습니다.')) return;
+        if (!window.confirm('「' + String(d.kind === 'memo' ? d.body : d.title).slice(0, 30) + '」을(를) 삭제하시겠습니까?\n삭제하면 되돌릴 수 없습니다.')) return;
         H.sb.from('ds_calendar_items').delete().eq('id', d.id).then(function (x) { if (x && x.error) { toast(errText(x.error)); return; } delete mine[d.id]; render(); toast('삭제했습니다.'); });
       }
     });
