@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   if (window.__DS_FAB__) return; window.__DS_FAB__ = true;
-  /* v3.14.6: 「입력」 화면으로 들어가는 길은 ＋ 하나만. Asset 은 자체 ＋ 단추가 작은 메뉴(개별·일괄 등록)를 열었는데, 그 대신 「입력」 화면으로 바로 보내요. */
+  /* v3.14.6: 「입력」 화면으로 들어가는 길은 ＋ 하나만. Asset 은 자체 ＋ 단추가 작은 메뉴(개별·일괄 등록)를 열었는데, 그 대신 「입력」 화면으로 바로 보냅니다. */
   if (/^\/asset(\/|$)/.test(location.pathname)) {
     document.addEventListener('click', function (e) {
       var b = e.target && e.target.closest ? e.target.closest('button[aria-label="자산 등록 메뉴"]') : null; if (!b) return;

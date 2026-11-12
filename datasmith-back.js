@@ -27,7 +27,7 @@
         r = document.createElement('button'); r.type = 'button'; r.id = 'ds-reload'; r.setAttribute('aria-label', '새로고침'); r.title = '새로고침';
         r.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg>';
         r.addEventListener('click', function () {
-          try { var a = document.activeElement; if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value && !window.confirm('적어 둔 내용이 사라질 수 있습니다. 새로고침할까요?')) return; } catch (x) {}
+          try { var a = document.activeElement; if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value && !window.confirm('적어 둔 내용이 사라질 수 있습니다. 새로고침하시겠습니까?')) return; } catch (x) {}
           location.reload();
         });
         document.body.appendChild(r);
@@ -79,7 +79,7 @@
       }, true);
       /* 팝업(입력창·시트) */
       function isDlg(n) { return n && n.nodeType === 1 && n.getAttribute && n.getAttribute('role') === 'dialog'; }
-      /* 팝업이 닫히자마자 다른 팝업이 이어서 열리는 경우(예: 「삭제」→「정말 삭제할까요?」 확인창)에는
+      /* 팝업이 닫히자마자 다른 팝업이 이어서 열리는 경우(예: 「삭제」→「정말 삭제하시겠습니까?」 확인창)에는
          이전 기록을 새로 쌓거나 되돌리지 않고 같은 칸을 이어서 씁니다. 그렇지 않으면 되돌리기와 겹쳐 새 팝업이 닫혀 버립니다. */
       function settle(e) {
         if (!e.closed) return;

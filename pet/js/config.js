@@ -5,7 +5,7 @@
 window.DATASMITH_CONFIG = {
   version: '4.3.0-ui',
   supabaseUrl: 'https://rnyfvhttbqkuaixotloc.supabase.co',
-  supabaseAnonKey: 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-',  // public anon key (service_role 키는 절대 넣지 마세요)
+  supabaseAnonKey: 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-',  // public anon key (service_role 키는 절대 넣지 마십시오)
 };
 
 /* [MP] Supabase REST 는 public 스키마만 기본 조회합니다.

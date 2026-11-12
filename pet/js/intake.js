@@ -98,7 +98,7 @@ window.DS_PET_INTAKE = (function () {
     const R = window.DS_PET_REF, f = R && R.kcal[pet.species || 'dog'];
     if (!f) return { rer, mer: null, note: '권장 칼로리 계산은 강아지와 고양이만 지원합니다.' };
     const factor = pet.neutered ? f.neutered : f.intact;
-    return { rer, mer: Math.round(rer * factor), note: pet.neutered ? '중성화 완료 기준 계수(' + factor + ')를 적용했습니다. 중성화 후에는 살이 찌기 쉬우니 체중 변화도 함께 봐 주세요.' : '중성화 전 기준 계수(' + factor + ')를 적용했습니다.' };
+    return { rer, mer: Math.round(rer * factor), note: pet.neutered ? '중성화 완료 기준 계수(' + factor + ')를 적용했습니다. 중성화 후에는 살이 찌기 쉬우니 체중 변화도 함께 봐 주십시오.' : '중성화 전 기준 계수(' + factor + ')를 적용했습니다.' };
   }
   function analyses(o) {
     const out = [];
@@ -111,15 +111,15 @@ window.DS_PET_INTAKE = (function () {
     const t = o.target;
     if (t != null && t > 0) {
       const under = streak(w, t, 'under');
-      if (under >= 3) out.push('최근 ' + under + '일 연속 참고 목표량(' + t + 'ml)보다 적게 기록됐습니다. 기록으로 본 참고 값입니다. 갈증·배뇨·식욕·무기력 같은 아이 모습도 함께 살펴봐 주세요.');
+      if (under >= 3) out.push('최근 ' + under + '일 연속 참고 목표량(' + t + 'ml)보다 적게 기록됐습니다. 기록으로 본 참고 값입니다. 갈증·배뇨·식욕·무기력 같은 아이 모습도 함께 살펴봐 주십시오.');
       const over = streak(w, t, 'over');
-      if (over >= 3) out.push('최근 ' + over + '일 연속 평소 목표량보다 많이 기록됐습니다. 계속 갈증이 심하거나 소변량이 달라 보이면 수의사와 상담해 보세요.');
+      if (over >= 3) out.push('최근 ' + over + '일 연속 평소 목표량보다 많이 기록됐습니다. 계속 갈증이 심하거나 소변량이 달라 보이면 수의사와 상담해 보십시오.');
     }
     const w2 = windowAvg(w, 0, 2), wp = windowAvg(w, 2, 7);
     if (w2 && w2.days >= 2 && wp && wp.days >= 3) {
       const d = (w2.avg - wp.avg) / wp.avg;
-      if (d <= -0.4) out.push('최근 이틀 평균 음수량이 평소보다 ' + Math.round(-d * 100) + '% 낮습니다. 물을 못 마시거나 탈수가 의심되면 수의사와 상담해 보세요.');
-      if (d >= 0.6) out.push('최근 이틀 평균 음수량이 평소보다 ' + Math.round(d * 100) + '% 높습니다. 갑자기 물을 너무 많이 마시고 소변량이 달라진 채 계속되면 수의사와 상담해 보세요.');
+      if (d <= -0.4) out.push('최근 이틀 평균 음수량이 평소보다 ' + Math.round(-d * 100) + '% 낮습니다. 물을 못 마시거나 탈수가 의심되면 수의사와 상담해 보십시오.');
+      if (d >= 0.6) out.push('최근 이틀 평균 음수량이 평소보다 ' + Math.round(d * 100) + '% 높습니다. 갑자기 물을 너무 많이 마시고 소변량이 달라진 채 계속되면 수의사와 상담해 보십시오.');
     }
     // 산책·활동량과의 동반 변화 (관찰 표현만)
     const wm = walkMinByDay(o.walks || []);
@@ -234,8 +234,8 @@ window.DS_PET_INTAKE = (function () {
   }
   function quickWater(kind) {
     const c = waterCfg(); let ml;
-    if (kind === 'bowl') { if (!(c.bowlMl > 0)) { toast('먼저 그릇에 채우는 양을 설정해 주세요'); return; } ml = c.bowlMl; }
-    else { const d = drinkEst(); if (!d) { toast('체중을 먼저 등록하면 자동으로 계산됩니다. 또는 1회 마신 양을 직접 입력해 주세요'); return; } ml = d.ml; }
+    if (kind === 'bowl') { if (!(c.bowlMl > 0)) { toast('먼저 그릇에 채우는 양을 설정해 주십시오'); return; } ml = c.bowlMl; }
+    else { const d = drinkEst(); if (!d) { toast('체중을 먼저 등록하면 자동으로 계산됩니다. 또는 1회 마신 양을 직접 입력해 주십시오'); return; } ml = d.ml; }
     waters().push({ id: uid(), ts: new Date().toISOString(), ml, method: '물그릇', est: true, memo: kind === 'bowl' ? '그릇 다 마심(채운 양 기준)' : '마셨어요(자동 추정)' });
     save(); render(); toast('물 ' + ml + 'ml(1회 추정) 기록했습니다');
   }
@@ -250,7 +250,7 @@ window.DS_PET_INTAKE = (function () {
     const basis = t.basis ? ('체중 ' + t.basis.weightKg + 'kg × ' + t.basis.perKg + 'ml/kg' + (t.basis.foodWaterMl != null ? ' − 음식 수분 ' + t.basis.foodWaterMl + 'ml' : '') + (t.basis.adj && t.basis.adj.indexOf('활동량 보정 +10%') >= 0 ? ' + 활동량 10%' : '')) : '';
     return '<div class="sec-head"><h2>물 마셨습니다 · 자동 계산</h2><span class="rule"></span></div>' +
       '<div class="card" style="padding:14px 18px">' +
-      '<div class="tiny" style="color:var(--ink-2);line-height:1.7">마신 양을 일일이 잴 수 없으니, 마셨을 때 한 번만 눌러 주세요. 「하루 목표」는 하루 전체에 마실 양이고, 한 번 누르면 그 양을 마시는 횟수로 나눈 「1회 추정량」만 더해져요(추정값).</div>' +
+      '<div class="tiny" style="color:var(--ink-2);line-height:1.7">마신 양을 일일이 잴 수 없으니, 마셨을 때 한 번만 눌러 주십시오. 「하루 목표」는 하루 전체에 마실 양이고, 한 번 누르면 그 양을 마시는 횟수로 나눈 「1회 추정량」만 더해져요(추정값).</div>' +
       '<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn btn-primary" data-iact="w-quick"' + (d ? '' : ' disabled') + '>물 마셨습니다 · ' + (d ? '1회 +' + d.ml + 'ml' : '1회 추정량 계산 전') + '</button>' +
       (c.bowlMl > 0 ? '<button class="btn btn-line" data-iact="w-quick" data-v="bowl">그릇 다 마셨습니다 +' + c.bowlMl + 'ml</button>' : '') + '</div>' +
       (d ? '<div class="tiny" style="margin-top:8px;color:var(--ink-3);line-height:1.7">1회 추정량 ' + d.ml + 'ml = ' + (d.src === 'manual' ? '직접 입력한 값(한 번에 마시는 양)' : '하루 목표 ' + t.goal + 'ml(하루 전체) ÷ 하루 ' + d.times + '번 마신다고 가정') + '</div>' : '<div class="tiny" style="margin-top:8px;color:var(--ink-3)">체중(프로필 또는 체중 기록)을 등록하면 자동 계산됩니다.</div>') +
@@ -259,12 +259,12 @@ window.DS_PET_INTAKE = (function () {
       '<div class="grid2" style="margin-top:10px"><div class="field"><label>하루 마시는 횟수 (가정)</label>' + inp('iwc-times', c.times, '6') + '</div>' +
       '<div class="field"><label>1회 마신 양 직접 입력 (ml · 한 번에)</label>' + inp('iwc-drink', c.drinkMl, d ? '자동 ' + d.ml : '비우면 자동') + '</div></div>' +
       '<div class="row" style="margin-top:12px"><button class="btn btn-line" data-iact="w-cfg-save">설정 저장</button></div>' +
-      '<div class="tiny" style="margin-top:12px;color:var(--ink-3);line-height:1.75"><b style="color:var(--ink-2)">어떤 공식인가요</b><br>' +
+      '<div class="tiny" style="margin-top:12px;color:var(--ink-3);line-height:1.75"><b style="color:var(--ink-2)">어떤 공식입니까</b><br>' +
       '· 하루 목표(하루 전체) = 체중 × 55ml(강아지) · 50ml(고양이). 수의영양학에서 일반 참고 범위로 널리 인용되는 값(강아지 약 50~60ml/kg, 고양이 약 40~60ml/kg)의 중간값입니다.<br>' +
       '· 습식·수분 함량을 등록한 사료를 먹인 날은 음식으로 먹은 수분만큼 빼고, 최근 7일 산책이 하루 평균 60분 이상이면 10% 더합니다.<br>' +
       (mr && mr.mer ? '· 대조값: 미국 NRC(2006) 「개·고양이 영양 요구량」은 물 필요량을 대사 에너지 1kcal당 약 1ml로 봅니다. 이 아이의 권장 ' + mr.mer + 'kcal 기준 약 ' + mr.mer + 'ml(음식 속 수분 포함)입니다.<br>' : '') +
       (basis ? '· 지금 계산: ' + esc(basis) + (t.manual ? ' → 직접 입력한 ' + t.goal + 'ml 사용 중' : ' = ' + t.goal + 'ml') + '<br>' : '') +
-      '· 더운 날, 습식 위주 식사, 운동량, 나이·건강 상태에 따라 실제 필요량은 다릅니다. 참고용이며 진단이 아닙니다. 갑자기 많이 마시거나 거의 안 마시면 수의사와 상담해 주세요.</div></div>';
+      '· 더운 날, 습식 위주 식사, 운동량, 나이·건강 상태에 따라 실제 필요량은 다릅니다. 참고용이며 진단이 아닙니다. 갑자기 많이 마시거나 거의 안 마시면 수의사와 상담해 주십시오.</div></div>';
   }
   /* 강아지 물그릇 아이콘: 하루 목표를 「마시는 횟수」 칸으로 나눠, 물 마셨어요를 누를 때마다 한 칸씩 줄어요(물그릇이 바닥나는 그림) */
   let bowlUid = 0, bowlPrev = null;
@@ -350,7 +350,7 @@ window.DS_PET_INTAKE = (function () {
       stat('오늘 마신 합계', tw.recs.length ? tw.ml + '<small>ml</small>' : '기록 없음') +
       stat('하루 목표(하루 전체)', t.goal != null ? t.goal + '<small>ml</small>' : '—') +
       bowlCard(t, tw) +
-      (t.goal == null ? '<div class="tiny" style="color:var(--ink-3)">' + esc(t.reason || '') + ' 몸무게 기록을 먼저 등록해 주세요. 임의로 만든 값은 보여 드리지 않습니다.</div>' : '') +
+      (t.goal == null ? '<div class="tiny" style="color:var(--ink-3)">' + esc(t.reason || '') + ' 몸무게 기록을 먼저 등록해 주십시오. 임의로 만든 값은 보여 드리지 않습니다.</div>' : '') +
       (ach ? stat('목표 대비', (ach.lack ? '−' + ach.lack : '+' + ach.over) + '<small>ml · 달성률 ' + ach.rate + '%</small>') : '') +
       (t.basis ? '<div class="tiny" style="color:var(--ink-3);line-height:1.7">하루 목표 계산 기준(한 번에 마시는 양이 아닙니다) — 체중 ' + t.basis.weightKg + 'kg(' + esc(fmtLong(t.basis.weightDate)) + ' 측정) × ' + t.basis.perKg + 'ml/kg' + (t.basis.foodWaterMl != null ? ' · 음식 수분 ' + t.basis.foodWaterMl + 'ml 제외' : ' · 사료 수분 함량 미등록 (추정하지 않습니다)') + (t.basis.adj && t.basis.adj.length ? ' · ' + esc(t.basis.adj.join(', ')) : '') + '. 수의학적 일반 참고 범위이며 처방이 아닙니다.</div>' : '') +
       stat('최근 7일 평균', w7 ? w7.avg + '<small>ml · 기록 ' + w7.days + '일</small>' : '—') +
@@ -366,7 +366,7 @@ window.DS_PET_INTAKE = (function () {
         : '<div class="empty" style="padding:22px"><p>아직 음수량 기록이 없습니다.</p></div>') + '</div>' +
       '<div class="sec-head"><h2>분석 · 참고 안내</h2><span class="rule"></span></div>' +
       '<div class="card" style="padding:14px 18px">' + (an.length ? an.map((x) => '<div class="tiny" style="line-height:1.8;color:var(--ink-2)">· ' + esc(x) + '</div>').join('') : '<div class="tiny" style="color:var(--ink-3)">기록이 더 쌓이면 음수량 흐름과 산책과의 관계를 알려 드립니다.</div>') +
-      '<div class="tiny" style="margin-top:8px;color:var(--ink-3);line-height:1.7">음수량 변화는 기록으로 본 참고입니다. 원인을 알려 주거나 진단하는 건 아닙니다. 물을 제한하거나 억지로 먹이지 말고, 탈수가 의심되거나 갈증·소변량 변화가 계속되면 수의사와 상담해 주세요.</div></div>';
+      '<div class="tiny" style="margin-top:8px;color:var(--ink-3);line-height:1.7">음수량 변화는 기록으로 본 참고입니다. 원인을 알려 주거나 진단하는 건 아닙니다. 물을 제한하거나 억지로 먹이지 말고, 탈수가 의심되거나 갈증·소변량 변화가 계속되면 수의사와 상담해 주십시오.</div></div>';
   }
 
   /* ---------- 급여·칼로리 상세 ---------- */
@@ -390,7 +390,7 @@ window.DS_PET_INTAKE = (function () {
       (m && !m.mer ? '<div class="tiny" style="color:var(--ink-3)">' + esc(m.note) + '</div>' : '') +
       (k7 ? stat('최근 7일 평균', k7.avg + '<small>kcal · 기록 ' + k7.days + '일</small>') : '') +
       (k30 ? stat('최근 30일 평균', k30.avg + '<small>kcal · 기록 ' + k30.days + '일</small>') : '') +
-      '<div class="tiny" style="color:var(--ink-3);line-height:1.7">권장 칼로리는 체중과 중성화 여부가 있을 때만 RER/MER 일반식으로 계산한 참고 값입니다. ' + (window.DS_PET_REF ? '계수는 ' + esc(window.DS_PET_REF.source) + ' 기준이고, ' + esc(window.DS_PET_REF.checked) + '에 확인했습니다.' : '') + ' 성장기·임신·수유 중이거나 질환 관리 중에는 맞지 않을 수 있으니 급여량은 수의사와 상담해 주세요.</div>' +
+      '<div class="tiny" style="color:var(--ink-3);line-height:1.7">권장 칼로리는 체중과 중성화 여부가 있을 때만 RER/MER 일반식으로 계산한 참고 값입니다. ' + (window.DS_PET_REF ? '계수는 ' + esc(window.DS_PET_REF.source) + ' 기준이고, ' + esc(window.DS_PET_REF.checked) + '에 확인했습니다.' : '') + ' 성장기·임신·수유 중이거나 질환 관리 중에는 맞지 않을 수 있으니 급여량은 수의사와 상담해 주십시오.</div>' +
       '</div>' +
       '<div class="sec-head"><h2>오늘 사료별 비중</h2><span class="rule"></span></div>' +
       '<div class="card" style="padding:14px 18px">' + (split.length ? split.map((x) =>
@@ -449,7 +449,7 @@ window.DS_PET_INTAKE = (function () {
   function attachModal(logId) {
     const l = (S.logs || []).filter((x) => x.id === logId)[0];
     if (!l) return;
-    if (!foods().length) { toast('먼저 사료를 등록해 주세요'); foodModal(); return; }
+    if (!foods().length) { toast('먼저 사료를 등록해 주십시오'); foodModal(); return; }
     openStd('' +
       '<h3 style="font-size:15px;font-weight:700">사료 연결 · 칼로리 계산</h3>' +
       '<div class="tiny" style="margin-top:6px;color:var(--ink-3)">' + esc(fmtLong(l.ts)) + ' · ' + esc(l.name) + '</div>' +
@@ -480,7 +480,7 @@ window.DS_PET_INTAKE = (function () {
     const ml = Number((document.getElementById('iw-ml') || {}).value);
     const mt = (document.getElementById('iw-mt') || {}).value;
     const memo = ((document.getElementById('iw-memo') || {}).value || '').trim();
-    if (!ts || !(ml > 0)) { toast('날짜·시간과 음수량(ml)을 확인해 주세요'); return; }
+    if (!ts || !(ml > 0)) { toast('날짜·시간과 음수량(ml)을 확인해 주십시오'); return; }
     const s = active();
     if (editId) { const w = waters().filter((x) => x.id === editId)[0]; if (w) { Object.assign(w, { ts: new Date(ts).toISOString(), ml, method: mt, memo }); } }
     else waters().push({ id: uid(), ts: new Date(ts).toISOString(), ml, method: mt, memo });
@@ -491,7 +491,7 @@ window.DS_PET_INTAKE = (function () {
     const g = Number((document.getElementById('if-g') || {}).value);
     const k = Number((document.getElementById('if-k') || {}).value);
     const pg = perGram(g, k);
-    if (!name || !pg) { toast('사료명·총중량·총칼로리를 확인해 주세요'); return; }
+    if (!name || !pg) { toast('사료명·총중량·총칼로리를 확인해 주십시오'); return; }
     const typeBtn = document.querySelector('#if-type .on');
     const vals = {
       name, maker: ((document.getElementById('if-maker') || {}).value || '').trim(), type: typeBtn ? typeBtn.dataset.v : '건식',
@@ -508,7 +508,7 @@ window.DS_PET_INTAKE = (function () {
     const g = Number((document.getElementById('ia-g') || {}).value);
     const fid = (document.getElementById('ia-food') || {}).value;
     const f = foods().filter((x) => x.id === fid)[0];
-    if (!l || !f || !(g > 0)) { toast('사료와 급여량(g)을 확인해 주세요'); return; }
+    if (!l || !f || !(g > 0)) { toast('사료와 급여량(g)을 확인해 주십시오'); return; }
     l.foodId = f.id; l.grams = g; l.perG = f.perG; l.kcal = kcalFor(g, f.perG);
     save(); closeModal(); render(); toast('칼로리를 계산해 급여 기록에 저장했습니다');
   }
@@ -526,13 +526,13 @@ window.DS_PET_INTAKE = (function () {
     const a = b.dataset.iact, v = b.dataset.v;
     if (a === 'w-add') wModal();
     else if (a === 'w-edit') wModal(v);
-    else if (a === 'w-del') { const s = active(); const i = waters().findIndex((x) => x.id === v); if (i >= 0 && window.confirm('이 음수량 기록을 삭제할까요?\n삭제하면 되돌릴 수 없습니다.')) { waters().splice(i, 1); save(); render(); toast('기록을 삭제했습니다'); } }
+    else if (a === 'w-del') { const s = active(); const i = waters().findIndex((x) => x.id === v); if (i >= 0 && window.confirm('이 음수량 기록을 삭제하시겠습니까?\n삭제하면 되돌릴 수 없습니다.')) { waters().splice(i, 1); save(); render(); toast('기록을 삭제했습니다'); } }
     else if (a === 'w-save') saveWater(v || null);
     else if (a === 'w-quick') quickWater(v || '');
     else if (a === 'w-cfg-save') saveWaterCfg();
     else if (a === 'f-add') foodModal();
     else if (a === 'f-edit') foodModal(v);
-    else if (a === 'f-del') { const i = foods().findIndex((x) => x.id === v); if (i >= 0 && window.confirm('이 사료를 삭제할까요? 급여 기록의 지난 계산값은 그대로 남습니다')) { foods().splice(i, 1); save(); render(); toast('사료를 삭제했습니다. 급여 기록의 지난 계산값은 그대로 남습니다'); } }
+    else if (a === 'f-del') { const i = foods().findIndex((x) => x.id === v); if (i >= 0 && window.confirm('이 사료를 삭제하시겠습니까? 급여 기록의 지난 계산값은 그대로 남습니다')) { foods().splice(i, 1); save(); render(); toast('사료를 삭제했습니다. 급여 기록의 지난 계산값은 그대로 남습니다'); } }
     else if (a === 'f-save') saveFood(v || null);
     else if (a === 'f-type') { document.querySelectorAll('#if-type .seg button, #if-type button').forEach((x) => x.classList.remove('on')); b.classList.add('on'); }
     else if (a === 'l-attach') attachModal(v);
@@ -570,8 +570,8 @@ window.DS_PET_INTAKE = (function () {
         const w2 = windowAvg(w, 0, 2), wp = windowAvg(w, 2, 7);
         if (w2 && w2.days >= 2 && wp && wp.days >= 3) {
           const d = (w2.avg - wp.avg) / wp.avg;
-          if (d <= -0.4) push('water_drop', s.pet.name + '의 음수량이 평소보다 적습니다', '최근 이틀 평균 ' + w2.avg + 'ml (평소 ' + wp.avg + 'ml). 탈수가 의심되면 수의사와 상담해 보세요.', 'moapet:water:low:' + dayKey(Date.now()), false);
-          if (d >= 0.6) push('water_spike', s.pet.name + '의 음수량이 평소보다 많습니다', '최근 이틀 평균 ' + w2.avg + 'ml (평소 ' + wp.avg + 'ml). 물을 너무 많이 마시거나 소변량이 계속 달라지면 수의사와 상담해 보세요.', 'moapet:water:high:' + dayKey(Date.now()), false);
+          if (d <= -0.4) push('water_drop', s.pet.name + '의 음수량이 평소보다 적습니다', '최근 이틀 평균 ' + w2.avg + 'ml (평소 ' + wp.avg + 'ml). 탈수가 의심되면 수의사와 상담해 보십시오.', 'moapet:water:low:' + dayKey(Date.now()), false);
+          if (d >= 0.6) push('water_spike', s.pet.name + '의 음수량이 평소보다 많습니다', '최근 이틀 평균 ' + w2.avg + 'ml (평소 ' + wp.avg + 'ml). 물을 너무 많이 마시거나 소변량이 계속 달라지면 수의사와 상담해 보십시오.', 'moapet:water:high:' + dayKey(Date.now()), false);
         }
         const k2 = windowAvg(kd, 0, 2), kp = windowAvg(kd, 2, 7);
         if (k2 && k2.days >= 2 && kp && kp.days >= 3) {

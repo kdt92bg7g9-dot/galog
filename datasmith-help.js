@@ -60,7 +60,7 @@
 
   /* 첫 문장: 「요.」「다.」「요 」 등 문장 끝에서 자름 */
   function firstSentence(t) {
-    var m = t.match(/^(.{12,110}?(?:요|다|죠|니다|세요)[.。]?)(?=\s|$)/);
+    var m = t.match(/^(.{12,110}?(?:요|다|죠|니다|십시오)[.。]?)(?=\s|$)/);
     if (m && m[1].length < t.length - 12) return m[1];
     if (t.length > 90) { var cut = t.slice(0, 80); var sp = cut.lastIndexOf(' '); return (sp > 40 ? cut.slice(0, sp) : cut) + '…'; }
     return null;
@@ -214,7 +214,7 @@
         if (tip) cap.appendChild(infoBtn(tip, '나의 목표'));
       }
     } catch (e) {}
-    /* 한 줄 요약 속 값(숫자 + 단위)을 색 상자로 강조하고, 누르면 「보고서」로 가요. Asset 은 화면 코드가 직접 처리(값마다 상세 목록으로). */
+    /* 한 줄 요약 속 값(숫자 + 단위)을 색 상자로 강조하고, 누르면 「보고서」로 갑니다. Asset 은 화면 코드가 직접 처리(값마다 상세 목록으로). */
     try {
       if (document.documentElement.getAttribute('data-ds-brand') !== 'asset') {
         var gl = document.querySelectorAll('[data-glance]:not(.dsgv):not([data-glv])');

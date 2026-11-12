@@ -30,7 +30,7 @@
     var dark = document.documentElement.getAttribute('data-ds-theme') !== 'light';
     var ov = document.createElement('div'); ov.id = 'ds-rl'; ov.setAttribute('role', 'alertdialog'); ov.setAttribute('aria-modal', 'true');
     ov.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px;font-family:inherit';
-    var msg = kind === 'burst' ? '같은 내용을 짧은 시간에 너무 많이 불러와 10분 동안 잠시 멈췄습니다. 화면을 닫았다가 10분 뒤에 다시 열어 주세요. 저장된 기록은 안전합니다.'
+    var msg = kind === 'burst' ? '같은 내용을 짧은 시간에 너무 많이 불러와 10분 동안 잠시 멈췄습니다. 화면을 닫았다가 10분 뒤에 다시 열어 주십시오. 저장된 기록은 안전합니다.'
       : '오늘 불러올 수 있는 사진·기록 양을 모두 썼습니다. 서버를 안정적으로 지키기 위한 하루 한도입니다. 자정(한국 시간)에 다시 열립니다. 기록 입력·저장은 계속 할 수 있습니다.';
     ov.innerHTML = '<div style="width:100%;max-width:400px;box-sizing:border-box;padding:22px 20px 18px;border-radius:16px;background:' + (dark ? '#1A1A1E' : '#FFFFFF') + ';color:' + (dark ? '#F4F3EF' : '#0A0A0B') + '"><h2 style="margin:0 0 10px;font-size:17px;line-height:1.5">잠시 쉬어가겠습니다</h2><p style="margin:0;font-size:13.5px;line-height:1.75;word-break:keep-all">' + msg + '</p><button type="button" id="ds-rl-x" style="margin-top:14px;width:100%;min-height:46px;border-radius:10px;border:1px solid currentColor;background:none;color:inherit;font:inherit;font-size:14px;cursor:pointer">확인</button></div>';
     (document.body || document.documentElement).appendChild(ov); ov.querySelector('#ds-rl-x').onclick = function () { ov.remove(); };

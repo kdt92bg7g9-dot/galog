@@ -8,7 +8,7 @@
   try { mq = window.matchMedia('(prefers-color-scheme: dark)'); } catch (e) {}
   var themed = /^\/(pet|cv|asset|business|workout|envelope)(\/|$)|^\/community(\/|$)/.test(location.pathname);
   /* 기본은 다크(대표 지시 2026-11-11). 「시스템」을 고른 사람만 기기 설정을 따라갑니다. 이미 라이트·다크를 고른 기기는 그대로 둡니다 */
-  /* v3.14.2(2026-11-12 대표 지시): 예전에 라이트로 골라 둔 기기도 한 번 기본(다크)으로 되돌려요. 화면 모양 설정만 바뀌고 기록은 건드리지 않아요. */
+  /* v3.14.2(2026-11-12 대표 지시): 예전에 라이트로 골라 둔 기기도 한 번 기본(다크)으로 되돌립니다. 화면 모양 설정만 바뀌고 기록은 건드리지 않습니다. */
   try { if (localStorage.getItem(KEY + '-rev') !== '2') { localStorage.removeItem(KEY); localStorage.setItem(KEY + '-rev', '2'); } } catch (e) {}
   function mode() { var m = null; try { m = localStorage.getItem(KEY); } catch (e) {} return m === 'dark' || m === 'light' || m === 'system' ? m : 'dark'; }
   function eff(m) { return m === 'dark' ? 'dark' : m === 'light' ? 'light' : (mq && !mq.matches ? 'light' : 'dark'); }

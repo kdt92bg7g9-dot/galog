@@ -25,7 +25,7 @@
   function md(d) { if (d === D.UNK) return '날짜 모름'; var p = String(d).split('-'); return (+p[1]) + '.' + (+p[2]); }
   function ymL(d) { if (d === D.UNK) return '날짜 모름'; var p = String(d).split('-'); return p[0] + '년 ' + (+p[1]) + '월'; }
   function isMissing(err) { var m = String(err && (err.message || err.code) || ''); return /42P01|PGRST20[45]|does not exist|schema cache|Could not find/i.test(m); }
-  function errMsg(e) { var m = String(e && (e.message || e) || ''); if (/envelope_limit_reached/.test(m)) return '기록은 5,000건까지 저장할 수 있습니다. 오래된 기록을 백업한 뒤 정리해 주세요.'; if (/quota_exceeded/.test(m)) return '저장 공간이 가득 찼습니다. 내 계정 > 저장 용량을 확인해 주세요.'; if (/download_limit/.test(m)) return '잠시 후 다시 시도해 주세요.'; return m || '처리하지 못했습니다. 잠시 뒤에 다시 해 주세요'; }
+  function errMsg(e) { var m = String(e && (e.message || e) || ''); if (/envelope_limit_reached/.test(m)) return '기록은 5,000건까지 저장할 수 있습니다. 오래된 기록을 백업한 뒤 정리해 주십시오.'; if (/quota_exceeded/.test(m)) return '저장 공간이 가득 찼습니다. 내 계정 > 저장 용량을 확인해 주십시오.'; if (/download_limit/.test(m)) return '잠시 후 다시 시도해 주십시오.'; return m || '처리하지 못했습니다. 잠시 뒤에 다시 해 주십시오'; }
   function toast(t, err, act) {
     var e = $('toast'); if (!e) { e = document.createElement('div'); e.id = 'toast'; e.setAttribute('role', 'status'); document.body.appendChild(e); }
     e.className = err ? 'err' : ''; e.innerHTML = '<span>' + esc(t) + '</span>' + (act ? '<button type="button" class="tact" data-act="' + act[0] + '">' + esc(act[1]) + '</button>' : ''); e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { e.hidden = true; }, act ? 12000 : (err ? 4500 : 2400));
@@ -208,7 +208,7 @@
     else if (S.sort === 'amt_desc' || S.sort === 'amt_asc') { var dirn = S.sort === 'amt_desc' ? -1 : 1; list = list.slice().sort(function (a, b) { return (a.amount - b.amount) * dirn || (a.event_date < b.event_date ? 1 : -1); }); }
     if (S.sort === 'plan') { var tdy = D.today(), isF = function (r) { return r.event_date >= tdy && r.event_date !== D.UNK; }; list = list.filter(isF).sort(function (x, y) { return x.event_date < y.event_date ? -1 : x.event_date > y.event_date ? 1 : 0; }).concat(list.filter(function (r) { return !isF(r); }).sort(function (x, y) { return x.event_date < y.event_date ? 1 : x.event_date > y.event_date ? -1 : 0; })); }
     var kp = $('kp'); if (kp) kp.innerHTML = kpiHtml(S.rows.filter(function (r) { return (S.year === 'all' || r.event_date.slice(0, 4) === String(S.year)) && (S.kind === 'all' || r.kind === S.kind) && subOk(r); }));
-    if (!S.rows.length) { el.innerHTML = '<div class="card empty"><b>아직 기록이 없습니다</b><p class="sub" style="margin:6px 0 14px">그동안 다녀온 경조사를 한 번에 옮기거나, 하나씩 적어 보세요.</p><div class="row" style="justify-content:center"><button class="btn pri" data-act="tab" data-v="imp">한 번에 불러오기</button><button class="btn" data-act="add">직접 입력</button></div></div>'; bulk(); return; }
+    if (!S.rows.length) { el.innerHTML = '<div class="card empty"><b>아직 기록이 없습니다</b><p class="sub" style="margin:6px 0 14px">그동안 다녀온 경조사를 한 번에 옮기거나, 하나씩 적어 보십시오.</p><div class="row" style="justify-content:center"><button class="btn pri" data-act="tab" data-v="imp">한 번에 불러오기</button><button class="btn" data-act="add">직접 입력</button></div></div>'; bulk(); return; }
     if (!list.length) { el.innerHTML = '<div class="card empty">조건에 맞는 기록이 없습니다.</div>'; bulk(); return; }
     if (S.sort === 'amt_desc' || S.sort === 'amt_asc' || S.sort === 'plan') {   /* 금액순·예정순: 날짜 묶음 없이 한 줄씩 */
       var fl = list.slice(0, S.limit), tot = list.reduce(function (t, r) { return t + r.amount; }, 0);
@@ -283,7 +283,7 @@
     return '<h2>' + (r.id ? '기록 수정' : '기록 추가') + '</h2><div class="fmsg warn" hidden></div>'
       + '<div class="fld"><label>방향</label>' + seg('direction', D.DIRS, r.direction) + '</div>'
       + '<div class="fld"><label>구분</label><select class="sel" data-f="kind">' + opts(D.KINDS, r.kind) + '</select></div>'
-      + '<div class="fld" id="kl-wrap"' + (r.kind === 'etc' ? '' : ' hidden') + '><label>직접 입력 (예: 상견례, 입학식, 퇴임식)</label><input class="in" data-f="kind_label" maxlength="20" value="' + esc(r.kind_label || '') + '" placeholder="경조사 이름을 적어 주세요" autocomplete="off"></div>'
+      + '<div class="fld" id="kl-wrap"' + (r.kind === 'etc' ? '' : ' hidden') + '><label>직접 입력 (예: 상견례, 입학식, 퇴임식)</label><input class="in" data-f="kind_label" maxlength="20" value="' + esc(r.kind_label || '') + '" placeholder="경조사 이름을 적어 주십시오" autocomplete="off"></div>'
       + '<div class="fld"><label>날짜 <button type="button" class="fi-b" aria-label="날짜 설명 보기">i</button></label><input class="in" type="date" data-f="date" value="' + esc(r.event_date === D.UNK ? '' : r.event_date) + '"' + (r.event_date === D.UNK ? ' disabled' : '') + '><p class="fi-t" hidden>아직 안 지난 날짜도 적을 수 있습니다. 「예정」으로 표시되고, 7일 전·하루 전에 알려 드립니다.</p>'
       + '<label class="chk" style="margin-top:8px"><input type="checkbox" data-f="dunk"' + (r.event_date === D.UNK ? ' checked' : '') + '><span>날짜를 모릅니다<button type="button" class="fi-b" aria-label="설명 보기">i</button><em hidden>오래된 기록은 날짜 없이도 남길 수 있습니다. 대신 월별 분류·분석에는 「날짜 모름」으로 따로 모입니다.</em></span></label></div>'
       + '<div class="fld"><label>이름</label><input class="in" data-f="person" list="envelope-people" maxlength="30" value="' + esc(r.person) + '" placeholder="예: 김민준" autocomplete="off"><datalist id="envelope-people">' + p.slice(0, 200).map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist></div>'
@@ -308,9 +308,9 @@
   function openEntry(r) {
     sheet(entryForm(r), function (v) { if (v._m !== 'ok') return ''; var c = check(v); return c.msg || ''; }).then(function (v) {
       if (!v) return;
-      if (v._m === 'del') return confirmDlg('기록 삭제', '<b>' + esc(r.person) + lbls(r, true) + '</b> 님의 ' + esc(KO.kindOf(r)) + ' 기록을 삭제할까요?', '삭제', true).then(function (ok) { if (ok) removeRows([r]); });
+      if (v._m === 'del') return confirmDlg('기록 삭제', '<b>' + esc(r.person) + lbls(r, true) + '</b> 님의 ' + esc(KO.kindOf(r)) + ' 기록을 삭제하시겠습니까?', '삭제', true).then(function (ok) { if (ok) removeRows([r]); });
       var c = check(v); if (c.msg) return toast(c.msg, true);
-      if (c.entry.unk && !v.dunk) return confirmDlg('날짜가 비어 있습니다', '날짜를 비워 두면 <b>월별 분류·분석이 정확하지 않을 수 있습니다.</b> 「날짜 모름」으로 저장할까요?<br><span class="muted">날짜를 알게 되면 나중에 기록을 눌러 고칠 수 있습니다.</span>', '날짜 모름으로 저장').then(function (ok) { if (ok) saveEntry(r, c.entry, c.masked || '날짜 모름으로 저장했습니다'); });
+      if (c.entry.unk && !v.dunk) return confirmDlg('날짜가 비어 있습니다', '날짜를 비워 두면 <b>월별 분류·분석이 정확하지 않을 수 있습니다.</b> 「날짜 모름」으로 저장하시겠습니까?<br><span class="muted">날짜를 알게 되면 나중에 기록을 눌러 고칠 수 있습니다.</span>', '날짜 모름으로 저장').then(function (ok) { if (ok) saveEntry(r, c.entry, c.masked || '날짜 모름으로 저장했습니다'); });
       saveEntry(r, c.entry, c.masked || (c.entry.unk ? '날짜 모름으로 저장했습니다' : ''));
     });
   }
@@ -338,7 +338,7 @@
   }
   function bulkEdit() {
     var ids = selIds(); if (!ids.length) return;
-    sheet('<h2>' + ids.length + '건 일괄 수정</h2><p>바꾸고 싶은 항목만 고르세요. 「변경 안 함」은 그대로 둡니다.</p><div class="fmsg warn" hidden></div>'
+    sheet('<h2>' + ids.length + '건 일괄 수정</h2><p>바꾸고 싶은 항목만 고르십시오. 「변경 안 함」은 그대로 둡니다.</p><div class="fmsg warn" hidden></div>'
       + '<div class="fld"><label>방향</label><select class="sel" data-f="direction">' + opts(D.DIRS, '', '변경 안 함') + '</select></div>'
       + '<div class="fld"><label>구분</label><select class="sel" data-f="kind">' + opts(D.KINDS, '', '변경 안 함') + '</select></div>'
       + '<div class="fld"><label>관계</label><select class="sel" data-f="relation">' + opts(D.RELS, '', '변경 안 함') + '</select></div>'
@@ -353,10 +353,10 @@
       + '<div class="row"><button class="btn" data-m="cancel">취소</button><button class="btn pri" data-m="ok">수정하기</button></div>',
       function (v) {
         var any = v.direction || v.kind || v.relation || v.gift || v.attended || v.invited || String(v.person).trim() || String(v.find).length || v.amode !== 'none' || v.dmode !== 'none' || String(v.memo).trim() || v.memoclr;
-        if (!any) return '바꿀 항목을 하나 이상 고르세요.';
-        if (v.amode !== 'none') { var n = D.pAmount(String(v.amt).replace(/^-/, '')); if (n == null || !String(v.amt).trim()) return '금액을 확인해 주세요.'; }
-        if (v.dmode === 'set' && !D.pDate(v.dval)) return '날짜를 확인해 주세요. 예: 2024-09-28';
-        if (v.dmode === 'shift' && !/^[-+]?\d{1,4}$/.test(String(v.dval).trim())) return '이동할 일수를 숫자로 적어 주세요. 예: -1, 7';
+        if (!any) return '바꿀 항목을 하나 이상 고르십시오.';
+        if (v.amode !== 'none') { var n = D.pAmount(String(v.amt).replace(/^-/, '')); if (n == null || !String(v.amt).trim()) return '금액을 확인해 주십시오.'; }
+        if (v.dmode === 'set' && !D.pDate(v.dval)) return '날짜를 확인해 주십시오. 예: 2024-09-28';
+        if (v.dmode === 'shift' && !/^[-+]?\d{1,4}$/.test(String(v.dval).trim())) return '이동할 일수를 숫자로 적어 주십시오. 예: -1, 7';
         return '';
       }).then(function (v) {
       if (!v || v._m !== 'ok') return;
@@ -403,7 +403,7 @@
     return Object.keys(m).map(function (k) { var p = m[k]; p.key = k; p.relation = Object.keys(p.rel).sort(function (a, b) { return p.rel[b] - p.rel[a]; })[0]; return p; }).sort(function (a, b) { return a.last < b.last ? 1 : -1; });
   }
   function viewPeople() {
-    var h = '<div class="card"><h2>사람별 주고받음</h2><p class="sub">같은 사람과 경조사비를 얼마나 주고받았는지 한눈에 봅니다. 같은 사람인데 이름이 다르게 적혔다면, 사람을 눌러 「이름 합치기」로 정리해 보세요.</p><input class="in" id="pq" type="search" placeholder="이름 검색" value="' + esc(S.pq) + '" style="margin-top:8px" autocomplete="off"></div><div id="plist"></div>';
+    var h = '<div class="card"><h2>사람별 주고받음</h2><p class="sub">같은 사람과 경조사비를 얼마나 주고받았는지 한눈에 봅니다. 같은 사람인데 이름이 다르게 적혔다면, 사람을 눌러 「이름 합치기」로 정리해 보십시오.</p><input class="in" id="pq" type="search" placeholder="이름 검색" value="' + esc(S.pq) + '" style="margin-top:8px" autocomplete="off"></div><div id="plist"></div>';
     return h;
   }
   function drawPeople() {
@@ -427,7 +427,7 @@
       + '<div class="row spread"><button class="btn" data-m="prep">이 분 경조사비 참고</button><span class="grow"></span><button class="btn" data-m="cancel">닫기</button><button class="btn pri" data-m="ok">이름 변경</button></div>').then(function (v) {
       if (!v) return;
       if (v._m === 'prep') { S.prep.person = p.name; S.prep.relation = p.relation || 'etc'; S.tab = 'prep'; return render(); }
-      var nn = String(v.rename || '').trim(); if (!nn) return toast('새 이름을 입력해 주세요', true);
+      var nn = String(v.rename || '').trim(); if (!nn) return toast('새 이름을 입력해 주십시오', true);
       var g = guard([nn]); if (!g.ok) return toast(g.message, true); nn = g.values[0].slice(0, 30);
       var ids = hist.map(function (r) { return r.id; }), jobs = [];
       for (var i = 0; i < ids.length; i += 100) (function (part) { jobs.push(S.sb.from(TABLE).update({ person: nn }).in('id', part).select().then(function (x) { if (x.error) throw x.error; return x.data || []; })); })(ids.slice(i, i + 100));
@@ -453,7 +453,7 @@
     var yrs = {}; S.rows.forEach(function (r) { yrs[r.event_date.slice(0, 4)] = 1; }); var yl = Object.keys(yrs).sort().reverse();
     if (S.dy !== 'all' && yl.indexOf(S.dy) < 0) S.dy = 'all';
     var rows = S.dy === 'all' ? S.rows : S.rows.filter(function (r) { return r.event_date.slice(0, 4) === S.dy; });
-    var h = glanceLine(rows) + '<div class="card"><h2>분석</h2><p class="sub">기록을 한눈에 볼 수 있는 그림입니다. 기간을 골라 보세요.</p><div class="seg2 wrapseg" role="group" aria-label="기간">'
+    var h = glanceLine(rows) + '<div class="card"><h2>분석</h2><p class="sub">기록을 한눈에 볼 수 있는 그림입니다. 기간을 골라 보십시오.</p><div class="seg2 wrapseg" role="group" aria-label="기간">'
       + ['all'].concat(yl).map(function (y) { return '<button type="button" data-act="dyear" data-v="' + y + '" aria-pressed="' + (S.dy === y) + '">' + (y === 'all' ? '전체' : y === '1990' ? '날짜 모름' : y + '년') + '</button>'; }).join('') + '</div></div>';
     if (!rows.length) return h + '<div class="card empty">이 기간에는 기록이 없습니다. 장부에 기록을 추가하면 그림이 채워집니다.</div>';
     var o = 0, i = 0, no = 0, ni = 0, att = 0, ab = 0, ppl = {};
@@ -490,7 +490,7 @@
   /* ---------- 준비 (경조사비 참고) ---------- */
   function viewPrep() {
     var P = S.prep, a = D.advise(S.rows, P), p = people();
-    var h = '<div class="card"><h2>경조사비 기록하기</h2><p class="sub">경조사가 있을 때마다 바로 남겨 두세요. 이름과 금액만 적으면 됩니다.</p><div class="row" style="gap:8px"><button class="btn pri" data-act="recout" style="flex:1">보낸 경조사비 기록</button><button class="btn" data-act="recin" style="flex:1">받은 경조사비 기록</button></div></div>'
+    var h = '<div class="card"><h2>경조사비 기록하기</h2><p class="sub">경조사가 있을 때마다 바로 남겨 두십시오. 이름과 금액만 적으면 됩니다.</p><div class="row" style="gap:8px"><button class="btn pri" data-act="recout" style="flex:1">보낸 경조사비 기록</button><button class="btn" data-act="recin" style="flex:1">받은 경조사비 기록</button></div></div>'
       + '<div class="card"><h2>경조사비 참고</h2><p class="sub">갈 곳의 종류와 관계를 고르면, 내 기록과 받은 경조사비를 바탕으로 금액을 알려 드립니다.</p>'
       + '<div class="fld"><label>구분</label><select class="sel" id="pr-kind">' + opts(D.KINDS, P.kind) + '</select></div>'
       + '<div class="fld"><label>관계</label><select class="sel" id="pr-rel">' + opts(D.RELS, P.relation) + '</select></div>'
@@ -501,7 +501,7 @@
       + (a.last ? '<div><span>내가 마지막으로 보낸 경조사비</span><b class="num">' + won(a.last.amount) + '</b><em>' + esc(KO.kindOf(a.last)) + ' · ' + a.last.date + '</em></div>' : '')
       + (a.mine ? '<div><span>내 기록 (같은 구분·관계 ' + a.mine.n + '건)</span><b class="num">' + won(a.mine.med) + '</b><em>중간값 · ' + won(a.mine.min) + ' ~ ' + won(a.mine.max) + '</em></div>' : '')
       + '<div><span>일반적으로 많이 쓰이는 범위</span><b class="num">' + won(a.guide.lo) + (a.guide.hi !== a.guide.lo ? ' ~ ' + won(a.guide.hi) : '') + '</b><em>참고용 · 공식 기준 아님</em></div></div>'
-      + '<p class="sub" style="margin-top:10px">식사 여부·거리·친밀도·지역과 나이에 따라 달라질 수 있습니다. 최종 금액은 상황에 맞게 정해 주세요.</p>'
+      + '<p class="sub" style="margin-top:10px">식사 여부·거리·친밀도·지역과 나이에 따라 달라질 수 있습니다. 최종 금액은 상황에 맞게 정해 주십시오.</p>'
       + '<div class="row" style="margin-top:10px"><button class="btn pri" data-act="prepadd">이 금액으로 기록 추가</button></div></div>';
     return h;
   }
@@ -509,18 +509,18 @@
   /* ---------- 불러오기 ---------- */
   function viewImp() {
     if (S.imp) return viewPreview();
-    return '<div class="card"><h2>한 번에 불러오기</h2><p class="sub">엑셀이나 장부에 적어 둔 기록을 옮겨 와 주세요. 아래 세 가지 중 편한 방법을 고르면 됩니다. 어느 방법이든 등록하기 전에 미리보기로 확인할 수 있고, 오류가 있는 줄은 따로 알려 드립니다.</p></div>'
-      + '<div class="card"><h2>① 엑셀에서 복사해서 붙여넣기 <span class="pill">가장 쉬움</span></h2><p class="sub">엑셀·구글 시트에서 표를 드래그해 복사(Ctrl+C)한 뒤 아래에 붙여넣으세요. 첫 줄이 제목이면 자동으로 알아봅니다.</p><textarea class="in ta" id="im-paste" rows="5" placeholder="날짜 / 구분 / 이름 / 관계 / 금액 …"></textarea><div class="row" style="margin-top:8px"><button class="btn pri" data-act="readpaste">읽어서 미리보기</button></div></div>'
-      + '<div class="card"><h2>② CSV 파일로 불러오기 <span class="pill">개인정보가 걱정될 때</span></h2><p class="sub">파일은 <b>내 기기 안에서만 읽습니다</b>(AI나 외부 서버로 보내지 않습니다). 엑셀에서 「다른 이름으로 저장 → CSV」로 저장한 파일을 고르세요. 양식이 필요하면 샘플을 받아 채우세요.</p><div class="row"><button class="btn" data-act="tpl">CSV 양식 받기</button><label class="btn pri filebtn">CSV 파일 선택<input type="file" id="im-file" accept=".csv,.tsv,.txt,text/csv" hidden></label></div></div>'
-      + '<div class="card"><h2>③ AI로 정리해서 불러오기</h2><p class="sub">표가 복잡하거나 형식이 제각각일 때 쓰세요. 아래 안내문과 내 자료를 <b>내가 직접</b> 원하는 AI에 붙여넣고, 나온 JSON 결과를 가져오면 됩니다. DATASMITH가 AI에 자료를 대신 보내지는 않습니다. 붙여 넣은 자료는 그 AI 서비스의 정책(학습 활용·해외 저장 등)을 따릅니다.</p>'
-      + '<div class="warn">⚠ 장부에는 <b>다른 사람(경조사 상대)의 정보</b>가 들어 있습니다. AI에 넣기 전에 <b>이름은 가명·이니셜로 바꾸고, 연락처·계좌·주소는 꼭 지워</b> 주세요. 번거롭다면 AI 없이 ①이나 ② 방법을 쓰세요.</div>'
+    return '<div class="card"><h2>한 번에 불러오기</h2><p class="sub">엑셀이나 장부에 적어 둔 기록을 옮겨 와 주십시오. 아래 세 가지 중 편한 방법을 고르면 됩니다. 어느 방법이든 등록하기 전에 미리보기로 확인할 수 있고, 오류가 있는 줄은 따로 알려 드립니다.</p></div>'
+      + '<div class="card"><h2>① 엑셀에서 복사해서 붙여넣기 <span class="pill">가장 쉬움</span></h2><p class="sub">엑셀·구글 시트에서 표를 드래그해 복사(Ctrl+C)한 뒤 아래에 붙여넣으십시오. 첫 줄이 제목이면 자동으로 알아봅니다.</p><textarea class="in ta" id="im-paste" rows="5" placeholder="날짜 / 구분 / 이름 / 관계 / 금액 …"></textarea><div class="row" style="margin-top:8px"><button class="btn pri" data-act="readpaste">읽어서 미리보기</button></div></div>'
+      + '<div class="card"><h2>② CSV 파일로 불러오기 <span class="pill">개인정보가 걱정될 때</span></h2><p class="sub">파일은 <b>내 기기 안에서만 읽습니다</b>(AI나 외부 서버로 보내지 않습니다). 엑셀에서 「다른 이름으로 저장 → CSV」로 저장한 파일을 고르십시오. 양식이 필요하면 샘플을 받아 채우십시오.</p><div class="row"><button class="btn" data-act="tpl">CSV 양식 받기</button><label class="btn pri filebtn">CSV 파일 선택<input type="file" id="im-file" accept=".csv,.tsv,.txt,text/csv" hidden></label></div></div>'
+      + '<div class="card"><h2>③ AI로 정리해서 불러오기</h2><p class="sub">표가 복잡하거나 형식이 제각각일 때 쓰십시오. 아래 안내문과 내 자료를 <b>내가 직접</b> 원하는 AI에 붙여넣고, 나온 JSON 결과를 가져오면 됩니다. DATASMITH가 AI에 자료를 대신 보내지는 않습니다. 붙여 넣은 자료는 그 AI 서비스의 정책(학습 활용·해외 저장 등)을 따릅니다.</p>'
+      + '<div class="warn">⚠ 장부에는 <b>다른 사람(경조사 상대)의 정보</b>가 들어 있습니다. AI에 넣기 전에 <b>이름은 가명·이니셜로 바꾸고, 연락처·계좌·주소는 꼭 지워</b> 주십시오. 번거롭다면 AI 없이 ①이나 ② 방법을 쓰십시오.</div>'
       + '<div class="row"><button class="btn" data-act="aiprompt">1. 안내문 복사하기</button></div>'
-      + '<textarea class="in ta" id="im-json" rows="5" placeholder="2. AI가 준 결과(JSON)를 여기에 붙여넣으세요" style="margin-top:8px"></textarea><div class="row" style="margin-top:8px"><button class="btn pri" data-act="readjson">3. 읽어서 미리보기</button></div></div>'
-      + '<div class="card"><p class="sub">엑셀 파일(.xlsx)은 바로 읽지 못합니다. ①번처럼 복사해 붙여넣거나, 엑셀에서 CSV로 저장해 주세요. 한 번에 5,000건까지 불러올 수 있습니다.</p></div>';
+      + '<textarea class="in ta" id="im-json" rows="5" placeholder="2. AI가 준 결과(JSON)를 여기에 붙여넣으십시오" style="margin-top:8px"></textarea><div class="row" style="margin-top:8px"><button class="btn pri" data-act="readjson">3. 읽어서 미리보기</button></div></div>'
+      + '<div class="card"><p class="sub">엑셀 파일(.xlsx)은 바로 읽지 못합니다. ①번처럼 복사해 붙여넣거나, 엑셀에서 CSV로 저장해 주십시오. 한 번에 5,000건까지 불러올 수 있습니다.</p></div>';
   }
   function prepareImport(res, source) {
     if (res.error) return toast(res.error, true);
-    if (!res.items.length) return toast('읽을 수 있는 줄이 없습니다. 내용을 다시 확인해 주세요.', true);
+    if (!res.items.length) return toast('읽을 수 있는 줄이 없습니다. 내용을 다시 확인해 주십시오.', true);
     var exist = {}; S.rows.forEach(function (r) { exist[D.dupKey(r)] = 1; }); var seen = {};
     res.items.forEach(function (it) { if (it.errors.length) return; var k = D.dupKey(it.entry); it.dup = !!(exist[k] || seen[k]); seen[k] = 1; });
     S.imp = { items: res.items, source: source, skipDup: true, header: res.header, unknown: res.unknown || [] }; render(); window.scrollTo(0, 0);
@@ -528,7 +528,7 @@
   function viewPreview() {
     var I = S.imp, ok = I.items.filter(function (x) { return !x.errors.length; }), bad = I.items.length - ok.length, dup = ok.filter(function (x) { return x.dup; }).length, go = ok.length - (I.skipDup ? dup : 0);
     var unkN = ok.filter(function (x) { return x.entry.unk; }).length;
-    var h = (unkN ? '<div class="card tint"><b>날짜가 비어 있는 ' + unkN + '건은 「날짜 모름」으로 저장됩니다.</b><p class="sub" style="margin:6px 0 0">월별 분류·분석이 정확하지 않을 수 있습니다. 날짜를 알게 되면 엑셀에서 채워 다시 올리거나, 나중에 기록을 눌러 고치세요.</p></div>' : '') + '<div class="card"><h2>미리보기</h2><p class="sub">총 ' + I.items.length + '줄 중 <b>등록 가능 ' + ok.length + '</b> · 중복 의심 ' + dup + ' · 오류 ' + bad + '. 아직 저장되지 않았습니다.</p>'
+    var h = (unkN ? '<div class="card tint"><b>날짜가 비어 있는 ' + unkN + '건은 「날짜 모름」으로 저장됩니다.</b><p class="sub" style="margin:6px 0 0">월별 분류·분석이 정확하지 않을 수 있습니다. 날짜를 알게 되면 엑셀에서 채워 다시 올리거나, 나중에 기록을 눌러 고치십시오.</p></div>' : '') + '<div class="card"><h2>미리보기</h2><p class="sub">총 ' + I.items.length + '줄 중 <b>등록 가능 ' + ok.length + '</b> · 중복 의심 ' + dup + ' · 오류 ' + bad + '. 아직 저장되지 않았습니다.</p>'
       + (I.unknown.length ? '<div class="warn">읽지 못해 건너뛴 열: ' + esc(I.unknown.join(', ')) + '</div>' : '')
       + '<label class="chk"><input type="checkbox" id="im-skip"' + (I.skipDup ? ' checked' : '') + '><span>중복 의심(같은 날짜·이름·금액·방향)은 건너뛰기<em>이미 있는 기록과 같으면 중복으로 봅니다</em></span></label>'
       + '<div class="row" style="margin-top:12px"><button class="btn" data-act="impcancel">취소</button><button class="btn pri" data-act="impgo"' + (go ? '' : ' disabled') + '>' + go + '건 등록</button></div></div>';
@@ -547,10 +547,10 @@
     })(0).catch(function (e) { toast((done ? done + '건까지 등록 후 ' : '') + '멈췄습니다 — ' + errMsg(e), true); loadAll().then(render); });
   }
   function readFile(f) {
-    if (!f) return; if (/\.xlsx?$/i.test(f.name)) return toast('엑셀 파일은 바로 읽지 못합니다. 엑셀에서 CSV로 저장하거나, 셀을 복사해서 붙여넣어 주세요.', true);
+    if (!f) return; if (/\.xlsx?$/i.test(f.name)) return toast('엑셀 파일은 바로 읽지 못합니다. 엑셀에서 CSV로 저장하거나, 셀을 복사해서 붙여넣어 주십시오.', true);
     if (f.size > 5 * 1024 * 1024) return toast('파일은 5MB 이하여야 합니다', true);
     var r = new FileReader(); r.onload = function () {
-      var buf = r.result, text; try { text = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { try { text = new TextDecoder('euc-kr').decode(buf); } catch (e2) { return toast('파일 글자 형식을 읽지 못했습니다. UTF-8 CSV로 저장해 주세요.', true); } }
+      var buf = r.result, text; try { text = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { try { text = new TextDecoder('euc-kr').decode(buf); } catch (e2) { return toast('파일 글자 형식을 읽지 못했습니다. UTF-8 CSV로 저장해 주십시오.', true); } }
       prepareImport(D.parseTable(text), 'csv');
     }; r.readAsArrayBuffer(f);
   }
@@ -558,14 +558,14 @@
   /* ---------- 설정 ---------- */
   function viewSet() {
     /* 「백업 · 복원」 카드는 뺐습니다(내 계정의 통합 백업에 같은 내용이 들어갑니다, 2026-11-12 대표 지시) */
-    return '<div class="card"><h2>전체 삭제</h2><p class="sub">경조사 기록이 모두 삭제됩니다. 삭제하면 <b>되돌릴 수 없습니다.</b> 먼저 내 계정의 「통합 백업」으로 내려받으세요.</p><button class="btn dng" data-act="delall">전체 삭제</button></div>'
-      + '<div class="card"><h2>개인정보 안내</h2><p class="sub">이 서비스에는 지인의 이름처럼 <b>다른 사람의 정보</b>가 들어갑니다. 경조사에 필요한 이름·관계·금액·날짜를 기록하고, 연락처·계좌번호는 「관리 → 주소록」에 보관할 수 있습니다(장부 메모에 적으면 자동으로 가려집니다). 이 정보는 내 계정에만 저장되고, 지인에게 연락하거나 정보를 보내는 기능은 없습니다. 주민등록번호는 저장되지 않습니다. 자세한 내용은 <a href="/policies/privacy.html">개인정보 처리방침</a>에서 확인해 주세요.</p></div>';
+    return '<div class="card"><h2>전체 삭제</h2><p class="sub">경조사 기록이 모두 삭제됩니다. 삭제하면 <b>되돌릴 수 없습니다.</b> 먼저 내 계정의 「통합 백업」으로 내려받으십시오.</p><button class="btn dng" data-act="delall">전체 삭제</button></div>'
+      + '<div class="card"><h2>개인정보 안내</h2><p class="sub">이 서비스에는 지인의 이름처럼 <b>다른 사람의 정보</b>가 들어갑니다. 경조사에 필요한 이름·관계·금액·날짜를 기록하고, 연락처·계좌번호는 「관리 → 주소록」에 보관할 수 있습니다(장부 메모에 적으면 자동으로 가려집니다). 이 정보는 내 계정에만 저장되고, 지인에게 연락하거나 정보를 보내는 기능은 없습니다. 주민등록번호는 저장되지 않습니다. 자세한 내용은 <a href="/policies/privacy.html">개인정보 처리방침</a>에서 확인해 주십시오.</p></div>';
   }
   function backupObj() { return { app: 'datasmith-envelope', version: 1, exported_at: new Date().toISOString().slice(0, 19), entries: S.rows.map(function (r) { var o = Object.assign({}, r); delete o.user_id; return o; }) }; }
   function restore(f) {
     if (!f) return; var r = new FileReader(); r.onload = function () {
-      var o; try { o = JSON.parse(r.result); } catch (e) { return toast('백업 파일을 읽지 못했습니다. 파일을 확인하고 다시 골라 주세요', true); }
-      if (!o || o.app !== 'datasmith-envelope' || !Array.isArray(o.entries)) return toast('Envelope 백업 파일이 아닙니다. 파일을 다시 확인해 주세요', true);
+      var o; try { o = JSON.parse(r.result); } catch (e) { return toast('백업 파일을 읽지 못했습니다. 파일을 확인하고 다시 골라 주십시오', true); }
+      if (!o || o.app !== 'datasmith-envelope' || !Array.isArray(o.entries)) return toast('Envelope 백업 파일이 아닙니다. 파일을 다시 확인해 주십시오', true);
       confirmDlg('백업 복원', '백업에 있는 <b>' + o.entries.length + '건</b>을 불러옵니다. 같은 기록은 백업 내용으로 덮어쓰고, 지금 기록은 지우지 않습니다.', '복원').then(function (ok) {
         if (!ok) return; S.sb.rpc('envelope_import', { p_json: o }).then(function (x) { if (x.error) throw x.error; return loadAll(); }).then(function () { render(); toast('복원했습니다'); }).catch(function (e) { toast('복원하지 못했습니다 — ' + errMsg(e), true); });
       });
@@ -574,7 +574,7 @@
   function delAll() {
     if (!S.rows.length) return toast('삭제할 기록이 없습니다');
     confirmDlg('전체 삭제', '<b>' + S.rows.length + '건</b>을 모두 삭제합니다. 삭제하면 되돌릴 수 없습니다.', '다음', true).then(function (a) {
-      if (!a) return; return confirmDlg('한 번 더 확인', '정말 경조사 기록을 모두 삭제할까요?', '전체 삭제', true, '<label class="chk"><input type="checkbox" data-f="bk" checked><span>삭제 전에 CSV 백업 저장</span></label>').then(function (v) {
+      if (!a) return; return confirmDlg('한 번 더 확인', '정말 경조사 기록을 모두 삭제하시겠습니까?', '전체 삭제', true, '<label class="chk"><input type="checkbox" data-f="bk" checked><span>삭제 전에 CSV 백업 저장</span></label>').then(function (v) {
         if (!v) return; if (v.bk) download('경조사_전체_백업_' + D.today() + '.csv', D.toCsv(S.rows), 'text/csv;charset=utf-8');
         S.sb.from(TABLE).delete().eq('user_id', S.uid).then(function (x) { if (x.error) throw x.error; S.rows = []; S.sel = {}; render(); toast('모두 삭제했습니다'); }).catch(function (e) { toast('삭제하지 못했습니다 — ' + errMsg(e), true); });
       });
@@ -603,9 +603,9 @@
     recin: function () { openEntry({ direction: 'in', kind: 'wedding', event_date: D.today(), person: '', relation: 'friend', amount: 0, gift: 'cash', attended: true, memo: '' }); },
     prepadd: function () { var P = S.prep, a = D.advise(S.rows, P); openEntry({ direction: 'out', kind: P.kind, event_date: D.today(), person: P.person, relation: P.relation, amount: a.suggest, gift: 'cash', attended: true, memo: '' }); },
     readpaste: function () { var t = $('im-paste'); if (!t || !t.value.trim()) return toast('붙여넣은 내용이 없습니다', true); prepareImport(D.parseTable(t.value), 'paste'); },
-    readjson: function () { var t = $('im-json'); if (!t || !t.value.trim()) return toast('AI 결과를 붙여넣어 주세요', true); prepareImport(D.parseJsonText(t.value), 'ai'); },
+    readjson: function () { var t = $('im-json'); if (!t || !t.value.trim()) return toast('AI 결과를 붙여넣어 주십시오', true); prepareImport(D.parseJsonText(t.value), 'ai'); },
     tpl: function () { download('경조사_불러오기_양식.csv', D.TEMPLATE, 'text/csv;charset=utf-8'); },
-    aiprompt: function () { sheet('<h2>AI 안내문</h2><p>아래 내용을 전부 복사해 쓰려는 AI 대화창에 붙여넣고, <b>마지막 줄을 내 자료로 바꿔</b> 보내세요. 이름은 가명·이니셜로 바꾸고, 연락처·계좌·주소는 지운 뒤 붙여넣는 걸 권합니다.</p><textarea class="in ta" id="aip" rows="12" readonly>' + esc(D.AI_PROMPT) + '</textarea><div class="row" style="margin-top:10px"><button class="btn" data-m="cancel">닫기</button><button class="btn pri" data-copy="#aip">복사</button></div>'); },
+    aiprompt: function () { sheet('<h2>AI 안내문</h2><p>아래 내용을 전부 복사해 쓰려는 AI 대화창에 붙여넣고, <b>마지막 줄을 내 자료로 바꿔</b> 보내십시오. 이름은 가명·이니셜로 바꾸고, 연락처·계좌·주소는 지운 뒤 붙여넣는 걸 권합니다.</p><textarea class="in ta" id="aip" rows="12" readonly>' + esc(D.AI_PROMPT) + '</textarea><div class="row" style="margin-top:10px"><button class="btn" data-m="cancel">닫기</button><button class="btn pri" data-copy="#aip">복사</button></div>'); },
     impcancel: function () { S.imp = null; render(); },
     impgo: importGo,
     bexp: function () { download('datasmith-envelope-backup-' + D.today() + '.json', JSON.stringify(backupObj(), null, 1), 'application/json'); },
@@ -633,7 +633,7 @@
       var t = e.target; if (t.id === 'f-q') { S.q = t.value; S.limit = PAGE; clearTimeout(tm); tm = setTimeout(drawList, 150); } else if (t.id === 'pq') { S.pq = t.value; clearTimeout(tm); tm = setTimeout(drawPeople, 150); }
     });
   }
-  /* 검색창 하나만 보이고, 누르면 아래로 조건이 펼쳐져요. 바깥을 누르면 접혀요(v3.14.3). */
+  /* 검색창 하나만 보이고, 누르면 아래로 조건이 펼쳐집니다. 바깥을 누르면 접혀요(v3.14.3). */
   function ftOpen(o) { S.fOpen = !!o; var c = document.getElementById('ftc'), b = document.getElementById('ft-tog'); if (c) c.classList.toggle('open', S.fOpen); if (b) b.setAttribute('aria-expanded', S.fOpen ? 'true' : 'false'); }
   document.addEventListener('focusin', function (e) { if (e.target && e.target.id === 'f-q') ftOpen(true); });
   document.addEventListener('click', function (e) {

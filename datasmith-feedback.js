@@ -82,13 +82,13 @@
     shown = true; css();
     var d = document.createElement('div'); d.id = 'ds-fb'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', '서비스 평가');
     var paid = state && state.phase === 'paid';
-    d.innerHTML = '<b class="t">DATASMITH ' + esc(NAME) + ', 어떠셨나요?</b><span class="s">1분이면 됩니다. 남겨 주신 의견은 서비스를 더 좋게 만드는 데 씁니다.</span>'
+    d.innerHTML = '<b class="t">DATASMITH ' + esc(NAME) + ', 어떠셨습니까?</b><span class="s">1분이면 됩니다. 남겨 주신 의견은 서비스를 더 좋게 만드는 데 씁니다.</span>'
       + '<div class="stars" role="radiogroup" aria-label="별점">' + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" role="radio" aria-checked="false" aria-label="' + n + '점" data-n="' + n + '">★</button>'; }).join('') + '</div>'
       + '<div id="ds-fb-more" style="display:none">'
-      + '<div class="q">나중에 유료가 되어도 계속 쓰실 것 같나요?</div>' + chips('intent', INTENT)
-      + '<div class="q">한 달에 어느 정도면 기분 좋게 쓰실 수 있을까요?</div>' + chips('band', BANDS)
+      + '<div class="q">나중에 유료가 되어도 계속 쓰실 것 같습니까?</div>' + chips('intent', INTENT)
+      + '<div class="q">한 달에 어느 정도면 기분 좋게 쓰실 수 있겠습니까?</div>' + chips('band', BANDS)
       + '<input id="ds-fb-krw" type="number" inputmode="numeric" min="0" max="1000000" placeholder="직접 입력 (원, 선택)" aria-label="희망 월 구독료(원)" style="margin-top:8px">'
-      + '<div class="q">좋았던 점이나 바라는 점 (선택)</div><textarea id="ds-fb-c" maxlength="300" placeholder="연락처·계좌번호·주민번호는 적지 마세요"></textarea>'
+      + '<div class="q">좋았던 점이나 바라는 점 (선택)</div><textarea id="ds-fb-c" maxlength="300" placeholder="연락처·계좌번호·주민번호는 적지 마십시오"></textarea>'
       + '<div class="er" id="ds-fb-er" role="alert"></div>'
       + '<div class="act"><button type="button" class="go" id="ds-fb-go">보내기</button><button type="button" id="ds-fb-later">나중에</button></div></div>'
       + '<div class="act" id="ds-fb-act0"><button type="button" id="ds-fb-later0">나중에</button></div>'
@@ -110,7 +110,7 @@
     $('ds-fb-go').onclick = function () {
       if (!stars) return;
       var cm = ($('ds-fb-c').value || '').trim(), er = $('ds-fb-er'); er.textContent = '';
-      if (cm && window.DS_GUARD && DS_GUARD.screen) { try { var r = DS_GUARD.screen([cm]); if (!r.ok) { er.textContent = r.message || '의견 내용을 확인해 주세요.'; return; } cm = (r.values && r.values[0]) || cm; } catch (e) {} }
+      if (cm && window.DS_GUARD && DS_GUARD.screen) { try { var r = DS_GUARD.screen([cm]); if (!r.ok) { er.textContent = r.message || '의견 내용을 확인해 주십시오.'; return; } cm = (r.values && r.values[0]) || cm; } catch (e) {} }
       var krw = $('ds-fb-krw').value ? Math.max(0, Math.min(1000000, parseInt($('ds-fb-krw').value, 10) || 0)) : null;
       log('submit', { p_stars: stars, p_intent: intent || null, p_price_band: krw != null ? 'custom' : (band || null), p_price_krw: krw, p_comment: cm || null });
       d.innerHTML = '<b class="t">의견 감사합니다</b><span class="s">보내 주신 내용으로 더 쓰기 편하게 다듬겠습니다.</span>';

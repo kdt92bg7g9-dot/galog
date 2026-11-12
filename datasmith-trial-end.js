@@ -20,15 +20,15 @@
   var EASE = [[5, '전혀 없었습니다'], [4, '거의 없었습니다'], [3, '보통입니다'], [2, '조금 불편했습니다'], [1, '많이 불편했습니다']];
   var FAV = [['asset', 'Asset'], ['pet', 'Pet'], ['cv', 'CV'], ['workout', 'Workout'], ['envelope', 'Envelope'], ['business', 'Business']];
   var ERR = {
-    NOT_ELIGIBLE: '지금은 요청할 수 없는 상태입니다. 화면을 새로고침해 주세요.', AUTO_ISSUE_OFF: '지금은 자동 발급을 잠시 멈췄습니다. 오른쪽 아래 문의나 메일로 요청해 주세요.',
-    SERVICE_SELECT_REQUIRED: '이용할 서비스를 1개 이상 골라 주세요.', INVALID_SERVICE: '서비스 선택이 맞지 않습니다.', SURVEY_REQUIRED: '설문을 먼저 제출해 주세요.',
-    INVALID_EASE: '사용 편의를 골라 주세요.', INVALID_PRICE: '희망 금액을 골라 주세요(직접 입력이면 금액도 적어 주세요).', LOGIN_REQUIRED: '로그인이 필요합니다.',
-    CODE_INVALID: '쓸 수 없는 코드입니다. 새로고침 후 다시 시도해 주세요.', CODE_EXPIRED: '코드 사용 기한이 지났습니다. 문의로 알려 주세요.', CODE_ALREADY_USED: '이미 적용한 코드입니다. 새로고침해 주세요.',
-    CODE_USED_UP: '이미 사용된 코드입니다. 문의로 알려 주세요.', NOT_ISSUED: '아직 발급된 코드가 없습니다. 새로고침해 주세요.',
-    IP_BLOCKED: '같은 곳에서 짧은 시간에 요청이 몰려 잠시 막혔습니다. 메신저로 문의해 주세요.', ACCOUNT_RESTRICTED: '계정 이용이 잠시 제한됐습니다. 메신저로 문의해 주세요.',
+    NOT_ELIGIBLE: '지금은 요청할 수 없는 상태입니다. 화면을 새로고침해 주십시오.', AUTO_ISSUE_OFF: '지금은 자동 발급을 잠시 멈췄습니다. 오른쪽 아래 문의나 메일로 요청해 주십시오.',
+    SERVICE_SELECT_REQUIRED: '이용할 서비스를 1개 이상 골라 주십시오.', INVALID_SERVICE: '서비스 선택이 맞지 않습니다.', SURVEY_REQUIRED: '설문을 먼저 제출해 주십시오.',
+    INVALID_EASE: '사용 편의를 골라 주십시오.', INVALID_PRICE: '희망 금액을 골라 주세요(직접 입력이면 금액도 적어 주십시오).', LOGIN_REQUIRED: '로그인이 필요합니다.',
+    CODE_INVALID: '쓸 수 없는 코드입니다. 새로고침 후 다시 시도해 주십시오.', CODE_EXPIRED: '코드 사용 기한이 지났습니다. 문의로 알려 주십시오.', CODE_ALREADY_USED: '이미 적용한 코드입니다. 새로고침해 주십시오.',
+    CODE_USED_UP: '이미 사용된 코드입니다. 문의로 알려 주십시오.', NOT_ISSUED: '아직 발급된 코드가 없습니다. 새로고침해 주십시오.',
+    IP_BLOCKED: '같은 곳에서 짧은 시간에 요청이 몰려 잠시 막혔습니다. 메신저로 문의해 주십시오.', ACCOUNT_RESTRICTED: '계정 이용이 잠시 제한됐습니다. 메신저로 문의해 주십시오.',
     CODE_BOUND_OTHER: '이 코드는 다른 계정에서 자동 발급된 코드라 이 계정에는 적용할 수 없습니다.'
   };
-  function errText(e) { var m = String((e && (e.message || e.details)) || e || ''); for (var k in ERR) if (m.indexOf(k) >= 0) return ERR[k]; if (/SERVICE_COUNT/.test(m)) return '이 등급에서 고를 수 있는 서비스 개수에 맞게 골라 주세요.'; return '잠시 후 다시 시도해 주세요. 계속 안 되면 문의로 알려 주세요.'; }
+  function errText(e) { var m = String((e && (e.message || e.details)) || e || ''); for (var k in ERR) if (m.indexOf(k) >= 0) return ERR[k]; if (/SERVICE_COUNT/.test(m)) return '이 등급에서 고를 수 있는 서비스 개수에 맞게 골라 주십시오.'; return '잠시 후 다시 시도해 주십시오. 계속 안 되면 문의로 알려 주십시오.'; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function label(k) { var x = (rec && rec.services || []).filter(function (s) { return s.key === k; })[0]; return x ? String(x.label).replace(/^DATASMITH\s+/, '') : (FAV.filter(function (f) { return f[0] === k; })[0] || [k, k])[1]; }
   function day(t) { try { var d = new Date(t); return d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0'); } catch (e) { return ''; } }
@@ -111,22 +111,22 @@
       return open('<div class="k">팀 확인</div><h2 id="ds-te-h">이번에는 발급이 어렵습니다</h2>'
         + '<p>' + esc(note || '확인한 결과 이번에는 이용 코드를 발급해 드리기 어렵습니다.') + '</p>'
         + '<div class="act"><button class="bt pri" data-a="chat">메신저로 문의하기</button><button class="x" data-a="close">닫기</button></div>'
-        + '<p class="fine">메신저가 열리지 않으면 admin@datasmith.co.kr 로 보내 주세요.</p>');
+        + '<p class="fine">메신저가 열리지 않으면 admin@datasmith.co.kr 로 보내 주십시오.</p>');
     }
     open('<div class="k">팀 확인</div><h2 id="ds-te-h">팀이 확인한 뒤 발급해 드리겠습니다</h2>'
       + '<p>' + esc(WHY[reason] || WHY.tier) + '</p>'
       + ((svcs || []).length ? '<div class="card"><b>요청한 서비스</b><span>' + (svcs || []).map(label).map(esc).join(' · ') + '</span></div>' : '')
-      + '<p style="margin-top:12px">요청이 접수됐습니다. 확인이 끝나면 알림 센터로 알려 드립니다. 급하면 메신저로 한 줄 남겨 주세요.</p>'
+      + '<p style="margin-top:12px">요청이 접수됐습니다. 확인이 끝나면 알림 센터로 알려 드립니다. 급하면 메신저로 한 줄 남겨 주십시오.</p>'
       + '<div class="act"><button class="bt pri" data-a="chat">메신저로 문의하기</button>'
       + (reason === 'tier' ? '<button class="bt" data-a="no">숙련 범위로 서비스 다시 고르기</button>' : '')
       + '<button class="x" data-a="close">닫기</button></div>'
-      + '<p class="fine">메신저가 열리지 않으면 admin@datasmith.co.kr 로 보내 주세요.</p>');
+      + '<p class="fine">메신저가 열리지 않으면 admin@datasmith.co.kr 로 보내 주십시오.</p>');
   }
   var form = { ease: null, band: null, krw: '', fav: {}, improve: '' };
   function vSurvey() {
-    open('<div class="k">설문 · 1분</div><h2 id="ds-te-h">써 보신 경험을 알려 주세요</h2><p>답변은 서비스 개선과 요금 정책을 정하는 데만 씁니다.</p>'
-      + '<div class="q"><b>사용하면서 불편한 점은 없었나요?</b>' + chips('ease', EASE, form.ease) + '</div>'
-      + '<div class="q"><b>유료가 되면 한 달에 얼마까지 낼 의향이 있나요?</b>' + chips('band', BAND, form.band)
+    open('<div class="k">설문 · 1분</div><h2 id="ds-te-h">써 보신 경험을 알려 주십시오</h2><p>답변은 서비스 개선과 요금 정책을 정하는 데만 씁니다.</p>'
+      + '<div class="q"><b>사용하면서 불편한 점은 없었습니까?</b>' + chips('ease', EASE, form.ease) + '</div>'
+      + '<div class="q"><b>유료가 되면 한 달에 얼마까지 낼 의향이 있습니까?</b>' + chips('band', BAND, form.band)
       + (form.band === 'custom' ? '<div style="margin-top:8px"><input type="number" inputmode="numeric" min="0" max="1000000" step="500" id="ds-te-krw" placeholder="월 금액(원)" value="' + esc(form.krw) + '"></div>' : '') + '</div>'
       + '<div class="q"><b>가장 관심 있는 서비스는? <span style="font-weight:400;opacity:.7">(여러 개 골라도 됩니다)</span></b>' + favChips() + '</div>'
       + '<div class="q"><b>개선이 필요한 점 (선택)</b><textarea id="ds-te-imp" maxlength="500" placeholder="불편했던 점, 있었으면 하는 기능 등">' + esc(form.improve) + '</textarea></div>'
@@ -147,12 +147,12 @@
     var keys = (rec.services || []).map(function (s) { return s.key; });
     if (!Object.keys(sel).length) (rec.used || []).forEach(function (k) { sel[k] = true; });
     var k = Object.keys(sel).filter(function (x) { return sel[x]; }).length, t = k ? tierFor(k) : null;
-    open('<div class="k">서비스 선택</div><h2 id="ds-te-h">' + (none ? '앞으로 쓰고 싶은 서비스를 골라 주세요' : '쓰고 싶은 서비스를 모두 골라 주세요') + '</h2>'
+    open('<div class="k">서비스 선택</div><h2 id="ds-te-h">' + (none ? '앞으로 쓰고 싶은 서비스를 골라 주십시오' : '쓰고 싶은 서비스를 모두 골라 주십시오') + '</h2>'
       + '<p>고른 서비스가 모두 열리는 플랜으로 코드를 만들어 드립니다. 여러 개 고를 수 있습니다.</p>'
       + '<div class="q">' + multi(keys, sel) + '</div>'
-      + '<div class="card"><b>' + (t ? esc(TIER[t]) + ' 플랜' : '서비스를 골라 주세요') + '</b><span>' + (t ? (t === 'master' ? 'Business를 뺀 전체 서비스' : '서비스 ' + rec.slots[t] + '개까지') + ' · ' + k + '개 선택' : '1개 이상') + '</span></div>'
+      + '<div class="card"><b>' + (t ? esc(TIER[t]) + ' 플랜' : '서비스를 골라 주십시오') + '</b><span>' + (t ? (t === 'master' ? 'Business를 뺀 전체 서비스' : '서비스 ' + rec.slots[t] + '개까지') + ' · ' + k + '개 선택' : '1개 이상') + '</span></div>'
       + (overCap(t) ? '<p class="fine">자동 발급은 ' + esc(TIER[rec.cap || 'premium']) + '(서비스 ' + rec.slots[rec.cap || 'premium'] + '개)까지입니다. 그보다 많이 고르면 팀 확인 후 메신저로 안내해 드립니다.</p>' : '')
-      + '<p class="fine">Business(사업자용)는 팀을 통해 진행됩니다. 메신저로 문의해 주세요.</p>'
+      + '<p class="fine">Business(사업자용)는 팀을 통해 진행됩니다. 메신저로 문의해 주십시오.</p>'
       + '<div class="act"><button class="bt pri" data-a="issue"' + (k ? '' : ' disabled') + '>' + (overCap(t) ? '팀에 요청하기' : '이 서비스들로 코드 받기') + '</button><button class="bt" data-a="back">뒤로</button><button class="x" data-a="close">닫기</button></div>');
   }
   var applySel = {};
@@ -163,7 +163,7 @@
     open('<div class="k">코드 발급 완료</div><h2 id="ds-te-h">' + esc(TIER[issued.tier] || issued.tier) + ' 멤버십을 준비했습니다</h2>'
       + '<div class="card"><b>' + (issued.services || []).map(label).map(esc).join(' · ') + '</b><span>' + (issued.duration_days ? issued.duration_days + '일 이용' : '기간 제한 없음')
       + (issued.expired ? ' · 시작 기한이 지났지만 1번은 자동으로 연장됩니다' : (issued.code_expires_at ? ' · ' + day(issued.code_expires_at) + '까지 시작 가능' : '')) + '</span><span>이 계정 전용 코드(…' + esc(issued.code_hint || '') + ') · 다른 계정에서는 쓸 수 없습니다</span></div>'
-      + (extra ? '<div class="q"><b>' + esc(TIER[issued.tier]) + '는 서비스 ' + need + '개를 쓸 수 있습니다. ' + (need - have) + '개 더 골라 주세요.</b>' + multi((rec && rec.services || []).map(function (s) { return s.key; }), applySel) + '</div>' : '')
+      + (extra ? '<div class="q"><b>' + esc(TIER[issued.tier]) + '는 서비스 ' + need + '개를 쓸 수 있습니다. ' + (need - have) + '개 더 골라 주십시오.</b>' + multi((rec && rec.services || []).map(function (s) { return s.key; }), applySel) + '</div>' : '')
       + '<p class="fine" style="margin-top:10px"><b>안내</b> · ' + RECALL + '</p>'
       + '<div class="act"><button class="bt pri" data-a="redeem">지금 바로 시작하기</button><button class="x" data-a="close">나중에 시작하겠습니다</button></div>');
   }
@@ -199,18 +199,18 @@
     if (a === 'issue') return issue('custom', Object.keys(sel).filter(function (k) { return sel[k]; }));
     if (a === 'apply') return vIssued();
     if (a === 'redeem') return redeem();
-    if (a === 'chat') { if (!chat()) msg('메신저를 열지 못했습니다. admin@datasmith.co.kr 로 보내 주세요.'); return; }
+    if (a === 'chat') { if (!chat()) msg('메신저를 열지 못했습니다. admin@datasmith.co.kr 로 보내 주십시오.'); return; }
     if (a === 'reload') return location.reload();
   }
   function keepText() { var t = document.getElementById('ds-te-imp'); if (t) form.improve = t.value; var n = document.getElementById('ds-te-krw'); if (n) form.krw = n.value; }
-  function lock(on, btn) { busyNow = on; if (btn) { btn.disabled = on; if (on) { btn.dataset.t = btn.textContent; btn.textContent = '잠시만요…'; } else if (btn.dataset.t) btn.textContent = btn.dataset.t; } }
+  function lock(on, btn) { busyNow = on; if (btn) { btn.disabled = on; if (on) { btn.dataset.t = btn.textContent; btn.textContent = '잠시만 기다려 주십시오…'; } else if (btn.dataset.t) btn.textContent = btn.dataset.t; } }
   function submit() {
     keepText();
-    if (!form.ease) return msg('사용 편의를 골라 주세요.');
-    if (!form.band) return msg('희망 금액을 골라 주세요.');
+    if (!form.ease) return msg('사용 편의를 골라 주십시오.');
+    if (!form.band) return msg('희망 금액을 골라 주십시오.');
     var krw = form.band === 'custom' ? Math.round(Number(form.krw)) : null;
-    if (form.band === 'custom' && !(krw >= 0 && krw <= 1000000)) return msg('월 금액을 0~1,000,000원 사이로 적어 주세요.');
-    if (!favList().length) return msg('관심 있는 서비스를 1개 이상 골라 주세요.');
+    if (form.band === 'custom' && !(krw >= 0 && krw <= 1000000)) return msg('월 금액을 0~1,000,000원 사이로 적어 주십시오.');
+    if (!favList().length) return msg('관심 있는 서비스를 1개 이상 골라 주십시오.');
     var btn = root.querySelector('[data-a="submit"]'); lock(true, btn);
     sb.rpc('ds_trial_survey_submit', { p_ease: form.ease, p_price_band: form.band, p_price_krw: krw, p_fav: favList().join(','), p_improve: (form.improve || '').slice(0, 500) || null, p_app_version: String(window.DATASMITH_VERSION || '').slice(0, 20) || null })
       .then(function (r) { lock(false, btn); if (r.error) return msg(errText(r.error)); if (r.data && r.data.error) return blocked(r.data.error); rec = r.data; if (rec && rec.already_issued) return refresh(); vRec(); }, function (x) { lock(false, btn); msg(errText(x)); });

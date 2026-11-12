@@ -55,13 +55,13 @@
           if (ms == null) return;
           var key = 'pet:vax2:' + pet.id + ':' + (v.id || v.key) + ':' + next.getFullYear() + '-' + pad(next.getMonth() + 1) + '-' + pad(next.getDate()) + ':' + (days < 0 ? 'o' : 'd') + ms;
           var nm = pet.name, vn = v.name || '예방접종', title, msg;
-          if (days < 0) { title = nm + '의 ' + vn + ' 접종일이 ' + (-days) + '일 지났습니다'; msg = '시간 될 때 병원에 같이 다녀올까요? 다녀오셨다면 접종 기록만 남겨 주세요.'; }
-          else if (days === 0) { title = '오늘은 ' + nm + '의 ' + vn + ' 접종일입니다'; msg = '씩씩하게 다녀오면 간식과 칭찬을 듬뿍 챙겨 주세요.'; }
-          else if (days === 1) { title = nm + '의 ' + vn + ' 접종이 내일입니다'; msg = '오늘은 푹 쉬고, 내일 병원에서 만납니다. 간식도 살짝 챙겨 가요.'; }
-          else if (days <= 3) { title = nm + '의 ' + vn + ' 접종이 ' + days + '일 남았습니다'; msg = '병원 예약은 해 두셨나요? 잊지 않게 살짝 알려드립니다.'; }
-          else if (days <= 7) { title = nm + '의 ' + vn + ' 접종이 ' + days + '일 남았습니다'; msg = '이번 주 안에 병원에 전화 한 통 걸어 볼까요?'; }
+          if (days < 0) { title = nm + '의 ' + vn + ' 접종일이 ' + (-days) + '일 지났습니다'; msg = '시간 될 때 병원에 같이 다녀오시겠습니까? 다녀오셨다면 접종 기록만 남겨 주십시오.'; }
+          else if (days === 0) { title = '오늘은 ' + nm + '의 ' + vn + ' 접종일입니다'; msg = '씩씩하게 다녀오면 간식과 칭찬을 듬뿍 챙겨 주십시오.'; }
+          else if (days === 1) { title = nm + '의 ' + vn + ' 접종이 내일입니다'; msg = '오늘은 푹 쉬고, 내일 병원에서 만납니다. 간식도 살짝 챙겨 가 보십시오.'; }
+          else if (days <= 3) { title = nm + '의 ' + vn + ' 접종이 ' + days + '일 남았습니다'; msg = '병원 예약은 해 두셨습니까? 잊지 않게 살짝 알려드립니다.'; }
+          else if (days <= 7) { title = nm + '의 ' + vn + ' 접종이 ' + days + '일 남았습니다'; msg = '이번 주 안에 병원에 전화 한 통 걸어 보시겠습니까?'; }
           else if (days <= 14) { title = nm + '의 ' + vn + ' 접종이 ' + days + '일 남았습니다'; msg = '접종일이 2주 안쪽으로 다가왔습니다. 미리 예약해 두면 마음이 한결 편합니다.'; }
-          else { title = nm + '의 ' + vn + ' 접종이 ' + days + '일 남았습니다'; msg = '아직 여유가 있지만, 달력에 슬쩍 적어 둘까요?'; }
+          else { title = nm + '의 ' + vn + ' 접종이 ' + days + '일 남았습니다'; msg = '아직 여유가 있지만, 달력에 슬쩍 적어 두시겠습니까?'; }
           push({ type: days < 0 ? 'vax_overdue' : 'vax_soon', title: title,
             body: msg + ' 예정일 ' + fmt(next) + (v.hospital ? ' · ' + v.hospital : ''),
             href: '/pet/', dedupe: key, important: days <= 1 });
@@ -74,9 +74,9 @@
           var walked = (S.walks || []).some(function (w) { var d = new Date(w.start); return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate(); });
           if (hr >= 10 && hr < 21 && !walked) {
             var pick = [
-              ['잠깐 콧바람 쐬러 나가볼까요?', '오늘은 아직 산책 기록이 없습니다. ' + pet.name + '가 문 앞에서 꼬리를 흔들고 있을지도 모릅니다.'],
-              [pet.name + '가 산책을 기다리고 있을지도 모릅니다', '10분만 걸어도 기분이 한결 좋아집니다. 오늘 콧바람 한 번 쐬어 줄까요?'],
-              ['오늘 산책은 아직입니다', '날씨 좋을 때 동네 한 바퀴 어때요? ' + pet.name + '가 킁킁 냄새 맡는 시간도 소중합니다.']
+              ['잠깐 콧바람 쐬러 나가보시겠습니까?', '오늘은 아직 산책 기록이 없습니다. ' + pet.name + '가 문 앞에서 꼬리를 흔들고 있을지도 모릅니다.'],
+              [pet.name + '가 산책을 기다리고 있을지도 모릅니다', '10분만 걸어도 기분이 한결 좋아집니다. 오늘 콧바람 한 번 쐬어 주시겠습니까?'],
+              ['오늘 산책은 아직입니다', '날씨 좋을 때 동네 한 바퀴 어떻습니까? ' + pet.name + '가 킁킁 냄새 맡는 시간도 소중합니다.']
             ][now.getDate() % 3];
             push({ type: 'walk_nudge', title: pick[0], body: pick[1], href: '/pet/', dedupe: 'pet:walk:' + pet.id + ':' + kd, important: false });
           }

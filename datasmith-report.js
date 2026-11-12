@@ -1,4 +1,4 @@
-/* DATASMITH 오류 보고 — 화면에 「못했어요·실패」 같은 문구가 뜨면 그 옆에 「DATASMITH팀에 보고하기」 버튼을 보여 줍니다.
+/* DATASMITH 오류 보고 — 화면에 「못했습니다·실패」 같은 문구가 뜨면 그 옆에 「DATASMITH팀에 보고하기」 버튼을 보여 줍니다.
  *  - 이용자가 버튼을 누르고, 보낼 내용을 확인한 뒤 「보내기」를 눌러야만 전송됩니다. (자동 전송 없음)
  *  - 보내는 내용: 화면 문구, 서비스·화면 주소(경로만), 앱 버전, 오류 메시지·코드 위치, 실패한 요청(주소 경로·상태·오류 문구), 브라우저 종류, 계정 ID.
  *    이메일 주소·비밀번호·입력한 내용·주소 뒤 인자(쿼리)·토큰은 보내지 않고, 보일 법한 값은 가려서 보냅니다.
@@ -112,7 +112,7 @@
           c.rpc('ds_error_report', { p_service: r.service, p_page: r.page, p_version: r.version, p_message: r.message, p_code: r.code, p_request: r.request, p_env: r.env }).then(function (res) {
             if (res && res.error) {
               var m = String(res.error.message || '');
-              if (/RATE_LIMITED/.test(m)) st.textContent = '짧은 시간에 여러 번 보냈습니다. 잠시 뒤에 다시 눌러 주세요.';
+              if (/RATE_LIMITED/.test(m)) st.textContent = '짧은 시간에 여러 번 보냈습니다. 잠시 뒤에 다시 눌러 주십시오.';
               else st.textContent = '접수하지 못했습니다. 메일 앱으로 대신 보낼 수 있습니다.';
               if (!/RATE_LIMITED/.test(m)) viaMail(); else go.disabled = false;
               return;
@@ -131,7 +131,7 @@
   function chip(msg) {
     css(); var old = document.getElementById('ds-rp-chip'); if (old) old.remove();
     var c = document.createElement('div'); c.id = 'ds-rp-chip';
-    c.innerHTML = '<span>문제가 계속되나요?</span><button type="button" class="go">DATASMITH팀에 보고하기</button><button type="button" class="x" aria-label="닫기">×</button>';
+    c.innerHTML = '<span>문제가 계속됩니까?</span><button type="button" class="go">DATASMITH팀에 보고하기</button><button type="button" class="x" aria-label="닫기">×</button>';
     c.querySelector('.go').onclick = function () { c.remove(); open(msg); };
     c.querySelector('.x').onclick = function () { c.remove(); };
     document.body.appendChild(c); setTimeout(function () { if (c.parentNode) c.remove(); }, 15000);

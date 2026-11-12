@@ -98,7 +98,7 @@
     document.addEventListener('keydown', onKey, true);
     o.addEventListener('mousedown', function (e) { if (e.target === o) close(); });
     o.querySelector('#ds-intro-x').onclick = close;
-    (function () { var v = o.querySelector('.vbox video'); if (v) v.addEventListener('error', function () { var pp = o.querySelector('.vbox p'); if (pp) pp.textContent = '영상을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.'; }); })();
+    (function () { var v = o.querySelector('.vbox video'); if (v) v.addEventListener('error', function () { var pp = o.querySelector('.vbox p'); if (pp) pp.textContent = '영상을 불러오지 못했습니다. 잠시 후 다시 시도해 주십시오.'; }); })();
     var st = o.querySelector('#ds-intro-st'), go = o.querySelector('#ds-intro-go');
     function set(cls, title, sub, label, fn) {
       if (cur !== sv) return;
@@ -113,7 +113,7 @@
     try { go.focus(); } catch (e) {}
 
     withSb(function (sb) {
-      if (!sb) return set('no', '확인하지 못했습니다', '연결 상태를 확인하고 다시 해 주세요. 바로가기를 눌러도 서비스 입구에서 권한을 다시 확인합니다.', '바로가기', enter);
+      if (!sb) return set('no', '확인하지 못했습니다', '연결 상태를 확인하고 다시 해 주십시오. 바로가기를 눌러도 서비스 입구에서 권한을 다시 확인합니다.', '바로가기', enter);
       sb.auth.getSession().then(function (r) {
         var ses = r && r.data && r.data.session;
         if (!ses) return set('no', '로그인이 필요합니다', '로그인하면 내 멤버십으로 이용할 수 있는지 보여 드립니다.', '로그인', toLogin);
@@ -130,10 +130,10 @@
           noAccess();
           function noAccess() {
           var only = sv.tierOnly ? esc(TIER_KO[sv.tierOnly] || sv.tierOnly) + ' 등급 전용 서비스입니다. ' : '';
-          set('no', '이용 불가', only + '현재 멤버십' + (tier ? '(' + esc(tier) + ')' : '') + '으로는 이 서비스를 이용할 수 없습니다. 플랜을 업그레이드하거나 이용 코드를 입력해 주세요.', '플랜 업그레이드', toPlans);
+          set('no', '이용 불가', only + '현재 멤버십' + (tier ? '(' + esc(tier) + ')' : '') + '으로는 이 서비스를 이용할 수 없습니다. 플랜을 업그레이드하거나 이용 코드를 입력해 주십시오.', '플랜 업그레이드', toPlans);
           }
         });
-      }).catch(function () { set('no', '확인하지 못했습니다', '연결 상태를 확인하고 다시 해 주세요. 바로가기를 눌러도 서비스 입구에서 권한을 다시 확인합니다.', '바로가기', enter); });
+      }).catch(function () { set('no', '확인하지 못했습니다', '연결 상태를 확인하고 다시 해 주십시오. 바로가기를 눌러도 서비스 입구에서 권한을 다시 확인합니다.', '바로가기', enter); });
     });
   }
 

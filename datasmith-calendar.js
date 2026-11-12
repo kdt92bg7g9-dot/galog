@@ -286,7 +286,7 @@
   }
 
   function toast(m) { try { if (window.DS_TOAST) return window.DS_TOAST(m); } catch (e) {} var t = document.createElement('div'); t.textContent = m; t.setAttribute('role', 'status'); t.style.cssText = 'position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9500;background:var(--white);color:var(--coal);padding:10px 16px;border-radius:12px;font-size:12.5px;max-width:86vw'; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2400); }
-  function errText(e) { var m = String((e && (e.message || e.code)) || ''); if (/CAL_LIMIT/.test(m)) return '내 일정은 3,000개까지 저장할 수 있습니다.'; if (/CAL_EMPTY/.test(m)) return '내용을 적어 주십시오.'; if (/network|fetch|Load failed/i.test(m)) return '저장하지 못했습니다. 연결을 확인하고 다시 눌러 주세요.'; return '저장하지 못했습니다. 잠시 후 다시 눌러 주세요.'; }
+  function errText(e) { var m = String((e && (e.message || e.code)) || ''); if (/CAL_LIMIT/.test(m)) return '내 일정은 3,000개까지 저장할 수 있습니다.'; if (/CAL_EMPTY/.test(m)) return '내용을 적어 주십시오.'; if (/network|fetch|Load failed/i.test(m)) return '저장하지 못했습니다. 연결을 확인하고 다시 눌러 주십시오.'; return '저장하지 못했습니다. 잠시 후 다시 눌러 주십시오.'; }
 
   /* 날짜를 골라 그 주로 바로 이동(일정 옆 「2026년 9월 ▾」) — 2026-11-12 대표 지시 */
   function goDate(v) {
@@ -383,7 +383,7 @@
           var over = Math.max(0, add.length - 500); add = add.slice(0, 500);
           if (cur.length + add.length > 3000) { toast('내 일정은 3,000개까지 저장할 수 있습니다. 지금 ' + cur.length + '개가 있습니다.'); return; }
           if (!add.length) { toast('새로 더할 일정이 없습니다(' + dup + '개는 이미 있습니다).'); return; }
-          if (!window.confirm('일정 ' + add.length + '개를 내 일정에 더합니다.' + (dup ? '\n이미 있는 ' + dup + '개는 건너뜁니다.' : '') + (p.recurring ? '\n반복 일정 ' + p.recurring + '개는 첫 번째 날만 들어옵니다.' : '') + (over ? '\n한 번에 500개까지라 ' + over + '개는 다음에 다시 불러와 주세요.' : '') + '\n\n더할까요?')) return;
+          if (!window.confirm('일정 ' + add.length + '개를 내 일정에 더합니다.' + (dup ? '\n이미 있는 ' + dup + '개는 건너뜁니다.' : '') + (p.recurring ? '\n반복 일정 ' + p.recurring + '개는 첫 번째 날만 들어옵니다.' : '') + (over ? '\n한 번에 500개까지라 ' + over + '개는 다음에 다시 불러와 주십시오.' : '') + '\n\n더하시겠습니까?')) return;
           var rows = add.map(function (x) { return { user_id: H.uid, day: x.day, kind: 'event', title: x.title, body: '', at_time: x.at_time }; }), done = 0;
           (function next() {
             var part = rows.splice(0, 100); if (!part.length) { toast('일정 ' + done + '개를 불러왔습니다.'); render(); return; }

@@ -22,7 +22,7 @@
 // ------------------------------------------------------------
 // 의존성 설치 (로컬에서 zip 배포 시): netlify/functions 아래에서
 //   npm init -y && npm install nodemailer
-// Git 연동 배포 시는 package.json 의 dependencies 로 넣어주세요.
+// Git 연동 배포 시는 package.json 의 dependencies 로 넣어주십시오.
 // ============================================================
 
 const nodemailer = require("nodemailer");
@@ -61,7 +61,7 @@ function buildMail(kind, p) {
         "<p><b>" + esc(item || "이력서 항목") + "</b> 항목에 대해 열람자가 추가 정보를 요청했습니다.</p>" +
         "<p><b>요청자:</b> " + esc(p.requester_email || "") + "<br/>" +
         "<b>요청 내용:</b></p><p style=\"background:#F7F8FA;border:1px solid #E5E9F1;border-radius:8px;padding:12px;white-space:pre-wrap;\">" + esc(p.message || "") + "</p>" +
-        "<p>추가 정보를 보완한 뒤 관리자 콘솔 ▸ 정보 요청에서 “추가 정보 보완 완료”를 눌러 요청자에게 알림해 주세요.</p>"
+        "<p>추가 정보를 보완한 뒤 관리자 콘솔 ▸ 정보 요청에서 “추가 정보 보완 완료”를 눌러 요청자에게 알림해 주십시오.</p>"
       )
     };
   }
@@ -70,7 +70,7 @@ function buildMail(kind, p) {
     html: html(
       "추가 정보 보완 완료 (Additional Information Provided)",
       "<p>요청하셨던 <b>" + esc(item || "이력서 항목") + "</b> 항목의 추가 정보 보완이 완료되었습니다.</p>" +
-      "<p>이력서를 열람하시어 관련 사항을 확인해 주세요.</p>"
+      "<p>이력서를 열람하시어 관련 사항을 확인해 주십시오.</p>"
     )
   };
 }

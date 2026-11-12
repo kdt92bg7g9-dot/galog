@@ -119,7 +119,7 @@
   document.addEventListener('change', function (e) {
     if (!(e.target && e.target.hasAttribute && e.target.hasAttribute('data-wmlive')) || !S.walkActive) return;
     var out = []; document.querySelectorAll('input[data-wmlive]:checked').forEach(function (i) { out.push(i.value); });
-    if (!out.length) { e.target.checked = true; toast('1마리 이상 골라 주세요'); return; }
+    if (!out.length) { e.target.checked = true; toast('1마리 이상 골라 주십시오'); return; }
     S.walkActive.petIds = out; if (!S.walkActive.party) remember(out);
   });
 

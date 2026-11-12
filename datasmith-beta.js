@@ -19,7 +19,7 @@
     'DATASMITH는 정식 오픈을 준비하는 <b>오픈 베타 테스트(OBT)</b> 중입니다. 누구나 가입해 무료로 써 볼 수 있는 시험 운영 단계입니다. 정식 오픈 전까지는 아래 점들을 미리 알려드립니다.',
     '기능과 화면이 미리 알림 없이 바뀌거나, 서비스가 잠시 멈출 수 있습니다.',
     '<b>내 데이터는 베타 기간에도 똑같이 지킵니다.</b> 계정마다 따로 저장해서 나만 볼 수 있고, 관리 화면에서도 이메일 같은 개인정보는 가려서 다룹니다. 다만 베타 서비스라 오류나 장애로 기록이 사라지거나 바뀌는 일을 완전히 막지는 못하며, 그때의 책임은 <a href="/policies/terms.html">이용약관 제21조</a>에 따라 제한됩니다(운영자의 고의나 중대한 과실은 법에 따라 책임집니다).',
-    '중요한 기록은 「내 계정 → 통합 백업」으로 내려받아 따로 보관해 주세요. 불편한 점은 <a href="#" data-ds-beta-chat>화면 아래 문의 창</a>이나 <a href="mailto:admin@datasmith.co.kr?subject=%5BDATASMITH%20%EB%B2%A0%ED%83%80%20%EC%9D%98%EA%B2%AC%5D">admin@datasmith.co.kr</a>로 알려 주시면 큰 도움이 됩니다.'
+    '중요한 기록은 「내 계정 → 통합 백업」으로 내려받아 따로 보관해 주십시오. 불편한 점은 <a href="#" data-ds-beta-chat>화면 아래 문의 창</a>이나 <a href="mailto:admin@datasmith.co.kr?subject=%5BDATASMITH%20%EB%B2%A0%ED%83%80%20%EC%9D%98%EA%B2%AC%5D">admin@datasmith.co.kr</a>로 알려 주시면 큰 도움이 됩니다.'
   ];
 
   /* 앱처럼 쓰기 안내 — DATASMITH는 웹 애플리케이션이라 앱스토어·구글 플레이에 없습니다. 홈 화면·즐겨찾기 추가를 권합니다. */
@@ -29,8 +29,8 @@
   var INSTALLED = false;
   try { INSTALLED = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) {}
   var INS_BTN = MOBILE ? '홈 화면에 추가하기' : '즐겨찾기에 추가하기';
-  var INS_STEPS = IOS ? '<b>iPhone·iPad</b> — 브라우저 아래(또는 위)의 공유 버튼(네모에 위쪽 화살표)을 누르고, 아래로 내려서 「홈 화면에 추가」를 눌러 주세요.'
-    : ANDROID ? '<b>Android</b> — 브라우저 오른쪽 위 메뉴(점 세 개)에서 「홈 화면에 추가」(또는 「앱 설치」)를 눌러 주세요.'
+  var INS_STEPS = IOS ? '<b>iPhone·iPad</b> — 브라우저 아래(또는 위)의 공유 버튼(네모에 위쪽 화살표)을 누르고, 아래로 내려서 「홈 화면에 추가」를 눌러 주십시오.'
+    : ANDROID ? '<b>Android</b> — 브라우저 오른쪽 위 메뉴(점 세 개)에서 「홈 화면에 추가」(또는 「앱 설치」)를 눌러 주십시오.'
     : '<b>PC</b> — ' + (MAC ? '⌘(Cmd)+D' : 'Ctrl+D') + ' 를 누르면 즐겨찾기에 추가됩니다. Chrome·Edge는 주소창 오른쪽의 설치 아이콘으로 앱처럼 설치할 수도 있습니다.';
 
   function css() {
@@ -99,14 +99,14 @@
     document.body.appendChild(b);
   }
 
-  /* 홈 인사말 「안녕하세요, 이름님」 → 「안녕하세요, [베타테스터] 이름님」 */
+  /* 홈 인사말 「안녕하십시오, 이름님」 → 「안녕하십시오, [베타테스터] 이름님」 */
   function greet() {
     var g = document.getElementById('os-greet'); if (!g || g.__beta) return;
     function fix() {
       if (g.querySelector('.ds-beta-tag')) return;
-      var m = /^안녕하세요, (.+)님$/.exec(g.textContent || ''); if (!m) return;
+      var m = /^안녕하십시오, (.+)님$/.exec(g.textContent || ''); if (!m) return;
       var tag = document.createElement('span'); tag.className = 'ds-beta-tag'; tag.textContent = LABEL;
-      g.textContent = ''; g.appendChild(document.createTextNode('안녕하세요, ')); g.appendChild(tag); g.appendChild(document.createTextNode(' ' + m[1] + '님'));
+      g.textContent = ''; g.appendChild(document.createTextNode('안녕하십시오, ')); g.appendChild(tag); g.appendChild(document.createTextNode(' ' + m[1] + '님'));
     }
     g.__beta = 1; fix();
     new MutationObserver(function () { if (!g.querySelector('.ds-beta-tag')) fix(); }).observe(g, { childList: true, characterData: true, subtree: true });

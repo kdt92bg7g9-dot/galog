@@ -144,8 +144,8 @@
         return arow(esc(r.label), '', pc, col, '<b>먹인 것</b> ' + esc(r.foods.join(', ')) + '<br>급여 ' + r.n + '회 중 ' + r.hit + '회 뒤 증상 · 증상 ' + r.sy + '건' + (r.alsoTxt ? '<br>늘 함께 먹어서 구분이 안 되는 성분: ' + esc(r.alsoTxt) : ''));
       }).join('') + '</div>';
       var top = C.rows[0];
-      if (C.level >= 1 && top.lift >= 0.15) h += '<div class="alert" style="margin:12px 0 0"><span class="ai">i</span><div><b>' + esc(top.label) + '</b> 성분이 든 급여 뒤에 증상이 더 자주 나타났습니다. 그 성분이 없는 사료·간식으로 2주 정도 바꿔 비교해 보세요.</div></div>';
-      if (C.base >= 0.85) h += '<p class="tiny muted" style="margin-top:8px;line-height:1.6">거의 모든 급여 뒤에 증상이 기록돼서 성분을 구분하기 어렵습니다. 증상이 없던 날의 급여도 함께 쌓아 주세요.</p>';
+      if (C.level >= 1 && top.lift >= 0.15) h += '<div class="alert" style="margin:12px 0 0"><span class="ai">i</span><div><b>' + esc(top.label) + '</b> 성분이 든 급여 뒤에 증상이 더 자주 나타났습니다. 그 성분이 없는 사료·간식으로 2주 정도 바꿔 비교해 보십시오.</div></div>';
+      if (C.base >= 0.85) h += '<p class="tiny muted" style="margin-top:8px;line-height:1.6">거의 모든 급여 뒤에 증상이 기록돼서 성분을 구분하기 어렵습니다. 증상이 없던 날의 급여도 함께 쌓아 주십시오.</p>';
     }
     h += factorsHtml(F);
     return h + note(C) + '</div>';
@@ -170,7 +170,7 @@
     return h;
   }
   function note(C) {
-    var L = ['데이터가 아직 적어서 참고용으로만 봐 주세요', '어느 정도 쌓였습니다 — 더 쌓일수록 정확해집니다', '충분히 쌓여서 비교적 믿고 볼 수 있습니다'][C.level];
+    var L = ['데이터가 아직 적어서 참고용으로만 봐 주십시오', '어느 정도 쌓였습니다 — 더 쌓일수록 정확해집니다', '충분히 쌓여서 비교적 믿고 볼 수 있습니다'][C.level];
     function pg(k, v, g) { var w = Math.max(4, Math.min(100, Math.round(v / g * 100))); return '<span class="cr-pg"><span>' + k + '</span><b>' + v + '<small>/' + g + '</small></b><i><u style="width:' + w + '%"></u></i></span>'; }
     return '<div style="position:relative;margin-top:14px;padding:10px 12px;border-radius:12px;background:var(--panel,rgba(127,127,127,.08));font-size:12px;line-height:1.5"><div style="display:flex;align-items:center;gap:6px"><b style="flex:1">' + L + '</b>' +
       '<details class="cr-i cr-in cr-r"><summary aria-label="설명 보기">i</summary><div class="tiny muted">기록이 많을수록 분석 결과가 더 정확해집니다. 최근 ' + SPAN + '일 기준입니다.<br>분석에 쓰는 기록: 급여(사료·간식·수제) · 행동 · 급여 뒤 반응 · 배변 · 배뇨 · 음수량 · 산책' + (C.srcTxt ? ' — 증상 중 ' + C.srcTxt : '') + '<br>같은 성분을 먹은 날과 안 먹은 날이 골고루 있고, 사료·간식 조합이 다양할수록 구분이 잘 됩니다. 함께 먹은 성분은 따로 가리기 어렵습니다.</div></details></div>' +

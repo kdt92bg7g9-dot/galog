@@ -116,9 +116,9 @@
     var has = function (a) { return a.filter(function (p) { return cnt[p]; }).length; };
     var tips = [];
     if (has(['앞발', '뒷발']) && has(['귀', '얼굴·눈'])) tips.push('발과 귀·얼굴을 함께 긁거나 핥는 패턴은 음식·환경 알러지에서 흔한 부위입니다.');
-    else if (has(['앞발', '뒷발']) >= 1) tips.push('발을 자주 핥거나 긁는다면 음식·환경 알러지, 산책 후 이물질·습기도 함께 살펴보세요.');
-    if (has(['귀']) && !has(['앞발', '뒷발'])) tips.push('귀를 자꾸 긁으면 귓속 염증(외이염)일 수 있습니다. 귀 안쪽 냄새와 분비물을 확인해 보세요.');
-    if (has(['엉덩이', '꼬리 뿌리'])) tips.push('엉덩이·꼬리 뿌리는 벼룩 알러지나 항문낭 불편에서도 자주 나타납니다. 음식 외 원인도 확인해 보세요.');
+    else if (has(['앞발', '뒷발']) >= 1) tips.push('발을 자주 핥거나 긁는다면 음식·환경 알러지, 산책 후 이물질·습기도 함께 살펴보십시오.');
+    if (has(['귀']) && !has(['앞발', '뒷발'])) tips.push('귀를 자꾸 긁으면 귓속 염증(외이염)일 수 있습니다. 귀 안쪽 냄새와 분비물을 확인해 보십시오.');
+    if (has(['엉덩이', '꼬리 뿌리'])) tips.push('엉덩이·꼬리 뿌리는 벼룩 알러지나 항문낭 불편에서도 자주 나타납니다. 음식 외 원인도 확인해 보십시오.');
     if (has(['겨드랑이', '사타구니', '가슴·배'])) tips.push('겨드랑이·사타구니·배는 피부가 얇아서 접촉·환경 알러지 반응이 먼저 보이는 부위입니다.');
     return tips;
   }
@@ -151,7 +151,7 @@
     var week = ev.filter(function (e) { return Date.now() - new Date(e.ts) < 7 * DAY; });
     var h = '<div class="sec-head"><h2>행동 기록 · 알러지 분석</h2><span class="rule"></span><span class="side"><button class="linkbtn" data-bh="open">＋ 행동 기록</button></span></div><div class="card" style="padding:16px 18px">';
     if (!ev.length) {
-      return h + '<div class="empty" style="padding:18px"><p>긁거나 핥는 모습을 보면 버튼 한 번으로 시간을 남겨 두세요.<br>급여 기록과 함께 보고 어떤 성분이 의심되는지 알려 드립니다.</p>' +
+      return h + '<div class="empty" style="padding:18px"><p>긁거나 핥는 모습을 보면 버튼 한 번으로 시간을 남겨 두십시오.<br>급여 기록과 함께 보고 어떤 성분이 의심되는지 알려 드립니다.</p>' +
         '<button class="btn btn-primary btn-sm" style="margin-top:10px" data-bh="open">행동 기록하기</button></div></div>';
     }
     var byKind = {}; week.forEach(function (e) { byKind[e.kind] = (byKind[e.kind] || 0) + 1; });
@@ -170,7 +170,7 @@
           return arow(esc(x.label), oneFood && s4.length > 1 ? '' : esc(x.food), x.pct, x.pct >= 50 ? 'var(--signal,#d4472a)' : x.pct >= 25 ? '#C2600F' : 'var(--ok,#2f8f5f)', x.why ? esc(x.why) : '');
         }).join('') + '</div>';
       } else {
-        h += '<p style="margin:8px 0;font-size:13px;line-height:1.65">이 반응 전 72시간 안에 알러지 후보 성분이 든 급여 기록이 없습니다. 빠뜨린 급여가 있다면 성분까지 추가해 주세요. 더 정확해집니다. 기록이 맞다면 건조함·벼룩·산책 환경 등 음식 말고 다른 원인도 살펴보세요.</p>';
+        h += '<p style="margin:8px 0;font-size:13px;line-height:1.65">이 반응 전 72시간 안에 알러지 후보 성분이 든 급여 기록이 없습니다. 빠뜨린 급여가 있다면 성분까지 추가해 주십시오. 더 정확해집니다. 기록이 맞다면 건조함·벼룩·산책 환경 등 음식 말고 다른 원인도 살펴보십시오.</p>';
       }
     } else {
       h += '<p style="font-size:13px;line-height:1.65;margin:4px 0">최근 3일 안에 새 행동 기록이 없습니다. 마지막 기록은 ' + ago(Date.now() - new Date(ev[0].ts)) + '입니다.</p>';
@@ -210,7 +210,7 @@
   function chip(label, on, attrs) { return '<button type="button" class="btn btn-sm ' + (on ? 'btn-primary' : 'btn-line') + '" ' + attrs + '>' + label + '</button>'; }
   function kindSheet() {
     cur = null;
-    openSheet('<div class="sheet-grab"></div><div class="sheet-head"><div class="t">지금 무엇을 하나요?</div><button class="icon-btn" style="margin-left:auto" data-act="close-sheet">✕</button></div>' +
+    openSheet('<div class="sheet-grab"></div><div class="sheet-head"><div class="t">지금 무엇을 합니까?</div><button class="icon-btn" style="margin-left:auto" data-act="close-sheet">✕</button></div>' +
       '<div class="sheet-body" style="padding-bottom:18px"><p class="tiny muted" style="margin:0 0 10px">누르면 바로 지금 시각으로 저장됩니다. 부위는 다음 화면에서 고를 수 있습니다.</p><div class="quick-grid">' +
       KINDS.map(function (x) { return '<button class="qbtn" data-bh="kind" data-k="' + esc(x.k) + '"><div class="t">' + esc(x.k) + '</div><div class="d">' + (x.hint || (x.parts ? '탭하면 바로 기록' : '탭하면 바로 기록')) + '</div></button>'; }).join('') + '</div></div>');
   }
@@ -219,7 +219,7 @@
     var K = kindOf(r.kind), d = new Date(r.ts);
     var h = '<div class="sheet-grab"></div><div class="sheet-head"><div class="t">' + esc(r.kind) + ' 기록했습니다 · ' + clock(d) + '</div><button class="icon-btn" style="margin-left:auto" data-bh="done">✕</button></div><div class="sheet-body" style="padding-bottom:18px">';
     if (K.parts) {
-      h += '<div class="tiny muted" style="margin-bottom:6px">어느 부위인가요? (여러 곳 선택 가능)</div>';
+      h += '<div class="tiny muted" style="margin-bottom:6px">어느 부위입니까? (여러 곳 선택 가능)</div>';
       PART_GROUPS.forEach(function (g) {
         h += '<div class="tiny" style="margin:8px 0 4px;color:var(--ink-3)">' + g[0] + '</div><div style="display:flex;flex-wrap:wrap;gap:6px">' +
           g[1].map(function (p) { return chip(p, (r.parts || []).indexOf(p) >= 0, 'data-bh="part" data-p="' + p + '"'); }).join('') + '</div>';
@@ -272,7 +272,7 @@
     else if (a === 'shift') { var r3 = rec(); if (r3) { r3.ts = new Date(Date.now() - Number(el.dataset.m) * 60000).toISOString(); detailSheet(); } }
     else if (a === 'done') { var r4 = rec(); if (r4) { var n = document.getElementById('bhNote'); if (n) r4.note = n.value.trim(); } closeSheet(); cur = null; render(); toast('행동 기록을 저장했습니다'); }
     else if (a === 'cancel') { S.behaviors = list().filter(function (x) { return x.id !== cur; }); cur = null; closeSheet(); render(); toast('기록을 취소했습니다'); }
-    else if (a === 'del') { if (window.confirm('이 기록을 삭제할까요?\n삭제하면 되돌릴 수 없습니다.')) { S.behaviors = list().filter(function (x) { return x.id !== el.dataset.id; }); historyModal(); render(); } }
+    else if (a === 'del') { if (window.confirm('이 기록을 삭제하시겠습니까?\n삭제하면 되돌릴 수 없습니다.')) { S.behaviors = list().filter(function (x) { return x.id !== el.dataset.id; }); historyModal(); render(); } }
     else if (a === 'history') historyModal();
     else if (a === 'detail') detailModal();
   });

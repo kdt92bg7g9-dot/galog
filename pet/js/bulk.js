@@ -354,7 +354,7 @@ window.DS_PET_BULK = (function () {
         + badge + '<span class="b-lab">' + esc(t.label3(Object.assign({}, r.exist, r.rec)) || '(빈 행)') + '</span>'
         + (petTxt ? '<small>→ ' + esc(petTxt) + '</small>' : '')
         + (cf.length ? '<small>' + esc(cf.map(f => f.header).join(',')) + ' 변경</small>' : '') + errs + '</summary>'
-        + '<div class="b-edit">' + (r.op === 'delete' ? '<div class="tiny muted">삭제 표시한 기록입니다. 내용을 바꾸려면 삭제 표시를 지워 주세요.</div>' : t.fields.map(f => '<div class="field" style="margin-top:6px"><label>' + f.header + (f.required ? ' · 필수' : '') + '</label>' + fieldInput(i, f, f.k in r.rec ? r.rec[f.k] : '') + '</div>').join('')) + petSel + '</div></details>';
+        + '<div class="b-edit">' + (r.op === 'delete' ? '<div class="tiny muted">삭제 표시한 기록입니다. 내용을 바꾸려면 삭제 표시를 지워 주십시오.</div>' : t.fields.map(f => '<div class="field" style="margin-top:6px"><label>' + f.header + (f.required ? ' · 필수' : '') + '</label>' + fieldInput(i, f, f.k in r.rec ? r.rec[f.k] : '') + '</div>').join('')) + petSel + '</div></details>';
     }).join('');
     openModal('<div class="m-head"><div><h3>미리보기 · ' + esc(t.label) + '</h3><div class="s">' + esc(PLAN.file || '붙여넣은 데이터') + ' · 스키마 ' + esc(PLAN.schemaVersion) + '</div></div><button class="icon-btn x" data-act="close-modal">✕</button></div>'
       + '<div class="m-body"><div class="b-counts">'
@@ -429,7 +429,7 @@ window.DS_PET_BULK = (function () {
   }
   function rollback(hid) {
     const h = (S.bulkHistory || []).find(x => x.id === hid); if (!h) return;
-    if (!window.confirm('이 작업(' + h.typeLabel + ' · ' + new Date(h.ts).toLocaleString() + ')을 되돌릴까요? 이 변경만 취소됩니다.')) return;
+    if (!window.confirm('이 작업(' + h.typeLabel + ' · ' + new Date(h.ts).toLocaleString() + ')을 되돌리시겠습니까? 이 변경만 취소됩니다.')) return;
     ensurePets();
     h.changes.slice().reverse().forEach(ch => {
       if (ch.op === 'ins') {
@@ -468,7 +468,7 @@ window.DS_PET_BULK = (function () {
   function csvCell(v) { const s = String(v == null ? '' : v); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
   function hasXlsx() { return typeof ExcelJS !== 'undefined'; }
   function downloadXlsx(type) {
-    if (!hasXlsx()) { toast('엑셀 기능을 불러오지 못했습니다. CSV 템플릿을 이용해 주세요'); return; }
+    if (!hasXlsx()) { toast('엑셀 기능을 불러오지 못했습니다. CSV 템플릿을 이용해 주십시오'); return; }
     const t = TYPES[type], wb = new ExcelJS.Workbook();
     const ws = wb.addWorksheet('데이터-' + type);
     ws.addRow(headersFor(type));
@@ -477,15 +477,15 @@ window.DS_PET_BULK = (function () {
     code.addRow(['기록 유형', '필드', '허용값 / 형식']);
     TYPE_ORDER.forEach(k => TYPES[k].fields.forEach(f => code.addRow([TYPES[k].label, f.header, f.type === 'select' ? (f.options || []).join(' / ') : f.type === 'shape' ? '1~7 (7단계 분변 점수)' : f.type === 'bool' ? '예 / 아니오' : f.type === 'datetime' ? 'YYYY-MM-DD HH:MM' : f.type === 'date' ? 'YYYY-MM-DD' : f.type === 'species' ? '강아지 / 고양이 / 조류 / 토끼 / 햄스터 / 파충류 / 물고기 / 기타' : f.type === 'array' ? '쉼표로 구분' : '자유 입력'])));
     const guide = wb.addWorksheet('안내');
-    [['Pet 일괄 편집 파일 안내'], ['1. 데이터 시트의 기존 행을 고치면 그 기록이 바뀝니다 (ID 기준).'], ['2. 새 행을 추가하면 신규 기록으로 등록됩니다 (ID는 비워 두세요).'], ['3. 삭제는 데이터 시트의 삭제 열에 "예"라고 적은 행만 처리됩니다. 행만 지워서는 기록이 삭제되지 않습니다.'], ['4. ID는 임의로 바꾸거나 지우지 마세요.'], ['5. 강아지 열에 지금 선택한 강아지가 아닌 이름을 적으면 그 강아지의 기록으로 연결합니다.'], ['6. 재지 않은 값은 비워 두세요. 빈 값은 추정하지 않습니다.'], ['7. 반영 전에 미리보기에서 검증 결과를 확인하고 승인해야 저장됩니다.'], ['생성: ' + new Date().toISOString().slice(0, 10) + ' · 스키마 ' + SCHEMA_VERSION]].forEach(r => guide.addRow(r));
+    [['Pet 일괄 편집 파일 안내'], ['1. 데이터 시트의 기존 행을 고치면 그 기록이 바뀝니다 (ID 기준).'], ['2. 새 행을 추가하면 신규 기록으로 등록됩니다 (ID는 비워 두십시오).'], ['3. 삭제는 데이터 시트의 삭제 열에 "예"라고 적은 행만 처리됩니다. 행만 지워서는 기록이 삭제되지 않습니다.'], ['4. ID는 임의로 바꾸거나 지우지 마십시오.'], ['5. 강아지 열에 지금 선택한 강아지가 아닌 이름을 적으면 그 강아지의 기록으로 연결합니다.'], ['6. 재지 않은 값은 비워 두십시오. 빈 값은 추정하지 않습니다.'], ['7. 반영 전에 미리보기에서 검증 결과를 확인하고 승인해야 저장됩니다.'], ['생성: ' + new Date().toISOString().slice(0, 10) + ' · 스키마 ' + SCHEMA_VERSION]].forEach(r => guide.addRow(r));
     wb.xlsx.writeBuffer().then(buf => dlBlob('datasmith-pet-' + type + '-' + new Date().toISOString().slice(0, 10) + '.xlsx', new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })));
   }
   function readXlsx(file, typeHint) {
-    if (!hasXlsx()) { toast('엑셀 기능을 불러오지 못했습니다. CSV로 해 주세요'); return; }
+    if (!hasXlsx()) { toast('엑셀 기능을 불러오지 못했습니다. CSV로 해 주십시오'); return; }
     file.arrayBuffer().then(function (buf) { return wb.xlsx.load(buf); }).then(function () {
       let ws = wb.worksheets.find(w => /^데이터-/.test(w.name)) || wb.worksheets[0];
       const m = (ws.name || '').match(/^데이터-(\w+)$/); const type = (m && TYPES[m[1]] ? m[1] : typeHint) || '';
-      if (!type || !TYPES[type]) { toast('유형을 먼저 고른 뒤 다시 해 주세요'); return; }
+      if (!type || !TYPES[type]) { toast('유형을 먼저 고른 뒤 다시 해 주십시오'); return; }
       const rows = [];
       ws.eachRow(function (row, rn) {
         if (rn === 1) return;
@@ -502,35 +502,35 @@ window.DS_PET_BULK = (function () {
   function buildPrompt(type) {
     const t = TYPES[type];
     const L = [];
-    L.push('당신은 반려동물 건강 기록 데이터를 정리하는 도우미입니다. 사용자가 제공한 자료(엑셀·CSV·문서·메모)에서 아래 규칙에 따라 Pet 등록용 JSON 배열만 출력하세요. 설명·주석 없이 JSON만 출력합니다.');
+    L.push('당신은 반려동물 건강 기록 데이터를 정리하는 도우미입니다. 사용자가 제공한 자료(엑셀·CSV·문서·메모)에서 아래 규칙에 따라 Pet 등록용 JSON 배열만 출력하십시오. 설명·주석 없이 JSON만 출력합니다.');
     L.push('');
     L.push('[출력 형식] JSON 배열. 각 행 예시: {"강아지": "몽치", "필드명": "값", ...}');
     L.push('[대상 유형] ' + t.label + ' (데이터 유형 키: ' + type + ' · 스키마 ' + SCHEMA_VERSION + ')');
     L.push('');
-    L.push('[필드 정의] 각 행에 다음 필드를 사용하세요. 아래에 없는 필드를 새로 만들지 마세요.');
+    L.push('[필드 정의] 각 행에 다음 필드를 사용하십시오. 아래에 없는 필드를 새로 만들지 마십시오.');
     t.fields.forEach(f => {
       const req = f.required ? '필수' : '선택';
       const fmt = f.type === 'datetime' ? 'YYYY-MM-DD HH:MM' : f.type === 'date' ? 'YYYY-MM-DD' : f.type === 'number' ? '숫자' : f.type === 'bool' ? '예/아니오' : f.type === 'select' ? '허용값: ' + (f.options || []).join('/') : f.type === 'shape' ? '1~7 숫자(7단계 분변 점수)' : f.type === 'species' ? '강아지/고양이/조류/토끼/햄스터/파충류/물고기/기타' : f.type === 'array' ? '쉼표 구분 목록' : '텍스트';
       L.push('- ' + f.header + ' (' + req + ', ' + fmt + ')');
     });
-    L.push('- 강아지 (선택): 여러 강아지 자료가 섞여 있을 때만 행마다 표시. 한 강아지뿐이면 생략하세요.');
+    L.push('- 강아지 (선택): 여러 강아지 자료가 섞여 있을 때만 행마다 표시. 한 강아지뿐이면 생략하십시오.');
     L.push('- ID (선택): 원본 자료에 기존 기록 ID가 있을 때만. 새 기록은 비웁니다.');
     L.push('');
     L.push('[규칙]');
-    L.push('1. 원본 자료에 실제로 있는 값만 옮기세요. 없는 값을 추정·생성하지 마세요.');
-    L.push('2. 색상·상태·방법 등은 위 허용값 중 가장 가까운 것으로만 표기하고, 대응값이 없으면 비워 두세요.');
-    L.push('3. 날짜 형식은 반드시 표기된 형식으로 통일하세요.');
-    L.push('4. 판단이 어려운 행은 해당 필드를 비워 두고 {"확인필요": "내용"} 하나만 추가하세요.');
-    L.push('5. 개인 식별 정보(이메일·전화번호 등)는 제거하세요.');
+    L.push('1. 원본 자료에 실제로 있는 값만 옮기십시오. 없는 값을 추정·생성하지 마십시오.');
+    L.push('2. 색상·상태·방법 등은 위 허용값 중 가장 가까운 것으로만 표기하고, 대응값이 없으면 비워 두십시오.');
+    L.push('3. 날짜 형식은 반드시 표기된 형식으로 통일하십시오.');
+    L.push('4. 판단이 어려운 행은 해당 필드를 비워 두고 {"확인필요": "내용"} 하나만 추가하십시오.');
+    L.push('5. 개인 식별 정보(이메일·전화번호 등)는 제거하십시오.');
     return L.join('\n');
   }
   function copyText(txt) {
-    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt).then(() => toast('AI 변환 지시문을 복사했습니다. 자료와 함께 AI에 붙여 넣어 주세요')).catch(() => fallbackCopy(txt)); }
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt).then(() => toast('AI 변환 지시문을 복사했습니다. 자료와 함께 AI에 붙여 넣어 주십시오')).catch(() => fallbackCopy(txt)); }
     else fallbackCopy(txt);
   }
   function fallbackCopy(txt) {
     const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
-    try { document.execCommand('copy'); toast('지시문을 복사했습니다'); } catch (e) { toast('복사하지 못했습니다. 지시문을 직접 선택해서 복사해 주세요'); }
+    try { document.execCommand('copy'); toast('지시문을 복사했습니다'); } catch (e) { toast('복사하지 못했습니다. 지시문을 직접 선택해서 복사해 주십시오'); }
     document.body.removeChild(ta);
   }
 
@@ -547,13 +547,13 @@ window.DS_PET_BULK = (function () {
   }
   function view() {
     ensurePets(); ensureCss();
-    if (!S.pets.length || !(S.pet && (S.pet.name || '').trim())) return '<div class="page-head"><div><h1>일괄 관리</h1></div></div><div class="card bp-card"><div class="h-empty">먼저 반려동물 프로필을 만들어 주세요.</div><div style="margin-top:10px"><button class="btn btn-line btn-sm" data-act="route" data-v="profile">프로필로 가기</button></div></div>';
+    if (!S.pets.length || !(S.pet && (S.pet.name || '').trim())) return '<div class="page-head"><div><h1>일괄 관리</h1></div></div><div class="card bp-card"><div class="h-empty">먼저 반려동물 프로필을 만들어 주십시오.</div><div style="margin-top:10px"><button class="btn btn-line btn-sm" data-act="route" data-v="profile">프로필로 가기</button></div></div>';
     const hist = (S.bulkHistory || []).map(h => {
       const c = h.counts || {};
       return '<div class="act-row"><div class="act-ic">' + petIc('bulk') + '</div><div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600">' + esc(h.typeLabel) + ' · ' + esc(h.method || '') + '</div><div class="tiny" style="color:var(--ink-3)">' + esc(new Date(h.ts).toLocaleString()) + ' · ' + esc(h.file || '붙여넣기') + ' · 신규 ' + (c.ins || 0) + ' · 수정 ' + (c.upd || 0) + ' · 삭제 ' + (c.del || 0) + (c.skip ? ' · 제외 ' + c.skip : '') + '</div></div><button class="linkbtn" data-act="b-rollback" data-v="' + h.id + '" style="color:var(--signal)">되돌리기</button></div>';
     }).join('');
     return '<div class="page-head"><div><div class="eyebrow">Bulk data · ' + esc(S.pet.name || '') + '</div><h1>일괄 관리</h1></div></div>'
-      + '<div class="card bp-card"><div class="tiny" style="color:var(--ink-3);line-height:1.8">반려동물 프로필 · 산책 · 몸무게 · 대변 · 소변 · 소변 pH 검사 기록을 한 번에 등록하거나 고칠 수 있습니다. 유형을 고르고 CSV 올리기 / 엑셀 내려받아 다시 올리기 / AI 붙여넣기 중 편한 방법을 쓰세요. 어떤 방법이든 미리보기에서 확인하고 승인해야 반영됩니다. 기존 기록이 마음대로 덮이거나 삭제되지 않습니다.</div></div>'
+      + '<div class="card bp-card"><div class="tiny" style="color:var(--ink-3);line-height:1.8">반려동물 프로필 · 산책 · 몸무게 · 대변 · 소변 · 소변 pH 검사 기록을 한 번에 등록하거나 고칠 수 있습니다. 유형을 고르고 CSV 올리기 / 엑셀 내려받아 다시 올리기 / AI 붙여넣기 중 편한 방법을 쓰십시오. 어떤 방법이든 미리보기에서 확인하고 승인해야 반영됩니다. 기존 기록이 마음대로 덮이거나 삭제되지 않습니다.</div></div>'
       + '<div class="sec-head"><h2>반영 대상 유형</h2><span class="rule"></span></div>'
       + '<div class="card bp-card"><div class="field"><label>유형 선택</label><select class="select" id="bTypeSel">' + TYPE_ORDER.map(k => '<option value="' + k + '">' + TYPES[k].label + '</option>').join('') + '</select>'
       + '<div class="tiny muted" style="margin-top:6px">현재 선택: <b>' + esc(S.pet.name || '') + '</b> · 행마다 강아지 열에 이름을 적으면 다른 강아지 기록으로 넣을 수 있습니다. 강아지별 기록은 섞이지 않습니다.</div></div></div>'
@@ -565,7 +565,7 @@ window.DS_PET_BULK = (function () {
       + '<div class="card bp-card"><div class="chip-wrap"><button class="chip" data-act="b-copy-prompt">AI 데이터 변환 지시문 복사</button></div>'
       + '<div class="field" style="margin-top:10px"><label>AI가 정리한 데이터 붙여넣기 (JSON · CSV · 탭 표)</label><textarea class="input" id="bPaste" rows="7" style="font-family:var(--mono);font-size:12px" placeholder=\'[{"강아지":"몽치","산책시작":"2026-11-01 07:30","시간(분)":35,"거리km":2.4,"몸무게kg":5.2}]\'></textarea></div>'
       + '<div style="margin-top:8px"><button class="btn btn-primary btn-sm" data-act="b-parse">데이터 검증 · 미리보기</button></div>'
-      + '<div class="tiny muted" style="margin-top:8px">기존 엑셀·CSV·문서를 위 지시문과 함께 AI에 넣어 정리하면, 그 결과를 붙여넣고 미리보기를 거쳐 한 번에 등록할 수 있습니다. 붙여넣기만으로는 저장되지 않습니다. 복사한 내용은 DATASMITH가 아니라 내가 고른 AI 서비스로 직접 보내지며, 그 서비스의 정책(학습 활용·해외 저장 등)을 따릅니다. 이름·연락처·계좌·주민번호는 지우고 붙여 넣으세요.</div></div>'
+      + '<div class="tiny muted" style="margin-top:8px">기존 엑셀·CSV·문서를 위 지시문과 함께 AI에 넣어 정리하면, 그 결과를 붙여넣고 미리보기를 거쳐 한 번에 등록할 수 있습니다. 붙여넣기만으로는 저장되지 않습니다. 복사한 내용은 DATASMITH가 아니라 내가 고른 AI 서비스로 직접 보내지며, 그 서비스의 정책(학습 활용·해외 저장 등)을 따릅니다. 이름·연락처·계좌·주민번호는 지우고 붙여 넣으십시오.</div></div>'
       + '<div class="sec-head"><h2>처리 기록</h2><span class="rule"></span></div>'
       + '<div class="card bp-card">' + (hist || '<div class="h-empty">아직 일괄 처리 기록이 없습니다.</div>') + '</div>';
   }
@@ -581,7 +581,7 @@ window.DS_PET_BULK = (function () {
       case 'b-dl-xlsx': e.preventDefault(); downloadXlsx(curType()); break;
       case 'b-dl-xlsx-all': e.preventDefault(); downloadAllXlsx(); break;
       case 'b-xlsx': e.preventDefault(); { const f = document.getElementById('bXlsxFile'); if (f) f.click(); } break;
-      case 'b-parse': e.preventDefault(); { const txt = (document.getElementById('bPaste') || {}).value || ''; const t = curType(); let parsed = parseInput(txt); if (!parsed.objects.length) { toast('붙여넣은 데이터를 읽지 못했습니다. JSON 배열이나 표 형식인지 확인해 주세요'); break; } let type = t; if (parsed.objects.length && parsed.objects[0]._type && TYPES[parsed.objects[0]._type]) type = parsed.objects[0]._type; classify(type, parsed.objects, '붙여넣은 데이터', 'AI 붙여넣기'); renderPreview(); } break;
+      case 'b-parse': e.preventDefault(); { const txt = (document.getElementById('bPaste') || {}).value || ''; const t = curType(); let parsed = parseInput(txt); if (!parsed.objects.length) { toast('붙여넣은 데이터를 읽지 못했습니다. JSON 배열이나 표 형식인지 확인해 주십시오'); break; } let type = t; if (parsed.objects.length && parsed.objects[0]._type && TYPES[parsed.objects[0]._type]) type = parsed.objects[0]._type; classify(type, parsed.objects, '붙여넣은 데이터', 'AI 붙여넣기'); renderPreview(); } break;
       case 'b-copy-prompt': e.preventDefault(); copyText(buildPrompt(curType())); break;
       case 'b-apply': e.preventDefault(); applySelected(); break;
       case 'b-rollback': e.preventDefault(); rollback(v); break;
@@ -612,7 +612,7 @@ window.DS_PET_BULK = (function () {
   });
   function curType() { const s = document.getElementById('bTypeSel'); return (s && s.value) || 'walks'; }
   function downloadAllXlsx() {
-    if (!hasXlsx()) { toast('엑셀 기능을 불러오지 못했습니다. CSV 템플릿을 이용해 주세요'); return; }
+    if (!hasXlsx()) { toast('엑셀 기능을 불러오지 못했습니다. CSV 템플릿을 이용해 주십시오'); return; }
     const wb = new ExcelJS.Workbook();
     TYPE_ORDER.forEach(function (type) {
       const t = TYPES[type], ws = wb.addWorksheet('데이터-' + type);

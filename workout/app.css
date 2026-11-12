@@ -216,7 +216,7 @@ button,[data-act],.stp input{touch-action:manipulation;-webkit-tap-highlight-col
 /* 운동 중 아래 버튼: 한 줄에 셋, 다음 카드와 겹치지 않게 */
 .runact{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px;margin:12px 0 16px}
 .runact .btn{width:100%;min-height:44px;white-space:nowrap;padding:0 6px}
-.wq{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:-4px 0 10px}.wq .btn{min-height:40px;padding:0}
+.wq{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 12px}.wq .btn{min-height:40px;padding:0}
 .tmk{margin:14px 0 0;text-align:center;font-size:12px;font-weight:700;letter-spacing:.04em}
 .tmk-set{color:#8FBFE3}.tmk-rest{color:var(--ok)}
 .cnt .rp.st{stroke:#8FBFE3;transition:stroke-dashoffset .25s linear}
@@ -298,7 +298,7 @@ button,[data-act],.stp input{touch-action:manipulation;-webkit-tap-highlight-col
 /* 지난번 무게 넣기(v3.14.63) */
 .wprev{width:100%;min-height:46px;margin:8px 0 0;border-radius:14px;border:1px solid var(--line,rgba(244,243,239,.2));background:none;color:inherit;font-weight:700;font-size:14px}
 .wprev.on{border-color:var(--ac,#F0A58F);color:var(--ac,#F0A58F)}
-.wprev-l{display:flex;flex-wrap:wrap;gap:4px 8px;margin:8px 0 0;font-size:12px;color:var(--mid,#A3A29E)}
+.wprev-l{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:10px 0 4px;font-size:12px;color:var(--mid,#A3A29E)}
 .wprev-l span{padding:2px 8px;border-radius:999px;background:rgba(127,127,127,.12)}
 .wprev-l span.cur{background:rgba(240,165,143,.2);color:var(--ac,#F0A58F);font-weight:700}
 
@@ -344,3 +344,7 @@ button,[data-act],.stp input{touch-action:manipulation;-webkit-tap-highlight-col
 .rvb{height:8px;border-radius:999px;background:var(--hair2);overflow:hidden}.rvb i{display:block;height:100%;border-radius:999px}
 .rvk{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12px;color:var(--mid)}.rvk i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .rvtag{font-size:11px;font-weight:500;color:var(--mid);border:1px solid var(--hair2);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px}
+
+/* 안내 문장은 문장 단위로 줄을 바꿉니다(중간에서 끊기지 않게) */
+.sbr{display:block}
+.wprev{margin-top:12px}

@@ -77,7 +77,7 @@
     var h = '<div class="c"><button class="x" type="button" aria-label="닫기">×</button><h3>' + NAME + ' 사용 목표</h3>';
     h += crSheet();
     var away = S.last_day ? days(S.last_day) : null;
-    if (S.goal && away !== null && away >= 7) h += '<p>마지막 기록이 ' + away + '일 전입니다. 천천히 다시 시작해 볼까요? 오늘은 한 줄만 남겨도 괜찮습니다.</p>';
+    if (S.goal && away !== null && away >= 7) h += '<p>마지막 기록이 ' + away + '일 전입니다. 천천히 다시 시작해 보시겠습니까? 오늘은 한 줄만 남겨도 괜찮습니다.</p>';
     else if (S.goal && S.week_n >= S.goal) h += '<p>이번 주 목표를 채웠습니다.' + (S.weeks_met >= 2 ? ' ' + S.weeks_met + '주 연속입니다.' : '') + '</p>';
     else if (S.goal) h += '<p>이번 주 목표까지 ' + (S.goal - S.week_n) + '일 남았습니다.</p>';
     else h += '<p>일주일에 며칠 쓸지 정해 두면 꾸준히 이어가기 쉽습니다. 나중에 언제든 바꿀 수 있습니다.</p>';
@@ -93,7 +93,7 @@
     h += '<div class="sec"><b>브라우저 알림</b>';
     if (ps === 'on') h += '<p>이 기기에서 알림을 받을 수 있습니다. 받을 알림 종류는 내 계정 > 알림 설정에서 고릅니다.</p><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="/account.html">알림 설정 열기</a>';
     else if (ps === 'off') h += '<p>목표를 알려 드릴 때 이 기기로 알림이 오게 할 수 있습니다. 켜도 알림 설정에서 종류별로 끌 수 있습니다.</p><button class="btn pri" type="button" id="egp">알림 켜기</button>';
-    else if (ps === 'denied') h += '<p>이 브라우저에서 알림이 꺼져 있습니다. 주소창 옆 자물쇠 > 사이트 설정에서 알림을 허용으로 바꾼 뒤 다시 열어 주세요.</p>';
+    else if (ps === 'denied') h += '<p>이 브라우저에서 알림이 꺼져 있습니다. 주소창 옆 자물쇠 > 사이트 설정에서 알림을 허용으로 바꾼 뒤 다시 열어 주십시오.</p>';
     else if (ps === 'ios-add') h += '<p>아이폰·아이패드는 Safari 공유 버튼 > 「홈 화면에 추가」로 앱처럼 추가한 뒤, 그 아이콘으로 열어야 알림을 켤 수 있어요(iOS 16.4 이상).</p>';
     else h += '<p>이 브라우저는 알림을 지원하지 않습니다. 서비스 안 알림은 그대로 받습니다.</p>';
     h += '<div class="s" id="egs"></div></div></div>';
@@ -138,7 +138,7 @@
   }
   async function setGoal(n) {
     var r = await sb.rpc('ds_engage_set', { p_service: SVC, p_goal: n });
-    if (r.error) { msg('목표를 저장하지 못했습니다. 잠시 뒤 다시 해 주세요.', true); return; }
+    if (r.error) { msg('목표를 저장하지 못했습니다. 잠시 뒤 다시 해 주십시오.', true); return; }
     await load(); drawChip(); open();
   }
   async function enablePush() {
@@ -155,7 +155,7 @@
       if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID) });
       var j = sub.toJSON();
       var r = await sb.from('datasmith_push_subs').upsert({ user_id: uid, endpoint: sub.endpoint, p256dh: j.keys && j.keys.p256dh, auth_key: j.keys && j.keys.auth });
-      if (r.error) { msg('알림 설정을 저장하지 못했습니다. 잠시 뒤 다시 해 주세요.', true); return; }
+      if (r.error) { msg('알림 설정을 저장하지 못했습니다. 잠시 뒤 다시 해 주십시오.', true); return; }
       // 목표 알림 종류는 푸시도 함께 켜 둬요(알림 설정에서 언제든 끌 수 있습니다)
       try { await sb.from('datasmith_notif_prefs').upsert([{ user_id: uid, service: 'os', category: '목표·리마인드', event_key: 'engage.goal', in_app_enabled: true, push_enabled: true, email_enabled: false }, { user_id: uid, service: 'os', category: '목표·리마인드', event_key: 'engage.comeback', in_app_enabled: true, push_enabled: true, email_enabled: false }], { onConflict: 'user_id,service,category,event_key' }); } catch (_) {}
       open(); msg('알림을 켰습니다.');

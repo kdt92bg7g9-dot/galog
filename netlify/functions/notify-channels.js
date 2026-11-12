@@ -30,8 +30,8 @@ function notifMail(n, svc, unsub) {
   }
   const subject = (unsub ? "(광고) " : "") + "[DATASMITH " + label + "] " + title;
   const unsubText = unsub ? "\n\n보낸 곳: DATASMITH (admin@datasmith.co.kr)\n마케팅 정보 수신 거부: " + unsub : "";
-  const unsubHtml = unsub ? '<p style="margin:8px 0 0;font-size:11px;line-height:1.6;color:#8A94A6;">보낸 곳: DATASMITH (admin@datasmith.co.kr). 이 메일은 마케팅 정보 수신에 동의하신 분께 보내는 광고성 정보예요. 더 받고 싶지 않으면 <a href="' + esc(unsub) + '" style="color:#475569;">수신 거부</a>를 눌러 주세요.</p>' : "";
-  const text = "[DATASMITH " + label + "] " + title + "\n\n" + (n.body ? n.body + "\n\n" : "") + "바로 가기: " + link + "\n\n알림 종류는 내 계정 ▸ 알림 설정에서 바꿀 수 있어요." + unsubText;
+  const unsubHtml = unsub ? '<p style="margin:8px 0 0;font-size:11px;line-height:1.6;color:#8A94A6;">보낸 곳: DATASMITH (admin@datasmith.co.kr). 이 메일은 마케팅 정보 수신에 동의하신 분께 보내는 광고성 정보입니다. 더 받고 싶지 않으면 <a href="' + esc(unsub) + '" style="color:#475569;">수신 거부</a>를 눌러 주십시오.</p>' : "";
+  const text = "[DATASMITH " + label + "] " + title + "\n\n" + (n.body ? n.body + "\n\n" : "") + "바로 가기: " + link + "\n\n알림 종류는 내 계정 ▸ 알림 설정에서 바꿀 수 있습니다." + unsubText;
   const html = '<div style="font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,\'Malgun Gothic\',sans-serif;max-width:560px;margin:0 auto;padding:28px 16px;background:#F7F8FA;">' +
     '<div style="background:#fff;border:1px solid #E5E9F1;border-radius:12px;padding:26px;">' +
     '<p style="margin:0 0 6px;font-size:11px;letter-spacing:.2em;color:#8A94A6;">DATASMITH ' + esc(label.toUpperCase()) + '</p>' +
@@ -39,7 +39,7 @@ function notifMail(n, svc, unsub) {
     (n.body ? '<div style="font-size:14px;line-height:1.7;color:#475569;white-space:pre-wrap;">' + esc(n.body) + '</div>' : '') +
     '<p style="margin:22px 0 0;"><a href="' + esc(link) + '" style="display:inline-block;padding:11px 20px;border-radius:10px;background:#0F172A;color:#fff;font-size:14px;font-weight:600;text-decoration:none;">바로 확인하기</a></p>' +
     '<hr style="border:none;border-top:1px solid #E5E9F1;margin:24px 0 12px;" />' +
-    '<p style="margin:0;font-size:11px;line-height:1.6;color:#8A94A6;">받고 싶은 알림만 골라 받으려면 내 계정 ▸ 알림 설정에서 서비스·종류별로 켜고 끌 수 있어요.</p>' + unsubHtml +
+    '<p style="margin:0;font-size:11px;line-height:1.6;color:#8A94A6;">받고 싶은 알림만 골라 받으려면 내 계정 ▸ 알림 설정에서 서비스·종류별로 켜고 끌 수 있습니다.</p>' + unsubHtml +
     '</div></div>';
   return { subject, text, html };
 }
@@ -127,7 +127,7 @@ exports.handler = async function () {
         }
         if (send && process.env.VAPID_PRIVATE_KEY) {
           const webpush = require("web-push");
-          /* 공개 키는 화면(datasmith-webpush.js)과 같은 값이어야 해요. 비밀값이 비어 있으면 화면의 공개 키를 씀. 연락처는 mailto: 또는 https: 형식이어야 해요 */
+          /* 공개 키는 화면(datasmith-webpush.js)과 같은 값이어야 합니다. 비밀값이 비어 있으면 화면의 공개 키를 씀. 연락처는 mailto: 또는 https: 형식이어야 합니다 */
           const pub = (process.env.VAPID_PUBLIC_KEY || "").trim() || "BHB0raJJKss_mwywRSTJrTFRQUX_LY1vbKGlwRgOoPavLgAm6JIw__MIF3Ttb-YVkwAEBJIfNkis9u8xOxWY5J4";
           let subj = (process.env.VAPID_SUBJECT || "").trim() || "mailto:admin@datasmith.co.kr";
           if (!/^(mailto:|https:)/.test(subj)) subj = subj.includes("@") ? "mailto:" + subj : "mailto:admin@datasmith.co.kr";

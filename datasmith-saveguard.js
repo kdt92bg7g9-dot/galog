@@ -39,7 +39,7 @@
     server: '서버가 잠시 응답하지 못했습니다.',
     busy: '요청이 몰려서 서버가 잠시 저장을 받지 못했습니다.',
     auth: '로그인이 만료돼서 저장 권한을 확인하지 못했습니다. 다시 로그인하면 해결될 수 있습니다.',
-    perm: '이 계정에는 이 데이터를 저장할 권한이 없다고 서버가 응답했습니다. (파일 저장소라면 저장 용량이 가득 찬 경우에도 이렇게 보일 수 있습니다. 내 계정 > 저장 용량을 확인해 주세요.)'
+    perm: '이 계정에는 이 데이터를 저장할 권한이 없다고 서버가 응답했습니다. (파일 저장소라면 저장 용량이 가득 찬 경우에도 이렇게 보일 수 있습니다. 내 계정 > 저장 용량을 확인해 주십시오.)'
   };
 
   window.fetch = function (input, init) {
@@ -136,7 +136,7 @@
         if (ok) { s.className = 'st ok'; s.innerHTML = '실패 내용을 관리팀에 보냈습니다. 최대한 빨리 해결하겠습니다.<br>해결되면 따로 답변드리겠습니다.'; }
         else {
           var body = encodeURIComponent((p && p.message) || ''), sub = encodeURIComponent((p && p.item_title) || '[저장 실패]');
-          s.className = 'st no'; s.innerHTML = '지금은 관리팀에 자동으로 보내지 못했습니다. 연결이 돌아오면 다시 보내고, 급하시면 <a href="mailto:' + TO + '?subject=' + sub + '&body=' + body + '">관리팀에 직접 메일 보내기</a>를 눌러 주세요.';
+          s.className = 'st no'; s.innerHTML = '지금은 관리팀에 자동으로 보내지 못했습니다. 연결이 돌아오면 다시 보내고, 급하시면 <a href="mailto:' + TO + '?subject=' + sub + '&body=' + body + '">관리팀에 직접 메일 보내기</a>를 눌러 주십시오.';
         }
       }
     };
