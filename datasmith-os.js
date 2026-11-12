@@ -566,6 +566,12 @@
     notifs = fixN(rs[3].d || []); unread = rs[4].d || 0;
     if ((P.widgetOrder || []).indexOf('today') < 0) { var wo = (P.widgetOrder || []).slice(); wo.splice(Math.min(1, wo.length), 0, 'today'); P.widgetOrder = wo; }   /* 기존 회원의 저장된 순서에도 새 위젯을 시계 다음에 넣습니다 */
     applyTheme(); renderAll();
+    /* 홈 캘린더(datasmith-calendar.js)에 이용 권한·연결을 넘겨 줍니다 — 서비스 기록은 캘린더가 읽기만 합니다 */
+    try {
+      var urls = {}; APPS.forEach(function (a) { urls[a.key] = a.url; });
+      window.DS_HOME = { sb: sb, uid: uid, access: access, urls: urls };
+      window.dispatchEvent(new CustomEvent('ds:home-ready', { detail: window.DS_HOME }));
+    } catch (e) {}
     try { var dk0 = $('os-dock'); if (dk0 && !dk0.dataset.intro) { dk0.dataset.intro = '1'; dk0.classList.add('intro'); setTimeout(function () { dk0.classList.remove('intro'); }, 1500); } } catch (e) {}   /* 첫 등장 때만 차례로 떠오르는 움직임 */
     maybeOnboard();
     /* 자가 복구: 가입 직후 7일 무료 이용이 시작되지 못한 계정(인스타그램 등 앱 안 브라우저에서 가입 메일 확인 등)을 한 번 시작해 줍니다.

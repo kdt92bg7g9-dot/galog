@@ -65,10 +65,15 @@ body{min-height:100vh;background:var(--bg);color:var(--white);font-family:'Prete
 
 
 <main id="os-main">
+  <div class="os-hero">
+  <div class="os-hero-l">
   <p class="eyebrow rise">DATASMITH — Craft Your Life with Data.</p>
   <h1 id="os-greet" class="rise d1"></h1>
   <p id="os-mail" class="rise d1"></p>
   <p id="os-lede" class="rise d2">오늘은 무엇을 기록할까요?</p>
+  </div>
+  <section id="ds-cal" class="rise d2" aria-label="일정" hidden></section>
+  </div>
   <nav id="os-dock" aria-label="앱 바로가기"></nav>
   <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
     <button type="button" id="os-wadd" style="font-size:11px;min-height:34px;padding:0 14px;border:1px solid var(--hair2);background:none;color:var(--white);cursor:pointer">+ 위젯 추가</button>
@@ -155,6 +160,7 @@ body{min-height:100vh;background:var(--bg);color:var(--white);font-family:'Prete
 <script src="/datasmith-theme.js?v=898ec1c8c6"></script><script src="/datasmith-mecolor.js?v=01b2d31af6"></script>
 <script src="/datasmith-webpush.js?v=4c1e80fe18" defer></script>
 <script src="/datasmith-os.js?v=645d35400f" defer></script>
+<script src="/datasmith-calendar.js" defer></script>
 <script src="/datasmith-version.js?v=6d6aa4db2e" defer></script>
 <script src="/md-lite.js?v=11a369a359" defer></script>
 <script src="/os-notice.js?v=b428e25d72" defer></script>

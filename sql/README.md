@@ -265,3 +265,5 @@ psql로 실행할 때는 이 파일들을 쓰지 말고 000-master-all-in-one.sq
 - https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1087-input-strikes.sql
 - 되돌리기: https://github.com/kdt92bg7g9-dot/datasmith/blob/main/sql/1087-input-strikes-rollback.sql
 - 선행: 1086. 실행 전에도 화면의 저장 막기·사유 안내는 동작(경고 횟수 기록·자동 제한만 안 됨).
+
+- **1113-home-calendar.sql** — 홈 캘린더 「내 일정」「메모」·서비스별 표시 설정 표. 본인 행만(RLS). 되돌리기: 1113-home-calendar-rollback.sql

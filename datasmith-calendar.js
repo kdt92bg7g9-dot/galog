@@ -1,0 +1,342 @@
+/* DATASMITH 홈 캘린더 (v3.14.53)
+   · 홈 위쪽 가로 캘린더: 이용 중인 서비스에 이미 있는 일정(결제일·접종 예정·경조사·운동 계획·청구 기한 등)을 하루 단위로 모아 보여 줍니다.
+     각 서비스 기록은 읽기만 합니다(각 앱과 같은 방식·같은 권한). 새로 저장하는 것은 「내 일정」「메모」와 표시 설정뿐입니다(SQL 1113).
+   · 서비스별 끄기 · 빠른 입력(일정) · 빠른 메모. 표가 없으면(SQL 1113 미적용) 서비스 일정만 보여 주고 입력 칸은 숨깁니다.
+   · datasmith-os.js 가 준비되면(ds:home-ready) 시작합니다. 화면 말투: 합니다체. */
+(function () {
+  'use strict';
+  if (window.__DS_CAL__) return; window.__DS_CAL__ = true;
+
+  var ORDER = ['asset', 'pet', 'cv', 'workout', 'envelope', 'business', 'mine'];
+  var SVC = {
+    asset: { l: 'A', n: 'Asset', d: '#8FBFE3', c: '#2E6E99' },
+    pet: { l: 'P', n: 'Pet', d: '#7FD1B9', c: '#0F4A3F' },
+    cv: { l: 'C', n: 'CV', d: '#C0CE7A', c: '#5F6E1E' },
+    workout: { l: 'W', n: 'Workout', d: '#F0A58F', c: '#9A3D2B' },
+    envelope: { l: 'E', n: 'Envelope', d: '#D79AAE', c: '#94506A' },
+    business: { l: 'B', n: 'Business', d: '#E8B04B', c: '#8A5F10' },
+    mine: { l: '', n: '내 일정', d: '#C3B4F2', c: '#6E58B8' }
+  };
+  var WD = ['일', '월', '화', '수', '목', '금', '토'];
+  var DAYS = 14;
+  var H = null, root = null;
+  var hidden = {}, prefsTable = true, mineTable = true;
+  var start = null, sel = null, mode = 'event', busy = false;
+  var base = [];                 // 날짜와 무관하게 한 번 읽는 것(반복·예정)
+  var ranged = {};               // 기간별로 읽는 것: key → items
+  var mine = {};                 // 내 일정·메모: id → row
+  var loadedWin = {};
+
+  /* ---------- 날짜 ---------- */
+  function z(n) { return (n < 10 ? '0' : '') + n; }
+  function ymd(d) { return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); }
+  function parse(s) { var a = String(s || '').slice(0, 10).split('-'); if (a.length < 3) return null; var d = new Date(+a[0], +a[1] - 1, +a[2]); return isNaN(d.getTime()) ? null : d; }
+  function addD(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+  function today() { var t = new Date(); return new Date(t.getFullYear(), t.getMonth(), t.getDate()); }
+  function monday(d) { var w = (d.getDay() + 6) % 7; return addD(d, -w); }
+  function diff(a, b) { return Math.round((a - b) / 864e5); }
+  function dLabel(d) { return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + WD[d.getDay()] + ')'; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function lastDay(y, m) { return new Date(y, m + 1, 0).getDate(); }
+  function onDay(y, m, day) { return new Date(y, m, Math.min(day, lastDay(y, m))); }
+
+  /* ---------- 서비스에서 읽기 (읽기 전용) ---------- */
+  function ok(k) { return H.access[k] === true; }
+  function push(arr, svc, date, title, meta, href) { if (date) arr.push({ svc: svc, day: ymd(date), title: title, meta: meta || '', href: href || appUrl(svc) }); }
+  function appUrl(k) { return (H.urls && H.urls[k]) || '/'; }
+  function safe(p, tag) { return Promise.resolve(p).catch(function (e) { try { console.warn('[cal:' + tag + ']', e && e.message || e); } catch (x) {} }); }
+
+  function loadBase() {
+    var out = [], jobs = [];
+    if (ok('asset')) jobs.push(safe(H.sb.schema('datasmith_asset').from('account_sync_state').select('entries').eq('user_id', H.uid).maybeSingle().then(function (r) {
+      if (r.error) throw r.error;
+      var en = (r.data && r.data.entries) || {}, gone = { sold: 1, gifted: 1, traded_in: 1, returned: 1, donated: 1, disposed: 1, closed: 1, used_up: 1 };
+      Object.keys(en).forEach(function (k) {
+        if (k.indexOf('assets/') !== 0) return;
+        var e = en[k]; if (!e || e.deleted) return;
+        var a = e.value; if (!a || gone[a.status]) return;
+        if (a.billingDay) out.push({ svc: 'asset', rule: 'bill', a: a });
+        if (a.warrantyEndDate) push(out, 'asset', parse(a.warrantyEndDate), (a.name || '물품') + ' 보증 만료', '보증');
+        if (a.contractMonths && a.useStartDate) { var s = parse(a.useStartDate); if (s) push(out, 'asset', new Date(s.getFullYear(), s.getMonth() + (+a.contractMonths), s.getDate()), (a.name || '고정비') + ' 약정 끝', '약정'); }
+      });
+    }), 'asset'));
+    if (ok('pet')) jobs.push(safe(H.sb.schema('datasmith_pet').from('user_state').select('payload').eq('user_id', H.uid).maybeSingle().then(function (r) {
+      if (r.error) throw r.error;
+      var pl = r.data && r.data.payload; if (!pl) return;
+      var pets = Array.isArray(pl.pets) ? pl.pets : [], st = pl.store || {}, tomb = pl.tomb || {};
+      pets.forEach(function (p) {
+        if (!p || !p.id || tomb['pets:' + p.id]) return;
+        var b = st[p.id] || (p.id === pl.activePetId ? pl : null) || {}, nm = p.name || '반려동물';
+        (Array.isArray(b.vax) ? b.vax : []).forEach(function (v) {
+          if (!v || !v.date) return;
+          var nx = v.nextDue ? parse(v.nextDue) : null;
+          if (!nx && v.months) { var d0 = parse(v.date); if (d0) nx = new Date(d0.getFullYear(), d0.getMonth() + (+v.months), d0.getDate()); }
+          push(out, 'pet', nx, nm + ' ' + (v.name || '예방접종'), '접종 예정');
+        });
+        (Array.isArray(b.visits) ? b.visits : []).forEach(function (v) { if (v && v.date) push(out, 'pet', parse(v.date), nm + ' 병원' + (v.reason ? ' · ' + v.reason : ''), v.hospital || '병원'); });
+      });
+    }), 'pet'));
+    if (ok('cv')) jobs.push(safe(H.sb.schema('datasmith_cv').from('access_codes').select('label,expires_at,revoked').eq('owner_id', H.uid).eq('revoked', false).limit(200).then(function (r) {
+      if (r.error) throw r.error;
+      (r.data || []).forEach(function (c) { if (c.expires_at) push(out, 'cv', new Date(c.expires_at), '보기 코드 만료' + (c.label ? ' · ' + c.label : ''), '공유'); });
+    }), 'cv'));
+    if (ok('workout')) jobs.push(safe(H.sb.from('wk_plans').select('split').maybeSingle().then(function (r) {
+      if (r.error) throw r.error;
+      ((r.data && r.data.split) || []).forEach(function (x) { if (x && x.day && x.parts && x.parts.length) out.push({ svc: 'workout', rule: 'plan', wd: ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].indexOf(x.day), parts: x.parts }); });
+    }), 'workout'));
+    if (ok('business')) jobs.push(safe(H.sb.from('biz_fixed_costs').select('name,day_of_month,start_date,end_date,active').eq('active', true).limit(300).then(function (r) {
+      if (r.error) throw r.error;
+      (r.data || []).forEach(function (f) { if (f.day_of_month) out.push({ svc: 'business', rule: 'fixed', f: f }); });
+    }), 'business'));
+    return Promise.all(jobs).then(function () { base = out; });
+  }
+
+  function loadRange(from, to) {
+    var key = ymd(from) + '_' + ymd(to); if (loadedWin[key]) return Promise.resolve();
+    loadedWin[key] = 1;
+    var out = [], jobs = [], a = ymd(from), b = ymd(to);
+    if (ok('envelope')) jobs.push(safe(H.sb.from('envelope_entries').select('person,kind,kind_label,event_date,direction').gte('event_date', a).lte('event_date', b).limit(300).then(function (r) {
+      if (r.error) throw r.error;
+      var K = { wedding: '결혼', funeral: '장례', baby: '돌잔치·출산', birthday: '생신·환갑', housewarm: '집들이·개업', etc: '기타' };
+      (r.data || []).forEach(function (e) { push(out, 'envelope', parse(e.event_date), String(e.person || '') + ' ' + (e.kind === 'etc' && e.kind_label ? e.kind_label : (K[e.kind] || '경조사')), e.direction === 'out' ? '보낼 경조사' : '경조사'); });
+    }), 'envelope'));
+    if (ok('business')) jobs.push(safe(H.sb.from('biz_bills').select('direction,title,amount,paid_amount,due_date').gte('due_date', a).lte('due_date', b).limit(300).then(function (r) {
+      if (r.error) throw r.error;
+      (r.data || []).forEach(function (x) { var rest = (+x.amount || 0) - (+x.paid_amount || 0); if (rest > 0) push(out, 'business', parse(x.due_date), (x.direction === 'receivable' ? '받을 돈' : '줄 돈') + (x.title ? ' · ' + x.title : ''), Math.round(rest).toLocaleString('ko-KR') + '원'); });
+    }), 'business'));
+    if (ok('workout')) jobs.push(safe(H.sb.from('wk_sessions').select('title,sport,parts,started_at,duration_sec').gte('started_at', from.toISOString()).lt('started_at', addD(to, 1).toISOString()).limit(300).then(function (r) {
+      if (r.error) throw r.error;
+      (r.data || []).forEach(function (s) { push(out, 'workout', new Date(s.started_at), s.title || (s.parts && s.parts.length ? s.parts.join('·') + ' 운동' : '운동'), s.duration_sec ? Math.round(s.duration_sec / 60) + '분 기록' : '기록'); });
+    }), 'workout'));
+    if (mineTable) jobs.push(H.sb.from('ds_calendar_items').select('id,day,at_time,kind,title,body,done').gte('day', a).lte('day', b).order('day').limit(1000).then(function (r) {
+      if (r.error) { if (/ds_calendar_items|schema cache|PGRST20[25]|does not exist/i.test(r.error.message + ' ' + r.error.code)) { mineTable = false; return; } throw r.error; }
+      (r.data || []).forEach(function (x) { mine[x.id] = x; });
+    }).catch(function () {}));
+    return Promise.all(jobs).then(function () { ranged[key] = out; });
+  }
+
+  /* 화면에 보일 날짜 범위의 항목 계산 */
+  function itemsFor(dayStr) {
+    var d = parse(dayStr), y = d.getFullYear(), m = d.getMonth(), list = [];
+    base.forEach(function (x) {
+      if (x.rule === 'bill') {
+        var a = x.a, cyc = a.billingCycle || 'monthly', bd = +a.billingDay;
+        if (cyc === 'weekly' || !bd) return;
+        if (onDay(y, m, bd).getDate() !== d.getDate()) return;
+        if (cyc !== 'monthly') {
+          var an = parse(a.useStartDate || a.purchaseDate); if (!an) return;
+          var mm = (y - an.getFullYear()) * 12 + (m - an.getMonth()); if (mm < 0) return;
+          if (cyc === 'yearly' && mm % 12) return; if (cyc === 'quarterly' && mm % 3) return;
+        }
+        list.push({ svc: 'asset', title: (a.name || '고정비') + ' 결제일', meta: cyc === 'yearly' ? '매년' : cyc === 'quarterly' ? '3개월마다' : '매달', href: appUrl('asset') });
+      } else if (x.rule === 'plan') {
+        if (x.wd === d.getDay() && d >= today()) list.push({ svc: 'workout', title: x.parts.join('·') + ' 운동', meta: '운동 계획', href: appUrl('workout') });
+      } else if (x.rule === 'fixed') {
+        var f = x.f, s = parse(f.start_date), e = parse(f.end_date);
+        if ((s && d < s) || (e && d > e)) return;
+        if (onDay(y, m, +f.day_of_month).getDate() === d.getDate()) list.push({ svc: 'business', title: (f.name || '고정비') + ' 결제일', meta: '고정비', href: appUrl('business') });
+      } else if (x.day === dayStr) list.push(x);
+    });
+    Object.keys(ranged).forEach(function (k) { ranged[k].forEach(function (x) { if (x.day === dayStr) list.push(x); }); });
+    var seen = {};
+    list = list.filter(function (x) { var k = x.svc + '|' + x.title + '|' + x.meta; if (seen[k]) return false; seen[k] = 1; return true; });
+    Object.keys(mine).forEach(function (id) { var r = mine[id]; if (r && r.day === dayStr) list.push({ svc: 'mine', mine: r, title: r.kind === 'memo' ? r.body : r.title, meta: r.kind === 'memo' ? '메모' : (r.at_time || '하루 종일') }); });
+    return list.filter(function (x) { return !hidden[x.svc]; }).sort(function (a, b) { return ORDER.indexOf(a.svc) - ORDER.indexOf(b.svc) || String(a.meta).localeCompare(String(b.meta)); });
+  }
+
+  /* ---------- 화면 ---------- */
+  var ICON = {
+    prev: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>',
+    next: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>',
+    filter: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>',
+    x: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+    check: '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+    memo: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v11l-5 5H5z"/><path d="M14 20v-5h5"/></svg>'
+  };
+  function badge(k) {
+    if (k === 'mine') return '<span class="cb mine" aria-hidden="true">' + ICON.memo + '</span>';
+    return '<span class="cb" style="--sc:var(--cal-' + k + ')" aria-hidden="true">' + SVC[k].l + '<i>/</i></span>';
+  }
+  function css() {
+    if (document.getElementById('ds-cal-css')) return;
+    var s = document.createElement('style'); s.id = 'ds-cal-css';
+    var vars = ORDER.map(function (k) { return '--cal-' + k + ':' + SVC[k].d; }).join(';'), lv = ORDER.map(function (k) { return '--cal-' + k + ':' + SVC[k].c; }).join(';');
+    s.textContent = [
+      '#ds-cal{' + vars + ';--cal-ac:#C3B4F2;--cal-ac-ink:#0A0A0B;margin-top:22px;background:var(--coal);border:1px solid var(--hair);border-radius:22px;padding:16px 16px 14px;box-sizing:border-box;min-width:0;color:var(--white)}',
+      'html[data-theme="light"] #ds-cal{' + lv + ';--cal-ac:#6E58B8;--cal-ac-ink:#fff}',
+      '#ds-cal .ch{display:flex;align-items:center;gap:8px;flex-wrap:wrap}',
+      '#ds-cal .ch b{font-size:14px;font-weight:600;letter-spacing:-.01em;margin-right:auto}',
+      '#ds-cal .ch b span{color:var(--mid);font-weight:500;margin-left:6px;font-size:12.5px}',
+      '#ds-cal .ib{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:36px;height:36px;padding:0 10px;border-radius:12px;border:1px solid var(--hair);background:none;color:var(--white);font:inherit;font-size:12px;cursor:pointer}',
+      '#ds-cal .ib:hover{border-color:var(--cal-ac)}',
+      '#ds-cal .ib[aria-pressed="true"]{border-color:var(--cal-ac);color:var(--cal-ac)}',
+      '#ds-cal .strip{display:grid;grid-template-columns:repeat(' + DAYS + ',minmax(42px,1fr));gap:4px;margin-top:12px;overflow-x:auto;scrollbar-width:none;padding:2px 1px 4px;scroll-snap-type:x mandatory}',
+      '#ds-cal .strip::-webkit-scrollbar{display:none}',
+      '#ds-cal .dc{scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 0 9px;border-radius:14px;border:1px solid transparent;background:none;color:var(--white);font:inherit;cursor:pointer;min-height:76px;position:relative}',
+      '#ds-cal .dc:hover{border-color:var(--hair)}',
+      '#ds-cal .dc .w{font-size:10.5px;color:var(--mid);letter-spacing:.04em}',
+      '#ds-cal .dc .n{font-size:15px;font-weight:600;line-height:1;width:28px;height:28px;display:grid;place-items:center;border-radius:50%}',
+      '#ds-cal .dc.sun .w,#ds-cal .dc.sun .n{color:#E58C8C}',
+      'html[data-theme="light"] #ds-cal .dc.sun .w,html[data-theme="light"] #ds-cal .dc.sun .n{color:#B23B3B}',
+      '#ds-cal .dc.past .n{opacity:.55}',
+      '#ds-cal .dc.today .n{box-shadow:inset 0 0 0 1.5px var(--cal-ac);color:var(--cal-ac)}',
+      '#ds-cal .dc.sel{background:color-mix(in srgb,var(--cal-ac) 14%,transparent);border-color:color-mix(in srgb,var(--cal-ac) 40%,transparent)}',
+      '#ds-cal .dc.sel .n{background:var(--cal-ac);color:var(--cal-ac-ink);box-shadow:none}',
+      '#ds-cal .dc.mon1::before{content:attr(data-m);position:absolute;top:-1px;left:4px;font-size:9.5px;color:var(--cal-ac);font-weight:600}',
+      '#ds-cal .dots{display:flex;gap:3px;height:6px;align-items:center}',
+      '#ds-cal .dots i{width:6px;height:6px;border-radius:50%;background:var(--sc)}',
+      '#ds-cal .dots em{font-style:normal;font-size:9px;color:var(--mid);line-height:6px}',
+      '#ds-cal .ag{margin-top:10px;border-top:1px solid var(--hair);padding-top:12px}',
+      '#ds-cal .ag h3{margin:0 0 8px;font-size:12.5px;font-weight:600;color:var(--mid);letter-spacing:.02em}',
+      '#ds-cal .it{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 4px;border-radius:12px;text-decoration:none;color:var(--white)}',
+      '#ds-cal a.it:hover{background:color-mix(in srgb,var(--white) 5%,transparent)}',
+      '#ds-cal .cb{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:34px;height:28px;border-radius:9px;border:1px solid var(--hair);font-size:12px;font-weight:700;letter-spacing:-.02em;color:var(--white)}',
+      '#ds-cal .cb i{font-style:normal;color:var(--sc);margin-left:1px}',
+      '#ds-cal .cb.mine{color:var(--cal-ac)}',
+      '#ds-cal .it .tx{flex:1;min-width:0;font-size:13px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}',
+      '#ds-cal .it .tx small{display:block;font-size:11px;color:var(--mid)}',
+      '#ds-cal .it.done .tx{opacity:.5;text-decoration:line-through}',
+      '#ds-cal .ck{flex:0 0 22px;align-self:center;width:22px;height:22px;min-height:0!important;min-width:0;box-sizing:border-box;margin:0 6px;border-radius:7px;border:1.5px solid var(--hair2,var(--mid));background:none;color:var(--cal-ac-ink);display:grid;place-items:center;cursor:pointer;padding:0}',
+      '#ds-cal .ck.on{background:var(--cal-ac);border-color:var(--cal-ac)}',
+      '#ds-cal .del{flex:0 0 auto;width:32px;height:32px;border-radius:10px;border:0;background:none;color:var(--mid);display:grid;place-items:center;cursor:pointer}',
+      '#ds-cal .del:hover{color:var(--white)}',
+      '#ds-cal .empty{font-size:12.5px;color:var(--mid);padding:6px 4px 2px}',
+      '#ds-cal .qa{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}',
+      '#ds-cal .seg{display:inline-flex;border:1px solid var(--hair);border-radius:12px;padding:3px;gap:2px;flex:0 0 auto}',
+      '#ds-cal .seg button{min-height:36px;padding:0 12px;border-radius:9px;border:0;background:none;color:var(--mid);font:inherit;font-size:12px;cursor:pointer}',
+      '#ds-cal .seg button[aria-pressed="true"]{background:var(--cal-ac);color:var(--cal-ac-ink);font-weight:600}',
+      '#ds-cal .qa input{flex:1 1 160px;min-width:0;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--hair);background:var(--bg);color:var(--white);font:inherit;font-size:13px;box-sizing:border-box}',
+      '#ds-cal .qa input[type=time]{flex:0 0 112px}',
+      '#ds-cal .qa input:focus{outline:none;border-color:var(--cal-ac)}',
+      '#ds-cal .qa input::placeholder{color:var(--mid);opacity:1}',
+      '#ds-cal{color-scheme:dark}html[data-theme="light"] #ds-cal{color-scheme:light}',
+      '#ds-cal .qa .go{flex:0 0 auto;min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--cal-ac);color:var(--cal-ac-ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}',
+      '#ds-cal .qa .go:disabled{opacity:.5;cursor:default}',
+      '#ds-cal .flt{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding:10px;border:1px dashed var(--hair);border-radius:14px}',
+      '#ds-cal .flt p{width:100%;margin:0 0 2px;font-size:11.5px;color:var(--mid)}',
+      '#ds-cal .fc{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--hair);background:none;color:var(--white);font:inherit;font-size:12px;cursor:pointer}',
+      '#ds-cal .fc i{width:8px;height:8px;border-radius:50%;background:var(--sc)}',
+      '#ds-cal .fc[aria-pressed="false"]{opacity:.45;text-decoration:line-through}',
+      '#ds-cal .note{font-size:11px;color:var(--mid);margin-top:8px}',
+      '.os-hero{display:block}',
+      '@media (min-width:960px){.os-hero{display:grid;grid-template-columns:minmax(240px,300px) minmax(0,1fr);gap:28px;align-items:start}.os-hero #ds-cal{margin-top:6px}}',
+      '@media (max-width:560px){#ds-cal{padding:14px 12px 12px;border-radius:18px}#ds-cal .strip{grid-template-columns:repeat(' + DAYS + ',46px)}#ds-cal .qa input[type=time]{flex:1 1 100px}#ds-cal .qa .go{flex:0 0 auto}}'
+    ].join('\n');
+    document.head.appendChild(s);
+  }
+
+  function visibleSvcs() { return ORDER.filter(function (k) { return k === 'mine' ? mineTable : ok(k); }); }
+
+  function render() {
+    if (!root) return;
+    var t = today(), days = [], i;
+    for (i = 0; i < DAYS; i++) days.push(addD(start, i));
+    var first = days[0], last = days[DAYS - 1];
+    var mLab = first.getMonth() === last.getMonth() ? first.getFullYear() + '년 ' + (first.getMonth() + 1) + '월' : (first.getMonth() + 1) + '월 – ' + (last.getMonth() + 1) + '월';
+    var strip = days.map(function (d) {
+      var k = ymd(d), it = itemsFor(k), svcs = [];
+      it.forEach(function (x) { if (svcs.indexOf(x.svc) < 0) svcs.push(x.svc); });
+      var cls = 'dc' + (d.getDay() === 0 ? ' sun' : '') + (d < t ? ' past' : '') + (+d === +t ? ' today' : '') + (k === sel ? ' sel' : '') + (d.getDate() === 1 ? ' mon1' : '');
+      var dots = svcs.slice(0, 4).map(function (s) { return '<i style="--sc:var(--cal-' + s + ')"></i>'; }).join('') + (svcs.length > 4 ? '<em>+</em>' : '');
+      var aria = dLabel(d) + (it.length ? ' · 일정 ' + it.length + '개' : ' · 일정 없음');
+      return '<button type="button" class="' + cls + '" data-day="' + k + '" data-m="' + (d.getMonth() + 1) + '월" aria-label="' + esc(aria) + '" aria-pressed="' + (k === sel) + '"><span class="w">' + WD[d.getDay()] + '</span><span class="n">' + d.getDate() + '</span><span class="dots">' + dots + '</span></button>';
+    }).join('');
+    var sd = parse(sel), items = itemsFor(sel);
+    var rows = items.map(function (x) {
+      if (x.svc === 'mine') {
+        var r = x.mine, done = !!r.done;
+        return '<div class="it' + (done ? ' done' : '') + '">' + (r.kind === 'event' ? '<button type="button" class="ck' + (done ? ' on' : '') + '" data-done="' + r.id + '" aria-pressed="' + done + '" aria-label="' + (done ? '완료 취소' : '완료로 표시') + '">' + (done ? ICON.check : '') + '</button>' : badge('mine'))
+          + '<span class="tx">' + esc(x.title) + '<small>' + esc(x.meta) + '</small></span>'
+          + '<button type="button" class="del" data-del="' + r.id + '" aria-label="삭제">' + ICON.x + '</button></div>';
+      }
+      return '<a class="it" href="' + esc(x.href) + '">' + badge(x.svc) + '<span class="tx">' + esc(x.title) + '<small>' + esc(SVC[x.svc].n + ' · ' + x.meta) + '</small></span></a>';
+    }).join('');
+    var flt = '';
+    if (root.dataset.flt === '1') {
+      flt = '<div class="flt" role="group" aria-label="캘린더에 보일 서비스"><p>누르면 캘린더에서 숨기거나 다시 보입니다. 기록은 그대로입니다.</p>' + visibleSvcs().map(function (k) {
+        return '<button type="button" class="fc" data-tog="' + k + '" aria-pressed="' + !hidden[k] + '" style="--sc:var(--cal-' + k + ')"><i></i>' + esc(SVC[k].n) + '</button>';
+      }).join('') + '</div>';
+    }
+    var qa = mineTable ? '<form class="qa" autocomplete="off"><span class="seg" role="group" aria-label="입력 종류"><button type="button" data-mode="event" aria-pressed="' + (mode === 'event') + '">일정</button><button type="button" data-mode="memo" aria-pressed="' + (mode === 'memo') + '">메모</button></span>'
+      + '<input id="ds-cal-in" maxlength="' + (mode === 'memo' ? 1000 : 80) + '" placeholder="' + esc((sd.getMonth() + 1) + '월 ' + sd.getDate() + '일 ' + (mode === 'memo' ? '메모를 적어 주세요' : '일정을 적어 주세요')) + '" aria-label="' + (mode === 'memo' ? '빠른 메모' : '빠른 일정 입력') + '">'
+      + (mode === 'event' ? '<input id="ds-cal-tm" type="time" aria-label="시간 (선택)">' : '')
+      + '<button type="submit" class="go"' + (busy ? ' disabled' : '') + '>' + (busy ? '저장 중입니다' : '저장') + '</button></form>' : '';
+    root.innerHTML = '<div class="ch"><b>일정<span>' + esc(mLab) + '</span></b>'
+      + '<button type="button" class="ib" data-nav="-7" aria-label="이전 주">' + ICON.prev + '</button>'
+      + '<button type="button" class="ib" data-nav="0">오늘</button>'
+      + '<button type="button" class="ib" data-nav="7" aria-label="다음 주">' + ICON.next + '</button>'
+      + '<button type="button" class="ib" data-flt aria-pressed="' + (root.dataset.flt === '1') + '" aria-label="서비스별 표시 설정">' + ICON.filter + '</button></div>'
+      + flt
+      + '<div class="strip" role="group" aria-label="날짜 선택">' + strip + '</div>'
+      + '<div class="ag"><h3>' + esc(dLabel(sd)) + (+sd === +t ? ' · 오늘' : '') + '</h3>' + (rows || '<p class="empty">' + (root.dataset.ld ? '불러오는 중입니다.' : '이날은 일정이 없습니다.') + '</p>') + qa + '</div>';
+    var se = root.querySelector('.dc.sel'); if (se && se.scrollIntoView && root.dataset.scroll !== '0') { try { var st = root.querySelector('.strip'); st.scrollLeft = Math.max(0, se.offsetLeft - st.clientWidth / 2 + se.clientWidth / 2); } catch (e) {} }
+  }
+
+  function toast(m) { try { if (window.DS_TOAST) return window.DS_TOAST(m); } catch (e) {} var t = document.createElement('div'); t.textContent = m; t.setAttribute('role', 'status'); t.style.cssText = 'position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9500;background:var(--white);color:var(--coal);padding:10px 16px;border-radius:12px;font-size:12.5px;max-width:86vw'; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2400); }
+  function errText(e) { var m = String((e && (e.message || e.code)) || ''); if (/CAL_LIMIT/.test(m)) return '내 일정은 3,000개까지 저장할 수 있습니다.'; if (/CAL_EMPTY/.test(m)) return '내용을 적어 주세요.'; if (/network|fetch|Load failed/i.test(m)) return '저장하지 못했습니다. 연결을 확인하고 다시 눌러 주세요.'; return '저장하지 못했습니다. 잠시 후 다시 눌러 주세요.'; }
+
+  function go(n) {
+    if (n === 0) { start = monday(today()); sel = ymd(today()); }
+    else { start = addD(start, n); var s = parse(sel); if (s < start || s > addD(start, DAYS - 1)) sel = ymd(n > 0 ? start : addD(start, DAYS - 1)); }
+    root.dataset.ld = '1'; render();
+    loadRange(addD(start, -1), addD(start, DAYS)).then(function () { delete root.dataset.ld; render(); });
+  }
+
+  function savePrefs() {
+    var h = ORDER.filter(function (k) { return hidden[k]; });
+    try { localStorage.setItem('ds.cal.hidden.' + H.uid, JSON.stringify(h)); } catch (e) {}
+    if (!prefsTable) return;
+    H.sb.from('ds_calendar_prefs').upsert({ user_id: H.uid, hidden: h, updated_at: new Date().toISOString() }, { onConflict: 'user_id' }).then(function (r) { if (r && r.error) console.warn('[cal:prefs]', r.error.message); });
+  }
+
+  function bind() {
+    root.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b || !root.contains(b)) return;
+      if (b.dataset.day) { sel = b.dataset.day; root.dataset.scroll = '0'; render(); delete root.dataset.scroll; return; }
+      if (b.dataset.nav != null) { go(+b.dataset.nav); return; }
+      if (b.hasAttribute('data-flt')) { root.dataset.flt = root.dataset.flt === '1' ? '' : '1'; render(); return; }
+      if (b.dataset.tog) { hidden[b.dataset.tog] = !hidden[b.dataset.tog]; savePrefs(); render(); return; }
+      if (b.dataset.mode) { mode = b.dataset.mode; render(); var i = document.getElementById('ds-cal-in'); if (i) i.focus(); return; }
+      if (b.dataset.done) {
+        var r = mine[b.dataset.done]; if (!r) return; var nv = !r.done; r.done = nv; render();
+        H.sb.from('ds_calendar_items').update({ done: nv }).eq('id', r.id).then(function (x) { if (x && x.error) { r.done = !nv; render(); toast(errText(x.error)); } });
+        return;
+      }
+      if (b.dataset.del) {
+        var d = mine[b.dataset.del]; if (!d) return;
+        if (!window.confirm('「' + String(d.kind === 'memo' ? d.body : d.title).slice(0, 30) + '」을(를) 삭제할까요?\n삭제하면 되돌릴 수 없습니다.')) return;
+        H.sb.from('ds_calendar_items').delete().eq('id', d.id).then(function (x) { if (x && x.error) { toast(errText(x.error)); return; } delete mine[d.id]; render(); toast('삭제했습니다.'); });
+      }
+    });
+    root.addEventListener('submit', function (e) {
+      e.preventDefault(); if (busy) return;
+      var inp = document.getElementById('ds-cal-in'), tm = document.getElementById('ds-cal-tm'), v = (inp && inp.value || '').trim();
+      if (!v) { if (inp) inp.focus(); return; }
+      var row = { user_id: H.uid, day: sel, kind: mode, title: mode === 'event' ? v.slice(0, 80) : '', body: mode === 'memo' ? v.slice(0, 1000) : '', at_time: mode === 'event' && tm && tm.value ? tm.value.slice(0, 5) : null };
+      busy = true; render();
+      H.sb.from('ds_calendar_items').insert(row).select('id,day,at_time,kind,title,body,done').single().then(function (x) {
+        busy = false;
+        if (x && x.error) { render(); toast(errText(x.error)); var i2 = document.getElementById('ds-cal-in'); if (i2) i2.value = v; return; }
+        mine[x.data.id] = x.data; render(); toast(mode === 'memo' ? '메모를 저장했습니다.' : '일정을 저장했습니다.');
+        var i3 = document.getElementById('ds-cal-in'); if (i3) i3.focus();
+      }).catch(function (er) { busy = false; render(); toast(errText(er)); });
+    });
+  }
+
+  function start0(ctx) {
+    H = ctx; if (!H || !H.sb || !H.uid) return;
+    var mount = document.getElementById('ds-cal'); if (!mount) return;
+    root = mount; root.hidden = false; css();
+    try { (JSON.parse(localStorage.getItem('ds.cal.hidden.' + H.uid) || '[]') || []).forEach(function (k) { hidden[k] = true; }); } catch (e) {}
+    start = monday(today()); sel = ymd(today()); root.dataset.ld = '1';
+    bind(); render();
+    var pp = H.sb.from('ds_calendar_prefs').select('hidden').eq('user_id', H.uid).maybeSingle().then(function (r) {
+      if (r.error) { prefsTable = false; return; }
+      if (r.data && Array.isArray(r.data.hidden)) { hidden = {}; r.data.hidden.forEach(function (k) { hidden[k] = true; }); }
+    }).catch(function () { prefsTable = false; });
+    Promise.all([pp, loadBase(), loadRange(addD(start, -1), addD(start, DAYS))]).then(function () { delete root.dataset.ld; render(); });
+  }
+
+  window.addEventListener('ds:home-ready', function (e) { if (!root) start0(e.detail); });
+  if (window.DS_HOME && !root) start0(window.DS_HOME);
+})();
