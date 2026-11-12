@@ -625,12 +625,12 @@ function viewToday() {
       <div class="card">
         ${(wToday.length || actToday.length) ? `<div style="padding:4px 18px">
           ${wToday.map(w => { const d = new Date(w.start); return `<div class="act-row">
-            <div class="act-ic">산</div>
+            <div class="act-ic">${petIc('walk')}</div>
             <div style="flex:1"><div style="font-size:13px;font-weight:600">${esc(w.place || '산책')}</div>
               <div class="tiny" style="color:var(--ink-3)">${hhmm(d)} · ${esc(w.by || '나')} · ${w.durationMin}분</div></div>
             <div class="mono" style="font-size:12.5px;font-weight:600">${w.distanceKm}km</div></div>`; }).join('')}
           ${actToday.map(a => `<div class="act-row">
-            <div class="act-ic">${esc(a.type.slice(0, 2))}</div>
+            <div class="act-ic">${petIc(a.type)}</div>
             <div style="flex:1"><div style="font-size:13px;font-weight:600">${esc(a.title)}</div>
               <div class="tiny" style="color:var(--ink-3)">${esc(a.place || '')}</div></div>
             <div class="mono" style="font-size:11px;color:var(--ink-3)">${a.durationMin}분</div></div>`).join('')}
@@ -3297,6 +3297,8 @@ function startSession(acc) {
         showOnboarding();
       }
       adoptOwner();
+      /* 계정의 최신 기록을 받은 뒤에만 알림을 만든다(오래된 기기 기록·삭제한 프로필로 알림이 생기지 않게) */
+      window.__dsPetSynced = Date.now();
       /* 이 기기를 '현재 활성 기기'로 등록 → 다른 기기는 다음 확인 때 로그아웃됩니다 */
       S.activeSession = { d: DS_PET_DEVICE, at: Date.now() };
       S.dirty = true;
@@ -3314,6 +3316,16 @@ function startSession(acc) {
   }
 }
 window.MoaStart = startSession;
+/* 지금 보고 있는 프로필이 삭제된(또는 목록에 없는) 프로필인지 — 알림 만들기 전에 확인 */
+window.dsPetIsGone = function () {
+  try {
+    const st = window.S || S; if (!st || !st.pet) return true;
+    const id = st.activePetId, tomb = st.tomb || {};
+    if (id && tomb['pets:' + id]) return true;
+    if (Array.isArray(st.pets) && st.pets.length && !st.pets.some(p => p && p.id === id)) return true;
+    return false;
+  } catch (e) { return false; }
+};
 
 /* =========================================================
    확장 · 백신 사전 / 판정 엔진
@@ -3780,7 +3792,7 @@ function viewActivity() {
       ${walks.length ? walks.slice(0, 12).map(w => {
         const d = new Date(w.start);
         return `<div class="act-row" data-wrow="${w.id}" style="padding:13px 18px;cursor:pointer">
-          <div class="act-ic">${w.distanceKm >= 2.5 ? '장' : '산'}</div>
+          <div class="act-ic">${petIc(w.distanceKm >= 2.5 ? 'long' : 'walk')}</div>
           <div style="flex:1;min-width:0">
             <div style="font-size:13.5px;font-weight:600;letter-spacing:-.02em">${esc(w.place || '산책')} ${w.met ? `<span class="tag n" style="margin-left:4px">${esc(w.met)}</span>` : ''}${window.WalkFriends ? window.WalkFriends.tags(w) : ''} ${w.distanceKm >= 2.5 ? '<span class="tag g" style="margin-left:4px">장거리</span>' : ''}</div>
             <div class="tiny" style="color:var(--ink-3);margin-top:2px">${fmtDate(d)} ${DOW[d.getDay()]} · ${hhmm(d)} · ${esc(w.by || '나')}${w.note ? ' · ' + esc(w.note) : ''}</div>
@@ -3811,7 +3823,7 @@ function viewActivity() {
       ${acts.length ? acts.map(a => {
         const d = new Date(a.ts);
         return `<div class="act-row" style="padding:13px 18px">
-          <div class="act-ic">${esc(a.type.slice(0, 2))}</div>
+          <div class="act-ic">${petIc(a.type)}</div>
           <div style="flex:1;min-width:0">
             <div style="font-size:13.5px;font-weight:600;letter-spacing:-.02em">${esc(a.title)}</div>
             <div class="tiny" style="color:var(--ink-3);margin-top:2px">${fmtDate(d)} · ${esc(a.place || '장소 미입력')} · ${esc(a.by || '나')}${a.note ? ' · ' + esc(a.note) : ''}</div>

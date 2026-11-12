@@ -336,7 +336,7 @@ window.DS_PET_HEALTH = (function () {
       `${esc(r.method || '')}${r.kit ? ' · ' + esc(r.kit) : ''}`;
     const acts = { poop: ['h-poop-edit', 'h-poop-del'], pee: ['h-pee-edit', 'h-pee-del'], utest: ['h-utest-edit', 'h-utest-del'] }[kind];
     const on = !!SEL[kind + ':' + r.id];
-    return `<div class="act-row${selOn && on ? ' sel' : ''}">${selOn ? `<input type="checkbox" class="h-sel" data-act="h-sel" data-kind="${kind}" data-v="${r.id}"${on ? ' checked' : ''} aria-label="기록 선택">` : ''}<div class="act-ic">${kind === 'poop' ? '변' : kind === 'pee' ? '뇨' : 'pH'}</div>
+    return `<div class="act-row${selOn && on ? ' sel' : ''}">${selOn ? `<input type="checkbox" class="h-sel" data-act="h-sel" data-kind="${kind}" data-v="${r.id}"${on ? ' checked' : ''} aria-label="기록 선택">` : ''}<div class="act-ic">${petIc(kind === 'poop' ? 'poop' : kind === 'pee' ? 'pee' : 'ph')}</div>
       <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600">${label}</div>
         <div class="tiny" style="color:var(--ink-3)">${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())} ${hhmm(d)} · ${sub}${r.memo ? ` · ${esc(r.memo)}` : ''}</div>
         ${r.photo ? `<img src="${r.photo}" alt="기록 사진" style="max-width:120px;border-radius:6px;border:1px solid var(--line);margin-top:6px">` : ''}</div>

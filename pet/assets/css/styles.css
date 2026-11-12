@@ -629,6 +629,7 @@ img{display:block;max-width:100%}
 .act-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .act-row:last-child{border-bottom:0}
 .act-ic{width:34px;height:34px;border-radius:6px;background:var(--mint-2);border:1px solid var(--line);display:grid;place-items:center;font-family:var(--mono);font-size:10px;font-weight:600;color:var(--green);flex:0 0 34px;letter-spacing:-.03em}
+.act-ic svg{width:20px;height:20px;display:block}
 
 .quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .qbtn{border:1px solid var(--line-2);border-radius:8px;background:#fff;padding:16px 14px;text-align:left;transition:.15s}

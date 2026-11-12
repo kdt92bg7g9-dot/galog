@@ -397,7 +397,7 @@
     return items.map(function (x) {
       var d = x.data || {}, pets = (d.pets || []).join(', ');
       return '<div class="act-row" style="padding:12px 18px;cursor:pointer" data-wp="goto" data-id="' + x.party + '" data-post="' + x.id + '" title="파티 게시판에서 원본 보기">' +
-        '<div class="act-ic">파</div><div style="flex:1;min-width:0"><div style="font-size:13.5px;font-weight:600;letter-spacing:-.02em">' + esc(d.place || '산책') + tag(esc(x.title), 'g') + '</div>' +
+        '<div class="act-ic">' + petIc('party') + '</div><div style="flex:1;min-width:0"><div style="font-size:13.5px;font-weight:600;letter-spacing:-.02em">' + esc(d.place || '산책') + tag(esc(x.title), 'g') + '</div>' +
         '<div class="tiny" style="color:var(--ink-3);margin-top:2px">' + esc(d.date || '') + ' · ' + esc(x.pet) + (pets ? ' · 함께: ' + esc(pets) : '') + ' · 눌러서 원본 보기</div></div>' +
         '<div style="text-align:right"><div class="mono" style="font-size:13px;font-weight:600">' + (d.km || 0) + 'km</div><div class="mono" style="font-size:10px;color:var(--ink-3)">' + (d.min || 0) + '분</div></div></div>';
     }).join('');
