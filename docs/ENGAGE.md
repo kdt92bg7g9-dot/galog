@@ -13,7 +13,7 @@ sql/1060-engage.sql(+rollback) · datasmith-engage.js · service-gate.js(쓰기 
 - Android Chrome: 됨(홈 화면 추가 없이도).
 - iPhone/iPad: iOS 16.4 이상 + Safari 「홈 화면에 추가」한 앱 아이콘으로 열었을 때만 됨. 일반 Safari 탭에서는 안 됨(칩 안에 안내 문구 표시).
 - 공통 전제: 서버가 푸시를 보내려면 CI/함수 환경에 VAPID_PRIVATE_KEY(와 이메일용 SMTP)가 설정돼 있어야 함. 설정 여부는 코드로 확인 불가 → 알림 설정에서 푸시를 켜고 테스트 필요.
-- 푸시는 30분 주기 예약 실행 시점에 나감(실시간 아님).
+- 푸시는 1시간 주기 예약 실행 시점에 나감(실시간 아님).
 
 ## 점검
 - 되돌리기: sql/1060-engage-rollback.sql

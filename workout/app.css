@@ -301,3 +301,7 @@ button,[data-act],.stp input{touch-action:manipulation;-webkit-tap-highlight-col
 .wprev-l{display:flex;flex-wrap:wrap;gap:4px 8px;margin:8px 0 0;font-size:12px;color:var(--mid,#A3A29E)}
 .wprev-l span{padding:2px 8px;border-radius:999px;background:rgba(127,127,127,.12)}
 .wprev-l span.cur{background:rgba(240,165,143,.2);color:var(--ac,#F0A58F);font-weight:700}
+
+/* 운동 중 무게·목표 횟수(시간) 바꾸기: 두 줄을 같은 칸에 맞춰 정렬 */
+.cadj{display:grid;grid-template-columns:auto auto auto;justify-content:center;align-items:center;gap:8px 10px;margin:6px 0 12px}
+.cadj label{text-align:right}.cadj .stp b{min-width:44px}

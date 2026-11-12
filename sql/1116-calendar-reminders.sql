@@ -1,7 +1,7 @@
 -- 1116 홈 캘린더 알림 — 내 일정을 「전날 정한 시각에 한 번, 당일에 한 번」 알려 줍니다 (2026-11-12 대표 지시)
 -- · ds_calendar_prefs 에 알림 설정 칸 3개 추가(알림 켬/끔, 전날 알림 시각, 당일 알림 시각 — 한국 시간 기준)
 -- · 알림 종류 2개 등록(os · 캘린더 · cal.d1 / cal.d0) — 내 계정 ▸ 알림 설정에서 끌 수 있습니다
--- · ds_calendar_due_notifications(): 예약 실행기(30분마다, 서비스 키)가 불러 알림을 만듭니다. 같은 일정은 한 번씩만(중복 방지).
+-- · ds_calendar_due_notifications(): 예약 실행기(1시간마다, 서비스 키)가 불러 알림을 만듭니다. 같은 일정은 한 번씩만(중복 방지).
 -- · 이용자 데이터는 바꾸지 않습니다(새 칸은 기본값만 가짐). 재실행 안전. 되돌리기: 1116-calendar-reminders-rollback.sql
 begin;
 alter table public.ds_calendar_prefs add column if not exists remind boolean not null default true;
