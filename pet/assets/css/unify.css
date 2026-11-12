@@ -152,3 +152,8 @@ body,button,input,select,textarea,.topbar,.rail,.mobile-bar,.fab,.modal,.sheet,.
 :root{--paper:#E9EBE3}
 .topbar{background:rgba(233,235,227,.92)}
 .card,.tile{box-shadow:0 1px 2px rgba(16,25,23,.05),0 10px 24px -18px rgba(16,25,23,.28)}
+
+/* v3.15.0 휴대폰: 아래에서 올라오는 창이 위쪽 메뉴 띠 밑으로 들어가 맨 위 칸(종류 고르기 등)이 가려지던 문제 — 창 높이를 띠 아래까지만 */
+@media (max-width:760px){
+  .sheet{max-height:calc(100dvh - 136px)!important}
+}

@@ -771,10 +771,11 @@ function viewLog() {
   </div>
 
   <div class="card card-pad" style="padding:16px 18px 14px;margin-bottom:16px">
-    <div class="row" style="gap:8px">
-      <input class="input" id="quickInput" placeholder="먹인 것 입력 · Enter로 바로 기록" style="height:42px">
-      <button class="btn btn-primary" style="height:42px" data-act="quick-save">기록</button>
+    <div class="row" style="gap:8px;flex-wrap:nowrap">
+      <input class="input" id="quickInput" placeholder="먹인 것 이름 · Enter로 기록" style="height:42px;flex:1 1 auto;min-width:0" enterkeyhint="done">
+      <button class="btn btn-primary" style="height:42px;flex:none;white-space:nowrap" data-act="quick-save">기록</button>
     </div>
+    <p class="tiny muted" style="margin:8px 2px 0">전에 적은 이름이면 그때의 종류·양·브랜드로 바로 기록하고, 처음 적는 이름이면 종류와 양을 고르는 창이 열립니다.</p>
     <div class="quick-chips" style="margin-top:10px">
       <span class="tiny muted" style="white-space:nowrap;padding-top:6px">자주 먹인 것</span>
       ${recent.map(l => `<button class="qc" data-act="chip-save" data-id="${l.id}">
@@ -2708,8 +2709,14 @@ document.addEventListener('click', (e) => {
       const inp = $('#quickInput');
       const name = inp ? inp.value.trim() : '';
       if (!name) { toast('먹인 것을 먼저 입력해 주시길 바랍니다'); if (inp) inp.focus(); break; }
-      const last = S.logs.slice().sort((a, b) => new Date(b.ts) - new Date(a.ts))[0];
-      quickSave(name, last ? last.type : '사료', last ? last.amount : 40, last ? last.unit : 'g', '', last ? last.brand : '');
+      /* 2026-11-12 대표 지시: 예전에는 이름만 받고 종류·양·브랜드는 「가장 최근 기록」을 따라갔습니다.
+         → 전에 적은 적 있는 이름이면 그 기록의 종류·양·브랜드·성분으로 바로 기록하고,
+           처음 적는 이름이면 종류·양·브랜드를 고르는 창을 이름이 채워진 채로 엽니다. */
+      const same = S.logs.slice().sort((a, b) => new Date(b.ts) - new Date(a.ts)).find(l => String(l.name || '').trim().toLowerCase() === name.toLowerCase());
+      if (same) { quickSave(same.name, same.type, same.amount, same.unit, same.ingredients, same.brand); break; }
+      if (inp) inp.value = '';
+      logSheet({ name: name });
+      toast('처음 적는 이름입니다. 종류와 양을 확인해 주시길 바랍니다');
       break;
     }
     case 'chip-save': {

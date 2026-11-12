@@ -2966,7 +2966,7 @@ function cvGlance() {
       : null;
     /* 값은 색 상자로 강조하고, 누르면 그 메뉴로 갑니다(Asset 과 같은 모양) */
     const g = (txt, tab) => '<button type="button" class="glv" data-tab="' + tab + '">' + esc(txt) + '</button>';
-    if (t === null) return '<p class="dsgl" data-glance="cv">섹션 ' + g(secs.length + "개", "sections") + '에 항목 ' + g(n + "건", "bulk") + '을 정리했고, 발급한 보기 코드는 ' + g(codes + "개", "codes") + '입니다.</p>';
+    if (t === null) return '<p class="dsgl" data-glance="cv">섹션 ' + g(secs.length + "개", "sections") + '에 항목 <button type="button" class="glv" data-act="items-all" aria-label="항목 ' + n + '건 모두 보기">' + esc(n + "건") + '</button>을 정리했고, 발급한 보기 코드는 ' + g(codes + "개", "codes") + '입니다.</p>';
     return '<p class="dsgl" data-glance="cv">' + esc(t) + "</p>";
   } catch (e) { return ""; }
 }
@@ -4148,6 +4148,14 @@ async function handleAction(act, el) {
       try { localStorage.setItem("ra.lang", LANG); } catch (e) {}
       return render();
     }
+    case "items-all": {   /* 항목 수를 누르면 그 항목들을 섹션별로 모두 보여 줍니다(2026-11-12 대표 지시: 일괄 관리로 가면 25건이 한눈에 안 보였음) */
+      const secs = admin.sections || [], n = secs.reduce((a, x) => a + ((x.items || []).length), 0);
+      return openModal('<div class="modal__head"><h2>정리한 항목 ' + n + '건</h2><button class="xbtn" data-act="modal-close">×</button></div><div style="max-height:62vh;overflow:auto;padding:4px 2px">' +
+        secs.map((x) => '<p style="margin:16px 0 6px;font-size:12px;font-weight:700;color:var(--navy)">' + esc(x.title || "섹션") + ' · ' + (x.items || []).length + '건</p>' +
+          ((x.items || []).length ? (x.items || []).map((it) => '<div style="display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px"><span style="min-width:0"><b style="font-weight:600">' + esc(it.title || it.org || "(제목 없음)") + '</b>' + (it.org && it.title ? '<span style="color:var(--muted)"> · ' + esc(it.org) + '</span>' : '') + '</span><span style="flex:none;color:var(--muted);font-size:12px">' + esc(it.period || "") + '</span></div>').join("") : '<p style="font-size:13px;color:var(--muted);margin:0">아직 항목이 없습니다.</p>')).join("") +
+        '</div><div class="modal__foot" style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn btn--ghost" data-act="modal-close">닫기</button><button class="btn" data-act="items-all-edit">섹션에서 고치기</button></div>');
+    }
+    case "items-all-edit": closeModal(); ui.tab = "sections"; return render();
     case "pdf-acc": try { localStorage.setItem("cv-pdf-acc", el.dataset.v || ""); } catch (e) {} return render();
     case "print":
       if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform))) { savePdfMobile(); return; }
@@ -4547,7 +4555,17 @@ async function submitRecover() {
    · 미리보기에서 검토한 「지금 시점의 이력서」를 보냅니다. 받는 사람·제목·내용은 직접 적어야 하며(비우면 보내지 않음),
      함께 보낼 것(PDF 첨부 / 보기 링크+코드 / 둘 다)은 이력서 주인이 고릅니다.
    · 받는 주소와 내용은 서버에 저장하지 않습니다. 직접 쓴 제목·내용은 다음에 다시 쓰도록 이 기기에만 기억합니다. */
-const mailUi = { inc: "", code: "", to: "", subject: "", message: "", busy: false };
+const mailUi = { inc: "", code: "", to: "", subject: "", message: "", busy: false, quota: null };
+/* 플랜별 하루 전송 인원 + 크레딧(SQL 1125). 서버가 아직 준비 전이면 예전 안내(하루 30명)를 그대로 보입니다 */
+function mailQuotaText() {
+  const q = mailUi.quota;
+  if (!q) return "하루에 30명까지 보낼 수 있습니다.";
+  return "내 플랜은 하루에 " + q.limit + "명까지 보낼 수 있고, 오늘 " + q.left + "명 남았습니다. 다 쓴 뒤에는 1명당 " + q.cost + " 크레딧으로 더 보낼 수 있습니다(내 크레딧 " + Number(q.credit || 0).toLocaleString() + ").";
+}
+async function mailQuotaLoad() {
+  try { const r = await sb.rpc("cv_mail_quota"); if (r && !r.error && r.data && typeof r.data.limit === "number") { mailUi.quota = r.data; const el = document.getElementById("ml-quota"); if (el) el.textContent = mailQuotaText(); return r.data; } } catch (e) {}
+  return null;
+}
 function mailTplKey() { return "cv.mail.tpl." + ((me && me.id) || ""); }
 function mailDraftKeep() {
   const a = $("#ml-to"), b = $("#ml-subject"), c = $("#ml-msg");
@@ -4564,6 +4582,7 @@ function mailParseTo(v) {
 }
 function mailActiveCodes() { return (admin.codes || []).filter((c) => codeStatus(c) === "active"); }
 function openMailModal() {
+  if (!mailUi.quota && !mailUi.quotaAsked) { mailUi.quotaAsked = true; mailQuotaLoad(); }
   if (!mailUi.subject && !mailUi.message) {
     try { const t = JSON.parse(localStorage.getItem(mailTplKey()) || "null"); if (t) { mailUi.subject = t.subject || ""; mailUi.message = t.message || ""; } } catch (e) {}
   }
@@ -4585,7 +4604,7 @@ function openMailModal() {
       '<div class="field"><label>함께 보낼 것</label><div class="mlseg">' + seg("pdf", "PDF 첨부") + seg("link", "보기 링크 + 코드") + seg("both", "둘 다") + "</div></div>" +
       (mailUi.inc !== "link" ? '<div class="field"><label>첨부 PDF 테마 색</label><div class="mlacc" role="group" aria-label="첨부 PDF 테마 색">' + PDF_ACCS.map((a) => '<button type="button" data-act="mail-acc" data-v="' + a[0] + '" style="--c:' + a[2] + '" aria-pressed="' + (pdfAcc() === a[0]) + '" aria-label="' + a[1] + '" title="' + a[1] + '"></button>').join("") + '</div><p class="mlcnt">첨부되는 PDF는 흰 바탕에 검은 글씨이며, 선과 굵은 글씨가 고른 색으로 들어갑니다.</p></div>' : "") +
       codeUi +
-      '<p class="mlcnt">답장은 내 계정 메일(' + esc((me && me.email) || "") + ')로 옵니다. 하루에 30명까지 보낼 수 있습니다. 광고·홍보 메일로는 쓸 수 없습니다.</p>' +
+      '<p class="mlcnt">답장은 내 계정 메일(' + esc((me && me.email) || "") + ')로 옵니다. <span id="ml-quota">' + esc(mailQuotaText()) + '</span> 광고·홍보 메일로는 쓸 수 없습니다.</p>' +
     '</div><div class="modal__foot"><button type="button" class="btn btn--ghost" data-act="modal-close">취소</button>' +
     '<button class="btn" type="submit" id="ml-send">보내기</button></div></form>'
   );
@@ -4607,6 +4626,14 @@ async function submitMail() {
   const wantPdf = mailUi.inc !== "link", wantLink = mailUi.inc !== "pdf";
   if (wantLink && !mailUi.code) return toast("함께 보낼 보기 코드를 골라 주시길 바랍니다.");
   if (!confirm(to.list.length + "명에게 지금 시점의 이력서를 보냅니다. 보낸 메일은 되돌릴 수 없습니다. 보내시겠습니까?")) return;
+  /* 하루 인원을 넘는 만큼은, 이용자가 직접 동의한 경우에만 크레딧으로 보냅니다 */
+  const q = await mailQuotaLoad();
+  if (q && to.list.length > q.left) {
+    const over = to.list.length - q.left, cost = over * (q.cost || 100);
+    if ((q.credit || 0) < cost) return toast("오늘 보낼 수 있는 인원(" + q.limit + "명)을 다 썼습니다. " + over + "명을 더 보내려면 " + cost.toLocaleString() + " 크레딧이 필요합니다(내 크레딧 " + Number(q.credit || 0).toLocaleString() + ").");
+    if (!window.confirm("오늘 보낼 수 있는 인원은 " + q.left + "명 남았습니다.\n넘는 " + over + "명은 크레딧 " + cost.toLocaleString() + "을 써서 보냅니다(내 크레딧 " + Number(q.credit || 0).toLocaleString() + ").\n보낸 뒤에는 크레딧을 되돌릴 수 없습니다. 보내시겠습니까?")) return;
+    try { const ar = await sb.rpc("cv_mail_allow_credit"); if (ar && ar.error) return toast("크레딧 사용을 준비하지 못했습니다. 잠시 뒤 다시 해 주시길 바랍니다."); } catch (e) { return toast("크레딧 사용을 준비하지 못했습니다. 잠시 뒤 다시 해 주시길 바랍니다."); }
+  }
   mailUi.busy = true;
   const btn = $("#ml-send"); if (btn) { btn.disabled = true; btn.textContent = "보내는 중…"; }
   const done = () => { mailUi.busy = false; const b = $("#ml-send"); if (b) { b.disabled = false; b.textContent = "보내기"; } };

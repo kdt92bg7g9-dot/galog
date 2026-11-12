@@ -194,7 +194,7 @@
   function kpiHtml(list) {
     var o = 0, i = 0, on = 0, inn = 0; list.forEach(function (r) { if (r.direction === 'out') { o += r.amount; on++; } else { i += r.amount; inn++; } });
     var d = i - o;
-    return '<div class="kpis"><div class="kpi" data-act="dir" data-v="out" role="button" tabindex="0" style="cursor:pointer" aria-label="보낸 경조사비만 보기"><div class="l">보낸 경조사비</div><div class="v num">' + won(o) + '</div><div class="s">' + on + '건</div></div><div class="kpi hi" data-act="dir" data-v="in" role="button" tabindex="0" style="cursor:pointer" aria-label="받은 경조사비만 보기"><div class="l">받은 경조사비</div><div class="v num">' + won(i) + '</div><div class="s">' + inn + '건</div></div><div class="kpi" data-act="dir" data-v="all" role="button" tabindex="0" style="cursor:pointer" aria-label="보낸 것과 받은 것 모두 보기"><div class="l">받은 − 보낸</div><div class="v num ' + (d >= 0 ? 'pos' : 'neg') + '">' + (d >= 0 ? '+' : '−') + won(Math.abs(d)) + '</div><div class="s">' + (S.year === 'all' ? '전체 기간' : S.year + '년') + '</div></div></div>';
+    return '<div class="kpis"><div class="kpi" data-act="kgo" data-v="out" role="button" tabindex="0" style="cursor:pointer" aria-label="보낸 경조사비만 보기"><div class="l">보낸 경조사비</div><div class="v num">' + won(o) + '</div><div class="s">' + on + '건</div></div><div class="kpi hi" data-act="kgo" data-v="in" role="button" tabindex="0" style="cursor:pointer" aria-label="받은 경조사비만 보기"><div class="l">받은 경조사비</div><div class="v num">' + won(i) + '</div><div class="s">' + inn + '건</div></div><div class="kpi" data-act="kgo" data-v="all" role="button" tabindex="0" style="cursor:pointer" aria-label="보낸 것과 받은 것 모두 보기"><div class="l">받은 − 보낸</div><div class="v num ' + (d >= 0 ? 'pos' : 'neg') + '">' + (d >= 0 ? '+' : '−') + won(Math.abs(d)) + '</div><div class="s">' + (S.year === 'all' ? '전체 기간' : S.year + '년') + '</div></div></div>';
   }
   function card(r) {
     var on = !!S.sel[r.id];
@@ -445,7 +445,7 @@
     var sum = pend.reduce(function (a, b) { return a + b; }, 0);
     /* 값은 색 상자로 강조하고, 누르면 그 값만 걸러 보거나 자세한 화면으로 갑니다(Asset 과 같은 모양) */
     function g(txt, attr) { return '<button type="button" class="glv" ' + attr + '>' + esc(txt) + '</button>'; }
-    var t = g(rows.length + '건', 'data-act="dir" data-v="all"') + ' 중 보낸 경조사비는 ' + g(won(o), 'data-act="dir" data-v="out"') + ', 받은 경조사비는 ' + g(won(i), 'data-act="dir" data-v="in"') + '입니다';
+    var t = g(rows.length + '건', 'data-act="kgo" data-v="all" aria-label="전체 기록 보기"') + ' 중 보낸 경조사비는 ' + g(won(o), 'data-act="kgo" data-v="out" aria-label="보낸 경조사비 기록만 보기"') + ', 받은 경조사비는 ' + g(won(i), 'data-act="kgo" data-v="in" aria-label="받은 경조사비 기록만 보기"') + '입니다';
     t += pend.length ? ' · 받은 게 더 많아 아직 못 갚은 분은 ' + g(pend.length + '명', 'data-act="tab" data-v="dash"') + '(' + esc(won(sum)) + ')입니다.' : ' · 아직 못 갚은 분은 없습니다.';
     return '<div class="dsgl" data-glance="envelope">' + t + '</div>';
   }
@@ -586,7 +586,13 @@
     tab: function (b) { S.tab = b.getAttribute('data-v'); S.selecting = false; S.sel = {}; render(); },
     dir: function (b) { S.dir = b.getAttribute('data-v'); S.limit = PAGE; render(); },
     /* 보고서의 수치를 누르면 장부에서 그 조건으로 걸러 보여 줍니다(서비스 공통 규칙, 2026-11-12 대표 지시) */
-    kgo: function (b) { S.dir = b.getAttribute('data-v'); if (S.dy && S.dy !== 'all') S.year = S.dy; S.tab = 'book'; S.limit = PAGE; S.selecting = false; S.sel = {}; render(); window.scrollTo(0, 0); },
+    kgo: function (b) {
+      var v = b.getAttribute('data-v'), fromDash = S.tab === 'dash';
+      S.dir = v; if (fromDash && S.dy && S.dy !== 'all') S.year = S.dy; S.tab = 'book'; S.limit = PAGE; S.selecting = false; S.sel = {}; render();
+      /* 숫자를 누른 뒤 무엇이 바뀌었는지 바로 보이게: 걸러진 목록으로 화면을 옮기고 한 줄로 알려 줍니다(2026-11-12: 위쪽만 깜빡이고 목록은 아래라 안 보였음) */
+      setTimeout(function () { var l = document.getElementById('kp') || document.getElementById('lst'); if (l && l.scrollIntoView) { try { l.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { l.scrollIntoView(); } } }, 60);
+      var n = filtered().length; toast(v === 'out' ? '보낸 경조사비 ' + n + '건만 보여 드립니다' : v === 'in' ? '받은 경조사비 ' + n + '건만 보여 드립니다' : '전체 ' + n + '건을 보여 드립니다');
+    },
     add: function () { var P = S.prep; openEntry({ direction: 'out', kind: 'wedding', event_date: D.today(), person: '', relation: 'friend', amount: 0, gift: 'cash', attended: true, memo: '' }); },
     selmode: function () { S.selecting = !S.selecting; S.sel = {}; render(); },
     selall: function () { filtered().forEach(function (r) { S.sel[r.id] = true; }); drawList(); },
