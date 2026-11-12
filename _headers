@@ -160,6 +160,12 @@
 /install-prompt.js
   Cache-Control: public, max-age=31536000, immutable
 
+/intro-media/src/reel-data.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/intro-media/src/svc-blocks.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /intro-media/src/svc-data.js
   Cache-Control: public, max-age=31536000, immutable
 

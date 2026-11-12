@@ -1,0 +1,119 @@
+<!doctype html><html><head><meta charset="utf-8"><title>instagram reel scene</title><style>
+*{margin:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#0A0A0B;font-family:'Noto Sans CJK KR','Noto Sans CJK JP',sans-serif;color:#F4F3EF;-webkit-font-smoothing:antialiased}
+#stage{position:absolute;inset:0}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 50%,transparent 55%,rgba(0,0,0,.55) 100%)}
+.glow{position:absolute;inset:0;background:radial-gradient(700px 520px at 76% 50%,var(--gc),transparent 70%)}
+.hud{position:absolute;left:56px;top:38px;height:15px;opacity:.55}
+.hud2{position:absolute;right:56px;top:36px;font-size:12px;letter-spacing:.3em;color:#77767A}
+.prog{position:absolute;left:0;bottom:0;height:2px;background:var(--c);opacity:.7;transform-origin:left}
+.left{position:absolute;left:84px;top:150px;width:600px}
+.idx{font-size:13px;letter-spacing:.32em;color:#8E8D8A;display:flex;align-items:center;gap:16px}
+.idx i{display:block;height:1px;width:64px;background:var(--c);opacity:.8}
+.hl{font-size:48px;font-weight:700;line-height:1.25;letter-spacing:-.03em;margin-top:30px;word-break:keep-all}
+.sub{font-size:22px;line-height:1.65;color:#C9C8C3;margin-top:26px;word-break:keep-all}
+.pts{margin-top:30px}
+.pts div{font-size:18px;color:#D6D5D0;padding:12px 0;border-top:1px solid rgba(244,243,239,.1);display:flex;gap:14px;align-items:baseline}
+.pts div b{font-size:12px;letter-spacing:.18em;color:var(--c);width:24px}
+.pts div:last-child{border-bottom:1px solid rgba(244,243,239,.1)}
+.phone{position:absolute;left:800px;top:52px;width:372px;height:616px;border-radius:34px;background:#111113;border:1px solid rgba(244,243,239,.16);box-shadow:0 40px 90px rgba(0,0,0,.6);overflow:hidden}
+.phone .top{height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid rgba(244,243,239,.08);font-size:12px;color:#8E8D8A;letter-spacing:.1em}
+.phone .top b{color:var(--c);letter-spacing:.2em}
+.tabs{display:flex;gap:4px;margin:8px 12px 0;padding:4px;border:1px solid rgba(244,243,239,.1);border-radius:999px;overflow:hidden}
+.tabs span{flex:1;display:grid;place-items:center;height:30px;border-radius:999px;color:var(--c)}.tabs svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.tabs span.on{background:var(--c);color:#0A0A0B}
+.fabm{position:absolute;right:14px;top:330px;z-index:5;width:44px;height:44px;border-radius:50%;background:var(--c);display:grid;place-items:center;box-shadow:0 10px 24px rgba(0,0,0,.5);transition:none}.fabm svg{width:20px;height:20px;fill:none;stroke:#0A0A0B;stroke-width:2.2;stroke-linecap:round}.fabm.on{box-shadow:0 0 0 6px rgba(244,243,239,.18),0 0 30px var(--c);transform:scale(1.12)}
+.tabs span.on{background:var(--c);color:#0A0A0B;font-weight:700}
+.view{position:absolute;left:0;right:0;top:100px;bottom:0;overflow:hidden}
+.in{padding:14px 14px 40px;will-change:transform}
+.b{margin-bottom:12px;will-change:opacity,transform}
+.cd{border:1px solid rgba(244,243,239,.12);border-radius:18px;background:#17171a;padding:13px 14px}
+.cd.hi{background:#0C1E36;border-color:rgba(143,191,227,.3)}
+.lab{font-size:11px;letter-spacing:.12em;color:#8E8D8A}
+.num{font-variant-numeric:tabular-nums}
+.big{font-size:26px;font-weight:700;letter-spacing:-.02em;margin-top:4px}
+.sm{font-size:12px;color:#9C9B97;line-height:1.6}
+.gl{border-left:3px solid var(--c);border-radius:8px;background:#17171a;padding:10px 12px;font-size:12.5px;font-weight:600;line-height:1.65}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kp{border:1px solid rgba(244,243,239,.1);border-radius:11px;padding:9px 11px;background:#17171a}
+.kp .v{font-size:16px;font-weight:700;margin-top:3px}
+.rw{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid rgba(244,243,239,.08);font-size:13px}
+.rw:first-child{border-top:0}
+.rw .t{flex:1;min-width:0}.rw .t b{display:block;font-weight:600}.rw .t span{font-size:11.5px;color:#9C9B97}
+.rw .r{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{display:inline-block;font-size:11px;padding:3px 9px;border-radius:999px;border:1px solid rgba(244,243,239,.22);color:#CFCEC9}
+.pill.c{border-color:var(--c);color:var(--c)}
+.fld{margin-bottom:9px}.fld .lab{margin-bottom:4px}
+.inp{height:38px;border:1px solid rgba(244,243,239,.2);border-radius:9px;padding:0 11px;display:flex;align-items:center;font-size:13.5px;background:#0f0f11}
+.inp.on{border-color:var(--c)}
+.cur{display:inline-block;width:1.5px;height:15px;background:var(--c);margin-left:1px;vertical-align:-2px}
+.btn{height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;background:var(--c);color:#0A0A0B}
+.btn.line{background:none;border:1px solid rgba(244,243,239,.3);color:#F4F3EF}
+.bars{display:flex;align-items:flex-end;gap:7px;height:110px;padding-top:8px}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:10.5px;color:#9C9B97;gap:4px}
+.bars i{display:block;width:100%;border-radius:5px 5px 2px 2px;background:rgba(244,243,239,.22)}
+.bars div.cur2 i{background:var(--c)}
+.hb{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:12px}
+.hb span{width:64px;color:#CFCEC9}.hb em{flex:1;height:9px;border-radius:5px;background:rgba(244,243,239,.1);overflow:hidden;display:block}.hb em i{display:block;height:100%;background:var(--c);border-radius:5px}.hb b{width:38px;text-align:right;font-variant-numeric:tabular-nums}
+.ring{position:relative;width:112px;height:112px;flex:none}.ring svg{transform:rotate(-90deg)}.ring .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.dots{display:flex;justify-content:space-between;margin-top:10px}.dots div{text-align:center;font-size:10.5px;color:#9C9B97}.dots i{display:block;width:22px;height:22px;border-radius:50%;border:1.5px solid rgba(244,243,239,.25);margin:0 auto 4px}.dots .on i{background:var(--c);border-color:var(--c)}
+.tile{border:1px solid rgba(244,243,239,.12);border-radius:13px;background:#17171a;padding:11px}
+.tip{position:absolute;padding:8px 11px;border-radius:9px;background:#fff;color:#111;font-size:12px;line-height:1.5;box-shadow:0 6px 20px rgba(0,0,0,.4);white-space:nowrap}
+.chk{display:flex;gap:10px;align-items:center;padding:9px 0;font-size:13px;border-top:1px solid rgba(244,243,239,.08)}.chk:first-child{border-top:0}.chk i{width:18px;height:18px;border-radius:50%;border:1.5px solid rgba(244,243,239,.3);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;color:#0A0A0B}
+.chk.ok i{background:var(--c);border-color:var(--c)}
+.t1{position:absolute;left:0;right:0;text-align:center}
+.pr{height:5px;border-radius:3px;background:rgba(244,243,239,.1);overflow:hidden}.pr i{display:block;height:100%;background:var(--c)}
+
+.phone{left:0;top:0}.fabm{top:384px}
+.pw{position:absolute;left:112px;top:640px;width:372px;height:616px;transform:scale(2.3);transform-origin:0 0}
+.fade{position:absolute;left:0;right:0;top:1470px;height:450px;background:linear-gradient(180deg,rgba(10,10,11,0),#0A0A0B 62%)}
+.glow{background:radial-gradient(900px 900px at 50% 58%,var(--gc),transparent 70%)}
+.rtop{position:absolute;left:0;right:0;top:196px;display:flex;justify-content:center;align-items:center;gap:22px}
+.rtop img{height:34px}.rtop i{width:1px;height:30px;background:rgba(244,243,239,.3)}
+.rh{position:absolute;left:70px;right:70px;top:276px;text-align:center;font-size:68px;font-weight:700;line-height:1.28;letter-spacing:-.03em;word-break:keep-all}
+.rs{position:absolute;left:90px;right:90px;top:478px;text-align:center;font-size:29px;line-height:1.5;color:#B5B4AF;word-break:keep-all}
+.rf{position:absolute;left:0;right:0;top:584px;text-align:center;font-size:20px;letter-spacing:.2em;color:#8E8D8A}
+.rtag{position:absolute;left:0;right:0;top:1640px;text-align:center;font-size:30px;font-weight:700;letter-spacing:.04em;color:var(--c)}
+.hk{position:absolute;left:90px;right:90px;top:640px;text-align:center;font-size:92px;font-weight:700;line-height:1.3;letter-spacing:-.035em;word-break:keep-all}
+.hkl{position:absolute;left:0;right:0;top:1090px;display:flex;justify-content:center}.hkl i{display:block;height:3px;width:120px;background:var(--c);transform-origin:center}
+.hkn{position:absolute;left:0;right:0;top:1140px;text-align:center;font-size:30px;letter-spacing:.3em;color:var(--c)}
+.c1{position:absolute;left:0;right:0;text-align:center}
+.prog{height:4px}
+</style></head><body>
+<div id="stage"></div>
+<script src="svc-data.js?v=c74fe65d64"></script>
+<script src="reel-data.js?v=96e97851dc"></script>
+<script src="svc-blocks.js?v=b4763eaaf5"></script>
+<script>
+/* 인스타그램용 세로 영상(1080×1920). ?s=<서비스>&k=hl(하이라이트)|0~4(기능 하나)  또는  ?s=brand (여섯 서비스 한 번에)
+   위 220px·아래 320px 는 인스타 화면 단추에 가려질 수 있어 비워 둡니다. */
+const q=new URLSearchParams(location.search),KEY=q.get('s')||'asset',KIND=q.get('k')||'hl';
+let SV=SVC[KEY]||SVC.asset;const SCN=10.2;
+const BR=KEY==='brand';
+const HOOK=BR?2.6:2.2,CTA=BR?4:3.4;
+const LIST=BR?REEL_ORDER.map(k=>[k,0]):(KIND==='hl'?REEL[KEY].hl.map(i=>[KEY,i]):[[KEY,+KIND]]);
+const DUR=BR?3.2:(KIND==='hl'?5.2:8.2);
+const TOTAL=HOOK+LIST.length*DUR+CTA;
+const hookText=BR?'흩어진 일상의 기록을<br>계정 하나에':(KIND==='hl'?REEL[KEY].hook:REEL[KEY].hooks[+KIND]);
+function frame(t){
+  let body='',sv=SV;
+  if(t<HOOK){
+    const o=C(P(t,0,.35))*C(1-P(t,HOOK-.3,HOOK));
+    body=`<div style="opacity:${o}"><div class="c1" style="top:500px;opacity:${E(P(t,0,.5))}">${BR?'<img src="../../brand/datasmith-on-dark.svg?v=31e8f82b17" style="height:44px">':`<img src="bare-${SV.logo}.svg" style="height:84px">`}</div><div class="hk" style="transform:translateY(${(1-E(P(t,0,.7)))*30}px)">${hookText}</div><div class="hkl"><i style="transform:scaleX(${E(P(t,.3,1.1))})"></i></div><div class="hkn" style="opacity:${E(P(t,.6,1.2))}">${BR?'DATASMITH':'DATASMITH '+SV.n}</div></div>`;
+  } else if(t<HOOK+LIST.length*DUR){
+    const i=Math.floor((t-HOOK)/DUR),lt=t-HOOK-i*DUR;sv=SVC[LIST[i][0]];SV=sv;const sc=sv.scenes[LIST[i][1]];
+    const tl=Math.min(9.6,lt*(BR?2.4:KIND==='hl'?1.75:1.16));
+    const io=C(P(lt,0,.3))*C(1-P(lt,DUR-.3,DUR));
+    const head=BR?sv.title:sc.h;
+    const sub=BR?'':sc.pts.join(' · ');
+    body=`<div style="opacity:${io}"><div class="rtop"><img src="../../brand/datasmith-on-dark.svg?v=31e8f82b17"><i></i><img src="bare-${sv.logo}.svg"></div><div class="rh" style="transform:translateY(${(1-E(P(lt,0,.5)))*18}px)">${head}</div><div class="rs" style="opacity:${E(P(lt,.3,.9))}">${sub}</div><div class="pw">${phoneHtml(sc,tl)}</div><div class="fade"></div><div class="rf">예시 화면 · 가상 데이터</div><div class="rtag">#MakesomethingintoaTHING</div></div>`;
+  } else {
+    const tl=t-HOOK-LIST.length*DUR;if(!BR)sv=SV=SVC[KEY];
+    const o=C(1-P(t,TOTAL-.4,TOTAL));
+    const mark=BR?`<img src="../../brand/datasmith-on-dark.svg?v=31e8f82b17" style="height:64px">`:`<img src="bare-${sv.logo}.svg" style="height:92px">`;
+    body=`<div style="opacity:${o}"><div class="c1" style="top:620px;opacity:${E(P(tl,0,.6))}">${mark}</div><div class="c1" style="top:780px;padding:0 90px;font-size:60px;font-weight:700;line-height:1.3;letter-spacing:-.03em;word-break:keep-all;opacity:${E(P(tl,.3,.9))}">${BR?'Craft your Life with Data':sv.outro}</div><div class="c1" style="top:1010px;font-size:44px;font-weight:700;color:var(--c);opacity:${E(P(tl,.7,1.3))}">datasmith.co.kr</div><div class="c1" style="top:1090px;font-size:27px;color:#B5B4AF;opacity:${E(P(tl,.9,1.5))}">오픈 베타 운영 중 · 설치 없이 바로 시작합니다</div><div class="c1" style="top:1200px;font-size:26px;letter-spacing:.04em;color:var(--c);opacity:${E(P(tl,1.1,1.7))}">#MakesomethingintoaTHING</div><div class="c1" style="top:1480px;padding:0 120px;font-size:22px;line-height:1.6;color:#77767A;opacity:${E(P(tl,1.1,1.7))}">영상 속 화면의 이름·금액·기록은 모두 가상의 예시이며 실제 이용자 데이터가 아닙니다. 분석·계산 결과는 참고용입니다.</div></div>`;
+  }
+  const c=BR&&t>=HOOK+LIST.length*DUR||BR&&t<HOOK?'#B9A7F0':sv.c,rgb=BR&&(t<HOOK||t>=HOOK+LIST.length*DUR)?'185,167,240':sv.rgb;
+  return `<div style="--c:${c};--gc:rgba(${rgb},.16)"><div class="glow"></div>${body}<div class="prog" style="width:100%;transform:scaleX(${t/TOTAL})"></div></div>`;
+}
+function render(t){document.getElementById('stage').innerHTML=frame(t)}
+</script></body></html>
