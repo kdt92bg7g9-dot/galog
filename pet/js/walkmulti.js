@@ -6,15 +6,33 @@
   function esc2(s) { return (window.esc ? window.esc(s) : String(s)); }
   function pets() { return (window.S && Array.isArray(S.pets) ? S.pets : []).filter(function (p) { return p && p.id; }); }
 
+  /* ---- 함께 산책하는 아이들 기억하기 (여러 마리를 키우는 집: 한 번 골라 두면 다음 산책부터 자동으로 같은 아이들이 선택됨) ----
+     · 이 기기에만 적어 둡니다(계정별). 산책을 저장하거나 진행 중에 체크를 바꾸면 그 선택을 새로 기억합니다. */
+  function memKey() { return 'pet.walkgroup.' + ((window.S && S.accountId) || 'guest'); }
+  function remembered() {
+    try {
+      var a = JSON.parse(localStorage.getItem(memKey()) || 'null'), ps = pets().map(function (p) { return p.id; });
+      if (!Array.isArray(a)) return null;
+      a = a.filter(function (id) { return ps.indexOf(id) >= 0; });
+      return a.length ? a : null;
+    } catch (e) { return null; }
+  }
+  function remember(ids) { try { if (pets().length >= 2 && ids && ids.length) localStorage.setItem(memKey(), JSON.stringify(ids)); } catch (e) {} }
+  function defaults() { return remembered() || [S.activePetId]; }
+  function hint() {
+    var r = remembered();
+    return '<p class="wm-hint">' + (r && r.length > 1 ? '지난번에 함께 산책한 아이들을 미리 골라 두었습니다. 바꾸면 다음부터 그 선택을 기억합니다.' : '함께 산책한 아이들을 한 번만 골라 두면, 다음 산책부터 자동으로 선택됩니다.') + '</p>';
+  }
+
   /* ---- 반려동물 체크박스 ---- */
   function petsHtml(checkedIds, name) {
     var ps = pets(); name = name || 'wm';
     if (ps.length < 2) return '';
-    var on = checkedIds && checkedIds.length ? checkedIds : [S.activePetId];
+    var on = checkedIds && checkedIds.length ? checkedIds : defaults();
     return '<div class="field" style="margin-top:10px"><label>함께 산책한 반려동물 <span style="font-weight:400;color:var(--ink-3);font-size:11px">— 체크한 아이 모두의 산책 기록에 남습니다</span></label><div class="wm-checks">' +
       ps.map(function (p) {
         return '<label class="wm-chk"><input type="checkbox" data-wmpet="' + name + '" value="' + esc2(p.id) + '"' + (on.indexOf(p.id) >= 0 ? ' checked' : '') + '><span>' + esc2(p.name || '이름 없음') + '</span></label>';
-      }).join('') + '</div></div>';
+      }).join('') + '</div>' + (checkedIds && checkedIds.length ? '' : hint()) + '</div>';
   }
   function selected(name) {
     var ps = pets(); if (ps.length < 2) return [S.activePetId];
@@ -24,6 +42,7 @@
   /* 선택한 아이들의 내역에 같은 산책을 남김. 현재 보고 있는 아이는 S.walks, 나머지는 각자의 보관함 */
   function place(w, ids) {
     ids = (ids && ids.length ? ids : [S.activePetId]);
+    if (!(w && /^파티 산책/.test(String(w.place || '')))) remember(ids);   /* 파티 산책은 파티에서 따로 고르므로 기억을 바꾸지 않습니다 */
     var ps = pets(), names = ids.map(function (id) { var p = ps.filter(function (x) { return x.id === id; })[0]; return p ? p.name : ''; });
     var grp = ids.length > 1 ? 'g' + Math.random().toString(36).slice(2, 9) : null;
     ids.forEach(function (id, i) {
@@ -92,17 +111,17 @@
   /* 진행 중 산책: 함께 걷는 아이 체크 */
   function liveHtml() {
     var ps = pets(); if (ps.length < 2 || !S.walkActive) return '';
-    var on = S.walkActive.petIds && S.walkActive.petIds.length ? S.walkActive.petIds : [S.activePetId];
+    var on = S.walkActive.petIds && S.walkActive.petIds.length ? S.walkActive.petIds : defaults();
     return '<div class="wm-checks" style="margin-top:8px">' + ps.map(function (p) {
       return '<label class="wm-chk"><input type="checkbox" data-wmlive value="' + esc2(p.id) + '"' + (on.indexOf(p.id) >= 0 ? ' checked' : '') + '><span>' + esc2(p.name || '이름 없음') + '</span></label>';
-    }).join('') + '</div>';
+    }).join('') + '</div>' + hint();
   }
   document.addEventListener('change', function (e) {
     if (!(e.target && e.target.hasAttribute && e.target.hasAttribute('data-wmlive')) || !S.walkActive) return;
     var out = []; document.querySelectorAll('input[data-wmlive]:checked').forEach(function (i) { out.push(i.value); });
     if (!out.length) { e.target.checked = true; toast('1마리 이상 골라 주세요'); return; }
-    S.walkActive.petIds = out;
+    S.walkActive.petIds = out; if (!S.walkActive.party) remember(out);
   });
 
-  window.WalkMulti = { petsHtml: petsHtml, selected: selected, place: place, photoHtml: photoHtml, photos: photos, reset: reset, set: setPhotos, draw: draw, thumbs: thumbs, liveHtml: liveHtml, shrink: shrink };
+  window.WalkMulti = { petsHtml: petsHtml, selected: selected, place: place, photoHtml: photoHtml, photos: photos, reset: reset, set: setPhotos, draw: draw, thumbs: thumbs, liveHtml: liveHtml, shrink: shrink, defaults: defaults, remember: remember };
 })();

@@ -4594,6 +4594,8 @@ document.addEventListener('click', (e) => {
     case 'walk-start': {
       const go = (useGps) => {
         S.walkActive = { start: new Date().toISOString(), gps: !!(useGps && window.WalkGps) };
+        /* 여러 마리 집: 지난번에 함께 산책한 아이들을 자동으로 고릅니다(이 기기에 기억, 진행 중에 바꿀 수 있음) */
+        try { if (window.WalkMulti && WalkMulti.defaults && Array.isArray(S.pets) && S.pets.length >= 2) S.walkActive.petIds = WalkMulti.defaults(); } catch (e) {}
         const pw = window.__partyWalk; window.__partyWalk = null;
         if (pw) { S.walkActive.party = { id: pw.id, title: pw.title }; if (pw.petIds && pw.petIds.length) S.walkActive.petIds = pw.petIds; }
         if (useGps && window.WalkGps) window.WalkGps.start();
