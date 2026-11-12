@@ -305,3 +305,4 @@ button,[data-act],.stp input{touch-action:manipulation;-webkit-tap-highlight-col
 /* 운동 중 무게·목표 횟수(시간) 바꾸기: 두 줄을 같은 칸에 맞춰 정렬 */
 .cadj{display:grid;grid-template-columns:auto auto auto;justify-content:center;align-items:center;gap:8px 10px;margin:6px 0 12px}
 .cadj label{text-align:right}.cadj .stp b{min-width:44px}
+.exnote{margin:14px 0 0;padding:10px 12px;border:1px dashed var(--hair2);border-radius:12px}

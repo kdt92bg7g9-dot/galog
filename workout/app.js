@@ -401,7 +401,7 @@
       var g = allEx().filter(function (e) { return e.part === p && e.key !== (curEx() || {}).key; }); if (!g.length) return '';
       return '<details class="dt"><summary>' + esc(p) + ' <span class="muted">' + g.length + '개</span></summary><div class="chips q" style="margin-top:6px">' + g.map(function (e) { return '<button type="button" data-act="doFirst" data-v="' + esc(e.key) + '">' + esc(e.name) + '</button>'; }).join('') + '</div></details>';
     }).join('');
-    return h + '</div>';
+    return h + '<p class="sub exnote">목록에 없는 새 운동은 운동 중에는 추가할 수 없습니다. 지금 운동을 끝낸 뒤 「관리」 탭의 「내가 추가한 운동」에서 추가해 주십시오.</p></div>';
   }
   function nextLabel() { var D = S.draft, e = curEx(); return D.setNo <= e.sets ? e.name + ' ' + D.setNo + '세트' : (D.queue[D.qi + 1] ? D.queue[D.qi + 1].name : '마무리'); }
   function startTick() {
