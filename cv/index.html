@@ -2758,7 +2758,7 @@ function viewAdmin() {
 
 /* 모바일 PDF 저장 — 모바일 브라우저는 window.print() 로 파일 저장이 되지 않으므로
    화면의 문서를 A4 PDF 로 직접 만들어 공유/다운로드합니다 (데스크톱은 기존 인쇄 방식 유지). */
-const CV_MAIL_PUBLIC = false;   /* 대표가 실제 메일 발송을 확인하고 처리방침에 반영한 뒤 true 로 바꿉니다 */
+const CV_MAIL_PUBLIC = true;   /* 2026-11-12 대표 시험 발송 확인 + 처리방침 반영 뒤 공개 */
 try { if (/[?&]mailtest=1/.test(location.search)) localStorage.setItem("cv.mailtest", "1"); if (/[?&]mailtest=0/.test(location.search)) localStorage.removeItem("cv.mailtest"); } catch (e) {}
 function loadScriptOnce(src) {
   return new Promise((ok, no) => {

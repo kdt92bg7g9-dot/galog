@@ -76,7 +76,7 @@ strong{font-weight:600}
     · 광고성 정보 기준 — 동의한 분께만, 「(광고)」 표시, 오후 9시~오전 8시 미발송, 2년마다 수신 동의 확인<br>
     · 부정 이용 방지 정보(접속 IP·이메일의 되돌릴 수 없는 값, 공격용 코드 입력 경고, 이용 제한 기록)와 보관 기간<br>
     · 체험 종료 설문·이용 코드 자동 발급, 크레딧 내역, 새 기기 로그인 알림, 오류 보고, 공용 커뮤니티 항목 추가<br>
-    · 「나의 색」(이름에 입히는 색, 선택)과 최고관리자의 회원 관리용 가입·마지막 로그인 일시 확인, Business 사업장 메일 초대 항목 추가, 동의를 거부할 권리 안내 명시, 「AI 학습에 이용하지 않음」 명시, 지금은 고를 수 없는 화면 모드 설정 항목 삭제, 첫 문단의 서비스 소개를 지금의 여섯 서비스로 바로잡음, 오픈 베타 테스트(OBT) 단계임을 명시, 지금은 고를 수 없는 테마·시간대 설정 문구 정리(2026년 11월 12일 보완)<br>
+    · 「나의 색」(이름에 입히는 색, 선택)과 최고관리자의 회원 관리용 가입·마지막 로그인 일시 확인, Business 사업장 메일 초대·CV 이력서 메일 보내기 항목 추가, 동의를 거부할 권리 안내 명시, 「AI 학습에 이용하지 않음」 명시, 지금은 고를 수 없는 화면 모드 설정 항목 삭제, 첫 문단의 서비스 소개를 지금의 여섯 서비스로 바로잡음, 오픈 베타 테스트(OBT) 단계임을 명시, 지금은 고를 수 없는 테마·시간대 설정 문구 정리(2026년 11월 12일 보완)<br>
     이전 판 전문과 자세한 변경 기록은 <a href="/policies/archive/privacy-2026-11-11.html">이전 판 보기</a>에서 확인할 수 있어요.
   </div>
 
@@ -102,6 +102,7 @@ strong{font-weight:600}
     <tr><td>회원가입 (필수)</td><td>이메일 주소, 비밀번호</td><td>가입 신청 확인, 로그인, 계정 확인 메일 발송</td></tr>
     <tr><td>회원가입 (선택)</td><td>표시 이름, 나의 색(내 이름에 입히는 색 — 12가지 중 고른 하나)</td><td>서비스 내 이름 표시와 그 색(커뮤니티 프로필을 만든 경우 다른 이용자에게도 내 닉네임이 그 색으로 보입니다) — 입력하거나 고르지 않아도 가입할 수 있고, 내 계정에서 언제든 바꿀 수 있습니다</td></tr>
     <tr><td>Business 사업장 메일 초대 (선택)</td><td>사업장 마스터가 입력한 초대받는 분의 이메일 주소, 표시 이름(선택), 초대 일시·만료일·메일 발송 일시</td><td>초대 메일 1회 발송과, 그 이메일로 가입·로그인한 계정을 해당 사업장 멤버로 연결. 마스터는 초대받는 분의 동의를 받고 입력해야 하며, 쓰지 않은 초대는 30일 뒤 만료되고 마스터가 언제든 취소(삭제)할 수 있습니다</td></tr>
+    <tr><td>CV 이력서 메일 보내기 (선택)</td><td>회원이 직접 입력한 받는 분의 이메일 주소, 메일 제목·내용, 첨부한 이력서 PDF, 함께 보낸 보기 코드</td><td>회원이 요청한 이력서 메일의 발송(받는 분마다 따로 발송). 받는 분의 주소와 메일 내용·첨부 파일은 발송에만 쓰고 저장하지 않습니다. 남용을 막기 위해 발송 일시, 받는 사람 수, PDF·보기 코드 포함 여부만 기록합니다. 메일은 위탁업체(Zoho)의 메일 서버로 발송합니다.</td></tr>
     <tr><td>회원 관리 (최고관리자 처리)</td><td>가입 일시, 마지막 로그인 일시</td><td>계정 문의 대응, 부정 이용·오류 확인. 최고관리자만 볼 수 있습니다</td></tr>
     <tr><td>계정 관리</td><td>이메일 주소, 변경·재설정 요청 기록</td><td>이메일 주소 변경, 비밀번호 재설정, 회원 탈퇴 처리</td></tr>
   </table>
@@ -221,7 +222,7 @@ strong{font-weight:600}
     <tr><th style="width:28%">위탁받는 업체</th><th style="width:36%">위탁 업무</th><th>비고</th></tr>
     <tr><td>Supabase</td><td>계정 인증, 데이터 저장, 첨부 파일(사진·백업 파일) 저장</td><td>클라우드 데이터 인프라</td></tr>
     <tr><td>GitHub (Pages · Actions)</td><td>웹사이트 호스팅, 예약 알림(이메일·브라우저 푸시) 발송 작업 실행</td><td>정적 사이트 호스팅·자동 실행 작업</td></tr>
-    <tr><td>Zoho (Zoho Mail)</td><td>알림·사업장 초대 이메일 발송 계정(SMTP) 운영</td><td>발송용 메일 계정</td></tr>
+    <tr><td>Zoho (Zoho Mail)</td><td>알림·사업장 초대·회원이 보내는 이력서 메일 발송 계정(SMTP) 운영</td><td>발송용 메일 계정</td></tr>
     <tr><td>EmailJS</td><td>CV 열람 요청 접수·완료 안내 메일 발송 시 수신 이메일 주소와 안내 내용 전달</td><td>메일 발송 대행 · 이용자가 열람 요청을 제출할 때만 이용</td></tr>
     <tr><td>OpenStreetMap (지도 조각 제공)</td><td>Pet 산책 코스 이미지를 만들 때 지도 조각(타일) 주소를 통해 대략적인 지역이 전달되고, 접속 정보(IP 주소)가 지도 서버에 전달됨(이용자가 위치 기록 산책을 마칠 때만). 정확한 위치·이동 경로 좌표, 계정 정보는 전달하지 않음</td><td>OpenStreetMap Foundation 공개 지도 · 실패하면 지도 없이 코스만 그림</td></tr>
     <tr><td>MyMemory (Translated)</td><td>CV 영문 자동 번역 시 번역할 문장 전달(이용자가 번역 기능을 사용할 때만)</td><td>공식 공개 번역 API · 계정 정보는 전달하지 않음</td></tr>
@@ -255,7 +256,7 @@ strong{font-weight:600}
     <tr><th>이전받는 자 (연락처: 각 업체 개인정보 문의 창구)</th><th>국가</th><th>이전 항목</th><th>목적</th><th>보유 기간</th></tr>
     <tr><td>Supabase, Inc. (<a href="https://supabase.com/privacy" target="_blank" rel="noopener">개인정보 문의</a>)</td><td>아일랜드(유럽연합) — 데이터베이스·파일 저장 위치</td><td>제2조의 계정 정보와 서비스 기록 전체, 첨부 파일</td><td>계정 인증, 데이터 저장</td><td>회원 탈퇴 또는 제3조의 보유 기간 종료 시까지</td></tr>
     <tr><td>GitHub, Inc. (<a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">개인정보 문의</a>)</td><td>미국</td><td>접속 정보(IP 주소 등 웹 요청 기록), 예약 알림 발송 시 이메일 주소·알림 내용</td><td>웹사이트 호스팅, 예약 알림 발송 작업 실행</td><td>처리 후 즉시 삭제(접속 기록은 GitHub 정책에 따름)</td></tr>
-    <tr><td>Zoho Corporation (<a href="https://www.zoho.com/privacy.html" target="_blank" rel="noopener">개인정보 문의</a>)</td><td>미국</td><td>이메일 주소, 알림 메일의 제목·내용</td><td>서비스 안내·알림 메일 발송</td><td>발송 기록은 Zoho 정책에 따름</td></tr>
+    <tr><td>Zoho Corporation (<a href="https://www.zoho.com/privacy.html" target="_blank" rel="noopener">개인정보 문의</a>)</td><td>미국</td><td>이메일 주소, 알림 메일의 제목·내용, 회원이 보내는 이력서 메일의 받는 주소·제목·내용·첨부 파일</td><td>서비스 안내·알림 메일 발송, 회원이 요청한 이력서 메일 발송</td><td>발송 기록은 Zoho 정책에 따름</td></tr>
     <tr><td>EmailJS Pte. Ltd. (<a href="https://www.emailjs.com/legal/privacy-policy/" target="_blank" rel="noopener">개인정보 문의</a>)</td><td>싱가포르</td><td>CV 열람 요청 시 받는 사람 이메일 주소와 안내 내용</td><td>열람 요청 안내 메일 발송</td><td>발송 후 EmailJS 정책에 따름</td></tr>
     <tr><td>Translated S.r.l. — MyMemory (<a href="https://translated.com/privacy" target="_blank" rel="noopener">개인정보 문의</a>)</td><td>이탈리아</td><td>번역할 CV 문장(계정 정보 제외)</td><td>CV 영문 자동 번역(이용자가 쓸 때만)</td><td>번역 처리 후 업체 정책에 따름</td></tr>
     <tr><td>OpenStreetMap Foundation (<a href="https://osmfoundation.org/wiki/Privacy_Policy" target="_blank" rel="noopener">개인정보 문의</a>)</td><td>영국</td><td>지도 조각 요청 시 접속 IP와 대략적인 지역(정확한 좌표·계정 정보 제외)</td><td>Pet 산책 코스 지도 그리기(이용자가 위치 기록 산책을 마칠 때만)</td><td>업체 정책에 따름</td></tr>
