@@ -596,11 +596,12 @@ html[data-ds-theme="light"] #os-main details.os-info .oi-logo.lg-lt{display:bloc
 }
 /* 넓은 화면: 서비스 바로가기를 인사말 아래 왼쪽 칸에(3칸 격자) */
 @media (min-width:960px){
-  .os-hero-l #os-dock.mac.side{margin:34px 0 0;width:100%;display:block}
-  .os-hero-l #os-dock.mac.side .shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 8px;justify-items:center;justify-content:start;width:100%;max-width:300px}
-  #os-main .os-hero-l #os-dock.mac.side .dk.mc{--b:clamp(64px,6vw,76px);margin-bottom:34px}
+  #os-main .os-hero-l #os-dock.mac.side{margin:22px 0 0!important;padding:0!important;min-height:0!important;width:100%;display:block}
+  #os-main .os-hero-l #os-lede{margin-bottom:0}
+  .os-hero-l #os-dock.mac.side .shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 8px;padding:0!important;margin:0!important;justify-items:center;justify-content:start;width:100%;max-width:300px}
+  #os-main .os-hero-l #os-dock.mac.side .dk.mc{--b:clamp(64px,5.6vw,80px);margin-bottom:46px}
   .os-hero-l #os-dock.mac.side .sep{display:none}
-  #os-main .os-hero-l #os-dock.mac.side .dk.mc.tool{grid-column:1/-1;justify-self:end;width:auto!important;height:28px!important;min-height:28px;margin:-10px 0 0!important;padding:0 8px!important;display:inline-flex;align-items:center;gap:6px;border-radius:999px!important;opacity:.6}
+  #os-main .os-hero-l #os-dock.mac.side .dk.mc.tool{grid-column:1/-1;justify-self:end;width:auto!important;height:28px!important;min-height:28px;margin:-14px 0 0!important;padding:0 8px!important;display:inline-flex;align-items:center;gap:6px;border-radius:999px!important;opacity:.6}
   #os-main .os-hero-l #os-dock.mac.side .dk.mc.tool:hover{opacity:1}
   #os-main .os-hero-l #os-dock.mac.side .dk.mc.tool .mi.t{display:grid!important;width:14px!important;height:14px!important;min-width:14px;border:0!important;background:none!important}
   #os-main .os-hero-l #os-dock.mac.side .dk.mc.tool .mi.t svg{width:13px;height:13px}
@@ -609,3 +610,15 @@ html[data-ds-theme="light"] #os-main details.os-info .oi-logo.lg-lt{display:bloc
   #os-main .os-hero-l #os-dock.mac.side .dk.mc.tool.dkdone .tip,#os-main .os-hero-l #os-dock.mac.side .dk.mc.tool.dkdone .mi.t{color:#111!important}
 }
 @media (min-width:960px){#os-main .os-hero-l #os-dock.mac.side .dk.mc.tool{flex-direction:row!important}}
+
+/* 바로가기 편집 단추(v3.14.55): 타일 줄 아래에 따로 놓인 작은 알약. 예전 .dk.mc.tool 규칙과 무관하게 그립니다 */
+#os-dock .dkx{display:flex;align-items:center;gap:6px;width:auto;height:30px;min-height:30px;margin:2px 0 0 auto;padding:0 12px;border-radius:999px;border:1px solid rgba(244,243,239,.16);background:none;color:var(--mid,#A3A29E);font:500 12px/1 inherit;cursor:pointer;white-space:nowrap}
+#os-dock .dkx:hover{color:var(--white,#F4F3EF);border-color:rgba(244,243,239,.4)}
+#os-dock .dkx.on{background:#C3B4F2;border-color:#C3B4F2;color:#111;font-weight:700}
+#os-dock .dkx svg{flex:none;display:block}
+html[data-theme="light"] #os-dock .dkx{border-color:rgba(10,10,11,.16)}
+#os-main #os-dock.mac{flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important}
+#os-main #os-dock.mac .shelf{align-self:stretch}
+#os-dock.mac:not(.side) .dkx{align-self:center;margin:0 0 6px}
+@media (max-width:700px){#os-dock.mac:not(.side) .dkx{align-self:flex-end;margin:4px 2px 10px 0}}
+@media (min-width:960px){.os-hero-l #os-dock.mac.side .dkx{align-self:flex-end;margin:-4px 0 0}.os-hero-l #os-dock.mac.side{max-width:300px}}

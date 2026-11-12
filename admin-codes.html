@@ -112,10 +112,10 @@ code.cd{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malg
       <div class="grid2">
         <div><label>멤버십 등급</label>
           <select id="gen-tier">
-            <option value="plus">Plus — 서비스 일부 선택 (서비스 수에 비례)</option>
-            <option value="premium">Premium — 서비스 더 많이 선택 (서비스 수에 비례)</option>
-            <option value="elite">Elite — 서비스 수−1개 선택 (Business 제외)</option>
-            <option value="master">Master — 전체 서비스 (Business 제외)</option>
+            <option value="plus">견습 — 서비스 일부 선택 (서비스 수에 비례)</option>
+            <option value="premium">숙련 — 서비스 더 많이 선택 (서비스 수에 비례)</option>
+            <option value="elite">장인 — 서비스 수−1개 선택 (Business 제외)</option>
+            <option value="master">명장 — 전체 서비스 (Business 제외)</option>
             <option value="business">Business — Business 전용 별도 등급</option>
           </select></div>
         <div><label>사용 가능 횟수</label><input type="number" id="gen-max" value="1" min="1" max="9999"></div>
@@ -136,10 +136,10 @@ code.cd{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malg
         <input type="text" id="q-code" placeholder="코드 또는 사용자 이메일 검색">
         <select id="q-tier">
           <option value="">전체 등급</option>
-          <option value="plus">Plus</option>
-          <option value="premium">Premium</option>
-          <option value="elite">Elite</option>
-          <option value="master">Master</option>
+          <option value="plus">견습</option>
+          <option value="premium">숙련</option>
+          <option value="elite">장인</option>
+          <option value="master">명장</option>
           <option value="business">Business</option>
         </select>
         <select id="q-status">
@@ -196,9 +196,9 @@ function copy(t){
 }
 
 var RV={tab:'p',rows:[],pending:0};
-var RVWHY={tier:'Elite 이상 요청',repeat:'같은 이메일 재요청',no_record:'체험 중 기록 없음'};
+var RVWHY={tier:'장인 이상 요청',repeat:'같은 이메일 재요청',no_record:'체험 중 기록 없음'};
 var RVST={pending:'대기',approved:'승인',rejected:'철회',revoked:'승인 취소'};
-var RVTIER={plus:'Plus',premium:'Premium',elite:'Elite',master:'Master'};
+var RVTIER={plus:'견습',premium:'숙련',elite:'장인',master:'명장'};
 var RVSVC={workout:'Workout',cv:'CV',pet:'Pet',asset:'Asset',envelope:'Envelope',business:'Business'};
 function rvEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function rvDt(x){if(!x)return '—';var d=new Date(x);return d.toLocaleDateString('ko-KR')+' '+d.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}

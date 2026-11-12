@@ -1,7 +1,7 @@
 /* DATASMITH Service Gate — 서비스별 접근 권한 검사
    · 모든 접근 경로(메뉴 클릭, URL 직접 입력, 새로고침, 복사한 URL)에서 페이지 진입 시 검증합니다.
    · 검증이 끝날 때까지 서비스 화면을 숨기고, 권한이 없으면 전용 안내 화면만 표시합니다.
-   · Free 플랜 회원에게는 플랜 업그레이드 안내 화면을, 그 외(만료·미부여 등)에는 권한 없음 화면을 표시합니다.
+   · 입문 등급 회원에게는 플랜 업그레이드 안내 화면을, 그 외(만료·미부여 등)에는 권한 없음 화면을 표시합니다.
    · 관리자가 부여한 서비스 권한이 있으면 has_service_access 가 true 이므로 기존 권한 정책이 우선합니다.
    · 데이터 자체는 백엔드 RLS(sql/920)가 has_service_access 로 이중 보호합니다. */
 (function () {
@@ -48,7 +48,7 @@
     try { window.stop && window.stop(); } catch (e) {}
     var free = kind === 'free', net = kind === 'net', site = kind === 'site';
     var h1 = site ? '지금은 이용할 수 없는 서비스입니다' : net ? '서버 연결을 확인하지 못했습니다' : free ? '플랜 업그레이드가 필요합니다' : '이용 권한이 없습니다';
-    var p1 = site ? '<span style="white-space:pre-wrap">' + escH(reason || '관리팀이 이 서비스 이용을 잠시 제한했습니다.') + '</span>' : net ? '네트워크가 불안정하거나 서버가 잠시 응답하지 않는 것일 수 있습니다. 이용 권한과는 관계없습니다.' : free ? '지금 쓰는 Free 플랜에서는 이 기능을 쓸 수 없습니다.'
+    var p1 = site ? '<span style="white-space:pre-wrap">' + escH(reason || '관리팀이 이 서비스 이용을 잠시 제한했습니다.') + '</span>' : net ? '네트워크가 불안정하거나 서버가 잠시 응답하지 않는 것일 수 있습니다. 이용 권한과는 관계없습니다.' : free ? '지금 쓰는 입문 등급에서는 이 기능을 쓸 수 없습니다.'
                   : '이 서비스를 쓸 수 있는 권한이 아직 없습니다.';
     var p2 = site ? '자세한 내용은 ' + MAILTO + '에 문의해 주세요.' : net ? '잠시 뒤 다시 해 주세요. 계속 안 되면 다른 네트워크(Wi-Fi/LTE)로 해 보세요.' : free ? '플랜을 업그레이드하면 더 많은 서비스와 기능을 쓸 수 있습니다.'
                   : '이 서비스를 쓰려면 멤버십 등급을 올리거나 ' + MAILTO + '로 이용 권한을 요청해 주세요.';
@@ -121,7 +121,7 @@
       }).catch(function () { return false; }).then(function (stopped) {
       if (stopped) return;
       function deny() {
-        // 권한이 없으면 원인을 판정해 안내 화면을 선택합니다 (Free 플랜 → 업그레이드 안내).
+        // 권한이 없으면 원인을 판정해 안내 화면을 선택합니다 (입문 등급 → 업그레이드 안내).
         return rpcRetry(sb, 'my_membership', undefined, 2).then(function (rm) {
           if (rm && rm.error && isNetErr(rm.error)) { block('net'); return; }
           var m = rm && rm.data;

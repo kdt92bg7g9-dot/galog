@@ -17,7 +17,7 @@
   ];
   var WIDGETS_ON = false;
   var OPEN_APPS = {};
-  var TIER_KO = { free: 'Free', plus: 'Plus', premium: 'Premium', elite: 'Elite', master: 'Master', business: 'Business', super: 'Super' };
+  var TIER_KO = { free: '입문', plus: '견습', premium: '숙련', elite: '장인', master: '명장', business: 'Business', super: '대장' };
   var WIDGETS = [
     { key: 'clock', tag: '시계 · 날짜' },
     { key: 'today', tag: '오늘 할 일' },
@@ -362,9 +362,11 @@
     groups = shown.length ? [shown] : [];   /* 서비스 순서는 어디서나 A·P·C·W·E·B(운영 규칙) — 분류별로 묶으면 순서가 달라져 한 줄로 둡니다 */
     d.classList.remove('grouped', 'g1', 'g2'); d.classList.add('mac');
     d.innerHTML = '<div class="shelf">' + groups.map(function (g) { return g.map(tile).join(''); }).join('<i class="sep" aria-hidden="true"></i>')
-      + (groups.length ? '<i class="sep" aria-hidden="true"></i>' : '')
-      + (dockEdit ? '<button type="button" class="dk mc tool dkdone" data-dkdone="1" aria-label="편집 완료"><span class="mi t">✓</span><span class="tip">완료</span></button>' : '<button type="button" class="dk mc tool dkpen" data-dkpen="1" aria-label="바로가기 편집"><span class="mi t"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span><span class="tip">편집</span></button>')
-      + '</div>';
+      + '</div>'
+      /* 바로가기 편집 단추: 타일 줄과 겹치지 않게 그 아래 따로 둔 작은 알약(v3.14.55) */
+      + (dockEdit ? '<button type="button" class="dkx on" data-dkdone="1"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>완료</button>'
+        : '<button type="button" class="dkx" data-dkpen="1" aria-label="바로가기 편집"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>바로가기 편집</button>');
+
   }
   /* 튜토리얼에서 「바로가기 직접 정하기」를 누르면 편집 모드를 바로 켜 줘요(고른 즉시 내 계정에 저장, 「완료」로 마침) */
   window.DS_dockEdit = function () {
@@ -680,7 +682,7 @@
     });
     $('os-dock').addEventListener('click', function (e) {
       var km = e.target.closest && e.target.closest('[data-kwmore]'); if (km) { e.preventDefault(); e.stopPropagation(); var kk = km.getAttribute('data-kwmore'); kwOpen[kk] = !kwOpen[kk]; renderDock(); return; }
-      var b = e.target.closest('.dk'); if (!b) return;
+      var b = e.target.closest('.dk,.dkx'); if (!b) return;
       if (b.dataset.dkpen) { dockEdit = true; renderDock(); return; }
       if (b.dataset.dkdone) { dockEdit = false; renderDock(); return; }
       if (b.dataset.dkedit) {

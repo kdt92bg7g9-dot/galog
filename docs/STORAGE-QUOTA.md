@@ -18,11 +18,11 @@
 | 등급 | 데이터 칸 | 파일 칸 |
 |---|---|---|
 | 무료 | 30MB | 50MB |
-| Plus | 100MB | 512MB |
-| Premium | 300MB | 2GB |
-| Elite | 600MB | 5GB |
+| 견습 | 100MB | 512MB |
+| 숙련 | 300MB | 2GB |
+| 장인 | 600MB | 5GB |
 | Business | 1GB | 10GB |
-| Master / Super | 2GB / 5GB | 20GB / 50GB |
+| 명장 / 대장 | 2GB / 5GB | 20GB / 50GB |
 Pet 사진을 파일 칸으로 옮긴 뒤 데이터 칸을 낮춘다(예: 무료 5~10MB). 근거 — Supabase Pro 기준 데이터베이스 8GB($0.125/GB 초과)·파일 100GB($0.0213/GB)·전송 250GB($0.09/GB): 저장 비용보다 **매일 열 때 내려받는 전송량**이 실제 병목.
 추가 용량(결제·이벤트): `livera_storage_extra` 에 사람별로 용량·만료일 기록(관리자 함수 `admin_storage_set_extra`). 결제 연동 시 이 표에 한 줄 쓰면 끝.
 
