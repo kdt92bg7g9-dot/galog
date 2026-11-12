@@ -186,7 +186,7 @@ body>.card{max-width:720px!important;width:100%;border-radius:22px!important;box
   <h2>멤버십</h2>
   <p class="sub" id="ms-sub">불러오고 있습니다</p>
   <div id="ms-ent" class="warn"></div>
-  <div class="row"><button class="primary" id="btn-plans">플랜 변경</button><button id="btn-console" style="display:none">DATASMITH ADMIN CONSOLE</button></div>
+  <div class="row"><button class="primary" id="btn-plans">멤버십 변경</button><button id="btn-console" style="display:none">DATASMITH ADMIN CONSOLE</button></div>
   <div id="ms-plans" style="display:none;margin-top:14px">
     <div id="ms-cards"></div>
     <div id="ms-svc-wrap" style="display:none"><p class="warn" style="margin-top:12px">7일 무료 이용 안내</p><div id="ms-svcs"></div></div>
@@ -592,7 +592,7 @@ $('btn-del').onclick=async function(){
         document.getElementById('st-bar').style.width=Math.min(100,Math.max(d.file.pct,d.db.pct))+'%';
         document.getElementById('st-list').innerHTML=(d.items||[]).filter(function(x){return x.bytes>0}).map(function(x){return '<div style="display:flex;justify-content:space-between;gap:12px"><span>'+String(x.label).replace(/[<>&]/g,'')+'</span><span>'+fmt(x.bytes)+'</span></div>'}).join('')||'아직 저장된 사진·파일이 없습니다.';
         if(window.DS_storageExtras)window.DS_storageExtras(d);
-        document.getElementById('st-note').textContent=d.state==='full'?'기본 용량을 모두 썼습니다. 새 사진·파일은 올릴 수 없지만, 기존 기록은 그대로 보고 수정하고 삭제할 수 있습니다. 사진을 정리하거나 플랜을 바꾸거나 아래에서 추가 용량을 신청하면 다시 올릴 수 있습니다.':d.state==='warn'?'기본 용량의 80%를 넘었습니다. 오래된 사진을 정리하거나 플랜을 바꿔 보십시오.':'용량 안에서는 자유롭게 기록하십시오. 쓰지 않는 사진을 지우면 그만큼 다시 쓸 수 있습니다.';
+        document.getElementById('st-note').textContent=d.state==='full'?'기본 용량을 모두 썼습니다. 새 사진·파일은 올릴 수 없지만, 기존 기록은 그대로 보고 수정하고 삭제할 수 있습니다. 사진을 정리하거나 멤버십을 바꾸거나 아래에서 추가 용량을 신청하면 다시 올릴 수 있습니다.':d.state==='warn'?'기본 용량의 80%를 넘었습니다. 오래된 사진을 정리하거나 멤버십을 바꿔 보십시오.':'용량 안에서는 자유롭게 기록하십시오. 쓰지 않는 사진을 지우면 그만큼 다시 쓸 수 있습니다.';
       });
     };
   })();
@@ -749,6 +749,6 @@ $('btn-del').onclick=async function(){
   if(location.hash==='#share')setTimeout(function(){var e=$s('share');if(e)e.scrollIntoView({behavior:'smooth'})},600);
 })();
 </script>
-<script src="/datasmith-saveguard.js?v=503cf2559a"></script><script src="/datasmith-theme.js?v=3889ccafe8"></script><script>window.addEventListener("load",function(){setTimeout(function(){try{var b=document.getElementById("svc-tours");if(!b||!window.DS_SVCTOUR)return;b.innerHTML=DS_SVCTOUR.list().map(function(x){return '<button type="button" class="secondary" data-k="'+x.key+'">'+x.name.replace("DATASMITH ","")+"</button>"}).join("");b.onclick=function(e){var t=e.target.closest("button[data-k]");if(t)DS_SVCTOUR.start(t.getAttribute("data-k"))}}catch(e){}},700)})</script>
+<script src="/datasmith-saveguard.js?v=21afc22b7b"></script><script src="/datasmith-theme.js?v=3889ccafe8"></script><script>window.addEventListener("load",function(){setTimeout(function(){try{var b=document.getElementById("svc-tours");if(!b||!window.DS_SVCTOUR)return;b.innerHTML=DS_SVCTOUR.list().map(function(x){return '<button type="button" class="secondary" data-k="'+x.key+'">'+x.name.replace("DATASMITH ","")+"</button>"}).join("");b.onclick=function(e){var t=e.target.closest("button[data-k]");if(t)DS_SVCTOUR.start(t.getAttribute("data-k"))}}catch(e){}},700)})</script>
 </body>
 </html>

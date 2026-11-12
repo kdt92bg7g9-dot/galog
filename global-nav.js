@@ -162,17 +162,17 @@ window.DS_LOGO = (function () {
 (function () { try { if (!/^\/(admin-|login|signup|policies\/|reset|auth|dormant)/.test(location.pathname) && !document.getElementById('ds-al-js')) { var al = document.createElement('script'); al.id = 'ds-al-js'; al.src = '/datasmith-adminlink.js?v=a268261067'; al.defer = true; document.head.appendChild(al); } } catch (e) {} })();
 /* v3.9.1 RESTRICT: 부정 이용 감시로 제한된 계정은 관리자가 풀기 전까지 화면 이용 불가(SQL 1086 이 있을 때만 동작) — 되돌리기: 아래 한 줄 삭제 */
 (function () { try { if (!/^\/admin-/.test(location.pathname) && !document.getElementById('ds-rs-js')) { var rs = document.createElement('script'); rs.id = 'ds-rs-js'; rs.src = '/datasmith-restrict.js?v=78d55e3612'; rs.defer = true; document.head.appendChild(rs); } } catch (e) {} })();
-/* v3.9.0 TRIAL-END: 7일 무료 체험 종료 → 설문 → 플랜 추천 → 이용 코드 자동 발급(SQL 1085 가 있을 때만 동작) — 되돌리기: 아래 한 줄 삭제 */
-(function () { try { if (!/^\/admin-/.test(location.pathname) && !document.getElementById('ds-te-js')) { var te = document.createElement('script'); te.id = 'ds-te-js'; te.src = '/datasmith-trial-end.js?v=ce5723d3db'; te.defer = true; document.head.appendChild(te); } } catch (e) {} })();
+/* v3.9.0 TRIAL-END: 7일 무료 체험 종료 → 설문 → 멤버십 추천 → 이용 코드 자동 발급(SQL 1085 가 있을 때만 동작) — 되돌리기: 아래 한 줄 삭제 */
+(function () { try { if (!/^\/admin-/.test(location.pathname) && !document.getElementById('ds-te-js')) { var te = document.createElement('script'); te.id = 'ds-te-js'; te.src = '/datasmith-trial-end.js?v=1f9308eeb7'; te.defer = true; document.head.appendChild(te); } } catch (e) {} })();
 /* v2.82.0 FEEDBACK: 서비스 평가 카드(SQL 1037 이 있을 때만 동작) — 되돌리기: 이 줄 삭제 */
 (function () { try { if (/^\/(asset|pet|cv|workout|business|envelope)(\/|$)/.test(location.pathname) && !document.getElementById('ds-fb-js')) { var fb = document.createElement('script'); fb.id = 'ds-fb-js'; fb.src = '/datasmith-feedback.js?v=ccfbd14687'; fb.defer = true; document.head.appendChild(fb); } } catch (e) {} })();
 (function () { try { if (!window.DS_RATELIMIT && !document.getElementById('ds-rl-js')) { var rl = document.createElement('script'); rl.id = 'ds-rl-js'; rl.src = '/datasmith-ratelimit.js?v=2240b270ee'; document.head.appendChild(rl); } } catch (e) {} })();
-(function () { try { if (!window.DS_SAVEGUARD && !document.getElementById('ds-sg-js')) { var sg = document.createElement('script'); sg.id = 'ds-sg-js'; sg.src = '/datasmith-saveguard.js?v=824abc2ed3'; document.head.appendChild(sg); } } catch (e) {} })();
+(function () { try { if (!window.DS_SAVEGUARD && !document.getElementById('ds-sg-js')) { var sg = document.createElement('script'); sg.id = 'ds-sg-js'; sg.src = '/datasmith-saveguard.js?v=b0905f644d'; document.head.appendChild(sg); } } catch (e) {} })();
 (function () { try { if (!window.DS_LEGAL_LINKS && !document.getElementById('ds-links-js')) { var lk = document.createElement('script'); lk.id = 'ds-links-js'; lk.src = '/datasmith-links.js?v=096166dbcb'; document.head.appendChild(lk); } } catch (e) {} })();
 (function () { try { if (!window.DS_THEME && !document.getElementById('ds-theme-js')) { var th = document.createElement('script'); th.id = 'ds-theme-js'; th.src = '/datasmith-theme.js?v=82454b38d3'; document.head.appendChild(th); } } catch (e) {} })();
 (function () { try { if (document.getElementById('ds-st-js') || window.DS_SVCTOUR) return; var t = document.createElement('script'); t.id = 'ds-st-js'; t.src = '/service-tour.js?v=b9f5597166'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 (function () { try { if (document.getElementById('ds-eng-js') || window.DS_ENGAGE) return; var t = document.createElement('script'); t.id = 'ds-eng-js'; t.src = '/datasmith-engage.js?v=4e12364c0d'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
-(function () { try { if (document.getElementById('ds-intro-js')) return; var s = document.createElement('script'); s.id = 'ds-intro-js'; s.src = '/service-intro.js?v=caffb324e5'; s.defer = true; document.head.appendChild(s); } catch (e) {} })();
+(function () { try { if (document.getElementById('ds-intro-js')) return; var s = document.createElement('script'); s.id = 'ds-intro-js'; s.src = '/service-intro.js?v=047e11aeab'; s.defer = true; document.head.appendChild(s); } catch (e) {} })();
 function __dsMountSvc() {
   var path = location.pathname;
   if (path.indexOf('/pet') !== 0 && path.indexOf('/cv') !== 0) return;
@@ -328,8 +328,8 @@ function __dsMountSvc() {
       bn.id = 'ds-freebn';
       bn.innerHTML = '<span class="fb-badge">입문</span>'
         + '<div class="fb-txt"><b>지금 입문 등급을 쓰고 있습니다.</b>'
-        + '<span class="fb-sub">일부 서비스와 기능은 쓸 수 없습니다. 모든 기능을 쓰려면 플랜을 업그레이드해 보십시오.</span></div>'
-        + '<a class="fb-btn" href="/account.html#plans">플랜 업그레이드</a>'
+        + '<span class="fb-sub">일부 서비스와 기능은 쓸 수 없습니다. 모든 기능을 쓰려면 멤버십을 업그레이드해 보십시오.</span></div>'
+        + '<a class="fb-btn" href="/account.html#plans">멤버십 업그레이드</a>'
         + '<button type="button" class="fb-x" aria-label="안내 접기">접기 ▴</button>';
       bn.querySelector('.fb-x').addEventListener('click', function () { bnCollapsed = true; ensureBn(); });
     }

@@ -1,4 +1,4 @@
-/* DATASMITH 7일 무료 체험 종료 안내 → 설문 → 플랜 추천 → 이용 코드 자동 발급 (v3.9.1, SQL 1085)
+/* DATASMITH 7일 무료 체험 종료 안내 → 설문 → 멤버십 추천 → 이용 코드 자동 발급 (v3.9.1, SQL 1085)
    · 체험이 끝났고 다른 이용 권한이 없는 입문 이용자에게만, 페이지를 열 때마다(새로고침 포함) 안내를 띄웁니다.
      「닫기」는 지금 보고 있는 화면에서만 닫히고, 며칠씩 숨기는 기능은 없습니다.
    · 표시 여부·추천·발급은 모두 서버(ds_trial_state · ds_trial_survey_submit · ds_trial_issue_code)가 정합니다. SQL 이 없으면 아무것도 표시하지 않습니다.
@@ -85,13 +85,13 @@
 
   /* ===== 화면 ===== */
   var RECALL = '자동 발급 코드로 받은 멤버십 권한은 추후 정책에 따라 회수될 수 있습니다. 회수할 때는 최소 30일 전에 공지해 드립니다.';
-  /* 자동 발급이 꺼져 있으면(최고관리자 설정) 예전처럼 플랜 업그레이드 안내만 보입니다 */
+  /* 자동 발급이 꺼져 있으면(최고관리자 설정) 예전처럼 멤버십 업그레이드 안내만 보입니다 */
   function vUpgrade() {
     open('<div class="k">입문</div><h2 id="ds-te-h">7일 무료 체험이 끝났습니다</h2>'
-      + '<p>' + (st.ended_at ? day(st.ended_at) + '에 개인 7일 무료 체험이 끝났습니다. ' : '') + '플랜을 업그레이드하면 쓰던 서비스와 기록을 그대로 이어서 쓸 수 있습니다.</p>'
+      + '<p>' + (st.ended_at ? day(st.ended_at) + '에 개인 7일 무료 체험이 끝났습니다. ' : '') + '멤버십을 업그레이드하면 쓰던 서비스와 기록을 그대로 이어서 쓸 수 있습니다.</p>'
       + (st.biz_family ? '<p class="fine" style="margin-top:0">Business 패밀리(초대받은 사업장) 이용은 이와 상관없이 그대로 유지됩니다.</p>' : '')
       + '<div class="card"><b>기록은 그대로 남아 있습니다</b><span>업그레이드하면 바로 다시 열립니다</span></div>'
-      + '<div class="act"><button class="bt pri" data-a="plans">플랜 업그레이드</button><button class="x" data-a="close">닫기</button></div>'
+      + '<div class="act"><button class="bt pri" data-a="plans">멤버십 업그레이드</button><button class="x" data-a="close">닫기</button></div>'
       + '<p class="fine">닫으면 다음에 페이지를 열 때 다시 보입니다. 「7일간 다시 보지 않기」를 누르면 7일 동안 보이지 않습니다.</p>');
   }
   function vIntro() {
@@ -130,17 +130,17 @@
       + (form.band === 'custom' ? '<div style="margin-top:8px"><input type="number" inputmode="numeric" min="0" max="1000000" step="500" id="ds-te-krw" placeholder="월 금액(원)" value="' + esc(form.krw) + '"></div>' : '') + '</div>'
       + '<div class="q"><b>가장 관심 있는 서비스는? <span style="font-weight:400;opacity:.7">(여러 개 골라도 됩니다)</span></b>' + favChips() + '</div>'
       + '<div class="q"><b>개선이 필요한 점 (선택)</b><textarea id="ds-te-imp" maxlength="500" placeholder="불편했던 점, 있었으면 하는 기능 등">' + esc(form.improve) + '</textarea></div>'
-      + '<div class="act"><button class="bt pri" data-a="submit">제출하고 플랜 추천받기</button><button class="x" data-a="close">닫기</button></div>');
+      + '<div class="act"><button class="bt pri" data-a="submit">제출하고 멤버십 추천받기</button><button class="x" data-a="close">닫기</button></div>');
   }
   function vRec() {
     var used = (rec && rec.used) || [];
     if (!used.length || !rec.tier) { sel = {}; return vPick(true); }
     var slots = rec.slots[rec.tier] || used.length;
-    open('<div class="k">플랜 추천</div><h2 id="ds-te-h">' + esc(TIER[rec.tier]) + ' 플랜을 추천합니다</h2>'
-      + '<p>체험 기간에 <b>' + used.map(label).map(esc).join(' · ') + '</b>' + (used.length > 1 ? '를' : '을') + ' 쓰셨습니다. 이 서비스가 모두 열리는 가장 알맞은 플랜입니다.</p>'
+    open('<div class="k">멤버십 추천</div><h2 id="ds-te-h">' + esc(TIER[rec.tier]) + ' 멤버십을 추천합니다</h2>'
+      + '<p>체험 기간에 <b>' + used.map(label).map(esc).join(' · ') + '</b>' + (used.length > 1 ? '를' : '을') + ' 쓰셨습니다. 이 서비스가 모두 열리는 가장 알맞은 멤버십입니다.</p>'
       + '<div class="card"><b>' + esc(TIER[rec.tier]) + '</b><span>' + (rec.tier === 'master' ? 'Business를 뺀 전체 서비스' : '서비스 ' + slots + '개까지 선택') + '</span></div>'
       + (overCap(rec.tier) ? '<p class="fine">' + esc(TIER[rec.tier]) + ' 멤버십은 자동 발급이 아니라 팀을 통해 발급합니다. 「네」를 누르면 팀 확인 요청으로 넘어갑니다.</p>' : '')
-      + '<div class="act"><button class="bt pri" data-a="yes">' + (overCap(rec.tier) ? '네, 팀에 요청하겠습니다' : '네, 이 플랜으로 하겠습니다') + '</button><button class="bt" data-a="no">아니요, 다른 서비스도 앞으로 써 볼래요</button><button class="x" data-a="close">닫기</button></div>');
+      + '<div class="act"><button class="bt pri" data-a="yes">' + (overCap(rec.tier) ? '네, 팀에 요청하겠습니다' : '네, 이 멤버십으로 하겠습니다') + '</button><button class="bt" data-a="no">아니요, 다른 서비스도 앞으로 써 볼래요</button><button class="x" data-a="close">닫기</button></div>');
   }
   function tierFor(k) { var n = (rec.services || []).length; if (k >= n) return 'master'; if (k <= rec.slots.plus) return 'plus'; if (k <= rec.slots.premium) return 'premium'; if (k <= rec.slots.elite) return 'elite'; return 'master'; }
   function vPick(none) {
@@ -148,9 +148,9 @@
     if (!Object.keys(sel).length) (rec.used || []).forEach(function (k) { sel[k] = true; });
     var k = Object.keys(sel).filter(function (x) { return sel[x]; }).length, t = k ? tierFor(k) : null;
     open('<div class="k">서비스 선택</div><h2 id="ds-te-h">' + (none ? '앞으로 쓰고 싶은 서비스를 골라 주십시오' : '쓰고 싶은 서비스를 모두 골라 주십시오') + '</h2>'
-      + '<p>고른 서비스가 모두 열리는 플랜으로 코드를 만들어 드립니다. 여러 개 고를 수 있습니다.</p>'
+      + '<p>고른 서비스가 모두 열리는 멤버십으로 코드를 만들어 드립니다. 여러 개 고를 수 있습니다.</p>'
       + '<div class="q">' + multi(keys, sel) + '</div>'
-      + '<div class="card"><b>' + (t ? esc(TIER[t]) + ' 플랜' : '서비스를 골라 주십시오') + '</b><span>' + (t ? (t === 'master' ? 'Business를 뺀 전체 서비스' : '서비스 ' + rec.slots[t] + '개까지') + ' · ' + k + '개 선택' : '1개 이상') + '</span></div>'
+      + '<div class="card"><b>' + (t ? esc(TIER[t]) + ' 멤버십' : '서비스를 골라 주십시오') + '</b><span>' + (t ? (t === 'master' ? 'Business를 뺀 전체 서비스' : '서비스 ' + rec.slots[t] + '개까지') + ' · ' + k + '개 선택' : '1개 이상') + '</span></div>'
       + (overCap(t) ? '<p class="fine">자동 발급은 ' + esc(TIER[rec.cap || 'premium']) + '(서비스 ' + rec.slots[rec.cap || 'premium'] + '개)까지입니다. 그보다 많이 고르면 팀 확인 후 메신저로 안내해 드립니다.</p>' : '')
       + '<p class="fine">Business(사업자용)는 팀을 통해 진행됩니다. 메신저로 문의해 주십시오.</p>'
       + '<div class="act"><button class="bt pri" data-a="issue"' + (k ? '' : ' disabled') + '>' + (overCap(t) ? '팀에 요청하기' : '이 서비스들로 코드 받기') + '</button><button class="bt" data-a="back">뒤로</button><button class="x" data-a="close">닫기</button></div>');
@@ -168,7 +168,7 @@
       + '<div class="act"><button class="bt pri" data-a="redeem">지금 바로 시작하기</button><button class="x" data-a="close">나중에 시작하겠습니다</button></div>');
   }
   function vDone() {
-    open('<div class="k">적용 완료</div><h2 id="ds-te-h">' + esc(TIER[issued.tier] || '') + ' 플랜이 시작됐습니다</h2><p>이제 고른 서비스를 계속 쓸 수 있습니다. 의견 주셔서 감사합니다.</p><p class="fine">' + RECALL + '</p>'
+    open('<div class="k">적용 완료</div><h2 id="ds-te-h">' + esc(TIER[issued.tier] || '') + ' 멤버십이 시작됐습니다</h2><p>이제 고른 서비스를 계속 쓸 수 있습니다. 의견 주셔서 감사합니다.</p><p class="fine">' + RECALL + '</p>'
       + '<div class="act"><button class="bt pri" data-a="reload">새로고침하고 계속하기</button></div>');
   }
 
