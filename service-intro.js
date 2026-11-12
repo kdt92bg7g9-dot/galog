@@ -92,7 +92,7 @@
       + '<div class="logo">' + logo + '</div>'
       + '<p class="tx">' + esc(sv.overview || sv.desc || '') + '</p>'
       + (note ? '<p class="nt">' + esc(note) + '</p>' : '')
-      + '<div class="vbox"><video controls playsinline muted preload="none" poster="/intro-media/svc/' + esc(sv.key) + '.jpg?v=' + VID_V + '" src="/intro-media/svc/' + esc(sv.key) + '.mp4?v=' + VID_V + '" aria-label="' + esc(sv.name) + ' 서비스 소개 영상"></video><p>약 1분 · 소리 없음 · 화면 속 이름·금액·기록은 모두 가상의 예시입니다.</p></div>'
+      + '<div class="vbox"><video controls playsinline preload="none" poster="/intro-media/svc/' + esc(sv.key) + '.jpg?v=' + VID_V + '" src="/intro-media/svc/' + esc(sv.key) + '.mp4?v=' + VID_V + '" aria-label="' + esc(sv.name) + ' 서비스 소개 영상"></video><p>약 1분 · 화면 속 이름·금액·기록은 모두 가상의 예시입니다.</p></div>'
       + '<div class="st wait" id="ds-intro-st" role="status" aria-live="polite"><i></i><div><b>플랜 확인 중…</b><span>이용할 수 있는지 확인하고 있습니다.</span></div></div>'
       + '<div class="row"><button type="button" class="go" id="ds-intro-go" disabled>확인 중…</button><button type="button" class="cl" id="ds-intro-x">닫기</button></div>'
       + '</div>';

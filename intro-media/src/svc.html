@@ -75,7 +75,7 @@ function frame(t){
   const fadeAll=C(P(t,0,.6))*C(1-P(t,TOTAL-.6,TOTAL));
   if(t<INTRO){
     const p=P(t,0,1);
-    body=`<div class="t1" style="top:230px;opacity:${E(p)};transform:translateY(${(1-E(p))*18}px)"><img src="bare-${SV.logo}.svg" style="height:64px"></div><div class="t1" style="top:330px;font-size:44px;font-weight:700;letter-spacing:-.03em;opacity:${E(P(t,.5,1.4))};transform:translateY(${(1-E(P(t,.5,1.4)))*18}px)">${SV.title}</div><div class="t1" style="top:420px;font-size:21px;color:#B5B4AF;opacity:${E(P(t,1.1,2))}">${SV.lead}</div><div class="t1" style="top:490px;font-size:13px;letter-spacing:.24em;color:#77767A;opacity:${E(P(t,1.6,2.4))}">약 1분 · 소리 없음 · 예시 화면</div>`;
+    body=`<div class="t1" style="top:230px;opacity:${E(p)};transform:translateY(${(1-E(p))*18}px)"><img src="bare-${SV.logo}.svg" style="height:64px"></div><div class="t1" style="top:330px;font-size:44px;font-weight:700;letter-spacing:-.03em;opacity:${E(P(t,.5,1.4))};transform:translateY(${(1-E(P(t,.5,1.4)))*18}px)">${SV.title}</div><div class="t1" style="top:420px;font-size:21px;color:#B5B4AF;opacity:${E(P(t,1.1,2))}">${SV.lead}</div><div class="t1" style="top:490px;font-size:13px;letter-spacing:.24em;color:#77767A;opacity:${E(P(t,1.6,2.4))}">약 1분 · 예시 화면</div>`;
   } else if(t<INTRO+N*SCN){
     const i=Math.floor((t-INTRO)/SCN),tl=t-INTRO-i*SCN,sc=SV.scenes[i];
     const io=C(P(tl,0,.5))*C(1-P(tl,SCN-.5,SCN));

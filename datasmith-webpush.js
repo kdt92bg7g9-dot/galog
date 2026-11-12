@@ -7,7 +7,7 @@
 (function () {
   'use strict';
   if (window.DS_WEBPUSH) return;
-  var VAPID = 'BHB0raJJKss_mwywRSTJrTFRQUX_LY1vbKGlwRgOoPavLgAm6JIw__MIF3Ttb-YVkwAEBJIfNkis9u8xOxWY5J4';
+  var VAPID = 'BK9fhbfED2DhYQlpg_WBb63ClvY-aOzhc37drsww_k8MEE0_z-toV9aBVqF0uwBDetSHQvKtRiDyk5AULdOUhZo';   /* 2026-11-12 새 키(알림 보내기를 데이터 서버로 옮기며 교체). 서버 함수 notify-run 의 VAPID_PUB 과 같은 값이어야 합니다. 예전 키로 켠 구독은 아래 비교 코드가 새 키로 바꿉니다 */
   var SVCS = ['os', 'asset', 'pet', 'cv', 'business', 'workout', 'envelope'];
   function b64u(b) { var p = '='.repeat((4 - b.length % 4) % 4), r = atob((b + p).replace(/-/g, '+').replace(/_/g, '/')), o = new Uint8Array(r.length), i; for (i = 0; i < r.length; i++) o[i] = r.charCodeAt(i); return o; }
   function isIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
