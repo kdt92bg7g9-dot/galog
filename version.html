@@ -94,7 +94,7 @@ window.addEventListener('load', function () {
       html += '<section class="rel"><h2>' + window.datasmithMd('**' + title + '**').replace(/<\/?p>/g, '') + (i === 0 ? '<span class="tag">LATEST</span>' : '') + '</h2>' + window.datasmithMd(lines.join('\n').trim()) + '</section>';
     });
     list.innerHTML = html || '<p class="small">표시할 소식이 없습니다.</p>';
-  }).catch(function () { list.innerHTML = '<p class="small" style="margin-top:28px">업데이트 소식을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.</p>'; });
+  }).catch(function () { list.innerHTML = '<p class="small" style="margin-top:28px">업데이트 소식을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주십시오.</p>'; });
 });
 </script>
 <script src="/datasmith-back.js?v=5fef8b1707" defer></script>

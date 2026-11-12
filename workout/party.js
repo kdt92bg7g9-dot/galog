@@ -11,13 +11,13 @@
   function rpc(fn, args) { return Promise.resolve(S.sb.rpc(fn, args || {})); }
   function human(e) {
     var m = String(e && (e.message || e) || '');
-    if (/NOT_LINKED/.test(m)) return '서로 Workout 공유를 켠 연결 사용자만 함께할 수 있습니다. 내 계정 > 함께 쓰기에서 확인해 주세요.';
+    if (/NOT_LINKED/.test(m)) return '서로 Workout 공유를 켠 연결 사용자만 함께할 수 있습니다. 내 계정 > 함께 쓰기에서 확인해 주십시오.';
     if (/PARTY_ENDED/.test(m)) return '이미 끝난 파티입니다.';
     if (/TOO_MANY_PARTIES/.test(m)) return '진행 중인 내 파티는 3개까지 만들 수 있습니다.';
     if (/TOO_MANY/.test(m)) return '한 파티에는 본인 포함 8명까지 초대할 수 있습니다.';
-    if (/NO_INVITEE/.test(m)) return '함께할 사람을 한 명 이상 골라 주세요.';
+    if (/NO_INVITEE/.test(m)) return '함께할 사람을 한 명 이상 골라 주십시오.';
     if (/NOT_MEMBER/.test(m)) return '이 파티에 참여한 사람이 아닙니다.';
-    return '처리하지 못했습니다. 잠시 뒤에 다시 해 주세요.';
+    return '처리하지 못했습니다. 잠시 뒤에 다시 해 주십시오.';
   }
   function sec2(s) { return C.clock(s); }
   function ago(iso) { if (!iso) return null; var d = (Date.now() - new Date(iso).getTime()) / 1000; return isFinite(d) ? d : null; }
@@ -107,14 +107,14 @@
   ACT.partyBack = function () { P.open = null; P.detail = null; C.render(); load().then(function () { if (S.tab === 'party' && !P.open) C.render(); }); };
   ACT.partyNew = function () {
     rpc('ds_link_list').then(function (r) {
-      if (r.error) return toast('연결 정보를 불러오지 못했습니다. 잠시 뒤에 다시 해 주세요.', true);
+      if (r.error) return toast('연결 정보를 불러오지 못했습니다. 잠시 뒤에 다시 해 주십시오.', true);
       var all = (r.data || []).filter(function (x) { return x.status === 'accepted'; });
       var ok = all.filter(function (x) { return x.my && x.my.workout && x.their && x.their.workout; });
       var pend = all.length - ok.length, picked = [];
       if (!ok.length) return C.sheet('<h2>함께할 사람이 없습니다</h2><p>함께 운동은 <b>내 계정 &gt; 함께 쓰기</b>에서 연결한 사람과 <b>서로 Workout 공유를 켜면</b> 시작할 수 있습니다.' + (all.length ? ' (연결된 ' + all.length + '명 중 서로 켠 사람이 아직 없습니다)' : '') + '</p><div class="row"><button class="btn" data-m="cancel">닫기</button><a class="btn pri" href="/account.html#share" style="text-decoration:none;display:inline-flex;align-items:center">내 계정으로 이동</a></div>');
       C.sheet('<h2>새 함께 운동</h2><div class="fld"><label for="pt-t">파티 이름 (선택)</label><input class="in" id="pt-t" data-f="title" maxlength="30" placeholder="예: 저녁 가슴 운동"></div><div class="fld"><label>함께할 사람 (최대 7명)</label>' + ok.map(function (x, i) { return '<label style="display:flex;align-items:center;gap:10px;padding:10px 0;min-height:44px"><input type="checkbox" class="pt-c" value="' + esc(x.other_id) + '" style="width:20px;height:20px;flex:0 0 20px"><span>' + esc(x.name) + '</span></label>'; }).join('') + (pend ? '<p class="sub">연결된 ' + pend + '명은 서로 Workout 공유를 켜면 초대할 수 있습니다.</p>' : '') + '</div><p class="sub">초대받은 사람이 수락하면, 운동하는 동안의 종목·세트·경과 시간이 파티원에게 보입니다.</p><div class="row"><button class="btn" data-m="cancel">취소</button><button class="btn pri" data-m="ok">초대하기</button></div>', function (v) {
         picked = [].slice.call(document.querySelectorAll('.pt-c:checked')).map(function (c) { return c.value; });
-        if (!picked.length) { toast('함께할 사람을 한 명 이상 골라 주세요', true); return false; }
+        if (!picked.length) { toast('함께할 사람을 한 명 이상 골라 주십시오', true); return false; }
         if (picked.length > 7) { toast('최대 7명까지 초대할 수 있습니다', true); return false; }
         return true;
       }).then(function (v) {
@@ -128,7 +128,7 @@
   };
   ACT.partyYes = function (b) {
     var id = b.getAttribute('data-v');
-    C.confirmDlg('함께 운동에 참여할까요?', '참여하면 내가 운동하는 동안의 <b>종목·세트·경과 시간</b>이 파티원에게 보입니다. 이메일·몸 기록·식단은 보이지 않고, 언제든 나갈 수 있습니다.', '참여하기').then(function (ok) {
+    C.confirmDlg('함께 운동에 참여하시겠습니까?', '참여하면 내가 운동하는 동안의 <b>종목·세트·경과 시간</b>이 파티원에게 보입니다. 이메일·몸 기록·식단은 보이지 않고, 언제든 나갈 수 있습니다.', '참여하기').then(function (ok) {
       if (!ok) return;
       rpc('wk_party_respond', { p_party: id, p_accept: true }).then(function (q) { if (q.error) return toast(human(q.error), true); toast('참여했습니다'); load().then(function () { enter(id); }); });
     });
@@ -136,11 +136,11 @@
   ACT.partyNo = function (b) { rpc('wk_party_respond', { p_party: b.getAttribute('data-v'), p_accept: false }).then(function (q) { if (q.error) return toast(human(q.error), true); toast('거절했습니다'); P.open = null; load().then(function () { C.render(); }); }); };
   ACT.partyLeave = function (b) {
     var id = b.getAttribute('data-v');
-    C.confirmDlg('파티에서 나갈까요?', '나가면 내 운동 현황이 더 이상 보이지 않습니다. 내가 만든 파티라면 파티가 함께 끝납니다.', '나가기', true).then(function (ok) { if (!ok) return; rpc('wk_party_leave', { p_party: id }).then(function (q) { if (q.error) return toast(human(q.error), true); P.open = null; P.detail = null; load().then(function () { C.render(); }); }); });
+    C.confirmDlg('파티에서 나가시겠습니까?', '나가면 내 운동 현황이 더 이상 보이지 않습니다. 내가 만든 파티라면 파티가 함께 끝납니다.', '나가기', true).then(function (ok) { if (!ok) return; rpc('wk_party_leave', { p_party: id }).then(function (q) { if (q.error) return toast(human(q.error), true); P.open = null; P.detail = null; load().then(function () { C.render(); }); }); });
   };
   ACT.partyEnd = function (b) {
     var id = b.getAttribute('data-v');
-    C.confirmDlg('파티를 끝낼까요?', '모든 참여자에게 파티가 끝납니다. 운동 기록은 그대로 남습니다.', '파티 종료', true).then(function (ok) { if (!ok) return; rpc('wk_party_end', { p_party: id }).then(function (q) { if (q.error) return toast(human(q.error), true); P.open = null; P.detail = null; load().then(function () { C.render(); }); }); });
+    C.confirmDlg('파티를 끝내시겠습니까?', '모든 참여자에게 파티가 끝납니다. 운동 기록은 그대로 남습니다.', '파티 종료', true).then(function (ok) { if (!ok) return; rpc('wk_party_end', { p_party: id }).then(function (q) { if (q.error) return toast(human(q.error), true); P.open = null; P.detail = null; load().then(function () { C.render(); }); }); });
   };
   ACT.partyCheer = function (b) {
     var to = b.getAttribute('data-v'); if (!P.open) return; b.disabled = true;
