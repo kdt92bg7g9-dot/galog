@@ -330,3 +330,17 @@ button,[data-act],.stp input{touch-action:manipulation;-webkit-tap-highlight-col
 .coach .sub{margin:2px 0}.coach-n{margin:8px 0 0}
 .coach-f{display:flex;gap:10px;align-items:center;margin-top:10px}.coach-f .btn{flex:none}.coach-f .btn.on{border-color:var(--gold);color:var(--gold)}
 .coach-tip{margin:8px 0;padding:10px 12px;border-left:3px solid var(--gold);background:var(--surf);border-radius:8px;font-size:14px;line-height:1.5}
+
+/* 신체 회복(참고용): 몸 그림 + 부위별 회복률 */
+.rvw{display:grid;grid-template-columns:minmax(150px,200px) minmax(0,1fr);gap:14px;align-items:center;margin-top:8px}
+@media (max-width:520px){.rvw{grid-template-columns:1fr}.rvf{max-width:230px;margin:0 auto}}
+.rvf{width:100%;height:auto;display:block}
+.rvf .rvn{fill:var(--hair2)}.rvf .rvt{fill:var(--mid);font-size:11px}
+.rvf rect,.rvf circle{stroke:var(--bg);stroke-width:1.5}
+.rv0{fill:var(--hair2);background:var(--hair2)}.rv1{fill:#E57373;background:#E57373}.rv2{fill:#FFB74D;background:#FFB74D}.rv3{fill:#C5E1A5;background:#C5E1A5}.rv4{fill:#66BB8A;background:#66BB8A}
+.rvr{display:grid;grid-template-columns:42px minmax(0,1fr) 48px;gap:4px 8px;align-items:center;padding:6px 0}
+.rvr small{grid-column:1/-1;color:var(--mid);font-size:12px}
+.rvr .num{text-align:right;font-weight:700}
+.rvb{height:8px;border-radius:999px;background:var(--hair2);overflow:hidden}.rvb i{display:block;height:100%;border-radius:999px}
+.rvk{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12px;color:var(--mid)}.rvk i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.rvtag{font-size:11px;font-weight:500;color:var(--mid);border:1px solid var(--hair2);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px}

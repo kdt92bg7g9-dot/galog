@@ -295,6 +295,50 @@
   }
 
   /* ---------- 대시보드 ---------- */
+  /* ---------- 신체 회복(참고용) — 2026-11-12 대표 지시 ----------
+     · 부위마다 최근 7일의 운동을 보고, 그날의 운동량(횟수×무게, 맨몸·버티기는 세트 수)을 내 평소 운동량과 견줘 필요한 회복 시간을 정합니다.
+       기준 시간(일반적으로 알려진 48~72시간 범위): 다리 72 · 가슴·등 60 · 어깨·팔 48 · 복근 36시간. 평소보다 많이 했으면 최대 1.6배, 적게 했으면 0.6배까지.
+     · 회복률 = 지난 시간 ÷ 필요한 시간. 여러 번 했으면 가장 덜 회복된 값을 씁니다. 의학적 판단이 아닌 추정값입니다. */
+  var RCV_H = { '가슴': 60, '등': 60, '다리': 72, '어깨': 48, '팔': 48, '복근': 36 };
+  function recovery(now) {
+    var by = {}, out = {}, t = +now;
+    S.sets.forEach(function (x) { if (!RCV_H[x.part]) return; var k = x.part + '|' + x.session_id, o = by[k] || (by[k] = { part: x.part, v: 0, n: 0, at: 0 }); o.v += volOf(x) || 0; o.n++; o.at = Math.max(o.at, Date.parse(x.done_at) || 0); });
+    Object.keys(RCV_H).forEach(function (p) {
+      var ss = Object.keys(by).map(function (k) { return by[k]; }).filter(function (o) { return o.part === p && o.at; }).sort(function (a, b) { return b.at - a.at; });
+      if (!ss.length) { out[p] = null; return; }
+      var hist = ss.slice(0, 10), av = avgOf(hist.map(function (o) { return o.v; })), an = avgOf(hist.map(function (o) { return o.n; })), worst = null;
+      ss.forEach(function (o) {
+        var hrs = (t - o.at) / 36e5; if (hrs > 168 || hrs < 0) return;
+        var r = av > 0 && o.v > 0 ? o.v / av : an > 0 ? o.n / an : 1; r = Math.min(1.6, Math.max(0.6, r));
+        var need = RCV_H[p] * r, pct = Math.min(100, Math.floor(hrs / need * 100)), c = { pct: pct, left: Math.max(0, Math.ceil(need - hrs)), at: o.at, load: Math.round(r * 100), v: o.v, n: o.n };
+        if (!worst || c.pct < worst.pct) worst = c;
+      });
+      out[p] = worst || { pct: 100, left: 0, at: ss[0].at, load: null };
+    });
+    return out;
+  }
+  function rcvCls(c) { return !c ? 'rv0' : c.pct >= 100 ? 'rv4' : c.pct >= 80 ? 'rv3' : c.pct >= 40 ? 'rv2' : 'rv1'; }
+  function rcvStage(c) { return !c ? '기록 없음' : c.pct >= 100 ? '회복됨' : c.pct >= 80 ? '거의 회복' : c.pct >= 40 ? '회복 중' : '휴식 필요'; }
+  function recoveryCard(now) {
+    var R = recovery(now), ps = Object.keys(RCV_H); if (!ps.some(function (p) { return R[p]; })) return '';
+    function c(p) { return rcvCls(R[p]); }
+    function fig(x, back) {   /* 단순한 도형으로 그린 몸(앞·뒤) — 부위 칸에 회복 단계 색을 입힙니다 */
+      return '<g transform="translate(' + x + ' 0)"><circle cx="50" cy="16" r="10" class="rvn"/><rect x="45" y="25" width="10" height="7" rx="2" class="rvn"/>'
+        + '<rect x="20" y="33" width="15" height="13" rx="5" class="' + c('어깨') + '"/><rect x="65" y="33" width="15" height="13" rx="5" class="' + c('어깨') + '"/>'
+        + (back ? '<rect x="35" y="33" width="30" height="54" rx="6" class="' + c('등') + '"/>' : '<rect x="35" y="33" width="30" height="23" rx="6" class="' + c('가슴') + '"/><rect x="37" y="58" width="26" height="29" rx="6" class="' + c('복근') + '"/>')
+        + '<rect x="20" y="48" width="12" height="44" rx="5" class="' + c('팔') + '"/><rect x="68" y="48" width="12" height="44" rx="5" class="' + c('팔') + '"/>'
+        + '<rect x="35" y="89" width="30" height="9" rx="3" class="rvn"/>'
+        + '<rect x="35" y="100" width="14" height="62" rx="6" class="' + c('다리') + '"/><rect x="51" y="100" width="14" height="62" rx="6" class="' + c('다리') + '"/>'
+        + '<text x="50" y="178" text-anchor="middle" class="rvt">' + (back ? '뒤' : '앞') + '</text></g>';
+    }
+    var rows = ps.slice().sort(function (a, b) { return (R[a] ? R[a].pct : 101) - (R[b] ? R[b].pct : 101); }).map(function (p) {
+      var x = R[p]; if (!x) return '<div class="rvr"><b>' + esc(p) + '</b><div class="rvb"><i class="rv0" style="width:0"></i></div><span class="num">-</span><small>최근 기록 없음</small></div>';
+      return '<div class="rvr"><b>' + esc(p) + '</b><div class="rvb"><i class="' + rcvCls(x) + '" style="width:' + Math.max(4, x.pct) + '%"></i></div><span class="num">' + x.pct + '%</span><small>' + rcvStage(x) + (x.pct < 100 ? ' · 약 ' + (x.left >= 24 ? Math.floor(x.left / 24) + '일 ' + (x.left % 24 ? x.left % 24 + '시간' : '') : x.left + '시간') + ' 뒤 회복' : '') + (x.load && x.pct < 100 ? ' · 평소의 ' + x.load + '% 운동량' : '') + '</small></div>';
+    }).join('');
+    return '<div class="card"><div class="wkh"><h2>신체 회복 <span class="rvtag">참고용</span></h2><details class="wki"><summary aria-label="자세히">i</summary><p class="sub">최근 7일 동안 부위별로 한 운동량(횟수 × 무게)을 내 평소 운동량과 견주고, 운동한 뒤 지난 시간으로 회복률을 추정합니다. 기준은 일반적으로 알려진 회복 시간(부위에 따라 36~72시간)이며, 많이 한 날은 더 길게 잡습니다. 실제 회복은 수면·영양·컨디션에 따라 다르고, 의학적 판단이 아닙니다. 통증이 있으면 운동을 쉬고 전문가와 상담하십시오.</p></details></div>'
+      + '<div class="rvw"><svg class="rvf" viewBox="0 0 220 184" role="img" aria-label="부위별 회복 단계를 색으로 나타낸 몸 그림(앞·뒤)">' + fig(5, false) + fig(115, true) + '</svg><div class="rvl">' + rows + '</div></div>'
+      + '<div class="rvk"><span><i class="rv1"></i>휴식 필요 (40% 미만)</span><span><i class="rv2"></i>회복 중</span><span><i class="rv3"></i>거의 회복 (80% 이상)</span><span><i class="rv4"></i>회복됨</span></div></div>';
+  }
   function viewDash() {
     var now = new Date(), d = done(), wkStart = new Date(now); wkStart.setHours(0, 0, 0, 0); wkStart.setDate(wkStart.getDate() - ((wkStart.getDay() + 6) % 7));
     var wk = {}; d.forEach(function (s) { if (new Date(s.started_at) >= wkStart) wk[dstr(s.started_at)] = 1; });
@@ -319,7 +363,7 @@
       + '<div class="kv"><div class="kv-l">이번 달 운동 시간</div><div class="kv-v num">' + mins(moSec) + '<small>' + mo.length + '회</small></div><div class="kv-bars" aria-hidden="true">' + dayBars + '</div><div class="kv-f">' + (delta(moSec, pmSec, mins(pmSec)) || '<span class="kv-n">1일 ~ ' + dim + '일</span>') + '</div></div>'
       + '<div class="kv"><div class="kv-l">이번 달 총 볼륨</div><div class="kv-v num">' + vol(moVol) + '</div><div class="kv-bars wide" aria-hidden="true">' + volBars + '</div><div class="kv-f">' + (delta(moVol, pmVol, vol(pmVol)) || '<span class="kv-n">운동별 볼륨 (횟수 × 무게)</span>') + '</div></div>'
       + '<div class="kv"><div class="kv-l">마지막 운동</div><div class="kv-v num">' + lastTxt + '</div><div class="kv-dots" aria-label="최근 7일 운동한 날">' + dots + '</div><div class="kv-f kv-chips">' + lastParts + '</div></div></div>';
-    h += weeksChart(d, wkStart) + partMix(now);
+    h += recoveryCard(now) + weeksChart(d, wkStart) + partMix(now);
     h += routineHtml(false);
     h += '<div class="card"><h2>오늘 운동하러 가시겠습니까?</h2><p class="sub">세트를 마칠 때마다 큰 완료 버튼만 누르면 됩니다.</p><button class="btn pri" data-act="tab" data-v="input" style="width:100%">운동 기록하기</button></div>';
     var lb = lastByPart(), ks = Object.keys(lb).sort(function (a, b) { return new Date(lb[a]) - new Date(lb[b]); });
