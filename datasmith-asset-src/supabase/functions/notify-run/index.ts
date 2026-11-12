@@ -1,0 +1,170 @@
+// @ts-nocheck
+// DATASMITH 알림 채널 발송기 — Supabase Edge Function 판 (2026-11-12, GitHub 예약 실행 대체: Actions 시간 절약)
+// · netlify/functions/notify-channels.js 와 같은 동작입니다(알림 줄 만들기 → 설정 확인 → 메일·브라우저 알림 보내기). 규칙을 바꾸면 두 파일을 함께 고칩니다.
+// · 부르는 곳: 데이터베이스의 예약 작업(pg_cron, 매시 17분)이 비밀 머리글(x-cron-secret)과 함께 부릅니다. 그 밖의 호출은 거절합니다.
+// · 브라우저 알림 개인 키와 예약 비밀값은 데이터베이스 금고(Vault)에 있고, 서비스 키로만 읽습니다(public.ds_notify_secrets). 저장소·대화에 적지 않습니다.
+// · 메일 비밀값: send-mail 과 같은 SMTP_HOST · SMTP_PORT · SMTP_USER · SMTP_PASS (없으면 메일은 건너뜀)
+// · 배포: verify_jwt=false (예약 작업은 로그인 토큰이 없습니다. 비밀 머리글로 확인합니다)
+import nodemailer from 'npm:nodemailer@6.9.13';
+import webpush from 'npm:web-push@3.6.7';
+import { createClient } from 'npm:@supabase/supabase-js@2';
+
+const SB_URL = Deno.env.get('SUPABASE_URL') || '';
+const SB_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
+const SMTP_HOST = Deno.env.get('SMTP_HOST') || 'smtppro.zoho.com';
+const SMTP_PORT = Number(Deno.env.get('SMTP_PORT') || 465);
+const SMTP_USER = Deno.env.get('SMTP_USER') || '';
+const SMTP_PASS = Deno.env.get('SMTP_PASS') || '';
+const MAIL_FROM = Deno.env.get('MAIL_FROM_NAME') || 'DATASMITH';
+/* 공개 키는 화면(datasmith-webpush.js)의 VAPID 와 같은 값이어야 합니다 */
+const VAPID_PUB = 'BK9fhbfED2DhYQlpg_WBb63ClvY-aOzhc37drsww_k8MEE0_z-toV9aBVqF0uwBDetSHQvKtRiDyk5AULdOUhZo';
+const VAPID_SUBJ = 'mailto:admin@datasmith.co.kr';
+
+// ── 알림 메일 양식: 서비스·종류에 맞는 제목과 본문 ──
+const SVC_LABEL = { asset: "Asset", pet: "Pet", cv: "CV", business: "Business", workout: "Workout", envelope: "Envelope", os: "내 계정" };
+const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// 광고성(마케팅) 알림: 마케팅 정보 수신에 동의한 이용자에게만 이메일로 보내고, 메일에 수신 거부 링크를 넣습니다(정보통신망법 제50조).
+const MARKETING = { "os:team.announced": 1, "os:engage.goal": 1, "os:engage.comeback": 1 };
+const SITE = "https://datasmith.co.kr";
+function notifMail(n, svc, unsub) {
+  const label = SVC_LABEL[svc] || "DATASMITH";
+  const title = String(n.title || "새 알림").trim();
+  const u0 = n.url || n.href;
+  const link = u0 ? (/^https?:\/\//.test(u0) ? u0 : "https://datasmith.co.kr" + (String(u0).startsWith("/") ? "" : "/") + u0) : "https://datasmith.co.kr/";
+  /* 오류 보고(관리자에게 가는 보고 양식)는 알림 문구·설정 안내 없이 보고 내용만 보냅니다 */
+  if (title.indexOf("[오류 보고]") === 0) {
+    const rb = String(n.body || "");
+    const rhtml = '<div style="font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,\'Malgun Gothic\',sans-serif;max-width:640px;margin:0 auto;padding:24px 16px;background:#F7F8FA;">' +
+      '<div style="background:#fff;border:1px solid #E5E9F1;border-radius:12px;padding:24px;">' +
+      '<h2 style="margin:0 0 14px;font-size:17px;line-height:1.4;color:#0F172A;">' + esc(title) + '</h2>' +
+      '<div style="font-size:13px;line-height:1.75;color:#334155;white-space:pre-wrap;word-break:break-all;">' + esc(rb) + '</div>' +
+      '</div></div>';
+    return { subject: "[DATASMITH] " + title, text: title + "\n\n" + rb, html: rhtml };
+  }
+  const subject = (unsub ? "(광고) " : "") + "[DATASMITH " + label + "] " + title;
+  const unsubText = unsub ? "\n\n보낸 곳: DATASMITH (admin@datasmith.co.kr)\n마케팅 정보 수신 거부: " + unsub : "";
+  const unsubHtml = unsub ? '<p style="margin:8px 0 0;font-size:11px;line-height:1.6;color:#8A94A6;">보낸 곳: DATASMITH (admin@datasmith.co.kr). 이 메일은 마케팅 정보 수신에 동의하신 분께 보내는 광고성 정보입니다. 더 받고 싶지 않으면 <a href="' + esc(unsub) + '" style="color:#475569;">수신 거부</a>를 눌러 주시길 바랍니다.</p>' : "";
+  const text = "[DATASMITH " + label + "] " + title + "\n\n" + (n.body ? n.body + "\n\n" : "") + "바로 가기: " + link + "\n\n알림 종류는 내 계정 ▸ 알림 설정에서 바꿀 수 있습니다." + unsubText;
+  const html = '<div style="font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,\'Malgun Gothic\',sans-serif;max-width:560px;margin:0 auto;padding:28px 16px;background:#F7F8FA;">' +
+    '<div style="background:#fff;border:1px solid #E5E9F1;border-radius:12px;padding:26px;">' +
+    '<p style="margin:0 0 6px;font-size:11px;letter-spacing:.2em;color:#8A94A6;">DATASMITH ' + esc(label.toUpperCase()) + '</p>' +
+    '<h2 style="margin:0 0 14px;font-size:18px;line-height:1.4;color:#0F172A;">' + esc(title) + '</h2>' +
+    (n.body ? '<div style="font-size:14px;line-height:1.7;color:#475569;white-space:pre-wrap;">' + esc(n.body) + '</div>' : '') +
+    '<p style="margin:22px 0 0;"><a href="' + esc(link) + '" style="display:inline-block;padding:11px 20px;border-radius:10px;background:#0F172A;color:#fff;font-size:14px;font-weight:600;text-decoration:none;">바로 확인하기</a></p>' +
+    '<hr style="border:none;border-top:1px solid #E5E9F1;margin:24px 0 12px;" />' +
+    '<p style="margin:0;font-size:11px;line-height:1.6;color:#8A94A6;">받고 싶은 알림만 골라 받으려면 내 계정 ▸ 알림 설정에서 서비스·종류별로 켜고 끌 수 있습니다.</p>' + unsubHtml +
+    '</div></div>';
+  return { subject, text, html };
+}
+
+Deno.serve(async (req: Request) => {
+  const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+  if (req.method !== 'POST') return reply({ error: 'POST 만 허용합니다.' }, 405);
+  if (!SB_URL || !SB_KEY) return reply({ skipped: '서버 설정 없음' });
+  const sb = createClient(SB_URL, SB_KEY, { auth: { persistSession: false } });
+  const sec = await sb.rpc('ds_notify_secrets');
+  const want = sec && !sec.error && sec.data ? String(sec.data.cron || '') : '';
+  const got = req.headers.get('x-cron-secret') || '';
+  if (!want || got.length !== want.length || got !== want) return reply({ error: '허용되지 않은 요청입니다.' }, 403);
+  const VAPID_PRIV = String((sec.data && sec.data.vapid) || '').trim();
+  if (VAPID_PRIV) { try { webpush.setVapidDetails(VAPID_SUBJ, VAPID_PUB, VAPID_PRIV); } catch (e) { return reply({ error: 'push key: ' + String((e && e.message) || e).slice(0, 80) }, 500); } }
+  const P = 'datasmith_';
+  const summary: Record<string, unknown> = { email: 0, push: 0, fail: 0 };
+  try {
+    // Envelope 경조사 일정·답례 알림 생성(sql/1050): 서비스 키로만 호출 · 멱등 · 함수가 아직 없거나 실패해도 아래 발송은 그대로 진행
+    try { const due = await sb.rpc("envelope_due_notifications"); if (!due.error && typeof due.data === "number") summary.envelope = due.data; } catch (e) { /* 무시 */ }
+
+    // 홈 캘린더 내 일정 알림 생성(sql/1116): 전날 정한 시각에 한 번, 당일에 한 번. 함수가 아직 없거나 실패해도 아래 발송은 그대로 진행
+    try { const cal = await sb.rpc("ds_calendar_due_notifications"); if (!cal.error && typeof cal.data === "number") summary.calendar = cal.data; } catch (e) { /* 무시 */ }
+
+    // Pet 투약 시각 알림 생성(sql/1120): 곧 다가오는 투약 시각인데 「먹였습니다」 기록이 없으면 한 번. 함수가 아직 없거나 실패해도 아래 발송은 그대로 진행
+    try { const md = await sb.rpc("ds_pet_med_due_notifications"); if (!md.error && typeof md.data === "number") summary.petMed = md.data; } catch (e) { /* 무시 */ }
+
+    // 사용 목표 알림 생성(sql/1060): 금요일 목표 남음 · 7일 이상 쉼. 함수가 없거나 실패해도 아래 발송은 그대로 진행
+    try { const eg = await sb.rpc("engage_due_notifications"); if (!eg.error && typeof eg.data === "number") summary.engage = eg.data; } catch (e) { /* 무시 */ }
+
+    const { data: rows, error } = await sb.from((P + "notifications"))
+      .select("*").or("emailed_at.is.null,pushed_at.is.null")
+      .order("created_at", { ascending: false }).limit(100);
+    if (error) return reply({ error: error.message });
+
+    for (const n of rows || []) {
+      // event_id 형식: service:event_key:entity
+      const parts = String(n.event_id || "").split(":");
+      const svc = n.svc || parts[0] || "os";
+      const evt = parts[1] || "*";
+      const cat = n.category || "*";
+      const gate = async (ch) => {
+        const r = await sb.rpc((P + "notif_channel_ok"), { p_user: n.user_id, p_service: svc, p_category: cat, p_event: evt, p_channel: ch });
+        return !(r.error) ? !!r.data : false;
+      };
+      const patch = {};
+      // 실시간 문의 답변(sql/1053)은 회원이 직접 요청한 답이라 이메일을 기본으로 보냅니다(다른 알림은 설정을 따름).
+      const transactional = svc === "os" && (evt === "chat.reply" || evt === "report.error");
+      if (!n.emailed_at && (transactional || (await gate("email")))) {
+        try {
+          if (SMTP_USER && SMTP_PASS) {
+            const u = await sb.auth.admin.getUserById(n.user_id);
+            const mail = u && u.data && u.data.user && u.data.user.email;
+            let unsub = null, skipMkt = false;
+            if (MARKETING[svc + ":" + evt]) {   // 마케팅 동의(consent.marketing === true)가 있는 이용자만. 동의 없음·확인 불가면 보내지 않음
+              const um = u && u.data && u.data.user && u.data.user.user_metadata;
+              /* 정보통신망법 제50조: 동의 후 2년이 지나 다시 확인하지 않았으면 보내지 않음(보수적 처리) */
+              const mAt = um && um.consent && Date.parse(um.consent.marketing_at || um.consent.reconsent_at || "");
+              const fresh = !mAt || (Date.now() - mAt) < 730 * 864e5;
+              const agreed = !!(um && um.consent && um.consent.marketing === true && fresh);
+              /* 야간(오후 9시~오전 8시, 한국 시간) 광고성 메일은 별도 동의가 필요 → 보내지 않고 다음 실행(오전 8시 이후)으로 미룸 */
+              const kh = (new Date().getUTCHours() + 9) % 24;
+              if (agreed && (kh >= 21 || kh < 8)) { summary.mkt_night_deferred = (summary.mkt_night_deferred || 0) + 1; continue; }
+              const tk = agreed ? await sb.rpc("ds_marketing_token", { p_uid: n.user_id }) : null;
+              if (agreed && tk && !tk.error && tk.data) unsub = SITE + "/unsubscribe.html?u=" + encodeURIComponent(n.user_id) + "&t=" + encodeURIComponent(tk.data);
+              else { skipMkt = true; summary.mkt_skipped = (summary.mkt_skipped || 0) + 1; patch.emailed_at = new Date().toISOString(); }
+            }
+            if (mail && !skipMkt) {
+              const t = nodemailer.createTransport({ host: SMTP_HOST, port: SMTP_PORT, secure: true, auth: { user: SMTP_USER, pass: SMTP_PASS } });
+              const m = notifMail(n, svc, unsub);
+              await t.sendMail({ from: MAIL_FROM + " <" + SMTP_USER + ">", to: mail, subject: m.subject, text: m.text, html: m.html,
+                headers: unsub ? { "List-Unsubscribe": "<" + unsub + ">" } : undefined });
+              patch.emailed_at = new Date().toISOString(); summary.email++;
+            }
+          }
+        } catch (e) { summary.fail++; }
+      }
+      /* 푸시: 만든 지 6시간이 지난 알림은 보내지 않고 처리 완료로만 표시(쌓인 옛 알림이 한꺼번에 오지 않게 — 알림 센터에는 그대로 있음) */
+      const stale = !n.pushed_at && (Date.now() - Date.parse(n.created_at || 0)) > 6 * 3600e3;
+      if (stale) { patch.pushed_at = new Date().toISOString(); summary.push_stale = (summary.push_stale || 0) + 1; }
+      else if (!n.pushed_at && (await gate("push"))) {
+        try {
+          let send = true;
+          if (MARKETING[svc + ":" + evt]) {   // 광고성 푸시도 메일과 같은 기준: 마케팅 동의(2년 이내) + 야간(21~08시) 미룸
+            const u = await sb.auth.admin.getUserById(n.user_id);
+            const um = u && u.data && u.data.user && u.data.user.user_metadata;
+            const mAt = um && um.consent && Date.parse(um.consent.marketing_at || um.consent.reconsent_at || "");
+            const agreed = !!(um && um.consent && um.consent.marketing === true && (!mAt || (Date.now() - mAt) < 730 * 864e5));
+            const kh = (new Date().getUTCHours() + 9) % 24;
+            if (!agreed) { send = false; patch.pushed_at = new Date().toISOString(); summary.push_mkt_skipped = (summary.push_mkt_skipped || 0) + 1; }
+            else if (kh >= 21 || kh < 8) { send = false; summary.push_night_deferred = (summary.push_night_deferred || 0) + 1; }
+          }
+          if (send && VAPID_PRIV) {
+            const { data: subs } = await sb.from((P + "push_subs")).select("*").eq("user_id", n.user_id);
+            for (const s of subs || []) {
+              try {
+                await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth_key } }, JSON.stringify({ title: n.title || "DATASMITH", body: n.body || "", url: n.url || "/" }), { TTL: 6 * 3600 });
+                summary.push_sent = (summary.push_sent || 0) + 1;
+              } catch (e) {
+                if (e && (e.statusCode === 404 || e.statusCode === 410)) { await sb.from((P + "push_subs")).delete().eq("endpoint", s.endpoint); summary.push_gone = (summary.push_gone || 0) + 1; }
+                else { summary.push_err = (summary.push_err || 0) + 1; summary.push_err_code = String((e && e.statusCode) || (e && e.message) || "?").slice(0, 60); summary.push_err_detail = (String(s.endpoint).split("/")[2] || "?") + " " + String((e && e.body) || "").slice(0, 80); }
+              }
+            }
+            patch.pushed_at = new Date().toISOString(); summary.push++;
+          } else if (send && !VAPID_PRIV) summary.push_nokey = true;
+        } catch (e) { summary.fail++; summary.push_setup_err = String((e && e.message) || e).slice(0, 120); }
+      }
+      if (Object.keys(patch).length) await sb.from((P + "notifications")).update(patch).eq("id", n.id);
+    }
+    return reply(summary);
+  } catch (e) {
+    console.error('notify-run error:', (e && e.message) || e);
+    return reply({ error: '알림 발송 중 오류', summary }, 500);
+  }
+});
