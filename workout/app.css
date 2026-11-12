@@ -294,3 +294,10 @@ button,[data-act],.stp input{touch-action:manipulation;-webkit-tap-highlight-col
 .flc-f u{text-decoration:none;font-size:9.5px;font-weight:800;padding:1px 5px;border-radius:999px;background:var(--gold);color:#15110c}
 .flc-b{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}.flc-b .btn.pri:only-child{width:100%}
 @media (max-width:480px){.spa{width:104px}.card.sph{gap:12px}}
+
+/* 지난번 무게 넣기(v3.14.63) */
+.wprev{width:100%;min-height:46px;margin:8px 0 0;border-radius:14px;border:1px solid var(--line,rgba(244,243,239,.2));background:none;color:inherit;font-weight:700;font-size:14px}
+.wprev.on{border-color:var(--ac,#F0A58F);color:var(--ac,#F0A58F)}
+.wprev-l{display:flex;flex-wrap:wrap;gap:4px 8px;margin:8px 0 0;font-size:12px;color:var(--mid,#A3A29E)}
+.wprev-l span{padding:2px 8px;border-radius:999px;background:rgba(127,127,127,.12)}
+.wprev-l span.cur{background:rgba(240,165,143,.2);color:var(--ac,#F0A58F);font-weight:700}

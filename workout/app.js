@@ -105,6 +105,16 @@
   function setsOf(sid) { return S.sets.filter(function (x) { return x.session_id === sid; }); }
   function sessVol(sid) { return setsOf(sid).reduce(function (a, x) { return a + volOf(x); }, 0); }
   function lastWeight(key) { for (var i = S.sets.length - 1; i >= 0; i--) if (S.sets[i].exercise_key === key && S.sets[i].weight_kg > 0) return S.sets[i].weight_kg; return 0; }
+  /* 지난번 기록: 이 종목을 가장 최근에 한 운동(지금 하는 운동은 빼고)의 세트별 무게 — 「지난번 무게 넣기」에 씁니다 */
+  function prevSets(key) {
+    var cur = S.draft && S.draft.sid, last = null, i;
+    for (i = S.sets.length - 1; i >= 0; i--) { var x = S.sets[i]; if (x.exercise_key === key && x.session_id !== cur) { last = x.session_id; break; } }
+    if (!last) return null;
+    var a = S.sets.filter(function (y) { return y.session_id === last && y.exercise_key === key; }); if (!a.length) return null;
+    var ss = S.sessions.filter(function (z) { return z.id === last; })[0];
+    return { w: a.map(function (y) { return +y.weight_kg || 0; }), day: (ss && ss.started_at) || a[0].done_at };
+  }
+  function prevW(ps, setNo) { return ps.w[Math.min(setNo, ps.w.length) - 1]; }
   function done() { return S.sessions.filter(function (s) { return s.ended_at; }); }
 
   /* ---------- 추천 (내 기록 안에서만 계산) ---------- */
@@ -358,7 +368,13 @@
     h += '<div class="prog"><i style="width:' + Math.min(100, doneN / Math.max(1, tot) * 100) + '%"></i></div><p class="sub" style="text-align:center">전체 ' + doneN + ' / ' + tot + ' 세트 · ' + esc(D.queue.map(function (x, i) { return (i === D.qi ? '▶ ' : '') + x.name; }).join(' · ')) + '</p>';
     h += '<div class="card ph"><div class="exn"><b>' + esc(e.name) + '</b><span class="sub">' + (D.qi + 1) + '/' + D.queue.length + ' 종목 · ' + D.setNo + '/' + e.sets + ' 세트 · 목표 ' + e.reps + (e.unit === 'sec' ? '초' : '회') + '</span></div>';
     if (D.phase === 'weight') {
-      h += '<div class="fld" style="margin-top:14px"><label for="w-in">' + D.setNo + '세트 무게는 몇 kg인가요? (맨몸이면 0)</label><input class="in big" id="w-in" inputmode="decimal" value="' + (D.weight || '') + '" placeholder="0"></div>' + (D.setNo > 1 ? '<div class="wq" role="group" aria-label="무게 빠르게 바꾸기">' + [-5, -2.5, 2.5, 5].map(function (d) { return '<button type="button" class="btn sm" data-act="wq" data-d="' + d + '">' + (d > 0 ? '+' : '−') + Math.abs(d) + '</button>'; }).join('') + '</div>' : '')
+      h += '<div class="fld" style="margin-top:14px"><label for="w-in">' + D.setNo + '세트 무게는 몇 kg인가요? (맨몸이면 0)</label><input class="in big" id="w-in" inputmode="decimal" value="' + (D.weight || '') + '" placeholder="0"></div>' + (function () {
+        /* 지난번 무게 넣기: 이 종목을 마지막으로 했을 때의 같은 세트 무게를 넣습니다. 한 번 누르면 남은 세트도 지난번 세트별 무게로 채워집니다 */
+        var ps = prevSets(e.key); if (!ps) return '';
+        var d = new Date(ps.day), on = D.prevOn === e.key, pw = prevW(ps, D.setNo);
+        return '<button type="button" class="btn wprev' + (on ? ' on' : '') + '" data-act="wprev">' + (on ? '지난번 무게로 채우는 중' : '지난번 무게 넣기') + ' · ' + D.setNo + '세트 ' + pw + 'kg</button>'
+          + '<p class="wprev-l">지난번(' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일) ' + ps.w.map(function (v, i) { return '<span class="' + (i === Math.min(D.setNo, ps.w.length) - 1 ? 'cur' : '') + '">' + (i + 1) + '세트 ' + v + 'kg</span>'; }).join('') + '</p>';
+      })() + (D.setNo > 1 ? '<div class="wq" role="group" aria-label="무게 빠르게 바꾸기">' + [-5, -2.5, 2.5, 5].map(function (d) { return '<button type="button" class="btn sm" data-act="wq" data-d="' + d + '">' + (d > 0 ? '+' : '−') + Math.abs(d) + '</button>'; }).join('') + '</div>' : '')
         + '<p class="sub" style="margin:4px 0 12px">' + (e.unit === 'sec' ? '세트를 시작하면 시간이 흘러갑니다. 목표 ' + e.reps + '초를 채우거나 다 했으면 큰 원을 눌러 완료합니다. 버틴 시간이 기록됩니다.' : '세트를 시작해서 끝까지 한 뒤, 큰 원을 눌러 완료합니다. 횟수를 세지 않아서 버티기 운동도 괜찮습니다.') + '</p>'
         + '<button class="btn pri big" data-act="setGo" style="width:100%">' + D.setNo + '세트 시작</button>';
     } else if (D.phase === 'count') {
@@ -428,6 +444,7 @@
   function nextSet() {
     var D = S.draft, e = curEx(); clearTimeout(CT.t);
     if (D.setNo > e.sets) { D.qi++; D.setNo = ((curEx() || {}).dn || 0) + 1; if (!curEx()) return confirmFinish(true); D.weight = (curEx().w || lastWeight(curEx().key)) || ''; }
+    try { var e2 = curEx(); if (e2 && D.prevOn === e2.key) { var ps2 = prevSets(e2.key); if (ps2) D.weight = String(prevW(ps2, D.setNo)); } } catch (er) {}   /* 「지난번 무게 넣기」를 누른 종목은 세트마다 지난번 그 세트의 무게로 */
     D.phase = 'weight';   /* 매 세트 시작 전에 무게를 크게 묻습니다(앞 세트 무게가 미리 들어 있음) — 작은 무게 칸을 놓치고 넘어가는 일을 막으려고(2026-11-12 대표 지시) */
     persist(); viewActive();
   }
@@ -1060,6 +1077,11 @@
     lreps: function (b) { var D = S.draft; if (!D.lastId) return; D.doneReps = Math.min(1000, Math.max(0, D.doneReps + (+b.getAttribute('data-d')))); var el = $('dr'); if (el) el.textContent = D.doneReps; persist(); var id = D.lastId, v = D.doneReps; clearTimeout(CT.u); CT.u = setTimeout(function () { S.sb.from('wk_sets').update({ reps: v }).eq('id', id).then(function (r) { if (r.error) return toast('횟수를 고치지 못했습니다. 인터넷 연결을 확인해 주세요', true); var x = S.sets.filter(function (z) { return z.id === id; })[0]; if (x) x.reps = v; }); }, 400); },
     skipCount: function () { clearTimeout(CT.t); S.draft.doneReps = curEx().reps; S.draft.t1 = Date.now(); S.draft.phase = 'confirm'; persist(); viewActive(); },
     dreps: function (b) { var D = S.draft; D.doneReps = Math.min(1000, Math.max(0, D.doneReps + (+b.getAttribute('data-d')))); var e = $('dr'); if (e) e.textContent = D.doneReps; },
+    wprev: function () {
+      var D = S.draft, e = curEx(), ps = e && prevSets(e.key); if (!ps) return;
+      if (D.prevOn === e.key) { D.prevOn = null; persist(); viewActive(); return; }   /* 다시 누르면 끕니다(지금 적힌 무게는 그대로) */
+      D.prevOn = e.key; D.weight = String(prevW(ps, D.setNo)); persist(); viewActive(); toast('지난번 세트별 무게로 채웁니다');
+    },
     wq: function (b) { var w = $('w-in'); if (!w) return; var v = Math.max(0, Math.round(((parseFloat(w.value) || 0) + parseFloat(b.dataset.d)) * 10) / 10); w.value = v; },
     redo: function () { S.draft.phase = 'weight'; persist(); viewActive(); },
     setSave: function () { saveSet(); },
