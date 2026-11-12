@@ -5,7 +5,7 @@
   'use strict';
   if (window.__DS_A2HS__) return; window.__DS_A2HS__ = true;   /* 같은 안내창이 두 번 겹쳐 뜨지 않게 */
   var KEY = 'ds-a2hs';
-  try { if (localStorage.getItem(KEY) === 'hide') return; } catch (e) { return; }
+  try { localStorage.getItem(KEY); } catch (e) { return; }
   try { if (window.top !== window.self) return; } catch (e) { return; }
   var standalone = false;
   try { standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) {}
@@ -24,14 +24,19 @@
   var m = /^\/(asset|pet|cv|workout|envelope|business)\//.exec(location.pathname), SK = m ? m[1] : '';
   var SV = (window.DS_SERVICES || []).filter(function (x) { return x.key === SK; })[0];
   var NAME = SV ? (({ asset: '내 자산', pet: '반려동물', cv: '이력서', workout: '운동', envelope: '경조사', business: '매출·손익' })[SK] || SV.name) : 'DATASMITH', UID = '';
-  function seen() { try { return !!(UID && localStorage.getItem('ds-a2hs:' + UID)); } catch (e) { return true; } }
-  function markSeen() { try { if (UID) localStorage.setItem('ds-a2hs:' + UID, '1'); } catch (e) {} }
+  /* v3.14.79 (2026-11-12 대표 지시): 서비스마다 따로, 주기적으로 한 번씩 안내합니다.
+     · 한 서비스만 쓰는 분도 그 서비스 링크를 홈 화면에 둘 수 있게, 서비스 화면에서는 그 서비스의 아이콘·주소로 안내합니다(서비스마다 manifest 가 따로 있어 그 서비스가 바로 열립니다).
+     · 「나중에」: 14일 뒤 다시 · 「추가 방법 보기」를 본 뒤: 30일 뒤 다시 · 「다시 보지 않기」: 그 서비스에서는 더 묻지 않음 · 최대 6번까지.
+     · 기록은 이 기기에만(ds-a2hs2:<서비스>) 저장합니다. 예전의 「닫기 = 영원히 숨김」(ds-a2hs=hide)은 더 쓰지 않습니다. */
+  var SCOPE = SK || 'home', K2 = 'ds-a2hs2:' + SCOPE, DAY = 864e5;
+  function st2() { try { return JSON.parse(localStorage.getItem(K2) || '{}') || {}; } catch (e) { return {}; } }
+  function put2(o) { try { localStorage.setItem(K2, JSON.stringify(o)); } catch (e) {} }
+  function due() { var o = st2(); if (o.off) return false; if ((o.n || 0) >= 6) return false; return !o.next || Date.now() >= o.next; }
+  function snooze(days) { var o = st2(); o.n = (o.n || 0) + 1; o.next = Date.now() + days * DAY; put2(o); }
+  function never() { var o = st2(); o.off = 1; put2(o); }
 
 
-  function hideForever() {
-    try { localStorage.setItem(KEY, 'hide'); } catch (e) {}
-    close();
-  }
+  function hideForever() { never(); close(); }
   function close() {
     /* 겹쳐 있거나 남아 있는 안내창까지 모두 즉시 제거 (눌렀는데 새로고침해야 사라지는 현상 방지) */
     try { var all = document.querySelectorAll('.lvi-wrap'); for (var i = 0; i < all.length; i++) { all[i].style.display = 'none'; if (all[i].parentNode) all[i].parentNode.removeChild(all[i]); } } catch (e) {}
@@ -72,18 +77,20 @@
     return wrap;
   }
   function askView() {
-    var t = isMobile ? '홈 화면에 ' + NAME + ' 추가' : NAME + ' 즐겨찾기 추가';
-    var d = isMobile ? '앱처럼 한 번에 열 수 있습니다.' : '다음부터 한 번에 열 수 있습니다.';
+    var t = isMobile ? '「' + NAME + '」을 홈 화면에 추가' : '「' + NAME + '」 즐겨찾기 추가';
+    var d = SK ? (isMobile ? '아이콘을 누르면 ' + NAME + ' 화면이 바로 열립니다.' : '다음부터 ' + NAME + ' 화면을 한 번에 열 수 있습니다.') : (isMobile ? '앱처럼 한 번에 열 수 있습니다.' : '다음부터 한 번에 열 수 있습니다.');
     var mk = (SK && window.DS_LOGO && window.DS_LOGO.mark) ? window.DS_LOGO.mark(SK, 40) : '';
     var wrap = mount(
       '<div class="lvi-h">' + (mk ? '<i>' + mk + '</i>' : '') + '<div><p class="lvi-t">' + t + '</p><p class="lvi-d">' + d + '</p></div></div>',
-      '<button type="button" class="lvi-btn" data-act="hide">닫기</button>' +
+      '<button type="button" class="lvi-btn" data-act="never">다시 보지 않기</button>' +
+      '<button type="button" class="lvi-btn" data-act="hide">나중에</button>' +
       '<button type="button" class="lvi-btn pri" data-act="add">추가 방법 보기</button>'
     );
     wrap.addEventListener('click', function (ev) {
       var b = ev.target.closest ? ev.target.closest('button') : null;
       if (!b) return;
-      if (b.getAttribute('data-act') === 'hide') { hideForever(); return; }
+      if (b.getAttribute('data-act') === 'never') { hideForever(); return; }
+      if (b.getAttribute('data-act') === 'hide') { close(); return; }   /* 나중에: 보여 줄 때 이미 14일 뒤로 잡아 두었습니다 */
       if (isAndroid && state.deferred) {
         var p = state.deferred;
         state.deferred = null;
@@ -108,15 +115,14 @@
     );
     wrap.addEventListener('click', function (ev) {
       var b = ev.target.closest ? ev.target.closest('button') : null;
-      if (b) hideForever();
+      if (b) { var o = st2(); o.next = Date.now() + 30 * DAY; put2(o); close(); }   /* 방법을 본 뒤에는 30일 뒤에 한 번 더 */
     });
   }
   function show() {
     if (state.wrap) return;
-    var again = false;
-    try { again = localStorage.getItem(KEY) === 'hide'; } catch (e) {}
-    if (again) return;
-    if (SK) { if (!UID || seen()) return; markSeen(); }
+    if (!due()) return;
+    if (SK && !UID) return;
+    snooze(14);
     askView();
   }
   function boot() {
