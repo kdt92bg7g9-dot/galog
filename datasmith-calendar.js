@@ -26,6 +26,7 @@
   var ranged = {};               // 기간별로 읽는 것: key → items
   var mine = {};                 // 내 일정·메모: id → row
   var loadedWin = {};
+  var rem = { on: true, rh: 20, dh: 8 }, remCols = true;   // 내 일정 알림 설정(전날 시각·당일 시각, 한국 시간)
 
   /* ---------- 날짜 ---------- */
   function z(n) { return (n < 10 ? '0' : '') + n; }
@@ -217,7 +218,7 @@
       '#ds-cal .flt{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding:10px;border:1px dashed var(--hair);border-radius:14px}',
       '#ds-cal .flt p{width:100%;margin:0 0 2px;font-size:11.5px;color:var(--mid)}',
       '#ds-cal .fc{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--hair);background:none;color:var(--white);font:inherit;font-size:12px;cursor:pointer}',
-      '#ds-cal .fc i{width:8px;height:8px;border-radius:50%;background:var(--sc)}','#ds-cal .fc .fl{display:inline-flex;align-items:center}','#ds-cal .cb svg{display:block}',
+      '#ds-cal .fc i{width:8px;height:8px;border-radius:50%;background:var(--sc)}','#ds-cal .fc .fl{display:inline-flex;align-items:center}','#ds-cal .rmg{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--mid);margin-left:6px}','#ds-cal .fc[data-rmh][aria-pressed="true"],#ds-cal .fc[data-rmd][aria-pressed="true"],#ds-cal .fc[data-rm][aria-pressed="true"]{background:var(--cal-ac);border-color:var(--cal-ac);color:var(--cal-ac-ink);font-weight:600}','#ds-cal .fc[data-rmh][aria-pressed="false"],#ds-cal .fc[data-rmd][aria-pressed="false"],#ds-cal .fc[data-rm][aria-pressed="false"]{opacity:1;text-decoration:none}','#ds-cal .flt+.flt{margin-top:8px}','#ds-cal .cb svg{display:block}',
       '#ds-cal .fc[aria-pressed="false"]{opacity:.45;text-decoration:line-through}',
       '#ds-cal .note{font-size:11px;color:var(--mid);margin-top:8px}',
       '.os-hero{display:block}',
@@ -257,7 +258,14 @@
     if (root.dataset.flt === '1') {
       flt = '<div class="flt" role="group" aria-label="캘린더에 보일 서비스"><p>누르면 캘린더에서 숨기거나 다시 보입니다. 기록은 그대로입니다.</p>' + visibleSvcs().map(function (k) {
         return '<button type="button" class="fc" data-tog="' + k + '" aria-pressed="' + !hidden[k] + '" style="--sc:var(--cal-' + k + ')">' + ((k !== 'mine' && window.DS_LOGO && window.DS_LOGO.bare) ? '<span class="fl">' + window.DS_LOGO.bare(k, 13) + '</span>' : '<i></i>') + esc(SVC[k].k || SVC[k].n) + '</button>';
-      }).join('') + '</div>';
+      }).join('') + '</div>'
+        + (mineTable ? '<div class="flt" role="group" aria-label="내 일정 알림"><p>내 일정을 전날 한 번, 당일 한 번 알려 드립니다. 브라우저 알림이 켜져 있어야 받을 수 있고, 조금 늦게 올 수 있습니다.</p>'
+          + '<button type="button" class="fc" data-rm="on" aria-pressed="' + rem.on + '">' + (rem.on ? '알림 켬' : '알림 끔') + '</button>'
+          + (rem.on && remCols ? '<span class="rmg">전날 ' + [18, 20, 22].map(function (h) { return '<button type="button" class="fc" data-rmh="' + h + '" aria-pressed="' + (rem.rh === h) + '">' + (h - 12) + '시</button>'; }).join('') + '</span>'
+            + '<span class="rmg">당일 ' + [7, 8, 9].map(function (h) { return '<button type="button" class="fc" data-rmd="' + h + '" aria-pressed="' + (rem.dh === h) + '">' + h + '시</button>'; }).join('') + '</span>' : '')
+          + '</div>'
+          + '<div class="flt" role="group" aria-label="캘린더 파일"><p>다른 캘린더(구글·애플·네이버 등)에서 내보낸 .ics 파일을 불러오거나, 내 일정을 .ics 파일로 내보냅니다. 반복 일정은 첫 번째 날만 들어옵니다.</p>'
+          + '<button type="button" class="fc" data-ics="in">캘린더 파일 불러오기</button><button type="button" class="fc" data-ics="out">내 일정 내보내기</button></div>' : '');
     }
     /* 시간 칸은 비워 두지 않고 지금 시각으로 채워 둡니다(대표 지시 2026-11-12). 지우면 「하루 종일」로 저장됩니다. */
     var nowHM = function () { var n = new Date(); return ('0' + n.getHours()).slice(-2) + ':' + ('0' + n.getMinutes()).slice(-2); };
@@ -290,8 +298,100 @@
     var h = ORDER.filter(function (k) { return hidden[k]; });
     try { localStorage.setItem('ds.cal.hidden.' + H.uid, JSON.stringify(h)); } catch (e) {}
     if (!prefsTable) return;
-    H.sb.from('ds_calendar_prefs').upsert({ user_id: H.uid, hidden: h, updated_at: new Date().toISOString() }, { onConflict: 'user_id' }).then(function (r) { if (r && r.error) console.warn('[cal:prefs]', r.error.message); });
+    var row = { user_id: H.uid, hidden: h, updated_at: new Date().toISOString() };
+    if (remCols) { row.remind = rem.on; row.remind_hour = rem.rh; row.day_hour = rem.dh; }
+    H.sb.from('ds_calendar_prefs').upsert(row, { onConflict: 'user_id' }).then(function (r) {
+      if (r && r.error) { if (remCols && /remind|day_hour|column/i.test(r.error.message || '')) { remCols = false; savePrefs(); return; } console.warn('[cal:prefs]', r.error.message); }
+    });
   }
+
+  /* ---------- 캘린더 파일(.ics) 내보내기·불러오기 ----------
+     · 내보내기: 내 일정·메모 전부(최대 3,000개)를 표준 캘린더 파일로. 시간은 기기 시간 그대로 적습니다.
+     · 불러오기: 파일의 일정을 「내 일정」에 더합니다(한 번에 500개까지, 이미 있는 같은 날·시간·제목은 건너뜀). 반복 일정은 첫 번째 날만.
+       다른 시간대(TZID)가 적힌 일정은 적힌 시각 그대로 들어옵니다. 파일은 이 기기에서만 읽습니다. */
+  function icsEsc(v) { return String(v == null ? '' : v).replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/([,;])/g, '\\$1'); }
+  function icsUnesc(v) { return String(v == null ? '' : v).replace(/\\n/gi, '\n').replace(/\\([,;\\])/g, '$1'); }
+  function icsFold(l) { var out = []; while (l.length > 70) { out.push(l.slice(0, 70)); l = ' ' + l.slice(70); } out.push(l); return out.join('\r\n'); }
+  function icsBuild(rows) {
+    var st = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z'), L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//DATASMITH//Home Calendar//KO', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:DATASMITH 내 일정'];
+    rows.forEach(function (r) {
+      var d = String(r.day || '').replace(/-/g, ''); if (d.length !== 8) return;
+      var nx = ymd(addD(parse(r.day), 1)).replace(/-/g, ''), memo = r.kind === 'memo', t = !memo && /^\d\d:\d\d$/.test(r.at_time || '') ? r.at_time.replace(':', '') + '00' : '';
+      L.push('BEGIN:VEVENT', 'UID:' + r.id + '@datasmith.co.kr', 'DTSTAMP:' + st);
+      if (t) { var eh = Math.min(23, +t.slice(0, 2) + 1); L.push('DTSTART:' + d + 'T' + t, 'DTEND:' + d + 'T' + (eh === +t.slice(0, 2) ? '235900' : z(eh) + t.slice(2))); }
+      else L.push('DTSTART;VALUE=DATE:' + d, 'DTEND;VALUE=DATE:' + nx);
+      L.push(icsFold('SUMMARY:' + icsEsc(memo ? '메모: ' + String(r.body || '').split('\n')[0].slice(0, 60) : r.title)));
+      if (memo) L.push(icsFold('DESCRIPTION:' + icsEsc(r.body)));
+      if (r.done) L.push('STATUS:CONFIRMED', 'X-DATASMITH-DONE:1');
+      L.push('END:VEVENT');
+    });
+    L.push('END:VCALENDAR'); return L.join('\r\n') + '\r\n';
+  }
+  function icsAll() { return H.sb.from('ds_calendar_items').select('id,day,at_time,kind,title,body,done').order('day').limit(3000).then(function (r) { if (r.error) throw r.error; return r.data || []; }); }
+  function icsExport() {
+    icsAll().then(function (rows) {
+      if (!rows.length) { toast('내보낼 내 일정이 없습니다.'); return; }
+      var blob = new Blob([icsBuild(rows)], { type: 'text/calendar;charset=utf-8' }), u = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = u; a.download = 'DATASMITH_내일정_' + ymd(today()) + '.ics'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 30000);
+      toast('내 일정 ' + rows.length + '개를 파일로 내보냈습니다.');
+    }).catch(function (e) { toast(errText(e)); });
+  }
+  function icsParse(text) {
+    var lines = String(text || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').replace(/\n[ \t]/g, '').split('\n'), ev = null, out = [], rec = 0;
+    lines.forEach(function (ln) {
+      if (/^BEGIN:VEVENT/i.test(ln)) { ev = {}; return; }
+      if (/^END:VEVENT/i.test(ln)) {
+        if (ev && ev.day && (ev.title || ev.desc)) { if (ev.rr) rec++; out.push({ day: ev.day, at_time: ev.tm || null, title: (ev.title || ev.desc.split('\n')[0]).slice(0, 80) }); }
+        ev = null; return;
+      }
+      if (!ev) return;
+      var m = /^([A-Za-z-]+)((?:;[^:]*)?):(.*)$/.exec(ln); if (!m) return;
+      var k = m[1].toUpperCase(), par = m[2] || '', v = m[3];
+      if (k === 'SUMMARY') ev.title = icsUnesc(v).trim();
+      else if (k === 'DESCRIPTION') ev.desc = icsUnesc(v).trim();
+      else if (k === 'RRULE') ev.rr = 1;
+      else if (k === 'DTSTART') {
+        var d = /^(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d)(\d\d)?(Z)?)?/.exec(v.trim()); if (!d) return;
+        if (!d[4] || /VALUE=DATE(?!-)/i.test(par)) { ev.day = d[1] + '-' + d[2] + '-' + d[3]; }
+        else if (d[7]) { var u = new Date(Date.UTC(+d[1], +d[2] - 1, +d[3], +d[4], +d[5])); ev.day = ymd(u); ev.tm = z(u.getHours()) + ':' + z(u.getMinutes()); }
+        else { ev.day = d[1] + '-' + d[2] + '-' + d[3]; ev.tm = d[4] + ':' + d[5]; }
+        if (!parse(ev.day) || ev.day < '2000-01-01' || ev.day > '2100-12-31') ev.day = null;
+      }
+    });
+    return { items: out, recurring: rec };
+  }
+  function icsPick() {
+    var inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.ics,text/calendar'; inp.style.display = 'none';
+    inp.onchange = function () {
+      var f = inp.files && inp.files[0]; inp.remove(); if (!f) return;
+      if (f.size > 5 * 1048576) { toast('파일이 너무 큽니다(5MB까지).'); return; }
+      var fr = new FileReader();
+      fr.onload = function () {
+        var p; try { p = icsParse(fr.result); } catch (e) { p = { items: [] }; }
+        if (!p.items.length) { toast('불러올 일정을 찾지 못했습니다. .ics 파일인지 확인해 주세요.'); return; }
+        icsAll().then(function (cur) {
+          var seen = {}; cur.forEach(function (r) { seen[r.day + '|' + (r.at_time || '') + '|' + (r.title || '')] = 1; });
+          var add = [], dup = 0;
+          p.items.forEach(function (x) { var k = x.day + '|' + (x.at_time || '') + '|' + x.title; if (seen[k]) { dup++; return; } seen[k] = 1; add.push(x); });
+          var over = Math.max(0, add.length - 500); add = add.slice(0, 500);
+          if (cur.length + add.length > 3000) { toast('내 일정은 3,000개까지 저장할 수 있습니다. 지금 ' + cur.length + '개가 있습니다.'); return; }
+          if (!add.length) { toast('새로 더할 일정이 없습니다(' + dup + '개는 이미 있습니다).'); return; }
+          if (!window.confirm('일정 ' + add.length + '개를 내 일정에 더합니다.' + (dup ? '\n이미 있는 ' + dup + '개는 건너뜁니다.' : '') + (p.recurring ? '\n반복 일정 ' + p.recurring + '개는 첫 번째 날만 들어옵니다.' : '') + (over ? '\n한 번에 500개까지라 ' + over + '개는 다음에 다시 불러와 주세요.' : '') + '\n\n더할까요?')) return;
+          var rows = add.map(function (x) { return { user_id: H.uid, day: x.day, kind: 'event', title: x.title, body: '', at_time: x.at_time }; }), done = 0;
+          (function next() {
+            var part = rows.splice(0, 100); if (!part.length) { toast('일정 ' + done + '개를 불러왔습니다.'); render(); return; }
+            H.sb.from('ds_calendar_items').insert(part).select('id,day,at_time,kind,title,body,done').then(function (r) {
+              if (r.error) { toast((done ? done + '개까지 불러온 뒤 멈췄습니다. ' : '') + errText(r.error)); render(); return; }
+              (r.data || []).forEach(function (x) { mine[x.id] = x; }); done += (r.data || []).length; next();
+            }).catch(function (e) { toast(errText(e)); render(); });
+          })();
+        }).catch(function (e) { toast(errText(e)); });
+      };
+      fr.readAsText(f);
+    };
+    document.body.appendChild(inp); inp.click();
+  }
+  window.DS_CAL_ICS = { build: icsBuild, parse: icsParse };   /* 시험용 */
 
   function bind() {
     root.addEventListener('click', function (e) {
@@ -300,6 +400,11 @@
       if (b.dataset.nav != null) { go(+b.dataset.nav); return; }
       if (b.hasAttribute('data-flt')) { root.dataset.flt = root.dataset.flt === '1' ? '' : '1'; render(); return; }
       if (b.dataset.tog) { hidden[b.dataset.tog] = !hidden[b.dataset.tog]; savePrefs(); render(); return; }
+      if (b.dataset.rm) { rem.on = !rem.on; savePrefs(); render(); toast(rem.on ? '내 일정 알림을 켰습니다.' : '내 일정 알림을 껐습니다.'); return; }
+      if (b.dataset.rmh) { rem.rh = +b.dataset.rmh; savePrefs(); render(); return; }
+      if (b.dataset.rmd) { rem.dh = +b.dataset.rmd; savePrefs(); render(); return; }
+      if (b.dataset.ics === 'out') { icsExport(); return; }
+      if (b.dataset.ics === 'in') { icsPick(); return; }
       if (b.dataset.mode) { mode = b.dataset.mode; render(); var i = document.getElementById('ds-cal-in'); if (i) i.focus(); return; }
       if (b.dataset.done) {
         var r = mine[b.dataset.done]; if (!r) return; var nv = !r.done; r.done = nv; render();
@@ -334,9 +439,16 @@
     try { (JSON.parse(localStorage.getItem('ds.cal.hidden.' + H.uid) || '[]') || []).forEach(function (k) { hidden[k] = true; }); } catch (e) {}
     start = monday(today()); sel = ymd(today()); root.dataset.ld = '1';
     bind(); render();
-    var pp = H.sb.from('ds_calendar_prefs').select('hidden').eq('user_id', H.uid).maybeSingle().then(function (r) {
-      if (r.error) { prefsTable = false; return; }
-      if (r.data && Array.isArray(r.data.hidden)) { hidden = {}; r.data.hidden.forEach(function (k) { hidden[k] = true; }); }
+    var applyPrefs = function (d) {
+      if (d && Array.isArray(d.hidden)) { hidden = {}; d.hidden.forEach(function (k) { hidden[k] = true; }); }
+      if (d && typeof d.remind === 'boolean') { rem.on = d.remind; rem.rh = +d.remind_hour || 20; rem.dh = +d.day_hour || 8; }
+    };
+    var pp = H.sb.from('ds_calendar_prefs').select('hidden,remind,remind_hour,day_hour').eq('user_id', H.uid).maybeSingle().then(function (r) {
+      if (r.error) {   /* 알림 칸이 아직 없는 서버(SQL 1116 전)에서는 숨김 설정만 읽습니다 */
+        remCols = false;
+        return H.sb.from('ds_calendar_prefs').select('hidden').eq('user_id', H.uid).maybeSingle().then(function (r2) { if (r2.error) { prefsTable = false; return; } applyPrefs(r2.data); });
+      }
+      applyPrefs(r.data);
     }).catch(function () { prefsTable = false; });
     Promise.all([pp, loadBase(), loadRange(addD(start, -1), addD(start, DAYS))]).then(function () { delete root.dataset.ld; render(); });
   }

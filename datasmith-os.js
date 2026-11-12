@@ -445,7 +445,7 @@
     pushRow();
     var fbox = $('os-nfilter');
     if (fbox) {
-      fbox.innerHTML = ['all', 'os', 'asset', 'pet', 'cv', 'workout', 'business', 'envelope'].map(function (k) {
+      fbox.innerHTML = ['all', 'os', 'asset', 'pet', 'cv', 'workout', 'envelope', 'business'].map(function (k) {
         var cnt = notifs.filter(function (n) { return !n.read_at && nmatch(n, k); }).length;  /* 읽지 않은 알림 수 */
         return '<button type="button" class="nf' + (nfilter === k ? ' on' : '') + (cnt > 0 ? ' has' : '') + '" data-nf="' + k + '"' + (k === 'all' ? '' : ' aria-label="' + esc(nfName(k)) + ' 알림" title="' + esc(nfName(k)) + '"') + '>' + nfMark(k, 28) + '<span class="nfl">' + (k === 'all' ? '전체' : nfName(k)) + '</span>' + (cnt > 0 ? '<i>' + cnt + '</i>' : '') + '</button>';
       }).join('');
@@ -456,7 +456,7 @@
         + '<div class="nb"><div class="nt">' + esc(n.title) + '</div>'
         + (n.body ? (function () { var full = String(n.body), one = firstSentence(full), more = one.length < full.trim().length, op = !!nOpen[n.id]; return '<div class="nbody' + (op ? '' : ' one') + '">' + esc(op || !more ? full : one) + (more ? ' <span class="nmore" data-nmore="' + n.id + '">' + (op ? '접기' : '더 보기') + '</span>' : '') + '</div>'; })() : '')
         + '<div class="nmeta"><span class="nsvc">' + nfMark(n.svc || 'os', 16) + esc(nfName(n.svc || 'os')) + '</span>' + (n.important ? '<span class="imp">중요</span>' : '') + '<span>' + esc(dateTxt2(n.created_at)) + ' · ' + rel(n.created_at) + '</span></div>' + (String(n.href || '').indexOf('ds-link:') === 0 ? '<div class="nact"><span class="nac" data-linkres="1" data-id="' + esc(String(n.href).slice(8)) + '">수락</span><span class="nrj" data-linkres="0" data-id="' + esc(String(n.href).slice(8)) + '">거절</span></div>' : '') + '</div>'
-        + '<span class="ndel" data-del="' + n.id + '">삭제</span></button>';
+        + '<span class="ndel" data-del="' + n.id + '" role="button" aria-label="이 알림 지우기" title="지우기"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></span></button>';
     }).join('');
     $('os-nlist').innerHTML = rows || '<div class="empty" style="color:var(--mid);font-size:12.5px;padding:10px 0">아직 알림이 없습니다.</div>';
   }
