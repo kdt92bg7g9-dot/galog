@@ -261,10 +261,12 @@ export function budgetAlerts(before: BookRow[], after: BookRow[], ym: string, fi
 }
 
 /** 매달 반복: 같은 날짜(그 달에 없는 날이면 그 달 마지막 날)로 다음 달부터 n-1개를 더 만듭니다. 각 줄은 따로 고치고 지울 수 있습니다. */
+/** 매달 반복은 직접 정할 수 있게(2026-11-13): 최대 120달(10년) */
+export const MAX_REPEAT = 120;
 export function repeatDates(date: string, times: number): string[] {
   const [y, m, d] = date.split('-').map(Number);
   const out: string[] = [];
-  for (let i = 0; i < Math.max(1, Math.min(24, Math.round(times))); i++) {
+  for (let i = 0; i < Math.max(1, Math.min(MAX_REPEAT, Math.round(times))); i++) {
     const last = new Date(y, m - 1 + i + 1, 0).getDate();
     const t = new Date(y, m - 1 + i, Math.min(d, last));
     out.push(`${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`);

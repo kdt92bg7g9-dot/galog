@@ -13,7 +13,7 @@ import { moneyToNumber } from '@/lib/moneyText';
 import { koreanDate } from '@/lib/dateText';
 import {
   BUDGET_ALL, EXPENSE_CATEGORIES, INCOME_CATEGORIES, MAX_MEMO, budgetAlerts, budgetsOf, type BudgetAlert, categoryLabel, fixedForMonth, groupByDate, makeBudget, makeEntry,
-  monthLabel, monthOf, monthSummary, repeatDates, shiftMonth, spentDiff, todayText, type BookEntry, type BookKind, type BookRow,
+  MAX_REPEAT, monthLabel, monthOf, monthSummary, repeatDates, shiftMonth, spentDiff, todayText, type BookEntry, type BookKind, type BookRow,
 } from '@/lib/book';
 import { loadHousehold, type HouseholdMember } from '@/lib/household';
 import { pushNotice } from '@/lib/notifications';
@@ -22,6 +22,7 @@ import { loadBookShare, loadSharedBooks, saveBookShare, type SharedBook } from '
 import MoneyInput from './MoneyInput';
 import DateField from './DateField';
 import BookSummaryView from './BookSummaryView';
+import BookBulk from './BookBulk';
 
 type Form = { id: string | null; kind: BookKind; date: string; amount: string; category: string; memo: string; createdAt?: string; repeat: number };
 const blank = (kind: BookKind = 'expense'): Form => ({ id: null, kind, date: todayText(), amount: '', category: kind === 'expense' ? 'food' : 'salary', memo: '', repeat: 1 });
@@ -32,6 +33,7 @@ export default function BookPage() {
   const [assets, setAssets] = useState<Asset[]>([]);
   const [ym, setYm] = useState(monthOf(todayText()));
   const [form, setForm] = useState<Form>(blank());
+  const [repCustom, setRepCustom] = useState(false);   // 매달 반복 「직접 정하기」(2026-11-13)
   const [msg, setMsg] = useState('');
   const [armed, setArmed] = useState<string | null>(null);
   const [alerts, setAlerts] = useState<BudgetAlert[]>([]);
@@ -113,7 +115,7 @@ export default function BookPage() {
       try { if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(al.step >= 100 ? [120, 80, 120] : 120); } catch { /* 진동을 지원하지 않는 기기 */ }
     }
     setMsg(form.id ? '고친 내용을 저장했습니다.' : `${form.kind === 'expense' ? '지출' : '수입'} ${formatKrw(amount)}을 적었습니다.` + (more ? ` 다음 ${more}달에도 같은 날짜로 적어 두었습니다(각각 고치거나 지울 수 있습니다).` : ''));
-    setForm({ ...blank(form.kind), date: form.date, category: form.category });
+    setForm({ ...blank(form.kind), date: form.date, category: form.category }); setRepCustom(false);
   }
 
   function edit(e: BookEntry) {
@@ -197,9 +199,17 @@ export default function BookPage() {
           <div className="bk-f" data-ds-new="2026-11-13"><span>매달 반복 (선택)</span>
             <div className="gm-chips" role="radiogroup" aria-label="매달 반복">
               {[1, 3, 6, 12].map((n) => (
-                <button key={n} type="button" role="radio" aria-checked={form.repeat === n} className={'gm-chip' + (form.repeat === n ? ' on' : '')} onClick={() => setForm((f) => ({ ...f, repeat: n }))}>{n === 1 ? '한 번만' : `${n}달 동안`}</button>
+                <button key={n} type="button" role="radio" aria-checked={!repCustom && form.repeat === n} className={'gm-chip' + (!repCustom && form.repeat === n ? ' on' : '')} onClick={() => { setRepCustom(false); setForm((f) => ({ ...f, repeat: n })); }}>{n === 1 ? '한 번만' : `${n}달 동안`}</button>
               ))}
+              <button type="button" role="radio" aria-checked={repCustom} className={'gm-chip' + (repCustom ? ' on' : '')} onClick={() => { setRepCustom(true); setForm((f) => ({ ...f, repeat: f.repeat > 1 ? f.repeat : 2 })); }}>직접 정하기</button>
             </div>
+            {repCustom && (
+              <span className="bk-rep">
+                <input type="number" inputMode="numeric" min={2} max={MAX_REPEAT} value={form.repeat} aria-label="몇 달 동안 반복할지"
+                  onChange={(e) => { const v = Math.round(Number(e.target.value)); setForm((f) => ({ ...f, repeat: Number.isFinite(v) ? Math.max(1, Math.min(MAX_REPEAT, v)) : 2 })); }} />
+                <span>달 동안 (이번 달 포함, 최대 {MAX_REPEAT}달)</span>
+              </span>
+            )}
           </div>
         )}
         <div className="bk-actions">
@@ -211,6 +221,9 @@ export default function BookPage() {
           <p key={al.category + al.step} className={'bk-alert' + (al.step >= 100 ? ' bk-alert-over' : '')} role="alert">{al.title}<span className="num">{al.detail}</span></p>
         ))}
       </section>
+
+      {/* 여러 건 한꺼번에(2026-11-13) */}
+      <BookBulk onSaved={(nr, n) => { setRows(nr); setMsg(''); const first = nr.find((r) => r.type === 'entry'); if (first && 'date' in first) setYm(monthOf(first.date)); void n; }} />
 
       {/* 한 달 요약 */}
       <section className="card card-pad" aria-label="한 달 요약">

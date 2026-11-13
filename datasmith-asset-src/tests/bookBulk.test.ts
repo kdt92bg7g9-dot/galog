@@ -1,0 +1,51 @@
+import { describe, expect, it } from 'vitest';
+import { checkDrafts, parsePasted, readAmount, readDate, readKind, parseXlsx } from '../lib/bookBulk';
+import { buildBookXlsx } from '../lib/bookXlsx';
+import { makeEntry, repeatDates, MAX_REPEAT } from '../lib/book';
+
+const T = '2026-11-13';
+describe('가계부 여러 건 읽기', () => {
+  it('날짜 여러 모양', () => {
+    expect(readDate('2026-11-13', T)).toBe('2026-11-13');
+    expect(readDate('2026.1.5', T)).toBe('2026-01-05');
+    expect(readDate('11/3', T)).toBe('2026-11-03');
+    expect(readDate('11월 3일', T)).toBe('2026-11-03');
+    expect(readDate('20261113', T)).toBe('2026-11-13');
+    expect(readDate('46339', T)).toBe('2026-11-13');
+    expect(readDate('어제', T)).toBe('');
+  });
+  it('금액·구분', () => {
+    expect(readAmount('12,000원').n).toBe(12000);
+    expect(readAmount('1.5만원').n).toBe(15000);
+    expect(readAmount('-5000')).toEqual({ n: 5000, neg: true });
+    expect(readKind('수입')).toBe('income');
+    expect(readKind('지출')).toBe('expense');
+  });
+  it('엑셀에서 붙여 넣은 표(제목 줄 건너뜀)', () => {
+    const t = '날짜\t구분\t분류\t금액(원)\t메모\n2026-11-13\t지출\t식비\t12,000\t점심\n2026-11-14\t수입\t급여\t3200000\t11월 월급\n';
+    const r = parsePasted(t, T);
+    expect(r).toHaveLength(2);
+    expect(r[0]).toEqual({ date: '2026-11-13', kind: 'expense', category: 'food', amount: '12000', memo: '점심' });
+    expect(r[1].kind).toBe('income'); expect(r[1].category).toBe('salary');
+  });
+  it('순서가 달라도 날짜·금액을 찾음, 모르는 분류는 기타', () => {
+    const r = parsePasted('점심 , 11/13 , 9000', T);
+    expect(r[0].date).toBe('2026-11-13'); expect(r[0].amount).toBe('9000'); expect(r[0].category).toBe('etc');
+  });
+  it('이미 있는 기록·잘못된 줄 표시', () => {
+    const have = [makeEntry({ kind: 'expense', date: T, amount: 12000, category: 'food', memo: '점심' }, 'a')!];
+    const c = checkDrafts([{ date: T, kind: 'expense', category: 'food', amount: '12000', memo: '점심' }, { date: '', kind: 'expense', category: 'food', amount: '1', memo: '' }, { date: T, kind: 'income', category: 'salary', amount: '5', memo: '' }], have);
+    expect(c[0].dup).toBe(true); expect(c[1].ok).toBe(false); expect(c[2].ok).toBe(true);
+  });
+  it('내보낸 엑셀 파일을 다시 불러옴', async () => {
+    const rows = [makeEntry({ kind: 'expense', date: T, amount: 12000, category: 'food', memo: '점심' }, 'a')!, makeEntry({ kind: 'income', date: '2026-11-01', amount: 3000000, category: 'salary' }, 'b')!];
+    const buf = await buildBookXlsx(rows);
+    const back = await parseXlsx(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer, T);
+    expect(back).toHaveLength(2);
+    expect(back.find((x) => x.kind === 'income')?.amount).toBe('3000000');
+  });
+  it('매달 반복 직접 정하기(최대 120달)', () => {
+    expect(repeatDates(T, 18)).toHaveLength(18);
+    expect(repeatDates(T, 500)).toHaveLength(MAX_REPEAT);
+  });
+});
