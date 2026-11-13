@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://rnyfvhttbqkuaixotloc.supabase.co wss://rnyfvhttbqkuaixotloc.supabase.co https://cdn.jsdelivr.net https://api.emailjs.com https://api.mymemory.translated.net; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>DATASMITH 관리자 · Everwalk 관리</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--bg:#0A0A0B;--coal:#121214;--white:#F4F3EF;--mid:#8E8D8A;--hair:rgba(244,243,239,.16);--hair2:rgba(244,243,239,.42);--ok:#8FE3B0;--bad:#FF9B8F}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--white);font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-size:14px;line-height:1.8;-webkit-font-smoothing:antialiased;min-height:100vh;padding:40px 24px 80px}
+.wrap{max-width:980px;margin:0 auto}
+.tag{font-size:10px;letter-spacing:.3em;color:var(--mid);text-transform:uppercase}
+h1{font-size:21px;font-weight:700;letter-spacing:-.01em;margin:10px 0 4px}
+.sub{font-size:12px;color:var(--mid);line-height:1.8}
+.card{background:var(--coal);border:1px solid var(--hair);padding:22px 20px;margin-top:16px}
+h2{font-size:15px;font-weight:600;margin-bottom:12px;letter-spacing:-.01em}
+label{display:block;font-size:11.5px;font-weight:600;color:var(--mid);letter-spacing:.06em;margin:12px 0 6px}
+input,textarea{width:100%;font:inherit;font-size:13.5px;padding:10px 12px;border:1px solid var(--hair);border-radius:0;background:transparent;color:var(--white);outline:none}
+input:focus,textarea:focus{border-color:var(--white)}
+textarea{resize:vertical;min-height:120px}
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+button{font:inherit;font-size:12px;font-weight:600;letter-spacing:.08em;padding:10px 16px;border:1px solid var(--hair);background:transparent;color:var(--white);cursor:pointer;transition:border-color .2s,background .2s,color .2s;display:inline-flex;align-items:center;justify-content:center;min-height:44px;white-space:normal;word-break:keep-all}
+button:hover{border-color:var(--white)}
+button.primary{background:var(--white);border-color:var(--white);color:#0A0A0B}
+button.primary:hover{background:transparent;color:var(--white)}
+button:disabled{opacity:.45;cursor:default}
+.msg{font-size:12px;line-height:1.7;margin-top:10px;min-height:1em}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.badge{display:inline-block;font-size:10px;letter-spacing:.08em;padding:2px 8px;border:1px solid var(--hair2);white-space:nowrap;word-break:keep-all}
+.badge.active{color:var(--ok);border-color:var(--ok)}
+.uses{font-size:11px;color:var(--mid);line-height:1.7}
+.mcard{border:1px solid var(--hair);padding:14px;margin-top:10px}
+.mcard .mrow{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.mcard .ntt{font-size:13.5px;font-weight:700;word-break:keep-all}
+.mcard .nbody{font-size:12.5px;line-height:1.75;margin-top:6px;word-break:keep-all;overflow-wrap:anywhere;color:rgba(244,243,239,.86)}
+.mcard .mbtn2{flex:1 1 auto;min-height:44px;font-size:11.5px;padding:10px}
+#blocked{display:none;text-align:center;padding:60px 20px}
+.mcard .nbody p,.mdprev p{margin:0 0 8px}
+.mcard .nbody p:last-child,.mdprev p:last-child{margin-bottom:0}
+.mcard .nbody .md-h,.mdprev .md-h{font-weight:700;font-size:13px;margin:8px 0 4px;word-break:keep-all}
+.mcard .nbody a,.mdprev a{color:var(--white);text-decoration:underline;text-underline-offset:3px}
+.mcard .nbody code,.mdprev code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;background:rgba(244,243,239,.1);padding:1px 5px;border:1px solid var(--hair)}
+.mcard .nbody pre,.mdprev pre{background:rgba(244,243,239,.07);border:1px solid var(--hair);padding:10px 12px;overflow-x:auto;margin:8px 0}
+.mcard .nbody pre code,.mdprev pre code{background:none;border:0;padding:0}
+.mcard .nbody ul,.mcard .nbody ol,.mdprev ul,.mdprev ol{margin:8px 0;padding-left:20px}
+.mcard .nbody li,.mdprev li{margin:2px 0}
+.mcard .nbody blockquote,.mdprev blockquote{margin:8px 0;padding:4px 12px;border-left:2px solid var(--hair2);color:var(--mid)}
+.mcard .nbody hr,.mdprev hr{border:0;border-top:1px solid var(--hair);margin:10px 0}
+.mdprev{border:1px dashed var(--hair2);padding:10px 12px;font-size:12.5px;min-height:44px;color:rgba(244,243,239,.86)}
+@media (max-width:720px){.mcard .mbtn2{flex:1 1 100%}}
+
+.ctl{border:1px solid var(--hair);padding:16px;margin-top:12px}
+.ctl .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.ctl .nm{font-size:14px;font-weight:700;word-break:keep-all}
+.ctl .ds{font-size:12px;color:var(--mid);line-height:1.7;margin-top:2px;word-break:keep-all}
+.ctl .badge.off{color:var(--bad);border-color:var(--bad)}
+.ctl textarea{min-height:76px;margin-top:10px}
+.ctl .meta{font-size:11px;color:var(--mid);margin-top:8px}
+.sw{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13px;font-weight:600;color:var(--white);letter-spacing:0;cursor:pointer}
+.sw input{width:22px;height:22px;flex:none;padding:0;margin:0}
+a.mt{color:var(--white);text-decoration:underline;text-underline-offset:3px}
+.kpi{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}.kpi div{border:1px solid var(--hair);padding:12px}.kpi b{display:block;font-size:20px;font-weight:700;margin-top:4px}.kpi span{font-size:11.5px;color:var(--mid)}.num{width:96px;display:inline-block;min-height:44px}.fr{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font-size:13px}
+.st{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.st div{border:1px solid var(--hair);padding:12px}.st b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.st span{font-size:11px;color:var(--mid)}
+.sw{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:13px}.sw input{width:auto}
+.find{margin-top:8px}
+</style><script src="/ds-mfa.js?v=f9b187121a"></script>
+<script>if(location.hash==="#embed"&&window.top!==window.self){document.documentElement.classList.add("embed");document.write("<style>.embed .tag{display:none}.embed .wrap{padding-top:6px!important}</style>")}</script>
+<link rel="stylesheet" href="/admin-ui.css?v=29e5e2cf79">
+</head>
+<body>
+<div class="wrap">
+  <p class="tag">DATASMITH ADMIN</p>
+  <h1>Everwalk 관리</h1>
+  <p class="sub">Pet 안의 산책 공간 Everwalk(/pet/everwalk/)의 프로필과 서비스 설정을 따로 관리합니다. DATASMITH 회원 프로필과 섞이지 않습니다. 이용자가 저장한 값은 바꾸지 않고, 함께 걷기에서 보이지 않게 하는 「숨김」만 할 수 있습니다. 조회·변경은 관리자 활동 기록에 남습니다.</p>
+
+  <div id="blocked" style="display:none">
+    <p class="sub">최고관리자(super_admin 권한)만 접근할 수 있는 페이지입니다.</p>
+    <div class="row"><a href="/admin-console.html" style="color:var(--white)"><button>돌아가기</button></a></div>
+  </div>
+
+  <div id="app" style="display:none">
+    <div class="card">
+      <h2>한눈에</h2>
+      <div class="st" id="stats"></div>
+    </div>
+    <div class="card">
+      <h2>서비스 설정</h2>
+      <label class="sw"><input type="checkbox" id="sOpen"> 들판 열기 (끄면 들어온 사람에게 「잠시 문을 닫았습니다」를 보여 줍니다)</label>
+      <label class="sw"><input type="checkbox" id="sTogether"> 함께 걷기 (끄면 각자 혼자 걷습니다)</label>
+      <label for="sNotice">첫 화면 안내 (200자 이내, 비우면 보이지 않음)</label>
+      <textarea id="sNotice" maxlength="200" style="min-height:70px"></textarea>
+      <div class="row"><button class="primary" id="sSave">설정 저장</button></div>
+      <p class="msg" id="smsg" role="status"></p>
+    </div>
+    <div class="card">
+      <h2>저장된 프로필</h2>
+      <input id="q" class="find" type="search" placeholder="이메일·이름·아이 이름으로 찾기" autocomplete="off">
+      <div id="list"></div>
+      <p class="msg" id="msg" role="status"></p>
+    </div>
+    <div class="row"><a href="/admin-console.html" style="color:var(--white)"><button>돌아가기</button></a></div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
+<script>
+"use strict";
+var sb = supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co','sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-');
+var $ = function(id){ return document.getElementById(id) };
+var SP = {dog:'강아지',cat:'고양이',rabbit:'토끼',hamster:'햄스터',guinea:'기니피그',chinchilla:'친칠라',hedgehog:'고슴도치',ferret:'페럿',pig:'미니피그',bird:'새',turtle:'거북이',lizard:'도마뱀',fish:'물고기'};
+var ALL = [];
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]}) }
+function say(id, t, ok){ var m=$(id); m.className='msg '+(ok?'ok':'bad'); m.textContent=t; }
+function nf(n){ return Number(n||0).toLocaleString('ko-KR') }
+boot();
+async function boot(){
+  var s = await sb.auth.getSession();
+  if(!(s && s.data && s.data.session)){ location.replace('/login.html?next='+encodeURIComponent('/admin-everwalk.html')); return; }
+  if(window.DSMFA){try{await DSMFA.ensure(sb)}catch(e){}} var mr = await sb.rpc('datasmith_my_role');
+  if(!(mr && mr.data === 'super_admin')){ $('blocked').style.display='block'; return; }
+  $('app').style.display='block'; loadSettings(); load();
+}
+async function loadSettings(){
+  var r = await sb.from('everwalk_settings').select('key,value');
+  if(r.error){ say('smsg','설정을 불러오지 못했습니다 — SQL(1141)을 먼저 실행해 주시길 바랍니다.', false); return; }
+  var S = {open:true,together:true,notice:''}; (r.data||[]).forEach(function(x){ S[x.key]=x.value; });
+  $('sOpen').checked = S.open !== false; $('sTogether').checked = S.together !== false; $('sNotice').value = typeof S.notice==='string'?S.notice:'';
+}
+$('sSave').onclick = async function(){
+  $('sSave').disabled = true;
+  var a = await sb.rpc('everwalk_admin_setting',{p_key:'open',p_value:$('sOpen').checked});
+  var b = a.error ? a : await sb.rpc('everwalk_admin_setting',{p_key:'together',p_value:$('sTogether').checked});
+  var c = b.error ? b : await sb.rpc('everwalk_admin_setting',{p_key:'notice',p_value:$('sNotice').value.trim().slice(0,200)});
+  $('sSave').disabled = false;
+  if(c.error){ say('smsg','저장하지 못했습니다 — '+c.error.message, false); return; }
+  say('smsg','저장했습니다.', true);
+};
+async function load(){
+  var r = await sb.rpc('everwalk_admin_list');
+  if(r.error){ say('msg','불러오지 못했습니다 — SQL(1141)을 먼저 실행해 주시길 바랍니다. ('+r.error.message+')', false); return; }
+  ALL = r.data || []; stats(); draw();
+}
+function stats(){
+  var by = {}, week = 0, hid = 0, now = Date.now();
+  ALL.forEach(function(x){ by[x.species]=(by[x.species]||0)+1; if(now-new Date(x.updated_at).getTime()<7*864e5) week++; if(x.hidden) hid++; });
+  var top = Object.keys(by).sort(function(a,b){return by[b]-by[a]}).slice(0,3).map(function(k){return (SP[k]||k)+' '+nf(by[k])}).join(' · ') || '없음';
+  $('stats').innerHTML = '<div><b>'+nf(ALL.length)+'</b><span>저장된 프로필</span></div><div><b>'+nf(week)+'</b><span>최근 7일 저장·수정</span></div><div><b>'+nf(hid)+'</b><span>숨김</span></div><div><b style="font-size:13px;line-height:1.6">'+esc(top)+'</b><span>많은 종류</span></div>';
+}
+function draw(){
+  var q = $('q').value.trim().toLowerCase();
+  var L = ALL.filter(function(x){ return !q || [x.email,x.nickname,x.pet_name,x.breed].join(' ').toLowerCase().indexOf(q) >= 0; });
+  $('list').innerHTML = L.length ? L.map(function(x){
+    return '<div class="mcard"><div class="mrow"><div><div class="ntt">'+esc(x.nickname)+' · '+esc(x.pet_name||'(이름 없음)')+(x.hidden?' <span class="badge">숨김</span>':'')+'</div>'
+      +'<div class="uses">'+esc(x.email||'(이메일 없음)')+' · '+esc(SP[x.species]||x.species||'')+' '+esc(x.breed||'')+' · 부르던 말 '+esc(x.owner_call||'-')+' · '+esc(String(x.updated_at).slice(0,10))+' 저장</div>'
+      +(x.admin_note?'<div class="uses">메모: '+esc(x.admin_note)+'</div>':'')+'</div>'
+      +'<button data-u="'+esc(x.user_id)+'" data-h="'+(x.hidden?'0':'1')+'">'+(x.hidden?'숨김 풀기':'함께 걷기에서 숨기기')+'</button></div></div>';
+  }).join('') : '<p class="sub">'+(ALL.length?'찾는 프로필이 없습니다.':'아직 저장된 프로필이 없습니다.')+'</p>';
+  Array.prototype.forEach.call($('list').querySelectorAll('button[data-u]'), function(b){ b.onclick = async function(){
+    var hide = b.getAttribute('data-h') === '1', note = null;
+    if(hide){ note = prompt('숨기는 까닭을 적어 주시길 바랍니다(관리자만 봅니다, 선택).',''); if(note === null) return; }
+    var r = await sb.rpc('everwalk_admin_set_hidden',{p_user_id:b.getAttribute('data-u'),p_hidden:hide,p_note:note});
+    if(r.error){ say('msg','바꾸지 못했습니다 — '+r.error.message, false); return; } say('msg', hide?'숨겼습니다.':'숨김을 풀었습니다.', true); load();
+  }; });
+}
+$('q').oninput = draw;
+</script>
+<script src="/datasmith-back.js?v=017aa34d70" defer></script>
+</body>
+</html>

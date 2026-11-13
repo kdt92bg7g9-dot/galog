@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ko" data-ds-service="pet">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob:; connect-src 'self' https://rnyfvhttbqkuaixotloc.supabase.co wss://rnyfvhttbqkuaixotloc.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Everwalk</title>
+<meta name="description" content="Everwalk — 무지개 다리 너머 들판에서 먼저 떠난 반려동물과 다시 걷는 공간">
+<meta name="theme-color" content="#cfe6f8">
+<link rel="icon" href="/favicon.svg?v=b93e3387cd" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* Everwalk: 새벽 하늘 + 들판. 버튼 강조는 Pet 대표색. 한 화면(3D)이라 밝은 화면 하나로 고정합니다. */
+:root{
+  --sky:#eaf3fb; --ink:#26303a; --ink2:#55606b; --glass:rgba(255,255,255,.82); --line:rgba(255,255,255,.95);
+  --acc:#0F4A3F; --acc2:#17604F; --on:#ffffff; --soft:rgba(15,74,63,.10);
+  --font:'Pretendard Variable',Pretendard,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);font-family:var(--font);color:var(--ink);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.hidden{display:none!important}
+.screen{position:fixed;inset:0;pointer-events:none}
+.screen > *{pointer-events:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:12px;font-size:15px;font-weight:600;background:var(--glass);border:1px solid rgba(38,48,58,.12);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.btn.primary{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.btn.primary:active{background:var(--acc2)}
+.btn:active{transform:scale(.98)}
+
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--sky);z-index:60;transition:opacity .8s;color:var(--ink2);font-size:14px}
+#closed{position:fixed;inset:0;display:grid;place-items:center;background:var(--sky);z-index:59;padding:24px;text-align:center;line-height:1.7}
+
+/* 위쪽 띠: 저장하기 */
+#savebar{position:fixed;left:0;right:0;top:0;z-index:40;display:flex;justify-content:center;padding:calc(10px + env(safe-area-inset-top)) 12px 0;pointer-events:none}
+#savebar .in{pointer-events:auto;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.9);border:1px solid rgba(38,48,58,.1);border-radius:999px;padding:6px 6px 6px 16px;box-shadow:0 6px 20px rgba(40,60,90,.12);font-size:13px;color:var(--ink2);max-width:100%}
+#savebar .in b{color:var(--ink);font-weight:600}
+#savebar .btn{min-height:36px;padding:0 16px;border-radius:999px;font-size:13.5px}
+
+/* 처음 화면 */
+#intro{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:0 20px calc(28px + env(safe-area-inset-bottom));background:linear-gradient(to top,rgba(250,252,255,.94) 0%,rgba(250,252,255,.6) 30%,rgba(250,252,255,0) 50%)}
+#intro .title{max-width:520px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;opacity:0;transform:translateY(12px);transition:opacity 1.2s,transform 1.2s;pointer-events:none}
+#intro.show .title{opacity:1;transform:none;pointer-events:auto}
+.brand{font-size:13px;letter-spacing:.32em;font-weight:600;color:var(--ink2)}
+h1{font-size:clamp(26px,7vw,40px);line-height:1.3;margin:0;font-weight:700;text-wrap:balance;letter-spacing:-.02em}
+.lead{margin:0;font-size:15px;line-height:1.7;color:var(--ink2);text-wrap:balance}
+#notice{font-size:13px;color:var(--ink2);background:rgba(255,255,255,.75);border-radius:10px;padding:8px 12px}
+#skipHint{position:absolute;top:calc(64px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);font-size:13px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.3);pointer-events:none;transition:opacity .6s;white-space:nowrap}
+
+/* 설정 시트 */
+#setup{display:flex;justify-content:flex-end;flex-direction:column}
+.sheet{background:rgba(255,255,255,.9);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);border-radius:20px 20px 0 0;max-height:60%;display:flex;flex-direction:column;box-shadow:0 -10px 40px rgba(40,60,90,.12)}
+.tabs{display:flex;gap:4px;padding:10px 12px 0;border-bottom:1px solid rgba(38,48,58,.08)}
+.tabs button{flex:1;min-height:42px;font-size:14px;font-weight:600;color:var(--ink2);border-bottom:2px solid transparent}
+.tabs button[aria-selected=true]{color:var(--acc);border-bottom-color:var(--acc)}
+.sheet .scroll{overflow-y:auto;padding:16px 16px 8px;display:flex;flex-direction:column;gap:16px;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.field{display:flex;flex-direction:column;gap:8px}
+.field > .lab,.field > label{font-size:13px;color:var(--ink2);font-weight:500;display:flex;justify-content:space-between}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input[type=text],input[type=search]{height:46px;border-radius:12px;border:1px solid rgba(38,48,58,.15);background:#fff;padding:0 14px;font:inherit;font-size:16px;color:var(--ink);width:100%;-webkit-user-select:text;user-select:text}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:36px;padding:0 13px;border-radius:999px;background:#fff;border:1px solid rgba(38,48,58,.14);font-size:13.5px}
+.chip[aria-pressed=true]{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.blist{max-height:180px;overflow-y:auto;touch-action:pan-y;border:1px solid rgba(38,48,58,.1);border-radius:12px;padding:8px;background:rgba(255,255,255,.7)}
+.sw{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sw button{width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(38,48,58,.2)}
+.sw button[aria-pressed=true]{box-shadow:0 0 0 2px var(--acc)}
+.sw input[type=color]{width:34px;height:34px;border:0;padding:0;background:none;border-radius:50%}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.hint{font-size:12.5px;color:var(--ink2);margin:0;line-height:1.6}
+.sheet .foot{padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid rgba(38,48,58,.06)}
+.sheet .foot .btn{width:100%}
+@media (min-width:820px) and (orientation:landscape){
+  #setup{flex-direction:row;justify-content:flex-end;align-items:stretch;padding:72px 18px 18px}
+  .sheet{width:420px;max-height:none;border-radius:20px;border:1px solid var(--line)}
+}
+
+/* 산책 화면 */
+.topbar{position:absolute;left:0;right:0;top:calc(58px + env(safe-area-inset-top));padding:0 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none}
+.topbar > *{pointer-events:auto}
+.pill{height:38px;padding:0 14px;border-radius:999px;display:inline-flex;align-items:center;gap:7px;background:rgba(30,40,60,.38);color:#fff;font-size:13.5px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.35)}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:#ffd97a;box-shadow:0 0 8px #ffd97a}
+.topbar .right{display:flex;gap:8px}
+.icon{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:rgba(30,40,60,.38);border:1px solid rgba(255,255,255,.35);color:#fff;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.icon svg{width:19px;height:19px}
+#joy{position:absolute;left:20px;bottom:calc(28px + env(safe-area-inset-bottom));width:124px;height:124px;border-radius:50%;background:rgba(255,255,255,.22);border:1.5px solid rgba(255,255,255,.75);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);touch-action:none}
+#knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(255,255,255,.95);box-shadow:0 4px 14px rgba(40,50,90,.25)}
+#actions{position:absolute;right:12px;bottom:calc(24px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(2,72px);gap:8px}
+#actions button{width:72px;height:64px;border-radius:16px;background:var(--glass);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11.5px;font-weight:600;color:var(--ink);box-shadow:0 6px 18px rgba(40,60,90,.14);white-space:nowrap}
+#actions button svg{width:22px;height:22px;color:var(--acc)}
+#actions button:active{transform:scale(.95)}
+#actions button[disabled]{opacity:.45}
+#hint{position:absolute;left:50%;bottom:calc(170px + env(safe-area-inset-bottom));transform:translateX(-50%);font-size:13px;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.35);white-space:nowrap;transition:opacity 1s;pointer-events:none}
+
+/* 대화 */
+#chat{position:fixed;left:0;right:0;bottom:0;max-height:52%;display:flex;flex-direction:column;background:rgba(255,255,255,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:20px 20px 0 0;box-shadow:0 -10px 40px rgba(40,60,90,.15);padding:12px 14px calc(12px + env(safe-area-inset-bottom));gap:10px;z-index:30}
+#chat .head{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:700}
+#chat .head button{font-size:13px;color:var(--ink2);min-height:36px;padding:0 6px}
+#chatLog{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;min-height:60px;touch-action:pan-y;padding:2px}
+.msg{max-width:80%;padding:9px 13px;border-radius:16px;font-size:14.5px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+.msg.me{align-self:flex-end;background:var(--acc);color:var(--on);border-bottom-right-radius:4px}
+.msg.pet{align-self:flex-start;background:#f2f4f6;border-bottom-left-radius:4px}
+.msg.typing{color:var(--ink2)}
+#quick{display:flex;gap:6px;overflow-x:auto;touch-action:pan-x;padding-bottom:2px}
+#quick button{flex:0 0 auto}
+#chat .r{display:flex;gap:8px}
+#chat .r input{flex:1}
+#chat .r .btn{min-height:46px;padding:0 16px}
+#chat .lantern{font-size:13px;color:var(--acc);font-weight:600;min-height:36px;align-self:flex-start}
+
+/* 이름표·말풍선 */
+#labels,#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.lbl{position:absolute;left:0;top:0;will-change:transform;white-space:nowrap}
+.tag{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 11px 0 4px;border-radius:999px;background:rgba(30,40,60,.48);border:1px solid rgba(255,255,255,.5);color:#fff;font-size:12.5px;font-weight:500;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.tag.plain{padding-left:11px}
+.tag .me{width:19px;height:19px;border-radius:50%;background:#ffd97a;color:#4a3a14;display:grid;place-items:center;font-size:10.5px;font-weight:700}
+.ptag{font-size:11.5px;font-weight:600;color:#fff;background:rgba(15,74,63,.78);padding:3px 9px;border-radius:999px}
+.bubble{max-width:230px;white-space:normal;background:#fff;color:var(--ink);padding:9px 13px;border-radius:14px;font-size:14px;line-height:1.5;box-shadow:0 6px 18px rgba(40,50,90,.18);text-align:center;word-break:keep-all;overflow-wrap:anywhere}
+.bubble.pet{background:#fffaf0;border:1px solid #f3e2c0}
+.heart{position:absolute;left:0;top:0;width:20px;height:20px;animation:floatUp 1.6s ease-out forwards}
+@keyframes floatUp{0%{opacity:0;transform:var(--p) translateY(0) scale(.6)}15%{opacity:1}100%{opacity:0;transform:var(--p) translateY(-80px) scale(1.1)}}
+
+#caption{position:fixed;left:0;right:0;top:calc(110px + env(safe-area-inset-top));text-align:center;font-size:clamp(19px,5vw,26px);font-weight:700;color:#fff;text-shadow:0 2px 16px rgba(30,40,80,.5);opacity:0;transition:opacity 1s;pointer-events:none;padding:0 24px;text-wrap:balance}
+#caption.on{opacity:1}
+#toast{position:fixed;left:50%;top:calc(104px + env(safe-area-inset-top));transform:translateX(-50%) translateY(-8px);background:rgba(255,255,255,.95);border-radius:999px;padding:9px 16px;font-size:13px;box-shadow:0 6px 20px rgba(40,60,90,.15);opacity:0;transition:all .5s;pointer-events:none;white-space:nowrap;z-index:50}
+#toast.on{opacity:1;transform:translateX(-50%)}
+#fade{position:fixed;inset:0;background:#fbfdff;opacity:0;pointer-events:none;transition:opacity .9s ease;z-index:45}
+#fade.on{opacity:1}
+#dialog{position:fixed;inset:0;background:rgba(20,30,40,.35);display:grid;place-items:center;z-index:70;padding:20px}
+#dialog .box{background:#fff;border-radius:16px;max-width:400px;width:100%;padding:20px;display:flex;flex-direction:column;gap:12px;font-size:14px;line-height:1.7}
+#dialog .box h3{margin:0;font-size:17px}
+#dialog .box .r{display:flex;gap:8px;justify-content:flex-end}
+#dialog a{color:var(--acc)}
+@media (prefers-reduced-motion:reduce){.heart{animation-duration:.01s}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="c" aria-label="Everwalk 들판"></canvas>
+<div id="labels"></div>
+<div id="fx"></div>
+<div id="loading">들판을 준비하고 있습니다</div>
+<div id="closed" class="hidden"><div><b>Everwalk</b><p id="closedMsg">지금은 잠시 문을 닫았습니다. 조금 뒤에 다시 와 주시길 바랍니다.</p></div></div>
+
+<div id="savebar" class="hidden"><div class="in"><span id="saveState"><b>저장하지 않은 프로필</b> · 이 기기에만 있습니다</span><button class="btn primary" id="saveBtn" type="button">저장하기</button></div></div>
+
+<div id="intro" class="screen">
+  <div id="skipHint">화면을 누르면 바로 시작합니다</div>
+  <div class="title">
+    <div class="brand">EVERWALK</div>
+    <h1>무지개 다리 너머,<br>다시 함께 걷는 길</h1>
+    <p class="lead">먼저 떠난 아이들이 뛰어노는 푸른 들판이 있습니다.<br>오늘은 우리 아이와 같이 걸어 보시길 바랍니다.</p>
+    <div id="notice" class="hidden"></div>
+    <button id="goSetup" class="btn primary" type="button">우리 아이 만나러 가기</button>
+  </div>
+</div>
+
+<div id="setup" class="screen hidden">
+  <div class="sheet" role="dialog" aria-label="프로필 만들기">
+    <div class="tabs" role="tablist">
+      <button role="tab" data-t="kind" aria-selected="true">종류</button>
+      <button role="tab" data-t="look" aria-selected="false">모습</button>
+      <button role="tab" data-t="coat" aria-selected="false">색·무늬</button>
+      <button role="tab" data-t="story" aria-selected="false">이야기</button>
+    </div>
+    <div class="scroll">
+      <section data-p="kind" class="field" style="gap:14px">
+        <div class="field"><label for="petName">아이 이름</label><input id="petName" type="text" maxlength="10" autocomplete="off"></div>
+        <div class="field"><span class="lab">종류</span><div class="chips" id="species"></div></div>
+        <div class="field"><span class="lab">품종 <span id="bcount"></span></span><input id="bsearch" type="search" placeholder="품종 찾기" autocomplete="off"><div class="blist chips" id="breeds"></div></div>
+      </section>
+      <section data-p="look" class="field hidden" style="gap:14px">
+        <p class="hint">위의 아이를 손가락으로 돌려 볼 수 있습니다.</p>
+        <div id="sliders" class="field" style="gap:12px"></div>
+        <div class="field" id="earWrap"><span class="lab">귀 모양</span><div class="chips" id="ears"></div></div>
+        <div class="field" id="tailWrap"><span class="lab">꼬리</span><div class="chips" id="tails"></div></div>
+        <div class="field" id="extraWrap"><span class="lab">털 특징</span><div class="chips" id="extras"></div></div>
+        <div class="field"><span class="lab">꾸미기</span><div class="chips" id="acc"></div></div>
+        <div class="field" id="collarWrap"><span class="lab">목걸이·소품 색</span><div class="sw" id="collar"></div></div>
+      </section>
+      <section data-p="coat" class="field hidden" style="gap:14px">
+        <div class="field"><span class="lab">무늬</span><div class="chips" id="pats"></div></div>
+        <div class="field"><span class="lab">기본 털색</span><div class="sw" id="c1"></div></div>
+        <div class="field"><span class="lab" id="c2lab">밝은 부분 색</span><div class="sw" id="c2"></div></div>
+        <div class="field"><span class="lab" id="c3lab">무늬 색</span><div class="sw" id="c3"></div></div>
+        <div class="field" id="whiteWrap"><span class="lab">밝은 부분 위치</span><div class="chips" id="whites"></div></div>
+        <div class="field"><label for="pscale">무늬 크기</label><input id="pscale" type="range" min=".4" max="2.2" step=".02"></div>
+        <button class="btn" id="reseed" type="button">무늬 위치 다시 섞기</button>
+        <div class="field"><span class="lab">눈 색</span><div class="sw" id="eye"></div></div>
+        <div class="field"><span class="lab" id="noselab">코 색</span><div class="sw" id="nose"></div></div>
+      </section>
+      <section data-p="story" class="field hidden" style="gap:14px">
+        <div class="field"><span class="lab">아이가 나를 부르던 말</span><div class="chips" id="calls"></div><input id="callIn" type="text" maxlength="10" placeholder="직접 적기" autocomplete="off"></div>
+        <div class="row2">
+          <div class="field"><label for="snack">좋아하던 간식</label><input id="snack" type="text" maxlength="12" placeholder="예: 고구마" autocomplete="off"></div>
+          <div class="field"><label for="play">좋아하던 놀이</label><input id="play" type="text" maxlength="12" placeholder="예: 공놀이" autocomplete="off"></div>
+        </div>
+        <p class="hint">적어 두면 들판에서 아이가 이 말들로 이야기합니다.</p>
+        <div class="field"><label for="nick">들판에서 보일 내 이름</label><input id="nick" type="text" maxlength="14" autocomplete="off"></div>
+        <div class="field"><span class="lab">내 옷 색</span><div class="sw" id="coat"></div></div>
+        <p class="hint">저장하는 정보와 함께 걷기에서 보이는 정보는 <a href="/pet/everwalk/privacy.html" target="_blank" rel="noopener">정보 처리 안내</a>에 적어 두었습니다.</p>
+        <button class="btn hidden" id="delBtn" type="button">계정에 저장한 프로필 지우기</button>
+      </section>
+    </div>
+    <div class="foot"><button id="goWalk" class="btn primary" type="button">무지개 다리 건너기</button></div>
+  </div>
+</div>
+
+<div id="hud" class="screen hidden">
+  <div class="topbar">
+    <div class="pill"><i class="dot"></i>무지개 들판</div>
+    <div class="right">
+      <div class="pill" title="함께 걷는 사람"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span id="peopleN">1</span></div>
+      <button class="icon" id="sndBtn" aria-label="소리 켜기·끄기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h4l5 4V6L8 10z"/><path id="sndWave" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>
+      <button class="icon" id="editBtn" aria-label="프로필 고치기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>
+    </div>
+  </div>
+  <div id="hint">왼쪽 원을 밀면 함께 걷습니다</div>
+  <div id="joy"><div id="knob"></div></div>
+  <div id="actions">
+    <button data-a="ball" aria-label="공 던지기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M5.5 8.5c3 1 3 6 0 7M18.5 8.5c-3 1-3 6 0 7"/></svg>공 던지기</button>
+    <button data-a="pet" aria-label="쓰다듬기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>쓰다듬기</button>
+    <button data-a="call" aria-label="이름 부르기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 10v4h3l6 4V6L7 10z"/><path d="M17 9l3-2M17 12h4M17 15l3 2"/></svg>이름 부르기</button>
+    <button data-a="talk" aria-label="말 걸기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"/></svg>말 걸기</button>
+  </div>
+</div>
+
+<div id="chat" class="hidden" role="dialog" aria-label="대화">
+  <div class="head"><span id="chatTitle">이야기하기</span><button id="chatClose" type="button">닫기</button></div>
+  <div id="chatLog"></div>
+  <div id="quick"></div>
+  <div class="r"><input id="chatIn" type="text" maxlength="80" placeholder="하고 싶은 말을 적어 주시길 바랍니다" autocomplete="off"><button class="btn primary" id="chatSend" type="button">보내기</button></div>
+  <button class="lantern" id="lanternBtn" type="button">방금 한 말을 등불로 하늘에 띄우기</button>
+</div>
+
+<div id="dialog" class="hidden"><div class="box" role="dialog" aria-modal="true"><h3 id="dlgT"></h3><div id="dlgB"></div><div class="r" id="dlgR"></div></div></div>
+<div id="caption"></div>
+<div id="toast"></div>
+<div id="fade"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
+<script src="/datasmith-guard.js?v=0258b0530a"></script>
+<script src="/pet/everwalk/data.js?v=df6b7b6e09"></script>
+<script type="module" src="/pet/everwalk/app.js?v=74379195bc"></script>
+</body>
+</html>
