@@ -21,7 +21,7 @@
 /* v2.74.1 FAB: Pet·CV·Workout·Business 기록 ＋ 버튼 (본체 /datasmith-fab.js · 되돌리기: 이 블록 삭제) */
 (function () { try { if (document.getElementById('ds-fab-js') || !/^\/(pet|cv|workout|business|envelope|asset)(\/|$)/.test(location.pathname)) return; var t = document.createElement('script'); t.id = 'ds-fab-js'; t.src = '/datasmith-fab.js?v=1b630a125f'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 /* v2.74.9 MENUICONS: 메뉴 카드·탭 앞 아이콘 (본체 /datasmith-menuicons.js · 되돌리기: 이 블록 삭제) */
-(function () { try { if (document.getElementById('ds-mi-js') || !/^\/(asset|pet|cv|workout|business|envelope)(\/|$)/.test(location.pathname)) return; var t = document.createElement('script'); t.id = 'ds-mi-js'; t.src = '/datasmith-menuicons.js?v=9150199528'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
+(function () { try { if (document.getElementById('ds-mi-js') || !/^\/(asset|pet|cv|workout|business|envelope)(\/|$)/.test(location.pathname)) return; var t = document.createElement('script'); t.id = 'ds-mi-js'; t.src = '/datasmith-menuicons.js?v=ca13954e45'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 /* ===== v2.34.3: 서비스 전환 — 홈·Asset·Pet·CV 공통 목록 + Pet·CV Drawer 상단 주입 =====
    · window.DS_SERVICES 는 홈 Drawer(os-drawer.js)도 공유합니다. 현재 서비스는 강조되고, 누르면 Drawer 만 닫힙니다.
    · Pet·CV 는 Drawer(.rail / .admin .side) 맨 위에 #ds-svc 블록을 넣습니다 (재렌더로 지워지면 MutationObserver 가 복원). */
