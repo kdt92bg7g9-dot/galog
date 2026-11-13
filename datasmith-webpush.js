@@ -13,12 +13,18 @@
   function isIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function standalone() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
 
-  /* 'unsupported' | 'ios-add' | 'denied' | 'on' | 'off' */
+  /* 'unsupported' | 'ios-add' | 'denied' | 'on' | 'off' | 'stale'(예전 키로 켜 둠 — 다시 켜야 함) */
   async function status() {
     if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) return isIOS() && !standalone() ? 'ios-add' : 'unsupported';
     if (Notification.permission === 'denied') return 'denied';
     if (Notification.permission !== 'granted') return 'off';
-    try { var reg = await navigator.serviceWorker.getRegistration('/'); var sub = reg && await reg.pushManager.getSubscription(); return sub ? 'on' : 'off'; } catch (e) { return 'off'; }
+    try {
+      var reg = await navigator.serviceWorker.getRegistration('/'); var sub = reg && await reg.pushManager.getSubscription();
+      if (!sub) return 'off';
+      /* 예전 알림 키로 켜 둔 구독은 더 이상 알림이 오지 않습니다(2026-11-12 키 교체) → 'stale': 한 번 다시 켜도록 안내 */
+      try { var k = sub.options && sub.options.applicationServerKey; if (k) { var cur = new Uint8Array(k), want = b64u(VAPID); if (!(cur.length === want.length && cur.every(function (v, i) { return v === want[i]; }))) return 'stale'; } } catch (e2) {}
+      return 'on';
+    } catch (e) { return 'off'; }
   }
 
   async function optInAll(sb, uid) {
@@ -53,7 +59,8 @@
   /* 상태별 안내 문구(알림 센터 줄 · 첫 안내 카드 공통) */
   function hint(st) {
     if (st === 'denied') return '브라우저에서 알림이 꺼져 있습니다. 주소창 왼쪽 자물쇠(사이트 설정)에서 알림을 「허용」으로 바꾸면 켤 수 있습니다.';
-    if (st === 'ios-add') return 'iPhone·iPad는 공유 버튼 → 「홈 화면에 추가」로 앱처럼 설치한 뒤, 그 앱에서 켤 수 있어요(iOS 16.4 이상).';
+    if (st === 'ios-add') return 'iPhone·iPad는 공유 버튼 → 「홈 화면에 추가」로 앱처럼 설치한 뒤, 그 앱에서 켤 수 있습니다(iOS 16.4 이상). 홈 화면에 추가한 DATASMITH 앱이 여러 개여도 한 곳에서만 켜면 모든 서비스의 알림을 받습니다.';
+    if (st === 'stale') return '알림을 보내는 방식이 바뀌어, 이 기기에서 알림을 한 번 다시 켜야 합니다.';
     if (st === 'unsupported') return '이 브라우저는 알림을 지원하지 않습니다. 알림 센터의 알림은 그대로 받을 수 있습니다.';
     return '';
   }

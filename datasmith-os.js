@@ -404,7 +404,19 @@
       });
     }
     window.DS_WEBPUSH.status().then(function (st) {
+      /* 홈 화면에 따로 추가한 앱(예: 홈과 Pet)은 휴대폰이 서로 다른 앱으로 보아 알림 허용도 따로입니다.
+         그래도 알림은 계정으로 보내므로 한 곳만 켜 두면 모든 서비스 알림을 그 앱으로 받습니다 — 이미 받는 곳이 있으면 그렇게 알려 줍니다(2026-11-13 대표 지시) */
+      /* 예전 키로 켜 둔 기기: 이미 허용해 둔 상태라 다시 묻지 않고 새 키로 조용히 다시 켭니다. 안 되면 「다시 켜기」 단추가 남습니다 */
+      if (st === 'stale' && !pushRow._renew) { pushRow._renew = 1; window.DS_WEBPUSH.enable(sb, uid).then(function (r) { if (r && r.ok) pushRow(); }, function () {}); }
+      if (st === 'off') {
+        sb.from('datasmith_push_subs').select('endpoint', { count: 'exact', head: true }).eq('user_id', uid).then(function (q) {
+          if (q && !q.error && q.count > 0 && row.querySelector('[data-pushon]')) {
+            row.innerHTML = '<span>이미 다른 곳(이 휴대폰의 다른 DATASMITH 앱이나 다른 기기)에서 알림을 받고 있습니다. 모든 서비스의 알림이 그곳으로 가므로 여기서는 켜지 않아도 됩니다. 같은 휴대폰에서 또 켜면 알림이 두 번 올 수 있습니다</span><button type="button" data-pushon>이 앱에서도 켜기</button>';
+          }
+        }, function () {});
+      }
       row.innerHTML = st === 'on' ? '<span>브라우저 알림이 켜져 있습니다. 새 알림은 조금 늦게 올 수 있습니다</span>'
+        : st === 'stale' ? '<span>알림을 보내는 방식이 바뀌어, 이 기기에서 알림을 한 번 다시 켜야 합니다. 다시 켜기 전에는 이 기기로 알림이 오지 않습니다</span><button type="button" data-pushon>알림 다시 켜기</button>'
         : st === 'off' ? '<span>브라우저 알림을 켜면 새 알림을 이 기기로도 받습니다. 조금 늦게 올 수 있습니다</span><button type="button" data-pushon>알림 켜기</button>'
         : '<span>' + esc(window.DS_WEBPUSH.hint(st)) + '</span>';
     });
@@ -412,6 +424,8 @@
   function askPush() {
     try {
       if (!window.DS_WEBPUSH || !uid) return;
+      /* 예전 알림 키로 켜 둔 기기는 화면을 열 때 새 키로 조용히 다시 켭니다(이미 허용한 기기라 다시 묻지 않음, 2026-11-13) */
+      try { window.DS_WEBPUSH.status().then(function (st0) { if (st0 === 'stale') window.DS_WEBPUSH.enable(sb, uid); }, function () {}); } catch (e0) {}
       var key = 'ds.push.ask.' + uid, created = Date.parse(window.DS_user && window.DS_user.created_at);
       if (localStorage.getItem(key) || !created || Date.now() - created > 14 * 864e5) return;   // 가입한 지 2주 안 된 계정에게만, 한 번만
       var tries = 0, quiet = 0;
