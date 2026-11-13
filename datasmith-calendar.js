@@ -115,14 +115,15 @@
       if (r.error) throw r.error;
       (r.data || []).forEach(function (s) { push(out, 'workout', new Date(s.started_at), s.title || (s.parts && s.parts.length ? s.parts.join('·') + ' 운동' : '운동'), s.duration_sec ? Math.round(s.duration_sec / 60) + '분 기록' : '기록'); });
     }), 'workout'));
-    if (mineTable) jobs.push(H.sb.from('ds_calendar_items').select('id,day,at_time,kind,title,body,done').gte('day', a).lte('day', b).order('day').limit(1000).then(function (r) {
+    if (mineTable) jobs.push(H.sb.from('ds_calendar_items').select(SEL()).gte('day', a).lte('day', b).order('day').limit(1000).then(function (r) {
+      if (r.error && extCols && extMissing(r.error)) { extCols = false; return H.sb.from('ds_calendar_items').select(SEL()).gte('day', a).lte('day', b).order('day').limit(1000).then(function (r2) { if (!r2.error) (r2.data || []).forEach(function (x) { mine[x.id] = x; }); }); }
       if (r.error) { if (/ds_calendar_items|schema cache|PGRST20[25]|does not exist/i.test(r.error.message + ' ' + r.error.code)) { mineTable = false; return; } throw r.error; }
       (r.data || []).forEach(function (x) { mine[x.id] = x; });
     }).catch(function () {}));
     /* 연결된 계정이 공유한 일정(보기 전용). 서버 준비 전(SQL 1123 실행 전)이면 조용히 건너뜁니다 */
     if (sharedFn) jobs.push(H.sb.rpc('ds_calendar_shared', { p_from: a, p_to: b }).then(function (r) {
       if (r.error) { if (/ds_calendar_shared|schema cache|PGRST20[25]|does not exist/i.test(r.error.message + ' ' + r.error.code)) sharedFn = false; return; }
-      (Array.isArray(r.data) ? r.data : []).forEach(function (x) { if (!x || !x.day) return; sharedSeen = true; push(out, 'shared', parse(x.day), x.title || '일정', (x.owner || '연결된 계정') + (x.at_time ? ' · ' + x.at_time : ''), '/account.html#share'); });
+      (Array.isArray(r.data) ? r.data : []).forEach(function (x) { if (!x || !x.day) return; sharedSeen = true; push(out, 'shared', parse(x.day), x.title || '일정', (x.owner || '연결된 계정') + (x.place ? ' · ' + x.place : '') + (x.at_time ? ' · ' + x.at_time : ''), '/account.html#share'); });
     }).catch(function () {}));
     return Promise.all(jobs).then(function () { ranged[key] = out; });
   }
@@ -152,7 +153,7 @@
     Object.keys(ranged).forEach(function (k) { ranged[k].forEach(function (x) { if (x.day === dayStr) list.push(x); }); });
     var seen = {};
     list = list.filter(function (x) { var k = x.svc + '|' + x.title + '|' + x.meta; if (seen[k]) return false; seen[k] = 1; return true; });
-    Object.keys(mine).forEach(function (id) { var r = mine[id]; if (r && r.day === dayStr) list.push({ svc: 'mine', mine: r, title: r.kind === 'memo' ? r.body : r.title, meta: r.kind === 'memo' ? '메모' : (r.at_time || '하루 종일') }); });
+    Object.keys(mine).forEach(function (id) { var r = mine[id]; if (r && r.day === dayStr) list.push({ svc: 'mine', mine: r, title: r.kind === 'memo' ? r.body : r.title, meta: r.kind === 'memo' ? '메모' : ((r.at_time ? r.at_time + (r.end_time ? '–' + r.end_time : '') : '하루 종일') + (r.place ? ' · ' + r.place : '')) }); });
     return list.filter(function (x) { return !hidden[x.svc]; }).sort(function (a, b) { return ORDER.indexOf(a.svc) - ORDER.indexOf(b.svc) || String(a.meta).localeCompare(String(b.meta)); });
   }
 
@@ -262,7 +263,8 @@
       if (x.svc === 'mine') {
         var r = x.mine, done = !!r.done;
         return '<div class="it' + (done ? ' done' : '') + '">' + (r.kind === 'event' ? '<button type="button" class="ck' + (done ? ' on' : '') + '" data-done="' + r.id + '" aria-pressed="' + done + '" aria-label="' + (done ? '완료 취소' : '완료로 표시') + '">' + (done ? ICON.check : '') + '</button>' : badge('mine'))
-          + '<span class="tx">' + esc(x.title) + '<small>' + esc(x.meta) + '</small></span>'
+          + '<span class="tx">' + esc(x.title) + '<small>' + esc(x.meta) + '</small>'
+          + (x.mine && x.mine.kind !== 'memo' && (x.mine.body || x.mine.url) ? '<small style="display:block;margin-top:3px;white-space:pre-wrap;opacity:.85">' + (x.mine.body ? esc(String(x.mine.body).slice(0, 200)) : '') + (x.mine.url && /^https?:\/\//i.test(x.mine.url) ? (x.mine.body ? '<br>' : '') + '<a href="' + esc(x.mine.url) + '" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:3px">링크 열기</a>' : '') + '</small>' : '') + '</span>'
           + '<button type="button" class="del" data-del="' + r.id + '" aria-label="삭제">' + ICON.x + '</button></div>';
       }
       return '<a class="it" href="' + esc(x.href) + '">' + badge(x.svc) + '<span class="tx">' + esc(x.title) + '<small>' + esc((SVC[x.svc].k || SVC[x.svc].n) + ' · ' + x.meta) + '</small></span></a>';
@@ -296,7 +298,14 @@
     var qa = mineTable ? '<form class="qa" autocomplete="off"><span class="seg" role="group" aria-label="입력 종류"><button type="button" data-mode="event" aria-pressed="' + (mode === 'event') + '">일정</button><button type="button" data-mode="memo" aria-pressed="' + (mode === 'memo') + '">메모</button></span>'
       + '<input id="ds-cal-in" maxlength="' + (mode === 'memo' ? 1000 : 80) + '" placeholder="' + esc((sd.getMonth() + 1) + '월 ' + sd.getDate() + '일 ' + (mode === 'memo' ? '메모를 적어 주시길 바랍니다' : '일정을 적어 주시길 바랍니다')) + '" aria-label="' + (mode === 'memo' ? '빠른 메모' : '빠른 일정 입력') + '">'
       + (mode === 'event' ? '<input id="ds-cal-tm" type="time" aria-label="시간 (선택)" value="' + nowHM() + '">' : '')
-      + '<button type="submit" class="go"' + (busy ? ' disabled' : '') + '>' + (busy ? '저장 중입니다' : '저장') + '</button></form>'
+      + '<button type="submit" class="go"' + (busy ? ' disabled' : '') + '>' + (busy ? '저장 중입니다' : '저장') + '</button>'
+      + ((mode === 'event' && extCols) ? '<button type="button" class="ib" data-more="1" aria-expanded="' + (root.dataset.more === '1') + '" data-ds-new="2026-11-13" style="flex:0 0 auto">' + (root.dataset.more === '1' ? '간단히' : '자세히 입력') + '</button>'
+        + (root.dataset.more === '1' ? '<div class="qx" style="flex:1 1 100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px;margin-top:4px">'
+          + '<label style="display:grid;gap:4px;font-size:12px;opacity:.9">끝나는 시각 (선택)<input id="ds-cal-et" type="time" aria-label="끝나는 시각"></label>'
+          + '<label style="display:grid;gap:4px;font-size:12px;opacity:.9">장소 (선택)<input id="ds-cal-pl" maxlength="120" placeholder="예: 내방동물병원" aria-label="장소"></label>'
+          + '<label style="display:grid;gap:4px;font-size:12px;opacity:.9">링크 (선택)<input id="ds-cal-ur" type="url" inputmode="url" maxlength="500" placeholder="https://" aria-label="링크"></label>'
+          + '<label style="display:grid;gap:4px;font-size:12px;opacity:.9;grid-column:1/-1">설명 (선택)<textarea id="ds-cal-nt" maxlength="500" rows="2" placeholder="준비물, 참석자, 메모" aria-label="설명" style="min-height:64px;padding:10px 12px;border-radius:12px;border:1px solid var(--hair);background:var(--bg);color:var(--white);font:inherit;font-size:13px;resize:vertical;box-sizing:border-box;width:100%"></textarea></label></div>' : '') : '')
+      + '</form>'
       + ((mode === 'event' && mentionNames.length) ? '<p style="margin:8px 2px 0;font-size:12px;line-height:1.7;opacity:.8">「@이름」을 적으면 그분께 알림이 갑니다 ' + mentionNames.map(function (n) { return '<button type="button" data-men="' + esc(n) + '" style="margin:2px 4px 0 0;padding:3px 9px;border-radius:999px;border:1px solid var(--hair);background:none;color:inherit;font:inherit;font-size:12px;cursor:pointer">@' + esc(n) + '</button>'; }).join('') + '</p>' : '') : '';
     root.innerHTML = '<div class="ch"><b>일정<button type="button" class="jmp" data-jmp="1" aria-expanded="' + (root.dataset.jmp === '1') + '" aria-label="연도와 월을 골라 이동" style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;background:none;border:0;padding:4px 2px;margin:0 0 0 8px;color:inherit;font:inherit;opacity:.85"><span style="text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(127,127,127,.5)">' + esc(mLab) + ' ▾</span></button></b>'
       + '<button type="button" class="ib" data-nav="-7" aria-label="이전 주">' + ICON.prev + '</button>'
@@ -310,6 +319,10 @@
 
   }
 
+  /* 일정 자세히(장소·종료 시각·링크·설명) — 서버에 칸이 있을 때만 씁니다(SQL 1132 전에는 예전 칸만) */
+  var extCols = true;
+  function SEL() { return 'id,day,at_time,kind,title,body,done' + (extCols ? ',end_time,place,url' : ''); }
+  function extMissing(e) { return /end_time|place|url/i.test(String((e && (e.message || '')) || '')) && /column|schema cache|PGRST204|42703/i.test(String((e && ((e.message || '') + ' ' + (e.code || ''))) || '')); }
   function toast(m) { try { if (window.DS_TOAST) return window.DS_TOAST(m); } catch (e) {} var t = document.createElement('div'); t.textContent = m; t.setAttribute('role', 'status'); t.style.cssText = 'position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9500;background:var(--white);color:var(--coal);padding:10px 16px;border-radius:12px;font-size:12.5px;max-width:86vw'; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2400); }
   function errText(e) { var m = String((e && (e.message || e.code)) || ''); if (/CAL_LIMIT/.test(m)) return '내 일정은 3,000개까지 저장할 수 있습니다.'; if (/CAL_EMPTY/.test(m)) return '내용을 적어 주시길 바랍니다.'; if (/network|fetch|Load failed/i.test(m)) return '저장하지 못했습니다. 연결을 확인하고 다시 눌러 주시길 바랍니다.'; return '저장하지 못했습니다. 잠시 후 다시 눌러 주시길 바랍니다.'; }
 
@@ -350,16 +363,19 @@
       var d = String(r.day || '').replace(/-/g, ''); if (d.length !== 8) return;
       var nx = ymd(addD(parse(r.day), 1)).replace(/-/g, ''), memo = r.kind === 'memo', t = !memo && /^\d\d:\d\d$/.test(r.at_time || '') ? r.at_time.replace(':', '') + '00' : '';
       L.push('BEGIN:VEVENT', 'UID:' + r.id + '@datasmith.co.kr', 'DTSTAMP:' + st);
-      if (t) { var eh = Math.min(23, +t.slice(0, 2) + 1); L.push('DTSTART:' + d + 'T' + t, 'DTEND:' + d + 'T' + (eh === +t.slice(0, 2) ? '235900' : z(eh) + t.slice(2))); }
+      if (t && /^\d\d:\d\d$/.test(r.end_time || '') && r.end_time > r.at_time) L.push('DTSTART:' + d + 'T' + t, 'DTEND:' + d + 'T' + r.end_time.replace(':', '') + '00');
+      else if (t) { var eh = Math.min(23, +t.slice(0, 2) + 1); L.push('DTSTART:' + d + 'T' + t, 'DTEND:' + d + 'T' + (eh === +t.slice(0, 2) ? '235900' : z(eh) + t.slice(2))); }
       else L.push('DTSTART;VALUE=DATE:' + d, 'DTEND;VALUE=DATE:' + nx);
       L.push(icsFold('SUMMARY:' + icsEsc(memo ? '메모: ' + String(r.body || '').split('\n')[0].slice(0, 60) : r.title)));
-      if (memo) L.push(icsFold('DESCRIPTION:' + icsEsc(r.body)));
+      if (memo || r.body) L.push(icsFold('DESCRIPTION:' + icsEsc(r.body)));
+      if (!memo && r.place) L.push(icsFold('LOCATION:' + icsEsc(r.place)));
+      if (!memo && r.url && /^https?:\/\//i.test(r.url)) L.push(icsFold('URL:' + r.url));
       if (r.done) L.push('STATUS:CONFIRMED', 'X-DATASMITH-DONE:1');
       L.push('END:VEVENT');
     });
     L.push('END:VCALENDAR'); return L.join('\r\n') + '\r\n';
   }
-  function icsAll() { return H.sb.from('ds_calendar_items').select('id,day,at_time,kind,title,body,done').order('day').limit(3000).then(function (r) { if (r.error) throw r.error; return r.data || []; }); }
+  function icsAll() { return H.sb.from('ds_calendar_items').select(SEL()).order('day').limit(3000).then(function (r) { if (r.error) throw r.error; return r.data || []; }); }
   function icsSave(rows, n, label) {
     var blob = new Blob([icsBuild(rows)], { type: 'text/calendar;charset=utf-8' }), u = URL.createObjectURL(blob), a = document.createElement('a');
     a.href = u; a.download = 'DATASMITH_내일정_' + ymd(today()) + '.ics'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 30000);
@@ -410,7 +426,7 @@
     lines.forEach(function (ln) {
       if (/^BEGIN:VEVENT/i.test(ln)) { ev = {}; return; }
       if (/^END:VEVENT/i.test(ln)) {
-        if (ev && ev.day && (ev.title || ev.desc)) { if (ev.rr) rec++; out.push({ day: ev.day, at_time: ev.tm || null, title: (ev.title || ev.desc.split('\n')[0]).slice(0, 80) }); }
+        if (ev && ev.day && (ev.title || ev.desc)) { if (ev.rr) rec++; out.push({ day: ev.day, at_time: ev.tm || null, title: (ev.title || ev.desc.split('\n')[0]).slice(0, 80), place: (ev.loc || '').slice(0, 120), note: ev.title ? (ev.desc || '').slice(0, 500) : '', url: /^https?:\/\//i.test(ev.url || '') ? ev.url.slice(0, 500) : '', end_time: (ev.tm && ev.etm && ev.eday === ev.day && ev.etm > ev.tm) ? ev.etm : null }); }
         ev = null; return;
       }
       if (!ev) return;
@@ -419,6 +435,9 @@
       if (k === 'SUMMARY') ev.title = icsUnesc(v).trim();
       else if (k === 'DESCRIPTION') ev.desc = icsUnesc(v).trim();
       else if (k === 'RRULE') ev.rr = 1;
+      else if (k === 'LOCATION') ev.loc = icsUnesc(v).trim();
+      else if (k === 'URL') ev.url = v.trim();
+      else if (k === 'DTEND') { var de = /^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)?(Z)?/.exec(v.trim()); if (de) { if (de[7]) { var ue = new Date(Date.UTC(+de[1], +de[2] - 1, +de[3], +de[4], +de[5])); ev.eday = ymd(ue); ev.etm = z(ue.getHours()) + ':' + z(ue.getMinutes()); } else { ev.eday = de[1] + '-' + de[2] + '-' + de[3]; ev.etm = de[4] + ':' + de[5]; } } }
       else if (k === 'DTSTART') {
         var d = /^(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d)(\d\d)?(Z)?)?/.exec(v.trim()); if (!d) return;
         if (!d[4] || /VALUE=DATE(?!-)/i.test(par)) { ev.day = d[1] + '-' + d[2] + '-' + d[3]; }
@@ -459,13 +478,13 @@
             var done = 0;
             (function next() {
               var part = rows.splice(0, 100); if (!part.length) { toast(msg.replace('#', done)); render(); return; }
-              H.sb.from('ds_calendar_items').insert(part).select('id,day,at_time,kind,title,body,done').then(function (r) {
+              H.sb.from('ds_calendar_items').insert(part).select(SEL()).then(function (r) {
                 if (r.error) { toast((done ? done + '개까지 불러온 뒤 멈췄습니다. ' : '') + errText(r.error)); render(); return; }
                 (r.data || []).forEach(function (x) { mine[x.id] = x; }); done += (r.data || []).length; next();
               }).catch(function (e) { toast(errText(e)); render(); });
             })();
           }
-          function row(x) { return { user_id: H.uid, day: x.day, kind: 'event', title: x.title, body: '', at_time: x.at_time }; }
+          function row(x) { var o = { user_id: H.uid, day: x.day, kind: 'event', title: x.title, body: extCols ? (x.note || '') : '', at_time: x.at_time }; if (extCols) { o.place = x.place || null; o.url = x.url || null; o.end_time = x.end_time || null; } return o; }
           function doAdd() {   /* 더하기: 지금 일정은 그대로 두고, 파일에만 있는 일정을 더합니다 */
             var seen = {}; cur.forEach(function (r) { seen[r.day + '|' + (r.at_time || '') + '|' + (r.title || '')] = 1; });
             var add = [], dup = 0;
@@ -510,6 +529,7 @@
       if (b.dataset.nav != null) { go(+b.dataset.nav); return; }
       if (b.hasAttribute('data-flt')) { root.dataset.flt = root.dataset.flt === '1' ? '' : '1'; render(); return; }
       if (b.dataset.jmp) { root.dataset.jmp = root.dataset.jmp === '1' ? '' : '1'; render(); return; }
+      if (b.dataset.more) { var keepV = (document.getElementById('ds-cal-in') || {}).value || '', keepT = (document.getElementById('ds-cal-tm') || {}).value; root.dataset.more = root.dataset.more === '1' ? '' : '1'; render(); var ki = document.getElementById('ds-cal-in'), kt = document.getElementById('ds-cal-tm'); if (ki) ki.value = keepV; if (kt && keepT != null) kt.value = keepT; return; }
       if (b.dataset.jgo) {
         var gy = +(document.getElementById('ds-cal-jy') || {}).value, gm = +(document.getElementById('ds-cal-jm') || {}).value, gd = +(document.getElementById('ds-cal-jd') || {}).value || 1;
         if (!gy || !gm) return; gd = Math.max(1, Math.min(gd, new Date(gy, gm, 0).getDate()));
@@ -539,11 +559,18 @@
       var inp = document.getElementById('ds-cal-in'), tm = document.getElementById('ds-cal-tm'), v = (inp && inp.value || '').trim();
       if (!v) { if (inp) inp.focus(); return; }
       var row = { user_id: H.uid, day: sel, kind: mode, title: mode === 'event' ? v.slice(0, 80) : '', body: mode === 'memo' ? v.slice(0, 1000) : '', at_time: mode === 'event' && tm && tm.value ? tm.value.slice(0, 5) : null };
+      if (mode === 'event' && extCols && root.dataset.more === '1') {
+        var gv = function (id) { var el = document.getElementById(id); return el ? String(el.value || '').trim() : ''; }, et = gv('ds-cal-et'), ur = gv('ds-cal-ur');
+        if (ur && !/^https?:\/\//i.test(ur)) { toast('링크는 https:// 로 시작하는 주소로 적어 주시길 바랍니다.'); return; }
+        if (et && row.at_time && et <= row.at_time) { toast('끝나는 시각은 시작 시각보다 뒤여야 합니다.'); return; }
+        if (et && !row.at_time) { toast('끝나는 시각을 쓰려면 시작 시각도 적어 주시길 바랍니다.'); return; }
+        row.end_time = et ? et.slice(0, 5) : null; row.place = gv('ds-cal-pl').slice(0, 120) || null; row.url = ur.slice(0, 500) || null; row.body = gv('ds-cal-nt').slice(0, 500);
+      }
       busy = true; render();
-      H.sb.from('ds_calendar_items').insert(row).select('id,day,at_time,kind,title,body,done').single().then(function (x) {
+      H.sb.from('ds_calendar_items').insert(row).select(SEL()).single().then(function (x) {
         busy = false;
         if (x && x.error) { render(); toast(errText(x.error)); var i2 = document.getElementById('ds-cal-in'); if (i2) i2.value = v; return; }
-        mine[x.data.id] = x.data; render(); toast(mode === 'memo' ? '메모를 저장했습니다.' : '일정을 저장했습니다.');
+        mine[x.data.id] = x.data; root.dataset.more = ''; render(); toast(mode === 'memo' ? '메모를 저장했습니다.' : '일정을 저장했습니다.');
         /* 「@이름」: 내가 캘린더 공유를 켠 연결 계정을 부르면 그 계정에 알림(서버가 이름을 확인) */
         if (x.data.kind === 'event' && mentionNames.length && String(x.data.title || '').indexOf('@') >= 0) {
           H.sb.rpc('ds_calendar_mention', { p_item: x.data.id }).then(function (m) { if (m && !m.error && m.data > 0) toast('일정을 저장하고 ' + m.data + '명에게 알렸습니다.'); }).catch(function () {});
