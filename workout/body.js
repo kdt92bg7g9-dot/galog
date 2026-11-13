@@ -159,7 +159,7 @@
   }
   function dash() {
     if (!S.ext.body) return '';
-    if (!S.profile) return '<div class="card"><h2>내 몸 분석 (참고용)</h2><p class="sub">설정에서 키·몸무게·성별을 적으면 예상 소모 칼로리와 참고용 분석을 보여 드립니다. (선택 · 별도 동의 후 저장)</p><button class="btn" data-act="tab" data-v="set">설정으로 가기</button></div>';
+    if (!S.profile) return '<div class="card"><h2 data-fold-label="몸 분석">내 몸 분석 (참고용)</h2><p class="sub">설정에서 키·몸무게·성별을 적으면 예상 소모 칼로리와 참고용 분석을 보여 드립니다. (선택 · 별도 동의 후 저장)</p><button class="btn" data-act="tab" data-v="set">설정으로 가기</button></div>';
     var a = analysis(), p = S.profile, w = weightKg(), L = S.body[0] && S.body[0].data, P = S.body[1] && S.body[1].data, h = +p.height_cm;
     var bmi = L && L.bmi ? +L.bmi : (h && w ? w / Math.pow(h / 100, 2) : 0), bm = bmrEst(), now = Date.now();
     var d7 = C.done().filter(function (x) { return now - new Date(x.started_at) <= 7 * 864e5; }), min7 = d7.reduce(function (t, x) { return t + (x.duration_sec || 0); }, 0) / 60, g7 = {};
@@ -195,7 +195,7 @@
     }
     diH += '<div class="sgg4">' + [['lf', '채소'], ['fr', '과일'], ['gr', '통곡물'], ['eg', '단백질']].map(function (x) { return '<div class="fd">' + ic(x[0]) + '<span>' + x[1] + '</span></div>'; }).join('') + '</div><div class="sgs2" style="text-align:center;margin:-2px 0 10px">네 가지를 고르게</div>';
     diH += sgc('bl', w ? '주당 ' + fmt(w * 0.005, 1) + '~' + fmt(w * 0.01, 1) + '<small>kg 이내</small>' : '주당 체중의 0.5~1%', '체중 조절 속도', '급격하지 않게 (주당 체중의 약 0.5~1%)');
-    return '<div class="card bd"><h2>내 몸 분석 <span class="chp" style="background:transparent;color:var(--mid);border-color:var(--hair2)">참고용</span></h2>'
+    return '<div class="card bd"><h2 data-fold-label="몸 분석">내 몸 분석 <span class="chp" style="background:transparent;color:var(--mid);border-color:var(--hair2)">참고용</span></h2>'
       + (tiles ? '<div class="tg">' + tiles + '</div>' : '') + (gg ? '<div class="bsec"><h3 class="sec">내 지표 위치</h3>' + gg + '</div>' : '')
       + '<div class="bsec"><h3 class="sec">이번 주 활동</h3>' + pgs + '</div>'
       + '<div class="bsec"><h3 class="sec">운동 제안 (일반 기준)</h3>' + exH + '</div>'

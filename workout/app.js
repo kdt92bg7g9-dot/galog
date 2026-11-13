@@ -327,7 +327,7 @@
       var x = R[p]; if (!x) return '<div class="rvr"><b>' + esc(p) + '</b><div class="rvb"><i class="rv0" style="width:0"></i></div><span class="num">-</span><small>최근 기록 없음</small></div>';
       return '<div class="rvr"><b>' + esc(p) + '</b><div class="rvb"><i class="' + rcvCls(x) + '" style="width:' + Math.max(4, x.pct) + '%"></i></div><span class="num">' + x.pct + '%</span><small>' + rcvStage(x) + (x.pct < 100 ? ' · 약 ' + (x.left >= 24 ? Math.floor(x.left / 24) + '일 ' + (x.left % 24 ? x.left % 24 + '시간' : '') : x.left + '시간') + ' 뒤 회복' : '') + (x.load && x.pct < 100 ? ' · 평소의 ' + x.load + '% 운동량' : '') + '</small></div>';
     }).join('');
-    return '<div class="card"><div class="wkh"><h2>신체 회복 <span class="rvtag">참고용</span></h2><details class="wki"><summary aria-label="자세히">i</summary><p class="sub">최근 7일 동안 부위별로 한 운동량(횟수 × 무게)을 내 평소 운동량과 견주고, 운동한 뒤 지난 시간으로 회복률을 추정합니다. 기준은 일반적으로 알려진 회복 시간(부위에 따라 36~72시간)이며, 많이 한 날은 더 길게 잡습니다. 실제 회복은 수면·영양·컨디션에 따라 다르고, 의학적 판단이 아닙니다. 통증이 있으면 운동을 쉬고 전문가와 상담하시길 바랍니다.</p></details></div>'
+    return '<div class="card"><div class="wkh"><h2 data-fold-label="회복">신체 회복 <span class="rvtag">참고용</span></h2><details class="wki"><summary aria-label="자세히">i</summary><p class="sub">최근 7일 동안 부위별로 한 운동량(횟수 × 무게)을 내 평소 운동량과 견주고, 운동한 뒤 지난 시간으로 회복률을 추정합니다. 기준은 일반적으로 알려진 회복 시간(부위에 따라 36~72시간)이며, 많이 한 날은 더 길게 잡습니다. 실제 회복은 수면·영양·컨디션에 따라 다르고, 의학적 판단이 아닙니다. 통증이 있으면 운동을 쉬고 전문가와 상담하시길 바랍니다.</p></details></div>'
       + '<div class="rvw">' + figure(c) + '<div class="rvl">' + rows + '</div></div>'
       + '<div class="rvk"><span><i class="rv1"></i>휴식 필요 (40% 미만)</span><span><i class="rv2"></i>회복 중</span><span><i class="rv3"></i>거의 회복 (80% 이상)</span><span><i class="rv4"></i>회복됨</span></div></div>';
   }
@@ -357,14 +357,14 @@
       + '<div class="kv" role="button" tabindex="0" data-act="dfl" data-v="last"><div class="kv-l">마지막 운동</div><div class="kv-v num">' + lastTxt + '</div><div class="kv-dots" aria-label="최근 7일 운동한 날">' + dots + '</div><div class="kv-f kv-chips">' + lastParts + '</div></div></div>';
     h += recoveryCard(now) + loadCard(now) + weeksChart(d, wkStart) + partMix(now);
     h += routineHtml(false);
-    h += '<div class="card"><h2>오늘 운동하러 가시겠습니까?</h2><p class="sub">세트를 마칠 때마다 큰 완료 버튼만 누르면 됩니다.</p><button class="btn pri" data-act="tab" data-v="input" style="width:100%">운동 기록하기</button></div>';
+    h += '<div class="card"><h2 data-fold-label="운동 시작">오늘 운동하러 가시겠습니까?</h2><p class="sub">세트를 마칠 때마다 큰 완료 버튼만 누르면 됩니다.</p><button class="btn pri" data-act="tab" data-v="input" style="width:100%">운동 기록하기</button></div>';
     var lb = lastByPart(), ks = Object.keys(lb).sort(function (a, b) { return new Date(lb[a]) - new Date(lb[b]); });
-    if (ks.length) h += '<div class="card"><h2>부위별 마지막 운동</h2><p class="sub">쉰 지 오래된 부위부터 보여 드립니다.</p><div class="rcv">' + ks.map(function (p) { var n = dayDiff(lb[p], now), w = Math.max(6, 100 - Math.min(n, 14) / 14 * 94); return '<div class="rc"><b>' + esc(p) + '</b><div class="bar"><i class="' + (n >= 7 ? 'old' : n >= 4 ? 'mid' : '') + '" style="width:' + w + '%"></i></div><span class="num ' + (n >= 7 ? 'neg' : '') + '">' + (n === 0 ? '오늘' : n + '일 전') + '</span></div>'; }).join('') + '</div></div>';
+    if (ks.length) h += '<div class="card"><h2 data-fold-label="부위별 기록">부위별 마지막 운동</h2><p class="sub">쉰 지 오래된 부위부터 보여 드립니다.</p><div class="rcv">' + ks.map(function (p) { var n = dayDiff(lb[p], now), w = Math.max(6, 100 - Math.min(n, 14) / 14 * 94); return '<div class="rc"><b>' + esc(p) + '</b><div class="bar"><i class="' + (n >= 7 ? 'old' : n >= 4 ? 'mid' : '') + '" style="width:' + w + '%"></i></div><span class="num ' + (n >= 7 ? 'neg' : '') + '">' + (n === 0 ? '오늘' : n + '일 전') + '</span></div>'; }).join('') + '</div></div>';
     if (X('WK_BODY')) h += WK_BODY.dash();
     h += '<button type="button" class="comgo" data-act="tab" data-v="com"><span class="cg-t"><b>커뮤니티 입장하기</b><small>랭킹 · 내 타이틀 · 운동 기록 나누기</small></span><i aria-hidden="true">›</i></button>';
     if (X('WK_PARTY')) h += WK_PARTY.dashCard();
     if (X('WK_MEAL')) h += WK_MEAL.dashCard();
-    if (d.length) h += '<div class="card"><h2>최근 기록</h2><div class="list">' + d.slice(0, 5).map(sessRow).join('') + '</div></div>';
+    if (d.length) h += '<div class="card"><h2 data-fold-label="최근 기록">최근 기록</h2><div class="list">' + d.slice(0, 5).map(sessRow).join('') + '</div></div>';
     return h + foot();
   }
   /* 대시보드 위쪽 한 줄 요약 — 아래 카드(이번 주 링·마지막 운동·30일 부위 비중)가 쓰는 값으로만 만듭니다 */
@@ -406,13 +406,13 @@
       var hh = Math.round(v / mx * 80), x = Math.round(gap + k * (bw + gap)), cur = k === n - 1, ws = new Date(wkStart); ws.setDate(ws.getDate() - 7 * (n - 1 - k));
       g += '<rect x="' + x + '" y="' + (90 - hh) + '" width="' + bw + '" height="' + Math.max(hh, 2) + '" rx="5" class="' + (cur ? 'cur' : '') + '"/>' + (v ? '<text x="' + (x + bw / 2) + '" y="' + (86 - hh) + '" class="vt">' + v + '</text>' : '') + '<text x="' + (x + bw / 2) + '" y="106" class="xt">' + (ws.getMonth() + 1) + '/' + ws.getDate() + '</text>';
     });
-    return '<div class="card"><h2>최근 8주 운동한 날</h2><p class="sub">주마다 며칠 운동했는지 보여 드립니다. 날짜는 그 주 월요일입니다.</p><svg viewBox="0 0 ' + W + ' ' + H + '" class="wbar" role="img" aria-label="최근 8주 주별 운동한 날 수">' + g + '</svg></div>';
+    return '<div class="card"><h2 data-fold-label="8주 기록">최근 8주 운동한 날</h2><p class="sub">주마다 며칠 운동했는지 보여 드립니다. 날짜는 그 주 월요일입니다.</p><svg viewBox="0 0 ' + W + ' ' + H + '" class="wbar" role="img" aria-label="최근 8주 주별 운동한 날 수">' + g + '</svg></div>';
   }
   function partMix(now) {
     var from = new Date(now), m = {}, tot = 0; from.setDate(from.getDate() - 30);
     S.sets.forEach(function (x) { if (new Date(x.done_at) >= from && x.part) { m[x.part] = (m[x.part] || 0) + 1; tot++; } });
     var ks = Object.keys(m).sort(function (a, b) { return m[b] - m[a]; }); if (!tot) return '';
-    return '<div class="card"><h2>최근 30일 부위 비중</h2><p class="sub">세트 수 기준입니다. 적은 부위는 다음 운동에 넣어 보시길 바랍니다.</p><div class="rcv">' + ks.map(function (p) { var pc = Math.round(m[p] / tot * 100); return '<div class="rc"><b>' + esc(p) + '</b><div class="bar"><i style="width:' + Math.max(pc, 4) + '%"></i></div><span class="num">' + pc + '%</span></div>'; }).join('') + '</div></div>';
+    return '<div class="card"><h2 data-fold-label="부위 비중">최근 30일 부위 비중</h2><p class="sub">세트 수 기준입니다. 적은 부위는 다음 운동에 넣어 보시길 바랍니다.</p><div class="rcv">' + ks.map(function (p) { var pc = Math.round(m[p] / tot * 100); return '<div class="rc"><b>' + esc(p) + '</b><div class="bar"><i style="width:' + Math.max(pc, 4) + '%"></i></div><span class="num">' + pc + '%</span></div>'; }).join('') + '</div></div>';
   }
   /* 운동량 분석(참고) — v3.15.6, 2026-11-13 대표 지시
      · 이번 주(최근 7일) 부위별 세트 수를 일반적으로 알려진 범위(부위마다 주 10~20세트)와 견줍니다. 운동 시간은 주 150분(일반 성인 권장 활동량)과 견줍니다.
@@ -450,7 +450,7 @@
       var tail = Math.abs(x.pct) < 5 ? '평소와 비슷했습니다.' : x.pct > 0 ? '평소보다 약 ' + x.pct + '% 많았습니다.' + (x.pct > 40 ? ' 한 번에 많이 늘리면 다칠 수 있으니 회복을 넉넉히 두시길 바랍니다.' : ' 이렇게 조금씩 늘려 가는 것이 근육 발달에 도움이 되는 것으로 알려져 있습니다.') : '평소보다 약 ' + Math.abs(x.pct) + '% 적었습니다.';
       return '<li>' + (S.uname ? esc(S.uname) + '님의 ' : '') + '<b>' + esc(x.part) + '</b> — ' + when + ' 한 ' + (x.vol ? '운동량(횟수 × 무게)' : '세트 수') + '이 ' + tail + ' <span class="ldn">지난 ' + x.n + '번 평균과 비교</span></li>';
     }).join('');
-    return '<div class="card"><div class="wkh"><h2>운동량 분석 <span class="rvtag">참고용</span></h2><details class="wki"><summary aria-label="자세히">i</summary><p class="sub">최근 7일의 부위별 세트 수를 일반적으로 알려진 범위(부위마다 주 ' + LOAD_LO + '~' + LOAD_HI + '세트)와 견주고, 운동 시간을 일반 성인 권장 활동량(주 ' + LOAD_MIN + '분)과 견줍니다. 「평소」는 같은 부위의 지난 운동(최대 5번) 평균입니다. 알맞은 양은 경력·나이·컨디션에 따라 다르며, 근육이 얼마나 자랄지는 예측하지 않습니다. 의학적 판단이 아닙니다.</p></details></div>'
+    return '<div class="card" data-ds-new="2026-11-13"><div class="wkh"><h2 data-fold-label="운동량">운동량 분석 <span class="rvtag">참고용</span></h2><details class="wki"><summary aria-label="자세히">i</summary><p class="sub">최근 7일의 부위별 세트 수를 일반적으로 알려진 범위(부위마다 주 ' + LOAD_LO + '~' + LOAD_HI + '세트)와 견주고, 운동 시간을 일반 성인 권장 활동량(주 ' + LOAD_MIN + '분)과 견줍니다. 「평소」는 같은 부위의 지난 운동(최대 5번) 평균입니다. 알맞은 양은 경력·나이·컨디션에 따라 다르며, 근육이 얼마나 자랄지는 예측하지 않습니다. 의학적 판단이 아닙니다.</p></details></div>'
       + '<div class="ldm"><div><b class="num">' + L.min + '분</b><small> / 주 ' + LOAD_MIN + '분</small></div><div class="ldb"><i class="' + (mp >= 100 ? 'l2' : 'l1') + '" style="width:' + Math.max(L.min ? 3 : 0, mp) + '%"></i></div><small>' + (mp >= 100 ? '이번 주 권장 활동량을 채웠습니다.' : '권장 활동량의 ' + mp + '% — ' + (LOAD_MIN - L.min) + '분 남았습니다.') + '</small></div>'
       + '<p class="sub" style="margin:14px 0 4px">부위별 이번 주 세트 수 (옅은 띠가 ' + LOAD_LO + '~' + LOAD_HI + '세트)</p>' + rows
       + (tr ? '<ul class="ldt">' + tr + '</ul>' : '') + '</div>';
@@ -744,7 +744,7 @@
     }
     if (x && !tdone) {
       var q = queueFor(x), ps = partsFor(x);
-      h += '<div class="card"><h2>오늘은 ' + DAYS[now.getDay()] + '요일 · ' + esc(ps.join('·') || '운동') + '</h2>'
+      h += '<div class="card"><h2 data-fold-label="오늘 루틴">오늘은 ' + DAYS[now.getDay()] + '요일 · ' + esc(ps.join('·') || '운동') + '</h2>'
         + (q.length ? '<p class="sub">' + esc(q.map(function (i) { return i.name; }).join(' · ')) + '</p>' : '<p class="sub">종목을 정해 두면 바로 시작할 수 있습니다. 「관리」에서 정할 수 있습니다.</p>')
         + '<div class="row" style="margin-top:10px">' + (q.length ? '<button class="btn pri" data-act="startPlan" data-v="' + key + '">이 루틴으로 바로 시작</button>' : '') + '<button class="btn" data-act="loadPlan" data-v="' + key + '">' + (q.length ? '종목 바꿔서 하기' : '이 부위로 운동 고르기') + '</button></div></div>';
     }

@@ -70,7 +70,7 @@
   function panelFor(ta) {
     var p = ta.nextElementSibling;
     if (p && p.classList && p.classList.contains('cvw')) return p;
-    p = document.createElement('div'); p.className = 'cvw'; p.setAttribute('aria-live', 'polite');
+    p = document.createElement('div'); p.className = 'cvw'; p.setAttribute('data-ds-new', '2026-11-13'); p.setAttribute('aria-live', 'polite');
     ta.parentNode.insertBefore(p, ta.nextSibling);
     return p;
   }

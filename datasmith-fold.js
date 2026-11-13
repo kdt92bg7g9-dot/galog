@@ -89,7 +89,10 @@
   }
   function labelOf(h) {
     var t = (h.matches('h2,h3,h4') ? h : h.querySelector('h2,h3,h4,b,strong')) || h, c = t.cloneNode(true);
-    c.querySelectorAll('.ds-mi,.dsi,small,.tag,.side,i,em').forEach(function (x) { x.remove(); });
+    /* 타일 이름은 짧게: 제목(또는 그 안)에 data-fold-label="짧은 이름" 이 있으면 그것을 씁니다 */
+    var sl = h.getAttribute('data-fold-label') || t.getAttribute('data-fold-label') || ((h.querySelector('[data-fold-label]') || t.querySelector('[data-fold-label]') || { getAttribute: function () { return ''; } }).getAttribute('data-fold-label'));
+    if (sl) return String(sl).slice(0, 12);
+    c.querySelectorAll('.ds-mi,.dsi,small,.tag,.side,i,em,.rvtag').forEach(function (x) { x.remove(); });
     return String(c.textContent || '').replace(/\s+/g, ' ').trim().replace(/\s*\(.*$/, '').slice(0, 16);
   }
   /* 타일 순서 편집: 「순서 편집」을 누르고 타일의 왼쪽·오른쪽 화살표로 옮깁니다. 순서는 이 기기에만 기억해요(기록은 건드리지 않습니다). */
@@ -116,6 +119,7 @@
       var b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-dsf-go', h.getAttribute('data-dsf')); b.setAttribute('aria-pressed', h.getAttribute('aria-expanded') === 'true' ? 'true' : 'false');
       var em = document.createElement('em'); em.setAttribute('aria-hidden', 'true'); var mi = h.querySelector('.ds-mi'); if (mi) { var c = mi.cloneNode(true); c.className = 'ds-mi'; em.appendChild(c); }
       var lb = document.createElement('b'); lb.textContent = labelOf(h); b.appendChild(em); b.appendChild(lb);
+      try { if (window.DS_NEW && (window.DS_NEW.on(h) || (h.querySelector('[data-ds-new]') && window.DS_NEW.live(h.querySelector('[data-ds-new]').getAttribute('data-ds-new'))))) { var nd = document.createElement('span'); nd.className = 'ds-new-dot'; nd.textContent = 'New'; b.appendChild(nd); } } catch (eNew) {}
       if (editing) { b.classList.add('ed'); b.insertAdjacentHTML('beforeend', '<span class="mv" data-dsf-mv="-1" role="button" aria-label="앞으로">‹</span><span class="mv r" data-dsf-mv="1" role="button" aria-label="뒤로">›</span>'); }
       d.appendChild(b);
     });

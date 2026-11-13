@@ -50,9 +50,9 @@
 
   /* ---------- 대시보드 카드 ---------- */
   function dashCard() {
-    if (P.miss) return '<div class="card"><h2>함께 운동</h2><p class="sub">함께 운동 저장소를 준비하고 있습니다. 준비되면 바로 쓸 수 있습니다.</p></div>';
+    if (P.miss) return '<div class="card"><h2 data-fold-label="함께 운동">함께 운동</h2><p class="sub">함께 운동 저장소를 준비하고 있습니다. 준비되면 바로 쓸 수 있습니다.</p></div>';
     var inv = P.list.filter(function (p) { return p.status === 'invited'; }).length, live = joined().length;
-    return '<div class="card"><h2>함께 운동' + (inv ? ' <span class="badge live">초대 ' + inv + '</span>' : '') + '</h2><p class="sub">내 계정에서 연결한 사람과 지금 하는 운동을 거의 실시간으로 보며 같이 운동합니다.' + (live ? ' 참여 중인 파티 ' + live + '개' : '') + '</p>'
+    return '<div class="card"><h2 data-fold-label="함께 운동">함께 운동' + (inv ? ' <span class="badge live">초대 ' + inv + '</span>' : '') + '</h2><p class="sub">내 계정에서 연결한 사람과 지금 하는 운동을 거의 실시간으로 보며 같이 운동합니다.' + (live ? ' 참여 중인 파티 ' + live + '개' : '') + '</p>'
       + '<button class="btn pri" data-act="partyOpenList" style="width:100%">함께 운동 열기</button></div>';
   }
 

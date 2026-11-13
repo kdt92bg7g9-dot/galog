@@ -25,6 +25,8 @@ export type Comment = {
   fieldKey?: string;
   /** 부른 사람(@) 계정 번호 */
   mentions?: string[];
+  /** 지정한 사람만 보는 코멘트면 true */
+  only?: boolean;
 };
 
 /** 대표 코멘트를 켜고 끌 수 있는 사람인가 (소유자 또는 쓴 사람) */
@@ -137,6 +139,7 @@ type Raw = {
   field_key?: string | null;
   mentions?: unknown;
   author_label?: string;
+  audience?: unknown;
 };
 
 function toComment(row: Raw, fallbackRecordId: string): Comment {
@@ -151,6 +154,7 @@ function toComment(row: Raw, fallbackRecordId: string): Comment {
     pinned: row.pinned === true,
     fieldKey: typeof row.field_key === 'string' ? row.field_key : '',
     mentions: Array.isArray(row.mentions) ? (row.mentions as unknown[]).filter((v): v is string => typeof v === 'string') : [],
+    only: Array.isArray(row.audience),
   };
 }
 
@@ -232,8 +236,11 @@ export async function loadPeople(recordId: string): Promise<PeopleResult> {
   };
 }
 
-export const addFieldComment = (recordId: string, fieldKey: string, body: string, mentions: string[]) =>
-  mutate('comments_add_field', { p_record_id: recordId, p_field: fieldKey, p_body: body, p_mentions: mentions });
+/** only=true 면 고른 사람(과 나)만 볼 수 있는 코멘트로 남깁니다. 서버가 아직 그 기능을 모르면 only 없이 다시 보내지 않고 실패를 알립니다. */
+export const addFieldComment = (recordId: string, fieldKey: string, body: string, mentions: string[], only = false) =>
+  mutate('comments_add_field', only
+    ? { p_record_id: recordId, p_field: fieldKey, p_body: body, p_mentions: mentions, p_only: true }
+    : { p_record_id: recordId, p_field: fieldKey, p_body: body, p_mentions: mentions });
 
 /** 줄 이름별로 묶습니다(최근 코멘트가 있는 줄부터). 예전 코멘트(줄 없음)는 '' 로 묶입니다. */
 export function groupByField(list: Comment[]): { field: string; items: Comment[] }[] {

@@ -15,6 +15,9 @@
 - 개인정보 처리방침·이용약관·brand.html·DS_SERVICES(global-nav.js)·service-tour.js 를 같은 말로 함께 갱신.
 - **Lifeties(`/lifeties/`)는 DATASMITH 와 별개 프로젝트**: 약관·처리방침·brand·DS_SERVICES·UPDATES 에 넣지 않는다(docs/LIFETIES.md). **Lifeties 에 새 기능을 넣을 때마다 demo@datasmith.co.kr 계정(스테이징)에 그 기능을 볼 수 있는 가짜 데이터를 함께 넣는다**(표식 「[데모]」, 대표 지시 2026-11-11).
 - **분석 로직은 계속 바뀐다 — 이용자 편의를 위해서만**(OPERATING_RULES 23, 2026-11-13 대표 지시): 계산 방식·기준 수치·안내 문구는 상시 갱신한다. 이용자 정보를 쌓아 모델을 학습시키려는 것이 아니다(AI 학습에 쓰지 않음). 규칙을 바꾸면 CHANGELOG 에 이유를 남기고 화면의 기준 설명도 함께 고친다. 저장된 기록은 바꾸지 않는다.
+- **새 화면·새 기능의 색은 항상 그 서비스 색으로**(2026-11-13 대표 지시, 대표가 매번 말하지 않아도 지킨다): 색을 직접 적지(#fff, 검정, 회색 고정값) 않고 공통 토큰만 쓴다 — 바탕 `--u-surf`·`--u-bg`, 글자 `--u-ink`·`--u-ink2`·`--u-mid`, 선 `--u-hair`·`--u-hair2`, 서비스 대표색 `--u-acc`·`--u-on`·`--u-soft`·`--u-soft2`(Workout·Envelope·Business 는 `--gold`·`--surf`·`--ink`·`--mid`·`--hair2`). 올리기 전에 밝은 화면과 어두운 화면 둘 다 그림으로 확인한다.
+- **새 기능에는 「New」 표시**(2026-11-13 대표 지시, 모든 서비스): 새 카드·단추·영역에 `data-ds-new="올린 날(YYYY-MM-DD)"` 를 붙인다. 7일 뒤 자동으로 사라지므로 따로 지우지 않는다(datasmith-new.js).
+- **대시보드 타일 이름은 짧게**(2026-11-13): 대시보드 카드 제목(h2)에 `data-fold-label="짧은 이름"`(6자 안팎, 명사로)을 붙인다. 분석 결과는 새 메뉴·타일로 만들지 말고 대시보드의 한 영역에 보이게 한다.
 - 대표 요청이라도 법적으로 문제가 될 수 있으면 반영 전에 먼저 알리고 대안 제시.
 - 판을 올릴 때 CHANGELOG.md(내부·비공개)와 UPDATES.md(공개 「업데이트 소식」, 2~3줄 쉬운 말, 내부 정보 금지)에 함께 적기(OPERATING_RULES 21).
 - 작업 시작·커밋 직전 `git pull --rebase`, 판 번호는 최신 VERSION 다음으로(OPERATING_RULES 22).

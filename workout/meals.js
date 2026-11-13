@@ -85,7 +85,7 @@
   function dashCard() {
     if (!S.ext.meal) return '<div class="card"><h2>식단 기록</h2><p class="sub">식단 기록 저장소를 준비하고 있습니다. 준비되면 바로 쓸 수 있습니다.</p></div>';
     var d = today(), t = sum(dayMeals(d)), tg = targets(d);
-    return '<div class="card"><h2>오늘 식단</h2><div class="dring">' + ring(t.kcal, tg.kcal, tg.kcal ? '/ ' + fmt(tg.kcal) + 'kcal' : 'kcal') + '<div class="dside"><div class="mns2"><div><small>단백질</small><b class="num">' + fmt(t.p) + 'g</b></div><div><small>탄수</small><b class="num">' + fmt(t.c) + 'g</b></div><div><small>지방</small><b class="num">' + fmt(t.f) + 'g</b></div></div><p class="sub">' + (t.n ? t.n + '끼 기록' : '아직 기록이 없습니다') + '</p></div></div>'
+    return '<div class="card"><h2 data-fold-label="식단">오늘 식단</h2><div class="dring">' + ring(t.kcal, tg.kcal, tg.kcal ? '/ ' + fmt(tg.kcal) + 'kcal' : 'kcal') + '<div class="dside"><div class="mns2"><div><small>단백질</small><b class="num">' + fmt(t.p) + 'g</b></div><div><small>탄수</small><b class="num">' + fmt(t.c) + 'g</b></div><div><small>지방</small><b class="num">' + fmt(t.f) + 'g</b></div></div><p class="sub">' + (t.n ? t.n + '끼 기록' : '아직 기록이 없습니다') + '</p></div></div>'
       + '<div class="row" style="gap:8px;margin-top:12px"><button class="btn pri" data-act="mealAdd">+ 식사 기록</button><button class="btn" data-act="dietOpen">식단 분석 보기</button></div></div>';
   }
 

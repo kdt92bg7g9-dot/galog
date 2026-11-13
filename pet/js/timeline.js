@@ -110,18 +110,16 @@ window.DS_PET_TIMELINE = (function () {
     });
     return { lines: out, total: C.total };
   }
+  /* 대시보드에 항상 보이는 한 영역(메뉴·타일이 아님). 찾은 것이 있을 때만 나옵니다. */
   function card() {
     try {
-      var L = lines(); if (!L.total) return '';
-      var h = '<div class="sec-head"><h2>기록 사이의 연관</h2><span class="rule"></span><span class="side"><span class="tag">참고용</span></span></div><div class="card" style="padding:16px 18px">';
-      if (!L.lines.length) {
-        h += '<p class="tiny muted" style="margin:0;line-height:1.7">접종·병원·목욕·약 기록 ' + L.total + '건을 급여·행동·배변·산책·음수 기록과 겹쳐 보았습니다. 그 뒤 이틀 안에 평소와 뚜렷이 달랐던 점은 보이지 않습니다. 기록이 쌓일수록 더 잘 보입니다.</p>';
-      } else {
-        h += L.lines.map(function (x) {
-          return '<div style="padding:10px 0;border-bottom:1px solid var(--line,rgba(127,127,127,.2))"><div style="font-size:13.5px;line-height:1.7;' + (x.hot ? 'font-weight:600' : '') + '">' + x.head + '</div>' + (x.know ? '<div class="tiny muted" style="margin-top:4px;line-height:1.7">' + x.know + '</div>' : '') + '</div>';
-        }).join('');
-      }
-      return h + '<p class="tiny muted" style="margin:10px 0 0;line-height:1.7">기록의 시간 순서를 겹쳐 본 참고 정보입니다. 원인을 확정하지 않으며 진단이 아닙니다. 걱정되는 증상은 수의사와 상의해 주시길 바랍니다.</p></div>';
+      var L = lines(); if (!L.lines.length) return '';
+      var know = [], seen = {};
+      L.lines.forEach(function (x) { if (x.know && !seen[x.know]) { seen[x.know] = 1; know.push(x.know); } });
+      return '<section class="ptl" data-ds-new="2026-11-13" aria-label="기록 사이의 연관"><div class="ptl-h"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="7" r="2.5"/><circle cx="18" cy="17" r="2.5"/><path d="M8.2 8.6l7.6 6.8"/></svg></i>기록 사이의 연관<span>참고용</span></div>'
+        + '<ul class="ptl-l">' + L.lines.slice(0, 4).map(function (x) { return '<li' + (x.hot ? '' : ' class="sub"') + '>' + x.head + '</li>'; }).join('') + '</ul>'
+        + '<details><summary>이럴 때 알아 둘 점</summary>' + know.map(function (k) { return '<p style="margin:4px 0">' + k + '</p>'; }).join('')
+        + '<p style="margin:6px 0 0">접종·병원·목욕·약 기록 ' + L.total + '건을 급여·행동·배변·산책·음수 기록과 시간 순서로 겹쳐 본 참고 정보입니다. 원인을 확정하지 않으며 진단이 아닙니다. 걱정되는 증상은 수의사와 상의해 주시길 바랍니다.</p></details></section>';
     } catch (e) { return ''; }
   }
   return { card: card, _lines: lines, _compute: compute };

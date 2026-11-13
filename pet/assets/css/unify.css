@@ -159,3 +159,16 @@ body,button,input,select,textarea,.topbar,.rail,.mobile-bar,.fab,.modal,.sheet,.
   /* 가운데 뜨는 창도 같은 문제(위쪽 칸이 메뉴 띠에 가려짐) → 띠 아래로 내려서 띄웁니다 */
   html body .modal,html body .modal.wide{top:calc(50% + 62px)!important;max-height:calc(100dvh - 156px)!important}
 }
+
+/* 접종 안내 카드: 밝은 바탕이 고정돼 있어 어두운 화면에서 눈이 부셨습니다 → 화면 바탕·Pet 색에 맞춤 (v3.15.10) */
+.vax-hero{background:var(--u-surf,var(--card,#fff));border-color:var(--u-hair,var(--line))}
+.vax-hero .vh-top{background:linear-gradient(180deg,color-mix(in srgb,var(--u-acc,#1F7A64) 9%,var(--u-surf,#fff)),var(--u-surf,#fff));border-bottom-color:var(--u-hair,var(--line))}
+.vax-hero .vh-t{color:var(--u-ink,var(--ink))}.vax-hero .vh-s{color:var(--u-mid,var(--ink-3))}
+/* 기록 사이의 연관 — 대시보드에 항상 보이는 한 영역 (v3.15.10) */
+.ptl{position:relative;margin:14px 0;padding:14px 16px;border:1px solid color-mix(in srgb,var(--u-acc,#1F7A64) 38%,transparent);border-radius:14px;background:var(--u-soft2,rgba(31,122,100,.05))}
+.ptl-h{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13.5px;color:var(--u-ink,var(--ink))}
+.ptl-h i{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--u-acc,#1F7A64);color:var(--u-on,#fff);font-style:normal}
+.ptl-h i svg{width:15px;height:15px}.ptl-h span{margin-left:auto;font-size:11px;font-weight:500;color:var(--u-mid,var(--ink-3));border:1px solid var(--u-hair,var(--line));border-radius:999px;padding:0 8px}
+.ptl-l{margin:10px 0 0;padding:0;list-style:none}.ptl-l li{padding:8px 0 8px 12px;border-left:3px solid var(--u-acc,#1F7A64);margin-top:8px;font-size:13px;line-height:1.65;color:var(--u-ink,var(--ink))}
+.ptl-l li.sub{border-left-color:var(--u-hair2,var(--line-2));color:var(--u-ink2,var(--ink-2))}
+.ptl details{margin-top:10px;font-size:12px;color:var(--u-mid,var(--ink-3));line-height:1.7}.ptl summary{cursor:pointer;min-height:32px;display:flex;align-items:center;color:var(--u-acc,#1F7A64);font-weight:600}

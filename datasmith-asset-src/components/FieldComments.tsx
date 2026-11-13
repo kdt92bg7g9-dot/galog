@@ -60,6 +60,8 @@ export default function FieldComments({
   const [open, setOpen] = useState<{ field: string; value: string } | null>(null);
   const [text, setText] = useState('');
   const [picked, setPicked] = useState<string[]>([]);
+  /** 지정한 사람만 보게 할지 */
+  const [only, setOnly] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
 
@@ -153,19 +155,20 @@ export default function FieldComments({
     start(row.getAttribute('data-fc') ?? '', rowValue(row));
   }
   function start(field: string, value: string) {
-    setOpen({ field, value }); setText(''); setPicked([]); setMsg('');
+    setOpen({ field, value }); setText(''); setPicked([]); setOnly(false); setMsg('');
   }
 
   async function send() {
     if (!open || busy) return;
     const v = validateBody(text);
     if (!v.ok) { setMsg(v.message); return; }
+    if (only && picked.length === 0) { setMsg('볼 사람을 한 명 이상 골라 주시길 바랍니다.'); return; }
     setBusy(true);
-    const res = await addFieldComment(recordId, open.field === BASIC_FIELD ? '' : open.field, v.value, picked);
+    const res = await addFieldComment(recordId, open.field === BASIC_FIELD ? '' : open.field, v.value, picked, only);
     setBusy(false);
     if (!res.ok) { setMsg(res.message); return; }
-    setText(''); setMsg(picked.length ? `${picked.map(nameOf).join(', ')} 님에게 알림을 보냈습니다.` : '코멘트를 남겼습니다.');
-    setPicked([]);
+    setText(''); setMsg(picked.length ? `${picked.map(nameOf).join(', ')} 님에게 ${only ? '만 보이게 남기고 ' : ''}알림을 보냈습니다.` : '코멘트를 남겼습니다.');
+    setPicked([]); setOnly(false);
     await refresh();
     window.dispatchEvent(new Event('assetly-comments-change'));
   }
@@ -187,38 +190,46 @@ export default function FieldComments({
   const sheet = open ? (
     <div className="fc-back" role="dialog" aria-modal="true" aria-label={`${open.field} 코멘트`} onClick={(e) => { if (e.target === e.currentTarget) setOpen(null); }}>
       <div className="fc-sheet">
-        <div className="flex items-start justify-between gap-3">
+        <div className="fc-head">
           <div className="min-w-0">
-            <p className="h-cap">이 줄에 코멘트</p>
-            <h3 className="mt-0.5 truncate text-[15px] font-extrabold tracking-[-0.02em] text-slate-900">{open.field}</h3>
-            {open.value ? <p className="num mt-0.5 text-[12.5px] font-bold text-slate-600">{open.value}</p> : null}
+            <p className="fc-cap">이 줄에 코멘트</p>
+            <h3 className="fc-title">{open.field}</h3>
+            {open.value ? <p className="fc-val num">{open.value}</p> : null}
           </div>
-          <button type="button" onClick={() => setOpen(null)} className="shrink-0 text-[12px] font-bold text-slate-500 underline underline-offset-2">닫기</button>
+          <button type="button" onClick={() => setOpen(null)} className="fc-x" aria-label="닫기">닫기</button>
         </div>
 
         <ul className="fc-thread">
-          {thread.length === 0 ? <li className="py-3 text-center text-[12px] text-slate-500">아직 코멘트가 없습니다.</li> : null}
-          {thread.map((c) => (
-            <li key={c.id} className="fc-item">
-              <p className="flex items-baseline justify-between gap-2">
-                <span className="min-w-0 truncate text-[11.5px] font-bold text-slate-700">{c.authorId === me ? '나' : nameOf(c.authorId)}</span>
-                <span className="num shrink-0 text-[10px] text-slate-400">{day(c.createdAt)}</span>
-              </p>
-              {(c.mentions ?? []).length > 0 ? (
-                <p className="mt-0.5 flex flex-wrap gap-1">{(c.mentions ?? []).map((id) => <span key={id} className={`fc-at ${id === me ? 'fc-at-me' : ''}`}>@{id === me ? '나' : nameOf(id)}</span>)}</p>
-              ) : null}
-              <p className="mt-0.5 whitespace-pre-wrap text-[13px] leading-5 text-slate-900">{c.body}</p>
-              {c.authorId === me ? <button type="button" onClick={() => void remove(c)} className="mt-0.5 text-[10.5px] font-bold text-slate-400 underline underline-offset-2">삭제</button> : null}
-            </li>
-          ))}
+          {thread.length === 0 ? <li className="fc-empty">아직 코멘트가 없습니다.</li> : null}
+          {thread.map((c) => {
+            const mine = c.authorId === me;
+            return (
+              <li key={c.id} className={`fc-item ${mine ? 'fc-mine' : ''}`}>
+                <p className="fc-meta">
+                  <b>{mine ? '나' : nameOf(c.authorId)}</b>
+                  <span className="num">{day(c.createdAt)}</span>
+                  {c.only ? <span className="fc-lock">지정한 사람만</span> : null}
+                </p>
+                {(c.mentions ?? []).length > 0 ? (
+                  <p className="fc-ats">{(c.mentions ?? []).map((id) => <span key={id} className={`fc-at ${id === me ? 'fc-at-me' : ''}`}>@{id === me ? '나' : nameOf(id)}</span>)}</p>
+                ) : null}
+                <p className="fc-body">{c.body}</p>
+                {mine ? <button type="button" onClick={() => void remove(c)} className="fc-del">삭제</button> : null}
+              </li>
+            );
+          })}
         </ul>
 
         {canWrite ? (
-          <div className="mt-2 border-t border-slate-200 pt-2.5">
+          <div className="fc-write">
             {others.length > 0 ? (
               <div>
-                <p className="h-cap">부를 사람 (함께 보는 사람만)</p>
-                <div className="mt-1 flex flex-wrap gap-1.5">
+                <p className="fc-cap">누구에게 남길까요</p>
+                <div className="fc-seg" role="group" aria-label="받는 사람">
+                  <button type="button" aria-pressed={!only} onClick={() => setOnly(false)} className={!only ? 'on' : ''}>함께 보는 모두</button>
+                  <button type="button" aria-pressed={only} onClick={() => setOnly(true)} className={only ? 'on' : ''}>지정한 사람만</button>
+                </div>
+                <div className="fc-people">
                   {others.map((p) => {
                     const on = picked.includes(p.id);
                     return (
@@ -228,27 +239,34 @@ export default function FieldComments({
                     );
                   })}
                 </div>
+                <p className="fc-note">
+                  {only
+                    ? '고른 사람과 나만 이 코멘트를 볼 수 있고, 고른 사람에게 알림이 갑니다.'
+                    : picked.length
+                      ? '함께 보는 모두가 볼 수 있고, 고른 사람에게만 알림이 갑니다.'
+                      : '함께 보는 모두가 볼 수 있고, 모두에게 알림이 갑니다. 이름을 누르면 그 사람만 부릅니다.'}
+                </p>
               </div>
             ) : (
-              <p className="sub-2">이 항목을 함께 보는 사람이 없어 부를 사람이 없습니다. 위쪽 [자산 정보 공유]를 켜면 부를 수 있습니다. 코멘트는 나만 보는 메모로 남습니다.</p>
+              <p className="fc-note">이 항목을 함께 보는 사람이 아직 없습니다. 위쪽 [자산 정보 공유]를 켜면 사람을 지정해 부를 수 있습니다. 지금 남기는 코멘트는 나만 보는 메모가 됩니다.</p>
             )}
             <textarea
               value={text}
               onChange={(e) => setText(e.target.value)}
               rows={3}
               maxLength={MAX_COMMENT_LENGTH}
-              placeholder={picked.length ? '부른 사람에게 전할 말을 적어 주시길 바랍니다' : '이 줄에 남길 말을 적어 주시길 바랍니다'}
-              className="mt-2 w-full rounded-[9px] border border-slate-300 bg-white px-3 py-2.5 text-[13.5px]"
+              placeholder={picked.length ? '고른 사람에게 전할 말을 적어 주시길 바랍니다' : '이 줄에 남길 말을 적어 주시길 바랍니다'}
+              className="fc-input"
             />
-            <div className="mt-1.5 flex items-center justify-between gap-2">
-              <span className="num text-[10.5px] text-slate-400">{text.length} / {MAX_COMMENT_LENGTH}</span>
-              <button type="button" disabled={busy} onClick={() => void send()} className="btn-primary btn-inline text-[12.5px]">{busy ? '보내는 중' : picked.length ? '부르고 남기기' : '남기기'}</button>
+            <div className="fc-foot">
+              <span className="num">{text.length} / {MAX_COMMENT_LENGTH}</span>
+              <button type="button" disabled={busy} onClick={() => void send()} className="fc-send">{busy ? '보내는 중' : only ? '지정한 사람에게 남기기' : picked.length ? '부르고 남기기' : '남기기'}</button>
             </div>
           </div>
         ) : (
-          <p className="sub-2 mt-2 border-t border-slate-200 pt-2">예전 방식으로 남긴 코멘트입니다. 새 코멘트는 각 줄을 눌러 남겨 주시길 바랍니다.</p>
+          <p className="fc-note fc-write">예전 방식으로 남긴 코멘트입니다. 새 코멘트는 각 줄을 눌러 남겨 주시길 바랍니다.</p>
         )}
-        {msg ? <p className="mt-1.5 text-[11.5px] font-bold text-slate-700" role="status">{msg}</p> : null}
+        {msg ? <p className="fc-msg" role="status">{msg}</p> : null}
       </div>
     </div>
   ) : null;
@@ -287,7 +305,7 @@ export default function FieldComments({
   return (
     <div ref={box} className="fc-scope space-y-3" onClick={pick} onKeyDown={pick}>
       {children}
-      <p className="fc-hint">각 줄(예: 매달 이자)을 누르면 그 줄에 코멘트를 남기고, 함께 보는 사람을 @로 부를 수 있습니다.</p>
+      <p className="fc-hint" data-ds-new="2026-11-13">각 줄(예: 매달 이자)을 누르면 그 줄에 코멘트를 남기고, 함께 보는 사람을 @로 부를 수 있습니다.</p>
       {legacyOld.length > 0 ? (
         <button type="button" onClick={() => start(BASIC_FIELD, '')} className="btn-ghost w-full text-[12.5px]">이전 코멘트 {legacyOld.length}개 보기</button>
       ) : null}
