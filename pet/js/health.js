@@ -578,6 +578,14 @@ window.DS_PET_HEALTH = (function () {
         toast(`몸무게 ${w.weightKg ? (w.weightKg + 'kg' + (src === 'carried' ? ' (이전 값 재사용)' : ' (직접 측정)')) : '없이'} 저장했습니다`);
         break;
       }
+      case 'h-live-poop':
+      case 'h-live-pee': {   /* 산책하는 동안 바로 적기 — 지금 시각, 이 산책에 묶음 */
+        const wa = S.walkActive; if (!wa) break;
+        if (!wa.id) { wa.id = uid(); save(); }
+        window.__hEndBack = null;
+        (act === 'h-live-pee' ? peeModal : poopModal)('', { ts: new Date().toISOString(), walkId: wa.id });
+        break;
+      }
       case 'h-end-poop':
       case 'h-end-pee': {
         const w = (S.walks || []).find(x => x.id === v);

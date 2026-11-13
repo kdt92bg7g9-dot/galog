@@ -369,7 +369,7 @@ const NAV = [
   { k: 'profile', label: '반려동물', en: 'PET' },
   { k: 'water', label: '음수량', en: 'WATER' },
   { k: 'meds', label: '투약', en: 'MEDS' },
-  { k: 'groom', label: '목욕·양치', en: 'GROOM' },
+  { k: 'groom', label: '그루밍', en: 'GROOM' },
   { k: 'food', label: '급여·칼로리', en: 'FOOD' },
   { k: 'bulk', label: '일괄 관리', en: 'BULK' }
 ];
@@ -3257,6 +3257,18 @@ function showDisplaced() {
   return true;
 }
 
+/* 산책하는 동안 바로 적기: 대변·소변·행동 (2026-11-13 대표 지시). 대변·소변은 이 산책에 묶여 「산책 중」으로 남습니다. */
+function walkLiveLogHtml() {
+  try {
+    const wa = S.walkActive; if (!wa) return '';
+    if (!wa.id) { wa.id = uid(); save(); }   /* 업데이트 전에 시작한 산책 */
+    const np = (S.poops || []).filter(x => x.walkId === wa.id).length, nu = (S.pees || []).filter(x => x.walkId === wa.id).length;
+    const t0 = new Date(wa.start).getTime(), nb = (S.behaviors || []).filter(x => new Date(x.ts).getTime() >= t0).length;
+    return `<div class="walk-live-log" style="margin-top:12px"><div class="tiny muted" style="margin-bottom:6px">산책하면서 바로 적기</div>
+      <div class="chip-wrap"><button type="button" class="chip" data-act="h-live-poop">대변${np ? ' ' + np : ''}</button><button type="button" class="chip" data-act="h-live-pee">소변${nu ? ' ' + nu : ''}</button><button type="button" class="chip" data-bh="open">행동${nb ? ' ' + nb : ''}</button></div></div>`;
+  } catch (e) { return ''; }
+}
+
 function init() {
   const q0 = new URLSearchParams(location.search);
   if (q0.get('preview') === '1') { startPreview(); return; }
@@ -3268,6 +3280,7 @@ function init() {
     if (!r) { Auth.showGate('signup'); return; }
     document.documentElement.classList.remove('ds-boot');
     startSession(r);
+    try { if (S.walkActive && window.DS_WAKE) DS_WAKE.keep(function () { return !!S.walkActive; }); } catch (e) {}   /* 산책 중에 화면을 다시 열었을 때도 켜 둡니다 */
   }).catch(() => Auth.showGate('signin'));
 }
 
@@ -3850,7 +3863,7 @@ function viewActivity() {
       <div>
         <div class="eyebrow">${active ? '산책 중' : '산책 타이머'}</div>
         <div class="clock" style="margin-top:6px"><span id="walkClock">${active ? elapsedStr(active) : '00:00:00'}</span>
-          <small>${active ? '시작 ' + hhmm(new Date(active)) + ' · 종료를 누르면 기록됩니다' : '시작을 누르면 시간과 거리를 자동으로 계산합니다'}</small>${active && window.WalkGps ? window.WalkGps.liveHtml() : ''}${active && window.WalkMulti ? window.WalkMulti.liveHtml() : ''}</div>
+          <small>${active ? '시작 ' + hhmm(new Date(active)) + ' · 종료를 누르면 기록됩니다' : '시작을 누르면 시간과 거리를 자동으로 계산합니다'}</small>${active && window.WalkGps ? window.WalkGps.liveHtml() : ''}${active ? walkLiveLogHtml() : ''}${active && window.WalkMulti ? window.WalkMulti.liveHtml() : ''}</div>
       </div>
       <div class="walk-ctl ${active ? 'run' : ''}">
         ${active
@@ -4686,7 +4699,8 @@ document.addEventListener('click', (e) => {
     }
     case 'walk-start': {
       const go = (useGps) => {
-        S.walkActive = { start: new Date().toISOString(), gps: !!(useGps && window.WalkGps) };
+        S.walkActive = { id: uid(), start: new Date().toISOString(), gps: !!(useGps && window.WalkGps) };   /* id: 산책 중에 적는 대변·소변 기록을 이 산책에 묶습니다 */
+        try { if (window.DS_WAKE) DS_WAKE.keep(function () { return !!S.walkActive; }); } catch (e) {}
         /* 여러 마리 집: 지난번에 함께 산책한 아이들을 자동으로 고릅니다(이 기기에 기억, 진행 중에 바꿀 수 있음) */
         try { if (window.WalkMulti && WalkMulti.defaults && Array.isArray(S.pets) && S.pets.length >= 2) S.walkActive.petIds = WalkMulti.defaults(); } catch (e) {}
         const pw = window.__partyWalk; window.__partyWalk = null;
@@ -4716,7 +4730,7 @@ document.addEventListener('click', (e) => {
       if (useG) km = g.km;
       const distSrc = useG ? 'gps' : 'est';
       S.walks = S.walks || [];
-      const rec = { id: uid(), start: S.walkActive.start, end: new Date().toISOString(), durationMin: min, distanceKm: km, distSrc: distSrc, place: S.walkActive.party ? ('파티 산책 · ' + S.walkActive.party.title) : (useG ? ('위치 기록 산책 · ' + (() => { const h = new Date(S.walkActive.start).getHours(); return h < 6 ? '새벽' : h < 12 ? '아침' : h < 17 ? '낮' : h < 21 ? '저녁' : '밤'; })()) : '실시간 산책'), intensity: '보통', note: '', by: '나', gps: useG || undefined };
+      const rec = { id: S.walkActive.id || uid(), start: S.walkActive.start, end: new Date().toISOString(), durationMin: min, distanceKm: km, distSrc: distSrc, place: S.walkActive.party ? ('파티 산책 · ' + S.walkActive.party.title) : (useG ? ('위치 기록 산책 · ' + (() => { const h = new Date(S.walkActive.start).getHours(); return h < 6 ? '새벽' : h < 12 ? '아침' : h < 17 ? '낮' : h < 21 ? '저녁' : '밤'; })()) : '실시간 산책'), intensity: '보통', note: '', by: '나', gps: useG || undefined };
       const pw = S.walkActive.party, ids = (S.walkActive.petIds && S.walkActive.petIds.length) ? S.walkActive.petIds : [S.activePetId];
       if (window.WalkMulti) window.WalkMulti.place(rec, ids); else S.walks.push(rec);
       if (g && g.pts && g.pts.length >= 2) { window.WalkGps.saveRoute(rec.id, g.pts); window.WalkGps.makeImage(rec.id, g.pts, ok => { if (ok) { toast('산책 코스 이미지를 저장했습니다'); if (typeof render === 'function' && S.route === 'activity') render(); } }); }
