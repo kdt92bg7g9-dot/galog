@@ -334,8 +334,23 @@
     var ttl = (d ? (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' : '') + (w.place || '산책') + ' 코스';
     if (!im) {
       if (lsGet(RK + id)) { showRoute(id); return; }
-      toast(w.gps ? '코스 이미지를 불러오는 중입니다. 잠시 뒤 다시 눌러 주시길 바랍니다' : '코스가 없습니다 — 위치 없이 시작했거나 위치가 잡히지 않은 산책입니다');
-      if (w.gps && typeof pull === 'function') pull();
+      if (!w.gps) { toast('코스가 없습니다 — 위치 없이 시작했거나 위치가 잡히지 않은 산책입니다'); return; }
+      /* 코스 그림은 「기록한 사람의 계정」에만 저장됩니다. 한 번 찾아보고, 없으면 왜 안 보이는지 바로 알려 줍니다(2026-11-13 대표 지시: 「불러오는 중」만으로는 이유를 알 수 없음) */
+      var NONE = '이 산책의 코스 그림은 이 계정에 없습니다. 함께 쓰는 다른 보호자가 기록한 산책은 그분 계정에서만 코스가 보입니다(거리와 시간은 함께 보입니다). 내가 기록한 산책이라면 기록한 기기에서 Pet을 한 번 열면 여기서도 보입니다.';
+      if (asked[id] && !pulling) { toast(NONE); return; }
+      toast('코스 그림을 찾는 중입니다');
+      asked[id] = 1;
+      (async function () {
+        try {
+          var u = await uid();
+          if (u && sbc() && !cloudDead) {
+            var r = await sbc().from('ds_walk_images').select('walk_id,img').eq('user_id', u).eq('walk_id', String(id)).limit(1);
+            var row = r && !r.error && r.data && r.data[0];
+            if (row && typeof row.img === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(row.img) && imgSave(row.walk_id, row.img)) { upMark(row.walk_id); courseSheet(id); return; }
+          }
+        } catch (e) {}
+        toast(NONE);
+      })();
       return;
     }
     openSheet('<div class="sheet-grab"></div><div class="sheet-head"><div class="t">' + String(ttl).replace(/[<>&]/g, '') + '</div><button class="icon-btn" style="margin-left:auto" data-act="close-sheet">✕</button></div>' +
