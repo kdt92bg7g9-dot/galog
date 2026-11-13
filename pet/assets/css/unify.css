@@ -251,3 +251,25 @@ html .mi-bowl .bw{fill:color-mix(in srgb,var(--u-acc,#1F7A64) 55%,transparent)}
 /* 품종 건강 참고: 의사 소견이 아니라는 안내를 맨 위에 크게 */
 .pbc-warn{margin:10px 0 0;padding:10px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--u-warn,#8A5F10) 60%,transparent);background:color-mix(in srgb,var(--u-warn,#8A5F10) 12%,transparent);font-size:12.5px;line-height:1.65;color:var(--u-ink,#1A1A1D)}
 .pbc-warn b{color:var(--u-warn,#8A5F10)}
+
+/* ── Pet 상세 화면도 보기 쉽게 (v3.15.19) — 숫자 칸·막대 그래프·접종 뒤 안내 ── */
+/* 숫자 칸(산책·급여·내원 등 상세 화면 위쪽): 칸마다 떨어뜨리고 숫자를 크게 */
+.stat4{gap:8px;border:0;background:transparent;overflow:visible}
+.stat4 .s{border:1px solid var(--u-hair,rgba(128,128,128,.2))!important;border-radius:14px;background:var(--u-soft2,rgba(31,122,100,.05));padding:12px 14px}
+.stat4 .k{font-size:11px;color:var(--u-mid,#6B6B6E)}
+.stat4 .v{font-family:inherit;font-size:24px;font-weight:800;letter-spacing:-.03em;line-height:1.2;color:var(--u-ink,#1A1A1D);font-variant-numeric:tabular-nums}
+.stat4 .v small{font-size:11px;font-weight:600;color:var(--u-mid,#6B6B6E)}
+/* 막대 그래프: 막대가 보이지 않던 문제(높이가 잡히지 않음·어두운 화면에서 색이 묻힘)를 고치고 Pet 색으로 */
+.mi-bars{height:150px}
+.mi-bars .mb{height:100%}
+.mi-bars .mb .tk{flex:1 1 auto;min-height:0;width:100%;display:flex;align-items:flex-end;justify-content:center;text-decoration:none}
+.mi-bars .mb .tk i{display:block;width:100%;max-width:34px;border-radius:6px 6px 0 0;background:var(--u-acc,#1F7A64)}
+.mi-bars .mb b{font-size:10.5px;color:var(--u-ink2,#3B3B3F)}.mi-bars .mb span{color:var(--u-mid,#6B6B6E)}
+.mi-bars .mb:last-child .tk i{background:color-mix(in srgb,var(--u-acc,#1F7A64) 70%,var(--u-ink,#fff))}
+.h-bars .h-bar i{background:var(--u-acc,#1F7A64);border-radius:6px 6px 0 0;max-width:30px}
+.h-bars .h-bar span{color:var(--u-mid,#6B6B6E)}
+/* 접종 뒤 케어 안내 띠: 고정된 밝은 바탕 → 화면 바탕 + 주의 색 */
+.vz-care{border-color:color-mix(in srgb,var(--u-warn,#8A5F10) 55%,transparent)!important;background:color-mix(in srgb,var(--u-warn,#8A5F10) 10%,var(--u-surf,#fff))!important}
+/* 상세 화면의 한 줄 수치(오늘 마신 합계 등): 숫자를 또렷하게 */
+.statline .v{font-size:15px;font-weight:800;color:var(--u-ink,#1A1A1D)}.statline .k{color:var(--u-mid,#6B6B6E)}
+.vz-care .tag.a{background:color-mix(in srgb,var(--u-warn,#8A5F10) 18%,var(--u-surf,#fff));color:var(--u-ink,#1A1A1D);border-color:color-mix(in srgb,var(--u-warn,#8A5F10) 50%,transparent)}

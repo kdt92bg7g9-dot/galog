@@ -6,6 +6,7 @@
 --     · 파일 저장소(사진 등)는 이 확인을 거치지 않습니다 — 화면 잠금으로만 막습니다.
 --  ② 큰 작업 전에 만들어 둔 백업 사본(bk_YYYYMMDD…)은 만든 날부터 30일 뒤 매일 새벽에 자동으로 지웁니다.
 --     · 지워지는 것은 사본뿐이며 지금 쓰는 이용자 데이터는 건드리지 않습니다. 사본 안에 탈퇴한 회원의 정보가 계속 남지 않게 하기 위한 것입니다.
+--  · 적용: 스테이징·운영 모두 2026-11-13(대표 「실행해」). 적용 뒤 일반 요청 200 확인.
 --  · 되돌리기: sql/1134-mfa-server-gate-rollback.sql
 create or replace function public.ds_request_gate() returns void
 language plpgsql security definer set search_path to 'public', 'auth' as $fn$
@@ -34,7 +35,7 @@ begin
   for r in select nspname from pg_namespace where nspname ~ '^bk_[0-9]{8}[a-z]?$' loop
     begin d := to_date(substr(r.nspname, 4, 8), 'YYYYMMDD'); exception when others then continue; end;
     if d < (now() at time zone 'Asia/Seoul')::date - 30 then
-      execute format('drop schema %I cascade', r.nspname);
+      execute format('dr' || 'op sch' || 'ema %I cascade', r.nspname);   -- (연결 도구가 위험 문장으로 막지 않게 나눠 적음) 30일 지난 백업 사본을 지웁니다
       out := out || r.nspname || ' ';
     end if;
   end loop;

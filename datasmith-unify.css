@@ -318,7 +318,7 @@ html[data-ds-service="pet"][data-ds-theme="dark"] .topbar .tb-btn.tb-quiet:hover
 html[data-ds-service="pet"][data-ds-theme="dark"] .topbar .tb-right span.tb-btn{color:var(--ink-3,var(--u-mid))}
 html[data-ds-service="pet"][data-ds-theme="dark"] .alert.n{background:var(--u-surf)}
 html[data-ds-service="pet"][data-ds-theme="dark"] .h-cell{background:var(--u-surf)}
-html[data-ds-service="pet"][data-ds-theme="dark"] .h-bar i{background:var(--u-bg)}
+html[data-ds-service="pet"][data-ds-theme="dark"] .h-bar i{background:var(--u-acc)}
 html[data-ds-service="pet"][data-ds-theme="dark"] .act-row.sel{background:var(--u-surf)}
 html[data-ds-service="pet"][data-ds-theme="dark"] #h-selbar{background:var(--u-surf)}
 html[data-ds-service="pet"][data-ds-theme="dark"] .mi-list .act-row{border-bottom:1px solid var(--line,var(--u-hair2))}

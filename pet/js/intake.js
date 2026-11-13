@@ -201,7 +201,7 @@ window.DS_PET_INTAKE = (function () {
     return '<div class="mi-bars">' + keys.map((k) => {
       const v = byDay[k];
       return '<div class="mb">' + (v == null ? '<b>·</b>' : '<b>' + v + '</b>') +
-        (v == null ? '' : '<i style="height:' + Math.max(Math.round(v / max * 100), 2) + '%"></i>') +
+        '<u class="tk">' + (v == null ? '' : '<i style="height:' + Math.max(Math.round(v / max * 100), 2) + '%"></i>') + '</u>' +
         '<span>' + k.slice(5).replace('-', '/') + '</span></div>';
     }).join('') + '</div>' +
     (vals.length ? '' : '<div class="empty" style="padding:18px"><p>이 구간 기록이 아직 없습니다.</p></div>');

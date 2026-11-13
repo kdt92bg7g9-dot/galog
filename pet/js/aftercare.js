@@ -255,7 +255,7 @@ function recentVaxStrip() {
   if (!list.length) return '';
   const v = list[0];
   const r = aftercareReport(v);
-  return `<div class="card" style="margin-bottom:12px;border-color:#EBD5AA;background:linear-gradient(180deg,#FFFDF7,#FBF7EC)">
+  return `<div class="card vz-care" style="margin-bottom:12px">
     <div class="card-pad" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:14px 18px">
       <span class="tag a">${esc(r.phase)}</span>
       <div style="flex:1;min-width:180px">

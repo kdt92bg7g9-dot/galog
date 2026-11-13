@@ -149,6 +149,23 @@
     var fat = Math.round(tgt * R.fatShare / R.kcalPerG.f), carb = Math.max(0, Math.round((tgt - pMid * R.kcalPerG.p - fat * R.kcalPerG.f) / R.kcalPerG.c));
     return { bmr: bm, w: w, act: act, auto: ak === 'auto', g: g, tdee: tdee, tgt: tgt, floored: floored, pLo: pLo, pHi: pHi, pMid: pMid, fat: fat, carb: carb, delta: tgt - tdee };
   }
+  /* 내 나이·인바디로 본 목표 참고(자동으로 바꾸지 않고 안내만 합니다 — 선택은 이용자가 직접) (v3.15.19) */
+  function goalHint(cur) {
+    var p = S.profile, w = weightKg(), L = S.body[0] && S.body[0].data, P = S.body[1] && S.body[1].data, a = age(), h = p && +p.height_cm, out = [];
+    if (!p) return '';
+    var bmi = L && L.bmi ? +L.bmi : (h && w ? w / Math.pow(h / 100, 2) : 0), sug = '';
+    var fatHi = L && L.body_fat_pct != null && (p.sex === 'male' || p.sex === 'female') && +L.body_fat_pct > (p.sex === 'male' ? 20 : 28);
+    var smDown = L && P && L.skeletal_muscle_kg != null && P.skeletal_muscle_kg != null && +L.skeletal_muscle_kg < +P.skeletal_muscle_kg - 0.3;
+    if (bmi && bmi < 18.5) { sug = 'gain'; out.push('BMI ' + fmt(bmi) + '(저체중 범위)라 「근육 늘리기」가 일반적으로 안내됩니다.'); }
+    else if (fatHi && bmi >= 23) { sug = 'cut'; out.push('체지방률이 참고 범위보다 높고 BMI ' + fmt(bmi) + '라 「체중 줄이기」가 일반적으로 안내됩니다.'); }
+    else if (fatHi) { sug = 'keep'; out.push('체중은 범위 안인데 체지방률이 높은 편이라, 먹는 양을 줄이기보다 「유지」로 두고 근력운동을 늘리는 방식이 일반적으로 안내됩니다.'); }
+    else if (smDown) { sug = 'gain'; out.push('골격근량이 직전보다 줄어 「근육 늘리기」나 「유지」가 일반적으로 안내됩니다.'); }
+    if (a >= 65) out.push(a + '세 — 단백질은 범위의 위쪽에 가깝게, 한 끼에 몰지 말고 끼니마다 나눠 먹는 방식이 권장됩니다. 체중을 줄일 때는 근육이 함께 줄지 않도록 천천히 하시길 바랍니다.');
+    else if (a >= 50) out.push(a + '세 — 근육을 지키려면 단백질을 끼니마다 고르게 나눠 먹는 것이 도움이 됩니다.');
+    if (cur === 'cut' && (bmi && bmi < 18.5)) out.push('지금 고른 「체중 줄이기」는 저체중 범위에서는 권하지 않습니다.');
+    if (!out.length) return '';
+    return '<div class="pls" data-ds-new="2026-11-13" style="display:block;margin-top:10px"><p class="sub" style="margin:0 0 4px;font-weight:700">내 나이·인바디로 본 참고' + (sug && sug !== cur ? '' : '') + '</p>' + out.map(function (t) { return '<p class="sub" style="margin:2px 0">· ' + esc(t) + '</p>'; }).join('') + '<p class="sub" style="margin:4px 0 0;opacity:.8">목표는 자동으로 바꾸지 않습니다. 질환이 있거나 임신 중이면 맞지 않을 수 있습니다.</p></div>';
+  }
   function goalCard() {
     var R = window.WK_REF; if (!R || !S.profile) return '';
     var r = goalCalc();
@@ -158,6 +175,7 @@
     var h = '<div class="bsec"><h3 class="sec">하루 목표 칼로리</h3>'
       + '<div class="sgc col"><div class="sgrow"><div class="sgx"><div class="sgb num">' + r.tgt.toLocaleString('ko-KR') + '<small>kcal / 일</small></div><div class="sgm">' + esc(r.g.label) + ' 목표 · 유지 시 ' + r.tdee.toLocaleString('ko-KR') + 'kcal' + (r.delta ? ' (' + (r.delta > 0 ? '+' : '') + r.delta.toLocaleString('ko-KR') + ')' : '') + '</div></div></div></div>'
       + '<p class="sub" style="margin-top:10px">목표</p><div class="chips">' + R.goals.map(function (x) { return '<button type="button" data-act="tgGoal" data-v="' + x.k + '" aria-pressed="' + (gk === x.k) + '">' + esc(x.label) + '</button>'; }).join('') + '</div>'
+      + goalHint(gk)
       + '<p class="sub" style="margin-top:10px">활동량 ' + (r.auto ? '(최근 4주 운동 기록으로 자동 계산: ' + esc(r.act.label) + ')' : '') + '</p><div class="chips"><button type="button" data-act="tgAct" data-v="auto" aria-pressed="' + (ak === 'auto') + '">자동</button>'
       + R.activity.map(function (x) { return '<button type="button" data-act="tgAct" data-v="' + x.k + '" aria-pressed="' + (ak === x.k) + '" title="' + esc(x.desc) + '">' + esc(x.label) + '</button>'; }).join('') + '</div>'
       + '<div class="mns" style="margin-top:12px">' + mini2('단백질', r.pLo + '~' + r.pHi, 'g') + mini2('지방', r.fat, 'g') + mini2('탄수화물', r.carb, 'g') + '</div>'

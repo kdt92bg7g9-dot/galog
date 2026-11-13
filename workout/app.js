@@ -765,7 +765,8 @@
       var q = queueFor(x), ps = partsFor(x);
       h += '<div class="card"><h2 data-fold-label="오늘 루틴">오늘은 ' + DAYS[now.getDay()] + '요일 · ' + esc(ps.join('·') || '운동') + '</h2>'
         + (q.length ? '<p class="sub">' + esc(q.map(function (i) { return i.name; }).join(' · ')) + '</p>' : '<p class="sub">종목을 정해 두면 바로 시작할 수 있습니다. 「관리」에서 정할 수 있습니다.</p>')
-        + '<div class="row" style="margin-top:10px">' + (q.length ? '<button class="btn pri" data-act="startPlan" data-v="' + key + '">이 루틴으로 바로 시작</button>' : '') + '<button class="btn" data-act="loadPlan" data-v="' + key + '">' + (q.length ? '종목 바꿔서 하기' : '이 부위로 운동 고르기') + '</button></div></div>';
+        + '<div class="row" style="margin-top:10px">' + (q.length ? '<button class="btn pri" data-act="startPlan" data-v="' + key + '">이 루틴으로 바로 시작</button>' : '') + '<button class="btn" data-act="loadPlan" data-v="' + key + '">' + (q.length ? '종목 바꿔서 하기' : '이 부위로 운동 고르기') + '</button></div>'
+        + bodyTipsFor(ps) + '</div>';   /* 오늘 할 부위에 해당하는 내 나이·인바디 참고(있을 때만) */
     }
     if (withRecent) {
       var saved = [1, 2, 3, 4, 5, 6, 0].map(function (n) { return { key: DKEYS[n], label: DAYS[n], x: planFor(DKEYS[n]) }; }).filter(function (o) { return o.x; });

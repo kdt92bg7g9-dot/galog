@@ -19,3 +19,31 @@ workout:  { hl: [2, 0, 1, 4], hook: '내 기록이 다음 목표를 알려 줍�
 envelope: { hl: [0, 1, 2, 3], hook: '다음 경조사비, 내 기록으로 정합니다' },
 business: { hl: [0, 2, 3, 4], hook: '회계를 몰라도 손익을 확인합니다' }
 };
+
+/* 「오늘의 업데이트」 한 편(2026-11-13): ?s=today — 여섯 서비스(A·P·C·W·E·B)에 그날 더한 기능을 한 장면씩. 화면은 모두 가상 예시입니다.
+   실제로 작동하는 기능만 넣습니다. 경조사·사업은 그날 함께 바뀐 공통 기능(홈 캘린더·2단계 인증)을 그 서비스의 쓰임으로 보여 줍니다. */
+const REEL_TODAY = {
+date: '2026.11.13 업데이트',
+hook: '오늘 DATASMITH에<br>더해진 기능',
+scenes: {
+asset: { h: '줄마다 코멘트를 남기고<br>@로 부릅니다', pts: ['줄별 코멘트', '@로 부르기', '늘었는지 줄었는지'], tab: '관리', scroll: 130, blocks: [
+  { t: 'list', title: '매달 나가는 돈', rows: [['관리비', '지난달보다 12,000원 늘었습니다', '184,000원'], ['대출 이자', '코멘트 2개', '320,000원'], ['통신비', '지난달과 같습니다', '62,000원']] },
+  { t: 'raw', html: '<div class="lab">대출 이자 · 코멘트</div><div style="font-size:13px;line-height:1.7;margin-top:6px"><b style="color:var(--c)">@가족 B(예시)</b> 이번 달 이자가 올랐습니다. 확인해 보시길 바랍니다.</div><div class="sm" style="margin-top:6px">부른 사람에게 알림이 갑니다</div>' }] },
+pet: { h: '품종에 맞춘<br>건강 참고', pts: ['품종별 흔한 문제', '최근 기록과 함께', '진단이 아닌 참고용'], tab: '오늘', blocks: [
+  { t: 'raw', html: '<div style="font-size:12px;line-height:1.6;font-weight:600">수의사의 소견이 아닙니다. 걱정되는 점은 동물병원에서 확인하시길 바랍니다.</div>' },
+  { t: 'list', title: '포메라니안(예시)', rows: [['무릎', '미끄럽지 않은 바닥이 도움이 됩니다', '참고'], ['치아', '양치한 지 9일이 지났습니다', '살펴보기'], ['호흡', '더운 날 산책은 짧게 합니다', '참고']] },
+  { t: 'tiles', items: [['목욕', '3', '일 뒤', null, '주기 14일'], ['양치', '9', '일 전', null, '주기 3일']] }] },
+cv: { h: '이력서 표현을<br>점검합니다', pts: ['바꾸면 좋은 말은 빨간색', '좋은 표현은 CV 색', '바꿀 말 추천'], tab: '관리', blocks: [
+  { t: 'raw', html: '<div class="lab">소개</div><div style="font-size:13.5px;line-height:1.9;margin-top:6px">맡은 일을 <b style="color:#FF8A80;background:rgba(255,138,128,.16);padding:1px 5px;border-radius:5px">열심히</b> 해 왔습니다. 가상 앱을 새로 고쳐 전환율을 <b style="color:var(--c);background:rgba(var(--rgb),.18);padding:1px 5px;border-radius:5px">18% 개선</b>했습니다.</div>' },
+  { t: 'raw', html: '<div class="lab">표현 점검</div><div style="font-size:12.5px;line-height:1.7;margin-top:6px"><b style="color:#FF8A80">열심히</b> — 얼마나 했는지 알 수 없는 말입니다. 한 일과 결과를 숫자로 적어 보시길 바랍니다.</div><div style="font-size:12.5px;line-height:1.7;margin-top:8px"><b style="color:var(--c)">18% 개선</b> — 결과를 숫자로 보여 주는 좋은 표현입니다.</div>' }] },
+workout: { h: '운동 분석에<br>나이와 인바디를 반영합니다', pts: ['운동량 분석', '부위별 근육량', '참고용 안내'], tab: '대시보드', blocks: [
+  { t: 'kpis', items: [['이번 주 운동', '4회', '지난주보다 1회 많습니다'], ['총 볼륨', '12,400kg', '예시']] },
+  { t: 'hbars', title: '부위별 운동량', items: [['가슴', 72, '72%'], ['등', 48, '48%'], ['다리', 24, '24%']] },
+  { t: 'glance', text: '다리 운동이 적습니다. 50대는 세트 사이에 조금 더 쉬시길 바랍니다. 참고용입니다.' }] },
+envelope: { h: '경조사 일정에<br>장소까지 적습니다', pts: ['홈 캘린더', '장소·끝나는 시각', '고치기·반복'], tab: '대시보드', scroll: 150, blocks: [
+  { t: 'list', title: '11월 일정', rows: [['11.21 이준호(예시) 결혼', '12:30–14:00 · 예시웨딩홀', '예정'], ['11.28 동창 모임(예시)', '매달 반복', '반복']] },
+  { t: 'form', fields: [['장소', '예시웨딩홀 3층'], ['끝나는 시각', '14:00']], btn: '고친 내용 저장', done: '저장했습니다.' }] },
+business: { h: '장부를 2단계 인증으로<br>한 번 더 지킵니다', pts: ['모든 회원이 켤 수 있음', '로그인할 때마다 코드 확인', '선택 사항'], tab: '대시보드', blocks: [
+  { t: 'form', fields: [['인증 앱의 코드 6자리', '482 913']], btn: '확인', done: '확인했습니다. 장부를 엽니다.' },
+  { t: 'kpis', items: [['11월 매출', '1,240만원', '예시'], ['영업이익', '310만원', '예시']] }] }
+} };

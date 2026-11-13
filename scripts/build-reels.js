@@ -14,9 +14,9 @@ const ALL = ['asset', 'pet', 'cv', 'workout', 'envelope', 'business', 'brand'];
   /* `new` 를 주면 「새 기능·다른 점」 묶음(서비스마다 한 편, reel-data.js 의 REEL_NEW)만 만듭니다 */
   const NEWSET = want.indexOf('new') >= 0; if (NEWSET) { want.length = 0; ALL.slice(0, 6).forEach(k => want.push(k)); }
   for (const key of want) {
-    const kinds = key === 'brand' ? ['all'] : NEWSET ? ['hl'] : ['hl', '0', '1', '2', '3', '4'];
+    const kinds = key === 'brand' || key === 'today' ? ['all'] : NEWSET ? ['hl'] : ['hl', '0', '1', '2', '3', '4'];
     for (const k of kinds) {
-      const no = ALL.indexOf(key) + 1, name = key === 'brand' ? '0_DATASMITH_전체' : no + '_' + key + '_' + (NEWSET ? '새기능' : k === 'hl' ? '0_하이라이트' : (+k + 1) + '_기능');
+      const no = ALL.indexOf(key) + 1, name = key === 'today' ? '0_DATASMITH_오늘의_업데이트' : key === 'brand' ? '0_DATASMITH_전체' : no + '_' + key + '_' + (NEWSET ? '새기능' : k === 'hl' ? '0_하이라이트' : (+k + 1) + '_기능');
       await p.goto('file://' + path.join(ROOT, 'intro-media/src/reel.html') + '?s=' + key + '&k=' + k + (NEWSET ? '&set=new&len=30' : '')); await p.waitForTimeout(400);
       const total = await p.evaluate(() => TOTAL), n = Math.round(total * FPS);
       const fd = fs.mkdtempSync(path.join(require('os').tmpdir(), 'reel-'));
