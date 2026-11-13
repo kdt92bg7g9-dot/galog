@@ -187,27 +187,61 @@ const skin = std('#f3d3bb', .7), pants = std('#47526e', .85), shoe = std('#5b463
 const blushM = new THREE.MeshBasicMaterial({ color: 0xff9fb0, transparent: true, opacity: .35, depthWrite: false });
 const HAIRS = ['#4a3426', '#2e2622', '#7a5236'];
 function add(parent, geo, mat, p, s, r) { const m = new THREE.Mesh(geo, mat); if (p) m.position.set(...p); if (s !== undefined) (typeof s === 'number' ? m.scale.setScalar(s) : m.scale.set(...s)); if (r) m.rotation.set(...r); parent.add(m); return m; }
-function makeAvatar(coat, hat) {
-  const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
-  const cm = std(coat, .85), hm = std(hat, .9), legs = [], arms = [];
+/* 보호자 캐릭터: 둥근 머리·작은 몸(2등신 반) + 머리 모양·색·피부·옷·모자·안경 */
+const HAIR_STYLES = [['short', '짧은 머리'], ['bob', '단발'], ['long', '긴 머리'], ['pony', '묶은 머리'], ['bun', '올림 머리'], ['curly', '곱슬'], ['buzz', '아주 짧게']];
+const HAIR_COLS = ['#2e2622', '#4a3426', '#7a5236', '#b5834f', '#d9b27a', '#8a8a8a', '#e8e2d8', '#a8423a'];
+const SKINS = ['#f8dcc6', '#f3d3bb', '#e8bf9f', '#d6a47e', '#b47f5a', '#8a5a3c'];
+const PANTS = ['#47526e', '#2e3442', '#6a5a4a', '#c8b89a', '#e8e2d8', '#7a8a6a', '#a85a5a'];
+const HAT_TYPES = [['beanie', '털모자'], ['cap', '야구 모자'], ['band', '머리띠'], ['ribbon', '리본'], ['none', '없음']];
+function defaultLook(o) { return Object.assign({ coat: pick(COATS), hat: pick(HATS), hair: pick(['short', 'bob', 'long', 'pony']), hairC: pick(HAIR_COLS.slice(0, 4)), skin: SKINS[1], pants: PANTS[0], hatT: 'beanie', glasses: false }, o || {}); }
+function cleanLook(o) {
+  o = o || {}; const d = defaultLook();
+  return { coat: isHex(o.coat) ? o.coat : d.coat, hat: isHex(o.hat) ? o.hat : d.hat, hair: HAIR_STYLES.some(h => h[0] === o.hair) ? o.hair : 'short', hairC: isHex(o.hairC) ? o.hairC : HAIR_COLS[1],
+    skin: isHex(o.skin) ? o.skin : SKINS[1], pants: isHex(o.pants) ? o.pants : PANTS[0], hatT: HAT_TYPES.some(h => h[0] === o.hatT) ? o.hatT : 'beanie', glasses: !!o.glasses };
+}
+const HEMIG = new THREE.SphereGeometry(1, 20, 10, 0, TAU, 0, Math.PI / 2);
+function makeAvatar(lk) {
+  const L = cleanLook(lk), root = new THREE.Group(), body = new THREE.Group(); root.add(body);
+  const cm = std(L.coat, .8), hm = std(L.hat, .85), sk = std(L.skin, .65), hr = std(L.hairC, .55), pm = std(L.pants, .85), legs = [], arms = [];
   for (const s of [-1, 1]) {
-    const p = new THREE.Group(); p.position.set(s * .1, .52, 0); body.add(p);
-    add(p, CYL, pants, [0, -.24, 0], [.075, .48, .075]); add(p, SPH, shoe, [0, -.5, .03], [.08, .05, .12]); legs.push(p);
-    const a = new THREE.Group(); a.position.set(s * .26, 1.0, 0); a.rotation.z = s * .1; body.add(a);
-    add(a, CYL, cm, [0, -.2, 0], [.065, .42, .065]); add(a, SPH, skin, [0, -.43, 0], .055); arms.push(a);
+    const p = new THREE.Group(); p.position.set(s * .1, .36, 0); body.add(p);
+    add(p, CYL, pm, [0, -.16, 0], [.085, .32, .085]); add(p, SPH, shoe, [0, -.34, .035], [.095, .06, .13]); legs.push(p);
+    const a = new THREE.Group(); a.position.set(s * .25, .72, 0); a.rotation.z = s * .18; body.add(a);
+    add(a, CYL, cm, [0, -.14, 0], [.075, .3, .075]); add(a, SPH, sk, [0, -.31, 0], .065); arms.push(a);
   }
-  add(body, SPH, cm, [0, .82, 0], [.24, .3, .18]); add(body, SPH, cm, [0, .6, 0], [.21, .14, .16]);
-  add(body, RING, hm, [0, 1.07, 0], [.12, .12, .12], [Math.PI / 2, 0, 0]);
-  add(body, SPH, skin, [0, 1.3, 0], [.19, .2, .19]);
-  add(body, SPH, std(pick(HAIRS), .6), [0, 1.34, -.03], [.2, .17, .195]);
-  add(body, SPH, hm, [0, 1.43, 0], [.205, .12, .205]); add(body, SPH, hm, [0, 1.56, -.02], .05);
-  for (const s of [-1, 1]) { add(body, SPH, dark, [s * .068, 1.3, .175], .022); add(body, SPH, blushM, [s * .11, 1.25, .16], [.035, .022, .01]); }
+  add(body, SPH, cm, [0, .6, 0], [.26, .27, .21]); add(body, SPH, pm, [0, .4, 0], [.22, .1, .18]);
+  const HY = 1.06, R = .27;
+  add(body, SPH, sk, [0, HY, 0], [R, R * .96, R * .94]);
+  for (const s of [-1, 1]) add(body, SPH, sk, [s * R * .98, HY - .02, 0], [.05, .07, .04]);
+  // 머리카락
+  if (L.hair !== 'buzz') add(body, HEMIG, hr, [0, HY + .02, -.01], [R * 1.07, R * 1.02, R * 1.05], [-.25, 0, 0]);
+  else add(body, HEMIG, hr, [0, HY + .04, -.01], [R * 1.01, R * .9, R * 1.0], [-.3, 0, 0]);
+  if (L.hair === 'bob' || L.hair === 'long') { add(body, SPH, hr, [0, HY - .03, -.06], [R * 1.08, R * (L.hair === 'long' ? 1.25 : .95), R * .95]); }
+  if (L.hair === 'long') add(body, SPH, hr, [0, HY - .24, -.12], [R * .9, R * .7, R * .5]);
+  if (L.hair === 'pony') { add(body, SPH, hr, [0, HY + .08, -.29], [.09, .09, .09]); add(body, SPH, hr, [0, HY - .1, -.33], [.07, .18, .07], [.3, 0, 0]); }
+  if (L.hair === 'bun') add(body, SPH, hr, [0, HY + .27, -.06], .11);
+  if (L.hair === 'curly') for (let i = 0; i < 9; i++) { const a = i / 9 * TAU; add(body, SPH, hr, [Math.cos(a) * R * .85, HY + .1 + Math.sin(a * 2) * .03, Math.sin(a) * R * .8 - .03], .09); }
+  if (L.hair === 'short' || L.hair === 'curly' || L.hair === 'buzz') {} else add(body, SPH, hr, [0, HY + .12, R * .7], [R * .75, R * .22, R * .25]);
+  if (L.hair === 'short') add(body, SPH, hr, [R * .25, HY + .14, R * .72], [R * .5, R * .16, R * .2], [0, 0, -.3]);
+  // 얼굴
+  for (const s of [-1, 1]) {
+    add(body, SPH, dark, [s * .09, HY - .01, R * .9], [.032, .04, .02]);
+    add(body, SPH, std('#ffffff', .2), [s * .09 + .01, HY + .015, R * .93], .011);
+    add(body, SPH, blushM, [s * .15, HY - .07, R * .82], [.045, .028, .01]);
+  }
+  add(body, SPH, std('#c8786a', .6), [0, HY - .1, R * .9], [.03, .012, .01]);
+  if (L.glasses) { const gm = std('#3a3a3a', .4); for (const s of [-1, 1]) add(body, RING, gm, [s * .09, HY - .01, R * .96], [.055, .055, .03]); add(body, CYL, gm, [0, HY, R * .97], [.006, .05, .006], [0, 0, Math.PI / 2]); }
+  // 모자
+  if (L.hatT === 'beanie') { add(body, HEMIG, hm, [0, HY + .06, -.01], [R * 1.1, R * .95, R * 1.08], [-.2, 0, 0]); add(body, RING, hm, [0, HY + .07, 0], [R * 1.06, R * 1.04, R * .6], [Math.PI / 2 - .2, 0, 0]); add(body, SPH, std('#ffffff', .9), [0, HY + .33, -.07], .06); }
+  else if (L.hatT === 'cap') { add(body, HEMIG, hm, [0, HY + .07, -.01], [R * 1.08, R * .78, R * 1.06], [-.15, 0, 0]); add(body, SPH, hm, [0, HY + .08, R * .95], [R * .7, R * .05, R * .45]); }
+  else if (L.hatT === 'band') add(body, RING, hm, [0, HY + .1, 0], [R * 1.04, R * 1.04, R * .5], [Math.PI / 2 + .5, 0, 0]);
+  else if (L.hatT === 'ribbon') { const g = new THREE.Group(); g.position.set(R * .55, HY + .2, .02); g.rotation.z = -.5; body.add(g); add(g, SPH, hm, [-.06, 0, 0], [.07, .05, .03]); add(g, SPH, hm, [.06, 0, 0], [.07, .05, .03]); add(g, SPH, hm, [0, 0, 0], .03); }
   let ph = 0;
-  return { root, arms, update(dt, spd, t) { const run = clamp(spd / 3, 0, 1); ph += dt * (2 + spd * 2.6); const sw = Math.sin(ph) * .7 * run; legs[0].rotation.x = sw; legs[1].rotation.x = -sw; arms[0].rotation.x = -sw * .8; arms[1].rotation.x = sw * .8; body.position.y = Math.abs(Math.sin(ph)) * .05 * run + Math.sin(t * 1.6) * .005; } };
+  return { root, arms, update(dt, spd, t) { const run = clamp(spd / 3, 0, 1); ph += dt * (2.4 + spd * 3); const sw = Math.sin(ph) * .75 * run; legs[0].rotation.x = sw; legs[1].rotation.x = -sw; arms[0].rotation.x = -sw * .8; arms[1].rotation.x = sw * .8; body.position.y = Math.abs(Math.sin(ph)) * .05 * run + Math.sin(t * 1.6) * .006; body.rotation.z = Math.sin(ph) * .04 * run; } };
 }
 class Person {
-  constructor(coat, hat) { this.pos = new THREE.Vector3(); this.head = Math.PI; this.spd = 0; this.t = 0; this.coat = coat; this.hat = hat; this.shadow = makeShadow(.9); this.build(); }
-  build() { if (this.m) scene.remove(this.m.root); this.m = makeAvatar(this.coat, this.hat); scene.add(this.m.root); }
+  constructor(a, b) { this.pos = new THREE.Vector3(); this.head = Math.PI; this.spd = 0; this.t = 0; this.look = typeof a === 'object' ? cleanLook(a) : cleanLook({ coat: a, hat: b }); this.shadow = makeShadow(.85); this.build(); }
+  build() { if (this.m) scene.remove(this.m.root); this.m = makeAvatar(this.look); scene.add(this.m.root); }
   setVisible(v) { this.m.root.visible = v; this.shadow.visible = v; }
   tick(dt) { this.t += dt; const gy = groundY(this.pos.x, this.pos.z); this.pos.y = gy; this.m.root.position.set(this.pos.x, gy, this.pos.z); this.m.root.rotation.y = this.head; this.m.update(dt, this.spd, this.t); this.shadow.position.set(this.pos.x, gy + .03, this.pos.z); }
   remove() { scene.remove(this.m.root); scene.remove(this.shadow); }
@@ -299,6 +333,9 @@ function cleanPet(raw) {
   if (typeof raw.W === 'string') o.W = raw.W.replace(/[^cbpPmzt]/g, '').slice(0, 8);
   if (Array.isArray(raw.x)) o.x = raw.x.filter(v => X_KEYS.includes(v)).slice(0, 8);
   o.acc = ACC_KEYS.includes(raw.acc) ? raw.acc : 'none';
+  o.neck = EW.NECKS.some(a => a[0] === raw.neck) ? raw.neck : (raw.acc === 'bandana' || raw.acc === 'bowtie' ? raw.acc : 'collar');
+  o.cloth = EW.CLOTHES.some(a => a[0] === raw.cloth) ? raw.cloth : 'none';
+  o.clothC = isHex(raw.clothC) ? raw.clothC : '#9cc7f0';
   o.collar = isHex(raw.collar) ? raw.collar : '#ff7b7b';
   o.size = clamp(+raw.size || 1, .7, 1.35); o.seed = isFinite(+raw.seed) ? +raw.seed : 0;
   o.name = String(raw.name || '').trim().slice(0, 10);
@@ -312,7 +349,7 @@ function cleanPet(raw) {
 const stripPhoto = c => { const o = Object.assign({}, c); delete o.photo; return o; };
 function defaultPet() { const o = EW.resolve('dog', '믹스견 (중형)'); o.acc = 'halo'; o.collar = '#ff7b7b'; o.size = 1; o.seed = Math.round(rand(0, 99)); o.name = '콩이'; return o; }
 const MAX_PETS = 5;
-let P = { pets: null, cur: 0, pet: defaultPet(), me: { nick: pick(ADJ) + pick(NOUN) + Math.floor(rand(10, 99)), coat: pick(COATS), hat: pick(HATS) }, talk: { call: '엄마', snack: '', play: '' } };
+let P = { pets: null, cur: 0, pet: defaultPet(), me: Object.assign({ nick: pick(ADJ) + pick(NOUN) + Math.floor(rand(10, 99)) }, defaultLook()), talk: { call: '엄마', snack: '', play: '' } };
 let hasLocal = false;
 if (!P.pets) { P.pets = [P.pet]; P.cur = 0; }
 try {
@@ -327,7 +364,7 @@ function applyProfile(s) {
   const me = s.me || {}, talk = s.talk || {}, pets = petsFrom(s), cur = clamp(+s.cur || 0, 0, pets.length - 1);
   return {
     pets, cur, pet: pets[cur], isPublic: !!s.isPublic, pid: typeof s.pid === 'string' && /^[0-9a-f-]{36}$/.test(s.pid) ? s.pid : null,
-    me: { nick: String(me.nick || '보호자').slice(0, 14), coat: isHex(me.coat) ? me.coat : pick(COATS), hat: isHex(me.hat) ? me.hat : pick(HATS) },
+    me: Object.assign({ nick: String(me.nick || '보호자').slice(0, 14) }, cleanLook(me)),
     talk: { call: String(talk.call || '엄마').slice(0, 10), snack: String(talk.snack || '').slice(0, 12), play: String(talk.play || '').slice(0, 12) }
   };
 }
@@ -352,7 +389,7 @@ async function loadAccount() {
     const { data, error } = await sb.from('everwalk_profiles').select('nickname,owner_call,look,pet,memory,hidden,is_public,pub_id,photos').eq('user_id', session.user.id).maybeSingle();
     if (!error && data) {
       const ph = Array.isArray(data.photos) ? data.photos : [], pl = [data.pet].concat(data.pet && Array.isArray(data.pet.more) ? data.pet.more : []).map((x, i) => Object.assign({}, x, ph[i] ? { photo: ph[i] } : {}));
-      P = applyProfile({ pets: pl, isPublic: data.is_public, pid: data.pub_id, cur: data.pet && data.pet.cur, me: { nick: data.nickname, coat: data.look && data.look.coat, hat: data.look && data.look.hat }, talk: { call: data.owner_call, snack: data.memory && data.memory.snack, play: data.memory && data.memory.play } });
+      P = applyProfile({ pets: pl, isPublic: data.is_public, pid: data.pub_id, cur: data.pet && data.pet.cur, me: Object.assign({}, data.look || {}, { nick: data.nickname }), talk: { call: data.owner_call, snack: data.memory && data.memory.snack, play: data.memory && data.memory.play } });
       hiddenByAdmin = !!data.hidden; hasLocal = true; savedKey = profKey();
       try { localStorage.setItem(LS_KEY, JSON.stringify(packP())); } catch (e) { }
     }
@@ -361,7 +398,7 @@ async function loadAccount() {
 async function saveToAccount(silentOk) {
   if (!sb || !session) return false;
   if (bad(P.me.nick) || P.pets.some(x => bad(x.name))) { toast('이름에 쓸 수 없는 말이 있습니다. 고친 뒤 다시 눌러 주시길 바랍니다.', 4200); return false; }
-  const row = { user_id: session.user.id, nickname: P.me.nick || '보호자', owner_call: P.talk.call || null, look: { coat: P.me.coat, hat: P.me.hat }, pet: Object.assign(stripPhoto(P.pets[0]), { more: P.pets.slice(1).map(stripPhoto), cur: P.cur }), memory: { snack: P.talk.snack, play: P.talk.play }, is_public: !!P.isPublic, photos: P.pets.map(x => x.photo || null) };
+  const row = { user_id: session.user.id, nickname: P.me.nick || '보호자', owner_call: P.talk.call || null, look: cleanLook(P.me), pet: Object.assign(stripPhoto(P.pets[0]), { more: P.pets.slice(1).map(stripPhoto), cur: P.cur }), memory: { snack: P.talk.snack, play: P.talk.play }, is_public: !!P.isPublic, photos: P.pets.map(x => x.photo || null) };
   const { error } = await sb.from('everwalk_profiles').upsert(row, { onConflict: 'user_id' });
   if (!error) { try { const r = await sb.from('everwalk_profiles').select('pub_id').eq('user_id', session.user.id).maybeSingle(); if (r.data) { P.pid = r.data.pub_id; try { localStorage.setItem(LS_KEY, JSON.stringify(packP())); } catch (e) { } } } catch (e) { } loadPublic(); }
   if (error) { console.warn('everwalk save', error); toast('저장하지 못했습니다. 연결을 확인하고 다시 눌러 주시길 바랍니다.', 4200); return false; }
@@ -396,7 +433,7 @@ $('#saveBtn').addEventListener('click', async () => {
 /* ---------------- 상태 ---------------- */
 let state = 'intro', stT = 0, crossed = false;
 const npcs = [];
-const player = new Person(P.me.coat, P.me.hat); player.setVisible(false);
+const player = new Person(P.me); player.setVisible(false);
 let myPet = null, preview = null, myPets = [];
 const compLabels = [];
 const myLabel = mkLabel(), myPetLabel = mkLabel(), myBubble = mkLabel(), petBubble = mkLabel();
@@ -1020,10 +1057,18 @@ function buildSetupUI() {
   buildPetPick(); buildCardUI();
   $('#petName').value = P.pet.name || ''; $('#nick').value = P.me.nick; $('#snack').value = P.talk.snack; $('#play').value = P.talk.play;
   $('#callIn').value = EW.CALLS.includes(P.talk.call) ? '' : P.talk.call;
-  chips($('#species'), EW.ORDER.map(k => [k, EW.SPECIES[k].n]), v => P.pet.sp === v, v => { const keep = { name: P.pet.name, acc: P.pet.acc, collar: P.pet.collar, seed: P.pet.seed }; P.pet = Object.assign(EW.resolve(v, EW.LIST[v][0].name), keep, { size: 1 }); P.pets[P.cur] = P.pet; $('#bsearch').value = ''; buildBreeds(); buildLookUI(); buildCoatUI(); changed(); });
+  chips($('#species'), EW.ORDER.map(k => [k, EW.SPECIES[k].n]), v => P.pet.sp === v, v => { const keep = { name: P.pet.name, acc: P.pet.acc, collar: P.pet.collar, seed: P.pet.seed, neck: P.pet.neck, cloth: P.pet.cloth, clothC: P.pet.clothC, card: P.pet.card, photo: P.pet.photo, hasPhoto: P.pet.hasPhoto }; P.pet = Object.assign(EW.resolve(v, EW.LIST[v][0].name), keep, { size: 1 }); P.pets[P.cur] = P.pet; $('#bsearch').value = ''; buildBreeds(); buildLookUI(); buildCoatUI(); changed(); });
   buildBreeds(); buildLookUI(); buildCoatUI();
   chips($('#calls'), EW.CALLS.map(c => [c, c]), v => P.talk.call === v, v => { P.talk.call = v; $('#callIn').value = ''; saveLocal(); });
-  swatches($('#coat'), COATS, () => P.me.coat, v => { P.me.coat = v; saveLocal(); });
+  const meSet = (k2, v) => { P.me[k2] = v; saveLocal(); player.look = cleanLook(P.me); player.build(); player.setVisible(setupFocus === 'me'); };
+  swatches($('#coat'), COATS, () => P.me.coat, v => meSet('coat', v));
+  chips($('#hair'), HAIR_STYLES, v => P.me.hair === v, v => meSet('hair', v));
+  swatches($('#hairC'), HAIR_COLS, () => P.me.hairC, v => meSet('hairC', v));
+  swatches($('#skin'), SKINS, () => P.me.skin, v => meSet('skin', v));
+  swatches($('#pants'), PANTS, () => P.me.pants, v => meSet('pants', v));
+  chips($('#hatT'), HAT_TYPES, v => P.me.hatT === v, v => meSet('hatT', v));
+  swatches($('#hatC'), HATS.concat(['#f4a6a0', '#9cc7f0', '#56628a', '#e05a4a']), () => P.me.hat, v => meSet('hat', v));
+  chips($('#glasses'), [['n', '없음'], ['y', '안경']], v => (P.me.glasses ? 'y' : 'n') === v, v => meSet('glasses', v === 'y'));
 }
 function buildPetPick() {
   const box = $('#petPick'); box.innerHTML = '';
@@ -1063,7 +1108,7 @@ function buildBreeds() {
   const q = $('#bsearch').value.trim().replace(/\s+/g, ''), all = EW.LIST[P.pet.sp] || [];
   const list = all.filter(b => !q || b.name.replace(/\s+/g, '').includes(q));
   $('#bcount').textContent = all.length + '종';
-  chips($('#breeds'), list.map(b => [b.name, b.name]), v => P.pet.br === v, v => { const keep = { name: P.pet.name, acc: P.pet.acc, collar: P.pet.collar, seed: P.pet.seed, size: P.pet.size }; P.pet = Object.assign(EW.resolve(P.pet.sp, v), keep); P.pets[P.cur] = P.pet; buildLookUI(); buildCoatUI(); changed(); });
+  chips($('#breeds'), list.map(b => [b.name, b.name]), v => P.pet.br === v, v => { const keep = { name: P.pet.name, acc: P.pet.acc, collar: P.pet.collar, seed: P.pet.seed, size: P.pet.size, neck: P.pet.neck, cloth: P.pet.cloth, clothC: P.pet.clothC, card: P.pet.card, photo: P.pet.photo, hasPhoto: P.pet.hasPhoto }; P.pet = Object.assign(EW.resolve(P.pet.sp, v), keep); P.pets[P.cur] = P.pet; buildLookUI(); buildCoatUI(); changed(); });
 }
 function buildLookUI() {
   const k = kind(), box = $('#sliders'); box.innerHTML = '';
@@ -1078,6 +1123,12 @@ function buildLookUI() {
   $('#tailWrap').classList.toggle('hidden', k !== 'quad' && k !== 'rodent'); chips($('#tails'), EW.TAILS, v => P.pet.T === v, v => { P.pet.T = v; changed(); });
   $('#extraWrap').classList.toggle('hidden', k !== 'quad'); chips($('#extras'), EW.EXTRAS, v => (P.pet.x || []).includes(v), v => { const x = new Set(P.pet.x || []); x.has(v) ? x.delete(v) : x.add(v); P.pet.x = [...x]; changed(); }, true);
   chips($('#acc'), EW.ACCS, v => P.pet.acc === v, v => { P.pet.acc = v; changed(); });
+  const noNeck = k === 'fish' || k === 'turtle', noCloth = noNeck || k === 'bird' || k === 'lizard';
+  $('#neckWrap').classList.toggle('hidden', noNeck || k === 'bird'); $('#collarWrap').classList.toggle('hidden', noNeck || k === 'bird');
+  $('#clothWrap').classList.toggle('hidden', noCloth);
+  chips($('#neck'), EW.NECKS, v => (P.pet.neck || 'collar') === v, v => { P.pet.neck = v; changed(); });
+  chips($('#cloth'), EW.CLOTHES, v => (P.pet.cloth || 'none') === v, v => { P.pet.cloth = v; changed(); });
+  swatches($('#clothC'), ['#9cc7f0', '#f4a6a0', '#ffd28a', '#a8d8b0', '#c7b3f0', '#ffffff', '#56628a', '#e05a4a', '#f2c94c', '#2e3442'], () => P.pet.clothC || '#9cc7f0', v => { P.pet.clothC = v; changed(); });
   swatches($('#collar'), COLLARS, () => P.pet.collar, v => { P.pet.collar = v; changed(); });
 }
 function buildCoatUI() {
@@ -1106,7 +1157,10 @@ $('#callIn').addEventListener('input', e => { const v = e.target.value.trim().sl
 document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
   document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', x === b));
   document.querySelectorAll('.sheet section').forEach(s => s.classList.toggle('hidden', s.dataset.p !== b.dataset.t));
+  setupFocus = b.dataset.t === 'me' ? 'me' : 'pet';
+  if (state === 'setup') { player.look = cleanLook(P.me); player.build(); player.setVisible(setupFocus === 'me'); preview && preview.setVisible(setupFocus !== 'me'); if (setupFocus === 'me') { player.pos.set(PREV.x, 0, PREV.z); player.head = .3; } }
 }));
+let setupFocus = 'pet';
 
 /* ---------------- 화면 전환 ---------------- */
 const PREV = { x: 0, z: 46.5 };
@@ -1126,6 +1180,7 @@ function toSetup() {
     player.setVisible(false);
     [myLabel, myPetLabel, myBubble, petBubble].forEach(l => l.style.display = 'none');
     hasLocal = true; saveLocal();
+    setupFocus = 'pet'; document.querySelectorAll('.tabs button').forEach((x, i) => x.setAttribute('aria-selected', i === 0)); document.querySelectorAll('.sheet section').forEach(sc => sc.classList.toggle('hidden', sc.dataset.p !== 'kind'));
     buildSetupUI(); applyViewOffset(); fade(false);
   }, 800);
 }
@@ -1135,7 +1190,7 @@ function toWalk() {
   saveLocal(); fade(true);
   setTimeout(() => {
     preview.setVisible(false); $('#setup').classList.add('hidden');
-    player.coat = P.me.coat; player.hat = P.me.hat; player.build(); player.setVisible(true);
+    player.look = cleanLook(P.me); player.build(); player.setVisible(true);
     while (myPets.length > P.pets.length) { myPets.pop().remove(); }
     P.pets.forEach((c, i) => { if (!myPets[i]) myPets[i] = new Pet({ ...c }); else myPets[i].build({ ...c }); myPets[i].setVisible(true); myPets[i].owner = { kind: 'mine' }; });
     while (compLabels.length < myPets.length) compLabels.push(mkLabel());
@@ -1169,7 +1224,7 @@ function joinTogether() {
     chan.subscribe(st => { chanReady = st === 'SUBSCRIBED'; if (chanReady) trackMe(); });
   } catch (e) { chan = null; }
 }
-function trackMe() { if (!chan || !chanReady) return; chan.track({ n: P.me.nick, c: P.me.coat, h: P.me.hat, pet: stripPhoto(P.pets[0]), pets: P.pets.map(stripPhoto), pid: P.isPublic && savedKey ? P.pid : null }).catch(() => { }); }
+function trackMe() { if (!chan || !chanReady) return; chan.track({ n: P.me.nick, c: P.me.coat, h: P.me.hat, lk: cleanLook(P.me), pet: stripPhoto(P.pets[0]), pets: P.pets.map(stripPhoto), pid: P.isPublic && savedKey ? P.pid : null }).catch(() => { }); }
 const r2 = v => Math.round(v * 100) / 100;
 function sendPos(now) {
   if (!chanReady || now - lastSent < 160) return; lastSent = now;
@@ -1182,10 +1237,10 @@ class Remote {
     const nick = String(pr.n || '산책하는 사람').slice(0, 14), coat = isHex(pr.c) ? pr.c : '#c7b3f0', hat = isHex(pr.h) ? pr.h : '#ffffff';
     const pets = (Array.isArray(pr.pets) && pr.pets.length ? pr.pets : [pr.pet]).filter(Boolean).slice(0, MAX_PETS).map(cleanPet);
     if (bad(nick) || pets.some(x => bad(x.name))) return false;
-    const k = JSON.stringify([coat, hat, pets]);
+    const look = cleanLook(pr.lk && typeof pr.lk === 'object' ? pr.lk : { coat, hat }); const k = JSON.stringify([look, pets]);
     if (k !== this.key) {
       this.key = k;
-      if (!this.person) this.person = new Person(coat, hat); else { this.person.coat = coat; this.person.hat = hat; this.person.build(); }
+      if (!this.person) this.person = new Person(look); else { this.person.look = look; this.person.build(); }
       while (this.pets.length > pets.length) { this.pets.pop().remove(); this.plbls.pop().remove(); }
       pets.forEach((c, i) => { if (!this.pets[i]) { this.pets[i] = new Pet(c); this.plbls[i] = mkLabel(); } else this.pets[i].build(c); const l = this.plbls[i]; l.innerHTML = ''; if (c.name) { const t = document.createElement('span'); t.className = 'ptag'; t.textContent = c.name; l.appendChild(t); } });
       this.placed = false;
@@ -1255,9 +1310,12 @@ function frame() {
     if (stT > 4.6) showIntroTitle();
   } else if (state === 'setup') {
     preview.steer(preview.pos.x, preview.pos.z, 0, dt); preview.happy = .2; preview.tick(dt);
+    if (setupFocus === 'me') { player.spd = 0; player.tick(dt); const R2 = 3.6; camera.position.set(PREV.x + Math.sin(previewYaw) * R2, player.pos.y + 1.05, PREV.z + Math.cos(previewYaw) * R2); camera.lookAt(PREV.x, player.pos.y + .68, PREV.z); }
+    else {
     const hgt = preview.m.labelH, mid = (preview.m.hover || 0) + hgt * .5, R = .35 + Math.max(hgt, .25) * 2.5, gy = preview.pos.y;
     camera.position.set(PREV.x + Math.sin(previewYaw) * R, gy + mid + R * .32, PREV.z + Math.cos(previewYaw) * R);
     camera.lookAt(PREV.x, gy + mid, PREV.z);
+    }
   } else if (state === 'cross') {
     const u = clamp(stT / 10.5, 0, 1), z = lerp(BR_Z0 + 2, BR_Z1 - 6, u);
     player.pos.x = 0; player.pos.z = z; player.head = Math.PI; player.spd = u < 1 ? 4.7 : 0; player.tick(dt);
@@ -1326,7 +1384,7 @@ function frame() {
   if (settings.open === false) { $('#closed').classList.remove('hidden'); }
   const notice = typeof settings.notice === 'string' ? settings.notice.trim() : '';
   if (notice) { $('#notice').textContent = notice.slice(0, 200); $('#notice').classList.remove('hidden'); }
-  player.coat = P.me.coat; player.hat = P.me.hat; player.build(); player.setVisible(false);
+  player.look = cleanLook(P.me); player.build(); player.setVisible(false);
   updateSaveBar(); loadPublic();
   const l = $('#loading'); l.style.opacity = 0; setTimeout(() => l.remove(), 900);
 })();

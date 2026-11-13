@@ -402,7 +402,9 @@
     rabbit: [['up', '쫑긋'], ['half', '한쪽 접힘'], ['lop', '늘어짐']], rodent: [['round', '동글'], ['petal', '꽃잎'], ['biground', '큰 동글']] };
   var TAILS = [['straight', '곧은'], ['plume', '깃털'], ['otter', '굵은'], ['curl', '말린'], ['bushy', '풍성한 말린'], ['sickle', '낫 모양'], ['whip', '가는'], ['pom', '방울'], ['stub', '짧은'], ['cat', '고양이'], ['catfluffy', '풍성한 고양이'], ['bob', '짧은 꼬리'], ['ferret', '긴'], ['pig', '돼지 꼬리'], ['none', '없음']];
   var EXTRAS = [['beard', '수염'], ['brows', '눈썹 털'], ['topknot', '정수리 털'], ['mane', '목 갈기'], ['bighead', '둥근 머리털']];
-  var ACCS = [['none', '없음'], ['ribbon', '리본'], ['crown', '꽃화관'], ['halo', '천사링'], ['bandana', '반다나'], ['bowtie', '나비넥타이']];
+  var ACCS = [['none', '없음'], ['ribbon', '리본'], ['flower', '꽃 한 송이'], ['crown', '꽃화관'], ['halo', '천사링'], ['beanie', '털모자'], ['cap', '야구 모자']];
+  var NECKS = [['collar', '목걸이'], ['bell', '방울 목걸이'], ['bandana', '반다나'], ['scarf', '목도리'], ['bowtie', '나비넥타이'], ['none', '없음']];
+  var CLOTHES = [['none', '없음'], ['tee', '티셔츠'], ['hoodie', '후드티'], ['sweater', '줄무늬 스웨터'], ['raincoat', '비옷'], ['harness', '하네스']];
   var CALLS = ['엄마', '아빠', '언니', '누나', '형', '오빠', '할머니', '할아버지', '이모', '삼촌', '고모', '보호자'];
 
   function parse(str) {
@@ -575,6 +577,6 @@
   EVENTS.patted = ['처음 보는 손인데 따뜻해.', '고마워. 우리 가족한테도 자랑할래.', '안녕. 쓰다듬어 줘서 고마워.'];
   var QUICK = ['보고 싶었어', '미안해', '사랑해', '잘 지내?', '이제 안 아파?', '고마워', '다시 만나자', '새 친구가 생겼어'];
 
-  window.EW = { SPECIES: SPECIES, ORDER: ORDER, LIST: LIST, PATS: PATS, WHITES: WHITES, EARS: EARS, TAILS: TAILS, EXTRAS: EXTRAS, ACCS: ACCS, CALLS: CALLS,
+  window.EW = { SPECIES: SPECIES, ORDER: ORDER, LIST: LIST, PATS: PATS, WHITES: WHITES, EARS: EARS, TAILS: TAILS, EXTRAS: EXTRAS, ACCS: ACCS, NECKS: NECKS, CLOTHES: CLOTHES, CALLS: CALLS,
     parse: parse, resolve: resolve, TALK: TALK, PLAYS: PLAYS, PLAY_NAME: PLAY_NAME, PERSONA: PERSONA, SNACKS: SNACKS, SNACK_COL: SNACK_COL, FALLBACK: FALLBACK, AMBIENT: AMBIENT, EVENTS: EVENTS, QUICK: QUICK };
 })();
