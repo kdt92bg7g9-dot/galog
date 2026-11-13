@@ -448,7 +448,7 @@
     var tr = L.trend.sort(function (a, b) { return b.at - a.at; }).map(function (x) {
       var d = dayDiff(new Date(x.at).toISOString(), now), when = d === 0 ? '오늘' : d === 1 ? '어제' : d + '일 전';
       var tail = Math.abs(x.pct) < 5 ? '평소와 비슷했습니다.' : x.pct > 0 ? '평소보다 약 ' + x.pct + '% 많았습니다.' + (x.pct > 40 ? ' 한 번에 많이 늘리면 다칠 수 있으니 회복을 넉넉히 두시길 바랍니다.' : ' 이렇게 조금씩 늘려 가는 것이 근육 발달에 도움이 되는 것으로 알려져 있습니다.') : '평소보다 약 ' + Math.abs(x.pct) + '% 적었습니다.';
-      return '<li><b>' + esc(x.part) + '</b> — ' + when + ' 한 ' + (x.vol ? '운동량(횟수 × 무게)' : '세트 수') + '이 ' + tail + ' <span class="ldn">지난 ' + x.n + '번 평균과 비교</span></li>';
+      return '<li>' + (S.uname ? esc(S.uname) + '님의 ' : '') + '<b>' + esc(x.part) + '</b> — ' + when + ' 한 ' + (x.vol ? '운동량(횟수 × 무게)' : '세트 수') + '이 ' + tail + ' <span class="ldn">지난 ' + x.n + '번 평균과 비교</span></li>';
     }).join('');
     return '<div class="card"><div class="wkh"><h2>운동량 분석 <span class="rvtag">참고용</span></h2><details class="wki"><summary aria-label="자세히">i</summary><p class="sub">최근 7일의 부위별 세트 수를 일반적으로 알려진 범위(부위마다 주 ' + LOAD_LO + '~' + LOAD_HI + '세트)와 견주고, 운동 시간을 일반 성인 권장 활동량(주 ' + LOAD_MIN + '분)과 견줍니다. 「평소」는 같은 부위의 지난 운동(최대 5번) 평균입니다. 알맞은 양은 경력·나이·컨디션에 따라 다르며, 근육이 얼마나 자랄지는 예측하지 않습니다. 의학적 판단이 아닙니다.</p></details></div>'
       + '<div class="ldm"><div><b class="num">' + L.min + '분</b><small> / 주 ' + LOAD_MIN + '분</small></div><div class="ldb"><i class="' + (mp >= 100 ? 'l2' : 'l1') + '" style="width:' + Math.max(L.min ? 3 : 0, mp) + '%"></i></div><small>' + (mp >= 100 ? '이번 주 권장 활동량을 채웠습니다.' : '권장 활동량의 ' + mp + '% — ' + (LOAD_MIN - L.min) + '분 남았습니다.') + '</small></div>'
@@ -1371,6 +1371,7 @@
       var s = r && r.data && r.data.session;
       if (!s) { location.replace('/login.html?next=' + encodeURIComponent(location.pathname)); return; }
       S.uid = s.user.id;
+      try { var umd = s.user.user_metadata || {}; S.uname = String(umd.display_name || umd.full_name || umd.name || '').trim().slice(0, 20); } catch (eNm) { S.uname = ''; }   /* 분석 문장의 「이름님」 — 가입 때 적은 이름만(없으면 이름 없이) */
       return loadAll().then(function () { if (resume()) { var ok = S.sessions.some(function (x) { return x.id === S.draft.sid && !x.ended_at; }); if (!ok) { S.draft = null; lsDel(DRAFT_KEY); } } render(); if (X('WK_BODY') && WK_BODY.welcome) setTimeout(WK_BODY.welcome, 900); });
     }).catch(fail);
   }

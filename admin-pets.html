@@ -49,7 +49,10 @@ body.embed .tag{display:none}
     <div class="card"><div class="row" id="svrow"></div><div class="kp" id="svkp" style="margin-top:12px"></div></div>
     <div class="card" id="lkcard"><h2>가족 연결 점검</h2><p class="sub">「함께 쓰기」로 서로 연결하고 Pet 공유를 켰는데, 공동 보호자 연결이 비어 있는 가족을 찾습니다. 비어 있으면 한 카드로 묶이지 않고 공동 보호자 알림도 가지 않습니다. 「다시 맞추기」는 기존 연결 함수를 다시 돌릴 뿐 기록은 지우지 않습니다.</p>
       <div class="row"><button id="lk" type="button">점검하기</button><button class="primary" id="lkfix" type="button" style="display:none">다시 맞추기</button><span class="msg" id="lkmsg" role="status"></span></div>
-      <div id="lkout" class="sub" style="margin-top:10px"></div></div>
+      <div id="lkout" class="sub" style="margin-top:10px"></div>
+      <h2 style="margin-top:18px">연결 · 해제 기록</h2><p class="sub">「함께 쓰기」에서 연결을 맺거나 끊은 때, 서비스 공유를 켜거나 끈 때를 남깁니다(기록을 넣은 뒤부터). 1년이 지나면 자동으로 지워지고, 탈퇴한 사람의 줄은 함께 지워집니다.</p>
+      <div class="row" style="margin-top:8px"><button id="lg" type="button">기록 보기</button><label class="sub"><input type="checkbox" id="lgpet" checked> Pet 관련만</label><span class="msg" id="lgmsg" role="status"></span></div>
+      <div id="lgout" style="margin-top:8px"></div></div>
     <div class="card">
       <div class="row">
         <input id="q" type="search" placeholder="이름 · 품종 · 별명 · 이메일 검색" style="flex:1;min-width:200px;font:inherit;font-size:13px;padding:10px 12px;border:1px solid var(--hair);background:var(--coal);color:var(--white);border-radius:0" autocomplete="off">
@@ -113,10 +116,16 @@ async function loadPet(){
   if(r.error){$('msg').className='msg bad';$('msg').textContent='불러오지 못했습니다 — '+r.error.message+' (SQL 1066 실행 여부를 확인해 주시길 바랍니다)';return}
   $('msg').textContent='';var d=r.data||{};total=d.total||0;var rows=d.rows||[];
   CNT.pet=total;renderFilter();
+  /* 앱 안 번호가 같은 아이가 다른 가족에도 있으면 「사본」으로 표시합니다(SQL 1130 전에는 표시 없음) */
+  var COPY=[];try{var cp=await sb.rpc('admin_pet_copies');if(!cp.error)COPY=cp.data||[]}catch(e){}
+  function copyOf(p){var g=(p.guardians||[]).map(function(u){return u.email}).sort().join(','),nm=String(p.name||'').toLowerCase();
+    var mine=COPY.filter(function(c){return c.name===nm&&(c.emails||[]).slice().sort().join(',')===g})[0];if(!mine)return '';
+    var oth=COPY.filter(function(c){return c.pid===mine.pid&&c!==mine}).map(function(c){return (c.emails||[]).join(', ')});
+    return oth.length?'<p class="sub" style="margin:6px 0 0;padding:6px 10px;border:1px solid #E3A08F;border-radius:8px;color:#E3A08F">같은 아이의 사본(연결 끊김) — 같은 아이가 '+esc(oth.join(' / '))+' 쪽에도 있습니다. 예전에 함께 쓰다가 연결이나 Pet 공유가 끊기면 이렇게 따로 보입니다. 아래 「연결 · 해제 기록」에서 때를 확인할 수 있습니다.</p>':''}
   $('cnt').textContent='전체 '+total.toLocaleString('ko-KR')+'마리 (같은 가족이 함께 돌보는 아이는 한 줄로 묶었습니다)';
   $('list').innerHTML=rows.length?rows.map(function(p){
     var g=p.guardians||[];
-    return '<div class="pc"><h3>'+esc(p.name)+'<small>'+esc(SP[p.species]||p.species||'-')+' · 보호자 '+g.length+'명 · '+stBadge(p.status,p.last_saved)+'</small></h3>'+staleNote(p.status,p.last_saved)+'<dl>'
+    return '<div class="pc"><h3>'+esc(p.name)+'<small>'+esc(SP[p.species]||p.species||'-')+' · 보호자 '+g.length+'명 · '+stBadge(p.status,p.last_saved)+'</small></h3>'+staleNote(p.status,p.last_saved)+copyOf(p)+'<dl>'
      +[['품종',p.breed||'-'],['나이',age(p.birth)+(p.birth?' ('+p.birth+')':'')],['성별',(p.sex||'-')+(p.neutered===true?' · 중성화':'')],['체중 / 목표',(p.weight!=null?p.weight+'kg':'-')+' / '+(p.target_weight!=null?p.target_weight+'kg':'-')],['알러지',tags(p.allergies)],['건강 상태',tags(p.conditions)]]
       .map(function(x){return '<div><dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd></div>'}).join('')+'</dl>'
      +'<div class="gd"><b>보호자 (일부 가림)</b>'+g.map(function(u){return '<div><span>'+esc(u.role)+'</span>'+esc(u.name)+' · '+esc(u.email)+'</div>'}).join('')+'</div></div>';
@@ -141,6 +150,17 @@ async function lkFix(){
   if(r.error){$('lkmsg').className='msg bad';$('lkmsg').textContent='실패했습니다 — '+r.error.message;return}
   var d=r.data||{};$('lkmsg').textContent='맞춘 쌍 '+(d.fixed||0)+' · 남은 쌍 '+(d.remaining||0);lkAudit();
 }
+var LGK={'link.request':'연결 요청','link.accept':'연결 수락','link.remove':'연결 끊음','share.on':'공유 켬','share.off':'공유 끔'},LGS={pet:'Pet',asset:'Asset',cv:'CV',workout:'Workout',envelope:'Envelope',business:'Business',calendar:'홈 캘린더'};
+async function lgLoad(){
+  $('lgmsg').className='msg';$('lgmsg').textContent='불러오는 중입니다';
+  var r=await sb.rpc('admin_link_log',{p_service:$('lgpet').checked?'pet':null,p_limit:100});
+  if(r.error){$('lgmsg').className='msg bad';$('lgmsg').textContent='불러오지 못했습니다 — SQL 1130 실행 전이면 실행 뒤에 보입니다';return}
+  var d=r.data||[];$('lgmsg').textContent='';
+  $('lgout').innerHTML=d.length?'<div class="tw"><table><thead><tr><th>때</th><th>무엇을</th><th>누가</th><th>상대</th><th>누른 쪽</th></tr></thead><tbody>'+d.map(function(x){
+    var t='';try{t=new Date(x.at).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',year:'2-digit',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){}
+    return '<tr><td>'+esc(t)+'</td><td>'+esc((x.service_key?(LGS[x.service_key]||x.service_key)+' ':'')+(LGK[x.kind]||x.kind))+'</td><td>'+esc(x.who)+'</td><td>'+esc(x.other||'-')+'</td><td>'+esc(x.by_who)+'</td></tr>'}).join('')+'</tbody></table></div>':'<p class="sub">아직 기록이 없습니다. 기록을 넣은 뒤의 연결·해제부터 남습니다.</p>';
+}
+$('lg').onclick=lgLoad;
 $('lk').onclick=lkAudit;$('lkfix').onclick=lkFix;
 $('go').onclick=function(){off=0;load()};$('q').addEventListener('keydown',function(e){if(e.key==='Enter'){off=0;load()}});
 $('prev').onclick=function(){off=Math.max(0,off-PAGE);load()};$('next').onclick=function(){off+=PAGE;load()};
