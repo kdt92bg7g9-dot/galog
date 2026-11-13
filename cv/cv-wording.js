@@ -38,6 +38,28 @@
     [/\b(?:Led|Built|Launched|Designed|Developed|Delivered|Increased|Reduced|Improved|Automated|Optimized|Achieved|Managed|Created|Drove|Shipped|Won|Saved)\b/g, '한 일이 분명히 드러나는 동사입니다']
   ];
 
+  /* 「이런 문구는 어떨까요?」 — 걸린 말에 맞춰 바꿔 쓸 문구를 추천합니다(2026-11-13 대표 지시).
+     [걸린 말 검사, 추천 문구들, 누르면 그 자리에 넣을지]. ○ 는 이용자가 실제 내용으로 채우는 자리입니다(없는 숫자를 지어내지 않게).
+     문장 전체를 다시 써야 하는 경우는 넣지 않고 보기로만 보여 줍니다. */
+  var SUG = [
+    [/^(열심히|성실히|성실하게)$/, ['○개월 동안 꾸준히', '주 ○회 이상', '기한 안에 빠짐없이'], 1],
+    [/최선을 다/, ['○건을 기한 안에 마쳤습니다', '목표 대비 ○%를 달성했습니다'], 1],
+    [/노력/, ['○를 ○%까지 끌어올렸습니다', '○건을 직접 개선했습니다'], 1],
+    [/^(다양한|여러 ?가지|많은|다수의|수많은|각종)$/, ['○건의', '○개 분야의', '○명 규모의'], 1],
+    [/도왔|도와|보조|서포트/, ['담당했습니다', '○ 부분을 맡았습니다', '지원해 ○를 ○% 줄였습니다'], 1],
+    [/참여/, ['담당했습니다', '설계했습니다', '○ 역할을 수행했습니다'], 1],
+    [/것 같|생각|편입니다/, ['「향상된 것 같습니다」 → 「○% 향상되었습니다」', '「잘 맞는다고 생각합니다」 → 「○ 경험이 이 직무와 맞습니다」'], 0],
+    [/책임감|성실한|열정|꼼꼼한|긍정적인|적극적인|도전적인|소통|친화력/, ['마감을 ○회 연속 지켰습니다', '오류 ○건을 미리 찾아 고쳤습니다', '○개 부서와 협업해 일정을 ○일 줄였습니다'], 0],
+    [/배우|성장|경험을? 쌓/, ['○ 경험을 살려 ○에 기여하겠습니다', '○를 익혀 ○ 업무에 바로 쓰겠습니다'], 1],
+    [/^잘|능숙|자신 ?있/, ['○년간 사용했습니다', '○로 ○를 만들었습니다', '○ 자격을 갖고 있습니다'], 1],
+    [/최고의|완벽|누구보다|무엇이든|뭐든/, ['「최고의 성과」 → 「목표 대비 ○% 달성」', '「누구보다 빠르게」 → 「평균보다 ○일 빠르게」'], 0],
+    [/했어요|했구요|했고요|했음|했었음|하였음/, ['했습니다'], 1],
+    [/^스펙$/, ['경력', '자격', '역량'], 1],
+    [/^(responsible for|worked on)$/i, ['Led', 'Built', 'Delivered'], 1],
+    [/^(helped( with| to)?|assisted( with| in)?|participated in)$/i, ['Supported', 'Contributed to', 'Drove'], 1]
+  ];
+  function sugFor(word) { for (var i = 0; i < SUG.length; i++) if (SUG[i][0].test(word)) return SUG[i]; return null; }
+
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
   function scan(text) {
@@ -85,13 +107,22 @@
       (good.length ? '<i class="cvw-dot g"></i>좋은 표현 ' + good.length + '곳' : '') + (!bad.length && !good.length ? '표시할 표현이 없습니다' : '') + '</span></div>';
     if (hits.length) h += '<div class="cvw-m">' + mirror(text, hits) + '</div>';
     if (bad.length) {
-      var seen = {}, rows = '';
+      var seen = {}, rows = '', anySug = false;
       bad.forEach(function (x) {
         var k = x.rule + '|' + x.word; if (seen[k]) return; seen[k] = 1;
         rows += '<li><span class="cvw-w b">' + esc(x.word) + '</span> <span class="cvw-why">표현 변경을 추천합니다 — ' + esc(x.why) + '.</span><div class="cvw-alt">' + esc(x.alt) + (/[」.]$/.test(x.alt) ? '' : '.') +
-          (x.to ? ' <button type="button" class="cvw-btn" data-cvw-from="' + esc(x.word) + '" data-cvw-to="' + esc(x.to) + '">「' + esc(x.to) + '」로 바꾸기</button>' : '') + '</div></li>';
+          (x.to ? ' <button type="button" class="cvw-btn" data-cvw-from="' + esc(x.word) + '" data-cvw-to="' + esc(x.to) + '">「' + esc(x.to) + '」로 바꾸기</button>' : '') + '</div>';
+        var sg = x.to ? null : sugFor(x.word);
+        if (sg) {
+          anySug = anySug || /○/.test(sg[1].join(''));
+          rows += '<div class="cvw-sg"><span class="cvw-q">이런 문구는 어떨까요?</span>' + sg[1].map(function (t) {
+            return sg[2] ? '<button type="button" class="cvw-btn cvw-chip" data-cvw-from="' + esc(x.word) + '" data-cvw-to="' + esc(t) + '" title="누르면 「' + esc(x.word) + '」 자리에 넣습니다">' + esc(t) + '</button>' : '<span class="cvw-ex">' + esc(t) + '</span>';
+          }).join('') + '</div>';
+        }
+        rows += '</li>';
       });
       h += '<ul class="cvw-l">' + rows + '</ul>';
+      if (anySug) h += '<p class="cvw-tip">추천 문구를 누르면 그 자리에 들어갑니다. ○ 자리는 실제 숫자와 내용으로 채워 주시길 바랍니다. 없는 내용을 지어내지는 마시길 바랍니다.</p>';
     }
     if (good.length) {
       var gs = {}, gw = [];
@@ -136,6 +167,8 @@
     '.cvw-l{list-style:none;margin:10px 0 0;padding:0}.cvw-l li{padding:8px 0;border-top:1px solid var(--line,#e3e7ee)}' +
     '.cvw-why{color:#A31515}.cvw-alt{margin-top:2px;color:var(--muted,#556);font-size:12.5px}' +
     '.cvw-btn{margin-left:4px;border:1px solid var(--navy,#5F6E1E);background:transparent;color:var(--navy,#5F6E1E);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;cursor:pointer;min-height:28px}' +
+    '.cvw-sg{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}.cvw-q{font-size:12px;font-weight:700;color:var(--navy,#5F6E1E)}.cvw-chip{margin-left:0}' +
+    '.cvw-ex{font-size:12px;border:1px dashed var(--line,#c9cfda);border-radius:8px;padding:2px 8px;color:var(--ink,#333)}' +
     '.cvw-ok{margin:10px 0 0;padding-top:8px;border-top:1px solid var(--line,#e3e7ee);color:var(--navy,#5F6E1E);font-weight:600}' +
     '.cvw-tip{margin:8px 0 0;font-size:12.5px;color:var(--muted,#556)}.cvw-f{margin:8px 0 0;font-size:11.5px;color:var(--muted,#778)}' +
     'html[data-ds-theme="dark"] .cvw mark.cvw-b,html[data-ds-theme="dark"] .cvw-w.b,html[data-ds-theme="dark"] .cvw-why{color:#FF9B93}';

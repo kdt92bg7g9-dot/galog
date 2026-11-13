@@ -857,7 +857,7 @@ function logSheet(preset) {
     <input type="hidden" id="ql-type-val" value="${esc(sheetType)}">
     <div class="field">
       <label>급여 항목</label>
-      <input class="input" id="ql-name" placeholder="예: 하이포알러제닉 독" value="${esc(nm)}" autocomplete="off">
+      <input class="input" id="ql-name" placeholder="예: ○○사료 알러지 케어" value="${esc(nm)}" autocomplete="off">
     </div>
     <div class="field" style="margin-top:12px">
       <label>종류</label>

@@ -209,7 +209,7 @@
       '<div class="grid2"><div class="field"><label>시간 (분)</label><input class="input" type="number" id="pqMin" value="30" oninput="window.__walkEstSync(\'pqMin\',\'pqKm\',\'pqHint\')"></div>' +
       '<div class="field"><label>거리 (km)</label><input class="input" type="number" step="0.1" id="pqKm" value="' + km0 + '" oninput="window.__walkKmEdit(\'pqKm\',\'pqHint\')"></div></div>' +
       '<div class="tiny muted" id="pqHint" data-mi="pqMin" style="margin:-4px 0 10px">' + (window.__walkHint ? window.__walkHint(true, 'pqMin', 'pqKm', 'pqHint') : '') + '</div>' +
-      '<div class="field"><label>장소</label><input class="input" id="pqPlace" maxlength="60" placeholder="예: 근린공원, 한강공원"></div>' +
+      '<div class="field"><label>장소</label><input class="input" id="pqPlace" maxlength="60" placeholder="예: 근린공원, 강변 산책로"></div>' +
       petsH + (window.WalkMulti ? WalkMulti.photoHtml('wpq') : '') +
       '<div class="field"><label>메모</label><textarea class="input" id="pqNote" rows="3" maxlength="200" placeholder="후기·특이사항 (200자)"></textarea></div>' +
       '<label class="tiny" style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="pqSave" checked> 내 산책 기록에도 저장 (나중에 고치면 같이 바뀝니다)</label></div>' +

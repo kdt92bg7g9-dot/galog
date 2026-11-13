@@ -107,7 +107,7 @@ export default function HomePage() {
   // 위쪽 한 줄 요약 — 아래 카드에서 이미 계산한 값(보유 수·현재 가치·구매가·처분 준비)만 문장으로 묶습니다.
   const heldCount = assets.filter((a) => isHeld(a)).length;
   const glance = (() => {
-    if (assets.length === 0) return '아직 등록한 자산이 없습니다. 첫 자산을 등록하면 현재 가치와 감가상각을 계산해 드립니다.';
+    if (assets.length === 0) return '오늘 쓴 돈을 적으면 이번 달 남은 돈을, 가진 물건을 등록하면 지금 가치를 계산해 드립니다.';
     const gap = stats.totalPurchase > 0 ? Math.round((stats.totalEstimated / stats.totalPurchase - 1) * 100) : null;
     const val = gap === null ? '' : gap === 0 ? '로 구매가와 같고' : `로 구매가보다 ${Math.abs(gap)}% ${gap < 0 ? '낮고' : '높고'}`;
     const tail = pending > 0 ? `처분 준비 중인 자산이 ${pending}건 있습니다.` : '지금 챙길 처분 건은 없습니다.';

@@ -185,7 +185,31 @@
       } catch (e) { if (e instanceof TypeError) return null; /* 네트워크 단절: 로그인 정보는 지우지 않고 「다시 확인」 안내만 */ this.clearSession(); return this.forcePortalLogin(); }
     },
 
+    /* 2단계 인증을 켠 계정이 아직 코드를 넣지 않았는지(서버가 MFA_REQUIRED 로 거절하는지) 확인합니다.
+       이때는 로그인이 풀린 것이 아니므로 로그인 화면으로 보내지 않습니다 — 보내면 로그인 화면이 다시 이리로 돌려보내 끝없이 새로고침됩니다(2026-11-13). */
+    async mfaPending() {
+      try {
+        const tok = this.session && this.session.access_token; if (!tok) return false;
+        const r = await fetch(BASE + '/rest/v1/profiles?select=id&limit=1', { headers: { apikey: C.supabaseAnonKey, Authorization: 'Bearer ' + tok } });
+        if (r.status !== 403) return false;
+        const d = await r.json().catch(() => null);
+        return !!(d && (d.message === 'MFA_REQUIRED' || d.code === 'PT403'));
+      } catch (e) { return false; }
+    },
+    showMfaWait() {
+      try { document.documentElement.classList.remove('ds-boot'); } catch (e) {}
+      const host = document.getElementById('auth'); if (!host) return;
+      document.body.classList.add('locked'); host.hidden = false;
+      host.innerHTML = '<div class="auth auth-setup"><section class="auth-panel" style="max-width:420px;margin:110px auto 0;padding:0 16px;text-align:center">'
+        + '<h2 class="auth-h2" style="margin-bottom:8px">2단계 인증이 필요합니다</h2>'
+        + '<p class="auth-lead" style="color:var(--ink-3);max-width:none;margin-bottom:16px">인증 앱의 6자리 숫자를 입력하면 화면이 열립니다. 입력 창이 보이지 않으면 아래 단추를 눌러 주시길 바랍니다.</p>'
+        + '<a href="/account.html" class="btn btn-primary auth-submit" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-bottom:10px">인증 코드 입력하러 가기</a>'
+        + '<button type="button" class="btn btn-line" id="pMfaRetry" style="width:100%">다시 확인</button></section></div>';
+      const rb = host.querySelector('#pMfaRetry'); if (rb) rb.onclick = function () { location.reload(); };
+    },
+
     async buildAccount(id, email, name) {
+    if (await this.mfaPending()) { try { sessionStorage.removeItem('pet.portalLoop'); } catch (e) {} this.showMfaWait(); return { redirect: true, mfa: true }; }
     try {
       const st = await this.reentryState(email);
       if (st && st.locked) {

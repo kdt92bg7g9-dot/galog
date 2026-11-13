@@ -199,20 +199,20 @@ function seed() {
   const iso = (h, m = 0, ago = 0) => { const d = new Date(now); d.setDate(d.getDate() - ago); d.setHours(h, m, 0, 0); return d.toISOString(); };
   const d = daysAgo;
   const logs = [
-    { id: uid(), ts: iso(7, 40, 0), type: '사료', name: '하이포알러제닉 독', brand: '○○사료', amount: 42, unit: 'g', ingredients: '쌀,가수분해깃털단백질,동물성지방,비트펄프,미네랄,어유', reaction: [], note: '', risk: 6 },
+    { id: uid(), ts: iso(7, 40, 0), type: '사료', name: '알러지 케어 사료(예시)', brand: '○○사료', amount: 42, unit: 'g', ingredients: '쌀,가수분해깃털단백질,동물성지방,비트펄프,미네랄,어유', reaction: [], note: '', risk: 6 },
     { id: uid(), ts: iso(12, 20, 0), type: '간식', name: '오리 목뼈', brand: '네추럴코어', amount: 1, unit: '개', ingredients: '오리고기,오리연골', reaction: [], note: '', risk: 4 },
-    { id: uid(), ts: iso(8, 10, 1), type: '사료', name: '하이포알러제닉 독', brand: '○○사료', amount: 45, unit: 'g', ingredients: '쌀,가수분해깃털단백질,동물성지방,비트펄프,미네랄,어유', reaction: [], note: '', risk: 6 },
+    { id: uid(), ts: iso(8, 10, 1), type: '사료', name: '알러지 케어 사료(예시)', brand: '○○사료', amount: 45, unit: 'g', ingredients: '쌀,가수분해깃털단백질,동물성지방,비트펄프,미네랄,어유', reaction: [], note: '', risk: 6 },
     { id: uid(), ts: iso(19, 30, 1), type: '간식', name: '닭가슴살 육포', brand: '바우와우', amount: 2, unit: '개', ingredients: '닭가슴살', reaction: ['가려움'], note: '저녁 산책 후 발바닥을 계속 핥음', risk: 82 },
-    { id: uid(), ts: iso(8, 5, 2), type: '사료', name: '하이포알러제닉 독', brand: '○○사료', amount: 45, unit: 'g', ingredients: '쌀,가수분해깃털단백질,동물성지방,비트펄프,미네랄,어유', reaction: [], note: '', risk: 6 },
+    { id: uid(), ts: iso(8, 5, 2), type: '사료', name: '알러지 케어 사료(예시)', brand: '○○사료', amount: 45, unit: 'g', ingredients: '쌀,가수분해깃털단백질,동물성지방,비트펄프,미네랄,어유', reaction: [], note: '', risk: 6 },
     { id: uid(), ts: iso(18, 45, 2), type: '수제', name: '닭가슴살 + 현미', brand: '직접 조리', amount: 60, unit: 'g', ingredients: '닭가슴살,현미,당근', reaction: ['가려움', '발진'], note: '귀 뒤쪽 발진 발견', risk: 88 },
-    { id: uid(), ts: iso(8, 0, 3), type: '사료', name: '하이포알러제닉 독', brand: '○○사료', amount: 45, unit: 'g', ingredients: '쌀,가수분해깃털단백질,동물성지방,비트펄프,미네랄,어유', reaction: [], note: '', risk: 6 },
+    { id: uid(), ts: iso(8, 0, 3), type: '사료', name: '알러지 케어 사료(예시)', brand: '○○사료', amount: 45, unit: 'g', ingredients: '쌀,가수분해깃털단백질,동물성지방,비트펄프,미네랄,어유', reaction: [], note: '', risk: 6 },
     { id: uid(), ts: iso(12, 30, 3), type: '간식', name: '오리 목뼈', brand: '네추럴코어', amount: 1, unit: '개', ingredients: '오리고기,오리연골', reaction: [], note: '', risk: 4 },
     { id: uid(), ts: iso(19, 10, 3), type: '간식', name: '연어 트릿', brand: '피쉬4독', amount: 3, unit: '개', ingredients: '연어,감자,글리세린', reaction: [], note: '', risk: 12 },
-    { id: uid(), ts: iso(8, 15, 4), type: '사료', name: '하이포알러제닉 독', brand: '○○사료', amount: 45, unit: 'g', ingredients: '쌀,가수분해깃털단백질,동물성지방,비트펄프,미네랄,어유', reaction: [], note: '', risk: 6 },
+    { id: uid(), ts: iso(8, 15, 4), type: '사료', name: '알러지 케어 사료(예시)', brand: '○○사료', amount: 45, unit: 'g', ingredients: '쌀,가수분해깃털단백질,동물성지방,비트펄프,미네랄,어유', reaction: [], note: '', risk: 6 },
     { id: uid(), ts: iso(18, 20, 4), type: '습식', name: '오리 파테', brand: '네추럴코어', amount: 40, unit: 'g', ingredients: '오리고기,오리간,물,전분', reaction: [], note: '', risk: 5 },
-    { id: uid(), ts: iso(8, 0, 5), type: '사료', name: '하이포알러제닉 독', brand: '○○사료', amount: 45, unit: 'g', ingredients: '쌀,가수분해깃털단백질,동물성지방,비트펄프,미네랄,어유', reaction: [], note: '', risk: 6 },
+    { id: uid(), ts: iso(8, 0, 5), type: '사료', name: '알러지 케어 사료(예시)', brand: '○○사료', amount: 45, unit: 'g', ingredients: '쌀,가수분해깃털단백질,동물성지방,비트펄프,미네랄,어유', reaction: [], note: '', risk: 6 },
     { id: uid(), ts: iso(13, 0, 5), type: '간식', name: '치즈 큐브', brand: '독&델리', amount: 2, unit: '개', ingredients: '우유,치즈,밀가루', reaction: [], note: '', risk: 64 },
-    { id: uid(), ts: iso(8, 20, 6), type: '사료', name: '하이포알러제닉 독', brand: '○○사료', amount: 45, unit: 'g', ingredients: '쌀,가수분해깃털단백질,동물성지방,비트펄프,미네랄,어유', reaction: [], note: '', risk: 6 },
+    { id: uid(), ts: iso(8, 20, 6), type: '사료', name: '알러지 케어 사료(예시)', brand: '○○사료', amount: 45, unit: 'g', ingredients: '쌀,가수분해깃털단백질,동물성지방,비트펄프,미네랄,어유', reaction: [], note: '', risk: 6 },
     { id: uid(), ts: iso(21, 0, 6), type: '영양제', name: '오메가3', brand: '펫메디', amount: 1, unit: '캡슐', ingredients: '어유,비타민E', reaction: [], note: '', risk: 8 }
   ];
 
@@ -221,7 +221,7 @@ function seed() {
       id: 'p1', author: '몽치보호자', petName: '몽치', species: 'dog', mine: true,
       ts: new Date(Date.now() - 3 * 3600e3).toISOString(),
       title: '닭고기·밀 알러지인데 간식 비중이 38%입니다. 이대로 가도 되겠습니까?',
-      body: '하이포알러제닉 사료로 바꾼 지 2주 됐는데, 산책 후 간식을 자꾸 달라고 해서 육포를 자주 줬습니다. 그런데 이틀 전부터 발바닥을 핥고 귀 뒤에 발진이 생겼습니다. 기록을 보면 간식이 하루 4번까지 올라갔습니다.',
+      body: '알러지 케어 사료로 바꾼 지 2주 됐는데, 산책 후 간식을 자꾸 달라고 해서 육포를 자주 줬습니다. 그런데 이틀 전부터 발바닥을 핥고 귀 뒤에 발진이 생겼습니다. 기록을 보면 간식이 하루 4번까지 올라갔습니다.',
       snapshot: { mealsPerDay: 3, portionG: 45, treatPct: 38, proteinCount: 4, exposureWeek: 3, observeDays: 14 },
       likes: 12,
       answers: [

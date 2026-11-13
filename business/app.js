@@ -147,7 +147,7 @@
     draw((first ? '<p class="tag">DATASMITH BUSINESS</p><h1 style="margin-top:8px">사업장을 만들면 시작할 수 있습니다</h1><p class="sub" style="margin:6px 0 4px">업종을 고르면 그 업종에 맞는 매출·원가·운영비 항목이 자동으로 채워집니다. 만든 뒤에는 항목을 자유롭게 추가·수정할 수 있습니다.</p>' :
       '<h1>새 사업장 만들기</h1><p class="sub" style="margin:6px 0 4px">업종을 고르면 항목이 자동으로 채워집니다.</p>') +
       '<div class="tpls">' + cards + '</div>' +
-      '<div class="fld"><label for="pname">사업장 이름</label><input class="in" id="pname" maxlength="60" placeholder="예: 성수동 로스터리" value=""></div>' +
+      '<div class="fld"><label for="pname">사업장 이름</label><input class="in" id="pname" maxlength="60" placeholder="예: ○○ 커피 로스터리" value=""></div>' +
       '<div class="row"><button class="btn pri" data-act="create">만들기</button>' + (first ? '' : '<button class="btn" data-act="cancelnew">취소</button>') + '</div>' +
       '<p class="note">기록은 안전하게 저장되며, 입력한 금액·내역으로만 손익이 계산됩니다. 계산 결과는 참고용이며 세무·회계 자문이 아닙니다.</p>' + (first ? joinCard() : ''));
   }

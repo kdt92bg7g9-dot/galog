@@ -93,7 +93,7 @@
       + '<div class="fld"><label>이름</label><input class="in" data-f="name" maxlength="30" value="' + esc(r.name || '') + '" autocomplete="off"></div>'
       + '<div class="fld"><label>전화번호 (선택)</label><input class="in" data-f="phone" inputmode="tel" maxlength="30" value="' + esc(r.phone || '') + '" autocomplete="off"></div>'
       + '<div class="fld"><label>관계</label><select class="sel" data-f="relation">' + C.opts(RELS, r.relation || 'friend') + '</select></div>'
-      + '<div class="fld"><label>은행 (선택)</label><input class="in" data-f="bank" maxlength="20" value="' + esc(r.bank || '') + '" placeholder="예: 국민은행" autocomplete="off"></div>'
+      + '<div class="fld"><label>은행 (선택)</label><input class="in" data-f="bank" maxlength="20" value="' + esc(r.bank || '') + '" placeholder="예: ○○은행" autocomplete="off"></div>'
       + '<div class="fld"><label>계좌번호 (선택)</label><input class="in" data-f="account_no" inputmode="numeric" maxlength="40" value="' + esc(r.account_no || '') + '" autocomplete="off"></div>'
       + '<div class="fld"><label>예금주 (선택)</label><input class="in" data-f="holder" maxlength="30" value="' + esc(r.holder || '') + '" autocomplete="off"></div>'
       + '<div class="fld"><label>메모 (선택)</label><textarea class="in" data-f="memo" maxlength="200" rows="2" style="height:auto;padding:10px 14px">' + esc(r.memo || '') + '</textarea></div>'
@@ -216,7 +216,7 @@
       + '<div class="row" style="margin-top:10px"><span class="grow"></span><button class="btn" data-m="cancel">닫기</button></div>').then(function (v) {
       if (!v) return;
       if (v._m === 'pick') return pick();
-      if (v._m === 'tpl') return C.download('주소록_양식.csv', '﻿id,이름,전화번호,관계,은행,계좌번호,예금주,메모\r\n,김민준,010-1234-5678,친구,국민은행,000-00-000000,김민준,대학 동기\r\n', 'text/csv;charset=utf-8');
+      if (v._m === 'tpl') return C.download('주소록_양식.csv', '﻿id,이름,전화번호,관계,은행,계좌번호,예금주,메모\r\n,김민준,010-1234-5678,친구,○○은행,000-00-000000,김민준,대학 동기\r\n', 'text/csv;charset=utf-8');
       if (v._m === 'cur') return C.download('주소록_' + D.today() + '.csv', toCsv(A.rows), 'text/csv;charset=utf-8');
     });
   }
