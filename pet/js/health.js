@@ -314,7 +314,7 @@ window.DS_PET_HEALTH = (function () {
     <div class="sec-head"><h2>산책 활동량 (분/일)</h2><span class="rule"></span><span class="side"><button class="linkbtn" data-act="b-open" data-v="walks">일괄 관리</button></span></div>
     <div class="card">${barChart(walkDays, '분')}</div>
 
-    <div class="sec-head"><h2>대변 형태 기록</h2><span class="rule"></span><span class="side"><button class="linkbtn" data-act="h-poop-add">＋ 추가</button> <button class="linkbtn" data-act="b-open" data-v="poops">일괄 관리</button></span></div>
+    <div class="sec-head" id="h-poop" style="scroll-margin-top:70px"><h2>대변 형태 기록</h2><span class="rule"></span><span class="side"><button class="linkbtn" data-act="h-poop-add">＋ 추가</button> <button class="linkbtn" data-act="b-open" data-v="poops">일괄 관리</button></span></div>
     <div class="card">${pst.rows.length ? `<div class="h-rows">${pst.rows.slice(0, 12).map(p => rowHtml('poop', p)).join('')}</div>` : '<div class="h-empty">아직 기록이 없습니다.</div>'}</div>
 
     <div class="sec-head"><h2>소변 pH 변화 <span style="font-weight:400;font-size:11px;color:var(--ink-3)">— 측정한 날짜만</span></h2><span class="rule"></span><span class="side"><button class="linkbtn" data-act="h-utest-add">＋ pH 검사</button> <button class="linkbtn" data-act="b-open" data-v="utests">일괄 관리</button></span></div>

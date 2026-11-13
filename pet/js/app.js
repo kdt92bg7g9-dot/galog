@@ -2630,7 +2630,10 @@ document.addEventListener('click', (e) => {
   const v = el.dataset.v;
 
   switch (act) {
-    case 'route': S.route = v; render(); paintScan(); closeModal(); break;
+    case 'route': { S.route = v; render(); paintScan(); closeModal();
+      /* 타일이 화면 안의 한 칸을 가리키면 그 칸까지 내려 줍니다(예: 배변 → 리포트의 대변 기록, 2026-11-13) */
+      const an = el.dataset.anchor; if (an) setTimeout(() => { const t = document.getElementById(an); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80);
+      break; }
     case 'pet-picker': petPicker(); break;
     case 'pet-switch': closeModal(); switchPet(v); break;
     case 'pet-vis': {
