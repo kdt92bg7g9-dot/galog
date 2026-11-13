@@ -14,14 +14,14 @@
       var a = JSON.parse(localStorage.getItem(memKey()) || 'null'), ps = pets().map(function (p) { return p.id; });
       if (!Array.isArray(a)) return null;
       a = a.filter(function (id) { return ps.indexOf(id) >= 0; });
-      return a.length ? a : null;
+      return a.length >= 2 ? a : null;   /* 한 마리만 골랐던 기억은 쓰지 않습니다 — 기본은 항상 「지금 내 화면의 아이」(2026-11-13 대표 지시) */
     } catch (e) { return null; }
   }
-  function remember(ids) { try { if (pets().length >= 2 && ids && ids.length) localStorage.setItem(memKey(), JSON.stringify(ids)); } catch (e) {} }
+  function remember(ids) { try { if (pets().length < 2 || !ids) return; if (ids.length >= 2) localStorage.setItem(memKey(), JSON.stringify(ids)); else localStorage.removeItem(memKey()); } catch (e) {} }   /* 두 마리 이상 함께 고른 묶음만 기억합니다. 이 기기·이 계정에만 남고, 연결된 다른 계정의 선택은 따라오지 않습니다 */
   function defaults() { return remembered() || [S.activePetId]; }
   function hint() {
     var r = remembered();
-    return '<p class="wm-hint">' + (r && r.length > 1 ? '지난번에 함께 산책한 아이들을 미리 골라 두었습니다. 바꾸면 다음부터 그 선택을 기억합니다.' : '함께 산책한 아이들을 한 번만 골라 두면, 다음 산책부터 자동으로 선택됩니다.') + '</p>';
+    return '<p class="wm-hint">' + (r && r.length > 1 ? '지난번에 함께 산책한 아이들을 미리 골라 두었습니다. 바꾸면 다음부터 그 선택을 기억합니다.' : '처음에는 지금 내 화면의 아이만 선택됩니다. 여러 아이를 함께 골라 두면 다음 산책부터 그 묶음이 자동으로 선택됩니다(이 기기의 내 계정에만 기억합니다).') + '</p>';
   }
 
   /* ---- 반려동물 체크박스 ---- */

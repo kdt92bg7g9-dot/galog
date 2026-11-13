@@ -121,10 +121,11 @@ window.DS_PET_BREED = (function () {
       var C = compute(); if (!C) return '';
       var hot = C.items.filter(function (x) { return x.sig; });
       var h = '<section class="ptl pbc" data-ds-new="2026-11-13" aria-label="품종 건강 참고"><div class="ptl-h"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.6-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.4-7 10-7 10z"/></svg></i>' + esc(C.name) + ' 건강 참고<span>참고용</span></div>'
+        + '<p class="pbc-warn"><b>수의사의 소견이 아닙니다.</b> 품종에 흔히 알려진 경향을 모은 단순 참고 정보이며, 수의사의 검토를 거치지 않았습니다. 이 아이가 아래 병에 걸렸다는 뜻이 아니고, 아래에 없다고 해서 괜찮다는 뜻도 아닙니다. 걱정되는 증상이 있으면 이 내용으로 판단하지 말고 수의사에게 진료를 받아 주시길 바랍니다.</p>'
         + '<div class="pbc-c">' + C.items.map(function (x) { return '<em class="' + (x.sig ? 'on' : '') + '">' + esc(x.name) + '</em>'; }).join('') + '</div>';
       if (hot.length) {
         h += '<ul class="ptl-l">' + hot.slice(0, 3).map(function (x) {
-          return '<li><b>' + esc(x.sig.why) + '.</b> ' + esc(C.name) + '에게 흔히 알려진 「' + esc(x.name) + '」과 관련될 수 있어 조금 더 살펴보시길 바랍니다. ' + esc(x.care) + '</li>';
+          return '<li><b>' + esc(x.sig.why) + '.</b> ' + esc(C.name) + '에게 흔히 알려진 「' + esc(x.name) + '」과 관련이 있을 수도, 없을 수도 있습니다. 기록만으로는 알 수 없으니 계속되면 수의사에게 확인받으시길 바랍니다. 일반적으로 안내되는 관리: ' + esc(x.care) + '</li>';
         }).join('') + '</ul>';
       } else {
         h += '<p class="pbc-ok">최근 기록에서는 위 항목과 관련된 신호가 보이지 않습니다. 기록이 쌓이면 관련된 내용이 있을 때 여기에 알려 드립니다.</p>';
@@ -132,7 +133,7 @@ window.DS_PET_BREED = (function () {
       h += '<details><summary>이 품종에서 살펴볼 점과 도움이 되는 관리</summary>' + C.items.map(function (x) {
         return '<div class="pbc-d"><b>' + esc(x.name) + '</b><p>살펴볼 점: ' + esc(x.watch) + '</p><p>도움이 되는 관리: ' + esc(x.care) + '</p></div>';
       }).join('')
-        + '<p style="margin:8px 0 0">품종에 흔히 알려진 경향을 정리한 참고 정보이며, 이 아이가 그 병에 걸렸다는 뜻이 아닙니다. 진단이 아니고, 약·영양제·처방식은 수의사와 상의해 주시길 바랍니다. 공개된 수의학 안내를 바탕으로 ' + REVIEWED + '에 정리했고 계속 고쳐 나갑니다.</p></details></section>';
+        + '<p style="margin:8px 0 0">진단·처방이 아닌 단순 참고 정보입니다. 수의사의 검토를 거치지 않았고, 내용이 틀리거나 이 아이에게 맞지 않을 수 있습니다. 약·영양제·처방식·운동 제한은 반드시 수의사와 상의해 주시길 바랍니다. 공개된 수의학 안내를 바탕으로 ' + REVIEWED + '에 정리했고 계속 고쳐 나갑니다.</p></details></section>';
       return h;
     } catch (e) { return ''; }
   }

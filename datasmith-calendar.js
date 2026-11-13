@@ -265,6 +265,7 @@
         return '<div class="it' + (done ? ' done' : '') + '">' + (r.kind === 'event' ? '<button type="button" class="ck' + (done ? ' on' : '') + '" data-done="' + r.id + '" aria-pressed="' + done + '" aria-label="' + (done ? '완료 취소' : '완료로 표시') + '">' + (done ? ICON.check : '') + '</button>' : badge('mine'))
           + '<span class="tx">' + esc(x.title) + '<small>' + esc(x.meta) + '</small>'
           + (x.mine && x.mine.kind !== 'memo' && (x.mine.body || x.mine.url) ? '<small style="display:block;margin-top:3px;white-space:pre-wrap;opacity:.85">' + (x.mine.body ? esc(String(x.mine.body).slice(0, 200)) : '') + (x.mine.url && /^https?:\/\//i.test(x.mine.url) ? (x.mine.body ? '<br>' : '') + '<a href="' + esc(x.mine.url) + '" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:3px">링크 열기</a>' : '') + '</small>' : '') + '</span>'
+          + '<button type="button" class="ib" data-edit="' + r.id + '" aria-label="수정" style="flex:0 0 auto;min-height:32px;padding:0 10px;font-size:12px">수정</button>'
           + '<button type="button" class="del" data-del="' + r.id + '" aria-label="삭제">' + ICON.x + '</button></div>';
       }
       return '<a class="it" href="' + esc(x.href) + '">' + badge(x.svc) + '<span class="tx">' + esc(x.title) + '<small>' + esc((SVC[x.svc].k || SVC[x.svc].n) + ' · ' + x.meta) + '</small></span></a>';
@@ -298,12 +299,14 @@
     var qa = mineTable ? '<form class="qa" autocomplete="off"><span class="seg" role="group" aria-label="입력 종류"><button type="button" data-mode="event" aria-pressed="' + (mode === 'event') + '">일정</button><button type="button" data-mode="memo" aria-pressed="' + (mode === 'memo') + '">메모</button></span>'
       + '<input id="ds-cal-in" maxlength="' + (mode === 'memo' ? 1000 : 80) + '" placeholder="' + esc((sd.getMonth() + 1) + '월 ' + sd.getDate() + '일 ' + (mode === 'memo' ? '메모를 적어 주시길 바랍니다' : '일정을 적어 주시길 바랍니다')) + '" aria-label="' + (mode === 'memo' ? '빠른 메모' : '빠른 일정 입력') + '">'
       + (mode === 'event' ? '<input id="ds-cal-tm" type="time" aria-label="시간 (선택)" value="' + nowHM() + '">' : '')
-      + '<button type="submit" class="go"' + (busy ? ' disabled' : '') + '>' + (busy ? '저장 중입니다' : '저장') + '</button>'
+      + '<button type="submit" class="go"' + (busy ? ' disabled' : '') + '>' + (busy ? '저장 중입니다' : editId ? '고친 내용 저장' : '저장') + '</button>'
+      + (editId ? '<button type="button" class="ib" data-editx="1" style="flex:0 0 auto">수정 취소</button>' : '')
       + ((mode === 'event' && extCols) ? '<button type="button" class="ib" data-more="1" aria-expanded="' + (root.dataset.more === '1') + '" data-ds-new="2026-11-13" style="flex:0 0 auto">' + (root.dataset.more === '1' ? '간단히' : '자세히 입력') + '</button>'
         + (root.dataset.more === '1' ? '<div class="qx" style="flex:1 1 100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px;margin-top:4px">'
           + '<label style="display:grid;gap:4px;font-size:12px;opacity:.9">끝나는 시각 (선택)<input id="ds-cal-et" type="time" aria-label="끝나는 시각"></label>'
           + '<label style="display:grid;gap:4px;font-size:12px;opacity:.9">장소 (선택)<input id="ds-cal-pl" maxlength="120" placeholder="예: 내방동물병원" aria-label="장소"></label>'
           + '<label style="display:grid;gap:4px;font-size:12px;opacity:.9">링크 (선택)<input id="ds-cal-ur" type="url" inputmode="url" maxlength="500" placeholder="https://" aria-label="링크"></label>'
+          + (editId ? '' : '<label style="display:grid;gap:4px;font-size:12px;opacity:.9">반복 (선택)<span style="display:flex;gap:6px"><select id="ds-cal-rp" aria-label="반복" style="flex:1;min-height:44px;padding:0 10px;border-radius:12px;border:1px solid var(--hair);background:var(--bg);color:var(--white);font:inherit;font-size:13px"><option value="">반복 안 함</option><option value="d">매일</option><option value="w">매주</option><option value="m">매달</option><option value="y">매년</option></select><input id="ds-cal-rn" type="number" inputmode="numeric" min="2" max="24" value="4" aria-label="반복 횟수" style="flex:0 0 72px"><span style="align-self:center;font-size:12px">번</span></span></label>')
           + '<label style="display:grid;gap:4px;font-size:12px;opacity:.9;grid-column:1/-1">설명 (선택)<textarea id="ds-cal-nt" maxlength="500" rows="2" placeholder="준비물, 참석자, 메모" aria-label="설명" style="min-height:64px;padding:10px 12px;border-radius:12px;border:1px solid var(--hair);background:var(--bg);color:var(--white);font:inherit;font-size:13px;resize:vertical;box-sizing:border-box;width:100%"></textarea></label></div>' : '') : '')
       + '</form>'
       + ((mode === 'event' && mentionNames.length) ? '<p style="margin:8px 2px 0;font-size:12px;line-height:1.7;opacity:.8">「@이름」을 적으면 그분께 알림이 갑니다 ' + mentionNames.map(function (n) { return '<button type="button" data-men="' + esc(n) + '" style="margin:2px 4px 0 0;padding:3px 9px;border-radius:999px;border:1px solid var(--hair);background:none;color:inherit;font:inherit;font-size:12px;cursor:pointer">@' + esc(n) + '</button>'; }).join('') + '</p>' : '') : '';
@@ -320,7 +323,7 @@
   }
 
   /* 일정 자세히(장소·종료 시각·링크·설명) — 서버에 칸이 있을 때만 씁니다(SQL 1132 전에는 예전 칸만) */
-  var extCols = true;
+  var extCols = true, editId = null;   /* editId: 고치는 중인 내 일정·메모 */
   function SEL() { return 'id,day,at_time,kind,title,body,done' + (extCols ? ',end_time,place,url' : ''); }
   function extMissing(e) { return /end_time|place|url/i.test(String((e && (e.message || '')) || '')) && /column|schema cache|PGRST204|42703/i.test(String((e && ((e.message || '') + ' ' + (e.code || ''))) || '')); }
   function toast(m) { try { if (window.DS_TOAST) return window.DS_TOAST(m); } catch (e) {} var t = document.createElement('div'); t.textContent = m; t.setAttribute('role', 'status'); t.style.cssText = 'position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9500;background:var(--white);color:var(--coal);padding:10px 16px;border-radius:12px;font-size:12.5px;max-width:86vw'; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2400); }
@@ -548,6 +551,17 @@
         H.sb.from('ds_calendar_items').update({ done: nv }).eq('id', r.id).then(function (x) { if (x && x.error) { r.done = !nv; render(); toast(errText(x.error)); } });
         return;
       }
+      if (b.dataset.editx) { editId = null; root.dataset.more = ''; render(); return; }
+      if (b.dataset.edit) {
+        var er = mine[b.dataset.edit]; if (!er) return;
+        editId = er.id; mode = er.kind === 'memo' ? 'memo' : 'event'; root.dataset.more = (mode === 'event' && extCols && (er.end_time || er.place || er.url || er.body)) ? '1' : (mode === 'event' && extCols ? '1' : '');
+        render();
+        var sv = function (id, v) { var el = document.getElementById(id); if (el) el.value = v == null ? '' : v; };
+        sv('ds-cal-in', mode === 'memo' ? er.body : er.title); if (mode === 'event') { sv('ds-cal-tm', er.at_time || ''); sv('ds-cal-et', er.end_time || ''); sv('ds-cal-pl', er.place || ''); sv('ds-cal-ur', er.url || ''); sv('ds-cal-nt', er.body || ''); }
+        var fi = document.getElementById('ds-cal-in'); if (fi) { try { fi.focus(); fi.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (eF) {} }
+        toast('고칠 내용을 바꾼 뒤 「고친 내용 저장」을 눌러 주시길 바랍니다.');
+        return;
+      }
       if (b.dataset.del) {
         var d = mine[b.dataset.del]; if (!d) return;
         if (!window.confirm('「' + String(d.kind === 'memo' ? d.body : d.title).slice(0, 30) + '」을(를) 삭제하시겠습니까?\n삭제하면 되돌릴 수 없습니다.')) return;
@@ -565,6 +579,35 @@
         if (et && row.at_time && et <= row.at_time) { toast('끝나는 시각은 시작 시각보다 뒤여야 합니다.'); return; }
         if (et && !row.at_time) { toast('끝나는 시각을 쓰려면 시작 시각도 적어 주시길 바랍니다.'); return; }
         row.end_time = et ? et.slice(0, 5) : null; row.place = gv('ds-cal-pl').slice(0, 120) || null; row.url = ur.slice(0, 500) || null; row.body = gv('ds-cal-nt').slice(0, 500);
+      }
+      if (editId && mine[editId]) {   /* 고치기: 날짜는 그대로 두고 내용만 바꿉니다 */
+        var eid = editId, up = { title: row.title, body: row.body, at_time: row.at_time };
+        if (mode === 'event' && extCols) { up.end_time = row.end_time === undefined ? mine[eid].end_time : row.end_time; up.place = row.place === undefined ? mine[eid].place : row.place; up.url = row.url === undefined ? mine[eid].url : row.url; if (root.dataset.more !== '1') up.body = mine[eid].body || ''; }
+        busy = true; render();
+        H.sb.from('ds_calendar_items').update(up).eq('id', eid).select(SEL()).single().then(function (x) {
+          busy = false;
+          if (x && x.error) { render(); toast(errText(x.error)); return; }
+          mine[eid] = x.data; editId = null; root.dataset.more = ''; render(); toast('고친 내용을 저장했습니다.');
+        }).catch(function (er2) { busy = false; render(); toast(errText(er2)); });
+        return;
+      }
+      /* 반복: 같은 일정을 정한 횟수만큼 따로따로 만듭니다(하나씩 고치거나 지울 수 있음) */
+      var rpS = document.getElementById('ds-cal-rp'), rpN = document.getElementById('ds-cal-rn'), rp = mode === 'event' && rpS ? rpS.value : '', rn = Math.max(2, Math.min(24, parseInt(rpN && rpN.value, 10) || 0));
+      if (rp) {
+        var base = parse(sel), many = [];
+        for (var ri = 0; ri < rn; ri++) {
+          var dd;
+          if (rp === 'd') dd = addD(base, ri); else if (rp === 'w') dd = addD(base, ri * 7);
+          else { var ty = base.getFullYear() + (rp === 'y' ? ri : 0), tm0 = base.getMonth() + (rp === 'm' ? ri : 0); ty += Math.floor(tm0 / 12); tm0 = ((tm0 % 12) + 12) % 12; dd = new Date(ty, tm0, Math.min(base.getDate(), new Date(ty, tm0 + 1, 0).getDate())); }
+          var cp = {}; Object.keys(row).forEach(function (k) { cp[k] = row[k]; }); cp.day = ymd(dd); many.push(cp);
+        }
+        busy = true; render();
+        H.sb.from('ds_calendar_items').insert(many).select(SEL()).then(function (x) {
+          busy = false;
+          if (x && x.error) { render(); toast(errText(x.error)); var i4 = document.getElementById('ds-cal-in'); if (i4) i4.value = v; return; }
+          (x.data || []).forEach(function (r0) { mine[r0.id] = r0; }); root.dataset.more = ''; render(); toast('반복 일정 ' + (x.data || []).length + '건을 저장했습니다.');
+        }).catch(function (er3) { busy = false; render(); toast(errText(er3)); });
+        return;
       }
       busy = true; render();
       H.sb.from('ds_calendar_items').insert(row).select(SEL()).single().then(function (x) {

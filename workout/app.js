@@ -144,7 +144,8 @@
     var r = { p: p, msgs: [], reps: null, rest: null }, nx = when === '이번' ? '다음에는 ' : '이번에는 ';
     var hit = tg > 0 && mn >= tg, drop = !hit && first > 0 && (last <= first * 0.7 || (tg > 0 && mn < tg * 0.7));
     if (hit) { var up = sec ? 5 : 1; if (tg + up <= repLim(e.key)[1]) { r.reps = tg + up; r.msgs.push(when + ' ' + p.n + '세트 모두 목표 ' + tg + u + '를 채웠습니다. ' + nx + r.reps + u + '를 권합니다.'); } }
-    else if (drop) { var nr = Math.min(300, Math.round((Math.max(rest, 30) + 30) / 5) * 5); if (nr > rest) { r.rest = nr; r.msgs.push(when + ' ' + (sec ? '버틴 시간이 ' : '횟수가 ') + first + u + '에서 ' + last + u + '로 줄었습니다. 쉬는 시간을 ' + secTxt(nr) + '로 늘려 보시길 바랍니다.'); } }
+    else if (drop) { var ak = 1; try { if (window.WK_BODY && WK_BODY.ageMul) ak = WK_BODY.ageMul() || 1; } catch (eA) {}   /* 50세 이상은 쉬는 시간을 조금 더 길게 권합니다(추정) */
+      var nr = Math.min(300, Math.round((Math.max(rest, 30) + 30 * ak) / 5) * 5); if (nr > rest) { r.rest = nr; r.msgs.push(when + ' ' + (sec ? '버틴 시간이 ' : '횟수가 ') + first + u + '에서 ' + last + u + '로 줄었습니다. 쉬는 시간을 ' + secTxt(nr) + '로 늘려 보시길 바랍니다.'); } }
     if (p.rest != null && rest && !drop && p.rest > rest + 45) r.msgs.push(when + ' 실제로 쉰 시간은 평균 ' + secTxt(p.rest) + '로, 정해 둔 ' + secTxt(rest) + '보다 깁니다. 운동이 길어진다면 ' + secTxt(rest) + '에 맞춰 줄여 보시길 바랍니다.');
     return r;
   }
@@ -179,6 +180,14 @@
       return { work: ws.length ? avgOf(ws) : null, rest: rs.length ? avgOf(rs) : null, recs: recs.slice(0, 6) };
     } catch (er) { return null; }
   }
+  /* 설정의 나이·인바디에서 나온 참고 가운데, 이 부위(들)에 해당하는 것과 나이 안내만 골라 보여 줍니다(최대 2개) */
+  function bodyTipsFor(parts) {
+    var tp = []; try { if (window.WK_BODY && WK_BODY.tips) tp = WK_BODY.tips(); } catch (eT) {}
+    if (!tp.length) return '';
+    var ps = (parts || []).filter(Boolean), pick = tp.filter(function (x) { return x.k === '좌우 균형' ? ps.indexOf(x.part) >= 0 : x.k === '나이' || (x.part && ps.indexOf(x.part) >= 0); }).slice(0, 2);
+    if (!pick.length) return '';
+    return '<div class="coach" style="margin-top:12px"><div class="coach-h"><b>내 나이·인바디에 맞춘 참고</b><span>참고용</span></div><ul>' + pick.map(function (x) { return '<li><b>' + esc(x.k) + '</b> — ' + esc(x.t) + '</li>'; }).join('') + '</ul></div>';
+  }
   function coachDoneHtml(L) {
     var c = L.coach, h = '';
     if (c) {
@@ -191,6 +200,7 @@
       var pv = S.sessions.filter(function (z) { return z.ended_at && z.sport === L.s.sport && z.id !== L.s.id && z.duration_sec; }).sort(function (x, y) { return Date.parse(y.started_at) - Date.parse(x.started_at); })[0];
       if (pv) { var df = Math.round((L.s.duration_sec - pv.duration_sec) / 60); h += '<div class="coach" style="margin-top:12px"><div class="coach-h"><b>지난번과 비교</b><span>참고용</span></div><p class="sub">' + esc(SPORT_KO[L.s.sport] || '') + ' 운동 시간: ' + mins(L.s.duration_sec) + ' — 지난번' + (df === 0 ? '과 같습니다.' : '보다 ' + Math.abs(df) + '분 ' + (df > 0 ? '더 했습니다.' : '짧았습니다.')) + '</p></div>'; }
     }
+    try { var sp = {}; S.sets.forEach(function (x) { if (L.s && x.session_id === L.s.id && x.part) sp[x.part] = 1; }); h += bodyTipsFor(Object.keys(sp)); } catch (eB) {}
     return h;
   }
   function done() { return S.sessions.filter(function (s) { return s.ended_at; }); }

@@ -244,3 +244,10 @@ html .mi-bowl .bw{fill:color-mix(in srgb,var(--u-acc,#1F7A64) 55%,transparent)}
 .pbc .ptl-l li{border-left-color:var(--u-warn,#8A5F10)}.pbc .ptl-l li b{color:var(--u-ink,#1A1A1D)}
 .pbc-ok{margin:10px 0 0;font-size:12.5px;line-height:1.65;color:var(--u-mid,#6B6B6E)}
 .pbc-d{padding:8px 0;border-top:1px solid var(--u-hair,rgba(128,128,128,.2))}.pbc-d b{font-size:13px;color:var(--u-ink,#1A1A1D)}.pbc-d p{margin:2px 0 0}
+
+/* 산책 타이머 아래 안내 글이 큰 시계의 자간(글자 사이 좁힘)을 물려받아 글자가 겹쳐 보였습니다 (v3.15.17) */
+.walk-timer .clock *:not(#walkClock){letter-spacing:normal;word-spacing:normal}
+.walk-timer{background:var(--u-surf,var(--card,#fff))}.walk-timer.run{background:linear-gradient(180deg,color-mix(in srgb,var(--u-acc,#1F7A64) 8%,var(--u-surf,#fff)),var(--u-surf,#fff));border-color:var(--u-acc,#1F7A64)}
+/* 품종 건강 참고: 의사 소견이 아니라는 안내를 맨 위에 크게 */
+.pbc-warn{margin:10px 0 0;padding:10px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--u-warn,#8A5F10) 60%,transparent);background:color-mix(in srgb,var(--u-warn,#8A5F10) 12%,transparent);font-size:12.5px;line-height:1.65;color:var(--u-ink,#1A1A1D)}
+.pbc-warn b{color:var(--u-warn,#8A5F10)}

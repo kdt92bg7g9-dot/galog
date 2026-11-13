@@ -43,31 +43,38 @@
     if(!st||st.role!=='super_admin'||!st.enrolled||st.aal2)return true;
     return askCode(sb);
   }
+  /* 내 계정의 2단계 인증 상태(모든 회원, 2026-11-13 대표 지시): 등록 여부와 이번 로그인의 인증 여부를 계정 정보에서 직접 읽습니다 */
+  async function myState(sb){
+    var en=false,a2=false;
+    try{en=!!(await factor(sb))}catch(e){}
+    try{var r=await sb.auth.mfa.getAuthenticatorAssuranceLevel();a2=!!(r&&r.data&&r.data.currentLevel==='aal2')}catch(e){}
+    return {enrolled:en,aal2:a2};
+  }
   async function mount(sb,el){
     css();
     async function draw(){
-      var st=await status(sb);
-      if(!st||st.role!=='super_admin'){el.style.display='none';return}
+      var st=await myState(sb);
       el.style.display='';
       if(st.enrolled){
-        el.querySelector('[data-b]').innerHTML='<p class="sub">사용 중입니다. 최고관리자 기능은 2단계 인증을 거친 로그인에서만 작동합니다.</p>'
+        el.querySelector('[data-b]').innerHTML='<p class="sub">사용 중입니다. 로그인할 때마다 인증 앱의 6자리 코드를 입력해야 화면을 쓸 수 있습니다. 인증 앱을 쓸 수 없게 되면 로그인하지 못할 수 있으니, 휴대폰을 바꾸기 전에 먼저 해제해 주시길 바랍니다.</p>'
           +'<div class="row"><button id="dsmfa-off" type="button">2단계 인증 해제</button></div><p class="sub" id="dsmfa-m" role="alert"></p>';
         el.querySelector('#dsmfa-off').onclick=async function(){
           var m=el.querySelector('#dsmfa-m');
-          if(!st.aal2){m.textContent='해제하려면 먼저 이번 로그인에서 인증 코드를 입력해야 합니다. ADMIN CONSOLE 을 열어 코드를 입력한 뒤 다시 시도해 주시길 바랍니다.';return}
-          if(!confirm('2단계 인증을 해제하시겠습니까? 해제하면 최고관리자 계정이 비밀번호(또는 소셜 로그인)만으로 보호됩니다.'))return;
+          if(!st.aal2){var okc=await askCode(sb);if(!okc){m.textContent='해제하려면 인증 코드를 먼저 입력해야 합니다.';return}}
+          if(!confirm('2단계 인증을 해제하시겠습니까? 해제하면 비밀번호(또는 소셜 로그인)만으로 로그인됩니다.'))return;
           var f=await factor(sb);if(!f)return;var r=await sb.auth.mfa.unenroll({factorId:f.id});
           m.textContent=r.error?('해제하지 못했습니다 — '+r.error.message):'해제했습니다.';draw();
         };
       }else{
-        el.querySelector('[data-b]').innerHTML='<p class="sub">최고관리자 계정을 한 번 더 보호합니다. 인증 앱(Google Authenticator, Microsoft Authenticator 등)이 필요합니다.</p>'
+        el.querySelector('[data-b]').innerHTML='<p class="sub">비밀번호가 새어 나가도 다른 사람이 로그인하지 못하게 한 번 더 막습니다. 인증 앱(Google Authenticator, Microsoft Authenticator 등)이 필요하고, 켜면 로그인할 때마다 앱의 6자리 코드를 입력합니다. 선택 기능입니다.</p>'
           +'<div class="row"><button class="primary" id="dsmfa-on" type="button">인증 앱 등록</button></div><div id="dsmfa-w"></div>';
         el.querySelector('#dsmfa-on').onclick=async function(){
           var w=el.querySelector('#dsmfa-w');w.innerHTML='<p class="sub">준비하는 중입니다</p>';
+          try{var old=await sb.auth.mfa.listFactors();((old&&old.data&&old.data.all)||[]).filter(function(x){return x.factor_type==='totp'&&x.status!=='verified'}).forEach(function(x){sb.auth.mfa.unenroll({factorId:x.id})})}catch(e0){}   /* 끝내지 못한 예전 등록은 정리합니다 */
           var r=await sb.auth.mfa.enroll({factorType:'totp',friendlyName:'DATASMITH '+Date.now()});
           if(r.error){w.innerHTML='<p class="sub" style="color:#FF9B8F">시작하지 못했습니다 — '+esc(r.error.message)+'</p>';return}
           var t=r.data.totp||{};
-          w.innerHTML='<p class="sub" style="margin-top:12px">1) 인증 앱에서 QR 을 스캔하세요(스캔이 안 되면 아래 키를 직접 입력).</p>'
+          w.innerHTML='<p class="sub" style="margin-top:12px">1) 인증 앱에서 QR 을 찍습니다(안 되면 아래 키를 직접 입력).</p>'
             +'<div class="dsmfa-qr"><img alt="인증 앱 등록 QR 코드" src="'+esc(t.qr_code)+'"></div><div class="dsmfa-sec">키: '+esc(t.secret)+'</div>'
             +'<p class="sub">2) 앱에 표시된 6자리 숫자를 입력하면 등록이 끝납니다.</p>'
             +'<div style="max-width:240px"><input id="dsmfa-c2" inputmode="numeric" maxlength="6" aria-label="인증 코드 6자리" style="width:100%;font:inherit;font-size:18px;letter-spacing:.35em;text-align:center;padding:10px;background:transparent;color:inherit;border:1px solid rgba(244,243,239,.3);border-radius:0"></div>'
@@ -82,7 +89,7 @@
         };
       }
     }
-    el.innerHTML='<h2 style="font-size:15px;font-weight:600;margin-bottom:6px">최고관리자 2단계 인증</h2><div data-b></div>';
+    el.innerHTML='<h2 style="font-size:15px;font-weight:600;margin-bottom:6px" data-ds-new="2026-11-13">2단계 인증 (선택)</h2><div data-b></div>';
     draw();
   }
   window.DSMFA={ensure:ensure,mount:mount,status:status};
