@@ -79,11 +79,12 @@ export default function CommentNotifications({ uid }: { uid: string }) {
                 <span className="num shrink-0 text-[10px] text-slate-400">{shortAgo(n.createdAt)}</span>
               </p>
               <p className="mt-0.5 line-clamp-2 whitespace-pre-wrap text-[12px] leading-5 text-slate-800">
+                {n.fieldKey ? <b className="mr-1">「{n.fieldKey}」</b> : null}{n.mentioned ? <span className="fc-at fc-at-me mr-1">@나</span> : null}
                 {n.bodyPreview}
               </p>
               <Link prefetch={false}
                 href={noticeHref(n)}
-                onClick={() => void onOpen(n)}
+                onClick={() => { void onOpen(n); window.setTimeout(() => window.dispatchEvent(new Event('assetly-fc-go')), 450); }}
                 className="mt-1 flex min-h-[34px] items-center justify-center rounded-[8px] border border-[#0C1E36] bg-white text-[12px] font-bold text-[#0C1E36]"
               >
                 바로가기

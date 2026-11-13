@@ -21,6 +21,7 @@ import AmountHistoryPanel, { usesAmountHistory } from '@/components/AmountHistor
 import AssetSharePanel from '@/components/AssetSharePanel';
 import CommentPanel from '@/components/CommentPanel';
 import PinnedComment from '@/components/PinnedComment';
+import FieldComments from '@/components/FieldComments';
 import { cachedShareMap, loadShareMap, type ShareMap } from '@/lib/household';
 
 function AssetDetail() {
@@ -122,9 +123,6 @@ function AssetDetail() {
 
   return (
     <main className="space-y-3">
-      {/* 대표 코멘트 — 있으면 이 화면 최상단에 계속 보입니다 */}
-      <PinnedComment recordId={asset.id} />
-
       <div className="flex items-center justify-between">
         <Link prefetch={false}
           href="/assets/"
@@ -153,6 +151,12 @@ function AssetDetail() {
         </p>
       ) : null}
 
+      {/* 각 줄을 누르면 그 줄에 코멘트·@부르기. 서버 준비 전에는 예전 코멘트 칸을 그대로 보여 줍니다. */}
+      <FieldComments
+        recordId={asset.id}
+        mode="scope"
+        legacy={<><PinnedComment recordId={asset.id} /><CommentPanel recordId={asset.id} /></>}
+      >
       <section className="card card-pad">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
@@ -324,8 +328,7 @@ function AssetDetail() {
       </section>
       ) : null}
 
-      {/* 함께 쓰는 사람과 주고받는 코멘트 */}
-      <CommentPanel recordId={asset.id} />
+      </FieldComments>
     </main>
   );
 }

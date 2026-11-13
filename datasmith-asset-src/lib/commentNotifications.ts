@@ -17,6 +17,10 @@ export type Notice = {
   authorLabel: string;
   bodyPreview: string;
   createdAt: string;
+  /** 어느 줄에 단 코멘트인지(없으면 예전 코멘트) */
+  fieldKey?: string;
+  /** 나를 부른(@) 코멘트인지 */
+  mentioned?: boolean;
 };
 
 /** 한 번에 보여 줄 최대 개수 */
@@ -32,6 +36,8 @@ type Raw = {
   author_email?: string;
   body_preview?: string;
   created_at?: string;
+  field_key?: string | null;
+  mentioned?: boolean;
 };
 
 function labelOf(email: string | undefined): string {
@@ -67,6 +73,8 @@ export async function loadUnreadNotices(): Promise<NoticeResult> {
       authorLabel: labelOf(r.author_email),
       bodyPreview: String(r.body_preview ?? ''),
       createdAt: String(r.created_at ?? new Date().toISOString()),
+      fieldKey: typeof r.field_key === 'string' ? r.field_key : '',
+      mentioned: r.mentioned === true,
     }));
   return { ok: true, data: list.slice(0, NOTICE_LIMIT) };
 }
@@ -128,6 +136,12 @@ export function noticeHref(notice: Notice, hasLocalAsset?: (id: string) => boole
       // 브라우저 밖(검사 환경)에서는 내 자산 목록이 없습니다 → 공유 화면으로 보냅니다.
       mine = false;
     }
+  }
+  // 줄에 단 코멘트면 그 줄로 바로 갑니다.
+  if (notice.fieldKey) {
+    const fc = `fc=${encodeURIComponent(notice.fieldKey)}`;
+    if (mine) return `/assets/view/?id=${encodeURIComponent(notice.recordId)}#${fc}`;
+    return `/shared/#rec=${encodeURIComponent(notice.recordId)}&${fc}`;
   }
   if (mine) return `/assets/view/?id=${encodeURIComponent(notice.recordId)}${anchor}`;
   return `/shared/${anchor}`;

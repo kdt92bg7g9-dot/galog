@@ -21,6 +21,10 @@ export type Comment = {
   createdAt: string;
   updatedAt: string;
   pinned: boolean;
+  /** 어느 줄(예: 「매달 이자」)에 단 코멘트인지. 예전 코멘트는 비어 있습니다. */
+  fieldKey?: string;
+  /** 부른 사람(@) 계정 번호 */
+  mentions?: string[];
 };
 
 /** 대표 코멘트를 켜고 끌 수 있는 사람인가 (소유자 또는 쓴 사람) */
@@ -130,6 +134,9 @@ type Raw = {
   created_at?: string;
   updated_at?: string;
   pinned?: boolean;
+  field_key?: string | null;
+  mentions?: unknown;
+  author_label?: string;
 };
 
 function toComment(row: Raw, fallbackRecordId: string): Comment {
@@ -142,6 +149,8 @@ function toComment(row: Raw, fallbackRecordId: string): Comment {
     createdAt: String(row.created_at ?? new Date().toISOString()),
     updatedAt: String(row.updated_at ?? row.created_at ?? new Date().toISOString()),
     pinned: row.pinned === true,
+    fieldKey: typeof row.field_key === 'string' ? row.field_key : '',
+    mentions: Array.isArray(row.mentions) ? (row.mentions as unknown[]).filter((v): v is string => typeof v === 'string') : [],
   };
 }
 
@@ -202,3 +211,59 @@ export const addComment = (recordId: string, body: string) =>
 export const editComment = (id: string, body: string) => mutate('comments_edit', { p_id: id, p_body: body });
 export const deleteComment = (id: string) => mutate('comments_delete', { p_id: id });
 export const pinComment = (id: string, pinned: boolean) => mutate('comments_pin', { p_id: id, p_pinned: pinned });
+
+// ---------------------------------------------------------------------
+// 줄마다 다는 코멘트 + @부르기 (2026-11-13)
+//  · 부를 수 있는 사람은 「이 항목을 함께 보는 사람」뿐입니다(서버가 다시 검사).
+//  · 서버 준비 전(함수 없음)이면 ready:false — 화면은 예전 코멘트 칸을 그대로 보여 줍니다.
+// ---------------------------------------------------------------------
+export type CommentPerson = { id: string; label: string; me: boolean };
+export type PeopleResult = { ready: boolean; people: CommentPerson[] };
+
+export async function loadPeople(recordId: string): Promise<PeopleResult> {
+  const sb = client();
+  if (!sb) return { ready: false, people: [] };
+  const { data, error } = await sb.rpc('comments_people', { p_record_id: recordId });
+  if (error) return { ready: false, people: [] };
+  const rows = Array.isArray(data) ? (data as { id?: string; label?: string; me?: boolean }[]) : [];
+  return {
+    ready: true,
+    people: rows.filter((r) => typeof r.id === 'string').map((r) => ({ id: String(r.id), label: String(r.label ?? '함께 쓰는 사람'), me: r.me === true })),
+  };
+}
+
+export const addFieldComment = (recordId: string, fieldKey: string, body: string, mentions: string[]) =>
+  mutate('comments_add_field', { p_record_id: recordId, p_field: fieldKey, p_body: body, p_mentions: mentions });
+
+/** 줄 이름별로 묶습니다(최근 코멘트가 있는 줄부터). 예전 코멘트(줄 없음)는 '' 로 묶입니다. */
+export function groupByField(list: Comment[]): { field: string; items: Comment[] }[] {
+  const map = new Map<string, Comment[]>();
+  for (const c of list) {
+    const k = c.fieldKey ?? '';
+    const arr = map.get(k);
+    if (arr) arr.push(c); else map.set(k, [c]);
+  }
+  return Array.from(map.entries())
+    .map(([field, items]) => ({ field, items: [...items].sort((a, b) => a.createdAt.localeCompare(b.createdAt)) }))
+    .sort((a, b) => (b.items[b.items.length - 1]?.createdAt ?? '').localeCompare(a.items[a.items.length - 1]?.createdAt ?? ''));
+}
+
+/** 주소 뒤 #fc=줄이름(&rec=항목) 을 읽습니다. */
+export function parseFieldHash(hash: string): { field: string; rec: string } | null {
+  const h = String(hash || '').replace(/^#/, '');
+  if (!/(^|&)fc=/.test(h)) return null;
+  const out = { field: '', rec: '' };
+  for (const part of h.split('&')) {
+    const i = part.indexOf('=');
+    if (i < 0) continue;
+    let v = part.slice(i + 1);
+    try { v = decodeURIComponent(v); } catch { /* 그대로 씁니다 */ }
+    if (part.slice(0, i) === 'fc') out.field = v;
+    if (part.slice(0, i) === 'rec') out.rec = v;
+  }
+  return out;
+}
+
+export function fieldHash(field: string, rec?: string): string {
+  return '#' + (rec ? 'rec=' + encodeURIComponent(rec) + '&' : '') + 'fc=' + encodeURIComponent(field);
+}

@@ -14,7 +14,7 @@ import { formatKrw } from '@/lib/format';
 import { contractInfo, fixedCostSummary, fixedCostYearStats } from '@/lib/fixedCost';
 import type { ShareMap } from '@/lib/household';
 import ShareBadge from '@/components/ShareBadge';
-import { isHighShare, lastCostChange, sharePercent } from '@/lib/fixedCostInsights';
+import { isHighShare, lastCostChange, sharePercent, variableTrendSummary } from '@/lib/fixedCostInsights';
 
 /** 화면에서도 같은 계산을 쓰도록 다시 내보냅니다. (계산은 lib/fixedCostInsights.ts) */
 export { HIGH_SHARE_RATIO, lastCostChange, sharePercent } from '@/lib/fixedCostInsights';
@@ -89,6 +89,17 @@ export default function FixedCostPanel({
         </div>
       ) : null}
 
+      {(() => {
+        // 매월 변동 항목 가운데 지난번보다 늘어난 것·줄어든 것을 한 줄로 알립니다(2026-11-13).
+        const ts = variableTrendSummary(summary.items.map((it) => byId.get(it.assetId)));
+        if (ts.up === 0 && ts.down === 0) return null;
+        return (
+          <p className={`mt-2 rounded-[8px] border px-3 py-2 text-[12px] font-bold leading-5 ${ts.net > 0 ? 'border-red-200 bg-red-50 text-[#B5342A]' : 'border-green-200 bg-green-50 text-green-800'}`}>
+            매월 변동 항목: {ts.up > 0 ? `지난번보다 늘어난 항목 ${ts.up}개` : ''}{ts.up > 0 && ts.down > 0 ? ' · ' : ''}{ts.down > 0 ? `줄어든 항목 ${ts.down}개` : ''}
+            {ts.net !== 0 ? ` · 합쳐서 ${formatKrw(Math.abs(ts.net))} ${ts.net > 0 ? '늘었습니다' : '줄었습니다'}` : ''}
+          </p>
+        );
+      })()}
       {summary.items.length > 0 ? (
         <ul className="mt-2 border-t border-slate-200 pt-1">
           {summary.items.map((it) => {

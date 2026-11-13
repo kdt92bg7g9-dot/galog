@@ -18,6 +18,7 @@ import type { AssetStatus } from '@/lib/types';
 import { isDoneStatus, toneForCard } from '@/lib/assetOrder';
 import CommentPanel from '@/components/CommentPanel';
 import PinnedComment from '@/components/PinnedComment';
+import FieldComments from '@/components/FieldComments';
 import TransferPanel from '@/components/TransferPanel';
 import SegSelect from '@/components/SegSelect';
 
@@ -141,7 +142,6 @@ export default function SharedPage() {
                 id={`shared-${item.recordId}`}
                 className="card card-pad space-y-2"
               >
-                <PinnedComment recordId={item.recordId} />
                 <div className="flex items-baseline justify-between gap-2">
                   <div className="min-w-0">
                     <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.07em] text-slate-500">
@@ -217,7 +217,7 @@ export default function SharedPage() {
                   </button>
                 )}
 
-                <CommentPanel recordId={item.recordId} />
+                <FieldComments recordId={item.recordId} mode="list" legacy={<><PinnedComment recordId={item.recordId} /><CommentPanel recordId={item.recordId} /></>} />
               </li>
             );
           })}

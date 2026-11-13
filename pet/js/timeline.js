@@ -1,7 +1,7 @@
 /* Pet — 기록 사이의 연관 보기 (v3.15.6, 2026-11-13 대표 지시)
    「모든 기록을 서로 겹쳐 본다」: 어떤 일(접종·병원·목욕·약 시작/변경)이 있은 뒤 이틀 안에
    급여·행동·배변이 평소와 달랐는지를 기기에서 계산해 문장으로 보여 줍니다.
-   · 쓰는 기록: 접종(S.vax) · 내원(S.visits) · 목욕(S.grooms) · 투약(S.meds) / 급여(S.logs — 메모·반응 포함) · 행동(S.behaviors) · 배변(S.poops) · 음수(S.waters)
+   · 쓰는 기록: 접종(S.vax) · 내원(S.visits) · 목욕(S.grooms) · 투약(S.meds) / 급여(S.logs — 메모·반응 포함) · 행동(S.behaviors) · 배변(S.poops) · 산책(S.walks) · 음수(S.waters)
    · 계산: 그 일이 있은 날부터 48시간을, 그 전 14일의 평소와 비교합니다. 같은 일이 여러 번 있었으면 「n번 중 k번」으로 셉니다.
    · 덧붙이는 설명(KNOW)은 널리 알려진 일반 정보만 조심스럽게 적은 것입니다. 원인을 확정하지 않으며 진단이 아닙니다(수의사 검토 전 — 참고용).
    · 서버로 보내지 않고 이 기기에서만 계산합니다. */
@@ -42,9 +42,18 @@ window.DS_PET_TIMELINE = (function () {
     return out;
   }
   function inWin(t, a, b) { return t >= a && t < b; }
+  function walks() { return arr('walks').map(function (w) { return { t: ms(w && w.start), v: Number(w && w.durationMin) || 0 }; }).filter(function (x) { return isFinite(x.t) && x.v > 0; }); }
+  function waters() { return arr('waters').map(function (w) { return { t: ms(w && w.ts), v: Number(w && w.ml) || 0 }; }).filter(function (x) { return isFinite(x.t) && x.v > 0; }); }
+  /* 뒤 구간의 하루 평균 ÷ 앞 14일(기록한 날)의 하루 평균. 견줄 만큼 기록이 없으면 null */
+  function amount(list, a, b, b0, el) {
+    var days = {}, before = 0, after = 0;
+    list.forEach(function (x) { if (inWin(x.t, b0, a)) { days[dayStart(x.t)] = 1; before += x.v; } else if (inWin(x.t, a, b)) after += x.v; });
+    var n = Object.keys(days).length; if (n < 4 || !(before > 0)) return null;
+    return { ratio: (after / el) / (before / n) };
+  }
 
   /* 한 가지 일(e) 뒤 48시간을 그 전 14일과 비교 */
-  function look(e, F, SY) {
+  function look(e, F, SY, X) {
     var a = e.t, b = e.t + WIN, b0 = e.t - BASE, r = { e: e, lowFeed: false, memo: '', sym: 0, symKinds: [], enough: false };
     var after = F.filter(function (l) { return inWin(ms(l.ts), a, b); }), before = F.filter(function (l) { return inWin(ms(l.ts), b0, a); });
     var days = {}; before.forEach(function (l) { days[dayStart(ms(l.ts))] = 1; });
@@ -59,14 +68,20 @@ window.DS_PET_TIMELINE = (function () {
     var sa = SY.filter(function (s) { return inWin(s.t, a, b); }), sb = SY.filter(function (s) { return inWin(s.t, b0, a); });
     var rate2 = sb.length / 7;   /* 평소 이틀 동안의 횟수(14일 ÷ 7) */
     if (sa.length >= 2 && sa.length > Math.max(1, rate2) * 1.5) { r.sym = sa.length; sa.forEach(function (s) { if (r.symKinds.indexOf(s.k) < 0 && r.symKinds.length < 3) r.symKinds.push(s.k); }); }
-    r.any = r.lowFeed || !!r.memo || r.sym > 0;
+    /* 산책 시간·음수량: 그 전 14일 가운데 기록한 날이 4일 이상일 때만, 하루 평균과 견줍니다 */
+    if (el >= 1) {
+      var wk = amount(X.walks, a, b, b0, el), wt = amount(X.waters, a, b, b0, el);
+      if (wk && wk.ratio < 0.5) r.lowWalk = true;
+      if (wt && wt.ratio > 1.5) r.water = 'up'; else if (wt && wt.ratio < 0.5) r.water = 'down';
+    }
+    r.any = r.lowFeed || !!r.memo || r.sym > 0 || !!r.lowWalk || !!r.water;
     return r;
   }
   function compute() {
-    var E = events(), F = feeds(), SY = symptoms(), by = {}, recent = [], now = Date.now();
+    var E = events(), F = feeds(), SY = symptoms(), X = { walks: walks(), waters: waters() }, by = {}, recent = [], now = Date.now();
     E.forEach(function (e) {
-      var r = look(e, F, SY), g = by[e.type] || (by[e.type] = { n: 0, low: 0, memo: 0, sym: 0, any: 0, judged: 0 });
-      g.n++; if (r.enough) g.judged++; if (r.lowFeed) g.low++; if (r.memo) g.memo++; if (r.sym) g.sym++; if (r.any) g.any++;
+      var r = look(e, F, SY, X), g = by[e.type] || (by[e.type] = { n: 0, low: 0, memo: 0, sym: 0, walk: 0, water: 0, any: 0, judged: 0 });
+      g.n++; if (r.enough) g.judged++; if (r.lowFeed) g.low++; if (r.memo) g.memo++; if (r.sym) g.sym++; if (r.lowWalk) g.walk++; if (r.water) g.water++; if (r.any) g.any++;
       if (now - e.t <= 3 * DAY && r.any) recent.push(r);
     });
     return { by: by, recent: recent, total: E.length };
@@ -78,6 +93,8 @@ window.DS_PET_TIMELINE = (function () {
       if (r.lowFeed) bits.push('급여 기록이 평소보다 적었습니다.');
       if (r.memo) bits.push('급여 메모에 「' + esc(r.memo) + '」라고 적혀 있습니다.');
       if (r.sym) bits.push(esc(r.symKinds.join('·')) + ' 기록이 ' + r.sym + '번으로 평소보다 많았습니다.');
+      if (r.lowWalk) bits.push('산책 시간이 평소의 절반에 못 미쳤습니다.');
+      if (r.water) bits.push('음수량이 평소보다 ' + (r.water === 'up' ? '많았습니다.' : '적었습니다.'));
       shown[r.e.type] = 1;
       out.push({ head: md(r.e.t) + ' ' + LABEL[r.e.type] + (r.e.name ? '(' + esc(String(r.e.name).slice(0, 20)) + ')' : '') + ' 뒤 이틀 사이 — ' + bits.join(' '), know: KNOW[r.e.type], hot: true });
     });
@@ -87,6 +104,8 @@ window.DS_PET_TIMELINE = (function () {
       if (g.low) bits.push('급여가 평소보다 적었던 적이 ' + g.low + '번');
       if (g.memo) bits.push('급여 메모에 특이 사항이 있던 적이 ' + g.memo + '번');
       if (g.sym) bits.push('행동·배변 이상이 늘었던 적이 ' + g.sym + '번');
+      if (g.walk) bits.push('산책이 평소보다 적었던 적이 ' + g.walk + '번');
+      if (g.water) bits.push('음수량이 평소와 달랐던 적이 ' + g.water + '번');
       out.push({ head: '최근 6개월 ' + LABEL[t] + ' ' + g.n + '번 가운데, 그 뒤 이틀 안에 ' + bits.join(', ') + ' 있었습니다.', know: shown[t] ? '' : KNOW[t], hot: false });
     });
     return { lines: out, total: C.total };
@@ -96,7 +115,7 @@ window.DS_PET_TIMELINE = (function () {
       var L = lines(); if (!L.total) return '';
       var h = '<div class="sec-head"><h2>기록 사이의 연관</h2><span class="rule"></span><span class="side"><span class="tag">참고용</span></span></div><div class="card" style="padding:16px 18px">';
       if (!L.lines.length) {
-        h += '<p class="tiny muted" style="margin:0;line-height:1.7">접종·병원·목욕·약 기록 ' + L.total + '건을 급여·행동·배변 기록과 겹쳐 보았습니다. 그 뒤 이틀 안에 평소와 뚜렷이 달랐던 점은 보이지 않습니다. 기록이 쌓일수록 더 잘 보입니다.</p>';
+        h += '<p class="tiny muted" style="margin:0;line-height:1.7">접종·병원·목욕·약 기록 ' + L.total + '건을 급여·행동·배변·산책·음수 기록과 겹쳐 보았습니다. 그 뒤 이틀 안에 평소와 뚜렷이 달랐던 점은 보이지 않습니다. 기록이 쌓일수록 더 잘 보입니다.</p>';
       } else {
         h += L.lines.map(function (x) {
           return '<div style="padding:10px 0;border-bottom:1px solid var(--line,rgba(127,127,127,.2))"><div style="font-size:13.5px;line-height:1.7;' + (x.hot ? 'font-weight:600' : '') + '">' + x.head + '</div>' + (x.know ? '<div class="tiny muted" style="margin-top:4px;line-height:1.7">' + x.know + '</div>' : '') + '</div>';
