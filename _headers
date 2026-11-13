@@ -235,6 +235,9 @@
 /pet/js/behavior.js
   Cache-Control: public, max-age=31536000, immutable
 
+/pet/js/breedcare.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /pet/js/bulk.js
   Cache-Control: public, max-age=31536000, immutable
 
