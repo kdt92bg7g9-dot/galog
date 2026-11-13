@@ -15,7 +15,7 @@
 // =====================================================================
 import type { Asset, DisposalCase } from './types';
 
-export type NoticeType = 'asset_created' | 'asset_updated' | 'disposal_completed' | 'comment';
+export type NoticeType = 'asset_created' | 'asset_updated' | 'disposal_completed' | 'comment' | 'budget';
 
 export type Notice = {
   id: string;
@@ -48,6 +48,7 @@ export const NOTICE_TYPE_LABEL: Record<NoticeType, string> = {
   asset_updated: '변경',
   disposal_completed: '처분',
   comment: '코멘트',
+  budget: '예산',
 };
 
 let scope: string | null = null;

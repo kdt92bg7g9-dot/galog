@@ -32,8 +32,8 @@ describe('금액 입력 쉼표 (v2.1.6)', () => {
 import { dateText } from '@/lib/dateText';
 describe('날짜 글자 (v2.1.7)', () => {
   it('앞자리 0을 떼어 읽기 쉽게 보여 줍니다', () => {
-    expect(dateText('2026-11-02')).toBe('2026. 11. 2.');
-    expect(dateText('2026-01-09')).toBe('2026. 1. 9.');
+    expect(dateText('2026-11-02')).toBe('2026.11.2');
+    expect(dateText('2026-01-09')).toBe('2026.1.9');
     expect(dateText('이상한값')).toBe('이상한값');
   });
 });

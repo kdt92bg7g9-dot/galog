@@ -292,7 +292,7 @@
   function sancBanner() {
     var a = st.sanc || []; if (!a.length) return '';
     return a.map(function (x) {
-      var until = x.ends_at ? ' · ' + new Date(x.ends_at).toLocaleDateString('ko-KR') + '까지' : '';
+      var until = x.ends_at ? ' · ' + new Date(x.ends_at).toLocaleDateString('ko-KR').replace(/\. /g, '.').replace(/\.$/, '') + '까지' : '';
       var ap = x.appeal_status === 'pending' ? '<div class="tiny" style="margin-top:6px">이의 제기를 접수했습니다. 관리팀이 확인하고 있습니다.</div>'
         : x.appeal_status === 'rejected' ? '<div class="tiny" style="margin-top:6px">이의 제기가 받아들여지지 않았습니다.</div>'
         : x.can_appeal ? '<div style="margin-top:8px"><button class="btn btn-line btn-sm" data-wp="appeal" data-id="' + esc(x.id) + '">이의 제기</button></div>' : '';

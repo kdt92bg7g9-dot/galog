@@ -220,3 +220,42 @@ export function makeBudget(category: string, amount: number, now: Date = new Dat
   const row: BookBudget = { id: 'budget:' + category, type: 'budget', category, amount: Math.round(amount), updatedAt: now.toISOString() };
   return isBookRow(row) ? row : null;
 }
+
+// ---------------------------------------------------------------------
+// 예산 알림 — 예산의 50% · 80% · 100% 를 넘는 순간에 한 번씩 알려 드립니다(2026-11-13 대표 지시: 소비 습관을 돌아보게).
+//   · 「넘는 순간」만 알립니다: 저장하기 전에는 그 선 아래였고, 저장한 뒤에는 그 선 이상일 때.
+//   · 한 번에 여러 선을 넘으면 가장 높은 선 하나만 알립니다. 전체 예산은 고정비를 포함한 지출로 봅니다.
+// ---------------------------------------------------------------------
+export const BUDGET_STEPS = [50, 80, 100];
+export type BudgetAlert = { category: string; label: string; step: number; amount: number; budget: number; title: string; detail: string };
+
+function budgetUse(rows: BookRow[], ym: string, fixed: FixedLine[]): Map<string, { amount: number; budget: number }> {
+  const s = monthSummary(rows, ym, fixed);
+  const out = new Map<string, { amount: number; budget: number }>();
+  if (s.budgetTotal > 0) out.set(BUDGET_ALL, { amount: s.expense, budget: s.budgetTotal });
+  for (const c of s.categories) if (c.budget > 0) out.set(c.key, { amount: c.amount, budget: c.budget });
+  return out;
+}
+
+export function budgetAlerts(before: BookRow[], after: BookRow[], ym: string, fixed: FixedLine[] = []): BudgetAlert[] {
+  const a = budgetUse(before, ym, fixed);
+  const b = budgetUse(after, ym, fixed);
+  const out: BudgetAlert[] = [];
+  for (const [key, now] of b) {
+    const was = a.get(key);
+    // 예산 금액을 바꾼 경우는 알리지 않습니다(쓴 돈이 늘어 선을 넘은 경우만).
+    if (was && was.budget !== now.budget) continue;
+    const p0 = was ? (was.amount / was.budget) * 100 : 0;
+    const p1 = (now.amount / now.budget) * 100;
+    const step = [...BUDGET_STEPS].reverse().find((t) => p0 < t && p1 >= t);
+    if (!step) continue;
+    const label = key === BUDGET_ALL ? '전체 지출' : categoryLabel(key);
+    const won = (n: number) => n.toLocaleString('ko-KR') + '원';
+    const title = step >= 100
+      ? (now.amount > now.budget ? `${label} 예산을 넘었습니다` : `${label} 예산을 모두 썼습니다`)
+      : step >= 80 ? `${label} 예산의 80%를 썼습니다` : `${label} 예산의 절반을 썼습니다`;
+    const detail = `${monthLabel(ym)} · ${won(now.amount)} / ${won(now.budget)}` + (now.amount > now.budget ? ` · ${won(now.amount - now.budget)} 초과` : ` · ${won(now.budget - now.amount)} 남음`);
+    out.push({ category: key, label, step, amount: now.amount, budget: now.budget, title, detail });
+  }
+  return out.sort((x, y) => y.step - x.step);
+}

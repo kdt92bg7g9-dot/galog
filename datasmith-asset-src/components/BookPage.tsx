@@ -12,10 +12,11 @@ import { formatKrw } from '@/lib/format';
 import { moneyToNumber } from '@/lib/moneyText';
 import { koreanDate } from '@/lib/dateText';
 import {
-  BUDGET_ALL, EXPENSE_CATEGORIES, INCOME_CATEGORIES, MAX_MEMO, budgetsOf, categoryLabel, fixedForMonth, groupByDate, makeBudget, makeEntry,
+  BUDGET_ALL, EXPENSE_CATEGORIES, INCOME_CATEGORIES, MAX_MEMO, budgetAlerts, budgetsOf, type BudgetAlert, categoryLabel, fixedForMonth, groupByDate, makeBudget, makeEntry,
   monthLabel, monthOf, monthSummary, shiftMonth, spentDiff, todayText, type BookEntry, type BookKind, type BookRow,
 } from '@/lib/book';
 import { loadHousehold, type HouseholdMember } from '@/lib/household';
+import { pushNotice } from '@/lib/notifications';
 import { loadBookShare, loadSharedBooks, saveBookShare, type SharedBook } from '@/lib/bookShare';
 import MoneyInput from './MoneyInput';
 import DateField from './DateField';
@@ -32,6 +33,7 @@ export default function BookPage() {
   const [form, setForm] = useState<Form>(blank());
   const [msg, setMsg] = useState('');
   const [armed, setArmed] = useState<string | null>(null);
+  const [alerts, setAlerts] = useState<BudgetAlert[]>([]);
   const [budgetOpen, setBudgetOpen] = useState(false);
   const [budgetDraft, setBudgetDraft] = useState<Record<string, string>>({});
   const formRef = useRef<HTMLElement>(null);
@@ -71,9 +73,18 @@ export default function BookPage() {
     const row = makeEntry({ kind: form.kind, date: form.date, amount, category: form.category, memo: form.memo }, form.id ?? newId('bk'));
     if (!row) { setMsg('날짜와 금액을 다시 확인해 주시길 바랍니다.'); return; }
     const next: BookEntry = form.id ? { ...row, createdAt: form.createdAt ?? row.createdAt, updatedAt: new Date().toISOString() } : row;
+    const before = loadBook();
     const res = upsertBookRow(next);
     if (!res.saved) { setMsg('저장하지 못했습니다. 기기의 저장 공간을 확인해 주시길 바랍니다.'); return; }
     setRows(res.rows); setYm(monthOf(next.date));
+    // 예산의 50%·80%·100% 를 넘는 순간에만 알립니다(알림 센터에도 한 번씩 남깁니다).
+    const nym = monthOf(next.date);
+    const crossed = next.kind === 'expense' ? budgetAlerts(before, res.rows, nym, fixedForMonth(assets, nym)) : [];
+    setAlerts(crossed);
+    for (const al of crossed) {
+      pushNotice({ type: 'budget', title: al.title, detail: al.detail, href: '/book/' }, { dedupeKey: `budget-${nym}-${al.category}-${al.step}` });
+      try { if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(al.step >= 100 ? [120, 80, 120] : 120); } catch { /* 진동을 지원하지 않는 기기 */ }
+    }
     setMsg(form.id ? '고친 내용을 저장했습니다.' : `${form.kind === 'expense' ? '지출' : '수입'} ${formatKrw(amount)}을 적었습니다.`);
     setForm({ ...blank(form.kind), date: form.date, category: form.category });
   }
@@ -160,6 +171,9 @@ export default function BookPage() {
           {form.id && <button type="button" className="btn-ghost" onClick={() => { setForm(blank()); setMsg(''); }}>고치기 그만두기</button>}
         </div>
         {msg && <p className="bk-msg" role="status">{msg}</p>}
+        {alerts.map((al) => (
+          <p key={al.category + al.step} className={'bk-alert' + (al.step >= 100 ? ' bk-alert-over' : '')} role="alert">{al.title}<span className="num">{al.detail}</span></p>
+        ))}
       </section>
 
       {/* 한 달 요약 */}
@@ -180,7 +194,7 @@ export default function BookPage() {
         <button type="button" className="btn-ghost bk-budget-btn" onClick={() => (budgetOpen ? setBudgetOpen(false) : openBudget())}>{budgetOpen ? '예산 닫기' : '한 달 예산 정하기'}</button>
         {budgetOpen && (
           <div className="bk-budget-edit">
-            <p className="sub-2">분류마다 한 달에 쓸 금액을 적어 두면 얼마나 썼고 얼마가 남았는지 보여 드립니다. 비워 두면 예산 없이 봅니다.</p>
+            <p className="sub-2">분류마다 한 달에 쓸 금액을 적어 두면 얼마나 썼고 얼마가 남았는지 보여 드립니다. 예산의 절반·80%·전부를 쓰는 순간에는 알림으로 알려 드립니다. 비워 두면 예산 없이 봅니다.</p>
             {[{ key: BUDGET_ALL, label: '전체 (모든 지출)' }, ...EXPENSE_CATEGORIES].map((c) => (
               <label key={c.key} className="bk-brow"><span>{c.label}</span>
                 <MoneyInput value={budgetDraft[c.key] ?? ''} onChange={(v) => setBudgetDraft((d) => ({ ...d, [c.key]: v }))} placeholder="예산 없음" ariaLabel={c.label + ' 예산'} maxDigits={12} />

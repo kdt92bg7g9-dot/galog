@@ -577,7 +577,7 @@ $('btn-del').onclick=async function(){
     try{
       var r=await sb2.rpc('start_free_trial',{p_service:null});
       if(r.error){mmsg(r.error.message==='FREE_ALREADY_USED'?'무료 이용은 계정당 1번만 쓸 수 있습니다. 유료 플랜은 이용 코드로 시작할 수 있습니다.':((M&&M.ERR&&M.ERR[r.error.message])||('무료 이용을 시작하지 못했습니다 — '+r.error.message)),false);return}
-      mmsg('7일 무료 이용이 시작됐습니다. 만료일: '+new Date(r.data.expires_at).toLocaleDateString('ko-KR'),true);
+      mmsg('7일 무료 이용이 시작됐습니다. 만료일: '+new Date(r.data.expires_at).toLocaleDateString('ko-KR').replace(/\. /g, '.').replace(/\.$/, ''),true);
       loadMembership();
     }catch(e){mmsg('요청을 처리하지 못했습니다. 잠시 뒤 다시 시도해 주시길 바랍니다.',false)}
   };
@@ -687,7 +687,7 @@ $('btn-del').onclick=async function(){
     var r=await sbx.auth.getUserIdentities();
     var ids=(r&&r.data&&r.data.identities)||[];
     $i('idn-list').innerHTML=ids.length?ids.map(function(x){
-      var d=x.created_at?new Date(x.created_at).toLocaleDateString('ko-KR'):'';
+      var d=x.created_at?new Date(x.created_at).toLocaleDateString('ko-KR').replace(/\. /g, '.').replace(/\.$/, ''):'';
       return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--hair)"><div><div style="font-weight:700">'+esc(nm(x.provider))+'</div><div class="sub" style="margin:0">'+(d?d+' 연동':'')+'</div></div>'
         +(ids.length>1?'<button data-un="'+esc(x.identity_id)+'" data-pn="'+esc(nm(x.provider))+'">연동 해제</button>':'<span class="sub" style="margin:0">유일한 로그인 방법</span>')+'</div>';
     }).join(''):'<p class="sub">연동 정보를 불러오지 못했습니다.</p>';

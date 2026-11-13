@@ -1229,7 +1229,7 @@ function scanResultHTML(res, text) {
     <div style="padding:14px 22px;border-top:1px solid var(--line);background:#FAFBF7;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
       <button class="btn btn-primary btn-sm" data-act="use-scan">이 성분표로 급여 기록</button>
       <button class="btn btn-line btn-sm" data-act="scan-advice">커뮤니티에 물어보기</button>
-      <span class="tiny muted" style="margin-left:auto">${new Date().toLocaleDateString('ko-KR')} 분석</span>
+      <span class="tiny muted" style="margin-left:auto">${new Date().toLocaleDateString('ko-KR').replace(/\. /g, '.').replace(/\.$/, '')} 분석</span>
     </div>
   </div>`;
 }
@@ -2292,7 +2292,7 @@ function viewProfile() {
       </div>
       <div style="text-align:right">
         <div class="mono" style="font-size:24px;font-weight:600;letter-spacing:-.04em">${p.weight || '—'}<small style="font-size:11px;color:var(--ink-3)">kg</small></div>
-        <div class="tiny muted">${p.birth ? new Date(p.birth).toLocaleDateString('ko-KR') + ' 출생' : '생년월일 미입력'}</div>
+        <div class="tiny muted">${p.birth ? new Date(p.birth).toLocaleDateString('ko-KR').replace(/\. /g, '.').replace(/\.$/, '') + ' 출생' : '생년월일 미입력'}</div>
       </div>
     </div>
     ${allergyBoard()}

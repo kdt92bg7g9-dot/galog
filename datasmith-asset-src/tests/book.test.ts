@@ -106,3 +106,27 @@ describe('백업 파일', () => {
     expect(parseBackup(file({ book: [{ id: 'x' }] })).ok).toBe(false);
   });
 });
+
+import { budgetAlerts } from '../lib/book';
+describe('예산 알림', () => {
+  const B = [makeBudget('food', 100000, at)!, makeBudget('all', 1000000, at)!];
+  const x = (id: string, amount: number, category = 'food') => makeEntry({ kind: 'expense', date: '2026-11-05', amount, category }, id, at)!;
+  it('선을 넘는 순간에만, 가장 높은 선 하나만 알립니다', () => {
+    expect(budgetAlerts(B, [...B, x('1', 40000)], '2026-11')).toEqual([]);
+    const half = budgetAlerts([...B, x('1', 40000)], [...B, x('1', 40000), x('2', 15000)], '2026-11');
+    expect(half.map((a) => [a.category, a.step])).toEqual([['food', 50]]);
+    expect(budgetAlerts([...B, x('1', 55000)], [...B, x('1', 55000), x('2', 1000)], '2026-11')).toEqual([]);
+    const jump = budgetAlerts([...B, x('1', 40000)], [...B, x('1', 40000), x('2', 70000)], '2026-11');
+    expect(jump.map((a) => [a.category, a.step])).toEqual([['food', 100]]);
+    expect(jump[0].title).toBe('식비 예산을 넘었습니다');
+  });
+  it('전체 예산은 고정비를 포함해 봅니다', () => {
+    const fixed = [{ assetId: 'f', name: '통신비', amount: 450000 }];
+    const r = budgetAlerts(B, [...B, x('1', 60000, 'transport')], '2026-11', fixed);
+    expect(r.map((a) => [a.category, a.step])).toEqual([['all', 50]]);
+  });
+  it('예산 금액을 바꾼 것만으로는 알리지 않습니다', () => {
+    const rows = [x('1', 90000)];
+    expect(budgetAlerts([makeBudget('food', 200000, at)!, ...rows], [makeBudget('food', 100000, at)!, ...rows], '2026-11')).toEqual([]);
+  });
+});

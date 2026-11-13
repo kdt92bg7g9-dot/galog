@@ -49,7 +49,7 @@
   }
   function localDropLegacy() { try { localStorage.removeItem(HKEY); } catch (e) {} }
   function stillHidden(untilIso) { var t = untilIso ? new Date(untilIso).getTime() : 0; return t > 0 && t > Date.now(); }
-  function fmtD(x) { try { return x ? new Date(x).toLocaleDateString('ko-KR') : ''; } catch (e) { return ''; } }
+  function fmtD(x) { try { return x ? new Date(x).toLocaleDateString('ko-KR').replace(/\. /g, '.').replace(/\.$/, '') : ''; } catch (e) { return ''; } }
 
   /* ----- 클라우드 동기화 (기기 간) ----- */
   async function cloudLoad(uid) {
