@@ -139,9 +139,11 @@
 
   /* ---------------- 홈 카드 ---------------- */
   /* 분석 한 줄(공통 모양): 이름 · % · ⓘ 가 한 줄, 그 아래 막대. 줄을 누르면 근거가 펼쳐집니다. 넓은 화면에서는 2열. */
-  function arow(label, sub, pct, col, detail, right) {
-    var head = '<span class="ar-l"><b>' + label + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span><span class="ar-p">' + (right || (pct + '%')) + '</span>' + (detail ? '<i class="ar-i" aria-hidden="true">i</i>' : '');
-    var barH = '<span class="ar-b"><u style="width:' + Math.max(0, Math.min(100, pct)) + '%;background:' + col + '"></u></span>';
+  function arow(label, sub, pct, col, detail, right, base) {
+    /* 색만으로 구분하지 않게 「높음·주의·보통」 글자를 함께 붙입니다. base(전체 평균 %)가 있으면 막대 위에 기준선을 긋습니다. */
+    var lv = /signal|d4472a/i.test(col) ? 'hi' : /C2600F/i.test(col) ? 'mid' : 'ok', lvT = { hi: '높음', mid: '주의', ok: '보통' }[lv];
+    var head = '<span class="ar-l"><b>' + label + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span>' + (right ? '' : '<em class="ar-lv ' + lv + '">' + lvT + '</em>') + '<span class="ar-p ' + lv + '">' + (right || (pct + '%')) + '</span>' + (detail ? '<i class="ar-i" aria-hidden="true">i</i>' : '');
+    var barH = '<span class="ar-b"><u class="' + lv + '" style="width:' + Math.max(0, Math.min(100, pct)) + '%"></u>' + (base != null ? '<s style="left:' + Math.max(0, Math.min(100, base)) + '%" title="전체 평균 ' + base + '%"></s>' : '') + '</span>';
     return detail ? '<details class="ar"><summary><span class="ar-h">' + head + '</span>' + barH + '</summary><div class="ar-d">' + detail + '</div></details>'
       : '<div class="ar"><span class="ar-h">' + head + '</span>' + barH + '</div>';
   }
@@ -150,7 +152,7 @@
   function homeCard() {
     var a = analyze(), ev = a.ev;
     var week = ev.filter(function (e) { return Date.now() - new Date(e.ts) < 7 * DAY; });
-    var h = '<div class="sec-head"><h2>행동 기록 · 알러지 분석</h2><span class="rule"></span><span class="side"><button class="linkbtn" data-bh="open">＋ 행동 기록</button></span></div><div class="card" style="padding:16px 18px">';
+    var h = '<div class="sec-head"><h2 data-fold-label="행동 분석">행동 기록 · 알러지 분석</h2><span class="rule"></span><span class="side"><button class="linkbtn" data-bh="open">＋ 행동 기록</button></span></div><div class="card" style="padding:16px 18px">';
     if (!ev.length) {
       return h + '<div class="empty" style="padding:18px"><p>긁거나 핥는 모습을 보면 버튼 한 번으로 시간을 남겨 두시길 바랍니다.<br>급여 기록과 함께 보고 어떤 성분이 의심되는지 알려 드립니다.</p>' +
         '<button class="btn btn-primary btn-sm" style="margin-top:10px" data-bh="open">행동 기록하기</button></div></div>';

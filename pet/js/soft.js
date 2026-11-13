@@ -71,7 +71,15 @@ window.PetSoft = (function () {
         : `<button class="sf-chip" data-act="route" data-v="health"><span class="sf-ico">${ic('needle')}</span>${esc(nx.v.name)} 접종까지 ${nx.st.days}일</button>`) : '';
       const alList = (typeof petAllergens === 'function' ? petAllergens() : []);
       let alOpen = false; try { alOpen = localStorage.getItem('pet.fold.al') === '1'; } catch (e) {}
-      const al = !alList.length ? '' : `<details class="sf-al" data-fold="al"${alOpen ? ' open' : ''}><summary class="sf-chip sf-al-s"><span class="sf-ico">${ic('alert')}</span>알러지 주의 ${alList.length}개 <i class="sf-al-c" aria-hidden="true"></i></summary><div class="sf-chips" style="margin-top:8px">${alList.map(a => `<button class="sf-chip" data-act="scan-focus" data-v="${esc(a)}">${esc(a)} 주의</button>`).join('')}</div></details>`;
+      /* 긴 줄 목록 대신: 민감도 수준별 막대 한 줄 + 작은 칩(높은 것부터). 12개까지 먼저 보이고 나머지는 한 번 더 펼칩니다. */
+      const alLv = alList.map(a => { const v = (typeof allergyPct === 'function') ? Number(allergyPct(a)) : 100; return { a, v: isFinite(v) ? v : 100 }; }).sort((x, y) => y.v - x.v);
+      const alG = [['hi', '높음', alLv.filter(x => x.v >= 60)], ['mid', '주의', alLv.filter(x => x.v >= 30 && x.v < 60)], ['lo', '낮음', alLv.filter(x => x.v < 30)]];
+      const alChip = x => `<button class="sf-alc ${x.v >= 60 ? 'hi' : x.v >= 30 ? 'mid' : 'lo'}" data-act="scan-focus" data-v="${esc(x.a)}">${esc(x.a)}<small>${x.v}%</small></button>`;
+      const al = !alList.length ? '' : `<details class="sf-al" data-fold="al"${alOpen ? ' open' : ''}><summary class="sf-chip sf-al-s"><span class="sf-ico">${ic('alert')}</span>알러지 주의 ${alList.length}개 <span class="sf-alm" aria-hidden="true">${alG.map(g => g[2].length ? `<i class="${g[0]}" style="flex:${g[2].length}"></i>` : '').join('')}</span><i class="sf-al-c" aria-hidden="true"></i></summary>
+        <div class="sf-alv"><div class="sf-all">${alG.map(g => `<span><i class="${g[0]}"></i>민감도 ${g[1]} <b>${g[2].length}</b></span>`).join('')}</div>
+        <div class="sf-alw">${alLv.slice(0, 12).map(alChip).join('')}</div>
+        ${alLv.length > 12 ? `<details class="sf-alx"><summary>나머지 ${alLv.length - 12}개 보기</summary><div class="sf-alw">${alLv.slice(12).map(alChip).join('')}</div></details>` : ''}
+        <p class="sf-aln">이름을 누르면 그 성분이 든 급여 기록을 찾아 줍니다. 숫자는 설정에 적어 둔 민감도입니다.</p></div></details>`;
       return `
   <p class="dsgl sf-gl" data-glance="pet">${glance(st, ts)}</p>
   <section class="sf-hero" aria-label="오늘 한눈에">

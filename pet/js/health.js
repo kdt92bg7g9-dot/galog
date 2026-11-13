@@ -147,7 +147,7 @@ window.DS_PET_HEALTH = (function () {
     const pp = pst.last ? `${shapeOf(pst.last.shape).t} · ${esc(pst.last.color || '')}${pst.softRun >= 2 ? ' · 무른 변 반복' : pst.hardRun >= 2 ? ' · 딱딱한 변 반복' : ''}` : '아직 기록이 없습니다';
     const uu = pe.last ? `${esc(pe.last.color || '')} · ${esc(pe.last.status || '')}${pe.phCur ? ` · pH ${pe.phCur.ph}` : ''}` : '아직 기록이 없습니다';
     const one = urgent ? urgent.m : (ins.find(i => i.t === 'a') || ins.find(i => i.t === 'g') || ins[0] || {}).m || '기록이 쌓이면 건강 인사이트를 보여 드립니다.';
-    return `<div class="sec-head"><h2>건강 분석</h2><span class="rule"></span><span class="side"><button class="linkbtn" data-act="route" data-v="report">상세 보고서</button></span></div>
+    return `<div class="sec-head"><h2 data-fold-label="건강">건강 분석</h2><span class="rule"></span><span class="side"><button class="linkbtn" data-act="route" data-v="report">상세 보고서</button></span></div>
     <div class="card h-card">
       <div class="h-grid">
         <div class="h-cell"><div class="k">현재 몸무게</div><div class="v">${wt}</div></div>

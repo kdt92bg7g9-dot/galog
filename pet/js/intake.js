@@ -207,6 +207,13 @@ window.DS_PET_INTAKE = (function () {
     (vals.length ? '' : '<div class="empty" style="padding:18px"><p>이 구간 기록이 아직 없습니다.</p></div>');
   }
   function stat(k, v) { return '<div class="statline"><span class="k">' + k + '</span><span class="v">' + v + '</span></div>'; }
+  /* 목표 대비 한눈에: 큰 숫자 + 굵은 막대 + 달성률 (v3.15.11). 값이나 목표가 없으면 있는 것만 보여 줍니다(지어내지 않음). */
+  function meter(k, val, goal, unit, goalLabel) {
+    var has = val != null, pct = has && goal > 0 ? Math.round(val / goal * 100) : null;
+    return '<div class="vz-meter"><div class="vz-mh"><span>' + k + '</span>' + (pct != null ? '<em class="' + (pct >= 100 ? 'ok' : pct >= 60 ? '' : 'low') + '">' + pct + '%</em>' : '') + '</div>'
+      + '<div class="vz-mv"><b>' + (has ? val : '—') + '</b>' + (has ? '<small>' + unit + '</small>' : '') + (goal > 0 ? '<i>/ ' + goalLabel + ' ' + goal + unit + '</i>' : '') + '</div>'
+      + (goal > 0 ? '<div class="vz-mb"><u style="width:' + Math.max(has && val > 0 ? 3 : 0, Math.min(100, pct || 0)) + '%"></u></div>' : '') + '</div>';
+  }
   function targetInfo() {
     const s = active();
     const w7 = windowAvg(walkMinByDay(s.walks || []), 0, 7);
@@ -315,19 +322,17 @@ window.DS_PET_INTAKE = (function () {
       ? ('오늘 총 ' + Math.round(tk.kcal) + 'kcal · ' + Math.round(tk.grams) + 'g · ' + tk.recs.length + '회' + (split.length ? ' — ' + split.map((x) => esc(x.label) + ' ' + x.kcal).join(' · ') : ''))
       : '아직 기록이 없습니다' + (m && m.mer ? ' (참고 권장 ' + m.mer + 'kcal)' : '');
     return '' +
-      '<div class="sec-head"><h2>오늘의 수분</h2><span class="rule"></span><span class="side"><button class="linkbtn" data-act="route" data-v="water">상세 보기</button></span></div>' +
+      '<div class="sec-head"><h2 data-fold-label="수분">오늘의 수분</h2><span class="rule"></span><span class="side"><button class="linkbtn" data-act="route" data-v="water">상세 보기</button></span></div>' +
       '<div class="card" style="padding:14px 18px;cursor:pointer" data-act="route" data-v="water">' +
-      stat('오늘 마신 합계', (tw.recs.length ? tw.ml + '<small>ml</small>' : '—') ) +
-      stat('하루 목표(하루 전체)', t.goal != null ? t.goal + '<small>ml</small>' : '—') +
+      meter('오늘 마신 물', tw.recs.length ? tw.ml : null, t.goal != null ? t.goal : 0, 'ml', '하루 목표') +
       bowlCard(t, tw) +
       '<div class="tiny" style="color:var(--ink-3);line-height:1.6">' + esc(wLine) + (w7 ? ' · 최근 7일 평균 ' + w7.avg + 'ml' : '') + '</div>' +
       (an.length ? '<div class="tiny" style="margin-top:6px;color:var(--ink-2)">' + esc(an[0]) + '</div>' : '') +
       '</div>' +
       (drinkEst() ? '<div style="margin-top:8px"><button class="btn btn-line btn-sm" data-iact="w-quick">물 마셨습니다 · 1회 +' + drinkEst().ml + 'ml (추정)</button></div>' : '') +
-      '<div class="sec-head"><h2>오늘의 급여 · 칼로리</h2><span class="rule"></span><span class="side"><button class="linkbtn" data-act="route" data-v="food">상세 보기</button></span></div>' +
+      '<div class="sec-head"><h2 data-fold-label="급여·칼로리">오늘의 급여 · 칼로리</h2><span class="rule"></span><span class="side"><button class="linkbtn" data-act="route" data-v="food">상세 보기</button></span></div>' +
       '<div class="card" style="padding:14px 18px;cursor:pointer" data-act="route" data-v="food">' +
-      stat('오늘 섭취 칼로리', (tk.recs.length ? Math.round(tk.kcal) + '<small>kcal</small>' : '—')) +
-      stat('참고 권장', m && m.mer ? m.mer + '<small>kcal</small>' : '—') +
+      meter('오늘 섭취 칼로리', tk.recs.length ? Math.round(tk.kcal) : null, m && m.mer ? m.mer : 0, 'kcal', '참고 권장') +
       '<div class="tiny" style="color:var(--ink-3);line-height:1.6">' + fLine + (k7 ? ' · 최근 7일 평균 ' + k7.avg + 'kcal' : '') + '</div>' +
       '</div>';
   }

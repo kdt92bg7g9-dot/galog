@@ -1763,7 +1763,7 @@ function visitInsightCard() {
   const v = visitStats();
   if (!v.count) return `
   <div class="card" style="margin-top:16px">
-    <div class="card-head"><h3>내원 기록 분석</h3><span class="side">기록 없음</span></div>
+    <div class="card-head"><h3 data-fold-label="내원 분석">내원 기록 분석</h3><span class="side">기록 없음</span></div>
     <div class="card-pad"><div class="empty" style="padding:14px 0"><p>내원 기록을 남기면 진료 패턴을 정리해 드립니다.<br>병원에 간 이유와 간격이 쌓이면 다음 검진 시기를 참고로 보여 드립니다.</p>
       <button class="btn btn-line btn-sm" style="margin-top:10px" data-act="route" data-v="visits">내원 기록 추가</button></div></div>
   </div>`;
@@ -1772,7 +1772,7 @@ function visitInsightCard() {
   return `
   <div class="card" style="margin-top:16px">
     <div class="card-head">
-      <h3><button class="vi-go" data-act="visit-filter" data-f="">내원 기록 분석</button></h3>
+      <h3 data-fold-label="내원 분석"><button class="vi-go" data-act="visit-filter" data-f="">내원 기록 분석</button></h3>
       <span class="tag g" style="margin-left:2px">${v.count}건</span>
       <span class="side">최근 ${esc(label)}</span>
     </div>
@@ -1806,7 +1806,7 @@ function impactCard() {
   return `
   <div class="card" style="margin-top:16px">
     <div class="card-head">
-      <h3>알러지별 영향도</h3>
+      <h3 data-fold-label="알러지 영향">알러지별 영향도</h3>
       <span class="tag g" style="margin-left:2px">최근 ${im.span}일</span>
       <span class="side">${im.logs}건 기준</span>
     </div>
