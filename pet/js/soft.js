@@ -12,6 +12,9 @@ window.PetSoft = (function () {
     eye: '<path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.6"/>',
     alert: '<path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.3v.1"/>',
     pee: '<path d="M12 3.5c2.4 3 4.2 5 4.2 7.3a4.2 4.2 0 0 1-8.4 0c0-2.3 1.8-4.3 4.2-7.3z"/><path d="M5 20h14"/>',
+    pill: '<path d="M5.5 14.5l9-9a3.5 3.5 0 0 1 5 5l-9 9a3.5 3.5 0 0 1-5-5zM10 10l4 4"/>',
+    comb: '<path d="M4 6h16v4H4zM6 10v8M9 10v8M12 10v8M15 10v8M18 10v8"/>',
+    hosp: '<path d="M4 20V8l8-4 8 4v12zM12 10v6M9 13h6"/>',
     needle: '<path d="M15 4l5 5M13 6l5 5-8.5 8.5-3 .5.5-3zM8 14l2 2"/>',
     doc: '<path d="M12 3v12M7 10l5 5 5-5M5 20h14"/>'
   };
@@ -95,10 +98,10 @@ window.PetSoft = (function () {
       <button class="sf-tile" data-act="route" data-v="activity"><span class="sf-ico">${ic('walk')}</span><span class="sf-k">산책</span><span class="sf-v">${wk.toFixed(1)}<small>km</small></span><span class="sf-d">최근 7일 ${wk7.reduce((a, b) => a + b, 0).toFixed(1)}km</span>${spark(wk7)}</button>
       <button class="sf-tile" data-act="route" data-v="report" data-anchor="h-poop"><span class="sf-ico">${ic('leaf')}</span><span class="sf-k">배변</span><span class="sf-v">${pN}<small>번</small></span><span class="sf-d">${pN ? '오늘 기록 있습니다' : '오늘 기록 없습니다'}</span>${spark(p7)}</button>
     </div>
+    ${quick()}
     ${(window.DS_PET_MEDS && window.DS_PET_MEDS.heroHtml) ? window.DS_PET_MEDS.heroHtml() : ''}
     ${(window.DS_PET_GROOM && window.DS_PET_GROOM.heroHtml) ? window.DS_PET_GROOM.heroHtml() : ''}
     ${(vax || al) ? `<div class="sf-chips">${vax}${al}</div>` : ''}
-    ${quick()}
   </section>`;
     } catch (e) { return ''; }
   }
@@ -115,13 +118,22 @@ window.PetSoft = (function () {
   /* 원탭 기록 줄 + 시작 3단계 + 백업 안내 (새 데이터를 만들지 않고, 이미 있는 기록 동작으로 연결만 합니다) */
   const BK = 'pet.bk.last', BKS = 'pet.bk.snooze';
   function lsg(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  /* 큰 단추 첫 화면(2026-11-13 대표 지시): 휴대폰을 잘 몰라도 찾을 수 있게, 할 일을 글자로 적은 큰 단추로 모았습니다.
+     기록 단추는 누르면 지금 시각으로 바로 기록하고, 아래 넷은 그 화면으로 갑니다. */
   function quick() {
-    return `<div class="sf-quick-h"><span class="sf-ico sf-ico-s">${ic('paw')}</span><h3 class="sf-quick-t">빠른 등록</h3><p class="hint sf-quick-d">한 번 누르면 지금 시각으로 바로 기록됩니다.</p></div><div class="sf-quick sf-quick5" role="group" aria-label="빠른 등록">
-      <button class="sf-q" data-act="quick-add" aria-label="밥·간식 먹었습니다"><span class="sf-ico">${ic('bowl')}</span>밥·간식</button>
-      <button class="sf-q" data-iact="w-quick" aria-label="물 마셨습니다"><span class="sf-ico">${ic('drop')}</span>물</button>
-      <button class="sf-q" data-act="h-poop-add" aria-label="대변 봤습니다"><span class="sf-ico">${ic('leaf')}</span>대변</button>
-      <button class="sf-q" data-act="h-pee-add" aria-label="소변 봤습니다"><span class="sf-ico">${ic('pee')}</span>소변</button>
-      <button class="sf-q sf-q-w" data-act="walk-start" aria-label="산책 시작했습니다"><span class="sf-ico">${ic('walk')}</span>산책</button></div>`;
+    const B = (attr, icon, t, d) => `<button class="sf-big" ${attr}><span class="sf-ico">${ic(icon)}</span><span class="sf-bt"><b>${t}</b><small>${d}</small></span></button>`;
+    return `<div class="sf-do" data-ds-new="2026-11-13"><h3 class="sf-do-t">무엇을 하시겠습니까?</h3>
+      <button class="sf-big sf-big-main" data-act="walk-start"><span class="sf-ico">${ic('walk')}</span><span class="sf-bt"><b>산책 시작</b><small>누르면 시간과 거리를 잽니다</small></span></button>
+      <div class="sf-do-g">
+        ${B('data-act="quick-add"', 'bowl', '밥·간식 기록', '먹은 것을 남깁니다')}
+        ${B('data-iact="w-quick"', 'drop', '물 마셨습니다', '누르면 바로 기록')}
+        ${B('data-act="h-poop-add"', 'leaf', '대변 기록', '모양·색을 고릅니다')}
+        ${B('data-act="h-pee-add"', 'pee', '소변 기록', '양·색을 고릅니다')}
+        ${B('data-act="route" data-v="meds"', 'pill', '약 먹이기', '먹인 약 확인')}
+        ${B('data-act="route" data-v="groom"', 'comb', '그루밍', '목욕·양치·빗질·발톱')}
+        ${B('data-act="route" data-v="health"', 'needle', '접종·몸무게', '일정과 기록 보기')}
+        ${B('data-act="route" data-v="visits"', 'hosp', '병원 기록', '다녀온 병원 남기기')}
+      </div></div>`;
   }
   function guide() {
     try {
@@ -143,7 +155,7 @@ window.PetSoft = (function () {
       }
       const recs = (S.logs || []).length + (S.walks || []).length + (S.poops || []).length + (S.waters || []).length;
       const last = Number(lsg(BK)) || 0, snz = Number(lsg(BKS)) || 0, now = Date.now();
-      if (recs >= 10 && now - last > 7 * 864e5 && now > snz) {
+      if (recs >= 10 && now - last > 7 * 864e5 && now > snz && (!window.DS_NUDGE || window.DS_NUDGE.take('backup'))) {
         const d = last ? Math.floor((now - last) / 864e5) + '일 전' : '아직 없습니다';
         out += `<section class="sf-guide sf-bk" aria-label="백업 안내" title="기록이 ${recs}건 쌓였습니다. 파일로 받아 두면 기기를 바꿔도 안전합니다. 일주일에 한 번 정도를 권합니다."><span class="sf-ico">${ic('doc')}</span><div class="sf-bkt"><b>백업 받기</b><span>기록 ${recs}건 · 마지막 ${d}</span></div><button class="btn btn-primary btn-sm" data-act="export">받기</button><button class="sf-bkx" data-sf="bk-later" aria-label="일주일 뒤에 다시 알림">✕</button></section>`;
       }

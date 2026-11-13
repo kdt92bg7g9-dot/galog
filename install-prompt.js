@@ -122,6 +122,7 @@
     if (state.wrap) return;
     if (!due()) return;
     if (SK && !UID) return;
+    if (window.DS_NUDGE && !window.DS_NUDGE.take('a2hs')) return;   /* 다른 안내가 떠 있으면 이번에는 쉬고 다음에 엽니다 */
     snooze(14);
     askView();
   }

@@ -203,3 +203,22 @@ details[open]>summary .ar-i{opacity:1;color:var(--u-acc,#0F4A3F)}
 .pp-sw.on i{background:var(--accent,#7FD1B9)}.pp-sw.on i::after{transform:translateX(18px)}
 .pp-sw em{flex:none;width:22px;font-style:normal;font-size:12px;color:var(--ink-3,#8E8D8A)}
 .pp-sw:not(.on) .pp-sw-n{opacity:.55}
+
+/* 큰 단추 첫 화면(2026-11-13): 글자가 있는 큰 단추. 색은 공통 토큰만 */
+.sf-do{margin-top:16px}
+.sf-do-t{margin:0 0 10px;font-size:17px!important;font-weight:800!important}
+.sf-big{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:12px 14px;border-radius:16px;border:1.5px solid var(--u-hair2,rgba(127,127,127,.3));background:var(--u-surf,transparent);color:var(--u-ink,inherit);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sf-big .sf-ico{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--u-soft,rgba(127,127,127,.12));color:var(--u-acc,var(--accent))}
+.sf-big .sf-ico svg{width:24px;height:24px}
+.sf-bt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.sf-bt b{font-size:16px;font-weight:700;line-height:1.3;word-break:keep-all}
+.sf-bt small{font-size:12.5px;line-height:1.35;color:var(--u-mid,inherit);opacity:.9;word-break:keep-all}
+.sf-big:focus-visible{outline:2px solid var(--u-acc,var(--accent));outline-offset:2px}
+.sf-big:active{transform:scale(.98)}
+.sf-big-main{min-height:76px;margin-bottom:10px;background:var(--u-acc,var(--accent));border-color:var(--u-acc,var(--accent));color:var(--u-on,#101917)}
+.sf-big-main .sf-ico{background:color-mix(in srgb,var(--u-on,#101917) 14%,transparent);color:var(--u-on,#101917)}
+.sf-big-main .sf-bt b{font-size:18px}.sf-big-main .sf-bt small{color:var(--u-on,#101917);opacity:.8}
+.sf-do-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sf-do-g .sf-big{flex-direction:column;align-items:flex-start;gap:8px;min-height:112px}
+@media (max-width:340px){.sf-do-g{grid-template-columns:1fr}.sf-do-g .sf-big{flex-direction:row;min-height:68px}}
+@media (prefers-reduced-motion:reduce){.sf-big:active{transform:none}}

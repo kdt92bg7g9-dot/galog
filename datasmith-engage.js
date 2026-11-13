@@ -62,6 +62,8 @@
   }
   function drawChip() {
     if (!S) return;
+    /* 목표를 아직 안 정했을 때의 「목표 정하기」는 안내 창이라 다른 안내와 겹치지 않게 한 번에 하나만(2026-11-13) */
+    if (!S.goal && window.DS_NUDGE && !window.DS_NUDGE.take('goal')) { if (chip && chip.parentNode) chip.parentNode.removeChild(chip); return; }
     css();
     if (!chip) { chip = document.createElement('button'); chip.id = 'ds-eng'; chip.type = 'button'; chip.setAttribute('aria-label', NAME + ' 사용 목표'); chip.addEventListener('click', open); }
     place();

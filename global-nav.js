@@ -1,5 +1,8 @@
 /* 저장 키 이름 정리: 옛 이름(moapet.* · cnc.*)으로 저장된 내 기기 설정·로그인 유지값을 새 이름(pet.* · envelope.*)으로 옮깁니다(값은 그대로, 이미 새 이름이 있으면 건드리지 않음). */
 (function () { try { [localStorage, sessionStorage].forEach(function (st) { var ks = [], i, k; for (i = 0; i < st.length; i++) { k = st.key(i); if (/^(moapet|cnc)\./.test(k)) ks.push(k); } ks.forEach(function (o) { var n = o.replace(/^moapet\./, 'pet.').replace(/^cnc\./, 'envelope.'); if (st.getItem(n) === null) st.setItem(n, st.getItem(o)); st.removeItem(o); }); }); } catch (e) {} })();
+/* 안내 창은 한 번에 하나만(2026-11-13 대표 지시): 플랜 안내·홈 화면 추가·백업 안내·목표 정하기가 한 화면에 겹쳐 내용을 가리던 것을,
+   화면을 열 때마다 먼저 나온 안내 하나만 보이게 합니다. 나머지는 다음에 열 때 차례가 옵니다. 되돌리기: 이 블록 삭제(없으면 모두 보임) */
+window.DS_NUDGE = window.DS_NUDGE || (function () { var who = null; return { take: function (n) { if (!who) who = n; return who === n; }, who: function () { return who; } }; })();
 /* v2.34.36 클릭재킹 방지: GitHub Pages 는 X-Frame-Options 헤더를 지정할 수 없어, 다른 사이트의 프레임 안에서 열리면 숨기고 최상위로 이동합니다.
    같은 사이트(DATASMITH 런처)의 프레임 안에서는 정상 동작합니다. */
 (function () { try { if (window.top !== window.self) { void window.top.location.href; } } catch (e) { try { document.documentElement.style.display = 'none'; window.top.location = window.self.location; } catch (_) {} } })();
@@ -10,7 +13,7 @@
   /* Asset(Next)은 화면을 다시 그릴 때 <html> 속성을 지워서 공통 모양이 풀립니다 → 지워지면 바로 다시 붙입니다 */
   try { new MutationObserver(function () { if (r.getAttribute('data-ds-brand') !== m[1]) r.setAttribute('data-ds-brand', m[1]); }).observe(r, { attributes: true, attributeFilter: ['data-ds-brand'] }); } catch (e) {}
   if (document.querySelector('link[data-ds-brand-css]')) return;
-  var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/datasmith-brand.css?v=9fa3f14697'; l.setAttribute('data-ds-brand-css', '1');
+  var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/datasmith-brand.css?v=22515c079b'; l.setAttribute('data-ds-brand-css', '1');
   (document.head || r).appendChild(l);
 } catch (e) {} })();
 /* v3.7.0 MOTION: 서비스 전반 부드러운 움직임 (본체 /datasmith-motion.css · /datasmith-motion.js · 되돌리기: 이 블록 삭제) */
@@ -175,7 +178,7 @@ window.DS_LOGO = (function () {
 (function () { try { if (!window.DS_LEGAL_LINKS && !document.getElementById('ds-links-js')) { var lk = document.createElement('script'); lk.id = 'ds-links-js'; lk.src = '/datasmith-links.js?v=096166dbcb'; document.head.appendChild(lk); } } catch (e) {} })();
 (function () { try { if (!window.DS_THEME && !document.getElementById('ds-theme-js')) { var th = document.createElement('script'); th.id = 'ds-theme-js'; th.src = '/datasmith-theme.js?v=82454b38d3'; document.head.appendChild(th); } } catch (e) {} })();
 (function () { try { if (document.getElementById('ds-st-js') || window.DS_SVCTOUR) return; var t = document.createElement('script'); t.id = 'ds-st-js'; t.src = '/service-tour.js?v=b16793e5af'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
-(function () { try { if (document.getElementById('ds-eng-js') || window.DS_ENGAGE) return; var t = document.createElement('script'); t.id = 'ds-eng-js'; t.src = '/datasmith-engage.js?v=bdfa4d3919'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
+(function () { try { if (document.getElementById('ds-eng-js') || window.DS_ENGAGE) return; var t = document.createElement('script'); t.id = 'ds-eng-js'; t.src = '/datasmith-engage.js?v=c35e51ab67'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 (function () { try { if (document.getElementById('ds-intro-js')) return; var s = document.createElement('script'); s.id = 'ds-intro-js'; s.src = '/service-intro.js?v=25340e7b64'; s.defer = true; document.head.appendChild(s); } catch (e) {} })();
 function __dsMountSvc() {
   var path = location.pathname;
@@ -274,7 +277,7 @@ function __dsMountSvc() {
   function decideBn() {
     if (bnCollapsed !== undefined) return;
     var first = true;
-    try { first = localStorage.getItem('ds.freebn.d') !== todayKey(); if (first) localStorage.setItem('ds.freebn.d', todayKey()); } catch (e) {}
+    try { first = localStorage.getItem('ds.freebn.d') !== todayKey() && window.DS_NUDGE.take('plan'); if (first) localStorage.setItem('ds.freebn.d', todayKey()); } catch (e) {}
     bnCollapsed = !first;
   }
   /* 접힌 상태: 따로 떠 있는 칩 대신, 상단 바에 원래 있던 「입문」 등급 표시를 눌러 다시 펼침(바에 표시가 없는 서비스 화면에는 같은 모양의 작은 표시를 바 안에 넣음) */
@@ -288,13 +291,13 @@ function __dsMountSvc() {
     if (!foldBound) { foldBound = true; document.addEventListener('click', expandFromBadge); document.addEventListener('keydown', expandFromBadge); }
     var t = document.getElementById('os-tierbadge');
     if (t) {
-      if (!t.classList.contains('ds-fb-fold')) { t.classList.add('ds-fb-fold'); t.setAttribute('role', 'button'); t.tabIndex = 0; t.setAttribute('aria-label', '입문 등급 안내 펼치기'); }
+      if (!t.classList.contains('ds-fb-fold')) { t.classList.add('ds-fb-fold'); t.setAttribute('role', 'button'); t.tabIndex = 0; t.setAttribute('aria-label', '입문 플랜 안내 펼치기'); }
       return true;
     }
     var bar = document.getElementById('ds-cbar');
     if (bar) {
       if (!document.getElementById('ds-cb-tier')) {
-        var b = document.createElement('button'); b.type = 'button'; b.id = 'ds-cb-tier'; b.setAttribute('aria-label', '입문 등급 안내 펼치기'); b.textContent = '입문';
+        var b = document.createElement('button'); b.type = 'button'; b.id = 'ds-cb-tier'; b.setAttribute('aria-label', '입문 플랜 안내 펼치기'); b.textContent = '입문';
         var bell = document.getElementById('cb-bell'); if (bell) bar.insertBefore(b, bell); else bar.appendChild(b);
       }
       return true;
@@ -317,7 +320,7 @@ function __dsMountSvc() {
       if (!bnChip) {   // 상단 바가 없는 화면(예: 내 계정)에서만 쓰는 대체 표시
         bnChip = document.createElement('button');
         bnChip.id = 'ds-freebn-chip'; bnChip.type = 'button';
-        bnChip.setAttribute('aria-label', '입문 등급 안내 펼치기');
+        bnChip.setAttribute('aria-label', '입문 플랜 안내 펼치기');
         bnChip.innerHTML = '입문<span aria-hidden="true"> ▾</span>';
         bnChip.addEventListener('click', function () { bnCollapsed = false; if (bnChip && bnChip.parentNode) bnChip.parentNode.removeChild(bnChip); ensureBn(); });
       }
@@ -331,7 +334,7 @@ function __dsMountSvc() {
       bn = document.createElement('div');
       bn.id = 'ds-freebn';
       bn.innerHTML = '<span class="fb-badge">입문</span>'
-        + '<div class="fb-txt"><b>지금 입문 등급을 쓰고 있습니다.</b>'
+        + '<div class="fb-txt"><b>지금 입문 플랜을 쓰고 있습니다.</b>'
         + '<span class="fb-sub">일부 서비스와 기능은 쓸 수 없습니다. 모든 기능을 쓰려면 플랜을 업그레이드해 보시길 바랍니다.</span></div>'
         + '<a class="fb-btn" href="/account.html#plans">플랜 업그레이드</a>'
         + '<button type="button" class="fb-x" aria-label="안내 접기">접기 ▴</button>';
@@ -761,7 +764,7 @@ function __dsMountCbar() {
       if (out) out.hidden = !s;
       if (!s) { var u = bar.querySelector('#cb-unread'); if (u) u.hidden = true; window.__dsCommonUnread = 0; return; }
       try { if (window.DS_ME) window.DS_ME.fromUser(s.user); } catch (e) {}
-      try { window.__dsA2hsUid = s.user && s.user.id; if (window.__dsA2hs) window.__dsA2hs(window.__dsA2hsUid); else if (!document.querySelector('script[src*="install-prompt"]')) { var ip = document.createElement('script'); ip.src = '/install-prompt.js?v=e454898c68'; ip.defer = true; document.head.appendChild(ip); } } catch (e) {}
+      try { window.__dsA2hsUid = s.user && s.user.id; if (window.__dsA2hs) window.__dsA2hs(window.__dsA2hsUid); else if (!document.querySelector('script[src*="install-prompt"]')) { var ip = document.createElement('script'); ip.src = '/install-prompt.js?v=517dd9f9f9'; ip.defer = true; document.head.appendChild(ip); } } catch (e) {}
       return sb2.rpc('my_unread_count').then(function (ru) {
         var n = (ru && ru.data) || 0;
         window.__dsCommonUnread = n;
@@ -1013,7 +1016,7 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
 (function () { try { if (window.DS_ERRLOG) return; var t = document.createElement('script'); t.src = '/ds-errlog.js?v=e5fe75b151'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 (function () { try { if (window.DS_TRAFFIC) return; var t = document.createElement('script'); t.src = '/ds-traffic.js?v=5a4a61f08d'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 (function () { try { if (window.DS_COVER || /^\/admin-/.test(location.pathname)) return; var t = document.createElement('script'); t.src = '/datasmith-cover.js?v=4f7813737c'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
-(function () { try { if (window.DS_FOLD || !/^\/(pet|workout|business|envelope|cv|asset)(\/|$)/.test(location.pathname)) return; var t = document.createElement('script'); t.src = '/datasmith-fold.js?v=c27cff3e98'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
+(function () { try { if (window.DS_FOLD || !/^\/(pet|workout|business|envelope|cv|asset)(\/|$)/.test(location.pathname)) return; var t = document.createElement('script'); t.src = '/datasmith-fold.js?v=58ef972eca'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 /* v3.14.16 TOUCH: PC 의 마우스 올림 움직임을 손가락 기기에서도(되돌리기: 이 줄 삭제) */
 (function () { try { if (window.DS_TOUCH || document.querySelector('script[src*="datasmith-touch"]')) return; var t = document.createElement('script'); t.src = '/datasmith-touch.js?v=7da3bdff25'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 /* v3.14.3 CHIPS: 고를 것이 적은 드롭다운을 버튼 줄로(되돌리기: 이 줄 삭제) */

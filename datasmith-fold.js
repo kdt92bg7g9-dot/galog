@@ -39,7 +39,18 @@
     + '.has-fold-dock .ds-fold-body:not([hidden]){animation:dsFoldIn .3s cubic-bezier(.2,1.1,.3,1)}'
     + '@keyframes dsFoldIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}'
     + '@media (max-width:420px){.ds-fold-dock{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 2px}.ds-fold-dock em{width:48px;height:48px;border-radius:15px}.ds-fold-dock b{font-size:10.5px}}'
-    + '@media (prefers-reduced-motion:reduce){.ds-fold-dock em,.has-fold-dock .ds-fold-body{transition:none;animation:none}}';
+    + '@media (prefers-reduced-motion:reduce){.ds-fold-dock em,.has-fold-dock .ds-fold-body{transition:none;animation:none}}'
+    /* 반려동물: 작은 그림 타일 대신 글자가 큰 한 줄 목록(2026-11-13 대표 지시 — 휴대폰이 익숙하지 않아도 무엇인지 읽히게). 색은 공통 토큰만 */
+    + 'html[data-ds-brand=pet] .ds-fold-dock{grid-template-columns:1fr!important;gap:8px!important;justify-items:stretch;padding:0}'
+    + 'html[data-ds-brand=pet] .ds-fold-dock button:not(.ord){flex-direction:row;gap:12px;min-height:58px;padding:8px 14px;border-radius:14px;border:1.5px solid var(--u-hair2,rgba(127,127,127,.3));background:var(--u-surf,transparent);text-align:left}'
+    + 'html[data-ds-brand=pet] .ds-fold-dock button:not(.ord)::after{content:"";margin-left:auto;width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);opacity:.5}'
+    + 'html[data-ds-brand=pet] .ds-fold-dock button[aria-pressed=true]::after{transform:rotate(45deg)}'
+    + 'html[data-ds-brand=pet] .ds-fold-dock em{width:38px!important;height:38px!important;border-radius:11px!important;border:0!important;background:var(--u-soft,rgba(127,127,127,.12))!important}'
+    + 'html[data-ds-brand=pet] .ds-fold-dock b{margin:0!important;font-size:15.5px!important;font-weight:700;max-width:none!important;text-align:left!important;opacity:1}'
+    + 'html[data-ds-brand=pet] .ds-fold-dock b::after{display:none}'
+    + 'html[data-ds-brand=pet] .ds-fold-dock button[aria-pressed=true]{border-color:var(--u-acc,var(--accent))}'
+    + 'html[data-ds-brand=pet] .ds-fold-dock .mv{top:50%;transform:translateY(-50%)}'
+    + '.ds-fold-dock-h{grid-column:1/-1;margin:6px 0 2px;font-size:17px;font-weight:800;color:var(--u-ink,inherit)}';
   try { var st = document.createElement('style'); st.id = 'ds-fold-css'; st.textContent = css; document.head.appendChild(st); } catch (e) {}
 
   function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
@@ -115,6 +126,7 @@
       anchor.parentNode.insertBefore(d, anchor);
     }
     d.__sig = sig; d.innerHTML = '';
+    if (m[1] === 'pet') { var hd = document.createElement('p'); hd.className = 'ds-fold-dock-h'; hd.textContent = '기록 분석 보기 — 누르면 아래에 펼쳐집니다'; d.appendChild(hd); }
     heads.forEach(function (h) {
       var b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-dsf-go', h.getAttribute('data-dsf')); b.setAttribute('aria-pressed', h.getAttribute('aria-expanded') === 'true' ? 'true' : 'false');
       var em = document.createElement('em'); em.setAttribute('aria-hidden', 'true'); var mi = h.querySelector('.ds-mi'); if (mi) { var c = mi.cloneNode(true); c.className = 'ds-mi'; em.appendChild(c); }
