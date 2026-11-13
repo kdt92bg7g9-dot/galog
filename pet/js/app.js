@@ -1168,7 +1168,7 @@ function scanResultHTML(res, text) {
         <div class="score-big" style="color:${lv.color}">${res.pct}<small>%</small></div>
         <div class="score-meta">
           <div style="font-size:13px;font-weight:600;letter-spacing:-.02em;line-height:1.5;max-width:34ch">${sentence}</div>
-          <div class="tiny" style="color:var(--ink-3)">${esc(S.pet.name)}의 등록 알러지 ${petAllergens().length}개 기준</div>
+          <div class="tiny" style="color:var(--ink-3)">${esc(petI(S.pet.name))}의 등록 알러지 ${petAllergens().length}개 기준</div>
         </div>
       </div>
       <div class="gauge">
@@ -1461,7 +1461,7 @@ function openPostModal(id) {
         </div>
         <div class="plan-form">
           <div class="pf-head">
-            <span class="t">${esc(p.petName)}에게 제안할 수치</span>
+            <span class="t">${esc(petI(p.petName))}에게 제안할 수치</span>
             <span class="h">기존값은 고정</span>
           </div>
           <div class="pf-body">
@@ -1504,7 +1504,7 @@ function askAdvice() {
     </div>
     <div class="m-body">
       <div class="field"><label>제목</label>
-        <input class="input" id="askTitle" value="${esc(pet.name)}의 알러지 관리, 이대로 괜찮겠습니까?">
+        <input class="input" id="askTitle" value="${esc(petI(pet.name))}의 알러지 관리, 이대로 괜찮겠습니까?">
       </div>
       <div class="field" style="margin-top:12px"><label>상황</label>
         <textarea class="textarea" id="askBody" style="min-height:92px;font-size:13px">최근 7일 기록을 보면 간식 비중이 ${snap.treatPct}%이고 알러지 노출이 ${snap.exposureWeek}회 있었습니다. ${petAllergens().join(', ')} 알러지가 있는데 어떤 부분을 먼저 바꿔야 하시겠습니까?</textarea>
@@ -3485,8 +3485,8 @@ function vaxNext() {
 function vaxMsg(v) {
   const st = vaxStatus(v);
   const hosp = v.hospital || '병원';
-  if (st.state === 'overdue') return `${S.pet.name}의 ${v.name} 권장 접종일(${fmtLong(st.next)})이 <b>${-st.days}일</b> 지났습니다.<br>마지막 접종은 ${fmtLong(v.date)}입니다.<br>${hosp}에 항체가 검사나 추가 접종 일정을 문의해 보시길 바랍니다.`;
-  if (st.state === 'soon') return `${S.pet.name}의 ${v.name} 접종일이 <b>${st.days}일</b> 남았습니다 (${fmtLong(st.next)}).<br>${hosp} 예약이 가능한지 미리 확인해 두시길 바랍니다.`;
+  if (st.state === 'overdue') return `${esc(petI(S.pet.name))}의 ${v.name} 권장 접종일(${fmtLong(st.next)})이 <b>${-st.days}일</b> 지났습니다.<br>마지막 접종은 ${fmtLong(v.date)}입니다.<br>${hosp}에 항체가 검사나 추가 접종 일정을 문의해 보시길 바랍니다.`;
+  if (st.state === 'soon') return `${esc(petI(S.pet.name))}의 ${v.name} 접종일이 <b>${st.days}일</b> 남았습니다 (${fmtLong(st.next)}).<br>${hosp} 예약이 가능한지 미리 확인해 두시길 바랍니다.`;
   return `${v.name} 접종까지 ${st.days}일 남았습니다.<br>다음 예정일은 ${fmtLong(st.next)}입니다.`;
 }
 
@@ -4001,7 +4001,7 @@ function viewShare() {
         ${members.map(m => `<span class="a b" style="width:44px;height:44px;font-size:15px">${esc(m.avatar || m.name.slice(0, 1))}</span>`).join('')}
       </div>
       <div style="flex:1">
-        <div class="nm" style="font-size:19px">${esc(S.pet.name)}를 함께 관리 중</div>
+        <div class="nm" style="font-size:19px">${esc(petI(S.pet.name))}를 함께 관리 중</div>
         <div class="meta">${[['나', me], ...members.map(m => [m.name, memberStats(m.name)])].map(([n, c]) => `${esc(n)} ${c}건`).join(' · ')}</div>
       </div>
       <span class="tag ${Auth.cloud ? 'g' : 'n'}">${Auth.cloud ? '계정 동기화' : '기기 저장'}</span>

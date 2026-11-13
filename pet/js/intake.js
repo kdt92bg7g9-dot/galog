@@ -575,17 +575,17 @@ window.DS_PET_INTAKE = (function () {
         const w2 = windowAvg(w, 0, 2), wp = windowAvg(w, 2, 7);
         if (w2 && w2.days >= 2 && wp && wp.days >= 3) {
           const d = (w2.avg - wp.avg) / wp.avg;
-          if (d <= -0.4) push('water_drop', s.pet.name + '의 음수량이 평소보다 적습니다', '최근 이틀 평균 ' + w2.avg + 'ml (평소 ' + wp.avg + 'ml). 탈수가 의심되면 수의사와 상담해 보시길 바랍니다.', 'moapet:water:low:' + dayKey(Date.now()), false);
-          if (d >= 0.6) push('water_spike', s.pet.name + '의 음수량이 평소보다 많습니다', '최근 이틀 평균 ' + w2.avg + 'ml (평소 ' + wp.avg + 'ml). 물을 너무 많이 마시거나 소변량이 계속 달라지면 수의사와 상담해 보시길 바랍니다.', 'moapet:water:high:' + dayKey(Date.now()), false);
+          if (d <= -0.4) push('water_drop', s.petI(pet.name) + '의 음수량이 평소보다 적습니다', '최근 이틀 평균 ' + w2.avg + 'ml (평소 ' + wp.avg + 'ml). 탈수가 의심되면 수의사와 상담해 보시길 바랍니다.', 'moapet:water:low:' + dayKey(Date.now()), false);
+          if (d >= 0.6) push('water_spike', s.petI(pet.name) + '의 음수량이 평소보다 많습니다', '최근 이틀 평균 ' + w2.avg + 'ml (평소 ' + wp.avg + 'ml). 물을 너무 많이 마시거나 소변량이 계속 달라지면 수의사와 상담해 보시길 바랍니다.', 'moapet:water:high:' + dayKey(Date.now()), false);
         }
         const k2 = windowAvg(kd, 0, 2), kp = windowAvg(kd, 2, 7);
         if (k2 && k2.days >= 2 && kp && kp.days >= 3) {
           const d2 = (k2.avg - kp.avg) / kp.avg;
-          if (Math.abs(d2) >= 0.5) push('kcal_shift', s.pet.name + '의 급여 칼로리가 평소와 많이 다릅니다', '최근 이틀 평균 ' + k2.avg + 'kcal (평소 ' + kp.avg + 'kcal). 기록으로 본 참고입니다.', 'moapet:kcal:shift:' + dayKey(Date.now()), false);
+          if (Math.abs(d2) >= 0.5) push('kcal_shift', s.petI(pet.name) + '의 급여 칼로리가 평소와 많이 다릅니다', '최근 이틀 평균 ' + k2.avg + 'kcal (평소 ' + kp.avg + 'kcal). 기록으로 본 참고입니다.', 'moapet:kcal:shift:' + dayKey(Date.now()), false);
         }
         let miss = 0;
         for (let i = 1; i <= 3; i++) { if (w[dayKey(Date.now() - i * DAY)] == null) miss++; else break; }
-        if (miss >= 3) push('water_missing', s.pet.name + '의 음수량 기록이 3일째 없습니다', '기록이 있어야 음수량 변화를 볼 수 있습니다. 재지 않은 날은 채우지 않아도 됩니다.', 'moapet:water:miss:' + dayKey(Date.now()), false);
+        if (miss >= 3) push('water_missing', s.petI(pet.name) + '의 음수량 기록이 3일째 없습니다', '기록이 있어야 음수량 변화를 볼 수 있습니다. 재지 않은 날은 채우지 않아도 됩니다.', 'moapet:water:miss:' + dayKey(Date.now()), false);
         try { localStorage.setItem(today, '1'); } catch (e) {}
         notified = true;
       }).catch(() => {});

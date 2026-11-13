@@ -147,7 +147,7 @@
     var html = window.WalkMulti ? WalkMulti.petsHtml(ids.length ? ids : [S.activePetId], 'wpa') : '';
     var d = po.data;
     openModal('<div class="m-head"><div><h3>내 반려동물 기록에 담기</h3><div class="s">' + esc(d.date || '') + ' · ' + (d.km || 0) + 'km · ' + (d.min || 0) + '분 ' + esc(d.place || '') + '</div></div><button class="icon-btn x" data-wp="back">✕</button></div><div class="m-body">' +
-      (html || '<p class="tiny muted">이 산책이 ' + esc(S.pet && S.pet.name || '내 아이') + '의 산책 기록에 담깁니다.</p>') + '<p class="tiny muted" style="margin-top:10px">선택한 아이들의 산책 기록에 같은 내용이 추가됩니다. 이미 담은 기록은 또 담기지 않습니다.</p></div>' +
+      (html || '<p class="tiny muted">이 산책이 ' + esc(S.pet && S.pet.name ? petI(S.pet.name) : '내 아이') + '의 산책 기록에 담깁니다.</p>') + '<p class="tiny muted" style="margin-top:10px">선택한 아이들의 산책 기록에 같은 내용이 추가됩니다. 이미 담은 기록은 또 담기지 않습니다.</p></div>' +
       '<div class="m-foot"><button class="btn btn-line" data-wp="back">취소</button><button class="btn btn-primary" data-wp="adopt-save" data-id="' + po.id + '">담기</button></div>');
   }
   function adoptSave(postId) {

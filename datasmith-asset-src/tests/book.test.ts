@@ -130,3 +130,23 @@ describe('예산 알림', () => {
     expect(budgetAlerts([makeBudget('food', 200000, at)!, ...rows], [makeBudget('food', 100000, at)!, ...rows], '2026-11')).toEqual([]);
   });
 });
+
+import { repeatDates } from '../lib/book';
+import { bookMonthlyForExport, bookRowsForExport } from '../lib/bookXlsx';
+describe('매달 반복과 엑셀 내보내기', () => {
+  it('같은 날짜로 다음 달들을 만들고, 없는 날은 그 달 마지막 날로', () => {
+    expect(repeatDates('2026-11-30', 4)).toEqual(['2026-11-30', '2026-12-30', '2027-01-30', '2027-02-28']);
+    expect(repeatDates('2026-11-13', 1)).toEqual(['2026-11-13']);
+    expect(repeatDates('2026-01-31', 2)).toEqual(['2026-01-31', '2026-02-28']);
+  });
+  it('기간 안의 기록만 날짜순으로, 월별 합계를 냅니다', () => {
+    const rows = [
+      makeEntry({ kind: 'expense', date: '2026-11-03', amount: 12000, category: 'food', memo: '점심' }, 'a', at)!,
+      makeEntry({ kind: 'income', date: '2026-11-01', amount: 3000000, category: 'salary' }, 'b', at)!,
+      makeEntry({ kind: 'expense', date: '2026-10-20', amount: 5000, category: 'cafe' }, 'c', at)!,
+    ];
+    const r = bookRowsForExport(rows, { from: '2026-11-01', to: '2026-11-31' });
+    expect(r.map((x) => [x.date, x.kind, x.category, x.amount])).toEqual([['2026-11-01', '수입', '급여', 3000000], ['2026-11-03', '지출', '식비', 12000]]);
+    expect(bookMonthlyForExport(rows)).toEqual([{ month: '2026-10', income: 0, expense: 5000, left: -5000 }, { month: '2026-11', income: 3000000, expense: 12000, left: 2988000 }]);
+  });
+});

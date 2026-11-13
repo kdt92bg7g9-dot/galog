@@ -136,7 +136,7 @@ window.PetSoft = (function () {
       let out = '';
       if (n < 3) {
         const nx = steps.find(x => !x.d);
-        out += `<section class="sf-guide" aria-label="시작 안내"><div class="sf-gh"><b>${esc(p.name)}와 시작하기</b><span>${n}/3 완료</span></div>
+        out += `<section class="sf-guide" aria-label="시작 안내"><div class="sf-gh"><b>${esc(petI(p.name))}와 시작하기</b><span>${n}/3 완료</span></div>
           <ul>${steps.map(x => `<li class="${x.d ? 'd' : ''}">${esc(x.t)}</li>`).join('')}</ul>
           <p>${n === 0 ? '세 가지만 해 두면 오늘 화면이 채워집니다.' : n === 1 ? '좋습니다. 하나 했습니다. 다음은 ' + esc(nx.t) + '입니다.' : '거의 다 왔습니다. 마지막은 ' + esc(nx.t) + '입니다.'} ${esc(nx.hint)}.</p>
           <button class="btn btn-primary btn-sm" data-act="${nx.a}"${nx.v ? ` data-v="${nx.v}"` : ''}>${esc(nx.t)}</button></section>`;

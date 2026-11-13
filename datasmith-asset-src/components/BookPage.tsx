@@ -13,17 +13,18 @@ import { moneyToNumber } from '@/lib/moneyText';
 import { koreanDate } from '@/lib/dateText';
 import {
   BUDGET_ALL, EXPENSE_CATEGORIES, INCOME_CATEGORIES, MAX_MEMO, budgetAlerts, budgetsOf, type BudgetAlert, categoryLabel, fixedForMonth, groupByDate, makeBudget, makeEntry,
-  monthLabel, monthOf, monthSummary, shiftMonth, spentDiff, todayText, type BookEntry, type BookKind, type BookRow,
+  monthLabel, monthOf, monthSummary, repeatDates, shiftMonth, spentDiff, todayText, type BookEntry, type BookKind, type BookRow,
 } from '@/lib/book';
 import { loadHousehold, type HouseholdMember } from '@/lib/household';
 import { pushNotice } from '@/lib/notifications';
+import { buildBookXlsx } from '@/lib/bookXlsx';
 import { loadBookShare, loadSharedBooks, saveBookShare, type SharedBook } from '@/lib/bookShare';
 import MoneyInput from './MoneyInput';
 import DateField from './DateField';
 import BookSummaryView from './BookSummaryView';
 
-type Form = { id: string | null; kind: BookKind; date: string; amount: string; category: string; memo: string; createdAt?: string };
-const blank = (kind: BookKind = 'expense'): Form => ({ id: null, kind, date: todayText(), amount: '', category: kind === 'expense' ? 'food' : 'salary', memo: '' });
+type Form = { id: string | null; kind: BookKind; date: string; amount: string; category: string; memo: string; createdAt?: string; repeat: number };
+const blank = (kind: BookKind = 'expense'): Form => ({ id: null, kind, date: todayText(), amount: '', category: kind === 'expense' ? 'food' : 'salary', memo: '', repeat: 1 });
 const shortEmail = (e: string) => e.split('@')[0] || e;
 
 export default function BookPage() {
@@ -45,6 +46,21 @@ export default function BookPage() {
   const [others, setOthers] = useState<SharedBook[]>([]);
 
   function load() { setRows(loadBook()); setAssets(loadAssets()); }
+  const [xbusy, setXbusy] = useState(false);
+  async function exportXlsx(month: string | null) {
+    if (xbusy) return;
+    setXbusy(true);
+    try {
+      const range = month ? { from: month + '-01', to: month + '-31' } : {};
+      const bytes = await buildBookXlsx(loadBook(), range);
+      const blob = new Blob([bytes as unknown as BlobPart], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const url = URL.createObjectURL(blob); const a = document.createElement('a');
+      a.href = url; a.download = `DATASMITH 가계부_${month ?? '전체'}.xlsx`; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      setMsg('엑셀 파일을 만들었습니다.');
+    } catch { setMsg('엑셀 파일을 만들지 못했습니다. 잠시 뒤 다시 시도해 주시길 바랍니다.'); }
+    finally { setXbusy(false); }
+  }
   useEffect(() => {
     load();
     window.addEventListener('assetly-data-change', load);
@@ -74,8 +90,17 @@ export default function BookPage() {
     if (!row) { setMsg('날짜와 금액을 다시 확인해 주시길 바랍니다.'); return; }
     const next: BookEntry = form.id ? { ...row, createdAt: form.createdAt ?? row.createdAt, updatedAt: new Date().toISOString() } : row;
     const before = loadBook();
-    const res = upsertBookRow(next);
+    let res = upsertBookRow(next);
     if (!res.saved) { setMsg('저장하지 못했습니다. 기기의 저장 공간을 확인해 주시길 바랍니다.'); return; }
+    // 매달 반복: 다음 달부터 같은 날짜로 따로따로 더 적어 둡니다(새 기록일 때만).
+    let more = 0;
+    if (!form.id && form.repeat > 1) {
+      for (const d of repeatDates(next.date, form.repeat).slice(1)) {
+        const r = makeEntry({ kind: form.kind, date: d, amount, category: form.category, memo: form.memo }, newId('bk'));
+        if (!r) continue;
+        const rr = upsertBookRow(r); if (rr.saved) { res = rr; more += 1; }
+      }
+    }
     setRows(res.rows); setYm(monthOf(next.date));
     // 예산의 50%·80%·100% 를 넘는 순간에만 알립니다(알림 센터에도 한 번씩 남깁니다).
     const nym = monthOf(next.date);
@@ -85,12 +110,12 @@ export default function BookPage() {
       pushNotice({ type: 'budget', title: al.title, detail: al.detail, href: '/book/' }, { dedupeKey: `budget-${nym}-${al.category}-${al.step}` });
       try { if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(al.step >= 100 ? [120, 80, 120] : 120); } catch { /* 진동을 지원하지 않는 기기 */ }
     }
-    setMsg(form.id ? '고친 내용을 저장했습니다.' : `${form.kind === 'expense' ? '지출' : '수입'} ${formatKrw(amount)}을 적었습니다.`);
+    setMsg(form.id ? '고친 내용을 저장했습니다.' : `${form.kind === 'expense' ? '지출' : '수입'} ${formatKrw(amount)}을 적었습니다.` + (more ? ` 다음 ${more}달에도 같은 날짜로 적어 두었습니다(각각 고치거나 지울 수 있습니다).` : ''));
     setForm({ ...blank(form.kind), date: form.date, category: form.category });
   }
 
   function edit(e: BookEntry) {
-    setForm({ id: e.id, kind: e.kind, date: e.date, amount: String(e.amount), category: e.category, memo: e.memo ?? '', createdAt: e.createdAt });
+    setForm({ id: e.id, kind: e.kind, date: e.date, amount: String(e.amount), category: e.category, memo: e.memo ?? '', createdAt: e.createdAt, repeat: 1 });
     setMsg(''); setArmed(null);
     formRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
   }
@@ -166,6 +191,15 @@ export default function BookPage() {
         <label className="bk-f"><span>메모 (선택)</span>
           <input type="text" value={form.memo} maxLength={MAX_MEMO} onChange={(e) => setForm((f) => ({ ...f, memo: e.target.value }))} placeholder="예: 점심, 마트 장보기" />
         </label>
+        {!form.id && (
+          <div className="bk-f" data-ds-new="2026-11-13"><span>매달 반복 (선택)</span>
+            <div className="gm-chips" role="radiogroup" aria-label="매달 반복">
+              {[1, 3, 6, 12].map((n) => (
+                <button key={n} type="button" role="radio" aria-checked={form.repeat === n} className={'gm-chip' + (form.repeat === n ? ' on' : '')} onClick={() => setForm((f) => ({ ...f, repeat: n }))}>{n === 1 ? '한 번만' : `${n}달 동안`}</button>
+              ))}
+            </div>
+          </div>
+        )}
         <div className="bk-actions">
           <button type="button" className="btn-primary" onClick={save}>{form.id ? '고친 내용 저장' : '저장하기'}</button>
           {form.id && <button type="button" className="btn-ghost" onClick={() => { setForm(blank()); setMsg(''); }}>고치기 그만두기</button>}
@@ -262,6 +296,15 @@ export default function BookPage() {
           </section>
         );
       })}
+
+      <section className="card card-pad" aria-label="엑셀로 내보내기" data-ds-new="2026-11-13">
+        <h3 className="h-sec">엑셀로 내보내기</h3>
+        <p className="sub-2 mt-1.5">기록·월별 요약·예산을 엑셀 파일 하나로 내려받습니다. 이 기기에서 바로 만들며 서버로 보내지 않습니다.</p>
+        <div className="bk-actions">
+          <button type="button" className="btn-ghost" disabled={xbusy} onClick={() => void exportXlsx(ym)}>{monthLabel(ym)} 기록만</button>
+          <button type="button" className="btn-ghost" disabled={xbusy} onClick={() => void exportXlsx(null)}>전체 기록</button>
+        </div>
+      </section>
 
       <p className="bk-note">가계부는 직접 적은 금액으로만 계산하는 참고용 기록입니다. 은행·카드와 연결하지 않습니다.</p>
     </main>

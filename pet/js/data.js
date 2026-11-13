@@ -1,3 +1,5 @@
+/* 받침 있는 반려동물 이름은 문장 속에서 「이」를 붙여 부릅니다(탄 → 탄이의·탄이가, 리즈 → 리즈의). 2026-11-13 대표 지시. 알림의 같은 규칙은 서버 ds_ko_name_i. */
+window.petI = function (n) { n = String(n == null ? '' : n); var c = n.charCodeAt(n.length - 1); return (c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 !== 0) ? n + '이' : n; };
 /* Pet · 정적 데이터 (종·품종·알러전 사전·시드)
    데이터만 수정하면 앱 전체 기준이 바뀝니다. */
 
