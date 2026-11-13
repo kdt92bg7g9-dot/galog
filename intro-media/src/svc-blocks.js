@@ -10,6 +10,7 @@ const tabOf=t=>/^(대시보드|오늘|홈)$/.test(t)?'home':t==='입력'?'add':/
 /* 한 줄 요약의 주요 숫자는 실제 화면처럼 서비스 색 상자로 강조합니다 */
 const hi=s=>s.replace(/(\d[\d,.]*\s?(?:만원|원|%|개|건|일|명|번|km|kg|분|시간)?)/g,'<b style="display:inline-block;padding:0 5px;margin:0 1px;border-radius:6px;background:rgba(var(--rgb),.2);color:var(--c)">$1</b>');
 const B={
+ raw:(d,p)=>`<div class="cd" style="opacity:${C(p*4)}">${d.html}</div>`,   /* 직접 그린 카드(표현 점검처럼 색 표시가 필요한 화면) */
  glance:(d,p)=>`<div class="gl">${hi(typed(d.text,p*1.4))}</div>`,
  hero:(d,p)=>`<div class="cd hi"><div class="lab">${d.label}</div><div class="big num" style="font-size:30px">${d.pre||''}${fmt(d.value*E(p))}${d.unit||''}</div><div class="g2" style="margin-top:12px">${d.items.map(x=>`<div><div class="lab" style="font-size:10px">${x[0]}</div><div class="num" style="font-weight:700;margin-top:2px">${/^\d/.test(String(x[1]))&&x[2]?fmt(parseFloat(x[1])*E(p))+x[2]:x[1]}</div></div>`).join('')}</div></div>`,
  kpis:(d,p)=>`<div class="g2">${d.items.map((x,i)=>`<div class="kp" style="opacity:${C(p*3-i*.3)}"><div class="lab">${x[0]}</div><div class="v num">${x[1]}</div><div class="sm" style="font-size:10.5px">${x[2]||''}</div></div>`).join('')}</div>`,
