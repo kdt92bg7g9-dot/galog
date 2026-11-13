@@ -95,6 +95,11 @@ th{background:#1B1B1D;font-size:11px;letter-spacing:.06em;color:var(--mid);font-
   </div>
 
   <div id="app" style="display:none">
+    <div class="card" id="wd-card" style="display:none">
+      <h2>탈퇴한 계정 (최근 7일)</h2>
+      <p class="sub">탈퇴하면 계정과 기록은 바로 삭제되어 아래 회원 검색에 나오지 않습니다. 재가입 방지용 이메일만 7일 보관한 뒤 자동으로 지웁니다. 탈퇴율은 <a href="/admin-growth.html#churn">성장 · 탈퇴율</a>에서 봅니다.</p>
+      <div id="wd-list" style="margin-top:8px"></div>
+    </div>
     <div class="card">
       <h2>회원 검색</h2>
       <div class="toolbar">
@@ -210,9 +215,18 @@ async function boot(){
   if(!(ia && ia.data === true)){ showBlocked(); return; }
   $('app').style.display='block';
   await loadMyRole();
-  search();
+  search(); loadWithdrawn();
 }
 
+async function loadWithdrawn(){
+  try{
+    var r=await sb.rpc('admin_withdrawals',{p_days:30}); if(r.error) return;   /* SQL 1129 전에는 카드를 보이지 않습니다 */
+    var d=r.data||{}, rec=d.recent||[], f=function(t){try{return new Date(t).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
+    $('wd-card').style.display='';
+    $('wd-list').innerHTML=(rec.length?rec.map(function(x){return '<div style="display:flex;flex-wrap:wrap;gap:6px 14px;padding:8px 0;border-top:1px solid rgba(127,127,127,.2)"><b>'+esc(x.email)+'</b><span class="sub">탈퇴 '+esc(f(x.deleted_at))+'</span><span class="sub">완전 삭제 예정 '+esc(f(x.purge_at))+' 이후 새벽</span></div>'}).join(''):'<p class="sub">최근 7일 안에 탈퇴한 계정이 없습니다.</p>')
+      +'<p class="sub" style="margin-top:8px">최근 30일 탈퇴 '+(+d.withdrawn||0)+'명 · 지금 회원 '+(+d.members||0)+'명'+(d.overdue>0?' · 주의: 7일이 지난 이메일 '+d.overdue+'건이 아직 남아 있습니다(다음 새벽에 삭제)':'')+'</p>';
+  }catch(e){}
+}
 var REVEAL=false;
 async function search(){
   var msg=$('q-msg'); msg.className='msg'; msg.textContent='검색하는 중입니다';
