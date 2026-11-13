@@ -370,3 +370,14 @@ button,[data-act],.stp input{touch-action:manipulation;-webkit-tap-highlight-col
 .comgo b{font-size:16px;font-weight:700}
 .comgo small{font-size:12.5px;color:var(--mid)}
 .comgo i{font-style:normal;font-size:22px;color:var(--gold);flex:0 0 auto}
+
+/* 운동량 분석(참고) — v3.15.6 */
+.ldr{display:grid;grid-template-columns:42px minmax(0,1fr) 56px;gap:3px 8px;align-items:center;padding:6px 0}
+.ldr small{grid-column:1/-1;color:var(--mid);font-size:12px}.ldr .num{text-align:right;font-weight:700}
+.ldb{position:relative;height:10px;border-radius:999px;background:var(--hair2);overflow:hidden}
+.ldb i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--gold)}
+.ldb i.l0{background:transparent}.ldb i.l1{opacity:.55}.ldb i.l3{background:#C9773A}
+.ldz{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--gold) 22%,transparent);border-left:1px dashed var(--mid);border-right:1px dashed var(--mid)}
+.ldm{display:grid;gap:6px}.ldm b{font-size:22px}.ldm small{color:var(--mid);font-size:12px}
+.ldt{margin:14px 0 0;padding:12px 0 0 18px;border-top:1px solid var(--hair2);font-size:13.5px;line-height:1.7}
+.ldt li{margin:4px 0}.ldn{color:var(--mid);font-size:12px;white-space:nowrap}

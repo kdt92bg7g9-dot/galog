@@ -265,6 +265,9 @@
 /pet/js/soft.js
   Cache-Control: public, max-age=31536000, immutable
 
+/pet/js/timeline.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /pet/js/vendor/exceljs.min.js
   Cache-Control: public, max-age=31536000, immutable
 

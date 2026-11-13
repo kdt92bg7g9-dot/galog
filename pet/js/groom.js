@@ -109,11 +109,22 @@ window.DS_PET_GROOM = (function () {
       + (bits.length ? '<div class="tiny muted" style="margin-top:3px;line-height:1.6">' + esc(bits.join(' / ')) + '</div>' : '') + (g.note ? '<div class="tiny" style="margin-top:3px;line-height:1.6">' + esc(g.note) + '</div>' : '') + '</div>'
       + '<button class="btn btn-line btn-sm" data-gact="edit" data-v="' + g.id + '">수정</button></div>';
   }
+  var ICON = {
+    bath: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16v3a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5v-3z"/><path d="M6 12V6.500a2.500 2.500 0 0 1 4.800-1"/><path d="M9.500 7.500h3"/><path d="M15 6.500v.01M17.500 8.500v.01M17 4.500v.01"/></svg>',
+    teeth: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.500 4C5.500 4 4.500 5.800 4.500 8c0 2.500 1 3.800 1.500 6.500.4 2.200.8 5.500 2.200 5.500 1.300 0 1.300-2.800 1.800-4.500.3-1 .9-1.500 2-1.500s1.700.5 2 1.500c.5 1.700.5 4.500 1.800 4.500 1.400 0 1.800-3.300 2.200-5.500.5-2.700 1.500-4 1.500-6.500 0-2.200-1-4-3-4-1.700 0-2.700 1-4.500 1s-2.800-1-4.500-1z"/></svg>'
+  };
   function tile(kind) {
-    var s = status(kind), wk = weekCount(kind);
-    return '<div class="card card-pad" style="padding:16px 18px"><div class="tiny muted">' + label(kind) + '</div><div style="font-size:22px;font-weight:700;margin:4px 0 2px;' + (s.due ? 'color:var(--signal)' : '') + '">' + (s.last ? agoTxt(s.n) : '기록 없음') + '</div>'
-      + '<div class="tiny muted" style="line-height:1.6">' + (s.last ? (kind === 'teeth' ? '최근 7일 ' + wk + '번' : dLabel(s.last.ts)) + (s.every ? ' · ' + (s.due ? '정해 둔 ' + s.every + '일이 지났습니다' : '다음까지 ' + (s.every - s.n) + '일') : '') : '아래 단추로 첫 기록을 남겨 보시길 바랍니다') + '</div>'
-      + '<button class="btn btn-primary" style="width:100%;margin-top:12px" data-gact="new" data-v="' + kind + '">' + label(kind) + '했습니다</button></div>';
+    var s = status(kind), wk = weekCount(kind), pct = s.last && s.every ? Math.min(100, Math.round(s.n / s.every * 100)) : 0;
+    var sub = s.last ? (kind === 'teeth' ? '최근 7일 ' + wk + '번' : dLabel(s.last.ts)) : '아직 기록이 없습니다';
+    var meter = s.last && s.every
+      ? '<div style="margin-top:14px"><div style="height:6px;border-radius:3px;background:var(--line,rgba(127,127,127,.25));overflow:hidden"><i style="display:block;height:100%;width:' + Math.max(4, pct) + '%;border-radius:3px;background:' + (s.due ? 'var(--signal,#E0705A)' : 'var(--accent,#7FD1B9)') + '"></i></div>'
+        + '<div class="tiny muted" style="margin-top:6px">' + (s.due ? '정해 둔 ' + s.every + '일이 지났습니다' : s.every + '일 주기 · 다음까지 ' + (s.every - s.n) + '일') + '</div></div>'
+      : '<div class="tiny muted" style="margin-top:14px">' + (s.last ? '아래에서 주기를 정하면 다음 때를 함께 보여 드립니다' : '아래 단추로 첫 기록을 남겨 보시길 바랍니다') + '</div>';
+    return '<div class="card" style="margin:0;padding:18px 18px 16px;display:flex;flex-direction:column">'
+      + '<div style="display:flex;align-items:center;gap:12px"><span style="flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(127,209,185,.14);color:var(--accent,#7FD1B9)">' + ICON[kind] + '</span>'
+      + '<div style="min-width:0"><div class="tiny muted">' + label(kind) + '</div><div style="font-size:24px;font-weight:700;line-height:1.2;' + (s.due ? 'color:var(--signal,#E0705A)' : '') + '">' + (s.last ? agoTxt(s.n) : '기록 없음') + '</div></div></div>'
+      + '<div class="tiny muted" style="margin-top:10px">' + sub + '</div>' + meter
+      + '<button class="btn btn-primary" style="width:100%;margin-top:16px" data-gact="new" data-v="' + kind + '">' + label(kind) + '했습니다</button></div>';
   }
   function insights() {
     var out = [], t = of('teeth'), b = of('bath');
@@ -129,7 +140,7 @@ window.DS_PET_GROOM = (function () {
   }
   function view() {
     var c = cfg(), all = list().slice().sort(function (a, b) { return a.ts < b.ts ? 1 : -1; }), ins = insights();
-    var h = '<div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:14px">' + tile('bath') + tile('teeth') + '</div>';
+    var h = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:14px;align-items:stretch">' + tile('bath') + tile('teeth') + '</div>';
     if (ins.length) h += '<div class="card card-pad" style="padding:14px 18px;margin-bottom:14px">' + ins.map(function (x) { return '<div class="alert a" style="margin:6px 0"><span class="ai">!</span><div>' + esc(x) + '</div></div>'; }).join('') + '</div>';
     h += '<div class="card card-pad" style="padding:16px 18px;margin-bottom:14px"><div style="font-weight:700;margin-bottom:4px">주기 정하기 <span class="tiny muted" style="font-weight:400">(선택)</span></div><p class="tiny muted" style="margin:0 0 10px;line-height:1.6">며칠마다 하는지 적어 두면, 마지막으로 한 지 며칠 지났는지와 함께 보여 드립니다. 알맞은 주기는 아이마다 다르니 수의사·미용사와 상의해 정해 보시길 바랍니다.</p>'
       + '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end"><div class="field" style="flex:1;min-width:120px"><label>목욕 (며칠마다)</label><input class="input" id="gr-c-bath" inputmode="numeric" maxlength="3" placeholder="예: 14" value="' + (c.bathDays || '') + '"></div>'

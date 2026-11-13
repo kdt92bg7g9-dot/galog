@@ -651,6 +651,7 @@ function viewToday() {
 
   ${window.PetBehavior ? window.PetBehavior.homeCard() : ''}
   ${window.PetCorrelate ? window.PetCorrelate.card() : ''}
+  ${window.DS_PET_TIMELINE ? window.DS_PET_TIMELINE.card() : ''}
 
   <div class="dash-grid">
     <div>
