@@ -121,14 +121,17 @@
 
   /* 베타 안내 = 「BETA」 알약에서 나오는 말풍선.
      · 위쪽 가로 띠는 없앴습니다. 로그인 화면을 거친 뒤 처음 열리는 화면에서 한 번, 알약 위로 말풍선이 떴다가 10초 뒤 알약 속으로 들어갑니다.
+     · 소개(welcome) 화면에서는 올 때마다 5초 동안 보여 줍니다.
      · 그 밖에는 알약만 보여요(누르면 자세한 안내). 기기에만 표시 여부를 적어 두고 서버에는 저장하지 않습니다. */
   var SHOW_KEY = 'ds-beta-bubble';
   function note() {
     var isLogin = /login(\.html)?\/?$/.test(P);
     if (isLogin) { try { localStorage.setItem(SHOW_KEY, '1'); } catch (e) {} return; }
-    var want = false; try { want = localStorage.getItem(SHOW_KEY) === '1'; } catch (e) {}
-    if (!want || document.getElementById('ds-beta-bub') || !document.body || /welcome(\.html)?\/?$/.test(P)) return;
-    try { localStorage.removeItem(SHOW_KEY); } catch (e) {}
+    /* 소개(welcome) 화면은 올 때마다 5초 동안 보여 줍니다(2026-11-13 대표 지시). 그 밖의 화면은 로그인 뒤 처음 한 번, 10초. */
+    var isWelcome = /welcome(\.html)?\/?$/.test(P);
+    var want = isWelcome; if (!want) { try { want = localStorage.getItem(SHOW_KEY) === '1'; } catch (e) {} }
+    if (!want || document.getElementById('ds-beta-bub') || !document.body) return;
+    if (!isWelcome) { try { localStorage.removeItem(SHOW_KEY); } catch (e) {} }
     var d = document.createElement('div'); d.id = 'ds-beta-bub'; d.setAttribute('role', 'note');
     d.innerHTML = '<b>' + NOTICE + '</b><span>느려지거나 멈출 수 있습니다. 데이터는 나만 볼 수 있고, 중요한 기록은 백업을 권합니다.</span>' +
       (INSTALLED ? '' : '<span class="ins">앱스토어·구글 플레이에는 없습니다. <button type="button" data-ds-ins>' + INS_BTN + ' ›</button></span>') +
@@ -139,7 +142,7 @@
     d.querySelector('.x').addEventListener('click', away);
     var ib = d.querySelector('[data-ds-ins]'); if (ib) ib.addEventListener('click', function () { away(); sheet(true); });
     d.addEventListener('mouseenter', function () { clearTimeout(t); }); d.addEventListener('mouseleave', function () { arm(4000); });
-    setTimeout(function () { if (!document.body) return; document.body.appendChild(d); arm(10000); }, 900);
+    setTimeout(function () { if (!document.body) return; document.body.appendChild(d); arm(isWelcome ? 5000 : 10000); }, 900);
   }
 
   function run() { css(); pill(); note(); }  /* 「베타테스터」 이름표는 뺐습니다(BETA 알약이 있으므로, 2026-11-12 대표 지시) */
