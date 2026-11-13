@@ -81,7 +81,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#0A0A0B;font-fam
 </style></head><body>
 <div id="stage"></div>
 <script src="svc-data.js?v=c254d07f6e"></script>
-<script src="reel-data.js?v=fed8413723"></script>
+<script src="reel-data.js?v=adc4b16a50"></script>
 <script src="svc-blocks.js?v=83b2baf3d8"></script>
 <script>
 /* 인스타그램용 세로 영상(1080×1920). ?s=<서비스>&k=hl(하이라이트)|0~4(기능 하나)  또는  ?s=brand (여섯 서비스 한 번에)
@@ -92,16 +92,17 @@ const TD=KEY==='today',BR=KEY==='brand'||TD;   /* today: 「오늘의 업데이�
 B.raw=(d,p)=>`<div class="cd" style="opacity:${C(p*4)}">${d.html}</div>`;
 if(q.get('set')==='new'&&typeof REEL_NEW!=='undefined'&&REEL_NEW[KEY]){REEL[KEY]=Object.assign({},REEL[KEY],REEL_NEW[KEY]);}
 const HOOK=BR?2.6:2.2,CTA=BR?4:3.4;
-const LIST=TD?REEL_ORDER.map(k=>[k,REEL_TODAY.scenes[k]]):BR?REEL_ORDER.map(k=>[k,0]):(KIND==='hl'?REEL[KEY].hl.map(i=>[KEY,i]):[[KEY,+KIND]]);
+const UP=!TD&&q.get('set')==='upd'&&typeof REEL_UPD!=='undefined'?REEL_UPD[KEY]:null;   /* set=upd: 서비스별 「업데이트」 한 편(장면 3개, reel-data.js 의 REEL_UPD) */
+const LIST=UP?[[KEY,REEL_TODAY.scenes[KEY]]].concat(UP.scenes.map(s=>[KEY,s])).slice(UP.skipToday?1:0):TD?REEL_ORDER.map(k=>[k,REEL_TODAY.scenes[k]]):BR?REEL_ORDER.map(k=>[k,0]):(KIND==='hl'?REEL[KEY].hl.map(i=>[KEY,i]):[[KEY,+KIND]]);
 const LEN=+q.get('len')||0;   /* len=30 처럼 주면 전체 길이를 그 초에 맞춥니다(장면 길이를 나눠 씀) */
 const DUR=(LEN&&!BR&&KIND==='hl')?Math.max(3,(LEN-HOOK-CTA)/LIST.length):(TD?3.7:BR?3.2:(KIND==='hl'?5.2:8.2));
 const TOTAL=HOOK+LIST.length*DUR+CTA;
-const hookText=TD?REEL_TODAY.hook:BR?'흩어진 일상의 기록을<br>계정 하나에':(KIND==='hl'?REEL[KEY].hook:REEL[KEY].hooks[+KIND]);
+const hookText=UP?UP.hook:TD?REEL_TODAY.hook:BR?'흩어진 일상의 기록을<br>계정 하나에':(KIND==='hl'?REEL[KEY].hook:REEL[KEY].hooks[+KIND]);
 function frame(t){
   let body='',sv=SV;
   if(t<HOOK){
     const o=C(P(t,0,.35))*C(1-P(t,HOOK-.3,HOOK));
-    body=`<div style="opacity:${o}"><div class="c1" style="top:500px;opacity:${E(P(t,0,.5))}">${BR?'<img src="../../brand/datasmith-on-dark.svg?v=31e8f82b17" style="height:44px">':`<img src="bare-${SV.logo}.svg" style="height:84px">`}</div><div class="hk" style="transform:translateY(${(1-E(P(t,0,.7)))*30}px)">${hookText}</div><div class="hkl"><i style="transform:scaleX(${E(P(t,.3,1.1))})"></i></div><div class="hkn" style="opacity:${E(P(t,.6,1.2))}">${TD?REEL_TODAY.date:BR?'DATASMITH':'DATASMITH '+SV.n}</div></div>`;
+    body=`<div style="opacity:${o}"><div class="c1" style="top:500px;opacity:${E(P(t,0,.5))}">${BR?'<img src="../../brand/datasmith-on-dark.svg?v=31e8f82b17" style="height:44px">':`<img src="bare-${SV.logo}.svg" style="height:84px">`}</div><div class="hk" style="transform:translateY(${(1-E(P(t,0,.7)))*30}px)">${hookText}</div><div class="hkl"><i style="transform:scaleX(${E(P(t,.3,1.1))})"></i></div><div class="hkn" style="opacity:${E(P(t,.6,1.2))}">${TD?REEL_TODAY.date:BR?'DATASMITH':'DATASMITH '+SV.n+(UP?' · '+UP.date:'')}</div></div>`;
   } else if(t<HOOK+LIST.length*DUR){
     const i=Math.floor((t-HOOK)/DUR),lt=t-HOOK-i*DUR;sv=SVC[LIST[i][0]];SV=sv;const sc=typeof LIST[i][1]==='object'?LIST[i][1]:sv.scenes[LIST[i][1]];
     const tl=Math.min(9.6,lt*(BR?2.4:KIND==='hl'?1.75:1.16));
