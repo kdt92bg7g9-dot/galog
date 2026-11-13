@@ -381,9 +381,19 @@ async function loadSettings() {
   try { const { data } = await sb.from('everwalk_settings').select('key,value'); (data || []).forEach(r => { settings[r.key] = r.value; }); } catch (e) { }
 }
 /* 2단계 인증을 켠 계정: 이번 로그인에서 코드를 넣기 전에는 서버가 저장을 막습니다(MFA_REQUIRED). 여기서 코드를 받습니다. */
-async function needMfa() { try { const r = await sb.auth.mfa.getAuthenticatorAssuranceLevel(); const d = r && r.data; return !!(d && d.currentLevel !== 'aal2' && d.nextLevel === 'aal2'); } catch (e) { return false; } }
-async function ensureMfa() {
-  if (!sb || !session || !(await needMfa())) return true;
+async function needMfa() {
+  try {
+    const r = await sb.auth.mfa.getAuthenticatorAssuranceLevel(); const d = r && r.data;
+    if (d && d.currentLevel === 'aal2') return false;
+    const f = await sb.auth.mfa.listFactors(); const l = ((f && f.data && f.data.totp) || []).filter(x => x.status === 'verified');
+    return l.length > 0;
+  } catch (e) { return false; }
+}
+const isMfaErr = e => !!e && (e.code === 'PT403' || /MFA_REQUIRED/.test(String(e.message || '') + String(e.details || '') + String(e.hint || '')) || e.status === 403);
+async function ensureMfa(force) {
+  if (!sb || !session) return true;
+  if (!force && !(await needMfa())) return true;
+  try { const f = await sb.auth.mfa.listFactors(); if (!((f && f.data && f.data.totp) || []).some(x => x.status === 'verified')) return true; } catch (e) { }
   for (let tries = 0; tries < 5; tries++) {
     const html = '<p style="margin:0 0 10px">이 계정은 2단계 인증이 켜져 있습니다. 저장하려면 인증 앱에 표시된 6자리 숫자를 입력해 주시길 바랍니다.</p><input id="mfaCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" style="letter-spacing:.4em;text-align:center;font-size:22px" aria-label="인증 코드 6자리">' + (tries ? '<p style="margin:8px 0 0;color:#c0392b">코드가 맞지 않습니다. 다시 입력해 주시길 바랍니다.</p>' : '');
     const pr = dialog('2단계 인증', html, [['나중에', null], ['확인', 'ok', true]]);
@@ -395,7 +405,7 @@ async function ensureMfa() {
       if (!l.length) return true;
       const ch = await sb.auth.mfa.challenge({ factorId: l[0].id }); if (ch.error) continue;
       const v = await sb.auth.mfa.verify({ factorId: l[0].id, challengeId: ch.data.id, code: String(code).replace(/\D/g, '') });
-      if (!v.error) { const s2 = await sb.auth.getSession(); session = (s2.data && s2.data.session) || session; toast('인증했습니다'); return true; }
+      if (!v.error) { try { await sb.auth.refreshSession(); } catch (e) { } const s2 = await sb.auth.getSession(); session = (s2.data && s2.data.session) || session; toast('인증했습니다'); return true; }
     } catch (e) { }
   }
   return false;
@@ -407,7 +417,9 @@ async function loadAccount() {
   if (!(await ensureMfa())) { mfaPending = true; return; }
   if (params.get('save') === '1' && hasLocal) { await saveToAccount(true); history.replaceState(null, '', location.pathname); return; }
   try {
-    const { data, error } = await sb.from('everwalk_profiles').select('nickname,owner_call,look,pet,memory,hidden,is_public,pub_id,photos').eq('user_id', session.user.id).maybeSingle();
+    const q = () => sb.from('everwalk_profiles').select('nickname,owner_call,look,pet,memory,hidden,is_public,pub_id,photos').eq('user_id', session.user.id).maybeSingle();
+    let { data, error } = await q();
+    if (error && isMfaErr(error) && await ensureMfa(true)) ({ data, error } = await q());
     if (!error && data) {
       const ph = Array.isArray(data.photos) ? data.photos : [], pl = [data.pet].concat(data.pet && Array.isArray(data.pet.more) ? data.pet.more : []).map((x, i) => Object.assign({}, x, ph[i] ? { photo: ph[i] } : {}));
       P = applyProfile({ pets: pl, isPublic: data.is_public, pid: data.pub_id, cur: data.pet && data.pet.cur, me: Object.assign({}, data.look || {}, { nick: data.nickname }), talk: { call: data.owner_call, snack: data.memory && data.memory.snack, play: data.memory && data.memory.play } });
@@ -423,7 +435,8 @@ async function saveToAccount(silentOk) {
   mfaPending = false;
   if (bad(P.me.nick) || P.pets.some(x => bad(x.name))) { toast('이름에 쓸 수 없는 말이 있습니다. 고친 뒤 다시 눌러 주시길 바랍니다.', 4200); return false; }
   const row = { user_id: session.user.id, nickname: P.me.nick || '보호자', owner_call: P.talk.call || null, look: cleanLook(P.me), pet: Object.assign(stripPhoto(P.pets[0]), { more: P.pets.slice(1).map(stripPhoto), cur: P.cur }), memory: { snack: P.talk.snack, play: P.talk.play }, is_public: !!P.isPublic, photos: P.pets.map(x => x.photo || null) };
-  const { error } = await sb.from('everwalk_profiles').upsert(row, { onConflict: 'user_id' });
+  let { error } = await sb.from('everwalk_profiles').upsert(row, { onConflict: 'user_id' });
+  if (error && isMfaErr(error)) { if (await ensureMfa(true)) { ({ error } = await sb.from('everwalk_profiles').upsert(row, { onConflict: 'user_id' })); } }
   if (!error) { try { const r = await sb.from('everwalk_profiles').select('pub_id').eq('user_id', session.user.id).maybeSingle(); if (r.data) { P.pid = r.data.pub_id; try { localStorage.setItem(LS_KEY, JSON.stringify(packP())); } catch (e) { } } } catch (e) { } loadPublic(); }
   if (error) { console.warn('everwalk save', error); if (error.code === 'PT403' || /MFA_REQUIRED/.test(error.message || '')) { toast('2단계 인증을 마쳐야 저장할 수 있습니다. 다시 눌러 주시길 바랍니다.', 4200); return false; } toast('저장하지 못했습니다. 연결을 확인하고 다시 눌러 주시길 바랍니다.', 4200); return false; }
   savedKey = profKey(); updateSaveBar(); toast('계정에 저장했습니다'); return true;
