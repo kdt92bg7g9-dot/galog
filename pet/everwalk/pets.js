@@ -341,11 +341,14 @@ function buildQuad(cfg, ctx, root) {
       lg.hip.rotation.x = a + (lg.back ? -.95 * sit : .38 * sit);
       lg.knee.rotation.x = lg.back ? lg.k0 + Math.max(0, Math.sin(st.ph + lg.off + 1.2)) * .6 * run + 1.25 * sit : -Math.max(0, Math.sin(st.ph + lg.off + 1.6)) * .75 * run;
     }
-    body.position.y = Math.abs(Math.cos(st.ph)) * .045 * run + (o.jump || 0) / size - .07 * sit;
-    body.rotation.x = -.38 * sit - (o.jump > .01 ? .18 : 0);
+    const paw = o.paw || 0, down = o.down || 0, sleep = o.sleep || 0;
+    if (paw > .01) { legs[1].hip.rotation.x = lerp(legs[1].hip.rotation.x, -1.3 + Math.sin(t * 6) * .1, paw); legs[1].knee.rotation.x = lerp(legs[1].knee.rotation.x, -.5, paw); }
+    if (down > .01) legs.forEach(lg => { lg.hip.rotation.x = lerp(lg.hip.rotation.x, -1.35, down); lg.knee.rotation.x = lerp(lg.knee.rotation.x, lg.back ? .2 : 0, down); });
+    body.position.y = Math.abs(Math.cos(st.ph)) * .045 * run + (o.jump || 0) / size - .07 * sit * (1 - down) - (L + .03) * down;
+    body.rotation.x = -.38 * sit * (1 - down) - (o.jump > .01 ? .18 : 0);
     body.rotation.z = Math.sin(st.ph) * .03 * run;
-    body.scale.y = 1 + Math.sin(t * 2.6) * .008;
-    head.rotation.x = Math.sin(st.ph * 2) * .05 * run + .3 * sit + (o.look || 0);
+    body.scale.y = 1 + Math.sin(t * (sleep > .5 ? 1.4 : 2.6)) * (sleep > .5 ? .02 : .008);
+    head.rotation.x = Math.sin(st.ph * 2) * .05 * run + .3 * sit * (1 - down) + (o.look || 0) + .45 * sleep;
     head.rotation.z = Math.sin(t * .8 + st.ph * .05) * .1 * (1 - run) + (o.tilt || 0);
     if (tail) {
       const w = isCat ? 2.2 : (o.happy ? 20 : 9), amp = isCat ? .25 : (o.happy ? .7 : .42);
@@ -401,7 +404,8 @@ function buildRabbit(cfg, ctx, root) {
     const run = clamp(spd / (1.8 * size + .6), 0, 1);
     st.ph += dt * (4 + spd / size * 2.2);
     const hop = Math.max(0, Math.sin(st.ph)) * run;
-    body.position.y = hop * .12 + (o.jump || 0) / size;
+    body.position.y = hop * .12 + (o.jump || 0) / size - .04 * (o.down || 0);
+    head.rotation.x = (o.look || 0) * .6 + .3 * (o.sleep || 0);
     body.rotation.x = -Math.cos(st.ph) * .15 * run;
     back.forEach(b => b.rotation.x = -Math.cos(st.ph) * .5 * run);
     front.forEach(f => f.rotation.x = Math.sin(st.ph) * .5 * run);
@@ -464,7 +468,8 @@ function buildRodent(cfg, ctx, root) {
   const update = (dt, spd, t, o, size) => {
     const run = clamp(spd / (1.2 * size + .4), 0, 1); st.ph += dt * (6 + spd / size * 4);
     feet.forEach((f, i) => f.position.z = f.userData.z0 + Math.sin(st.ph + (i % 2 ? Math.PI : 0) + (i > 1 ? Math.PI : 0)) * .025 * run);
-    body.position.y = Math.abs(Math.sin(st.ph)) * .012 * run + (o.jump || 0) / size;
+    body.position.y = Math.abs(Math.sin(st.ph)) * .012 * run + (o.jump || 0) / size - .02 * (o.down || 0);
+    head.rotation.x = (o.look || 0) * .5 + .25 * (o.sleep || 0);
     body.rotation.z = Math.sin(st.ph) * .04 * run;
     nose.scale.setScalar(hr * .13 * (1 + Math.max(0, Math.sin(t * 16)) * .2));
     head.rotation.y = Math.sin(t * .9) * .25 * (1 - run);

@@ -502,8 +502,79 @@
     ball: ['또 던져 줘.', '내가 가져왔어. 잘했지?'],
     call: ['응, 여기 있어.', '불렀어? 바로 갈게.']
   };
+  /* 간식: 종류별 (실제 상표 이름은 쓰지 않음) */
+  var SNACKS = {
+    dog: ['고구마', '닭가슴살', '치즈', '사과', '당근', '육포', '소고기', '연어', '블루베리', '수박', '단호박', '우유 껌', '오리고기', '양배추'],
+    cat: ['연어', '참치', '닭가슴살', '짜 먹는 간식', '가다랑어포', '새우', '치즈', '캣닢'],
+    rabbit: ['당근', '건초', '사과', '바나나', '상추', '브로콜리', '파슬리'],
+    hamster: ['해바라기씨', '옥수수', '사과', '브로콜리', '밀웜', '호박씨'],
+    guinea: ['당근', '건초', '파프리카', '상추', '오이', '사과'],
+    chinchilla: ['건초', '말린 사과', '로즈힙', '귀리'],
+    hedgehog: ['밀웜', '사과', '닭가슴살', '귀뚜라미'],
+    ferret: ['닭가슴살', '계란 노른자', '연어', '오리고기'],
+    pig: ['고구마', '사과', '당근', '수박', '옥수수', '호박'],
+    bird: ['씨앗', '기장', '사과', '옥수수', '브로콜리', '해바라기씨'],
+    turtle: ['상추', '딸기', '사료 알갱이', '새우', '수박'],
+    lizard: ['귀뚜라미', '밀웜', '호박', '청경채'],
+    fish: ['사료 알갱이', '장구벌레', '새우', '물벼룩']
+  };
+  var SNACK_COL = { 고구마: '#c8743a', 닭가슴살: '#f2e2cc', 치즈: '#f4d35e', 사과: '#e05a4a', 당근: '#f08a2a', 육포: '#8a3e22', 소고기: '#a8442e', 연어: '#f4906a', 블루베리: '#4a5aa8', 수박: '#e04a5a', 단호박: '#f0a83a', 참치: '#d9686a', 새우: '#f4a08a', 건초: '#c8b46a', 바나나: '#f4dc5a', 상추: '#7ac85a', 브로콜리: '#4a9a3a', 해바라기씨: '#5a4a3a', 옥수수: '#f4d24a', 밀웜: '#c8a06a', 씨앗: '#d9c08a', 기장: '#e8d08a', 딸기: '#e83a4a', 귀뚜라미: '#6a4a2a', 캣닢: '#6aaa5a', 파프리카: '#e8402a', 오이: '#5aa84a' };
+  EVENTS.snack = ['{snack} 정말 맛있어. 고마워, {me}.', '음, 이 냄새. {me}가 주던 그 맛이야.', '하나 더 먹어도 돼?'];
+  EVENTS.fav = ['내가 제일 좋아하던 {snack}. 기억하고 있었구나.', '{snack}. 역시 {me}는 나를 제일 잘 알아.'];
+  EVENTS.hunt = ['킁킁, 이쪽에서 냄새가 나.', '여기 있어. 빨리 와 봐.'];
+  EVENTS.huntDone = ['다 찾았다. 우리 팀워크 최고야.', '{me}랑 찾으니까 더 재밌어.'];
+  EVENTS.tugWin = ['내가 이겼다. 한 판 더 할까?', '헤헤, 힘 많이 세졌지?'];
+  EVENTS.tugLose = ['{me} 힘 세다. 다음엔 안 질 거야.', '져도 재밌어. 또 하자.'];
+  EVENTS.disc = ['잡았다. 봤어?', '한 번만 더 멀리 던져 줘.'];
+  EVENTS.sit = ['앉았어. 잘했지?', '이것도 기억하고 있어.'];
+  EVENTS.paw = ['손. 여기 있어.', '{me} 손이랑 내 발이랑.'];
+  EVENTS.down = ['엎드렸어. 이제 간식 주는 거지?', '배 바닥이 폭신해.'];
+  EVENTS.spin = ['빙글. 어지러워, 헤헤.', '한 바퀴 돌았어.'];
+  EVENTS.nap = ['조금만 잘게. 옆에 있어 줘.', '{me} 옆이면 금방 잠이 와.'];
+  EVENTS.wake = ['잘 잤다. {me} 계속 있었네.', '꿈에서도 {me}랑 산책했어.'];
+  EVENTS.water = ['꿀꺽꿀꺽. 시원하다.', '물맛이 달아.'];
+  EVENTS.chase = ['나비다. 잡을 수 있을 것 같아.', '놓쳤다. 그래도 재밌어.'];
+  EVENTS.brush = ['시원해. 거기 조금 더.', '털이 반짝반짝해졌어.'];
+  EVENTS.photo = ['예쁘게 나왔어?', '{me}랑 같이 찍어서 좋아.'];
+  /* 종류별 놀이 — 실제 보호자들이 그 동물과 하는 놀이를 기준으로 (공통 놀이는 app.js 에서 앞뒤에 붙음) */
+  var PLAYS = {
+    dog: ['hunt', 'tug', 'disc', 'tag', 'sit', 'paw', 'down', 'spin', 'belly', 'brush', 'chase'],
+    cat: ['wand', 'laser', 'box', 'hunt', 'tag', 'brush', 'chase'],
+    rabbit: ['tunnel', 'binky', 'tag', 'hunt', 'brush'],
+    hamster: ['wheel', 'tunnel', 'hunt'],
+    guinea: ['tunnel', 'hunt', 'brush'],
+    chinchilla: ['dustbath', 'wheel', 'tunnel'],
+    hedgehog: ['tunnel', 'hunt', 'wheel'],
+    ferret: ['tunnel', 'tag', 'dance', 'tug', 'hunt'],
+    pig: ['hunt', 'belly', 'sit', 'tag', 'brush'],
+    bird: ['perch', 'sing', 'flyaround', 'spin'],
+    turtle: ['bask', 'hunt'],
+    lizard: ['bask', 'laser'],
+    fish: ['finger', 'bubbles']
+  };
+  var PLAY_NAME = { snack: '간식 주기', hunt: '간식 찾기', tug: '터그 놀이', disc: '원반 던지기', tag: '술래잡기', call: '이름 부르기', sit: '앉아', paw: '손', down: '엎드려', spin: '돌아', nap: '낮잠', water: '물 마시기', chase: '나비 쫓기', brush: '빗질', photo: '사진 찍기', belly: '배 문지르기', wand: '낚싯대 놀이', laser: '빛 쫓기', box: '상자 놀이', tunnel: '터널 놀이', binky: '빙키 점프', wheel: '쳇바퀴', dustbath: '모래 목욕', dance: '신나는 춤', perch: '손에 앉기', sing: '노래하기', flyaround: '날기 놀이', bask: '햇볕 쬐기', finger: '손가락 따라오기', bubbles: '물방울 놀이' };
+  var PERSONA = ['다정함', '활발함', '애교쟁이', '먹보', '잠꾸러기', '겁쟁이', '의젓함', '장난꾸러기', '수줍음', '고집쟁이', '호기심 많음', '느긋함'];
+  EVENTS.tag = ['나 잡아 봐라.', '헤헤, 못 잡겠지?'];
+  EVENTS.tagCaught = ['잡혔다. 이번엔 내가 술래야.', '앗, 잡혔어. 다시 해.'];
+  EVENTS.tagEnd = ['재밌었다. 숨차.', '{me} 정말 빠르다.'];
+  EVENTS.belly = ['거기, 거기. 배가 제일 좋아.', '헤헤, 간지러워.'];
+  EVENTS.wand = ['저 깃털 잡을 거야.', '살금살금. 이번엔 꼭 잡아.'];
+  EVENTS.laser = ['저 빛 뭐야. 잡을래.', '어디 갔지? 저기 있다.'];
+  EVENTS.box = ['상자다. 여기 들어가면 아무도 못 찾아.', '딱 맞아. 상자가 제일 좋아.'];
+  EVENTS.tunnel = ['터널 통과. 한 번 더.', '안에 들어가면 아늑해.'];
+  EVENTS.binky = ['기분 좋아서 저절로 뛰었어.', '봤어? 공중에서 한 바퀴.'];
+  EVENTS.wheel = ['달려도 달려도 재밌어.', '오늘 많이 달렸지?'];
+  EVENTS.dustbath = ['보송보송해졌어.', '모래에서 데굴데굴.'];
+  EVENTS.dance = ['신나서 춤이 나와.', '깡총깡총, 보고 있지?'];
+  EVENTS.perch = ['{me} 손 위가 제일 편해.', '여기서 보니까 다 보여.'];
+  EVENTS.sing = ['노래 들려줄게.', '{me}가 좋아하던 노래야.'];
+  EVENTS.flyaround = ['하늘을 한 바퀴 돌고 왔어.', '날개가 가벼워.'];
+  EVENTS.bask = ['햇볕이 따뜻해. 조금만 더 있을래.', '등이 따끈따끈해.'];
+  EVENTS.finger = ['{me} 손가락 따라갈래.', '뽀글뽀글, 여기 있어.'];
+  EVENTS.bubbles = ['방울 하나, 방울 둘.', '물방울이 반짝반짝해.'];
+  EVENTS.patted = ['처음 보는 손인데 따뜻해.', '고마워. 우리 가족한테도 자랑할래.', '안녕. 쓰다듬어 줘서 고마워.'];
   var QUICK = ['보고 싶었어', '미안해', '사랑해', '잘 지내?', '이제 안 아파?', '고마워', '다시 만나자', '새 친구가 생겼어'];
 
   window.EW = { SPECIES: SPECIES, ORDER: ORDER, LIST: LIST, PATS: PATS, WHITES: WHITES, EARS: EARS, TAILS: TAILS, EXTRAS: EXTRAS, ACCS: ACCS, CALLS: CALLS,
-    parse: parse, resolve: resolve, TALK: TALK, FALLBACK: FALLBACK, AMBIENT: AMBIENT, EVENTS: EVENTS, QUICK: QUICK };
+    parse: parse, resolve: resolve, TALK: TALK, PLAYS: PLAYS, PLAY_NAME: PLAY_NAME, PERSONA: PERSONA, SNACKS: SNACKS, SNACK_COL: SNACK_COL, FALLBACK: FALLBACK, AMBIENT: AMBIENT, EVENTS: EVENTS, QUICK: QUICK };
 })();

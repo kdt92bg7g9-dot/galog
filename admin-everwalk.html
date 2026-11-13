@@ -76,7 +76,7 @@ a.mt{color:var(--white);text-decoration:underline;text-underline-offset:3px}
 <div class="wrap">
   <p class="tag">DATASMITH ADMIN</p>
   <h1>Everwalk 관리</h1>
-  <p class="sub">Pet 안의 산책 공간 Everwalk(/pet/everwalk/)의 프로필과 서비스 설정을 따로 관리합니다. DATASMITH 회원 프로필과 섞이지 않습니다. 이용자가 저장한 값은 바꾸지 않고, 함께 걷기에서 보이지 않게 하는 「숨김」만 할 수 있습니다. 조회·변경은 관리자 활동 기록에 남습니다.</p>
+  <p class="sub">Pet 안의 산책 공간 Everwalk(/pet/everwalk/)의 프로필과 서비스 설정을 따로 관리합니다. DATASMITH 회원 프로필과 섞이지 않습니다. 이용자가 저장한 값은 바꾸지 않고, 함께 걷기와 「들판에 늘 보이기」에서 보이지 않게 하는 「숨김」만 할 수 있습니다. 조회·변경은 관리자 활동 기록에 남습니다.</p>
 
   <div id="blocked" style="display:none">
     <p class="sub">최고관리자(super_admin 권한)만 접근할 수 있는 페이지입니다.</p>
@@ -148,14 +148,14 @@ function stats(){
   var by = {}, week = 0, hid = 0, now = Date.now();
   ALL.forEach(function(x){ by[x.species]=(by[x.species]||0)+1; if(now-new Date(x.updated_at).getTime()<7*864e5) week++; if(x.hidden) hid++; });
   var top = Object.keys(by).sort(function(a,b){return by[b]-by[a]}).slice(0,3).map(function(k){return (SP[k]||k)+' '+nf(by[k])}).join(' · ') || '없음';
-  $('stats').innerHTML = '<div><b>'+nf(ALL.length)+'</b><span>저장된 프로필</span></div><div><b>'+nf(week)+'</b><span>최근 7일 저장·수정</span></div><div><b>'+nf(hid)+'</b><span>숨김</span></div><div><b style="font-size:13px;line-height:1.6">'+esc(top)+'</b><span>많은 종류</span></div>';
+  $('stats').innerHTML = '<div><b>'+nf(ALL.filter(function(x){return x.is_public}).length)+'</b><span>들판에 늘 보이기</span></div>'<div><b>'+nf(ALL.length)+'</b><span>저장된 프로필</span></div><div><b>'+nf(week)+'</b><span>최근 7일 저장·수정</span></div><div><b>'+nf(hid)+'</b><span>숨김</span></div><div><b style="font-size:13px;line-height:1.6">'+esc(top)+'</b><span>많은 종류</span></div>';
 }
 function draw(){
   var q = $('q').value.trim().toLowerCase();
   var L = ALL.filter(function(x){ return !q || [x.email,x.nickname,x.pet_name,x.breed].join(' ').toLowerCase().indexOf(q) >= 0; });
   $('list').innerHTML = L.length ? L.map(function(x){
     return '<div class="mcard"><div class="mrow"><div><div class="ntt">'+esc(x.nickname)+' · '+esc(x.pet_name||'(이름 없음)')+(x.hidden?' <span class="badge">숨김</span>':'')+'</div>'
-      +'<div class="uses">'+esc(x.email||'(이메일 없음)')+' · '+esc(SP[x.species]||x.species||'')+' '+esc(x.breed||'')+' · 부르던 말 '+esc(x.owner_call||'-')+' · '+esc(String(x.updated_at).slice(0,10))+' 저장</div>'
+      +'<div class="uses">'+esc(x.email||'(이메일 없음)')+' · '+esc(SP[x.species]||x.species||'')+' '+esc(x.breed||'')+(x.pet_count>1?' 외 '+(x.pet_count-1)+'마리':'')+' · 사진 '+(x.photo_count||0)+'장 · 부르던 말 '+esc(x.owner_call||'-')+' · '+esc(String(x.updated_at).slice(0,10))+' 저장'+(x.is_public?' · <b>들판에 늘 보이기 켬</b>':'')+'</div>'
       +(x.admin_note?'<div class="uses">메모: '+esc(x.admin_note)+'</div>':'')+'</div>'
       +'<button data-u="'+esc(x.user_id)+'" data-h="'+(x.hidden?'0':'1')+'">'+(x.hidden?'숨김 풀기':'함께 걷기에서 숨기기')+'</button></div></div>';
   }).join('') : '<p class="sub">'+(ALL.length?'찾는 프로필이 없습니다.':'아직 저장된 프로필이 없습니다.')+'</p>';
