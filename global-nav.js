@@ -21,7 +21,7 @@
 /* v2.74.1 FAB: Pet·CV·Workout·Business 기록 ＋ 버튼 (본체 /datasmith-fab.js · 되돌리기: 이 블록 삭제) */
 (function () { try { if (document.getElementById('ds-fab-js') || !/^\/(pet|cv|workout|business|envelope|asset)(\/|$)/.test(location.pathname)) return; var t = document.createElement('script'); t.id = 'ds-fab-js'; t.src = '/datasmith-fab.js?v=d11a733b79'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 /* v2.74.9 MENUICONS: 메뉴 카드·탭 앞 아이콘 (본체 /datasmith-menuicons.js · 되돌리기: 이 블록 삭제) */
-(function () { try { if (document.getElementById('ds-mi-js') || !/^\/(asset|pet|cv|workout|business|envelope)(\/|$)/.test(location.pathname)) return; var t = document.createElement('script'); t.id = 'ds-mi-js'; t.src = '/datasmith-menuicons.js?v=ca13954e45'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
+(function () { try { if (document.getElementById('ds-mi-js') || !/^\/(asset|pet|cv|workout|business|envelope)(\/|$)/.test(location.pathname)) return; var t = document.createElement('script'); t.id = 'ds-mi-js'; t.src = '/datasmith-menuicons.js?v=371cabf765'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 /* ===== v2.34.3: 서비스 전환 — 홈·Asset·Pet·CV 공통 목록 + Pet·CV Drawer 상단 주입 =====
    · window.DS_SERVICES 는 홈 Drawer(os-drawer.js)도 공유합니다. 현재 서비스는 강조되고, 누르면 Drawer 만 닫힙니다.
    · Pet·CV 는 Drawer(.rail / .admin .side) 맨 위에 #ds-svc 블록을 넣습니다 (재렌더로 지워지면 MutationObserver 가 복원). */
@@ -54,7 +54,7 @@ window.DS_SERVICES = [
   { key: 'envelope', svc: 'envelope', cat: 'social', logo: 'envelope', name: 'Envelope', desc: '경조사 장부 · 주고받은 경조사비', url: '/envelope/', prefix: '/envelope', light: '#94506A', dark: '#D79AAE',
     overview: '결혼·장례·돌 등 경조사에서 내가 보낸 경조사비와 받은 경조사비를 한 장부에 기록하고, 사람별로 주고받은 내역을 보고, 다음 경조사비도 내 기록을 보고 참고할 수 있는 경조사 장부 서비스입니다.',
     purpose: '수기 장부·엑셀에 흩어진 경조사 기록을 한곳에 모아, 누구와 언제 어떤 마음을 주고받았는지 잊지 않고 다음 경조사를 부담 없이 준비하도록 돕습니다. 일반 범위는 많이 쓰이는 관행을 정리한 참고값이며 공식 기준이 아닙니다. 경조사에 필요한 지인의 연락처·계좌번호는 원하면 주소록에 보관할 수 있고, 내 계정에만 저장됩니다.',
-    features: ['주소록: 연락처·계좌번호 보관, 휴대폰 연락처(.vcf)·CSV 일괄 추가·수정, 체크박스 일괄 삭제', '목록·양면 두 가지 장부 보기(월별 총 인원·참석·불참 요약)와 받은 경조사비에 바로 답하는 「답례」 버튼', '경조사(결혼·장례·돌·생신·집들이 등) 기록: 날짜·이름·관계·금액·형태·참석 여부·메모', '사람별 주고받음 요약과 이름 합치기, 분석 탭(월별·종류별·관계별 그래프, 참석률, 아직 못 갚은 경조사비)', '경조사비 참고: 내 기록·받은 경조사비·일반적으로 많이 쓰는 범위를 함께 보여 줍니다', '엑셀 복사·붙여넣기, CSV 파일, AI 변환(직접 붙여넣는 방식)으로 한 번에 불러오기', '한꺼번에 수정·삭제(삭제 직후 되돌리기, 삭제 전 CSV 백업)', '엑셀용 CSV 내려받기, JSON 백업·복원', '분석 위쪽 한 줄 요약, 아직 못 갚은 경조사비 안내'],
+    features: ['주소록: 연락처·계좌번호 보관, 휴대폰 연락처(.vcf)·CSV 일괄 추가·수정, 체크박스 일괄 삭제', '목록·양면 두 가지 장부 보기(월별 총 인원·참석·불참 요약)와 받은 경조사비에 바로 답하는 「답례」 버튼', '경조사(결혼·장례·돌·생신·집들이 등) 기록: 날짜·이름·관계·금액·형태·참석 여부·메모', '사람별 주고받음 요약과 이름 합치기, 분석 탭(월별·종류별·관계별 그래프, 참석률, 아직 돌려드리지 못한 경조사비)', '경조사비 참고: 내 기록·받은 경조사비·일반적으로 많이 쓰는 범위를 함께 보여 줍니다', '엑셀 복사·붙여넣기, CSV 파일, AI 변환(직접 붙여넣는 방식)으로 한 번에 불러오기', '한꺼번에 수정·삭제(삭제 직후 되돌리기, 삭제 전 CSV 백업)', '엑셀용 CSV 내려받기, JSON 백업·복원', '분석 위쪽 한 줄 요약, 아직 돌려드리지 못한 경조사비 안내'],
     access: ['입문 · 7일 체험', '견습', '숙련', '달인', '명장'], accessNote: '플랜 등급에 따라 쓸 서비스를 고릅니다. 명장은 모든 서비스를 쓸 수 있습니다.' },
   { key: 'business', svc: 'business', cat: 'wealth', logo: 'business', name: 'Business', desc: '매출 · 손익 · 업종별 관리', url: '/business/', prefix: '/business', light: '#8A5F10', dark: '#E8B04B', tierOnly: 'business',
     overview: '매출과 비용을 기록하면 원가와 손익을 자동으로 계산해 대시보드로 보여 주는 사업자용 관리 서비스입니다. 업종별 템플릿에 항목을 직접 추가·수정할 수 있습니다.',

@@ -39,7 +39,7 @@
   function isPlanned(r) { return !!r && r.event_date !== D.UNK && r.event_date > D.today(); }
   function dayDiff(d) { var a = String(d).split('-'), b = D.today().split('-'); return Math.round((Date.UTC(+a[0], +a[1] - 1, +a[2]) - Date.UTC(+b[0], +b[1] - 1, +b[2])) / 864e5); }
   function dLabel(n) { return n <= 0 ? '오늘' : 'D-' + n; }
-  /* 못 갚은 경조사비(오늘 이전 기록 기준, 받은 − 보낸 > 0)를 사람별로 — 서버 답례 알림과 같은 기준 */
+  /* 돌려드리지 못한 경조사비(오늘 이전 기록 기준, 받은 − 보낸 > 0)를 사람별로 — 서버 답례 알림과 같은 기준 */
   function owedMap() {
     var t = D.today(), m = {}; S.rows.forEach(function (r) { if (r.event_date >= t) return; var k = D.key(r.person); m[k] = (m[k] || 0) + (r.direction === 'in' ? r.amount : -r.amount); });
     return m;
@@ -436,7 +436,7 @@
   }
 
   /* ---------- 분석 (시각 대시보드) ---------- */
-  /* 위쪽 한 줄 요약 — 아래 카드(보낸·받은 합계, 못 갚은 경조사비)와 같은 계산값만 씁니다 */
+  /* 위쪽 한 줄 요약 — 아래 카드(보낸·받은 합계, 돌려드리지 못한 경조사비)와 같은 계산값만 씁니다 */
   function glanceLine(rows) {
     if (!rows.length) return '<div class="dsgl" data-glance="envelope">아직 기록이 없습니다. 경조사비를 기록하면 주고받은 흐름을 한 줄로 알려 드립니다.</div>';
     var o = 0, i = 0, pm = {};
@@ -446,7 +446,7 @@
     /* 값은 색 상자로 강조하고, 누르면 그 값만 걸러 보거나 자세한 화면으로 갑니다(Asset 과 같은 모양) */
     function g(txt, attr) { return '<button type="button" class="glv" ' + attr + '>' + esc(txt) + '</button>'; }
     var t = g(rows.length + '건', 'data-act="kgo" data-v="all" aria-label="전체 기록 보기"') + ' 중 보낸 경조사비는 ' + g(won(o), 'data-act="kgo" data-v="out" aria-label="보낸 경조사비 기록만 보기"') + ', 받은 경조사비는 ' + g(won(i), 'data-act="kgo" data-v="in" aria-label="받은 경조사비 기록만 보기"') + '입니다';
-    t += pend.length ? ' · 받은 게 더 많아 아직 못 갚은 분은 ' + g(pend.length + '명', 'data-act="tab" data-v="dash"') + '(' + esc(won(sum)) + ')입니다.' : ' · 아직 못 갚은 분은 없습니다.';
+    t += pend.length ? ' · 받은 게 더 많아 아직 돌려드리지 못한 분은 ' + g(pend.length + '명', 'data-act="tab" data-v="dash"') + '(' + esc(won(sum)) + ')입니다.' : ' · 아직 돌려드리지 못한 분은 없습니다.';
     return '<div class="dsgl" data-glance="envelope">' + t + '</div>';
   }
   function viewDash() {
@@ -482,7 +482,7 @@
     }
     h += top('보낸 경조사비 많은 순 TOP 5', 'o', '보낸 기록이 없습니다.') + top('받은 경조사비 많은 순 TOP 5', 'i', '받은 기록이 없습니다.');
     var pend = pl.filter(function (p) { return p.i - p.o > 0; }).sort(function (x, y) { return (y.i - y.o) - (x.i - x.o); });
-    h += '<div class="card"><h3 class="dhd">아직 못 갚은 경조사비 <span class="muted">(받은 게 더 많은 분 ' + pend.length + '명 · 합계 ' + won(pend.reduce(function (t, p) { return t + p.i - p.o; }, 0)) + ')</span></h3>'
+    h += '<div class="card"><h3 class="dhd">아직 돌려드리지 못한 경조사비 <span class="muted">(받은 게 더 많은 분 ' + pend.length + '명 · 합계 ' + won(pend.reduce(function (t, p) { return t + p.i - p.o; }, 0)) + ')</span></h3>'
       + (pend.length ? pend.slice(0, 5).map(function (p) { return '<div class="tp"><b>' + esc(p.name) + '</b><span class="num">' + won(p.i - p.o) + '</span></div>'; }).join('') + (pend.length > 5 ? '<p class="sub">외 ' + (pend.length - 5) + '명 — 「관리 → 사람별 정리」에서 전체를 볼 수 있습니다.</p>' : '') : '<p class="sub">모두 서로 균형입니다.</p>') + '</div>';
     return h;
   }
