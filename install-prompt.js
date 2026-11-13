@@ -7,6 +7,8 @@
   var KEY = 'ds-a2hs';
   try { localStorage.getItem(KEY); } catch (e) { return; }
   try { if (window.top !== window.self) return; } catch (e) { return; }
+  /* 로그인·첫 화면에서는 띄우지 않습니다 — 로그인 단추를 가려 그대로 나가는 일이 많았음(2026-11-13 이탈 구간) */
+  if (/^\/(login|welcome|signup|reset|dormant)/.test(location.pathname)) return;
   var standalone = false;
   try { standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) {}
   if (standalone) return;

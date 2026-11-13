@@ -1,0 +1,106 @@
+/* DATASMITH 이탈 줄이기 장치 (v3.16.13, 2026-11-13 대표 지시 — 관리자 화면 「이탈 구간」 기준)
+   최근 14일에 가장 많이 나간 화면: 홈(74번, 그중 33번은 한 화면만 보고 나감) · 로그인(26번, 23번이 한 화면만) · 내 계정(11번).
+   · 홈: 인사말 아래에 「이어서 하기」 — 이 기기에서 마지막으로 쓴 서비스로 바로 가는 큰 단추.
+   · 로그인: 지난번에 쓴 로그인 방법에 「지난번에 쓴 방법」 표시 + 「로그인이 안 되시나요?」 도움(비밀번호 다시 정하기 · 처음이면 가입 · 문의).
+   · 내 계정의 플랜 화면: 1분 넘게 머무르면 「고르기 어려우신가요?」 — 묻기 · 지금 플랜으로 홈에 돌아가기.
+   · 기억하는 것은 이 기기 브라우저에만(마지막 서비스·로그인 방법 종류). 서버로 보내지 않고, 이메일·비밀번호는 저장하지 않습니다.
+   · 되돌리기: global-nav.js 의 datasmith-nudge.js 로더 한 줄 삭제 */
+(function () {
+  'use strict';
+  if (window.__dsNudge) return; window.__dsNudge = 1;
+  try { if (window.top !== window.self) return; } catch (e) { return; }
+  var P = location.pathname;
+  var NAME = { asset: '가계부', pet: '반려동물', cv: '이력서', workout: '운동', envelope: '경조사', business: '매출·손익' };
+  function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function css(t) { var s = document.createElement('style'); s.textContent = t; document.head.appendChild(s); }
+  function ready(f) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', f); else f(); }
+
+  /* 1) 서비스에 들어오면 「마지막으로 쓴 서비스」로 기억 */
+  var m = /^\/(asset|pet|cv|workout|envelope|business)(\/|$)/.exec(P);
+  if (m) { ls('ds.lastsvc', JSON.stringify({ k: m[1], t: Date.now() })); return; }
+
+  /* 2) 홈: 이어서 하기 */
+  if (/^\/(index\.html)?$/.test(P)) {
+    var tries = 0;
+    var put = function () {
+      var lede = document.getElementById('os-lede'); if (!lede) { if (++tries < 40) setTimeout(put, 250); return; }
+      if (document.getElementById('ds-resume')) return;
+      var last = null; try { last = JSON.parse(ls('ds.lastsvc') || 'null'); } catch (e) {}
+      if (!last || !NAME[last.k]) return;
+      var H = window.DS_HOME; if (H && H.access && H.access[last.k] === false) return;
+      var url = (H && H.urls && H.urls[last.k]) || ('/' + last.k + '/');
+      var days = Math.floor((Date.now() - (+last.t || 0)) / 864e5), when = days <= 0 ? '오늘' : days === 1 ? '어제' : days + '일 전';
+      css('#ds-resume{display:flex;align-items:center;gap:12px;width:100%;max-width:420px;margin:14px 0 4px;min-height:64px;padding:12px 16px;border-radius:16px;border:1.5px solid var(--hair2,rgba(127,127,127,.3));background:var(--coal,transparent);color:var(--white,inherit);font:inherit;text-align:left;cursor:pointer;box-sizing:border-box}'
+        + '#ds-resume .t{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}#ds-resume b{font-size:16px;font-weight:700}#ds-resume small{font-size:12.5px;color:var(--mid,inherit)}'
+        + '#ds-resume .ic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:color-mix(in srgb,var(--white,#fff) 8%,transparent)}#ds-resume .go{flex:none;font-size:20px;opacity:.7}'
+        + '#ds-resume:focus-visible{outline:2px solid #C3B4F2;outline-offset:2px}');
+      var b = document.createElement('button'); b.type = 'button'; b.id = 'ds-resume'; b.setAttribute('data-ds-new', '2026-11-13');
+      var mk = (window.DS_LOGO && window.DS_LOGO.bare) ? window.DS_LOGO.bare(last.k, 22) : '';
+      b.innerHTML = '<span class="ic" aria-hidden="true">' + mk + '</span><span class="t"><b>' + esc(NAME[last.k]) + ' 이어서 기록하기</b><small>' + when + ' 마지막으로 쓰셨습니다</small></span><span class="go" aria-hidden="true">›</span>';
+      b.addEventListener('click', function () { location.href = url; });
+      lede.parentNode.insertBefore(b, lede.nextSibling);
+    };
+    ready(function () { setTimeout(put, 600); });
+    window.addEventListener('ds:home-ready', function () { var o = document.getElementById('ds-resume'); if (o) o.remove(); tries = 0; put(); });
+    return;
+  }
+
+  /* 3) 로그인: 지난번 방법 표시 + 도움 */
+  if (/^\/login\.html$/.test(P)) {
+    css('.ds-lastm{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:#C3B4F2;color:#141416}'
+      + '#ds-lhelp{margin:14px auto 0;max-width:420px;font-size:14px;line-height:1.6;color:var(--white,#F4F3EF)}#ds-lhelp summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:center;font-weight:600;color:var(--mid,#B9B8B4);text-decoration:underline;text-underline-offset:4px}'
+      + '#ds-lhelp .opts{display:flex;flex-direction:column;gap:8px;margin-top:6px}#ds-lhelp button,#ds-lhelp a{display:block;width:100%;min-height:48px;padding:10px 14px;border-radius:12px;border:1px solid var(--hair2,rgba(244,243,239,.22));background:none;color:inherit;font:inherit;font-size:14px;text-align:left;text-decoration:none;cursor:pointer;box-sizing:border-box}'
+      + '#ds-lhelp small{display:block;font-size:12px;opacity:.7;margin-top:2px}');
+    var mark = function () {
+      var lastM = ls('ds.login.method');
+      document.querySelectorAll('[data-sso]').forEach(function (b) {
+        if (!b.__dsN) { b.__dsN = 1; b.addEventListener('click', function () { ls('ds.login.method', b.getAttribute('data-sso')); }); }
+        var on = lastM && b.getAttribute('data-sso') === lastM && b.getAttribute('data-m') === 'in';
+        var tag = b.querySelector('.ds-lastm'); if (on && !tag) b.insertAdjacentHTML('beforeend', '<span class="ds-lastm">지난번에 쓴 방법</span>'); else if (!on && tag) tag.remove();
+      });
+      var card = document.querySelector('.card'); if (!card || document.getElementById('ds-lhelp')) return;
+      var d = document.createElement('details'); d.id = 'ds-lhelp'; d.setAttribute('data-ds-new', '2026-11-13');
+      d.innerHTML = '<summary>로그인이 안 되시나요?</summary><div class="opts">'
+        + '<button type="button" data-lh="pw">비밀번호가 생각나지 않습니다<small>이메일로 가입했다면 비밀번호를 다시 정하는 메일을 보내 드립니다</small></button>'
+        + '<button type="button" data-lh="which">어떤 방법으로 가입했는지 모르겠습니다<small>구글을 눌러 가입했다면 「구글로 계속하기」, 이메일을 적어 가입했다면 「이메일로 계속하기」입니다</small></button>'
+        + '<button type="button" data-lh="new">처음입니다<small>회원가입으로 바로 갑니다</small></button>'
+        + '<a href="/support.html">그래도 안 됩니다 — 문의하기<small>상황을 적어 주시면 확인해 드립니다</small></a></div>';
+      card.parentNode.insertBefore(d, card.nextSibling);
+      d.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-lh]'); if (!b) return; var k = b.getAttribute('data-lh');
+        if (k === 'new') { var u = document.getElementById('tab-up'); if (u) u.click(); d.open = false; try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (x) {} return; }
+        var i = document.getElementById('tab-in'); if (i) i.click();
+        var em = document.querySelector('[data-sso="email"][data-m="in"]');
+        if (k === 'pw') { if (em) em.click(); setTimeout(function () { var r = document.getElementById('to-reset'), f = document.getElementById('in-email'); if (r) { r.style.fontWeight = '700'; try { r.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) {} } if (f) try { f.focus(); } catch (x) {} }, 150); d.open = false; return; }
+        if (k === 'which') { b.querySelector('small').textContent = '구글을 눌러 가입했다면 「구글로 계속하기」, 이메일과 비밀번호를 적어 가입했다면 「이메일로 계속하기」입니다. 이 기기에서 전에 로그인했다면 그 단추에 「지난번에 쓴 방법」이 붙어 있습니다.'; }
+      });
+    };
+    ready(function () { mark(); try { new MutationObserver(function () { clearTimeout(mark.t); mark.t = setTimeout(mark, 150); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {} });
+    return;
+  }
+
+  /* 4) 내 계정 · 플랜 화면에 오래 머무르면 */
+  if (/^\/account\.html$/.test(P)) {
+    var shown = false, t0 = 0;
+    setInterval(function () {
+      if (shown || document.hidden) return;
+      var pl = document.getElementById('ms-plans'); var vis = false;
+      if (pl) { var r = pl.getBoundingClientRect(); vis = r.height > 0 && r.top < innerHeight && r.bottom > 0 && getComputedStyle(pl).display !== 'none'; }
+      if (!vis) { t0 = 0; return; } if (!t0) t0 = Date.now(); if (Date.now() - t0 < 60000) return;
+      if (window.DS_NUDGE && !window.DS_NUDGE.take('plan-help')) return;
+      shown = true;
+      css('#ds-planhelp{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:1200;width:min(420px,calc(100vw - 24px));box-sizing:border-box;padding:14px 16px;border-radius:16px;background:#17171A;color:#F4F3EF;border:1px solid rgba(244,243,239,.2);box-shadow:0 16px 40px -12px rgba(0,0,0,.7);font-size:14px;line-height:1.6}'
+        + '#ds-planhelp .r{display:flex;gap:8px;margin-top:10px}#ds-planhelp button{flex:1;min-height:44px;border-radius:12px;border:1px solid rgba(244,243,239,.25);background:none;color:inherit;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}#ds-planhelp button.p{background:#C3B4F2;border-color:#C3B4F2;color:#141416}#ds-planhelp .x{position:absolute;top:6px;right:8px;flex:none;width:36px;min-height:36px;border:0}');
+      var box = document.createElement('div'); box.id = 'ds-planhelp'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '플랜 고르기 도움');
+      box.innerHTML = '<b>플랜 고르기가 어려우신가요?</b><div>궁금한 점을 물어보시면 답해 드립니다. 지금 플랜 그대로 계속 쓰셔도 됩니다.</div>'
+        + '<div class="r"><button type="button" class="p" data-ph="ask">물어보기</button><button type="button" data-ph="home">지금 플랜으로 계속</button></div><button type="button" class="x" data-ph="x" aria-label="닫기">✕</button>';
+      document.body.appendChild(box);
+      box.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-ph]'); if (!b) return; var k = b.getAttribute('data-ph'); box.remove();
+        if (k === 'ask') { if (!(window.DS_CHAT && window.DS_CHAT.open({ topic: 'billing' }))) location.href = '/support.html'; }
+        else if (k === 'home') location.href = '/';
+      });
+    }, 5000);
+  }
+})();

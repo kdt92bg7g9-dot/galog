@@ -42,6 +42,18 @@
       var hs = String(location.hash || '').replace(/^#\/?/, '').split('?')[0].replace(/[^A-Za-z0-9가-힣_\/-]/g, '').slice(0, 24);
       return hs;
     }
+    /* 최고관리자 방문은 세지 않게(2026-11-13 고침): 로그인해 있으면 그 로그인 정보로 보내 서버가 최고관리자인지 확인합니다.
+       서버는 이 정보로 누구인지 저장하지 않고, 최고관리자면 세지 않기만 합니다. 로그인 정보가 없거나 만료됐으면 예전처럼 익명으로 보냅니다. */
+    function bearer() {
+      try {
+        for (var k = 0; k < localStorage.length; k++) {
+          var n = localStorage.key(k) || ''; if (!/^sb-.*-auth-token$/.test(n)) continue;
+          var s = JSON.parse(localStorage.getItem(n) || 'null');
+          if (s && s.access_token && (+s.expires_at || 0) * 1000 > Date.now() + 60000) return s.access_token;
+        }
+      } catch (e) {}
+      return KEY;
+    }
     function authed() {
       try { for (var k = 0; k < localStorage.length; k++) { var n = localStorage.key(k) || ''; if (/^sb-.*-auth-token$/.test(n)) return true; } } catch (e) {}
       return false;
@@ -54,7 +66,7 @@
       try {
         fetch(URL_, {
           method: 'POST', keepalive: true,
-          headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Profile': 'public', 'Accept-Profile': 'public' },   /* Pet 은 모든 요청에 datasmith_pet 표시를 붙이므로(config.js) public 임을 직접 밝힙니다 */
+          headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + bearer(), 'Content-Profile': 'public', 'Accept-Profile': 'public' },   /* Pet 은 모든 요청에 datasmith_pet 표시를 붙이므로(config.js) public 임을 직접 밝힙니다 */
           body: JSON.stringify({ p_service: svc, p_path: path.slice(0, 80), p_device: mobile ? 'mobile' : 'desktop', p_authed: authed(), p_new: !!isNew })
         }).catch(function () {});
       } catch (e) {}
@@ -78,7 +90,7 @@
       try {
         fetch(URL_.replace('ds_traffic_hit', 'ds_visit_hit'), {
           method: 'POST', keepalive: true,
-          headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Profile': 'public', 'Accept-Profile': 'public' },
+          headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + bearer(), 'Content-Profile': 'public', 'Accept-Profile': 'public' },
           body: JSON.stringify({ p_src: source(), p_browser: browser(), p_device: mobile ? 'mobile' : 'desktop' })
         }).catch(function () {});
       } catch (e) {}
@@ -98,7 +110,7 @@
       try {
         fetch(URL_.replace('ds_traffic_hit', 'ds_event_hit'), {
           method: 'POST', keepalive: true,
-          headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Profile': 'public', 'Accept-Profile': 'public' },
+          headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + bearer(), 'Content-Profile': 'public', 'Accept-Profile': 'public' },
           body: JSON.stringify({ p_service: service(), p_event: name })
         }).catch(function () {});
       } catch (e) {}
@@ -111,7 +123,7 @@
       try {
         fetch(URL_.replace('ds_traffic_hit', 'ds_exit_hit'), {
           method: 'POST', keepalive: true,
-          headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Profile': 'public', 'Accept-Profile': 'public' },
+          headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + bearer(), 'Content-Profile': 'public', 'Accept-Profile': 'public' },
           body: JSON.stringify({ p_service: c.svc, p_path: c.path, p_device: mobile ? 'mobile' : 'desktop', p_screens: c.n, p_secs: c.secs || 0, p_undo: !!undo })
         }).catch(function () {});
       } catch (e) {}

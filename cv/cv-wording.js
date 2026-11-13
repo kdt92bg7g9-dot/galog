@@ -58,6 +58,19 @@
     [/^(responsible for|worked on)$/i, ['Led', 'Built', 'Delivered'], 1],
     [/^(helped( with| to)?|assisted( with| in)?|participated in)$/i, ['Supported', 'Contributed to', 'Drove'], 1]
   ];
+  /* 빨간 말을 누르면 고를 수 있는 「대신 쓸 표현」(2026-11-13 대표 지시) — BAD 순서와 같은 번호. '' 는 「빼기」(그 말을 지움).
+     ○ 는 이용자가 실제 내용으로 채우는 자리입니다. 문장 전체를 다시 써야 하는 규칙은 비워 두고 안내만 보여 줍니다. */
+  var REPL = {
+    0: ['꾸준히', '○개월 동안 꾸준히', ''], 1: ['○건의', '○개 분야의', ''], 2: [''], 3: ['담당했습니다', '○ 부분을 맡았습니다'],
+    4: ['담당했습니다', '수행했습니다', '설계했습니다'], 6: [''], 9: ['○년간 사용했습니다', '○로 ○를 만들었습니다'], 10: [''],
+    11: ['', '목표 대비 ○%'], 12: ['했습니다'], 13: ['', '크게', '눈에 띄게', '○%'], 14: ['아르바이트'], 15: ['경력', '자격', '역량'], 16: [''],
+    17: ['Led', 'Built', 'Delivered']
+  };
+  function choicesFor(h) {
+    var c = (REPL[h.rule] || []).slice(), sg = sugFor(h.word);
+    if (sg && sg[2]) sg[1].forEach(function (t) { if (c.indexOf(t) < 0) c.push(t); });
+    return c.slice(0, 6);
+  }
   function sugFor(word) { for (var i = 0; i < SUG.length; i++) if (SUG[i][0].test(word)) return SUG[i]; return null; }
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -84,7 +97,9 @@
   function mirror(text, hits) {
     var out = '', at = 0;
     hits.forEach(function (h, i) {
-      out += esc(text.slice(at, h.a)) + '<mark class="cvw-' + h.kind + '" title="' + esc(h.kind === 'b' ? h.why : h.why) + '" data-i="' + i + '">' + esc(text.slice(h.a, h.b)) + '</mark>';
+      out += esc(text.slice(at, h.a)) + (h.kind === 'b'
+        ? '<mark class="cvw-b" role="button" tabindex="0" title="누르면 대신 쓸 표현을 고를 수 있습니다" data-cvw-a="' + h.a + '" data-cvw-b="' + h.b + '" data-cvw-r="' + h.rule + '">' + esc(text.slice(h.a, h.b)) + '</mark>'
+        : '<mark class="cvw-g" title="' + esc(h.why) + '">' + esc(text.slice(h.a, h.b)) + '</mark>');
       at = h.b;
     });
     return out + esc(text.slice(at));
@@ -110,7 +125,7 @@
       var seen = {}, rows = '', anySug = false;
       bad.forEach(function (x) {
         var k = x.rule + '|' + x.word; if (seen[k]) return; seen[k] = 1;
-        rows += '<li><span class="cvw-w b">' + esc(x.word) + '</span> <span class="cvw-why">표현 변경을 추천합니다 — ' + esc(x.why) + '.</span><div class="cvw-alt">' + esc(x.alt) + (/[」.]$/.test(x.alt) ? '' : '.') +
+        rows += '<li><span class="cvw-w b" role="button" tabindex="0" title="누르면 대신 쓸 표현을 고를 수 있습니다" data-cvw-a="' + x.a + '" data-cvw-b="' + x.b + '" data-cvw-r="' + x.rule + '">' + esc(x.word) + '</span> <span class="cvw-why">표현 변경을 추천합니다 — ' + esc(x.why) + '.</span><div class="cvw-alt">' + esc(x.alt) + (/[」.]$/.test(x.alt) ? '' : '.') +
           (x.to ? ' <button type="button" class="cvw-btn" data-cvw-from="' + esc(x.word) + '" data-cvw-to="' + esc(x.to) + '">「' + esc(x.to) + '」로 바꾸기</button>' : '') + '</div>';
         var sg = x.to ? null : sugFor(x.word);
         if (sg) {
@@ -121,6 +136,7 @@
         }
         rows += '</li>';
       });
+      h += '<p class="cvw-tip cvw-how" data-ds-new="2026-11-13">빨간 말을 누르면 대신 쓸 표현을 고를 수 있습니다. 고르면 글에서 그 자리만 바뀝니다.</p>';
       h += '<ul class="cvw-l">' + rows + '</ul>';
       if (anySug) h += '<p class="cvw-tip">추천 문구를 누르면 그 자리에 들어갑니다. ○ 자리는 실제 숫자와 내용으로 채워 주시길 바랍니다. 없는 내용을 지어내지는 마시길 바랍니다.</p>';
     }
@@ -139,8 +155,38 @@
 
   document.addEventListener('input', function (e) { if (isTarget(e.target)) later(e.target); }, true);
   document.addEventListener('focusin', function (e) { if (isTarget(e.target)) render(e.target); }, true);
+  /* 빨간 말 누르기 → 그 말 바로 아래에 고르기 칸 */
+  function openPick(w) {
+    var p = w.closest('.cvw'), ta = p && p.previousElementSibling; if (!isTarget(ta)) return;
+    var old = p.querySelector('.cvw-pick'); var same = old && old.getAttribute('data-for') === w.getAttribute('data-cvw-a'); if (old) old.remove(); if (same) return;
+    var a = +w.getAttribute('data-cvw-a'), b = +w.getAttribute('data-cvw-b'), word = ta.value.slice(a, b) || w.textContent;
+    var h = { rule: +w.getAttribute('data-cvw-r'), word: word }, ch = choicesFor(h), why = (BAD[h.rule] || [])[1] || '', alt = (BAD[h.rule] || [])[2] || '';
+    var box = document.createElement('div'); box.className = 'cvw-pick'; box.setAttribute('data-for', String(a)); box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '「' + word + '」 대신 쓸 표현 고르기');
+    box.innerHTML = '<b>「' + esc(word) + '」 대신</b><span class="cvw-pw">' + esc(why) + '.</span>'
+      + (ch.length ? '<div class="cvw-pc">' + ch.map(function (t) { return '<button type="button" class="cvw-pb" data-a="' + a + '" data-b="' + b + '" data-w="' + esc(word) + '" data-to="' + esc(t) + '">' + (t === '' ? '빼기' : esc(t)) + '</button>'; }).join('') + '</div>'
+        + (ch.some(function (t) { return /○/.test(t); }) ? '<span class="cvw-pw">○ 자리는 실제 숫자와 내용으로 채워 주시길 바랍니다.</span>' : '')
+        : '<span class="cvw-pw">이 말은 문장을 직접 고쳐야 합니다. ' + esc(alt) + '</span>')
+      + '<button type="button" class="cvw-px">닫기</button>';
+    var row = w.closest('li') || w.closest('.cvw-m'); row.parentNode.insertBefore(box, row.nextSibling);
+    var f = box.querySelector('.cvw-pb,.cvw-px'); if (f) try { f.focus({ preventScroll: true }); } catch (x) {}
+  }
+  function applyPick(btn) {
+    var p = btn.closest('.cvw'), ta = p && p.previousElementSibling; if (!isTarget(ta)) return;
+    var a = +btn.getAttribute('data-a'), b = +btn.getAttribute('data-b'), w = btn.getAttribute('data-w'), to = btn.getAttribute('data-to'), v = ta.value;
+    if (v.slice(a, b) !== w) { a = v.indexOf(w); if (a < 0) return; b = a + w.length; }
+    if (to === '') { if (v.charAt(b) === ' ' ) b++; else if (a > 0 && v.charAt(a - 1) === ' ') a--; }
+    ta.value = v.slice(0, a) + to + v.slice(b);
+    try { ta.dispatchEvent(new Event('input', { bubbles: true })); } catch (er) {}
+    render(ta);
+    try { ta.focus({ preventScroll: true }); ta.setSelectionRange(a + to.length, a + to.length); } catch (er) {}
+  }
+  document.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.matches && e.target.matches('.cvw [data-cvw-a]')) { e.preventDefault(); openPick(e.target); } });
   document.addEventListener('click', function (e) {
-    var b = e.target && e.target.closest ? e.target.closest('.cvw-btn') : null; if (!b) return;
+    var t = e.target && e.target.closest ? e.target : null; if (!t) return;
+    var w = t.closest('.cvw [data-cvw-a]'); if (w) { e.preventDefault(); openPick(w); return; }
+    var pb = t.closest('.cvw-pb'); if (pb) { e.preventDefault(); applyPick(pb); return; }
+    var px = t.closest('.cvw-px'); if (px) { var bx = px.closest('.cvw-pick'); if (bx) bx.remove(); return; }
+    var b = t.closest('.cvw-btn'); if (!b) return;
     var p = b.closest('.cvw'), ta = p && p.previousElementSibling; if (!isTarget(ta)) return;
     var from = b.getAttribute('data-cvw-from'), to = b.getAttribute('data-cvw-to'), i = ta.value.indexOf(from); if (i < 0) return;
     ta.value = ta.value.slice(0, i) + to + ta.value.slice(i + from.length);
@@ -171,6 +217,11 @@
     '.cvw-ex{font-size:12px;border:1px dashed var(--line,#c9cfda);border-radius:8px;padding:2px 8px;color:var(--ink,#333)}' +
     '.cvw-ok{margin:10px 0 0;padding-top:8px;border-top:1px solid var(--line,#e3e7ee);color:var(--navy,#5F6E1E);font-weight:600}' +
     '.cvw-tip{margin:8px 0 0;font-size:12.5px;color:var(--muted,#556)}.cvw-f{margin:8px 0 0;font-size:11.5px;color:var(--muted,#778)}' +
+    '.cvw [data-cvw-a]{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}.cvw [data-cvw-a]:focus-visible{outline:2px solid #C62828;outline-offset:1px}' +
+    '.cvw-pick{margin:8px 0 2px;padding:12px;border:1.5px solid #C62828;border-radius:12px;background:var(--surface,#fff);display:flex;flex-direction:column;gap:8px}' +
+    '.cvw-pick b{font-size:14px}.cvw-pw{font-size:12.5px;color:var(--muted,#556)}.cvw-pc{display:flex;flex-wrap:wrap;gap:8px}' +
+    '.cvw-pb{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--navy,#5F6E1E);background:transparent;color:var(--navy,#5F6E1E);font:inherit;font-size:14px;font-weight:700;cursor:pointer}' +
+    '.cvw-px{align-self:flex-end;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line,#d9dee8);background:none;color:inherit;font:inherit;font-size:12.5px;cursor:pointer}' +
     'html[data-ds-theme="dark"] .cvw mark.cvw-b,html[data-ds-theme="dark"] .cvw-w.b,html[data-ds-theme="dark"] .cvw-why{color:#FF9B93}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   window.DS_CV_WORDING = { _scan: scan };

@@ -18,6 +18,9 @@ html,body{max-width:100%;overflow-x:hidden}
    여기에는 좁은 화면의 본문 폭 보정만 남깁니다. */
 @media (max-width:767px){
   .doc,.main{width:100%!important;max-width:860px!important;margin:64px auto 0!important;padding-left:12px!important;padding-right:12px!important;float:none!important}
+  /* 2026-11-13: 미리보기 틀이 왼쪽으로 치우쳐 오른쪽 테두리만 보이던 것 — 좁은 화면에서는 양쪽 여백·테두리를 같게 */
+  html body .docwrap{padding-left:16px!important;padding-right:16px!important}
+  .docwrap>.doc{border-left:1px solid var(--line,rgba(127,127,127,.3))!important;border-right:1px solid var(--line,rgba(127,127,127,.3))!important}
   .doc table,.main table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
   .doc td,.doc th,.main td,.main th{white-space:normal}
 }
@@ -99,7 +102,7 @@ html,body{max-width:100%;overflow-x:hidden}
 @media print{#ds-cbar,#os-bar,.cb-menu,[class*="cbar"]{display:none!important}}
 
 /* v2.34.28: 관리자 미리보기 — 어디서든 보이는 「관리자로 돌아가기」 바 */
-.pv-bar{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 24px);padding:8px 8px 8px 16px;border-radius:999px;background:#101917;color:#fff;box-shadow:0 10px 30px -8px rgba(0,0,0,.45)}
+.pv-bar{position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 24px);padding:8px 8px 8px 16px;border-radius:999px;background:#101917;color:#fff;box-shadow:0 10px 30px -8px rgba(0,0,0,.45)}
 .pv-bar__t{font-size:12px;opacity:.75;white-space:nowrap}
 .pv-bar__b{height:38px;padding:0 16px;border:0;border-radius:999px;background:#fff;color:#101917;font:600 13px/1 inherit;cursor:pointer;white-space:nowrap}
 @media (max-width:420px){.pv-bar__t{display:none}.pv-bar{padding:6px}}

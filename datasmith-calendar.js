@@ -260,6 +260,9 @@
       '.os-hero{display:block}',
       '@media (min-width:960px){.os-hero{display:grid;grid-template-columns:minmax(240px,300px) minmax(0,1fr);gap:28px;align-items:start}.os-hero #ds-cal{margin-top:6px}}',
       '@media (max-width:560px){#ds-cal .ch b{flex:1 1 100%;margin-bottom:2px}#ds-cal .ch .vw{margin-right:auto}}',
+      /* 아이폰에서 시간 칸이 제 너비를 고집해 「저장」과 「펼치기」가 겹치던 것(2026-11-13) — 시간 칸이 줄어들 수 있게, 좁은 화면에서는 「펼치기」를 다음 줄 전체로 */
+      '#ds-cal .qa input[type=time]{min-width:0;-webkit-appearance:none;appearance:none}',
+      '@media (max-width:560px){#ds-cal .qa [data-more]{flex:1 1 100%;min-height:44px}}',
       '@media (max-width:560px){#ds-cal{padding:14px 12px 12px;border-radius:18px}#ds-cal .strip{grid-template-columns:repeat(' + DAYS + ',46px)}#ds-cal .qa input[type=time]{flex:1 1 100px}#ds-cal .qa .go{flex:0 0 auto}}'
     ].join('\n');
     document.head.appendChild(s);
@@ -340,7 +343,7 @@
       + (mode === 'event' ? '<input id="ds-cal-tm" type="time" aria-label="시간 (선택)" value="' + nowHM() + '">' : '')
       + '<button type="submit" class="go"' + (busy ? ' disabled' : '') + '>' + (busy ? '저장 중입니다' : editId ? '고친 내용 저장' : '저장') + '</button>'
       + (editId ? '<button type="button" class="ib" data-editx="1" style="flex:0 0 auto">수정 취소</button>' : '')
-      + ((mode === 'event' && extCols) ? '<button type="button" class="ib" data-more="1" aria-expanded="' + (root.dataset.more === '1') + '" data-ds-new="2026-11-13" style="flex:0 0 auto">' + (root.dataset.more === '1' ? '간단히' : '자세히 입력') + '</button>'
+      + ((mode === 'event' && extCols) ? '<button type="button" class="ib" data-more="1" aria-expanded="' + (root.dataset.more === '1') + '" data-ds-new="2026-11-13" style="flex:0 0 auto">' + (root.dataset.more === '1' ? '접기 ▴' : '펼치기 ▾') + '</button>'
         + (root.dataset.more === '1' ? '<div class="qx" style="flex:1 1 100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px;margin-top:4px">'
           + '<label style="display:grid;gap:4px;font-size:12px;opacity:.9">끝나는 시각 (선택)<input id="ds-cal-et" type="time" aria-label="끝나는 시각"></label>'
           + '<label style="display:grid;gap:4px;font-size:12px;opacity:.9">장소 (선택)<input id="ds-cal-pl" maxlength="120" placeholder="예: 동네 동물병원" aria-label="장소"></label>'
@@ -372,11 +375,12 @@
   /* 날짜를 골라 그 주로 바로 이동(일정 옆 「2026년 9월 ▾」) — 2026-11-12 대표 지시 */
   function goDate(v) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(v || '')) return; var d = parse(v); if (!d || isNaN(+d)) return;
-    start = monday(d); sel = ymd(d); root.dataset.ld = '1'; render();
+    start = monday(d); sel = ymd(d); if (!editId) root.dataset.more = ''; root.dataset.ld = '1'; render();
     loadRange(addD(start, -1), addD(start, DAYS)).then(function () { delete root.dataset.ld; render(); });
     if (view === 'month') { var g0 = monthGrid(d); loadRange(addD(g0.from, -1), addD(g0.to, 1)).then(function () { render(); }); }
   }
   function go(n) {
+    if (!editId) root.dataset.more = '';   /* 다른 주·달로 가면 접기 */
     if (view === 'month' && n !== 0) {
       var c = parse(sel), nm = new Date(c.getFullYear(), c.getMonth() + (n > 0 ? 1 : -1), 1), tdy = today();
       sel = ymd(nm.getFullYear() === tdy.getFullYear() && nm.getMonth() === tdy.getMonth() ? tdy : nm); start = monday(parse(sel));
@@ -584,7 +588,8 @@
     root.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b || !root.contains(b)) return;
       if (b.dataset.day) {
-        var pm = parse(sel).getMonth(); sel = b.dataset.day; root.dataset.scroll = '0'; render(); delete root.dataset.scroll;
+        var pm = parse(sel).getMonth(); if (sel !== b.dataset.day && !editId) root.dataset.more = '';   /* 다른 날로 가면 펼친 입력 칸을 접습니다(2026-11-13) */
+        sel = b.dataset.day; root.dataset.scroll = '0'; render(); delete root.dataset.scroll;
         if (view === 'month' && parse(sel).getMonth() !== pm) { var gx = monthGrid(parse(sel)); loadRange(addD(gx.from, -1), addD(gx.to, 1)).then(function () { render(); }); }
         return;
       }
