@@ -16,3 +16,5 @@
 - 들판에 늘 보이기: is_public(기본 false). everwalk_public_pets / everwalk_public_photo(anon 가능, 공개+숨김 아님만). SQL 1143.
 - 실시간 이벤트: pos(위치·아이들), say(말풍선·등불), talk(모두에게 말하기), pat(쓰다듬기 알림).
 - 종류별 놀이 목록: data.js PLAYS · 이름 PLAY_NAME · 동작 app.js PLAYS(…).
+- 2단계 인증: Everwalk 는 global-nav.js 를 쓰지 않으므로 app.js 의 ensureMfa() 가 직접 코드를 받는다(서버 관문 1134 가 aal1 요청을 MFA_REQUIRED 로 막음). 새 독립 화면을 만들 때도 같은 처리가 필요하다.
+- 관리자 「프로필 관리」 목록에 Everwalk 포함(SQL 1144).

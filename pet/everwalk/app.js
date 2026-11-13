@@ -380,10 +380,31 @@ async function loadSettings() {
   if (!sb) return;
   try { const { data } = await sb.from('everwalk_settings').select('key,value'); (data || []).forEach(r => { settings[r.key] = r.value; }); } catch (e) { }
 }
+/* 2단계 인증을 켠 계정: 이번 로그인에서 코드를 넣기 전에는 서버가 저장을 막습니다(MFA_REQUIRED). 여기서 코드를 받습니다. */
+async function needMfa() { try { const r = await sb.auth.mfa.getAuthenticatorAssuranceLevel(); const d = r && r.data; return !!(d && d.currentLevel !== 'aal2' && d.nextLevel === 'aal2'); } catch (e) { return false; } }
+async function ensureMfa() {
+  if (!sb || !session || !(await needMfa())) return true;
+  for (let tries = 0; tries < 5; tries++) {
+    const html = '<p style="margin:0 0 10px">이 계정은 2단계 인증이 켜져 있습니다. 저장하려면 인증 앱에 표시된 6자리 숫자를 입력해 주시길 바랍니다.</p><input id="mfaCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" style="letter-spacing:.4em;text-align:center;font-size:22px" aria-label="인증 코드 6자리">' + (tries ? '<p style="margin:8px 0 0;color:#c0392b">코드가 맞지 않습니다. 다시 입력해 주시길 바랍니다.</p>' : '');
+    const pr = dialog('2단계 인증', html, [['나중에', null], ['확인', 'ok', true]]);
+    setTimeout(() => { const i = document.getElementById('mfaCode'); if (i) { i.focus(); i.onkeydown = e => { if (e.key === 'Enter') { const b = [...document.querySelectorAll('#dlgR button')].pop(); b && b.click(); } }; } }, 50);
+    const code = await new Promise(res => { const b = [...document.querySelectorAll('#dlgR button')].pop(); b.addEventListener('click', () => res((document.getElementById('mfaCode') || {}).value || ''), { once: true }); pr.then(v => { if (v !== 'ok') res(null); }); });
+    if (code === null) return false;
+    try {
+      const f = await sb.auth.mfa.listFactors(), l = ((f && f.data && f.data.totp) || []).filter(x => x.status === 'verified');
+      if (!l.length) return true;
+      const ch = await sb.auth.mfa.challenge({ factorId: l[0].id }); if (ch.error) continue;
+      const v = await sb.auth.mfa.verify({ factorId: l[0].id, challengeId: ch.data.id, code: String(code).replace(/\D/g, '') });
+      if (!v.error) { const s2 = await sb.auth.getSession(); session = (s2.data && s2.data.session) || session; toast('인증했습니다'); return true; }
+    } catch (e) { }
+  }
+  return false;
+}
 async function loadAccount() {
   if (!sb) return;
   try { const { data } = await sb.auth.getSession(); session = data && data.session; } catch (e) { session = null; }
   if (!session) return;
+  if (!(await ensureMfa())) { mfaPending = true; return; }
   if (params.get('save') === '1' && hasLocal) { await saveToAccount(true); history.replaceState(null, '', location.pathname); return; }
   try {
     const { data, error } = await sb.from('everwalk_profiles').select('nickname,owner_call,look,pet,memory,hidden,is_public,pub_id,photos').eq('user_id', session.user.id).maybeSingle();
@@ -395,13 +416,16 @@ async function loadAccount() {
     }
   } catch (e) { }
 }
+let mfaPending = false;
 async function saveToAccount(silentOk) {
   if (!sb || !session) return false;
+  if (!(await ensureMfa())) { toast('2단계 인증을 마쳐야 저장할 수 있습니다.', 3800); return false; }
+  mfaPending = false;
   if (bad(P.me.nick) || P.pets.some(x => bad(x.name))) { toast('이름에 쓸 수 없는 말이 있습니다. 고친 뒤 다시 눌러 주시길 바랍니다.', 4200); return false; }
   const row = { user_id: session.user.id, nickname: P.me.nick || '보호자', owner_call: P.talk.call || null, look: cleanLook(P.me), pet: Object.assign(stripPhoto(P.pets[0]), { more: P.pets.slice(1).map(stripPhoto), cur: P.cur }), memory: { snack: P.talk.snack, play: P.talk.play }, is_public: !!P.isPublic, photos: P.pets.map(x => x.photo || null) };
   const { error } = await sb.from('everwalk_profiles').upsert(row, { onConflict: 'user_id' });
   if (!error) { try { const r = await sb.from('everwalk_profiles').select('pub_id').eq('user_id', session.user.id).maybeSingle(); if (r.data) { P.pid = r.data.pub_id; try { localStorage.setItem(LS_KEY, JSON.stringify(packP())); } catch (e) { } } } catch (e) { } loadPublic(); }
-  if (error) { console.warn('everwalk save', error); toast('저장하지 못했습니다. 연결을 확인하고 다시 눌러 주시길 바랍니다.', 4200); return false; }
+  if (error) { console.warn('everwalk save', error); if (error.code === 'PT403' || /MFA_REQUIRED/.test(error.message || '')) { toast('2단계 인증을 마쳐야 저장할 수 있습니다. 다시 눌러 주시길 바랍니다.', 4200); return false; } toast('저장하지 못했습니다. 연결을 확인하고 다시 눌러 주시길 바랍니다.', 4200); return false; }
   savedKey = profKey(); updateSaveBar(); toast('계정에 저장했습니다'); return true;
 }
 $('#delBtn').addEventListener('click', async () => {
@@ -437,6 +461,15 @@ const player = new Person(P.me); player.setVisible(false);
 let myPet = null, preview = null, myPets = [];
 const compLabels = [];
 const myLabel = mkLabel(), myPetLabel = mkLabel(), myBubble = mkLabel(), petBubble = mkLabel();
+myLabel.style.pointerEvents = 'auto'; myLabel.style.cursor = 'pointer'; myLabel.title = '이름 바꾸기';
+myLabel.addEventListener('click', async () => {
+  const pr = dialog('내 이름 바꾸기', '<p style="margin:0 0 8px">들판에서 다른 사람에게 보이는 이름입니다.</p><input id="nickEdit" type="text" maxlength="14" autocomplete="off">', [['취소', false], ['바꾸기', true, true]]);
+  setTimeout(() => { const i = document.getElementById('nickEdit'); if (i) { i.value = P.me.nick; i.focus(); } }, 30);
+  const v0 = await new Promise(res => { const b = [...document.querySelectorAll('#dlgR button')].pop(); b.addEventListener('click', () => res((document.getElementById('nickEdit') || {}).value || ''), { once: true }); pr.then(v => { if (!v) res(null); }); });
+  if (v0 === null) return; const v = v0.trim().slice(0, 14); if (!v) return;
+  if (bad(v)) { toast('그 이름은 쓸 수 없습니다. 다른 이름을 적어 주시길 바랍니다.', 3800); return; }
+  P.me.nick = v; saveLocal(); if (chanReady) trackMe(); toast('이름을 바꿨습니다. 계정에 남기려면 위의 「저장하기」를 눌러 주시길 바랍니다.', 4200);
+});
 let myMsg = null, myMsgT = 0, petMsg = null, petMsgT = 0, petTyped = '', lastMsg = null, lastSay = null;
 
 /* 처음에 달려오는 아이들: 강아지 위주 + 고양이·토끼·새 */

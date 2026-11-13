@@ -88,7 +88,7 @@ async function guard(){
   if(!(a&&a.data===true)){$('blocked').style.display='block';return false}
   $('app').style.display='block';return true;
 }
-var SV='pet',SVN={pet:'Pet',cv:'CV',business:'Business',workout:'Workout',asset:'Asset',community:'커뮤니티',walk:'Pet 산책'},SVO=[['all','전체'],['pet','Pet'],['walk','Pet 산책'],['cv','CV'],['business','Business'],['workout','Workout'],['asset','Asset'],['community','커뮤니티']],CNT={};
+var SV='pet',SVN={pet:'Pet',cv:'CV',business:'Business',workout:'Workout',asset:'Asset',community:'커뮤니티',walk:'Pet 산책',everwalk:'Pet Everwalk'},SVO=[['all','전체'],['pet','Pet'],['walk','Pet 산책'],['everwalk','Pet Everwalk'],['cv','CV'],['business','Business'],['workout','Workout'],['asset','Asset'],['community','커뮤니티']],CNT={};
 function renderFilter(){
   $('svrow').innerHTML=SVO.map(function(o){return '<button type="button" data-sv="'+o[0]+'"'+(SV===o[0]?' class="primary"':'')+'>'+esc(o[1])+(CNT[o[0]]!=null?' '+CNT[o[0]]:'')+'</button>'}).join('');
   $('lkcard').style.display=SV==='pet'||SV==='all'?'':'none';

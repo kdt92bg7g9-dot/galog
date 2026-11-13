@@ -207,7 +207,7 @@ input[type=date]{height:46px;border-radius:12px;border:1px solid rgba(38,48,58,.
     <div class="scroll">
       <section data-p="kind" class="field" style="gap:14px">
         <div class="field"><span class="lab">우리 아이들 <span id="petCount"></span></span><div class="chips" id="petPick"></div><div class="row2"><button class="btn" id="petAdd" type="button">한 마리 더 등록</button><button class="btn" id="petDel" type="button">이 아이 빼기</button></div></div>
-        <div class="field"><label for="petName">아이 이름</label><input id="petName" type="text" maxlength="10" autocomplete="off"></div>
+        <div class="row2"><div class="field"><label for="petName">아이 이름</label><input id="petName" type="text" maxlength="10" autocomplete="off"></div><div class="field"><label for="nick">내 이름 (들판에서 보임)</label><input id="nick" type="text" maxlength="14" autocomplete="off"></div></div>
         <div class="field"><span class="lab">아이가 나를 부르던 말</span><div class="chips" id="calls"></div><input id="callIn" type="text" maxlength="10" placeholder="목록에 없으면 직접 적기 (예: 내 이름)" autocomplete="off"><p class="hint">들판에서 아이가 이 말로 나를 부릅니다.</p></div>
         <div class="field"><span class="lab">종류</span><div class="chips" id="species"></div></div>
         <div class="field"><span class="lab">품종 <span id="bcount"></span></span><input id="bsearch" type="search" placeholder="품종 찾기" autocomplete="off"><div class="blist chips" id="breeds"></div></div>
@@ -251,7 +251,6 @@ input[type=date]{height:46px;border-radius:12px;border:1px solid rgba(38,48,58,.
       </section>
       <section data-p="me" class="field hidden" style="gap:14px">
         <p class="hint">들판에서 걷는 내 모습입니다.</p>
-        <div class="field"><label for="nick">들판에서 보일 내 이름</label><input id="nick" type="text" maxlength="14" autocomplete="off"></div>
         <div class="field"><span class="lab">머리 모양</span><div class="chips" id="hair"></div></div>
         <div class="field"><span class="lab">머리 색</span><div class="sw" id="hairC"></div></div>
         <div class="field"><span class="lab">피부 색</span><div class="sw" id="skin"></div></div>
@@ -320,6 +319,6 @@ input[type=date]{height:46px;border-radius:12px;border:1px solid rgba(38,48,58,.
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
 <script src="/datasmith-guard.js?v=0258b0530a"></script>
 <script src="/pet/everwalk/data.js?v=11c6f55780"></script>
-<script type="module" src="/pet/everwalk/app.js?v=6b66c77b10"></script>
+<script type="module" src="/pet/everwalk/app.js?v=d369498f50"></script>
 </body>
 </html>
