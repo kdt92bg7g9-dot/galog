@@ -391,7 +391,7 @@ $('su-next2').onclick=async function(){
 };
 /* 가입 약관 동의(이용약관·개인정보 처리방침 필수, 마케팅 수신 선택) — v3.02.19.
    동의 내용(버전·일시·마케팅 여부)은 계정 정보(user_metadata.consent)에 남깁니다. 구글 가입은 돌아온 뒤 내 계정 화면에서 저장합니다. */
-var CONSENT_VER='2026-11-20'; /* datasmith-consent.js 의 VER 와 같게 */
+var CONSENT_VER='2026-11-21'; /* datasmith-consent.js 의 VER 와 같게 */
 function consentOk(){return $('cs-age').checked&&$('cs-terms').checked&&$('cs-privacy').checked}
 function consentData(){var t=new Date().toISOString(),m=$('cs-mkt').checked;return {ver:CONSENT_VER,age14:true,age14_at:t,terms_at:t,privacy_at:t,marketing:m,marketing_at:t}}
 function consentNeed(){say('만 14세 이상 확인과 이용약관·개인정보 처리방침 동의가 필요합니다.',false);try{$('up-consent').scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}}

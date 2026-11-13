@@ -1,3 +1,10 @@
+## v3.18.7 — 운영 SQL 1145 실행, 약관 시행일 11/21, 커뮤니티 강화 필터 (2026-11-14)
+
+- 대표 지시(「다 그렇게 해」): 미뤄 둔 세 가지를 모두 반영.
+- 운영 SQL 1145(Everwalk 친구·마지막 접속·선물·공동 보호자) 실행. 실행 전 운영에 표 없음·함수 6개 → 실행 뒤 표 3개(everwalk_seen·friends·gifts)·everwalk 함수 15개(스테이징과 같음), ds_link_set_share·ds_share_request·_ds_share_label 에 everwalk 들어감 확인. 화면은 everwalk_friend_list 가 있으면 단추를 보이므로 따로 배포 없이 켜짐.
+- 처리방침·약관 시행일 11/20 → 11/21(11/14 보완분 7일 사전 고지). datasmith-consent.js VER·EFF 2026-11-21, CHANGES 첫 줄 고침 + Everwalk 한 줄, login.html CONSENT_VER 2026-11-21. 11/20판에 이미 동의한 분께도 한 번 더 확인받음(11/18→11/20 때와 같은 방식). 11/20판은 시행 전이라 따로 보관하지 않음.
+- 커뮤니티(community/app.js screen): DS_GUARD.hasMore 도 확인 — 글·댓글·별명·소개에 Everwalk 과 같은 강화 필터. 막히면 MSG_BAD 안내. datasmith-guard.js 주석 갱신.
+
 ## v3.18.6 — Everwalk 아이·보호자 모습 다시 그리기, 꾸미기 자연스럽게, 저장 뒤 위쪽 알림 숨김 (2026-11-14)
 
 - 대표 지적: 머리 장식 등 꾸미기가 부자연스럽고, 아이·보호자가 대충 그린 목각 인형 같음. 더 귀엽고 구체적으로.

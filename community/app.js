@@ -279,6 +279,7 @@
   function screen(text) {
     if (!window.DS_GUARD) return { ok: true, text: text };
     var g = DS_GUARD.screen([text]); if (!g.ok) return { ok: false, msg: g.message };
+    if (DS_GUARD.hasMore && DS_GUARD.hasMore(text)) return { ok: false, msg: DS_GUARD.MSG_BAD };   /* v3.18.7 Everwalk 과 같은 강화 필터(야한 말·사람 비하·반려동물과 슬픔을 깎아내리는 말) */
     return { ok: true, text: g.values[0], note: g.masked && g.masked.length ? g.message : '' };
   }
 
