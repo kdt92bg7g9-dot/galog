@@ -280,6 +280,6 @@ html[data-ds-service="pet"] .seg button.on{background:var(--u-acc,#8FD0B4)!impor
 .glv-flash{outline:2px solid var(--u-acc,var(--accent,var(--gold,#C3B4F2)));outline-offset:3px;border-radius:14px;transition:outline-color .3s}
 button.glv{font-family:inherit;font-size:inherit;vertical-align:baseline}
 
-/* 반려동물: 탭에 글자도 함께(2026-11-13 대표 지시 — 그림만으로는 무엇인지 몰라 기능을 찾아 헤맴). 다른 서비스는 Pet 을 본 뒤 같은 모양으로 */
-html[data-ds-brand="pet"] :is(.tabs,.ds-tabs) button.hasmi{font-size:12px!important;font-weight:700;line-height:1.2;flex-direction:column;gap:4px;min-height:58px;padding:6px 2px}
-html[data-ds-brand="pet"] :is(.tabs,.ds-tabs) button.hasmi:not([aria-selected=true]){opacity:.85}
+/* 모든 서비스: 탭에 그림과 글자를 함께(2026-11-13 대표 지시 — 그림만으로는 무엇인지 몰라 기능을 찾아 헤맴) */
+html[data-ds-brand] :is(.tabs,.ds-tabs) button.hasmi{font-size:12px!important;font-weight:700;line-height:1.2;flex-direction:column;gap:4px;min-height:58px;padding:6px 2px}
+html[data-ds-brand] :is(.tabs,.ds-tabs) button.hasmi:not([aria-selected=true]){opacity:.85}

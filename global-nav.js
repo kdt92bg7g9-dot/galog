@@ -13,7 +13,7 @@ window.DS_NUDGE = window.DS_NUDGE || (function () { var who = null; return { tak
   /* Asset(Next)은 화면을 다시 그릴 때 <html> 속성을 지워서 공통 모양이 풀립니다 → 지워지면 바로 다시 붙입니다 */
   try { new MutationObserver(function () { if (r.getAttribute('data-ds-brand') !== m[1]) r.setAttribute('data-ds-brand', m[1]); }).observe(r, { attributes: true, attributeFilter: ['data-ds-brand'] }); } catch (e) {}
   if (document.querySelector('link[data-ds-brand-css]')) return;
-  var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/datasmith-brand.css?v=22515c079b'; l.setAttribute('data-ds-brand-css', '1');
+  var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/datasmith-brand.css?v=e93487eb7e'; l.setAttribute('data-ds-brand-css', '1');
   (document.head || r).appendChild(l);
 } catch (e) {} })();
 /* v3.7.0 MOTION: 서비스 전반 부드러운 움직임 (본체 /datasmith-motion.css · /datasmith-motion.js · 되돌리기: 이 블록 삭제) */
@@ -1028,7 +1028,7 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
 (function () { try { if (window.DS_ERRLOG) return; var t = document.createElement('script'); t.src = '/ds-errlog.js?v=e5fe75b151'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 (function () { try { if (window.DS_TRAFFIC) return; var t = document.createElement('script'); t.src = '/ds-traffic.js?v=7bc96d9dab'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 (function () { try { if (window.DS_COVER || /^\/admin-/.test(location.pathname)) return; var t = document.createElement('script'); t.src = '/datasmith-cover.js?v=4f7813737c'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
-(function () { try { if (window.DS_FOLD || !/^\/(pet|workout|business|envelope|cv|asset)(\/|$)/.test(location.pathname)) return; var t = document.createElement('script'); t.src = '/datasmith-fold.js?v=58ef972eca'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
+(function () { try { if (window.DS_FOLD || !/^\/(pet|workout|business|envelope|cv|asset)(\/|$)/.test(location.pathname)) return; var t = document.createElement('script'); t.src = '/datasmith-fold.js?v=526a3f092f'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 /* v3.14.16 TOUCH: PC 의 마우스 올림 움직임을 손가락 기기에서도(되돌리기: 이 줄 삭제) */
 (function () { try { if (window.DS_TOUCH || document.querySelector('script[src*="datasmith-touch"]')) return; var t = document.createElement('script'); t.src = '/datasmith-touch.js?v=7da3bdff25'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 /* v3.14.3 CHIPS: 고를 것이 적은 드롭다운을 버튼 줄로(되돌리기: 이 줄 삭제) */

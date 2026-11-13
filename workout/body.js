@@ -70,8 +70,8 @@
     var p = S.profile, w = weightKg(), L = S.body[0] && S.body[0].data, P = S.body[1], out = { st: [], ex: [], di: [] }, now = Date.now();
     var h = p && +p.height_cm, bmi = L && L.bmi ? +L.bmi : (h && w ? w / Math.pow(h / 100, 2) : 0);
     if (bmi) {
-      var cat = bmi < 18.5 ? '저체중' : bmi < 23 ? '정상' : bmi < 25 ? '과체중(비만 전 단계)' : '비만';
-      out.st.push('BMI ' + fmt(bmi) + ' — 대한비만학회 분류로 <b>' + cat + '</b> 범위입니다. 키와 체중만으로 본 값이라 근육량이 많으면 실제와 다를 수 있습니다.');
+      var cat = bmi < 18.5 ? '기준보다 낮음' : bmi < 23 ? '기준 범위' : bmi < 25 ? '기준보다 조금 높음' : '기준보다 높음';   /* 2026-11-13: 「비만」 같은 낙인처럼 느껴질 말 대신 기준과의 차이로(구간 값은 대한비만학회 기준 그대로) */
+      out.st.push('BMI ' + fmt(bmi) + ' — 대한비만학회 기준과 비교하면 <b>' + cat + '</b>입니다. 키와 체중만으로 본 값이라 근육량이 많으면 실제와 다를 수 있습니다.');
     }
     if (h) out.st.push('BMI 22 기준 표준 체중은 약 <b>' + fmt(22 * Math.pow(h / 100, 2)) + 'kg</b>입니다 (참고용 숫자일 뿐 목표 체중은 아닙니다).');
     if (L && L.body_fat_pct && p && (p.sex === 'male' || p.sex === 'female')) {
@@ -156,13 +156,13 @@
     var bmi = L && L.bmi ? +L.bmi : (h && w ? w / Math.pow(h / 100, 2) : 0), sug = '';
     var fatHi = L && L.body_fat_pct != null && (p.sex === 'male' || p.sex === 'female') && +L.body_fat_pct > (p.sex === 'male' ? 20 : 28);
     var smDown = L && P && L.skeletal_muscle_kg != null && P.skeletal_muscle_kg != null && +L.skeletal_muscle_kg < +P.skeletal_muscle_kg - 0.3;
-    if (bmi && bmi < 18.5) { sug = 'gain'; out.push('BMI ' + fmt(bmi) + '(저체중 범위)라 「근육 늘리기」가 일반적으로 안내됩니다.'); }
+    if (bmi && bmi < 18.5) { sug = 'gain'; out.push('BMI ' + fmt(bmi) + '(기준보다 낮은 범위)라 「근육 늘리기」가 일반적으로 안내됩니다.'); }
     else if (fatHi && bmi >= 23) { sug = 'cut'; out.push('체지방률이 참고 범위보다 높고 BMI ' + fmt(bmi) + '라 「체중 줄이기」가 일반적으로 안내됩니다.'); }
     else if (fatHi) { sug = 'keep'; out.push('체중은 범위 안인데 체지방률이 높은 편이라, 먹는 양을 줄이기보다 「유지」로 두고 근력운동을 늘리는 방식이 일반적으로 안내됩니다.'); }
     else if (smDown) { sug = 'gain'; out.push('골격근량이 직전보다 줄어 「근육 늘리기」나 「유지」가 일반적으로 안내됩니다.'); }
     if (a >= 65) out.push(a + '세 — 단백질은 범위의 위쪽에 가깝게, 한 끼에 몰지 말고 끼니마다 나눠 먹는 방식이 권장됩니다. 체중을 줄일 때는 근육이 함께 줄지 않도록 천천히 하시길 바랍니다.');
     else if (a >= 50) out.push(a + '세 — 근육을 지키려면 단백질을 끼니마다 고르게 나눠 먹는 것이 도움이 됩니다.');
-    if (cur === 'cut' && (bmi && bmi < 18.5)) out.push('지금 고른 「체중 줄이기」는 저체중 범위에서는 권하지 않습니다.');
+    if (cur === 'cut' && (bmi && bmi < 18.5)) out.push('지금 고른 「체중 줄이기」는 BMI 가 기준보다 낮을 때는 권하지 않습니다.');
     if (!out.length) return '';
     return '<div class="pls" data-ds-new="2026-11-13" style="display:block;margin-top:10px"><p class="sub" style="margin:0 0 4px;font-weight:700">내 나이·체성분으로 본 참고' + (sug && sug !== cur ? '' : '') + '</p>' + out.map(function (t) { return '<p class="sub" style="margin:2px 0">· ' + esc(t) + '</p>'; }).join('') + '<p class="sub" style="margin:4px 0 0;opacity:.8">목표는 자동으로 바꾸지 않습니다. 질환이 있거나 임신 중이면 맞지 않을 수 있습니다.</p></div>';
   }
@@ -221,7 +221,7 @@
     d7.forEach(function (x) { if (x.sport === 'gym') g7[C.dstr(x.started_at)] = 1; });
     var tiles = '';
     if (w) tiles += tile('체중', fmt(w), 'kg', delta(L && L.weight_kg, P && P.weight_kg, 'kg', null) || (h ? '표준 ' + fmt(22 * Math.pow(h / 100, 2)) + 'kg' : ''));
-    if (bmi) { var ci = bmi < 18.5 ? 0 : bmi < 23 ? 1 : bmi < 25 ? 2 : 3; tiles += tile('BMI', fmt(bmi), '', chip(['저체중', '정상', '과체중', '비만'][ci], ZC[ci])); }
+    if (bmi) { var ci = bmi < 18.5 ? 0 : bmi < 23 ? 1 : bmi < 25 ? 2 : 3; tiles += tile('BMI', fmt(bmi), '', chip(['기준보다 낮음', '기준 범위', '조금 높음', '기준보다 높음'][ci], ZC[ci])); }
     if (L && L.skeletal_muscle_kg != null) tiles += tile('골격근량', fmt(L.skeletal_muscle_kg), 'kg', delta(L.skeletal_muscle_kg, P && P.skeletal_muscle_kg, 'kg', true));
     if (L && L.body_fat_pct != null) tiles += tile('체지방률', fmt(L.body_fat_pct), '%', delta(L.body_fat_pct, P && P.body_fat_pct, '%p', false));
     if (bm) tiles += tile('기초대사량', bm.v.toLocaleString('ko-KR'), 'kcal', '<span class="dl">' + bm.src + '</span>');

@@ -66,6 +66,10 @@ body.embed .tag{display:none}
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
 <script>
+/* 최고관리자 본인의 이력서 화면(/cv/본인주소…)은 지난 집계에서도 보이지 않게(2026-11-13 대표 지시). 앞으로의 방문은 v3.16.13 부터 아예 세지 않습니다.
+   본인 이력서 주소 = 로그인 이메일 앞부분(이력서 서비스와 같은 규칙). 이 주소로는 본인만 들어갈 수 있어 다른 이용자 방문은 섞이지 않습니다. */
+var ME_CV='';function notMe(r){if(!ME_CV||!r||!r.path)return true;var p=String(r.path).toLowerCase();return !(p.indexOf('/cv/'+ME_CV)===0||p.indexOf('/datasmith-cv/'+ME_CV)===0||p.indexOf('/resume/'+ME_CV)===0)}
+function setMe(s){try{var em=s&&s.data&&s.data.session&&s.data.session.user&&s.data.session.user.email;if(em)ME_CV=String(em).split('@')[0].toLowerCase().replace(/[^a-z0-9._-]/g,'-').replace(/-+/g,'-').replace(/^[-.]+|[-.]+$/g,'')}catch(e){}}
 var sb=supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co','sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-');
 var $=function(i){return document.getElementById(i)};
 if(location.hash==='#embed')document.body.classList.add('embed');
@@ -80,7 +84,7 @@ function pct(a,b){return b>0?Math.round(a/b*100)+'%':'-'}
 function pick(){return {d:+$('d').value,s:$('s').value}}
 (function(){var o='';ORDER.forEach(function(k){o+='<option value="'+k+'">'+esc(nm(k))+'</option>'});$('s').insertAdjacentHTML('beforeend',o)})();
 async function guard(){
-  var s=await sb.auth.getSession();
+  var s=await sb.auth.getSession();setMe(s);
   if(!(s&&s.data&&s.data.session)){location.replace('/login.html?next='+encodeURIComponent('/admin-console.html'));return false}
   if(window.DSMFA){try{await DSMFA.ensure(sb)}catch(e){}}
   var a=await sb.rpc('datasmith_is_super_admin');
@@ -115,7 +119,7 @@ function render(d){
   $('heat').innerHTML=hh;
   $('peak').textContent=peak?('가장 붐빈 때: '+DOW[peak.dow]+'요일 '+peak.hr+'시대('+num(peak.views)+'회). 점검·배포는 이 시간을 피하시길 바랍니다.'):'';
   var rc=d.recent||[];$('recent').innerHTML=rc.length?stacked(rc.map(function(r){return {label:r.hour.slice(6),vals:{home:r.views}}}),0,0,Math.min(980,window.innerWidth-70),130):'<p class="sub">최근 48시간 자료가 없습니다</p>';
-  $('pg').innerHTML=(d.pages||[]).map(function(r){return '<tr><td>'+esc(nm(r.service))+'</td><td>'+esc(r.path)+'</td><td class="n">'+num(r.views)+'</td><td class="n">'+num(r.visits)+'</td></tr>'}).join('')||'<tr><td colspan="4" class="sub">자료가 없습니다</td></tr>';
+  $('pg').innerHTML=(d.pages||[]).filter(notMe).map(function(r){return '<tr><td>'+esc(nm(r.service))+'</td><td>'+esc(r.path)+'</td><td class="n">'+num(r.views)+'</td><td class="n">'+num(r.visits)+'</td></tr>'}).join('')||'<tr><td colspan="4" class="sub">자료가 없습니다</td></tr>';
   var tdv=(dv.mobile||0)+(dv.desktop||0);
   $('dv').innerHTML=['<span class="k"><b>'+pct(dv.mobile||0,tdv)+'</b><span>휴대폰</span></span>','<span class="k"><b>'+pct(dv.desktop||0,tdv)+'</b><span>컴퓨터</span></span>','<span class="k"><b>'+pct(au['true']||0,(au['true']||0)+(au['false']||0))+'</b><span>로그인 상태</span></span>','<span class="k"><b>'+pct(au['false']||0,(au['true']||0)+(au['false']||0))+'</b><span>로그인 전(둘러보기)</span></span>'].join('');
 }

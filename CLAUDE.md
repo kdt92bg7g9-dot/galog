@@ -27,6 +27,7 @@
 - **배포 아끼기(2026-11-12 대표 승인)**: 올릴 때는 `main`(운영)에만 올린다. 스테이징(`develop`)은 운영에 넣기 전 확인이 꼭 필요할 때만 올린다(한 번 올릴 때마다 자동 배포가 둘 다 돌아 GitHub 월 한도를 넘길 수 있음 — 넘으면 추가 요금). 작은 변경은 모아서 한 번에 올린다.
 - `node scripts/check-*.js` 와 `node scripts/security-scan.js` 실행.
 - 답변마다: 미뤄 둔 일과 서버·GitHub 에서 발견한 불안정 요소를 쉬운 말로 다시 알려 준다.
+- **대표가 이미 해 달라고 한 일은 「대표가 정할 일」로 되돌려 묻지 않는다**(2026-11-13 대표 지적 — 두 번 일하게 하지 않는다): 할 수 있으면 바로 하고, 막히면 무엇 때문에 막혔는지만 적는다. 「미뤄 둔 일」에는 대표가 아직 답하지 않은 질문과 내가 아직 못 한 일만 쓴다.
 - SQL 안내: 파일 링크 + Supabase SQL 편집기 링크 + 순서·필수/선택·되돌리기.
 - **대표가 직접 해야 하는 일에는 항상 바로 가는 링크를 건다**(2026-11-12 대표 지시): 어느 화면에서 무엇을 누르는지 순서대로 적고, 그 화면의 주소를 링크로. 자주 쓰는 곳 — GitHub 비밀값 https://github.com/kdt92bg7g9-dot/datasmith/settings/secrets/actions · GitHub 사용량 https://github.com/settings/billing/usage · GitHub 예산 https://github.com/settings/billing/budgets · 배포 기록 https://github.com/kdt92bg7g9-dot/datasmith/actions · Supabase 운영 비밀값 https://supabase.com/dashboard/project/rnyfvhttbqkuaixotloc/functions/secrets · Supabase 스테이징 비밀값 https://supabase.com/dashboard/project/ocxnznvfunoorxyrfjnl/functions/secrets
 

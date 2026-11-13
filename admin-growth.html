@@ -92,6 +92,10 @@ body.embed .tag{display:none}
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
 <script>
+/* 최고관리자 본인의 이력서 화면(/cv/본인주소…)은 지난 집계에서도 보이지 않게(2026-11-13 대표 지시). 앞으로의 방문은 v3.16.13 부터 아예 세지 않습니다.
+   본인 이력서 주소 = 로그인 이메일 앞부분(이력서 서비스와 같은 규칙). 이 주소로는 본인만 들어갈 수 있어 다른 이용자 방문은 섞이지 않습니다. */
+var ME_CV='';function notMe(r){if(!ME_CV||!r||!r.path)return true;var p=String(r.path).toLowerCase();return !(p.indexOf('/cv/'+ME_CV)===0||p.indexOf('/datasmith-cv/'+ME_CV)===0||p.indexOf('/resume/'+ME_CV)===0)}
+function setMe(s){try{var em=s&&s.data&&s.data.session&&s.data.session.user&&s.data.session.user.email;if(em)ME_CV=String(em).split('@')[0].toLowerCase().replace(/[^a-z0-9._-]/g,'-').replace(/-+/g,'-').replace(/^[-.]+|[-.]+$/g,'')}catch(e){}}
 var sb=supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co','sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-');
 var $=function(i){return document.getElementById(i)};
 if(location.hash==='#embed')document.body.classList.add('embed');
@@ -102,7 +106,7 @@ var SVN={pet:'Pet',cv:'CV',asset:'Asset',workout:'Workout',business:'Business',e
 function k(l,v,sub){return '<div class="k"><span>'+esc(l)+'</span><b>'+v+'</b>'+(sub?'<span>'+esc(sub)+'</span>':'')+'</div>'}
 function bar(label,v,max,c){return '<div style="display:grid;grid-template-columns:120px 1fr 70px;gap:10px;align-items:center;margin-top:10px"><span>'+esc(label)+'</span><div class="bar" style="--c:'+c+';height:14px"><i style="width:'+(max?Math.round(v/max*100):0)+'%"></i></div><b style="text-align:right">'+num(v)+'</b></div>'}
 async function guard(){
-  var s=await sb.auth.getSession();
+  var s=await sb.auth.getSession();setMe(s);
   if(!(s&&s.data&&s.data.session)){location.replace('/login.html?next='+encodeURIComponent('/admin-console.html'));return false}
   if(window.DSMFA){try{await DSMFA.ensure(sb)}catch(e){}}
   var a=await sb.rpc('datasmith_is_super_admin');
@@ -183,7 +187,7 @@ async function loadActive(){
 async function loadExit(){
   var u=await sb.rpc('admin_exit_summary',{p_days:+$('d').value});
   if(u.error){$('xrows').innerHTML='<tr><td colspan="7" class="sub">불러오지 못했습니다 — SQL 1069를 실행해 주시길 바랍니다</td></tr>';return}
-  var d=u.data||{},t=d.total||{},rs=d.rows||[];
+  var d=u.data||{},t=d.total||{},rs=(d.rows||[]).filter(notMe);
   $('xsub').textContent=d.first?('이탈 집계는 '+d.first+' 부터 쌓였습니다.'):'SQL 1069 실행 후 새로 방문하는 때부터 쌓입니다.';
   $('xkp').innerHTML=k('나간 횟수',num(t.exits))+k('한 화면만 보고 나감',pct(t.bounces,t.exits),num(t.bounces)+'건')+k('나갈 때까지 평균',t.exits?Math.round(t.secs/t.exits)+'초':'-');
   $('xrows').innerHTML=rs.length?rs.map(function(r){return '<tr><td>'+esc(SVN[r.service]||r.service)+'</td><td>'+esc(r.path)+'</td><td class="n">'+num(r.views)+'</td><td class="n">'+num(r.exits)+'</td><td class="n">'+(r.views>0?'<b'+(r.exits/r.views>=0.5?' class="dn"':'')+'>'+pct(r.exits,r.views)+'</b>':'-')+'</td><td class="n">'+pct(r.bounces,r.exits)+'</td><td class="n">'+(r.exits?Math.round(r.secs/r.exits)+'초':'-')+'</td></tr>'}).join(''):'<tr><td colspan="7" class="sub">아직 자료가 없습니다</td></tr>';
@@ -192,7 +196,7 @@ function sec(v){if(v==null)return '<span class="sub">-</span>';v=+v;return v>=60
 async function loadDwell(){
   var u=await sb.rpc('admin_dwell_summary',{p_days:+$('d').value,p_service:$('dw-svc').value||null,p_device:$('dw-dev').value||null,p_sort:$('dw-sort').value,p_min_exits:+$('dw-min').value});
   if(u.error){$('dwrows').innerHTML='<tr><td colspan="6" class="sub">불러오지 못했습니다 — SQL 1094를 실행해 주시길 바랍니다</td></tr>';return}
-  var d=u.data||{},t=d.total||{},rs=d.rows||[];
+  var d=u.data||{},t=d.total||{},rs=(d.rows||[]).filter(notMe);
   $('dwsince').textContent=d.minmax_since?(d.minmax_since+' 부터 쌓였어요(그 전 날짜는 평균만 있습니다)'):'오늘부터 새로 쌓여요(아직 값이 없습니다)';
   $('dwkp').innerHTML=k('나간 횟수',num(t.exits))+k('전체 평균',sec(t.avg))+k('가장 짧음',sec(t.min))+k('가장 김',sec(t.max));
   $('dwrows').innerHTML=rs.length?rs.map(function(r){return '<tr><td>'+esc(SVN[r.service]||r.service)+'</td><td>'+esc(r.path)+'</td><td class="n">'+num(r.exits)+'</td><td class="n">'+sec(r.min)+'</td><td class="n">'+sec(r.avg)+'</td><td class="n">'+sec(r.max)+'</td></tr>'}).join(''):'<tr><td colspan="6" class="sub">조건에 맞는 화면이 없습니다</td></tr>';
