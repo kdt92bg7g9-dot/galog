@@ -22,7 +22,7 @@ window.DS_NUDGE = window.DS_NUDGE || (function () { var who = null; return { tak
   var t = document.createElement('script'); t.id = 'ds-motion-js'; t.src = '/datasmith-motion.js?v=6f2bfb2fe5'; t.defer = true; (document.head || document.documentElement).appendChild(t);
 } catch (e) {} })();
 /* v2.74.1 FAB: Pet·CV·Workout·Business 기록 ＋ 버튼 (본체 /datasmith-fab.js · 되돌리기: 이 블록 삭제) */
-(function () { try { if (document.getElementById('ds-fab-js') || !/^\/(pet|cv|workout|business|envelope|asset)(\/|$)/.test(location.pathname)) return; var t = document.createElement('script'); t.id = 'ds-fab-js'; t.src = '/datasmith-fab.js?v=d11a733b79'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
+(function () { try { if (document.getElementById('ds-fab-js') || !/^\/(pet|cv|workout|business|envelope|asset)(\/|$)/.test(location.pathname)) return; var t = document.createElement('script'); t.id = 'ds-fab-js'; t.src = '/datasmith-fab.js?v=18aec149d5'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 /* v2.74.9 MENUICONS: 메뉴 카드·탭 앞 아이콘 (본체 /datasmith-menuicons.js · 되돌리기: 이 블록 삭제) */
 (function () { try { if (document.getElementById('ds-mi-js') || !/^\/(asset|pet|cv|workout|business|envelope)(\/|$)/.test(location.pathname)) return; var t = document.createElement('script'); t.id = 'ds-mi-js'; t.src = '/datasmith-menuicons.js?v=371cabf765'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 /* ===== v2.34.3: 서비스 전환 — 홈·Asset·Pet·CV 공통 목록 + Pet·CV Drawer 상단 주입 =====
@@ -146,6 +146,8 @@ window.DS_LOGO = (function () {
 (function () { try { if (!window.DS_ANIM && !document.getElementById('ds-an-js')) { var an = document.createElement('script'); an.id = 'ds-an-js'; an.src = '/datasmith-anim.js?v=d1957aa81d'; document.head.appendChild(an); } } catch (e) {} })();
 /* 앱 안 브라우저(카카오톡 등) 안내 — 기본 브라우저로 열기 */
 (function () { try { if (!document.getElementById('ds-ia-js')) { var ia = document.createElement('script'); ia.id = 'ds-ia-js'; ia.src = '/datasmith-inapp.js?v=07f5b38c55'; document.head.appendChild(ia); } } catch (e) {} })();
+/* 공유 기록 실시간 반영(v3.16.12): 연결된 사람이 공유 기록을 바꾸면 새로고침 없이 반영 — 되돌리기: 이 한 줄 삭제 */
+(function () { try { if (!document.getElementById('ds-sync-js')) { var sy = document.createElement('script'); sy.id = 'ds-sync-js'; sy.src = '/datasmith-sync.js?v=96f2ea1772'; sy.defer = true; document.head.appendChild(sy); } } catch (e) {} })();
 (function () { try { if (!document.getElementById('ds-live-js')) { var lv = document.createElement('script'); lv.id = 'ds-live-js'; lv.src = '/datasmith-live.js?v=6fa86a1043'; lv.defer = true; document.head.appendChild(lv); } } catch (e) {} })();
 /* v3.14.93 HUBFREQ: 「입력」·「관리」 목록 맨 위에 자주 찾는 항목(이 기기에만 기억) — 되돌리기: 아래 한 줄 삭제 */
 (function () { try { if (!document.getElementById('ds-datefmt-js') && !/^\/asset(\/|$)/.test(location.pathname)) { var df = document.createElement('script'); df.id = 'ds-datefmt-js'; df.src = '/datasmith-datefmt.js?v=d8cf1f2ab8'; df.defer = true; document.head.appendChild(df); } } catch (e) {} })();   /* 날짜 칸 글자를 2026.11.13 으로 맞춤(v3.16.9) */
@@ -882,12 +884,20 @@ function __dsMountCbar() {
           return;
         }
         var it = e.target.closest('[data-nid]'); if (!it) return;
-        e.preventDefault();
-        var href = it.getAttribute('data-href') || '/';
-        if (sb2) sb2.rpc('mark_notification_read', { p_id: it.getAttribute('data-nid') }).catch(function () {});
-        closePop(); poll();
-        if (href.indexOf('/?panel=notif') === 0) location.href = href;   // 홈 알림 센터 폴백
-        else location.href = href;
+        /* 알림 누르기(2026-11-13 고침): 한 번만 처리 · 읽음은 바로 표시 · 읽음 저장이 끝난 뒤(늦어도 0.7초) 이동.
+           연결 요청(ds-link:)은 수락·거절 단추가 있는 홈 알림 센터로, 지금 화면과 같은 주소면 이동하지 않고 내용을 펼칩니다. */
+        e.preventDefault(); e.stopPropagation();
+        if (it.getAttribute('data-busy')) return; it.setAttribute('data-busy', '1');
+        var nid = it.getAttribute('data-nid'), href = it.getAttribute('data-href') || '/';
+        if (href.indexOf('ds-link:') === 0) href = '/?panel=notif';
+        (popItems || []).forEach(function (n) { if (String(n.id) === String(nid) && !n.read_at) n.read_at = new Date().toISOString(); });
+        var here = false; try { var u = new URL(href, location.href); here = u.origin === location.origin && u.pathname === location.pathname && u.search === location.search; } catch (x) {}
+        if (here) { popOpenBody[nid] = true; renderPop(); }
+        var rp = sb2 ? Promise.resolve(sb2.rpc('mark_notification_read', { p_id: nid })).catch(function () {}) : Promise.resolve();
+        rp.then(function () { poll(); });
+        if (here) return;
+        var left = false, leave = function () { if (left) return; left = true; closePop(); location.href = href; };
+        rp.then(leave); setTimeout(leave, 700);
       });
     }
     popOpen = true;

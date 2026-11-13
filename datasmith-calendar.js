@@ -23,6 +23,9 @@
   var H = null, root = null;
   var hidden = {}, prefsTable = true, mineTable = true, sharedFn = true, sharedSeen = false, mentionNames = [];   /* mentionNames: 내가 캘린더 공유를 켠 연결 계정 이름(SQL 1124). 비어 있으면 @이름 안내를 보이지 않음 */
   var start = null, sel = null, mode = 'event', busy = false;
+  /* 주·월 보기(2026-11-13 대표 지시): 고른 보기는 이 기기에 기억해 다음에 들어와도 그대로 보입니다 */
+  var view = 'week'; try { if (localStorage.getItem('ds.cal.view') === 'month') view = 'month'; } catch (e) {}
+  function monthGrid(d) { var f = new Date(d.getFullYear(), d.getMonth(), 1), l = new Date(d.getFullYear(), d.getMonth() + 1, 0), a = monday(f), b = addD(monday(l), 6); return { first: f, from: a, to: b }; }
   var base = [];                 // 날짜와 무관하게 한 번 읽는 것(반복·예정)
   var ranged = {};               // 기간별로 읽는 것: key → items
   var mine = {};                 // 내 일정·메모: id → row
@@ -123,7 +126,7 @@
     /* 연결된 계정이 공유한 일정(보기 전용). 서버 준비 전(SQL 1123 실행 전)이면 조용히 건너뜁니다 */
     if (sharedFn) jobs.push(H.sb.rpc('ds_calendar_shared', { p_from: a, p_to: b }).then(function (r) {
       if (r.error) { if (/ds_calendar_shared|schema cache|PGRST20[25]|does not exist/i.test(r.error.message + ' ' + r.error.code)) sharedFn = false; return; }
-      (Array.isArray(r.data) ? r.data : []).forEach(function (x) { if (!x || !x.day) return; sharedSeen = true; push(out, 'shared', parse(x.day), x.title || '일정', (x.owner || '연결된 계정') + (x.place ? ' · ' + x.place : '') + (x.at_time ? ' · ' + x.at_time : ''), '/account.html#share'); });
+      (Array.isArray(r.data) ? r.data : []).forEach(function (x) { if (!x || !x.day || !parse(x.day)) return; sharedSeen = true; out.push({ svc: 'shared', day: ymd(parse(x.day)), title: x.title || '일정', owner: x.owner || '연결된 계정', meta: (x.at_time ? String(x.at_time).slice(0, 5) : '하루 종일') + (x.place ? ' · ' + x.place : ''), href: '/account.html#share' }); });
     }).catch(function () {}));
     return Promise.all(jobs).then(function () { ranged[key] = out; });
   }
@@ -215,8 +218,27 @@
       '#ds-cal .it.done .tx{opacity:.5;text-decoration:line-through}',
       '#ds-cal .ck{flex:0 0 22px;align-self:center;width:22px;height:22px;min-height:0!important;min-width:0;box-sizing:border-box;margin:0 6px;border-radius:7px;border:1.5px solid var(--hair2,var(--mid));background:none;color:var(--cal-ac-ink);display:grid;place-items:center;cursor:pointer;padding:0}',
       '#ds-cal .ck.on{background:var(--cal-ac);border-color:var(--cal-ac)}',
-      '#ds-cal .del{flex:0 0 auto;width:32px;height:32px;border-radius:10px;border:0;background:none;color:var(--mid);display:grid;place-items:center;cursor:pointer}',
-      '#ds-cal .del:hover{color:var(--white)}',
+      '#ds-cal .act{flex:0 0 auto;display:flex;gap:6px}',
+      '#ds-cal .act .ib{min-height:40px;padding:0 12px;font-size:13px}',
+      '#ds-cal .act .del{color:#E58C8C;border-color:color-mix(in srgb,#E58C8C 45%,transparent)}',
+      'html[data-theme="light"] #ds-cal .act .del{color:#B23B3B;border-color:color-mix(in srgb,#B23B3B 40%,transparent)}',
+      '#ds-cal .who{display:inline-block;margin-right:6px;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:700;background:color-mix(in srgb,var(--cal-shared) 20%,transparent);color:var(--cal-shared)}',
+      '#ds-cal .who.me{background:color-mix(in srgb,var(--cal-ac) 20%,transparent);color:var(--cal-ac)}',
+      '#ds-cal .it.sh{border-left:3px solid var(--cal-shared);padding-left:8px}',
+      '#ds-cal .it small.ro{opacity:.75;margin-top:2px}',
+      '#ds-cal .vw{display:inline-flex;border:1px solid var(--hair);border-radius:12px;padding:3px;gap:2px}',
+      '#ds-cal .vw button{min-height:30px;padding:0 12px;border-radius:9px;border:0;background:none;color:var(--mid);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}',
+      '#ds-cal .vw button[aria-pressed="true"]{background:var(--cal-ac);color:var(--cal-ac-ink)}',
+      '#ds-cal .mg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-top:12px}',
+      '#ds-cal .mg .mw{text-align:center;font-size:11px;color:var(--mid);padding:2px 0 4px}',
+      '#ds-cal .mg .mw.sun{color:#E58C8C}html[data-theme="light"] #ds-cal .mg .mw.sun{color:#B23B3B}',
+      '#ds-cal .md{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:54px;padding:6px 0 5px;border-radius:12px;border:1px solid transparent;background:none;color:var(--white);font:inherit;cursor:pointer}',
+      '#ds-cal .md .n{font-size:14px;font-weight:600;width:26px;height:26px;display:grid;place-items:center;border-radius:50%}',
+      '#ds-cal .md.out{opacity:.35}',
+      '#ds-cal .md.sun .n{color:#E58C8C}html[data-theme="light"] #ds-cal .md.sun .n{color:#B23B3B}',
+      '#ds-cal .md.today .n{box-shadow:inset 0 0 0 1.5px var(--cal-ac);color:var(--cal-ac)}',
+      '#ds-cal .md.sel{background:color-mix(in srgb,var(--cal-ac) 14%,transparent);border-color:color-mix(in srgb,var(--cal-ac) 40%,transparent)}',
+      '#ds-cal .md.sel .n{background:var(--cal-ac);color:var(--cal-ac-ink);box-shadow:none}',
       '#ds-cal .empty{font-size:12.5px;color:var(--mid);padding:6px 4px 2px}',
       '#ds-cal .qa{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}',
       '#ds-cal .seg{display:inline-flex;border:1px solid var(--hair);border-radius:12px;padding:3px;gap:2px;flex:0 0 auto}',
@@ -237,6 +259,7 @@
       '#ds-cal .note{font-size:11px;color:var(--mid);margin-top:8px}',
       '.os-hero{display:block}',
       '@media (min-width:960px){.os-hero{display:grid;grid-template-columns:minmax(240px,300px) minmax(0,1fr);gap:28px;align-items:start}.os-hero #ds-cal{margin-top:6px}}',
+      '@media (max-width:560px){#ds-cal .ch b{flex:1 1 100%;margin-bottom:2px}#ds-cal .ch .vw{margin-right:auto}}',
       '@media (max-width:560px){#ds-cal{padding:14px 12px 12px;border-radius:18px}#ds-cal .strip{grid-template-columns:repeat(' + DAYS + ',46px)}#ds-cal .qa input[type=time]{flex:1 1 100px}#ds-cal .qa .go{flex:0 0 auto}}'
     ].join('\n');
     document.head.appendChild(s);
@@ -250,6 +273,21 @@
     for (i = 0; i < DAYS; i++) days.push(addD(start, i));
     var first = days[0], last = days[DAYS - 1];
     var mLab = first.getMonth() === last.getMonth() ? first.getFullYear() + '년 ' + (first.getMonth() + 1) + '월' : (first.getMonth() + 1) + '월 – ' + (last.getMonth() + 1) + '월';
+    var sd0 = parse(sel), mg = monthGrid(sd0);
+    if (view === 'month') mLab = sd0.getFullYear() + '년 ' + (sd0.getMonth() + 1) + '월';
+    /* 월 보기: 월요일부터 일요일까지 7칸, 그 달 앞뒤 날짜는 흐리게 */
+    var monthH = '';
+    if (view === 'month') {
+      var cells = ['월', '화', '수', '목', '금', '토', '일'].map(function (w) { return '<span class="mw' + (w === '일' ? ' sun' : '') + '" aria-hidden="true">' + w + '</span>'; }).join('');
+      for (var md = mg.from; md <= mg.to; md = addD(md, 1)) {
+        var mk = ymd(md), mit = itemsFor(mk), msv = [];
+        mit.forEach(function (x) { if (msv.indexOf(x.svc) < 0) msv.push(x.svc); });
+        var mcls = 'md' + (md.getMonth() !== mg.first.getMonth() ? ' out' : '') + (md.getDay() === 0 ? ' sun' : '') + (+md === +t ? ' today' : '') + (mk === sel ? ' sel' : '');
+        var mdots = msv.slice(0, 3).map(function (sv) { return '<i style="--sc:var(--cal-' + sv + ')"></i>'; }).join('') + (msv.length > 3 ? '<em>+</em>' : '');
+        cells += '<button type="button" class="' + mcls + '" data-day="' + mk + '" aria-label="' + esc(dLabel(md) + (mit.length ? ' · 일정 ' + mit.length + '개' : ' · 일정 없음')) + '" aria-pressed="' + (mk === sel) + '"><span class="n">' + md.getDate() + '</span><span class="dots">' + mdots + '</span></button>';
+      }
+      monthH = '<div class="mg" role="group" aria-label="날짜 선택">' + cells + '</div>';
+    }
     var strip = days.map(function (d) {
       var k = ymd(d), it = itemsFor(k), svcs = [];
       it.forEach(function (x) { if (svcs.indexOf(x.svc) < 0) svcs.push(x.svc); });
@@ -263,11 +301,12 @@
       if (x.svc === 'mine') {
         var r = x.mine, done = !!r.done;
         return '<div class="it' + (done ? ' done' : '') + '">' + (r.kind === 'event' ? '<button type="button" class="ck' + (done ? ' on' : '') + '" data-done="' + r.id + '" aria-pressed="' + done + '" aria-label="' + (done ? '완료 취소' : '완료로 표시') + '">' + (done ? ICON.check : '') + '</button>' : badge('mine'))
-          + '<span class="tx">' + esc(x.title) + '<small>' + esc(x.meta) + '</small>'
+          + '<span class="tx">' + esc(x.title) + '<small><span class="who me">' + (r.kind === 'memo' ? '내 메모' : '내 일정') + '</span>' + esc(r.kind === 'memo' ? '' : x.meta) + '</small>'
           + (x.mine && x.mine.kind !== 'memo' && (x.mine.body || x.mine.url) ? '<small style="display:block;margin-top:3px;white-space:pre-wrap;opacity:.85">' + (x.mine.body ? esc(String(x.mine.body).slice(0, 200)) : '') + (x.mine.url && /^https?:\/\//i.test(x.mine.url) ? (x.mine.body ? '<br>' : '') + '<a href="' + esc(x.mine.url) + '" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:3px">링크 열기</a>' : '') + '</small>' : '') + '</span>'
-          + '<button type="button" class="ib" data-edit="' + r.id + '" aria-label="수정" style="flex:0 0 auto;min-height:32px;padding:0 10px;font-size:12px">수정</button>'
-          + '<button type="button" class="del" data-del="' + r.id + '" aria-label="삭제">' + ICON.x + '</button></div>';
+          + '<span class="act"><button type="button" class="ib" data-edit="' + r.id + '">수정</button>'
+          + '<button type="button" class="ib del" data-del="' + r.id + '">삭제</button></span></div>';
       }
+      if (x.svc === 'shared') return '<div class="it sh">' + badge('shared') + '<span class="tx">' + esc(x.title) + '<small><span class="who">' + esc(x.owner) + '님의 일정</span>' + esc(x.meta) + '</small><small class="ro">' + esc(x.owner) + '님이 넣은 일정이라 여기서는 보기만 할 수 있습니다.</small></span></div>';
       return '<a class="it" href="' + esc(x.href) + '">' + badge(x.svc) + '<span class="tx">' + esc(x.title) + '<small>' + esc((SVC[x.svc].k || SVC[x.svc].n) + ' · ' + x.meta) + '</small></span></a>';
     }).join('');
     var flt = '';
@@ -311,12 +350,13 @@
       + '</form>'
       + ((mode === 'event' && mentionNames.length) ? '<p style="margin:8px 2px 0;font-size:12px;line-height:1.7;opacity:.8">「@이름」을 적으면 그분께 알림이 갑니다 ' + mentionNames.map(function (n) { return '<button type="button" data-men="' + esc(n) + '" style="margin:2px 4px 0 0;padding:3px 9px;border-radius:999px;border:1px solid var(--hair);background:none;color:inherit;font:inherit;font-size:12px;cursor:pointer">@' + esc(n) + '</button>'; }).join('') + '</p>' : '') : '';
     root.innerHTML = '<div class="ch"><b>일정<button type="button" class="jmp" data-jmp="1" aria-expanded="' + (root.dataset.jmp === '1') + '" aria-label="연도와 월을 골라 이동" style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;background:none;border:0;padding:4px 2px;margin:0 0 0 8px;color:inherit;font:inherit;opacity:.85"><span style="text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(127,127,127,.5)">' + esc(mLab) + ' ▾</span></button></b>'
-      + '<button type="button" class="ib" data-nav="-7" aria-label="이전 주">' + ICON.prev + '</button>'
+      + '<span class="vw" role="group" aria-label="보기 방식" data-ds-new="2026-11-13"><button type="button" data-view="week" aria-pressed="' + (view === 'week') + '">주</button><button type="button" data-view="month" aria-pressed="' + (view === 'month') + '">월</button></span>'
+      + '<button type="button" class="ib" data-nav="-7" aria-label="' + (view === 'month' ? '이전 달' : '이전 주') + '">' + ICON.prev + '</button>'
       + '<button type="button" class="ib" data-nav="0">오늘</button>'
-      + '<button type="button" class="ib" data-nav="7" aria-label="다음 주">' + ICON.next + '</button>'
+      + '<button type="button" class="ib" data-nav="7" aria-label="' + (view === 'month' ? '다음 달' : '다음 주') + '">' + ICON.next + '</button>'
       + '<button type="button" class="ib" data-flt aria-pressed="' + (root.dataset.flt === '1') + '" aria-label="서비스별 표시 설정">' + ICON.filter + '</button></div>'
       + jmpH + flt
-      + '<div class="strip" role="group" aria-label="날짜 선택">' + strip + '</div>'
+      + (view === 'month' ? monthH : '<div class="strip" role="group" aria-label="날짜 선택">' + strip + '</div>')
       + '<div class="ag"><h3>' + esc(dLabel(sd)) + (+sd === +t ? ' · 오늘' : '') + '</h3>' + (rows || '<p class="empty">' + (root.dataset.ld ? '불러오는 중입니다.' : '이날은 일정이 없습니다.') + '</p>') + qa + '</div>';
     var se = root.querySelector('.dc.sel'); if (se && se.scrollIntoView && root.dataset.scroll !== '0') { try { var st = root.querySelector('.strip'); st.scrollLeft = Math.max(0, se.offsetLeft - st.clientWidth / 2 + se.clientWidth / 2); } catch (e) {} }
 
@@ -334,12 +374,27 @@
     if (!/^\d{4}-\d{2}-\d{2}$/.test(v || '')) return; var d = parse(v); if (!d || isNaN(+d)) return;
     start = monday(d); sel = ymd(d); root.dataset.ld = '1'; render();
     loadRange(addD(start, -1), addD(start, DAYS)).then(function () { delete root.dataset.ld; render(); });
+    if (view === 'month') { var g0 = monthGrid(d); loadRange(addD(g0.from, -1), addD(g0.to, 1)).then(function () { render(); }); }
   }
   function go(n) {
+    if (view === 'month' && n !== 0) {
+      var c = parse(sel), nm = new Date(c.getFullYear(), c.getMonth() + (n > 0 ? 1 : -1), 1), tdy = today();
+      sel = ymd(nm.getFullYear() === tdy.getFullYear() && nm.getMonth() === tdy.getMonth() ? tdy : nm); start = monday(parse(sel));
+      root.dataset.ld = '1'; render(); var g = monthGrid(parse(sel));
+      loadRange(addD(g.from, -1), addD(g.to, 1)).then(function () { delete root.dataset.ld; render(); });
+      return;
+    }
     if (n === 0) { start = monday(today()); sel = ymd(today()); }
     else { start = addD(start, n); var s = parse(sel); if (s < start || s > addD(start, DAYS - 1)) sel = ymd(n > 0 ? start : addD(start, DAYS - 1)); }
     root.dataset.ld = '1'; render();
     loadRange(addD(start, -1), addD(start, DAYS)).then(function () { delete root.dataset.ld; render(); });
+    if (view === 'month') { var g1 = monthGrid(parse(sel)); loadRange(addD(g1.from, -1), addD(g1.to, 1)).then(function () { render(); }); }
+  }
+  function setView(v) {
+    view = v === 'month' ? 'month' : 'week'; try { localStorage.setItem('ds.cal.view', view); } catch (e) {}
+    start = monday(parse(sel)); render();
+    var g = view === 'month' ? monthGrid(parse(sel)) : { from: start, to: addD(start, DAYS - 1) };
+    loadRange(addD(g.from, -1), addD(g.to, 1)).then(function () { render(); });
   }
 
   function savePrefs() {
@@ -528,8 +583,13 @@
   function bind() {
     root.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b || !root.contains(b)) return;
-      if (b.dataset.day) { sel = b.dataset.day; root.dataset.scroll = '0'; render(); delete root.dataset.scroll; return; }
+      if (b.dataset.day) {
+        var pm = parse(sel).getMonth(); sel = b.dataset.day; root.dataset.scroll = '0'; render(); delete root.dataset.scroll;
+        if (view === 'month' && parse(sel).getMonth() !== pm) { var gx = monthGrid(parse(sel)); loadRange(addD(gx.from, -1), addD(gx.to, 1)).then(function () { render(); }); }
+        return;
+      }
       if (b.dataset.nav != null) { go(+b.dataset.nav); return; }
+      if (b.dataset.view) { setView(b.dataset.view); return; }
       if (b.hasAttribute('data-flt')) { root.dataset.flt = root.dataset.flt === '1' ? '' : '1'; render(); return; }
       if (b.dataset.jmp) { root.dataset.jmp = root.dataset.jmp === '1' ? '' : '1'; render(); return; }
       if (b.dataset.more) { var keepV = (document.getElementById('ds-cal-in') || {}).value || '', keepT = (document.getElementById('ds-cal-tm') || {}).value; root.dataset.more = root.dataset.more === '1' ? '' : '1'; render(); var ki = document.getElementById('ds-cal-in'), kt = document.getElementById('ds-cal-tm'); if (ki) ki.value = keepV; if (kt && keepT != null) kt.value = keepT; return; }
@@ -642,9 +702,22 @@
       applyPrefs(r.data);
     }).catch(function () { prefsTable = false; });
     H.sb.rpc('ds_calendar_mention_names').then(function (r) { if (r && !r.error && Array.isArray(r.data) && r.data.length) { mentionNames = r.data.filter(function (n) { return typeof n === 'string' && n; }).slice(0, 8); if (!root.dataset.ld) render(); } }).catch(function () {});
-    Promise.all([pp, loadBase(), loadRange(addD(start, -1), addD(start, DAYS))]).then(function () { delete root.dataset.ld; render(); });
+    var g0 = monthGrid(today()), wins = [loadRange(addD(start, -1), addD(start, DAYS))];
+    if (view === 'month') wins.push(loadRange(addD(g0.from, -1), addD(g0.to, 1)));
+    Promise.all([pp, loadBase()].concat(wins)).then(function () { delete root.dataset.ld; render(); });
   }
 
+  /* 실시간 반영(2026-11-13): 연결된 사람이 일정을 바꾸면(datasmith-sync.js 신호) 보이는 기간을 다시 읽습니다. 화면으로 돌아왔을 때도 한 번 */
+  function reloadVisible() {
+    if (!root || !H || busy || editId) return;
+    Object.keys(loadedWin).forEach(function (k) { delete loadedWin[k]; }); ranged = {}; mine = {};
+    var g = view === 'month' ? monthGrid(parse(sel)) : { from: start, to: addD(start, DAYS - 1) };
+    var wins = [loadRange(addD(start, -1), addD(start, DAYS))]; if (view === 'month') wins.push(loadRange(addD(g.from, -1), addD(g.to, 1)));
+    Promise.all(wins).then(function () { if (!editId) render(); });
+  }
+  var hiddenAt = 0;
+  window.addEventListener('ds:shared-changed', function (e) { if (e && e.detail && e.detail.svc === 'calendar') reloadVisible(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) hiddenAt = Date.now(); else if (hiddenAt && Date.now() - hiddenAt > 30000) reloadVisible(); });
   window.addEventListener('ds:home-ready', function (e) { if (!root) start0(e.detail); });
   if (window.DS_HOME && !root) start0(window.DS_HOME);
 })();

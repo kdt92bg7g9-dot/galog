@@ -13,6 +13,7 @@ import Link from 'next/link';
 import { CATEGORY_META, STATUS_META } from '@/lib/categories';
 import MoneyInput from '@/components/MoneyInput';
 import { formatKrw } from '@/lib/format';
+import { useRemoteRefresh } from '@/lib/useRemoteRefresh';
 import { loadSharedWithMe, sharedFixedCostTotal, updateSharedAsset, type SharedItem } from '@/lib/household';
 import type { AssetStatus } from '@/lib/types';
 import { isDoneStatus, toneForCard } from '@/lib/assetOrder';
@@ -55,6 +56,8 @@ export default function SharedPage() {
     setItems(res.data);
     setMessage('');
   }, []);
+
+  useRemoteRefresh(() => { void refresh(); });   // 함께 쓰는 사람이 바꾸면 실시간으로 다시 읽기(2026-11-13)
 
   useEffect(() => {
     void refresh();

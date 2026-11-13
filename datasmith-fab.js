@@ -1,6 +1,36 @@
 /* DATASMITH 기록 ＋ 버튼 (v2.89.0) — Pet · CV · Workout · Business · Envelope 오른쪽 가운데에 항상 떠 있는 등록 단추 (Asset 은 자체 단추가 있습니다)
    · 누르면 해당 서비스의 "기록 입력" 화면으로 이동합니다(여러 개면 작은 메뉴). 새 기능·API 호출·저장 없음 — 기존 화면의 메뉴/탭을 눌러 주는 UI 단추입니다.
    · 되돌리기: global-nav.js 의 "v2.74.1 FAB" 블록 삭제. */
+
+/* 대시보드 「빠른 등록」(2026-11-13 대표 지시): 등록 기능을 ＋ 안에서만 찾다가 헤매서, ＋는 그대로 두고 대시보드 위쪽에도 큰 단추로 다시 보여 줍니다.
+   ＋ 메뉴와 같은 목록·같은 동작(새 저장·새 기능 없음). Pet 은 대시보드에 「무엇을 하시겠습니까?」가 따로 있어 제외. 색은 공통 토큰만. */
+window.DS_QADD = function (svc, items, go, isDash, anchor) {
+  if (document.getElementById('ds-qadd-css') === null) {
+    var st = document.createElement('style'); st.id = 'ds-qadd-css';
+    st.textContent = '#ds-qadd{margin:12px 0 16px}#ds-qadd h3{margin:0 0 10px;font-size:17px;font-weight:800;color:var(--u-ink,var(--ink,inherit))}'
+      + '#ds-qadd .g{display:grid;grid-template-columns:1fr 1fr;gap:10px}'
+      + '#ds-qadd button{display:flex;align-items:center;gap:10px;min-height:60px;padding:10px 14px;border-radius:16px;border:1.5px solid var(--u-hair2,var(--hair2,rgba(127,127,127,.3)));background:var(--u-surf,var(--surf,transparent));color:var(--u-ink,var(--ink,inherit));font:inherit;font-size:15.5px;font-weight:700;line-height:1.3;text-align:left;word-break:keep-all;cursor:pointer;-webkit-tap-highlight-color:transparent}'
+      + '#ds-qadd button i{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:10px;font-style:normal;font-size:20px;font-weight:600;line-height:1;background:var(--u-acc,var(--gold,#C3B4F2));color:var(--u-on,var(--goldink,#1A1306))}'
+      + '#ds-qadd button:active{transform:scale(.98)}#ds-qadd button:focus-visible{outline:2px solid var(--u-acc,var(--gold));outline-offset:2px}'
+      + 'html[data-ds-brand=asset] #ds-qadd{max-width:848px;margin:12px auto 16px;padding:0 16px;box-sizing:border-box}'
+      + '@media (max-width:340px){#ds-qadd .g{grid-template-columns:1fr}}@media (prefers-reduced-motion:reduce){#ds-qadd button:active{transform:none}}';
+    document.head.appendChild(st);
+  }
+  function place() {
+    var box = document.getElementById('ds-qadd'), on = false, a = null;
+    try { on = isDash(); a = on ? anchor() : null; } catch (e) { on = false; }
+    if (!on || !a || !a.parentNode) { if (box) box.remove(); return; }
+    if (!box) {
+      box = document.createElement('section'); box.id = 'ds-qadd'; box.setAttribute('aria-label', '빠른 등록'); box.setAttribute('data-ds-new', '2026-11-13');
+      box.innerHTML = '<h3>무엇을 기록하시겠습니까?</h3><div class="g">' + items().map(function (it) { return '<button type="button" data-qv="' + it[1] + '"><i aria-hidden="true">+</i>' + it[0] + '</button>'; }).join('') + '</div>';
+      box.addEventListener('click', function (e) { var b = e.target.closest('[data-qv]'); if (b) go(b.getAttribute('data-qv')); });
+    }
+    if (a.nextSibling !== box) a.parentNode.insertBefore(box, a.nextSibling);
+  }
+  var t = 0; function q() { if (!t) t = setTimeout(function () { t = 0; place(); }, 120); }
+  function start() { place(); try { new MutationObserver(q).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-selected', 'class'] }); } catch (e) {} setInterval(place, 2000); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+};
 (function () {
   'use strict';
   if (window.__DS_FAB__) return; window.__DS_FAB__ = true;
@@ -14,6 +44,10 @@
       e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation();
       tb.click(); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (x) { window.scrollTo(0, 0); }
     }, true);
+    window.DS_QADD('asset', function () { return [['가계부 적기', 'book/?add=1'], ['물건·자산 등록', 'assets/new/'], ['여러 개 한꺼번에', 'assets/bulk/']]; },
+      function (v) { location.href = '/asset/' + v; },
+      function () { return /^\/asset\/?(index\.html)?$/.test(location.pathname); },
+      function () { return document.getElementById('ds-tabs'); });
     return;
   }
   var m = /^\/(pet|cv|workout|business|envelope)(\/|$)/.exec(location.pathname); if (!m) return;
@@ -40,6 +74,13 @@
       go: function (v) { if (v === 'imp') act('tab', { v: 'imp' }); else if (v === 'abadd') { act('tab', { v: 'ab' }); setTimeout(function () { act('abadd'); }, 200); } else act(v); } }
   }[SVC];
 
+  if (CFG && CFG.items) window.DS_QADD(SVC, function () { return CFG.items.filter(function (it) { return !CFG.ok || CFG.ok(it[1]); }); }, function (v) { CFG.go(v); },
+    function () {
+      if (!CFG.ready()) return false;
+      if (SVC === 'cv') return !!q('#ds-tabs button[data-t="dash"][aria-selected="true"]');
+      var sb = q('#app .tabs button[aria-selected="true"]'); return !!sb && sb.getAttribute('data-v') === (SVC === 'envelope' ? 'book' : 'dash');
+    },
+    function () { return SVC === 'cv' ? q('#ds-tabs') : q('#app .tabs'); });
   var css = '#ds-fab{position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:60;display:none}' +
     '#ds-fab.on{display:block}' +
         '#ds-fab .fb{width:56px;height:56px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;cursor:pointer;background:var(--u-acc,var(--gold,#E8B04B));color:var(--u-on,var(--goldink,#1A1306));box-shadow:0 6px 20px rgba(0,0,0,.28);-webkit-tap-highlight-color:transparent}' +

@@ -75,6 +75,8 @@ export default function BookPage() {
     return () => window.removeEventListener('assetly-data-change', load);
   }, []);
   useRemoteRefresh(load);
+  /* 함께 쓰는 사람이 가계부를 바꾸면(실시간 신호, 2026-11-13) 공유받은 가계부도 새로 읽습니다 */
+  useRemoteRefresh(() => { void loadSharedBooks().then((o) => { if (o.ok) setOthers(o.data); }); });
 
   const fixed = useMemo(() => fixedForMonth(assets, ym), [assets, ym]);
   const summary = useMemo(() => monthSummary(rows, ym, fixed), [rows, ym, fixed]);

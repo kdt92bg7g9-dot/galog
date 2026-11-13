@@ -2065,6 +2065,8 @@ async function hhSyncPartners(force) {
   } catch (e) { HH_SYNC.skip = 10; }
   finally { HH_SYNC.busy = false; }
 }
+/* 실시간 반영(2026-11-13): 공동 보호자가 기록하면(datasmith-sync.js 신호) 20초를 기다리지 않고 바로 가져옵니다 */
+window.addEventListener('ds:shared-changed', e => { const d = e && e.detail; if (d && d.svc === 'pet' && !d.mine && HH_SYNC.timer) hhSyncPartners(true); });
 function hhStartSync() {
   clearInterval(HH_SYNC.timer);
   HH_SYNC.seen = {}; HH_SYNC.skip = 0;

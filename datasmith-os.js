@@ -721,8 +721,19 @@
       var lr = e.target.closest('[data-linkres]');
       if (lr) { e.stopPropagation(); var acc = lr.dataset.linkres === '1'; sb.rpc('ds_link_respond', { p_link: lr.dataset.id, p_accept: acc }).then(function (r) { toast(r && r.error ? '처리하지 못했습니다. 잠시 뒤 다시 시도해 주시길 바랍니다.' : (r.data && r.data.ok === false ? '이미 처리됐거나 만료된 요청입니다.' : (acc ? '연결됐습니다. 내 계정 > 함께 쓰기에서 공유할 서비스를 정해 보시길 바랍니다.' : '요청을 거절했습니다.'))); try { document.dispatchEvent(new CustomEvent('datasmith:notif-changed')); } catch (e2) {} refreshNotifs(); }); return; }
       var b = e.target.closest('[data-notif]'); if (!b) return;
-      if (String(b.dataset.href || '').indexOf('ds-link:') === 0) return;
-      sb.rpc('mark_notification_read', { p_id: b.dataset.notif }).then(function () { try { document.dispatchEvent(new CustomEvent('datasmith:notif-changed')); } catch (e) {} refreshNotifs(); go(b.dataset.href); });
+      /* 알림 누르기(2026-11-13 고침): 한 번만 처리하고, 읽음 표시는 화면에 바로 반영합니다. 홈·연결 요청처럼 이 화면 안의 알림은 이동하지 않고 내용을 펼칩니다.
+         예전에는 이동이 두 번 실행되고(바깥 처리기와 겹침), 「ds-link:」 주소로 이동하려다 멈추는 일이 있었습니다. */
+      e.preventDefault(); e.stopPropagation();
+      if (b.dataset.busy) return; b.dataset.busy = '1';
+      var nid = b.dataset.notif, href = String(b.dataset.href || '/');
+      notifs.forEach(function (n) { if (String(n.id) === String(nid) && !n.read_at) { n.read_at = new Date().toISOString(); unread = Math.max(0, unread - 1); } });
+      var stay = href.indexOf('ds-link:') === 0 || href === '/' || href === '#notif' || href.indexOf('/?panel=notif') === 0 || href.indexOf('/index.html') === 0;
+      if (stay) nOpen[nid] = true;
+      renderBar(); renderWidgets(); renderNotifs();
+      var rp = Promise.resolve(sb.rpc('mark_notification_read', { p_id: nid })).then(function () { try { document.dispatchEvent(new CustomEvent('datasmith:notif-changed')); } catch (x) {} }).catch(function () {});
+      if (stay) return;
+      var left = false, leave = function () { if (left) return; left = true; go(href); };
+      rp.then(leave); setTimeout(leave, 700);
     });
     $('os-nall').onclick = function () {
       var btn = this, now = new Date().toISOString(); btn.disabled = true;
@@ -742,6 +753,7 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePanels(); });
     document.addEventListener('click', function (e) {
       var b = e.target.closest('[data-href]'); if (!b) return;
+      if (b.closest('#os-nlist,#ds-cnpop')) return;   /* 알림 목록은 위에서 따로 처리(두 번 이동 방지) */
       go(b.dataset.href);
     });
     window.matchMedia('(prefers-color-scheme: light)').addEventListener && window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', function () { if (P.theme === 'system') applyTheme(); });
