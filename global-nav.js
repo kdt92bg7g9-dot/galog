@@ -426,7 +426,58 @@ function __dsMountSvc() {
       }
     });
   }
+  /* ===== 2단계 인증을 켠 계정: 로그인할 때마다 코드를 입력해야 화면을 쓸 수 있습니다 (2026-11-13 대표 지시) =====
+     · 인증 앱을 등록한 계정인데 이번 로그인이 아직 코드 입력 전(aal1)이면, 화면을 가리고 6자리 코드를 받습니다. 맞으면 새로 고쳐 이어서 씁니다.
+     · 닫기는 없고 「로그아웃」만 있습니다. 등록하지 않은 계정에는 아무것도 뜨지 않습니다. 최고관리자 기능은 서버에서도 따로 막고 있습니다. */
+  var mfaSeen = '', mfaOpen = false;
+  function mfaGate(session) {
+    try {
+      if (!session || !session.user || !sb || !sb.auth || !sb.auth.mfa || mfaOpen) return;
+      if (/^\/login(\.html)?$/.test(location.pathname)) return;
+      var who = session.user.id + '|' + String(session.access_token || '').slice(-12);
+      if (mfaSeen === who) return; mfaSeen = who;
+      sb.auth.mfa.getAuthenticatorAssuranceLevel().then(function (r) {
+        var d = r && r.data; if (!d || d.currentLevel === 'aal2' || d.nextLevel !== 'aal2') return;
+        mfaOpen = true;
+        var ov = document.createElement('div'); ov.id = 'ds-mfa-gate'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', '2단계 인증');
+        ov.style.cssText = 'position:fixed;inset:0;z-index:2147483600;background:#0A0A0B;color:#F4F3EF;display:flex;align-items:center;justify-content:center;padding:20px;font-family:inherit';
+        ov.innerHTML = '<div style="width:100%;max-width:380px;border:1px solid rgba(244,243,239,.28);border-radius:18px;padding:26px 22px;background:#141417">'
+          + '<h2 style="margin:0 0 6px;font-size:17px;font-weight:700">2단계 인증</h2>'
+          + '<p style="margin:0 0 14px;font-size:13px;line-height:1.7;color:#A9A8A3">이 계정은 2단계 인증이 켜져 있습니다. 인증 앱에 표시된 6자리 숫자를 입력해 주시길 바랍니다.</p>'
+          + '<input id="ds-mfa-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="인증 코드 6자리" style="width:100%;box-sizing:border-box;font:inherit;font-size:22px;letter-spacing:.4em;text-align:center;padding:12px;border-radius:12px;background:transparent;color:#F4F3EF;border:1px solid rgba(244,243,239,.3)">'
+          + '<p id="ds-mfa-msg" role="alert" style="min-height:1.5em;margin:10px 0 0;font-size:12.5px;color:#FF9B8F"></p>'
+          + '<div style="display:flex;gap:8px;margin-top:10px"><button type="button" id="ds-mfa-out" style="flex:1;font:inherit;font-size:13px;font-weight:600;min-height:46px;border-radius:12px;border:1px solid rgba(244,243,239,.3);background:transparent;color:#F4F3EF;cursor:pointer">로그아웃</button>'
+          + '<button type="button" id="ds-mfa-ok" style="flex:1;font:inherit;font-size:13px;font-weight:700;min-height:46px;border-radius:12px;border:0;background:#F4F3EF;color:#0A0A0B;cursor:pointer">확인</button></div></div>';
+        (document.body || document.documentElement).appendChild(ov);
+        var inp = ov.querySelector('#ds-mfa-code'), msg = ov.querySelector('#ds-mfa-msg'), busy = false;
+        try { inp.focus(); } catch (e) {}
+        function go() {
+          var c = String(inp.value || '').replace(/\D/g, ''); if (busy) return;
+          if (c.length !== 6) { msg.textContent = '6자리 숫자를 입력해 주시길 바랍니다.'; return; }
+          busy = true; msg.style.color = '#A9A8A3'; msg.textContent = '확인하는 중입니다';
+          sb.auth.mfa.listFactors().then(function (f) {
+            var l = ((f && f.data && f.data.totp) || []).filter(function (x) { return x.status === 'verified'; });
+            if (!l.length) throw new Error('nofactor');
+            return sb.auth.mfa.challenge({ factorId: l[0].id }).then(function (ch) {
+              if (ch.error) throw ch.error;
+              return sb.auth.mfa.verify({ factorId: l[0].id, challengeId: ch.data.id, code: c });
+            });
+          }).then(function (v) {
+            if (v && v.error) throw v.error;
+            msg.style.color = '#8FE3B0'; msg.textContent = '확인했습니다'; setTimeout(function () { location.reload(); }, 300);
+          }).catch(function (e) {
+            busy = false; msg.style.color = '#FF9B8F'; inp.value = ''; try { inp.focus(); } catch (e2) {}
+            msg.textContent = e && e.message === 'nofactor' ? '등록된 인증 앱을 찾지 못했습니다. 로그아웃한 뒤 다시 로그인해 주시길 바랍니다.' : '코드가 맞지 않습니다. 다시 입력해 주시길 바랍니다.';
+          });
+        }
+        ov.querySelector('#ds-mfa-ok').onclick = go;
+        inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
+        ov.querySelector('#ds-mfa-out').onclick = function () { sb.auth.signOut().catch(function () {}).then(function () { location.replace('/login.html'); }); };
+      }).catch(function () {});
+    } catch (e) {}
+  }
   function sync(session) {
+    mfaGate(session);
     var st = session && session.user ? { email: session.user.email || '' } : null;
     var key = st ? (st.email || 'in') : 'out';
     curSess = session || null;

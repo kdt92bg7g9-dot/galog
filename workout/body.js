@@ -7,10 +7,12 @@
   var C = window.WK_CORE; if (!C) return;
   var S = C.S, esc = C.esc, ACT = C.ACT, toast = C.toast, MAIL = '<a href="mailto:admin@datasmith.co.kr">관리팀</a>';
   var REF_DATE = '2026-11-09';
-  var LIM = { weight_kg: [20, 400, '체중', 'kg'], skeletal_muscle_kg: [5, 100, '골격근량', 'kg'], body_fat_kg: [1, 200, '체지방량', 'kg'], body_fat_pct: [1, 70, '체지방률', '%'], bmi: [8, 70, 'BMI', ''], bmr_kcal: [500, 5000, '기초대사량', 'kcal'], visceral_fat_level: [1, 30, '내장지방 레벨', ''], total_body_water_l: [10, 100, '체수분', 'L'], inbody_score: [0, 150, '인바디 점수', '점'] };
+  var LIM = { weight_kg: [20, 400, '체중', 'kg'], skeletal_muscle_kg: [5, 100, '골격근량', 'kg'], body_fat_kg: [1, 200, '체지방량', 'kg'], body_fat_pct: [1, 70, '체지방률', '%'], bmi: [8, 70, 'BMI', ''], bmr_kcal: [500, 5000, '기초대사량', 'kcal'], visceral_fat_level: [1, 30, '내장지방 레벨', ''], total_body_water_l: [10, 100, '체수분', 'L'], inbody_score: [0, 150, '인바디 점수', '점'],
+    /* 부위별 근육량(결과지의 「부위별 근육분석」) — 좌우 균형을 보는 데만 씁니다(v3.15.16) */
+    seg_right_arm_kg: [0.3, 20, '오른팔 근육량', 'kg'], seg_left_arm_kg: [0.3, 20, '왼팔 근육량', 'kg'], seg_trunk_kg: [5, 60, '몸통 근육량', 'kg'], seg_right_leg_kg: [1, 30, '오른다리 근육량', 'kg'], seg_left_leg_kg: [1, 30, '왼다리 근육량', 'kg'] };
   var PROMPT = '첨부한 "인바디(체성분 분석) 결과지" 사진을 읽고, 아래 JSON 형식으로만 답해 주시길 바랍니다.\n'
     + '- 설명, 마크다운, 코드블록 없이 JSON 하나만 출력합니다.\n- 결과지에 없거나 읽기 어려운 값은 null 로 두고, 절대 추측하지 마시길 바랍니다.\n- 숫자만 쓰고 단위는 쓰지 마시길 바랍니다.\n- 이름·ID·전화번호 등 개인 식별 정보는 절대 포함하지 마시길 바랍니다.\n- 측정일은 YYYY-MM-DD 형식입니다.\n\n'
-    + '{\n  "schema": "datasmith-inbody-v1",\n  "measured_at": "YYYY-MM-DD",\n  "weight_kg": null,\n  "skeletal_muscle_kg": null,\n  "body_fat_kg": null,\n  "body_fat_pct": null,\n  "bmi": null,\n  "bmr_kcal": null,\n  "visceral_fat_level": null,\n  "total_body_water_l": null,\n  "inbody_score": null\n}';
+    + '{\n  "schema": "datasmith-inbody-v1",\n  "measured_at": "YYYY-MM-DD",\n  "weight_kg": null,\n  "skeletal_muscle_kg": null,\n  "body_fat_kg": null,\n  "body_fat_pct": null,\n  "bmi": null,\n  "bmr_kcal": null,\n  "visceral_fat_level": null,\n  "total_body_water_l": null,\n  "inbody_score": null,\n  "seg_right_arm_kg": null,\n  "seg_left_arm_kg": null,\n  "seg_trunk_kg": null,\n  "seg_right_leg_kg": null,\n  "seg_left_leg_kg": null\n}';
   var BODYMISS = '<div class="card"><h2>신체·인바디 기능을 준비하고 있습니다</h2><p class="sub">아직 준비 중입니다. 준비되면 바로 쓸 수 있습니다. 문의: ' + MAIL + '</p></div>';
 
   function fmt(v, d) { if (v == null || !isFinite(v)) return '-'; var m = Math.pow(10, d == null ? 1 : d); return (Math.round(v * m) / m).toLocaleString('ko-KR'); }
@@ -92,6 +94,41 @@
     if (bm) out.di.push('기초대사량 약 ' + bm.v.toLocaleString('ko-KR') + 'kcal (' + bm.src + '). 하루 필요 에너지는 활동량에 따라 이보다 큽니다.');
     if (w) out.di.push('근력운동을 하는 성인은 체중 1kg당 단백질 약 <b>1.2~2.0g</b>(체중 ' + fmt(w, 0) + 'kg 기준 ' + fmt(w * 1.2, 0) + '~' + fmt(w * 2, 0) + 'g)을 안내하는 경우가 많습니다. 신장 질환 등이 있으면 맞지 않을 수 있습니다.');
     out.di.push('식사는 채소·과일·통곡물·단백질을 고르게, 체중 조절은 급격하지 않게(주당 체중의 약 0.5~1% 이내) 하는 것이 일반적인 원칙입니다.');
+    return out;
+  }
+  /* ---------- 나이·인바디에 맞춘 참고 (v3.15.16, 2026-11-13 대표 지시) ----------
+     설정의 출생연도·키·몸무게·성별과 최근 인바디 값으로, 운동량 분석·회복·몸 분석에 함께 쓰는 「신경 쓸 점」을 만듭니다.
+     · 나이대 기준: WHO 신체활동 지침(2020) — 청소년 매일 60분, 성인 주 150~300분 + 근력 주 2일, 65세 이상은 균형·근력 운동 주 3일 이상.
+     · 회복 시간 보정(ageMul): 나이가 들수록 회복이 느려지는 경향을 반영한 추정값(50세 이상 1.15배, 65세 이상 1.3배). 개인차가 큽니다.
+     · 좌우 근육량 차이는 10% 이상일 때만 알립니다(측정 오차를 고려한 보수적 기준). 의학적 판단이 아닙니다. */
+  function ageMul() { var a = age(); return a >= 65 ? 1.3 : a >= 50 ? 1.15 : 1; }
+  function tips() {
+    var out = [], a = age(), p = S.profile, w = weightKg(), L = S.body[0] && S.body[0].data, P = S.body[1] && S.body[1].data, h = p && +p.height_cm;
+    if (!p) return out;
+    var bmi = L && L.bmi ? +L.bmi : (h && w ? w / Math.pow(h / 100, 2) : 0);
+    if (a) {
+      if (a < 18) out.push({ k: '나이', part: '', t: a + '세 — 청소년은 매일 60분 이상 몸을 움직이는 것이 권장됩니다. 무거운 최대 중량보다 바른 자세와 가벼운 무게로 횟수를 채우는 방식이 안전합니다.' });
+      else if (a >= 65) out.push({ k: '나이', part: '다리', t: a + '세 — 근력운동과 함께 균형 잡기 운동(한 발 서기, 의자에서 일어서기 등)을 주 3일 이상 넣는 것이 권장됩니다. 회복 시간은 30% 길게 잡았습니다. 다리 운동은 낙상 예방에 특히 도움이 됩니다.' });
+      else if (a >= 50) out.push({ k: '나이', part: '다리', t: a + '세 — 근육이 줄기 쉬운 때라 근력운동을 주 2일 이상 꾸준히 하는 것이 중요합니다. 준비운동을 넉넉히 하고, 회복 시간은 15% 길게 잡았습니다.' });
+      else if (a >= 40) out.push({ k: '나이', part: '', t: a + '세 — 준비운동과 마무리 스트레칭을 넉넉히 하고, 무게는 한 번에 크게 올리기보다 조금씩 올리는 방식이 부상 예방에 도움이 됩니다.' });
+    }
+    if (bmi >= 30) out.push({ k: '체중', part: '다리', t: 'BMI ' + fmt(bmi) + ' — 무릎·발목 부담이 큰 달리기·점프보다 걷기·자전거·수영처럼 충격이 적은 운동으로 시간을 채우는 것부터 권합니다.' });
+    else if (bmi >= 25) out.push({ k: '체중', part: '', t: 'BMI ' + fmt(bmi) + ' — 달리기처럼 충격이 큰 운동은 시간을 천천히 늘리고, 걷기·자전거를 섞으면 관절 부담이 줄어듭니다.' });
+    else if (bmi && bmi < 18.5) out.push({ k: '체중', part: '', t: 'BMI ' + fmt(bmi) + ' — 유산소를 길게 하기보다 근력운동과 충분한 식사를 먼저 챙기는 것이 일반적으로 안내됩니다.' });
+    if (L && L.body_fat_pct != null && (p.sex === 'male' || p.sex === 'female')) {
+      var hi = p.sex === 'male' ? 20 : 28, lo = p.sex === 'male' ? 10 : 18, f = +L.body_fat_pct;
+      if (f > hi) out.push({ k: '체지방', part: '', t: '체지방률 ' + fmt(f) + '% — 참고 범위(' + lo + '~' + hi + '%)보다 높습니다. 주 150분 유산소를 먼저 채우고 근력운동을 함께 하면 근육을 지키면서 줄이는 데 도움이 됩니다.' });
+      else if (f < lo) out.push({ k: '체지방', part: '', t: '체지방률 ' + fmt(f) + '% — 참고 범위보다 낮습니다. 운동량을 더 늘리기보다 식사와 회복을 먼저 챙기시길 바랍니다.' });
+    }
+    if (L && L.visceral_fat_level != null && +L.visceral_fat_level >= 10) out.push({ k: '내장지방', part: '복근', t: '내장지방 레벨 ' + fmt(L.visceral_fat_level, 0) + ' — 높은 편으로 안내되는 구간입니다. 복근 운동만으로는 줄지 않으니 걷기·자전거 같은 유산소 시간을 꾸준히 채우는 것이 도움이 됩니다.' });
+    if (L && P && L.skeletal_muscle_kg != null && P.skeletal_muscle_kg != null && +L.skeletal_muscle_kg < +P.skeletal_muscle_kg - 0.3) out.push({ k: '골격근', part: '', t: '골격근량이 직전보다 ' + fmt(+P.skeletal_muscle_kg - +L.skeletal_muscle_kg) + 'kg 줄었습니다. 부위별 주간 세트 수가 범위(10세트)에 못 미치는 곳부터 채우고, 단백질과 수면을 함께 점검해 보시길 바랍니다.' });
+    if (L) {
+      [['seg_right_arm_kg', 'seg_left_arm_kg', '팔', '한 팔씩 하는 운동(덤벨 컬, 한 팔 로우 등)'], ['seg_right_leg_kg', 'seg_left_leg_kg', '다리', '한 다리씩 하는 운동(런지, 스플릿 스쿼트 등)']].forEach(function (x) {
+        var r = +L[x[0]], l = +L[x[1]]; if (!(r > 0 && l > 0)) return;
+        var d = Math.abs(r - l) / Math.max(r, l) * 100; if (d < 10) return;
+        out.push({ k: '좌우 균형', part: x[2], t: (r < l ? '오른' : '왼') + x[2] + ' 근육량이 반대쪽보다 ' + Math.round(d) + '% 적습니다(인바디 ' + (S.body[0].measured_at || '') + '). ' + x[3] + '을 넣고 약한 쪽부터 시작해 같은 횟수를 맞추면 균형에 도움이 됩니다.' });
+      });
+    }
     return out;
   }
   /* ---------- 하루 목표 칼로리 · 영양소 계산 (공식은 ref.js · 카드에서 그대로 보여 줍니다) ---------- */
@@ -198,6 +235,7 @@
     return '<div class="card bd"><h2 data-fold-label="몸 분석">내 몸 분석 <span class="chp" style="background:transparent;color:var(--mid);border-color:var(--hair2)">참고용</span></h2>'
       + (tiles ? '<div class="tg">' + tiles + '</div>' : '') + (gg ? '<div class="bsec"><h3 class="sec">내 지표 위치</h3>' + gg + '</div>' : '')
       + '<div class="bsec"><h3 class="sec">이번 주 활동</h3>' + pgs + '</div>'
+      + (function () { var tp = tips(); return tp.length ? '<div class="bsec" data-ds-new="2026-11-13"><h3 class="sec">내 나이·인바디에 맞춘 참고</h3><ul class="ldt" style="border-top:0;padding-top:0;margin-top:6px">' + tp.map(function (x) { return '<li><b>' + esc(x.k) + '</b> — ' + esc(x.t) + '</li>'; }).join('') + '</ul></div>' : ''; })()
       + '<div class="bsec"><h3 class="sec">운동 제안 (일반 기준)</h3>' + exH + '</div>'
       + goalCard()
       + '<div class="bsec"><h3 class="sec">식단 제안 (일반 원칙)</h3>' + diH + '</div>'
@@ -348,5 +386,5 @@
       });
     });
   }
-  window.WK_BODY = { _goal: goalCalc, welcome: welcome, _bmr: bmrEst, _w: weightKg, _age: age, _sess: sessKcal, load: load, dash: dash, settings: settings, doneKpi: doneKpi, sessLine: sessLine, repKpi: repKpi, exportExt: exportExt, importExt: importExt, _kcal: kcalOf, _parse: parseInbody, _analysis: analysis };
+  window.WK_BODY = { tips: tips, ageMul: ageMul, _goal: goalCalc, welcome: welcome, _bmr: bmrEst, _w: weightKg, _age: age, _sess: sessKcal, load: load, dash: dash, settings: settings, doneKpi: doneKpi, sessLine: sessLine, repKpi: repKpi, exportExt: exportExt, importExt: importExt, _kcal: kcalOf, _parse: parseInbody, _analysis: analysis };
 })();
