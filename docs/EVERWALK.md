@@ -18,3 +18,5 @@
 - 종류별 놀이 목록: data.js PLAYS · 이름 PLAY_NAME · 동작 app.js PLAYS(…).
 - 2단계 인증: Everwalk 는 global-nav.js 를 쓰지 않으므로 app.js 의 ensureMfa() 가 직접 코드를 받는다(서버 관문 1134 가 aal1 요청을 MFA_REQUIRED 로 막음). 새 독립 화면을 만들 때도 같은 처리가 필요하다.
 - 관리자 「프로필 관리」 목록에 Everwalk 포함(SQL 1144).
+- 대화 필터: app.js 의 bad() = DS_GUARD.hasMore(욕설+야한 말+비하+반려동물·슬픔 깎아내리기) + hasCode. 말을 더하려면 datasmith-guard.js 의 MORE·MORE_STRONG, 오탐 예시는 scripts/check-guard.js 의 moreOk 에 함께.
+- 친구·선물·공동 보호자(v3.18.4, SQL 1145): 함수 everwalk_touch(4분마다 마지막 접속)·friend_request/respond/remove/list·gift_send/inbox/seen·coguard_pets. 실시간 이벤트 friend·gift(받는 사람 pub_id 로 알림만, 내용은 서버에서 읽음). presence 의 fp = 저장한 사람의 pub_id. 공동 보호자는 내 계정 함께 쓰기의 'everwalk' 공유를 두 사람이 켰을 때만, 아이들은 이번 산책에서만 따라 걷고 저장하지 않음.

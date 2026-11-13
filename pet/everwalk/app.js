@@ -19,7 +19,7 @@ const turn = (a, b, k) => a + angDiff(a, b) * Math.min(1, k);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const jong = s => { if (!s) return false; const c = s.charCodeAt(s.length - 1); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 > 0; };
 const isHex = c => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c);
-const bad = t => { try { return !!(GUARD && t && (GUARD.hasBad(t) || GUARD.hasCode(t))); } catch (e) { return false; } };
+const bad = t => { try { return !!(GUARD && t && ((GUARD.hasMore ? GUARD.hasMore(t) : GUARD.hasBad(t)) || GUARD.hasCode(t))); } catch (e) { return false; } };
 
 /* ---------------- 그리기 준비 ---------------- */
 const canvas = $('#c');
@@ -434,12 +434,13 @@ async function saveToAccount(silentOk) {
   if (!(await ensureMfa())) { toast('2단계 인증을 마쳐야 저장할 수 있습니다.', 3800); return false; }
   mfaPending = false;
   if (bad(P.me.nick) || P.pets.some(x => bad(x.name))) { toast('이름에 쓸 수 없는 말이 있습니다. 고친 뒤 다시 눌러 주시길 바랍니다.', 4200); return false; }
+  if (P.pets.some(x => x.card && (bad(x.card.lk) || bad(x.card.in)))) { toast('프로필의 「좋아하던 것」이나 「소개 한마디」에 쓸 수 없는 말이 있습니다. 고친 뒤 다시 눌러 주시길 바랍니다.', 4600); return false; }
   const row = { user_id: session.user.id, nickname: P.me.nick || '보호자', owner_call: P.talk.call || null, look: cleanLook(P.me), pet: Object.assign(stripPhoto(P.pets[0]), { more: P.pets.slice(1).map(stripPhoto), cur: P.cur }), memory: { snack: P.talk.snack, play: P.talk.play }, is_public: !!P.isPublic, photos: P.pets.map(x => x.photo || null) };
   let { error } = await sb.from('everwalk_profiles').upsert(row, { onConflict: 'user_id' });
   if (error && isMfaErr(error)) { if (await ensureMfa(true)) { ({ error } = await sb.from('everwalk_profiles').upsert(row, { onConflict: 'user_id' })); } }
   if (!error) { try { const r = await sb.from('everwalk_profiles').select('pub_id').eq('user_id', session.user.id).maybeSingle(); if (r.data) { P.pid = r.data.pub_id; try { localStorage.setItem(LS_KEY, JSON.stringify(packP())); } catch (e) { } } } catch (e) { } loadPublic(); }
   if (error) { console.warn('everwalk save', error); if (error.code === 'PT403' || /MFA_REQUIRED/.test(error.message || '')) { toast('2단계 인증을 마쳐야 저장할 수 있습니다. 다시 눌러 주시길 바랍니다.', 4200); return false; } toast('저장하지 못했습니다. 연결을 확인하고 다시 눌러 주시길 바랍니다.', 4200); return false; }
-  savedKey = profKey(); updateSaveBar(); toast('계정에 저장했습니다'); return true;
+  savedKey = profKey(); updateSaveBar(); toast('계정에 저장했습니다'); socialInit(); if (chanReady) trackMe(); return true;
 }
 $('#delBtn').addEventListener('click', async () => {
   const a = await dialog('저장한 프로필 지우기', '<p style="margin:0">계정에 저장한 Everwalk 프로필을 지웁니다. 지우면 되돌릴 수 없습니다. 이 기기에 있는 프로필은 그대로 남습니다.</p>', [['취소', false], ['다음', true, true]]);
@@ -847,19 +848,24 @@ function cardHTML(c, owner, photoUrl) {
 async function showCard(pet) {
   const o = pet.owner || { kind: 'npc' };
   const c = o.kind === 'npc' ? Object.assign({}, pet.cfg, { name: '들판 친구', card: { in: '먼저 무지개 다리를 건너 이 들판에 와 있는 아이입니다.' } }) : pet.cfg;
-  const isMine = o.kind === 'mine';
-  const btns = [['닫기', 'close'], [isMine ? '쓰다듬기' : '쓰다듬어 주기', 'pat', true]];
-  const p = dialog(isMine ? '우리 아이' : '아이 프로필', cardHTML(c, isMine ? '' : o.nick, isMine ? c.photo : null), btns);
+  const isMine = o.kind === 'mine', pub = o.kind === 'remote' ? o.fp : o.kind === 'public' ? o.pid : null, fr = pub ? friendOf(pub) : null;
+  const btns = [['닫기', 'close']];
+  if (social.ready && pub && pub !== myFp()) btns.push(fr && fr.status === 'accepted' ? ['선물하기', 'gift'] : fr && fr.mine ? ['친구 요청 보냄', 'close'] : [fr ? '친구 수락' : '보호자와 친구 맺기', 'friend']);
+  btns.push([isMine ? '쓰다듬기' : '쓰다듬어 주기', 'pat', true]);
+  const p = dialog(isMine ? '우리 아이' : o.kind === 'cg' ? '함께 돌보는 아이' : '아이 프로필', cardHTML(c, isMine ? '' : o.nick, isMine ? c.photo : null), btns);
   if (!isMine && c.hasPhoto && o.pid && sb) {
     sb.rpc('everwalk_public_photo', { p_pid: o.pid, p_idx: o.idx || 0 }).then(({ data }) => { const el = document.getElementById('cardPh'); if (el && typeof data === 'string' && data.startsWith('data:image/jpeg;base64,')) { const im = document.createElement('img'); im.className = 'ph'; im.alt = (c.name || '') + ' 사진'; im.src = data; el.replaceWith(im); } }).catch(() => { });
   }
   const v = await p;
   if (v === 'pat') patPet(pet);
+  if (v === 'friend') { if (fr && !fr.mine) respondFriend(fr, true); else addFriend(pub, o.nick || '보호자'); }
+  if (v === 'gift') openGift(fr, o.idx || 0);
 }
 function patPet(pet) {
   if (state !== 'walk') return;
   const o = pet.owner || { kind: 'npc' };
   if (o.kind === 'mine') { if (pet !== myPet) switchPet(myPets.indexOf(pet)); act('pet'); return; }
+  if (o.kind === 'cg' && Math.hypot(pet.pos.x - player.pos.x, pet.pos.z - player.pos.z) > 5) { pet.mode = 'follow'; }
   const dd = Math.hypot(pet.pos.x - player.pos.x, pet.pos.z - player.pos.z);
   if (dd > 5) { toast('조금 더 가까이 가서 쓰다듬어 주시길 바랍니다.'); return; }
   player.head = Math.atan2(pet.pos.x - player.pos.x, pet.pos.z - player.pos.z); player.m.arms[1].rotation.x = -1.2;
@@ -882,12 +888,13 @@ canvas.addEventListener('pointerdown', e => { tapStart = { x: e.clientX, y: e.cl
 canvas.addEventListener('pointerup', e => {
   if (!tapStart || state !== 'walk') return; const moved = Math.hypot(e.clientX - tapStart.x, e.clientY - tapStart.y), dt = performance.now() - tapStart.t; tapStart = null;
   if (moved > 10 || dt > 450) return;
-  const all = [...myPets, ...publicPets, ...npcs]; for (const r of remotes.values()) all.push(...r.pets);
+  const all = [...myPets, ...cgPets, ...publicPets, ...npcs]; for (const r of remotes.values()) all.push(...r.pets);
   const roots = all.filter(d => d.visible !== false && d.m.root.visible).map(d => d.m.root);
+  for (const r of remotes.values()) if (r.person && r.person.m.root.visible) roots.push(r.person.m.root);
   _ndc.set(e.clientX / W * 2 - 1, -(e.clientY / H) * 2 + 1); raycaster.setFromCamera(_ndc, camera);
   const hit = raycaster.intersectObjects(roots, true)[0]; if (!hit) return;
-  let o = hit.object; while (o && !(o.userData && o.userData.petRef)) o = o.parent;
-  if (o) showCard(o.userData.petRef);
+  let o = hit.object; while (o && !(o.userData && (o.userData.petRef || o.userData.remoteRef))) o = o.parent;
+  if (o && o.userData.remoteRef) showPerson(o.userData.remoteRef); else if (o) showCard(o.userData.petRef);
 });
 /* 프로필 카드 입력 */
 function buildCardUI() {
@@ -928,7 +935,7 @@ async function loadPublic() {
     if (P.pid && r.pid === P.pid) continue; if (bad(r.nickname)) continue;
     const list = [r.pet].concat(r.pet && Array.isArray(r.pet.more) ? r.pet.more : []).slice(0, MAX_PETS);
     list.forEach((raw, i) => {
-      if (n >= 24) return; const c = cleanPet(raw); if (bad(c.name)) return; c.hasPhoto = i < (r.photo_n || 0) && !!(raw && raw.hasPhoto !== false);
+      if (n >= 24) return; const c = cleanPet(raw); if (bad(c.name)) return; if (c.card) { if (bad(c.card.lk)) c.card.lk = ''; if (bad(c.card.in)) c.card.in = ''; } c.hasPhoto = i < (r.photo_n || 0) && !!(raw && raw.hasPhoto !== false);
       const d = new Pet(c); d.owner = { kind: 'public', nick: String(r.nickname || '').slice(0, 14), pid: r.pid, idx: i };
       const a = Math.random() * TAU, rr = rand(12, 46); d.pos.set(Math.cos(a) * rr, 0, Math.sin(a) * rr); d.mode = 'idle'; d.timer = rand(0, 3);
       publicPets.push(d); const l = mkLabel(); publicLabels.push(l); if (c.name) l.innerHTML = `<span class="ptag" style="opacity:.75">${esc(c.name)}</span>`; n++;
@@ -1036,7 +1043,7 @@ let chatTo = 'pet';
 document.querySelectorAll('#chatTo button').forEach(b => b.addEventListener('click', () => { chatTo = b.dataset.to; document.querySelectorAll('#chatTo button').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#quick').classList.toggle('hidden', chatTo !== 'pet'); $('#chatIn').placeholder = chatTo === 'pet' ? '하고 싶은 말을 적어 주시길 바랍니다' : '들판에 있는 모두에게 보낼 말'; }));
 function sendChat(text) {
   text = String(text || '').trim().slice(0, 80); if (!text) return;
-  if (bad(text)) { toast('그 말은 보낼 수 없습니다. 다른 말로 적어 주시길 바랍니다.', 3800); return; }
+  if (bad(text)) { toast('들판을 함께 걷는 분들을 위해 욕설·야한 말·비방은 보낼 수 없습니다. 다른 말로 적어 주시길 바랍니다.', 4200); return; }
   if (chatTo === 'all') { $('#chatIn').value = ''; logLine(text, 'me'); showMyMsg(text, 7000); if (chanReady && remotes.size) chan.send({ type: 'broadcast', event: 'talk', payload: { id: myId, t: text } }).catch(() => { }); else toast('지금 들판에 함께 있는 사람이 없습니다. 말풍선은 내 화면에만 보입니다.', 3800); return; }
   $('#chatIn').value = ''; lastUserText = text;
   logLine(text, 'me'); showMyMsg(text, 6000);
@@ -1251,9 +1258,10 @@ function toWalk() {
     joinTogether(); if (chanReady) trackMe(); fade(false);
   }, 800);
 }
-function enterWalkHUD() { state = 'walk'; $('#hud').classList.remove('hidden'); buildPetSwitch(); setBusy(false); $('#hint').style.opacity = 1; setTimeout(() => $('#hint').style.opacity = 0, 6000); }
+function enterWalkHUD() { state = 'walk'; $('#hud').classList.remove('hidden'); buildPetSwitch(); setBusy(false); setTimeout(flushGifts, 1500); spawnCg(); $('#hint').style.opacity = 1; setTimeout(() => $('#hint').style.opacity = 0, 6000); }
 $('#goSetup').addEventListener('click', e => { e.stopPropagation(); Snd.init(); toSetup(); });
 $('#goWalk').addEventListener('click', () => { Snd.init(); toWalk(); });
+$('#friendBtn').addEventListener('click', () => openFriends());
 
 /* ---------------- 함께 걷기 (실시간) ---------------- */
 let chan = null, chanReady = false, myId = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2)).slice(0, 18), lastSent = 0;
@@ -1267,10 +1275,12 @@ function joinTogether() {
     chan.on('broadcast', { event: 'pat' }, ({ payload }) => { if (!payload || payload.to !== myId) return; const d = myPets[clamp(+payload.pi || 0, 0, myPets.length - 1)]; if (!d) return; const who = String(payload.n || '누군가').slice(0, 14); if (bad(who)) return; d.hop(2.6); d.happy = 3; for (let i = 0; i < 5; i++) setTimeout(() => heart(d.pos.x, d.pos.y + d.m.labelH, d.pos.z), i * 160); const n = d.cfg.name || '우리 아이'; toast(who + '님이 ' + n + (jong(n) ? '을' : '를') + ' 쓰다듬어 주었습니다'); });
     chan.on('broadcast', { event: 'talk' }, ({ payload }) => { const r = remotes.get(String(payload && payload.id)); if (!r || !payload.t) return; const t = String(payload.t).slice(0, 80); if (bad(t)) return; r.say({ o: t }); const d = document.createElement('div'); d.className = 'msg other'; const b = document.createElement('b'); b.textContent = r.nick || '함께 걷는 사람'; d.appendChild(b); d.appendChild(document.createTextNode(t)); chatLog.appendChild(d); chatLog.scrollTop = chatLog.scrollHeight; if ($('#chat').classList.contains('hidden')) toast((r.nick || '누군가') + ': ' + t.slice(0, 30)); });
     chan.on('broadcast', { event: 'say' }, ({ payload }) => { const r = remotes.get(String(payload && payload.id)); if (r) r.say(payload); });
+    chan.on('broadcast', { event: 'friend' }, ({ payload }) => { if (!payload || !myFp() || payload.to !== myFp()) return; const who = String(payload.n || '누군가').slice(0, 14); if (bad(who)) return; toast(payload.w === 'accepted' ? who + '님과 친구가 되었습니다' : who + '님이 친구 요청을 보냈습니다. 위쪽 친구 단추에서 수락할 수 있습니다.', 4600); refreshFriends(); });
+    chan.on('broadcast', { event: 'gift' }, ({ payload }) => { if (!payload || !myFp() || payload.to !== myFp()) return; checkGifts(); });
     chan.subscribe(st => { chanReady = st === 'SUBSCRIBED'; if (chanReady) trackMe(); });
   } catch (e) { chan = null; }
 }
-function trackMe() { if (!chan || !chanReady) return; chan.track({ n: P.me.nick, c: P.me.coat, h: P.me.hat, lk: cleanLook(P.me), pet: stripPhoto(P.pets[0]), pets: P.pets.map(stripPhoto), pid: P.isPublic && savedKey ? P.pid : null }).catch(() => { }); }
+function trackMe() { if (!chan || !chanReady) return; chan.track({ n: P.me.nick, c: P.me.coat, h: P.me.hat, lk: cleanLook(P.me), pet: stripPhoto(P.pets[0]), pets: P.pets.map(stripPhoto), pid: P.isPublic && savedKey ? P.pid : null, fp: myFp() }).catch(() => { }); }
 const r2 = v => Math.round(v * 100) / 100;
 function sendPos(now) {
   if (!chanReady || now - lastSent < 160) return; lastSent = now;
@@ -1283,6 +1293,7 @@ class Remote {
     const nick = String(pr.n || '산책하는 사람').slice(0, 14), coat = isHex(pr.c) ? pr.c : '#c7b3f0', hat = isHex(pr.h) ? pr.h : '#ffffff';
     const pets = (Array.isArray(pr.pets) && pr.pets.length ? pr.pets : [pr.pet]).filter(Boolean).slice(0, MAX_PETS).map(cleanPet);
     if (bad(nick) || pets.some(x => bad(x.name))) return false;
+    pets.forEach(x => { if (x.card) { if (bad(x.card.lk)) x.card.lk = ''; if (bad(x.card.in)) x.card.in = ''; } });
     const look = cleanLook(pr.lk && typeof pr.lk === 'object' ? pr.lk : { coat, hat }); const k = JSON.stringify([look, pets]);
     if (k !== this.key) {
       this.key = k;
@@ -1292,7 +1303,9 @@ class Remote {
       this.placed = false;
     }
     this.pid = typeof pr.pid === 'string' && /^[0-9a-f-]{36}$/.test(pr.pid) ? pr.pid : null;
-    this.pets.forEach((d, i) => { d.owner = { kind: 'remote', nick, rid: this.rid, idx: i, pid: this.pid }; });
+    this.fp = typeof pr.fp === 'string' && /^[0-9a-f-]{36}$/.test(pr.fp) ? pr.fp : null;
+    if (this.person) this.person.m.root.userData.remoteRef = this;
+    this.pets.forEach((d, i) => { d.owner = { kind: 'remote', nick, rid: this.rid, idx: i, pid: this.pid, fp: this.fp }; });
     if (this.nick !== nick) { this.nick = nick; this.lbl.innerHTML = ''; const t = document.createElement('span'); t.className = 'tag plain'; t.textContent = nick; this.lbl.appendChild(t); }
     return true;
   }
@@ -1336,6 +1349,193 @@ function syncPresence() {
   }
   for (const [id, r] of remotes) if (!seen.has(id)) { r.dispose(); remotes.delete(id); }
   $('#peopleN').textContent = remotes.size + 1;
+}
+
+
+/* ---------------- 친구 · 선물 · 공동 보호자 (SQL 1145) ----------------
+   친구·선물은 「저장하기」로 계정에 저장한 사람끼리만. 상대는 공개 번호(pub_id)로만 찾고, 계정 번호·이메일은 쓰지 않습니다.
+   공동 보호자: 내 계정 「함께 쓰기」에서 두 사람이 모두 「무지개 산책」을 켜면 상대의 아이들도 내 들판에서 함께 걷습니다(보기·걷기만, 고치기는 각자). */
+const UUID_RE = /^[0-9a-f-]{36}$/;
+const social = { ok: false, ready: false, list: [], cg: [], timer: 0, gifts: [], cgOn: new Set() };
+/* 서버 준비 확인(SQL 1145): 함수가 없으면 친구·선물·공동 보호자 단추를 아예 보이지 않습니다 */
+async function socialProbe() {
+  if (!sb) return false;
+  try { const { error } = await sb.rpc('everwalk_friend_list'); social.ready = !error || !(error.code === 'PGRST202' || /schema cache|does not exist|Could not find/i.test(String(error.message || ''))); } catch (e) { social.ready = false; }
+  $('#friendBtn').classList.toggle('hidden', !social.ready); return social.ready;
+}
+const cgPets = [], cgLabels = [];
+function myFp() { return session && savedKey && P.pid && UUID_RE.test(String(P.pid)) ? P.pid : null; }
+const friendOf = pub => social.list.find(f => f.pub === pub) || null;
+function onlineBy(pub) { for (const r of remotes.values()) if (r.fp && r.fp === pub) return r; return null; }
+function agoText(ts) {
+  if (!ts) return '접속 기록이 없습니다';
+  const m = Math.max(0, (Date.now() - new Date(ts).getTime()) / 6e4);
+  if (m < 3) return '방금 전에 들어왔습니다'; if (m < 60) return Math.round(m) + '분 전에 들어왔습니다';
+  const h = m / 60; if (h < 24) return Math.round(h) + '시간 전에 들어왔습니다';
+  const d = h / 24; if (d < 30) return Math.round(d) + '일 전에 들어왔습니다';
+  return new Date(ts).toLocaleDateString('ko-KR') + '에 들어왔습니다';
+}
+async function socialInit() {
+  if (!social.ready && !(await socialProbe())) return;
+  if (!sb || !myFp()) { social.ok = false; updFriendDot(); return; }
+  try { const r = await sb.rpc('everwalk_touch'); if (r.error) { social.ok = false; updFriendDot(); return; } } catch (e) { return; }
+  social.ok = true;
+  await Promise.all([refreshFriends(), refreshCg()]);
+  await loadGifts(); if (state === 'walk') { flushGifts(); spawnCg(); }
+  clearInterval(social.timer);
+  social.timer = setInterval(() => { if (document.visibilityState === 'visible' && social.ok) sb.rpc('everwalk_touch').then(() => { }, () => { }); }, 240000);
+}
+async function refreshFriends() {
+  if (!social.ok) return;
+  try { const { data, error } = await sb.rpc('everwalk_friend_list'); if (!error && Array.isArray(data)) social.list = data.filter(f => f && UUID_RE.test(String(f.pub)) && !bad(f.nick)).map(f => Object.assign(f, { pets: (Array.isArray(f.pets) ? f.pets : []).filter(x => x && !bad(x.name)).slice(0, MAX_PETS) })); } catch (e) { }
+  updFriendDot();
+}
+async function refreshCg() {
+  if (!social.ok) return;
+  try { const { data, error } = await sb.rpc('everwalk_coguard_pets'); if (!error && Array.isArray(data)) social.cg = data.filter(x => x && UUID_RE.test(String(x.pub)) && !bad(x.nick)); } catch (e) { }
+}
+function updFriendDot() { const n = social.list.filter(f => f.status === 'pending' && !f.mine).length + social.gifts.length; const el = $('#friendDot'); if (el) el.classList.toggle('hidden', !n); }
+
+async function addFriend(pub, nick) {
+  if (!sb || !pub) return;
+  if (!myFp()) { await dialog('친구 맺기', '<p style="margin:0">친구를 맺으려면 먼저 위쪽 「저장하기」로 DATASMITH 계정에 저장해 주시길 바랍니다. 상대도 저장한 경우에만 친구가 됩니다.</p>', [['확인', true, true]]); return; }
+  if (!social.ok) await socialInit();
+  if (!social.ok) { toast('친구 기능을 아직 쓸 수 없습니다. 잠시 뒤 다시 눌러 주시길 바랍니다.'); return; }
+  let res = null;
+  try { const { data, error } = await sb.rpc('everwalk_friend_request', { p_pub: pub }); if (error) { toast(isMfaErr(error) ? '2단계 인증을 마쳐야 친구를 맺을 수 있습니다.' : '친구 요청을 보내지 못했습니다. 다시 눌러 주시길 바랍니다.', 4200); return; } res = data || {}; } catch (e) { return; }
+  const n = String(nick || '상대').slice(0, 14), w = res.why;
+  const msg = { sent: n + '님에게 친구 요청을 보냈습니다. 상대가 수락하면 친구가 됩니다.', accepted: n + '님과 친구가 되었습니다.', already: '이미 친구입니다.', pending: '이미 친구 요청을 보냈습니다. 상대의 수락을 기다리는 중입니다.', need_save: '먼저 「저장하기」로 계정에 저장해 주시길 바랍니다.', none: '상대가 아직 계정에 저장하지 않아 친구를 맺을 수 없습니다.', self: '내 계정입니다.', limit: '오늘 보낼 수 있는 친구 요청 수를 넘었습니다. 내일 다시 해 주시길 바랍니다.' }[w] || '친구 요청을 보내지 못했습니다.';
+  toast(msg, 4400); Snd.bell(880, .02);
+  if (chanReady && (w === 'sent' || w === 'accepted')) chan.send({ type: 'broadcast', event: 'friend', payload: { to: pub, n: P.me.nick, w } }).catch(() => { });
+  refreshFriends();
+}
+async function respondFriend(f, accept) {
+  try { const { error } = await sb.rpc('everwalk_friend_respond', { p_pub: f.pub, p_accept: !!accept }); if (error) { toast('처리하지 못했습니다. 다시 눌러 주시길 바랍니다.'); return; } } catch (e) { return; }
+  toast(accept ? f.nick + '님과 친구가 되었습니다' : '요청을 거절했습니다');
+  if (accept && chanReady) chan.send({ type: 'broadcast', event: 'friend', payload: { to: f.pub, n: P.me.nick, w: 'accepted' } }).catch(() => { });
+  await refreshFriends();
+}
+async function removeFriend(f) {
+  try { const { error } = await sb.rpc('everwalk_friend_remove', { p_pub: f.pub }); if (error) { toast('처리하지 못했습니다. 다시 눌러 주시길 바랍니다.'); return; } } catch (e) { return; }
+  toast(f.status === 'accepted' ? '친구를 끊었습니다' : '요청을 취소했습니다'); await refreshFriends();
+}
+
+async function showPerson(r) {
+  const f = r.fp ? friendOf(r.fp) : null, names = r.pets.map(d => d.cfg.name).filter(Boolean);
+  const html = `<div class="pcard"><div><div class="nm">${esc(r.nick || '함께 걷는 사람')}</div>${names.length ? `<div class="meta">함께 걷는 아이 · ${names.map(esc).join(', ')}</div>` : ''}</div>`
+    + (f && f.status === 'accepted' ? '<div class="meta">친구입니다</div>' : '')
+    + (!r.fp ? '<div class="meta">아직 계정에 저장하지 않은 분이라 친구를 맺을 수 없습니다.</div>' : '') + '</div>';
+  const btns = [['닫기', 'close']];
+  if (social.ready && r.fp && r.fp !== myFp()) btns.push(f && f.status === 'accepted' ? ['선물하기', 'gift', true] : f && f.mine ? ['친구 요청 보냄', 'close'] : [f ? '친구 수락' : '친구 맺기', 'add', true]);
+  const v = await dialog('함께 걷는 사람', html, btns);
+  if (v === 'add') { if (f && !f.mine) respondFriend(f, true); else addFriend(r.fp, r.nick); }
+  if (v === 'gift') openGift(f, 0);
+}
+
+/* 선물 */
+function giftChips(list, kind) { return list.map(x => `<button class="chip" type="button" data-g="${esc(x)}" data-k="${kind}">${esc(x)}</button>`).join(''); }
+function openGift(f, pi) {
+  if (!f || f.status !== 'accepted') { toast('친구에게만 선물할 수 있습니다.'); return; }
+  const pets = f.pets.length ? f.pets : [{ name: '', sp: 'dog', lk: '' }];
+  let sel = clamp(+pi || 0, 0, pets.length - 1);
+  const body = () => {
+    const p = pets[sel], sp = EW.SPECIES[p.sp] ? p.sp : 'dog';
+    const likes = p.lk && !bad(p.lk) ? [String(p.lk).slice(0, 30)] : [];
+    return (pets.length > 1 ? `<div class="glab">받을 아이</div><div class="chips" id="gPets">${pets.map((x, i) => `<button class="chip" type="button" data-i="${i}" aria-pressed="${i === sel}">${esc(x.name || '아이 ' + (i + 1))}</button>`).join('')}</div>` : `<p style="margin:0 0 6px">${esc(p.name || '친구의 아이')}에게 보낼 선물을 고르시길 바랍니다.</p>`)
+      + (likes.length ? `<div class="glab">좋아하던 것</div><div class="chips">${giftChips(likes, 'like')}</div>` : '')
+      + `<div class="glab">간식</div><div class="chips">${giftChips((EW.SNACKS[sp] || EW.SNACKS.dog).slice(0, 10), 'snack')}</div>`
+      + `<div class="glab">장난감·쉴 곳</div><div class="chips">${giftChips(EW.GIFT_TOYS[sp] || EW.GIFT_TOYS.dog, 'toy')}</div>`
+      + '<p class="gnote">선물은 친구가 다음에 들판에 들어오면 아이에게 전해집니다.</p>';
+  };
+  dialog(f.nick + '님의 아이에게 선물하기', body(), [['닫기', null]]);
+  const bind = () => {
+    const B = $('#dlgB');
+    B.querySelectorAll('#gPets [data-i]').forEach(b => b.onclick = () => { sel = +b.dataset.i; B.innerHTML = body(); bind(); });
+    B.querySelectorAll('[data-g]').forEach(b => b.onclick = async () => { B.querySelectorAll('[data-g]').forEach(x => x.disabled = true); const ok = await sendGift(f, sel, b.dataset.g, b.dataset.k); if (ok) { const c = $('#dlgR button'); c && c.click(); } else B.querySelectorAll('[data-g]').forEach(x => x.disabled = false); });
+  };
+  bind();
+}
+async function sendGift(f, pi, item, kind) {
+  if (bad(item)) return false;
+  let d = null;
+  try { const r = await sb.rpc('everwalk_gift_send', { p_pub: f.pub, p_pet: pi, p_item: item, p_kind: kind }); if (r.error) { toast('선물을 보내지 못했습니다. 다시 눌러 주시길 바랍니다.'); return false; } d = r.data || {}; } catch (e) { return false; }
+  if (!d.ok) { toast(d.why === 'limit' ? '오늘 보낼 수 있는 선물 수를 넘었습니다. 내일 다시 보내 주시길 바랍니다.' : d.why === 'not_friend' ? '친구에게만 선물할 수 있습니다.' : '선물을 보내지 못했습니다. 다시 눌러 주시길 바랍니다.', 4200); return false; }
+  const pn = (f.pets[pi] && f.pets[pi].name) || '친구의 아이';
+  toast(pn + '에게 「' + item + '」 선물을 보냈습니다', 3600); Snd.sparkle();
+  const r = onlineBy(f.pub), dd = r && r.pets[pi];
+  if (dd) { dd.hop(2.4); dd.happy = 3; for (let i = 0; i < 5; i++) setTimeout(() => heart(dd.pos.x, dd.pos.y + dd.m.labelH, dd.pos.z), i * 160); }
+  if (chanReady) chan.send({ type: 'broadcast', event: 'gift', payload: { to: f.pub } }).catch(() => { });
+  return true;
+}
+let giftBusy = false;
+async function loadGifts() {
+  if (!social.ok || giftBusy) return; giftBusy = true;
+  try {
+    const { data, error } = await sb.rpc('everwalk_gift_inbox');
+    if (!error && Array.isArray(data)) data.forEach(g => { if (g && UUID_RE.test(String(g.id)) && !social.gifts.some(x => x.id === g.id)) social.gifts.push(g); });
+  } catch (e) { } finally { giftBusy = false; }
+  updFriendDot();
+}
+async function checkGifts() { await loadGifts(); if (state === 'walk') flushGifts(); }
+function flushGifts() {
+  if (state !== 'walk' || !social.gifts.length) return;
+  const list = social.gifts.splice(0), ids = list.map(g => g.id); updFriendDot();
+  sb.rpc('everwalk_gift_seen', { p_ids: ids }).then(() => { }, () => { });
+  let k = 0;
+  list.forEach(g => { if (bad(g.from) || bad(g.item)) return; setTimeout(() => showGift(g), 400 + (k++) * 4200); });
+}
+function showGift(g) {
+  const d = myPets[clamp(+g.pi || 0, 0, myPets.length - 1)] || myPet; if (!d) return;
+  const n = d.cfg.name || '우리 아이', from = String(g.from || '친구').slice(0, 14), item = String(g.item || '').slice(0, 30);
+  caption(from + '님이 ' + n + '에게 「' + item + '」 선물을 보냈습니다', 3800);
+  d.hop(2.8); d.happy = 3; for (let i = 0; i < 6; i++) setTimeout(() => heart(d.pos.x, d.pos.y + d.m.labelH, d.pos.z), i * 150);
+  const line = pick(EW.GIFT_THANKS || ['선물 받았어. {item}.']).replace(/\{from\}/g, from).replace(/\{item\}/g, item);
+  if (d === myPet) petSay(line, 6000); else floatLine(d, line);
+  Snd.bell(990, .03);
+}
+
+/* 공동 보호자의 아이들 — 내 들판에서 함께 걷기(이번 산책에서만, 저장하지 않음) */
+function spawnCg() {
+  if (state !== 'walk') return;
+  const want = [];
+  social.cg.forEach(x => { if (!social.cgOn.has(x.pub)) return; const pl = [x.pet].concat(x.pet && Array.isArray(x.pet.more) ? x.pet.more : []).filter(Boolean).slice(0, MAX_PETS); pl.forEach((raw, i) => { const c = cleanPet(raw); if (bad(c.name)) return; if (c.card) { if (bad(c.card.lk)) c.card.lk = ''; if (bad(c.card.in)) c.card.in = ''; } want.push({ c, nick: String(x.nick || '').slice(0, 14), pub: x.pub, i }); }); });
+  cgPets.splice(0).forEach(d => d.remove()); cgLabels.splice(0).forEach(l => l.remove());
+  want.slice(0, 6).forEach(w => { const d = new Pet(w.c); d.owner = { kind: 'cg', nick: w.nick, pid: w.pub, idx: w.i }; d.pos.set(player.pos.x + rand(-2, 2), 0, player.pos.z + rand(1, 3)); d.mode = 'reunion'; cgPets.push(d); const l = mkLabel(); if (w.c.name) l.innerHTML = `<span class="ptag" style="opacity:.8">${esc(w.c.name)}</span>`; cgLabels.push(l); });
+}
+function tickCg(dt) {
+  const base = myPets.length - 1;
+  cgPets.forEach((d, i) => { companionThink(d, base + i, dt); d.tick(dt); const l = cgLabels[i]; if (l) place(l, d.pos.x, d.pos.y + d.m.labelH + (d.m.hover || 0) + .1, d.pos.z); });
+}
+
+/* 친구 목록 */
+async function openFriends() {
+  if (!myFp()) {
+    const v = await dialog('친구', '<p style="margin:0 0 8px">친구를 맺고 선물을 주고받으려면 위쪽 「저장하기」로 DATASMITH 계정에 저장해 주시길 바랍니다.</p><p style="margin:0">함께 돌보던 가족은 내 계정의 「함께 쓰기」에서 공동 보호자로 연결할 수 있습니다.</p>', [['닫기', null], ['공동 보호자 연결하기', 'cg', true]]);
+    if (v === 'cg') location.href = '/account.html#share'; return;
+  }
+  if (!social.ok) await socialInit();
+  await Promise.all([refreshFriends(), refreshCg()]);
+  const inc = social.list.filter(f => f.status === 'pending' && !f.mine), out = social.list.filter(f => f.status === 'pending' && f.mine), ok = social.list.filter(f => f.status === 'accepted');
+  const petTxt = f => f.pets.map(x => x.name).filter(Boolean).map(esc).join(', ');
+  const row = (f, sub, btns) => `<div class="frow"><div class="fi"><b>${esc(f.nick)}</b><span>${sub}</span></div><div class="fb">${btns}</div></div>`;
+  const html = '<div id="fList">'
+    + (inc.length ? '<div class="glab">받은 친구 요청</div>' + inc.map(f => row(f, petTxt(f) || '&nbsp;', `<button class="btn mini" type="button" data-rej="${f.pub}">거절</button><button class="btn mini primary" type="button" data-acc="${f.pub}">수락</button>`)).join('') : '')
+    + `<div class="glab">친구 ${ok.length}명</div>`
+    + (ok.length ? ok.map(f => { const on = onlineBy(f.pub); return row(f, (on ? '<i class="on"></i>지금 들판에 있습니다' : esc(agoText(f.seen))) + (petTxt(f) ? ' · ' + petTxt(f) : ''), `<button class="btn mini" type="button" data-del="${f.pub}" aria-label="${esc(f.nick)} 친구 끊기">끊기</button><button class="btn mini primary" type="button" data-gift="${f.pub}">선물하기</button>`); }).join('')
+      : '<p class="gnote">들판에서 다른 사람이나 그 아이를 누르면 친구를 맺을 수 있습니다.</p>')
+    + (out.length ? '<div class="glab">보낸 요청</div>' + out.map(f => row(f, '상대의 수락을 기다리는 중입니다', `<button class="btn mini" type="button" data-del="${f.pub}">요청 취소</button>`)).join('') : '')
+    + '<div class="glab">공동 보호자</div>'
+    + (social.cg.length ? social.cg.map(x => { const pl = [x.pet].concat(x.pet && Array.isArray(x.pet.more) ? x.pet.more : []).filter(Boolean).map(y => y.name).filter(n => n && !bad(n)); const on = social.cgOn.has(x.pub); return `<div class="frow"><div class="fi"><b>${esc(x.nick)}</b><span>${pl.map(esc).join(', ') || '&nbsp;'}</span></div><div class="fb"><button class="btn mini${on ? '' : ' primary'}" type="button" data-cg="${x.pub}">${on ? '그만 걷기' : '함께 걷기'}</button></div></div>`; }).join('')
+      : '<p class="gnote">함께 돌보던 가족과 내 계정 「함께 쓰기」에서 연결하고 「무지개 산책」을 서로 켜면, 그 가족의 아이들도 이 들판에서 함께 걸을 수 있습니다.</p>')
+    + '<a class="btn mini" style="margin-top:10px;width:100%" href="/account.html#share">공동 보호자 연결하기 (내 계정 · 함께 쓰기)</a></div>';
+  dialog('친구와 공동 보호자', html, [['닫기', null]]);
+  const L = $('#fList'), by = pub => social.list.find(f => f.pub === pub);
+  L.querySelectorAll('[data-acc]').forEach(b => b.onclick = async () => { b.disabled = true; await respondFriend(by(b.dataset.acc), true); reopen(); });
+  L.querySelectorAll('[data-rej]').forEach(b => b.onclick = async () => { b.disabled = true; await respondFriend(by(b.dataset.rej), false); reopen(); });
+  L.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { const f = by(b.dataset.del); if (f.status === 'accepted' && !confirm(f.nick + '님과 친구를 끊으시겠습니까?')) return; b.disabled = true; await removeFriend(f); reopen(); });
+  L.querySelectorAll('[data-gift]').forEach(b => b.onclick = () => { const f = by(b.dataset.gift); const c = $('#dlgR button'); c && c.click(); openGift(f, 0); });
+  L.querySelectorAll('[data-cg]').forEach(b => b.onclick = () => { const k = b.dataset.cg; social.cgOn.has(k) ? social.cgOn.delete(k) : social.cgOn.add(k); spawnCg(); reopen(); });
+  function reopen() { const c = $('#dlgR button'); c && c.click(); setTimeout(openFriends, 60); }
 }
 
 /* ---------------- 매 장면 ---------------- */
@@ -1385,7 +1585,7 @@ function frame() {
       player.pos.x += mx / ml * player.spd * dt; player.pos.z += mz / ml * player.spd * dt;
     } else player.spd = lerp(player.spd, 0, Math.min(1, dt * 10));
     const r = Math.hypot(player.pos.x, player.pos.z); if (r > MEADOW_R) { player.pos.x *= MEADOW_R / r; player.pos.z *= MEADOW_R / r; }
-    player.tick(dt); myPetThink(dt); myPets.forEach(x => x.tick(dt)); tickBall(dt); tickActs(dt);
+    player.tick(dt); myPetThink(dt); myPets.forEach(x => x.tick(dt)); tickCg(dt); tickBall(dt); tickActs(dt);
     const gy = player.pos.y, chatOpen = !$('#chat').classList.contains('hidden'), dist = camDist;
     if (chatOpen && myPet) {
       const mx = (player.pos.x + myPet.pos.x) / 2, mz = (player.pos.z + myPet.pos.z) / 2;
@@ -1431,6 +1631,6 @@ function frame() {
   const notice = typeof settings.notice === 'string' ? settings.notice.trim() : '';
   if (notice) { $('#notice').textContent = notice.slice(0, 200); $('#notice').classList.remove('hidden'); }
   player.look = cleanLook(P.me); player.build(); player.setVisible(false);
-  updateSaveBar(); loadPublic();
+  updateSaveBar(); loadPublic(); socialInit();
   const l = $('#loading'); l.style.opacity = 0; setTimeout(() => l.remove(), 900);
 })();

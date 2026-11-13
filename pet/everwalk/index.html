@@ -170,6 +170,19 @@ input[type=date]{height:46px;border-radius:12px;border:1px solid rgba(38,48,58,.
 #dialog .box h3{margin:0;font-size:17px}
 #dialog .box .r{display:flex;gap:8px;justify-content:flex-end}
 #dialog a{color:var(--acc)}
+/* 친구·선물·공동 보호자 (v3.18.4) */
+#friendBtn{position:relative}
+#friendDot{position:absolute;top:3px;right:3px;width:9px;height:9px;border-radius:50%;background:#ffd97a;box-shadow:0 0 0 2px rgba(30,40,60,.5)}
+#dialog .glab{font-size:12.5px;font-weight:700;color:var(--ink2);margin:6px 0 2px}
+#dialog .gnote{margin:4px 0 0;font-size:12.5px;color:var(--ink2)}
+#dialog .frow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid rgba(38,48,58,.1)}
+#dialog .frow .fi{display:flex;flex-direction:column;min-width:0}
+#dialog .frow .fi span{font-size:12.5px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#dialog .frow .fi .on{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--acc2);margin-right:5px;vertical-align:1px}
+#dialog .frow .fb{display:flex;gap:6px;flex:0 0 auto}
+#dialog .btn.mini{min-height:36px;padding:0 12px;border-radius:999px;font-size:13px;text-decoration:none}
+#dialog .btn.primary{background:var(--acc);color:var(--on);border-color:var(--acc)}
+#dialog .chip:disabled{opacity:.5}
 @media (prefers-reduced-motion:reduce){.heart{animation-duration:.01s}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
@@ -280,6 +293,7 @@ input[type=date]{height:46px;border-radius:12px;border:1px solid rgba(38,48,58,.
     <div style="display:flex;gap:8px"><div class="pill"><i class="dot"></i>무지개 들판</div><div class="pill hidden" id="treatPill">찾은 간식 <b id="treatN">0</b>/<span id="treatT">5</span></div></div>
     <div class="right">
       <div class="pill" title="함께 걷는 사람"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span id="peopleN">1</span></div>
+      <button class="icon hidden" id="friendBtn" type="button" aria-label="친구와 공동 보호자"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.8-3.4 3.2-5.2 6-5.2s5.2 1.8 6 5.2"/><path d="M16 4.6a3.2 3.2 0 0 1 0 6.3M18 14.9c1.6.7 2.6 2.4 3 5.1"/></svg><i id="friendDot" class="hidden"></i></button>
       <button class="icon" id="sndBtn" aria-label="소리 켜기·끄기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h4l5 4V6L8 10z"/><path id="sndWave" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>
       <button class="icon" id="editBtn" aria-label="프로필 고치기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>
     </div>
@@ -317,8 +331,8 @@ input[type=date]{height:46px;border-radius:12px;border:1px solid rgba(38,48,58,.
 <div id="fade"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
-<script src="/datasmith-guard.js?v=0258b0530a"></script>
-<script src="/pet/everwalk/data.js?v=11c6f55780"></script>
-<script type="module" src="/pet/everwalk/app.js?v=141a011621"></script>
+<script src="/datasmith-guard.js?v=40a7c7cf97"></script>
+<script src="/pet/everwalk/data.js?v=e07f1f2a68"></script>
+<script type="module" src="/pet/everwalk/app.js?v=3176106d76"></script>
 </body>
 </html>

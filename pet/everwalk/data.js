@@ -505,6 +505,24 @@
     call: ['응, 여기 있어.', '불렀어? 바로 갈게.']
   };
   /* 간식: 종류별 (실제 상표 이름은 쓰지 않음) */
+  /* (v3.18.4) 친구의 아이에게 보내는 선물 — 장난감·쉴 곳(상표 이름 금지). 간식은 SNACKS 를 함께 씁니다 */
+  var GIFT_TOYS = {
+    dog: ['공', '삑삑이 인형', '터그 줄', '폭신한 방석', '노즈워크 담요', '원반'],
+    cat: ['낚싯대 장난감', '쥐 인형', '숨숨집', '스크래처', '방울 공'],
+    rabbit: ['갉아 먹는 나무', '터널', '폭신한 집', '건초 침대'],
+    hamster: ['쳇바퀴', '갉아 먹는 나무', '작은 집', '모래 목욕통'],
+    guinea: ['터널', '폭신한 집', '건초 침대'],
+    chinchilla: ['모래 목욕통', '나무 선반', '갉아 먹는 나무'],
+    hedgehog: ['쳇바퀴', '작은 담요', '숨숨집'],
+    ferret: ['터널', '해먹', '방울 공'],
+    pig: ['공', '포근한 담요', '진흙 놀이터'],
+    bird: ['방울 장난감', '그네', '횃대'],
+    turtle: ['일광욕 돌', '수초'],
+    lizard: ['일광욕 돌', '은신처'],
+    fish: ['수초', '작은 동굴']
+  };
+  /* 선물을 받은 아이의 말 — 아이 말이라 반말, 느낌표·이모지 없음. {from} 보낸 사람, {item} 선물 */
+  var GIFT_THANKS = ['선물 받았어. {item}. {from} 님한테 고맙다고 전해 줘.', '{from} 님이 준 {item}. 나 지금 꼬리가 멈추지 않아.', '이거 봐, {item}. 우리 같이 구경하자.', '{item} 너무 좋아. {from} 님도 여기 자주 왔으면 좋겠어.'];
   var SNACKS = {
     dog: ['고구마', '닭가슴살', '치즈', '사과', '당근', '육포', '소고기', '연어', '블루베리', '수박', '단호박', '우유 껌', '오리고기', '양배추'],
     cat: ['연어', '참치', '닭가슴살', '짜 먹는 간식', '가다랑어포', '새우', '치즈', '캣닢'],
@@ -578,5 +596,5 @@
   var QUICK = ['보고 싶었어', '미안해', '사랑해', '잘 지내?', '이제 안 아파?', '고마워', '다시 만나자', '새 친구가 생겼어'];
 
   window.EW = { SPECIES: SPECIES, ORDER: ORDER, LIST: LIST, PATS: PATS, WHITES: WHITES, EARS: EARS, TAILS: TAILS, EXTRAS: EXTRAS, ACCS: ACCS, NECKS: NECKS, CLOTHES: CLOTHES, CALLS: CALLS,
-    parse: parse, resolve: resolve, TALK: TALK, PLAYS: PLAYS, PLAY_NAME: PLAY_NAME, PERSONA: PERSONA, SNACKS: SNACKS, SNACK_COL: SNACK_COL, FALLBACK: FALLBACK, AMBIENT: AMBIENT, EVENTS: EVENTS, QUICK: QUICK };
+    parse: parse, resolve: resolve, TALK: TALK, PLAYS: PLAYS, PLAY_NAME: PLAY_NAME, PERSONA: PERSONA, SNACKS: SNACKS, GIFT_TOYS: GIFT_TOYS, GIFT_THANKS: GIFT_THANKS, SNACK_COL: SNACK_COL, FALLBACK: FALLBACK, AMBIENT: AMBIENT, EVENTS: EVENTS, QUICK: QUICK };
 })();

@@ -38,6 +38,25 @@
     for (var j = 0; j < STRONG.length; j++) if (s.indexOf(STRONG[j]) > -1) return true;
     return false;
   }
+  /* (v3.18.4) 함께 대화하는 공간(Everwalk)용 추가 검사 — 야한 말·사람 비하·반려동물과 슬픔을 깎아내리는 말.
+     커뮤니티 글 전체(hasBad)에는 아직 넣지 않았고, hasMore 로 따로 씁니다. 일상어 오탐을 피하려고 짧은 말은 띄어쓰기를 허용하지 않습니다. */
+  var MORE = [
+    /[섹쎅섻]\s?[스쓰]|섹\s?드립|폰\s?섹|몸\s?캠|야동(?!네)|야짤|음란|음탕|변태|조건\s?만남|원\s?나잇|성\s?매매|매춘|강간|성\s?(?:폭행|추행)|알몸|나체(?![했해하])|누드(?!\s?(?:김밥|톤|빼빼))|애무|정액(?!\s?(?:권|제|요금|형))|질싸|질내\s?사정|펠라|후장|딸\s?딸\s?이|딸(?:치[고는다자며]|쳐)|꼴(?:리|려|린|릿)|젖(?:꼭지|탱|통)|보(?:지털|짓|빨)|자지털|좆물|야한\s?(?:거|것|사진|영상|얘기|말|짓)|(?:가슴|엉덩이|허벅지)\s?(?:만지|주물|빨)|벗(?:은\s?사진|겨\s?줘|어\s?줘)/,
+    /자위(?!대|권)/,
+    /(?:^|[^a-z])(?:sex|sexy|porn\w*|nudes?|naked|dick|pussy|cock|boobs?|tits|horny|cum|blowjob|handjob|hentai|nsfw|xxx|milf)(?![a-z])/i,
+    /한심(?:한|하|해)|멍청|머저리|얼간이|등신(?!대)|저능|찌질|쓰레기\s?(?:같|새|놈|년|야|들아)|인간\s?쓰레기|정신\s?병자|애자(?![가-힣])|극혐|역겨|재수\s?없|꼴\s?보기\s?싫|꼴값|병맛|관종|패배자|루저|닥치(?:고|라)|입\s?닥|아가리|ㅗ|凸/,
+    /개\s?죽음|개\s?고기|보신탕|개\s?장수|잡아먹|(?:그깟|고작|겨우|한낱)\s?(?:개|강아지|고양이|짐승|동물|애완)|(?:개|짐승|동물|애완동물)\s?따위|(?:새로|딴|다른)\s?(?:개|강아지|고양이|애)\s?(?:사|키우|들이|입양하)\s?(?:면|라|세요|던가)|잘\s?(?:죽었|뒈졌)|죽어도\s?싸|죽어서\s?다행|유난(?:이야|이다|떨|스럽)|청승/
+  ];
+  var MORE_STRONG = ['섹스', '쎅스', '폰섹', '몸캠', '조건만남', '성매매', '강간', '개죽음', '개고기', '보신탕', '인간쓰레기', '정신병자'];
+  function hasMore(text) {
+    var t = String(text || '');
+    if (!t) return false;
+    if (hasBad(t)) return true;
+    for (var i = 0; i < MORE.length; i++) { try { if (MORE[i].test(t)) return true; } catch (e) {} }
+    var s = squash(t);
+    for (var j = 0; j < MORE_STRONG.length; j++) if (s.indexOf(MORE_STRONG[j]) > -1) return true;
+    return false;
+  }
   /* 공격용 코드 — 오탐을 줄이려고 「실행·공격 모양」만 찾습니다(코드라는 단어나 일반 문장은 통과) */
   var CODE = [
     ['웹페이지 조작 코드(스크립트)', /<\s*\/?\s*(?:script|iframe|object|embed|applet|meta|base|form)\b|<[^>]{0,80}\bon(?:error|load|click|mouse\w+|focus|blur|key\w+|submit|animation\w*)\s*=|javascript\s*:|vbscript\s*:|data\s*:\s*text\/html|document\s*\.\s*(?:cookie|write|domain)|(?:local|session)Storage\s*\.|\beval\s*\(|new\s+Function\s*\(|String\.fromCharCode\s*\(|\bexpression\s*\(|srcdoc\s*=/i],
@@ -123,7 +142,7 @@
     }, true);
   }
   if (typeof window !== 'undefined' && typeof document !== 'undefined') { if (document.body) attach(); else document.addEventListener('DOMContentLoaded', attach); }
-  var api = { screen: screen, hasBad: hasBad, hasCode: hasCode, mask: mask, MSG_BAD: MSG_BAD };
+  var api = { screen: screen, hasBad: hasBad, hasMore: hasMore, hasCode: hasCode, mask: mask, MSG_BAD: MSG_BAD };
   root.DS_GUARD = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
