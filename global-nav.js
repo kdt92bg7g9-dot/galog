@@ -22,7 +22,7 @@ window.DS_NUDGE = window.DS_NUDGE || (function () { var who = null; return { tak
   var t = document.createElement('script'); t.id = 'ds-motion-js'; t.src = '/datasmith-motion.js?v=6f2bfb2fe5'; t.defer = true; (document.head || document.documentElement).appendChild(t);
 } catch (e) {} })();
 /* v2.74.1 FAB: Pet·CV·Workout·Business 기록 ＋ 버튼 (본체 /datasmith-fab.js · 되돌리기: 이 블록 삭제) */
-(function () { try { if (document.getElementById('ds-fab-js') || !/^\/(pet|cv|workout|business|envelope|asset)(\/|$)/.test(location.pathname)) return; var t = document.createElement('script'); t.id = 'ds-fab-js'; t.src = '/datasmith-fab.js?v=5a25281497'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
+(function () { try { if (document.getElementById('ds-fab-js') || !/^\/(pet|cv|workout|business|envelope|asset)(\/|$)/.test(location.pathname)) return; var t = document.createElement('script'); t.id = 'ds-fab-js'; t.src = '/datasmith-fab.js?v=c8d0d69ea3'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 /* v2.74.9 MENUICONS: 메뉴 카드·탭 앞 아이콘 (본체 /datasmith-menuicons.js · 되돌리기: 이 블록 삭제) */
 (function () { try { if (document.getElementById('ds-mi-js') || !/^\/(asset|pet|cv|workout|business|envelope)(\/|$)/.test(location.pathname)) return; var t = document.createElement('script'); t.id = 'ds-mi-js'; t.src = '/datasmith-menuicons.js?v=371cabf765'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 /* ===== v2.34.3: 서비스 전환 — 홈·Asset·Pet·CV 공통 목록 + Pet·CV Drawer 상단 주입 =====
@@ -147,7 +147,7 @@ window.DS_LOGO = (function () {
 /* 앱 안 브라우저(카카오톡 등) 안내 — 기본 브라우저로 열기 */
 (function () { try { if (!document.getElementById('ds-ia-js')) { var ia = document.createElement('script'); ia.id = 'ds-ia-js'; ia.src = '/datasmith-inapp.js?v=07f5b38c55'; document.head.appendChild(ia); } } catch (e) {} })();
 /* 이탈 줄이기(v3.16.13): 홈 「이어서 하기」 · 로그인 도움 · 플랜 화면 도움 — 되돌리기: 이 한 줄 삭제 */
-(function () { try { if (!document.getElementById('ds-nudge-js')) { var nd = document.createElement('script'); nd.id = 'ds-nudge-js'; nd.src = '/datasmith-nudge.js?v=2f269c95b0'; nd.defer = true; document.head.appendChild(nd); } } catch (e) {} })();
+(function () { try { if (!document.getElementById('ds-nudge-js')) { var nd = document.createElement('script'); nd.id = 'ds-nudge-js'; nd.src = '/datasmith-nudge.js?v=77e91fc616'; nd.defer = true; document.head.appendChild(nd); } } catch (e) {} })();
 /* 공유 기록 실시간 반영(v3.16.12): 연결된 사람이 공유 기록을 바꾸면 새로고침 없이 반영 — 되돌리기: 이 한 줄 삭제 */
 (function () { try { if (!document.getElementById('ds-sync-js')) { var sy = document.createElement('script'); sy.id = 'ds-sync-js'; sy.src = '/datasmith-sync.js?v=9a11a3a3b9'; sy.defer = true; document.head.appendChild(sy); } } catch (e) {} })();
 (function () { try { if (!document.getElementById('ds-live-js')) { var lv = document.createElement('script'); lv.id = 'ds-live-js'; lv.src = '/datasmith-live.js?v=6fa86a1043'; lv.defer = true; document.head.appendChild(lv); } } catch (e) {} })();
@@ -1034,7 +1034,7 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
 /* v3.14.3 CHIPS: 고를 것이 적은 드롭다운을 버튼 줄로(되돌리기: 이 줄 삭제) */
 (function () { try { if (window.DS_ME || document.querySelector('script[src*="datasmith-mecolor"]')) return; var t = document.createElement('script'); t.src = '/datasmith-mecolor.js?v=b9b178d6c7'; document.head.appendChild(t); } catch (e) {} })();
 (function () { try { if (window.DS_CHIPS || !/^\/(pet|workout|business|envelope|cv)(\/|$)/.test(location.pathname)) return; var t = document.createElement('script'); t.src = '/datasmith-chips.js?v=86992165f8'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
-(function () { try { if (window.DS_DOCK || !/^\/(pet|workout|business|envelope|cv|asset|community)(\/|$)|^\/(index\.html|account\.html|support\.html|login\.html|welcome\.html)?$/.test(location.pathname)) return; var t = document.createElement('script'); t.src = '/datasmith-dock.js?v=ba9d46fe2e'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
+(function () { try { if (window.DS_DOCK || !/^\/(pet|workout|business|envelope|cv|asset|community)(\/|$)|^\/(index\.html|account\.html|support\.html|login\.html|welcome\.html)?$/.test(location.pathname)) return; var t = document.createElement('script'); t.src = '/datasmith-dock.js?v=60c3a082c9'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 (function () { try { if (document.getElementById('ds-back-js') || window.DS_BACK) return; var t = document.createElement('script'); t.id = 'ds-back-js'; t.src = '/datasmith-back.js?v=d1de0b7283'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 
 /* 한 줄 요약 속 강조 값(.glv[data-go]): 누르면 그 내용이 있는 곳으로 내려가 잠깐 표시합니다(전 서비스 공통). */

@@ -121,34 +121,34 @@ window.PetSoft = (function () {
   /* 큰 단추 첫 화면(2026-11-13 대표 지시): 휴대폰을 잘 몰라도 찾을 수 있게, 할 일을 글자로 적은 큰 단추로 모았습니다.
      기록 단추는 누르면 지금 시각으로 바로 기록하고, 아래 넷은 그 화면으로 갑니다. */
   function quick() {
-    const B = (attr, icon, t, d) => `<button class="sf-big" ${attr} data-ic="${icon}"><span class="sf-ico">${ic(icon)}</span><span class="sf-bt"><b>${t}</b><small>${d}</small></span></button>`;
+    const B = (attr, icon, t, d) => `<button class="sf-big" ${attr} data-rsic="${icon}"><span class="sf-ico">${ic(icon)}</span><span class="sf-bt"><b>${t}</b><small>${d}</small></span></button>`;
     /* 이어서 하기(2026-11-13): 마지막으로 누른 큰 단추를 이 기기에 기억해 맨 위에 다시 보여 줍니다(기능 이름·시각만) */
     let rs = '';
     try {
       const r = JSON.parse(localStorage.getItem('ds.resume.pet') || 'null');
       if (r && r.a && r.l) {
         const days = Math.floor((Date.now() - (+r.t || 0)) / 864e5), when = days <= 0 ? '오늘' : days === 1 ? '어제' : days + '일 전';
-        rs = `<button class="sf-big sf-resume" ${r.a}><span class="sf-ico">${ic(r.i || 'paw')}</span><span class="sf-bt"><b>${esc(r.l)} 이어서 하기</b><small>${when} 마지막으로 쓰셨습니다</small></span></button>`;
+        rs = `<button class="sf-big sf-resume" ${r.a}><span class="sf-ico">${ic(r.i || 'paw')}</span><span class="sf-bt"><b>${esc(/ 적기$/.test(r.l) ? r.l.replace(/ 적기$/, ' 이어서 적기') : r.l + ' 이어서 하기')}</b><small>${when} 마지막으로 쓰셨습니다</small></span></button>`;
       }
     } catch (e) {}
-    return `<div class="sf-do" data-ds-new="2026-11-13">${rs}<h3 class="sf-do-t">무엇을 하시겠습니까?</h3>
-      <button class="sf-big sf-big-main" data-act="walk-start" data-ic="walk"><span class="sf-ico">${ic('walk')}</span><span class="sf-bt"><b>산책 시작</b><small>누르면 시간과 거리를 잽니다</small></span></button>
+    return `<div class="sf-do" data-ds-new="2026-11-13">${rs}<h3 class="sf-do-t">무엇을 기록하시겠습니까?</h3>
+      <button class="sf-big sf-big-main" data-act="walk-start" data-rsic="walk"><span class="sf-ico">${ic('walk')}</span><span class="sf-bt"><b>산책 시작</b><small>누르면 시간과 거리를 잽니다</small></span></button>
       <div class="sf-do-g">
-        ${B('data-act="quick-add"', 'bowl', '밥·간식 기록', '먹은 것을 남깁니다')}
-        ${B('data-iact="w-quick"', 'drop', '물 마셨습니다', '누르면 바로 기록')}
-        ${B('data-act="h-poop-add"', 'leaf', '대변 기록', '모양·색을 고릅니다')}
-        ${B('data-act="h-pee-add"', 'pee', '소변 기록', '양·색을 고릅니다')}
-        ${B('data-act="route" data-v="meds"', 'pill', '약 먹이기', '먹인 약 확인')}
-        ${B('data-act="route" data-v="groom"', 'comb', '그루밍', '목욕·양치·빗질·발톱')}
-        ${B('data-act="route" data-v="health"', 'needle', '접종·몸무게', '일정과 기록 보기')}
-        ${B('data-act="route" data-v="visits"', 'hosp', '병원 기록', '다녀온 병원 남기기')}
+        ${B('data-act="quick-add"', 'bowl', '밥·간식 적기', '먹은 것')}
+        ${B('data-iact="w-quick"', 'drop', '물 적기', '누르면 바로 기록')}
+        ${B('data-act="h-poop-add"', 'leaf', '대변 적기', '모양·색')}
+        ${B('data-act="h-pee-add"', 'pee', '소변 적기', '양·색')}
+        ${B('data-act="route" data-v="meds"', 'pill', '약 적기', '먹인 약 확인')}
+        ${B('data-act="route" data-v="groom"', 'comb', '그루밍 적기', '목욕·양치·빗질·발톱')}
+        ${B('data-act="route" data-v="health"', 'needle', '접종·몸무게 적기', '일정과 기록')}
+        ${B('data-act="route" data-v="visits"', 'hosp', '병원 적기', '다녀온 병원')}
       </div></div>`;
   }
   document.addEventListener('click', (e) => {
     const b = e.target.closest && e.target.closest('.sf-do .sf-big:not(.sf-resume)'); if (!b) return;
     const attr = ['data-act', 'data-iact', 'data-v'].filter(k => b.hasAttribute(k)).map(k => `${k}="${b.getAttribute(k).replace(/"/g, '')}"`).join(' ');
     const l = (b.querySelector('.sf-bt b') || {}).textContent || '';
-    const icon = I[b.getAttribute('data-ic')] ? b.getAttribute('data-ic') : 'paw';
+    const icon = I[b.getAttribute('data-rsic')] ? b.getAttribute('data-rsic') : 'paw';
     try { localStorage.setItem('ds.resume.pet', JSON.stringify({ a: attr, l: l.trim(), i: icon, t: Date.now() })); } catch (x) {}
   }, true);
   function guide() {

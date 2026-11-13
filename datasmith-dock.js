@@ -38,7 +38,7 @@
         var e = st0[j]; if (e === el || el.contains(e) || e === document.body || e === document.documentElement) continue;
         if (e.closest('.ds-dock-i,#ds-fab,#ds-chat-btn,#ds-beta-pill,#ds-live,#ds-cbar,#os-bar,#os-dock,.toast,[role=status]')) continue;
         var h = e.closest(HIT); if (!h || h.disabled) continue;
-        var f = e, fixed = null; while (f && f !== document.body) { var p; try { p = getComputedStyle(f).position; } catch (x) { p = ''; } if (p === 'fixed' || p === 'sticky') { fixed = f; break; } f = f.parentElement; }
+        var f = e, fixed = null; while (f && f !== document.body) { var p; try { p = getComputedStyle(f).position; } catch (x) { p = ''; } if (p === 'fixed') { fixed = f; break; } f = f.parentElement; }   /* 붙어 다니는 메뉴 줄(sticky)도 가리면 안 되는 단추로 봅니다 */
         /* 다른 떠 있는 작은 단추·막대(예: 관리자로 돌아가기)와 겹쳐도 숨김. 화면을 덮는 큰 층·위쪽 띠는 제외 */
         if (fixed) { var fr = fixed.getBoundingClientRect(); if (fr.height > 140 || fr.top < window.innerHeight / 2) continue; }
         return true;

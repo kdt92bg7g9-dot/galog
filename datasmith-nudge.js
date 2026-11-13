@@ -37,7 +37,7 @@
         + '#ds-resume:focus-visible{outline:2px solid #C3B4F2;outline-offset:2px}');
       var b = document.createElement('button'); b.type = 'button'; b.id = 'ds-resume'; b.setAttribute('data-ds-new', '2026-11-13');
       var mk = (window.DS_LOGO && window.DS_LOGO.bare) ? window.DS_LOGO.bare(last.k, 22) : '';
-      b.innerHTML = '<span class="ic" aria-hidden="true">' + mk + '</span><span class="t"><b>' + esc(NAME[last.k]) + ' 이어서 기록하기</b><small>' + when + ' 마지막으로 쓰셨습니다</small></span><span class="go" aria-hidden="true">›</span>';
+      b.innerHTML = '<span class="ic" aria-hidden="true">' + mk + '</span><span class="t"><b>' + esc(NAME[last.k]) + ' 이어서 하기</b><small>' + when + ' 마지막으로 쓰셨습니다</small></span><span class="go" aria-hidden="true">›</span>';
       b.addEventListener('click', function () { location.href = url; });
       lede.parentNode.insertBefore(b, lede.nextSibling);
     };
