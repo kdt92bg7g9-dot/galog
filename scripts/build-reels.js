@@ -15,7 +15,8 @@ const ALL = ['asset', 'pet', 'cv', 'workout', 'envelope', 'business', 'brand'];
   const V3 = want.indexOf('v3') >= 0;   /* `v3`: 서비스별 「소개 + 최근 업데이트」 한 편 + 표지(REEL_V3) */
   const UPD = want.indexOf('upd') >= 0;   /* `upd`: 서비스별 「업데이트」 한 편(REEL_UPD) */
   const V3BRAND = V3 && want.indexOf('brand') >= 0;   /* `v3 brand`: DATASMITH 전체 한 편만 */
-  const NEWSET = want.indexOf('new') >= 0 || UPD || V3; if (NEWSET) { want.length = 0; (V3BRAND ? ['brand'] : ALL.slice(0, 6)).forEach(k => want.push(k)); }
+  const PICK = want.filter(k => ALL.slice(0, 6).indexOf(k) >= 0);   /* `v3 pet cv` 처럼 서비스를 적으면 그것만 */
+  const NEWSET = want.indexOf('new') >= 0 || UPD || V3; if (NEWSET) { want.length = 0; (V3BRAND ? ['brand'] : PICK.length ? PICK : ALL.slice(0, 6)).forEach(k => want.push(k)); }
   for (const key of want) {
     const kinds = (key === 'brand' && !V3) || key === 'today' ? ['all'] : NEWSET ? ['hl'] : ['hl', '0', '1', '2', '3', '4'];
     for (const k of kinds) {
