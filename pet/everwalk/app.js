@@ -410,6 +410,7 @@ async function ensureMfa(force) {
   }
   return false;
 }
+let loadNote = '';
 async function loadAccount() {
   if (!sb) return;
   try { const { data } = await sb.auth.getSession(); session = data && data.session; } catch (e) { session = null; }
@@ -420,7 +421,12 @@ async function loadAccount() {
     const q = () => sb.from('everwalk_profiles').select('nickname,owner_call,look,pet,memory,hidden,is_public,pub_id,photos').eq('user_id', session.user.id).maybeSingle();
     let { data, error } = await q();
     if (error && isMfaErr(error) && await ensureMfa(true)) ({ data, error } = await q());
+    const wantLoad = params.get('load') === '1';
+    if (wantLoad) history.replaceState(null, '', location.pathname);
+    if (!error && !data && wantLoad) loadNote = '이 계정에 저장한 프로필이 없습니다. 지금 프로필을 「저장하기」로 저장할 수 있습니다.';
     if (!error && data) {
+      if (hasLocal) { try { const cur = localStorage.getItem(LS_KEY); if (cur) localStorage.setItem(LS_KEY + '-device-copy', cur); } catch (e) { } }
+      if (wantLoad) loadNote = '계정에 저장한 프로필을 불러왔습니다';
       const ph = Array.isArray(data.photos) ? data.photos : [], pl = [data.pet].concat(data.pet && Array.isArray(data.pet.more) ? data.pet.more : []).map((x, i) => Object.assign({}, x, ph[i] ? { photo: ph[i] } : {}));
       P = applyProfile({ pets: pl, isPublic: data.is_public, pid: data.pub_id, cur: data.pet && data.pet.cur, me: Object.assign({}, data.look || {}, { nick: data.nickname }), talk: { call: data.owner_call, snack: data.memory && data.memory.snack, play: data.memory && data.memory.play } });
       hiddenByAdmin = !!data.hidden; hasLocal = true; savedKey = profKey();
@@ -453,7 +459,11 @@ $('#delBtn').addEventListener('click', async () => {
 });
 function updateSaveBar() {
   $('#delBtn').classList.toggle('hidden', !(session && savedKey));
-  const bar = $('#savebar'); if (!hasLocal) { bar.classList.add('hidden'); return; }
+  const bar = $('#savebar'), ll = $('#loadLink');
+  let stNow = 'intro'; try { stNow = state; } catch (e) { }
+  ll.classList.toggle('hidden', !!session || stNow === 'walk' || stNow === 'cross');
+  $('#savebar .in').classList.toggle('hidden', !hasLocal);
+  if (!hasLocal && (session || ll.classList.contains('hidden'))) { bar.classList.add('hidden'); return; }
   bar.classList.remove('hidden');
   const st = $('#saveState'), btn = $('#saveBtn');
   if (!session) { st.innerHTML = '<b>저장하지 않은 프로필</b> · 이 기기에만 있습니다'; btn.textContent = '저장하기'; btn.disabled = false; }
@@ -461,6 +471,13 @@ function updateSaveBar() {
   else { st.innerHTML = '<b>바뀐 내용이 있습니다</b>'; btn.textContent = '저장하기'; btn.disabled = false; }
 }
 const SAVE_NOTE = '<p style="margin:0">저장하면 아이 이름과 모습, 들판에서 보일 내 이름, 부르던 말, 좋아하던 간식·놀이가 DATASMITH 계정에 저장됩니다. 대화 내용은 저장하지 않습니다.</p><p style="margin:8px 0 0">함께 걷는 동안에는 내 이름과 아이의 이름·모습, 띄운 등불의 글이 같은 들판에 있는 다른 사람에게 보입니다. <a href="/pet/everwalk/privacy.html" target="_blank" rel="noopener">자세히</a></p>';
+$('#loadLink').addEventListener('click', async () => {
+  const keep = hasLocal ? '<p style="margin:8px 0 0">지금 이 기기에 있는 프로필은 지우지 않고 따로 보관해 둡니다. 계정에 저장한 프로필이 없으면 지금 프로필을 그대로 씁니다.</p>' : '';
+  const go = await dialog('저장한 프로필 불러오기', '<p style="margin:0">DATASMITH 로그인 화면으로 이동합니다. 로그인하면 그 계정에 저장해 둔 아이들과 내 모습을 불러옵니다.</p>' + keep, [['취소', false], ['로그인하고 불러오기', true, true]]);
+  if (!go) return;
+  if (hasLocal) saveLocal();
+  location.href = '/login.html?next=' + encodeURIComponent('/pet/everwalk/?load=1');
+});
 $('#saveBtn').addEventListener('click', async () => {
   if (session) { await saveToAccount(); return; }
   const go = await dialog('계정에 저장', SAVE_NOTE + '<p style="margin:8px 0 0">DATASMITH 로그인 화면으로 이동합니다. 로그인하면 이 프로필이 바로 저장됩니다.</p>', [['취소', false], ['로그인하고 저장', true, true]]);
@@ -1258,7 +1275,7 @@ function toWalk() {
     joinTogether(); if (chanReady) trackMe(); fade(false);
   }, 800);
 }
-function enterWalkHUD() { state = 'walk'; $('#hud').classList.remove('hidden'); buildPetSwitch(); setBusy(false); setTimeout(flushGifts, 1500); spawnCg(); $('#hint').style.opacity = 1; setTimeout(() => $('#hint').style.opacity = 0, 6000); }
+function enterWalkHUD() { state = 'walk'; updateSaveBar(); $('#hud').classList.remove('hidden'); buildPetSwitch(); setBusy(false); setTimeout(flushGifts, 1500); spawnCg(); $('#hint').style.opacity = 1; setTimeout(() => $('#hint').style.opacity = 0, 6000); }
 $('#goSetup').addEventListener('click', e => { e.stopPropagation(); Snd.init(); toSetup(); });
 $('#goWalk').addEventListener('click', () => { Snd.init(); toWalk(); });
 $('#friendBtn').addEventListener('click', () => openFriends());
@@ -1633,4 +1650,5 @@ function frame() {
   player.look = cleanLook(P.me); player.build(); player.setVisible(false);
   updateSaveBar(); loadPublic(); socialInit();
   const l = $('#loading'); l.style.opacity = 0; setTimeout(() => l.remove(), 900);
+  if (loadNote) setTimeout(() => toast(loadNote, 4600), 1200);
 })();
