@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>DATASMITH — Workout 관리</title>
+<title>DATASMITH — 파트너 관리</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -65,10 +65,16 @@ code.cd{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malg
 <body>
 <div class="wrap" id="app" style="display:none;padding:28px 16px 60px">
   <div class="tag">DATASMITH ADMIN</div>
-  <h1>Workout 관리</h1>
-  <p class="sub">전문가 인증 신청 심사, 인증 전문가 관리, 신고 처리를 합니다. 증빙 파일은 심사 목적으로만 열람하며, 승인·거절을 누르면 파일은 즉시 삭제됩니다. 최고관리자만 사용할 수 있습니다.</p>
+  <h1>파트너 관리</h1>
+  <p class="sub">서비스별 파트너(전문가)를 한곳에서 관리합니다. 지금은 Workout 의 전문가 인증만 있고, 다른 서비스는 기능이 생기면 이 화면에 더합니다.</p>
+  <!-- 서비스 고르기(순서는 항상 A·P·C·W·E·B). 새 서비스에 파트너 기능이 생기면 PARTNER 에 그 서비스의 화면을 더합니다(2026-11-13 대표 지시). -->
+  <div class="tabs2" id="svc" role="group" aria-label="서비스"><button data-s="asset" aria-pressed="false">Asset</button><button data-s="pet" aria-pressed="false">Pet</button><button data-s="cv" aria-pressed="false">CV</button><button data-s="workout" aria-pressed="true">Workout</button><button data-s="envelope" aria-pressed="false">Envelope</button><button data-s="business" aria-pressed="false">Business</button></div>
+  <div class="card" id="svc-none" style="display:none"><h2 id="svc-none-t"></h2><p class="sub">이 서비스에는 아직 파트너(전문가) 기능이 없습니다. 기능이 생기면 이 자리에서 신청 심사와 관리를 하게 됩니다.</p></div>
+  <div id="svc-workout">
+  <p class="sub" style="margin-top:14px"><b>Workout</b> — 전문가 인증 신청 심사, 인증 전문가 관리, 신고 처리를 합니다. 증빙 파일은 심사 목적으로만 열람하며, 승인·거절을 누르면 파일은 즉시 삭제됩니다. 최고관리자만 사용할 수 있습니다.</p>
   <div class="tabs2" role="group"><button data-t="req" aria-pressed="true">신청 심사</button><button data-t="exp" aria-pressed="false">인증 전문가</button><button data-t="rep" aria-pressed="false">신고</button></div>
   <div class="card"><div id="box">불러오는 중입니다</div><p class="msg" id="msg" role="status"></p></div>
+  </div>
 </div>
 <div id="blocked"><h1>접근 권한이 없습니다</h1><p class="sub">최고관리자만 볼 수 있는 화면입니다.</p></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
@@ -87,7 +93,11 @@ async function boot(){
   if(window.DSMFA){try{await DSMFA.ensure(sb)}catch(e){}} var ia=await sb.rpc('datasmith_is_super_admin');
   if(!(ia&&ia.data===true)){$('blocked').style.display='block';return}
   $('app').style.display='block';
-  document.querySelectorAll('.tabs2 button').forEach(function(b){b.onclick=function(){tab=b.dataset.t;document.querySelectorAll('.tabs2 button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});draw()}});
+  document.querySelectorAll('#svc-workout .tabs2 button').forEach(function(b){b.onclick=function(){tab=b.dataset.t;document.querySelectorAll('#svc-workout .tabs2 button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});draw()}});
+  /* 서비스 고르기: 파트너 기능이 있는 서비스만 화면이 있고, 나머지는 안내만 보입니다 */
+  var PARTNER={workout:'svc-workout'}, SVN={asset:'Asset',pet:'Pet',cv:'CV',workout:'Workout',envelope:'Envelope',business:'Business'};
+  document.querySelectorAll('#svc button').forEach(function(b){b.onclick=function(){var k=b.dataset.s;document.querySelectorAll('#svc button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});
+    Object.keys(PARTNER).forEach(function(p){$(PARTNER[p]).style.display=p===k?'':'none'});$('svc-none').style.display=PARTNER[k]?'none':'';$('svc-none-t').textContent=SVN[k]+' 파트너'}});
   $('box').addEventListener('click',onClick);
   load();
 }
