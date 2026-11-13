@@ -180,13 +180,13 @@
       return { work: ws.length ? avgOf(ws) : null, rest: rs.length ? avgOf(rs) : null, recs: recs.slice(0, 6) };
     } catch (er) { return null; }
   }
-  /* 설정의 나이·인바디에서 나온 참고 가운데, 이 부위(들)에 해당하는 것과 나이 안내만 골라 보여 줍니다(최대 2개) */
+  /* 설정의 나이·체성분에서 나온 참고 가운데, 이 부위(들)에 해당하는 것과 나이 안내만 골라 보여 줍니다(최대 2개) */
   function bodyTipsFor(parts) {
     var tp = []; try { if (window.WK_BODY && WK_BODY.tips) tp = WK_BODY.tips(); } catch (eT) {}
     if (!tp.length) return '';
     var ps = (parts || []).filter(Boolean), pick = tp.filter(function (x) { return x.k === '좌우 균형' ? ps.indexOf(x.part) >= 0 : x.k === '나이' || (x.part && ps.indexOf(x.part) >= 0); }).slice(0, 2);
     if (!pick.length) return '';
-    return '<div class="coach" style="margin-top:12px"><div class="coach-h"><b>내 나이·인바디에 맞춘 참고</b><span>참고용</span></div><ul>' + pick.map(function (x) { return '<li><b>' + esc(x.k) + '</b> — ' + esc(x.t) + '</li>'; }).join('') + '</ul></div>';
+    return '<div class="coach" style="margin-top:12px"><div class="coach-h"><b>내 나이·체성분에 맞춘 참고</b><span>참고용</span></div><ul>' + pick.map(function (x) { return '<li><b>' + esc(x.k) + '</b> — ' + esc(x.t) + '</li>'; }).join('') + '</ul></div>';
   }
   function coachDoneHtml(L) {
     var c = L.coach, h = '';
@@ -465,11 +465,11 @@
       + '<div class="ldm"><div><b class="num">' + L.min + '분</b><small> / 주 ' + LOAD_MIN + '분</small></div><div class="ldb"><i class="' + (mp >= 100 ? 'l2' : 'l1') + '" style="width:' + Math.max(L.min ? 3 : 0, mp) + '%"></i></div><small>' + (mp >= 100 ? '이번 주 권장 활동량을 채웠습니다.' : '권장 활동량의 ' + mp + '% — ' + (LOAD_MIN - L.min) + '분 남았습니다.') + '</small></div>'
       + '<p class="sub" style="margin:14px 0 4px">부위별 이번 주 세트 수 (옅은 띠가 ' + LOAD_LO + '~' + LOAD_HI + '세트)</p>' + rows
       + (tr ? '<ul class="ldt">' + tr + '</ul>' : '')
-      + (function () {   /* 설정의 나이·키·몸무게와 인바디에 맞춘 참고 — 이번 주 세트가 부족한 부위와 엮어 줍니다 */
+      + (function () {   /* 설정의 나이·키·몸무게와 체성분에 맞춘 참고 — 이번 주 세트가 부족한 부위와 엮어 줍니다 */
         var tp = []; try { if (window.WK_BODY && WK_BODY.tips) tp = WK_BODY.tips(); } catch (eT) {}
         if (!tp.length) return '';
         var low = {}; L.parts.forEach(function (p) { if (p.n < LOAD_LO) low[p.part] = p.n; });
-        return '<p class="sub" style="margin:14px 0 0;font-weight:700">내 나이·인바디에 맞춘 참고</p><ul class="ldt" style="margin-top:6px;border-top:0;padding-top:0">' + tp.map(function (x) {
+        return '<p class="sub" style="margin:14px 0 0;font-weight:700">내 나이·체성분에 맞춘 참고</p><ul class="ldt" style="margin-top:6px;border-top:0;padding-top:0">' + tp.map(function (x) {
           var add = x.part && low[x.part] != null ? ' 이번 주 ' + esc(x.part) + ' 운동은 ' + low[x.part] + '세트로, 범위(' + LOAD_LO + '세트)보다 적습니다.' : '';
           return '<li><b>' + esc(x.k) + '</b> — ' + esc(x.t) + add + '</li>'; }).join('') + '</ul>';
       })() + '</div>';
@@ -767,7 +767,7 @@
       h += '<div class="card"><h2 data-fold-label="오늘 루틴">오늘은 ' + DAYS[now.getDay()] + '요일 · ' + esc(ps.join('·') || '운동') + '</h2>'
         + (q.length ? '<p class="sub">' + esc(q.map(function (i) { return i.name; }).join(' · ')) + '</p>' : '<p class="sub">종목을 정해 두면 바로 시작할 수 있습니다. 「관리」에서 정할 수 있습니다.</p>')
         + '<div class="row" style="margin-top:10px">' + (q.length ? '<button class="btn pri" data-act="startPlan" data-v="' + key + '">이 루틴으로 바로 시작</button>' : '') + '<button class="btn" data-act="loadPlan" data-v="' + key + '">' + (q.length ? '종목 바꿔서 하기' : '이 부위로 운동 고르기') + '</button></div>'
-        + bodyTipsFor(ps) + '</div>';   /* 오늘 할 부위에 해당하는 내 나이·인바디 참고(있을 때만) */
+        + bodyTipsFor(ps) + '</div>';   /* 오늘 할 부위에 해당하는 내 나이·체성분 참고(있을 때만) */
     }
     if (withRecent) {
       var saved = [1, 2, 3, 4, 5, 6, 0].map(function (n) { return { key: DKEYS[n], label: DAYS[n], x: planFor(DKEYS[n]) }; }).filter(function (o) { return o.x; });

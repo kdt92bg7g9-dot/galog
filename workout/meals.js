@@ -1,4 +1,4 @@
-/* Workout — 식단 기록 · AI 불러오기(성분표·사진·배달 구매내역 → JSON) · 몸 상태(인바디)를 반영한 참고용 분석
+/* Workout — 식단 기록 · AI 불러오기(성분표·사진·배달 구매내역 → JSON) · 몸 상태(체성분)를 반영한 참고용 분석
    · 식단 기록은 건강 관련 정보이므로 본인에게만 보이며(RLS) 커뮤니티·다른 이용자에게 공개되지 않습니다. 삭제하면 복원할 수 없습니다.
    · 사진·구매내역은 DATASMITH 로 보내지 않습니다. 이용자가 쓰는 외부 AI 도구로 JSON 으로 바꾼 값만 붙여 넣습니다. DATASMITH 는 AI·외부 API 를 호출하지 않습니다.
    · 목표·분석은 일반적인 공개 기준(WHO·학계 단백질 권장 범위·Mifflin-St Jeor)으로 계산한 "추정·참고" 값이며 의학적 진단·처방이 아닙니다. */
@@ -144,7 +144,7 @@
     if (avg.na > 2000) tips.push(['bl', '나트륨 평균이 ' + fmt(avg.na) + 'mg으로 WHO 권고(하루 2,000mg 미만)보다 높습니다.']);
     var est = logged.reduce(function (a, r) { return a + r.t.est; }, 0), cnt = logged.reduce(function (a, r) { return a + r.t.n; }, 0);
     if (cnt && est / cnt >= 0.5) tips.push(['cam', '예상치(사진·배달) 비중이 ' + Math.round(est / cnt * 100) + '%입니다. 성분표로 기록하면 더 정확해집니다.']);
-    var b0 = tg.b; if (b0.date && (new Date(day) - new Date(b0.date)) / 864e5 > 30) tips.push(['bl', '마지막 인바디가 ' + Math.round((new Date(day) - new Date(b0.date)) / 864e5) + '일 전입니다. 다시 측정해 올리면 목표가 몸 상태에 맞게 다시 계산됩니다.']);
+    var b0 = tg.b; if (b0.date && (new Date(day) - new Date(b0.date)) / 864e5 > 30) tips.push(['bl', '마지막 체성분 검사가 ' + Math.round((new Date(day) - new Date(b0.date)) / 864e5) + '일 전입니다. 다시 측정해 올리면 목표가 몸 상태에 맞게 다시 계산됩니다.']);
     h += '<div class="pls" style="margin-top:12px">' + tips.map(function (t) { return '<div class="pl">' + ic(t[0]) + '<span>' + t[1] + '</span></div>'; }).join('') + '</div>';
     /* 몸 상태 변화와 함께 */
     var bl = (S.body || []).slice(0, 4), seg = '';
@@ -155,8 +155,8 @@
       var ak = rr.length >= 3 ? rr.reduce(function (x, y) { return x + y.kcal; }, 0) / rr.length : null, ap = rr.length >= 3 && a.weight_kg ? rr.reduce(function (x, y) { return x + y.p; }, 0) / rr.length / +a.weight_kg : null;
       seg += '<div class="sgc col"><div class="sgx"><div class="sgm"><b>' + esc(od.measured_at.slice(5)) + ' → ' + esc(nw.measured_at.slice(5)) + '</b> (' + days + '일)</div><div class="sgs2">' + (ak != null ? '평균 섭취 ' + fmt(ak) + 'kcal · 단백질 ' + fmt(ap, 1) + 'g/kg (기록 ' + rr.length + '일)' : '이 기간 식단 기록이 3일 미만이라 비교하지 않았습니다') + '</div></div><div class="pls2">' + dlt(dw, 'kg', null) + dlt(dm, 'kg 골격근', true) + dlt(df, 'kg 체지방', false) + '</div></div>';
     }
-    if (seg) h += '<h3 class="sec" style="margin-top:14px">몸 상태 변화와 함께 보기 (인바디 측정 사이)</h3>' + seg + '<p class="sub">인바디 값은 측정 시간·수분 상태에 따라 흔들리고, 몸 변화에는 운동·수면 등 여러 요인이 함께 작용합니다. 식단 때문이라고 단정하지 말고 참고용으로만 보시길 바랍니다.</p>';
-    else h += '<p class="sub" style="margin-top:10px">인바디를 두 번 이상 올리면, 측정 사이의 식단과 몸 변화를 함께 보여 드립니다. 목표는 가장 가까운 측정값으로 계산합니다.</p>';
+    if (seg) h += '<h3 class="sec" style="margin-top:14px">몸 상태 변화와 함께 보기 (체성분 측정 사이)</h3>' + seg + '<p class="sub">체성분 값은 측정 시간·수분 상태에 따라 흔들리고, 몸 변화에는 운동·수면 등 여러 요인이 함께 작용합니다. 식단 때문이라고 단정하지 말고 참고용으로만 보시길 바랍니다.</p>';
+    else h += '<p class="sub" style="margin-top:10px">체성분을 두 번 이상 올리면, 측정 사이의 식단과 몸 변화를 함께 보여 드립니다. 목표는 가장 가까운 측정값으로 계산합니다.</p>';
     return h + '</div>';
   }
   function mini(l, v, u) { return '<div class="mn"><div class="mnl">' + l + '</div><div class="mnv num">' + v + '<small>' + u + '</small></div></div>'; }

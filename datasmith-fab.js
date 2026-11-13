@@ -29,7 +29,7 @@
       items: [['섹션 편집', 'sections'], ['일괄 관리', 'bulk']],
       go: function (v) { var b = q('.side__nav [data-tab="' + v + '"]'); if (b) b.click(); } },
     workout: { label: '기록 추가', ready: function () { return !!tabBtn('입력') && !q('.act') && !q('.skel'); },
-      items: [['운동 기록', 'input'], ['식사 기록', 'diet'], ['신체·인바디 정보', 'set']],
+      items: [['운동 기록', 'input'], ['식사 기록', 'diet'], ['신체·체성분 정보', 'set']],
       go: function (v) { if (v === 'diet') { act('tab', { v: 'diet' }); setTimeout(function () { act('mealAdd'); }, 200); } else { act('tab', { v: v }); window.scrollTo(0, 0); } } },
     business: { label: '기록 추가', ready: function () { return !!tabBtn('입력') && !q('.skel'); },
       items: [['매출·비용', 'entry'], ['미수·미지급(거래처)', 'ar'], ['재고 입출고', 'inv'], ['고정비', 'fix'], ['자산', 'asset'], ['월 목표', 'goal']],

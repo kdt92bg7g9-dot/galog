@@ -33,10 +33,10 @@ pet: { h: '품종에 맞춘<br>건강 참고', pts: ['품종별 흔한 문제', 
   { t: 'raw', html: '<div style="font-size:12px;line-height:1.6;font-weight:600">수의사의 소견이 아닙니다. 걱정되는 점은 동물병원에서 확인하시길 바랍니다.</div>' },
   { t: 'list', title: '포메라니안(예시)', rows: [['무릎', '미끄럽지 않은 바닥이 도움이 됩니다', '참고'], ['치아', '양치한 지 9일이 지났습니다', '살펴보기'], ['호흡', '더운 날 산책은 짧게 합니다', '참고']] },
   { t: 'tiles', items: [['목욕', '3', '일 뒤', null, '주기 14일'], ['양치', '9', '일 전', null, '주기 3일']] }] },
-cv: { h: '이력서 표현을<br>점검합니다', pts: ['바꾸면 좋은 말은 빨간색', '좋은 표현은 CV 색', '바꿀 말 추천'], tab: '관리', blocks: [
-  { t: 'raw', html: '<div class="lab">소개</div><div style="font-size:13.5px;line-height:1.9;margin-top:6px">맡은 일을 <b style="color:#FF8A80;background:rgba(255,138,128,.16);padding:1px 5px;border-radius:5px">열심히</b> 해 왔습니다. 가상 앱을 새로 고쳐 전환율을 <b style="color:var(--c);background:rgba(var(--rgb),.18);padding:1px 5px;border-radius:5px">18% 개선</b>했습니다.</div>' },
+cv: { h: '이력서 표현을<br>점검합니다', pts: ['바꾸면 좋은 말은 빨간색', '좋은 표현은 초록색', '바꿀 말 추천'], tab: '관리', blocks: [
+  { t: 'raw', html: '<div class="lab">소개</div><div style="font-size:13.5px;line-height:1.9;margin-top:6px">맡은 일을 <b style="color:#FF8A80;background:rgba(255,138,128,.16);padding:1px 5px;border-radius:5px">열심히</b> 해 왔습니다. 모바일 앱 화면을 새로 고쳐 전환율을 <b style="color:var(--c);background:rgba(var(--rgb),.18);padding:1px 5px;border-radius:5px">18% 개선</b>했습니다.</div>' },
   { t: 'raw', html: '<div class="lab">표현 점검</div><div style="font-size:12.5px;line-height:1.7;margin-top:6px"><b style="color:#FF8A80">열심히</b> — 얼마나 했는지 알 수 없는 말입니다. 한 일과 결과를 숫자로 적어 보시길 바랍니다.</div><div style="font-size:12.5px;line-height:1.7;margin-top:8px"><b style="color:var(--c)">18% 개선</b> — 결과를 숫자로 보여 주는 좋은 표현입니다.</div>' }] },
-workout: { h: '운동 분석에<br>나이와 인바디를 반영합니다', pts: ['운동량 분석', '부위별 근육량', '참고용 안내'], tab: '대시보드', blocks: [
+workout: { h: '운동 분석에<br>나이와 체성분을 반영합니다', pts: ['운동량 분석', '부위별 근육량', '참고용 안내'], tab: '대시보드', blocks: [
   { t: 'kpis', items: [['이번 주 운동', '4회', '지난주보다 1회 많습니다'], ['총 볼륨', '12,400kg', '예시']] },
   { t: 'hbars', title: '부위별 운동량', items: [['가슴', 72, '72%'], ['등', 48, '48%'], ['다리', 24, '24%']] },
   { t: 'glance', text: '다리 운동이 적습니다. 50대는 세트 사이에 조금 더 쉬시길 바랍니다. 참고용입니다.' }] },
@@ -73,11 +73,11 @@ cv: { date: '11.13 업데이트', hook: '이력서의 말,<br>적는 동안 점�
     { t: 'raw', html: '<div class="lab">경력 설명</div><div style="font-size:13.5px;line-height:1.9;margin-top:6px">카페 <b style="color:#FF8A80;background:rgba(255,138,128,.16);padding:1px 5px;border-radius:5px">알바</b>로 2년 일했습니다.</div>' },
     { t: 'raw', html: '<div style="display:flex;gap:10px;align-items:center"><div style="flex:1;font-size:12.5px;line-height:1.7"><b style="color:#FF8A80">알바</b> — 줄임말입니다. 「아르바이트」로 적어 주시길 바랍니다.</div><div class="btn" style="height:34px;padding:0 14px;font-size:12.5px">바꾸기</div></div>' },
     { t: 'raw', html: '<div class="lab">바꾼 뒤</div><div style="font-size:13.5px;line-height:1.9;margin-top:6px">카페 아르바이트로 <b style="color:var(--c);background:rgba(var(--rgb),.18);padding:1px 5px;border-radius:5px">2년</b> 일했습니다.</div>' }] },
-  { h: '숫자와 분명한 동사는<br>CV 색으로 표시합니다', pts: ['좋은 표현 표시', '참고용'], tab: '관리', blocks: [
+  { h: '숫자와 분명한 동사는<br>초록색으로 표시합니다', pts: ['좋은 표현 표시', '참고용'], tab: '관리', blocks: [
     { t: 'raw', html: '<div class="lab">프로젝트 설명</div><div style="font-size:13.5px;line-height:1.9;margin-top:6px">결제 화면을 <b style="color:var(--c);background:rgba(var(--rgb),.18);padding:1px 5px;border-radius:5px">설계</b>하고 이탈률을 <b style="color:var(--c);background:rgba(var(--rgb),.18);padding:1px 5px;border-radius:5px">12% → 7%</b>로 낮췄습니다. <b style="color:#FF8A80;background:rgba(255,138,128,.16);padding:1px 5px;border-radius:5px">다양한</b> 실험을 했습니다.</div>' },
     { t: 'raw', html: '<div style="font-size:12.5px;line-height:1.7"><b style="color:var(--c)">12% → 7%</b> — 결과를 숫자로 보여 줍니다.</div><div style="font-size:12.5px;line-height:1.7;margin-top:8px"><b style="color:#FF8A80">다양한</b> — 몇 개인지 알 수 없습니다. 실제 개수로 바꿔 보시길 바랍니다.</div>' }] }] },
 workout: { date: '11.13 업데이트', hook: '내 몸에 맞춘<br>운동 분석', scenes: [
-  { h: '인바디의 부위별 근육량도<br>함께 적습니다', pts: ['팔·몸통·다리', '좌우 차이 안내'], tab: '설정', blocks: [
+  { h: '체성분의 부위별 근육량도<br>함께 적습니다', pts: ['팔·몸통·다리', '좌우 차이 안내'], tab: '설정', blocks: [
     { t: 'form', fields: [['오른팔 근육량', '3.1kg'], ['왼팔 근육량', '2.7kg'], ['몸통 근육량', '24.8kg']], btn: '저장하기', done: '저장했습니다.' },
     { t: 'glance', text: '오른팔과 왼팔의 차이가 10% 이상입니다. 한쪽씩 하는 운동을 섞어 보시길 바랍니다. 참고용입니다.' }] },
   { h: '식단 목표도<br>내 몸을 보고 제안합니다', pts: ['감량·유지·증량', '목표는 직접 정함'], tab: '대시보드', blocks: [
@@ -125,7 +125,7 @@ pet: { hook: '지난 접종일,<br>바로<br>떠오르시나요?', hookSub: '기
 cv: { hook: '이력서에<br>「열심히」라고<br>쓰셨나요?', hookSub: '쓰는 동안 표현을 점검해 드립니다', coverSub: '표현 점검부터 열람 기록까지',
   diff: { title: '일반적인 이력서<br>양식이 아닙니다', reasons: ['쓰는 동안 표현을 점검하고 바꿔 쓸 문구를 추천합니다', '보여 줄 사람을 보기 코드로 직접 정합니다', '누가 언제 열람했는지 확인합니다'], sum: '작성·점검·전달·열람 확인을 따로 하지 않습니다' },
   scenes: [
-    { from: 'today', h: '모호한 표현은 빨간색,<br>좋은 표현은 CV 색', pts: ['쓰는 동안 바로 표시', '참고용'] },
+    { from: 'today', h: '모호한 표현은 빨간색,<br>좋은 표현은 초록색', pts: ['쓰는 동안 바로 표시', '참고용'] },
     { scene: { h: '「이런 문구는<br>어떨까요?」', pts: ['바꿔 쓸 문구 추천', '누르면 그 자리에 입력'], tab: '관리', blocks: [
       { t: 'raw', html: '<div class="lab">경력 설명</div><div style="font-size:13.5px;line-height:1.9;margin-top:6px">신규 서비스 기획에 <b style="color:#FF8A80;background:rgba(255,138,128,.16);padding:1px 5px;border-radius:5px">참여했습니다</b>.</div>' },
       { t: 'raw', html: '<div style="font-size:12.5px;line-height:1.7"><b style="color:#FF8A80">참여했습니다</b> — 무엇을 했는지 드러나지 않습니다.</div><div style="font-size:12px;font-weight:700;color:var(--c);margin-top:10px">이런 문구는 어떨까요?</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:7px"><span class="pill c">담당했습니다</span><span class="pill c">설계했습니다</span><span class="pill c">○ 역할을 수행했습니다</span></div>' },
@@ -134,13 +134,13 @@ cv: { hook: '이력서에<br>「열심히」라고<br>쓰셨나요?', hookSub: '
     { from: 'svc', i: 4, h: '누가 언제 열람했는지<br>기록으로 확인합니다', pts: ['조회 기록', '보기 요청'] }],
   one: { title: '따로 하던 일을<br>한곳에서', items: ['이력서 작성', '표현 점검', 'PDF·메일 전달', '열람 기록'] } },
 workout: { hook: '운동 기록,<br>적기만 하고<br>계신가요?', hookSub: '기록이 다음 목표를 알려 드립니다', coverSub: '어떤 운동이든, 내 몸에 맞춘 분석',
-  diff: { title: '일반적인 운동<br>기록장이 아닙니다', reasons: ['헬스·골프뿐 아니라 어떤 운동이든 직접 추가합니다', '내 나이와 인바디에 맞춰 분석합니다', '지난 기록으로 다음 목표를 추천합니다'], sum: '종목마다 다른 도구를 쓰지 않습니다' },
+  diff: { title: '일반적인 운동<br>기록장이 아닙니다', reasons: ['헬스·골프뿐 아니라 어떤 운동이든 직접 추가합니다', '내 나이와 체성분에 맞춰 분석합니다', '지난 기록으로 다음 목표를 추천합니다'], sum: '종목마다 다른 도구를 쓰지 않습니다' },
   scenes: [
     { from: 'svc', i: 0, h: '이번 주 운동량과<br>부위별 회복 상태', pts: ['주간 달성률', '부위별 회복(참고용)'] },
-    { from: 'today', h: '부위별 운동량을<br>나이·인바디와 함께 분석', pts: ['운동량 분석', '참고용 안내'] },
+    { from: 'today', h: '부위별 운동량을<br>나이·체성분과 함께 분석', pts: ['운동량 분석', '참고용 안내'] },
     { from: 'svc', i: 2, h: '지난 기록으로<br>다음 목표를 추천합니다', pts: ['추천 횟수·휴식', '자동 목표 켜고 끄기'] },
     { from: 'svc', i: 3, h: '어떤 운동이든 추가해<br>내 방식대로 기록합니다', pts: ['종목 직접 추가', '기록 방식 직접 만들기', '예: 골프 18홀'] }],
-  one: { title: '따로 쓰던 것을<br>한곳에서', items: ['모든 운동 기록', '인바디 분석', '식단 목표', '함께 운동'] } },
+  one: { title: '따로 쓰던 것을<br>한곳에서', items: ['모든 운동 기록', '체성분 분석', '식단 목표', '함께 운동'] } },
 envelope: { hook: '그분께<br>얼마를 받았는지<br>기억하시나요?', hookSub: '주고받은 경조사비를 장부로 남깁니다', coverSub: '사람별로 정리되는 경조사 장부',
   diff: { title: '일반적인 경조사<br>메모가 아닙니다', reasons: ['사람별로 주고받은 내역을 모아 보여 드립니다', '아직 갚지 못한 경조사비를 알려 드립니다', '경조사 일정을 장소와 함께 챙깁니다'], sum: '메모·엑셀·달력을 따로 쓰지 않습니다' },
   scenes: [
@@ -155,7 +155,7 @@ brand: { hook: '기록하는 앱,<br>몇 개나 쓰고<br>계신가요?', hookSu
     { svc: 'asset', from: 'svc', i: 0, h: '가계부<br>수입·지출과 남은 돈', pts: ['한 달 예산', '고정비 포함', '가진 물건의 가치'] },
     { svc: 'pet', from: 'svc', i: 0, h: '반려동물<br>오늘의 돌봄을 한 화면에', pts: ['접종·투약', '산책·그루밍', '가족과 함께'] },
     { svc: 'cv', from: 'today', h: '이력서<br>쓰는 동안 표현 점검', pts: ['문구 추천', '보기 코드', '열람 기록'] },
-    { svc: 'workout', from: 'svc', i: 0, h: '운동<br>어떤 운동이든 한곳에', pts: ['주간 달성률', '나이·인바디 분석', '목표 추천'] },
+    { svc: 'workout', from: 'svc', i: 0, h: '운동<br>어떤 운동이든 한곳에', pts: ['주간 달성률', '나이·체성분 분석', '목표 추천'] },
     { svc: 'envelope', from: 'svc', i: 2, h: '경조사<br>사람별로 주고받은 내역', pts: ['보낸·받은 합계', '장부', '일정'] },
     { svc: 'business', from: 'svc', i: 2, h: '사업<br>매출을 적으면 손익 계산', pts: ['영업이익', '손익분기점', '재고'] }],
   one: { title: '여섯 가지를<br>계정 하나로', items: ['가계부', '반려동물', '이력서', '운동', '경조사', '사업'], colors: ['#8FBFE3', '#7FD1B9', '#C0CE7A', '#F0A58F', '#D79AAE', '#E8B04B'] } },

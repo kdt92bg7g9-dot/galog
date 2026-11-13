@@ -1,19 +1,19 @@
-/* Workout — 내 신체 정보 · 인바디 누적 · 예상 소모 칼로리 · 참고용 분석
+/* Workout — 내 신체 정보 · 체성분 누적 · 예상 소모 칼로리 · 참고용 분석
    · 신체 정보는 건강 관련 정보이므로 별도 동의를 받고, 본인에게만 보이며(RLS) 커뮤니티·다른 이용자에게 절대 공개되지 않습니다. 동의 철회 시 삭제됩니다.
-   · 인바디 사진은 DATASMITH 로 보내지 않습니다. 이용자가 쓰는 외부 AI 도구로 JSON 으로 바꾼 값만 올립니다. DATASMITH 는 AI·외부 API 를 호출하지 않습니다.
+   · 체성분 사진은 DATASMITH 로 보내지 않습니다. 이용자가 쓰는 외부 AI 도구로 JSON 으로 바꾼 값만 올립니다. DATASMITH 는 AI·외부 API 를 호출하지 않습니다.
    · 칼로리와 분석은 일반적인 공개 기준으로 계산한 "추정·참고" 값이며 의학적 진단·처방이 아닙니다. */
 (function () {
   'use strict';
   var C = window.WK_CORE; if (!C) return;
   var S = C.S, esc = C.esc, ACT = C.ACT, toast = C.toast, MAIL = '<a href="mailto:admin@datasmith.co.kr">관리팀</a>';
   var REF_DATE = '2026-11-09';
-  var LIM = { weight_kg: [20, 400, '체중', 'kg'], skeletal_muscle_kg: [5, 100, '골격근량', 'kg'], body_fat_kg: [1, 200, '체지방량', 'kg'], body_fat_pct: [1, 70, '체지방률', '%'], bmi: [8, 70, 'BMI', ''], bmr_kcal: [500, 5000, '기초대사량', 'kcal'], visceral_fat_level: [1, 30, '내장지방 레벨', ''], total_body_water_l: [10, 100, '체수분', 'L'], inbody_score: [0, 150, '인바디 점수', '점'],
+  var LIM = { weight_kg: [20, 400, '체중', 'kg'], skeletal_muscle_kg: [5, 100, '골격근량', 'kg'], body_fat_kg: [1, 200, '체지방량', 'kg'], body_fat_pct: [1, 70, '체지방률', '%'], bmi: [8, 70, 'BMI', ''], bmr_kcal: [500, 5000, '기초대사량', 'kcal'], visceral_fat_level: [1, 30, '내장지방 레벨', ''], total_body_water_l: [10, 100, '체수분', 'L'], inbody_score: [0, 150, '결과지 종합 점수(기기 제공 값)', '점'],
     /* 부위별 근육량(결과지의 「부위별 근육분석」) — 좌우 균형을 보는 데만 씁니다(v3.15.16) */
     seg_right_arm_kg: [0.3, 20, '오른팔 근육량', 'kg'], seg_left_arm_kg: [0.3, 20, '왼팔 근육량', 'kg'], seg_trunk_kg: [5, 60, '몸통 근육량', 'kg'], seg_right_leg_kg: [1, 30, '오른다리 근육량', 'kg'], seg_left_leg_kg: [1, 30, '왼다리 근육량', 'kg'] };
-  var PROMPT = '첨부한 "인바디(체성분 분석) 결과지" 사진을 읽고, 아래 JSON 형식으로만 답해 주시길 바랍니다.\n'
+  var PROMPT = '첨부한 "체성분 분석 결과지" 사진을 읽고, 아래 JSON 형식으로만 답해 주시길 바랍니다.\n'
     + '- 설명, 마크다운, 코드블록 없이 JSON 하나만 출력합니다.\n- 결과지에 없거나 읽기 어려운 값은 null 로 두고, 절대 추측하지 마시길 바랍니다.\n- 숫자만 쓰고 단위는 쓰지 마시길 바랍니다.\n- 이름·ID·전화번호 등 개인 식별 정보는 절대 포함하지 마시길 바랍니다.\n- 측정일은 YYYY-MM-DD 형식입니다.\n\n'
     + '{\n  "schema": "datasmith-inbody-v1",\n  "measured_at": "YYYY-MM-DD",\n  "weight_kg": null,\n  "skeletal_muscle_kg": null,\n  "body_fat_kg": null,\n  "body_fat_pct": null,\n  "bmi": null,\n  "bmr_kcal": null,\n  "visceral_fat_level": null,\n  "total_body_water_l": null,\n  "inbody_score": null,\n  "seg_right_arm_kg": null,\n  "seg_left_arm_kg": null,\n  "seg_trunk_kg": null,\n  "seg_right_leg_kg": null,\n  "seg_left_leg_kg": null\n}';
-  var BODYMISS = '<div class="card"><h2>신체·인바디 기능을 준비하고 있습니다</h2><p class="sub">아직 준비 중입니다. 준비되면 바로 쓸 수 있습니다. 문의: ' + MAIL + '</p></div>';
+  var BODYMISS = '<div class="card"><h2>신체·체성분 기능을 준비하고 있습니다</h2><p class="sub">아직 준비 중입니다. 준비되면 바로 쓸 수 있습니다. 문의: ' + MAIL + '</p></div>';
 
   function fmt(v, d) { if (v == null || !isFinite(v)) return '-'; var m = Math.pow(10, d == null ? 1 : d); return (Math.round(v * m) / m).toLocaleString('ko-KR'); }
   function load() {
@@ -62,7 +62,7 @@
   /* ---------- 대시보드 분석(참고용, 규칙 기반) ---------- */
   function age() { var b = S.profile && S.profile.birth_year; return b ? new Date().getFullYear() - b : 0; }
   function bmrEst() {
-    var L = S.body[0] && +S.body[0].data.bmr_kcal; if (L) return { v: L, src: '인바디 값' };
+    var L = S.body[0] && +S.body[0].data.bmr_kcal; if (L) return { v: L, src: '체성분 값' };
     var p = S.profile, w = weightKg(); if (!p || !p.height_cm || !w || !p.sex || !age()) return null;
     var base = 10 * w + 6.25 * p.height_cm - 5 * age(); return { v: Math.round(base + (p.sex === 'male' ? 5 : p.sex === 'female' ? -161 : -78)), src: '추정식(Mifflin-St Jeor)' };
   }
@@ -81,7 +81,7 @@
     if (S.body[0] && P) {
       var a = S.body[0].data, b = P.data, days = Math.round((new Date(S.body[0].measured_at) - new Date(P.measured_at)) / 864e5), parts = [];
       [['weight_kg', '체중', 'kg'], ['skeletal_muscle_kg', '골격근량', 'kg'], ['body_fat_kg', '체지방량', 'kg']].forEach(function (k) { if (a[k[0]] != null && b[k[0]] != null) { var d = +a[k[0]] - +b[k[0]]; parts.push(k[1] + ' ' + (d > 0 ? '+' : '') + fmt(d) + k[2]); } });
-      if (parts.length && days > 0) out.st.push('직전 측정(' + days + '일 전) 대비: ' + parts.join(' · ') + '. 측정 시간·수분 상태에 따라 인바디 값은 흔들릴 수 있습니다.');
+      if (parts.length && days > 0) out.st.push('직전 측정(' + days + '일 전) 대비: ' + parts.join(' · ') + '. 측정 시간·수분 상태에 따라 체성분 값은 흔들릴 수 있습니다.');
     }
     var d7 = C.done().filter(function (s) { return now - new Date(s.started_at) <= 7 * 864e5; }), min7 = d7.reduce(function (a, s) { return a + (s.duration_sec || 0); }, 0) / 60, gym7 = {};
     d7.forEach(function (s) { if (s.sport === 'gym') gym7[C.dstr(s.started_at)] = 1; });
@@ -96,8 +96,8 @@
     out.di.push('식사는 채소·과일·통곡물·단백질을 고르게, 체중 조절은 급격하지 않게(주당 체중의 약 0.5~1% 이내) 하는 것이 일반적인 원칙입니다.');
     return out;
   }
-  /* ---------- 나이·인바디에 맞춘 참고 (v3.15.16, 2026-11-13 대표 지시) ----------
-     설정의 출생연도·키·몸무게·성별과 최근 인바디 값으로, 운동량 분석·회복·몸 분석에 함께 쓰는 「신경 쓸 점」을 만듭니다.
+  /* ---------- 나이·체성분에 맞춘 참고 (v3.15.16, 2026-11-13 대표 지시) ----------
+     설정의 출생연도·키·몸무게·성별과 최근 체성분 값으로, 운동량 분석·회복·신체 분석에 함께 쓰는 「신경 쓸 점」을 만듭니다.
      · 나이대 기준: WHO 신체활동 지침(2020) — 청소년 매일 60분, 성인 주 150~300분 + 근력 주 2일, 65세 이상은 균형·근력 운동 주 3일 이상.
      · 회복 시간 보정(ageMul): 나이가 들수록 회복이 느려지는 경향을 반영한 추정값(50세 이상 1.15배, 65세 이상 1.3배). 개인차가 큽니다.
      · 좌우 근육량 차이는 10% 이상일 때만 알립니다(측정 오차를 고려한 보수적 기준). 의학적 판단이 아닙니다. */
@@ -126,7 +126,7 @@
       [['seg_right_arm_kg', 'seg_left_arm_kg', '팔', '한 팔씩 하는 운동(덤벨 컬, 한 팔 로우 등)'], ['seg_right_leg_kg', 'seg_left_leg_kg', '다리', '한 다리씩 하는 운동(런지, 스플릿 스쿼트 등)']].forEach(function (x) {
         var r = +L[x[0]], l = +L[x[1]]; if (!(r > 0 && l > 0)) return;
         var d = Math.abs(r - l) / Math.max(r, l) * 100; if (d < 10) return;
-        out.push({ k: '좌우 균형', part: x[2], t: (r < l ? '오른' : '왼') + x[2] + ' 근육량이 반대쪽보다 ' + Math.round(d) + '% 적습니다(인바디 ' + (S.body[0].measured_at || '') + '). ' + x[3] + '을 넣고 약한 쪽부터 시작해 같은 횟수를 맞추면 균형에 도움이 됩니다.' });
+        out.push({ k: '좌우 균형', part: x[2], t: (r < l ? '오른' : '왼') + x[2] + ' 근육량이 반대쪽보다 ' + Math.round(d) + '% 적습니다(체성분 ' + (S.body[0].measured_at || '') + '). ' + x[3] + '을 넣고 약한 쪽부터 시작해 같은 횟수를 맞추면 균형에 도움이 됩니다.' });
       });
     }
     return out;
@@ -149,7 +149,7 @@
     var fat = Math.round(tgt * R.fatShare / R.kcalPerG.f), carb = Math.max(0, Math.round((tgt - pMid * R.kcalPerG.p - fat * R.kcalPerG.f) / R.kcalPerG.c));
     return { bmr: bm, w: w, act: act, auto: ak === 'auto', g: g, tdee: tdee, tgt: tgt, floored: floored, pLo: pLo, pHi: pHi, pMid: pMid, fat: fat, carb: carb, delta: tgt - tdee };
   }
-  /* 내 나이·인바디로 본 목표 참고(자동으로 바꾸지 않고 안내만 합니다 — 선택은 이용자가 직접) (v3.15.19) */
+  /* 내 나이·체성분으로 본 목표 참고(자동으로 바꾸지 않고 안내만 합니다 — 선택은 이용자가 직접) (v3.15.19) */
   function goalHint(cur) {
     var p = S.profile, w = weightKg(), L = S.body[0] && S.body[0].data, P = S.body[1] && S.body[1].data, a = age(), h = p && +p.height_cm, out = [];
     if (!p) return '';
@@ -164,7 +164,7 @@
     else if (a >= 50) out.push(a + '세 — 근육을 지키려면 단백질을 끼니마다 고르게 나눠 먹는 것이 도움이 됩니다.');
     if (cur === 'cut' && (bmi && bmi < 18.5)) out.push('지금 고른 「체중 줄이기」는 저체중 범위에서는 권하지 않습니다.');
     if (!out.length) return '';
-    return '<div class="pls" data-ds-new="2026-11-13" style="display:block;margin-top:10px"><p class="sub" style="margin:0 0 4px;font-weight:700">내 나이·인바디로 본 참고' + (sug && sug !== cur ? '' : '') + '</p>' + out.map(function (t) { return '<p class="sub" style="margin:2px 0">· ' + esc(t) + '</p>'; }).join('') + '<p class="sub" style="margin:4px 0 0;opacity:.8">목표는 자동으로 바꾸지 않습니다. 질환이 있거나 임신 중이면 맞지 않을 수 있습니다.</p></div>';
+    return '<div class="pls" data-ds-new="2026-11-13" style="display:block;margin-top:10px"><p class="sub" style="margin:0 0 4px;font-weight:700">내 나이·체성분으로 본 참고' + (sug && sug !== cur ? '' : '') + '</p>' + out.map(function (t) { return '<p class="sub" style="margin:2px 0">· ' + esc(t) + '</p>'; }).join('') + '<p class="sub" style="margin:4px 0 0;opacity:.8">목표는 자동으로 바꾸지 않습니다. 질환이 있거나 임신 중이면 맞지 않을 수 있습니다.</p></div>';
   }
   function goalCard() {
     var R = window.WK_REF; if (!R || !S.profile) return '';
@@ -181,7 +181,7 @@
       + '<div class="mns" style="margin-top:12px">' + mini2('단백질', r.pLo + '~' + r.pHi, 'g') + mini2('지방', r.fat, 'g') + mini2('탄수화물', r.carb, 'g') + '</div>'
       + '<p class="sub" style="margin-top:8px">' + esc(r.g.note) + (r.floored ? ' 이번 목표는 기초대사량보다 낮아질 수 있어 기초대사량으로 맞췄습니다.' : '') + ' 탄수화물은 단백질 ' + r.pMid + 'g·지방을 뺀 나머지입니다.</p>'
       + '<details class="dt"><summary>계산식 보기</summary><div class="sub" style="line-height:1.9;margin-top:8px">'
-      + '① 기초대사량(BMR) = 10 × 체중(' + fmt(r.w) + 'kg) + 6.25 × 키 − 5 × 나이 + (남 +5 / 여 −161 / 선택 안 함 −78)' + (r.bmr.src === '인바디 값' ? '<br>　→ 인바디에서 읽은 기초대사량 ' + r.bmr.v.toLocaleString('ko-KR') + 'kcal을 대신 씁니다' : ' = <b>' + r.bmr.v.toLocaleString('ko-KR') + 'kcal</b>') + '<br>'
+      + '① 기초대사량(BMR) = 10 × 체중(' + fmt(r.w) + 'kg) + 6.25 × 키 − 5 × 나이 + (남 +5 / 여 −161 / 선택 안 함 −78)' + (r.bmr.src === '체성분 값' ? '<br>　→ 체성분에서 읽은 기초대사량 ' + r.bmr.v.toLocaleString('ko-KR') + 'kcal을 대신 씁니다' : ' = <b>' + r.bmr.v.toLocaleString('ko-KR') + 'kcal</b>') + '<br>'
       + '② 하루 필요 에너지(TDEE) = BMR × 활동계수(' + r.act.f + ', ' + esc(r.act.label) + ') = <b>' + r.tdee.toLocaleString('ko-KR') + 'kcal</b><br>'
       + '③ 목표 칼로리 = TDEE × (1 ' + (r.g.adj >= 0 ? '+' : '−') + ' ' + Math.abs(Math.round(r.g.adj * 100)) + '%) = <b>' + r.tgt.toLocaleString('ko-KR') + 'kcal</b> (BMR 아래로는 내려가지 않습니다)<br>'
       + '④ 단백질 = 체중 × ' + r.g.protein[0] + '~' + r.g.protein[1] + 'g · 지방 = 목표 칼로리의 ' + Math.round(R.fatShare * 100) + '% ÷ 9kcal · 탄수화물 = 나머지 ÷ 4kcal<br>'
@@ -214,7 +214,7 @@
   }
   function dash() {
     if (!S.ext.body) return '';
-    if (!S.profile) return '<div class="card"><h2 data-fold-label="몸 분석">내 몸 분석 (참고용)</h2><p class="sub">설정에서 키·몸무게·성별을 적으면 예상 소모 칼로리와 참고용 분석을 보여 드립니다. (선택 · 별도 동의 후 저장)</p><button class="btn" data-act="tab" data-v="set">설정으로 가기</button></div>';
+    if (!S.profile) return '<div class="card"><h2 data-fold-label="신체 분석">신체 분석 (참고용)</h2><p class="sub">설정에서 키·몸무게·성별을 적으면 예상 소모 칼로리와 참고용 분석을 보여 드립니다. (선택 · 별도 동의 후 저장)</p><button class="btn" data-act="tab" data-v="set">설정으로 가기</button></div>';
     var a = analysis(), p = S.profile, w = weightKg(), L = S.body[0] && S.body[0].data, P = S.body[1] && S.body[1].data, h = +p.height_cm;
     var bmi = L && L.bmi ? +L.bmi : (h && w ? w / Math.pow(h / 100, 2) : 0), bm = bmrEst(), now = Date.now();
     var d7 = C.done().filter(function (x) { return now - new Date(x.started_at) <= 7 * 864e5; }), min7 = d7.reduce(function (t, x) { return t + (x.duration_sec || 0); }, 0) / 60, g7 = {};
@@ -250,10 +250,10 @@
     }
     diH += '<div class="sgg4">' + [['lf', '채소'], ['fr', '과일'], ['gr', '통곡물'], ['eg', '단백질']].map(function (x) { return '<div class="fd">' + ic(x[0]) + '<span>' + x[1] + '</span></div>'; }).join('') + '</div><div class="sgs2" style="text-align:center;margin:-2px 0 10px">네 가지를 고르게</div>';
     diH += sgc('bl', w ? '주당 ' + fmt(w * 0.005, 1) + '~' + fmt(w * 0.01, 1) + '<small>kg 이내</small>' : '주당 체중의 0.5~1%', '체중 조절 속도', '급격하지 않게 (주당 체중의 약 0.5~1%)');
-    return '<div class="card bd"><h2 data-fold-label="몸 분석">내 몸 분석 <span class="chp" style="background:transparent;color:var(--mid);border-color:var(--hair2)">참고용</span></h2>'
+    return '<div class="card bd"><h2 data-fold-label="신체 분석">신체 분석 <span class="chp" style="background:transparent;color:var(--mid);border-color:var(--hair2)">참고용</span></h2>'
       + (tiles ? '<div class="tg">' + tiles + '</div>' : '') + (gg ? '<div class="bsec"><h3 class="sec">내 지표 위치</h3>' + gg + '</div>' : '')
       + '<div class="bsec"><h3 class="sec">이번 주 활동</h3>' + pgs + '</div>'
-      + (function () { var tp = tips(); return tp.length ? '<div class="bsec" data-ds-new="2026-11-13"><h3 class="sec">내 나이·인바디에 맞춘 참고</h3><ul class="ldt" style="border-top:0;padding-top:0;margin-top:6px">' + tp.map(function (x) { return '<li><b>' + esc(x.k) + '</b> — ' + esc(x.t) + '</li>'; }).join('') + '</ul></div>' : ''; })()
+      + (function () { var tp = tips(); return tp.length ? '<div class="bsec" data-ds-new="2026-11-13"><h3 class="sec">내 나이·체성분에 맞춘 참고</h3><ul class="ldt" style="border-top:0;padding-top:0;margin-top:6px">' + tp.map(function (x) { return '<li><b>' + esc(x.k) + '</b> — ' + esc(x.t) + '</li>'; }).join('') + '</ul></div>' : ''; })()
       + '<div class="bsec"><h3 class="sec">운동 제안 (일반 기준)</h3>' + exH + '</div>'
       + goalCard()
       + '<div class="bsec"><h3 class="sec">식단 제안 (일반 원칙)</h3>' + diH + '</div>'
@@ -267,17 +267,17 @@
     var sx = p && p.sex || '';
     h += '<div class="fld"><label for="bd-sex">성별</label><select class="sel" id="bd-sex"><option value="">선택 안 함</option>' + [['male', '남성'], ['female', '여성'], ['other', '기타·답하고 싶지 않음']].map(function (o) { return '<option value="' + o[0] + '"' + (sx === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div>';
     h += '<div class="bd3"><div class="fld"><label for="bd-h">키 (cm)</label><input class="in" id="bd-h" inputmode="decimal" value="' + (p && p.height_cm || '') + '"></div><div class="fld"><label for="bd-w">몸무게 (kg)</label><input class="in" id="bd-w" inputmode="decimal" value="' + (p && p.weight_kg || '') + '"></div><div class="fld"><label for="bd-y">출생연도</label><input class="in" id="bd-y" inputmode="numeric" maxlength="4" placeholder="1990" value="' + (p && p.birth_year || '') + '"></div></div>';
-    if (!p) h += '<div class="warn"><b>건강 관련 정보 수집·이용 동의</b><ul><li>성별·키·몸무게·출생연도·인바디 수치는 <b>건강 관련 정보</b>입니다.</li><li>목적: 예상 소모 칼로리 계산, 참고용 분석 표시. <b>본인 계정에서만</b> 보이며 커뮤니티·다른 이용자·관리팀에 공개되지 않습니다.</li><li>저장 위치: 데이터 저장 업체 Supabase의 아일랜드(유럽연합) 서버(개인정보 처리방침 제10조).</li><li>보관: 삭제할 때까지. 언제든 아래 「신체 정보 모두 삭제」로 철회하면 즉시 삭제됩니다. 동의를 거부할 권리가 있으며, 동의하지 않아도 다른 기능은 그대로 쓸 수 있습니다.</li></ul><label class="chk"><input type="checkbox" id="bd-consent"><span>위 내용을 확인했고 건강 관련 정보 수집·이용에 동의합니다.</span></label></div>';
+    if (!p) h += '<div class="warn"><b>건강 관련 정보 수집·이용 동의</b><ul><li>성별·키·몸무게·출생연도·체성분 수치는 <b>건강 관련 정보</b>입니다.</li><li>목적: 예상 소모 칼로리 계산, 참고용 분석 표시. <b>본인 계정에서만</b> 보이며 커뮤니티·다른 이용자·관리팀에 공개되지 않습니다.</li><li>저장 위치: 데이터 저장 업체 Supabase의 아일랜드(유럽연합) 서버(개인정보 처리방침 제10조).</li><li>보관: 삭제할 때까지. 언제든 아래 「신체 정보 모두 삭제」로 철회하면 즉시 삭제됩니다. 동의를 거부할 권리가 있으며, 동의하지 않아도 다른 기능은 그대로 쓸 수 있습니다.</li></ul><label class="chk"><input type="checkbox" id="bd-consent"><span>위 내용을 확인했고 건강 관련 정보 수집·이용에 동의합니다.</span></label></div>';
     h += '<button class="btn pri" data-act="bdSave" style="width:100%;margin-top:4px">' + (p ? '저장' : '동의하고 저장') + '</button></div>';
     if (!p) return h;
-    h += '<div class="card"><div class="wkh"><h2>인바디 기록</h2><details class="wki"><summary aria-label="자세히">i</summary><p class="sub">인바디 결과지 <b>사진은 DATASMITH 로 보내지 않습니다.</b> 명령어를 복사해 내가 쓰는 ChatGPT·Claude 등의 AI 도구에 사진과 함께 붙여 넣으면 JSON 이 나옵니다. 그 JSON 을 붙여 넣거나 파일(.json)로 올려 주시길 바랍니다. 사진 속 이름·ID 같은 개인정보가 AI 도구에 전달되지 않도록 주의하고, 그 도구의 약관과 개인정보 정책은 직접 확인해 주시길 바랍니다. 올린 사진은 그 AI 서비스의 정책(학습 활용·해외 저장 등)을 따릅니다. 같은 날짜로 올리면 그 날 기록을 덮어씁니다. AI 가 읽은 값은 틀릴 수 있으니 결과지와 맞는지 확인해 주시길 바랍니다.</p></details></div>';
+    h += '<div class="card"><div class="wkh"><h2>체성분 기록</h2><details class="wki"><summary aria-label="자세히">i</summary><p class="sub">체성분 검사 결과지 <b>사진은 DATASMITH 로 보내지 않습니다.</b> 명령어를 복사해 내가 쓰는 ChatGPT·Claude 등의 AI 도구에 사진과 함께 붙여 넣으면 JSON 이 나옵니다. 그 JSON 을 붙여 넣거나 파일(.json)로 올려 주시길 바랍니다. 사진 속 이름·ID 같은 개인정보가 AI 도구에 전달되지 않도록 주의하고, 그 도구의 약관과 개인정보 정책은 직접 확인해 주시길 바랍니다. 올린 사진은 그 AI 서비스의 정책(학습 활용·해외 저장 등)을 따릅니다. 같은 날짜로 올리면 그 날 기록을 덮어씁니다. AI 가 읽은 값은 틀릴 수 있으니 결과지와 맞는지 확인해 주시길 바랍니다.</p></details></div>';
     h += '<ol class="bdst"><li><span>AI 도구에 사진과 함께 붙여 넣을 명령어</span><button class="btn sm" data-act="bdCopy">명령어 복사</button></li><li><span>AI 가 알려 준 결과(JSON)</span><label class="btn sm" for="bd-file">파일 올리기</label><input type="file" id="bd-file" accept="application/json,.json" hidden></li></ol>';
     h += '<details class="bdmore"><summary>명령어 보기</summary><textarea class="in" id="bd-pr" rows="7" readonly aria-label="AI 명령어" style="font-size:12px;line-height:1.5;margin-top:8px">' + esc(PROMPT) + '</textarea></details>';
     h += '<div class="fld" style="margin-top:10px"><label for="bd-paste">또는 결과 붙여넣기</label><textarea class="in" id="bd-paste" rows="3" maxlength="60000" placeholder="AI 도구가 알려 준 JSON" style="font-size:12px;line-height:1.5"></textarea></div><button class="btn pri" data-act="bdPaste" style="width:100%">붙여넣은 값 저장</button>';
     h += S.body.length ? '<div class="list" style="margin-top:8px">' + S.body.slice(0, 30).map(function (b) {
-      var d = b.data; return '<div class="li"><div><b>' + esc(b.measured_at) + '</b><div class="sub">' + [d.weight_kg != null ? '체중 ' + fmt(d.weight_kg) + 'kg' : '', d.skeletal_muscle_kg != null ? '골격근 ' + fmt(d.skeletal_muscle_kg) + 'kg' : '', d.body_fat_pct != null ? '체지방률 ' + fmt(d.body_fat_pct) + '%' : '', d.inbody_score != null ? d.inbody_score + '점' : ''].filter(Boolean).join(' · ') + '</div></div><button class="btn sm dng" data-act="bdDel" data-v="' + b.id + '">삭제</button></div>';
+      var d = b.data; return '<div class="li"><div><b>' + esc(b.measured_at) + '</b><div class="sub">' + [d.weight_kg != null ? '체중 ' + fmt(d.weight_kg) + 'kg' : '', d.skeletal_muscle_kg != null ? '골격근 ' + fmt(d.skeletal_muscle_kg) + 'kg' : '', d.body_fat_pct != null ? '체지방률 ' + fmt(d.body_fat_pct) + '%' : '', d.inbody_score != null ? '결과지 점수 ' + d.inbody_score + '점' : ''].filter(Boolean).join(' · ') + '</div></div><button class="btn sm dng" data-act="bdDel" data-v="' + b.id + '">삭제</button></div>';
     }).join('') + '</div>' : '<p class="sub">아직 올린 기록이 없습니다.</p>';
-    h += '</div><div class="card dzc"><div class="dz"><div><b>신체 정보 모두 삭제</b><span>동의 철회 · 인바디 기록 포함 · 되돌릴 수 없습니다</span></div><button class="btn sm dng" data-act="bdWipe">삭제</button></div></div>';
+    h += '</div><div class="card dzc"><div class="dz"><div><b>신체 정보 모두 삭제</b><span>동의 철회 · 체성분 기록 포함 · 되돌릴 수 없습니다</span></div><button class="btn sm dng" data-act="bdWipe">삭제</button></div></div>';
     return h;
   }
   function num(id, lo, hi, name) {
@@ -328,7 +328,7 @@
   function onText(txt) {
     {
       var r = parseInbody(txt); if (r.err) return toast(r.err, true);
-      C.confirmDlg('인바디 기록 저장', r.rows.length + '건(' + r.rows.map(function (x) { return x.measured_at; }).slice(0, 3).join(', ') + (r.rows.length > 3 ? ' 외' : '') + ')을 저장하시겠습니까? 같은 날짜 기록은 덮어씁니다. 수치가 결과지와 맞는지 확인해 주시길 바랍니다.', '저장').then(function (ok) {
+      C.confirmDlg('체성분 기록 저장', r.rows.length + '건(' + r.rows.map(function (x) { return x.measured_at; }).slice(0, 3).join(', ') + (r.rows.length > 3 ? ' 외' : '') + ')을 저장하시겠습니까? 같은 날짜 기록은 덮어씁니다. 수치가 결과지와 맞는지 확인해 주시길 바랍니다.', '저장').then(function (ok) {
         if (!ok) return;
         S.sb.from('wk_body_logs').upsert(r.rows.map(function (x) { return { user_id: S.uid, measured_at: x.measured_at, data: x.data }; }), { onConflict: 'user_id,measured_at' }).then(function (q) {
           if (q.error) return toast('저장하지 못했습니다 — ' + q.error.message, true);
@@ -347,7 +347,7 @@
   function bindFile() { var r = document.getElementById('app'); if (!r || r.__bdf) return; r.__bdf = 1; r.addEventListener('change', function (e) { if (e.target && e.target.id === 'bd-file') { var f = e.target.files && e.target.files[0]; if (f) onFile(f); e.target.value = ''; } }); }
   document.addEventListener('DOMContentLoaded', bindFile); bindFile();
   ACT.bdDel = function (b) {
-    var id = b.getAttribute('data-v'); C.confirmDel('이 인바디 기록').then(function (ok) {
+    var id = b.getAttribute('data-v'); C.confirmDel('이 체성분 기록').then(function (ok) {
       if (!ok) return; S.sb.from('wk_body_logs').delete().eq('id', id).then(function (r) { if (r.error) return toast('삭제하지 못했습니다 — ' + r.error.message, true); S.body = S.body.filter(function (x) { return x.id !== id; }); toast('삭제했습니다'); C.render(); });
     });
   };
