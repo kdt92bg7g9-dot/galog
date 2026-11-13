@@ -11,10 +11,22 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
       + '#ds-qadd .g{display:grid;grid-template-columns:1fr 1fr;gap:10px}'
       + '#ds-qadd button{display:flex;align-items:center;gap:10px;min-height:60px;padding:10px 14px;border-radius:16px;border:1.5px solid var(--u-hair2,var(--hair2,rgba(127,127,127,.3)));background:var(--u-surf,var(--surf,transparent));color:var(--u-ink,var(--ink,inherit));font:inherit;font-size:15.5px;font-weight:700;line-height:1.3;text-align:left;word-break:keep-all;cursor:pointer;-webkit-tap-highlight-color:transparent}'
       + '#ds-qadd button i{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:10px;font-style:normal;font-size:20px;font-weight:600;line-height:1;background:var(--u-acc,var(--gold,#C3B4F2));color:var(--u-on,var(--goldink,#1A1306))}'
+      + '#ds-qadd .rs{width:100%;min-height:64px;margin-bottom:14px;padding:12px 16px;border-color:var(--u-acc,var(--gold,#C3B4F2));background:var(--u-soft,transparent)}#ds-qadd .rs .rt{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}#ds-qadd .rs b{font-size:16px}#ds-qadd .rs small{font-size:12.5px;font-weight:500;color:var(--u-mid,var(--mid,inherit))}#ds-qadd .rs .go{font-size:20px;opacity:.7}'
       + '#ds-qadd button:active{transform:scale(.98)}#ds-qadd button:focus-visible{outline:2px solid var(--u-acc,var(--gold));outline-offset:2px}'
       + 'html[data-ds-brand=asset] #ds-qadd{max-width:848px;margin:12px auto 16px;padding:0 16px;box-sizing:border-box}'
       + '@media (max-width:340px){#ds-qadd .g{grid-template-columns:1fr}}@media (prefers-reduced-motion:reduce){#ds-qadd button:active{transform:none}}';
     document.head.appendChild(st);
+  }
+  /* 「이어서 하기」(2026-11-13 대표 지시 — 홈의 「이어서 기록하기」와 같은 방식): 이 서비스에서 마지막으로 누른 등록 기능을 이 기기에 기억해
+     대시보드 맨 위에 큰 단추로 보여 줍니다. 기억하는 것은 기능 이름과 시각뿐(기록 내용 없음). */
+  var RK = 'ds.resume.' + svc;
+  function remember(v) { try { var it = items().filter(function (x) { return x[1] === v; })[0]; if (it) localStorage.setItem(RK, JSON.stringify({ v: v, l: it[0], t: Date.now() })); } catch (e) {} }
+  window.DS_QADD_REMEMBER = window.DS_QADD_REMEMBER || {}; window.DS_QADD_REMEMBER[svc] = remember;
+  function resumeHtml() {
+    var r = null; try { r = JSON.parse(localStorage.getItem(RK) || 'null'); } catch (e) {}
+    if (!r || !items().some(function (x) { return x[1] === r.v; })) return '';
+    var days = Math.floor((Date.now() - (+r.t || 0)) / 864e5), when = days <= 0 ? '오늘' : days === 1 ? '어제' : days + '일 전';
+    return '<button type="button" class="rs" data-qv="' + r.v + '"><span class="rt"><b>' + r.l + ' 이어서 하기</b><small>' + when + ' 마지막으로 쓰셨습니다</small></span><span class="go" aria-hidden="true">›</span></button>';
   }
   function place() {
     var box = document.getElementById('ds-qadd'), on = false, a = null;
@@ -22,9 +34,10 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
     if (!on || !a || !a.parentNode) { if (box) box.remove(); return; }
     if (!box) {
       box = document.createElement('section'); box.id = 'ds-qadd'; box.setAttribute('aria-label', '빠른 등록'); box.setAttribute('data-ds-new', '2026-11-13');
-      box.innerHTML = '<h3>무엇을 기록하시겠습니까?</h3><div class="g">' + items().map(function (it) { return '<button type="button" data-qv="' + it[1] + '"><i aria-hidden="true">+</i>' + it[0] + '</button>'; }).join('') + '</div>';
-      box.addEventListener('click', function (e) { var b = e.target.closest('[data-qv]'); if (b) go(b.getAttribute('data-qv')); });
+      box.innerHTML = '<div class="rsw"></div><h3>무엇을 기록하시겠습니까?</h3><div class="g">' + items().map(function (it) { return '<button type="button" data-qv="' + it[1] + '"><i aria-hidden="true">+</i>' + it[0] + '</button>'; }).join('') + '</div>';
+      box.addEventListener('click', function (e) { var b = e.target.closest('[data-qv]'); if (b) { var v = b.getAttribute('data-qv'); remember(v); go(v); } });
     }
+    var rw = box.querySelector('.rsw'), rh = resumeHtml(); if (rw && rw.__h !== rh) { rw.__h = rh; rw.innerHTML = rh; }
     if (a.nextSibling !== box) a.parentNode.insertBefore(box, a.nextSibling);
   }
   var t = 0; function q() { if (!t) t = setTimeout(function () { t = 0; place(); }, 120); }
@@ -100,7 +113,7 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
   function mount() { if (document.body && !box.parentNode) document.body.appendChild(box); }
   function setOpen(o) { box.classList.toggle('open', !!o); box.querySelector('.fb').setAttribute('aria-expanded', o ? 'true' : 'false'); }
   box.addEventListener('click', function (e) {
-    var it = e.target.closest('.fm button'); if (it) { setOpen(false); CFG.go(it.getAttribute('data-v')); return; }
+    var it = e.target.closest('.fm button'); if (it) { setOpen(false); try { window.DS_QADD_REMEMBER && window.DS_QADD_REMEMBER[SVC] && window.DS_QADD_REMEMBER[SVC](it.getAttribute('data-v')); } catch (x) {} CFG.go(it.getAttribute('data-v')); return; }
     if (e.target.closest('.fb')) {
       /* v3.13.2 시안: ＋ 를 누르면 작은 메뉴 대신 「입력」 화면으로 바로 가요(입력 탭이 없을 때만 예전 방식) */
       var tb = null, bs = document.querySelectorAll('.tabs button,.ds-tabs button');

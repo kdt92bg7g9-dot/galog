@@ -222,3 +222,4 @@ details[open]>summary .ar-i{opacity:1;color:var(--u-acc,#0F4A3F)}
 .sf-do-g .sf-big{flex-direction:column;align-items:flex-start;gap:8px;min-height:112px}
 @media (max-width:340px){.sf-do-g{grid-template-columns:1fr}.sf-do-g .sf-big{flex-direction:row;min-height:68px}}
 @media (prefers-reduced-motion:reduce){.sf-big:active{transform:none}}
+.sf-resume{margin-bottom:12px;border-color:var(--u-acc,var(--accent));background:var(--u-soft,transparent)}
