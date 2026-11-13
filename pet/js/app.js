@@ -360,7 +360,8 @@ const NAV = [
   { k: 'report', label: '건강 보고서', en: 'REPORT' },
   { k: 'visits', label: '내원 기록', en: 'VISITS' },
   { k: 'activity', label: '산책·활동', en: 'ACTIVITY' },
-  { k: 'log', label: '급여·행동', en: 'LOG' },
+  { k: 'log', label: '급여', en: 'FEED' },
+  { k: 'behavior', label: '행동', en: 'BEHAVIOR' },
   { k: 'scan', label: '성분 분석', en: 'SCAN' },
   { k: 'community', label: '커뮤니티', en: 'COMMUNITY' },
   { k: 'party', label: '산책 파티', en: 'PARTY' },
@@ -387,11 +388,11 @@ function renderRail() {
     share: (S.members || []).length || '', profile: '',
     visits: (S.visits || []).length || ''
   };
-  const NAV_IC = {"today": "M3 10.5 10 4l7 6.5V17a1 1 0 0 1-1 1h-4v-5H8v5H4a1 1 0 0 1-1-1z", "health": "M3 10h3l2-4 3 8 2-4h4", "visits": "M4 4h12v12H4zM10 7v6M7 10h6", "activity": "M3 14l4-5 3 3 4-6 3 4", "log": "M3 10h14a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zM7 6c0-1 1-1 1-2M12 6c0-1 1-1 1-2", "water": "M10 3s5 5.5 5 9a5 5 0 0 1-10 0c0-3.5 5-9 5-9z", "meds": "M5.5 14.5l9-9a3 3 0 0 1 4.2 4.2l-9 9a3 3 0 0 1-4.2-4.2zM9.8 10.2l4.2 4.2", "groom": "M10 3c2.6 3.2 4.5 5.6 4.5 8a4.5 4.500 0 0 1-9 0c0-2.4 1.900-4.800 4.500-8zM4 17h12", "report": "M4 16v-6m6 6V4m6 12v-4", "scan": "M9 3a6 6 0 1 0 0 12A6 6 0 0 0 9 3zM13.5 13.5 17 17", "food": "M10 3c1 3 4 4 4 8a4 4 0 0 1-8 0c0-2 1-3 2-4 0 1 1 2 2 2 0-2-1-3 0-6z", "community": "M4 5h12v8H9l-3 3v-3H4z", "party": "M6 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM14 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM1.5 16c0-2.8 2-4.5 4.5-4.5s4.5 1.7 4.5 4.5M9.5 16c0-2.8 2-4.5 4.5-4.5s4.5 1.7 4.5 4.5", "share": "M7.5 9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM2.5 16c0-3 2.2-4.5 5-4.5s5 1.5 5 4.5M14 8.5a2 2 0 1 0 0-4M14.5 11.8c2 .3 3 1.6 3 4.2", "profile": "M10 16s-6-3.6-6-8a3.2 3.2 0 0 1 6-1.5A3.2 3.2 0 0 1 16 8c0 4.4-6 8-6 8z", "bulk": "M10 3l7 3.5-7 3.5-7-3.5zM3 10l7 3.5 7-3.5M3 13.5 10 17l7-3.5"};
+  const NAV_IC = {"today": "M3 10.5 10 4l7 6.5V17a1 1 0 0 1-1 1h-4v-5H8v5H4a1 1 0 0 1-1-1z", "health": "M3 10h3l2-4 3 8 2-4h4", "visits": "M4 4h12v12H4zM10 7v6M7 10h6", "activity": "M3 14l4-5 3 3 4-6 3 4", "log": "M3 10h14a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zM7 6c0-1 1-1 1-2M12 6c0-1 1-1 1-2", "behavior": "M10 16.500c-3 0-5-1.700-5-3.800 0-2 2.200-3.700 5-3.700s5 1.700 5 3.700c0 2.100-2 3.800-5 3.800zM5.500 7.500a1.300 1.600 0 1 0 0-3.200 1.300 1.600 0 0 0 0 3.200zM14.500 7.500a1.300 1.600 0 1 0 0-3.200 1.300 1.600 0 0 0 0 3.200zM8.500 5a1.300 1.600 0 1 0 0-3.200A1.300 1.600 0 0 0 8.500 5zM11.500 5a1.300 1.600 0 1 0 0-3.200 1.300 1.600 0 0 0 0 3.200z", "water": "M10 3s5 5.5 5 9a5 5 0 0 1-10 0c0-3.5 5-9 5-9z", "meds": "M5.5 14.5l9-9a3 3 0 0 1 4.2 4.2l-9 9a3 3 0 0 1-4.2-4.2zM9.8 10.2l4.2 4.2", "groom": "M10 3c2.6 3.2 4.5 5.6 4.5 8a4.5 4.500 0 0 1-9 0c0-2.4 1.900-4.800 4.500-8zM4 17h12", "report": "M4 16v-6m6 6V4m6 12v-4", "scan": "M9 3a6 6 0 1 0 0 12A6 6 0 0 0 9 3zM13.5 13.5 17 17", "food": "M10 3c1 3 4 4 4 8a4 4 0 0 1-8 0c0-2 1-3 2-4 0 1 1 2 2 2 0-2-1-3 0-6z", "community": "M4 5h12v8H9l-3 3v-3H4z", "party": "M6 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM14 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM1.5 16c0-2.8 2-4.5 4.5-4.5s4.5 1.7 4.5 4.5M9.5 16c0-2.8 2-4.5 4.5-4.5s4.5 1.7 4.5 4.5", "share": "M7.5 9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM2.5 16c0-3 2.2-4.5 5-4.5s5 1.5 5 4.5M14 8.5a2 2 0 1 0 0-4M14.5 11.8c2 .3 3 1.6 3 4.2", "profile": "M10 16s-6-3.6-6-8a3.2 3.2 0 0 1 6-1.5A3.2 3.2 0 0 1 16 8c0 4.4-6 8-6 8z", "bulk": "M10 3l7 3.5-7 3.5-7-3.5zM3 10l7 3.5 7-3.5M3 13.5 10 17l7-3.5"};
   const navIcon = k => `<svg class="nav-ic" width="19" height="19" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="${NAV_IC[k] || ''}" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const NAV_GROUPS = [
     ['Overview', ['today']],
-    ['Records', ['health', 'visits', 'activity', 'log', 'water', 'meds', 'groom']],
+    ['Records', ['health', 'visits', 'activity', 'log', 'behavior', 'water', 'meds', 'groom']],
     ['Insight', ['report', 'scan', 'food']],
     ['Community', ['community', 'party', 'share']],
     ['System', ['profile', 'bulk']]
@@ -442,6 +443,7 @@ function render() {
   else if (S.route === 'activity') v.innerHTML = viewActivity();
   else if (S.route === 'share') v.innerHTML = viewShare();
   else if (S.route === 'log') v.innerHTML = viewLog();
+  else if (S.route === 'behavior') v.innerHTML = viewBehavior();
   else if (S.route === 'scan') v.innerHTML = viewScan();
   else if (S.route === 'bulk') v.innerHTML = (window.DS_PET_BULK ? window.DS_PET_BULK.view() : '');
   else if (S.route === 'water') v.innerHTML = (window.DS_PET_INTAKE ? window.DS_PET_INTAKE.viewWater() : '');
@@ -741,6 +743,21 @@ function dayStrip() {
   return h + '</div>';
 }
 
+/* 행동 기록 화면 — 급여와 따로 둡니다(2026-11-13 대표 지시: 「급여·행동」을 둘로 나눔) */
+function viewBehavior() {
+  const B = window.PetBehavior; if (!B) return '';
+  return `
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Behavior · ${(S.behaviors || []).length} records</div>
+      <h1>긁거나 핥는 모습을 본 그때 바로.</h1>
+      <p class="ph-sub">단추 한 번으로 시각을 남기고, 부위와 정도를 고릅니다. 급여 기록과 함께 보아 의심되는 성분을 참고로 알려 드립니다.</p>
+    </div>
+  </div>
+  ${B.quickRow()}
+  ${B.homeCard()}
+  <div class="row" style="gap:10px;margin-top:14px;flex-wrap:wrap"><button class="btn btn-line" data-bh="history">전체 기록 보기</button><button class="btn btn-line" data-act="route" data-v="log">급여 기록으로 가기</button></div>`;
+}
 function viewLog() {
   const all = logsOfDay(selDay);
   const list = filterType === '전체' ? all : all.filter(l => l.type === filterType);
@@ -763,8 +780,6 @@ function viewLog() {
     </div>
     <div class="ph-right"><button class="btn btn-primary" data-act="quick-add">＋ 한 끼 기록</button></div>
   </div>
-
-  ${window.PetBehavior ? window.PetBehavior.quickRow() : ''}
 
   <div class="stat-tiles" style="margin-bottom:14px">
     <div class="tile"><div class="k">최근 7일 급여</div><div class="v">${week.length}<small>건</small></div><div class="d">하루 평균 ${(week.length / 7).toFixed(1)}건</div></div>
@@ -3904,7 +3919,7 @@ function viewActivity() {
    ========================================================= */
 function activityFeed(n) {
   const items = [];
-  (S.behaviors || []).forEach(b => items.push({ ts: b.ts, who: b.by || '나', what: '행동', detail: `${b.kind}${(b.parts || []).length ? ' · ' + b.parts.join('·') : ''}`, tab: 'log' }));
+  (S.behaviors || []).forEach(b => items.push({ ts: b.ts, who: b.by || '나', what: '행동', detail: `${b.kind}${(b.parts || []).length ? ' · ' + b.parts.join('·') : ''}`, tab: 'behavior' }));
   (S.logs || []).forEach(l => items.push({ ts: l.ts, who: l.by || '나', what: '급여', detail: `${l.name} ${l.amount}${l.unit}`, tab: 'log' }));
   (S.walks || []).forEach(w => items.push({ ts: w.start, who: w.by || '나', what: '산책', detail: `${w.distanceKm}km · ${w.durationMin}분`, tab: 'activity' }));
   (S.vax || []).forEach(v => items.push({ ts: dparse(v.date).toISOString(), who: v.by || '나', what: '접종', detail: v.name, tab: 'health' }));
