@@ -1,6 +1,7 @@
 /* Everwalk 화면 — 들판·무지개 다리·산책·대화·저장·함께 걷기 */
 import * as THREE from 'three';
 import { makePet, std } from './pets.js';
+import { makeAvatar } from './avatar.js';
 
 const EW = window.EW, GUARD = window.DS_GUARD;
 const SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co', SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
@@ -181,11 +182,8 @@ class Pet {
   remove() { scene.remove(this.m.root); this.m.dispose(); scene.remove(this.shadow); }
 }
 
-/* 보호자 캐릭터 */
-const SPH = new THREE.SphereGeometry(1, 20, 14), CYL = new THREE.CylinderGeometry(1, .85, 1, 14), RING = new THREE.TorusGeometry(1, .17, 8, 24);
-const skin = std('#f3d3bb', .7), pants = std('#47526e', .85), shoe = std('#5b4636', .7), dark = std('#1a1412', .2);
-const blushM = new THREE.MeshBasicMaterial({ color: 0xff9fb0, transparent: true, opacity: .35, depthWrite: false });
-const HAIRS = ['#4a3426', '#2e2622', '#7a5236'];
+/* 보호자 캐릭터 (모양은 avatar.js) */
+const SPH = new THREE.SphereGeometry(1, 20, 14);
 function add(parent, geo, mat, p, s, r) { const m = new THREE.Mesh(geo, mat); if (p) m.position.set(...p); if (s !== undefined) (typeof s === 'number' ? m.scale.setScalar(s) : m.scale.set(...s)); if (r) m.rotation.set(...r); parent.add(m); return m; }
 /* 보호자 캐릭터: 둥근 머리·작은 몸(2등신 반) + 머리 모양·색·피부·옷·모자·안경 */
 const HAIR_STYLES = [['short', '짧은 머리'], ['bob', '단발'], ['long', '긴 머리'], ['pony', '묶은 머리'], ['bun', '올림 머리'], ['curly', '곱슬'], ['buzz', '아주 짧게']];
@@ -199,49 +197,9 @@ function cleanLook(o) {
   return { coat: isHex(o.coat) ? o.coat : d.coat, hat: isHex(o.hat) ? o.hat : d.hat, hair: HAIR_STYLES.some(h => h[0] === o.hair) ? o.hair : 'short', hairC: isHex(o.hairC) ? o.hairC : HAIR_COLS[1],
     skin: isHex(o.skin) ? o.skin : SKINS[1], pants: isHex(o.pants) ? o.pants : PANTS[0], hatT: HAT_TYPES.some(h => h[0] === o.hatT) ? o.hatT : 'beanie', glasses: !!o.glasses };
 }
-const HEMIG = new THREE.SphereGeometry(1, 20, 10, 0, TAU, 0, Math.PI / 2);
-function makeAvatar(lk) {
-  const L = cleanLook(lk), root = new THREE.Group(), body = new THREE.Group(); root.add(body);
-  const cm = std(L.coat, .8), hm = std(L.hat, .85), sk = std(L.skin, .65), hr = std(L.hairC, .55), pm = std(L.pants, .85), legs = [], arms = [];
-  for (const s of [-1, 1]) {
-    const p = new THREE.Group(); p.position.set(s * .1, .36, 0); body.add(p);
-    add(p, CYL, pm, [0, -.16, 0], [.085, .32, .085]); add(p, SPH, shoe, [0, -.34, .035], [.095, .06, .13]); legs.push(p);
-    const a = new THREE.Group(); a.position.set(s * .25, .72, 0); a.rotation.z = s * .18; body.add(a);
-    add(a, CYL, cm, [0, -.14, 0], [.075, .3, .075]); add(a, SPH, sk, [0, -.31, 0], .065); arms.push(a);
-  }
-  add(body, SPH, cm, [0, .6, 0], [.26, .27, .21]); add(body, SPH, pm, [0, .4, 0], [.22, .1, .18]);
-  const HY = 1.06, R = .27;
-  add(body, SPH, sk, [0, HY, 0], [R, R * .96, R * .94]);
-  for (const s of [-1, 1]) add(body, SPH, sk, [s * R * .98, HY - .02, 0], [.05, .07, .04]);
-  // 머리카락
-  if (L.hair !== 'buzz') add(body, HEMIG, hr, [0, HY + .02, -.01], [R * 1.07, R * 1.02, R * 1.05], [-.25, 0, 0]);
-  else add(body, HEMIG, hr, [0, HY + .04, -.01], [R * 1.01, R * .9, R * 1.0], [-.3, 0, 0]);
-  if (L.hair === 'bob' || L.hair === 'long') { add(body, SPH, hr, [0, HY - .03, -.06], [R * 1.08, R * (L.hair === 'long' ? 1.25 : .95), R * .95]); }
-  if (L.hair === 'long') add(body, SPH, hr, [0, HY - .24, -.12], [R * .9, R * .7, R * .5]);
-  if (L.hair === 'pony') { add(body, SPH, hr, [0, HY + .08, -.29], [.09, .09, .09]); add(body, SPH, hr, [0, HY - .1, -.33], [.07, .18, .07], [.3, 0, 0]); }
-  if (L.hair === 'bun') add(body, SPH, hr, [0, HY + .27, -.06], .11);
-  if (L.hair === 'curly') for (let i = 0; i < 9; i++) { const a = i / 9 * TAU; add(body, SPH, hr, [Math.cos(a) * R * .85, HY + .1 + Math.sin(a * 2) * .03, Math.sin(a) * R * .8 - .03], .09); }
-  if (L.hair === 'short' || L.hair === 'curly' || L.hair === 'buzz') {} else add(body, SPH, hr, [0, HY + .12, R * .7], [R * .75, R * .22, R * .25]);
-  if (L.hair === 'short') add(body, SPH, hr, [R * .25, HY + .14, R * .72], [R * .5, R * .16, R * .2], [0, 0, -.3]);
-  // 얼굴
-  for (const s of [-1, 1]) {
-    add(body, SPH, dark, [s * .09, HY - .01, R * .9], [.032, .04, .02]);
-    add(body, SPH, std('#ffffff', .2), [s * .09 + .01, HY + .015, R * .93], .011);
-    add(body, SPH, blushM, [s * .15, HY - .07, R * .82], [.045, .028, .01]);
-  }
-  add(body, SPH, std('#c8786a', .6), [0, HY - .1, R * .9], [.03, .012, .01]);
-  if (L.glasses) { const gm = std('#3a3a3a', .4); for (const s of [-1, 1]) add(body, RING, gm, [s * .09, HY - .01, R * .96], [.055, .055, .03]); add(body, CYL, gm, [0, HY, R * .97], [.006, .05, .006], [0, 0, Math.PI / 2]); }
-  // 모자
-  if (L.hatT === 'beanie') { add(body, HEMIG, hm, [0, HY + .06, -.01], [R * 1.1, R * .95, R * 1.08], [-.2, 0, 0]); add(body, RING, hm, [0, HY + .07, 0], [R * 1.06, R * 1.04, R * .6], [Math.PI / 2 - .2, 0, 0]); add(body, SPH, std('#ffffff', .9), [0, HY + .33, -.07], .06); }
-  else if (L.hatT === 'cap') { add(body, HEMIG, hm, [0, HY + .07, -.01], [R * 1.08, R * .78, R * 1.06], [-.15, 0, 0]); add(body, SPH, hm, [0, HY + .08, R * .95], [R * .7, R * .05, R * .45]); }
-  else if (L.hatT === 'band') add(body, RING, hm, [0, HY + .1, 0], [R * 1.04, R * 1.04, R * .5], [Math.PI / 2 + .5, 0, 0]);
-  else if (L.hatT === 'ribbon') { const g = new THREE.Group(); g.position.set(R * .55, HY + .2, .02); g.rotation.z = -.5; body.add(g); add(g, SPH, hm, [-.06, 0, 0], [.07, .05, .03]); add(g, SPH, hm, [.06, 0, 0], [.07, .05, .03]); add(g, SPH, hm, [0, 0, 0], .03); }
-  let ph = 0;
-  return { root, arms, update(dt, spd, t) { const run = clamp(spd / 3, 0, 1); ph += dt * (2.4 + spd * 3); const sw = Math.sin(ph) * .75 * run; legs[0].rotation.x = sw; legs[1].rotation.x = -sw; arms[0].rotation.x = -sw * .8; arms[1].rotation.x = sw * .8; body.position.y = Math.abs(Math.sin(ph)) * .05 * run + Math.sin(t * 1.6) * .006; body.rotation.z = Math.sin(ph) * .04 * run; } };
-}
 class Person {
   constructor(a, b) { this.pos = new THREE.Vector3(); this.head = Math.PI; this.spd = 0; this.t = 0; this.look = typeof a === 'object' ? cleanLook(a) : cleanLook({ coat: a, hat: b }); this.shadow = makeShadow(.85); this.build(); }
-  build() { if (this.m) scene.remove(this.m.root); this.m = makeAvatar(this.look); scene.add(this.m.root); }
+  build() { if (this.m) scene.remove(this.m.root); this.m = makeAvatar(cleanLook(this.look)); scene.add(this.m.root); }
   setVisible(v) { this.m.root.visible = v; this.shadow.visible = v; }
   tick(dt) { this.t += dt; const gy = groundY(this.pos.x, this.pos.z); this.pos.y = gy; this.m.root.position.set(this.pos.x, gy, this.pos.z); this.m.root.rotation.y = this.head; this.m.update(dt, this.spd, this.t); this.shadow.position.set(this.pos.x, gy + .03, this.pos.z); }
   remove() { scene.remove(this.m.root); scene.remove(this.shadow); }
@@ -446,7 +404,7 @@ async function saveToAccount(silentOk) {
   if (error && isMfaErr(error)) { if (await ensureMfa(true)) { ({ error } = await sb.from('everwalk_profiles').upsert(row, { onConflict: 'user_id' })); } }
   if (!error) { try { const r = await sb.from('everwalk_profiles').select('pub_id').eq('user_id', session.user.id).maybeSingle(); if (r.data) { P.pid = r.data.pub_id; try { localStorage.setItem(LS_KEY, JSON.stringify(packP())); } catch (e) { } } } catch (e) { } loadPublic(); }
   if (error) { console.warn('everwalk save', error); if (error.code === 'PT403' || /MFA_REQUIRED/.test(error.message || '')) { toast('2단계 인증을 마쳐야 저장할 수 있습니다. 다시 눌러 주시길 바랍니다.', 4200); return false; } toast('저장하지 못했습니다. 연결을 확인하고 다시 눌러 주시길 바랍니다.', 4200); return false; }
-  savedKey = profKey(); updateSaveBar(); toast('계정에 저장했습니다'); socialInit(); if (chanReady) trackMe(); return true;
+  savedKey = profKey(); justSaved = Date.now(); updateSaveBar(); toast('계정에 저장했습니다'); socialInit(); if (chanReady) trackMe(); return true;
 }
 $('#delBtn').addEventListener('click', async () => {
   const a = await dialog('저장한 프로필 지우기', '<p style="margin:0">계정에 저장한 Everwalk 프로필을 지웁니다. 지우면 되돌릴 수 없습니다. 이 기기에 있는 프로필은 그대로 남습니다.</p>', [['취소', false], ['다음', true, true]]);
@@ -457,6 +415,8 @@ $('#delBtn').addEventListener('click', async () => {
   if (error) { toast('지우지 못했습니다. 연결을 확인하고 다시 눌러 주시길 바랍니다.', 4200); return; }
   savedKey = null; updateSaveBar(); toast('계정에서 지웠습니다');
 });
+/* 계정에 저장된 뒤 바뀐 것이 없으면 위쪽 알림을 숨김(저장 직후에만 「계정에 저장됨」을 잠깐 보여 줌) */
+let justSaved = 0, saveBarT = 0;
 function updateSaveBar() {
   $('#delBtn').classList.toggle('hidden', !(session && savedKey));
   const bar = $('#savebar'), ll = $('#loadLink');
@@ -464,6 +424,12 @@ function updateSaveBar() {
   ll.classList.toggle('hidden', !!session || stNow === 'walk' || stNow === 'cross');
   $('#savebar .in').classList.toggle('hidden', !hasLocal);
   if (!hasLocal && (session || ll.classList.contains('hidden'))) { bar.classList.add('hidden'); return; }
+  clearTimeout(saveBarT);
+  if (hasLocal && session && savedKey === profKey()) {
+    const left = 2600 - (Date.now() - justSaved);
+    if (left <= 0) { bar.classList.add('hidden'); return; }
+    saveBarT = setTimeout(updateSaveBar, left);
+  }
   bar.classList.remove('hidden');
   const st = $('#saveState'), btn = $('#saveBtn');
   if (!session) { st.innerHTML = '<b>저장하지 않은 프로필</b> · 이 기기에만 있습니다'; btn.textContent = '저장하기'; btn.disabled = false; }

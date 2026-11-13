@@ -90,7 +90,13 @@ function petMat(U, part) {
 }
 
 const SPH = new THREE.SphereGeometry(1, 22, 16), CONE = new THREE.ConeGeometry(1, 1, 14), HEMI = new THREE.SphereGeometry(1, 24, 12, 0, TAU, 0, Math.PI / 2);
-const RING = new THREE.TorusGeometry(1, .17, 10, 28);
+const RING = new THREE.TorusGeometry(1, .17, 10, 28), BANDG = new THREE.TorusGeometry(1, .07, 8, 36), ARC = new THREE.TorusGeometry(1, .2, 6, 14, Math.PI);
+const SPH_HI = new THREE.SphereGeometry(1, 32, 22), CAPS = new THREE.CapsuleGeometry(1, 1, 8, 16);
+const DOMEG = new THREE.SphereGeometry(1, 30, 14, 0, TAU, 0, 1.38);
+const BRIMG = new THREE.CylinderGeometry(1, 1, 1, 24, 1, false, -1.05, 2.1);
+/* 몸통: 공보다 통통한 「콩」 모양(앞뒤로 길고 끝이 둥근) — 공 세 개를 겹친 이음매가 보이지 않게 */
+const BEAN = (() => { const pts = []; for (let i = 0; i <= 24; i++) { const a = -Math.PI / 2 + Math.PI * i / 24, y = Math.sin(a), r = Math.pow(Math.cos(a), .72); pts.push(new THREE.Vector2(Math.max(r, 1e-4) * (1 + .06 * y), y)); } const g = new THREE.LatheGeometry(pts, 32); g.rotateX(Math.PI / 2); return g; })();
+const darkM = new THREE.MeshStandardMaterial({ color: 0x2a1c18, roughness: .5 });
 const stdCache = {};
 export const std = (c, rough = .7, extra) => { const k = c + rough + (extra ? JSON.stringify(extra) : ''); return stdCache[k] || (stdCache[k] = new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: rough, metalness: 0 }, extra || {}))); };
 const pupilM = new THREE.MeshStandardMaterial({ color: 0x0b0806, roughness: .08 });
@@ -125,7 +131,8 @@ function ctxFor(cfg) {
   const Cn = (parent, part, p, s, r) => { const m = set(new THREE.Mesh(CONE, petMat(U, part)), p, s, r); parent.add(m); return m; };
   const Cy = (parent, part, rt, rb, len, p, r) => { const g = new THREE.CylinderGeometry(rt, rb, len, 14); geos.push(g); const m = set(new THREE.Mesh(g, petMat(U, part)), p, undefined, r); parent.add(m); return m; };
   const P = (parent, mat, geo, p, s, r) => { const m = set(new THREE.Mesh(geo || SPH, mat), p, s, r); parent.add(m); return m; };
-  return { U, E, Cn, Cy, P, geos };
+  const G = (parent, part, geo, p, s, r) => { const m = set(new THREE.Mesh(geo, petMat(U, part)), p, s, r); parent.add(m); return m; };
+  return { U, E, Cn, Cy, P, G, geos };
 }
 function innerEar(c1) { const c = new THREE.Color(c1).lerp(new THREE.Color('#e9a9a4'), .65); return std('#' + c.getHexString(), .8); }
 
@@ -168,7 +175,7 @@ function tailChain(ctx, parent, type, F, pos) {
   for (let i = 0; i < T.n; i++) {
     const g = new THREE.Group(); g.position.y = i === 0 ? 0 : T.seg; g.rotation.x = i === 0 ? 0 : T.curl; cur.add(g);
     const r = lerp(T.r0, T.r1, T.n > 1 ? i / (T.n - 1) : 0) * (1 + (F - 1) * T.fl * 2);
-    ctx.E(g, i === T.n - 1 ? PART.TIP : PART.TAIL, [0, T.seg * .5, 0], [r, T.seg * .72 + r * .5, r]);
+    ctx.E(g, i === T.n - 1 ? PART.TIP : PART.TAIL, [0, T.seg * .5, 0], [r, T.seg * .85 + r * .75, r]);
     segs.push(g); cur = g;
   }
   if (T.pom) ctx.E(cur, PART.TIP, [0, T.seg + .03, 0], .07 * F);
@@ -184,8 +191,8 @@ function accessories(ctx, cfg, A) {
   if (A.torso && cloth !== 'none') {
     const shine = cloth === 'raincoat', cm = std(cc, shine ? .25 : .82), dark = new THREE.Color(cc).multiplyScalar(.72), bandM = std('#' + dark.getHexString(), .8), white = std('#ffffff', .8);
     const parts = cloth === 'harness' ? [] : (cloth === 'raincoat' ? A.torso.parts : A.torso.parts.slice(0, 2));
-    parts.forEach(([p, sc], i) => {
-      ctx.P(A.torso.parent, cm, SPH, [p[0], p[1] + sc[1] * .04, p[2]], [sc[0] * 1.08, sc[1] * 1.07, sc[2] * (i === parts.length - 1 ? .9 : 1.02)]);
+    parts.forEach(([p, sc, g], i) => {
+      ctx.P(A.torso.parent, cm, g || SPH, [p[0], p[1] + sc[1] * .04, p[2]], [sc[0] * 1.08, sc[1] * 1.07, sc[2] * (i === parts.length - 1 ? .9 : 1.02)]);
       if (cloth === 'sweater') for (let k = -1; k <= 1; k += 2) ctx.P(A.torso.parent, bandM, RING, [p[0], p[1] + sc[1] * .03, p[2] + k * sc[2] * .4], [sc[0] * 1.02, sc[1] * 1.0, .35], [0, 0, 0]);
     });
     if (cloth === 'hoodie' && A.neck) { const n = A.neck; ctx.P(n.parent, cm, SPH, [n.p[0], n.p[1] + n.r * .6, n.p[2] - n.r * .9], [n.r * 1.2, n.r * .9, n.r * .8]); ctx.P(n.parent, white, SPH, [n.p[0] - n.r * .3, n.p[1] - n.r * 1.2, n.p[2] + n.r * .7], [n.r * .08, n.r * .4, n.r * .08]); ctx.P(n.parent, white, SPH, [n.p[0] + n.r * .3, n.p[1] - n.r * 1.2, n.p[2] + n.r * .7], [n.r * .08, n.r * .4, n.r * .08]); }
@@ -216,30 +223,51 @@ function accessories(ctx, cfg, A) {
       ctx.P(n.parent, bm, SPH, [n.p[0], n.p[1] - n.r * .75, n.p[2] + n.r * .75], n.r * .14);
     }
   }
-  /* 머리 장신구 */
+  /* 머리 장신구: 머리 곡면에 붙여 앉히기 (t.y = 머리 꼭대기, t.r = 머리 반지름) */
   let halo = null;
   const t = A.top; if (!t) return null;
+  const r = t.r, hy = t.y - r * .92;   /* 머리 중심 높이 */
+  const bow = (g, m, md, k) => {
+    for (const s of [-1, 1]) {
+      ctx.P(g, m, SPH, [s * k * .55, 0, 0], [k * .55, k * .38, k * .2], [0, 0, s * .35]);
+      ctx.P(g, md, SPH, [s * k * .3, 0, k * .08], [k * .2, k * .2, k * .12], [0, 0, s * .35]);
+      ctx.P(g, m, CAPS, [s * k * .2, -k * .45, 0], [k * .11, k * .22, k * .07], [0, 0, s * .45]);
+    }
+    ctx.P(g, md, SPH, [0, 0, k * .05], [k * .2, k * .22, k * .18]);
+  };
+  const flower = (g, k, petal, mid) => { for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; ctx.P(g, std(petal, .6), SPH, [Math.cos(a) * k * .55, Math.sin(a) * k * .55, 0], [k * .45, k * .45, k * .16]); } ctx.P(g, std(mid, .55), SPH, [0, 0, k * .1], k * .32); };
+  const xs = cfg.x || [];
   if (head === 'ribbon') {
-    const g = new THREE.Group(); g.position.set(t.r * .5, t.y, 0); g.rotation.z = -.4; t.parent.add(g);
-    const rm = std('#ff86a8', .55);
-    ctx.P(g, rm, SPH, [-t.r * .28, 0, 0], [t.r * .28, t.r * .2, t.r * .12], [0, 0, .3]);
-    ctx.P(g, rm, SPH, [t.r * .28, 0, 0], [t.r * .28, t.r * .2, t.r * .12], [0, 0, -.3]);
-    ctx.P(g, rm, SPH, [0, 0, 0], t.r * .12);
-  } else if (head === 'crown' || head === 'flower') {
-    const fc = head === 'flower' ? ['#ffd1dc', '#ffffff', '#ffd1dc', '#fff2a8'] : ['#ffd1dc', '#fff2a8', '#d6c8ff', '#bfe6ff', '#ffffff', '#ffc9a8', '#c9f0c0'];
-    if (head === 'flower') { const g = new THREE.Group(); g.position.set(t.r * .55, t.y - t.r * .1, t.r * .1); t.parent.add(g); for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; ctx.P(g, std('#ffc2d6', .6), SPH, [Math.cos(a) * t.r * .14, Math.sin(a) * t.r * .14, 0], [t.r * .12, t.r * .12, t.r * .05]); } ctx.P(g, std('#ffe27a', .6), SPH, [0, 0, t.r * .03], t.r * .08); }
-    else for (let i = 0; i < 9; i++) { const a = i / 9 * TAU; ctx.P(t.parent, std(fc[i % 7], .6), SPH, [Math.cos(a) * t.r * .6, t.y - t.r * .05, Math.sin(a) * t.r * .6 - t.r * .05], t.r * .2); }
+    const g = new THREE.Group(); t.parent.add(g);
+    if (xs.includes('topknot')) { g.position.set(0, hy + r * 1.3, r * .3); g.rotation.set(-.3, 0, 0); }
+    else { g.position.set(-r * .45, hy + r * .9, r * .2); g.rotation.set(-.2, -.35, .45); }
+    bow(g, std('#ff86a8', .5), std('#e8668c', .5), r * .5);
+  } else if (head === 'flower') {
+    const g = new THREE.Group(); g.position.set(-r * .6, hy + r * .72, r * .32); g.rotation.set(-.3, -.6, 0); t.parent.add(g);
+    flower(g, r * .26, '#ffc2d6', '#ffe27a');
+    const l = new THREE.Group(); l.position.set(-r * .68, hy + r * .58, r * .2); l.rotation.set(0, -.6, .8); t.parent.add(l); ctx.P(l, std('#8fca73', .7), SPH, [0, 0, 0], [r * .16, r * .07, r * .04]);
+  } else if (head === 'crown') {
+    const g = new THREE.Group(); g.position.set(0, hy + r * .62, -r * .05); g.rotation.x = -.28; t.parent.add(g);
+    const rr = r * .8;
+    ctx.P(g, std('#8fca73', .75), BANDG, [0, 0, 0], [rr, rr, rr * .9], [Math.PI / 2, 0, 0]);
+    const fc = ['#ffd1dc', '#fff2a8', '#d6c8ff', '#bfe6ff', '#ffffff', '#ffc9a8', '#ffd1dc', '#fff2a8'];
+    for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + .2, f = new THREE.Group(); f.position.set(Math.sin(a) * rr, r * .02, Math.cos(a) * rr); f.rotation.set(-.9, a, 0); g.add(f); flower(f, r * .17, fc[i], '#ffe27a'); }
+    for (let i = 0; i < 8; i++) { const a = (i + .5) / 8 * TAU + .2; ctx.P(g, std('#7dbb67', .7), SPH, [Math.sin(a) * rr * 1.02, 0, Math.cos(a) * rr * 1.02], [r * .09, r * .04, r * .05], [0, a, .3]); }
   } else if (head === 'halo') {
-    halo = ctx.P(t.parent, goldM, RING, [0, t.y + t.r * .7, -t.r * .1], [t.r * .6, t.r * .6, t.r * .6], [Math.PI / 2, 0, 0]);
+    halo = ctx.P(t.parent, goldM, RING, [0, t.y + r * .55, -r * .1], [r * .55, r * .55, r * .55], [Math.PI / 2, 0, 0]);
     halo.userData.y0 = halo.position.y;
-  } else if (head === 'beanie') {
-    const bm = std(cfg.clothC || col, .85);
-    ctx.P(t.parent, bm, HEMI, [0, t.y - t.r * .35, -t.r * .05], [t.r * .92, t.r * .7, t.r * .92]);
-    ctx.P(t.parent, std('#ffffff', .9), SPH, [0, t.y + t.r * .38, -t.r * .05], t.r * .2);
-  } else if (head === 'cap') {
-    const bm = std(cfg.clothC || col, .7);
-    ctx.P(t.parent, bm, HEMI, [0, t.y - t.r * .3, -t.r * .05], [t.r * .85, t.r * .55, t.r * .85]);
-    ctx.P(t.parent, bm, SPH, [0, t.y - t.r * .28, t.r * .7], [t.r * .6, t.r * .04, t.r * .45]);
+  } else if (head === 'beanie' || head === 'cap') {
+    const bc = cfg.clothC || col, bm = std(bc, head === 'cap' ? .7 : .88), bd = std('#' + new THREE.Color(bc).multiplyScalar(.82).getHexString(), .9);
+    const g = new THREE.Group(); g.position.set(0, hy + r * (cfg.sp === 'bird' ? .32 : .06), -r * .04); g.rotation.x = head === 'cap' ? -.12 : -.32; t.parent.add(g);
+    const R1 = r * 1.06, ry = Math.cos(1.38) * R1, rr = Math.sin(1.38) * R1;
+    ctx.P(g, bm, DOMEG, [0, 0, 0], [R1, head === 'cap' ? R1 * .92 : R1 * 1.05, R1]);
+    if (head === 'beanie') {
+      ctx.P(g, bd, BANDG, [0, ry + r * .03, 0], [rr * 1.04, rr * 1.04, rr * 1.9], [Math.PI / 2, 0, 0]);
+      ctx.P(g, std('#ffffff', .95), SPH, [0, R1 * 1.07, 0], r * .2);
+    } else {
+      ctx.P(g, bd, BRIMG, [0, ry + r * .02, r * .22], [r * 1.25, r * .07, r * 1.25], [.16, 0, 0]);
+      ctx.P(g, bd, SPH, [0, R1 * .93, 0], r * .07);
+    }
   }
   return halo;
 }
@@ -247,16 +275,17 @@ function accessories(ctx, cfg, A) {
 /* ---------- 네 발 동물 (강아지·고양이·페럿·미니피그) ---------- */
 function buildQuad(cfg0, ctx, root) {
   /* 귀여운 비율: 큰 머리·큰 눈·짧은 다리·짧은 주둥이 (품종의 특징은 그대로 비례만) */
-  const cfg = Object.assign({}, cfg0, { h: (cfg0.h || 1) * 1.42, l: (cfg0.l || .3) * .72, b: (cfg0.b || 1) * .9, m: (cfg0.m || 0) * .6, L: (cfg0.L || 1) * 1.3, y: (cfg0.y || 1) * 1.5, z: (cfg0.z || 1) * 1.05 });
+  const cfg = Object.assign({}, cfg0, { h: (cfg0.h || 1) * 1.42, l: (cfg0.l || .3) * .6, b: (cfg0.b || 1) * .9, m: (cfg0.m || 0) * .6, L: (cfg0.L || 1) * 1.3, y: (cfg0.y || 1) * 1.5, z: (cfg0.z || 1) * 1.05 });
   const sp = cfg.sp, isCat = sp === 'cat', isPig = sp === 'pig', isFerret = sp === 'ferret';
   const L = cfg.l, BL = cfg.b, BW = cfg.w, H = cfg.h, F = 1 + (cfg.f || 0) * .3, Fh = 1 + (cfg.f || 0) * .12, MZ = cfg.m || 0, MW = cfg.k || 1, ES = cfg.z || 1, LT = cfg.L || 1;
   const x = cfg.x || [];
   const bodyY = L + .19;
   const body = new THREE.Group(); root.add(body);
   const { E, Cn, Cy, P } = ctx;
-  const TORSO = [[[0, bodyY + .02, .17 * BL], [.17 * BW * F, .19 * F, .25 * BL * F]], [[0, bodyY, -.03 * BL], [.155 * BW * F, .17 * F, .22 * BL * F]], [[0, bodyY + .015, -.22 * BL], [.16 * BW * F, .172 * F, .17 * BL * F]]];
-  TORSO.forEach(([p, sc]) => E(body, PART.BODY, p, sc));
-  E(body, PART.CHEST, [0, bodyY - .04, .32 * BL], [.12 * BW * F, .15 * F, .12 * F]);
+  const TORSO = [[[0, bodyY + .01, .01 * BL], [.168 * BW * F, .182 * F, .4 * BL * F], BEAN]];
+  TORSO.forEach(([p, sc, g]) => ctx.G(body, PART.BODY, g, p, sc));
+  E(body, PART.CHEST, [0, bodyY - .03, .3 * BL], [.13 * BW * F, .155 * F, .13 * F]);
+  if ((cfg.f || 0) > .4) for (const s of [-1, 0, 1]) E(body, PART.CHEST, [s * .045, bodyY - .1 - Math.abs(s) * .01, .36 * BL], [.05 * F, .07 * F, .045 * F], [.3, 0, s * .3]);
   if ((cfg.f || 0) > .55) E(body, PART.BODY, [0, bodyY - .1, 0], [.13 * BW * F, .08 * F, .27 * BL * F]);
   const neckZ = .36 * BL, neckY = bodyY + .12;
   E(body, PART.NECK, [0, neckY, neckZ], [.092 * BW * F * (isCat ? .85 : 1), .15 * F, .1 * F], [-.55, 0, 0]);
@@ -267,7 +296,7 @@ function buildQuad(cfg0, ctx, root) {
   const head = new THREE.Group(); head.position.set(hc[0], hc[1], hc[2]); body.add(head);
   E(head, PART.HEAD, [0, 0, 0], [hr * Fh, hr * .92 * Fh, hr * 1.04 * Fh]);
   E(head, PART.HEAD, [0, -hr * .3, hr * .32], [hr * .8 * Fh, hr * .6, hr * .62]);
-  if (x.includes('bighead')) E(head, PART.HEAD, [0, hr * .08, -hr * .1], hr * 1.38);
+  if (x.includes('bighead')) E(head, PART.HEAD, [0, hr * .12, -hr * .32], [hr * 1.3, hr * 1.2, hr * 1.1]);
   if (x.includes('topknot')) E(head, PART.HEAD, [0, hr * .82, -hr * .05], [hr * .72, hr * .58, hr * .72]);
 
   // 주둥이
@@ -286,6 +315,8 @@ function buildQuad(cfg0, ctx, root) {
     E(mg, PART.MUZZLE, [0, 0, len], [rt, rt * .9, rt * .8]);
     E(mg, PART.MUZZLE, [0, -rt * .75, len * .55], [rt * .85, rt * .42, len * .5 + rt * .2]);
     noseMesh = P(mg, noseM, SPH, [0, rt * .38, len + rt * .72], [rt * .62, rt * .45, rt * .4]);
+    P(mg, whiteB, SPH, [-rt * .18, rt * .58, len + rt * 1.0], rt * .1);
+    for (const s of [-1, 1]) P(mg, darkM, ARC, [s * rt * .2, -rt * .12, len + rt * .78], rt * .2, [-.3, 0, Math.PI]);
     if (x.includes('beard')) E(mg, PART.MUZZLE, [0, -rt * 1.1, len * .6], [rt * 1.25, rt * 1.05, len * .55 + rt * .3]);
     if (!isCat) { tongue = P(mg, tongueM, SPH, [0, -rt * .95, len * .8], [rt * .45, rt * .14, rt * .8], [.4, 0, 0]); tongue.visible = false; }
     mouth.position.set(0, -rt * .9, len + rt * .3); mg.add(mouth);
@@ -293,6 +324,7 @@ function buildQuad(cfg0, ctx, root) {
     for (const s of [-1, 1]) E(head, PART.MUZZLE, [s * hr * .2, -hr * .32, hr * .84], hr * .27);
     E(head, PART.MUZZLE, [0, -hr * .52, hr * .72], [hr * .24, hr * .16, hr * .2]);
     noseM.color && (noseMesh = P(head, noseM, SPH, [0, -hr * .14, hr * 1.0], [hr * .15, hr * .1, hr * .08]));
+    for (const s of [-1, 1]) P(head, darkM, ARC, [s * hr * .085, -hr * .3, hr * .99], hr * .08, [-.25, 0, Math.PI]);
     if (x.includes('beard')) E(head, PART.MUZZLE, [0, -hr * .6, hr * .75], [hr * .45, hr * .35, hr * .3]);
     if (!isCat) { tongue = P(head, tongueM, SPH, [0, -hr * .58, hr * .88], [hr * .14, hr * .04, hr * .2], [.4, 0, 0]); tongue.visible = false; }
     mouth.position.set(0, -hr * .55, hr * 1.05); head.add(mouth);
@@ -303,6 +335,7 @@ function buildQuad(cfg0, ctx, root) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); ctx.geos.push(g);
     head.add(new THREE.LineSegments(g, whiskerM));
   }
+  if ((cfg.f || 0) > .5) for (const s of [-1, 1]) E(head, PART.HEAD, [s * hr * .72, -hr * .38, hr * .18], [hr * .34, hr * .36, hr * .4], [0, 0, s * .4]);
   // 눈
   const er = hr * .13 * (cfg.y || 1) * (isCat ? 1.15 : 1);
   eyes(ctx, head, hr * Fh * .97, [[-.4, .08, .91], [.4, .08, .91]], er, cfg, isCat);
@@ -354,18 +387,19 @@ function buildQuad(cfg0, ctx, root) {
   for (const [sx, sz, back] of [[-1, 1, 0], [1, 1, 0], [-1, -1, 1], [1, -1, 1]]) {
     const hip = new THREE.Group(); hip.position.set(sx * .095 * BW * F, bodyY - .02, (back ? -.22 : .25) * BL); body.add(hip);
     if (back) E(hip, PART.LEGU, [0, -D * .2, .015], [.072 * LT * F, D * .3, .088 * LT * F]);
-    else E(hip, PART.LEGU, [0, -D * .2, 0], [.056 * LT * F, D * .3, .066 * LT * F]);
+    else E(hip, PART.LEGU, [0, -D * .2, 0], [.06 * LT * F, D * .32, .07 * LT * F]);
     if (!back && (cfg.f || 0) > .55) E(hip, PART.LEGU, [0, -D * .45, -.03], [.042 * F, D * .25, .05 * F]);
     const knee = new THREE.Group(); knee.position.set(0, -D * .42, back ? -.02 : 0); knee.rotation.x = back ? .28 : 0; hip.add(knee);
-    const len = D * .58;
-    Cy(knee, PART.LEGL, .036 * LT * Fl, .029 * LT * Fl, len, [0, -len / 2, 0]);
-    E(knee, PART.PAW, [0, -len + .012, .022], [.043 * LT * Fl, .027, .058 * LT * Fl]);
+    const len = D * .58, lr = .04 * LT * Fl;
+    ctx.G(knee, PART.LEGL, CAPS, [0, -len / 2 + lr * .3, 0], [lr, Math.max(.001, len - lr * 1.4), lr * 1.05]);
+    E(knee, PART.PAW, [0, -len + .016, .02], [.046 * LT * Fl, .03, .058 * LT * Fl]);
+    for (const tx of [-1, 0, 1]) E(knee, PART.PAW, [tx * .022 * LT * Fl, -len + .01, .02 + .05 * LT * Fl - Math.abs(tx) * .008], [.016 * LT * Fl, .016, .016 * LT * Fl]);
     legs.push({ hip, knee, back, k0: knee.rotation.x, off: (sx > 0) !== !!back ? Math.PI : 0 });
   }
   const tail = tailChain(ctx, body, cfg.T, F, [0, bodyY + .08, -.36 * BL * F]);
   ctx.U.uBodyY.value = bodyY;
   ctx.U.uHead.value.set(hc[0], hc[1], hc[2], hr);
-  const A = { torso: { parent: body, parts: TORSO }, neck: { parent: body, p: [0, neckY - .03, neckZ + .03], r: .098 * BW * F * (isCat ? .85 : 1), rx: -1.0 }, top: { parent: head, y: hr * .9 * Fh, r: hr } };
+  const A = { torso: { parent: body, parts: TORSO }, neck: { parent: body, p: [0, neckY - .03, neckZ + .03], r: .098 * BW * F * (isCat ? .85 : 1), rx: -1.0 }, top: { parent: head, y: hr * .9 * Fh, r: hr * (x.includes('bighead') ? 1.25 : 1) } };
   const halo = accessories(ctx, cfg, A);
   const st = { ph: Math.random() * 10 };
   const update = (dt, spd, t, o, size) => {
@@ -416,7 +450,7 @@ function buildRabbit(cfg, ctx, root) {
   for (const s of [-1, 1]) {
     const g = new THREE.Group(); head.add(g);
     const lop = cfg.E === 'lop' || (cfg.E === 'half' && s > 0);
-    if (lop) { g.position.set(s * hr * .6, hr * .6, -hr * .1); g.rotation.set(0, 0, s * 2.5); }
+    if (lop) { g.position.set(s * hr * .62, hr * .55, -hr * .05); g.rotation.set(.15, 0, -s * 2.75); }
     else { g.position.set(s * hr * .32, hr * .8, -hr * .15); g.rotation.set(-.15, 0, -s * .12); }
     E(g, PART.EAR, [0, hr * 1.1 * ES, 0], [hr * .3, hr * 1.15 * ES, hr * .14]);
     P(g, inner, SPH, [0, hr * 1.1 * ES, hr * .07], [hr * .18, hr * .95 * ES, hr * .06]);
@@ -431,7 +465,7 @@ function buildRabbit(cfg, ctx, root) {
   }
   E(body, PART.TIP, [0, .23, -.26], .05 * F);
   ctx.U.uBodyY.value = .2; ctx.U.uHead.value.set(0, .34, .2, hr);
-  const A = { torso: { parent: body, parts: [[[0, .2, -.06], [.17 * W * F, .17 * F, .2 * F]], [[0, .19, .08], [.13 * W * F, .14 * F, .14 * F]]] }, neck: { parent: body, p: [0, .27, .15], r: .085 * W, rx: -.7 }, top: { parent: head, y: hr * .9, r: hr } };
+  const A = { torso: { parent: body, parts: [[[0, .2, -.06], [.17 * W * F, .17 * F, .2 * F]], [[0, .19, .08], [.13 * W * F, .14 * F, .14 * F]]] }, neck: { parent: body, p: [0, .27, .15], r: .085 * W, rx: -.7 }, top: { parent: head, y: hr * .9 * F, r: hr * F } };
   const halo = accessories(ctx, cfg, A);
   const mouth = new THREE.Object3D(); mouth.position.set(0, -hr * .6, hr * 1.1); head.add(mouth);
   const st = { ph: 0 };
