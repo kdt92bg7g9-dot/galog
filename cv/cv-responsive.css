@@ -119,3 +119,16 @@ html,body{max-width:100%;overflow-x:hidden}
 /* 확인·입력 창이 열려 있는 동안에는 떠 있는 뒤로·도움말·빠른추가 버튼이 창의 버튼을 가리지 않게 숨김(창 안에 닫기·취소가 있음) */
 body:has(#modal-root .modal) #ds-back,body:has(#modal-root .modal) #ds-help,body:has(#modal-root .modal) #ds-fab{display:none!important}
 .modal__foot{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+
+/* 이력서 처음 시작 카드(2026-11-13): 가진 이력서로 한 번에 만들기를 먼저 — 색은 공통 토큰만 */
+.cvstart{margin:14px 0 18px;padding:18px 16px;border-radius:18px;border:1.5px solid var(--u-acc,var(--navy));background:var(--u-soft,transparent);color:var(--u-ink,inherit)}
+.cvstart__t{display:block;font-size:19px;font-weight:800;line-height:1.35}
+.cvstart__s{margin:6px 0 12px;font-size:14px;line-height:1.65;color:var(--u-ink2,inherit)}
+.cvstart__steps{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.cvstart__steps li{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border-radius:12px;background:var(--u-surf,transparent);border:1px solid var(--u-hair,rgba(127,127,127,.2));text-align:center;font-size:12.5px;line-height:1.4;word-break:keep-all;animation:cvsStep 4.5s infinite}
+.cvstart__steps li:nth-child(2){animation-delay:1.5s}.cvstart__steps li:nth-child(3){animation-delay:3s}
+.cvstart__steps i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font-style:normal;font-weight:800;background:var(--u-acc,var(--navy));color:var(--u-on,#fff)}
+@keyframes cvsStep{0%,30%{border-color:var(--u-acc,var(--navy));transform:translateY(-2px)}34%,100%{border-color:var(--u-hair,rgba(127,127,127,.2));transform:none}}
+@media (prefers-reduced-motion:reduce){.cvstart__steps li{animation:none}}
+.cvstart__go{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px!important;font-size:16px!important;font-weight:700!important;background:var(--u-acc,var(--navy))!important;color:var(--u-on,#fff)!important;border-color:var(--u-acc,var(--navy))!important}
+.cvstart__alt{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin-top:8px}

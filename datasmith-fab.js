@@ -73,7 +73,7 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
     pet: { label: '기록 추가', ready: function () { return !!q('#railNav .nav-item[data-v="health"]') && !document.body.classList.contains('locked'); },
       go: function () { var b = document.createElement('button'); b.type = 'button'; b.hidden = true; b.setAttribute('data-act', 'quick-menu'); document.body.appendChild(b); b.click(); b.remove(); } },   /* Pet: 「기록 유형 선택」 시트를 바로 엽니다 */
     cv: { label: '항목 추가', ready: function () { return !!q('.side__nav [data-tab="sections"]') && !!q('#ds-tabs'); },
-      items: [['섹션 편집', 'sections'], ['일괄 관리', 'bulk']],
+      items: [['가진 이력서로 한 번에', 'bulk'], ['직접 쓰기(섹션 편집)', 'sections']],
       go: function (v) { var b = q('.side__nav [data-tab="' + v + '"]'); if (b) b.click(); } },
     workout: { label: '기록 추가', ready: function () { return !!tabBtn('입력') && !q('.act') && !q('.skel'); },
       items: [['운동 기록', 'input'], ['식사 기록', 'diet'], ['신체·체성분 정보', 'set']],

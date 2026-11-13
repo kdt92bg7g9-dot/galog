@@ -1421,7 +1421,7 @@ html[data-cv-acc],html[data-cv-acc] body,html[data-cv-acc] .docwrap{background:#
     .gate-foot,.foot,.footer,doc__foot,gate__foot,modal__foot,rail__foot{flex-wrap:wrap;row-gap:6px;column-gap:10px}
   }
 </style>
-<script src="/datasmith-saveguard.js?v=3eeca3e8cf"></script><script src="/datasmith-theme.js?v=3889ccafe8"></script><link rel="stylesheet" href="/datasmith-unify.css?v=ad60519ba2"><script src="/datasmith-unify.js?v=53ca3f2d36" defer></script></head>
+<script src="/datasmith-saveguard.js?v=3eeca3e8cf"></script><script src="/datasmith-theme.js?v=3889ccafe8"></script><link rel="stylesheet" href="/datasmith-unify.css?v=ad60519ba2"><script src="/datasmith-unify.js?v=9f8deb27cc" defer></script></head>
 <body>
 <div id="app"></div>
 <div id="modal-root"></div>
@@ -2962,6 +2962,8 @@ async function savePdfMobile(opt) {
 function cvGlance() {
   try {
     const secs = admin.sections || [], n = secs.reduce((a, x) => a + ((x.items || []).length), 0), codes = (admin.codes || []).length;
+    /* 처음 시작(항목이 하나도 없을 때): 처음부터 하나하나 쓰지 않게, 가진 이력서 파일로 한 번에 만드는 길을 먼저 보여 줍니다(2026-11-13 대표 지시) */
+    if (!n) return cvStart();
     const t = !secs.length ? "아직 정리한 섹션이 없습니다. 경력과 프로젝트를 기록하면 이력서가 만들어집니다."
       : null;
     /* 값은 색 상자로 강조하고, 누르면 그 메뉴로 갑니다(Asset 과 같은 모양) */
@@ -2969,6 +2971,17 @@ function cvGlance() {
     if (t === null) return '<p class="dsgl" data-glance="cv">섹션 ' + g(secs.length + "개", "sections") + '에 항목 <button type="button" class="glv" data-act="items-all" aria-label="항목 ' + n + '건 모두 보기">' + esc(n + "건") + '</button>을 정리했고, 발급한 보기 코드는 ' + g(codes + "개", "codes") + '입니다.</p>';
     return '<p class="dsgl" data-glance="cv">' + esc(t) + "</p>";
   } catch (e) { return ""; }
+}
+function cvStart() {
+  return '<section class="cvstart" data-ds-new="2026-11-13" aria-label="이력서 시작하기">' +
+    '<b class="cvstart__t">쓰던 이력서가 있으신가요?</b>' +
+    '<p class="cvstart__s">처음부터 하나하나 쓰지 않아도 됩니다. 쓰던 이력서 파일(PDF·Word·엑셀)을 AI 도구에 맡기면, 이 이력서 칸에 맞게 정리해 한 번에 넣어 드립니다.</p>' +
+    '<ol class="cvstart__steps" aria-label="세 단계">' +
+      '<li><i>1</i><span>지시문 복사</span></li><li><i>2</i><span>AI 도구에 파일과 함께 붙여 넣기</span></li><li><i>3</i><span>받은 결과를 붙여 넣고 확인</span></li>' +
+    '</ol>' +
+    '<button type="button" class="btn cvstart__go" data-tab="bulk" data-bulksec="">가진 이력서로 바로 만들기</button>' +
+    '<button type="button" class="btn btn--ghost cvstart__alt" data-tab="sections">처음부터 직접 쓰기</button>' +
+  '</section>';
 }
 /* 이력서 내보내는 두 가지 길을 한눈에: 메일로 보내기 · 내보내기(PDF). 둘 다 먼저 미리보기에서 검토한 뒤 진행합니다.
    메일 보내기는 실제 발송 확인 전까지 시험 주소(?mailtest=1)로 켠 기기에서만 보입니다. */
@@ -3457,17 +3470,21 @@ function bulkCounts() {
   return c;
 }
 function panelBulk() {
-  return pageHead("일괄 관리", "기존에 관리하던 이력서·경력 자료를 AI로 변환해 붙여넣어 한 번에 등록합니다. 등록 전 미리보기에서 검증하며, 기존 항목을 임의로 덮어쓰거나 삭제하지 않습니다.") +
+  return pageHead("가진 이력서로 한 번에 넣기", "쓰던 이력서 파일을 AI 도구로 정리해 한 번에 넣습니다. 넣기 전에 미리 보여 드리고, 이미 있는 항목은 덮어쓰거나 지우지 않습니다.") +
     '<p class="sub" style="margin:12px 0 0">대상: <b>' + (ui.bulkSec ? esc(ui.bulkSec) + " 섹션" : "모든 섹션") + '</b> · 지시문에 현재 섹션 구성이 자동 포함됩니다. ' + (ui.bulkSec ? '<button class="btn btn--ghost btn--sm" data-tab="bulk" data-bulksec="">모든 섹션으로 변경</button>' : "") + '</p>' +
     '<div class="panel" style="margin-top:12px">' +
-      '<h3 class="h-sec" style="margin:0 0 8px">1 · AI 데이터 변환 지시문 복사</h3>' +
-      '<p class="sub" style="margin:0 0 10px">기존 이력서 PDF·Word·엑셀·CSV를 AI에 전달하고, 아래 지시문을 함께 붙여 넣으면 현재 서비스 구조에 맞는 JSON으로 정리해 줍니다. 지시문은 현재 데이터 구조(섹션·항목 필드)에 맞춰 작성되어 있습니다.</p>' +
-      '<button class="btn btn--ghost" data-act="bulkCopyPrompt">AI 데이터 변환 지시문 복사</button>' +
+      '<h3 class="h-sec" style="margin:0 0 8px">1 · 지시문 복사하기</h3>' +
+      '<p class="sub" style="margin:0 0 10px">아래 단추를 누르면 AI 도구에 보낼 지시문이 복사됩니다. 지시문에 이 이력서의 칸 구성이 들어 있어, AI가 그대로 넣을 수 있는 모양으로 정리해 줍니다.</p>' +
+      '<button class="btn cvstart__go" data-act="bulkCopyPrompt">지시문 복사하기</button>' +
     "</div>" +
     '<div class="panel" style="margin-top:12px">' +
-      '<h3 class="h-sec" style="margin:0 0 8px">2 · AI가 정리한 데이터 붙여넣기</h3>' +
+      '<h3 class="h-sec" style="margin:0 0 8px">2 · AI 도구에 붙여 넣기</h3>' +
+      '<p class="sub" style="margin:0">평소 쓰는 AI 도구(대화형 AI)를 열고, 쓰던 이력서 파일을 올린 뒤 방금 복사한 지시문을 붙여 넣어 보내시길 바랍니다. AI가 답한 내용 전체를 복사해 아래 3번에 붙여 넣으면 됩니다.</p>' +
+    "</div>" +
+    '<div class="panel" style="margin-top:12px">' +
+      '<h3 class="h-sec" style="margin:0 0 8px">3 · AI가 답한 내용 붙여 넣고 확인</h3>' +
       '<textarea id="bulkPaste" rows="8" style="width:100%;font:12px/1.6 ui-monospace,SFMono-Regular,monospace;padding:10px;border:1px solid var(--line);border-radius:8px" placeholder=\'[{"section_title":"경력","title":"…","org":"…","period":"2019.03 ~ 2023.02","description":"…"}]\'></textarea>' +
-      '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn--ghost" data-act="bulkParse">검증 · 미리보기</button></div>' +
+      '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn cvstart__go" data-act="bulkParse">확인하기</button></div>' +
       '<div id="bulkPrev" style="margin-top:12px"></div>' +
     "</div>" +
     '<p class="sub" style="margin-top:12px">JSON 외에 CSV·탭으로 구분된 표, 백업 JSON({sections:[…]}) 형태도 붙여넣을 수 있습니다. 현재 서비스가 지원하지 않는 정보는 임의로 버리지 않고 미리보기에 [미지원] 표시와 함께 항목 설명 끝에 남겨 확인할 수 있게 합니다.</p>';
@@ -3535,7 +3552,7 @@ document.addEventListener("click", async function (e) {
   e.preventDefault();
   const act = t.dataset.act;
   if (act === "bulkCopyPrompt") {
-    try { await copyText(buildResumePrompt()); } catch (err) { toast("복사하지 못했습니다. 다시 눌러 주시길 바랍니다."); }
+    try { await copyText(buildResumePrompt()); setTimeout(function () { toast("복사했습니다. 이제 AI 도구에 이력서 파일과 함께 붙여 넣어 보내시길 바랍니다."); }, 900); } catch (err) { toast("복사하지 못했습니다. 다시 눌러 주시길 바랍니다."); }
   }
   if (act === "bulkParse") {
     const ta = document.getElementById("bulkPaste");
@@ -5645,7 +5662,7 @@ document.addEventListener('click', function (e) {
   }
 }, true);
 </script>
-<link rel="stylesheet" href="cv-responsive.css?v=d1c3c8363e" /><link rel="stylesheet" href="/datasmith-tokens.css?v=414f719888"><link rel="stylesheet" href="/cv/premium.css?v=a08c02972c"><link rel="stylesheet" href="/datasmith-shell.css?v=d381da1256">
+<link rel="stylesheet" href="cv-responsive.css?v=4b8630420a" /><link rel="stylesheet" href="/datasmith-tokens.css?v=414f719888"><link rel="stylesheet" href="/cv/premium.css?v=a08c02972c"><link rel="stylesheet" href="/datasmith-shell.css?v=d381da1256">
 <script src="cv-ui.js?v=fd5b4b76bb" defer></script>
 <script src="cv-wording.js?v=9784c34d99" defer></script>
 </body>
