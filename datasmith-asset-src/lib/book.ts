@@ -1,0 +1,222 @@
+// =====================================================================
+// 가계부 — 날마다 쓰는 수입·지출 기록과 한 달 예산 (v3.16.0)
+//
+//   · 한 줄 = 날짜 · 종류(수입/지출) · 금액 · 분류 · 메모. 모두 이용자가 직접 적습니다.
+//   · 예산은 분류마다 한 달 금액 하나(전체 예산은 분류 'all').
+//   · 이미 적어 둔 고정비(통신비·구독·대출 등)는 그 달 지출 합계에 함께 넣어 계산합니다.
+//     고정비 금액 자체는 건드리지 않고 읽기만 합니다.
+//   · 은행·카드와 연결하지 않습니다. 계산은 모두 이 기기에서 하며 참고용입니다.
+// =====================================================================
+import { NOT_HELD_STATUSES } from './categories';
+import { fixedMonthAmount, isFixedCost } from './fixedCost';
+import type { Asset } from './types';
+
+export type BookKind = 'income' | 'expense';
+export type BookEntry = {
+  id: string;
+  type: 'entry';
+  kind: BookKind;
+  /** YYYY-MM-DD */
+  date: string;
+  /** 원 단위 정수(0보다 큼) */
+  amount: number;
+  category: string;
+  memo?: string;
+  createdAt: string;
+  updatedAt?: string;
+};
+export type BookBudget = {
+  /** 'budget:' + 분류 */
+  id: string;
+  type: 'budget';
+  category: string;
+  amount: number;
+  updatedAt: string;
+};
+export type BookRow = BookEntry | BookBudget;
+
+export const EXPENSE_CATEGORIES: { key: string; label: string }[] = [
+  { key: 'food', label: '식비' },
+  { key: 'cafe', label: '카페·간식' },
+  { key: 'transport', label: '교통' },
+  { key: 'housing', label: '주거·관리' },
+  { key: 'living', label: '생활용품' },
+  { key: 'health', label: '의료·건강' },
+  { key: 'education', label: '교육' },
+  { key: 'leisure', label: '문화·여가' },
+  { key: 'beauty', label: '의류·미용' },
+  { key: 'event', label: '경조사' },
+  { key: 'pet', label: '반려동물' },
+  { key: 'etc', label: '기타' },
+];
+export const INCOME_CATEGORIES: { key: string; label: string }[] = [
+  { key: 'salary', label: '급여' },
+  { key: 'side', label: '부수입' },
+  { key: 'allowance', label: '용돈' },
+  { key: 'finance', label: '이자·배당' },
+  { key: 'etc_in', label: '기타 수입' },
+];
+/** 고정비를 지출 합계에 넣을 때 쓰는 분류 이름 */
+export const FIXED_KEY = 'fixed';
+export const BUDGET_ALL = 'all';
+export const MAX_BOOK_AMOUNT = 100_000_000_000;
+export const MAX_MEMO = 80;
+
+const LABELS: Record<string, string> = Object.fromEntries(
+  [...EXPENSE_CATEGORIES, ...INCOME_CATEGORIES, { key: FIXED_KEY, label: '고정비' }, { key: BUDGET_ALL, label: '전체' }].map((c) => [c.key, c.label]),
+);
+export function categoryLabel(key: string): string {
+  return LABELS[key] ?? '기타';
+}
+
+const DATE_RE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+export function isBookDate(v: unknown): v is string {
+  if (typeof v !== 'string' || !DATE_RE.test(v)) return false;
+  const [y, m, d] = v.split('-').map(Number);
+  const t = new Date(Date.UTC(y, m - 1, d));
+  return t.getUTCFullYear() === y && t.getUTCMonth() === m - 1 && t.getUTCDate() === d;
+}
+const amountOk = (n: unknown): n is number => typeof n === 'number' && Number.isSafeInteger(n) && n > 0 && n <= MAX_BOOK_AMOUNT;
+
+/** 저장·복원·서버에서 내려온 값 모두 이 검사를 통과해야 합니다. */
+export function isBookRow(v: unknown): v is BookRow {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return false;
+  const r = v as Record<string, unknown>;
+  if (typeof r.id !== 'string' || r.id.length < 1 || r.id.length > 180) return false;
+  if (typeof r.category !== 'string' || r.category.length < 1 || r.category.length > 40) return false;
+  if (!amountOk(r.amount)) return false;
+  if (r.type === 'budget') return r.id === 'budget:' + r.category;
+  if (r.type !== 'entry') return false;
+  if (r.kind !== 'income' && r.kind !== 'expense') return false;
+  if (!isBookDate(r.date)) return false;
+  if (r.memo != null && (typeof r.memo !== 'string' || r.memo.length > MAX_MEMO)) return false;
+  return true;
+}
+
+export const entriesOf = (rows: BookRow[]): BookEntry[] => rows.filter((r): r is BookEntry => r.type === 'entry');
+export const budgetsOf = (rows: BookRow[]): BookBudget[] => rows.filter((r): r is BookBudget => r.type === 'budget');
+
+/** 'YYYY-MM' */
+export function monthOf(date: string): string {
+  return date.slice(0, 7);
+}
+export function todayText(now: Date = new Date()): string {
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}`;
+}
+export function shiftMonth(ym: string, delta: number): string {
+  const [y, m] = ym.split('-').map(Number);
+  const t = new Date(y, m - 1 + delta, 1);
+  return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}`;
+}
+export function monthLabel(ym: string): string {
+  const [y, m] = ym.split('-').map(Number);
+  return `${y}년 ${m}월`;
+}
+
+export type FixedLine = { assetId: string; name: string; amount: number };
+/**
+ * 그 달 지출에 함께 넣을 고정비.
+ * 고정비 계산은 올해 금액 기준이라 올해의 달에만 넣습니다(다른 해는 지어내지 않고 0).
+ * 시작일이 그 달보다 뒤인 항목과 이미 끝난(보유하지 않는) 항목은 넣지 않습니다.
+ */
+export function fixedForMonth(assets: Asset[], ym: string, now: Date = new Date()): FixedLine[] {
+  const [y, m] = ym.split('-').map(Number);
+  if (y !== now.getFullYear()) return [];
+  const out: FixedLine[] = [];
+  for (const a of assets) {
+    if (!isFixedCost(a) || NOT_HELD_STATUSES.includes(a.status)) continue;
+    const start = typeof a.purchaseDate === 'string' ? a.purchaseDate.slice(0, 7) : '';
+    if (start && start > ym) continue;
+    const amount = fixedMonthAmount(a, m);
+    if (amount > 0) out.push({ assetId: a.id, name: a.name, amount });
+  }
+  return out.sort((p, q) => q.amount - p.amount);
+}
+
+export type CategoryLine = { key: string; label: string; amount: number; budget: number; pct: number | null; over: boolean };
+export type MonthSummary = {
+  ym: string;
+  income: number;
+  /** 직접 적은 지출 */
+  spent: number;
+  /** 함께 넣은 고정비 */
+  fixed: number;
+  /** 지출 합계 = spent + fixed */
+  expense: number;
+  left: number;
+  count: number;
+  categories: CategoryLine[];
+  incomes: { key: string; label: string; amount: number }[];
+  budgetTotal: number;
+  /** 전체 예산 대비 쓴 비율(예산이 없으면 null) */
+  budgetPct: number | null;
+};
+
+export function monthSummary(rows: BookRow[], ym: string, fixed: FixedLine[] = []): MonthSummary {
+  const list = entriesOf(rows).filter((e) => monthOf(e.date) === ym);
+  const budgets = new Map(budgetsOf(rows).map((b) => [b.category, b.amount]));
+  const exp = new Map<string, number>();
+  const inc = new Map<string, number>();
+  let income = 0;
+  let spent = 0;
+  for (const e of list) {
+    if (e.kind === 'income') { income += e.amount; inc.set(e.category, (inc.get(e.category) ?? 0) + e.amount); }
+    else { spent += e.amount; exp.set(e.category, (exp.get(e.category) ?? 0) + e.amount); }
+  }
+  const fixedTotal = fixed.reduce((s, f) => s + f.amount, 0);
+  if (fixedTotal > 0) exp.set(FIXED_KEY, fixedTotal);
+  // 예산만 정해 두고 아직 쓰지 않은 분류도 보여 줍니다(얼마 남았는지 알 수 있게).
+  for (const [k] of budgets) if (k !== BUDGET_ALL && !exp.has(k)) exp.set(k, 0);
+  const categories: CategoryLine[] = [...exp.entries()]
+    .map(([key, amount]) => {
+      const budget = budgets.get(key) ?? 0;
+      return { key, label: categoryLabel(key), amount, budget, pct: budget > 0 ? Math.round((amount / budget) * 100) : null, over: budget > 0 && amount > budget };
+    })
+    .sort((a, b) => b.amount - a.amount || b.budget - a.budget);
+  const expense = spent + fixedTotal;
+  const budgetTotal = budgets.get(BUDGET_ALL) ?? 0;
+  return {
+    ym, income, spent, fixed: fixedTotal, expense, left: income - expense, count: list.length, categories,
+    incomes: [...inc.entries()].map(([key, amount]) => ({ key, label: categoryLabel(key), amount })).sort((a, b) => b.amount - a.amount),
+    budgetTotal,
+    budgetPct: budgetTotal > 0 ? Math.round((expense / budgetTotal) * 100) : null,
+  };
+}
+
+/** 날짜별로 묶은 목록(최근 날짜 먼저, 같은 날은 나중에 적은 것 먼저) */
+export function groupByDate(rows: BookRow[], ym: string): { date: string; income: number; expense: number; items: BookEntry[] }[] {
+  const map = new Map<string, BookEntry[]>();
+  for (const e of entriesOf(rows)) {
+    if (monthOf(e.date) !== ym) continue;
+    map.set(e.date, [...(map.get(e.date) ?? []), e]);
+  }
+  return [...map.entries()]
+    .sort((a, b) => (a[0] < b[0] ? 1 : -1))
+    .map(([date, items]) => ({
+      date,
+      income: items.filter((i) => i.kind === 'income').reduce((s, i) => s + i.amount, 0),
+      expense: items.filter((i) => i.kind === 'expense').reduce((s, i) => s + i.amount, 0),
+      items: items.sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)),
+    }));
+}
+
+/** 지난달 지출과의 차이(둘 다 기록이 있을 때만). 고정비는 빼고 직접 적은 지출끼리 비교합니다. */
+export function spentDiff(rows: BookRow[], ym: string): number | null {
+  const prev = shiftMonth(ym, -1);
+  const list = entriesOf(rows).filter((e) => e.kind === 'expense');
+  const cur = list.filter((e) => monthOf(e.date) === ym);
+  const old = list.filter((e) => monthOf(e.date) === prev);
+  if (!cur.length || !old.length) return null;
+  return cur.reduce((s, e) => s + e.amount, 0) - old.reduce((s, e) => s + e.amount, 0);
+}
+
+export function makeEntry(input: { kind: BookKind; date: string; amount: number; category: string; memo?: string }, id: string, now: Date = new Date()): BookEntry | null {
+  const memo = (input.memo ?? '').trim().slice(0, MAX_MEMO);
+  const row: BookEntry = { id, type: 'entry', kind: input.kind, date: input.date, amount: Math.round(input.amount), category: input.category, createdAt: now.toISOString(), ...(memo ? { memo } : {}) };
+  return isBookRow(row) ? row : null;
+}
+export function makeBudget(category: string, amount: number, now: Date = new Date()): BookBudget | null {
+  const row: BookBudget = { id: 'budget:' + category, type: 'budget', category, amount: Math.round(amount), updatedAt: now.toISOString() };
+  return isBookRow(row) ? row : null;
+}

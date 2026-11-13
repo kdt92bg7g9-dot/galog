@@ -1,5 +1,6 @@
 import {parseDateStrict} from './depreciation';
 import { CATEGORY_META, STATUS_META, normalizeCategory } from './categories';
+import { isBookRow } from './book';
 const object=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const id=(v:unknown)=>typeof v==='string'&&/^[^\u0000-\u001f]{1,180}$/.test(v)&&!['__proto__','constructor','prototype'].includes(v);
 export function validateRecord(collection:string,v:unknown):boolean{
@@ -11,6 +12,7 @@ export function validateRecord(collection:string,v:unknown):boolean{
  if(collection==='disposals')return id(v.assetId)&&['sell','private_transfer','donation','trade_in','lend','recycle','discard','return_refund'].includes(String(v.method))&&['draft','condition','terms','document','approve','complete'].includes(String(v.stage))&&(!v.money||object(v.money)&&Object.values(v.money).every(n=>n===null||n===undefined||typeof n==='number'&&Number.isSafeInteger(n)&&n>=0));
  if(collection==='tx')return id(v.assetId)&&id(v.disposalId)&&typeof v.occurredAt==='string'&&['income','cost','net','deposit','refund'].every(k=>typeof v[k]==='number'&&Number.isFinite(v[k]));
  if(collection==='market')return id(v.assetId)&&typeof v.price==='number'&&Number.isFinite(v.price)&&v.price>0&&typeof v.sourceLabel==='string';
+ if(collection==='book')return isBookRow(v);
  if(collection==='templates')return typeof v.name==='string';
  if(collection==='xp')return typeof v.amount==='number'&&Number.isFinite(v.amount);
  if(collection==='photos')return id(v.disposalId)&&id(v.assetId)&&['image/jpeg','image/png','image/webp'].includes(String(v.mime))&&typeof v.bytes==='number'&&v.bytes>=0&&typeof v.fileName==='string';

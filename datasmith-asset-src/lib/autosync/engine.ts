@@ -1,6 +1,6 @@
 import {isMaintenance} from './maintenance';
 import {getSupabase} from '../supabase/client';
-import {currentScope,loadAssets,loadDisposals,loadTransactions,loadPrefs,loadWorkspace,loadXp,loadMarketSamples,loadListingTemplates} from '../storage';
+import {currentScope,loadAssets,loadDisposals,loadTransactions,loadPrefs,loadWorkspace,loadXp,loadMarketSamples,loadListingTemplates,loadBook} from '../storage';
 import {assetFromRow,disposalFromRow,txFromRow} from '../supabase/sync';
 import {listAllEvidence,saveEvidence,deleteEvidence,getEvidence} from '../photos';
 import {COLLECTIONS,beginSilent,endSilent,syncMuted,readJournal,writeJournal,enqueueDiff,acknowledge,keyOf,equivalent,type Collection,type SyncEntry,type Operation} from './journal';
@@ -11,7 +11,7 @@ let status:AutoStatus={state:'starting',pending:0,message:'자동 저장 준비 
 export const getAutoStatus=()=>status;
 function notify(p:Partial<AutoStatus>){status={...status,...p};window.dispatchEvent(new Event('assetly-sync-status'));}
 export const syncIsMuted=syncMuted;
-function accountData():Record<string,unknown>{return {assets:loadAssets(),disposals:loadDisposals(),tx:loadTransactions(),prefs:loadPrefs(),workspace:loadWorkspace(),xp:loadXp(),market:loadMarketSamples(),templates:loadListingTemplates()};}
+function accountData():Record<string,unknown>{return {assets:loadAssets(),disposals:loadDisposals(),tx:loadTransactions(),prefs:loadPrefs(),workspace:loadWorkspace(),xp:loadXp(),market:loadMarketSamples(),templates:loadListingTemplates(),book:loadBook()};}
 export function startAutoSync(uid:string){
  const sb=getSupabase();if(!sb)return()=>{};
  notify({state:'starting',pending:Object.keys(readJournal(uid).pending).length,message:'자동 저장 준비 중',conflicts:[],lastSaved:undefined});

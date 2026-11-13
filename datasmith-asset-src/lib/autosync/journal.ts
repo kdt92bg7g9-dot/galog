@@ -1,5 +1,5 @@
 // Persistent per-account outbox. Server hydration must not enqueue writes.
-export const COLLECTIONS=['assets','disposals','tx','prefs','workspace','xp','market','templates','photos'] as const;
+export const COLLECTIONS=['assets','disposals','tx','prefs','workspace','xp','market','templates','photos','book'] as const;   // book: 가계부(수입·지출·예산) — 서버 SQL 1135
 export type Collection=typeof COLLECTIONS[number];
 export type SyncEntry={collection:Collection;id:string;value:unknown;deleted:boolean;revision:number;change_id:string};
 export type Operation={collection:Collection;id:string;value:unknown;deleted:boolean;base:number;change_id:string};

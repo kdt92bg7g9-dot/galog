@@ -9,7 +9,7 @@
   var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co';
   var SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
   var VAPID_PUBLIC = 'BHB0raJJKss_mwywRSTJrTFRQUX_LY1vbKGlwRgOoPavLgAm6JIw__MIF3Ttb-YVkwAEBJIfNkis9u8xOxWY5J4';
-  var SVC_NAME = { asset: '내 자산 (Asset)', pet: '반려동물 (Pet)', cv: '이력서 (CV)', envelope: '경조사 (Envelope)', os: 'DATASMITH 공통' };
+  var SVC_NAME = { asset: '가계부 (Asset)', pet: '반려동물 (Pet)', cv: '이력서 (CV)', envelope: '경조사 (Envelope)', os: 'DATASMITH 공통' };
   var CH_NAME = { in_app_enabled: '앱 내', push_enabled: '푸시', email_enabled: '이메일' };
   var secOpen = false, openC = {}, sb = null, uid = null, catalog = [], prefs = {}, root = null, statusEl = null;
 

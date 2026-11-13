@@ -11,8 +11,8 @@
   "name": "Asset",
   "steps": [
    {
-    "t": "내 자산을 한곳에 모읍니다",
-    "d": "자산을 등록하면 지금 가치와 처분했을 때의 손익을 자동으로 계산해 보고서로 보여 드립니다. 안내가 실제 화면을 따라 움직이며 보여 드립니다.",
+    "t": "함께 사용하는 가계부",
+    "d": "수입·지출을 적으면 이번 달에 남은 돈을 보여 드리고, 자산을 등록하면 지금 가치와 처분했을 때의 손익을 자동으로 계산해 드립니다. 안내가 실제 화면을 따라 움직이며 보여 드립니다.",
     "url": "/asset/",
     "s": [
      "#ds-tabs"
@@ -421,7 +421,7 @@
     }
   }
   /* 단계마다 보여 줄 움직이는 그림(datasmith-anim.js) — 단계 순서와 같습니다 */
-  var TKO = { asset: '내 자산', pet: '반려동물', cv: '이력서', workout: '운동', envelope: '경조사', business: '매출·손익' };   /* 안내 머리글은 한글 이름으로 */
+  var TKO = { asset: '가계부', pet: '반려동물', cv: '이력서', workout: '운동', envelope: '경조사', business: '매출·손익' };   /* 안내 머리글은 한글 이름으로 */
   var ANIM = { asset: ['tabs', 'form', 'chart', 'list', 'share'], pet: ['tabs', 'form', 'route', 'donut', 'share'], cv: ['doc', 'form', 'pdf', 'lock', 'bell'],
     business: ['tabs', 'list', 'form', 'list', 'chart', 'share'], workout: ['tabs', 'plus', 'calendar', 'chart', 'form', 'share'], envelope: ['list', 'plus', 'chart', 'list'] };
   function paint() {

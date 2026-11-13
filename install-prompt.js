@@ -23,7 +23,7 @@
   var BK = document.documentElement.getAttribute('data-ds-brand') || '';
   var m = /^\/(asset|pet|cv|workout|envelope|business)\//.exec(location.pathname), SK = m ? m[1] : '';
   var SV = (window.DS_SERVICES || []).filter(function (x) { return x.key === SK; })[0];
-  var NAME = SV ? (({ asset: '내 자산', pet: '반려동물', cv: '이력서', workout: '운동', envelope: '경조사', business: '매출·손익' })[SK] || SV.name) : 'DATASMITH', UID = '';
+  var NAME = SV ? (({ asset: '가계부', pet: '반려동물', cv: '이력서', workout: '운동', envelope: '경조사', business: '매출·손익' })[SK] || SV.name) : 'DATASMITH', UID = '';
   /* v3.14.79 (2026-11-12 대표 지시): 서비스마다 따로, 주기적으로 한 번씩 안내합니다.
      · 한 서비스만 쓰는 분도 그 서비스 링크를 홈 화면에 둘 수 있게, 서비스 화면에서는 그 서비스의 아이콘·주소로 안내합니다(서비스마다 manifest 가 따로 있어 그 서비스가 바로 열립니다).
      · 「나중에」: 14일 뒤 다시 · 「추가 방법 보기」를 본 뒤: 30일 뒤 다시 · 「다시 보지 않기」: 그 서비스에서는 더 묻지 않음 · 최대 6번까지.

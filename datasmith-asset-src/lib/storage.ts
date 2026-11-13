@@ -8,6 +8,7 @@ import { LIFESTYLE_MODES } from './lifestyle';
 import { favoriteAssets, withFavoriteToggled } from './favorite';
 import { migrateAssetCategory } from './categories';
 import {enqueueDiff,syncMuted,type Collection} from './autosync/journal';
+import { isBookRow, type BookRow } from './book';
 import {setNoticeScope,notifyFromAssetList,notifyFromDisposalList,type Notice} from './notifications';
 import type {
   Asset,
@@ -28,6 +29,7 @@ const BASE = {
   workspace: 'assetly.demo.workspace.v1',
   market: 'assetly.demo.market.v1',
   templates: 'assetly.demo.templates.v1',
+  book: 'assetly.demo.book.v1',
 } as const;
 
 type KeyName = keyof typeof BASE;
@@ -328,6 +330,25 @@ export function marketSamplesFor(assetId: string): MarketSample[] {
 export type ListingTemplate = { id:string; name:string; place?:string; tradeMethod?:DisposalCase['tradeMethod']; deliveryNote?:string; includes?:string };
 export function loadListingTemplates():ListingTemplate[]{const rows=read<ListingTemplate[]>('templates',[]);return Array.isArray(rows)?rows:[];}
 export function saveListingTemplates(rows:ListingTemplate[]):boolean{return write('templates',rows);}
+
+// ---------------- 가계부(수입·지출·예산) ----------------
+export function loadBook(): BookRow[] {
+  const rows = read<BookRow[]>('book', []);
+  return Array.isArray(rows) ? rows.filter(isBookRow) : [];
+}
+export function saveBook(rows: BookRow[]): boolean {
+  return write('book', rows);
+}
+export function upsertBookRow(row: BookRow): { rows: BookRow[]; saved: boolean } {
+  if (!isBookRow(row)) return { rows: loadBook(), saved: false };
+  const cur = loadBook();
+  const rows = cur.some((r) => r.id === row.id) ? cur.map((r) => (r.id === row.id ? row : r)) : [row, ...cur];
+  return { rows, saved: saveBook(rows) };
+}
+export function removeBookRow(id: string): { rows: BookRow[]; saved: boolean } {
+  const rows = loadBook().filter((r) => r.id !== id);
+  return { rows, saved: saveBook(rows) };
+}
 
 export function commitRecords(changes: Partial<Record<Collection,unknown>>):boolean {
  if(!scope||!isBrowser())return false;

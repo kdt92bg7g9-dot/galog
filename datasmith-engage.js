@@ -8,7 +8,7 @@
   var P = location.pathname, M = { 'asset': 'asset', 'pet': 'pet', 'cv': 'cv', 'workout': 'workout', 'business': 'business', 'envelope': 'envelope' };
   var SVC = null, k; for (k in M) if (P.indexOf('/' + k + '/') === 0) SVC = M[k];
   if (!SVC) return;
-  var NAME = { asset: '내 자산 (Asset)', pet: '반려동물 (Pet)', cv: '이력서 (CV)', workout: '운동 (Workout)', business: '매출·손익 (Business)', envelope: '경조사 (Envelope)' }[SVC];
+  var NAME = { asset: '가계부 (Asset)', pet: '반려동물 (Pet)', cv: '이력서 (CV)', workout: '운동 (Workout)', business: '매출·손익 (Business)', envelope: '경조사 (Envelope)' }[SVC];
   var VAPID = 'BHB0raJJKss_mwywRSTJrTFRQUX_LY1vbKGlwRgOoPavLgAm6JIw__MIF3Ttb-YVkwAEBJIfNkis9u8xOxWY5J4';
   var sb = null, uid = null, S = null, CR = null, chip = null, sheet = null;
   function ls(g, key, v) { try { if (g) return localStorage.getItem(key); localStorage.setItem(key, v); } catch (e) {} return null; }

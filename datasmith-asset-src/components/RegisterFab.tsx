@@ -10,7 +10,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-const HIDE_PREFIXES = ['/login', '/register', '/reset', '/terms', '/privacy', '/auth/', '/assets/new/', '/assets/bulk/'];
+const HIDE_PREFIXES = ['/login', '/register', '/reset', '/terms', '/privacy', '/auth/', '/assets/new/', '/assets/bulk/', '/book/'];
 
 export default function RegisterFab() {
   const pathname = usePathname();
@@ -55,6 +55,12 @@ export default function RegisterFab() {
         }`}
         style={{ transformOrigin: 'bottom right' }}
       >
+        <Link prefetch={false} href="/book/?add=1" className={optionClass} tabIndex={open ? 0 : -1}>
+          <span aria-hidden className="text-[14px] font-extrabold leading-none">
+            +
+          </span>
+          수입·지출 적기
+        </Link>
         <Link prefetch={false} href="/assets/new/" className={optionClass} tabIndex={open ? 0 : -1}>
           <span aria-hidden className="text-[14px] font-extrabold leading-none">
             +

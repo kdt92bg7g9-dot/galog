@@ -16,6 +16,7 @@ import { summarizeLedger } from '@/lib/ledger';
 import AssetCard from '@/components/AssetCard';
 import FixedCostPanel from '@/components/FixedCostPanel';
 import SharedHomePanel from '@/components/SharedHomePanel';
+import BookHomePanel from '@/components/BookHomePanel';
 import MoneyStatement from '@/components/MoneyStatement';
 import InsightPanel from '@/components/InsightPanel';
 import DonutChart from '@/components/DonutChart';
@@ -214,7 +215,9 @@ export default function HomePage() {
   return (
     <main className="space-y-3">
       <section className="card card-pad" aria-label={glance} data-glance="asset"><p className="text-[13px] font-semibold leading-relaxed">{glanceNode}</p></section>
-      {/* 모드별 진행 카드 — 이 화면의 중심입니다 */}
+      {/* 가계부 — 이번 달 수입·지출·남은 돈(맨 위, 2026-11-13 대표 지시) */}
+      <BookHomePanel />
+      {/* 모드별 진행 카드 */}
       <ModeProgressPanel progress={progress} />
 
       {/* Saver Mode: 감가가 많이 진행된 자산 → 처분 화면으로 바로 */}

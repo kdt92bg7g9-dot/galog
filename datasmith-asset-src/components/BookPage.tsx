@@ -1,0 +1,255 @@
+'use client';
+
+// 가계부 화면 — 수입·지출 적기 · 한 달 요약 · 한 달 예산 · 날짜별 목록 · 함께 보기.
+//   · 저장은 이용자가 「저장하기」를 눌렀을 때만 합니다. 지우기는 두 번 눌러야 지워집니다.
+//   · 함께 보기는 내가 켠 상대만(보기 전용). 서버 준비가 안 된 곳에서는 그 영역을 보여 주지 않습니다.
+import { useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
+import type { Asset } from '@/lib/types';
+import { loadAssets, loadBook, newId, removeBookRow, upsertBookRow } from '@/lib/storage';
+import { useRemoteRefresh } from '@/lib/useRemoteRefresh';
+import { formatKrw } from '@/lib/format';
+import { moneyToNumber } from '@/lib/moneyText';
+import { koreanDate } from '@/lib/dateText';
+import {
+  BUDGET_ALL, EXPENSE_CATEGORIES, INCOME_CATEGORIES, MAX_MEMO, budgetsOf, categoryLabel, fixedForMonth, groupByDate, makeBudget, makeEntry,
+  monthLabel, monthOf, monthSummary, shiftMonth, spentDiff, todayText, type BookEntry, type BookKind, type BookRow,
+} from '@/lib/book';
+import { loadHousehold, type HouseholdMember } from '@/lib/household';
+import { loadBookShare, loadSharedBooks, saveBookShare, type SharedBook } from '@/lib/bookShare';
+import MoneyInput from './MoneyInput';
+import DateField from './DateField';
+import BookSummaryView from './BookSummaryView';
+
+type Form = { id: string | null; kind: BookKind; date: string; amount: string; category: string; memo: string; createdAt?: string };
+const blank = (kind: BookKind = 'expense'): Form => ({ id: null, kind, date: todayText(), amount: '', category: kind === 'expense' ? 'food' : 'salary', memo: '' });
+const shortEmail = (e: string) => e.split('@')[0] || e;
+
+export default function BookPage() {
+  const [rows, setRows] = useState<BookRow[]>([]);
+  const [assets, setAssets] = useState<Asset[]>([]);
+  const [ym, setYm] = useState(monthOf(todayText()));
+  const [form, setForm] = useState<Form>(blank());
+  const [msg, setMsg] = useState('');
+  const [armed, setArmed] = useState<string | null>(null);
+  const [budgetOpen, setBudgetOpen] = useState(false);
+  const [budgetDraft, setBudgetDraft] = useState<Record<string, string>>({});
+  const formRef = useRef<HTMLElement>(null);
+  // 함께 보기
+  const [shareReady, setShareReady] = useState(false);
+  const [members, setMembers] = useState<HouseholdMember[]>([]);
+  const [shared, setShared] = useState<string[]>([]);
+  const [shareMsg, setShareMsg] = useState('');
+  const [others, setOthers] = useState<SharedBook[]>([]);
+
+  function load() { setRows(loadBook()); setAssets(loadAssets()); }
+  useEffect(() => {
+    load();
+    window.addEventListener('assetly-data-change', load);
+    if (typeof window !== 'undefined' && /[?&]add=1/.test(window.location.search)) setTimeout(() => formRef.current?.scrollIntoView({ block: 'start' }), 50);
+    void (async () => {
+      const mine = await loadBookShare();
+      if (!mine.ok) return;   // 서버 준비 전이거나 연결이 없으면 이 영역을 보여 주지 않습니다
+      setShareReady(true); setShared(mine.data);
+      const h = await loadHousehold(); if (h.ok) setMembers(h.data.members);
+      const o = await loadSharedBooks(); if (o.ok) setOthers(o.data);
+    })();
+    return () => window.removeEventListener('assetly-data-change', load);
+  }, []);
+  useRemoteRefresh(load);
+
+  const fixed = useMemo(() => fixedForMonth(assets, ym), [assets, ym]);
+  const summary = useMemo(() => monthSummary(rows, ym, fixed), [rows, ym, fixed]);
+  const groups = useMemo(() => groupByDate(rows, ym), [rows, ym]);
+  const cats = form.kind === 'expense' ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
+
+  function setKind(kind: BookKind) { setForm((f) => ({ ...f, kind, category: kind === 'expense' ? 'food' : 'salary' })); }
+
+  function save() {
+    const amount = moneyToNumber(form.amount);
+    if (!amount || amount <= 0) { setMsg('금액을 적어 주시길 바랍니다.'); return; }
+    const row = makeEntry({ kind: form.kind, date: form.date, amount, category: form.category, memo: form.memo }, form.id ?? newId('bk'));
+    if (!row) { setMsg('날짜와 금액을 다시 확인해 주시길 바랍니다.'); return; }
+    const next: BookEntry = form.id ? { ...row, createdAt: form.createdAt ?? row.createdAt, updatedAt: new Date().toISOString() } : row;
+    const res = upsertBookRow(next);
+    if (!res.saved) { setMsg('저장하지 못했습니다. 기기의 저장 공간을 확인해 주시길 바랍니다.'); return; }
+    setRows(res.rows); setYm(monthOf(next.date));
+    setMsg(form.id ? '고친 내용을 저장했습니다.' : `${form.kind === 'expense' ? '지출' : '수입'} ${formatKrw(amount)}을 적었습니다.`);
+    setForm({ ...blank(form.kind), date: form.date, category: form.category });
+  }
+
+  function edit(e: BookEntry) {
+    setForm({ id: e.id, kind: e.kind, date: e.date, amount: String(e.amount), category: e.category, memo: e.memo ?? '', createdAt: e.createdAt });
+    setMsg(''); setArmed(null);
+    formRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+
+  function remove(id: string) {
+    if (armed !== id) { setArmed(id); return; }
+    const res = removeBookRow(id);
+    if (res.saved) { setRows(res.rows); setMsg('지웠습니다.'); if (form.id === id) setForm(blank()); }
+    setArmed(null);
+  }
+
+  function openBudget() {
+    const cur = Object.fromEntries(budgetsOf(rows).map((b) => [b.category, String(b.amount)]));
+    setBudgetDraft(cur); setBudgetOpen(true);
+  }
+  function saveBudget() {
+    let list = loadBook();
+    for (const key of [BUDGET_ALL, ...EXPENSE_CATEGORIES.map((c) => c.key)]) {
+      const n = moneyToNumber(budgetDraft[key] ?? '');
+      const id = 'budget:' + key;
+      if (n && n > 0) {
+        const b = makeBudget(key, n);
+        if (!b) continue;
+        const old = list.find((r) => r.id === id);
+        if (old && old.amount === b.amount) continue;   // 바꾸지 않은 칸은 다시 저장하지 않습니다
+        const res = upsertBookRow(b); list = res.rows;
+      } else if (list.some((r) => r.id === id)) {
+        const res = removeBookRow(id); list = res.rows;
+      }
+    }
+    setRows(list); setBudgetOpen(false); setMsg('예산을 저장했습니다.');
+  }
+
+  async function toggleShare(id: string) {
+    const next = shared.includes(id) ? shared.filter((x) => x !== id) : [...shared, id];
+    setShareMsg('');
+    const res = await saveBookShare(next);
+    if (!res.ok) { setShareMsg(res.message); return; }
+    setShared(res.data);
+    setShareMsg(res.data.includes(id) ? '이제 이분이 내 가계부를 볼 수 있습니다.' : '이분에게 보여 주기를 껐습니다.');
+  }
+
+  return (
+    <main className="space-y-3 bk-page">
+      <div className="flex items-center gap-2">
+        <Link prefetch={false} href="/" className="bk-back" aria-label="대시보드로">←</Link>
+        <h2 className="text-[16px] font-extrabold tracking-[-0.02em]">가계부</h2>
+      </div>
+
+      {/* 적기 */}
+      <section ref={formRef} className="card card-pad" aria-label="수입·지출 적기">
+        <h3 className="h-sec">{form.id ? '기록 고치기' : '수입·지출 적기'}</h3>
+        <div className="bk-kind" role="radiogroup" aria-label="종류">
+          {(['expense', 'income'] as BookKind[]).map((k) => (
+            <button key={k} type="button" role="radio" aria-checked={form.kind === k} className={form.kind === k ? 'on' : ''} onClick={() => setKind(k)}>{k === 'expense' ? '지출' : '수입'}</button>
+          ))}
+        </div>
+        <div className="bk-grid">
+          <label className="bk-f"><span>금액</span>
+            <MoneyInput value={form.amount} onChange={(v) => setForm((f) => ({ ...f, amount: v }))} placeholder="0" ariaLabel="금액" maxDigits={12} />
+          </label>
+          <label className="bk-f"><span>날짜</span>
+            <DateField value={form.date} onChange={(e) => setForm((f) => ({ ...f, date: e.target.value || todayText() }))} ariaLabel="날짜" max="2099-12-31" />
+          </label>
+        </div>
+        <div className="bk-f"><span>분류</span>
+          <div className="gm-chips" role="radiogroup" aria-label="분류">
+            {cats.map((c) => (
+              <button key={c.key} type="button" role="radio" aria-checked={form.category === c.key} className={'gm-chip' + (form.category === c.key ? ' on' : '')} onClick={() => setForm((f) => ({ ...f, category: c.key }))}>{c.label}</button>
+            ))}
+          </div>
+        </div>
+        <label className="bk-f"><span>메모 (선택)</span>
+          <input type="text" value={form.memo} maxLength={MAX_MEMO} onChange={(e) => setForm((f) => ({ ...f, memo: e.target.value }))} placeholder="예: 점심, 마트 장보기" />
+        </label>
+        <div className="bk-actions">
+          <button type="button" className="btn-primary" onClick={save}>{form.id ? '고친 내용 저장' : '저장하기'}</button>
+          {form.id && <button type="button" className="btn-ghost" onClick={() => { setForm(blank()); setMsg(''); }}>고치기 그만두기</button>}
+        </div>
+        {msg && <p className="bk-msg" role="status">{msg}</p>}
+      </section>
+
+      {/* 한 달 요약 */}
+      <section className="card card-pad" aria-label="한 달 요약">
+        <div className="bk-month">
+          <button type="button" onClick={() => setYm(shiftMonth(ym, -1))} aria-label="이전 달">‹</button>
+          <h3 className="h-sec">{monthLabel(ym)}</h3>
+          <button type="button" onClick={() => setYm(shiftMonth(ym, 1))} aria-label="다음 달">›</button>
+        </div>
+        <BookSummaryView summary={summary} diff={spentDiff(rows, ym)} />
+        {fixed.length > 0 && (
+          <details className="bk-fixed">
+            <summary>함께 넣은 고정비 {fixed.length}건 · {formatKrw(summary.fixed)}</summary>
+            <ul>{fixed.map((f) => (<li key={f.assetId}><span>{f.name}</span><b className="num">{formatKrw(f.amount)}</b></li>))}</ul>
+            <p>이미 적어 둔 고정비를 그 달 지출에 함께 넣어 계산합니다. 고정비는 올해의 달에만 넣으며, 금액은 고정비 화면에서 고칩니다.</p>
+          </details>
+        )}
+        <button type="button" className="btn-ghost bk-budget-btn" onClick={() => (budgetOpen ? setBudgetOpen(false) : openBudget())}>{budgetOpen ? '예산 닫기' : '한 달 예산 정하기'}</button>
+        {budgetOpen && (
+          <div className="bk-budget-edit">
+            <p className="sub-2">분류마다 한 달에 쓸 금액을 적어 두면 얼마나 썼고 얼마가 남았는지 보여 드립니다. 비워 두면 예산 없이 봅니다.</p>
+            {[{ key: BUDGET_ALL, label: '전체 (모든 지출)' }, ...EXPENSE_CATEGORIES].map((c) => (
+              <label key={c.key} className="bk-brow"><span>{c.label}</span>
+                <MoneyInput value={budgetDraft[c.key] ?? ''} onChange={(v) => setBudgetDraft((d) => ({ ...d, [c.key]: v }))} placeholder="예산 없음" ariaLabel={c.label + ' 예산'} maxDigits={12} />
+              </label>
+            ))}
+            <button type="button" className="btn-primary" onClick={saveBudget}>예산 저장하기</button>
+          </div>
+        )}
+      </section>
+
+      {/* 날짜별 목록 */}
+      <section className="card card-pad" aria-label="기록 목록">
+        <div className="flex items-baseline justify-between"><h3 className="h-sec">기록</h3><span className="chip">{summary.count}건</span></div>
+        {groups.length === 0 ? (
+          <p className="sub-2 mt-1.5">{monthLabel(ym)}에 적은 기록이 없습니다.</p>
+        ) : groups.map((g) => (
+          <div key={g.date} className="bk-day">
+            <div className="bk-dayhead"><span>{koreanDate(g.date)}</span>
+              <span className="num">{g.income > 0 ? `+${formatKrw(g.income)} ` : ''}{g.expense > 0 ? `-${formatKrw(g.expense)}` : ''}</span></div>
+            <ul>
+              {g.items.map((e) => (
+                <li key={e.id} className="bk-item">
+                  <div className="bk-it"><b>{categoryLabel(e.category)}</b>{e.memo ? <span>{e.memo}</span> : null}</div>
+                  <b className={'num bk-amt ' + (e.kind === 'income' ? 'bk-in' : '')}>{e.kind === 'income' ? '+' : '-'}{formatKrw(e.amount)}</b>
+                  <div className="bk-ops">
+                    <button type="button" className="btn-mini-ghost" onClick={() => edit(e)}>수정</button>
+                    <button type="button" className={'btn-mini-ghost' + (armed === e.id ? ' bk-danger' : '')} onClick={() => remove(e.id)}>{armed === e.id ? '한 번 더 누르면 지웁니다' : '삭제'}</button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </section>
+
+      {/* 함께 보기 — 내가 켠 상대만 */}
+      {shareReady && (
+        <section className="card card-pad" aria-label="가계부 함께 보기">
+          <h3 className="h-sec">가계부 함께 보기</h3>
+          {members.length === 0 ? (
+            <p className="sub-2 mt-1.5">함께 쓰는 사람을 먼저 연결하면 내 가계부를 보여 줄 수 있습니다. <Link prefetch={false} href="/shared/" className="bk-link">함께 쓰기 열기</Link></p>
+          ) : (
+            <>
+              <p className="sub-2 mt-1.5">켠 사람만 내 가계부(수입·지출·예산)를 봅니다. 보기만 할 수 있고 고칠 수 없습니다. 언제든 끌 수 있습니다.</p>
+              <ul className="bk-share">
+                {members.map((m) => (
+                  <li key={m.memberId}><span>{shortEmail(m.email)}</span>
+                    <button type="button" role="switch" aria-checked={shared.includes(m.memberId)} className={'bk-switch' + (shared.includes(m.memberId) ? ' on' : '')} onClick={() => void toggleShare(m.memberId)}>{shared.includes(m.memberId) ? '보여 주는 중' : '꺼짐'}</button>
+                  </li>
+                ))}
+              </ul>
+              {shareMsg && <p className="bk-msg" role="status">{shareMsg}</p>}
+            </>
+          )}
+        </section>
+      )}
+
+      {others.map((o) => {
+        const s = monthSummary(o.rows, ym);
+        return (
+          <section key={o.ownerId} className="card card-pad" aria-label="함께 보는 가계부">
+            <div className="flex items-baseline justify-between"><h3 className="h-sec">{shortEmail(o.ownerEmail)} 님의 가계부 · {monthLabel(ym)}</h3><span className="chip">보기 전용</span></div>
+            {s.count === 0 ? <p className="sub-2 mt-1.5">이 달에 적은 기록이 없습니다.</p> : <BookSummaryView summary={s} />}
+            {s.count > 0 && <p className="bk-more">직접 적은 수입·지출만 보입니다(고정비 제외).</p>}
+          </section>
+        );
+      })}
+
+      <p className="bk-note">가계부는 직접 적은 금액으로만 계산하는 참고용 기록입니다. 은행·카드와 연결하지 않습니다.</p>
+    </main>
+  );
+}

@@ -15,7 +15,7 @@ import type {
   XpEntry,
 } from './types';
 import {
-  loadMarketSamples, saveMarketSamples, loadListingTemplates, saveListingTemplates,
+  loadMarketSamples, saveMarketSamples, loadListingTemplates, saveListingTemplates, loadBook,
   currentScope, commitRecords,
   DEFAULT_PREFS,
   DEMO_WORKSPACE,
@@ -56,6 +56,8 @@ export type BackupPayload = {
     market?: import('./types').MarketSample[];
     templates?: import('./storage').ListingTemplate[];
     comments?: Record<string, Comment[]>;
+    /** 가계부(수입·지출·예산). 예전 백업 파일에는 없습니다 — 없으면 복원할 때 지금 가계부를 그대로 둡니다. */
+    book?: import('./book').BookRow[];
   };
 };
 
@@ -89,6 +91,7 @@ export function parseBackup(text: string): { ok: true; payload: BackupPayload } 
 
   const lists=[['assets',d.assets],['disposals',d.disposals],['tx',d.transactions??[]],['xp',d.xp??[]],['market',d.market??[]],['templates',d.templates??[]]] as const;
   for(const [collection,rows]of lists)if(!validateRows(collection,rows))return {ok:false,error:`${collection} 기록 형식이 잘못되었거나 번호가 중복됩니다. 원본 기록은 변경하지 않았습니다.`};
+  if(d.book!==undefined&&!validateRows('book',d.book))return {ok:false,error:'가계부 기록 형식이 잘못되었거나 번호가 중복됩니다. 원본 기록은 변경하지 않았습니다.'};
   if(d.prefs&&!validateRecord('prefs',d.prefs))return {ok:false,error:'설정 데이터 형식이 올바르지 않습니다.'};
   if(d.workspace&&!validateRecord('workspace',d.workspace))return {ok:false,error:'개인 공간 데이터 형식이 올바르지 않습니다.'};
   if(d.evidence!==undefined&&!Array.isArray(d.evidence))return {ok:false,error:'사진 목록 형식이 올바르지 않습니다.'};
@@ -124,6 +127,7 @@ export function parseBackup(text: string): { ok: true; payload: BackupPayload } 
       market: Array.isArray(d.market) ? d.market : [],
       templates: Array.isArray(d.templates) ? d.templates : [],
       comments,
+      ...(Array.isArray(d.book) ? { book: d.book } : {}),
     },
   };
   return { ok: true, payload };
@@ -192,7 +196,7 @@ export async function collectBackup(): Promise<BackupPayload> {
       transactions: transactions.length,
       photos: evidence.length,
     },
-    data: { assets, disposals, transactions, xp, prefs, workspace, evidence, market:loadMarketSamples(),templates:loadListingTemplates(), comments },
+    data: { assets, disposals, transactions, xp, prefs, workspace, evidence, market:loadMarketSamples(),templates:loadListingTemplates(), comments, book:loadBook() },
   };
 }
 
@@ -227,7 +231,7 @@ export async function restoreBackup(payload:BackupPayload,mode:'replace'|'merge'
   if(mode==='replace')for(const old of before){ensure();if(!nextIds.has(old.id)){touched=true;if(!await deleteEvidence(old.id,true))throw new Error('이전 사진 정리에 실패했습니다.');}}
   const after=await listAllEvidence();ensure();
   enqueueDiff(uid,'photos',before.map(({blob,...meta})=>meta),after.map(({blob,...meta})=>meta));
-  const ok=commitRecords({assets,disposals,tx:transactions,xp:mode==='merge'?merge(loadXp(),d.xp):d.xp,market:mode==='merge'?merge(loadMarketSamples(),d.market??[]):d.market??[],templates:mode==='merge'?merge(loadListingTemplates(),d.templates??[]):d.templates??[],prefs:d.prefs,workspace:d.workspace});
+  const ok=commitRecords({assets,disposals,tx:transactions,xp:mode==='merge'?merge(loadXp(),d.xp):d.xp,market:mode==='merge'?merge(loadMarketSamples(),d.market??[]):d.market??[],templates:mode==='merge'?merge(loadListingTemplates(),d.templates??[]):d.templates??[],prefs:d.prefs,workspace:d.workspace,...(d.book?{book:mode==='merge'?merge(loadBook(),d.book):d.book}:{})});
   if(!ok)throw new Error('복원 기록 저장하지 못했습니다. 원본 백업을 보관해 주시길 바랍니다.');
   for(const [rid,list] of Object.entries(d.comments??{})){const cur=mode==='merge'?loadLocalComments(rid):[];saveLocalComments(rid,merge(cur,list).slice(0,200));}
   return {assets:assets.length,disposals:disposals.length,transactions:transactions.length,photos:d.evidence.length,photoFailures:0};
@@ -242,7 +246,7 @@ export async function restoreBackup(payload:BackupPayload,mode:'replace'|'merge'
 
 /** 이 기기의 Asset 데이터를 전부 삭제합니다. (백업 파일은 남아 있습니다) */
 export async function clearAllData():Promise<void>{
- await restoreBackup({app:BACKUP_APP,schema:BACKUP_SCHEMA,exportedAt:new Date().toISOString(),counts:{assets:0,disposals:0,transactions:0,photos:0},data:{assets:[],disposals:[],transactions:[],xp:[],prefs:DEFAULT_PREFS,workspace:loadWorkspace(),evidence:[],market:[],templates:[]}},'replace');
+ await restoreBackup({app:BACKUP_APP,schema:BACKUP_SCHEMA,exportedAt:new Date().toISOString(),counts:{assets:0,disposals:0,transactions:0,photos:0},data:{assets:[],disposals:[],transactions:[],xp:[],prefs:DEFAULT_PREFS,workspace:loadWorkspace(),evidence:[],market:[],templates:[],book:[]}},'replace');
 }
 
 export function backupFileName(now: Date = new Date()): string {
