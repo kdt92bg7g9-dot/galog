@@ -64,11 +64,13 @@ html,body{width:1280px;height:720px;overflow:hidden;background:#0A0A0B;font-fami
 .pr{height:5px;border-radius:3px;background:rgba(244,243,239,.1);overflow:hidden}.pr i{display:block;height:100%;background:var(--c)}
 </style></head><body>
 <div id="stage"></div><div id="vig"></div>
-<script src="svc-data.js?v=54b8c532fc"></script>
-<script src="svc-blocks.js?v=9cc6b09e6d"></script>
+<script src="../../workshop/ws-catalog.js?v=a3dd0632ab"></script><script src="../../workshop/ws-engine.js?v=dee26aa116"></script>
+<script src="svc-data.js?v=105ef6a4de"></script>
+<script src="svc-blocks.js?v=a7453dfd72"></script>
 <script>
 const params=new URLSearchParams(location.search);const SV=SVC[params.get('s')||'asset'];
-const INTRO=4,SCN=10.2,N=SV.scenes.length,OUT=5,TOTAL=INTRO+N*SCN+OUT;
+const INTRO=4,N=SV.scenes.length,OUT=5,SCN=(60-INTRO-OUT)/N,TOTAL=INTRO+N*SCN+OUT;   /* 늘 60초(v3.28.0: 장면 6개면 8.5초씩) */
+try{if(window.WS_CAT&&window.WS_ENGINE){const L=WS_CAT.defaultLayout('coffee');window.WS_IMG=WS_ENGINE.snapshot(L,WS_CAT.defaultAvatar('coffee'));}}catch(e){}
 function frame(t){
   const c=SV.c,rgb=SV.rgb;
   let body='';

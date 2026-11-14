@@ -44,7 +44,7 @@ h1{font-size:clamp(34px,6vw,60px);font-weight:800;line-height:1.25;letter-spacin
 .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:34px;position:relative}
 .btn.lg{min-height:54px;padding:0 32px;font-size:17px;border-radius:12px}
 .note{font-size:12.5px;color:var(--mid);margin-top:14px;position:relative}
-.vid{position:relative;max-width:900px;margin:52px auto 0;border:1px solid var(--hair);border-radius:18px;overflow:hidden;background:#000;aspect-ratio:16/9;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.vid{position:relative;max-width:400px;margin:52px auto 0;border:1px solid var(--hair);border-radius:24px;overflow:hidden;background:#000;aspect-ratio:9/16;box-shadow:0 30px 80px rgba(0,0,0,.5)}
 .vid video{width:100%;height:100%;display:block;object-fit:cover}
 .play{position:absolute;inset:0;border:0;background:rgba(0,0,0,.2);color:var(--white);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:26%;gap:12px;font:inherit;font-size:15px;font-weight:600}
 .play i{width:64px;height:64px;border-radius:50%;background:var(--white);display:flex;align-items:center;justify-content:center}
@@ -533,7 +533,7 @@ details p{padding:0 0 22px;color:var(--soft);font-size:15.5px}
 
 <section class="s" style="padding-top:0"><div class="wrap">
   <div class="vid" id="video">
-    <video id="v" preload="none" playsinline controls poster="/intro-media/intro-poster.jpg?v=3151" aria-label="DATASMITH 서비스 소개 영상(약 1분)"><source src="/intro-media/intro.mp4?v=3151" type="video/mp4"></video>
+    <video id="v" preload="none" playsinline controls poster="/intro-media/intro-poster-v.jpg?v=3280" aria-label="DATASMITH 서비스 소개 영상(약 1분)"><source src="/intro-media/intro.mp4?v=3280" type="video/mp4"></video>
     <button class="play" id="play" type="button"><i></i><span>소개 영상 보기 · 약 1분 · 소리 포함</span></button>
   </div>
   <p class="cap">영상 속 화면은 이해를 돕는 예시입니다. 실제 이용자 데이터가 아닙니다.</p>
@@ -701,7 +701,7 @@ details p{padding:0 0 22px;color:var(--soft);font-size:15.5px}
 </script>
 <!-- BETA-REMOVABLE: 베타 테스트 표시 (docs/BETA-REMOVAL.md) -->
 <script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href="#workshop"]');if(!a)return;var w=document.getElementById("workshop");if(!w)return;e.preventDefault();w.scrollIntoView({behavior:"smooth",block:"start"});w.classList.remove("flash");setTimeout(function(){w.classList.add("flash")},450);});</script>
-<script src="/welcome-workshop.js?v=ddc83f6c98" defer></script>
+<script src="/welcome-workshop.js?v=b77a0157e8" defer></script>
 <script src="/datasmith-beta.js?v=8d8fc68dfb" defer></script>
 <script src="/datasmith-inapp.js?v=e1b1509589" defer></script>
 <script src="/datasmith-touch.js?v=bdeb07cff2" defer></script>

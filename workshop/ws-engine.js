@@ -356,18 +356,5 @@
     var c = document.createElement('canvas'), st = new Stage(c, { still: 1, maxW: 288 }); st.set(layout, avatar);
     return st.png(2).toDataURL();
   }
-  /* 이름표 겹침 풀기(v3.29.2): 아래쪽 이름표부터 자리를 잡고, 겹치는 위쪽 이름표는 그 위로 올립니다.
-     L: [{x, y, w, h}] — x·y 는 이름표 아래 가운데. 바뀐 y 배열을 돌려줍니다. */
-  function spread(L, gap) {
-    gap = gap == null ? 3 : gap; var idx = L.map(function (_, i) { return i; }).filter(function (i) { return !L[i].fix; }).sort(function (a, b) { return L[b].y - L[a].y; }), out = L.map(function (l) { return l.y; }), placed = L.filter(function (l) { return l.fix; }).map(function (l) { return { x: l.x, y: l.y, w: l.w, h: l.h }; });   /* fix: 움직이지 않는 칸(말풍선) */
-    idx.forEach(function (i) {
-      var l = L[i], y = l.y, moved = true, n = 0;
-      while (moved && n++ < 20) { moved = false;
-        for (var j = 0; j < placed.length; j++) { var p = placed[j];
-          if (Math.abs(l.x - p.x) < (l.w + p.w) / 2 + gap && y > p.y - p.h - gap && y - l.h < p.y + gap) { y = p.y - p.h - gap; moved = true; } } }
-      out[i] = y; placed.push({ x: l.x, y: y, w: l.w, h: l.h });
-    });
-    return out;
-  }
-  root.WS_ENGINE = { Stage: Stage, thumb: thumb, snapshot: snapshot, N: N, rot: rot, spread: spread };
+  root.WS_ENGINE = { Stage: Stage, thumb: thumb, snapshot: snapshot, N: N, rot: rot };
 })(window);

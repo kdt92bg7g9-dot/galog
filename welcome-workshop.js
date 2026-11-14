@@ -18,7 +18,6 @@
       function labels() {
         var A = st.anchors(), s2 = A.map(function (a) { return a.s; }).join(',');
         if (s2 !== sig) { sig = s2; lb.innerHTML = A.map(function (a) { return '<span>' + esc(NAMES[a.s]) + '</span>'; }).join(''); }
-        var ys = E.spread ? E.spread(A.map(function (x, i) { var e = lb.children[i]; return { x: x.x, y: x.y, w: e ? e.offsetWidth : 60, h: e ? e.offsetHeight : 22 }; })) : A.map(function (x) { return x.y; }); A = A.map(function (x, i) { return { s: x.s, x: x.x, y: ys[i] }; });
         for (var i = 0; i < A.length; i++) { var el = lb.children[i]; el.style.left = (A[i].x + cv.offsetLeft).toFixed(0) + 'px'; el.style.top = (A[i].y + cv.offsetTop).toFixed(0) + 'px'; }
       }
       function show(i) {
