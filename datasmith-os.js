@@ -547,7 +547,7 @@
   }
   /* 가입 직후 「관심 분야」 고르기 → 고른 서비스만 앱 바로가기에 두고 → 이어서 홈 튜토리얼.
      · 가입한 지 7일 안이고 아직 안 본 계정에만 한 번 떠요(기존 회원의 바로가기는 건드리지 않습니다).
-     · 저장하는 것은 「봤다」 표시(onb)와 바로가기에서 뺄 서비스(dockHide)뿐 — 관심 분야 자체는 저장하지 않습니다.
+     · 저장하는 것은 「봤다」 표시(onb), 바로가기에서 뺄 서비스(dockHide), 고른 관심 서비스(interests·onbAt — 2026-11-15 대표 지시, 관심 서비스별 탈퇴 분석용).
      · 열려 있는 동안 window.__dsOnb='shown' 이라 튜토리얼(tutorial.js)이 기다렸다가 닫힌 뒤 시작합니다. */
   var onbDone = false;
   function maybeOnboard() {
@@ -587,7 +587,7 @@
       if (q) { var n = +q.getAttribute('data-q'); pick[n] = !pick[n]; q.classList.toggle('on', !!pick[n]); q.setAttribute('aria-pressed', String(!!pick[n])); sync(); return; }
       var o = t.closest && t.closest('[data-o]'); if (!o || o.disabled) return;
       if (o.getAttribute('data-o') === 'skip') close({ onb: 1 });
-      else { var keep = {}; picked().forEach(function (a) { keep[a.key] = 1; }); close({ onb: 1, dock: true, dockHide: APPS.filter(function (a) { return !keep[a.key]; }).map(function (a) { return a.key; }) }); toast('관심사에 맞춰 앱 바로가기를 구성했습니다.'); }
+      else { var keep = {}; picked().forEach(function (a) { keep[a.key] = 1; }); close({ onb: 1, interests: picked().map(function (a) { return a.key; }), onbAt: new Date().toISOString(), dock: true, dockHide: APPS.filter(function (a) { return !keep[a.key]; }).map(function (a) { return a.key; }) }); toast('관심사에 맞춰 앱 바로가기를 구성했습니다.'); }
     });
     function draw() {}
     draw(); document.body.appendChild(ov);

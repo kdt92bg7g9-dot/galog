@@ -68,7 +68,7 @@ body.embed .tag{display:none}
     <div class="card" id="churn"><h2>탈퇴 · 탈퇴율</h2><p class="sub">위에서 고른 기간 기준입니다. 탈퇴율 = 기간 중 탈퇴 ÷ 그 기간에 회원이었던 사람(지금 회원 + 그 사이 탈퇴). 탈퇴한 계정과 기록은 바로 삭제되고, 재가입 방지용 이메일만 7일 보관 뒤 자동으로 지웁니다. 아래 통계에는 누구인지 알 수 있는 정보(이메일·계정 번호)가 없습니다.</p>
       <div class="kp" id="ch-kp"></div>
       <h2 style="margin-top:18px">월별 가입 · 탈퇴</h2><div class="tw"><table><thead><tr><th>달</th><th class="n">가입</th><th class="n">탈퇴</th></tr></thead><tbody id="ch-mon"></tbody></table></div>
-      <h2 style="margin-top:18px" data-ds-new="2026-11-15">탈퇴 이유</h2><div id="ch-why"></div><div class="tw" style="margin-top:8px"><table><thead><tr><th>남긴 말</th><th>고른 이유</th><th>때</th></tr></thead><tbody id="ch-note"></tbody></table></div>
+      <h2 style="margin-top:18px" data-ds-new="2026-11-15">탈퇴 이유</h2><div id="ch-why"></div><h2 style="margin-top:18px" data-ds-new="2026-11-15">관심 서비스별 탈퇴</h2><p class="sub">가입 직후 「가장 관심 있는 분야」에서 고른 서비스 기준입니다. 한 사람이 여러 서비스를 고를 수 있어 합계가 사람 수보다 큽니다.</p><div class="tw"><table><thead><tr><th>관심 서비스</th><th class="n">고른 회원(지금)</th><th class="n">고른 사람 중 탈퇴(기간)</th><th>그 탈퇴의 이유</th></tr></thead><tbody id="ch-int"></tbody></table></div><p class="sub" id="ch-int-msg"></p><div class="tw" style="margin-top:8px"><table><thead><tr><th>남긴 말</th><th>고른 이유</th><th>때</th></tr></thead><tbody id="ch-note"></tbody></table></div>
       <h2 style="margin-top:18px">가입한 지 얼마 만에 나갔나요</h2><div id="ch-used"></div>
       <h2 style="margin-top:18px">탈퇴 당시 플랜 · 써 본 서비스</h2><div class="kp" id="ch-tier"></div><div class="kp" id="ch-svc" style="margin-top:8px"></div>
       <h2 style="margin-top:18px">최근 탈퇴 (7일 보관분)</h2><div class="tw"><table><thead><tr><th>이메일(일부 가림)</th><th>탈퇴한 때</th><th>완전 삭제 예정</th></tr></thead><tbody id="ch-recent"></tbody></table></div>
@@ -173,6 +173,9 @@ async function loadWhy(){
   var d=r.data||{},mx=1;(d.by_reason||[]).forEach(function(x){if(x.n>mx)mx=x.n});
   $('ch-why').innerHTML=(d.by_reason||[]).length?(d.by_reason||[]).map(function(x){return bar(WHYN[x.k]||x.k,x.n,mx,'#E3A08F')}).join(''):'<p class="sub">아직 이유를 남긴 탈퇴가 없습니다.</p>';
   $('ch-why').innerHTML+='<p class="sub" style="margin-top:8px">직접 탈퇴 '+num(d.total)+'명 중 '+num(d.answered)+'명이 이유를 골랐습니다(선택 사항이라 고르지 않은 분도 있습니다). 이 기능을 넣기 전(2026-11-15)의 탈퇴에는 이유가 없습니다.</p>';
+  var SV6={asset:'가계부',pet:'반려동물',cv:'이력서',workout:'운동',envelope:'경조사',business:'매출·손익'};
+  $('ch-int').innerHTML=(d.interest||[]).map(function(x){var rs=Object.keys(x.reasons||{}).sort(function(a,b){return x.reasons[b]-x.reasons[a]}).map(function(r2){return (WHYN[r2]||r2)+' '+x.reasons[r2]}).join(', ');return '<tr><td>'+esc(SV6[x.k]||x.k)+'</td><td class="n">'+num(x.members)+'</td><td class="n">'+num(x.withdrawn)+(x.members+x.withdrawn?' <span class="sub">('+pct(x.withdrawn,x.members+x.withdrawn)+')</span>':'')+'</td><td>'+(rs?esc(rs):'<span class="sub">-</span>')+'</td></tr>'}).join('');
+  $('ch-int-msg').textContent='관심 서비스를 고른 회원 '+num(d.picked_members)+'명. 기간 중 탈퇴한 사람 가운데 관심 서비스 기록이 없는 사람 '+num(d.no_interest_withdrawn)+'명(이 기능 전 가입했거나 고르기를 건너뛴 분). 관심 서비스 저장은 2026-11-15부터입니다.';
   $('ch-note').innerHTML=(d.notes||[]).length?(d.notes||[]).map(function(x){return '<tr><td>'+esc(x.note)+'</td><td>'+esc((x.reasons||[]).map(function(k2){return WHYN[k2]||k2}).join(', '))+'</td><td>'+esc(kst(x.at))+'</td></tr>'}).join(''):'<tr><td colspan="3" class="sub">남긴 말이 없습니다</td></tr>';
 }
 async function loadOps(){

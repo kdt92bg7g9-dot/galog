@@ -1,4 +1,4 @@
--- [1159] 되돌리기 — 탈퇴 이유 기능만 걷어 냅니다. 이미 쌓인 탈퇴 통계 줄은 남기고(reasons·note 칸만 남아 있어도 무해), 트리거는 1129 내용으로 돌립니다.
+-- [1159] 되돌리기 — 탈퇴 이유·관심 서비스 기능만 걷어 냅니다. 이미 쌓인 탈퇴 통계 줄은 남기고(reasons·note·interests 칸이 남아 있어도 무해), 트리거는 1129 내용으로 돌립니다.
 create or replace function public.ds_withdrawal_log() returns trigger
 language plpgsql security definer set search_path to 'public', 'auth' as $fn$
 declare t text; sv text[];
