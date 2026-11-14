@@ -179,6 +179,9 @@ input[type=date]{height:46px;border-radius:12px;border:1px solid rgba(38,48,58,.
 #dialog .box h3{margin:0;font-size:17px}
 #dialog .box .r{display:flex;gap:8px;justify-content:flex-end}
 #dialog a{color:var(--acc)}
+/* 촬영용 화면(?rec=1, v3.18.15) */
+html.rec #savebar,html.rec #loadLink,html.rec .topbar,html.rec #petSwitch,html.rec #toast,html.rec #caption,html.rec #notice,html.rec #hint,html.rec #skipHint,html.rec #friendDot{display:none!important}
+html.rec #joy,html.rec #actions{opacity:0!important}
 /* 온기 · 모두의 하늘 (v3.18.8) */
 #warmPill{cursor:pointer;font:inherit;color:inherit;gap:6px}
 #warmPill svg{color:#ff8fa3}
@@ -358,6 +361,6 @@ input[type=date]{height:46px;border-radius:12px;border:1px solid rgba(38,48,58,.
 <script src="/datasmith-guard.js?v=28692a3c87"></script>
 <script src="/datasmith-webpush.js?v=a699e10408" defer></script>
 <script src="/pet/everwalk/data.js?v=62670fdc7f"></script>
-<script type="module" src="/pet/everwalk/app.js?v=3d4d638e89"></script>
+<script type="module" src="/pet/everwalk/app.js?v=6ac70f37eb"></script>
 </body>
 </html>

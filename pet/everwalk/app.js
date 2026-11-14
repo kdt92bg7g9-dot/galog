@@ -334,6 +334,9 @@ const profKey = () => JSON.stringify(packP());
 let sb = null, session = null, savedKey = null, hiddenByAdmin = false, settings = { open: true, notice: '', together: true };
 try { sb = window.supabase.createClient(SB_URL, SB_KEY); } catch (e) { sb = null; }
 const params = new URLSearchParams(location.search);
+/* (v3.18.15) 촬영용 화면: 주소 끝에 ?rec=1 — 위쪽 단추·저장/로그인 안내·알림·자막·안내 글을 숨기고, 걷기 원과 놀이 단추는 투명하게(누르면 그대로 작동). 아이 이름표·말풍선은 그대로. 저장 데이터는 바꾸지 않음 */
+const REC = params.get('rec') === '1';
+if (REC) document.documentElement.classList.add('rec');
 async function loadSettings() {
   if (!sb) return;
   try { const { data } = await sb.from('everwalk_settings').select('key,value'); (data || []).forEach(r => { settings[r.key] = r.value; }); } catch (e) { }
@@ -1808,7 +1811,7 @@ async function openSky() {
    친구 요청·선물은 서비스 알림. 별빛 무지개·오랜만 안내는 광고성이라 마케팅 정보 수신에 동의한 사람에게만, 오후 9시~오전 8시에는 보내지 않습니다. */
 let notifyAsked = false;
 async function askNotify(force) {
-  if (notifyAsked || !sb || !session || !window.DS_WEBPUSH || state !== 'walk' || !myFp()) return;
+  if (REC || notifyAsked || !sb || !session || !window.DS_WEBPUSH || state !== 'walk' || !myFp()) return;
   if (!$('#dialog').classList.contains('hidden')) return;
   let last = 0; try { last = +localStorage.getItem('everwalk-notify-ask') || 0; } catch (e) { }
   if (!force && Date.now() - last < 14 * 864e5) return;
