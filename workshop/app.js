@@ -73,7 +73,7 @@
   }
 
   /* ---------- 틀: 위 · 무대 · 탭 · 본문 ---------- */
-  var TABS = [['mine', '내 공방'], ['edit', '꾸미기'], ['avatar', '아바타'], ['shop', '상점'], ['guest', '방명록'], ['explore', '둘러보기']];
+  var TABS = [['mine', '내 공방'], ['edit', '꾸미기'], ['avatar', '아바타'], ['shop', '상점'], ['guest', '방명록'], ['explore', '둘러보기'], ['rank', '랭킹']];
   function render() {
     if (S.visit) return viewVisit();
     var p = S.me.profile; if (!p || !p.layout) return viewSetup();
@@ -83,7 +83,7 @@
       + '<div class="ws-stage" id="ws-stage"><canvas aria-label="내 공방 그림 — 물건을 누르면 그 서비스로 갑니다"></canvas><div class="ws-lbls" id="ws-lbls"></div></div>'
       + socialLine(S.me.social, true)
       + '<div id="ws-play" data-ds-new="2026-11-14"></div>'
-      + '<div class="ws-tabs" role="tablist" id="ws-tabs">' + TABS.map(function (t) { return '<button type="button" data-tab="' + t[0] + '" aria-pressed="' + (S.tab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div>'
+      + '<div class="ws-tabs" role="tablist" id="ws-tabs">' + TABS.map(function (t) { return '<button type="button" data-tab="' + t[0] + '" aria-pressed="' + (S.tab === t[0]) + '"' + (t[0] === 'rank' ? ' data-ds-new="2026-11-14"' : '') + '>' + t[1] + '</button>'; }).join('') + '</div>'
       + '<div id="ws-body"></div>';
     $('ws-tabs').addEventListener('click', function (e) { var b = e.target.closest('[data-tab]'); if (!b) return; go(b.getAttribute('data-tab')); });
     stageInit($('ws-stage').querySelector('canvas'), S.lay, S.av, S.tab === 'edit');
@@ -499,10 +499,37 @@
     }).catch(function () { $('ws-exl').innerHTML = '<p class="ws-note">불러오지 못했습니다.</p>'; });
   }
 
+  /* ---------- 랭킹(v3.25.0) — 공개한 공방만, 크레딧은 쓰지 않음(sql/1155) ---------- */
+  var RK = [['title_score', '칭호 별', '★', '칭호의 ★(어려움)을 모두 더한 점수'], ['titles', '칭호 수', '개', '얻은 기록 칭호 수'], ['dex', '도감', '종', '모은 꾸밈 종류(무료 포함, 전용 제외)'],
+    ['hearts', '하트', '개', '내 공방이 받은 하트'], ['visits', '방문', '번', '내 공방에 이웃이 들른 횟수'], ['followers', '이웃', '명', '나를 이웃으로 맺은 사람'], ['attend', '출석', '일', '공방에 출석한 날']];
+  function viewRank(el) {
+    var kd = S.rkKind || 'title_score', K = RK.filter(function (x) { return x[0] === kd; })[0] || RK[0];
+    el.innerHTML = '<div class="ws-chips" id="ws-rks">' + RK.map(function (c) { return '<button type="button" data-rk="' + c[0] + '" aria-pressed="' + (kd === c[0]) + '">' + c[1] + '</button>'; }).join('') + '</div>'
+      + '<p class="ws-note">' + esc(K[3]) + ' 순서입니다. 이웃에게 공개한 공방만 순위에 오르며, 크레딧은 순위에 쓰지 않습니다.</p><div id="ws-rkl"><p class="ws-note">불러오는 중…</p></div>';
+    el.onclick = function (e) { var b = e.target.closest('[data-rk]'); if (b) { S.rkKind = b.getAttribute('data-rk'); viewRank(el); } };
+    function val(v) { return K[2] === '★' ? '★ ' + num(v) : num(v) + K[2]; }
+    function row(x, me) {
+      var img = ''; try { var A = x.avatar || {}; img = E.thumb('av_skin_' + (A.skin || '0'), A, 1); } catch (e) {}
+      var tn = titleName({ title: x.title }), rk = x.rank | 0;
+      return '<li class="' + (me ? 'me' : '') + (rk && rk <= 3 ? ' r' + rk : '') + '"><span class="rkn">' + (rk || '-') + '</span>' + (img ? '<img alt="" src="' + img + '">' : '<i></i>')
+        + '<span class="who">' + (x.pub ? '<a href="?v=' + esc(x.pub) + '">' + esc(x.name || x.owner + '님의 공방') + '</a>' : esc(x.name || x.owner)) + '<small>' + esc(x.owner || '') + (x.title && tn ? ' · ' + esc(tn) : '') + '</small></span><b>' + val(x.v) + '</b></li>';
+    }
+    rpc('ds_ws_rank', { p_kind: kd, p_limit: 50 }).then(function (r) {
+      var box = $('ws-rkl'); if (!box || S.tab !== 'rank') return;
+      if (!r || !r.ok) { box.innerHTML = '<p class="ws-note">불러오지 못했습니다.</p>'; return; }
+      var top = r.top || [], m = r.mine || {}, inTop = top.some(function (x) { return x.me; });
+      var mine = m.state === 'public' ? (inTop ? '' : '<p class="ws-note">내 순위</p><ul class="ws-rk">' + row(Object.assign({}, m, { rank: m.v > 0 ? m.rank : 0 }), true) + '</ul>')
+        : m.state === 'private' ? '<p class="ws-note">내 공방은 공개하지 않아 순위에 오르지 않습니다(내 기록 ' + val(m.v || 0) + '). 「내 공방」의 공방 설정에서 공개하면 함께 겨룰 수 있습니다.</p>'
+        : '<p class="ws-note">공방을 열면 순위에 함께 오릅니다.</p>';
+      box.innerHTML = (top.length ? '<ul class="ws-rk">' + top.map(function (x) { return row(x, x.me); }).join('') + '</ul>' : '<p class="ws-note">아직 순위에 오른 공방이 없습니다.</p>') + mine
+        + (r.total > top.length ? '<p class="ws-note">' + num(r.total) + '곳 가운데 위 ' + top.length + '곳을 보여 드립니다.</p>' : '');
+    }).catch(function () { var box = $('ws-rkl'); if (box) box.innerHTML = '<p class="ws-note">불러오지 못했습니다.</p>'; });
+  }
+
   function body() {
     var el = $('ws-body'); if (!el) return; el.onclick = null;
     if (S.tab === 'edit') viewEdit(el); else if (S.tab === 'avatar') viewAvatar(el); else if (S.tab === 'shop') viewShop(el);
-    else if (S.tab === 'guest') viewGuest(el); else if (S.tab === 'explore') viewExplore(el); else viewMine(el);
+    else if (S.tab === 'guest') viewGuest(el); else if (S.tab === 'explore') viewExplore(el); else if (S.tab === 'rank') viewRank(el); else viewMine(el);
   }
 
   /* ---------- 이웃 공방 놀러 가기 ---------- */

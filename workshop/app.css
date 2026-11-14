@@ -102,3 +102,15 @@ textarea.ws-in{min-height:84px;resize:vertical}
 /* 처음 연 분께 아바타 꾸미기 안내 (대표 지시 2026-11-14) */
 .ws-first{display:flex;flex-direction:column;gap:6px;align-items:flex-start;margin-bottom:14px;padding:14px;border:1.5px solid var(--gold);border-radius:14px;background:var(--surf)}
 .ws-first b{font-size:15px}.ws-first span{font-size:13px;color:var(--mid);line-height:1.7}
+/* 랭킹(v3.25.0) */
+.ws-rk{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px}
+.ws-rk li{display:grid;grid-template-columns:30px 52px 1fr auto;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--hair);background:var(--surf);border-radius:12px}
+.ws-rk li.me{border-color:var(--gold)}
+.ws-rk .rkn{font-weight:700;font-size:15px;text-align:center;color:var(--mid)}
+.ws-rk li.r1 .rkn,.ws-rk li.r2 .rkn,.ws-rk li.r3 .rkn{color:var(--goldink);background:var(--gold);border-radius:999px;line-height:28px;height:28px}
+.ws-rk li.r2 .rkn{opacity:.82}.ws-rk li.r3 .rkn{opacity:.64}
+.ws-rk img,.ws-rk i{width:52px;height:52px;image-rendering:pixelated;object-fit:cover;object-position:50% 30%;transform:scale(1.5);display:block}.ws-rk li{overflow:hidden}
+.ws-rk .who{min-width:0;display:flex;flex-direction:column}
+.ws-rk .who a{color:var(--ink);font-weight:600;font-size:13.5px;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ws-rk .who small{color:var(--mid);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ws-rk b{font-size:14px;color:var(--ink);white-space:nowrap}
