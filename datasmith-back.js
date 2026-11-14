@@ -42,7 +42,16 @@
       if (b) { if (b.parentNode !== document.body) document.body.appendChild(b); return; }
       b = document.createElement('button'); b.type = 'button'; b.id = 'ds-back'; b.setAttribute('aria-label', '뒤로가기');
       b.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg>';
-      b.addEventListener('click', function () { try { if (window.DS_BACK_GUARD && window.DS_BACK_GUARD()) return; } catch (x) {} if (history.length > 1) history.back(); else location.href = '/'; });
+      b.addEventListener('click', function () {
+        try { if (window.DS_BACK_GUARD && window.DS_BACK_GUARD()) return; } catch (x) {}
+        /* 2026-11-15 고침(대표 지적 「뒤로가기 작동 안 됨」): 화면 안 이동 기록이 없을 때, 직전 화면이 로그인·바깥 사이트(구글 로그인 등)였으면
+           history.back() 이 로그인 화면으로 갔다가 곧바로 이 화면으로 되돌아와 「안 눌리는」 것처럼 보였습니다. 그때는 홈으로 갑니다. */
+        var depth = 0; try { depth = window.__dsBackDepth ? window.__dsBackDepth() : 0; } catch (x) {}
+        if (depth > 0) { history.back(); return; }
+        var ref = '', same = false; try { ref = document.referrer || ''; same = !!ref && new URL(ref).origin === location.origin; } catch (x) {}
+        var bad = !same || /\/login\.html|[?&](code|access_token)=/.test(ref) || ref.split('#')[0] === location.href.split('#')[0];
+        if (history.length > 1 && !bad) history.back(); else location.href = '/';
+      });
       document.body.appendChild(b);
     }
     /* ---------- 화면 이동 기록: 탭·메뉴를 옮기거나 입력창(팝업)을 열면 브라우저 "이전 기록"을 한 칸 남겨서,
@@ -52,6 +61,7 @@
       var stack = [], restoring = false;
       var st0 = history.state && history.state.dsv;
       for (var z = 0; z < (st0 || 0); z++) stack.push({ t: 'stale' });   /* 새로고침 전에 쌓인 기록: 뒤로가기 때 자동으로 건너뜁니다 */
+      window.__dsBackDepth = function () { return stack.length; };
       function push(e) { stack.push(e); try { history.pushState({ dsv: stack.length }, '', location.href); } catch (x) { stack.pop(); } }
       function tabInfo(t) {
         var lists = document.querySelectorAll('[role="tablist"]'), li = -1, ti = -1, sel = -1;
