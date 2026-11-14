@@ -328,7 +328,7 @@
     var ov = document.createElement('div'); ov.className = 'wks'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', '기록 사진 만들기');
     ov.innerHTML = '<div class="wks-h"><b>기록 사진 만들기</b><button type="button" class="btn sm" data-x="close">닫기</button></div>'
       + '<div class="wks-b"><div class="wks-pv"><canvas aria-label="미리보기 — 끌어서 사진 위치를 맞춥니다"></canvas></div>'
-      + '<div class="wks-sec"><h3>사진</h3><div class="wks-ch"><button type="button" data-x="pick" aria-pressed="false">사진 고르기</button><button type="button" data-x="nophoto" aria-pressed="true">사진 없이</button></div><input type="file" accept="image/*" hidden data-x="file">'
+      + '<div class="wks-sec"><h3>사진</h3><div class="wks-ch"><button type="button" data-x="cam" aria-pressed="false" data-ds-new="2026-11-14">사진 찍기</button><button type="button" data-x="pick" aria-pressed="false">사진 고르기</button><button type="button" data-x="nophoto" aria-pressed="true">사진 없이</button></div><input type="file" accept="image/*" hidden data-x="file"><input type="file" accept="image/*" capture="environment" hidden data-x="camfile">'
       + '<div data-x="pctl" hidden><div class="wks-ch" style="margin-top:8px">' + FILT.map(function (f) { return '<button type="button" data-filt="' + f[0] + '" aria-pressed="' + (f[0] === 'none') + '">' + f[1] + '</button>'; }).join('') + '</div>'
       + '<label style="display:block;margin-top:10px;font-size:12.5px;color:var(--mid)">확대<input class="wks-rg" type="range" min="1" max="3" step="0.01" value="1" data-x="zoom"></label><p style="font-size:12.5px;color:var(--mid);margin-top:4px">미리보기를 손가락으로 끌면 사진 위치가 움직입니다.</p></div>'
       + '<p>사진은 이 기기 안에서만 꾸미고, DATASMITH 로 보내거나 저장하지 않습니다.</p></div>'
@@ -359,6 +359,7 @@
       var b = e.target.closest('button'); if (!b) return; var x = b.getAttribute('data-x');
       if (x === 'close') return close();
       if (x === 'pick') return q('file').click();
+      if (x === 'cam') return q('camfile').click();
       if (x === 'nophoto') { E.photo = E.photoF = null; q('pctl').hidden = true; press(b.parentNode, 'data-x', 'nophoto'); return redraw(1); }
       if (x === 'add') { if (E.items.length >= 10) return toast('항목은 10개까지 넣을 수 있습니다', true); E.items.push({ id: 'c' + Date.now(), label: '', value: '', unit: '', on: true }); rows(); var ins = q('rows').querySelectorAll('[data-r="label"]'); if (ins.length) ins[ins.length - 1].focus(); return; }
       if (x === 'dl') return out(false);
@@ -378,14 +379,15 @@
       redraw(); later();
     });
     ov.addEventListener('change', function (e) { var t = e.target; if (t.getAttribute('data-r') === 'on' || t.getAttribute('data-x') === 'mark' || t.getAttribute('data-x') === 'route') { redraw(1); } });
-    q('file').addEventListener('change', function () {
-      var f = this.files && this.files[0]; this.value = ''; if (!f) return;
+    function take(f, how) {
       if (!/^image\//.test(f.type) && !/\.(jpe?g|png|webp|heic|heif)$/i.test(f.name)) return toast('사진 파일을 골라 주시길 바랍니다', true);
       var url = URL.createObjectURL(f), img = new Image();
-      img.onload = function () { E.photo = img; E.photoF = filtered(img, E.filt); E.zoom = 1; E.ox = E.oy = 0; q('zoom').value = 1; q('pctl').hidden = false; press(q('pick').parentNode, 'data-x', 'pick'); redraw(1); setTimeout(function () { URL.revokeObjectURL(url); }, 4000); };
+      img.onload = function () { E.photo = img; E.photoF = filtered(img, E.filt); E.zoom = 1; E.ox = E.oy = 0; q('zoom').value = 1; q('pctl').hidden = false; press(q('pick').parentNode, 'data-x', how); redraw(1); setTimeout(function () { URL.revokeObjectURL(url); }, 4000); };
       img.onerror = function () { URL.revokeObjectURL(url); toast('이 사진을 열지 못했습니다. 다른 사진(JPG·PNG)을 골라 주시길 바랍니다', true); };
       img.src = url;
-    });
+    }
+    q('file').addEventListener('change', function () { var f = this.files && this.files[0]; this.value = ''; if (f) take(f, 'pick'); });
+    q('camfile').addEventListener('change', function () { var f = this.files && this.files[0]; this.value = ''; if (f) take(f, 'cam'); });
     /* 끌어서 위치 · 두 손가락으로 확대 */
     var pts = {}, last = null, pinch = 0;
     E.cv.addEventListener('pointerdown', function (e) { if (!E.photoF) return; E.cv.setPointerCapture(e.pointerId); pts[e.pointerId] = [e.clientX, e.clientY]; last = null; pinch = 0; });
