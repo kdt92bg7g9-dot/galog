@@ -270,6 +270,29 @@ function accessories(ctx, cfg, A) {
     const fc = ['#ffd1dc', '#fff2a8', '#d6c8ff', '#bfe6ff', '#ffffff', '#ffc9a8', '#ffd1dc', '#fff2a8'];
     for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + .2, f = new THREE.Group(); f.position.set(Math.sin(a) * rr, r * .02, Math.cos(a) * rr); f.rotation.set(-.9, a, 0); g.add(f); flower(f, r * .17, fc[i], '#ffe27a'); }
     for (let i = 0; i < 8; i++) { const a = (i + .5) / 8 * TAU + .2; ctx.P(g, std('#7dbb67', .7), SPH, [Math.sin(a) * rr * 1.02, 0, Math.cos(a) * rr * 1.02], [r * .09, r * .04, r * .05], [0, a, .3]); }
+  } else if (head === 'leaf') {
+    ctx.P(t.parent, std('#7cc060', .7), SPH, [r * .1, hy + r * 1.0, r * .12], [r * .32, r * .05, r * .17], [0, .5, .22]);
+    ctx.P(t.parent, std('#5f9e4b', .7), SPH, [-r * .16, hy + r * .98, r * .02], [r * .08, r * .03, r * .03], [0, .5, .22]);
+  } else if (head === 'starpin') {
+    const g = new THREE.Group(); g.position.set(-r * .6, hy + r * .72, r * .32); g.rotation.set(-.3, -.6, 0); t.parent.add(g);
+    flower(g, r * .24, '#ffd24a', '#fff6c8');
+  } else if (head === 'partyhat') {
+    const g = new THREE.Group(); g.position.set(0, hy + r * .9, -r * .05); g.rotation.x = -.2; t.parent.add(g);
+    ctx.P(g, std('#ff9fc0', .6), CONE, [0, r * .45, 0], [r * .4, r * .95, r * .4]);
+    ctx.P(g, std('#fff2a8', .6), SPH, [0, r * .95, 0], r * .12);
+    ctx.P(g, std('#ffffff', .7), BANDG, [0, 0, 0], [r * .4, r * .4, r * .7], [Math.PI / 2, 0, 0]);
+  } else if (head === 'strawhat') {
+    const g = new THREE.Group(); g.position.set(0, hy + r * .78, -r * .05); g.rotation.x = -.25; t.parent.add(g);
+    const sm = std('#e8c98a', .85);
+    ctx.P(g, sm, SPH, [0, 0, 0], [r * 1.25, r * .06, r * 1.25]);
+    ctx.P(g, sm, DOMEG, [0, 0, 0], [r * .68, r * .6, r * .68]);
+    ctx.P(g, std('#d9665a', .7), BANDG, [0, r * .1, 0], [r * .68, r * .68, r * .9], [Math.PI / 2, 0, 0]);
+  } else if (head === 'tiara') {
+    const g = new THREE.Group(); g.position.set(0, hy + r * .84, -r * .02); g.rotation.x = -.28; t.parent.add(g);
+    const gm = std('#f2c94c', .3, { metalness: .6 });
+    ctx.P(g, gm, BANDG, [0, 0, 0], [r * .5, r * .5, r * 1.2], [Math.PI / 2, 0, 0]);
+    for (let i = -2; i <= 2; i++) { const a = i * .5; ctx.P(g, gm, CONE, [Math.sin(a) * r * .5, r * .17, Math.cos(a) * r * .5], [r * .09, r * (.32 - Math.abs(i) * .06), r * .09]); }
+    ctx.P(g, std('#ff6b8a', .2), SPH, [0, r * .05, r * .52], r * .07);
   } else if (head === 'halo') {
     halo = ctx.P(t.parent, goldM, RING, [0, t.y + r * .55, -r * .1], [r * .55, r * .55, r * .55], [Math.PI / 2, 0, 0]);
     halo.userData.y0 = halo.position.y;

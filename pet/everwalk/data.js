@@ -402,7 +402,17 @@
     rabbit: [['up', '쫑긋'], ['half', '한쪽 접힘'], ['lop', '늘어짐']], rodent: [['round', '동글'], ['petal', '꽃잎'], ['biground', '큰 동글']] };
   var TAILS = [['straight', '곧은'], ['plume', '깃털'], ['otter', '굵은'], ['curl', '말린'], ['bushy', '풍성한 말린'], ['sickle', '낫 모양'], ['whip', '가는'], ['pom', '방울'], ['stub', '짧은'], ['cat', '고양이'], ['catfluffy', '풍성한 고양이'], ['bob', '짧은 꼬리'], ['ferret', '긴'], ['pig', '돼지 꼬리'], ['none', '없음']];
   var EXTRAS = [['beard', '수염'], ['brows', '눈썹 털'], ['topknot', '정수리 털'], ['mane', '목 갈기'], ['bighead', '둥근 머리털']];
-  var ACCS = [['none', '없음'], ['ribbon', '리본'], ['flower', '꽃 한 송이'], ['crown', '꽃화관'], ['halo', '천사링'], ['beanie', '털모자'], ['cap', '야구 모자']];
+  var ACCS = [['none', '없음'], ['ribbon', '리본'], ['flower', '꽃 한 송이'], ['crown', '꽃화관'], ['halo', '천사링'], ['beanie', '털모자'], ['cap', '야구 모자'],
+    /* (v3.18.19) 별조각으로 사는 머리 장식 — 셋째 값이 별조각 수 */
+    ['leaf', '나뭇잎', 40], ['starpin', '별 머리핀', 60], ['partyhat', '고깔모자', 80], ['strawhat', '밀짚모자', 120], ['tiara', '왕관', 200]];
+  /* 별조각 가게: [종류, 이름, [[열쇠, 이름, 별조각, 색]]] — 상표·실제 이름 금지 */
+  var SHOP = [
+    ['acc', '머리 장식', ACCS.filter(function (a) { return a[2]; })],
+    ['ball', '공 색', [['ball_pink', '분홍 공', 30, '#ff9fc0'], ['ball_sky', '하늘 공', 30, '#8fd2ff'], ['ball_mint', '민트 공', 30, '#9fe6c0'], ['ball_violet', '보라 공', 40, '#c9b6ff'], ['ball_white', '흰 공', 40, '#ffffff'], ['ball_gold', '금빛 공', 120, '#ffd24a']]],
+    ['trail', '발자취', [['trail_heart', '하트', 80, '#ff9aa8'], ['trail_petal', '꽃잎', 100, '#ffc2d6'], ['trail_star', '별', 120, '#ffd24a'], ['trail_note', '음표', 120, '#8fb8ff'], ['trail_rainbow', '무지개 하트', 300, '']]],
+    ['lan', '등불 색', [['lan_pink', '분홍 등불', 60, '#ffb3c8'], ['lan_sky', '하늘 등불', 60, '#a8dcff'], ['lan_green', '연두 등불', 60, '#c8f0a0'], ['lan_violet', '보라 등불', 90, '#d6c2ff']]],
+    ['tag', '이름표 색', [['tag_gold', '금빛 이름표', 50, '#a8780a'], ['tag_pink', '분홍 이름표', 50, '#d9668c'], ['tag_sky', '하늘 이름표', 50, '#3f86c4'], ['tag_violet', '보라 이름표', 50, '#7a62c9']]]
+  ];
   var NECKS = [['collar', '목걸이'], ['bell', '방울 목걸이'], ['bandana', '반다나'], ['scarf', '목도리'], ['bowtie', '나비넥타이'], ['none', '없음']];
   var CLOTHES = [['none', '없음'], ['tee', '티셔츠'], ['hoodie', '후드티'], ['sweater', '줄무늬 스웨터'], ['raincoat', '비옷'], ['harness', '하네스']];
   var CALLS = ['엄마', '아빠', '언니', '누나', '형', '오빠', '할머니', '할아버지', '이모', '삼촌', '고모', '보호자'];
@@ -598,5 +608,5 @@
   var QUICK = ['보고 싶었어', '미안해', '사랑해', '잘 지내?', '이제 안 아파?', '고마워', '다시 만나자', '새 친구가 생겼어'];
 
   window.EW = { SPECIES: SPECIES, ORDER: ORDER, LIST: LIST, PATS: PATS, WHITES: WHITES, EARS: EARS, TAILS: TAILS, EXTRAS: EXTRAS, ACCS: ACCS, NECKS: NECKS, CLOTHES: CLOTHES, CALLS: CALLS,
-    parse: parse, resolve: resolve, TALK: TALK, PLAYS: PLAYS, PLAY_NAME: PLAY_NAME, PERSONA: PERSONA, SNACKS: SNACKS, WARM_LINES: WARM_LINES, GIFT_TOYS: GIFT_TOYS, GIFT_THANKS: GIFT_THANKS, SNACK_COL: SNACK_COL, FALLBACK: FALLBACK, AMBIENT: AMBIENT, EVENTS: EVENTS, QUICK: QUICK };
+    parse: parse, resolve: resolve, TALK: TALK, PLAYS: PLAYS, PLAY_NAME: PLAY_NAME, PERSONA: PERSONA, SNACKS: SNACKS, SHOP: SHOP, WARM_LINES: WARM_LINES, GIFT_TOYS: GIFT_TOYS, GIFT_THANKS: GIFT_THANKS, SNACK_COL: SNACK_COL, FALLBACK: FALLBACK, AMBIENT: AMBIENT, EVENTS: EVENTS, QUICK: QUICK };
 })();

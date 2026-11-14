@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { makePet, std } from './pets.js';
 import { makeAvatar } from './avatar.js';
+import { GAMES, playGame, playing } from './games.js';
 
 const EW = window.EW, GUARD = window.DS_GUARD;
 const SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co', SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
@@ -235,9 +236,9 @@ function dialog(title, html, buttons) {
 
 /* 등불 */
 const lanterns = [];
-function releaseLantern(x, y, z) {
-  const g = new THREE.Group(), core = new THREE.Mesh(SPH, new THREE.MeshBasicMaterial({ color: 0xffe3a0, transparent: true, toneMapped: false })); core.scale.set(.14, .18, .14); g.add(core);
-  const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffd98a, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); gl.scale.setScalar(1.6); g.add(gl);
+function releaseLantern(x, y, z, col) {
+  const g = new THREE.Group(), core = new THREE.Mesh(SPH, new THREE.MeshBasicMaterial({ color: col || 0xffe3a0, transparent: true, toneMapped: false })); core.scale.set(.14, .18, .14); g.add(core);
+  const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: col || 0xffd98a, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); gl.scale.setScalar(1.6); g.add(gl);
   g.position.set(x, y, z); scene.add(g); lanterns.push({ g, core, gl, t: 0, ph: Math.random() * 10 });
 }
 function tickLanterns(dt) { for (let i = lanterns.length - 1; i >= 0; i--) { const L = lanterns[i]; L.t += dt; L.g.position.y += dt * (.7 + L.t * .03); L.g.position.x += Math.sin(L.t * .8 + L.ph) * dt * .3; const o = L.t < 22 ? 1 : Math.max(0, 1 - (L.t - 22) / 4); L.core.material.opacity = o; L.gl.material.opacity = o; if (o <= 0) { scene.remove(L.g); lanterns.splice(i, 1); } } }
@@ -801,7 +802,7 @@ function tickActs(dt) {
       if (Math.hypot(i.g.position.x - player.pos.x, i.g.position.z - player.pos.z) < 1.3) { i.found = true; scene.remove(i.g); got++; Snd.bell(988, .04); heart(player.pos.x, player.pos.y + 1.6, player.pos.z); toast(hunt.name + (jong(hunt.name) ? '을' : '를') + ' 찾았습니다 (' + got + '/' + hunt.items.length + ')'); } });
     $('#treatN').textContent = got;
     if (got === hunt.items.length) {
-      const name = hunt.name; hunt = null; setTimeout(() => $('#treatPill').classList.add('hidden'), 2500);
+      const name = hunt.name; hunt = null; setTimeout(() => $('#treatPill').classList.add('hidden'), 2500); starEarn(10, '간식 찾기');
       petSay(pickLine('hd', EW.EVENTS.huntDone), 3200); clearPose(myPet); myPet.mode = 'follow';
       setTimeout(() => { if (petReady()) giveSnack(name, name === P.talk.snack); }, 2600);
     }
@@ -971,7 +972,7 @@ const PLAYS = {
         if (dist < 1.0) { phase = 'chase'; petSay(pickLine('tc', EW.EVENTS.tagCaught), 3000); d.hop(3); Snd.bell(988, .04); }
       } else { d.steer(px, pz, Math.min(d.maxS, 3.3), dt, .5); if (dist < .9) { pl.t = 0; } }
       $('#tagPill').textContent = (phase === 'run' ? '아이를 잡아 보세요' : '아이가 잡으러 옵니다') + ' · ' + Math.max(0, Math.ceil(pl.t)) + '초'; $('#tagPill').classList.remove('hidden');
-    }, () => petSay(pickLine('te', EW.EVENTS.tagEnd), 3200));
+    }, () => { petSay(pickLine('te', EW.EVENTS.tagEnd), 3200); starEarn(8, '잡기 놀이'); });
   },
   belly() { startPlay('belly', 4, (d, dt, px, pz) => { const dd = d.steer(px + Math.sin(player.head) * .9, pz + Math.cos(player.head) * .9, d.maxS, dt, .2); if (dd < .5) { d.down = true; d.sleep = Math.random() < .5 ? d.sleep : d.sleep; d.tilt = .5; d.face(px, pz, dt); d.happy = .5; player.m.arms[1].rotation.x = -.9 + Math.sin(player.t * 9) * .3; if (Math.random() < dt * 4) heart(d.pos.x, d.pos.y + d.m.labelH * .6, d.pos.z); } }); },
   wand() {
@@ -1052,7 +1053,7 @@ $('#lanternBtn').addEventListener('click', () => {
   const t = lastUserText || $('#chatIn').value.trim(); if (!t) { toast('먼저 하고 싶은 말을 보내 주시길 바랍니다.'); return; }
   if (bad(t)) return;
   lastMsg = { s: t.slice(0, 60), st: Date.now() }; showMyMsg(t, 10000);
-  releaseLantern(player.pos.x, player.pos.y + 1.8, player.pos.z); Snd.sparkle(); broadcastSay(); skyLantern(t, false);
+  releaseLantern(player.pos.x, player.pos.y + 1.8, player.pos.z, lanCol()); Snd.sparkle(); broadcastSay(); skyLantern(t, false);
 });
 $('#sndBtn').addEventListener('click', () => { Snd.init(); Snd.toggle(); });
 $('#editBtn').addEventListener('click', () => toSetup());
@@ -1168,7 +1169,7 @@ function buildLookUI() {
   $('#earWrap').classList.toggle('hidden', !ears); if (ears) chips($('#ears'), ears, v => P.pet.E === v, v => { P.pet.E = v; changed(); });
   $('#tailWrap').classList.toggle('hidden', k !== 'quad' && k !== 'rodent'); chips($('#tails'), EW.TAILS, v => P.pet.T === v, v => { P.pet.T = v; changed(); });
   $('#extraWrap').classList.toggle('hidden', k !== 'quad'); chips($('#extras'), EW.EXTRAS, v => (P.pet.x || []).includes(v), v => { const x = new Set(P.pet.x || []); x.has(v) ? x.delete(v) : x.add(v); P.pet.x = [...x]; changed(); }, true);
-  chips($('#acc'), EW.ACCS, v => P.pet.acc === v, v => { P.pet.acc = v; changed(); });
+  chips($('#acc'), EW.ACCS.filter(x => !x[2] || owns(x[0])), v => P.pet.acc === v, v => { P.pet.acc = v; changed(); });
   const noNeck = k === 'fish' || k === 'turtle', noCloth = noNeck || k === 'bird' || k === 'lizard';
   $('#neckWrap').classList.toggle('hidden', noNeck || k === 'bird'); $('#collarWrap').classList.toggle('hidden', noNeck || k === 'bird');
   $('#clothWrap').classList.toggle('hidden', noCloth);
@@ -1251,11 +1252,12 @@ function toWalk() {
     joinTogether(); if (chanReady) trackMe(); fade(false);
   }, 800);
 }
-function enterWalkHUD() { state = 'walk'; updateSaveBar(); growSync(false); warmVisit(); updWarmPill(); loadSky(); loadLanterns(); $('#hud').classList.remove('hidden'); buildPetSwitch(); setBusy(false); setTimeout(flushGifts, 1500); spawnCg(); $('#hint').style.opacity = 1; setTimeout(() => $('#hint').style.opacity = 0, 6000); }
+function enterWalkHUD() { state = 'walk'; updateSaveBar(); updStarPill(); applyEquip(); growSync(false); warmVisit(); updWarmPill(); loadSky(); loadLanterns(); $('#hud').classList.remove('hidden'); buildPetSwitch(); setBusy(false); setTimeout(flushGifts, 1500); spawnCg(); $('#hint').style.opacity = 1; setTimeout(() => $('#hint').style.opacity = 0, 6000); }
 $('#goSetup').addEventListener('click', e => { e.stopPropagation(); Snd.init(); toSetup(); });
 $('#goWalk').addEventListener('click', () => { Snd.init(); toWalk(); });
 $('#friendBtn').addEventListener('click', () => openFriends());
 $('#warmPill').addEventListener('click', () => openSky());
+$('#starPill').addEventListener('click', () => openPlayroom());
 
 /* ---------------- 함께 걷기 (실시간) ---------------- */
 let chan = null, chanReady = false, myId = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2)).slice(0, 18), lastSent = 0;
@@ -1270,6 +1272,8 @@ function joinTogether() {
     chan.on('broadcast', { event: 'talk' }, ({ payload }) => { const r = remotes.get(String(payload && payload.id)); if (!r || !payload.t) return; const t = String(payload.t).slice(0, 80); if (bad(t)) return; r.say({ o: t }); const d = document.createElement('div'); d.className = 'msg other'; const b = document.createElement('b'); b.textContent = r.nick || '함께 걷는 사람'; d.appendChild(b); d.appendChild(document.createTextNode(t)); chatLog.appendChild(d); chatLog.scrollTop = chatLog.scrollHeight; if ($('#chat').classList.contains('hidden')) toast((r.nick || '누군가') + ': ' + t.slice(0, 30)); });
     chan.on('broadcast', { event: 'say' }, ({ payload }) => { const r = remotes.get(String(payload && payload.id)); if (r) r.say(payload); });
     chan.on('broadcast', { event: 'friend' }, ({ payload }) => { if (!payload || !myFp() || payload.to !== myFp()) return; const who = String(payload.n || '누군가').slice(0, 14); if (bad(who)) return; toast(payload.w === 'accepted' ? who + '님과 친구가 되었습니다' : who + '님이 친구 요청을 보냈습니다. 위쪽 친구 단추에서 수락할 수 있습니다.', 4600); refreshFriends(); });
+    chan.on('broadcast', { event: 'game' }, ({ payload }) => gameInvite(payload));
+    chan.on('broadcast', { event: 'gscore' }, ({ payload }) => gameScore(payload));
     chan.on('broadcast', { event: 'gift' }, ({ payload }) => { if (!payload || !myFp() || payload.to !== myFp()) return; checkGifts(); });
     chan.subscribe(st => { chanReady = st === 'SUBSCRIBED'; if (chanReady) trackMe(); });
   } catch (e) { chan = null; }
@@ -1376,7 +1380,7 @@ async function socialInit() {
   social.ok = true;
   await Promise.all([refreshFriends(), refreshCg()]);
   await loadGifts(); if (state === 'walk') { flushGifts(); spawnCg(); }
-  warmSync(); setTimeout(() => askNotify(false), 60000);
+  warmSync(); walInit(); setTimeout(() => askNotify(false), 60000);
   clearInterval(social.timer);
   social.timer = setInterval(() => { if (document.visibilityState === 'visible' && social.ok) sb.rpc('everwalk_touch').then(() => { }, () => { }); }, 240000);
 }
@@ -1780,7 +1784,7 @@ async function skyLantern(text, fromPanel) {
     if (error) { if (isMissingFn(error)) { lanOff = true; toast('등불을 띄웠습니다'); } return false; }
     if (!data || !data.ok) { toast(data && data.why === 'limit' ? '등불은 하루에 3개까지 띄울 수 있습니다. 내일 다시 띄워 주시길 바랍니다.' : '등불을 띄우지 못했습니다. 다시 눌러 주시길 바랍니다.', 4200); return false; }
   } catch (e) { return false; }
-  if (fromPanel) { releaseLantern(player.pos.x, player.pos.y + 1.8, player.pos.z); Snd.sparkle(); }
+  if (fromPanel) { releaseLantern(player.pos.x, player.pos.y + 1.8, player.pos.z, lanCol()); Snd.sparkle(); }
   toast('등불을 띄웠습니다. 7일 동안 모든 보호자의 하늘에 떠 있습니다.', 4200); warmAdd(5);
   setTimeout(loadLanterns, 1500);
   return true;
@@ -1805,6 +1809,131 @@ async function openSky() {
   B.querySelectorAll('[data-heart]').forEach(b => b.onclick = async () => { const l = skyLanList.find(x => x.id === b.dataset.heart); if (!l) return; b.disabled = true; if (await heartLantern(l)) { b.innerHTML = heartSvg + ' ' + l.hearts; b.classList.toggle('primary', l.hearted); b.setAttribute('aria-pressed', String(l.hearted)); } b.disabled = false; });
   const send = $('#lanSend');
   if (send) send.onclick = async () => { const v = $('#lanIn').value.trim(); if (!v) { toast('등불에 적을 한마디를 써 주시길 바랍니다.'); return; } if (bad(v)) { toast('들판을 함께 걷는 분들을 위해 욕설·야한 말·비방은 띄울 수 없습니다.', 4200); return; } send.disabled = true; if (await skyLantern(v, true)) { const c = $('#dlgR button'); c && c.click(); } send.disabled = false; };
+}
+
+
+/* ---------------- 별조각 · 미니게임 · 꾸미기 가게 (v3.18.19, sql/1147) ----------------
+   별조각은 놀이로만 모읍니다(결제 없음). 순위는 없고, 「함께」 한 사람이 있으면 서로 덤을 받습니다.
+   저장하지 않은 사람은 이 기기에, 저장한 사람은 계정에 쌓입니다(처음 한 번 기기 것을 옮김). 공·발자취·등불·이름표 색은 내 화면에만, 머리 장식은 아이 모습이라 다른 사람에게도 보입니다. */
+const WAL_KEY = 'everwalk-wallet-v1';
+const wal = (() => { try { const v = JSON.parse(localStorage.getItem(WAL_KEY) || 'null'); if (v && typeof v === 'object') return { stars: Math.max(0, +v.stars || 0), items: Array.isArray(v.items) ? v.items.filter(x => typeof x === 'string') : [], equip: v.equip && typeof v.equip === 'object' ? v.equip : {}, day: String(v.day || ''), today: +v.today || 0 }; } catch (e) { } return { stars: 0, items: [], equip: {}, day: '', today: 0 }; })();
+let walOff = false, walSrv = false;
+function owns(k) { return wal.items.includes(k); }
+function walSave() { try { localStorage.setItem(WAL_KEY, JSON.stringify(wal)); } catch (e) { } }
+function updStarPill(bump) { const el = $('#starN'); if (!el) return; el.textContent = wal.stars.toLocaleString('ko-KR'); if (bump) { const p = $('#starPill'); p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump'); } }
+function shopItem(key) { if (!key) return null; for (const c of EW.SHOP) for (const it of c[2]) if (it[0] === key) return it; return null; }
+function lanCol() { const it = shopItem(wal.equip.lan); return it && owns(it[0]) ? new THREE.Color(it[3]).getHex() : undefined; }
+function tagCss() { const it = shopItem(wal.equip.tag); return it && owns(it[0]) ? ` style="background:${it[3]}"` : ''; }
+function applyEquip() {
+  const b = shopItem(wal.equip.ball); ball.mesh.material = std(b && owns(b[0]) ? b[3] : '#e9f25a', .5);
+  try { myPetLabel.dataset.n = ''; } catch (e) { }
+}
+async function walInit() {
+  if (walOff || !sb || !myFp()) return;
+  try {
+    const { data, error } = await sb.rpc('everwalk_wallet_get', { p_init: { stars: wal.stars, items: wal.items } });
+    if (error) { if (isMissingFn(error)) walOff = true; return; }
+    if (!data) return;
+    wal.stars = Math.max(0, +data.stars || 0); wal.items = Array.isArray(data.items) ? data.items : [];
+    if (data.equip && typeof data.equip === 'object' && Object.keys(data.equip).length) wal.equip = data.equip;
+    walSrv = true; walSave(); updStarPill(); applyEquip();
+  } catch (e) { }
+}
+function starEarn(n, why) {
+  n = Math.round(n); if (!(n > 0)) return 0;
+  const d = kstDay(); if (wal.day !== d) { wal.day = d; wal.today = 0; }
+  n = Math.min(n, Math.max(0, 400 - wal.today)); if (n <= 0) { toast('오늘 모을 수 있는 별조각을 모두 모았습니다. 내일 다시 모을 수 있습니다.', 4200); return 0; }
+  wal.stars += n; wal.today += n; walSave(); updStarPill(true);
+  if (why) toast(why + ' · 별조각 ' + n + '개를 모았습니다', 3400);
+  if (walSrv) sb.rpc('everwalk_wallet_earn', { p_n: Math.min(n, 40) }).then(r => { if (r.data && typeof r.data.stars === 'number') { wal.stars = r.data.stars; walSave(); updStarPill(); } }, () => { });
+  return n;
+}
+async function shopBuy(key, price) {
+  if (owns(key)) return true;
+  if (wal.stars < price) { toast('별조각이 모자랍니다. 놀이를 하면 더 모을 수 있습니다.', 3800); return false; }
+  if (walSrv) {
+    try { const { data, error } = await sb.rpc('everwalk_wallet_buy', { p_item: key, p_price: price }); if (error || !data || !data.ok) { toast(data && data.why === 'stars' ? '별조각이 모자랍니다.' : '바꾸지 못했습니다. 다시 눌러 주시길 바랍니다.'); return false; } wal.stars = Math.max(0, +data.stars || 0); wal.items = Array.isArray(data.items) ? data.items : wal.items; } catch (e) { return false; }
+  } else { wal.stars -= price; wal.items.push(key); }
+  walSave(); updStarPill(); Snd.sparkle(); return true;
+}
+function equipSet(kind, key) {
+  if (kind === 'acc') {
+    P.pet.acc = key || 'none'; saveLocal();
+    if (myPet) { const pos = myPet.pos.clone(); myPet.build({ ...P.pet }); myPet.pos.copy(pos); myPet.setVisible(true); myPet.owner = { kind: 'mine' }; }
+    updateSaveBar(); if (chanReady) trackMe();
+  } else {
+    if (key) wal.equip[kind] = key; else delete wal.equip[kind];
+    walSave(); if (walSrv) sb.rpc('everwalk_wallet_equip', { p_equip: wal.equip }).then(() => { }, () => { });
+  }
+  applyEquip();
+}
+/* 발자취 */
+let trailT = 0, trailN = 0; const trailLast = new THREE.Vector3();
+const TRAIL_SVG = {
+  trail_heart: c => `<path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z" fill="${c}"/>`,
+  trail_petal: c => `<ellipse cx="12" cy="12" rx="5" ry="9" transform="rotate(32 12 12)" fill="${c}"/>`,
+  trail_star: c => `<path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="${c}"/>`,
+  trail_note: c => `<g fill="${c}"><circle cx="8" cy="17" r="3.2"/><rect x="9.6" y="5" width="1.8" height="12"/><path d="M9.6 5l8-2v4l-8 2z"/></g>`
+};
+function tickTrail(dt) {
+  const k = wal.equip.trail; if (!k || !owns(k) || !myPet || state !== 'walk') return;
+  trailT -= dt; if (trailT > 0 || myPet.pos.distanceTo(trailLast) < .4) return;
+  trailT = .26; trailLast.copy(myPet.pos);
+  _v.set(myPet.pos.x, myPet.pos.y + .15, myPet.pos.z).project(camera); if (_v.z > 1) return;
+  const it = shopItem(k), col = k === 'trail_rainbow' ? RB[trailN++ % RB.length] : it[3], d = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  d.setAttribute('viewBox', '0 0 24 24'); d.setAttribute('class', 'heart'); d.innerHTML = (TRAIL_SVG[k] || TRAIL_SVG.trail_heart)(col);
+  d.style.setProperty('--p', `translate(${(_v.x * .5 + .5) * W + rand(-8, 8)}px,${(-_v.y * .5 + .5) * H}px)`);
+  fxLayer.appendChild(d); setTimeout(() => d.remove(), 1700);
+}
+/* 미니게임 */
+let lastGame = null;
+const gameName = k => (GAMES.find(g => g[0] === k) || [0, '놀이'])[1];
+const closeDlg = () => { const c = $('#dlgR button'); c && c.click(); };
+async function runGame(key, seed, together) {
+  if (playing() || state !== 'walk') return;
+  const score = await playGame(key, seed);
+  const n = starEarn(score / 5);
+  lastGame = { seed, at: Date.now(), bonus: 0, together: !!together };
+  if (together && chanReady) chan.send({ type: 'broadcast', event: 'gscore', payload: { id: myId, n: P.me.nick, seed } }).catch(() => { });
+  if (score > 0) warmAdd(1);
+  const v = await dialog(gameName(key), `<p style="margin:0">${score > 0 ? '별조각 ' + n + '개를 모았습니다.' : '놀이를 그만두었습니다.'}</p>` + (together ? '<p class="gnote">함께한 분이 놀이를 마치면 별조각 5개를 덤으로 받습니다.</p>' : ''), [['닫기', null], ['한 번 더', 'again', true]]);
+  if (v === 'again') runGame(key, (Math.random() * 1e9) | 0, false);
+}
+function gameInvite(p) {
+  if (!p || state !== 'walk' || playing() || !$('#dialog').classList.contains('hidden') || String(p.id) === String(myId)) return;
+  const key = String(p.g || ''), seed = +p.seed | 0, who = String(p.n || '누군가').slice(0, 14);
+  if (!GAMES.some(g => g[0] === key) || !seed || bad(who)) return;
+  dialog('함께 놀이', `<p style="margin:0">${esc(who)}님이 「${esc(gameName(key))}」 놀이를 함께 하자고 합니다.</p><p class="gnote">같은 판으로 각자 화면에서 합니다. 순위는 없습니다.</p>`, [['나중에', false], ['함께 하기', true, true]]).then(ok => { if (ok) runGame(key, seed, true); });
+}
+function gameScore(p) {
+  if (!p || !lastGame || !lastGame.together || (+p.seed | 0) !== lastGame.seed || String(p.id) === String(myId) || Date.now() - lastGame.at > 300000 || lastGame.bonus >= 3) return;
+  const who = String(p.n || '누군가').slice(0, 14); if (bad(who)) return;
+  lastGame.bonus++; starEarn(5); toast(who + '님도 함께했습니다. 별조각 5개를 덤으로 받았습니다.', 4200);
+}
+function openPlayroom() {
+  if (state !== 'walk') return;
+  const row = (k, name, desc, both) => `<div class="frow"><div class="fi"><b>${name}</b><span>${desc}</span></div><div class="fb"><button class="btn mini" type="button" data-solo="${k}">혼자</button>${both ? `<button class="btn mini primary" type="button" data-with="${k}">함께</button>` : ''}</div></div>`;
+  const games = GAMES.map(g => row(g[0], g[1], g[2], true)).join('') + row('hunt', '간식 찾기', '들판에 숨은 간식을 아이와 찾습니다', false) + (playList().includes('tag') ? row('tag', '잡기 놀이', '아이와 번갈아 잡으러 다닙니다', false) : '');
+  const shop = EW.SHOP.map(c => `<div class="glab">${c[1]}</div><div class="chips">` + c[2].map(it => { const own = owns(it[0]), on = c[0] === 'acc' ? P.pet.acc === it[0] : wal.equip[c[0]] === it[0]; return `<button class="chip" type="button" data-shop="${it[0]}" data-kind="${c[0]}" aria-pressed="${own && on}">${esc(it[1])}${own ? (on ? ' · 쓰는 중' : '') : ' · 별조각 ' + it[2]}</button>`; }).join('') + '</div>').join('');
+  const html = `<div id="playBox"><p class="gnote" style="margin:0">가진 별조각 <b>${wal.stars.toLocaleString('ko-KR')}</b>개. 별조각은 놀이로만 모으며, 돈으로 사거나 돈을 내는 것은 없습니다.</p>`
+    + `<div class="glab">미니게임</div>${games}<p class="gnote">「함께」를 누르면 지금 들판에 있는 분들에게 같은 놀이를 하자고 알립니다(지금 ${remotes.size}명). 순위는 없고, 함께한 분이 있으면 서로 별조각을 덤으로 받습니다.</p>`
+    + `<div class="glab" style="margin-top:12px">별조각으로 꾸미기</div><p class="gnote">가진 것을 누르면 쓰거나 뺍니다.</p>${shop}`
+    + (myFp() ? '' : '<p class="gnote">「저장하기」로 계정에 저장하면 별조각과 꾸미기도 계정에 함께 보관합니다.</p>') + '</div>';
+  dialog('놀이와 꾸미기', html, [['닫기', null]]);
+  const B = $('#playBox'), reopen = () => { closeDlg(); setTimeout(openPlayroom, 60); };
+  B.querySelectorAll('[data-solo]').forEach(b => b.onclick = () => { const k = b.dataset.solo; closeDlg(); if (k === 'hunt') doAct('hunt'); else if (k === 'tag') doAct('tag'); else runGame(k, (Math.random() * 1e9) | 0, false); });
+  B.querySelectorAll('[data-with]').forEach(b => b.onclick = () => {
+    const k = b.dataset.with, seed = ((Math.random() * 1e9) | 0) || 1; closeDlg();
+    if (chanReady && remotes.size) { chan.send({ type: 'broadcast', event: 'game', payload: { id: myId, n: P.me.nick, g: k, seed } }).catch(() => { }); toast('들판에 있는 분들에게 함께 하자고 알렸습니다', 3200); }
+    else toast('지금 들판에 다른 분이 없어 혼자 시작합니다', 3200);
+    runGame(k, seed, true);
+  });
+  B.querySelectorAll('[data-shop]').forEach(b => b.onclick = async () => {
+    const it = shopItem(b.dataset.shop), kind = b.dataset.kind; if (!it) return;
+    if (!owns(it[0])) { if (!confirm(`「${it[1]}」${jong(it[1]) ? '을' : '를'} 별조각 ${it[2]}개로 바꾸시겠습니까?`)) return; b.disabled = true; if (!(await shopBuy(it[0], it[2]))) { b.disabled = false; return; } equipSet(kind, it[0]); }
+    else { const on = kind === 'acc' ? P.pet.acc === it[0] : wal.equip[kind] === it[0]; equipSet(kind, on ? null : it[0]); }
+    reopen();
+  });
 }
 
 /* ---------------- 알림 받기 안내 (DATASMITH 알림과 같은 방식) ----------------
@@ -1836,7 +1965,7 @@ let elapsed = 0, lastSayBroadcast = 0;
 function frame() {
   const dt = Math.min(clock.getDelta(), 1 / 20); elapsed += dt; stT += dt; timeU.value = elapsed;
   const now = performance.now();
-  tickSkyClouds(dt); tickButterflies(elapsed); tickLanterns(dt); tickSkyLan(elapsed); tickGrow(dt, elapsed);
+  tickSkyClouds(dt); tickButterflies(elapsed); tickLanterns(dt); tickSkyLan(elapsed); tickGrow(dt, elapsed); tickTrail(dt);
   const mp = motes.geometry.attributes.position; for (let i = 0; i < mp.count; i++) { let y = mp.getY(i) + dt * .25; if (y > 14) y = 0; mp.setY(i, y); } mp.needsUpdate = true;
   bridgeSpark.material.opacity = .65 + Math.sin(elapsed * 2.4) * .3;
   for (const d of npcs) { npcThink(d, dt); d.tick(dt); }
@@ -1896,7 +2025,7 @@ function frame() {
   }
   if (state === 'walk' || state === 'cross') {
     if (myLabel.dataset.n !== P.me.nick) { myLabel.dataset.n = P.me.nick; myLabel.innerHTML = `<span class="tag"><span class="me">나</span>${esc(P.me.nick)}</span>`; }
-    if (myPetLabel.dataset.n !== P.pet.name) { myPetLabel.dataset.n = P.pet.name; myPetLabel.innerHTML = `<span class="ptag">${esc(P.pet.name)}</span>`; }
+    if (myPetLabel.dataset.n !== P.pet.name) { myPetLabel.dataset.n = P.pet.name; myPetLabel.innerHTML = `<span class="ptag"${tagCss()}>${esc(P.pet.name)}</span>`; }
     place(myLabel, player.pos.x, player.pos.y + 2.0, player.pos.z);
     const ph = myPet.m.labelH + (myPet.m.hover || 0) + myPet.jumpY + (myPet.m.bird ? myPet.fly : 0);
     place(myPetLabel, myPet.pos.x, myPet.pos.y + ph + .12, myPet.pos.z);
