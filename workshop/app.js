@@ -195,7 +195,8 @@
       box.onclick = function (e) { var b = e.target.closest('[data-svc]'); if (b) openSvc(b.getAttribute('data-svc')); };
     }
     var bs = box.children;
-    for (var i = 0; i < a.length; i++) { var l = (a[i].x + off).toFixed(0) + 'px', t = (a[i].y + cv.offsetTop).toFixed(0) + 'px'; if (bs[i].style.left !== l) bs[i].style.left = l; if (bs[i].style.top !== t) bs[i].style.top = t; }
+    var ys = E.spread ? E.spread(a.map(function (x, i) { return { x: x.x, y: x.y, w: bs[i].offsetWidth, h: bs[i].offsetHeight }; })) : a.map(function (x) { return x.y; });   /* 이름표가 겹치지 않게 */
+    for (var i = 0; i < a.length; i++) { var l = (a[i].x + off).toFixed(0) + 'px', t = (ys[i] + cv.offsetTop).toFixed(0) + 'px'; if (bs[i].style.left !== l) bs[i].style.left = l; if (bs[i].style.top !== t) bs[i].style.top = t; }
   }
   /* 이 계정이 쓸 수 없는 서비스(플랜·관리자 중지)는 회색으로 두고 누르지 못하게 합니다 — 홈 목록과 같은 기준 */
   var LOCK = null;
