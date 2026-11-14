@@ -8,8 +8,8 @@
   "display": "standalone",
   "orientation": "any",
   "lang": "ko",
-  "background_color": "#fff8ea",
-  "theme_color": "#cfe6f8",
+  "background_color": "#6c7ecf",
+  "theme_color": "#4a60b4",
   "icons": [
     {
       "src": "/pet/everwalk/icons/icon-192.png",
