@@ -366,8 +366,9 @@ details p{padding:0 0 22px;color:var(--soft);font-size:15.5px}
 #workshop .wsx-h{text-align:center;max-width:640px;margin:0 auto 26px}
 #workshop .wsx-h h2{margin-top:10px}
 #workshop .wsx-h .lead{display:block!important;margin-top:12px;color:var(--soft);font-size:16px;line-height:1.7}
-.wsx-wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:center}
-.wsx-stage{position:relative;min-width:0;width:100%;border:1px solid var(--hair);border-radius:22px;background:var(--bg);padding:14px 8px 12px;display:flex;flex-direction:column;align-items:center}
+.wsx-wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:stretch}
+.wsx-side{display:flex;flex-direction:column}.wsx-side .wsx-loop{flex:1;grid-auto-rows:1fr}.wsx-side .wsx-note{margin-bottom:0}
+.wsx-stage{position:relative;min-width:0;width:100%;justify-content:center;border:1px solid var(--hair);border-radius:22px;background:var(--bg);padding:14px 8px 12px;display:flex;flex-direction:column;align-items:center}
 .wsx-cv{width:100%;display:flex;justify-content:center}.wsx-stage canvas{display:block;max-width:100%;cursor:pointer;touch-action:manipulation}
 .wsx-lb{position:absolute;inset:0;pointer-events:none}
 .wsx-lb span{position:absolute;transform:translate(-50%,-100%);padding:3px 8px;border-radius:7px;border:1px solid var(--hair2);background:var(--bg);color:var(--white);font-size:11.5px;font-weight:700;white-space:nowrap}
@@ -384,7 +385,7 @@ details p{padding:0 0 22px;color:var(--soft);font-size:15.5px}
 .wsx-loop li:last-child .n{border-style:dashed}
 .wsx-note{margin-top:12px;font-size:12px;color:var(--mid);line-height:1.6}
 .wsx-tip{margin-top:4px;font-size:12px;color:var(--mid)}
-@media (max-width:860px){.wsx-wrap{grid-template-columns:minmax(0,1fr);gap:18px}}
+@media (max-width:860px){.wsx-wrap{grid-template-columns:minmax(0,1fr);gap:18px}.wsx-side .wsx-loop{grid-auto-rows:auto}}
 </style>
 </head>
 <body>
@@ -439,11 +440,11 @@ details p{padding:0 0 22px;color:var(--soft);font-size:15.5px}
       <div id="wsx-th" aria-label="장인 고르기"></div>
       <p class="wsx-tip">빈 칸을 눌러 보시길 바랍니다. 아바타가 그곳까지 걸어갑니다.</p>
     </div>
-    <div>
+    <div class="wsx-side">
       <ol class="wsx-loop">
         <li class="rv"><span class="n" aria-hidden="true">1</span><div><b>기록하기</b><p>서비스마다 기록 10개를 모을 때마다, 하루에 여러 서비스를 함께 기록할 때마다 크레딧을 받습니다.</p></div></li>
         <li class="rv"><span class="n" aria-hidden="true">2</span><div><b>꾸미기</b><p>유리·도자기·커피·정원 등 12가지 장인 중 나의 추구미를 고르고, 바닥·가구·반려동물·옷 340가지가 넘는 꾸밈을 모읍니다.</p></div></li>
-        <li class="rv"><span class="n" aria-hidden="true">3</span><div><b>놀러 가기</b><p>이웃 공방에 들러 방명록을 남기고 꾸밈을 선물합니다.</p></div></li>
+        <li class="rv"><span class="n" aria-hidden="true">3</span><div><b>함께 놀기</b><p>이웃 공방에 들러 함께 걷고 이야기하며 별 줍기 놀이를 하고, 방명록과 선물을 남깁니다.</p></div></li>
         <li class="rv"><span class="n" aria-hidden="true">↺</span><div><b>공방이 곧 홈 화면</b><p>금고를 누르면 가계부, 반려동물 집을 누르면 반려동물로 바로 갑니다. 간단한 목록으로도 쓸 수 있습니다.</p></div></li>
       </ol>
       <p class="wsx-note">처음 공방을 열 때 고른 장인의 기본 세트를 받습니다. 크레딧은 현금이 아니며, 받는 조건은 운영 정책에 따릅니다.</p>

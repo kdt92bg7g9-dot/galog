@@ -27,7 +27,8 @@
       + '#os-main #os-dock.ds-ws-off{display:none!important}'
       + '#ds-ws-home .lb button.off{opacity:.5;color:var(--mid);cursor:not-allowed}#ds-ws-home .nt{margin:4px 8px 0;font-size:12px;color:var(--mid);text-align:center}'
       + '#ds-ws-cred{display:flex;justify-content:flex-end;margin:10px 0 0}#ds-ws-cred a{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--hair2);color:var(--white,inherit);font-size:13px;font-weight:700;text-decoration:none}#ds-ws-cred i{width:10px;height:10px;border-radius:2px;background:var(--os-accent,var(--white));display:inline-block}#ds-ws-cred small{font-size:11.5px;font-weight:500;color:var(--mid)}'
-      + '@media (min-width:960px){.os-hero:has(#ds-ws-cred) .os-hero-l{grid-row:1/span 2}.os-hero #ds-ws-cred{grid-column:2;margin:0}.os-hero:has(#ds-ws-cred) #ds-cal{grid-column:2}}'
+      /* 넓은 화면: 왼쪽(공방)과 오른쪽(캘린더) 상자의 위·아래 끝을 맞춥니다(2026-11-14 대표 지시) */
+      + '@media (min-width:960px){.os-hero:has(#ds-ws-home){align-items:stretch!important}.os-hero:has(#ds-ws-home) .os-hero-l{display:flex;flex-direction:column}.os-hero-l #ds-ws-home{flex:1 1 auto;margin-bottom:0;justify-content:center}.os-hero-l #ds-ws-home:last-child{margin-bottom:0}.os-hero:has(#ds-ws-home) #ds-cal{margin-top:0!important}.os-hero-l #ds-ws-cred{margin:0 0 10px}.os-hero-l>:first-child{margin-top:0}}'
       + '#ds-rq{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}#ds-rq .c{width:100%;max-width:480px;max-height:88vh;overflow:auto;background:var(--coal);color:var(--white);border:1px solid var(--hair2);border-radius:18px 18px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom))}'
       + '#ds-rq h3{margin:0;font-size:17px}#ds-rq .lead{margin:4px 0 10px;font-size:13px;color:var(--mid)}#ds-rq .x{float:right;min-width:44px;min-height:44px;margin:-10px -8px 0 0;background:none;border:0;color:var(--mid);font-size:22px;cursor:pointer}'
       + '#ds-rq .bal{font-size:28px;font-weight:800}#ds-rq .bal small{font-size:13px;font-weight:500;color:var(--mid)}#ds-rq h4{margin:16px 0 8px;font-size:13.5px}#ds-rq h4 em,#ds-rq .nm em{font-style:normal;font-size:11px;padding:1px 6px;border-radius:999px;border:1px solid var(--hair2);color:var(--mid)}'
@@ -35,6 +36,8 @@
       + '#ds-rq .dots{display:flex;gap:8px;align-items:center}#ds-rq .dots i{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--hair2)}#ds-rq .dots i.on{background:var(--os-accent,var(--white));border-color:transparent}#ds-rq .dots span{margin-left:6px;font-size:12.5px;color:var(--mid)}'
       + '#ds-rq .br{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#ds-rq .br span{padding:5px 10px;border-radius:999px;border:1px solid var(--hair2);font-size:12.5px;color:var(--mid)}#ds-rq .br span.got{color:var(--white);border-color:var(--os-accent,var(--white))}#ds-rq .br b{margin-left:auto;font-size:13px}'
       + '#ds-rq .s{margin:14px 0 0;font-size:11.5px;color:var(--mid);line-height:1.6}#ds-rq .go{display:flex;justify-content:center;align-items:center;min-height:46px;margin-top:14px;border-radius:12px;background:var(--white);color:var(--coal);font-weight:700;text-decoration:none}'
+      + '#ds-ws-home .st-b{position:absolute;transform:translate(-50%,-100%);max-width:170px;padding:4px 9px;border-radius:10px;border:1px solid var(--hair2);background:var(--coal,var(--bg));color:var(--white);font-size:11.5px;line-height:1.35;text-align:center;pointer-events:none;word-break:keep-all}'
+      + '#ds-ws-home .att{margin:4px 8px 0;font-size:12px;color:var(--white);text-align:center}'
       + '#ds-ws-home .lb button:focus-visible,#ds-ws-pick button:focus-visible{outline:2px solid var(--white,#F4F3EF);outline-offset:2px}';
     document.head.appendChild(s);
   }
@@ -51,9 +54,16 @@
     if (typeof n !== 'number' || !isFinite(n)) return; css();
     var cal = document.getElementById('ds-cal'); if (!cal || !cal.parentNode) return;
     var el = document.getElementById('ds-ws-cred');
-    if (!el) { el = document.createElement('div'); el.id = 'ds-ws-cred'; cal.parentNode.insertBefore(el, cal);
+    if (!el) { el = document.createElement('div'); el.id = 'ds-ws-cred'; cal.parentNode.insertBefore(el, cal); placeCred(); try { window.addEventListener('resize', placeCred); } catch (x) {}
       el.addEventListener('click', function (e) { if (e.target.closest('[data-rq]')) { e.preventDefault(); quest(); } }); }
     el.innerHTML = '<a href="/workshop/?tab=shop" data-rq="1" aria-label="내 크레딧 ' + n.toLocaleString('ko-KR') + ' — 기록 보상 보기"><i aria-hidden="true"></i>' + n.toLocaleString('ko-KR') + ' 크레딧<small>기록 보상</small></a>';
+  }
+  /* 크레딧 칩 자리: 넓은 화면에서는 공방 위(왼쪽 칸), 좁은 화면에서는 캘린더 위 */
+  function placeCred() {
+    var el = document.getElementById('ds-ws-cred'), cal = document.getElementById('ds-cal'), ws = document.getElementById('ds-ws-home'); if (!el || !cal) return;
+    var wide = false; try { wide = window.matchMedia('(min-width:960px)').matches; } catch (e) {}
+    if (wide && ws && ws.parentNode && ws.parentNode.classList.contains('os-hero-l')) { if (el.nextSibling !== ws) ws.parentNode.insertBefore(el, ws); }
+    else if (el.nextSibling !== cal) cal.parentNode.insertBefore(el, cal);
   }
   /* 기록 보상 창(sql/1151): 서비스마다 기록 10개마다 크레딧 · 오늘 여러 서비스 · 골고루 기록 */
   var ORDER = ['asset', 'pet', 'cv', 'workout', 'envelope', 'business'];
@@ -92,7 +102,7 @@
         var d = document.getElementById('os-dock'); if (!d) return; d.parentNode.insertBefore(box, d);
         box.addEventListener('click', function (e) { var b = e.target.closest('[data-svc]'); if (b) return go(b.getAttribute('data-svc')); });
       }
-      dock(false);
+      dock(false); placeCred();
       if (stage) stage.stop();
       stage = new window.WS_ENGINE.Stage(box.querySelector('canvas'), { maxW: 560 });
       stage.set(lay, av); var lk = lockedList(); stage.setLocked(lk); box.querySelector('.nt').hidden = !lk.length; stage.start();
@@ -105,6 +115,11 @@
         var bs = lb.children; for (var i = 0; i < A.length && i < bs.length; i++) { var l = (A[i].x + cv.offsetLeft).toFixed(0) + 'px', tp = (A[i].y + cv.offsetTop).toFixed(0) + 'px'; if (bs[i].style.left !== l) bs[i].style.left = l; if (bs[i].style.top !== tp) bs[i].style.top = tp; }
       }
       stage.onRender(function () { if (!t) t = setTimeout(function () { t = 0; labels(); }, 40); }); labels();
+      /* 오늘의 한마디 말풍선(v3.21.0) */
+      var stt = H && H._status, bb = box.querySelector('.st-b');
+      if (stt) { if (!bb) { bb = document.createElement('div'); bb.className = 'st-b'; bb.setAttribute('aria-hidden', 'true'); box.appendChild(bb); } bb.textContent = stt;
+        stage.onRender(function () { var p = stage.screenOf && stage.screenOf('av'), cv = box.querySelector('canvas'); if (!p || !cv) return; var l = (p.x + cv.offsetLeft).toFixed(0) + 'px', tp = (p.y + cv.offsetTop - 6).toFixed(0) + 'px'; if (bb.style.left !== l) bb.style.left = l; if (bb.style.top !== tp) bb.style.top = tp; }); }
+      else if (bb) bb.remove();
     });
   }
   function go(s) { if (stage && stage.isLocked && stage.isLocked(s)) return; var u = (H && H.urls && H.urls[s]) || ('/' + s + '/'); location.href = u; }
@@ -140,6 +155,12 @@
       var p = r.data.profile;
       if (!p) { ls('ds.ws.mode', null); return chooser(); }
       ls('ds.ws.mode', p.mode);
+      if (H) H._status = p.status || '';
+      if (p.mode === 'ws' && p.layout && r.data.attended === false) Promise.resolve(H.sb.rpc('ds_ws_attend')).then(function (a) {
+        a = a && a.data; if (!a || !a.ok || a.already || !a.earned || !a.earned.length) return;
+        credit(a.balance); var hb = document.getElementById('ds-ws-home'); if (!hb) return; var n = document.createElement('p'); n.className = 'att'; n.setAttribute('role', 'status');
+        n.textContent = '출석 ' + a.earned.map(function (e) { return '+' + e.amount + ' 크레딧'; }).join(' · ') + ' (연속 ' + a.streak + '일)'; hb.appendChild(n); setTimeout(function () { n.remove(); }, 6000);
+      }).catch(function () {});
       if (p.mode === 'ws' && p.layout) { ls('ds.ws.cache', JSON.stringify({ l: p.layout, a: p.avatar, m: p.mode })); mountStage(p.layout, Object.assign({}, (window.WS_CAT && window.WS_CAT.DEFAULT_AV) || {}, p.avatar || {})); }
       else if (p.mode === 'ws' && !p.layout) chooser();
       else { var b = document.getElementById('ds-ws-home'); if (b) b.remove(); if (stage) stage.stop(); dock(true); }
