@@ -12,7 +12,7 @@ describe('가계부 여러 건 읽기', () => {
     expect(readDate('11월 3일', T)).toBe('2026-11-03');
     expect(readDate('20261113', T)).toBe('2026-11-13');
     expect(readDate('46339', T)).toBe('2026-11-13');
-    expect(readDate('어제', T)).toBe('');
+    expect(readDate('어제', T)).toBe('2026-11-12');   // v3.19.1 「어제」 읽기
   });
   it('금액·구분', () => {
     expect(readAmount('12,000원').n).toBe(12000);
@@ -28,9 +28,9 @@ describe('가계부 여러 건 읽기', () => {
     expect(r[0]).toEqual({ date: '2026-11-13', kind: 'expense', category: 'food', amount: '12000', memo: '점심' });
     expect(r[1].kind).toBe('income'); expect(r[1].category).toBe('salary');
   });
-  it('순서가 달라도 날짜·금액을 찾음, 모르는 분류는 기타', () => {
+  it('순서가 달라도 날짜·금액을 찾음, 흔한 말은 분류 짐작', () => {
     const r = parsePasted('점심 , 11/13 , 9000', T);
-    expect(r[0].date).toBe('2026-11-13'); expect(r[0].amount).toBe('9000'); expect(r[0].category).toBe('etc');
+    expect(r[0].date).toBe('2026-11-13'); expect(r[0].amount).toBe('9000'); expect(r[0].category).toBe('food'); expect(parsePasted('물건 , 11/13 , 9000', T)[0].category).toBe('etc');
   });
   it('이미 있는 기록·잘못된 줄 표시', () => {
     const have = [makeEntry({ kind: 'expense', date: T, amount: 12000, category: 'food', memo: '점심' }, 'a')!];

@@ -17,6 +17,8 @@ export function readDate(v: unknown, today: string = todayText()): string {
   if (v instanceof Date && !Number.isNaN(+v)) return `${v.getFullYear()}-${z(v.getMonth() + 1)}-${z(v.getDate())}`;
   const s = String(v ?? '').trim();
   if (!s) return '';
+  const rel = ({ '오늘': 0, '어제': 1, '그제': 2, '그저께': 2 } as Record<string, number>)[s];
+  if (rel != null) { const t = new Date(today + 'T12:00:00'); t.setDate(t.getDate() - rel); return `${t.getFullYear()}-${z(t.getMonth() + 1)}-${z(t.getDate())}`; }
   let m = /^(\d{4})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})\s*일?/.exec(s);
   let y: number, mo: number, d: number;
   if (m) { y = +m[1]; mo = +m[2]; d = +m[3]; }
@@ -50,6 +52,19 @@ export function readKind(v: unknown): BookKind | null {
   return null;
 }
 
+/** 메모 글에서 분류 짐작(v3.19.1): 「점심」→식비, 「택시」→교통 같은 흔한 말. 못 찾으면 '' */
+const GUESS: [RegExp, string][] = [
+  [/월급|급여|상여|보너스/, 'salary'], [/용돈/, 'allowance'], [/이자|배당/, 'finance'], [/부업|알바|프리랜서|부수입/, 'side'],
+  [/커피|카페|간식|디저트|빵/, 'cafe'], [/점심|저녁|아침|식당|식비|배달|장보기|마트|밥|외식/, 'food'], [/택시|버스|지하철|주유|기름|교통|주차|톨게이트/, 'transport'],
+  [/월세|관리비|전기|가스|수도|통신|인터넷|주거/, 'housing'], [/약국|병원|의원|치과|건강/, 'health'], [/학원|교재|수강|교육|책/, 'education'],
+  [/영화|공연|여행|숙박|게임|취미|운동/, 'leisure'], [/옷|신발|미용|헤어|화장품/, 'beauty'], [/축의금|부의금|조의금|경조사|선물/, 'event'], [/사료|동물병원|간식\(반려|반려동물|펫/, 'pet'], [/세제|휴지|생활용품|다이소/, 'living'],
+];
+export function guessCategory(text: string, kind: BookKind): string {
+  const t = String(text ?? '');
+  for (const [re, key] of GUESS) { if (re.test(t) && (kind === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES).some((c) => c.key === key)) return key; }
+  return '';
+}
+
 /** 분류 이름 → 분류 열쇠(이름 일부만 맞아도). 못 찾으면 기타 */
 export function readCategory(v: unknown, kind: BookKind): string {
   const s = String(v ?? '').replace(/\s/g, '');
@@ -76,16 +91,22 @@ export function cellsToDraft(cells: unknown[], today: string = todayText()): Bul
     const rest = c.filter((_, i) => i !== di && i !== ai && i !== ki).map((x) => String(x ?? '').trim()).filter(Boolean);
     cat = rest[0] ?? ''; memo = rest.slice(1).join(' ');
   }
-  const k: BookKind = kind ?? 'expense';   // 구분이 없으면 지출로 둡니다(표에서 바꿀 수 있음)
-  return { date: date || '', kind: k, category: readCategory(cat, k), amount: amt.n ? String(amt.n) : '', memo: String(memo).trim().slice(0, MAX_MEMO) };
+  let k: BookKind = kind ?? 'expense';   // 구분이 없으면 지출로 둡니다(표에서 바꿀 수 있음)
+  if (!kind && GUESS.slice(0, 4).some(([re]) => re.test(String(cat) + ' ' + memo))) k = 'income';   // 「월급 300만원」처럼 수입 말이 있으면 수입
+  let ck = readCategory(cat, k);
+  if (ck === 'etc' || ck === 'etc_in') { const g = guessCategory(String(cat) + ' ' + memo, k); if (g) { ck = g; memo = [String(cat ?? '').trim(), memo].filter(Boolean).join(' '); } }
+  return { date: date || today, kind: k, category: ck, amount: amt.n ? String(amt.n) : '', memo: String(memo).trim().slice(0, MAX_MEMO) };
 }
 
 /** 붙여 넣은 글(엑셀에서 복사한 표 = 탭 구분, CSV = 쉼표 구분) → 표. 첫 줄이 제목 줄이면 건너뜁니다 */
 export function parsePasted(text: string, today: string = todayText()): BulkDraft[] {
-  const lines = String(text ?? '').replace(/\r/g, '').split('\n').filter((l) => l.trim());
+  const lines = String(text ?? '').replace(/\r/g, '').split('\n').map((l) => l.trim()).filter((l) => l && !/^```/.test(l) && !/^\|?\s*:?-{2,}/.test(l));
   const out: BulkDraft[] = [];
   for (const line of lines) {
-    const cells = line.includes('\t') ? line.split('\t') : splitCsv(line);
+    const cells = line.includes('\t') ? line.split('\t')
+      : /^\|/.test(line) ? line.replace(/^\||\|$/g, '').split('|').map((x) => x.trim())   // AI 가 표(| 칸 |)로 준 경우
+      : /(^|\D),|,(?!\d{3}(?!\d))|\s{2,}|[|;]/.test(line) ? splitCsv(line)   // 쉼표가 「8,400」 같은 숫자 안에만 있으면 칸 나눔으로 보지 않음
+      : line.split(/\s+/);   // 「어제 점심 12000원」처럼 띄어쓰기만 있는 한 줄
     if (/날짜|date/i.test(cells[0] ?? '') && !readDate(cells[0], today)) continue;   // 제목 줄
     const d = cellsToDraft(cells, today); if (d) out.push(d);
     if (out.length >= MAX_BULK) break;
@@ -139,4 +160,25 @@ export function checkDrafts(drafts: BulkDraft[], rows: BookRow[]): BulkCheck[] {
     seen.add(k);
     return { ok: true };
   });
+}
+
+/** AI 도구에 보낼 지시문(v3.19.1, 2026-11-14 대표 지시) — 결과를 그대로 「붙여 넣기」 칸에 넣으면 표로 옮겨집니다. 실제 서비스 이름은 넣지 않습니다 */
+export function aiPrompt(today: string = todayText()): string {
+  const y = today.slice(0, 4);
+  return [
+    '아래 [내용]은 제 영수증·카드 결제 문자·은행 알림·메모입니다. 가계부에 넣을 수 있게 한 건씩 정리해 주시길 바랍니다.',
+    '',
+    '[규칙]',
+    '1. 한 줄에 한 건, 칸은 탭(Tab)으로 나눕니다: 날짜(YYYY-MM-DD)\t구분(수입 또는 지출)\t분류\t금액(숫자만)\t메모',
+    '2. 분류는 아래 이름 중에서만 고릅니다.',
+    '   - 지출: ' + EXPENSE_CATEGORIES.map((c) => c.label).join(', '),
+    '   - 수입: ' + INCOME_CATEGORIES.map((c) => c.label).join(', '),
+    '3. 연도가 없으면 ' + y + '년으로 적습니다. 「어제」 같은 말은 오늘(' + today + ') 기준 날짜로 바꿉니다.',
+    '4. 취소된 결제와 같은 거래가 두 번 나온 것은 한 번만 적거나 뺍니다.',
+    '5. 카드번호·계좌번호·승인번호 같은 번호는 메모에 적지 않습니다.',
+    '6. 첫 줄에 「날짜\t구분\t분류\t금액\t메모」 제목 줄을 넣고, 그 밖의 설명이나 코드 블록 없이 줄만 보여 줍니다.',
+    '',
+    '[내용]',
+    '(여기에 영수증 사진·문자·메모를 붙여 넣습니다)',
+  ].join('\n');
 }

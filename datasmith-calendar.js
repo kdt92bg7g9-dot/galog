@@ -119,6 +119,7 @@
       (r.data || []).forEach(function (s) { push(out, 'workout', new Date(s.started_at), s.title || (s.parts && s.parts.length ? s.parts.join('·') + ' 운동' : '운동'), s.duration_sec ? Math.round(s.duration_sec / 60) + '분 기록' : '기록'); });
     }), 'workout'));
     if (mineTable) jobs.push(H.sb.from('ds_calendar_items').select(SEL()).gte('day', a).lte('day', b).order('day').limit(1000).then(function (r) {
+      if (r.error && shareCol && shareMissing(r.error)) { shareCol = false; return H.sb.from('ds_calendar_items').select(SEL()).gte('day', a).lte('day', b).order('day').limit(1000).then(function (r2) { if (!r2.error) (r2.data || []).forEach(function (x) { mine[x.id] = x; }); }); }
       if (r.error && extCols && extMissing(r.error)) { extCols = false; return H.sb.from('ds_calendar_items').select(SEL()).gte('day', a).lte('day', b).order('day').limit(1000).then(function (r2) { if (!r2.error) (r2.data || []).forEach(function (x) { mine[x.id] = x; }); }); }
       if (r.error) { if (/ds_calendar_items|schema cache|PGRST20[25]|does not exist/i.test(r.error.message + ' ' + r.error.code)) { mineTable = false; return; } throw r.error; }
       (r.data || []).forEach(function (x) { mine[x.id] = x; });
@@ -126,7 +127,7 @@
     /* 연결된 계정이 공유한 일정(보기 전용). 서버 준비 전(SQL 1123 실행 전)이면 조용히 건너뜁니다 */
     if (sharedFn) jobs.push(H.sb.rpc('ds_calendar_shared', { p_from: a, p_to: b }).then(function (r) {
       if (r.error) { if (/ds_calendar_shared|schema cache|PGRST20[25]|does not exist/i.test(r.error.message + ' ' + r.error.code)) sharedFn = false; return; }
-      (Array.isArray(r.data) ? r.data : []).forEach(function (x) { if (!x || !x.day || !parse(x.day)) return; sharedSeen = true; out.push({ svc: 'shared', day: ymd(parse(x.day)), title: x.title || '일정', owner: x.owner || '연결된 계정', meta: (x.at_time ? String(x.at_time).slice(0, 5) : '하루 종일') + (x.place ? ' · ' + x.place : ''), href: '/account.html#share' }); });
+      (Array.isArray(r.data) ? r.data : []).forEach(function (x) { if (!x || !x.day || !parse(x.day)) return; sharedSeen = true; out.push({ svc: 'shared', day: ymd(parse(x.day)), title: x.title || '일정', owner: x.owner || '연결된 계정', sh: !!x.shared, meta: (x.at_time ? String(x.at_time).slice(0, 5) : '하루 종일') + (x.place ? ' · ' + x.place : ''), href: '/account.html#share' }); });
     }).catch(function () {}));
     return Promise.all(jobs).then(function () { ranged[key] = out; });
   }
@@ -304,12 +305,12 @@
       if (x.svc === 'mine') {
         var r = x.mine, done = !!r.done;
         return '<div class="it' + (done ? ' done' : '') + '">' + (r.kind === 'event' ? '<button type="button" class="ck' + (done ? ' on' : '') + '" data-done="' + r.id + '" aria-pressed="' + done + '" aria-label="' + (done ? '완료 취소' : '완료로 표시') + '">' + (done ? ICON.check : '') + '</button>' : badge('mine'))
-          + '<span class="tx">' + esc(x.title) + '<small><span class="who me">' + (r.kind === 'memo' ? '내 메모' : '내 일정') + '</span>' + esc(r.kind === 'memo' ? '' : x.meta) + '</small>'
+          + '<span class="tx">' + esc(x.title) + '<small><span class="who me">' + (r.kind === 'memo' ? '내 메모' : r.share === 'shared' ? '공동 일정' : '내 일정') + '</span>' + esc(r.kind === 'memo' ? '' : x.meta) + '</small>'
           + (x.mine && x.mine.kind !== 'memo' && (x.mine.body || x.mine.url) ? '<small style="display:block;margin-top:3px;white-space:pre-wrap;opacity:.85">' + (x.mine.body ? esc(String(x.mine.body).slice(0, 200)) : '') + (x.mine.url && /^https?:\/\//i.test(x.mine.url) ? (x.mine.body ? '<br>' : '') + '<a href="' + esc(x.mine.url) + '" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:3px">링크 열기</a>' : '') + '</small>' : '') + '</span>'
           + '<span class="act"><button type="button" class="ib" data-edit="' + r.id + '">수정</button>'
           + '<button type="button" class="ib del" data-del="' + r.id + '">삭제</button></span></div>';
       }
-      if (x.svc === 'shared') return '<div class="it sh">' + badge('shared') + '<span class="tx">' + esc(x.title) + '<small><span class="who">' + esc(x.owner) + '님의 일정</span>' + esc(x.meta) + '</small><small class="ro">' + esc(x.owner) + '님이 넣은 일정이라 여기서는 보기만 할 수 있습니다.</small></span></div>';
+      if (x.svc === 'shared') return '<div class="it sh">' + badge('shared') + '<span class="tx">' + esc(x.title) + '<small><span class="who">' + esc(x.owner) + (x.sh ? '님의 공동 일정' : '님의 일정') + '</span>' + esc(x.meta) + '</small><small class="ro">' + esc(x.owner) + '님이 넣은 일정이라 여기서는 보기만 할 수 있습니다.</small></span></div>';
       return '<a class="it" href="' + esc(x.href) + '">' + badge(x.svc) + '<span class="tx">' + esc(x.title) + '<small>' + esc((SVC[x.svc].k || SVC[x.svc].n) + ' · ' + x.meta) + '</small></span></a>';
     }).join('');
     var flt = '';
@@ -339,6 +340,7 @@
         + '<button type="button" class="go" data-jgo="1" style="height:40px">이동</button><button type="button" class="ib" data-jmp="1">닫기</button></div>';
     }
     var qa = mineTable ? '<form class="qa" autocomplete="off"><span class="seg" role="group" aria-label="입력 종류"><button type="button" data-mode="event" aria-pressed="' + (mode === 'event') + '">일정</button><button type="button" data-mode="memo" aria-pressed="' + (mode === 'memo') + '">메모</button></span>'
+      + ((mode === 'event' && shareCol) ? '<span class="seg" role="group" aria-label="누구의 일정"><button type="button" data-scope="mine" aria-pressed="' + (scope === 'mine') + '">내 일정</button><button type="button" data-scope="shared" aria-pressed="' + (scope === 'shared') + '">공동 일정</button></span>' : '')
       + '<input id="ds-cal-in" maxlength="' + (mode === 'memo' ? 1000 : 80) + '" placeholder="' + esc((sd.getMonth() + 1) + '월 ' + sd.getDate() + '일 ' + (mode === 'memo' ? '메모를 적어 주시길 바랍니다' : '일정을 적어 주시길 바랍니다')) + '" aria-label="' + (mode === 'memo' ? '빠른 메모' : '빠른 일정 입력') + '">'
       + (mode === 'event' ? '<input id="ds-cal-tm" type="time" aria-label="시간 (선택)" value="' + nowHM() + '">' : '')
       + '<button type="submit" class="go"' + (busy ? ' disabled' : '') + '>' + (busy ? '저장 중입니다' : editId ? '고친 내용 저장' : '저장') + '</button>'
@@ -351,6 +353,7 @@
           + (editId ? '' : '<label style="display:grid;gap:4px;font-size:12px;opacity:.9">반복 (선택)<span style="display:flex;gap:6px"><select id="ds-cal-rp" aria-label="반복" style="flex:1;min-height:44px;padding:0 10px;border-radius:12px;border:1px solid var(--hair);background:var(--bg);color:var(--white);font:inherit;font-size:13px"><option value="">반복 안 함</option><option value="d">매일</option><option value="w">매주</option><option value="m">매달</option><option value="y">매년</option></select><input id="ds-cal-rn" type="number" inputmode="numeric" min="2" max="24" value="4" aria-label="반복 횟수" style="flex:0 0 72px"><span style="align-self:center;font-size:12px">번</span></span></label>')
           + '<label style="display:grid;gap:4px;font-size:12px;opacity:.9;grid-column:1/-1">설명 (선택)<textarea id="ds-cal-nt" maxlength="500" rows="2" placeholder="준비물, 참석자, 메모" aria-label="설명" style="min-height:64px;padding:10px 12px;border-radius:12px;border:1px solid var(--hair);background:var(--bg);color:var(--white);font:inherit;font-size:13px;resize:vertical;box-sizing:border-box;width:100%"></textarea></label></div>' : '') : '')
       + '</form>'
+      + ((mode === 'event' && shareCol && scope === 'shared') ? '<p style="margin:8px 2px 0;font-size:12px;line-height:1.7;opacity:.85">' + (mentionNames.length ? '공동 일정은 ' + mentionNames.map(esc).join(', ') + '님께도 보이고, 저장하면 알림이 갑니다.' : '공동 일정은 「내 계정 → 함께 쓰기」에서 캘린더를 켠 분께 보이고 알림이 갑니다. 아직 켠 분이 없습니다. <a href="/account.html" style="color:inherit;text-decoration:underline">함께 쓰기 열기</a>') + '</p>' : '')
       + ((mode === 'event' && mentionNames.length) ? '<p style="margin:8px 2px 0;font-size:12px;line-height:1.7;opacity:.8">「@이름」을 적으면 그분께 알림이 갑니다 ' + mentionNames.map(function (n) { return '<button type="button" data-men="' + esc(n) + '" style="margin:2px 4px 0 0;padding:3px 9px;border-radius:999px;border:1px solid var(--hair);background:none;color:inherit;font:inherit;font-size:12px;cursor:pointer">@' + esc(n) + '</button>'; }).join('') + '</p>' : '') : '';
     root.innerHTML = '<div class="ch"><b>일정<button type="button" class="jmp" data-jmp="1" aria-expanded="' + (root.dataset.jmp === '1') + '" aria-label="연도와 월을 골라 이동" style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;background:none;border:0;padding:4px 2px;margin:0 0 0 8px;color:inherit;font:inherit;opacity:.85"><span style="text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(127,127,127,.5)">' + esc(mLab) + ' ▾</span></button></b>'
       + '<span class="vw" role="group" aria-label="보기 방식" data-ds-new="2026-11-13"><button type="button" data-view="week" aria-pressed="' + (view === 'week') + '">주</button><button type="button" data-view="month" aria-pressed="' + (view === 'month') + '">월</button></span>'
@@ -367,8 +370,18 @@
 
   /* 일정 자세히(장소·종료 시각·링크·설명) — 서버에 칸이 있을 때만 씁니다(SQL 1132 전에는 예전 칸만) */
   var extCols = true, editId = null;   /* editId: 고치는 중인 내 일정·메모 */
-  function SEL() { return 'id,day,at_time,kind,title,body,done' + (extCols ? ',end_time,place,url' : ''); }
+  /* 내 일정 / 공동 일정(SQL 1149, 2026-11-14): 서버에 share 칸이 없으면 고르기를 보이지 않음 */
+  var shareCol = true, scope = 'mine'; try { scope = localStorage.getItem('ds.cal.scope') === 'shared' ? 'shared' : 'mine'; } catch (e) {}
+  function SEL() { return 'id,day,at_time,kind,title,body,done' + (extCols ? ',end_time,place,url' : '') + (shareCol ? ',share' : ''); }
+  function shareMissing(e) { var m = String((e && ((e.message || '') + ' ' + (e.code || ''))) || ''); return /share/i.test(m) && /column|schema cache|PGRST204|42703/i.test(m); }
   function extMissing(e) { return /end_time|place|url/i.test(String((e && (e.message || '')) || '')) && /column|schema cache|PGRST204|42703/i.test(String((e && ((e.message || '') + ' ' + (e.code || ''))) || '')); }
+  function shareNotify(id) {   /* 공동 일정: 캘린더를 함께 쓰는 분께 알림(SQL 1149). 같은 일정·같은 분께는 한 번만 */
+    H.sb.rpc('ds_calendar_share_notify', { p_item: id }).then(function (m) {
+      if (!m || m.error) return;
+      if (m.data > 0) toast('공동 일정을 저장하고 ' + m.data + '명에게 알렸습니다.');
+      else if (m.data === -1) toast('공동 일정을 저장했습니다. 「내 계정 → 함께 쓰기」에서 캘린더를 켠 분께 보이고 알림이 갑니다.');
+    }).catch(function () {});
+  }
   function toast(m) { try { if (window.DS_TOAST) return window.DS_TOAST(m); } catch (e) {} var t = document.createElement('div'); t.textContent = m; t.setAttribute('role', 'status'); t.style.cssText = 'position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9500;background:var(--white);color:var(--coal);padding:10px 16px;border-radius:12px;font-size:12.5px;max-width:86vw'; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2400); }
   function errText(e) { var m = String((e && (e.message || e.code)) || ''); if (/CAL_LIMIT/.test(m)) return '내 일정은 3,000개까지 저장할 수 있습니다.'; if (/CAL_EMPTY/.test(m)) return '내용을 적어 주시길 바랍니다.'; if (/network|fetch|Load failed/i.test(m)) return '저장하지 못했습니다. 연결을 확인하고 다시 눌러 주시길 바랍니다.'; return '저장하지 못했습니다. 잠시 후 다시 눌러 주시길 바랍니다.'; }
 
@@ -595,6 +608,7 @@
       }
       if (b.dataset.nav != null) { go(+b.dataset.nav); return; }
       if (b.dataset.view) { setView(b.dataset.view); return; }
+      if (b.dataset.scope) { var kv = (document.getElementById('ds-cal-in') || {}).value || '', kt2 = (document.getElementById('ds-cal-tm') || {}).value; scope = b.dataset.scope === 'shared' ? 'shared' : 'mine'; try { localStorage.setItem('ds.cal.scope', scope); } catch (eS) {} render(); var ki2 = document.getElementById('ds-cal-in'), kt3 = document.getElementById('ds-cal-tm'); if (ki2) ki2.value = kv; if (kt3 && kt2) kt3.value = kt2; return; }
       if (b.hasAttribute('data-flt')) { root.dataset.flt = root.dataset.flt === '1' ? '' : '1'; render(); return; }
       if (b.dataset.jmp) { root.dataset.jmp = root.dataset.jmp === '1' ? '' : '1'; render(); return; }
       if (b.dataset.more) { var keepV = (document.getElementById('ds-cal-in') || {}).value || '', keepT = (document.getElementById('ds-cal-tm') || {}).value; root.dataset.more = root.dataset.more === '1' ? '' : '1'; render(); var ki = document.getElementById('ds-cal-in'), kt = document.getElementById('ds-cal-tm'); if (ki) ki.value = keepV; if (kt && keepT != null) kt.value = keepT; return; }
@@ -619,7 +633,7 @@
       if (b.dataset.editx) { editId = null; root.dataset.more = ''; render(); return; }
       if (b.dataset.edit) {
         var er = mine[b.dataset.edit]; if (!er) return;
-        editId = er.id; mode = er.kind === 'memo' ? 'memo' : 'event'; root.dataset.more = (mode === 'event' && extCols && (er.end_time || er.place || er.url || er.body)) ? '1' : (mode === 'event' && extCols ? '1' : '');
+        editId = er.id; mode = er.kind === 'memo' ? 'memo' : 'event'; if (shareCol) scope = er.share === 'shared' ? 'shared' : 'mine'; root.dataset.more = (mode === 'event' && extCols && (er.end_time || er.place || er.url || er.body)) ? '1' : (mode === 'event' && extCols ? '1' : '');
         render();
         var sv = function (id, v) { var el = document.getElementById(id); if (el) el.value = v == null ? '' : v; };
         sv('ds-cal-in', mode === 'memo' ? er.body : er.title); if (mode === 'event') { sv('ds-cal-tm', er.at_time || ''); sv('ds-cal-et', er.end_time || ''); sv('ds-cal-pl', er.place || ''); sv('ds-cal-ur', er.url || ''); sv('ds-cal-nt', er.body || ''); }
@@ -638,6 +652,7 @@
       var inp = document.getElementById('ds-cal-in'), tm = document.getElementById('ds-cal-tm'), v = (inp && inp.value || '').trim();
       if (!v) { if (inp) inp.focus(); return; }
       var row = { user_id: H.uid, day: sel, kind: mode, title: mode === 'event' ? v.slice(0, 80) : '', body: mode === 'memo' ? v.slice(0, 1000) : '', at_time: mode === 'event' && tm && tm.value ? tm.value.slice(0, 5) : null };
+      if (shareCol && mode === 'event') row.share = scope;
       if (mode === 'event' && extCols && root.dataset.more === '1') {
         var gv = function (id) { var el = document.getElementById(id); return el ? String(el.value || '').trim() : ''; }, et = gv('ds-cal-et'), ur = gv('ds-cal-ur');
         if (ur && !/^https?:\/\//i.test(ur)) { toast('링크는 https:// 로 시작하는 주소로 적어 주시길 바랍니다.'); return; }
@@ -646,13 +661,15 @@
         row.end_time = et ? et.slice(0, 5) : null; row.place = gv('ds-cal-pl').slice(0, 120) || null; row.url = ur.slice(0, 500) || null; row.body = gv('ds-cal-nt').slice(0, 500);
       }
       if (editId && mine[editId]) {   /* 고치기: 날짜는 그대로 두고 내용만 바꿉니다 */
-        var eid = editId, up = { title: row.title, body: row.body, at_time: row.at_time };
+        var eid = editId, wasSh = mine[eid].share === 'shared', up = { title: row.title, body: row.body, at_time: row.at_time };
+        if (shareCol && mode === 'event') up.share = scope;
         if (mode === 'event' && extCols) { up.end_time = row.end_time === undefined ? mine[eid].end_time : row.end_time; up.place = row.place === undefined ? mine[eid].place : row.place; up.url = row.url === undefined ? mine[eid].url : row.url; if (root.dataset.more !== '1') up.body = mine[eid].body || ''; }
         busy = true; render();
         H.sb.from('ds_calendar_items').update(up).eq('id', eid).select(SEL()).single().then(function (x) {
           busy = false;
           if (x && x.error) { render(); toast(errText(x.error)); return; }
           mine[eid] = x.data; editId = null; root.dataset.more = ''; render(); toast('고친 내용을 저장했습니다.');
+          if (x.data.share === 'shared' && !wasSh) shareNotify(x.data.id);
         }).catch(function (er2) { busy = false; render(); toast(errText(er2)); });
         return;
       }
@@ -670,7 +687,7 @@
         H.sb.from('ds_calendar_items').insert(many).select(SEL()).then(function (x) {
           busy = false;
           if (x && x.error) { render(); toast(errText(x.error)); var i4 = document.getElementById('ds-cal-in'); if (i4) i4.value = v; return; }
-          (x.data || []).forEach(function (r0) { mine[r0.id] = r0; }); root.dataset.more = ''; render(); toast('반복 일정 ' + (x.data || []).length + '건을 저장했습니다.');
+          (x.data || []).forEach(function (r0) { mine[r0.id] = r0; }); root.dataset.more = ''; render(); toast('반복 일정 ' + (x.data || []).length + '건을 저장했습니다.'); if (x.data && x.data[0] && x.data[0].share === 'shared') shareNotify(x.data[0].id);
         }).catch(function (er3) { busy = false; render(); toast(errText(er3)); });
         return;
       }
@@ -679,6 +696,7 @@
         busy = false;
         if (x && x.error) { render(); toast(errText(x.error)); var i2 = document.getElementById('ds-cal-in'); if (i2) i2.value = v; return; }
         mine[x.data.id] = x.data; root.dataset.more = ''; render(); toast(mode === 'memo' ? '메모를 저장했습니다.' : '일정을 저장했습니다.');
+        if (x.data.share === 'shared') shareNotify(x.data.id);
         /* 「@이름」: 내가 캘린더 공유를 켠 연결 계정을 부르면 그 계정에 알림(서버가 이름을 확인) */
         if (x.data.kind === 'event' && mentionNames.length && String(x.data.title || '').indexOf('@') >= 0) {
           H.sb.rpc('ds_calendar_mention', { p_item: x.data.id }).then(function (m) { if (m && !m.error && m.data > 0) toast('일정을 저장하고 ' + m.data + '명에게 알렸습니다.'); }).catch(function () {});

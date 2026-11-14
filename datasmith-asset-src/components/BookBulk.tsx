@@ -4,7 +4,7 @@
 //   이미 있는 기록·잘못된 줄은 표시만 하고 저장하지 않습니다. 파일은 이 기기 안에서만 읽습니다.
 import { useMemo, useRef, useState } from 'react';
 import { EXPENSE_CATEGORIES, INCOME_CATEGORIES, makeEntry, todayText, type BookKind, type BookRow } from '@/lib/book';
-import { MAX_BULK, blankDraft, checkDrafts, parsePasted, parseXlsx, type BulkDraft } from '@/lib/bookBulk';
+import { MAX_BULK, aiPrompt, blankDraft, checkDrafts, parsePasted, parseXlsx, type BulkDraft } from '@/lib/bookBulk';
 import { loadBook, newId, saveBook } from '@/lib/storage';
 import { formatKrw } from '@/lib/format';
 import DateField from './DateField';
@@ -15,6 +15,13 @@ export default function BookBulk({ onSaved }: { onSaved: (rows: BookRow[], n: nu
   const [paste, setPaste] = useState('');
   const [msg, setMsg] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
+  const [copied, setCopied] = useState(false);
+  async function copyPrompt() {
+    const t = aiPrompt(todayText());
+    try { await navigator.clipboard.writeText(t); }
+    catch { const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch { /* 무시 */ } ta.remove(); }
+    setCopied(true); setMsg('지시문을 복사했습니다. AI 도구에 붙여 넣고 영수증·문자를 함께 넣어 주시길 바랍니다.'); setTimeout(() => setCopied(false), 2500);
+  }
   const checks = useMemo(() => checkDrafts(drafts, typeof window === 'undefined' ? [] : loadBook()), [drafts]);
   const filled = drafts.map((d, i) => ({ d, c: checks[i] })).filter((x) => x.d.amount || x.d.memo);
   const good = filled.filter((x) => x.c.ok);
@@ -58,9 +65,17 @@ export default function BookBulk({ onSaved }: { onSaved: (rows: BookRow[], n: nu
       </button>
       {open && (
         <div className="bk-bulk-b">
+          <div className="bk-ai" data-ds-new="2026-11-14">
+            <b>AI 도구로 한 번에 정리하기</b>
+            <ol className="bk-ai-steps">
+              <li><i>1</i><span>지시문 복사</span></li><li><i>2</i><span>AI 도구에 지시문과 영수증·결제 문자를 함께 붙여 넣기</span></li><li><i>3</i><span>받은 결과를 아래 칸에 붙여 넣고 「표로 옮기기」</span></li>
+            </ol>
+            <button type="button" className="btn-primary" onClick={copyPrompt}>{copied ? '복사했습니다' : '지시문 복사'}</button>
+            <p className="sub-2">카드번호·계좌번호는 지우고 넣으시길 바랍니다. AI 도구에 넣은 내용은 그 도구의 정책을 따릅니다. 「어제 점심 12000원」처럼 한 줄씩 적어 붙여 넣어도 읽습니다.</p>
+          </div>
           <div className="bk-bulk-src">
-            <label className="bk-f"><span>엑셀에서 복사해 붙여 넣기 (선택)</span>
-              <textarea rows={3} value={paste} onChange={(e) => setPaste(e.target.value)} placeholder={'날짜 · 구분 · 분류 · 금액 · 메모 순서\n2026-11-13\t지출\t식비\t12000\t점심'} />
+            <label className="bk-f"><span>엑셀·AI 도구에서 복사해 붙여 넣기 (선택)</span>
+              <textarea rows={3} value={paste} onChange={(e) => setPaste(e.target.value)} placeholder={'날짜 · 구분 · 분류 · 금액 · 메모 순서\n2026-11-13\t지출\t식비\t12000\t점심\n어제 점심 12000원'} />
             </label>
             <div className="bk-bulk-btns">
               <button type="button" className="btn-ghost" onClick={() => addRows(parsePasted(paste, todayText()), '붙여 넣은')} disabled={!paste.trim()}>표로 옮기기</button>
