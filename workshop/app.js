@@ -441,7 +441,7 @@
       + '<p class="ws-note">칭호 「' + esc(title(Object.assign({ owned_n: have }, S.me.social || {}))) + '」 · 꾸밈을 모으고, 이웃이 들르고 하트를 누를수록 칭호가 올라갑니다.</p></div>';
     var T = window.WS_TITLES;
     extra += '<div class="ws-sec" id="ws-titles" data-ds-new="2026-11-14"><h2>기록 칭호 <small>' + (TS ? Object.keys(TS.owned || {}).length : 0) + '/' + (T ? T.LIST.length : 100) + '</small></h2><p class="ws-note">여섯 서비스의 기록과 공방 활동으로 얻습니다. ★이 많을수록 어렵습니다. 얻은 칭호를 누르면 대표 칭호가 되어 이웃에게 보입니다.</p><div id="ws-tl">' + (TS ? titleGrid(TS.owned || {}, TS.stats, TS.pick, true) : '<p class="ws-note">불러오는 중…</p>') + '</div></div>'
-      + '<div class="ws-sec" data-ds-new="2026-11-14"><h2>다녀간 이웃</h2><p class="ws-note">최근 30일 동안 들러 준 이웃에게 고마움을 전할 수 있습니다(이웃마다 하루 한 번).</p><ul class="ws-vis" id="ws-vis"><li class="ws-note">불러오는 중…</li></ul></div>';
+      + '<div id="ws-demo"></div>' + '<div class="ws-sec" data-ds-new="2026-11-14"><h2>다녀간 이웃</h2><p class="ws-note">최근 30일 동안 들러 준 이웃에게 고마움을 전할 수 있습니다(이웃마다 하루 한 번).</p><ul class="ws-vis" id="ws-vis"><li class="ws-note">불러오는 중…</li></ul></div>';
     el.innerHTML = extra + kitHtml + '<p class="ws-note">물건을 누르면 그 서비스로 바로 갑니다. 금고는 가계부, 반려동물 집과 반려동물은 반려동물, 책상은 이력서, 운동 기구는 운동, 우편함은 경조사, 계산대는 매출·손익입니다. 아바타를 누르면 모습을 바꿀 수 있습니다.</p>'
       + '<div class="ws-sec"><h2>공방 설정</h2><input class="ws-in" id="ws-nm" maxlength="20" value="' + esc(p.name || '') + '" placeholder="공방 이름">'
       + '<div class="ws-chips" id="ws-tth">' + C.THEMES.map(function (t) { return '<button type="button" data-tt="' + t.k + '" aria-pressed="' + (t.k === p.theme) + '">' + esc(t.n) + '</button>'; }).join('') + '</div>'
@@ -452,6 +452,13 @@
     if (!TS) titlesSync(true).then(function () { if (S.tab === 'mine' && !S.visit && $('ws-tl')) $('ws-tl').innerHTML = titleGrid(TS ? TS.owned : {}, TS && TS.stats, TS && TS.pick, true); });
     $('ws-tl').onclick = function (e) { var b = e.target.closest('[data-pick]'); if (!b) return; var k = b.getAttribute('data-pick'), nk = TS && TS.pick === k ? null : k;
       rpc('ds_titles_pick', { p_key: nk }).then(function (r) { if (!r || !r.ok) return toast(why(r), true); TS.pick = nk; S.me.social = S.me.social || {}; S.me.social.title = nk; $('ws-tl').innerHTML = titleGrid(TS.owned, TS.stats, nk, true); var so = $('ws-soc'); if (so) { so.outerHTML = socialLine(S.me.social, true); bindSocial(); } toast(nk ? '대표 칭호를 바꿨습니다' : '대표 칭호를 내렸습니다'); }).catch(function () { toast('바꾸지 못했습니다', true); }); };
+    /* 촬영용 데모 계정에만 보이는 「촬영 처음 상태로」(sql/1156) — 실제 회원에게는 보이지 않음 */
+    rpc('ds_demo_me').then(function (role) {
+      var box = $('ws-demo'); if (!box || role !== 'owner') return;
+      box.innerHTML = '<div class="ws-sec"><h2>촬영 처음 상태로</h2><p class="ws-note">촬영용 계정에만 보입니다. 누르면 공방 배치·아바타·크레딧(3,000)·경조사 첫 기록 칭호·고마움 전하기를 처음 상태로 되돌려 같은 장면을 다시 찍을 수 있습니다.</p><button type="button" class="btn" id="ws-demoreset">처음 상태로 되돌리기</button></div>';
+      $('ws-demoreset').onclick = function () { var b = this; if (!confirm('촬영 처음 상태로 되돌리시겠습니까?')) return; b.disabled = true;
+        rpc('ds_demo_reset').then(function (r) { if (!r || !r.ok) { b.disabled = false; return toast('되돌리지 못했습니다', true); } TS = null; toast('처음 상태로 되돌렸습니다'); return load().then(function () { render(); }); }).catch(function () { b.disabled = false; toast('되돌리지 못했습니다', true); }); };
+    }).catch(function () {});
     rpc('ds_ws_visitors').then(function (list) {
       var ul = $('ws-vis'); if (!ul) return; list = list || [];
       var P = window.WS_PLAY;
@@ -512,13 +519,13 @@
       var img = ''; try { var A = x.avatar || {}; img = E.thumb('av_skin_' + (A.skin || '0'), A, 1); } catch (e) {}
       var tn = titleName({ title: x.title }), rk = x.rank | 0;
       return '<li class="' + (me ? 'me' : '') + (rk && rk <= 3 ? ' r' + rk : '') + '"><span class="rkn">' + (rk || '-') + '</span>' + (img ? '<img alt="" src="' + img + '">' : '<i></i>')
-        + '<span class="who">' + (x.pub ? '<a href="?v=' + esc(x.pub) + '">' + esc(x.name || x.owner + '님의 공방') + '</a>' : esc(x.name || x.owner)) + '<small>' + esc(x.owner || '') + (x.title && tn ? ' · ' + esc(tn) : '') + '</small></span><b>' + val(x.v) + '</b></li>';
+        + '<span class="who">' + (x.pub ? '<a href="?v=' + esc(x.pub) + '">' + esc(x.name || x.owner + '님의 공방') + '</a>' : esc(x.name || x.owner)) + '<small>' + esc([x.owner && x.owner !== x.name ? x.owner : '', x.title && tn ? tn : ''].filter(Boolean).join(' · ')) + '</small></span><b>' + val(x.v) + '</b></li>';
     }
     rpc('ds_ws_rank', { p_kind: kd, p_limit: 50 }).then(function (r) {
       var box = $('ws-rkl'); if (!box || S.tab !== 'rank') return;
       if (!r || !r.ok) { box.innerHTML = '<p class="ws-note">불러오지 못했습니다.</p>'; return; }
-      var top = r.top || [], m = r.mine || {}, inTop = top.some(function (x) { return x.me; });
-      var mine = m.state === 'public' ? (inTop ? '' : '<p class="ws-note">내 순위</p><ul class="ws-rk">' + row(Object.assign({}, m, { rank: m.v > 0 ? m.rank : 0 }), true) + '</ul>')
+      var top = r.top || [], m = r.mine || {};
+      var mine = m.state === 'public' ? '<h3 class="ws-rkme">내 순위</h3><ul class="ws-rk">' + row(Object.assign({}, m, { rank: m.v > 0 ? m.rank : 0 }), true) + '</ul>'
         : m.state === 'private' ? '<p class="ws-note">내 공방은 공개하지 않아 순위에 오르지 않습니다(내 기록 ' + val(m.v || 0) + '). 「내 공방」의 공방 설정에서 공개하면 함께 겨룰 수 있습니다.</p>'
         : '<p class="ws-note">공방을 열면 순위에 함께 오릅니다.</p>';
       box.innerHTML = (top.length ? '<ul class="ws-rk">' + top.map(function (x) { return row(x, x.me); }).join('') + '</ul>' : '<p class="ws-note">아직 순위에 오른 공방이 없습니다.</p>') + mine

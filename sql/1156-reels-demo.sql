@@ -81,7 +81,7 @@ create or replace function public._ds_demo_seed(p_users uuid[]) returns text
 language plpgsql security definer set search_path = public, pg_temp as $$
 declare S jsonb := $seed$[{"role":"owner","name":"노을빛 공방","theme":"coffee","avatar":{"skin":"2","hair":"bun","hairc":"5","top":"knit_c","bot":"khaki","shoe":"white","apron":"apron_coffee","hat":"beret","acc":"cup"},"items":["av_top_shirt_b","av_top_knit_c","av_top_hood_g","av_top_work_d","av_bot_khaki","av_bot_skirt_n","av_bot_white","av_shoe_white","av_shoe_boot","av_hat_beret","av_hat_straw","av_hat_cap_w","av_acc_glasses","av_acc_scarf_r","av_acc_cup","av_hair_bun","av_hair_long","av_hairc_5","av_hairc_7"],"prog":[34,52,12,31,0,105],"days":40,"streak":8,"att":36,"visits":128,"status":"오늘도 한 줄씩 기록 중입니다","title":"s_business_100"},{"role":"visitor","name":"바람결 공방","theme":"garden","avatar":{"skin":"0","hair":"pony","hairc":"4","top":"hood_g","bot":"white","shoe":"red","apron":"apron_garden","hat":"straw","acc":"none"},"items":["av_hair_pony","av_hairc_4","av_top_hood_g","av_top_tee_y","av_bot_white","av_shoe_red","av_hat_straw","av_hat_flower","av_acc_bag","av_acc_scarf_g","av_top_shirt_s","av_bot_skirt_b","av_shoe_boot","av_hat_headband","av_acc_sun","av_top_knit_b","av_bot_short","av_hairc_8","av_hair_side","av_top_tee_g","av_bot_gray","av_acc_glasses"],"prog":[120,64,33,310,18,41],"days":104,"streak":15,"att":61,"visits":342,"status":"정원에 꽃이 피었습니다","title":"s_workout_300"},{"role":"n3","name":"은행나무 작업실","theme":"wood","avatar":{"skin":"3","hair":"curly","hairc":"2","top":"work_d","bot":"brown","shoe":"boot","apron":"apron_wood","hat":"helmet","acc":"hammer"},"items":["av_hair_curly","av_top_work_d","av_bot_brown","av_shoe_boot","av_hat_helmet","av_acc_hammer","av_acc_gloves","av_top_tee_n"],"prog":[12,0,48,22,9,31],"days":22,"streak":3,"att":18,"visits":57,"status":null,"title":"s_cv_30"},{"role":"n4","name":"유리구슬 공방","theme":"glass","avatar":{"skin":"1","hair":"long","hairc":"9","top":"shirt_s","bot":"skirt_r","shoe":"gold","apron":"apron_glass","hat":"flower","acc":"glasses"},"items":["av_hair_long","av_hairc_9","av_top_shirt_s","av_bot_skirt_r","av_shoe_gold","av_hat_flower","av_acc_glasses","av_top_tee_r","av_bot_skirt_n","av_hat_beanie_r","av_acc_scarf_r","av_top_hood_p","av_shoe_white","av_hairc_6"],"prog":[58,31,10,14,32,3],"days":51,"streak":6,"att":44,"visits":96,"status":"반짝이는 하루 보내시길 바랍니다","title":"t_total_100"},{"role":"n5","name":"밀가루 공방","theme":"bake","avatar":{"skin":"4","hair":"side","hairc":"1","top":"tee_y","bot":"black","shoe":"black","apron":"apron_bake","hat":"chef","acc":"none"},"items":["av_hair_side","av_top_tee_y","av_hat_chef","av_acc_brush"],"prog":[3,11,1,5,2,9],"days":9,"streak":1,"att":7,"visits":19,"status":null,"title":"s_pet_10"}]$seed$::jsonb;
   td date := (now() at time zone 'Asia/Seoul')::date; sv text[] := array['asset','pet','cv','workout','envelope','business'];
-  i int; j int; g int; u uuid; d jsonb; st jsonb; tk text; v jsonb; dd text[]; bal int; nd int; sk int;
+  i int; j int; u uuid; d jsonb; st jsonb; tk text; v jsonb; dd text[]; bal int; nd int; sk int;
 begin
   if coalesce(array_length(p_users, 1), 0) <> 5 then raise exception '데모 계정 5개가 필요합니다'; end if;
   for i in 1..5 loop
@@ -98,22 +98,22 @@ begin
       consent_ver = excluded.consent_ver, consent_at = excluded.consent_at, starter = excluded.starter, status = excluded.status, status_at = excluded.status_at, visits = excluded.visits, demo = true, updated_at = excluded.updated_at;
     insert into public.ds_ws_demo(user_id, role, layout, avatar, title, items) values (u, d->>'role', public._ds_demo_layout(d->>'theme'), d->'avatar', d->>'title', array(select jsonb_array_elements_text(d->'items')))
     on conflict (user_id) do update set role = excluded.role, layout = excluded.layout, avatar = excluded.avatar, title = excluded.title, items = excluded.items;
-    insert into public.ds_ws_owned(user_id, item, qty, src) select u, k, 1, 'starter' from unnest(public._ds_ws_kit(d->>'theme')) k on conflict (user_id, item) do update set qty = greatest(public.ds_ws_owned.qty, 1);
-    insert into public.ds_ws_owned(user_id, item, qty, src) select u, k, 1, 'gift' from jsonb_array_elements_text(d->'items') k on conflict (user_id, item) do update set qty = greatest(public.ds_ws_owned.qty, 1);
-    insert into public.datasmith_entitlements(user_id, service_key, source, expires_at, note) select u, s, 'admin', now() + interval '60 days', '촬영용 데모 계정' from unnest(sv) s
+    insert into public.ds_ws_owned(user_id, item, qty, src) select u, q.it, 1, 'starter' from unnest(public._ds_ws_kit(d->>'theme')) as q(it) on conflict (user_id, item) do update set qty = greatest(public.ds_ws_owned.qty, 1);
+    insert into public.ds_ws_owned(user_id, item, qty, src) select u, q.it, 1, 'gift' from jsonb_array_elements_text(d->'items') as q(it) on conflict (user_id, item) do update set qty = greatest(public.ds_ws_owned.qty, 1);
+    insert into public.datasmith_entitlements(user_id, service_key, source, expires_at, note) select u, x.svk, 'admin', now() + interval '60 days', '촬영용 데모 계정' from unnest(sv) as x(svk)
     on conflict (user_id, service_key) do update set expires_at = case when public.datasmith_entitlements.expires_at is null then null else greatest(public.datasmith_entitlements.expires_at, excluded.expires_at) end;
     for j in 1..6 loop
       insert into public.ds_rec_progress(user_id, svc, total, paid, day, day_n, last_at) values (u, sv[j], (d->'prog'->>(j - 1))::int, (d->'prog'->>(j - 1))::int / 10, null, 0, null)
       on conflict (user_id, svc) do update set total = excluded.total, paid = excluded.paid, day = null, day_n = 0, last_at = null;
     end loop;
-    dd := array(select sv[j] from generate_series(1, 6) j where (d->'prog'->>(j - 1))::int > 0 limit 3);
+    dd := array(select sv[q.n] from generate_series(1, 6) as q(n) where (d->'prog'->>(q.n - 1))::int > 0 order by q.n limit 3);
     delete from public.ds_rec_days where user_id = u;
     nd := (d->>'days')::int; sk := least((d->>'streak')::int, nd);
-    insert into public.ds_rec_days(user_id, day, svcs, combo) select u, td - g, dd, coalesce(array_length(dd, 1), 0) >= 3 and g % 3 = 0 from generate_series(1, sk) g;
-    insert into public.ds_rec_days(user_id, day, svcs, combo) select u, td - sk - 2 * g, dd, false from generate_series(1, nd - sk) g;
+    insert into public.ds_rec_days(user_id, day, svcs, combo) select u, td - q.n, dd, coalesce(array_length(dd, 1), 0) >= 3 and q.n % 3 = 0 from generate_series(1, sk) as q(n);
+    insert into public.ds_rec_days(user_id, day, svcs, combo) select u, td - sk - 2 * q.n, dd, false from generate_series(1, nd - sk) as q(n);
     delete from public.ds_ws_attend where user_id = u;
-    insert into public.ds_ws_attend(user_id, day) select u, td - g from generate_series(1, least(sk, (d->>'att')::int)) g;
-    insert into public.ds_ws_attend(user_id, day) select u, td - sk - 2 * g from generate_series(1, greatest(0, (d->>'att')::int - sk)) g on conflict do nothing;
+    insert into public.ds_ws_attend(user_id, day) select u, td - q.n from generate_series(1, least(sk, (d->>'att')::int)) as q(n);
+    insert into public.ds_ws_attend(user_id, day) select u, td - sk - 2 * q.n from generate_series(1, greatest(0, (d->>'att')::int - sk)) as q(n) on conflict do nothing;
   end loop;
   /* 데모 계정끼리의 하트·이웃·방문(오늘은 비워 둠 — 오늘 방문은 촬영 때 생김) */
   delete from public.ds_ws_hearts where owner_id = any(p_users) and user_id = any(p_users);
