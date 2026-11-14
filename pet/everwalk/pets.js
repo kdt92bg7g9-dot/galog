@@ -12,7 +12,7 @@ const PAT_ID = { solid: 0, spots: 1, patches: 2, saddle: 3, points: 4, tanpoints
 const SP_ID = { quad: 0, bird: 1, turtle: 2, fish: 3, rabbit: 0, rodent: 0, lizard: 0 };
 
 const FRAG_HEAD = `
-uniform vec3 uC1, uC2, uC3; uniform float uPat, uScale, uSeed, uBodyY, uFur, uPart, uSp; uniform vec4 uW, uW2, uHead;
+uniform vec3 uC1, uC2, uC3; uniform float uPat, uScale, uSeed, uBodyY, uFur, uPart, uSp, uSm; uniform vec4 uW, uW2, uHead;
 varying vec3 vPP;
 float h3(vec3 p){ p = fract(p*0.3183099 + .1); p *= 17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
 float vn(vec3 x){ vec3 i=floor(x), f=fract(x); f=f*f*(3.-2.*f);
@@ -72,25 +72,39 @@ vec3 petColor(){
   c *= .96 + .06*g2;
   c *= .975 + .05*fbm(q*14.);
   c *= mix(.86, 1., smoothstep(.0, max(uBodyY,.08)*.9, q.y));
+  if(uSm > .5 && isP(1.)){ float ed = length(vec3(abs(hq.x), hq.y, hq.z)/hr - vec3(.4,.08,.91)); c *= mix(.78, 1., smoothstep(.1, .42, ed)); }
+  if(uSm > .5 && (isP(0.)||isP(10.)||isP(4.))) c *= .93 + .07*smoothstep(-.06, .1, q.y - uBodyY);
   return c;
 }`;
 
-function petMat(U, part) {
+function petMat(U, part, disp = 1) {
   const m = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .9, metalness: 0, sheen: .55, sheenRoughness: .75, sheenColor: new THREE.Color('#fff6ea') });
-  const uRest = { value: new THREE.Matrix4() }, uPart = { value: part };
+  const uRest = { value: new THREE.Matrix4() }, uPart = { value: part }, uDisp = { value: disp };
   m.userData.uRest = uRest;
   m.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, U, { uRest, uPart });
-    sh.vertexShader = 'uniform mat4 uRest; varying vec3 vPP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vPP = (uRest * vec4(position,1.0)).xyz;');
+    Object.assign(sh.uniforms, U, { uRest, uPart, uDisp });
+    /* (v3.18.17) 이음매를 부드럽게: 부위마다 따로 놀던 빛 방향을 몸·머리 중심에서 바깥으로 향하는 방향과 섞어, 겹친 도형이 한 덩어리처럼 보이게 함.
+       윤곽은 아주 조금 불규칙하게 밀어(털 길이만큼) 공·캡슐 같은 매끈한 외곽선을 없앰. 네발 동물(uSm=1)만. */
+    sh.vertexShader = 'uniform mat4 uRest; uniform float uPart, uBodyY, uFur, uSm, uDisp; uniform vec4 uHead; varying vec3 vPP;\n' + sh.vertexShader
+      .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+ if (uSm > .5 && uPart < 11.5) {
+   vec3 ppn = (uRest * vec4(position, 1.0)).xyz; bool hd = uPart > .5 && uPart < 3.5;
+   vec3 cen = hd ? uHead.xyz : vec3(0., uBodyY, clamp(ppn.z, -.22, .22));
+   float k = hd ? .42 : ((uPart < .5 || uPart > 8.5) ? .5 : .16);
+   objectNormal = normalize(mix(objectNormal, normalize(transpose(mat3(uRest)) * normalize(ppn - cen + vec3(0., .015, 0.))), k));
+ }`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+ vPP = (uRest * vec4(position,1.0)).xyz;
+ if (uSm > .5 && uDisp > .5 && uPart < 11.5) { float nz = fract(sin(dot(floor(vPP * 110.), vec3(12.9898, 78.233, 37.719))) * 43758.5453); transformed += normalize(normal) * (nz - .5) * (.012 + .03 * uFur); }`);
     sh.fragmentShader = FRAG_HEAD + '\n' + sh.fragmentShader
       .replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb = petColor();')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n { float fr = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 2.4); totalEmissiveRadiance += diffuseColor.rgb * fr * (.22 + uFur*.2) + vec3(.03); }');
   };
-  m.customProgramCacheKey = () => 'ewpet4';
+  m.customProgramCacheKey = () => 'ewpet5';
   return m;
 }
 
-const SPH = new THREE.SphereGeometry(1, 22, 16), CONE = new THREE.ConeGeometry(1, 1, 14), HEMI = new THREE.SphereGeometry(1, 24, 12, 0, TAU, 0, Math.PI / 2);
+const SPH = new THREE.SphereGeometry(1, 30, 20), CONE = new THREE.ConeGeometry(1, 1, 14), HEMI = new THREE.SphereGeometry(1, 24, 12, 0, TAU, 0, Math.PI / 2);
 const RING = new THREE.TorusGeometry(1, .17, 10, 28), BANDG = new THREE.TorusGeometry(1, .07, 8, 36), ARC = new THREE.TorusGeometry(1, .2, 6, 14, Math.PI);
 const SPH_HI = new THREE.SphereGeometry(1, 32, 22), CAPS = new THREE.CapsuleGeometry(1, 1, 8, 16);
 const DOMEG = new THREE.SphereGeometry(1, 30, 14, 0, TAU, 0, 1.38);
@@ -123,14 +137,14 @@ function makeU(cfg) {
     uPat: { value: PAT_ID[cfg.P] || 0 }, uScale: { value: cfg.q || 1 }, uSeed: { value: cfg.seed || 0 }, uBodyY: { value: .5 }, uFur: { value: clamp(cfg.f || 0, 0, 1) },
     uW: { value: new THREE.Vector4(W.includes('c') ? 1 : 0, W.includes('b') ? 1 : 0, W.includes('P') ? 2 : W.includes('p') ? 1 : 0, W.includes('m') ? 1 : 0) },
     uW2: { value: new THREE.Vector4(W.includes('z') ? 1 : 0, W.includes('t') ? 1 : 0, 0, 0) },
-    uHead: { value: new THREE.Vector4(0, .6, .4, .12) }, uSp: { value: 0 }
+    uHead: { value: new THREE.Vector4(0, .6, .4, .12) }, uSp: { value: 0 }, uSm: { value: 0 }
   };
 }
 function ctxFor(cfg) {
   const U = makeU(cfg), geos = [];
   const E = (parent, part, p, s, r) => { const m = set(new THREE.Mesh(SPH, petMat(U, part)), p, s, r); parent.add(m); return m; };
   const Cn = (parent, part, p, s, r) => { const m = set(new THREE.Mesh(CONE, petMat(U, part)), p, s, r); parent.add(m); return m; };
-  const Cy = (parent, part, rt, rb, len, p, r) => { const g = new THREE.CylinderGeometry(rt, rb, len, 14); geos.push(g); const m = set(new THREE.Mesh(g, petMat(U, part)), p, undefined, r); parent.add(m); return m; };
+  const Cy = (parent, part, rt, rb, len, p, r) => { const g = new THREE.CylinderGeometry(rt, rb, len, 14); geos.push(g); const m = set(new THREE.Mesh(g, petMat(U, part, 0)), p, undefined, r); parent.add(m); return m; };
   const P = (parent, mat, geo, p, s, r) => { const m = set(new THREE.Mesh(geo || SPH, mat), p, s, r); parent.add(m); return m; };
   const G = (parent, part, geo, p, s, r) => { const m = set(new THREE.Mesh(geo, petMat(U, part)), p, s, r); parent.add(m); return m; };
   return { U, E, Cn, Cy, P, G, geos };
@@ -146,6 +160,7 @@ function eyes(ctx, head, hr, dirs, er, cfg, cat) {
     ctx.P(head, irisM, SPH, pos.clone().addScaledVector(d, er * .12).toArray(), [er, er * 1.04, er * .72]);
     ctx.P(head, pupilM, SPH, pos.clone().addScaledVector(d, er * .5).toArray(), cat ? [er * .36, er * .8, er * .32] : [er * .68, er * .7, er * .36]);
     const side = -Math.sign(x);
+    if (ctx.U.uSm.value > .5 || cfg.sp === 'dog' || cfg.sp === 'cat') ctx.E(head, PART.HEAD, pos.clone().add(new THREE.Vector3(0, er * .78, -er * .18)).toArray(), [er * 1.22, er * .52, er * .78]);
     ctx.P(head, whiteB, SPH, pos.clone().addScaledVector(d, er * .8).add(new THREE.Vector3(side * er * .26, er * .3, 0)).toArray(), er * .17);
   });
 }
@@ -275,7 +290,7 @@ function accessories(ctx, cfg, A) {
 /* ---------- 네 발 동물 (강아지·고양이·페럿·미니피그) ---------- */
 function buildQuad(cfg0, ctx, root) {
   /* (v3.18.9) 실제 아이에 가까운 비율: 머리는 조금만 크게, 다리·주둥이는 품종 그대로, 눈은 작고 차분하게 (대표 지시: 부드럽고 입체적인 실사 느낌) */
-  const cfg = Object.assign({}, cfg0, { h: (cfg0.h || 1) * 1.12, l: (cfg0.l || .3) * .95, b: (cfg0.b || 1) * 1.0, m: (cfg0.m || 0) * .95, L: (cfg0.L || 1) * 1.0, y: (cfg0.y || 1) * .92, z: (cfg0.z || 1) * 1.0 });
+  const cfg = Object.assign({}, cfg0, { h: (cfg0.h || 1) * 1.12, l: (cfg0.l || .3) * .84, b: (cfg0.b || 1) * 1.0, m: (cfg0.m || 0) * .95, L: (cfg0.L || 1) * 1.0, y: (cfg0.y || 1) * .92, z: (cfg0.z || 1) * 1.0 });
   const sp = cfg.sp, isCat = sp === 'cat', isPig = sp === 'pig', isFerret = sp === 'ferret';
   const L = cfg.l, BL = cfg.b, BW = cfg.w, H = cfg.h, F = 1 + (cfg.f || 0) * .3, Fh = 1 + (cfg.f || 0) * .12, MZ = cfg.m || 0, MW = cfg.k || 1, ES = cfg.z || 1, LT = cfg.L || 1;
   const x = cfg.x || [];
@@ -313,6 +328,8 @@ function buildQuad(cfg0, ctx, root) {
     const rt = hr * .36 * MW, rb = hr * .5 * MW, len = MZ;
     Cy(mg, PART.MUZZLE, rt, rb, len, [0, 0, len / 2], [Math.PI / 2, 0, 0]);
     E(mg, PART.MUZZLE, [0, 0, len], [rt, rt * .9, rt * .8]);
+    E(mg, PART.HEAD, [0, rb * .55, -len * .1], [rb * .82, rb * .62, len * .75 + rb * .5], [-.42, 0, 0]);   /* 이마에서 주둥이로 이어지는 콧등 */
+    for (const s2 of [-1, 1]) E(mg, PART.MUZZLE, [s2 * rb * .5, -rb * .18, len * .25], [rb * .5, rb * .52, len * .6 + rb * .3]);   /* 볼살 */
     E(mg, PART.MUZZLE, [0, -rt * .75, len * .55], [rt * .85, rt * .42, len * .5 + rt * .2]);
     noseMesh = P(mg, noseM, SPH, [0, rt * .38, len + rt * .72], [rt * .62, rt * .45, rt * .4]);
     P(mg, whiteB, SPH, [-rt * .18, rt * .58, len + rt * 1.0], rt * .1);
@@ -386,17 +403,17 @@ function buildQuad(cfg0, ctx, root) {
   const legs = [], D = bodyY - .035, Fl = 1 + (cfg.f || 0) * .15;
   for (const [sx, sz, back] of [[-1, 1, 0], [1, 1, 0], [-1, -1, 1], [1, -1, 1]]) {
     const hip = new THREE.Group(); hip.position.set(sx * .095 * BW * F, bodyY - .02, (back ? -.22 : .25) * BL); body.add(hip);
-    if (back) E(hip, PART.LEGU, [0, -D * .2, .015], [.058 * LT * F, D * .3, .074 * LT * F]);
-    else E(hip, PART.LEGU, [0, -D * .2, 0], [.048 * LT * F, D * .32, .056 * LT * F]);
+    if (back) E(hip, PART.LEGU, [0, -D * .2, .015], [.064 * LT * F, D * .34, .084 * LT * F]);
+    else E(hip, PART.LEGU, [0, -D * .2, 0], [.054 * LT * F, D * .36, .064 * LT * F]);
     if (!back && (cfg.f || 0) > .55) E(hip, PART.LEGU, [0, -D * .45, -.03], [.042 * F, D * .25, .05 * F]);
     const knee = new THREE.Group(); knee.position.set(0, -D * .42, back ? -.02 : 0); knee.rotation.x = back ? .28 : 0; hip.add(knee);
-    const len = D * .58, lr = .031 * LT * Fl;
+    const len = D * .58, lr = .036 * LT * Fl;
     ctx.G(knee, PART.LEGL, CAPS, [0, -len / 2 + lr * .3, 0], [lr, Math.max(.001, len - lr * 1.4), lr * 1.05]);
-    E(knee, PART.PAW, [0, -len + .014, .018], [.036 * LT * Fl, .024, .05 * LT * Fl]);
+    E(knee, PART.PAW, [0, -len + .02, .016], [.043 * LT * Fl, .034, .056 * LT * Fl]);
     legs.push({ hip, knee, back, k0: knee.rotation.x, off: (sx > 0) !== !!back ? Math.PI : 0 });
   }
   const tail = tailChain(ctx, body, cfg.T, F, [0, bodyY + .08, -.36 * BL * F]);
-  ctx.U.uBodyY.value = bodyY;
+  ctx.U.uBodyY.value = bodyY; ctx.U.uSm.value = 1;
   ctx.U.uHead.value.set(hc[0], hc[1], hc[2], hr);
   const A = { torso: { parent: body, parts: TORSO }, neck: { parent: body, p: [0, neckY - .03, neckZ + .03], r: .086 * BW * F * (isCat ? .85 : 1), rx: -1.0 }, top: { parent: head, y: hr * .9 * Fh, r: hr * (x.includes('bighead') ? 1.25 : 1) } };
   const halo = accessories(ctx, cfg, A);
