@@ -375,6 +375,7 @@
     h += '<button type="button" class="comgo" data-act="tab" data-v="com"><span class="cg-t"><b>커뮤니티 입장하기</b><small>랭킹 · 내 타이틀 · 운동 기록 나누기</small></span><i aria-hidden="true">›</i></button>';
     if (X('WK_PARTY')) h += WK_PARTY.dashCard();
     if (X('WK_MEAL')) h += WK_MEAL.dashCard();
+    if (X('WK_SNAP')) h += WK_SNAP.dashCard();
     if (d.length) h += '<div class="card"><h2 data-fold-label="최근 기록">최근 기록</h2><div class="list">' + d.slice(0, 5).map(sessRow).join('') + '</div></div>';
     return h + foot();
   }
@@ -694,7 +695,7 @@
   }
   function viewDone() {
     var L = S.last, v = L.sets.reduce(function (a, x) { return a + volOf(x); }, 0);
-    draw('<div class="card"><h2>수고하셨습니다</h2><div class="kpis" style="margin-top:12px"><div class="kpi"><div class="l">운동 시간</div><div class="v num">' + mins(L.s.duration_sec || 0) + '</div></div>' + (L.s.sport === 'gym' ? '<div class="kpi"><div class="l">세트</div><div class="v num">' + L.sets.length + '</div></div><div class="kpi"><div class="l">총 볼륨</div><div class="v num">' + vol(v) + '</div></div><div class="kpi"><div class="l">부위</div><div class="v" style="font-size:15px">' + esc((L.s.parts || []).join('·')) + '</div></div>' : '') + (X('WK_BODY') ? WK_BODY.doneKpi(L.s, L.sets, L.laps) : '') + '</div>' +  (X('WK_FLOW') && L.laps ? WK_FLOW.doneList(L) : '') + (X('WK_FLOW') && !L.laps && L.s.sport !== 'gym' && WK_FLOW.compareHtml ? WK_FLOW.compareHtml(L) : '') + (X('WK_FLOW') && WK_FLOW.routeHtml ? WK_FLOW.routeHtml(L.s.id) : '') + coachDoneHtml(L) + '<button class="btn pri" data-act="closeDone" style="width:100%">확인</button></div>');
+    draw('<div class="card"><h2>수고하셨습니다</h2><div class="kpis" style="margin-top:12px"><div class="kpi"><div class="l">운동 시간</div><div class="v num">' + mins(L.s.duration_sec || 0) + '</div></div>' + (L.s.sport === 'gym' ? '<div class="kpi"><div class="l">세트</div><div class="v num">' + L.sets.length + '</div></div><div class="kpi"><div class="l">총 볼륨</div><div class="v num">' + vol(v) + '</div></div><div class="kpi"><div class="l">부위</div><div class="v" style="font-size:15px">' + esc((L.s.parts || []).join('·')) + '</div></div>' : '') + (X('WK_BODY') ? WK_BODY.doneKpi(L.s, L.sets, L.laps) : '') + '</div>' +  (X('WK_FLOW') && L.laps ? WK_FLOW.doneList(L) : '') + (X('WK_FLOW') && !L.laps && L.s.sport !== 'gym' && WK_FLOW.compareHtml ? WK_FLOW.compareHtml(L) : '') + (X('WK_FLOW') && WK_FLOW.routeHtml ? WK_FLOW.routeHtml(L.s.id) : '') + coachDoneHtml(L) + (X('WK_SNAP') ? '<button class="btn" data-act="snap" data-v="' + esc(L.s.id) + '" data-ds-new="2026-11-14" style="width:100%;margin-bottom:8px">기록 사진 만들기</button>' : '') + '<button class="btn pri" data-act="closeDone" style="width:100%">확인</button></div>');
   }
 
   /* ---------- 관리 ---------- */
@@ -906,9 +907,11 @@
     if (X('WK_FLOW')) h += WK_FLOW.sessLine(s);
     if (s.note) h += '<p style="margin-top:10px">' + esc(s.note) + '</p>';
     if (S.com.cm && S.com.cm.enabled && s.ended_at) h += '<p class="sub" style="margin-top:8px">커뮤니티: <b>' + (s.is_public ? '공개 중' : '비공개') + '</b></p><button class="btn sm" data-m="pub">' + (s.is_public ? '비공개로 바꾸기' : '커뮤니티에 공개하기') + '</button>';
+    if (s.ended_at && X('WK_SNAP')) h += '<button class="btn" data-m="snap" data-ds-new="2026-11-14" style="width:100%;margin-top:10px">기록 사진 만들기</button>';
     h += '<div class="row"><button class="btn dng" data-m="del">이 기록 삭제</button><button class="btn" data-m="edit">수정</button><button class="btn pri" data-m="cancel">닫기</button></div>';
     sheet(h).then(function (v) {
       if (v && v._m === 'edit') return editSess(id);
+      if (v && v._m === 'snap') return WK_SNAP.open(id);
       if (v && v._m === 'pub') return S.sb.rpc('wk_set_public', { p_session: id, p_public: !s.is_public }).then(function (r) { if (r.error) return toast(comErr(r.error), true); s.is_public = !s.is_public; toast(s.is_public ? '커뮤니티에 공개했습니다' : '비공개로 바꿨습니다'); render(); });
       if (!v || v._m !== 'del') return;
       confirmDel('이 운동 기록').then(function (ok) {
@@ -1397,6 +1400,6 @@
     }).catch(fail);
   }
   document.addEventListener('DOMContentLoaded', function () { bind(); init(); setInterval(pollCom, 10000); });
-  window.WK_CORE = { S: S, esc: esc, toast: toast, sheet: sheet, confirmDlg: confirmDlg, confirmDel: confirmDel, render: render, draw: draw, ACT: ACT, isMissing: isMissing, mins: mins, clock: clock, dstr: dstr, ym: ym, kg: kg, vol: vol, lsGet: lsGet, lsSet: lsSet, lsDel: lsDel, persist: persist, startSession: startSession, dlabel: dlabel, SPORTS: SPORTS, SPORT_KO: SPORT_KO, SPORT_HINT: SPORT_HINT, foot: foot, comErr: comErr, enterCom: enterCom, pubBox: pubBox, readPub: readPub, done: done, elapsed: elapsed, startTick: startTick, sessRow: sessRow, mLabel: mLabel, addM: addM, loadAll: loadAll, onDays: onDays, pad: pad };
+  window.WK_CORE = { sessVol: sessVol, S: S, esc: esc, toast: toast, sheet: sheet, confirmDlg: confirmDlg, confirmDel: confirmDel, render: render, draw: draw, ACT: ACT, isMissing: isMissing, mins: mins, clock: clock, dstr: dstr, ym: ym, kg: kg, vol: vol, lsGet: lsGet, lsSet: lsSet, lsDel: lsDel, persist: persist, startSession: startSession, dlabel: dlabel, SPORTS: SPORTS, SPORT_KO: SPORT_KO, SPORT_HINT: SPORT_HINT, foot: foot, comErr: comErr, enterCom: enterCom, pubBox: pubBox, readPub: readPub, done: done, elapsed: elapsed, startTick: startTick, sessRow: sessRow, mLabel: mLabel, addM: addM, loadAll: loadAll, onDays: onDays, pad: pad };
   window.__WK = { S: S };
 })();
