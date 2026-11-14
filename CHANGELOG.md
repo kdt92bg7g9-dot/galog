@@ -1,3 +1,7 @@
+## v3.29.11 — 홈페이지 '/' 영역에 Make something into a THING (2026-11-15)
+
+- 대표 요청: '/' 그림 아래에 「Make something into a THING」(선을 그은 뒤 나타남), 설명에 '/'가 something 과 THING 사이에서 THING 쪽으로 기울어 있다는 한 문장, 공식 해시태그 #MakesomethingintoaTHING.
+
 ## v3.29.10 — 처음 7일 안내 1·2·3 (2026-11-15)
 
 - 대표 지시 「1,2,3 실행해」.

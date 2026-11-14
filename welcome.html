@@ -400,6 +400,9 @@ details p{padding:0 0 22px;color:var(--soft);font-size:15.5px}
 #slash .sl-word{font:900 64px/1 'Pretendard',system-ui,sans-serif;letter-spacing:-2px}
 #slash .sl-pen{transform-origin:108px 110px;transform:rotate(16deg)}
 #slash .sl-ink{stroke-dasharray:160;stroke-dashoffset:0}
+#slash .sl-tag{font:600 12.5px/1 'Pretendard',system-ui,sans-serif;fill:var(--soft);letter-spacing:.2px}
+#slash.on .sl-tag{animation:slTag 4.8s ease-in-out infinite}
+@keyframes slTag{0%,50%{opacity:0}66%,92%{opacity:1}100%{opacity:0}}
 #slash.on .sl-pen{animation:slTilt 4.8s ease-in-out infinite}
 #slash.on .sl-ink{animation:slInk 4.8s ease-in-out infinite}
 @keyframes slTilt{0%,12%{transform:rotate(0)}32%,100%{transform:rotate(16deg)}}
@@ -408,9 +411,10 @@ details p{padding:0 0 22px;color:var(--soft);font-size:15.5px}
 #slash .sl-tx>p{color:var(--soft);margin-top:12px;font-size:16px}
 #slash .sl-it{margin-top:16px;padding-left:14px;border-left:2px solid var(--lav)}
 #slash .sl-it b{font-size:16px}#slash .sl-it p{color:var(--soft);font-size:15px;line-height:1.7;margin-top:4px;word-break:keep-all}
+#slash .sl-tx .sl-hash{margin-top:18px;font-weight:700;font-size:15px;color:var(--lav);letter-spacing:.2px}
 #slash .sl-more{display:inline-block;margin-top:18px;color:var(--white);font-size:14px;text-decoration:underline;text-underline-offset:4px}
 @media (max-width:720px){#slash .sl{grid-template-columns:1fr;gap:22px}#slash .sl-art{max-width:300px;margin:0 auto;width:100%}}
-@media (prefers-reduced-motion:reduce){#slash.on .sl-pen,#slash.on .sl-ink{animation:none}}
+@media (prefers-reduced-motion:reduce){#slash.on .sl-pen,#slash.on .sl-ink,#slash.on .sl-tag{animation:none}}
 </style>
 </head>
 <body>
@@ -584,15 +588,16 @@ details p{padding:0 0 22px;color:var(--soft);font-size:15.5px}
 <section class="s" id="slash" data-ds-new="2026-11-15"><div class="wrap">
   <div class="sl rv">
     <div class="sl-art" aria-hidden="true">
-      <svg viewBox="0 0 220 160"><g class="sl-word" fill="var(--white)"><text x="14" y="96">SM</text><text x="132" y="96">TH</text></g>
+      <svg viewBox="0 0 220 176"><g class="sl-word" fill="var(--white)"><text x="14" y="96">SM</text><text x="132" y="96">TH</text></g>
         <g class="sl-pen"><rect class="sl-bar" x="101" y="34" width="14" height="76" rx="1" fill="var(--lav)"/></g>
-        <path class="sl-ink" d="M106 122 C128 116 142 134 164 126 S190 120 204 126" fill="none" stroke="var(--lav)" stroke-width="3" stroke-linecap="round"/></svg>
+        <path class="sl-ink" d="M106 122 C128 116 142 134 164 126 S190 120 204 126" fill="none" stroke="var(--lav)" stroke-width="3" stroke-linecap="round"/><text class="sl-tag" x="110" y="164" text-anchor="middle">Make something into a THING</text></svg>
     </div>
     <div class="sl-tx">
       <h2>로고의 '/'에 담은<br>두 가지 자세</h2>
-      <p>DATASM/TH에서 I 자리에는 기울어진 '/'가 있습니다.</p>
+      <p>DATASM/TH에서 I 자리에는 기울어진 '/'가 있습니다. '/'는 무언가(something)와 하나의 분명한 것(THING) 사이에서, THING 쪽으로 기울어 있습니다.</p>
       <div class="sl-it"><b>장인의 자세</b><p>똑바로 서 있던 한 사람(I)이 무언가를 만들려고 몸을 기울인 모습입니다.</p></div>
       <div class="sl-it"><b>펜의 각도</b><p>기록할 때 손에 쥔 펜도 이만큼 기울어집니다. 일상을 기록하는 서비스이기에, 이 '/'는 지금 기록하는 당신의 손이기도 합니다.</p></div>
+      <p class="sl-hash">#MakesomethingintoaTHING</p>
       <a class="sl-more" href="/brand.html">브랜드 이야기 더 보기</a>
     </div>
   </div>
