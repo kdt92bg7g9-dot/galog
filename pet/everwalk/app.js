@@ -55,7 +55,8 @@ function radialTex(stops) {
 const glowTex = radialTex([[0, 'rgba(255,255,255,1)'], [.25, 'rgba(255,255,255,.6)'], [1, 'rgba(255,255,255,0)']]);
 const shadowTex = radialTex([[0, 'rgba(30,50,30,.45)'], [.6, 'rgba(30,50,30,.18)'], [1, 'rgba(30,50,30,0)']]);
 
-scene.add(new THREE.HemisphereLight(0xfff4e6, 0x7fa86a, 1.7));
+const hemi = new THREE.HemisphereLight(0xfff4e6, 0x7fa86a, 1.7); scene.add(hemi);
+let groundGeo = null, grassIM = null, flowerIM = null;   /* 곳(맵)을 바꿀 때 다시 칠하려고 잡아 둠 */
 const sun = new THREE.DirectionalLight(0xfff0d8, 2.4); sun.position.set(30, 60, 20); scene.add(sun);
 const fill = new THREE.DirectionalLight(0xcfe2ff, .6); fill.position.set(-30, 20, -20); scene.add(fill);
 
@@ -80,7 +81,7 @@ RB.forEach((c, i) => { const m = new THREE.Mesh(new THREE.TorusGeometry(120 - i 
     cols.push(t.r, t.g, t.b);
   }
   g.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3)); g.computeVertexNormals();
-  scene.add(new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true })));
+  scene.add(new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true }))); groundGeo = g;
 }
 const timeU = { value: 0 };
 { // 풀
@@ -89,13 +90,13 @@ const timeU = { value: 0 };
   mat.onBeforeCompile = sh => { sh.uniforms.uTime = timeU; sh.vertexShader = 'uniform float uTime;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vec4 wp = instanceMatrix*vec4(0.,0.,0.,1.); float hh = position.y; transformed.x += sin(uTime*1.8 + wp.x*.35 + wp.z*.25)*.14*hh; transformed.z += cos(uTime*1.4 + wp.x*.2)*.07*hh;'); };
   const im = new THREE.InstancedMesh(geo, mat, N), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color(), gr = ['#6fae55', '#86c060', '#9ccf6c', '#5f9e4b', '#a9d77a'];
   for (let i = 0; i < N; i++) { const r = Math.sqrt(Math.random()) * 57, a = Math.random() * TAU, x = Math.cos(a) * r, z = Math.sin(a) * r; q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.random() * TAU); const s = rand(.7, 1.4); m4.compose(new THREE.Vector3(x, terrain(x, z) - .02, z), q, new THREE.Vector3(s, s * rand(.7, 1.2), s)); im.setMatrixAt(i, m4); im.setColorAt(i, c.set(pick(gr))); }
-  scene.add(im);
+  scene.add(im); grassIM = im;
 }
 { // 꽃
   const N = 1300, im = new THREE.InstancedMesh(new THREE.SphereGeometry(.07, 6, 4), new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x222222 }), N), m4 = new THREE.Matrix4(), c = new THREE.Color(), q = new THREE.Quaternion(), fc = ['#ffffff', '#fff3a8', '#ffc4d6', '#d9c8ff', '#bfe3ff', '#ffd2a8', '#ffffff'];
   let i = 0;
   while (i < N) { const cx = rand(-52, 52), cz = rand(-52, 52); if (Math.hypot(cx, cz) > 55) continue; const col = pick(fc), k = Math.floor(rand(6, 16)); for (let j = 0; j < k && i < N; j++, i++) { const x = cx + rand(-1.6, 1.6), z = cz + rand(-1.6, 1.6); m4.compose(new THREE.Vector3(x, terrain(x, z) + rand(.1, .2), z), q, new THREE.Vector3(1, .7, 1).multiplyScalar(rand(.8, 1.3))); im.setMatrixAt(i, m4); im.setColorAt(i, c.set(col)); } }
-  scene.add(im);
+  scene.add(im); flowerIM = im;
 }
 { // 나무
   const trunk = std('#8a6a50', .9), leafs = ['#8fca73', '#a3d686', '#7dbb67', '#b8e09a'], blossom = ['#ffd3df', '#ffc2d3', '#ffe2ea'], SPH = new THREE.SphereGeometry(1, 18, 12), CYL = new THREE.CylinderGeometry(.14, .2, 2.2, 10);
@@ -1258,6 +1259,8 @@ $('#goWalk').addEventListener('click', () => { Snd.init(); toWalk(); });
 $('#friendBtn').addEventListener('click', () => openFriends());
 $('#warmPill').addEventListener('click', () => openSky());
 $('#starPill').addEventListener('click', () => openPlayroom());
+$('#placeBtn').addEventListener('click', () => openMaps());
+$('#placePill').addEventListener('click', () => openMaps());
 
 /* ---------------- 함께 걷기 (실시간) ---------------- */
 let chan = null, chanReady = false, myId = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2)).slice(0, 18), lastSent = 0;
@@ -1278,7 +1281,7 @@ function joinTogether() {
     chan.subscribe(st => { chanReady = st === 'SUBSCRIBED'; if (chanReady) trackMe(); });
   } catch (e) { chan = null; }
 }
-function trackMe() { if (!chan || !chanReady) return; chan.track({ n: P.me.nick, c: P.me.coat, h: P.me.hat, lk: cleanLook(P.me), pet: stripPhoto(P.pets[0]), pets: P.pets.map(stripPhoto), pid: P.isPublic && savedKey ? P.pid : null, fp: myFp() }).catch(() => { }); }
+function trackMe() { if (!chan || !chanReady) return; chan.track({ n: P.me.nick, c: P.me.coat, h: P.me.hat, lk: cleanLook(P.me), pet: stripPhoto(P.pets[0]), pets: P.pets.map(stripPhoto), pid: P.isPublic && savedKey ? P.pid : null, fp: myFp(), map: curMap }).catch(() => { }); }
 const r2 = v => Math.round(v * 100) / 100;
 function sendPos(now) {
   if (!chanReady || now - lastSent < 160) return; lastSent = now;
@@ -1340,8 +1343,12 @@ class Remote {
 }
 function syncPresence() {
   if (!chan) return; const st = chan.presenceState(), seen = new Set();
+  for (const k in mapCount) delete mapCount[k];
+  mapCount[curMap] = 1;
   for (const id in st) {
     if (id === myId) continue; const pr = (st[id] || [])[0]; if (!pr) continue;
+    const mk = MAPS.some(m => m.k === pr.map) ? pr.map : 'meadow'; mapCount[mk] = (mapCount[mk] || 0) + 1;
+    if (mk !== curMap) continue;   /* 다른 곳에 있는 사람은 보이지 않음 */
     let r = remotes.get(id), isNew = !r; if (!r) { r = new Remote(); r.rid = id; remotes.set(id, r); }
     if (r.apply(pr)) { seen.add(id); if (isNew && state === 'walk') toast(String(pr.n || '누군가').slice(0, 14) + '님이 함께 걷기 시작했습니다'); }
   }
@@ -1900,7 +1907,8 @@ async function runGame(key, seed, together) {
   if (v === 'again') runGame(key, (Math.random() * 1e9) | 0, false);
 }
 function gameInvite(p) {
-  if (!p || state !== 'walk' || playing() || !$('#dialog').classList.contains('hidden') || String(p.id) === String(myId)) return;
+  if (!p || !remotes.has(String(p.id))) return;   /* 같은 곳에 있는 사람의 초대만 */
+  if (state !== 'walk' || playing() || !$('#dialog').classList.contains('hidden') || String(p.id) === String(myId)) return;
   const key = String(p.g || ''), seed = +p.seed | 0, who = String(p.n || '누군가').slice(0, 14);
   if (!GAMES.some(g => g[0] === key) || !seed || bad(who)) return;
   dialog('함께 놀이', `<p style="margin:0">${esc(who)}님이 「${esc(gameName(key))}」 놀이를 함께 하자고 합니다.</p><p class="gnote">같은 판으로 각자 화면에서 합니다. 순위는 없습니다.</p>`, [['나중에', false], ['함께 하기', true, true]]).then(ok => { if (ok) runGame(key, seed, true); });
@@ -1936,6 +1944,79 @@ function openPlayroom() {
   });
 }
 
+
+/* ---------------- 곳(맵) — 무지개 다리 너머의 여러 풍경 (v3.18.20) ----------------
+   같은 땅 모양에 하늘·빛·땅·풀·꽃 색과 날리는 것(눈·꽃잎·낙엽), 별·달·오로라·물을 바꿔 다른 곳으로 보이게 합니다.
+   함께 걷는 사람은 같은 곳에 있는 사람만 보이고, 곳마다 지금 있는 사람 수로 「원활·보통·혼잡」을 보여 줍니다(한 연결 안에서 곳 이름으로 나눔). */
+const MAPS = [
+  { k: 'meadow', n: '무지개 들판', d: '꽃이 핀 푸른 들판', sky: ['#78b6ef', '#c4e2fb', '#fff0dc'], fog: '#f3efe8', g: ['#86c665', '#b2dc86', '#d6e698', '#eef4dc'], grass: ['#6fae55', '#86c060', '#9ccf6c', '#5f9e4b', '#a9d77a'], fl: ['#ffffff', '#fff3a8', '#ffc4d6', '#d9c8ff', '#bfe3ff', '#ffd2a8'], hemi: [0xfff4e6, 0x7fa86a, 1.7], sun: [0xfff0d8, 2.4], exp: 1.05 },
+  { k: 'sunset', n: '노을 언덕', d: '해 질 무렵의 따뜻한 언덕', sky: ['#6a6fc0', '#f6a57a', '#ffd9a8'], fog: '#f6cfae', g: ['#8fb05e', '#b8c474', '#e0cf8a', '#f4e2c0'], grass: ['#7a9e4e', '#96b25a', '#b0bf68', '#6a8e44'], fl: ['#ffd9a8', '#ffb48a', '#fff0c8', '#ff9f9f'], hemi: [0xffd9b8, 0x8a7a5a, 1.5], sun: [0xffb070, 2.2], exp: 1 },
+  { k: 'night', n: '별빛 초원', d: '별이 가득한 밤의 초원', sky: ['#0d1433', '#27376e', '#5a6aa0'], fog: '#2a3560', g: ['#3f6a52', '#4f7d5e', '#6a9470', '#8aa7a0'], grass: ['#356048', '#43725a', '#52846a'], fl: ['#cfe0ff', '#fff6c8', '#d9c8ff'], hemi: [0x9fb4ff, 0x23324a, 1.15], sun: [0xbfd0ff, .9], exp: .95, stars: 1, moon: 1, fire: 1 },
+  { k: 'snow', n: '눈꽃 마을', d: '함박눈이 내리는 하얀 들', sky: ['#9fc4e8', '#dcebf7', '#ffffff'], fog: '#eef4fa', g: ['#eef4fa', '#ffffff', '#e2ecf6', '#ffffff'], grass: ['#dfeaf2', '#f4f8fb', '#c9dbe8'], fl: ['#ffffff', '#d6e8ff', '#ffd6e2'], hemi: [0xffffff, 0xbfd0e0, 1.8], sun: [0xffffff, 2], exp: 1, fall: ['#ffffff', .24, .9] },
+  { k: 'beach', n: '파도 해변', d: '모래밭과 푸른 바다', sky: ['#4fb0e8', '#b4e4f7', '#fff4d8'], fog: '#e6f4f4', g: ['#ecd9a4', '#f4e6ba', '#fbf1d0', '#fff8e6'], grass: ['#c9c07a', '#b5c58a', '#d9cf94'], fl: ['#ffffff', '#ffd0c0', '#fff0a8', '#bfeaf2'], hemi: [0xfff8e6, 0xd9c898, 1.8], sun: [0xfff4d8, 2.6], exp: 1.05, water: '#5fc4e0' },
+  { k: 'cherry', n: '벚꽃 길', d: '꽃잎이 흩날리는 봄 길', sky: ['#8fc0f0', '#f7d6e6', '#fff0f0'], fog: '#fbe6ee', g: ['#93cf78', '#bfe096', '#f4c9d8', '#fdeaf0'], grass: ['#6fae55', '#86c060', '#9ccf6c', '#a9d77a'], fl: ['#ffc2d6', '#ffd9e6', '#ffffff', '#ffb0c8'], hemi: [0xfff0f0, 0x8fb878, 1.7], sun: [0xfff0e6, 2.3], exp: 1.05, fall: ['#ffc2d6', .22, .45] },
+  { k: 'autumn', n: '단풍 숲', d: '낙엽이 지는 가을 들', sky: ['#7fb0e0', '#f0dcc0', '#ffe8c8'], fog: '#f2e2c8', g: ['#c9a25a', '#d9b468', '#e08a4a', '#f0d8b0'], grass: ['#c98a3a', '#d9a84a', '#b86a30', '#e0b85a'], fl: ['#e0603a', '#f0a030', '#ffd060', '#c84a30'], hemi: [0xffe8c8, 0x9a7a4a, 1.6], sun: [0xffd8a0, 2.3], exp: 1, fall: ['#e8823a', .26, .6] },
+  { k: 'cloud', n: '구름 정원', d: '구름 위의 포근한 정원', sky: ['#a8c8ff', '#e6f0ff', '#ffffff'], fog: '#f4f8ff', g: ['#f0f4ff', '#ffffff', '#e2eaff', '#ffffff'], grass: ['#e6ecff', '#f4f6ff', '#d6e0ff'], fl: ['#ffb3c0', '#ffe48a', '#a4e6a0', '#8fd2ff', '#cfa6ff'], hemi: [0xffffff, 0xd0d8f0, 1.9], sun: [0xffffff, 2], exp: 1 },
+  { k: 'lavender', n: '라벤더 언덕', d: '보랏빛 꽃이 가득한 언덕', sky: ['#8a9be8', '#d6d0f7', '#ffeef4'], fog: '#ece6f6', g: ['#8fbf78', '#a8cf8a', '#b79be0', '#e6e0f4'], grass: ['#7fae68', '#9a86d0', '#b49ae0', '#8fbf78'], fl: ['#b79be0', '#c9b6ff', '#9a86d0', '#e0d0ff'], hemi: [0xf4eeff, 0x8a9a78, 1.7], sun: [0xfff0f4, 2.2], exp: 1.05 },
+  { k: 'aurora', n: '오로라 호수', d: '오로라가 비치는 고요한 호숫가', sky: ['#081228', '#1c3a5a', '#3f7a7a'], fog: '#1e3a4a', g: ['#3a6a5a', '#4a7d68', '#62948a', '#86b0b0'], grass: ['#356052', '#43726a', '#4f8474'], fl: ['#bfffe0', '#d0e8ff', '#e0d0ff'], hemi: [0x9fe0d0, 0x1e3040, 1.15], sun: [0xbff0e0, .9], exp: .95, stars: 1, aurora: 1, water: '#2f6f8a' }
+];
+const mapCount = {};
+let curMap = (() => { try { const k = localStorage.getItem('everwalk-map'); if (MAPS.some(m => m.k === k)) return k; } catch (e) { } return 'meadow'; })();
+const mapOf = k => MAPS.find(m => m.k === k) || MAPS[0];
+const mapFx = (() => {
+  const mk = (N, f) => { const p = new Float32Array(N * 3); for (let i = 0; i < N; i++) f(p, i * 3); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); return g; };
+  const stars = new THREE.Points(mk(520, (p, i) => { const a = Math.random() * TAU, h = Math.random() * .95 + .04, r = Math.sqrt(1 - h * h); p[i] = Math.cos(a) * r * 370; p[i + 1] = h * 370; p[i + 2] = Math.sin(a) * r * 370; }), new THREE.PointsMaterial({ color: 0xffffff, size: 2.4, map: glowTex, transparent: true, depthWrite: false, fog: false, toneMapped: false, blending: THREE.AdditiveBlending }));
+  const moon = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xfff6d8, transparent: true, depthWrite: false, fog: false, toneMapped: false })); moon.position.set(-90, 130, -250); moon.scale.setScalar(46);
+  const fall = new THREE.Points(mk(700, (p, i) => { p[i] = rand(-48, 48); p[i + 1] = rand(0, 13); p[i + 2] = rand(-48, 62); }), new THREE.PointsMaterial({ color: 0xffffff, size: .2, map: glowTex, transparent: true, depthWrite: false, opacity: .95 }));
+  const fire = new THREE.Points(mk(140, (p, i) => { const a = Math.random() * TAU, r = Math.sqrt(Math.random()) * 45; p[i] = Math.cos(a) * r; p[i + 1] = rand(.3, 2.2); p[i + 2] = Math.sin(a) * r + 8; }), new THREE.PointsMaterial({ color: 0xeaff9a, size: .3, map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+  fire.geometry.userData.base = fire.geometry.attributes.position.array.slice();
+  const aurora = new THREE.Group(); ['#7dffb0', '#8fd0ff', '#c9a0ff', '#7dffd0'].forEach((c, i) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: c, transparent: true, opacity: .4, depthWrite: false, fog: false, toneMapped: false, blending: THREE.AdditiveBlending })); sp.position.set(-150 + i * 100, 120 + (i % 2) * 22, -300); sp.scale.set(230, 70, 1); aurora.add(sp); });
+  const water = new THREE.Mesh(new THREE.CircleGeometry(420, 48), new THREE.MeshStandardMaterial({ color: '#5fc4e0', roughness: .12, metalness: .1, transparent: true, opacity: .94 })); water.rotation.x = -Math.PI / 2; water.position.y = -1.5;
+  [stars, moon, fall, fire, aurora, water].forEach(o => { o.visible = false; scene.add(o); });
+  return { stars, moon, fall, fire, aurora, water, speed: .5 };
+})();
+function applyMap() {
+  const m = mapOf(curMap), u = sky.material.uniforms, c = new THREE.Color(), c2 = new THREE.Color();
+  u.top.value.set(m.sky[0]); u.mid.value.set(m.sky[1]); u.bot.value.set(m.sky[2]);
+  scene.fog.color.set(m.fog); hemi.color.setHex(m.hemi[0]); hemi.groundColor.setHex(m.hemi[1]); hemi.intensity = m.hemi[2];
+  sun.color.setHex(m.sun[0]); sun.intensity = m.sun[1]; renderer.toneMappingExposure = m.exp || 1.05;
+  if (groundGeo) {
+    const p = groundGeo.attributes.position, col = groundGeo.attributes.color, A = new THREE.Color(m.g[0]), B = new THREE.Color(m.g[1]), Y = new THREE.Color(m.g[2]), E = new THREE.Color(m.g[3]);
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), n = .5 + .5 * Math.sin(x * .17 + Math.cos(z * .13) * 2) * Math.cos(z * .09 - x * .05); c.copy(A).lerp(B, n); if (n > .85) c.lerp(Y, (n - .85) * 4); const r = Math.hypot(x, z); if (r > 57) c.lerp(E, clamp((r - 57) / 6, 0, 1)); col.setXYZ(i, c.r, c.g, c.b); }
+    col.needsUpdate = true;
+  }
+  if (grassIM) { for (let i = 0; i < grassIM.count; i++) grassIM.setColorAt(i, c2.set(m.grass[i % m.grass.length])); grassIM.instanceColor.needsUpdate = true; }
+  if (flowerIM) { for (let i = 0; i < flowerIM.count; i++) flowerIM.setColorAt(i, c2.set(m.fl[Math.floor(i / 9) % m.fl.length])); flowerIM.instanceColor.needsUpdate = true; }
+  const night = !!m.stars;
+  mapFx.stars.visible = night; mapFx.moon.visible = !!m.moon; mapFx.fire.visible = !!m.fire; mapFx.aurora.visible = !!m.aurora;
+  mapFx.water.visible = !!m.water; if (m.water) mapFx.water.material.color.set(m.water);
+  mapFx.fall.visible = !!m.fall; if (m.fall) { mapFx.fall.material.color.set(m.fall[0]); mapFx.fall.material.size = m.fall[1]; mapFx.speed = m.fall[2]; }
+  sunGlow.visible = !night;
+  const pp = $('#placePill'); if (pp) pp.innerHTML = '<i class="dot"></i>' + esc(m.n);
+}
+function tickMap(dt, t) {
+  if (mapFx.fall.visible) { const a = mapFx.fall.geometry.attributes.position, p = a.array; for (let i = 0; i < p.length; i += 3) { p[i + 1] -= dt * mapFx.speed * (1 + (i % 7) * .08); p[i] += Math.sin(t * .7 + i) * dt * .35; if (p[i + 1] < 0) { p[i + 1] = 13; p[i] = rand(-48, 48); } } a.needsUpdate = true; }
+  if (mapFx.fire.visible) { const g = mapFx.fire.geometry, a = g.attributes.position, p = a.array, b = g.userData.base; for (let i = 0; i < p.length; i += 3) { p[i] = b[i] + Math.sin(t * .5 + i) * .7; p[i + 1] = b[i + 1] + Math.sin(t * .9 + i * .7) * .3; } a.needsUpdate = true; mapFx.fire.material.opacity = .55 + Math.sin(t * 2.1) * .35; }
+  if (mapFx.aurora.visible) mapFx.aurora.children.forEach((sp, i) => { sp.material.opacity = .28 + .2 * Math.sin(t * .35 + i * 1.7); sp.position.x = -150 + i * 100 + Math.sin(t * .12 + i) * 30; });
+  if (mapFx.stars.visible) mapFx.stars.material.opacity = .8 + Math.sin(t * 1.3) * .15;
+}
+function crowdOf(n) { return n >= 20 ? ['혼잡', '#e0603a'] : n >= 8 ? ['보통', '#e0a83a'] : ['원활', '#4fae6a']; }
+function setMap(k) {
+  if (!MAPS.some(m => m.k === k) || k === curMap) return;
+  curMap = k; try { localStorage.setItem('everwalk-map', k); } catch (e) { }
+  applyMap(); if (chanReady) trackMe(); syncPresence();
+  const m = mapOf(k); caption(m.n + (jong(m.n) ? '으로' : '로') + ' 왔습니다', 3400); Snd.sparkle();
+}
+function openMaps() {
+  if (state !== 'walk') return;
+  syncPresence();
+  const rows = MAPS.map(m => { const n = mapCount[m.k] || 0, [lab, col] = crowdOf(n), here = m.k === curMap;
+    return `<div class="frow"><div class="fi"><b>${m.n}</b><span>${m.d}</span><span><i class="on" style="background:${col}"></i>${lab} · 지금 ${n}명</span></div><div class="fb">${here ? '<span class="gnote" style="margin:0">지금 여기</span>' : `<button class="btn mini primary" type="button" data-map="${m.k}" aria-label="${m.n}${jong(m.n) ? '으로' : '로'} 가기">가기</button>`}</div></div>`; }).join('');
+  dialog('어디로 갈까요', `<div id="mapBox"><p class="gnote" style="margin:0 0 4px">무지개 다리 너머의 여러 곳입니다. 같은 곳에 있는 분들과 함께 걷습니다.</p>${rows}</div>`, [['닫기', null]]);
+  $('#mapBox').querySelectorAll('[data-map]').forEach(b => b.onclick = () => { closeDlg(); setMap(b.dataset.map); });
+}
+applyMap();
+
 /* ---------------- 알림 받기 안내 (DATASMITH 알림과 같은 방식) ----------------
    친구 요청·선물은 서비스 알림. 별빛 무지개·오랜만 안내는 광고성이라 마케팅 정보 수신에 동의한 사람에게만, 오후 9시~오전 8시에는 보내지 않습니다. */
 let notifyAsked = false;
@@ -1965,7 +2046,7 @@ let elapsed = 0, lastSayBroadcast = 0;
 function frame() {
   const dt = Math.min(clock.getDelta(), 1 / 20); elapsed += dt; stT += dt; timeU.value = elapsed;
   const now = performance.now();
-  tickSkyClouds(dt); tickButterflies(elapsed); tickLanterns(dt); tickSkyLan(elapsed); tickGrow(dt, elapsed); tickTrail(dt);
+  tickSkyClouds(dt); tickButterflies(elapsed); tickLanterns(dt); tickSkyLan(elapsed); tickGrow(dt, elapsed); tickTrail(dt); tickMap(dt, elapsed);
   const mp = motes.geometry.attributes.position; for (let i = 0; i < mp.count; i++) { let y = mp.getY(i) + dt * .25; if (y > 14) y = 0; mp.setY(i, y); } mp.needsUpdate = true;
   bridgeSpark.material.opacity = .65 + Math.sin(elapsed * 2.4) * .3;
   for (const d of npcs) { npcThink(d, dt); d.tick(dt); }
