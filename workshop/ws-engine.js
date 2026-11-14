@@ -27,7 +27,7 @@
     var col = new Uint32Array(W * H), dep = new Float32Array(W * H), hit = new Int32Array(W * H);
     var sCol = new Uint32Array(W * H), sDep = new Float32Array(W * H), sHit = new Int32Array(W * H);
     var layout = null, avatar = null, actors = [], occ = new Int32Array(N * N), dirty = true, raf = 0, last = 0, running = false;
-    var edit = !!opt.edit, sel = -1, ghost = null, grid = false, k = 1, onTap = null, onRender = null, anchors = [];
+    var edit = !!opt.edit, sel = -1, ghost = null, grid = false, k = 1, onTap = null, onRender = null, anchors = [], locked = {};
     var bg = opt.bg || 0;   /* 0 = 투명 */
     function pack(r, g, b) { return (255 << 24 | b << 16 | g << 8 | r) >>> 0; }
     function clear() { col.fill(bg); dep.fill(-1e9); hit.fill(0); }
@@ -164,6 +164,9 @@
       col.set(sCol); dep.set(sDep); hit.set(sHit);
       drawActors(); drawGhost();
       if (edit && grid) gridLines();
+      /* 이용 권한이 없는 서비스 물건은 회색으로(누를 수 없음) — 2026-11-14 */
+      var lk = null; if (layout && layout.it) layout.it.forEach(function (it, ix) { var d = C.BY[it[0]]; if (d && d.s && locked[d.s]) (lk || (lk = {}))[ix + 1] = 1; });
+      if (lk) for (var g = 0; g < W * H; g++) { var hg = hit[g]; if (hg >= 1 && hg < 1000 && lk[hg]) { var c0 = col[g], L = ((c0 & 255) * 0.3 + (c0 >> 8 & 255) * 0.59 + (c0 >> 16 & 255) * 0.11) * 0.55 + 30; L = L | 0; col[g] = (255 << 24 | L << 16 | L << 8 | L) >>> 0; } }
       if (sel >= 0) for (var i = 0; i < W * H; i++) if (hit[i] === sel + 1 || hit[i] === 6000 + sel) tint(i, [255, 236, 150], 0.35);
       px32.set(col); lctx.putImageData(img, 0, 0);
       ctx.imageSmoothingEnabled = false; ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.drawImage(low, 0, 0, canvas.width, canvas.height);
@@ -214,9 +217,11 @@
     self.setGrid = function (v) { grid = !!v; frame(); };
     self.select = function (i) { sel = i == null ? -1 : i; frame(); };
     self.setGhost = function (g) { ghost = g; frame(); };
+    self.setLocked = function (arr) { locked = {}; (arr || []).forEach(function (k2) { locked[k2] = 1; }); frame(); };
+    self.isLocked = function (k2) { return !!locked[k2]; };
     self.onTap = function (f) { onTap = f; };
     self.onRender = function (f) { onRender = f; };
-    self.anchors = function () { var r = canvas.getBoundingClientRect(), sx = r.width / W, sy = r.height / H; return anchors.map(function (a) { return { s: a.s, idx: a.idx, n: a.n, x: a.x * sx, y: a.y * sy }; }); };
+    self.anchors = function () { var r = canvas.getBoundingClientRect(), sx = r.width / W, sy = r.height / H; return anchors.map(function (a) { return { s: a.s, idx: a.idx, n: a.n, x: a.x * sx, y: a.y * sy, off: !!locked[a.s] }; }); };
     self.occ = function () { return occ; };
     self.start = function () { if (running) return; running = true; raf = requestAnimationFrame(loop); };
     self.stop = function () { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; };

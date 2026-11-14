@@ -349,18 +349,47 @@
   }
   var DEFAULT_AV = { skin: '1', hair: 'short', hairc: '0', top: 'tee_w', bot: 'jean', shoe: 'brown', apron: 'apron_none', hat: 'none', acc: 'none' };
   /* 처음 공방: 바닥 8×8, 서비스 물건 6개, 나무, 반려동물, 고른 추구미의 첫 물건(무료) */
+  /* 추구미마다 다른 처음 모습(2026-11-14 대표 지시) — 처음 고른 추구미의 「기본 세트」는 공방을 열 때 한 번 받습니다(서버 _ds_ws_kit, sql/1150).
+     [바닥, 길, 추구미 물건 하나 더, 큰 나무, 탁자, 의자, 장식, 앞치마] */
+  var STARTER = {
+    glass:   ['fl_marble', 'fl_teal', 'th_glass_5', 'pl_cherry', 'fu_table_white', 'fu_chair_white', 'pl_pot_teal'],
+    ceramic: ['fl_clay', 'fl_terracotta', 'th_ceramic_4', 'pl_pine', 'fu_table_walnut', 'fu_chair_walnut', 'pl_pot_orange'],
+    wood:    ['fl_grass2', 'fl_oak', 'th_wood_1', 'pl_pine', 'fu_table_birch', 'fu_chair_birch', 'de_crates'],
+    leather: ['fl_walnut', 'fl_brick', 'th_leather_4', 'pl_maple', 'fu_table_ebony', 'fu_chair_ebony', 'fu_rug_brown'],
+    smith:   ['fl_stone', 'fl_gravel', 'th_smith_2', 'pl_fir', 'fu_bench', 'fu_stool', 'de_barrel'],
+    textile: ['fl_birch', 'fl_check', 'th_textile_5', 'pl_flowerbush', 'fu_table_white', 'fu_chair_white', 'fu_rug_purple'],
+    bake:    ['fl_terracotta', 'fl_sand', 'th_bake_3', 'pl_gingko', 'fu_table_birch', 'fu_chair_birch', 'pl_pot_yellow'],
+    coffee:  ['fl_walnut', 'fl_oak', 'th_coffee_1', 'pl_palm', 'fu_table_walnut', 'fu_chair_walnut', 'fu_rug_brown'],
+    garden:  ['fl_grass2', 'fl_moss', 'th_garden_2', 'pl_cherry', 'fu_table_sage', 'fu_chair_sage', 'pl_sunflower'],
+    perfume: ['fl_marble', 'fl_petal', 'th_perfume_4', 'pl_cherry', 'fu_table_rose', 'fu_chair_rose', 'pl_pot_pink'],
+    paper:   ['fl_hanji', 'fl_birch', 'th_paper_3', 'pl_bamboo', 'fu_table_ebony', 'fu_chair_ebony', 'fu_lantern'],
+    jewel:   ['fl_marbleb', 'fl_navy', 'th_jewel_3', 'pl_gingko', 'fu_table_ebony', 'fu_chair_ebony', 'fu_lamp']
+  };
+  function kit(theme) { var k = STARTER[theme]; return k ? k.concat(['av_apron_apron_' + theme]) : []; }
   function defaultLayout(theme) {
+    var K = STARTER[theme] || STARTER.wood;
+    var fl = []; for (var i = 0; i < 49; i++) fl.push(K[0]);
+    [[3, 1], [3, 2], [1, 3], [2, 3], [3, 3], [4, 3], [5, 3], [3, 4], [3, 5], [2, 5], [4, 5]].forEach(function (p) { fl[p[1] * 7 + p[0]] = K[1]; });
+    return { v: 1, fl: fl, it: [
+      ['sv_asset_0', 2, 0, 0], ['sv_pet_0', 5, 1, 0], ['sv_cv_0', 0, 3, 0], ['sv_workout_0', 6, 3, 0], ['sv_envelope_0', 1, 6, 0], ['sv_business_0', 5, 6, 0],
+      ['th_' + (STARTER[theme] ? theme : 'wood') + '_0', 4, 0, 0], [K[2], 6, 0, 0], [K[3], 0, 0, 0], [K[4], 2, 2, 0], [K[5], 1, 2, 3], [K[6], 4, 2, 0], ['pl_bush', 6, 6, 0], ['pl_oak', 0, 6, 0], ['pt_dog_w', 4, 4, 0]
+    ] };
+  }
+  /* 무료 물건만 쓴 처음 모습(서버에 기본 세트가 아직 없을 때 대신 씀) */
+  function basicLayout(theme) {
     var fl = []; for (var i = 0; i < 49; i++) fl.push('fl_grass');
     [[3, 1], [3, 2], [1, 3], [2, 3], [3, 3], [4, 3], [5, 3], [3, 4], [3, 5], [2, 5], [4, 5]].forEach(function (p) { fl[p[1] * 7 + p[0]] = 'fl_dirt'; });
     return { v: 1, fl: fl, it: [
       ['sv_asset_0', 2, 0, 0], ['sv_pet_0', 5, 1, 0], ['sv_cv_0', 0, 3, 0], ['sv_workout_0', 6, 3, 0], ['sv_envelope_0', 1, 6, 0], ['sv_business_0', 5, 6, 0],
-      ['th_' + (theme || 'wood') + '_0', 4, 0, 0], ['pl_oak', 0, 0, 0], ['fu_table_oak', 2, 2, 0], ['fu_chair_oak', 1, 2, 3], ['pl_bush', 6, 6, 0], ['pt_dog_w', 4, 4, 0]
+      ['th_' + (STARTER[theme] ? theme : 'wood') + '_0', 4, 0, 0], ['pl_oak', 0, 0, 0], ['fu_table_oak', 2, 2, 0], ['fu_chair_oak', 1, 2, 3], ['pl_bush', 6, 6, 0], ['pt_dog_w', 4, 4, 0]
     ] };
   }
+  /* 처음 아바타: 고른 추구미의 앞치마 */
+  function defaultAvatar(theme) { var a = {}; for (var k in DEFAULT_AV) a[k] = DEFAULT_AV[k]; if (STARTER[theme]) a.apron = 'apron_' + theme; return a; }
   root.WS_CAT = {
     ITEMS: ITEMS, BY: BY, THEMES: THEMES, SVC: SVC, CATS: [['theme', '추구미'], ['svc', '서비스 물건'], ['furn', '가구'], ['plant', '식물·자연'], ['deco', '장식'], ['pet', '반려동물'], ['floor', '바닥'], ['av', '아바타']],
     AVK: [['skin', '피부'], ['hair', '머리 모양'], ['hairc', '머리색'], ['top', '윗옷'], ['bot', '아랫옷'], ['shoe', '신발'], ['apron', '앞치마'], ['hat', '모자'], ['acc', '소품']],
-    avatarBoxes: avatarBoxes, DEFAULT_AV: DEFAULT_AV, defaultLayout: defaultLayout, shade: shade, B: B
+    avatarBoxes: avatarBoxes, DEFAULT_AV: DEFAULT_AV, defaultLayout: defaultLayout, defaultAvatar: defaultAvatar, basicLayout: basicLayout, STARTER: STARTER, kit: kit, shade: shade, B: B
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.WS_CAT;
 })(typeof window !== 'undefined' ? window : this);
