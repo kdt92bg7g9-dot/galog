@@ -137,14 +137,7 @@
       for (i = 0; i < CR.days; i++) dots += '<span class="' + (i < n ? 'd' : '') + '"></span>';
       h += '<p style="margin:0 0 8px"><b style="display:inline;color:#F4F3EF">' + CR.days + '일 연속 ' + (CR.basis === 'visit' ? '접속' : '기록') + (CR.min_minutes > 0 ? ' + 접속 ' + mm(CR.min_minutes) + ' 이상' : '') + '하면 +' + won(CR.reward) + ' 크레딧</b>을 드립니다. (1인 1회)</p><div class="crd">' + dots + '</div><div class="s">지금 ' + n + '일 연속' + (CR.min_minutes > 0 ? ' · 접속 ' + Math.min(CR.minutes || 0, CR.min_minutes) + '분 / ' + CR.min_minutes + '분' : '') + ' · 서비스 구분 없이 ' + (CR.basis === 'visit' ? '하루 한 번이라도 열어 보면' : '하루 한 번이라도 기록하면') + ' 이어집니다.</div>';
     }
-    if (RS && RS.on && RS.svc && RS.svc[SVC]) {   /* 첫 기록 직후 한 번만: 내일 다시 오도록 알림 켜기를 권합니다(대표 지시 2026-11-15 — 가입 당일만 쓰고 다시 오지 않는 문제).
-     알림은 이용자가 직접 「알림 켜기」를 눌러야만 켜지고, 언제든 끌 수 있습니다. */
-  function firstAsk(before) {
-    if (before !== 0 || !S || (S.days_total || 0) < 1 || ls(1, 'ds.eng.firstask') || pushState() !== 'off') return;
-    ls(0, 'ds.eng.firstask', '1');
-    setTimeout(function () { open(); msg('첫 기록을 남기셨습니다. 챙길 일정이나 이어 쓸 때를 놓치지 않도록, 아래 「알림 켜기」로 알림을 받아 보시길 바랍니다.'); }, 3600);
-  }
-  /* 기록 보상(sql/1151) */
+    if (RS && RS.on && RS.svc && RS.svc[SVC]) {   /* 기록 보상(sql/1151) */
       var st = (RS.rules && RS.rules.step) || 10, tt = RS.svc[SVC].total || 0, cur = tt % st, k, bar = '';
       for (k = 0; k < st && k < 20; k++) bar += '<span class="' + (k < cur ? 'd' : '') + '"></span>';
       h += '<div class="s" style="color:inherit;margin-top:12px"><b style="display:inline">기록 보상</b> — 이 서비스 기록 ' + st + '개마다 +' + won((RS.rules && RS.rules.reward) || 10) + ' 크레딧 · 지금 ' + cur + '/' + st + '</div><div class="crd" style="margin-top:6px">' + bar + '</div><div class="s">하루에 서비스 ' + ((RS.rules && RS.rules.combo_n) || 3) + '곳에 기록하면 +' + won((RS.rules && RS.rules.combo) || 5) + ', 기록 ' + st + '개를 넘긴 서비스가 3곳·6곳이 되면 보너스가 있습니다. 홈의 크레딧을 누르면 전체를 볼 수 있습니다.</div>';
@@ -183,10 +176,61 @@
     if (marking || ls(1, key) === today) return;
     marking = true;
     var before = S ? (S.days_total || 0) : null;
-    try { var r = await sb.rpc('ds_engage_mark', { p_service: SVC }); if (!r.error) { ls(0, key, today); if (await load()) { drawChip(); firstAsk(before); } } } catch (e) {}
+    try { var r = await sb.rpc('ds_engage_mark', { p_service: SVC }); if (!r.error) { ls(0, key, today); if (await load()) { drawChip(); try { firstAsk(before); } catch (e2) {} } } } catch (e) {}
     marking = false;
   }
-  /* 기록 보상(sql/1151): 저장할 때마다 서버가 세고, 보상 단계에 닿으면 크레딧 — 내용은 보내지 않고 서비스 이름만 */
+  /* 처음 7일 안내(대표 지시 2026-11-15 — 가입 당일만 쓰고 다시 오지 않는 문제, 1·2·3 실행)
+     ② 서비스에 처음 들어온 새 회원(가입 7일 안, 이 서비스 기록 0): 아래쪽에 「이것 하나로 시작」 안내와 ＋ 단추 강조
+     ③ 첫 기록 직후 한 번: 크레딧·공방 안내 + 「내 공방 열기」 + (꺼져 있으면) 알림 켜기
+     새로 저장하는 정보 없음(이 기기의 「봤음」 표시만). 색은 공통 토큰만. */
+  var CORE = { asset: ['오늘 쓴 돈 한 줄', '쓴 돈이나 들어온 돈 하나만 적으면 됩니다. 금액과 분류만 있으면 됩니다.', function () { location.href = '/asset/book/?add=1'; }],
+    pet: ['오늘의 돌봄 한 줄', '산책이나 밥 먹은 것 하나만 남기면 됩니다.', null], cv: ['경력 한 줄', '지금 하는 일이나 지난 경력 하나만 적으면 됩니다.', null],
+    workout: ['오늘 한 운동 하나', '종목과 횟수만 적어도 됩니다.', null], envelope: ['최근 경조사 하나', '이름과 금액만 적으면 됩니다.', null], business: ['오늘 매출 한 줄', '날짜와 금액만 적으면 됩니다.', null] }[SVC];
+  var NEWBIE = false;
+  function coachCss() {
+    if (document.getElementById('ds-coach-css')) return;
+    var c = document.createElement('style'); c.id = 'ds-coach-css';
+    c.textContent = '#ds-coach{position:fixed;left:50%;bottom:calc(70px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:950;width:min(440px,calc(100vw - 24px));box-sizing:border-box;padding:14px 16px;border-radius:18px;border:1.5px solid var(--u-acc,var(--gold));background:var(--u-surf,var(--surf));color:var(--u-ink,var(--ink));box-shadow:0 14px 34px -16px var(--u-hair2,var(--hair2));font-family:inherit}'
+      + '#ds-coach b{display:block;font-size:15px;margin-bottom:3px}#ds-coach p{margin:0 0 10px;font-size:13px;line-height:1.5;color:var(--u-mid,var(--mid))}'
+      + '#ds-coach .r{display:flex;gap:8px}#ds-coach button{min-height:44px;border-radius:12px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;padding:0 14px;border:1px solid var(--u-hair2,var(--hair2));background:transparent;color:inherit}'
+      + '#ds-coach .go{flex:1;background:var(--u-acc,var(--gold));color:var(--u-on,var(--goldink));border-color:var(--u-acc,var(--gold))}'
+      + '#ds-fab.ds-pulse{animation:dsPulse 1.6s ease-in-out infinite}@keyframes dsPulse{0%,100%{box-shadow:0 0 0 0 var(--u-acc,var(--gold))}50%{box-shadow:0 0 0 10px transparent}}'
+      + '#ds-first .c h3{font-size:18px}#ds-first .r{display:flex;flex-direction:column;gap:8px;margin-top:6px}'
+      + '@media (prefers-reduced-motion:reduce){#ds-fab.ds-pulse{animation:none;outline:3px solid var(--u-acc,var(--gold))}}';
+    document.head.appendChild(c);
+  }
+  function coachOff() { var b = document.getElementById('ds-coach'); if (b) b.remove(); var f = document.getElementById('ds-fab'); if (f) f.classList.remove('ds-pulse'); }
+  function coach() {
+    if (!NEWBIE || !CORE || !S || (S.days_total || 0) > 0 || ls(1, 'ds.coach.' + SVC) || document.getElementById('ds-coach')) return;
+    coachCss();
+    var b = document.createElement('div'); b.id = 'ds-coach'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', '처음 시작 안내'); b.setAttribute('data-ds-new', '2026-11-15');
+    b.innerHTML = '<b>' + esc(CORE[0]) + '로 시작합니다</b><p>' + esc(CORE[1]) + ' 다른 기능은 익숙해진 뒤에 천천히 쓰셔도 됩니다.</p><div class="r"><button type="button" class="go">첫 기록 남기기</button><button type="button" class="no">나중에</button></div>';
+    document.body.appendChild(b);
+    var f = document.getElementById('ds-fab'); if (f) f.classList.add('ds-pulse');
+    b.querySelector('.no').addEventListener('click', function () { ls(0, 'ds.coach.' + SVC, '1'); coachOff(); });
+    b.querySelector('.go').addEventListener('click', function () {
+      if (CORE[2]) return CORE[2]();
+      var fb = document.getElementById('ds-fab'); if (fb) { b.style.display = 'none'; fb.click(); setTimeout(function () { if (document.getElementById('ds-coach')) b.style.display = ''; }, 15000); }
+    });
+  }
+  function firstAsk(before) {
+    if (before !== 0 || !S || (S.days_total || 0) < 1) return;
+    coachOff(); ls(0, 'ds.coach.' + SVC, '1');
+    if (ls(1, 'ds.eng.first.' + SVC)) return; ls(0, 'ds.eng.first.' + SVC, '1');
+    setTimeout(function () {
+      css(); coachCss(); close();
+      var ps = pushState();
+      sheet = document.createElement('div'); sheet.id = 'ds-engs'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true');
+      sheet.innerHTML = '<div class="c" id="ds-first"><button class="x" type="button" aria-label="닫기">×</button><h3>첫 기록을 남기셨습니다</h3>'
+        + '<p>기록이 쌓이면 크레딧과 칭호를 받고, 크레딧으로 나만의 공방을 꾸밀 수 있습니다. 공방에서는 물건을 눌러 각 기록으로 바로 들어갑니다.</p>'
+        + '<div class="r"><a class="btn pri" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="/workshop/">내 공방 열어 보기</a>'
+        + (ps === 'off' ? '<button class="btn" type="button" id="egp">챙길 일 알림 켜기</button>' : '')
+        + '<button class="btn" type="button" data-x="1">계속 기록하기</button></div><p id="egs" style="margin-top:10px"></p></div>';
+      document.body.appendChild(sheet);
+      sheet.addEventListener('click', function (e) { if (e.target === sheet || (e.target.closest && e.target.closest('[data-x],.x'))) close(); });
+      var pb = document.getElementById('egp'); if (pb) pb.addEventListener('click', enablePush);
+    }, 3600);
+  }  /* 기록 보상(sql/1151): 저장할 때마다 서버가 세고, 보상 단계에 닿으면 크레딧 — 내용은 보내지 않고 서비스 이름만 */
   var recAt = 0, recDead = false;
   function recToast(html) {
     var t = document.getElementById('ds-rect');
@@ -227,9 +271,11 @@
     var n = 0;
     while (n++ < 80) { sb = window.__dsGateSb; if (sb) { try { var s = await sb.auth.getSession(); if (s.data && s.data.session) { uid = s.data.session.user.id; break; } } catch (e) {} } await new Promise(function (r) { setTimeout(r, 500); }); }
     if (!uid) return;
+    try { var cu = s.data.session.user, ca = Date.parse(cu && cu.created_at); NEWBIE = !!ca && Date.now() - ca < 7 * 864e5; ls(0, 'ds.newbie.until', NEWBIE ? String(ca + 7 * 864e5) : '0'); } catch (e) {}
     try { dwell(); } catch (e) {}
     try { if (!(await load())) return; } catch (e) { return; }
     drawChip();
+    setTimeout(function () { try { coach(); } catch (e) {} }, 1500);
     if (window.__dsWriteAt) mark();
   }
   window.DS_ENGAGE = { open: function () { if (S) open(); } };

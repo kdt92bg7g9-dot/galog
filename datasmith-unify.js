@@ -61,8 +61,11 @@
   function openHub(tab) {
     closeHub();
     var tb = TABS.filter(function (t) { return t[0] === tab; })[0], items = REG[tab];
-    var h = el('<div id="ds-hub" class="ds-hub" role="region" aria-label="' + tb[1] + '"><div class="ds-hubgrid">' + items.map(function (it, i) { return '<button type="button" class="ds-hubc" data-i="' + i + '"><b>' + esc(it[1]) + '</b><span>' + esc(it[2]) + '</span><i aria-hidden="true">›</i></button>'; }).join('') + '</div></div>');
-    h.addEventListener('click', function (e) { var b = e.target.closest('.ds-hubc'); if (b) go(items[+b.getAttribute('data-i')][0]); });
+    /* 처음 7일(대표 지시 2026-11-15): 메뉴 카드는 앞의 3개만 보이고 나머지는 「다른 기능 더 보기」로 접어 둡니다(기능은 그대로, 누르면 펼침) */
+    var nb = 0; try { nb = +localStorage.getItem('ds.newbie.until') || 0; } catch (e) {}
+    var fold = nb > Date.now() && items.length > 3;
+    var h = el('<div id="ds-hub" class="ds-hub" role="region" aria-label="' + tb[1] + '"><div class="ds-hubgrid">' + items.map(function (it, i) { return '<button type="button" class="ds-hubc" data-i="' + i + '"' + (fold && i >= 3 ? ' hidden' : '') + '><b>' + esc(it[1]) + '</b><span>' + esc(it[2]) + '</span><i aria-hidden="true">›</i></button>'; }).join('') + (fold ? '<button type="button" class="ds-hubc ds-hubmore" data-ds-new="2026-11-15"><b>다른 기능 더 보기 (' + (items.length - 3) + ')</b><span>처음에는 위의 기능만으로 충분합니다</span><i aria-hidden="true">›</i></button>' : '') + '</div></div>');
+    h.addEventListener('click', function (e) { var mo = e.target.closest('.ds-hubmore'); if (mo) { [].forEach.call(h.querySelectorAll('.ds-hubc[hidden]'), function (x) { x.hidden = false; }); mo.remove(); return; } var b = e.target.closest('.ds-hubc'); if (b) go(items[+b.getAttribute('data-i')][0]); });
     var bar = document.getElementById('ds-tabs'); bar.parentNode.insertBefore(h, bar.nextSibling);
     document.documentElement.setAttribute('data-ds-hub', '1'); paint(tab, '', true);
   }
