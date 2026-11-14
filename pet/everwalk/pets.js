@@ -275,20 +275,20 @@ function accessories(ctx, cfg, A) {
 /* ---------- 네 발 동물 (강아지·고양이·페럿·미니피그) ---------- */
 function buildQuad(cfg0, ctx, root) {
   /* (v3.18.9) 실제 아이에 가까운 비율: 머리는 조금만 크게, 다리·주둥이는 품종 그대로, 눈은 작고 차분하게 (대표 지시: 부드럽고 입체적인 실사 느낌) */
-  const cfg = Object.assign({}, cfg0, { h: (cfg0.h || 1) * 1.12, l: (cfg0.l || .3) * .95, b: (cfg0.b || 1) * 1.0, m: (cfg0.m || 0) * .95, L: (cfg0.L || 1) * 1.12, y: (cfg0.y || 1) * .92, z: (cfg0.z || 1) * 1.0 });
+  const cfg = Object.assign({}, cfg0, { h: (cfg0.h || 1) * 1.12, l: (cfg0.l || .3) * .95, b: (cfg0.b || 1) * 1.0, m: (cfg0.m || 0) * .95, L: (cfg0.L || 1) * 1.0, y: (cfg0.y || 1) * .92, z: (cfg0.z || 1) * 1.0 });
   const sp = cfg.sp, isCat = sp === 'cat', isPig = sp === 'pig', isFerret = sp === 'ferret';
   const L = cfg.l, BL = cfg.b, BW = cfg.w, H = cfg.h, F = 1 + (cfg.f || 0) * .3, Fh = 1 + (cfg.f || 0) * .12, MZ = cfg.m || 0, MW = cfg.k || 1, ES = cfg.z || 1, LT = cfg.L || 1;
   const x = cfg.x || [];
   const bodyY = L + .19;
   const body = new THREE.Group(); root.add(body);
   const { E, Cn, Cy, P } = ctx;
-  const TORSO = [[[0, bodyY + .01, .01 * BL], [.168 * BW * F, .182 * F, .4 * BL * F], BEAN]];
+  const TORSO = [[[0, bodyY + .01, .01 * BL], [.142 * BW * F, .162 * F, .4 * BL * F], BEAN]];   /* (v3.18.16) 덜 부풀게 */
   TORSO.forEach(([p, sc, g]) => ctx.G(body, PART.BODY, g, p, sc));
-  E(body, PART.CHEST, [0, bodyY - .03, .3 * BL], [.13 * BW * F, .155 * F, .13 * F]);
+  E(body, PART.CHEST, [0, bodyY - .03, .3 * BL], [.11 * BW * F, .135 * F, .12 * F]);
   if ((cfg.f || 0) > .4) for (const s of [-1, 0, 1]) E(body, PART.CHEST, [s * .045, bodyY - .1 - Math.abs(s) * .01, .36 * BL], [.05 * F, .07 * F, .045 * F], [.3, 0, s * .3]);
   if ((cfg.f || 0) > .55) E(body, PART.BODY, [0, bodyY - .1, 0], [.13 * BW * F, .08 * F, .27 * BL * F]);
   const neckZ = .36 * BL, neckY = bodyY + .12;
-  E(body, PART.NECK, [0, neckY, neckZ], [.092 * BW * F * (isCat ? .85 : 1), .15 * F, .1 * F], [-.55, 0, 0]);
+  E(body, PART.NECK, [0, neckY, neckZ], [.08 * BW * F * (isCat ? .85 : 1), .14 * F, .09 * F], [-.55, 0, 0]);
   if (x.includes('mane')) E(body, PART.NECK, [0, neckY - .02, neckZ - .01], [.2 * F, .2 * F, .17 * F]);
 
   const hr = .12 * H * (isCat ? 1.05 : 1);
@@ -386,20 +386,19 @@ function buildQuad(cfg0, ctx, root) {
   const legs = [], D = bodyY - .035, Fl = 1 + (cfg.f || 0) * .15;
   for (const [sx, sz, back] of [[-1, 1, 0], [1, 1, 0], [-1, -1, 1], [1, -1, 1]]) {
     const hip = new THREE.Group(); hip.position.set(sx * .095 * BW * F, bodyY - .02, (back ? -.22 : .25) * BL); body.add(hip);
-    if (back) E(hip, PART.LEGU, [0, -D * .2, .015], [.072 * LT * F, D * .3, .088 * LT * F]);
-    else E(hip, PART.LEGU, [0, -D * .2, 0], [.06 * LT * F, D * .32, .07 * LT * F]);
+    if (back) E(hip, PART.LEGU, [0, -D * .2, .015], [.058 * LT * F, D * .3, .074 * LT * F]);
+    else E(hip, PART.LEGU, [0, -D * .2, 0], [.048 * LT * F, D * .32, .056 * LT * F]);
     if (!back && (cfg.f || 0) > .55) E(hip, PART.LEGU, [0, -D * .45, -.03], [.042 * F, D * .25, .05 * F]);
     const knee = new THREE.Group(); knee.position.set(0, -D * .42, back ? -.02 : 0); knee.rotation.x = back ? .28 : 0; hip.add(knee);
-    const len = D * .58, lr = .04 * LT * Fl;
+    const len = D * .58, lr = .031 * LT * Fl;
     ctx.G(knee, PART.LEGL, CAPS, [0, -len / 2 + lr * .3, 0], [lr, Math.max(.001, len - lr * 1.4), lr * 1.05]);
-    E(knee, PART.PAW, [0, -len + .016, .02], [.046 * LT * Fl, .03, .058 * LT * Fl]);
-    for (const tx of [-1, 0, 1]) E(knee, PART.PAW, [tx * .022 * LT * Fl, -len + .01, .02 + .05 * LT * Fl - Math.abs(tx) * .008], [.016 * LT * Fl, .016, .016 * LT * Fl]);
+    E(knee, PART.PAW, [0, -len + .014, .018], [.036 * LT * Fl, .024, .05 * LT * Fl]);
     legs.push({ hip, knee, back, k0: knee.rotation.x, off: (sx > 0) !== !!back ? Math.PI : 0 });
   }
   const tail = tailChain(ctx, body, cfg.T, F, [0, bodyY + .08, -.36 * BL * F]);
   ctx.U.uBodyY.value = bodyY;
   ctx.U.uHead.value.set(hc[0], hc[1], hc[2], hr);
-  const A = { torso: { parent: body, parts: TORSO }, neck: { parent: body, p: [0, neckY - .03, neckZ + .03], r: .098 * BW * F * (isCat ? .85 : 1), rx: -1.0 }, top: { parent: head, y: hr * .9 * Fh, r: hr * (x.includes('bighead') ? 1.25 : 1) } };
+  const A = { torso: { parent: body, parts: TORSO }, neck: { parent: body, p: [0, neckY - .03, neckZ + .03], r: .086 * BW * F * (isCat ? .85 : 1), rx: -1.0 }, top: { parent: head, y: hr * .9 * Fh, r: hr * (x.includes('bighead') ? 1.25 : 1) } };
   const halo = accessories(ctx, cfg, A);
   const st = { ph: Math.random() * 10 };
   const update = (dt, spd, t, o, size) => {

@@ -1,5 +1,5 @@
 /* Everwalk 보호자 캐릭터 — 얼굴·머리카락·옷·신발을 부드러운 곡면으로 만듭니다.
-   (v3.18.11) 아이들의 실사에 가까운 그림체와 어울리게: 머리는 작게(0.8배), 몸·다리는 길게(1.16배), 눈은 작고 차분하게, 볼 홍조는 옅게.
+   (v3.18.16) 팔다리·몸을 가늘게, 소매·바짓단 고리 없앰(부풀어 보이지 않게). (v3.18.11) 아이들의 실사에 가까운 그림체와 어울리게: 머리는 작게(0.8배), 몸·다리는 길게(1.16배), 눈은 작고 차분하게, 볼 홍조는 옅게.
    arms[i] 는 어깨 축(Group)이고 arms[i].children[1] 이 손입니다(놀이에서 손 위치를 씁니다). */
 import * as THREE from 'three';
 import { std } from './pets.js';
@@ -53,30 +53,25 @@ export function makeAvatar(L) {
   /* 다리·신발 */
   for (const s of [-1, 1]) {
     const p = new THREE.Group(); p.position.set(s * .082, .33, 0); body.add(p);
-    add(p, CAP, pm, [0, -.12, 0], [.064, .1, .066]);
-    add(p, TOR, pmD, [0, -.215, 0], [.064, .064, .1], [Math.PI / 2, 0, 0]);
+    add(p, CAP, pm, [0, -.12, 0], [.052, .105, .054]);
     const shoe = new THREE.Group(); shoe.position.set(0, -.27, .02); p.add(shoe);
-    add(shoe, SPH, shoeM, [0, .005, .012], [.068, .052, .095]);
-    add(shoe, SPH, soleM, [0, -.03, .014], [.072, .02, .1]);
-    add(shoe, SPH, std('#ffffff', .7), [0, .03, .055], [.02, .01, .02]);
+    add(shoe, SPH, shoeM, [0, .005, .014], [.056, .042, .088]);
+    add(shoe, SPH, soleM, [0, -.026, .016], [.058, .016, .09]);
     legs.push(p);
   }
   /* 엉덩이·몸통·옷 장식 */
-  add(body, HIPS, pm, [0, .33, 0], [1, 1, .82]);
-  const torso = add(body, TORSO, coat, [0, .36, 0], [1, 1, .8]);
-  add(body, TOR, coatD, [0, .375, 0], [.168, .168 * .8, .14], [Math.PI / 2, 0, 0]);
-  add(body, TOR, coatL, [0, .675, 0], [.07, .062, .12], [Math.PI / 2 - .12, 0, 0]);
-  add(body, SPH, coatL, [0, .55, .132], [.022, .022, .01]);
-  add(body, SPH, coatL, [0, .47, .136], [.022, .022, .01]);
+  add(body, HIPS, pm, [0, .33, 0], [.86, 1, .74]);
+  const torso = add(body, TORSO, coat, [0, .36, 0], [.86, 1, .72]);
+  add(body, TOR, coatL, [0, .672, 0], [.06, .052, .06], [Math.PI / 2 - .12, 0, 0]);
+  add(body, SPH, coatL, [0, .55, .118], [.016, .016, .008]);
+  add(body, SPH, coatL, [0, .47, .121], [.016, .016, .008]);
   add(body, CAP, sk, [0, .7, 0], [.045, .03, .045]);
   torso.userData.keep = 1;
   /* 팔: 소매 + 손(두 번째 자식) */
   for (const s of [-1, 1]) {
-    const a = new THREE.Group(); a.position.set(s * .165, .615, 0); a.rotation.z = s * .14; body.add(a);
-    add(a, CAP, coat, [0, -.085, 0], [.05, .1, .052]);
-    add(a, SPH, sk, [0, -.205, .005], [.046, .052, .044]);
-    add(a, TOR, coatD, [0, -.16, 0], [.05, .05, .09], [Math.PI / 2, 0, 0]);
-    add(a, SPH, sk, [s * -.032, -.19, .022], [.017, .024, .016], [0, 0, s * .5]);
+    const a = new THREE.Group(); a.position.set(s * .142, .615, 0); a.rotation.z = s * .1; body.add(a);
+    add(a, CAP, coat, [0, -.09, 0], [.038, .105, .04]);
+    add(a, SPH, sk, [0, -.208, .004], [.032, .042, .03]);
     arms.push(a);
   }
 
@@ -187,9 +182,9 @@ export function makeAvatar(L) {
   }
 
   /* 비율 다듬기: 몸·다리는 위아래로 길게, 머리는 작게 (만든 뒤 한 번에 적용) */
-  const BODY_K = 1.16, HEAD_K = .8;
+  const BODY_K = 1.16, HEAD_K = .72;
   body.children.forEach(c => { if (c === head) return; c.position.y *= BODY_K; c.scale.y *= BODY_K; });
-  head.scale.setScalar(HEAD_K); head.position.y = 1.07;
+  head.scale.setScalar(HEAD_K); head.position.y = 1.05;
   let ph = 0;
   return {
     root, arms,
