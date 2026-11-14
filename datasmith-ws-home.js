@@ -28,6 +28,13 @@
       + '#ds-ws-home .lb button.off{opacity:.5;color:var(--mid);cursor:not-allowed}#ds-ws-home .nt{margin:4px 8px 0;font-size:12px;color:var(--mid);text-align:center}'
       + '#ds-ws-cred{display:flex;justify-content:flex-end;margin:10px 0 0}#ds-ws-cred a{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--hair2);color:var(--white,inherit);font-size:13px;font-weight:700;text-decoration:none}#ds-ws-cred i{width:10px;height:10px;border-radius:2px;background:var(--os-accent,var(--white));display:inline-block}#ds-ws-cred small{font-size:11.5px;font-weight:500;color:var(--mid)}'
       + '@media (min-width:960px){.os-hero:has(#ds-ws-cred) .os-hero-l{grid-row:1/span 2}.os-hero #ds-ws-cred{grid-column:2;margin:0}.os-hero:has(#ds-ws-cred) #ds-cal{grid-column:2}}'
+      + '#ds-rq{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}#ds-rq .c{width:100%;max-width:480px;max-height:88vh;overflow:auto;background:var(--coal);color:var(--white);border:1px solid var(--hair2);border-radius:18px 18px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom))}'
+      + '#ds-rq h3{margin:0;font-size:17px}#ds-rq .lead{margin:4px 0 10px;font-size:13px;color:var(--mid)}#ds-rq .x{float:right;min-width:44px;min-height:44px;margin:-10px -8px 0 0;background:none;border:0;color:var(--mid);font-size:22px;cursor:pointer}'
+      + '#ds-rq .bal{font-size:28px;font-weight:800}#ds-rq .bal small{font-size:13px;font-weight:500;color:var(--mid)}#ds-rq h4{margin:16px 0 8px;font-size:13.5px}#ds-rq h4 em,#ds-rq .nm em{font-style:normal;font-size:11px;padding:1px 6px;border-radius:999px;border:1px solid var(--hair2);color:var(--mid)}'
+      + '#ds-rq .rq{list-style:none;margin:0;padding:0;display:grid;gap:8px}#ds-rq .rq li{display:grid;grid-template-columns:92px 1fr 44px;gap:8px;align-items:center;font-size:13px}#ds-rq .bar{height:8px;border-radius:4px;background:var(--hair);overflow:hidden}#ds-rq .bar i{display:block;height:100%;background:var(--os-accent,var(--white));border-radius:4px;transition:width .6s}#ds-rq .ct{text-align:right;color:var(--mid);font-variant-numeric:tabular-nums}'
+      + '#ds-rq .dots{display:flex;gap:8px;align-items:center}#ds-rq .dots i{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--hair2)}#ds-rq .dots i.on{background:var(--os-accent,var(--white));border-color:transparent}#ds-rq .dots span{margin-left:6px;font-size:12.5px;color:var(--mid)}'
+      + '#ds-rq .br{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#ds-rq .br span{padding:5px 10px;border-radius:999px;border:1px solid var(--hair2);font-size:12.5px;color:var(--mid)}#ds-rq .br span.got{color:var(--white);border-color:var(--os-accent,var(--white))}#ds-rq .br b{margin-left:auto;font-size:13px}'
+      + '#ds-rq .s{margin:14px 0 0;font-size:11.5px;color:var(--mid);line-height:1.6}#ds-rq .go{display:flex;justify-content:center;align-items:center;min-height:46px;margin-top:14px;border-radius:12px;background:var(--white);color:var(--coal);font-weight:700;text-decoration:none}'
       + '#ds-ws-home .lb button:focus-visible,#ds-ws-pick button:focus-visible{outline:2px solid var(--white,#F4F3EF);outline-offset:2px}';
     document.head.appendChild(s);
   }
@@ -44,8 +51,37 @@
     if (typeof n !== 'number' || !isFinite(n)) return; css();
     var cal = document.getElementById('ds-cal'); if (!cal || !cal.parentNode) return;
     var el = document.getElementById('ds-ws-cred');
-    if (!el) { el = document.createElement('div'); el.id = 'ds-ws-cred'; cal.parentNode.insertBefore(el, cal); }
-    el.innerHTML = '<a href="/workshop/?tab=shop" aria-label="내 크레딧 ' + n.toLocaleString('ko-KR') + ' — 공방 상점으로 가기"><i aria-hidden="true"></i>' + n.toLocaleString('ko-KR') + ' 크레딧<small>공방 상점</small></a>';
+    if (!el) { el = document.createElement('div'); el.id = 'ds-ws-cred'; cal.parentNode.insertBefore(el, cal);
+      el.addEventListener('click', function (e) { if (e.target.closest('[data-rq]')) { e.preventDefault(); quest(); } }); }
+    el.innerHTML = '<a href="/workshop/?tab=shop" data-rq="1" aria-label="내 크레딧 ' + n.toLocaleString('ko-KR') + ' — 기록 보상 보기"><i aria-hidden="true"></i>' + n.toLocaleString('ko-KR') + ' 크레딧<small>기록 보상</small></a>';
+  }
+  /* 기록 보상 창(sql/1151): 서비스마다 기록 10개마다 크레딧 · 오늘 여러 서비스 · 골고루 기록 */
+  var ORDER = ['asset', 'pet', 'cv', 'workout', 'envelope', 'business'];
+  function quest() {
+    if (!H || !H.sb) return;
+    Promise.resolve(H.sb.rpc('ds_rec_state')).then(function (r) {
+      if (!r || r.error || !r.data) { location.href = '/workshop/?tab=shop'; return; }
+      var d = r.data, R = d.rules || {}, st = R.step || 10, today = d.today || [], ov = document.createElement('div');
+      ov.id = 'ds-rq'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', '기록 보상');
+      var rows = ORDER.map(function (k) { var t = (d.svc && d.svc[k] && d.svc[k].total) || 0, c = t % st, pct = Math.round(c / st * 100);
+        return '<li><span class="nm">' + esc(NAMES[k]) + (today.indexOf(k) >= 0 ? ' <em>오늘</em>' : '') + '</span><span class="bar"><i style="width:' + pct + '%"></i></span><span class="ct">' + c + '/' + st + '</span></li>'; }).join('');
+      var dots = ORDER.map(function (k) { return '<i class="' + (today.indexOf(k) >= 0 ? 'on' : '') + '" title="' + esc(NAMES[k]) + '"></i>'; }).join('');
+      var cn = R.combo_n || 3, br = d.breadth || 0;
+      ov.innerHTML = '<div class="c"><button type="button" class="x" data-x aria-label="닫기">×</button><h3>기록 보상</h3>'
+        + '<p class="lead">흩어진 기록을 모을수록 공방을 꾸밀 크레딧이 쌓입니다.</p>'
+        + '<div class="bal">' + Number(d.balance || 0).toLocaleString('ko-KR') + '<small> 크레딧</small></div>'
+        + '<h4>서비스마다 기록 ' + st + '개 → +' + (R.reward || 10) + '</h4><ul class="rq">' + rows + '</ul>'
+        + '<h4>오늘 ' + cn + '곳에 기록 → +' + (R.combo || 5) + (d.combo ? ' <em>받음</em>' : '') + '</h4><div class="dots">' + dots + '<span>' + today.length + '/' + cn + '</span></div>'
+        + '<h4>골고루 기록(기록 ' + st + '개를 넘긴 서비스)</h4><div class="br"><span class="' + (d.b3 ? 'got' : '') + '">3곳 +' + (R.b3 || 20) + '</span><span class="' + (d.b6 ? 'got' : '') + '">6곳 모두 +' + (R.b6 || 50) + '</span><b>' + br + '/6</b></div>'
+        + '<p class="s">기록을 저장하면 셉니다(같은 서비스는 ' + (R.gap || 20) + '초에 한 번, 하루 ' + (R.daily || 20) + '개까지). 크레딧은 현금이 아니며 받는 조건은 운영 정책에 따라 바뀔 수 있습니다.</p>'
+        + '<a class="go" href="/workshop/?tab=shop">공방 상점에서 쓰기</a></div>';
+      if (!d.on) ov.querySelector('.lead').textContent = '지금은 기록 보상을 잠시 멈췄습니다. 기록 수는 그대로 셉니다.';
+      document.body.appendChild(ov);
+      function close() { ov.remove(); document.removeEventListener('keydown', esc1); }
+      function esc1(e) { if (e.key === 'Escape') close(); }
+      ov.addEventListener('click', function (e) { if (e.target === ov || e.target.closest('[data-x]')) close(); });
+      document.addEventListener('keydown', esc1); ov.querySelector('[data-x]').focus();
+    }).catch(function () { location.href = '/workshop/?tab=shop'; });
   }
   function mountStage(lay, av) {
     need(function () {

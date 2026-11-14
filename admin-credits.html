@@ -109,6 +109,24 @@ code.cd{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malg
       <p class="msg" id="s-msg" role="status"></p>
     </div>
 
+    <div class="card" data-ds-new="2026-11-14">
+      <h2>기록 보상 (서비스별 기록 수)</h2>
+      <div class="grid2" style="margin-top:8px">
+        <div><label>기록 보상</label><select id="r-on"><option value="1">켜짐</option><option value="0">꺼짐 — 세기만 하고 주지 않음</option></select></div>
+        <div><label>몇 개마다(한 서비스)</label><input type="number" id="r-step" min="1" max="1000"></div>
+        <div><label>그때 주는 크레딧</label><input type="number" id="r-reward" min="0" max="1000000"></div>
+        <div><label>하루에 셀 최대 개수(한 서비스)</label><input type="number" id="r-daily" min="1" max="1000"></div>
+        <div><label>같은 서비스 다시 세기까지(초)</label><input type="number" id="r-gap" min="0" max="3600"></div>
+        <div><label>하루에 몇 곳 서비스에 기록하면 보너스</label><input type="number" id="r-cn" min="2" max="6"></div>
+        <div><label>그 보너스 크레딧(하루 1번)</label><input type="number" id="r-combo" min="0" max="1000000"></div>
+        <div><label>서비스 3곳 달성 보너스(1인 1회)</label><input type="number" id="r-b3" min="0" max="1000000"></div>
+        <div><label>여섯 서비스 모두 달성 보너스(1인 1회)</label><input type="number" id="r-b6" min="0" max="1000000"></div>
+      </div>
+      <p class="sub" style="margin-top:8px">「달성」은 그 서비스의 기록이 위 「몇 개마다」 이상이 된 것입니다. 기록 내용은 읽지 않고 저장한 횟수만 셉니다. 바꾼 값은 저장한 뒤부터 적용됩니다.</p>
+      <div class="row"><button class="primary" id="r-save">기록 보상 저장</button></div>
+      <p class="msg" id="r-msg" role="status"></p>
+    </div>
+
     <div class="card">
       <h2>발행 · 수정 · 회수</h2>
       <div class="grid2">
@@ -138,7 +156,7 @@ code.cd{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malg
 "use strict";
 var sb = supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co','sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-');
 var $ = function(id){return document.getElementById(id)};
-var KIND={earn_streak:'연속 기록 보상',admin_grant:'발행',admin_revoke:'회수',admin_adjust:'수정',spend_cv_mail:'CV 메일 추가 전송',spend_ws:'공방 아이템',spend_ws_gift:'공방 선물'};
+var KIND={earn_streak:'연속 기록 보상',earn_record:'기록 보상',earn_combo:'함께 기록 보너스',earn_breadth:'골고루 기록 보너스',admin_grant:'발행',admin_revoke:'회수',admin_adjust:'수정',spend_cv_mail:'CV 메일 추가 전송',spend_ws:'공방 아이템',spend_ws_gift:'공방 선물'};
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function n(x){return Number(x||0).toLocaleString('ko-KR')}
 function fd(x){return x?new Date(x).toLocaleString('ko-KR',{dateStyle:'short',timeStyle:'short'}):'—'}
@@ -153,7 +171,7 @@ async function boot(){
   var ia=await sb.rpc('datasmith_is_super_admin');
   if(!(ia&&ia.data===true)){$('blocked').style.display='block';$('app').style.display='none';return}
   $('app').style.display='block';
-  await settings(); users();
+  await settings(); recSettings(); users();
 }
 async function settings(){
   var r=await sb.rpc('admin_credit_settings_get');
@@ -163,6 +181,19 @@ async function settings(){
   $('s-cond').textContent='현재 조건: '+d.days+'일 연속 '+(d.basis==='visit'?'접속':'기록')+(d.min_minutes>0?' + 접속 시간 합계 '+d.min_minutes+'분 이상':'')+' → '+n(d.reward)+' 크레딧(1인 1회)';
   $('stats').innerHTML='<div class="stat"><b>'+n(d.issued)+'</b><span>누적 발행(+)</span></div><div class="stat"><b>'+n(d.outstanding)+'</b><span>현재 보유 합계</span></div><div class="stat"><b>'+n(d.holders)+'</b><span>보유 이용자</span></div><div class="stat"><b>'+(d.enabled?'켜짐':'꺼짐')+'</b><span>연속 보상</span></div><div class="stat"><b>'+(d.expire_days?d.expire_days+'일':'없음')+'</b><span>유효기간</span></div>';
 }
+async function recSettings(){
+  var r=await sb.rpc('admin_rec_settings_get');
+  if(r.error){say('r-msg','불러오지 못했습니다 — '+r.error.message+' (sql/1151 을 먼저 실행해 주시길 바랍니다)',true);return}
+  var d=r.data||{};
+  $('r-on').value=d.on===false?'0':'1';$('r-step').value=d.step;$('r-reward').value=d.reward;$('r-daily').value=d.daily;$('r-gap').value=d.gap;$('r-cn').value=d.combo_n;$('r-combo').value=d.combo;$('r-b3').value=d.b3;$('r-b6').value=d.b6;
+}
+$('r-save').onclick=async function(){
+  if(!confirm('기록 보상 값을 저장하시겠습니까? 이미 쌓인 크레딧에는 영향이 없습니다.'))return;
+  var p={on:$('r-on').value==='1'};['step','reward','daily','gap','combo','b3','b6'].forEach(function(k){p[k]=parseInt($('r-'+k).value,10)});p.combo_n=parseInt($('r-cn').value,10);
+  var r=await sb.rpc('admin_rec_settings_set',{p:p});
+  if(r.error){say('r-msg',em(r.error),true);return}
+  say('r-msg','저장했습니다.');recSettings();
+};
 $('s-save').onclick=async function(){
   var ex=$('s-exp').value.trim();
   if(!confirm('보상 설정을 저장하시겠습니까? 이미 쌓인 크레딧에는 영향이 없습니다.'))return;

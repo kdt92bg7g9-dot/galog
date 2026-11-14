@@ -258,7 +258,7 @@
         var own = owns(d.k), n = S.me.owned[d.k] | 0;
         return '<button type="button" class="ws-card" data-buy="' + d.k + '">' + (d.a ? '<span class="adm">전용</span>' : n ? '<span class="own">' + n + '개</span>' : '') + '<img alt="" src="' + E.thumb(d.k, d.c === 'av' ? S.av : null) + '"><b>' + esc(d.n) + '</b><small>' + (d.a ? '받음' : !d.p ? '무료' : own && (d.c === 'floor' || d.c === 'av' || d.c === 'svc') ? '가짐' : num(d.p) + ' 크레딧') + '</small></button>';
       }).join('') + '</div>'
-      + '<p class="ws-note" style="margin-top:10px">크레딧은 연속으로 기록하면 받는 무상 적립금입니다. 현금으로 사거나 바꿀 수 없습니다.</p>';
+      + '<p class="ws-note" style="margin-top:10px">크레딧은 기록을 모으면 받는 무상 적립금입니다. 서비스마다 기록 10개, 하루에 여러 서비스 함께 기록하기 등으로 받습니다. 현금으로 사거나 바꿀 수 없습니다.</p>';
     el.onclick = function (e) {
       var c = e.target.closest('[data-sc]'); if (c) { S.shop = c.getAttribute('data-sc'); return body(); }
       var t = e.target.closest('[data-st]'); if (t) { S.th = t.getAttribute('data-st'); return body(); }
@@ -273,7 +273,7 @@
     Promise.resolve(S.sb.rpc('ds_ws_me')).then(function (r) { if (r && !r.error && r.data && typeof r.data.credits === 'number') { S.me.credits = r.data.credits; var c = $('app').querySelector('.ws-cred'); if (c) c.outerHTML = credits(); } }).catch(function () {}).then(function () {
       var after = (S.me.credits | 0) - d.p;
       modal('<h3>' + esc(d.n) + '</h3><div class="ws-pick"><img alt="" src="' + E.thumb(k, d.c === 'av' ? S.av : null) + '"><p class="ws-note">' + num(d.p) + ' 크레딧으로 구매하시겠습니까?<br>지금 ' + num(S.me.credits) + ' → 구매 뒤 ' + (after >= 0 ? num(after) : '부족') + '</p></div>'
-        + (after < 0 ? '<p class="ws-note">크레딧이 부족합니다. 크레딧은 연속으로 기록하면 받을 수 있습니다.</p>' : '<p class="ws-note">구매한 아이템은 환불·현금으로 바꾸기가 되지 않습니다.</p>')
+        + (after < 0 ? '<p class="ws-note">크레딧이 부족합니다. 서비스에 기록을 모으면 크레딧을 받습니다.</p>' : '<p class="ws-note">구매한 아이템은 환불·현금으로 바꾸기가 되지 않습니다.</p>')
         + '<div class="row"><button type="button" class="btn" data-x="close">닫기</button>' + (after >= 0 ? '<button type="button" class="btn pri" data-ok="1">구매</button>' : '') + '</div>', function (ov, close) {
         var ok = ov.querySelector('[data-ok]'); if (!ok) return;
         ok.addEventListener('click', function () {

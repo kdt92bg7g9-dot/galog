@@ -10,7 +10,7 @@
   if (!SVC) return;
   var NAME = { asset: '가계부 (Asset)', pet: '반려동물 (Pet)', cv: '이력서 (CV)', workout: '운동 (Workout)', business: '매출·손익 (Business)', envelope: '경조사 (Envelope)' }[SVC];
   var VAPID = 'BHB0raJJKss_mwywRSTJrTFRQUX_LY1vbKGlwRgOoPavLgAm6JIw__MIF3Ttb-YVkwAEBJIfNkis9u8xOxWY5J4';
-  var sb = null, uid = null, S = null, CR = null, chip = null, sheet = null;
+  var sb = null, uid = null, S = null, CR = null, RS = null, chip = null, sheet = null;
   function ls(g, key, v) { try { if (g) return localStorage.getItem(key); localStorage.setItem(key, v); } catch (e) {} return null; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function kst() { return new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10); }
@@ -112,7 +112,8 @@
 
   async function load() {
     var r = await sb.rpc('ds_engage_state', { p_service: SVC }); if (r.error || !r.data) return false; S = r.data;
-    try { var c = await sb.rpc('ds_credit_state'); CR = c.error ? null : c.data; } catch (e) { CR = null; }   // sql/1084 를 아직 안 돌렸으면 크레딧 안내만 안 보입니다
+    try { var c = await sb.rpc('ds_credit_state'); CR = c.error ? null : c.data; } catch (e) { CR = null; }
+    try { var rs = await sb.rpc('ds_rec_state'); RS = rs.error ? null : rs.data; } catch (e) { RS = null; }   // sql/1151 전이면 기록 보상 안내만 안 보입니다   // sql/1084 를 아직 안 돌렸으면 크레딧 안내만 안 보입니다
     if (CR && CR.just_earned) setTimeout(function () { if (S) { drawChip(); open(); } }, 400);
     return true;
   }
@@ -135,6 +136,11 @@
       var n = Math.min(CR.streak || 0, CR.days), i, dots = '';
       for (i = 0; i < CR.days; i++) dots += '<span class="' + (i < n ? 'd' : '') + '"></span>';
       h += '<p style="margin:0 0 8px"><b style="display:inline;color:#F4F3EF">' + CR.days + '일 연속 ' + (CR.basis === 'visit' ? '접속' : '기록') + (CR.min_minutes > 0 ? ' + 접속 ' + mm(CR.min_minutes) + ' 이상' : '') + '하면 +' + won(CR.reward) + ' 크레딧</b>을 드립니다. (1인 1회)</p><div class="crd">' + dots + '</div><div class="s">지금 ' + n + '일 연속' + (CR.min_minutes > 0 ? ' · 접속 ' + Math.min(CR.minutes || 0, CR.min_minutes) + '분 / ' + CR.min_minutes + '분' : '') + ' · 서비스 구분 없이 ' + (CR.basis === 'visit' ? '하루 한 번이라도 열어 보면' : '하루 한 번이라도 기록하면') + ' 이어집니다.</div>';
+    }
+    if (RS && RS.on && RS.svc && RS.svc[SVC]) {   /* 기록 보상(sql/1151) */
+      var st = (RS.rules && RS.rules.step) || 10, tt = RS.svc[SVC].total || 0, cur = tt % st, k, bar = '';
+      for (k = 0; k < st && k < 20; k++) bar += '<span class="' + (k < cur ? 'd' : '') + '"></span>';
+      h += '<div class="s" style="color:inherit;margin-top:12px"><b style="display:inline">기록 보상</b> — 이 서비스 기록 ' + st + '개마다 +' + won((RS.rules && RS.rules.reward) || 10) + ' 크레딧 · 지금 ' + cur + '/' + st + '</div><div class="crd" style="margin-top:6px">' + bar + '</div><div class="s">하루에 서비스 ' + ((RS.rules && RS.rules.combo_n) || 3) + '곳에 기록하면 +' + won((RS.rules && RS.rules.combo) || 5) + ', 기록 ' + st + '개를 넘긴 서비스가 3곳·6곳이 되면 보너스가 있습니다. 홈의 크레딧을 누르면 전체를 볼 수 있습니다.</div>';
     }
     return h + note + '</div>';
   }
@@ -172,7 +178,24 @@
     try { var r = await sb.rpc('ds_engage_mark', { p_service: SVC }); if (!r.error) { ls(0, key, today); if (await load()) drawChip(); } } catch (e) {}
     marking = false;
   }
-  function onWrite() { if (sb && S) mark(); }
+  /* 기록 보상(sql/1151): 저장할 때마다 서버가 세고, 보상 단계에 닿으면 크레딧 — 내용은 보내지 않고 서비스 이름만 */
+  var recAt = 0, recDead = false;
+  function recToast(html) {
+    var t = document.getElementById('ds-rect');
+    if (!t) { t = document.createElement('div'); t.id = 'ds-rect'; t.setAttribute('role', 'status'); document.body.appendChild(t);
+      var c = document.createElement('style'); c.textContent = '#ds-rect{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translate(-50%,12px);z-index:2147482000;max-width:calc(100vw - 32px);padding:11px 16px;border-radius:14px;border:1px solid var(--u-hair2,var(--hair2));background:var(--u-surf,var(--surf));color:var(--u-ink,var(--ink));font-size:13.5px;line-height:1.45;box-shadow:0 10px 30px -12px var(--u-hair2,var(--hair2));opacity:0;transition:opacity .25s,transform .35s cubic-bezier(.2,1.4,.4,1);pointer-events:none}#ds-rect.on{opacity:1;transform:translate(-50%,0)}#ds-rect b{color:var(--u-acc,var(--gold))}#ds-rect a{color:inherit;pointer-events:auto}@media (prefers-reduced-motion:reduce){#ds-rect{transition:none}}'; document.head.appendChild(c); }
+    t.innerHTML = html; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove('on'); }, 3200);
+  }
+  function rec() {
+    if (recDead || !sb || Date.now() - recAt < 20000) return; recAt = Date.now();
+    Promise.resolve(sb.rpc('ds_rec_add', { p_service: SVC })).then(function (r) {
+      if (!r || r.error) { if (r && r.error && /does not exist|not find|PGRST202|42883/i.test(String(r.error.message || r.error.code || ''))) recDead = true; return; }
+      var d = r.data; if (!d || !d.counted) return;
+      if (d.earned && d.earned.length) { recToast(d.earned.map(function (e) { return '<b>+' + won(e.amount) + ' 크레딧</b> ' + esc(e.why); }).join('<br>') + '<br><small>홈 공방 상점에서 쓸 수 있습니다</small>'); load().then(function (ok) { if (ok) drawChip(); }); return; }
+      if (d.next && d.next <= 3) recToast('기록 +1 · 다음 보상까지 <b>' + d.next + '개</b>');
+    }, function () {});
+  }
+  function onWrite() { rec(); if (sb && S) mark(); }
   window.addEventListener('ds:write', onWrite);
 
   /* 화면을 실제로 보고 있던 시간(체류 시간) — 화면이 보이고 최근 1분 안에 터치·클릭·스크롤·입력이 있을 때만 5초 단위로 재고, 서비스·날짜별 초 합계만 서버에 보내요(SQL 1068, 없으면 조용히 무시). 내용은 읽지 않습니다. */

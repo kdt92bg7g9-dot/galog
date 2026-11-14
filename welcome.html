@@ -4,10 +4,10 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>DATASMITH — 기록은 한 번, 계산과 분석은 자동으로</title>
-<meta name="description" content="자산·반려동물·이력서·운동·경조사·사업. 여섯 영역의 기록을 계정 하나에 모으고, 가치·손익·통계는 자동으로 산출하는 기록 관리 서비스 DATASMITH.">
-<meta property="og:title" content="DATASMITH — 기록은 한 번, 계산과 분석은 자동으로">
-<meta property="og:description" content="흩어진 일상의 기록을 계정 하나에 모으고, 가치 있는 결과를 얻습니다.">
+<title>DATASMITH — 흩어진 일상의 기록을 재밌게</title>
+<meta name="description" content="지루하기만 한 기록 관리는 그만. 자산·반려동물·이력서·운동·경조사·사업, 흩어진 일상의 기록을 계정 하나에 모아 재밌게 관리합니다. 기록할수록 나만의 공방이 채워지고, 계산과 분석은 자동입니다.">
+<meta property="og:title" content="DATASMITH — 흩어진 일상의 기록을 재밌게">
+<meta property="og:description" content="흩어진 일상의 기록을 계정 하나에 모아 재밌게 관리합니다. 기록할수록 나만의 공방이 채워집니다.">
 <meta property="og:image" content="https://datasmith.co.kr/intro-media/intro-poster.jpg?v=3151">
 <meta name="theme-color" content="#0A0A0B">
 <link rel="stylesheet" href="/brand/brand.css?v=0446cc79aa">
@@ -359,7 +359,9 @@ details p{padding:0 0 22px;color:var(--soft);font-size:15.5px}
 .dif-c b{display:block;font-size:15.5px;font-weight:800;letter-spacing:-.02em;color:var(--white)}
 .dif-c p{margin:4px 0 0;font-size:13.5px;line-height:1.55;color:var(--soft)}
 @media (max-width:640px){.dif{grid-template-columns:1fr}.dif-h{font-size:18px;margin-top:34px}}
-/* 공방 소개 (v3.19.4) */
+/* 공방 소개 (v3.19.4, 3.20.0 맨 위로) */
+.hero .was{margin:0 0 6px;font-size:clamp(15px,2.2vw,19px);color:var(--mid)}.hero .was s{text-decoration-thickness:2px;text-decoration-color:var(--mid)}
+#workshop{padding-top:56px}
 #workshop{background:var(--coal);border-block:1px solid var(--hair)}
 #workshop .wsx-h{text-align:center;max-width:640px;margin:0 auto 26px}
 #workshop .wsx-h h2{margin-top:10px}
@@ -415,15 +417,40 @@ details p{padding:0 0 22px;color:var(--soft);font-size:15.5px}
 <!-- 1. 히어로 -->
 <section class="hero"><div class="wrap">
   <div class="eyebrow">Craft Your Life with Data.</div>
-  <h1>기록은 한 번,<br>계산과 분석은 자동으로</h1>
-  <p class="sub">흩어진 일상의 기록을 <b>계정 하나</b>에 모으고, 가치 있는 결과를 얻습니다.</p>
+  <p class="was" aria-hidden="true"><s>지루하기만 한 기록 관리</s></p>
+  <h1>흩어진 일상의 기록,<br>이제 재밌게</h1>
+  <p class="sub">여섯 가지 기록을 <b>계정 하나</b>에 모으고, 기록할수록 나만의 공방이 채워집니다. 계산과 분석은 자동입니다.</p>
   <div class="cta">
     <a class="btn lg" href="/login.html" data-go>지금 바로 시작하기</a>
+    <a class="btn ghost lg" href="#workshop">공방 미리 보기</a>
     <a class="btn ghost lg" href="#video" id="to-video">1분 영상으로 보기</a>
   </div>
   <!-- BETA-REMOVABLE: 아래 줄의 「오픈 베타(OBT) 운영 중 · 」 -->
   <p class="note">오픈 베타(OBT) 운영 중 · 설치 없이 바로 시작 · 가입 후 7일 무료 체험(Business 제외)</p>
 </div></section>
+
+<!-- 공방: 기록이 재밌어지는 이유(v3.19.4, 2026-11-14 대표 지시) — 실제 공방 그림이 움직이며 보여 줍니다 -->
+<section class="s" id="workshop" data-ds-new="2026-11-14"><div class="wrap">
+  <div class="wsx-h rv"><div class="eyebrow">Workshop</div><h2>기록할수록 꾸밀 거리가 늘어나는<br>나만의 공방</h2><p class="lead">가계부를 쓰고, 운동을 남기고, 반려동물을 챙길 때마다 내 장인의 작업실이 조금씩 채워집니다. 기록이 숙제가 아니라 놀이가 됩니다.</p></div>
+  <div class="wsx-wrap">
+    <div class="wsx-stage rv" id="wsx" aria-label="공방 미리 보기 — 빈 칸을 누르면 아바타가 걸어갑니다">
+      <div class="wsx-cv"><canvas></canvas></div><div class="wsx-lb" aria-hidden="true"></div>
+      <p id="wsx-cap" aria-live="polite"></p>
+      <div id="wsx-th" aria-label="장인 고르기"></div>
+      <p class="wsx-tip">빈 칸을 눌러 보시길 바랍니다. 아바타가 그곳까지 걸어갑니다.</p>
+    </div>
+    <div>
+      <ol class="wsx-loop">
+        <li class="rv"><span class="n" aria-hidden="true">1</span><div><b>기록하기</b><p>서비스마다 기록 10개를 모을 때마다, 하루에 여러 서비스를 함께 기록할 때마다 크레딧을 받습니다.</p></div></li>
+        <li class="rv"><span class="n" aria-hidden="true">2</span><div><b>꾸미기</b><p>유리·도자기·커피·정원 등 12가지 장인 중 나의 추구미를 고르고, 바닥·가구·반려동물·옷 340가지가 넘는 꾸밈을 모읍니다.</p></div></li>
+        <li class="rv"><span class="n" aria-hidden="true">3</span><div><b>놀러 가기</b><p>이웃 공방에 들러 방명록을 남기고 꾸밈을 선물합니다.</p></div></li>
+        <li class="rv"><span class="n" aria-hidden="true">↺</span><div><b>공방이 곧 홈 화면</b><p>금고를 누르면 가계부, 반려동물 집을 누르면 반려동물로 바로 갑니다. 간단한 목록으로도 쓸 수 있습니다.</p></div></li>
+      </ol>
+      <p class="wsx-note">처음 공방을 열 때 고른 장인의 기본 세트를 받습니다. 크레딧은 현금이 아니며, 받는 조건은 운영 정책에 따릅니다.</p>
+    </div>
+  </div>
+</div></section>
+
 
 <!-- 서비스 상세(고정 구역): 로고 6개는 화면에 그대로 있고, 스크롤할수록 A → B → P → W → E → C 순서로 하나씩 강조되며 아래 내용만 바뀌어요. 화면 높이는 변하지 않아요. -->
 <section id="services" class="pin"><div class="pin-in"><div class="wrap">
@@ -537,28 +564,6 @@ details p{padding:0 0 22px;color:var(--soft);font-size:15.5px}
     <div class="card"><div class="stp" aria-hidden="true"><b>3</b><span><svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V5M16 20v-7M22 20H2"/></svg></span></div><div class="num">STEP 3</div><h3>기록하면 계산은 자동</h3><p>숫자와 사진을 입력하면 계산·통계·보고서가 자동으로 생성됩니다.</p></div>
   </div>
 </div></div></section>
-
-<!-- 공방: 기록이 재밌어지는 이유(v3.19.4, 2026-11-14 대표 지시) — 실제 공방 그림이 움직이며 보여 줍니다 -->
-<section class="s" id="workshop" data-ds-new="2026-11-14"><div class="wrap">
-  <div class="wsx-h rv"><div class="eyebrow">Workshop</div><h2>기록할수록 꾸밀 거리가 늘어나는<br>나만의 공방</h2><p class="lead">가계부를 쓰고, 운동을 남기고, 반려동물을 챙길 때마다 내 장인의 작업실이 조금씩 채워집니다. 기록이 숙제가 아니라 놀이가 됩니다.</p></div>
-  <div class="wsx-wrap">
-    <div class="wsx-stage rv" id="wsx" aria-label="공방 미리 보기 — 빈 칸을 누르면 아바타가 걸어갑니다">
-      <div class="wsx-cv"><canvas></canvas></div><div class="wsx-lb" aria-hidden="true"></div>
-      <p id="wsx-cap" aria-live="polite"></p>
-      <div id="wsx-th" aria-label="장인 고르기"></div>
-      <p class="wsx-tip">빈 칸을 눌러 보시길 바랍니다. 아바타가 그곳까지 걸어갑니다.</p>
-    </div>
-    <div>
-      <ol class="wsx-loop">
-        <li class="rv"><span class="n" aria-hidden="true">1</span><div><b>기록하기</b><p>여섯 가지 기록을 이어 가면 크레딧을 받습니다.</p></div></li>
-        <li class="rv"><span class="n" aria-hidden="true">2</span><div><b>꾸미기</b><p>유리·도자기·커피·정원 등 12가지 장인 중 나의 추구미를 고르고, 바닥·가구·반려동물·옷 340가지가 넘는 꾸밈을 모읍니다.</p></div></li>
-        <li class="rv"><span class="n" aria-hidden="true">3</span><div><b>놀러 가기</b><p>이웃 공방에 들러 방명록을 남기고 꾸밈을 선물합니다.</p></div></li>
-        <li class="rv"><span class="n" aria-hidden="true">↺</span><div><b>공방이 곧 홈 화면</b><p>금고를 누르면 가계부, 반려동물 집을 누르면 반려동물로 바로 갑니다. 간단한 목록으로도 쓸 수 있습니다.</p></div></li>
-      </ol>
-      <p class="wsx-note">처음 공방을 열 때 고른 장인의 기본 세트를 받습니다. 크레딧은 현금이 아니며, 받는 조건은 운영 정책에 따릅니다.</p>
-    </div>
-  </div>
-</div></section>
 
 <!-- 플랜: 등급이 오를수록 움직임이 커집니다(입문 → 장인). 내용은 이용약관 제6조와 같습니다. -->
 <section class="s" id="plans"><div class="wrap">
