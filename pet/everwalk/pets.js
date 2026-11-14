@@ -88,19 +88,20 @@ function petMat(U, part, disp = 1) {
     sh.vertexShader = 'uniform mat4 uRest; uniform float uPart, uBodyY, uFur, uSm, uDisp; uniform vec4 uHead; varying vec3 vPP;\n' + sh.vertexShader
       .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
  if (uSm > .5 && uPart < 11.5) {
-   vec3 ppn = (uRest * vec4(position, 1.0)).xyz; bool hd = uPart > .5 && uPart < 3.5;
+   vec3 ppn = (uRest * vec4(position, 1.0)).xyz; bool hd = uPart > .5 && uPart < (uSm > 1.5 ? 2.5 : 3.5);
    vec3 cen = hd ? uHead.xyz : vec3(0., uBodyY, clamp(ppn.z, -.22, .22));
    float k = hd ? .42 : ((uPart < .5 || uPart > 8.5) ? .5 : .16);
    objectNormal = normalize(mix(objectNormal, normalize(transpose(mat3(uRest)) * normalize(ppn - cen + vec3(0., .015, 0.))), k));
  }`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
  vPP = (uRest * vec4(position,1.0)).xyz;
- if (uSm > .5 && uDisp > .5 && uPart < 11.5) { float nz = fract(sin(dot(floor(vPP * 110.), vec3(12.9898, 78.233, 37.719))) * 43758.5453); transformed += normalize(normal) * (nz - .5) * (.012 + .03 * uFur); }`);
+ if (uSm > .5 && uDisp > .5 && uPart < 11.5) { float nz = fract(sin(dot(floor(vPP * 110.), vec3(12.9898, 78.233, 37.719))) * 43758.5453); transformed += normalize(normal) * (nz - .5) * ((uSm < 1.5 ? .012 : 0.) + .03 * uFur); }`);
     sh.fragmentShader = FRAG_HEAD + '\n' + sh.fragmentShader
       .replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb = petColor();')
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n if (uSm > .5 && uSm < 1.5 && uPart < 11.5) { vec3 fq = vPP * vec3(260., 260., 90.); normal = normalize(normal + (vec3(vn(fq), vn(fq + 31.7), vn(fq + 73.1)) - .5) * (.15 + .32 * uFur)); }')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n { float fr = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 2.4); totalEmissiveRadiance += diffuseColor.rgb * fr * (.22 + uFur*.2) + vec3(.03); }');
   };
-  m.customProgramCacheKey = () => 'ewpet5';
+  m.customProgramCacheKey = () => 'ewpet6';
   return m;
 }
 
@@ -160,7 +161,7 @@ function eyes(ctx, head, hr, dirs, er, cfg, cat) {
     ctx.P(head, irisM, SPH, pos.clone().addScaledVector(d, er * .12).toArray(), [er, er * 1.04, er * .72]);
     ctx.P(head, pupilM, SPH, pos.clone().addScaledVector(d, er * .5).toArray(), cat ? [er * .36, er * .8, er * .32] : [er * .68, er * .7, er * .36]);
     const side = -Math.sign(x);
-    if (ctx.U.uSm.value > .5 || cfg.sp === 'dog' || cfg.sp === 'cat') ctx.E(head, PART.HEAD, pos.clone().add(new THREE.Vector3(0, er * .78, -er * .18)).toArray(), [er * 1.22, er * .52, er * .78]);
+    if (!['bird', 'turtle', 'lizard', 'fish'].includes(cfg.sp)) ctx.E(head, PART.HEAD, pos.clone().add(new THREE.Vector3(0, er * .78, -er * .18)).toArray(), [er * 1.22, er * .52, er * .78]);
     ctx.P(head, whiteB, SPH, pos.clone().addScaledVector(d, er * .8).add(new THREE.Vector3(side * er * .26, er * .3, 0)).toArray(), er * .17);
   });
 }
@@ -190,7 +191,8 @@ function tailChain(ctx, parent, type, F, pos) {
   for (let i = 0; i < T.n; i++) {
     const g = new THREE.Group(); g.position.y = i === 0 ? 0 : T.seg; g.rotation.x = i === 0 ? 0 : T.curl; cur.add(g);
     const r = lerp(T.r0, T.r1, T.n > 1 ? i / (T.n - 1) : 0) * (1 + (F - 1) * T.fl * 2);
-    ctx.E(g, i === T.n - 1 ? PART.TIP : PART.TAIL, [0, T.seg * .5, 0], [r, T.seg * .85 + r * .75, r]);
+    ctx.E(g, i === T.n - 1 ? PART.TIP : PART.TAIL, [0, T.seg * .5, 0], [r, T.seg * .95 + r * .8, r]);
+    if (i > 0) ctx.E(g, PART.TAIL, [0, 0, 0], r * .99);   /* (v3.18.18) 마디 사이를 메워 꼬리가 한 줄로 이어져 보이게 */
     segs.push(g); cur = g;
   }
   if (T.pom) ctx.E(cur, PART.TIP, [0, T.seg + .03, 0], .07 * F);
@@ -480,7 +482,7 @@ function buildRabbit(cfg, ctx, root) {
     E(b, PART.LEGU, [0, 0, 0], [.06 * F, .095 * F, .11 * F]); E(b, PART.PAW, [0, -.1, .05], [.035, .022, .1]); back.push(b);
   }
   E(body, PART.TIP, [0, .23, -.26], .05 * F);
-  ctx.U.uBodyY.value = .2; ctx.U.uHead.value.set(0, .34, .2, hr);
+  ctx.U.uSm.value = 1; ctx.U.uBodyY.value = .2; ctx.U.uHead.value.set(0, .34, .2, hr);
   const A = { torso: { parent: body, parts: [[[0, .2, -.06], [.17 * W * F, .17 * F, .2 * F]], [[0, .19, .08], [.13 * W * F, .14 * F, .14 * F]]] }, neck: { parent: body, p: [0, .27, .15], r: .085 * W, rx: -.7 }, top: { parent: head, y: hr * .9 * F, r: hr * F } };
   const halo = accessories(ctx, cfg, A);
   const mouth = new THREE.Object3D(); mouth.position.set(0, -hr * .6, hr * 1.1); head.add(mouth);
@@ -545,7 +547,7 @@ function buildRodent(cfg, ctx, root) {
     }
     body.add(im);
   }
-  ctx.U.uBodyY.value = bodyY; ctx.U.uHead.value.set(0, bodyY + .03, .13 * B, hr);
+  ctx.U.uSm.value = 1; ctx.U.uBodyY.value = bodyY; ctx.U.uHead.value.set(0, bodyY + .03, .13 * B, hr);
   const A = { torso: { parent: body, parts: [[[0, bodyY, 0], [.12 * W * F, .105 * F, .14 * B * F]]] }, neck: { parent: body, p: [0, bodyY + .02, .1 * B], r: .075 * W, rx: -.6 }, top: { parent: head, y: hr * .9, r: hr } };
   const halo = accessories(ctx, cfg, A);
   const mouth = new THREE.Object3D(); mouth.position.set(0, -hr * .45, hr * 1.2); head.add(mouth);
@@ -589,7 +591,7 @@ function buildBird(cfg, ctx, root) {
   E(tg, PART.TAIL, [0, 0, -.1], [.045, .012, .14]);
   const legM = std('#c8a8a0', .6);
   for (const s of [-1, 1]) { P(body, legM, SPH, [s * .035, .05, .02], [.009, .05, .009]); P(body, legM, SPH, [s * .035, .006, .04], [.012, .006, .03]); }
-  ctx.U.uBodyY.value = .2; ctx.U.uHead.value.set(0, .35, .07, hr); ctx.U.uSp.value = 1;
+  ctx.U.uSm.value = 2; ctx.U.uBodyY.value = .2; ctx.U.uHead.value.set(0, .35, .07, hr); ctx.U.uSp.value = 1;
   const A = { neck: null, top: { parent: head, y: hr * .9, r: hr } };
   const halo = accessories(ctx, cfg, A);
   const mouth = new THREE.Object3D(); mouth.position.set(0, -hr * .2, hr * 1.3); head.add(mouth);
@@ -624,7 +626,7 @@ function buildTurtle(cfg, ctx, root) {
   const legs = [];
   for (const [sx, sz] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) { const g = new THREE.Group(); g.position.set(sx * .16 * W, .08, sz * .16); body.add(g); E(g, PART.LEGL, [sx * .02, -.04, 0], [.045, .05, .055]); legs.push(g); }
   E(body, PART.TAIL, [0, .08, -.28], [.02, .02, .05]);
-  ctx.U.uBodyY.value = .1; ctx.U.uHead.value.set(0, .11, .32, hr); ctx.U.uSp.value = 2;
+  ctx.U.uSm.value = 2; ctx.U.uBodyY.value = .1; ctx.U.uHead.value.set(0, .11, .32, hr); ctx.U.uSp.value = 2;
   const halo = accessories(ctx, cfg, { neck: null, top: { parent: body, y: .26, r: .1 } });
   const mouth = new THREE.Object3D(); mouth.position.set(0, -.01, .12); head.add(mouth);
   const st = { ph: 0 };
@@ -661,7 +663,7 @@ function buildLizard(cfg, ctx, root) {
   }
   const tail = tailChain(ctx, body, 'straight', 1, [0, .075, -.19 * B]);
   if (tail) { tail.base.rotation.x = -Math.PI / 2 - .05; tail.segs.forEach((s, i) => { s.scale.setScalar(1.9 - i * .15); s.rotation.x = .02; }); }
-  ctx.U.uBodyY.value = .08; ctx.U.uHead.value.set(0, .09, .25 * B, hr);
+  ctx.U.uSm.value = 2; ctx.U.uBodyY.value = .08; ctx.U.uHead.value.set(0, .09, .25 * B, hr);
   const halo = accessories(ctx, cfg, { neck: null, top: { parent: head, y: hr * .7, r: hr } });
   const mouth = new THREE.Object3D(); mouth.position.set(0, -.02, hr * 1.6); head.add(mouth);
   const st = { ph: 0 };
@@ -695,7 +697,7 @@ function buildFish(cfg, ctx, root) {
   for (const s of [-1, 1]) fins.push(P(body, fm, SPH, [s * .06, -.04, .05], [.004, .035, .05], [.3, 0, s * .6]));
   if (long) P(body, fm, SPH, [0, -.1, -.03], [.004, .07, .09], [.4, 0, 0]);
   const bubble = P(root, bubbleM, SPH, [0, 0, 0], .28);
-  ctx.U.uBodyY.value = 0; ctx.U.uHead.value.set(0, 0, .1, .06); ctx.U.uSp.value = 3;
+  ctx.U.uSm.value = 2; ctx.U.uBodyY.value = 0; ctx.U.uHead.value.set(0, 0, .1, .06); ctx.U.uSp.value = 3;
   const halo = accessories(ctx, cfg, { neck: null, top: { parent: body, y: .09, r: .06 } });
   const mouth = new THREE.Object3D(); mouth.position.set(0, -.01, .17); body.add(mouth);
   const update = (dt, spd, t, o, size) => {
