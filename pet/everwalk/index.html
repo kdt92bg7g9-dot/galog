@@ -172,6 +172,19 @@ input[type=date]{height:46px;border-radius:12px;border:1px solid rgba(38,48,58,.
 #dialog .box h3{margin:0;font-size:17px}
 #dialog .box .r{display:flex;gap:8px;justify-content:flex-end}
 #dialog a{color:var(--acc)}
+/* 온기 · 모두의 하늘 (v3.18.8) */
+#warmPill{cursor:pointer;font:inherit;color:inherit;gap:6px}
+#warmPill svg{color:#ff8fa3}
+#warmPill.bump{animation:wbump .5s ease}
+@keyframes wbump{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){#warmPill.bump{animation:none}}
+#dialog .skybar{height:12px;border-radius:999px;background:rgba(38,48,58,.1);overflow:hidden;margin:6px 0 4px}
+#dialog .skybar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#ff9b9b,#ffd48a,#a4e6a0,#8fd2ff,#cfa6ff)}
+#dialog .wv{font-size:17px}
+#dialog .lanrow{display:flex;gap:6px;margin:4px 0 6px}
+#dialog .lanrow input{flex:1;min-width:0;min-height:40px;border-radius:12px;border:1px solid rgba(38,48,58,.18);padding:0 12px;font:inherit;font-size:14px}
+#dialog .mkchk{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.55;color:var(--ink2);margin-top:6px}
+#dialog .mkchk input{width:20px;height:20px;flex:0 0 auto;margin-top:1px}
 /* 친구·선물·공동 보호자 (v3.18.4) */
 #friendBtn{position:relative}
 #friendDot{position:absolute;top:3px;right:3px;width:9px;height:9px;border-radius:50%;background:#ffd97a;box-shadow:0 0 0 2px rgba(30,40,60,.5)}
@@ -260,6 +273,7 @@ input[type=date]{height:46px;border-radius:12px;border:1px solid rgba(38,48,58,.
           <div class="field"><label for="dFamily">가족이 된 날</label><input id="dFamily" type="date"></div>
         </div>
         <div class="field"><label for="dRainbow">무지개 다리를 건넌 날</label><input id="dRainbow" type="date"></div>
+        <p class="hint hidden" id="ageLine" aria-live="polite"></p>
         <div class="field"><span class="lab">성격 (여러 개 고를 수 있습니다)</span><div class="chips" id="persona"></div></div>
         <div class="field"><label for="likes">좋아하던 것</label><input id="likes" type="text" maxlength="40" placeholder="예: 창가 햇볕, 공 놀이" autocomplete="off"></div>
         <div class="field"><label for="intro">소개 한마디</label><textarea id="intro" maxlength="100" rows="3" placeholder="예: 산책을 제일 좋아하던 우리 집 막내입니다"></textarea></div>
@@ -292,7 +306,7 @@ input[type=date]{height:46px;border-radius:12px;border:1px solid rgba(38,48,58,.
 
 <div id="hud" class="screen hidden">
   <div class="topbar">
-    <div style="display:flex;gap:8px"><div class="pill"><i class="dot"></i>무지개 들판</div><div class="pill hidden" id="treatPill">찾은 간식 <b id="treatN">0</b>/<span id="treatT">5</span></div></div>
+    <div style="display:flex;gap:8px"><div class="pill"><i class="dot"></i>무지개 들판</div><button class="pill" id="warmPill" type="button" aria-label="온기와 모두의 하늘 보기" data-ds-new="2026-11-14"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.2C1 8.3 3.2 5 6.6 5c2 0 3.6 1.1 4.4 2.6h2C13.8 6.1 15.4 5 17.4 5 20.8 5 23 8.3 21.5 11.8 19.5 16.4 12 21 12 21z"/></svg>온기 <b id="warmN">0</b></button><div class="pill hidden" id="treatPill">찾은 간식 <b id="treatN">0</b>/<span id="treatT">5</span></div></div>
     <div class="right">
       <div class="pill" title="함께 걷는 사람"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span id="peopleN">1</span></div>
       <button class="icon hidden" id="friendBtn" type="button" aria-label="친구와 공동 보호자"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.8-3.4 3.2-5.2 6-5.2s5.2 1.8 6 5.2"/><path d="M16 4.6a3.2 3.2 0 0 1 0 6.3M18 14.9c1.6.7 2.6 2.4 3 5.1"/></svg><i id="friendDot" class="hidden"></i></button>
@@ -334,7 +348,8 @@ input[type=date]{height:46px;border-radius:12px;border:1px solid rgba(38,48,58,.
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
 <script src="/datasmith-guard.js?v=28692a3c87"></script>
-<script src="/pet/everwalk/data.js?v=e07f1f2a68"></script>
-<script type="module" src="/pet/everwalk/app.js?v=b98887bf38"></script>
+<script src="/datasmith-webpush.js?v=a699e10408" defer></script>
+<script src="/pet/everwalk/data.js?v=62670fdc7f"></script>
+<script type="module" src="/pet/everwalk/app.js?v=796aacfc1d"></script>
 </body>
 </html>

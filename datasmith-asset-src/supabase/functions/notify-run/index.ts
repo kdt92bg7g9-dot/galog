@@ -24,7 +24,7 @@ const VAPID_SUBJ = 'mailto:admin@datasmith.co.kr';
 const SVC_LABEL = { asset: "Asset", pet: "Pet", cv: "CV", business: "Business", workout: "Workout", envelope: "Envelope", os: "내 계정" };
 const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 // 광고성(마케팅) 알림: 마케팅 정보 수신에 동의한 이용자에게만 이메일로 보내고, 메일에 수신 거부 링크를 넣습니다(정보통신망법 제50조).
-const MARKETING = { "os:team.announced": 1, "os:engage.goal": 1, "os:engage.comeback": 1 };
+const MARKETING = { "os:team.announced": 1, "os:engage.goal": 1, "os:engage.comeback": 1, "pet:everwalk.sky": 1, "pet:everwalk.miss": 1 };   // Everwalk 별빛 무지개·오랜만 안내(sql/1146)
 const SITE = "https://datasmith.co.kr";
 function notifMail(n, svc, unsub) {
   const label = SVC_LABEL[svc] || "DATASMITH";
@@ -82,6 +82,8 @@ Deno.serve(async (req: Request) => {
 
     // 사용 목표 알림 생성(sql/1060): 금요일 목표 남음 · 7일 이상 쉼. 함수가 없거나 실패해도 아래 발송은 그대로 진행
     try { const eg = await sb.rpc("engage_due_notifications"); if (!eg.error && typeof eg.data === "number") summary.engage = eg.data; } catch (e) { /* 무시 */ }
+    // Everwalk 별빛 무지개·오랜만 안내 알림 생성(sql/1146): 함수가 아직 없거나 실패해도 아래 발송은 그대로 진행
+    try { const ew = await sb.rpc("everwalk_due_notifications"); if (!ew.error && typeof ew.data === "number") summary.everwalk = ew.data; } catch (e) { /* 무시 */ }
 
     const { data: rows, error } = await sb.from((P + "notifications"))
       .select("*").or("emailed_at.is.null,pushed_at.is.null")
@@ -149,7 +151,7 @@ Deno.serve(async (req: Request) => {
             const { data: subs } = await sb.from((P + "push_subs")).select("*").eq("user_id", n.user_id);
             for (const s of subs || []) {
               try {
-                await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth_key } }, JSON.stringify({ title: n.title || "DATASMITH", body: n.body || "", url: n.url || "/" }), { TTL: 6 * 3600 });
+                await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth_key } }, JSON.stringify(MARKETING[svc + ":" + evt] ? { title: "(광고) " + (n.title || "DATASMITH"), body: (n.body || "") + "\n수신 거부: DATASMITH 내 계정 › 알림 설정", url: n.url || n.href || "/" } : { title: n.title || "DATASMITH", body: n.body || "", url: n.url || n.href || "/" }), { TTL: 6 * 3600 });
                 summary.push_sent = (summary.push_sent || 0) + 1;
               } catch (e) {
                 if (e && (e.statusCode === 404 || e.statusCode === 410)) { await sb.from((P + "push_subs")).delete().eq("endpoint", s.endpoint); summary.push_gone = (summary.push_gone || 0) + 1; }

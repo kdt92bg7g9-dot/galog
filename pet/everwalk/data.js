@@ -523,6 +523,8 @@
   };
   /* 선물을 받은 아이의 말 — 아이 말이라 반말, 느낌표·이모지 없음. {from} 보낸 사람, {item} 선물 */
   var GIFT_THANKS = ['선물 받았어. {item}. {from} 님한테 고맙다고 전해 줘.', '{from} 님이 준 {item}. 나 지금 꼬리가 멈추지 않아.', '이거 봐, {item}. 우리 같이 구경하자.', '{item} 너무 좋아. {from} 님도 여기 자주 왔으면 좋겠어.'];
+  /* (v3.18.8) 온기가 쌓일 때 아이가 하는 말 — 아이 말이라 반말, 느낌표·이모지 없음 */
+  var WARM_LINES = ['오늘도 와 줘서 고마워.', '너랑 있으면 마음이 따뜻해져.', '우리 이렇게 천천히 계속 걷자.', '나 여기서 잘 지내. 걱정하지 마.', '네 목소리 들으니까 꼬리가 멈추지 않아.', '우리 같이 있던 시간, 하나도 안 잊었어.', '다음에도 이 길에서 기다릴게.'];
   var SNACKS = {
     dog: ['고구마', '닭가슴살', '치즈', '사과', '당근', '육포', '소고기', '연어', '블루베리', '수박', '단호박', '우유 껌', '오리고기', '양배추'],
     cat: ['연어', '참치', '닭가슴살', '짜 먹는 간식', '가다랑어포', '새우', '치즈', '캣닢'],
@@ -596,5 +598,5 @@
   var QUICK = ['보고 싶었어', '미안해', '사랑해', '잘 지내?', '이제 안 아파?', '고마워', '다시 만나자', '새 친구가 생겼어'];
 
   window.EW = { SPECIES: SPECIES, ORDER: ORDER, LIST: LIST, PATS: PATS, WHITES: WHITES, EARS: EARS, TAILS: TAILS, EXTRAS: EXTRAS, ACCS: ACCS, NECKS: NECKS, CLOTHES: CLOTHES, CALLS: CALLS,
-    parse: parse, resolve: resolve, TALK: TALK, PLAYS: PLAYS, PLAY_NAME: PLAY_NAME, PERSONA: PERSONA, SNACKS: SNACKS, GIFT_TOYS: GIFT_TOYS, GIFT_THANKS: GIFT_THANKS, SNACK_COL: SNACK_COL, FALLBACK: FALLBACK, AMBIENT: AMBIENT, EVENTS: EVENTS, QUICK: QUICK };
+    parse: parse, resolve: resolve, TALK: TALK, PLAYS: PLAYS, PLAY_NAME: PLAY_NAME, PERSONA: PERSONA, SNACKS: SNACKS, WARM_LINES: WARM_LINES, GIFT_TOYS: GIFT_TOYS, GIFT_THANKS: GIFT_THANKS, SNACK_COL: SNACK_COL, FALLBACK: FALLBACK, AMBIENT: AMBIENT, EVENTS: EVENTS, QUICK: QUICK };
 })();

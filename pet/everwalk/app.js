@@ -593,6 +593,7 @@ function tickBall(dt) {
 function setBusy(b) { document.querySelectorAll('#actions button').forEach(x => { if (x.dataset.a !== 'talk') x.disabled = b; }); }
 function act(a) {
   if (state !== 'walk' || !myPet) return; Snd.init();
+  warmAdd(a === 'call' ? 1 : a === 'ball' || a === 'pet' ? 2 : 0);
   if (a === 'ball') {
     const fx = Math.sin(player.head), fz = Math.cos(player.head), p = rand(8, 10.5);
     ball.pos.set(player.pos.x + fx * .4, player.pos.y + 1.4, player.pos.z + fz * .4); ball.vel.set(fx * p, 5.8, fz * p); ball.held = false; ball.idle = 0; ball.mesh.visible = true; ball.kind = 'ball';
@@ -654,7 +655,7 @@ function comeFor(after) { const d = myPet; clearPose(d); d.after = after; d.mode
 function doAct(k) {
   if (state !== 'walk' || !myPet) return; Snd.init();
   if (k === 'snack') { showSnacks(); return; }
-  closePlay();
+  closePlay(); if (k !== 'call') warmAdd(2);
   if (k === 'photo') { snapNow = true; Snd.bell(1318, .03); setTimeout(() => petSay(pickLine('ph', EW.EVENTS.photo), 3500), 600); return; }
   if (!petReady() && k !== 'call') { toast('지금 하고 있는 놀이가 끝나면 다시 눌러 주시길 바랍니다.'); return; }
   if (k === 'call') { act('call'); return; }
@@ -684,7 +685,7 @@ function snackMesh(name) {
 }
 function giveSnack(name, fav) {
   if (!petReady()) { toast('지금 하고 있는 놀이가 끝나면 다시 눌러 주시길 바랍니다.'); return; }
-  if (held) scene.remove(held); held = snackMesh(name); held.userData = { name, fav: fav || name === P.talk.snack };
+  warmAdd(2); if (held) scene.remove(held); held = snackMesh(name); held.userData = { name, fav: fav || name === P.talk.snack };
   comeFor('eat');
 }
 function arrive(d) {
@@ -820,6 +821,7 @@ function cardHTML(c, owner, photoUrl) {
   if (k.b) lines.push('태어난 날 ' + fmtD(k.b));
   if (k.f) lines.push('가족이 된 날 ' + fmtD(k.f));
   if (k.r) lines.push('무지개 다리를 건넌 날 ' + fmtD(k.r));
+  lines.push(...ageLines(c));
   const yrs = yearsBetween(k.f || k.b, k.r); if (yrs) lines.push('함께한 시간 약 ' + (yrs >= 1 ? Math.round(yrs) + '년' : Math.max(1, Math.round(yrs * 12)) + '개월'));
   return `<div class="pcard">${photoUrl ? `<img class="ph" alt="${esc(c.name || '')} 사진" src="${photoUrl}">` : `<div class="ph" id="cardPh" style="display:${c.hasPhoto ? 'block' : 'none'}"></div>`}
     <div><div class="nm">${esc(c.name || '이름 없는 아이')}</div><div class="meta">${meta}${owner ? ' · 보호자 ' + esc(owner) : ''}</div></div>
@@ -851,6 +853,7 @@ function patPet(pet) {
   if (o.kind === 'cg' && Math.hypot(pet.pos.x - player.pos.x, pet.pos.z - player.pos.z) > 5) { pet.mode = 'follow'; }
   const dd = Math.hypot(pet.pos.x - player.pos.x, pet.pos.z - player.pos.z);
   if (dd > 5) { toast('조금 더 가까이 가서 쓰다듬어 주시길 바랍니다.'); return; }
+  warmAdd(1);
   player.head = Math.atan2(pet.pos.x - player.pos.x, pet.pos.z - player.pos.z); player.m.arms[1].rotation.x = -1.2;
   pet.face(player.pos.x, player.pos.z, 1); pet.sitting = true; pet.happy = 3; pet.hop(2.4);
   for (let i = 0; i < 5; i++) setTimeout(() => heart(pet.pos.x, pet.pos.y + pet.m.labelH, pet.pos.z), i * 180);
@@ -874,9 +877,11 @@ canvas.addEventListener('pointerup', e => {
   const all = [...myPets, ...cgPets, ...publicPets, ...npcs]; for (const r of remotes.values()) all.push(...r.pets);
   const roots = all.filter(d => d.visible !== false && d.m.root.visible).map(d => d.m.root);
   for (const r of remotes.values()) if (r.person && r.person.m.root.visible) roots.push(r.person.m.root);
+  for (const L of skyLan) roots.push(L.g);
   _ndc.set(e.clientX / W * 2 - 1, -(e.clientY / H) * 2 + 1); raycaster.setFromCamera(_ndc, camera);
   const hit = raycaster.intersectObjects(roots, true)[0]; if (!hit) return;
-  let o = hit.object; while (o && !(o.userData && (o.userData.petRef || o.userData.remoteRef))) o = o.parent;
+  let o = hit.object; while (o && !(o.userData && (o.userData.petRef || o.userData.remoteRef || o.userData.lanRef))) o = o.parent;
+  if (o && o.userData.lanRef) { showLantern(o.userData.lanRef); return; }
   if (o && o.userData.remoteRef) showPerson(o.userData.remoteRef); else if (o) showCard(o.userData.petRef);
 });
 /* 프로필 카드 입력 */
@@ -884,10 +889,11 @@ function buildCardUI() {
   const c = P.pet.card || (P.pet.card = { g: '', b: '', f: '', r: '', ps: [], lk: '', in: '' });
   chips($('#gender'), [['m', '남아'], ['f', '여아'], ['u', '모름']], v => c.g === v, v => { c.g = v; saveLocal(); });
   chips($('#persona'), EW.PERSONA.map(x => [x, x]), v => (c.ps || []).includes(v), v => { const set = new Set(c.ps || []); set.has(v) ? set.delete(v) : set.size < 6 && set.add(v); c.ps = [...set]; saveLocal(); }, true);
-  $('#dBirth').value = c.b || ''; $('#dFamily').value = c.f || ''; $('#dRainbow').value = c.r || ''; $('#likes').value = c.lk || ''; $('#intro').value = c.in || '';
+  $('#dBirth').value = c.b || ''; $('#dFamily').value = c.f || ''; $('#dRainbow').value = c.r || ''; setTimeout(updAgeLine, 0); $('#likes').value = c.lk || ''; $('#intro').value = c.in || '';
   const pv = $('#photoPrev'); if (P.pet.photo) { pv.src = P.pet.photo; pv.classList.remove('hidden'); $('#photoDel').classList.remove('hidden'); } else { pv.classList.add('hidden'); pv.removeAttribute('src'); $('#photoDel').classList.add('hidden'); }
   $('#isPublic').checked = !!P.isPublic;
 }
+[['#dBirth', 'b'], ['#dFamily', 'f'], ['#dRainbow', 'r']].forEach(([id, k]) => $(id).addEventListener('change', () => setTimeout(updAgeLine, 0)));
 [['#dBirth', 'b'], ['#dFamily', 'f'], ['#dRainbow', 'r']].forEach(([id, k]) => $(id).addEventListener('change', e => { P.pet.card = P.pet.card || {}; P.pet.card[k] = /^\d{4}-\d{2}-\d{2}$/.test(e.target.value) ? e.target.value : ''; saveLocal(); }));
 $('#likes').addEventListener('input', e => { P.pet.card = P.pet.card || {}; P.pet.card.lk = e.target.value.slice(0, 40); saveLocal(); });
 $('#intro').addEventListener('input', e => { P.pet.card = P.pet.card || {}; P.pet.card.in = e.target.value.slice(0, 100); saveLocal(); });
@@ -1028,7 +1034,7 @@ function sendChat(text) {
   text = String(text || '').trim().slice(0, 80); if (!text) return;
   if (bad(text)) { toast('들판을 함께 걷는 분들을 위해 욕설·야한 말·비방은 보낼 수 없습니다. 다른 말로 적어 주시길 바랍니다.', 4200); return; }
   if (chatTo === 'all') { $('#chatIn').value = ''; logLine(text, 'me'); showMyMsg(text, 7000); if (chanReady && remotes.size) chan.send({ type: 'broadcast', event: 'talk', payload: { id: myId, t: text } }).catch(() => { }); else toast('지금 들판에 함께 있는 사람이 없습니다. 말풍선은 내 화면에만 보입니다.', 3800); return; }
-  $('#chatIn').value = ''; lastUserText = text;
+  $('#chatIn').value = ''; lastUserText = text; warmAdd(1);
   logLine(text, 'me'); showMyMsg(text, 6000);
   const typing = logLine('…', 'pet typing');
   const reply = petReply(text);
@@ -1042,7 +1048,7 @@ $('#lanternBtn').addEventListener('click', () => {
   const t = lastUserText || $('#chatIn').value.trim(); if (!t) { toast('먼저 하고 싶은 말을 보내 주시길 바랍니다.'); return; }
   if (bad(t)) return;
   lastMsg = { s: t.slice(0, 60), st: Date.now() }; showMyMsg(t, 10000);
-  releaseLantern(player.pos.x, player.pos.y + 1.8, player.pos.z); Snd.sparkle(); toast('등불을 띄웠습니다'); broadcastSay();
+  releaseLantern(player.pos.x, player.pos.y + 1.8, player.pos.z); Snd.sparkle(); broadcastSay(); skyLantern(t, false);
 });
 $('#sndBtn').addEventListener('click', () => { Snd.init(); Snd.toggle(); });
 $('#editBtn').addEventListener('click', () => toSetup());
@@ -1241,10 +1247,11 @@ function toWalk() {
     joinTogether(); if (chanReady) trackMe(); fade(false);
   }, 800);
 }
-function enterWalkHUD() { state = 'walk'; updateSaveBar(); $('#hud').classList.remove('hidden'); buildPetSwitch(); setBusy(false); setTimeout(flushGifts, 1500); spawnCg(); $('#hint').style.opacity = 1; setTimeout(() => $('#hint').style.opacity = 0, 6000); }
+function enterWalkHUD() { state = 'walk'; updateSaveBar(); warmVisit(); updWarmPill(); loadSky(); loadLanterns(); $('#hud').classList.remove('hidden'); buildPetSwitch(); setBusy(false); setTimeout(flushGifts, 1500); spawnCg(); $('#hint').style.opacity = 1; setTimeout(() => $('#hint').style.opacity = 0, 6000); }
 $('#goSetup').addEventListener('click', e => { e.stopPropagation(); Snd.init(); toSetup(); });
 $('#goWalk').addEventListener('click', () => { Snd.init(); toWalk(); });
 $('#friendBtn').addEventListener('click', () => openFriends());
+$('#warmPill').addEventListener('click', () => openSky());
 
 /* ---------------- 함께 걷기 (실시간) ---------------- */
 let chan = null, chanReady = false, myId = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2)).slice(0, 18), lastSent = 0;
@@ -1365,6 +1372,7 @@ async function socialInit() {
   social.ok = true;
   await Promise.all([refreshFriends(), refreshCg()]);
   await loadGifts(); if (state === 'walk') { flushGifts(); spawnCg(); }
+  warmSync(); setTimeout(() => askNotify(false), 60000);
   clearInterval(social.timer);
   social.timer = setInterval(() => { if (document.visibilityState === 'visible' && social.ok) sb.rpc('everwalk_touch').then(() => { }, () => { }); }, 240000);
 }
@@ -1388,7 +1396,7 @@ async function addFriend(pub, nick) {
   try { const { data, error } = await sb.rpc('everwalk_friend_request', { p_pub: pub }); if (error) { toast(isMfaErr(error) ? '2단계 인증을 마쳐야 친구를 맺을 수 있습니다.' : '친구 요청을 보내지 못했습니다. 다시 눌러 주시길 바랍니다.', 4200); return; } res = data || {}; } catch (e) { return; }
   const n = String(nick || '상대').slice(0, 14), w = res.why;
   const msg = { sent: n + '님에게 친구 요청을 보냈습니다. 상대가 수락하면 친구가 됩니다.', accepted: n + '님과 친구가 되었습니다.', already: '이미 친구입니다.', pending: '이미 친구 요청을 보냈습니다. 상대의 수락을 기다리는 중입니다.', need_save: '먼저 「저장하기」로 계정에 저장해 주시길 바랍니다.', none: '상대가 아직 계정에 저장하지 않아 친구를 맺을 수 없습니다.', self: '내 계정입니다.', limit: '오늘 보낼 수 있는 친구 요청 수를 넘었습니다. 내일 다시 해 주시길 바랍니다.' }[w] || '친구 요청을 보내지 못했습니다.';
-  toast(msg, 4400); Snd.bell(880, .02);
+  toast(msg, 4400); Snd.bell(880, .02); if (w === 'sent' || w === 'accepted') setTimeout(() => askNotify(false), 4600);
   if (chanReady && (w === 'sent' || w === 'accepted')) chan.send({ type: 'broadcast', event: 'friend', payload: { to: pub, n: P.me.nick, w } }).catch(() => { });
   refreshFriends();
 }
@@ -1444,7 +1452,7 @@ async function sendGift(f, pi, item, kind) {
   try { const r = await sb.rpc('everwalk_gift_send', { p_pub: f.pub, p_pet: pi, p_item: item, p_kind: kind }); if (r.error) { toast('선물을 보내지 못했습니다. 다시 눌러 주시길 바랍니다.'); return false; } d = r.data || {}; } catch (e) { return false; }
   if (!d.ok) { toast(d.why === 'limit' ? '오늘 보낼 수 있는 선물 수를 넘었습니다. 내일 다시 보내 주시길 바랍니다.' : d.why === 'not_friend' ? '친구에게만 선물할 수 있습니다.' : '선물을 보내지 못했습니다. 다시 눌러 주시길 바랍니다.', 4200); return false; }
   const pn = (f.pets[pi] && f.pets[pi].name) || '친구의 아이';
-  toast(pn + '에게 「' + item + '」 선물을 보냈습니다', 3600); Snd.sparkle();
+  toast(pn + '에게 「' + item + '」 선물을 보냈습니다', 3600); Snd.sparkle(); warmAdd(3); askNotify(false);
   const r = onlineBy(f.pub), dd = r && r.pets[pi];
   if (dd) { dd.hop(2.4); dd.happy = 3; for (let i = 0; i < 5; i++) setTimeout(() => heart(dd.pos.x, dd.pos.y + dd.m.labelH, dd.pos.z), i * 160); }
   if (chanReady) chan.send({ type: 'broadcast', event: 'gift', payload: { to: f.pub } }).catch(() => { });
@@ -1521,13 +1529,214 @@ async function openFriends() {
   function reopen() { const c = $('#dlgR button'); c && c.click(); setTimeout(openFriends, 60); }
 }
 
+
+/* ---------------- 나이 · 사람 나이 (대략) ---------------- */
+function monthsBetween(a, b) { const x = new Date(a + 'T00:00:00'), y = b ? new Date(b + 'T00:00:00') : new Date(); let m = (y.getFullYear() - x.getFullYear()) * 12 + (y.getMonth() - x.getMonth()); if (y.getDate() < x.getDate()) m--; return m; }
+function ageWord(m) { const y = Math.floor(m / 12), r = m % 12; if (y < 1) return Math.max(1, m) + '개월'; return y < 3 && r ? `${y}살 ${r}개월` : `${y}살`; }
+/* 강아지·고양이에 흔히 쓰는 환산: 첫 해 15살, 둘째 해 24살, 그 뒤로 해마다 고양이 4살 · 강아지는 몸 크기에 따라 4·5·6살 */
+function humanAge(c, m) {
+  if (!['dog', 'cat'].includes(c.sp) || m < 1) return null;
+  const y = m / 12; let k = 4;
+  if (c.sp === 'dog') { const z = (+c.s || .85) * (+c.size || 1); k = z < .75 ? 4 : z < 1 ? 5 : 6; }
+  return Math.max(1, Math.round(y <= 1 ? 15 * y : y <= 2 ? 15 + 9 * (y - 1) : 24 + k * (y - 2)));
+}
+function ageLines(c) {
+  const k = c.card || {}; if (!k.b) return [];
+  const out = [], hn = m => { const h = humanAge(c, m); return h ? ` · 사람 나이로 약 ${h}살` : ''; };
+  if (k.r && k.r >= k.b) { const m1 = monthsBetween(k.b, k.r), m2 = monthsBetween(k.b); if (m1 >= 0) out.push(`무지개 다리를 건널 때 ${ageWord(m1)}${hn(m1)}`); if (m2 > m1 + 11) out.push(`지금이었다면 ${ageWord(m2)}${hn(m2)}`); }
+  else { const m = monthsBetween(k.b); if (m >= 0) out.push(`지금 ${ageWord(m)}${hn(m)}`); }
+  return out;
+}
+function updAgeLine() {
+  const el = $('#ageLine'); if (!el) return;
+  const l = ageLines(P.pet); el.classList.toggle('hidden', !l.length);
+  el.innerHTML = l.map(esc).join('<br>') + (['dog', 'cat'].includes(P.pet.sp) && l.length ? '<br><span style="opacity:.8">사람 나이는 강아지·고양이에 흔히 쓰는 환산 기준으로 낸 대략의 값입니다(강아지는 몸 크기에 따라 다릅니다).</span>' : '');
+}
+
+/* ---------------- 온기 — 레벨·순위 없이, 아이와 함께한 행동마다 조금씩 쌓입니다 ----------------
+   쓰다듬기·공·간식·함께 하기 2 · 이름 부르기·말 걸기·다른 아이 쓰다듬기 1 · 걷기 40걸음쯤마다 1 · 선물 3 · 마음 등불 5 · 그날 처음 들어오면 5 (하루 300까지)
+   저장한 사람은 서버(sql/1146)에도 쌓여 「모두의 하늘」에 함께 모입니다. 저장하지 않은 사람은 이 기기에만 쌓입니다. */
+const WARM_KEY = 'everwalk-warm-v1';
+const warm = (() => { try { const v = JSON.parse(localStorage.getItem(WARM_KEY) || 'null'); if (v && typeof v === 'object') return { total: +v.total || 0, pets: v.pets && typeof v.pets === 'object' ? v.pets : {}, day: String(v.day || ''), today: +v.today || 0, first: String(v.first || '') }; } catch (e) { } return { total: 0, pets: {}, day: '', today: 0, first: '' }; })();
+const warmPend = {}; let warmWalk = 0, warmOff = false;
+const kstDay = () => new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
+const WARM_MS = [10, 30, 50, 100, 150, 200, 300, 500, 700, 1000];
+const isMissingFn = e => !!e && (e.code === 'PGRST202' || /schema cache|does not exist|Could not find/i.test(String(e.message || '')));
+function warmSave() { try { localStorage.setItem(WARM_KEY, JSON.stringify(warm)); } catch (e) { } }
+function petWarm(i) { return Math.max(0, +warm.pets[i] || 0); }
+function nextMs(v) { for (const m of WARM_MS) if (m > v) return m; return Math.floor(v / 500) * 500 + 500; }
+function warmAdd(n) {
+  if (state !== 'walk' || !myPet || !(n > 0)) return;
+  const d = kstDay(); if (warm.day !== d) { warm.day = d; warm.today = 0; }
+  if (warm.today >= 300) return;
+  n = Math.min(n, 300 - warm.today);
+  const i = clamp(P.cur || 0, 0, 4), before = petWarm(i), ms = nextMs(before);
+  warm.total += n; warm.today += n; warm.pets[i] = before + n; warmSave();
+  warmPend[i] = (warmPend[i] || 0) + n;
+  updWarmPill(true);
+  if (before + n >= ms) warmMilestone(ms);
+}
+function warmVisit() { const d = kstDay(); if (warm.first !== d) { warm.first = d; warmSave(); setTimeout(() => warmAdd(5), 2500); } }
+function warmMilestone(ms) {
+  const n = P.pet.name || '우리 아이';
+  setTimeout(() => {
+    caption(`${n}${jong(n) ? '과' : '와'} 나눈 온기가 ${ms.toLocaleString('ko-KR')}이 되었습니다`, 3800);
+    if (myPet) { myPet.hop(2.6); myPet.happy = 3; for (let k = 0; k < 5; k++) setTimeout(() => heart(myPet.pos.x, myPet.pos.y + myPet.m.labelH, myPet.pos.z), k * 140); }
+    petSay(pick(EW.WARM_LINES || ['고마워.']), 6000); Snd.sparkle();
+  }, 700);
+}
+function updWarmPill(bump) {
+  const el = $('#warmN'); if (!el) return;
+  el.textContent = petWarm(clamp(P.cur || 0, 0, 4)).toLocaleString('ko-KR');
+  if (bump) { const p = $('#warmPill'); p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump'); }
+}
+async function warmFlush() {
+  if (warmOff || !sb || !myFp()) return;
+  const k = Object.keys(warmPend).find(x => warmPend[x] > 0); if (k === undefined) return;
+  const n = Math.min(warmPend[k], 30);
+  try {
+    const { data, error } = await sb.rpc('everwalk_warm_add', { p_n: n, p_pet: +k });
+    if (error) { if (isMissingFn(error)) warmOff = true; return; }
+    warmPend[k] = Math.max(0, warmPend[k] - n);
+    if (data && data.sky) setSky(data.sky);
+  } catch (e) { }
+}
+setInterval(warmFlush, 7000);
+async function warmSync() {
+  if (warmOff || !sb || !myFp()) return;
+  try {
+    const { data, error } = await sb.rpc('everwalk_warm_get');
+    if (error) { if (isMissingFn(error)) warmOff = true; return; }
+    if (data && +data.total > warm.total) { warm.total = +data.total; for (const k in (data.pets || {})) warm.pets[k] = Math.max(petWarm(k), +data.pets[k] || 0); warmSave(); updWarmPill(); }
+  } catch (e) { }
+}
+
+/* ---------------- 모두의 하늘 — 경쟁 없이, 모든 보호자의 온기가 한 하늘에 모입니다 ---------------- */
+const skyS = { total: 0, goal: 3000, people: 0, lit: false, lanterns: 0, ok: false };
+let skyOff = false, lanOff = false, skyLanList = [];
+const skyLan = [];
+const starBow = (() => {
+  const N = 1100, pos = new Float32Array(N * 3), col = new Float32Array(N * 3), c = new THREE.Color(), w = new THREE.Color('#ffffff');
+  for (let i = 0; i < N; i++) { const band = i % 7, a = Math.random() * Math.PI, r = 113 - band * 2.3 + (Math.random() - .5) * 1.4; pos[i * 3] = Math.cos(a) * r; pos[i * 3 + 1] = Math.sin(a) * r; pos[i * 3 + 2] = (Math.random() - .5) * 2; c.set(RB[band]).lerp(w, .4); col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const m = new THREE.PointsMaterial({ size: 2.4, map: glowTex, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false, opacity: .9 });
+  const p = new THREE.Points(g, m); p.position.set(-10, -18, -226); p.visible = false; scene.add(p); return p;
+})();
+function setSky(s) {
+  if (!s || typeof s !== 'object') return;
+  Object.assign(skyS, { total: Math.max(0, +s.total || 0), goal: Math.max(1, +s.goal || 3000), people: Math.max(0, +s.people || 0), lit: !!s.lit, ok: true });
+  if (s.lanterns !== undefined) skyS.lanterns = +s.lanterns || 0;
+  if (skyS.lit && !starBow.visible) { starBow.visible = true; if (state === 'walk') caption('모두의 온기로 하늘에 별빛 무지개가 떴습니다', 4200); }
+}
+async function loadSky() {
+  if (!sb || skyOff) return;
+  try { const { data, error } = await sb.rpc('everwalk_sky_today'); if (error) { if (isMissingFn(error)) skyOff = true; return; } setSky(data); } catch (e) { }
+}
+setInterval(() => { if (state === 'walk' && document.visibilityState === 'visible') loadSky(); }, 90000);
+function mkSkyLantern() {
+  const g = new THREE.Group(), core = new THREE.Mesh(SPH, new THREE.MeshBasicMaterial({ color: 0xffe3a0, transparent: true, opacity: .95, toneMapped: false })); core.scale.set(.32, .4, .32); g.add(core);
+  const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffd98a, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); gl.scale.setScalar(3.2); g.add(gl);
+  return g;
+}
+async function loadLanterns() {
+  if (!sb || lanOff) return;
+  try {
+    const { data, error } = await sb.rpc('everwalk_lanterns_recent', { p_limit: 40 });
+    if (error) { if (isMissingFn(error)) lanOff = true; return; }
+    skyLanList = (Array.isArray(data) ? data : []).filter(l => l && UUID_RE.test(String(l.id)) && typeof l.msg === 'string' && !bad(l.msg) && !bad(l.pet)).map(l => ({ id: l.id, pet: String(l.pet || '').slice(0, 10), msg: l.msg.slice(0, 40), hearts: Math.max(0, +l.hearts || 0), hearted: !!l.hearted, mine: !!l.mine, at: l.at }));
+    buildSkyLan();
+  } catch (e) { }
+}
+function buildSkyLan() {
+  skyLan.splice(0).forEach(L => scene.remove(L.g));
+  skyLanList.slice(0, 30).forEach((l, i) => {
+    const a = i * 2.39996, r = 9 + (i * 7.3) % 36, g = mkSkyLantern();
+    g.position.set(Math.cos(a) * r, 8 + (i * 3.7) % 8, Math.sin(a) * r); g.userData.lanRef = l; scene.add(g);
+    skyLan.push({ g, ph: Math.random() * 6, y0: g.position.y });
+  });
+}
+function tickSkyLan(t) { for (const L of skyLan) { L.g.position.y = L.y0 + Math.sin(t * .45 + L.ph) * .7; } starBow.material.opacity = .72 + Math.sin(t * 1.7) * .2; }
+const heartSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="vertical-align:-2px"><path d="M12 21s-7.5-4.6-9.5-9.2C1 8.3 3.2 5 6.6 5c2 0 3.6 1.1 4.4 2.6h2C13.8 6.1 15.4 5 17.4 5 20.8 5 23 8.3 21.5 11.8 19.5 16.4 12 21 12 21z"/></svg>';
+async function heartLantern(l) {
+  if (!myFp()) { toast('마음을 보태려면 먼저 「저장하기」로 계정에 저장해 주시길 바랍니다.'); return false; }
+  try { const { data, error } = await sb.rpc('everwalk_lantern_mark', { p_id: l.id, p_kind: 'heart' }); if (error || !data || !data.ok) return false; l.hearts = +data.hearts || 0; l.hearted = !!data.hearted; if (l.hearted) { warmAdd(1); Snd.bell(988, .02); } return true; } catch (e) { return false; }
+}
+async function showLantern(l) {
+  const when = l.at ? agoText(l.at).replace('에 들어왔습니다', '').replace(' 전에 들어왔습니다', ' 전').replace('방금 전에 들어왔습니다', '방금') : '';
+  const btns = [['닫기', null]];
+  if (myFp() && !l.mine) btns.push(['신고', 'report']);
+  btns.push([(l.hearted ? '마음 보탬 ' : '마음 보태기 ') + l.hearts, 'heart', true]);
+  const v = await dialog(l.pet ? l.pet + '에게 띄운 등불' : '마음 등불', `<p style="margin:0 0 6px;font-size:16px;line-height:1.6">${esc(l.msg)}</p><p class="gnote">${esc(when)} · 하늘에 7일 동안 떠 있습니다</p>`, btns);
+  if (v === 'heart') { if (await heartLantern(l)) toast(l.hearted ? '마음을 보탰습니다' : '마음 보태기를 거두었습니다'); }
+  if (v === 'report') {
+    if (!confirm('이 등불을 신고하시겠습니까? 여러 분이 신고하면 하늘에서 내려갑니다.')) return;
+    try { await sb.rpc('everwalk_lantern_mark', { p_id: l.id, p_kind: 'report' }); toast('신고했습니다. 살펴보겠습니다.'); } catch (e) { }
+  }
+}
+async function skyLantern(text, fromPanel) {
+  const t = String(text || '').trim().slice(0, 40);
+  if (!t || bad(t)) return false;
+  if (!sb || lanOff || !myFp()) { toast(fromPanel ? '등불을 모두의 하늘에 띄우려면 먼저 「저장하기」로 계정에 저장해 주시길 바랍니다.' : '등불을 띄웠습니다. 계정에 저장하면 다른 보호자들의 하늘에도 7일 동안 떠 있습니다.', 4400); if (!fromPanel) warmAdd(2); return false; }
+  try {
+    const { data, error } = await sb.rpc('everwalk_lantern_add', { p_pet: P.pet.name || '', p_msg: t });
+    if (error) { if (isMissingFn(error)) { lanOff = true; toast('등불을 띄웠습니다'); } return false; }
+    if (!data || !data.ok) { toast(data && data.why === 'limit' ? '등불은 하루에 3개까지 띄울 수 있습니다. 내일 다시 띄워 주시길 바랍니다.' : '등불을 띄우지 못했습니다. 다시 눌러 주시길 바랍니다.', 4200); return false; }
+  } catch (e) { return false; }
+  if (fromPanel) { releaseLantern(player.pos.x, player.pos.y + 1.8, player.pos.z); Snd.sparkle(); }
+  toast('등불을 띄웠습니다. 7일 동안 모든 보호자의 하늘에 떠 있습니다.', 4200); warmAdd(5);
+  setTimeout(loadLanterns, 1500);
+  return true;
+}
+async function openSky() {
+  await Promise.all([loadSky(), loadLanterns()]);
+  const fmtN = v => Math.round(v).toLocaleString('ko-KR');
+  const rows = P.pets.map((c, i) => `<div class="frow"><div class="fi"><b>${esc(c.name || '아이 ' + (i + 1))}</b><span>함께 나눈 온기</span></div><div class="fb"><b class="wv">${fmtN(petWarm(i))}</b></div></div>`).join('');
+  const pct = skyS.goal ? Math.min(100, Math.round(skyS.total / skyS.goal * 100)) : 0;
+  const sky = skyS.ok ? `<div class="glab">오늘 모두의 하늘</div><div class="skybar" role="img" aria-label="오늘 모은 온기 ${pct}퍼센트"><i style="width:${pct}%"></i></div>`
+    + `<p class="gnote">보호자 ${fmtN(skyS.people)}명이 함께 모은 온기 ${fmtN(skyS.total)} / ${fmtN(skyS.goal)}<br>${skyS.lit ? '오늘은 모두의 온기로 하늘에 별빛 무지개가 떴습니다.' : '다 채우면 오늘 하루 들판 하늘에 별빛 무지개가 뜹니다.'}</p>`
+    + (myFp() ? '' : '<p class="gnote">계정에 저장하면 내 온기도 모두의 하늘에 함께 모입니다.</p>') : '';
+  const lanHead = !lanOff ? `<div class="glab">마음 등불 · 하늘에 7일 동안 떠 있습니다</div>`
+    + (myFp() ? `<div class="lanrow"><input id="lanIn" type="text" maxlength="40" placeholder="${esc((P.pet.name || '우리 아이') + '에게 한마디')}" autocomplete="off" aria-label="등불에 적을 한마디"><button class="btn mini primary" id="lanSend" type="button">띄우기</button></div>` : '')
+    + (skyLanList.length ? skyLanList.slice(0, 20).map(l => `<div class="frow"><div class="fi"><b>${l.pet ? esc(l.pet) + '에게' : '마음 등불'}</b><span style="white-space:normal">${esc(l.msg)}</span></div><div class="fb"><button class="btn mini${l.hearted ? ' primary' : ''}" type="button" data-heart="${l.id}" aria-pressed="${l.hearted}" aria-label="마음 보태기 ${l.hearts}">${heartSvg} ${l.hearts}</button></div></div>`).join('') : '<p class="gnote">아직 띄운 등불이 없습니다. 처음으로 띄워 보시길 바랍니다.</p>') : '';
+  const html = '<div id="skyBox"><p class="gnote" style="margin:0 0 6px">순위는 없습니다. 아이와 나눈 온기는 모두 한 하늘에 모입니다.</p>'
+    + `<div class="glab">우리 아이와 나눈 온기</div>${rows}` + sky + lanHead + '</div>';
+  dialog('온기와 모두의 하늘', html, [['닫기', null]]);
+  const B = $('#skyBox');
+  B.querySelectorAll('[data-heart]').forEach(b => b.onclick = async () => { const l = skyLanList.find(x => x.id === b.dataset.heart); if (!l) return; b.disabled = true; if (await heartLantern(l)) { b.innerHTML = heartSvg + ' ' + l.hearts; b.classList.toggle('primary', l.hearted); b.setAttribute('aria-pressed', String(l.hearted)); } b.disabled = false; });
+  const send = $('#lanSend');
+  if (send) send.onclick = async () => { const v = $('#lanIn').value.trim(); if (!v) { toast('등불에 적을 한마디를 써 주시길 바랍니다.'); return; } if (bad(v)) { toast('들판을 함께 걷는 분들을 위해 욕설·야한 말·비방은 띄울 수 없습니다.', 4200); return; } send.disabled = true; if (await skyLantern(v, true)) { const c = $('#dlgR button'); c && c.click(); } send.disabled = false; };
+}
+
+/* ---------------- 알림 받기 안내 (DATASMITH 알림과 같은 방식) ----------------
+   친구 요청·선물은 서비스 알림. 별빛 무지개·오랜만 안내는 광고성이라 마케팅 정보 수신에 동의한 사람에게만, 오후 9시~오전 8시에는 보내지 않습니다. */
+let notifyAsked = false;
+async function askNotify(force) {
+  if (notifyAsked || !sb || !session || !window.DS_WEBPUSH || state !== 'walk' || !myFp()) return;
+  if (!$('#dialog').classList.contains('hidden')) return;
+  let last = 0; try { last = +localStorage.getItem('everwalk-notify-ask') || 0; } catch (e) { }
+  if (!force && Date.now() - last < 14 * 864e5) return;
+  let st = 'off'; try { st = await DS_WEBPUSH.status(); } catch (e) { return; }
+  if (st !== 'off' && st !== 'stale') return;
+  notifyAsked = true; try { localStorage.setItem('everwalk-notify-ask', String(Date.now())); } catch (e) { }
+  const cons = (session.user && session.user.user_metadata && session.user.user_metadata.consent) || {};
+  const html = '<p style="margin:0 0 8px">친구 요청이나 선물이 오면 휴대폰·컴퓨터 알림으로 알려 드립니다.</p>'
+    + (cons.marketing === true ? '<p class="gnote">들판 소식(모두의 온기로 별빛 무지개가 뜬 날, 오래 오지 않았을 때)도 함께 받습니다. 오후 9시부터 오전 8시까지는 보내지 않습니다.</p>'
+      : '<label class="mkchk"><input type="checkbox" id="mkAgree"><span>들판 소식도 받겠습니다(선택). 모두의 온기로 별빛 무지개가 뜬 날, 오래 오지 않았을 때 알려 드리는 광고성 정보이며, 마케팅 정보 수신에 동의하는 것입니다. 오후 9시부터 오전 8시까지는 보내지 않고, 내 계정에서 언제든 끌 수 있습니다.</span></label>');
+  const p = dialog('알림을 받으시겠습니까?', html, [['나중에', false], ['알림 받기', true, true]]);
+  let mkWant = false; const cb = $('#mkAgree'); if (cb) cb.addEventListener('change', () => { mkWant = cb.checked; });
+  if (!(await p)) return;
+  let r = null; try { r = await DS_WEBPUSH.enable(sb, session.user.id); } catch (e) { }
+  if (mkWant) { try { const u = await sb.auth.getUser(); const c = Object.assign({}, (u.data && u.data.user && u.data.user.user_metadata && u.data.user.user_metadata.consent) || {}); c.marketing = true; c.marketing_at = new Date().toISOString(); await sb.auth.updateUser({ data: { consent: c } }); } catch (e) { } }
+  toast(r && r.ok ? '알림을 켰습니다. 내 계정의 알림 설정에서 종류별로 끌 수 있습니다.' : (DS_WEBPUSH.hint(r && r.why === 'denied' ? 'denied' : 'unsupported') || '알림을 켜지 못했습니다.'), 5200);
+}
+
 /* ---------------- 매 장면 ---------------- */
 const clock = new THREE.Clock(), camLook = new THREE.Vector3(0, 1, 40);
 let elapsed = 0, lastSayBroadcast = 0;
 function frame() {
   const dt = Math.min(clock.getDelta(), 1 / 20); elapsed += dt; stT += dt; timeU.value = elapsed;
   const now = performance.now();
-  tickSkyClouds(dt); tickButterflies(elapsed); tickLanterns(dt);
+  tickSkyClouds(dt); tickButterflies(elapsed); tickLanterns(dt); tickSkyLan(elapsed);
   const mp = motes.geometry.attributes.position; for (let i = 0; i < mp.count; i++) { let y = mp.getY(i) + dt * .25; if (y > 14) y = 0; mp.setY(i, y); } mp.needsUpdate = true;
   bridgeSpark.material.opacity = .65 + Math.sin(elapsed * 2.4) * .3;
   for (const d of npcs) { npcThink(d, dt); d.tick(dt); }
@@ -1569,6 +1778,7 @@ function frame() {
     } else player.spd = lerp(player.spd, 0, Math.min(1, dt * 10));
     const r = Math.hypot(player.pos.x, player.pos.z); if (r > MEADOW_R) { player.pos.x *= MEADOW_R / r; player.pos.z *= MEADOW_R / r; }
     player.tick(dt); myPetThink(dt); myPets.forEach(x => x.tick(dt)); tickCg(dt); tickBall(dt); tickActs(dt);
+    if (player.spd > .5) { warmWalk += player.spd * dt; if (warmWalk >= 40) { warmWalk = 0; warmAdd(1); } }
     const gy = player.pos.y, chatOpen = !$('#chat').classList.contains('hidden'), dist = camDist;
     if (chatOpen && myPet) {
       const mx = (player.pos.x + myPet.pos.x) / 2, mz = (player.pos.z + myPet.pos.z) / 2;
@@ -1614,7 +1824,7 @@ function frame() {
   const notice = typeof settings.notice === 'string' ? settings.notice.trim() : '';
   if (notice) { $('#notice').textContent = notice.slice(0, 200); $('#notice').classList.remove('hidden'); }
   player.look = cleanLook(P.me); player.build(); player.setVisible(false);
-  updateSaveBar(); loadPublic(); socialInit();
+  updateSaveBar(); loadPublic(); socialInit(); loadSky(); loadLanterns();
   const l = $('#loading'); l.style.opacity = 0; setTimeout(() => l.remove(), 900);
   if (loadNote) setTimeout(() => toast(loadNote, 4600), 1200);
 })();
