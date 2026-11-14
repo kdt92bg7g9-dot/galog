@@ -410,12 +410,18 @@
   /* 별조각 가게: [종류, 이름, [[열쇠, 이름, 별조각, 색]]] — 상표·실제 이름 금지 */
   var SHOP = [
     ['acc', '머리 장식', ACCS.filter(function (a) { return a[2]; })],
-    ['ball', '공', [['ball_pink', '분홍 공', 30, '#ff9fc0'], ['ball_sky', '하늘 공', 30, '#8fd2ff'], ['ball_mint', '민트 공', 30, '#9fe6c0'], ['ball_orange', '주황 공', 30, '#ffab5e'], ['ball_red', '빨강 공', 30, '#f06a6a'], ['ball_violet', '보라 공', 40, '#c9b6ff'], ['ball_blue', '파랑 공', 40, '#5a8fe6'], ['ball_white', '흰 공', 40, '#ffffff'], ['ball_gold', '금빛 공', 120, '#f2c94c'], ['ball_rainbow', '무지개 공', 220, 'rb']]],
-    ['trail', '발자취', [['trail_heart', '하트', 80, '#ff9aa8'], ['trail_paw', '발바닥', 90, '#c9a07a'], ['trail_drop', '물방울', 90, '#8fd2ff'], ['trail_petal', '꽃잎', 100, '#ffc2d6'], ['trail_clover', '클로버', 100, '#8fd67a'], ['trail_snow', '눈꽃', 110, '#ffffff'], ['trail_star', '별', 120, '#ffd24a'], ['trail_note', '음표', 120, '#8fb8ff'], ['trail_bfly', '나비', 130, '#c9b6ff'], ['trail_moon', '달', 130, '#ffe9a6'], ['trail_spark', '반짝이', 150, '#fff2a8'], ['trail_rainbow', '무지개 하트', 300, '']]],
-    ['lan', '등불', [['lan_pink', '분홍 등불', 60, '#ffb3c8'], ['lan_sky', '하늘 등불', 60, '#a8dcff'], ['lan_green', '연두 등불', 60, '#c8f0a0'], ['lan_orange', '주황 등불', 60, '#ffc08a'], ['lan_white', '흰 등불', 60, '#ffffff'], ['lan_violet', '보라 등불', 90, '#d6c2ff'], ['lan_gold', '금빛 등불', 120, '#ffd97a'], ['lan_rainbow', '무지개 등불', 250, 'rb']]],
-    ['tag', '이름표', [['tag_gold', '금빛 이름표', 50, '#a8780a'], ['tag_pink', '분홍 이름표', 50, '#d9668c'], ['tag_sky', '하늘 이름표', 50, '#3f86c4'], ['tag_violet', '보라 이름표', 50, '#7a62c9'], ['tag_mint', '민트 이름표', 50, '#2f9a7a'], ['tag_orange', '주황 이름표', 50, '#d9782a'], ['tag_red', '빨강 이름표', 50, '#cf4f4f'], ['tag_navy', '남색 이름표', 50, '#34466e'], ['tag_rainbow', '무지개 이름표', 180, 'rb']]],
-    ['glow', '발밑 빛', [['glow_gold', '금빛', 100, '#ffd97a'], ['glow_pink', '분홍빛', 100, '#ff9fc0'], ['glow_sky', '하늘빛', 100, '#8fd2ff'], ['glow_mint', '민트빛', 100, '#9fe6c0'], ['glow_violet', '보랏빛', 100, '#c9b6ff'], ['glow_rainbow', '무지갯빛', 280, 'rb']]]
+    ['ball', '공', [['ball_pink', '분홍 공', 30, '#ff9fc0'], ['ball_sky', '하늘 공', 30, '#8fd2ff'], ['ball_mint', '민트 공', 30, '#9fe6c0'], ['ball_orange', '주황 공', 30, '#ffab5e'], ['ball_red', '빨강 공', 30, '#f06a6a'], ['ball_violet', '보라 공', 40, '#c9b6ff'], ['ball_blue', '파랑 공', 40, '#5a8fe6'], ['ball_white', '흰 공', 40, '#ffffff'], ['ball_gold', '금빛 공', 120, '#f2c94c'], ['ball_rainbow', '무지개 공', 220, 'rb'], ['ball_star', '별빛 공', 0, '#fff3b0', 'g_game10']]],
+    ['trail', '발자취', [['trail_heart', '하트', 80, '#ff9aa8'], ['trail_paw', '발바닥', 90, '#c9a07a'], ['trail_drop', '물방울', 90, '#8fd2ff'], ['trail_petal', '꽃잎', 100, '#ffc2d6'], ['trail_clover', '클로버', 100, '#8fd67a'], ['trail_snow', '눈꽃', 110, '#ffffff'], ['trail_star', '별', 120, '#ffd24a'], ['trail_note', '음표', 120, '#8fb8ff'], ['trail_bfly', '나비', 130, '#c9b6ff'], ['trail_moon', '달', 130, '#ffe9a6'], ['trail_spark', '반짝이', 150, '#fff2a8'], ['trail_rainbow', '무지개 하트', 300, ''], ['trail_duo', '함께 별', 0, '#ffb3c8', 'g_with3'], ['trail_leaf', '나뭇잎', 0, '#7cc060', 'g_map5'], ['trail_bone', '뼈다귀', 0, '#f4ead8', 'g_hunt5']]],
+    ['lan', '등불', [['lan_pink', '분홍 등불', 60, '#ffb3c8'], ['lan_sky', '하늘 등불', 60, '#a8dcff'], ['lan_green', '연두 등불', 60, '#c8f0a0'], ['lan_orange', '주황 등불', 60, '#ffc08a'], ['lan_white', '흰 등불', 60, '#ffffff'], ['lan_violet', '보라 등불', 90, '#d6c2ff'], ['lan_gold', '금빛 등불', 120, '#ffd97a'], ['lan_rainbow', '무지개 등불', 250, 'rb'], ['lan_star', '별빛 등불', 0, '#fff6c8', 'g_lan5'], ['lan_dawn', '새벽 등불', 0, '#bfd0ff', 'g_day3']]],
+    ['tag', '이름표', [['tag_gold', '금빛 이름표', 50, '#a8780a'], ['tag_pink', '분홍 이름표', 50, '#d9668c'], ['tag_sky', '하늘 이름표', 50, '#3f86c4'], ['tag_violet', '보라 이름표', 50, '#7a62c9'], ['tag_mint', '민트 이름표', 50, '#2f9a7a'], ['tag_orange', '주황 이름표', 50, '#d9782a'], ['tag_red', '빨강 이름표', 50, '#cf4f4f'], ['tag_navy', '남색 이름표', 50, '#34466e'], ['tag_rainbow', '무지개 이름표', 180, 'rb'], ['tag_aurora', '오로라 이름표', 0, '#1c7a7a', 'g_map10']]],
+    ['glow', '발밑 빛', [['glow_gold', '금빛', 100, '#ffd97a'], ['glow_pink', '분홍빛', 100, '#ff9fc0'], ['glow_sky', '하늘빛', 100, '#8fd2ff'], ['glow_mint', '민트빛', 100, '#9fe6c0'], ['glow_violet', '보랏빛', 100, '#c9b6ff'], ['glow_rainbow', '무지갯빛', 280, 'rb'], ['glow_heart', '포근한 빛', 0, '#ffc2d6', 'g_pet30'], ['glow_warm', '온기빛', 0, '#ffb07a', 'g_warm100'], ['glow_sun', '햇살빛', 0, '#fff0a0', 'g_warm500']]]
   ];
+  /* (v3.19.5) 목표를 이루면 받는 꾸미기: 가게 항목의 다섯째 값 → [목표 글, 세는 것, 채울 수] */
+  var GOALS = {
+    g_game10: ['미니게임을 10번 하기', 'games', 10], g_with3: ['다른 분과 함께 놀이를 3번 하기', 'with', 3], g_map5: ['다섯 곳을 다녀오기', 'maps', 5], g_map10: ['열 곳을 모두 다녀오기', 'maps', 10],
+    g_hunt5: ['간식 찾기를 5번 마치기', 'hunt', 5], g_lan5: ['마음 등불을 5번 띄우기', 'lan', 5], g_day3: ['사흘 찾아오기', 'days', 3], g_pet30: ['30번 쓰다듬기', 'pet', 30],
+    g_warm100: ['온기를 100까지 채우기', 'warm', 100], g_warm500: ['온기를 500까지 채우기', 'warm', 500]
+  };
   var NECKS = [['collar', '목걸이'], ['bell', '방울 목걸이'], ['bandana', '반다나'], ['scarf', '목도리'], ['bowtie', '나비넥타이'], ['none', '없음']];
   var CLOTHES = [['none', '없음'], ['tee', '티셔츠'], ['hoodie', '후드티'], ['sweater', '줄무늬 스웨터'], ['raincoat', '비옷'], ['harness', '하네스']];
   var CALLS = ['엄마', '아빠', '언니', '누나', '형', '오빠', '할머니', '할아버지', '이모', '삼촌', '고모', '보호자'];
@@ -611,5 +617,5 @@
   var QUICK = ['보고 싶었어', '미안해', '사랑해', '잘 지내?', '이제 안 아파?', '고마워', '다시 만나자', '새 친구가 생겼어'];
 
   window.EW = { SPECIES: SPECIES, ORDER: ORDER, LIST: LIST, PATS: PATS, WHITES: WHITES, EARS: EARS, TAILS: TAILS, EXTRAS: EXTRAS, ACCS: ACCS, NECKS: NECKS, CLOTHES: CLOTHES, CALLS: CALLS,
-    parse: parse, resolve: resolve, TALK: TALK, PLAYS: PLAYS, PLAY_NAME: PLAY_NAME, PERSONA: PERSONA, SNACKS: SNACKS, SHOP: SHOP, WARM_LINES: WARM_LINES, GIFT_TOYS: GIFT_TOYS, GIFT_THANKS: GIFT_THANKS, SNACK_COL: SNACK_COL, FALLBACK: FALLBACK, AMBIENT: AMBIENT, EVENTS: EVENTS, QUICK: QUICK };
+    parse: parse, resolve: resolve, TALK: TALK, PLAYS: PLAYS, PLAY_NAME: PLAY_NAME, PERSONA: PERSONA, SNACKS: SNACKS, SHOP: SHOP, GOALS: GOALS, WARM_LINES: WARM_LINES, GIFT_TOYS: GIFT_TOYS, GIFT_THANKS: GIFT_THANKS, SNACK_COL: SNACK_COL, FALLBACK: FALLBACK, AMBIENT: AMBIENT, EVENTS: EVENTS, QUICK: QUICK };
 })();

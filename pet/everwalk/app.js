@@ -726,7 +726,7 @@ function giveSnack(name, fav) {
 }
 function arrive(d) {
   const a = d.after;
-  if (a === 'pet') { Snd.fx('pet'); d.mode = 'pet'; petT = 2.8; petSay(pickLine('pet', EW.EVENTS.pet), 3500); }
+  if (a === 'pet') { Snd.fx('pet'); stat('pet'); d.mode = 'pet'; petT = 2.8; petSay(pickLine('pet', EW.EVENTS.pet), 3500); }
   else if (a === 'talk') d.mode = 'listen';
   else if (a === 'eat') { Snd.fx('eat'); d.mode = 'eat'; d.timer = 2.6; }
   else if (a === 'trick') { Snd.fx(d.trick === 'spin' ? 'spin' : 'trick'); d.mode = 'trick'; d.timer = d.trick === 'spin' ? 1.4 : 2.8; d.sitting = d.trick === 'sit' || d.trick === 'paw'; d.paw = d.trick === 'paw'; d.down = d.trick === 'down'; if (d.trick !== 'spin') petSay(pickLine('tr' + d.trick, EW.EVENTS[d.trick]), 3200); if (d.trick === 'paw' && kind() !== 'quad') d.hop(2.4); }
@@ -833,7 +833,7 @@ function tickActs(dt) {
       if (Math.hypot(i.g.position.x - player.pos.x, i.g.position.z - player.pos.z) < 1.3) { i.found = true; scene.remove(i.g); got++; Snd.bell(988, .04); heart(player.pos.x, player.pos.y + 1.6, player.pos.z); toast(hunt.name + (jong(hunt.name) ? '을' : '를') + ' 찾았습니다 (' + got + '/' + hunt.items.length + ')'); } });
     $('#treatN').textContent = got;
     if (got === hunt.items.length) {
-      const name = hunt.name; hunt = null; setTimeout(() => $('#treatPill').classList.add('hidden'), 2500); starEarn(10, '간식 찾기');
+      const name = hunt.name; hunt = null; setTimeout(() => $('#treatPill').classList.add('hidden'), 2500); starEarn(10, '간식 찾기'); stat('hunt');
       petSay(pickLine('hd', EW.EVENTS.huntDone), 3200); clearPose(myPet); myPet.mode = 'follow';
       setTimeout(() => { if (petReady()) giveSnack(name, name === P.talk.snack); }, 2600);
     }
@@ -1084,7 +1084,7 @@ $('#lanternBtn').addEventListener('click', () => {
   const t = lastUserText || $('#chatIn').value.trim(); if (!t) { toast('먼저 하고 싶은 말을 보내 주시길 바랍니다.'); return; }
   if (bad(t)) return;
   lastMsg = { s: t.slice(0, 60), st: Date.now() }; showMyMsg(t, 10000);
-  releaseLantern(player.pos.x, player.pos.y + 1.8, player.pos.z, lanCol()); Snd.sparkle(); broadcastSay(); skyLantern(t, false);
+  releaseLantern(player.pos.x, player.pos.y + 1.8, player.pos.z, lanCol()); Snd.sparkle(); stat('lan'); broadcastSay(); skyLantern(t, false);
 });
 $('#sndBtn').addEventListener('click', () => { Snd.init(); Snd.toggle(); });
 $('#editBtn').addEventListener('click', () => toSetup());
@@ -1283,12 +1283,12 @@ function toWalk() {
     joinTogether(); if (chanReady) trackMe(); fade(false);
   }, 800);
 }
-function enterWalkHUD() { state = 'walk'; updateSaveBar(); updStarPill(); applyEquip(); growSync(false); warmVisit(); updWarmPill(); loadSky(); loadLanterns(); $('#hud').classList.remove('hidden'); buildPetSwitch(); setBusy(false); setTimeout(flushGifts, 1500); spawnCg(); $('#hint').style.opacity = 1; setTimeout(() => $('#hint').style.opacity = 0, 6000); }
+function enterWalkHUD() { state = 'walk'; updateSaveBar(); updStarPill(); applyEquip(); growSync(false); warmVisit(); updWarmPill(); loadSky(); loadLanterns(); $('#hud').classList.remove('hidden'); buildPetSwitch(); setBusy(false); setTimeout(flushGifts, 1500); spawnCg(); $('#hint').style.opacity = 1; setTimeout(() => $('#hint').style.opacity = 0, 6000); statDay(); statMap(curMap); setTimeout(welcomeGift, 3000); }
 $('#goSetup').addEventListener('click', e => { e.stopPropagation(); Snd.init(); toSetup(); });
 $('#goWalk').addEventListener('click', () => { Snd.init(); toWalk(); });
 $('#friendBtn').addEventListener('click', () => openFriends());
 $('#warmPill').addEventListener('click', () => openSky());
-$('#starPill').addEventListener('click', () => openPlayroom());
+$('#starPill').addEventListener('click', () => { $('#starPill').classList.remove('guide'); openPlayroom(); });
 $('#placeBtn').addEventListener('click', () => openMaps());
 $('#placePill').addEventListener('click', () => openMaps());
 
@@ -1821,7 +1821,7 @@ async function skyLantern(text, fromPanel) {
     if (error) { if (isMissingFn(error)) { lanOff = true; toast('등불을 띄웠습니다'); } return false; }
     if (!data || !data.ok) { toast(data && data.why === 'limit' ? '등불은 하루에 3개까지 띄울 수 있습니다. 내일 다시 띄워 주시길 바랍니다.' : '등불을 띄우지 못했습니다. 다시 눌러 주시길 바랍니다.', 4200); return false; }
   } catch (e) { return false; }
-  if (fromPanel) { releaseLantern(player.pos.x, player.pos.y + 1.8, player.pos.z, lanCol()); Snd.sparkle(); }
+  if (fromPanel) { releaseLantern(player.pos.x, player.pos.y + 1.8, player.pos.z, lanCol()); Snd.sparkle(); stat('lan'); }
   toast('등불을 띄웠습니다. 7일 동안 모든 보호자의 하늘에 떠 있습니다.', 4200); warmAdd(5);
   setTimeout(loadLanterns, 1500);
   return true;
@@ -1853,9 +1853,34 @@ async function openSky() {
    별조각은 놀이로만 모읍니다(결제 없음). 순위는 없고, 「함께」 한 사람이 있으면 서로 덤을 받습니다.
    저장하지 않은 사람은 이 기기에, 저장한 사람은 계정에 쌓입니다(처음 한 번 기기 것을 옮김). 공·발자취·등불·이름표 색은 내 화면에만, 머리 장식은 아이 모습이라 다른 사람에게도 보입니다. */
 const WAL_KEY = 'everwalk-wallet-v1';
-const wal = (() => { try { const v = JSON.parse(localStorage.getItem(WAL_KEY) || 'null'); if (v && typeof v === 'object') return { stars: Math.max(0, +v.stars || 0), items: Array.isArray(v.items) ? v.items.filter(x => typeof x === 'string') : [], equip: v.equip && typeof v.equip === 'object' ? v.equip : {}, day: String(v.day || ''), today: +v.today || 0 }; } catch (e) { } return { stars: 0, items: [], equip: {}, day: '', today: 0 }; })();
+const wal = (() => { try { const v = JSON.parse(localStorage.getItem(WAL_KEY) || 'null'); if (v && typeof v === 'object') return { stars: Math.max(0, +v.stars || 0), items: Array.isArray(v.items) ? v.items.filter(x => typeof x === 'string') : [], equip: v.equip && typeof v.equip === 'object' ? v.equip : {}, day: String(v.day || ''), today: +v.today || 0, gifts: Array.isArray(v.gifts) ? v.gifts.filter(x => typeof x === 'string') : [], stat: v.stat && typeof v.stat === 'object' ? v.stat : {}, welcomed: !!v.welcomed }; } catch (e) { } return { stars: 0, items: [], equip: {}, day: '', today: 0, gifts: [], stat: {}, welcomed: false }; })();
 let walOff = false, walSrv = false;
-function owns(k) { return wal.items.includes(k); }
+function owns(k) { return wal.items.includes(k) || wal.gifts.includes(k); }
+/* 선물·목표로 받는 꾸미기 (v3.19.5, sql/1148) — 별조각 없이 받습니다. 받은 것은 이 기기에 적어 두고, 저장한 사람은 계정에도 보냅니다. */
+function grantSrv(k) { if (walSrv && !walOff) sb.rpc('everwalk_wallet_grant', { p_item: k }).then(() => { }, () => { }); }
+function grant(k) { if (!shopItem(k) || owns(k)) return false; wal.gifts.push(k); walSave(); grantSrv(k); return true; }
+function statVal(k) { return k === 'warm' ? Math.floor(warm.total) : k === 'maps' ? (Array.isArray(wal.stat.maps) ? wal.stat.maps.length : 0) : (+wal.stat[k] || 0); }
+function goalOf(it) { return it && it[4] ? EW.GOALS[it[4]] : null; }
+function goalProg(it) { const g = goalOf(it); return g ? Math.min(statVal(g[1]), g[2]) + '/' + g[2] : ''; }
+function goalCheck() {
+  if (state !== 'walk' || REC) return;
+  for (const c of EW.SHOP) for (const it of c[2]) { const g = goalOf(it); if (!g || owns(it[0]) || statVal(g[1]) < g[2]) continue;
+    if (grant(it[0])) { Snd.sparkle(); toast('목표를 이뤘습니다 · 「' + it[1] + '」' + (jong(it[1]) ? '을' : '를') + ' 받았습니다. 꾸미기 가게에서 쓸 수 있습니다.', 5600); const p = $('#starPill'); p && p.classList.add('guide'); return; } }
+}
+function stat(k, n = 1) { wal.stat[k] = (+wal.stat[k] || 0) + n; walSave(); goalCheck(); }
+function statMap(k) { const m = Array.isArray(wal.stat.maps) ? wal.stat.maps : (wal.stat.maps = []); if (!m.includes(k)) { m.push(k); walSave(); } goalCheck(); }
+function statDay() { const d = kstDay(); if (wal.stat.lastDay !== d) { wal.stat.lastDay = d; wal.stat.days = (+wal.stat.days || 0) + 1; walSave(); } }
+setInterval(goalCheck, 8000);
+function welcomeGift() {
+  if (REC || wal.welcomed || state !== 'walk') return;
+  if (!$('#dialog').classList.contains('hidden') || playing()) { setTimeout(welcomeGift, 4000); return; }
+  const k = ['trail_heart', 'ball_pink', 'lan_pink'].find(x => !owns(x)); wal.welcomed = true; walSave(); if (!k) return;
+  const it = shopItem(k), kind = EW.SHOP.find(c => c[2].includes(it))[0];
+  grant(k); equipSet(kind, k); Snd.sparkle(); $('#starPill').classList.add('guide');
+  dialog('첫 선물', `<div id="giftBox"><div class="gfI">${shopIcon(kind, it)}</div><p style="margin:0;text-align:center"><b>「${esc(it[1])}${kind === 'trail' ? ' 발자취' : ''}」</b>${kind === 'trail' ? '를' : '을'} 드렸습니다. 지금 바로 쓰고 있습니다.</p>`
+    + `<div class="gfHow" aria-hidden="true"><span class="gfPill">${STAR_SVG}<b>0</b><i class="gfTap"></i></span><span class="gfArrow">›</span><span class="gfShop">꾸미기 가게</span></div>`
+    + `<p class="gnote" style="text-align:center">화면 위쪽의 별 단추를 누르면 「꾸미기 가게」가 열립니다. 별조각은 놀이를 하면 모이고, 목표를 이루면 받는 것도 있습니다.</p></div>`, [['나중에', null], ['가게 보기', 'shop', true]]).then(v => { if (v === 'shop') setTimeout(openShop, 60); });
+}
 function walSave() { try { localStorage.setItem(WAL_KEY, JSON.stringify(wal)); } catch (e) { } }
 function updStarPill(bump) { const el = $('#starN'); if (!el) return; el.textContent = wal.stars.toLocaleString('ko-KR'); if (bump) { const p = $('#starPill'); p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump'); } }
 function shopItem(key) { if (!key) return null; for (const c of EW.SHOP) for (const it of c[2]) if (it[0] === key) return it; return null; }
@@ -1874,7 +1899,7 @@ async function walInit() {
     if (!data) return;
     wal.stars = Math.max(0, +data.stars || 0); wal.items = Array.isArray(data.items) ? data.items : [];
     if (data.equip && typeof data.equip === 'object' && Object.keys(data.equip).length) wal.equip = data.equip;
-    walSrv = true; walSave(); updStarPill(); applyEquip();
+    walSrv = true; wal.gifts.filter(k => !wal.items.includes(k)).forEach(grantSrv); walSave(); updStarPill(); applyEquip();
   } catch (e) { }
 }
 function starEarn(n, why) {
@@ -1930,6 +1955,9 @@ const TRAIL_SVG = {
   trail_bfly: c => `<g fill="${c}"><ellipse cx="7.5" cy="9" rx="5" ry="6" transform="rotate(-20 7.5 9)"/><ellipse cx="16.5" cy="9" rx="5" ry="6" transform="rotate(20 16.5 9)"/><ellipse cx="8.5" cy="17" rx="3.4" ry="3.8"/><ellipse cx="15.5" cy="17" rx="3.4" ry="3.8"/></g>`,
   trail_moon: c => `<path d="M16.5 3.5a9 9 0 1 0 4 12.6A7.4 7.4 0 0 1 16.5 3.5z" fill="${c}"/>`,
   trail_drop: c => `<path d="M12 3c3.6 5 6 8 6 11.2a6 6 0 0 1-12 0C6 11 8.4 8 12 3z" fill="${c}"/>`,
+  trail_leaf: c => `<path d="M4 20C4 10 11 4 21 4c0 10-5 17-15 17z" fill="${c}"/>`,
+  trail_bone: c => `<g fill="${c}" stroke="#d9c8a8" stroke-width=".8"><rect x="7" y="10" width="10" height="4" rx="1"/><circle cx="6" cy="9.500" r="2.800"/><circle cx="6" cy="14.500" r="2.800"/><circle cx="18" cy="9.500" r="2.800"/><circle cx="18" cy="14.500" r="2.800"/></g>`,
+  trail_duo: c => `<g fill="${c}"><path d="M8 3l1.800 3.700 4.100.600-3 2.900.700 4.100L8 12.400l-3.600 1.900.700-4.100-3-2.900 4.100-.600z"/><path d="M16.500 10l1.500 3.100 3.400.500-2.500 2.400.600 3.400-3-1.600-3 1.600.600-3.400-2.500-2.400 3.400-.500z"/></g>`,
   trail_spark: c => `<path d="M12 2c1 5.4 3.6 8 9 10-5.4 2-8 4.600-9 10-1-5.400-3.600-8-9-10 5.400-2 8-4.600 9-10z" fill="${c}"/>`
 };
 function tickTrail(dt) {
@@ -1953,7 +1981,7 @@ async function runGame(key, seed, together) {
   const n = starEarn(score / 5);
   lastGame = { seed, at: Date.now(), bonus: 0, together: !!together };
   if (together && chanReady) chan.send({ type: 'broadcast', event: 'gscore', payload: { id: myId, n: P.me.nick, seed } }).catch(() => { });
-  if (score > 0) warmAdd(1);
+  if (score > 0) { warmAdd(1); stat('games'); }
   const v = await dialog(gameName(key), `<p style="margin:0">${score > 0 ? '별조각 ' + n + '개를 모았습니다.' : '놀이를 그만두었습니다.'}</p>` + (together ? '<p class="gnote">함께한 분이 놀이를 마치면 별조각 5개를 덤으로 받습니다.</p>' : ''), [['닫기', null], ['한 번 더', 'again', true]]);
   if (v === 'again') runGame(key, (Math.random() * 1e9) | 0, false);
 }
@@ -1967,7 +1995,7 @@ function gameInvite(p) {
 function gameScore(p) {
   if (!p || !lastGame || !lastGame.together || (+p.seed | 0) !== lastGame.seed || String(p.id) === String(myId) || Date.now() - lastGame.at > 300000 || lastGame.bonus >= 3) return;
   const who = String(p.n || '누군가').slice(0, 14); if (bad(who)) return;
-  lastGame.bonus++; starEarn(5); toast(who + '님도 함께했습니다. 별조각 5개를 덤으로 받았습니다.', 4200);
+  lastGame.bonus++; starEarn(5); stat('with'); toast(who + '님도 함께했습니다. 별조각 5개를 덤으로 받았습니다.', 4200);
 }
 function openPlayroom() {
   if (state !== 'walk') return;
@@ -2029,11 +2057,11 @@ function openShop() {
   const render = () => {
     const cat = EW.SHOP.find(c => c[0] === shopCat) || EW.SHOP[0]; shopCat = cat[0];
     if (!shopSel || !cat[2].some(it => it[0] === shopSel)) shopSel = (cat[2].find(it => isOn(cat[0], it[0])) || cat[2][0])[0];
-    const sel = cat[2].find(it => it[0] === shopSel), own = owns(sel[0]), on = own && isOn(cat[0], sel[0]), lack = sel[2] - wal.stars;
+    const sel = cat[2].find(it => it[0] === shopSel), own = owns(sel[0]), on = own && isOn(cat[0], sel[0]), lack = sel[2] - wal.stars, goal = goalOf(sel);
     B.innerHTML = `<div class="shopTop"><span class="bal">${STAR_SVG}<b>${wal.stars.toLocaleString('ko-KR')}</b></span><span>별조각은 놀이로만 모읍니다. 돈을 내는 것은 없습니다.</span></div>`
       + `<div class="shopTabs" role="tablist">${EW.SHOP.map(c => `<button type="button" role="tab" aria-selected="${c[0] === shopCat}" data-cat="${c[0]}">${c[1]}<i>${c[2].filter(it => owns(it[0])).length}/${c[2].length}</i></button>`).join('')}</div>`
-      + `<div class="shopGrid">${cat[2].map(it => { const o = owns(it[0]), u = o && isOn(cat[0], it[0]); return `<button type="button" class="scard${o ? ' own' : ''}${u ? ' use' : ''}" data-k="${it[0]}" aria-pressed="${it[0] === shopSel}" aria-label="${esc(it[1])} · ${u ? '쓰는 중' : o ? '가진 것' : '별조각 ' + it[2] + '개'}"><span class="sico">${shopIcon(cat[0], it)}</span><span class="snm">${esc(it[1])}</span><span class="spr">${u ? '쓰는 중' : o ? '가진 것' : STAR_SVG + it[2]}</span></button>`; }).join('')}</div>`
-      + `<div class="shopSel"><span class="sico big">${shopIcon(cat[0], sel)}</span><div class="ssT"><b>${esc(sel[1])}</b><span>${SHOP_NOTE[cat[0]] || ''}</span></div><button type="button" class="btn mini primary" id="shopAct"${!own && lack > 0 ? ' disabled' : ''}>${own ? (on ? '빼기' : '쓰기') : lack > 0 ? '별조각 ' + lack + '개가 더 필요합니다' : '별조각 ' + sel[2] + '개로 바꾸기'}</button></div>`;
+      + `<div class="shopGrid">${cat[2].map(it => { const o = owns(it[0]), u = o && isOn(cat[0], it[0]); return `<button type="button" class="scard${o ? ' own' : ''}${u ? ' use' : ''}" data-k="${it[0]}" aria-pressed="${it[0] === shopSel}" aria-label="${esc(it[1])} · ${u ? '쓰는 중' : o ? '가진 것' : it[4] ? '목표 ' + goalProg(it) : '별조각 ' + it[2] + '개'}"><span class="sico">${shopIcon(cat[0], it)}</span><span class="snm">${esc(it[1])}</span><span class="spr${!o && it[4] ? ' goal' : ''}">${u ? '쓰는 중' : o ? '가진 것' : it[4] ? '목표 ' + goalProg(it) : STAR_SVG + it[2]}</span></button>`; }).join('')}</div>`
+      + `<div class="shopSel"><span class="sico big">${shopIcon(cat[0], sel)}</span><div class="ssT"><b>${esc(sel[1])}</b><span>${SHOP_NOTE[cat[0]] || ''}</span>${!own && goal ? `<span class="ssG">목표: ${goal[0]} (${goalProg(sel)})</span>` : ''}</div><button type="button" class="btn mini primary" id="shopAct"${!own && (goal || lack > 0) ? ' disabled' : ''}>${own ? (on ? '빼기' : '쓰기') : goal ? '목표를 이루면 자동으로 받습니다' : lack > 0 ? '별조각 ' + lack + '개가 더 필요합니다' : '별조각 ' + sel[2] + '개로 바꾸기'}</button></div>`;
     B.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { shopCat = b.dataset.cat; shopSel = null; Snd.fx('tap'); render(); });
     B.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { shopSel = b.dataset.k; Snd.fx('tap'); render(); });
     $('#shopAct').onclick = async e => {
@@ -2106,7 +2134,7 @@ function crowdOf(n) { return n >= 20 ? ['혼잡', '#e0603a'] : n >= 8 ? ['보통
 function setMap(k) {
   if (!MAPS.some(m => m.k === k) || k === curMap) return;
   curMap = k; try { localStorage.setItem('everwalk-map', k); } catch (e) { }
-  applyMap(); if (chanReady) trackMe(); syncPresence();
+  applyMap(); if (chanReady) trackMe(); syncPresence(); statMap(k);
   const m = mapOf(k); caption(m.n + (jong(m.n) ? '으로' : '로') + ' 왔습니다', 3400); Snd.fx('place');
 }
 function openMaps() {
