@@ -1102,7 +1102,15 @@ function buildSetupUI() {
   chips($('#species'), EW.ORDER.map(k => [k, EW.SPECIES[k].n]), v => P.pet.sp === v, v => { const keep = { name: P.pet.name, acc: P.pet.acc, collar: P.pet.collar, seed: P.pet.seed, neck: P.pet.neck, cloth: P.pet.cloth, clothC: P.pet.clothC, card: P.pet.card, photo: P.pet.photo, hasPhoto: P.pet.hasPhoto }; P.pet = Object.assign(EW.resolve(v, EW.LIST[v][0].name), keep, { size: 1 }); P.pets[P.cur] = P.pet; $('#bsearch').value = ''; buildBreeds(); buildLookUI(); buildCoatUI(); changed(); });
   buildBreeds(); buildLookUI(); buildCoatUI();
   chips($('#calls'), EW.CALLS.map(c => [c, c]), v => P.talk.call === v, v => { P.talk.call = v; $('#callIn').value = ''; saveLocal(); });
-  /* (v3.18.9) 보호자 꾸미기는 없앴습니다 — 사람은 모두 같은 흰색 모습(대표 지시: 반려동물을 위한 곳). 예전에 저장된 모습 값은 지우지 않고 쓰지 않습니다. */
+  const meSet = (k2, v) => { P.me[k2] = v; saveLocal(); player.look = cleanLook(P.me); player.build(); player.setVisible(setupFocus === 'me'); };
+  swatches($('#coat'), COATS, () => P.me.coat, v => meSet('coat', v));
+  chips($('#hair'), HAIR_STYLES, v => P.me.hair === v, v => meSet('hair', v));
+  swatches($('#hairC'), HAIR_COLS, () => P.me.hairC, v => meSet('hairC', v));
+  swatches($('#skin'), SKINS, () => P.me.skin, v => meSet('skin', v));
+  swatches($('#pants'), PANTS, () => P.me.pants, v => meSet('pants', v));
+  chips($('#hatT'), HAT_TYPES, v => P.me.hatT === v, v => meSet('hatT', v));
+  swatches($('#hatC'), HATS.concat(['#f4a6a0', '#9cc7f0', '#56628a', '#e05a4a']), () => P.me.hat, v => meSet('hat', v));
+  chips($('#glasses'), [['n', '없음'], ['y', '안경']], v => (P.me.glasses ? 'y' : 'n') === v, v => meSet('glasses', v === 'y'));
 }
 function buildPetPick() {
   const box = $('#petPick'); box.innerHTML = '';
@@ -1239,7 +1247,7 @@ function toWalk() {
     joinTogether(); if (chanReady) trackMe(); fade(false);
   }, 800);
 }
-function enterWalkHUD() { state = 'walk'; updateSaveBar(); warmVisit(); updWarmPill(); loadSky(); loadLanterns(); $('#hud').classList.remove('hidden'); buildPetSwitch(); setBusy(false); setTimeout(flushGifts, 1500); spawnCg(); $('#hint').style.opacity = 1; setTimeout(() => $('#hint').style.opacity = 0, 6000); }
+function enterWalkHUD() { state = 'walk'; updateSaveBar(); growSync(false); warmVisit(); updWarmPill(); loadSky(); loadLanterns(); $('#hud').classList.remove('hidden'); buildPetSwitch(); setBusy(false); setTimeout(flushGifts, 1500); spawnCg(); $('#hint').style.opacity = 1; setTimeout(() => $('#hint').style.opacity = 0, 6000); }
 $('#goSetup').addEventListener('click', e => { e.stopPropagation(); Snd.init(); toSetup(); });
 $('#goWalk').addEventListener('click', () => { Snd.init(); toWalk(); });
 $('#friendBtn').addEventListener('click', () => openFriends());
@@ -1567,6 +1575,7 @@ function warmAdd(n) {
   warmPend[i] = (warmPend[i] || 0) + n;
   updWarmPill(true);
   if (before + n >= ms) warmMilestone(ms);
+  growSync(true);
 }
 function warmVisit() { const d = kstDay(); if (warm.first !== d) { warm.first = d; warmSave(); setTimeout(() => warmAdd(5), 2500); } }
 function warmMilestone(ms) {
@@ -1599,9 +1608,102 @@ async function warmSync() {
   try {
     const { data, error } = await sb.rpc('everwalk_warm_get');
     if (error) { if (isMissingFn(error)) warmOff = true; return; }
-    if (data && +data.total > warm.total) { warm.total = +data.total; for (const k in (data.pets || {})) warm.pets[k] = Math.max(petWarm(k), +data.pets[k] || 0); warmSave(); updWarmPill(); }
+    if (data && +data.total > warm.total) { warm.total = +data.total; for (const k in (data.pets || {})) warm.pets[k] = Math.max(petWarm(k), +data.pets[k] || 0); warmSave(); updWarmPill(); growSync(false); }
   } catch (e) { }
 }
+
+
+/* ---------------- 들판의 모습 — 온기가 쌓일수록 들판에 새 모습이 하나씩 생깁니다 (내 들판에만, 저장 없이 온기 합계로 정함) ----------------
+   말은 「생겼습니다·피었습니다」처럼 있는 그대로만 씁니다(좋아졌다·나아졌다 같은 비교 표현은 쓰지 않음 — 대표 지시). */
+const GROW = [
+  [20, 'dandelion', '들판에 민들레가 피었습니다', '민들레'],
+  [60, 'butterfly', '나비가 더 날아왔습니다', '나비'],
+  [120, 'wildflower', '들꽃이 곳곳에 피었습니다', '들꽃'],
+  [200, 'petals', '꽃잎이 바람에 날립니다', '꽃잎 바람'],
+  [350, 'sunflower', '해바라기가 자랐습니다', '해바라기'],
+  [500, 'firefly', '반딧불이 나타났습니다', '반딧불'],
+  [700, 'pond', '작은 연못이 생겼습니다', '작은 연못'],
+  [1000, 'ring', '무지개 꽃길이 생겼습니다', '무지개 꽃길'],
+  [1500, 'stars', '하늘에 별똥별이 지나갑니다', '별똥별'],
+  [2000, 'shelter', '아이의 쉼터가 생겼습니다', '아이의 쉼터']
+];
+const grown = new Set(), growFx = { petals: null, fireflies: null, star: null, starT: 6 };
+function growStage(v) { return GROW.filter(g => v >= g[0]); }
+function placeFlowers(list, cols, r0, r1) {
+  const N = list.length, head = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x1a1a1a }), N);
+  const stem = new THREE.InstancedMesh(new THREE.CylinderGeometry(.012, .016, 1, 5), new THREE.MeshLambertMaterial({ color: 0x6fae55 }), N);
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color();
+  list.forEach(([x, z], i) => { const y = terrain(x, z), h = rand(.16, .34), r = rand(r0, r1); m4.compose(_v3.set(x, y + h / 2, z), q, _s3.set(1, h, 1)); stem.setMatrixAt(i, m4); m4.compose(_v3.set(x, y + h + r * .4, z), q, _s3.set(r, r * .7, r)); head.setMatrixAt(i, m4); head.setColorAt(i, c.set(pick(cols))); });
+  scene.add(stem, head);
+}
+function spotsAround(cx, cz, n, rad) { const a = []; while (a.length < n) { const x = cx + rand(-rad, rad), z = cz + rand(-rad, rad); if (Math.hypot(x - cx, z - cz) > rad || Math.hypot(x, z) > 53) continue; a.push([x, z]); } return a; }
+function buildGrow(key) {
+  if (grown.has(key)) return; grown.add(key);
+  if (key === 'dandelion') { for (const [cx, cz] of [[-6, 40], [7, 36], [-3, 26], [10, 46]]) placeFlowers(spotsAround(cx, cz, 34, 3.2), ['#ffd83a', '#ffe36a', '#ffffff', '#fff6d8'], .06, .1); }
+  else if (key === 'butterfly') {
+    const wing = new THREE.PlaneGeometry(.16, .12); wing.translate(.08, 0, 0); const cols = ['#ffffff', '#ffe58a', '#ffc2d6', '#cdbbff', '#a8dcff', '#ffb38a'];
+    for (let i = 0; i < 12; i++) { const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: pick(cols), side: THREE.DoubleSide }); const l = new THREE.Mesh(wing, m), r = new THREE.Mesh(wing, m); r.scale.x = -1; g.add(l, r); scene.add(g); butterflies.push({ g, l, r, cx: rand(-20, 20), cz: rand(10, 48), ph: rand(0, 10), sp: rand(.12, .3), rad: rand(2, 6) }); }
+  }
+  else if (key === 'wildflower') { const L = []; for (let k = 0; k < 14; k++) { const a = Math.random() * TAU, r = rand(8, 48); L.push(...spotsAround(Math.cos(a) * r, Math.sin(a) * r, 18, 2.4)); } placeFlowers(L, ['#ff9fc0', '#ffffff', '#c9b6ff', '#ffb38a', '#9fd8ff', '#fff19a'], .05, .085); }
+  else if (key === 'petals') {
+    const N = 260, pos = new Float32Array(N * 3); for (let i = 0; i < N; i++) { pos[i * 3] = rand(-30, 30); pos[i * 3 + 1] = rand(0, 9); pos[i * 3 + 2] = rand(0, 55); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    growFx.petals = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffc7d8, size: .16, map: glowTex, transparent: true, depthWrite: false, opacity: .9 })); scene.add(growFx.petals);
+  }
+  else if (key === 'sunflower') {
+    const stemM = std('#6fa64e', .8), petalM = std('#ffcf3a', .7), coreM = std('#6a4426', .9), leafM = std('#7cb85a', .8);
+    for (let i = 0; i < 12; i++) {
+      const side = i % 2 ? 1 : -1, x = side * rand(4.5, 6.5), z = 30 + Math.floor(i / 2) * 3.2 + rand(-.5, .5), h = rand(1.1, 1.5), g = new THREE.Group(); g.position.set(x, terrain(x, z), z); g.rotation.y = side > 0 ? -1.2 : 1.2;
+      add(g, new THREE.CylinderGeometry(.03, .04, h, 6), stemM, [0, h / 2, 0]);
+      for (const s of [-1, 1]) add(g, SPH, leafM, [s * .12, h * .45, 0], [.14, .03, .07], [0, 0, s * .5]);
+      const hd = new THREE.Group(); hd.position.set(0, h, .04); hd.rotation.x = .35; g.add(hd);
+      for (let k = 0; k < 14; k++) { const a = k / 14 * TAU; add(hd, SPH, petalM, [Math.cos(a) * .16, Math.sin(a) * .16, 0], [.075, .035, .02], [0, 0, a]); }
+      add(hd, SPH, coreM, [0, 0, .02], [.11, .11, .04]);
+      scene.add(g);
+    }
+  }
+  else if (key === 'firefly') {
+    const N = 90, pos = new Float32Array(N * 3); for (let i = 0; i < N; i++) { const a = Math.random() * TAU, r = Math.sqrt(Math.random()) * 30; pos[i * 3] = Math.cos(a) * r; pos[i * 3 + 1] = rand(.3, 1.8); pos[i * 3 + 2] = Math.sin(a) * r + 18; }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.userData.base = pos.slice();
+    growFx.fireflies = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xeaff9a, size: .28, map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); scene.add(growFx.fireflies);
+  }
+  else if (key === 'pond') {
+    const cx = -15, cz = 24, y = terrain(cx, cz) + .03, g = new THREE.Group(); g.position.set(cx, y, cz);
+    const w = new THREE.Mesh(new THREE.CircleGeometry(3, 40), new THREE.MeshStandardMaterial({ color: '#8ccfe8', roughness: .08, metalness: .15, transparent: true, opacity: .92 })); w.rotation.x = -Math.PI / 2; g.add(w);
+    const stoneM = std('#c9c4b8', .9);
+    for (let i = 0; i < 22; i++) { const a = i / 22 * TAU + rand(-.05, .05); add(g, SPH, stoneM, [Math.cos(a) * 3.1, .02, Math.sin(a) * 3.1], [rand(.18, .3), rand(.08, .14), rand(.16, .26)]); }
+    const padM = std('#6fb35a', .7), lotus = std('#ffc6d8', .6);
+    for (let i = 0; i < 7; i++) { const a = rand(0, TAU), r = rand(.6, 2.3), x = Math.cos(a) * r, z = Math.sin(a) * r; add(g, new THREE.CylinderGeometry(1, 1, 1, 18, 1, false, 0, 5.6), padM, [x, .02, z], [.32, .01, .32], [0, rand(0, TAU), 0]); if (i % 2 === 0) add(g, SPH, lotus, [x, .1, z], [.1, .08, .1]); }
+    scene.add(g);
+  }
+  else if (key === 'ring') { const L = [], cx = 11, cz = 20; RB.forEach((col, b) => { for (let k = 0; k < 18; k++) { const a = k / 18 * TAU + b * .12, r = 2.2 + b * .32; L.push([cx + Math.cos(a) * r, cz + Math.sin(a) * r, col]); } });
+    const N = L.length, head = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x1a1a1a }), N), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color();
+    L.forEach(([x, z, col], i) => { m4.compose(_v3.set(x, terrain(x, z) + .2, z), q, _s3.set(.11, .08, .11)); head.setMatrixAt(i, m4); head.setColorAt(i, c.set(col)); }); scene.add(head); }
+  else if (key === 'stars') { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xfff6d8, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false })); sp.scale.set(14, .5, 1); sp.visible = false; scene.add(sp); growFx.star = sp; }
+  else if (key === 'shelter') {
+    const cx = 15, cz = 33, g = new THREE.Group(); g.position.set(cx, terrain(cx, cz), cz); g.rotation.y = -.7;
+    const wood = std('#b08460', .85), cush = std('#f6dcc8', .95), blos = std('#ffd3df', .95), trunk = std('#8a6a50', .9);
+    add(g, new THREE.BoxGeometry(1.6, .08, .5), wood, [0, .42, 0]);
+    for (const sx of [-.7, .7]) for (const sz of [-.18, .18]) add(g, new THREE.BoxGeometry(.07, .42, .07), wood, [sx, .21, sz]);
+    add(g, new THREE.BoxGeometry(1.6, .32, .06), wood, [0, .7, -.24]);
+    add(g, new THREE.CylinderGeometry(.42, .46, .14, 24), cush, [1.6, .07, .2]);
+    add(g, new THREE.CylinderGeometry(.14, .2, 2.2, 10), trunk, [-1.2, 1.1, -1.1]);
+    for (let k = 0; k < 5; k++) add(g, SPH, blos, [-1.2 + rand(-.7, .7), rand(2.3, 3.2), -1.1 + rand(-.7, .7)], rand(.8, 1.2));
+    scene.add(g);
+  }
+}
+function growSync(announce) {
+  for (const [v, key, msg] of growStage(warm.total)) {
+    if (grown.has(key)) continue; buildGrow(key);
+    if (announce && state === 'walk') setTimeout(() => { caption(msg, 4200); Snd.sparkle(); }, 1800);
+  }
+}
+function tickGrow(dt, t) {
+  if (growFx.petals) { const a = growFx.petals.geometry.attributes.position, p = a.array; for (let i = 0; i < p.length; i += 3) { p[i + 1] -= dt * .35; p[i] += Math.sin(t * .8 + i) * dt * .3 + dt * .2; if (p[i + 1] < 0) { p[i + 1] = rand(6, 9); p[i] = rand(-30, 30); } } a.needsUpdate = true; }
+  if (growFx.fireflies) { const g = growFx.fireflies.geometry, a = g.attributes.position, p = a.array, b = g.userData.base; for (let i = 0; i < p.length; i += 3) { p[i] = b[i] + Math.sin(t * .5 + i) * .6; p[i + 1] = b[i + 1] + Math.sin(t * .9 + i * .7) * .25; p[i + 2] = b[i + 2] + Math.cos(t * .45 + i) * .6; } a.needsUpdate = true; growFx.fireflies.material.opacity = .55 + Math.sin(t * 2.3) * .35; }
+  if (growFx.star) { growFx.starT -= dt; const s = growFx.star; if (growFx.starT <= 0 && !s.visible) { s.visible = true; s.userData = { x: rand(-120, 0), y: rand(70, 95), z: rand(-200, -120), k: 0 }; } if (s.visible) { const u = s.userData; u.k += dt; s.position.set(u.x + u.k * 90, u.y - u.k * 30, u.z); s.material.opacity = Math.sin(Math.min(1, u.k / 1.2) * Math.PI); s.material.rotation = -.32; if (u.k > 1.2) { s.visible = false; growFx.starT = rand(14, 30); } } }
+}
+function nextGrow() { return GROW.find(g => warm.total < g[0]) || null; }
 
 /* ---------------- 모두의 하늘 — 경쟁 없이, 모든 보호자의 온기가 한 하늘에 모입니다 ---------------- */
 const skyS = { total: 0, goal: 3000, people: 0, lit: false, lanterns: 0, ok: false };
@@ -1691,7 +1793,9 @@ async function openSky() {
     + (myFp() ? `<div class="lanrow"><input id="lanIn" type="text" maxlength="40" placeholder="${esc((P.pet.name || '우리 아이') + '에게 한마디')}" autocomplete="off" aria-label="등불에 적을 한마디"><button class="btn mini primary" id="lanSend" type="button">띄우기</button></div>` : '')
     + (skyLanList.length ? skyLanList.slice(0, 20).map(l => `<div class="frow"><div class="fi"><b>${l.pet ? esc(l.pet) + '에게' : '마음 등불'}</b><span style="white-space:normal">${esc(l.msg)}</span></div><div class="fb"><button class="btn mini${l.hearted ? ' primary' : ''}" type="button" data-heart="${l.id}" aria-pressed="${l.hearted}" aria-label="마음 보태기 ${l.hearts}">${heartSvg} ${l.hearts}</button></div></div>`).join('') : '<p class="gnote">아직 띄운 등불이 없습니다. 처음으로 띄워 보시길 바랍니다.</p>') : '';
   const html = '<div id="skyBox"><p class="gnote" style="margin:0 0 6px">순위는 없습니다. 아이와 나눈 온기는 모두 한 하늘에 모입니다.</p>'
-    + `<div class="glab">우리 아이와 나눈 온기</div>${rows}` + sky + lanHead + '</div>';
+    + `<div class="glab">우리 아이와 나눈 온기</div>${rows}`
+    + (() => { const got = growStage(warm.total), nx = nextGrow(); return `<div class="glab">내 들판</div><p class="gnote">${got.length ? '들판에 생긴 것 · ' + got.map(g => g[3]).join(', ') : '온기가 쌓이면 들판에 새 모습이 하나씩 생깁니다.'}${nx ? `<br>온기 ${fmtN(nx[0])}이 되면 들판에 새 모습이 생깁니다.` : ''}</p>`; })()
+    + sky + lanHead + '</div>';
   dialog('온기와 모두의 하늘', html, [['닫기', null]]);
   const B = $('#skyBox');
   B.querySelectorAll('[data-heart]').forEach(b => b.onclick = async () => { const l = skyLanList.find(x => x.id === b.dataset.heart); if (!l) return; b.disabled = true; if (await heartLantern(l)) { b.innerHTML = heartSvg + ' ' + l.hearts; b.classList.toggle('primary', l.hearted); b.setAttribute('aria-pressed', String(l.hearted)); } b.disabled = false; });
@@ -1728,7 +1832,7 @@ let elapsed = 0, lastSayBroadcast = 0;
 function frame() {
   const dt = Math.min(clock.getDelta(), 1 / 20); elapsed += dt; stT += dt; timeU.value = elapsed;
   const now = performance.now();
-  tickSkyClouds(dt); tickButterflies(elapsed); tickLanterns(dt); tickSkyLan(elapsed);
+  tickSkyClouds(dt); tickButterflies(elapsed); tickLanterns(dt); tickSkyLan(elapsed); tickGrow(dt, elapsed);
   const mp = motes.geometry.attributes.position; for (let i = 0; i < mp.count; i++) { let y = mp.getY(i) + dt * .25; if (y > 14) y = 0; mp.setY(i, y); } mp.needsUpdate = true;
   bridgeSpark.material.opacity = .65 + Math.sin(elapsed * 2.4) * .3;
   for (const d of npcs) { npcThink(d, dt); d.tick(dt); }
