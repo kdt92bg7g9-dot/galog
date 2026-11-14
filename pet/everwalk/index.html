@@ -8,7 +8,12 @@
 <title>Everwalk</title>
 <meta name="description" content="Everwalk — 무지개 다리 너머 들판에서 먼저 떠난 반려동물과 다시 걷는 공간">
 <meta name="theme-color" content="#cfe6f8">
-<link rel="icon" href="/favicon.svg?v=b93e3387cd" type="image/svg+xml">
+<link rel="icon" href="/pet/everwalk/icons/icon.svg?v=b76313fab5" type="image/svg+xml">
+<link rel="icon" href="/pet/everwalk/icons/favicon-32.png?v=34d57f6a24" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/pet/everwalk/icons/apple-touch-icon.png?v=01c8137af4">
+<link rel="manifest" href="/pet/everwalk/manifest.webmanifest?v=cb2b442ad7">
+<meta name="apple-mobile-web-app-title" content="Everwalk">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 /* Everwalk: 새벽 하늘 + 들판. 버튼 강조는 Pet 대표색. 한 화면(3D)이라 밝은 화면 하나로 고정합니다. */
@@ -257,6 +262,21 @@ html.rec #joy,html.rec #actions{opacity:0!important}
 #shopBox #shopAct:disabled{opacity:.55}
 #shopBox .spr.goal{background:#e6f0ff;color:#2f5a9a}
 #shopBox .ssT .ssG{color:#2f5a9a;font-weight:700}
+/* 홈 화면에 추가 · 즐겨찾기 안내 */
+#topLinks button.icon{cursor:pointer;font:inherit;padding:0}
+#a2Box{display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center}
+#a2Box .a2I{width:84px;height:84px;border-radius:20px;box-shadow:0 6px 18px rgba(38,48,58,.18)}
+#a2Box p{margin:0}
+#a2Box .a2How{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:12px 14px;border-radius:14px;background:#f2f6fa;font-size:13px;font-weight:700}
+#a2Box .a2How span{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:0 10px;border-radius:10px;background:#fff;border:1px solid rgba(38,48,58,.14)}
+#a2Box .a2How span.k{min-width:34px;justify-content:center;box-shadow:0 2px 0 rgba(38,48,58,.2);animation:a2key 2.4s infinite}
+#a2Box .a2How span.k2{animation-delay:.25s}
+#a2Box .a2How span.go{animation:a2pulse 2.4s infinite}
+#a2Box .a2How em{font-style:normal;color:var(--ink2)}
+#a2Box .a2How img{width:26px;height:26px;border-radius:7px}
+@keyframes a2key{0%,18%{background:#0F4A3F;color:#fff;transform:translateY(2px);box-shadow:none}24%,100%{background:#fff;color:inherit;transform:none}}
+@keyframes a2pulse{0%,40%{box-shadow:0 0 0 0 rgba(15,74,63,.45)}80%,100%{box-shadow:0 0 0 9px rgba(15,74,63,0)}}
+@media (prefers-reduced-motion:reduce){#a2Box .a2How span{animation:none!important}}
 /* 걷는 방법 안내 (v3.21.1) */
 #howto{position:absolute;left:50%;bottom:calc(176px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(360px,calc(100vw - 32px));background:rgba(255,255,255,.96);color:#26303a;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 30px rgba(20,30,40,.25);z-index:30;animation:hwin .5s ease;transition:opacity .45s,transform .45s}
 #howto.out{opacity:0;transform:translate(-50%,12px)}
@@ -318,7 +338,7 @@ html.rec #howto{display:none!important}
     <p class="lead">먼저 떠난 아이들이 뛰어노는 푸른 들판이 있습니다.<br>오늘은 우리 아이와 같이 걸어 보시길 바랍니다.</p>
     <div id="notice" class="hidden"></div>
     <button id="goSetup" class="btn primary" type="button">우리 아이 만나러 가기</button>
-    <p class="introLinks"><a href="/">DATASMITH 홈</a> · <a href="https://www.instagram.com/datasmith.pet" target="_blank" rel="noopener">인스타그램</a></p>
+    <p class="introLinks"><a href="/">DATASMITH 홈</a> · <a href="https://www.instagram.com/datasmith.pet" target="_blank" rel="noopener">인스타그램</a> · <a href="#" id="a2Intro">홈 화면에 추가</a></p>
   </div>
 </div>
 
@@ -415,7 +435,7 @@ html.rec #howto{display:none!important}
     </div>
   </div>
   <div id="petSwitch" class="hidden"></div>
-  <div id="topLinks"><a class="icon" href="/" aria-label="DATASMITH 홈으로 가기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></a><a class="icon" href="https://www.instagram.com/datasmith.pet" target="_blank" rel="noopener" aria-label="DATASMITH Pet 인스타그램 열기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/></svg></a></div>
+  <div id="topLinks"><button class="icon" id="a2Btn" type="button" aria-label="홈 화면에 추가" data-ds-new="2026-11-14"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg></button><a class="icon" href="/" aria-label="DATASMITH 홈으로 가기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></a><a class="icon" href="https://www.instagram.com/datasmith.pet" target="_blank" rel="noopener" aria-label="DATASMITH Pet 인스타그램 열기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/></svg></a></div>
   <div class="pill hidden" id="tagPill"></div>
   <div id="hint">왼쪽 원을 밀면 함께 걷습니다</div>
   <div id="joy"><div id="knob"></div></div>
@@ -451,6 +471,6 @@ html.rec #howto{display:none!important}
 <script src="/datasmith-guard.js?v=28692a3c87"></script>
 <script src="/datasmith-webpush.js?v=a699e10408" defer></script>
 <script src="/pet/everwalk/data.js?v=1a75c3f742"></script>
-<script type="module" src="/pet/everwalk/app.js?v=376f1ff63b"></script>
+<script type="module" src="/pet/everwalk/app.js?v=bbbdc64218"></script>
 </body>
 </html>

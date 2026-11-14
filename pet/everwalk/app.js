@@ -648,6 +648,40 @@ function howtoShow() {
   $('#hud').appendChild(el); howtoEl = el; $('#hint').style.opacity = 0;
 }
 
+/* ---------------- 홈 화면에 추가 · 즐겨찾기 안내 ----------------
+   기기를 읽어 알맞은 방법만 보여 줍니다: 안드로이드(바로 추가 또는 메뉴) · 아이폰(공유 → 홈 화면에 추가) · 컴퓨터(Ctrl+D / ⌘+D) · 앱 안 브라우저(먼저 다른 브라우저로 열기).
+   위쪽 ＋ 단추로 언제든 열고, 스스로 뜨는 것은 이 기기에서 한 번뿐입니다. 이미 홈 화면에서 연 경우에는 보이지 않습니다. */
+const A2_KEY = 'everwalk-a2hs-v1'; let a2Prompt = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); a2Prompt = e; });
+addEventListener('appinstalled', () => { try { localStorage.setItem(A2_KEY, 'done'); } catch (e) { } a2Hide(); });
+const a2 = (() => {
+  const ua = navigator.userAgent || '', ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), android = /Android/.test(ua);
+  let standalone = false; try { standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { }
+  return { ios, android, mac: /Macintosh|Mac OS X/.test(ua) && !ios, inapp: /KAKAOTALK|Instagram|FBAN|FBAV|FB_IAB|\bLine\/|NAVER\(inapp|DaumApps|BAND\//i.test(ua), mobile: ios || android || isTouch(), standalone };
+})();
+const a2Word = a2.mobile ? '홈 화면에 추가' : '즐겨찾기에 추가';
+function a2Hide() { const b = $('#a2Btn'), l = $('#a2Intro'); if (b) b.remove(); if (l) { const p = l.previousSibling; if (p && p.nodeType === 3) p.remove(); l.remove(); } }
+function openA2hs() {
+  const ico = '/pet/everwalk/icons/icon-192.png', step = (...a) => '<div class="a2How" aria-hidden="true">' + a.join('<em>›</em>') + '</div>';
+  const shareI = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M8 8l4-4 4 4M6 12v7h12v-7"/></svg>', done = `<span><img src="${ico}" alt="">Everwalk</span>`;
+  let how, txt, btns = [['닫기', null]];
+  if (a2.inapp) { how = step('<span>⋮ 메뉴</span>', '<span class="go">다른 브라우저로 열기</span>', '<span>홈 화면에 추가</span>'); txt = '지금은 다른 앱 안의 화면으로 보고 계셔서 바로 추가할 수 없습니다. 오른쪽 위 메뉴에서 다른 브라우저로 연 뒤, 그 화면에서 다시 이 단추를 누르시길 바랍니다.'; }
+  else if (a2.android && a2Prompt) { how = step('<span class="go">홈 화면에 추가</span>', done); txt = '아래 단추를 누르면 홈 화면에 Everwalk 아이콘이 생깁니다. 아이콘을 누르면 바로 들판이 열립니다.'; btns = [['닫기', null], ['홈 화면에 추가', 'add', true]]; }
+  else if (a2.android) { how = step('<span>⋮ 메뉴</span>', '<span class="go">홈 화면에 추가</span>', done); txt = '브라우저 오른쪽 위의 메뉴를 누른 뒤 「홈 화면에 추가」를 고르시길 바랍니다.'; }
+  else if (a2.ios) { how = step(`<span>${shareI} 공유</span>`, '<span class="go">홈 화면에 추가</span>', done); txt = '화면 아래(또는 위)의 공유 단추를 누른 뒤 「홈 화면에 추가」를 고르시길 바랍니다.'; }
+  else { how = step(`<span class="k">${a2.mac ? '⌘' : 'Ctrl'}</span> + <span class="k k2">D</span>`, '<span>즐겨찾기</span>'); txt = '키보드에서 ' + (a2.mac ? '⌘(Cmd)' : 'Ctrl') + ' 과 D 를 함께 누르면 지금 화면이 즐겨찾기에 추가됩니다.'; if (a2Prompt) { txt += ' 「앱처럼 설치」를 누르면 바탕 화면에서 바로 열 수도 있습니다.'; btns = [['닫기', null], ['앱처럼 설치', 'add', true]]; } }
+  dialog(a2Word, `<div id="a2Box"><img class="a2I" src="${ico}" alt="Everwalk 아이콘"><p><b>Everwalk · 무지개 산책</b></p>${how}<p class="gnote">${txt}</p></div>`, btns).then(v => {
+    if (v !== 'add' || !a2Prompt) return; const p = a2Prompt; a2Prompt = null; try { p.prompt(); } catch (e) { }
+  });
+  try { if (!localStorage.getItem(A2_KEY)) localStorage.setItem(A2_KEY, 'shown'); } catch (e) { }
+}
+function a2Auto() {
+  if (REC || a2.standalone || state !== 'walk') return; try { if (localStorage.getItem(A2_KEY)) return; } catch (e) { return; }
+  if (!$('#dialog').classList.contains('hidden') || playing() || howtoEl) { setTimeout(a2Auto, 20000); return; }
+  openA2hs();
+}
+if (a2.standalone) a2Hide(); else { const b = $('#a2Btn'), l = $('#a2Intro'); if (b) { b.setAttribute('aria-label', a2Word); b.title = a2Word; b.onclick = e => { e.stopPropagation(); openA2hs(); }; } if (l) { l.textContent = a2Word; l.onclick = e => { e.preventDefault(); openA2hs(); }; } }
+
 /* ---------------- 행동 단추 ---------------- */
 function setBusy(b) { document.querySelectorAll('#actions button').forEach(x => { if (x.dataset.a !== 'talk') x.disabled = b; }); }
 function act(a) {
@@ -1306,7 +1340,7 @@ function toWalk() {
     joinTogether(); if (chanReady) trackMe(); fade(false);
   }, 800);
 }
-function enterWalkHUD() { state = 'walk'; updateSaveBar(); updStarPill(); applyEquip(); growSync(false); warmVisit(); updWarmPill(); loadSky(); loadLanterns(); $('#hud').classList.remove('hidden'); buildPetSwitch(); setBusy(false); setTimeout(flushGifts, 1500); spawnCg(); $('#hint').style.opacity = 1; setTimeout(() => $('#hint').style.opacity = 0, 6000); statDay(); statMap(curMap); howtoShow(); setTimeout(welcomeGift, 3000); }
+function enterWalkHUD() { state = 'walk'; updateSaveBar(); updStarPill(); applyEquip(); growSync(false); warmVisit(); updWarmPill(); loadSky(); loadLanterns(); $('#hud').classList.remove('hidden'); buildPetSwitch(); setBusy(false); setTimeout(flushGifts, 1500); spawnCg(); $('#hint').style.opacity = 1; setTimeout(() => $('#hint').style.opacity = 0, 6000); statDay(); statMap(curMap); howtoShow(); setTimeout(welcomeGift, 3000); setTimeout(a2Auto, (+wal.stat.days || 1) >= 2 ? 45000 : 180000); }
 $('#goSetup').addEventListener('click', e => { e.stopPropagation(); Snd.init(); toSetup(); });
 $('#goWalk').addEventListener('click', () => { Snd.init(); toWalk(); });
 $('#friendBtn').addEventListener('click', () => openFriends());
