@@ -27,7 +27,19 @@
 
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function draw(h) { $('app').innerHTML = h; }
+  function draw(h) { $('app').innerHTML = h; wsLinks(); }
+  /* 공방 연결(v3.19.0): 글쓴이 별명 옆에 「공방」 바로 가기(공방을 공개한 분만), 위쪽에 「이웃 공방 둘러보기」. 서버 함수가 없으면 아무것도 붙이지 않음 */
+  var WSP = {};
+  function wsLinks() {
+    if (!S.sb || S.wsOff) return;
+    var top = document.querySelector('.cm-top .grow'); if (top && !top.querySelector('.cm-ws')) top.insertAdjacentHTML('beforeend', '<a class="cm-ws lnk" href="/workshop/?tab=explore" data-ds-new="2026-11-14" style="display:inline-block;margin-top:4px;font-size:12.5px">이웃 공방 둘러보기</a>');
+    var bs = [].slice.call(document.querySelectorAll('.ph2 .who b')), need = [];
+    bs.forEach(function (b) { var n = b.textContent.trim(); if (n && !(n in WSP) && need.indexOf(n) < 0) need.push(n); });
+    function put() { bs.forEach(function (b) { var n = b.textContent.trim(), pub = WSP[n]; if (pub && !b.parentNode.querySelector('.cm-wsl')) b.insertAdjacentHTML('afterend', '<a class="cm-wsl lnk" href="/workshop/?v=' + esc(pub) + '" style="font-size:11.5px;margin-left:6px">공방</a>'); }); }
+    if (!need.length) return put();
+    need.forEach(function (n) { WSP[n] = WSP[n] || null; });
+    Promise.resolve(S.sb.rpc('ds_ws_by_nicks', { p_nicks: need.slice(0, 60) })).then(function (r) { if (r && r.error) { S.wsOff = true; return; } var m = (r && r.data) || {}; Object.keys(m).forEach(function (k) { WSP[k] = m[k]; }); put(); }).catch(function () { S.wsOff = true; });
+  }
   /* 마크다운 표시 — 글자를 먼저 esc() 로 모두 막은 뒤, 아래 규칙만 태그로 바꿔요(직접 쓴 HTML·이미지는 그려지지 않음).
      지원: **굵게** *기울임* ~~취소선~~ `코드` ```코드블록``` # 제목 > 인용 - 목록 1. 번호목록 [글자](https://주소) · 바로 쓴 https 주소 */
   function md(src) {

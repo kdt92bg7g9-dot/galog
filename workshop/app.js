@@ -1,0 +1,387 @@
+/* DATASMITH 공방 (v3.19.0, 2026-11-14 대표 지시)
+   · 장인의 작업 공간을 픽셀 그림으로 꾸미는 홈. 금고·반려동물 집·이력서 책상·운동 기구·우편함·계산대를 누르면 그 서비스로 바로 갑니다(A·P·C·W·E·B).
+   · 추구미(장인 테마) 12가지, 아이템은 크레딧으로 사고(서버 ds_ws_buy), 슈퍼어드민 전용 아이템은 최고관리자에게만(ds_ws_admin_claim).
+   · 이웃 공방 놀러 가기(?v=공개 번호) · 방명록 · 선물. 공개는 내가 켤 때만(기본 켬, 언제든 끔).
+   · 서버 함수가 아직 없으면(운영 SQL 실행 전) 안내만 보여 줍니다. 이용자 기록(가계부 등)은 건드리지 않습니다. */
+(function () {
+  'use strict';
+  var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co', SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
+  var CONSENT = '2026-11-21', NEW = '2026-11-14';
+  var C, E;
+  var URLS = { asset: '/asset/', pet: '/pet/', cv: '/cv/#/admin', workout: '/workout/', envelope: '/envelope/', business: '/business/' };
+  var SVCN = { asset: '가계부', pet: '반려동물', cv: '이력서', workout: '운동', envelope: '경조사', business: '매출·손익' };
+  var S = { sb: null, me: null, lay: null, av: null, tab: 'mine', cat: 'floor', th: '', pick: null, sel: -1, moving: false, dirty: false, visit: null, stage: null, avk: 'hair', shop: 'theme' };
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function num(n) { return (+n || 0).toLocaleString('ko-KR'); }
+  function toast(t, err) { var e = $('toast'); if (!e) { e = document.createElement('div'); e.id = 'toast'; e.setAttribute('role', 'status'); document.body.appendChild(e); } e.className = err ? 'err' : ''; e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { e.hidden = true; }, err ? 4500 : 2400); }
+  function rpc(fn, a) { return Promise.resolve(S.sb.rpc(fn, a || {})).then(function (r) { if (r && r.error) throw r.error; return r ? r.data : null; }); }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function q(k) { try { return new URLSearchParams(location.search).get(k); } catch (e) { return null; } }
+  function D(k) { return C.BY[k]; }
+  function free(d) { return d && !d.a && !d.p; }
+  function owns(k) { var d = D(k); if (!d) return false; if (d.a) return !!S.me.admin; if (!d.p) return true; return (S.me.owned[k] | 0) > 0; }
+  function cap(k) { var d = D(k); if (!d) return 0; if (d.a) return S.me.admin ? 4 : 0; if (!d.p) return 4; return S.me.owned[k] | 0; }
+  function placed(k) { return S.lay.it.filter(function (it) { return it[0] === k; }).length; }
+  function avKey(kind, v) { return v === 'crown' || v === 'robe' ? 'ad_' + v : 'av_' + kind + '_' + v; }
+  function avVal(k) { return k.replace(/^av_[a-z]+_|^ad_/, ''); }
+  function why(r) {
+    var m = { consent: '안내를 확인해 주시길 바랍니다', credits: '크레딧이 부족합니다', already: '이미 가지고 있습니다', not_owned: '가지고 있지 않은 아이템이 있습니다', svc: '서비스 물건 여섯 가지는 꼭 하나씩 있어야 합니다', pets: '반려동물은 여섯까지 둘 수 있습니다', limit: '오늘은 더 할 수 없습니다. 내일 다시 해 주시길 바랍니다', private: '공개되지 않은 공방입니다', closed: '이 공방은 방명록을 받지 않습니다', max: '더 가질 수 없습니다', self: '내 공방에는 선물할 수 없습니다', item: '이 아이템은 살 수 없습니다', length: '1~200자로 적어 주시길 바랍니다' };
+    return (r && m[r.why]) || '저장하지 못했습니다. 잠시 뒤 다시 해 주시길 바랍니다';
+  }
+  function modal(html, bind) {
+    var ov = document.createElement('div'); ov.className = 'ws-modal'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+    ov.innerHTML = '<div>' + html + '</div>'; document.body.appendChild(ov);
+    function close() { ov.remove(); document.removeEventListener('keydown', k, true); }
+    function k(e) { if (e.key === 'Escape') close(); }
+    document.addEventListener('keydown', k, true);
+    ov.addEventListener('click', function (e) { if (e.target === ov || e.target.closest('[data-x=close]')) close(); });
+    if (bind) bind(ov, close); return close;
+  }
+  function credits() { return '<span class="ws-cred" title="쓸 수 있는 크레딧"><i aria-hidden="true"></i>' + num(S.me.credits) + ' 크레딧</span>'; }
+
+  /* ---------- 처음: 추구미 고르고 공방 열기 ---------- */
+  function viewSetup() {
+    var th = S.th || 'wood';
+    $('app').innerHTML = '<div class="ws-top"><h1>나만의 공방 열기</h1>' + credits() + '</div>'
+      + '<p class="ws-sub">DATASMITH 의 철학은 「내 일상 기록의 장인은 나」입니다. 어떤 장인의 작업실을 꾸미고 싶으신가요?</p>'
+      + '<div class="ws-th" id="ws-th">' + C.THEMES.map(function (t) { return '<button type="button" data-th="' + t.k + '" aria-pressed="' + (t.k === th) + '"><img alt="" src="' + E.thumb('th_' + t.k + '_0') + '"><span><b>' + esc(t.n) + '</b><small>' + esc(t.d) + '</small></span></button>'; }).join('') + '</div>'
+      + '<div class="ws-sec"><h2>공방 이름 (선택)</h2><input class="ws-in" id="ws-nm" maxlength="20" placeholder="예: 하늘빛 공방"></div>'
+      + '<div class="ws-sec"><label class="ws-sw"><input type="checkbox" id="ws-pub" checked> 이웃이 내 공방에 놀러 올 수 있게 공개하기</label></div>'
+      + '<div class="ws-sec"><h2>저장되는 것</h2><p class="ws-note">· 공방 이름·추구미·꾸민 배치·아바타 모습, 산·받은 아이템, 방명록과 선물 기록을 저장합니다.<br>· 공개를 켜 두면 로그인한 다른 회원이 내 공방(이름·배치·아바타·커뮤니티 별명)을 보고 방명록과 선물을 남길 수 있습니다. 공개는 언제든 끌 수 있습니다.<br>· 아이템은 무상으로 받은 크레딧으로만 삽니다. 산 아이템은 환불·현금으로 바꾸기·다른 계정으로 옮기기가 되지 않습니다(선물은 됩니다).<br>· 가계부·반려동물 같은 서비스 기록은 공방에 보이지 않습니다.</p>'
+      + '<label class="ws-sw"><input type="checkbox" id="ws-ok"> 위 내용을 확인했습니다</label></div>'
+      + '<div class="ws-bar" style="position:static"><span class="grow">공방은 나중에 언제든 다시 꾸밀 수 있습니다.</span><button type="button" class="btn" id="ws-plain">간단한 화면으로 쓰기</button><button type="button" class="btn pri" id="ws-open">공방 열기</button></div>';
+    $('ws-th').addEventListener('click', function (e) { var b = e.target.closest('[data-th]'); if (!b) return; S.th = b.getAttribute('data-th'); this.querySelectorAll('[data-th]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); });
+    $('ws-plain').addEventListener('click', function () { rpc('ds_ws_mode', { p_mode: 'plain' }).then(function () { try { localStorage.setItem('ds.ws.mode', 'plain'); } catch (e) {} location.href = '/'; }).catch(function () { toast('저장하지 못했습니다', true); }); });
+    $('ws-open').addEventListener('click', function () {
+      if (!$('ws-ok').checked) return toast('저장되는 것을 확인하고 체크해 주시길 바랍니다', true);
+      var nm = $('ws-nm').value.trim(); if (nm && window.DS_GUARD) { var g = DS_GUARD.screen([nm]); if (!g.ok || (DS_GUARD.hasMore && DS_GUARD.hasMore(nm))) return toast(g.message || DS_GUARD.MSG_BAD, true); }
+      var t = S.th || 'wood', lay = C.defaultLayout(t), av = Object.assign({}, C.DEFAULT_AV);
+      this.disabled = true;
+      rpc('ds_ws_save', { p_layout: lay, p_avatar: av, p_set: { consent: CONSENT, name: nm || null, theme: t, mode: 'ws', is_public: $('ws-pub').checked, guest_on: true } }).then(function (r) {
+        if (!r || !r.ok) { $('ws-open').disabled = false; return toast(why(r), true); }
+        try { localStorage.setItem('ds.ws.mode', 'ws'); } catch (e) {}
+        toast('공방을 열었습니다'); return load().then(function () { S.tab = 'mine'; render(); });
+      }).catch(function () { $('ws-open').disabled = false; toast('공방을 열지 못했습니다', true); });
+    });
+  }
+
+  /* ---------- 틀: 위 · 무대 · 탭 · 본문 ---------- */
+  var TABS = [['mine', '내 공방'], ['edit', '꾸미기'], ['avatar', '아바타'], ['shop', '상점'], ['guest', '방명록'], ['explore', '둘러보기']];
+  function render() {
+    if (S.visit) return viewVisit();
+    var p = S.me.profile; if (!p || !p.layout) return viewSetup();
+    var th = C.THEMES.filter(function (t) { return t.k === p.theme; })[0];
+    $('app').innerHTML = '<div class="ws-top"><h1>' + esc(p.name || '나의 공방') + '</h1>' + credits() + '</div>'
+      + '<p class="ws-sub">' + esc(th ? th.n + ' · ' + th.d : '장인의 공방') + (p.is_public ? ' · 이웃에게 공개' : ' · 나만 보기') + '</p>'
+      + '<div class="ws-stage" id="ws-stage"><canvas aria-label="내 공방 그림 — 물건을 누르면 그 서비스로 갑니다"></canvas><div class="ws-lbls" id="ws-lbls"></div></div>'
+      + '<div class="ws-tabs" role="tablist" id="ws-tabs">' + TABS.map(function (t) { return '<button type="button" data-tab="' + t[0] + '" aria-pressed="' + (S.tab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div>'
+      + '<div id="ws-body"></div>';
+    $('ws-tabs').addEventListener('click', function (e) { var b = e.target.closest('[data-tab]'); if (!b) return; go(b.getAttribute('data-tab')); });
+    stageInit($('ws-stage').querySelector('canvas'), S.lay, S.av, S.tab === 'edit');
+    body();
+  }
+  function go(t) {
+    if (S.tab === 'edit' && t !== 'edit' && S.dirty) { if (!confirm('꾸민 것을 저장하지 않았습니다. 저장하지 않고 나가시겠습니까?')) return; S.lay = clone(S.me.profile.layout); S.av = clone(S.me.profile.avatar || C.DEFAULT_AV); S.dirty = false; S.stage.set(S.lay, S.av); }
+    if (S.tab === 'avatar' && t !== 'avatar' && S.dirty) { S.av = clone(S.me.profile.avatar || C.DEFAULT_AV); S.dirty = false; S.stage.setAvatar(S.av); }
+    S.tab = t; S.pick = null; S.sel = -1; S.moving = false;
+    $('ws-tabs').querySelectorAll('[data-tab]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-tab') === t)); });
+    S.stage.setEdit(t === 'edit'); S.stage.setGrid(t === 'edit'); S.stage.select(-1); S.stage.setGhost(null);
+    body(); labels();
+  }
+  function stageInit(cv, lay, av, edit) {
+    if (S.stage) S.stage.stop();
+    var st = new E.Stage(cv, { edit: edit, maxW: 680, hover: function (h) { hover(h); } });
+    S.stage = st; st.set(lay, av); st.setGrid(edit); st.start();
+    st.onTap(tap); st.onRender(function () { if (!labels.t) labels.t = setTimeout(function () { labels.t = 0; labels(); }, 30); });
+    labels();
+  }
+  function labels() {
+    var box = $('ws-lbls'); if (!box || !S.stage) return;
+    if (S.tab === 'edit') { box.innerHTML = ''; return; }
+    var a = S.stage.anchors(), cv = $('ws-stage').querySelector('canvas'), off = cv.offsetLeft;
+    box.innerHTML = a.map(function (x) { return '<button type="button" class="ws-lbl" data-svc="' + x.s + '" style="left:' + (x.x + off).toFixed(0) + 'px;top:' + (x.y + cv.offsetTop).toFixed(0) + 'px">' + esc(SVCN[x.s]) + '</button>'; }).join('');
+    box.onclick = function (e) { var b = e.target.closest('[data-svc]'); if (b) openSvc(b.getAttribute('data-svc')); };
+  }
+  function openSvc(s) { if (S.visit) return toast('이웃 공방의 ' + SVCN[s] + ' 물건입니다'); location.href = URLS[s]; }
+  function tap(h) {
+    if (S.tab !== 'edit') {
+      if (!h) return;
+      if (h.type === 'avatar') { if (!S.visit) go('avatar'); return; }
+      if (h.type === 'item' && h.d) { if (h.d.s) return openSvc(h.d.s); if (h.d.walk) return S.visit ? toast('이웃 공방의 ' + h.d.n + '입니다') : openSvc('pet'); toast(h.d.n); }
+      return;
+    }
+    editTap(h);
+  }
+
+  /* ---------- 꾸미기 ---------- */
+  var ECATS = [['floor', '바닥'], ['theme', '추구미'], ['svc', '서비스 물건'], ['furn', '가구'], ['plant', '식물·자연'], ['deco', '장식'], ['pet', '반려동물']];
+  function tileItem(x, y, walk) { for (var i = 0; i < S.lay.it.length; i++) { var it = S.lay.it[i], d = D(it[0]); if (it[1] === x && it[2] === y && (!!(d && d.walk) === !!walk)) return i; } return -1; }
+  function canPut(k, x, y, ignore) {
+    var d = D(k); if (!d) return false; if (d.c === 'floor') return true;
+    var blk = tileItem(x, y, false), pet = tileItem(x, y, true);
+    if (d.walk) return (blk < 0 || blk === ignore) && (pet < 0 || pet === ignore);
+    return (blk < 0 || blk === ignore) && (pet < 0 || pet === ignore);
+  }
+  function hover(h) {
+    if (S.tab !== 'edit' || !h) return;
+    var t = h.type === 'tile' ? h : h.type === 'item' ? { x: h.it[1], y: h.it[2] } : null; if (!t) return;
+    if (S.pick) S.stage.setGhost({ k: S.pick, x: t.x, y: t.y, r: 0, ok: canPut(S.pick, t.x, t.y, -1) });
+    else if (S.moving && S.sel >= 0) { var it = S.lay.it[S.sel]; S.stage.setGhost({ k: it[0], x: t.x, y: t.y, r: it[3], ok: canPut(it[0], t.x, t.y, S.sel) }); }
+  }
+  function editTap(h) {
+    if (!h) return;
+    var t = h.type === 'tile' ? { x: h.x, y: h.y } : h.type === 'item' ? { x: h.it[1], y: h.it[2] } : null;
+    if (S.pick && t) {
+      var d = D(S.pick);
+      if (d.c === 'floor') { S.lay.fl[t.y * 7 + t.x] = S.pick; S.dirty = true; S.stage.refresh(); return bar(); }
+      if (d.s) { var old = S.lay.it.findIndex(function (it) { var o = D(it[0]); return o && o.s === d.s; }); if (!canPut(S.pick, t.x, t.y, old)) return toast('빈 칸을 눌러 주시길 바랍니다', true); if (old >= 0) S.lay.it.splice(old, 1); S.lay.it.push([S.pick, t.x, t.y, 0]); S.pick = null; S.dirty = true; S.stage.setGhost(null); S.stage.refresh(); toast(SVCN[d.s] + ' 물건을 바꿨습니다'); return body(); }
+      if (placed(S.pick) >= cap(S.pick)) return toast('가진 개수만큼 모두 놓았습니다. 상점에서 더 살 수 있습니다', true);
+      if (S.lay.it.length >= 60) return toast('물건은 60개까지 놓을 수 있습니다', true);
+      if (d.walk && S.lay.it.filter(function (it) { var o = D(it[0]); return o && o.walk; }).length >= 6) return toast('반려동물은 여섯까지 둘 수 있습니다', true);
+      if (!canPut(S.pick, t.x, t.y, -1)) return toast('빈 칸을 눌러 주시길 바랍니다', true);
+      S.lay.it.push([S.pick, t.x, t.y, 0]); S.dirty = true; S.stage.refresh();
+      if (placed(S.pick) >= cap(S.pick)) { S.pick = null; S.stage.setGhost(null); }
+      return body();
+    }
+    if (S.moving && S.sel >= 0 && t) {
+      var it = S.lay.it[S.sel]; if (!canPut(it[0], t.x, t.y, S.sel)) return toast('빈 칸을 눌러 주시길 바랍니다', true);
+      it[1] = t.x; it[2] = t.y; S.moving = false; S.dirty = true; S.stage.setGhost(null); S.stage.refresh(); S.stage.select(S.sel); return bar();
+    }
+    if (h.type === 'item') { S.sel = h.idx; S.stage.select(h.idx); return bar(); }
+    S.sel = -1; S.stage.select(-1); bar();
+  }
+  function bar() {
+    var b = $('ws-ebar'); if (!b) return;
+    var msg, acts = '';
+    if (S.pick) { var d = D(S.pick); msg = '「' + esc(d.n) + '」 — ' + (d.c === 'floor' ? '칠할 칸을 누르시길 바랍니다' : '놓을 칸을 누르시길 바랍니다') + (d.c !== 'floor' && !d.s ? ' (' + placed(S.pick) + '/' + cap(S.pick) + ')' : ''); acts = '<button type="button" class="btn" data-e="unpick">그만 놓기</button>'; }
+    else if (S.sel >= 0) { var it = S.lay.it[S.sel], d2 = D(it[0]); msg = S.moving ? '옮길 칸을 누르시길 바랍니다' : '「' + esc(d2.n) + '」'; acts = '<button type="button" class="btn" data-e="rot">돌리기</button><button type="button" class="btn" data-e="move">옮기기</button>' + (d2.s ? '' : '<button type="button" class="btn" data-e="del">치우기</button>'); }
+    else msg = S.dirty ? '바뀐 것을 저장해 주시길 바랍니다' : '아래에서 물건을 고르거나, 놓인 물건을 누르시길 바랍니다';
+    b.innerHTML = '<span class="grow">' + msg + '</span>' + acts + (S.dirty ? '<button type="button" class="btn" data-e="undo">되돌리기</button>' : '') + '<button type="button" class="btn pri" data-e="save"' + (S.dirty ? '' : ' disabled') + '>저장</button>';
+  }
+  function viewEdit(el) {
+    var cats = ECATS.map(function (c) { return '<button type="button" data-ec="' + c[0] + '" aria-pressed="' + (S.cat === c[0]) + '">' + c[1] + '</button>'; }).join('');
+    var list = C.ITEMS.filter(function (d) { return d.c === S.cat && owns(d.k) && (S.cat !== 'theme' || true); });
+    if (S.cat === 'theme') list.sort(function (a, b) { return (a.t === S.me.profile.theme ? 0 : 1) - (b.t === S.me.profile.theme ? 0 : 1); });
+    el.innerHTML = '<div class="ws-bar" id="ws-ebar"></div><div class="ws-chips" id="ws-ec">' + cats + '</div>'
+      + (list.length ? '<div class="ws-grid" id="ws-inv">' + list.map(function (d) {
+        var c = d.c === 'floor' || d.s ? '' : placed(d.k) + '/' + cap(d.k);
+        return '<button type="button" class="ws-card" data-k="' + d.k + '" aria-pressed="' + (S.pick === d.k) + '">' + (d.a ? '<span class="adm">전용</span>' : '') + '<img alt="" src="' + E.thumb(d.k) + '"><b>' + esc(d.n) + '</b><small>' + (c ? '놓음 ' + c : d.s ? SVCN[d.s] : '칠하기') + '</small></button>';
+      }).join('') + '</div>' : '<p class="ws-note">가진 물건이 없습니다.</p>')
+      + '<p class="ws-note" style="margin-top:10px">더 많은 물건은 <a href="#" data-e="toshop">상점</a>에서 크레딧으로 살 수 있습니다. 서비스 물건 여섯 가지는 치울 수 없고, 다른 모양으로 바꿀 수 있습니다.</p>';
+    bar();
+    el.onclick = function (e) {
+      var c = e.target.closest('[data-ec]'); if (c) { S.cat = c.getAttribute('data-ec'); S.pick = null; S.stage.setGhost(null); return body(); }
+      var k = e.target.closest('[data-k]'); if (k) { var key = k.getAttribute('data-k'); S.pick = S.pick === key ? null : key; S.sel = -1; S.moving = false; S.stage.select(-1); if (!S.pick) S.stage.setGhost(null); el.querySelectorAll('[data-k]').forEach(function (x) { x.setAttribute('aria-pressed', String(x.getAttribute('data-k') === S.pick)); }); return bar(); }
+      var a = e.target.closest('[data-e]'); if (!a) return; var w = a.getAttribute('data-e');
+      if (w === 'toshop') { e.preventDefault(); S.shop = S.cat === 'pet' || S.cat === 'svc' || S.cat === 'floor' ? S.cat : S.cat; return go('shop'); }
+      if (w === 'unpick') { S.pick = null; S.stage.setGhost(null); el.querySelectorAll('[data-k]').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); }); return bar(); }
+      if (w === 'rot' && S.sel >= 0) { var it = S.lay.it[S.sel]; it[3] = ((it[3] || 0) + 1) % 4; S.dirty = true; S.stage.refresh(); S.stage.select(S.sel); return bar(); }
+      if (w === 'move') { S.moving = true; return bar(); }
+      if (w === 'del' && S.sel >= 0) { S.lay.it.splice(S.sel, 1); S.sel = -1; S.dirty = true; S.stage.select(-1); S.stage.refresh(); return body(); }
+      if (w === 'undo') { S.lay = clone(S.me.profile.layout); S.dirty = false; S.sel = -1; S.stage.set(S.lay, S.av); return body(); }
+      if (w === 'save') return save();
+    };
+  }
+  function save(set) {
+    return rpc('ds_ws_save', { p_layout: S.lay, p_avatar: S.av, p_set: set || {} }).then(function (r) {
+      if (!r || !r.ok) { toast(why(r) + (r && r.item && D(r.item) ? ' (' + D(r.item).n + ')' : ''), true); return false; }
+      S.me.profile.layout = clone(S.lay); S.me.profile.avatar = clone(S.av); if (set) Object.keys(set).forEach(function (k) { if (k !== 'consent') S.me.profile[k] = set[k]; });
+      S.dirty = false; try { localStorage.setItem('ds.ws.cache', JSON.stringify({ l: S.lay, a: S.av, m: S.me.profile.mode })); } catch (e) {}
+      toast('저장했습니다'); body(); return true;
+    }).catch(function () { toast('저장하지 못했습니다', true); return false; });
+  }
+
+  /* ---------- 아바타 ---------- */
+  function viewAvatar(el) {
+    var A = S.av, kind = S.avk;
+    var list = C.ITEMS.filter(function (d) { return d.c === 'av' && d.av === kind && (!d.a || S.me.admin); });
+    el.innerHTML = '<div class="ws-av"><img alt="내 아바타" src="' + E.thumb('av_skin_' + (A.skin || '0'), A, 1) + '"></div>'
+      + '<div class="ws-chips" id="ws-ak">' + C.AVK.map(function (k) { return '<button type="button" data-ak="' + k[0] + '" aria-pressed="' + (kind === k[0]) + '">' + k[1] + '</button>'; }).join('') + '</div>'
+      + '<div class="ws-grid">' + list.map(function (d) {
+        var v = avVal(d.k), on = (A[kind] || '') === v, own = owns(d.k);
+        return '<button type="button" class="ws-card" data-av="' + d.k + '" aria-pressed="' + on + '">' + (d.a ? '<span class="adm">전용</span>' : own && d.p ? '<span class="own">가짐</span>' : '') + '<img alt="" src="' + E.thumb(d.k, A) + '"><b>' + esc(d.n) + '</b><small>' + (own ? (on ? '입는 중' : '입기') : num(d.p) + ' 크레딧') + '</small></button>';
+      }).join('') + '</div>'
+      + '<div class="ws-bar"><span class="grow">' + (S.dirty ? '바뀐 모습을 저장해 주시길 바랍니다' : '고른 모습은 저장해야 이웃에게도 보입니다') + '</span><button type="button" class="btn pri" id="ws-avsave"' + (S.dirty ? '' : ' disabled') + '>저장</button></div>';
+    el.onclick = function (e) {
+      var c = e.target.closest('[data-ak]'); if (c) { S.avk = c.getAttribute('data-ak'); return body(); }
+      var b = e.target.closest('[data-av]'); if (b) { var k = b.getAttribute('data-av'); if (!owns(k)) return buy(k, function () { wear(k); }); return wear(k); }
+      if (e.target.id === 'ws-avsave') save();
+    };
+    function wear(k) { S.av = Object.assign({}, S.av); S.av[D(k).av] = avVal(k); S.dirty = true; S.stage.setAvatar(S.av); body(); }
+  }
+
+  /* ---------- 상점 ---------- */
+  var SCATS = [['theme', '추구미'], ['furn', '가구'], ['plant', '식물·자연'], ['deco', '장식'], ['pet', '반려동물'], ['floor', '바닥'], ['svc', '서비스 물건'], ['av', '아바타']];
+  function viewShop(el) {
+    var cat = S.shop, th = S.th || S.me.profile.theme || 'wood';
+    var list = C.ITEMS.filter(function (d) { return d.c === cat && !d.a && (cat !== 'theme' || d.t === th); });
+    var adm = S.me.admin ? C.ITEMS.filter(function (d) { return d.a; }) : [];
+    el.innerHTML = '<div class="ws-chips" id="ws-sc">' + SCATS.map(function (c) { return '<button type="button" data-sc="' + c[0] + '" aria-pressed="' + (cat === c[0]) + '">' + c[1] + '</button>'; }).join('') + (adm.length ? '<button type="button" data-sc="admin" aria-pressed="' + (cat === 'admin') + '">슈퍼어드민 전용</button>' : '') + '</div>'
+      + (cat === 'theme' ? '<div class="ws-chips">' + C.THEMES.map(function (t) { return '<button type="button" data-st="' + t.k + '" aria-pressed="' + (t.k === th) + '">' + esc(t.n) + '</button>'; }).join('') + '</div>' : '')
+      + (cat === 'admin' ? '<p class="ws-note">최고관리자에게만 주어지는 아이템입니다. 살 수도, 선물할 수도 없습니다.</p>' : '')
+      + '<div class="ws-grid">' + (cat === 'admin' ? adm : list).map(function (d) {
+        var own = owns(d.k), n = S.me.owned[d.k] | 0;
+        return '<button type="button" class="ws-card" data-buy="' + d.k + '">' + (d.a ? '<span class="adm">전용</span>' : n ? '<span class="own">' + n + '개</span>' : '') + '<img alt="" src="' + E.thumb(d.k, d.c === 'av' ? S.av : null) + '"><b>' + esc(d.n) + '</b><small>' + (d.a ? '받음' : !d.p ? '무료' : own && (d.c === 'floor' || d.c === 'av' || d.c === 'svc') ? '가짐' : num(d.p) + ' 크레딧') + '</small></button>';
+      }).join('') + '</div>'
+      + '<p class="ws-note" style="margin-top:10px">크레딧은 연속으로 기록하면 받는 무상 적립금입니다. 현금으로 사거나 바꿀 수 없습니다.</p>';
+    el.onclick = function (e) {
+      var c = e.target.closest('[data-sc]'); if (c) { S.shop = c.getAttribute('data-sc'); return body(); }
+      var t = e.target.closest('[data-st]'); if (t) { S.th = t.getAttribute('data-st'); return body(); }
+      var b = e.target.closest('[data-buy]'); if (!b) return; var k = b.getAttribute('data-buy'), d = D(k);
+      if (d.a || !d.p || (owns(k) && (d.c === 'floor' || d.c === 'av' || d.c === 'svc'))) return toast(d.c === 'av' ? '「아바타」에서 입을 수 있습니다' : '「꾸미기」에서 놓을 수 있습니다');
+      buy(k, function () { body(); });
+    };
+  }
+  function buy(k, done) {
+    var d = D(k), after = (S.me.credits | 0) - d.p;
+    modal('<h3>' + esc(d.n) + '</h3><div class="ws-pick"><img alt="" src="' + E.thumb(k, d.c === 'av' ? S.av : null) + '"><p class="ws-note">' + num(d.p) + ' 크레딧으로 사시겠습니까?<br>지금 ' + num(S.me.credits) + ' → 산 뒤 ' + (after >= 0 ? num(after) : '부족') + '</p></div>'
+      + (after < 0 ? '<p class="ws-note">크레딧이 부족합니다. 크레딧은 연속으로 기록하면 받을 수 있습니다.</p>' : '<p class="ws-note">산 아이템은 환불·현금으로 바꾸기가 되지 않습니다.</p>')
+      + '<div class="row"><button type="button" class="btn" data-x="close">닫기</button>' + (after >= 0 ? '<button type="button" class="btn pri" data-ok="1">사기</button>' : '') + '</div>', function (ov, close) {
+      var ok = ov.querySelector('[data-ok]'); if (!ok) return;
+      ok.addEventListener('click', function () {
+        ok.disabled = true;
+        rpc('ds_ws_buy', { p_item: k, p_qty: 1 }).then(function (r) {
+          if (!r || !r.ok) { ok.disabled = false; return toast(why(r), true); }
+          S.me.credits = r.bal; S.me.owned[k] = r.qty; close(); toast('「' + d.n + '」를 샀습니다'); $('app').querySelector('.ws-cred').outerHTML = credits(); if (done) done();
+        }).catch(function () { ok.disabled = false; toast('사지 못했습니다', true); });
+      });
+    });
+  }
+
+  /* ---------- 방명록(내 공방) + 설정 ---------- */
+  function viewGuest(el) {
+    el.innerHTML = '<p class="ws-note">불러오는 중…</p>';
+    rpc('ds_ws_view', { p_pub: S.me.profile.pub }).then(function (v) {
+      var g = (v && v.guest) || [];
+      el.innerHTML = '<div class="ws-sec"><label class="ws-sw"><input type="checkbox" id="ws-gon"' + (S.me.profile.guest_on ? ' checked' : '') + '> 방명록 받기</label></div>'
+        + (g.length ? '<ul class="ws-gb">' + g.map(gbItem).join('') + '</ul>' : '<p class="ws-note">아직 남겨진 방명록이 없습니다. 「둘러보기」에서 이웃 공방에 먼저 놀러 가 보시길 바랍니다.</p>');
+      $('ws-gon').addEventListener('change', function () { save({ guest_on: this.checked }); });
+      el.onclick = gbDel(function () { viewGuest(el); });
+    }).catch(function () { el.innerHTML = '<p class="ws-note">방명록을 불러오지 못했습니다.</p>'; });
+  }
+  function gbItem(x) { return '<li><div class="h"><b>' + esc(x.who) + '</b><span class="grow">' + esc(new Date(x.at).toLocaleDateString('ko-KR')) + '</span>' + (x.pub ? '<a href="?v=' + esc(x.pub) + '">공방</a>' : '') + (x.mine || (S.me.profile && S.visit == null) ? ' <button type="button" class="btn sm" data-gd="' + x.id + '">지우기</button>' : '') + '</div><p>' + esc(x.body) + '</p></li>'; }
+  function gbDel(after) { return function (e) { var b = e.target.closest('[data-gd]'); if (!b) return; if (!confirm('이 방명록을 지우시겠습니까?')) return; rpc('ds_ws_guest_del', { p_id: +b.getAttribute('data-gd') }).then(function () { toast('지웠습니다'); after(); }).catch(function () { toast('지우지 못했습니다', true); }); }; }
+  function viewMine(el) {
+    var p = S.me.profile;
+    el.innerHTML = '<p class="ws-note">물건을 누르면 그 서비스로 바로 갑니다. 금고는 가계부, 반려동물 집과 반려동물은 반려동물, 책상은 이력서, 운동 기구는 운동, 우편함은 경조사, 계산대는 매출·손익입니다. 아바타를 누르면 모습을 바꿀 수 있습니다.</p>'
+      + '<div class="ws-sec"><h2>공방 설정</h2><input class="ws-in" id="ws-nm" maxlength="20" value="' + esc(p.name || '') + '" placeholder="공방 이름">'
+      + '<div class="ws-chips" id="ws-tth">' + C.THEMES.map(function (t) { return '<button type="button" data-tt="' + t.k + '" aria-pressed="' + (t.k === p.theme) + '">' + esc(t.n) + '</button>'; }).join('') + '</div>'
+      + '<label class="ws-sw"><input type="checkbox" id="ws-pub"' + (p.is_public ? ' checked' : '') + '> 이웃에게 내 공방 공개</label>'
+      + '<label class="ws-sw"><input type="checkbox" id="ws-home"' + (p.mode !== 'plain' ? ' checked' : '') + '> 홈 화면을 공방으로 보기 (끄면 간단한 목록)</label>'
+      + '<button type="button" class="btn pri" id="ws-setsave" style="margin-top:6px">설정 저장</button></div>'
+      + (S.me.admin ? '<div class="ws-sec"><h2>슈퍼어드민</h2><p class="ws-note">전용 아이템은 상점의 「슈퍼어드민 전용」과 꾸미기·아바타에 보입니다.</p></div>' : '');
+    var tth = p.theme;
+    $('ws-tth').addEventListener('click', function (e) { var b = e.target.closest('[data-tt]'); if (!b) return; tth = b.getAttribute('data-tt'); this.querySelectorAll('[data-tt]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); });
+    $('ws-setsave').addEventListener('click', function () {
+      var nm = $('ws-nm').value.trim(); if (nm && window.DS_GUARD) { var g = DS_GUARD.screen([nm]); if (!g.ok || (DS_GUARD.hasMore && DS_GUARD.hasMore(nm))) return toast(g.message || DS_GUARD.MSG_BAD, true); }
+      var mode = $('ws-home').checked ? 'ws' : 'plain';
+      save({ name: nm || null, theme: tth, is_public: $('ws-pub').checked, mode: mode }).then(function (ok) { if (ok) { try { localStorage.setItem('ds.ws.mode', mode); } catch (e) {} render(); } });
+    });
+  }
+
+  /* ---------- 둘러보기 ---------- */
+  function viewExplore(el) {
+    el.innerHTML = '<p class="ws-note">불러오는 중…</p>';
+    rpc('ds_ws_explore', { p_limit: 24 }).then(function (list) {
+      list = (list || []).filter(function (x) { return x.layout; });
+      el.innerHTML = list.length ? '<div class="ws-ex">' + list.map(function (x) {
+        var t = C.THEMES.filter(function (th) { return th.k === x.theme; })[0], img = '';
+        try { img = E.snapshot(x.layout, x.avatar); } catch (e) {}
+        return '<a href="?v=' + esc(x.pub) + '"><img alt="" src="' + img + '"><b>' + esc(x.name || x.owner + '님의 공방') + '</b><small>' + esc((t ? t.n + ' · ' : '') + x.owner) + '</small></a>';
+      }).join('') + '</div>' : '<p class="ws-note">아직 공개된 공방이 없습니다.</p>';
+    }).catch(function () { el.innerHTML = '<p class="ws-note">불러오지 못했습니다.</p>'; });
+  }
+
+  function body() {
+    var el = $('ws-body'); if (!el) return; el.onclick = null;
+    if (S.tab === 'edit') viewEdit(el); else if (S.tab === 'avatar') viewAvatar(el); else if (S.tab === 'shop') viewShop(el);
+    else if (S.tab === 'guest') viewGuest(el); else if (S.tab === 'explore') viewExplore(el); else viewMine(el);
+  }
+
+  /* ---------- 이웃 공방 놀러 가기 ---------- */
+  function viewVisit() {
+    var v = S.visit;
+    if (!v.ok) { $('app').innerHTML = '<div class="ws-top"><h1>이웃 공방</h1></div><p class="ws-note">' + (v.why === 'private' ? '공개되지 않았거나 없는 공방입니다.' : '불러오지 못했습니다.') + '</p><p><a class="btn" href="/workshop/">내 공방으로</a></p>'; return; }
+    var t = C.THEMES.filter(function (th) { return th.k === v.theme; })[0];
+    $('app').innerHTML = '<div class="ws-top"><h1>' + esc(v.name || v.owner + '님의 공방') + '</h1>' + (S.me ? credits() : '') + '</div>'
+      + '<p class="ws-sub">' + esc(v.owner) + '님 · ' + esc(t ? t.n : '장인의 공방') + '</p>'
+      + '<div class="ws-stage" id="ws-stage"><canvas aria-label="이웃 공방 그림"></canvas><div class="ws-lbls" id="ws-lbls"></div></div>'
+      + '<div class="ws-bar st"><a class="btn" href="/workshop/">내 공방으로</a><a class="btn" href="/workshop/?tab=explore">다른 공방 둘러보기</a>' + (v.mine ? '' : '<button type="button" class="btn pri" id="ws-gift">선물하기</button>') + '</div>'
+      + '<div class="ws-sec"><h2>방명록</h2>' + (v.guest_on ? '<textarea class="ws-in" id="ws-gbt" maxlength="200" placeholder="따뜻한 한마디를 남겨 주시길 바랍니다 (200자까지)"></textarea><button type="button" class="btn pri" id="ws-gbs" style="margin-top:6px">남기기</button>' : '<p class="ws-note">이 공방은 방명록을 받지 않습니다.</p>')
+      + '<ul class="ws-gb" id="ws-gbl" style="margin-top:10px">' + (v.guest || []).map(gbItem).join('') + '</ul></div>';
+    stageInit($('ws-stage').querySelector('canvas'), v.layout, v.avatar || C.DEFAULT_AV, false);
+    var gs = $('ws-gbs'); if (gs) gs.addEventListener('click', function () {
+      var tx = $('ws-gbt').value.trim(); if (!tx) return toast('한마디를 적어 주시길 바랍니다', true);
+      if (window.DS_GUARD) { var g = DS_GUARD.screen([tx]); if (!g.ok) return toast(g.message, true); if (DS_GUARD.hasMore && DS_GUARD.hasMore(tx)) return toast(DS_GUARD.MSG_BAD, true); }
+      gs.disabled = true;
+      rpc('ds_ws_guest_add', { p_pub: v.pub, p_body: tx }).then(function (r) { gs.disabled = false; if (!r || !r.ok) return toast(why(r), true); toast('방명록을 남겼습니다'); return openVisit(v.pub); }).catch(function () { gs.disabled = false; toast('남기지 못했습니다', true); });
+    });
+    $('ws-gbl').onclick = gbDel(function () { openVisit(v.pub); });
+    var gf = $('ws-gift'); if (gf) gf.addEventListener('click', function () { gift(v); });
+  }
+  function gift(v) {
+    var cat = 'furn';
+    var close = modal('<h3>' + esc(v.owner) + '님께 선물하기</h3><p class="ws-note">내 크레딧으로 사서 보냅니다. 하루 다섯 번까지 보낼 수 있습니다.</p><div class="ws-chips" id="gf-c"></div><div class="ws-grid" id="gf-g" style="max-height:44vh;overflow:auto"></div>'
+      + '<input class="ws-in" id="gf-m" maxlength="60" placeholder="함께 보낼 한마디 (선택)" style="margin-top:10px"><div class="row"><button type="button" class="btn" data-x="close">닫기</button><button type="button" class="btn pri" id="gf-ok" disabled>보내기</button></div>', function (ov) {
+      var pick = null;
+      function draw() {
+        ov.querySelector('#gf-c').innerHTML = SCATS.filter(function (c) { return c[0] !== 'svc'; }).map(function (c) { return '<button type="button" data-c="' + c[0] + '" aria-pressed="' + (c[0] === cat) + '">' + c[1] + '</button>'; }).join('');
+        ov.querySelector('#gf-g').innerHTML = C.ITEMS.filter(function (d) { return d.c === cat && !d.a && d.p; }).map(function (d) { return '<button type="button" class="ws-card" data-g="' + d.k + '" aria-pressed="' + (pick === d.k) + '"><img alt="" src="' + E.thumb(d.k) + '"><b>' + esc(d.n) + '</b><small>' + num(d.p) + ' 크레딧</small></button>'; }).join('');
+        ov.querySelector('#gf-ok').disabled = !pick;
+      }
+      draw();
+      ov.addEventListener('click', function (e) {
+        var c = e.target.closest('[data-c]'); if (c) { cat = c.getAttribute('data-c'); return draw(); }
+        var g = e.target.closest('[data-g]'); if (g) { pick = g.getAttribute('data-g'); return draw(); }
+        if (e.target.id === 'gf-ok' && pick) {
+          var m = ov.querySelector('#gf-m').value.trim(); if (m && window.DS_GUARD) { var gg = DS_GUARD.screen([m]); if (!gg.ok || (DS_GUARD.hasMore && DS_GUARD.hasMore(m))) return toast(gg.message || DS_GUARD.MSG_BAD, true); }
+          if (!confirm('「' + D(pick).n + '」를 ' + num(D(pick).p) + ' 크레딧으로 보내시겠습니까?')) return;
+          e.target.disabled = true;
+          rpc('ds_ws_gift', { p_pub: v.pub, p_item: pick, p_msg: m || null }).then(function (r) { if (!r || !r.ok) { e.target.disabled = false; return toast(why(r), true); } S.me.credits = r.bal; toast('선물을 보냈습니다'); close(); var cr = $('app').querySelector('.ws-cred'); if (cr) cr.outerHTML = credits(); }).catch(function () { e.target.disabled = false; toast('보내지 못했습니다', true); });
+        }
+      });
+    });
+  }
+  function openVisit(pub) { return rpc('ds_ws_view', { p_pub: pub }).then(function (v) { if (v && v.mine) { S.visit = null; history.replaceState(null, '', '/workshop/'); return render(); } S.visit = v || { ok: false }; render(); }).catch(function () { S.visit = { ok: false }; render(); }); }
+
+  /* ---------- 선물 도착 ---------- */
+  function inbox() {
+    var g = S.me.gifts || []; if (!g.length) return;
+    modal('<h3>선물이 도착했습니다</h3><ul class="ws-gb">' + g.map(function (x) { var d = D(x.item); return '<li><div class="ws-pick">' + (d ? '<img alt="" src="' + E.thumb(x.item) + '">' : '') + '<div><b>' + esc(x.from) + '님</b>이 「' + esc(d ? d.n : x.item) + '」를 보냈습니다' + (x.msg ? '<p>' + esc(x.msg) + '</p>' : '') + '</div></div></li>'; }).join('') + '</ul><p class="ws-note">받은 물건은 「꾸미기」의 보관함에 있습니다.</p><div class="row"><button type="button" class="btn pri" data-x="close">확인</button></div>');
+    rpc('ds_ws_gift_seen', { p_ids: g.map(function (x) { return x.id; }) }).catch(function () {});
+    S.me.gifts = [];
+  }
+
+  function load() {
+    return rpc('ds_ws_me').then(function (me) {
+      S.me = me; S.me.owned = me.owned || {};
+      if (me.admin) rpc('ds_ws_admin_claim').catch(function () {});
+      var p = me.profile;
+      if (p && p.layout) { S.lay = clone(p.layout); S.av = Object.assign({}, C.DEFAULT_AV, p.avatar || {}); if (!p.theme) p.theme = 'wood'; S.th = p.theme; S.shop = 'theme'; }
+      return me;
+    });
+  }
+  function boot() {
+    return load().then(function () {
+      var v = q('v'), t = q('tab'); if (t && TABS.some(function (x) { return x[0] === t; })) S.tab = t;
+      if (v) return openVisit(v);
+      render(); inbox();
+    }).catch(function (e) {
+      var msg = String(e && (e.message || e.code) || '');
+      $('app').innerHTML = '<div class="ws-top"><h1>공방</h1></div><p class="ws-note">' + (/ds_ws_me|function|PGRST202|404/i.test(msg) ? '공방을 준비하고 있습니다. 곧 열립니다.' : '불러오지 못했습니다. 잠시 뒤 다시 열어 주시길 바랍니다.') + '</p><p><a class="btn" href="/">홈으로</a></p>';
+    });
+  }
+  function init() {
+    if (!window.supabase || !window.supabase.createClient || !window.WS_CAT || !window.WS_ENGINE) return setTimeout(init, 120);
+    C = window.WS_CAT; E = window.WS_ENGINE;
+    S.sb = window.__dsGateSb || (window.__dsGateSb = window.supabase.createClient(SB_URL, SB_KEY));
+    S.sb.auth.getSession().then(function (r) {
+      var s = r && r.data && r.data.session;
+      if (!s) { location.replace('/login.html?next=' + encodeURIComponent(location.pathname + location.search)); return; }
+      return boot();
+    });
+  }
+  window.addEventListener('beforeunload', function (e) { if (S.dirty) { e.preventDefault(); e.returnValue = ''; } });
+  document.addEventListener('DOMContentLoaded', init);
+})();

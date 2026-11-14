@@ -148,6 +148,9 @@
 /datasmith-webpush.js
   Cache-Control: public, max-age=31536000, immutable
 
+/datasmith-ws-home.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /datasmith.css
   Cache-Control: public, max-age=31536000, immutable
 
@@ -253,9 +256,6 @@
 /pet/js/correlate.js
   Cache-Control: public, max-age=31536000, immutable
 
-/pet/js/engine.js
-  Cache-Control: public, max-age=31536000, immutable
-
 /pet/js/groom.js
   Cache-Control: public, max-age=31536000, immutable
 
@@ -326,6 +326,12 @@
   Cache-Control: public, max-age=31536000, immutable
 
 /workout/snap.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/workshop/app.css
+  Cache-Control: public, max-age=31536000, immutable
+
+/workshop/app.js
   Cache-Control: public, max-age=31536000, immutable
 
 /asset/tesseract/*

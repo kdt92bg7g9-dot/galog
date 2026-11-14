@@ -1,0 +1,53 @@
+/* DATASMITH 공방 — 화면 색은 틀(business/app.css)의 토큰만 씁니다(--bg·--surf·--ink·--mid·--hair·--hair2·--gold·--goldink). 픽셀 그림 안의 색은 아이템 그림의 색입니다 */
+#app{max-width:720px;padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+.ws-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.ws-top h1{flex:1;min-width:0;font-size:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ws-cred{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--hair2);background:var(--surf);font-size:13px;font-weight:700}
+.ws-cred i{width:10px;height:10px;border-radius:2px;background:var(--gold);display:inline-block}
+.ws-sub{font-size:13px;color:var(--mid);margin:-4px 0 10px}
+.ws-stage{position:relative;display:flex;justify-content:center;background:var(--surf);border:1px solid var(--hair);border-radius:18px;padding:10px 6px;overflow:hidden;touch-action:manipulation}
+.ws-stage canvas{display:block}
+.ws-lbls{position:absolute;inset:0;pointer-events:none}
+.ws-lbl{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;min-height:28px;padding:0 9px;border-radius:8px;border:1px solid var(--hair2);background:var(--bg);color:var(--ink);font:inherit;font-size:11.5px;font-weight:700;white-space:nowrap;cursor:pointer;box-shadow:0 2px 0 var(--hair2)}
+.ws-lbl:focus-visible,.ws-tabs button:focus-visible,.ws-card:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.ws-tabs{display:flex;gap:6px;overflow-x:auto;padding:12px 0 8px;scrollbar-width:none}.ws-tabs::-webkit-scrollbar{display:none}
+.ws-tabs button{flex:none;min-height:42px;padding:0 15px;border:1px solid var(--hair2);background:var(--surf);color:var(--ink);border-radius:999px;cursor:pointer;font:inherit;font-size:13.5px;font-weight:600;white-space:nowrap}
+.ws-tabs button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--goldink)}
+.ws-chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.ws-chips button{min-height:36px;padding:0 12px;border:1px solid var(--hair2);background:var(--surf);color:var(--ink);border-radius:999px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.ws-chips button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--goldink)}
+.ws-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.ws-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 6px 10px;border:1px solid var(--hair);background:var(--surf);border-radius:12px;color:var(--ink);font:inherit;cursor:pointer;text-align:center}
+.ws-card img{width:84px;height:auto;image-rendering:pixelated}
+.ws-card b{font-size:12.5px;line-height:1.35;word-break:keep-all}
+.ws-card small{font-size:11.5px;color:var(--mid)}
+.ws-card[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 1.5px var(--gold) inset}
+.ws-card .own{position:absolute;top:6px;right:6px;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:999px;background:var(--gold);color:var(--goldink)}
+.ws-card .adm{position:absolute;top:6px;left:6px;font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;border:1px solid var(--gold);color:var(--gold)}
+.ws-bar{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom));z-index:5;display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;padding:10px;border:1px solid var(--hair2);background:var(--bg);border-radius:14px}
+.ws-bar .grow{flex:1;min-width:120px;font-size:13px;color:var(--mid)}
+.ws-sec{margin-top:14px}.ws-sec h2{font-size:15px;margin:0 0 8px}
+.ws-note{font-size:12.5px;color:var(--mid);line-height:1.7}
+.ws-th{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.ws-th button{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--hair);background:var(--surf);border-radius:12px;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.ws-th button[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 1.5px var(--gold) inset}
+.ws-th img{width:52px;image-rendering:pixelated;flex:none}.ws-th b{display:block;font-size:13px}.ws-th small{display:block;font-size:11.5px;color:var(--mid);line-height:1.4}
+.ws-gb{list-style:none;margin:0;padding:0}.ws-gb li{padding:10px 12px;border:1px solid var(--hair);background:var(--surf);border-radius:12px;margin-bottom:8px}
+.ws-gb .h{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--mid)}.ws-gb .h b{color:var(--ink)}.ws-gb .h .grow{flex:1}
+.ws-gb p{margin:6px 0 0;font-size:14px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.ws-ex{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.ws-ex a{display:block;padding:8px;border:1px solid var(--hair);background:var(--surf);border-radius:14px;color:var(--ink);text-decoration:none}
+.ws-ex img{width:100%;image-rendering:pixelated;display:block}.ws-ex b{display:block;font-size:13.5px;margin-top:4px}.ws-ex small{color:var(--mid);font-size:12px}
+.ws-in{width:100%;box-sizing:border-box;min-height:46px;padding:10px 12px;border-radius:12px;border:1px solid var(--hair2);background:var(--surf);color:var(--ink);font:inherit;font-size:15px}
+textarea.ws-in{min-height:84px;resize:vertical}
+.ws-sw{display:flex;align-items:center;gap:10px;min-height:46px;font-size:14px}.ws-sw input{width:22px;height:22px;accent-color:var(--gold)}
+.ws-modal{position:fixed;inset:0;z-index:2147480000;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.ws-modal>div{width:min(520px,100%);max-height:88vh;overflow:auto;background:var(--bg);color:var(--ink);border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));box-sizing:border-box}
+.ws-modal h3{margin:0 0 8px;font-size:17px}
+.ws-modal .row{display:flex;gap:8px;margin-top:12px}.ws-modal .row .btn{flex:1;min-height:48px}
+@media (min-width:700px){.ws-modal{align-items:center}.ws-modal>div{border-radius:18px}}
+.ws-pick{display:flex;gap:10px;align-items:center}.ws-pick img{width:72px;image-rendering:pixelated}
+.ws-av{display:flex;justify-content:center}.ws-av img{width:150px;image-rendering:pixelated}
+@media (prefers-reduced-motion:reduce){.ws-lbl{transition:none}}
+.ws-bar a.btn,.ws-sec a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.ws-bar.st{position:static}
