@@ -68,6 +68,7 @@ body.embed .tag{display:none}
     <div class="card" id="churn"><h2>탈퇴 · 탈퇴율</h2><p class="sub">위에서 고른 기간 기준입니다. 탈퇴율 = 기간 중 탈퇴 ÷ 그 기간에 회원이었던 사람(지금 회원 + 그 사이 탈퇴). 탈퇴한 계정과 기록은 바로 삭제되고, 재가입 방지용 이메일만 7일 보관 뒤 자동으로 지웁니다. 아래 통계에는 누구인지 알 수 있는 정보(이메일·계정 번호)가 없습니다.</p>
       <div class="kp" id="ch-kp"></div>
       <h2 style="margin-top:18px">월별 가입 · 탈퇴</h2><div class="tw"><table><thead><tr><th>달</th><th class="n">가입</th><th class="n">탈퇴</th></tr></thead><tbody id="ch-mon"></tbody></table></div>
+      <h2 style="margin-top:18px" data-ds-new="2026-11-15">탈퇴 이유</h2><div id="ch-why"></div><div class="tw" style="margin-top:8px"><table><thead><tr><th>남긴 말</th><th>고른 이유</th><th>때</th></tr></thead><tbody id="ch-note"></tbody></table></div>
       <h2 style="margin-top:18px">가입한 지 얼마 만에 나갔나요</h2><div id="ch-used"></div>
       <h2 style="margin-top:18px">탈퇴 당시 플랜 · 써 본 서비스</h2><div class="kp" id="ch-tier"></div><div class="kp" id="ch-svc" style="margin-top:8px"></div>
       <h2 style="margin-top:18px">최근 탈퇴 (7일 보관분)</h2><div class="tw"><table><thead><tr><th>이메일(일부 가림)</th><th>탈퇴한 때</th><th>완전 삭제 예정</th></tr></thead><tbody id="ch-recent"></tbody></table></div>
@@ -147,7 +148,7 @@ async function load(){
   var r=await sb.rpc('admin_growth_summary',{p_days:+$('d').value});
   if(r.error){$('msg').className='msg bad';$('msg').textContent='불러오지 못했습니다 — '+r.error.message+' (SQL 1067 실행 여부를 확인해 주시길 바랍니다)';return}
   $('msg').textContent='';render(r.data||{});
-  loadActive();loadUsage();loadExit();loadDwell();loadJourney();loadOps();loadChurn();
+  loadActive();loadUsage();loadExit();loadDwell();loadJourney();loadOps();loadChurn();loadWhy();
   var t=await sb.rpc('admin_growth_trend');if(!t.error)renderTrend(t.data||[]);else $('trend').innerHTML='<tr><td colspan="6" class="sub">월별 자료를 불러오지 못했습니다 — SQL 1067을 다시 실행해 주시길 바랍니다</td></tr>';
 }
 var TIERN={free:'입문',plus:'견습',premium:'숙련',elite:'달인',master:'명장',super:'장인'},KINDN={self:'직접 탈퇴',dormant:'장기 미이용 정리'};
@@ -164,6 +165,15 @@ async function loadChurn(){
   $('ch-svc').innerHTML=(d.by_service||[]).length?(d.by_service||[]).map(function(x){return k((SVN[x.service]||x.service)+' 사용',num(x.n))}).join(''):'';
   $('ch-recent').innerHTML=(d.recent||[]).length?(d.recent||[]).map(function(x){return '<tr><td>'+esc(x.email)+'</td><td>'+esc(kst(x.deleted_at))+'</td><td>'+esc(kst(x.purge_at))+' 이후 새벽</td></tr>'}).join(''):'<tr><td colspan="3" class="sub">최근 7일 안에 탈퇴한 계정이 없습니다</td></tr>';
   $('ch-msg').textContent=(d.overdue>0?'주의: 7일이 지났는데 아직 남아 있는 탈퇴자 이메일이 '+d.overdue+'건 있습니다. 다음 새벽 자동 삭제 때 지워집니다. ':'7일이 지난 탈퇴자 이메일은 남아 있지 않습니다. ')+(d.purge_job?'자동 삭제 예약이 켜져 있습니다(매일 새벽 3시 23분).':'자동 삭제 예약이 꺼져 있습니다 — 확인이 필요합니다.');
+}
+var WHYN={feature:'필요한 기능이 없음',hard:'쓰는 방법이 어려움',idle:'자주 쓰지 않게 됨',other_app:'다른 방법으로 기록',bug:'오류·느림',price:'요금·플랜 부담',privacy:'개인정보 걱정',noti:'알림이 많음',rejoin:'새 계정으로 다시 가입',etc:'기타'};
+async function loadWhy(){
+  var r=await sb.rpc('admin_withdrawal_reasons',{p_days:+$('d').value});
+  if(r.error){$('ch-why').innerHTML='<p class="sub">탈퇴 이유를 불러오지 못했습니다 — SQL 1159 실행 전이면 실행 뒤에 보입니다.</p>';$('ch-note').innerHTML='';return}
+  var d=r.data||{},mx=1;(d.by_reason||[]).forEach(function(x){if(x.n>mx)mx=x.n});
+  $('ch-why').innerHTML=(d.by_reason||[]).length?(d.by_reason||[]).map(function(x){return bar(WHYN[x.k]||x.k,x.n,mx,'#E3A08F')}).join(''):'<p class="sub">아직 이유를 남긴 탈퇴가 없습니다.</p>';
+  $('ch-why').innerHTML+='<p class="sub" style="margin-top:8px">직접 탈퇴 '+num(d.total)+'명 중 '+num(d.answered)+'명이 이유를 골랐습니다(선택 사항이라 고르지 않은 분도 있습니다). 이 기능을 넣기 전(2026-11-15)의 탈퇴에는 이유가 없습니다.</p>';
+  $('ch-note').innerHTML=(d.notes||[]).length?(d.notes||[]).map(function(x){return '<tr><td>'+esc(x.note)+'</td><td>'+esc((x.reasons||[]).map(function(k2){return WHYN[k2]||k2}).join(', '))+'</td><td>'+esc(kst(x.at))+'</td></tr>'}).join(''):'<tr><td colspan="3" class="sub">남긴 말이 없습니다</td></tr>';
 }
 async function loadOps(){
   var e=await sb.rpc('admin_event_summary',{p_days:+$('d').value});
