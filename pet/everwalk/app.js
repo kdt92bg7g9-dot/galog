@@ -439,7 +439,7 @@ function updateSaveBar() {
 const SAVE_NOTE = '<p style="margin:0">저장하면 아이 이름과 모습, 들판에서 보일 내 이름, 부르던 말, 좋아하던 간식·놀이가 DATASMITH 계정에 저장됩니다. 대화 내용은 저장하지 않습니다.</p><p style="margin:8px 0 0">함께 걷는 동안에는 내 이름과 아이의 이름·모습, 띄운 등불의 글이 같은 들판에 있는 다른 사람에게 보입니다. <a href="/pet/everwalk/privacy.html" target="_blank" rel="noopener">자세히</a></p>';
 $('#loadLink').addEventListener('click', async () => {
   const keep = hasLocal ? '<p style="margin:8px 0 0">지금 이 기기에 있는 프로필은 지우지 않고 따로 보관해 둡니다. 계정에 저장한 프로필이 없으면 지금 프로필을 그대로 씁니다.</p>' : '';
-  const go = await dialog('저장한 프로필 불러오기', '<p style="margin:0">DATASMITH 로그인 화면으로 이동합니다. 로그인하면 그 계정에 저장해 둔 아이들과 내 모습을 불러옵니다.</p>' + keep, [['취소', false], ['로그인하고 불러오기', true, true]]);
+  const go = await dialog('저장한 프로필 불러오기', '<p style="margin:0">DATASMITH 로그인 화면으로 이동합니다. 로그인하면 그 계정에 저장해 둔 아이들을 불러옵니다.</p>' + keep, [['취소', false], ['로그인하고 불러오기', true, true]]);
   if (!go) return;
   if (hasLocal) saveLocal();
   location.href = '/login.html?next=' + encodeURIComponent('/pet/everwalk/?load=1');
@@ -1102,15 +1102,7 @@ function buildSetupUI() {
   chips($('#species'), EW.ORDER.map(k => [k, EW.SPECIES[k].n]), v => P.pet.sp === v, v => { const keep = { name: P.pet.name, acc: P.pet.acc, collar: P.pet.collar, seed: P.pet.seed, neck: P.pet.neck, cloth: P.pet.cloth, clothC: P.pet.clothC, card: P.pet.card, photo: P.pet.photo, hasPhoto: P.pet.hasPhoto }; P.pet = Object.assign(EW.resolve(v, EW.LIST[v][0].name), keep, { size: 1 }); P.pets[P.cur] = P.pet; $('#bsearch').value = ''; buildBreeds(); buildLookUI(); buildCoatUI(); changed(); });
   buildBreeds(); buildLookUI(); buildCoatUI();
   chips($('#calls'), EW.CALLS.map(c => [c, c]), v => P.talk.call === v, v => { P.talk.call = v; $('#callIn').value = ''; saveLocal(); });
-  const meSet = (k2, v) => { P.me[k2] = v; saveLocal(); player.look = cleanLook(P.me); player.build(); player.setVisible(setupFocus === 'me'); };
-  swatches($('#coat'), COATS, () => P.me.coat, v => meSet('coat', v));
-  chips($('#hair'), HAIR_STYLES, v => P.me.hair === v, v => meSet('hair', v));
-  swatches($('#hairC'), HAIR_COLS, () => P.me.hairC, v => meSet('hairC', v));
-  swatches($('#skin'), SKINS, () => P.me.skin, v => meSet('skin', v));
-  swatches($('#pants'), PANTS, () => P.me.pants, v => meSet('pants', v));
-  chips($('#hatT'), HAT_TYPES, v => P.me.hatT === v, v => meSet('hatT', v));
-  swatches($('#hatC'), HATS.concat(['#f4a6a0', '#9cc7f0', '#56628a', '#e05a4a']), () => P.me.hat, v => meSet('hat', v));
-  chips($('#glasses'), [['n', '없음'], ['y', '안경']], v => (P.me.glasses ? 'y' : 'n') === v, v => meSet('glasses', v === 'y'));
+  /* (v3.18.9) 보호자 꾸미기는 없앴습니다 — 사람은 모두 같은 흰색 모습(대표 지시: 반려동물을 위한 곳). 예전에 저장된 모습 값은 지우지 않고 쓰지 않습니다. */
 }
 function buildPetPick() {
   const box = $('#petPick'); box.innerHTML = '';

@@ -67,15 +67,16 @@ vec3 petColor(){
     if(uW2.y>.5 && isP(8.)) wh = 1.;
     c = mix(c, uC2, clamp(wh,0.,1.));
   }
-  float g = vn(vec3(q.x*110., q.y*110., q.z*30.));
-  c *= mix(1., .94 + .12*g, .12 + uFur*.22);
+  float g = vn(vec3(q.x*180., q.y*180., q.z*60.)), g2 = vn(vec3(q.x*60., q.y*60., q.z*20.) + 3.1);
+  c *= mix(1., .9 + .16*g, .3 + uFur*.25);
+  c *= .96 + .06*g2;
   c *= .975 + .05*fbm(q*14.);
   c *= mix(.86, 1., smoothstep(.0, max(uBodyY,.08)*.9, q.y));
   return c;
 }`;
 
 function petMat(U, part) {
-  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .74, metalness: 0 });
+  const m = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .9, metalness: 0, sheen: .55, sheenRoughness: .75, sheenColor: new THREE.Color('#fff6ea') });
   const uRest = { value: new THREE.Matrix4() }, uPart = { value: part };
   m.userData.uRest = uRest;
   m.onBeforeCompile = sh => {
@@ -85,7 +86,7 @@ function petMat(U, part) {
       .replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb = petColor();')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n { float fr = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 2.4); totalEmissiveRadiance += diffuseColor.rgb * fr * (.22 + uFur*.2) + vec3(.03); }');
   };
-  m.customProgramCacheKey = () => 'ewpet3';
+  m.customProgramCacheKey = () => 'ewpet4';
   return m;
 }
 
@@ -103,7 +104,7 @@ const pupilM = new THREE.MeshStandardMaterial({ color: 0x0b0806, roughness: .08 
 const whiteB = new THREE.MeshBasicMaterial({ color: 0xffffff });
 const tongueM = std('#e9828f', .45);
 const goldM = new THREE.MeshBasicMaterial({ color: 0xffe9a6, toneMapped: false });
-const blushM = new THREE.MeshBasicMaterial({ color: 0xff9fb0, transparent: true, opacity: .32, depthWrite: false });
+const blushM = new THREE.MeshBasicMaterial({ color: 0xff9fb0, transparent: true, opacity: .32, depthWrite: false }); blushM.visible = false;   /* (v3.18.9) 볼 홍조는 그리지 않음 — 실사 느낌 */
 const whiskerM = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .55 });
 const finCache = {};
 const finMat = c => finCache[c] || (finCache[c] = new THREE.MeshStandardMaterial({ color: c, roughness: .4, transparent: true, opacity: .72, side: THREE.DoubleSide, depthWrite: false }));
@@ -145,8 +146,7 @@ function eyes(ctx, head, hr, dirs, er, cfg, cat) {
     ctx.P(head, irisM, SPH, pos.clone().addScaledVector(d, er * .12).toArray(), [er, er * 1.04, er * .72]);
     ctx.P(head, pupilM, SPH, pos.clone().addScaledVector(d, er * .5).toArray(), cat ? [er * .36, er * .8, er * .32] : [er * .68, er * .7, er * .36]);
     const side = -Math.sign(x);
-    ctx.P(head, whiteB, SPH, pos.clone().addScaledVector(d, er * .8).add(new THREE.Vector3(side * er * .28, er * .32, 0)).toArray(), er * .3);
-    ctx.P(head, whiteB, SPH, pos.clone().addScaledVector(d, er * .82).add(new THREE.Vector3(-side * er * .25, -er * .3, 0)).toArray(), er * .13);
+    ctx.P(head, whiteB, SPH, pos.clone().addScaledVector(d, er * .8).add(new THREE.Vector3(side * er * .26, er * .3, 0)).toArray(), er * .17);
   });
 }
 
@@ -274,8 +274,8 @@ function accessories(ctx, cfg, A) {
 
 /* ---------- 네 발 동물 (강아지·고양이·페럿·미니피그) ---------- */
 function buildQuad(cfg0, ctx, root) {
-  /* 귀여운 비율: 큰 머리·큰 눈·짧은 다리·짧은 주둥이 (품종의 특징은 그대로 비례만) */
-  const cfg = Object.assign({}, cfg0, { h: (cfg0.h || 1) * 1.42, l: (cfg0.l || .3) * .6, b: (cfg0.b || 1) * .9, m: (cfg0.m || 0) * .6, L: (cfg0.L || 1) * 1.3, y: (cfg0.y || 1) * 1.5, z: (cfg0.z || 1) * 1.05 });
+  /* (v3.18.9) 실제 아이에 가까운 비율: 머리는 조금만 크게, 다리·주둥이는 품종 그대로, 눈은 작고 차분하게 (대표 지시: 부드럽고 입체적인 실사 느낌) */
+  const cfg = Object.assign({}, cfg0, { h: (cfg0.h || 1) * 1.12, l: (cfg0.l || .3) * .95, b: (cfg0.b || 1) * 1.0, m: (cfg0.m || 0) * .95, L: (cfg0.L || 1) * 1.12, y: (cfg0.y || 1) * .92, z: (cfg0.z || 1) * 1.0 });
   const sp = cfg.sp, isCat = sp === 'cat', isPig = sp === 'pig', isFerret = sp === 'ferret';
   const L = cfg.l, BL = cfg.b, BW = cfg.w, H = cfg.h, F = 1 + (cfg.f || 0) * .3, Fh = 1 + (cfg.f || 0) * .12, MZ = cfg.m || 0, MW = cfg.k || 1, ES = cfg.z || 1, LT = cfg.L || 1;
   const x = cfg.x || [];
@@ -702,7 +702,8 @@ export function makePet(cfg, kind) {
   const res = (BUILDERS[kind] || buildQuad)(cfg, ctx, root);
   root.updateMatrixWorld(true);
   root.traverse(o => { if (o.material && o.material.userData && o.material.userData.uRest) o.material.userData.uRest.value.copy(o.matrixWorld); });
-  const size = clamp((cfg.s || .8) * (cfg.size || 1), .1, 2);
+  /* (v3.18.9) 실제 사람 모형 옆에서 자연스러운 크기로 조금 줄임 */
+  const size = clamp((cfg.s || .8) * (cfg.size || 1) * .84, .08, 2);
   root.scale.setScalar(size);
   return {
     root, size, mouth: res.mouth, labelH: res.labelH * size, hover: (res.hover || 0), bird: !!res.bird,
