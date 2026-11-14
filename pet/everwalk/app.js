@@ -625,6 +625,29 @@ function tickBall(dt) {
   ball.mesh.position.copy(ball.pos); discMesh.position.copy(ball.pos); discMesh.visible = ball.mesh.visible && ball.kind === 'disc'; if (discMesh.visible) { ball.mesh.visible = true; ball.mesh.scale.setScalar(.0001); discMesh.rotation.y += .3; } else ball.mesh.scale.setScalar(.11);
 }
 
+/* ---------------- 걷는 방법 안내 (처음 한 번, v3.21.1) ----------------
+   컴퓨터: 방향키(또는 W·A·S·D) · 왼쪽 원을 마우스로 끌기 · 화면 끌어 둘러보기 · 휠. 휴대폰: 왼쪽 원 밀기 · 화면 밀어 둘러보기.
+   실제로 되는 조작만 적습니다. 걷기 시작하면 잠시 뒤 스스로 사라집니다. */
+const HOWTO_KEY = 'everwalk-howto-v1';
+let howtoEl = null, howtoT = 0;
+const isTouch = () => { try { return matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } };
+function howtoClose() { if (!howtoEl) return; const el = howtoEl; howtoEl = null; clearTimeout(howtoT); try { localStorage.setItem(HOWTO_KEY, '1'); } catch (e) { } el.classList.add('out'); setTimeout(() => el.remove(), 500); }
+function howtoMoved() { if (howtoEl && !howtoT) howtoT = setTimeout(howtoClose, 2600); }
+function howtoShow() {
+  if (REC || howtoEl) return; const touch = isTouch();
+  if (!touch) $('#hint').textContent = '방향키로 함께 걷습니다';
+  try { if (localStorage.getItem(HOWTO_KEY)) return; } catch (e) { }
+  const item = (pic, txt) => `<div class="hwItem"><div class="hwPic" aria-hidden="true">${pic}</div><span>${txt}</span></div>`;
+  const keys = '<div class="hwKeys"><i class="k1">↑</i><i class="k2">←</i><i class="k3">↓</i><i class="k4">→</i></div>', joyP = '<div class="hwJoy"><i></i></div>', dragP = '<div class="hwDrag"><i></i></div>';
+  const el = document.createElement('div'); el.id = 'howto'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '걷는 방법');
+  el.innerHTML = '<b>이렇게 걷습니다</b><div class="hwRow">'
+    + (touch ? item(joyP, '왼쪽 아래 원을 밀면 그쪽으로 걷습니다') + item(dragP, '화면을 밀면 둘레를 둘러봅니다')
+      : item(keys, '방향키(또는 W·A·S·D)로 걷습니다') + item(joyP, '왼쪽 아래 원을 마우스로 끌어도 걷습니다') + item(dragP, '화면을 끌면 둘러보고, 휠을 굴리면 가까이·멀리 봅니다'))
+    + '</div><button type="button" class="btn primary">알겠습니다</button>';
+  el.querySelector('button').onclick = e => { e.stopPropagation(); howtoClose(); };
+  $('#hud').appendChild(el); howtoEl = el; $('#hint').style.opacity = 0;
+}
+
 /* ---------------- 행동 단추 ---------------- */
 function setBusy(b) { document.querySelectorAll('#actions button').forEach(x => { if (x.dataset.a !== 'talk') x.disabled = b; }); }
 function act(a) {
@@ -1283,7 +1306,7 @@ function toWalk() {
     joinTogether(); if (chanReady) trackMe(); fade(false);
   }, 800);
 }
-function enterWalkHUD() { state = 'walk'; updateSaveBar(); updStarPill(); applyEquip(); growSync(false); warmVisit(); updWarmPill(); loadSky(); loadLanterns(); $('#hud').classList.remove('hidden'); buildPetSwitch(); setBusy(false); setTimeout(flushGifts, 1500); spawnCg(); $('#hint').style.opacity = 1; setTimeout(() => $('#hint').style.opacity = 0, 6000); statDay(); statMap(curMap); setTimeout(welcomeGift, 3000); }
+function enterWalkHUD() { state = 'walk'; updateSaveBar(); updStarPill(); applyEquip(); growSync(false); warmVisit(); updWarmPill(); loadSky(); loadLanterns(); $('#hud').classList.remove('hidden'); buildPetSwitch(); setBusy(false); setTimeout(flushGifts, 1500); spawnCg(); $('#hint').style.opacity = 1; setTimeout(() => $('#hint').style.opacity = 0, 6000); statDay(); statMap(curMap); howtoShow(); setTimeout(welcomeGift, 3000); }
 $('#goSetup').addEventListener('click', e => { e.stopPropagation(); Snd.init(); toSetup(); });
 $('#goWalk').addEventListener('click', () => { Snd.init(); toWalk(); });
 $('#friendBtn').addEventListener('click', () => openFriends());
@@ -1873,7 +1896,7 @@ function statDay() { const d = kstDay(); if (wal.stat.lastDay !== d) { wal.stat.
 setInterval(goalCheck, 8000);
 function welcomeGift() {
   if (REC || wal.welcomed || state !== 'walk') return;
-  if (!$('#dialog').classList.contains('hidden') || playing()) { setTimeout(welcomeGift, 4000); return; }
+  if (!$('#dialog').classList.contains('hidden') || playing() || howtoEl) { setTimeout(welcomeGift, 4000); return; }
   const k = ['trail_heart', 'ball_pink', 'lan_pink'].find(x => !owns(x)); wal.welcomed = true; walSave(); if (!k) return;
   const it = shopItem(k), kind = EW.SHOP.find(c => c[2].includes(it))[0];
   grant(k); equipSet(kind, k); Snd.sparkle(); $('#starPill').classList.add('guide');
@@ -2212,6 +2235,7 @@ function frame() {
     if (keys.a || keys.arrowleft) ix -= 1; if (keys.d || keys.arrowright) ix += 1; if (keys.w || keys.arrowup) iy += 1; if (keys.s || keys.arrowdown) iy -= 1;
     const mag = Math.min(1, Math.hypot(ix, iy)), busy = myPet && myPet.mode === 'pet';
     if (mag > .08 && !busy) {
+      if (howtoEl) howtoMoved();
       const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), rx = Math.cos(camYaw), rz = -Math.sin(camYaw), mx = rx * ix + fx * iy, mz = rz * ix + fz * iy, ml = Math.hypot(mx, mz) || 1;
       player.spd = lerp(player.spd, mag * 3.6, Math.min(1, dt * 8)); player.head = turn(player.head, Math.atan2(mx, mz), dt * 10);
       player.pos.x += mx / ml * player.spd * dt; player.pos.z += mz / ml * player.spd * dt;

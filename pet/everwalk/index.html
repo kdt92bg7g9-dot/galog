@@ -257,6 +257,30 @@ html.rec #joy,html.rec #actions{opacity:0!important}
 #shopBox #shopAct:disabled{opacity:.55}
 #shopBox .spr.goal{background:#e6f0ff;color:#2f5a9a}
 #shopBox .ssT .ssG{color:#2f5a9a;font-weight:700}
+/* 걷는 방법 안내 (v3.21.1) */
+#howto{position:absolute;left:50%;bottom:calc(176px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(360px,calc(100vw - 32px));background:rgba(255,255,255,.96);color:#26303a;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 30px rgba(20,30,40,.25);z-index:30;animation:hwin .5s ease;transition:opacity .45s,transform .45s}
+#howto.out{opacity:0;transform:translate(-50%,12px)}
+#howto>b{font-size:16px;text-align:center}
+#howto .hwRow{display:flex;flex-direction:column;gap:10px}
+#howto .hwItem{display:flex;align-items:center;gap:12px;font-size:13.5px;line-height:1.5}
+#howto .hwPic{flex:0 0 auto;width:76px;height:56px;border-radius:14px;background:#eef3f7;display:grid;place-items:center}
+#howto .hwKeys{display:grid;grid-template-columns:repeat(3,18px);grid-template-rows:repeat(2,18px);gap:3px}
+#howto .hwKeys i{font-style:normal;font-size:11px;line-height:18px;text-align:center;border-radius:5px;background:#fff;border:1px solid rgba(38,48,58,.22);box-shadow:0 1.5px 0 rgba(38,48,58,.2);animation:hwkey 3.2s infinite}
+#howto .hwKeys .k1{grid-column:2;grid-row:1}
+#howto .hwKeys .k2{grid-column:1;grid-row:2;animation-delay:.8s}
+#howto .hwKeys .k3{grid-column:2;grid-row:2;animation-delay:1.6s}
+#howto .hwKeys .k4{grid-column:3;grid-row:2;animation-delay:2.4s}
+@keyframes hwkey{0%,22%{background:#0F4A3F;color:#fff;transform:translateY(1.5px);box-shadow:none}25%,100%{background:#fff;color:inherit;transform:none}}
+#howto .hwJoy{width:40px;height:40px;border-radius:50%;background:rgba(38,48,58,.14);border:1.5px solid rgba(38,48,58,.25);position:relative}
+#howto .hwJoy i{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;border-radius:50%;background:#0F4A3F;animation:hwjoy 3s ease-in-out infinite}
+@keyframes hwjoy{0%,100%{transform:translate(0,0)}20%{transform:translate(0,-10px)}45%{transform:translate(10px,-4px)}70%{transform:translate(-9px,5px)}}
+#howto .hwDrag{width:60px;height:36px;border-radius:10px;border:1.5px dashed rgba(38,48,58,.3);position:relative}
+#howto .hwDrag i{position:absolute;top:50%;left:6px;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:#0F4A3F;animation:hwdrag 2.6s ease-in-out infinite}
+@keyframes hwdrag{0%,100%{transform:translateX(0)}50%{transform:translateX(32px)}}
+@keyframes hwin{0%{opacity:0;transform:translate(-50%,14px)}100%{opacity:1;transform:translate(-50%,0)}}
+#howto .btn{min-height:42px;border-radius:999px;background:var(--acc);color:var(--on);border:0;font:inherit;font-weight:700;cursor:pointer}
+html.rec #howto{display:none!important}
+@media (prefers-reduced-motion:reduce){#howto,#howto i{animation:none!important}}
 /* 첫 선물 · 가게 가는 길 (v3.19.5) */
 #starPill{position:relative}
 #starPill.guide::after{content:"";position:absolute;inset:-4px;border-radius:999px;border:2px solid #ffd24a;animation:gring 1.4s ease-out infinite;pointer-events:none}
@@ -427,6 +451,6 @@ html.rec #joy,html.rec #actions{opacity:0!important}
 <script src="/datasmith-guard.js?v=28692a3c87"></script>
 <script src="/datasmith-webpush.js?v=a699e10408" defer></script>
 <script src="/pet/everwalk/data.js?v=1a75c3f742"></script>
-<script type="module" src="/pet/everwalk/app.js?v=8c9f6fa70c"></script>
+<script type="module" src="/pet/everwalk/app.js?v=376f1ff63b"></script>
 </body>
 </html>
