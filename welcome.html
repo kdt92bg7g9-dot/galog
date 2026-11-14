@@ -394,6 +394,23 @@ details p{padding:0 0 22px;color:var(--soft);font-size:15.5px}
 .wsx-note{margin-top:12px;font-size:12px;color:var(--mid);line-height:1.6}
 .wsx-tip{margin-top:4px;font-size:12px;color:var(--mid)}
 @media (max-width:860px){.wsx-wrap{grid-template-columns:minmax(0,1fr);gap:18px}.wsx-side .wsx-loop{grid-auto-rows:auto}}
+#slash .sl{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:40px;align-items:center;max-width:860px;margin:0 auto}
+#slash .sl-art{border:1px solid var(--hair);border-radius:20px;background:var(--coal);padding:18px}
+#slash svg{width:100%;height:auto;display:block}
+#slash .sl-word{font:900 64px/1 'Pretendard',system-ui,sans-serif;letter-spacing:-2px}
+#slash .sl-pen{transform-origin:108px 110px;transform:rotate(16deg)}
+#slash .sl-ink{stroke-dasharray:160;stroke-dashoffset:0}
+#slash.on .sl-pen{animation:slTilt 4.8s ease-in-out infinite}
+#slash.on .sl-ink{animation:slInk 4.8s ease-in-out infinite}
+@keyframes slTilt{0%,12%{transform:rotate(0)}32%,100%{transform:rotate(16deg)}}
+@keyframes slInk{0%,34%{stroke-dashoffset:160;opacity:1}62%,88%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+#slash h2{font-size:clamp(24px,3.4vw,34px);font-weight:800;line-height:1.3;letter-spacing:-.02em}
+#slash .sl-tx>p{color:var(--soft);margin-top:12px;font-size:16px}
+#slash .sl-it{margin-top:16px;padding-left:14px;border-left:2px solid var(--lav)}
+#slash .sl-it b{font-size:16px}#slash .sl-it p{color:var(--soft);font-size:15px;line-height:1.7;margin-top:4px;word-break:keep-all}
+#slash .sl-more{display:inline-block;margin-top:18px;color:var(--white);font-size:14px;text-decoration:underline;text-underline-offset:4px}
+@media (max-width:720px){#slash .sl{grid-template-columns:1fr;gap:22px}#slash .sl-art{max-width:300px;margin:0 auto;width:100%}}
+@media (prefers-reduced-motion:reduce){#slash.on .sl-pen,#slash.on .sl-ink{animation:none}}
 </style>
 </head>
 <body>
@@ -563,6 +580,24 @@ details p{padding:0 0 22px;color:var(--soft);font-size:15.5px}
   </div>
 </div></section>
 
+<!-- '/' 이야기(대표 지시 2026-11-15): 장인이 몸을 기울인 자세 + 기록하는 펜의 각도 -->
+<section class="s" id="slash" data-ds-new="2026-11-15"><div class="wrap">
+  <div class="sl rv">
+    <div class="sl-art" aria-hidden="true">
+      <svg viewBox="0 0 220 160"><g class="sl-word" fill="var(--white)"><text x="14" y="96">SM</text><text x="132" y="96">TH</text></g>
+        <g class="sl-pen"><rect class="sl-bar" x="101" y="34" width="14" height="76" rx="1" fill="var(--lav)"/></g>
+        <path class="sl-ink" d="M106 122 C128 116 142 134 164 126 S190 120 204 126" fill="none" stroke="var(--lav)" stroke-width="3" stroke-linecap="round"/></svg>
+    </div>
+    <div class="sl-tx">
+      <h2>로고의 '/'에 담은<br>두 가지 자세</h2>
+      <p>DATASM/TH에서 I 자리에는 기울어진 '/'가 있습니다.</p>
+      <div class="sl-it"><b>장인의 자세</b><p>똑바로 서 있던 한 사람(I)이 무언가를 만들려고 몸을 기울인 모습입니다.</p></div>
+      <div class="sl-it"><b>펜의 각도</b><p>기록할 때 손에 쥔 펜도 이만큼 기울어집니다. 일상을 기록하는 서비스이기에, 이 '/'는 지금 기록하는 당신의 손이기도 합니다.</p></div>
+      <a class="sl-more" href="/brand.html">브랜드 이야기 더 보기</a>
+    </div>
+  </div>
+</div></section>
+
 <!-- 3. 이용 방법(고정 구역): 한 번에 한 단계만 보이고, 스크롤하면 1 → 2 → 3 으로 바뀌어요 -->
 <section class="pin pin-steps" id="steps"><div class="pin-in"><div class="wrap">
   <div class="hd"><h2>시작은 3단계면 충분합니다</h2></div>
@@ -705,4 +740,5 @@ details p{padding:0 0 22px;color:var(--soft);font-size:15.5px}
 <script src="/datasmith-beta.js?v=8d8fc68dfb" defer></script>
 <script src="/datasmith-inapp.js?v=e1b1509589" defer></script>
 <script src="/datasmith-touch.js?v=bdeb07cff2" defer></script>
+<script>(function(){var el=document.getElementById('slash');if(!el)return;try{new IntersectionObserver(function(es){es.forEach(function(e){el.classList.toggle('on',e.isIntersecting)})},{threshold:.3}).observe(el)}catch(e){el.classList.add('on')}})();</script>
 </body></html>
