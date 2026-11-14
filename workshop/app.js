@@ -126,7 +126,9 @@
   }
   /* 칭호: 지금 모습에서 가장 높은 것 */
   var TITLES = [['visits', 100, '이웃이 찾는 명소'], ['hearts', 30, '하트 부자 공방'], ['owned_n', 120, '명품 수집가'], ['guest_n', 20, '방명록 부자'], ['hearts', 10, '인기 공방'], ['owned_n', 60, '꾸밈 수집가'], ['visits', 20, '손님 맞이 공방'], ['owned_n', 25, '부지런한 장인']];
-  function titleName(x) { var T = window.WS_TITLES; if (x && x.title && T && T.BY[x.title]) return T.BY[x.title].n; return title(x); }
+  /* 운영자 전용 칭호(sql/1157): 슈퍼어드민만 고를 수 있고, 일반 회원의 칭호 목록에는 나오지 않습니다(고른 칭호 이름만 이웃에게 보임) */
+  var ADM_T = 'x_admin', ADM_N = 'DATASMITH ADMIN TEAM';
+  function titleName(x) { var T = window.WS_TITLES; if (x && x.title === ADM_T) return ADM_N; if (x && x.title && T && T.BY[x.title]) return T.BY[x.title].n; return title(x); }
   function title(x) { for (var i = 0; i < TITLES.length; i++) { var t = TITLES[i]; if ((x[t[0]] || 0) >= t[1]) return t[2]; } return '새내기 장인'; }
   /* 기록 칭호 100가지(ws-titles.js, sql/1153) */
   var TS = null;
@@ -137,7 +139,8 @@
   function titleGrid(owned, stats, pick, mine) {
     var T = window.WS_TITLES; if (!T) return '';
     var n = Object.keys(owned || {}).length;
-    return T.GROUPS.map(function (g) {
+    var adm = mine && S.me && S.me.admin ? '<div class="tl tl-adm"><button type="button" class="tt tr5 on' + (pick === ADM_T ? ' cur' : '') + '" data-pick="' + ADM_T + '" title="' + ADM_N + '"><span class="st">운영자 전용</span><b>' + ADM_N + '</b><small>슈퍼어드민만 보이고 고를 수 있습니다</small></button></div>' : '';
+    return adm + T.GROUPS.map(function (g) {
       var ks = T.LIST.filter(function (t) { return t.g === g; }); if (!ks.length) return '';
       return '<details class="tl-d"><summary class="tl-g">' + esc(g) + ' <small>' + ks.filter(function (t) { return owned[t.k]; }).length + '/' + ks.length + '</small></summary><div class="tl">' + ks.map(function (t) {
         var on = !!owned[t.k], pg = '';
