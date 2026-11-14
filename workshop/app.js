@@ -51,9 +51,8 @@
       + '<div class="ws-sec"><label class="ws-sw"><input type="checkbox" id="ws-pub" checked> 이웃이 내 공방에 놀러 올 수 있게 공개하기</label></div>'
       + '<div class="ws-sec"><h2>저장되는 것</h2><p class="ws-note">· 공방 이름·추구미·꾸민 배치·아바타 모습, 구매하거나 받은 아이템, 방명록과 선물 기록을 저장합니다.<br>· 공개를 켜 두면 로그인한 다른 회원이 내 공방(이름·배치·아바타·커뮤니티 별명)을 보고 방명록과 선물을 남길 수 있습니다. 공개는 언제든 끌 수 있습니다.<br>· 아이템은 무상으로 받은 크레딧으로만 구매합니다. 구매한 아이템은 환불·현금으로 바꾸기·다른 계정으로 옮기기가 되지 않습니다(선물은 됩니다).<br>· 가계부·반려동물 같은 서비스 기록은 공방에 보이지 않습니다.</p>'
       + '<label class="ws-sw"><input type="checkbox" id="ws-ok"> 위 내용을 확인했습니다</label></div>'
-      + '<div class="ws-bar" style="position:static"><span class="grow">공방은 나중에 언제든 다시 꾸밀 수 있습니다.</span><button type="button" class="btn" id="ws-plain">간단한 화면으로 쓰기</button><button type="button" class="btn pri" id="ws-open">공방 열기</button></div>';
+      + '<div class="ws-bar" style="position:static"><span class="grow">공방은 나중에 언제든 다시 꾸밀 수 있습니다.</span><button type="button" class="btn pri" id="ws-open">공방 열기</button></div>';
     $('ws-th').addEventListener('click', function (e) { var b = e.target.closest('[data-th]'); if (!b) return; S.th = b.getAttribute('data-th'); this.querySelectorAll('[data-th]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); });
-    $('ws-plain').addEventListener('click', function () { rpc('ds_ws_mode', { p_mode: 'plain' }).then(function () { try { localStorage.setItem('ds.ws.mode', 'plain'); } catch (e) {} location.href = '/'; }).catch(function () { toast('저장하지 못했습니다', true); }); });
     $('ws-open').addEventListener('click', function () {
       if (!$('ws-ok').checked) return toast('저장되는 것을 확인하고 체크해 주시길 바랍니다', true);
       var nm = $('ws-nm').value.trim(); if (nm && window.DS_GUARD) { var g = DS_GUARD.screen([nm]); if (!g.ok || (DS_GUARD.hasMore && DS_GUARD.hasMore(nm))) return toast(g.message || DS_GUARD.MSG_BAD, true); }
@@ -444,7 +443,6 @@
       + '<div class="ws-sec"><h2>공방 설정</h2><input class="ws-in" id="ws-nm" maxlength="20" value="' + esc(p.name || '') + '" placeholder="공방 이름">'
       + '<div class="ws-chips" id="ws-tth">' + C.THEMES.map(function (t) { return '<button type="button" data-tt="' + t.k + '" aria-pressed="' + (t.k === p.theme) + '">' + esc(t.n) + '</button>'; }).join('') + '</div>'
       + '<label class="ws-sw"><input type="checkbox" id="ws-pub"' + (p.is_public ? ' checked' : '') + '> 이웃에게 내 공방 공개</label>'
-      + '<label class="ws-sw"><input type="checkbox" id="ws-home"' + (p.mode !== 'plain' ? ' checked' : '') + '> 홈 화면을 공방으로 보기 (끄면 간단한 목록)</label>'
       + '<button type="button" class="btn pri" id="ws-setsave" style="margin-top:6px">설정 저장</button></div>'
       + (S.me.admin ? '<div class="ws-sec"><h2>슈퍼어드민</h2><p class="ws-note">전용 아이템은 상점의 「슈퍼어드민 전용」과 꾸미기·아바타에 보입니다.</p></div>' : '');
     var tth = p.theme;
@@ -478,7 +476,7 @@
     $('ws-tth').addEventListener('click', function (e) { var b = e.target.closest('[data-tt]'); if (!b) return; tth = b.getAttribute('data-tt'); this.querySelectorAll('[data-tt]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); });
     $('ws-setsave').addEventListener('click', function () {
       var nm = $('ws-nm').value.trim(); if (nm && window.DS_GUARD) { var g = DS_GUARD.screen([nm]); if (!g.ok || (DS_GUARD.hasMore && DS_GUARD.hasMore(nm))) return toast(g.message || DS_GUARD.MSG_BAD, true); }
-      var mode = $('ws-home').checked ? 'ws' : 'plain';
+      var mode = 'ws';
       save({ name: nm || null, theme: tth, is_public: $('ws-pub').checked, mode: mode }).then(function (ok) { if (ok) { try { localStorage.setItem('ds.ws.mode', mode); } catch (e) {} render(); } });
     });
   }

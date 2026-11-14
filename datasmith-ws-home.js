@@ -1,7 +1,6 @@
 /* 홈 화면의 공방 (v3.19.0, 2026-11-14 대표 지시)
-   · 처음: 「내 공방으로 시작하기 / 간단한 화면으로 시작하기」를 고릅니다(나중에 공방 설정에서 바꿀 수 있음).
+   · v3.24.0 부터 공방이 홈의 유일한 모습입니다(공방을 열지 않은 분은 저장하지 않는 기본 공방 미리 보기).
    · 공방을 고른 분: 서비스 단추 목록 자리에 내가 꾸민 픽셀 공방이 보이고, 금고·반려동물 집·책상·운동 기구·우편함·계산대를 누르면 그 서비스로 갑니다(A·P·C·W·E·B).
-   · 간단한 화면을 고른 분: 지금과 같은 목록 그대로.
    · 서버 함수(ds_ws_me)가 없으면(운영 SQL 실행 전) 아무것도 보이지 않습니다. 기억은 이 기기(ds.ws.*)와 서버의 공방 설정에만.
    · 화면 색은 홈 토큰(--coal·--white·--mid·--hair·--hair2)만 씁니다.
    · 되돌리기: index.html 의 이 파일 한 줄 삭제 */
@@ -58,11 +57,19 @@
       el.addEventListener('click', function (e) { if (e.target.closest('[data-rq]')) { e.preventDefault(); quest(); } }); }
     el.innerHTML = '<a href="/workshop/?tab=shop" data-rq="1" aria-label="내 크레딧 ' + n.toLocaleString('ko-KR') + ' — 기록 보상 보기"><i aria-hidden="true"></i>' + n.toLocaleString('ko-KR') + ' 크레딧<small>기록 보상</small></a>';
   }
+  /* 공방 자리: 좁은 화면에서는 캘린더 위(인사말 바로 아래), 넓은 화면에서는 왼쪽 칸(바로가기 자리) — 2026-11-14 대표 지시 */
+  function placeBox() {
+    var box = document.getElementById('ds-ws-home'), cal = document.getElementById('ds-cal'), d = document.getElementById('os-dock'); if (!box || !cal || !d) return;
+    var wide = false; try { wide = window.matchMedia('(min-width:960px)').matches; } catch (e) {}
+    if (wide) { if (box.nextSibling !== d) d.parentNode.insertBefore(box, d); }
+    else if (box.nextSibling !== cal) cal.parentNode.insertBefore(box, cal);
+    placeCred();
+  }
   /* 크레딧 칩 자리: 넓은 화면에서는 공방 위(왼쪽 칸), 좁은 화면에서는 캘린더 위 */
   function placeCred() {
     var el = document.getElementById('ds-ws-cred'), cal = document.getElementById('ds-cal'), ws = document.getElementById('ds-ws-home'); if (!el || !cal) return;
     var wide = false; try { wide = window.matchMedia('(min-width:960px)').matches; } catch (e) {}
-    if (wide && ws && ws.parentNode && ws.parentNode.classList.contains('os-hero-l')) { if (el.nextSibling !== ws) ws.parentNode.insertBefore(el, ws); }
+    if (ws && ws.parentNode) { if (el.nextSibling !== ws) ws.parentNode.insertBefore(el, ws); }
     else if (el.nextSibling !== cal) cal.parentNode.insertBefore(el, cal);
   }
   /* 기록 보상 창(sql/1151): 서비스마다 기록 10개마다 크레딧 · 오늘 여러 서비스 · 골고루 기록 */
@@ -98,11 +105,12 @@
       css();
       var box = document.getElementById('ds-ws-home');
       if (!box) { box = document.createElement('section'); box.id = 'ds-ws-home'; box.setAttribute('aria-label', '내 공방 — 물건을 누르면 그 서비스로 갑니다'); box.setAttribute('data-ds-new', '2026-11-14');
-        box.innerHTML = '<div style="width:100%;display:flex;justify-content:center"><canvas></canvas></div><div class="lb"></div><div class="ft"><a href="/workshop/?tab=edit">공방 꾸미기</a><a href="/workshop/?tab=explore">이웃 공방</a></div><p class="nt" hidden>회색 물건은 지금 플랜에서 쓸 수 없는 서비스입니다</p>';
-        var d = document.getElementById('os-dock'); if (!d) return; d.parentNode.insertBefore(box, d);
+        box.innerHTML = '<div style="width:100%;display:flex;justify-content:center"><canvas></canvas></div><div class="lb"></div><div class="ft"><a href="/workshop/?tab=edit" data-ws-edit>공방 꾸미기</a><a href="/workshop/?tab=explore">이웃 공방</a></div><p class="nt" hidden>회색 물건은 지금 플랜에서 쓸 수 없는 서비스입니다</p>';
+        var d = document.getElementById('os-dock'); if (!d) return; d.parentNode.insertBefore(box, d); placeBox(); try { window.addEventListener('resize', placeBox); } catch (x) {}
         box.addEventListener('click', function (e) { var b = e.target.closest('[data-svc]'); if (b) return go(b.getAttribute('data-svc')); });
       }
-      dock(false); placeCred();
+      dock(false); placeBox();
+      var ed = box.querySelector('[data-ws-edit]'); if (ed) { ed.textContent = H && H._preview ? '내 공방 열기' : '공방 꾸미기'; ed.setAttribute('href', H && H._preview ? '/workshop/' : '/workshop/?tab=edit'); }
       if (stage) stage.stop();
       stage = new window.WS_ENGINE.Stage(box.querySelector('canvas'), { maxW: 560 });
       stage.set(lay, av); var lk = lockedList(); stage.setLocked(lk); box.querySelector('.nt').hidden = !lk.length; stage.start();
@@ -123,49 +131,29 @@
     });
   }
   function go(s) { if (stage && stage.isLocked && stage.isLocked(s)) return; var u = (H && H.urls && H.urls[s]) || ('/' + s + '/'); location.href = u; }
-  function chooser() {
-    if (document.getElementById('ds-ws-pick')) return;
-    var later = +ls('ds.ws.later') || 0; if (Date.now() - later < 3 * 864e5) return;
-    need(function () {
-      css();
-      var C = window.WS_CAT, img = ''; try { img = window.WS_ENGINE.snapshot(C.defaultLayout('wood'), C.DEFAULT_AV); } catch (e) {}
-      var el = document.createElement('section'); el.id = 'ds-ws-pick'; el.setAttribute('data-ds-new', '2026-11-14');
-      el.innerHTML = '<h2>홈 화면을 고르시길 바랍니다</h2><p>기록할수록 꾸밀 거리가 늘어나는 내 장인의 공방에서, 물건을 눌러 서비스로 갑니다. 지금처럼 간단한 목록으로도 쓸 수 있고, 나중에 언제든 바꿀 수 있습니다.</p>'
-        + '<div class="o"><button type="button" data-c="ws"><img alt="" src="' + img + '"><b>내 공방으로 시작하기</b><small>금고를 누르면 가계부, 반려동물 집을 누르면 반려동물로 갑니다</small></button>'
-        + '<button type="button" data-c="plain"><span class="lst" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><b>간단한 화면으로 시작하기</b><small>지금처럼 서비스 단추 목록으로 씁니다</small></button></div>'
-        + '<button type="button" class="later" data-c="later">나중에 고르기</button>';
-      var d = document.getElementById('os-dock'); if (!d) return; d.parentNode.insertBefore(el, d);
-      el.addEventListener('click', function (e) {
-        var b = e.target.closest('[data-c]'); if (!b) return; var c = b.getAttribute('data-c');
-        if (c === 'ws') { location.href = '/workshop/'; return; }
-        if (c === 'later') { ls('ds.ws.later', String(Date.now())); el.remove(); return; }
-        ls('ds.ws.mode', 'plain'); el.remove();
-        try { Promise.resolve(H.sb.rpc('ds_ws_mode', { p_mode: 'plain' })).catch(function () {}); } catch (x) {}
-      });
-    });
-  }
+  /* v3.24.0(대표 지시): 공방이 홈의 기본이자 유일한 모습입니다. 공방을 아직 열지 않은 분께는 기본 공방(저장하지 않는 미리 보기)을 보여 드리고,
+     물건을 누르면 그대로 서비스로 갑니다. 간단한 목록 보기는 없앴습니다(서버를 못 읽을 때만 목록을 대신 보여 줌). */
   function run(h) {
     H = h || window.DS_HOME; if (!H || !H.sb) return;
-    /* 이 기기에 기억한 공방을 먼저 그리고, 서버 값으로 맞춥니다 */
     var cache = null; try { cache = JSON.parse(ls('ds.ws.cache') || 'null'); } catch (e) {}
-    if (ls('ds.ws.mode') === 'ws' && cache && cache.l) mountStage(cache.l, cache.a);
+    if (cache && cache.l) mountStage(cache.l, cache.a);
     Promise.resolve(H.sb.rpc('ds_ws_me')).then(function (r) {
-      if (!r || r.error || !r.data) return;   /* 함수가 아직 없으면 조용히 */
+      if (!r || r.error || !r.data) { if (!document.getElementById('ds-ws-home')) dock(true); return; }   /* 서버를 못 읽으면 목록으로 대신 */
       credit(r.data.credits);
-      var p = r.data.profile;
-      if (!p) { ls('ds.ws.mode', null); return chooser(); }
-      ls('ds.ws.mode', p.mode);
-      if (H) H._status = p.status || '';
-      if (p.mode === 'ws' && p.layout && r.data.attended === false) Promise.resolve(H.sb.rpc('ds_ws_attend')).then(function (a) {
+      var p = r.data.profile, C = window.WS_CAT;
+      if (H) H._status = (p && p.status) || '';
+      if (!p || !p.layout) { H._preview = true; ls('ds.ws.cache', null); need(function () { mountStage(window.WS_CAT.defaultLayout('wood'), window.WS_CAT.defaultAvatar('wood')); }); return; }
+      H._preview = false;
+      if (r.data.attended === false) Promise.resolve(H.sb.rpc('ds_ws_attend')).then(function (a) {
         a = a && a.data; if (!a || !a.ok || a.already || !a.earned || !a.earned.length) return;
         credit(a.balance); var hb = document.getElementById('ds-ws-home'); if (!hb) return; var n = document.createElement('p'); n.className = 'att'; n.setAttribute('role', 'status');
         n.textContent = '출석 ' + a.earned.map(function (e) { return '+' + e.amount + ' 크레딧'; }).join(' · ') + ' (연속 ' + a.streak + '일)'; hb.appendChild(n); setTimeout(function () { n.remove(); }, 6000);
       }).catch(function () {});
-      if (p.mode === 'ws' && p.layout) { ls('ds.ws.cache', JSON.stringify({ l: p.layout, a: p.avatar, m: p.mode })); mountStage(p.layout, Object.assign({}, (window.WS_CAT && window.WS_CAT.DEFAULT_AV) || {}, p.avatar || {})); }
-      else if (p.mode === 'ws' && !p.layout) chooser();
-      else { var b = document.getElementById('ds-ws-home'); if (b) b.remove(); if (stage) stage.stop(); dock(true); }
-    }).catch(function () {});
+      ls('ds.ws.cache', JSON.stringify({ l: p.layout, a: p.avatar }));
+      mountStage(p.layout, Object.assign({}, (C && C.DEFAULT_AV) || {}, p.avatar || {}));
+    }).catch(function () { if (!document.getElementById('ds-ws-home')) dock(true); });
   }
+
   window.addEventListener('ds:home-ready', function (e) { run(e.detail); });
   if (window.DS_HOME) run(window.DS_HOME);
 })();
