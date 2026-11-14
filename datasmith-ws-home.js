@@ -79,7 +79,7 @@
       css();
       var C = window.WS_CAT, img = ''; try { img = window.WS_ENGINE.snapshot(C.defaultLayout('wood'), C.DEFAULT_AV); } catch (e) {}
       var el = document.createElement('section'); el.id = 'ds-ws-pick'; el.setAttribute('data-ds-new', '2026-11-14');
-      el.innerHTML = '<h2>홈 화면을 고르시길 바랍니다</h2><p>내가 꾸민 장인의 공방에서 물건을 눌러 서비스로 가거나, 지금처럼 간단한 목록으로 쓸 수 있습니다. 나중에 언제든 바꿀 수 있습니다.</p>'
+      el.innerHTML = '<h2>홈 화면을 고르시길 바랍니다</h2><p>기록할수록 꾸밀 거리가 늘어나는 내 장인의 공방에서, 물건을 눌러 서비스로 갑니다. 지금처럼 간단한 목록으로도 쓸 수 있고, 나중에 언제든 바꿀 수 있습니다.</p>'
         + '<div class="o"><button type="button" data-c="ws"><img alt="" src="' + img + '"><b>내 공방으로 시작하기</b><small>금고를 누르면 가계부, 반려동물 집을 누르면 반려동물로 갑니다</small></button>'
         + '<button type="button" data-c="plain"><span class="lst" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><b>간단한 화면으로 시작하기</b><small>지금처럼 서비스 단추 목록으로 씁니다</small></button></div>'
         + '<button type="button" class="later" data-c="later">나중에 고르기</button>';
