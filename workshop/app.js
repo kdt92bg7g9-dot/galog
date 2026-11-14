@@ -66,7 +66,8 @@
       }).then(function (r) {
         if (!r || !r.ok) { $('ws-open').disabled = false; return toast(why(r), true); }
         try { localStorage.setItem('ds.ws.mode', 'ws'); } catch (e) {}
-        toast('공방을 열었습니다'); return load().then(function () { S.tab = 'mine'; render(); });
+        /* 처음 연 분은 바로 아바타 꾸미기로 안내합니다(대표 지시 2026-11-14) */
+        toast('공방을 열었습니다. 이제 내 아바타를 꾸며 보시길 바랍니다'); return load().then(function () { S.first = true; S.tab = 'avatar'; render(); });
       }).catch(function () { $('ws-open').disabled = false; toast('공방을 열지 못했습니다', true); });
     });
   }
@@ -339,7 +340,8 @@
   function viewAvatar(el) {
     var A = S.av, kind = S.avk;
     var list = C.ITEMS.filter(function (d) { return d.c === 'av' && d.av === kind && (!d.a || S.me.admin); });
-    el.innerHTML = '<div class="ws-av"><img alt="내 아바타" src="' + E.thumb('av_skin_' + (A.skin || '0'), A, 1) + '"><div class="ws-sug" data-ds-new="2026-11-14"><button type="button" class="btn pri" id="ws-sug"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>추천 스타일</button><small id="ws-sugn">' + (S.sugName ? '「' + esc(S.sugName) + '」 · 다시 누르면 다른 스타일' : '가진 아이템으로 어울리게 입혀 드립니다') + '</small></div></div>'
+    el.innerHTML = (S.first ? '<div class="ws-first" data-ds-new="2026-11-14"><b>내 아바타를 꾸며 보시길 바랍니다</b><span>머리·옷·신발을 하나씩 고르거나 「추천 스타일」을 누르면 한 번에 맞춰 드립니다. 마음에 들면 아래 「저장」을 누르시길 바랍니다.</span><button type="button" class="btn" id="ws-firstx">나중에 하기</button></div>' : '')
+      + '<div class="ws-av"><img alt="내 아바타" src="' + E.thumb('av_skin_' + (A.skin || '0'), A, 1) + '"><div class="ws-sug" data-ds-new="2026-11-14"><button type="button" class="btn pri" id="ws-sug"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>추천 스타일</button><small id="ws-sugn">' + (S.sugName ? '「' + esc(S.sugName) + '」 · 다시 누르면 다른 스타일' : '가진 아이템으로 어울리게 입혀 드립니다') + '</small></div></div>'
       + '<div class="ws-chips" id="ws-ak">' + C.AVK.map(function (k) { return '<button type="button" data-ak="' + k[0] + '" aria-pressed="' + (kind === k[0]) + '">' + k[1] + '</button>'; }).join('') + '</div>'
       + '<div class="ws-grid">' + list.map(function (d) {
         var v = avVal(d.k), on = (A[kind] || '') === v, own = owns(d.k);
@@ -350,7 +352,8 @@
       var c = e.target.closest('[data-ak]'); if (c) { S.avk = c.getAttribute('data-ak'); return body(); }
       var b = e.target.closest('[data-av]'); if (b) { var k = b.getAttribute('data-av'); if (!owns(k)) return buy(k, function () { wear(k); }); return wear(k); }
       if (e.target.closest('#ws-sug')) { S.sugName = suggest(); return body(); }
-      if (e.target.id === 'ws-avsave') save();
+      if (e.target.id === 'ws-firstx') { S.first = false; return go('mine'); }
+      if (e.target.id === 'ws-avsave') { S.first = false; save(); }
     };
     function wear(k) { S.av = Object.assign({}, S.av); S.av[D(k).av] = avVal(k); S.dirty = true; S.stage.setAvatar(S.av); body(); }
   }

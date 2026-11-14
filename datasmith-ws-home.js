@@ -15,6 +15,7 @@
     if (document.getElementById('ds-ws-css')) return;
     var s = document.createElement('style'); s.id = 'ds-ws-css';
     s.textContent = '#ds-ws-home{position:relative;margin:14px 0 6px;border:1px solid var(--hair);background:var(--coal,transparent);border-radius:18px;padding:8px 4px 10px;display:flex;flex-direction:column;align-items:center}'
+      + '#ds-ws-home .avgo{display:flex;align-items:center;gap:10px;width:calc(100% - 16px);max-width:420px;margin:8px 0 2px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--os-accent,var(--hair2));color:var(--white,inherit);text-decoration:none}#ds-ws-home .avgo i{flex:none;width:12px;height:12px;border-radius:50%;background:var(--os-accent,var(--white));animation:dsavgo 1.4s ease-out infinite}#ds-ws-home .avgo span{display:flex;flex-direction:column;flex:1;min-width:0}#ds-ws-home .avgo b{font-size:14px}#ds-ws-home .avgo small{font-size:12px;color:var(--mid)}#ds-ws-home .avgo em{font-style:normal;font-size:20px;color:var(--mid)}@keyframes dsavgo{0%{box-shadow:0 0 0 0 var(--os-accent,var(--white))}100%{box-shadow:0 0 0 10px transparent}}@media (prefers-reduced-motion:reduce){#ds-ws-home .avgo i{animation:none}}'
       + '#ds-ws-home canvas{display:block;cursor:pointer}#ds-ws-home .lb{position:absolute;inset:0;pointer-events:none}'
       + '#ds-ws-home .lb button{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;min-height:28px;padding:0 9px;border-radius:8px;border:1px solid var(--hair2);background:var(--bg,#141416);color:var(--white,#F4F3EF);font:inherit;font-size:11.5px;font-weight:700;white-space:nowrap;cursor:pointer}'
       + '#ds-ws-home .ft{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px}#ds-ws-home .ft a,#ds-ws-home .ft button{min-height:38px;display:inline-flex;align-items:center;padding:0 14px;border-radius:999px;border:1px solid var(--hair2);background:none;color:var(--white,inherit);font:inherit;font-size:12.5px;text-decoration:none;cursor:pointer}'
@@ -111,6 +112,11 @@
       }
       dock(false); placeBox();
       var ed = box.querySelector('[data-ws-edit]'); if (ed) { ed.textContent = H && H._preview ? '내 공방 열기' : '공방 꾸미기'; ed.setAttribute('href', H && H._preview ? '/workshop/' : '/workshop/?tab=edit'); }
+      /* 공방을 아직 열지 않은 분(처음 가입)께 아바타 만들기 안내 (대표 지시 2026-11-14) */
+      var ag = box.querySelector('.avgo');
+      if (H && H._preview) { if (!ag) { ag = document.createElement('a'); ag.className = 'avgo'; ag.href = '/workshop/'; ag.setAttribute('data-ds-new', '2026-11-14');
+        ag.innerHTML = '<i aria-hidden="true"></i><span><b>내 아바타 만들기</b><small>공방을 열고 내 모습으로 꾸며 보시길 바랍니다</small></span><em aria-hidden="true">›</em>'; box.insertBefore(ag, box.querySelector('.ft')); } }
+      else if (ag) ag.remove();
       if (stage) stage.stop();
       stage = new window.WS_ENGINE.Stage(box.querySelector('canvas'), { maxW: 560 });
       stage.set(lay, av); var lk = lockedList(); stage.setLocked(lk); box.querySelector('.nt').hidden = !lk.length; stage.start();
