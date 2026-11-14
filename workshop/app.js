@@ -21,12 +21,13 @@
   function D(k) { return C.BY[k]; }
   function free(d) { return d && !d.a && !d.p; }
   function owns(k) { var d = D(k); if (!d) return false; if (d.a) return !!S.me.admin; if (!d.p) return true; return (S.me.owned[k] | 0) > 0; }
-  function cap(k) { var d = D(k); if (!d) return 0; if (d.a) return S.me.admin ? 4 : 0; if (!d.p) return 4; return S.me.owned[k] | 0; }
+  function cap(k) { var d = D(k); if (!d) return 0; if (d.c === 'floor' && ((d.a && S.me.admin) || (!d.a && !d.p))) return 99; if (d.a) return S.me.admin ? 4 : 0; if (!d.p) return 4; return S.me.owned[k] | 0; }
+  function flUsed(k, skip) { var n = 0; S.lay.fl.forEach(function (x, i) { if (x === k && i !== skip) n++; }); return n; }
   function placed(k) { return S.lay.it.filter(function (it) { return it[0] === k; }).length; }
   function avKey(kind, v) { return v === 'crown' || v === 'robe' ? 'ad_' + v : 'av_' + kind + '_' + v; }
   function avVal(k) { return k.replace(/^av_[a-z]+_|^ad_/, ''); }
   function why(r) {
-    var m = { consent: '안내를 확인해 주시길 바랍니다', credits: '크레딧이 부족합니다', already: '이미 가지고 있습니다', not_owned: '가지고 있지 않은 아이템이 있습니다', svc: '서비스 물건 여섯 가지는 꼭 하나씩 있어야 합니다', pets: '반려동물은 여섯까지 둘 수 있습니다', limit: '오늘은 더 할 수 없습니다. 내일 다시 해 주시길 바랍니다', private: '공개되지 않은 공방입니다', closed: '이 공방은 방명록을 받지 않습니다', max: '더 가질 수 없습니다', self: '내 공방에는 할 수 없습니다', item: '이 아이템은 구매할 수 없습니다', length: '1~200자로 적어 주시길 바랍니다' };
+    var m = { floor: '바닥 칸이 모자랍니다' + (r && r.need ? ' (' + r.need + '칸 필요)' : '') + '. 상점에서 칸을 더 구매하시길 바랍니다', consent: '안내를 확인해 주시길 바랍니다', credits: '크레딧이 부족합니다', already: '이미 가지고 있습니다', not_owned: '가지고 있지 않은 아이템이 있습니다', svc: '서비스 물건 여섯 가지는 꼭 하나씩 있어야 합니다', pets: '반려동물은 여섯까지 둘 수 있습니다', limit: '오늘은 더 할 수 없습니다. 내일 다시 해 주시길 바랍니다', private: '공개되지 않은 공방입니다', closed: '이 공방은 방명록을 받지 않습니다', max: '더 가질 수 없습니다', self: '내 공방에는 할 수 없습니다', item: '이 아이템은 구매할 수 없습니다', length: '1~200자로 적어 주시길 바랍니다' };
     return (r && m[r.why]) || '저장하지 못했습니다. 잠시 뒤 다시 해 주시길 바랍니다';
   }
   function modal(html, bind) {
@@ -238,7 +239,7 @@
     if ((S.pick || S.moving) && h.fx != null) t = { x: h.fx, y: h.fy };
     if (S.pick && t) {
       var d = D(S.pick);
-      if (d.c === 'floor') { S.lay.fl[t.y * 7 + t.x] = S.pick; S.dirty = true; S.stage.refresh(); return bar(); }
+      if (d.c === 'floor') { var qi = t.y * 7 + t.x; if (S.lay.fl[qi] !== S.pick && flUsed(S.pick, qi) >= cap(S.pick)) return toast('가진 「' + d.n + '」 ' + cap(S.pick) + '칸을 모두 깔았습니다. 상점에서 칸을 더 구매할 수 있습니다', true); S.lay.fl[qi] = S.pick; S.dirty = true; S.stage.refresh(); return bar(); }
       if (d.s) { var old = S.lay.it.findIndex(function (it) { var o = D(it[0]); return o && o.s === d.s; }); if (!canPut(S.pick, t.x, t.y, old)) return toast('빈 칸을 눌러 주시길 바랍니다', true); if (old >= 0) S.lay.it.splice(old, 1); S.lay.it.push([S.pick, t.x, t.y, S.pickR || 0]); S.pick = null; S.dirty = true; S.stage.setGhost(null); S.stage.refresh(); toast(SVCN[d.s] + ' 물건을 바꿨습니다'); return body(); }
       if (placed(S.pick) >= cap(S.pick)) return toast('가진 개수만큼 모두 놓았습니다. 상점에서 더 구매할 수 있습니다', true);
       if (S.lay.it.length >= 60) return toast('물건은 60개까지 놓을 수 있습니다', true);
@@ -259,7 +260,7 @@
   function bar() {
     var b = $('ws-ebar'); if (!b) return;
     var msg, acts = '';
-    if (S.pick) { var d = D(S.pick); msg = '「' + esc(d.n) + '」 — ' + (d.c === 'floor' ? '칠할 칸을 누르시길 바랍니다' : '놓을 칸을 누르시길 바랍니다') + (d.c !== 'floor' && !d.s ? ' (' + placed(S.pick) + '/' + cap(S.pick) + ')' : ''); acts = (d.c === 'floor' ? '<button type="button" class="btn" data-e="fillall" data-ds-new="2026-11-14">전체 깔기</button>' : '<button type="button" class="btn" data-e="pl" aria-label="왼쪽으로 돌리기">↺ 왼쪽</button><button type="button" class="btn" data-e="pr" aria-label="오른쪽으로 돌리기">오른쪽 ↻</button>') + '<button type="button" class="btn" data-e="unpick">그만 놓기</button>'; }
+    if (S.pick) { var d = D(S.pick); msg = '「' + esc(d.n) + '」 — ' + (d.c === 'floor' ? '칠할 칸을 누르시길 바랍니다' : '놓을 칸을 누르시길 바랍니다') + (d.c === 'floor' ? ' (' + flUsed(S.pick, -1) + '/' + cap(S.pick) + '칸)' : !d.s ? ' (' + placed(S.pick) + '/' + cap(S.pick) + ')' : ''); acts = (d.c === 'floor' ? '<button type="button" class="btn" data-e="fillall" data-ds-new="2026-11-14">전체 깔기</button>' : '<button type="button" class="btn" data-e="pl" aria-label="왼쪽으로 돌리기">↺ 왼쪽</button><button type="button" class="btn" data-e="pr" aria-label="오른쪽으로 돌리기">오른쪽 ↻</button>') + '<button type="button" class="btn" data-e="unpick">그만 놓기</button>'; }
     else if (S.sel >= 0) { var it = S.lay.it[S.sel], d2 = D(it[0]); msg = S.moving ? '옮길 칸을 누르시길 바랍니다' : '「' + esc(d2.n) + '」'; acts = '<button type="button" class="btn" data-e="rl" aria-label="왼쪽으로 돌리기">↺ 왼쪽</button><button type="button" class="btn" data-e="rot" aria-label="오른쪽으로 돌리기">오른쪽 ↻</button><button type="button" class="btn" data-e="move">옮기기</button>' + (d2.s ? '' : '<button type="button" class="btn" data-e="del">치우기</button>'); }
     else msg = S.dirty ? '바뀐 것을 저장해 주시길 바랍니다' : '아래에서 물건을 고르거나, 놓인 물건을 누르시길 바랍니다';
     b.innerHTML = '<span class="grow">' + msg + '</span>' + acts + (S.dirty ? '<button type="button" class="btn" data-e="undo">되돌리기</button>' : '') + '<button type="button" class="btn pri" data-e="save"' + (S.dirty ? '' : ' disabled') + '>저장</button>';
@@ -270,7 +271,7 @@
     if (S.cat === 'theme') list.sort(function (a, b) { return (a.t === S.me.profile.theme ? 0 : 1) - (b.t === S.me.profile.theme ? 0 : 1); });
     el.innerHTML = '<div class="ws-bar" id="ws-ebar"></div><div class="ws-chips" id="ws-ec">' + cats + '</div>'
       + (list.length ? '<div class="ws-grid" id="ws-inv">' + list.map(function (d) {
-        var c = d.c === 'floor' || d.s ? '' : placed(d.k) + '/' + cap(d.k);
+        var c = d.s ? '' : d.c === 'floor' ? flUsed(d.k, -1) + '/' + cap(d.k) + '칸' : placed(d.k) + '/' + cap(d.k);
         return '<button type="button" class="ws-card" data-k="' + d.k + '" aria-pressed="' + (S.pick === d.k) + '">' + (d.a ? '<span class="adm">전용</span>' : '') + '<img alt="" src="' + E.thumb(d.k) + '"><b>' + esc(d.n) + '</b><small>' + (c ? '놓음 ' + c : d.s ? SVCN[d.s] : '칠하기') + '</small></button>';
       }).join('') + '</div>' : '<p class="ws-note">가진 물건이 없습니다.</p>')
       + '<p class="ws-note" style="margin-top:10px">더 많은 물건은 <a href="#" data-e="toshop">상점</a>에서 크레딧으로 구매할 수 있습니다. 서비스 물건 여섯 가지는 치울 수 없고, 다른 모양으로 바꿀 수 있습니다.</p>';
@@ -281,7 +282,7 @@
       var a = e.target.closest('[data-e]'); if (!a) return; var w = a.getAttribute('data-e');
       if (w === 'toshop') { e.preventDefault(); S.shop = S.cat === 'pet' || S.cat === 'svc' || S.cat === 'floor' ? S.cat : S.cat; return go('shop'); }
       if (w === 'unpick') { S.pick = null; S.stage.setGhost(null); el.querySelectorAll('[data-k]').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); }); return bar(); }
-      if (w === 'fillall' && S.pick) { for (var fi = 0; fi < 49; fi++) S.lay.fl[fi] = S.pick; S.dirty = true; S.stage.refresh(); toast('바닥 전체를 깔았습니다. 마음에 들면 저장하시길 바랍니다'); return bar(); }
+      if (w === 'fillall' && S.pick) { if (cap(S.pick) < 49) return toast('전체 깔기에는 49칸이 필요합니다. 지금 ' + cap(S.pick) + '칸 — 상점에서 ' + (49 - cap(S.pick)) + '칸 더 구매하시길 바랍니다', true); for (var fi = 0; fi < 49; fi++) S.lay.fl[fi] = S.pick; S.dirty = true; S.stage.refresh(); toast('바닥 전체를 깔았습니다. 마음에 들면 저장하시길 바랍니다'); return bar(); }
       if ((w === 'pl' || w === 'pr') && S.pick) { S.pickR = ((S.pickR || 0) + (w === 'pr' ? 1 : 3)) % 4; toast('놓을 방향을 바꿨습니다. 칸을 누르면 이 방향으로 놓입니다'); return; }
       if ((w === 'rot' || w === 'rl') && S.sel >= 0) { var it = S.lay.it[S.sel]; it[3] = ((it[3] || 0) + (w === 'rot' ? 1 : 3)) % 4; S.dirty = true; S.stage.refresh(); S.stage.select(S.sel); return bar(); }
       if (w === 'move') { S.moving = true; return bar(); }
@@ -302,10 +303,44 @@
   }
 
   /* ---------- 아바타 ---------- */
+  /* 추천 스타일(v3.23.0): 가진 아이템만으로 분위기 하나를 골라 맞춰 입힙니다. 누를 때마다 다른 조합 */
+  var MOODS = [
+    ['단정한 장인', { top: ['shirt_b', 'shirt_s', 'knit_c', 'tee_w', 'jacket'], bot: ['black', 'gray', 'khaki', 'jean'], shoe: ['black', 'brown'], hat: ['none', 'beret'], acc: ['none', 'glasses'] }, 0.3],
+    ['작업복 장인', { top: ['work_d', 'work_k', 'tee_k', 'tee_g'], bot: ['jean', 'brown', 'khaki'], shoe: ['boot', 'brown'], hat: ['bandana', 'cap_k', 'goggle', 'helmet', 'none'], acc: ['gloves', 'hammer', 'brush'] }, 1],
+    ['느긋한 주말', { top: ['hood_g', 'hood_p', 'tee_y', 'tee_r', 'tee_n'], bot: ['short', 'jean', 'white'], shoe: ['white', 'red'], hat: ['cap_w', 'beanie_r', 'beanie_n', 'straw'], acc: ['cup', 'bag', 'sun'] }, 0],
+    ['포근한 겨울', { top: ['knit_c', 'knit_b', 'jacket'], bot: ['brown', 'black', 'jean'], shoe: ['boot', 'brown'], hat: ['beanie_r', 'beanie_n'], acc: ['scarf_r', 'scarf_g'] }, 0.2],
+    ['전통의 멋', { top: ['hanbok'], bot: ['white', 'black', 'skirt_n'], shoe: ['black'], hat: ['gat', 'none'], acc: ['brush', 'none'] }, 0],
+    ['화사한 나들이', { top: ['tee_y', 'tee_r', 'shirt_s'], bot: ['skirt_r', 'skirt_b', 'white'], shoe: ['red', 'white', 'gold'], hat: ['flower', 'straw', 'headband'], acc: ['bag', 'sun', 'wings'] }, 0.2],
+    ['카페 사장님', { top: ['shirt_s', 'tee_k', 'knit_b'], bot: ['black', 'khaki'], shoe: ['brown', 'black'], hat: ['beret', 'none', 'cap_k'], acc: ['cup', 'glasses'] }, 0.8],
+    ['명장의 위엄', { top: ['ad_robe', 'jacket', 'hanbok'], bot: ['black'], shoe: ['gold', 'black'], hat: ['ad_crown', 'gat'], acc: ['wings', 'glasses'] }, 0]
+  ];
+  var lastMood = -1, lastSig = '';
+  function ownedVals(slot) { return C.ITEMS.filter(function (d) { return d.c === 'av' && d.av === slot && owns(d.k); }).map(function (d) { return avVal(d.k); }); }
+  function pickOne(a) { return a[Math.floor(Math.random() * a.length)]; }
+  function suggest() {
+    var cand = MOODS.map(function (m, i) { var sc = 0; ['top', 'bot', 'shoe', 'hat', 'acc'].forEach(function (sl) { var ov = ownedVals(sl); if (m[1][sl].some(function (v) { return ov.indexOf(v) >= 0 && v !== 'none'; })) sc++; }); return { i: i, sc: sc }; })
+      .filter(function (x) { return x.sc >= 1 && x.i !== lastMood; });
+    if (!cand.length) cand = MOODS.map(function (m, i) { return { i: i, sc: 1 }; }).filter(function (x) { return x.i !== lastMood; });
+    var tot = cand.reduce(function (a, x) { return a + x.sc * x.sc; }, 0), r = Math.random() * tot, mi = cand[0].i;
+    for (var j = 0; j < cand.length; j++) { r -= cand[j].sc * cand[j].sc; if (r <= 0) { mi = cand[j].i; break; } }
+    var M = MOODS[mi], A, sig, tries = 0, th = S.me.profile && S.me.profile.theme;
+    do {
+      A = Object.assign({}, S.av);
+      ['top', 'bot', 'shoe', 'hat', 'acc'].forEach(function (sl) { var ov = ownedVals(sl), pref = M[1][sl].filter(function (v) { return ov.indexOf(v) >= 0; }); A[sl] = pref.length ? pickOne(pref) : (Math.random() < 0.5 ? (ov.indexOf('none') >= 0 && sl !== 'top' && sl !== 'bot' && sl !== 'shoe' ? 'none' : pickOne(ov)) : pickOne(ov)); });
+      var aps = ownedVals('apron'), mine = 'apron_' + th;
+      A.apron = Math.random() < M[2] ? (aps.indexOf(mine) >= 0 ? mine : pickOne(aps)) : 'apron_none';
+      if (aps.indexOf(A.apron) < 0) A.apron = 'apron_none';
+      if (Math.random() < 0.35) { var hc = ownedVals('hairc'); if (hc.length) A.hairc = pickOne(hc); }
+      sig = JSON.stringify(A); tries++;
+    } while ((sig === lastSig || sig === JSON.stringify(S.av)) && tries < 12);
+    lastMood = mi; lastSig = sig;
+    S.av = A; S.dirty = true; S.stage.setAvatar(A); S.stage.emote('av', 'dance');
+    return M[0];
+  }
   function viewAvatar(el) {
     var A = S.av, kind = S.avk;
     var list = C.ITEMS.filter(function (d) { return d.c === 'av' && d.av === kind && (!d.a || S.me.admin); });
-    el.innerHTML = '<div class="ws-av"><img alt="내 아바타" src="' + E.thumb('av_skin_' + (A.skin || '0'), A, 1) + '"></div>'
+    el.innerHTML = '<div class="ws-av"><img alt="내 아바타" src="' + E.thumb('av_skin_' + (A.skin || '0'), A, 1) + '"><div class="ws-sug" data-ds-new="2026-11-14"><button type="button" class="btn pri" id="ws-sug"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>추천 스타일</button><small id="ws-sugn">' + (S.sugName ? '「' + esc(S.sugName) + '」 · 다시 누르면 다른 스타일' : '가진 아이템으로 어울리게 입혀 드립니다') + '</small></div></div>'
       + '<div class="ws-chips" id="ws-ak">' + C.AVK.map(function (k) { return '<button type="button" data-ak="' + k[0] + '" aria-pressed="' + (kind === k[0]) + '">' + k[1] + '</button>'; }).join('') + '</div>'
       + '<div class="ws-grid">' + list.map(function (d) {
         var v = avVal(d.k), on = (A[kind] || '') === v, own = owns(d.k);
@@ -315,6 +350,7 @@
     el.onclick = function (e) {
       var c = e.target.closest('[data-ak]'); if (c) { S.avk = c.getAttribute('data-ak'); return body(); }
       var b = e.target.closest('[data-av]'); if (b) { var k = b.getAttribute('data-av'); if (!owns(k)) return buy(k, function () { wear(k); }); return wear(k); }
+      if (e.target.closest('#ws-sug')) { S.sugName = suggest(); return body(); }
       if (e.target.id === 'ws-avsave') save();
     };
     function wear(k) { S.av = Object.assign({}, S.av); S.av[D(k).av] = avVal(k); S.dirty = true; S.stage.setAvatar(S.av); body(); }
@@ -331,40 +367,46 @@
       + (cat === 'admin' ? '<p class="ws-note">최고관리자에게만 주어지는 아이템입니다. 구매할 수도, 선물할 수도 없습니다.</p>' : '')
       + '<div class="ws-grid">' + (cat === 'admin' ? adm : list).map(function (d) {
         var own = owns(d.k), n = S.me.owned[d.k] | 0;
-        return '<button type="button" class="ws-card" data-buy="' + d.k + '">' + (d.a ? '<span class="adm">전용</span>' : n ? '<span class="own">' + n + '개</span>' : '') + '<img alt="" src="' + E.thumb(d.k, d.c === 'av' ? S.av : null) + '"><b>' + esc(d.n) + '</b><small>' + (d.a ? '받음' : !d.p ? '무료' : own && (d.c === 'floor' || d.c === 'av' || d.c === 'svc') ? '가짐' : num(d.p) + ' 크레딧') + '</small></button>';
+        return '<button type="button" class="ws-card" data-buy="' + d.k + '">' + (d.a ? '<span class="adm">전용</span>' : n ? '<span class="own">' + n + (d.c === 'floor' ? '칸' : '개') + '</span>' : '') + '<img alt="" src="' + E.thumb(d.k, d.c === 'av' ? S.av : null) + '"><b>' + esc(d.n) + '</b><small>' + (d.a ? '받음' : !d.p ? '무료' : own && (d.c === 'av' || d.c === 'svc') ? '가짐' : d.c === 'floor' ? '한 칸 ' + num(d.p) + ' 크레딧' : num(d.p) + ' 크레딧') + '</small></button>';
       }).join('') + '</div>'
       + '<p class="ws-note" style="margin-top:10px">크레딧은 기록을 모으면 받는 무상 적립금입니다. 서비스마다 기록 10개, 하루에 여러 서비스 함께 기록하기 등으로 받습니다. 현금으로 사거나 바꿀 수 없습니다.</p>';
     el.onclick = function (e) {
       var c = e.target.closest('[data-sc]'); if (c) { S.shop = c.getAttribute('data-sc'); return body(); }
       var t = e.target.closest('[data-st]'); if (t) { S.th = t.getAttribute('data-st'); return body(); }
       var b = e.target.closest('[data-buy]'); if (!b) return; var k = b.getAttribute('data-buy'), d = D(k);
-      if (d.a || !d.p || (owns(k) && (d.c === 'floor' || d.c === 'av' || d.c === 'svc'))) return toast(d.c === 'av' ? '「아바타」에서 입을 수 있습니다' : '「꾸미기」에서 놓을 수 있습니다');
+      if (d.a || !d.p || (owns(k) && (d.c === 'av' || d.c === 'svc'))) return toast(d.c === 'av' ? '「아바타」에서 입을 수 있습니다' : '「꾸미기」에서 놓을 수 있습니다');
       buy(k, function () { body(); });
     };
   }
   /* 구매: 창을 열 때마다 서버에서 남은 크레딧을 다시 받아 옵니다(다른 화면에서 크레딧을 받은 뒤 이 화면이 예전 값을 들고 있으면 「부족」으로만 보이던 문제) */
   function buy(k, done) {
-    var d = D(k);
-    Promise.resolve(S.sb.rpc('ds_ws_me')).then(function (r) { if (r && !r.error && r.data && typeof r.data.credits === 'number') { S.me.credits = r.data.credits; var c = $('app').querySelector('.ws-cred'); if (c) c.outerHTML = credits(); } }).catch(function () {}).then(function () {
-      var after = (S.me.credits | 0) - d.p;
-      modal('<h3>' + esc(d.n) + '</h3><div class="ws-pick"><img alt="" src="' + E.thumb(k, d.c === 'av' ? S.av : null) + '"><p class="ws-note">' + num(d.p) + ' 크레딧으로 구매하시겠습니까?<br>지금 ' + num(S.me.credits) + ' → 구매 뒤 ' + (after >= 0 ? num(after) : '부족') + '</p></div>'
-        + (after < 0 ? '<p class="ws-note">크레딧이 부족합니다. 서비스에 기록을 모으면 크레딧을 받습니다.</p>' : '<p class="ws-note">구매한 아이템은 환불·현금으로 바꾸기가 되지 않습니다.</p>')
-        + '<div class="row"><button type="button" class="btn" data-x="close">닫기</button>' + (after >= 0 ? '<button type="button" class="btn pri" data-ok="1">구매</button>' : '') + '</div>', function (ov, close) {
-        var ok = ov.querySelector('[data-ok]'); if (!ok) return;
+    var d = D(k), multi = d.c !== 'av' && d.c !== 'svc', QS = d.c === 'floor' ? [1, 5, 10, 25, 49] : [1, 2, 3, 5, 10], q = d.c === 'floor' ? 10 : 1;
+    Promise.resolve(S.sb.rpc('ds_ws_me')).then(function (r) { if (r && !r.error && r.data && typeof r.data.credits === 'number') { S.me.credits = r.data.credits; if (r.data.owned) S.me.owned = r.data.owned; var c = $('app').querySelector('.ws-cred'); if (c) c.outerHTML = credits(); } }).catch(function () {}).then(function () {
+      var unit = d.c === 'floor' ? '칸' : '개', have = S.me.owned[k] | 0;
+      function info() { var cost = d.p * q, after = (S.me.credits | 0) - cost; return '<p class="ws-note">' + (multi ? (d.c === 'floor' ? '한 칸 ' : '하나 ') + num(d.p) + ' 크레딧 × ' + q + unit + ' = <b>' + num(cost) + ' 크레딧</b>' : num(d.p) + ' 크레딧으로 구매하시겠습니까?') + '<br>지금 ' + num(S.me.credits) + ' → 구매 뒤 ' + (after >= 0 ? num(after) : '부족') + (multi && have ? ' · 가진 ' + unit + ' ' + have + ' → ' + (have + q) : '') + '</p>' + (after < 0 ? '<p class="ws-note">크레딧이 부족합니다. 서비스에 기록을 모으면 크레딧을 받습니다.</p>' : ''); }
+      modal('<h3>' + esc(d.n) + '</h3><div class="ws-pick"><img alt="" src="' + E.thumb(k, d.c === 'av' ? S.av : null) + '"><div id="bq-info">' + info() + '</div></div>'
+        + (multi ? '<div class="ws-chips" id="bq" role="group" aria-label="수량">' + QS.map(function (n) { return '<button type="button" data-q="' + n + '" aria-pressed="' + (n === q) + '">' + n + unit + (d.c === 'floor' && n === 49 ? '(전체)' : '') + '</button>'; }).join('') + '</div>' : '')
+        + '<p class="ws-note">구매한 아이템은 환불·현금으로 바꾸기가 되지 않습니다.' + (d.c === 'floor' ? ' 바닥은 깐 칸 수만큼 필요합니다(공방은 49칸).' : '') + '</p>'
+        + '<div class="row"><button type="button" class="btn" data-x="close">닫기</button><button type="button" class="btn pri" data-ok="1">구매</button></div>', function (ov, close) {
+        var ok = ov.querySelector('[data-ok]');
+        function upd() { ov.querySelector('#bq-info').innerHTML = info(); ok.disabled = (S.me.credits | 0) < d.p * q; }
+        var bq = ov.querySelector('#bq'); if (bq) bq.addEventListener('click', function (e) { var b2 = e.target.closest('[data-q]'); if (!b2) return; q = +b2.getAttribute('data-q'); bq.querySelectorAll('[data-q]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b2)); }); upd(); });
+        upd();
         ok.addEventListener('click', function () {
           ok.disabled = true;
-          rpc('ds_ws_buy', { p_item: k, p_qty: 1 }).then(function (r) {
+          rpc('ds_ws_buy', { p_item: k, p_qty: multi ? q : 1 }).then(function (r) {
             if (!r || !r.ok) { ok.disabled = false; if (r && typeof r.bal === 'number') S.me.credits = r.bal; return toast(why(r), true); }
             S.me.credits = r.bal; S.me.owned[k] = r.qty; close(); var c = $('app').querySelector('.ws-cred'); if (c) c.outerHTML = credits();
             /* 구매하면 바로 놓거나 입어 볼 수 있게 그 화면으로 */
             if (d.c === 'av') { toast('「' + d.n + '」를 구매했습니다'); if (S.tab === 'avatar' && done) return done(); S.avk = d.av || S.avk; return go('avatar'); }
             S.cat = d.c; go('edit'); S.pick = k; S.pickR = 0; body(); showStage();
-            toast('「' + d.n + '」를 구매했습니다. ' + (d.c === 'floor' ? '칠할 칸을 누르거나 「전체 깔기」를 누르시길 바랍니다' : '놓을 칸을 누르시길 바랍니다'));
+            toast('「' + d.n + '」 ' + (multi ? (r.added || q) + unit + '을 ' : '') + '구매했습니다. ' + (d.c === 'floor' ? '칠할 칸을 누르거나 「전체 깔기」를 누르시길 바랍니다' : '놓을 칸을 누르시길 바랍니다'));
           }).catch(function () { ok.disabled = false; toast('구매하지 못했습니다', true); });
         });
       });
     });
   }
+
 
   /* ---------- 방명록(내 공방) + 설정 ---------- */
   function viewGuest(el) {

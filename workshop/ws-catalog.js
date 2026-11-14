@@ -193,7 +193,8 @@
     ['brick', '붉은 벽돌', '#A85A44', 300, 0.07], ['moss', '이끼', '#6E8A3E', 200, 0.1], ['snow', '눈밭', '#F4F6F8', 300, 0.04], ['water', '얕은 물', '#5AA8D8', 400, 0.05],
     ['petal', '꽃잎 길', '#F2C6D2', 350, 0.1], ['lava', '숯불 바닥', '#3A2A26', 400, 0.1], ['hanji', '한지 장판', '#E8D9B0', 300, 0.04], ['mint', '민트 타일', '#A8DCC8', 300, 0.04]
   ];
-  FLOORS.forEach(function (f) { add({ k: 'fl_' + f[0], n: f[1], c: 'floor', p: f[3], col: f[2], nz: f[4] }); });
+  /* 바닥은 한 칸마다 값을 냅니다(v3.23.0, 대표 지시: 갯수에 따라 크레딧) — 예전 한 종류 값의 1/10 */
+  FLOORS.forEach(function (f) { add({ k: 'fl_' + f[0], n: f[1], c: 'floor', p: Math.round(f[3] / 10), col: f[2], nz: f[4] }); });
 
   /* ---------- 가구 ---------- */
   Object.keys(WOOD).forEach(function (w, i) {
