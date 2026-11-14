@@ -7,7 +7,7 @@
 (function () {
   'use strict';
   if (!/^\/(index\.html)?$/.test(location.pathname) || window.__dsWsHome) return; window.__dsWsHome = 1;
-  var NAMES = { asset: '가계부', pet: '반려동물', cv: '이력서', workout: '운동', envelope: '경조사', business: '매출·손익', pc: '내 컴퓨터', cal: '캘린더', community: '커뮤니티' };
+  var NAMES = { asset: '가계부', pet: '반려동물', cv: '이력서', workout: '운동', envelope: '경조사', business: '매출·손익', pc: '내 컴퓨터', cal: '캘린더', community: '커뮤니티', memo: '포스트잇', diary: '다이어리' };
   var SIX = ['asset', 'pet', 'cv', 'workout', 'envelope', 'business'];
   var H = null, stage = null, loaded = false;
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -152,6 +152,8 @@
     if (s === 'cal') return calSheet(true);
     if (s === 'pc') { location.href = '/workshop/?pc=1'; return; }
     if (s === 'community') { location.href = '/community/'; return; }
+    if (s === 'memo') { location.href = '/diary/?tab=memo'; return; }
+    if (s === 'diary') { location.href = '/diary/'; return; }
     if (stage && stage.isLocked && stage.isLocked(s)) return; var u = (H && H.urls && H.urls[s]) || ('/' + s + '/'); location.href = u;
   }
   /* 캘린더는 공방 벽 달력을 누르면 열리는 화면입니다(대표 지시 2026-11-14 — 홈에는 공방만) */
