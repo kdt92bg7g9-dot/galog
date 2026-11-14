@@ -420,6 +420,7 @@ let justSaved = 0, saveBarT = 0;
 function updateSaveBar() {
   $('#delBtn').classList.toggle('hidden', !(session && savedKey));
   const bar = $('#savebar'), ll = $('#loadLink');
+  queueMicrotask(() => document.body.classList.toggle('sbOn', !bar.classList.contains('hidden')));   /* 저장 안내가 보이면 위쪽 단추들을 그 아래로 */
   let stNow = 'intro'; try { stNow = state; } catch (e) { }
   ll.classList.toggle('hidden', !!session || stNow === 'walk' || stNow === 'cross');
   $('#savebar .in').classList.toggle('hidden', !hasLocal);
