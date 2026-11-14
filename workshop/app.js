@@ -107,6 +107,7 @@
     var st = new E.Stage(cv, { edit: edit, maxW: 680, hover: function (h) { hover(h); } });
     S.stage = st; st.set(lay, av); st.setGrid(edit); st.start();
     if (!S.visit) loadLock().then(function (lk) { if (S.stage === st && lk.length) { st.setLocked(lk); labels(); } });
+    if (!S.visit) st.onHold(hold, dragMove, dragDrop);
     st.onTap(tap); st.onRender(function () { if (!labels.t) labels.t = setTimeout(function () { labels.t = 0; labels(); }, 30); });
     labels();
     /* 함께 놀기(ws-play.js): 내 공방(「내 공방」 탭)과 이웃 공방에서 */
@@ -186,9 +187,10 @@
   /* 이름표는 한 번만 만들고 자리만 옮깁니다 — iPhone 은 손가락이 닿은 사이 단추가 새로 그려지면 그 누름을 무시합니다 */
   function labels() {
     var box = $('ws-lbls'); if (!box || !S.stage) return;
-    if (S.tab === 'edit') { box.innerHTML = ''; box._sig = ''; return; }
+    /* 꾸미기 화면에서도 이름표를 보여 줍니다(누르기는 막음) — 추천 배치에서 이름표가 겹치는지 바로 보이게(대표 지시 2026-11-14) */
+    var ed = S.tab === 'edit'; box.classList.toggle('ed', ed);
     var a = S.stage.anchors(), cv = $('ws-stage').querySelector('canvas'), off = cv.offsetLeft;
-    var sig = a.map(function (x) { return x.s + (x.off ? '0' : '1'); }).join(',');
+    var sig = (ed ? 'e' : '') + a.map(function (x) { return x.s + (x.off ? '0' : '1'); }).join(',');
     if (box._sig !== sig || box.children.length !== a.length) {
       box._sig = sig;
       box.innerHTML = a.map(function (x) { return '<button type="button" class="ws-lbl' + (x.off && !S.visit ? ' off' : '') + '" data-svc="' + x.s + '"' + (x.off && !S.visit ? ' aria-disabled="true" title="지금 플랜에서 쓸 수 없는 서비스입니다"' : '') + '>' + esc(SVCN[x.s]) + '</button>'; }).join('');
@@ -227,6 +229,25 @@
       if (h.type === 'tile') { if (S.play) S.play.walk(h.x, h.y); else if (S.stage.walkTo) S.stage.walkTo(h.x, h.y); }   /* 빈 칸을 누르면 아바타가 걸어감 */
       return;
     }
+    editTap(h);
+  }
+
+  /* 꾹 누르기(대표 지시 2026-11-14): 「내 공방」에서 꾹 누르면 꾸미기로 바뀌고, 물건을 꾹 누르면 손을 뗄 때까지 끌어서 옮깁니다 */
+  function hold(h) {
+    if (S.visit || S.play && S.play.busy && S.play.busy()) return false;
+    if (S.tab === 'mine') { go('edit'); if (S.tab !== 'edit') return false; if (!(h && h.type === 'item')) { toast('꾸미기로 바꿨습니다. 물건을 꾹 누른 채 끌면 옮길 수 있습니다'); return false; } }
+    if (S.tab !== 'edit' || S.pick || !h || h.type !== 'item') return false;
+    S.sel = h.idx; S.moving = true; S.stage.select(h.idx);
+    var it = S.lay.it[h.idx]; S.stage.setGhost({ k: it[0], x: it[1], y: it[2], r: it[3], ok: true }); bar();
+    return true;
+  }
+  function dragMove(h) { if (S.moving && S.sel >= 0) hover(h); }
+  function dragDrop(h) {
+    if (!(S.moving && S.sel >= 0)) return;
+    var t = h ? (h.fx != null ? { x: h.fx, y: h.fy } : h.type === 'tile' ? h : null) : null;
+    if (!t) { S.moving = false; S.stage.setGhost(null); toast('공방 밖에서 놓아 제자리로 돌렸습니다'); return bar(); }
+    var it = S.lay.it[S.sel]; if (it[1] === t.x && it[2] === t.y) { S.moving = false; S.stage.setGhost(null); return bar(); }
+    if (!canPut(it[0], t.x, t.y, S.sel)) { S.moving = false; S.stage.setGhost(null); toast('다른 물건이 있는 칸이라 제자리로 돌렸습니다', true); return bar(); }
     editTap(h);
   }
 
@@ -274,8 +295,8 @@
     var b = $('ws-ebar'); if (!b) return;
     var msg, acts = '';
     if (S.pick) { var d = D(S.pick); msg = '「' + esc(d.n) + '」 — ' + (d.c === 'floor' ? '칠할 칸을 누르시길 바랍니다' : '놓을 칸을 누르시길 바랍니다') + (d.c === 'floor' ? ' (' + flUsed(S.pick, -1) + '/' + cap(S.pick) + '칸)' : !d.s ? ' (' + placed(S.pick) + '/' + cap(S.pick) + ')' : ''); acts = (d.c === 'floor' ? '<button type="button" class="btn" data-e="fillall" data-ds-new="2026-11-14">전체 깔기</button>' : '<button type="button" class="btn" data-e="pl" aria-label="왼쪽으로 돌리기">↺ 왼쪽</button><button type="button" class="btn" data-e="pr" aria-label="오른쪽으로 돌리기">오른쪽 ↻</button>') + '<button type="button" class="btn" data-e="unpick">그만 놓기</button>'; }
-    else if (S.sel >= 0) { var it = S.lay.it[S.sel], d2 = D(it[0]); msg = S.moving ? '옮길 칸을 누르시길 바랍니다' : '「' + esc(d2.n) + '」'; acts = '<button type="button" class="btn" data-e="rl" aria-label="왼쪽으로 돌리기">↺ 왼쪽</button><button type="button" class="btn" data-e="rot" aria-label="오른쪽으로 돌리기">오른쪽 ↻</button><button type="button" class="btn" data-e="move">옮기기</button>' + (d2.s ? '' : '<button type="button" class="btn" data-e="del">치우기</button>'); }
-    else msg = S.dirty ? '바뀐 것을 저장해 주시길 바랍니다' : '아래에서 물건을 고르거나, 놓인 물건을 누르시길 바랍니다';
+    else if (S.sel >= 0) { var it = S.lay.it[S.sel], d2 = D(it[0]); msg = S.moving ? (S.stage.dragging && S.stage.dragging() ? '놓을 칸에서 손을 떼시길 바랍니다' : '옮길 칸을 누르시길 바랍니다') : '「' + esc(d2.n) + '」'; acts = '<button type="button" class="btn" data-e="rl" aria-label="왼쪽으로 돌리기">↺ 왼쪽</button><button type="button" class="btn" data-e="rot" aria-label="오른쪽으로 돌리기">오른쪽 ↻</button><button type="button" class="btn" data-e="move">옮기기</button>' + (d2.s ? '' : '<button type="button" class="btn" data-e="del">치우기</button>'); }
+    else msg = S.dirty ? '바뀐 것을 저장해 주시길 바랍니다' : '아래에서 물건을 고르거나, 놓인 물건을 꾹 누른 채 끌어 옮기시길 바랍니다';
     b.innerHTML = '<span class="grow">' + msg + '</span>' + acts + (S.dirty ? '<button type="button" class="btn" data-e="undo">되돌리기</button>' : '') + '<button type="button" class="btn pri" data-e="save"' + (S.dirty ? '' : ' disabled') + '>저장</button>';
   }
   /* 공방 추천 배치(대표 지시 2026-11-14): 가진 바닥·물건만으로 길 모양과 자리를 골라 놓습니다. 누를 때마다 다른 배치 */
@@ -288,6 +309,37 @@
     ['굽은 길', function (x, y) { return (y === 3 && x <= 3) || (x === 3 && y <= 3) || (y === 1 && x >= 3); }]
   ];
   var lastPat = -1;
+  /* 이름표 자리 계산: 공방 그림(가로 288) 기준 좌표. 휴대폰에서 그림이 약 1.15배로 커지고 이름표는 글자 크기 그대로라 그만큼 나눠서 잽니다 */
+  function lblRect(k, t) {
+    var d = D(k), top = 0, x = t % 7, y = Math.floor(t / 7), K = 1.15;
+    (d && d.m || []).forEach(function (b) { top = Math.max(top, b[2] + b[5]); });
+    var n = SVCN[d && d.s] || '', w = (n.replace(/[ ·]/g, '').length * 11.5 + (n.length - n.replace(/[ ·]/g, '').length) * 4 + 26) / K, h = 34 / K;
+    var cx = 20 * (x - y), by = 10 * (x + y + 1) - 1.25 * (top + 3);
+    return [cx - w / 2, by - h, cx + w / 2, by];
+  }
+  /* 물건 몸통 자리(다른 이름표가 물건을 가리지 않게) */
+  function bodyRect(k, t) { var r = lblRect(k, t), x = t % 7, y = Math.floor(t / 7); return [20 * (x - y) - 15, r[3], 20 * (x - y) + 15, 10 * (x + y + 1) + 10]; }
+  function lblHit(a, b) { var w = Math.min(a[2], b[2]) - Math.max(a[0], b[0]), h = Math.min(a[3], b[3]) - Math.max(a[1], b[1]); return w > 0 && h > 0 ? w * h : 0; }
+  function spreadSvc(keys, path) {
+    var best = null, bestS = 1e9;
+    for (var tr = 0; tr < 400 && bestS > 0; tr++) {
+      var ord = keys.map(function (k, i) { return i; }).sort(function () { return Math.random() - .5; }), got = [], rs = [], bs = [], sc = 0;
+      ord.forEach(function (i) {
+        var pick = -1, ps = 1e9;
+        for (var t = 0; t < 49; t++) {
+          if (got.indexOf(t) >= 0) continue;
+          var r = lblRect(keys[i], t), v = (path.indexOf(t) >= 0 ? 400 : 0) + Math.random() * 5;
+          var bo = bodyRect(keys[i], t);
+          for (var j = 0; j < rs.length; j++) v += lblHit(r, rs[j]) * 10 + lblHit(r, bs[j]) * 3 + lblHit(bo, rs[j]) * 3;
+          if (v < ps) { ps = v; pick = t; }
+        }
+        got[i] = pick; rs.push(lblRect(keys[i], pick)); bs.push(bodyRect(keys[i], pick)); sc += Math.max(0, ps - 5);
+      });
+      var tiles = keys.map(function (k, i) { return got[i]; });
+      if (sc < bestS) { bestS = sc; best = tiles; }
+    }
+    return best || keys.map(function () { return -1; });
+  }
   function suggestLayout() {
     var used = {}; S.lay.fl.forEach(function (k) { used[k] = (used[k] || 0) + 1; });
     function allow(k) { return Math.max(cap(k), used[k] || 0); }
@@ -306,7 +358,8 @@
     var edge = free.filter(function (t) { var x = t % 7, y = Math.floor(t / 7); return x === 0 || y === 0 || x === 6 || y === 6; }), inner = free.filter(function (t) { return edge.indexOf(t) < 0; });
     var it = [], taken = {};
     function take(list) { for (var q = 0; q < list.length; q++) if (!taken[list[q]]) { taken[list[q]] = 1; return list[q]; } for (var r = 0; r < 49; r++) if (!taken[r] && path.indexOf(r) < 0) { taken[r] = 1; return r; } for (var z = 0; z < 49; z++) if (!taken[z]) { taken[z] = 1; return z; } return -1; }
-    keep.forEach(function (k) { var t2 = take(edge.concat(inner)); if (t2 >= 0) it.push([k, t2 % 7, Math.floor(t2 / 7), 0]); });
+    /* 서비스 물건은 이름표끼리 최대한 겹치지 않는 자리에(대표 지시 2026-11-14) — 휴대폰 화면 크기 기준으로 이름표 자리를 미리 계산해 고릅니다 */
+    spreadSvc(keep, path).forEach(function (t2, i) { if (t2 >= 0) { taken[t2] = 1; it.push([keep[i], t2 % 7, Math.floor(t2 / 7), 0]); } });
     var pets = 0;
     rest.forEach(function (k) { var d = D(k); if (d.walk) { if (pets >= 3) return; pets++; var pt = path[Math.floor(Math.random() * path.length)] || 24; it.push([k, pt % 7, Math.floor(pt / 7), 0]); return; }
       var t3 = take(d.c === 'plant' ? edge.concat(inner) : inner.concat(edge)); if (t3 >= 0) it.push([k, t3 % 7, Math.floor(t3 / 7), d.c === 'furn' ? Math.floor(Math.random() * 4) : 0]); });

@@ -9,6 +9,7 @@
 .ws-stage canvas{display:block}
 .ws-lbls{position:absolute;inset:0;pointer-events:none}
 .ws-lbl{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;min-height:28px;padding:0 9px;border-radius:8px;border:1px solid var(--hair2);background:var(--bg);color:var(--ink);font:inherit;font-size:11.5px;font-weight:700;white-space:nowrap;cursor:pointer;box-shadow:0 2px 0 var(--hair2)}
+.ws-lbls.ed .ws-lbl{pointer-events:none}
 .ws-lbl.off{opacity:.5;color:var(--mid);cursor:not-allowed}
 .ws-lbl:focus-visible,.ws-tabs button:focus-visible,.ws-card:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .ws-tabs{display:flex;gap:6px;overflow-x:auto;padding:12px 0 8px;scrollbar-width:none}.ws-tabs::-webkit-scrollbar{display:none}

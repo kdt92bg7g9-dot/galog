@@ -269,13 +269,27 @@
       if (best === 9000) return null;
       return null;
     }
-    var down = null;
-    canvas.addEventListener('pointerdown', function (e) { down = [e.clientX, e.clientY, Date.now()]; });
+    var down = null, holdT = 0, drag = false, onHold = null, onDrag = null, onDrop = null;
+    /* 꾹 누르기(0.45초)·누른 채 끌기(대표 지시 2026-11-14): onHold 가 true 를 돌려주면 손을 뗄 때까지 끌기(onDrag)·놓기(onDrop). 끄는 동안은 화면이 밀리지 않게 막습니다 */
+    function endHold() { if (holdT) { clearTimeout(holdT); holdT = 0; } }
+    canvas.addEventListener('pointerdown', function (e) {
+      down = [e.clientX, e.clientY, Date.now()]; drag = false; endHold();
+      if (!onHold) return; var pid = e.pointerId, p0 = toLow(e);
+      holdT = setTimeout(function () { holdT = 0; if (!down) return; var h0 = hitAt(p0[0], p0[1]);
+        if (onHold(h0, p0) === true) { drag = true; try { canvas.setPointerCapture(pid); } catch (er) {} if (navigator.vibrate) try { navigator.vibrate(15); } catch (er2) {} } }, 450);
+    });
     canvas.addEventListener('pointerup', function (e) {
+      endHold();
+      if (drag) { drag = false; down = null; var pd = toLow(e); if (onDrop) onDrop(hitAt(pd[0], pd[1]), pd); return; }
       if (!down) return; var moved = Math.hypot(e.clientX - down[0], e.clientY - down[1]); down = null; if (moved > 12) return;
       var p = toLow(e), h = hitAt(p[0], p[1]); if (onTap) onTap(h, p);
     });
+    canvas.addEventListener('pointercancel', function () { endHold(); if (drag) { drag = false; if (onDrop) onDrop(null, null); } down = null; });
+    canvas.addEventListener('touchmove', function (e) { if (drag) e.preventDefault(); }, { passive: false });
+    canvas.addEventListener('contextmenu', function (e) { if (onHold) e.preventDefault(); });
     canvas.addEventListener('pointermove', function (e) {
+      if (down && holdT && Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 10) endHold();
+      if (drag) { var pm = toLow(e); if (onDrag) onDrag(hitAt(pm[0], pm[1]), pm); return; }
       if (!opt.hover) return; var p = toLow(e), h = hitAt(p[0], p[1]);
       canvas.style.cursor = h && ((h.type === 'item' && h.d && (h.d.s || h.d.walk)) || h.type === 'avatar' || edit) ? 'pointer' : 'default';
       if (opt.hover) opt.hover(h, p);
@@ -308,6 +322,8 @@
     self.setStars = function (list) { stars = (list || []).slice(0, 20); need = true; };
     self.setSky = function (v) { sky = !!v; need = true; };
     self.onTap = function (f) { onTap = f; };
+    self.onHold = function (f, g, d) { onHold = f; onDrag = g; onDrop = d; canvas.style.webkitTouchCallout = 'none'; canvas.style.webkitUserSelect = 'none'; canvas.style.userSelect = 'none'; };
+    self.dragging = function () { return drag; };
     self.onRender = function (f) { if (!onRender) { onRender = f; return; } var a = onRender; onRender = function () { a(); f(); }; };
     self.anchors = function () { var r = canvas.getBoundingClientRect(), sx = r.width / W, sy = r.height / H; return anchors.map(function (a) { return { s: a.s, idx: a.idx, n: a.n, x: a.x * sx, y: a.y * sy, off: !!locked[a.s] }; }); };
     self.occ = function () { return occ; };
