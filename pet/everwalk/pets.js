@@ -293,6 +293,45 @@ function accessories(ctx, cfg, A) {
     ctx.P(g, gm, BANDG, [0, 0, 0], [r * .5, r * .5, r * 1.2], [Math.PI / 2, 0, 0]);
     for (let i = -2; i <= 2; i++) { const a = i * .5; ctx.P(g, gm, CONE, [Math.sin(a) * r * .5, r * .17, Math.cos(a) * r * .5], [r * .09, r * (.32 - Math.abs(i) * .06), r * .09]); }
     ctx.P(g, std('#ff6b8a', .2), SPH, [0, r * .05, r * .52], r * .07);
+  } else if (head === 'clover') {
+    const g = new THREE.Group(); g.position.set(-r * .6, hy + r * .72, r * .32); g.rotation.set(-.3, -.6, 0); t.parent.add(g);
+    const k = r * .26, cm = std('#6fbf5a', .65);
+    for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + .78; ctx.P(g, cm, SPH, [Math.cos(a) * k * .55, Math.sin(a) * k * .55, 0], [k * .52, k * .52, k * .16]); }
+    ctx.P(g, std('#4f8a3f', .7), SPH, [0, 0, k * .08], k * .16);
+  } else if (head === 'sunflower') {
+    const g = new THREE.Group(); g.position.set(-r * .6, hy + r * .72, r * .32); g.rotation.set(-.3, -.6, 0); t.parent.add(g);
+    const k = r * .3, pm = std('#ffc93a', .6);
+    for (let i = 0; i < 9; i++) { const a = i / 9 * TAU; ctx.P(g, pm, SPH, [Math.cos(a) * k * .62, Math.sin(a) * k * .62, 0], [k * .34, k * .2, k * .1], [0, 0, a]); }
+    ctx.P(g, std('#8a5a2a', .8), SPH, [0, 0, k * .08], [k * .42, k * .42, k * .2]);
+  } else if (head === 'butterfly') {
+    const g = new THREE.Group(); g.position.set(-r * .58, hy + r * .76, r * .3); g.rotation.set(-.4, -.55, .2); t.parent.add(g);
+    const k = r * .3, w1 = std('#9ec9ff', .5), w2 = std('#c9b6ff', .5);
+    for (const sgn of [-1, 1]) { ctx.P(g, w1, SPH, [sgn * k * .5, k * .22, 0], [k * .5, k * .55, k * .07], [0, sgn * -.35, sgn * -.3]); ctx.P(g, w2, SPH, [sgn * k * .38, -k * .38, 0], [k * .34, k * .36, k * .06], [0, sgn * -.35, sgn * .3]); }
+    ctx.P(g, std('#5a4a6a', .6), SPH, [0, 0, k * .04], [k * .09, k * .6, k * .09]);
+  } else if (head === 'beret') {
+    const g = new THREE.Group(); g.position.set(r * .1, hy + r * .84, -r * .05); g.rotation.set(-.22, 0, -.22); t.parent.add(g);
+    ctx.P(g, std('#d9665a', .85), SPH, [0, r * .06, 0], [r * .78, r * .24, r * .78]);
+    ctx.P(g, std('#b84a44', .85), SPH, [0, -r * .04, 0], [r * .56, r * .1, r * .56]);
+    ctx.P(g, std('#b84a44', .85), SPH, [0, r * .32, 0], [r * .05, r * .1, r * .05]);
+  } else if (head === 'pomhat') {
+    const g = new THREE.Group(); g.position.set(0, hy + r * .66, -r * .05); g.rotation.x = -.22; t.parent.add(g);
+    ctx.P(g, std('#e0605a', .9), DOMEG, [0, 0, 0], [r * .74, r * .8, r * .74]);
+    ctx.P(g, std('#ffffff', .95), RING, [0, r * .1, 0], [r * .72, r * .72, r * .8], [Math.PI / 2, 0, 0]);
+    ctx.P(g, std('#ffffff', .95), SPH, [0, r * .86, 0], r * .2);
+  } else if (head === 'bunnyband') {
+    const g = new THREE.Group(); g.position.set(0, hy + r * .8, -r * .02); g.rotation.x = -.18; t.parent.add(g);
+    const wm = std('#ffffff', .85), pm = std('#ffc2d6', .8);
+    for (const sgn of [-1, 1]) { ctx.P(g, wm, SPH, [sgn * r * .34, r * .6, 0], [r * .15, r * .5, r * .09], [0, 0, sgn * -.2]); ctx.P(g, pm, SPH, [sgn * r * .34, r * .58, r * .06], [r * .07, r * .36, r * .04], [0, 0, sgn * -.2]); }
+    for (let i = -3; i <= 3; i++) { const a = i * .34; ctx.P(g, std('#f2a6c0', .7), SPH, [Math.sin(a) * r * .86, Math.cos(a) * r * .86 - r * .66, 0], r * .1); }
+  } else if (head === 'rainbowband') {
+    const g = new THREE.Group(); g.position.set(0, hy, r * .08); g.rotation.x = -.2; t.parent.add(g);
+    const rc = ['#ff8b8b', '#ffb47a', '#ffe48a', '#a4e6a0', '#8fd2ff', '#9eaaff', '#cfa6ff'];
+    for (let i = 0; i < 7; i++) { const a = -1.05 + i * .35; ctx.P(g, std(rc[i], .6), SPH, [Math.sin(a) * r * 1.0, Math.cos(a) * r * 1.0, 0], r * .15); }
+  } else if (head === 'cloud') {
+    const g = new THREE.Group(); g.position.set(0, t.y + r * .62, -r * .05); t.parent.add(g);
+    const cm = std('#ffffff', .95);
+    ctx.P(g, cm, SPH, [0, 0, 0], [r * .34, r * .24, r * .26]); ctx.P(g, cm, SPH, [-r * .3, -r * .04, 0], [r * .24, r * .18, r * .2]); ctx.P(g, cm, SPH, [r * .3, -r * .04, 0], [r * .26, r * .19, r * .2]); ctx.P(g, cm, SPH, [r * .08, r * .14, 0], [r * .22, r * .18, r * .18]);
+    g.userData.y0 = g.position.y; halo = g;
   } else if (head === 'halo') {
     halo = ctx.P(t.parent, goldM, RING, [0, t.y + r * .55, -r * .1], [r * .55, r * .55, r * .55], [Math.PI / 2, 0, 0]);
     halo.userData.y0 = halo.position.y;

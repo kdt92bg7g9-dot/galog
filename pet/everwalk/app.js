@@ -265,6 +265,36 @@ const Snd = {
   },
   bell(fq, v = .05) { if (!this.ctx) return; const t = this.ctx.currentTime; for (const [m, vv] of [[1, 1], [2.01, .3]]) { const o = this.ctx.createOscillator(), g = this.ctx.createGain(); o.type = 'sine'; o.frequency.value = fq * m; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * vv, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + 2.6); o.connect(g); g.connect(this.master); o.start(t); o.stop(t + 2.7); } },
   chirp() { if (!this.ctx) return; let t = this.ctx.currentTime; for (let i = 0; i < Math.floor(rand(2, 5)); i++) { const o = this.ctx.createOscillator(), g = this.ctx.createGain(); o.type = 'sine'; const f0 = rand(2800, 3600); o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f0 * rand(1.2, 1.5), t + .08); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.01, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + .12); o.connect(g); g.connect(this.master); o.start(t); o.stop(t + .14); t += rand(.12, .2); } },
+  /* 행동 효과음 (v3.18.21) — 녹음 파일 없이 소리를 만들어 냅니다. 소리 단추를 끄면 함께 꺼집니다. */
+  tone(f0, f1, dur, v = .04, type = 'sine', delay = 0) { if (!this.ctx) return; const t = this.ctx.currentTime + delay, o = this.ctx.createOscillator(), g = this.ctx.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + Math.min(.02, dur * .3)); g.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(g); g.connect(this.master); o.start(t); o.stop(t + dur + .03); },
+  noise(dur, f0, f1, v = .06, delay = 0) { if (!this.ctx) return; const c = this.ctx, t = c.currentTime + delay; if (!this.nb) { this.nb = c.createBuffer(1, c.sampleRate, c.sampleRate); const d = this.nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } const n = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); n.buffer = this.nb; n.loop = true; f.type = 'bandpass'; f.Q.value = 1.2; f.frequency.setValueAtTime(f0, t); if (f1 && f1 !== f0) f.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + dur * .3); g.gain.exponentialRampToValueAtTime(.0001, t + dur); n.connect(f); f.connect(g); g.connect(this.master); n.start(t, Math.random() * .5); n.stop(t + dur + .03); },
+  fx(k) {
+    if (!this.ctx || !this.on) return;
+    const T = (...a) => this.tone(...a), N = (...a) => this.noise(...a);
+    switch (k) {
+      case 'throw': N(.3, 500, 2600, .1); break;
+      case 'disc': N(.5, 900, 2000, .07); T(520, 760, .45, .012); break;
+      case 'bounce': T(230, 90, .13, .09); break;
+      case 'catch': T(520, 940, .08, .06); break;
+      case 'pet': T(523.3, 0, .6, .028); T(659.3, 0, .7, .028, 'sine', .14); for (let i = 0; i < 9; i++) T(74, 62, .07, .05, 'triangle', .1 + i * .09); break;
+      case 'call': T(1400, 2100, .16, .05); T(1700, 2500, .22, .05, 'sine', .2); break;
+      case 'eat': for (let i = 0; i < 5; i++) N(.07, 1900, 1100, .09, i * .17); break;
+      case 'brush': for (let i = 0; i < 5; i++) N(.2, 2400, 4200, .035, i * .32); break;
+      case 'trick': T(784, 0, .16, .05); T(1046.5, 0, .3, .05, 'sine', .11); break;
+      case 'spin': T(380, 1250, .55, .035, 'triangle'); break;
+      case 'nap': [523.3, 440, 349.2].forEach((f, i) => T(f, 0, 1.1, .03, 'sine', i * .38)); break;
+      case 'photo': N(.035, 3200, 0, .14); N(.06, 1500, 0, .12, .1); break;
+      case 'water': [700, 900, 760, 1000].forEach((f, i) => T(f, f * 1.8, .07, .045, 'sine', i * .2)); break;
+      case 'chase': for (let i = 0; i < 6; i++) T(1500 + Math.random() * 900, 0, .06, .02, 'sine', i * .09); break;
+      case 'hunt': N(.1, 1300, 900, .07); N(.1, 1300, 900, .07, .18); N(.14, 1200, 800, .07, .36); break;
+      case 'tag': for (let i = 0; i < 4; i++) T(320, 190, .05, .06, 'sine', i * .11); break;
+      case 'tug': T(180, 260, .25, .05, 'triangle'); T(260, 180, .25, .05, 'triangle', .25); break;
+      case 'hop': T(330, 660, .12, .04); break;
+      case 'place': N(.7, 350, 1700, .05); this.bell(784, .03); break;
+      case 'tap': T(880, 0, .06, .025); break;
+      default: T(620, 930, .09, .045); T(930, 1240, .12, .04, 'sine', .09);
+    }
+  },
   sparkle() { [784, 988, 1175, 1568].forEach((f, i) => setTimeout(() => this.bell(f, .04), i * 90)); },
   toggle() { this.on = !this.on; if (this.master) this.master.gain.linearRampToValueAtTime(this.on ? .7 : 0, this.ctx.currentTime + .4); $('#sndWave').style.opacity = this.on ? 1 : .15; }
 };
@@ -572,7 +602,7 @@ function myPetThink(dt) {
       break;
     }
     case 'zoom': { d.za += dt * 1.9; d.steer(px + Math.sin(d.za) * 2.6, pz + Math.cos(d.za) * 2.6, d.maxS, dt, .1); d.happy = .3; if (d.timer < 0) d.mode = 'follow'; break; }
-    case 'fetch': { const dd = d.steer(ball.pos.x, ball.pos.z, d.maxS * 1.05, dt, .15), hh = ball.pos.y - groundY(ball.pos.x, ball.pos.z); if (ball.kind === 'disc' && dd < 1.2 && hh < 1.5 && hh > .5) d.hop(3.6); if (dd < .6 && hh < .6 + (d.m.hover || 0) + d.jumpY) { ball.held = true; d.mode = 'return'; } break; }
+    case 'fetch': { const dd = d.steer(ball.pos.x, ball.pos.z, d.maxS * 1.05, dt, .15), hh = ball.pos.y - groundY(ball.pos.x, ball.pos.z); if (ball.kind === 'disc' && dd < 1.2 && hh < 1.5 && hh > .5) d.hop(3.6); if (dd < .6 && hh < .6 + (d.m.hover || 0) + d.jumpY) { ball.held = true; d.mode = 'return'; Snd.fx('catch'); } break; }
     case 'return': { const dd = d.steer(px + Math.sin(player.head) * .9, pz + Math.cos(player.head) * .9, d.maxS * .9, dt, .2); if (dd < .5) { ball.held = false; d.m.mouth.getWorldPosition(ball.pos); ball.vel.set(0, 1, 0); ball.idle = 0; d.mode = 'joy'; d.timer = 1.6; Snd.bell(880, .05); petSay(pickLine('ball', ball.kind === 'disc' ? EW.EVENTS.disc : EW.EVENTS.ball), 3500); setBusy(false); } break; }
     case 'come': { const dd = d.steer(px + Math.sin(player.head) * 1.0, pz + Math.cos(player.head) * 1.0, d.maxS * 1.1, dt, .2); if (dd < .5) arrive(d); break; }
     case 'pet': { d.steer(d.pos.x, d.pos.z, 0, dt); d.sitting = true; d.face(px, pz, dt); player.head = turn(player.head, Math.atan2(d.pos.x - px, d.pos.z - pz), dt * 6); d.happy = .5; petT -= dt; player.m.arms[1].rotation.x = -1.1 + Math.sin(player.t * 8) * .2; if (Math.random() < dt * 4) heart(d.pos.x, d.pos.y + d.m.labelH * .8, d.pos.z); if (petT < 0) { d.mode = 'follow'; setBusy(false); } break; }
@@ -588,7 +618,7 @@ function tickBall(dt) {
   else {
     ball.vel.y -= (ball.kind === 'disc' ? 4.5 : 14) * dt; if (ball.kind === 'disc') { ball.vel.x *= 1 - dt * .25; ball.vel.z *= 1 - dt * .25; } ball.pos.addScaledVector(ball.vel, dt);
     const g = groundY(ball.pos.x, ball.pos.z) + .1;
-    if (ball.pos.y < g) { ball.pos.y = g; if (Math.abs(ball.vel.y) > 1.2) ball.vel.y *= -.42; else ball.vel.y = 0; ball.vel.x *= .72; ball.vel.z *= .72; }
+    if (ball.pos.y < g) { ball.pos.y = g; if (Math.abs(ball.vel.y) > 1.2) { ball.vel.y *= -.42; Snd.fx('bounce'); } else ball.vel.y = 0; ball.vel.x *= .72; ball.vel.z *= .72; }
     const r = Math.hypot(ball.pos.x, ball.pos.z); if (r > MEADOW_R) { ball.pos.x *= MEADOW_R / r; ball.pos.z *= MEADOW_R / r; ball.vel.x *= -.5; ball.vel.z *= -.5; }
     if (myPet && myPet.mode !== 'fetch' && myPet.mode !== 'return') { ball.idle += dt; if (ball.idle > 3) ball.mesh.visible = false; }
   }
@@ -603,9 +633,9 @@ function act(a) {
   if (a === 'ball') {
     const fx = Math.sin(player.head), fz = Math.cos(player.head), p = rand(8, 10.5);
     ball.pos.set(player.pos.x + fx * .4, player.pos.y + 1.4, player.pos.z + fz * .4); ball.vel.set(fx * p, 5.8, fz * p); ball.held = false; ball.idle = 0; ball.mesh.visible = true; ball.kind = 'ball';
-    myPet.mode = 'fetch'; myPet.sitting = false; player.m.arms[1].rotation.x = -2.2; setBusy(true); Snd.bell(659, .03);
+    myPet.mode = 'fetch'; myPet.sitting = false; player.m.arms[1].rotation.x = -2.2; setBusy(true); Snd.fx('throw');
   } else if (a === 'pet') { myPet.sitting = false; myPet.after = 'pet'; myPet.mode = 'come'; setBusy(true); }
-  else if (a === 'call') { const n = P.pet.name || '아가'; showMyMsg(n + (jong(n) ? '아' : '야') + '~', 3500); myPet.after = null; myPet.mode = 'come'; myPet.sitting = false; myPet.hop(2.6); Snd.bell(784, .04); setTimeout(() => petSay(pickLine('call', EW.EVENTS.call), 3200), 900); }
+  else if (a === 'call') { const n = P.pet.name || '아가'; showMyMsg(n + (jong(n) ? '아' : '야') + '~', 3500); myPet.after = null; myPet.mode = 'come'; myPet.sitting = false; myPet.hop(2.6); Snd.fx('call'); setTimeout(() => petSay(pickLine('call', EW.EVENTS.call), 3200), 900); }
   else if (a === 'talk') openChat();
   else if (a === 'play') openPlay();
 }
@@ -662,18 +692,18 @@ function doAct(k) {
   if (state !== 'walk' || !myPet) return; Snd.init();
   if (k === 'snack') { showSnacks(); return; }
   closePlay(); if (k !== 'call') warmAdd(2);
-  if (k === 'photo') { snapNow = true; Snd.bell(1318, .03); setTimeout(() => petSay(pickLine('ph', EW.EVENTS.photo), 3500), 600); return; }
+  if (k === 'photo') { snapNow = true; Snd.fx('photo'); setTimeout(() => petSay(pickLine('ph', EW.EVENTS.photo), 3500), 600); return; }
   if (!petReady() && k !== 'call') { toast('지금 하고 있는 놀이가 끝나면 다시 눌러 주시길 바랍니다.'); return; }
   if (k === 'call') { act('call'); return; }
   if (k === 'disc') {
     const fx = Math.sin(player.head), fz = Math.cos(player.head), p = rand(10, 12.5);
     ball.pos.set(player.pos.x + fx * .4, player.pos.y + 1.2, player.pos.z + fz * .4); ball.vel.set(fx * p, 3, fz * p); ball.held = false; ball.idle = 0; ball.mesh.visible = true; ball.kind = 'disc';
-    clearPose(myPet); myPet.mode = 'fetch'; player.m.arms[1].rotation.x = -1.6; setBusy(true); Snd.bell(587, .03); return;
+    clearPose(myPet); myPet.mode = 'fetch'; player.m.arms[1].rotation.x = -1.6; setBusy(true); Snd.fx('disc'); return;
   }
-  if (k === 'hunt') { startHunt(); return; }
-  if (PLAYS[k]) { if (k === 'belly') { PLAYS.belly(); return; } PLAYS[k](); return; }
-  if (k === 'water') { placeBowl(); return; }
-  if (k === 'chase') { const b = butterflies.slice().sort((a, c) => a.g.position.distanceTo(myPet.pos) - c.g.position.distanceTo(myPet.pos))[0]; clearPose(myPet); Object.assign(myPet, { mode: 'chase', target: b, timer: 5.5 }); petSay(pickLine('ch', EW.EVENTS.chase), 3000); return; }
+  if (k === 'hunt') { Snd.fx('hunt'); startHunt(); return; }
+  if (PLAYS[k]) { Snd.fx(k); if (k === 'belly') { PLAYS.belly(); return; } PLAYS[k](); return; }
+  if (k === 'water') { Snd.fx('water'); placeBowl(); return; }
+  if (k === 'chase') { const b = butterflies.slice().sort((a, c) => a.g.position.distanceTo(myPet.pos) - c.g.position.distanceTo(myPet.pos))[0]; Snd.fx('chase'); clearPose(myPet); Object.assign(myPet, { mode: 'chase', target: b, timer: 5.5 }); petSay(pickLine('ch', EW.EVENTS.chase), 3000); return; }
   if (['sit', 'paw', 'down', 'spin'].includes(k)) { myPet.trick = k; comeFor('trick'); return; }
   comeFor(k);   // tug · nap · brush
 }
@@ -696,13 +726,13 @@ function giveSnack(name, fav) {
 }
 function arrive(d) {
   const a = d.after;
-  if (a === 'pet') { d.mode = 'pet'; petT = 2.8; petSay(pickLine('pet', EW.EVENTS.pet), 3500); }
+  if (a === 'pet') { Snd.fx('pet'); d.mode = 'pet'; petT = 2.8; petSay(pickLine('pet', EW.EVENTS.pet), 3500); }
   else if (a === 'talk') d.mode = 'listen';
-  else if (a === 'eat') { d.mode = 'eat'; d.timer = 2.6; }
-  else if (a === 'trick') { d.mode = 'trick'; d.timer = d.trick === 'spin' ? 1.4 : 2.8; d.sitting = d.trick === 'sit' || d.trick === 'paw'; d.paw = d.trick === 'paw'; d.down = d.trick === 'down'; if (d.trick !== 'spin') petSay(pickLine('tr' + d.trick, EW.EVENTS[d.trick]), 3200); if (d.trick === 'paw' && kind() !== 'quad') d.hop(2.4); }
-  else if (a === 'nap') { d.mode = 'nap'; d.timer = 9; d.down = true; d.sleep = true; petSay(pickLine('nap', EW.EVENTS.nap), 3500); }
-  else if (a === 'brush') { d.mode = 'brush'; d.timer = 3.4; d.sitting = true; petSay(pickLine('br', EW.EVENTS.brush), 3500); }
-  else if (a === 'tug') startTug(d);
+  else if (a === 'eat') { Snd.fx('eat'); d.mode = 'eat'; d.timer = 2.6; }
+  else if (a === 'trick') { Snd.fx(d.trick === 'spin' ? 'spin' : 'trick'); d.mode = 'trick'; d.timer = d.trick === 'spin' ? 1.4 : 2.8; d.sitting = d.trick === 'sit' || d.trick === 'paw'; d.paw = d.trick === 'paw'; d.down = d.trick === 'down'; if (d.trick !== 'spin') petSay(pickLine('tr' + d.trick, EW.EVENTS[d.trick]), 3200); if (d.trick === 'paw' && kind() !== 'quad') d.hop(2.4); }
+  else if (a === 'nap') { Snd.fx('nap'); d.mode = 'nap'; d.timer = 9; d.down = true; d.sleep = true; petSay(pickLine('nap', EW.EVENTS.nap), 3500); }
+  else if (a === 'brush') { Snd.fx('brush'); d.mode = 'brush'; d.timer = 3.4; d.sitting = true; petSay(pickLine('br', EW.EVENTS.brush), 3500); }
+  else if (a === 'tug') { Snd.fx('tug'); startTug(d); }
   else { d.mode = 'joy'; d.timer = 1.8; setBusy(false); }
 }
 function actThink(d, dt, px, pz) {
@@ -1829,10 +1859,11 @@ function owns(k) { return wal.items.includes(k); }
 function walSave() { try { localStorage.setItem(WAL_KEY, JSON.stringify(wal)); } catch (e) { } }
 function updStarPill(bump) { const el = $('#starN'); if (!el) return; el.textContent = wal.stars.toLocaleString('ko-KR'); if (bump) { const p = $('#starPill'); p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump'); } }
 function shopItem(key) { if (!key) return null; for (const c of EW.SHOP) for (const it of c[2]) if (it[0] === key) return it; return null; }
-function lanCol() { const it = shopItem(wal.equip.lan); return it && owns(it[0]) ? new THREE.Color(it[3]).getHex() : undefined; }
-function tagCss() { const it = shopItem(wal.equip.tag); return it && owns(it[0]) ? ` style="background:${it[3]}"` : ''; }
+function lanCol() { const it = shopItem(wal.equip.lan); return it && owns(it[0]) ? new THREE.Color(it[3] === 'rb' ? pick(RB) : it[3]).getHex() : undefined; }
+const RB_CSS = 'linear-gradient(90deg,#e86a6a,#e89a4a,#c9a52a,#4fae6a,#3f8fd0,#8a6ad6)';
+function tagCss() { const it = shopItem(wal.equip.tag); return it && owns(it[0]) ? ` style="background:${it[3] === 'rb' ? RB_CSS : it[3]}"` : ''; }
 function applyEquip() {
-  const b = shopItem(wal.equip.ball); ball.mesh.material = std(b && owns(b[0]) ? b[3] : '#e9f25a', .5);
+  const b = shopItem(wal.equip.ball), bo = b && owns(b[0]); ball.mesh.material = bo && b[3] === 'rb' ? rbBallM : std(bo ? b[3] : '#e9f25a', .5);
   try { myPetLabel.dataset.n = ''; } catch (e) { }
 }
 async function walInit() {
@@ -1874,15 +1905,35 @@ function equipSet(kind, key) {
   }
   applyEquip();
 }
-/* 발자취 */
+/* 발자취 · 발밑 빛 · 무지개 공 */
 let trailT = 0, trailN = 0; const trailLast = new THREE.Vector3();
+const rbBallM = new THREE.MeshStandardMaterial({ color: '#ff9fc0', roughness: .5 }), _rbC = new THREE.Color();
+const glowDisc = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, opacity: .6, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+glowDisc.rotation.x = -Math.PI / 2; glowDisc.visible = false; glowDisc.renderOrder = 2; scene.add(glowDisc);
+function tickGlow() {
+  const t = performance.now() / 1000;
+  if (ball.mesh.material === rbBallM) rbBallM.color.setHSL((t * .25) % 1, .85, .68);
+  const g = shopItem(wal.equip.glow), on = !!(g && owns(g[0]) && myPet && state === 'walk');
+  glowDisc.visible = on; if (!on) return;
+  if (g[3] === 'rb') glowDisc.material.color.copy(_rbC.setHSL((t * .12) % 1, .8, .62)); else glowDisc.material.color.set(g[3]);
+  const k = 1.5 + (myPet.m.size || .5) * 1.6; glowDisc.scale.set(k, k, 1); glowDisc.material.opacity = .5 + Math.sin(t * 2.2) * .12;
+  glowDisc.position.set(myPet.pos.x, groundY(myPet.pos.x, myPet.pos.z) + .06, myPet.pos.z);
+}
 const TRAIL_SVG = {
   trail_heart: c => `<path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z" fill="${c}"/>`,
   trail_petal: c => `<ellipse cx="12" cy="12" rx="5" ry="9" transform="rotate(32 12 12)" fill="${c}"/>`,
   trail_star: c => `<path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="${c}"/>`,
-  trail_note: c => `<g fill="${c}"><circle cx="8" cy="17" r="3.2"/><rect x="9.6" y="5" width="1.8" height="12"/><path d="M9.6 5l8-2v4l-8 2z"/></g>`
+  trail_note: c => `<g fill="${c}"><circle cx="8" cy="17" r="3.2"/><rect x="9.6" y="5" width="1.8" height="12"/><path d="M9.6 5l8-2v4l-8 2z"/></g>`,
+  trail_paw: c => `<g fill="${c}"><ellipse cx="12" cy="15.5" rx="5" ry="4.2"/><circle cx="5.6" cy="10.2" r="2.2"/><circle cx="9.6" cy="6.6" r="2.3"/><circle cx="14.4" cy="6.6" r="2.3"/><circle cx="18.4" cy="10.2" r="2.2"/></g>`,
+  trail_clover: c => `<g fill="${c}"><circle cx="8.6" cy="8.6" r="4"/><circle cx="15.4" cy="8.6" r="4"/><circle cx="8.6" cy="15.4" r="4"/><circle cx="15.4" cy="15.4" r="4"/></g>`,
+  trail_snow: c => `<g stroke="${c}" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></g>`,
+  trail_bfly: c => `<g fill="${c}"><ellipse cx="7.5" cy="9" rx="5" ry="6" transform="rotate(-20 7.5 9)"/><ellipse cx="16.5" cy="9" rx="5" ry="6" transform="rotate(20 16.5 9)"/><ellipse cx="8.5" cy="17" rx="3.4" ry="3.8"/><ellipse cx="15.5" cy="17" rx="3.4" ry="3.8"/></g>`,
+  trail_moon: c => `<path d="M16.5 3.5a9 9 0 1 0 4 12.6A7.4 7.4 0 0 1 16.5 3.5z" fill="${c}"/>`,
+  trail_drop: c => `<path d="M12 3c3.6 5 6 8 6 11.2a6 6 0 0 1-12 0C6 11 8.4 8 12 3z" fill="${c}"/>`,
+  trail_spark: c => `<path d="M12 2c1 5.4 3.6 8 9 10-5.4 2-8 4.600-9 10-1-5.400-3.600-8-9-10 5.400-2 8-4.600 9-10z" fill="${c}"/>`
 };
 function tickTrail(dt) {
+  tickGlow();
   const k = wal.equip.trail; if (!k || !owns(k) || !myPet || state !== 'walk') return;
   trailT -= dt; if (trailT > 0 || myPet.pos.distanceTo(trailLast) < .4) return;
   trailT = .26; trailLast.copy(myPet.pos);
@@ -1922,13 +1973,14 @@ function openPlayroom() {
   if (state !== 'walk') return;
   const row = (k, name, desc, both) => `<div class="frow"><div class="fi"><b>${name}</b><span>${desc}</span></div><div class="fb"><button class="btn mini" type="button" data-solo="${k}">혼자</button>${both ? `<button class="btn mini primary" type="button" data-with="${k}">함께</button>` : ''}</div></div>`;
   const games = GAMES.map(g => row(g[0], g[1], g[2], true)).join('') + row('hunt', '간식 찾기', '들판에 숨은 간식을 아이와 찾습니다', false) + (playList().includes('tag') ? row('tag', '잡기 놀이', '아이와 번갈아 잡으러 다닙니다', false) : '');
-  const shop = EW.SHOP.map(c => `<div class="glab">${c[1]}</div><div class="chips">` + c[2].map(it => { const own = owns(it[0]), on = c[0] === 'acc' ? P.pet.acc === it[0] : wal.equip[c[0]] === it[0]; return `<button class="chip" type="button" data-shop="${it[0]}" data-kind="${c[0]}" aria-pressed="${own && on}">${esc(it[1])}${own ? (on ? ' · 쓰는 중' : '') : ' · 별조각 ' + it[2]}</button>`; }).join('') + '</div>').join('');
+  const total = EW.SHOP.reduce((n, c) => n + c[2].length, 0), mine = EW.SHOP.reduce((n, c) => n + c[2].filter(it => owns(it[0])).length, 0);
   const html = `<div id="playBox"><p class="gnote" style="margin:0">가진 별조각 <b>${wal.stars.toLocaleString('ko-KR')}</b>개. 별조각은 놀이로만 모으며, 돈으로 사거나 돈을 내는 것은 없습니다.</p>`
     + `<div class="glab">미니게임</div>${games}<p class="gnote">「함께」를 누르면 지금 들판에 있는 분들에게 같은 놀이를 하자고 알립니다(지금 ${remotes.size}명). 순위는 없고, 함께한 분이 있으면 서로 별조각을 덤으로 받습니다.</p>`
-    + `<div class="glab" style="margin-top:12px">별조각으로 꾸미기</div><p class="gnote">가진 것을 누르면 쓰거나 뺍니다.</p>${shop}`
+    + `<button class="shopGo" type="button" id="shopGo" data-ds-new="2026-11-14"><span class="sgI">${STAR_SVG}</span><span class="sgT"><b>꾸미기 가게</b><span>머리 장식 · 공 · 발자취 · 등불 · 이름표 · 발밑 빛 — ${total}가지 중 ${mine}가지를 가졌습니다</span></span><span class="sgA" aria-hidden="true">›</span></button>`
     + (myFp() ? '' : '<p class="gnote">「저장하기」로 계정에 저장하면 별조각과 꾸미기도 계정에 함께 보관합니다.</p>') + '</div>';
   dialog('놀이와 꾸미기', html, [['닫기', null]]);
-  const B = $('#playBox'), reopen = () => { closeDlg(); setTimeout(openPlayroom, 60); };
+  const B = $('#playBox');
+  $('#shopGo').onclick = () => { closeDlg(); setTimeout(() => openShop(), 60); };
   B.querySelectorAll('[data-solo]').forEach(b => b.onclick = () => { const k = b.dataset.solo; closeDlg(); if (k === 'hunt') doAct('hunt'); else if (k === 'tag') doAct('tag'); else runGame(k, (Math.random() * 1e9) | 0, false); });
   B.querySelectorAll('[data-with]').forEach(b => b.onclick = () => {
     const k = b.dataset.with, seed = ((Math.random() * 1e9) | 0) || 1; closeDlg();
@@ -1936,13 +1988,63 @@ function openPlayroom() {
     else toast('지금 들판에 다른 분이 없어 혼자 시작합니다', 3200);
     runGame(k, seed, true);
   });
-  B.querySelectorAll('[data-shop]').forEach(b => b.onclick = async () => {
-    const it = shopItem(b.dataset.shop), kind = b.dataset.kind; if (!it) return;
-    if (!owns(it[0])) { if (!confirm(`「${it[1]}」${jong(it[1]) ? '을' : '를'} 별조각 ${it[2]}개로 바꾸시겠습니까?`)) return; b.disabled = true; if (!(await shopBuy(it[0], it[2]))) { b.disabled = false; return; } equipSet(kind, it[0]); }
-    else { const on = kind === 'acc' ? P.pet.acc === it[0] : wal.equip[kind] === it[0]; equipSet(kind, on ? null : it[0]); }
-    reopen();
-  });
 }
+
+/* 꾸미기 가게 (v3.18.21) — 그림이 있는 진열대. 눌러서 고른 뒤 아래 단추로 바꾸거나 씁니다. */
+const STAR_SVG = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.900 6 6.600.900-4.800 4.600 1.200 6.500L12 17.400l-5.900 3.100 1.200-6.500L2.500 9.400l6.600-.900z"/></svg>';
+const SHOP_NOTE = { acc: '아이 머리에 씁니다. 함께 걷는 분들에게도 보입니다.', ball: '공 던지기를 할 때 이 공을 던집니다.', trail: '아이가 걸어간 자리에 잠깐 남습니다.', lan: '마음 등불을 띄울 때 이 빛으로 올라갑니다.', tag: '아이 이름표의 바탕색이 바뀝니다.', glow: '아이 발밑에 은은한 빛이 따라다닙니다.' };
+const ACC_ICO = {
+  leaf: '<path d="M10 36C10 18 22 10 40 10c0 18-8 30-26 30z" fill="#7cc060"/><path d="M12 38L34 16" stroke="#4f8a3f" stroke-width="2" stroke-linecap="round"/>',
+  starpin: '<path d="M24 5l5.500 11.400 12.500 1.700-9.100 8.700 2.300 12.400L24 33.300l-11.200 5.900 2.300-12.400L6 18.100l12.500-1.700z" fill="#ffd24a" stroke="#e8b020" stroke-width="1.500" stroke-linejoin="round"/>',
+  partyhat: '<path d="M24 8l13 30H11z" fill="#ff9fc0"/><path d="M17.500 23h13M14.500 30h19" stroke="#fff" stroke-width="2.500"/><circle cx="24" cy="7" r="4" fill="#fff2a8"/><rect x="9" y="36" width="30" height="5" rx="2.500" fill="#fff" stroke="#f0c8d6"/>',
+  strawhat: '<ellipse cx="24" cy="32" rx="21" ry="6" fill="#e8c98a"/><path d="M11 32c0-12 5-19 13-19s13 7 13 19z" fill="#f0d49a"/><path d="M11.300 28h25.400v4H11z" fill="#d9665a"/>',
+  tiara: '<path d="M7 36l-2-20 9 9 10-15 10 15 9-9-2 20z" fill="#f2c94c" stroke="#d9a520" stroke-width="1.500" stroke-linejoin="round"/><circle cx="24" cy="29" r="3" fill="#ff6b8a"/><circle cx="13" cy="31" r="2" fill="#8fd2ff"/><circle cx="35" cy="31" r="2" fill="#8fd2ff"/>',
+  beret: '<ellipse cx="24" cy="27" rx="19" ry="11" fill="#d9665a" transform="rotate(-10 24 27)"/><ellipse cx="22" cy="36" rx="13" ry="3.500" fill="#b84a44"/><path d="M27 15l3-6" stroke="#b84a44" stroke-width="3" stroke-linecap="round"/>',
+  sunflower: '<g fill="#ffc93a">' + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => `<ellipse cx="24" cy="9" rx="4.500" ry="8" transform="rotate(${i * 36} 24 24)"/>`).join('') + '</g><circle cx="24" cy="24" r="8" fill="#8a5a2a"/>',
+  butterfly: '<ellipse cx="14" cy="18" rx="10" ry="11" fill="#9ec9ff" transform="rotate(-18 14 18)"/><ellipse cx="34" cy="18" rx="10" ry="11" fill="#9ec9ff" transform="rotate(18 34 18)"/><ellipse cx="16" cy="33" rx="7" ry="7.500" fill="#c9b6ff"/><ellipse cx="32" cy="33" rx="7" ry="7.500" fill="#c9b6ff"/><rect x="22.500" y="10" width="3" height="30" rx="1.500" fill="#5a4a6a"/>',
+  clover: '<g fill="#6fbf5a"><circle cx="17" cy="15" r="8.500"/><circle cx="31" cy="15" r="8.500"/><circle cx="17" cy="29" r="8.500"/><circle cx="31" cy="29" r="8.500"/></g><path d="M24 24c0 8 2 14 7 19" stroke="#4f8a3f" stroke-width="3" fill="none" stroke-linecap="round"/>',
+  pomhat: '<path d="M9 34c0-14 6-22 15-22s15 8 15 22z" fill="#e0605a"/><rect x="6" y="32" width="36" height="9" rx="4.500" fill="#fff" stroke="#e6dcdc"/><circle cx="24" cy="10" r="6" fill="#fff" stroke="#e6dcdc"/>',
+  bunnyband: '<path d="M6 40c2-14 10-20 18-20s16 6 18 20" fill="none" stroke="#f2a6c0" stroke-width="4" stroke-linecap="round"/><ellipse cx="16" cy="14" rx="5" ry="12" fill="#fff" stroke="#e6dcdc" transform="rotate(-12 16 14)"/><ellipse cx="32" cy="14" rx="5" ry="12" fill="#fff" stroke="#e6dcdc" transform="rotate(12 32 14)"/><ellipse cx="16" cy="15" rx="2.200" ry="8" fill="#ffc2d6" transform="rotate(-12 16 15)"/><ellipse cx="32" cy="15" rx="2.200" ry="8" fill="#ffc2d6" transform="rotate(12 32 15)"/>',
+  rainbowband: ['#ff8b8b', '#ffb47a', '#ffe48a', '#a4e6a0', '#8fd2ff', '#cfa6ff'].map((c, i) => `<path d="M${6 + i * 3} 40a${18 - i * 3} ${18 - i * 3} 0 0 1 ${36 - i * 6} 0" fill="none" stroke="${c}" stroke-width="3.200"/>`).join(''),
+  cloud: '<g fill="#fff" stroke="#bcd6ee" stroke-width="1.500"><path d="M13 34a8 8 0 0 1 1-16 10 10 0 0 1 19-2 8.500 8.500 0 0 1 2 18z"/></g>'
+};
+function shopIcon(kind, it) {
+  const c = it[3], rb = c === 'rb' || (kind === 'trail' && !c), id = 'g' + it[0];
+  const grad = rb ? `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1">${RB.map((x, i) => `<stop offset="${i / (RB.length - 1)}" stop-color="${x}"/>`).join('')}</linearGradient></defs>` : '', fill = rb ? `url(#${id})` : c;
+  let body = '';
+  if (kind === 'acc') body = ACC_ICO[it[0]] || '<circle cx="24" cy="24" r="14" fill="#ffd24a"/>';
+  else if (kind === 'ball') body = `<circle cx="24" cy="25" r="16" fill="${fill}" stroke="rgba(38,48,58,.16)"/><ellipse cx="18" cy="18" rx="6" ry="4" fill="#fff" opacity=".55" transform="rotate(-30 18 18)"/><ellipse cx="24" cy="44" rx="11" ry="2" fill="rgba(38,48,58,.12)"/>`;
+  else if (kind === 'trail') { const f = TRAIL_SVG[it[0]] || TRAIL_SVG.trail_heart; body = `<g transform="translate(17 3) scale(1.2)">${f(rb ? RB[4] : c)}</g><g transform="translate(5 19) scale(.85)" opacity=".8">${f(rb ? RB[1] : c)}</g><g transform="translate(22 30) scale(.6)" opacity=".6">${f(rb ? RB[0] : c)}</g>`; }
+  else if (kind === 'lan') body = `<circle cx="24" cy="24" r="21" fill="${fill}" opacity=".22"/><rect x="14" y="12" width="20" height="25" rx="8" fill="${fill}" stroke="rgba(38,48,58,.14)"/><rect x="18" y="8" width="12" height="4" rx="2" fill="#b89a6a"/><rect x="18" y="37" width="12" height="4" rx="2" fill="#b89a6a"/><ellipse cx="24" cy="26" rx="4" ry="7" fill="#fff" opacity=".7"/>`;
+  else if (kind === 'tag') body = `<rect x="4" y="15" width="40" height="18" rx="9" fill="${fill}"/><text x="24" y="28.500" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">이름</text>`;
+  else if (kind === 'glow') body = `<defs><radialGradient id="r${id}"><stop offset="0" stop-color="${rb ? '#fff' : c}" stop-opacity=".95"/><stop offset="1" stop-color="${rb ? RB[5] : c}" stop-opacity="0"/></radialGradient></defs><ellipse cx="24" cy="33" rx="22" ry="10" fill="${rb ? `url(#${id})` : c}" opacity=".35"/><ellipse cx="24" cy="33" rx="20" ry="9" fill="url(#r${id})"/><g fill="#8a6a4a"><ellipse cx="24" cy="24" rx="5" ry="4.200"/><circle cx="17.500" cy="18.500" r="2.200"/><circle cx="21.700" cy="15" r="2.300"/><circle cx="26.300" cy="15" r="2.300"/><circle cx="30.500" cy="18.500" r="2.200"/></g>`;
+  return `<svg viewBox="0 0 48 48" aria-hidden="true">${grad}${body}</svg>`;
+}
+let shopCat = 'acc', shopSel = null;
+function openShop() {
+  if (state !== 'walk') return;
+  dialog('꾸미기 가게', '<div id="shopBox"></div>', [['놀이하러 가기', 'play'], ['닫기', null, true]]).then(v => { if (v === 'play') setTimeout(openPlayroom, 60); });
+  const B = $('#shopBox');
+  const isOn = (kind, k) => kind === 'acc' ? P.pet.acc === k : wal.equip[kind] === k;
+  const render = () => {
+    const cat = EW.SHOP.find(c => c[0] === shopCat) || EW.SHOP[0]; shopCat = cat[0];
+    if (!shopSel || !cat[2].some(it => it[0] === shopSel)) shopSel = (cat[2].find(it => isOn(cat[0], it[0])) || cat[2][0])[0];
+    const sel = cat[2].find(it => it[0] === shopSel), own = owns(sel[0]), on = own && isOn(cat[0], sel[0]), lack = sel[2] - wal.stars;
+    B.innerHTML = `<div class="shopTop"><span class="bal">${STAR_SVG}<b>${wal.stars.toLocaleString('ko-KR')}</b></span><span>별조각은 놀이로만 모읍니다. 돈을 내는 것은 없습니다.</span></div>`
+      + `<div class="shopTabs" role="tablist">${EW.SHOP.map(c => `<button type="button" role="tab" aria-selected="${c[0] === shopCat}" data-cat="${c[0]}">${c[1]}<i>${c[2].filter(it => owns(it[0])).length}/${c[2].length}</i></button>`).join('')}</div>`
+      + `<div class="shopGrid">${cat[2].map(it => { const o = owns(it[0]), u = o && isOn(cat[0], it[0]); return `<button type="button" class="scard${o ? ' own' : ''}${u ? ' use' : ''}" data-k="${it[0]}" aria-pressed="${it[0] === shopSel}" aria-label="${esc(it[1])} · ${u ? '쓰는 중' : o ? '가진 것' : '별조각 ' + it[2] + '개'}"><span class="sico">${shopIcon(cat[0], it)}</span><span class="snm">${esc(it[1])}</span><span class="spr">${u ? '쓰는 중' : o ? '가진 것' : STAR_SVG + it[2]}</span></button>`; }).join('')}</div>`
+      + `<div class="shopSel"><span class="sico big">${shopIcon(cat[0], sel)}</span><div class="ssT"><b>${esc(sel[1])}</b><span>${SHOP_NOTE[cat[0]] || ''}</span></div><button type="button" class="btn mini primary" id="shopAct"${!own && lack > 0 ? ' disabled' : ''}>${own ? (on ? '빼기' : '쓰기') : lack > 0 ? '별조각 ' + lack + '개가 더 필요합니다' : '별조각 ' + sel[2] + '개로 바꾸기'}</button></div>`;
+    B.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { shopCat = b.dataset.cat; shopSel = null; Snd.fx('tap'); render(); });
+    B.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { shopSel = b.dataset.k; Snd.fx('tap'); render(); });
+    $('#shopAct').onclick = async e => {
+      if (!own) { e.currentTarget.disabled = true; if (!(await shopBuy(sel[0], sel[2]))) { render(); return; } equipSet(cat[0], sel[0]); toast('「' + sel[1] + '」' + (jong(sel[1]) ? '을' : '를') + ' 바로 썼습니다', 3000); }
+      else { equipSet(cat[0], on ? null : sel[0]); Snd.fx('tap'); }
+      if ($('#shopBox')) render();
+    };
+  };
+  render();
+}
+
 
 
 /* ---------------- 곳(맵) — 무지개 다리 너머의 여러 풍경 (v3.18.20) ----------------
@@ -2005,7 +2107,7 @@ function setMap(k) {
   if (!MAPS.some(m => m.k === k) || k === curMap) return;
   curMap = k; try { localStorage.setItem('everwalk-map', k); } catch (e) { }
   applyMap(); if (chanReady) trackMe(); syncPresence();
-  const m = mapOf(k); caption(m.n + (jong(m.n) ? '으로' : '로') + ' 왔습니다', 3400); Snd.sparkle();
+  const m = mapOf(k); caption(m.n + (jong(m.n) ? '으로' : '로') + ' 왔습니다', 3400); Snd.fx('place');
 }
 function openMaps() {
   if (state !== 'walk') return;

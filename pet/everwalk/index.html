@@ -222,6 +222,39 @@ html.rec #joy,html.rec #actions{opacity:0!important}
 #dialog .btn.mini{min-height:36px;padding:0 12px;border-radius:999px;font-size:13px;text-decoration:none}
 #dialog .btn.primary{background:var(--acc);color:var(--on);border-color:var(--acc)}
 #dialog .chip:disabled{opacity:.5}
+/* 꾸미기 가게 (v3.18.21) */
+#dialog .shopGo{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:12px 14px;border-radius:16px;border:1px solid rgba(38,48,58,.12);background:linear-gradient(135deg,#fff7df,#ffeef4 55%,#eaf4ff);text-align:left;font:inherit;color:inherit;cursor:pointer}
+#dialog .shopGo .sgI{flex:0 0 auto;width:44px;height:44px;border-radius:14px;background:#fff;display:grid;place-items:center;font-size:24px;color:#e8a920;box-shadow:0 2px 8px rgba(38,48,58,.1)}
+#dialog .shopGo .sgT{display:flex;flex-direction:column;min-width:0;flex:1}
+#dialog .shopGo .sgT b{font-size:15px}
+#dialog .shopGo .sgT span{font-size:12px;color:var(--ink2);line-height:1.45}
+#dialog .shopGo .sgA{font-size:24px;color:var(--ink2)}
+#shopBox{display:flex;flex-direction:column;gap:10px}
+#shopBox .shopTop{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--ink2);line-height:1.45;padding:10px 12px;border-radius:14px;background:linear-gradient(135deg,#fff7df,#ffeef4 55%,#eaf4ff)}
+#shopBox .bal{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:0 12px;border-radius:999px;background:#fff;color:#c98a10;font-size:16px;box-shadow:0 2px 8px rgba(38,48,58,.1)}
+#shopBox .bal b{color:var(--ink,#26303a)}
+#shopBox .shopTabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+#shopBox .shopTabs::-webkit-scrollbar{display:none}
+#shopBox .shopTabs button{flex:0 0 auto;min-height:38px;padding:0 13px;border-radius:999px;border:1px solid rgba(38,48,58,.14);background:#fff;font:inherit;font-size:13.5px;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+#shopBox .shopTabs button i{font-style:normal;font-size:11px;opacity:.65}
+#shopBox .shopTabs button[aria-selected=true]{background:var(--acc);color:var(--on);border-color:var(--acc)}
+#shopBox .shopGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#shopBox .scard{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px 8px;border-radius:16px;border:1.5px solid rgba(38,48,58,.1);background:#fbfaf7;font:inherit;color:inherit;cursor:pointer;min-width:0}
+#shopBox .scard[aria-pressed=true]{border-color:var(--acc);background:#fff;box-shadow:0 4px 14px rgba(38,48,58,.12)}
+#shopBox .sico{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#f2f7fc,#d3e2f0)}
+#shopBox .sico svg{width:44px;height:44px}
+#shopBox .sico.big{flex:0 0 auto;width:64px;height:64px}
+#shopBox .sico.big svg{width:52px;height:52px}
+#shopBox .snm{font-size:12.5px;font-weight:700;line-height:1.3;text-align:center;word-break:keep-all}
+#shopBox .spr{display:inline-flex;align-items:center;gap:3px;min-height:22px;padding:0 9px;border-radius:999px;background:#fff3cf;color:#8a5a00;font-size:12px;font-weight:700}
+#shopBox .scard.own .spr{background:rgba(38,48,58,.07);color:var(--ink2)}
+#shopBox .scard.use .spr{background:var(--acc);color:var(--on)}
+#shopBox .shopSel{position:sticky;bottom:-20px;display:flex;align-items:center;gap:10px;padding:10px;border-radius:16px;background:#fff;border:1px solid rgba(38,48,58,.12);box-shadow:0 -6px 16px rgba(38,48,58,.08);flex-wrap:wrap}
+#shopBox .ssT{display:flex;flex-direction:column;flex:1;min-width:120px}
+#shopBox .ssT b{font-size:15px}
+#shopBox .ssT span{font-size:12px;color:var(--ink2);line-height:1.45}
+#shopBox #shopAct{flex:1 1 100%;min-height:44px;font-size:14px;font-weight:700}
+#shopBox #shopAct:disabled{opacity:.55}
 @media (prefers-reduced-motion:reduce){.heart{animation-duration:.01s}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
@@ -375,7 +408,7 @@ html.rec #joy,html.rec #actions{opacity:0!important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
 <script src="/datasmith-guard.js?v=28692a3c87"></script>
 <script src="/datasmith-webpush.js?v=a699e10408" defer></script>
-<script src="/pet/everwalk/data.js?v=f70606ceae"></script>
-<script type="module" src="/pet/everwalk/app.js?v=80046b1576"></script>
+<script src="/pet/everwalk/data.js?v=a98670beab"></script>
+<script type="module" src="/pet/everwalk/app.js?v=d2b9626c2b"></script>
 </body>
 </html>
