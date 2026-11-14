@@ -7,7 +7,8 @@
 (function () {
   'use strict';
   if (!/^\/(index\.html)?$/.test(location.pathname) || window.__dsWsHome) return; window.__dsWsHome = 1;
-  var NAMES = { asset: '가계부', pet: '반려동물', cv: '이력서', workout: '운동', envelope: '경조사', business: '매출·손익' };
+  var NAMES = { asset: '가계부', pet: '반려동물', cv: '이력서', workout: '운동', envelope: '경조사', business: '매출·손익', pc: '내 컴퓨터', cal: '캘린더', community: '커뮤니티' };
+  var SIX = ['asset', 'pet', 'cv', 'workout', 'envelope', 'business'];
   var H = null, stage = null, loaded = false;
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -38,7 +39,7 @@
       + '#ds-rq .s{margin:14px 0 0;font-size:11.5px;color:var(--mid);line-height:1.6}#ds-rq .go{display:flex;justify-content:center;align-items:center;min-height:46px;margin-top:14px;border-radius:12px;background:var(--white);color:var(--coal);font-weight:700;text-decoration:none}'
       + '#ds-ws-home .st-b{position:absolute;transform:translate(-50%,-100%);max-width:170px;padding:4px 9px;border-radius:10px;border:1px solid var(--hair2);background:var(--coal,var(--bg));color:var(--white);font-size:11.5px;line-height:1.35;text-align:center;pointer-events:none;word-break:keep-all}'
       + '#ds-ws-home .att{margin:4px 8px 0;font-size:12px;color:var(--white);text-align:center}'
-      + '#ds-ws-home .lb button:focus-visible,#ds-ws-pick button:focus-visible{outline:2px solid var(--white,#F4F3EF);outline-offset:2px}';
+      + '#ds-ws-home .lb button:focus-visible,#ds-ws-pick button:focus-visible{outline:2px solid var(--white,#F4F3EF);outline-offset:2px}@media (min-width:960px){#ds-ws-home{max-width:760px;margin-left:auto;margin-right:auto}#ds-ws-cred{max-width:760px;margin-left:auto;margin-right:auto}}#ds-cal.ds-cal-away{display:none!important}#ds-cal.ds-cal-sheet{position:fixed;inset:0;z-index:2147480000;margin:0;overflow:auto;background:var(--u-bg,var(--bg));padding:calc(14px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));display:block!important}html.ds-cal-open,html.ds-cal-open body{overflow:hidden}#ds-cal-x{display:block;margin:0 0 12px auto;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--u-hair2,var(--hair2));background:var(--u-surf,var(--surf));color:var(--u-ink,var(--ink));font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}#ds-cal-x:focus-visible{outline:2px solid var(--u-acc,var(--gold));outline-offset:2px}';
     document.head.appendChild(s);
   }
   function need(cb) {
@@ -49,7 +50,7 @@
   /* 공방 모드에서는 아래 서비스 단추 목록을 숨깁니다(홈 꾸밈 CSS 가 !important 로 보이게 하므로 같은 힘의 표식으로 숨김) */
   function dock(show) { var d = document.getElementById('os-dock'); if (d) { d.classList.toggle('ds-ws-off', !show); d.style.display = ''; } }
   /* 이 계정이 쓸 수 없는 서비스(플랜·관리자 중지) — 홈 목록의 잠금과 같은 기준 */
-  function lockedList() { var a = (H && H.access) || {}; return Object.keys(NAMES).filter(function (k) { return a[k] !== true; }); }
+  function lockedList() { var a = (H && H.access) || {}; return SIX.filter(function (k) { return a[k] !== true; }); }
   function credit(n) {
     if (typeof n !== 'number' || !isFinite(n)) return; css();
     var cal = document.getElementById('ds-cal'); if (!cal || !cal.parentNode) return;
@@ -62,8 +63,8 @@
   function placeBox() {
     var box = document.getElementById('ds-ws-home'), cal = document.getElementById('ds-cal'), d = document.getElementById('os-dock'); if (!box || !cal || !d) return;
     var wide = false; try { wide = window.matchMedia('(min-width:960px)').matches; } catch (e) {}
-    if (wide) { if (box.nextSibling !== d) d.parentNode.insertBefore(box, d); }
-    else if (box.nextSibling !== cal) cal.parentNode.insertBefore(box, cal);
+    /* v3.28.0: 캘린더는 벽 달력 속으로 들어가 홈에는 공방만 남으므로, 넓은 화면에서도 가운데 넓게 보여 줍니다 */
+    if (box.nextSibling !== d) d.parentNode.insertBefore(box, d);
     placeCred();
   }
   /* 크레딧 칩 자리: 넓은 화면에서는 공방 위(왼쪽 칸), 좁은 화면에서는 캘린더 위 */
@@ -118,7 +119,8 @@
         ag.innerHTML = '<i aria-hidden="true"></i><span><b>내 아바타 만들기</b><small>공방을 열고 내 모습으로 꾸며 보시길 바랍니다</small></span><em aria-hidden="true">›</em>'; box.insertBefore(ag, box.querySelector('.ft')); } }
       else if (ag) ag.remove();
       if (stage) stage.stop();
-      stage = new window.WS_ENGINE.Stage(box.querySelector('canvas'), { maxW: 560 });
+      stage = new window.WS_ENGINE.Stage(box.querySelector('canvas'), { maxW: 720 });
+      if (window.WS_CAT && window.WS_CAT.ensureFx) window.WS_CAT.ensureFx(lay);
       stage.set(lay, av); var lk = lockedList(); stage.setLocked(lk); box.querySelector('.nt').hidden = !lk.length; stage.start();
       stage.onTap(function (h) { if (!h) return; if (h.type === 'avatar') return (location.href = '/workshop/?tab=avatar'); if (h.type === 'item' && h.d) { if (h.d.s) return go(h.d.s); if (h.d.walk) return go('pet'); } if (h.type === 'tile' && stage.walkTo) stage.walkTo(h.x, h.y); });
       /* 이름표는 한 번만 만들고 자리만 옮깁니다 — iPhone 은 손가락이 닿은 사이 단추가 새로 그려지면 그 누름을 무시합니다(그래서 단추가 안 눌렸음) */
@@ -136,11 +138,27 @@
       else if (bb) bb.remove();
     });
   }
-  function go(s) { if (stage && stage.isLocked && stage.isLocked(s)) return; var u = (H && H.urls && H.urls[s]) || ('/' + s + '/'); location.href = u; }
+  function go(s) {
+    if (s === 'cal') return calSheet(true);
+    if (s === 'pc') { location.href = '/workshop/?pc=1'; return; }
+    if (s === 'community') { location.href = '/community/'; return; }
+    if (stage && stage.isLocked && stage.isLocked(s)) return; var u = (H && H.urls && H.urls[s]) || ('/' + s + '/'); location.href = u;
+  }
+  /* 캘린더는 공방 벽 달력을 누르면 열리는 화면입니다(대표 지시 2026-11-14 — 홈에는 공방만) */
+  function calSheet(open) {
+    css(); var cal = document.getElementById('ds-cal'); if (!cal) return;
+    if (!open) { cal.classList.remove('ds-cal-sheet'); cal.classList.add('ds-cal-away'); document.documentElement.classList.remove('ds-cal-open'); return; }
+    var x = document.getElementById('ds-cal-x');
+    if (!x) { x = document.createElement('button'); x.type = 'button'; x.id = 'ds-cal-x'; x.textContent = '공방으로 돌아가기'; x.addEventListener('click', function () { calSheet(false); try { if (/[?&]cal=1/.test(location.search)) history.replaceState(null, '', location.pathname); } catch (e) {} }); }
+    cal.insertBefore(x, cal.firstChild);
+    cal.classList.remove('ds-cal-away'); cal.classList.add('ds-cal-sheet'); document.documentElement.classList.add('ds-cal-open'); cal.scrollTop = 0;
+    try { window.dispatchEvent(new Event('resize')); } catch (e) {}
+  }
   /* v3.24.0(대표 지시): 공방이 홈의 기본이자 유일한 모습입니다. 공방을 아직 열지 않은 분께는 기본 공방(저장하지 않는 미리 보기)을 보여 드리고,
      물건을 누르면 그대로 서비스로 갑니다. 간단한 목록 보기는 없앴습니다(서버를 못 읽을 때만 목록을 대신 보여 줌). */
   function run(h) {
     H = h || window.DS_HOME; if (!H || !H.sb) return;
+    calSheet(/[?&]cal=1/.test(location.search));
     var cache = null; try { cache = JSON.parse(ls('ds.ws.cache') || 'null'); } catch (e) {}
     if (cache && cache.l) mountStage(cache.l, cache.a);
     Promise.resolve(H.sb.rpc('ds_ws_me')).then(function (r) {

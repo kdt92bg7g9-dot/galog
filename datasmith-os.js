@@ -327,7 +327,7 @@
     try {
       var d = $('os-dock'), l = document.querySelector('.os-hero-l'), h = document.querySelector('.os-hero'), c = $('ds-cal');
       if (!d || !l || !h) return;
-      var side = window.matchMedia('(min-width:960px)').matches && c && !c.hidden;
+      var side = window.matchMedia('(min-width:960px)').matches && c && !c.hidden && !c.classList.contains('ds-cal-away') && !c.classList.contains('ds-cal-sheet');   /* v3.28.0: 캘린더가 벽 달력 속에 있으면 홈은 공방만 */
       if (side && d.parentNode !== l) l.appendChild(d);
       else if (!side && d.parentNode === l) h.parentNode.insertBefore(d, h.nextSibling);
       d.classList.toggle('side', !!side);
@@ -335,7 +335,7 @@
   }
   try {
     window.addEventListener('resize', placeDock);
-    document.addEventListener('DOMContentLoaded', function () { var c = $('ds-cal'); if (c && window.MutationObserver) new MutationObserver(placeDock).observe(c, { attributes: true, attributeFilter: ['hidden'] }); placeDock(); });
+    document.addEventListener('DOMContentLoaded', function () { var c = $('ds-cal'); if (c && window.MutationObserver) new MutationObserver(placeDock).observe(c, { attributes: true, attributeFilter: ['hidden', 'class'] }); placeDock(); });
   } catch (e) {}
   function renderDock() {
     placeDock();

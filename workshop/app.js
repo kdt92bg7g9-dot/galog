@@ -8,8 +8,10 @@
   var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co', SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
   var CONSENT = '2026-11-21', NEW = '2026-11-14';
   var C, E;
-  var URLS = { asset: '/asset/', pet: '/pet/', cv: '/cv/#/admin', workout: '/workout/', envelope: '/envelope/', business: '/business/' };
-  var SVCN = { asset: '가계부', pet: '반려동물', cv: '이력서', workout: '운동', envelope: '경조사', business: '매출·손익' };
+  var URLS = { asset: '/asset/', pet: '/pet/', cv: '/cv/#/admin', workout: '/workout/', envelope: '/envelope/', business: '/business/', cal: '/?cal=1', community: '/community/' };
+  var SVCN = { asset: '가계부', pet: '반려동물', cv: '이력서', workout: '운동', envelope: '경조사', business: '매출·손익', pc: '내 컴퓨터', cal: '캘린더', community: '커뮤니티' };
+  /* 데이터스미스 장인 같은 슈퍼어드민 전용 추구미는 대표에게만 보입니다 */
+  function THL() { return C.THEMES.filter(function (t) { return !t.a || (S.me && S.me.admin); }); }
   var S = { sb: null, me: null, lay: null, av: null, tab: 'mine', cat: 'floor', th: '', pick: null, sel: -1, moving: false, dirty: false, visit: null, stage: null, avk: 'hair', shop: 'theme' };
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -46,7 +48,7 @@
     var th = S.th || 'wood';
     $('app').innerHTML = '<div class="ws-top"><h1>나만의 공방 열기</h1>' + credits() + '</div>'
       + '<p class="ws-sub">DATASMITH 의 철학은 「내 일상 기록의 장인은 나」입니다. 어떤 장인의 작업실을 꾸미고 싶으신가요?</p>'
-      + '<div class="ws-th" id="ws-th">' + C.THEMES.map(function (t) { return '<button type="button" data-th="' + t.k + '" aria-pressed="' + (t.k === th) + '"><img alt="" src="' + E.thumb('th_' + t.k + '_0') + '"><span><b>' + esc(t.n) + '</b><small>' + esc(t.d) + '</small></span></button>'; }).join('') + '</div>'
+      + '<div class="ws-th" id="ws-th">' + THL().map(function (t) { return '<button type="button" data-th="' + t.k + '" aria-pressed="' + (t.k === th) + '"><img alt="" src="' + E.thumb('th_' + t.k + '_0') + '"><span><b>' + esc(t.n) + '</b><small>' + esc(t.d) + '</small></span></button>'; }).join('') + '</div>'
       + '<div class="ws-sec"><h2>공방 이름 (선택)</h2><input class="ws-in" id="ws-nm" maxlength="20" placeholder="예: 하늘빛 공방"></div>'
       + '<div class="ws-sec"><label class="ws-sw"><input type="checkbox" id="ws-pub" checked> 이웃이 내 공방에 놀러 올 수 있게 공개하기</label></div>'
       + '<div class="ws-sec"><h2>저장되는 것</h2><p class="ws-note">· 공방 이름·추구미·꾸민 배치·아바타 모습, 구매하거나 받은 아이템, 방명록과 선물 기록을 저장합니다.<br>· 공개를 켜 두면 로그인한 다른 회원이 내 공방(이름·배치·아바타·커뮤니티 별명)을 보고 방명록과 선물을 남길 수 있습니다. 공개는 언제든 끌 수 있습니다.<br>· 아이템은 무상으로 받은 크레딧으로만 구매합니다. 구매한 아이템은 환불·현금으로 바꾸기·다른 계정으로 옮기기가 되지 않습니다(선물은 됩니다).<br>· 가계부·반려동물 같은 서비스 기록은 공방에 보이지 않습니다.</p>'
@@ -101,6 +103,7 @@
   }
   function stageInit(cv, lay, av, edit) {
     if (S.stage) S.stage.stop();
+    if (C.ensureFx) C.ensureFx(lay);
     var st = new E.Stage(cv, { edit: edit, maxW: 680, hover: function (h) { hover(h); } });
     S.stage = st; st.set(lay, av); st.setGrid(edit); st.start();
     if (!S.visit) loadLock().then(function (lk) { if (S.stage === st && lk.length) { st.setLocked(lk); labels(); } });
@@ -207,7 +210,14 @@
       return Promise.resolve(S.sb.rpc('biz_is_member')).then(function (x) { if (x && x.data === true) lk.splice(lk.indexOf('business'), 1); return (LOCK = lk); }, function () { return (LOCK = lk); });
     }, function () { return (LOCK = []); });
   }
-  function openSvc(s) { if (S.visit) return toast('이웃 공방의 ' + SVCN[s] + ' 물건입니다'); if (LOCK && LOCK.indexOf(s) >= 0) return toast(SVCN[s] + '은(는) 지금 플랜에서 쓸 수 없습니다'); location.href = URLS[s]; }
+  function openSvc(s) { if (s === 'pc') return S.visit ? toast('이웃 공방의 컴퓨터입니다') : myPC(); if (S.visit) return toast('이웃 공방의 ' + SVCN[s] + ' 물건입니다'); if (LOCK && LOCK.indexOf(s) >= 0) return toast(SVCN[s] + '은(는) 지금 플랜에서 쓸 수 없습니다'); location.href = URLS[s]; }
+  /* 내 컴퓨터: 미니게임 모음(대표 지시 2026-11-14) */
+  function myPC() {
+    modal('<h3>내 컴퓨터</h3><p class="ws-note">공방에서 즐길 수 있는 작은 놀이를 모아 두었습니다.</p><div class="ws-pc">'
+      + '<button type="button" data-pc="star"><b>별 줍기</b><small>내 공방에 떨어지는 별을 주워 점수를 냅니다. 이웃이 와 있으면 함께 겨룹니다.</small></button>'
+      + '<a href="/pet/everwalk/"><b>Everwalk</b><small>들판을 걸으며 먼저 떠난 반려동물과 다시 만나는 공간입니다.</small></a></div><div class="row"><button type="button" class="btn" data-x="close">닫기</button></div>',
+      function (ov, close) { ov.addEventListener('click', function (e) { var b = e.target.closest('[data-pc]'); if (!b) return; close(); var g = $('wsp-game'); if (S.tab !== 'mine') go('mine'); setTimeout(function () { var g2 = $('wsp-game'); if (g2) g2.click(); }, 300); }); });
+  }
   function tap(h) {
     if (S.tab !== 'edit') {
       if (!h) return;
@@ -368,7 +378,7 @@
     var list = C.ITEMS.filter(function (d) { return d.c === cat && !d.a && (cat !== 'theme' || d.t === th); });
     var adm = S.me.admin ? C.ITEMS.filter(function (d) { return d.a; }) : [];
     el.innerHTML = '<div class="ws-chips" id="ws-sc">' + SCATS.map(function (c) { return '<button type="button" data-sc="' + c[0] + '" aria-pressed="' + (cat === c[0]) + '">' + c[1] + '</button>'; }).join('') + (adm.length ? '<button type="button" data-sc="admin" aria-pressed="' + (cat === 'admin') + '">슈퍼어드민 전용</button>' : '') + '</div>'
-      + (cat === 'theme' ? '<div class="ws-chips">' + C.THEMES.map(function (t) { return '<button type="button" data-st="' + t.k + '" aria-pressed="' + (t.k === th) + '">' + esc(t.n) + '</button>'; }).join('') + '</div>' : '')
+      + (cat === 'theme' ? '<div class="ws-chips">' + THL().map(function (t) { return '<button type="button" data-st="' + t.k + '" aria-pressed="' + (t.k === th) + '">' + esc(t.n) + '</button>'; }).join('') + '</div>' : '')
       + (cat === 'admin' ? '<p class="ws-note">최고관리자에게만 주어지는 아이템입니다. 구매할 수도, 선물할 수도 없습니다.</p>' : '')
       + '<div class="ws-grid">' + (cat === 'admin' ? adm : list).map(function (d) {
         var own = owns(d.k), n = S.me.owned[d.k] | 0;
@@ -445,9 +455,9 @@
     var T = window.WS_TITLES;
     extra += '<div class="ws-sec" id="ws-titles" data-ds-new="2026-11-14"><h2>기록 칭호 <small>' + (TS ? Object.keys(TS.owned || {}).length : 0) + '/' + (T ? T.LIST.length : 100) + '</small></h2><p class="ws-note">여섯 서비스의 기록과 공방 활동으로 얻습니다. ★이 많을수록 어렵습니다. 얻은 칭호를 누르면 대표 칭호가 되어 이웃에게 보입니다.</p><div id="ws-tl">' + (TS ? titleGrid(TS.owned || {}, TS.stats, TS.pick, true) : '<p class="ws-note">불러오는 중…</p>') + '</div></div>'
       + '<div id="ws-demo"></div>' + '<div class="ws-sec" data-ds-new="2026-11-14"><h2>다녀간 이웃</h2><p class="ws-note">최근 30일 동안 들러 준 이웃에게 고마움을 전할 수 있습니다(이웃마다 하루 한 번).</p><ul class="ws-vis" id="ws-vis"><li class="ws-note">불러오는 중…</li></ul></div>';
-    el.innerHTML = extra + kitHtml + '<p class="ws-note">물건을 누르면 그 서비스로 바로 갑니다. 금고는 가계부, 반려동물 집과 반려동물은 반려동물, 책상은 이력서, 운동 기구는 운동, 우편함은 경조사, 계산대는 매출·손익입니다. 아바타를 누르면 모습을 바꿀 수 있습니다.</p>'
+    el.innerHTML = extra + kitHtml + '<p class="ws-note">물건을 누르면 그 서비스로 바로 갑니다. 금고는 가계부, 반려동물 집과 반려동물은 반려동물, 책상은 이력서, 운동 기구는 운동, 우편함은 경조사, 계산대는 매출·손익입니다. 벽 달력은 캘린더, 게시판은 커뮤니티, 내 컴퓨터는 작은 놀이 모음입니다. 아바타를 누르면 모습을 바꿀 수 있습니다.</p>'
       + '<div class="ws-sec"><h2>공방 설정</h2><input class="ws-in" id="ws-nm" maxlength="20" value="' + esc(p.name || '') + '" placeholder="공방 이름">'
-      + '<div class="ws-chips" id="ws-tth">' + C.THEMES.map(function (t) { return '<button type="button" data-tt="' + t.k + '" aria-pressed="' + (t.k === p.theme) + '">' + esc(t.n) + '</button>'; }).join('') + '</div>'
+      + '<div class="ws-chips" id="ws-tth">' + THL().map(function (t) { return '<button type="button" data-tt="' + t.k + '" aria-pressed="' + (t.k === p.theme) + '">' + esc(t.n) + '</button>'; }).join('') + '</div>'
       + '<label class="ws-sw"><input type="checkbox" id="ws-pub"' + (p.is_public ? ' checked' : '') + '> 이웃에게 내 공방 공개</label>'
       + '<button type="button" class="btn pri" id="ws-setsave" style="margin-top:6px">설정 저장</button></div>'
       + (S.me.admin ? '<div class="ws-sec"><h2>슈퍼어드민</h2><p class="ws-note">전용 아이템은 상점의 「슈퍼어드민 전용」과 꾸미기·아바타에 보입니다.</p></div>' : '');
@@ -617,6 +627,7 @@
       var v = q('v'), t = q('tab'); if (t && TABS.some(function (x) { return x[0] === t; })) S.tab = t;
       if (v) return openVisit(v);
       render(); inbox(); titlesSync(false);
+      if (q('pc') && S.me && S.me.profile && S.me.profile.layout) { try { history.replaceState(null, '', '/workshop/'); } catch (e) {} myPC(); }
     }).catch(function (e) {
       var msg = String(e && (e.message || e.code) || '');
       $('app').innerHTML = '<div class="ws-top"><h1>공방</h1></div><p class="ws-note">' + (/ds_ws_me|function|PGRST202|404/i.test(msg) ? '공방을 준비하고 있습니다. 곧 열립니다.' : '불러오지 못했습니다. 잠시 뒤 다시 열어 주시길 바랍니다.') + '</p><p><a class="btn" href="/">홈으로</a></p>';

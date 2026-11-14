@@ -58,7 +58,9 @@
     { k: 'garden', n: '정원 장인', d: '씨앗을 틔우고 가꾸는 온실', c: '#5FA35B' },
     { k: 'perfume', n: '조향 장인', d: '향을 모으고 섞는 조향실', c: '#D98AB8' },
     { k: 'paper', n: '종이·서예 장인', d: '종이를 뜨고 글씨를 쓰는 서재', c: '#C9B48A' },
-    { k: 'jewel', n: '보석·금속공예 장인', d: '원석을 깎고 금속을 다듬는 공방', c: '#C9A23A' }
+    { k: 'jewel', n: '보석·금속공예 장인', d: '원석을 깎고 금속을 다듬는 공방', c: '#C9A23A' },
+    /* 슈퍼어드민 전용(대표 지시 2026-11-14): 일반 회원에게는 목록에 보이지 않고 서버도 막습니다(sql/1158) */
+    { k: 'ds', n: '데이터스미스 장인', d: '여섯 가지 기록을 하나로 엮는 공방', c: '#C3B4F2', a: 1 }
   ];
   var GL = ['#7FD0E0', '#9FE0B0', '#F0C0E0', '#F2D27A', '#A7B8F2', '#80E0D0'];
   function themeItems() {
@@ -160,9 +162,17 @@
         ['토치 받침', 600, cat([B(5, 5, 0, 6, 6, 1, '#55595F'), B(7, 7, 1, 2, 2, 6, '#C2312E'), B(7.4, 7.4, 7, 1.2, 1.2, 1.4, '#C8CCD2')], flame(7.2, 7.2, 8.4, 1.6))],
         ['원석 더미', 700, [B(3, 4, 0, 4, 4, 3, '#8A63C2', 0.05), B(7, 6, 0, 3, 3, 4, '#3AA0A0', 0.05), B(4, 8, 0, 3, 3, 2, '#D2504A', 0.05), B(9, 9, 0, 4, 3, 2.4, '#E8C14A', 0.05), B(5, 5, 3, 2, 2, 1.4, '#B08AE0', 0.05)]],
         ['보석 함', 800, [B(4, 5, 0, 8, 6, 4, '#7A2E3A', 0.03), B(4, 5, 4, 8, 6, 1.4, '#8A3A46'), B(7, 10.8, 2, 2, 0.4, 1.4, '#C9A23A'), B(5, 6, 5.4, 6, 4, 0.6, '#C9A23A')]]
+      ],
+      ds: [
+        ['여섯 빛 기록대', 0, cat([B(2, 3, 0, 12, 10, 4, '#2A2733', 0.03), B(2.5, 3.5, 4, 11, 9, 0.8, '#3A3548')], ['#8FBFE3', '#7FD1B9', '#C0CE7A', '#F0A58F', '#D79AAE', '#E8B04B'].map(function (c, i) { return B(3.4 + (i % 3) * 3.4, 4.6 + Math.floor(i / 3) * 3.6, 4.8, 2.2, 2.2, 3.2 + (i % 2) * 1.6, c, 0.02); }))],
+        ['데이터 서고', 0, shelf('#2A2733', [['#8FBFE3', '#7FD1B9', '#C0CE7A'], ['#F0A58F', '#D79AAE', '#E8B04B']], function (x, y, z, c) { return [B(x, y, z, 1.2, 2.6, 4, c), B(x + 1.4, y, z, 1.2, 2.6, 3.4, shade(c, -0.15))]; })],
+        ['빛나는 모루', 0, cat([B(5, 5, 0, 6, 6, 4, '#3A3548'), B(3, 5.5, 4, 10, 5, 2.4, '#55595F'), B(2, 6.5, 4.6, 2, 3, 1.4, '#55595F'), B(4, 6, 6.4, 8, 4, 0.6, '#C3B4F2', 0.01)], flame(7, 7, 7, 1.6))],
+        ['기록 수정구', 0, [B(6, 6, 0, 4, 4, 6, '#2A2733'), B(5, 5, 6, 6, 6, 0.8, '#C9A23A'), B(5.5, 5.5, 6.8, 5, 5, 4.4, '#C3B4F2', 0.01), B(6.5, 6.5, 11.2, 3, 3, 1, '#E4DCFA', 0.01)]],
+        ['슬래시 깃발', 0, [B(7, 7, 0, 1.2, 1.2, 16, '#3A3548'), B(8.2, 7.2, 8, 6, 0.8, 7, '#1E1B26'), B(10, 7.0, 9, 1.2, 0.4, 5, '#C3B4F2'), B(10.8, 7.0, 12, 1.2, 0.4, 2, '#C3B4F2')]],
+        ['보랏빛 화로', 0, cat([B(4, 4, 0, 8, 8, 5, '#3A3548', 0.05), B(4.5, 4.5, 5, 7, 7, 0.8, '#55595F')], [B(6, 6, 5.8, 4, 4, 2.4, '#8A63C2', 0.08), B(6.8, 6.8, 8.2, 2.4, 2.4, 2, '#C3B4F2', 0.06), B(7.4, 7.4, 10.2, 1.2, 1.2, 1.4, '#F2EEFF', 0.04)])]
       ]
     };
-    THEMES.forEach(function (th) { T[th.k].forEach(function (it, i) { add({ k: 'th_' + th.k + '_' + i, n: it[0], c: 'theme', t: th.k, p: i === 0 ? 0 : it[1], m: it[2], tf: i === 0 }); }); });
+    THEMES.forEach(function (th) { T[th.k].forEach(function (it, i) { var o = { k: 'th_' + th.k + '_' + i, n: it[0], c: 'theme', t: th.k, p: i === 0 ? 0 : it[1], m: it[2], tf: i === 0 }; if (th.a) { o.a = 1; o.p = 0; } add(o); }); });
   }
   themeItems();
 
@@ -183,6 +193,28 @@
     business: [['기본 계산대', 0, counter('#8A5A3B')], ['흰 계산대', 900, counter('#EDE6DA', '#B7834F')], ['초록 계산대', 900, counter('#3E6E4A')], ['시장 가판대', 1400, cat(counter('#B7834F'), [B(1, 4, 7.8, 1, 1, 9, '#6E4A2E'), B(14, 4, 7.8, 1, 1, 9, '#6E4A2E'), B(0.5, 3, 16.8, 15, 10, 1, '#C2312E'), B(0.5, 3, 16.8, 15, 2, 1.2, '#F2F0EA')])]]
   };
   SVC.forEach(function (s) { SVCM[s[0]].forEach(function (v, i) { add({ k: 'sv_' + s[0] + '_' + i, n: v[0], c: 'svc', s: s[0], p: v[1], m: v[2] }); }); });
+  /* ---------- 모든 공방에 있는 물건(대표 지시 2026-11-14): 내 컴퓨터(미니게임) · 벽 달력(캘린더) · 커뮤니티 게시판 ----------
+     무료·한 개씩, 치울 수는 없고 옮기거나 돌릴 수만 있습니다. 공방에 없으면 화면이 빈 칸에 알아서 놓습니다(ensureFx). */
+  var FX = [
+    ['pc', '내 컴퓨터', cat(table('#6E4A2E', '#3E2E22', { h: 7 }), [B(6.6, 4.2, 7, 2.8, 1.6, 1, '#2A2A2E'), B(7.4, 4.6, 8, 1.2, 0.8, 1.4, '#2A2A2E'), B(3.4, 3.6, 9.4, 9.2, 1.4, 6.2, '#2A2A2E'), B(4.1, 5.0, 10, 7.8, 0.2, 5, '#5FB7C9', 0.01), B(5, 5.4, 11, 3, 0.15, 1.6, '#F2EEE2', 0.01), B(8.6, 5.4, 12.4, 2.4, 0.15, 1.2, '#F2D27A', 0.01), B(4.6, 8.4, 7, 6.8, 2.4, 0.5, '#3E4248'), B(12.2, 8.8, 7, 1.4, 2, 0.5, '#C8CCD2')])],
+    ['cal', '벽 달력', cat([B(1, 9, 0, 14, 1.6, 15, '#D9BE8C', 0.04), B(1, 9, 15, 14, 1.6, 0.8, '#B7834F')], [B(3, 10.6, 3.5, 10, 0.3, 9.5, '#F2F0EA', 0.01), B(3, 10.9, 10.4, 10, 0.2, 2.6, '#C2312E', 0.01), B(7.4, 10.9, 12.8, 1.2, 0.2, 1.2, '#2A2A2E')],
+      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(function (i) { return B(3.6 + (i % 4) * 2.3, 10.9, 4.2 + Math.floor(i / 4) * 2, 1.7, 0.15, 1.4, i === 6 ? '#C3B4F2' : '#D9D4C8', 0.01); }))],
+    ['community', '커뮤니티 게시판', cat([B(2, 8, 0, 1.2, 1.2, 15, '#6E4A2E'), B(12.8, 8, 0, 1.2, 1.2, 15, '#6E4A2E'), B(2, 8, 5, 12, 1.2, 9, '#6E4A2E'), B(2.6, 9.2, 5.6, 10.8, 0.4, 7.8, '#C79A62', 0.06), B(1.6, 7.6, 14, 12.8, 2, 1.2, '#8A5A3B')],
+      [B(3.4, 9.6, 9.6, 3, 0.2, 3, '#F2D27A', 0.01), B(7, 9.6, 10.4, 3, 0.2, 2.6, '#7FD0E0', 0.01), B(10.4, 9.6, 8.8, 2.4, 0.2, 3.4, '#F0C0E0', 0.01), B(4, 9.6, 6.2, 3.4, 0.2, 2.6, '#9FE0B0', 0.01), B(8.2, 9.6, 6.4, 3.2, 0.2, 2.8, '#F2F0EA', 0.01), B(4.6, 9.8, 12.2, 0.6, 0.3, 0.6, '#C2312E'), B(8.2, 9.8, 12.6, 0.6, 0.3, 0.6, '#3E5EA8')])]
+  ];
+  FX.forEach(function (f) { add({ k: 'fx_' + f[0], n: f[1], c: 'fx', s: f[0], p: 0, m: f[2] }); });
+  var FXPOS = [[1, 1], [5, 0], [1, 5], [6, 2], [0, 4], [5, 5], [2, 4], [4, 6], [3, 6], [6, 4], [0, 1], [6, 5]];
+  /* 공방에 내 컴퓨터·벽 달력·게시판이 없으면 빈 칸에 놓아 줍니다(이미 있으면 그대로) */
+  function ensureFx(L) {
+    if (!L || !L.it) return L;
+    var used = {}; L.it.forEach(function (it) { var d = BY[it[0]]; if (!d || d.walk) return; used[it[1] + ',' + it[2]] = 1; });
+    FX.forEach(function (f) {
+      var k = 'fx_' + f[0]; if (L.it.some(function (it) { return it[0] === k; })) return;
+      for (var i = 0; i < FXPOS.length; i++) { var q = FXPOS[i]; if (!used[q[0] + ',' + q[1]]) { used[q[0] + ',' + q[1]] = 1; L.it.push([k, q[0], q[1], 0]); return; } }
+      for (var y = 0; y < 7; y++) for (var x = 0; x < 7; x++) if (!used[x + ',' + y]) { used[x + ',' + y] = 1; L.it.push([k, x, y, 0]); return; }
+    });
+    return L;
+  }
 
   /* ---------- 바닥 ---------- */
   var FLOORS = [
@@ -371,26 +403,26 @@
     var K = STARTER[theme] || STARTER.wood;
     var fl = []; for (var i = 0; i < 49; i++) fl.push(K[0]);
     [[3, 1], [3, 2], [1, 3], [2, 3], [3, 3], [4, 3], [5, 3], [3, 4], [3, 5], [2, 5], [4, 5]].forEach(function (p) { fl[p[1] * 7 + p[0]] = K[1]; });
-    return { v: 1, fl: fl, it: [
+    return ensureFx({ v: 1, fl: fl, it: [
       ['sv_asset_0', 2, 0, 0], ['sv_pet_0', 5, 1, 0], ['sv_cv_0', 0, 3, 0], ['sv_workout_0', 6, 3, 0], ['sv_envelope_0', 1, 6, 0], ['sv_business_0', 5, 6, 0],
       ['th_' + (STARTER[theme] ? theme : 'wood') + '_0', 4, 0, 0], [K[2], 6, 0, 0], [K[3], 0, 0, 0], [K[4], 2, 2, 0], [K[5], 1, 2, 3], [K[6], 4, 2, 0], ['pl_bush', 6, 6, 0], ['pl_oak', 0, 6, 0], ['pt_dog_w', 4, 4, 0]
-    ] };
+    ] });
   }
   /* 무료 물건만 쓴 처음 모습(서버에 기본 세트가 아직 없을 때 대신 씀) */
   function basicLayout(theme) {
     var fl = []; for (var i = 0; i < 49; i++) fl.push('fl_grass');
     [[3, 1], [3, 2], [1, 3], [2, 3], [3, 3], [4, 3], [5, 3], [3, 4], [3, 5], [2, 5], [4, 5]].forEach(function (p) { fl[p[1] * 7 + p[0]] = 'fl_dirt'; });
-    return { v: 1, fl: fl, it: [
+    return ensureFx({ v: 1, fl: fl, it: [
       ['sv_asset_0', 2, 0, 0], ['sv_pet_0', 5, 1, 0], ['sv_cv_0', 0, 3, 0], ['sv_workout_0', 6, 3, 0], ['sv_envelope_0', 1, 6, 0], ['sv_business_0', 5, 6, 0],
       ['th_' + (STARTER[theme] ? theme : 'wood') + '_0', 4, 0, 0], ['pl_oak', 0, 0, 0], ['fu_table_oak', 2, 2, 0], ['fu_chair_oak', 1, 2, 3], ['pl_bush', 6, 6, 0], ['pt_dog_w', 4, 4, 0]
-    ] };
+    ] });
   }
   /* 처음 아바타: 고른 추구미의 앞치마 */
   function defaultAvatar(theme) { var a = {}; for (var k in DEFAULT_AV) a[k] = DEFAULT_AV[k]; if (STARTER[theme]) a.apron = 'apron_' + theme; return a; }
   root.WS_CAT = {
     ITEMS: ITEMS, BY: BY, THEMES: THEMES, SVC: SVC, CATS: [['theme', '추구미'], ['svc', '서비스 물건'], ['furn', '가구'], ['plant', '식물·자연'], ['deco', '장식'], ['pet', '반려동물'], ['floor', '바닥'], ['av', '아바타']],
     AVK: [['skin', '피부'], ['hair', '머리 모양'], ['hairc', '머리색'], ['top', '윗옷'], ['bot', '아랫옷'], ['shoe', '신발'], ['apron', '앞치마'], ['hat', '모자'], ['acc', '소품']],
-    avatarBoxes: avatarBoxes, DEFAULT_AV: DEFAULT_AV, defaultLayout: defaultLayout, defaultAvatar: defaultAvatar, basicLayout: basicLayout, STARTER: STARTER, kit: kit, shade: shade, B: B
+    avatarBoxes: avatarBoxes, DEFAULT_AV: DEFAULT_AV, defaultLayout: defaultLayout, defaultAvatar: defaultAvatar, basicLayout: basicLayout, STARTER: STARTER, kit: kit, shade: shade, B: B, FX: FX, ensureFx: ensureFx
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.WS_CAT;
 })(typeof window !== 'undefined' ? window : this);

@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   var box = document.getElementById('wsx'); if (!box) return;
-  var NAMES = { asset: '가계부', pet: '반려동물', cv: '이력서', workout: '운동', envelope: '경조사', business: '매출·손익' };
+  var NAMES = { asset: '가계부', pet: '반려동물', cv: '이력서', workout: '운동', envelope: '경조사', business: '매출·손익', pc: '내 컴퓨터', cal: '캘린더', community: '커뮤니티' };
   var still = false; try { still = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
   function load(src) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -14,19 +14,19 @@
     load('/workshop/ws-catalog.js').then(function () { return load('/workshop/ws-engine.js'); }).then(function () {
       var C = window.WS_CAT, E = window.WS_ENGINE, cv = box.querySelector('canvas'), lb = box.querySelector('.wsx-lb'), chips = document.getElementById('wsx-th'), cap = document.getElementById('wsx-cap');
       var st = new E.Stage(cv, { maxW: 620 }), cur = 0, auto = !still, timer = 0, sig = '';
-      chips.innerHTML = C.THEMES.map(function (t, i) { return '<button type="button" data-i="' + i + '" aria-pressed="' + (i === 0) + '">' + esc(t.n) + '</button>'; }).join('');
+      var TH = C.THEMES.filter(function (t) { return !t.a; }); chips.innerHTML = TH.map(function (t, i) { return '<button type="button" data-i="' + i + '" aria-pressed="' + (i === 0) + '">' + esc(t.n) + '</button>'; }).join('');
       function labels() {
         var A = st.anchors(), s2 = A.map(function (a) { return a.s; }).join(',');
         if (s2 !== sig) { sig = s2; lb.innerHTML = A.map(function (a) { return '<span>' + esc(NAMES[a.s]) + '</span>'; }).join(''); }
         for (var i = 0; i < A.length; i++) { var el = lb.children[i]; el.style.left = (A[i].x + cv.offsetLeft).toFixed(0) + 'px'; el.style.top = (A[i].y + cv.offsetTop).toFixed(0) + 'px'; }
       }
       function show(i) {
-        cur = i; var t = C.THEMES[i];
+        cur = i; var t = TH[i];
         st.set(C.defaultLayout(t.k), C.defaultAvatar(t.k)); labels();
         cap.textContent = t.n + ' — ' + t.d;
         chips.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-i') === i)); });
       }
-      function next() { clearTimeout(timer); if (!auto) return; timer = setTimeout(function () { show((cur + 1) % C.THEMES.length); next(); }, 5200); }
+      function next() { clearTimeout(timer); if (!auto) return; timer = setTimeout(function () { show((cur + 1) % TH.length); next(); }, 5200); }
       chips.addEventListener('click', function (e) { var b = e.target.closest('[data-i]'); if (!b) return; auto = false; clearTimeout(timer); show(+b.getAttribute('data-i')); });
       st.onTap(function (h) {
         if (!h) return; auto = false; clearTimeout(timer);
