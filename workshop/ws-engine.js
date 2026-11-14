@@ -26,7 +26,7 @@
     var lctx = low.getContext('2d'), img = lctx.createImageData(W, H), px32 = new Uint32Array(img.data.buffer);
     var col = new Uint32Array(W * H), dep = new Float32Array(W * H), hit = new Int32Array(W * H);
     var sCol = new Uint32Array(W * H), sDep = new Float32Array(W * H), sHit = new Int32Array(W * H);
-    var layout = null, avatar = null, actors = [], occ = new Int32Array(N * N), dirty = true, raf = 0, last = 0, running = false;
+    var layout = null, avatar = null, actors = [], occ = new Int32Array(N * N), dirty = true, raf = 0, last = 0, running = false, need = true;
     var edit = !!opt.edit, sel = -1, ghost = null, grid = false, k = 1, onTap = null, onRender = null, anchors = [], locked = {};
     var bg = opt.bg || 0;   /* 0 = 투명 */
     function pack(r, g, b) { return (255 << 24 | b << 16 | g << 8 | r) >>> 0; }
@@ -94,39 +94,63 @@
       });
       sCol.set(col); sDep.set(dep); sHit.set(hit); dirty = false;
     }
-    /* 걸어 다니는 것들: 아바타 + 반려동물 */
+    /* 걸어 다니는 것들: 아바타 + 반려동물 (v3.19.3 — 시간 기준으로 부드럽게, 길 찾아 걷기, 강아지는 가끔 사람을 따라감) */
+    var SPD = { av: 2.1, pet: 2.9 };   /* 1초에 몇 칸 */
     function buildActors() {
       var old = {}; actors.forEach(function (a) { old[a.key] = a; });
       actors = [];
       var free = []; for (var q = 0; q < N * N; q++) if (occ[q] < 0) free.push(q);
-      var A = old.av || { key: 'av', kind: 'av', x: 0, y: 0, tx: 0, ty: 0, r: 0, step: 0, wait: 10 };
-      if (!old.av) { var start = layout && layout.av0 != null ? layout.av0 : (free.indexOf(4 * N + 3) >= 0 ? 4 * N + 3 : free[Math.floor(free.length / 2)] || 0); A.x = A.tx = start % N; A.y = A.ty = Math.floor(start / N); }
+      var A = old.av || { key: 'av', kind: 'av', x: 0, y: 0, r: 0, path: [], wait: 0.8, dist: 0 };
+      if (!old.av) { var start = layout && layout.av0 != null ? layout.av0 : (free.indexOf(4 * N + 3) >= 0 ? 4 * N + 3 : free[Math.floor(free.length / 2)] || 0); A.x = start % N; A.y = Math.floor(start / N); }
+      if (occ[Math.round(A.y) * N + Math.round(A.x)] >= 0 && free.length) { A.x = free[0] % N; A.y = Math.floor(free[0] / N); A.path = []; }
       actors.push(A);
       ((layout && layout.it) || []).forEach(function (it, idx) {
         var d = C.BY[it[0]]; if (!d || !d.walk) return;
-        var key = 'pt' + idx, a = old[key] && old[key].k0 === it[0] ? old[key] : { key: key, kind: 'pet', k0: it[0], idx: idx, x: it[1], y: it[2], tx: it[1], ty: it[2], r: it[3] || 0, step: 0, wait: 6 + idx * 3 };
-        a.idx = idx; if (edit) { a.x = a.tx = it[1]; a.y = a.ty = it[2]; } actors.push(a);
+        var key = 'pt' + idx, a = old[key] && old[key].k0 === it[0] ? old[key] : { key: key, kind: 'pet', k0: it[0], x: it[1], y: it[2], r: it[3] || 0, path: [], wait: 0.3 + Math.random() * 0.9, dist: 0 };
+        a.idx = idx; if (edit) { a.x = it[1]; a.y = it[2]; a.path = []; } actors.push(a);
       });
     }
     function freeAt(x, y, me) {
       if (x < 0 || y < 0 || x >= N || y >= N) return false; if (occ[y * N + x] >= 0) return false;
-      for (var i = 0; i < actors.length; i++) { var a = actors[i]; if (a !== me && Math.round(a.tx) === x && Math.round(a.ty) === y) return false; }
+      for (var i = 0; i < actors.length; i++) { var a = actors[i]; if (a === me) continue; var g = a.path.length ? a.path[a.path.length - 1] : [Math.round(a.x), Math.round(a.y)]; if (g[0] === x && g[1] === y) return false; }
       return true;
     }
-    function tick() {
-      if (edit) return;
+    /* 빈 칸만 지나는 가장 짧은 길(가로·세로) */
+    function route(a, tx, ty) {
+      var sx = Math.round(a.x), sy = Math.round(a.y); if (sx === tx && sy === ty) return [];
+      var prev = new Int32Array(N * N).fill(-2), qu = [sy * N + sx]; prev[sy * N + sx] = -1;
+      while (qu.length) {
+        var c = qu.shift(), cx = c % N, cy = (c / N) | 0; if (cx === tx && cy === ty) break;
+        [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (dd) { var nx = cx + dd[0], ny = cy + dd[1], nq = ny * N + nx; if (nx < 0 || ny < 0 || nx >= N || ny >= N || prev[nq] !== -2 || occ[nq] >= 0) return; prev[nq] = c; qu.push(nq); });
+      }
+      var e = ty * N + tx; if (prev[e] === -2) return null;
+      var out = []; while (e !== sy * N + sx && e >= 0) { out.unshift([e % N, (e / N) | 0]); e = prev[e]; }
+      return out;
+    }
+    function wander(a) {
+      var cand = [], sx = Math.round(a.x), sy = Math.round(a.y), av = actors[0];
+      if (a.kind === 'pet' && av && Math.random() < 0.45) {   /* 사람 곁으로 */
+        [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1]].forEach(function (dd) { var x = Math.round(av.x) + dd[0], y = Math.round(av.y) + dd[1]; if (freeAt(x, y, a)) cand.push([x, y]); });
+      }
+      if (!cand.length) for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) { var dd2 = Math.abs(x - sx) + Math.abs(y - sy); if (dd2 >= 1 && dd2 <= (a.kind === 'av' ? 4 : 3) && freeAt(x, y, a)) cand.push([x, y]); }
+      if (!cand.length) return;
+      var t = cand[Math.floor(Math.random() * cand.length)], pth = route(a, t[0], t[1]); if (pth && pth.length) a.path = pth;
+    }
+    function tick(dt) {
+      if (edit) return false;
+      var moved = false;
       actors.forEach(function (a) {
-        if (a.x === a.tx && a.y === a.ty) {
-          a.step = 0; if (--a.wait > 0) return;
-          var dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]].sort(function () { return Math.random() - 0.5; });
-          for (var i = 0; i < dirs.length; i++) { var nx = a.tx + dirs[i][0], ny = a.ty + dirs[i][1]; if (freeAt(nx, ny, a)) { a.tx = nx; a.ty = ny; a.r = dirs[i][0] === 1 ? 3 : dirs[i][0] === -1 ? 1 : dirs[i][1] === 1 ? 0 : 2; break; } }
-          a.wait = 8 + Math.floor(Math.random() * (a.kind === 'av' ? 30 : 20));
-        } else {
-          var sp = a.kind === 'av' ? 0.125 : 0.1667;
-          a.x = Math.abs(a.tx - a.x) < sp ? a.tx : a.x + Math.sign(a.tx - a.x) * sp; a.y = Math.abs(a.ty - a.y) < sp ? a.ty : a.y + Math.sign(a.ty - a.y) * sp;
-          a.step = (a.step % 2) + 1;
+        if (!a.path.length) {
+          a.step = 0; a.wait -= dt; if (a.wait > 0) return;
+          wander(a); a.wait = a.kind === 'av' ? 1.2 + Math.random() * 2.6 : 0.5 + Math.random() * 1.8;
+          if (!a.path.length) return;
         }
+        var nx = a.path[0], dx = nx[0] - a.x, dy = nx[1] - a.y, dist = Math.hypot(dx, dy), stp = SPD[a.kind] * dt;
+        if (Math.abs(dx) > 0.01 || Math.abs(dy) > 0.01) a.r = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 3 : 1) : (dy > 0 ? 0 : 2);
+        if (dist <= stp) { a.x = nx[0]; a.y = nx[1]; a.path.shift(); } else { a.x += dx / dist * stp; a.y += dy / dist * stp; }
+        a.dist += Math.min(stp, dist); a.step = a.path.length ? (Math.floor(a.dist * 4) % 2) + 1 : 0; moved = true;
       });
+      return moved;
     }
     function shadowAt(cx, cy) {
       for (var dy = -4; dy <= 4; dy++) for (var dx = -8; dx <= 8; dx++) {
@@ -174,7 +198,10 @@
     }
     function loop(t) {
       raf = 0; if (!running) return;
-      if (!document.hidden && t - last > 120) { last = t; tick(); frame(); }
+      if (!document.hidden) {
+        var dt = last ? Math.min(0.1, (t - last) / 1000) : 0;
+        if (!last || t - last >= 30) { last = t; if (tick(dt) || need) { need = false; frame(); } }
+      }
       raf = requestAnimationFrame(loop);
     }
     function fit() {
@@ -186,7 +213,13 @@
       canvas.style.imageRendering = css * dpr < cw - 0.5 ? 'auto' : 'pixelated';
     }
     function toLow(e) { var r = canvas.getBoundingClientRect(); return [Math.floor((e.clientX - r.left) / r.width * W), Math.floor((e.clientY - r.top) / r.height * H)]; }
+    /* 바닥 높이에서 누른 칸(물건·아바타에 가려져도 그 아래 칸) */
+    function floorAt(x, y) { var px = (x + 0.5 - OX) / S, py = (y + 0.5 - OY) / S, vx = (px + 2 * py) / 2, vy = (2 * py - px) / 2, tx = Math.floor(vx / T), ty = Math.floor(vy / T); return tx >= 0 && ty >= 0 && tx < N && ty < N ? { x: tx, y: ty } : null; }
     function hitAt(x, y) {
+      var r = hit0(x, y), f = floorAt(x, y); if (r) { r.fx = f ? f.x : null; r.fy = f ? f.y : null; return r; }
+      return f ? { type: 'tile', x: f.x, y: f.y, fx: f.x, fy: f.y, empty: true } : null;
+    }
+    function hit0(x, y) {
       if (x < 0 || y < 0 || x >= W || y >= H) return null;
       var best = null;
       for (var dy = 0; dy <= 2 && !best; dy++) for (var dx = -dy; dx <= dy && !best; dx++) { var yy = y + dy - 1, xx = x + dx; if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue; var h = hit[yy * W + xx]; if (h) best = h; }
@@ -195,6 +228,7 @@
       if (best >= 6000 && best < 9000) { var idx = best - 6000; return { type: 'item', idx: idx, it: layout.it[idx], d: C.BY[layout.it[idx][0]] }; }
       if (best >= 1000 && best < 2000) { var q = best - 1000; return { type: 'tile', x: q % N, y: (q / N) | 0 }; }
       if (best >= 1 && best < 1000) return { type: 'item', idx: best - 1, it: layout.it[best - 1], d: C.BY[layout.it[best - 1][0]] };
+      if (best === 9000) return null;
       return null;
     }
     var down = null;
@@ -208,7 +242,7 @@
       canvas.style.cursor = h && ((h.type === 'item' && h.d && (h.d.s || h.d.walk)) || h.type === 'avatar' || edit) ? 'pointer' : 'default';
       if (opt.hover) opt.hover(h, p);
     });
-    if (!opt.still) { window.addEventListener('resize', function () { fit(); frame(); }); document.addEventListener('visibilitychange', function () { if (!document.hidden && running && !raf) raf = requestAnimationFrame(loop); }); }
+    if (!opt.still) { window.addEventListener('resize', function () { fit(); frame(); }); document.addEventListener('visibilitychange', function () { last = 0; if (!document.hidden && running && !raf) raf = requestAnimationFrame(loop); }); }
 
     self.set = function (lay, av) { layout = lay; avatar = av || C.DEFAULT_AV; dirty = true; drawStatic(); buildActors(); frame(); };
     self.refresh = function () { dirty = true; drawStatic(); buildActors(); frame(); };
@@ -219,11 +253,14 @@
     self.setGhost = function (g) { ghost = g; frame(); };
     self.setLocked = function (arr) { locked = {}; (arr || []).forEach(function (k2) { locked[k2] = 1; }); frame(); };
     self.isLocked = function (k2) { return !!locked[k2]; };
+    /* 누른 칸으로 아바타 걷기 — 잠깐 그 자리에 머뭄 */
+    self.walkTo = function (x, y) { var A = actors[0]; if (!A || edit) return false; if (occ[y * N + x] >= 0) return false; var pth = route(A, x, y); if (!pth) return false; A.path = pth; A.wait = 5 + Math.random() * 3; return true; };
     self.onTap = function (f) { onTap = f; };
     self.onRender = function (f) { onRender = f; };
     self.anchors = function () { var r = canvas.getBoundingClientRect(), sx = r.width / W, sy = r.height / H; return anchors.map(function (a) { return { s: a.s, idx: a.idx, n: a.n, x: a.x * sx, y: a.y * sy, off: !!locked[a.s] }; }); };
     self.occ = function () { return occ; };
-    self.start = function () { if (running) return; running = true; raf = requestAnimationFrame(loop); };
+    self.actors = function () { return actors; };
+    self.start = function () { if (running) return; running = true; last = 0; need = true; raf = requestAnimationFrame(loop); };
     self.stop = function () { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; };
     self.fit = function () { fit(); frame(); };
     self.png = function (scale) { var c = document.createElement('canvas'); c.width = W * (scale || 4); c.height = H * (scale || 4); var g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(low, 0, 0, c.width, c.height); return c; };

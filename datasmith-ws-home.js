@@ -60,7 +60,7 @@
       if (stage) stage.stop();
       stage = new window.WS_ENGINE.Stage(box.querySelector('canvas'), { maxW: 560 });
       stage.set(lay, av); var lk = lockedList(); stage.setLocked(lk); box.querySelector('.nt').hidden = !lk.length; stage.start();
-      stage.onTap(function (h) { if (!h) return; if (h.type === 'avatar') return (location.href = '/workshop/?tab=avatar'); if (h.type === 'item' && h.d) { if (h.d.s) return go(h.d.s); if (h.d.walk) return go('pet'); } });
+      stage.onTap(function (h) { if (!h) return; if (h.type === 'avatar') return (location.href = '/workshop/?tab=avatar'); if (h.type === 'item' && h.d) { if (h.d.s) return go(h.d.s); if (h.d.walk) return go('pet'); } if (h.type === 'tile' && stage.walkTo) stage.walkTo(h.x, h.y); });
       /* 이름표는 한 번만 만들고 자리만 옮깁니다 — iPhone 은 손가락이 닿은 사이 단추가 새로 그려지면 그 누름을 무시합니다(그래서 단추가 안 눌렸음) */
       var lb = box.querySelector('.lb'), t = 0, sig = '';
       function labels() {

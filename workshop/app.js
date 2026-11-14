@@ -134,7 +134,8 @@
     if (S.tab !== 'edit') {
       if (!h) return;
       if (h.type === 'avatar') { if (!S.visit) go('avatar'); return; }
-      if (h.type === 'item' && h.d) { if (h.d.s) return openSvc(h.d.s); if (h.d.walk) return S.visit ? toast('이웃 공방의 ' + h.d.n + '입니다') : openSvc('pet'); toast(h.d.n); }
+      if (h.type === 'item' && h.d) { if (h.d.s) return openSvc(h.d.s); if (h.d.walk) return S.visit ? toast('이웃 공방의 ' + h.d.n + '입니다') : openSvc('pet'); toast(h.d.n); return; }
+      if (h.type === 'tile' && S.stage.walkTo) S.stage.walkTo(h.x, h.y);   /* 빈 칸을 누르면 아바타가 걸어감 */
       return;
     }
     editTap(h);
@@ -151,22 +152,24 @@
   }
   function hover(h) {
     if (S.tab !== 'edit' || !h) return;
-    var t = h.type === 'tile' ? h : h.type === 'item' ? { x: h.it[1], y: h.it[2] } : null; if (!t) return;
-    if (S.pick) S.stage.setGhost({ k: S.pick, x: t.x, y: t.y, r: 0, ok: canPut(S.pick, t.x, t.y, -1) });
+    var t = h.fx != null ? { x: h.fx, y: h.fy } : h.type === 'tile' ? h : h.type === 'item' ? { x: h.it[1], y: h.it[2] } : null; if (!t) return;
+    if (S.pick) S.stage.setGhost({ k: S.pick, x: t.x, y: t.y, r: S.pickR || 0, ok: canPut(S.pick, t.x, t.y, -1) });
     else if (S.moving && S.sel >= 0) { var it = S.lay.it[S.sel]; S.stage.setGhost({ k: it[0], x: t.x, y: t.y, r: it[3], ok: canPut(it[0], t.x, t.y, S.sel) }); }
   }
   function editTap(h) {
     if (!h) return;
     var t = h.type === 'tile' ? { x: h.x, y: h.y } : h.type === 'item' ? { x: h.it[1], y: h.it[2] } : null;
+    /* 놓거나 옮길 때는 물건·아바타에 가려진 곳이라도 손가락 아래 바닥 칸을 씁니다 */
+    if ((S.pick || S.moving) && h.fx != null) t = { x: h.fx, y: h.fy };
     if (S.pick && t) {
       var d = D(S.pick);
       if (d.c === 'floor') { S.lay.fl[t.y * 7 + t.x] = S.pick; S.dirty = true; S.stage.refresh(); return bar(); }
-      if (d.s) { var old = S.lay.it.findIndex(function (it) { var o = D(it[0]); return o && o.s === d.s; }); if (!canPut(S.pick, t.x, t.y, old)) return toast('빈 칸을 눌러 주시길 바랍니다', true); if (old >= 0) S.lay.it.splice(old, 1); S.lay.it.push([S.pick, t.x, t.y, 0]); S.pick = null; S.dirty = true; S.stage.setGhost(null); S.stage.refresh(); toast(SVCN[d.s] + ' 물건을 바꿨습니다'); return body(); }
+      if (d.s) { var old = S.lay.it.findIndex(function (it) { var o = D(it[0]); return o && o.s === d.s; }); if (!canPut(S.pick, t.x, t.y, old)) return toast('빈 칸을 눌러 주시길 바랍니다', true); if (old >= 0) S.lay.it.splice(old, 1); S.lay.it.push([S.pick, t.x, t.y, S.pickR || 0]); S.pick = null; S.dirty = true; S.stage.setGhost(null); S.stage.refresh(); toast(SVCN[d.s] + ' 물건을 바꿨습니다'); return body(); }
       if (placed(S.pick) >= cap(S.pick)) return toast('가진 개수만큼 모두 놓았습니다. 상점에서 더 구매할 수 있습니다', true);
       if (S.lay.it.length >= 60) return toast('물건은 60개까지 놓을 수 있습니다', true);
       if (d.walk && S.lay.it.filter(function (it) { var o = D(it[0]); return o && o.walk; }).length >= 6) return toast('반려동물은 여섯까지 둘 수 있습니다', true);
       if (!canPut(S.pick, t.x, t.y, -1)) return toast('빈 칸을 눌러 주시길 바랍니다', true);
-      S.lay.it.push([S.pick, t.x, t.y, 0]); S.dirty = true; S.stage.refresh();
+      S.lay.it.push([S.pick, t.x, t.y, S.pickR || 0]); S.dirty = true; S.stage.refresh();
       if (placed(S.pick) >= cap(S.pick)) { S.pick = null; S.stage.setGhost(null); }
       return body();
     }
@@ -175,13 +178,14 @@
       it[1] = t.x; it[2] = t.y; S.moving = false; S.dirty = true; S.stage.setGhost(null); S.stage.refresh(); S.stage.select(S.sel); return bar();
     }
     if (h.type === 'item') { S.sel = h.idx; S.stage.select(h.idx); return bar(); }
+    if (h.type === 'avatar') return toast('아바타는 「아바타」 탭에서 꾸밉니다');
     S.sel = -1; S.stage.select(-1); bar();
   }
   function bar() {
     var b = $('ws-ebar'); if (!b) return;
     var msg, acts = '';
-    if (S.pick) { var d = D(S.pick); msg = '「' + esc(d.n) + '」 — ' + (d.c === 'floor' ? '칠할 칸을 누르시길 바랍니다' : '놓을 칸을 누르시길 바랍니다') + (d.c !== 'floor' && !d.s ? ' (' + placed(S.pick) + '/' + cap(S.pick) + ')' : ''); acts = '<button type="button" class="btn" data-e="unpick">그만 놓기</button>'; }
-    else if (S.sel >= 0) { var it = S.lay.it[S.sel], d2 = D(it[0]); msg = S.moving ? '옮길 칸을 누르시길 바랍니다' : '「' + esc(d2.n) + '」'; acts = '<button type="button" class="btn" data-e="rot">돌리기</button><button type="button" class="btn" data-e="move">옮기기</button>' + (d2.s ? '' : '<button type="button" class="btn" data-e="del">치우기</button>'); }
+    if (S.pick) { var d = D(S.pick); msg = '「' + esc(d.n) + '」 — ' + (d.c === 'floor' ? '칠할 칸을 누르시길 바랍니다' : '놓을 칸을 누르시길 바랍니다') + (d.c !== 'floor' && !d.s ? ' (' + placed(S.pick) + '/' + cap(S.pick) + ')' : ''); acts = (d.c === 'floor' ? '<button type="button" class="btn" data-e="fillall" data-ds-new="2026-11-14">전체 깔기</button>' : '<button type="button" class="btn" data-e="pl" aria-label="왼쪽으로 돌리기">↺ 왼쪽</button><button type="button" class="btn" data-e="pr" aria-label="오른쪽으로 돌리기">오른쪽 ↻</button>') + '<button type="button" class="btn" data-e="unpick">그만 놓기</button>'; }
+    else if (S.sel >= 0) { var it = S.lay.it[S.sel], d2 = D(it[0]); msg = S.moving ? '옮길 칸을 누르시길 바랍니다' : '「' + esc(d2.n) + '」'; acts = '<button type="button" class="btn" data-e="rl" aria-label="왼쪽으로 돌리기">↺ 왼쪽</button><button type="button" class="btn" data-e="rot" aria-label="오른쪽으로 돌리기">오른쪽 ↻</button><button type="button" class="btn" data-e="move">옮기기</button>' + (d2.s ? '' : '<button type="button" class="btn" data-e="del">치우기</button>'); }
     else msg = S.dirty ? '바뀐 것을 저장해 주시길 바랍니다' : '아래에서 물건을 고르거나, 놓인 물건을 누르시길 바랍니다';
     b.innerHTML = '<span class="grow">' + msg + '</span>' + acts + (S.dirty ? '<button type="button" class="btn" data-e="undo">되돌리기</button>' : '') + '<button type="button" class="btn pri" data-e="save"' + (S.dirty ? '' : ' disabled') + '>저장</button>';
   }
@@ -198,17 +202,21 @@
     bar();
     el.onclick = function (e) {
       var c = e.target.closest('[data-ec]'); if (c) { S.cat = c.getAttribute('data-ec'); S.pick = null; S.stage.setGhost(null); return body(); }
-      var k = e.target.closest('[data-k]'); if (k) { var key = k.getAttribute('data-k'); S.pick = S.pick === key ? null : key; S.sel = -1; S.moving = false; S.stage.select(-1); if (!S.pick) S.stage.setGhost(null); el.querySelectorAll('[data-k]').forEach(function (x) { x.setAttribute('aria-pressed', String(x.getAttribute('data-k') === S.pick)); }); return bar(); }
+      var k = e.target.closest('[data-k]'); if (k) { var key = k.getAttribute('data-k'); S.pick = S.pick === key ? null : key; S.pickR = 0; S.sel = -1; S.moving = false; S.stage.select(-1); if (!S.pick) S.stage.setGhost(null); else showStage(); el.querySelectorAll('[data-k]').forEach(function (x) { x.setAttribute('aria-pressed', String(x.getAttribute('data-k') === S.pick)); }); return bar(); }
       var a = e.target.closest('[data-e]'); if (!a) return; var w = a.getAttribute('data-e');
       if (w === 'toshop') { e.preventDefault(); S.shop = S.cat === 'pet' || S.cat === 'svc' || S.cat === 'floor' ? S.cat : S.cat; return go('shop'); }
       if (w === 'unpick') { S.pick = null; S.stage.setGhost(null); el.querySelectorAll('[data-k]').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); }); return bar(); }
-      if (w === 'rot' && S.sel >= 0) { var it = S.lay.it[S.sel]; it[3] = ((it[3] || 0) + 1) % 4; S.dirty = true; S.stage.refresh(); S.stage.select(S.sel); return bar(); }
+      if (w === 'fillall' && S.pick) { for (var fi = 0; fi < 49; fi++) S.lay.fl[fi] = S.pick; S.dirty = true; S.stage.refresh(); toast('바닥 전체를 깔았습니다. 마음에 들면 저장하시길 바랍니다'); return bar(); }
+      if ((w === 'pl' || w === 'pr') && S.pick) { S.pickR = ((S.pickR || 0) + (w === 'pr' ? 1 : 3)) % 4; toast('놓을 방향을 바꿨습니다. 칸을 누르면 이 방향으로 놓입니다'); return; }
+      if ((w === 'rot' || w === 'rl') && S.sel >= 0) { var it = S.lay.it[S.sel]; it[3] = ((it[3] || 0) + (w === 'rot' ? 1 : 3)) % 4; S.dirty = true; S.stage.refresh(); S.stage.select(S.sel); return bar(); }
       if (w === 'move') { S.moving = true; return bar(); }
       if (w === 'del' && S.sel >= 0) { S.lay.it.splice(S.sel, 1); S.sel = -1; S.dirty = true; S.stage.select(-1); S.stage.refresh(); return body(); }
       if (w === 'undo') { S.lay = clone(S.me.profile.layout); S.dirty = false; S.sel = -1; S.stage.set(S.lay, S.av); return body(); }
       if (w === 'save') return save();
     };
   }
+  /* 물건을 고르면 공방 그림이 화면에 보이게 올려 줍니다(목록을 내려 고른 뒤 그림이 화면 밖에 있으면 놓을 수 없던 것) */
+  function showStage() { var st = $('ws-stage'); if (!st) return; var r = st.getBoundingClientRect(); if (r.top < 60 || r.bottom > window.innerHeight) try { st.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { st.scrollIntoView(); } }
   function save(set) {
     return rpc('ds_ws_save', { p_layout: S.lay, p_avatar: S.av, p_set: set || {} }).then(function (r) {
       if (!r || !r.ok) { toast(why(r) + (r && r.item && D(r.item) ? ' (' + D(r.item).n + ')' : ''), true); return false; }
@@ -272,7 +280,11 @@
           ok.disabled = true;
           rpc('ds_ws_buy', { p_item: k, p_qty: 1 }).then(function (r) {
             if (!r || !r.ok) { ok.disabled = false; if (r && typeof r.bal === 'number') S.me.credits = r.bal; return toast(why(r), true); }
-            S.me.credits = r.bal; S.me.owned[k] = r.qty; close(); toast('「' + d.n + '」를 구매했습니다'); var c = $('app').querySelector('.ws-cred'); if (c) c.outerHTML = credits(); if (done) done();
+            S.me.credits = r.bal; S.me.owned[k] = r.qty; close(); var c = $('app').querySelector('.ws-cred'); if (c) c.outerHTML = credits();
+            /* 구매하면 바로 놓거나 입어 볼 수 있게 그 화면으로 */
+            if (d.c === 'av') { toast('「' + d.n + '」를 구매했습니다'); if (S.tab === 'avatar' && done) return done(); S.avk = d.av || S.avk; return go('avatar'); }
+            S.cat = d.c; go('edit'); S.pick = k; S.pickR = 0; body(); showStage();
+            toast('「' + d.n + '」를 구매했습니다. ' + (d.c === 'floor' ? '칠할 칸을 누르거나 「전체 깔기」를 누르시길 바랍니다' : '놓을 칸을 누르시길 바랍니다'));
           }).catch(function () { ok.disabled = false; toast('구매하지 못했습니다', true); });
         });
       });

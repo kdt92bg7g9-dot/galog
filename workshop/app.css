@@ -55,3 +55,4 @@ textarea.ws-in{min-height:84px;resize:vertical}
 
 /* 추구미 기본 세트 카드 (v3.19.2) */
 .ws-kit{margin-bottom:16px}.ws-kit .ws-pick img{width:150px}.ws-kit .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#ws-stage{scroll-margin-top:84px}
