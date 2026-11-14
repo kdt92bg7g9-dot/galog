@@ -305,6 +305,7 @@ function nextPath(){
 $('tab-in').onclick=function(){setMode('in')};
 $('tab-up').onclick=function(){setMode('up')};
 function setMode(m){
+  if(m==='up')setTimeout(upQuick,0);
   $('tab-in').setAttribute('aria-pressed',m==='in');
   $('tab-up').setAttribute('aria-pressed',m==='up');
   $('form-in').classList.toggle('hidden',m!=='in');
@@ -351,6 +352,18 @@ function suPrep(){
   window.__upSvcGet=need?PL.renderServicePicker($('up-svcs'),{max:need,selected:[]}).get:null;
   $('su-code-wrap').style.display=k==='free'?'none':'block';
   $('su-code').value='';window.__upCode=null;
+}
+/* 가입 단계 줄이기(대표 지시 2026-11-15 — 가입 당일만 오고 안 오는 문제): 회원가입을 누르면 플랜·서비스 고르기를 건너뛰고
+   바로 「7일 무료 체험」 가입 방법 화면으로. 이용 코드가 있는 분만 「플랜 고르기」로 갑니다. */
+var upQuickDone=false;
+function upQuick(){
+  if(upQuickDone||FAMILY||SIGNUP_CLOSED||window.__upPlan||upStep!==1)return;
+  if(!PL){if(window.DS_MEMBERSHIP)upRender();if(!PL){setTimeout(upQuick,150);return}}
+  upQuickDone=true;window.__upPlan='free';suPrep();window.__upSvcSel=[];window.__upCode=null;
+  $('su-summary').innerHTML='<b>7일 무료 체험</b>으로 시작합니다. 가입하면 Business를 제외한 모든 서비스를 바로 쓸 수 있습니다.<br><button type="button" id="su-havecode" data-ds-new="2026-11-15" style="font:inherit;font-size:12px;color:var(--white);background:none;border:0;padding:6px 0 0;text-decoration:underline;text-underline-offset:3px;cursor:pointer">이용 코드가 있으신가요? 플랜 고르기</button>';
+  $('su-havecode').onclick=function(){window.__upPlan=null;upPrepPlan=null;var bk=document.querySelector('#su-s3 .su-back');if(bk)bk.style.display='';suShow(1)};
+  suShow(3);$('su-steps').textContent='무료 체험 가입';
+  var bk=document.querySelector('#su-s3 .su-back');if(bk)bk.style.display='none';
 }
 $('su-next1').onclick=function(){
   if(SIGNUP_CLOSED){say('현재는 가입 가능 기간이 아닙니다. 자세한 내용은 관리팀에 문의해 주시길 바랍니다.',false);return}

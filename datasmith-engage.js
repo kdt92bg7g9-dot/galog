@@ -137,7 +137,14 @@
       for (i = 0; i < CR.days; i++) dots += '<span class="' + (i < n ? 'd' : '') + '"></span>';
       h += '<p style="margin:0 0 8px"><b style="display:inline;color:#F4F3EF">' + CR.days + '일 연속 ' + (CR.basis === 'visit' ? '접속' : '기록') + (CR.min_minutes > 0 ? ' + 접속 ' + mm(CR.min_minutes) + ' 이상' : '') + '하면 +' + won(CR.reward) + ' 크레딧</b>을 드립니다. (1인 1회)</p><div class="crd">' + dots + '</div><div class="s">지금 ' + n + '일 연속' + (CR.min_minutes > 0 ? ' · 접속 ' + Math.min(CR.minutes || 0, CR.min_minutes) + '분 / ' + CR.min_minutes + '분' : '') + ' · 서비스 구분 없이 ' + (CR.basis === 'visit' ? '하루 한 번이라도 열어 보면' : '하루 한 번이라도 기록하면') + ' 이어집니다.</div>';
     }
-    if (RS && RS.on && RS.svc && RS.svc[SVC]) {   /* 기록 보상(sql/1151) */
+    if (RS && RS.on && RS.svc && RS.svc[SVC]) {   /* 첫 기록 직후 한 번만: 내일 다시 오도록 알림 켜기를 권합니다(대표 지시 2026-11-15 — 가입 당일만 쓰고 다시 오지 않는 문제).
+     알림은 이용자가 직접 「알림 켜기」를 눌러야만 켜지고, 언제든 끌 수 있습니다. */
+  function firstAsk(before) {
+    if (before !== 0 || !S || (S.days_total || 0) < 1 || ls(1, 'ds.eng.firstask') || pushState() !== 'off') return;
+    ls(0, 'ds.eng.firstask', '1');
+    setTimeout(function () { open(); msg('첫 기록을 남기셨습니다. 챙길 일정이나 이어 쓸 때를 놓치지 않도록, 아래 「알림 켜기」로 알림을 받아 보시길 바랍니다.'); }, 3600);
+  }
+  /* 기록 보상(sql/1151) */
       var st = (RS.rules && RS.rules.step) || 10, tt = RS.svc[SVC].total || 0, cur = tt % st, k, bar = '';
       for (k = 0; k < st && k < 20; k++) bar += '<span class="' + (k < cur ? 'd' : '') + '"></span>';
       h += '<div class="s" style="color:inherit;margin-top:12px"><b style="display:inline">기록 보상</b> — 이 서비스 기록 ' + st + '개마다 +' + won((RS.rules && RS.rules.reward) || 10) + ' 크레딧 · 지금 ' + cur + '/' + st + '</div><div class="crd" style="margin-top:6px">' + bar + '</div><div class="s">하루에 서비스 ' + ((RS.rules && RS.rules.combo_n) || 3) + '곳에 기록하면 +' + won((RS.rules && RS.rules.combo) || 5) + ', 기록 ' + st + '개를 넘긴 서비스가 3곳·6곳이 되면 보너스가 있습니다. 홈의 크레딧을 누르면 전체를 볼 수 있습니다.</div>';
@@ -175,7 +182,8 @@
     var today = kst(), key = 'ds.eng.d.' + SVC;
     if (marking || ls(1, key) === today) return;
     marking = true;
-    try { var r = await sb.rpc('ds_engage_mark', { p_service: SVC }); if (!r.error) { ls(0, key, today); if (await load()) drawChip(); } } catch (e) {}
+    var before = S ? (S.days_total || 0) : null;
+    try { var r = await sb.rpc('ds_engage_mark', { p_service: SVC }); if (!r.error) { ls(0, key, today); if (await load()) { drawChip(); firstAsk(before); } } } catch (e) {}
     marking = false;
   }
   /* 기록 보상(sql/1151): 저장할 때마다 서버가 세고, 보상 단계에 닿으면 크레딧 — 내용은 보내지 않고 서비스 이름만 */
