@@ -98,6 +98,7 @@
     S.tab = t; S.pick = null; S.sel = -1; S.moving = false;
     $('ws-tabs').querySelectorAll('[data-tab]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-tab') === t)); });
     S.stage.setEdit(t === 'edit'); S.stage.setGrid(t === 'edit'); S.stage.select(-1); S.stage.setGhost(null);
+    editHint(t === 'edit');
     var pl = $('ws-play'); if (pl) pl.hidden = t !== 'mine';
     body(); labels();
   }
@@ -108,6 +109,7 @@
     S.stage = st; st.set(lay, av); st.setGrid(edit); st.start();
     if (!S.visit) loadLock().then(function (lk) { if (S.stage === st && lk.length) { st.setLocked(lk); labels(); } });
     if (!S.visit) st.onHold(hold, dragMove, dragDrop);
+    if (edit && !S.visit) setTimeout(function () { if (S.tab === 'edit') editHint(true); }, 400);
     st.onTap(tap); st.onRender(function () { if (!labels.t) labels.t = setTimeout(function () { labels.t = 0; labels(); }, 30); });
     labels();
     /* 함께 놀기(ws-play.js): 내 공방(「내 공방」 탭)과 이웃 공방에서 */
@@ -232,11 +234,20 @@
     editTap(h);
   }
 
+  /* 꾸미기에 들어오면 공방 위에 「꾹 눌러 옮기기」 안내를 잠깐 띄웁니다(대표 지시 2026-11-15). 물건을 처음 옮기면 이 기기에서는 더 띄우지 않습니다 */
+  function editHint(on) {
+    var st = $('ws-stage'), h = $('ws-ehint'); if (h) h.remove(); if (!on || !st) return;
+    var n = 0; try { n = +localStorage.getItem('ds.ws.ehint') || 0; } catch (e) {} if (n >= 99) return;
+    h = document.createElement('div'); h.id = 'ws-ehint'; h.setAttribute('role', 'status'); h.setAttribute('data-ds-new', '2026-11-15');
+    h.innerHTML = '<b>물건을 꾹 누른 채 끌면 옮길 수 있습니다</b><span>원하는 칸에서 손을 떼면 그 자리에 놓입니다</span>';
+    st.appendChild(h); clearTimeout(editHint.t); editHint.t = setTimeout(function () { var x = $('ws-ehint'); if (x) x.classList.add('out'); setTimeout(function () { var y = $('ws-ehint'); if (y) y.remove(); }, 400); }, 5000);
+  }
   /* 꾹 누르기(대표 지시 2026-11-14): 「내 공방」에서 꾹 누르면 꾸미기로 바뀌고, 물건을 꾹 누르면 손을 뗄 때까지 끌어서 옮깁니다 */
   function hold(h) {
     if (S.visit || S.play && S.play.busy && S.play.busy()) return false;
     if (S.tab === 'mine') { go('edit'); if (S.tab !== 'edit') return false; if (!(h && h.type === 'item')) { toast('꾸미기로 바꿨습니다. 물건을 꾹 누른 채 끌면 옮길 수 있습니다'); return false; } }
     if (S.tab !== 'edit' || S.pick || !h || h.type !== 'item') return false;
+    try { localStorage.setItem('ds.ws.ehint', '99'); } catch (e) {} var eh = $('ws-ehint'); if (eh) eh.remove();
     S.sel = h.idx; S.moving = true; S.stage.select(h.idx);
     var it = S.lay.it[h.idx]; S.stage.setGhost({ k: it[0], x: it[1], y: it[2], r: it[3], ok: true }); bar();
     return true;

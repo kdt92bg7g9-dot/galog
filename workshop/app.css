@@ -119,3 +119,10 @@ textarea.ws-in{min-height:84px;resize:vertical}
 .tl-adm{margin:0 0 10px}
 .ws-pc{display:grid;gap:8px;margin:10px 0}.ws-pc>*{display:flex;flex-direction:column;gap:3px;text-align:left;padding:12px 14px;border:1px solid var(--hair2);background:var(--surf);color:var(--ink);border-radius:14px;font:inherit;cursor:pointer;text-decoration:none}.ws-pc b{font-size:14.5px}.ws-pc small{color:var(--mid);font-size:12.5px;line-height:1.45}.ws-pc>*:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .ws-lsug{margin:8px 0 4px}
+
+/* 꾸미기 안내(2026-11-15): 공방 위쪽 가운데에 잠깐 */
+#ws-ehint{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:5;max-width:calc(100% - 24px);box-sizing:border-box;padding:10px 16px;border-radius:14px;background:var(--surf);color:var(--ink);border:1.5px solid var(--gold);box-shadow:0 10px 24px -14px var(--hair2);text-align:center;pointer-events:none;animation:wsEh .35s ease-out;transition:opacity .35s}
+#ws-ehint b{display:block;font-size:14px}#ws-ehint span{display:block;font-size:12px;color:var(--mid);margin-top:2px}
+#ws-ehint.out{opacity:0}
+@keyframes wsEh{from{opacity:0;transform:translate(-50%,-6px)}to{opacity:1;transform:translate(-50%,0)}}
+@media (prefers-reduced-motion:reduce){#ws-ehint{animation:none;transition:none}}
