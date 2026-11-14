@@ -340,6 +340,9 @@
 /workshop/ws-play.js
   Cache-Control: public, max-age=31536000, immutable
 
+/workshop/ws-titles.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /asset/tesseract/*
   Cache-Control: public, max-age=2592000
 

@@ -14,6 +14,12 @@
   function bad(t) { try { if (!root.DS_GUARD) return false; var g = root.DS_GUARD.screen([t]); return !g.ok || (root.DS_GUARD.hasMore && root.DS_GUARD.hasMore(t)); } catch (e) { return false; } }
   var EMO = [['wave', '인사'], ['jump', '점프'], ['dance', '춤'], ['sit', '앉기'], ['heart', '하트']];
   var GAME_S = 45;
+  /* 대접하기(주인 → 지금 함께 있는 이웃) — 그림은 직접 그린 단순한 선 그림 */
+  var TREAT = [['coffee', '커피', '따뜻한 커피를 내어 드렸습니다', '따뜻한 커피를 내어 주셨습니다', '커피 한 잔 드시겠습니까', '<path d="M5 9h11v5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/><path d="M16 10h2a2 2 0 0 1 0 4h-2M8 3v3M11 3v3"/>'],
+    ['tea', '차', '향긋한 차를 따라 드렸습니다', '향긋한 차를 따라 주셨습니다', '차 한 잔 드시겠습니까', '<path d="M4 10h13v3a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 11h1.5a2 2 0 0 1 0 4H16M9 4c1 1 1 2 0 3"/>'],
+    ['cookie', '쿠키', '갓 구운 쿠키를 건넸습니다', '갓 구운 쿠키를 건네주셨습니다', '갓 구운 쿠키입니다', '<circle cx="12" cy="12" r="8"/><circle cx="9" cy="10" r="1"/><circle cx="14" cy="9" r="1"/><circle cx="13" cy="14" r="1"/><circle cx="9" cy="15" r="1"/>'],
+    ['flower', '꽃', '꽃 한 송이를 건넸습니다', '꽃 한 송이를 건네주셨습니다', '꽃 한 송이 드립니다', '<circle cx="12" cy="8" r="2.5"/><path d="M12 5.5a2.5 2.5 0 1 1 2.5 2.5M12 5.5A2.5 2.5 0 1 0 9.5 8M9.5 8A2.5 2.5 0 1 0 12 10.5M14.5 8A2.5 2.5 0 1 1 12 10.5M12 10.5V20M12 16c-2 0-3-1-4-3M12 18c2 0 3-1 4-3"/>']];
+  function ico(i) { return '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + i + '</svg>'; }
 
   function attach(o) {
     var stage = o.stage, box = o.stageBox, panel = o.panel, sb = o.sb, toast = o.toast || function () {};
@@ -46,6 +52,7 @@
     /* 아래 조작판 */
     panel.innerHTML = '<div class="wsp">'
       + '<div class="wsp-emo" role="group" aria-label="감정 표현">' + EMO.map(function (e) { return '<button type="button" data-emo="' + e[0] + '">' + e[1] + '</button>'; }).join('') + '</div>'
+      + (o.owner ? '<div class="wsp-treat" role="group" aria-label="함께 있는 이웃에게 대접하기"><span>대접하기</span>' + TREAT.map(function (t) { return '<button type="button" data-treat="' + t[0] + '" aria-label="' + t[1] + ' 대접하기">' + ico(t[5]) + '<em>' + t[1] + '</em></button>'; }).join('') + '</div>' : '')
       + '<div class="wsp-row"><span class="wsp-who" id="wsp-who">혼자 있습니다</span><button type="button" class="btn" id="wsp-game">별 줍기</button></div>'
       + '<div class="wsp-game" id="wsp-gb" hidden></div>'
       + '<ul class="wsp-log" id="wsp-log" aria-live="polite"></ul>'
@@ -61,6 +68,12 @@
     });
     $('wsp-log').addEventListener('click', function (e) { var b = e.target.closest('[data-mute]'); if (!b) return; var k = b.getAttribute('data-mute'); muted[k] = !muted[k]; toast(muted[k] ? '이분의 말을 내 화면에서 가렸습니다' : '다시 보입니다'); drawLog(); });
     $('wsp-game').addEventListener('click', function () { if (game) return; startGame(true); });
+    var tr = panel.querySelector('.wsp-treat'); if (tr) tr.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-treat]'); if (!b) return; var t = TREAT.filter(function (x) { return x[0] === b.getAttribute('data-treat'); })[0];
+      if (!Object.keys(people).length) return toast('지금 함께 있는 이웃이 없습니다. 「다녀간 이웃」에게 고마움을 전할 수 있습니다');
+      if (Date.now() - (tr._at || 0) < 3000) return; tr._at = Date.now();
+      bubble(meKey, t[4]); stage.emote(meKey, 'wave'); send('treat', { k: t[0] }); toast('함께 있는 이웃에게 ' + t[2]);
+    });
     function addLog(who, t, mine, key) { log.push({ w: who, t: t, m: mine, k: key }); if (log.length > 30) log.shift(); drawLog(); }
     function drawLog() { var ul = $('wsp-log'); if (!ul) return; ul.innerHTML = log.filter(function (x) { return !x.k || !muted[x.k]; }).slice(-8).map(function (x) { return '<li' + (x.m ? ' class="me"' : '') + '>' + (x.k ? '<button type="button" data-mute="' + esc(x.k) + '" title="이분의 말 가리기">' + esc(x.w) + '</button>' : '<b>' + esc(x.w) + '</b>') + ' ' + esc(x.t) + '</li>'; }).join(''); ul.scrollTop = 1e6; }
     function who() { var n = Object.keys(people).length; $('wsp-who').textContent = n ? '지금 ' + (n + 1) + '명이 함께 있습니다' : (live ? '혼자 있습니다 · 이웃이 들어오면 함께 보입니다' : '혼자 놀기'); }
@@ -83,6 +96,7 @@
         var t = clip(d.tx, 60);
         if (!t || bad(t) || muted[d.f]) return; bubble(k, t); addLog(people[d.f].n, t, false, d.f);
       }
+      else if (d.t === 'treat' && people[d.f].o) { var t2 = TREAT.filter(function (x) { return x[0] === d.k; })[0]; if (!t2) return; bubble(k, t2[4]); stage.emote(meKey, 'heart'); toast(people[d.f].n + '님이 ' + t2[3]); addLog('알림', people[d.f].n + '님이 ' + t2[3]); }
       else if (d.t === 'game' && !game) startGame(false, d);
       else if (d.t === 'got' && game) { var i = game.stars.findIndex(function (s) { return s.id === d.id; }); if (i >= 0) { game.stars.splice(i, 1); stage.setStars(game.stars); score(d.f, people[d.f].n); if (game.host) spawn(); } }
       else if (d.t === 'star' && game && d.s && !game.stars.some(function (s) { return s.id === d.s.id; })) { game.stars.push({ id: String(d.s.id).slice(0, 12), x: d.s.x | 0, y: d.s.y | 0 }); stage.setStars(game.stars); }
@@ -145,5 +159,5 @@
       detach: function () { try { if (ch) sb.removeChannel(ch); } catch (e) {} if (game) clearInterval(game.iv); bl.remove(); }
     };
   }
-  root.WS_PLAY = { attach: attach };
+  root.WS_PLAY = { attach: attach, TREAT: TREAT, ico: ico };
 })(window);

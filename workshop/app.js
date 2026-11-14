@@ -121,11 +121,43 @@
     x = x || {};
     return '<div class="ws-soc" id="ws-soc"><span>오늘 방문 <b>' + num(x.today || 0) + '</b></span><span>전체 <b>' + num(x.visits || 0) + '</b></span>'
       + (mine ? '<span>하트 <b>' + num(x.hearts || 0) + '</b></span>' : '<button type="button" class="ws-heart" id="ws-heart" aria-pressed="' + !!x.hearted + '">' + (x.hearted ? '♥' : '♡') + ' 하트 <b>' + num(x.hearts || 0) + '</b></button><button type="button" class="btn" id="ws-nb" aria-pressed="' + !!x.neighbor + '">' + (x.neighbor ? '이웃 끊기' : '이웃 맺기') + '</button>')
-      + '<span class="ttl">' + esc(title(x)) + '</span><button type="button" class="btn" id="ws-photo">사진으로 저장</button></div>';
+      + '<button type="button" class="ttl" id="ws-ttl" title="칭호 보기">' + esc(titleName(x)) + (x.titles_n ? ' · 칭호 ' + x.titles_n : '') + '</button><button type="button" class="btn" id="ws-photo">사진으로 저장</button></div>';
   }
   /* 칭호: 지금 모습에서 가장 높은 것 */
   var TITLES = [['visits', 100, '이웃이 찾는 명소'], ['hearts', 30, '하트 부자 공방'], ['owned_n', 120, '명품 수집가'], ['guest_n', 20, '방명록 부자'], ['hearts', 10, '인기 공방'], ['owned_n', 60, '꾸밈 수집가'], ['visits', 20, '손님 맞이 공방'], ['owned_n', 25, '부지런한 장인']];
+  function titleName(x) { var T = window.WS_TITLES; if (x && x.title && T && T.BY[x.title]) return T.BY[x.title].n; return title(x); }
   function title(x) { for (var i = 0; i < TITLES.length; i++) { var t = TITLES[i]; if ((x[t[0]] || 0) >= t[1]) return t[2]; } return '새내기 장인'; }
+  /* 기록 칭호 100가지(ws-titles.js, sql/1153) */
+  var TS = null;
+  function titlesSync(quiet) {
+    return rpc('ds_titles_sync').then(function (r) { if (!r) return; TS = r; if (!quiet && r['new'] && r['new'].length) toast('새 칭호를 얻었습니다 — ' + r['new'].map(function (x) { return x.n; }).join(', ')); return r; }).catch(function () { return null; });
+  }
+  function tierCls(t) { return 'tr' + (t || 1); }
+  function titleGrid(owned, stats, pick, mine) {
+    var T = window.WS_TITLES; if (!T) return '';
+    var n = Object.keys(owned || {}).length;
+    return T.GROUPS.map(function (g) {
+      var ks = T.LIST.filter(function (t) { return t.g === g; }); if (!ks.length) return '';
+      return '<details class="tl-d"><summary class="tl-g">' + esc(g) + ' <small>' + ks.filter(function (t) { return owned[t.k]; }).length + '/' + ks.length + '</small></summary><div class="tl">' + ks.map(function (t) {
+        var on = !!owned[t.k], pg = '';
+        if (!on && stats && stats[t.st] != null) pg = '<i class="pg"><b style="width:' + Math.max(0, Math.min(100, Math.round(stats[t.st] / t.t * 100))) + '%"></b></i>';
+        return '<button type="button" class="tt ' + tierCls(t.tier) + (on ? ' on' : '') + (pick === t.k ? ' cur' : '') + '"' + (mine && on ? ' data-pick="' + t.k + '"' : ' tabindex="-1"') + ' title="' + esc(t.n) + '"><span class="st" aria-label="어려움 ' + t.tier + '">' + new Array(t.tier + 1).join('★') + '</span><b>' + esc(t.n) + '</b><small>' + esc(cond(t)) + '</small>' + pg + '</button>';
+      }).join('') + '</div></details>';
+    }).join('');
+  }
+  function cond(t) {
+    var M = { total: '모든 서비스 기록', svc1: '기록 1개 이상인 서비스', svc10: '기록 10개를 넘긴 서비스', svc100: '기록 100개를 넘긴 서비스', rec_days: '기록한 날', rec_streak: '연속으로 기록한 날', combo_days: '하루 세 곳에 기록한 날', all6: '하루 여섯 곳에 기록한 날', att_days: '공방 출석', att_streak: '연속 출석', owned: '모은 꾸밈', hearts: '받은 하트', visits: '받은 방문', followers: '나를 이웃으로 맺은 사람', guest: '받은 방명록', hearts_given: '누른 하트', neighbors_given: '맺은 이웃', visited: '들른 공방', ws_open: '공방 열기', status: '오늘의 한마디 올리기' };
+    if (t.st.indexOf('svc_') === 0) return t.g + ' 기록 ' + num(t.t) + '개';
+    var u = /days|streak|att/.test(t.st) ? '일' : /svc1|svc10|svc100|visited/.test(t.st) ? '곳' : /followers/.test(t.st) ? '명' : /ws_open|status/.test(t.st) ? '' : '개';
+    return M[t.st] + (u || t.t > 1 ? ' ' + num(t.t) + u : '');
+  }
+  function titlesOf(pub) {
+    rpc('ds_titles_of', { p_pub: pub }).then(function (r) {
+      if (!r || !r.ok) return toast('칭호를 볼 수 없습니다', true);
+      var n = Object.keys(r.owned || {}).length, T = window.WS_TITLES;
+      modal('<h3>' + esc(r.owner) + '님의 칭호 <small>' + n + '/' + (T ? T.LIST.length : 100) + '</small></h3><div style="max-height:62vh;overflow:auto">' + titleGrid(r.owned || {}, null, r.pick, false) + '</div><div class="row"><button type="button" class="btn" data-x="close">닫기</button></div>', function () {});
+    }).catch(function () { toast('불러오지 못했습니다', true); });
+  }
   function photo() {
     if (!S.stage) return; var src = S.stage.png(4), c = document.createElement('canvas'), pad = 40; c.width = src.width + pad * 2; c.height = src.height + pad * 2 + 60;
     var g = c.getContext('2d'), cs = getComputedStyle(document.body), bgc = cs.getPropertyValue('--surf') || cs.backgroundColor, ink = cs.getPropertyValue('--ink') || cs.color;
@@ -139,6 +171,7 @@
     }, 'image/png');
   }
   function bindSocial() {
+    var tb = $('ws-ttl'); if (tb) tb.onclick = function () { if (S.visit) return titlesOf(S.visit.pub); S.tab = 'mine'; go('mine'); setTimeout(function () { var t = $('ws-titles'); if (t) t.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60); };
     var ph = $('ws-photo'); if (ph) ph.onclick = photo;
     var ht = $('ws-heart'); if (ht) ht.onclick = function () { ht.disabled = true; rpc('ds_ws_heart', { p_pub: S.visit.pub }).then(function (r) { ht.disabled = false; if (!r || !r.ok) return toast(why(r), true); S.visit.hearted = r.on; S.visit.hearts = r.hearts; $('ws-soc').outerHTML = socialLine(S.visit, false); bindSocial(); if (r.on) { S.stage.emote(S.play ? 'me' : 'av', 'heart'); toast('하트를 보냈습니다'); } }).catch(function () { ht.disabled = false; toast('보내지 못했습니다', true); }); };
     var nb = $('ws-nb'); if (nb) nb.onclick = function () { nb.disabled = true; rpc('ds_ws_neighbor', { p_pub: S.visit.pub }).then(function (r) { nb.disabled = false; if (!r || !r.ok) return toast(why(r), true); S.visit.neighbor = r.on; $('ws-soc').outerHTML = socialLine(S.visit, false); bindSocial(); toast(r.on ? '이웃이 되었습니다. 「둘러보기 → 내 이웃」에서 바로 찾아갈 수 있습니다' : '이웃을 끊었습니다'); }).catch(function () { nb.disabled = false; toast('바꾸지 못했습니다', true); }); };
@@ -362,6 +395,9 @@
       + '<div class="ws-sec" data-ds-new="2026-11-14"><h2>출석</h2><div class="ws-att">' + [1, 2, 3, 4, 5, 6, 7].map(function (i) { return '<i class="' + (att && i <= ((att - 1) % 7) + 1 ? 'on' : '') + '">' + i + '</i>'; }).join('') + '</div><p class="ws-note">' + (S.me.attended ? '오늘 출석했습니다 · ' : '') + '연속 ' + att + '일 · 공방을 열면 하루 한 번 출석하고 크레딧을 받습니다. 7일 연속마다 보너스가 있습니다.</p></div>'
       + '<div class="ws-sec" data-ds-new="2026-11-14"><h2>도감 <small>' + have + '/' + sell.length + ' (' + Math.round(have / sell.length * 100) + '%)</small></h2><ul class="ws-dex">' + dex + '</ul>'
       + '<p class="ws-note">칭호 「' + esc(title(Object.assign({ owned_n: have }, S.me.social || {}))) + '」 · 꾸밈을 모으고, 이웃이 들르고 하트를 누를수록 칭호가 올라갑니다.</p></div>';
+    var T = window.WS_TITLES;
+    extra += '<div class="ws-sec" id="ws-titles" data-ds-new="2026-11-14"><h2>기록 칭호 <small>' + (TS ? Object.keys(TS.owned || {}).length : 0) + '/' + (T ? T.LIST.length : 100) + '</small></h2><p class="ws-note">여섯 서비스의 기록과 공방 활동으로 얻습니다. ★이 많을수록 어렵습니다. 얻은 칭호를 누르면 대표 칭호가 되어 이웃에게 보입니다.</p><div id="ws-tl">' + (TS ? titleGrid(TS.owned || {}, TS.stats, TS.pick, true) : '<p class="ws-note">불러오는 중…</p>') + '</div></div>'
+      + '<div class="ws-sec" data-ds-new="2026-11-14"><h2>다녀간 이웃</h2><p class="ws-note">최근 30일 동안 들러 준 이웃에게 고마움을 전할 수 있습니다(이웃마다 하루 한 번).</p><ul class="ws-vis" id="ws-vis"><li class="ws-note">불러오는 중…</li></ul></div>';
     el.innerHTML = extra + kitHtml + '<p class="ws-note">물건을 누르면 그 서비스로 바로 갑니다. 금고는 가계부, 반려동물 집과 반려동물은 반려동물, 책상은 이력서, 운동 기구는 운동, 우편함은 경조사, 계산대는 매출·손익입니다. 아바타를 누르면 모습을 바꿀 수 있습니다.</p>'
       + '<div class="ws-sec"><h2>공방 설정</h2><input class="ws-in" id="ws-nm" maxlength="20" value="' + esc(p.name || '') + '" placeholder="공방 이름">'
       + '<div class="ws-chips" id="ws-tth">' + C.THEMES.map(function (t) { return '<button type="button" data-tt="' + t.k + '" aria-pressed="' + (t.k === p.theme) + '">' + esc(t.n) + '</button>'; }).join('') + '</div>'
@@ -370,6 +406,16 @@
       + '<button type="button" class="btn pri" id="ws-setsave" style="margin-top:6px">설정 저장</button></div>'
       + (S.me.admin ? '<div class="ws-sec"><h2>슈퍼어드민</h2><p class="ws-note">전용 아이템은 상점의 「슈퍼어드민 전용」과 꾸미기·아바타에 보입니다.</p></div>' : '');
     var tth = p.theme;
+    if (!TS) titlesSync(true).then(function () { if (S.tab === 'mine' && !S.visit && $('ws-tl')) $('ws-tl').innerHTML = titleGrid(TS ? TS.owned : {}, TS && TS.stats, TS && TS.pick, true); });
+    $('ws-tl').onclick = function (e) { var b = e.target.closest('[data-pick]'); if (!b) return; var k = b.getAttribute('data-pick'), nk = TS && TS.pick === k ? null : k;
+      rpc('ds_titles_pick', { p_key: nk }).then(function (r) { if (!r || !r.ok) return toast(why(r), true); TS.pick = nk; S.me.social = S.me.social || {}; S.me.social.title = nk; $('ws-tl').innerHTML = titleGrid(TS.owned, TS.stats, nk, true); var so = $('ws-soc'); if (so) { so.outerHTML = socialLine(S.me.social, true); bindSocial(); } toast(nk ? '대표 칭호를 바꿨습니다' : '대표 칭호를 내렸습니다'); }).catch(function () { toast('바꾸지 못했습니다', true); }); };
+    rpc('ds_ws_visitors').then(function (list) {
+      var ul = $('ws-vis'); if (!ul) return; list = list || [];
+      var P = window.WS_PLAY;
+      ul.innerHTML = list.length ? list.map(function (v) { return '<li><span class="who">' + (v.pub ? '<a href="?v=' + esc(v.pub) + '">' + esc(v.who) + '</a>' : esc(v.who)) + ' <small>' + esc(String(v.day).slice(5).replace('-', '/')) + '</small></span>' + (v.thanked ? '<em>오늘 고마움을 전했습니다</em>' : '<span class="tk">' + (P ? P.TREAT.map(function (t) { return '<button type="button" data-th="' + esc(v.id) + '" data-k="' + t[0] + '" aria-label="' + esc(v.who) + '님께 ' + t[1] + ' 보내기" title="' + t[1] + '">' + P.ico(t[5]) + '</button>'; }).join('') : '') + '</span>') + '</li>'; }).join('') : '<li class="ws-note">아직 다녀간 이웃이 없습니다.</li>';
+      ul.onclick = function (e) { var b = e.target.closest('[data-th]'); if (!b) return; b.disabled = true;
+        rpc('ds_ws_thank', { p_id: b.getAttribute('data-th'), p_kind: b.getAttribute('data-k') }).then(function (r) { if (!r || !r.ok) { b.disabled = false; return toast(r && r.why === 'already' ? '오늘은 이미 고마움을 전했습니다' : why(r), true); } var li = b.closest('li'); li.querySelector('.tk').outerHTML = '<em>고마움을 전했습니다</em>'; toast('고마움을 전했습니다. 이웃에게 알림이 갑니다'); }).catch(function () { b.disabled = false; toast('보내지 못했습니다', true); }); };
+    }).catch(function () { var ul = $('ws-vis'); if (ul) ul.innerHTML = '<li class="ws-note">불러오지 못했습니다.</li>'; });
     $('ws-stf').addEventListener('submit', function (e) {
       e.preventDefault(); var t = $('ws-stt').value.trim();
       if (t && window.DS_GUARD) { var g = DS_GUARD.screen([t]); if (!g.ok || (DS_GUARD.hasMore && DS_GUARD.hasMore(t))) return toast(g.message || DS_GUARD.MSG_BAD, true); }
@@ -490,7 +536,7 @@
     return load().then(function () {
       var v = q('v'), t = q('tab'); if (t && TABS.some(function (x) { return x[0] === t; })) S.tab = t;
       if (v) return openVisit(v);
-      render(); inbox();
+      render(); inbox(); titlesSync(false);
     }).catch(function (e) {
       var msg = String(e && (e.message || e.code) || '');
       $('app').innerHTML = '<div class="ws-top"><h1>공방</h1></div><p class="ws-note">' + (/ds_ws_me|function|PGRST202|404/i.test(msg) ? '공방을 준비하고 있습니다. 곧 열립니다.' : '불러오지 못했습니다. 잠시 뒤 다시 열어 주시길 바랍니다.') + '</p><p><a class="btn" href="/">홈으로</a></p>';

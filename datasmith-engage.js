@@ -191,6 +191,8 @@
     Promise.resolve(sb.rpc('ds_rec_add', { p_service: SVC })).then(function (r) {
       if (!r || r.error) { if (r && r.error && /does not exist|not find|PGRST202|42883/i.test(String(r.error.message || r.error.code || ''))) recDead = true; return; }
       var d = r.data; if (!d || !d.counted) return;
+      /* 기록 칭호(sql/1153): 셀 때마다 새로 얻은 칭호가 있는지 확인 */
+      Promise.resolve(sb.rpc('ds_titles_sync')).then(function (t) { var nw = t && !t.error && t.data && t.data['new']; if (nw && nw.length) setTimeout(function () { recToast('<b>새 칭호</b> ' + nw.map(function (x) { return esc(x.n); }).join(', ') + '<br><small>홈 공방의 「기록 칭호」에서 대표 칭호로 고를 수 있습니다</small>'); }, d.earned && d.earned.length ? 3400 : 0); }, function () {});
       if (d.earned && d.earned.length) { recToast(d.earned.map(function (e) { return '<b>+' + won(e.amount) + ' 크레딧</b> ' + esc(e.why); }).join('<br>') + '<br><small>홈 공방 상점에서 쓸 수 있습니다</small>'); load().then(function (ok) { if (ok) drawChip(); }); return; }
       if (d.next && d.next <= 3) recToast('기록 +1 · 다음 보상까지 <b>' + d.next + '개</b>');
     }, function () {});
