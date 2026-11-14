@@ -98,7 +98,7 @@ begin
       consent_ver = excluded.consent_ver, consent_at = excluded.consent_at, starter = excluded.starter, status = excluded.status, status_at = excluded.status_at, visits = excluded.visits, demo = true, updated_at = excluded.updated_at;
     insert into public.ds_ws_demo(user_id, role, layout, avatar, title, items) values (u, d->>'role', public._ds_demo_layout(d->>'theme'), d->'avatar', d->>'title', array(select jsonb_array_elements_text(d->'items')))
     on conflict (user_id) do update set role = excluded.role, layout = excluded.layout, avatar = excluded.avatar, title = excluded.title, items = excluded.items;
-    insert into public.ds_ws_owned(user_id, item, qty, src) select u, q.it, 1, 'starter' from unnest(public._ds_ws_kit(d->>'theme')) as q(it) on conflict (user_id, item) do update set qty = greatest(public.ds_ws_owned.qty, 1);
+    insert into public.ds_ws_owned(user_id, item, qty, src) select u, q.it, case when public._ds_ws_it(q.it)->>2 = 'floor' then 49 else 1 end, 'starter' from unnest(public._ds_ws_kit(d->>'theme')) as q(it) on conflict (user_id, item) do update set qty = greatest(public.ds_ws_owned.qty, excluded.qty);
     insert into public.ds_ws_owned(user_id, item, qty, src) select u, q.it, 1, 'gift' from jsonb_array_elements_text(d->'items') as q(it) on conflict (user_id, item) do update set qty = greatest(public.ds_ws_owned.qty, 1);
     insert into public.datasmith_entitlements(user_id, service_key, source, expires_at, note) select u, x.svk, 'admin', now() + interval '60 days', '촬영용 데모 계정' from unnest(sv) as x(svk)
     on conflict (user_id, service_key) do update set expires_at = case when public.datasmith_entitlements.expires_at is null then null else greatest(public.datasmith_entitlements.expires_at, excluded.expires_at) end;
@@ -158,7 +158,8 @@ begin
   update public.ds_ws_profile set layout = dm.layout, avatar = dm.avatar, title = dm.title, is_public = true, updated_at = now() where user_id = me;
   /* 촬영 중에 산 물건은 내려놓음(처음 받은 기본 세트와 아바타 옷은 그대로) */
   delete from public.ds_ws_owned where user_id = me and src = 'buy' and item <> all(dm.items) and item <> all(public._ds_ws_kit(th));
-  update public.ds_ws_owned set qty = 1 where user_id = me and qty > 1 and (item = any(dm.items) or item = any(public._ds_ws_kit(th)));
+  update public.ds_ws_owned w set qty = case when public._ds_ws_it(w.item)->>2 = 'floor' and w.item = any(public._ds_ws_kit(th)) then 49 else 1 end
+   where w.user_id = me and (w.item = any(dm.items) or w.item = any(public._ds_ws_kit(th)));
   /* 경조사 첫 기록 장면을 다시 찍을 수 있게 */
   update public.ds_rec_progress set total = 0, paid = 0, day = null, day_n = 0, last_at = null where user_id = me and svc = 'envelope';
   delete from public.ds_rec_days where user_id = me and day = td;
