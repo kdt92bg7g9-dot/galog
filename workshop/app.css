@@ -8,9 +8,15 @@
 .ws-stage{position:relative;display:flex;justify-content:center;background:var(--surf);border:1px solid var(--hair);border-radius:18px;padding:10px 6px;overflow:hidden;touch-action:manipulation}
 .ws-stage canvas{display:block}
 .ws-lbls{position:absolute;inset:0;pointer-events:none}
-.ws-lbl{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;min-height:28px;padding:0 9px;border-radius:8px;border:1px solid var(--hair2);background:var(--bg);color:var(--ink);font:inherit;font-size:11.5px;font-weight:700;white-space:nowrap;cursor:pointer;box-shadow:0 2px 0 var(--hair2)}
+.ws-lbl{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;width:32px;height:32px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}
+.ws-lbl i{display:block;width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px var(--surf),0 0 0 4px var(--c);transition:transform .2s}
+.ws-lbl[aria-pressed=true] i{transform:scale(1.35)}
+.ws-lbls{z-index:3}
+.ws-tip{position:absolute;transform:translate(-50%,calc(-100% - 14px));pointer-events:auto;width:max-content;padding:9px 14px;border-radius:12px;background:var(--ink);color:var(--surf);border:0;font:inherit;text-align:left;cursor:pointer;box-shadow:0 8px 20px -8px var(--hair2)}
+.ws-tip b{display:block;font-size:14px;font-weight:800}.ws-tip small{display:block;font-size:11.5px;opacity:.75;margin-top:1px}
+.ws-tip:after{content:"";position:absolute;bottom:-6px;left:50%;margin-left:-6px;border:6px solid transparent;border-top-color:var(--ink);border-bottom:0}
 .ws-lbls.ed .ws-lbl{pointer-events:none}
-.ws-lbl.off{opacity:.5;color:var(--mid);cursor:not-allowed}
+.ws-lbl.off i{opacity:.45}
 .ws-lbl:focus-visible,.ws-tabs button:focus-visible,.ws-card:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .ws-tabs{display:flex;gap:6px;overflow-x:auto;padding:12px 0 8px;scrollbar-width:none}.ws-tabs::-webkit-scrollbar{display:none}
 .ws-tabs button{flex:none;min-height:42px;padding:0 15px;border:1px solid var(--hair2);background:var(--surf);color:var(--ink);border-radius:999px;cursor:pointer;font:inherit;font-size:13.5px;font-weight:600;white-space:nowrap}

@@ -95,7 +95,7 @@
   function go(t) {
     if (S.tab === 'edit' && t !== 'edit' && S.dirty) { if (!confirm('꾸민 것을 저장하지 않았습니다. 저장하지 않고 나가시겠습니까?')) return; S.lay = clone(S.me.profile.layout); S.av = clone(S.me.profile.avatar || C.DEFAULT_AV); S.dirty = false; S.stage.set(S.lay, S.av); }
     if (S.tab === 'avatar' && t !== 'avatar' && S.dirty) { S.av = clone(S.me.profile.avatar || C.DEFAULT_AV); S.dirty = false; S.stage.setAvatar(S.av); }
-    S.tab = t; S.pick = null; S.sel = -1; S.moving = false;
+    S.tab = t; S.pick = null; S.sel = -1; S.moving = false; S.lsel = '';
     $('ws-tabs').querySelectorAll('[data-tab]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-tab') === t)); });
     S.stage.setEdit(t === 'edit'); S.stage.setGrid(t === 'edit'); S.stage.select(-1); S.stage.setGhost(null);
     editHint(t === 'edit');
@@ -187,19 +187,24 @@
     var nb = $('ws-nb'); if (nb) nb.onclick = function () { nb.disabled = true; rpc('ds_ws_neighbor', { p_pub: S.visit.pub }).then(function (r) { nb.disabled = false; if (!r || !r.ok) return toast(why(r), true); S.visit.neighbor = r.on; $('ws-soc').outerHTML = socialLine(S.visit, false); bindSocial(); toast(r.on ? '이웃이 되었습니다. 「둘러보기 → 내 이웃」에서 바로 찾아갈 수 있습니다' : '이웃을 끊었습니다'); }).catch(function () { nb.disabled = false; toast('바꾸지 못했습니다', true); }); };
   }
   /* 이름표는 한 번만 만들고 자리만 옮깁니다 — iPhone 은 손가락이 닿은 사이 단추가 새로 그려지면 그 누름을 무시합니다 */
+  var DOT = { asset: '#8FBFE3', pet: '#7FD1B9', cv: '#C0CE7A', workout: '#F0A58F', envelope: '#D79AAE', business: '#E8B04B', cal: '#C3B4F2', community: '#C3B4F2', diary: '#C3B4F2', pc: '#C3B4F2', memo: '#F7E08A' };
+  function lpick(k) { if (S.tab === 'edit') return; if (S.lsel === k) { S.lsel = ''; labels(); return openSvc(k); } S.lsel = k; labels(); }
   function labels() {
     var box = $('ws-lbls'); if (!box || !S.stage) return;
     /* 꾸미기 화면에서도 이름표를 보여 줍니다(누르기는 막음) — 추천 배치에서 이름표가 겹치는지 바로 보이게(대표 지시 2026-11-14) */
     var ed = S.tab === 'edit'; box.classList.toggle('ed', ed);
     var a = S.stage.anchors(), cv = $('ws-stage').querySelector('canvas'), off = cv.offsetLeft;
-    var sig = (ed ? 'e' : '') + a.map(function (x) { return x.s + (x.off ? '0' : '1'); }).join(',');
+    var sig = (ed ? 'e' : '') + (S.lsel || '') + a.map(function (x) { return x.s + (x.off ? '0' : '1'); }).join(',');
     if (box._sig !== sig || box.children.length !== a.length) {
       box._sig = sig;
-      box.innerHTML = a.map(function (x) { return '<button type="button" class="ws-lbl' + (x.off && !S.visit ? ' off' : '') + '" data-svc="' + x.s + '"' + (x.off && !S.visit ? ' aria-disabled="true" title="지금 플랜에서 쓸 수 없는 서비스입니다"' : '') + '>' + esc(SVCN[x.s]) + '</button>'; }).join('');
-      box.onclick = function (e) { var b = e.target.closest('[data-svc]'); if (b) openSvc(b.getAttribute('data-svc')); };
+      /* 이름표 대신 색 점(대표 지시 2026-11-15 B안 — 홈과 같은 방식): 누르면 이름 말풍선, 한 번 더 누르면 열림 */
+      box.innerHTML = a.map(function (x) { var off2 = x.off && !S.visit; return '<button type="button" class="ws-lbl' + (off2 ? ' off' : '') + '" data-pick="' + x.s + '" aria-pressed="' + (S.lsel === x.s) + '" aria-label="' + esc(SVCN[x.s]) + (off2 ? ' — 지금 플랜에서 쓸 수 없습니다' : '') + '" style="--c:' + (DOT[x.s] || 'var(--ink)') + '"><i aria-hidden="true"></i></button>'; }).join('')
+        + (S.lsel && !ed ? '<button type="button" class="ws-tip" data-svc="' + S.lsel + '"><b>' + esc(SVCN[S.lsel] || '') + '</b><small>' + (S.visit ? '이웃 공방의 물건입니다' : a.some(function (x) { return x.s === S.lsel && x.off; }) ? '지금 플랜에서 쓸 수 없습니다' : '한 번 더 누르면 열립니다') + '</small></button>' : '');
+      box.onclick = function (e) { var b = e.target.closest('[data-svc]'); if (b) { var k = b.getAttribute('data-svc'); S.lsel = ''; labels(); return openSvc(k); } var d = e.target.closest('[data-pick]'); if (d) lpick(d.getAttribute('data-pick')); };
     }
     var bs = box.children;
-    for (var i = 0; i < a.length; i++) { var l = (a[i].x + off).toFixed(0) + 'px', t = (a[i].y + cv.offsetTop).toFixed(0) + 'px'; if (bs[i].style.left !== l) bs[i].style.left = l; if (bs[i].style.top !== t) bs[i].style.top = t; }
+    for (var i = 0; i < a.length; i++) { var l = (a[i].x + off).toFixed(0) + 'px', t = (a[i].y + cv.offsetTop + 8).toFixed(0) + 'px'; if (bs[i].style.left !== l) bs[i].style.left = l; if (bs[i].style.top !== t) bs[i].style.top = t;
+      if (a[i].s === S.lsel && bs[a.length]) { var tp = bs[a.length]; tp.style.left = l; tp.style.top = t; tp.style.marginLeft = '0px'; var br = $('ws-stage').getBoundingClientRect(), tr = tp.getBoundingClientRect(), dx = 0; if (tr.right > br.right - 6) dx = br.right - 6 - tr.right; if (tr.left + dx < br.left + 6) dx = br.left + 6 - tr.left; if (dx) tp.style.marginLeft = dx.toFixed(0) + 'px'; } }
   }
   /* 이 계정이 쓸 수 없는 서비스(플랜·관리자 중지)는 회색으로 두고 누르지 못하게 합니다 — 홈 목록과 같은 기준 */
   var LOCK = null;
@@ -226,7 +231,8 @@
     if (S.tab !== 'edit') {
       if (!h) return;
       if (h.type === 'avatar') { if (!S.visit) go('avatar'); else { var vs = $('ws-vit'); if (vs) { vs.closest('.ws-sec').scrollIntoView({ behavior: 'smooth', block: 'start' }); toast(S.visit.owner + '님이 쓴 물건과 옷입니다'); } else toast(S.visit.owner + '님의 아바타입니다'); } return; }
-      if (h.type === 'item' && h.d) { if (S.visit && !h.d.s && h.d.p && !h.d.a) return visitBuy(h.d.k); if (h.d.s) return openSvc(h.d.s); if (h.d.walk) return S.visit ? toast('이웃 공방의 ' + h.d.n + '입니다') : openSvc('pet'); toast(h.d.n); return; }
+      if (h.type === 'item' && h.d) { if (S.visit && !h.d.s && h.d.p && !h.d.a) return visitBuy(h.d.k); if (h.d.s) return lpick(h.d.s); if (h.d.walk) return S.visit ? toast('이웃 공방의 ' + h.d.n + '입니다') : lpick('pet'); toast(h.d.n); return; }
+      if (S.lsel) { S.lsel = ''; labels(); }
       if (h.type === 'player') return;
       if (h.type === 'tile') { if (S.play) S.play.walk(h.x, h.y); else if (S.stage.walkTo) S.stage.walkTo(h.x, h.y); }   /* 빈 칸을 누르면 아바타가 걸어감 */
       return;
