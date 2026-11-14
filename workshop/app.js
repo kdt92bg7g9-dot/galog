@@ -221,8 +221,8 @@
   function tap(h) {
     if (S.tab !== 'edit') {
       if (!h) return;
-      if (h.type === 'avatar') { if (!S.visit) go('avatar'); else toast(S.visit.owner + '님의 아바타입니다'); return; }
-      if (h.type === 'item' && h.d) { if (h.d.s) return openSvc(h.d.s); if (h.d.walk) return S.visit ? toast('이웃 공방의 ' + h.d.n + '입니다') : openSvc('pet'); toast(h.d.n); return; }
+      if (h.type === 'avatar') { if (!S.visit) go('avatar'); else { var vs = $('ws-vit'); if (vs) { vs.closest('.ws-sec').scrollIntoView({ behavior: 'smooth', block: 'start' }); toast(S.visit.owner + '님이 쓴 물건과 옷입니다'); } else toast(S.visit.owner + '님의 아바타입니다'); } return; }
+      if (h.type === 'item' && h.d) { if (S.visit && !h.d.s && h.d.p && !h.d.a) return visitBuy(h.d.k); if (h.d.s) return openSvc(h.d.s); if (h.d.walk) return S.visit ? toast('이웃 공방의 ' + h.d.n + '입니다') : openSvc('pet'); toast(h.d.n); return; }
       if (h.type === 'player') return;
       if (h.type === 'tile') { if (S.play) S.play.walk(h.x, h.y); else if (S.stage.walkTo) S.stage.walkTo(h.x, h.y); }   /* 빈 칸을 누르면 아바타가 걸어감 */
       return;
@@ -278,11 +278,47 @@
     else msg = S.dirty ? '바뀐 것을 저장해 주시길 바랍니다' : '아래에서 물건을 고르거나, 놓인 물건을 누르시길 바랍니다';
     b.innerHTML = '<span class="grow">' + msg + '</span>' + acts + (S.dirty ? '<button type="button" class="btn" data-e="undo">되돌리기</button>' : '') + '<button type="button" class="btn pri" data-e="save"' + (S.dirty ? '' : ' disabled') + '>저장</button>';
   }
+  /* 공방 추천 배치(대표 지시 2026-11-14): 가진 바닥·물건만으로 길 모양과 자리를 골라 놓습니다. 누를 때마다 다른 배치 */
+  var LPAT = [
+    ['십자 길', function (x, y) { return x === 3 || y === 3; }],
+    ['둘레 산책길', function (x, y) { return (x === 1 || x === 5) && y >= 1 && y <= 5 || (y === 1 || y === 5) && x >= 1 && x <= 5; }],
+    ['대각선 길', function (x, y) { return x === y || x === y + 1; }],
+    ['광장', function (x, y) { return x >= 2 && x <= 4 && y >= 2 && y <= 4; }],
+    ['바둑판', function (x, y) { return (x + y) % 2 === 0; }],
+    ['굽은 길', function (x, y) { return (y === 3 && x <= 3) || (x === 3 && y <= 3) || (y === 1 && x >= 3); }]
+  ];
+  var lastPat = -1;
+  function suggestLayout() {
+    var used = {}; S.lay.fl.forEach(function (k) { used[k] = (used[k] || 0) + 1; });
+    function allow(k) { return Math.max(cap(k), used[k] || 0); }
+    var fls = C.ITEMS.filter(function (d) { return d.c === 'floor' && allow(d.k) > 0; });
+    var pi; do { pi = Math.floor(Math.random() * LPAT.length); } while (pi === lastPat && LPAT.length > 1); lastPat = pi;
+    var P = LPAT[pi], path = []; for (var y = 0; y < 7; y++) for (var x = 0; x < 7; x++) if (P[1](x, y)) path.push(y * 7 + x);
+    var mains = fls.filter(function (d) { return allow(d.k) >= 49 - path.length; }), main = mains[Math.floor(Math.random() * mains.length)] || fls[0];
+    var paths = fls.filter(function (d) { return d.k !== main.k && allow(d.k) >= path.length; }), pf = paths.length ? paths[Math.floor(Math.random() * paths.length)] : main;
+    var fl = []; for (var i = 0; i < 49; i++) fl.push(path.indexOf(i) >= 0 ? pf.k : main.k);
+    /* 서비스 물건 6개와 컴퓨터·달력·게시판은 지금 것 그대로, 나머지는 가진 개수만큼 */
+    var keep = S.lay.it.filter(function (it) { var d = D(it[0]); return d && d.s; }).map(function (it) { return it[0]; });
+    var rest = []; C.ITEMS.forEach(function (d) { if (d.s || d.c === 'floor' || d.c === 'av' || !owns(d.k)) return; var n = Math.min(cap(d.k), d.c === 'pet' ? 2 : 2); for (var j = 0; j < n; j++) rest.push(d.k); });
+    rest.sort(function () { return Math.random() - .5; }); rest = rest.slice(0, 16);
+    var tiles = []; for (var t = 0; t < 49; t++) tiles.push(t);
+    var free = tiles.filter(function (t) { return path.indexOf(t) < 0; }).sort(function () { return Math.random() - .5; });
+    var edge = free.filter(function (t) { var x = t % 7, y = Math.floor(t / 7); return x === 0 || y === 0 || x === 6 || y === 6; }), inner = free.filter(function (t) { return edge.indexOf(t) < 0; });
+    var it = [], taken = {};
+    function take(list) { for (var q = 0; q < list.length; q++) if (!taken[list[q]]) { taken[list[q]] = 1; return list[q]; } for (var r = 0; r < 49; r++) if (!taken[r] && path.indexOf(r) < 0) { taken[r] = 1; return r; } for (var z = 0; z < 49; z++) if (!taken[z]) { taken[z] = 1; return z; } return -1; }
+    keep.forEach(function (k) { var t2 = take(edge.concat(inner)); if (t2 >= 0) it.push([k, t2 % 7, Math.floor(t2 / 7), 0]); });
+    var pets = 0;
+    rest.forEach(function (k) { var d = D(k); if (d.walk) { if (pets >= 3) return; pets++; var pt = path[Math.floor(Math.random() * path.length)] || 24; it.push([k, pt % 7, Math.floor(pt / 7), 0]); return; }
+      var t3 = take(d.c === 'plant' ? edge.concat(inner) : inner.concat(edge)); if (t3 >= 0) it.push([k, t3 % 7, Math.floor(t3 / 7), d.c === 'furn' ? Math.floor(Math.random() * 4) : 0]); });
+    S.lay = { v: 1, fl: fl, it: it }; S.dirty = true; S.sel = -1; S.pick = null; S.lsName = P[0];
+    S.stage.set(S.lay, S.av); S.stage.select(-1); S.stage.setGhost(null); if (S.stage.refresh) S.stage.refresh();
+    return P[0];
+  }
   function viewEdit(el) {
     var cats = ECATS.map(function (c) { return '<button type="button" data-ec="' + c[0] + '" aria-pressed="' + (S.cat === c[0]) + '">' + c[1] + '</button>'; }).join('');
     var list = C.ITEMS.filter(function (d) { return d.c === S.cat && owns(d.k) && (S.cat !== 'theme' || true); });
     if (S.cat === 'theme') list.sort(function (a, b) { return (a.t === S.me.profile.theme ? 0 : 1) - (b.t === S.me.profile.theme ? 0 : 1); });
-    el.innerHTML = '<div class="ws-bar" id="ws-ebar"></div><div class="ws-chips" id="ws-ec">' + cats + '</div>'
+    el.innerHTML = '<div class="ws-bar" id="ws-ebar"></div><div class="ws-sug ws-lsug" data-ds-new="2026-11-14"><button type="button" class="btn pri" data-e="lsug">추천 배치</button><small id="ws-lsn">' + (S.lsName ? '「' + esc(S.lsName) + '」 · 다시 누르면 다른 배치' : '가진 물건으로 어울리게 놓아 드립니다. 마음에 들면 「저장」을 누르시길 바랍니다') + '</small></div><div class="ws-chips" id="ws-ec">' + cats + '</div>'
       + (list.length ? '<div class="ws-grid" id="ws-inv">' + list.map(function (d) {
         var c = d.s ? '' : d.c === 'floor' ? flUsed(d.k, -1) + '/' + cap(d.k) + '칸' : placed(d.k) + '/' + cap(d.k);
         return '<button type="button" class="ws-card" data-k="' + d.k + '" aria-pressed="' + (S.pick === d.k) + '">' + (d.a ? '<span class="adm">전용</span>' : '') + '<img alt="" src="' + E.thumb(d.k) + '"><b>' + esc(d.n) + '</b><small>' + (c ? '놓음 ' + c : d.s ? SVCN[d.s] : '칠하기') + '</small></button>';
@@ -293,6 +329,7 @@
       var c = e.target.closest('[data-ec]'); if (c) { S.cat = c.getAttribute('data-ec'); S.pick = null; S.stage.setGhost(null); return body(); }
       var k = e.target.closest('[data-k]'); if (k) { var key = k.getAttribute('data-k'); S.pick = S.pick === key ? null : key; S.pickR = 0; S.sel = -1; S.moving = false; S.stage.select(-1); if (!S.pick) S.stage.setGhost(null); else showStage(); el.querySelectorAll('[data-k]').forEach(function (x) { x.setAttribute('aria-pressed', String(x.getAttribute('data-k') === S.pick)); }); return bar(); }
       var a = e.target.closest('[data-e]'); if (!a) return; var w = a.getAttribute('data-e');
+      if (w === 'lsug') { var nm = suggestLayout(); var sn = $('ws-lsn'); if (sn) sn.textContent = '「' + nm + '」 · 다시 누르면 다른 배치'; bar(); return toast('「' + nm + '」 배치로 놓았습니다. 마음에 들면 저장하시길 바랍니다'); }
       if (w === 'toshop') { e.preventDefault(); S.shop = S.cat === 'pet' || S.cat === 'svc' || S.cat === 'floor' ? S.cat : S.cat; return go('shop'); }
       if (w === 'unpick') { S.pick = null; S.stage.setGhost(null); el.querySelectorAll('[data-k]').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); }); return bar(); }
       if (w === 'fillall' && S.pick) { if (cap(S.pick) < 49) return toast('전체 깔기에는 49칸이 필요합니다. 지금 ' + cap(S.pick) + '칸 — 상점에서 ' + (49 - cap(S.pick)) + '칸 더 구매하시길 바랍니다', true); for (var fi = 0; fi < 49; fi++) S.lay.fl[fi] = S.pick; S.dirty = true; S.stage.refresh(); toast('바닥 전체를 깔았습니다. 마음에 들면 저장하시길 바랍니다'); return bar(); }
@@ -382,7 +419,7 @@
       + (cat === 'admin' ? '<p class="ws-note">최고관리자에게만 주어지는 아이템입니다. 구매할 수도, 선물할 수도 없습니다.</p>' : '')
       + '<div class="ws-grid">' + (cat === 'admin' ? adm : list).map(function (d) {
         var own = owns(d.k), n = S.me.owned[d.k] | 0;
-        return '<button type="button" class="ws-card" data-buy="' + d.k + '">' + (d.a ? '<span class="adm">전용</span>' : n ? '<span class="own">' + n + (d.c === 'floor' ? '칸' : '개') + '</span>' : '') + '<img alt="" src="' + E.thumb(d.k, d.c === 'av' ? S.av : null) + '"><b>' + esc(d.n) + '</b><small>' + (d.a ? '받음' : !d.p ? '무료' : own && (d.c === 'av' || d.c === 'svc') ? '가짐' : d.c === 'floor' ? '한 칸 ' + num(d.p) + ' 크레딧' : num(d.p) + ' 크레딧') + '</small></button>';
+        return '<button type="button" class="ws-card" data-buy="' + d.k + '">' + (d.a ? '<span class="adm">전용</span>' : n ? '<span class="own">' + n + (d.c === 'floor' ? '칸' : d.c === 'pet' ? '마리' : '개') + '</span>' : '') + '<img alt="" src="' + E.thumb(d.k, d.c === 'av' ? S.av : null) + '"><b>' + esc(d.n) + '</b><small>' + (d.a ? '받음' : !d.p ? '무료' : own && (d.c === 'av' || d.c === 'svc') ? '가짐' : d.c === 'floor' ? '한 칸 ' + num(d.p) + ' 크레딧' : num(d.p) + ' 크레딧') + '</small></button>';
       }).join('') + '</div>'
       + '<p class="ws-note" style="margin-top:10px">크레딧은 기록을 모으면 받는 무상 적립금입니다. 서비스마다 기록 10개, 하루에 여러 서비스 함께 기록하기 등으로 받습니다. 현금으로 사거나 바꿀 수 없습니다.</p>';
     el.onclick = function (e) {
@@ -397,12 +434,12 @@
   function buy(k, done) {
     var d = D(k), multi = d.c !== 'av' && d.c !== 'svc', QS = d.c === 'floor' ? [1, 5, 10, 25, 49] : [1, 2, 3, 5, 10], q = d.c === 'floor' ? 10 : 1;
     Promise.resolve(S.sb.rpc('ds_ws_me')).then(function (r) { if (r && !r.error && r.data && typeof r.data.credits === 'number') { S.me.credits = r.data.credits; if (r.data.owned) S.me.owned = r.data.owned; var c = $('app').querySelector('.ws-cred'); if (c) c.outerHTML = credits(); } }).catch(function () {}).then(function () {
-      var unit = d.c === 'floor' ? '칸' : '개', have = S.me.owned[k] | 0;
-      function info() { var cost = d.p * q, after = (S.me.credits | 0) - cost; return '<p class="ws-note">' + (multi ? (d.c === 'floor' ? '한 칸 ' : '하나 ') + num(d.p) + ' 크레딧 × ' + q + unit + ' = <b>' + num(cost) + ' 크레딧</b>' : num(d.p) + ' 크레딧으로 구매하시겠습니까?') + '<br>지금 ' + num(S.me.credits) + ' → 구매 뒤 ' + (after >= 0 ? num(after) : '부족') + (multi && have ? ' · 가진 ' + unit + ' ' + have + ' → ' + (have + q) : '') + '</p>' + (after < 0 ? '<p class="ws-note">크레딧이 부족합니다. 서비스에 기록을 모으면 크레딧을 받습니다.</p>' : ''); }
+      var pet = d.c === 'pet', unit = d.c === 'floor' ? '칸' : pet ? '마리' : '개', have = S.me.owned[k] | 0, VB = pet ? '입양' : '구매';   /* 반려동물은 입양·마리(대표 지시 2026-11-14) */
+      function info() { var cost = d.p * q, after = (S.me.credits | 0) - cost; return '<p class="ws-note">' + (multi ? (d.c === 'floor' ? '한 칸 ' : pet ? '한 마리 ' : '하나 ') + num(d.p) + ' 크레딧 × ' + q + unit + ' = <b>' + num(cost) + ' 크레딧</b>' : num(d.p) + ' 크레딧으로 ' + VB + '하시겠습니까?') + '<br>지금 ' + num(S.me.credits) + ' → ' + VB + ' 뒤 ' + (after >= 0 ? num(after) : '부족') + (multi && have ? ' · 가진 ' + unit + ' ' + have + ' → ' + (have + q) : '') + '</p>' + (after < 0 ? '<p class="ws-note">크레딧이 부족합니다. 서비스에 기록을 모으면 크레딧을 받습니다.</p>' : ''); }
       modal('<h3>' + esc(d.n) + '</h3><div class="ws-pick"><img alt="" src="' + E.thumb(k, d.c === 'av' ? S.av : null) + '"><div id="bq-info">' + info() + '</div></div>'
         + (multi ? '<div class="ws-chips" id="bq" role="group" aria-label="수량">' + QS.map(function (n) { return '<button type="button" data-q="' + n + '" aria-pressed="' + (n === q) + '">' + n + unit + (d.c === 'floor' && n === 49 ? '(전체)' : '') + '</button>'; }).join('') + '</div>' : '')
-        + '<p class="ws-note">구매한 아이템은 환불·현금으로 바꾸기가 되지 않습니다.' + (d.c === 'floor' ? ' 바닥은 깐 칸 수만큼 필요합니다(공방은 49칸).' : '') + '</p>'
-        + '<div class="row"><button type="button" class="btn" data-x="close">닫기</button><button type="button" class="btn pri" data-ok="1">구매</button></div>', function (ov, close) {
+        + '<p class="ws-note">' + (pet ? '입양에 쓴 크레딧은' : '구매한 아이템은') + ' 환불·현금으로 바꾸기가 되지 않습니다.' + (d.c === 'floor' ? ' 바닥은 깐 칸 수만큼 필요합니다(공방은 49칸).' : '') + '</p>'
+        + '<div class="row"><button type="button" class="btn" data-x="close">닫기</button><button type="button" class="btn pri" data-ok="1">' + VB + '</button></div>', function (ov, close) {
         var ok = ov.querySelector('[data-ok]');
         function upd() { ov.querySelector('#bq-info').innerHTML = info(); ok.disabled = (S.me.credits | 0) < d.p * q; }
         var bq = ov.querySelector('#bq'); if (bq) bq.addEventListener('click', function (e) { var b2 = e.target.closest('[data-q]'); if (!b2) return; q = +b2.getAttribute('data-q'); bq.querySelectorAll('[data-q]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b2)); }); upd(); });
@@ -413,9 +450,10 @@
             if (!r || !r.ok) { ok.disabled = false; if (r && typeof r.bal === 'number') S.me.credits = r.bal; return toast(why(r), true); }
             S.me.credits = r.bal; S.me.owned[k] = r.qty; close(); var c = $('app').querySelector('.ws-cred'); if (c) c.outerHTML = credits();
             /* 구매하면 바로 놓거나 입어 볼 수 있게 그 화면으로 */
+            if (S.visit) { toast('「' + d.n + '」를 ' + VB + '했습니다. 내 공방 ' + (d.c === 'av' ? '아바타' : '꾸미기') + '에서 쓸 수 있습니다'); var vi2 = $('ws-vit'); if (vi2) vi2.closest('.ws-sec').outerHTML = visitItemsHtml(S.visit); var vi3 = $('ws-vit'); if (vi3) vi3.onclick = function (e) { var b = e.target.closest('[data-vb]'); if (b) visitBuy(b.getAttribute('data-vb')); }; return; }
             if (d.c === 'av') { toast('「' + d.n + '」를 구매했습니다'); if (S.tab === 'avatar' && done) return done(); S.avk = d.av || S.avk; return go('avatar'); }
             S.cat = d.c; go('edit'); S.pick = k; S.pickR = 0; body(); showStage();
-            toast('「' + d.n + '」 ' + (multi ? (r.added || q) + unit + '을 ' : '') + '구매했습니다. ' + (d.c === 'floor' ? '칠할 칸을 누르거나 「전체 깔기」를 누르시길 바랍니다' : '놓을 칸을 누르시길 바랍니다'));
+            toast('「' + d.n + '」 ' + (multi ? (r.added || q) + unit + (pet ? '를 ' : '을 ') : '') + VB + '했습니다. ' + (d.c === 'floor' ? '칠할 칸을 누르거나 「전체 깔기」를 누르시길 바랍니다' : '놓을 칸을 누르시길 바랍니다'));
           }).catch(function () { ok.disabled = false; toast('구매하지 못했습니다', true); });
         });
       });
@@ -553,6 +591,28 @@
   }
 
   /* ---------- 이웃 공방 놀러 가기 ---------- */
+  /* 이웃 공방에 놓인 물건·아바타 옷 — 눌러서 바로 구매·입양(대표 지시 2026-11-14) */
+  function visitKeys(v) {
+    var seen = {}, out = [];
+    function put(k) { var d = D(k); if (!d || seen[k] || d.a || d.c === 'fx') return; seen[k] = 1; out.push(d); }
+    ((v.layout && v.layout.it) || []).forEach(function (it) { put(it[0]); });
+    ((v.layout && v.layout.fl) || []).forEach(put);
+    var A = v.avatar || {}; Object.keys(A).forEach(function (kk) { if (kk !== 'skin') put('av_' + kk + '_' + A[kk]); });
+    var ORD = ['theme', 'svc', 'furn', 'plant', 'deco', 'pet', 'floor', 'av'];
+    return out.filter(function (d) { return d.p; }).sort(function (a, b) { return ORD.indexOf(a.c) - ORD.indexOf(b.c); });
+  }
+  function visitItemsHtml(v) {
+    var L = visitKeys(v); if (!L.length) return '';
+    return '<div class="ws-sec" data-ds-new="2026-11-14"><h2>이 공방의 물건</h2><p class="ws-note">' + esc(v.owner) + '님이 놓은 물건과 입은 옷입니다. 누르면 바로 구매(반려동물은 입양)할 수 있습니다.</p><div class="ws-grid" id="ws-vit">'
+      + L.map(function (d) { var n = S.me && S.me.owned ? (S.me.owned[d.k] | 0) : 0, single = d.c === 'av' || d.c === 'svc';
+        return '<button type="button" class="ws-card" data-vb="' + d.k + '">' + (n ? '<span class="own">' + (single ? '가짐' : n + (d.c === 'floor' ? '칸' : d.c === 'pet' ? '마리' : '개')) + '</span>' : '') + '<img alt="" src="' + E.thumb(d.k, d.c === 'av' ? v.avatar : null) + '"><b>' + esc(d.n) + '</b><small>' + (n && single ? '가짐' : (d.c === 'floor' ? '한 칸 ' : '') + num(d.p) + ' 크레딧') + '</small></button>'; }).join('') + '</div></div>';
+  }
+  function visitBuy(k) {
+    var d = D(k); if (!d) return; if (!S.me || !S.me.profile || !S.me.profile.layout) return toast('내 공방을 먼저 열어 주시길 바랍니다', true);
+    if (!d.p) return toast('「' + d.n + '」는 무료라 내 공방에서 바로 쓸 수 있습니다');
+    if ((d.c === 'av' || d.c === 'svc') && (S.me.owned[k] | 0) > 0) return toast('이미 가지고 있습니다');
+    buy(k);
+  }
   function viewVisit() {
     var v = S.visit;
     if (!v.ok) { $('app').innerHTML = '<div class="ws-top"><h1>이웃 공방</h1></div><p class="ws-note">' + (v.why === 'private' ? '공개되지 않았거나 없는 공방입니다.' : '불러오지 못했습니다.') + '</p><p><a class="btn" href="/workshop/">내 공방으로</a></p>'; return; }
@@ -562,10 +622,12 @@
       + '<div class="ws-stage" id="ws-stage"><canvas aria-label="이웃 공방 그림"></canvas><div class="ws-lbls" id="ws-lbls"></div></div>'
       + socialLine(v, !!v.mine) + '<div id="ws-play"></div>'
       + '<div class="ws-bar st"><a class="btn" href="/workshop/">내 공방으로</a><a class="btn" href="/workshop/?tab=explore">다른 공방 둘러보기</a>' + (v.mine ? '' : '<button type="button" class="btn pri" id="ws-gift">선물하기</button>') + '</div>'
+      + (v.mine ? '' : visitItemsHtml(v))
       + '<div class="ws-sec"><h2>방명록</h2>' + (v.guest_on ? '<textarea class="ws-in" id="ws-gbt" maxlength="200" placeholder="따뜻한 한마디를 남겨 주시길 바랍니다 (200자까지)"></textarea><button type="button" class="btn pri" id="ws-gbs" style="margin-top:6px">남기기</button>' : '<p class="ws-note">이 공방은 방명록을 받지 않습니다.</p>')
       + '<ul class="ws-gb" id="ws-gbl" style="margin-top:10px">' + (v.guest || []).map(gbItem).join('') + '</ul></div>';
     stageInit($('ws-stage').querySelector('canvas'), v.layout, v.avatar || C.DEFAULT_AV, false);
     bindSocial();
+    var vi = $('ws-vit'); if (vi) vi.onclick = function (e) { var b = e.target.closest('[data-vb]'); if (b) visitBuy(b.getAttribute('data-vb')); };
     var gs = $('ws-gbs'); if (gs) gs.addEventListener('click', function () {
       var tx = $('ws-gbt').value.trim(); if (!tx) return toast('한마디를 적어 주시길 바랍니다', true);
       if (window.DS_GUARD) { var g = DS_GUARD.screen([tx]); if (!g.ok) return toast(g.message, true); if (DS_GUARD.hasMore && DS_GUARD.hasMore(tx)) return toast(DS_GUARD.MSG_BAD, true); }
@@ -622,6 +684,17 @@
       return me;
     });
   }
+  /* 키보드 화살표로 아바타 걷기(대표 지시 2026-11-14) — 글을 쓰는 중이거나 꾸미기 중에는 쓰지 않습니다 */
+  var KEYD = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
+  document.addEventListener('keydown', function (e) {
+    var dv = KEYD[e.key]; if (!dv || e.altKey || e.ctrlKey || e.metaKey || !S.stage || S.tab === 'edit') return;
+    var tg = e.target; if (tg && (tg.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName))) return;
+    if (document.querySelector('.ws-modal')) return;
+    var key = S.play ? (S.visit ? 'me' : 'av') : 'av', p = S.stage.tileOf && S.stage.tileOf(key); if (!p) return;
+    var x = Math.max(0, Math.min(6, p.x + dv[0])), y = Math.max(0, Math.min(6, p.y + dv[1])); if (x === p.x && y === p.y) return;
+    e.preventDefault();
+    if (S.play) S.play.walk(x, y); else if (S.stage.walkTo) S.stage.walkTo(x, y);
+  });
   function boot() {
     return load().then(function () {
       var v = q('v'), t = q('tab'); if (t && TABS.some(function (x) { return x[0] === t; })) S.tab = t;

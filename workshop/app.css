@@ -117,3 +117,4 @@ textarea.ws-in{min-height:84px;resize:vertical}
 .ws-rkme{font-size:13px;color:var(--mid);font-weight:600;margin:14px 0 6px}
 .tl-adm{margin:0 0 10px}
 .ws-pc{display:grid;gap:8px;margin:10px 0}.ws-pc>*{display:flex;flex-direction:column;gap:3px;text-align:left;padding:12px 14px;border:1px solid var(--hair2);background:var(--surf);color:var(--ink);border-radius:14px;font:inherit;cursor:pointer;text-decoration:none}.ws-pc b{font-size:14.5px}.ws-pc small{color:var(--mid);font-size:12.5px;line-height:1.45}.ws-pc>*:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.ws-lsug{margin:8px 0 4px}

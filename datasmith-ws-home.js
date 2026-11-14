@@ -39,7 +39,7 @@
       + '#ds-rq .s{margin:14px 0 0;font-size:11.5px;color:var(--mid);line-height:1.6}#ds-rq .go{display:flex;justify-content:center;align-items:center;min-height:46px;margin-top:14px;border-radius:12px;background:var(--white);color:var(--coal);font-weight:700;text-decoration:none}'
       + '#ds-ws-home .st-b{position:absolute;transform:translate(-50%,-100%);max-width:170px;padding:4px 9px;border-radius:10px;border:1px solid var(--hair2);background:var(--coal,var(--bg));color:var(--white);font-size:11.5px;line-height:1.35;text-align:center;pointer-events:none;word-break:keep-all}'
       + '#ds-ws-home .att{margin:4px 8px 0;font-size:12px;color:var(--white);text-align:center}'
-      + '#ds-ws-home .lb button:focus-visible,#ds-ws-pick button:focus-visible{outline:2px solid var(--white,#F4F3EF);outline-offset:2px}@media (min-width:960px){#ds-ws-home{max-width:760px;margin-left:auto;margin-right:auto}#ds-ws-cred{max-width:760px;margin-left:auto;margin-right:auto}}#ds-cal.ds-cal-away{display:none!important}#ds-cal.ds-cal-sheet{position:fixed;inset:0;z-index:2147480000;margin:0;overflow:auto;background:var(--u-bg,var(--bg));padding:calc(14px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));display:block!important}html.ds-cal-open,html.ds-cal-open body{overflow:hidden}#ds-cal-x{display:block;margin:0 0 12px auto;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--u-hair2,var(--hair2));background:var(--u-surf,var(--surf));color:var(--u-ink,var(--ink));font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}#ds-cal-x:focus-visible{outline:2px solid var(--u-acc,var(--gold));outline-offset:2px}';
+      + '#ds-ws-home .lb button:focus-visible,#ds-ws-pick button:focus-visible{outline:2px solid var(--white,#F4F3EF);outline-offset:2px}.os-hero{display:flex!important;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 28px}.os-hero>#ds-resume{margin:0!important;flex:0 1 420px}@media (min-width:960px){#ds-ws-home{max-width:none}}#ds-cal.ds-cal-away{display:none!important}#ds-cal.ds-cal-sheet{position:fixed;inset:0;z-index:2147480000;margin:0;overflow:auto;background:var(--u-bg,var(--bg));padding:calc(14px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));display:block!important}html.ds-cal-open,html.ds-cal-open body{overflow:hidden}#ds-cal-x{display:block;margin:0 0 12px auto;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--u-hair2,var(--hair2));background:var(--u-surf,var(--surf));color:var(--u-ink,var(--ink));font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}#ds-cal-x:focus-visible{outline:2px solid var(--u-acc,var(--gold));outline-offset:2px}';
     document.head.appendChild(s);
   }
   function need(cb) {
@@ -60,11 +60,19 @@
     el.innerHTML = '<a href="/workshop/?tab=shop" data-rq="1" aria-label="내 크레딧 ' + n.toLocaleString('ko-KR') + ' — 기록 보상 보기"><i aria-hidden="true"></i>' + n.toLocaleString('ko-KR') + ' 크레딧<small>기록 보상</small></a>';
   }
   /* 공방 자리: 좁은 화면에서는 캘린더 위(인사말 바로 아래), 넓은 화면에서는 왼쪽 칸(바로가기 자리) — 2026-11-14 대표 지시 */
+  /* 「이어서 하기」 카드는 인사말 오른쪽(좁은 화면은 아래)에 — 아래는 공방이 넓게 차지합니다(대표 지시 2026-11-14) */
+  var resT = 0;
+  function placeResume() {
+    var r = document.getElementById('ds-resume'), h = document.querySelector('.os-hero'), l = document.querySelector('.os-hero-l');
+    if (!r) { if (resT++ < 20) setTimeout(placeResume, 400); return; }
+    if (h && l && r.parentNode !== h) h.insertBefore(r, l.nextSibling);
+  }
   function placeBox() {
     var box = document.getElementById('ds-ws-home'), cal = document.getElementById('ds-cal'), d = document.getElementById('os-dock'); if (!box || !cal || !d) return;
     var wide = false; try { wide = window.matchMedia('(min-width:960px)').matches; } catch (e) {}
     /* v3.28.0: 캘린더는 벽 달력 속으로 들어가 홈에는 공방만 남으므로, 넓은 화면에서도 가운데 넓게 보여 줍니다 */
     if (box.nextSibling !== d) d.parentNode.insertBefore(box, d);
+    placeResume();
     placeCred();
   }
   /* 크레딧 칩 자리: 넓은 화면에서는 공방 위(왼쪽 칸), 좁은 화면에서는 캘린더 위 */
@@ -119,7 +127,7 @@
         ag.innerHTML = '<i aria-hidden="true"></i><span><b>내 아바타 만들기</b><small>공방을 열고 내 모습으로 꾸며 보시길 바랍니다</small></span><em aria-hidden="true">›</em>'; box.insertBefore(ag, box.querySelector('.ft')); } }
       else if (ag) ag.remove();
       if (stage) stage.stop();
-      stage = new window.WS_ENGINE.Stage(box.querySelector('canvas'), { maxW: 720 });
+      stage = new window.WS_ENGINE.Stage(box.querySelector('canvas'), { maxW: 1000 });
       if (window.WS_CAT && window.WS_CAT.ensureFx) window.WS_CAT.ensureFx(lay);
       stage.set(lay, av); var lk = lockedList(); stage.setLocked(lk); box.querySelector('.nt').hidden = !lk.length; stage.start();
       stage.onTap(function (h) { if (!h) return; if (h.type === 'avatar') return (location.href = '/workshop/?tab=avatar'); if (h.type === 'item' && h.d) { if (h.d.s) return go(h.d.s); if (h.d.walk) return go('pet'); } if (h.type === 'tile' && stage.walkTo) stage.walkTo(h.x, h.y); });
@@ -178,6 +186,15 @@
     }).catch(function () { if (!document.getElementById('ds-ws-home')) dock(true); });
   }
 
+  /* 키보드 화살표로 아바타 걷기(대표 지시 2026-11-14) */
+  document.addEventListener('keydown', function (e) {
+    var dv = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key]; if (!dv || !stage || !stage.walkTo || e.altKey || e.ctrlKey || e.metaKey) return;
+    var tg = e.target; if (tg && (tg.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName))) return;
+    if (document.documentElement.classList.contains('ds-cal-open')) return;
+    var p = stage.tileOf && stage.tileOf('av'); if (!p) return;
+    var x = Math.max(0, Math.min(6, p.x + dv[0])), y = Math.max(0, Math.min(6, p.y + dv[1])); if (x === p.x && y === p.y) return;
+    e.preventDefault(); stage.walkTo(x, y);
+  });
   window.addEventListener('ds:home-ready', function (e) { run(e.detail); });
   if (window.DS_HOME) run(window.DS_HOME);
 })();
