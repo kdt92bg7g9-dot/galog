@@ -27,7 +27,9 @@
       var lede = document.getElementById('os-lede'); if (!lede) { if (++tries < 40) setTimeout(put, 250); return; }
       if (document.getElementById('ds-resume')) return;
       var last = null; try { last = JSON.parse(ls('ds.lastsvc') || 'null'); } catch (e) {}
-      if (!last || !NAME[last.k]) return;
+      /* 아직 어느 서비스에도 들어가 보지 않은 새 회원: 가입 때 고른 관심 분야의 첫 기록으로 안내(2026-11-15 대표 지시) */
+      var first = false;
+      if (!last || !NAME[last.k]) { var it = null; try { it = JSON.parse(ls('ds.interests') || 'null'); } catch (e) {} if (it && it.length && NAME[it[0]]) { last = { k: it[0], t: Date.now() }; first = true; } else return; }
       var H = window.DS_HOME; if (H && H.access && H.access[last.k] === false) return;
       var url = (H && H.urls && H.urls[last.k]) || ('/' + last.k + '/');
       var days = Math.floor((Date.now() - (+last.t || 0)) / 864e5), when = days <= 0 ? '오늘' : days === 1 ? '어제' : days + '일 전';
@@ -37,7 +39,9 @@
         + '#ds-resume:focus-visible{outline:2px solid #C3B4F2;outline-offset:2px}');
       var b = document.createElement('button'); b.type = 'button'; b.id = 'ds-resume'; b.setAttribute('data-ds-new', '2026-11-13');
       var mk = (window.DS_LOGO && window.DS_LOGO.bare) ? window.DS_LOGO.bare(last.k, 22) : '';
-      b.innerHTML = '<span class="ic" aria-hidden="true">' + mk + '</span><span class="t"><b>' + esc(NAME[last.k]) + ' 이어서 하기</b><small>' + when + ' 마지막으로 쓰셨습니다</small></span><span class="go" aria-hidden="true">›</span>';
+      var wk = null; try { wk = JSON.parse(ls('ds.eng.wk.' + last.k) || 'null'); } catch (e) {}
+      var extra = wk && Date.now() - (+wk.t || 0) < 7 * 864e5 ? (wk.st >= 2 ? ' · ' + wk.st + '일 연속 기록 중' : wk.n ? ' · 이번 주 ' + wk.n + '일 기록' : '') : '';
+      b.innerHTML = '<span class="ic" aria-hidden="true">' + mk + '</span><span class="t"><b>' + esc(NAME[last.k]) + (first ? ' 첫 기록 남기기' : ' 이어서 하기') + '</b><small>' + (first ? '고르신 관심 분야부터 시작합니다' : when + ' 마지막으로 쓰셨습니다' + extra) + '</small></span><span class="go" aria-hidden="true">›</span>';
       b.addEventListener('click', function () { location.href = url; });
       lede.parentNode.insertBefore(b, lede.nextSibling);
     };

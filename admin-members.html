@@ -134,6 +134,7 @@ th{background:#1B1B1D;font-size:11px;letter-spacing:.06em;color:var(--mid);font-
     <div class="card" id="editor" style="display:none">
       <h2>권한 지정 — <span id="ed-email"></span></h2>
       <p class="sub" id="ed-cur"></p>
+      <label class="sub" id="ed-excl-w" data-ds-new="2026-11-15" style="display:flex;align-items:center;gap:8px;margin-top:8px;cursor:pointer"><input type="checkbox" id="ed-excl"> 분석에서 빼기 (시험·지인 계정) — 성장 분석·트래픽 집계에서 빠집니다. 계정과 기록은 그대로입니다.</label>
       <div class="grid2">
         <div><label>플랜 등급</label>
           <select id="ed-tier">
@@ -294,9 +295,16 @@ async function open(u, scroll){
   $('ed-reason').value = '';
   $('ed-note').value = m.note || '';
   renderHist(d.history || []);
+  /* 분석에서 빼기(2026-11-15 대표 지시, SQL 1161) — 함수가 없으면 칸을 숨깁니다 */
+  try { var ex = await sb.rpc('admin_analytics_exclude_list'); if (ex.error) { $('ed-excl-w').style.display='none'; } else { $('ed-excl-w').style.display=''; $('ed-excl').checked = (ex.data||[]).some(function(x){ return x.user_id === cur; }); } } catch(e) { $('ed-excl-w').style.display='none'; }
   if(scroll) $('editor').scrollIntoView({ behavior:'smooth', block:'start' });
 }
 
+$('ed-excl').addEventListener('change', async function(){
+  var on=this.checked, r=await sb.rpc('admin_analytics_exclude_set',{p_user:cur,p_on:on});
+  $('ed-msg').className='msg '+(r.error?'bad':'ok'); $('ed-msg').textContent=r.error?('바꾸지 못했습니다 — '+r.error.message):(on?'이 계정을 분석에서 뺐습니다.':'이 계정을 다시 분석에 넣었습니다.');
+  if(r.error) this.checked=!on;
+});
 function applyTier(){
   var t = $('ed-tier').value;
   document.querySelectorAll('.ed-svc').forEach(function(c){

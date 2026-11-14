@@ -112,6 +112,7 @@
 
   async function load() {
     var r = await sb.rpc('ds_engage_state', { p_service: SVC }); if (r.error || !r.data) return false; S = r.data;
+    try { ls(0, 'ds.eng.wk.' + SVC, JSON.stringify({ n: S.week_n || 0, st: S.streak || 0, t: Date.now() })); } catch (e) {}   /* 홈 「이어서 하기」에 이번 주 기록을 보여 주려고 이 기기에만 남김(숫자만) */
     try { var c = await sb.rpc('ds_credit_state'); CR = c.error ? null : c.data; } catch (e) { CR = null; }
     try { var rs = await sb.rpc('ds_rec_state'); RS = rs.error ? null : rs.data; } catch (e) { RS = null; }   // sql/1151 전이면 기록 보상 안내만 안 보입니다   // sql/1084 를 아직 안 돌렸으면 크레딧 안내만 안 보입니다
     if (CR && CR.just_earned) setTimeout(function () { if (S) { drawChip(); open(); } }, 400);
@@ -213,6 +214,19 @@
       var fb = document.getElementById('ds-fab'); if (fb) { b.style.display = 'none'; fb.click(); setTimeout(function () { if (document.getElementById('ds-coach')) b.style.display = ''; }, 15000); }
     });
   }
+  /* ① 처음 7일 핵심만 — Business·Envelope 의 「관리」 메뉴 카드(.hub .hubc)도 앞의 3개만 보이고 나머지는 접습니다(다시 그려질 때마다 적용, 펼치면 이 화면에서는 유지) */
+  var hubOpen = false;
+  function foldHub() {
+    if (!NEWBIE || hubOpen || (SVC !== 'business' && SVC !== 'envelope')) return;
+    var hub = document.querySelector('.hub'); if (!hub || hub.querySelector('.ds-hubmore')) return;
+    var cs = hub.querySelectorAll('.hubc'); if (cs.length <= 3) return;
+    for (var i = 3; i < cs.length; i++) cs[i].hidden = true;
+    var m = document.createElement('button'); m.type = 'button'; m.className = 'hubc ds-hubmore'; m.setAttribute('data-ds-new', '2026-11-15');
+    m.innerHTML = '<b>다른 기능 더 보기 (' + (cs.length - 3) + ')</b><span>처음에는 위의 기능만으로 충분합니다</span><i aria-hidden="true">›</i>';
+    m.addEventListener('click', function (e) { e.stopPropagation(); hubOpen = true; [].forEach.call(hub.querySelectorAll('.hubc[hidden]'), function (x) { x.hidden = false; }); m.remove(); });
+    hub.appendChild(m);
+  }
+  function watchHub() { if (SVC !== 'business' && SVC !== 'envelope') return; foldHub(); try { new MutationObserver(function () { foldHub(); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {} }
   function firstAsk(before) {
     if (before !== 0 || !S || (S.days_total || 0) < 1) return;
     coachOff(); ls(0, 'ds.coach.' + SVC, '1');
@@ -276,6 +290,7 @@
     try { if (!(await load())) return; } catch (e) { return; }
     drawChip();
     setTimeout(function () { try { coach(); } catch (e) {} }, 1500);
+    try { if (NEWBIE) watchHub(); } catch (e) {}
     if (window.__dsWriteAt) mark();
   }
   window.DS_ENGAGE = { open: function () { if (S) open(); } };

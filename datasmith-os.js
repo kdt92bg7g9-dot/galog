@@ -587,7 +587,7 @@
       if (q) { var n = +q.getAttribute('data-q'); pick[n] = !pick[n]; q.classList.toggle('on', !!pick[n]); q.setAttribute('aria-pressed', String(!!pick[n])); sync(); return; }
       var o = t.closest && t.closest('[data-o]'); if (!o || o.disabled) return;
       if (o.getAttribute('data-o') === 'skip') close({ onb: 1 });
-      else { var keep = {}; picked().forEach(function (a) { keep[a.key] = 1; }); close({ onb: 1, interests: picked().map(function (a) { return a.key; }), onbAt: new Date().toISOString(), dock: true, dockHide: APPS.filter(function (a) { return !keep[a.key]; }).map(function (a) { return a.key; }) }); toast('관심사에 맞춰 앱 바로가기를 구성했습니다.'); }
+      else { var keep = {}; picked().forEach(function (a) { keep[a.key] = 1; }); try { localStorage.setItem('ds.interests', JSON.stringify(picked().map(function (a) { return a.key; }))); } catch (e) {} close({ onb: 1, interests: picked().map(function (a) { return a.key; }), onbAt: new Date().toISOString(), dock: true, dockHide: APPS.filter(function (a) { return !keep[a.key]; }).map(function (a) { return a.key; }) }); toast('관심사에 맞춰 앱 바로가기를 구성했습니다.'); }
     });
     function draw() {}
     draw(); document.body.appendChild(ov);
