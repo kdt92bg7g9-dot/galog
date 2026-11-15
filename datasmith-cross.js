@@ -68,11 +68,12 @@
     else if (dock && dock.parentNode && el.nextSibling !== dock) dock.parentNode.insertBefore(el, dock);
   }
   function render(rows, used) {
+    if (!rows.length) { var o = document.getElementById('ds-cross'); if (o) o.remove(); return; }   /* 함께 나타난 것이 없으면 칸을 보이지 않습니다(빈 안내로 홈을 채우지 않음) */
     var I = window.DSInsight; I.css();
     var el = document.getElementById('ds-cross');
     if (!el) { el = document.createElement('section'); el.id = 'ds-cross'; el.setAttribute('aria-label', '서비스를 넘나드는 발견'); el.setAttribute('data-ds-new', '2026-11-16'); el.style.cssText = 'margin:14px 0 6px;padding:16px;border:1px solid var(--hair);border-radius:18px;background:var(--coal,transparent);color:var(--white)'; }
-    var h = '<div class="dsi" style="margin:0"><h3>서비스를 넘나드는 발견</h3><p class="dsi-sub">' + used.map(function (x) { return x.n; }).join(' · ') + ' 기록을 날짜로 이어 비교했습니다. 우연일 수 있는 것은 걸렀습니다.</p>';
-    if (!rows.length) h += '<p class="dsi-sub">아직 함께 나타난 것이 없습니다. 여러 서비스에 같은 기간 기록이 쌓이면 여기에 보여 드립니다.</p>';
+    var h = '<div class="dsic" style="margin:0"><h3>서비스를 넘나드는 발견</h3><p class="dsic-sub">' + used.map(function (x) { return x.n; }).join(' · ') + ' 기록을 날짜로 이어 비교했습니다. 우연일 수 있는 것은 걸렀습니다.</p>';
+    if (!rows.length) h += '<p class="dsic-sub">아직 함께 나타난 것이 없습니다. 여러 서비스에 같은 기간 기록이 쌓이면 여기에 보여 드립니다.</p>';
     h += rows.map(function (r) {
       var pa = Math.round(r.ra * 100), pb = Math.round(r.rb * 100);
       return '<details><summary><b>' + esc(r.labels.join(' + ')) + '</b><em>' + pa + '%</em><small>→ ' + esc(r.olabel) + ' · 그렇지 않을 때 ' + pb + '% · <span class="tag">' + (r.level === 2 ? '비교적 뚜렷' : '참고') + '</span></small><span class="bar" aria-hidden="true"><u style="width:' + Math.max(3, pa) + '%"></u><s style="left:' + pb + '%"></s></span></summary><p class="det">' + esc(I.sentence(r)) + '</p></details>';
