@@ -32,6 +32,15 @@
     try { localStorage.setItem('datasmith.notif.prefs.mirror', JSON.stringify({ uid: uid, rows: prefs })); } catch (err) {}
     if (window.__notifData !== undefined) window.__notifData = snapshotSync();
   }
+  async function saveMany(keys) {
+    setStatus('저장하는 중…');
+    var now = new Date().toISOString(), rows = keys.map(function (kk) { var p = kk.split('|'), r = pref(p[0], p[1], p[2]); return { user_id: uid, service: p[0], category: p[1], event_key: p[2], in_app_enabled: r.in_app_enabled, push_enabled: r.push_enabled, email_enabled: r.email_enabled, updated_at: now }; });
+    var r = await sb.from('datasmith_notif_prefs').upsert(rows);
+    if (r.error) { setStatus('저장하지 못했습니다 — ' + r.error.message, true); return; }
+    setStatus(keys.length > 1 ? '아래 항목까지 함께 저장했습니다' : '저장했습니다');
+    try { localStorage.setItem('datasmith.notif.prefs.mirror', JSON.stringify({ uid: uid, rows: prefs })); } catch (err) {}
+    if (window.__notifData !== undefined) window.__notifData = snapshotSync();
+  }
   function snapshotSync() { var o = {}, k; for (k in prefs) o[k] = prefs[k]; return o; }
   function snapshot() { return Promise.resolve(snapshotSync()); }
   async function restore(rows) {
@@ -54,7 +63,9 @@
     catalog = cat.data || [];
     var pr = await sb.from('datasmith_notif_prefs').select('*').eq('user_id', uid);
     (pr.data || []).forEach(function (r) { prefs[pkey(r.service, r.category, r.event_key)] = r; });
+    if (/notif/.test(location.hash)) secOpen = true;
     render();
+    if (/notif/.test(location.hash)) setTimeout(function () { try { root.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {} }, 300);
   }
 
   function svcOn(s) { return pref(s, '*', '*').in_app_enabled !== false; }
@@ -74,7 +85,12 @@
       + '#notif-prefs-root .np-push b{font-size:13px}#notif-prefs-root .np-push small{display:block;margin-top:2px;font-size:11px;color:#8E8D8A;line-height:1.5}'
       + '#notif-prefs-root #np-push{flex:0 0 auto;font:inherit;font-size:12px;padding:9px 14px;border-radius:8px;border:1px solid rgba(244,243,239,.24);background:transparent;color:#F4F3EF;cursor:pointer}'
       + '#notif-prefs-root .np-svc{margin-top:10px;padding:12px 14px;border:1px solid rgba(244,243,239,.12);border-radius:12px;background:rgba(244,243,239,.02)}'
-      + '#notif-prefs-root input[type=checkbox]{width:20px!important;height:20px!important;min-height:0!important;padding:0!important;margin:0!important;flex:0 0 auto;accent-color:#F4F3EF;border-radius:4px;cursor:pointer}'
+      /* 켬·끔 색을 확실히 다르게(2026-11-15 대표 지시): 끔 = 빈 칸(회색 테두리) · 켬 = 보라 칸 + 검은 체크 · 쓸 수 없음 = 흐리게 */
+      + '#notif-prefs-root input[type=checkbox]{-webkit-appearance:none;appearance:none;width:22px!important;height:22px!important;min-height:0!important;padding:0!important;margin:0!important;flex:0 0 auto;border-radius:6px;border:2px solid #6A6970;background:transparent;cursor:pointer;display:inline-grid;place-content:center;transition:background .15s,border-color .15s}'
+      + '#notif-prefs-root input[type=checkbox]:checked{background:#C3B4F2;border-color:#C3B4F2}'
+      + '#notif-prefs-root input[type=checkbox]:checked::after{content:"";width:6px;height:11px;border:solid #141416;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}'
+      + '#notif-prefs-root input[type=checkbox]:disabled{opacity:.35;cursor:not-allowed}'
+      + '#notif-prefs-root input[type=checkbox]:focus-visible{outline:2px solid #C3B4F2;outline-offset:2px}'
       + '#notif-prefs-root label{white-space:nowrap;word-break:keep-all;min-height:32px}'
       + '#notif-prefs-root details>summary{list-style:none;display:flex;align-items:center;min-height:36px}'
       + '#notif-prefs-root details>summary::-webkit-details-marker{display:none}'
@@ -111,7 +127,7 @@
         var con = on && catOn(s, c);
         h += '<details data-ok="' + s + '|' + c + '"' + (openC[s + '|' + c] ? ' open' : '') + ' style="margin:8px 0 0 0"><summary style="cursor:pointer;font-size:12.5px;font-weight:600;color:' + (on ? '#F4F3EF' : '#5f5e5c') + '">'
           + '<label style="display:inline-flex;align-items:center;gap:6px" onclick="event.stopPropagation()">'
-          + '<input type="checkbox" data-svc="' + s + '" data-cat="' + c + '"' + (catOn(s, c) ? ' checked' : '') + (on ? '' : ' disabled') + '> ' + c + '</label></summary>'
+          + '<input type="checkbox" data-svc="' + s + '" data-cat="' + c + '"' + (on && catOn(s, c) ? ' checked' : '') + (on ? '' : ' disabled') + '> ' + c + '</label></summary>'
           + '<div style="margin:6px 0 0 18px">';
         catalog.forEach(function (e) {
           if (e.service !== s || e.category !== c) return;
@@ -120,7 +136,7 @@
             + '<span class="np-lbl">' + e.label + '</span>'
             + ['in_app_enabled', 'push_enabled', 'email_enabled'].map(function (ch) {
                 return '<label style="display:inline-flex;align-items:center;gap:3px;font-size:11px;color:#8E8D8A;cursor:' + (con ? 'pointer' : 'not-allowed') + '">'
-                  + '<input type="checkbox" data-svc="' + s + '" data-cat="' + c + '" data-evt="' + e.event_key + '" data-ch="' + ch + '"' + (p[ch] ? ' checked' : '') + (con ? '' : ' disabled') + '> ' + CH_NAME[ch] + '</label>';
+                  + '<input type="checkbox" data-svc="' + s + '" data-cat="' + c + '" data-evt="' + e.event_key + '" data-ch="' + ch + '"' + (con && p[ch] ? ' checked' : '') + (con ? '' : ' disabled') + '> ' + CH_NAME[ch] + '</label>';
               }).join('')
             + '</div>';
         });
@@ -139,7 +155,17 @@
         var k = all ? pkey(s, '*', '*') : e ? pkey(s, c, e) : pkey(s, c, '*');
         if (!prefs[k]) prefs[k] = { in_app_enabled: true, push_enabled: false, email_enabled: false };
         prefs[k][all || ch ? (all ? 'in_app_enabled' : ch) : 'in_app_enabled'] = el.checked;
-        save(s, all ? '*' : c, all ? '*' : (e || '*')).then(render);
+        /* 위 칸을 켜고 끄면 아래 칸도 모두 같이(2026-11-15 대표 지시): 서비스 전체 → 분류·알림 / 분류 → 그 안의 알림 (앱 내 알림 기준) */
+        var keys = [k];
+        if (!e) catalog.forEach(function (ev) {
+          if (ev.service !== s || (!all && ev.category !== c)) return;
+          [pkey(s, ev.category, '*'), pkey(s, ev.category, ev.event_key)].forEach(function (kk) {
+            if (keys.indexOf(kk) >= 0) return; keys.push(kk);
+            if (!prefs[kk]) prefs[kk] = { in_app_enabled: true, push_enabled: false, email_enabled: false };
+            prefs[kk].in_app_enabled = el.checked;
+          });
+        });
+        saveMany(keys).then(render);
       });
     });
     var pb = document.getElementById('np-push');

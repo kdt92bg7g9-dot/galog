@@ -862,6 +862,7 @@ function __dsMountCbar() {
       pop = document.createElement('div');
       pop.id = 'ds-cnpop';
       pop.innerHTML = '<div class="cnp-head"><b>알림 센터</b>'
+        + '<a class="cnp-all cnp-set" href="/account.html#notif" data-ds-new="2026-11-15" style="text-decoration:none">알림 설정</a>'
         + '<button type="button" class="cnp-all">전체 읽음</button>'
         + '<button type="button" class="cnp-x" aria-label="알림 닫기"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
         + '<div class="cnp-filter" role="group" aria-label="서비스별로 보기"></div>'
