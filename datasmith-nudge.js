@@ -45,6 +45,51 @@
       b.addEventListener('click', function () { location.href = url; });
       lede.parentNode.insertBefore(b, lede.nextSibling);
     };
+
+    /* 한 줄로 바로 적기(2026-11-15 대표 지시 ①): 홈 인사말 아래 입력칸 하나.
+       · 돈이 들어 있으면 가계부 적기 칸을 미리 채워서 엽니다(저장은 가계부에서 이용자가 누름).
+       · 반려동물·운동·경조사·매출·이력서 낱말이면 그 서비스를 엽니다(적은 글은 복사해 둡니다).
+       · 그 밖의 한 줄은 오늘 날짜 포스트잇으로 붙입니다(캘린더 메모와 같음). */
+    var QK = [['envelope', /축의금|부의금|조의금|결혼식|장례|돌잔치|경조사/], ['pet', /산책|사료|접종|목욕|강아지|고양이|반려|동물병원|배변/], ['workout', /운동|헬스|러닝|달리기|스쿼트|요가|필라테스|수영|자전거|등산|\d+\s*km/i],
+      ['business', /매출|판매|재고|손님|가게/], ['cv', /경력|이력서|자격증|포트폴리오/]];
+    var CAT = [['cafe', /커피|카페|라떼|아메리카노|빵|디저트|간식/], ['food', /점심|저녁|아침|식사|밥|배달|마트|장보기|외식|치킨|피자/], ['transport', /택시|버스|지하철|기차|주유|주차|교통|톨게이트/], ['health', /병원|약국|약값|치과/],
+      ['leisure', /영화|공연|여행|게임|숙소|호텔/], ['beauty', /옷|미용|화장품|헤어|네일/], ['housing', /관리비|월세|전기|가스|수도/], ['living', /생활|휴지|세제|다이소/], ['education', /학원|강의|책|교재/]];
+    var INC = [['salary', /월급|급여/], ['allowance', /용돈/], ['finance', /이자|배당/], ['side', /부수입|알바|입금|받음/]];
+    function moneyM(t) {
+      var m = /(\d+(?:\.\d+)?)\s*만(?:\s*(\d+)\s*천)?\s*원?/.exec(t); if (m) return { v: Math.round(parseFloat(m[1]) * 10000) + (m[2] ? parseInt(m[2], 10) * 1000 : 0), raw: m[0] };
+      m = /(\d+)\s*천\s*원?/.exec(t); if (m) return { v: parseInt(m[1], 10) * 1000, raw: m[0] };
+      m = /(\d{1,3}(?:,\d{3})+|\d{3,})\s*원?/.exec(t); if (m) return { v: parseInt(m[1].replace(/,/g, ''), 10), raw: m[0] };
+      return { v: 0, raw: '' };
+    }
+    function money(t) { return moneyM(t).v; }
+    function strip(t) { var r = moneyM(t).raw; return (r ? t.replace(r, ' ') : t).replace(/\s+/g, ' ').trim(); }
+    function quickGo(t) {
+      t = String(t || '').trim(); if (!t) return;
+      var H = window.DS_HOME || {}, svc = null, i;
+      for (i = 0; i < QK.length; i++) if (QK[i][1].test(t)) { svc = QK[i][0]; break; }
+      var amt = money(t);
+      if (!svc && amt) {
+        var inc = INC.filter(function (x) { return x[1].test(t); })[0], cat = inc ? inc[0] : ((CAT.filter(function (x) { return x[1].test(t); })[0] || ['etc'])[0]);
+        location.href = '/asset/book/?add=1&qa=1&amt=' + amt + '&kind=' + (inc ? 'income' : 'expense') + '&cat=' + cat + '&memo=' + encodeURIComponent(strip(t).slice(0, 60)); return;
+      }
+      if (svc) { try { navigator.clipboard.writeText(t); } catch (e) {} ls('ds.qa.last', t); location.href = (H.urls && H.urls[svc]) || ('/' + svc + '/'); return; }
+      if (!H.sb || !H.uid) { location.href = '/diary/?tab=memo'; return; }
+      var d = new Date(), day = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      H.sb.from('ds_calendar_items').insert({ user_id: H.uid, day: day, kind: 'memo', title: '', body: t.slice(0, 1000), color: 'y' }).then(function (r) { var m = document.getElementById('ds-qa-msg'); if (m) m.innerHTML = r.error ? '붙이지 못했습니다. 다시 해 주시길 바랍니다.' : '오늘 포스트잇으로 붙였습니다. <a href="/diary/?tab=memo">메모판 보기</a>'; var q = document.getElementById('ds-qa-in'); if (q && !r.error) q.value = ''; });
+    }
+    var putQA = function () {
+      var lede = document.getElementById('os-lede'); if (!lede || document.getElementById('ds-qa')) return;
+      css('#ds-qa{display:flex;gap:8px;width:100%;max-width:520px;margin:12px 0 2px}#ds-qa input{flex:1;min-width:0;min-height:48px;padding:0 14px;border-radius:14px;border:1.5px solid var(--hair2,rgba(127,127,127,.3));background:var(--coal,transparent);color:var(--white,inherit);font:inherit;font-size:15px}'
+        + '#ds-qa input:focus{outline:2px solid #C3B4F2;outline-offset:1px}#ds-qa button{flex:none;min-height:48px;padding:0 18px;border-radius:14px;border:0;background:#C3B4F2;color:#141416;font:inherit;font-size:15px;font-weight:800;cursor:pointer}'
+        + '#ds-qa-msg{font-size:12.5px;color:var(--mid,inherit);margin:4px 2px 0;min-height:1em}#ds-qa-msg a{color:inherit}');
+      var f = document.createElement('form'); f.id = 'ds-qa'; f.setAttribute('role', 'search'); f.setAttribute('aria-label', '한 줄로 바로 적기');
+      f.innerHTML = '<input id="ds-qa-in" type="text" maxlength="200" autocomplete="off" enterkeyhint="done" placeholder="예: 점심 9000 · 산책 30분" aria-label="한 줄로 바로 적기"><button type="submit">적기</button>';
+      f.addEventListener('submit', function (e) { e.preventDefault(); quickGo(document.getElementById('ds-qa-in').value); });
+      var msg = document.createElement('p'); msg.id = 'ds-qa-msg'; msg.setAttribute('role', 'status'); msg.textContent = '한 줄로 바로 적기 — 돈은 가계부로, 산책·운동·축의금은 그 서비스로, 나머지는 포스트잇으로 갑니다.';
+      lede.parentNode.insertBefore(msg, lede.nextSibling); lede.parentNode.insertBefore(f, lede.nextSibling);
+    };
+    ready(function () { var n = 0; (function tryQA() { if (document.getElementById('os-lede')) putQA(); else if (++n < 40) setTimeout(tryQA, 250); })(); });
+    window.addEventListener('ds:home-ready', function () { putQA(); });
     ready(function () { setTimeout(put, 600); });
     window.addEventListener('ds:home-ready', function () { var o = document.getElementById('ds-resume'); if (o) o.remove(); tries = 0; put(); });
     return;

@@ -67,6 +67,17 @@ export default function BookPage() {
     load();
     window.addEventListener('assetly-data-change', load);
     if (typeof window !== 'undefined' && /[?&]add=1/.test(window.location.search)) setTimeout(() => formRef.current?.scrollIntoView({ block: 'start' }), 50);
+    /* 홈 「한 줄로 바로 적기」(2026-11-15 대표 지시): ?qa=1&amt=&memo=&kind=&cat= 로 들어오면 적기 칸을 미리 채웁니다(저장은 이용자가 누름) */
+    if (typeof window !== 'undefined' && /[?&]qa=1/.test(window.location.search)) {
+      const q = new URLSearchParams(window.location.search);
+      const kind: BookKind = q.get('kind') === 'income' ? 'income' : 'expense';
+      const list = kind === 'expense' ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
+      const cat = list.some((c) => c.key === q.get('cat')) ? (q.get('cat') as string) : (kind === 'expense' ? 'etc' : 'etc_in');
+      const amt = String(Math.max(0, Math.floor(Number(q.get('amt') || 0))) || '');
+      setForm({ ...blank(kind), amount: amt, category: cat, memo: (q.get('memo') || '').slice(0, MAX_MEMO) });
+      setMsg('홈에서 적은 내용을 채웠습니다. 맞으면 「저장」을 누르시길 바랍니다.');
+      setTimeout(() => formRef.current?.scrollIntoView({ block: 'start' }), 80);
+    }
     void (async () => {
       const mine = await loadBookShare();
       if (!mine.ok) return;   // 서버 준비 전이거나 연결이 없으면 이 영역을 보여 주지 않습니다
@@ -116,6 +127,32 @@ export default function BookPage() {
     }
     setMsg(form.id ? '고친 내용을 저장했습니다.' : `${form.kind === 'expense' ? '지출' : '수입'} ${formatKrw(amount)}을 적었습니다.` + (more ? ` 다음 ${more}달에도 같은 날짜로 적어 두었습니다(각각 고치거나 지울 수 있습니다).` : ''));
     setForm({ ...blank(form.kind), date: form.date, category: form.category }); setRepCustom(false);
+  }
+
+  /* 자주 적는 기록(2026-11-15 대표 지시): 최근 90일에 같은 종류·분류·금액·메모로 2번 넘게 적은 것 4개 — 누르면 오늘 날짜로 바로 적고 되돌릴 수 있습니다 */
+  const quick = useMemo(() => {
+    const since = new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10);
+    const m = new Map<string, { e: BookEntry; n: number; last: string }>();
+    for (const r of rows) {
+      if (r.type !== 'entry' || r.date < since) continue;
+      const k = [r.kind, r.category, r.amount, (r.memo || '').trim()].join('|');
+      const o = m.get(k); if (o) { o.n += 1; if (r.date > o.last) o.last = r.date; } else m.set(k, { e: r, n: 1, last: r.date });
+    }
+    return [...m.values()].filter((x) => x.n >= 2).sort((a, b) => b.n - a.n || (a.last < b.last ? 1 : -1)).slice(0, 4).map((x) => x.e);
+  }, [rows]);
+  const [undoId, setUndoId] = useState<string | null>(null);
+  function quickSave(e: BookEntry) {
+    const row = makeEntry({ kind: e.kind, date: todayText(), amount: e.amount, category: e.category, memo: e.memo ?? '' }, newId('bk'));
+    if (!row) return;
+    const res = upsertBookRow(row);
+    if (!res.saved) { setMsg('저장하지 못했습니다. 기기의 저장 공간을 확인해 주시길 바랍니다.'); return; }
+    setRows(res.rows); setYm(monthOf(row.date)); setUndoId(row.id);
+    setMsg(`오늘 ${e.kind === 'expense' ? '지출' : '수입'} ${formatKrw(e.amount)}(${(e.memo || categoryLabel(e.category))})을 적었습니다.`);
+  }
+  function undoQuick() {
+    if (!undoId) return; const res = removeBookRow(undoId);
+    if (res.saved) { setRows(res.rows); setMsg('방금 적은 기록을 되돌렸습니다.'); }
+    setUndoId(null);
   }
 
   function edit(e: BookEntry) {
@@ -169,6 +206,18 @@ export default function BookPage() {
         <h2 className="text-[16px] font-extrabold tracking-[-0.02em]">가계부</h2>
       </div>
 
+      {quick.length > 0 && !form.id && (
+        <section className="card card-pad" aria-label="자주 적는 기록" data-ds-new="2026-11-15">
+          <h3 className="h-sec">자주 적는 기록</h3>
+          <p className="text-[12.5px] opacity-70" style={{ margin: '0 0 8px' }}>누르면 오늘 날짜로 바로 적힙니다.</p>
+          <div className="gm-chips">
+            {quick.map((e) => (
+              <button key={e.id} type="button" className="gm-chip" onClick={() => quickSave(e)}>{(e.memo || categoryLabel(e.category))} {formatKrw(e.amount)}</button>
+            ))}
+          </div>
+          {undoId && <button type="button" className="gm-chip" style={{ marginTop: 8 }} onClick={undoQuick}>방금 적은 것 되돌리기</button>}
+        </section>
+      )}
       {/* 적기 */}
       <section ref={formRef} className="card card-pad" aria-label="수입·지출 적기">
         <h3 className="h-sec">{form.id ? '기록 고치기' : '수입·지출 적기'}</h3>
