@@ -1,0 +1,349 @@
+/* DATASMITH 홈 「한 줄로 바로 적기」 (v3.33.0, 2026-11-15 대표 지시)
+   · 적은 한 줄을 읽어 어느 서비스의 어떤 기능인지 고르고, 그 기능으로 바로 연결합니다.
+     예) 「리즈 얼굴 긁음」 → 반려동물 리즈 · 행동 기록(긁기 · 얼굴·눈)
+         「산책 시작」 → 산책 타이머 시작 / 「등 운동 시작」 → 저장해 둔 등 루틴으로 운동 시작
+         「매출 100만원」 → 사업 매출로 바로 저장(되돌리기 있음) / 「내일 3시 치과」 → 알림 포스트잇
+   · 비슷한 오타(「굵음」 → 「긁음」)는 한글 자모를 비교해 한 글자 차이까지 바로잡습니다.
+   · 확실하지 않으면 창을 띄워 「어디에 기록할지」 고르게 합니다(포스트잇 포함).
+   · 처음 한 번은 움직이는 예시(사용법)를 보여 주고, 적는 동안 「어디로 가는지」를 미리 알려 줍니다.
+   · 서비스로 넘길 때는 이 기기에 2분 동안만 한 줄과 읽은 결과를 남깁니다(ds.qa) — 받는 쪽은 datasmith-fab.js.
+   · 색은 공통 토큰만. 되돌리기: global-nav.js 의 datasmith-qa.js 로더 한 줄 삭제(옛 입력칸은 datasmith-nudge.js 에 남음). */
+(function () {
+  'use strict';
+  if (window.DS_QA) return;
+  function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  /* ---------- 1) 오타 바로잡기: 한글을 자모로 풀어 한 글자(자모 1개) 차이까지 같은 말로 봅니다 ---------- */
+  var CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ', JUNG = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ', JONG = ' ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ';
+  function jamo(w) { var o = ''; for (var i = 0; i < w.length; i++) { var c = w.charCodeAt(i) - 0xAC00; if (c < 0 || c > 11171) { o += w[i]; continue; } o += CHO[Math.floor(c / 588)] + JUNG[Math.floor((c % 588) / 28)] + (c % 28 ? JONG[c % 28] : ''); } return o; }
+  function lev(a, b) { if (Math.abs(a.length - b.length) > 1) return 9; var p = [], i, j; for (j = 0; j <= b.length; j++) p[j] = j; for (i = 1; i <= a.length; i++) { var q = [i]; for (j = 1; j <= b.length; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = q; } return p[b.length]; }
+  var DICT = ['긁음', '긁기', '긁어', '긁었음', '긁적', '핥음', '핥기', '핥아', '핥았음', '깨묾', '깨물기', '깨물어', '문지름', '문지르기', '문질러', '비빔', '비비기', '구토', '토했음', '재채기', '기침', '귀털기',
+    '산책', '사료', '간식', '츄르', '대변', '소변', '오줌', '응가', '배변', '접종', '백신', '체중', '몸무게', '목욕', '양치', '빗질', '발톱', '그루밍', '구충', '사상충', '영양제', '동물병원', '병원', '미용',
+    '얼굴', '엉덩이', '꼬리', '옆구리', '겨드랑이', '사타구니', '앞발', '뒷발', '가슴', '어깨', '복근', '하체',
+    '운동', '헬스', '루틴', '러닝', '달리기', '조깅', '수영', '등산', '자전거', '요가', '필라테스', '스쿼트', '시작',
+    '매출', '판매', '비용', '지출', '재고', '원가', '매입', '축의금', '부의금', '조의금', '결혼식', '장례식', '돌잔치', '경조사',
+    '이력서', '경력', '자격증', '포트폴리오', '포스트잇', '알림', '내일', '모레', '오늘', '오전', '오후', '점심', '저녁', '아침'];
+  var DJ = DICT.map(jamo);
+  var STEMS = ['긁', '핥'];
+  function stemFix(t, notes) {   /* 「굵음」「굵었어」처럼 받침·첫소리는 같고 모음만 틀린 줄기 낱말 */
+    return t.replace(/[가-힣]/g, function (ch, i) {
+      if (STEMS.indexOf(ch) >= 0) return ch; var j = jamo(ch);
+      for (var k = 0; k < STEMS.length; k++) { var sj = jamo(STEMS[k]); if (j.length === sj.length && j[0] === sj[0] && j[2] === sj[2] && j[1] !== sj[1] && /[음었어기는고]/.test(t.charAt(i + 1) || '')) { notes.push(ch + ' → ' + STEMS[k]); return STEMS[k]; } }
+      return ch;
+    });
+  }
+  function fix(t, keep) {
+    var notes = [];
+    var out = t.split(/(\s+)/).map(function (tok) {
+      if (!/^[가-힣]{2,4}$/.test(tok) || DICT.indexOf(tok) >= 0 || (keep || []).some(function (n) { return tok.indexOf(n) === 0; })) return tok;
+      var j = jamo(tok), best = null, bn = 0;
+      for (var i = 0; i < DJ.length; i++) { if (DICT[i].length !== tok.length) continue; var d = lev(j, DJ[i]); if (d <= 1) { if (!best || d < best.d) { best = { w: DICT[i], d: d }; bn = 1; } else if (d === best.d && best.w !== DICT[i]) bn++; } }
+      if (best && bn === 1 && best.d === 1) { notes.push(tok + ' → ' + best.w); return best.w; }
+      return tok;
+    }).join('');
+    out = stemFix(out, notes);
+    return { t: out, notes: notes };
+  }
+
+  /* ---------- 2) 돈 · 날짜·시각 읽기 ---------- */
+  function moneyM(t) {
+    var m = /(\d+(?:\.\d+)?)\s*억(?:\s*(\d+)\s*만)?\s*원?/.exec(t); if (m) return { v: Math.round(parseFloat(m[1]) * 1e8) + (m[2] ? parseInt(m[2], 10) * 1e4 : 0), raw: m[0] };
+    m = /(\d+(?:\.\d+)?)\s*만(?:\s*(\d+)\s*천)?\s*원?/.exec(t); if (m) return { v: Math.round(parseFloat(m[1]) * 10000) + (m[2] ? parseInt(m[2], 10) * 1000 : 0), raw: m[0] };
+    m = /(\d+)\s*천\s*원?/.exec(t); if (m) return { v: parseInt(m[1], 10) * 1000, raw: m[0] };
+    m = /(\d{1,3}(?:,\d{3})+|\d{3,})(?![\d,])\s*원?(?!\s*(?:ml|g|kg|km|m\b|분|초|회|개|세트|보|칼로리|kcal))/i.exec(t); if (m) return { v: parseInt(m[1].replace(/,/g, ''), 10), raw: m[0] };
+    m = /(\d+)\s*원/.exec(t); if (m) return { v: parseInt(m[1], 10), raw: m[0] };
+    return { v: 0, raw: '' };
+  }
+  function strip(t, raw) { return (raw ? t.replace(raw, ' ') : t).replace(/\s+/g, ' ').trim(); }
+  function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  var WD = '일월화수목금토';
+  function when(t) {
+    var now = new Date(), d = new Date(now), dayHit = false, clock = false, rel = false, raw = [], m;
+    if ((m = /(\d+)\s*(분|시간)\s*(뒤|후|있다가)/.exec(t))) { d = new Date(now.getTime() + parseInt(m[1], 10) * (m[2] === '분' ? 60000 : 3600000)); rel = true; raw.push(m[0]); return { at: d, day: ymd(d), rel: true, future: true, raw: raw }; }
+    if ((m = /(오늘|내일|모레|글피)/.exec(t))) { d.setDate(d.getDate() + { 오늘: 0, 내일: 1, 모레: 2, 글피: 3 }[m[1]]); dayHit = m[1] !== '오늘'; raw.push(m[0]); }
+    else if ((m = /(\d+)\s*일\s*(뒤|후)/.exec(t))) { d.setDate(d.getDate() + parseInt(m[1], 10)); dayHit = true; raw.push(m[0]); }
+    else if ((m = /(\d{1,2})\s*월\s*(\d{1,2})\s*일/.exec(t)) || (m = /(?:^|\s)(\d{1,2})\/(\d{1,2})(?:\s|$)/.exec(t))) { d = new Date(now.getFullYear(), parseInt(m[1], 10) - 1, parseInt(m[2], 10)); if (d < new Date(now.getFullYear(), now.getMonth(), now.getDate())) d.setFullYear(d.getFullYear() + 1); dayHit = true; raw.push(m[0]); }
+    else if ((m = /(다음\s*주|담주|이번\s*주)?\s*([일월화수목금토])요일/.exec(t))) {
+      var w = WD.indexOf(m[2]), add;
+      if (m[1] && /다음|담/.test(m[1])) add = ((8 - now.getDay()) % 7 || 7) + (w + 6) % 7;   /* 다음 주(월~일)의 그 요일 */
+      else add = (w - now.getDay() + 7) % 7;
+      d.setDate(d.getDate() + add); dayHit = add > 0; raw.push(m[0]);
+    }
+    var h = null, mi = 0;
+    if ((m = /(오전|오후|아침|낮|저녁|밤|새벽)?\s*(\d{1,2})\s*시\s*(?:(\d{1,2})\s*분|(반))?/.exec(t))) { h = parseInt(m[2], 10); mi = m[3] ? parseInt(m[3], 10) : (m[4] ? 30 : 0); var ap = m[1] || ''; if (/오후|저녁|밤|낮/.test(ap) && h < 12) h += 12; if (/새벽|오전|아침/.test(ap) && h === 12) h = 0; if (!ap && h >= 1 && h <= 6) h += 12; raw.push(m[0]); clock = true; }
+    else if ((m = /(?:^|\s)(\d{1,2}):(\d{2})(?:\s|$)/.exec(t))) { h = parseInt(m[1], 10); mi = parseInt(m[2], 10); raw.push(m[0]); clock = true; }
+    if (!dayHit && !clock) return null;
+    if (clock) { if (h > 23 || mi > 59) return null; d.setHours(h, mi, 0, 0); if (!dayHit && d <= now) d.setDate(d.getDate() + 1); }
+    else d.setHours(9, 0, 0, 0);
+    return { at: d, day: ymd(d), clock: clock, dayHit: dayHit, future: d > now, raw: raw };
+  }
+  function whenLabel(w) { var d = w.at, now = new Date(), diff = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5); var dl = diff === 0 ? '오늘' : diff === 1 ? '내일' : diff === 2 ? '모레' : (d.getMonth() + 1) + '월 ' + d.getDate() + '일(' + WD[d.getDay()] + ')'; return dl + (w.clock || w.rel ? ' ' + (d.getHours() < 12 ? '오전 ' : '오후 ') + ((d.getHours() % 12) || 12) + '시' + (d.getMinutes() ? ' ' + d.getMinutes() + '분' : '') : ''); }
+
+  /* ---------- 3) 서비스별 낱말 ---------- */
+  function petNames() {
+    var out = [];
+    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (!/^pet\.v1\./.test(k)) continue; var s = JSON.parse(localStorage.getItem(k) || 'null'); if (!s) continue; (s.pets || []).concat(s.pet ? [s.pet] : []).forEach(function (p) { var n = p && String(p.name || '').trim(); if (n && n.length <= 12 && out.indexOf(n) < 0) out.push(n); }); } } catch (e) {}
+    return out;
+  }
+  var KINDS = [['눈 비비기', /눈\s*(?:을\s*)?(?:비비|비빔|비벼)/], ['귀 털기', /귀\s*(?:를\s*)?털|귀털/], ['긁기', /긁/], ['핥기', /핥/], ['깨물기', /깨물|깨묾|물어\s*뜯/], ['문지르기', /문지르|문지름|문질|문대|비비|비빔|비벼|비볐/], ['구토', /구토|토했|토함|토를|게웠|게워/], ['재채기·기침', /재채기|기침|켁켁/]];
+  var PARTS = [['얼굴·눈', /얼굴|눈가|눈(?!\s*(?:을\s*)?비)|코|볼/], ['귀', /귀(?!\s*(?:를\s*)?털|털)/], ['입·턱', /입|턱|주둥이/], ['목', /목(?!욕)/], ['가슴·배', /가슴|배(?!변|뇨|달|송|급)/], ['옆구리', /옆구리/], ['등', /등(?!산|록)/], ['앞발', /앞발|앞다리/], ['뒷발', /뒷발|뒷다리/], ['겨드랑이', /겨드랑/], ['사타구니', /사타구니/], ['생식기', /생식기/], ['엉덩이', /엉덩이|똥꼬|항문/], ['꼬리 뿌리', /꼬리/]];
+  var PET_STRONG = /강아지|고양이|반려|멍멍|댕댕|냥이|산책|사료|간식|츄르|동물병원|접종|백신|예방주사|대변|소변|배변|오줌|응가|쉬야|그루밍|빗질|발톱|구충|사상충|애견|펫/;
+  var PET_ACTS = [
+    ['walk-start', /산책.*(시작|출발|나가|나감|가자|갑니다|start)|산책\s*$/, '산책 타이머 시작'],
+    ['walk', /산책/, '산책 기록 화면'],
+    ['water', /(^|\s)물(\s|$|\d|을|만|좀|마심|마셨)|음수/, '물 기록'],
+    ['meds', /약(?!국|속|간)|구충|사상충|투약|영양제/, '약 기록'],
+    ['food', /사료|간식|츄르|밥|급여|먹(었|음|임|여|이)|캔/, '밥·간식 기록'],
+    ['weight', /체중|몸무게|\d\s*(kg|킬로)/i, '몸무게 기록'],
+    ['poop', /대변|똥|응가|배변/, '대변 기록'],
+    ['pee', /소변|오줌|쉬했|쉬야/, '소변 기록'],
+    ['vax', /접종|백신|예방주사/, '접종 기록'],
+    ['groom', /목욕|양치|빗질|발톱|그루밍|귀\s*청소|털\s*깎|털\s*밀/, '그루밍 기록'],
+    ['visit', /동물병원|병원|진료|검진|수술|입원/, '병원 기록'],
+    ['outing', /미용실|애견\s*미용|미용|놀이터|호텔|유치원|애견\s*카페/, '외부 활동 기록']
+  ];
+  var W_PART = /(가슴|등|어깨|팔|이두|삼두|복근|하체|다리|코어)\s*(?:운동|루틴|데이|날)?/;
+  var W_SPORT = [[/골프|라운딩|스크린\s*골프/, 'golf', '골프'], [/야구|배팅/, 'baseball', '야구'], [/축구|풋살/, 'soccer', '축구'], [/테니스/, 'tennis', '테니스'], [/러닝|달리기|조깅|마라톤|\d+\s*km/i, 'running', '러닝'], [/요가|필라테스|수영|등산|자전거|배드민턴|탁구|클라이밍|줄넘기|걷기/, 'etc', '운동']];
+  var W_GYM = /운동|헬스|웨이트|스쿼트|벤치|데드|런지|풀업|턱걸이|푸시업|팔굽혀|PT|루틴/i;
+  var W_DIET = /식단|단백질|칼로리|kcal|닭가슴살|프로틴|탄수화물/i;
+  var W_BODY = /체지방|골격근|근육량|허리\s*둘레|체성분/;
+  var ENV = /축의금|부의금|조의금|결혼식|장례|조문|돌잔치|경조사|청첩장|부조/;
+  var BIZ = /매출|판매|팔았|팔림|손님|가게|매입|원가|재료비|재고|입고|출고|영업|외상|미수금|거래처|사업/;
+  var CV = /경력|이력서|자격증|포트폴리오|수상|입사|퇴사/;
+  var REMIND = /알림|알려|예약|약속|일정|미팅|회의|까지|챙기|잊지/;
+  var INC = [['salary', /월급|급여/], ['allowance', /용돈/], ['finance', /이자|배당/], ['side', /부수입|알바|입금|받음|들어옴/]];
+  var CAT = [['cafe', /커피|카페|라떼|아메리카노|빵|디저트|간식/], ['food', /점심|저녁|아침|식사|밥|배달|마트|장보기|외식|치킨|피자/], ['transport', /택시|버스|지하철|기차|주유|주차|교통|톨게이트/], ['health', /병원|약국|약값|치과/],
+    ['leisure', /영화|공연|여행|게임|숙소|호텔/], ['beauty', /옷|미용|화장품|헤어|네일/], ['housing', /관리비|월세|전기|가스|수도/], ['living', /생활|휴지|세제/], ['education', /학원|강의|책|교재/]];
+  var SVC_KO = { diary: '다이어리', nav: '화면', asset: '가계부', pet: '반려동물', cv: '이력서', workout: '운동', envelope: '경조사', business: '사업', memo: '포스트잇' };
+
+  /* ---------- 4) 읽기: 한 줄 → 할 일 후보(가장 맞는 것 + 다른 후보) ---------- */
+  function classify(raw) {
+    var names = petNames(), f = fix(String(raw || '').trim(), names), t = f.t, mm = moneyM(t), amt = mm.v, W = when(t), out = [];
+    var pet = names.filter(function (n) { return t.indexOf(n) >= 0; })[0] || '';
+    var body = pet ? t.replace(pet, ' ') : t;
+    function add(o) { o.t = raw; o.fixed = f.notes; out.push(o); }
+    /* 반려동물 · 행동 */
+    var kind = KINDS.filter(function (k) { return k[1].test(body); })[0];
+    var petCtx = !!pet || PET_STRONG.test(body) || !!kind;
+    if (kind) {
+      var parts = /^(긁기|핥기|깨물기|문지르기)$/.test(kind[0]) ? PARTS.filter(function (p) { return p[1].test(body); }).map(function (p) { return p[0]; }) : [];
+      var lv = /심하게|심함|심해|많이|계속|자주|피\s*날/.test(body) ? '심함' : /살짝|조금|약간|가볍|가끔/.test(body) ? '가벼움' : '';
+      var ago = /(\d+)\s*분\s*전/.exec(body), agoH = /(\d+)\s*시간\s*전/.exec(body), mins = ago ? +ago[1] : agoH ? +agoH[1] * 60 : (/아까/.test(body) ? 30 : 0);
+      add({ svc: 'pet', act: 'behavior', pet: pet, kind: kind[0], parts: parts, level: lv, mins: mins, conf: (pet || names.length <= 1 || PET_STRONG.test(body)) ? 2 : 1,
+        label: (pet ? pet + ' · ' : '') + '행동 기록 — ' + kind[0] + (parts.length ? ' · ' + parts.join(', ') : '') + (lv ? ' · ' + lv : '') + (mins ? ' · ' + (mins >= 60 && mins % 60 === 0 ? mins / 60 + '시간' : mins + '분') + ' 전' : '') });
+    }
+    /* 화면 열기: 「가계부 열기」「운동 보기」「알림 설정」 같은 이동 명령 */
+    var NAV = [[/가계부|자산/, '/asset/', '가계부'], [/반려동물|펫/, '/pet/', '반려동물'], [/이력서/, '/cv/', '이력서'], [/운동/, '/workout/', '운동'], [/경조사/, '/envelope/', '경조사'], [/사업|매출\s*장부|손익/, '/business/', '사업'],
+      [/다이어리|일기장/, '/diary/', '다이어리'], [/포스트잇|메모판/, '/diary/?tab=memo', '포스트잇 메모판'], [/공방/, '/workshop/', '내 공방'], [/커뮤니티/, '/community/', '커뮤니티'], [/알림\s*설정/, '/account.html#notif', '알림 설정'], [/플랜|구독|요금/, '/account.html#plans', '플랜'], [/내\s*계정|설정/, '/account.html', '내 계정']];
+    if (/(열기|열어|열어\s*줘|가기|가자|보기|보여\s*줘|들어가|켜\s*줘|이동)\s*$/.test(t) && t.replace(/(열기|열어|열어\s*줘|가기|가자|보기|보여\s*줘|들어가|켜\s*줘|이동)\s*$/, '').trim().length <= 12) {
+      var nv = NAV.filter(function (x) { return x[0].test(t); })[0];
+      if (nv) return { top: { svc: 'nav', href: nv[1], conf: 2, t: raw, label: nv[2] + ' 화면 열기', fixed: f.notes }, list: [], ambiguous: false, fixed: f.notes };
+    }
+    /* 다이어리: 「일기 오늘 즐거웠다」「오늘 기분 좋음」 */
+    if (/일기|다이어리|오늘\s*하루|오늘\s*기분|기분\s*(좋|나쁘|최고|별로|그저|우울|힘들)/.test(t)) {
+      var md = /아주\s*좋|최고|행복|신나/.test(t) ? 5 : /좋|즐거|기뻤|뿌듯/.test(t) ? 4 : /힘들|우울|슬프|최악/.test(t) ? 1 : /지침|피곤|지쳤|별로/.test(t) ? 2 : /보통|그저/.test(t) ? 3 : 0;
+      add({ svc: 'diary', act: 'line', line: t.replace(/^(일기|다이어리)\s*[:：]?\s*/, ''), mood: md, conf: 2, label: '다이어리 · 오늘의 한 장' + (md ? '(기분 ' + ['', '힘듦', '지침', '보통', '좋음', '아주 좋음'][md] + ')' : '') });
+    }
+    /* 가계부 · 물건(자산) 등록: 「노트북 자산 등록」 */
+    if (/자산\s*(등록|추가)|물건\s*(등록|추가)/.test(t)) add({ svc: 'asset', act: 'item', conf: 2, label: '가계부 · 물건(자산) 등록' });
+    /* 경조사 */
+    if (ENV.test(t)) add({ svc: 'envelope', act: /받았|받은|받음|들어온/.test(t) ? 'recin' : 'recout', amt: amt, conf: 2, label: (/받았|받은|받음|들어온/.test(t) ? '받은' : '보낸') + ' 경조사비' + (amt ? ' ' + amt.toLocaleString('ko-KR') + '원' : '') + ' — 이름은 직접 적습니다' });
+    /* 사업 */
+    if (BIZ.test(t)) {
+      var bk = /재고|입고|출고/.test(t) ? 'inv' : /외상|미수|받을\s*돈|줄\s*돈|미지급/.test(t) ? 'ar' : /원가|재료|매입/.test(t) ? 'cogs' : /비용|지출|임대료|인건비|월세|공과금/.test(t) ? 'expense' : /매출|판매|팔았|팔림|손님/.test(t) ? 'revenue' : '';
+      var bkKo = { revenue: '매출', cogs: '원가', expense: '비용', inv: '재고', ar: '받을 돈·줄 돈' }[bk] || '사업 기록';
+      add({ svc: 'business', act: bk || 'entry', amt: amt, memo: strip(t, mm.raw).replace(/매출|판매|비용|지출|원가|매입/g, '').trim().slice(0, 200), auto: !!(amt && /^(revenue|cogs|expense)$/.test(bk)),
+        conf: bk ? 2 : 1, label: bkKo + (amt ? ' ' + amt.toLocaleString('ko-KR') + '원' : '') + (amt && /^(revenue|cogs|expense)$/.test(bk) ? ' — 바로 저장합니다' : '') });
+    }
+    /* 반려동물 · 그 밖의 기록 */
+    if (!kind) {
+      var pa = PET_ACTS.filter(function (x) { return x[1].test(body); })[0];
+      if (pa && (petCtx || pa[0] === 'walk-start' || pa[0] === 'walk')) {
+        var num = /(\d+(?:\.\d+)?)\s*(g|그램|ml|개|스푼|캡슐|컵|kg|킬로)?/i.exec(body);
+        add({ svc: 'pet', act: pa[0], pet: pet, num: num ? num[1] : '', unit: num ? (num[2] || '') : '', conf: (petCtx || /^walk/.test(pa[0])) ? 2 : 1, label: (pet ? pet + ' · ' : '') + pa[2] + (num && /water|food|weight/.test(pa[0]) ? ' ' + num[1] + (num[2] || (pa[0] === 'water' ? 'ml' : pa[0] === 'weight' ? 'kg' : 'g')) : '') });
+      } else if (pa) add({ svc: 'pet', act: pa[0], pet: '', conf: 1, label: '반려동물 · ' + pa[2] });
+      else if (pet) add({ svc: 'pet', act: 'menu', pet: pet, conf: 1, label: pet + ' · 기록 종류 고르기' });
+    }
+    /* 운동 */
+    var start = /시작|start|ㄱㄱ|고고|하러|갑니다|간다/.test(t);
+    var wp = W_PART.exec(body), sp = W_SPORT.filter(function (x) { return x[0].test(t); })[0];
+    if (sp && !(kind)) add({ svc: 'workout', act: start ? 'sport-start' : 'sport', sport: sp[1], conf: 2, label: sp[2] + (start ? ' 바로 시작' : ' 기록') });
+    else if (wp && (W_GYM.test(t) || start) && !kind) add({ svc: 'workout', act: 'gym', part: wp[1] === '하체' ? '다리' : wp[1] === '이두' || wp[1] === '삼두' ? '팔' : wp[1] === '코어' ? '복근' : wp[1], start: start, conf: 2, label: wp[1] + ' 운동 — ' + (start ? '저장해 둔 루틴으로 바로 시작' : '루틴 불러오기') });
+    else if (W_GYM.test(t) && !kind && !petCtx) add({ svc: 'workout', act: 'gym', part: '', start: start, conf: 2, label: start ? '오늘 운동 바로 시작' : '운동 기록' });
+    if (W_DIET.test(t)) add({ svc: 'workout', act: 'diet', conf: 2, label: '식사 기록' });
+    if (W_BODY.test(t) || (/체중|몸무게/.test(t) && !petCtx)) add({ svc: 'workout', act: 'body', num: (/(\d+(?:\.\d+)?)/.exec(t) || [])[1] || '', conf: W_BODY.test(t) ? 2 : 1, label: '내 몸 상태 기록(체중·체성분)' });
+    /* 이력서 */
+    if (CV.test(t)) add({ svc: 'cv', act: 'sections', conf: 2, label: '이력서 항목 적기' });
+    /* 알림 포스트잇: 내일·요일·날짜·「몇 분 뒤」가 있거나, 시각과 함께 약속·예약 같은 말이 있으면 */
+    if (W && W.future && (W.dayHit || W.rel || REMIND.test(t))) {
+      var b = t; (W.raw || []).forEach(function (r) { b = b.replace(r, ' '); }); b = b.replace(/알림|알려\s*줘|알려\s*주세요|에\s*$/g, ' ').replace(/\s+/g, ' ').trim() || t;
+      out.unshift({ svc: 'memo', act: 'remind', at: W.at.toISOString(), day: W.day, body: b, conf: 2, t: raw, fixed: f.notes, label: whenLabel(W) + ' 알림 포스트잇 — 「' + b.slice(0, 20) + '」' });
+    }
+    /* 가계부(돈) */
+    if (amt && !out.some(function (o) { return o.svc === 'envelope' || o.svc === 'business'; })) {
+      var inc = INC.filter(function (x) { return x[1].test(t); })[0], cat = inc ? inc[0] : ((CAT.filter(function (x) { return x[1].test(t); })[0] || ['etc'])[0]);
+      add({ svc: 'asset', act: inc ? 'income' : 'expense', amt: amt, cat: cat, memo: strip(t, mm.raw).slice(0, 60), conf: out.length ? 1 : 2, label: (inc ? '수입 ' : '지출 ') + amt.toLocaleString('ko-KR') + '원 — 가계부 칸을 채웁니다' });
+    }
+    /* 포스트잇(언제나 고를 수 있게 마지막에) */
+    add({ svc: 'memo', act: 'memo', conf: 0, body: t, at: W && W.clock ? W.at.toISOString() : null, day: W ? W.day : null, label: (W && W.clock ? whenLabel(W) + ' 알림 ' : (W ? whenLabel(W) + ' ' : '오늘 ')) + '포스트잇으로 붙이기' });
+    /* 반려동물이 둘 이상인데 이름이 없으면 어느 아이인지 고르게 합니다 */
+    var p0 = out.filter(function (o) { return o.svc === 'pet' && !o.pet; })[0];
+    if (p0 && names.length > 1) {
+      var at = out.indexOf(p0), per = names.slice(0, 6).map(function (n) { return Object.assign({}, p0, { pet: n, conf: 1, label: n + ' · ' + p0.label.replace(/^반려동물 · /, '') }); });
+      out.splice.apply(out, [at, 1].concat(per));
+    }
+    /* 가장 맞는 것: 확신(2) 중 첫째. 서로 다른 서비스의 확신 후보가 둘 이상이면 고르게 합니다 */
+    var sure = out.filter(function (o) { return o.conf === 2; }), svcs = {};
+    sure.forEach(function (o) { svcs[o.svc] = 1; });
+    var top = sure[0] || out[0];
+    var ambiguous = !sure.length || Object.keys(svcs).length > 1;
+    if (sure.length && sure[0].svc === 'memo' && sure[0].act === 'remind' && Object.keys(svcs).length > 1) ambiguous = true;
+    if (top.svc === 'pet' && top.act === 'behavior' && top.conf === 2 && !out.some(function (o) { return o.conf === 2 && o.svc !== 'pet'; })) ambiguous = false;
+    if (top.svc === 'diary') ambiguous = false;   /* 「일기」「기분」을 적었으면 다른 낱말(산책 등)이 있어도 다이어리 */
+    return { top: top, list: out, ambiguous: ambiguous, fixed: f.notes };
+  }
+
+  /* ---------- 5) 실행 ---------- */
+  var busy = false;
+  function H() { return window.DS_HOME || {}; }
+  function say(html) { var m = document.getElementById('ds-qa-msg'); if (m) m.innerHTML = html; }
+  function setBusy(on) {
+    busy = on; var b = document.querySelector('#ds-qa button[type=submit]'); if (b) { b.disabled = on; b.textContent = on ? '처리 중' : '적기'; }
+    if (on) say('<span class="ds-qa-spin" aria-hidden="true"></span>처리 중입니다');
+  }
+  function insertMemo(o) {
+    var h = H(); if (!h.sb || !h.uid) { location.href = '/diary/?tab=memo'; return; }
+    setBusy(true);
+    var row = { user_id: h.uid, day: o.day || ymd(new Date()), kind: 'memo', title: '', body: String(o.body || o.t || '').slice(0, 1000), color: o.at ? 'p' : 'y' };
+    if (o.at) row.remind_at = o.at;
+    var slow = setTimeout(function () { say('<span class="ds-qa-spin" aria-hidden="true"></span>처리 중입니다. 인터넷이 느리면 조금 더 걸립니다.'); }, 2500);
+    h.sb.from('ds_calendar_items').insert(row).select('id').single().then(function (r) {
+      clearTimeout(slow); setBusy(false);
+      if (r.error && o.at && /remind_at|42703|schema/i.test(String(r.error.message || ''))) { delete row.remind_at; return h.sb.from('ds_calendar_items').insert(row).then(function (r2) { say(r2.error ? '붙이지 못했습니다. 다시 해 주시길 바랍니다.' : '포스트잇으로 붙였습니다(알림 시각은 메모판에서 정해 주시길 바랍니다). <a href="/diary/?tab=memo">메모판 보기</a>'); }); }
+      if (r.error) { say('붙이지 못했습니다. 다시 해 주시길 바랍니다.'); return; }
+      var id = r.data && r.data.id, q = document.getElementById('ds-qa-in'); if (q) q.value = '';
+      say((o.at ? esc(whenLabel({ at: new Date(o.at), clock: true })) + '에 알림이 오는 포스트잇을 붙였습니다. ' : '포스트잇으로 붙였습니다. ') + '<a href="/diary/?tab=memo">메모판 보기</a>' + (id ? ' · <button type="button" class="ds-qa-undo" data-id="' + esc(id) + '">되돌리기</button>' : ''));
+    }, function () { clearTimeout(slow); setBusy(false); say('붙이지 못했습니다. 인터넷 연결을 확인해 주시길 바랍니다.'); });
+  }
+  function run(o) {
+    if (busy) return;
+    if (o.svc === 'memo') return insertMemo(o);
+    setBusy(true);
+    try { navigator.clipboard && navigator.clipboard.writeText(o.t); } catch (e) {}
+    if (o.svc === 'nav') { location.href = o.href; return; }
+    if (o.svc === 'asset' && o.act === 'item') { location.href = '/asset/assets/new/'; return; }
+    if (o.svc === 'asset' && !o.amt) { location.href = '/asset/book/?add=1'; return; }
+    if (o.svc === 'asset') { location.href = '/asset/book/?add=1&qa=1&amt=' + o.amt + '&kind=' + o.act + '&cat=' + o.cat + '&memo=' + encodeURIComponent(o.memo || ''); return; }
+    ls('ds.qa', JSON.stringify(Object.assign({}, o, { at: Date.now(), memo: o.memo || strip(o.t, moneyM(o.t).raw).slice(0, 200), amt: o.amt || moneyM(o.t).v, v: 2 })));
+    var u = o.svc === 'diary' ? '/diary/' : ((H().urls && H().urls[o.svc]) || ('/' + o.svc + '/'));
+    setTimeout(function () { location.href = u; }, 60);
+    setTimeout(function () { if (busy) say('<span class="ds-qa-spin" aria-hidden="true"></span>처리 중입니다. 화면을 여는 데 조금 더 걸립니다.'); }, 3000);
+  }
+
+  /* ---------- 6) 고르기 창(애매할 때) ---------- */
+  function choose(res) {
+    close();
+    var ov = document.createElement('div'); ov.id = 'ds-qa-pick'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'ds-qa-pt');
+    var top = res.top, others = res.list.filter(function (o) { return o !== top; });
+    var head = '어디에 기록하시겠습니까?';
+    var h = '<div class="c"><button type="button" class="x" aria-label="닫기">×</button><h3 id="ds-qa-pt">' + head + '</h3><p class="q">' + esc(top.t) + '</p>';
+    if (res.fixed.length) h += '<p class="fx">' + esc(res.fixed.join(', ')) + '(으)로 읽었습니다.</p>';
+    h += '<div class="r">';
+    if (top.conf) h += '<button type="button" class="pri" data-i="-1"><b>' + esc(SVC_KO[top.svc]) + '에 기록하기</b><small>' + esc(top.label) + '</small></button>';
+    others.forEach(function (o, i) { h += '<button type="button" data-i="' + i + '"' + (!top.conf && o.svc === 'memo' ? ' class="pri"' : '') + '><b>' + esc(o.svc === 'memo' ? '포스트잇에 붙이기' : SVC_KO[o.svc] + '에 기록하기') + '</b><small>' + esc(o.label) + '</small></button>'; });
+    h += '</div><details class="more"><summary>다른 서비스에서 직접 적기</summary><div class="g">' + ['asset', 'pet', 'cv', 'workout', 'envelope', 'business'].map(function (s) { return '<button type="button" data-s="' + s + '">' + SVC_KO[s] + '</button>'; }).join('') + '</div></details></div>';
+    ov.innerHTML = h; document.body.appendChild(ov);
+    ov.addEventListener('click', function (e) {
+      if (e.target === ov || (e.target.closest && e.target.closest('.x'))) return close();
+      var b = e.target.closest && e.target.closest('button[data-i]'); if (b) { var i = +b.getAttribute('data-i'); close(); run(i < 0 ? top : others[i]); return; }
+      var s = e.target.closest && e.target.closest('button[data-s]'); if (s) { close(); run({ svc: s.getAttribute('data-s'), act: 'open', t: top.t, conf: 2, label: '' }); }
+    });
+    setTimeout(function () { var p = ov.querySelector('.pri'); if (p) try { p.focus(); } catch (e) {} }, 30);
+  }
+  function close() { var o = document.getElementById('ds-qa-pick'); if (o) o.remove(); }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+
+  function go(raw) {
+    raw = String(raw || '').trim(); if (!raw || busy) return;
+    var res = classify(raw);
+    if (res.ambiguous) return choose(res);
+    run(res.top);
+  }
+
+  /* ---------- 7) 미리 보기 · 사용법(움직이는 예시) ---------- */
+  var EX = [['보리 얼굴 긁음', '반려동물 · 행동 기록(긁기 · 얼굴)'], ['산책 시작', '반려동물 · 산책 타이머 바로 시작'], ['등 운동 시작', '운동 · 저장해 둔 등 루틴으로 시작'], ['매출 100만원', '사업 · 매출로 바로 저장'],
+    ['점심 9000원', '가계부 · 지출 칸 채우기'], ['내일 3시 치과', '포스트잇 · 내일 오후 3시 알림'], ['축의금 10만원', '경조사 · 보낸 경조사비'], ['오늘 기분 좋음 산책 즐거웠다', '다이어리 · 오늘의 한 장'], ['우유 사기', '포스트잇 · 오늘 메모']];
+  function preview(v) {
+    v = String(v || '').trim(); if (!v) return say(base());
+    var r = classify(v), t = r.top;
+    say((r.fixed.length ? '<span class="fx">' + esc(r.fixed.join(', ')) + '</span> ' : '') + (r.ambiguous ? '적기를 누르면 어디에 기록할지 고릅니다' : '→ <b>' + esc(t.svc === 'memo' ? '포스트잇' : SVC_KO[t.svc]) + '</b> · ' + esc(t.label)));
+  }
+  function base() { return '한 줄로 적으면 알맞은 곳에 바로 기록합니다. <button type="button" class="ds-qa-how">사용법 보기</button>'; }
+  var demoT = 0;
+  function demo(open) {
+    var box = document.getElementById('ds-qa-demo'); if (!box) return;
+    if (open === false || (open === undefined && !box.hidden)) { box.hidden = true; clearTimeout(demoT); return; }
+    box.hidden = false; ls('ds.qa.tut', '1');
+    var rm = false; try { rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    var ty = box.querySelector('.ty'), to = box.querySelector('.to'), k = 0;
+    box.querySelector('.ls').innerHTML = EX.map(function (x) { return '<button type="button" data-ex="' + esc(x[0]) + '"><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></button>'; }).join('');
+    if (rm) { ty.textContent = EX[0][0]; to.textContent = EX[0][1]; to.classList.add('on'); return; }
+    (function next() {
+      if (box.hidden) return; var ex = EX[k % EX.length], i = 0; to.classList.remove('on'); ty.textContent = '';
+      (function type() { if (box.hidden) return; ty.textContent = ex[0].slice(0, ++i); if (i < ex[0].length) demoT = setTimeout(type, 110); else demoT = setTimeout(function () { to.textContent = ex[1]; to.classList.add('on'); demoT = setTimeout(function () { k++; next(); }, 1900); }, 350); })();
+    })();
+  }
+
+  function mount() {
+    var lede = document.getElementById('os-lede'); if (!lede) return false;
+    var old = document.getElementById('ds-qa'), oldMsg = document.getElementById('ds-qa-msg');
+    if (old && old.getAttribute('data-v') === '2') return true;
+    if (!document.getElementById('ds-qa2-css')) {
+      var st = document.createElement('style'); st.id = 'ds-qa2-css';
+      st.textContent = '#ds-qa{display:flex;gap:8px;width:100%;max-width:520px;margin:12px 0 2px}#ds-qa input{flex:1;min-width:0;min-height:48px;padding:0 14px;border-radius:14px;border:1.5px solid var(--u-hair2,var(--hair2,rgba(127,127,127,.3)));background:var(--u-surf,var(--coal,#141416));color:var(--u-ink,var(--white,#F3F1EC));font:inherit;font-size:15px}'
+        + '#ds-qa input:focus{outline:2px solid var(--u-acc,var(--gold,#C3B4F2));outline-offset:1px}#ds-qa button{flex:none;min-width:72px;min-height:48px;padding:0 16px;border-radius:14px;border:0;background:var(--u-acc,var(--gold,#C3B4F2));color:var(--u-on,var(--goldink,#141416));font:inherit;font-size:15px;font-weight:800;cursor:pointer}#ds-qa button:disabled{opacity:.7;cursor:progress}'
+        + '#ds-qa-msg{font-size:13px;line-height:1.5;color:var(--u-mid,var(--mid,#8E8D8A));margin:6px 2px 0;min-height:1.5em;max-width:520px}#ds-qa-msg a{color:inherit}#ds-qa-msg b{color:var(--u-ink,var(--white,#F3F1EC))}#ds-qa-msg .fx,#ds-qa-pick .fx{color:var(--u-acc,var(--gold,#C3B4F2))}'
+        + '.ds-qa-how,.ds-qa-undo{border:0;background:none;padding:6px 2px;margin:-6px 0;font:inherit;font-weight:700;color:var(--u-ink,var(--white,#F3F1EC));text-decoration:underline;text-underline-offset:3px;cursor:pointer}'
+        + '.ds-qa-spin{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;border-radius:50%;border:2px solid var(--u-hair2,var(--hair2,rgba(127,127,127,.3)));border-top-color:var(--u-acc,var(--gold,#C3B4F2));animation:dsQaSpin .8s linear infinite}@keyframes dsQaSpin{to{transform:rotate(360deg)}}'
+        + '#ds-qa-demo{max-width:520px;margin:8px 0 2px;padding:14px;border-radius:16px;border:1.5px solid var(--u-hair2,var(--hair2,rgba(127,127,127,.3)));background:var(--u-surf,var(--coal,#141416))}#ds-qa-demo[hidden]{display:none}'
+        + '#ds-qa-demo .mk{display:flex;align-items:center;gap:8px;min-height:42px;padding:0 12px;border-radius:12px;border:1.5px solid var(--u-acc,var(--gold,#C3B4F2));font-size:15px;color:var(--u-ink,var(--white,#F3F1EC))}#ds-qa-demo .mk .ty::after{content:"";display:inline-block;width:2px;height:1.1em;margin-left:2px;vertical-align:-3px;background:var(--u-acc,var(--gold,#C3B4F2));animation:dsQaBlink 1s steps(1) infinite}@keyframes dsQaBlink{50%{opacity:0}}'
+        + '#ds-qa-demo .to{display:block;margin:8px 2px 0;font-size:14px;font-weight:700;color:var(--u-acc,var(--gold,#C3B4F2));opacity:0;transform:translateY(-4px);transition:opacity .25s,transform .25s;min-height:1.4em}#ds-qa-demo .to::before{content:"→ "}#ds-qa-demo .to.on{opacity:1;transform:none}'
+        + '#ds-qa-demo p{margin:10px 2px 6px;font-size:12.5px;color:var(--u-mid,var(--mid,#8E8D8A))}#ds-qa-demo .ls{display:grid;grid-template-columns:1fr 1fr;gap:6px}#ds-qa-demo .ls button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:48px;padding:8px 10px;border-radius:12px;border:1px solid var(--u-hair2,var(--hair2,rgba(127,127,127,.3)));background:transparent;color:var(--u-ink,var(--white,#F3F1EC));font:inherit;text-align:left;cursor:pointer}#ds-qa-demo .ls b{font-size:13.5px}#ds-qa-demo .ls span{font-size:11.5px;color:var(--u-mid,var(--mid,#8E8D8A));line-height:1.35}'
+        + '#ds-qa-demo .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px;font-weight:800;color:var(--u-ink,var(--white,#F3F1EC))}#ds-qa-demo .hd button{min-width:44px;min-height:36px;border:0;background:none;color:var(--u-mid,var(--mid,#8E8D8A));font-size:20px;cursor:pointer}'
+        + '#ds-qa-pick{position:fixed;inset:0;z-index:2147482600;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45)}#ds-qa-pick .c{position:relative;width:100%;max-width:480px;max-height:86vh;overflow:auto;padding:22px 18px calc(18px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;background:var(--u-surf,var(--coal,#141416));color:var(--u-ink,var(--white,#F3F1EC))}'
+        + '@media (min-width:620px){#ds-qa-pick{align-items:center}#ds-qa-pick .c{border-radius:20px}}#ds-qa-pick h3{margin:0 36px 6px 0;font-size:17px;line-height:1.4}#ds-qa-pick .q{margin:0 0 4px;font-size:13.5px;color:var(--u-mid,var(--mid,#8E8D8A))}#ds-qa-pick .fx{margin:0 0 4px;font-size:12.5px}'
+        + '#ds-qa-pick .x{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;background:none;color:var(--u-mid,var(--mid,#8E8D8A));font-size:24px;cursor:pointer}#ds-qa-pick .r{display:flex;flex-direction:column;gap:8px;margin-top:12px}'
+        + '#ds-qa-pick .r button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:56px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--u-hair2,var(--hair2,rgba(127,127,127,.3)));background:transparent;color:var(--u-ink,var(--white,#F3F1EC));font:inherit;text-align:left;cursor:pointer}#ds-qa-pick .r button b{font-size:15px}#ds-qa-pick .r button small{font-size:12.5px;color:var(--u-mid,var(--mid,#8E8D8A));line-height:1.4}'
+        + '#ds-qa-pick .r button.pri{border-color:var(--u-acc,var(--gold,#C3B4F2));background:var(--u-acc,var(--gold,#C3B4F2));color:var(--u-on,var(--goldink,#141416))}#ds-qa-pick .r button.pri small{color:inherit;opacity:.8}'
+        + '#ds-qa-pick .more{margin-top:12px}#ds-qa-pick .more summary{min-height:40px;display:flex;align-items:center;font-size:13.5px;font-weight:700;color:var(--u-mid,var(--mid,#8E8D8A));cursor:pointer}#ds-qa-pick .g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}#ds-qa-pick .g button{min-height:44px;border-radius:12px;border:1px solid var(--u-hair2,var(--hair2,rgba(127,127,127,.3)));background:transparent;color:var(--u-ink,var(--white,#F3F1EC));font:inherit;font-weight:700;cursor:pointer}'
+        + '@media (prefers-reduced-motion:reduce){.ds-qa-spin,#ds-qa-demo .mk .ty::after{animation:none}#ds-qa-demo .to{transition:none}}';
+      document.head.appendChild(st);
+    }
+    if (old) old.remove(); if (oldMsg) oldMsg.remove();
+    var f = document.createElement('form'); f.id = 'ds-qa'; f.setAttribute('data-v', '2'); f.setAttribute('role', 'search'); f.setAttribute('aria-label', '한 줄로 바로 적기');
+    f.innerHTML = '<input id="ds-qa-in" type="text" maxlength="200" autocomplete="off" enterkeyhint="done" placeholder="예: 산책 시작 · 점심 9000원" aria-label="한 줄로 바로 적기" aria-describedby="ds-qa-msg"><button type="submit">적기</button>';
+    var msg = document.createElement('p'); msg.id = 'ds-qa-msg'; msg.setAttribute('role', 'status'); msg.setAttribute('aria-live', 'polite'); msg.innerHTML = base();
+    var dm = document.createElement('section'); dm.id = 'ds-qa-demo'; dm.hidden = true; dm.setAttribute('data-ds-new', '2026-11-15'); dm.setAttribute('aria-label', '한 줄로 바로 적기 사용법');
+    dm.innerHTML = '<div class="hd"><span>이렇게 적어 보시길 바랍니다</span><button type="button" class="cl" aria-label="사용법 닫기">×</button></div><div class="mk" aria-hidden="true"><span class="ty"></span></div><span class="to" aria-hidden="true"></span><p>누르면 입력칸에 넣어 드립니다. 애매하면 어디에 기록할지 묻습니다.</p><div class="ls"></div>';
+    lede.parentNode.insertBefore(dm, lede.nextSibling); lede.parentNode.insertBefore(msg, lede.nextSibling); lede.parentNode.insertBefore(f, lede.nextSibling);
+    var inp = f.querySelector('input'), pt = 0;
+    f.addEventListener('submit', function (e) { e.preventDefault(); go(inp.value); });
+    inp.addEventListener('input', function () { clearTimeout(pt); pt = setTimeout(function () { if (!busy) preview(inp.value); }, 180); });
+    inp.addEventListener('focus', function () { if (!ls('ds.qa.tut')) demo(true); });
+    msg.addEventListener('click', function (e) {
+      if (e.target.closest('.ds-qa-how')) { demo(); return; }
+      var u = e.target.closest('.ds-qa-undo'); if (u && H().sb) { u.disabled = true; H().sb.from('ds_calendar_items').delete().eq('id', u.getAttribute('data-id')).then(function (r) { say(r.error ? '되돌리지 못했습니다. 메모판에서 지워 주시길 바랍니다.' : '붙인 포스트잇을 뗐습니다.'); }); }
+    });
+    dm.addEventListener('click', function (e) {
+      if (e.target.closest('.cl')) { demo(false); return; }
+      var b = e.target.closest('[data-ex]'); if (b) { inp.value = b.getAttribute('data-ex'); preview(inp.value); demo(false); try { inp.focus(); } catch (x) {} }
+    });
+    window.addEventListener('pageshow', function () { setBusy(false); say(base()); });
+    return true;
+  }
+  window.DS_QA = { classify: classify, go: go, mount: mount, _fix: fix, _when: when };
+  function boot() { var n = 0; (function t() { if (!mount() && ++n < 60) setTimeout(t, 250); })(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  window.addEventListener('ds:home-ready', function () { setTimeout(mount, 50); });
+})();

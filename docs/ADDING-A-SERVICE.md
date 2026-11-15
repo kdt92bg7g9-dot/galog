@@ -43,10 +43,7 @@
 - `global-nav.js` 의 `DS_SERVICES` 에 서비스를 넣은 뒤, `node scripts/check-service-coverage.js` 를 실행한다. 로그인창(login.html)·소개(welcome.html)·컨설팅·BI/CI·정책·내 계정·튜토리얼·멤버십·피드백·저장 실패 안내·메뉴 아이콘·관리자 회원 화면 등 「서비스를 나열하는 파일」 17곳(스크립트 FILES 목록)에 새 서비스가 없으면 실패한다.
 - 새로 「서비스를 나열하는 화면」을 만들면 스크립트 FILES 목록에 그 파일을 추가한다.
 - 홈 소개 영상(intro-media/intro.mp4)은 이미 만들어진 mp4 라서 장면을 바꾸려면 다시 렌더링해야 한다 — 새 서비스를 넣을 때 영상 재제작 필요 여부를 보고에 적는다.
-- **서비스별 소개 영상(약 1분·무음·가상 예시 데이터)** — 서비스 진입 창의 「서비스 소개 영상 보기」에서 재생된다. 새 서비스를 넣거나 기능(`DS_SERVICES` 의 `features`·`overview`·`purpose`)을 바꿀 때마다 반드시 갱신한다(대표님 지시 · 요청하지 않아도).
-  1. `intro-media/src/svc-data.js` 에 장면 추가·수정(화면은 실제 서비스 구성을 따르고, 이름·금액·기록은 모두 가상 예시).
-  2. `node scripts/build-intro-videos.js <key>` 로 해당 서비스만 다시 렌더링 → `intro-media/svc/<key>.mp4·.jpg·manifest.json` 갱신.
-  3. `node scripts/check-intro-videos.js` 가 기능 목록 해시가 영상과 맞는지 점검한다(안 맞으면 실패). 영상에 보일 변화가 없는 문구 수정이면 확인 후 `--accept <key>`.
+- 서비스별 소개 영상과 서비스 진입 창은 v3.33.0(2026-11-15 대표 지시)에 없앴다. 서비스에는 바로 들어가고, 구독 중이 아닐 때만 「구독 중인 서비스가 아닙니다」 창(service-intro.js)이 뜬다. 장면 원본 `intro-media/src/svc-data.js` 는 인스타그램용 영상이 함께 쓰므로 남긴다.
 - **인스타그램용 세로 영상(1080×1920·무음)** — `node scripts/build-reels.js <결과 폴더> [서비스…]`. 장면은 서비스 영상과 같은 `svc-data.js` 를 쓰고, 첫 화면 문장은 `intro-media/src/reel-data.js`. 서비스마다 하이라이트 1편 + 기능별 5편, `brand` 는 전체 소개 1편. 결과물은 저장소에 넣지 않고 대표에게 파일로 전달한다. 올릴 글 형식(질문 한 줄 → 본문 → 참고용 안내 → 안내 5줄 → 해시태그 5개)과 광고 표현 기준(다른 회사 이름·「유일·최고·보장」 금지, 계산·건강·번역은 「참고용」, 화면은 「예시」)을 지킨다.
 - 새 서비스는 오른쪽 ＋ 기록 버튼(datasmith-fab.js)에 입력 종류 메뉴도 같이 넣는다.
 

@@ -27,6 +27,16 @@
       + '<div class="dy-tabs" role="tablist"><button type="button" role="tab" data-tab="diary" aria-selected="' + (S.tab === 'diary') + '">다이어리</button><button type="button" role="tab" data-tab="memo" aria-selected="' + (S.tab === 'memo') + '">포스트잇</button></div>'
       + '<p class="dy-note" id="dy-msg" role="status" aria-live="polite"></p><div id="dy-body"></div>';
   }
+  /* 홈 「한 줄로 바로 적기」에서 넘어온 한 줄(2026-11-15): 오늘의 한 장 칸을 채우고, 기분 낱말이 있으면 기분도 골라 둡니다. 저장은 이용자가 누릅니다 */
+  function qaFill() {
+    var q = null; try { q = JSON.parse(localStorage.getItem('ds.qa') || 'null'); } catch (e) {}
+    if (!q || q.svc !== 'diary' || Date.now() - (+q.at || 0) > 120000) return;
+    try { localStorage.removeItem('ds.qa'); } catch (e) {}
+    var inp = $('dy-line'); if (!inp) return;
+    inp.value = String(q.line || q.t || '').slice(0, 300);
+    if (q.mood) { var b = document.querySelector('#dy-body [data-mood="' + q.mood + '"]'); if (b) b.click(); }
+    try { inp.focus(); } catch (e) {} toast('홈에서 적은 한 줄을 채웠습니다. 저장을 누르시길 바랍니다');
+  }
   function draw() { $('app').innerHTML = shell(); if (!S.ready) { $('dy-body').innerHTML = '<div class="dy-card dy-empty">준비 중입니다. 잠시 뒤 다시 열어 주시길 바랍니다.</div>'; return; } if (S.tab === 'memo') drawMemo(); else drawDiary(); }
 
   /* ---------- 다이어리 ---------- */
@@ -146,7 +156,13 @@
     var mb = t.closest('#dy-body [data-mood]'); if (mb) { [].forEach.call(document.querySelectorAll('#dy-body [data-mood]'), function (x) { x.setAttribute('aria-pressed', String(x === mb)); }); return; }
     if (t.closest('#dy-save')) { var sel = document.querySelector('#dy-body [data-mood][aria-pressed=true]'); saveDiary(S.today, sel ? +sel.getAttribute('data-mood') : null, $('dy-line').value).then(function () { draw(); toast('오늘의 한 장을 저장했습니다'); }, function (er) { toast(missing(er) ? '준비 중입니다. 잠시 뒤 다시 해 주시길 바랍니다' : '저장하지 못했습니다. 다시 해 주시길 바랍니다'); }); return; }
     var ed = t.closest('[data-edit]'); if (ed) { editDay(ed.getAttribute('data-edit')); return; }
-    if (t.closest('#dy-more')) { loadDiary(true).then(draw, function () { toast('더 불러오지 못했습니다'); }); return; }
+    if (t.closest('#dy-more')) {
+      /* 2026-11-15: 그 전 2주에 기록이 없으면 화면이 그대로라 「안 눌린다」고 보였습니다 — 처리 중 표시 + 결과 안내 */
+      var mb = t.closest('#dy-more'); if (mb.disabled) return; mb.disabled = true; mb.textContent = '처리 중입니다';
+      var vis = function () { return S.days.filter(function (d) { return d.day !== S.today && (d.mood || d.line || (d.svcs || []).length || d.ev || d.memo); }).length; }, n0 = vis(), to0 = S.from ? addD(S.from, -1) : S.today;
+      loadDiary(true).then(function () { draw(); var n = vis() - n0; toast(n ? n + '일치 기록을 더 불러왔습니다' : md(S.from) + ' ~ ' + md(to0) + '에는 남긴 기록이 없습니다. 한 번 더 누르면 그 전 2주를 봅니다'); }, function () { mb.disabled = false; mb.textContent = '2주 더 보기'; toast('더 불러오지 못했습니다'); });
+      return;
+    }
     if (t.closest('#pi-add')) { editNote(null); return; }
     var pi = t.closest('[data-pi]'); if (pi) { var id = pi.getAttribute('data-pi'); editNote(S.notes.filter(function (x) { return String(x.id) === id; })[0]); }
   });
@@ -159,7 +175,7 @@
       var s = r && r.data && r.data.session;
       if (!s) { location.replace('/login.html?next=' + encodeURIComponent(location.pathname + location.search)); return; }
       S.uid = s.user.id;
-      (S.tab === 'memo' ? loadMemo() : loadDiary()).then(draw, draw);
+      (S.tab === 'memo' ? loadMemo() : loadDiary()).then(draw, draw).then(qaFill);
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

@@ -157,8 +157,8 @@
       try { var q = $('os-q'); if (q) { q.value = ''; renderLauncher(''); } } catch (e) {}
       toast(app.name + ' — 이용 권한이 없습니다. 플랜을 업그레이드하거나 이용 코드를 입력해 주시길 바랍니다.');
     }
-    /* v2.39.0: 서비스에 들어가기 전에 소개 박스(로고·개요·목적·실시간 플랜 상태)를 먼저 보여 주고, 「바로가기」를 한 번 더 눌러야 입장합니다. */
-    if (window.DS_intro && !launch._intro) { launch._intro = true; setTimeout(function () { launch._intro = false; }, 400); window.DS_intro.open(key, { onGo: proceed }); return; }
+    /* v3.33.0: 소개 박스 없이 바로 들어갑니다. 구독 중이 아니면 「구독 중인 서비스가 아닙니다」 창(service-intro.js) */
+    if (window.DS_intro && !launch._intro) { launch._intro = true; setTimeout(function () { launch._intro = false; }, 400); window.DS_intro.open(key, { onGo: proceed, access: access[key] === true ? true : (access[key] === false && key !== 'business' && !(mem && mem.status === 'revoked') ? false : undefined), tier: mem && mem.tier ? (TIER_KO[mem.tier] || mem.tier) : '' }); return; }
     if (!sb) { openPanel('os-launcher'); toast('연결 상태를 확인하고 다시 해 주시길 바랍니다.'); return; }
     if (access[key] === true) { proceed(); return; }
     if (launch._busy) return; launch._busy = true;

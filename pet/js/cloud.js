@@ -50,6 +50,8 @@
       delete payload.accountId;
       delete payload.lastSavedAt;
       const now = new Date().toISOString();
+      /* 이 기기가 방금 올린 판인지 알아보는 표식(2026-11-15): 자기가 올린 것을 「다른 기기의 기록」으로 다시 받아 화면을 새로 그리던 문제 방지 */
+      this.wid = this.wid || ('w' + Math.random().toString(36).slice(2, 9)); this.wn = (this.wn || 0) + 1; payload._w = this.wid + ':' + this.wn;
       if (this.mode !== 'pet') {
         try {
           await Auth.rest('/rest/v1/user_state?on_conflict=user_id', {
@@ -58,6 +60,7 @@
             body: JSON.stringify([{ user_id: this.userId, payload: payload, updated_at: now }])
           });
           this.mode = 'user';
+          this.lastW = payload._w; state.lastSavedAt = Math.max(state.lastSavedAt || 0, Date.parse(now));
           return true;
         } catch (e) { this.lastError = e && e.message; }
       }
@@ -69,6 +72,7 @@
             body: JSON.stringify([{ pet_id: this.petId, payload: payload, updated_at: now }])
           });
           this.mode = 'pet';
+          this.lastW = payload._w; state.lastSavedAt = Math.max(state.lastSavedAt || 0, Date.parse(now));
           return true;
         } catch (e) { this.lastError = e && e.message; }
       }
@@ -99,6 +103,7 @@
         try {
           const row = await this.pull();
           const ts = row && row.updated_at ? Date.parse(row.updated_at) : 0;
+          if (ts && row.payload && row.payload._w && row.payload._w === this.lastW) { st.lastSavedAt = Math.max(st.lastSavedAt || 0, ts); return; }   /* 내가 올린 판 */
           if (ts && ts > (st.lastSavedAt || 0) + 800) applyRemote(row, ts);
         } catch (e) {} finally { this.busy = false; }
       };

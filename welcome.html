@@ -379,7 +379,7 @@ details p{padding:0 0 22px;color:var(--soft);font-size:15.5px}
 .wsx-stage{position:relative;min-width:0;width:100%;justify-content:center;border:1px solid var(--hair);border-radius:22px;background:var(--bg);padding:14px 8px 12px;display:flex;flex-direction:column;align-items:center}
 .wsx-cv{width:100%;display:flex;justify-content:center}.wsx-stage canvas{display:block;max-width:100%;cursor:pointer;touch-action:manipulation}
 .wsx-lb{position:absolute;inset:0;pointer-events:none}
-.wsx-lb span{position:absolute;transform:translate(-50%,-100%);padding:3px 8px;border-radius:7px;border:1px solid var(--hair2);background:var(--bg);color:var(--white);font-size:11.5px;font-weight:700;white-space:nowrap}
+.wsx-lb span{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:3px}.wsx-lb span i{display:block;width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px var(--bg),0 0 0 4px var(--c)}.wsx-lb span em{font-style:normal;font-size:10px;font-weight:700;line-height:1;white-space:nowrap;color:var(--white);opacity:.62;text-shadow:0 1px 2px var(--bg)}
 #wsx-cap{min-height:22px;margin-top:6px;font-size:13px;color:var(--mid);text-align:center}
 #wsx-th{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;width:100%;padding:8px 2px 2px}
 #wsx-th::-webkit-scrollbar{display:none}
@@ -738,7 +738,7 @@ details p{padding:0 0 22px;color:var(--soft);font-size:15.5px}
 </script>
 <!-- BETA-REMOVABLE: 베타 테스트 표시 (docs/BETA-REMOVAL.md) -->
 <script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href="#workshop"]');if(!a)return;var w=document.getElementById("workshop");if(!w)return;e.preventDefault();w.scrollIntoView({behavior:"smooth",block:"start"});w.classList.remove("flash");setTimeout(function(){w.classList.add("flash")},450);});</script>
-<script src="/welcome-workshop.js?v=1b7e3cbdd2" defer></script>
+<script src="/welcome-workshop.js?v=481709f1e7" defer></script>
 <script src="/datasmith-beta.js?v=bd302b0c0e" defer></script>
 <script src="/datasmith-inapp.js?v=e1b1509589" defer></script>
 <script src="/datasmith-touch.js?v=bdeb07cff2" defer></script>

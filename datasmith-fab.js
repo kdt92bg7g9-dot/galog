@@ -95,10 +95,79 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
     if (!qa || qa.svc !== SVC || Date.now() - (+qa.at || 0) > 120000) return;
     try { localStorage.removeItem('ds.qa'); } catch (e) {}
     function setV(el, v) { if (!el) return; el.value = v; try { el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {} }
-    function note(t) { var n = document.createElement('div'); n.setAttribute('role', 'status'); n.style.cssText = 'position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);z-index:2147482500;max-width:calc(100vw - 32px);padding:10px 16px;border-radius:14px;border:1.5px solid var(--u-acc,var(--gold));background:var(--u-surf,var(--surf));color:var(--u-ink,var(--ink));font-size:13.5px;line-height:1.45;box-shadow:0 10px 26px -14px var(--u-hair2,var(--hair2))'; n.textContent = t; document.body.appendChild(n); setTimeout(function () { n.remove(); }, 6000); }
+    function note(t) { busy(false); var n = document.createElement('div'); n.setAttribute('role', 'status'); n.style.cssText = 'position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);z-index:2147482500;max-width:calc(100vw - 32px);padding:10px 16px;border-radius:14px;border:1.5px solid var(--u-acc,var(--gold));background:var(--u-surf,var(--surf));color:var(--u-ink,var(--ink));font-size:13.5px;line-height:1.45;box-shadow:0 10px 26px -14px var(--u-hair2,var(--hair2))'; n.textContent = t; document.body.appendChild(n); setTimeout(function () { n.remove(); }, 6000); }
+    /* 처리 중 표시(2026-11-15): 넘어온 한 줄을 처리하는 동안 위쪽에 「처리 중입니다」 — 화면이 늦게 열리면 계속 보입니다 */
+    function busy(on) {
+      var b = document.getElementById('ds-qa-busy');
+      if (!on) { if (b) b.remove(); return; }
+      if (b || !document.body) return;
+      b = document.createElement('div'); b.id = 'ds-qa-busy'; b.setAttribute('role', 'status');
+      b.style.cssText = 'position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);z-index:2147482500;display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:14px;border:1.5px solid var(--u-acc,var(--gold));background:var(--u-surf,var(--surf));color:var(--u-ink,var(--ink));font-size:13.5px;box-shadow:0 10px 26px -14px var(--u-hair2,var(--hair2))';
+      b.innerHTML = '<i style="width:12px;height:12px;border-radius:50%;border:2px solid var(--u-hair2,var(--hair2));border-top-color:var(--u-acc,var(--gold));animation:dsQaSp .8s linear infinite"></i><span>처리 중입니다</span><style>@keyframes dsQaSp{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){#ds-qa-busy i{animation:none!important}}</style>';
+      document.body.appendChild(b); setTimeout(function () { busy(false); }, 15000);
+    }
+    if (document.body) busy(true); else document.addEventListener('DOMContentLoaded', function () { busy(true); });
+    function fireA(attr, a, v) { var b = document.createElement('button'); b.type = 'button'; b.hidden = true; b.setAttribute(attr, a); if (v) b.setAttribute('data-v', v); document.body.appendChild(b); b.click(); b.remove(); }
+    /* 새 방식(v:2, datasmith-qa.js 가 읽은 결과)으로 처리합니다. 처리했으면 true. 다음 단계가 옛 방식이면 done() 을 부릅니다 */
+    function v2(done) {
+      if (qa.v !== 2) return false;
+      var a = qa.act || '';
+      if (SVC === 'pet') {
+        var st = null; try { st = S; } catch (e) {}   /* Pet 화면의 상태 */
+        var sw = false;
+        try {
+          var nm = String(qa.pet || ''), list = (st && st.pets) || [];
+          var p = list.filter(function (x) { return x && x.name && (nm ? x.name === nm : String(qa.t || '').indexOf(x.name) >= 0); })[0];
+          if (p && p.id && p.id !== st.activePetId) { fireA('data-act', 'pet-switch', p.id); sw = true; }
+        } catch (e) {}
+        setTimeout(function () {
+          if (a === 'behavior' && window.PetBehavior && PetBehavior.start) { busy(false); if (!PetBehavior.start(qa.kind, qa.parts || [], qa.level || '', qa.mins || 0)) note('홈에서 적은 내용: ' + qa.t); else note((qa.pet ? qa.pet + ' · ' : '') + qa.kind + ' 기록을 남겼습니다. 부위·정도를 확인하고 「완료」를 누르시길 바랍니다.'); return; }
+          if (a === 'walk-start') { busy(false); fireA('data-act', 'walk-start'); return; }
+          if (a === 'walk') { fireA('data-act', 'route', 'activity'); note('홈에서 적은 내용: ' + qa.t + ' — 산책은 「산책 시작」으로 기록합니다.'); return; }
+          if (a === 'water') { if (qa.num) { fireA('data-iact', 'w-add'); setTimeout(function () { setV(document.getElementById('iw-ml'), qa.num); note('물 ' + qa.num + 'ml를 채웠습니다. 확인하고 저장하시길 바랍니다.'); }, 400); } else { fireA('data-iact', 'w-quick'); busy(false); } return; }
+          if (a === 'meds' || a === 'groom' || a === 'visit') { fireA('data-act', 'route', a === 'visit' ? 'visits' : a); note('홈에서 적은 내용: ' + qa.t); return; }
+          if (a === 'menu') { CFG.go(); note('홈에서 적은 내용: ' + qa.t + ' — 기록 종류를 고르시길 바랍니다.'); return; }
+          done();
+        }, sw ? 700 : 0);
+        return true;
+      }
+      if (SVC === 'workout') {
+        if (a === 'gym' && window.WK_QA) { var r = WK_QA(qa.part || '', !!qa.start); note(r === 'busy' ? '이미 운동 중입니다. 지금 운동을 이어서 하시길 바랍니다.' : /start/.test(r) ? (qa.part ? qa.part + ' ' : '') + '운동을 시작했습니다.' : r === 'plan' ? '저장해 둔 루틴을 불러왔습니다.' + (qa.start ? ' 종목을 정해 두면 바로 시작할 수 있습니다.' : '') : r === 'recent' ? '최근에 한 ' + (qa.part || '') + ' 운동을 불러왔습니다.' : (qa.part ? qa.part + ' 부위를 골라 두었습니다. 종목을 고르시길 바랍니다.' : '운동을 고르시길 바랍니다.')); return true; }
+        if (a === 'sport-start') { act('tab', { v: 'input' }); setTimeout(function () { act('sport', { v: qa.sport }); setTimeout(function () { if (qa.sport !== 'gym') { var ti = document.getElementById('sp-title'); if (ti && !ti.value) setV(ti, String(qa.t || '').replace(/시작|start/g, '').trim().slice(0, 40)); act('startSimple'); note('운동을 시작했습니다.'); } else note('종목을 고르시길 바랍니다.'); }, 350); }, 250); return true; }
+        if (a === 'diet') { CFG.go('diet'); note('홈에서 적은 내용: ' + qa.t); return true; }
+        if (a === 'body') { CFG.go('set'); note('홈에서 적은 내용: ' + qa.t + ' — 체중·체성분을 적고 저장하시길 바랍니다.'); return true; }
+        return false;
+      }
+      if (SVC === 'business') {
+        if (a === 'inv' || a === 'ar') { CFG.go(a); note('홈에서 적은 내용: ' + qa.t); return true; }
+        if (!/^(revenue|cogs|expense)$/.test(a)) return false;
+        CFG.go('entry');
+        var n = 0;
+        (function fill() {
+          var on = document.querySelector('#app [data-act="kind"][data-v="' + a + '"][aria-pressed="true"]');
+          if (!document.getElementById('e-amt') || !on) {
+            if (document.getElementById('e-amt') && !on && !fill.k) { fill.k = 1; act('kind', { v: a }); }
+            if (++n < 60) return setTimeout(fill, 150); return note('홈에서 적은 내용: ' + qa.t);
+          }
+          var amt = +qa.amt || 0;
+          if (amt) setV(document.getElementById('e-amt'), amt.toLocaleString('ko-KR'));
+          if (qa.memo) setV(document.getElementById('e-memo'), String(qa.memo).slice(0, 200));
+          var sv = document.querySelector('#app [data-act="save"]'), cat = document.querySelector('.chips.c button[aria-pressed="true"]');
+          if (qa.auto && amt && sv && !sv.disabled && cat) { busy(false); sv.click(); }
+          else note('홈에서 적은 내용을 채웠습니다. ' + (cat ? '' : '항목을 고르고 ') + '저장을 누르시길 바랍니다.');
+        })();
+        return true;
+      }
+      return false;
+    }
+
     var tries = 0;
     (function wait() {
       if (!CFG || !CFG.ready()) { if (++tries < 60) setTimeout(wait, 250); return; }
+      if (v2(function () { legacy(); })) return;
+      legacy();
+    })();
+    function legacy() {
       var t = String(qa.t || ''), amt = +qa.amt || 0;
       if (SVC === 'envelope') {
         CFG.go(/받았|받은|받음/.test(t) ? 'recin' : 'recout');
@@ -145,7 +214,7 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
         else { CFG.go(); note('홈에서 적은 내용: ' + t + ' — 기록 종류를 고르시길 바랍니다.'); }
       }
       else { note('홈에서 적은 내용: ' + t); }
-    })();
+    }
   })();
   if (CFG && CFG.items) window.DS_QADD(SVC, function () { return CFG.items.filter(function (it) { return !CFG.ok || CFG.ok(it[1]); }); }, function (v) { CFG.go(v); },
     function () {
@@ -185,7 +254,14 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
   document.addEventListener('pointerdown', function (e) { if (box.classList.contains('open') && !box.contains(e.target)) setOpen(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
 
-  function sync() { try { mount(); var ok = CFG.ready() && !document.querySelector('.modal.open,.modal.on,.sheet.on,[role=dialog]:not([hidden]):not(.lvi-wrap):not([id^=ds-]),#onb.on'); box.classList.toggle('on', !!ok); if (!ok) setOpen(false); } catch (e) {} }
+  /* ＋를 숨기는 것은 화면을 덮는 창이 실제로 보일 때만(2026-11-15 점검): 공지·문의처럼 화면을 덮지 않는 창이나
+     닫힌 뒤 남아 있는 빈 틀 때문에 어떤 화면에서는 ＋가 안 보이던 문제 */
+  function blocking() {
+    var l = document.querySelectorAll('.modal.open,.modal.on,.sheet.on,[aria-modal=true]:not([hidden]):not(.lvi-wrap):not([id^=ds-]),#onb.on');
+    for (var i = 0; i < l.length; i++) { var r = l[i].getBoundingClientRect(), cs = getComputedStyle(l[i]); if (r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && +cs.opacity !== 0) return true; }
+    return false;
+  }
+  function sync() { try { mount(); var ok = CFG.ready() && !blocking(); box.classList.toggle('on', !!ok); if (!ok) setOpen(false); } catch (e) {} }
   var t = 0; function queue() { if (!t) t = setTimeout(function () { t = 0; sync(); }, 150); }
   function start() { sync(); try { new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-selected', 'class', 'hidden'] }); } catch (e) {} setInterval(sync, 2000); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();

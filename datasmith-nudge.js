@@ -78,6 +78,7 @@
       H.sb.from('ds_calendar_items').insert({ user_id: H.uid, day: day, kind: 'memo', title: '', body: t.slice(0, 1000), color: 'y' }).then(function (r) { var m = document.getElementById('ds-qa-msg'); if (m) m.innerHTML = r.error ? '붙이지 못했습니다. 다시 해 주시길 바랍니다.' : '오늘 포스트잇으로 붙였습니다. <a href="/diary/?tab=memo">메모판 보기</a>'; var q = document.getElementById('ds-qa-in'); if (q && !r.error) q.value = ''; });
     }
     var putQA = function () {
+      if (window.DS_QA) return;   /* v3.33.0: 새 한 줄 적기(datasmith-qa.js)가 맡습니다 */
       var lede = document.getElementById('os-lede'); if (!lede || document.getElementById('ds-qa')) return;
       css('#ds-qa{display:flex;gap:8px;width:100%;max-width:520px;margin:12px 0 2px}#ds-qa input{flex:1;min-width:0;min-height:48px;padding:0 14px;border-radius:14px;border:1.5px solid var(--hair2,rgba(127,127,127,.3));background:var(--coal,transparent);color:var(--white,inherit);font:inherit;font-size:15px}'
         + '#ds-qa input:focus{outline:2px solid #C3B4F2;outline-offset:1px}#ds-qa button{flex:none;min-height:48px;padding:0 18px;border-radius:14px;border:0;background:#C3B4F2;color:#141416;font:inherit;font-size:15px;font-weight:800;cursor:pointer}'

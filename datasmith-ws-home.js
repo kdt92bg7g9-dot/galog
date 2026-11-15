@@ -172,7 +172,10 @@
     if (s === 'community') { location.href = '/community/'; return; }
     if (s === 'memo') { location.href = '/diary/?tab=memo'; return; }
     if (s === 'diary') { location.href = '/diary/'; return; }
-    if (stage && stage.isLocked && stage.isLocked(s)) return; var u = (H && H.urls && H.urls[s]) || ('/' + s + '/'); location.href = u;
+    var u = (H && H.urls && H.urls[s]) || ('/' + s + '/');
+    /* 구독 중이 아닌 서비스(흐린 물건)를 누르면 조용히 무시하지 않고 「구독 중인 서비스가 아닙니다」 + 플랜 업그레이드 안내(2026-11-15 대표 지시) */
+    if (stage && stage.isLocked && stage.isLocked(s)) { if (window.DS_intro) window.DS_intro.open(s, { href: u, access: s === 'business' ? undefined : false }); return; }
+    location.href = u;
   }
   /* 캘린더는 공방 벽 달력을 누르면 열리는 화면입니다(대표 지시 2026-11-14 — 홈에는 공방만) */
   function calSheet(open) {

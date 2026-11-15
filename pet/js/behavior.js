@@ -284,5 +284,12 @@
     else if (a === 'detail') detailModal();
   });
 
-  window.PetBehavior = { open: kindSheet, quickRow: quickRow, homeCard: homeCard, analyze: analyze, _tw: tw, _foods: foods };
+  /* 홈 「한 줄로 바로 적기」(2026-11-15): 「리즈 얼굴 긁음」처럼 적으면 같은 기록 버튼을 누른 것과 똑같이 지금 시각으로 남기고,
+     부위·정도·시각을 미리 고른 채 상세 창을 엽니다. 이용자는 「완료」 또는 「기록 취소」를 누릅니다. */
+  function start(kind, parts, level, minsAgo) {
+    var K = kindOf(kind); if (!K || K.k !== kind) return false;
+    var r = { id: uid(), ts: new Date(Date.now() - (Number(minsAgo) > 0 ? Number(minsAgo) * 60000 : 0)).toISOString(), kind: K.k, parts: K.parts ? (parts || []).filter(function (p) { return PART_GROUPS.some(function (g) { return g[1].indexOf(p) >= 0; }); }) : [], level: LEVELS.indexOf(level) >= 0 ? level : '보통', note: '', by: (S.user && S.user.name) || '나' };
+    list().push(r); cur = r.id; render(); detailSheet(); return true;
+  }
+  window.PetBehavior = { open: kindSheet, start: start, quickRow: quickRow, homeCard: homeCard, analyze: analyze, _tw: tw, _foods: foods };
 })();

@@ -1347,6 +1347,26 @@
       });
     }
   };
+  /* 홈 「한 줄로 바로 적기」(2026-11-15 대표 지시): 「등 운동 시작」처럼 부위 + 시작을 적으면
+     ① 그 부위가 든 저장 루틴(오늘 요일 먼저) → ② 그 부위를 한 최근 운동 → ③ 그 부위만 골라 둔 입력 화면 순서로 엽니다.
+     「시작」이 있고 종목이 정해져 있으면 바로 운동을 시작합니다. 이미 운동 중이면 그 화면을 그대로 둡니다. */
+  window.WK_QA = function (part, start) {
+    if (S.draft) { S.tab = 'input'; render(); return 'busy'; }
+    var today = DKEYS[new Date().getDay()], ks = [today].concat(DKEYS.filter(function (k) { return k !== today; }));
+    var hit = null; ks.some(function (k) { var x = planFor(k); if (x && (!part || partsFor(x).indexOf(part) >= 0)) { hit = { k: k, x: x }; return true; } return false; });
+    if (hit) {
+      var q = queueFor(hit.x);
+      if (start && q.length) { startSession('gym', partsFor(hit.x), '', q); return 'plan-start'; }
+      S.sport = 'gym'; S.sel = partsFor(hit.x); S.queue = q; S.tab = 'input'; S.pick = true; S.q = ''; render(); window.scrollTo(0, 0); return 'plan';
+    }
+    var rc = recentGym(12).filter(function (s) { return !part || (s.parts || []).indexOf(part) >= 0; })[0];
+    if (rc) {
+      ACT.loadRecent({ getAttribute: function () { return rc.id; } });
+      if (start && S.queue.length) { startSession('gym', S.sel.slice(), '', S.queue.map(function (x) { return Object.assign({}, x); })); return 'recent-start'; }
+      return 'recent';
+    }
+    S.sport = 'gym'; S.sel = part ? [part] : []; S.queue = []; S.tab = 'input'; S.pick = true; S.q = ''; render(); window.scrollTo(0, 0); return 'part';
+  };
   function onImport(f) {
     var rd = new FileReader();
     rd.onload = function () {

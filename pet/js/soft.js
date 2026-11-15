@@ -138,6 +138,7 @@ window.PetSoft = (function () {
         ${B('data-iact="w-quick"', 'drop', '물 적기', '누르면 바로 기록')}
         ${B('data-act="h-poop-add"', 'leaf', '대변 적기', '모양·색')}
         ${B('data-act="h-pee-add"', 'pee', '소변 적기', '양·색')}
+        ${B('data-bh="open" data-ds-new="2026-11-15"', 'paw', '행동 적기', '긁기·핥기·문지르기')}
         ${B('data-act="route" data-v="meds"', 'pill', '약 적기', '먹인 약 확인')}
         ${B('data-act="route" data-v="groom"', 'comb', '그루밍 적기', '목욕·양치·빗질·발톱')}
         ${B('data-act="route" data-v="health"', 'needle', '접종·몸무게 적기', '일정과 기록')}
@@ -146,7 +147,7 @@ window.PetSoft = (function () {
   }
   document.addEventListener('click', (e) => {
     const b = e.target.closest && e.target.closest('.sf-do .sf-big:not(.sf-resume)'); if (!b) return;
-    const attr = ['data-act', 'data-iact', 'data-v'].filter(k => b.hasAttribute(k)).map(k => `${k}="${b.getAttribute(k).replace(/"/g, '')}"`).join(' ');
+    const attr = ['data-act', 'data-iact', 'data-bh', 'data-v'].filter(k => b.hasAttribute(k)).map(k => `${k}="${b.getAttribute(k).replace(/"/g, '')}"`).join(' ');
     const l = (b.querySelector('.sf-bt b') || {}).textContent || '';
     const icon = I[b.getAttribute('data-rsic')] ? b.getAttribute('data-rsic') : 'paw';
     try { localStorage.setItem('ds.resume.pet', JSON.stringify({ a: attr, l: l.trim(), i: icon, t: Date.now() })); } catch (x) {}

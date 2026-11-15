@@ -5,6 +5,8 @@
   'use strict';
   var box = document.getElementById('wsx'); if (!box) return;
   var NAMES = { asset: '가계부', pet: '반려동물', cv: '이력서', workout: '운동', envelope: '경조사', business: '매출·손익', pc: '내 컴퓨터', cal: '캘린더', community: '커뮤니티', memo: '포스트잇', diary: '다이어리' };
+  /* 홈 공방과 같은 모양(2026-11-15): 이름표 대신 색 점 + 작고 흐린 이름(겹쳐도 읽히게) */
+  var DOT = { asset: '#8FBFE3', pet: '#7FD1B9', cv: '#C0CE7A', workout: '#F0A58F', envelope: '#D79AAE', business: '#E8B04B', cal: '#C3B4F2', community: '#C3B4F2', diary: '#C3B4F2', pc: '#C3B4F2', memo: '#F7E08A' };
   var still = false; try { still = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
   function load(src) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -17,8 +19,15 @@
       var TH = C.THEMES.filter(function (t) { return !t.a; }); chips.innerHTML = TH.map(function (t, i) { return '<button type="button" data-i="' + i + '" aria-pressed="' + (i === 0) + '">' + esc(t.n) + '</button>'; }).join('');
       function labels() {
         var A = st.anchors(), s2 = A.map(function (a) { return a.s; }).join(',');
-        if (s2 !== sig) { sig = s2; lb.innerHTML = A.map(function (a) { return '<span>' + esc(NAMES[a.s]) + '</span>'; }).join(''); }
+        if (s2 !== sig) { sig = s2; lb.innerHTML = A.map(function (a) { return '<span style="--c:' + (DOT[a.s] || '#C3B4F2') + '"><i></i><em>' + esc(NAMES[a.s]) + '</em></span>'; }).join(''); }
         for (var i = 0; i < A.length; i++) { var el = lb.children[i]; el.style.left = (A[i].x + cv.offsetLeft).toFixed(0) + 'px'; el.style.top = (A[i].y + cv.offsetTop).toFixed(0) + 'px'; }
+        /* 이름끼리 겹치면 뒤에 오는 이름은 숨기고 점만 둡니다(점을 누르지 않아도 화면이 어지럽지 않게) */
+        var R = [], D = [].map.call(lb.querySelectorAll('i'), function (x) { return x.getBoundingClientRect(); });
+        for (var j = 0; j < lb.children.length; j++) {
+          var em = lb.children[j].querySelector('em'); if (!em) continue; em.style.visibility = '';
+          var r = em.getBoundingClientRect(), hit = R.some(function (q) { return r.left < q.right + 2 && q.left < r.right + 2 && r.top < q.bottom + 1 && q.top < r.bottom + 1; }) || D.some(function (q, k) { return k !== j && r.left < q.right + 5 && q.left - 5 < r.right && r.top < q.bottom + 5 && q.top - 5 < r.bottom; });
+          if (hit) em.style.visibility = 'hidden'; else R.push(r);
+        }
       }
       function show(i) {
         cur = i; var t = TH[i];
