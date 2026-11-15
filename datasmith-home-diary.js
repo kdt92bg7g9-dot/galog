@@ -67,6 +67,22 @@
       + '#ds-hd-guide button{min-height:46px;padding:0 22px;border-radius:12px;border:0;background:var(--os-accent,var(--white));color:var(--coal);font:inherit;font-weight:800;cursor:pointer}@media (prefers-reduced-motion:reduce){#ds-hd-guide .hand svg,#ds-hd-guide .hand i{animation:none}}'
       + '@media (min-width:960px){#ds-hd{gap:0;padding:18px}#ds-hd::before{display:none}#ds-hd .hd-l,#ds-hd .hd-r{background:var(--pp);padding:20px 22px 22px}#ds-hd .hd-l{border-radius:14px 4px 4px 14px;box-shadow:inset -16px 0 20px -16px rgba(0,0,0,.5)}#ds-hd .hd-r{border-radius:4px 14px 14px 4px;box-shadow:inset 16px 0 20px -16px rgba(0,0,0,.5)}'
       + '#ds-hd::after{left:calc(18px + (100% - 36px) / 2.15);right:auto;top:44px;bottom:44px;width:24px;height:auto;transform:translateX(-50%);background:radial-gradient(circle at 50% 50%,transparent 3.5px,#D9D6E2 4px,#8E8BA0 6px,transparent 6.6px) 0 0/24px 38px repeat-y}}';
+    /* 정리(v3.43.0, 대표 지시 「번잡하다」): 한 쪽에 한 가지 일만 — 민 종이, 가는 고리, New 는 책에 하나, 공방 안내 글은 처음 한 번만, 물건 이름은 누를 때만,
+       달력 쪽은 달력만(보기·거르기·그날 일정 적기는 「⋯」 안), 손글씨 글꼴은 쪽 제목에만 */
+    s.textContent += '#ds-hd{--pp:var(--bg)}#ds-hd::after{background:radial-gradient(circle at 50% 50%,transparent 2.6px,#CFCBDA 3px,#8E8BA0 4.4px,transparent 4.9px) 0 0/30px 20px repeat-x}@media (min-width:960px){#ds-hd::after{background:radial-gradient(circle at 50% 50%,transparent 2.6px,#CFCBDA 3px,#8E8BA0 4.4px,transparent 4.9px) 0 0/24px 40px repeat-y}}'
+      + '@media (max-width:959px){#ds-hd{background:radial-gradient(circle at 50% 50%,transparent 2.6px,#CFCBDA 3px,#8E8BA0 4.4px,transparent 4.9px) 24px 6px/30px 20px repeat-x,var(--cv)}}'
+      + '#ds-hd [data-ds-new-on="1"]::before,#ds-hd .ds-new-dot{display:none!important}#ds-hd-box{position:relative}'
+      + '#ds-hd:not(.tips) #ds-ws-home .hint,#ds-hd:not(.tips) #ds-ws-home .kb{display:none}#ds-hd #ds-ws-home .lb button:not([aria-pressed=true]) em{display:none}'
+      + '#ds-hd #ds-ws-home .ft a[href*="explore"]{display:none}#ds-hd-tools span,#ds-hd #ds-fax-dev span{display:none}#ds-hd-tools a{height:52px}#ds-hd #ds-fax-dev{height:52px}'
+      + '#ds-hd #ds-cal .mg .n{font-family:inherit;font-size:15px;font-weight:500}#ds-hd #ds-cal:not(.more) .vw,#ds-hd #ds-cal:not(.more) [data-flt],#ds-hd #ds-cal:not(.more) .ag,#ds-hd #ds-cal:not(.more) .flt{display:none!important}'
+      + '#ds-hd #ds-cal .hd-more{font-size:18px;line-height:1}#ds-hd #ds-cal.more .hd-more{border-color:var(--os-accent,var(--white))}'
+      + '#ds-hd-day .tt{color:inherit;text-decoration:none;display:inline-block}#ds-hd-day .tt:focus-visible{outline:2px solid var(--os-accent,var(--white));outline-offset:4px;border-radius:8px}#ds-hd-day h2 small{font-family:inherit;font-size:13px;color:var(--mid);margin-left:6px}'
+      + '#ds-hd-day .lnf{position:relative;margin-top:10px}#ds-hd-day .lnf input{width:100%;box-sizing:border-box;min-height:48px;padding:6px 64px 6px 2px;border:0;border-bottom:1px dashed var(--hair2);border-radius:0;background:transparent;color:var(--white);font:inherit;font-size:17px;line-height:1.5}'
+      + '#ds-hd-day .lnf input:focus{outline:0;border-bottom:1.5px solid var(--os-accent,var(--white))}#ds-hd-day .lnf input::placeholder{color:var(--mid)}#ds-hd-day .lnf .sv{position:absolute;right:0;top:4px;min-height:40px;padding:0 14px;display:none}#ds-hd-day .lnf.dirty .sv{display:inline-flex}'
+      + '#ds-hd-day .lnf .sv{background:var(--os-accent,var(--white));border-color:transparent;color:var(--coal);font-weight:800}'
+      + '#ds-hd-day .ev{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:2px}#ds-hd-day .ev a{display:flex;align-items:center;gap:8px;min-height:40px;color:var(--white);text-decoration:none;font-size:14px}#ds-hd-day .ev i{flex:none;width:8px;height:8px;border-radius:50%}#ds-hd-day .ev span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ds-hd-day .ev small{color:var(--mid);font-size:12px;white-space:nowrap}#ds-hd-day .ev .mo{font-size:12px;color:var(--mid);padding-left:16px}'
+      + '#ds-hd-day .ft{margin-top:14px}#ds-hd-day .dk{min-height:0}'
+      + '#ds-hd-pk .tb{display:flex;gap:6px;margin:0 0 12px}#ds-hd-pk .tb button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--hair2);background:none;color:var(--mid);font:inherit;font-weight:700;cursor:pointer}#ds-hd-pk .tb button[aria-selected=true]{color:var(--white);border-color:var(--os-accent,var(--white))}';
     document.head.appendChild(s);
   }
 
@@ -76,9 +92,10 @@
     css();
     var hd = $('ds-hd');
     if (!hd) {
-      hd = document.createElement('section'); hd.id = 'ds-hd'; hd.setAttribute('aria-label', '내 공방과 D/ARY');
-      hd.innerHTML = '<div class="hd-l"><div id="ds-hd-memo" data-ds-new="2026-11-15"></div></div><div class="hd-r"><div id="ds-hd-day" aria-live="polite" data-ds-new="2026-11-15"></div></div>';
-      var box = document.createElement('div'); box.id = 'ds-hd-box'; box.appendChild(hd);
+      hd = document.createElement('section'); hd.id = 'ds-hd';
+      try { if (!localStorage.getItem('ds.dary.tips')) { hd.classList.add('tips'); localStorage.setItem('ds.dary.tips', '1'); } } catch (e) {}   /* 공방 안내 글은 처음 한 번만 */ hd.setAttribute('aria-label', '내 공방과 D/ARY');
+      hd.innerHTML = '<div class="hd-l"><div id="ds-hd-memo"></div></div><div class="hd-r"><div id="ds-hd-day" aria-live="polite"></div></div>';
+      var box = document.createElement('div'); box.id = 'ds-hd-box'; box.setAttribute('data-ds-new', '2026-11-16'); box.appendChild(hd);
       var hero = document.querySelector('.os-hero'); if (hero && hero.parentNode) hero.parentNode.insertBefore(box, hero.nextSibling); else dock.parentNode.insertBefore(box, dock);
       pager(hd, box);
     }
@@ -102,6 +119,7 @@
     box.appendChild(nav);
     var cur = 0, raf = 0;
     function w() { var cs = getComputedStyle(hd); return hd.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); }
+    hd._go = function (i) { go(i); };
     function go(i) { var ps = pages(hd); i = Math.max(0, Math.min(ps.length - 1, i)); hd.scrollTo({ left: i * w(), behavior: calm() ? 'auto' : 'smooth' }); }
     function fit() {
       var ps = pages(hd);
@@ -122,6 +140,7 @@
     hd.addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; fit(); }); }, { passive: true });
     window.addEventListener('resize', fit);
     if (window.ResizeObserver) { var ro = new ResizeObserver(function () { fit(); }); setTimeout(function () { pages(hd).forEach(function (p) { ro.observe(p); }); }, 600); }
+    hd.addEventListener('click', function (e) { if (mobile() && e.target.closest('#ds-cal .mg [data-day]')) setTimeout(function () { go(2); }, 380); });
     nav.addEventListener('click', function (e) { var b = e.target.closest('[data-pg]'); if (b) return go(cur + +b.getAttribute('data-pg')); var g = e.target.closest('[data-go]'); if (g) go(+g.getAttribute('data-go')); });
     hd.addEventListener('keydown', function (e) { if (!mobile() || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return; if (e.key === 'PageDown') { e.preventDefault(); go(cur + 1); } if (e.key === 'PageUp') { e.preventDefault(); go(cur - 1); } });
     setTimeout(fit, 300); setTimeout(fit, 1500);
@@ -138,7 +157,7 @@
   /* 팩스 옆 방명록·상점(대표 지시 2026-11-15) */
   function tools() {
     var ws = $('ds-ws-home'); if (!ws || $('ds-hd-tools') || !$('ds-fax-dev')) return;
-    var t = document.createElement('div'); t.id = 'ds-hd-tools'; t.setAttribute('data-ds-new', '2026-11-15');
+    var t = document.createElement('div'); t.id = 'ds-hd-tools';
     t.innerHTML = '<a href="/workshop/?tab=shop&amp;cat=dk" aria-label="상점 — 다꾸 아이템과 공방 꾸밈"><svg viewBox="0 0 14 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="5" width="10" height="10" fill="#C3B4F2"/><rect x="2" y="5" width="10" height="2" fill="#9C8BEA"/><rect x="4" y="2" width="1" height="4" fill="#5F4FB3"/><rect x="9" y="2" width="1" height="4" fill="#5F4FB3"/><rect x="4" y="1" width="6" height="1" fill="#5F4FB3"/><rect x="6" y="9" width="2" height="2" fill="#F5CF4E"/></svg><span>상점</span></a>'
       + '<a href="/workshop/?tab=guest" aria-label="방명록"><svg viewBox="0 0 14 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="2" width="10" height="13" fill="#B7834F"/><rect x="3" y="3" width="8" height="11" fill="#F4F1E8"/><rect x="4" y="5" width="6" height="1" fill="#9AA3AE"/><rect x="4" y="7" width="6" height="1" fill="#9AA3AE"/><rect x="4" y="9" width="4" height="1" fill="#9AA3AE"/><rect x="9" y="10" width="2" height="2" fill="#F27A8A"/></svg><span>방명록</span></a>';
     ws.appendChild(t);
@@ -157,7 +176,8 @@
     }).catch(function () {});
   }
   function onCal(e) {
-    var d = e.detail || {}; sel = d.sel;
+    var d = e.detail || {}; sel = d.sel; dayItems = Array.isArray(d.items) ? d.items : [];
+    var ch = document.querySelector('#ds-hd #ds-cal .ch'); if (ch && !ch.querySelector('.hd-more')) { var mb = document.createElement('button'); mb.type = 'button'; mb.className = 'ib hd-more'; mb.setAttribute('aria-label', '보기 방식 · 거르기 · 그날 일정 적기'); var cl = $('ds-cal'); mb.setAttribute('aria-expanded', String(!!(cl && cl.classList.contains('more')))); mb.textContent = '⋯'; ch.appendChild(mb); }
     if (!build()) return;
     day();
     if (d.from && d.to) loadRange(d.from, d.to).then(function () { cells(); day(); });
@@ -174,18 +194,21 @@
       });
     });
   }
+  /* 그날의 한 장(v3.43.0 정리): 제목을 누르면 D/ARY 화면, 한 줄은 쪽 위에 바로 적고(바꾸면 「적기」가 나타남), 꾸미기는 단추 하나, 그날 일정은 목록으로 */
+  var dayItems = [];
   function day() {
     var el = $('ds-hd-day'); if (!el || !sel) return;
     var d = pd(sel), t = new Date(), isT = d.toDateString() === t.toDateString(), ln = lines[sel] || '', ds = deco[sel] || [];
     cat(function (C) {
       var tape = ds.filter(function (x) { return x.indexOf('dk_tape_') === 0; })[0];
       var rest = ds.filter(function (x) { return x !== tape; });
-      el.innerHTML = (tape ? '<img class="tp" alt="" src="' + C.dkUrl(tape) + '">' : '<div class="tp df" aria-hidden="true"></div>')
-        + '<h2>' + d.getDate() + '일의 한 장' + (isT ? ' <small style="font-size:16px;color:var(--mid)">오늘</small>' : '') + '</h2>'
-        + '<p class="ln' + (ln ? '' : ' em') + '">' + (ln ? esc(ln) : (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + WD[d.getDay()] + ')에 남긴 한 줄이 아직 없습니다') + '</p>'
-        + (decoCol ? '<div class="dk">' + rest.map(function (k) { var it = C.BY[k]; return '<img alt="' + esc(it ? it.n : '') + '" src="' + C.dkUrl(k) + '">'; }).join('') + '<button type="button" data-pk="1">' + (ds.length ? '다꾸 바꾸기' : '스티커 붙이기') + '</button></div>' : '')
-        + '<form autocomplete="off"><label for="ds-hd-in">이날의 한 줄</label><div class="rw"><input id="ds-hd-in" maxlength="300" placeholder="예: 저녁 산책 20분" value="' + esc(ln) + '"><button type="submit" class="pri">적기</button></div></form>'
-        + '<div class="ft"><a class="b" href="/diary/">D/ARY 열기</a>' + (coverOk ? '<button type="button" data-cv="1">표지 바꾸기</button>' : '') + '<a class="b" href="/workshop/?tab=shop&amp;cat=dk">다꾸 상점</a></div>';
+      var SC = { asset: '#8FBFE3', pet: '#7FD1B9', cv: '#C0CE7A', workout: '#F0A58F', envelope: '#D79AAE', business: '#E8B04B' };
+      el.innerHTML = (tape ? '<img class="tp" alt="" src="' + C.dkUrl(tape) + '">' : '')
+        + '<a class="tt" href="/diary/" aria-label="' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 — D/ARY에서 열기"><h2>' + d.getDate() + '일의 한 장' + (isT ? ' <small>오늘</small>' : '') + '</h2></a>'
+        + '<form class="lnf" autocomplete="off"><input id="ds-hd-in" maxlength="300" aria-label="이날의 한 줄" placeholder="이날을 한 줄로 남겨 보시길 바랍니다" value="' + esc(ln) + '"><button type="submit" class="sv">적기</button></form>'
+        + (rest.length ? '<div class="dk">' + rest.map(function (k) { var it = C.BY[k]; return '<img alt="' + esc(it ? it.n : '') + '" src="' + C.dkUrl(k) + '">'; }).join('') + '</div>' : '')
+        + (dayItems.length ? '<ul class="ev">' + dayItems.slice(0, 6).map(function (x) { return '<li><a href="' + esc(x.href || '/') + '"><i style="background:' + (SC[x.svc] || 'var(--os-accent,var(--white))') + '"></i><span>' + esc(x.title) + '</span><small>' + esc(x.meta || '') + '</small></a></li>'; }).join('') + (dayItems.length > 6 ? '<li class="mo">그 밖에 ' + (dayItems.length - 6) + '개</li>' : '') + '</ul>' : '')
+        + '<div class="ft">' + (decoCol ? '<button type="button" data-pk="1">꾸미기</button>' : '') + '<button type="button" data-add="1">일정 · 메모</button></div>';
     });
   }
   function saveLine(v) {
@@ -208,9 +231,9 @@
       var ov = document.createElement('div'); ov.id = 'ds-hd-pk'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', '다꾸 붙이기');
       function card(d, lk) { return '<button type="button" data-k="' + d.k + '"' + (lk ? ' class="lk" data-lk="1"' : ' aria-pressed="' + (pick.indexOf(d.k) >= 0) + '"') + '><img alt="" src="' + C.dkUrl(d.k) + '">' + esc(d.n.replace(/ 스티커$/, '')) + (lk ? '<em>' + d.p.toLocaleString('ko-KR') + ' 크레딧</em>' : '') + '</button>'; }
       function draw() {
-        ov.innerHTML = '<div class="c"><h3>' + (pd(dy).getMonth() + 1) + '월 ' + pd(dy).getDate() + '일 꾸미기</h3><p>네 개까지 붙일 수 있습니다. 테이프는 「그날의 한 장」 위쪽에, 스티커는 달력 칸에도 보입니다. 다시 누르면 뗍니다.</p>'
+        ov.innerHTML = '<div class="c"><div class="tb" role="tablist"><button type="button" role="tab" aria-selected="true">그날 꾸미기</button><button type="button" role="tab" aria-selected="false" data-tab="cover">표지</button></div><h3>' + (pd(dy).getMonth() + 1) + '월 ' + pd(dy).getDate() + '일 꾸미기</h3><p>네 개까지 붙일 수 있습니다. 테이프는 「그날의 한 장」 위쪽에, 스티커는 달력 칸에도 보입니다. 다시 누르면 뗍니다.</p>'
           + '<h4>내 다꾸 아이템 <small style="color:var(--mid);font-weight:500">' + pick.length + '/4</small></h4><div class="g">' + mine.map(function (d) { return card(d, false); }).join('') + '</div>'
-          + (not.length ? '<h4>상점에서 살 수 있는 것</h4><div class="g">' + not.map(function (d) { return card(d, true); }).join('') + '</div><p style="margin-top:8px">크레딧은 기록을 모으면 받는 무상 적립금입니다. 기준은 이용약관을 따르며 바뀔 수 있습니다.</p>' : '')
+          + (not.length ? '<h4>상점에서 살 수 있는 것</h4><div class="g">' + not.map(function (d) { return card(d, true); }).join('') + '</div><p style="margin-top:8px">크레딧은 기록을 모으면 받는 무상 적립금입니다. 기준은 이용약관을 따르며 바뀔 수 있습니다. <a href="/workshop/?tab=shop&amp;cat=dk" style="color:inherit">상점 열기</a></p>' : '')
           + '<div class="r"><button type="button" data-x="1">닫기</button><button type="button" class="pri" data-ok="1">붙이기</button></div></div>';
       }
       draw(); document.body.appendChild(ov);
@@ -220,6 +243,7 @@
       document.addEventListener('keydown', k1);
       ov.addEventListener('click', function (e) {
         if (e.target === ov || e.target.closest('[data-x]')) return close();
+        if (e.target.closest('[data-tab=cover]')) { close(); return coverPicker(); }
         var b = e.target.closest('[data-k]');
         if (b && b.getAttribute('data-lk')) { location.href = '/workshop/?tab=shop&cat=dk'; return; }
         if (b) { var k = b.getAttribute('data-k'), i = pick.indexOf(k); if (i >= 0) pick.splice(i, 1); else if (pick.length >= 4) return toast('네 개까지 붙일 수 있습니다'); else pick.push(k); var y = ov.querySelector('.c').scrollTop; draw(); ov.querySelector('.c').scrollTop = y; return; }
@@ -251,8 +275,8 @@
       var ov = document.createElement('div'); ov.id = 'ds-hd-pk'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'D/ARY 표지 고르기');
       function card(d, lk) { return '<button type="button" data-k="' + d.k + '"' + (lk ? ' class="lk" data-lk="1"' : ' aria-pressed="' + (pick === d.k) + '"') + '><img alt="" src="' + C.dkUrl(d.k) + '">' + esc(d.n.replace(/ 표지$/, '')) + (lk ? '<em>' + d.p.toLocaleString('ko-KR') + ' 크레딧</em>' : '') + '</button>'; }
       function draw() {
-        ov.innerHTML = '<div class="c"><h3>D/ARY 표지</h3><p>D/ARY를 감싸는 표지를 고릅니다. 누르면 바로 미리 보입니다.</p><h4>내 표지</h4><div class="g">' + mine.map(function (d) { return card(d, false); }).join('') + '</div>'
-          + (not.length ? '<h4>상점에서 받을 수 있는 표지</h4><div class="g">' + not.map(function (d) { return card(d, true); }).join('') + '</div><p style="margin-top:8px">크레딧은 기록을 모으면 받는 무상 적립금입니다. 기준은 이용약관을 따르며 바뀔 수 있습니다.</p>' : '')
+        ov.innerHTML = '<div class="c"><div class="tb" role="tablist"><button type="button" role="tab" aria-selected="false" data-tab="deco">그날 꾸미기</button><button type="button" role="tab" aria-selected="true">표지</button></div><h3>D/ARY 표지</h3><p>D/ARY를 감싸는 표지를 고릅니다. 누르면 바로 미리 보입니다.</p><h4>내 표지</h4><div class="g">' + mine.map(function (d) { return card(d, false); }).join('') + '</div>'
+          + (not.length ? '<h4>상점에서 받을 수 있는 표지</h4><div class="g">' + not.map(function (d) { return card(d, true); }).join('') + '</div><p style="margin-top:8px">크레딧은 기록을 모으면 받는 무상 적립금입니다. 기준은 이용약관을 따르며 바뀔 수 있습니다. <a href="/workshop/?tab=shop&amp;cat=dk" style="color:inherit">상점 열기</a></p>' : '')
           + '<div class="r"><button type="button" data-x="1">닫기</button><button type="button" class="pri" data-ok="1">이 표지로</button></div></div>';
       }
       function prev(k) { var hd = $('ds-hd'); if (hd) hd.style.setProperty('--cv', C.dkCover(k)); }
@@ -262,6 +286,7 @@
       document.addEventListener('keydown', k1);
       ov.addEventListener('click', function (e) {
         if (e.target === ov || e.target.closest('[data-x]')) return close();
+        if (e.target.closest('[data-tab=deco]')) { close(); return picker(); }
         var b = e.target.closest('[data-k]');
         if (b && b.getAttribute('data-lk')) { location.href = '/workshop/?tab=shop&cat=dk'; return; }
         if (b) { pick = b.getAttribute('data-k'); prev(pick); var y = ov.querySelector('.c').scrollTop; draw(); ov.querySelector('.c').scrollTop = y; return; }
@@ -299,7 +324,14 @@
     var n = 0; (function tryB() { if (build()) { memos(); cover(); return; } if (++n < 40) setTimeout(tryB, 150); })();
     if (window.MutationObserver) new MutationObserver(function () { if ($('ds-hd')) { var l = document.querySelector('#ds-hd .hd-l'), ws = $('ds-ws-home'); if (ws && ws.parentNode !== l) build(); else tools(); } }).observe(document.getElementById('os-main') || document.body, { childList: true, subtree: true });
   }
-  document.addEventListener('click', function (e) { if (e.target.closest('#ds-hd-day [data-pk]')) { e.preventDefault(); picker(); } else if (e.target.closest('#ds-hd-day [data-cv]')) { e.preventDefault(); coverPicker(); } });
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('#ds-hd-day [data-pk]')) { e.preventDefault(); picker(); return; }
+    var mo = e.target.closest('#ds-cal .hd-more'), ad = e.target.closest('#ds-hd-day [data-add]');
+    if (mo || ad) { var cl = $('ds-cal'); if (!cl) return; var on = ad ? true : !cl.classList.contains('more'); cl.classList.toggle('more', on); var b = cl.querySelector('.hd-more'); if (b) b.setAttribute('aria-expanded', String(on));
+      if (ad) { var hd = $('ds-hd'); if (hd && hd._go) hd._go(1); setTimeout(function () { var i = $('ds-cal-in'); if (i) try { i.focus({ preventScroll: true }); i.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) {} }, 450); }
+      try { window.dispatchEvent(new Event('resize')); } catch (x) {} }
+  });
+  document.addEventListener('input', function (e) { if (e.target && e.target.id === 'ds-hd-in') { var f = e.target.form; if (f) f.classList.toggle('dirty', e.target.value.trim() !== (lines[sel] || '')); } });
   document.addEventListener('submit', function (e) { var f = e.target; if (!f.closest || !f.closest('#ds-hd-day')) return; e.preventDefault(); var i = $('ds-hd-in'); if (i) saveLine(i.value); });
   window.addEventListener('ds:cal-render', onCal);
   window.addEventListener('ds:home-ready', function (e) { run(e.detail); });
