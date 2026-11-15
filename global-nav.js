@@ -8,12 +8,12 @@ window.DS_NUDGE = window.DS_NUDGE || (function () { var who = null; return { tak
 (function () { try { if (window.top !== window.self) { void window.top.location.href; } } catch (e) { try { document.documentElement.style.display = 'none'; window.top.location = window.self.location; } catch (_) {} } })();
 /* v2.74.0 BRAND: 서비스별 포인트 색 — <html data-ds-brand> 지정 + datasmith-brand.css 를 head 맨 끝에 연결(되돌리기: 이 블록 삭제) */
 (function () { try {
-  var m = /^\/(asset|pet|cv|workout|business|envelope)(\/|$)/.exec(location.pathname); if (!m) return;
+  var m = /^\/(asset|pet|cv|workout|business|envelope|project)(\/|$)/.exec(location.pathname); if (!m) return;
   var r = document.documentElement; r.setAttribute('data-ds-brand', m[1]);
   /* Asset(Next)은 화면을 다시 그릴 때 <html> 속성을 지워서 공통 모양이 풀립니다 → 지워지면 바로 다시 붙입니다 */
   try { new MutationObserver(function () { if (r.getAttribute('data-ds-brand') !== m[1]) r.setAttribute('data-ds-brand', m[1]); }).observe(r, { attributes: true, attributeFilter: ['data-ds-brand'] }); } catch (e) {}
   if (document.querySelector('link[data-ds-brand-css]')) return;
-  var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/datasmith-brand.css?v=e93487eb7e'; l.setAttribute('data-ds-brand-css', '1');
+  var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/datasmith-brand.css?v=8cb1baf622'; l.setAttribute('data-ds-brand-css', '1');
   (document.head || r).appendChild(l);
 } catch (e) {} })();
 /* v3.7.0 MOTION: 서비스 전반 부드러운 움직임 (본체 /datasmith-motion.css · /datasmith-motion.js · 되돌리기: 이 블록 삭제) */
@@ -42,7 +42,7 @@ window.DS_PEN = window.DS_PEN || function (h) {
 } catch (e) {} })();
 
 /* v2.74.1 FAB: Pet·CV·Workout·Business 기록 ＋ 버튼 (본체 /datasmith-fab.js · 되돌리기: 이 블록 삭제) */
-(function () { try { if (document.getElementById('ds-fab-js') || !/^\/(pet|cv|workout|business|envelope|asset)(\/|$)/.test(location.pathname)) return; var t = document.createElement('script'); t.id = 'ds-fab-js'; t.src = '/datasmith-fab.js?v=acc6b67419'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
+(function () { try { if (document.getElementById('ds-fab-js') || !/^\/(pet|cv|workout|business|envelope|asset|project)(\/|$)/.test(location.pathname)) return; var t = document.createElement('script'); t.id = 'ds-fab-js'; t.src = '/datasmith-fab.js?v=aff11abe4c'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 /* v2.74.9 MENUICONS: 메뉴 카드·탭 앞 아이콘 (본체 /datasmith-menuicons.js · 되돌리기: 이 블록 삭제) */
 (function () { try { if (document.getElementById('ds-mi-js') || !/^\/(asset|pet|cv|workout|business|envelope)(\/|$)/.test(location.pathname)) return; var t = document.createElement('script'); t.id = 'ds-mi-js'; t.src = '/datasmith-menuicons.js?v=371cabf765'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 /* ===== v2.34.3: 서비스 전환 — 홈·Asset·Pet·CV 공통 목록 + Pet·CV Drawer 상단 주입 =====
@@ -83,13 +83,20 @@ window.DS_SERVICES = [
     overview: '매출과 비용을 기록하면 원가와 손익을 자동으로 계산해 대시보드로 보여 주는 사업자용 관리 서비스입니다. 업종별 템플릿에 항목을 직접 추가·수정할 수 있습니다.',
     purpose: '자영업자·프리랜서·기업이 매출과 손익을 한눈에 보고 다음 운영을 정하도록 돕습니다. 세무·회계 자문이 아닌 참고 자료입니다. Business 등급 전용 서비스입니다.',
     features: ['업종별 템플릿(카페·식당·프리랜서·1인 사업자)과 항목 직접 추가·수정', '매출·원가·운영비 입력, 영업이익(손실)·원가율 자동 계산', '손익분기점·월별 추이·손익 계산서 대시보드', '지출이 많은 항목 순위, 고정비 비중, 지난달보다 늘어난 항목 안내', '재고 관리: 재고 회전율, 유통기한 임박·안전재고 알림', '고정비 등록·입력 탭에서 불러오기·매달 한 번에 기록, 항목별 고정비·변동비 구분', '항목 이름이나 메모의 단어를 눌러 해당 내역만 모아보기(CSV 내보내기)', '자산 감가상각 자동 계산(내용연수 기준)', '세금 계산기(3.3% 원천징수·부가세·종합소득세·법인세) + 출처 링크·결과 저장', '월간·연간 보고서(PDF·엑셀·요약 복사)', '거래처·미수금/미지급금 관리(기한 알림), 월 매출·이익 목표와 지출 한도 달성률', '멤버 공유·권한: 초대 코드로 멤버를 초대하고 메뉴별 보기·편집 권한 설정', 'JSON 백업·복원', '대시보드 위쪽 한 줄 요약, 지출 순위 비중 그래프'],
-    access: ['Business 등급 전용'], accessNote: '7일 무료 체험에는 포함되지 않습니다. 이용 코드로 Business 등급을 시작하면 쓸 수 있습니다.' }
+    access: ['Business 등급 전용'], accessNote: '7일 무료 체험에는 포함되지 않습니다. 이용 코드로 Business 등급을 시작하면 쓸 수 있습니다.' },
+  /* PROJECT 1차안(2026-11-16 대표 지시, 스테이징): 여섯 서비스를 잇는 큰 계획. 운영에 넣을 때 약관·처리방침·brand·service-tour 를 같은 말로 함께 고칩니다 */
+  { key: 'project', svc: 'project', cat: 'plan', logo: 'project', name: 'Project', desc: '큰 계획 · 여러 서비스를 하나로', url: '/project/', prefix: '/project', light: '#3B4699', dark: '#9AA6F2',
+    overview: '여행·이사·출산 준비·이직 준비·결혼 준비처럼 오래 걸리는 계획을 하나로 묶어 할 일·예산·메모를 챙기는 서비스입니다.',
+    purpose: '흩어진 준비를 한곳에 모으고, 가계부·캘린더·이력서·경조사·반려동물 같은 다른 서비스로 바로 이어 줍니다.',
+    features: ['여행·이사·출산 준비·이직 준비·결혼 준비 계획 틀(많이 쓰는 할 일·예산 항목을 미리 채움)', '할 일 기한·진행 막대, 기한 지난 할 일 표시', '예산 항목과 쓴 돈 비교, 「가계부에도 남기기」', '할 일을 캘린더 일정으로 넣기', '이력서·경조사·반려동물 등 이어지는 서비스 바로 열기'],
+    access: ['스테이징 시험 중'], accessNote: '지금은 시험 중인 서비스입니다.' }
 ];
 /* 서비스 묶음: Wealth · Health · Social — 메뉴·둘러보기에서 같은 순서와 말로 보여 줍니다. 묶음을 바꾸려면 여기와 각 서비스의 cat 만 고칩니다. */
 window.DS_CATS = [
   { key: 'wealth', name: 'Wealth', ko: '자산', desc: '자산과 매출·손익 기록' },
   { key: 'health', name: 'Health', ko: '건강', desc: '내 몸과 반려동물 돌봄 기록' },
-  { key: 'social', name: 'Social', ko: '사회생활', desc: '경조사와 이력 기록' }
+  { key: 'social', name: 'Social', ko: '사회생활', desc: '경조사와 이력 기록' },
+  { key: 'plan', name: 'Plan', ko: '계획', desc: '여러 서비스를 잇는 큰 계획' }
 ];
 window.DS_GROUPS = function (list) {
   list = (list || window.DS_SERVICES).filter(function (x) { return x.key !== 'home'; });
@@ -160,7 +167,7 @@ window.DS_LOGO = (function () {
 (function () { try { if (!document.getElementById('ds-beta-js')) { var bt = document.createElement('script'); bt.id = 'ds-beta-js'; bt.src = '/datasmith-beta.js?v=c8a5240a53'; bt.defer = true; document.head.appendChild(bt); } } catch (e) {} })();
 (function () { try { if (!/^\/admin-/.test(location.pathname) && !document.getElementById('ds-chat-js')) { var ch = document.createElement('script'); ch.id = 'ds-chat-js'; ch.src = '/datasmith-chat.js?v=7db51db4b9'; ch.defer = true; document.head.appendChild(ch); } } catch (e) {} })();
 /* v3.12.17 CONSENT: 약관이 바뀌면 다음 로그인 때 다시 동의받기(2026-11-21 시행분) — 되돌리기: 아래 한 줄 삭제 */
-(function () { try { if (!/^\/(admin-|policies\/|login)/.test(location.pathname) && !document.getElementById('ds-cs-js')) { var cs = document.createElement('script'); cs.id = 'ds-cs-js'; cs.src = '/datasmith-consent.js?v=3a30513081'; cs.defer = true; document.head.appendChild(cs); } } catch (e) {} })();
+(function () { try { if (!/^\/(admin-|policies\/|login)/.test(location.pathname) && !document.getElementById('ds-cs-js')) { var cs = document.createElement('script'); cs.id = 'ds-cs-js'; cs.src = '/datasmith-consent.js?v=f7cc638f6e'; cs.defer = true; document.head.appendChild(cs); } } catch (e) {} })();
 /* v3.11.0 SHIELD: 클릭재킹(다른 사이트의 틀 안) 차단 · 복제 사이트 안내 · 콘솔 저작권/붙여넣기 사기 경고 — 되돌리기: 아래 한 줄 삭제 */
 /* 움직이는 그림 모음(튜토리얼·안내에서 긴 글 대신 씀) */
 (function () { try { if (!window.DS_ANIM && !document.getElementById('ds-an-js')) { var an = document.createElement('script'); an.id = 'ds-an-js'; an.src = '/datasmith-anim.js?v=d1957aa81d'; document.head.appendChild(an); } } catch (e) {} })();
@@ -168,7 +175,7 @@ window.DS_LOGO = (function () {
 (function () { try { if (!document.getElementById('ds-ia-js')) { var ia = document.createElement('script'); ia.id = 'ds-ia-js'; ia.src = '/datasmith-inapp.js?v=07f5b38c55'; document.head.appendChild(ia); } } catch (e) {} })();
 /* 이탈 줄이기(v3.16.13): 홈 「이어서 하기」 · 로그인 도움 · 플랜 화면 도움 — 되돌리기: 이 한 줄 삭제 */
 /* v3.33.0 홈 「한 줄로 바로 적기」(본체 /datasmith-qa.js · 되돌리기: 이 줄 삭제) */
-(function () { try { if (/^\/(index\.html)?$/.test(location.pathname) && !document.getElementById('ds-qa-js')) { var qj = document.createElement('script'); qj.id = 'ds-qa-js'; qj.src = '/datasmith-qa.js?v=aed6a9fa68'; qj.defer = true; document.head.appendChild(qj); } } catch (e) {} })();
+(function () { try { if (/^\/(index\.html)?$/.test(location.pathname) && !document.getElementById('ds-qa-js')) { var qj = document.createElement('script'); qj.id = 'ds-qa-js'; qj.src = '/datasmith-qa.js?v=64f803a683'; qj.defer = true; document.head.appendChild(qj); } } catch (e) {} })();
 (function () { try { if (!document.getElementById('ds-nudge-js')) { var nd = document.createElement('script'); nd.id = 'ds-nudge-js'; nd.src = '/datasmith-nudge.js?v=9dd41d17d1'; nd.defer = true; document.head.appendChild(nd); } } catch (e) {} })();
 /* 공유 기록 실시간 반영(v3.16.12): 연결된 사람이 공유 기록을 바꾸면 새로고침 없이 반영 — 되돌리기: 이 한 줄 삭제 */
 (function () { try { if (!document.getElementById('ds-sync-js')) { var sy = document.createElement('script'); sy.id = 'ds-sync-js'; sy.src = '/datasmith-sync.js?v=9a11a3a3b9'; sy.defer = true; document.head.appendChild(sy); } } catch (e) {} })();

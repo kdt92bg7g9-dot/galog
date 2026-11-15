@@ -488,5 +488,37 @@
    "used_at",
    "created_at"
   ]
+ },
+ "project": {
+  "ds_proj": [
+   "id",
+   "user_id",
+   "kind",
+   "title",
+   "start_on",
+   "due_on",
+   "budget",
+   "status",
+   "note",
+   "created_at",
+   "updated_at",
+   "done_at"
+  ],
+  "ds_proj_items": [
+   "id",
+   "proj_id",
+   "user_id",
+   "type",
+   "title",
+   "due_on",
+   "done",
+   "done_at",
+   "amount",
+   "paid",
+   "link_svc",
+   "sort",
+   "created_at",
+   "updated_at"
+  ]
  }
 }

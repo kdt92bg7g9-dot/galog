@@ -64,7 +64,7 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
       function () { return document.getElementById('ds-tabs'); });
     return;
   }
-  var m = /^\/(pet|cv|workout|business|envelope)(\/|$)/.exec(location.pathname); if (!m) return;
+  var m = /^\/(pet|cv|workout|business|envelope|project)(\/|$)/.exec(location.pathname); if (!m) return;
   var SVC = m[1];
   function q(s) { return document.querySelector(s); }
   function tabBtn(label) { var bs = document.querySelectorAll('.tabs button'); for (var i = 0; i < bs.length; i++) if ((bs[i].textContent || '').trim() === label) return bs[i]; return null; }
@@ -83,6 +83,9 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
       items: [['매출·비용 적기', 'entry', '그날 매출과 쓴 돈'], ['받을 돈·줄 돈 적기', 'ar', '거래처 미수·미지급'], ['재고 적기', 'inv', '들어오고 나간 물건'], ['고정비 적기', 'fix', '매달 나가는 돈'], ['사업 자산 적기', 'asset', '장비·비품'], ['월 목표 정하기', 'goal', '이번 달 매출 목표']],
       ok: function (k) { try { return !window.__BIZ_OK || window.__BIZ_OK(k); } catch (e) { return true; } },
       go: function (v) { act('tab', { v: v }); window.scrollTo(0, 0); } },
+    project: { label: '계획 추가', ready: function () { return !!q('#app .tabs') && !q('.skel'); },
+      items: [['새 계획 만들기', 'new', '여행·이사·결혼 준비 등']],
+      go: function () { act('tab', { v: 'prep' }); } },
     envelope: { label: '기록 추가', ready: function () { return !!q('.tabs') && !q('.skel') && !!q('#app .tabs button[data-act="tab"]'); },
       items: [['보낸 경조사비 적기', 'recout', '내가 낸 축의·조의금'], ['받은 경조사비 적기', 'recin', '내가 받은 축의·조의금'], ['사람 적기', 'abadd', '주소록에 한 사람'], ['여러 건 한꺼번에', 'imp', '파일로 한 번에']],
       go: function (v) { if (v === 'imp') act('tab', { v: 'imp' }); else if (v === 'abadd') { act('tab', { v: 'ab' }); setTimeout(function () { act('abadd'); }, 200); } else act(v); } }
