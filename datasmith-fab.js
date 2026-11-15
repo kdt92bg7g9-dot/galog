@@ -112,7 +112,13 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
       } else if (SVC === 'business') {
         CFG.go('entry');
         setTimeout(function () { if (amt) setV(document.getElementById('e-amt'), amt.toLocaleString('ko-KR')); setV(document.getElementById('e-memo'), (qa.memo || t).slice(0, 200)); note('홈에서 적은 내용을 채웠습니다. 매출인지 비용인지 확인하고 저장하시길 바랍니다.'); }, 500);
-      } else if (SVC === 'workout') { CFG.go('input'); note('홈에서 적은 내용: ' + t); }
+      } else if (SVC === 'workout') {
+        /* 종목 낱말로 입력 화면의 종목까지 골라 둡니다(헬스는 부위 고르기에서 시작) */
+        CFG.go('input');
+        var WS = [[/골프|라운딩|스크린/, 'golf'], [/야구|배팅/, 'baseball'], [/축구|풋살/, 'soccer'], [/테니스/, 'tennis'], [/러닝|달리기|조깅|마라톤|\d+\s*km/i, 'running'], [/헬스|웨이트|스쿼트|벤치|데드|런지|풀업|PT/i, 'gym'], [/요가|필라테스|수영|등산|자전거|배드민턴|탁구|클라이밍/, 'etc']];
+        var sp = WS.filter(function (x) { return x[0].test(t); })[0];
+        setTimeout(function () { if (sp) act('sport', { v: sp[1] }); note('홈에서 적은 내용: ' + t); }, 300);
+      }
       else if (SVC === 'pet') {
         /* 낱말로 맞는 기록 창을 바로 엽니다(없으면 기록 종류 고르기). 산책은 지난 산책을 적는 칸이 없어 산책 화면으로 */
         var PA = [[/사료|간식|급여|밥|물/, 'quick-add'], [/체중|몸무게|kg/i, 'add-weight'], [/대변|똥|변/, 'h-poop-add'], [/소변|오줌/, 'h-pee-add'], [/접종|백신/, 'add-vax'], [/병원|미용|놀이터|호텔|유치원/, 'add-act']];
