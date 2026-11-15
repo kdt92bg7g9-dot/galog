@@ -404,12 +404,26 @@
     h += '<div class="r">';
     if (top.conf) h += '<button type="button" class="pri" data-i="-1"><b>' + esc(bt(top)) + '</b><small>' + esc(top.label) + '</small></button>';
     others.forEach(function (o, i) { h += '<button type="button" data-i="' + i + '"' + (!top.conf && o.svc === 'memo' ? ' class="pri"' : '') + '><b>' + esc(bt(o)) + '</b><small>' + esc(o.label) + '</small></button>'; });
-    h += '</div><details class="more"><summary>다른 서비스에서 직접 적기</summary><div class="g">' + ['asset', 'pet', 'cv', 'workout', 'envelope', 'business'].map(function (s) { return '<button type="button" data-s="' + s + '">' + SVC_KO[s] + '</button>'; }).join('') + '</div></details></div>';
+    h += '</div><details class="more"><summary>다른 서비스에서 직접 적기</summary><div class="g">' + ['asset', 'pet', 'cv', 'workout', 'envelope', 'business'].map(function (s) { return '<button type="button" data-s="' + s + '">' + SVC_KO[s] + '</button>'; }).join('') + '</div></details>'
+      /* 서비스 제안하기(v3.48.4, 대표 지시): 「이런 것도 기록하고 싶다」를 바로 보냅니다 — 상담 창(ds_chat_start, 주제 「제안」)으로 접수, 답변은 오른쪽 아래 상담 창에서 */
+      + '<div class="sg" data-ds-new="2026-11-16"><button type="button" class="sgb" data-sg="1" aria-expanded="false"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z"/></svg>서비스 제안하기</button>'
+      + '<form class="sgf" hidden><label for="ds-qa-sg">어떤 기록이나 기능이 있으면 좋겠습니까?</label><textarea id="ds-qa-sg" maxlength="1000" rows="3">' + esc(top.t) + '</textarea><div class="sgr"><span class="sgm" role="status"></span><button type="submit">보내기</button></div></form></div></div>';
     ov.innerHTML = h; document.body.appendChild(ov);
     ov.addEventListener('click', function (e) {
       if (e.target === ov || (e.target.closest && e.target.closest('.x'))) return close();
       var b = e.target.closest && e.target.closest('button[data-i]'); if (b) { var i = +b.getAttribute('data-i'); close(); run(i < 0 ? top : others[i]); return; }
-      var s = e.target.closest && e.target.closest('button[data-s]'); if (s) { close(); run({ svc: s.getAttribute('data-s'), act: 'open', t: top.t, conf: 2, label: '' }); }
+      var s = e.target.closest && e.target.closest('button[data-s]'); if (s) { close(); run({ svc: s.getAttribute('data-s'), act: 'open', t: top.t, conf: 2, label: '' }); return; }
+      var sg = e.target.closest && e.target.closest('[data-sg]'); if (sg) { var f = ov.querySelector('.sgf'); f.hidden = !f.hidden; sg.setAttribute('aria-expanded', String(!f.hidden)); if (!f.hidden) { var ta = f.querySelector('textarea'); try { ta.focus(); ta.select(); } catch (x) {} } }
+    });
+    ov.addEventListener('submit', function (e) {
+      e.preventDefault(); var f = e.target, ta = f.querySelector('textarea'), m = f.querySelector('.sgm'), b = f.querySelector('button[type=submit]'), v = String(ta.value || '').trim();
+      if (v.length < 2) { m.textContent = '제안 내용을 적어 주시길 바랍니다.'; return; }
+      var hh = H(); if (!hh.sb) { m.textContent = '로그인한 뒤 보낼 수 있습니다.'; return; }
+      b.disabled = true; m.textContent = '보내는 중입니다.';
+      Promise.resolve(hh.sb.rpc('ds_chat_start', { p_topic: 'idea', p_body: '[서비스 제안 · 한 줄로 바로 적기]\n' + v, p_service: null, p_page: '/' })).then(function (r) {
+        if (r && r.error) throw r.error;
+        f.innerHTML = '<p class="sgok">제안을 보냈습니다. 감사합니다. 답변은 오른쪽 아래 상담 창에서 볼 수 있습니다.</p>';
+      }).catch(function (er) { b.disabled = false; m.textContent = /RATE_LIMIT/.test(String(er && er.message)) ? '오늘은 더 보낼 수 없습니다. 내일 다시 보내 주시길 바랍니다.' : '보내지 못했습니다. 잠시 후 다시 눌러 주시길 바랍니다.'; });
     });
     setTimeout(function () { var p = ov.querySelector('.pri'); if (p) try { p.focus(); } catch (e) {} }, 30);
   }
@@ -468,7 +482,8 @@
         + '#ds-qa-pick .x{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;background:none;color:var(--u-mid,var(--mid,#8E8D8A));font-size:24px;cursor:pointer}#ds-qa-pick .r{display:flex;flex-direction:column;gap:8px;margin-top:12px}'
         + '#ds-qa-pick .r button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:56px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--u-hair2,var(--hair2,rgba(127,127,127,.3)));background:transparent;color:var(--u-ink,var(--white,#F3F1EC));font:inherit;text-align:left;cursor:pointer}#ds-qa-pick .r button b{font-size:15px}#ds-qa-pick .r button small{font-size:12.5px;color:var(--u-mid,var(--mid,#8E8D8A));line-height:1.4}'
         + '#ds-qa-pick .r button.pri{border-color:var(--u-acc,var(--gold,#C3B4F2));background:var(--u-acc,var(--gold,#C3B4F2));color:var(--u-on,var(--goldink,#141416))}#ds-qa-pick .r button.pri small{color:inherit;opacity:.8}'
-        + '#ds-qa-pick .more{margin-top:12px}#ds-qa-pick .more summary{min-height:40px;display:flex;align-items:center;font-size:13.5px;font-weight:700;color:var(--u-mid,var(--mid,#8E8D8A));cursor:pointer}#ds-qa-pick .g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}#ds-qa-pick .g button{min-height:44px;border-radius:12px;border:1px solid var(--u-hair2,var(--hair2,rgba(127,127,127,.3)));background:transparent;color:var(--u-ink,var(--white,#F3F1EC));font:inherit;font-weight:700;cursor:pointer}'
+        + '#ds-qa-pick .more{margin-top:12px}#ds-qa-pick .more summary{min-height:40px;display:flex;align-items:center;font-size:13.5px;font-weight:700;color:var(--u-mid,var(--mid,#8E8D8A));cursor:pointer}#ds-qa-pick .g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}#ds-qa-pick .g button{min-height:44px;border-radius:12px;border:1px solid var(--u-hair2,var(--hair2,rgba(127,127,127,.3)));background:transparent;color:var(--u-ink,var(--white,#F3F1EC));font:inherit;font-weight:700;cursor:pointer}#ds-qa-pick .sg{margin-top:14px;padding-top:12px;border-top:1px solid var(--u-hair,var(--hair,rgba(127,127,127,.2)))}#ds-qa-pick .sgb{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px dashed var(--u-hair2,var(--hair2,rgba(127,127,127,.4)));background:none;color:var(--u-ink,var(--white,#F3F1EC));font:inherit;font-weight:700;cursor:pointer}'
+        + '#ds-qa-pick .sgf{margin-top:10px;display:grid;gap:8px}#ds-qa-pick .sgf label{font-size:13px;color:var(--u-mid,var(--mid,#8E8D8A))}#ds-qa-pick .sgf textarea{width:100%;box-sizing:border-box;min-height:84px;padding:10px 12px;border-radius:12px;border:1px solid var(--u-hair2,var(--hair2,rgba(127,127,127,.4)));background:transparent;color:var(--u-ink,var(--white,#F3F1EC));font:inherit;font-size:15px;resize:vertical}#ds-qa-pick .sgr{display:flex;align-items:center;gap:8px}#ds-qa-pick .sgm{flex:1;font-size:12.5px;color:var(--u-mid,var(--mid,#8E8D8A))}#ds-qa-pick .sgr button{min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--u-acc,var(--os-accent,#C3B4F2));color:var(--u-on,#141416);font:inherit;font-weight:800;cursor:pointer}#ds-qa-pick .sgok{margin:0;font-size:14px;line-height:1.6}'
         + '@media (prefers-reduced-motion:reduce){.ds-qa-spin,#ds-qa-demo .mk .ty::after{animation:none}#ds-qa-demo .to{transition:none}}';
       document.head.appendChild(st);
     }
