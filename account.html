@@ -351,6 +351,16 @@ body>.card{max-width:720px!important;width:100%;border-radius:22px!important;box
   <div class="msg" id="idn-msg" role="status"></div>
 </div>
 
+<div class="card rise d2" id="ref-card" data-ds-new="2026-11-15" hidden>
+  <h2>친구 초대</h2>
+  <p class="warn">내 추천 코드로 친구가 가입하면 친구에게 크레딧 5,000, 친구가 첫 기록을 남기면 나에게 크레딧 10,000을 드립니다. 크레딧은 공방에서 쓰는 포인트이며 현금이 아닙니다. 한 달에 20명까지 보상합니다.</p>
+  <label>내 추천 코드</label>
+  <div style="font-size:22px;font-weight:800;letter-spacing:.08em;margin:2px 0 6px" id="ref-code">-</div>
+  <p class="warn" id="ref-stat"></p>
+  <div class="row"><button type="button" id="ref-share">초대 링크 보내기</button><button type="button" id="ref-copy">코드 복사</button></div>
+  <div class="msg" id="ref-msg" role="status"></div>
+</div>
+
 <div class="card rise d2">
   <h2>회원 탈퇴</h2>
   <p class="warn">연결된 모든 서비스의 기록과 계정이 삭제됩니다. 삭제하면 되돌릴 수 없으니, 먼저 각 서비스에서 백업 파일을 내려받아 두는 걸 권합니다.</p>
@@ -420,6 +430,15 @@ $('btn-out-others').onclick=async function(){
   if(r&&r.error){say('로그아웃하지 못했습니다 — '+r.error.message+'. 잠시 뒤 다시 눌러 주시길 바랍니다.',false);return}
   say('다른 모든 기기에서 로그아웃했습니다.',true);
 };
+/* 친구 초대(2026-11-15 대표 지시, SQL 1163) — 함수가 없으면 카드를 숨겨 둡니다 */
+(async function(){try{var r=await sb.rpc('ds_referral_me');var d=r&&!r.error&&r.data;if(!d||!d.code)return;var c=$('ref-card');c.hidden=false;$('ref-code').textContent=d.code;
+  $('ref-stat').textContent='지금까지 '+(d.invited||0)+'명이 내 코드로 가입했고, 받은 추천 크레딧은 '+Number(d.earned||0).toLocaleString('ko-KR')+'입니다.';
+  var link=location.origin+'/login.html?mode=up&ref='+encodeURIComponent(d.code);
+  function rm(t,ok){var m=$('ref-msg');m.textContent=t;m.className='msg '+(ok?'ok':'bad')}
+  $('ref-copy').onclick=function(){try{navigator.clipboard.writeText(d.code).then(function(){rm('추천 코드를 복사했습니다.',true)},function(){rm('복사하지 못했습니다. 코드를 길게 눌러 복사해 주시길 바랍니다.',false)})}catch(e){rm('복사하지 못했습니다.',false)}};
+  $('ref-share').onclick=function(){var tx='DATASMITH — 흩어진 일상의 기록을, 더욱 즐겁게. 내 추천 코드 '+d.code+' 로 가입하면 크레딧 5,000을 받습니다.';
+    if(navigator.share)navigator.share({title:'DATASMITH 초대',text:tx,url:link}).catch(function(){});else{try{navigator.clipboard.writeText(tx+' '+link).then(function(){rm('초대 링크를 복사했습니다. 메신저에 붙여 넣어 보내시길 바랍니다.',true)})}catch(e){}}};
+}catch(e){}})();
 $('btn-del').onclick=async function(){
   if($('confirm').value.trim()!=='계정 영구 삭제'){say('확인 문구를 똑같이 입력해 주시길 바랍니다.',false);return}
   if(!window.confirm('탈퇴하면 연결된 모든 서비스의 기록이 삭제되고, 되돌릴 수 없습니다. 계속하시겠습니까?'))return;
@@ -695,7 +714,7 @@ $('btn-del').onclick=async function(){
 </script>
 <!-- 공통 위쪽 띠를 써요(홈과 같은 둥근 띠) -->
 <script src="/global-nav.js?v=2.74.8" defer></script>
-<script src="/install-prompt.js?v=a0ebb9dfb9" defer></script>
+<script src="/install-prompt.js?v=38249c1edd" defer></script>
 <script src="/datasmith-version.js?v=6d6aa4db2e" defer></script>
 <script src="/os-notify-prefs.js?v=af7bda6b0e" defer></script>
 <script>

@@ -137,6 +137,8 @@
       state.deferred = e;
     });
     window.addEventListener('appinstalled', function () { hideForever(); });
+    /* 다른 안내(첫 기록 창 등)에서 바로 열 수 있게(2026-11-15) — 횟수 제한과 상관없이 이번 한 번 보여 줌 */
+    window.DS_A2HS_OPEN = function () { if (state.wrap) return; try { askView(); } catch (e) {} };
     if (SK) { window.__dsA2hs = function (uid) { if (UID || !uid) return; UID = uid; setTimeout(show, 1800); }; if (window.__dsA2hsUid) window.__dsA2hs(window.__dsA2hsUid); }
     else setTimeout(show, 1800);
   }

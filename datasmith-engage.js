@@ -239,10 +239,13 @@
         + '<p>기록이 쌓이면 크레딧과 칭호를 받고, 크레딧으로 나만의 공방을 꾸밀 수 있습니다. 공방에서는 물건을 눌러 각 기록으로 바로 들어갑니다.</p>'
         + '<div class="r"><a class="btn pri" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="/workshop/">내 공방 열어 보기</a>'
         + (ps === 'off' ? '<button class="btn" type="button" id="egp">챙길 일 알림 켜기</button>' : '')
+        + (/^(asset|pet|envelope|business)$/.test(SVC) ? '<a class="btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="/account.html#share">가족과 함께 쓰기</a>' : '')
+        + (!standalone() && window.DS_A2HS_OPEN ? '<button class="btn" type="button" id="eg-a2hs">휴대폰 홈 화면에 앱처럼 추가</button>' : '')
         + '<button class="btn" type="button" data-x="1">계속 기록하기</button></div><p id="egs" style="margin-top:10px"></p></div>';
       document.body.appendChild(sheet);
       sheet.addEventListener('click', function (e) { if (e.target === sheet || (e.target.closest && e.target.closest('[data-x],.x'))) close(); });
       var pb = document.getElementById('egp'); if (pb) pb.addEventListener('click', enablePush);
+      var ab = document.getElementById('eg-a2hs'); if (ab) ab.addEventListener('click', function () { close(); window.DS_A2HS_OPEN(); });
     }, 3600);
   }  /* 기록 보상(sql/1151): 저장할 때마다 서버가 세고, 보상 단계에 닿으면 크레딧 — 내용은 보내지 않고 서비스 이름만 */
   var recAt = 0, recDead = false;
