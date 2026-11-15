@@ -72,7 +72,7 @@
         var inc = INC.filter(function (x) { return x[1].test(t); })[0], cat = inc ? inc[0] : ((CAT.filter(function (x) { return x[1].test(t); })[0] || ['etc'])[0]);
         location.href = '/asset/book/?add=1&qa=1&amt=' + amt + '&kind=' + (inc ? 'income' : 'expense') + '&cat=' + cat + '&memo=' + encodeURIComponent(strip(t).slice(0, 60)); return;
       }
-      if (svc) { try { navigator.clipboard.writeText(t); } catch (e) {} ls('ds.qa.last', t); location.href = (H.urls && H.urls[svc]) || ('/' + svc + '/'); return; }
+      if (svc) { try { navigator.clipboard.writeText(t); } catch (e) {} ls('ds.qa', JSON.stringify({ svc: svc, t: t, amt: amt, memo: strip(t).slice(0, 200), at: Date.now() })); location.href = (H.urls && H.urls[svc]) || ('/' + svc + '/'); return; }
       if (!H.sb || !H.uid) { location.href = '/diary/?tab=memo'; return; }
       var d = new Date(), day = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
       H.sb.from('ds_calendar_items').insert({ user_id: H.uid, day: day, kind: 'memo', title: '', body: t.slice(0, 1000), color: 'y' }).then(function (r) { var m = document.getElementById('ds-qa-msg'); if (m) m.innerHTML = r.error ? '붙이지 못했습니다. 다시 해 주시길 바랍니다.' : '오늘 포스트잇으로 붙였습니다. <a href="/diary/?tab=memo">메모판 보기</a>'; var q = document.getElementById('ds-qa-in'); if (q && !r.error) q.value = ''; });

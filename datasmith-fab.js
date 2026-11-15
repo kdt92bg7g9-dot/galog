@@ -88,6 +88,35 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
       go: function (v) { if (v === 'imp') act('tab', { v: 'imp' }); else if (v === 'abadd') { act('tab', { v: 'ab' }); setTimeout(function () { act('abadd'); }, 200); } else act(v); } }
   }[SVC];
 
+  /* 홈 「한 줄로 바로 적기」에서 넘어온 내용(2026-11-15 대표 지시): 이 기기에 2분 동안만 남긴 한 줄을 읽어
+     그 서비스의 입력 화면을 열고, 칸을 알아볼 수 있는 서비스(경조사·매출)는 금액·메모를 미리 채웁니다. 저장은 이용자가 누릅니다. */
+  (function handoff() {
+    var qa = null; try { qa = JSON.parse(localStorage.getItem('ds.qa') || 'null'); } catch (e) {}
+    if (!qa || qa.svc !== SVC || Date.now() - (+qa.at || 0) > 120000) return;
+    try { localStorage.removeItem('ds.qa'); } catch (e) {}
+    function setV(el, v) { if (!el) return; el.value = v; try { el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {} }
+    function note(t) { var n = document.createElement('div'); n.setAttribute('role', 'status'); n.style.cssText = 'position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);z-index:2147482500;max-width:calc(100vw - 32px);padding:10px 16px;border-radius:14px;border:1.5px solid var(--u-acc,var(--gold));background:var(--u-surf,var(--surf));color:var(--u-ink,var(--ink));font-size:13.5px;line-height:1.45;box-shadow:0 10px 26px -14px var(--u-hair2,var(--hair2))'; n.textContent = t; document.body.appendChild(n); setTimeout(function () { n.remove(); }, 6000); }
+    var tries = 0;
+    (function wait() {
+      if (!CFG || !CFG.ready()) { if (++tries < 60) setTimeout(wait, 250); return; }
+      var t = String(qa.t || ''), amt = +qa.amt || 0;
+      if (SVC === 'envelope') {
+        CFG.go(/받았|받은|받음/.test(t) ? 'recin' : 'recout');
+        setTimeout(function () {
+          var ov = document.querySelector('[data-f="amount"]') ? document : null; if (!ov) return note('홈에서 적은 내용: ' + t);
+          if (amt) setV(document.querySelector('[data-f="amount"]'), amt.toLocaleString('ko-KR'));
+          var k = /장례|부의|조의|조문/.test(t) ? 'funeral' : /돌잔치|돌|출산/.test(t) ? 'baby' : /생신|환갑|칠순|팔순/.test(t) ? 'birthday' : /집들이|개업/.test(t) ? 'housewarm' : /결혼|축의/.test(t) ? 'wedding' : '';
+          if (k) setV(document.querySelector('[data-f="kind"]'), k);
+          note('홈에서 적은 내용을 채웠습니다. 이름을 적고 저장하시길 바랍니다.');
+        }, 500);
+      } else if (SVC === 'business') {
+        CFG.go('entry');
+        setTimeout(function () { if (amt) setV(document.getElementById('e-amt'), amt.toLocaleString('ko-KR')); setV(document.getElementById('e-memo'), (qa.memo || t).slice(0, 200)); note('홈에서 적은 내용을 채웠습니다. 매출인지 비용인지 확인하고 저장하시길 바랍니다.'); }, 500);
+      } else if (SVC === 'workout') { CFG.go('input'); note('홈에서 적은 내용: ' + t); }
+      else if (SVC === 'pet') { CFG.go(); note('홈에서 적은 내용: ' + t + ' — 기록 종류를 고르시길 바랍니다.'); }
+      else { note('홈에서 적은 내용: ' + t); }
+    })();
+  })();
   if (CFG && CFG.items) window.DS_QADD(SVC, function () { return CFG.items.filter(function (it) { return !CFG.ok || CFG.ok(it[1]); }); }, function (v) { CFG.go(v); },
     function () {
       if (!CFG.ready()) return false;
