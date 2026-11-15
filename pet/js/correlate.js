@@ -2,6 +2,7 @@
    - 급여 기록(S.logs: 사료·간식·수제 등, 섞어 먹이면 각각 기록)의 성분과 「증상」의 시각을 겹쳐 봅니다.
    - 증상 = 행동 기록(긁기·핥기·구토 등) + 급여 기록에 적은 반응 + 이상 배변(무른 변·설사·혈변·점액) + 이상 배뇨(불편·소변량 적음·붉은 소변)
    - 생활 요인(날 단위 비교) = 음수량 부족한 날 · 산책 안 한 날 · 간식 먹은 날 · 새 제품을 처음 먹인 날
+   - 신발 산책 비교(2026-11-15) = 신발 신은/안 신은 산책 뒤 48시간 안 발 핥기·긁기
    - 급여 뒤 30분~12시간 안에 증상이 있었는지를 성분마다 세고, 전체 평균과 비교합니다. 기기에서 계산하는 참고용 수치이고 진단이 아닙니다.
    - 데이터가 많을수록 정확해져요: 증상·급여 기록 수에 따라 「참고 수준 / 어느 정도 / 비교적 믿을 만함」을 같이 보여 줍니다. */
 (function () {
@@ -118,7 +119,7 @@
     var T = today(), C = compute();
     var h = '<div class="sec-head"><h2 data-fold-label="급여·증상">급여 · 증상 연관 분석</h2><span class="rule"></span></div><div class="card" style="padding:16px 18px">';
     if (!feeds().length || !sym().length) {
-      return h + '<div class="empty" style="padding:14px"><p style="line-height:1.65">급여 기록(사료·간식·수제, 섞어 먹이면 각각 기록)과 행동 기록(긁기·핥기·구토 등)이 함께 쌓이면, 어떤 성분을 먹은 뒤 증상이 많았는지 자동으로 비교해 보여 드립니다.<br>기록이 많을수록 분석이 더 정확해집니다.</p></div>' + note(C) + '</div>';
+      return h + '<div class="empty" style="padding:14px"><p style="line-height:1.65">급여 기록(사료·간식·수제, 섞어 먹이면 각각 기록)과 행동 기록(긁기·핥기·구토 등)이 함께 쌓이면, 어떤 성분을 먹은 뒤 증상이 많았는지 자동으로 비교해 보여 드립니다.<br>기록이 많을수록 분석이 더 정확해집니다.</p></div>' + shoeHtml() + note(C) + '</div>';
     }
     h += '<div style="font-size:14px;font-weight:700;letter-spacing:-.02em">오늘 하루</div>';
     var F = factors();
@@ -155,7 +156,7 @@
       if (C.level >= 1 && top.lift >= 0.15) h += '<div class="alert" style="margin:12px 0 0"><span class="ai">i</span><div><b>' + esc(top.label) + '</b> 성분이 든 급여 뒤에 증상이 더 자주 나타났습니다. 그 성분이 없는 사료·간식으로 2주 정도 바꿔 비교해 보시길 바랍니다.</div></div>';
       if (C.base >= 0.85) h += '<p class="tiny muted" style="margin-top:8px;line-height:1.6">거의 모든 급여 뒤에 증상이 기록돼서 성분을 구분하기 어렵습니다. 증상이 없던 날의 급여도 함께 쌓아 주시길 바랍니다.</p>';
     }
-    h += factorsHtml(F);
+    h += factorsHtml(F) + shoeHtml();
     return h + note(C) + '</div>';
   }
   /* 분석 한 줄(공통 모양): 이름 · % · ⓘ 가 한 줄, 그 아래 막대. 줄을 누르면 근거가 펼쳐집니다. 넓은 화면에서는 2열. */
@@ -179,6 +180,36 @@
     }).join('') + '</div>';
     return h;
   }
+  /* 신발 산책 ↔ 발 피부(2026-11-15 대표 지시): 신발을 신은 산책과 안 신은 산책 뒤 48시간 안에 발을 핥거나 긁은(또는 발 습진·짓무름을 적은) 기록이 있었는지 비교합니다.
+     산책 끝날 때 신발을 골라 둔 산책만 셉니다. 최근 90일, 양쪽 3번 이상일 때 비교합니다. 참고용이며 진단이 아닙니다. */
+  var SHOE_SPAN = 90, SHOE_H = 48;
+  function pawSym() {
+    return (S.behaviors || []).filter(function (b) { return b && ((/핥|긁|깨물/.test(b.kind || '') && (b.parts || []).some(function (x) { return x === '앞발' || x === '뒷발'; })) || /습진|짓무|지간/.test((b.kind || '') + ' ' + (b.note || ''))); })
+      .map(function (b) { return new Date(b.ts).getTime(); }).filter(isFinite);
+  }
+  function shoes() {
+    var from = Date.now() - SHOE_SPAN * DAY, ps = pawSym(), A = { n: 0, h: 0 }, B = { n: 0, h: 0 };
+    /* 증상은 그 앞의 가장 가까운 산책 하나에만 붙입니다(다음 산책이 있으면 그 전까지만 봄) */
+    var ws = (S.walks || []).map(function (w) { return { w: w, t: new Date(w && (w.end || w.start)).getTime() }; }).filter(function (x) { return x.w && isFinite(x.t); }).sort(function (a, b) { return a.t - b.t; });
+    ws.forEach(function (x, i) {
+      var w = x.w, t = x.t; if ((w.shoes !== true && w.shoes !== false) || t < from || Date.now() - t < SHOE_H * H) return;
+      var lim = Math.min(t + SHOE_H * H, i + 1 < ws.length ? ws[i + 1].t : Infinity);
+      var hit = ps.some(function (y) { return y >= t && y < lim; }), g = w.shoes ? A : B; g.n++; if (hit) g.h++;
+    });
+    return { a: A, b: B, ok: A.n >= 3 && B.n >= 3 };
+  }
+  function shoeHtml() {
+    if (!(S.walks || []).some(function (w) { return w && w.shoes != null; })) return '';
+    var R = shoes(), h = '<div class="ar-sec" data-ds-new="2026-11-15">신발 산책 · 발 피부 비교</div>';
+    if (!R.ok) return h + anote('신발을 신은 산책 ' + R.a.n + '/3 · 안 신은 산책 ' + R.b.n + '/3', '산책을 마칠 때 신발을 신었는지 골라 두면, 신은 산책과 안 신은 산책이 각각 3번 이상 쌓였을 때 산책 뒤 48시간 안에 발을 핥거나 긁은 기록을 비교해 드립니다.');
+    var ra = Math.round(R.a.h / R.a.n * 100), rb = Math.round(R.b.h / R.b.n * 100), lift = (R.a.h / R.a.n) - (R.b.h / R.b.n);
+    var col = lift >= 0.2 ? 'var(--signal,#d4472a)' : lift >= 0.08 ? '#C2600F' : 'var(--ok,#2f8f5f)';
+    h += '<div class="ars">' + arow('신발을 신은 산책 뒤', '안 신은 산책 뒤는 ' + rb + '%', ra, col, '최근 90일, 산책 뒤 48시간 안(다음 산책 전까지)에 발을 핥거나 긁은 기록이 있었던 비율입니다.<br>신은 산책 ' + R.a.n + '번 중 ' + R.a.h + '번 (' + ra + '%) · 안 신은 산책 ' + R.b.n + '번 중 ' + R.b.h + '번 (' + rb + '%)', '', rb) + '</div>';
+    if (lift >= 0.2) h += '<div class="alert" style="margin:12px 0 0"><span class="ai">i</span><div>신발을 신은 산책 뒤에 발을 핥거나 긁은 기록이 더 많았습니다. 신발 안에 땀·습기가 차면 발가락 사이가 짓무를 수 있습니다. 산책 뒤 발가락 사이까지 말려 주고, 통기가 잘되는 신발로 바꿔 비교해 보시길 바랍니다.</div></div>';
+    else if (lift <= -0.2) h += '<p style="margin:8px 0;font-size:13px;line-height:1.65">신발을 안 신은 산책 뒤에 발을 핥거나 긁은 기록이 더 많았습니다. 바닥 자극(뜨겁거나 거친 길, 제설제 등)이 원인일 수 있습니다.</p>';
+    else h += '<p style="margin:8px 0;font-size:13px;line-height:1.65">지금까지는 신발 유무에 따른 큰 차이가 보이지 않습니다.</p>';
+    return h;
+  }
   function note(C) {
     var L = ['데이터가 아직 적어서 참고용으로만 봐 주시길 바랍니다', '어느 정도 쌓였습니다 — 더 쌓일수록 정확해집니다', '충분히 쌓여서 비교적 믿고 볼 수 있습니다'][C.level];
     function pg(k, v, g) { var w = Math.max(4, Math.min(100, Math.round(v / g * 100))); return '<span class="cr-pg"><span>' + k + '</span><b>' + v + '<small>/' + g + '</small></b><i><u style="width:' + w + '%"></u></i></span>'; }
@@ -187,5 +218,5 @@
       '<div class="cr-pgs">' + pg('증상', C.ns, 10) + pg('급여', C.nf, 40) + pg('기록한 날', C.nd, 14) + '</div></div>' +
       anote('참고용 비교 · 진단이 아닙니다', '벼룩·환경·피부 질환 등 다른 원인은 반영되지 않습니다. 증상이 심하거나 반복되면 수의사와 상담해 주시길 바랍니다.');
   }
-  window.PetCorrelate = { card: card, _compute: compute, _today: today };
+  window.PetCorrelate = { card: card, _compute: compute, _today: today, _shoes: shoes };
 })();
