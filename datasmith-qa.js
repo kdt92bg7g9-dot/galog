@@ -33,8 +33,29 @@
       return ch;
     });
   }
+  /* 급하게 친 한 글자(2026-11-15 대표 지시 「리즈 똗」→「리즈 똥」): 반려동물 이름과 함께 쓴 한 글자가 아래 낱말과 자판 한 칸만 다르면 고쳐 읽습니다.
+     자판에서 붙어 있는 자리끼리만(ㄷ↔ㅇ 처럼) 바꾸고, 「또·돈」처럼 원래 있는 낱말은 그대로 둡니다. 애매하면 고치지 않습니다. */
+  var ONE = ['똥', '밥', '물', '약'], ONE_KEEP = '또똑더좀잘안못다왜뭐꼭막딱쭉늘줄번개통알밤낮날집차길돈등배팔발눈코귀입목털옷봄몸맘말맛멍뭄묵문'.split('');
+  var KEY = { 'ㅂ': [0, 0], 'ㅃ': [0, 0], 'ㅈ': [1, 0], 'ㅉ': [1, 0], 'ㄷ': [2, 0], 'ㄸ': [2, 0], 'ㄱ': [3, 0], 'ㄲ': [3, 0], 'ㅅ': [4, 0], 'ㅆ': [4, 0], 'ㅛ': [5, 0], 'ㅕ': [6, 0], 'ㅑ': [7, 0], 'ㅐ': [8, 0], 'ㅒ': [8, 0], 'ㅔ': [9, 0], 'ㅖ': [9, 0],
+    'ㅁ': [0.3, 1], 'ㄴ': [1.3, 1], 'ㅇ': [2.3, 1], 'ㄹ': [3.3, 1], 'ㅎ': [4.3, 1], 'ㅗ': [5.3, 1], 'ㅓ': [6.3, 1], 'ㅏ': [7.3, 1], 'ㅣ': [8.3, 1],
+    'ㅋ': [0.8, 2], 'ㅌ': [1.8, 2], 'ㅊ': [2.8, 2], 'ㅍ': [3.8, 2], 'ㅠ': [4.8, 2], 'ㅜ': [5.8, 2], 'ㅡ': [6.8, 2] };
+  function near(a, b) { var x = KEY[a], y = KEY[b]; return !!(x && y) && Math.abs(x[0] - y[0]) <= 1.3 && Math.abs(x[1] - y[1]) <= 1; }
+  function oneFix(ch) {
+    if (ONE.indexOf(ch) >= 0 || ONE_KEEP.indexOf(ch) >= 0) return null;
+    var j = jamo(ch), hit = null, n = 0;
+    ONE.forEach(function (w) { var k = jamo(w); if (k.length !== j.length) return; var diff = [];
+      for (var i = 0; i < k.length; i++) if (k[i] !== j[i]) diff.push(i);
+      if (diff.length === 1 && near(j[diff[0]], k[diff[0]])) { hit = w; n++; } });
+    return n === 1 ? hit : null;
+  }
   function fix(t, keep) {
     var notes = [];
+    if ((keep || []).some(function (n) { return n && t.indexOf(n) >= 0; })) {
+      t = t.split(/(\s+)/).map(function (tok) {
+        var m = /^([가-힣])(을|이|가|도|만|은|는|좀)?$/.exec(tok); if (!m) return tok;
+        var w = oneFix(m[1]); if (!w) return tok; notes.push(m[1] + ' → ' + w); return w + (m[2] || '');
+      }).join('');
+    }
     var out = t.split(/(\s+)/).map(function (tok) {
       if (!/^[가-힣]{2,4}$/.test(tok) || DICT.indexOf(tok) >= 0 || (keep || []).some(function (n) { return tok.indexOf(n) === 0; })) return tok;
       var j = jamo(tok), best = null, bn = 0;
