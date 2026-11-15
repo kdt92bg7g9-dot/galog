@@ -428,6 +428,33 @@ html[data-ds-theme="dark"] .rule{border-left-color:var(--lav)}
         <p class="holo-note">왼쪽 '/'는 명함에 찍는 홀로그램 박입니다. 돌려 보면 각도마다 다른 색이 보입니다.</p>
       </div>
     </div>
+    <div class="pen-wrap" data-ds-new="2026-11-15">
+      <div class="pen-stage"><svg id="pen-demo" class="ds-pen2" viewBox="0 0 60 60" width="150" height="150" role="img" aria-label="펜이 된 '/'가 물결을 쓰는 모습" style="overflow:visible"><path class="ink" d="M20 54 q6 -6 12 0 t12 0" fill="none" stroke="#C3B4F2" stroke-width="2.8" stroke-linecap="round" pathLength="1"/><g class="pn"><polygon points="34,5 44,5 25,55 15,55" fill="#C3B4F2"/></g></svg></div>
+      <div>
+        <p class="kicker" style="margin-bottom:10px">Motion — 펜이 된 '/'</p>
+        <h3 style="margin-bottom:12px">'/'는 기록하는 펜입니다</h3>
+        <p style="font-size:14.5px;color:var(--ink2);margin:0 0 12px">화면 위쪽 로고의 '/'는 펜처럼 살짝 기울어 물결 한 줄을 쓰고 제자리로 돌아옵니다. 한 줄로 기록하는 DATASMITH를 그대로 보여 줍니다.</p>
+        <p style="font-size:14.5px;color:var(--ink2);margin:0 0 14px">처음 열 때 한 번, 마우스를 올릴 때, 휴대폰에서는 가끔 한 번 움직입니다. 움직임 줄이기를 켠 기기에서는 움직이지 않습니다.</p>
+        <button id="pen-play" type="button">다시 써 보기</button>
+        <p style="font-size:13px;color:var(--mid);margin:16px 0 8px">펜으로 그린 '/' 정사각형 로고</p>
+        <div class="pen-dl"><a href="/brand/pen-slash-dark.png?v=bfb75a3daa" download><img src="/brand/pen-slash-dark.png?v=bfb75a3daa" alt="어두운 바탕 펜 로고" loading="lazy"></a><a href="/brand/pen-slash-light.png?v=94fa29d1cf" download><img src="/brand/pen-slash-light.png?v=94fa29d1cf" alt="밝은 바탕 펜 로고" loading="lazy"></a><a href="/brand/pen-slash-mark.svg?v=776eaa93d3" download class="tp"><img src="/brand/pen-slash-mark.svg?v=776eaa93d3" alt="투명 바탕 펜 로고" loading="lazy"></a></div>
+      </div>
+    </div>
+    <style>
+    .pen-wrap{display:grid;grid-template-columns:minmax(180px,260px) 1fr;gap:28px;align-items:center;margin:34px 0 8px}
+    .pen-stage{aspect-ratio:1;border-radius:18px;background:#0A0A0B;display:flex;align-items:center;justify-content:center}
+    #pen-play{padding:10px 18px;border-radius:999px;border:1px solid var(--hair, rgba(128,128,128,.4));background:transparent;color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+    .pen-dl{display:flex;gap:10px}.pen-dl a{display:block;width:64px;height:64px;border-radius:12px;overflow:hidden;border:1px solid rgba(128,128,128,.35)}.pen-dl img{width:100%;height:100%;display:block}.pen-dl a.tp{background:repeating-conic-gradient(rgba(128,128,128,.25) 0 25%,transparent 0 50%) 0 0/12px 12px}
+    .ds-pen2 .ink{stroke-dasharray:1;stroke-dashoffset:1;opacity:0}.ds-pen2 .pn{transform-box:fill-box;transform-origin:0% 100%}
+    .ds-pen2.w .pn{animation:dsPenG 2.6s cubic-bezier(.45,.05,.35,1) both}.ds-pen2.w .ink{animation:dsPenI 2.6s linear both}
+    @keyframes dsPenG{0%{transform:none}12%{transform:translate(0,-2px) rotate(-5deg)}22%{transform:translate(0,0) rotate(-5deg)}34%{transform:translate(6px,-3.5px) rotate(-3deg)}46%{transform:translate(12px,0) rotate(-5deg)}58%{transform:translate(18px,3.5px) rotate(-3deg)}70%{transform:translate(24px,0) rotate(-5deg)}80%{transform:translate(24px,-3px) rotate(0)}100%{transform:none}}
+    @keyframes dsPenI{0%,21%{stroke-dashoffset:1;opacity:1}70%{stroke-dashoffset:0;opacity:1}86%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+    @media (prefers-reduced-motion:reduce){.ds-pen2.w .pn,.ds-pen2.w .ink{animation:none}}
+    @media (max-width:640px){.pen-wrap{grid-template-columns:1fr}.pen-stage{max-width:240px;width:100%;margin:0 auto}}
+    </style>
+    <script>(function(){var e=document.getElementById('pen-demo'),b=document.getElementById('pen-play');if(!e)return;function p(){e.classList.remove('w');void e.getBoundingClientRect();e.classList.add('w');}
+      try{new IntersectionObserver(function(x,o){if(x[0].isIntersecting){p();o.disconnect();}}).observe(e);}catch(_){p();}
+      if(b)b.addEventListener('click',p);e.addEventListener('mouseenter',p);})();</script>
     <h3 style="margin:36px 0 12px">재료마다 다른 색 — 서비스 색의 의미</h3>
     <div class="tw"><table class="bt"><tr><th>서비스</th><th>색</th><th>의미</th><th>쓰임</th></tr>
       <tr><td>Workout</td><td><i class="sc" style="background:#F0A58F"></i>주황 #F0A58F</td><td>몸의 열</td><td>땀 흘린 기록이 체력이 됩니다</td></tr>
@@ -444,7 +471,7 @@ html[data-ds-theme="dark"] .rule{border-left-color:var(--lav)}
     <div class="tw" style="margin-top:22px"><table class="bt"><tr><th>쓰는 곳</th><th>표현</th></tr>
       <tr><td>공식 로고 · 일반 인쇄 · 문서 · 작은 화면</td><td>Temper Violet 단색 (어두운 배경 #C3B4F2 · 밝은 배경 #6E58B8)</td></tr>
       <tr><td>박 인쇄 · 패키지 · 명함</td><td>'/'만 홀로그램박 — 실버 베이스, 무패턴</td></tr>
-      <tr><td>웹 · 앱의 대표 순간 (첫 화면, 소개 영상 등)</td><td>'/'가 기울며 색이 나타났다가 Temper Violet으로 돌아옴</td></tr>
+      <tr><td>웹 · 앱 화면 위쪽 로고</td><td>'/'가 펜처럼 기울어 물결 한 줄(~)을 쓰고 제자리로 돌아옴 — Temper Violet 단색</td></tr>
       <tr><td>각 서비스 안</td><td>그 서비스의 색</td></tr>
     </table></div>
     <script>

@@ -21,6 +21,26 @@ window.DS_NUDGE = window.DS_NUDGE || (function () { var who = null; return { tak
   var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/datasmith-motion.css?v=6b9428fbf0'; l.id = 'ds-motion-css'; (document.head || document.documentElement).appendChild(l);
   var t = document.createElement('script'); t.id = 'ds-motion-js'; t.src = '/datasmith-motion.js?v=6f2bfb2fe5'; t.defer = true; (document.head || document.documentElement).appendChild(t);
 } catch (e) {} })();
+/* 펜으로 쓰는 「/」(v3.36.0, 2026-11-15 대표 지시): 홈 로고의 「/」를 펜처럼 기울여 「~」를 쓰고 돌아옵니다(예전 홀로그램 대신).
+   위쪽 띠·BI 소개에서 함께 씁니다. 움직임 줄이기 설정이면 움직이지 않습니다. */
+window.DS_PEN = window.DS_PEN || function (h) {
+  h = h || 34;
+  return '<svg class="ds-pen" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60" width="' + h + '" height="' + h + '" role="img" aria-label="DATASMITH" style="display:block;overflow:visible">'
+    + '<path class="ink" d="M20 54 q6 -6 12 0 t12 0" fill="none" stroke="#C3B4F2" stroke-width="2.8" stroke-linecap="round" pathLength="1"/>'
+    + '<g class="pn"><polygon points="34,5 44,5 25,55 15,55" fill="#C3B4F2"/></g></svg>';
+};
+(function () { try {
+  if (document.getElementById('ds-pen-css')) return;
+  var st = document.createElement('style'); st.id = 'ds-pen-css';
+  st.textContent = '.ds-pen .ink{stroke-dasharray:1;stroke-dashoffset:1;opacity:0}.ds-pen .pn{transform-box:fill-box;transform-origin:0% 100%}'
+    + '.ds-pen.w .pn{animation:dsPenG 2.6s cubic-bezier(.45,.05,.35,1) both}.ds-pen.w .ink{animation:dsPenI 2.6s linear both}'
+    + '@keyframes dsPenG{0%{transform:none}12%{transform:translate(0,-2px) rotate(-5deg)}22%{transform:translate(0,0) rotate(-5deg)}34%{transform:translate(6px,-3.5px) rotate(-3deg)}46%{transform:translate(12px,0) rotate(-5deg)}58%{transform:translate(18px,3.5px) rotate(-3deg)}70%{transform:translate(24px,0) rotate(-5deg)}80%{transform:translate(24px,-3px) rotate(0)}100%{transform:none}}'
+    + '@keyframes dsPenI{0%,21%{stroke-dashoffset:1;opacity:1}70%{stroke-dashoffset:0;opacity:1}86%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}'
+    + '@media (prefers-reduced-motion:reduce){.ds-pen.w .pn,.ds-pen.w .ink{animation:none}}';
+  (document.head || document.documentElement).appendChild(st);
+  window.DS_PEN_PLAY = function (el) { if (!el) return; el.classList.remove('w'); void el.getBoundingClientRect(); el.classList.add('w'); clearTimeout(el._pt); el._pt = setTimeout(function () { el.classList.remove('w'); }, 2700); };
+} catch (e) {} })();
+
 /* v2.74.1 FAB: Pet·CV·Workout·Business 기록 ＋ 버튼 (본체 /datasmith-fab.js · 되돌리기: 이 블록 삭제) */
 (function () { try { if (document.getElementById('ds-fab-js') || !/^\/(pet|cv|workout|business|envelope|asset)(\/|$)/.test(location.pathname)) return; var t = document.createElement('script'); t.id = 'ds-fab-js'; t.src = '/datasmith-fab.js?v=671036560d'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 /* v2.74.9 MENUICONS: 메뉴 카드·탭 앞 아이콘 (본체 /datasmith-menuicons.js · 되돌리기: 이 블록 삭제) */
@@ -641,7 +661,7 @@ function __dsMountCbar() {
   /* v2.37.4: 공식 로고 — 서비스 안에서는 해당 서비스 로고(DATASM/TH | 서비스명), 그 외는 DATASMITH 대표 로고 */
   var svcKey = 'home';
   for (var __i = 0; __i < window.DS_SERVICES.length; __i++) { var __x = window.DS_SERVICES[__i]; if (__x.key !== 'home' && path.indexOf(__x.prefix) === 0) svcKey = __x.key; }
-  function __dsLogo(k, theme, h) { return window.DS_LOGO.bare ? window.DS_LOGO.bare(k, 28) : window.DS_LOGO.html(k, theme, h); }
+  function __dsLogo(k, theme, h) { var b = window.DS_LOGO.bare ? window.DS_LOGO.bare(k, 28) : window.DS_LOGO.html(k, theme, h); return /class="ds-slash"/.test(b) && window.DS_PEN ? window.DS_PEN(34) : b; }
   var bar = document.createElement('div');
   bar.id = 'ds-cbar';
   bar.setAttribute('role', 'navigation');
@@ -685,11 +705,9 @@ function __dsMountCbar() {
     'html[data-ds-themed="1"][data-ds-theme="light"] #ds-cbar::before{background:#12121A;box-shadow:0 14px 30px -18px rgba(10,10,20,.55)}',
     '#ds-cbar .cb-brand,html[data-ds-themed="1"][data-ds-theme="light"] #ds-cbar .cb-brand{color:#F4F3EF;display:flex;align-items:center;justify-content:center;min-width:46px;height:46px;padding:0 4px;border-radius:14px;margin-top:4px;transition:transform .2s cubic-bezier(.2,.8,.2,1),filter .25s ease}',
     '#ds-cbar .cb-brand .ds-slash{display:block;clip-path:polygon(62% 0,100% 0,38% 100%,0 100%);background:#C3B4F2;transition:transform .3s cubic-bezier(.2,1.3,.4,1)}',
-    '#ds-cbar .cb-brand:hover .ds-slash,#ds-cbar .cb-brand:focus-visible .ds-slash{background:linear-gradient(115deg,#7DF9FF 0%,#C3B4F2 18%,#FF8AD8 36%,#FFE27A 54%,#7DFFB2 72%,#7DF9FF 90%,#C3B4F2 100%);background-size:320% 320%;animation:dsHolo 2.2s linear infinite;transform:scale(1.18)}',
     '#ds-cbar .cb-brand:hover,#ds-cbar .cb-brand:focus-visible{filter:drop-shadow(0 0 7px rgba(125,249,255,.55)) drop-shadow(0 0 14px rgba(255,138,216,.35))}',
     '#ds-cbar .cb-brand:hover .ds-bare{transform:scale(1.08)}#ds-cbar .cb-brand .ds-bare{transition:transform .3s cubic-bezier(.2,1.3,.4,1)}',
-    '#ds-cbar .cb-brand:hover .ds-bare .sl{animation:dsHue 2.2s linear infinite}',
-    '@keyframes dsHolo{0%{background-position:0% 50%}100%{background-position:100% 50%}}',
+    '#ds-cbar .cb-brand .ds-bare .sl{transform-box:fill-box;transform-origin:0% 100%}#ds-cbar .cb-brand:hover .ds-bare .sl{animation:dsPenTilt 1.4s ease-in-out 1}@keyframes dsPenTilt{0%,100%{transform:none}30%{transform:rotate(-9deg)}55%{transform:translate(2px,0) rotate(-4deg)}75%{transform:translate(1px,0) rotate(-7deg)}}',
     '@keyframes dsHue{0%{filter:hue-rotate(0deg) saturate(1.6)}100%{filter:hue-rotate(360deg) saturate(1.6)}}',
     '#ds-cbar .cb-loc{display:none!important}',
     '#ds-cbar>*{margin-top:4px}',
@@ -700,10 +718,8 @@ function __dsMountCbar() {
     '#ds-cbar .cb-unread,html[data-ds-themed="1"][data-ds-theme="light"] #ds-cbar .cb-unread{top:3px;right:3px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#C3B4F2;color:#0A0A0B;font-size:9px;font-weight:700;line-height:16px;box-shadow:0 0 0 2px #12121A}',
     '#ds-cbar .cb-brand{min-width:46px!important;padding:0!important;margin-left:-2px}',
     '@media (max-width:560px){html{--ds-cbar-h:70px}#ds-cbar{padding-left:24px!important;padding-right:20px!important;gap:0}#ds-cbar .cb-ic{width:38px;height:38px}#ds-cbar::before{border-radius:16px;bottom:4px}}',
-    /* 손가락으로 쓰는 기기에는 마우스 올림이 없어서: 로고의 「/」가 몇 초마다 한 번 홀로그램으로 훑고 지나가고, 누르면 빛납니다 */
-    '@media (hover:none){#ds-cbar .cb-brand .ds-bare .sl{animation:dsHueIdle 7s ease-in-out infinite}#ds-cbar .cb-brand .ds-slash{background:linear-gradient(115deg,#C3B4F2 0%,#C3B4F2 58%,#7DF9FF 66%,#FF8AD8 74%,#FFE27A 82%,#7DFFB2 90%,#C3B4F2 100%);background-size:420% 100%;animation:dsHoloIdle 7s ease-in-out infinite}#ds-cbar .cb-brand:active{filter:drop-shadow(0 0 8px rgba(125,249,255,.6)) drop-shadow(0 0 14px rgba(255,138,216,.4))}#ds-cbar .cb-brand:active .ds-bare,#ds-cbar .cb-brand:active .ds-slash{transform:scale(1.15)}}',
-    '@keyframes dsHoloIdle{0%,62%{background-position:0% 50%}100%{background-position:100% 50%}}',
-    '@keyframes dsHueIdle{0%,70%{filter:none}80%{filter:hue-rotate(120deg) saturate(1.8)}90%{filter:hue-rotate(260deg) saturate(1.8)}100%{filter:none}}',
+    /* 손가락으로 쓰는 기기: 펜 「/」는 12초마다 한 번 「~」를 씁니다(아래 스크립트) */
+    '@media (hover:none){#ds-cbar .cb-brand .ds-bare .sl{animation:none}}',
     '@media (prefers-reduced-motion:reduce){#ds-cbar .cb-brand:hover .ds-slash,#ds-cbar .cb-brand:hover .ds-bare .sl{animation:none}}'
   ].join('\n');
   document.head.appendChild(css);
@@ -717,6 +733,14 @@ function __dsMountCbar() {
   var __brand = bar.querySelector('.cb-brand');
   function __paintLogo() { if (__brand) __brand.innerHTML = __dsLogo(svcKey, __logoTheme(), 14); }
   __paintLogo(); document.addEventListener('ds:theme', __paintLogo);
+  /* 펜 「/」: 처음 한 번, 마우스를 올리거나 선택할 때, 손가락 기기는 12초마다 「~」를 씁니다 */
+  (function () {
+    if (!__brand) return;
+    function play() { var p = __brand.querySelector('.ds-pen'); if (p && window.DS_PEN_PLAY) window.DS_PEN_PLAY(p); }
+    setTimeout(play, 700);
+    __brand.addEventListener('mouseenter', play); __brand.addEventListener('focus', play);
+    try { if (matchMedia('(hover:none)').matches) setInterval(function () { if (!document.hidden) play(); }, 12000); } catch (e) {}
+  })();
   var menuBtn = bar.querySelector('#cb-menu');
   if (menuBtn) menuBtn.addEventListener('click', function () { document.dispatchEvent(new CustomEvent('datasmith:drawer-toggle')); });
 

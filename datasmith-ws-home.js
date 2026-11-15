@@ -52,6 +52,7 @@
       + '#ds-ws-home .st-b{position:absolute;transform:translate(-50%,-100%);max-width:170px;padding:4px 9px;border-radius:10px;border:1px solid var(--hair2);background:var(--coal,var(--bg));color:var(--white);font-size:11.5px;line-height:1.35;text-align:center;pointer-events:none;word-break:keep-all}'
       + '#ds-ws-home .att{margin:4px 8px 0;font-size:12px;color:var(--white);text-align:center}'
       + '#ds-ws-home .lb button:focus-visible,#ds-ws-pick button:focus-visible{outline:2px solid var(--white,#F4F3EF);outline-offset:2px}.os-hero{display:flex!important;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 28px}.os-hero>#ds-resume{margin:0!important;flex:0 1 420px}@media (min-width:960px){#ds-ws-home{max-width:none}}#ds-cal.ds-cal-away{display:none!important}#ds-cal.ds-cal-sheet{position:fixed;inset:0;z-index:2147480000;margin:0;overflow:auto;background:var(--u-bg,var(--bg));padding:calc(14px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));display:block!important}html.ds-cal-open,html.ds-cal-open body{overflow:hidden}#ds-cal-x{display:block;margin:0 0 12px auto;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--u-hair2,var(--hair2));background:var(--u-surf,var(--surf));color:var(--u-ink,var(--ink));font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}#ds-cal-x:focus-visible{outline:2px solid var(--u-acc,var(--gold));outline-offset:2px}';
+    s.textContent += '#ds-ws-home{--surf:var(--coal);--ink:var(--white);--gold:var(--os-accent,var(--white))}#ds-ws-home .ws-note{font-size:12.5px;color:var(--mid);line-height:1.7}#ds-ws-home .ws-in{width:100%;box-sizing:border-box;min-height:46px;padding:10px 12px;border-radius:12px;border:1px solid var(--hair2);background:var(--surf);color:var(--ink);font:inherit;font-size:15px}#ds-ws-home .wsp-bub{position:absolute;inset:0;pointer-events:none}#ds-ws-home .wsp-bub .b{position:absolute;transform:translate(-50%,-100%);max-width:180px;padding:5px 9px;border-radius:10px;background:var(--bg);color:var(--ink);border:1px solid var(--hair2);font-size:12px;line-height:1.35;word-break:keep-all;white-space:normal;text-align:center;animation:wspIn .25s ease-out}#ds-ws-home .wsp-bub .b.st{border-color:var(--gold)}#ds-ws-home .wsp-bub .b::after{content:"";position:absolute;left:50%;bottom:-5px;width:8px;height:8px;background:inherit;border-right:1px solid var(--hair2);border-bottom:1px solid var(--hair2);transform:translateX(-50%) rotate(45deg)}#ds-ws-home .wsp-bub .nm{position:absolute;transform:translate(-50%,0);margin-top:30px;padding:1px 6px;border-radius:6px;background:var(--bg);color:var(--mid);font-size:10.5px;white-space:nowrap;opacity:.9}#ds-ws-home .wsp-bub .b{animation:none}#ds-ws-home .wsp{margin-top:10px;padding:12px;border:1px solid var(--hair);border-radius:16px;background:var(--surf)}#ds-ws-home .wsp-emo{display:flex;gap:6px;flex-wrap:wrap}#ds-ws-home .wsp-emo button{min-height:38px;padding:0 13px;border-radius:999px;border:1px solid var(--hair2);background:none;color:var(--ink);font:inherit;font-size:13px;cursor:pointer}#ds-ws-home .wsp-row{display:flex;align-items:center;gap:8px;margin-top:10px}#ds-ws-home .wsp-who{flex:1;font-size:12.5px;color:var(--mid)}#ds-ws-home .wsp-game{margin-top:8px;padding:9px 12px;border-radius:12px;border:1px dashed var(--gold);font-size:13px}#ds-ws-home .wsp-log{list-style:none;margin:10px 0 0;padding:0;max-height:150px;overflow:auto;font-size:13px;line-height:1.55}#ds-ws-home .wsp-log li{padding:2px 0;color:var(--ink)}#ds-ws-home .wsp-log li.me{color:var(--mid)}#ds-ws-home .wsp-log button{padding:0;border:0;background:none;color:var(--gold);font:inherit;font-weight:700;cursor:pointer}#ds-ws-home .wsp-say{display:flex;gap:6px;margin-top:8px}#ds-ws-home .wsp-say .ws-in{flex:1;min-width:0}#ds-ws-home .wsp-note{margin-top:8px}#ds-ws-home .wsp-treat{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px}#ds-ws-home .wsp-treat>span{font-size:12.5px;color:var(--mid);margin-right:2px}#ds-ws-home .wsp-treat button{padding:0 10px}#ds-ws-home .wsp-treat em{font-style:normal;font-size:12px}@keyframes wspIn{from{opacity:0;transform:translate(-50%,-80%)}to{opacity:1;transform:translate(-50%,-100%)}}@media (prefers-reduced-motion:reduce){#ds-ws-home .wsp-bub .b{animation:none}}#ds-ws-home .wsp .btn{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--hair2);background:none;color:var(--white,inherit);font:inherit;font-size:13px;cursor:pointer}#ds-ws-home .wsp .btn.pri{background:var(--os-accent,var(--white));border-color:transparent;color:var(--coal,#0A0A0B);font-weight:700}#ds-ws-home .wsp-treat button{min-height:38px;display:inline-flex;align-items:center;gap:4px;border-radius:999px;border:1px solid var(--hair2);background:none;color:var(--white,inherit);font:inherit;font-size:12.5px;cursor:pointer}#ds-ws-home .wsp-treat em{font-style:normal}#ds-ws-home #ds-ws-pl{width:calc(100% - 16px);max-width:560px}#ds-ws-home .kb{margin:4px 8px 0;font-size:12px;color:var(--mid);text-align:center}@media (hover:none){#ds-ws-home .kb{display:none}}#ds-ws-home .ft button[aria-expanded=true]{border-color:var(--os-accent,var(--white))}';
     document.head.appendChild(s);
   }
   function need(cb) {
@@ -127,9 +128,9 @@
       css();
       var box = document.getElementById('ds-ws-home');
       if (!box) { box = document.createElement('section'); box.id = 'ds-ws-home'; box.setAttribute('aria-label', '내 공방 — 물건을 누르면 그 서비스로 갑니다'); box.setAttribute('data-ds-new', '2026-11-14');
-        box.innerHTML = '<div style="width:100%;display:flex;justify-content:center"><canvas></canvas></div><div class="lb"></div><div class="ft"><a href="/workshop/?tab=edit" data-ws-edit>공방 꾸미기</a><a href="/workshop/?tab=explore">이웃 공방</a></div><p class="hint">물건을 누르면 이름이 보이고, 한 번 더 누르면 열립니다</p><p class="nt" hidden>흐린 점은 지금 플랜에서 쓸 수 없는 서비스입니다</p>';
+        box.innerHTML = '<div style="width:100%;display:flex;justify-content:center"><canvas></canvas></div><div class="lb"></div><div class="ft"><a href="/workshop/?tab=edit" data-ws-edit>공방 꾸미기</a><button type="button" data-ws-play aria-expanded="false" hidden data-ds-new="2026-11-15">대화·놀기</button><a href="/workshop/?tab=explore">이웃 공방</a></div><p class="kb">공방을 한 번 누른 뒤 화살표 키(← ↑ → ↓)로 아바타를 걸을 수 있습니다.</p><p class="hint">물건을 누르면 이름이 보이고, 한 번 더 누르면 열립니다</p><p class="nt" hidden>흐린 점은 지금 플랜에서 쓸 수 없는 서비스입니다</p>';
         var d = document.getElementById('os-dock'); if (!d) return; d.parentNode.insertBefore(box, d); placeBox(); try { window.addEventListener('resize', placeBox); } catch (x) {}
-        box.addEventListener('click', function (e) { var b = e.target.closest('[data-svc]'); if (b) return go(b.getAttribute('data-svc')); var d = e.target.closest('[data-pick]'); if (d && window.__dsWsPick) window.__dsWsPick(d.getAttribute('data-pick')); });
+        box.addEventListener('click', function (e) { if (e.target.closest('[data-ws-play]')) return togglePlay(); var b = e.target.closest('[data-svc]'); if (b) return go(b.getAttribute('data-svc')); var d = e.target.closest('[data-pick]'); if (d && window.__dsWsPick) window.__dsWsPick(d.getAttribute('data-pick')); });
       }
       dock(false); placeBox();
       var ed = box.querySelector('[data-ws-edit]'); if (ed) { ed.textContent = H && H._preview ? '내 공방 열기' : '공방 꾸미기'; ed.setAttribute('href', H && H._preview ? '/workshop/' : '/workshop/?tab=edit'); }
@@ -149,6 +150,8 @@
         }
         if (ag) ag.style.display = 'none';
       } else { if (mk) mk.remove(); if (ag) ag.style.display = ''; }
+      var pb = box.querySelector('[data-ws-play]'); if (pb) pb.hidden = !(H && !H._preview);
+      stopPlay();
       if (stage) stage.stop();
       stage = new window.WS_ENGINE.Stage(box.querySelector('canvas'), { maxW: 1000 });
       if (window.WS_CAT && window.WS_CAT.ensureFx) window.WS_CAT.ensureFx(lay);
@@ -158,7 +161,7 @@
       var SEL = '';   /* 이름 말풍선이 떠 있는 물건 */
       window.__dsWsPick = function (k) { pick(k); };
       function pick(k) { if (SEL === k) { var g = k; SEL = ''; labels(); return go(g); } SEL = k; labels(); }
-      stage.onTap(function (h) { if (!h) { if (SEL) { SEL = ''; labels(); } return; } if (h.type === 'avatar') return (location.href = '/workshop/?tab=avatar'); if (h.type === 'item' && h.d) { if (h.d.s) return pick(h.d.s); if (h.d.walk) return pick('pet'); } if (SEL) { SEL = ''; labels(); } if (h.type === 'tile' && stage.walkTo) stage.walkTo(h.x, h.y); });
+      stage.onTap(function (h) { if (!h) { if (SEL) { SEL = ''; labels(); } return; } if (h.type === 'avatar') return (location.href = '/workshop/?tab=avatar'); if (h.type === 'item' && h.d) { if (h.d.s) return pick(h.d.s); if (h.d.walk) return pick('pet'); } if (SEL) { SEL = ''; labels(); } if (h.type === 'tile' && PLAY) return PLAY.walk(h.x, h.y); if (h.type === 'tile' && stage.walkTo) stage.walkTo(h.x, h.y); });
       /* 이름표는 한 번만 만들고 자리만 옮깁니다 — iPhone 은 손가락이 닿은 사이 단추가 새로 그려지면 그 누름을 무시합니다(그래서 단추가 안 눌렸음) */
       var lb = box.querySelector('.lb'), t = 0, sig = '';
       function labels() {
@@ -177,6 +180,26 @@
         stage.onRender(function () { var p = stage.screenOf && stage.screenOf('av'), cv = box.querySelector('canvas'); if (!p || !cv) return; var l = (p.x + cv.offsetLeft).toFixed(0) + 'px', tp = (p.y + cv.offsetTop - 6).toFixed(0) + 'px'; if (bb.style.left !== l) bb.style.left = l; if (bb.style.top !== tp) bb.style.top = tp; }); }
       else if (bb) bb.remove();
     });
+  }
+  /* 홈에서 바로 대화·놀기(2026-11-15 대표 지시): 공방 꾸미기로 가지 않아도 내 공방에 온 이웃과 대화하고 감정 표현을 할 수 있습니다.
+     공방 화면과 같은 「함께 놀기」(workshop/ws-play.js)를 그대로 씁니다 — 대화는 저장하지 않고 지금 함께 있는 분께만 보입니다. 처음엔 접혀 있습니다. */
+  var PLAY = null, playLoading = false;
+  function stopPlay() { if (PLAY) { try { PLAY.detach(); } catch (e) {} PLAY = null; } var pl = document.getElementById('ds-ws-pl'); if (pl) pl.remove(); var b = document.querySelector('#ds-ws-home [data-ws-play]'); if (b) b.setAttribute('aria-expanded', 'false'); var bb = document.querySelector('#ds-ws-home .st-b'); if (bb) bb.style.display = ''; }
+  function togglePlay() {
+    if (PLAY) return stopPlay();
+    if (!stage || !H || H._preview || playLoading) return;
+    function go2() {
+      var box = document.getElementById('ds-ws-home'), M = H._me || {}, p = M.profile || {}; if (!box || !window.WS_PLAY) return;
+      var pl = document.createElement('div'); pl.id = 'ds-ws-pl'; box.insertBefore(pl, box.querySelector('.ft').nextSibling);
+      var bb = box.querySelector('.st-b'); if (bb) bb.style.display = 'none';
+      PLAY = window.WS_PLAY.attach({ sb: H.sb, stage: stage, stageBox: box, panel: pl, pub: p.is_public ? p.pub : null, owner: true,
+        nick: M.nick || p.name || '이웃', av: Object.assign({}, (window.WS_CAT && window.WS_CAT.DEFAULT_AV) || {}, p.avatar || {}), status: p.status || null, ownerStatus: null,
+        toast: function (t) { var n = document.createElement('p'); n.className = 'att'; n.setAttribute('role', 'status'); n.textContent = t; box.appendChild(n); setTimeout(function () { n.remove(); }, 3500); } });
+      var b = box.querySelector('[data-ws-play]'); if (b) b.setAttribute('aria-expanded', 'true');
+      if (!p.is_public) { var n = document.createElement('p'); n.className = 'nt'; n.textContent = '공방이 비공개라 지금은 혼자 놀기로 열립니다. 공개로 바꾸면 놀러 온 이웃과 대화할 수 있습니다.'; pl.insertBefore(n, pl.firstChild); }
+    }
+    if (window.WS_PLAY) return go2();
+    playLoading = true; var s = document.createElement('script'); s.src = '/workshop/ws-play.js'; s.onload = function () { playLoading = false; go2(); }; s.onerror = function () { playLoading = false; }; document.head.appendChild(s);
   }
   function go(s) {
     if (s === 'cal') return calSheet(true);
@@ -209,7 +232,7 @@
     Promise.resolve(H.sb.rpc('ds_ws_me')).then(function (r) {
       if (!r || r.error || !r.data) { if (!document.getElementById('ds-ws-home')) dock(true); return; }   /* 서버를 못 읽으면 목록으로 대신 */
       credit(r.data.credits);
-      var p = r.data.profile, C = window.WS_CAT;
+      var p = r.data.profile, C = window.WS_CAT; if (H) H._me = r.data;
       if (H) H._status = (p && p.status) || '';
       if (!p || !p.layout) { H._preview = true; ls('ds.ws.cache', null); need(function () { mountStage(window.WS_CAT.defaultLayout('wood'), window.WS_CAT.defaultAvatar('wood')); }); return; }
       H._preview = false;
@@ -230,7 +253,7 @@
     if (document.documentElement.classList.contains('ds-cal-open')) return;
     var p = stage.tileOf && stage.tileOf('av'); if (!p) return;
     var x = Math.max(0, Math.min(6, p.x + dv[0])), y = Math.max(0, Math.min(6, p.y + dv[1])); if (x === p.x && y === p.y) return;
-    e.preventDefault(); stage.walkTo(x, y);
+    e.preventDefault(); if (PLAY) PLAY.walk(x, y); else stage.walkTo(x, y);
   });
   window.addEventListener('ds:home-ready', function (e) { run(e.detail); });
   if (window.DS_HOME) run(window.DS_HOME);
