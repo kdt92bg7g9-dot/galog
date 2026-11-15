@@ -444,6 +444,27 @@
     .forEach(function (t) { add({ k: 'dk_tape_' + t[0], n: t[1], c: 'dk', p: t[4], tape: [t[0], t[2], t[3]] }); });
   [['good', '참 잘함', '#D2504A', 200], ['done', '오늘도 해냄', '#4A78C8', 200], ['rec', '기록 완료', '#3E9C9A', 200], ['day', '좋은 하루', '#8A63C2', 200]]
     .forEach(function (t) { add({ k: 'dk_stamp_' + t[0], n: '도장(' + t[1] + ')', c: 'dk', p: t[3], stamp: [t[1], t[2]] }); });
+  /* 다이어리 표지(테두리) — 홈 다이어리를 감싸는 책 표지(2026-11-15 대표 지시). cv: [무늬, 바탕색, 무늬색] */
+  [['basic', '먹색 가죽 표지', 'leather', '#2B2930', '#3A3742', 0], ['kraft', '크라프트 표지', 'leather', '#B98A5A', '#A3774A', 0],
+   ['navy', '남색 가죽 표지', 'leather', '#24324F', '#33466B', 300], ['wine', '와인색 가죽 표지', 'leather', '#5A2633', '#74323F', 300],
+   ['dot', '물방울 표지', 'dot', '#F3E3E7', '#E89AAE', 400], ['check', '체크무늬 표지', 'check', '#F4EEDC', '#C9A64E', 400],
+   ['stripe', '줄무늬 표지', 'stripe', '#DCE9F5', '#8FB5DB', 400], ['mint', '민트 물방울 표지', 'dot', '#DDF1E8', '#7FC8A9', 400],
+   ['night', '별밤 표지', 'star', '#1E2340', '#F5CF4E', 500], ['flower', '꽃밭 표지', 'flower', '#F7F0DF', '#E58FA8', 500],
+   ['denim', '데님 표지', 'denim', '#3D5A80', '#5577A3', 500], ['violet', '보랏빛 가죽 표지', 'leather', '#3E3260', '#56478A', 600]
+  ].forEach(function (c) { add({ k: 'dk_cover_' + c[0], n: c[1], c: 'dk', p: c[5], cv: [c[2], c[3], c[4]] }); });
+  /* 표지 무늬를 CSS 배경으로(홈 다이어리 테두리) */
+  function dkCover(k) {
+    var d = null; for (var i = ITEMS.length - 1; i >= 0; i--) if (ITEMS[i].k === k) { d = ITEMS[i]; break; }
+    if (!d || !d.cv) return '';
+    var t = d.cv[0], b = d.cv[1], a = d.cv[2];
+    if (t === 'dot') return 'radial-gradient(' + a + ' 2.6px, transparent 3.2px) 0 0/16px 16px, radial-gradient(' + a + ' 2.6px, transparent 3.2px) 8px 8px/16px 16px, ' + b;
+    if (t === 'check') return 'linear-gradient(90deg, ' + a + '55 50%, transparent 50%) 0 0/24px 24px, linear-gradient(' + a + '55 50%, transparent 50%) 0 0/24px 24px, ' + b;
+    if (t === 'stripe') return 'repeating-linear-gradient(135deg, ' + b + ' 0 12px, ' + a + ' 12px 18px)';
+    if (t === 'star') return 'radial-gradient(' + a + ' 1.4px, transparent 2px) 0 0/34px 30px, radial-gradient(#FFFFFF 1px, transparent 1.6px) 17px 15px/34px 30px, radial-gradient(' + a + ' 0.9px, transparent 1.4px) 9px 22px/34px 30px, ' + b;
+    if (t === 'flower') return 'radial-gradient(circle at 50% 50%, #F5CF4E 2px, ' + a + ' 2.5px, ' + a + ' 6px, transparent 6.6px) 0 0/30px 30px, radial-gradient(circle at 50% 50%, #7CC47A 2.5px, transparent 3px) 15px 15px/30px 30px, ' + b;
+    if (t === 'denim') return 'repeating-linear-gradient(45deg, ' + a + '66 0 2px, transparent 2px 5px), repeating-linear-gradient(-45deg, #00000022 0 1px, transparent 1px 4px), ' + b;
+    return 'linear-gradient(135deg, ' + a + ', ' + b + ' 55%, ' + b + ')';   /* leather */
+  }
   /* 다꾸 아이템 그림(SVG 글자): 스티커는 흰 테두리를 둘러 오려 붙인 느낌으로 그립니다 */
   function dkSvg(k) {
     var d = null; for (var i = ITEMS.length - 1; i >= 0; i--) if (ITEMS[i].k === k) { d = ITEMS[i]; break; }
@@ -452,6 +473,16 @@
       var back = '', front = '';
       d.g.forEach(function (row, y) { for (var x = 0; x < row.length; x++) { var ch = row[x]; if (ch === '.' || !DKP[ch]) continue; back += '<rect x="' + (x + 0.2) + '" y="' + (y + 0.2) + '" width="1.6" height="1.6"/>'; front += '<rect x="' + (x + 1) + '" y="' + (y + 1) + '" width="1.02" height="1.02" fill="' + DKP[ch] + '"/>'; } });
       return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 14" shape-rendering="crispEdges"><g fill="#FFFFFF" opacity=".95">' + back + '</g>' + front + '</svg>';
+    }
+    if (d.cv) {
+      var c1 = d.cv[1], c2 = d.cv[2], pt = d.cv[0] === 'dot' ? '<circle cx="10" cy="10" r="1.6" fill="' + c2 + '"/><circle cx="18" cy="16" r="1.6" fill="' + c2 + '"/><circle cx="10" cy="22" r="1.6" fill="' + c2 + '"/><circle cx="18" cy="28" r="1.6" fill="' + c2 + '"/>'
+        : d.cv[0] === 'check' ? '<path d="M6 12h20M6 20h20M6 28h20M12 4v32M20 4v32" stroke="' + c2 + '" stroke-width="3" opacity=".45"/>'
+        : d.cv[0] === 'stripe' ? '<path d="M6 10l10-6M6 20l20-12M6 30l20-12M12 36l14-8" stroke="' + c2 + '" stroke-width="2.4"/>'
+        : d.cv[0] === 'star' ? '<path d="M12 10l1 2 2 .3-1.5 1.4.4 2.1-1.9-1-1.9 1 .4-2.1L9 12.3l2-.3z" fill="' + c2 + '"/><circle cx="20" cy="22" r="1" fill="#fff"/><circle cx="11" cy="28" r="1.2" fill="' + c2 + '"/>'
+        : d.cv[0] === 'flower' ? '<circle cx="12" cy="13" r="3" fill="' + c2 + '"/><circle cx="12" cy="13" r="1.2" fill="#F5CF4E"/><circle cx="20" cy="26" r="3" fill="' + c2 + '"/><circle cx="20" cy="26" r="1.2" fill="#F5CF4E"/>'
+        : d.cv[0] === 'denim' ? '<path d="M8 6v28M24 6v28" stroke="#E3B94E" stroke-width=".8" stroke-dasharray="1.5 1.5"/>'
+        : '<rect x="8" y="7" width="16" height="26" rx="1.5" fill="none" stroke="' + c2 + '" stroke-width="1" stroke-dasharray="1.6 1.2"/>';
+      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 40"><rect x="4" y="2" width="24" height="36" rx="3" fill="' + c1 + '"/><g>' + pt + '</g><rect x="4" y="2" width="3" height="36" fill="#000" opacity=".18"/><rect x="26" y="16" width="5" height="8" rx="1.5" fill="' + c2 + '" opacity=".9"/></svg>';
     }
     if (d.tape) {
       var t = d.tape, pat = '';
@@ -570,7 +601,7 @@
   function defaultAvatar(theme) { var a = {}; for (var k in DEFAULT_AV) a[k] = DEFAULT_AV[k]; if (STARTER[theme]) a.apron = 'apron_' + theme; return a; }
   root.WS_CAT = {
     ITEMS: ITEMS, BY: BY, THEMES: THEMES, SVC: SVC, CATS: [['theme', '추구미'], ['svc', '서비스 물건'], ['furn', '가구'], ['plant', '식물·자연'], ['deco', '장식'], ['pet', '반려동물'], ['floor', '바닥'], ['av', '아바타'], ['dk', '다꾸']],
-    dkSvg: dkSvg, dkUrl: dkUrl,
+    dkSvg: dkSvg, dkUrl: dkUrl, dkCover: dkCover,
     AVK: [['skin', '피부'], ['hair', '머리 모양'], ['hairc', '머리색'], ['top', '윗옷'], ['bot', '아랫옷'], ['shoe', '신발'], ['apron', '앞치마'], ['hat', '모자'], ['acc', '소품']],
     avatarBoxes: avatarBoxes, DEFAULT_AV: DEFAULT_AV, defaultLayout: defaultLayout, defaultAvatar: defaultAvatar, basicLayout: basicLayout, STARTER: STARTER, kit: kit, shade: shade, B: B, FX: FX, ensureFx: ensureFx
   };

@@ -31,12 +31,6 @@
 /brand/brand.css
   Cache-Control: public, max-age=31536000, immutable
 
-/brand/card-back.png
-  Cache-Control: public, max-age=2592000
-
-/brand/card-front.png
-  Cache-Control: public, max-age=2592000
-
 /brand/cv-on-dark.svg
   Cache-Control: public, max-age=2592000
 
@@ -48,15 +42,6 @@
 
 /brand/doc.css
   Cache-Control: public, max-age=31536000, immutable
-
-/brand/pen-slash-dark.png
-  Cache-Control: public, max-age=2592000
-
-/brand/pen-slash-light.png
-  Cache-Control: public, max-age=2592000
-
-/brand/pen-slash-mark.svg
-  Cache-Control: public, max-age=2592000
 
 /business/app.css
   Cache-Control: public, max-age=31536000, immutable

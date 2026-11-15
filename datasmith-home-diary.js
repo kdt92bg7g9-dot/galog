@@ -19,14 +19,14 @@
   function cat(cb) {
     if (window.WS_CAT && window.WS_CAT.dkUrl) return cb(window.WS_CAT);
     /* 예전 목록이 기기에 남아 다꾸 그림이 없으면 새 목록을 한 번 더 받고, 그래도 없으면 그림 없이 그립니다 */
-    var n = 0; (function wait() { if (window.WS_CAT && window.WS_CAT.dkUrl) return cb(window.WS_CAT); if (n === 15 && !document.getElementById('ds-hd-cat')) { var s = document.createElement('script'); s.id = 'ds-hd-cat'; s.src = '/workshop/ws-catalog.js?v=3.40.0'; document.head.appendChild(s); } if (++n < 60) return setTimeout(wait, 150); cb({ dkUrl: function () { return ''; }, BY: {}, ITEMS: [] }); })();
+    var n = 0; (function wait() { if (window.WS_CAT && window.WS_CAT.dkUrl) return cb(window.WS_CAT); if (n === 15 && !document.getElementById('ds-hd-cat')) { var s = document.createElement('script'); s.id = 'ds-hd-cat'; s.src = '/workshop/ws-catalog.js?v=3.40.0'; document.head.appendChild(s); } if (++n < 60) return setTimeout(wait, 150); cb({ dkUrl: function () { return ''; }, dkCover: function () { return ''; }, BY: {}, ITEMS: [] }); })();
   }
   function css() {
     if ($('ds-hd-css')) return;
     var f = document.createElement('link'); f.rel = 'stylesheet'; f.href = 'https://fonts.googleapis.com/css2?family=Hi+Melody&display=swap'; document.head.appendChild(f);
     var s = document.createElement('style'); s.id = 'ds-hd-css';
     s.textContent = '#ds-hd{display:grid;gap:14px;margin:14px 0 6px}#ds-hd .hd-l,#ds-hd .hd-r{display:flex;flex-direction:column;gap:14px;min-width:0}'
-      + '@media (min-width:960px){#ds-hd{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:start;gap:22px}}'
+      + '@media (min-width:960px){#ds-hd{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:stretch;gap:22px}}'
       + '@media (max-width:959px){#ds-hd .hd-l,#ds-hd .hd-r{display:contents}#ds-hd #ds-ws-cred{order:1}#ds-hd #ds-ws-pick,#ds-hd #ds-ws-home{order:2}#ds-hd #ds-cal{order:3}#ds-hd #ds-hd-day{order:4}#ds-hd #ds-hd-memo{order:5}}'
       + '#ds-hd #ds-ws-home,#ds-hd #ds-ws-pick,#ds-hd #ds-cal{margin:0!important}#ds-hd #ds-ws-cred{margin:0}'
       + '#ds-hd #ds-cal .mg .n,#ds-hd #ds-cal .ch b,#ds-hd-day h2,#ds-hd-day .ln,#ds-hd-memo .nt{font-family:"Hi Melody",var(--font,inherit)}'
@@ -50,7 +50,14 @@
       + '#ds-hd-pk .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px}#ds-hd-pk .g button{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border-radius:12px;border:1.5px solid var(--hair);background:none;color:var(--white);font:inherit;font-size:11px;cursor:pointer;min-height:84px}'
       + '#ds-hd-pk .g img{width:44px;height:44px;image-rendering:pixelated;object-fit:contain}#ds-hd-pk .g button[aria-pressed=true]{border-color:var(--os-accent,var(--white));background:color-mix(in srgb,var(--os-accent,#C3B4F2) 14%,transparent)}#ds-hd-pk .g button.lk{opacity:.55}#ds-hd-pk .g em{font-style:normal;font-size:10.5px;color:var(--mid)}'
       + '#ds-hd-pk .r{display:flex;gap:8px;margin-top:16px}#ds-hd-pk .r>*{flex:1;min-height:46px;border-radius:12px;border:1px solid var(--hair2);background:none;color:var(--white);font:inherit;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none}#ds-hd-pk .r .pri{background:var(--os-accent,var(--white));color:var(--coal);border-color:transparent}'
-      + '@media (prefers-reduced-motion:reduce){#ds-hd-memo .nt{transform:none!important}}';
+      + '@media (prefers-reduced-motion:reduce){#ds-hd-memo .nt{transform:none!important}}'
+      /* 책(다이어리) 모양: 표지(--cv, 상점에서 고름)가 테두리, 안쪽은 점 모눈 종이. 넓은 화면은 펼친 두 쪽 + 가운데 고리 */
+      + '#ds-hd{--cv:linear-gradient(135deg,#3A3742,#2B2930 55%);--pp:radial-gradient(var(--hair) 1px,transparent 1.3px) 0 0/18px 18px,var(--bg);position:relative;isolation:isolate;background:var(--cv);padding:16px;border-radius:26px;box-shadow:0 22px 44px -22px rgba(0,0,0,.65),inset 0 0 0 1px rgba(255,255,255,.08)}'
+      + '#ds-hd::before{content:"";position:absolute;inset:14px;border-radius:14px;background:var(--pp);z-index:-1;box-shadow:0 1px 0 rgba(255,255,255,.05),0 6px 14px -6px rgba(0,0,0,.5)}'
+      + '#ds-hd::after{content:"";position:absolute;left:44px;right:44px;top:6px;height:20px;background:radial-gradient(circle at 50% 50%,transparent 3.5px,#D9D6E2 4px,#8E8BA0 6px,transparent 6.6px) 0 0/34px 20px repeat-x;pointer-events:none}'
+      + '@media (max-width:959px){#ds-hd{padding:26px 14px 16px}}'
+      + '@media (min-width:960px){#ds-hd{gap:0;padding:18px}#ds-hd::before{display:none}#ds-hd .hd-l,#ds-hd .hd-r{background:var(--pp);padding:20px 22px 22px}#ds-hd .hd-l{border-radius:14px 4px 4px 14px;box-shadow:inset -16px 0 20px -16px rgba(0,0,0,.5)}#ds-hd .hd-r{border-radius:4px 14px 14px 4px;box-shadow:inset 16px 0 20px -16px rgba(0,0,0,.5)}'
+      + '#ds-hd::after{left:calc(18px + (100% - 36px) / 2.15);right:auto;top:44px;bottom:44px;width:24px;height:auto;transform:translateX(-50%);background:radial-gradient(circle at 50% 50%,transparent 3.5px,#D9D6E2 4px,#8E8BA0 6px,transparent 6.6px) 0 0/24px 38px repeat-y}}';
     document.head.appendChild(s);
   }
 
@@ -121,7 +128,7 @@
         + '<p class="ln' + (ln ? '' : ' em') + '">' + (ln ? esc(ln) : (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + WD[d.getDay()] + ')에 남긴 한 줄이 아직 없습니다') + '</p>'
         + (decoCol ? '<div class="dk">' + rest.map(function (k) { var it = C.BY[k]; return '<img alt="' + esc(it ? it.n : '') + '" src="' + C.dkUrl(k) + '">'; }).join('') + '<button type="button" data-pk="1">' + (ds.length ? '다꾸 바꾸기' : '스티커 붙이기') + '</button></div>' : '')
         + '<form autocomplete="off"><label for="ds-hd-in">이날의 한 줄</label><div class="rw"><input id="ds-hd-in" maxlength="300" placeholder="예: 저녁 산책 20분" value="' + esc(ln) + '"><button type="submit" class="pri">적기</button></div></form>'
-        + '<div class="ft"><a class="b" href="/diary/">다이어리 열기</a><a class="b" href="/workshop/?tab=shop&amp;cat=dk">다꾸 상점</a></div>';
+        + '<div class="ft"><a class="b" href="/diary/">다이어리 열기</a>' + (coverOk ? '<button type="button" data-cv="1">표지 바꾸기</button>' : '') + '<a class="b" href="/workshop/?tab=shop&amp;cat=dk">다꾸 상점</a></div>';
     });
   }
   function saveLine(v) {
@@ -139,7 +146,7 @@
   function picker() {
     var dy = sel, pick = (deco[dy] || []).slice();
     Promise.all([myOwned(), new Promise(function (ok) { cat(ok); })]).then(function (a) {
-      var own = a[0] || {}, C = a[1], all = C.ITEMS.filter(function (d) { return d.c === 'dk' && !d.a; });
+      var own = a[0] || {}, C = a[1], all = C.ITEMS.filter(function (d) { return d.c === 'dk' && !d.a && !d.cv; });
       var mine = all.filter(function (d) { return !d.p || (own[d.k] | 0) > 0; }), not = all.filter(function (d) { return d.p && !((own[d.k] | 0) > 0); });
       var ov = document.createElement('div'); ov.id = 'ds-hd-pk'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', '다꾸 붙이기');
       function card(d, lk) { return '<button type="button" data-k="' + d.k + '"' + (lk ? ' class="lk" data-lk="1"' : ' aria-pressed="' + (pick.indexOf(d.k) >= 0) + '"') + '><img alt="" src="' + C.dkUrl(d.k) + '">' + esc(d.n.replace(/ 스티커$/, '')) + (lk ? '<em>' + d.p.toLocaleString('ko-KR') + ' 크레딧</em>' : '') + '</button>'; }
@@ -170,6 +177,49 @@
     });
   }
 
+  /* ---------- 다이어리 표지(상점에서 받는 테두리, sql/1171) ---------- */
+  var coverKey = null, coverOk = true;
+  function paint() { cat(function (C) { var hd = $('ds-hd'), v = C.dkCover && C.dkCover(coverKey || 'dk_cover_basic'); if (hd && v) hd.style.setProperty('--cv', v); }); }
+  function cover() {
+    paint();
+    Promise.resolve(H.sb.from('ds_diary_prefs').select('cover').eq('user_id', H.uid).maybeSingle()).then(function (r) {
+      if (r && r.error) { coverOk = false; day(); return; }
+      coverKey = (r && r.data && r.data.cover) || null; paint();
+    }).catch(function () { coverOk = false; });
+  }
+  function coverPicker() {
+    Promise.all([myOwned(), new Promise(function (ok) { cat(ok); })]).then(function (a) {
+      var own = a[0] || {}, C = a[1], all = C.ITEMS.filter(function (d) { return d.c === 'dk' && d.cv; }), cur = coverKey || 'dk_cover_basic', pick = cur;
+      var mine = all.filter(function (d) { return !d.p || (own[d.k] | 0) > 0; }), not = all.filter(function (d) { return d.p && !((own[d.k] | 0) > 0); });
+      var ov = document.createElement('div'); ov.id = 'ds-hd-pk'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', '다이어리 표지 고르기');
+      function card(d, lk) { return '<button type="button" data-k="' + d.k + '"' + (lk ? ' class="lk" data-lk="1"' : ' aria-pressed="' + (pick === d.k) + '"') + '><img alt="" src="' + C.dkUrl(d.k) + '">' + esc(d.n.replace(/ 표지$/, '')) + (lk ? '<em>' + d.p.toLocaleString('ko-KR') + ' 크레딧</em>' : '') + '</button>'; }
+      function draw() {
+        ov.innerHTML = '<div class="c"><h3>다이어리 표지</h3><p>다이어리를 감싸는 표지를 고릅니다. 누르면 바로 미리 보입니다.</p><h4>내 표지</h4><div class="g">' + mine.map(function (d) { return card(d, false); }).join('') + '</div>'
+          + (not.length ? '<h4>상점에서 받을 수 있는 표지</h4><div class="g">' + not.map(function (d) { return card(d, true); }).join('') + '</div><p style="margin-top:8px">크레딧은 기록을 모으면 받는 무상 적립금입니다. 기준은 이용약관을 따르며 바뀔 수 있습니다.</p>' : '')
+          + '<div class="r"><button type="button" data-x="1">닫기</button><button type="button" class="pri" data-ok="1">이 표지로</button></div></div>';
+      }
+      function prev(k) { var hd = $('ds-hd'); if (hd) hd.style.setProperty('--cv', C.dkCover(k)); }
+      draw(); document.body.appendChild(ov); var f0 = ov.querySelector('[data-ok]'); if (f0) f0.focus();
+      function close(keep) { ov.remove(); document.removeEventListener('keydown', k1); if (!keep) prev(cur); }
+      function k1(e) { if (e.key === 'Escape') close(); }
+      document.addEventListener('keydown', k1);
+      ov.addEventListener('click', function (e) {
+        if (e.target === ov || e.target.closest('[data-x]')) return close();
+        var b = e.target.closest('[data-k]');
+        if (b && b.getAttribute('data-lk')) { location.href = '/workshop/?tab=shop&cat=dk'; return; }
+        if (b) { pick = b.getAttribute('data-k'); prev(pick); var y = ov.querySelector('.c').scrollTop; draw(); ov.querySelector('.c').scrollTop = y; return; }
+        if (e.target.closest('[data-ok]')) {
+          if (pick === cur) return close(true);
+          Promise.resolve(H.sb.rpc('ds_diary_cover', { p_key: pick })).then(function (r) {
+            var d = r && r.data; if (r && r.error) throw r.error;
+            if (!d || !d.ok) return toast(d && d.why === 'own' ? '아직 갖고 있지 않은 표지입니다' : '바꾸지 못했습니다. 잠시 후 다시 해 주시길 바랍니다');
+            coverKey = pick; close(true); toast('표지를 바꿨습니다');
+          }).catch(function () { toast('지금은 바꿀 수 없습니다. 잠시 후 다시 해 주시길 바랍니다'); });
+        }
+      });
+    });
+  }
+
   /* ---------- 붙여 둔 메모지(읽기만) ---------- */
   function memos() {
     var el = $('ds-hd-memo'); if (!el) return;
@@ -189,10 +239,10 @@
 
   function run(h) {
     H = h || window.DS_HOME; if (!H || !H.sb || built) return; built = true;
-    var n = 0; (function tryB() { if (build()) { memos(); return; } if (++n < 40) setTimeout(tryB, 150); })();
+    var n = 0; (function tryB() { if (build()) { memos(); cover(); return; } if (++n < 40) setTimeout(tryB, 150); })();
     if (window.MutationObserver) new MutationObserver(function () { if ($('ds-hd')) { var l = document.querySelector('#ds-hd .hd-l'), ws = $('ds-ws-home'); if (ws && ws.parentNode !== l) build(); else tools(); } }).observe(document.getElementById('os-main') || document.body, { childList: true, subtree: true });
   }
-  document.addEventListener('click', function (e) { if (e.target.closest('#ds-hd-day [data-pk]')) { e.preventDefault(); picker(); } });
+  document.addEventListener('click', function (e) { if (e.target.closest('#ds-hd-day [data-pk]')) { e.preventDefault(); picker(); } else if (e.target.closest('#ds-hd-day [data-cv]')) { e.preventDefault(); coverPicker(); } });
   document.addEventListener('submit', function (e) { var f = e.target; if (!f.closest || !f.closest('#ds-hd-day')) return; e.preventDefault(); var i = $('ds-hd-in'); if (i) saveLine(i.value); });
   window.addEventListener('ds:cal-render', onCal);
   window.addEventListener('ds:home-ready', function (e) { run(e.detail); });

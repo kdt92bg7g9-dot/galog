@@ -486,7 +486,7 @@
     var adm = S.me.admin ? C.ITEMS.filter(function (d) { return d.a; }) : [];
     el.innerHTML = '<div class="ws-chips" id="ws-sc">' + SCATS.map(function (c) { return '<button type="button" data-sc="' + c[0] + '" aria-pressed="' + (cat === c[0]) + '">' + c[1] + '</button>'; }).join('') + (adm.length ? '<button type="button" data-sc="admin" aria-pressed="' + (cat === 'admin') + '">슈퍼어드민 전용</button>' : '') + '</div>'
       + (cat === 'theme' ? '<div class="ws-chips">' + THL().map(function (t) { return '<button type="button" data-st="' + t.k + '" aria-pressed="' + (t.k === th) + '">' + esc(t.n) + '</button>'; }).join('') + '</div>' : '')
-      + (cat === 'dk' ? '<p class="ws-note">다꾸 아이템은 홈 다이어리의 달력 칸과 「그날의 한 장」에 붙입니다. 한 번 사면 여러 날에 계속 붙일 수 있습니다.</p>' : '')
+      + (cat === 'dk' ? '<p class="ws-note">다꾸 아이템은 홈 다이어리의 달력 칸과 「그날의 한 장」에 붙이고, 표지는 다이어리 전체를 감쌉니다. 한 번 사면 계속 쓸 수 있습니다.</p>' : '')
       + (cat === 'admin' ? '<p class="ws-note">최고관리자에게만 주어지는 아이템입니다. 구매할 수도, 선물할 수도 없습니다.</p>' : '')
       + '<div class="ws-grid">' + (cat === 'admin' ? adm : list).map(function (d) {
         var own = owns(d.k), n = S.me.owned[d.k] | 0;
@@ -505,7 +505,7 @@
       var c = e.target.closest('[data-sc]'); if (c) { S.shop = c.getAttribute('data-sc'); return body(); }
       var t = e.target.closest('[data-st]'); if (t) { S.th = t.getAttribute('data-st'); return body(); }
       var b = e.target.closest('[data-buy]'); if (!b) return; var k = b.getAttribute('data-buy'), d = D(k);
-      if (d.c === 'dk' && (!d.p || owns(k))) return toast('홈 다이어리의 「그날의 한 장」에서 붙일 수 있습니다');
+      if (d.c === 'dk' && (!d.p || owns(k))) return toast(d.cv ? '홈 다이어리의 「표지 바꾸기」에서 고를 수 있습니다' : '홈 다이어리의 「그날의 한 장」에서 붙일 수 있습니다');
       if (d.a || !d.p || (owns(k) && (d.c === 'av' || d.c === 'svc'))) return toast(d.c === 'av' ? '「아바타」에서 입을 수 있습니다' : '「꾸미기」에서 놓을 수 있습니다');
       buy(k, function () { body(); });
     };
