@@ -34,6 +34,7 @@ body{min-height:100vh;background:var(--bg);color:var(--white);font-family:'Prete
 .foot a:hover{color:var(--white)}
 #ov{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;z-index:50}
 #ov.hide{display:none}
+#os-main #os-dock.ds-ws-off{display:none!important}
 #ov .spin{width:32px;height:32px;border:2px solid var(--hair2);border-top-color:var(--white);border-radius:50%;animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 #ov .msg{font-family:var(--font);font-size:13px;font-weight:600;color:var(--white)}
@@ -84,7 +85,8 @@ body{min-height:100vh;background:var(--bg);color:var(--white);font-family:'Prete
   </div>
   <section id="ds-cal" class="rise d2" aria-label="일정" hidden></section>
   </div>
-  <nav id="os-dock" aria-label="앱 바로가기"></nav>
+  <nav id="os-dock" class="ds-ws-off" aria-label="앱 바로가기"></nav>
+  <script>/* v3.42.2: 처음 열 때 옛 서비스 마크 줄이 잠깐 보이지 않게 숨긴 채 시작합니다. 공방(datasmith-ws-home.js)이 서버를 못 읽으면 다시 보이고, 공방 파일이 아예 안 오면 8초 뒤 보입니다 */setTimeout(function(){var d=document.getElementById('os-dock');if(d&&!document.getElementById('ds-ws-home')&&!document.getElementById('ds-ws-pick')&&!window.__dsWsHome)d.classList.remove('ds-ws-off')},8000)</script>
   <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
     <button type="button" id="os-wadd" style="font-size:11px;min-height:34px;padding:0 14px;border:1px solid var(--hair2);background:none;color:var(--white);cursor:pointer">+ 위젯 추가</button>
     <button type="button" id="os-wedit" aria-pressed="false" style="font-size:11px;min-height:34px;padding:0 14px;border:1px solid var(--hair);background:none;color:var(--white);cursor:pointer">위젯 편집</button>
