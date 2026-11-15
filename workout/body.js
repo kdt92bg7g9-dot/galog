@@ -378,7 +378,7 @@
   function welcome() {
     if (!S.ext.body || S.profile || S.body.length || C.lsGet(ASK) || document.querySelector('.ov') || (S.draft && S.draft.sid)) return;
     C.lsSet(ASK, '1');
-    var h = '<h2>내 신체 정보 (선택)</h2><p class="sub">적으면 운동 후 예상 소모 칼로리와 참고용 분석을 보여 드립니다. 건너뛰어도 모든 기능을 그대로 쓸 수 있고, 나중에 「설정」에서 입력할 수 있습니다.</p>'
+    var h = '<button type="button" class="btn sm" data-m="cancel" style="float:right;margin:-2px 0 0 8px">나중에</button><h2>내 신체 정보 (선택)</h2><p class="sub">적으면 운동 후 예상 소모 칼로리와 참고용 분석을 보여 드립니다. 건너뛰어도 모든 기능을 그대로 쓸 수 있고, 나중에 「설정」에서 입력할 수 있습니다.</p>'
       + '<div class="fld"><label for="bw-sex">성별</label><select class="sel" id="bw-sex" data-f="sex"><option value="">선택 안 함</option><option value="male">남성</option><option value="female">여성</option><option value="other">기타·답하고 싶지 않음</option></select></div>'
       + '<div class="row" style="gap:8px"><div class="fld" style="flex:1"><label for="bw-h">키 (cm)</label><input class="in" id="bw-h" data-f="h" inputmode="decimal"></div><div class="fld" style="flex:1"><label for="bw-w">몸무게 (kg)</label><input class="in" id="bw-w" data-f="w" inputmode="decimal"></div></div>'
       + '<div class="fld"><label for="bw-y">출생연도 (선택)</label><input class="in" id="bw-y" data-f="y" inputmode="numeric" maxlength="4" placeholder="예: 1990"></div>'

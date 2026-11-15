@@ -631,7 +631,7 @@ $('btn-del').onclick=async function(){
     window.DS_loadStorage=function(){
       sb.rpc('my_storage_status').then(function(r){
         if(!r||r.error||!r.data)return;   // 용량 SQL(1035) 적용 전에는 카드를 숨겨 둡니다
-        var d=r.data,c=document.getElementById('storage');if(!c)return;c.style.display='';
+        var d=r.data,c=document.getElementById('storage');if(!c||!d.file||!d.db)return;c.style.display='';
         function pool(x){return fmt(x.used)+' / '+fmt(x.quota)+' ('+Math.min(100,x.pct)+'%)'}
         document.getElementById('st-sub').textContent=d.tier_label+' 등급 · 사진·파일 '+pool(d.file)+' · 기록 데이터 '+pool(d.db);
         document.getElementById('st-bar').style.width=Math.min(100,Math.max(d.file.pct,d.db.pct))+'%';

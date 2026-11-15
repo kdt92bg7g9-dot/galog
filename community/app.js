@@ -199,7 +199,8 @@
     return Promise.all([S.cats.length ? null : loadCats(), loadFeed(true)]).then(function () { S.loaded = true; if (S.view === 'feed') render(); }).catch(function (e) { S.loaded = true; if (!handle(e)) { S.view = 'feed'; render(); toast(errText(e), true); } });
   }
   function boot() {
-    return loadMe().then(function (me) { if (!me.exists) { go('create'); return; } return enterFeed(); }).catch(fail);
+    /* 프로필이 없어도 먼저 둘러볼 수 있게(2026-11-15 점검 — 들어오자마자 프로필 만들기부터 나와 그냥 나가는 문제). 글·댓글·좋아요를 누를 때 만들기로 안내 */
+    return loadMe().then(function () { return enterFeed(); }).catch(fail);
   }
 
   /* ---------- 화면 ---------- */
@@ -444,7 +445,9 @@
     report: function (b) { reportSheet(b.getAttribute('data-kind'), b.getAttribute('data-id')); }
   };
   function bind() {
-    document.addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('[data-act]') : null; if (!b || b.disabled) return; var f = ACT[b.getAttribute('data-act')]; if (f) f(b); });
+    document.addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('[data-act]') : null; if (!b || b.disabled) return; var an = b.getAttribute('data-act');
+      if (/^(compose|like|addCmt|report)$/.test(an) && !(S.me && S.me.exists)) { go('create'); toast('글·댓글·좋아요는 프로필(닉네임)을 만든 뒤에 쓸 수 있습니다'); return; }
+      var f = ACT[an]; if (f) f(b); });
     document.addEventListener('input', function (e) {
       var t = e.target; if (!t || !t.getAttribute) return;
       if (t.getAttribute('data-max')) { var c = t.parentNode.querySelector('.cnt'); if (c) { c.textContent = t.value.length + ' / ' + t.getAttribute('data-max'); c.className = 'cnt' + (t.value.length >= +t.getAttribute('data-max') * 0.95 ? ' hi' : ''); } }

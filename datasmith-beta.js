@@ -142,7 +142,10 @@
     d.querySelector('.x').addEventListener('click', away);
     var ib = d.querySelector('[data-ds-ins]'); if (ib) ib.addEventListener('click', function () { away(); sheet(true); });
     d.addEventListener('mouseenter', function () { clearTimeout(t); }); d.addEventListener('mouseleave', function () { arm(4000); });
-    setTimeout(function () { if (!document.body) return; document.body.appendChild(d); arm(isWelcome ? 5000 : 10000); }, 900);
+    function showB() { if (!document.body || d.isConnected || gone) return; document.body.appendChild(d); arm(isWelcome ? 5000 : 10000); }
+    /* 소개 화면에서는 첫 화면의 「지금 바로 시작하기」를 가리지 않게, 첫 화면을 지나 내려오면(또는 8초 뒤) 띄웁니다(2026-11-15 점검) */
+    if (isWelcome) { var sc = function () { if (window.scrollY > window.innerHeight * 0.6) { window.removeEventListener('scroll', sc); showB(); } }; window.addEventListener('scroll', sc, { passive: true }); setTimeout(function () { window.removeEventListener('scroll', sc); showB(); }, 8000); }
+    else setTimeout(showB, 900);
   }
 
   function run() { css(); pill(); note(); }  /* 「베타테스터」 이름표는 뺐습니다(BETA 알약이 있으므로, 2026-11-12 대표 지시) */
