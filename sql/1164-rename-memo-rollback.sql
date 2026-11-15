@@ -1,0 +1,24 @@
+-- [1164 되돌리기] 이름을 「포스트잇」으로 되돌립니다(1162 와 같은 상태)
+update public.datasmith_notif_events set label = '포스트잇 알림(정한 때)' where service = 'os' and event_key = 'postit.remind';
+
+create or replace function public.ds_postit_due_notifications(p_now timestamptz default now()) returns integer
+language plpgsql security definer set search_path to 'public' as $fn$
+declare n int := 0; c int; r record;
+begin
+  for r in select i.id, i.user_id, i.body, i.remind_at from public.ds_calendar_items i
+            where i.kind = 'memo' and i.remind_at is not null and i.reminded_at is null and i.done = false
+              and i.remind_at <= p_now and i.remind_at > p_now - interval '1 day'
+            order by i.remind_at limit 500
+  loop
+    update public.ds_calendar_items set reminded_at = p_now where id = r.id;
+    if not public.datasmith_notif_channel_ok(r.user_id, 'os', '캘린더', 'postit.remind', 'in_app') then continue; end if;
+    insert into public.datasmith_notifications(user_id, svc, notification_type, title, body, href, important, category, event_id, dedupe_key)
+    values (r.user_id, 'os', 'event', '포스트잇: ' || left(regexp_replace(coalesce(r.body, ''), '\s+', ' ', 'g'), 60),
+            to_char(r.remind_at at time zone 'Asia/Seoul', 'MM"월 "DD"일 "HH24":"MI') || '에 알려 달라고 하신 포스트잇입니다.',
+            '/diary/?tab=memo', false, '캘린더', 'os:postit.remind:' || r.id, 'os:postit.remind:' || r.id || ':' || extract(epoch from r.remind_at)::bigint)
+    on conflict do nothing;
+    get diagnostics c = row_count; n := n + c;
+  end loop;
+  return n;
+end $fn$;
+revoke all on function public.ds_postit_due_notifications(timestamptz) from public, anon, authenticated;

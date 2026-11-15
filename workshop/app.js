@@ -9,7 +9,7 @@
   var CONSENT = '2026-11-21', NEW = '2026-11-14';
   var C, E;
   var URLS = { asset: '/asset/', pet: '/pet/', cv: '/cv/#/admin', workout: '/workout/', envelope: '/envelope/', business: '/business/', cal: '/?cal=1', community: '/community/', memo: '/diary/?tab=memo', diary: '/diary/' };
-  var SVCN = { asset: '가계부', pet: '반려동물', cv: '이력서', workout: '운동', envelope: '경조사', business: '매출·손익', pc: '내 컴퓨터', cal: '캘린더', community: '커뮤니티', memo: '포스트잇', diary: '다이어리' };
+  var SVCN = { asset: '가계부', pet: '반려동물', cv: '이력서', workout: '운동', envelope: '경조사', business: '매출·손익', pc: '내 컴퓨터', cal: '캘린더', community: '커뮤니티', memo: '메모판', diary: '다이어리' };
   /* 데이터스미스 장인 같은 슈퍼어드민 전용 추구미는 대표에게만 보입니다 */
   function THL() { return C.THEMES.filter(function (t) { return !t.a || (S.me && S.me.admin); }); }
   var S = { sb: null, me: null, lay: null, av: null, tab: 'mine', cat: 'floor', th: '', pick: null, sel: -1, moving: false, dirty: false, visit: null, stage: null, avk: 'hair', shop: 'theme' };

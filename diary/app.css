@@ -1,4 +1,4 @@
-/* 다이어리 · 포스트잇 — Business 와 같은 틀(app.css) 위에. 색은 틀의 변수(라이트·다크)만 씁니다(포스트잇 종이 색은 예외: 노랑·분홍·하늘·연두·주황) */
+/* 다이어리 · 메모지 — Business 와 같은 틀(app.css) 위에. 색은 틀의 변수(라이트·다크)만 씁니다(메모지 종이 색은 예외: 노랑·분홍·하늘·연두·주황) */
 #app{max-width:680px;padding-bottom:calc(112px + env(safe-area-inset-bottom))}
 .dy-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .dy-top h1{font-size:20px;flex:1}

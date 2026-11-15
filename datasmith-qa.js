@@ -2,9 +2,9 @@
    · 적은 한 줄을 읽어 어느 서비스의 어떤 기능인지 고르고, 그 기능으로 바로 연결합니다.
      예) 「리즈 얼굴 긁음」 → 반려동물 리즈 · 행동 기록(긁기 · 얼굴·눈)
          「산책 시작」 → 산책 타이머 시작 / 「등 운동 시작」 → 저장해 둔 등 루틴으로 운동 시작
-         「매출 100만원」 → 사업 매출로 바로 저장(되돌리기 있음) / 「내일 3시 치과」 → 알림 포스트잇
+         「매출 100만원」 → 사업 매출로 바로 저장(되돌리기 있음) / 「내일 3시 치과」 → 알림 메모지
    · 비슷한 오타(「굵음」 → 「긁음」)는 한글 자모를 비교해 한 글자 차이까지 바로잡습니다.
-   · 확실하지 않으면 창을 띄워 「어디에 기록할지」 고르게 합니다(포스트잇 포함).
+   · 확실하지 않으면 창을 띄워 「어디에 기록할지」 고르게 합니다(메모지 포함).
    · 처음 한 번은 움직이는 예시(사용법)를 보여 주고, 적는 동안 「어디로 가는지」를 미리 알려 줍니다.
    · 서비스로 넘길 때는 이 기기에 2분 동안만 한 줄과 읽은 결과를 남깁니다(ds.qa) — 받는 쪽은 datasmith-fab.js.
    · 색은 공통 토큰만. 되돌리기: global-nav.js 의 datasmith-qa.js 로더 한 줄 삭제(옛 입력칸은 datasmith-nudge.js 에 남음). */
@@ -23,7 +23,7 @@
     '얼굴', '엉덩이', '꼬리', '옆구리', '겨드랑이', '사타구니', '앞발', '뒷발', '가슴', '어깨', '복근', '하체',
     '운동', '헬스', '루틴', '러닝', '달리기', '조깅', '수영', '등산', '자전거', '요가', '필라테스', '스쿼트', '시작',
     '매출', '판매', '비용', '지출', '재고', '원가', '매입', '축의금', '부의금', '조의금', '결혼식', '장례식', '돌잔치', '경조사',
-    '이력서', '경력', '자격증', '포트폴리오', '포스트잇', '알림', '내일', '모레', '오늘', '오전', '오후', '점심', '저녁', '아침'];
+    '이력서', '경력', '자격증', '포트폴리오', '메모지', '메모판', '알림', '내일', '모레', '오늘', '오전', '오후', '점심', '저녁', '아침'];
   var DJ = DICT.map(jamo);
   var STEMS = ['긁', '핥'];
   function stemFix(t, notes) {   /* 「굵음」「굵었어」처럼 받침·첫소리는 같고 모음만 틀린 줄기 낱말 */
@@ -115,8 +115,13 @@
   var INC = [['salary', /월급|급여/], ['allowance', /용돈/], ['finance', /이자|배당/], ['side', /부수입|알바|입금|받음|들어옴/]];
   var CAT = [['cafe', /커피|카페|라떼|아메리카노|빵|디저트|간식/], ['food', /점심|저녁|아침|식사|밥|배달|마트|장보기|외식|치킨|피자/], ['transport', /택시|버스|지하철|기차|주유|주차|교통|톨게이트/], ['health', /병원|약국|약값|치과/],
     ['leisure', /영화|공연|여행|게임|숙소|호텔/], ['beauty', /옷|미용|화장품|헤어|네일/], ['housing', /관리비|월세|전기|가스|수도/], ['living', /생활|휴지|세제/], ['education', /학원|강의|책|교재/]];
-  var SVC_KO = { diary: '다이어리', nav: '화면', asset: '가계부', pet: '반려동물', cv: '이력서', workout: '운동', envelope: '경조사', business: '사업', memo: '포스트잇' };
+  var SVC_KO = { cal: '캘린더', diary: '다이어리', nav: '화면', asset: '가계부', pet: '반려동물', cv: '이력서', workout: '운동', envelope: '경조사', business: '사업', memo: '메모지' };
 
+  function hhmm(d) { return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+  function calCand(W, title, raw, notes, conf) {
+    var tm = W.clock || W.rel ? hhmm(W.at) : null;
+    return { svc: 'cal', act: 'event', day: W.day, at_time: tm, title: String(title).slice(0, 80), conf: conf, t: raw, fixed: notes, label: whenLabel(W) + (tm ? '' : ' (하루 종일)') + ' · 「' + String(title).slice(0, 20) + '」 일정' };
+  }
   /* ---------- 4) 읽기: 한 줄 → 할 일 후보(가장 맞는 것 + 다른 후보) ---------- */
   function classify(raw) {
     var names = petNames(), f = fix(String(raw || '').trim(), names), t = f.t, mm = moneyM(t), amt = mm.v, W = when(t), out = [];
@@ -135,7 +140,7 @@
     }
     /* 화면 열기: 「가계부 열기」「운동 보기」「알림 설정」 같은 이동 명령 */
     var NAV = [[/가계부|자산/, '/asset/', '가계부'], [/반려동물|펫/, '/pet/', '반려동물'], [/이력서/, '/cv/', '이력서'], [/운동/, '/workout/', '운동'], [/경조사/, '/envelope/', '경조사'], [/사업|매출\s*장부|손익/, '/business/', '사업'],
-      [/다이어리|일기장/, '/diary/', '다이어리'], [/포스트잇|메모판/, '/diary/?tab=memo', '포스트잇 메모판'], [/공방/, '/workshop/', '내 공방'], [/커뮤니티/, '/community/', '커뮤니티'], [/알림\s*설정/, '/account.html#notif', '알림 설정'], [/플랜|구독|요금/, '/account.html#plans', '플랜'], [/내\s*계정|설정/, '/account.html', '내 계정']];
+      [/다이어리|일기장/, '/diary/', '다이어리'], [/메모지|메모판|포스트잇/, '/diary/?tab=memo', '메모판'], [/공방/, '/workshop/', '내 공방'], [/커뮤니티/, '/community/', '커뮤니티'], [/알림\s*설정/, '/account.html#notif', '알림 설정'], [/플랜|구독|요금/, '/account.html#plans', '플랜'], [/내\s*계정|설정/, '/account.html', '내 계정']];
     if (/(열기|열어|열어\s*줘|가기|가자|보기|보여\s*줘|들어가|켜\s*줘|이동)\s*$/.test(t) && t.replace(/(열기|열어|열어\s*줘|가기|가자|보기|보여\s*줘|들어가|켜\s*줘|이동)\s*$/, '').trim().length <= 12) {
       var nv = NAV.filter(function (x) { return x[0].test(t); })[0];
       if (nv) return { top: { svc: 'nav', href: nv[1], conf: 2, t: raw, label: nv[2] + ' 화면 열기', fixed: f.notes }, list: [], ambiguous: false, fixed: f.notes };
@@ -175,18 +180,24 @@
     if (W_BODY.test(t) || (/체중|몸무게/.test(t) && !petCtx)) add({ svc: 'workout', act: 'body', num: (/(\d+(?:\.\d+)?)/.exec(t) || [])[1] || '', conf: W_BODY.test(t) ? 2 : 1, label: '내 몸 상태 기록(체중·체성분)' });
     /* 이력서 */
     if (CV.test(t)) add({ svc: 'cv', act: 'sections', conf: 2, label: '이력서 항목 적기' });
-    /* 알림 포스트잇: 내일·요일·날짜·「몇 분 뒤」가 있거나, 시각과 함께 약속·예약 같은 말이 있으면 */
+    /* 알림 메모지: 내일·요일·날짜·「몇 분 뒤」가 있거나, 시각과 함께 약속·예약 같은 말이 있으면 */
     if (W && W.future && (W.dayHit || W.rel || REMIND.test(t))) {
       var b = t; (W.raw || []).forEach(function (r) { b = b.replace(r, ' '); }); b = b.replace(/알림|알려\s*줘|알려\s*주세요|에\s*$/g, ' ').replace(/\s+/g, ' ').trim() || t;
-      out.unshift({ svc: 'memo', act: 'remind', at: W.at.toISOString(), day: W.day, body: b, conf: 2, t: raw, fixed: f.notes, label: whenLabel(W) + ' 알림 포스트잇 — 「' + b.slice(0, 20) + '」' });
+      out.unshift({ svc: 'memo', act: 'remind', at: W.at.toISOString(), day: W.day, body: b, conf: 2, t: raw, fixed: f.notes, label: whenLabel(Object.assign({}, W, { clock: true })) + '에 알림이 오는 메모지 — 「' + b.slice(0, 20) + '」' });
+      /* 같은 한 줄이 「그 시각에 그 제목으로 캘린더 일정」일 수도 있어서 함께 보여 주고 고르게 합니다(2026-11-15 대표 지시) */
+      out.unshift(calCand(W, b, raw, f.notes, 2));
+    }
+    else if (W && (W.clock || W.dayHit)) {
+      var b2 = t; (W.raw || []).forEach(function (r) { b2 = b2.replace(r, ' '); }); b2 = b2.replace(/\s+/g, ' ').trim() || t;
+      out.push(calCand(W, b2, raw, f.notes, 1));
     }
     /* 가계부(돈) */
     if (amt && !out.some(function (o) { return o.svc === 'envelope' || o.svc === 'business'; })) {
       var inc = INC.filter(function (x) { return x[1].test(t); })[0], cat = inc ? inc[0] : ((CAT.filter(function (x) { return x[1].test(t); })[0] || ['etc'])[0]);
       add({ svc: 'asset', act: inc ? 'income' : 'expense', amt: amt, cat: cat, memo: strip(t, mm.raw).slice(0, 60), conf: out.length ? 1 : 2, label: (inc ? '수입 ' : '지출 ') + amt.toLocaleString('ko-KR') + '원 — 가계부 칸을 채웁니다' });
     }
-    /* 포스트잇(언제나 고를 수 있게 마지막에) */
-    add({ svc: 'memo', act: 'memo', conf: 0, body: t, at: W && W.clock ? W.at.toISOString() : null, day: W ? W.day : null, label: (W && W.clock ? whenLabel(W) + ' 알림 ' : (W ? whenLabel(W) + ' ' : '오늘 ')) + '포스트잇으로 붙이기' });
+    /* 메모지(언제나 고를 수 있게 마지막에. 알림 메모지 후보가 이미 있으면 생략) */
+    if (!out.some(function (o) { return o.svc === 'memo'; })) add({ svc: 'memo', act: 'memo', conf: 0, body: t, at: W && W.clock ? W.at.toISOString() : null, day: W ? W.day : null, label: (W && W.clock ? whenLabel(W) + ' 알림 ' : (W ? whenLabel(W) + ' ' : '오늘 ')) + '메모지로 붙이기' });
     /* 반려동물이 둘 이상인데 이름이 없으면 어느 아이인지 고르게 합니다 */
     var p0 = out.filter(function (o) { return o.svc === 'pet' && !o.pet; })[0];
     if (p0 && names.length > 1) {
@@ -200,7 +211,8 @@
     var ambiguous = !sure.length || Object.keys(svcs).length > 1;
     if (sure.length && sure[0].svc === 'memo' && sure[0].act === 'remind' && Object.keys(svcs).length > 1) ambiguous = true;
     if (top.svc === 'pet' && top.act === 'behavior' && top.conf === 2 && !out.some(function (o) { return o.conf === 2 && o.svc !== 'pet'; })) ambiguous = false;
-    if (top.svc === 'diary') ambiguous = false;   /* 「일기」「기분」을 적었으면 다른 낱말(산책 등)이 있어도 다이어리 */
+    if (top.svc === 'diary') ambiguous = false;
+    if (out.some(function (o) { return o.svc === 'cal' && o.conf === 2; })) ambiguous = true;   /* 캘린더 일정인지 알림 메모지인지는 늘 물어봅니다 */   /* 「일기」「기분」을 적었으면 다른 낱말(산책 등)이 있어도 다이어리 */
     return { top: top, list: out, ambiguous: ambiguous, fixed: f.notes };
   }
 
@@ -220,15 +232,27 @@
     var slow = setTimeout(function () { say('<span class="ds-qa-spin" aria-hidden="true"></span>처리 중입니다. 인터넷이 느리면 조금 더 걸립니다.'); }, 2500);
     h.sb.from('ds_calendar_items').insert(row).select('id').single().then(function (r) {
       clearTimeout(slow); setBusy(false);
-      if (r.error && o.at && /remind_at|42703|schema/i.test(String(r.error.message || ''))) { delete row.remind_at; return h.sb.from('ds_calendar_items').insert(row).then(function (r2) { say(r2.error ? '붙이지 못했습니다. 다시 해 주시길 바랍니다.' : '포스트잇으로 붙였습니다(알림 시각은 메모판에서 정해 주시길 바랍니다). <a href="/diary/?tab=memo">메모판 보기</a>'); }); }
+      if (r.error && o.at && /remind_at|42703|schema/i.test(String(r.error.message || ''))) { delete row.remind_at; return h.sb.from('ds_calendar_items').insert(row).then(function (r2) { say(r2.error ? '붙이지 못했습니다. 다시 해 주시길 바랍니다.' : '메모지로 붙였습니다(알림 시각은 메모판에서 정해 주시길 바랍니다). <a href="/diary/?tab=memo">메모판 보기</a>'); }); }
       if (r.error) { say('붙이지 못했습니다. 다시 해 주시길 바랍니다.'); return; }
       var id = r.data && r.data.id, q = document.getElementById('ds-qa-in'); if (q) q.value = '';
-      say((o.at ? esc(whenLabel({ at: new Date(o.at), clock: true })) + '에 알림이 오는 포스트잇을 붙였습니다. ' : '포스트잇으로 붙였습니다. ') + '<a href="/diary/?tab=memo">메모판 보기</a>' + (id ? ' · <button type="button" class="ds-qa-undo" data-id="' + esc(id) + '">되돌리기</button>' : ''));
+      say((o.at ? esc(whenLabel({ at: new Date(o.at), clock: true })) + '에 알림이 오는 메모지를 붙였습니다. ' : '메모지로 붙였습니다. ') + '<a href="/diary/?tab=memo">메모판 보기</a>' + (id ? ' · <button type="button" class="ds-qa-undo" data-id="' + esc(id) + '">되돌리기</button>' : ''));
     }, function () { clearTimeout(slow); setBusy(false); say('붙이지 못했습니다. 인터넷 연결을 확인해 주시길 바랍니다.'); });
+  }
+  function insertEvent(o) {
+    var h = H(); if (!h.sb || !h.uid) { location.href = '/?cal=1'; return; }
+    setBusy(true);
+    var slow = setTimeout(function () { say('<span class="ds-qa-spin" aria-hidden="true"></span>처리 중입니다. 인터넷이 느리면 조금 더 걸립니다.'); }, 2500);
+    h.sb.from('ds_calendar_items').insert({ user_id: h.uid, day: o.day, kind: 'event', title: o.title || o.t, body: '', at_time: o.at_time || null }).select('id').single().then(function (r) {
+      clearTimeout(slow); setBusy(false);
+      if (r.error) { say('캘린더에 넣지 못했습니다. 다시 해 주시길 바랍니다.'); return; }
+      var q = document.getElementById('ds-qa-in'); if (q) q.value = '';
+      say('캘린더에 「' + esc(o.title) + '」 일정을 넣었습니다. <a href="/?cal=1">캘린더 보기</a>' + (r.data && r.data.id ? ' · <button type="button" class="ds-qa-undo" data-id="' + esc(r.data.id) + '">되돌리기</button>' : ''));
+    }, function () { clearTimeout(slow); setBusy(false); say('캘린더에 넣지 못했습니다. 인터넷 연결을 확인해 주시길 바랍니다.'); });
   }
   function run(o) {
     if (busy) return;
     if (o.svc === 'memo') return insertMemo(o);
+    if (o.svc === 'cal') return insertEvent(o);
     setBusy(true);
     try { navigator.clipboard && navigator.clipboard.writeText(o.t); } catch (e) {}
     if (o.svc === 'nav') { location.href = o.href; return; }
@@ -246,12 +270,13 @@
     close();
     var ov = document.createElement('div'); ov.id = 'ds-qa-pick'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'ds-qa-pt');
     var top = res.top, others = res.list.filter(function (o) { return o !== top; });
-    var head = '어디에 기록하시겠습니까?';
+    var head = res.list.some(function (o) { return o.svc === 'cal' && o.conf === 2; }) ? '어떻게 기록하시겠습니까?' : '어디에 기록하시겠습니까?';
+    function bt(o) { return o.svc === 'cal' ? '캘린더에 일정으로 넣기' : o.svc === 'memo' ? (o.at ? '알림 메모지로 붙이기' : '메모지에 붙이기') : SVC_KO[o.svc] + '에 기록하기'; }
     var h = '<div class="c"><button type="button" class="x" aria-label="닫기">×</button><h3 id="ds-qa-pt">' + head + '</h3><p class="q">' + esc(top.t) + '</p>';
     if (res.fixed.length) h += '<p class="fx">' + esc(res.fixed.join(', ')) + '(으)로 읽었습니다.</p>';
     h += '<div class="r">';
-    if (top.conf) h += '<button type="button" class="pri" data-i="-1"><b>' + esc(SVC_KO[top.svc]) + '에 기록하기</b><small>' + esc(top.label) + '</small></button>';
-    others.forEach(function (o, i) { h += '<button type="button" data-i="' + i + '"' + (!top.conf && o.svc === 'memo' ? ' class="pri"' : '') + '><b>' + esc(o.svc === 'memo' ? '포스트잇에 붙이기' : SVC_KO[o.svc] + '에 기록하기') + '</b><small>' + esc(o.label) + '</small></button>'; });
+    if (top.conf) h += '<button type="button" class="pri" data-i="-1"><b>' + esc(bt(top)) + '</b><small>' + esc(top.label) + '</small></button>';
+    others.forEach(function (o, i) { h += '<button type="button" data-i="' + i + '"' + (!top.conf && o.svc === 'memo' ? ' class="pri"' : '') + '><b>' + esc(bt(o)) + '</b><small>' + esc(o.label) + '</small></button>'; });
     h += '</div><details class="more"><summary>다른 서비스에서 직접 적기</summary><div class="g">' + ['asset', 'pet', 'cv', 'workout', 'envelope', 'business'].map(function (s) { return '<button type="button" data-s="' + s + '">' + SVC_KO[s] + '</button>'; }).join('') + '</div></details></div>';
     ov.innerHTML = h; document.body.appendChild(ov);
     ov.addEventListener('click', function (e) {
@@ -273,11 +298,11 @@
 
   /* ---------- 7) 미리 보기 · 사용법(움직이는 예시) ---------- */
   var EX = [['보리 얼굴 긁음', '반려동물 · 행동 기록(긁기 · 얼굴)'], ['산책 시작', '반려동물 · 산책 타이머 바로 시작'], ['등 운동 시작', '운동 · 저장해 둔 등 루틴으로 시작'], ['매출 100만원', '사업 · 매출로 바로 저장'],
-    ['점심 9000원', '가계부 · 지출 칸 채우기'], ['내일 3시 치과', '포스트잇 · 내일 오후 3시 알림'], ['축의금 10만원', '경조사 · 보낸 경조사비'], ['오늘 기분 좋음 산책 즐거웠다', '다이어리 · 오늘의 한 장'], ['우유 사기', '포스트잇 · 오늘 메모']];
+    ['점심 9000원', '가계부 · 지출 칸 채우기'], ['내일 3시 치과', '메모지 · 내일 오후 3시 알림'], ['축의금 10만원', '경조사 · 보낸 경조사비'], ['오늘 기분 좋음 산책 즐거웠다', '다이어리 · 오늘의 한 장'], ['우유 사기', '메모지 · 오늘 메모']];
   function preview(v) {
     v = String(v || '').trim(); if (!v) return say(base());
     var r = classify(v), t = r.top;
-    say((r.fixed.length ? '<span class="fx">' + esc(r.fixed.join(', ')) + '</span> ' : '') + (r.ambiguous ? '적기를 누르면 어디에 기록할지 고릅니다' : '→ <b>' + esc(t.svc === 'memo' ? '포스트잇' : SVC_KO[t.svc]) + '</b> · ' + esc(t.label)));
+    say((r.fixed.length ? '<span class="fx">' + esc(r.fixed.join(', ')) + '</span> ' : '') + (r.ambiguous ? '적기를 누르면 어디에 기록할지 고릅니다' : '→ <b>' + esc(t.svc === 'memo' ? '메모지' : SVC_KO[t.svc]) + '</b> · ' + esc(t.label)));
   }
   function base() { return '한 줄로 적으면 알맞은 곳에 바로 기록합니다. <button type="button" class="ds-qa-how">사용법 보기</button>'; }
   var demoT = 0;
@@ -333,7 +358,7 @@
     inp.addEventListener('focus', function () { if (!ls('ds.qa.tut')) demo(true); });
     msg.addEventListener('click', function (e) {
       if (e.target.closest('.ds-qa-how')) { demo(); return; }
-      var u = e.target.closest('.ds-qa-undo'); if (u && H().sb) { u.disabled = true; H().sb.from('ds_calendar_items').delete().eq('id', u.getAttribute('data-id')).then(function (r) { say(r.error ? '되돌리지 못했습니다. 메모판에서 지워 주시길 바랍니다.' : '붙인 포스트잇을 뗐습니다.'); }); }
+      var u = e.target.closest('.ds-qa-undo'); if (u && H().sb) { u.disabled = true; H().sb.from('ds_calendar_items').delete().eq('id', u.getAttribute('data-id')).then(function (r) { say(r.error ? '되돌리지 못했습니다. 메모판에서 지워 주시길 바랍니다.' : '붙인 메모지를 뗐습니다.'); }); }
     });
     dm.addEventListener('click', function (e) {
       if (e.target.closest('.cl')) { demo(false); return; }

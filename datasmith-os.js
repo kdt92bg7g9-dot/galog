@@ -486,7 +486,7 @@
   function renderSearch(q) {
     q = (q || '').trim().toLowerCase();
     var out = '';
-    if (!q) { $('os-slist').innerHTML = '<div class="empty" style="color:var(--mid);font-size:12.5px;padding:8px 0">하고 싶은 일(예: 접종, 축의금), 일정·포스트잇·다이어리, 앱·알림·설정을 찾을 수 있습니다.</div>'; return; }
+    if (!q) { $('os-slist').innerHTML = '<div class="empty" style="color:var(--mid);font-size:12.5px;padding:8px 0">하고 싶은 일(예: 접종, 축의금), 일정·메모지·다이어리, 앱·알림·설정을 찾을 수 있습니다.</div>'; return; }
     APPS.forEach(function (a) {
       if ((a.name + ' ' + a.ko + ' ' + a.desc).toLowerCase().indexOf(q) >= 0)
         out += '<button type="button" class="srow" data-app="' + a.key + '"><em>APP</em><b>' + esc(a.name) + ' — ' + esc(a.desc) + '</b><small style="color:var(--mid)">' + esc(appState(a.key).label) + '</small></button>';
@@ -505,12 +505,12 @@
     });
     $('os-slist').innerHTML = out + '<div id="os-srec"></div>';
     if (!out) $('os-srec').innerHTML = '<div class="empty" style="color:var(--mid);font-size:12.5px;padding:8px 0">찾는 중입니다</div>';
-    /* 내 기록 찾기: 캘린더 일정·포스트잇·다이어리 한 줄(본인 것만, 서버 권한으로 걸러짐) */
+    /* 내 기록 찾기: 캘린더 일정·메모지·다이어리 한 줄(본인 것만, 서버 권한으로 걸러짐) */
     clearTimeout(renderSearch.t); var qq = q;
     renderSearch.t = setTimeout(function () {
       if (!sb || q.length < 1) return; var pat = '%' + q.replace(/[%_\\]/g, '') + '%', rows = [];
       Promise.all([
-        sb.from('ds_calendar_items').select('id,day,kind,title,body').or('title.ilike.' + pat + ',body.ilike.' + pat).order('day', { ascending: false }).limit(8).then(function (r) { (r.data || []).forEach(function (x) { rows.push('<button type="button" class="srow" data-href="' + (x.kind === 'memo' ? '/diary/?tab=memo' : '/?cal=1') + '"><em>' + (x.kind === 'memo' ? '포스트잇' : '일정') + '</em><b>' + esc(x.kind === 'memo' ? x.body : x.title) + '</b><small style="color:var(--mid)">' + esc(x.day) + '</small></button>'); }); }, function () {}),
+        sb.from('ds_calendar_items').select('id,day,kind,title,body').or('title.ilike.' + pat + ',body.ilike.' + pat).order('day', { ascending: false }).limit(8).then(function (r) { (r.data || []).forEach(function (x) { rows.push('<button type="button" class="srow" data-href="' + (x.kind === 'memo' ? '/diary/?tab=memo' : '/?cal=1') + '"><em>' + (x.kind === 'memo' ? '메모지' : '일정') + '</em><b>' + esc(x.kind === 'memo' ? x.body : x.title) + '</b><small style="color:var(--mid)">' + esc(x.day) + '</small></button>'); }); }, function () {}),
         sb.from('ds_diary').select('day,line').ilike('line', pat).order('day', { ascending: false }).limit(6).then(function (r) { (r.data || []).forEach(function (x) { rows.push('<button type="button" class="srow" data-href="/diary/"><em>다이어리</em><b>' + esc(x.line) + '</b><small style="color:var(--mid)">' + esc(x.day) + '</small></button>'); }); }, function () {})
       ]).then(function () {
         var box = $('os-srec'); if (!box || ($('os-sq') && $('os-sq').value.trim().toLowerCase() !== qq)) return;
