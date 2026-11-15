@@ -46,7 +46,7 @@
   function css() {
     if (document.getElementById('ds-cs-css')) return;
     var s = document.createElement('style'); s.id = 'ds-cs-css';
-    s.textContent = '#ds-cs{position:fixed;inset:0;z-index:2147482800;background:rgba(10,10,11,.72);display:flex;align-items:center;justify-content:center;padding:16px;font:14px/1.6 system-ui,-apple-system,"Pretendard",sans-serif;word-break:keep-all}'
+    s.textContent = '#ds-cs{position:fixed;inset:0;z-index:2147483640;background:rgba(10,10,11,.72);display:flex;align-items:center;justify-content:center;padding:16px;font:14px/1.6 system-ui,-apple-system,"Pretendard",sans-serif;word-break:keep-all}'
       + '#ds-cs .bx{width:min(560px,100%);max-height:92vh;overflow:auto;background:#141416;color:#F4F3EF;border:1px solid rgba(244,243,239,.14);border-radius:16px;padding:22px 20px}'
       + '#ds-cs h2{font-size:19px;margin:0 0 6px;letter-spacing:-.02em} #ds-cs .sub{opacity:.7;font-size:13px;margin:0 0 12px}'
       + '#ds-cs ol{margin:0 0 12px;padding-left:20px;font-size:13px;opacity:.9} #ds-cs ol li{margin:4px 0}'
@@ -89,7 +89,7 @@
     var c = root.querySelector('#cs2-chat'); if (c) c.onclick = function () { try { if (window.DS_CHAT && window.DS_CHAT.open) { close(); window.DS_CHAT.open(); return; } } catch (e) {} location.href = '/support.html'; };
     try { ok.focus({ preventScroll: true }); } catch (e) {}
   }
-  function close() { if (root) { root.remove(); root = null; } }
+  function close() { if (root) { root.remove(); root = null; } window.__dsCs = 'done'; }
   function mktAsk() {
     css();
     var d = new Date(Date.parse(prev.marketing_at)), dTxt = d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
@@ -134,8 +134,8 @@
       }
       if (!locked && snoozed()) return;
       if (!document.getElementById('ds-cs')) show();
-    }).catch(function () {});
+    }).catch(function () {}).then(function () { if (!document.getElementById('ds-cs')) window.__dsCs = 'done'; });
   }
-  function boot() { setTimeout(start, 1500); }
+  function boot() { window.__dsCs = 'checking'; setTimeout(start, 1500); }   /* v3.50.2: 튜토리얼은 동의 확인이 끝난 뒤에 뜹니다(대표 제보 「동의 창과 튜토리얼이 동시에」) */
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
