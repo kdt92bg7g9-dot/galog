@@ -113,7 +113,15 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
         CFG.go('entry');
         setTimeout(function () { if (amt) setV(document.getElementById('e-amt'), amt.toLocaleString('ko-KR')); setV(document.getElementById('e-memo'), (qa.memo || t).slice(0, 200)); note('홈에서 적은 내용을 채웠습니다. 매출인지 비용인지 확인하고 저장하시길 바랍니다.'); }, 500);
       } else if (SVC === 'workout') { CFG.go('input'); note('홈에서 적은 내용: ' + t); }
-      else if (SVC === 'pet') { CFG.go(); note('홈에서 적은 내용: ' + t + ' — 기록 종류를 고르시길 바랍니다.'); }
+      else if (SVC === 'pet') {
+        /* 낱말로 맞는 기록 창을 바로 엽니다(없으면 기록 종류 고르기). 산책은 지난 산책을 적는 칸이 없어 산책 화면으로 */
+        var PA = [[/사료|간식|급여|밥|물/, 'quick-add'], [/체중|몸무게|kg/i, 'add-weight'], [/대변|똥|변/, 'h-poop-add'], [/소변|오줌/, 'h-pee-add'], [/접종|백신/, 'add-vax'], [/병원|미용|놀이터|호텔|유치원/, 'add-act']];
+        var hit = PA.filter(function (x) { return x[0].test(t); })[0];
+        function fire(a, v) { var b = document.createElement('button'); b.type = 'button'; b.hidden = true; b.setAttribute('data-act', a); if (v) b.setAttribute('data-v', v); document.body.appendChild(b); b.click(); b.remove(); }
+        if (hit) { fire(hit[1]); note('홈에서 적은 내용: ' + t); }
+        else if (/산책/.test(t)) { fire('route', 'activity'); note('홈에서 적은 내용: ' + t + ' — 산책은 「산책 시작」으로 기록합니다.'); }
+        else { CFG.go(); note('홈에서 적은 내용: ' + t + ' — 기록 종류를 고르시길 바랍니다.'); }
+      }
       else { note('홈에서 적은 내용: ' + t); }
     })();
   })();
