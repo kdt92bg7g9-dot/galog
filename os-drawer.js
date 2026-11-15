@@ -40,6 +40,15 @@
     build();
     var m = $("os-menu"); if (m) m.addEventListener("click", function () { open(); });
 /* 왼쪽 메뉴는 쓰지 않아요(대표 지시 2026-11-11, 스테이징). 「/」는 로고로만 남기고, 누르면 홈 맨 위로 갑니다. 되살리려면 이 줄과 CSS 의 #os-drawer 숨김을 지웁니다 */
+    /* v3.36.2(대표 지적): 홈 위쪽 「/」도 다른 화면처럼 펜이 되어 물결을 씁니다 — 처음 한 번, 마우스 올림·선택 때, 손가락 기기는 12초마다 */
+    (function pen() {
+      var b = $("os-slash"); if (!b) return;
+      if (!window.DS_PEN) { if ((pen.n = (pen.n || 0) + 1) < 40) setTimeout(pen, 100); return; }
+      b.innerHTML = window.DS_PEN(36);
+      function play() { var e = b.querySelector(".ds-pen"); if (e && window.DS_PEN_PLAY) window.DS_PEN_PLAY(e); }
+      setTimeout(play, 700); b.addEventListener("mouseenter", play); b.addEventListener("focus", play);
+      try { if (matchMedia("(hover:none)").matches) setInterval(function () { if (!document.hidden) play(); }, 12000); } catch (e) {}
+    })();
     var sl = $("os-slash"); if (sl) sl.addEventListener("click", function () { try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { window.scrollTo(0, 0); } });
     var ov = $("os-drawer-ov"); if (ov) ov.addEventListener("click", function () { open(false); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") open(false); });

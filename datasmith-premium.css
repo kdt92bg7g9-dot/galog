@@ -430,16 +430,12 @@ html[data-theme="light"] #os-bar{background:#12121A;box-shadow:0 14px 30px -18px
 html[data-theme="light"] #os-dock.mac .mc .bdg{background:#12121A!important;color:#fff!important}
 #os-dock.mac .mc.ed.off .bdg,html[data-theme="light"] #os-dock.mac .mc.ed.off .bdg{background:var(--os-accent)!important;color:#fff!important}
 
-/* 홈 위쪽 띠: 「/」 하나가 로고이자 메뉴 버튼(바탕 없음). 올리거나 누르면 홀로그램 빛이 흘러요 */
+/* 홈 위쪽 띠: 「/」 하나가 로고(바탕 없음). v3.36.2: 홀로그램 대신 펜 「/」가 물결을 씁니다(os-drawer.js · global-nav.js DS_PEN) */
 #os-bar #os-menu{display:none!important}
 #os-bar #os-slash{display:flex;align-items:center;justify-content:center;width:46px;height:46px;margin:0 0 0 2px;padding:0;border:0;border-radius:14px;background:none;cursor:pointer;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
 #os-bar #os-slash i{display:block;width:15px;height:30px;clip-path:polygon(62% 0,100% 0,38% 100%,0 100%);background:#C3B4F2;transition:transform .3s cubic-bezier(.2,1.3,.4,1)}
-#os-bar #os-slash:hover i,#os-bar #os-slash:focus-visible i,#os-bar #os-slash:active i,body.os-drawer-open #os-bar #os-slash i{background:linear-gradient(115deg,#7DF9FF 0%,#C3B4F2 18%,#FF8AD8 36%,#FFE27A 54%,#7DFFB2 72%,#7DF9FF 90%,#C3B4F2 100%);background-size:320% 320%;animation:osHolo 2.2s linear infinite;transform:scale(1.18) skewX(-2deg)}
-#os-bar #os-slash:hover,#os-bar #os-slash:focus-visible,body.os-drawer-open #os-bar #os-slash{filter:drop-shadow(0 0 7px rgba(125,249,255,.55)) drop-shadow(0 0 14px rgba(255,138,216,.35))}
 #os-bar #os-slash:active{transform:scale(.9)}
 #os-bar #os-slash:focus-visible{outline:2px solid var(--os-accent);outline-offset:2px}
-@keyframes osHolo{0%{background-position:0% 50%}100%{background-position:100% 50%}}
-@media (prefers-reduced-motion:reduce){#os-bar #os-slash:hover i,#os-bar #os-slash:focus-visible i,body.os-drawer-open #os-bar #os-slash i{animation:none}}
 
 /* 통합 검색: 아래 창 대신 위쪽 띠 자리에서 검색창이 펼쳐져요 */
 #os-search.os-panel{background:rgba(10,10,11,.28);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);z-index:95}
@@ -533,14 +529,10 @@ html[data-ds-theme="light"] #os-main details.os-info .oi-logo.lg-lt{display:bloc
   #os-main #os-dock.mac .dk.mc.tool:active{transform:scale(.96)!important}
 }
 
-/* 손가락으로 쓰는 기기: 홈 로고 「/」가 몇 초마다 한 번 홀로그램으로 훑고 지나가고, 누르면 빛나요. 서비스 타일은 누르면 눌리는 느낌 + 색 번짐 */
+/* 손가락으로 쓰는 기기: 서비스 타일은 누르면 눌리는 느낌 + 색 번짐 */
 @media (hover:none){
-  #os-bar #os-slash i{background:linear-gradient(115deg,#C3B4F2 0%,#C3B4F2 58%,#7DF9FF 66%,#FF8AD8 74%,#FFE27A 82%,#7DFFB2 90%,#C3B4F2 100%);background-size:420% 100%;animation:osHoloIdle 7s ease-in-out infinite}
-  #os-bar #os-slash:active i{transform:scale(1.25)}
-  #os-bar #os-slash:active{filter:drop-shadow(0 0 8px rgba(125,249,255,.6)) drop-shadow(0 0 14px rgba(255,138,216,.4))}
   #os-main #os-dock.mac .dk.mc:not(.tool):active .mi{transform:scale(.9);box-shadow:0 0 0 6px color-mix(in srgb,var(--scd,#C3B4F2) 28%,transparent),0 0 28px color-mix(in srgb,var(--scd,#C3B4F2) 55%,transparent);transition:transform .12s,box-shadow .12s}
 }
-@keyframes osHoloIdle{0%,62%{background-position:0% 50%}100%{background-position:100% 50%}}
 /* 편집 모드(v3.14.4): 점선 테두리 대신 얇은 색 테, 배지는 작게 모서리에 */
 #os-dock.mac .mc.ed .mi,#os-dock.mac .mc.ed.off .mi{outline:none!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--os-accent,#C3B4F2) 55%,transparent)}
 #os-dock.mac .mc.ed.off .mi{box-shadow:0 0 0 1.5px rgba(244,243,239,.18);opacity:.32;filter:grayscale(1)}

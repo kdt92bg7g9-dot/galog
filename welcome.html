@@ -374,7 +374,7 @@ details p{padding:0 0 22px;color:var(--soft);font-size:15.5px}
 .ol-demo{max-width:620px;margin:0 auto;padding:20px;border:1px solid var(--hair);border-radius:22px;background:var(--coal)}
 .ol-in{display:flex;align-items:center;gap:10px;min-height:56px;padding:0 8px 0 16px;border-radius:16px;border:1.5px solid var(--lav);background:var(--bg);font-size:18px;color:var(--white)}
 .ol-in .ol-ty{flex:1;min-width:0;white-space:nowrap;overflow:hidden}.ol-in .ol-ty::after{content:"";display:inline-block;width:2px;height:1.1em;margin-left:2px;vertical-align:-3px;background:var(--lav);animation:olBlink 1s steps(1) infinite}
-.ol-in b{flex:none;display:grid;place-items:center;min-height:42px;padding:0 16px;border-radius:12px;background:var(--lav);color:#141416;font-size:15px}
+.ol-in .ol-go{text-decoration:none;font-weight:700;cursor:pointer}.ol-in .ol-go:focus-visible{outline:2px solid var(--lav);outline-offset:3px}.ol-in b,.ol-in .ol-go{flex:none;display:grid;place-items:center;min-height:42px;padding:0 16px;border-radius:12px;background:var(--lav);color:#141416;font-size:15px}
 .ol-out{display:flex;align-items:center;gap:10px;min-height:52px;margin-top:12px;padding:10px 14px;border-radius:14px;border:1px solid var(--hair);opacity:0;transform:translateY(-6px);transition:opacity .3s,transform .3s}
 .ol-out.on{opacity:1;transform:none}.ol-out i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--c,var(--lav));box-shadow:0 0 0 3px var(--coal),0 0 0 4px var(--c,var(--lav))}
 .ol-out .ol-svc{flex:none;font-weight:800;color:var(--white)}.ol-out .ol-what{color:var(--soft);font-size:14.5px;line-height:1.45}
@@ -505,7 +505,7 @@ html.wi-on body>*:not(#wi){visibility:hidden}
 <section class="s" id="oneline" data-ds-new="2026-11-15"><div class="wrap">
   <div class="ol-h rv"><div class="eyebrow">One line</div><h2>말하듯 한 줄만 적으면,<br>알아서 기록합니다</h2><p class="lead">어느 서비스의 어느 화면인지 찾지 않아도 됩니다. 홈에 한 줄을 적으면 알맞은 기능으로 바로 이어집니다.</p></div>
   <div class="ol-demo rv" aria-label="한 줄 기록 예시">
-    <div class="ol-in" aria-hidden="true"><span class="ol-ty"></span><b>적기</b></div>
+    <div class="ol-in"><span class="ol-ty" aria-hidden="true"></span><a class="ol-go" href="/login.html?mode=up" aria-label="가입하고 한 줄로 적어 보기">적기</a></div>
     <div class="ol-out" aria-live="polite"><i aria-hidden="true"></i><span class="ol-svc"></span><span class="ol-what"></span></div>
     <div class="ol-ex" role="list"></div>
   </div>
@@ -615,7 +615,7 @@ html.wi-on body>*:not(#wi){visibility:hidden}
     <video id="v" preload="none" playsinline controls poster="/intro-media/intro-poster-v.jpg?v=3360" aria-label="DATASMITH 서비스 소개 영상(약 1분)"><source src="/intro-media/intro.mp4?v=3370" type="video/mp4"></video>
     <button class="play" id="play" type="button"><i></i><span>소개 영상 보기 · 약 1분 · 소리 포함</span></button>
   </div>
-  <p class="cap">영상 속 화면은 이해를 돕는 예시입니다. 실제 이용자 데이터가 아닙니다.</p>
+  <p class="cap" style="text-align:center">영상 속 화면은 이해를 돕는 예시입니다. 실제 이용자 데이터가 아닙니다.</p>
 </div></section>
 
 
