@@ -24,6 +24,8 @@
       + '#ds-ws-home .lb button:not(.tip){position:absolute;transform:translate(-50%,-50%);pointer-events:auto;width:32px;height:32px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}'
       + '#ds-ws-home .lb button i{display:block;width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px var(--bg,#0A0A0B),0 0 0 4px var(--c);transition:transform .2s}'
       + '#ds-ws-home .lb button[aria-pressed=true] i{transform:scale(1.35)}'
+      /* 작은 이름(대표 지시 2026-11-15): 점 아래 반투명 글자. 말풍선이 뜬 점은 이름을 숨김 */
+      + '#ds-ws-home .lb button em{position:absolute;top:27px;left:50%;transform:translateX(-50%);font-style:normal;font-size:10px;font-weight:700;line-height:1;white-space:nowrap;padding:2px 5px;border-radius:6px;color:var(--white,#F4F3EF);background:color-mix(in srgb,var(--bg,#0A0A0B) 55%,transparent);opacity:.82;pointer-events:none}#ds-ws-home .lb button[aria-pressed=true] em{display:none}'
       + '#ds-ws-home .lb{z-index:3}#ds-ws-home .lb .tip{position:absolute;width:max-content;height:auto;display:block;transform:translate(-50%,calc(-100% - 14px));pointer-events:auto;padding:9px 14px;border-radius:12px;background:var(--white,#F4F3EF);color:var(--bg,#0A0A0B);border:0;font:inherit;text-align:left;white-space:nowrap;cursor:pointer;box-shadow:0 8px 20px -8px rgba(0,0,0,.6);z-index:2}'
       + '#ds-ws-home .lb .tip b{display:block;font-size:14px;font-weight:800}#ds-ws-home .lb .tip small{display:block;font-size:11.5px;opacity:.7;margin-top:1px}'
       + '#ds-ws-home .lb .tip:after{content:"";position:absolute;bottom:-6px;left:50%;margin-left:-6px;border:6px solid transparent;border-top-color:var(--white,#F4F3EF);border-bottom:0}'
@@ -150,7 +152,7 @@
       function labels() {
         var cv = box.querySelector('canvas'), A = stage.anchors(), s2 = A.map(function (a) { return a.s + (a.off ? '0' : '1'); }).join(',');
         s2 += '|' + SEL;
-        if (s2 !== sig) { sig = s2; lb.innerHTML = A.map(function (a) { return '<button type="button" data-pick="' + a.s + '" aria-pressed="' + (SEL === a.s) + '" aria-label="' + esc(NAMES[a.s]) + (a.off ? ' — 지금 플랜에서 쓸 수 없습니다' : '') + '"' + (a.off ? ' class="off"' : '') + ' style="--c:' + (DOT[a.s] || 'var(--white,#F4F3EF)') + '"><i aria-hidden="true"></i></button>'; }).join('')
+        if (s2 !== sig) { sig = s2; lb.innerHTML = A.map(function (a) { return '<button type="button" data-pick="' + a.s + '" aria-pressed="' + (SEL === a.s) + '" aria-label="' + esc(NAMES[a.s]) + (a.off ? ' — 지금 플랜에서 쓸 수 없습니다' : '') + '"' + (a.off ? ' class="off"' : '') + ' style="--c:' + (DOT[a.s] || 'var(--white,#F4F3EF)') + '"><i aria-hidden="true"></i><em aria-hidden="true">' + esc(NAMES[a.s] || '') + '</em></button>'; }).join('')
             + (SEL ? '<button type="button" class="tip" data-svc="' + SEL + '"><b>' + esc(NAMES[SEL] || '') + '</b><small>' + (A.some(function (a) { return a.s === SEL && a.off; }) ? '지금 플랜에서 쓸 수 없습니다' : '한 번 더 누르면 열립니다') + '</small></button>' : ''); }
         var bs = lb.children; for (var i = 0; i < A.length && i < bs.length; i++) { var l = (A[i].x + cv.offsetLeft).toFixed(0) + 'px', tp = (A[i].y + cv.offsetTop + 8).toFixed(0) + 'px'; if (bs[i].style.left !== l) bs[i].style.left = l; if (bs[i].style.top !== tp) bs[i].style.top = tp;
           if (A[i].s === SEL && bs[A.length]) { var tipE = bs[A.length]; tipE.style.left = l; tipE.style.top = tp; tipE.style.marginLeft = '0px';

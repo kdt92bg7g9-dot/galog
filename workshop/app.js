@@ -198,7 +198,7 @@
     if (box._sig !== sig || box.children.length !== a.length) {
       box._sig = sig;
       /* 이름표 대신 색 점(대표 지시 2026-11-15 B안 — 홈과 같은 방식): 누르면 이름 말풍선, 한 번 더 누르면 열림 */
-      box.innerHTML = a.map(function (x) { var off2 = x.off && !S.visit; return '<button type="button" class="ws-lbl' + (off2 ? ' off' : '') + '" data-pick="' + x.s + '" aria-pressed="' + (S.lsel === x.s) + '" aria-label="' + esc(SVCN[x.s]) + (off2 ? ' — 지금 플랜에서 쓸 수 없습니다' : '') + '" style="--c:' + (DOT[x.s] || 'var(--ink)') + '"><i aria-hidden="true"></i></button>'; }).join('')
+      box.innerHTML = a.map(function (x) { var off2 = x.off && !S.visit; return '<button type="button" class="ws-lbl' + (off2 ? ' off' : '') + '" data-pick="' + x.s + '" aria-pressed="' + (S.lsel === x.s) + '" aria-label="' + esc(SVCN[x.s]) + (off2 ? ' — 지금 플랜에서 쓸 수 없습니다' : '') + '" style="--c:' + (DOT[x.s] || 'var(--ink)') + '"><i aria-hidden="true"></i><em aria-hidden="true">' + esc(SVCN[x.s] || '') + '</em></button>'; }).join('')
         + (S.lsel && !ed ? '<button type="button" class="ws-tip" data-svc="' + S.lsel + '"><b>' + esc(SVCN[S.lsel] || '') + '</b><small>' + (S.visit ? '이웃 공방의 물건입니다' : a.some(function (x) { return x.s === S.lsel && x.off; }) ? '지금 플랜에서 쓸 수 없습니다' : '한 번 더 누르면 열립니다') + '</small></button>' : '');
       box.onclick = function (e) { var b = e.target.closest('[data-svc]'); if (b) { var k = b.getAttribute('data-svc'); S.lsel = ''; labels(); return openSvc(k); } var d = e.target.closest('[data-pick]'); if (d) lpick(d.getAttribute('data-pick')); };
     }
