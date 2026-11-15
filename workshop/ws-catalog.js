@@ -411,6 +411,66 @@
     ['startree', '별빛 나무', 'plant', { m: tree('#4A3A6A', '#8A70D8').concat([B(3, 12, 20, 1, 1, 1, '#FFF1A8', 0.01), B(12, 5, 24, 1, 1, 1, '#FFF1A8', 0.01), B(7, 3, 28, 1, 1, 1, '#FFF1A8', 0.01)]) }]
   ].forEach(function (f) { add(Object.assign({ k: 'ad_' + f[0], n: f[1], c: f[2], p: 0, a: 1 }, f[3])); });
 
+  /* ---------- 다꾸(다이어리 꾸미기) 아이템 (v3.40.0, 2026-11-15 대표 지시) ----------
+     · 공방 바닥에 놓는 물건이 아니라, 홈 다이어리 「그날의 한 장」과 달력 칸에 붙이는 납작한 그림입니다(분류 dk).
+     · 한 번 사면 여러 날에 계속 붙일 수 있습니다. 무료(p:0) 몇 가지는 처음부터 씁니다.
+     · g: 12×12 픽셀 그림(글자=색, 점=빈칸), tape: 마스킹테이프 무늬, stamp: 둥근 도장 글자 */
+  var DKP = { R: '#F27A8A', r: '#C9566A', Y: '#F5CF4E', y: '#D9A62E', O: '#F29A52', G: '#7CC47A', g: '#4E8E52', B: '#7FB5EC', b: '#4A7FC0', P: '#B79AF0', p: '#8466CC', K: '#3A3340', W: '#FFFFFF', C: '#F4E3C8', c: '#B98A5A', S: '#9AA3AE', N: '#FFB3C6' };
+  [
+    ['heart', '하트', 0, '............|..RR....RR..|.RWRR..RRRR.|.RWRRRRRRRR.|.RRRRRRRRRR.|.RRRRRRRRRR.|..RRRRRRRR..|...RRRRRR...|....RRRR....|.....RR.....|............|............'],
+    ['star', '별', 0, '.....YY.....|.....YY.....|....YYYY....|YYYYYYYYYYYY|.YYYYWYYYYY.|..YYYWYYYY..|...YYYYYY...|...YYYYYY...|..YYY..YYY..|..YY....YY..|.Y........Y.|............'],
+    ['smile', '웃는 얼굴', 0, '...YYYYYY...|..YYYYYYYY..|.YYYYYYYYYY.|.YYKYYYYKYY.|.YYKYYYYKYY.|.YYYYYYYYYY.|.YNYYYYYYNY.|.YYKYYYYKYY.|.YYYKKKKYYY.|..YYYYYYYY..|...YYYYYY...|............'],
+    ['check', '체크', 0, '............|..........G.|.........GG.|........GGG.|.......GGG..|.G....GGG...|.GG..GGG....|.GGGGGG.....|..GGGG......|...GG.......|............|............'],
+    ['paw', '발바닥', 120, '............|..cc....cc..|..cc....cc..|............|cc..cccc..cc|cc.cccccc.cc|...cccccc...|..cccccccc..|..cccccccc..|...cccccc...|............|............'],
+    ['flower', '꽃', 120, '....NN......|...NNNN.....|.NN.NN.NN...|NNNNYYNNNN..|.NN.YY.NN...|...NNNN.....|....NNG.....|......G.GG..|......GGG...|......G.....|......G.....|............'],
+    ['sun', '해', 120, '.....O......|..O..O..O...|...OYYYO....|..OYYYYYO...|OOYYYYYYYOO.|..OYYYYYO...|...OYYYO....|..O..O..O...|.....O......|............|............|............'],
+    ['moon', '달', 120, '....YYYY....|...YYY......|..YYY.......|.YYY........|.YYY........|.YYY........|.YYY........|.YYYY.......|..YYYY....Y.|...YYYYYYY..|.....YYYY...|............'],
+    ['cloud', '구름', 120, '............|............|....WWWW....|...WWWWWW...|.WWWWWWWWWW.|WWWWWWWWWWWW|WWWWWWWWWWWW|.WWWWWWWWWW.|............|............|............|............'],
+    ['rain', '비', 150, '....SSSS....|..SSSSSSSS..|.SSSSSSSSSS.|SSSSSSSSSSSS|.SSSSSSSSSS.|............|..B...B...B.|.B...B...B..|....B...B...|...B...B....|............|............'],
+    ['coffee', '따뜻한 잔', 150, '...c..c.....|....c..c....|...c..c.....|............|.CCCCCCCC...|.CccccccCCC.|.CccccccC.C.|.CccccccCCC.|.CCCCCCCC...|..CCCCCC....|WWWWWWWWWW..|............'],
+    ['cake', '케이크', 200, '.....R......|.....Y......|.....W......|..NNNNNNNN..|..NWNWNWNN..|..CCCCCCCC..|..RRRRRRRR..|..CCCCCCCC..|..CCCCCCCC..|.WWWWWWWWWW.|............|............'],
+    ['gift', '선물 상자', 200, '...RR..RR...|....RRRR....|.PPPPRRPPPP.|.PPPPRRPPPP.|.pppppRppppp|..PPPRRPPP..|..PPPRRPPP..|..PPPRRPPP..|..PPPRRPPP..|..PPPRRPPP..|............|............'],
+    ['note', '음표', 150, '.......KKKK.|.......K..K.|.......K..K.|.......K..K.|.......K..K.|.......K..K.|....KKKK..K.|...KKKKK..K.|...KKKK.KKK.|.......KKKK.|.......KKK..|............'],
+    ['leaf', '잎사귀', 120, '.........GG.|.......GGGG.|.....GGGGGG.|....GGGGgGG.|...GGGGgGGG.|..GGGGgGGG..|..GGGgGGG...|..GGgGGG....|..GgGGG.....|.g.GG.......|g...........|............'],
+    ['dumbbell', '아령', 150, '............|............|.SS......SS.|.SS......SS.|SSS......SSS|SSSKKKKKKSSS|SSSKKKKKKSSS|SSS......SSS|.SS......SS.|.SS......SS.|............|............'],
+    ['coin', '동전', 150, '...yyyyyy...|..yYYYYYYy..|.yYYyyyyYYy.|.yYyYYYYyYy.|.yYyYYYYyYy.|.yYyYYYYyYy.|.yYyYYYYyYy.|.yYYyyyyYYy.|..yYYYYYYy..|...yyyyyy...|............|............'],
+    ['envelope', '편지 봉투', 150, '............|............|CCCCCCCCCCCC|CcCCCCCCCCcC|CCcCCCCCCcCC|CCCcCCCCcCCC|CCCCcRRcCCCC|CCCCCRRCCCCC|CCCCCCCCCCCC|CCCCCCCCCCCC|............|............'],
+    ['bone', '뼈다귀', 120, '............|............|.WW......WW.|WWWW....WWWW|.WWWWWWWWWW.|.WWWWWWWWWW.|WWWW....WWWW|.WW......WW.|............|............|............|............'],
+    ['clover', '네잎클로버', 200, '..GG...GG...|.GGGG.GGGG..|.GGGGGGGGG..|..GGGGGGG...|.GGGGGGGGG..|GGGGGgGGGGG.|.GGGGgGGGG..|..GG.g.GG...|.....g......|......g.....|......g.....|............'],
+    ['rainbow', '무지개', 250, '............|...RRRRRR...|..ROOOOOOR..|.ROYYYYYYOR.|.ROYGGGGYOR.|ROYGB..BGYOR|ROYGB..BGYOR|ROYG....GYOR|............|............|............|............'],
+    ['crownp', '종이 왕관', 250, '............|............|Y....Y....Y.|YY..YYY..YY.|YYY.YYY.YYY.|YYYYYYYYYYY.|YRYYYBYYYRY.|YYYYYYYYYYY.|yyyyyyyyyyy.|............|............|............']
+  ].forEach(function (s) { add({ k: 'dk_' + s[0], n: s[1] + ' 스티커', c: 'dk', p: s[2], g: s[3].split('|') }); });
+  [['dot', '물방울 테이프', '#F7C6CF', '#FFFFFF', 150], ['stripe', '줄무늬 테이프', '#BFD9F2', '#7FB5EC', 150], ['check', '체크무늬 테이프', '#F5E3A3', '#E3B94E', 150], ['grid', '모눈 테이프', '#E9E4F5', '#B79AF0', 150], ['wave', '물결 테이프', '#C9EBD9', '#7CC47A', 150], ['plain', '반투명 테이프', '#DCD3C2', '#DCD3C2', 0]]
+    .forEach(function (t) { add({ k: 'dk_tape_' + t[0], n: t[1], c: 'dk', p: t[4], tape: [t[0], t[2], t[3]] }); });
+  [['good', '참 잘함', '#D2504A', 200], ['done', '오늘도 해냄', '#4A78C8', 200], ['rec', '기록 완료', '#3E9C9A', 200], ['day', '좋은 하루', '#8A63C2', 200]]
+    .forEach(function (t) { add({ k: 'dk_stamp_' + t[0], n: '도장(' + t[1] + ')', c: 'dk', p: t[3], stamp: [t[1], t[2]] }); });
+  /* 다꾸 아이템 그림(SVG 글자): 스티커는 흰 테두리를 둘러 오려 붙인 느낌으로 그립니다 */
+  function dkSvg(k) {
+    var d = null; for (var i = ITEMS.length - 1; i >= 0; i--) if (ITEMS[i].k === k) { d = ITEMS[i]; break; }
+    if (!d || d.c !== 'dk') return '';
+    if (d.g) {
+      var back = '', front = '';
+      d.g.forEach(function (row, y) { for (var x = 0; x < row.length; x++) { var ch = row[x]; if (ch === '.' || !DKP[ch]) continue; back += '<rect x="' + (x + 0.2) + '" y="' + (y + 0.2) + '" width="1.6" height="1.6"/>'; front += '<rect x="' + (x + 1) + '" y="' + (y + 1) + '" width="1.02" height="1.02" fill="' + DKP[ch] + '"/>'; } });
+      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 14" shape-rendering="crispEdges"><g fill="#FFFFFF" opacity=".95">' + back + '</g>' + front + '</svg>';
+    }
+    if (d.tape) {
+      var t = d.tape, pat = '';
+      if (t[0] === 'dot') pat = '<pattern id="p" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".9" fill="' + t[2] + '"/></pattern>';
+      else if (t[0] === 'stripe') pat = '<pattern id="p" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="4" fill="' + t[2] + '"/></pattern>';
+      else if (t[0] === 'check') pat = '<pattern id="p" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="2" height="2" fill="' + t[2] + '"/><rect x="2" y="2" width="2" height="2" fill="' + t[2] + '"/></pattern>';
+      else if (t[0] === 'grid') pat = '<pattern id="p" width="3" height="3" patternUnits="userSpaceOnUse"><path d="M3 0H0V3" fill="none" stroke="' + t[2] + '" stroke-width=".4"/></pattern>';
+      else if (t[0] === 'wave') pat = '<pattern id="p" width="6" height="4" patternUnits="userSpaceOnUse"><path d="M0 2q1.5-2 3 0t3 0" fill="none" stroke="' + t[2] + '" stroke-width=".7"/></pattern>';
+      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 14"><defs>' + pat + '</defs><g transform="rotate(-8 14 7)" opacity=".88"><path d="M2 3l1 1-1 1 1 1-1 1 1 1-1 1 1 1-1 1h24l-1-1 1-1-1-1 1-1-1-1 1-1-1-1 1-1z" fill="' + t[1] + '"/>' + (pat ? '<path d="M2 3l1 1-1 1 1 1-1 1 1 1-1 1 1 1-1 1h24l-1-1 1-1-1-1 1-1-1-1 1-1-1-1 1-1z" fill="url(#p)"/>' : '') + '</g></svg>';
+    }
+    if (d.stamp) {
+      var w = d.stamp[0].split(' '), c = d.stamp[1];
+      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><g transform="rotate(-12 20 20)" fill="none" stroke="' + c + '" opacity=".9"><circle cx="20" cy="20" r="17" stroke-width="2.2"/><circle cx="20" cy="20" r="13.5" stroke-width=".8"/></g><g transform="rotate(-12 20 20)" fill="' + c + '" opacity=".9" font-family="sans-serif" font-weight="800" text-anchor="middle" font-size="' + (w.length > 1 ? 7 : 8) + '">'
+        + (w.length > 1 ? '<text x="20" y="19">' + w[0] + '</text><text x="20" y="27">' + w.slice(1).join(' ') + '</text>' : '<text x="20" y="23">' + w[0] + '</text>') + '</g></svg>';
+    }
+    return '';
+  }
+  function dkUrl(k) { var s = dkSvg(k); return s ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s) : ''; }
+
   /* ---------- 아바타 모양 ---------- */
   var BY = {}; ITEMS.forEach(function (it) { BY[it.k] = it; });
   function col(k, d) { var it = BY[k]; return (it && it.col) || d; }
@@ -509,7 +569,8 @@
   /* 처음 아바타: 고른 추구미의 앞치마 */
   function defaultAvatar(theme) { var a = {}; for (var k in DEFAULT_AV) a[k] = DEFAULT_AV[k]; if (STARTER[theme]) a.apron = 'apron_' + theme; return a; }
   root.WS_CAT = {
-    ITEMS: ITEMS, BY: BY, THEMES: THEMES, SVC: SVC, CATS: [['theme', '추구미'], ['svc', '서비스 물건'], ['furn', '가구'], ['plant', '식물·자연'], ['deco', '장식'], ['pet', '반려동물'], ['floor', '바닥'], ['av', '아바타']],
+    ITEMS: ITEMS, BY: BY, THEMES: THEMES, SVC: SVC, CATS: [['theme', '추구미'], ['svc', '서비스 물건'], ['furn', '가구'], ['plant', '식물·자연'], ['deco', '장식'], ['pet', '반려동물'], ['floor', '바닥'], ['av', '아바타'], ['dk', '다꾸']],
+    dkSvg: dkSvg, dkUrl: dkUrl,
     AVK: [['skin', '피부'], ['hair', '머리 모양'], ['hairc', '머리색'], ['top', '윗옷'], ['bot', '아랫옷'], ['shoe', '신발'], ['apron', '앞치마'], ['hat', '모자'], ['acc', '소품']],
     avatarBoxes: avatarBoxes, DEFAULT_AV: DEFAULT_AV, defaultLayout: defaultLayout, defaultAvatar: defaultAvatar, basicLayout: basicLayout, STARTER: STARTER, kit: kit, shade: shade, B: B, FX: FX, ensureFx: ensureFx
   };

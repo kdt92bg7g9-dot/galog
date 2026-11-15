@@ -338,6 +338,7 @@
   var thumbCache = {};
   function thumb(key, av, size) {
     var ck = key + '|' + (av ? JSON.stringify(av) : '') + '|' + (size || 64); if (thumbCache[ck]) return thumbCache[ck];
+    if (C.BY[key] && C.BY[key].c === 'dk' && C.dkUrl) return (thumbCache[ck] = C.dkUrl(key));   /* 다꾸 아이템은 납작한 그림 */
     var d = C.BY[key]; var TW = 52, TH = 58, ox = 26, oy = 34, colb = new Uint32Array(TW * TH), depb = new Float32Array(TW * TH).fill(-1e9);
     function Pp(vx, vy, vz) { return [ox + vx - vy, oy + (vx + vy) / 2 - vz]; }
     function fill(Pq, f, vx0, vy0, vz0, n, c) {

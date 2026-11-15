@@ -24,7 +24,8 @@
   var hidden = {}, prefsTable = true, mineTable = true, sharedFn = true, sharedSeen = false, mentionNames = [];   /* mentionNames: 내가 캘린더 공유를 켠 연결 계정 이름(SQL 1124). 비어 있으면 @이름 안내를 보이지 않음 */
   var start = null, sel = null, mode = 'event', busy = false;
   /* 주·월 보기(2026-11-13 대표 지시): 고른 보기는 이 기기에 기억해 다음에 들어와도 그대로 보입니다 */
-  var view = 'week'; try { if (localStorage.getItem('ds.cal.view') === 'month') view = 'month'; } catch (e) {}
+  /* v3.40.0(대표 지시): 홈이 달력 다이어리가 되어 처음은 「월」. 「주」를 고른 분은 그대로 */
+  var view = 'month'; try { if (localStorage.getItem('ds.cal.view') === 'week') view = 'week'; } catch (e) {}
   function monthGrid(d) { var f = new Date(d.getFullYear(), d.getMonth(), 1), l = new Date(d.getFullYear(), d.getMonth() + 1, 0), a = monday(f), b = addD(monday(l), 6); return { first: f, from: a, to: b }; }
   var base = [];                 // 날짜와 무관하게 한 번 읽는 것(반복·예정)
   var ranged = {};               // 기간별로 읽는 것: key → items
@@ -365,6 +366,8 @@
       + (view === 'month' ? monthH : '<div class="strip" role="group" aria-label="날짜 선택">' + strip + '</div>')
       + '<div class="ag"><h3>' + esc(dLabel(sd)) + (+sd === +t ? ' · 오늘' : '') + '</h3>' + (rows || '<p class="empty">' + (root.dataset.ld ? '불러오는 중입니다.' : '이날은 일정이 없습니다.') + '</p>') + qa + '</div>';
     var se = root.querySelector('.dc.sel'); if (se && se.scrollIntoView && root.dataset.scroll !== '0') { try { var st = root.querySelector('.strip'); st.scrollLeft = Math.max(0, se.offsetLeft - st.clientWidth / 2 + se.clientWidth / 2); } catch (e) {} }
+    /* 홈 다이어리(v3.40.0): 다 그린 뒤 알림 — 고른 날의 「그날의 한 장」·달력 칸 스티커가 이것을 듣습니다 */
+    try { window.dispatchEvent(new CustomEvent('ds:cal-render', { detail: { sel: sel, view: view, from: ymd(view === 'month' ? mg.from : first), to: ymd(view === 'month' ? mg.to : last) } })); } catch (e) {}
 
   }
 
