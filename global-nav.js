@@ -598,7 +598,7 @@ function __dsMountSvc() {
    ============================================================ */
 /* 화면 전환 연출(v3.13.2 시안): 지금 있던 곳의 로고가 작아지며 사라지고(줌아웃), 가려는 곳의 로고가 커지며 나타나요(줌인).
    홈은 「/」, 서비스는 그 서비스 로고. 홈 ↔ 서비스, 서비스 ↔ 서비스로 옮길 때만(새로고침·같은 곳 안 이동은 생략), 약 1.7초.
-   「/」는 전환 동안 홀로그램 색으로 빛납니다. 움직임 줄이기 설정이면 생략. */
+   홈의 「/」는 전환 동안 펜처럼 물결을 씁니다(v3.42.0, 예전 홀로그램 대신). 움직임 줄이기 설정이면 생략. */
 (function () { try {
   var m = /^\/(asset|pet|cv|workout|business|envelope)(\/|$)/.exec(location.pathname), home = /^\/(index\.html)?$/.test(location.pathname);
   if ((!m && !home) || !window.DS_LOGO || !window.DS_LOGO.bare || window.top !== window.self) return;
@@ -616,15 +616,13 @@ function __dsMountSvc() {
   function play(last) {
   if (document.getElementById('ds-splash')) return;
   var calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches);   /* 「동작 줄이기」를 켠 기기: 크게 움직이지 않고 부드럽게 바뀌기만 합니다 */
-  var HOLO = 'linear-gradient(115deg,#7DF9FF 0%,#C3B4F2 18%,#FF8AD8 36%,#FFE27A 54%,#7DFFB2 72%,#7DF9FF 90%,#C3B4F2 100%)';
-  function logo(x) { return x === 'home' ? '<i class="hs"></i>' : window.DS_LOGO.bare(x, 64); }
+  function logo(x) { return x === 'home' ? (window.DS_PEN ? window.DS_PEN(64) : '<i class="hs"></i>') : window.DS_LOGO.bare(x, 64); }   /* v3.42.0: 홀로그램 대신 홈 로고의 펜 움직임 */
   var t0 = last ? .55 : 0;      /* 떠나는 로고가 있으면 그만큼 뒤에 도착 로고가 나옵니다 */
   var st = document.createElement('style');
   st.textContent = '#ds-splash{position:fixed;inset:0;z-index:2147483646;display:grid;place-items:center;background:#0A0A0B;color:#F4F3EF;visibility:visible!important;animation:dsSpOut .4s ease ' + (t0 + .95) + 's forwards}'
     + '#ds-splash>*{grid-area:1/1;line-height:0}'
-    + '#ds-splash .hs{display:block;width:32px;height:64px;clip-path:polygon(62% 0,100% 0,38% 100%,0 100%);background:' + HOLO + ';background-size:320% 320%;animation:dsSpHolo .6s linear infinite}'
-    + '#ds-splash .ds-bare .sl{animation:dsSpHue .7s linear infinite}'
-    + '#ds-splash .g{width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,rgba(195,180,242,.32),rgba(125,249,255,.1) 45%,transparent 70%);filter:blur(6px);opacity:0;animation:dsSpGlow ' + (t0 + .9) + 's ease forwards}'
+    + '#ds-splash .hs{display:block;width:32px;height:64px;clip-path:polygon(62% 0,100% 0,38% 100%,0 100%);background:#C3B4F2}#ds-splash .ds-pen.w .pn,#ds-splash .ds-pen.w .ink{animation-duration:1.15s}'
+    + '#ds-splash .g{width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,rgba(195,180,242,.32),rgba(195,180,242,.08) 45%,transparent 70%);filter:blur(6px);opacity:0;animation:dsSpGlow ' + (t0 + .9) + 's ease forwards}'
     + '#ds-splash .a{animation:dsSpZoomOut .6s cubic-bezier(.5,0,.8,.5) forwards}'
     + '#ds-splash .b{opacity:0;animation:dsSpZoomIn .75s cubic-bezier(.2,1.15,.3,1) ' + t0 + 's forwards}'
     + '@keyframes dsSpHolo{0%{background-position:0% 50%}100%{background-position:100% 50%}}'
@@ -638,6 +636,7 @@ function __dsMountSvc() {
   var d = document.createElement('div'); d.id = 'ds-splash'; d.setAttribute('aria-hidden', 'true');
   d.innerHTML = '<i class="g"></i>' + (last ? '<span class="a">' + logo(last) + '</span>' : '') + '<span class="b">' + logo(k) + '</span>';
   document.documentElement.appendChild(d);
+  if (!calm && window.DS_PEN_PLAY) setTimeout(function () { window.DS_PEN_PLAY(d.querySelector('.b .ds-pen')); }, t0 * 1000 + 250);
   var end = (t0 + .95) * 1000;
   setTimeout(function () { d.style.pointerEvents = 'none'; }, end);
   setTimeout(function () { d.remove(); st.remove(); }, end + 500);

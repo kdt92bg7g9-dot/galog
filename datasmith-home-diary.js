@@ -27,7 +27,7 @@
     var s = document.createElement('style'); s.id = 'ds-hd-css';
     s.textContent = '#ds-hd{display:grid;gap:14px;margin:14px 0 6px}#ds-hd .hd-l,#ds-hd .hd-r{display:flex;flex-direction:column;gap:14px;min-width:0}'
       + '@media (min-width:960px){#ds-hd{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:stretch;gap:22px}}'
-      + '@media (max-width:959px){#ds-hd .hd-l,#ds-hd .hd-r{display:contents}#ds-hd #ds-ws-cred{order:1}#ds-hd #ds-ws-pick,#ds-hd #ds-ws-home{order:2}#ds-hd #ds-cal{order:3}#ds-hd #ds-hd-day{order:4}#ds-hd #ds-hd-memo{order:5}}'
+      /* 휴대폰(v3.42.0, 대표 지시): 쪽마다 오른쪽→왼쪽으로 넘기는 다이어리. 1쪽 공방·메모지, 2쪽 달력, 3쪽 그날의 한 장 */
       + '#ds-hd #ds-ws-home,#ds-hd #ds-ws-pick,#ds-hd #ds-cal{margin:0!important}#ds-hd #ds-ws-cred{margin:0}'
       + '#ds-hd #ds-cal .mg .n,#ds-hd #ds-cal .ch b,#ds-hd-day h2,#ds-hd-day .ln,#ds-hd-memo .nt{font-family:"Hi Melody",var(--font,inherit)}'
       + '#ds-hd #ds-cal .ch b{font-size:22px;font-weight:400}#ds-hd #ds-cal .mg .n{font-size:18px;font-weight:400}'
@@ -55,7 +55,16 @@
       + '#ds-hd{--cv:linear-gradient(135deg,#3A3742,#2B2930 55%);--pp:radial-gradient(var(--hair) 1px,transparent 1.3px) 0 0/18px 18px,var(--bg);position:relative;isolation:isolate;background:var(--cv);padding:16px;border-radius:26px;box-shadow:0 22px 44px -22px rgba(0,0,0,.65),inset 0 0 0 1px rgba(255,255,255,.08)}'
       + '#ds-hd::before{content:"";position:absolute;inset:14px;border-radius:14px;background:var(--pp);z-index:-1;box-shadow:0 1px 0 rgba(255,255,255,.05),0 6px 14px -6px rgba(0,0,0,.5)}'
       + '#ds-hd::after{content:"";position:absolute;left:44px;right:44px;top:6px;height:20px;background:radial-gradient(circle at 50% 50%,transparent 3.5px,#D9D6E2 4px,#8E8BA0 6px,transparent 6.6px) 0 0/34px 20px repeat-x;pointer-events:none}'
-      + '@media (max-width:959px){#ds-hd{padding:26px 14px 16px}}'
+      + '@media (max-width:959px){#ds-hd{display:grid;grid-auto-flow:column;grid-auto-columns:100%;gap:0;align-items:start;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;padding:28px 12px 14px;perspective:1600px;transition:height .35s ease;background:radial-gradient(circle at 50% 50%,transparent 3.5px,#D9D6E2 4px,#8E8BA0 6px,transparent 6.6px) 26px 6px/34px 20px repeat-x,var(--cv)}'
+      + '#ds-hd::-webkit-scrollbar{display:none}#ds-hd::before,#ds-hd::after{display:none}#ds-hd .hd-r{display:contents}'
+      + '#ds-hd .hd-l,#ds-hd #ds-cal,#ds-hd #ds-hd-day{scroll-snap-align:start;scroll-snap-stop:always;min-width:0;background:var(--pp);border:0;border-radius:5px 14px 14px 5px;padding:14px 12px;box-shadow:inset 12px 0 14px -12px rgba(0,0,0,.5),0 4px 12px -6px rgba(0,0,0,.5);transform-origin:0 50%;backface-visibility:hidden}'
+      + '#ds-hd .hd-l{display:flex;flex-direction:column;gap:14px}#ds-hd #ds-hd-day{padding-top:26px}}'
+      + '#ds-hd-nav{display:none}@media (max-width:959px){#ds-hd-box{position:relative}#ds-hd-nav{display:flex;align-items:center;justify-content:center;gap:6px;margin:10px 0 0}#ds-hd-nav button{min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--hair2);background:none;color:var(--white);font:inherit;font-size:18px;cursor:pointer}#ds-hd-nav button:disabled{opacity:.35;cursor:default}'
+      + '#ds-hd-nav .dt{display:flex;gap:4px}#ds-hd-nav .dt button{min-width:0;width:auto;padding:0 10px;font-size:12px;font-weight:600;color:var(--mid);border-color:transparent}#ds-hd-nav .dt button[aria-current=true]{color:var(--white);border-color:var(--os-accent,var(--white))}}'
+      + '#ds-hd-guide{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;border-radius:26px;background:color-mix(in srgb,var(--bg,#0A0A0B) 78%,transparent);color:var(--white)}#ds-hd-guide b{font-size:17px}#ds-hd-guide p{margin:0;font-size:13.5px;color:var(--mid);line-height:1.6}'
+      + '#ds-hd-guide .hand{position:relative;width:180px;height:70px}#ds-hd-guide .hand svg{position:absolute;left:110px;top:6px;width:44px;height:52px;animation:dsHand 1.8s cubic-bezier(.45,.05,.35,1) infinite}#ds-hd-guide .hand i{position:absolute;left:30px;right:30px;top:58px;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--os-accent,var(--white)),transparent);transform-origin:100% 50%;animation:dsTrail 1.8s cubic-bezier(.45,.05,.35,1) infinite}'
+      + '@keyframes dsHand{0%{transform:translateX(0);opacity:0}12%{opacity:1}70%{transform:translateX(-90px);opacity:1}100%{transform:translateX(-90px);opacity:0}}@keyframes dsTrail{0%,12%{transform:scaleX(0)}70%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}'
+      + '#ds-hd-guide button{min-height:46px;padding:0 22px;border-radius:12px;border:0;background:var(--os-accent,var(--white));color:var(--coal);font:inherit;font-weight:800;cursor:pointer}@media (prefers-reduced-motion:reduce){#ds-hd-guide .hand svg,#ds-hd-guide .hand i{animation:none}}'
       + '@media (min-width:960px){#ds-hd{gap:0;padding:18px}#ds-hd::before{display:none}#ds-hd .hd-l,#ds-hd .hd-r{background:var(--pp);padding:20px 22px 22px}#ds-hd .hd-l{border-radius:14px 4px 4px 14px;box-shadow:inset -16px 0 20px -16px rgba(0,0,0,.5)}#ds-hd .hd-r{border-radius:4px 14px 14px 4px;box-shadow:inset 16px 0 20px -16px rgba(0,0,0,.5)}'
       + '#ds-hd::after{left:calc(18px + (100% - 36px) / 2.15);right:auto;top:44px;bottom:44px;width:24px;height:auto;transform:translateX(-50%);background:radial-gradient(circle at 50% 50%,transparent 3.5px,#D9D6E2 4px,#8E8BA0 6px,transparent 6.6px) 0 0/24px 38px repeat-y}}';
     document.head.appendChild(s);
@@ -67,9 +76,11 @@
     css();
     var hd = $('ds-hd');
     if (!hd) {
-      hd = document.createElement('section'); hd.id = 'ds-hd'; hd.setAttribute('aria-label', '내 공방과 다이어리');
+      hd = document.createElement('section'); hd.id = 'ds-hd'; hd.setAttribute('aria-label', '내 공방과 D/ARY');
       hd.innerHTML = '<div class="hd-l"><div id="ds-hd-memo" data-ds-new="2026-11-15"></div></div><div class="hd-r"><div id="ds-hd-day" aria-live="polite" data-ds-new="2026-11-15"></div></div>';
-      var hero = document.querySelector('.os-hero'); if (hero && hero.parentNode) hero.parentNode.insertBefore(hd, hero.nextSibling); else dock.parentNode.insertBefore(hd, dock);
+      var box = document.createElement('div'); box.id = 'ds-hd-box'; box.appendChild(hd);
+      var hero = document.querySelector('.os-hero'); if (hero && hero.parentNode) hero.parentNode.insertBefore(box, hero.nextSibling); else dock.parentNode.insertBefore(box, dock);
+      pager(hd, box);
     }
     var r = hd.querySelector('.hd-r'); if (cal.parentNode !== r) r.insertBefore(cal, r.firstChild);
     cal.classList.remove('ds-cal-away', 'ds-cal-sheet');
@@ -78,6 +89,52 @@
     tools();
     return true;
   }
+  /* ---------- 휴대폰: 쪽 넘기기(v3.42.0, 대표 지시) ----------
+     · 오른쪽에서 왼쪽으로 밀면 다음 쪽. 넘어가는 쪽은 왼쪽 가장자리(책등)를 축으로 접히듯 돌아갑니다(움직임 줄이기 설정이면 미끄러지기만).
+     · 쪽 높이에 맞춰 책 높이가 바뀝니다. 아래 단추(이전·쪽 이름·다음)로도 넘길 수 있습니다. 처음 한 번 넘기는 법을 그림으로 알려 드립니다. */
+  var PG = ['공방', '달력', '그날의 한 장'];
+  function mobile() { try { return window.matchMedia('(max-width:959px)').matches; } catch (e) { return false; } }
+  function calm() { try { return window.matchMedia('(prefers-reduced-motion:reduce)').matches; } catch (e) { return false; } }
+  function pages(hd) { return [hd.querySelector('.hd-l'), $('ds-cal'), $('ds-hd-day')].filter(Boolean); }
+  function pager(hd, box) {
+    var nav = document.createElement('div'); nav.id = 'ds-hd-nav'; nav.setAttribute('role', 'group'); nav.setAttribute('aria-label', 'D/ARY 쪽 넘기기');
+    nav.innerHTML = '<button type="button" data-pg="-1" aria-label="이전 쪽">‹</button><span class="dt">' + PG.map(function (n, i) { return '<button type="button" data-go="' + i + '">' + n + '</button>'; }).join('') + '</span><button type="button" data-pg="1" aria-label="다음 쪽">›</button>';
+    box.appendChild(nav);
+    var cur = 0, raf = 0;
+    function w() { var cs = getComputedStyle(hd); return hd.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); }
+    function go(i) { var ps = pages(hd); i = Math.max(0, Math.min(ps.length - 1, i)); hd.scrollTo({ left: i * w(), behavior: calm() ? 'auto' : 'smooth' }); }
+    function fit() {
+      var ps = pages(hd);
+      if (!mobile()) { hd.style.height = ''; ps.forEach(function (p) { p.style.transform = ''; p.style.filter = ''; }); return; }
+      var x = hd.scrollLeft / Math.max(1, w()), i = Math.round(x), p = ps[i]; if (!p) return;
+      if (i !== cur) { cur = i; }
+      var cs = getComputedStyle(hd); hd.style.height = (p.offsetHeight + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom)) + 'px';
+      [].forEach.call(nav.querySelectorAll('[data-go]'), function (b, k) { b.setAttribute('aria-current', String(k === cur)); });
+      nav.querySelector('[data-pg="-1"]').disabled = cur === 0; nav.querySelector('[data-pg="1"]').disabled = cur >= ps.length - 1;
+      if (calm()) return;
+      ps.forEach(function (pg, k) {
+        var d = k - x;   /* 0 = 지금 쪽, 음수 = 넘어가는 쪽, 양수 = 다음 쪽 */
+        if (d < 0 && d > -1) { pg.style.transform = 'rotateY(' + (-d * 62).toFixed(1) + 'deg)'; pg.style.filter = 'brightness(' + (1 + d * 0.45).toFixed(2) + ')'; }
+        else if (d > 0 && d < 1) { pg.style.transform = 'scale(' + (1 - d * 0.04).toFixed(3) + ')'; pg.style.filter = 'brightness(' + (1 - d * 0.25).toFixed(2) + ')'; }
+        else { pg.style.transform = ''; pg.style.filter = ''; }
+      });
+    }
+    hd.addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; fit(); }); }, { passive: true });
+    window.addEventListener('resize', fit);
+    if (window.ResizeObserver) { var ro = new ResizeObserver(function () { fit(); }); setTimeout(function () { pages(hd).forEach(function (p) { ro.observe(p); }); }, 600); }
+    nav.addEventListener('click', function (e) { var b = e.target.closest('[data-pg]'); if (b) return go(cur + +b.getAttribute('data-pg')); var g = e.target.closest('[data-go]'); if (g) go(+g.getAttribute('data-go')); });
+    hd.addEventListener('keydown', function (e) { if (!mobile() || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return; if (e.key === 'PageDown') { e.preventDefault(); go(cur + 1); } if (e.key === 'PageUp') { e.preventDefault(); go(cur - 1); } });
+    setTimeout(fit, 300); setTimeout(fit, 1500);
+    /* 처음 한 번: 넘기는 법 안내(그림) */
+    var seen = null; try { seen = localStorage.getItem('ds.dary.swipe'); } catch (e) {}
+    if (!seen && mobile()) setTimeout(function () {
+      var g = document.createElement('div'); g.id = 'ds-hd-guide'; g.setAttribute('role', 'dialog'); g.setAttribute('aria-label', 'D/ARY 넘기는 법');
+      g.innerHTML = '<div class="hand" aria-hidden="true"><i></i><svg viewBox="0 0 22 26"><path d="M8 2.5a1.8 1.8 0 0 1 3.6 0V11l6.2 1.3a2.4 2.4 0 0 1 1.9 2.6l-.8 6.4A4 4 0 0 1 15 25H10a4 4 0 0 1-3.2-1.6L2.4 17.6a1.9 1.9 0 0 1 2.9-2.4L8 17.6z" fill="#F4F3EF" stroke="#0A0A0B" stroke-width="1"/></svg></div><b>D/ARY는 옆으로 넘깁니다</b><p>오른쪽에서 왼쪽으로 밀면 다음 쪽(달력 · 그날의 한 장)이 나옵니다.<br>아래 단추로도 넘길 수 있습니다.</p><button type="button">알겠습니다</button>';
+      box.appendChild(g); var b = g.querySelector('button'); b.focus({ preventScroll: true });
+      b.addEventListener('click', function () { g.remove(); try { localStorage.setItem('ds.dary.swipe', '1'); } catch (e) {} if (!calm()) { go(1); setTimeout(function () { go(0); }, 900); } });
+    }, 900);
+  }
+
   /* 팩스 옆 방명록·상점(대표 지시 2026-11-15) */
   function tools() {
     var ws = $('ds-ws-home'); if (!ws || $('ds-hd-tools') || !$('ds-fax-dev')) return;
@@ -128,7 +185,7 @@
         + '<p class="ln' + (ln ? '' : ' em') + '">' + (ln ? esc(ln) : (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + WD[d.getDay()] + ')에 남긴 한 줄이 아직 없습니다') + '</p>'
         + (decoCol ? '<div class="dk">' + rest.map(function (k) { var it = C.BY[k]; return '<img alt="' + esc(it ? it.n : '') + '" src="' + C.dkUrl(k) + '">'; }).join('') + '<button type="button" data-pk="1">' + (ds.length ? '다꾸 바꾸기' : '스티커 붙이기') + '</button></div>' : '')
         + '<form autocomplete="off"><label for="ds-hd-in">이날의 한 줄</label><div class="rw"><input id="ds-hd-in" maxlength="300" placeholder="예: 저녁 산책 20분" value="' + esc(ln) + '"><button type="submit" class="pri">적기</button></div></form>'
-        + '<div class="ft"><a class="b" href="/diary/">다이어리 열기</a>' + (coverOk ? '<button type="button" data-cv="1">표지 바꾸기</button>' : '') + '<a class="b" href="/workshop/?tab=shop&amp;cat=dk">다꾸 상점</a></div>';
+        + '<div class="ft"><a class="b" href="/diary/">D/ARY 열기</a>' + (coverOk ? '<button type="button" data-cv="1">표지 바꾸기</button>' : '') + '<a class="b" href="/workshop/?tab=shop&amp;cat=dk">다꾸 상점</a></div>';
     });
   }
   function saveLine(v) {
@@ -191,10 +248,10 @@
     Promise.all([myOwned(), new Promise(function (ok) { cat(ok); })]).then(function (a) {
       var own = a[0] || {}, C = a[1], all = C.ITEMS.filter(function (d) { return d.c === 'dk' && d.cv; }), cur = coverKey || 'dk_cover_basic', pick = cur;
       var mine = all.filter(function (d) { return !d.p || (own[d.k] | 0) > 0; }), not = all.filter(function (d) { return d.p && !((own[d.k] | 0) > 0); });
-      var ov = document.createElement('div'); ov.id = 'ds-hd-pk'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', '다이어리 표지 고르기');
+      var ov = document.createElement('div'); ov.id = 'ds-hd-pk'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'D/ARY 표지 고르기');
       function card(d, lk) { return '<button type="button" data-k="' + d.k + '"' + (lk ? ' class="lk" data-lk="1"' : ' aria-pressed="' + (pick === d.k) + '"') + '><img alt="" src="' + C.dkUrl(d.k) + '">' + esc(d.n.replace(/ 표지$/, '')) + (lk ? '<em>' + d.p.toLocaleString('ko-KR') + ' 크레딧</em>' : '') + '</button>'; }
       function draw() {
-        ov.innerHTML = '<div class="c"><h3>다이어리 표지</h3><p>다이어리를 감싸는 표지를 고릅니다. 누르면 바로 미리 보입니다.</p><h4>내 표지</h4><div class="g">' + mine.map(function (d) { return card(d, false); }).join('') + '</div>'
+        ov.innerHTML = '<div class="c"><h3>D/ARY 표지</h3><p>D/ARY를 감싸는 표지를 고릅니다. 누르면 바로 미리 보입니다.</p><h4>내 표지</h4><div class="g">' + mine.map(function (d) { return card(d, false); }).join('') + '</div>'
           + (not.length ? '<h4>상점에서 받을 수 있는 표지</h4><div class="g">' + not.map(function (d) { return card(d, true); }).join('') + '</div><p style="margin-top:8px">크레딧은 기록을 모으면 받는 무상 적립금입니다. 기준은 이용약관을 따르며 바뀔 수 있습니다.</p>' : '')
           + '<div class="r"><button type="button" data-x="1">닫기</button><button type="button" class="pri" data-ok="1">이 표지로</button></div></div>';
       }

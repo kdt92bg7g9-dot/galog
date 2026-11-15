@@ -79,7 +79,7 @@ ol.pr li p{color:#4A4946;font-size:14.5px}
 .sw .chip{height:110px;border:1px solid var(--hair)}
 .sw b{display:block;margin-top:10px;font-size:14px}
 .sw span{font-family:'Space Mono',monospace;font-size:12.5px;color:var(--mid)}
-.holo-wrap{margin-top:36px;display:grid;grid-template-columns:minmax(220px,340px) 1fr;gap:28px;align-items:center}
+.holo-wrap{margin-top:36px;display:grid;grid-template-columns:minmax(220px,340px) 1fr;gap:28px;align-items:center}.holo-wrap.one{grid-template-columns:1fr;max-width:760px}
 .holo-stage{background:var(--dark);border:1px solid var(--dark);display:flex;align-items:center;justify-content:center;aspect-ratio:1/1}
 .holo-slash{position:relative;width:34%;aspect-ratio:44/100;clip-path:polygon(63.64% 0,100% 0,36.36% 100%,0 100%);background:#C3B4F2;transform:perspective(520px) rotateY(var(--ry,0deg));transition:transform .08s linear}
 .holo-slash::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,0) 35%,rgba(255,255,255,.55) 50%,rgba(255,255,255,0) 65%);background-size:100% 300%;background-position:50% var(--sy,50%);opacity:var(--so,0)}
@@ -395,16 +395,7 @@ html[data-ds-theme="dark"] .rule{border-left-color:var(--lav)}
       <div class="sw"><div class="chip" style="background:#C3B4F2"></div><b>Temper Violet</b><span>#C3B4F2 · '/'와 강조 한 곳</span></div>
       <div class="sw"><div class="chip" style="background:#6E58B8"></div><b>Temper Violet Deep</b><span>#6E58B8 · 밝은 배경</span></div>
     </div>
-    <div class="holo-wrap">
-      <div>
-        <div class="holo-stage" role="img" aria-label="기울이는 각도에 따라 색이 나타나는 홀로그램 '/'"><div class="holo-slash" id="holo-slash"></div></div>
-        <div class="holo-ctl">
-          <input id="holo-range" type="range" min="-100" max="100" value="0" step="1" aria-label="회전 각도 (-180°~180°)">
-          <div class="lb"><span>← 왼쪽으로 돌리기</span><span id="holo-ang">정면</span><span>오른쪽으로 돌리기 →</span></div>
-        </div>
-        <div style="text-align:center"><button id="holo-play" type="button">▶ 한 바퀴 돌려 보기</button></div>
-        <p id="holo-note">정면 — 은빛입니다. 빛이 나뉘지 않고 그대로 반사됩니다.</p>
-      </div>
+    <div class="holo-wrap one">
       <div>
         <p class="kicker" style="margin-bottom:10px">Color — 장인의 색</p>
         <h3 style="margin-bottom:12px">옛 장인들은 다루는 재료의 색으로 이름이 갈렸습니다</h3>
@@ -416,8 +407,6 @@ html[data-ds-theme="dark"] .rule{border-left-color:var(--lav)}
         <p style="font-size:12.5px;color:var(--mid);margin:0 0 14px">blacksmith·whitesmith·silversmith·goldsmith·coppersmith는 실제로 쓰이던 장인 이름입니다. 나머지 여섯은 같은 방식으로 DATASMITH가 지은 이름입니다.</p>
         <p class="kicker" style="margin:0 0 8px">왜 이 색인가</p>
         <p style="font-size:14.5px;color:var(--ink2);margin:0">대장장이는 다듬은 쇠를 다시 불에 데우며, 표면에 올라오는 색을 보고 불을 멈춥니다. 280°C, 쇠가 단단하면서도 부러지지 않게 되는 지점에서 바이올렛이 올라옵니다. DATASMITH의 색은 그 바이올렛을 밝힌 <b>Temper Violet</b>입니다. 단단하게 다듬되, 가볍고 편안하게 건넵니다.</p>
-        <div class="holo-ring" aria-hidden="true"><i style="background:#F0A58F" title="Workout"></i><i style="background:#E8B04B" title="Business"></i><i style="background:#C0CE7A" title="CV"></i><i style="background:#7FD1B9" title="Pet"></i><i style="background:#8FBFE3" title="Asset"></i><i style="background:#D79AAE" title="Envelope"></i></div>
-        <p class="holo-note">왼쪽 '/'는 인쇄물에 찍는 홀로그램 박입니다. 돌려 보면 각도마다 다른 색이 보입니다.</p>
       </div>
     </div>
     <div class="pen-wrap" data-ds-new="2026-11-15">
@@ -460,52 +449,10 @@ html[data-ds-theme="dark"] .rule{border-left-color:var(--lav)}
     <p style="font-size:12.5px;color:var(--mid);margin:16px 0 0;line-height:1.8">근거: blacksmith의 black은 쇠(검은 금속)와 주석(흰 금속)을 구분한 데서 나왔습니다(Merriam-Webster). smith는 '숙련된 장인'을 뜻하는 옛 게르만어에서 왔습니다(Etymonline). goldsmith는 gold + smith입니다. 닦은 쇠를 다시 데우면 표면이 짚색 → 갈색 → 보라 → 바이올렛 → 파랑으로 변하고, 공구강 뜨임 온도표는 280°C를 Violet으로 적습니다. 실제 쇠 표면의 바이올렛은 훨씬 어둡고, Temper Violet은 같은 색 계열(색상각 약 255°)을 화면에 맞게 밝힌 색입니다. 서비스 색의 의미는 색에서 떠오르는 인상을 담은 브랜드 해석입니다.</p>
     <div class="tw" style="margin-top:22px"><table class="bt"><tr><th>쓰는 곳</th><th>표현</th></tr>
       <tr><td>공식 로고 · 일반 인쇄 · 문서 · 작은 화면</td><td>Temper Violet 단색 (어두운 배경 #C3B4F2 · 밝은 배경 #6E58B8)</td></tr>
-      <tr><td>박 인쇄 · 패키지</td><td>'/'만 홀로그램박 — 실버 베이스, 무패턴</td></tr>
+      <tr><td>박 인쇄 · 패키지</td><td>'/'만 Temper Violet 한 가지 색(별색)</td></tr>
       <tr><td>웹 · 앱 화면 위쪽 로고</td><td>'/'가 펜처럼 기울어 물결 한 줄(~)을 쓰고 제자리로 돌아옴 — Temper Violet 단색</td></tr>
       <tr><td>각 서비스 안</td><td>그 서비스의 색</td></tr>
     </table></div>
-    <script>
-    (function(){
-      var el=document.getElementById('holo-slash'),r=document.getElementById('holo-range'),ang=document.getElementById('holo-ang'),note=document.getElementById('holo-note'),btn=document.getElementById('holo-play');
-      if(!el||!r)return;
-      // 회절: 기울기가 커질수록 파장이 긴 색이 나타남 — 보라 → 파랑 → 초록 → 노랑 → 빨강
-      var sp=[[138,107,232],[91,141,239],[64,196,214],[96,206,120],[236,214,74],[244,150,64],[232,80,72]];
-      var silver=[201,203,208];
-      function mix(a,b,t){return [0,1,2].map(function(k){return Math.round(a[k]+(b[k]-a[k])*t)});}
-      function spec(t){t=Math.max(0,Math.min(1,t))*(sp.length-1);var i=Math.min(sp.length-2,Math.floor(t));return mix(sp[i],sp[i+1],t-i);}
-      function css(c){return 'rgb('+c.join(',')+')';}
-      // v: -100..100 → -180°..180° (한 바퀴). 90°를 넘으면 뒤집혀 '\'로 보입니다.
-      function draw(v,deg){
-        if(deg===undefined)deg=v*1.8;
-        var rad=deg*Math.PI/180,t0=Math.abs(Math.sin(rad));
-        el.style.setProperty('--ry',deg.toFixed(1)+'deg');
-        var nd=((Math.round(deg)%360)+360)%360;
-        if(t0<0.04){el.style.background='linear-gradient(160deg,#B9BCC2,#E4E6EA 50%,#B9BCC2)';el.style.setProperty('--so',0);
-          ang.textContent=nd===0?'정면':nd+'°';note.textContent=nd===0?'정면 — 은빛입니다. 빛이 나뉘지 않고 그대로 반사됩니다.':'반 바퀴 — 뒤집힌 \\ 도 정면에서는 은빛입니다.';return;}
-        var t=Math.pow((t0-0.04)/0.96,1.6),w=Math.min(1,t0*3),st=[];
-        for(var i=0;i<=6;i++){var c=spec(t-0.12+0.24*i/6);st.push(css(mix(silver,c,w))+' '+Math.round(i/6*100)+'%');}
-        el.style.background='linear-gradient(160deg,'+st.join(',')+')';
-        el.style.setProperty('--sy',(50-Math.sin(rad)*50).toFixed(0)+'%');
-        el.style.setProperty('--so',(Math.min(1,t0*1.4)*0.6).toFixed(2));
-        ang.textContent=nd+'°';
-        note.textContent=t<0.18?'살짝 기울임 — 은빛 위로 푸른 보라가 가장 먼저 번집니다.':t<0.55?'더 기울임 — 파랑, 초록 순서로 색이 나타납니다.':'많이 기울임 — 노랑, 빨강까지. 각도마다 다른 색이 보입니다.';
-      }
-      r.addEventListener('input',function(){stop();var v=+r.value;if(Math.abs(v)<3){v=0;}draw(v);});
-      r.addEventListener('change',function(){if(Math.abs(+r.value)<3){r.value=0;draw(0);}});
-      r.addEventListener('dblclick',function(){r.value=0;draw(0);});
-      var raf=0;function stop(){if(raf){cancelAnimationFrame(raf);raf=0;btn.textContent='▶ 한 바퀴 돌려 보기';}}
-      btn.addEventListener('click',function(){
-        if(raf){stop();return;}
-        var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if(reduce){r.value=-17;draw(-17);return;}
-        btn.textContent='■ 멈추기';var t0=null,D=6000;
-        (function step(ts){if(t0===null)t0=ts;var p=Math.min(1,(ts-t0)/D),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2,deg=e*360;
-          var v=Math.round(((deg+180)%360)-180)/1.8;r.value=Math.round(v);draw(0,deg);
-          if(p<1)raf=requestAnimationFrame(step);else{raf=0;r.value=0;draw(0);btn.textContent='▶ 다시 돌려 보기';}})(performance.now());
-      });
-      draw(0);
-    })();
-    </script>
     <div class="type">
       <div class="t"><p class="s" style="font-family:'Space Grotesk',sans-serif;font-weight:700">Space Grotesk</p><p class="cap" style="color:var(--mid);font-size:13px">제목·라벨, 안내 문구 (국문 Noto Sans KR)</p></div>
       <div class="t"><p class="s mono">Space Mono</p><p class="cap" style="color:var(--mid);font-size:13px">데이터 서체 — 수치, 코드, 연락처</p></div>
@@ -525,7 +472,7 @@ html[data-ds-theme="dark"] .rule{border-left-color:var(--lav)}
       </ul></div>
       <div><h3 style="margin-bottom:14px">이렇게 쓰지 않습니다</h3><ul class="do no">
         <li>글자에 색을 넣거나 '/' 외의 곳을 강조하지 않습니다.</li>
-        <li>늘리거나 기울이거나, 그림자·그라데이션을 넣지 않습니다. 단, '/'의 홀로그램 표현(박 인쇄, 영상에서 기울며 색이 나타났다가 Temper Violet으로 돌아오는 연출)은 예외입니다.</li>
+        <li>늘리거나 기울이거나, 그림자·그라데이션을 넣지 않습니다. 단, '/'가 펜처럼 기울어 물결을 쓰고 돌아오는 홈 로고 움직임은 예외입니다.</li>
         <li>다른 서체로 다시 쓰지 않습니다. 항상 원본 파일을 씁니다.</li>
       </ul></div>
     </div>

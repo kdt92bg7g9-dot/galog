@@ -313,13 +313,14 @@ button,[data-act],.stp input{touch-action:manipulation;-webkit-tap-highlight-col
 .exst b{font-size:17px;color:var(--ink)}
 .exst .on{border-color:var(--gold);color:var(--ink)}.exst .on b{color:var(--gold)}
 
-/* 완료 원의 테두리: 홀로그램 색이 천천히 도는 림(명함의 '/' 홀로그램박과 같은 색 흐름). 움직임 줄이기 설정이면 멈춘 채로 보입니다 */
+/* 완료 원의 테두리(v3.42.0): 홈 로고의 펜처럼 원이 한 바퀴 그려집니다(예전 홀로그램 대신). 움직임 줄이기 설정이면 다 그려진 채로 보입니다 */
+@property --bdp{syntax:'<percentage>';inherits:false;initial-value:100%}
 .bigdone{border-color:transparent}
-.bigdone::before{content:"";position:absolute;inset:-6px;border-radius:50%;padding:6px;pointer-events:none;
-  background:conic-gradient(from 0deg,#E9E7F5,#C3B4F2,#9FD8F5,#A8EBD2,#F6E3A6,#F7B8A6,#F2A9D0,#C3B4F2,#E9E7F5);
+.bigdone::before{content:"";position:absolute;inset:-6px;border-radius:50%;padding:4px;pointer-events:none;
+  background:conic-gradient(from -90deg,var(--gold) var(--bdp),transparent 0);
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
-  animation:bdholo 5s linear infinite}
-@keyframes bdholo{to{transform:rotate(360deg)}}
+  animation:bdpen 1.4s cubic-bezier(.45,.05,.35,1) both}
+@keyframes bdpen{from{--bdp:0%}to{--bdp:100%}}
 @media (prefers-reduced-motion:reduce){.bigdone::before{animation:none}}
 
 /* 코치(참고용 추천) 카드 */

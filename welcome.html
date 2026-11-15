@@ -359,16 +359,17 @@ details p{padding:0 0 22px;color:var(--soft);font-size:15.5px}
 .dif-c b{display:block;font-size:15.5px;font-weight:800;letter-spacing:-.02em;color:var(--white)}
 .dif-c p{margin:4px 0 0;font-size:13.5px;line-height:1.55;color:var(--soft)}
 @media (max-width:640px){.dif{grid-template-columns:1fr}.dif-h{font-size:18px;margin-top:34px}}
-/* 「즐겁게」 홀로그램 글자(v3.22.0): 서비스 색이 흐르며 빛이 스쳐 지나갑니다. 누르면 공방 소개로 */
-.hero h1 .holo{position:relative;display:inline-block;color:transparent;text-decoration:none;background-image:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.85) 50%,transparent 60%),linear-gradient(100deg,var(--asset),var(--lav),var(--pet),var(--wk),var(--envelope),var(--biz),var(--asset));background-size:250% 100%,300% 100%;background-repeat:no-repeat,repeat;-webkit-background-clip:text;background-clip:text;animation:holo 5s linear infinite;cursor:pointer;filter:drop-shadow(0 0 14px rgba(195,180,242,.28))}
-.hero h1 .holo:hover,.hero h1 .holo:focus-visible{filter:drop-shadow(0 0 22px rgba(195,180,242,.5))}
+/* 「즐겁게」「단 한 줄로」(v3.42.0): 홈 로고의 펜처럼, 글자 아래에 물결 한 줄이 써집니다(예전 홀로그램 대신). 누르면 공방 소개로 */
+.hero h1 .holo{position:relative;display:inline-block;color:var(--lav);text-decoration:none;cursor:pointer}
+.hero h1 .holo::after{content:"";position:absolute;left:-2%;right:-2%;bottom:-.12em;height:.32em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M2 7 q7.5 -6 15 0 t15 0 t15 0 t15 0 t15 0 t15 0 t15 0 t13 0' fill='none' stroke='%23C3B4F2' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;clip-path:inset(0 100% 0 0);animation:holo 5s cubic-bezier(.45,.05,.35,1) infinite}
+.hero h1 .holo:hover,.hero h1 .holo:focus-visible{filter:drop-shadow(0 0 18px rgba(195,180,242,.45))}
 .hero h1 .holo:focus-visible{outline:2px solid var(--lav);outline-offset:6px;border-radius:6px}
-@keyframes holo{0%{background-position:170% 0,0 0}45%{background-position:-70% 0,135% 0}100%{background-position:-70% 0,300% 0}}
-@media (prefers-reduced-motion:reduce){.hero h1 .holo{animation:none}}
+@keyframes holo{0%,8%{clip-path:inset(0 100% 0 0);opacity:1}45%,82%{clip-path:inset(0 0 0 0);opacity:1}100%{clip-path:inset(0 0 0 0);opacity:0}}
+@media (prefers-reduced-motion:reduce){.hero h1 .holo::after{animation:none;clip-path:none}}
 #workshop.flash .wsx-stage{animation:wsxFlash 1.4s ease-out}
 @keyframes wsxFlash{0%{box-shadow:0 0 0 0 rgba(195,180,242,.55)}100%{box-shadow:0 0 0 18px rgba(195,180,242,0)}}
 /* 단 한 줄로(v3.33.2) */
-.hero h1 .holo.one{animation-delay:1.2s}
+.hero h1 .holo.one::after{animation-delay:1.2s}
 #oneline{padding-top:56px}
 #oneline .ol-h{text-align:center;max-width:640px;margin:0 auto 26px}#oneline .ol-h h2{margin-top:10px}#oneline .ol-h .lead{display:block!important;margin-top:12px;color:var(--soft);font-size:16px;line-height:1.7}
 .ol-demo{max-width:620px;margin:0 auto;padding:20px;border:1px solid var(--hair);border-radius:22px;background:var(--coal)}

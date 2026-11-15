@@ -7,7 +7,7 @@
 (function () {
   'use strict';
   if (!/^\/(index\.html)?$/.test(location.pathname) || window.__dsWsHome) return; window.__dsWsHome = 1;
-  var NAMES = { asset: '가계부', pet: '반려동물', cv: '이력서', workout: '운동', envelope: '경조사', business: '매출·손익', pc: '내 컴퓨터', cal: '캘린더', community: '커뮤니티', memo: '메모판', diary: '다이어리' };
+  var NAMES = { asset: '가계부', pet: '반려동물', cv: '이력서', workout: '운동', envelope: '경조사', business: '매출·손익', pc: '내 컴퓨터', cal: '캘린더', community: '커뮤니티', memo: '메모판', diary: 'D/ARY' };
   var SIX = ['asset', 'pet', 'cv', 'workout', 'envelope', 'business'];
   /* 점 색: 서비스 대표색(브랜드 표와 같음) · 공방 고정 물건은 DATASMITH 보라 · 메모지는 종이 노랑 */
   var DOT = { asset: '#8FBFE3', pet: '#7FD1B9', cv: '#C0CE7A', workout: '#F0A58F', envelope: '#D79AAE', business: '#E8B04B', cal: '#C3B4F2', community: '#C3B4F2', diary: '#C3B4F2', pc: '#C3B4F2', memo: '#F7E08A' };

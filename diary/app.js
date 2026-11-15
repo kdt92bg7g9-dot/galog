@@ -23,8 +23,8 @@
   function missing(err) { return err && /ds_diary|ds_diary_range|remind_at|color|schema cache|PGRST20[25]|does not exist|42883|42703/i.test(String(err.message || '') + ' ' + String(err.code || '')); }
 
   function shell() {
-    return '<div class="dy-top"><h1>' + (S.tab === 'memo' ? '메모지' : '다이어리') + '</h1><a class="dy-btn" href="/" style="display:inline-flex;align-items:center;text-decoration:none">홈</a></div>'
-      + '<div class="dy-tabs" role="tablist"><button type="button" role="tab" data-tab="diary" aria-selected="' + (S.tab === 'diary') + '">다이어리</button><button type="button" role="tab" data-tab="memo" aria-selected="' + (S.tab === 'memo') + '">메모지</button></div>'
+    return '<div class="dy-top"><h1>' + (S.tab === 'memo' ? '메모지' : 'D/ARY') + '</h1><a class="dy-btn" href="/" style="display:inline-flex;align-items:center;text-decoration:none">홈</a></div>'
+      + '<div class="dy-tabs" role="tablist"><button type="button" role="tab" data-tab="diary" aria-selected="' + (S.tab === 'diary') + '">D/ARY</button><button type="button" role="tab" data-tab="memo" aria-selected="' + (S.tab === 'memo') + '">메모지</button></div>'
       + '<p class="dy-note" id="dy-msg" role="status" aria-live="polite"></p><div id="dy-body"></div>';
   }
   /* 홈 「한 줄로 바로 적기」에서 넘어온 한 줄(2026-11-15): 오늘의 한 장 칸을 채우고, 기분 낱말이 있으면 기분도 골라 둡니다. 저장은 이용자가 누릅니다 */
