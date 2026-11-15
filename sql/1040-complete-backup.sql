@@ -30,6 +30,7 @@ declare
     'moapet.walk_links','(requester = $1 or addressee = $1)',
     'moapet.walk_messages','(sender = $1 or link_id in (select id from moapet.walk_links where requester = $1 or addressee = $1))',
     'moapet.walk_reports','reporter = $1', 'moapet.walk_parties','leader = $1', 'moapet.walk_party_posts','author = $1',
+    'public.ds_referrals','invitee = $1',   -- 친구 추천(1163): 내가 추천 코드로 가입한 기록만(내가 추천한 분의 기록은 그분 것)
     'public.wk_reports','reporter = $1', 'public.wk_party_cheers','(from_id = $1 or to_id = $1)',
     'public.ds_links','(user_a = $1 or user_b = $1)');
 begin
