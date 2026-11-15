@@ -1,3 +1,10 @@
+## v3.42.1 — 운영에서 D/ARY 되돌림(스테이징에서만 검증) (2026-11-15)
+
+- 대표 지시: v3.40.0~v3.42.0 의 D/ARY(홈 다이어리 책·쪽 넘기기·그날의 한 장·다꾸 아이템·표지·팩스 옆 상점/방명록·「월」 기본 보기·D/ARY 이름)를 운영 화면에서 v3.39.0 상태로 되돌림. 같은 내용은 스테이징(develop = 20818bf)에만 올려 검증.
+- 되돌린 파일: datasmith-calendar.js · datasmith-ws-home.js · workshop/app.js · ws-catalog.js · ws-engine.js · diary/app.js · diary/index.html · docs/VOCABULARY.md, index.html 의 datasmith-home-diary.js 한 줄(파일도 운영에서 뺌). 공개 「업데이트 소식」의 3.40~3.42 글도 뺌.
+- 그대로 둔 것: 브랜드 페이지 정리(명함·정사각형 펜 로고·Service family 삭제, 홀로그램 돌려 보기 삭제), 홀로그램 → 펜 움직임(화면 전환 「/」·소개 화면 밑줄·Workout 완료 원).
+- 운영 서버 SQL(1170a·1170·1171: 값표 다꾸·표지 항목, ds_diary.deco, ds_diary_prefs, ds_diary_deco/cover 함수)은 그대로 둠 — 화면에서 쓰지 않으면 아무 영향 없음(이용자 데이터 변경 없음). 검증 뒤 다시 올릴 때 SQL 은 다시 실행할 필요 없음.
+
 ## v3.42.0 — D/ARY 이름 · 휴대폰 쪽 넘기기 · 홀로그램 → 펜 움직임 (2026-11-15)
 
 - 대표 지시: 홈 다이어리를 「D/ARY」로 통칭(VOCABULARY 추가). 홈 책·다이어리 화면 제목·공방 물건 이름·상점 안내를 바꿈.

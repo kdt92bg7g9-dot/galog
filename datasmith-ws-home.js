@@ -7,7 +7,7 @@
 (function () {
   'use strict';
   if (!/^\/(index\.html)?$/.test(location.pathname) || window.__dsWsHome) return; window.__dsWsHome = 1;
-  var NAMES = { asset: '가계부', pet: '반려동물', cv: '이력서', workout: '운동', envelope: '경조사', business: '매출·손익', pc: '내 컴퓨터', cal: '캘린더', community: '커뮤니티', memo: '메모판', diary: 'D/ARY' };
+  var NAMES = { asset: '가계부', pet: '반려동물', cv: '이력서', workout: '운동', envelope: '경조사', business: '매출·손익', pc: '내 컴퓨터', cal: '캘린더', community: '커뮤니티', memo: '메모판', diary: '다이어리' };
   var SIX = ['asset', 'pet', 'cv', 'workout', 'envelope', 'business'];
   /* 점 색: 서비스 대표색(브랜드 표와 같음) · 공방 고정 물건은 DATASMITH 보라 · 메모지는 종이 노랑 */
   var DOT = { asset: '#8FBFE3', pet: '#7FD1B9', cv: '#C0CE7A', workout: '#F0A58F', envelope: '#D79AAE', business: '#E8B04B', cal: '#C3B4F2', community: '#C3B4F2', diary: '#C3B4F2', pc: '#C3B4F2', memo: '#F7E08A' };
@@ -82,8 +82,6 @@
   }
   function placeBox() {
     var box = document.getElementById('ds-ws-home'), cal = document.getElementById('ds-cal'), d = document.getElementById('os-dock'); if (!box || !cal || !d) return;
-    var hd = document.querySelector('#ds-hd .hd-l');   /* v3.40.0 홈 다이어리: 공방은 왼쪽 칸(좁은 화면은 맨 위) */
-    if (hd) { if (box.parentNode !== hd) hd.insertBefore(box, hd.firstChild); placeResume(); placeCred(); return; }
     var wide = false; try { wide = window.matchMedia('(min-width:960px)').matches; } catch (e) {}
     /* v3.28.0: 캘린더는 벽 달력 속으로 들어가 홈에는 공방만 남으므로, 넓은 화면에서도 가운데 넓게 보여 줍니다 */
     if (box.nextSibling !== d) d.parentNode.insertBefore(box, d);
@@ -217,8 +215,6 @@
   /* 캘린더는 공방 벽 달력을 누르면 열리는 화면입니다(대표 지시 2026-11-14 — 홈에는 공방만) */
   function calSheet(open) {
     css(); var cal = document.getElementById('ds-cal'); if (!cal) return;
-    if (window.__dsHomeDiary) { cal.classList.remove('ds-cal-sheet', 'ds-cal-away'); document.documentElement.classList.remove('ds-cal-open'); var x0 = document.getElementById('ds-cal-x'); if (x0) x0.remove();
-      if (open) try { cal.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} return; }   /* v3.40.0: 달력이 홈에 늘 보이므로 벽 달력을 누르면 그 자리로 */
     if (!open) { cal.classList.remove('ds-cal-sheet'); cal.classList.add('ds-cal-away'); document.documentElement.classList.remove('ds-cal-open'); return; }
     var x = document.getElementById('ds-cal-x');
     if (!x) { x = document.createElement('button'); x.type = 'button'; x.id = 'ds-cal-x'; x.textContent = '공방으로 돌아가기'; x.addEventListener('click', function () { calSheet(false); try { if (/[?&]cal=1/.test(location.search)) history.replaceState(null, '', location.pathname); } catch (e) {} }); }
