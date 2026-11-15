@@ -1367,6 +1367,21 @@
     }
     S.sport = 'gym'; S.sel = part ? [part] : []; S.queue = []; S.tab = 'input'; S.pick = true; S.q = ''; render(); window.scrollTo(0, 0); return 'part';
   };
+  /* 한 줄 적기(2026-11-15): 「벤치 60kg 10회 3세트」처럼 종목 이름 + 무게·횟수·세트를 적으면 그 종목을 담아 두고(시작이 있으면 바로 시작) */
+  window.WK_QA2 = function (o) {
+    o = o || {}; if (S.draft) { S.tab = 'input'; render(); return 'busy'; }
+    var nm = String(o.ex || '').replace(/\s+/g, ''); if (!nm) return 'none';
+    var L = allEx(), e = L.filter(function (x) { return String(x.name).replace(/\s+/g, '') === nm; })[0]
+      || L.filter(function (x) { var n = String(x.name).replace(/\s+/g, ''); return n.indexOf(nm) >= 0 || nm.indexOf(n) >= 0; })[0];
+    if (!e) return 'none';
+    var it = mkQItem(e.key); if (!it) return 'none';
+    if (+o.sets > 0) it.sets = clampN(o.sets, 1, 20, it.sets);
+    if (+o.reps > 0) it.reps = clampN(o.reps, 1, 1000, it.reps);
+    if (o.w !== undefined && o.w !== '' && !isNaN(+o.w)) it.w = clampN(o.w, 0, 500, it.w);
+    S.sport = 'gym'; S.sel = [e.part]; S.queue = [it]; S.tab = 'input'; S.pick = true; S.q = '';
+    if (o.start) { startSession('gym', [e.part], '', S.queue.map(function (x) { return Object.assign({}, x); })); return 'started:' + e.name; }
+    render(); window.scrollTo(0, 0); return 'queued:' + e.name;
+  };
   function onImport(f) {
     var rd = new FileReader();
     rd.onload = function () {

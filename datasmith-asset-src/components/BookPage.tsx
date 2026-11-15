@@ -74,7 +74,10 @@ export default function BookPage() {
       const list = kind === 'expense' ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
       const cat = list.some((c) => c.key === q.get('cat')) ? (q.get('cat') as string) : (kind === 'expense' ? 'etc' : 'etc_in');
       const amt = String(Math.max(0, Math.floor(Number(q.get('amt') || 0))) || '');
-      setForm({ ...blank(kind), amount: amt, category: cat, memo: (q.get('memo') || '').slice(0, MAX_MEMO) });
+      /* 날짜(어제·N일 전)와 매달 반복 횟수도 한 줄에서 넘어옵니다(2026-11-15) */
+      const dt = /^\d{4}-\d{2}-\d{2}$/.test(q.get('date') || '') ? (q.get('date') as string) : todayText();
+      const rep = Math.max(1, Math.min(MAX_REPEAT, Math.floor(Number(q.get('rep') || 1)) || 1));
+      setForm({ ...blank(kind), date: dt, repeat: rep, amount: amt, category: cat, memo: (q.get('memo') || '').slice(0, MAX_MEMO) });
       setMsg('홈에서 적은 내용을 채웠습니다. 맞으면 「저장」을 누르시길 바랍니다.');
       setTimeout(() => formRef.current?.scrollIntoView({ block: 'start' }), 80);
     }
