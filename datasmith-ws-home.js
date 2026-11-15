@@ -18,6 +18,7 @@
     if (document.getElementById('ds-ws-css')) return;
     var s = document.createElement('style'); s.id = 'ds-ws-css';
     s.textContent = '#ds-ws-home{position:relative;margin:14px 0 6px;border:1px solid var(--hair);background:var(--coal,transparent);border-radius:18px;padding:8px 4px 10px;display:flex;flex-direction:column;align-items:center}'
+      + '#ds-ws-home .mkws{width:calc(100% - 16px);max-width:520px;margin:4px auto 10px;padding:16px 16px 14px;border-radius:16px;border:1.5px solid var(--os-accent,var(--hair2));background:var(--coal,transparent);text-align:left}#ds-ws-home .mkws b{display:block;font-size:17px;color:var(--white,inherit)}#ds-ws-home .mkws p{margin:6px 0 12px;font-size:13.5px;line-height:1.55;color:var(--mid,inherit)}#ds-ws-home .mkws .r{display:flex;gap:8px;flex-wrap:wrap}#ds-ws-home .mkws .go{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border-radius:12px;background:var(--os-accent,#C3B4F2);color:#141416;font-weight:800;text-decoration:none}#ds-ws-home .mkws .later{min-height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--hair2);background:transparent;color:var(--white,inherit);font:inherit;font-weight:700;cursor:pointer}'
       + '#ds-ws-home .avgo{display:flex;align-items:center;gap:10px;width:calc(100% - 16px);max-width:420px;margin:8px 0 2px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--os-accent,var(--hair2));color:var(--white,inherit);text-decoration:none}#ds-ws-home .avgo i{flex:none;width:12px;height:12px;border-radius:50%;background:var(--os-accent,var(--white));animation:dsavgo 1.4s ease-out infinite}#ds-ws-home .avgo span{display:flex;flex-direction:column;flex:1;min-width:0}#ds-ws-home .avgo b{font-size:14px}#ds-ws-home .avgo small{font-size:12px;color:var(--mid)}#ds-ws-home .avgo em{font-style:normal;font-size:20px;color:var(--mid)}@keyframes dsavgo{0%{box-shadow:0 0 0 0 var(--os-accent,var(--white))}100%{box-shadow:0 0 0 10px transparent}}@media (prefers-reduced-motion:reduce){#ds-ws-home .avgo i{animation:none}}'
       + '#ds-ws-home canvas{display:block;cursor:pointer}#ds-ws-home .lb{position:absolute;inset:0;pointer-events:none}'
       /* 이름표 대신 색 점(대표 지시 2026-11-15 B안): 누르면 이름 말풍선, 한 번 더 누르면 열림. 점은 보이는 크기 12px · 누르는 자리 32px */
@@ -137,6 +138,17 @@
       if (H && H._preview) { if (!ag) { ag = document.createElement('a'); ag.className = 'avgo'; ag.href = '/workshop/'; ag.setAttribute('data-ds-new', '2026-11-14');
         ag.innerHTML = '<i aria-hidden="true"></i><span><b>내 아바타 만들기</b><small>공방을 열고 내 모습으로 꾸며 보시길 바랍니다</small></span><em aria-hidden="true">›</em>'; box.insertBefore(ag, box.querySelector('.ft')); } }
       else if (ag) ag.remove();
+      /* 공방을 아직 만들지 않은 분께는 공방보다 먼저 「만들기」 안내를 크게 보여 드립니다(2026-11-15 대표 지시). 「먼저 둘러보기」를 누르면 오늘은 접어 둡니다 */
+      var mk = box.querySelector('.mkws'), skip = ls('ds.ws.mk.skip') === new Date().toDateString();
+      if (H && H._preview && !skip) {
+        if (!mk) {
+          mk = document.createElement('div'); mk.className = 'mkws'; mk.setAttribute('role', 'region'); mk.setAttribute('aria-label', '내 공방 만들기');
+          mk.innerHTML = '<b>아직 내 공방이 없습니다</b><p>추구미를 고르고 아바타를 만들면, 기록할 때마다 공방을 꾸밀 거리가 늘어납니다. 1분이면 됩니다.</p><div class="r"><a class="go" href="/workshop/">내 공방 만들기</a><button type="button" class="later">먼저 둘러보기</button></div>';
+          mk.querySelector('.later').addEventListener('click', function () { ls('ds.ws.mk.skip', new Date().toDateString()); mk.remove(); });
+          box.insertBefore(mk, box.firstChild);
+        }
+        if (ag) ag.style.display = 'none';
+      } else { if (mk) mk.remove(); if (ag) ag.style.display = ''; }
       if (stage) stage.stop();
       stage = new window.WS_ENGINE.Stage(box.querySelector('canvas'), { maxW: 1000 });
       if (window.WS_CAT && window.WS_CAT.ensureFx) window.WS_CAT.ensureFx(lay);

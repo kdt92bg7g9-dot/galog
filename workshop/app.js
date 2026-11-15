@@ -489,9 +489,17 @@
       + (cat === 'admin' ? '<p class="ws-note">최고관리자에게만 주어지는 아이템입니다. 구매할 수도, 선물할 수도 없습니다.</p>' : '')
       + '<div class="ws-grid">' + (cat === 'admin' ? adm : list).map(function (d) {
         var own = owns(d.k), n = S.me.owned[d.k] | 0;
-        return '<button type="button" class="ws-card" data-buy="' + d.k + '">' + (d.a ? '<span class="adm">전용</span>' : n ? '<span class="own">' + n + (d.c === 'floor' ? '칸' : d.c === 'pet' ? '마리' : '개') + '</span>' : '') + '<img alt="" src="' + E.thumb(d.k, d.c === 'av' ? S.av : null) + '"><b>' + esc(d.n) + '</b><small>' + (d.a ? '받음' : !d.p ? '무료' : own && (d.c === 'av' || d.c === 'svc') ? '가짐' : d.c === 'floor' ? '한 칸 ' + num(d.p) + ' 크레딧' : num(d.p) + ' 크레딧') + '</small></button>';
+        return '<button type="button" class="ws-card" data-buy="' + d.k + '">' + (d.a ? '<span class="adm">전용</span>' : n ? '<span class="own">' + n + (d.c === 'floor' ? '칸' : d.c === 'pet' ? '마리' : '개') + '</span>' : '') + '<img alt="" data-th="' + d.k + '" width="64" height="64"><b>' + esc(d.n) + '</b><small>' + (d.a ? '받음' : !d.p ? '무료' : own && (d.c === 'av' || d.c === 'svc') ? '가짐' : d.c === 'floor' ? '한 칸 ' + num(d.p) + ' 크레딧' : num(d.p) + ' 크레딧') + '</small></button>';
       }).join('') + '</div>'
       + '<p class="ws-note" style="margin-top:10px">크레딧은 기록을 모으면 받는 무상 적립금입니다. 서비스마다 기록 10개, 하루에 여러 서비스 함께 기록하기 등으로 받습니다. 현금으로 사거나 바꿀 수 없습니다.</p>';
+    /* 아이템이 많아져서(v3.35.0) 그림은 화면에 보일 때만 그립니다 */
+    (function () {
+      var imgs = el.querySelectorAll('img[data-th]'); if (!imgs.length) return;
+      function draw(im) { var k = im.getAttribute('data-th'); if (!k) return; im.removeAttribute('data-th'); var d = D(k); try { im.src = E.thumb(k, d && d.c === 'av' ? S.av : null); } catch (x) {} }
+      if (!('IntersectionObserver' in window)) { [].forEach.call(imgs, draw); return; }
+      var io = new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) { io.unobserve(en.target); draw(en.target); } }); }, { rootMargin: '200px' });
+      [].forEach.call(imgs, function (im) { io.observe(im); });
+    })();
     el.onclick = function (e) {
       var c = e.target.closest('[data-sc]'); if (c) { S.shop = c.getAttribute('data-sc'); return body(); }
       var t = e.target.closest('[data-st]'); if (t) { S.th = t.getAttribute('data-st'); return body(); }

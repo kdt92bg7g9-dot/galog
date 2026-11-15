@@ -294,6 +294,82 @@
     ['rabbit_w', '흰 토끼', 1000, rabbit('#F2F0EA')], ['rabbit_b', '갈색 토끼', 1000, rabbit('#A07A5A')], ['hamster', '햄스터', 800, hamster('#E8B880')], ['bird_y', '노란 새', 800, birdm('#E8C14A')], ['bird_b', '파란 새', 800, birdm('#6EA8D8')], ['turtle', '거북', 900, turtle('#5E7A3E')]
   ].forEach(function (f) { add({ k: 'pt_' + f[0], n: f[1], c: 'pet', p: f[2], m: f[3], walk: 1 }); });
 
+  /* ---------- 상점 넓히기(v3.35.0, 2026-11-15 대표 지시: 물가는 그대로 두고 종류를 몇 배로) ----------
+     기존 모양 만들기 함수에 나무 결·색만 바꿔 같은 값대로 늘립니다. 키는 한 번 정하면 바꾸지 않습니다(이미 산 아이템). */
+  var CK = Object.keys(COLORS), WK = Object.keys(WOOD);
+  function armchair(c) { return [B(3, 4, 0, 10, 8, 4, c, 0.05), B(3, 4, 4, 10, 2.4, 6, shade(c, -0.12)), B(3, 4, 4, 2, 8, 3, shade(c, -0.12)), B(11, 4, 4, 2, 8, 3, shade(c, -0.12)), B(5, 6.4, 4, 6, 5.6, 1.2, shade(c, 0.12))]; }
+  function cushion(c) { return [B(4, 4, 0, 8, 8, 2.4, c, 0.06), B(5, 5, 2.4, 6, 6, 0.6, shade(c, 0.15), 0.05)]; }
+  function slamp(c) { return [B(6, 6, 0, 4, 4, 0.8, '#2A2A2E'), B(7.5, 7.5, 0.8, 1, 1, 11, '#2A2A2E'), B(4.6, 4.6, 11.8, 6.8, 6.8, 4.4, c, 0.03), B(5.4, 5.4, 11.4, 5.2, 5.2, 0.6, '#FFE9A8', 0.02)]; }
+  function bedc(c, w) { return [B(1, 2, 0, 14, 12, 4, w), B(1.5, 2.5, 4, 13, 11, 2, '#F2F0EA'), B(1.5, 2.5, 6, 4, 11, 1, '#E8E4D8'), B(6, 2.5, 6, 8.5, 11, 0.8, c), B(1, 2, 4, 1.4, 12, 6, shade(w, -0.2))]; }
+  function srug(a, b) { var o = [B(1, 1, 0, 14, 14, 0.3, a, 0.05)]; for (var i = 0; i < 4; i++) o.push(B(1, 2.5 + i * 3.2, 0.3, 14, 1.4, 0.1, b, 0.04)); return o; }
+  function rrug(c) { return [B(3, 1, 0, 10, 14, 0.3, c, 0.05), B(1, 3, 0, 14, 10, 0.3, c, 0.05), B(4, 4, 0.3, 8, 8, 0.1, shade(c, 0.25), 0.04)]; }
+  function vase(c, fl) { return [B(6, 6, 0, 4, 4, 5, c, 0.03), B(6.6, 6.6, 5, 2.8, 2.8, 1, shade(c, -0.1)), B(7.4, 7.4, 6, 1.2, 1.2, 4, '#4E8A4A'), B(6, 6.4, 9.6, 2, 2, 1.6, fl), B(8.2, 7.6, 9, 1.8, 1.8, 1.4, shade(fl, 0.15))]; }
+  function fbed(c) { return [B(1, 4, 0, 14, 8, 2, '#8A5A3B', 0.06), B(1.5, 4.5, 2, 13, 7, 0.6, '#5E4030', 0.1)].concat([2.5, 5.5, 8.5, 11.5].map(function (x, i) { return B(x, 5.5 + (i % 2) * 2.4, 2.6, 2, 2, 2, i % 2 ? shade(c, 0.15) : c, 0.05); })); }
+  function balloon(c) { return [B(7.8, 7.8, 0, 0.4, 0.4, 10, '#F2F0EA'), B(5.5, 5.5, 10, 5, 5, 5.6, c, 0.02), B(6.5, 6.5, 15.6, 3, 3, 1, shade(c, 0.12))]; }
+  function parasol(c) { return [B(7.5, 7.5, 0, 1, 1, 13, '#F2F0EA'), B(1, 1, 13, 14, 14, 1, c, 0.04), B(3, 3, 14, 10, 10, 1, shade(c, 0.1), 0.04), B(6, 6, 15, 4, 4, 0.8, shade(c, 0.2))]; }
+  function tent(c) { return [B(1, 2, 0, 14, 12, 4, c, 0.05), B(2.5, 2, 4, 11, 12, 3, c, 0.05), B(4.5, 2, 7, 7, 12, 2.4, shade(c, 0.08), 0.05), B(6.5, 2, 9.4, 3, 12, 1.4, shade(c, 0.16)), B(6, 13.9, 0, 4, 0.2, 5, '#2A2A2E')]; }
+  function clantern(c) { return [B(7.5, 7.5, 0, 1, 1, 9, '#3E2E22'), B(5.5, 5.5, 9, 5, 5, 6, c, 0.02), B(6, 6, 15, 4, 4, 0.8, '#3E2E22'), B(6.5, 6.5, 10, 3, 3, 4, '#FFE9A8', 0.01)]; }
+  function mailbox(c) { return [B(7.4, 7.4, 0, 1.2, 1.2, 8, '#6E4A2E'), B(5, 4, 8, 6, 8, 4, c, 0.03), B(5, 4, 12, 6, 8, 1, shade(c, 0.15)), B(11, 6, 10, 0.4, 1, 3, '#C2312E')]; }
+  function pwall(c) { return [B(0, 6, 0, 16, 4, 16, c, 0.04), B(0, 6, 16, 16, 4, 1, shade(c, -0.18)), B(0, 5.8, 0, 16, 0.4, 1.6, shade(c, -0.25))]; }
+  function wwin(c) { return [B(0, 6, 0, 16, 4, 16, c, 0.04), B(4, 9.9, 6, 8, 0.3, 6, '#9AD0E8', 0.01), B(3.4, 9.9, 5.4, 9.2, 0.4, 0.6, '#F2F0EA'), B(3.4, 9.9, 12, 9.2, 0.4, 0.6, '#F2F0EA'), B(7.7, 10, 6, 0.6, 0.3, 6, '#F2F0EA')]; }
+  /* 가구: 나무 결 8가지 × 긴 의자·등받이 없는 의자·서랍장·침대·괘종시계·보물 상자 */
+  WK.forEach(function (w) {
+    var c = WOOD[w][1], nm = WOOD[w][0], dk = shade(c, -0.22);
+    add({ k: 'fu2_bench_' + w, n: '긴 의자(' + nm + ')', c: 'furn', p: 400, m: cat(legs4(1, 5, 14, 5, 4, dk), [B(1, 5, 4, 14, 5, 1.2, c)]) });
+    add({ k: 'fu2_stool_' + w, n: '등받이 없는 의자(' + nm + ')', c: 'furn', p: 200, m: cat(legs4(5, 5, 6, 6, 5, dk), [B(4.5, 4.5, 5, 7, 7, 1.2, c)]) });
+    add({ k: 'fu2_drawer_' + w, n: '서랍장(' + nm + ')', c: 'furn', p: 600, m: [B(2, 4, 0, 12, 8, 10, c, 0.04), B(2.5, 12, 0.8, 11, 0.3, 2.6, shade(c, 0.1)), B(2.5, 12, 3.8, 11, 0.3, 2.6, shade(c, 0.1)), B(2.5, 12, 6.8, 11, 0.3, 2.6, shade(c, 0.1)), B(7, 12.3, 2, 2, 0.4, 0.6, '#3E2E22'), B(7, 12.3, 5, 2, 0.4, 0.6, '#3E2E22'), B(7, 12.3, 8, 2, 0.4, 0.6, '#3E2E22')] });
+    add({ k: 'fu2_clock_' + w, n: '괘종시계(' + nm + ')', c: 'furn', p: 900, m: [B(5, 6, 0, 6, 4, 16, c, 0.04), B(5.6, 10, 11, 4.8, 0.3, 4.4, '#F2F0EA'), B(7.6, 10.3, 12.8, 0.6, 0.2, 2, '#2A2A2E'), B(6.6, 10, 2, 2.8, 0.3, 7, '#C9A23A')] });
+    add({ k: 'fu2_chest_' + w, n: '보물 상자(' + nm + ')', c: 'furn', p: 700, m: [B(3, 5, 0, 10, 6, 5, c, 0.06), B(3, 5, 5, 10, 6, 2, dk), B(3, 5, 2, 10, 6, 0.8, '#C9A23A'), B(7, 10.8, 3.4, 2, 0.4, 2, '#C9A23A')] });
+  });
+  /* 가구: 색 14가지 × 소파·안락의자·스탠드 조명·방석·침대·줄무늬 깔개·둥근 깔개 */
+  CK.forEach(function (k, i) {
+    var c = COLORS[k][1], nm = COLORS[k][0], c2 = COLORS[CK[(i + 5) % CK.length]][1];
+    add({ k: 'fu2_sofa_' + k, n: '소파(' + nm + ')', c: 'furn', p: 900, m: [B(1, 4, 0, 14, 8, 4, c), B(1, 4, 4, 14, 2.4, 6, shade(c, -0.12)), B(1, 4, 4, 2, 8, 3, shade(c, -0.12)), B(13, 4, 4, 2, 8, 3, shade(c, -0.12)), B(3, 6.4, 4, 10, 5.6, 1.2, shade(c, 0.12))] });
+    add({ k: 'fu2_arm_' + k, n: '안락의자(' + nm + ')', c: 'furn', p: 600, m: armchair(c) });
+    add({ k: 'fu2_lamp_' + k, n: '스탠드 조명(' + nm + ')', c: 'furn', p: 500, m: slamp(c) });
+    add({ k: 'fu2_cush_' + k, n: '방석(' + nm + ')', c: 'furn', p: 150, m: cushion(c) });
+    add({ k: 'fu2_bed_' + k, n: '침대(' + nm + ' 이불)', c: 'furn', p: 900, m: bedc(c, '#B7834F') });
+    add({ k: 'fu2_srug_' + k, n: '줄무늬 깔개(' + nm + ')', c: 'furn', p: 300, m: srug(c, c2) });
+    add({ k: 'fu2_rrug_' + k, n: '둥근 깔개(' + nm + ')', c: 'furn', p: 250, m: rrug(c) });
+  });
+  /* 가구: 칠한 탁자·의자·책장 14가지 */
+  CK.forEach(function (k) { var c = COLORS[k][1], nm = COLORS[k][0];
+    add({ k: 'fu2_ptable_' + k, n: '칠한 탁자(' + nm + ')', c: 'furn', p: 400, m: table(c, shade(c, -0.25)) });
+    add({ k: 'fu2_pchair_' + k, n: '칠한 의자(' + nm + ')', c: 'furn', p: 300, m: cat(legs4(4, 4, 8, 8, 5, shade(c, -0.2)), [B(4, 4, 5, 8, 8, 1.2, c), B(4, 4, 6.2, 8, 1.2, 7, c)]) });
+    add({ k: 'fu2_pshelf_' + k, n: '칠한 책장(' + nm + ')', c: 'furn', p: 500, m: shelf(c, [['#C2475A', '#3E5EA8', '#E8C14A', '#5FA35B', '#8A63C2'], ['#3E5EA8', '#E58A3A', '#2A2A2E', '#C2475A', '#3E9C9A'], ['#5FA35B', '#8A5A3B', '#E8C14A', '#3E5EA8', '#E48DB0']], function (x, y, z, c2) { return book(x, y, z, c2); }) });
+  });
+  /* 식물: 나뭇잎 색 · 소나무 색 · 꽃병 · 꽃밭 · 남은 색 꽃 화분 · 버섯 */
+  [['lime', '연두 나무', '#8CC85A'], ['deep', '짙은 숲 나무', '#3E7A3E'], ['blue', '푸른 잎 나무', '#5A9A9A'], ['plum', '자두색 나무', '#8A4A6A'], ['snowy', '눈 덮인 나무', '#E8EEF2'], ['golden', '황금빛 나무', '#D8A83A'], ['coral', '산호빛 나무', '#E07A62'], ['lilac', '라일락 나무', '#B89AD8']].forEach(function (t) { add({ k: 'pl2_tree_' + t[0], n: t[1], c: 'plant', p: 900, m: tree('#6E4A35', t[2]) }); });
+  [['blue', '푸른 소나무', '#3E6E6E'], ['snow', '눈 쌓인 소나무', '#DDE6EA'], ['dark', '짙은 소나무', '#2E5A34'], ['gold', '금빛 소나무', '#B89A3A']].forEach(function (t) { add({ k: 'pl2_pine_' + t[0], n: t[1], c: 'plant', p: 700, m: pine(t[2]) }); });
+  CK.forEach(function (k, i) {
+    var c = COLORS[k][1], nm = COLORS[k][0];
+    add({ k: 'pl2_vase_' + k, n: '꽃병(' + nm + ')', c: 'plant', p: 300, m: vase(c, COLORS[CK[(i + 8) % CK.length]][1]) });
+    add({ k: 'pl2_fbed_' + k, n: '꽃밭(' + nm + ')', c: 'plant', p: 400, m: fbed(c) });
+    if (i >= 10) add({ k: 'pl_pot_' + k, n: '꽃 화분(' + nm + ')', c: 'plant', p: 250, m: cat(pot(5, 5, 0, '#C98A5F', 6), plant(5, 5, 4.4, '#5E9A44', 6), [B(6, 6, 7.6, 1.6, 1.6, 1.2, c), B(8.6, 7.4, 7.8, 1.4, 1.4, 1.1, c)]) });
+  });
+  [['red', '빨간 버섯', '#C2312E'], ['blue', '파란 버섯', '#4A78C8'], ['purple', '보라 버섯', '#8A63C2'], ['gold', '노란 버섯', '#E8C14A']].forEach(function (t) { add({ k: 'pl2_mush_' + t[0], n: t[1], c: 'plant', p: 300, m: [B(4, 5, 0, 1.4, 1.4, 3, '#F2F0EA'), B(2.6, 3.6, 3, 4.2, 4.2, 1.6, t[2], 0.04), B(9, 8, 0, 1.2, 1.2, 2.4, '#F2F0EA'), B(7.8, 6.8, 2.4, 3.6, 3.6, 1.4, shade(t[2], 0.15), 0.04)] }); });
+  /* 장식: 색 14가지 × 풍선·파라솔·초롱·우편함·칠한 벽·창이 있는 벽 (+ 남은 색 깃발) / 텐트 8가지 */
+  CK.forEach(function (k, i) {
+    var c = COLORS[k][1], nm = COLORS[k][0];
+    add({ k: 'de2_balloon_' + k, n: '풍선(' + nm + ')', c: 'deco', p: 200, m: balloon(c) });
+    add({ k: 'de2_parasol_' + k, n: '파라솔(' + nm + ')', c: 'deco', p: 500, m: parasol(c) });
+    add({ k: 'de2_lantern_' + k, n: '초롱(' + nm + ')', c: 'deco', p: 400, m: clantern(c) });
+    add({ k: 'de2_mail_' + k, n: '우편함(' + nm + ')', c: 'deco', p: 300, m: mailbox(c) });
+    add({ k: 'de2_wall_' + k, n: '칠한 벽(' + nm + ')', c: 'deco', p: 500, m: pwall(c) });
+    add({ k: 'de2_win_' + k, n: '창이 있는 벽(' + nm + ')', c: 'deco', p: 700, m: wwin(c) });
+    if (i >= 10) add({ k: 'de_flag_' + k, n: '깃발(' + nm + ')', c: 'deco', p: 300, m: [B(7.4, 7.4, 0, 1.2, 1.2, 18, '#6E4A2E'), B(8.6, 7.6, 11, 6, 0.6, 6, c, 0.04), B(7, 7, 0, 2, 2, 1, '#3E2E22')] });
+  });
+  ['red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple', 'cream'].forEach(function (k) { add({ k: 'de2_tent_' + k, n: '텐트(' + COLORS[k][0] + ')', c: 'deco', p: 800, m: tent(COLORS[k][1]) }); });
+  /* 바닥: 색 타일 14가지 · 칠한 마루 8가지 · 융단 14가지 (한 칸 값) */
+  CK.forEach(function (k) { var c = COLORS[k][1], nm = COLORS[k][0]; add({ k: 'fl2_tile_' + k, n: nm + ' 타일', c: 'floor', p: 30, col: c, nz: 0.04 }); add({ k: 'fl2_rug_' + k, n: nm + ' 융단', c: 'floor', p: 35, col: shade(c, -0.05), nz: 0.1 }); });
+  WK.forEach(function (w) { add({ k: 'fl2_wood_' + w, n: WOOD[w][0] + ' 마루', c: 'floor', p: 25, col: WOOD[w][1], nz: 0.06 }); });
+  /* 반려동물: 털 색 늘리기 */
+  [['dog_cr', '크림색 강아지', dog('#EFE3C8', '#D9C9A0')], ['dog_g', '회색 강아지', dog('#9AA0A8', '#7A8088')], ['dog_r', '붉은 강아지', dog('#B85A3A', '#8A3A2A')], ['dog_s', '얼룩 강아지', dog('#F2F0EA', '#3A3A3E')], ['dog_bs', '갈색 아기 강아지', dog('#B07A4A', '#8A5A3B', 0.8)], ['dog_ws', '흰 아기 강아지', dog('#F2F0EA', '#E8DCC0', 0.8)],
+    ['cat_cr', '크림 고양이', catm('#EFE3C8', '#E8C0C8')], ['cat_b', '갈색 고양이', catm('#8A5A3B', '#6E4A2E')], ['cat_s', '은빛 고양이', catm('#C8CCD2', '#A8ACB2')], ['cat_t', '얼룩 고양이', catm('#D9A060', '#3A3A3E')],
+    ['rabbit_k', '검은 토끼', rabbit('#3A3A3E')], ['rabbit_g', '회색 토끼', rabbit('#9AA0A8')], ['rabbit_cr', '크림 토끼', rabbit('#EFE3C8')], ['hamster_w', '흰 햄스터', hamster('#F2F0EA')], ['hamster_g', '회색 햄스터', hamster('#B0B4BA')], ['hamster_k', '검은 햄스터', hamster('#4A4448')],
+    ['bird_r', '빨간 새', birdm('#C2312E')], ['bird_g', '초록 새', birdm('#5FA35B')], ['bird_w', '흰 새', birdm('#F2F0EA')], ['bird_p', '분홍 새', birdm('#E48DB0')], ['turtle_g', '초록 거북', turtle('#5E8A3E')], ['turtle_b', '갈색 거북', turtle('#8A6A3A')]
+  ].forEach(function (f) { add({ k: 'pt_' + f[0], n: f[1], c: 'pet', p: 900, m: f[2], walk: 1 }); });
+
   /* ---------- 아바타 부위 ---------- */
   var SKIN = [['#F6D5B8', '밝은'], ['#EDC29E', '고운'], ['#D9A57E', '구릿빛'], ['#B8835C', '갈색'], ['#8A5A3E', '짙은 갈색'], ['#F2DCCB', '분홍빛']];
   var HAIRC = [['#2A2220', '검정'], ['#4A3020', '짙은 갈색'], ['#7A5236', '밤색'], ['#B88A5A', '밝은 갈색'], ['#E0C080', '금빛'], ['#C8C4BE', '은회색'], ['#B04A3A', '붉은'], ['#6E5AA8', '보라'], ['#3E78A8', '파랑'], ['#E48DB0', '분홍']];
@@ -307,6 +383,14 @@
   var HATS = [['none', '모자 없음', 0], ['beanie_r', '빨간 비니', 200], ['beanie_n', '남색 비니', 200], ['cap_k', '검은 모자', 200], ['cap_w', '흰 모자', 200], ['bandana', '두건', 250], ['straw', '밀짚모자', 300], ['chef', '요리사 모자', 400], ['beret', '베레모', 300], ['gat', '갓', 600], ['flower', '꽃 머리띠', 300], ['goggle', '보안경 머리띠', 400], ['headband', '머리띠', 150], ['helmet', '안전모', 400]];
   var ACCS = [['none', '소품 없음', 0], ['glasses', '둥근 안경', 200], ['sun', '선글라스', 250], ['mask', '방진 마스크', 250], ['gloves', '작업 장갑', 200], ['scarf_r', '붉은 목도리', 250], ['scarf_g', '초록 목도리', 250], ['hammer', '손망치', 300], ['brush', '붓', 300], ['cup', '찻잔', 300], ['bag', '가죽 가방', 400], ['wings', '천사 날개', 1200]];
   function avItem(kind, k, n, p, extra) { add(Object.assign({ k: 'av_' + kind + '_' + k, n: n, c: 'av', av: kind, p: p }, extra || {})); }
+  /* 아바타 옷 색 늘리기(v3.35.0) */
+  CK.forEach(function (k, i) {
+    var c = COLORS[k][1], nm = COLORS[k][0], c2 = COLORS[CK[(i + 6) % CK.length]][1];
+    TOPS.push(['tee2_' + k, nm + ' 티셔츠', c, 150], ['stripe2_' + k, nm + ' 줄무늬 티셔츠', c, 250, c2], ['knit2_' + k, nm + ' 니트', shade(c, -0.06), 300]);
+    BOTS.push(['pants2_' + k, nm + ' 바지', shade(c, -0.12), 150], ['skirt2_' + k, nm + ' 치마', c, 250, 1]);
+    SHOES.push(['sneak2_' + k, nm + ' 운동화', c, 200]);
+  });
+  ['cr', 'gn', 'or', 'mint', 'wine', 'ash'].forEach(function (k, i) { HAIRC.push([['#E8D8B0', '#4E7A4A', '#D9783A', '#7FC8B0', '#6E2A3A', '#8A8A8E'][i], ['크림', '초록', '주황', '민트', '와인', '잿빛'][i]]); });
   SKIN.forEach(function (s, i) { avItem('skin', String(i), s[1] + ' 피부', 0, { col: s[0] }); });
   HAIRS.forEach(function (h) { avItem('hair', h[0], h[1], h[2]); });
   HAIRC.forEach(function (h, i) { avItem('hairc', String(i), h[1] + ' 머리색', i < 4 ? 0 : 150, { col: h[0] }); });
