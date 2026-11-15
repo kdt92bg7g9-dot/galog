@@ -1938,7 +1938,7 @@ function welcomeGift() {
     + `<div class="gfHow" aria-hidden="true"><span class="gfPill">${STAR_SVG}<b>0</b><i class="gfTap"></i></span><span class="gfArrow">›</span><span class="gfShop">꾸미기 가게</span></div>`
     + `<p class="gnote" style="text-align:center">화면 위쪽의 별 단추를 누르면 「꾸미기 가게」가 열립니다. 별조각은 놀이를 하면 모이고, 목표를 이루면 받는 것도 있습니다.</p></div>`, [['나중에', null], ['가게 보기', 'shop', true]]).then(v => { if (v === 'shop') setTimeout(openShop, 60); });
 }
-function walSave() { try { localStorage.setItem(WAL_KEY, JSON.stringify(wal)); } catch (e) { } }
+function walSave() { try { const { map, ...eq } = wal.equip || {}; localStorage.setItem(WAL_KEY, JSON.stringify({ ...wal, equip: eq })); } catch (e) { } }   /* 걸은 곳(map)은 기기에 적지 않음 */
 function updStarPill(bump) { const el = $('#starN'); if (!el) return; el.textContent = wal.stars.toLocaleString('ko-KR'); if (bump) { const p = $('#starPill'); p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump'); } }
 function shopItem(key) { if (!key) return null; for (const c of EW.SHOP) for (const it of c[2]) if (it[0] === key) return it; return null; }
 function lanCol() { const it = shopItem(wal.equip.lan); return it && owns(it[0]) ? new THREE.Color(it[3] === 'rb' ? pick(RB) : it[3]).getHex() : undefined; }
@@ -1956,6 +1956,7 @@ async function walInit() {
     if (!data) return;
     wal.stars = Math.max(0, +data.stars || 0); wal.items = Array.isArray(data.items) ? data.items : [];
     if (data.equip && typeof data.equip === 'object' && Object.keys(data.equip).length) wal.equip = data.equip;
+    if (walLastMap === null) walLastMap = (data.equip && typeof data.equip.map === 'string') ? data.equip.map : '';
     walSrv = true; wal.gifts.filter(k => !wal.items.includes(k)).forEach(grantSrv); walSave(); updStarPill(); applyEquip();
   } catch (e) { }
 }
@@ -2148,7 +2149,10 @@ const MAPS = [
   { k: 'aurora', n: '오로라 호수', d: '오로라가 비치는 고요한 호숫가', sky: ['#081228', '#1c3a5a', '#3f7a7a'], fog: '#1e3a4a', g: ['#3a6a5a', '#4a7d68', '#62948a', '#86b0b0'], grass: ['#356052', '#43726a', '#4f8474'], fl: ['#bfffe0', '#d0e8ff', '#e0d0ff'], hemi: [0x9fe0d0, 0x1e3040, 1.15], sun: [0xbff0e0, .9], exp: .95, stars: 1, aurora: 1, water: '#2f6f8a' }
 ];
 const mapCount = {};
-let curMap = (() => { try { const k = localStorage.getItem('everwalk-map'); if (MAPS.some(m => m.k === k)) return k; } catch (e) { } return 'meadow'; })();
+/* 시작은 언제나 기본 곳(무지개 들판)입니다. 고른 곳을 이 기기에 적어 두면 같은 기기를 쓰는 다른 사람이 그곳에서 시작하게 되므로 적지 않습니다(대표 지시 2026-11-15).
+   「지난번에 걸은 곳」은 저장한 사람의 계정에만 두고(주머니의 equip.map), 곳 목록에 표시만 합니다. */
+let curMap = 'meadow', walLastMap = null;
+try { localStorage.removeItem('everwalk-map'); } catch (e) { }
 const mapOf = k => MAPS.find(m => m.k === k) || MAPS[0];
 const mapFx = (() => {
   const mk = (N, f) => { const p = new Float32Array(N * 3); for (let i = 0; i < N; i++) f(p, i * 3); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); return g; };
@@ -2190,7 +2194,7 @@ function tickMap(dt, t) {
 function crowdOf(n) { return n >= 20 ? ['혼잡', '#e0603a'] : n >= 8 ? ['보통', '#e0a83a'] : ['원활', '#4fae6a']; }
 function setMap(k) {
   if (!MAPS.some(m => m.k === k) || k === curMap) return;
-  curMap = k; try { localStorage.setItem('everwalk-map', k); } catch (e) { }
+  curMap = k; if (walSrv && !walOff) { wal.equip.map = k; sb.rpc('everwalk_wallet_equip', { p_equip: wal.equip }).then(() => { }, () => { }); }
   applyMap(); if (chanReady) trackMe(); syncPresence(); statMap(k);
   const m = mapOf(k); caption(m.n + (jong(m.n) ? '으로' : '로') + ' 왔습니다', 3400); Snd.fx('place');
 }
@@ -2198,7 +2202,7 @@ function openMaps() {
   if (state !== 'walk') return;
   syncPresence();
   const rows = MAPS.map(m => { const n = mapCount[m.k] || 0, [lab, col] = crowdOf(n), here = m.k === curMap;
-    return `<div class="frow"><div class="fi"><b>${m.n}</b><span>${m.d}</span><span><i class="on" style="background:${col}"></i>${lab} · 지금 ${n}명</span></div><div class="fb">${here ? '<span class="gnote" style="margin:0">지금 여기</span>' : `<button class="btn mini primary" type="button" data-map="${m.k}" aria-label="${m.n}${jong(m.n) ? '으로' : '로'} 가기">가기</button>`}</div></div>`; }).join('');
+    return `<div class="frow"><div class="fi"><b>${m.n}</b><span>${m.d}</span>${!here && m.k === walLastMap ? '<span class="gnote" style="margin:0">지난번에 걸은 곳</span>' : ''}<span><i class="on" style="background:${col}"></i>${lab} · 지금 ${n}명</span></div><div class="fb">${here ? '<span class="gnote" style="margin:0">지금 여기</span>' : `<button class="btn mini primary" type="button" data-map="${m.k}" aria-label="${m.n}${jong(m.n) ? '으로' : '로'} 가기">가기</button>`}</div></div>`; }).join('');
   dialog('어디로 갈까요', `<div id="mapBox"><p class="gnote" style="margin:0 0 4px">무지개 다리 너머의 여러 곳입니다. 같은 곳에 있는 분들과 함께 걷습니다.</p>${rows}</div>`, [['닫기', null]]);
   $('#mapBox').querySelectorAll('[data-map]').forEach(b => b.onclick = () => { closeDlg(); setMap(b.dataset.map); });
 }
