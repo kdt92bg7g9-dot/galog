@@ -440,6 +440,7 @@ window.DS_PET_INTAKE = (function () {
     const e = editId ? foods().filter((f) => f.id === editId)[0] : null;
     openStd('' +
       '<h3 style="font-size:15px;font-weight:700">' + (e ? '사료 정보 수정' : '사료 등록') + '</h3>' +
+      (window.DS_OCR ? '<div style="margin-top:8px" data-ds-new="2026-11-16"><button class="btn btn-line btn-sm" data-iact="f-ocr">사료 봉투 사진으로 채우기</button><div class="tiny" id="if-ocr-st" role="status" style="margin-top:6px;color:var(--ink-3)"></div></div>' : '') +
       '<div class="grid2" style="margin-top:10px"><div class="field"><label>사료명</label><input class="input" id="if-name" value="' + (e ? esc(e.name) : '') + '" placeholder="예: A 사료"></div>' +
       '<div class="field"><label>제조사 (선택)</label><input class="input" id="if-maker" value="' + (e ? esc(e.maker || '') : '') + '"></div></div>' +
       '<div class="field" style="margin-top:10px"><label>사료 종류</label><div class="seg" id="if-type">' + FOOD_TYPES.map((x) => '<button class="' + ((e ? e.type : '건식') === x ? 'on' : '') + '" data-iact="f-type" data-v="' + x + '">' + x + '</button>').join('') + '</div></div>' +
@@ -539,6 +540,20 @@ window.DS_PET_INTAKE = (function () {
     else if (a === 'f-edit') foodModal(v);
     else if (a === 'f-del') { const i = foods().findIndex((x) => x.id === v); if (i >= 0 && window.confirm('이 사료를 삭제하시겠습니까? 급여 기록의 지난 계산값은 그대로 남습니다')) { foods().splice(i, 1); save(); render(); toast('사료를 삭제했습니다. 급여 기록의 지난 계산값은 그대로 남습니다'); } }
     else if (a === 'f-save') saveFood(v || null);
+    else if (a === 'f-ocr' && window.DS_OCR) {   /* 사진 한 장으로 기록하기(v3.46.0): 봉투의 이름·총중량·칼로리·수분을 읽어 칸을 채움. 사진은 이 기기 안에서만 읽고, 저장은 직접 누릅니다 */
+      const st = document.getElementById('if-ocr-st'); b.disabled = true;
+      window.DS_OCR.pick((t) => {
+        b.disabled = false;
+        const f = window.DS_OCR.petFood(t), got = [];
+        const set = (id, val, lab) => { const el = document.getElementById(id); if (el && val != null && val !== '' && !el.value) { el.value = val; el.dispatchEvent(new Event('input', { bubbles: true })); got.push(lab); } };
+        set('if-name', f.name, '사료명'); set('if-g', f.totalG, '총중량'); set('if-k', f.totalKcal, '총칼로리'); set('if-mo', f.moisture, '수분');
+        if (st) st.textContent = got.length ? got.join(' · ') + ' 칸을 채웠습니다. 봉투와 같은지 확인하고 저장을 눌러 주시길 바랍니다.' : '봉투에서 무게나 칼로리를 찾지 못했습니다. 성분 표시가 잘 보이게 다시 찍어 주시길 바랍니다.';
+      }, (state, p) => {
+        if (!st) return;
+        if (state === 'reading') st.textContent = '사진 속 글자를 읽는 중입니다' + (p ? ' (' + Math.round(p * 100) + '%)' : '') + '. 사진은 이 기기 안에서만 읽습니다.';
+        if (state === 'fail') { b.disabled = false; st.textContent = '사진을 읽지 못했습니다. 다시 해 주시길 바랍니다.'; }
+      });
+    }
     else if (a === 'f-type') { document.querySelectorAll('#if-type .seg button, #if-type button').forEach((x) => x.classList.remove('on')); b.classList.add('on'); }
     else if (a === 'l-attach') attachModal(v);
     else if (a === 'l-detach') detach(v);

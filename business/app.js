@@ -386,7 +386,7 @@
       var picks = fixPicks(rows, prev, fixes); S.picks = picks;
       var pickHtml = picks.length ? '<div class="fld" style="margin-top:12px"><label>고정비 불러오기</label><div class="chips fp">' + picks.map(function (x) { return '<button type="button" data-act="fixpick" data-k="' + x.k + '" aria-pressed="' + (!!fl && fl.k === x.k) + '"' + (x.done ? ' class="done" aria-label="' + esc(x.name) + ' (이번 달 기록됨)"' : '') + '>' + esc(x.name) + ' ' + kfmt(x.amount) + (x.done ? ' ✓' : '') + '</button>'; }).join('') + '</div>' +
         (fl ? '<p class="sub" style="margin-top:8px">「' + esc(fl.name) + '」 고정비를 불러왔습니다. 금액·날짜는 바꿔도 됩니다. <button type="button" class="btn sm" data-act="fillclr">불러오기 취소</button></p>' : '<p class="sub" style="margin-top:6px">눌러서 항목·금액·날짜를 채웁니다. 저장은 직접 눌러 주시길 바랍니다.</p>') + '</div>' : '';
-      var form = '<div class="card"><h2>기록 입력</h2>' + pickHtml +
+      var form = '<div class="card"><h2>기록 입력</h2>' + (window.DS_OCR ? '<div class="fld" data-ds-new="2026-11-16" style="margin-top:8px"><button type="button" class="btn sm" id="e-ocr">영수증·거래명세서 사진으로 채우기</button><p class="sub" id="e-ocr-st" role="status" style="margin-top:6px"></p></div>' : '') + pickHtml +
         '<div class="seg" style="margin:10px 0 14px">' + ['revenue', 'cogs', 'expense'].map(function (k) { return '<button type="button" data-act="kind" data-v="' + k + '" aria-pressed="' + (S.kind === k) + '">' + KIND_KO[k] + '</button>'; }).join('') + '</div>' +
         '<div class="fld"><label for="e-amt">금액 (원)</label><input class="in big num" id="e-amt" inputmode="numeric" autocomplete="off" placeholder="0" value="' + (fl ? Math.round(fl.amt).toLocaleString('ko-KR') : '') + '"><div class="chips q">' +
         [[10000, '+1만'], [50000, '+5만'], [100000, '+10만'], [500000, '+50만'], [1000000, '+100만']].map(function (q) { return '<button type="button" data-act="addamt" data-v="' + q[0] + '">' + q[1] + '</button>'; }).join('') + '<button type="button" data-act="clramt" aria-label="금액 지우기">지움</button></div></div>' +
@@ -1538,6 +1538,23 @@
       var b = e.target.closest && e.target.closest('[data-preset]'); if (!b) return;
       var sh = b.closest('.sheet'), pr = PRESETS[b.getAttribute('data-preset')]; if (!sh || !pr) return;
       MODS.forEach(function (m) { var el = sh.querySelector('[data-f="p_' + m[0] + '"]'); if (el) el.value = pr[1][m[0]] || 'none'; });
+    });
+    /* 사진 한 장으로 기록하기(v3.46.0): 영수증·거래명세서 사진에서 합계·날짜·상호를 읽어 입력 칸을 채웁니다. 사진은 이 기기 안에서만 읽고, 저장은 직접 누릅니다 */
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest || !e.target.closest('#e-ocr') || !window.DS_OCR) return;
+      var st = $('e-ocr-st'), btn = $('e-ocr'); btn.disabled = true;
+      window.DS_OCR.pick(function (t) {
+        btn.disabled = false;
+        var amt = window.DS_OCR.money(t), dt = window.DS_OCR.date(t), vd = window.DS_OCR.vendor(t), got = [];
+        var ai = $('e-amt'); if (amt && ai) { ai.value = Math.round(amt).toLocaleString('ko-KR'); ai.dispatchEvent(new Event('input', { bubbles: true })); got.push('금액'); }
+        var di = document.getElementById('dt-e-date'); if (dt && di) { var w = di.closest('.dctl'), x = w && w.querySelector('[data-dc="x"]'); if (x) x.click(); di.value = dt; di.dispatchEvent(new Event('change', { bubbles: true })); got.push('날짜'); }
+        var mi = $('e-memo'); if (vd && mi && !mi.value) { mi.value = vd; got.push('메모(상호)'); }
+        if (st) st.textContent = got.length ? got.join(' · ') + ' 칸을 채웠습니다. 맞는지 확인하고 항목을 고른 뒤 저장을 눌러 주시길 바랍니다.' : '사진에서 금액이나 날짜를 찾지 못했습니다. 밝은 곳에서 글자가 잘 보이게 다시 찍어 주시길 바랍니다.';
+      }, function (state, p) {
+        if (!st) return;
+        if (state === 'reading') st.textContent = '사진 속 글자를 읽는 중입니다' + (p ? ' (' + Math.round(p * 100) + '%)' : '') + '. 사진은 이 기기 안에서만 읽습니다.';
+        if (state === 'fail') { btn.disabled = false; st.textContent = '사진을 읽지 못했습니다. 다시 해 주시길 바랍니다.'; }
+      });
     });
     document.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('.dctl [data-dc]'); if (!b) return;

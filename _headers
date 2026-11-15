@@ -121,6 +121,9 @@
 /datasmith-mecolor.js
   Cache-Control: public, max-age=31536000, immutable
 
+/datasmith-ocr.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /datasmith-os.css
   Cache-Control: public, max-age=31536000, immutable
 
