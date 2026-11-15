@@ -15,9 +15,9 @@
   function css() {
     if ($('ds-chal-css')) return;
     var s = document.createElement('style'); s.id = 'ds-chal-css';
-    s.textContent = '#ds-chal{margin:14px 0 6px;padding:16px;border:1px solid var(--hair);border-radius:18px;background:var(--coal,transparent);color:var(--white)}'
-      + '#ds-chal .hd{display:flex;align-items:center;gap:8px}#ds-chal h3{flex:1;margin:0;font-size:15px}#ds-chal .sub{margin:4px 0 10px;font-size:12.5px;color:var(--mid);line-height:1.6}'
-      + '#ds-chal button{font:inherit;cursor:pointer}#ds-chal .pick{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--hair2);background:none;color:var(--white);font-size:13px;font-weight:700}'
+    s.textContent = '#ds-chal{margin:14px 0 6px;padding:12px 16px 16px;border:1px solid var(--hair);border-radius:18px;background:var(--coal,transparent);color:var(--white)}'
+      + '#ds-chal .hd{display:flex;align-items:center;gap:8px;margin:0 0 12px}#ds-chal h3{flex:1;margin:0;font-size:15px}#ds-chal .sub{margin:4px 0 10px;font-size:12.5px;color:var(--mid);line-height:1.6}'
+      + '#ds-chal button{font:inherit;cursor:pointer}#ds-chal .pick{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--hair2);background:none;color:var(--white);font-size:13px;font-weight:700}'
       + '#ds-chal ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}#ds-chal li{padding:12px;border-radius:14px;border:1px solid var(--hair)}'
       + '#ds-chal .t{display:flex;align-items:center;gap:8px}#ds-chal .t i{flex:none;width:9px;height:9px;border-radius:50%}#ds-chal .t b{flex:1;font-size:14px}#ds-chal .t small{font-size:12px;color:var(--mid)}'
       + '#ds-chal .bar{position:relative;height:8px;margin:8px 0 6px;border-radius:4px;background:var(--hair);overflow:hidden}#ds-chal .bar u{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--os-accent,var(--white));transition:width .6s}'
@@ -49,7 +49,7 @@
         return '<li><div class="t"><i style="background:' + dot(c.svc) + '" aria-hidden="true"></i><b>' + esc(c.n) + '</b><small>' + left(c) + '</small></div>'
           + '<div class="bar" role="progressbar" aria-label="' + esc(c.n) + ' 진행" aria-valuemin="0" aria-valuemax="' + c.r + '" aria-valuenow="' + c.days + '"><u style="width:' + Math.max(3, p) + '%"></u></div>'
           + '<div class="ft"><span>' + c.days + ' / ' + c.r + '일 기록</span><button type="button" class="quit" data-quit="' + esc(c.key) + '">그만두기</button></div></li>';
-      }).join('') + '</ul>' : '<p class="sub" style="margin:8px 0 0">7일·14일·30일 동안 기록하는 챌린지에 도전해 보시길 바랍니다. 완주하면 크레딧과 칭호를 받을 수 있습니다.</p>');
+      }).join('') + '</ul>' : '<p class="sub" style="margin:0">7일·14일·30일 동안 기록하는 챌린지에 도전해 보시길 바랍니다. 완주하면 크레딧과 칭호를 받을 수 있습니다.</p>');
     place(el);
     if (window.MutationObserver && !el._mo) { el._mo = new MutationObserver(function () { place(el); }); el._mo.observe($('os-main') || document.body, { childList: true }); }
   }
