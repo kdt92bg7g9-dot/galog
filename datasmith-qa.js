@@ -48,6 +48,20 @@
       if (diff.length === 1 && near(j[diff[0]], k[diff[0]])) { hit = w; n++; } });
     return n === 1 ? hit : null;
   }
+  /* 이미 아는 낱말(분류에 쓰는 모든 낱말)은 오타로 고치지 않습니다 — 「주유」를 「우유」로 바꾸는 식의 잘못 고침 방지(v3.50.0) */
+  /* 그대로 두는 낱말(고칠 대상도 아니고, 다른 낱말로 고치지도 않음) — 「배달」→「매달」, 「사기」→「사과」, 「보리」→「보기」 같은 잘못 고침 방지 */
+  var KEEP = ['배달', '배송', '택배', '발달', '매장', '매일', '피곤', '배당', '계단', '개발', '대출', '매출', '택시', '배터리', '배추', '배우', '배구', '개업', '계약', '세탁', '미팅', '회의', '회식', '일정', '이번', '내일', '모레', '주말', '청소', '장보기', '편의점', '관리비', '보험료', '수리', '안경', '우유', '라면', '김밥', '사기', '사러', '사옴', '샀음', '가기', '하기', '보기', '먹기', '찾기', '넣기', '빼기', '쓰기', '읽기', '두부'];
+  var KNOWN = null;
+  function known() {
+    if (KNOWN) return KNOWN; KNOWN = {};
+    var src = [];
+    try { [CAT, INC, PET_ACTS, KINDS, W_SPORT].forEach(function (L) { L.forEach(function (x) { x.forEach(function (y) { if (y instanceof RegExp) src.push(y.source); }); }); }); [ENV, BIZ, CV, W_GYM, W_DIET, W_BODY, REMIND, PET_STRONG].forEach(function (r) { src.push(r.source); }); } catch (e) {}
+    src.join('|').replace(/[가-힣]{2,4}/g, function (w) { KNOWN[w] = 1; return w; });
+    return KNOWN;
+  }
+  var KL = null, KJ = null;
+  function knownList() { if (!KL) KL = Object.keys(known()).filter(function (w) { return w.length >= 2 && DICT.indexOf(w) < 0; }); return KL; }
+  function knownJ() { if (!KJ) KJ = knownList().map(jamo); return KJ; }
   function fix(t, keep) {
     var notes = [];
     if ((keep || []).some(function (n) { return n && t.indexOf(n) >= 0; })) {
@@ -57,14 +71,55 @@
       }).join('');
     }
     var out = t.split(/(\s+)/).map(function (tok) {
-      if (!/^[가-힣]{2,4}$/.test(tok) || DICT.indexOf(tok) >= 0 || (keep || []).some(function (n) { return tok.indexOf(n) === 0; })) return tok;
+      if (!/^[가-힣]{2,4}$/.test(tok) || DICT.indexOf(tok) >= 0 || KEEP.indexOf(tok) >= 0 || known()[tok] || (keep || []).some(function (n) { return tok.indexOf(n) === 0; })) return tok;
       var j = jamo(tok), best = null, bn = 0;
-      for (var i = 0; i < DJ.length; i++) { if (DICT[i].length !== tok.length) continue; var d = lev(j, DJ[i]); if (d <= 1) { if (!best || d < best.d) { best = { w: DICT[i], d: d }; bn = 1; } else if (d === best.d && best.w !== DICT[i]) bn++; } }
+      var WL = DICT.concat(knownList()), WJ = DJ.concat(knownJ());
+      for (var i = 0; i < WJ.length; i++) { if (WL[i].length !== tok.length) continue; if (WJ[i][0] !== j[0]) continue;   /* 첫소리가 같을 때만 고칩니다(「보리」→「꼬리」, 「주유」→「우유」 같은 잘못 고침 방지, v3.50.0) */ var d = lev(j, WJ[i]); if (d <= 1) { if (!best || d < best.d) { best = { w: WL[i], d: d }; bn = 1; } else if (d === best.d && best.w !== WL[i]) bn++; } }
       if (best && bn === 1 && best.d === 1) { notes.push(tok + ' → ' + best.w); return best.w; }
       return tok;
     }).join('');
     out = stemFix(out, notes);
     return { t: out, notes: notes };
+  }
+
+
+  /* ---------- 1.5) 한글 숫자 읽기(v3.50.0, 2026-11-16 대표 지시 「자연어 처리 논문을 읽고 한 줄 기록 로직 극대화」) ----------
+     · 검색 엔진의 한국어 숫자 정규화(한자어 수 + 단위 십·백·천·만·억을 묶음별로 곱해 더하는 방식)를 따랐습니다:
+       「구천원」→9000원, 「만이천원」→12000원, 「1만2천」은 기존 방식, 「삼십분」→30분, 「백키로」→100키로.
+     · 고유어 수(한·두·세…열두)는 시각(「세시」→3시)과 개수(「다섯개」→5개)에만 바꿉니다.
+     · 「이번」「일정」「내일」처럼 숫자 글자가 들어간 낱말을 잘못 바꾸지 않도록, 뒤에 단위가 붙고 앞이 낱말의 시작일 때만 바꿉니다. */
+  var SINO = { 영: 0, 공: 0, 일: 1, 이: 2, 삼: 3, 사: 4, 오: 5, 육: 6, 칠: 7, 팔: 8, 구: 9 }, MID = { 십: 10, 백: 100, 천: 1000 }, BIG = { 만: 1e4, 억: 1e8 };
+  function sinoVal(w) {
+    var tot = 0, grp = 0, cur = -1, i, c;
+    for (i = 0; i < w.length; i++) {
+      c = w[i];
+      if (/\d/.test(c)) { var m = /^\d+(?:\.\d+)?/.exec(w.slice(i)); cur = parseFloat(m[0]); i += m[0].length - 1; continue; }
+      if (c in SINO) { cur = SINO[c]; continue; }
+      if (c in MID) { grp += (cur < 0 ? 1 : cur) * MID[c]; cur = -1; continue; }
+      if (c in BIG) { grp += cur < 0 ? 0 : cur; tot += (grp || 1) * BIG[c]; grp = 0; cur = -1; continue; }
+      return null;
+    }
+    return tot + grp + (cur < 0 ? 0 : cur);
+  }
+  var NATIVE = [['열두', 12], ['열한', 11], ['스무', 20], ['다섯', 5], ['여섯', 6], ['일곱', 7], ['여덟', 8], ['아홉', 9], ['한', 1], ['두', 2], ['세', 3], ['네', 4], ['열', 10]];
+  function normNum(t) {
+    var s = String(t || '');
+    /* 한자어 수 + 단위 */
+    s = s.replace(/(^|[^가-힣])([\d.]*[영공일이삼사오육칠팔구십백천만억][\d영공일이삼사오육칠팔구십백천만억]*)(?=\s?(원|만\s?원|그램|g\b|키로|킬로|kg|km|미리|ml|분|시간|세트|퍼센트|%|살))/gi, function (all, pre, w, unit) {
+      if (/^\d+$/.test(w)) return all;
+      var hasK = /[영공일이삼사오육칠팔구십백천만억]/.test(w);
+      if (!hasK) return all;
+      if (w.length < 2 && !/^[만천백십]$/.test(w) && !/원|세트|그램|키로|킬로/.test(unit)) return all;   /* 「이 분」「오 분」 같은 한 글자는 건드리지 않음 */
+      if (/^[이일]$/.test(w) && /분|시간/.test(unit)) return all;
+      var v = sinoVal(w.replace(/\s/g, '')); if (v == null || !isFinite(v)) return all;
+      return pre + String(Math.round(v * 100) / 100);
+    });
+    /* 고유어 수: 시각 · 개수 */
+    NATIVE.forEach(function (n) {
+      s = s.replace(new RegExp('(^|[^가-힣])' + n[0] + '\\s?시(?=$|\\s|반|에|쯤|까지|부터|\\d)', 'g'), function (a, pre) { return pre + n[1] + '시'; });
+      s = s.replace(new RegExp('(^|[^가-힣])' + n[0] + '\\s?(개|번|회|잔|그릇|세트|마리|봉지|캔|알|포)(?![가-힣]{2})', 'g'), function (a, pre, u) { return pre + n[1] + u; });
+    });
+    return s;
   }
 
   /* ---------- 2) 돈 · 날짜·시각 읽기 ---------- */
@@ -132,10 +187,11 @@
   var ENV = /축의금|부의금|조의금|결혼식|장례|조문|돌잔치|경조사|청첩장|부조/;
   var BIZ = /매출|판매|팔았|팔림|손님|가게|매입|원가|재료비|재고|입고|출고|영업|외상|미수금|거래처|사업/;
   var CV = /경력|이력서|자격증|포트폴리오|수상|입사|퇴사/;
+  var NEG = /(안|못)\s*(했|함|하고|갔|감|나감|나갔|먹|줬|줌|씀|썼|샀)|않았|하지\s*않|건너뜀|빼먹|걸렀|거름|쉬었|못\s*함|안\s*함/;
   var REMIND = /알림|알려|예약|약속|일정|미팅|회의|까지|챙기|잊지/;
   var INC = [['salary', /월급|급여/], ['allowance', /용돈/], ['finance', /이자|배당/], ['side', /부수입|알바|입금|받음|들어옴/]];
-  var CAT = [['cafe', /커피|카페|라떼|아메리카노|빵|디저트|간식/], ['food', /점심|저녁|아침|식사|밥|배달|마트|장보기|외식|치킨|피자/], ['transport', /택시|버스|지하철|기차|주유|주차|교통|톨게이트/], ['health', /병원|약국|약값|치과/],
-    ['leisure', /영화|공연|여행|게임|숙소|호텔/], ['beauty', /옷|미용|화장품|헤어|네일/], ['housing', /관리비|월세|전기|가스|수도/], ['living', /생활|휴지|세제/], ['education', /학원|강의|책|교재/]];
+  var CAT = [['pet', /동물병원|애견|반려|사료|펫\s*(용품|샵)|강아지\s*(옷|간식|미용)|고양이\s*(모래|간식)/], ['cafe', /커피|카페|라떼|아메리카노|빵|디저트|간식|음료|케이크|아이스크림/], ['food', /점심|저녁|아침|식사|밥|배달|마트|장보기|외식|치킨|피자|편의점|분식|김밥|라면|도시락|식당|회식|술|맥주|반찬|과일|고기|식비/], ['transport', /택시|버스|지하철|기차|주유|주차|교통|톨게이트|기름|고속도로|대리\s*운전|킥보드/], ['health', /병원|약국|약값|치과|한의원|진료|검진|안과|피부과|영양제/],
+    ['leisure', /영화|공연|여행|게임|숙소|호텔|노래방|전시|캠핑|구독|헬스장|운동\s*등록|PT\s*등록/i], ['beauty', /옷|미용|화장품|헤어|네일|신발|가방/], ['housing', /관리비|월세|전기|가스|수도|통신|휴대폰|핸드폰|인터넷|요금|보험료/], ['living', /생활|휴지|세제|생필품|세탁|수리|청소/], ['education', /학원|강의|책|교재|수강/], ['event', /축의|부의|조의|선물/]];
   var SVC_KO = { undo: '방금 기록', cal: '캘린더', diary: '다이어리', nav: '화면', asset: '가계부', pet: '반려동물', cv: '이력서', workout: '운동', envelope: '경조사', business: '사업', memo: '메모지' };
 
   function hhmm(d) { return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
@@ -187,7 +243,7 @@
     return out;
   }
   function classify(raw) {
-    var names = petNames(), f = fix(String(raw || '').trim(), names), t = f.t, mm = moneyM(t), amt = mm.v, W = when(t), out = [];
+    var names = petNames(), f = fix(normNum(String(raw || '').trim()), names), t = f.t, mm = moneyM(t), amt = mm.v, W = when(t), out = [];
     /* 방금 기록 지우기·고치기 */
     if (UNDO.test(t) || EDIT.test(t)) {
       var L0 = lastRec(), ed = EDIT.test(t) && !UNDO.test(t);
@@ -249,7 +305,7 @@
     if (!kind) {
       var pa = PET_ACTS.filter(function (x) { return x[1].test(body); })[0];
       if (pa && (petCtx || pa[0] === 'walk-start' || pa[0] === 'walk')) {
-        var num = /(\d+(?:\.\d+)?)\s*(g|그램|ml|개|스푼|캡슐|컵|kg|킬로)?/i.exec(body);
+        var num = /(\d+(?:\.\d+)?)\s*(g|그램|ml|개|스푼|캡슐|컵|kg|킬로)?(?!\s*원|\d)/i.exec(body.replace(mm.raw || '\u0000', ' '));
         var vk = pa[0] === 'vax' ? (VAX.filter(function (v) { return v[0].test(body); })[0] || [])[1] || '' : '';
         add({ svc: 'pet', act: pa[0], pet: pet, num: num ? num[1] : '', unit: num ? (num[2] || '') : '', vax: vk, conf: (petCtx || /^walk/.test(pa[0])) ? 2 : 1, label: (pet ? pet + ' · ' : '') + pa[2] + (num && /water|food|weight/.test(pa[0]) ? ' ' + num[1] + (num[2] || (pa[0] === 'water' ? 'ml' : pa[0] === 'weight' ? 'kg' : 'g')) : '') });
       } else if (pa) add({ svc: 'pet', act: pa[0], pet: '', conf: 1, label: '반려동물 · ' + pa[2] });
@@ -308,6 +364,39 @@
       var at = out.indexOf(p0), per = names.slice(0, 6).map(function (n) { return Object.assign({}, p0, { pet: n, conf: 1, label: n + ' · ' + p0.label.replace(/^반려동물 · /, '') }); });
       out.splice.apply(out, [at, 1].concat(per));
     }
+    /* ---- 서로 돕는 판단(v3.50.0): 의도와 값(슬롯)을 함께 봅니다(joint intent·slot) ---- */
+    /* ① 돈 + 반려동물 행동(사료·병원·미용 등)이면 「산 것」 — 가계부(반려동물 분류)를 먼저, 반려동물 기록은 고를 수 있게 */
+    if (amt >= 100 && /^(food|visit|outing|groom|meds|menu)$/.test((out.filter(function (o) { return o.svc === 'pet'; })[0] || {}).act || '') && !out.some(function (o) { return o.svc === 'envelope' || o.svc === 'business'; })) {
+      var ac = out.filter(function (o) { return o.svc === 'asset'; })[0];
+      if (ac) { ac.conf = 2; ac.cat = 'pet'; out.splice(out.indexOf(ac), 1); out.unshift(ac); out.forEach(function (o) { if (o.svc === 'pet') o.conf = 1; }); }
+    }
+    /* ② 여러 건(「점심 9000원 커피 4500원」): 금액마다 따로 고를 수 있게 */
+    var MULTI = []; strip(t, '').replace(/([가-힣A-Za-z][가-힣A-Za-z\s]{0,12}?)\s*(\d{1,3}(?:,\d{3})+|\d{3,})\s*원/g, function (a, w, n) { MULTI.push({ w: w.trim(), v: parseInt(n.replace(/,/g, ''), 10) }); return a; });
+    if (MULTI.length >= 2 && !R && !out.some(function (o) { return o.svc === 'envelope' || o.svc === 'business'; })) {
+      out = out.filter(function (o) { return o.svc !== 'asset'; });
+      MULTI.slice(0, 6).reverse().forEach(function (x, i) {
+        var inc2 = INC.filter(function (y) { return y[1].test(x.w); })[0], c2 = inc2 ? inc2[0] : ((CAT.filter(function (y) { return y[1].test(x.w); })[0]) || ['etc'])[0];
+        out.unshift({ svc: 'asset', act: inc2 ? 'income' : 'expense', amt: x.v, cat: c2, memo: x.w.slice(0, 60), date: P ? P.day : undefined, conf: 1, t: raw, fixed: f.notes, label: (inc2 ? '수입 ' : '지출 ') + x.v.toLocaleString('ko-KR') + '원 · ' + x.w + ' — ' + (MULTI.length - i) + '/' + MULTI.length + '번째, 하나씩 가계부 칸을 채웁니다' });
+      });
+      out[0].conf = 2; return { top: out[0], list: out, ambiguous: true, fixed: f.notes };
+    }
+    /* ③ 부정(「산책 못 했음」「운동 안 함」): 한 일이 아니므로 메모지를 먼저, 다른 곳은 고를 수 있게 */
+    if (!amt && NEG.test(t)) {
+      var mo = out.filter(function (o) { return o.svc === 'memo' || o.svc === 'diary'; })[0];
+      out.forEach(function (o) { if (o.svc !== 'memo' && o.svc !== 'diary' && o.svc !== 'cal') o.conf = Math.min(o.conf, 1); });
+      if (mo) { mo.conf = 2; out.splice(out.indexOf(mo), 1); out.unshift(mo); mo.label = mo.label + ' — 하지 않은 일로 읽었습니다'; return { top: mo, list: out, ambiguous: out.length > 1, fixed: f.notes }; }
+    }
+    /* ④-0 감정·하루 이야기(「오늘 너무 피곤했다」): 다른 곳이 확실하지 않으면 다이어리 */
+    if (!amt && !out.some(function (o) { return o.conf === 2; }) && /(피곤|힘들|행복|즐거|우울|짜증|뿌듯|슬프|슬펐|기뻤|기쁘|설레|속상|외로|지쳤|지친|신났|좋았|최고였|최악)/.test(t)) {
+      var md2 = /행복|즐거|뿌듯|기뻤|기쁘|설레|신났|좋았|최고였/.test(t) ? 4 : /힘들|우울|슬프|슬펐|최악|속상|외로/.test(t) ? 1 : 2;
+      out.unshift({ svc: 'diary', act: 'line', line: t, mood: md2, conf: 2, t: raw, fixed: f.notes, label: '다이어리 · 오늘의 한 장(기분 ' + ['', '힘듦', '지침', '보통', '좋음', '아주 좋음'][md2] + ')' });
+      return { top: out[0], list: out, ambiguous: false, fixed: f.notes };
+    }
+    /* ④ 확실한 곳이 없으면(「우유 사기」) 메모지를 먼저 — 고르는 창에서 다른 곳도 보여 줌 */
+    if (!out.some(function (o) { return o.conf === 2; })) {
+      var m0 = out.filter(function (o) { return o.svc === 'memo'; })[0];
+      if (m0) { out.splice(out.indexOf(m0), 1); out.unshift(m0); }
+    }
     /* 가장 맞는 것: 확신(2) 중 첫째. 서로 다른 서비스의 확신 후보가 둘 이상이면 고르게 합니다 */
     var sure = out.filter(function (o) { return o.conf === 2; }), svcs = {};
     sure.forEach(function (o) { svcs[o.svc] = 1; });
@@ -319,6 +408,41 @@
     if (out.some(function (o) { return o.svc === 'cal' && o.conf === 2; })) ambiguous = true;
     if (R && out.filter(function (o) { return o.conf === 2; }).length === 1) ambiguous = false;   /* 캘린더 일정인지 알림 메모지인지는 늘 물어봅니다 */   /* 「일기」「기분」을 적었으면 다른 낱말(산책 등)이 있어도 다이어리 */
     return { top: top, list: out, ambiguous: ambiguous, fixed: f.notes };
+  }
+
+
+  /* ---------- 4.5) 내가 고른 곳 기억(v3.50.0) ----------
+     · 예시 기반 의도 판별(비슷한 예시를 찾아 그 답을 쓰고, 충분히 비슷하지 않으면 묻는 방식)을 따랐습니다.
+     · 고르는 창에서 이용자가 고른 곳을 「글자 두 개씩 묶음(숫자·반려동물 이름 제외)」과 함께 이 기기에만 기억합니다(최대 150개, 서버로 보내지 않음).
+     · 다음에 충분히 비슷한 한 줄(겹침 0.7 이상)을 적으면 묻지 않고 그곳으로 보냅니다. 캘린더 일정·알림 메모지는 지금처럼 늘 묻습니다.
+     · 사용법 칸의 「고른 곳 기억 지우기」로 언제든 지울 수 있습니다. */
+  var MEMK = 'ds.qa.mem';
+  function sig(t) {
+    var x = String(t || ''); petNames().forEach(function (n) { if (n) x = x.split(n).join(' '); });
+    x = x.replace(/[\d,.]+/g, ' ').replace(/[^가-힣a-zA-Z]+/g, ' ').trim();
+    var b = {}, one = []; x.split(' ').forEach(function (w) { if (w.length === 1) one.push(w); for (var i = 0; i < w.length - 1; i++) b[w.substr(i, 2)] = 1; });
+    if (!Object.keys(b).length) one.forEach(function (w) { b[w] = 1; });   /* 한 글자 낱말(개·잔 등 단위)은 다른 낱말이 없을 때만 */
+    return Object.keys(b);
+  }
+  function jac(a, b) { if (!a.length || !b.length) return 0; var A = {}, n = 0; a.forEach(function (x) { A[x] = 1; }); b.forEach(function (x) { if (A[x]) n++; }); return n / (a.length + b.length - n); }
+  function memAll() { try { var a = JSON.parse(ls(MEMK) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function memPut(t, o) {
+    if (!o || /^(cal|undo|nav)$/.test(o.svc) || (o.svc === 'memo' && o.act === 'remind') || o.act === 'open') return;
+    var g = sig(t); if (g.length < 1) return;
+    var a = memAll().filter(function (x) { return jac(x.g, g) < 0.95; });
+    a.unshift({ g: g, svc: o.svc, act: o.act || '', cat: o.cat || '' }); ls(MEMK, JSON.stringify(a.slice(0, 150)));
+  }
+  function memApply(raw, res) {
+    if (!res.ambiguous || !res.list.length) return res;
+    if (res.list.some(function (o) { return o.svc === 'cal' && o.conf === 2; })) return res;
+    var g = sig(raw); if (!g.length) return res;
+    var best = null, bs = 0; memAll().forEach(function (x) { var j = jac(x.g, g); if (j > bs) { bs = j; best = x; } });
+    if (!best || bs < 0.7) return res;
+    var hit = res.list.filter(function (o) { return o.svc === best.svc && (!best.act || o.act === best.act || o.svc === 'asset'); })[0];
+    if (!hit || (hit.svc === 'memo' && hit.act === 'remind')) return res;
+    if (hit.svc === 'asset' && best.cat && hit.act === 'expense') hit.cat = best.cat;
+    hit.conf = 2; hit.label += ' · 지난번에 고른 곳';
+    return { top: hit, list: res.list, ambiguous: false, fixed: res.fixed };
   }
 
   /* ---------- 5) 실행 ---------- */
@@ -453,7 +577,7 @@
     ov.innerHTML = h; document.body.appendChild(ov);
     ov.addEventListener('click', function (e) {
       if (e.target === ov || (e.target.closest && e.target.closest('.x'))) return close();
-      var b = e.target.closest && e.target.closest('button[data-i]'); if (b) { var i = +b.getAttribute('data-i'); close(); run(i < 0 ? top : others[i]); return; }
+      var b = e.target.closest && e.target.closest('button[data-i]'); if (b) { var i = +b.getAttribute('data-i'), pk = i < 0 ? top : others[i]; close(); if (!res.q) memPut(top.t, pk); run(pk); return; }
       var s = e.target.closest && e.target.closest('button[data-s]'); if (s) { close(); run({ svc: s.getAttribute('data-s'), act: 'open', t: top.t, conf: 2, label: '' }); return; }
       var sg = e.target.closest && e.target.closest('[data-sg]'); if (sg) { var f = ov.querySelector('.sgf'); f.hidden = !f.hidden; sg.setAttribute('aria-expanded', String(!f.hidden)); if (!f.hidden) { var ta = f.querySelector('textarea'); try { ta.focus(); ta.select(); } catch (x) {} } }
     });
@@ -474,7 +598,7 @@
 
   function go(raw) {
     raw = String(raw || '').trim(); if (!raw || busy) return;
-    var res = classify(raw);
+    var res = memApply(raw, classify(raw));
     if (res.ambiguous) return choose(res);
     run(res.top);
   }
@@ -484,7 +608,7 @@
     ['점심 9000원', '가계부 · 지출 칸 채우기'], ['내일 3시 치과', '메모지 · 내일 오후 3시 알림'], ['축의금 10만원', '경조사 · 보낸 경조사비'], ['오늘 기분 좋음 산책 즐거웠다', '다이어리 · 오늘의 한 장'], ['우유 사기', '메모지 · 오늘 메모']];
   function preview(v) {
     v = String(v || '').trim(); if (!v) return say(base());
-    var r = classify(v), t = r.top;
+    var r = memApply(v, classify(v)), t = r.top;
     say((r.fixed.length ? '<span class="fx">' + esc(r.fixed.join(', ')) + '</span> ' : '') + (r.ambiguous ? '적기를 누르면 어디에 기록할지 고릅니다' : '→ <b>' + esc(t.svc === 'memo' ? '메모지' : SVC_KO[t.svc]) + '</b> · ' + esc(t.label)));
   }
   function base() { return '한 줄로 적으면 알맞은 곳에 바로 기록합니다. <button type="button" class="ds-qa-how">사용법 보기</button>'; }
@@ -616,7 +740,7 @@
       + '<button type="button" class="ic" data-qa-cam="1" aria-label="사진 한 장으로 적기" title="사진 한 장으로 적기" data-ds-new="2026-11-16">' + IC_CAM + '</button><button type="submit">적기</button>';
     var msg = document.createElement('p'); msg.id = 'ds-qa-msg'; msg.setAttribute('role', 'status'); msg.setAttribute('aria-live', 'polite'); msg.innerHTML = base();
     var dm = document.createElement('section'); dm.id = 'ds-qa-demo'; dm.hidden = true; dm.setAttribute('data-ds-new', '2026-11-15'); dm.setAttribute('aria-label', '한 줄로 바로 적기 사용법');
-    dm.innerHTML = '<div class="hd"><span>이렇게 적어 보시길 바랍니다</span><button type="button" class="cl" aria-label="사용법 닫기">×</button></div><div class="mk" aria-hidden="true"><span class="ty"></span></div><span class="to" aria-hidden="true"></span><p>누르면 입력칸에 넣어 드립니다. 애매하면 어디에 기록할지 묻습니다.</p><div class="ls"></div>';
+    dm.innerHTML = '<div class="hd"><span>이렇게 적어 보시길 바랍니다</span><button type="button" class="cl" aria-label="사용법 닫기">×</button></div><div class="mk" aria-hidden="true"><span class="ty"></span></div><span class="to" aria-hidden="true"></span><p>누르면 입력칸에 넣어 드립니다. 애매하면 어디에 기록할지 묻고, 고른 곳은 이 기기에 기억해 다음에는 바로 보냅니다.</p><div class="ls"></div><p class="mf"><button type="button" class="ds-qa-how" data-mem-clear="1">고른 곳 기억 지우기</button></p>';
     lede.parentNode.insertBefore(dm, lede.nextSibling); lede.parentNode.insertBefore(msg, lede.nextSibling); lede.parentNode.insertBefore(f, lede.nextSibling);
     var inp = f.querySelector('input');
     f.addEventListener('submit', function (e) { e.preventDefault(); clearTimeout(pt); go(inp.value); });
@@ -633,12 +757,13 @@
     });
     dm.addEventListener('click', function (e) {
       if (e.target.closest('.cl')) { demo(false); return; }
+      if (e.target.closest('[data-mem-clear]')) { var n0 = memAll().length; ls(MEMK, null); e.target.closest('[data-mem-clear]').textContent = n0 ? '기억 ' + n0 + '개를 지웠습니다' : '지울 기억이 없습니다'; return; }
       var b = e.target.closest('[data-ex]'); if (b) { inp.value = b.getAttribute('data-ex'); preview(inp.value); demo(false); try { inp.focus(); } catch (x) {} }
     });
     window.addEventListener('pageshow', function () { setBusy(false); say(base()); });
     return true;
   }
-  window.DS_QA = { classify: classify, go: go, mount: mount, _fix: fix, _when: when };
+  window.DS_QA = { classify: classify, go: go, mount: mount, _fix: fix, _when: when, _norm: normNum, _mem: { put: memPut, apply: memApply } };
   function boot() { var n = 0; (function t() { if (!mount() && ++n < 60) setTimeout(t, 250); })(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
   window.addEventListener('ds:home-ready', function () { setTimeout(mount, 50); });
