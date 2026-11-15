@@ -6,7 +6,7 @@
   X-Content-Type-Options: nosniff
   X-Frame-Options: SAMEORIGIN
   Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: camera=(self), geolocation=(), microphone=()
+  Permissions-Policy: camera=(self), geolocation=(), microphone=(self)
   Strict-Transport-Security: max-age=31536000; includeSubDomains
 
 /asset/login/*
@@ -112,6 +112,9 @@
 /datasmith-guard.js
   Cache-Control: public, max-age=31536000, immutable
 
+/datasmith-homefold.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /datasmith-inapp.js
   Cache-Control: public, max-age=31536000, immutable
 
@@ -119,9 +122,6 @@
   Cache-Control: public, max-age=31536000, immutable
 
 /datasmith-mecolor.js
-  Cache-Control: public, max-age=31536000, immutable
-
-/datasmith-ocr.js
   Cache-Control: public, max-age=31536000, immutable
 
 /datasmith-os.css
@@ -272,6 +272,9 @@
   Cache-Control: public, max-age=31536000, immutable
 
 /pet/js/correlate.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/pet/js/crossrec.js
   Cache-Control: public, max-age=31536000, immutable
 
 /pet/js/groom.js

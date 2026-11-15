@@ -4,9 +4,11 @@
   'use strict';
   var KEY = 'ds.tour.v1';
   /* v3.48.2(대표 지시 「튜토리얼 다시 손봐 줘」): 지금 홈 모습(공방 · 한 줄 적기 · 팩스 · 올해의 기록 · 가족 공간 · 챌린지)에 맞춤. 화면에 없는 단계는 건너뜁니다 */
+  /* v3.49.0: 홈 접기·펼치기 단계 추가 — 튜토리얼 동안은 접힌 칸을 잠깐 펼쳐 보여 줍니다 */
   var STEPS = [
     { t: 'DATASMITH에 오신 걸 환영합니다', d: '흩어진 기록을 한곳에 모아 정리하는 홈입니다. 1분이면 끝나는 짧은 안내를 드리겠습니다. 원치 않으면 언제든 건너뛸 수 있습니다.' },
-    { s: '#ds-qa', t: '한 줄로 바로 적기', d: '「산책 30분」 「점심 9,000원」처럼 한 줄만 적으면 알맞은 서비스에 바로 기록합니다.' },
+    { s: '#ds-qa', t: '한 줄로 바로 적기', d: '「산책 30분」 「점심 9,000원」처럼 한 줄만 적으면 알맞은 서비스에 바로 기록합니다. 마이크 단추로 말하거나, 사진 단추로 영수증·청첩장 사진을 올려도 됩니다.' },
+    { s: '#ds-hfold', t: '펼치기 · 접기', d: '이어서 하기, 내 공방, 기록 챌린지는 이 단추 아래에 접혀 있습니다. 누르면 펼치고, 다시 누르면 접습니다. 평소에는 접어 두고 한 줄 적기를 먼저 쓰시길 바랍니다.' },
     { s: '#ds-ws-home', t: '내 공방', d: '공방의 물건이 곧 서비스입니다. 물건을 한 번 누르면 이름이 보이고, 한 번 더 누르면 그 서비스가 열립니다. 기록할수록 공방을 꾸밀 크레딧이 쌓입니다.' },
     { s: '#ds-fax-dev', t: '팩스 보고서', d: '가입한 날을 기준으로 주간·월간 분석 보고서가 팩스로 옵니다. 종이가 나와 있으면 새 보고서입니다.' },
     { s: '#ds-ws-cred', t: '가족 공간 · 올해의 기록 · 크레딧', d: '함께 쓰는 사람과 나누는 기록, 한 해를 한 장으로 모은 결산, 기록으로 모은 크레딧을 여기서 봅니다.' },
@@ -58,6 +60,7 @@
     document.head.appendChild(s);
   }
   function steps() {
+    try { if (window.DS_HFOLD) window.DS_HFOLD.peek(true); } catch (e) {}   /* 튜토리얼 동안만 접힌 칸을 펼쳐 보여 줍니다(v3.49.0) */
     return STEPS.filter(function (x) {
       if (!x.s) return true;
       if (vis(document.querySelector(x.s))) return true;
@@ -115,6 +118,7 @@
     document.removeEventListener('keydown', st.key, true);
     removeEventListener('resize', st.rs); removeEventListener('scroll', st.rs, true);
     st.root.remove(); st = null;
+    try { if (window.DS_HFOLD) window.DS_HFOLD.peek(false); } catch (e) {}
     set(why === 'done' ? 'done' : 'skipped');
     if (why === 'skip') {
       var t = document.getElementById('os-toast');
@@ -124,7 +128,7 @@
   function start() {
     if (st) return;
     css();
-    var list = steps(); if (!list.length) return;
+    var list = steps(); if (!list.length) { try { if (window.DS_HFOLD) window.DS_HFOLD.peek(false); } catch (e) {} return; }
     var root = document.createElement('div'); root.id = 'ds-tour';
     root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', '튜토리얼');
     root.innerHTML = '<div class="hole none"></div><div class="card"></div>';

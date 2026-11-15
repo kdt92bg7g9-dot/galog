@@ -97,7 +97,7 @@
     /* 날짜 */
     h += '<div class="card"><div class="dnav"><button class="btn sm" data-act="dietDay" data-v="-1" aria-label="전날">‹</button><b>' + C.dlabel(day + 'T12:00:00') + (isT ? ' · 오늘' : '') + '</b><button class="btn sm" data-act="dietDay" data-v="1" aria-label="다음날"' + (isT ? ' disabled' : '') + '>›</button></div>';
     h += '<div class="dring">' + ring(t.kcal, tg.kcal, tg.kcal ? '/ ' + fmt(tg.kcal) + 'kcal' : 'kcal') + '<div class="dside">'
-      + (tg.kcal ? '<p class="sub">하루 필요 에너지(추정) 약 <b>' + fmt(tg.tdee) + 'kcal</b><br>' + GOALS[gk][0] + ' 기준 목표 <b>' + fmt(tg.kcal) + 'kcal</b></p>' : '<p class="sub">설정에서 키·몸무게·성별을 적으면 내 몸에 맞는 목표를 보여 드립니다.</p>') + '</div></div>';
+      + (tg.kcal ? '<p class="sub">하루 필요 에너지(추정) 약 <b>' + fmt(tg.tdee) + 'kcal</b><br>' + GOALS[gk][0] + ' 기준 목표 <b>' + fmt(tg.kcal) + 'kcal</b></p>' : '<p class="sub">설정에서 키·몸무게·성별을 적으면 내 몸에 맞는 목표를 보여 드립니다.</p><button type="button" class="btn sm" data-act="tab" data-v="set" data-ds-new="2026-11-16">정보 입력하러 가기</button>') + '</div></div>';
     h += '<div class="chips" style="margin:10px 0 4px">' + Object.keys(GOALS).map(function (k) { return '<button type="button" class="' + '" data-act="dietGoal" data-v="' + k + '" aria-pressed="' + (gk === k) + '">' + GOALS[k][0] + '</button>'; }).join('') + '</div>';
     h += macroBar(t);
     if (tg.pLo) h += '<h3 class="sec" style="margin-top:14px">단백질 (몸무게 ' + fmt(tg.b.w, 0) + 'kg 기준)</h3>' + proteinBar(t.p, tg.pLo, tg.pHi);

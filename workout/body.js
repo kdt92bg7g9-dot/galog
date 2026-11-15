@@ -50,7 +50,7 @@
   function sessKcal(s) { return kcalOf(s, S.sets.filter(function (x) { return x.session_id === s.id; })); }
   var NOTEK = '<span class="sub">운동 종목·시간·체중으로 계산한 추정치입니다. 실제와 차이가 클 수 있습니다.</span>';
   function doneKpi(s, sets) {
-    var k = kcalOf(s, sets); if (k == null) return weightKg() ? '' : '<div class="kpi"><div class="l">예상 소모 칼로리</div><div class="v" style="font-size:13px">설정에서 몸무게를 적으면 보여 드립니다</div></div>';
+    var k = kcalOf(s, sets); if (k == null) return weightKg() ? '' : '<div class="kpi"><div class="l">예상 소모 칼로리</div><div class="v" style="font-size:13px">설정에서 몸무게를 적으면 보여 드립니다</div><button type="button" class="btn sm" data-act="tab" data-v="set" style="margin-top:6px" data-ds-new="2026-11-16">정보 입력하러 가기</button></div>';
     return '<div class="kpi"><div class="l">예상 소모 칼로리</div><div class="v num">약 ' + k.toLocaleString('ko-KR') + 'kcal</div><div class="s">추정치</div></div>';
   }
   function sessLine(s, st) { var k = kcalOf(s, st); return k == null ? '' : '<p class="sub" style="margin-top:8px">예상 소모 칼로리 약 <b>' + k.toLocaleString('ko-KR') + 'kcal</b> (추정)</p>'; }
@@ -169,7 +169,7 @@
   function goalCard() {
     var R = window.WK_REF; if (!R || !S.profile) return '';
     var r = goalCalc();
-    if (!r) return '<div class="bsec"><h3 class="sec">하루 목표 칼로리</h3><p class="sub">키·몸무게·성별·출생연도를 적으면 계산해 드립니다. 「설정」의 「내 신체 정보」에서 입력할 수 있습니다.</p></div>';
+    if (!r) return '<div class="bsec"><h3 class="sec">하루 목표 칼로리</h3><p class="sub">키·몸무게·성별·출생연도를 적으면 계산해 드립니다. 「설정」의 「내 신체 정보」에서 입력할 수 있습니다.</p><button type="button" class="btn sm" data-act="tab" data-v="set" data-ds-new="2026-11-16">정보 입력하러 가기</button></div>';
     if (r.young) return '<div class="bsec"><h3 class="sec">하루 목표 칼로리</h3><p class="sub">성장기(만 ' + (R.minAge - 1) + '세 이하)는 성인 기준 계산이 맞지 않아 보여 드리지 않습니다.</p></div>';
     var ak = C.lsGet(ACTK) || 'auto', gk = r.g.k;
     var h = '<div class="bsec"><h3 class="sec">하루 목표 칼로리</h3>'
@@ -214,7 +214,7 @@
   }
   function dash() {
     if (!S.ext.body) return '';
-    if (!S.profile) return '<div class="card"><h2 data-fold-label="신체 분석">신체 분석 (참고용)</h2><p class="sub">설정에서 키·몸무게·성별을 적으면 예상 소모 칼로리와 참고용 분석을 보여 드립니다. (선택 · 별도 동의 후 저장)</p><button class="btn" data-act="tab" data-v="set">설정으로 가기</button></div>';
+    if (!S.profile) return '<div class="card"><h2 data-fold-label="신체 분석">신체 분석 (참고용)</h2><p class="sub">설정에서 키·몸무게·성별을 적으면 예상 소모 칼로리와 참고용 분석을 보여 드립니다. (선택 · 별도 동의 후 저장)</p><button class="btn" data-act="tab" data-v="set">정보 입력하러 가기</button></div>';
     var a = analysis(), p = S.profile, w = weightKg(), L = S.body[0] && S.body[0].data, P = S.body[1] && S.body[1].data, h = +p.height_cm;
     var bmi = L && L.bmi ? +L.bmi : (h && w ? w / Math.pow(h / 100, 2) : 0), bm = bmrEst(), now = Date.now();
     var d7 = C.done().filter(function (x) { return now - new Date(x.started_at) <= 7 * 864e5; }), min7 = d7.reduce(function (t, x) { return t + (x.duration_sec || 0); }, 0) / 60, g7 = {};

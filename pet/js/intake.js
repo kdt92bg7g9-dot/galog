@@ -260,7 +260,7 @@ window.DS_PET_INTAKE = (function () {
       '<div class="tiny" style="color:var(--ink-2);line-height:1.7">마신 양을 일일이 잴 수 없으니, 마셨을 때 한 번만 눌러 주시길 바랍니다. 「하루 목표」는 하루 전체에 마실 양이고, 한 번 누르면 그 양을 마시는 횟수로 나눈 「1회 추정량」만 더해져요(추정값).</div>' +
       '<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn btn-primary" data-iact="w-quick"' + (d ? '' : ' disabled') + '>물 마셨습니다 · ' + (d ? '1회 +' + d.ml + 'ml' : '1회 추정량 계산 전') + '</button>' +
       (c.bowlMl > 0 ? '<button class="btn btn-line" data-iact="w-quick" data-v="bowl">그릇 다 마셨습니다 +' + c.bowlMl + 'ml</button>' : '') + '</div>' +
-      (d ? '<div class="tiny" style="margin-top:8px;color:var(--ink-3);line-height:1.7">1회 추정량 ' + d.ml + 'ml = ' + (d.src === 'manual' ? '직접 입력한 값(한 번에 마시는 양)' : '하루 목표 ' + t.goal + 'ml(하루 전체) ÷ 하루 ' + d.times + '번 마신다고 가정') + '</div>' : '<div class="tiny" style="margin-top:8px;color:var(--ink-3)">체중(프로필 또는 체중 기록)을 등록하면 자동 계산됩니다.</div>') +
+      (d ? '<div class="tiny" style="margin-top:8px;color:var(--ink-3);line-height:1.7">1회 추정량 ' + d.ml + 'ml = ' + (d.src === 'manual' ? '직접 입력한 값(한 번에 마시는 양)' : '하루 목표 ' + t.goal + 'ml(하루 전체) ÷ 하루 ' + d.times + '번 마신다고 가정') + '</div>' : '<div class="tiny" style="margin-top:8px;color:var(--ink-3)">체중(프로필 또는 체중 기록)을 등록하면 자동 계산됩니다. <button type="button" class="linkbtn" data-act="add-weight" data-ds-new="2026-11-16">체중 기록하러 가기</button></div>') +
       '<div class="grid2" style="margin-top:12px"><div class="field"><label>그릇에 새로 갈아 주는 양 (ml)</label>' + inp('iwc-bowl', c.bowlMl, '예: 300') + '</div>' +
       '<div class="field"><label>하루 목표 직접 입력 (ml · 하루 전체)</label>' + inp('iwc-goal', c.goalMl, t.auto != null ? '자동 ' + t.auto : (t.goal != null ? '자동 ' + t.goal : '비우면 자동')) + '</div></div>' +
       '<div class="grid2" style="margin-top:10px"><div class="field"><label>하루 마시는 횟수 (가정)</label>' + inp('iwc-times', c.times, '6') + '</div>' +
@@ -392,7 +392,7 @@ window.DS_PET_INTAKE = (function () {
       stat('오늘 총 섭취 칼로리', tk.recs.length ? Math.round(tk.kcal) + '<small>kcal</small>' : '기록 없음') +
       stat('오늘 총 급여량', tk.recs.length ? Math.round(tk.grams) + '<small>g · ' + tk.recs.length + '회</small>' : '—') +
       stat('참고 권장 칼로리', m ? (m.mer ? m.mer + '<small>kcal · RER ' + m.rer + '</small>' : '—') : '—') +
-      (m && !m.mer ? '<div class="tiny" style="color:var(--ink-3)">' + esc(m.note) + '</div>' : '') +
+      (m && !m.mer ? '<div class="tiny" style="color:var(--ink-3)">' + esc(m.note) + ' <button type="button" class="linkbtn" data-act="route" data-v="profile" data-ds-new="2026-11-16">프로필에서 입력하기</button></div>' : '') +
       (k7 ? stat('최근 7일 평균', k7.avg + '<small>kcal · 기록 ' + k7.days + '일</small>') : '') +
       (k30 ? stat('최근 30일 평균', k30.avg + '<small>kcal · 기록 ' + k30.days + '일</small>') : '') +
       '<div class="tiny" style="color:var(--ink-3);line-height:1.7">권장 칼로리는 체중과 중성화 여부가 있을 때만 RER/MER 일반식으로 계산한 참고 값입니다. ' + (window.DS_PET_REF ? '계수는 ' + esc(window.DS_PET_REF.source) + ' 기준이고, ' + esc(window.DS_PET_REF.checked) + '에 확인했습니다.' : '') + ' 성장기·임신·수유 중이거나 질환 관리 중에는 맞지 않을 수 있으니 급여량은 수의사와 상담해 주시길 바랍니다.</div>' +

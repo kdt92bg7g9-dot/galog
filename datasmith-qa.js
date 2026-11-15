@@ -374,8 +374,50 @@
     ls('ds.qa', JSON.stringify({ svc: L.svc, act: 'review', t: o.t, at: Date.now(), v: 2 }));
     location.href = L.svc === 'asset' ? '/asset/book/' : L.svc === 'diary' ? '/diary/' : ((H().urls && H().urls[L.svc]) || ('/' + L.svc + '/'));
   }
+
+  /* 기초 정보 확인(v3.49.0, 2026-11-16 대표 지시): 넘기기 전에 그 서비스에 꼭 필요한 기초 정보가 있는지 봅니다.
+     없으면 「아직 ○○이 없습니다」 + 만들러 가기. 서버가 늦거나 확인하지 못하면 묻지 않고 그대로 넘깁니다(막지 않음). 읽기만 합니다. */
+  var NEED = {};
+  function needOf(o) {
+    var h = H(); if (!h.sb || !h.uid) return Promise.resolve(null);
+    var k = o.svc === 'pet' ? 'pet' : o.svc === 'business' ? 'business' : (o.svc === 'workout' && (o.act === 'body' || o.act === 'diet')) ? 'wbody' : '';
+    if (!k) return Promise.resolve(null);
+    if (NEED[k] === false) return Promise.resolve(null);
+    var q;
+    if (k === 'pet') q = Promise.resolve(h.sb.schema ? h.sb.schema('datasmith_pet').from('user_state').select('onb:payload->onboarded,n:payload->pets->0->>name').eq('user_id', h.uid).maybeSingle() : null).then(function (r) {
+      if (!r || r.error) return null; var d = r.data; if (d && (d.onb === true || (d.n && String(d.n).trim()))) return false;
+      if (petNames().length) return false;   /* 이 기기에 반려동물이 있으면(함께 돌보는 아이 포함) 묻지 않음 */
+      return Promise.resolve(h.sb.rpc('ds_link_list')).then(function (lr) { if (!lr || lr.error) return null; return (lr.data || []).some(function (x) { return x && x.status === 'accepted' && x.their && x.their.pet; }) ? false : 'none'; }, function () { return null; });
+    }).then(function (v) {
+      if (v !== 'none') return v;
+      return { msg: '반려동물 프로필이 아직 없습니다. 이름과 종류만 정하면 바로 기록할 수 있습니다.', go: '/pet/', btn: '프로필 만들러 가기' };
+    });
+    else if (k === 'business') q = Promise.resolve(h.sb.from('biz_profiles').select('id').limit(1)).then(function (r) {
+      if (!r || r.error) return null; if ((r.data || []).length) return false;
+      return { msg: '사업장이 아직 없습니다. 업종을 고르면 항목이 채워진 사업장이 만들어지고, 그다음 매출·비용을 기록할 수 있습니다.', go: '/business/', btn: '사업장 만들러 가기' };
+    });
+    else q = Promise.resolve(h.sb.from('wk_profile').select('height_cm,sex').maybeSingle()).then(function (r) {
+      if (!r || r.error) return null; var d = r.data; if (d && +d.height_cm > 0 && d.sex) return false;
+      return { msg: '체질량지수(BMI)와 하루 필요 열량을 계산하려면 키·성별·출생연도 입력이 필요합니다. 한 번만 적으면 됩니다.', act: 'body', btn: '정보 입력하러 가기' };
+    });
+    return Promise.race([q.catch(function () { return null; }), new Promise(function (ok) { setTimeout(function () { ok(null); }, 2500); })]).then(function (v) { if (v === false) NEED[k] = false; return v || null; });
+  }
+  function ask(o, n) {
+    setBusy(false);
+    say(esc(n.msg) + ' <button type="button" class="ds-qa-how" data-need-go="1">' + esc(n.btn) + '</button>');
+    var m = document.getElementById('ds-qa-msg'); if (!m) return;
+    var b = m.querySelector('[data-need-go]'); if (!b) return;
+    b.addEventListener('click', function () {
+      if (n.act) { NEED.wbody = false; run(Object.assign({}, o, { act: n.act })); return; }
+      try { navigator.clipboard && navigator.clipboard.writeText(o.t); } catch (e) {}
+      location.href = n.go;
+    });
+  }
   function run(o) {
     if (busy) return;
+    if (o.svc === 'pet' || o.svc === 'business' || o.svc === 'workout') {
+      if (!o._chk) { setBusy(true); return needOf(o).then(function (n) { setBusy(false); if (n) return ask(o, n); run(Object.assign({}, o, { _chk: 1 })); }); }
+    }
     if (o.svc === 'undo') return undoLast(o);
     if (o.svc !== 'memo' && o.svc !== 'cal' && o.svc !== 'nav') remember({ kind: 'svc', svc: o.svc, label: (SVC_KO[o.svc] || '') + ' · ' + String(o.label || o.t).slice(0, 30) });
     if (o.svc === 'memo') return insertMemo(o);
@@ -399,7 +441,7 @@
     var top = res.top, others = res.list.filter(function (o) { return o !== top || !top.conf; });   /* 확신 후보가 없으면 첫 후보(메모지)도 보기로 */
     var head = res.list.some(function (o) { return o.svc === 'cal' && o.conf === 2; }) ? '어떻게 기록하시겠습니까?' : '어디에 기록하시겠습니까?';
     function bt(o) { return o.svc === 'cal' ? (o.act === 'repeat' ? '캘린더에 반복 일정으로 넣기' : '캘린더에 일정으로 넣기') : o.svc === 'memo' ? (o.at ? '알림 메모지로 붙이기' : '메모지에 붙이기') : SVC_KO[o.svc] + '에 기록하기'; }
-    var h = '<div class="c"><button type="button" class="x" aria-label="닫기">×</button><h3 id="ds-qa-pt">' + head + '</h3><p class="q">' + esc(top.t) + '</p>';
+    var h = '<div class="c"><button type="button" class="x" aria-label="닫기">×</button><h3 id="ds-qa-pt">' + head + '</h3><p class="q">' + esc(res.q || top.t) + '</p>';
     if (res.fixed.length) h += '<p class="fx">' + esc(res.fixed.join(', ')) + '(으)로 읽었습니다.</p>';
     h += '<div class="r">';
     if (top.conf) h += '<button type="button" class="pri" data-i="-1"><b>' + esc(bt(top)) + '</b><small>' + esc(top.label) + '</small></button>';
@@ -461,14 +503,94 @@
     })();
   }
 
+  /* ---------- 8) 사진 한 장으로 적기 · 말로 적기 (v3.49.0, 2026-11-16 대표 지시) ----------
+     · 사진: 기기 안에서 글자를 읽어(datasmith-ocr.js, 서버로 보내지 않음) 영수증·사료 봉투·청첩장·부고를 알아보고 어디에 적을지 고르게 합니다. 저장은 이용자가 누릅니다.
+     · 말: 브라우저의 음성 인식 기능으로 말을 글자로 바꿔 입력칸에 넣습니다. 자동으로 저장하지 않고, 「적기」는 이용자가 누릅니다. 지원하지 않는 브라우저에서는 버튼을 숨깁니다. */
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition || null, rec = null;
+  function md2(d) { return (+d.slice(5, 7)) + '월 ' + (+d.slice(8, 10)) + '일'; }
+  function aheadDate(s) {   /* 청첩장·부고의 날짜(앞날도 됨)와 시각 */
+    var now = new Date(), y = now.getFullYear(), m, mo, d, yy = null;
+    if ((m = s.match(/(20\d{2})\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})/))) { yy = +m[1]; mo = +m[2]; d = +m[3]; }
+    else if ((m = s.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/))) { mo = +m[1]; d = +m[2]; }
+    else return null;
+    if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+    var dt = new Date(yy || y, mo - 1, d);
+    if (!yy && dt < new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7)) dt = new Date(y + 1, mo - 1, d);
+    var tm = null, t1 = s.match(/(오전|오후|낮|저녁)?\s*(\d{1,2})\s*시\s*(?:(\d{1,2})\s*분|(반))?/), t2 = s.match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/);
+    if (t1) { var h = +t1[2]; if (/오후|저녁/.test(t1[1] || '') && h < 12) h += 12; if (!t1[1] && h >= 1 && h <= 7) h += 12; if (h <= 23) tm = String(h).padStart(2, '0') + ':' + String(t1[4] ? 30 : +(t1[3] || 0)).padStart(2, '0'); }
+    else if (t2) tm = t2[1].padStart(2, '0') + ':' + t2[2];
+    return { day: ymd(dt), time: tm };
+  }
+  function fromPhoto(text) {
+    var O = window.DS_OCR, s = String(text || '').replace(/\s+/g, ' '), L = [];
+    if (!O || s.replace(/\s/g, '').length < 4) return null;
+    var env = /청첩|결혼식|예식|신랑|신부|부고|발인|빈소|장례|돌잔치|고희|칠순|팔순/.test(s);
+    var pf = O.petFood(text) || {}, food = !env && /사료|급여량|조단백|조지방|kcal/i.test(s) && (/사료|급여/.test(s) || pf.totalKcal);
+    var amt = O.money(text), dt = O.date(text), vd = String(O.vendor(text) || "").replace(/([가-힣])\s+(?=[가-힣])/g, "$1") || null;
+    if (env) {
+      var k = /부고|발인|빈소|장례/.test(s) ? '장례식' : /돌잔치/.test(s) ? '돌잔치' : /고희|칠순|팔순/.test(s) ? '생신 잔치' : '결혼식', fd = aheadDate(s);
+      if (fd) L.push({ svc: 'cal', act: 'event', day: fd.day, at_time: fd.time, title: k, t: k, conf: 2, label: md2(fd.day) + (fd.time ? ' ' + fd.time : '') + ' 「' + k + '」 일정 — 사진에서 읽음' });
+      L.push({ svc: 'envelope', act: 'recout', amt: 0, who: '', date: fd ? fd.day : null, t: k, conf: fd ? 1 : 2, label: '보낸 경조사비 적기 — ' + k + (fd ? ' · ' + md2(fd.day) : '') + ' · 이름과 금액은 직접 적습니다' });
+    }
+    if (food) {
+      var fnm = String(pf.name || '').slice(0, 30);
+      L.push({ svc: 'pet', act: 'food', pet: '', num: '', unit: '', t: (fnm ? fnm + ' ' : '') + '사료', conf: 2, label: '반려동물 · 급여 기록' + (fnm ? ' — ' + fnm : '') });
+    }
+    if (amt && !food && !env) {
+      var cat = /동물병원|애견|펫|사료|반려/.test(s) ? 'pet' : ((CAT.filter(function (x) { return x[1].test(s); })[0]) || ['etc'])[0];
+      var mm = (vd || '영수증').slice(0, 40);
+      L.push({ svc: 'asset', act: 'expense', amt: amt, cat: cat, memo: mm, date: dt, t: mm + ' ' + amt + '원', conf: 2, label: '지출 ' + amt.toLocaleString('ko-KR') + '원' + (vd ? ' · ' + vd : '') + (dt ? ' · ' + md2(dt) : '') + ' — 가계부 칸을 채웁니다' });
+      var ac = H().access || {};
+      if (ac.business === true) L.push({ svc: 'business', act: 'expense', amt: amt, memo: mm, date: dt, auto: false, t: mm + ' 비용 ' + amt + '원', conf: 1, label: '사업 비용 ' + amt.toLocaleString('ko-KR') + '원' + (vd ? ' · ' + vd : '') + ' — 매출·손익 칸을 채웁니다' });
+    }
+    if (!L.length) return null;
+    var sum = L[0].label.replace(/ — .*$/, '');
+    L.push({ svc: 'memo', act: 'memo', conf: 0, body: s.slice(0, 300), t: s.slice(0, 300), label: '읽은 글자를 오늘 메모지로 붙이기' });
+    return { top: L[0], list: L, ambiguous: true, fixed: [], q: '사진에서 읽은 내용: ' + sum };
+  }
+  function ocrLib() {
+    if (window.DS_OCR) return Promise.resolve(window.DS_OCR);
+    return new Promise(function (ok, no) { var sc = document.createElement('script'); sc.src = '/datasmith-ocr.js?v=3.49.0'; sc.onload = function () { window.DS_OCR ? ok(window.DS_OCR) : no(); }; sc.onerror = no; document.head.appendChild(sc); });
+  }
+  function photo() {
+    if (busy) return;
+    ocrLib().then(function (O) {
+      O.pick(function (t) {
+        var r = fromPhoto(t);
+        if (!r) { say('사진에서 기록할 내용을 찾지 못했습니다. 글자가 잘 보이게 다시 찍거나 한 줄로 적어 주시길 바랍니다.'); return; }
+        say(base()); choose(r);
+      }, function (st, p) {
+        if (st === 'reading') say('<span class="ds-qa-spin" aria-hidden="true"></span>사진 속 글자를 이 기기에서 읽는 중입니다' + (p ? ' ' + Math.round(p * 100) + '%' : ''));
+        else if (st === 'fail') say('사진을 읽지 못했습니다. 다른 사진으로 다시 해 주시길 바랍니다.');
+      });
+    }, function () { say('사진 읽기를 준비하지 못했습니다. 인터넷 연결을 확인해 주시길 바랍니다.'); });
+  }
+  function micStop() { try { if (rec) rec.stop(); } catch (e) {} }
+  function mic(btn, inp) {
+    if (rec) return micStop();
+    if (!ls('ds.qa.mic')) { say('말로 적기는 이 브라우저의 음성 인식 기능으로 말을 글자로 바꿉니다. DATASMITH는 말소리를 받거나 저장하지 않으며, 음성 인식은 브라우저 제공자의 방식에 따라 처리됩니다. <button type="button" class="ds-qa-how" data-mic-ok="1">알겠습니다, 시작하기</button>'); return; }
+    try { rec = new SR(); } catch (e) { rec = null; say('이 브라우저에서는 말로 적기를 쓸 수 없습니다.'); return; }
+    rec.lang = 'ko-KR'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+    var got = '';
+    rec.onresult = function (e) { var t = ''; for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; got = t.trim(); inp.value = got.slice(0, 400); };
+    rec.onerror = function (e) { var c = e && e.error; say(c === 'not-allowed' || c === 'service-not-allowed' ? '마이크를 쓸 수 없습니다. 브라우저 설정에서 이 사이트의 마이크를 허용해 주시길 바랍니다.' : c === 'no-speech' ? '말소리가 들리지 않았습니다. 다시 눌러 말씀해 주시길 바랍니다.' : '말을 알아듣지 못했습니다. 다시 해 주시길 바랍니다.'); };
+    rec.onend = function () { rec = null; btn.setAttribute('aria-pressed', 'false'); btn.classList.remove('on'); if (got) { preview(inp.value); try { inp.focus(); } catch (x) {} } };
+    try { rec.start(); btn.setAttribute('aria-pressed', 'true'); btn.classList.add('on'); say('듣고 있습니다. 말을 마치면 저절로 멈추고, 입력칸을 확인한 뒤 「적기」를 누르시길 바랍니다.'); }
+    catch (e) { rec = null; say('말로 적기를 시작하지 못했습니다. 다시 눌러 주시길 바랍니다.'); }
+  }
+  var IC_MIC = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+  var IC_CAM = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+
   function mount() {
     var lede = document.getElementById('os-lede'); if (!lede) return false;
     var old = document.getElementById('ds-qa'), oldMsg = document.getElementById('ds-qa-msg');
     if (old && old.getAttribute('data-v') === '2') return true;
     if (!document.getElementById('ds-qa2-css')) {
       var st = document.createElement('style'); st.id = 'ds-qa2-css';
-      st.textContent = '#ds-qa{display:flex;gap:8px;width:100%;max-width:520px;margin:12px 0 2px}#ds-qa input{flex:1;min-width:0;min-height:48px;padding:0 14px;border-radius:14px;border:1.5px solid var(--u-hair2,var(--hair2,rgba(127,127,127,.3)));background:var(--u-surf,var(--coal,#141416));color:var(--u-ink,var(--white,#F3F1EC));font:inherit;font-size:15px}'
+      st.textContent = '.os-hero-l{min-width:0}#ds-qa{display:flex;gap:8px;width:100%;box-sizing:border-box;max-width:min(520px,calc(100vw - 32px));margin:12px 0 2px}#ds-qa input{flex:1;min-width:0;min-height:48px;padding:0 14px;border-radius:14px;border:1.5px solid var(--u-hair2,var(--hair2,rgba(127,127,127,.3)));background:var(--u-surf,var(--coal,#141416));color:var(--u-ink,var(--white,#F3F1EC));font:inherit;font-size:15px}'
         + '#ds-qa input:focus{outline:2px solid var(--u-acc,var(--gold,#C3B4F2));outline-offset:1px}#ds-qa button{flex:none;min-width:72px;min-height:48px;padding:0 16px;border-radius:14px;border:0;background:var(--u-acc,var(--gold,#C3B4F2));color:var(--u-on,var(--goldink,#141416));font:inherit;font-size:15px;font-weight:800;cursor:pointer}#ds-qa button:disabled{opacity:.7;cursor:progress}'
+        + '#ds-qa button.ic{min-width:44px;width:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--u-hair2,var(--hair2,rgba(127,127,127,.3)));background:transparent;color:var(--u-ink,var(--white,#F3F1EC))}#ds-qa button.ic.on{border-color:var(--u-acc,var(--gold,#C3B4F2));background:var(--u-acc,var(--gold,#C3B4F2));color:var(--u-on,var(--goldink,#141416));animation:dsQaPulse 1.2s ease-in-out infinite}@keyframes dsQaPulse{50%{opacity:.65}}'
+        + '#ds-qa [data-ds-new-on="1"]::before{right:50%;transform:translateX(50%);top:-10px}@media (max-width:360px){#ds-qa{gap:6px}#ds-qa button[type=submit]{min-width:60px;padding:0 12px}}'
         + '#ds-qa-msg{font-size:13px;line-height:1.5;color:var(--u-mid,var(--mid,#8E8D8A));margin:6px 2px 0;min-height:1.5em;max-width:520px}#ds-qa-msg a{color:inherit}#ds-qa-msg b{color:var(--u-ink,var(--white,#F3F1EC))}#ds-qa-msg .fx,#ds-qa-pick .fx{color:var(--u-acc,var(--gold,#C3B4F2))}'
         + '.ds-qa-how,.ds-qa-undo{border:0;background:none;padding:6px 2px;margin:-6px 0;font:inherit;font-weight:700;color:var(--u-ink,var(--white,#F3F1EC));text-decoration:underline;text-underline-offset:3px;cursor:pointer}'
         + '.ds-qa-spin{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;border-radius:50%;border:2px solid var(--u-hair2,var(--hair2,rgba(127,127,127,.3)));border-top-color:var(--u-acc,var(--gold,#C3B4F2));animation:dsQaSpin .8s linear infinite}@keyframes dsQaSpin{to{transform:rotate(360deg)}}'
@@ -484,12 +606,14 @@
         + '#ds-qa-pick .r button.pri{border-color:var(--u-acc,var(--gold,#C3B4F2));background:var(--u-acc,var(--gold,#C3B4F2));color:var(--u-on,var(--goldink,#141416))}#ds-qa-pick .r button.pri small{color:inherit;opacity:.8}'
         + '#ds-qa-pick .more{margin-top:12px}#ds-qa-pick .more summary{min-height:40px;display:flex;align-items:center;font-size:13.5px;font-weight:700;color:var(--u-mid,var(--mid,#8E8D8A));cursor:pointer}#ds-qa-pick .g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}#ds-qa-pick .g button{min-height:44px;border-radius:12px;border:1px solid var(--u-hair2,var(--hair2,rgba(127,127,127,.3)));background:transparent;color:var(--u-ink,var(--white,#F3F1EC));font:inherit;font-weight:700;cursor:pointer}#ds-qa-pick .sg{margin-top:14px;padding-top:12px;border-top:1px solid var(--u-hair,var(--hair,rgba(127,127,127,.2)))}#ds-qa-pick .sgb{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px dashed var(--u-hair2,var(--hair2,rgba(127,127,127,.4)));background:none;color:var(--u-ink,var(--white,#F3F1EC));font:inherit;font-weight:700;cursor:pointer}'
         + '#ds-qa-pick .sgf{margin-top:10px;display:grid;gap:8px}#ds-qa-pick .sgf label{font-size:13px;color:var(--u-mid,var(--mid,#8E8D8A))}#ds-qa-pick .sgf textarea{width:100%;box-sizing:border-box;min-height:84px;padding:10px 12px;border-radius:12px;border:1px solid var(--u-hair2,var(--hair2,rgba(127,127,127,.4)));background:transparent;color:var(--u-ink,var(--white,#F3F1EC));font:inherit;font-size:15px;resize:vertical}#ds-qa-pick .sgr{display:flex;align-items:center;gap:8px}#ds-qa-pick .sgm{flex:1;font-size:12.5px;color:var(--u-mid,var(--mid,#8E8D8A))}#ds-qa-pick .sgr button{min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--u-acc,var(--os-accent,#C3B4F2));color:var(--u-on,#141416);font:inherit;font-weight:800;cursor:pointer}#ds-qa-pick .sgok{margin:0;font-size:14px;line-height:1.6}'
-        + '@media (prefers-reduced-motion:reduce){.ds-qa-spin,#ds-qa-demo .mk .ty::after{animation:none}#ds-qa-demo .to{transition:none}}';
+        + '@media (prefers-reduced-motion:reduce){#ds-qa button.ic.on,.ds-qa-spin,#ds-qa-demo .mk .ty::after{animation:none}#ds-qa-demo .to{transition:none}}';
       document.head.appendChild(st);
     }
     if (old) old.remove(); if (oldMsg) oldMsg.remove();
     var f = document.createElement('form'); f.id = 'ds-qa'; f.setAttribute('data-v', '2'); f.setAttribute('role', 'search'); f.setAttribute('aria-label', '한 줄로 바로 적기');
-    f.innerHTML = '<input id="ds-qa-in" type="text" maxlength="400" autocomplete="off" enterkeyhint="done" placeholder="예: 산책 시작 · 점심 9000원" aria-label="한 줄로 바로 적기" aria-describedby="ds-qa-msg"><button type="submit">적기</button>';
+    f.innerHTML = '<input id="ds-qa-in" type="text" maxlength="400" autocomplete="off" enterkeyhint="done" placeholder="예: 점심 9000원" aria-label="한 줄로 바로 적기" aria-describedby="ds-qa-msg">'
+      + (SR ? '<button type="button" class="ic" data-qa-mic="1" aria-pressed="false" aria-label="말로 적기" title="말로 적기">' + IC_MIC + '</button>' : '')
+      + '<button type="button" class="ic" data-qa-cam="1" aria-label="사진 한 장으로 적기" title="사진 한 장으로 적기" data-ds-new="2026-11-16">' + IC_CAM + '</button><button type="submit">적기</button>';
     var msg = document.createElement('p'); msg.id = 'ds-qa-msg'; msg.setAttribute('role', 'status'); msg.setAttribute('aria-live', 'polite'); msg.innerHTML = base();
     var dm = document.createElement('section'); dm.id = 'ds-qa-demo'; dm.hidden = true; dm.setAttribute('data-ds-new', '2026-11-15'); dm.setAttribute('aria-label', '한 줄로 바로 적기 사용법');
     dm.innerHTML = '<div class="hd"><span>이렇게 적어 보시길 바랍니다</span><button type="button" class="cl" aria-label="사용법 닫기">×</button></div><div class="mk" aria-hidden="true"><span class="ty"></span></div><span class="to" aria-hidden="true"></span><p>누르면 입력칸에 넣어 드립니다. 애매하면 어디에 기록할지 묻습니다.</p><div class="ls"></div>';
@@ -498,7 +622,12 @@
     f.addEventListener('submit', function (e) { e.preventDefault(); clearTimeout(pt); go(inp.value); });
     inp.addEventListener('input', function () { clearTimeout(pt); pt = setTimeout(function () { if (!busy) preview(inp.value); }, 180); });
     inp.addEventListener('focus', function () { if (!ls('ds.qa.tut')) demo(true); });
+    f.addEventListener('click', function (e) {
+      var mb = e.target.closest('[data-qa-mic]'); if (mb) { mic(mb, inp); return; }
+      if (e.target.closest('[data-qa-cam]')) { micStop(); photo(); }
+    });
     msg.addEventListener('click', function (e) {
+      if (e.target.closest('[data-mic-ok]')) { ls('ds.qa.mic', '1'); var mb2 = f.querySelector('[data-qa-mic]'); if (mb2) mic(mb2, inp); return; }
       if (e.target.closest('.ds-qa-how')) { demo(); return; }
       var u = e.target.closest('.ds-qa-undo'); if (u && H().sb) { u.disabled = true; var ids = String(u.getAttribute('data-ids') || '').split(',').filter(Boolean); H().sb.from('ds_calendar_items').delete().in('id', ids).then(function (r) { say(r.error ? '되돌리지 못했습니다. 메모판이나 캘린더에서 지워 주시길 바랍니다.' : '방금 넣은 것을 지웠습니다.'); if (!r.error) ls('ds.qa.last', null); }); }
     });
