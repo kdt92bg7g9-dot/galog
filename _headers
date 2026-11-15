@@ -307,6 +307,9 @@
 /tutorial.js
   Cache-Control: public, max-age=31536000, immutable
 
+/welcome-oneline.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /welcome-workshop.js
   Cache-Control: public, max-age=31536000, immutable
 

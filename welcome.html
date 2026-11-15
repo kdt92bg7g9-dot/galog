@@ -4,9 +4,9 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>DATASMITH — 흩어진 일상의 기록을, 더욱 즐겁게</title>
+<title>DATASMITH — 흩어진 일상의 기록을, 더욱 즐겁게, 단 한 줄로</title>
 <meta name="description" content="지루하기만 한 기록 관리는 그만. 자산·반려동물·이력서·운동·경조사·사업, 흩어진 일상의 기록을 계정 하나에 모아 더욱 즐겁게 관리합니다. 기록할수록 나만의 공방이 채워지고, 계산과 분석은 자동입니다.">
-<meta property="og:title" content="DATASMITH — 흩어진 일상의 기록을, 더욱 즐겁게">
+<meta property="og:title" content="DATASMITH — 흩어진 일상의 기록을, 더욱 즐겁게, 단 한 줄로">
 <meta property="og:description" content="흩어진 일상의 기록을 계정 하나에 모아 더욱 즐겁게 관리합니다. 기록할수록 나만의 공방이 채워집니다.">
 <meta property="og:image" content="https://datasmith.co.kr/intro-media/intro-poster.jpg?v=3151">
 <meta name="theme-color" content="#0A0A0B">
@@ -367,6 +367,25 @@ details p{padding:0 0 22px;color:var(--soft);font-size:15.5px}
 @media (prefers-reduced-motion:reduce){.hero h1 .holo{animation:none}}
 #workshop.flash .wsx-stage{animation:wsxFlash 1.4s ease-out}
 @keyframes wsxFlash{0%{box-shadow:0 0 0 0 rgba(195,180,242,.55)}100%{box-shadow:0 0 0 18px rgba(195,180,242,0)}}
+/* 단 한 줄로(v3.33.2) */
+.hero h1 .holo.one{animation-delay:1.2s}
+#oneline{padding-top:56px}
+#oneline .ol-h{text-align:center;max-width:640px;margin:0 auto 26px}#oneline .ol-h h2{margin-top:10px}#oneline .ol-h .lead{display:block!important;margin-top:12px;color:var(--soft);font-size:16px;line-height:1.7}
+.ol-demo{max-width:620px;margin:0 auto;padding:20px;border:1px solid var(--hair);border-radius:22px;background:var(--coal)}
+.ol-in{display:flex;align-items:center;gap:10px;min-height:56px;padding:0 8px 0 16px;border-radius:16px;border:1.5px solid var(--lav);background:var(--bg);font-size:18px;color:var(--white)}
+.ol-in .ol-ty{flex:1;min-width:0;white-space:nowrap;overflow:hidden}.ol-in .ol-ty::after{content:"";display:inline-block;width:2px;height:1.1em;margin-left:2px;vertical-align:-3px;background:var(--lav);animation:olBlink 1s steps(1) infinite}
+.ol-in b{flex:none;display:grid;place-items:center;min-height:42px;padding:0 16px;border-radius:12px;background:var(--lav);color:#141416;font-size:15px}
+.ol-out{display:flex;align-items:center;gap:10px;min-height:52px;margin-top:12px;padding:10px 14px;border-radius:14px;border:1px solid var(--hair);opacity:0;transform:translateY(-6px);transition:opacity .3s,transform .3s}
+.ol-out.on{opacity:1;transform:none}.ol-out i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--c,var(--lav));box-shadow:0 0 0 3px var(--coal),0 0 0 4px var(--c,var(--lav))}
+.ol-out .ol-svc{flex:none;font-weight:800;color:var(--white)}.ol-out .ol-what{color:var(--soft);font-size:14.5px;line-height:1.45}
+.ol-ex{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.ol-ex button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--hair2);background:transparent;color:var(--soft);font:inherit;font-size:13.5px;cursor:pointer}
+.ol-ex button[aria-pressed=true]{border-color:var(--lav);color:var(--white)}.ol-ex button:focus-visible{outline:2px solid var(--lav);outline-offset:2px}
+.ol-pts{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:860px;margin:22px auto 0;padding:0}
+.ol-pts li{padding:16px 18px;border-radius:18px;border:1px solid var(--hair)}.ol-pts b{display:block;font-size:15px;color:var(--white)}.ol-pts p{margin:6px 0 0;font-size:13.5px;line-height:1.55;color:var(--soft)}
+.ol-note{margin:14px 0 0;text-align:center;font-size:12px;color:var(--mid)}
+@keyframes olBlink{50%{opacity:0}}
+@media (max-width:760px){.ol-pts{grid-template-columns:1fr}.ol-in{font-size:16px}}
+@media (prefers-reduced-motion:reduce){.ol-in .ol-ty::after{animation:none}.ol-out{transition:none}}
 /* 공방 소개 (v3.19.4, 3.20.0 맨 위로) */
 .hero .was{margin:0 0 6px;font-size:clamp(15px,2.2vw,19px);color:var(--mid)}.hero .was s{text-decoration-thickness:2px;text-decoration-color:var(--mid)}
 #workshop{padding-top:56px}
@@ -437,7 +456,7 @@ details p{padding:0 0 22px;color:var(--soft);font-size:15.5px}
 
 <header class="nav"><div class="wrap">
   <a class="slash" href="/welcome.html" aria-label="DATASMITH"><i aria-hidden="true"></i></a>
-  <nav class="links" aria-label="페이지 메뉴"><a href="#why">서비스 개요</a><a href="#services">주요 서비스</a><a href="#together">협업·공유</a><a href="#safe">데이터 관리</a><a href="#faq">FAQ</a></nav>
+  <nav class="links" aria-label="페이지 메뉴"><a href="#oneline">한 줄 기록</a><a href="#why">서비스 개요</a><a href="#services">주요 서비스</a><a href="#together">협업·공유</a><a href="#safe">데이터 관리</a><a href="#faq">FAQ</a></nav>
   <span class="sp"></span>
   <a class="btn ghost sm" href="/login.html" data-go id="nav-in">로그인</a>
   <a class="btn sm" href="/login.html?mode=up" data-go id="nav-go">시작하기</a>
@@ -448,7 +467,7 @@ details p{padding:0 0 22px;color:var(--soft);font-size:15.5px}
 <section class="hero"><div class="wrap">
   <div class="eyebrow">Craft Your Life with Data.</div>
   <p class="was" aria-hidden="true"><s>지루하기만 한 기록 관리</s></p>
-  <h1>흩어진 일상의 기록을,<br>더욱 <a class="holo" href="#workshop" data-ds-new="2026-11-14" aria-label="즐겁게 — 공방 미리 보기로 가기">즐겁게</a></h1>
+  <h1>흩어진 일상의 기록을,<br>더욱 <a class="holo" href="#workshop" data-ds-new="2026-11-14" aria-label="즐겁게 — 공방 미리 보기로 가기">즐겁게</a>, <a class="holo one" href="#oneline" aria-label="단 한 줄로 — 한 줄 기록 소개로 가기">단 한 줄로</a></h1>
   <p class="sub">여섯 가지 기록을 <b>계정 하나</b>에 모으고, 기록할수록 나만의 공방이 채워집니다. 계산과 분석은 자동입니다.</p>
   <div class="cta">
     <a class="btn lg" href="/login.html?mode=up" data-go>지금 바로 시작하기</a>
@@ -457,6 +476,22 @@ details p{padding:0 0 22px;color:var(--soft);font-size:15.5px}
   </div>
   <!-- BETA-REMOVABLE: 아래 줄의 「오픈 베타(OBT) 운영 중 · 」 -->
   <p class="note">오픈 베타(OBT) 운영 중 · 설치 없이 바로 시작 · 가입 후 7일 무료 체험(Business 제외)</p>
+</div></section>
+
+<!-- 단 한 줄로(v3.33.2, 2026-11-15 대표 지시): 홈의 「한 줄로 바로 적기」를 움직이는 예시로 보여 줍니다 -->
+<section class="s" id="oneline" data-ds-new="2026-11-15"><div class="wrap">
+  <div class="ol-h rv"><div class="eyebrow">One line</div><h2>말하듯 한 줄만 적으면,<br>알아서 기록합니다</h2><p class="lead">어느 서비스의 어느 화면인지 찾지 않아도 됩니다. 홈에 한 줄을 적으면 알맞은 기능으로 바로 이어집니다.</p></div>
+  <div class="ol-demo rv" aria-label="한 줄 기록 예시">
+    <div class="ol-in" aria-hidden="true"><span class="ol-ty"></span><b>적기</b></div>
+    <div class="ol-out" aria-live="polite"><i aria-hidden="true"></i><span class="ol-svc"></span><span class="ol-what"></span></div>
+    <div class="ol-ex" role="list"></div>
+  </div>
+  <ul class="ol-pts">
+    <li class="rv"><b>오타도 알아듣습니다</b><p>「굵음」이라고 잘못 적어도 「긁음」으로 읽습니다.</p></li>
+    <li class="rv" style="--d:.08s"><b>애매하면 묻습니다</b><p>「내일 3시 치과」는 캘린더 일정으로 넣을지, 알림 메모지로 붙일지 고르게 합니다.</p></li>
+    <li class="rv" style="--d:.16s"><b>바로 저장해도 되돌릴 수 있습니다</b><p>바로 저장되는 기록에는 되돌리기나 취소 단추가 함께 나옵니다.</p></li>
+  </ul>
+  <p class="ol-note">화면 속 이름과 금액은 예시입니다.</p>
 </div></section>
 
 <!-- 공방: 기록이 재밌어지는 이유(v3.19.4, 2026-11-14 대표 지시) — 실제 공방 그림이 움직이며 보여 줍니다 -->
@@ -738,6 +773,7 @@ details p{padding:0 0 22px;color:var(--soft);font-size:15.5px}
 </script>
 <!-- BETA-REMOVABLE: 베타 테스트 표시 (docs/BETA-REMOVAL.md) -->
 <script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href="#workshop"]');if(!a)return;var w=document.getElementById("workshop");if(!w)return;e.preventDefault();w.scrollIntoView({behavior:"smooth",block:"start"});w.classList.remove("flash");setTimeout(function(){w.classList.add("flash")},450);});</script>
+<script src="/welcome-oneline.js?v=b1dcdcb4a9" defer></script>
 <script src="/welcome-workshop.js?v=5cc32e21d4" defer></script>
 <script src="/datasmith-beta.js?v=bd302b0c0e" defer></script>
 <script src="/datasmith-inapp.js?v=e1b1509589" defer></script>
