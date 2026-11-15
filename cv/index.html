@@ -5422,7 +5422,8 @@ function panelLogs() {
     '<div class="logstats">' + stat("총 조회", logs.length) + stat("오늘", cToday) + stat("최근 7일", cWeek) + stat("사용된 코드", Object.keys(uniq).length) + '</div>' +
     '<div class="panel"><div class="panel__head"><div><p class="panel__title">조회 내역</p><p class="panel__note">최근 조회순</p></div>' +
       '<span class="pill pill--on"><i></i>' + logs.length + '건</span></div>' +
-      '<div style="overflow-x:auto"><table class="codetable logtable"><thead><tr><th>일시</th><th>경과</th><th>코드</th><th>라벨</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
+      '<div style="overflow-x:auto"><table class="codetable logtable"><thead><tr><th>일시</th><th>경과</th><th>코드</th><th>라벨</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>' +
+    '<div class="panel" data-ds-ins="cv" style="margin-top:14px;padding:14px 16px"></div>';   /* 기록 조합 분석(2026-11-16, cv/insight.js) */
 }
 
 function fmtDateTime(d) {
@@ -5660,6 +5661,8 @@ document.addEventListener('click', function (e) {
 <link rel="stylesheet" href="cv-responsive.css?v=4b8630420a" /><link rel="stylesheet" href="/datasmith-tokens.css?v=414f719888"><link rel="stylesheet" href="/cv/premium.css?v=a08c02972c"><link rel="stylesheet" href="/datasmith-shell.css?v=d381da1256">
 <script src="cv-ui.js?v=fd5b4b76bb" defer></script>
 <script src="cv-wording.js?v=9784c34d99" defer></script>
+<script src="/datasmith-insight.js?v=515636300d" defer></script>
+<script src="/cv/insight.js?v=ebef96ff2f" defer></script>
 </body>
 </html>
 

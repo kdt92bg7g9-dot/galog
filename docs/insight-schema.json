@@ -1,0 +1,492 @@
+{
+ "_note": "서비스 기록 표의 칸 목록(운영 DB에서 2026-11-16에 뽑음). 새 칸은 sql/*.sql 의 add column 을 점검이 자동으로 더 읽습니다.",
+ "workout": {
+  "wk_advice": [
+   "id",
+   "session_id",
+   "user_id",
+   "body",
+   "created_at"
+  ],
+  "wk_body_logs": [
+   "id",
+   "user_id",
+   "measured_at",
+   "data",
+   "created_at"
+  ],
+  "wk_community": [
+   "user_id",
+   "enabled",
+   "nickname",
+   "updated_at",
+   "title_key",
+   "name_color"
+  ],
+  "wk_custom_exercises": [
+   "id",
+   "user_id",
+   "name",
+   "part",
+   "created_at"
+  ],
+  "wk_expert_requests": [
+   "id",
+   "user_id",
+   "field",
+   "intro",
+   "proof_path",
+   "status",
+   "reject_reason",
+   "retry_after",
+   "created_at",
+   "decided_at",
+   "decided_by"
+  ],
+  "wk_experts": [
+   "user_id",
+   "field",
+   "approved_at",
+   "approved_by"
+  ],
+  "wk_flow_reports": [
+   "flow_id",
+   "user_id",
+   "reason",
+   "created_at"
+  ],
+  "wk_flows": [
+   "id",
+   "user_id",
+   "name",
+   "sport",
+   "steps",
+   "is_public",
+   "hidden",
+   "uses",
+   "source_id",
+   "created_at",
+   "updated_at"
+  ],
+  "wk_laps": [
+   "id",
+   "session_id",
+   "user_id",
+   "lap_no",
+   "label",
+   "duration_sec",
+   "vals",
+   "note",
+   "done_at"
+  ],
+  "wk_likes": [
+   "session_id",
+   "user_id",
+   "created_at"
+  ],
+  "wk_meals": [
+   "id",
+   "user_id",
+   "eaten_on",
+   "meal_type",
+   "name",
+   "kcal",
+   "carb_g",
+   "protein_g",
+   "fat_g",
+   "sugar_g",
+   "sodium_mg",
+   "source",
+   "estimated",
+   "memo",
+   "created_at"
+  ],
+  "wk_parties": [
+   "id",
+   "host_id",
+   "title",
+   "sport",
+   "created_at",
+   "ended_at"
+  ],
+  "wk_party_cheers": [
+   "id",
+   "party_id",
+   "from_id",
+   "to_id",
+   "at"
+  ],
+  "wk_party_members": [
+   "party_id",
+   "user_id",
+   "status",
+   "state",
+   "state_at",
+   "created_at"
+  ],
+  "wk_plans": [
+   "user_id",
+   "days_per_week",
+   "split",
+   "updated_at",
+   "report_defs"
+  ],
+  "wk_profile": [
+   "user_id",
+   "sex",
+   "height_cm",
+   "weight_kg",
+   "birth_year",
+   "consent_at",
+   "updated_at"
+  ],
+  "wk_reports": [
+   "id",
+   "reporter",
+   "kind",
+   "target_id",
+   "reason",
+   "handled",
+   "created_at"
+  ],
+  "wk_session_metrics": [
+   "session_id",
+   "user_id",
+   "sport",
+   "mkey",
+   "label",
+   "unit",
+   "value",
+   "started_at"
+  ],
+  "wk_sessions": [
+   "id",
+   "user_id",
+   "sport",
+   "title",
+   "parts",
+   "started_at",
+   "ended_at",
+   "duration_sec",
+   "note",
+   "created_at",
+   "is_public"
+  ],
+  "wk_sets": [
+   "id",
+   "session_id",
+   "user_id",
+   "exercise_key",
+   "exercise_name",
+   "part",
+   "set_no",
+   "reps",
+   "weight_kg",
+   "rest_sec",
+   "done_at",
+   "active_sec"
+  ],
+  "wk_titles": [
+   "user_id",
+   "key",
+   "earned_at"
+  ]
+ },
+ "envelope": {
+  "envelope_contacts": [
+   "id",
+   "user_id",
+   "name",
+   "phone",
+   "relation",
+   "bank",
+   "account_no",
+   "holder",
+   "memo",
+   "created_at",
+   "updated_at"
+  ],
+  "envelope_entries": [
+   "id",
+   "user_id",
+   "direction",
+   "kind",
+   "event_date",
+   "person",
+   "relation",
+   "amount",
+   "gift",
+   "attended",
+   "memo",
+   "created_at",
+   "updated_at",
+   "kind_label",
+   "invited",
+   "gift_label"
+  ]
+ },
+ "business": {
+  "biz_assets": [
+   "id",
+   "user_id",
+   "profile_id",
+   "name",
+   "group_key",
+   "purchase_date",
+   "cost",
+   "life_years",
+   "residual",
+   "disposed_date",
+   "memo",
+   "created_at"
+  ],
+  "biz_bills": [
+   "id",
+   "user_id",
+   "profile_id",
+   "partner_id",
+   "direction",
+   "title",
+   "amount",
+   "paid_amount",
+   "issue_date",
+   "due_date",
+   "last_paid_date",
+   "memo",
+   "created_at"
+  ],
+  "biz_categories": [
+   "id",
+   "user_id",
+   "profile_id",
+   "kind",
+   "name",
+   "behavior",
+   "sort",
+   "archived",
+   "created_at"
+  ],
+  "biz_entries": [
+   "id",
+   "user_id",
+   "profile_id",
+   "category_id",
+   "entry_date",
+   "amount",
+   "memo",
+   "created_at",
+   "updated_at",
+   "created_by"
+  ],
+  "biz_family": [
+   "user_id",
+   "since"
+  ],
+  "biz_fixed_costs": [
+   "id",
+   "user_id",
+   "profile_id",
+   "category_id",
+   "name",
+   "amount",
+   "day_of_month",
+   "start_date",
+   "end_date",
+   "active",
+   "memo",
+   "created_at"
+  ],
+  "biz_goals": [
+   "id",
+   "user_id",
+   "profile_id",
+   "period",
+   "metric",
+   "target",
+   "created_at"
+  ],
+  "biz_invite_attempts": [
+   "id",
+   "user_id",
+   "at"
+  ],
+  "biz_invites": [
+   "id",
+   "profile_id",
+   "code_hash",
+   "label",
+   "perms",
+   "created_by",
+   "expires_at",
+   "used_at",
+   "used_by",
+   "created_at",
+   "email",
+   "mail_sent_at"
+  ],
+  "biz_items": [
+   "id",
+   "user_id",
+   "profile_id",
+   "name",
+   "unit",
+   "min_qty",
+   "shelf_days",
+   "archived",
+   "created_at"
+  ],
+  "biz_members": [
+   "id",
+   "profile_id",
+   "user_id",
+   "display_name",
+   "perms",
+   "invited_by",
+   "created_at"
+  ],
+  "biz_partners": [
+   "id",
+   "user_id",
+   "profile_id",
+   "name",
+   "kind",
+   "memo",
+   "archived",
+   "created_at"
+  ],
+  "biz_profiles": [
+   "id",
+   "user_id",
+   "name",
+   "template_key",
+   "currency",
+   "created_at",
+   "updated_at"
+  ],
+  "biz_stock_moves": [
+   "id",
+   "user_id",
+   "profile_id",
+   "item_id",
+   "move_date",
+   "kind",
+   "qty",
+   "unit_cost",
+   "expiry_date",
+   "memo",
+   "created_at"
+  ],
+  "biz_tax_calcs": [
+   "id",
+   "user_id",
+   "profile_id",
+   "kind",
+   "label",
+   "inputs",
+   "result",
+   "basis",
+   "created_at"
+  ]
+ },
+ "cv": {
+  "access_codes": [
+   "id",
+   "code",
+   "label",
+   "expires_at",
+   "revoked",
+   "uses",
+   "last_used_at",
+   "created_at",
+   "owner_id"
+  ],
+  "access_logs": [
+   "id",
+   "code",
+   "owner_id",
+   "user_agent",
+   "created_at"
+  ],
+  "info_requests": [
+   "id",
+   "owner_id",
+   "access_code",
+   "item_id",
+   "item_title",
+   "requester_email",
+   "message",
+   "status",
+   "created_at",
+   "resolved_at"
+  ],
+  "items": [
+   "id",
+   "section_id",
+   "title",
+   "org",
+   "period",
+   "description",
+   "tags",
+   "link",
+   "position",
+   "created_at",
+   "image_url",
+   "role",
+   "link_label",
+   "highlights",
+   "related",
+   "en",
+   "owner_id"
+  ],
+  "mail_credit_ok": [
+   "owner_id",
+   "until"
+  ],
+  "mail_log": [
+   "id",
+   "owner_id",
+   "n_to",
+   "with_pdf",
+   "code",
+   "created_at"
+  ],
+  "profile": [
+   "id",
+   "full_name",
+   "role",
+   "summary",
+   "email",
+   "phone",
+   "location",
+   "photo_url",
+   "links",
+   "updated_at",
+   "en",
+   "lang",
+   "base_lang",
+   "owner_id"
+  ],
+  "sections": [
+   "id",
+   "title",
+   "kind",
+   "description",
+   "position",
+   "visible",
+   "created_at",
+   "en",
+   "owner_id"
+  ],
+  "signup_requests": [
+   "id",
+   "name",
+   "email",
+   "note",
+   "status",
+   "invite_token",
+   "invited_at",
+   "used_at",
+   "created_at"
+  ]
+ }
+}

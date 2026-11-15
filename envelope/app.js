@@ -484,6 +484,7 @@
     var pend = pl.filter(function (p) { return p.i - p.o > 0; }).sort(function (x, y) { return (y.i - y.o) - (x.i - x.o); });
     h += '<div class="card"><h3 class="dhd">아직 돌려드리지 못한 경조사비 <span class="muted">(받은 게 더 많은 분 ' + pend.length + '명 · 합계 ' + won(pend.reduce(function (t, p) { return t + p.i - p.o; }, 0)) + ')</span></h3>'
       + (pend.length ? pend.slice(0, 5).map(function (p) { return '<div class="tp"><b>' + esc(p.name) + '</b><span class="num">' + won(p.i - p.o) + '</span></div>'; }).join('') + (pend.length > 5 ? '<p class="sub">외 ' + (pend.length - 5) + '명 — 「관리 → 사람별 정리」에서 전체를 볼 수 있습니다.</p>' : '') : '<p class="sub">모두 서로 균형입니다.</p>') + '</div>';
+    h += '<div class="card" data-ds-ins="envelope"></div>';   /* 기록 조합 분석(2026-11-16, envelope/insight.js) */
     return h;
   }
 

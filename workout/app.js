@@ -376,6 +376,7 @@
     if (X('WK_PARTY')) h += WK_PARTY.dashCard();
     if (X('WK_MEAL')) h += WK_MEAL.dashCard();
     if (X('WK_SNAP')) h += WK_SNAP.dashCard();
+    h += '<div class="card" data-ds-ins="workout"></div>';   /* 기록 조합 분석(2026-11-16, workout/insight.js) */
     if (d.length) h += '<div class="card"><h2 data-fold-label="최근 기록">최근 기록</h2><div class="list">' + d.slice(0, 5).map(sessRow).join('') + '</div></div>';
     return h + foot();
   }

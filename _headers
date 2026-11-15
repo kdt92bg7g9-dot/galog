@@ -67,6 +67,9 @@
 /business/favicon.ico
   Cache-Control: public, max-age=2592000
 
+/business/insight.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /business/inventory.js
   Cache-Control: public, max-age=31536000, immutable
 
@@ -95,6 +98,9 @@
   Cache-Control: public, max-age=31536000, immutable
 
 /cv/cv-wording.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/cv/insight.js
   Cache-Control: public, max-age=31536000, immutable
 
 /cv/premium.css
@@ -188,6 +194,9 @@
   Cache-Control: public, max-age=31536000, immutable
 
 /envelope/contacts.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/envelope/insight.js
   Cache-Control: public, max-age=31536000, immutable
 
 /favicon.ico
@@ -347,6 +356,9 @@
   Cache-Control: public, max-age=31536000, immutable
 
 /workout/flows.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/workout/insight.js
   Cache-Control: public, max-age=31536000, immutable
 
 /workout/meals.js

@@ -1,4 +1,5 @@
 'use client';
+import InsightSlot from '@/components/InsightSlot';
 import {useRemoteRefresh} from '@/lib/useRemoteRefresh';
 
 import { useEffect, useMemo, useState } from 'react';
@@ -262,6 +263,9 @@ export default function HomePage() {
           현재는 {progress.name.split(' · ')[0]}(으)로 설정되어 있습니다.
         </span>
       </Link>
+
+      {/* 기록 조합 분석(2026-11-16): 가계부·자산 처분 기록을 하나·둘·셋씩 묶어 비교 — /asset-insight.js */}
+      <InsightSlot svc="asset" />
 
       <AppFooter />
     </main>

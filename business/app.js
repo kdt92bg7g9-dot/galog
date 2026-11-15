@@ -205,6 +205,7 @@
       if (t.R > 0 && t.F / t.R > 0.5) ins.push('고정비가 매출의 ' + pct(t.F, t.R, 0) + '입니다. 매출이 줄면 손익이 크게 흔들릴 수 있습니다.');
       if (ins.length) html += '<div class="card"><h2>이번 달 포인트</h2><ul class="ins" style="margin-top:8px">' + ins.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
       html += '<p class="note">모든 수치는 입력한 기록으로만 계산한 참고용 결과이며, 세무·회계 자문이 아닙니다. 부가세·소득세 신고에는 별도의 증빙과 전문가 확인이 필요합니다.</p>';
+      html += '<div class="card" data-ds-ins="business" data-ds-key="' + esc(S.pid || '') + '"></div>';   /* 기록 조합 분석(2026-11-16, business/insight.js) */
       draw(html);
     }).catch(fail);
   }
