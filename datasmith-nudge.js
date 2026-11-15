@@ -84,7 +84,7 @@
         + '#ds-qa input:focus{outline:2px solid #C3B4F2;outline-offset:1px}#ds-qa button{flex:none;min-height:48px;padding:0 18px;border-radius:14px;border:0;background:#C3B4F2;color:#141416;font:inherit;font-size:15px;font-weight:800;cursor:pointer}'
         + '#ds-qa-msg{font-size:12.5px;color:var(--mid,inherit);margin:4px 2px 0;min-height:1em}#ds-qa-msg a{color:inherit}');
       var f = document.createElement('form'); f.id = 'ds-qa'; f.setAttribute('role', 'search'); f.setAttribute('aria-label', '한 줄로 바로 적기');
-      f.innerHTML = '<input id="ds-qa-in" type="text" maxlength="200" autocomplete="off" enterkeyhint="done" placeholder="예: 점심 9000 · 산책 30분" aria-label="한 줄로 바로 적기"><button type="submit">적기</button>';
+      f.innerHTML = '<input id="ds-qa-in" type="text" maxlength="400" autocomplete="off" enterkeyhint="done" placeholder="예: 점심 9000 · 산책 30분" aria-label="한 줄로 바로 적기"><button type="submit">적기</button>';
       f.addEventListener('submit', function (e) { e.preventDefault(); quickGo(document.getElementById('ds-qa-in').value); });
       var msg = document.createElement('p'); msg.id = 'ds-qa-msg'; msg.setAttribute('role', 'status'); msg.textContent = '한 줄로 바로 적기 — 돈은 가계부로, 산책·운동·축의금은 그 서비스로, 나머지는 메모지로 갑니다.';
       lede.parentNode.insertBefore(msg, lede.nextSibling); lede.parentNode.insertBefore(f, lede.nextSibling);

@@ -174,6 +174,18 @@
   var UNDO = /^(방금|아까|마지막|직전)\s*(적은|남긴|기록한|한)?\s*(기록|거|것|메모지?|일정)?\s*(을|를|은|는)?\s*(지워|지우기|삭제|취소|되돌려|없애|빼)/;
   var EDIT = /^(방금|아까|마지막|직전)\s*(적은|남긴|기록한|한)?\s*(기록|거|것|메모지?|일정)?\s*(을|를|은|는)?\s*(고쳐|수정|바꿔|바꾸기|고치기)/;
   function lastRec() { try { var o = JSON.parse(ls('ds.qa.last') || 'null'); return o && Date.now() - (+o.at || 0) < 864e5 ? o : null; } catch (e) { return null; } }
+  function cardSms(t) {
+    var out = [], re = /([가-힣A-Za-z]{1,10})\s*\d{0,4}\s*승인(?!\s*취소)[^\d]{0,20}?(\d{1,3}(?:,\d{3})+|\d{3,})\s*원\s*(일시불|\d{1,2}\s*개월)?\s*(\d{1,2})\s*\/\s*(\d{1,2})\s*(?:\d{1,2}:\d{2})?\s*(.+?)(?=\s*누적|\s*$|\n|\s+[가-힣A-Za-z]{1,10}\s*\d{0,4}\s*승인)/g, m, now = new Date();
+    t = String(t || '').replace(/\[Web발신\]/g, ' ');
+    while ((m = re.exec(t))) {
+      var amt = +m[2].replace(/,/g, ''), mo = +m[4], d = +m[5]; if (!amt || mo < 1 || mo > 12 || d < 1 || d > 31) continue;
+      var y = now.getFullYear(); if (mo > now.getMonth() + 1) y--;
+      var shop = m[6].replace(/^(주식회사|\(주\)|㈜)\s*/, '').replace(/\s*(주식회사|\(주\)|㈜)$/, '').trim().slice(0, 30) || '카드 결제';
+      var inst = m[3] && m[3] !== '일시불' ? (+m[3].replace(/\D/g, '')) + '개월' : '';
+      out.push({ amt: amt, inst: inst, shop: shop, md: mo + '/' + d, date: y + '-' + (mo < 10 ? '0' : '') + mo + '-' + (d < 10 ? '0' : '') + d });
+    }
+    return out;
+  }
   function classify(raw) {
     var names = petNames(), f = fix(String(raw || '').trim(), names), t = f.t, mm = moneyM(t), amt = mm.v, W = when(t), out = [];
     /* 방금 기록 지우기·고치기 */
@@ -181,6 +193,16 @@
       var L0 = lastRec(), ed = EDIT.test(t) && !UNDO.test(t);
       var u = { svc: 'undo', act: ed ? 'edit' : 'undo', last: L0, conf: 2, t: raw, fixed: f.notes, label: L0 ? (ed ? '방금 기록 고치러 가기 — ' : '방금 기록 지우기 — ') + L0.label : '최근 하루 안에 이 화면에서 남긴 기록이 없습니다' };
       return { top: u, list: [u], ambiguous: false, fixed: f.notes };
+    }
+    /* 카드 승인 문자(v3.48.3, 대표 지시): 「삼성1234승인 홍*동 65,000원 일시불 11/15 19:48 가게이름 누적…」을 붙여 넣으면 건마다 가계부 지출 후보로. 카드 번호·이름·누적 금액은 쓰지 않습니다 */
+    var CS = cardSms(String(raw || ''));
+    if (CS.length) {
+      var cl = CS.map(function (c) {
+        var cat = ((CAT.filter(function (x) { return x[1].test(c.shop); })[0]) || ['etc'])[0];
+        return { svc: 'asset', act: 'expense', amt: c.amt, cat: cat, memo: (c.shop + (c.inst ? ' · ' + c.inst + ' 할부' : '') + ' · 카드').slice(0, 60), date: c.date, conf: CS.length === 1 ? 2 : 1, t: raw, fixed: [],
+          label: '지출 ' + c.amt.toLocaleString('ko-KR') + '원 · ' + c.md + ' ' + c.shop + (c.inst ? ' (' + c.inst + ' 할부)' : '') + ' — 카드 문자에서 읽음' };
+      });
+      return { top: cl[0], list: cl, ambiguous: cl.length > 1, fixed: [] };
     }
     var P = pastDay(t); if (P) W = null;
     var R = recur(t);
@@ -452,7 +474,7 @@
     }
     if (old) old.remove(); if (oldMsg) oldMsg.remove();
     var f = document.createElement('form'); f.id = 'ds-qa'; f.setAttribute('data-v', '2'); f.setAttribute('role', 'search'); f.setAttribute('aria-label', '한 줄로 바로 적기');
-    f.innerHTML = '<input id="ds-qa-in" type="text" maxlength="200" autocomplete="off" enterkeyhint="done" placeholder="예: 산책 시작 · 점심 9000원" aria-label="한 줄로 바로 적기" aria-describedby="ds-qa-msg"><button type="submit">적기</button>';
+    f.innerHTML = '<input id="ds-qa-in" type="text" maxlength="400" autocomplete="off" enterkeyhint="done" placeholder="예: 산책 시작 · 점심 9000원" aria-label="한 줄로 바로 적기" aria-describedby="ds-qa-msg"><button type="submit">적기</button>';
     var msg = document.createElement('p'); msg.id = 'ds-qa-msg'; msg.setAttribute('role', 'status'); msg.setAttribute('aria-live', 'polite'); msg.innerHTML = base();
     var dm = document.createElement('section'); dm.id = 'ds-qa-demo'; dm.hidden = true; dm.setAttribute('data-ds-new', '2026-11-15'); dm.setAttribute('aria-label', '한 줄로 바로 적기 사용법');
     dm.innerHTML = '<div class="hd"><span>이렇게 적어 보시길 바랍니다</span><button type="button" class="cl" aria-label="사용법 닫기">×</button></div><div class="mk" aria-hidden="true"><span class="ty"></span></div><span class="to" aria-hidden="true"></span><p>누르면 입력칸에 넣어 드립니다. 애매하면 어디에 기록할지 묻습니다.</p><div class="ls"></div>';
