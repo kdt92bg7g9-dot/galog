@@ -435,6 +435,29 @@ details p{padding:0 0 22px;color:var(--soft);font-size:15.5px}
 @media (max-width:720px){#slash .sl{grid-template-columns:1fr;gap:22px}#slash .sl-art{max-width:300px;margin:0 auto;width:100%}}
 @media (prefers-reduced-motion:reduce){#slash.on .sl-pen,#slash.on .sl-ink,#slash.on .sl-tag{animation:none}}
 </style>
+<!-- 들어올 때 한 줄 기록 소개(v3.34.1): 같은 창에서 처음 한 번만, 움직임 줄이기 설정이면 건너뜀. 스크립트가 안 오면 4초 뒤 그냥 보입니다 -->
+<script>(function(){try{if(sessionStorage.getItem('ds.wi')||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)||/[?&]nointro/.test(location.search)||location.hash)return;document.documentElement.classList.add('wi-on');setTimeout(function(){if(!document.getElementById('wi'))document.documentElement.classList.remove('wi-on')},4000)}catch(e){}})();</script>
+<style>
+html.wi-on body>*:not(#wi){visibility:hidden}
+#wi{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--bg);color:var(--white);cursor:pointer;transition:opacity .6s,transform .6s}
+#wi.out{opacity:0;transform:scale(1.03);pointer-events:none}
+#wi .wi-c{width:100%;max-width:560px;text-align:center}
+#wi p{margin:0}
+#wi .wi-l1,#wi .wi-l2{opacity:0;transform:translateY(12px);transition:opacity .7s,transform .7s cubic-bezier(.2,.6,.2,1);font-size:clamp(20px,4.6vw,30px);font-weight:800;letter-spacing:-.03em;line-height:1.4;word-break:keep-all}
+#wi .wi-l1{color:var(--soft);font-weight:700}
+#wi .wi-l2 b{color:var(--lav)}
+#wi.s1 .wi-l1,#wi.s2 .wi-l2{opacity:1;transform:none}
+#wi .wi-in{display:flex;align-items:center;gap:10px;min-height:56px;margin:30px auto 0;max-width:440px;padding:0 8px 0 16px;border-radius:16px;border:1.5px solid var(--lav);background:var(--coal);text-align:left;font-size:18px;opacity:0;transform:translateY(10px);transition:opacity .5s,transform .5s}
+#wi.s3 .wi-in{opacity:1;transform:none}
+#wi .wi-ty{flex:1;min-width:0;white-space:nowrap;overflow:hidden}#wi .wi-ty::after{content:"";display:inline-block;width:2px;height:1.1em;margin-left:2px;vertical-align:-3px;background:var(--lav);animation:wiBlink 1s steps(1) infinite}
+#wi .wi-in i{flex:none;font-style:normal;display:grid;place-items:center;min-height:42px;padding:0 16px;border-radius:12px;background:var(--lav);color:#141416;font-size:15px;font-weight:800}
+#wi .wi-out{display:flex;align-items:center;justify-content:center;gap:10px;min-height:28px;margin:14px auto 0;max-width:440px;font-size:15px;color:var(--soft);opacity:0;transform:translateY(-4px);transition:opacity .3s,transform .3s}
+#wi .wi-out.on{opacity:1;transform:none}#wi .wi-out em{font-style:normal;font-weight:800;color:var(--c,var(--lav))}#wi .wi-out em::before{content:"→ ";color:var(--mid)}
+#wi .wi-skip{position:absolute;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--hair2);background:transparent;color:var(--soft);font:inherit;font-size:14px;cursor:pointer}
+@keyframes wiBlink{50%{opacity:0}}
+.hero h1.wi-land{animation:wiLand .9s cubic-bezier(.2,.6,.2,1)}
+@keyframes wiLand{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -773,9 +796,10 @@ details p{padding:0 0 22px;color:var(--soft);font-size:15.5px}
 </script>
 <!-- BETA-REMOVABLE: 베타 테스트 표시 (docs/BETA-REMOVAL.md) -->
 <script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href="#workshop"]');if(!a)return;var w=document.getElementById("workshop");if(!w)return;e.preventDefault();w.scrollIntoView({behavior:"smooth",block:"start"});w.classList.remove("flash");setTimeout(function(){w.classList.add("flash")},450);});</script>
+<script src="/welcome-intro.js?v=34d2216af0"></script>
 <script src="/welcome-oneline.js?v=b1dcdcb4a9" defer></script>
 <script src="/welcome-workshop.js?v=5cc32e21d4" defer></script>
-<script src="/datasmith-beta.js?v=bd302b0c0e" defer></script>
+<script src="/datasmith-beta.js?v=7c4e3e2194" defer></script>
 <script src="/datasmith-inapp.js?v=e1b1509589" defer></script>
 <script src="/datasmith-touch.js?v=bdeb07cff2" defer></script>
 <script>(function(){var el=document.getElementById('slash');if(!el)return;try{new IntersectionObserver(function(es){es.forEach(function(e){el.classList.toggle('on',e.isIntersecting)})},{threshold:.3}).observe(el)}catch(e){el.classList.add('on')}})();</script>

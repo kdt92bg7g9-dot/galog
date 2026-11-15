@@ -144,7 +144,7 @@
     d.addEventListener('mouseenter', function () { clearTimeout(t); }); d.addEventListener('mouseleave', function () { arm(4000); });
     function showB() { if (!document.body || d.isConnected || gone) return; document.body.appendChild(d); arm(isWelcome ? 5000 : 10000); }
     /* 소개 화면에서는 첫 화면의 「지금 바로 시작하기」를 가리지 않게, 첫 화면을 지나 내려오면(또는 8초 뒤) 띄웁니다(2026-11-15 점검) */
-    if (isWelcome) { var sc = function () { if (window.scrollY > window.innerHeight * 0.6) { window.removeEventListener('scroll', sc); showB(); } }; window.addEventListener('scroll', sc, { passive: true }); setTimeout(function () { window.removeEventListener('scroll', sc); showB(); }, 8000); }
+    if (isWelcome) { var sc = function () { if (window.scrollY > window.innerHeight * 0.6) { window.removeEventListener('scroll', sc); showB(); } }; window.addEventListener('scroll', sc, { passive: true }); (function later() { if (document.documentElement.classList.contains('wi-on') || document.getElementById('wi')) return setTimeout(later, 1000); setTimeout(function () { window.removeEventListener('scroll', sc); showB(); }, 8000); })(); }   /* 들어올 때 소개 움직임(#wi)이 끝난 뒤부터 셉니다 */
     else setTimeout(showB, 900);
   }
 
