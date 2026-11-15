@@ -119,7 +119,7 @@
     var T = today(), C = compute();
     var h = '<div class="sec-head"><h2 data-fold-label="급여·증상">급여 · 증상 연관 분석</h2><span class="rule"></span></div><div class="card" style="padding:16px 18px">';
     if (!feeds().length || !sym().length) {
-      return h + '<div class="empty" style="padding:14px"><p style="line-height:1.65">급여 기록(사료·간식·수제, 섞어 먹이면 각각 기록)과 행동 기록(긁기·핥기·구토 등)이 함께 쌓이면, 어떤 성분을 먹은 뒤 증상이 많았는지 자동으로 비교해 보여 드립니다.<br>기록이 많을수록 분석이 더 정확해집니다.</p></div>' + shoeHtml() + note(C) + '</div>';
+      return h + '<div class="empty" style="padding:14px"><p style="line-height:1.65">급여 기록(사료·간식·수제, 섞어 먹이면 각각 기록)과 행동 기록(긁기·핥기·구토 등)이 함께 쌓이면, 어떤 성분을 먹은 뒤 증상이 많았는지 자동으로 비교해 보여 드립니다.<br>기록이 많을수록 분석이 더 정확해집니다.</p></div>' + shoeHtml() + (window.PetInsight ? PetInsight.html() : '') + note(C) + '</div>';
     }
     h += '<div style="font-size:14px;font-weight:700;letter-spacing:-.02em">오늘 하루</div>';
     var F = factors();
@@ -156,7 +156,7 @@
       if (C.level >= 1 && top.lift >= 0.15) h += '<div class="alert" style="margin:12px 0 0"><span class="ai">i</span><div><b>' + esc(top.label) + '</b> 성분이 든 급여 뒤에 증상이 더 자주 나타났습니다. 그 성분이 없는 사료·간식으로 2주 정도 바꿔 비교해 보시길 바랍니다.</div></div>';
       if (C.base >= 0.85) h += '<p class="tiny muted" style="margin-top:8px;line-height:1.6">거의 모든 급여 뒤에 증상이 기록돼서 성분을 구분하기 어렵습니다. 증상이 없던 날의 급여도 함께 쌓아 주시길 바랍니다.</p>';
     }
-    h += factorsHtml(F) + shoeHtml();
+    h += factorsHtml(F) + shoeHtml() + (window.PetInsight ? PetInsight.html() : '');
     return h + note(C) + '</div>';
   }
   /* 분석 한 줄(공통 모양): 이름 · % · ⓘ 가 한 줄, 그 아래 막대. 줄을 누르면 근거가 펼쳐집니다. 넓은 화면에서는 2열. */
