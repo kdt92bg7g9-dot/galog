@@ -143,6 +143,20 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
           if (a === 'water') { if (qa.num) { fireA('data-iact', 'w-add'); setTimeout(function () { setV(document.getElementById('iw-ml'), qa.num); note('물 ' + qa.num + 'ml를 채웠습니다. 확인하고 저장하시길 바랍니다.'); }, 400); } else { fireA('data-iact', 'w-quick'); busy(false); } return; }
           if (a === 'vax') { fireA('data-act', 'add-vax', qa.vax || ''); note('홈에서 적은 내용: ' + qa.t + (qa.vax ? ' — 백신 종류를 골라 두었습니다.' : '')); return; }
           if (a === 'meds' || a === 'groom' || a === 'visit') { fireA('data-act', 'route', a === 'visit' ? 'visits' : a); note('홈에서 적은 내용: ' + qa.t); return; }
+          /* 급여·체중·대변·소변·외부 활동: 「기록 유형 선택」을 거치지 않고 그 기록 화면을 바로 엽니다(2026-11-15 대표 지시: 클릭 수 줄이기) */
+          if (a === 'food') {
+            busy(false);
+            var fq = String(qa.t || ''); if (qa.pet) fq = fq.split(qa.pet).join(' ');
+            var fname = fq.replace(/(\d+(?:\.\d+)?)\s*(g|그램|ml|개|스푼|캡슐|컵|kg|킬로)?/gi, ' ').replace(/먹였(어|음|다|어요)?|먹임|먹음|먹었(어|음|다|어요)?|먹여|먹이(기|를)?|급여(함|했음|했다|했어)?|줬(어|음|다)?|줌|주기|드렸(어|음|다)?|함|했음|했다|오늘|어제|아침|저녁|점심|방금|아까|\s+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
+            var ftype = /영양제|유산균|오메가/.test(fq) ? '영양제' : /캔|습식|파우치/.test(fq) ? '습식' : /수제|직접\s*만/.test(fq) ? '수제' : /사료/.test(fq) ? '사료' : '간식';
+            var fu = /ml|밀리/i.test(qa.unit || '') ? 'ml' : 'g', fa = (qa.num && /^(g|그램|ml)?$/i.test(qa.unit || '')) ? +qa.num : null;
+            try { logSheet({ name: fname, type: ftype, amount: fa, unit: fu }); note('홈에서 적은 내용을 채웠습니다. 양을 확인하고 저장하시길 바랍니다.'); } catch (e) { fireA('data-act', 'quick-add'); note('홈에서 적은 내용: ' + qa.t); }
+            return;
+          }
+          if (a === 'weight') { fireA('data-act', 'add-weight'); if (qa.num && /^(kg|킬로)?$/i.test(qa.unit || '')) setTimeout(function () { setV(document.getElementById('wtKg'), qa.num); note('체중 ' + qa.num + 'kg을 채웠습니다. 확인하고 저장하시길 바랍니다.'); }, 300); else note('홈에서 적은 내용: ' + qa.t); return; }
+          if (a === 'poop') { fireA('data-act', 'h-poop-add'); note('홈에서 적은 내용: ' + qa.t + ' — 형태를 고르시길 바랍니다.'); return; }
+          if (a === 'pee') { fireA('data-act', 'h-pee-add'); note('홈에서 적은 내용: ' + qa.t + ' — 색상·상태를 고르시길 바랍니다.'); return; }
+          if (a === 'outing') { fireA('data-act', 'add-act'); note('홈에서 적은 내용: ' + qa.t); return; }
           if (a === 'menu') { CFG.go(); note('홈에서 적은 내용: ' + qa.t + ' — 기록 종류를 고르시길 바랍니다.'); return; }
           done();
         }, sw ? 700 : 0);
