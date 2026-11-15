@@ -648,6 +648,10 @@
   function fromPhoto(text) {
     var O = window.DS_OCR, s = String(text || '').replace(/\s+/g, ' '), L = [];
     if (!O || s.replace(/\s/g, '').length < 4) return null;
+    /* 카드 승인 문자·알림 캡처(v3.50.1, 대표 제보): 글자 읽기가 한글 사이에 띄어쓰기를 넣으므로 붙인 뒤, 붙여 넣은 문자와 같은 방식으로 건마다 읽습니다(누적 금액·카드 번호·이름은 쓰지 않음) */
+    var tj = String(text || '').replace(/([가-힣*])[ \t]+(?=[가-힣*])/g, '$1').replace(/([가-힣])[ \t]+(?=[가-힣])/g, '$1');
+    var cs = cardSms(tj);
+    if (cs.length) { var rc = classify(tj); if (rc && rc.list.length) { rc.q = '사진에서 읽은 카드 승인 ' + cs.length + '건' + (cs.length > 1 ? ' — 하나씩 고르면 가계부 칸을 채웁니다' : ''); rc.ambiguous = true; return rc; } }
     var env = /청첩|결혼식|예식|신랑|신부|부고|발인|빈소|장례|돌잔치|고희|칠순|팔순/.test(s);
     var pf = O.petFood(text) || {}, food = !env && /사료|급여량|조단백|조지방|kcal/i.test(s) && (/사료|급여/.test(s) || pf.totalKcal);
     var amt = O.money(text), dt = O.date(text), vd = String(O.vendor(text) || "").replace(/([가-힣])\s+(?=[가-힣])/g, "$1") || null;
@@ -763,7 +767,7 @@
     window.addEventListener('pageshow', function () { setBusy(false); say(base()); });
     return true;
   }
-  window.DS_QA = { classify: classify, go: go, mount: mount, _fix: fix, _when: when, _norm: normNum, _mem: { put: memPut, apply: memApply } };
+  window.DS_QA = { classify: classify, go: go, mount: mount, _fix: fix, _when: when, _norm: normNum, _mem: { put: memPut, apply: memApply }, _photo: fromPhoto };
   function boot() { var n = 0; (function t() { if (!mount() && ++n < 60) setTimeout(t, 250); })(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
   window.addEventListener('ds:home-ready', function () { setTimeout(mount, 50); });

@@ -45,7 +45,7 @@
   function money(t) {
     var L = lines(t), best = 0;
     L.forEach(function (l) { if (/(합\s*계|총\s*액|총\s*금\s*액|결\s*제|청\s*구|받을\s*금액|공급\s*대가|판매\s*금액)/.test(l) && !/(부가세|세액|과세|면세|할인|포인트)/.test(l)) nums(l).forEach(function (n) { if (n > best) best = n; }); });
-    if (!best) L.forEach(function (l) { if (/(사업자|전화|tel|번호|카드|승인)/i.test(l)) return; nums(l).forEach(function (n) { if (n > best && n < 100000000) best = n; }); });
+    if (!best) L.forEach(function (l) { if (/(사업자|전화|tel|번호|카드|승인|누\s*적|잔\s*액|한\s*도|포인트|적립)/i.test(l) || /^\d{1,2}:\d{2}\b/.test(l)) return; nums(l).forEach(function (n) { if (n > best && n < 100000000) best = n; }); });
     return best || null;
   }
   function date(t) {
@@ -58,7 +58,7 @@
   /* 상호: 앞쪽 줄 가운데 숫자·안내 문구가 아닌 첫 줄 */
   function vendor(t) {
     var L = lines(t).slice(0, 6);
-    for (var i = 0; i < L.length; i++) { var l = L[i]; if (l.length < 2 || l.length > 30) continue; if (/(영수증|거래\s*명세|명세서|사업자|대표|전화|주소|tel|번호|일시|날짜|\d{3,})/i.test(l)) continue; if (!/[가-힣A-Za-z]/.test(l)) continue; return l.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ''); }
+    for (var i = 0; i < L.length; i++) { var l = L[i]; if (l.length < 2 || l.length > 30) continue; if (/(영수증|거래\s*명세|명세서|사업자|대표|전화|주소|tel|번호|일시|날짜|\d{3,})/i.test(l) || /\d{1,2}:\d{2}|%/.test(l)) continue; if (!/[가-힣A-Za-z]/.test(l)) continue; return l.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ''); }
     return null;
   }
   /* 사료 봉투: 이름(큰 글자 줄) · 총중량 · 칼로리(kcal/kg 이면 총칼로리로) · 수분 % */

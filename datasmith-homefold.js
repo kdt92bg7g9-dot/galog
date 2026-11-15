@@ -27,7 +27,7 @@
     if (!btn) {
       btn = document.createElement('button'); btn.type = 'button'; btn.id = 'ds-hfold'; btn.setAttribute('data-ds-new', '2026-11-16');
       btn.setAttribute('aria-controls', 'ds-ws-home');
-      btn.addEventListener('click', function () { ls(folded() ? '0' : '1'); apply(); try { window.dispatchEvent(new Event('resize')); } catch (e) {} });
+      btn.addEventListener('click', function () { root.removeAttribute('data-ds-hfold-peek'); ls(folded() ? '0' : '1'); apply(); try { window.dispatchEvent(new Event('resize')); } catch (e) {} });
       draw();
     }
     if (hero.nextElementSibling !== btn) hero.parentNode.insertBefore(btn, hero.nextSibling);
@@ -42,6 +42,11 @@
   window.DS_HFOLD = {
     folded: folded,
     set: function (f) { ls(f ? '1' : '0'); apply(); },
-    peek: function (on) { if (on) root.setAttribute('data-ds-hfold-peek', '1'); else root.removeAttribute('data-ds-hfold-peek'); }
+    peek: function (on) {
+      if (!on) { root.removeAttribute('data-ds-hfold-peek'); return; }
+      root.setAttribute('data-ds-hfold-peek', '1');
+      /* 튜토리얼 창이 어떤 길로 닫혀도 펼친 상태가 남지 않게(v3.50.1, 대표 제보 「접어지지 않는다」) */
+      var n = 0, iv = setInterval(function () { if (!document.getElementById('ds-tour') && ++n > 2) { clearInterval(iv); root.removeAttribute('data-ds-hfold-peek'); } }, 700);
+    }
   };
 })();
