@@ -367,6 +367,12 @@
 /workshop/ws-titles.js
   Cache-Control: public, max-age=31536000, immutable
 
+/year/app.css
+  Cache-Control: public, max-age=31536000, immutable
+
+/year/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /asset/tesseract/*
   Cache-Control: public, max-age=2592000
 
