@@ -117,14 +117,30 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
         CFG.go('input');
         var WS = [[/골프|라운딩|스크린/, 'golf'], [/야구|배팅/, 'baseball'], [/축구|풋살/, 'soccer'], [/테니스/, 'tennis'], [/러닝|달리기|조깅|마라톤|\d+\s*km/i, 'running'], [/헬스|웨이트|스쿼트|벤치|데드|런지|풀업|PT/i, 'gym'], [/요가|필라테스|수영|등산|자전거|배드민턴|탁구|클라이밍/, 'etc']];
         var sp = WS.filter(function (x) { return x[0].test(t); })[0];
-        setTimeout(function () { if (sp) act('sport', { v: sp[1] }); note('홈에서 적은 내용: ' + t); }, 300);
+        setTimeout(function () {
+          if (sp) act('sport', { v: sp[1] });
+          /* 헬스 밖 종목은 「기록 한 줄」 칸에 적은 내용을 채웁니다. 헬스는 세트마다 무게·횟수를 적는 진행 화면이라 시작한 뒤 적습니다 */
+          setTimeout(function () { var ti = document.getElementById('sp-title'); if (ti && sp && sp[1] !== 'gym') { setV(ti, t.slice(0, 40)); note('「기록 한 줄」에 홈에서 적은 내용을 채웠습니다.'); } else note('홈에서 적은 내용: ' + t + (sp && sp[1] === 'gym' ? ' — 무게·횟수는 세트를 진행하며 적습니다.' : '')); }, 350);
+        }, 300);
       }
       else if (SVC === 'pet') {
         /* 낱말로 맞는 기록 창을 바로 엽니다(없으면 기록 종류 고르기). 산책은 지난 산책을 적는 칸이 없어 산책 화면으로 */
         var PA = [[/사료|간식|급여|밥|물/, 'quick-add'], [/체중|몸무게|kg/i, 'add-weight'], [/대변|똥|변/, 'h-poop-add'], [/소변|오줌/, 'h-pee-add'], [/접종|백신/, 'add-vax'], [/병원|미용|놀이터|호텔|유치원/, 'add-act']];
         var hit = PA.filter(function (x) { return x[0].test(t); })[0];
         function fire(a, v) { var b = document.createElement('button'); b.type = 'button'; b.hidden = true; b.setAttribute('data-act', a); if (v) b.setAttribute('data-v', v); document.body.appendChild(b); b.click(); b.remove(); }
-        if (hit) { fire(hit[1]); note('홈에서 적은 내용: ' + t); }
+        if (hit) {
+          fire(hit[1]);
+          /* 숫자까지 채우기(2026-11-15): 급여 — 양·단위·이름 / 체중 — kg */
+          setTimeout(function () {
+            var num = /(\d+(?:\.\d+)?)\s*(g|그램|ml|개|스푼|캡슐|컵|kg|킬로)?/i.exec(t), filled = false;
+            if (hit[1] === 'quick-add') {
+              if (num) { var u = (num[2] || 'g').toLowerCase(); u = u === '그램' ? 'g' : u === '컵' ? '개' : u; if (u === 'kg' || u === '킬로') { setV(document.getElementById('ql-amt'), String(Math.round(parseFloat(num[1]) * 1000))); u = 'g'; } else setV(document.getElementById('ql-amt'), num[1]); var us = document.getElementById('ql-unit'); if (us && [].some.call(us.options, function (o) { return o.text === u; })) setV(us, u); filled = true; }
+              var nm = t.replace(num ? num[0] : '', ' ').replace(/사료|간식|급여|밥|먹음|먹였|줬|주기/g, function (w) { return /사료|간식/.test(w) ? w : ''; }).replace(/\s+/g, ' ').trim();
+              if (nm) { var ne = document.getElementById('ql-name'); if (ne && !ne.value) { setV(ne, nm.slice(0, 40)); filled = true; } }
+            } else if (hit[1] === 'add-weight' && num) { setV(document.getElementById('wtKg'), num[1]); filled = true; }
+            note(filled ? '홈에서 적은 내용을 채웠습니다. 확인하고 저장하시길 바랍니다.' : '홈에서 적은 내용: ' + t);
+          }, 450);
+        }
         else if (/산책/.test(t)) { fire('route', 'activity'); note('홈에서 적은 내용: ' + t + ' — 산책은 「산책 시작」으로 기록합니다.'); }
         else { CFG.go(); note('홈에서 적은 내용: ' + t + ' — 기록 종류를 고르시길 바랍니다.'); }
       }
