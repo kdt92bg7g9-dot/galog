@@ -17,7 +17,7 @@
     var s = document.createElement('style'); s.id = 'ds-chal-css';
     s.textContent = '#ds-chal{margin:14px 0 6px;padding:16px;border:1px solid var(--hair);border-radius:18px;background:var(--coal,transparent);color:var(--white)}'
       + '#ds-chal .hd{display:flex;align-items:center;gap:8px}#ds-chal h3{flex:1;margin:0;font-size:15px}#ds-chal .sub{margin:4px 0 10px;font-size:12.5px;color:var(--mid);line-height:1.6}'
-      + '#ds-chal button{font:inherit;cursor:pointer}#ds-chal .pick{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--hair2);background:none;color:var(--white);font-size:13px;font-weight:700}'
+      + '#ds-chal button{font:inherit;cursor:pointer}#ds-chal .pick{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--hair2);background:none;color:var(--white);font-size:13px;font-weight:700}'
       + '#ds-chal ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}#ds-chal li{padding:12px;border-radius:14px;border:1px solid var(--hair)}'
       + '#ds-chal .t{display:flex;align-items:center;gap:8px}#ds-chal .t i{flex:none;width:9px;height:9px;border-radius:50%}#ds-chal .t b{flex:1;font-size:14px}#ds-chal .t small{font-size:12px;color:var(--mid)}'
       + '#ds-chal .bar{position:relative;height:8px;margin:8px 0 6px;border-radius:4px;background:var(--hair);overflow:hidden}#ds-chal .bar u{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--os-accent,var(--white));transition:width .6s}'
@@ -43,7 +43,7 @@
     var el = $('ds-chal');
     if (!el) { el = document.createElement('section'); el.id = 'ds-chal'; el.setAttribute('aria-label', '기록 챌린지'); el.setAttribute('data-ds-new', '2026-11-16'); }
     var on = (L.list || []).filter(function (c) { return c.status === 'on'; });
-    el.innerHTML = '<div class="hd"><h3>기록 챌린지</h3><button type="button" class="pick" data-ck="pick">' + (on.length ? '더 도전하기' : '챌린지 고르기') + '</button></div>'
+    el.innerHTML = '<div class="hd"><h3>기록 챌린지</h3><button type="button" class="pick" data-ck="pick"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg>' + (on.length ? '더 도전하기' : '챌린지 고르기') + '</button></div>'
       + (on.length ? '<ul>' + on.map(function (c) {
         var p = Math.min(100, Math.round(c.days / c.r * 100));
         return '<li><div class="t"><i style="background:' + dot(c.svc) + '" aria-hidden="true"></i><b>' + esc(c.n) + '</b><small>' + left(c) + '</small></div>'

@@ -149,6 +149,7 @@ details p{padding:0 0 22px;color:var(--soft);font-size:15.5px}
 @keyframes vzDraw{to{stroke-dashoffset:0}}
 /* 구역마다 다른 등장 */
 .rv{transition-delay:var(--d,0s)}
+html,body{overflow-x:clip}/* v3.48.2: 옆에서 들어오는 연출(±46px)이 휴대폰에서 화면을 옆으로 밀리게 하던 것 막음 */
 .rv[data-a="left"]{transform:translateX(-46px) rotate(-2deg)}.rv[data-a="right"]{transform:translateX(46px) rotate(2deg)}
 .rv[data-a="pop"]{transform:scale(.72);transition:opacity .5s,transform .6s cubic-bezier(.2,1.5,.4,1)}
 .rv[data-a="zoom"]{transform:scale(1.12);filter:blur(8px);transition:opacity .7s,transform .8s cubic-bezier(.2,.7,.2,1),filter .7s}

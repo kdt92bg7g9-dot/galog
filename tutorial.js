@@ -3,12 +3,16 @@
 (function () {
   'use strict';
   var KEY = 'ds.tour.v1';
+  /* v3.48.2(대표 지시 「튜토리얼 다시 손봐 줘」): 지금 홈 모습(공방 · 한 줄 적기 · 팩스 · 올해의 기록 · 가족 공간 · 챌린지)에 맞춤. 화면에 없는 단계는 건너뜁니다 */
   var STEPS = [
-    { t: 'DATASMITH에 오신 걸 환영합니다', d: '흩어진 기록을 한곳에 모아 정리하는 통합 홈입니다. 1분이면 끝나는 짧은 안내를 드리겠습니다. 원치 않으면 언제든 건너뛸 수 있습니다.' },
-    { s: '#os-dock', act: 'dock', t: '바로가기 · 내가 직접 정합니다', d: '자주 쓰는 서비스를 여기서 바로 엽니다. 어떤 서비스를 둘지는 직접 정하는 것입니다. 아래 「직접 정하기」를 누르면 튜토리얼이 닫히고 편집 모드가 켜집니다. 서비스를 눌러 켜고 끄면 바로 저장되고, 다 정했으면 「완료」를 눌러 마치면 됩니다. 나중에는 바로가기 줄 끝의 「편집」에서 언제든 다시 바꿀 수 있습니다.' },
-    { s: '#os-searchbtn', t: '통합 검색', d: '앱, 알림, 설정을 이름으로 빠르게 찾을 수 있습니다.' },
+    { t: 'DATASMITH에 오신 걸 환영합니다', d: '흩어진 기록을 한곳에 모아 정리하는 홈입니다. 1분이면 끝나는 짧은 안내를 드리겠습니다. 원치 않으면 언제든 건너뛸 수 있습니다.' },
+    { s: '#ds-qa', t: '한 줄로 바로 적기', d: '「산책 30분」 「점심 9,000원」처럼 한 줄만 적으면 알맞은 서비스에 바로 기록합니다.' },
+    { s: '#ds-ws-home', t: '내 공방', d: '공방의 물건이 곧 서비스입니다. 물건을 한 번 누르면 이름이 보이고, 한 번 더 누르면 그 서비스가 열립니다. 기록할수록 공방을 꾸밀 크레딧이 쌓입니다.' },
+    { s: '#ds-fax-dev', t: '팩스 보고서', d: '가입한 날을 기준으로 주간·월간 분석 보고서가 팩스로 옵니다. 종이가 나와 있으면 새 보고서입니다.' },
+    { s: '#ds-ws-cred', t: '가족 공간 · 올해의 기록 · 크레딧', d: '함께 쓰는 사람과 나누는 기록, 한 해를 한 장으로 모은 결산, 기록으로 모은 크레딧을 여기서 봅니다.' },
+    { s: '#ds-chal', t: '기록 챌린지', d: '7일·14일·30일 동안 기록에 도전해 보시길 바랍니다. 완주하면 크레딧과 공방 칭호를 받을 수 있습니다.' },
     { s: '#os-bell', t: '알림', d: '서비스 소식과 중요한 안내가 모입니다. 안 읽은 알림은 숫자로 보입니다.' },
-    { s: '#os-acct', t: '내 계정 · 플랜', d: '플랜 변경, 이용 코드 입력, 계정 관리는 여기서 합니다. 이 안내는 왼쪽 아래 「?」를 누르면 언제든 다시 볼 수 있습니다. 이제 시작해 보시겠습니까?' }
+    { s: '#os-acct', t: '내 계정 · 플랜', d: '플랜, 이용 코드, 함께 쓰기 설정은 여기서 합니다. 이 안내는 왼쪽 아래 「?」를 누르면 언제든 다시 볼 수 있습니다. 이제 시작해 보시겠습니까?' }
   ];
   var st = null;
 
@@ -35,7 +39,7 @@
       '#ds-tour .dots{display:flex;gap:5px;flex:1}' +
       '#ds-tour .dots i{width:6px;height:6px;border-radius:50%;background:var(--hair2,rgba(255,255,255,.25))}' +
       '#ds-tour .dots i.on{background:var(--os-accent,#E3C98F)}' +
-      '#ds-tour button{font:inherit;font-size:12px;min-height:38px;padding:0 14px;border-radius:8px;cursor:pointer;border:1px solid var(--hair2,rgba(255,255,255,.25));background:none;color:var(--white,#f4f3ef)}' +
+      '#ds-tour button{font:inherit;font-size:14px;min-height:42px;padding:0 14px;border-radius:8px;cursor:pointer;border:1px solid var(--hair2,rgba(255,255,255,.25));background:none;color:var(--white,#f4f3ef)}' +
       '#ds-tour button.pri{background:var(--os-accent,#E3C98F);border-color:var(--os-accent,#E3C98F);color:#111;font-weight:600}' +
       '#ds-tour button.skip{border-color:transparent;color:var(--mid,#a8a8a0);padding:0 8px}' +
       /* 버튼 위계(v3.13.2 시안): 주 버튼 하나만 채우고, 이전·건너뛰기는 글자만, 문의는 작은 아이콘 줄 */
@@ -170,7 +174,7 @@
   function ready() {
     var ov = document.getElementById('ov');
     if (ov && !ov.classList.contains('hide')) return false;
-    if (!document.querySelector('#os-widgets .os-w')) return false;
+    if (!document.querySelector('#os-widgets .os-w') && !document.getElementById('ds-ws-home')) return false;   /* v3.48.2: 홈이 공방이 된 뒤에는 위젯 대신 공방이 뜨면 시작 */
     if (window.__dsNotice === 'pending' || window.__dsNotice === 'shown') return false;
     if (window.__dsOnb === 'pending' || window.__dsOnb === 'shown' || document.getElementById('os-onb')) return false;   // 관심 분야 고르기를 마친 뒤에 안내 시작   // 공지 팝업을 먼저 보고(닫고) 나서 안내 시작
     if (document.getElementById('ds-intro') || document.querySelector('.os-panel.show')) return false;

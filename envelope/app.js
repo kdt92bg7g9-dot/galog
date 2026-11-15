@@ -25,7 +25,7 @@
   function md(d) { if (d === D.UNK) return '날짜 모름'; var p = String(d).split('-'); return (+p[1]) + '.' + (+p[2]); }
   function ymL(d) { if (d === D.UNK) return '날짜 모름'; var p = String(d).split('-'); return p[0] + '년 ' + (+p[1]) + '월'; }
   function isMissing(err) { var m = String(err && (err.message || err.code) || ''); return /42P01|PGRST20[45]|does not exist|schema cache|Could not find/i.test(m); }
-  function errMsg(e) { var m = String(e && (e.message || e) || ''); if (/envelope_limit_reached/.test(m)) return '기록은 5,000건까지 저장할 수 있습니다. 오래된 기록을 백업한 뒤 정리해 주시길 바랍니다.'; if (/quota_exceeded/.test(m)) return '저장 공간이 가득 찼습니다. 내 계정 > 저장 용량을 확인해 주시길 바랍니다.'; if (/download_limit/.test(m)) return '잠시 후 다시 시도해 주시길 바랍니다.'; return m || '처리하지 못했습니다. 잠시 뒤에 다시 해 주시길 바랍니다'; }
+  function errMsg(e) { var m = String(e && (e.message || e) || ''); if (/envelope_limit_reached/.test(m)) return '기록은 5,000건까지 저장할 수 있습니다. 오래된 기록을 백업한 뒤 정리해 주시길 바랍니다.'; if (/quota_exceeded/.test(m)) return '저장 공간이 가득 찼습니다. 내 계정 > 저장 용량을 확인해 주시길 바랍니다.'; if (/download_limit/.test(m)) return '잠시 후 다시 시도해 주시길 바랍니다.'; return /[가-힣]/.test(m) ? m : '처리하지 못했습니다. 잠시 뒤에 다시 해 주시길 바랍니다'; }   /* 영어로 된 기술 오류는 그대로 보이지 않습니다(v3.48.2 전수 점검) */
   function toast(t, err, act) {
     var e = $('toast'); if (!e) { e = document.createElement('div'); e.id = 'toast'; e.setAttribute('role', 'status'); document.body.appendChild(e); }
     e.className = err ? 'err' : ''; e.innerHTML = '<span>' + esc(t) + '</span>' + (act ? '<button type="button" class="tact" data-act="' + act[0] + '">' + esc(act[1]) + '</button>' : ''); e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { e.hidden = true; }, act ? 12000 : (err ? 4500 : 2400));

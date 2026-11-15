@@ -14,6 +14,16 @@
   var H = null, stage = null, loaded = false;
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  /* 단추 앞 아이콘(v3.48.2, 대표 지시 「버튼이 잘 안 읽힘」) — 선 아이콘, 글자색을 따름 */
+  var IC = {
+    fam: '<path d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M3 20v-1a5 5 0 0 1 10 0v1"/><path d="M17 11a2.5 2.5 0 1 0 0-5"/><path d="M21 20v-1a4 4 0 0 0-3-3.9"/>',
+    year: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m12 12.6.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3Z"/>',
+    coin: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v9M9.5 9.5h3.8a1.7 1.7 0 0 1 0 3.4h-2.6a1.7 1.7 0 0 0 0 3.4h3.8"/>',
+    brush: '<path d="M14.5 4.5 19.5 9.5 11 18l-5 1 1-5Z"/><path d="m13 6 5 5"/>',
+    chat: '<path d="M4 5h16v10H9l-5 4Z"/>',
+    map: '<path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20Z"/><path d="M9 4v13.5M15 6.5V20"/>'
+  };
+  function ico(k) { return '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none">' + IC[k] + '</svg>'; }
   function css() {
     if (document.getElementById('ds-ws-css')) return;
     var s = document.createElement('style'); s.id = 'ds-ws-css';
@@ -31,7 +41,7 @@
       + '#ds-ws-home .lb .tip b{display:block;font-size:14px;font-weight:800}#ds-ws-home .lb .tip small{display:block;font-size:11.5px;opacity:.7;margin-top:1px}'
       + '#ds-ws-home .lb .tip:after{content:"";position:absolute;bottom:-6px;left:50%;margin-left:-6px;border:6px solid transparent;border-top-color:var(--white,#F4F3EF);border-bottom:0}'
       + '#ds-ws-home .hint{margin:6px 8px 0;font-size:12.5px;color:var(--mid);text-align:center}'
-      + '#ds-ws-home .ft{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px}#ds-ws-home .ft a,#ds-ws-home .ft button{min-height:38px;display:inline-flex;align-items:center;padding:0 14px;border-radius:999px;border:1px solid var(--hair2);background:none;color:var(--white,inherit);font:inherit;font-size:12.5px;text-decoration:none;cursor:pointer}'
+      + '#ds-ws-home .ft{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px}#ds-ws-home .ft a,#ds-ws-home .ft button{min-height:38px;display:inline-flex;align-items:center;gap:6px;padding:0 14px;border-radius:999px;border:1px solid var(--hair2);background:none;color:var(--white,inherit);font:inherit;font-size:12.5px;text-decoration:none;cursor:pointer}'
       + '#ds-ws-pick{margin:14px 0 6px;padding:16px;border:1px solid var(--hair2);border-radius:18px;background:var(--coal,transparent)}#ds-ws-pick h2{margin:0 0 4px;font-size:16px}#ds-ws-pick p{margin:0 0 12px;font-size:13px;color:var(--mid)}'
       + '#ds-ws-pick .o{display:grid;grid-template-columns:1fr 1fr;gap:10px}#ds-ws-pick .o button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px;border:1.5px solid var(--hair2);border-radius:14px;background:none;color:var(--white,inherit);font:inherit;cursor:pointer;text-align:center}'
       + '#ds-ws-pick .o img{width:100%;max-width:200px;image-rendering:pixelated}#ds-ws-pick .o b{font-size:14px}#ds-ws-pick .o small{font-size:12px;color:var(--mid);line-height:1.5}'
@@ -70,7 +80,7 @@
     var el = document.getElementById('ds-ws-cred');
     if (!el) { el = document.createElement('div'); el.id = 'ds-ws-cred'; cal.parentNode.insertBefore(el, cal); placeCred(); try { window.addEventListener('resize', placeCred); } catch (x) {}
       el.addEventListener('click', function (e) { if (e.target.closest('[data-rq]')) { e.preventDefault(); quest(); } }); }
-    el.innerHTML = '<a href="/family/" class="yr" data-ds-new="2026-11-16">가족 공간</a><a href="/year/" class="yr">' + new Date().getFullYear() + ' 올해의 기록</a>' + '<a href="/workshop/?tab=shop" data-rq="1" aria-label="내 크레딧 ' + n.toLocaleString('ko-KR') + ' — 기록 보상 보기"><i aria-hidden="true"></i>' + n.toLocaleString('ko-KR') + ' 크레딧<small>기록 보상</small></a>';
+    el.innerHTML = '<a href="/family/" class="yr">' + ico('fam') + '가족 공간</a><a href="/year/" class="yr">' + ico('year') + new Date().getFullYear() + ' 올해의 기록</a>' + '<a href="/workshop/?tab=shop" data-rq="1" aria-label="내 크레딧 ' + n.toLocaleString('ko-KR') + ' — 기록 보상 보기">' + ico('coin') + n.toLocaleString('ko-KR') + ' 크레딧<small>기록 보상</small></a>';
   }
   /* 공방 자리: 좁은 화면에서는 캘린더 위(인사말 바로 아래), 넓은 화면에서는 왼쪽 칸(바로가기 자리) — 2026-11-14 대표 지시 */
   /* 「이어서 하기」 카드는 인사말 오른쪽(좁은 화면은 아래)에 — 아래는 공방이 넓게 차지합니다(대표 지시 2026-11-14) */
@@ -128,7 +138,7 @@
       css();
       var box = document.getElementById('ds-ws-home');
       if (!box) { box = document.createElement('section'); box.id = 'ds-ws-home'; box.setAttribute('aria-label', '내 공방 — 물건을 누르면 그 서비스로 갑니다'); box.setAttribute('data-ds-new', '2026-11-14');
-        box.innerHTML = '<div style="width:100%;display:flex;justify-content:center"><canvas></canvas></div><div class="lb"></div><div class="ft"><a href="/workshop/?tab=edit" data-ws-edit>공방 꾸미기</a><button type="button" data-ws-play aria-expanded="false" hidden data-ds-new="2026-11-15">대화·놀기</button><a href="/workshop/?tab=explore">이웃 공방</a></div><p class="kb">공방을 한 번 누른 뒤 화살표 키(← ↑ → ↓)로 아바타를 걸을 수 있습니다.</p><p class="hint">물건을 누르면 이름이 보이고, 한 번 더 누르면 열립니다</p><p class="nt" hidden>흐린 점은 지금 플랜에서 쓸 수 없는 서비스입니다</p>';
+        box.innerHTML = '<div style="width:100%;display:flex;justify-content:center"><canvas></canvas></div><div class="lb"></div><div class="ft"><a href="/workshop/?tab=edit" data-ws-edit>' + ico('brush') + '공방 꾸미기</a><button type="button" data-ws-play aria-expanded="false" hidden>' + ico('chat') + '대화·놀기</button><a href="/workshop/?tab=explore">' + ico('map') + '이웃 공방</a></div><p class="kb">공방을 한 번 누른 뒤 화살표 키(← ↑ → ↓)로 아바타를 걸을 수 있습니다.</p><p class="hint">물건을 누르면 이름이 보이고, 한 번 더 누르면 열립니다</p><p class="nt" hidden>흐린 점은 지금 플랜에서 쓸 수 없는 서비스입니다</p>';
         var d = document.getElementById('os-dock'); if (!d) return; d.parentNode.insertBefore(box, d); placeBox(); try { window.addEventListener('resize', placeBox); } catch (x) {}
         box.addEventListener('click', function (e) { if (e.target.closest('[data-ws-play]')) return togglePlay(); var b = e.target.closest('[data-svc]'); if (b) return go(b.getAttribute('data-svc')); var d = e.target.closest('[data-pick]'); if (d && window.__dsWsPick) window.__dsWsPick(d.getAttribute('data-pick')); });
       }

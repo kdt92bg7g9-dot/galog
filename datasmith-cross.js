@@ -76,9 +76,9 @@
     if (!rows.length) h += '<p class="dsic-sub">아직 함께 나타난 것이 없습니다. 여러 서비스에 같은 기간 기록이 쌓이면 여기에 보여 드립니다.</p>';
     h += rows.map(function (r) {
       var pa = Math.round(r.ra * 100), pb = Math.round(r.rb * 100);
-      return '<details><summary><b>' + esc(r.labels.join(' + ')) + '</b><em>' + pa + '%</em><small>→ ' + esc(r.olabel) + ' · 그렇지 않을 때 ' + pb + '% · <span class="tag">' + (r.level === 2 ? '비교적 뚜렷' : '참고') + '</span></small><span class="bar" aria-hidden="true"><u style="width:' + Math.max(3, pa) + '%"></u><s style="left:' + pb + '%"></s></span></summary><p class="det">' + esc(I.sentence(r)) + '</p></details>';
+      return '<details><summary><b>' + esc(r.labels.join(' + ')) + '</b><em>' + pa + '%</em><small>→ ' + esc(r.olabel) + ' · 그렇지 않을 때 ' + pb + '% · <span class="dsic-tag">' + (r.level === 2 ? '비교적 뚜렷' : '참고') + '</span></small><span class="dsic-bar" aria-hidden="true"><u style="width:' + Math.max(3, pa) + '%"></u><s style="left:' + pb + '%"></s></span></summary><p class="dsic-det">' + esc(I.sentence(r)) + '</p></details>';
     }).join('');
-    h += '<p class="note">함께 나타났다는 뜻이며, 원인이라는 뜻은 아닙니다. 이 기기에서만 계산하고 기록을 바꾸지 않습니다.</p></div>';
+    h += '<p class="dsic-note">함께 나타났다는 뜻이며, 원인이라는 뜻은 아닙니다. 이 기기에서만 계산하고 기록을 바꾸지 않습니다.</p></div>';
     el.innerHTML = h; place(el);
     if (window.MutationObserver && !el._mo) { el._mo = new MutationObserver(function () { place(el); }); el._mo.observe(document.getElementById('os-main') || document.body, { childList: true }); }
   }
