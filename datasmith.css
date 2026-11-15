@@ -31,7 +31,7 @@ button:disabled{opacity:.45;cursor:default}
 input,select,textarea{font:inherit;font-size:13.5px;min-height:var(--input-h);padding:0 13px;border:1px solid var(--hair);border-radius:var(--radius);background:transparent;color:var(--white);outline:none;transition:border-color .2s}
 textarea{padding:12px 13px;min-height:88px}
 input:focus,select:focus,textarea:focus{border-color:var(--white)}
-input::placeholder,textarea::placeholder{color:rgba(244,243,239,.32)}
+input::placeholder,textarea::placeholder{color:rgba(244,243,239,.6);opacity:1}
 /* Focus ring — 키보드 접근성 */
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--white);outline-offset:2px}
 /* Card / Row */

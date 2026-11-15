@@ -116,7 +116,8 @@ svg.trend{display:block;width:100%;height:auto}
 
 /* v2.44 입력 UI 안정화 (iOS 날짜칸 넘침·placeholder·칩 입력) */
 .in,.sel{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%}
-.in::placeholder{color:var(--mid);opacity:.8}
+.in::placeholder{color:var(--mid);opacity:1}
+html:root .in::placeholder,html:root textarea.in::placeholder{color:var(--mid);opacity:1}
 input[type=date].in{display:block;width:100%;text-align:left;min-height:46px}
 input[type=date].in::-webkit-date-and-time-value{text-align:left;min-height:1.2em}
 input[hidden]{display:none!important}

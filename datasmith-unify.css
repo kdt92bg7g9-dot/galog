@@ -67,7 +67,7 @@ html[data-ds-service] select,html[data-ds-service] textarea{
 html[data-ds-service] textarea{min-height:92px}
 html[data-ds-service] input:focus,html[data-ds-service] select:focus,html[data-ds-service] textarea:focus{
   outline:2px solid var(--u-acc);outline-offset:1px;border-color:var(--u-acc);box-shadow:none}
-html[data-ds-service] ::placeholder{color:var(--u-mid2)}
+html[data-ds-service] ::placeholder{color:var(--u-mid);opacity:1}
 /* 칩 · 세그먼트 */
 html[data-ds-service="pet"] .chip,html[data-ds-service="asset"] .chip{background:transparent;border:1px solid var(--u-hair2);color:var(--u-ink);border-radius:999px}
 html[data-ds-service="pet"] .chip.on{background:var(--u-acc);border-color:var(--u-acc);color:var(--u-on)}
