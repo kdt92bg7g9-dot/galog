@@ -158,7 +158,7 @@ code.cd{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malg
 "use strict";
 var sb = supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co','sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-');
 var $ = function(id){return document.getElementById(id)};
-var KIND={earn_streak:'연속 기록 보상',earn_record:'기록 보상',earn_combo:'함께 기록 보너스',earn_breadth:'골고루 기록 보너스',earn_attend:'공방 출석',admin_grant:'발행',admin_revoke:'회수',admin_adjust:'수정',spend_cv_mail:'CV 메일 추가 전송',spend_ws:'공방 아이템',spend_ws_gift:'공방 선물'};
+var KIND={earn_streak:'연속 기록 보상',earn_record:'기록 보상',earn_combo:'함께 기록 보너스',earn_breadth:'골고루 기록 보너스',earn_attend:'공방 출석',earn_chal:'기록 챌린지 완주',earn_referral:'친구 추천',admin_grant:'발행',admin_revoke:'회수',admin_adjust:'수정',spend_cv_mail:'CV 메일 추가 전송',spend_ws:'공방 아이템',spend_ws_gift:'공방 선물'};
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function n(x){return Number(x||0).toLocaleString('ko-KR')}
 function fd(x){return x?new Date(x).toLocaleString('ko-KR',{dateStyle:'short',timeStyle:'short'}):'—'}

@@ -6,7 +6,7 @@
   X-Content-Type-Options: nosniff
   X-Frame-Options: SAMEORIGIN
   Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: camera=(self), geolocation=(), microphone=()
+  Permissions-Policy: camera=(self), geolocation=(), microphone=(self)
   Strict-Transport-Security: max-age=31536000; includeSubDomains
 
 /asset/login/*
@@ -52,9 +52,6 @@
 /business/favicon.ico
   Cache-Control: public, max-age=2592000
 
-/business/insight.js
-  Cache-Control: public, max-age=31536000, immutable
-
 /business/inventory.js
   Cache-Control: public, max-age=31536000, immutable
 
@@ -85,9 +82,6 @@
 /cv/cv-wording.js
   Cache-Control: public, max-age=31536000, immutable
 
-/cv/insight.js
-  Cache-Control: public, max-age=31536000, immutable
-
 /cv/premium.css
   Cache-Control: public, max-age=31536000, immutable
 
@@ -100,10 +94,16 @@
 /datasmith-calendar.js
   Cache-Control: public, max-age=31536000, immutable
 
+/datasmith-chal.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /datasmith-chat.js
   Cache-Control: public, max-age=31536000, immutable
 
 /datasmith-community-consent.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/datasmith-cross.js
   Cache-Control: public, max-age=31536000, immutable
 
 /datasmith-fax.js
@@ -112,13 +112,10 @@
 /datasmith-guard.js
   Cache-Control: public, max-age=31536000, immutable
 
-/datasmith-home-diary.js
+/datasmith-homefold.js
   Cache-Control: public, max-age=31536000, immutable
 
 /datasmith-inapp.js
-  Cache-Control: public, max-age=31536000, immutable
-
-/datasmith-insight.js
   Cache-Control: public, max-age=31536000, immutable
 
 /datasmith-lightpage.css
@@ -184,7 +181,10 @@
 /envelope/contacts.js
   Cache-Control: public, max-age=31536000, immutable
 
-/envelope/insight.js
+/family/app.css
+  Cache-Control: public, max-age=31536000, immutable
+
+/family/app.js
   Cache-Control: public, max-age=31536000, immutable
 
 /favicon.ico
@@ -274,13 +274,13 @@
 /pet/js/correlate.js
   Cache-Control: public, max-age=31536000, immutable
 
+/pet/js/crossrec.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /pet/js/groom.js
   Cache-Control: public, max-age=31536000, immutable
 
 /pet/js/health.js
-  Cache-Control: public, max-age=31536000, immutable
-
-/pet/js/insight.js
   Cache-Control: public, max-age=31536000, immutable
 
 /pet/js/intake.js
@@ -346,9 +346,6 @@
 /workout/flows.js
   Cache-Control: public, max-age=31536000, immutable
 
-/workout/insight.js
-  Cache-Control: public, max-age=31536000, immutable
-
 /workout/meals.js
   Cache-Control: public, max-age=31536000, immutable
 
@@ -368,6 +365,12 @@
   Cache-Control: public, max-age=31536000, immutable
 
 /workshop/ws-titles.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/year/app.css
+  Cache-Control: public, max-age=31536000, immutable
+
+/year/app.js
   Cache-Control: public, max-age=31536000, immutable
 
 /asset/tesseract/*

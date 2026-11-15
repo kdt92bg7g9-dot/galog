@@ -7,13 +7,23 @@
 (function () {
   'use strict';
   if (!/^\/(index\.html)?$/.test(location.pathname) || window.__dsWsHome) return; window.__dsWsHome = 1;
-  var NAMES = { asset: '가계부', pet: '반려동물', cv: '이력서', workout: '운동', envelope: '경조사', business: '매출·손익', pc: '내 컴퓨터', cal: '캘린더', community: '커뮤니티', memo: '메모판', diary: 'D/ARY' };
+  var NAMES = { asset: '가계부', pet: '반려동물', cv: '이력서', workout: '운동', envelope: '경조사', business: '매출·손익', pc: '내 컴퓨터', cal: '캘린더', community: '커뮤니티', memo: '메모판', diary: '다이어리' };
   var SIX = ['asset', 'pet', 'cv', 'workout', 'envelope', 'business'];
   /* 점 색: 서비스 대표색(브랜드 표와 같음) · 공방 고정 물건은 DATASMITH 보라 · 메모지는 종이 노랑 */
   var DOT = { asset: '#8FBFE3', pet: '#7FD1B9', cv: '#C0CE7A', workout: '#F0A58F', envelope: '#D79AAE', business: '#E8B04B', cal: '#C3B4F2', community: '#C3B4F2', diary: '#C3B4F2', pc: '#C3B4F2', memo: '#F7E08A' };
   var H = null, stage = null, loaded = false;
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  /* 단추 앞 아이콘(v3.48.2, 대표 지시 「버튼이 잘 안 읽힘」) — 선 아이콘, 글자색을 따름 */
+  var IC = {
+    fam: '<path d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M3 20v-1a5 5 0 0 1 10 0v1"/><path d="M17 11a2.5 2.5 0 1 0 0-5"/><path d="M21 20v-1a4 4 0 0 0-3-3.9"/>',
+    year: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m12 12.6.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3Z"/>',
+    coin: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v9M9.5 9.5h3.8a1.7 1.7 0 0 1 0 3.4h-2.6a1.7 1.7 0 0 0 0 3.4h3.8"/>',
+    brush: '<path d="M14.5 4.5 19.5 9.5 11 18l-5 1 1-5Z"/><path d="m13 6 5 5"/>',
+    chat: '<path d="M4 5h16v10H9l-5 4Z"/>',
+    map: '<path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20Z"/><path d="M9 4v13.5M15 6.5V20"/>'
+  };
+  function ico(k) { return '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none">' + IC[k] + '</svg>'; }
   function css() {
     if (document.getElementById('ds-ws-css')) return;
     var s = document.createElement('style'); s.id = 'ds-ws-css';
@@ -31,7 +41,7 @@
       + '#ds-ws-home .lb .tip b{display:block;font-size:14px;font-weight:800}#ds-ws-home .lb .tip small{display:block;font-size:11.5px;opacity:.7;margin-top:1px}'
       + '#ds-ws-home .lb .tip:after{content:"";position:absolute;bottom:-6px;left:50%;margin-left:-6px;border:6px solid transparent;border-top-color:var(--white,#F4F3EF);border-bottom:0}'
       + '#ds-ws-home .hint{margin:6px 8px 0;font-size:12.5px;color:var(--mid);text-align:center}'
-      + '#ds-ws-home .ft{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px}#ds-ws-home .ft a,#ds-ws-home .ft button{min-height:38px;display:inline-flex;align-items:center;padding:0 14px;border-radius:999px;border:1px solid var(--hair2);background:none;color:var(--white,inherit);font:inherit;font-size:12.5px;text-decoration:none;cursor:pointer}'
+      + '#ds-ws-home .ft{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px}#ds-ws-home .ft a,#ds-ws-home .ft button{min-height:38px;display:inline-flex;align-items:center;gap:6px;padding:0 14px;border-radius:999px;border:1px solid var(--hair2);background:none;color:var(--white,inherit);font:inherit;font-size:12.5px;text-decoration:none;cursor:pointer}'
       + '#ds-ws-pick{margin:14px 0 6px;padding:16px;border:1px solid var(--hair2);border-radius:18px;background:var(--coal,transparent)}#ds-ws-pick h2{margin:0 0 4px;font-size:16px}#ds-ws-pick p{margin:0 0 12px;font-size:13px;color:var(--mid)}'
       + '#ds-ws-pick .o{display:grid;grid-template-columns:1fr 1fr;gap:10px}#ds-ws-pick .o button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px;border:1.5px solid var(--hair2);border-radius:14px;background:none;color:var(--white,inherit);font:inherit;cursor:pointer;text-align:center}'
       + '#ds-ws-pick .o img{width:100%;max-width:200px;image-rendering:pixelated}#ds-ws-pick .o b{font-size:14px}#ds-ws-pick .o small{font-size:12px;color:var(--mid);line-height:1.5}'
@@ -39,7 +49,7 @@
       + '#ds-ws-pick .later{margin-top:10px;min-height:40px;background:none;border:0;color:var(--mid);font:inherit;font-size:12.5px;text-decoration:underline;cursor:pointer}'
       + '#os-main #os-dock.ds-ws-off{display:none!important}'
       + '#ds-ws-home .lb button.off i{opacity:.45}#ds-ws-home .nt{margin:4px 8px 0;font-size:12px;color:var(--mid);text-align:center}'
-      + '#ds-ws-cred{display:flex;justify-content:flex-end;margin:10px 0 0}#ds-ws-cred a{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--hair2);color:var(--white,inherit);font-size:13px;font-weight:700;text-decoration:none}#ds-ws-cred i{width:10px;height:10px;border-radius:2px;background:var(--os-accent,var(--white));display:inline-block}#ds-ws-cred small{font-size:11.5px;font-weight:500;color:var(--mid)}'
+      + '#ds-ws-cred{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin:10px 0 0}#ds-ws-cred a.yr{border-color:var(--os-accent,var(--hair2))}#ds-ws-cred a{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--hair2);color:var(--white,inherit);font-size:13px;font-weight:700;text-decoration:none}#ds-ws-cred i{width:10px;height:10px;border-radius:2px;background:var(--os-accent,var(--white));display:inline-block}#ds-ws-cred small{font-size:11.5px;font-weight:500;color:var(--mid)}'
       /* 넓은 화면: 왼쪽(공방)과 오른쪽(캘린더) 상자의 위·아래 끝을 맞춥니다(2026-11-14 대표 지시) */
       + '@media (min-width:960px){.os-hero:has(#ds-ws-home){align-items:stretch!important}.os-hero:has(#ds-ws-home) .os-hero-l{display:flex;flex-direction:column}.os-hero-l #ds-ws-home{flex:1 1 auto;margin-bottom:0;justify-content:center}.os-hero-l #ds-ws-home:last-child{margin-bottom:0}.os-hero:has(#ds-ws-home) #ds-cal{margin-top:0!important}.os-hero-l #ds-ws-cred{margin:0 0 10px}.os-hero-l>:first-child{margin-top:0}}'
       + '#ds-rq{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}#ds-rq .c{width:100%;max-width:480px;max-height:88vh;overflow:auto;background:var(--coal);color:var(--white);border:1px solid var(--hair2);border-radius:18px 18px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom))}'
@@ -51,7 +61,7 @@
       + '#ds-rq .s{margin:14px 0 0;font-size:11.5px;color:var(--mid);line-height:1.6}#ds-rq .go{display:flex;justify-content:center;align-items:center;min-height:46px;margin-top:14px;border-radius:12px;background:var(--white);color:var(--coal);font-weight:700;text-decoration:none}'
       + '#ds-ws-home .st-b{position:absolute;transform:translate(-50%,-100%);max-width:170px;padding:4px 9px;border-radius:10px;border:1px solid var(--hair2);background:var(--coal,var(--bg));color:var(--white);font-size:11.5px;line-height:1.35;text-align:center;pointer-events:none;word-break:keep-all}'
       + '#ds-ws-home .att{margin:4px 8px 0;font-size:12px;color:var(--white);text-align:center}'
-      + '#ds-ws-home .lb button:focus-visible,#ds-ws-pick button:focus-visible{outline:2px solid var(--white,#F4F3EF);outline-offset:2px}.os-hero{display:flex!important;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 28px}.os-hero>#ds-resume{margin:0!important;flex:0 1 420px}@media (min-width:960px){#ds-ws-home{max-width:none}}#ds-cal.ds-cal-away{display:none!important}#ds-cal.ds-cal-sheet{position:fixed;inset:0;z-index:2147480000;margin:0;overflow:auto;background:var(--u-bg,var(--bg));padding:calc(14px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));display:block!important}html.ds-cal-open,html.ds-cal-open body{overflow:hidden}#ds-cal-x{display:block;margin:0 0 12px auto;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--u-hair2,var(--hair2));background:var(--u-surf,var(--surf));color:var(--u-ink,var(--ink));font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}#ds-cal-x:focus-visible{outline:2px solid var(--u-acc,var(--gold));outline-offset:2px}';
+      + '#ds-ws-home .lb button:focus-visible,#ds-ws-pick button:focus-visible{outline:2px solid var(--white,#F4F3EF);outline-offset:2px}.os-hero{display:flex!important;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 28px}.os-hero>#ds-resume{margin:0!important;flex:0 1 420px}@media (min-width:960px){#ds-ws-home{max-width:none}}#ds-cal.ds-cal-away{display:none!important}#ds-cal.ds-cal-sheet{position:fixed;inset:0;z-index:2147480000;margin:0;overflow:auto;background:var(--u-bg,var(--bg));padding:calc(64px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));display:block!important}html.ds-cal-open,html.ds-cal-open body{overflow:hidden}#ds-cal-x[hidden]{display:none!important}#ds-cal-x{position:fixed;z-index:2147480001;top:calc(10px + env(safe-area-inset-top));right:14px;display:block;margin:0;min-height:44px;padding:0 16px;box-shadow:0 6px 16px -6px rgba(0,0,0,.5);border-radius:999px;border:1px solid var(--u-hair2,var(--hair2));background:var(--u-surf,var(--surf));color:var(--u-ink,var(--ink));font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}#ds-cal-x:focus-visible{outline:2px solid var(--u-acc,var(--gold));outline-offset:2px}';
     s.textContent += '#ds-ws-home{--surf:var(--coal);--ink:var(--white);--gold:var(--os-accent,var(--white))}#ds-ws-home .ws-note{font-size:12.5px;color:var(--mid);line-height:1.7}#ds-ws-home .ws-in{width:100%;box-sizing:border-box;min-height:46px;padding:10px 12px;border-radius:12px;border:1px solid var(--hair2);background:var(--surf);color:var(--ink);font:inherit;font-size:15px}#ds-ws-home .wsp-bub{position:absolute;inset:0;pointer-events:none}#ds-ws-home .wsp-bub .b{position:absolute;transform:translate(-50%,-100%);max-width:180px;padding:5px 9px;border-radius:10px;background:var(--bg);color:var(--ink);border:1px solid var(--hair2);font-size:12px;line-height:1.35;word-break:keep-all;white-space:normal;text-align:center;animation:wspIn .25s ease-out}#ds-ws-home .wsp-bub .b.st{border-color:var(--gold)}#ds-ws-home .wsp-bub .b::after{content:"";position:absolute;left:50%;bottom:-5px;width:8px;height:8px;background:inherit;border-right:1px solid var(--hair2);border-bottom:1px solid var(--hair2);transform:translateX(-50%) rotate(45deg)}#ds-ws-home .wsp-bub .nm{position:absolute;transform:translate(-50%,0);margin-top:30px;padding:1px 6px;border-radius:6px;background:var(--bg);color:var(--mid);font-size:10.5px;white-space:nowrap;opacity:.9}#ds-ws-home .wsp-bub .b{animation:none}#ds-ws-home .wsp{margin-top:10px;padding:12px;border:1px solid var(--hair);border-radius:16px;background:var(--surf)}#ds-ws-home .wsp-emo{display:flex;gap:6px;flex-wrap:wrap}#ds-ws-home .wsp-emo button{min-height:38px;padding:0 13px;border-radius:999px;border:1px solid var(--hair2);background:none;color:var(--ink);font:inherit;font-size:13px;cursor:pointer}#ds-ws-home .wsp-row{display:flex;align-items:center;gap:8px;margin-top:10px}#ds-ws-home .wsp-who{flex:1;font-size:12.5px;color:var(--mid)}#ds-ws-home .wsp-game{margin-top:8px;padding:9px 12px;border-radius:12px;border:1px dashed var(--gold);font-size:13px}#ds-ws-home .wsp-log{list-style:none;margin:10px 0 0;padding:0;max-height:150px;overflow:auto;font-size:13px;line-height:1.55}#ds-ws-home .wsp-log li{padding:2px 0;color:var(--ink)}#ds-ws-home .wsp-log li.me{color:var(--mid)}#ds-ws-home .wsp-log button{padding:0;border:0;background:none;color:var(--gold);font:inherit;font-weight:700;cursor:pointer}#ds-ws-home .wsp-say{display:flex;gap:6px;margin-top:8px}#ds-ws-home .wsp-say .ws-in{flex:1;min-width:0}#ds-ws-home .wsp-note{margin-top:8px}#ds-ws-home .wsp-treat{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px}#ds-ws-home .wsp-treat>span{font-size:12.5px;color:var(--mid);margin-right:2px}#ds-ws-home .wsp-treat button{padding:0 10px}#ds-ws-home .wsp-treat em{font-style:normal;font-size:12px}@keyframes wspIn{from{opacity:0;transform:translate(-50%,-80%)}to{opacity:1;transform:translate(-50%,-100%)}}@media (prefers-reduced-motion:reduce){#ds-ws-home .wsp-bub .b{animation:none}}#ds-ws-home .wsp .btn{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--hair2);background:none;color:var(--white,inherit);font:inherit;font-size:13px;cursor:pointer}#ds-ws-home .wsp .btn.pri{background:var(--os-accent,var(--white));border-color:transparent;color:var(--coal,#0A0A0B);font-weight:700}#ds-ws-home .wsp-treat button{min-height:38px;display:inline-flex;align-items:center;gap:4px;border-radius:999px;border:1px solid var(--hair2);background:none;color:var(--white,inherit);font:inherit;font-size:12.5px;cursor:pointer}#ds-ws-home .wsp-treat em{font-style:normal}#ds-ws-home #ds-ws-pl{width:calc(100% - 16px);max-width:560px}#ds-ws-home .kb{margin:4px 8px 0;font-size:12px;color:var(--mid);text-align:center}@media (hover:none){#ds-ws-home .kb{display:none}}#ds-ws-home .ft button[aria-expanded=true]{border-color:var(--os-accent,var(--white))}';
     document.head.appendChild(s);
   }
@@ -70,7 +80,7 @@
     var el = document.getElementById('ds-ws-cred');
     if (!el) { el = document.createElement('div'); el.id = 'ds-ws-cred'; cal.parentNode.insertBefore(el, cal); placeCred(); try { window.addEventListener('resize', placeCred); } catch (x) {}
       el.addEventListener('click', function (e) { if (e.target.closest('[data-rq]')) { e.preventDefault(); quest(); } }); }
-    el.innerHTML = '<a href="/workshop/?tab=shop" data-rq="1" aria-label="내 크레딧 ' + n.toLocaleString('ko-KR') + ' — 기록 보상 보기"><i aria-hidden="true"></i>' + n.toLocaleString('ko-KR') + ' 크레딧<small>기록 보상</small></a>';
+    el.innerHTML = '<a href="/family/" class="yr">' + ico('fam') + '가족 공간</a><a href="/year/" class="yr">' + ico('year') + new Date().getFullYear() + ' 올해의 기록</a>' + '<a href="/workshop/?tab=shop" data-rq="1" aria-label="내 크레딧 ' + n.toLocaleString('ko-KR') + ' — 기록 보상 보기">' + ico('coin') + n.toLocaleString('ko-KR') + ' 크레딧<small>기록 보상</small></a>';
   }
   /* 공방 자리: 좁은 화면에서는 캘린더 위(인사말 바로 아래), 넓은 화면에서는 왼쪽 칸(바로가기 자리) — 2026-11-14 대표 지시 */
   /* 「이어서 하기」 카드는 인사말 오른쪽(좁은 화면은 아래)에 — 아래는 공방이 넓게 차지합니다(대표 지시 2026-11-14) */
@@ -82,8 +92,6 @@
   }
   function placeBox() {
     var box = document.getElementById('ds-ws-home'), cal = document.getElementById('ds-cal'), d = document.getElementById('os-dock'); if (!box || !cal || !d) return;
-    var hd = document.querySelector('#ds-hd .hd-l');   /* v3.40.0 홈 다이어리: 공방은 왼쪽 칸(좁은 화면은 맨 위) */
-    if (hd) { if (box.parentNode !== hd) hd.insertBefore(box, hd.firstChild); placeResume(); placeCred(); return; }
     var wide = false; try { wide = window.matchMedia('(min-width:960px)').matches; } catch (e) {}
     /* v3.28.0: 캘린더는 벽 달력 속으로 들어가 홈에는 공방만 남으므로, 넓은 화면에서도 가운데 넓게 보여 줍니다 */
     if (box.nextSibling !== d) d.parentNode.insertBefore(box, d);
@@ -130,7 +138,7 @@
       css();
       var box = document.getElementById('ds-ws-home');
       if (!box) { box = document.createElement('section'); box.id = 'ds-ws-home'; box.setAttribute('aria-label', '내 공방 — 물건을 누르면 그 서비스로 갑니다'); box.setAttribute('data-ds-new', '2026-11-14');
-        box.innerHTML = '<div style="width:100%;display:flex;justify-content:center"><canvas></canvas></div><div class="lb"></div><div class="ft"><a href="/workshop/?tab=edit" data-ws-edit>공방 꾸미기</a><button type="button" data-ws-play aria-expanded="false" hidden data-ds-new="2026-11-15">대화·놀기</button><a href="/workshop/?tab=explore">이웃 공방</a></div><p class="kb">공방을 한 번 누른 뒤 화살표 키(← ↑ → ↓)로 아바타를 걸을 수 있습니다.</p><p class="hint">물건을 누르면 이름이 보이고, 한 번 더 누르면 열립니다</p><p class="nt" hidden>흐린 점은 지금 플랜에서 쓸 수 없는 서비스입니다</p>';
+        box.innerHTML = '<div style="width:100%;display:flex;justify-content:center"><canvas></canvas></div><div class="lb"></div><div class="ft"><a href="/workshop/?tab=edit" data-ws-edit>' + ico('brush') + '공방 꾸미기</a><button type="button" data-ws-play aria-expanded="false" hidden>' + ico('chat') + '대화·놀기</button><a href="/workshop/?tab=explore">' + ico('map') + '이웃 공방</a></div><p class="kb">공방을 한 번 누른 뒤 화살표 키(← ↑ → ↓)로 아바타를 걸을 수 있습니다.</p><p class="hint">물건을 누르면 이름이 보이고, 한 번 더 누르면 열립니다</p><p class="nt" hidden>흐린 점은 지금 플랜에서 쓸 수 없는 서비스입니다</p>';
         var d = document.getElementById('os-dock'); if (!d) return; d.parentNode.insertBefore(box, d); placeBox(); try { window.addEventListener('resize', placeBox); } catch (x) {}
         box.addEventListener('click', function (e) { if (e.target.closest('[data-ws-play]')) return togglePlay(); var b = e.target.closest('[data-svc]'); if (b) return go(b.getAttribute('data-svc')); var d = e.target.closest('[data-pick]'); if (d && window.__dsWsPick) window.__dsWsPick(d.getAttribute('data-pick')); });
       }
@@ -215,15 +223,27 @@
     location.href = u;
   }
   /* 캘린더는 공방 벽 달력을 누르면 열리는 화면입니다(대표 지시 2026-11-14 — 홈에는 공방만) */
+  /* v3.48.1: 「공방으로 돌아가기」가 사라지던 문제 — 캘린더가 다시 그려지면(innerHTML) 안에 넣은 단추가 지워졌음.
+     단추를 캘린더 밖(화면 위쪽에 고정)에 두고, 휴대폰 「뒤로」·Esc 로도 닫히게 합니다 */
+  var calHist = false;
   function calSheet(open) {
     css(); var cal = document.getElementById('ds-cal'); if (!cal) return;
-    if (window.__dsHomeDiary) { cal.classList.remove('ds-cal-sheet', 'ds-cal-away'); document.documentElement.classList.remove('ds-cal-open'); var x0 = document.getElementById('ds-cal-x'); if (x0) x0.remove();
-      if (open) try { cal.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} return; }   /* v3.40.0: 달력이 홈에 늘 보이므로 벽 달력을 누르면 그 자리로 */
-    if (!open) { cal.classList.remove('ds-cal-sheet'); cal.classList.add('ds-cal-away'); document.documentElement.classList.remove('ds-cal-open'); return; }
     var x = document.getElementById('ds-cal-x');
-    if (!x) { x = document.createElement('button'); x.type = 'button'; x.id = 'ds-cal-x'; x.textContent = '공방으로 돌아가기'; x.addEventListener('click', function () { calSheet(false); try { if (/[?&]cal=1/.test(location.search)) history.replaceState(null, '', location.pathname); } catch (e) {} }); }
-    cal.insertBefore(x, cal.firstChild);
+    if (!open) {
+      cal.classList.remove('ds-cal-sheet'); cal.classList.add('ds-cal-away'); document.documentElement.classList.remove('ds-cal-open'); if (x) x.hidden = true;
+      if (calHist) { calHist = false; try { if (history.state && history.state.dsCal) history.back(); } catch (e) {} }
+      return;
+    }
+    if (!x) {
+      x = document.createElement('button'); x.type = 'button'; x.id = 'ds-cal-x'; x.textContent = '공방으로 돌아가기';
+      x.addEventListener('click', function () { calSheet(false); try { if (/[?&]cal=1/.test(location.search)) history.replaceState(null, '', location.pathname); } catch (e) {} });
+      document.body.appendChild(x);
+      window.addEventListener('popstate', function () { if (document.documentElement.classList.contains('ds-cal-open')) { calHist = false; calSheet(false); } });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.documentElement.classList.contains('ds-cal-open')) calSheet(false); });
+    }
+    x.hidden = false;
     cal.classList.remove('ds-cal-away'); cal.classList.add('ds-cal-sheet'); document.documentElement.classList.add('ds-cal-open'); cal.scrollTop = 0;
+    if (!calHist) { try { history.pushState({ dsCal: 1 }, ''); calHist = true; } catch (e) {} }
     try { window.dispatchEvent(new Event('resize')); } catch (e) {}
   }
   /* v3.24.0(대표 지시): 공방이 홈의 기본이자 유일한 모습입니다. 공방을 아직 열지 않은 분께는 기본 공방(저장하지 않는 미리 보기)을 보여 드리고,

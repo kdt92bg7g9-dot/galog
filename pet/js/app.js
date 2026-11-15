@@ -4556,7 +4556,9 @@ document.addEventListener('click', (e) => {
         }
         S.visits.push(rec);
       }
-      closeModal(); save(); render(); toast('내원 기록을 저장했습니다'); break;
+      closeModal(); save(); render(); toast('내원 기록을 저장했습니다');
+      try { if (!id && window.PetCross) window.PetCross.offerVet(rec); } catch (e) {}   /* v3.49.0 새 진료비는 가계부에도 남길지 묻기 */
+      break;
     }
     case 'visit-del': {
       const vv = (S.visits || []).find(x => x.id === v);
@@ -4712,6 +4714,7 @@ document.addEventListener('click', (e) => {
       if (window.WalkMulti) window.WalkMulti.place(wrec, wmIds); else S.walks.push(wrec);
       if (window.WalkParty) window.WalkParty.shareWalk(wrec);
       closeModal(); render(); toast('산책 기록을 저장했습니다');
+      try { if (window.PetCross) window.PetCross.offerWalk(wrec); } catch (e) {}   /* v3.49.0 운동에도 남길지 묻기 */
       break;
     }
     case 'walk-start': {
@@ -4755,6 +4758,7 @@ document.addEventListener('click', (e) => {
       if (pw && window.WalkParty) window.WalkParty.shareWalk(rec, pw.id);
       S.walkActive = null; render(); toast(`${min}분 · ${km}km 기록했습니다${useG ? (g.gapMin >= 2 ? ` (위치 기준 · 다른 앱을 쓰는 동안 끊긴 ${g.gapMin}분은 직선으로 이어 계산해 실제보다 짧을 수 있습니다)` : ' (위치 기준)') : (wantGps ? ' (위치가 거의 잡히지 않아 시간으로 추정한 거리 · 코스 없음)' : ' (시간으로 추정한 거리)')}`);
       if ((S.walks || []).some(x => x.id === rec.id)) setTimeout(() => { if (window.DS_PET_HEALTH) window.DS_PET_HEALTH.walkEndModal(rec.id); else walkNoteModal(rec.id); }, 260);
+      try { if (window.PetCross) setTimeout(() => window.PetCross.offerWalk(rec), 700); } catch (e) {}   /* v3.49.0 산책 메모 창을 닫은 뒤 운동에도 남길지 묻기 */
       break;
     }
     case 'save-act': {

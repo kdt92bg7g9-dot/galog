@@ -9,7 +9,7 @@
   var CONSENT = '2026-11-21', NEW = '2026-11-14';
   var C, E;
   var URLS = { asset: '/asset/', pet: '/pet/', cv: '/cv/#/admin', workout: '/workout/', envelope: '/envelope/', business: '/business/', cal: '/?cal=1', community: '/community/', memo: '/diary/?tab=memo', diary: '/diary/' };
-  var SVCN = { asset: '가계부', pet: '반려동물', cv: '이력서', workout: '운동', envelope: '경조사', business: '매출·손익', pc: '내 컴퓨터', cal: '캘린더', community: '커뮤니티', memo: '메모판', diary: 'D/ARY' };
+  var SVCN = { asset: '가계부', pet: '반려동물', cv: '이력서', workout: '운동', envelope: '경조사', business: '매출·손익', pc: '내 컴퓨터', cal: '캘린더', community: '커뮤니티', memo: '메모판', diary: '다이어리' };
   /* 데이터스미스 장인 같은 슈퍼어드민 전용 추구미는 대표에게만 보입니다 */
   function THL() { return C.THEMES.filter(function (t) { return !t.a || (S.me && S.me.admin); }); }
   var S = { sb: null, me: null, lay: null, av: null, tab: 'mine', cat: 'floor', th: '', pick: null, sel: -1, moving: false, dirty: false, visit: null, stage: null, avk: 'hair', shop: 'theme' };
@@ -479,14 +479,13 @@
   }
 
   /* ---------- 상점 ---------- */
-  var SCATS = [['theme', '추구미'], ['furn', '가구'], ['plant', '식물·자연'], ['deco', '장식'], ['pet', '반려동물'], ['floor', '바닥'], ['svc', '서비스 물건'], ['av', '아바타'], ['dk', '다꾸']];
+  var SCATS = [['theme', '추구미'], ['furn', '가구'], ['plant', '식물·자연'], ['deco', '장식'], ['pet', '반려동물'], ['floor', '바닥'], ['svc', '서비스 물건'], ['av', '아바타']];
   function viewShop(el) {
     var cat = S.shop, th = S.th || S.me.profile.theme || 'wood';
     var list = C.ITEMS.filter(function (d) { return d.c === cat && !d.a && (cat !== 'theme' || d.t === th); });
     var adm = S.me.admin ? C.ITEMS.filter(function (d) { return d.a; }) : [];
     el.innerHTML = '<div class="ws-chips" id="ws-sc">' + SCATS.map(function (c) { return '<button type="button" data-sc="' + c[0] + '" aria-pressed="' + (cat === c[0]) + '">' + c[1] + '</button>'; }).join('') + (adm.length ? '<button type="button" data-sc="admin" aria-pressed="' + (cat === 'admin') + '">슈퍼어드민 전용</button>' : '') + '</div>'
       + (cat === 'theme' ? '<div class="ws-chips">' + THL().map(function (t) { return '<button type="button" data-st="' + t.k + '" aria-pressed="' + (t.k === th) + '">' + esc(t.n) + '</button>'; }).join('') + '</div>' : '')
-      + (cat === 'dk' ? '<p class="ws-note">다꾸 아이템은 홈 D/ARY의 달력 칸과 「그날의 한 장」에 붙이고, 표지는 D/ARY 전체를 감쌉니다. 한 번 사면 계속 쓸 수 있습니다.</p>' : '')
       + (cat === 'admin' ? '<p class="ws-note">최고관리자에게만 주어지는 아이템입니다. 구매할 수도, 선물할 수도 없습니다.</p>' : '')
       + '<div class="ws-grid">' + (cat === 'admin' ? adm : list).map(function (d) {
         var own = owns(d.k), n = S.me.owned[d.k] | 0;
@@ -505,14 +504,13 @@
       var c = e.target.closest('[data-sc]'); if (c) { S.shop = c.getAttribute('data-sc'); return body(); }
       var t = e.target.closest('[data-st]'); if (t) { S.th = t.getAttribute('data-st'); return body(); }
       var b = e.target.closest('[data-buy]'); if (!b) return; var k = b.getAttribute('data-buy'), d = D(k);
-      if (d.c === 'dk' && (!d.p || owns(k))) return toast(d.cv ? '홈 D/ARY의 「표지 바꾸기」에서 고를 수 있습니다' : '홈 D/ARY의 「그날의 한 장」에서 붙일 수 있습니다');
       if (d.a || !d.p || (owns(k) && (d.c === 'av' || d.c === 'svc'))) return toast(d.c === 'av' ? '「아바타」에서 입을 수 있습니다' : '「꾸미기」에서 놓을 수 있습니다');
       buy(k, function () { body(); });
     };
   }
   /* 구매: 창을 열 때마다 서버에서 남은 크레딧을 다시 받아 옵니다(다른 화면에서 크레딧을 받은 뒤 이 화면이 예전 값을 들고 있으면 「부족」으로만 보이던 문제) */
   function buy(k, done) {
-    var d = D(k), multi = d.c !== 'av' && d.c !== 'svc' && d.c !== 'dk', QS = d.c === 'floor' ? [1, 5, 10, 25, 49] : [1, 2, 3, 5, 10], q = d.c === 'floor' ? 10 : 1;
+    var d = D(k), multi = d.c !== 'av' && d.c !== 'svc', QS = d.c === 'floor' ? [1, 5, 10, 25, 49] : [1, 2, 3, 5, 10], q = d.c === 'floor' ? 10 : 1;
     Promise.resolve(S.sb.rpc('ds_ws_me')).then(function (r) { if (r && !r.error && r.data && typeof r.data.credits === 'number') { S.me.credits = r.data.credits; if (r.data.owned) S.me.owned = r.data.owned; var c = $('app').querySelector('.ws-cred'); if (c) c.outerHTML = credits(); } }).catch(function () {}).then(function () {
       var pet = d.c === 'pet', unit = d.c === 'floor' ? '칸' : pet ? '마리' : '개', have = S.me.owned[k] | 0, VB = pet ? '입양' : '구매';   /* 반려동물은 입양·마리(대표 지시 2026-11-14) */
       function info() { var cost = d.p * q, after = (S.me.credits | 0) - cost; return '<p class="ws-note">' + (multi ? (d.c === 'floor' ? '한 칸 ' : pet ? '한 마리 ' : '하나 ') + num(d.p) + ' 크레딧 × ' + q + unit + ' = <b>' + num(cost) + ' 크레딧</b>' : num(d.p) + ' 크레딧으로 ' + VB + '하시겠습니까?') + '<br>지금 ' + num(S.me.credits) + ' → ' + VB + ' 뒤 ' + (after >= 0 ? num(after) : '부족') + (multi && have ? ' · 가진 ' + unit + ' ' + have + ' → ' + (have + q) : '') + '</p>' + (after < 0 ? '<p class="ws-note">크레딧이 부족합니다. 서비스에 기록을 모으면 크레딧을 받습니다.</p>' : ''); }
@@ -563,7 +561,7 @@
       + '<div class="row"><button type="button" class="btn pri" data-kit="apply">받고 이 모습으로 바꾸기</button><button type="button" class="btn" data-kit="keep">받기만 하기</button></div></div>' : '';
     /* 오늘의 한마디 · 출석 · 도감(모은 꾸밈) — v3.21.0 */
     var sell = C.ITEMS.filter(function (d) { return !d.a; }), have = sell.filter(function (d) { return owns(d.k); }).length;
-    var cats = [['theme', '추구미'], ['furn', '가구'], ['plant', '식물·자연'], ['deco', '장식'], ['pet', '반려동물'], ['floor', '바닥'], ['svc', '서비스 물건'], ['av', '아바타'], ['dk', '다꾸']];
+    var cats = [['theme', '추구미'], ['furn', '가구'], ['plant', '식물·자연'], ['deco', '장식'], ['pet', '반려동물'], ['floor', '바닥'], ['svc', '서비스 물건'], ['av', '아바타']];
     var dex = cats.map(function (c) { var all = sell.filter(function (d) { return d.c === c[0]; }), h = all.filter(function (d) { return owns(d.k); }).length; return '<li><span>' + c[1] + '</span><i><b style="width:' + Math.round(h / Math.max(1, all.length) * 100) + '%"></b></i><em>' + h + '/' + all.length + '</em></li>'; }).join('');
     var att = S.me.att_streak || 0;
     var extra = '<div class="ws-sec" data-ds-new="2026-11-14"><h2>오늘의 한마디</h2><form class="ws-st" id="ws-stf"><input class="ws-in" id="ws-stt" maxlength="40" value="' + esc(p.status || '') + '" placeholder="아바타 머리 위에 보일 한마디 (40자)"><button type="submit" class="btn pri">올리기</button></form><p class="ws-note">내 공방에 들른 이웃에게도 보입니다.</p></div>'
@@ -761,7 +759,6 @@
         if (S.tab === 'mine' && !S.visit) body();
       }).catch(function () {});
       if (p && p.layout) { S.lay = clone(p.layout); S.av = Object.assign({}, C.DEFAULT_AV, p.avatar || {}); if (!p.theme) p.theme = 'wood'; S.th = p.theme; S.shop = 'theme'; }
-      if (q('cat') && SCATS.some(function (c) { return c[0] === q('cat'); })) S.shop = q('cat');   /* 홈 다이어리에서 「다꾸 상점」으로 바로(?tab=shop&cat=dk) */
       return me;
     });
   }

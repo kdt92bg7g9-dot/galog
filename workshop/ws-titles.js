@@ -37,6 +37,8 @@
   [[10, '방명록 열 장', 2], [50, '방명록 쉰 장', 4]].forEach(function (x) { add('t_guest_' + x[0], x[1], 'guest', x[0], '이웃', x[2]); });
   [[10, '하트 나눔', 1], [50, '하트 부자', 3]].forEach(function (x) { add('t_hgive_' + x[0], x[1], 'hearts_given', x[0], '이웃', x[2]); });
   add('t_nbgive_1', '첫 이웃 맺기', 'neighbors_given', 1, '이웃', 1);
+  /* 기록 챌린지 완주(v3.45.0, sql/1173): 서버가 완주할 때 직접 줍니다 */
+  [['any7', '일주일 도전 완주', 2], ['pet7', '이레 돌봄 완주', 2], ['workout14', '두 주 단련 완주', 2], ['asset30', '한 달 장부 완주', 4], ['business30', '한 달 장사 일지 완주', 4], ['any30', '한 달 도전 완주', 4]].forEach(function (x) { add('t_chal_' + x[0], x[1], 'chal_' + x[0], 1, '도전', x[2]); });
   [[10, '동네 산책', 1], [50, '마실 고수', 3], [100, '온 동네 손님', 4]].forEach(function (x) { add('t_visited_' + x[0], x[1], 'visited', x[0], '이웃', x[2]); });
   var BY = {}; L.forEach(function (t) { BY[t[0]] = { k: t[0], n: t[1], st: t[2], t: t[3], g: t[4], tier: t[5] }; });
   var GROUPS = ['가계부', '반려동물', '이력서', '운동', '경조사', '매출·손익', '모든 기록', '고루 기록', '꾸준함', '공방', '이웃'];

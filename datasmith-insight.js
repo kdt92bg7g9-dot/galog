@@ -128,38 +128,38 @@
   /* ---------- 서비스 화면에 붙이는 공통 카드 ----------
      서비스 화면의 <div data-ds-ins="서비스"></div> 자리를 찾아 채웁니다(화면이 다시 그려져도 다시 채움).
      서비스마다 window.DSInsightSvc[서비스] = { load(): Promise<{days, meta, outcomes, units?, unit?, rules?: [{t,title,body}], empty?, note?}> } 을 둡니다. */
-  var CACHE = {}, CSS = '.dsi{margin-top:12px}.dsi h3{margin:0 0 4px;font-size:15px}.dsi .dsi-sub{margin:0 0 10px;font-size:12.5px;line-height:1.6;color:var(--u-mid,var(--mid,#888))}'
-    + '.dsi details{border:1px solid var(--u-hair,var(--hair2,rgba(128,128,128,.3)));border-radius:12px;padding:10px 12px;margin:0 0 8px;background:var(--u-surf,var(--surf,transparent))}'
-    + '.dsi summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;min-height:36px}.dsi summary::-webkit-details-marker{display:none}'
-    + '.dsi summary b{font-size:14px;line-height:1.4}.dsi summary small{grid-column:1/-1;font-size:12px;color:var(--u-mid,var(--mid,#888))}.dsi summary em{font-style:normal;font-weight:800;font-size:16px}'
-    + '.dsi .bar{grid-column:1/-1;position:relative;height:6px;border-radius:3px;background:var(--u-hair,var(--hair2,rgba(128,128,128,.25)));overflow:hidden}.dsi .bar u{position:absolute;left:0;top:0;bottom:0;background:var(--u-acc,var(--gold,currentColor))}.dsi .bar s{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--u-ink,var(--ink,currentColor));opacity:.6}'
-    + '.dsi .tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--u-soft,var(--hair2,rgba(128,128,128,.2)));color:var(--u-ink,var(--ink,inherit))}.dsi .det{margin:8px 0 0;font-size:13px;line-height:1.65}'
-    + '.dsi .rule{border-left:3px solid var(--u-acc,var(--gold,currentColor));padding:8px 12px;margin:0 0 10px;font-size:13px;line-height:1.65;background:var(--u-soft2,var(--u-surf,transparent));border-radius:0 10px 10px 0}'
-    + '.dsi .note{margin:8px 0 0;font-size:11.5px;color:var(--u-mid,var(--mid,#888));line-height:1.6}';
+  var CACHE = {}, CSS = '.dsic{margin-top:12px}.dsic h3{margin:0 0 4px;font-size:15px}.dsic .dsic-sub{margin:0 0 10px;font-size:12.5px;line-height:1.6;color:var(--u-mid,var(--mid,#888))}'
+    + '.dsic details{border:1px solid var(--u-hair,var(--hair2,rgba(128,128,128,.3)));border-radius:12px;padding:10px 12px;margin:0 0 8px;background:var(--u-surf,var(--surf,transparent))}'
+    + '.dsic summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;min-height:36px}.dsic summary::-webkit-details-marker{display:none}'
+    + '.dsic summary b{font-size:14px;line-height:1.4}.dsic summary small{grid-column:1/-1;font-size:12px;color:var(--u-mid,var(--mid,#888))}.dsic summary em{font-style:normal;font-weight:800;font-size:16px}'
+    + '.dsic .dsic-bar{grid-column:1/-1;position:relative;height:6px;border-radius:3px;background:var(--u-hair,var(--hair2,rgba(128,128,128,.25)));overflow:hidden}.dsic .dsic-bar u{position:absolute;left:0;top:0;bottom:0;background:var(--u-acc,var(--gold,currentColor))}.dsic .dsic-bar s{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--u-ink,var(--ink,currentColor));opacity:.6}'
+    + '.dsic .dsic-tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--u-soft,var(--hair2,rgba(128,128,128,.2)));color:var(--u-ink,var(--ink,inherit))}.dsic .dsic-det{margin:8px 0 0;font-size:13px;line-height:1.65}'
+    + '.dsic .dsic-rule{border-left:3px solid var(--u-acc,var(--gold,currentColor));padding:8px 12px;margin:0 0 10px;font-size:13px;line-height:1.65;background:var(--u-soft2,var(--u-surf,transparent));border-radius:0 10px 10px 0}'
+    + '.dsic .dsic-note{margin:8px 0 0;font-size:11.5px;color:var(--u-mid,var(--mid,#888));line-height:1.6}';
   function esc(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function cardHtml(R) {
-    if (R.sets) return '<div class="dsi" data-ds-new="2026-11-16"><h3>기록 조합 분석</h3>' + (R.rules || []).map(function (r) { return '<div class="rule"><b>' + esc(r.title) + '</b><br>' + esc(r.body) + '</div>'; }).join('')
-      + R.sets.map(function (x) { return '<h4 style="margin:12px 0 4px;font-size:13.5px">' + esc(x.title) + '</h4>' + cardHtml(Object.assign({ inner: true }, x)); }).join('') + '<p class="note">' + esc(R.note || '참고용 비교입니다. 기기에서만 계산하고 기록을 바꾸지 않습니다.') + '</p></div>';
-    var h = R.inner ? '<div>' : '<div class="dsi" data-ds-new="2026-11-16"><h3>기록 조합 분석</h3>';
-    if (!R.inner) (R.rules || []).forEach(function (r) { h += '<div class="rule"><b>' + esc(r.title) + '</b><br>' + esc(r.body) + '</div>'; });
+    if (R.sets) return '<div class="dsic" data-ds-new="2026-11-16"><h3>기록 조합 분석</h3>' + (R.rules || []).map(function (r) { return '<div class="dsic-rule"><b>' + esc(r.title) + '</b><br>' + esc(r.body) + '</div>'; }).join('')
+      + R.sets.map(function (x) { return '<h4 style="margin:12px 0 4px;font-size:13.5px">' + esc(x.title) + '</h4>' + cardHtml(Object.assign({ inner: true }, x)); }).join('') + '<p class="dsic-note">' + esc(R.note || '참고용 비교입니다. 기기에서만 계산하고 기록을 바꾸지 않습니다.') + '</p></div>';
+    var h = R.inner ? '<div>' : '<div class="dsic" data-ds-new="2026-11-16"><h3>기록 조합 분석</h3>';
+    if (!R.inner) (R.rules || []).forEach(function (r) { h += '<div class="dsic-rule"><b>' + esc(r.title) + '</b><br>' + esc(r.body) + '</div>'; });
     var A = R.days && Object.keys(R.days).length ? analyze(R.days, R.meta, { outcomes: R.outcomes, units: R.units, unit: R.unit }) : { rows: [] };
-    if (!A.rows.length) return h + '<p class="dsi-sub">' + esc(R.empty || '기록이 더 쌓이면, 여러 기록이 겹친 경우와 결과를 비교해 보여 드립니다.') + '</p>' + (R.inner ? '' : '<p class="note">' + esc(R.note || '') + '</p>') + '</div>';
-    h += '<p class="dsi-sub">기록 ' + Object.keys(R.meta).length + '가지를 하나·둘·셋씩 묶어 결과와 비교했습니다. 우연일 수 있는 것은 걸렀습니다.</p>';
+    if (!A.rows.length) return h + '<p class="dsic-sub">' + esc(R.empty || '기록이 더 쌓이면, 여러 기록이 겹친 경우와 결과를 비교해 보여 드립니다.') + '</p>' + (R.inner ? '' : '<p class="dsic-note">' + esc(R.note || '') + '</p>') + '</div>';
+    h += '<p class="dsic-sub">기록 ' + Object.keys(R.meta).length + '가지를 하나·둘·셋씩 묶어 결과와 비교했습니다. 우연일 수 있는 것은 걸렀습니다.</p>';
     h += A.rows.slice(0, 5).map(function (r) {
       var pa = Math.round(r.ra * 100), pb = Math.round(r.rb * 100);
-      return '<details><summary><b>' + esc(r.labels.join(' + ')) + '</b><em>' + pa + '%</em><small>→ ' + esc(r.olabel) + ' · 그렇지 않을 때 ' + pb + '% · <span class="tag">' + (r.level === 2 ? '비교적 뚜렷' : '참고') + '</span></small>'
-        + '<span class="bar" aria-hidden="true"><u style="width:' + Math.max(3, pa) + '%"></u><s style="left:' + pb + '%"></s></span></summary><p class="det">' + esc(sentence(r)) + '</p></details>';
+      return '<details><summary><b>' + esc(r.labels.join(' + ')) + '</b><em>' + pa + '%</em><small>→ ' + esc(r.olabel) + ' · 그렇지 않을 때 ' + pb + '% · <span class="dsic-tag">' + (r.level === 2 ? '비교적 뚜렷' : '참고') + '</span></small>'
+        + '<span class="dsic-bar" aria-hidden="true"><u style="width:' + Math.max(3, pa) + '%"></u><s style="left:' + pb + '%"></s></span></summary><p class="dsic-det">' + esc(sentence(r)) + '</p></details>';
     }).join('');
-    return h + (R.inner ? '' : '<p class="note">' + esc(R.note || '참고용 비교입니다. 기기에서만 계산하고 기록을 바꾸지 않습니다.') + '</p>') + '</div>';
+    return h + (R.inner ? '' : '<p class="dsic-note">' + esc(R.note || '참고용 비교입니다. 기기에서만 계산하고 기록을 바꾸지 않습니다.') + '</p>') + '</div>';
   }
-  function ensureCss() { if (!document.getElementById('dsi-css')) { var st = document.createElement('style'); st.id = 'dsi-css'; st.textContent = CSS; document.head.appendChild(st); } }
+  function ensureCss() { if (!document.getElementById('dsic-css')) { var st = document.createElement('style'); st.id = 'dsic-css'; st.textContent = CSS; document.head.appendChild(st); } }
   function fill(el) {
     var svc = el.getAttribute('data-ds-ins'), S = window.DSInsightSvc && window.DSInsightSvc[svc]; if (!S) return;
     var key = svc + '|' + (el.getAttribute('data-ds-key') || ''); el.setAttribute('data-ds-filled', '1');
     ensureCss();
     var c = CACHE[key];
     if (c && Date.now() - c.at < 120000 && c.html) { el.innerHTML = c.html; return; }
-    if (!el.innerHTML) el.innerHTML = '<div class="dsi"><h3>기록 조합 분석</h3><p class="dsi-sub">기록을 모아 비교하는 중입니다.</p></div>';
+    if (!el.innerHTML) el.innerHTML = '<div class="dsic"><h3>기록 조합 분석</h3><p class="dsic-sub">기록을 모아 비교하는 중입니다.</p></div>';
     Promise.resolve(S.load(el)).then(function (R) { if (!R) return; var html = cardHtml(R); CACHE[key] = { at: Date.now(), html: html }; document.querySelectorAll('[data-ds-ins="' + svc + '"]').forEach(function (e) { e.innerHTML = html; e.setAttribute('data-ds-filled', '1'); }); })
       .catch(function () { el.innerHTML = ''; });
   }

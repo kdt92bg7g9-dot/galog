@@ -46,6 +46,8 @@ jobs:
         run: node scripts/check-version.js
       - name: 업데이트 소식 점검 (UPDATES.md, 내부 정보 없음)
         run: node scripts/check-updates.js
+      - name: 한 줄 기록 분류 점검 (docs/qa-cases.json)
+        run: node scripts/check-qa.js
       - name: 현재 버전 표시 (VERSION → datasmith-version.js)
         run: echo "window.DATASMITH_VERSION = '$(tr -d '[:space:]' < VERSION)';" > datasmith-version.js
       - name: Stamp asset URLs

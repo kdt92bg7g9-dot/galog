@@ -47,8 +47,8 @@
       C.S.sb.from(T).select('*').order('name', { ascending: true }).range(from, from + 999).then(function (r) {
         if (r.error) throw r.error; all = all.concat(r.data || []);
         if ((r.data || []).length === 1000 && from < 5000) { from += 1000; return page(); }
-        A.rows = all; A.loaded = true; A.loading = false; A.missing = false; C.render();
-      }).catch(function (e) { A.loading = false; if (C.isMissing(e)) { A.missing = true; A.loaded = true; } else C.toast('주소록을 불러오지 못했습니다 — ' + errOf(e), true); C.render(); });
+        A.rows = all; A.loaded = true; A.loading = false; A.missing = false; try { C.render(); } catch (x) {}   /* 화면이 아직 없을 때(플랜 안내 화면 등) 그리기 실패를 「불러오지 못함」으로 알리지 않음 */
+      }).catch(function (e) { A.loading = false; if (C.isMissing(e)) { A.missing = true; A.loaded = true; } else C.toast('주소록을 불러오지 못했습니다 — ' + errOf(e), true); try { C.render(); } catch (x) {} });
     })();
   }
   function sortRows() { A.rows.sort(function (a, b) { return a.name < b.name ? -1 : a.name > b.name ? 1 : 0; }); }
