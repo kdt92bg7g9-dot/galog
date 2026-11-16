@@ -45,18 +45,13 @@
   }
   syncLang(0);
 
-  /* 영어판 법적 안전장치 (2026-11-16 대표 결정, docs/LEGAL-GLOBAL.md)
-     ① 유럽(EU·EEA)·영국·스위스 거주자는 아직 가입을 받지 않음 — 이용자가 직접 고른 거주 국가로만 판단(위치 조회 없음).
-        대리인(GDPR 제27조·UK GDPR) 지정 후에 연다: BLOCK 목록에서 빼면 됨.
-     ③ 국제 제재 대상 나라(SANCTION)도 가입을 받지 않음(2026-11-16, 이용약관 제22조의2 · config/geo-block.json 과 같은 목록 — scripts/check-geo-block.js 가 맞는지 점검).
-        사이트 전체 IP 차단은 Cloudflare 규칙(docs/GEO-BLOCK.md)이 맡고, 여기는 가입 화면의 두 번째 안전장치.
-     ② 영어판에서는 광고(마케팅) 메일 동의 칸을 숨기고 늘 「동의 안 함」 — 미국 CAN-SPAM 우편 주소 정한 뒤에 켠다. */
+  /* 영어판 가입 기준 (2026-11-16 대표 결정 — 한국 기준으로 운영, docs/LEGAL-GLOBAL.md)
+     ① 한국에 사는 사람만 가입(한국에 사는 외국인이 영어 화면으로 쓰도록). 이용자가 직접 고른 거주 국가로만 판단(위치 조회 없음).
+        해외를 열 때는 ALLOW 에 나라를 더하기 전에 그 나라 법·약관(영어판 전용 약관 등)을 먼저 준비 — 기록: git v3.53.12~18.
+     ② 나이는 한국어판과 같은 만 14세 이상(태어난 해로 확인, 미만이면 이 기기에서 30일 동안 다시 고를 수 없음).
+     ③ 영어판에서는 광고(마케팅) 메일 동의 칸을 숨기고 늘 「동의 안 함」. */
   if (cur === 'en') {
-    var BLOCK = 'AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH'.split(' ');
-    var SANCTION = 'CU IR KP'.split(' ');
-    /* ④ 1차 오픈 나라만 가입(2026-11-16 대표 결정: 호주·싱가포르 + 한국에 사는 외국인). 2차(말레이시아·캐나다 등)는 여기에 더하면 열림.
-       영어 약관 2 에 같은 나라를 적어 두었고 scripts/check-geo-block.js 가 맞는지 점검. 이미 가입한 계정은 그대로. */
-    var ALLOW = 'AU SG KR'.split(' ');
+    var ALLOW = ['KR'];
     var CODES = 'AF AL DZ AD AO AG AR AM AU AT AZ BS BH BD BB BY BE BZ BJ BT BO BA BW BR BN BG BF BI CV KH CM CA CF TD CL CN CO KM CG CD CR CI HR CU CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FJ FI FR GA GM GE DE GH GR GD GT GN GW GY HT HN HK HU IS IN ID IR IQ IE IL IT JM JP JO KZ KE KI KP KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MR MU MX FM MD MC MN ME MA MZ MM NA NR NP NL NZ NI NE NG MK NO OM PK PW PA PG PY PE PH PL PT PR QA RO RU RW KN LC VC WS SM ST SA SN RS SC SL SG SK SI SB SO ZA KR SS ES LK SD SR SE CH SY TW TJ TZ TH TL TG TO TT TN TR TM TV UG UA AE GB US UY UZ VU VA VE VN YE ZM ZW'.split(' ');
     var dn = null; try { dn = new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) {}
     function cname(c) { try { return dn ? dn.of(c) : c; } catch (e) { return c; } }
@@ -81,9 +76,9 @@
       try { var saved = localStorage.getItem('ds-region'); if (saved) w.querySelector('select').value = saved; } catch (e) {}
       w.querySelector('select').addEventListener('change', function () { try { localStorage.setItem('ds-region', this.value); } catch (e) {} check(false); });
     }
-    /* 나이: 태어난 해를 중립적으로 묻고(미국 FTC 권고), 16세 미만으로 보이면 이 기기에서 30일 동안 가입을 막음 */
+    /* 나이: 태어난 해를 중립적으로 묻고, 만 14세 미만일 수 있으면 이 기기에서 30일 동안 가입을 막음 */
     function ageBlocked() { try { return +(localStorage.getItem('ds-age-block') || 0) > Date.now(); } catch (e) { return false; } }
-    function ageOk() { var el = document.getElementById('ds-byear'); if (!el || !el.value) return null; return (new Date().getFullYear() - (+el.value)) > 16; }
+    function ageOk() { var el = document.getElementById('ds-byear'); if (!el || !el.value) return null; return (new Date().getFullYear() - (+el.value)) > 14; }
     function ageSet() {
       var ok = ageOk(), cb = document.getElementById('cs-age');
       if (ok === false) { try { localStorage.setItem('ds-age-block', String(Date.now() + 30 * 864e5)); } catch (e) {} }
@@ -92,9 +87,9 @@
     function check(show) {
       var m = document.getElementById('ds-region-msg'), r = region();
       var ag = ageOk();
-      if (ageBlocked() || ag === false) { if (m) { m.textContent = 'Sorry, you must be at least 16 years old to use DATASMITH.'; m.style.display = 'block'; } return false; }
+      if (ageBlocked() || ag === false) { if (m) { m.textContent = 'Sorry, you must be at least 14 years old to use DATASMITH.'; m.style.display = 'block'; } return false; }
       if (r && ag === null && show) { if (m) { m.textContent = 'Choose your year of birth.'; m.style.display = 'block'; } return false; }
-      var bad = !r ? 'Choose the country or region where you live.' : (SANCTION.indexOf(r) >= 0 ? 'DATASMITH isn’t available in this country or region because of international sanctions.' : BLOCK.indexOf(r) >= 0 ? 'DATASMITH isn’t available to residents of the EU, EEA, UK or Switzerland yet. We’re working on it and will open sign-ups there as soon as we can.' : ALLOW.indexOf(r) < 0 ? 'During the open beta, sign-ups are open to people who live in Australia, Singapore or South Korea. We plan to open more countries and will add yours as soon as we can.' : '');
+      var bad = !r ? 'Choose the country or region where you live.' : ALLOW.indexOf(r) < 0 ? 'During the open beta, DATASMITH is available only to people who live in South Korea.' : '';
       if (m) { m.textContent = bad; m.style.display = bad && (show || r) ? 'block' : 'none'; }
       return !bad;
     }
