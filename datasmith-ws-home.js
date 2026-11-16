@@ -81,7 +81,7 @@
     var el = document.getElementById('ds-ws-cred');
     if (!el) { el = document.createElement('div'); el.id = 'ds-ws-cred'; cal.parentNode.insertBefore(el, cal); placeCred(); try { window.addEventListener('resize', placeCred); } catch (x) {}
       el.addEventListener('click', function (e) { if (e.target.closest('[data-rq]')) { e.preventDefault(); quest(); } }); }
-    el.innerHTML = '<a href="/project/" class="yr" data-ds-new="2026-11-16">' + ico('proj') + '큰 계획</a><a href="/family/" class="yr">' + ico('fam') + '가족 공간</a><a href="/year/" class="yr">' + ico('year') + new Date().getFullYear() + ' 올해의 기록</a>' + '<a href="/workshop/?tab=shop" data-rq="1" aria-label="내 크레딧 ' + n.toLocaleString('ko-KR') + ' — 기록 보상 보기">' + ico('coin') + n.toLocaleString('ko-KR') + ' 크레딧<small>기록 보상</small></a>';
+    el.innerHTML = '<a href="/project/" class="yr" data-ds-new="2026-11-16">' + ico('proj') + '계획</a><a href="/family/" class="yr">' + ico('fam') + '가족 공간</a><a href="/year/" class="yr">' + ico('year') + new Date().getFullYear() + ' 올해의 기록</a>' + '<a href="/workshop/?tab=shop" data-rq="1" aria-label="내 크레딧 ' + n.toLocaleString('ko-KR') + ' — 기록 보상 보기">' + ico('coin') + n.toLocaleString('ko-KR') + ' 크레딧<small>기록 보상</small></a>';
   }
   /* 공방 자리: 좁은 화면에서는 캘린더 위(인사말 바로 아래), 넓은 화면에서는 왼쪽 칸(바로가기 자리) — 2026-11-14 대표 지시 */
   /* 「이어서 하기」 카드는 인사말 오른쪽(좁은 화면은 아래)에 — 아래는 공방이 넓게 차지합니다(대표 지시 2026-11-14) */

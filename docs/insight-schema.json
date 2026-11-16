@@ -519,6 +519,17 @@
    "sort",
    "created_at",
    "updated_at"
+  ],
+  "ds_proj_members": [
+   "id",
+   "proj_id",
+   "user_id",
+   "email",
+   "role",
+   "status",
+   "invited_by",
+   "created_at",
+   "accepted_at"
   ]
  }
 }
