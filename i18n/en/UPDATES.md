@@ -1,3 +1,7 @@
+## v3.53.55 — Behind-the-scenes maintenance (2026-11-16)
+
+- We tidied up the tools we use to run the service. Nothing changes on your screens.
+
 ## v3.53.54 — Everwalk understands what you say in English (2026-11-16)
 
 - When you talk to your pet in Everwalk in English, the reply now fits what you said.
