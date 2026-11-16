@@ -173,7 +173,12 @@
         '</div>' +
         '<div class="kpis"><div class="kpi hi" style="grid-column:1/-1;cursor:pointer" data-act="kgo" data-v="all" role="button" tabindex="0" aria-label="이 달 전체 내역 보기"><div class="l">영업이익(손실) (매출 − 원가 − 운영비)</div><div class="v num ' + (t.OP < 0 ? 'neg' : (t.OP > 0 ? 'pos' : '')) + '" style="font-size:24px">' + sgn(t.OP) + '</div><div class="s">영업이익률 ' + pct(t.OP, t.R) + '</div></div></div>';
       /* 개인 가계부 연동(2026-11-17 대표 지시): 내가 만든 사업장이고 영업이익이 있으면, 가계부에 사업소득으로 옮겨 적는 길(저장은 가계부에서 이용자가 누름) */
-      if (curP() && curP().user_id === S.uid && t.OP > 0) html += '<div class="card" data-ds-new="2026-11-17"><h2>개인 가계부와 연동</h2><p class="sub">' + esc(mLabel(S.month)) + ' 영업이익 ' + won(t.OP) + '(세금 전)을 개인 가계부에 사업소득으로 적을 수 있습니다. 가계부 홈에서도 이 사업장의 손익과 고정비를 함께 봅니다.</p><div class="row"><a class="btn pri" href="/asset/book/?add=1&amp;qa=1&amp;kind=income&amp;cat=biz&amp;amt=' + Math.round(t.OP) + '&amp;memo=' + encodeURIComponent((String(curP().name || '내 사업장').slice(0, 40) + ' ' + (+S.month.slice(5, 7)) + '월 영업이익').slice(0, 80)) + '">가계부에 사업소득으로 적기</a></div></div>';
+      if (curP() && curP().user_id === S.uid && t.OP > 0 && S.month < ym(new Date())) {   /* 끝난 달만(이번 달은 아직 숫자가 바뀜 — 검토 지적) */
+        var LS = curP().link_settings || {}, shr = LS.share ? LS.share / 100 : 1, myOP = Math.round(t.OP * shr), pnm = String(curP().name || '내 사업장').slice(0, 40);
+        html += LS.entity === 'corp'
+          ? '<div class="card" data-ds-new="2026-11-17"><h2>개인 가계부와 연동</h2><p class="sub">법인의 영업이익은 회사 돈이라 개인 수입이 아닙니다. 대표 급여로 받은 돈(통장에 들어온 금액)을 가계부 「급여」로 적으시길 바랍니다.</p><div class="row"><a class="btn pri" href="/asset/book/?add=1&amp;qa=1&amp;kind=income&amp;cat=salary&amp;memo=' + encodeURIComponent(pnm + ' 대표 급여') + '">가계부에 대표 급여 적기</a></div></div>'
+          : '<div class="card" data-ds-new="2026-11-17"><h2>개인 가계부와 연동</h2><p class="sub">' + esc(mLabel(S.month)) + ' 영업이익' + (shr < 1 ? '의 내 몫(' + LS.share + '%) ' : ' ') + won(myOP) + '(세금 전)을 개인 가계부에 사업소득으로 적을 수 있습니다. 가계부 홈에서도 이 사업장의 손익과 고정비를 함께 봅니다.</p><div class="row"><a class="btn pri" href="/asset/book/?add=1&amp;qa=1&amp;kind=income&amp;cat=biz&amp;amt=' + myOP + '&amp;memo=' + encodeURIComponent((pnm + ' ' + (+S.month.slice(5, 7)) + '월 영업이익').slice(0, 80)) + '">가계부에 사업소득으로 적기</a></div></div>';
+      }
       if (canV('entry')) html += recentCard(rs[3] || []);
       html += fixedShareCard(t, pv) + rankCard(t) + surgeCard(t, pv);
       // 손익분기점
@@ -923,10 +928,22 @@
       '<div class="card"><h2>이 사업장에서 나가기</h2><p class="sub">연결을 끊거나 공유를 끄는 것은 DATASMITH 내 계정 &gt; 함께 쓰기에서 할 수 있습니다. 나가도 내가 입력한 기록은 마스터에게 그대로 남습니다.</p></div>' +
       '<p class="note">Business는 입력하신 금액·내역을 기록하고 계산해 보여 주는 도구이며, 세무·회계·법률 자문이 아닙니다. 문의: ' + MAIL + '</p>');
   }
+  /* 가계부 연동 설정(2026-11-17 대표 지시): 사업 형태·과세 종류·부가세 포함 여부·내 몫 — 가계부의 「매출·손익 연동」 칸이 이 값으로 숫자를 바르게 보여 줍니다 */
+  function linkCard(p) {
+    var L = (p && p.link_settings) || {}, opt = function (v, cur, t) { return '<option value="' + v + '"' + (v === (cur || '') ? ' selected' : '') + '>' + t + '</option>'; };
+    if (!p || !('link_settings' in p)) return '';   /* 서버 준비(sql/1190) 전에는 숨김 */
+    return '<div class="card" id="link-set" data-ds-new="2026-11-17"><h2>개인 가계부 연동</h2><p class="sub">가계부에서 이 사업장의 손익을 바르게 보여 드리기 위한 설정입니다. 기록은 바뀌지 않습니다.</p>' +
+      '<div class="fld" style="margin-top:10px"><label for="ls-ent">사업 형태</label><select class="in" id="ls-ent">' + opt('', L.entity, '고르지 않음') + opt('sole', L.entity, '개인사업자') + opt('corp', L.entity, '법인') + '</select></div>' +
+      '<div class="fld"><label for="ls-since">이 형태로 시작한 날 (선택)</label><input class="in" type="date" id="ls-since" value="' + esc(L.entity_since || '') + '"></div>' +
+      '<div class="fld"><label for="ls-vat">과세 종류</label><select class="in" id="ls-vat">' + opt('', L.vat_kind, '고르지 않음') + opt('general', L.vat_kind, '일반과세자') + opt('simple', L.vat_kind, '간이과세자') + opt('exempt', L.vat_kind, '면세사업자') + '</select></div>' +
+      '<div class="fld"><label for="ls-incl">적은 금액에 부가세가</label><select class="in" id="ls-incl">' + opt('', L.vat_incl === true ? 'y' : L.vat_incl === false ? 'n' : '', '고르지 않음') + opt('y', L.vat_incl === true ? 'y' : L.vat_incl === false ? 'n' : '', '들어 있음') + opt('n', L.vat_incl === true ? 'y' : L.vat_incl === false ? 'n' : '', '들어 있지 않음') + '</select></div>' +
+      '<div class="fld"><label for="ls-share">내 몫 (%)</label><input class="in num" id="ls-share" inputmode="numeric" maxlength="3" placeholder="100" value="' + (L.share ? esc(String(L.share)) : '') + '"></div>' +
+      '<button class="btn" data-act="linksave">연동 설정 저장</button><p class="note" style="margin-top:8px">법인은 영업이익이 회사 돈이라 가계부에는 「대표 급여」로 받은 돈을 적도록 안내합니다. 계산은 참고용이며 세무·회계 자문이 아닙니다.</p></div>';
+  }
   function viewSet() {
     if (!isMaster()) return viewSetMember();
     var p = curP();
-    draw(head() + '<div class="card"><h2>사업장 이름</h2><div class="fld" style="margin-top:10px"><input class="in" id="sn" maxlength="60" value="' + esc(p.name) + '" aria-label="사업장 이름"></div><button class="btn" data-act="rename">이름 저장</button></div>' +
+    draw(head() + '<div class="card"><h2>사업장 이름</h2><div class="fld" style="margin-top:10px"><input class="in" id="sn" maxlength="60" value="' + esc(p.name) + '" aria-label="사업장 이름"></div><button class="btn" data-act="rename">이름 저장</button></div>' + linkCard(p) +
       '<div class="card" id="mig"><h2>기존 자료 옮기기 (AI 도움)</h2><p class="sub">엑셀·장부 같은 기존(레거시) 자료(매출·비용 기록, 재고·입출고, 고정비, 거래처·미수미지급)를 AI에게 정리시켜 한 번에 옮겨 오시길 바랍니다. ① 아래 명령어를 복사해 ChatGPT·Claude 등의 AI 도구에 내 자료와 함께 붙여 넣기 → ② AI가 준 JSON을 아래 칸에 붙여 넣기 → ③ 검사 결과를 확인하고 옮기기. DATASMITH는 내 자료를 AI로 보내지 않으며, AI에 넣는 자료는 내가 직접 고릅니다.</p>' +
       '<p class="note" style="margin-top:10px">⚠ 복사한 내용은 DATASMITH가 아니라 내가 고른 AI 서비스로 직접 보내지며, 그 서비스의 정책(학습 활용·해외 저장 등)을 따릅니다. 거래처가 개인이면 이름·연락처·계좌·주민번호(사업자 번호 제외)는 지우고 붙여 넣으시길 바랍니다.</p>' +
       '<div class="row" style="margin-top:12px"><button class="btn" data-act="migcopy">1. AI 명령어 복사</button></div>' +
@@ -1476,6 +1493,13 @@
       confirmDelete('이 입출고 기록', MOVE_KO[m.kind] + ' ' + qf(m.qty) + ' · ' + m.move_date).then(function (ok) { if (!ok) return; guard(function () { return S.sb.from('biz_stock_moves').delete().eq('id', m.id).then(function (r) { if (r.error) throw r.error; toast('삭제했습니다'); viewInv(); }); }); });
     },
 
+    linksave: function () {
+      var v = function (id) { var e = $(id); return e ? String(e.value || '').trim() : ''; }, L = {}, sh = v('ls-share');
+      if (v('ls-ent')) L.entity = v('ls-ent'); if (/^\d{4}-\d{2}-\d{2}$/.test(v('ls-since'))) L.entity_since = v('ls-since');
+      if (v('ls-vat')) L.vat_kind = v('ls-vat'); if (v('ls-incl')) L.vat_incl = v('ls-incl') === 'y';
+      if (sh) { var n = Math.round(+sh); if (!(n >= 1 && n <= 100)) return toast('내 몫은 1부터 100 사이로 적어 주시길 바랍니다', true); L.share = n; }
+      guard(function () { return S.sb.from('biz_profiles').update({ link_settings: L, updated_at: new Date().toISOString() }).eq('id', S.pid).then(function (r) { if (r.error) throw r.error; return loadProfiles().then(function () { toast('연동 설정을 저장했습니다'); viewSet(); }); }); });
+    },
     rename: function () { var n = ($('sn').value || '').trim(); if (!n) return toast('이름을 입력해 주시길 바랍니다', true); guard(function () { return S.sb.from('biz_profiles').update({ name: n, updated_at: new Date().toISOString() }).eq('id', S.pid).then(function (r) { if (r.error) throw r.error; return loadProfiles().then(function () { toast('저장했습니다'); viewSet(); }); }); }); },
     delp: function () {
       var p = curP(); confirmDelete('사업장 「' + p.name + '」', '이 사업장의 항목과 모든 기록이 함께 삭제됩니다.').then(function (ok) {

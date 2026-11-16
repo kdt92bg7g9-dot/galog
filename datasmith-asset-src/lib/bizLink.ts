@@ -7,7 +7,9 @@
 import { getSupabase } from './supabase/client';
 
 export type BizMonth = { month: string; R: number; C: number; F: number; V: number; OP: number };
-export type BizLink = { id: string; name: string; months: BizMonth[]; fixedMonthly: number; fixedCount: number };
+/** 매출·손익 「설정 → 개인 가계부 연동」 값(sql/1190). 고르지 않은 값은 비어 있음 */
+export type BizLinkSettings = { entity?: 'sole' | 'corp'; entity_since?: string; vat_kind?: 'general' | 'simple' | 'exempt'; vat_incl?: boolean; share?: number };
+export type BizLink = { id: string; name: string; months: BizMonth[]; fixedMonthly: number; fixedCount: number; settings: BizLinkSettings };
 
 function ym(d: Date): string { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
 export function monthKeys(now = new Date()): string[] {
@@ -24,7 +26,9 @@ export async function loadBizLink(now = new Date()): Promise<BizLink[]> {
     const u = await sb0.auth.getUser();
     const me = u.data.user?.id;
     if (!me) return [];
-    const pr = await sb.from('biz_profiles').select('id,name,user_id').eq('user_id', me).order('created_at');
+    type Row = { id: string; name: string; link_settings?: BizLinkSettings };
+    let pr: { data: Row[] | null; error: unknown } = await sb.from('biz_profiles').select('id,name,user_id,link_settings').eq('user_id', me).order('created_at');
+    if (pr.error) pr = await sb.from('biz_profiles').select('id,name,user_id').eq('user_id', me).order('created_at');   /* 설정 칸(sql/1190)이 아직 없는 서버 */
     if (pr.error || !pr.data?.length) return [];
     const [m0, m1] = monthKeys(now);
     const from = m0 + '-01';
@@ -32,7 +36,7 @@ export async function loadBizLink(now = new Date()): Promise<BizLink[]> {
     const to = ym(toD) + '-01';
     const today = ym(now) + '-' + String(now.getDate()).padStart(2, '0');
     const out: BizLink[] = [];
-    for (const p of pr.data.slice(0, 5) as { id: string; name: string }[]) {
+    for (const p of pr.data.slice(0, 20)) {   /* 소득세처럼 모두 합쳐 봐야 하는 값이 있어 넉넉히(검토 지적) */
       const [cats, sum, fx] = await Promise.all([
         sb.from('biz_categories').select('id,kind,behavior').eq('profile_id', p.id),
         sb.rpc('biz_monthly_summary', { p_profile: p.id, p_from: from, p_to: to }),
@@ -52,7 +56,7 @@ export async function loadBizLink(now = new Date()): Promise<BizLink[]> {
         return t;
       });
       const live = ((fx.error ? [] : fx.data) ?? []).filter((f: { active: boolean; start_date: string; end_date: string | null }) => f.active !== false && f.start_date <= today && (!f.end_date || f.end_date >= today));
-      out.push({ id: p.id, name: p.name || '내 사업장', months, fixedMonthly: live.reduce((a: number, f: { amount: number }) => a + (Number(f.amount) || 0), 0), fixedCount: live.length });
+      out.push({ id: p.id, name: p.name || '내 사업장', settings: (p.link_settings && typeof p.link_settings === 'object') ? p.link_settings : {}, months, fixedMonthly: live.reduce((a: number, f: { amount: number }) => a + (Number(f.amount) || 0), 0), fixedCount: live.length });
     }
     return out.filter((b) => b.months.some((m) => m.R || m.C || m.F || m.V) || b.fixedCount > 0);
   } catch {

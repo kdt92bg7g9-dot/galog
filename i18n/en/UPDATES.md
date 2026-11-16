@@ -1,3 +1,8 @@
+## v3.53.77 — Business link settings (2026-11-17)
+
+- Set your business type, VAT status, whether amounts include VAT and your share in Sales & P&L settings, and your budget shows the P&L accordingly.
+- For corporations, we suggest adding the director's salary you received instead of operating profit. Figures are for reference only.
+
 ## v3.53.76 — Business link in budget fixed (2026-11-17)
 
 - Fixed your business sales, costs and operating profit not showing in your budget.

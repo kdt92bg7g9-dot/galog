@@ -8,6 +8,7 @@ import { formatKrw } from '@/lib/format';
 import { bizMemo, loadBizLink, type BizLink } from '@/lib/bizLink';
 import { loadBook } from '@/lib/storage';
 
+const thisMonth = (() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); })();
 function signed(v: number): string { return (v < 0 ? '−' : '') + formatKrw(Math.abs(v)); }
 function mLabel(m: string): string { return Number(m.slice(5, 7)) + '월'; }
 
@@ -33,20 +34,33 @@ export default function BizLinkPanel({ compact = false }: { compact?: boolean })
         <div key={b.id} className="mt-3">
           {list.length > 1 ? <p className="text-[13px] font-bold">{b.name}</p> : null}
           {(compact ? b.months.slice(-1) : b.months).map((m) => {
+            const st = b.settings, corp = st.entity === 'corp', shr = st.share && st.share < 100 ? st.share / 100 : 1;
+            const mine = Math.round(m.OP * shr);
             const memo = bizMemo(b.name, m.month), done = memos.has(memo);
-            const href = '/book/?add=1&qa=1&kind=income&cat=biz&amt=' + Math.max(0, Math.round(m.OP)) + '&memo=' + encodeURIComponent(memo);
+            const href = '/book/?add=1&qa=1&kind=income&cat=biz&amt=' + Math.max(0, mine) + '&memo=' + encodeURIComponent(memo);
             return (
               <div key={m.month} className="mt-2 border-t border-slate-200 pt-2">
                 <div className="stmt-row"><span className="stmt-label">{mLabel(m.month)} 매출</span><span className="stmt-value num">{formatKrw(m.R)}</span></div>
                 <div className="stmt-row"><span className="stmt-label">원가 · 고정비 · 그 밖의 비용</span><span className="stmt-value num">{formatKrw(m.C + m.F + m.V)}</span></div>
-                <div className="stmt-row"><span className="stmt-label font-bold">{mLabel(m.month)} 영업이익(세금 전)</span><span className="stmt-value num font-bold">{signed(m.OP)}</span></div>
-                {m.OP > 0 ? (
+                <div className="stmt-row"><span className="stmt-label font-bold">{mLabel(m.month)} {corp ? '회사 영업이익(세금 전)' : '영업이익(세금 전)'}</span><span className="stmt-value num font-bold">{signed(m.OP)}</span></div>
+                {!corp && shr < 1 ? <div className="stmt-row"><span className="stmt-label">내 몫 {st.share}%</span><span className="stmt-value num">{signed(mine)}</span></div> : null}
+                {corp ? null : m.month === thisMonth ? <p className="sub-2 mt-1">이번 달은 아직 끝나지 않아 오늘까지의 숫자입니다. 달이 끝난 뒤 가계부에 적을 수 있습니다.</p> : mine > 0 ? (
                   done ? <p className="sub-2 mt-1">가계부에 사업소득으로 적어 두었습니다.</p>
                     : <Link prefetch={false} href={href} className="btn-mini-ghost mt-1.5 inline-flex">가계부에 사업소득으로 적기</Link>
                 ) : null}
               </div>
             );
           })}
+          {b.settings.entity === 'corp' ? (
+            <p className="sub-2 mt-2 leading-4">법인의 영업이익은 회사 돈이라 개인 수입이 아닙니다. 대표 급여로 받은 돈(통장에 들어온 금액)을 「급여」로 적으시길 바랍니다.{' '}
+              <Link prefetch={false} href={'/book/?add=1&qa=1&kind=income&cat=salary&memo=' + encodeURIComponent(b.name.slice(0, 40) + ' 대표 급여')} className="bk-link">대표 급여 적기</Link></p>
+          ) : null}
+          {b.settings.vat_incl && b.settings.vat_kind !== 'exempt' ? (
+            <p className="sub-2 mt-1 leading-4">적은 금액에 부가세가 들어 있어, 매출과 영업이익에는 나중에 낼 부가세가 섞여 있을 수 있습니다.</p>
+          ) : null}
+          {!b.settings.entity ? (
+            <p className="sub-2 mt-1 leading-4">매출·손익 「설정」에서 사업 형태(개인사업자·법인)를 고르면 더 바르게 보여 드립니다.</p>
+          ) : null}
           {b.fixedCount > 0 ? (
             <div className="stmt-row mt-2 border-t border-slate-200 pt-2">
               <span className="stmt-label">사업 고정비 {b.fixedCount}건 · 매달</span>
