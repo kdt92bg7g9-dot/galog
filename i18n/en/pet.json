@@ -50,7 +50,7 @@
  "다음": "",
  "한 번 더 확인합니다": "Just to confirm",
  "<p style=\"margin:0\">정말 지울까요? 복원할 수 없습니다.</p>": "",
- "지우기": "",
+ "지우기": "Delete",
  "지우지 못했습니다. 연결을 확인하고 다시 눌러 주시길 바랍니다.": "Couldn't delete. Please check your connection and tap again.",
  "계정에서 지웠습니다": "Deleted from your account",
  "<b>저장하지 않은 프로필</b> · 이 기기에만 있습니다": "",
@@ -2027,7 +2027,7 @@
  "장소": "",
  "강도": "",
  "메모": "",
- "분": "",
+ "분": " min",
  "몸무게 기록": "Weight log",
  "측정일": "",
  "대변 기록": "Poop log",
@@ -2640,8 +2640,8 @@
  "사료·간식": "Food and treats",
  "연결되지 않은 기록": "Unlinked records",
  "한 번에 입력": "Add several at once",
- "대변": "",
- "소변": "",
+ "대변": "Poop",
+ "소변": "Pee",
  "가수분해 처리 — 위험도는 낮아지지만 0은 아닙니다": "Hydrolyzed — lower risk, but not zero",
  "정제된 기름 — 단백질이 거의 남지 않아 위험도가 낮아집니다": "Refined oil — very little protein remains, so lower risk",
  "향료 — 원료 단백질이 조금 남아 있을 수 있습니다": "Flavoring — some protein from the source may remain",
@@ -6372,5 +6372,10 @@
  "@pet/everwalk/manifest.webmanifest": {
   "Everwalk 무지개 산책": "",
   "무지개 다리 건넌 아이와 다시 함께 걷는 곳": ""
- }
+ },
+ "고치기": "Edit",
+ "기록 지우기": "— delete record",
+ "최근 기록": "Recent",
+ "최근 3일 기록": "Last 3 days",
+ "<p class=\"tiny muted\">최근 30개까지 보여 드립니다. 더 지난 기록은 위 칸을 누르면 볼 수 있습니다.</p>": "<p class=\"tiny muted\">Showing up to 30 recent records. Tap a tile above to see older ones.</p>"
 }

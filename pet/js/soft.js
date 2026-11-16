@@ -99,6 +99,7 @@ window.PetSoft = (function () {
       <button class="sf-tile" data-act="route" data-v="report" data-anchor="h-poop"><span class="sf-ico">${ic('leaf')}</span><span class="sf-k">배변</span><span class="sf-v">${pN}<small>번</small></span><span class="sf-d">${pN ? '오늘 기록 있습니다' : '오늘 기록 없습니다'}</span>${spark(p7)}</button>
     </div>
     ${quick()}
+    ${recent()}
     ${(window.DS_PET_MEDS && window.DS_PET_MEDS.heroHtml) ? window.DS_PET_MEDS.heroHtml() : ''}
     ${(window.DS_PET_GROOM && window.DS_PET_GROOM.heroHtml) ? window.DS_PET_GROOM.heroHtml() : ''}
     ${(vax || al) ? `<div class="sf-chips">${vax}${al}</div>` : ''}
@@ -115,6 +116,25 @@ window.PetSoft = (function () {
     const d = e.target; if (!d || !d.matches || !d.matches('details.sf-fold,details.sf-al')) return;
     try { localStorage.setItem('pet.fold.' + d.dataset.fold, d.open ? '1' : '0'); } catch (x) {}
   }, true);
+  /* 최근 기록 한눈에(2026-11-16 대표 지적 「Pet 내역 보는 게 너무 복잡하다, 등록·관리·수정이 쉬워야」):
+     밥·물·산책·대변·소변·행동 기록을 지난 3일치 시간순으로 한 목록에 모으고, 줄마다 「고치기」「지우기」를 바로 붙입니다.
+     고치기·지우기는 각 기록 화면에 이미 있는 동작을 그대로 부릅니다(새 저장 방식 없음 — 지우기도 그 화면과 똑같이 두 번 묻고 지움). */
+  function recent() {
+    try {
+      const from = Date.now() - 3 * 864e5, R = [], tm = (x) => new Date(x).getTime();
+      const hm = (d) => { d = new Date(d); return (d.getMonth() + 1) + '.' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+      (S.logs || []).forEach(l => { if (tm(l.ts) >= from) R.push([tm(l.ts), 'bowl', '밥·간식', esc([l.name, l.amount ? l.amount + (l.unit || '') : '', l.grams ? l.grams + 'g' : ''].filter(Boolean).join(' · ')), `data-act="edit-log" data-id="${l.id}"`, `data-act="del-log" data-id="${l.id}"`]); });
+      (S.waters || []).forEach(w => { if (tm(w.ts) >= from) R.push([tm(w.ts), 'drop', '물', (Number(w.ml) || 0) + 'ml', `data-iact="w-edit" data-v="${w.id}"`, `data-iact="w-del" data-v="${w.id}"`]); });
+      (S.walks || []).forEach(w => { const t = tm(w.start || w.end); if (t >= from) R.push([t, 'walk', '산책', [w.durationMin ? Math.round(w.durationMin) + '분' : '', w.distanceKm ? Number(w.distanceKm).toFixed(1) + 'km' : ''].filter(Boolean).join(' · '), `data-act="walk-note" data-v="${w.id}"`, `data-act="walk-del" data-v="${w.id}"`]); });
+      (S.poops || []).forEach(p => { if (tm(p.ts) >= from) R.push([tm(p.ts), 'leaf', '대변', esc(p.color || ''), `data-act="h-poop-edit" data-v="${p.id}"`, `data-act="h-poop-del" data-v="${p.id}"`]); });
+      (S.pees || []).forEach(p => { if (tm(p.ts) >= from) R.push([tm(p.ts), 'drop', '소변', esc(p.color || ''), `data-act="h-pee-edit" data-v="${p.id}"`, `data-act="h-pee-del" data-v="${p.id}"`]); });
+      (S.behaviors || []).forEach(b => { if (tm(b.ts) >= from) R.push([tm(b.ts), 'paw', '행동', esc([b.kind, (b.parts || []).join('·')].filter(Boolean).join(' · ')), `data-bh="history"`, `data-bh="del" data-id="${b.id}"`]); });
+      if (!R.length) return '';
+      R.sort((a, b) => b[0] - a[0]);
+      const rows = R.slice(0, 30).map(r => `<li class="sf-rc"><span class="sf-ico">${ic(r[1])}</span><span class="sf-rt"><b>${r[2]}</b><small>${hm(r[0])}${r[3] ? ' · ' + r[3] : ''}</small></span><span class="sf-ra"><button type="button" class="btn btn-line btn-sm" ${r[4]}>고치기</button><button type="button" class="btn btn-line btn-sm sf-rdel" ${r[5]} aria-label="${r[2]} 기록 지우기">지우기</button></span></li>`).join('');
+      return `<section class="sf-recent" data-ds-new="2026-11-16" aria-label="최근 기록"><h3 class="sf-do-t" data-fold-label="최근 기록">최근 3일 기록</h3><ul>${rows}</ul>${R.length > 30 ? '<p class="tiny muted">최근 30개까지 보여 드립니다. 더 지난 기록은 위 칸을 누르면 볼 수 있습니다.</p>' : ''}</section>`;
+    } catch (e) { return ''; }
+  }
   /* 원탭 기록 줄 + 시작 3단계 + 백업 안내 (새 데이터를 만들지 않고, 이미 있는 기록 동작으로 연결만 합니다) */
   const BK = 'pet.bk.last', BKS = 'pet.bk.snooze';
   function lsg(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
