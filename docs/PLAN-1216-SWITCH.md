@@ -15,3 +15,6 @@
 3. datasmith-consent.js VER · login CONSENT_VER → 2026-12-16 (다시 동의).
 4. 운영 SQL(1180 다시 매긴 것) — 대표 「실행해」 뒤.
 5. sql/1185 공지 내리기(rollback 파일), UPDATES(한·영).
+
+## 대표 정정(2026-11-16 20:50)
+- **7일 무료 체험에 Business 를 넣지 않는다.** 체험은 지금처럼 Business 제외 모든 서비스. 스테이징 1180 의 「체험·모든 서비스에 Business 포함」 부분은 옮기지 않는다(Business 는 이용 코드로만).

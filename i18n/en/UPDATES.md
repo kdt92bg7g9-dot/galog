@@ -1,3 +1,7 @@
+## v3.53.50 — Correction to the upcoming Terms notice (2026-11-16)
+
+- Corrected the 7-day free trial in the December 16 Terms notice. The trial stays the same: all services except Sales & P&L (Business).
+
 ## v3.53.49 — Calendar and sticky notes on today’s map (2026-11-16)
 
 - “Recorded in N places today” on Home now includes Calendar and Sticky notes. Tap one to open it.

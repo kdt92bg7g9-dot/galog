@@ -8,7 +8,7 @@ insert into public.announcements(title, message, is_active, published_at)
 select '이용약관·개인정보 처리방침이 12월 16일에 바뀝니다 ‖EN‖ Our Terms and Privacy Policy change on December 16',
 '플랜 등급 이름을 없애고, 필요한 서비스만 골라 쓰는 방식으로 바뀝니다.
 
-- 7일 무료 체험에 매출·손익(Business)도 들어갑니다.
+- 7일 무료 체험은 지금처럼 매출·손익(Business)을 제외한 모든 서비스입니다.
 - 체험 뒤 바로 받을 수 있는 이용 코드는 서비스 2개까지입니다. 3개 이상은 운영팀 확인 뒤 발급합니다.
 - 이미 받은 코드와 이용 중인 권한은 그대로입니다.
 - 계획서는 지금처럼 모든 회원이 쓸 수 있습니다.
@@ -19,7 +19,7 @@ select '이용약관·개인정보 처리방침이 12월 16일에 바뀝니다 �
 ‖EN‖
 Plan tier names are going away, and you will choose only the services you need.
 
-- The 7-day free trial now includes Sales & P&L (Business).
+- The 7-day free trial stays the same: all services except Sales & P&L (Business).
 - Redeem codes you can receive right after the trial cover up to 2 services. Codes for 3 or more are issued after review by our team.
 - Codes you already received and the access you have now stay the same.
 - Plans (Project) stays available to all members.
