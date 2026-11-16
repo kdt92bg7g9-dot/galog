@@ -32,6 +32,8 @@ const shortEmail = (e: string) => e.split('@')[0] || e;
 export default function BookPage() {
   const [rows, setRows] = useState<BookRow[]>([]);
   const [assets, setAssets] = useState<Asset[]>([]);
+  /* 지출 → 물건(자산) 전환(2026-11-17 대표 지시): 방금 적은 지출을 물건으로도 등록하는 길 */
+  const [toAsset, setToAsset] = useState<BookEntry | null>(null);
   const [ym, setYm] = useState(monthOf(todayText()));
   const [form, setForm] = useState<Form>(blank());
   const [repCustom, setRepCustom] = useState(false);   // 매달 반복 「직접 정하기」(2026-11-13)
@@ -143,8 +145,16 @@ export default function BookPage() {
       try { if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(al.step >= 100 ? [120, 80, 120] : 120); } catch { /* 진동을 지원하지 않는 기기 */ }
     }
     setMsg(form.id ? '고친 내용을 저장했습니다.' : `${form.kind === 'expense' ? '지출' : '수입'} ${formatKrw(amount)}을 적었습니다.` + (more ? ` 다음 ${more}달에도 같은 날짜로 적어 두었습니다(각각 고치거나 지울 수 있습니다).` : ''));
+    setToAsset(!form.id && assetable(next) && !assetOf(next) ? next : null);
     setForm({ ...blank(form.kind), date: form.date, category: form.category }); setRepCustom(false);
   }
+
+  /* 오래 쓰는 물건일 수 있는 지출만(먹거리·교통·주거·병원·경조사 빼고, 3만 원 이상) */
+  function assetable(e: BookEntry): boolean { return e.kind === 'expense' && e.amount >= 30000 && !/^(food|cafe|transport|housing|health|event|fixed)$/.test(e.category); }
+  function assetName(e: BookEntry): string { return (e.memo || categoryLabel(e.category)).slice(0, 60); }
+  /* 이미 물건으로 등록했는지: 같은 이름·구입가·구입일인 물건이 있으면 그 물건 */
+  function assetOf(e: BookEntry): Asset | undefined { const n = assetName(e); return assets.find((a) => a.name === n && a.purchasePrice === e.amount && a.purchaseDate === e.date); }
+  function assetHref(e: BookEntry): string { return '/assets/new/?qa=1&name=' + encodeURIComponent(assetName(e)) + '&price=' + e.amount + '&date=' + e.date; }
 
   /* 자주 적는 기록(2026-11-15 대표 지시): 최근 90일에 같은 종류·분류·금액·메모로 2번 넘게 적은 것 4개 — 누르면 오늘 날짜로 바로 적고 되돌릴 수 있습니다 */
   const quick = useMemo(() => {
@@ -283,6 +293,12 @@ export default function BookPage() {
           {form.id && <button type="button" className="btn-ghost" onClick={() => { setForm(blank()); setMsg(''); }}>고치기 그만두기</button>}
         </div>
         {msg && <p className="bk-msg" role="status">{msg}</p>}
+        {toAsset ? (
+          <p className="sub-2 mt-1.5" data-ds-new="2026-11-17">
+            「{assetName(toAsset)}」을 물건으로도 등록하면 처분·가치 계산까지 이어서 볼 수 있습니다.{' '}
+            <Link prefetch={false} href={assetHref(toAsset)} className="bk-link">물건으로 등록</Link>
+          </p>
+        ) : null}
         {alerts.map((al) => (
           <p key={al.category + al.step} className={'bk-alert' + (al.step >= 100 ? ' bk-alert-over' : '')} role="alert">{al.title}<span className="num">{al.detail}</span></p>
         ))}
@@ -338,6 +354,9 @@ export default function BookPage() {
                   <div className="bk-it"><b>{categoryLabel(e.category)}</b>{e.memo ? <span>{e.memo}</span> : null}</div>
                   <b className={'num bk-amt ' + (e.kind === 'income' ? 'bk-in' : '')}>{e.kind === 'income' ? '+' : '-'}{formatKrw(e.amount)}</b>
                   <div className="bk-ops">
+                    {assetable(e) ? (assetOf(e)
+                      ? <Link prefetch={false} href={'/assets/view/?id=' + encodeURIComponent(assetOf(e)!.id)} className="btn-mini-ghost">물건 보기</Link>
+                      : <Link prefetch={false} href={assetHref(e)} className="btn-mini-ghost" data-ds-new="2026-11-17">물건으로</Link>) : null}
                     <button type="button" className="btn-mini-ghost" onClick={() => edit(e)}>수정</button>
                     <button type="button" className={'btn-mini-ghost' + (armed === e.id ? ' bk-danger' : '')} onClick={() => remove(e.id)}>{armed === e.id ? '한 번 더 누르면 지웁니다' : '삭제'}</button>
                   </div>

@@ -4298,5 +4298,9 @@
  "사업소득": "Business income",
  "@asset/_next/static/chunks/1088.js": {
   "월": ""
- }
+ },
+ "」을 물건으로도 등록하면 처분\\xb7가치 계산까지 이어서 볼 수 있습니다.": "” can also be added as an item to track its value through to disposal.",
+ "물건으로 등록": "Add as item",
+ "물건 보기": "View item",
+ "물건으로": "Add as item"
 }
