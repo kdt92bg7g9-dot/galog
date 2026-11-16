@@ -58,8 +58,27 @@ function jsSegments(src, base) {
     if ((node.type === 'Property' || node.type === 'MethodDefinition') && !node.computed && node.key && node.key.type === 'Identifier' && hasKo(node.key.name) && !node.shorthand)
       out.push({ kind: 'js-key', start: base + node.key.start, end: base + node.key.end, raw: node.key.name });
   });
+  // 한글 이름의 변수·함수(const 복사실패 = …) — 화면 글이 아님: 배포 때 \u 이스케이프(JS 식별자에서 허용)
+  {
+    const keyPos = new Set(out.filter(o => o.kind === 'js-key').map(o => o.start)), seen = new Set();
+    walk.full(ast, node => {
+      if (node.type !== 'Identifier' || !hasKo(node.name)) return;
+      const st = base + node.start;
+      if (keyPos.has(st) || seen.has(st)) return;
+      seen.add(st);
+      out.push({ kind: 'js-id', start: st, end: base + node.end, raw: node.name });
+    });
+  }
   // 비교에 쓰이는 문자열(=== '값', case '값':, .indexOf('값') 등)은 저장된 값과 맞춰 보는 코드일 수 있어 따로 표시
   const CMP = new Set();
+  // 따옴표 객체 키 { "PDF로 저장": … } 도 찾아보기용 값이라 비교처럼 다룸(\u 로 그대로 둠)
+  const KEYS = new Set();
+  // (acorn-walk 는 계산하지 않는 키를 따로 방문하지 않으므로 여기서 직접 넣음)
+  walk.full(ast, node => {
+    const k = node.type === 'Property' && !node.computed && node.key;
+    if (k && k.type === 'Literal' && typeof k.value === 'string' && hasKo(k.raw) && !inside(k))
+      out.push({ key: true, kind: 'js-str', start: base + k.start + 1, end: base + k.end - 1, raw: src.slice(k.start + 1, k.end - 1), quote: src[k.start] });
+  });
   walk.full(ast, node => {
     if (node.type === 'BinaryExpression' && /^[!=]==?$/.test(node.operator)) { CMP.add(node.left); CMP.add(node.right); }
     else if (node.type === 'SwitchCase' && node.test) CMP.add(node.test);

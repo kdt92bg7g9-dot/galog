@@ -26,5 +26,11 @@
    "'「' + NAME + '",
    "'Add ' + NAME + '"
   ]
+ ],
+ "cv/index.html": [
+  [
+   "'「' + esc(sec.title || \"\") + '",
+   "'In the “' + esc(sec.title || \"\") + '"
+  ]
  ]
 }

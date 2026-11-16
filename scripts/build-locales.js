@@ -164,6 +164,9 @@ for (const f of walk(EN)) {
     // 비교 자리의 한국어 값은 그대로(\u) — 저장된 기록과 맞춰 보는 코드가 깨지지 않게. 화면 글과 비교하는 곳은 번역표 '@cmp' 칸에 영어를 적으면 그 값을 씀
     if (s.cmp && !files.CODE_ONLY.has(rel)) { const d0 = dicts[files.groupOf(rel)] || {}; const c = d0['@cmp'] && d0['@cmp'][s.raw]; out += c ? fitQuote(c, s.quote) : uEsc(s.raw); applied++; continue; }
     if (s.kind === 'js-key') { out += '"' + uEsc(s.raw) + '"'; applied++; continue; }
+    if (s.kind === 'js-id') { out += uEsc(s.raw); applied++; continue; }
+    // 따옴표 객체 키: 사전에 번역이 있으면 그대로 쓰고(화면에 나오는 키), 없으면 찾아보기용 값으로 보고 \u 로 둠
+    if (s.key && lookup(rel, s.raw) == null) { out += uEsc(s.raw); applied++; continue; }
     // 정규식(입력·서버 글 알아보기용, 화면에 보이지 않음)과 「=」(코드가 쓰는 값)은 뜻을 그대로 두고 한글만 \u 로 적음
     if ((v == null && s.kind === 'js-re') || v === '=') {
       if (s.kind === 'js-re' || s.kind === 'js-str' || s.kind === 'js-tpl') { out += uEsc(s.raw); applied++; continue; }
