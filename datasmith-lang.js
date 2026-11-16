@@ -66,12 +66,28 @@
       w.innerHTML = '<label for="ds-region" style="display:block;font-size:13px;font-weight:600;margin:0 0 6px">Country or region where you live <em style="font-style:normal;opacity:.7">(required)</em></label>'
         + '<select id="ds-region" required style="width:100%;min-height:46px;padding:0 12px;border-radius:12px;font:inherit;font-size:14px;box-sizing:border-box"><option value="">Choose…</option>' + opts + '</select>'
         + '<p id="ds-region-msg" role="status" style="margin:8px 0 0;font-size:12.5px;line-height:1.6;display:none"></p>';
+      var yNow = new Date().getFullYear(), yo = '';
+      for (var y = yNow; y >= yNow - 100; y--) yo += '<option value="' + y + '">' + y + '</option>';
+      w.innerHTML += '<label for="ds-byear" style="display:block;font-size:13px;font-weight:600;margin:12px 0 6px">Year of birth <em style="font-style:normal;opacity:.7">(required)</em></label>'
+        + '<select id="ds-byear" required style="width:100%;min-height:46px;padding:0 12px;border-radius:12px;font:inherit;font-size:14px;box-sizing:border-box"><option value="">Choose…</option>' + yo + '</select>';
       lab.parentNode.insertBefore(w, lab);
+      w.querySelector('#ds-byear').addEventListener('change', function () { ageSet(); check(false); });
       try { var saved = localStorage.getItem('ds-region'); if (saved) w.querySelector('select').value = saved; } catch (e) {}
       w.querySelector('select').addEventListener('change', function () { try { localStorage.setItem('ds-region', this.value); } catch (e) {} check(false); });
     }
+    /* 나이: 태어난 해를 중립적으로 묻고(미국 FTC 권고), 16세 미만으로 보이면 이 기기에서 30일 동안 가입을 막음 */
+    function ageBlocked() { try { return +(localStorage.getItem('ds-age-block') || 0) > Date.now(); } catch (e) { return false; } }
+    function ageOk() { var el = document.getElementById('ds-byear'); if (!el || !el.value) return null; return (new Date().getFullYear() - (+el.value)) > 16; }
+    function ageSet() {
+      var ok = ageOk(), cb = document.getElementById('cs-age');
+      if (ok === false) { try { localStorage.setItem('ds-age-block', String(Date.now() + 30 * 864e5)); } catch (e) {} }
+      if (cb) { cb.checked = ok === true && !ageBlocked(); try { cb.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {} }
+    }
     function check(show) {
       var m = document.getElementById('ds-region-msg'), r = region();
+      var ag = ageOk();
+      if (ageBlocked() || ag === false) { if (m) { m.textContent = 'Sorry, you must be at least 16 years old to use DATASMITH.'; m.style.display = 'block'; } return false; }
+      if (r && ag === null && show) { if (m) { m.textContent = 'Choose your year of birth.'; m.style.display = 'block'; } return false; }
       var bad = !r ? 'Choose the country or region where you live.' : (BLOCK.indexOf(r) >= 0 ? 'DATASMITH isn’t available to residents of the EU, EEA, UK or Switzerland yet. We’re working on it and will open sign-ups there as soon as we can.' : '');
       if (m) { m.textContent = bad; m.style.display = bad && (show || r) ? 'block' : 'none'; }
       return !bad;
@@ -80,7 +96,7 @@
       ['cs-mkt', 'cs2-mkt', 'mkt-on'].forEach(function (id) { var el = document.getElementById(id); if (el) el.checked = false; });
     }
     var st = document.createElement('style');
-    st.textContent = 'label:has(#cs-mkt),label:has(#cs-mkt)+p.mk,label:has(#cs2-mkt),#mkt-card{display:none!important}';
+    st.textContent = 'label:has(#cs-age),label:has(#cs-mkt),label:has(#cs-mkt)+p.mk,label:has(#cs2-mkt),#mkt-card{display:none!important}';
     document.head.appendChild(st);
     document.addEventListener('click', function (e) {
       var t = e.target && e.target.closest && e.target.closest('#up-btn,[data-sso][data-m="up"],#cs2-ok,#cs-all,#cs2-all');
