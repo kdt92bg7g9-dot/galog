@@ -1,3 +1,8 @@
+## v3.53.51 — Photo text reading removed · Community on today’s map (2026-11-16)
+
+- Removed reading text from photos of business receipts and pet food bags. Typing and voice input work as before.
+- “Recorded in N places today” on Home now includes Community.
+
 ## v3.53.50 — Correction to the upcoming Terms notice (2026-11-16)
 
 - Corrected the 7-day free trial in the December 16 Terms notice. The trial stays the same: all services except Sales & P&L (Business).

@@ -348,7 +348,7 @@
           if (S.busy) return; var body = ov.querySelector('#cp-body').value.trim(); if (!body) return;
           var g = screen(body); if (!g.ok) return setErr('cp-err', g.msg);
           S.busy = true; ok.disabled = true; setErr('cp-err', '');
-          rpc('community_thread_add', { p_category: ov.querySelector('#cp-cat').value, p_body: g.text }).then(function () {
+          rpc('community_thread_add', { p_category: ov.querySelector('#cp-cat').value, p_body: g.text }).then(function () { try { var _d = new Date(); localStorage.setItem('ds.cm.day', _d.getFullYear() + '-' + String(_d.getMonth() + 1).padStart(2, '0') + '-' + String(_d.getDate()).padStart(2, '0')); } catch (e) {}   /* 홈 「오늘 기록 지도」의 커뮤니티 칩(이 기기만) */ 
             S.busy = false; close(true); toast(g.note || '올렸습니다'); window.scrollTo(0, 0); return loadFeed(true).then(function () { if (S.view === 'feed') render(); });
           }).catch(function (e) { S.busy = false; ok.disabled = false; if (handle(e)) { close(null); return; } setErr('cp-err', errText(e)); });
         });
@@ -423,7 +423,7 @@
       if (S.busy) return; var ta = $('cm-cbody'), body = ta.value.trim(); if (!body) return; setErr('cm-cerr', '');
       var g = screen(body); if (!g.ok) return setErr('cm-cerr', g.msg);
       S.busy = true; b.disabled = true;
-      rpc('community_comment_add', { p_thread: S.tid, p_body: g.text }).then(function () { S.busy = false; toast(g.note || '댓글을 올렸습니다'); return reloadThread(); })
+      rpc('community_comment_add', { p_thread: S.tid, p_body: g.text }).then(function () { try { var _d = new Date(); localStorage.setItem('ds.cm.day', _d.getFullYear() + '-' + String(_d.getMonth() + 1).padStart(2, '0') + '-' + String(_d.getDate()).padStart(2, '0')); } catch (e) {}   /* 홈 「오늘 기록 지도」의 커뮤니티 칩(이 기기만) */ S.busy = false; toast(g.note || '댓글을 올렸습니다'); return reloadThread(); })
         .catch(function (e) { S.busy = false; b.disabled = false; if (!handle(e)) setErr('cm-cerr', errText(e)); });
     },
     editThread: function (b) { var id = b.getAttribute('data-id'), t = S.thread && S.thread.id === id ? S.thread : S.feed.filter(function (x) { return x.id === id; })[0]; if (t) editSheet('thread', id, t.body); },

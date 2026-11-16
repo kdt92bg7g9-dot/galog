@@ -18,3 +18,4 @@
 
 ## 대표 정정(2026-11-16 20:50)
 - **7일 무료 체험에 Business 를 넣지 않는다.** 체험은 지금처럼 Business 제외 모든 서비스. 스테이징 1180 의 「체험·모든 서비스에 Business 포함」 부분은 옮기지 않는다(Business 는 이용 코드로만).
+- **Business 는 지금처럼 Business 전용 코드로만 열린다**(대표 2026-11-16 20:54). 「서비스 개수 코드로 Business 고르기」는 옮기지 않는다. 스테이징 1180 의 Business counted=true·has_service_access(master=모든 서비스에 Business) 부분도 빼고 옮긴다.
