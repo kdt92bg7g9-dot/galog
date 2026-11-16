@@ -78,5 +78,31 @@
    "var WD = '0123456';",
    "var WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];"
   ]
+ ],
+ "try.html": [
+  [
+   "Number(n||0).toLocaleString('ko-KR')+'원'",
+   "'$'+Number(n||0).toLocaleString('en-US')"
+  ],
+  [
+   "(H<12?'오전 ':'오후 ')+((H%12)||12)+'시'+(M?' '+M+'분':'')",
+   "((H%12)||12)+(M?':'+('0'+M).slice(-2):'')+(H<12?' AM':' PM')"
+  ],
+  [
+   "return '내일';",
+   "return 'Tomorrow';"
+  ],
+  [
+   "(hr?hr+'시간 ':'')+(mn?mn+'분':'')",
+   "(hr?hr+' hr ':'')+(mn?mn+' min':'')"
+  ],
+  [
+   "return Number(d.slice(5,7))+'월 '+Number(d.slice(8))+'\\uc77c'}",
+   "return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][Number(d.slice(5,7))-1]+' '+Number(d.slice(8))}"
+  ],
+  [
+   "['Time',m2+'분']",
+   "['Time',m2+' min']"
+  ]
  ]
 }
