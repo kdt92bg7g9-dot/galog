@@ -1,3 +1,8 @@
+## v3.53.80 — See tax set-aside and upcoming business cash in your budget (2026-11-17)
+
+- Tax results you save in the Sales & P&L tax calculator now appear in your budget as money to keep aside (reference).
+- Your budget also shows business money coming in and going out over the next 30 days, kept out of budget totals.
+
 ## v3.53.79 — Admin tidy-up (2026-11-17)
 
 - Tidied an internal admin screen. Nothing changes on your screens.

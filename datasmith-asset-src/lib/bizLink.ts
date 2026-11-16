@@ -9,7 +9,9 @@ import { getSupabase } from './supabase/client';
 export type BizMonth = { month: string; R: number; C: number; F: number; V: number; OP: number };
 /** 매출·손익 「설정 → 개인 가계부 연동」 값(sql/1190). 고르지 않은 값은 비어 있음 */
 export type BizLinkSettings = { entity?: 'sole' | 'corp'; entity_since?: string; vat_kind?: 'general' | 'simple' | 'exempt'; vat_incl?: boolean; share?: number };
-export type BizLink = { id: string; name: string; months: BizMonth[]; fixedMonthly: number; fixedCount: number; settings: BizLinkSettings };
+/** 매출·손익 「세금 계산」에 이용자가 저장한 결과 중 종류마다 가장 최근 것(⑤ 세금 몫 — 참고) */
+export type BizTaxSaved = { kind: 'vat_general' | 'vat_simple' | 'income'; label: string; amount: number; savedAt: string };
+export type BizLink = { id: string; name: string; months: BizMonth[]; fixedMonthly: number; fixedCount: number; settings: BizLinkSettings; taxes: BizTaxSaved[]; bills: { recv: number; pay: number; overdue: number } };
 
 function ym(d: Date): string { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
 export function monthKeys(now = new Date()): string[] {
@@ -37,11 +39,27 @@ export async function loadBizLink(now = new Date()): Promise<BizLink[]> {
     const today = ym(now) + '-' + String(now.getDate()).padStart(2, '0');
     const out: BizLink[] = [];
     for (const p of pr.data.slice(0, 20)) {   /* 소득세처럼 모두 합쳐 봐야 하는 값이 있어 넉넉히(검토 지적) */
-      const [cats, sum, fx] = await Promise.all([
+      const [cats, sum, fx, bl, tx] = await Promise.all([
         sb.from('biz_categories').select('id,kind,behavior').eq('profile_id', p.id),
         sb.rpc('biz_monthly_summary', { p_profile: p.id, p_from: from, p_to: to }),
         sb.from('biz_fixed_costs').select('amount,active,start_date,end_date').eq('profile_id', p.id),
+        sb.from('biz_bills').select('direction,amount,paid_amount,due_date').eq('profile_id', p.id).limit(1000),
+        sb.from('biz_tax_calcs').select('kind,label,result,created_at').eq('profile_id', p.id).in('kind', ['vat_general', 'vat_simple', 'income']).order('created_at', { ascending: false }).limit(30),
       ]);
+      /* ⑦ 받을 돈·줄 돈: 기한이 30일 안이거나 이미 지난 것 중 아직 남은 금액(참고) */
+      const lim = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 30), limK = ym(lim) + '-' + String(lim.getDate()).padStart(2, '0');
+      const bills = { recv: 0, pay: 0, overdue: 0 };
+      for (const b of ((bl.error ? [] : bl.data) ?? []) as { direction: string; amount: number; paid_amount: number | null; due_date: string | null }[]) {
+        const rest = Math.max(0, (Number(b.amount) || 0) - (Number(b.paid_amount) || 0)); if (!rest || !b.due_date || b.due_date > limK) continue;
+        if (b.direction === 'receivable') bills.recv += rest; else bills.pay += rest;
+        if (b.due_date < today) bills.overdue += rest;
+      }
+      const taxes: BizTaxSaved[] = [];
+      for (const r of ((tx.error ? [] : tx.data) ?? []) as { kind: BizTaxSaved['kind']; label: string; result: Record<string, number>; created_at: string }[]) {
+        if (taxes.some((t) => t.kind === r.kind)) continue;
+        const v = r.kind === 'income' ? Number(r.result?.total) - (Number(r.result?.prepaid) || 0) : Number(r.result?.payable);   // 종합소득세: 지방소득세까지 더한 값 − 이미 낸 세금
+        if (Number.isFinite(v)) taxes.push({ kind: r.kind, label: String(r.label || ''), amount: Math.max(0, Math.round(v)), savedAt: String(r.created_at || '').slice(0, 10) });
+      }
       if (cats.error || sum.error) continue;
       const cmap = new Map((cats.data ?? []).map((c: { id: string; kind: string; behavior?: string }) => [c.id, c]));
       const months: BizMonth[] = [m0, m1].map((m) => {
@@ -56,9 +74,9 @@ export async function loadBizLink(now = new Date()): Promise<BizLink[]> {
         return t;
       });
       const live = ((fx.error ? [] : fx.data) ?? []).filter((f: { active: boolean; start_date: string; end_date: string | null }) => f.active !== false && f.start_date <= today && (!f.end_date || f.end_date >= today));
-      out.push({ id: p.id, name: p.name || '내 사업장', settings: (p.link_settings && typeof p.link_settings === 'object') ? p.link_settings : {}, months, fixedMonthly: live.reduce((a: number, f: { amount: number }) => a + (Number(f.amount) || 0), 0), fixedCount: live.length });
+      out.push({ id: p.id, name: p.name || '내 사업장', settings: (p.link_settings && typeof p.link_settings === 'object') ? p.link_settings : {}, taxes, bills, months, fixedMonthly: live.reduce((a: number, f: { amount: number }) => a + (Number(f.amount) || 0), 0), fixedCount: live.length });
     }
-    return out.filter((b) => b.months.some((m) => m.R || m.C || m.F || m.V) || b.fixedCount > 0);
+    return out.filter((b) => b.months.some((m) => m.R || m.C || m.F || m.V) || b.fixedCount > 0 || b.taxes.length > 0 || b.bills.recv > 0 || b.bills.pay > 0);
   } catch {
     return [];
   }

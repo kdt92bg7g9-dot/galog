@@ -63,6 +63,34 @@ export default function BizLinkPanel({ compact = false }: { compact?: boolean })
           {!b.settings.entity ? (
             <p className="sub-2 mt-1 leading-4">매출·손익 「설정」에서 사업 형태(개인사업자·법인)를 고르면 더 바르게 보여 드립니다.</p>
           ) : null}
+          {!compact && b.settings.entity !== 'corp' ? (
+            <div className="mt-2 border-t border-slate-200 pt-2" data-ds-new="2026-11-17">
+              <p className="text-[13px] font-bold">세금 몫 · 모아 두면 좋은 돈(참고)</p>
+              {b.taxes.length ? (
+                <>
+                  {b.taxes.map((t) => (
+                    <div key={t.kind} className="stmt-row">
+                      <span className="stmt-label">{t.kind === 'income' ? '종합소득세(지방소득세 포함)' : '부가가치세'} · {t.savedAt} 저장</span>
+                      <span className="stmt-value num">{formatKrw(t.amount)}</span>
+                    </div>
+                  ))}
+                  <div className="stmt-row"><span className="stmt-label font-bold">합계</span><span className="stmt-value num font-bold">{formatKrw(b.taxes.reduce((s, t) => s + t.amount, 0))}</span></div>
+                  <p className="sub-2 mt-1 leading-4">매출·손익 「세금 계산」에 저장한 결과입니다. 저장한 날의 입력으로 계산한 값이라 실제로 낼 금액과 다를 수 있습니다.</p>
+                </>
+              ) : (
+                <p className="sub-2 mt-1 leading-4">매출·손익 「세금 계산」에서 부가가치세·종합소득세 결과를 저장하면, 나중에 낼 돈으로 여기에 모아 보여 드립니다. <a href="/business/" className="bk-link">세금 계산 열기</a></p>
+              )}
+            </div>
+          ) : null}
+          {!compact && (b.bills.recv > 0 || b.bills.pay > 0) ? (
+            <div className="mt-2 border-t border-slate-200 pt-2" data-ds-new="2026-11-17">
+              <p className="text-[13px] font-bold">다음 30일 · {b.settings.entity === 'corp' ? '회사' : '가게'}에 오갈 돈(참고)</p>
+              <div className="stmt-row"><span className="stmt-label">들어올 돈(받을 돈)</span><span className="stmt-value num">{formatKrw(b.bills.recv)}</span></div>
+              <div className="stmt-row"><span className="stmt-label">나갈 돈(줄 돈)</span><span className="stmt-value num">{formatKrw(b.bills.pay)}</span></div>
+              {b.bills.overdue > 0 ? <p className="sub-2 mt-1">이 가운데 기한이 지난 돈 {formatKrw(b.bills.overdue)}이 있습니다.</p> : null}
+              <p className="sub-2 mt-1 leading-4">매출·손익 「받을 돈·줄 돈」에 적은 기한으로 계산합니다. 내 가계부 합계에는 넣지 않습니다.</p>
+            </div>
+          ) : null}
           {b.fixedCount > 0 ? (
             <div className="stmt-row mt-2 border-t border-slate-200 pt-2">
               <span className="stmt-label">사업 고정비 {b.fixedCount}건 · 매달</span>
@@ -71,7 +99,7 @@ export default function BizLinkPanel({ compact = false }: { compact?: boolean })
           ) : null}
         </div>
       ))}
-      <p className="sub-2 mt-2 leading-4">계산 결과는 참고용이며 세무·회계 자문이 아닙니다.</p>
+      <p className="sub-2 mt-2 leading-4">계산 결과는 참고용이며 세무·회계 자문이 아닙니다. 정확한 금액과 신고·납부 시기는 세무 전문가와 확인하시길 바랍니다.</p>
     </section>
   );
 }
