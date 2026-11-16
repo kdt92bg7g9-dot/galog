@@ -110,7 +110,7 @@
   function open(key, opts) {
     var sv = byKey(key); opts = opts || {};
     function enter() { wait(false); close(); if (opts.onGo) opts.onGo(); else location.href = opts.href || (sv && sv.url) || '/'; }
-    if (!sv || sv.key === 'home' || opts.access === true) return enter();
+    if (!sv || sv.key === 'home' || sv.svc === 'project' || opts.access === true) return enter();   /* 계획서(Project)는 플랜과 관계없이 모든 회원(2026-11-16 핫픽스 — 서버 권한 판정에 project 가 없어 막히던 문제) */
     if (opts.access === false) return lock(sv, opts.tier || '');
     if (open._busy) return; open._busy = true; setTimeout(function () { open._busy = false; }, 1500);
     wait(true);

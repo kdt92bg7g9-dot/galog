@@ -1,3 +1,7 @@
+## v3.53.47 — Plans access fix (2026-11-16)
+
+- Fixed an issue that kept some members from opening Plans. Plans is available to all members.
+
 ## v3.53.46 — Sticky notes and workshop cleanup (2026-11-16)
 
 - Removed an unused diary item from the workshop and the one-line input. Sticky notes and the note board work as before.
