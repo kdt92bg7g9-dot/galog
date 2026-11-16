@@ -101,3 +101,7 @@ Brand line: **DATASMITH | Craft Your Life with Data**
 - Money: shown in the user's chosen currency (default USD on /en). Korean "만원/원" units never appear on /en.
 - Dates: "Nov 16, 2026"; short "11/16"; weekdays Mon–Sun.
 - Korea-only rules (Korean tax law, 주민등록, 군복무, Korean holidays) are labelled as Korea-specific or replaced with a country choice.
+
+## Age requirement (2026-11-16 대표 결정)
+- English version: **16 years of age or older** everywhere (sign-up checkbox, consent modal, Terms, Privacy policy).
+  Covers the strictest EU default (GDPR Art. 8: 16) as well as the US (COPPA: under 13) and UK (13). Korean version stays at 14.
