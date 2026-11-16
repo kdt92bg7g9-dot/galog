@@ -110,6 +110,12 @@
       });
     }
     return page().then(function () { S.rows = all; sortRows(); S.missing = false;
+      /* 홈 한 줄 「(이름) 고치기·지우기·보기」(2026-11-16): 그 사람의 가장 최근 기록 창을 엽니다(지우기는 그 창에서) */
+      window.DS_REC_OPEN = function (op, id, qa) {
+        var r = byId(id) || S.rows.filter(function (x) { return qa && x.person === qa.recname; })[0]; if (!r) return false;
+        if (S.tab !== 'book') { S.tab = 'book'; try { render(); } catch (e) {} }
+        openEntry(r); return true;
+      };
       /* 「형태 직접 추가」 칸(gift_label)이 서버에 있는지 한 번 확인합니다. 없으면 그 입력칸을 아예 보여 주지 않습니다. */
       if (all.length) { S.noGiftLabel = !('gift_label' in all[0]); return; }
       return S.sb.from(TABLE).select('gift_label').limit(1).then(function (x) { S.noGiftLabel = !!x.error; }, function () { S.noGiftLabel = true; });

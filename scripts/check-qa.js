@@ -54,5 +54,24 @@ for (const g of win.DS_QA._cmds) for (const r of g[2]) {
   x = EN(en).top; if (x.svc !== svc) { bad++; console.log('  ✗ [명령어 en] ' + en + ' → ' + x.svc + ' ' + x.act); }
   else if (/[\uac00-\ud7a3]/.test((x.label || '') + (x.task || '') + (x.memo || '') + (x.title || ''))) { bad++; console.log('  ✗ [명령어 en] 한글 남음: ' + en + ' → ' + x.label + ' / ' + (x.task || '')); }
 }
+/* 내 기록 찾아가기(2026-11-16 「QC45 처분」): 이 기기의 기록 이름 + 처분·고치기·지우기·덧붙이기·보기 → 그 기록의 그 화면 */
+{
+  const REC = {
+    ko: { 'assetly.u.U1.assets': [{ id: 'a1', name: 'QC45' }, { id: 'a2', name: '노트북 15인치' }], 'assetly.u.U1.book': [{ id: 'k1', type: 'entry', memo: '점심 국수', updatedAt: '2026-11-16' }],
+          'pet.v1.x': { pets: [{ id: 'p1', name: '보리' }], meds: [{ id: 'm1', name: '넥스가드' }] }, 'ds.proj.list': [{ id: 'j1', title: '가을 이사' }],
+          'ds.idx.v1': { uid: 'U1', at: Date.now(), items: [{ s: 'envelope', n: '김민수', id: 'e1', k: '경조사' }, { s: 'business', n: '동네 꽃집', id: 'b1', k: '거래처', t: 'partner' }] } },
+    cases: [['QC45 처분', 'nav', '/asset/disposals/new/?assetId=a1'], ['QC45 사진 추가', 'nav', '/asset/assets/edit/?id=a1'], ['노트북 처분할래', 'nav', '/asset/disposals/new/?assetId=a2'],
+      ['점심 수정', 'nav', '/asset/book/?edit=k1'], ['김민수 축의금 수정', 'envelope', 'edit'], ['동네 꽃집 정보 수정', 'business', 'edit'], ['가을 이사 계획 수정', 'project', 'edit'],
+      ['넥스가드 투약 기록 보기', 'pet', 'view'], ['보리 급여 수정', 'pet', 'view'], ['오늘 운동 고치기', 'workout', 'edit'], ['가계부 고치기', 'nav', '/asset/book/'],
+      ['점심 9000원', 'asset', ''], ['김민수 축의금 추가 10만원', 'envelope', ''], ['점심 기록', 'memo', '']]
+  };
+  win.DS_HOME = { uid: 'U1' };
+  for (const k in REC.ko) store[k] = JSON.stringify(REC.ko[k]);
+  for (const [t, svc, want] of REC.cases) {
+    n++; const x = Q.classify(t).top, got = x.href || x.recop || x.act || '';
+    if (x.svc !== svc || (want && got.indexOf(want) < 0 && x.recop !== want && x.act !== want)) { bad++; console.log('  ✗ [내 기록] ' + t + ' → ' + x.svc + ' ' + got); }
+  }
+  for (const k in REC.ko) delete store[k]; delete win.DS_HOME;
+}
 if (bad) { console.log('✗ 한 줄 기록 분류: ' + (n - bad) + '/' + n + ' 맞음'); process.exit(1); }
 console.log('✓ 한 줄 기록 분류: ' + n + '/' + n + ' 맞음');

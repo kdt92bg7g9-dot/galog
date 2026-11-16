@@ -157,6 +157,84 @@
   function whenLabel(w) { var d = w.at, now = new Date(), diff = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5); var dl = diff === 0 ? '오늘' : diff === 1 ? '내일' : diff === 2 ? '모레' : (d.getMonth() + 1) + '월 ' + d.getDate() + '일(' + WD[d.getDay()] + ')'; return dl + (w.clock || w.rel ? ' ' + (d.getHours() < 12 ? '오전 ' : '오후 ') + ((d.getHours() % 12) || 12) + '시' + (d.getMinutes() ? ' ' + d.getMinutes() + '분' : '') : ''); }
 
   /* ---------- 3) 서비스별 낱말 ---------- */
+  /* ---------- 내 기록 찾아가기(2026-11-16 대표 지시 「QC45 처분」 → 그 물건의 처분 화면) ----------
+     · 내가 적은 기록의 이름(가계부 물건·경조사 사람·매출 거래처/품목/고정비/분류·계획서 계획·반려동물 약/접종)과
+       「처분·고치기·지우기·덧붙이기·보기」 같은 말이 함께 오면, 그 기록의 그 화면으로 바로 갑니다(저장은 그 화면에서 이용자가 누름).
+     · 이름 목록은 이 기기에만 둡니다(ds.idx.v1 — 서버 표는 본인이 볼 수 있는 줄의 이름·번호만, 10분마다 새로 읽음). */
+  var REC_OP = [['dispose', /처분|팔[아았려기고]|판매|매각|중고|버리|버림|버렸|폐기|내놓|정리\s*(?:하|할|해)/], ['del', /삭제|지우|지워|없애|빼\s*줘/], ['edit', /수정|고치|고쳐|바꾸|바꿔|변경|편집|정정|틀렸|잘못/],
+    ['add', /추가|덧붙|더하|더해|붙여|붙이|넣어|사진|첨부|메모\s*(?:추가|남기|달)|할\s*일/], ['view', /보기|보여|열기|열어|확인|내역|상세|어디/]];
+  var REC_OPL = { dispose: '처분하기', del: '지우기', edit: '고치기', add: '덧붙이기', view: '열기' };
+  function recItems() {
+    var out = [], uid = (H().uid) || '';
+    try {   /* 가계부 물건(Asset 이 이 기기에 둔 목록) */
+      for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i), m = /^assetly\.u\.([^.]+)\.assets$/.exec(k); if (!m || (uid && m[1] !== uid)) continue;
+        (JSON.parse(localStorage.getItem(k) || '[]') || []).forEach(function (a) { if (a && a.id && a.name) out.push({ s: 'asset', n: String(a.name), id: a.id, k: '물건' }); }); }
+    } catch (e) {}
+    try {   /* 가계부 기록: 메모의 첫 낱말마다 가장 최근 기록 하나(「점심 수정」 → 가장 최근 「점심…」 기록) */
+      for (var b = 0; b < localStorage.length; b++) { var kb = localStorage.key(b), mb = /^assetly\.u\.([^.]+)\.book$/.exec(kb); if (!mb || (uid && mb[1] !== uid)) continue;
+        var seenB = {};
+        (JSON.parse(localStorage.getItem(kb) || '[]') || []).filter(function (r) { return r && r.type === 'entry' && r.memo; })
+          .sort(function (x, y) { return String(y.updatedAt || y.createdAt || '') > String(x.updatedAt || x.createdAt || '') ? 1 : -1; })
+          .forEach(function (r) { var w = String(r.memo).trim().split(/\s+/)[0]; if (w.length < 2 || seenB[w] || /^\d/.test(w)) return; seenB[w] = 1; out.push({ s: 'book', n: w, id: r.id, k: '가계부' }); }); }
+    } catch (e) {}
+    try {   /* 반려동물 약·접종 */
+      for (var j = 0; j < localStorage.length; j++) { var k2 = localStorage.key(j); if (!/^pet\.v1\./.test(k2)) continue; var st = JSON.parse(localStorage.getItem(k2) || 'null'); if (!st) continue;
+        (st.meds || []).forEach(function (x) { if (x && x.name) out.push({ s: 'pet', n: String(x.name), id: x.id || '', k: '약', view: 'meds' }); });
+        (st.vax || []).forEach(function (x) { if (x && x.name) out.push({ s: 'pet', n: String(x.name), id: x.id || '', k: '접종', view: 'health' }); }); }
+    } catch (e) {}
+    try { (JSON.parse(ls('ds.proj.list') || '[]') || []).forEach(function (p) { if (p && p.id && p.title) out.push({ s: 'project', n: String(p.title), id: p.id, k: '계획' }); }); } catch (e) {}
+    try { var X = JSON.parse(ls('ds.idx.v1') || 'null'); if (X && (!uid || X.uid === uid)) out = out.concat(X.items || []); } catch (e) {}
+    return out;
+  }
+  function recRefresh() {
+    var h = H(); if (!h.sb || !h.uid) return;
+    var X = null; try { X = JSON.parse(ls('ds.idx.v1') || 'null'); } catch (e) {}
+    if (X && X.uid === h.uid && Date.now() - (+X.at || 0) < 600000) return;
+    var q = function (p) { return p.then(function (r) { return (r && !r.error && r.data) || []; }, function () { return []; }); };
+    Promise.all([
+      q(h.sb.from('envelope_entries').select('id,person,updated_at').eq('user_id', h.uid).order('updated_at', { ascending: false }).limit(400)),
+      q(h.sb.from('biz_partners').select('id,name').eq('archived', false).limit(200)),
+      q(h.sb.from('biz_items').select('id,name').eq('archived', false).limit(200)),
+      q(h.sb.from('biz_fixed_costs').select('id,name').limit(100)),
+      q(h.sb.from('biz_categories').select('id,name').eq('archived', false).limit(100))
+    ]).then(function (a) {
+      var it = [], seen = {};
+      a[0].forEach(function (r) { var n = String(r.person || '').trim(); if (n.length < 2 || seen['e' + n]) return; seen['e' + n] = 1; it.push({ s: 'envelope', n: n, id: r.id, k: '경조사' }); });
+      [[1, '거래처', 'partner'], [2, '품목', 'item'], [3, '고정비', 'fixed'], [4, '분류', 'cat']].forEach(function (g) {
+        a[g[0]].forEach(function (r) { var n = String(r.name || '').trim(); if (n.length >= 2) it.push({ s: 'business', n: n, id: r.id, k: g[1], t: g[2] }); }); });
+      ls('ds.idx.v1', JSON.stringify({ uid: h.uid, at: Date.now(), items: it.slice(0, 1200) }));
+    });
+  }
+  function recHit(t) {
+    var ops = REC_OP.filter(function (o) { return o[1].test(t); }); if (!ops.length) return null;
+    var nt = (t + ' ' + (window.DS_QA_RAW || '')).toLowerCase().replace(/\s+/g, ''), best = null;
+    recItems().forEach(function (x) { var nn = String(x.n).toLowerCase().replace(/\s+/g, ''); if (nn.length < 2 || nt.indexOf(nn) < 0) return; if (!best || nn.length > best.nl) best = { x: x, nl: nn.length }; });
+    if (!best) {   /* 이름의 첫 낱말만 적어도(「노트북 처분」 → 「노트북 15인치」), 그 낱말을 가진 기록이 하나뿐이면 그 기록으로 */
+      var cand = recItems().filter(function (x) { var w = String(x.n).toLowerCase().split(/\s+/)[0]; return w.length >= 2 && !/^(내|나의|우리|새|헌|큰|작은|그|이)$/.test(w) && nt.indexOf(w) >= 0; });
+      if (cand.length === 1) best = { x: cand[0], nl: 2 };
+    }
+    if (!best) {   /* 이름이 없어도: 「오늘 운동 고치기」「방금 운동 기록 지워」 → 가장 최근 운동 기록 */
+      var wop = /수정|고치|고쳐|바꾸|바꿔|삭제|지우|지워/.exec(t);
+      if (wop && /운동|헬스|러닝|달리기|수영|등산|요가|필라테스|세트/.test(t) && !/\d\s*(?:kg|회|세트|km|분)/i.test(t)) { var wd = /삭제|지우|지워/.test(t) ? 'del' : 'edit'; return { svc: 'workout', act: 'rec', recop: wd, recid: 'latest', recname: '최근 운동', conf: 3, t: t, label: '가장 최근 운동 기록 ' + REC_OPL[wd] }; }
+      if (wop && !/\d/.test(t)) {   /* 「가계부 고치기」「경조사 기록 수정」처럼 서비스 이름 + 고치기: 고치고 지울 수 있는 목록 화면으로 */
+        var lv = /가계부|지출|수입|쓴\s*돈/.test(t) ? ['/asset/book/', '가계부 기록'] : /경조사|축의|부의|조의/.test(t) ? ['/envelope/', '경조사 장부'] : /매출|손익|비용|원가/.test(t) ? ['/business/', '매출·손익 내역'] : /계획/.test(t) ? ['/project/', '계획서'] : null;
+        if (lv) return { svc: 'nav', href: lv[0], conf: 2, t: t, recop: 'edit', recname: lv[1], label: lv[1] + ' 열기 — 줄마다 고치기·지우기가 있습니다' };
+      }
+      return null;
+    }
+    var x = best.x, rest = nt.replace(String(x.n).toLowerCase().replace(/\s+/g, ''), ' ');
+    var op = (REC_OP.filter(function (o) { return o[1].test(rest); })[0] || ops[0])[0];
+    if (x.s !== 'asset' && op === 'dispose') op = 'edit';
+    if (op === 'add' && (x.s === 'envelope' || x.s === 'project' || x.t === 'cat' || /\d/.test(rest))) return null;   /* 새 금액·새 기록은 평소처럼 새로 적기로(덧붙이기가 아님) */
+    var lab = '「' + x.n + '」 ' + (x.k ? x.k + ' · ' : '') + REC_OPL[op], o = { conf: 3, t: t, label: lab, recop: op, recid: x.id, recname: x.n };
+    if (x.s === 'book') { o.svc = 'nav'; o.href = op === 'view' ? '/asset/book/' : '/asset/book/?edit=' + encodeURIComponent(x.id); if (op === 'dispose') o.label = '「' + x.n + '」 가계부 · 고치기'; return o; }
+    if (x.s === 'asset') {
+      o.svc = 'nav'; o.href = op === 'dispose' ? '/asset/disposals/new/?assetId=' + encodeURIComponent(x.id) : (op === 'edit' || op === 'add' || op === 'del') ? '/asset/assets/edit/?id=' + encodeURIComponent(x.id) : '/asset/assets/view/?id=' + encodeURIComponent(x.id);
+      return o;
+    }
+    if (x.s === 'pet') { o.svc = 'pet'; o.act = 'view'; o.view = x.view; o.pet = ''; o.label = '「' + x.n + '」 ' + x.k + ' 기록 열기 — 줄을 누르면 고치거나 지울 수 있습니다'; return o; }
+    o.svc = x.s; o.act = 'rec'; o.rect = x.t || ''; return o;
+  }
   function petNames() {
     var out = [];
     try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (!/^pet\.v1\./.test(k)) continue; var s = JSON.parse(localStorage.getItem(k) || 'null'); if (!s) continue; (s.pets || []).concat(s.pet ? [s.pet] : []).forEach(function (p) { var n = p && String(p.name || '').trim(); if (n && n.length <= 12 && out.indexOf(n) < 0) out.push(n); }); } } catch (e) {}
@@ -262,6 +340,8 @@
       });
       return { top: cl[0], list: cl, ambiguous: cl.length > 1, fixed: [] };
     }
+    /* 내 기록 + 할 일(처분·고치기·지우기·덧붙이기·보기): 그 기록의 그 화면으로 */
+    if (!(o && o.fresh)) { var RH = recHit(t); if (RH) { RH.t = raw; RH.fixed = f.notes; return { top: RH, list: [RH], ambiguous: false, fixed: f.notes }; } }
     var P = pastDay(t); if (P) W = null;
     var R = recur(t);
 
@@ -273,9 +353,11 @@
     var petCtx = !!pet || PET_STRONG.test(body) || !!kind;
     /* 내역 보기(2026-11-16 대표 지적 「리즈 급여 내역」이 급여 적기로 감): 「내역·목록·기록 보기·지난」이면 적기가 아니라 그 기록 목록을 엽니다 */
     var VIEW_RE = /내역|목록|히스토리|기록\s*(?:보기|보여|확인)|(?:보여|열어)\s*줘|지난\s*(?:기록|내역)|얼마나\s*(?:먹|마셨|했)|언제\s*(?:먹|했|맞)/;
-    if (VIEW_RE.test(t) && (pet || PET_STRONG.test(t) || kind || /급여|밥|사료|간식|물|산책|배변|대변|소변|체중|몸무게|병원|진료|약|영양제|목욕|양치|미용|행동|긁|핥/.test(t)) && !(W_BODY.test(t) && !pet)) {
-      var pv = /급여|밥|사료|간식|먹/.test(t) ? ['log', '급여'] : /물|마셨/.test(t) ? ['water', '물'] : /산책/.test(t) ? ['activity', '산책'] : /행동|긁|핥|깨물|문지|비비|털/.test(t) ? ['behavior', '행동'] : /병원|진료/.test(t) ? ['visits', '병원'] : /약|영양제/.test(t) ? ['meds', '약'] : /목욕|양치|미용|빗질/.test(t) ? ['groom', '목욕·양치'] : ['health', '건강'];
-      var pvo = { svc: 'pet', act: 'view', view: pv[0], pet: pet, conf: 2, t: raw, fixed: f.notes, label: (pet ? pet + ' · ' : '') + pv[1] + ' 내역 보기' };
+    var EDIT_RE = /수정|고치|고쳐|바꾸|바꿔|변경|삭제|지우|지워|잘못\s*(?:적|기록)/, edOp = EDIT_RE.test(t);
+    if ((VIEW_RE.test(t) || (edOp && pet)) && (pet || PET_STRONG.test(t) || kind || /급여|밥|사료|간식|물|산책|배변|대변|소변|체중|몸무게|병원|진료|약|영양제|목욕|양치|미용|행동|긁|핥/.test(t)) && !(W_BODY.test(t) && !pet)) {
+      var rw = t + ' ' + (window.DS_QA_RAW || '');
+      var pv = /프로필|정보|생일|품종|중성화|이름|사진|profile|birthday|breed/i.test(rw) ? ['profile', '프로필'] : /급여|밥|사료|간식|먹|food|meal|feed|treat/i.test(rw) ? ['log', '급여'] : /물|마셨/.test(t) ? ['water', '물'] : /산책/.test(t) ? ['activity', '산책'] : /행동|긁|핥|깨물|문지|비비|털/.test(t) ? ['behavior', '행동'] : /병원|진료/.test(t) ? ['visits', '병원'] : /약|영양제/.test(t) ? ['meds', '약'] : /목욕|양치|미용|빗질/.test(t) ? ['groom', '목욕·양치'] : ['health', '건강'];
+      var pvo = { svc: 'pet', act: 'view', view: pv[0], pet: pet, conf: 2, t: raw, fixed: f.notes, label: (pet ? pet + ' · ' : '') + pv[1] + (edOp ? (pv[0] === 'profile' ? ' 고치기' : ' 내역 열기 — 줄을 눌러 고치거나 지웁니다') : ' 내역 보기') };
       return { top: pvo, list: [pvo], ambiguous: false, fixed: f.notes };
     }
     if (VIEW_RE.test(t)) {   /* 다른 서비스의 내역: 그 서비스 목록 화면으로 */
@@ -376,7 +458,7 @@
       var pk = pHit ? pHit.kind : PKIND(PJ[0]), cut = pHit ? pHitW : PJ[0];
       var src0 = /[가-힣]/.test(String(raw || '')) ? String(raw).trim() : t;
       if (W && W.raw) W.raw.forEach(function (x) { src0 = src0.replace(x, ' '); });
-      var pt = src0.replace(new RegExp(cut.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*(준비|계획|계획서)?\\s*(에서|에|의|:|-|—)?'), ' ').replace(/\s+/g, ' ').trim();
+      var pt = src0.replace(new RegExp(cut.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*(준비|계획|계획서)?\\s*(에서|에|의|:|-|—)?'), ' ').replace(/^\s*할\s*일\s*(?:로|을|를)?\s*(?:추가|더하기|넣기|넣어|더해)?\s*[:\-—]?\s*/, '').replace(/\s*(?:할\s*일)?\s*(?:추가|더하기|넣기|넣어\s*줘|더해\s*줘)\s*$/, '').replace(/\s+/g, ' ').trim();
       add({ svc: 'project', act: 'task', kind: pk, proj: pHit ? pHit.id : '', task: pt.slice(0, 120), due: W && W.day && W.future ? W.day : '', conf: (pHit && !PJ && amt) ? 1 : 2, pin: !!pHit && !amt, label: (pHit ? '「' + String(pHit.title).slice(0, 16) + '」 ' : '계획서 · ') + (pt ? '할 일 「' + pt.slice(0, 20) + '」 더하기' : '계획서 열기') }); }
     /* 이력서 */
     if (CV.test(t)) add({ svc: 'cv', act: 'sections', conf: 2, label: '이력서 항목 적기' });
@@ -594,7 +676,7 @@
   }
   function run(o) {
     if (busy) return;
-    if (o.svc === 'pet' || o.svc === 'business' || o.svc === 'workout') {
+    if ((o.svc === 'pet' || o.svc === 'business' || o.svc === 'workout') && o.act !== 'rec' && o.act !== 'view') {
       if (!o._chk) { setBusy(true); return needOf(o).then(function (n) { setBusy(false); if (n) return ask(o, n); run(Object.assign({}, o, { _chk: 1 })); }); }
     }
     if (o.svc === 'undo') return undoLast(o);
@@ -734,6 +816,14 @@
       ["매주 월요일 PT", "PT every monday", "매주 반복 일정", "cal", "repeat"],
       ["매달 25일 월세 50만원", "rent $1,450 every month", "매달 반복 일정", "cal", "repeat"],
       ["우유 사기", "buy milk", "오늘 메모지로 붙입니다", "memo", ""]]],
+    ["rec", "내 기록 고치기 · 덧붙이기", [
+      ["노트북 처분", "sell laptop", "내가 등록한 물건 이름 + 처분 — 그 물건의 처분 화면", null, ""],
+      ["노트북 사진 추가", "add a photo to laptop", "그 물건의 고치기 화면(사진·메모 덧붙이기)", null, ""],
+      ["점심 수정", "edit lunch", "가계부 메모의 첫 낱말 + 고치기 — 가장 최근 그 기록", null, ""],
+      ["김민수 축의금 수정", "edit Alex wedding gift", "경조사 이름 + 고치기·지우기 — 그 사람의 최근 기록", null, ""],
+      ["보리 급여 수정", "edit Bori food", "반려동물 기록을 고치거나 지울 수 있는 목록", null, ""],
+      ["오늘 운동 고치기", "edit today's workout", "가장 최근 운동 기록 고치기(「지워」라고 하면 지우기)", null, ""],
+      ["가을 이사 계획 수정", "edit Fall move plan", "계획 이름 + 고치기 — 그 계획의 고치기 창", null, ""]]],
     ["nav", "화면 열기 · 방금 기록", [
       ["가계부 열기", "open budget", "서비스 이름만 적어도 그 화면을 엽니다", "nav", ""],
       ["방금 기록 지워", "undo", "바로 전에 적은 기록을 지웁니다", "undo", ""],
@@ -982,7 +1072,7 @@
       var b = e.target.closest('[data-ex]'); if (b) { inp.value = b.getAttribute('data-ex'); preview(inp.value); demo(false); try { inp.focus(); } catch (x) {} }
     });
     window.addEventListener('pageshow', function () { setBusy(false); say(base()); });
-    setTimeout(firstRun, 600); setTimeout(todayMap, 900);
+    setTimeout(firstRun, 600); setTimeout(todayMap, 900); setTimeout(recRefresh, 2500);
     return true;
   }
   /* 영어판(/en): 영어 한 줄도 같은 엔진으로 읽습니다(datasmith-qa-en.js 가 영어 → 엔진 낱말, 결과 → 영어). 한글 한 줄은 그대로. */

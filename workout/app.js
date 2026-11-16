@@ -490,6 +490,16 @@
       }).join('') + '</div><div class="row" style="margin-top:12px"><button type="button" class="btn" data-m="cancel">닫기</button></div>';
     sheet(h).then(function (r) { if (r && r._m && r._m.indexOf('s:') === 0) showSess(r._m.slice(2)); });
   }
+  /* 홈 한 줄 「오늘 운동 고치기·지워」(2026-11-16): 가장 최근 운동 기록의 고치기 화면 또는 지우기 확인 창 */
+  window.DS_REC_OPEN = function (op, id) {
+    var n = 0;
+    (function w() {
+      if (!S.sessions || !S.sessions.length) { if (++n < 60) return setTimeout(w, 150); return; }
+      var sid = id === 'latest' ? S.sessions.slice().sort(function (a, b) { return String(b.started_at) < String(a.started_at) ? -1 : 1; })[0].id : id;
+      if (op === 'del') delSess(sid); else if (op === 'edit') editSess(sid); else showSess(sid);
+    })();
+    return true;
+  };
   function delSess(id) {
     confirmDel('이 운동 기록').then(function (ok) {
       if (!ok) return;

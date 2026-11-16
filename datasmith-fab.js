@@ -116,6 +116,17 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
       if (qa.v !== 2) return false;
       var a = qa.act || '';
       if (a === 'review') { note('방금 남긴 기록은 이 서비스의 기록 목록에서 고치거나 지울 수 있습니다.'); return true; }
+      /* 내 기록 찾아가기(2026-11-16): 홈에서 「(이름) 고치기·지우기·덧붙이기·보기」 — 이 서비스가 등록한 DS_REC_OPEN 으로 그 기록의 그 화면을 엽니다 */
+      if (a === 'rec') {
+        var nr = 0;
+        (function recGo() {
+          if (typeof window.DS_REC_OPEN !== 'function') { if (++nr < 60) return setTimeout(recGo, 150); return note('「' + (qa.recname || '') + '」 기록을 찾지 못했습니다. 목록에서 골라 주시길 바랍니다.'); }
+          busy(false);
+          var ok = false; try { ok = window.DS_REC_OPEN(qa.recop || 'view', qa.recid, qa); } catch (e) {}
+          note(ok ? '「' + (qa.recname || '') + '」 기록을 열었습니다.' + (qa.recop === 'del' ? ' 지우기는 열린 창에서 누르시길 바랍니다.' : '') : '「' + (qa.recname || '') + '」 기록을 찾지 못했습니다. 목록에서 골라 주시길 바랍니다.');
+        })();
+        return true;
+      }
       if (SVC === 'envelope' && (a === 'recout' || a === 'recin')) {
         CFG.go(a);
         var ne = 0;

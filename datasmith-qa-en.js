@@ -98,7 +98,12 @@
     // 물건(자산) 등록
     [/\b(bought|purchased)\s+(a|an|new)\b/i, K(' 구매 ')],
     // 하지 않음
-    [/\b(didn'?t|did\s+not|skipped|missed|no)\b/i, K(' ')]
+    [/\b(didn'?t|did\s+not|skipped|missed|no)\b/i, K(' ')],
+    // 내 기록 찾아가기(2026-11-16): sell/dispose · edit · delete · add photo/note
+    [/\b(?:sell|sold|selling|dispose(?:\s+of)?|get\s+rid\s+of|got\s+rid\s+of)\b/i, K(' 처분 ')],
+    [/\b(?:edit|fix|correct|change|update)\b/i, K(' 수정 ')],
+    [/\b(?:delete|remove|erase)\b/i, K(' 삭제 ')],
+    [/\badd\s+(?:a\s+)?(?:photo|picture|note|receipt)\b/i, K(' 사진 추가 ')]
   ];
   var NEG = /\b(didn'?t|did\s+not|skipped|missed|forgot\s+to|no)\b/i;
   var WD = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'], WD_K = '일월화수목금토';
@@ -215,9 +220,10 @@
   }
   function labelEn(o, raw, txt) {
     var amt = o.amt ? money(o.amt) : '';
+    if (o.act === 'rec') return (o.recid === 'latest' ? 'Latest workout' : '\u201c' + String(o.recname || '').slice(0, 24) + '\u201d') + ' · ' + ({ edit: 'edit', del: 'delete', view: 'open', add: 'add details' }[o.recop] || 'open');
     switch (o.svc) {
       case 'undo': return o.act === 'edit' ? 'Edit the last record' : 'Undo the last record';
-      case 'nav': return 'Open screen';
+      case 'nav': if (o.recop) return '\u201c' + String(o.recname || '').slice(0, 24) + '\u201d · ' + ({ dispose: 'dispose', edit: 'edit', add: 'add details', del: 'delete', view: 'open' }[o.recop] || 'open'); return 'Open screen';
       case 'diary': return 'Diary · today\'s page';
       case 'cal': if (o.act === 'repeat' || o.rep || o.rp) return '\u201c' + String(o.title || txt || '').slice(0, 20) + '\u201d · repeating event';
         return dayEn(o.day, o.at_time) + (o.at_time ? '' : ' (all day)') + ' · “' + String(o.title || '').slice(0, 20) + '” event';
@@ -273,7 +279,8 @@
       return function (raw, o) {
         if (/[ㄱ-ㆎ가-힣]/.test(String(raw || ''))) return core(raw, o);   // 한국어 한 줄은 그대로
         var e = toEngine(raw);
-        return back(core(e.s, o), raw, e.amts);
+        window.DS_QA_RAW = String(raw || '');   /* 내 기록 이름(영어 그대로)을 찾을 때 쓰는 원문 */
+        try { return back(core(e.s, o), raw, e.amts); } finally { window.DS_QA_RAW = ''; }
       };
     }
   };

@@ -285,6 +285,18 @@
       run(S.sb.from('ds_proj').update({ title: t.slice(0, 60), start_on: f.start.value || null, due_on: f.due.value || null, budget: num(f.budget.value) || null, note: String(f.note.value || '').trim() || null }).eq('id', p.id).select().single(), function (r) { Object.assign(p, r.data); close(); render(); toast('저장했습니다'); });
     });
   }
+  /* 홈 한 줄 「(계획 이름) 고치기·열기·지우기」(2026-11-16): 그 계획을 열고, 고치기는 「계획 고치기」 창까지(지우기는 열린 화면의 단추로) */
+  window.DS_REC_OPEN = function (op, id) {
+    var n = 0;
+    (function w() {
+      var p = (S.P || []).length ? byId(id) : null;
+      if (!p) { if (++n < 60) return setTimeout(w, 150); return; }
+      S.cur = p.id; S.tab = 'dash'; S.sub = 'task'; render(); window.scrollTo(0, 0);
+      if (op === 'edit') editProj(p);
+      if (op === 'add') { var i = root().querySelector('[data-form="task"] input[name="t"]'); if (i) try { i.focus(); } catch (e) {} }
+    })();
+    return true;
+  };
   var ACT = {
     tab: function (b) { S.tab = b.getAttribute('data-v'); if (S.tab !== 'dash') S.cur = null; if (S.tab !== 'prep') S.tpl = null; render(); window.scrollTo(0, 0); },
     tpl: function (b) { S.tpl = b.getAttribute('data-v') || null; S.tab = 'prep'; render(); window.scrollTo(0, 0); },

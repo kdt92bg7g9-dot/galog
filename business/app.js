@@ -1067,6 +1067,17 @@
     });
   }
 
+  /* 홈 한 줄 「(거래처·품목·고정비·분류 이름) 고치기·보기」(2026-11-16): 그 화면을 열고 그 항목의 수정 창을 엽니다(지우기·보관은 그 창·목록에서) */
+  window.DS_REC_OPEN = function (op, id, qa) {
+    if (!S.pid) { var tries = 0; (function w0() { if (S.pid) return window.DS_REC_OPEN(op, id, qa); if (++tries < 60) setTimeout(w0, 150); })(); return true; }
+    var k = (qa && qa.rect) || '', n = 0;
+    function wait(list, fn) { (function w() { var x = (S[list] || []).filter(function (y) { return y.id === id; })[0]; if (x) return fn(); if (++n < 60) setTimeout(w, 150); })(); }
+    if (k === 'partner') { S.tab = 'ar'; render(); wait('partners', function () { ACT.partedit({ dataset: { id: id } }); }); return true; }
+    if (k === 'fixed') { S.tab = 'fix'; render(); wait('fixes', function () { ACT.fixedit({ dataset: { id: id } }); }); return true; }
+    if (k === 'item') { S.tab = 'inv'; render(); return true; }
+    if (k === 'cat') { ACT.kwcat({ dataset: { id: id } }); return true; }
+    return false;
+  };
   var ACT = {
     retry: function () { init(); },
     rp: function (b) { S.rp = b.dataset.v; render(); },

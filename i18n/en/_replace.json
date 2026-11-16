@@ -372,5 +372,17 @@
    "{ label: WD[dd.getDay()] + '-due to-dos' }",
    "{ label: 'To-dos due on ' + WD[dd.getDay()] + 's' }"
   ]
+ ],
+ "datasmith-fab.js": [
+  [
+   "'「' + (qa.recname || '') + '”",
+   "'“' + (qa.recname || '') + '”"
+  ]
+ ],
+ "datasmith-qa.js": [
+  [
+   "var lab = '「' + x.n + '」 '",
+   "var lab = '“' + x.n + '” '"
+  ]
  ]
 }

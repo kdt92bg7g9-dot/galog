@@ -1,3 +1,8 @@
+## v3.53.61 — Edit or dispose of your records in one line (2026-11-16)
+
+- Type the name of something you recorded and what you want to do — like “sell laptop”, “edit lunch” or “edit Fall move plan” — and go straight to that record’s screen.
+- Works across Budget items and spending, Pets, Workout, Life Events, Sales & P&L and Plans. Tap “?” to see examples.
+
 ## v3.53.60 — Intro video paused (2026-11-16)
 
 - The intro video showed some screens that no longer match the service, so we have taken it down for now. A new video is on the way.
