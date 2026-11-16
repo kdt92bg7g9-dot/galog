@@ -16,6 +16,8 @@
   /* 언어: 사이트 안에서 이동 중이면 지금 보던 언어(ds-lang-last) → 직접 고른 언어(ds-lang-pick) → 브라우저 언어 */
   var pref = null;
   try { pref = localStorage.getItem('ds-lang-last') || localStorage.getItem('ds-lang-pick'); } catch (e) {}
+  var EN_OPEN = /*__EN_OPEN__*/false;   /* 영어판 닫힘(2026-11-16): /en/… 으로 들어오면 같은 한국어 화면으로 */
+  if (!EN_OPEN) { pref = 'kr'; if (/^\/en(\/|$)/.test(p)) return go('/kr' + (p.replace(/^\/en/, '') || '/')); }
   if (pref !== 'kr' && pref !== 'en') {
     var bl = (navigator.languages && navigator.languages[0]) || navigator.language || '';
     pref = !bl ? 'kr' : (/^ko\b/i.test(bl) ? 'kr' : 'en');

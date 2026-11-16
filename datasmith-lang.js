@@ -5,6 +5,15 @@
  * 이용자 데이터와 무관합니다. */
 (function () {
   if (window.DS_LANG_READY) return; window.DS_LANG_READY = 1;
+  /* 영어판 잠시 닫음(2026-11-16 대표 지시 「영어 버전 숨겨 두자 — 남겨는 두고, 글로벌 확장 때 쓴다」).
+     다시 열 때: 여기 EN_OPEN 과 scripts/build-locales.js 의 EN_PUBLIC 을 true 로. 번역(i18n/en)은 지금도 함께 갱신합니다. */
+  var EN_OPEN = false;
+  window.DS_EN_OPEN = EN_OPEN;
+  if (!EN_OPEN) {
+    if (/^\/en(?=\/|$)/.test(location.pathname)) { location.replace('/kr' + (location.pathname.replace(/^\/en/, '') || '/') + location.search + location.hash); return; }
+    try { if (localStorage.getItem('ds-lang-pick') === 'en') localStorage.removeItem('ds-lang-pick'); if (localStorage.getItem('ds-lang-last') === 'en') localStorage.setItem('ds-lang-last', 'kr'); } catch (e) {}
+    var hs = document.createElement('style'); hs.textContent = '.cb-lang,.langsw,[data-ds-lang-to]{display:none!important}'; (document.head || document.documentElement).appendChild(hs);
+  }
   var m = location.pathname.match(/^\/(kr|en)(?=\/|$)/);
   var cur = m ? m[1] : (document.documentElement.getAttribute('data-ds-lang') || 'kr');
   window.DS_LANG = cur;

@@ -21,6 +21,8 @@ const ROOT = path.resolve(__dirname, '..');
 const SITE = path.resolve(process.argv[2] || '_site');
 const STRICT = !process.argv.includes('--loose');      // --loose: 한글이 남아도 멈추지 않음(작업 중 미리보기용)
 const LANGS = ['kr', 'en'];
+/* 영어판 공개 여부(2026-11-16 대표 지시: 숨겨 두고 남겨 둠). false 면 /en 을 지금처럼 만들고 한글 점검까지 한 뒤, 배포 묶음에서는 뺍니다. 다시 열 때 datasmith-lang.js 의 EN_OPEN 도 true 로. */
+const EN_PUBLIC = false;
 const NOTE = '<div id="ds-tr-note" role="status" style="position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 74px);transform:translateX(-50%);z-index:9999;display:none;align-items:center;gap:10px;max-width:calc(100vw - 28px);padding:8px 8px 8px 14px;border-radius:999px;background:rgba(20,20,24,.92);color:#F4F3EF;font:500 12px/1.4 -apple-system,BlinkMacSystemFont,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.25)">'
   + '<span>We\'re still translating some screens into English. Thank you for your patience.</span>'
   + '<button type="button" aria-label="Close" style="border:0;background:none;color:inherit;font-size:16px;line-height:1;padding:2px 6px;cursor:pointer">&times;</button></div>'
@@ -263,7 +265,7 @@ for (const [lang, dir] of [['kr', KR], ['en', EN]]) {
     let t = s.replace(/<html\b([^>]*)>/i, (m, a) => /data-ds-lang=/.test(a) ? m : '<html' + a + ' data-ds-lang="' + lang + '">');
     const head = '<script>try{localStorage.setItem("ds-lang-last","' + lang + '")}catch(e){}</script>'
       + '<link rel="alternate" hreflang="ko" href="https://datasmith.co.kr/kr' + urlPath + '">'
-      + '<link rel="alternate" hreflang="en" href="https://datasmith.co.kr/en' + urlPath + '">';
+      + (EN_PUBLIC ? '<link rel="alternate" hreflang="en" href="https://datasmith.co.kr/en' + urlPath + '">' : '');
     if (!/ds-lang-last"/.test(t)) t = t.replace(/<head\b[^>]*>/i, m => m + head);
     // 번역 중(--loose)인 영어판: 화면 아래에 작은 안내(닫으면 이 기기에서 다시 안 보임)
     if (lang === 'en' && !STRICT && !/id="ds-tr-note"/.test(t)) t = t.replace(/<\/body>/i, NOTE + '</body>');
@@ -286,8 +288,8 @@ for (const [lang, dir] of [['kr', KR], ['en', EN]]) {
 
 /* ---------- 3) 맨 위 첫 페이지 · 404 ---------- */
 const tpl = p => fs.readFileSync(path.join(ROOT, 'scripts/i18n', p), 'utf8');
-fs.writeFileSync(path.join(SITE, 'index.html'), tpl('root-index.html'));
-fs.writeFileSync(path.join(SITE, '404.html'), tpl('root-404.html').replace('/*__NAMES__*/', JSON.stringify(NAMES)));
+fs.writeFileSync(path.join(SITE, 'index.html'), tpl('root-index.html').replace('/*__EN_OPEN__*/false', String(EN_PUBLIC)));
+fs.writeFileSync(path.join(SITE, '404.html'), tpl('root-404.html').replace('/*__NAMES__*/', JSON.stringify(NAMES)).replace('/*__EN_OPEN__*/false', String(EN_PUBLIC)));
 // 옛 홈 화면 아이콘(설치형 앱)이 쓰는 맨 위 manifest — 시작 주소 "/" 는 첫 페이지가 언어에 맞게 보냄
 fs.copyFileSync(path.join(ROOT, 'manifest.webmanifest'), path.join(SITE, 'manifest.webmanifest'));
 fs.writeFileSync(path.join(SITE, 'robots.txt'), 'User-agent: *\nAllow: /\n');
@@ -315,3 +317,6 @@ if (missCount || left.length) {
     process.exit(1);
   }
 }
+
+/* ---------- 5) 영어판을 닫아 둔 동안: 만들고 점검까지 한 /en 을 배포 묶음에서 뺍니다(주소로 들어오면 404 가 /kr 로 보냄) ---------- */
+if (!EN_PUBLIC) { fs.rmSync(EN, { recursive: true, force: true }); console.log('[locales] 영어판은 닫혀 있어 배포 묶음에서 뺐습니다(번역·점검은 그대로).'); }

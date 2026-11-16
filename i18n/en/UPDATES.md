@@ -1,3 +1,7 @@
+## v3.53.62 — Videos on Instagram (2026-11-16)
+
+- How-to videos and news are on Instagram @datasmith.co.kr, linked from the home page.
+
 ## v3.53.61 — Edit or dispose of your records in one line (2026-11-16)
 
 - Type the name of something you recorded and what you want to do — like “sell laptop”, “edit lunch” or “edit Fall move plan” — and go straight to that record’s screen.

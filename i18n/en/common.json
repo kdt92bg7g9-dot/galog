@@ -4474,5 +4474,9 @@
  "오늘 운동 고치기": "=",
  "가장 최근 운동 기록 고치기(「지워」라고 하면 지우기)": "Edit your latest workout (say “delete” to delete it)",
  "가을 이사 계획 수정": "=",
- "계획 이름 + 고치기 — 그 계획의 고치기 창": "A plan name + edit — opens that plan’s edit window"
+ "계획 이름 + 고치기 — 그 계획의 고치기 창": "A plan name + edit — opens that plan’s edit window",
+ "<a class=\"btn lg\" href=\"/login.html?mode=up\" data-go>지금 바로 시작하기</a><a class=\"btn ghost lg\" href=\"/try.html\" data-ds-new=\"2026-11-16\">가입 없이 둘러보기</a>\n    <a class=\"btn ghost lg\" href=\"#workshop\">공방 미리 보기</a>\n    <a class=\"btn ghost lg\" href=\"https://www.instagram.com/datasmith.co.kr/\" target=\"_blank\" rel=\"noopener\" data-ds-new=\"2026-11-16\">인스타그램에서 영상 보기</a>": "<a class=\"btn lg\" href=\"/login.html?mode=up\" data-go>Get started now</a><a class=\"btn ghost lg\" href=\"/try.html\" data-ds-new=\"2026-11-16\">Explore without signing up</a>\n    <a class=\"btn ghost lg\" href=\"#workshop\">Preview the Workshop</a>\n    <a class=\"btn ghost lg\" href=\"https://www.instagram.com/datasmith.co.kr/\" target=\"_blank\" rel=\"noopener\" data-ds-new=\"2026-11-16\">Watch videos on Instagram</a>",
+ "쓰는 법과 새 소식은 영상으로 인스타그램에 올립니다.": "We post how-to videos and news on Instagram.",
+ "DATASMITH 인스타그램 @datasmith.co.kr (새 창)": "DATASMITH on Instagram @datasmith.co.kr (opens in a new window)",
+ "인스타그램 @datasmith.co.kr": "Instagram @datasmith.co.kr"
 }
