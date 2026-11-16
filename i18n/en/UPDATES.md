@@ -1,3 +1,7 @@
+## v3.53.49 — Calendar and sticky notes on today’s map (2026-11-16)
+
+- “Recorded in N places today” on Home now includes Calendar and Sticky notes. Tap one to open it.
+
 ## v3.53.48 — “?” help for the one-line input (2026-11-16)
 
 - Tap “?” in the one-line input to see every line you can use for each service. Tap an example to put it in the input.
