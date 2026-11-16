@@ -168,5 +168,75 @@
    "'Higher sales than usual (' + Math.round(hi)",
    "'Higher sales than usual ($' + Math.round(hi)"
   ]
+ ],
+ "workout/body.js": [
+  [
+   "gauge(bmi, 15, 35, [[15, 18.5, ZC[0]], [18.5, 23, ZC[1]], [23, 25, ZC[2]], [25, 35, ZC[3]]]",
+   "gauge(bmi, 15, 40, [[15, 18.5, ZC[0]], [18.5, 25, ZC[1]], [25, 30, ZC[2]], [30, 40, ZC[3]]]"
+  ],
+  [
+   "bmi < 25 ?",
+   "bmi < 30 ?"
+  ],
+  [
+   "bmi < 23 ?",
+   "bmi < 25 ?"
+  ],
+  [
+   "bmi >= 25)",
+   "bmi >= 30)"
+  ],
+  [
+   "bmi >= 23)",
+   "bmi >= 25)"
+  ]
+ ],
+ "workout/flows.js": [
+  [
+   "'「' + esc(nm) + '",
+   "'Remove “' + esc(nm) + '"
+  ],
+  [
+   "'「' + nm + '",
+   "'“' + nm + '"
+  ],
+  [
+   "'「'",
+   "'“'"
+  ],
+  [
+   "'」'",
+   "'”'"
+  ]
+ ],
+ "workout/app.js": [
+  [
+   "g(goal + 'Sun')",
+   "g(goal + ' days')"
+  ],
+  [
+   "g(wkN + 'Sun')",
+   "g(wkN + ' days')"
+  ],
+  [
+   "g((goal - wkN) + 'Sun')",
+   "g((goal - wkN) + ' days')"
+  ],
+  [
+   "'/ ' + goal + 'Sun' : 'Sun')",
+   "'/ ' + goal + ' days' : ' days')"
+  ],
+  [
+   "od.length + 'Sun' :",
+   "od.length + ' days' :"
+  ],
+  [
+   "'「'",
+   "'“'"
+  ],
+  [
+   "'」'",
+   "'”'"
+  ]
  ]
 }
