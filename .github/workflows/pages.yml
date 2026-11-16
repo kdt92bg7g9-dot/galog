@@ -66,11 +66,12 @@ jobs:
           touch _site/.nojekyll
           test ! -e _site/CHANGELOG.md && test -f _site/UPDATES.md && test -f _site/index.html && test -f _site/404.html && test -d _site/asset/_next
       # 한국어판(/kr)·영어판(/en) 만들기(2026-11-16). 옛 주소는 맨 위 404 페이지가 /kr 로 보냄.
-      # /en 에 한글이 한 글자라도 남으면 여기서 멈춤(사이트는 직전 상태 그대로) → i18n/en/*.json 을 채우면 됨.
+      # 2026-11-16 대표 지시로 번역 중인 영어판을 먼저 공개(--loose: 한글이 남아도 배포, 영어판에 「번역 중」 안내).
+      # 번역이 다 끝나면 --loose 를 지워, /en 에 한글이 한 글자라도 남으면 배포가 멈추게 한다.
       - name: 한국어판·영어판 만들기 (/kr · /en)
         run: |
           npm i --no-save --no-audit --no-fund --prefix /tmp/i18n acorn@8 acorn-walk@8 parse5@7
-          node scripts/build-locales.js _site
+          node scripts/build-locales.js _site --loose
       # 직접 작성한 JS·CSS 만 압축(공백·주석 제거, 지역 변수명 축약). 이미 빌드된 Asset(_next)·외부 라이브러리(vendor·*.min.*·tesseract)는 건드리지 않음.
       # 파일 하나라도 압축에 실패하면 그 파일은 원본 그대로 배포(사이트가 깨지지 않도록).
       - name: Minify own JS/CSS

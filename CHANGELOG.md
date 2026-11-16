@@ -1,3 +1,13 @@
+## v3.53.0 — 영어판(/en) 공개 · 주소 /kr 이동 (2026-11-16)
+- 대표 지시 「영어본은 급한 대로 운영에도, 상단 KR/EN 잊지 말고」. 작업 브랜치 feature/en-locale 을 main 에 합침.
+- 구조: 원본은 한국어 하나, 배포 때 scripts/build-locales.js 가 /kr(그대로)·/en(번역표 i18n/en/*.json) 두 벌 생성. 맨 위 / 는 고른 언어(ds-lang)·브라우저 언어로 보냄, 옛 주소는 404.html 이 /kr 로(쿼리·# 유지, /cv/코드 포함). sw.js·아이콘·Lifeties 는 맨 위 그대로.
+- 지금은 --loose(번역 안 된 조각은 한국어로 남음, 영어판 아래 「번역 중」 안내). 번역이 끝나면 pages.yml 에서 --loose 를 지워 한글 남으면 배포 멈추게.
+- 코드: 주소로 서비스를 가리는 곳이 /kr·/en 앞머리를 무시하게(location.pathname.replace), CV 열람 주소에 언어 앞머리 반영, 관리자 embed 선택자 href*=.
+- KR/EN 전환: datasmith-lang.js(global-nav 상단 바·welcome·약관), 로그인한 계정에 언어 기억(user_metadata.lang + ds_set_lang).
+- 한 줄 기록 영어: datasmith-qa-en.js(같은 엔진, 영어 → 엔진 낱말·결과 영어), docs/qa-cases-en.json, check-qa 133/133.
+- 서버 알림 영어: sql/1179(스테이징 적용·확인, 운영 미적용), notify-channels 메일·푸시 틀 영어.
+- 번역 진행: 공통 메뉴·로그인·소개·홈 약 900조각 / 전체 약 24,000.
+
 ## v3.52.3 — 홈 한 줄 기록 칸 강조 (2026-11-16)
 - 대표 지시 「한 줄 기록 부분을 조금 더 눈에 띄게」: 입력칸·마이크·사진·적기를 서비스 색 테두리 한 덩어리로 묶고 바깥 은은한 테두리(--u-soft), 글자 17px·높이 52px, 누르면 테두리 더 넓게.
 - 대표 제보: 「오늘 n곳에 기록했습니다」 줄의 New 표시가 칩 위에 겹침 → 줄 끝 칩처럼 나란히.

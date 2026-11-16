@@ -236,3 +236,8 @@ html[data-theme="light"] #os-dock.grouped .dkt{color:#0A0A0B}
 #os-dock.grouped>.dk.dkpen .ic,#os-dock.grouped>.dk.dkdone .ic{width:auto;height:auto;background:none}
 @media (min-width:720px){#os-dock.grouped{grid-template-columns:repeat(3,minmax(0,1fr))}#os-dock.grouped .dkg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#os-dock.grouped .dkt{grid-column:1/-1;text-align:left}}
 @media (max-width:719px){#os-dock.grouped .dkg .dk{min-height:126px}}
+
+/* KR / EN 전환 (2026-11-16) */
+#os-bar .os-lang{display:inline-flex;align-items:center;height:26px;border:1px solid var(--hair);border-radius:7px;overflow:hidden;flex:0 0 auto}
+#os-bar .os-lang a{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:100%;padding:0 6px;font-size:10.5px;font-weight:700;letter-spacing:.06em;color:var(--white);text-decoration:none;opacity:.7}
+#os-bar .os-lang a.on{opacity:1;background:var(--white);color:var(--bg,#0A0A0B)}

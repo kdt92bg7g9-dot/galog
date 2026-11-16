@@ -21,6 +21,10 @@ const ROOT = path.resolve(__dirname, '..');
 const SITE = path.resolve(process.argv[2] || '_site');
 const STRICT = !process.argv.includes('--loose');      // --loose: 한글이 남아도 멈추지 않음(작업 중 미리보기용)
 const LANGS = ['kr', 'en'];
+const NOTE = '<div id="ds-tr-note" role="status" style="position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 74px);transform:translateX(-50%);z-index:9999;display:none;align-items:center;gap:10px;max-width:calc(100vw - 28px);padding:8px 8px 8px 14px;border-radius:999px;background:rgba(20,20,24,.92);color:#F4F3EF;font:500 12px/1.4 -apple-system,BlinkMacSystemFont,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.25)">'
+  + '<span>We\'re still translating some screens into English. Thank you for your patience.</span>'
+  + '<button type="button" aria-label="Close" style="border:0;background:none;color:inherit;font-size:16px;line-height:1;padding:2px 6px;cursor:pointer">&times;</button></div>'
+  + '<script>(function(){try{if(localStorage.getItem("ds-tr-note"))return;var n=document.getElementById("ds-tr-note");n.style.display="flex";n.querySelector("button").onclick=function(){n.remove();try{localStorage.setItem("ds-tr-note","1")}catch(e){}}}catch(e){}})();</script>';
 
 // 맨 위에 그대로 두는 것(언어와 무관)
 const ROOT_KEEP = new Set(['CNAME', '.nojekyll', '.well-known', 'sw.js', 'lifeties', 'admin-lifeties.html', 'datasmith-envbanner.js', 'favicon.ico', 'favicon.svg', 'favicon-light.svg',
@@ -188,6 +192,8 @@ for (const [lang, dir] of [['kr', KR], ['en', EN]]) {
       + '<link rel="alternate" hreflang="ko" href="https://datasmith.co.kr/kr' + urlPath + '">'
       + '<link rel="alternate" hreflang="en" href="https://datasmith.co.kr/en' + urlPath + '">';
     if (!/ds-lang"/.test(t)) t = t.replace(/<head\b[^>]*>/i, m => m + head);
+    // 번역 중(--loose)인 영어판: 화면 아래에 작은 안내(닫으면 이 기기에서 다시 안 보임)
+    if (lang === 'en' && !STRICT && !/id="ds-tr-note"/.test(t)) t = t.replace(/<\/body>/i, NOTE + '</body>');
     if (t !== s) fs.writeFileSync(f, t);
   }
   // 설치형 앱(홈 화면 아이콘) 시작 주소를 그 언어의 홈으로
