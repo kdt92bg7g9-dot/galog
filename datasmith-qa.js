@@ -847,7 +847,14 @@
     setTimeout(firstRun, 600); setTimeout(todayMap, 900);
     return true;
   }
-  window.DS_QA = { classify: classify, go: go, mount: mount, _fix: fix, _when: when, _norm: normNum, _mem: { put: memPut, apply: memApply }, _photo: fromPhoto };
+  /* 영어판(/en): 영어 한 줄도 같은 엔진으로 읽습니다(datasmith-qa-en.js 가 영어 → 엔진 낱말, 결과 → 영어). 한글 한 줄은 그대로. */
+  var CORE = classify;
+  function useEn() { if (window.DS_QA_EN) { classify = window.DS_QA_EN.wrap(CORE); if (window.DS_QA) window.DS_QA.classify = classify; } }
+  if (/^\/en(\/|$)/.test(location.pathname)) {
+    if (window.DS_QA_EN) useEn();
+    else { try { var qe = document.createElement('script'); qe.src = '/datasmith-qa-en.js'; qe.onload = useEn; document.head.appendChild(qe); } catch (e) {} }
+  }
+  window.DS_QA = { classify: classify, _core: function (r, o) { return CORE(r, o); }, _useEn: useEn, go: go, mount: mount, _fix: fix, _when: when, _norm: normNum, _mem: { put: memPut, apply: memApply }, _photo: fromPhoto };
   function boot() { var n = 0; (function t() { if (!mount() && ++n < 60) setTimeout(t, 250); })(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
   window.addEventListener('ds:home-ready', function () { setTimeout(mount, 50); });

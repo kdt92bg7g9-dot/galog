@@ -41,4 +41,6 @@ function loadDicts(dir) {
   return d;
 }
 
-module.exports = { listSiteFiles, groupOf, loadDicts, SKIP_TOP };
+// 한글이 화면 글이 아니라 「엔진이 아는 말」인 파일 — 번역하지 않고 배포 때 \u 로만 적음(뜻 그대로)
+const CODE_ONLY = new Set(['datasmith-qa-en.js']);
+module.exports = { CODE_ONLY, listSiteFiles, groupOf, loadDicts, SKIP_TOP };

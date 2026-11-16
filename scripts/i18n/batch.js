@@ -29,6 +29,7 @@ if (cmd === 'out') {
   const all = files.listSiteFiles(ROOT);
   const want = args.length ? all.filter(f => args.some(a => f === a || f.startsWith(a.replace(/\/?$/, '/')) || (a.endsWith('*') && f.startsWith(a.slice(0, -1))))) : all;
   for (const rel of want) {
+    if (files.CODE_ONLY.has(rel)) continue;
     const src = fs.readFileSync(path.join(ROOT, rel), 'utf8');
     for (const s of segmentsFor(rel, src)) {
       if (s.kind === 'comment' || s.kind === 'js-re' || have(rel, s.raw)) continue;

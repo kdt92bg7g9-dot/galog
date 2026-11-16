@@ -24,6 +24,7 @@ let total = 0, missing = 0, errors = [];
 const missByFile = {};
 
 for (const rel of files.listSiteFiles(ROOT)) {
+  if (files.CODE_ONLY.has(rel)) continue;
   const src = fs.readFileSync(path.join(ROOT, rel), 'utf8');
   let segs;
   try { segs = segmentsFor(rel, src); } catch (e) { errors.push(rel + ': ' + e.message); continue; }
