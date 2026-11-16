@@ -1884,5 +1884,10 @@
  "<div class=\"fld\"><label for=\"ls-share\">내 몫 (%)</label><input class=\"in num\" id=\"ls-share\" inputmode=\"numeric\" maxlength=\"3\" placeholder=\"100\" value=\"": "<div class=\"fld\"><label for=\"ls-share\">My share (%)</label><input class=\"in num\" id=\"ls-share\" inputmode=\"numeric\" maxlength=\"3\" placeholder=\"100\" value=\"",
  "<button class=\"btn\" data-act=\"linksave\">연동 설정 저장</button><p class=\"note\" style=\"margin-top:8px\">법인은 영업이익이 회사 돈이라 가계부에는 「대표 급여」로 받은 돈을 적도록 안내합니다. 계산은 참고용이며 세무·회계 자문이 아닙니다.</p></div>": "<button class=\"btn\" data-act=\"linksave\">Save link settings</button><p class=\"note\" style=\"margin-top:8px\">For corporations, operating profit belongs to the company, so we suggest adding your “director's salary” to the budget instead. Results are for reference only and are not tax or accounting advice.</p></div>",
  "내 몫은 1부터 100 사이로 적어 주시길 바랍니다": "Enter a share between 1 and 100",
- "연동 설정을 저장했습니다": "Link settings saved"
+ "연동 설정을 저장했습니다": "Link settings saved",
+ "월 대표 급여": " director's salary",
+ "(세금 전)입니다. 실제로 내 통장에 옮긴 돈을 개인 가계부에 「사업소득」으로 적으시길 바랍니다(영업이익을 채워 두니 옮긴 금액으로 고쳐 저장).</p><div class=\"row\"><a class=\"btn pri\" href=\"/asset/book/?add=1&amp;qa=1&amp;kind=income&amp;cat=biz&amp;amt=": " (pre-tax). Add the money you actually moved to your own account as “Business income” in your personal budget (we fill in operating profit — change it to the amount you moved before saving).</p><div class=\"row\"><a class=\"btn pri\" href=\"/asset/book/?add=1&amp;qa=1&amp;kind=income&amp;cat=biz&amp;amt=",
+ "월 사업에서 받은 돈": " owner's draw",
+ "\">가계부에 사업에서 받은 돈 적기</a></div></div>": "\">Add owner's draw to budget</a></div></div>",
+ "<div class=\"card\" data-ds-new=\"2026-11-17\"><h2>대표 급여 확인</h2><p class=\"sub\">개인사업자는 대표 본인에게 준 돈이 비용이 아니라 「가져간 돈」입니다. 비용으로 적으면 이익이 줄어 보이고, 가계부 수입과 두 번 잡힐 수 있습니다. 정확한 처리는 세무 전문가와 확인하시길 바랍니다.</p></div>": "<div class=\"card\" data-ds-new=\"2026-11-17\"><h2>Check owner's salary</h2><p class=\"sub\">For a sole proprietor, money paid to yourself is an owner's draw, not an expense. Recording it as an expense makes profit look lower and can be counted twice with your budget income. Please confirm the right treatment with a tax professional.</p></div>"
 }

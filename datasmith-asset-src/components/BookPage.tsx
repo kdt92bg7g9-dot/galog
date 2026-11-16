@@ -34,6 +34,12 @@ export default function BookPage() {
   const [assets, setAssets] = useState<Asset[]>([]);
   /* 지출 → 물건(자산) 전환(2026-11-17 대표 지시): 방금 적은 지출을 물건으로도 등록하는 길 */
   const [toAsset, setToAsset] = useState<BookEntry | null>(null);
+  /* 개인 돈으로 낸 사업 경비 → 매출·손익 비용 적기(2026-11-17): 매출·손익 화면의 적기 칸을 채워 엽니다(저장은 이용자) */
+  const [toBiz, setToBiz] = useState<BookEntry | null>(null);
+  function sendToBiz(e: BookEntry) {
+    try { localStorage.setItem('ds.qa', JSON.stringify({ v: 2, svc: 'business', act: 'expense', amt: e.amount, memo: ((e.memo || '사업 경비') + ' (개인 돈으로 냄)').slice(0, 200), date: e.date, auto: false, at: Date.now(), t: e.memo || '사업 경비' })); } catch { /* 저장소를 못 쓰면 빈 화면으로 엽니다 */ }
+    window.location.href = '/business/';
+  }
   const [ym, setYm] = useState(monthOf(todayText()));
   const [form, setForm] = useState<Form>(blank());
   const [repCustom, setRepCustom] = useState(false);   // 매달 반복 「직접 정하기」(2026-11-13)
@@ -146,11 +152,12 @@ export default function BookPage() {
     }
     setMsg(form.id ? '고친 내용을 저장했습니다.' : `${form.kind === 'expense' ? '지출' : '수입'} ${formatKrw(amount)}을 적었습니다.` + (more ? ` 다음 ${more}달에도 같은 날짜로 적어 두었습니다(각각 고치거나 지울 수 있습니다).` : ''));
     setToAsset(!form.id && assetable(next) && !assetOf(next) ? next : null);
+    setToBiz(!form.id && next.kind === 'expense' && next.category === 'bizexp' ? next : null);
     setForm({ ...blank(form.kind), date: form.date, category: form.category }); setRepCustom(false);
   }
 
   /* 오래 쓰는 물건일 수 있는 지출만(먹거리·교통·주거·병원·경조사 빼고, 3만 원 이상) */
-  function assetable(e: BookEntry): boolean { return e.kind === 'expense' && e.amount >= 30000 && !/^(food|cafe|transport|housing|health|event|fixed)$/.test(e.category); }
+  function assetable(e: BookEntry): boolean { return e.kind === 'expense' && e.amount >= 30000 && !/^(food|cafe|transport|housing|health|event|fixed|bizexp)$/.test(e.category); }
   function assetName(e: BookEntry): string { return (e.memo || categoryLabel(e.category)).slice(0, 60); }
   /* 이미 물건으로 등록했는지: 같은 이름·구입가·구입일인 물건이 있으면 그 물건 */
   function assetOf(e: BookEntry): Asset | undefined { const n = assetName(e); return assets.find((a) => a.name === n && a.purchasePrice === e.amount && a.purchaseDate === e.date); }
@@ -293,6 +300,12 @@ export default function BookPage() {
           {form.id && <button type="button" className="btn-ghost" onClick={() => { setForm(blank()); setMsg(''); }}>고치기 그만두기</button>}
         </div>
         {msg && <p className="bk-msg" role="status">{msg}</p>}
+        {toBiz ? (
+          <p className="sub-2 mt-1.5" data-ds-new="2026-11-17">
+            가게 비용은 매출·손익에도 비용으로 적어야 손익이 맞습니다.{' '}
+            <button type="button" className="bk-link" onClick={() => sendToBiz(toBiz)}>매출·손익에 비용으로 적기</button>
+          </p>
+        ) : null}
         {toAsset ? (
           <p className="sub-2 mt-1.5" data-ds-new="2026-11-17">
             「{assetName(toAsset)}」을 물건으로도 등록하면 처분·가치 계산까지 이어서 볼 수 있습니다.{' '}
@@ -315,6 +328,9 @@ export default function BookPage() {
           <button type="button" onClick={() => setYm(shiftMonth(ym, 1))} aria-label="다음 달">›</button>
         </div>
         <BookSummaryView summary={summary} diff={spentDiff(rows, ym)} />
+        {summary.bizOut > 0 ? (
+          <p className="sub-2 mt-1.5" data-ds-new="2026-11-17">개인 돈으로 낸 사업 경비 {formatKrw(summary.bizOut)} — 내 지출 합계·예산에는 넣지 않았습니다. 매출·손익에도 비용으로 적어 두시길 바랍니다.</p>
+        ) : null}
         {fixed.length > 0 && (
           <details className="bk-fixed">
             <summary>함께 넣은 고정비 {fixed.length}건 · {formatKrw(summary.fixed)}</summary>
@@ -326,7 +342,7 @@ export default function BookPage() {
         {budgetOpen && (
           <div className="bk-budget-edit">
             <p className="sub-2">분류마다 한 달에 쓸 금액을 적어 두면 얼마나 썼고 얼마가 남았는지 보여 드립니다. 예산의 절반·80%·전부를 쓰는 순간에는 알림으로 알려 드립니다. 비워 두면 예산 없이 봅니다.</p>
-            {[{ key: BUDGET_ALL, label: '전체 (모든 지출)' }, ...EXPENSE_CATEGORIES].map((c) => (
+            {[{ key: BUDGET_ALL, label: '전체 (모든 지출)' }, ...EXPENSE_CATEGORIES.filter((c) => c.key !== 'bizexp')].map((c) => (
               <label key={c.key} className="bk-brow"><span>{c.label}</span>
                 <MoneyInput value={budgetDraft[c.key] ?? ''} onChange={(v) => setBudgetDraft((d) => ({ ...d, [c.key]: v }))} placeholder="예산 없음" ariaLabel={c.label + ' 예산'} maxDigits={12} />
               </label>
@@ -354,6 +370,7 @@ export default function BookPage() {
                   <div className="bk-it"><b>{categoryLabel(e.category)}</b>{e.memo ? <span>{e.memo}</span> : null}</div>
                   <b className={'num bk-amt ' + (e.kind === 'income' ? 'bk-in' : '')}>{e.kind === 'income' ? '+' : '-'}{formatKrw(e.amount)}</b>
                   <div className="bk-ops">
+                    {e.kind === 'expense' && e.category === 'bizexp' ? <button type="button" className="btn-mini-ghost" onClick={() => sendToBiz(e)} data-ds-new="2026-11-17">매출·손익에</button> : null}
                     {assetable(e) ? (assetOf(e)
                       ? <Link prefetch={false} href={'/assets/view/?id=' + encodeURIComponent(assetOf(e)!.id)} className="btn-mini-ghost">물건 보기</Link>
                       : <Link prefetch={false} href={assetHref(e)} className="btn-mini-ghost" data-ds-new="2026-11-17">물건으로</Link>) : null}

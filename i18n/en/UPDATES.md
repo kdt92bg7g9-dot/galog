@@ -1,3 +1,8 @@
+## v3.53.78 — Owner's draw and business costs paid personally (2026-11-17)
+
+- Add one line per month for your owner's draw (sole proprietors) or director's salary (corporations) in your budget.
+- Business costs paid with your personal card can be marked “Business expense (paid personally)” — they're kept out of your spending totals and can be sent to Sales & P&L in one tap.
+
 ## v3.53.77 — Business link settings (2026-11-17)
 
 - Set your business type, VAT status, whether amounts include VAT and your share in Sales & P&L settings, and your budget shows the P&L accordingly.

@@ -47,6 +47,7 @@ export const EXPENSE_CATEGORIES: { key: string; label: string }[] = [
   { key: 'beauty', label: '의류·미용' },
   { key: 'event', label: '경조사' },
   { key: 'pet', label: '반려동물' },
+  { key: 'bizexp', label: '사업 경비(가게 돈)' },   // 개인 돈으로 낸 가게 비용 — 내 지출 합계·예산에서 뺌(2026-11-17)
   { key: 'etc', label: '기타' },
 ];
 export const INCOME_CATEGORIES: { key: string; label: string }[] = [
@@ -59,6 +60,8 @@ export const INCOME_CATEGORIES: { key: string; label: string }[] = [
 ];
 /** 고정비를 지출 합계에 넣을 때 쓰는 분류 이름 */
 export const FIXED_KEY = 'fixed';
+/** 개인 돈으로 낸 사업 경비: 내 지출 합계·예산·지난달 비교에서 빼고 따로 보여 줍니다(같은 돈이 매출·손익 비용과 두 번 잡히지 않게) */
+export const BIZ_EXP = 'bizexp';
 export const BUDGET_ALL = 'all';
 export const MAX_BOOK_AMOUNT = 100_000_000_000;
 export const MAX_MEMO = 80;
@@ -152,6 +155,8 @@ export type MonthSummary = {
   budgetTotal: number;
   /** 전체 예산 대비 쓴 비율(예산이 없으면 null) */
   budgetPct: number | null;
+  /** 개인 돈으로 낸 사업 경비(합계에서 뺀 금액) */
+  bizOut: number;
 };
 
 export function monthSummary(rows: BookRow[], ym: string, fixed: FixedLine[] = []): MonthSummary {
@@ -161,7 +166,9 @@ export function monthSummary(rows: BookRow[], ym: string, fixed: FixedLine[] = [
   const inc = new Map<string, number>();
   let income = 0;
   let spent = 0;
+  let bizOut = 0;
   for (const e of list) {
+    if (e.kind === 'expense' && e.category === BIZ_EXP) { bizOut += e.amount; continue; }
     if (e.kind === 'income') { income += e.amount; inc.set(e.category, (inc.get(e.category) ?? 0) + e.amount); }
     else { spent += e.amount; exp.set(e.category, (exp.get(e.category) ?? 0) + e.amount); }
   }
@@ -182,6 +189,7 @@ export function monthSummary(rows: BookRow[], ym: string, fixed: FixedLine[] = [
     incomes: [...inc.entries()].map(([key, amount]) => ({ key, label: categoryLabel(key), amount })).sort((a, b) => b.amount - a.amount),
     budgetTotal,
     budgetPct: budgetTotal > 0 ? Math.round((expense / budgetTotal) * 100) : null,
+    bizOut,
   };
 }
 
@@ -197,7 +205,7 @@ export function groupByDate(rows: BookRow[], ym: string): { date: string; income
     .map(([date, items]) => ({
       date,
       income: items.filter((i) => i.kind === 'income').reduce((s, i) => s + i.amount, 0),
-      expense: items.filter((i) => i.kind === 'expense').reduce((s, i) => s + i.amount, 0),
+      expense: items.filter((i) => i.kind === 'expense' && i.category !== BIZ_EXP).reduce((s, i) => s + i.amount, 0),
       items: items.sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)),
     }));
 }
@@ -205,7 +213,7 @@ export function groupByDate(rows: BookRow[], ym: string): { date: string; income
 /** 지난달 지출과의 차이(둘 다 기록이 있을 때만). 고정비는 빼고 직접 적은 지출끼리 비교합니다. */
 export function spentDiff(rows: BookRow[], ym: string): number | null {
   const prev = shiftMonth(ym, -1);
-  const list = entriesOf(rows).filter((e) => e.kind === 'expense');
+  const list = entriesOf(rows).filter((e) => e.kind === 'expense' && e.category !== BIZ_EXP);
   const cur = list.filter((e) => monthOf(e.date) === ym);
   const old = list.filter((e) => monthOf(e.date) === prev);
   if (!cur.length || !old.length) return null;

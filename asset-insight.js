@@ -23,6 +23,7 @@
     rows.forEach(function (r) {
       var d = days[r.date]; if (!d) return;
       if (r.kind === 'income') { if (r.category === 'salary') d.f.pay = true; if (r.category === 'side') d.f.side = true; return; }
+      if (r.category === 'bizexp') return;   /* 개인 돈으로 낸 사업 경비는 내 지출이 아님(2026-11-17) */
       d.ex += +r.amount || 0; d.f.cnt = (d.f.cnt || 0) + 1; var ck = 'c:' + r.category; meta[ck] = meta[ck] || { label: (CAT[r.category] || '기타') + ' 지출이 있던 날', streak: true }; d.f[ck] = true;
       var m = r.memo || ''; if (/할인|세일|특가/.test(m)) d.f.sale = true; if (/모임|약속|회식|친구/.test(m)) d.f.meet = true; if (/배달/.test(m)) d.f.deliv = true;
     });

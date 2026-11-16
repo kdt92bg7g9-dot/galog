@@ -4311,5 +4311,20 @@
  " 대표 급여": " director's salary",
  "대표 급여 적기": "Add director's salary",
  "적은 금액에 부가세가 들어 있어, 매출과 영업이익에는 나중에 낼 부가세가 섞여 있을 수 있습니다.": "Your recorded amounts include VAT, so sales and operating profit may include VAT you'll pay later.",
- "매출\\xb7손익 「설정」에서 사업 형태(개인사업자\\xb7법인)를 고르면 더 바르게 보여 드립니다.": "Choose your business type (sole proprietor or corporation) in Sales & P&L settings for more accurate figures."
+ "매출\\xb7손익 「설정」에서 사업 형태(개인사업자\\xb7법인)를 고르면 더 바르게 보여 드립니다.": "Choose your business type (sole proprietor or corporation) in Sales & P&L settings for more accurate figures.",
+ "월 대표 급여": " director's salary",
+ "월 사업에서 받은 돈": " owner's draw",
+ "이 달 대표 급여를 가계부에 적어 두었습니다.": "This month's director's salary is in your budget.",
+ "이 달 사업에서 받은 돈을 가계부에 적어 두었습니다.": "This month's owner's draw is in your budget.",
+ " 대표 급여 적기": " — add director's salary",
+ " 사업에서 받은 돈 적기": " — add owner's draw",
+ "영업이익을 채워 둡니다. 실제로 내 통장에 옮긴 금액으로 고쳐 저장하시길 바랍니다.": "We fill in operating profit. Change it to the amount you actually moved to your own account before saving.",
+ "사업 경비(가게 돈)": "Business expense (paid personally)",
+ "사업 경비": "Business expense",
+ " (개인 돈으로 냄)": " (paid personally)",
+ "가게 비용은 매출\\xb7손익에도 비용으로 적어야 손익이 맞습니다.": "Record business costs in Sales & P&L too so your P&L stays accurate.",
+ "매출\\xb7손익에 비용으로 적기": "Add as expense in Sales & P&L",
+ "개인 돈으로 낸 사업 경비 ": "Business expenses paid personally ",
+ " — 내 지출 합계\\xb7예산에는 넣지 않았습니다. 매출\\xb7손익에도 비용으로 적어 두시길 바랍니다.": " — not counted in your spending totals or budgets. Please record them as expenses in Sales & P&L too.",
+ "매출\\xb7손익에": "To Sales & P&L"
 }

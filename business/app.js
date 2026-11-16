@@ -176,9 +176,12 @@
       if (curP() && curP().user_id === S.uid && t.OP > 0 && S.month < ym(new Date())) {   /* 끝난 달만(이번 달은 아직 숫자가 바뀜 — 검토 지적) */
         var LS = curP().link_settings || {}, shr = LS.share ? LS.share / 100 : 1, myOP = Math.round(t.OP * shr), pnm = String(curP().name || '내 사업장').slice(0, 40);
         html += LS.entity === 'corp'
-          ? '<div class="card" data-ds-new="2026-11-17"><h2>개인 가계부와 연동</h2><p class="sub">법인의 영업이익은 회사 돈이라 개인 수입이 아닙니다. 대표 급여로 받은 돈(통장에 들어온 금액)을 가계부 「급여」로 적으시길 바랍니다.</p><div class="row"><a class="btn pri" href="/asset/book/?add=1&amp;qa=1&amp;kind=income&amp;cat=salary&amp;memo=' + encodeURIComponent(pnm + ' 대표 급여') + '">가계부에 대표 급여 적기</a></div></div>'
-          : '<div class="card" data-ds-new="2026-11-17"><h2>개인 가계부와 연동</h2><p class="sub">' + esc(mLabel(S.month)) + ' 영업이익' + (shr < 1 ? '의 내 몫(' + LS.share + '%) ' : ' ') + won(myOP) + '(세금 전)을 개인 가계부에 사업소득으로 적을 수 있습니다. 가계부 홈에서도 이 사업장의 손익과 고정비를 함께 봅니다.</p><div class="row"><a class="btn pri" href="/asset/book/?add=1&amp;qa=1&amp;kind=income&amp;cat=biz&amp;amt=' + myOP + '&amp;memo=' + encodeURIComponent((pnm + ' ' + (+S.month.slice(5, 7)) + '월 영업이익').slice(0, 80)) + '">가계부에 사업소득으로 적기</a></div></div>';
+          ? '<div class="card" data-ds-new="2026-11-17"><h2>개인 가계부와 연동</h2><p class="sub">법인의 영업이익은 회사 돈이라 개인 수입이 아닙니다. 대표 급여로 받은 돈(통장에 들어온 금액)을 가계부 「급여」로 적으시길 바랍니다.</p><div class="row"><a class="btn pri" href="/asset/book/?add=1&amp;qa=1&amp;kind=income&amp;cat=salary&amp;memo=' + encodeURIComponent((pnm + ' ' + (+S.month.slice(5, 7)) + '월 대표 급여').slice(0, 80)) + '">가계부에 대표 급여 적기</a></div></div>'
+          : '<div class="card" data-ds-new="2026-11-17"><h2>개인 가계부와 연동</h2><p class="sub">' + esc(mLabel(S.month)) + ' 영업이익' + (shr < 1 ? '의 내 몫(' + LS.share + '%) ' : ' ') + won(myOP) + '(세금 전)입니다. 실제로 내 통장에 옮긴 돈을 개인 가계부에 「사업소득」으로 적으시길 바랍니다(영업이익을 채워 두니 옮긴 금액으로 고쳐 저장).</p><div class="row"><a class="btn pri" href="/asset/book/?add=1&amp;qa=1&amp;kind=income&amp;cat=biz&amp;amt=' + myOP + '&amp;memo=' + encodeURIComponent((pnm + ' ' + (+S.month.slice(5, 7)) + '월 사업에서 받은 돈').slice(0, 80)) + '">가계부에 사업에서 받은 돈 적기</a></div></div>';
       }
+      /* 개인사업자가 본인 급여를 비용으로 적으면 이익이 줄고 가계부 수입과 두 번 잡힘(독립 검토 지적) — 알려 주기만 */
+      if (curP() && (curP().link_settings || {}).entity === 'sole' && (S.cats || []).some(function (c) { return c.kind !== 'revenue' && /대표\s*급여|사장\s*급여|내\s*월급|본인\s*급여|대표\s*인건비/.test(c.name || '') && t.by[c.id]; }))
+        html += '<div class="card" data-ds-new="2026-11-17"><h2>대표 급여 확인</h2><p class="sub">개인사업자는 대표 본인에게 준 돈이 비용이 아니라 「가져간 돈」입니다. 비용으로 적으면 이익이 줄어 보이고, 가계부 수입과 두 번 잡힐 수 있습니다. 정확한 처리는 세무 전문가와 확인하시길 바랍니다.</p></div>';
       if (canV('entry')) html += recentCard(rs[3] || []);
       html += fixedShareCard(t, pv) + rankCard(t) + surgeCard(t, pv);
       // 손익분기점

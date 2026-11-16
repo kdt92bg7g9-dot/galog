@@ -64,7 +64,12 @@ export async function loadBizLink(now = new Date()): Promise<BizLink[]> {
   }
 }
 
-/** 가계부에 옮겨 적을 때 쓰는 메모(이미 적었는지 알아보는 데도 씀) */
-export function bizMemo(name: string, month: string): string {
+/** 가계부에 옮겨 적을 때 쓰는 메모(이미 적었는지 알아보는 데도 씀).
+ *  개인사업자: 「사업장 N월 사업에서 받은 돈」(예전 판의 「N월 영업이익」도 같은 달로 봄) · 법인: 「사업장 N월 대표 급여」
+ *  같은 달에는 한 줄만 — 영업이익과 가져온 돈을 둘 다 수입으로 적어 두 번 잡히지 않게(독립 검토 지적) */
+export function bizMemo(name: string, month: string, corp = false): string {
+  return (name.slice(0, 40) + ' ' + Number(month.slice(5, 7)) + (corp ? '월 대표 급여' : '월 사업에서 받은 돈')).slice(0, 80);
+}
+export function bizMemoOld(name: string, month: string): string {
   return (name.slice(0, 40) + ' ' + Number(month.slice(5, 7)) + '월 영업이익').slice(0, 80);
 }
