@@ -934,7 +934,7 @@
   /* 가계부 연동 설정(2026-11-17 대표 지시): 사업 형태·과세 종류·부가세 포함 여부·내 몫 — 가계부의 「매출·손익 연동」 칸이 이 값으로 숫자를 바르게 보여 줍니다 */
   function linkCard(p) {
     var L = (p && p.link_settings) || {}, opt = function (v, cur, t) { return '<option value="' + v + '"' + (v === (cur || '') ? ' selected' : '') + '>' + t + '</option>'; };
-    if (!p || !('link_settings' in p)) return '';   /* 서버 준비(sql/1190) 전에는 숨김 */
+    if (!p || !('link_settings' in p)) return '';   /* 서버 준비(sql/1191) 전에는 숨김 */
     return '<div class="card" id="link-set" data-ds-new="2026-11-17"><h2>개인 가계부 연동</h2><p class="sub">가계부에서 이 사업장의 손익을 바르게 보여 드리기 위한 설정입니다. 기록은 바뀌지 않습니다.</p>' +
       '<div class="fld" style="margin-top:10px"><label for="ls-ent">사업 형태</label><select class="in" id="ls-ent">' + opt('', L.entity, '고르지 않음') + opt('sole', L.entity, '개인사업자') + opt('corp', L.entity, '법인') + '</select></div>' +
       '<div class="fld"><label for="ls-since">이 형태로 시작한 날 (선택)</label><input class="in" type="date" id="ls-since" value="' + esc(L.entity_since || '') + '"></div>' +

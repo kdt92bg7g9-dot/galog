@@ -7,7 +7,7 @@
 import { getSupabase } from './supabase/client';
 
 export type BizMonth = { month: string; R: number; C: number; F: number; V: number; OP: number };
-/** 매출·손익 「설정 → 개인 가계부 연동」 값(sql/1190). 고르지 않은 값은 비어 있음 */
+/** 매출·손익 「설정 → 개인 가계부 연동」 값(sql/1191). 고르지 않은 값은 비어 있음 */
 export type BizLinkSettings = { entity?: 'sole' | 'corp'; entity_since?: string; vat_kind?: 'general' | 'simple' | 'exempt'; vat_incl?: boolean; share?: number };
 /** 매출·손익 「세금 계산」에 이용자가 저장한 결과 중 종류마다 가장 최근 것(⑤ 세금 몫 — 참고) */
 export type BizTaxSaved = { kind: 'vat_general' | 'vat_simple' | 'income'; label: string; amount: number; savedAt: string };
@@ -30,7 +30,7 @@ export async function loadBizLink(now = new Date()): Promise<BizLink[]> {
     if (!me) return [];
     type Row = { id: string; name: string; link_settings?: BizLinkSettings };
     let pr: { data: Row[] | null; error: unknown } = await sb.from('biz_profiles').select('id,name,user_id,link_settings').eq('user_id', me).order('created_at');
-    if (pr.error) pr = await sb.from('biz_profiles').select('id,name,user_id').eq('user_id', me).order('created_at');   /* 설정 칸(sql/1190)이 아직 없는 서버 */
+    if (pr.error) pr = await sb.from('biz_profiles').select('id,name,user_id').eq('user_id', me).order('created_at');   /* 설정 칸(sql/1191)이 아직 없는 서버 */
     if (pr.error || !pr.data?.length) return [];
     const [m0, m1] = monthKeys(now);
     const from = m0 + '-01';

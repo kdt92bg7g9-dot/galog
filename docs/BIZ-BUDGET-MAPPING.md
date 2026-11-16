@@ -18,7 +18,7 @@
 | ⑧ | 매출 목표 | 계획 꼬리표, 세금 몫 뺀 값 | 다음 |
 | ⑨ | 순자산 | 계좌마다 장부 하나 · 법인은 지분 %, 가지급금은 빚 | 다음 |
 
-## 사업장 설정(sql/1190, link_settings)
+## 사업장 설정(sql/1191(처음 1190), link_settings)
 entity(sole/corp) · entity_since · vat_kind(general/simple/exempt) · vat_incl · share(1~100)
 다음에 더할 것(검토 지적): 결산 달 · 사업 통장이 가계부의 어느 계좌인지 · 3.3% 원천징수 대상 · 본인 4대보험(확인 필요)
 
