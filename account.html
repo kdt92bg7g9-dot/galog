@@ -196,10 +196,10 @@ body>.card{max-width:720px!important;width:100%;border-radius:22px!important;box
 <div class="card rise d2" id="mfa-card" style="display:none"></div>
 
 <div class="card rise d2" id="mship">
-  <h2>플랜</h2>
+  <h2>이용 중인 서비스</h2>
   <p class="sub" id="ms-sub">불러오고 있습니다</p>
   <div id="ms-ent" class="warn"></div>
-  <div class="row"><button class="primary" id="btn-plans">플랜 변경</button><button id="btn-console" style="display:none">DATASMITH ADMIN CONSOLE</button></div>
+  <div class="row"><button class="primary" id="btn-plans" data-ds-new="2026-11-16">서비스 고르기</button><button id="btn-console" style="display:none">DATASMITH ADMIN CONSOLE</button></div>
   <div id="ms-plans" style="display:none;margin-top:14px">
     <div id="ms-cards"></div>
     <div id="ms-svc-wrap" style="display:none"><p class="warn" style="margin-top:12px">7일 무료 이용 안내</p><div id="ms-svcs"></div></div>
@@ -216,7 +216,7 @@ body>.card{max-width:720px!important;width:100%;border-radius:22px!important;box
   <div style="height:6px;border:1px solid var(--hair);margin-top:12px" aria-hidden="true"><div id="st-bar" style="height:100%;width:0;background:var(--white);transition:width .4s"></div></div>
   <div id="st-list" style="margin-top:12px;font-size:12px;line-height:1.9;color:var(--mid)"></div>
   <p class="sub" id="st-note" style="margin-top:10px"></p>
-  <details id="st-plans"><summary>등급별 기본 용량 보기</summary><div id="st-plans-t"></div></details>
+  <details id="st-plans" hidden><summary>기본 용량 보기</summary><div id="st-plans-t"></div></details>
   <div id="st-req" style="display:none">
     <h2 style="font-size:14px">추가 용량 신청</h2>
     <p class="sub">기본 용량이 부족하면 사진·파일 용량을 더 신청할 수 있습니다. 결제는 아직 연결돼 있지 않아서, 신청하면 관리자가 확인한 뒤 반영해 드립니다.</p>
@@ -380,7 +380,7 @@ body>.card{max-width:720px!important;width:100%;border-radius:22px!important;box
       <label><input type="checkbox" value="idle"><span>자주 쓰지 않게 됐습니다</span></label>
       <label><input type="checkbox" value="other_app"><span>다른 방법으로 기록하기로 했습니다</span></label>
       <label><input type="checkbox" value="bug"><span>오류가 있거나 느립니다</span></label>
-      <label><input type="checkbox" value="price"><span>요금·플랜이 부담됩니다</span></label>
+      <label><input type="checkbox" value="price"><span>요금이 부담됩니다</span></label>
       <label><input type="checkbox" value="privacy"><span>개인정보가 걱정됩니다</span></label>
       <label><input type="checkbox" value="noti"><span>알림이 너무 많습니다</span></label>
       <label><input type="checkbox" value="rejoin"><span>새 계정으로 다시 가입하려고 합니다</span></label>
@@ -456,7 +456,7 @@ function finishCard(sb2){
   var w=document.getElementById('who');(w&&w.parentNode?w.parentNode:document.body).insertBefore(c,w||null);
   document.getElementById('fin-go').onclick=async function(){var b=this;b.disabled=true;var m=document.getElementById('fin-msg');m.className='msg';m.textContent='시작하고 있습니다';
     try{var r=await sb2.rpc('start_free_trial',{p_service:null});if(!r.error||/FREE_ALREADY_USED|MEMBERSHIP_EXISTS/.test(r.error.message||'')){m.textContent='시작했습니다. 홈으로 이동합니다';setTimeout(function(){location.replace('/?tour=1')},500);return}
-      m.className='msg bad';m.textContent='시작하지 못했습니다. 아래 「플랜」에서 다시 시도해 주시길 바랍니다.';b.disabled=false}catch(e){m.className='msg bad';m.textContent='시작하지 못했습니다. 잠시 뒤 다시 눌러 주시길 바랍니다.';b.disabled=false}};
+      m.className='msg bad';m.textContent='시작하지 못했습니다. 아래 「이용 중인 서비스」에서 다시 시도해 주시길 바랍니다.';b.disabled=false}catch(e){m.className='msg bad';m.textContent='시작하지 못했습니다. 잠시 뒤 다시 눌러 주시길 바랍니다.';b.disabled=false}};
 }
 $('btn-del').onclick=async function(){
   /* 탈퇴 이유는 하나 이상(대표 지시 2026-11-16) — 고르기 또는 직접 적기. 「기타」는 한 번 누르기로 충분하므로 탈퇴를 어렵게 하지 않음 */
@@ -565,7 +565,7 @@ $('btn-del').onclick=async function(){
 <footer style="margin-top:36px;font-size:11px;color:var(--mid);display:flex;gap:18px;align-items:center;flex-wrap:wrap" data-ds-links><a href="/brand.html" style="color:inherit">BI/CI 소개</a><a href="/policies/privacy.html" style="color:inherit">개인정보 처리방침</a><a href="/policies/terms.html" style="color:inherit">이용약관</a><a href="/policies/community.html" style="color:inherit">커뮤니티 정책</a><a href="/version.html" style="color:inherit">버전 관리</a><span style="letter-spacing:.1em">© DATASMITH</span></footer>
 <div class="ds-biz" style="margin-top:10px;font-size:11px;line-height:1.8;color:var(--mid);word-break:keep-all">이메일 : <a href="mailto:admin@datasmith.co.kr?subject=%5BDATASMITH%20%EB%AC%B8%EC%9D%98%5D&amp;body=%EB%AC%B8%EC%9D%98%20%EB%82%B4%EC%9A%A9%EC%9D%84%20%EC%A0%81%EC%96%B4%20%EC%A3%BC%EC%84%B8%EC%9A%94.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EC%9D%B4%EC%9A%A9%20%EC%A4%91%EC%9D%B8%20%EC%84%9C%EB%B9%84%EC%8A%A4%3A%20" style="color:inherit!important;text-decoration:underline;font:inherit!important;display:inline!important;padding:0!important;margin:0!important;min-height:0!important;width:auto!important;border:0!important;letter-spacing:inherit!important">admin@datasmith.co.kr</a><br>대표자 : 현기범<b style="display:block;margin-top:.8em;font-weight:700;color:var(--white,var(--ink,#F4F3EF))">DATASMITH는 현재 베타 서비스로 무료 제공 중이며, 사업자등록·통신판매업 신고를 마치면 사업자 정보를 이곳에 기재합니다.</b></div>
 <script src="/ds-mfa.js?v=f9b187121a"></script>
-<script src="/membership-ui.js?v=d0a1af0455"></script>
+<script src="/membership-ui.js?v=d71f3a54f1"></script>
 <script>
 (function(){
   
@@ -573,25 +573,25 @@ $('btn-del').onclick=async function(){
   var curTier=null;
   var sb2=(function(){try{return window.__dsSb||(window.__dsSb=window.supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co','sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-'))}catch(e){return null}})();
   function mmsg(t,ok){var e=$('ms-msg');if(e){e.textContent=t;e.className='msg '+(ok?'ok':'bad');e.style.display='block'}}
-  var TIER_LABEL={free:'입문',plus:'견습',premium:'숙련',elite:'달인',master:'명장',business:'Business',super:'장인'};
   var SVC_LABEL={asset:'가계부 (Asset)',pet:'반려동물 (Pet)',cv:'이력서 (CV)',workout:'운동 (Workout)',envelope:'경조사 (Envelope)',business:'매출·손익 (Business)'};
   async function loadMembership(){
     try{
       var r=await sb2.rpc('my_membership');
-      if(r&&r.error){$('ms-sub').textContent='플랜 정보를 불러오지 못했습니다. 새로고침해 주시길 바랍니다. ('+r.error.message+')';return null}
+      if(r&&r.error){$('ms-sub').textContent='이용 정보를 불러오지 못했습니다. 새로고침해 주시길 바랍니다. ('+r.error.message+')';return null}
       var m=(r&&r.data)||null;
       var ent=await sb2.rpc('my_entitlements');
       if(ent&&ent.error){$('ms-sub').textContent='이용 권한을 불러오지 못했습니다. 새로고침해 주시길 바랍니다. ('+ent.error.message+')';return m}
       var es=Array.isArray(ent&&ent.data)?ent.data:[];
       var lines=es.map(function(e2){
-        var t2=(e2.source==='free7'?'7일 무료 체험':'플랜 이용');
+        var t2=(e2.source==='free7'?'7일 무료 체험':'고른 서비스');
         if(e2.expires_at){var d=Math.ceil((new Date(e2.expires_at)-Date.now())/864e5);t2+=' · 남은 '+d+'일'}
         return '<div class="ms-chip"><b>'+(SVC_LABEL[e2.service_key]||String(e2.service_key).replace(/[<>&]/g,''))+'</b><span>'+t2+'</span></div>';
       });
+      var nOn=es.filter(function(e2){return !e2.expires_at||new Date(e2.expires_at)>Date.now()}).length;
       $('ms-sub').textContent = m
-        ? (TIER_LABEL[m.tier]||m.tier)
+        ? (m.tier==='free'?'7일 체험':(m.tier==='master'||m.tier==='super')?'모든 서비스':('서비스 '+nOn+'개 이용 중'))
           + (m.status==='grandfathered'?' · 기존 이용자':m.status==='canceled'?' · 해지됨':'')
-        : '이용 중인 플랜이 없습니다';
+        : '이용 중인 서비스가 없습니다';
       /* Business 패밀리(메일 초대로 시작한 계정): 공식 플랜이 아니라 표시만 다릅니다. 서버 규칙이 없으면 건너뜁니다. */
       try{
         var fq=await sb2.rpc('biz_family_state'),fs=(fq&&!fq.error&&fq.data)||null;
@@ -601,9 +601,9 @@ $('btn-del').onclick=async function(){
             $('ms-sub').textContent='Business Family';
             lines.unshift('<div class="ms-chip"><b>Business</b><span>초대받은 사업장만 이용</span></div>');
             if(bp)bp.textContent='통합 계정으로 전환';
-            if(!$('ms-fam')){var fn=document.createElement('p');fn.id='ms-fam';fn.className='warn';fn.style.marginTop='8px';fn.textContent='다른 서비스도 쓰려면 「통합 계정으로 전환」에서 플랜을 골라 주시길 바랍니다. 초대받은 사업장은 그대로 이용합니다.';$('ms-ent').parentNode.insertBefore(fn,$('ms-ent').nextSibling)}
+            if(!$('ms-fam')){var fn=document.createElement('p');fn.id='ms-fam';fn.className='warn';fn.style.marginTop='8px';fn.textContent='다른 서비스도 쓰려면 「통합 계정으로 전환」에서 쓸 서비스를 골라 주시길 바랍니다. 초대받은 사업장은 그대로 이용합니다.';$('ms-ent').parentNode.insertBefore(fn,$('ms-ent').nextSibling)}
           }else if(m&&fs.origin){
-            $('ms-sub').textContent=$('ms-sub').textContent.replace(/^(\S+)/,'$1 (/Business Family)');
+            $('ms-sub').textContent=$('ms-sub').textContent+' (Business Family)';
             var of=$('ms-fam');if(of)of.remove();
           }
         }
@@ -611,7 +611,7 @@ $('btn-del').onclick=async function(){
       $('ms-ent').innerHTML=((m&&m.status==='grandfathered')?'<div class="ms-chip ms-all"><b>모든 서비스 이용</b><span>기존 이용자 혜택</span></div>':'')+lines.join('');
       return m;
     }catch(e){
-      $('ms-sub').textContent='플랜 정보를 불러오지 못했습니다. 네트워크 상태를 확인하고 새로고침해 주시길 바랍니다.';
+      $('ms-sub').textContent='이용 정보를 불러오지 못했습니다. 네트워크 상태를 확인하고 새로고침해 주시길 바랍니다.';
       return null;
     }
   }
@@ -627,14 +627,14 @@ $('btn-del').onclick=async function(){
         window.__msPlan='free';
         $('ms-svc-wrap').style.display='block';
         window.__msSvcGet=null;
-        $('ms-svcs').innerHTML='<div style="margin-top:8px;padding:12px 14px;border:1px solid var(--hair2);border-radius:12px;font-size:13px;line-height:1.7">Asset · Pet · CV · Workout 등 <b>Business를 제외한 모든 서비스</b>를 <b>7일 동안</b> 이용할 수 있습니다. (계정당 1회)</div>';
+        $('ms-svcs').innerHTML='<div style="margin-top:8px;padding:12px 14px;border:1px solid var(--hair2);border-radius:12px;font-size:13px;line-height:1.7"><b>모든 서비스</b>를 <b>7일 동안</b> 써 볼 수 있습니다. (계정당 1번)</div>';
         $('btn-free-start').style.display='';
       } else openRedeem(k);
     }});
   }
   $('btn-console').onclick=function(){location.href='/admin-console.html'};
   $('btn-plans').onclick=function(){
-    if(!M){mmsg('플랜 화면을 불러오지 못했습니다. 새로고침해 주시길 바랍니다.',false);return}
+    if(!M){mmsg('서비스 고르기 화면을 불러오지 못했습니다. 새로고침해 주시길 바랍니다.',false);return}
     var w=$('ms-plans');var open=w.style.display==='none';
     w.style.display=open?'block':'none';
     if(open){$('ms-redeem').style.display='none';renderPlans();}
@@ -642,7 +642,7 @@ $('btn-del').onclick=async function(){
   $('btn-free-start').onclick=async function(){
     try{
       var r=await sb2.rpc('start_free_trial',{p_service:null});
-      if(r.error){mmsg(r.error.message==='FREE_ALREADY_USED'?'무료 이용은 계정당 1번만 쓸 수 있습니다. 유료 플랜은 이용 코드로 시작할 수 있습니다.':((M&&M.ERR&&M.ERR[r.error.message])||('무료 이용을 시작하지 못했습니다 — '+r.error.message)),false);return}
+      if(r.error){mmsg(r.error.message==='FREE_ALREADY_USED'?'무료 체험은 계정당 1번만 쓸 수 있습니다. 이용 코드가 있으면 쓸 서비스를 골라 시작할 수 있습니다.':((M&&M.ERR&&M.ERR[r.error.message])||('무료 이용을 시작하지 못했습니다 — '+r.error.message)),false);return}
       mmsg('7일 무료 이용이 시작됐습니다. 만료일: '+new Date(r.data.expires_at).toLocaleDateString('ko-KR').replace(/\. /g, '.').replace(/\.$/, ''),true);
       loadMembership();
     }catch(e){mmsg('요청을 처리하지 못했습니다. 잠시 뒤 다시 시도해 주시길 바랍니다.',false)}
@@ -654,7 +654,7 @@ $('btn-del').onclick=async function(){
         if(!r||r.error||!r.data)return;   // 용량 SQL(1035) 적용 전에는 카드를 숨겨 둡니다
         var d=r.data,c=document.getElementById('storage');if(!c||!d.file||!d.db)return;c.style.display='';
         function pool(x){return fmt(x.used)+' / '+fmt(x.quota)+' ('+Math.min(100,x.pct)+'%)'}
-        document.getElementById('st-sub').textContent=d.tier_label+' 등급 · 사진·파일 '+pool(d.file)+' · 기록 데이터 '+pool(d.db);
+        document.getElementById('st-sub').textContent='사진·파일 '+pool(d.file)+' · 기록 데이터 '+pool(d.db);
         document.getElementById('st-bar').style.width=Math.min(100,Math.max(d.file.pct,d.db.pct))+'%';
         document.getElementById('st-list').innerHTML=(d.items||[]).filter(function(x){return x.bytes>0}).map(function(x){return '<div style="display:flex;justify-content:space-between;gap:12px"><span>'+String(x.label).replace(/[<>&]/g,'')+'</span><span>'+fmt(x.bytes)+'</span></div>'}).join('')||'아직 저장된 사진·파일이 없습니다.';
         if(window.DS_storageExtras)window.DS_storageExtras(d);
@@ -720,7 +720,7 @@ $('btn-del').onclick=async function(){
           /* 가입 때 입력한 이용 코드를 지금 적용(코드는 사용 후 기기에서 삭제됨) */
           try{
             var r2=await sb2.rpc('redeem_code',{p_code:pend.code,p_services:(pend.services&&pend.services.length)?pend.services:null});
-            if(!r2.error){mmsg(wel+'플랜이 시작됐습니다.',true);goHome=true}
+            if(!r2.error){mmsg(wel+'고른 서비스로 시작했습니다.',true);goHome=true}
             else{mmsg(wel+((M&&M.ERR&&M.ERR[r2.error.message])||'코드를 적용하지 못했습니다. 아래에서 다시 입력해 주시길 바랍니다.'),false);openRedeem(pend.plan)}
           }catch(e){openRedeem(pend.plan)}
         } else openRedeem(pend.plan);
@@ -731,7 +731,7 @@ $('btn-del').onclick=async function(){
       /* 가입이 끝나면 곧장 홈으로 이동해 튜토리얼 시작(클릭 수 줄이기) — 실패한 경우는 이 화면에 남아 안내 */
       if(pend&&goHome){setTimeout(function(){location.replace('/?tour=1')},700);return}
       if(window.DS_MEMBERSHIP)loadMembership().then(function(m){curTier=m?m.tier:null;if(location.hash==='#plans'&&M){$('btn-plans').click();try{$('ms-plans').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}}});
-      else $('ms-sub').textContent='플랜 화면을 불러오지 못했습니다. 새로고침해 주시길 바랍니다.';
+      else $('ms-sub').textContent='서비스 고르기 화면을 불러오지 못했습니다. 새로고침해 주시길 바랍니다.';
     }catch(e){mmsg('문제가 생겼습니다. 새로고침해 주시길 바랍니다. ('+e.message+')',false)}
   })();
 })();

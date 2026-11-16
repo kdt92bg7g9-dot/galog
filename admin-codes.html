@@ -110,13 +110,15 @@ code.cd{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malg
     <div class="card">
       <h2>코드 생성</h2>
       <div class="grid2">
-        <div><label>플랜 등급</label>
-          <select id="gen-tier">
-            <option value="plus">견습 — 서비스 일부 선택 (서비스 수에 비례)</option>
-            <option value="premium">숙련 — 서비스 더 많이 선택 (서비스 수에 비례)</option>
-            <option value="elite">달인 — 서비스 수−1개 선택 (Business 제외)</option>
-            <option value="master">명장 — 전체 서비스 (Business 제외)</option>
-            <option value="business">Business — Business 전용 별도 등급</option>
+        <div><label>쓸 수 있는 서비스 개수 (v3.54.0 서비스 골라 쓰기)</label>
+          <select id="gen-tier" data-ds-new="2026-11-16">
+            <option value="n1">서비스 1개 — 이용자가 1개 고름</option>
+            <option value="n2" selected>서비스 2개 — 이용자가 2개 고름</option>
+            <option value="n3">서비스 3개 — 이용자가 3개 고름</option>
+            <option value="n4">서비스 4개 — 이용자가 4개 고름</option>
+            <option value="n5">서비스 5개 — 이용자가 5개 고름</option>
+            <option value="master">모든 서비스 — 고르지 않음</option>
+            <option value="business">매출·손익만 — 고르지 않음</option>
           </select></div>
         <div><label>사용 가능 횟수</label><input type="number" id="gen-max" value="1" min="1" max="9999"></div>
         <div><label>이용 가능 기간(일) — 비우면 기간 무제한</label><input type="number" id="gen-days" placeholder="예: 30" min="1"></div>
@@ -135,12 +137,12 @@ code.cd{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malg
       <div class="toolbar">
         <input type="text" id="q-code" placeholder="코드 또는 사용자 이메일 검색">
         <select id="q-tier">
-          <option value="">전체 등급</option>
-          <option value="plus">견습</option>
-          <option value="premium">숙련</option>
-          <option value="elite">달인</option>
-          <option value="master">명장</option>
-          <option value="business">Business</option>
+          <option value="">전체</option>
+          <option value="plus">개수형(작음)</option>
+          <option value="premium">개수형(중간)</option>
+          <option value="elite">개수형(큼)</option>
+          <option value="master">모든 서비스</option>
+          <option value="business">매출·손익만</option>
         </select>
         <select id="q-status">
           <option value="">전체 상태</option>
@@ -196,9 +198,9 @@ function copy(t){
 }
 
 var RV={tab:'p',rows:[],pending:0};
-var RVWHY={tier:'달인 이상 요청',repeat:'같은 이메일 재요청',no_record:'체험 중 기록 없음'};
+var RVWHY={tier:'자동 발급 개수보다 많음',repeat:'같은 이메일 재요청',no_record:'체험 중 기록 없음'};
 var RVST={pending:'대기',approved:'승인',rejected:'철회',revoked:'승인 취소'};
-var RVTIER={plus:'견습',premium:'숙련',elite:'달인',master:'명장'};
+var RVTIER={plus:'개수형',premium:'개수형',elite:'개수형',master:'모든 서비스'};
 var RVSVC={workout:'Workout',cv:'CV',pet:'Pet',asset:'Asset',envelope:'Envelope',business:'Business'};
 function rvEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function rvDt(x){if(!x)return '—';var d=new Date(x);return d.toLocaleDateString('ko-KR')+' '+d.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}
@@ -219,10 +221,10 @@ function renderReview(){
   if(!rows.length){$('rv-list').innerHTML='<p class="sub" style="margin:10px 0 0">'+(RV.tab==='p'?'기다리는 요청이 없습니다.':'처리한 내역이 없습니다.')+'</p>';return}
   $('rv-list').innerHTML=rows.map(function(x){
     var h='<div class="rv-item" data-id="'+rvEsc(x.id)+'"><div class="t">'+rvEsc(x.email_mask||('계정 '+x.anon))+' <span class="why">'+rvEsc(RVWHY[x.reason]||'확인 필요')+'</span>'+(x.status!=='pending'?' <span class="why">'+rvEsc(RVST[x.status])+'</span>':'')+'</div>'
-      +'<div class="m">요청 '+rvEsc(rvDt(x.requested_at))+' · 요청 서비스 '+rvEsc(rvSvc(x.services))+' ('+x.n_services+'개 → '+rvEsc(RVTIER[x.req_tier]||'—')+')<br>체험 중 기록 저장 '+x.record_days+'일 · 체험 중 쓴 서비스 '+rvEsc(rvSvc(x.used_services))+' · 계정 '+rvEsc(x.anon)+'<br>체험 중 서비스별 이용 '+rvUse(x.usage)
+      +'<div class="m">요청 '+rvEsc(rvDt(x.requested_at))+' · 요청 서비스 '+rvEsc(rvSvc(x.services))+' ('+x.n_services+'개 → '+rvEsc(x.n_services+'개')+')<br>체험 중 기록 저장 '+x.record_days+'일 · 체험 중 쓴 서비스 '+rvEsc(rvSvc(x.used_services))+' · 계정 '+rvEsc(x.anon)+'<br>체험 중 서비스별 이용 '+rvUse(x.usage)
       +(x.status!=='pending'?'<br>처리 '+rvEsc(rvDt(x.decided_at))+(x.issued_tier?' · 발급 '+rvEsc(RVTIER[x.issued_tier]||x.issued_tier):'')+(x.redeemed?' · 이미 적용됨':'')+(x.note?' · 사유: '+rvEsc(x.note):''):'')+'</div>';
     if(x.status==='pending'){
-      h+='<div class="act"><select class="rv-tier" aria-label="발급 등급">'+['plus','premium','elite','master'].map(function(k){return '<option value="'+k+'"'+(k===x.req_tier?' selected':'')+'>'+RVTIER[k]+'</option>'}).join('')+'</select>'
+      h+='<div class="act"><select class="rv-tier" aria-label="발급 범위"><option value="">요청한 서비스 '+x.n_services+'개 그대로</option><option value="master">모든 서비스</option></select>'
         +'<input type="text" class="rv-note" maxlength="200" placeholder="이용자에게 보일 메모 (철회할 때 사유 · 선택)">'
         +'<button type="button" class="primary" data-rv="approve">승인</button><button type="button" data-rv="reject">철회</button></div>';
     }else if(x.status==='rejected'){
@@ -299,7 +301,7 @@ function render(){
     var usesM = (c.users||[]).map(function(u){ return '<div class="uses">'+(u.email||'—')+' · '+fmtDate(u.used_at)+'</div>'; }).join('') || '';
     return '<div class="mcard">'
       + '<div class="mrow"><code class="cd">'+c.code+'</code><span class="badge '+s2+'">'+STATE_KO[s2]+'</span></div>'
-      + '<div style="margin-top:8px"><span class="uses">'+c.tier.toUpperCase()+' · '+(c.duration_days?('이용 '+c.duration_days+'일'):'기간 무제한')+' · 사용 '+c.used_count+' / '+c.max_uses+' · 발급 '+fmtDate(c.created_at)+'</span></div>'
+      + '<div style="margin-top:8px"><span class="uses">'+(c.svc_count?'서비스 '+c.svc_count+'개':c.tier==='master'?'모든 서비스':c.tier==='business'?'매출·손익':c.tier.toUpperCase())+' · '+(c.duration_days?('이용 '+c.duration_days+'일'):'기간 무제한')+' · 사용 '+c.used_count+' / '+c.max_uses+' · 발급 '+fmtDate(c.created_at)+'</span></div>'
       + (usesM?('<div style="margin-top:8px"><span class="mlabel">사용자</span>'+usesM+'</div>'):'')
       + '<div class="mrow" style="margin-top:12px"><button class="mbtn2" data-copy="'+c.code+'">복사</button><button class="mbtn2" data-tog="'+c.id+'" data-to="'+(c.status==='active'?'revoked':'active')+'">'+(c.status==='active'?'비활성화':'다시 활성화')+'</button><button class="mbtn2" data-del="'+c.id+'">폐기(삭제)</button></div>'
       + '</div>';
@@ -311,7 +313,7 @@ function render(){
     }).join('') || '<span class="uses">아직 사용 기록이 없습니다</span>';
     return '<tr>'
       + '<td><code class="cd">'+c.code+'</code><br><button class="linkbtn" data-copy="'+c.code+'">복사</button></td>'
-      + '<td class="lvp-hide-m">'+c.tier.toUpperCase()+(c.duration_days?'<br><span class="uses">이용 '+c.duration_days+'일</span>':'<br><span class="uses">기간 무제한</span>')+'</td>'
+      + '<td class="lvp-hide-m">'+(c.svc_count?'서비스 '+c.svc_count+'개':c.tier==='master'?'모든 서비스':c.tier==='business'?'매출·손익':c.tier.toUpperCase())+(c.duration_days?'<br><span class="uses">이용 '+c.duration_days+'일</span>':'<br><span class="uses">기간 무제한</span>')+'</td>'
       + '<td>'+fmtDate(c.created_at)+'</td>'
       + '<td class="lvp-hide-m">'+(c.expires_at?fmtDate(c.expires_at):'—')+'</td>'
       + '<td>'+c.used_count+' / '+c.max_uses+'</td>'
@@ -361,7 +363,7 @@ $('gen-btn').onclick = async function(){
     while(!ok && tries<5){
       tries++;
       var code=randCode();
-      var r=await sb.rpc('admin_create_code',{p_code:code,p_tier:tier,p_max_uses:maxU,p_duration_days:days,p_expires_at:exp,p_note:note});
+      var nm=/^n(\d)$/.exec(tier),r=await sb.rpc('admin_create_code',{p_code:code,p_tier:nm?'plus':tier,p_max_uses:maxU,p_duration_days:days,p_expires_at:exp,p_note:note,p_svc_count:nm?+nm[1]:null});
       if(r.error){ if(r.error.message==='DUPLICATE_CODE') continue; msg.className='msg bad'; msg.textContent='생성하지 못했습니다 — '+r.error.message; btn.disabled=false; return; }
       made.push(code); ok=true;
     }

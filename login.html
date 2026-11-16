@@ -232,21 +232,21 @@ button.primary{border-radius:999px!important;letter-spacing:0!important;text-ind
         <div id="form-up" class="hidden">
           <div id="up-closed" class="hidden" role="alert" style="border:1px solid var(--hair2);padding:16px;margin-bottom:14px;line-height:1.85;font-size:13px"></div>
           <form id="f-up">
-            <div id="su-steps" style="font-size:11px;letter-spacing:.14em;color:var(--mid);font-weight:700;margin-bottom:4px">STEP 1 / 3 · 플랜 선택</div>
+            <div id="su-steps" style="font-size:11px;letter-spacing:.14em;color:var(--mid);font-weight:700;margin-bottom:4px">STEP 1 / 3 · 시작 방법</div>
             <div id="su-s1">
-              <label>플랜 선택</label>
-              <div id="up-plans"></div>
+              <label>시작 방법</label>
+              <div id="up-plans" data-ds-new="2026-11-16"></div>
               <button class="primary" type="button" id="su-next1">다음</button>
             </div>
             <div id="su-s2" style="display:none">
-              <button type="button" class="su-back" data-back="1">← 플랜 다시 선택</button>
+              <button type="button" class="su-back" data-back="1">← 시작 방법 다시 고르기</button>
               <div id="up-paid-note" class="note" style="border:1px solid var(--hair);padding:10px 12px;margin-top:6px"></div>
-              <div id="up-svc-wrap" style="display:none"><label id="su-svc-label">이용할 서비스 선택</label><div id="up-svcs"></div></div>
               <div id="su-code-wrap" style="display:none">
                 <label>이용 코드</label>
                 <input type="text" id="su-code" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" autocapitalize="characters">
                 <p class="note" style="margin-top:8px">이용 코드가 필요하십니까? <a href="mailto:admin@datasmith.co.kr?subject=%5B%EC%9D%B4%EC%9A%A9%20%EC%BD%94%EB%93%9C%20%EB%AC%B8%EC%9D%98%5D&amp;body=%EC%9D%B4%EC%9A%A9%20%EC%BD%94%EB%93%9C%28%EB%A9%A4%EB%B2%84%EC%8B%AD%29%20%EA%B4%80%EB%A0%A8%20%EB%AC%B8%EC%9D%98%EC%9E%85%EB%8B%88%EB%8B%A4.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EC%9D%B4%EC%9A%A9%ED%95%98%EB%A0%A4%EB%8A%94%20%EC%84%9C%EB%B9%84%EC%8A%A4%C2%B7%EB%93%B1%EA%B8%89%3A%20%0A%E2%80%94%20%EB%AC%B8%EC%9D%98%20%EB%82%B4%EC%9A%A9%3A%20">관리팀</a>에 문의해 주시길 바랍니다.</p>
               </div>
+              <div id="up-svc-wrap" style="display:none"><label id="su-svc-label">쓸 서비스 고르기</label><div id="up-svcs"></div></div>
               <button class="primary" type="button" id="su-next2">다음</button>
             </div>
             <div id="su-s3" style="display:none">
@@ -282,7 +282,7 @@ button.primary{border-radius:999px!important;letter-spacing:0!important;text-ind
                 </div>
                 <button class="primary" type="submit" id="up-btn">계정 생성하기</button>
               </div>
-              <p class="note" id="up-note">가입하면 입력한 이메일로 확인 메일을 보냅니다. 이메일 인증을 마치면 선택한 플랜을 쓸 수 있습니다.</p>
+              <p class="note" id="up-note">가입하면 입력한 이메일로 확인 메일을 보냅니다. 이메일 인증을 마치면 바로 쓸 수 있습니다.</p>
             </div>
             <div id="su-done" style="display:none"></div>
           </form>
@@ -335,11 +335,11 @@ function applySignupClosed(reason){
 /* 홈페이지 조건 설정: 신규 가입 차단 여부(조회 실패·SQL 미적용이면 막지 않음) */
 (async function(){try{var r=await sb.rpc('site_controls_get');var l=(r&&!r.error&&Array.isArray(r.data))?r.data:[];for(var i=0;i<l.length;i++){if(l[i]&&l[i].key==='signup'&&l[i].blocked){applySignupClosed(l[i].reason);break}}}catch(e){}})();
 var PL=null,upStep=1,upPrepPlan=null;
-var NEEDSVC={get free(){return 0},get plus(){return PL&&PL.PLANS.plus.svc||1},get premium(){return PL&&PL.PLANS.premium.svc||2},get elite(){return PL&&PL.PLANS.elite.svc||3},master:0,business:0,super:0};
+var upInfo=null;   /* 이용 코드 확인 결과(서비스 개수) — v3.54.0 서비스 골라 쓰기 */
 window.__upSvcSel=[];window.__upCode=null;
 function suShow(n){
   ['su-s1','su-s2','su-s3'].forEach(function(id,k){$(id).style.display=(k+1===n)?'block':'none'});
-  var t=['플랜 선택',(window.__upPlan==='free'?'무료 이용 확인':'서비스·코드 확인'),'가입 방법 선택'][n-1];
+  var t=['시작 방법',(window.__upPlan==='free'?'무료 이용 확인':'이용 코드·서비스'),'가입 방법 선택'][n-1];
   $('su-steps').textContent='STEP '+n+' / 3 · '+t;
   upStep=n;msg.className='msg';
   try{window.scrollTo({top:$('su-steps').getBoundingClientRect().top+window.pageYOffset-90,behavior:'smooth'})}catch(e){}
@@ -347,7 +347,7 @@ function suShow(n){
 function upRender(){
   if(!window.DS_MEMBERSHIP)return;
   PL=window.DS_MEMBERSHIP;
-  PL.renderPlanCards(document.getElementById('up-plans'),{style:'tier',currentTier:null,onPick:function(k){window.__upPlan=k}});
+  PL.renderPlanCards(document.getElementById('up-plans'),{currentTier:null,onPick:function(k){window.__upPlan=k}});
 }
 if(window.DS_MEMBERSHIP)upRender();else window.addEventListener('load',upRender);
 /* 추천 코드(2026-11-15 대표 지시, SQL 1163): ?ref= 로 들어오면 미리 채우고, 가입 방법을 누르는 순간 이 기기에 잠깐 기억해 두었다가 로그인되면 한 번 적용합니다 */
@@ -357,14 +357,14 @@ async function claimRef(){var v=null;try{v=localStorage.getItem('ds.ref')}catch(
   try{var r=await Promise.race([sb.rpc('ds_referral_claim',{p_code:v}),new Promise(function(res){setTimeout(function(){res(null)},3000)})]);var d=r&&r.data;
     if(d&&(d.ok||/done|self|late|nocode/.test(d.why||''))){localStorage.removeItem('ds.ref');if(d.ok)sessionStorage.setItem('ds.ref.ok','1');}}catch(e){}}
 function suPrep(){
-  var k=window.__upPlan,p=PL.PLANS[k],need=NEEDSVC[k];
-  if(upPrepPlan===k)return;upPrepPlan=k;
-  $('up-paid-note').innerHTML='선택한 플랜: <b>'+p.name+'</b> — '+p.desc;
-  $('up-svc-wrap').style.display=need?'block':'none';
-  window.__upSvcGet=need?PL.renderServicePicker($('up-svcs'),{max:need,selected:[]}).get:null;
+  var k=window.__upPlan;
+  if(upPrepPlan===k)return;upPrepPlan=k;upInfo=null;window.__upSvcGet=null;
+  $('up-paid-note').innerHTML=k==='free'?'<b>7일 동안 모두 써 보기</b> — 모든 서비스를 7일 동안 무료로 써 봅니다(계정당 1번).':'<b>필요한 것만 골라 쓰기</b> — 이용 코드를 넣으면 쓸 수 있는 서비스 개수를 알려 드립니다.';
+  $('up-svc-wrap').style.display='none';$('up-svcs').innerHTML='';
   $('su-code-wrap').style.display=k==='free'?'none':'block';
   $('su-code').value='';window.__upCode=null;
 }
+(function(){var c=document.getElementById('su-code');if(c)c.addEventListener('input',function(){if(upInfo){upInfo=null;window.__upSvcGet=null;$('up-svc-wrap').style.display='none';$('up-svcs').innerHTML=''}})})();
 /* 가입 단계 줄이기(대표 지시 2026-11-15 — 가입 당일만 오고 안 오는 문제): 회원가입을 누르면 플랜·서비스 고르기를 건너뛰고
    바로 「7일 무료 체험」 가입 방법 화면으로. 이용 코드가 있는 분만 「플랜 고르기」로 갑니다. */
 var upQuickDone=false;
@@ -372,15 +372,15 @@ function upQuick(){
   if(upQuickDone||FAMILY||SIGNUP_CLOSED||window.__upPlan||upStep!==1)return;
   if(!PL){if(window.DS_MEMBERSHIP)upRender();if(!PL){setTimeout(upQuick,150);return}}
   upQuickDone=true;window.__upPlan='free';suPrep();window.__upSvcSel=[];window.__upCode=null;
-  $('su-summary').innerHTML='<b>7일 무료 체험</b>으로 시작합니다. 가입하면 Business를 제외한 모든 서비스를 바로 쓸 수 있습니다.<br><button type="button" id="su-havecode" data-ds-new="2026-11-15" style="font:inherit;font-size:12px;color:var(--white);background:none;border:0;padding:6px 0 0;text-decoration:underline;text-underline-offset:3px;cursor:pointer">이용 코드가 있으신가요? 플랜 고르기</button>';
+  $('su-summary').innerHTML='<b>7일 무료 체험</b>으로 시작합니다. 가입하면 모든 서비스를 7일 동안 바로 쓸 수 있습니다.<br><button type="button" id="su-havecode" data-ds-new="2026-11-15" style="font:inherit;font-size:12px;color:var(--white);background:none;border:0;padding:6px 0 0;text-decoration:underline;text-underline-offset:3px;cursor:pointer">이용 코드가 있으신가요? 필요한 것만 골라 쓰기</button>';
   $('su-havecode').onclick=function(){window.__upPlan=null;upPrepPlan=null;var bk=document.querySelector('#su-s3 .su-back');if(bk)bk.style.display='';suShow(1)};
   suShow(3);$('su-steps').textContent='무료 체험 가입';
   var bk=document.querySelector('#su-s3 .su-back');if(bk)bk.style.display='none';
 }
 $('su-next1').onclick=function(){
   if(SIGNUP_CLOSED){say('현재는 가입 가능 기간이 아닙니다. 자세한 내용은 관리팀에 문의해 주시길 바랍니다.',false);return}
-  if(!window.__upPlan){say('플랜을 골라 주시길 바랍니다.',false);return}
-  if(!PL){say('플랜 정보를 불러오고 있습니다. 잠시 뒤 다시 눌러 주시길 바랍니다.',false);return}
+  if(!window.__upPlan){say('시작 방법을 골라 주시길 바랍니다.',false);return}
+  if(!PL){say('불러오고 있습니다. 잠시 뒤 다시 눌러 주시길 바랍니다.',false);return}
   suPrep();suShow(2);
 };
 document.querySelectorAll('.su-back').forEach(function(b){
@@ -388,35 +388,36 @@ document.querySelectorAll('.su-back').forEach(function(b){
   b.onclick=function(){suShow(parseInt(b.getAttribute('data-back'),10))};
 });
 $('su-next2').onclick=async function(){
-  var k=window.__upPlan,need=NEEDSVC[k];
-  var svc=window.__upSvcGet?window.__upSvcGet():[];
-  if(need&&svc.length!==need){say(need===1?'이용할 서비스를 1개 골라 주시길 바랍니다.':'이용할 서비스를 '+need+'개 골라 주시길 바랍니다.',false);return}
-  window.__upCode=null;var unchecked=false;
+  var k=window.__upPlan;window.__upCode=null;var svc=[];
   if(k!=='free'){
     var code=$('su-code').value.trim();
-    if(!code){say('이용 코드를 입력해 주시길 바랍니다.',false);return}
-    var bt=$('su-next2');bt.disabled=true;say('코드를 확인하고 있습니다',true);
-    var r;try{r=await sb.rpc('redeem_code_check',{p_code:code,p_tier:k})}catch(e){r={error:{message:String(e)}}}
-    bt.disabled=false;
-    if(r.error){
-      /* 코드 확인 기능을 쓸 수 없으면 절대 통과시키지 않음(유효한 코드만 다음 단계로) */
-      if(/could not find|does not exist|schema cache|PGRST202/i.test(r.error.message||''))say('이용 코드 확인 기능이 아직 준비되지 않아 유료 플랜 가입을 할 수 없습니다. 관리팀에 문의해 주시길 바랍니다.',false);
-      else say('코드를 확인하지 못했습니다. 잠시 뒤 다시 시도해 주시길 바랍니다.',false);
-      return;
-    }else{
+    if(!code){say('이용 코드를 넣어 주시길 바랍니다.',false);return}
+    if(!upInfo){
+      var bt=$('su-next2');bt.disabled=true;say('코드를 확인하고 있습니다',true);
+      var r;try{r=await sb.rpc('redeem_code_info',{p_code:code})}catch(e){r={error:{message:String(e)}}}
+      bt.disabled=false;
+      if(r.error){say('코드를 확인하지 못했습니다. 잠시 뒤 다시 시도해 주시길 바랍니다.',false);return}
       var d=r.data||{};
-      if(!d.ok){say(d.reason==='TIER_MISMATCH'?'선택한 플랜과 맞지 않는 코드입니다. 플랜을 다시 고르거나 다른 코드를 입력해 주시길 바랍니다.':(PL.ERR[d.reason]||'쓸 수 없는 코드입니다. 입력한 코드를 다시 확인해 주시길 바랍니다.'),false);return}
+      if(!d.ok){say(PL.ERR[d.reason]||'쓸 수 없는 코드입니다. 입력한 코드를 다시 확인해 주시길 바랍니다.',false);return}
+      upInfo=d;
+      if(d.count){
+        $('up-svc-wrap').style.display='block';
+        window.__upSvcGet=PL.renderServicePicker($('up-svcs'),{max:d.count,selected:[]}).get;
+        say('이 코드로 서비스 '+d.count+'개를 쓸 수 있습니다. 쓸 서비스를 골라 주시길 바랍니다.',true);return;
+      }
     }
+    if(upInfo.count){svc=window.__upSvcGet?window.__upSvcGet():[];if(svc.length!==upInfo.count){say('쓸 서비스를 '+upInfo.count+'개 골라 주시길 바랍니다.',false);return}}
     window.__upCode=code.toUpperCase();
   }
   window.__upSvcSel=svc;
   var names=svc.map(function(s){return (PL.LABEL&&PL.LABEL[s])||s}).join(', ');
-  $('su-summary').innerHTML='선택한 플랜: <b>'+PL.PLANS[k].name+'</b>'+(names?' · '+names:(k==='master'?' · 전체 서비스(Business 제외)':(k==='business'?' · Business':'')))+(k!=='free'?'<br>이용 코드: 확인했습니다.':'<br>가입 후 <b>Business를 제외한 모든 서비스</b>를 7일 동안 이용할 수 있습니다.');
+  $('su-summary').innerHTML=k==='free'?'<b>7일 동안 모두 써 보기</b><br>가입 후 <b>모든 서비스</b>를 7일 동안 쓸 수 있습니다(계정당 1번).'
+    :'<b>필요한 것만 골라 쓰기</b> · '+(names||(upInfo&&upInfo.all?'모든 서비스':'매출·손익'))+'<br>이용 코드: 확인했습니다.';
   suShow(3);
 };
 /* 가입 약관 동의(이용약관·개인정보 처리방침 필수, 마케팅 수신 선택) — v3.02.19.
    동의 내용(버전·일시·마케팅 여부)은 계정 정보(user_metadata.consent)에 남깁니다. 구글 가입은 돌아온 뒤 내 계정 화면에서 저장합니다. */
-var CONSENT_VER='2026-11-21'; /* datasmith-consent.js 의 VER 와 같게 */
+var CONSENT_VER='2026-12-16'; /* datasmith-consent.js 의 VER 와 같게 */
 function consentOk(){return $('cs-age').checked&&$('cs-terms').checked&&$('cs-privacy').checked}
 function consentData(){var t=new Date().toISOString(),m=$('cs-mkt').checked;return {ver:CONSENT_VER,age14:true,age14_at:t,terms_at:t,privacy_at:t,marketing:m,marketing_at:t}}
 function consentNeed(){say('만 14세 이상 확인과 이용약관·개인정보 처리방침 동의가 필요합니다.',false);try{$('up-consent').scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}}
@@ -436,7 +437,7 @@ function showDone(email){
   msg.className='msg';var d=$('su-done');d.style.display='block';
   d.innerHTML='<div style="text-align:center;padding:10px 0 6px"><div style="font-size:20px;font-weight:700;margin-bottom:12px">가입이 끝났습니다</div>'
     +'<p class="note" style="font-size:13px;color:var(--white);margin:0 0 10px">'+(email?'<b>'+email.replace(/[&<>"]/g,function(ch){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]})+'</b> 으로 인증 메일을 보냈습니다.<br>':'')+'메일의 <b>인증 링크를 누르면 바로 로그인되어 시작</b>됩니다. 이 화면은 닫아도 됩니다.</p>'
-    +'<p class="note" style="margin:0">'+(k==='family'?'로그인하면 초대받은 사업장이 바로 열립니다.':k==='free'?'로그인하면 7일 무료 이용이 시작됩니다.':'로그인하면 입력한 이용 코드로 플랜이 시작됩니다.')+' 메일이 안 오면 스팸 메일함을 확인해 보시길 바랍니다.</p>'
+    +'<p class="note" style="margin:0">'+(k==='family'?'로그인하면 초대받은 사업장이 바로 열립니다.':k==='free'?'로그인하면 7일 무료 이용이 시작됩니다.':'로그인하면 고른 서비스로 바로 시작합니다.')+' 메일이 안 오면 스팸 메일함을 확인해 보시길 바랍니다.</p>'
     +'<button class="primary" type="button" id="su-resend" data-ds-new="2026-11-15">인증 메일 다시 보내기</button><button type="button" id="su-golog" style="margin-top:8px;font:inherit;font-size:13px;color:var(--mid);background:none;border:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px">이미 인증했다면 로그인하기</button></div>';
   /* 인증 메일 다시 보내기(2026-11-15 대표 지시 — 메일 인증까지 평균 10시간). 1분에 한 번만 */
   $('su-resend').onclick=async function(){var b=this;if(!email)return;b.disabled=true;var r;try{r=await sb.auth.resend({type:'signup',email:email,options:{emailRedirectTo:location.origin+'/login.html?next='+encodeURIComponent(nextPath())}})}catch(e){r={error:e}}
@@ -475,7 +476,7 @@ $('f-up').onsubmit=async function(e){
   e.preventDefault();
   if(SIGNUP_CLOSED){say('현재는 가입 가능 기간이 아닙니다. 자세한 내용은 관리팀에 문의해 주시길 바랍니다.',false);return}
   var plan=window.__upPlan;
-  if(!plan||upStep!==3){say('플랜을 먼저 골라 주시길 바랍니다.',false);return}
+  if(!plan||upStep!==3){say('시작 방법을 먼저 골라 주시길 바랍니다.',false);return}
   if(!consentOk()){consentNeed();return}
   if($('up-pw').value!==$('up-pw2').value){say('비밀번호가 서로 다릅니다.',false);return}
   try{
@@ -542,7 +543,7 @@ function buildSso(){
       if(m==='up'&&SIGNUP_CLOSED){say('현재는 가입 가능 기간이 아닙니다. 자세한 내용은 관리팀에 문의해 주시길 바랍니다.',false);return}
       if(m==='up'){
         /* 이메일 가입과 같이 플랜(무료 서비스 1개)을 먼저 고르게 하고, 로그인 후 내 계정에서 자동 적용 */
-        if(!window.__upPlan||upStep!==3){say('플랜을 먼저 골라 주시길 바랍니다.',false);return}
+        if(!window.__upPlan||upStep!==3){say('시작 방법을 먼저 골라 주시길 바랍니다.',false);return}
         if(!consentOk()){consentNeed();return}
         pendSave(true);
       }
@@ -627,7 +628,7 @@ buildSso();
   if(errHtml){msg.innerHTML=errHtml;msg.className='msg bad'}
 })();
 </script>
-<script src="/membership-ui.js?v=d0a1af0455" defer></script>
+<script src="/membership-ui.js?v=d71f3a54f1" defer></script>
 <script src="/datasmith-version.js?v=6d6aa4db2e" defer></script>
 <script src="/datasmith-saveguard.js?v=3eeca3e8cf"></script><script src="/global-nav.js?v=2.74.8" defer></script>
 <script src="/service-catalog.js?v=a1e95b5074" defer></script>

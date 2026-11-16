@@ -152,7 +152,7 @@ async function load(){
   loadActive();loadUsage();loadExit();loadDwell();loadJourney();loadOps();loadChurn();loadWhy();loadFunnel();
   var t=await sb.rpc('admin_growth_trend');if(!t.error)renderTrend(t.data||[]);else $('trend').innerHTML='<tr><td colspan="6" class="sub">월별 자료를 불러오지 못했습니다 — SQL 1067을 다시 실행해 주시길 바랍니다</td></tr>';
 }
-var TIERN={free:'입문',plus:'견습',premium:'숙련',elite:'달인',master:'명장',super:'장인'},KINDN={self:'직접 탈퇴',dormant:'장기 미이용 정리',admin:'운영자 정리'};
+var TIERN={free:'7일 체험',plus:'개수형',premium:'개수형',elite:'개수형',master:'모든 서비스',super:'모든 서비스(관리)'},KINDN={self:'직접 탈퇴',dormant:'장기 미이용 정리',admin:'운영자 정리'};
 function kst(t){try{return new Date(t).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
 async function loadChurn(){
   var r=await sb.rpc('admin_withdrawals',{p_days:+$('d').value});

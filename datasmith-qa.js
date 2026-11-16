@@ -278,16 +278,12 @@
     }
     /* 화면 열기: 「가계부 열기」「운동 보기」「알림 설정」 같은 이동 명령 */
     var NAV = [[/가계부|자산/, '/asset/', '가계부'], [/반려동물|펫/, '/pet/', '반려동물'], [/이력서/, '/cv/', '이력서'], [/운동/, '/workout/', '운동'], [/경조사/, '/envelope/', '경조사'], [/사업|매출\s*장부|손익/, '/business/', '사업'],
-      [/다이어리|일기장/, '/diary/', '다이어리'], [/메모지|메모판|포스트잇/, '/diary/?tab=memo', '메모판'], [/프로젝트|큰\s*계획/, '/project/', '계획'], [/공방/, '/workshop/', '내 공방'], [/커뮤니티/, '/community/', '커뮤니티'], [/알림\s*설정/, '/account.html#notif', '알림 설정'], [/플랜|구독|요금/, '/account.html#plans', '플랜'], [/내\s*계정|설정/, '/account.html', '내 계정']];
+      [/메모지|메모판|포스트잇/, '/diary/?tab=memo', '메모판'], [/프로젝트|큰\s*계획/, '/project/', '계획'], [/공방/, '/workshop/', '내 공방'], [/커뮤니티/, '/community/', '커뮤니티'], [/알림\s*설정/, '/account.html#notif', '알림 설정'], [/플랜|구독|요금/, '/account.html#plans', '플랜'], [/내\s*계정|설정/, '/account.html', '내 계정']];
     if (/(열기|열어|열어\s*줘|가기|가자|보기|보여\s*줘|들어가|켜\s*줘|이동)\s*$/.test(t) && t.replace(/(열기|열어|열어\s*줘|가기|가자|보기|보여\s*줘|들어가|켜\s*줘|이동)\s*$/, '').trim().length <= 12) {
       var nv = NAV.filter(function (x) { return x[0].test(t); })[0];
       if (nv) return { top: { svc: 'nav', href: nv[1], conf: 2, t: raw, label: nv[2] + ' 화면 열기', fixed: f.notes }, list: [], ambiguous: false, fixed: f.notes };
     }
-    /* 다이어리: 「일기 오늘 즐거웠다」「오늘 기분 좋음」 */
-    if (/일기|다이어리|오늘\s*하루|오늘\s*기분|기분\s*(좋|나쁘|최고|별로|그저|우울|힘들)/.test(t)) {
-      var md = /아주\s*좋|최고|행복|신나/.test(t) ? 5 : /좋|즐거|기뻤|뿌듯/.test(t) ? 4 : /힘들|우울|슬프|최악/.test(t) ? 1 : /지침|피곤|지쳤|별로/.test(t) ? 2 : /보통|그저/.test(t) ? 3 : 0;
-      add({ svc: 'diary', act: 'line', line: t.replace(/^(일기|다이어리)\s*[:：]?\s*/, ''), mood: md, conf: 2, label: '다이어리 · 오늘의 한 장' + (md ? '(기분 ' + ['', '힘듦', '지침', '보통', '좋음', '아주 좋음'][md] + ')' : '') });
-    }
+    /* 다이어리는 v3.54.0 에 뺐습니다(대표 지시). 「오늘 기분 좋음」 같은 한 줄은 아래 ④ 에서 메모지로 갑니다 */
     /* 가계부 · 물건(자산) 등록: 「노트북 자산 등록」 */
     if (/자산\s*(등록|추가)|물건\s*(등록|추가)/.test(t)) add({ svc: 'asset', act: 'item', conf: 2, label: '가계부 · 물건(자산) 등록' });
     /* 경조사 */
@@ -390,12 +386,6 @@
       var mo = out.filter(function (o) { return o.svc === 'memo' || o.svc === 'diary'; })[0];
       out.forEach(function (o) { if (o.svc !== 'memo' && o.svc !== 'diary' && o.svc !== 'cal') o.conf = Math.min(o.conf, 1); });
       if (mo) { mo.conf = 2; out.splice(out.indexOf(mo), 1); out.unshift(mo); mo.label = mo.label + ' — 하지 않은 일로 읽었습니다'; return { top: mo, list: out, ambiguous: out.length > 1, fixed: f.notes }; }
-    }
-    /* ④-0 감정·하루 이야기(「오늘 너무 피곤했다」): 다른 곳이 확실하지 않으면 다이어리 */
-    if (!amt && !out.some(function (o) { return o.conf === 2; }) && /(피곤|힘들|행복|즐거|우울|짜증|뿌듯|슬프|슬펐|기뻤|기쁘|설레|속상|외로|지쳤|지친|신났|좋았|최고였|최악)/.test(t)) {
-      var md2 = /행복|즐거|뿌듯|기뻤|기쁘|설레|신났|좋았|최고였/.test(t) ? 4 : /힘들|우울|슬프|슬펐|최악|속상|외로/.test(t) ? 1 : 2;
-      out.unshift({ svc: 'diary', act: 'line', line: t, mood: md2, conf: 2, t: raw, fixed: f.notes, label: '다이어리 · 오늘의 한 장(기분 ' + ['', '힘듦', '지침', '보통', '좋음', '아주 좋음'][md2] + ')' });
-      return { top: out[0], list: out, ambiguous: false, fixed: f.notes };
     }
     /* ④ 확실한 곳이 없으면(「우유 사기」) 메모지를 먼저 — 고르는 창에서 다른 곳도 보여 줌 */
     if (!out.some(function (o) { return o.conf === 2; })) {

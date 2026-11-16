@@ -305,50 +305,16 @@ html,body{overflow-x:clip}/* v3.48.2: 옆에서 들어오는 연출(±46px)이 �
 
 /* 플랜 계단 */
 @property --tg{syntax:'<angle>';inherits:false;initial-value:0deg}
-.tiers{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;align-items:end;max-width:1040px;margin:0 auto}
-.tier{position:relative;border-radius:22px;padding:1.5px;background:var(--hair);min-height:calc(190px + var(--lv)*24px);display:flex;isolation:isolate}
-.tier.rv,.tier.rv[data-a]{transform:translateY(calc(30px + var(--lv)*14px)) scale(calc(1 - var(--lv)*.03));filter:none;clip-path:none;transition:opacity .6s,transform calc(.6s + var(--lv)*.12s) cubic-bezier(.2,1.3,.3,1);transition-delay:var(--td,0s)}
-.tier.rv.in,.tier.rv.in[data-a]{transform:none;clip-path:none}
-.tier-in{position:relative;flex:1;border-radius:20.5px;background:linear-gradient(180deg,#1A1A1E,#111113);padding:20px 12px 16px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;text-align:center;overflow:hidden}
-.tier-n{font-size:calc(17px + var(--lv)*1.4px);font-weight:800;letter-spacing:-.02em;color:var(--white)}
-.tier-m{display:flex;gap:5px;height:22px;align-items:center}
-.tier-m i{width:5px;height:20px;border-radius:2px;background:rgba(244,243,239,.14);transform:skewX(-16deg)}
-.tier-m i.on{background:#C3B4F2;box-shadow:0 0 calc(var(--lv)*3px) rgba(195,180,242,.8)}
-.tier p{font-size:12.5px;line-height:1.45;color:var(--soft);margin:0;min-height:2.9em;display:flex;align-items:center}
-.tier-h{font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;border:1px solid var(--hair);color:var(--mid);white-space:nowrap}
+.pk{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:640px;margin:8px auto 0}
+.pk-c{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border-radius:999px;border:1.5px solid var(--hair2);background:transparent;color:var(--mid);font:inherit;font-size:15px;font-weight:700;cursor:pointer;transition:border-color .2s,color .2s,background .2s}
+.pk-c i{width:10px;height:10px;border-radius:50%;border:2px solid var(--c)}
+.pk-c[aria-pressed=true]{color:var(--white);border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}.pk-c[aria-pressed=true] i{background:var(--c)}
+.pk-c:focus-visible{outline:2px solid var(--white);outline-offset:3px}
+.pk-n{text-align:center;color:var(--soft);font-size:15px;margin:18px 0 0}.pk-n b{color:var(--white)}
+.pk-steps{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:640px;margin:24px auto 0}.pk-steps div{padding:16px;border-radius:16px;border:1px solid var(--hair);background:var(--card);display:flex;flex-direction:column;gap:6px}.pk-steps b{font-size:15px}.pk-steps span{font-size:13px;line-height:1.6;color:var(--mid)}
+@media (max-width:520px){.pk-steps{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.pk-c{transition:none}}
 .tier-foot{text-align:center;color:var(--mid);font-size:13px;margin:22px auto 0;max-width:560px}
-/* 0단계 입문: 색 없음(무료 체험은 색을 입히지 않습니다) */
-.tier[data-lv="0"] .tier-m i.on{background:#8E8E96;box-shadow:none}
-/* 1단계 견습: 옅은 빛 */
-.tier[data-lv="1"]{background:rgba(195,180,242,.32)}
-/* 2단계 숙련: 빛줄기가 지나갑니다 */
-.tier[data-lv="2"]{background:linear-gradient(160deg,rgba(195,180,242,.75),rgba(195,180,242,.18))}
-.tier:is([data-lv="2"],[data-lv="3"],[data-lv="4"],[data-lv="5"]) .tier-in::after{content:"";position:absolute;inset:-20% auto -20% -60%;width:42%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.13),transparent);transform:skewX(-18deg);animation:tierSheen calc(6.5s - var(--lv)*.9s) ease-in-out infinite;animation-play-state:paused}
-/* 3단계 달인: 숨 쉬는 후광 */
-.tier[data-lv="3"]{background:linear-gradient(160deg,#C3B4F2,rgba(143,191,227,.55));--au:rgba(195,180,242,.45);--ar:18px;--at:3.6s}
-/* 4단계 명장: 테두리 빛이 돕니다 */
-.tier[data-lv="4"]{background:conic-gradient(from var(--tg),#C3B4F2,#8FBFE3,#7FD1B9,#C3B4F2,#F4F3EF,#C3B4F2);animation:tierSpin 5s linear infinite;animation-play-state:paused;--au:rgba(143,191,227,.6);--ar:24px;--at:3s}
-/* 5단계 장인: 홀로그램 테두리 + 큰 후광 + 떠오르는 빛 */
-.tier[data-lv="5"]{background:conic-gradient(from var(--tg),#C3B4F2,#8FBFE3,#7FD1B9,#C0CE7A,#E8B04B,#F0A58F,#D79AAE,#C3B4F2);animation:tierSpin 2.8s linear infinite;animation-play-state:paused;--au:rgba(195,180,242,.85);--ar:34px;--at:2.2s}
-.tier[data-lv="5"] .tier-in{background:radial-gradient(120% 80% at 50% 110%,rgba(195,180,242,.26),transparent 60%),linear-gradient(180deg,#1C1B22,#0F0F12)}
-.tier[data-lv="5"] .tier-n{background:linear-gradient(100deg,#C3B4F2,#8FBFE3,#7FD1B9,#E8B04B,#F0A58F,#C3B4F2);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:tierHolo 3s linear infinite;animation-play-state:paused}
-.tier[data-lv="5"] .tier-m i.on{background:linear-gradient(180deg,#F4F3EF,#C3B4F2)}
-.tier[data-lv="5"] .tier-h{border-color:rgba(195,180,242,.6);color:#C3B4F2}
-.tier .sp{position:absolute;inset:0;pointer-events:none}
-.tier .sp b{position:absolute;bottom:-6px;left:calc(12% + var(--i)*19%);width:3px;height:3px;border-radius:50%;background:#F4F3EF;box-shadow:0 0 8px 2px rgba(195,180,242,.9);opacity:0;animation:tierSpark calc(2.6s + var(--i)*.35s) ease-in infinite;animation-delay:calc(var(--i)*-.6s);animation-play-state:paused}
-.tier .sp b:nth-child(1){--i:0}.tier .sp b:nth-child(2){--i:1}.tier .sp b:nth-child(3){--i:2}.tier .sp b:nth-child(4){--i:3}.tier .sp b:nth-child(5){--i:4}
-.tier[data-lv="4"] .sp b:nth-child(n+3){display:none}
-.tier.in,.tier.in *,.tier.in .tier-in::after{animation-play-state:running!important}
-@keyframes tierSheen{0%,55%{left:-60%}85%,100%{left:130%}}
-.tier:is([data-lv="3"],[data-lv="4"],[data-lv="5"])::before{content:"";position:absolute;inset:4px;border-radius:inherit;background:var(--au);filter:blur(var(--ar));z-index:-1;opacity:.25;animation:tierAura var(--at,3.4s) ease-in-out infinite;animation-play-state:paused;pointer-events:none}
-.tier.in::before{animation-play-state:running!important}
-@keyframes tierAura{0%,100%{opacity:.2;transform:scale(.96)}50%{opacity:1;transform:scale(1.04)}}
-@keyframes tierSpin{to{--tg:360deg}}
-@keyframes tierHolo{to{background-position:220% 0}}
-@keyframes tierSpark{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translateY(calc(-150px - var(--lv)*18px)) scale(1.2);opacity:0}}
-@media (max-width:820px){.tiers{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.tier{min-height:calc(168px + var(--lv)*6px)}}
-@media (max-width:430px){.tiers{grid-template-columns:repeat(2,minmax(0,1fr))}.tier{min-height:176px}.tier[data-lv="5"]{--ar:24px}}
-@media (prefers-reduced-motion:reduce){.tier,.tier *,.tier-in::after{animation:none!important}}
 @media (max-width:760px){.foot{padding-bottom:64px}}
 
 /* 다른 네 가지 */
@@ -500,7 +466,7 @@ html.wi-on body>*:not(#wi){visibility:hidden}
     <a class="btn ghost lg" href="#video" id="to-video">1분 영상으로 보기</a>
   </div>
   <!-- BETA-REMOVABLE: 아래 줄의 「오픈 베타(OBT) 운영 중 · 」 -->
-  <p class="note">오픈 베타(OBT) 운영 중 · 설치 없이 바로 시작 · 가입 후 7일 무료 체험(Business 제외)</p>
+  <p class="note">오픈 베타(OBT) 운영 중 · 설치 없이 바로 시작 · 가입 후 7일 동안 모든 서비스 무료 체험</p>
 </div></section>
 
 <!-- 단 한 줄로(v3.33.2, 2026-11-15 대표 지시): 홈의 「한 줄로 바로 적기」를 움직이는 예시로 보여 줍니다 -->
@@ -595,7 +561,7 @@ html.wi-on body>*:not(#wi){visibility:hidden}
     <h3>매출을 입력하면<br>손익이 산출됩니다</h3>
     <p class="when">다른 점 · 회계 지식 없이도 영업이익·원가율·손익분기점을 바로 확인합니다(참고용)</p>
     <ul><li>매출·비용 입력만 하면 영업이익·원가율 자동 계산</li><li>재고·고정비·거래처 관리</li><li>세금 계산(참고용), 월간·연간 보고서</li></ul>
-    <p class="mk-s" style="margin-top:14px">Business는 전용 이용 코드(Business 등급)로 이용합니다.</p>
+    <p class="mk-s" style="margin-top:14px">매출·손익(Business)도 다른 서비스처럼 골라 쓸 수 있습니다.</p>
   </div>
   <div class="mock" style="--g:rgba(232,176,75,.16)"><div class="mk-h">BUSINESS</div><div class="mk-s">매출</div><div class="bar" style="width:78%;background:var(--biz)"></div><div class="mk-s" style="margin-top:12px">원가·비용</div><div class="bar" style="width:46%;background:#6a6a70"></div>
     <div style="border-top:1px solid var(--hair);margin-top:22px;padding-top:14px"><div class="mk-s">영업이익(예시)</div><div class="mk-big" style="color:var(--biz)">₩3,200,000</div></div><span class="mk-ex">예시 화면</span></div></article>
@@ -625,7 +591,7 @@ html.wi-on body>*:not(#wi){visibility:hidden}
   <div class="i"><i class="si" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg></i><b><em data-count="6">6</em>개</b><span>서비스</span></div>
   <div class="i"><i class="si" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg></i><b><em data-count="1">1</em>개</b><span>계정</span></div>
   <div class="i"><i class="si" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></i><b><em data-count="7">7</em>일</b><span>무료 체험</span></div>
-</div><p class="strip-n">무료 체험은 Business 제외</p></div>
+</div><p class="strip-n">처음 7일은 모든 서비스 무료 체험</p></div>
 
 <!-- 2. 문제 -->
 <section class="s" id="why"><div class="wrap">
@@ -674,18 +640,23 @@ html.wi-on body>*:not(#wi){visibility:hidden}
   </div>
 </div></div></section>
 
-<!-- 플랜: 등급이 오를수록 움직임이 커집니다(입문 → 장인). 내용은 이용약관 제6조와 같습니다. -->
-<section class="s" id="plans"><div class="wrap">
-  <div class="hd rv"><h2>쓰는 만큼 고르는 플랜</h2></div>
-  <div class="tiers">
-    <div class="tier rv" data-lv="0" style="--lv:0;--td:0.00s"><div class="tier-in"><div class="tier-n">입문</div><div class="tier-m" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div><p>Business 제외 · 7일 체험</p><span class="tier-h">가입하면 바로</span></div></div>
-    <div class="tier rv" data-lv="1" style="--lv:1;--td:0.09s"><div class="tier-in"><div class="tier-n">견습</div><div class="tier-m" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div><p>서비스 1개</p><span class="tier-h">이용 코드</span></div></div>
-    <div class="tier rv" data-lv="2" style="--lv:2;--td:0.18s"><div class="tier-in"><div class="tier-n">숙련</div><div class="tier-m" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></div><p>서비스 2개</p><span class="tier-h">이용 코드</span></div></div>
-    <div class="tier rv" data-lv="3" style="--lv:3;--td:0.27s"><div class="tier-in"><div class="tier-n">달인</div><div class="tier-m" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div><p>서비스 3개</p><span class="tier-h">이용 코드</span></div></div>
-    <div class="tier rv" data-lv="4" style="--lv:4;--td:0.36s"><div class="tier-in"><span class="sp" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></span><div class="tier-n">명장</div><div class="tier-m" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div><p>전체 · Business 제외</p><span class="tier-h">이용 코드</span></div></div>
-    <div class="tier rv" data-lv="5" style="--lv:5;--td:0.45s"><div class="tier-in"><span class="sp" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></span><div class="tier-n">장인</div><div class="tier-m" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div><p>전체 · Business 포함</p><span class="tier-h">관리팀 문의</span></div></div>
-    </div>
-  <p class="tier-foot rv">Business 는 전용 등급으로 따로 이용합니다. 유료 등급은 지금 결제 없이 이용 코드로 시작합니다.</p>
+<!-- 서비스 골라 쓰기(v3.54.0, 2026-11-16 대표 지시 「Plan-As-You-Go」): 등급 이름 없이 필요한 서비스만. 내용은 이용약관 제6조와 같습니다. -->
+<section class="s" id="plans" data-ds-new="2026-11-16"><div class="wrap">
+  <div class="hd rv"><h2>필요한 것만 골라 쓰기</h2><p>복잡한 등급은 없습니다. 쓰고 싶은 서비스만 고르면 됩니다.</p></div>
+  <div class="pk rv" role="group" aria-label="써 보고 싶은 서비스 고르기">
+    <button type="button" class="pk-c" aria-pressed="true" style="--c:var(--asset)"><i aria-hidden="true"></i>가계부</button>
+    <button type="button" class="pk-c" aria-pressed="true" style="--c:var(--pet)"><i aria-hidden="true"></i>반려동물</button>
+    <button type="button" class="pk-c" aria-pressed="false" style="--c:var(--cv)"><i aria-hidden="true"></i>이력서</button>
+    <button type="button" class="pk-c" aria-pressed="false" style="--c:var(--wk)"><i aria-hidden="true"></i>운동</button>
+    <button type="button" class="pk-c" aria-pressed="false" style="--c:var(--envelope)"><i aria-hidden="true"></i>경조사</button>
+    <button type="button" class="pk-c" aria-pressed="false" style="--c:var(--biz)"><i aria-hidden="true"></i>매출·손익</button>
+  </div>
+  <p class="pk-n rv" aria-live="polite"><b id="pk-n">2개</b>를 골랐습니다. 이것만 쓰시면 됩니다.</p>
+  <div class="pk-steps rv">
+    <div><b>처음 7일</b><span>가입하면 모든 서비스를 무료로 써 봅니다(계정당 1번).</span></div>
+    <div><b>그다음</b><span>써 보고 필요한 서비스만 골라 이어 씁니다. 기록은 그대로 남습니다.</span></div>
+  </div>
+  <p class="tier-foot rv">지금은 결제 없이 이용 코드로 시작합니다. 앞으로 유료가 되면 고른 서비스 개수에 따라 요금이 달라질 수 있으며, 기준은 이용약관을 따르고 바뀔 수 있습니다.</p>
 </div></section>
 
 <!-- 4. 서비스 -->
@@ -729,9 +700,9 @@ html.wi-on body>*:not(#wi){visibility:hidden}
   <div class="hd rv"><div class="eyebrow">FAQ</div><h2>자주 묻는 질문</h2></div>
   <div class="faq rv">
     <details><summary>다른 기록 앱과 무엇이 다릅니까?</summary><p>영역마다 앱을 따로 쓰지 않고 여섯 영역을 계정 하나로 씁니다. 입력한 값으로 가치·손익·통계를 자동 산출하고, 모든 서비스의 화면 구성이 같습니다. 공유 범위와 백업·삭제는 이용자가 직접 정합니다.</p></details>
-    <details><summary>정말 계정 하나로 다 쓸 수 있습니까?</summary><p>네. 가입은 한 번만 하면 되고, 서비스마다 따로 가입하지 않습니다. 쓸 수 있는 서비스는 플랜에 따라 달라지고, 내 계정에서 확인할 수 있습니다.</p></details>
-    <details><summary>무료로 써볼 수 있습니까?</summary><p>가입하면 Business를 제외한 서비스를 7일 동안 체험할 수 있습니다. 체험이 끝난 뒤에 쓸 수 있는 범위는 플랜에 따라 달라집니다.</p></details>
-    <details><summary>Business는 어떻게 씁니까?</summary><p>Business는 전용 이용 코드(Business 등급)가 필요한 서비스입니다. 코드 문의는 admin@datasmith.co.kr로 보내 주시길 바랍니다.</p></details>
+    <details><summary>정말 계정 하나로 다 쓸 수 있습니까?</summary><p>네. 가입은 한 번만 하면 되고, 서비스마다 따로 가입하지 않습니다. 처음 7일은 모든 서비스를 써 보고, 그다음에는 필요한 서비스만 골라 이어 씁니다. 고른 서비스는 내 계정에서 확인할 수 있습니다.</p></details>
+    <details><summary>무료로 써볼 수 있습니까?</summary><p>가입하면 모든 서비스를 7일 동안 체험할 수 있습니다. 체험이 끝나면 필요한 서비스만 골라 이어 쓸 수 있습니다.</p></details>
+    <details><summary>Business는 어떻게 씁니까?</summary><p>7일 체험에서 다른 서비스와 함께 써 볼 수 있고, 그다음에는 다른 서비스처럼 골라 쓰면 됩니다. 이용 코드 문의는 admin@datasmith.co.kr로 보내 주시길 바랍니다.</p></details>
     <details><summary>스마트폰에서도 쓸 수 있습니까?</summary><p>스마트폰과 PC의 웹 브라우저에서 모두 이용할 수 있습니다. 별도 설치 없이 주소로 접속하면 됩니다.</p></details>
     <details><summary>내 기록이 다른 사람에게도 보입니까?</summary><p>내가 연결을 수락하고 공유를 켠 상대에게만, 내가 정한 범위만 보입니다. 공유는 언제든 끌 수 있습니다.</p></details>
     <details><summary>보안은 어떻게 지킵니까?</summary><p>주고받을 때와 저장할 때 모두 암호화하고, 내 기록은 내가 허락한 사람만 볼 수 있게 막아 둡니다. 글에 적은 전화번호·계좌 같은 정보는 자동으로 가립니다.</p></details>
@@ -745,7 +716,7 @@ html.wi-on body>*:not(#wi){visibility:hidden}
   <h2 style="margin-top:14px">여섯 영역의 기록,<br>계정 하나로 시작하시길 바랍니다</h2>
   <p>이메일 또는 Google로 1분이면 가입할 수 있습니다.</p>
   <a class="btn lg" href="/login.html?mode=up" data-go>지금 바로 시작하기</a><a class="btn ghost lg" href="/try.html" data-ds-new="2026-11-16">가입 없이 둘러보기</a>
-  <p class="note" style="margin-top:16px">가입 후 7일 무료 체험(Business 제외)</p>
+  <p class="note" style="margin-top:16px">가입 후 7일 동안 모든 서비스 무료 체험</p>
 </div></section>
 </main>
 
@@ -799,11 +770,16 @@ html.wi-on body>*:not(#wi){visibility:hidden}
 <!-- BETA-REMOVABLE: 베타 테스트 표시 (docs/BETA-REMOVAL.md) -->
 <script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href="#workshop"]');if(!a)return;var w=document.getElementById("workshop");if(!w)return;e.preventDefault();w.scrollIntoView({behavior:"smooth",block:"start"});w.classList.remove("flash");setTimeout(function(){w.classList.add("flash")},450);});</script>
 <script src="/welcome-intro.js?v=34d2216af0"></script>
-<script src="/welcome-oneline.js?v=b1dcdcb4a9" defer></script>
+<script src="/welcome-oneline.js?v=b291cb96be" defer></script>
 <script src="/welcome-workshop.js?v=5cc32e21d4" defer></script>
 <script src="/datasmith-beta.js?v=7c4e3e2194" defer></script>
 <script src="/datasmith-inapp.js?v=e1b1509589" defer></script>
 <script src="/datasmith-touch.js?v=bdeb07cff2" defer></script>
 <script>(function(){var el=document.getElementById('slash');if(!el)return;try{new IntersectionObserver(function(es){es.forEach(function(e){el.classList.toggle('on',e.isIntersecting)})},{threshold:.3}).observe(el)}catch(e){el.classList.add('on')}})();</script>
 <script src="/ds-traffic.js?v=c7d6df8818" defer></script>   <!-- v3.50.4 서비스 소개(첫 화면)도 방문·이탈을 숫자로만 셉니다(이탈 구간 분석, 대표 지시) -->
+<script>
+/* 서비스 골라 쓰기 미리 보기: 눌러서 고르고 개수를 보여 줍니다(저장하지 않음) */
+(function(){var w=document.querySelector('#plans .pk'),n=document.getElementById('pk-n');if(!w||!n)return;
+w.addEventListener('click',function(e){var b=e.target.closest('.pk-c');if(!b)return;b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));var k=w.querySelectorAll('[aria-pressed=true]').length;n.textContent=k?k+'개':'아직 0개';});})();
+</script>
 </body></html>

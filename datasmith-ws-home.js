@@ -217,7 +217,6 @@
     if (s === 'pc') { location.href = '/workshop/?pc=1'; return; }
     if (s === 'community') { location.href = '/community/'; return; }
     if (s === 'memo') { location.href = '/diary/?tab=memo'; return; }
-    if (s === 'diary') { location.href = '/diary/'; return; }
     var u = (H && H.urls && H.urls[s]) || ('/' + s + '/');
     /* 구독 중이 아닌 서비스(흐린 물건)를 누르면 조용히 무시하지 않고 「구독 중인 서비스가 아닙니다」 + 플랜 업그레이드 안내(2026-11-15 대표 지시) */
     if (stage && stage.isLocked && stage.isLocked(s)) { if (window.DS_intro) window.DS_intro.open(s, { href: u, access: s === 'business' ? undefined : false }); return; }

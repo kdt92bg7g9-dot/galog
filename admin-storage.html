@@ -57,7 +57,7 @@ input{font:inherit;font-size:12px;background:transparent;color:var(--white);bord
 "use strict";
 var sb=supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co','sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-');
 var $=function(i){return document.getElementById(i)};
-var TIER={free:'무료',plus:'견습',premium:'숙련',elite:'달인',business:'Business',master:'명장',super:'장인'};
+var TIER={free:'7일 체험',plus:'개수형(작음)',premium:'개수형(중간)',elite:'개수형(큼)',business:'매출·손익만',master:'모든 서비스',super:'모든 서비스(관리)'};
 var SHOW=false;function mk(e){e=String(e==null?'':e);if(SHOW)return e;var i=e.indexOf('@');return i<2?'****':e.slice(0,2)+'****'+e.slice(i)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function msg(t,bad){var m=$('msg');m.textContent=t||'';m.className='msg '+(bad?'bad':'ok');

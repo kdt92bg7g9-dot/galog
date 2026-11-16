@@ -365,8 +365,6 @@
       + (view === 'month' ? monthH : '<div class="strip" role="group" aria-label="날짜 선택">' + strip + '</div>')
       + '<div class="ag"><h3>' + esc(dLabel(sd)) + (+sd === +t ? ' · 오늘' : '') + '</h3>' + (rows || '<p class="empty">' + (root.dataset.ld ? '불러오는 중입니다.' : '이날은 일정이 없습니다.') + '</p>') + qa + '</div>';
     var se = root.querySelector('.dc.sel'); if (se && se.scrollIntoView && root.dataset.scroll !== '0') { try { var st = root.querySelector('.strip'); st.scrollLeft = Math.max(0, se.offsetLeft - st.clientWidth / 2 + se.clientWidth / 2); } catch (e) {} }
-    /* 홈 다이어리(v3.40.0): 다 그린 뒤 알림 — 고른 날의 「그날의 한 장」·달력 칸 스티커가 이것을 듣습니다 */
-    try { window.dispatchEvent(new CustomEvent('ds:cal-render', { detail: { sel: sel, view: view, items: itemsFor(sel).map(function (x) { return { svc: x.svc, title: x.title, meta: x.meta, href: x.href || '', mine: !!x.mine }; }), from: ymd(view === 'month' ? mg.from : first), to: ymd(view === 'month' ? mg.to : last) } })); } catch (e) {}
 
   }
 

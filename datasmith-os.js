@@ -17,7 +17,7 @@
   ];
   var WIDGETS_ON = false;
   var OPEN_APPS = {};
-  var TIER_KO = { free: '입문', plus: '견습', premium: '숙련', elite: '달인', master: '명장', business: 'Business', super: '장인' };
+  var TIER_KO = { free: '7일 체험', plus: '고른 서비스', premium: '고른 서비스', elite: '고른 서비스', master: '모든 서비스', business: '매출·손익', super: '모든 서비스' };   /* v3.54.0 등급 이름 없이(서비스 골라 쓰기) */
   var WIDGETS = [
     { key: 'clock', tag: '시계 · 날짜' },
     { key: 'today', tag: '오늘 할 일' },
@@ -141,7 +141,7 @@
     if (st.ok) { st.label = '이용 가능'; st.cls = 'ok'; return st; }
     if (mem && mem.status === 'revoked') { st.label = '관리자가 사용 중지함'; return st; }
     if (mem && mem.tier && mem.tier !== 'free' && mem.status !== 'active' && mem.status !== 'grandfathered') { st.label = '이용이 제한됨'; return st; }
-    st.label = '플랜 업그레이드 필요'; return st;
+    st.label = '고르지 않은 서비스'; return st;
   }
   function launch(key) {
     var app = APPS.filter(function (a) { return a.key === key; })[0];
@@ -155,7 +155,7 @@
     function denied() {   // 무반응 금지 — 런처를 열고 이유를 반드시 안내한다
       openPanel('os-launcher');
       try { var q = $('os-q'); if (q) { q.value = ''; renderLauncher(''); } } catch (e) {}
-      toast(app.name + ' — 이용 권한이 없습니다. 플랜을 업그레이드하거나 이용 코드를 입력해 주시길 바랍니다.');
+      toast(app.name + ' — 아직 고르지 않은 서비스입니다. 내 계정에서 서비스를 고르거나 이용 코드를 넣어 주시길 바랍니다.');
     }
     /* v3.33.0: 소개 박스 없이 바로 들어갑니다. 구독 중이 아니면 「구독 중인 서비스가 아닙니다」 창(service-intro.js) */
     if (window.DS_intro && !launch._intro) { launch._intro = true; setTimeout(function () { launch._intro = false; }, 400); window.DS_intro.open(key, { onGo: proceed, access: access[key] === true ? true : (access[key] === false && key !== 'business' && !(mem && mem.status === 'revoked') ? false : undefined), tier: mem && mem.tier ? (TIER_KO[mem.tier] || mem.tier) : '' }); return; }
@@ -383,7 +383,7 @@
         + '<span class="an">' + esc(a.name) + '</span><span class="ad">' + esc(a.desc) + '</span>'
         + '<span class="st">' + esc(st.label) + '</span>'
         + '<span class="pinbtn card' + ((P.favs || []).indexOf(a.key) >= 0 ? ' on' : '') + '" data-fav="' + a.key + '" role="button" aria-label="' + a.name + ' 즐겨찾기">' + ICO.pin + '</span>'
-        + (st.ok ? '' : '<span class="ad"><a href="/account.html#plans" style="color:inherit">플랜 업그레이드 →</a></span>')
+        + (st.ok ? '' : '<span class="ad"><a href="/account.html#plans" style="color:inherit">서비스 고르기</a></span>')
         + '</button>';
     }).join('');
     $('os-apps').innerHTML = rows || '<div class="empty" style="color:var(--mid);font-size:12.5px">검색 결과가 없습니다.</div>';
@@ -486,7 +486,7 @@
   function renderSearch(q) {
     q = (q || '').trim().toLowerCase();
     var out = '';
-    if (!q) { $('os-slist').innerHTML = '<div class="empty" style="color:var(--mid);font-size:12.5px;padding:8px 0">하고 싶은 일(예: 접종, 축의금), 일정·메모지·다이어리, 앱·알림·설정을 찾을 수 있습니다.</div>'; return; }
+    if (!q) { $('os-slist').innerHTML = '<div class="empty" style="color:var(--mid);font-size:12.5px;padding:8px 0">하고 싶은 일(예: 접종, 축의금), 일정·메모지, 앱·알림·설정을 찾을 수 있습니다.</div>'; return; }
     APPS.forEach(function (a) {
       if ((a.name + ' ' + a.ko + ' ' + a.desc).toLowerCase().indexOf(q) >= 0)
         out += '<button type="button" class="srow" data-app="' + a.key + '"><em>APP</em><b>' + esc(a.name) + ' — ' + esc(a.desc) + '</b><small style="color:var(--mid)">' + esc(appState(a.key).label) + '</small></button>';
@@ -511,7 +511,7 @@
       if (!sb || q.length < 1) return; var pat = '%' + q.replace(/[%_\\]/g, '') + '%', rows = [];
       Promise.all([
         sb.from('ds_calendar_items').select('id,day,kind,title,body').or('title.ilike.' + pat + ',body.ilike.' + pat).order('day', { ascending: false }).limit(8).then(function (r) { (r.data || []).forEach(function (x) { rows.push('<button type="button" class="srow" data-href="' + (x.kind === 'memo' ? '/diary/?tab=memo' : '/?cal=1') + '"><em>' + (x.kind === 'memo' ? '메모지' : '일정') + '</em><b>' + esc(x.kind === 'memo' ? x.body : x.title) + '</b><small style="color:var(--mid)">' + esc(x.day) + '</small></button>'); }); }, function () {}),
-        sb.from('ds_diary').select('day,line').ilike('line', pat).order('day', { ascending: false }).limit(6).then(function (r) { (r.data || []).forEach(function (x) { rows.push('<button type="button" class="srow" data-href="/diary/"><em>다이어리</em><b>' + esc(x.line) + '</b><small style="color:var(--mid)">' + esc(x.day) + '</small></button>'); }); }, function () {})
+        /* 다이어리 찾기는 v3.54.0 에 뺐습니다 */
       ]).then(function () {
         var box = $('os-srec'); if (!box || ($('os-sq') && $('os-sq').value.trim().toLowerCase() !== qq)) return;
         box.innerHTML = rows.join('') || (out ? '' : '<div class="empty" style="color:var(--mid);font-size:12.5px;padding:8px 0">검색 결과가 없습니다.</div>');

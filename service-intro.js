@@ -8,7 +8,7 @@
   if (window.DS_intro) return;
   var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co';
   var SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
-  var TIER_KO = { free: '입문', plus: '견습', premium: '숙련', elite: '달인', master: '명장', business: 'Business', super: '장인' };
+  var TIER_KO = { free: '7일 체험', plus: '고른 서비스', premium: '고른 서비스', elite: '고른 서비스', master: '모든 서비스', business: '매출·손익', super: '모든 서비스' };   /* v3.54.0 등급 이름 없이(서비스 골라 쓰기) */
   var cur = null, lastFocus = null;
 
   function list() { return window.DS_SERVICES || []; }
@@ -98,8 +98,8 @@
     var only = sv.tierOnly ? esc(TIER_KO[sv.tierOnly] || sv.tierOnly) + ' 플랜 전용 서비스입니다. ' : '';
     var o = document.createElement('div'); o.id = 'ds-intro'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-labelledby', 'ds-intro-t');
     o.innerHTML = '<div class="card" style="--ds-c:' + esc(sv.dark || '#C3B4F2') + '"><div class="logo">' + logo + '</div>'
-      + '<div class="st no" role="status"><i></i><div><b id="ds-intro-t">구독 중인 서비스가 아닙니다</b><span>' + only + esc(sv.name) + '은(는) 지금 플랜' + (tier ? '(' + esc(tier) + ')' : '') + '에 들어 있지 않습니다. 플랜을 업그레이드하거나 이용 코드를 넣으면 바로 쓸 수 있습니다.</span></div></div>'
-      + '<div class="row"><button type="button" class="go" id="ds-intro-go">플랜 업그레이드</button><button type="button" class="cl" id="ds-intro-x">닫기</button></div></div>';
+      + '<div class="st no" role="status"><i></i><div><b id="ds-intro-t">아직 고르지 않은 서비스입니다</b><span>' + only + esc(sv.name) + '은(는) 지금 고른 서비스에 들어 있지 않습니다. 필요하면 이 서비스를 골라 이용 코드로 시작할 수 있습니다.</span></div></div>'
+      + '<div class="row"><button type="button" class="go" id="ds-intro-go">서비스 고르기</button><button type="button" class="cl" id="ds-intro-x">닫기</button></div></div>';
     document.body.appendChild(o); document.documentElement.style.overflow = 'hidden';
     document.addEventListener('keydown', onKey, true);
     o.addEventListener('mousedown', function (e) { if (e.target === o) close(); });
