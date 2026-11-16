@@ -36,6 +36,13 @@
 - SQL 안내: 파일 링크 + Supabase SQL 편집기 링크 + 순서·필수/선택·되돌리기.
 - **대표가 직접 해야 하는 일에는 항상 바로 가는 링크를 건다**(2026-11-12 대표 지시): 어느 화면에서 무엇을 누르는지 순서대로 적고, 그 화면의 주소를 링크로. 자주 쓰는 곳 — GitHub 비밀값 https://github.com/kdt92bg7g9-dot/datasmith/settings/secrets/actions · GitHub 사용량 https://github.com/settings/billing/usage · GitHub 예산 https://github.com/settings/billing/budgets · 배포 기록 https://github.com/kdt92bg7g9-dot/datasmith/actions · Supabase 운영 비밀값 https://supabase.com/dashboard/project/rnyfvhttbqkuaixotloc/functions/secrets · Supabase 스테이징 비밀값 https://supabase.com/dashboard/project/ocxnznvfunoorxyrfjnl/functions/secrets
 
+영어판(/en) — Global Area Director 기준 (2026-11-16 대표 지시, 다시 말하게 하지 않는다)
+- 영어판을 다듬을 때는 「한국어를 알아듣지만 한국어를 쓰지 못하는 외국인 담당자」로 일한다. **영어판(/en)에는 한국어가 한 글자도 남으면 안 된다** — 화면·안내·알림·메일·영상·예시·이미지 속 글자 모두. 대표와 대화는 한국어로.
+- 영어는 처음부터 영어로 쓴 글로벌 SaaS 문구처럼(번역투 금지, i18n/GLOSSARY.md 용어 통일).
+- 홍보·소개·예시는 외국 정서로: ₩·만 원·한국 지명·한국 이름·한국 관습 대신 $·영어권 이름(예시용 가짜)·영어권 관습. 한글이 아닌 한국식 요소(₩ 금액 등)는 i18n/en/_replace.json 에서 바꾼다.
+- 새 화면 글을 만들면 같은 업데이트에서 i18n/en/*.json 에 영어도 넣는다(node scripts/i18n/extract.js 로 빈 칸 확인). 코드가 저장·비교하는 한국어 값은 번역하지 않고 「=」.
+- 영상·릴스는 영어판도 콘티 먼저(아래 영상 규칙 그대로). 영어 영상이 생기기 전에는 영어판에서 한국어 영상을 숨긴다.
+
 SQL 실행 (Supabase 연결 사용 — 2026-11-11 대표 지시)
 - 대표에게 붙여 넣기를 부탁하지 않고, Supabase 연결(커넥터)로 직접 실행한다. 연결 도구가 안 보이면 대표에게 도구 메뉴에서 Supabase를 켜 달라고 한다.
 - 프로젝트: 스테이징 `ocxnznvfunoorxyrfjnl`(datasmith-staging) · 운영 `rnyfvhttbqkuaixotloc`(datasmith).

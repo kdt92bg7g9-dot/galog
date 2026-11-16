@@ -1,0 +1,24 @@
+{
+ "welcome.html": [
+  [
+   "₩1,240,000",
+   "$1,240"
+  ],
+  [
+   "₩3,200,000",
+   "$3,200"
+  ],
+  [
+   "<div class=\"vid\" id=\"video\">",
+   "<div class=\"vid\" id=\"video\" hidden style=\"display:none\">"
+  ],
+  [
+   "\n    <a class=\"btn ghost lg\" href=\"#video\" id=\"to-video\">Watch the 1-minute video</a>",
+   ""
+  ],
+  [
+   "<p class=\"cap\" style=\"text-align:center\">Screens in the video are examples to help explain the service. They are not real user data.</p>",
+   ""
+  ]
+ ]
+}

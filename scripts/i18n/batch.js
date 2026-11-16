@@ -18,6 +18,7 @@ const ROOT = path.resolve(__dirname, '../..');
 const DIR = path.join(ROOT, 'i18n/en');
 const [cmd, ...args] = process.argv.slice(2);
 const dicts = files.loadDicts(DIR);
+delete dicts._replace;
 
 function have(rel, raw) {
   const d = dicts[files.groupOf(rel)] || {};

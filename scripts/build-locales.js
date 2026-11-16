@@ -106,6 +106,8 @@ const EN = path.join(SITE, 'en');
 copyDir(KR, EN);
 
 const dicts = files.loadDicts(path.join(ROOT, 'i18n/en'));
+const REPL = dicts._replace || {};
+delete dicts._replace;
 function lookup(rel, raw) {
   const g = files.groupOf(rel);
   const d = dicts[g] || {};
@@ -166,6 +168,8 @@ for (const f of walk(EN)) {
   if (/\.html?$/.test(ext)) {
     out = out.replace(/(<html\b[^>]*\blang=)(["'])ko\2/i, '$1$2en$2');
   }
+  // 한글이 아닌 한국식 요소(₩ 금액 예시·한국어 영상 등)는 i18n/en/_replace.json 에서 파일별로 바꿈
+  for (const [from, to] of (REPL[rel] || [])) out = out.split(from).join(to);
   if (/\.(js|mjs)$/.test(ext) && out !== src) {
     try { parseJs(out); } catch (e) { (missing[rel] = missing[rel] || []).push('(번역 후 문법 오류) ' + e.message); }
   }
