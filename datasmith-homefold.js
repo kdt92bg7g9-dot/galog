@@ -13,11 +13,7 @@
   var ITEMS = [
     ['go', '/workshop/', '내 공방', '공방 꾸미기 · 아바타 · 이웃'],
     ['show', 'ds-chal', '기록 챌린지', '도전 중인 챌린지 보기'],
-    ['show', 'ds-resume', '이어서 하기', '최근에 쓰던 서비스로'],
-    ['go', '/family/', '가족 공간', '함께 쓰는 사람과 나누는 기록'],
-    ['go', '/year/', '올해의 기록', '한 해를 한 장으로'],
-    ['go', '/workshop/?tab=shop', '크레딧 · 상점', '기록으로 모은 크레딧 쓰기'],
-    ['show', 'ds-cross', '서비스를 넘나드는 발견', '여러 기록을 함께 본 결과']
+    ['go', '/workshop/?tab=shop', '크레딧 · 상점', '기록으로 모은 크레딧 쓰기']   /* 2026-11-16 대표 지시: 이어서 하기·가족 공간·올해의 기록·서비스를 넘나드는 발견은 뺌 */
   ];
   var st = document.createElement('style'); st.id = 'ds-hfold-css'; document.head.appendChild(st);
   function css() {
@@ -68,7 +64,7 @@
   function bindName() {
     var n = document.querySelector('#os-greet .ds-me-name'); if (!n || n === name) return !!n;
     name = n; name.setAttribute('role', 'button'); name.setAttribute('tabindex', '0'); name.setAttribute('aria-haspopup', 'menu'); name.setAttribute('aria-expanded', 'false');
-    name.setAttribute('title', '내 공방 · 기록 챌린지 · 가족 공간 바로 가기');
+    name.setAttribute('title', '내 공방 · 기록 챌린지 · 크레딧·상점 바로 가기');
     name.addEventListener('click', function (e) { e.stopPropagation(); if (menu && !menu.hidden && byClick) { byClick = false; close(); } else { open(); byClick = true; } });
     name.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); var f = menu.querySelector('a,button'); if (f) f.focus(); } });
     if (window.matchMedia && matchMedia('(hover:hover)').matches) {

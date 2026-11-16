@@ -1,3 +1,9 @@
+## v3.53.48 — “?” help for the one-line input (2026-11-16)
+
+- Tap “?” in the one-line input to see every line you can use for each service. Tap an example to put it in the input.
+- Removed the photo button from the one-line input. Speaking with the mic still works.
+- The shortcuts under your name now go to My workshop, Record challenges, and Credits & shop.
+
 ## v3.53.47 — Plans access fix (2026-11-16)
 
 - Fixed an issue that kept some members from opening Plans. Plans is available to all members.

@@ -10,6 +10,10 @@
 
   /* 1) 낱말: 긴 말부터. [영어 정규식, 엔진이 아는 말] */
   var LEX = [
+    // 내역 보기·물건(자산) 등록·사업 비용 (2026-11-16 명령어 안내)
+    [/\bhistory\b/i, K(' 내역 ')],
+    [/\b(?:as\s+(?:an?\s+)?asset|to\s+(?:my\s+)?assets)\b/i, K(' 자산 등록 ')],
+    [/\bfor\s+(?:the\s+|my\s+)?(?:business|shop|store)\b/i, K(' 사업 ')],
     // 되돌리기·고치기
     [/^(undo|delete|remove|cancel)\s+(the\s+)?(last|previous)(\s+(record|entry|one|note|event))?$/i, K('방금 기록 지워')],
     [/^undo$/i, K('방금 기록 지워')],
@@ -193,7 +197,7 @@
     return t.replace(/\s+/g, ' ').replace(/^[\s,.\-:]+|[\s,.\-:]+$/g, '').trim();
   }
   var ACT_EN = { 'walk-start': 'Start walk timer', walk: 'Walk record', water: 'Water intake', meds: 'Medication', food: 'Food & treats', weight: 'Weight', poop: 'Bowel movement', pee: 'Urination',
-    vax: 'Vaccination', groom: 'Grooming', visit: 'Vet visit', outing: 'Outing', menu: 'Choose record type', behavior: 'Behavior record' };
+    view: 'Open history', vax: 'Vaccination', groom: 'Grooming', visit: 'Vet visit', outing: 'Outing', menu: 'Choose record type', behavior: 'Behavior record' };
   var CAT_EN = { pet: 'Pets', cafe: 'Coffee & snacks', food: 'Food', transport: 'Transport', health: 'Health', leisure: 'Leisure', beauty: 'Clothing & beauty', housing: 'Housing & bills', living: 'Household', education: 'Education', event: 'Gifts', etc: 'Other',
     salary: 'Salary', allowance: 'Allowance', finance: 'Interest & dividends', side: 'Other income' };
   var EX_EN = {}; [['벤치', 'Bench press'], ['스쿼트', 'Squat'], ['데드', 'Deadlift'], ['풀업', 'Pull-up'], ['푸시업', 'Push-up'], ['런지', 'Lunge'], ['플랭크', 'Plank']].forEach(function (x) { EX_EN[K(x[0])] = x[1]; });
@@ -222,8 +226,9 @@
         if (o.act === 'item') return 'Budget · add an item (asset)';
         return (o.act === 'income' ? 'Income ' : 'Expense ') + amt + ' — ' + (CAT_EN[o.cat] || 'Other') + (o.rep ? ' · repeats monthly' : '');
       case 'envelope': return (o.act === 'recin' ? 'Gift received' : 'Gift given') + (o.who ? ' · ' + o.who : '') + (amt ? ' ' + amt : '');
-      case 'business': return o.act === 'fix' ? 'Business fixed cost' : 'Business · ' + (amt ? amt + ' ' : '') + (o.act === 'cost' ? 'expense' : 'sales');
+      case 'business': return o.act === 'fix' ? 'Business fixed cost' : 'Business · ' + (amt ? amt + ' ' : '') + (/^(cost|cogs|expense)$/.test(o.act) ? (o.act === 'cogs' ? 'cost of goods' : 'expense') : 'sales');
       case 'cv': return 'Add to résumé';
+      case 'project': return o.task ? (o.pt ? '\u201c' + o.pt + '\u201d · ' : 'Plans · ') + 'add to-do \u201c' + String(o.task).slice(0, 24) + '\u201d' : 'Open Plans';
       case 'pet':
         if (o.act === 'behavior') return (o.pet ? o.pet + ' · ' : '') + 'Behavior — ' + (KIND_EN[o.kind] || 'other') + (o.parts && o.parts.length ? ' · ' + o.parts.map(function (p) { return PART_EN[p] || ''; }).filter(Boolean).join(', ') : '') + (o.mins ? ' · ' + (o.mins >= 60 && o.mins % 60 === 0 ? o.mins / 60 + 'h' : o.mins + ' min') + ' ago' : '');
         return (o.pet ? o.pet + ' · ' : 'Pets · ') + (ACT_EN[o.act] || 'Pet record') + (o.num ? ' ' + o.num + (o.unit || '') : '');
@@ -254,6 +259,7 @@
       if ('body' in o) o.body = raw;
       if ('title' in o) o.title = (txt || raw).slice(0, 80);
       if ('line' in o) o.line = String(raw).replace(/^(diary|journal)\s*[:\-]\s*/i, '');
+      if (o.svc === 'project') { var pm = /^「(.+?)」/.exec(String(o.label || '')); o.pt = pm ? pm[1] : ''; var tk = String(raw); if (o.pt) tk = tk.replace(new RegExp(o.pt.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), ' '); tk = tk.replace(/^\s*(add\s+to|to)\s*/i, '').replace(/^[\s,.:\-]+|[\s,.:\-]+$/g, '').replace(/\s+/g, ' ').trim(); o.task = o.task ? tk.slice(0, 120) : ''; }
       if (o.svc === 'envelope') o.who = txt.replace(/\b(wedding|funeral|gift|money|gave|sent|received|got|to|from|for|the|a|an)\b/gi, ' ').replace(/\s+/g, ' ').trim().slice(0, 30);
       o.label = labelEn(o, raw, txt) + (o.svc === 'memo' && NEG.test(raw) ? ' — read as something not done' : '');
     });

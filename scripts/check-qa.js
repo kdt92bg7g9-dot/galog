@@ -45,5 +45,14 @@ for (const c of CE.dev) {
   if (/[\uac00-\ud7a3]/.test((t.label || '') + (t.memo || '') + (t.title || '') + (t.body || ''))) why.push('한글 남음: ' + t.label);
   if (why.length) { bad++; console.log('  ✗ [en] ' + c.t + ' → ' + why.join(', ') + '  | ' + win.DS_QA_EN.toEngine(c.t).s); }
 }
+/* 「?」 명령어 모음(datasmith-qa.js CMDS): 보여 주는 예가 모두 실제로 그곳으로 가는지(한국어·영어) */
+for (const g of win.DS_QA._cmds) for (const r of g[2]) {
+  const [ko, en, , svc, act] = r; if (!svc) continue;
+  n++; store['pet.v1.check'] = JSON.stringify({ pets: [{ name: '보리' }] }); store['ds.proj.list'] = JSON.stringify([{ id: 'p1', title: '출산 준비', kind: 'baby' }]);
+  let x = win.DS_QA._core(ko).top; if (x.svc !== svc || (act && x.act !== act)) { bad++; console.log('  ✗ [명령어] ' + ko + ' → ' + x.svc + ' ' + x.act); }
+  n++; store['pet.v1.check'] = JSON.stringify({ pets: [{ name: 'Bori' }] }); store['ds.proj.list'] = JSON.stringify([{ id: 'p1', title: 'Baby prep', kind: 'baby' }]);
+  x = EN(en).top; if (x.svc !== svc) { bad++; console.log('  ✗ [명령어 en] ' + en + ' → ' + x.svc + ' ' + x.act); }
+  else if (/[\uac00-\ud7a3]/.test((x.label || '') + (x.task || '') + (x.memo || '') + (x.title || ''))) { bad++; console.log('  ✗ [명령어 en] 한글 남음: ' + en + ' → ' + x.label + ' / ' + (x.task || '')); }
+}
 if (bad) { console.log('✗ 한 줄 기록 분류: ' + (n - bad) + '/' + n + ' 맞음'); process.exit(1); }
 console.log('✓ 한 줄 기록 분류: ' + n + '/' + n + ' 맞음');
