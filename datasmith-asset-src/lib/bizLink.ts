@@ -16,10 +16,12 @@ export function monthKeys(now = new Date()): string[] {
 }
 
 export async function loadBizLink(now = new Date()): Promise<BizLink[]> {
-  const sb = getSupabase();
-  if (!sb) return [];
+  const sb0 = getSupabase();
+  if (!sb0) return [];
+  /* 가계부의 기본 연결은 datasmith_asset 영역을 봅니다. 매출·손익 표는 public 영역이라 그쪽으로 읽습니다(2026-11-17 바로잡음 — 이것 때문에 연동 칸이 안 보였음) */
+  const sb = sb0.schema('public');
   try {
-    const u = await sb.auth.getUser();
+    const u = await sb0.auth.getUser();
     const me = u.data.user?.id;
     if (!me) return [];
     const pr = await sb.from('biz_profiles').select('id,name,user_id').eq('user_id', me).order('created_at');

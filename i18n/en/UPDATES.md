@@ -1,3 +1,7 @@
+## v3.53.76 — Business link in budget fixed (2026-11-17)
+
+- Fixed your business sales, costs and operating profit not showing in your budget.
+
 ## v3.53.75 — Wording tidy-up (2026-11-17)
 
 - Tidied a few labels in pet records.
