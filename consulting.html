@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.svg?v=b93e3387cd" type="image/svg+xml">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<script src="/datasmith-theme.js?v=e2c03ff9ee"></script>
+<script src="/datasmith-theme.js?v=298b5276d7"></script>
 <script src="/global-nav.js" defer></script>
 <style>
 :root{--bg:#0A0A0B;--surf:#121214;--surf2:#18181B;--ink:#F4F3EF;--mid:#9A9994;--hair:rgba(244,243,239,.14);--hair2:rgba(244,243,239,.28);--gold:#E3C98F;--goldink:#1A1408;--glow:rgba(227,201,143,.16)}
@@ -157,7 +157,7 @@ a{color:inherit}
   var CONSULT = ['Business'];
   function names() { return CONSULT; }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  var EMO = { Asset: 'asset', Pet: 'pet', CV: 'cv', Business: 'biz', Workout: 'gym', 'Envelope': 'asset' };
+  var EMO = { Asset: 'asset', Pet: 'pet', CV: 'cv', Business: 'biz', Workout: 'gym', 'Envelope': 'asset', Project: 'asset' };
   function cnt() { var n = document.querySelectorAll('#svc input:checked').length; document.getElementById('cnt').innerHTML = '선택한 서비스 <b>' + n + '</b>개'; }
   function draw() { document.getElementById('svc').innerHTML = names().map(function (n, i) { return '<label><input type="checkbox" name="s" value="' + esc(n) + '"><span class="em"><svg class="ic" aria-hidden="true"><use href="#i-' + (EMO[n.replace('DATASMITH ', '')] || 'grid') + '"/></svg></span><span>' + esc(n.replace('DATASMITH ', '')) + '</span><span class="ck"></span></label>'; }).join(''); cnt(); }
   function pre() { var c = document.querySelector('#svc input'); if (c && names().length === 1) { c.checked = true; cnt(); } }

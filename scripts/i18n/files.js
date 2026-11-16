@@ -3,7 +3,9 @@
 const fs = require('fs'), path = require('path');
 
 // 배포에 올라가지 않는 것(pages.yml 의 rsync 제외 목록과 같게) + Lifeties(별개 프로젝트)
-const SKIP_TOP = new Set(['.git', '.github', '_site', 'node_modules', 'datasmith-asset-src', 'netlify', 'sql',
+// 한국어판에만 있는 서비스 폴더(2026-11-16 계획 — 영어판은 build-locales 가 안내 한 장으로 바꿈)
+const KR_ONLY_TOP = new Set(['project']);
+const SKIP_TOP = new Set(['project', '.git', '.github', '_site', 'node_modules', 'datasmith-asset-src', 'netlify', 'sql',
   'scripts', 'docs', 'lifeties', 'i18n', '.well-known', 'vendor']);
 const SKIP_FILES = new Set(['admin-lifeties.html', 'netlify.toml', 'package.json', 'package-lock.json', '_headers', '_redirects']);
 const SKIP_PATH = [/^intro-media\/src\//, /(^|\/)vendor\//, /(^|\/)tesseract\//, /\.min\.(js|css)$/, /(^|\/)node_modules\//];

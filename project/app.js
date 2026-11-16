@@ -1,0 +1,348 @@
+/* PROJECT — 계획 (1차안, 2026-11-16 대표 지시 · 스테이징 먼저)
+   · 여행·이사·출산 준비·이직 준비·결혼 준비처럼 몇 주~몇 달 걸리는 계획을 프로젝트 하나로 묶어 할 일·예산·메모를 관리합니다.
+   · 다른 서비스로 이어 주기(가계부 칸 채우기·캘린더 일정·이력서/경조사/반려동물 열기)는 이용자가 누를 때만 합니다.
+   · 기록은 본인 계정과, 본인이 함께하자고 부르고 상대가 「함께하기」를 누른 사람에게만 보입니다(RLS, sql/1175·1179). 색은 공통 토큰만. */
+(function () {
+  'use strict';
+  var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co';
+  var SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
+  /* 함께 관리하기(sql/1179 스테이징 → 운영 번호 1181): 약관·처리방침 판을 올리기 전까지 운영에서는 끕니다(2026-11-16). 켤 때 true */
+  var SHARE = /(^|\.)staging\.|pages\.dev$|localhost/.test(location.hostname);
+  var S = { sb: null, uid: null, tab: 'dash', P: [], I: {}, cur: null, sub: 'task', missing: false, tpl: null, busy: false, ROLE: {}, INV: [], NEW: [], MEM: {} };
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function z(n) { return (n < 10 ? '0' : '') + n; }
+  function ymd(d) { return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); }
+  function today() { return ymd(new Date()); }
+  function addD(s, n) { var d = new Date(s + 'T00:00:00'); d.setDate(d.getDate() + n); return ymd(d); }
+  function diff(s) { if (!s) return null; return Math.round((new Date(s + 'T00:00:00') - new Date(today() + 'T00:00:00')) / 864e5); }
+  function dd(s) { var n = diff(s); return n == null ? '' : n === 0 ? 'D-DAY' : n > 0 ? 'D-' + n : 'D+' + (-n); }
+  function md(s) { if (!s) return ''; var p = s.split('-'); return (+p[1]) + '월 ' + (+p[2]) + '일'; }
+  function won(n) { return (+n || 0).toLocaleString('ko-KR') + '원'; }
+  function num(v) { var n = parseInt(String(v || '').replace(/[^\d]/g, ''), 10); return isFinite(n) ? n : 0; }
+  function isMissing(e) { return /42P01|PGRST20[45]|does not exist|schema cache|Could not find/i.test(String(e && (e.message || e.code) || '')); }
+  function errMsg(e) { var m = String(e && (e.message || e) || ''); if (/proj_limit/.test(m)) return '계획은 50개까지 만들 수 있습니다. 끝난 계획을 정리해 주시길 바랍니다.'; if (/proj_item_limit/.test(m)) return '한 계획에 항목은 500개까지 넣을 수 있습니다.'; if (/INVALID_EMAIL/.test(m)) return '메일 주소를 다시 확인해 주시길 바랍니다.'; if (/SELF/.test(m)) return '내 메일 주소는 넣지 않아도 됩니다.'; if (/MEMBER_LIMIT/.test(m)) return '한 계획에 함께할 수 있는 사람 수를 넘었습니다.'; if (/RATE_LIMIT/.test(m)) return '오늘은 더 부를 수 없습니다. 내일 다시 해 주시길 바랍니다.'; if (/row-level security|42501/.test(m)) return '이 계획은 보기만 할 수 있습니다.'; return '처리하지 못했습니다. 잠시 뒤에 다시 해 주시길 바랍니다.'; }
+  function toast(t, err) { var e = $('toast'); if (!e) { e = document.createElement('div'); e.id = 'toast'; e.setAttribute('role', 'status'); document.body.appendChild(e); } e.className = err ? 'err' : ''; e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { e.hidden = true; }, err ? 4500 : 2400); }
+  function root() { return $('app'); }
+  function draw(h) { root().innerHTML = h; var t = $('dsth'); if (t && window.DS_THEME) window.DS_THEME.mount(t); }
+
+  /* ---------- 계획 틀(템플릿) — 날짜는 마감일 기준 며칠 전(음수)·후(양수). 링크는 이어 줄 서비스 ---------- */
+  var KIND = { trip: '여행', move: '이사', baby: '출산 준비', job: '이직 준비', wedding: '결혼 준비', etc: '직접 만들기' };
+  var KDESC = { trip: '교통·숙소 예약부터 다녀온 뒤 경비 정리까지', move: '견적·이전 신청·주소 바꾸기·전입신고', baby: '검진 일정·출산 가방·아기 용품·휴가 일정', job: '이력서 고치기·지원 목록·면접·인수인계', wedding: '예식장·예산·하객 명단·축의금 정리', etc: '빈 계획에서 직접 채우기' };
+  var CAT = { trip: 'leisure', move: 'housing', baby: 'living', job: 'education', wedding: 'event', etc: 'etc' };
+  var TPL = {
+    trip: { t: [['여행 날짜와 일정 정하기', -60], ['교통편 예약', -45], ['숙소 예약', -40], ['여권·신분증 유효기간 확인', -30], ['반려동물 맡길 곳 정하기', -14, 'pet'], ['짐 목록 만들고 싸기', -2], ['다녀온 뒤 경비 정리하기', 3, 'asset']], c: ['교통', '숙소', '식비', '입장료·체험', '선물·쇼핑'] },
+    move: { t: [['이사 날짜 정하기', -60], ['이사 업체 견적 2~3곳 받기', -45], ['버릴 물건 정리', -21], ['인터넷·가스 이전 신청', -14], ['주소 바꿀 곳 목록 만들기(은행·카드·택배)', -7], ['반려동물 이동 준비', -3, 'pet'], ['전입신고 하기', 3], ['이사 비용 가계부에 정리', 7, 'asset']], c: ['이사 업체', '청소', '가구·가전', '중개 수수료', '기타'] },
+    baby: { t: [['육아휴직·출산휴가 일정 확인', -120], ['정기 검진 일정 캘린더에 넣기', -100, 'cal'], ['아기 용품 목록 만들기', -60], ['산후 계획 정하기', -45], ['출산 가방 챙기기', -30], ['출생신고 서류 미리 알아보기', -14]], c: ['아기 용품', '검진', '산후 관리', '기타'] },
+    job: { t: [['이력서 최신 내용으로 고치기', -60, 'cv'], ['경력 설명 정리하기', -55, 'cv'], ['지원할 곳 목록 만들기', -50], ['면접 준비', -30], ['연차·퇴직금 확인', -14], ['퇴사 일정·인수인계 정리', -14]], c: ['교육·자격증', '면접 교통', '기타'] },
+    wedding: { t: [['날짜·예식장 정하기', -180], ['전체 예산 정하기', -180, 'asset'], ['신혼집 준비', -120], ['촬영·드레스·메이크업 알아보기', -150], ['하객 명단 정리', -60, 'envelope'], ['청첩장 보내기', -45], ['받은 축의금 정리', 7, 'envelope']], c: ['예식장', '촬영·드레스·메이크업', '예물·예단', '신혼여행', '신혼집', '기타'] },
+    etc: { t: [], c: [] }
+  };
+  var LINK = { asset: ['가계부 열기', '/asset/book/'], pet: ['반려동물 열기', '/pet/'], cv: ['이력서 열기', '/cv/#/admin'], envelope: ['경조사 열기', '/envelope/'], business: ['매출·손익 열기', '/business/'], workout: ['운동 열기', '/workout/'] };
+
+  /* ---------- 데이터 ---------- */
+  function loadAll() {
+    return Promise.all([
+      S.sb.from('ds_proj').select('*').order('created_at', { ascending: false }).limit(60),
+      S.sb.from('ds_proj_items').select('*').order('sort', { ascending: true }).order('created_at', { ascending: true }).limit(20000)
+    ]).then(function (r) {
+      if (r[0].error) throw r[0].error; if (r[1].error) throw r[1].error;
+      S.P = r[0].data || []; S.I = {}; (r[1].data || []).forEach(function (x) { (S.I[x.proj_id] = S.I[x.proj_id] || []).push(x); });
+      S.missing = false;
+      if (!SHARE) return;
+      var shared = S.P.filter(function (p) { return p.user_id !== S.uid; });
+      return Promise.all([
+        S.sb.rpc('ds_proj_invites_mine').then(function (x) { S.INV = (x && !x.error && x.data) || []; }, function () { S.INV = []; }),
+        Promise.all(shared.map(function (p) { return S.sb.rpc('_ds_proj_role', { p_proj: p.id }).then(function (x) { S.ROLE[p.id] = (x && x.data) || 'view'; }, function () { S.ROLE[p.id] = 'view'; }); }))
+      ]);
+    });
+  }
+  function role(p) { return !p ? null : p.user_id === S.uid ? 'owner' : (S.ROLE[p.id] || 'view'); }
+  function canEdit(p) { var r = role(p); return r === 'owner' || r === 'edit'; }
+  function items(pid, type) { return (S.I[pid] || []).filter(function (x) { return !type || x.type === type; }); }
+  function byId(id) { return S.P.filter(function (p) { return p.id === id; })[0] || null; }
+  function stat(p) {
+    var T = items(p.id, 'task'), C = items(p.id, 'cost'), done = T.filter(function (x) { return x.done; }).length;
+    var spent = C.filter(function (x) { return x.paid; }).reduce(function (a, x) { return a + (+x.amount || 0); }, 0);
+    var planned = C.reduce(function (a, x) { return a + (+x.amount || 0); }, 0);
+    var late = T.filter(function (x) { return !x.done && x.due_on && x.due_on < today(); }).length;
+    var next = T.filter(function (x) { return !x.done; }).sort(function (a, b) { return String(a.due_on || '9999').localeCompare(String(b.due_on || '9999')); });
+    return { tn: T.length, td: done, pct: T.length ? Math.round(done * 100 / T.length) : 0, spent: spent, planned: planned, late: late, next: next };
+  }
+
+  /* ---------- 틀 ---------- */
+  var TABS = [['dash', '대시보드'], ['hub', '관리'], ['report', '보고서'], ['set', '설정']];   /* 입력 화면(prep)은 떠 있는 ＋ 로만 엽니다(공통 규칙) */
+  function head() {
+    return '<div class="head"><div class="grow"><div class="tag">Project</div><h1>계획</h1><p class="sub">여행·이사·결혼 준비처럼 오래 걸리는 계획을 한곳에서 챙깁니다</p></div></div>'
+      + '<div class="tabs" role="tablist">' + TABS.map(function (t) { return '<button role="tab" aria-selected="' + (S.tab === t[0]) + '" data-act="tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
+  }
+  function bar(p, lab) { return '<span class="pj-bar" role="progressbar" aria-label="' + esc(lab) + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + p + '"><u style="width:' + Math.max(2, Math.min(100, p)) + '%"></u></span>'; }
+  function foot() { return '<p class="note">' + (SHARE ? '계획 기록은 내 계정과, 내가 함께하자고 부르고 상대가 「함께하기」를 누른 사람에게만 보입니다.' : '계획 기록은 내 계정에만 저장되고 다른 이용자에게 공개되지 않습니다.') + ' 다른 서비스로 이어 주는 단추는 누를 때만 그 서비스의 입력 칸을 채우거나 화면을 엽니다. 할 일 목록은 많이 쓰는 준비 순서를 모은 참고용이며, 필요한 서류·기한은 해당 기관 안내를 따르시길 바랍니다.</p>'; }
+
+  function card(p) {
+    var s = stat(p), b = +p.budget || 0, n = s.next[0];
+    return '<button type="button" class="card pj-c" data-act="open" data-id="' + p.id + '">'
+      + '<span class="pj-top"><b>' + esc(p.title) + '</b>' + (p.due_on ? '<em class="pj-dd">' + dd(p.due_on) + '</em>' : '') + '</span>'
+      + '<small class="pj-k">' + esc(KIND[p.kind] || '') + (p.due_on ? ' · ' + md(p.due_on) : '') + (p.status === 'done' ? ' · 끝남' : '') + (role(p) !== 'owner' ? ' · 함께하는 계획' : '') + '</small>'
+      + '<span class="pj-row"><span>할 일 ' + s.td + '/' + s.tn + '</span>' + bar(s.pct, '할 일 진행') + '</span>'
+      + (b ? '<span class="pj-row"><span>예산 ' + Math.round(s.spent * 100 / b) + '%</span>' + bar(Math.round(s.spent * 100 / b), '예산 사용') + '</span>' : '')
+      + (n ? '<small class="pj-next">다음 할 일 · ' + esc(n.title) + (n.due_on ? ' (' + dd(n.due_on) + ')' : '') + '</small>' : (s.tn ? '<small class="pj-next">할 일을 모두 마쳤습니다</small>' : ''))
+      + (s.late ? '<small class="pj-late">기한이 지난 할 일 ' + s.late + '개</small>' : '')
+      + '</button>';
+  }
+  function tplGrid() {
+    return '<div class="pj-tpl">' + Object.keys(KIND).map(function (k) { return '<button type="button" data-act="tpl" data-v="' + k + '"><b>' + KIND[k] + '</b><span>' + KDESC[k] + '</span></button>'; }).join('') + '</div>';
+  }
+  function viewDash() {
+    if (S.cur && byId(S.cur)) return viewDetail(byId(S.cur));
+    var on = S.P.filter(function (p) { return p.status === 'on'; }).sort(function (a, b) { return String(a.due_on || '9999').localeCompare(String(b.due_on || '9999')); });
+    var h = invBox();
+    if (!on.length) h += '<div class="card"><h2 data-fold-label="새 계획">어떤 계획을 시작하시겠습니까?</h2><p class="sub">고르면 많이 쓰는 할 일과 예산 항목을 미리 채워 드립니다. 필요 없는 것은 지우고, 더할 것은 더하시면 됩니다.</p>' + tplGrid() + '</div>';
+    else {
+      var up = []; on.forEach(function (p) { stat(p).next.slice(0, 3).forEach(function (x) { if (x.due_on && diff(x.due_on) <= 14) up.push([p, x]); }); });
+      up.sort(function (a, b) { return a[1].due_on.localeCompare(b[1].due_on); });
+      h += '<div class="card"><h2 data-fold-label="2주 할 일">앞으로 2주 할 일</h2>' + (up.length ? '<ul class="pj-l">' + up.slice(0, 8).map(function (x) { return '<li><button type="button" class="pj-ck" data-act="done" data-id="' + x[1].id + '" aria-pressed="false" aria-label="' + esc(x[1].title) + ' 마침"></button><span><b>' + esc(x[1].title) + '</b><small>' + esc(x[0].title) + ' · ' + md(x[1].due_on) + ' (' + dd(x[1].due_on) + ')</small></span></li>'; }).join('') + '</ul>' : '<p class="sub">2주 안에 기한이 있는 할 일이 없습니다.</p>') + '</div>';
+      h += '<h2 class="pj-h" data-fold-label="진행 중">진행 중인 계획</h2>' + on.map(card).join('');
+    }
+    h += '<div class="card" data-ds-ins="project"></div>';
+    return h;
+  }
+  function invBox() {
+    if (!SHARE || !S.INV.length) return '';
+    return '<div class="card pj-inv" data-ds-new="2026-11-16"><h2 data-fold-label="함께 요청">함께하자는 요청</h2><ul class="pj-l">' + S.INV.map(function (x) {
+      return '<li><span><b>' + esc(x.title) + '</b><small>' + esc(x.from) + '님이 부름 · ' + (x.role === 'view' ? '보기만' : '함께 고치기') + (x.due_on ? ' · ' + md(x.due_on) : '') + '</small><span class="pj-acts"><button type="button" class="btn sm pri" data-act="inv" data-id="' + x.id + '" data-v="1">함께하기</button><button type="button" class="btn sm" data-act="inv" data-id="' + x.id + '" data-v="0">거절</button></span></span></li>';
+    }).join('') + '</ul><p class="sub">「함께하기」를 누르면 그 계획의 할 일·예산·메모를 함께 봅니다. 언제든 나올 수 있습니다.</p></div>';
+  }
+  /* 함께하는 사람 칸(계획 안). 주인은 부르기·권한 바꾸기·빼기, 함께하는 사람은 나가기 */
+  function memBox(p) {
+    var M = S.MEM[p.id], own = role(p) === 'owner';
+    if (!M) { loadMem(p.id); return '<div class="card pj-mem"><h2>함께하는 사람</h2><p class="sub">불러오는 중입니다.</p></div>'; }
+    var L = M.members || [];
+    var h = '<div class="card pj-mem" data-ds-new="2026-11-16"><h2>함께하는 사람</h2><ul class="pj-l"><li><span><b>' + esc(M.owner) + (own ? ' (나)' : '') + '</b><small>만든 사람 · 모두 고칠 수 있음</small></span></li>'
+      + L.map(function (m) {
+        var st = m.status === 'pending' ? '답을 기다리는 중' : (m.role === 'view' ? '보기만' : '함께 고치기');
+        return '<li><span><b>' + esc(m.name) + (m.self ? ' (나)' : '') + '</b><small>' + st + '</small><span class="pj-acts">'
+          + (own ? '<button type="button" class="btn sm" data-act="mrole" data-id="' + m.id + '" data-v="' + (m.role === 'view' ? 'edit' : 'view') + '">' + (m.role === 'view' ? '함께 고치기로' : '보기만으로') + '</button><button type="button" class="btn sm" data-act="mout" data-id="' + m.id + '">' + (m.status === 'pending' ? '부르기 취소' : '빼기') + '</button>' : '')
+          + (!own && m.self ? '<button type="button" class="btn sm" data-act="mout" data-id="' + m.id + '" data-v="leave">이 계획에서 나오기</button>' : '')
+          + '</span></span></li>';
+      }).join('') + '</ul>';
+    if (own) h += '<form class="pj-add pj-inv-f" data-form="minv"><input class="in" type="email" name="e" maxlength="254" autocomplete="off" placeholder="함께할 사람의 메일 주소" aria-label="함께할 사람의 메일 주소"><select class="in" name="r" aria-label="권한"><option value="edit">함께 고치기</option><option value="view">보기만</option></select><button class="btn pri" type="submit">부르기</button></form>'
+      + '<p class="sub">상대가 DATASMITH 계정으로 「함께하기」를 눌러야 들어옵니다. 함께하는 사람은 할 일·예산·메모를 보고(함께 고치기면 고치고), 계획 이름·날짜·지우기는 만든 사람만 할 수 있습니다.</p>';
+    return h + '</div>';
+  }
+  function loadMem(pid) { S.sb.rpc('ds_proj_members_list', { p_proj: pid }).then(function (r) { S.MEM[pid] = (r && !r.error && r.data) || { owner: '', members: [] }; if (S.cur === pid) render(); }); }
+  function viewDetail(p) {
+    var s = stat(p), b = +p.budget || 0;
+    var h = '<div class="crumb"><button class="btn sm" data-act="back">‹ 계획 목록</button><b>' + esc(KIND[p.kind] || '') + '</b></div>'
+      + '<div class="card pj-d"><div class="pj-top"><h2>' + esc(p.title) + '</h2>' + (p.due_on ? '<em class="pj-dd">' + dd(p.due_on) + '</em>' : '') + '</div>'
+      + '<p class="sub">' + (p.start_on ? md(p.start_on) + ' 시작 · ' : '') + (p.due_on ? md(p.due_on) + ' 목표' : '목표일을 정하면 할 일 날짜를 맞춰 드립니다') + '</p>'
+      + '<div class="kpis k3"><div class="kpi"><div class="l">할 일</div><div class="v num">' + s.td + '/' + s.tn + '</div></div><div class="kpi"><div class="l">쓴 돈</div><div class="v num">' + won(s.spent) + '</div></div><div class="kpi' + (b && s.spent > b ? ' hi' : '') + '"><div class="l">예산</div><div class="v num">' + (b ? won(b) : '—') + '</div></div></div>'
+      + (role(p) === 'owner' ? '<div class="row"><button class="btn sm" data-act="edit" data-id="' + p.id + '">계획 고치기</button>' + (p.status === 'on' ? '<button class="btn sm" data-act="status" data-id="' + p.id + '" data-v="done">끝냄으로 표시</button>' : '<button class="btn sm" data-act="status" data-id="' + p.id + '" data-v="on">다시 진행</button>') + '</div>' : '<p class="sub">' + (role(p) === 'edit' ? '함께 고치는 계획입니다.' : '보기만 하는 계획입니다.') + '</p>') + '</div>';
+    var ed = canEdit(p);
+    h += '<div class="seg2 wide pj-seg" role="tablist">' + [['task', '할 일'], ['cost', '예산'], ['note', '메모']].concat(SHARE ? [['mem', '함께']] : []).map(function (x) { return '<button type="button" data-act="sub" data-v="' + x[0] + '" aria-pressed="' + (S.sub === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>';
+    if (S.sub === 'task') {
+      var T = items(p.id, 'task').slice().sort(function (a, b) { return (a.done - b.done) || String(a.due_on || '9999').localeCompare(String(b.due_on || '9999')); });
+      h += '<div class="card"><ul class="pj-l">' + (T.length ? T.map(function (x) {
+        var lk = x.link_svc && LINK[x.link_svc];
+        return '<li class="' + (x.done ? 'dn' : '') + '"><button type="button" class="pj-ck" data-act="done" data-id="' + x.id + '" aria-pressed="' + x.done + '" aria-label="' + esc(x.title) + (x.done ? ' 마치지 않음으로' : ' 마침') + '"></button>'
+          + '<span><b>' + esc(x.title) + '</b><small>' + (x.due_on ? md(x.due_on) + ' (' + dd(x.due_on) + ')' : '날짜 없음') + (!x.done && x.due_on && x.due_on < today() ? ' · <i class="pj-late">기한 지남</i>' : '') + '</small>'
+          + '<span class="pj-acts">' + (lk ? '<a class="btn sm" href="' + lk[1] + '">' + lk[0] + '</a>' : '') + (x.due_on && !x.done ? '<button type="button" class="btn sm" data-act="tocal" data-id="' + x.id + '">캘린더에 넣기</button>' : '') + '<button type="button" class="btn sm" data-act="idel" data-id="' + x.id + '" aria-label="' + esc(x.title) + ' 지우기">지우기</button></span></span></li>';
+      }).join('') : '<li class="pj-empty">할 일이 없습니다. 아래에서 더하시길 바랍니다.</li>') + '</ul>'
+        + '<form class="pj-add" data-form="task"><input class="in" name="t" maxlength="120" placeholder="할 일 더하기" aria-label="할 일"><input class="in" type="date" name="d" aria-label="기한"><button class="btn pri" type="submit">더하기</button></form></div>';
+    } else if (S.sub === 'cost') {
+      var C = items(p.id, 'cost');
+      h += '<div class="card">' + (b ? '<p class="sub">예산 ' + won(b) + ' 가운데 ' + won(s.spent) + '를 썼습니다(쓴 것으로 표시한 항목 합계). 계획한 금액 합계는 ' + won(s.planned) + '입니다.</p>' + bar(Math.round(s.spent * 100 / b), '예산 사용') : '<p class="sub">「계획 고치기」에서 전체 예산을 정하면 쓴 돈과 비교해 보여 드립니다.</p>')
+        + '<ul class="pj-l">' + (C.length ? C.map(function (x) {
+          return '<li class="' + (x.paid ? 'dn' : '') + '"><button type="button" class="pj-ck" data-act="paid" data-id="' + x.id + '" aria-pressed="' + x.paid + '" aria-label="' + esc(x.title) + (x.paid ? ' 아직 안 씀으로' : ' 쓴 것으로 표시') + '"></button>'
+            + '<span><b>' + esc(x.title) + '</b><small>' + (x.amount ? won(x.amount) : '금액 없음') + (x.paid ? ' · 씀' : ' · 계획') + '</small><span class="pj-acts">'
+            + '<button type="button" class="btn sm" data-act="amt" data-id="' + x.id + '">금액 적기</button>' + (x.amount ? '<button type="button" class="btn sm" data-act="toasset" data-id="' + x.id + '">가계부에도 남기기</button>' : '') + '<button type="button" class="btn sm" data-act="idel" data-id="' + x.id + '" aria-label="' + esc(x.title) + ' 지우기">지우기</button></span></span></li>';
+        }).join('') : '<li class="pj-empty">예산 항목이 없습니다.</li>') + '</ul>'
+        + '<form class="pj-add" data-form="cost"><input class="in" name="t" maxlength="120" placeholder="항목(예: 숙소)" aria-label="예산 항목"><input class="in" name="a" inputmode="numeric" placeholder="금액" aria-label="금액" data-comma><button class="btn pri" type="submit">더하기</button></form></div>';
+    } else if (S.sub === 'note') {
+      var N = items(p.id, 'note');
+      h += '<div class="card"><ul class="pj-l">' + (N.length ? N.map(function (x) { return '<li><span><b>' + esc(x.title) + '</b><small>' + esc(String(x.created_at || '').slice(0, 10)) + '</small><span class="pj-acts"><button type="button" class="btn sm" data-act="idel" data-id="' + x.id + '">지우기</button></span></span></li>'; }).join('') : '<li class="pj-empty">메모가 없습니다. 견적·연락처·알아본 내용을 적어 두시길 바랍니다.</li>') + '</ul>'
+        + '<form class="pj-add" data-form="note"><input class="in" name="t" maxlength="120" placeholder="메모 더하기" aria-label="메모"><button class="btn pri" type="submit">더하기</button></form></div>';
+    }
+    else h += memBox(p);
+    if (!ed) h = h.replace(/<form class="pj-add" data-form="(task|cost|note)"[\s\S]*?<\/form>/g, '').replace(/<button type="button" class="btn sm" data-act="(idel|amt)"[^>]*>[^<]*<\/button>/g, '').replace(/ data-act="(done|paid)"/g, ' disabled data-x="$1"');
+    return h;
+  }
+  function viewPrep() {
+    var k = S.tpl;
+    if (!k) return '<div class="card"><h2>새 계획 만들기</h2><p class="sub">어떤 계획인지 고르면 많이 쓰는 할 일과 예산 항목을 미리 채워 드립니다.</p>' + tplGrid() + '</div>';
+    var T = TPL[k];
+    return '<div class="crumb"><button class="btn sm" data-act="tpl" data-v="">‹ 다시 고르기</button><b>' + KIND[k] + '</b></div>'
+      + '<form class="card" data-form="proj"><h2>' + KIND[k] + ' 계획</h2>'
+      + '<div class="fld"><label for="pj-t">이름</label><input class="in" id="pj-t" name="title" maxlength="60" required value="' + esc(k === 'etc' ? '' : KIND[k]) + '" placeholder="예: 가을 가족 여행"></div>'
+      + '<div class="pj-2"><div class="fld"><label for="pj-s">시작일 (선택)</label><input class="in" type="date" id="pj-s" name="start" value="' + today() + '"></div><div class="fld"><label for="pj-d">목표일</label><input class="in" type="date" id="pj-d" name="due"></div></div>'
+      + '<div class="fld"><label for="pj-b">전체 예산 (선택)</label><input class="in" id="pj-b" name="budget" inputmode="numeric" data-comma placeholder="0"></div>'
+      + (!SHARE ? '' : '<fieldset class="fld pj-who" data-ds-new="2026-11-16"><legend>함께 관리할 사람 (선택)</legend><p class="sub">메일 주소로 부르면, 상대가 「함께하기」를 누른 뒤부터 이 계획을 함께 봅니다.</p>'
+      + '<ul class="pj-l">' + S.NEW.map(function (x, i) { return '<li><span><b>' + esc(x.e) + '</b><small>' + (x.r === 'view' ? '보기만' : '함께 고치기') + '</small><span class="pj-acts"><button type="button" class="btn sm" data-act="newx" data-v="' + i + '">빼기</button></span></span></li>'; }).join('') + '</ul>'
+      + '<div class="pj-add"><input class="in" type="email" id="pj-me" maxlength="254" autocomplete="off" placeholder="메일 주소" aria-label="함께 관리할 사람의 메일 주소"><select class="in" id="pj-mr" aria-label="권한"><option value="edit">함께 고치기</option><option value="view">보기만</option></select><button type="button" class="btn" data-act="newadd">더하기</button></div></fieldset>')
+      + (T.t.length ? '<p class="sub">할 일 ' + T.t.length + '개와 예산 항목 ' + T.c.length + '개를 미리 채웁니다. 목표일을 정하면 할 일 날짜를 거기에 맞춥니다.</p>' : '')
+      + '<button class="btn pri" type="submit">계획 만들기</button></form>';
+  }
+  function viewHub() {
+    if (!S.P.length) return '<div class="card"><h2>계획 목록</h2><p class="sub">아직 계획이 없습니다.</p></div>';
+    var G = [['on', '진행 중'], ['done', '끝난 계획'], ['archived', '보관함']];
+    return G.map(function (g) {
+      var L = S.P.filter(function (p) { return p.status === g[0]; }); if (!L.length) return '';
+      return '<div class="card"><h2>' + g[1] + ' ' + L.length + '개</h2><ul class="pj-l">' + L.map(function (p) {
+        var s = stat(p);
+        return '<li><span><b>' + esc(p.title) + '</b><small>' + esc(KIND[p.kind] || '') + (p.due_on ? ' · ' + md(p.due_on) : '') + ' · 할 일 ' + s.td + '/' + s.tn + '</small><span class="pj-acts"><button type="button" class="btn sm" data-act="open" data-id="' + p.id + '">열기</button>'
+          + (role(p) !== 'owner' ? '' : (g[0] !== 'archived' ? '<button type="button" class="btn sm" data-act="status" data-id="' + p.id + '" data-v="archived">보관</button>' : '<button type="button" class="btn sm" data-act="status" data-id="' + p.id + '" data-v="on">꺼내기</button>')
+          + '<button type="button" class="btn sm" data-act="pdel" data-id="' + p.id + '">지우기</button>') + '</span></span></li>';
+      }).join('') + '</ul></div>';
+    }).join('');
+  }
+  function viewReport() {
+    if (!S.P.length) return '<div class="card"><h2>보고서</h2><p class="sub">계획을 만들고 할 일을 마치면 여기에서 진행과 예산을 모아 보여 드립니다.</p></div>';
+    var allT = [], spent = 0, budget = 0, onTime = 0, withDue = 0;
+    S.P.forEach(function (p) { var s = stat(p); spent += s.spent; budget += +p.budget || 0; items(p.id, 'task').forEach(function (x) { allT.push(x); if (x.done && x.due_on) { withDue++; if (String(x.done_at || '').slice(0, 10) <= x.due_on) onTime++; } }); });
+    var done = allT.filter(function (x) { return x.done; }).length;
+    var h = '<div class="kpis k3"><div class="kpi"><div class="l">계획</div><div class="v num">' + S.P.length + '개</div><div class="s">진행 ' + S.P.filter(function (p) { return p.status === 'on'; }).length + ' · 끝 ' + S.P.filter(function (p) { return p.status === 'done'; }).length + '</div></div>'
+      + '<div class="kpi"><div class="l">마친 할 일</div><div class="v num">' + done + '/' + allT.length + '</div><div class="s">' + (withDue ? '기한 안에 ' + Math.round(onTime * 100 / withDue) + '%' : '기한 있는 할 일 없음') + '</div></div>'
+      + '<div class="kpi"><div class="l">쓴 돈</div><div class="v num">' + won(spent) + '</div><div class="s">' + (budget ? '예산 ' + won(budget) : '예산 없음') + '</div></div></div>';
+    h += '<div class="card"><h2>계획마다</h2><ul class="pj-l">' + S.P.map(function (p) {
+      var s = stat(p), b = +p.budget || 0;
+      return '<li><span><b>' + esc(p.title) + '</b><small>할 일 ' + s.pct + '% · 쓴 돈 ' + won(s.spent) + (b ? ' / 예산 ' + won(b) + (s.spent > b ? ' · 예산보다 ' + won(s.spent - b) + ' 더 씀' : '') : '') + (s.late ? ' · 기한 지난 할 일 ' + s.late + '개' : '') + '</small></span></li>';
+    }).join('') + '</ul></div>';
+    return h;
+  }
+  function viewSet() {
+    return '<div class="card"><h2>내보내기</h2><p class="sub">모든 계획과 할 일·예산·메모를 파일 한 개로 내려받습니다.</p><button class="btn" data-act="export">파일로 내려받기</button></div>'
+      + '<div class="card"><div id="dsth"></div></div>';
+  }
+  function render() {
+    if (S.missing) return draw(head() + '<div class="card"><h2>저장소를 준비하고 있습니다</h2><p class="sub">PROJECT 저장소가 아직 준비되지 않았습니다. 준비가 끝나면 바로 쓸 수 있습니다.</p></div>');
+    var v = S.tab === 'prep' ? viewPrep() : S.tab === 'hub' ? viewHub() : S.tab === 'report' ? viewReport() : S.tab === 'set' ? viewSet() : viewDash();
+    draw(head() + v + foot());
+  }
+
+  /* ---------- 동작 ---------- */
+  function run(q, ok) { if (S.busy) return Promise.resolve(); S.busy = true; return Promise.resolve(q).then(function (r) { S.busy = false; if (r && r.error) throw r.error; return ok ? ok(r) : r; }).catch(function (e) { S.busy = false; toast(errMsg(e), true); }); }
+  function reload() { return loadAll().then(render).catch(fail); }
+  function create(f) {
+    var k = S.tpl || 'etc', title = String(f.title.value || '').trim().slice(0, 60); if (!title) return toast('이름을 적어 주시길 바랍니다', true);
+    var due = f.due.value || null, start = f.start.value || null; if (due && start && due < start) return toast('목표일이 시작일보다 앞입니다', true);
+    var row = { kind: k, title: title, start_on: start, due_on: due, budget: num(f.budget.value) || null };
+    run(S.sb.from('ds_proj').insert(row).select().single(), function (r) {
+      var p = r.data, T = TPL[k], rows = [];
+      T.t.forEach(function (x, i) { var d = due && x[1] != null ? addD(due, x[1]) : null; if (d && start && d < start) d = start; rows.push({ proj_id: p.id, type: 'task', title: x[0], due_on: d, link_svc: x[2] || null, sort: i }); });
+      T.c.forEach(function (x, i) { rows.push({ proj_id: p.id, type: 'cost', title: x, sort: i }); });
+      return (rows.length ? S.sb.from('ds_proj_items').insert(rows) : Promise.resolve({})).then(function (r2) {
+        if (r2 && r2.error) toast(errMsg(r2.error), true);
+        var inv = S.NEW.slice(); S.NEW = [];
+        return Promise.all(inv.map(function (x) { return S.sb.rpc('ds_proj_invite', { p_proj: p.id, p_email: x.e, p_role: x.r }).then(function (q) { return !(q && q.error); }, function () { return false; }); })).then(function (ok) {
+          var n = ok.filter(Boolean).length;
+          S.tpl = null; S.tab = 'dash'; S.cur = p.id; S.sub = 'task'; toast('「' + title + '」 계획을 만들었습니다' + (inv.length ? ' · ' + n + '명에게 함께하자고 보냈습니다' : '')); return reload();
+        });
+      });
+    });
+  }
+  function addItem(type, f) {
+    var p = byId(S.cur), t = String(f.t.value || '').trim().slice(0, 120); if (!p || !t) return;
+    var row = { proj_id: p.id, type: type, title: t, sort: items(p.id, type).length };
+    if (type === 'task' && f.d && f.d.value) row.due_on = f.d.value;
+    if (type === 'cost' && f.a) row.amount = num(f.a.value) || null;
+    run(S.sb.from('ds_proj_items').insert(row).select().single(), function (r) { (S.I[p.id] = S.I[p.id] || []).push(r.data); render(); var i = root().querySelector('form[data-form="' + type + '"] input'); if (i) try { i.focus(); } catch (e) {} });
+  }
+  function itemById(id) { for (var k in S.I) for (var i = 0; i < S.I[k].length; i++) if (S.I[k][i].id === id) return S.I[k][i]; return null; }
+  function patch(x, v) { return run(S.sb.from('ds_proj_items').update(v).eq('id', x.id).select().single(), function (r) { Object.assign(x, r.data); render(); }); }
+  function exportAll() {
+    var o = { exported_at: new Date().toISOString(), projects: S.P.map(function (p) { return Object.assign({}, p, { items: items(p.id) }); }) };
+    var b = new Blob([JSON.stringify(o, null, 1)], { type: 'application/json' }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'datasmith-project-' + today() + '.json'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  function editProj(p) {
+    var ov = document.createElement('div'); ov.className = 'ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+    ov.innerHTML = '<form class="sheet" data-form="pedit"><h2>계획 고치기</h2>'
+      + '<div class="fld"><label for="pe-t">이름</label><input class="in" id="pe-t" name="title" maxlength="60" value="' + esc(p.title) + '"></div>'
+      + '<div class="pj-2"><div class="fld"><label for="pe-s">시작일</label><input class="in" type="date" id="pe-s" name="start" value="' + (p.start_on || '') + '"></div><div class="fld"><label for="pe-d">목표일</label><input class="in" type="date" id="pe-d" name="due" value="' + (p.due_on || '') + '"></div></div>'
+      + '<div class="fld"><label for="pe-b">전체 예산</label><input class="in" id="pe-b" name="budget" inputmode="numeric" data-comma value="' + (p.budget ? (+p.budget).toLocaleString('en-US') : '') + '"></div>'
+      + '<div class="fld"><label for="pe-n">메모 (선택)</label><textarea class="in" id="pe-n" name="note" maxlength="1000" rows="3">' + esc(p.note || '') + '</textarea></div>'
+      + '<div class="row"><button type="button" class="btn" data-m="cancel">닫기</button><button type="submit" class="btn pri">저장</button></div></form>';
+    document.body.appendChild(ov);
+    function close() { ov.remove(); }
+    ov.addEventListener('click', function (e) { if (e.target === ov || (e.target.closest && e.target.closest('[data-m=cancel]'))) close(); });
+    ov.addEventListener('submit', function (e) {
+      e.preventDefault(); var f = e.target, t = String(f.title.value || '').trim(); if (!t) return toast('이름을 적어 주시길 바랍니다', true);
+      if (f.due.value && f.start.value && f.due.value < f.start.value) return toast('목표일이 시작일보다 앞입니다', true);
+      run(S.sb.from('ds_proj').update({ title: t.slice(0, 60), start_on: f.start.value || null, due_on: f.due.value || null, budget: num(f.budget.value) || null, note: String(f.note.value || '').trim() || null }).eq('id', p.id).select().single(), function (r) { Object.assign(p, r.data); close(); render(); toast('저장했습니다'); });
+    });
+  }
+  var ACT = {
+    tab: function (b) { S.tab = b.getAttribute('data-v'); if (S.tab !== 'dash') S.cur = null; if (S.tab !== 'prep') S.tpl = null; render(); window.scrollTo(0, 0); },
+    tpl: function (b) { S.tpl = b.getAttribute('data-v') || null; S.tab = 'prep'; render(); window.scrollTo(0, 0); },
+    open: function (b) { S.cur = b.getAttribute('data-id'); S.tab = 'dash'; S.sub = 'task'; render(); window.scrollTo(0, 0); },
+    back: function () { S.cur = null; render(); },
+    sub: function (b) { S.sub = b.getAttribute('data-v'); render(); },
+    edit: function (b) { var p = byId(b.getAttribute('data-id')); if (p) editProj(p); },
+    status: function (b) { var p = byId(b.getAttribute('data-id')), v = b.getAttribute('data-v'); if (!p) return; run(S.sb.from('ds_proj').update({ status: v }).eq('id', p.id).select().single(), function (r) { Object.assign(p, r.data); if (v !== 'on' && S.cur === p.id && S.tab === 'dash' && v === 'archived') S.cur = null; render(); toast(v === 'done' ? '끝난 계획으로 옮겼습니다' : v === 'archived' ? '보관함으로 옮겼습니다' : '다시 진행합니다'); }); },
+    done: function (b) { var x = itemById(b.getAttribute('data-id')); if (x) patch(x, { done: !x.done }); },
+    paid: function (b) { var x = itemById(b.getAttribute('data-id')); if (x) patch(x, { paid: !x.paid }); },
+    amt: function (b) { var x = itemById(b.getAttribute('data-id')); if (!x) return; var v = window.prompt('「' + x.title + '」 금액(원)', x.amount ? String(x.amount) : ''); if (v == null) return; patch(x, { amount: num(v) || null }); },
+    idel: function (b) { var x = itemById(b.getAttribute('data-id')); if (!x) return; if (!window.confirm('「' + x.title + '」을(를) 지우시겠습니까?\n지우면 되돌릴 수 없습니다.')) return; run(S.sb.from('ds_proj_items').delete().eq('id', x.id), function () { S.I[x.proj_id] = (S.I[x.proj_id] || []).filter(function (y) { return y.id !== x.id; }); render(); }); },
+    pdel: function (b) { var p = byId(b.getAttribute('data-id')); if (!p) return; if (!window.confirm('「' + p.title + '」 계획과 그 안의 할 일·예산·메모를 모두 지우시겠습니까?\n지우면 되돌릴 수 없습니다. 먼저 「설정 → 파일로 내려받기」로 보관할 수 있습니다.')) return; if (!window.confirm('정말 지우시겠습니까?')) return; run(S.sb.from('ds_proj').delete().eq('id', p.id), function () { S.P = S.P.filter(function (q) { return q.id !== p.id; }); delete S.I[p.id]; if (S.cur === p.id) S.cur = null; render(); toast('지웠습니다'); }); },
+    tocal: function (b) {
+      var x = itemById(b.getAttribute('data-id')), p = x && byId(x.proj_id); if (!x || !x.due_on) return;
+      run(S.sb.from('ds_calendar_items').insert({ user_id: S.uid, day: x.due_on, kind: 'event', title: ('[' + p.title + '] ' + x.title).slice(0, 80), body: '', at_time: null }), function () { toast(md(x.due_on) + ' 캘린더에 넣었습니다'); if (!x.link_svc) patch(x, { link_svc: 'cal' }); });
+    },
+    toasset: function (b) {
+      var x = itemById(b.getAttribute('data-id')), p = x && byId(x.proj_id); if (!x || !x.amount) return;
+      location.href = '/asset/book/?add=1&qa=1&amt=' + x.amount + '&kind=expense&cat=' + (CAT[p.kind] || 'etc') + '&memo=' + encodeURIComponent(('[' + p.title + '] ' + x.title).slice(0, 60)) + '&date=' + today();
+    },
+    export: exportAll,
+    newadd: function () {
+      var e = $('pj-me'), r = $('pj-mr'), v = String(e && e.value || '').trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return toast('메일 주소를 다시 확인해 주시길 바랍니다', true);
+      if (S.NEW.some(function (x) { return x.e === v; })) return toast('이미 넣은 주소입니다', true);
+      if (S.NEW.length >= 10) return toast('한 계획에 함께할 수 있는 사람 수를 넘었습니다', true);
+      var keep = keepPrep(); S.NEW.push({ e: v, r: r ? r.value : 'edit' }); render(); restorePrep(keep);
+    },
+    newx: function (b) { var keep = keepPrep(); S.NEW.splice(+b.getAttribute('data-v'), 1); render(); restorePrep(keep); },
+    inv: function (b) {
+      var yes = b.getAttribute('data-v') === '1';
+      run(S.sb.rpc('ds_proj_invite_answer', { p_id: b.getAttribute('data-id'), p_accept: yes }), function (r) { toast(yes ? '계획에 함께합니다' : '요청을 거절했습니다'); return reload().then(function () { if (yes && r.data && r.data.proj_id) { S.cur = r.data.proj_id; S.tab = 'dash'; S.sub = 'task'; render(); } }); });
+    },
+    mrole: function (b) { var pid = S.cur; run(S.sb.rpc('ds_proj_member_set', { p_id: b.getAttribute('data-id'), p_role: b.getAttribute('data-v') }), function () { delete S.MEM[pid]; render(); toast('권한을 바꿨습니다'); }); },
+    mout: function (b) {
+      var leave = b.getAttribute('data-v') === 'leave', pid = S.cur;
+      if (!window.confirm(leave ? '이 계획에서 나오시겠습니까?\n다시 들어오려면 만든 사람이 다시 불러야 합니다.' : '이 사람을 계획에서 빼시겠습니까?')) return;
+      run(S.sb.rpc('ds_proj_member_set', { p_id: b.getAttribute('data-id'), p_role: null }), function () { delete S.MEM[pid]; if (leave) { S.cur = null; toast('계획에서 나왔습니다'); return reload(); } render(); toast('뺐습니다'); });
+    }
+  };
+  function keepPrep() { var f = root().querySelector('form[data-form="proj"]'); if (!f) return null; return { t: f.title.value, s: f.start.value, d: f.due.value, b: f.budget.value }; }
+  function restorePrep(k) { var f = root().querySelector('form[data-form="proj"]'); if (!f || !k) return; f.title.value = k.t; f.start.value = k.s; f.due.value = k.d; f.budget.value = k.b; var e = $('pj-me'); if (e) try { e.focus(); } catch (x) {} }
+  function fail(e) { if (isMissing(e)) { S.missing = true; return render(); } draw(head() + '<div class="card"><h2>불러오지 못했습니다</h2><p class="sub">' + esc(errMsg(e)) + '</p><button class="btn pri" data-act="tab" data-v="dash">다시 시도</button></div>'); }
+  function bind() {
+    document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-act]'); if (!b || !root().contains(b)) return; var f = ACT[b.getAttribute('data-act')]; if (f) { e.preventDefault(); f(b); } });
+    document.addEventListener('submit', function (e) {
+      var f = e.target; if (!root().contains(f)) return; var k = f.getAttribute('data-form'); if (!k) return; e.preventDefault();
+      if (k === 'minv') { var p0 = byId(S.cur), em = String(f.e.value || '').trim(); if (!p0 || !em) return; return run(S.sb.rpc('ds_proj_invite', { p_proj: p0.id, p_email: em, p_role: f.r.value }), function () { delete S.MEM[p0.id]; render(); toast('함께하자고 보냈습니다. 상대가 「함께하기」를 누르면 들어옵니다.'); }); }
+      if (k === 'proj') create(f); else if (k === 'task' || k === 'cost' || k === 'note') addItem(k, f);
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && e.target.id === 'pj-me') { e.preventDefault(); ACT.newadd(); } });
+    document.addEventListener('input', function (e) { var t = e.target; if (t && t.hasAttribute && t.hasAttribute('data-comma')) { var d = String(t.value).replace(/[^\d]/g, '').slice(0, 12); t.value = d ? (+d).toLocaleString('en-US') : ''; } });
+  }
+  /* 홈 「한 줄로 바로 적기」에서 넘어온 내용(2분 안): 「이사 준비 전입신고」 → 진행 중인 이사 계획의 할 일 칸을 채움(저장은 이용자가 누름). 계획이 없으면 그 계획 틀을 엽니다 */
+  function inviteLink() { if (/[?&]invite=1/.test(location.search)) { S.tab = 'dash'; S.cur = null; render(); var c = root().querySelector('.pj-inv'); if (c) try { c.scrollIntoView({ block: 'start' }); } catch (e) {} } }
+  function handoff() {
+    var qa = null; try { qa = JSON.parse(localStorage.getItem('ds.qa') || 'null'); } catch (e) {}
+    if (!qa || qa.svc !== 'project' || Date.now() - (+qa.at || 0) > 120000) return;
+    try { localStorage.removeItem('ds.qa'); } catch (e) {}
+    var on = S.P.filter(function (p) { return p.status === 'on' && (!qa.kind || p.kind === qa.kind); });
+    if (!on.length) { S.tab = 'prep'; S.tpl = qa.kind || 'etc'; render(); toast('먼저 ' + (KIND[qa.kind] ? KIND[qa.kind] + ' ' : '') + '계획을 만드시길 바랍니다. 만든 뒤 할 일을 더할 수 있습니다.'); return; }
+    S.tab = 'dash'; S.cur = on[0].id; S.sub = 'task'; render();
+    var i = root().querySelector('form[data-form="task"] input[name=t]'); if (i && qa.task) { i.value = String(qa.task).slice(0, 120); try { i.focus(); } catch (e) {} toast('「' + on[0].title + '」 할 일 칸을 채웠습니다. 「더하기」를 누르시길 바랍니다.'); }
+  }
+  function init() {
+    if (!window.supabase || !window.supabase.createClient) return setTimeout(init, 150);
+    S.sb = window.__dsGateSb || (window.__dsGateSb = window.supabase.createClient(SB_URL, SB_KEY));
+    S.sb.auth.getSession().then(function (r) {
+      var s = r && r.data && r.data.session; if (!s) { location.replace('/login.html?next=' + encodeURIComponent(location.pathname)); return; }
+      S.uid = s.user.id; return reload().then(handoff).then(inviteLink);
+    }).catch(fail);
+  }
+  document.addEventListener('DOMContentLoaded', function () { bind(); init(); });
+  window.PROJECT_CORE = { S: S, ACT: ACT, render: function () { render(); } };
+})();

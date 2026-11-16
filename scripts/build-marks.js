@@ -3,7 +3,7 @@
    만드는 것: global-nav.js 의 PIC, brand.html·welcome.html 안의 마크, 서비스별 파비콘·앱 아이콘(svg·png·ico), 영상용 intro-media/src/bare-*.svg */
 const fs = require('fs'), path = require('path'), cp = require('child_process');
 const ROOT = path.join(__dirname, '..'), P = require('./marks-data.js');
-const COL = { asset: ['#8FBFE3', '#2B4C7E'], pet: ['#7FD1B9', '#0F4A3F'], cv: ['#C0CE7A', '#5F6E1E'], workout: ['#F0A58F', '#A2452E'], envelope: ['#D79AAE', '#94506A'], business: ['#E8B04B', '#8A5A00'] };
+const COL = { asset: ['#8FBFE3', '#2B4C7E'], pet: ['#7FD1B9', '#0F4A3F'], cv: ['#C0CE7A', '#5F6E1E'], workout: ['#F0A58F', '#A2452E'], envelope: ['#D79AAE', '#94506A'], business: ['#E8B04B', '#8A5A00'], project: ['#9AA6F2', '#3B4699'] };
 const KEYS = Object.keys(COL), SLASH = 'M28 0 H44 L16 100 H0 Z';
 let n = 0;
 const pic = (k, fill, id) => { id = id || ('dsm' + k + (++n)); return `<defs><mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#000"/>${P[k].map(l => `<path d="${l[1]}" fill="${l[0] === 'f' ? '#fff' : '#000'}"/>`).join('')}</mask></defs><rect width="100" height="100" fill="${fill}" mask="url(#${id})"/>`; };
@@ -35,7 +35,7 @@ if (require.main === module) (async () => {
   /* 4) 영상용 바탕 없는 마크 */
   KEYS.forEach(k => fs.writeFileSync(path.join(ROOT, 'intro-media/src/bare-' + k + '.svg'), bare(k) + '\n'));
   /* 5) 아이콘 파일 */
-  const DIR = { asset: 'asset', pet: 'pet/assets/img', cv: 'cv/assets/img', workout: 'workout', envelope: 'envelope', business: 'business' };
+  const DIR = { asset: 'asset', pet: 'pet/assets/img', cv: 'cv/assets/img', workout: 'workout', envelope: 'envelope', business: 'business', project: 'project' };
   const { chromium } = require('playwright'); const b = await chromium.launch(), pg = await (await b.newContext({ deviceScaleFactor: 1 })).newPage();
   const png = async (svg, size, out) => { await pg.setViewportSize({ width: size, height: size }); await pg.setContent(`<body style="margin:0;background:transparent">${svg.replace(/width="\d+" height="\d+"/, `width="${size}" height="${size}"`)}</body>`); await pg.screenshot({ path: out, omitBackground: true, clip: { x: 0, y: 0, width: size, height: size } }); };
   for (const k of KEYS) {
@@ -51,7 +51,7 @@ if (require.main === module) (async () => {
   for (const x of fs.readdirSync(path.join(ROOT, 'asset'))) if (/^(favicon|icon-|apple-touch)/.test(x) && fs.existsSync(path.join(ROOT, 'datasmith-asset-src/public', x))) fs.copyFileSync(path.join(ROOT, 'asset', x), path.join(ROOT, 'datasmith-asset-src/public', x));
   /* 6) 로고 내려받기 묶음(brand/DATASMITH_Logo_Kit.zip)에 서비스 마크 넣기: 08_SERVICE_MARKS/<서비스>/ — 둥근 타일·바탕 없는 마크(어두운/밝은 배경용)·앱 아이콘 */
   const os = require('os'), T = fs.mkdtempSync(path.join(os.tmpdir(), 'kit-')), K = path.join(T, 'DATASMITH_Logo_Kit'), M = path.join(K, '08_SERVICE_MARKS');
-  const NM = { asset: 'Asset', pet: 'Pet', cv: 'CV', workout: 'Workout', envelope: 'Envelope', business: 'Business' };
+  const NM = { asset: 'Asset', pet: 'Pet', cv: 'CV', workout: 'Workout', envelope: 'Envelope', business: 'Business', project: 'Project' };
   for (const k of KEYS) {
     const d = path.join(M, NM[k]); fs.mkdirSync(d, { recursive: true });
     const t = tile(k, 512, 'width="512" height="512"', 'm');

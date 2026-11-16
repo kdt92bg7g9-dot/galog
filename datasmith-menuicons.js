@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   if (window.__DS_MI__) return; window.__DS_MI__ = true;
-  if (!/^\/(asset|pet|cv|workout|business|envelope)(\/|$)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''))) return;
+  if (!/^\/(asset|pet|cv|workout|business|envelope|project)(\/|$)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''))) return;
   var C = '<circle cx="__" cy="__" r="__"/>';
   var P = { /* 24×24 선 아이콘 (선 굵기 1.75 · 둥근 끝) */
     home: '<path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/>',

@@ -189,7 +189,7 @@ var myRole='user', ROLES={}, ROLE_KO={user:'일반 사용자',admin:'관리자',
 var sb = supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co','sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-');
 var $ = function(id){return document.getElementById(id)};
 var TIER = { free:'입문', plus:'견습', premium:'숙련', elite:'달인', master:'명장', business:'Business', super:'장인' };
-var SVC  = { asset:'Asset', pet:'Pet', cv:'CV', workout:'Workout', envelope:'Envelope', business:'Business' };
+var SVC  = { asset:'Asset', pet:'Pet', cv:'CV', workout:'Workout', envelope:'Envelope', business:'Business', project:'Project' };   /* Project 는 모든 회원(권한 체크 없음) — 표시용 */
 var SRC  = { admin_grant:'관리자 직접', membership:'Redeem Code', free7:'무료 체험', grandfathered:'그랜드파더', redeem_code:'Redeem Code' };
 var ACT  = { grant:'부여', change:'변경', extend:'연장', revoke:'회수' };
 var ST   = { active:'Active', grandfathered:'그랜드파더', revoked:'회수됨', canceled:'Canceled', past_due:'Past Due' };
