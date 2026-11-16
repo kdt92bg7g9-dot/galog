@@ -1,6 +1,7 @@
 /* Everwalk 반려동물 모델 — 기본 도형을 겹쳐 몸을 만들고, 털 색·무늬는 셰이더가 「반려동물 기준 좌표」로 칠합니다.
    (다리가 움직여도 무늬가 미끄러지지 않게, 각 부위가 처음 놓인 자리 기준으로 무늬를 고정) */
 import * as THREE from 'three';
+import { MarchingCubes } from 'three/addons/objects/MarchingCubes.js';
 
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -774,12 +775,130 @@ function buildFish(cfg, ctx, root) {
   return { update, mouth, labelH: .45, hover: .55 };
 }
 
+
+/* ---------- 털 있는 네발 동물 (2026-11-17 대표 결정: 「실감 쪽」 그래픽) ----------
+   · 품종 값(cfg)으로 캡슐·공 묶음을 만들고, 그 거리 함수를 격자에 채워 한 덩어리 면으로 뽑습니다(이음매 없음).
+   · 캡슐과의 거리로 뼈대 무게를 자동으로 매겨 걷기·앉기 같은 움직임을 뼈로 냅니다(뼈 13개).
+   · 털은 같은 면을 여러 겹으로 그립니다. 무늬·색은 예전과 같은 petColor() 를 그대로 씁니다.
+   · FUR.hero = 내 아이의 털 겹 수, FUR.crowd = 다른 아이들. FUR.on = false 면 예전 모습으로 돌아갑니다. */
+export const FUR = { on: true, hero: 20, crowd: 7, res: 64, crowdRes: 46 };
+export const FUR_ENV = { fSun: { value: new THREE.Vector3(.42, .84, .28).normalize() }, fSunC: { value: new THREE.Color(.76, .73, .66) }, fSky: { value: new THREE.Color(.54, .52, .5) }, fGnd: { value: new THREE.Color(.27, .36, .23) } };
+const FBONES = ['root', 'neck', 'head', 'tail1', 'tail2', 'fl1', 'fl2', 'fr1', 'fr2', 'hl1', 'hl2', 'hr1', 'hr2'];
+const FUR_VERT = `#include <common>
+#include <skinning_pars_vertex>
+attribute float len, part; uniform float t, flen; varying vec3 vPP, vN, vW; varying float vPart;
+void main(){ vPP = position; vPart = part; vec3 objectNormal = normalize(normal); vec3 transformed = position + objectNormal * flen * len * t;
+  #include <skinbase_vertex>
+  #include <skinnormal_vertex>
+  #include <skinning_vertex>
+  transformed.y -= flen * min(len, 1.4) * t * t * .42;
+  vec4 w = modelMatrix * vec4(transformed, 1.); vW = w.xyz; vN = normalize(mat3(modelMatrix) * objectNormal); gl_Position = projectionMatrix * viewMatrix * w; }`;
+const FUR_FRAG = FRAG_HEAD.replace('uFur, uPart, uSp', 'uFur, uSp').replace('varying vec3 vPP;', 'varying vec3 vPP, vN, vW; varying float vPart; float uPart; uniform float t, dens, uBase; uniform vec3 fSun, fSunC, fSky, fGnd;') + `
+void main(){ uPart = floor(vPart + .5);
+  if (uBase < .5) { vec3 q = vPP * dens; vec3 c = floor(q), f = fract(q) - .5; float r = h3(c); float ln = .3 + .7 * r; if (t > ln) discard; float rad = .56 * (1. - t / ln * .85); vec3 n = abs(normalize(vN));
+    float d = n.y > n.x && n.y > n.z ? length(f.xz) : (n.x > n.z ? length(f.yz) : length(f.xy)); if (d > rad) discard; }
+  vec3 base = petColor(); vec3 N = normalize(vN), V = normalize(cameraPosition - vW); float ao = uBase > .5 ? .62 : mix(.4, 1., pow(t, .65));
+  float dif = clamp(dot(N, fSun) * .6 + .4, 0., 1.); float rim = pow(1. - max(dot(N, V), 0.), 2.) * (.3 + .7 * max(dot(-V, fSun), 0.));
+  vec3 col = base * ao * (mix(fGnd, fSky, N.y * .5 + .5) + fSunC * dif) + fSunC * rim * t * .45 * mix(base, vec3(1.), .35);
+  gl_FragColor = vec4(col, 1.);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}`;
+const fdist = (p, x, y, z) => { const a = p.a, b = p.b, bx = b[0] - a[0], by = b[1] - a[1], bz = b[2] - a[2], ax = x - a[0], ay = y - a[1], az = z - a[2], bb = bx * bx + by * by + bz * bz, h = bb > 0 ? Math.min(1, Math.max(0, (ax * bx + ay * by + az * bz) / bb)) : 0, dx = ax - bx * h, dy = ay - by * h, dz = az - bz * h; return Math.sqrt(dx * dx + dy * dy + dz * dz) - (p.r + (p.r2 - p.r) * h); };
+const mcPool = {};
+function furSculpt(pr, res, lenOf) {
+  let lo = [9, 9, 9], hi = [-9, -9, -9]; pr.forEach(p => { for (let i = 0; i < 3; i++) { const R = Math.max(p.r, p.r2) + .03; lo[i] = Math.min(lo[i], p.a[i] - R, p.b[i] - R); hi[i] = Math.max(hi[i], p.a[i] + R, p.b[i] + R); } });
+  const cen = [0, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2], ext = Math.max(hi[0], (hi[1] - lo[1]) / 2, (hi[2] - lo[2]) / 2) * 1.04, n = res, half = n / 2, k = .03;
+  const mc = mcPool[res] || (mcPool[res] = new MarchingCubes(res, new THREE.MeshBasicMaterial(), false, false, res > 56 ? 90000 : 50000)); mc.isolation = 80; const F = mc.field;
+  const bx = pr.map(p => { const R = Math.max(p.r, p.r2) + .05; return [Math.min(p.a[0], p.b[0]) - R, Math.max(p.a[0], p.b[0]) + R, Math.min(p.a[1], p.b[1]) - R, Math.max(p.a[1], p.b[1]) + R, Math.min(p.a[2], p.b[2]) - R, Math.max(p.a[2], p.b[2]) + R]; });
+  for (let z = 0; z < n; z++) { const pz = (z - half) / half * ext + cen[2]; for (let y = 0; y < n; y++) { const py = (y - half) / half * ext + cen[1]; for (let x = 0; x < n; x++) { const px = (x - half) / half * ext; let d = .2;
+        for (let i = 0; i < pr.length; i++) { const b = bx[i]; if (px < b[0] || px > b[1] || py < b[2] || py > b[3] || pz < b[4] || pz > b[5]) continue; const di = fdist(pr[i], px, py, pz), hh = Math.max(k - Math.abs(d - di), 0) / k; d = Math.min(d, di) - hh * hh * k * .25; }
+        F[x + y * n + z * n * n] = Math.max(0, 80 - d * 6000); } } }
+  mc.update(); const cnt = mc.count, g = new THREE.BufferGeometry(), Pp = new Float32Array(cnt * 3), Nn = new Float32Array(cnt * 3), SI = new Uint16Array(cnt * 4), SW = new Float32Array(cnt * 4), LN = new Float32Array(cnt), PT = new Float32Array(cnt), w = new Float32Array(FBONES.length), bi = pr.map(p => FBONES.indexOf(p.bone));
+  for (let i = 0; i < cnt; i++) { const x = mc.positionArray[i * 3] * ext, y = mc.positionArray[i * 3 + 1] * ext + cen[1], z = mc.positionArray[i * 3 + 2] * ext + cen[2]; Pp[i * 3] = x; Pp[i * 3 + 1] = y; Pp[i * 3 + 2] = z; Nn[i * 3] = mc.normalArray[i * 3]; Nn[i * 3 + 1] = mc.normalArray[i * 3 + 1]; Nn[i * 3 + 2] = mc.normalArray[i * 3 + 2];
+    w.fill(0); let best = 9, bp = 0; for (let j = 0; j < pr.length; j++) { const d0 = fdist(pr[j], x, y, z); if (d0 < best) { best = d0; bp = j; } const wi = Math.exp(-Math.max(0, d0) / .022); if (wi > w[bi[j]]) w[bi[j]] = wi; }
+    let a = 0, b = 0, c = 0; for (let j = 1; j < w.length; j++) { if (w[j] > w[a]) { c = b; b = a; a = j; } else if (j !== a && (b === a || w[j] > w[b])) { c = b; b = j; } else if (j !== a && j !== b && (c === a || c === b || w[j] > w[c])) c = j; }
+    if (b === a) b = a === 0 ? 1 : 0; if (c === a || c === b) c = [0, 1, 2].find(v => v !== a && v !== b); const tot = w[a] + w[b] + w[c] || 1;
+    SI[i * 4] = a; SI[i * 4 + 1] = b; SI[i * 4 + 2] = c; SW[i * 4] = w[a] / tot; SW[i * 4 + 1] = w[b] / tot; SW[i * 4 + 2] = w[c] / tot; PT[i] = pr[bp].part; LN[i] = lenOf(x, y, z, pr[bp]); }
+  g.setAttribute('position', new THREE.BufferAttribute(Pp, 3)); g.setAttribute('normal', new THREE.BufferAttribute(Nn, 3)); g.setAttribute('skinIndex', new THREE.BufferAttribute(SI, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(SW, 4)); g.setAttribute('len', new THREE.BufferAttribute(LN, 1)); g.setAttribute('part', new THREE.BufferAttribute(PT, 1));
+  g.boundingSphere = new THREE.Sphere(new THREE.Vector3(cen[0], cen[1], cen[2]), ext * 1.9); return g; }
+function buildFurQuad(cfg0, ctx, root) {
+  const cfg = Object.assign({}, cfg0, { h: (cfg0.h || 1) * 1.12, l: (cfg0.l || .3) * .84, m: (cfg0.m || 0) * .95, y: (cfg0.y || 1) * .92 });
+  const sp = cfg.sp, isCat = sp === 'cat', isPig = sp === 'pig', isFerret = sp === 'ferret', x = cfg.x || [], fz = clamp(cfg.f || 0, 0, 1);
+  const L = cfg.l, BL = cfg.b || 1, BW = cfg.w || 1, H = cfg.h, MZ = cfg.m || 0, MW = cfg.k || 1, ES = cfg.z || 1, LT = cfg.L || 1, Fh = 1 + fz * .12, G = 1 + fz * .06;
+  const bodyY = L + .19, hr = .12 * H * (isCat ? 1.05 : 1), hc = [0, bodyY + .22 + hr * .35 - (isPig ? .07 : 0) - (isFerret ? .06 : 0), .42 * BL + .03];
+  const pr = [], add = (bone, part, a, b, r, r2, fl) => pr.push({ bone, part, a, b: b || a, r, r2: r2 ?? r, fl: fl ?? 1 }), both = (bl, br, part, a, b, r, r2, fl) => { add(bl, part, a, b, r, r2, fl); add(br, part, [-a[0], a[1], a[2]], b ? [-b[0], b[1], b[2]] : null, r, r2, fl); };
+  add('root', PART.BODY, [0, bodyY + .01, .25 * BL], [0, bodyY + .015, -.26 * BL], .128 * BW * G, .112 * BW * G); add('root', PART.CHEST, [0, bodyY - .03, .29 * BL], null, .112 * BW * G, undefined, 1.3);
+  const nk = [0, bodyY + .07, .33 * BL], hb = [0, hc[1] - hr * .45, hc[2] - hr * .5]; add('neck', PART.NECK, nk, hb, .084 * BW * (isCat ? .85 : 1) * G, .068 * (isCat ? .9 : 1), 1.15);
+  if (x.includes('mane')) add('neck', PART.NECK, [0, bodyY + .11, .34 * BL], null, .13, undefined, 1.9);
+  add('head', PART.HEAD, hc, null, hr * .94); add('head', PART.HEAD, [0, hc[1] - hr * .3, hc[2] + hr * .3], null, hr * .64);
+  if (x.includes('bighead')) add('head', PART.HEAD, [0, hc[1] + hr * .1, hc[2] - hr * .25], null, hr * 1.05, undefined, 1.5);
+  if (x.includes('topknot')) add('head', PART.HEAD, [0, hc[1] + hr * .8, hc[2] - hr * .05], null, hr * .5, undefined, 1.8);
+  const snout = x.includes('snout'), mb = snout ? [0, hc[1] - hr * .25, hc[2] + hr * .7] : [0, hc[1] - hr * .32, hc[2] + hr * .55], ml = snout ? MZ + .04 : MZ;
+  if (snout) add('head', PART.MUZZLE, mb, [0, mb[1], mb[2] + ml], hr * .46 * MW, hr * .4 * MW, .25);
+  else if (MZ > .03) { add('head', PART.MUZZLE, mb, [0, mb[1] - ml * .1, mb[2] + ml], hr * .44 * MW, hr * .3 * MW, .3); both('head', 'head', PART.MUZZLE, [hr * .22 * MW, mb[1] - hr * .06, mb[2] + ml * .2], null, hr * .26 * MW, undefined, .4); if (x.includes('beard')) add('head', PART.MUZZLE, [0, mb[1] - hr * .4, mb[2] + ml * .6], null, hr * .3, undefined, 1.8); }
+  else { both('head', 'head', PART.MUZZLE, [hr * .2, hc[1] - hr * .32, hc[2] + hr * .78], null, hr * .25, undefined, .35); add('head', PART.MUZZLE, [0, hc[1] - hr * .5, hc[2] + hr * .7], null, hr * .2, undefined, .35); }
+  if (fz > .5) both('head', 'head', PART.HEAD, [hr * .7, hc[1] - hr * .36, hc[2] + hr * .15], null, hr * .32, undefined, 1.4);
+  const ear = isCat && !/cat/.test(cfg.E || '') ? 'cat' : (cfg.E || 'prick'), k = ES, ey = hc[1], ez = hc[2];
+  if (ear === 'prick' || ear === 'bigprick' || ear === 'cat' || ear === 'catcurl') { const kk = k * (ear === 'bigprick' ? 1.35 : 1), wide = ear === 'prick' ? .26 : .32; both('head', 'head', PART.EAR, [hr * .5, ey + hr * .62, ez - hr * .06], [hr * .62, ey + hr * (.62 + .78 * kk), ez - hr * (ear === 'catcurl' ? .4 : .14)], hr * wide * Math.min(1.25, kk), hr * .05, .35); }
+  else if (ear === 'fold' || ear === 'button' || ear === 'catfold') { const up = ear === 'fold' ? .46 : .26; both('head', 'head', PART.EAR, [hr * .52, ey + hr * .66, ez - hr * .05], [hr * .6, ey + hr * (.66 + up * k), ez], hr * .27 * k, hr * .2 * k, .4); both('head', 'head', PART.EAR, [hr * .6, ey + hr * (.66 + up * k), ez], [hr * .66, ey + hr * (.5 + up * k * .3), ez + hr * .42 * k], hr * .2 * k, hr * .07, .4); }
+  else if (ear === 'rose') both('head', 'head', PART.EAR, [hr * .6, ey + hr * .56, ez - hr * .2], [hr * .92, ey + hr * .5, ez - hr * .52 * k], hr * .2 * k, hr * .08, .4);
+  else if (ear === 'round') both('head', 'head', PART.EAR, [hr * .62, ey + hr * .66, ez - hr * .1], null, hr * .27 * k, undefined, .4);
+  else { const kk = k * (ear === 'longflop' ? 1.45 : 1); both('head', 'head', PART.EAR, [hr * .78, ey + hr * .45, ez - hr * .12], [hr * .95, ey - hr * (.3 + .62 * kk), ez - hr * .05], hr * .26, hr * .2 * Math.min(kk, 1.3), .7 + fz * .5); }
+  const D = bodyY - .035, hx = .092 * BW, fzp = .24 * BL, bzp = -.22 * BL, hy = bodyY - .03, ky = hy - D * .44, pawY = .036;
+  both('fr1', 'fl1', PART.LEGU, [-hx, hy, fzp], [-hx, ky, fzp], .052 * LT, .041 * LT, .85); both('fr2', 'fl2', PART.LEGL, [-hx, ky, fzp], [-hx, .06, fzp], .04 * LT, .033 * LT, .55); both('fr2', 'fl2', PART.PAW, [-hx, pawY, fzp + .016], null, .04 * LT, undefined, .3);
+  both('hr1', 'hl1', PART.LEGU, [-hx, hy, bzp], [-hx, ky, bzp - .03], .066 * LT, .042 * LT, .95); both('hr2', 'hl2', PART.LEGL, [-hx, ky, bzp - .03], [-hx, .06, bzp - .005], .04 * LT, .032 * LT, .55); both('hr2', 'hl2', PART.PAW, [-hx, pawY, bzp + .012], null, .04 * LT, undefined, .3);
+  const TT = TAILS[cfg.T] || TAILS.straight, tb = [0, bodyY + .07, -.33 * BL]; let tmid = tb.slice(), tcount = 0;
+  if (TT.n) { let ang = TT.pitch, cur = tb.slice(); const tfl = .9 + TT.fl * .35;
+    for (let i = 0; i < TT.n; i++) { if (i > 0) ang += TT.curl; const nx = [0, cur[1] + Math.cos(ang) * TT.seg, cur[2] + Math.sin(ang) * TT.seg], r0 = lerp(TT.r0, TT.r1, TT.n > 1 ? i / (TT.n - 1) : 0), r1 = lerp(TT.r0, TT.r1, TT.n > 1 ? (i + 1) / TT.n : 1);
+      add(i < TT.n / 2 ? 'tail1' : 'tail2', i === TT.n - 1 ? PART.TIP : PART.TAIL, cur, nx, r0 * .9, r1 * .85, tfl); if (i === Math.floor(TT.n / 2) - (TT.n > 1 ? 0 : 1)) tmid = nx.slice(); cur = nx; tcount++; }
+    if (TT.pom) add('tail2', PART.TIP, cur, null, .05, undefined, 1.8); if (TT.n < 2) tmid = [tb[0], tb[1] + .01, tb[2] - .01]; }
+  const flen = (isPig ? .006 : .012) + .078 * fz * (isCat ? .85 : 1), eyeD = [[-.4, .08, .91], [.4, .08, .91]].map(d => { const v = new THREE.Vector3(d[0], d[1], d[2]).normalize().multiplyScalar(hr); return [v.x, hc[1] + v.y, hc[2] + v.z]; });
+  const nose = snout ? [0, mb[1], mb[2] + ml + .01] : MZ > .03 ? [0, mb[1], mb[2] + ml + hr * .2] : [0, hc[1] - hr * .14, hc[2] + hr];
+  const lenOf = (px, py, pz, p) => { let l = p.fl; const dn = Math.hypot(px - nose[0], py - nose[1], pz - nose[2]); l *= THREE.MathUtils.smoothstep(dn, hr * .2, hr * 1.2) * .75 + .25;
+    for (const e of eyeD) l *= THREE.MathUtils.smoothstep(Math.hypot(px - e[0], py - e[1], pz - e[2]), hr * .12, hr * .42) * .88 + .12; if (py < .1) l *= .35 + py * 6.5; return l; };
+  const opt = ctx.opt || {}, hero = !!opt.hero, lay = hero ? FUR.hero : FUR.crowd, geo = furSculpt(pr, hero ? FUR.res : FUR.crowdRes, lenOf); ctx.geos.push(geo);
+  const piv = { root: [0, bodyY, 0], neck: nk, head: hb, tail1: tb, tail2: tmid, fl1: [hx, hy, fzp], fl2: [hx, ky, fzp], fr1: [-hx, hy, fzp], fr2: [-hx, ky, fzp], hl1: [hx, hy, bzp], hl2: [hx, ky, bzp - .03], hr1: [-hx, hy, bzp], hr2: [-hx, ky, bzp - .03] };
+  const par = { neck: 'root', head: 'neck', tail1: 'root', tail2: 'tail1', fl1: 'root', fr1: 'root', hl1: 'root', hr1: 'root', fl2: 'fl1', fr2: 'fr1', hl2: 'hl1', hr2: 'hr1' }, B = {};
+  FBONES.forEach(n => { B[n] = new THREE.Bone(); }); FBONES.forEach(n => { const q = piv[n], pp = par[n] ? piv[par[n]] : [0, 0, 0]; B[n].position.set(q[0] - pp[0], q[1] - pp[1], q[2] - pp[2]); if (par[n]) B[par[n]].add(B[n]); });
+  root.add(B.root); B.root.updateMatrixWorld(true); const skel = new THREE.Skeleton(FBONES.map(n => B[n])), mats = [];
+  ctx.U.uBodyY.value = bodyY; ctx.U.uSm.value = 1; ctx.U.uHead.value.set(hc[0], hc[1], hc[2], hr);
+  const mk = (t, base) => { const m = new THREE.ShaderMaterial({ uniforms: Object.assign({ t: { value: t }, flen: { value: flen }, dens: { value: (lay < 12 ? 400 : 560) * (isCat ? 1.25 : 1) }, uBase: { value: base ? 1 : 0 } }, ctx.U, FUR_ENV), vertexShader: FUR_VERT, fragmentShader: FUR_FRAG, side: base ? THREE.FrontSide : THREE.DoubleSide }); mats.push(m);
+    const sk = new THREE.SkinnedMesh(geo, m); sk.bind(skel, new THREE.Matrix4()); sk.frustumCulled = false; root.add(sk); return sk; };
+  mk(0, true).castShadow = true; for (let i = 1; i <= lay; i++) mk(i / lay, false);
+  /* 얼굴(눈·코·입·수염)과 장신구는 예전 모양 그대로, 머리뼈·몸뼈에 붙임 */
+  const body = new THREE.Group(); body.position.set(0, -bodyY, 0); B.root.add(body);
+  const head = new THREE.Group(); head.position.set(hc[0] - hb[0], hc[1] - hb[1], hc[2] - hb[2]); B.head.add(head);
+  const { P } = ctx, noseM = std(cfg.n || '#2b2220', .32); let mouth = new THREE.Object3D(), tongue = null;
+  if (snout) { const mg = new THREE.Group(); mg.position.set(0, -hr * .25, hr * .7); head.add(mg); P(mg, noseM, SPH, [0, 0, MZ + .05], [hr * .4 * MW, hr * .34 * MW, hr * .08]); for (const s of [-1, 1]) P(mg, pupilM, SPH, [s * hr * .14, 0, MZ + .058], [hr * .07, hr * .1, hr * .04]); mouth.position.set(0, -hr * .4, MZ + .05); mg.add(mouth); }
+  else if (MZ > .03) { const mg = new THREE.Group(); mg.position.set(0, -hr * .32, hr * .55); mg.rotation.x = .1; head.add(mg); const rt = hr * .3 * MW, len = MZ;
+    P(mg, noseM, SPH, [0, rt * .42, len + rt * .78], [rt * .62, rt * .45, rt * .4]); P(mg, whiteB, SPH, [-rt * .18, rt * .62, len + rt * 1.06], rt * .1);
+    if (!isCat) { tongue = P(mg, tongueM, SPH, [0, -rt * 1.05, len * .8], [rt * .45, rt * .14, rt * .8], [.4, 0, 0]); tongue.visible = false; } mouth.position.set(0, -rt * .9, len + rt * .3); mg.add(mouth); }
+  else { P(head, noseM, SPH, [0, -hr * .14, hr * 1.02], [hr * .15, hr * .1, hr * .08]); if (!isCat) { tongue = P(head, tongueM, SPH, [0, -hr * .6, hr * .9], [hr * .14, hr * .04, hr * .2], [.4, 0, 0]); tongue.visible = false; } mouth.position.set(0, -hr * .55, hr * 1.05); head.add(mouth); }
+  if (isCat) { const pts = []; for (const s of [-1, 1]) for (let i = 0; i < 3; i++) pts.push(s * hr * .3, -hr * .38, hr * .95, s * hr * 1.3, -hr * (.25 + i * .12), hr * (1.05 - i * .06)); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); ctx.geos.push(g); head.add(new THREE.LineSegments(g, whiskerM)); }
+  eyes(ctx, head, hr * (1.0 + flen * .12 / hr), [[-.4, .08, .91], [.4, .08, .91]], hr * .13 * (cfg.y || 1) * (isCat ? 1.15 : 1), cfg, isCat);
+  const fo = 1 + flen * .6 / .12, A = { torso: { parent: body, parts: [[[0, bodyY + .01, .01 * BL], [.142 * BW * fo, .162 * fo, .4 * BL * fo], BEAN]] }, neck: { parent: body, p: [0, bodyY + .09, .36 * BL + .03], r: .086 * BW * (isCat ? .85 : 1) * fo, rx: -1.0 }, top: { parent: head, y: hr * .9 * Fh + flen * .5, r: hr * (x.includes('bighead') ? 1.25 : 1) } };
+  const halo = accessories(ctx, cfg, A), st = { ph: Math.random() * 10 }, rest = B.root.position.clone(), LG = [[B.fr1, B.fr2, 0, 0], [B.fl1, B.fl2, 0, Math.PI], [B.hr1, B.hr2, 1, Math.PI], [B.hl1, B.hl2, 1, 0]];
+  const update = (dt, spd, t, o, size) => {
+    const run = clamp(spd / (2.2 * size + .8), 0, 1), sit = o.sit || 0, paw = o.paw || 0, down = o.down || 0, sleep = o.sleep || 0; st.ph += dt * (3 + spd / size * 2.4);
+    for (const [hip, knee, back, off] of LG) { const a = Math.sin(st.ph + off) * .62 * run; hip.rotation.x = a + (back ? -.75 * sit : .5 * sit); knee.rotation.x = back ? Math.max(0, Math.sin(st.ph + off + 1.2)) * .6 * run + 1.9 * sit : -Math.max(0, Math.sin(st.ph + off + 1.6)) * .75 * run; }
+    if (paw > .01) { B.fl1.rotation.x = lerp(B.fl1.rotation.x, -1.3 + Math.sin(t * 6) * .1, paw); B.fl2.rotation.x = lerp(B.fl2.rotation.x, -.5, paw); }
+    if (down > .01) for (const [hip, knee, back] of LG) { hip.rotation.x = lerp(hip.rotation.x, back ? 1.35 : -1.35, down); knee.rotation.x = lerp(knee.rotation.x, back ? -.2 : 0, down); }
+    B.root.position.y = rest.y + Math.abs(Math.cos(st.ph)) * .035 * run + (o.jump || 0) / size - (.05 + L * .28) * sit * (1 - down) - (L + .03) * down + Math.sin(t * (sleep > .5 ? 1.4 : 2.6)) * .003;
+    B.root.rotation.x = -.5 * sit * (1 - down) - (o.jump > .01 ? .18 : 0); B.root.rotation.z = Math.sin(st.ph) * .03 * run;
+    B.neck.rotation.x = .25 * sit * (1 - down) + .3 * sleep; B.head.rotation.x = Math.sin(st.ph * 2) * .05 * run + .1 * sit * (1 - down) + (o.look || 0) + .2 * sleep; B.head.rotation.z = Math.sin(t * .8 + st.ph * .05) * .1 * (1 - run) + (o.tilt || 0);
+    const w = isCat ? 2.2 : (o.happy ? 20 : 9), amp = isCat ? .25 : (o.happy ? .7 : .42); B.tail1.rotation.z = Math.sin(t * w) * amp * .6; B.tail2.rotation.z = Math.sin(t * w - .6) * amp * .5;
+    if (tongue) tongue.visible = run > .45 || !!o.happy; if (halo) halo.position.y = halo.userData.y0 + Math.sin(t * 2) * .01;
+  };
+  return { update, mouth, labelH: hc[1] + hr * 1.6 + flen, dispose: () => mats.forEach(m => m.dispose()) };
+}
+
 const BUILDERS = { quad: buildQuad, rabbit: buildRabbit, rodent: buildRodent, bird: buildBird, turtle: buildTurtle, lizard: buildLizard, fish: buildFish };
 
 /* 반려동물 하나 만들기 → { root, update, mouth, size, labelH, dispose } */
-export function makePet(cfg, kind) {
-  const ctx = ctxFor(cfg), root = new THREE.Group();
-  const res = (BUILDERS[kind] || buildQuad)(cfg, ctx, root);
+export function makePet(cfg, kind, opt) {
+  const ctx = ctxFor(cfg), root = new THREE.Group(); ctx.opt = opt || {};
+  const res = (kind === 'quad' && FUR.on ? buildFurQuad : (BUILDERS[kind] || buildQuad))(cfg, ctx, root);
   root.updateMatrixWorld(true);
   root.traverse(o => { if (o.material && o.material.userData && o.material.userData.uRest) o.material.userData.uRest.value.copy(o.matrixWorld); });
   /* (v3.18.9) 실제 사람 모형 옆에서 자연스러운 크기로 조금 줄임 */
@@ -788,6 +907,6 @@ export function makePet(cfg, kind) {
   return {
     root, size, mouth: res.mouth, labelH: res.labelH * size, hover: (res.hover || 0), bird: !!res.bird,
     update: (dt, spd, t, o) => res.update(dt, spd, t, o, size),
-    dispose() { root.traverse(o => { if (o.material && o.material.userData && o.material.userData.uRest) o.material.dispose(); }); ctx.geos.forEach(g => g.dispose()); }
+    dispose() { root.traverse(o => { if (o.material && o.material.userData && o.material.userData.uRest) o.material.dispose(); }); ctx.geos.forEach(g => g.dispose()); if (res.dispose) res.dispose(); }
   };
 }

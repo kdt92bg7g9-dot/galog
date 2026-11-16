@@ -1,6 +1,6 @@
 /* Everwalk 화면 — 들판·무지개 다리·산책·대화·저장·함께 걷기 */
 import * as THREE from 'three';
-import { makePet, std } from './pets.js';
+import { makePet, std, FUR as FURCFG, FUR_ENV } from './pets.js';
 import { makeAvatar } from './avatar.js';
 import { GAMES, playGame, playing } from './games.js';
 
@@ -59,6 +59,14 @@ const shadowTex = radialTex([[0, 'rgba(30,50,30,.45)'], [.6, 'rgba(30,50,30,.18)
 const hemi = new THREE.HemisphereLight(0xfff4e6, 0x7fa86a, 1.7); scene.add(hemi);
 let groundGeo = null, grassIM = null, flowerIM = null;   /* 곳(맵)을 바꿀 때 다시 칠하려고 잡아 둠 */
 const sun = new THREE.DirectionalLight(0xfff0d8, 2.4); sun.position.set(30, 60, 20); scene.add(sun);
+/* 털(새 그래픽)이 장면의 빛을 그대로 받도록 해·하늘빛을 넘겨줌. 느린 기기에서는 털 겹 수를 줄임 */
+function furEnv() { const k = .34; FUR_ENV.fSun.value.copy(sun.position).normalize(); FUR_ENV.fSunC.value.copy(sun.color).multiplyScalar(sun.intensity * k); FUR_ENV.fSky.value.copy(hemi.color).multiplyScalar(hemi.intensity * k); FUR_ENV.fGnd.value.copy(hemi.groundColor).multiplyScalar(hemi.intensity * k); }
+/* 느리면 스스로 가볍게: 걷는 중 3초 평균이 24장 아래면 털 겹 수와 풀을 줄이고 아이들을 다시 빚음(두 번까지) */
+let ftT = 0, ftN = 0, ftStep = 0;
+function furTune(dt) { if (REC || ftStep >= 2 || state !== 'walk' || document.hidden) return; ftT += dt; ftN++; if (ftT < 3) return; const fps = ftN / ftT; ftT = 0; ftN = 0; if (fps >= 24) return; ftStep++;
+  FURCFG.hero = ftStep === 1 ? 12 : 8; FURCFG.crowd = ftStep === 1 ? 5 : 4; FURCFG.res = 56; if (fineIM) fineIM.count = Math.floor(fineIM.count * .5);
+  const seen = new Set(); scene.traverse(o => { const p = o.userData && o.userData.petRef; if (p && !seen.has(p)) seen.add(p); }); seen.forEach(p => { try { const v = p.visible; p.build(p.cfg); if (p.setVisible) p.setVisible(v); } catch (e) { } }); }
+furEnv(); if (/[?&]fur=0/.test(location.search)) FURCFG.on = false; if ((navigator.hardwareConcurrency || 4) >= 8 && !/Android|iPhone|iPad/i.test(navigator.userAgent)) { FURCFG.hero = 24; FURCFG.crowd = 9; FURCFG.res = 76; }
 const fill = new THREE.DirectionalLight(0xcfe2ff, .6); fill.position.set(-30, 20, -20); scene.add(fill);
 
 const sky = new THREE.Mesh(new THREE.SphereGeometry(400, 32, 16), new THREE.ShaderMaterial({
@@ -93,6 +101,21 @@ const timeU = { value: 0 };
   for (let i = 0; i < N; i++) { const r = Math.sqrt(Math.random()) * 57, a = Math.random() * TAU, x = Math.cos(a) * r, z = Math.sin(a) * r; q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.random() * TAU); const s = rand(.7, 1.4); m4.compose(new THREE.Vector3(x, terrain(x, z) - .02, z), q, new THREE.Vector3(s, s * rand(.7, 1.2), s)); im.setMatrixAt(i, m4); im.setColorAt(i, c.set(pick(gr))); }
   scene.add(im); grassIM = im;
 }
+/* 가는 풀(새 그래픽, 2026-11-17): 보는 곳 둘레 17m 를 따라다니는 풀밭. 풀잎 자리는 한 장의 바둑판을 되풀이해 쓰므로 어디를 걸어도 이어져 보입니다. 땅 높이는 terrain() 과 같은 식. */
+let fineIM = null; const fineU = { uC: { value: new THREE.Vector3() }, uT: timeU };
+{ const big = (navigator.hardwareConcurrency || 4) >= 8 && !/Android|iPhone|iPad/i.test(navigator.userAgent), N = big ? 150000 : 64000, S = 28;
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute([-.5, 0, 0, .5, 0, 0, -.4, .35, 0, .4, .35, 0, -.25, .68, 0, .25, .68, 0, 0, 1, 0], 3)); geo.setIndex([0, 1, 2, 2, 1, 3, 2, 3, 4, 4, 3, 5, 4, 5, 6]); geo.setAttribute('normal', new THREE.Float32BufferAttribute(new Array(7).fill([0, 1, 0]).flat(), 3));
+  const off = new Float32Array(N * 4); for (let i = 0; i < N; i++) { off[i * 4] = Math.random() * S; off[i * 4 + 1] = Math.random() * S; off[i * 4 + 2] = Math.random(); off[i * 4 + 3] = rand(.06, .15) * (Math.random() < .04 ? 1.8 : 1); }
+  geo.setAttribute('aOff', new THREE.InstancedBufferAttribute(off, 4));
+  const mat = new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide });
+  mat.onBeforeCompile = sh => { Object.assign(sh.uniforms, fineU);
+    sh.vertexShader = 'attribute vec4 aOff; uniform vec3 uC; uniform float uT; varying float vGH;\nfloat terr(vec2 p){ return .55*sin(p.x*.06)*cos(p.y*.05) + .3*sin(p.x*.13+p.y*.09) + .2*cos(p.y*.11-p.x*.04); }\n' + sh.vertexShader.replace('#include <begin_vertex>', `
+      vec2 gp = mod(aOff.xy - uC.xz + ${(S / 2).toFixed(1)}, ${S.toFixed(1)}) - ${(S / 2).toFixed(1)} + uC.xz; float gd = length(gp - uC.xz), gr = length(gp);
+      float gk = smoothstep(${(S / 2).toFixed(1)}, ${(S / 2 - 4).toFixed(1)}, gd) * smoothstep(58., 55., gr); float ga = aOff.z * 6.2832, gt = position.y; vGH = gt;
+      vec3 bl = vec3(position.x * ${big ? '.014' : '.02'}, gt * aOff.w * gk, 0.); bl.x += gt * gt * (.05 * sin(aOff.z * 40.) + .025 * sin(uT * 1.7 + gp.x * .4 + gp.y * .3)); bl.z += gt * gt * .04 * cos(aOff.z * 23.);
+      vec3 transformed = vec3(bl.x * cos(ga) - bl.z * sin(ga) + gp.x, bl.y + terr(gp) - .01, bl.x * sin(ga) + bl.z * cos(ga) + gp.y);`);
+    sh.fragmentShader = 'varying float vGH;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb *= mix(.7, 1.1, vGH);'); };
+  fineIM = new THREE.InstancedMesh(geo, mat, N); fineIM.frustumCulled = false; const c = new THREE.Color(); for (let i = 0; i < N; i++) fineIM.setColorAt(i, c.set('#86c060')); scene.add(fineIM); grassIM.visible = false; }
 { // 꽃
   const N = 1300, im = new THREE.InstancedMesh(new THREE.SphereGeometry(.07, 6, 4), new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x222222 }), N), m4 = new THREE.Matrix4(), c = new THREE.Color(), q = new THREE.Quaternion(), fc = ['#ffffff', '#fff3a8', '#ffc4d6', '#d9c8ff', '#bfe3ff', '#ffd2a8', '#ffffff'];
   let i = 0;
@@ -148,11 +171,11 @@ function makeShadow(s) { const m = new THREE.Mesh(shadowGeo, shadowMat); m.scale
 
 /* ---------------- 반려동물 ---------------- */
 class Pet {
-  constructor(cfg) { this.pos = new THREE.Vector3(); this.head = 0; this.spd = 0; this.t = Math.random() * 10; this.sitA = 0; this.sitting = false; this.jumpV = 0; this.jumpY = 0; this.happy = 0; this.mode = 'idle'; this.timer = 0; this.fly = 0; this.paw = this.down = this.sleep = false; this.pawA = this.downA = this.sleepA = 0; this.look = 0; this.tilt = 0; this.build(cfg); }
+  constructor(cfg, hero) { this.hero = !!hero; this.pos = new THREE.Vector3(); this.head = 0; this.spd = 0; this.t = Math.random() * 10; this.sitA = 0; this.sitting = false; this.jumpV = 0; this.jumpY = 0; this.happy = 0; this.mode = 'idle'; this.timer = 0; this.fly = 0; this.paw = this.down = this.sleep = false; this.pawA = this.downA = this.sleepA = 0; this.look = 0; this.tilt = 0; this.build(cfg); }
   build(cfg) {
     if (this.m) { scene.remove(this.m.root); this.m.dispose(); }
     this.cfg = cfg; const S = EW.SPECIES[cfg.sp] || EW.SPECIES.dog;
-    this.m = makePet(cfg, S.b); scene.add(this.m.root); this.m.root.userData.petRef = this;
+    this.m = makePet(cfg, S.b, { hero: this.hero }); scene.add(this.m.root); this.m.root.userData.petRef = this;
     if (!this.shadow) this.shadow = makeShadow(1);
     this.shadow.scale.setScalar(this.m.size * (S.b === 'fish' ? .5 : 1.1) * ((cfg.b || 1) * .5 + .5));
     this.maxS = (2.6 + this.m.size * 3.6) * S.speed; this.visible = true;
@@ -1322,7 +1345,7 @@ function toSetup() {
     state = 'setup'; stT = 0;
     ['#intro', '#hud', '#chat'].forEach(s => $(s).classList.add('hidden')); $('#setup').classList.remove('hidden');
     npcs.forEach(d => { if (d.mode === 'intro' || Math.hypot(d.pos.x - PREV.x, d.pos.z - PREV.z) < 7) { const a = rand(-2.6, -.5); Object.assign(d, { mode: 'go', tx: Math.cos(a) * rand(15, 40), tz: Math.sin(a) * rand(15, 40), ts: rand(2, 4), timer: 12, sitting: false }); } });
-    if (!preview) preview = new Pet({ ...P.pet }); else preview.build({ ...P.pet });
+    if (!preview) preview = new Pet({ ...P.pet }, true); else preview.build({ ...P.pet });
     preview.setVisible(true); preview.pos.set(PREV.x, 0, PREV.z); preview.head = 0;
     myPets.forEach(x => x.setVisible(false)); compLabels.forEach(l => l.style.display = 'none'); $('#petSwitch').classList.add('hidden');
     player.setVisible(false);
@@ -1340,7 +1363,7 @@ function toWalk() {
     preview.setVisible(false); $('#setup').classList.add('hidden');
     player.look = cleanLook(P.me); player.build(); player.setVisible(true);
     while (myPets.length > P.pets.length) { myPets.pop().remove(); }
-    P.pets.forEach((c, i) => { if (!myPets[i]) myPets[i] = new Pet({ ...c }); else myPets[i].build({ ...c }); myPets[i].setVisible(true); myPets[i].owner = { kind: 'mine' }; });
+    P.pets.forEach((c, i) => { if (!myPets[i]) myPets[i] = new Pet({ ...c }, true); else myPets[i].build({ ...c }); myPets[i].setVisible(true); myPets[i].owner = { kind: 'mine' }; });
     while (compLabels.length < myPets.length) compLabels.push(mkLabel());
     myPet = myPets[P.cur] || myPets[0]; buildPetSwitch();
     state = crossed ? 'walk' : 'cross'; stT = 0; applyViewOffset();
@@ -2183,13 +2206,14 @@ function applyMap() {
   const m = mapOf(curMap), u = sky.material.uniforms, c = new THREE.Color(), c2 = new THREE.Color();
   u.top.value.set(m.sky[0]); u.mid.value.set(m.sky[1]); u.bot.value.set(m.sky[2]);
   scene.fog.color.set(m.fog); hemi.color.setHex(m.hemi[0]); hemi.groundColor.setHex(m.hemi[1]); hemi.intensity = m.hemi[2];
-  sun.color.setHex(m.sun[0]); sun.intensity = m.sun[1]; renderer.toneMappingExposure = m.exp || 1.05;
+  sun.color.setHex(m.sun[0]); sun.intensity = m.sun[1]; renderer.toneMappingExposure = m.exp || 1.05; furEnv();
   if (groundGeo) {
     const p = groundGeo.attributes.position, col = groundGeo.attributes.color, A = new THREE.Color(m.g[0]), B = new THREE.Color(m.g[1]), Y = new THREE.Color(m.g[2]), E = new THREE.Color(m.g[3]);
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), n = .5 + .5 * Math.sin(x * .17 + Math.cos(z * .13) * 2) * Math.cos(z * .09 - x * .05); c.copy(A).lerp(B, n); if (n > .85) c.lerp(Y, (n - .85) * 4); const r = Math.hypot(x, z); if (r > 57) c.lerp(E, clamp((r - 57) / 6, 0, 1)); col.setXYZ(i, c.r, c.g, c.b); }
     col.needsUpdate = true;
   }
   if (grassIM) { for (let i = 0; i < grassIM.count; i++) grassIM.setColorAt(i, c2.set(m.grass[i % m.grass.length])); grassIM.instanceColor.needsUpdate = true; }
+  if (fineIM) { for (let i = 0; i < fineIM.count; i++) { c2.set(m.grass[(i * 7) % m.grass.length]); c2.offsetHSL(((i * 13) % 17 - 8) * .0025, 0, ((i * 29) % 23 - 11) * .006); fineIM.setColorAt(i, c2); } fineIM.instanceColor.needsUpdate = true; }
   if (flowerIM) { for (let i = 0; i < flowerIM.count; i++) flowerIM.setColorAt(i, c2.set(m.fl[Math.floor(i / 9) % m.fl.length])); flowerIM.instanceColor.needsUpdate = true; }
   const night = !!m.stars;
   mapFx.stars.visible = night; mapFx.moon.visible = !!m.moon; mapFx.fire.visible = !!m.fire; mapFx.aurora.visible = !!m.aurora;
@@ -2250,6 +2274,8 @@ let elapsed = 0, lastSayBroadcast = 0;
 function frame() {
   const dt = Math.min(clock.getDelta(), 1 / 20); elapsed += dt; stT += dt; timeU.value = elapsed;
   const now = performance.now();
+  furTune(dt);
+  if (fineIM) { camera.getWorldDirection(fineU.uC.value); fineU.uC.value.set(camera.position.x + fineU.uC.value.x * 9, 0, camera.position.z + fineU.uC.value.z * 9); }
   tickSkyClouds(dt); tickButterflies(elapsed); tickLanterns(dt); tickSkyLan(elapsed); tickGrow(dt, elapsed); tickTrail(dt); tickMap(dt, elapsed);
   const mp = motes.geometry.attributes.position; for (let i = 0; i < mp.count; i++) { let y = mp.getY(i) + dt * .25; if (y > 14) y = 0; mp.setY(i, y); } mp.needsUpdate = true;
   bridgeSpark.material.opacity = .65 + Math.sin(elapsed * 2.4) * .3;

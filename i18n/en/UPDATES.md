@@ -1,3 +1,7 @@
+## v3.53.65 — New fur and grass in Everwalk (2026-11-17)
+
+- Dogs and cats in Everwalk now have visible fur, and fine grass grows across the meadow. How much detail you see can vary by device.
+
 ## v3.53.64 — Set budgets and finish to-dos in one line (2026-11-17)
 
 - Type a category budget like “food budget $400” to fill in that monthly limit.
