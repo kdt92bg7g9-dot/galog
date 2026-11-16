@@ -1,3 +1,7 @@
+## v3.53.69 — Home screen fix (2026-11-17)
+
+- Fixed the service buttons under the one-line box not showing when you first open Home.
+
 ## v3.53.68 — Edit a plan without its exact name (2026-11-17)
 
 - Mention just the kind of plan, like a move or a trip, with a new date and we'll find it and fill in the date. If you have several, you pick one.

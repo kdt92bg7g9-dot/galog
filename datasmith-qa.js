@@ -1232,15 +1232,16 @@
      · 입력칸 아래 한 줄: 쓸 수 있는 서비스마다 오늘 기록했는지(채운 점) 보여 주고, 아직인 곳을 누르면 그 서비스로 갑니다.
      · 읽기만 합니다(ds_engage_days 의 오늘 날짜). 기록이 하나라도 생긴 뒤부터 보입니다. */
   var MAPK = [['asset', '가계부', 'asset'], ['pet', '반려동물', 'pet'], ['cv', '이력서', 'cv'], ['workout', '운동', 'workout'], ['envelope', '경조사', 'cnc'], ['business', '매출·손익', 'business'], ['project', '계획서', 'project'], ['cal', '캘린더', 'cal'], ['memo', '메모지', 'memo'], ['community', '커뮤니티', 'community']];   /* 캘린더·메모지(2026-11-16 대표 지시): 모든 회원, 오늘 만들거나 고친 일정·메모가 있으면 「기록함」 */
-  function todayMap() {
-    var h = H(); if (!h.sb || !h.uid) return;
+  function todayMap(tries) {
+    /* 처음 들어올 때(2026-11-17 대표 지적 「최초 들어갈 때도 버튼 보이게」): 로그인 정보가 늦게 오면 기다렸다가 다시 그립니다 */
+    var h = H(); if (!h.sb || !h.uid || !h.access) { tries = (tries || 0) + 1; if (tries < 60) setTimeout(function () { todayMap(tries); }, 400); return; }
     var d = new Date(), td = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     /* 계획(2026-11-16): 플랜과 관계없이 모든 회원 · 한국어판만. 오늘 고치거나 만든 계획 항목이 있으면 「기록함」(읽기만) */
     var ko = true, t0 = new Date(d.getFullYear(), d.getMonth(), d.getDate()).toISOString();
     var pj = ko ? Promise.all([h.sb.from('ds_proj_items').select('id', { count: 'exact', head: true }).gte('updated_at', t0), h.sb.from('ds_proj').select('id', { count: 'exact', head: true }).gte('updated_at', t0)]).catch(function () { return null; }) : Promise.resolve(null);
     var ck = function (kd) { return h.sb.from('ds_calendar_items').select('id', { count: 'exact', head: true }).eq('user_id', h.uid).eq('kind', kd).gte('updated_at', t0).then(function (r) { return r && !r.error && r.count > 0; }, function () { return false; }); };
     Promise.all([h.sb.from('ds_engage_days').select('service').eq('day', td), h.sb.from('ds_engage_days').select('day').limit(1), pj, ck('event'), ck('memo')]).then(function (a) {
-      if (!a[0] || a[0].error || !a[1] || a[1].error || !(a[1].data || []).length) return;
+      if (!a[0] || a[0].error) return;   /* 아직 기록이 한 번도 없어도 서비스 단추는 보여 줍니다 */
       var on = {}; (a[0].data || []).forEach(function (x) { on[x.service] = 1; });
       if (a[2] && a[2].some(function (r) { return r && !r.error && r.count > 0; })) on.project = 1;
       if (a[3]) on.cal = 1; if (a[4]) on.memo = 1; if (ls('ds.cm.day') === td) on.community = 1;   /* 커뮤니티: 오늘 이 기기에서 글·댓글을 올렸으면 */
