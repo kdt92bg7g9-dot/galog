@@ -31,11 +31,11 @@ for (const rel of files.listSiteFiles(ROOT)) {
   const d = dicts[g] || (dicts[g] = {});
   const seen = seenByGroup[g] || (seenByGroup[g] = new Set());
   for (const s of segs) {
-    if (s.kind === 'comment') continue;
+    if (s.kind === 'comment' || s.kind === 'js-re') continue;
     total++;
     seen.add(s.raw);
     const ov = d['@' + rel];
-    const have = (ov && ov[s.raw]) || d[s.raw];
+    const have = (ov && typeof ov[s.raw] === 'string') || d[s.raw];
     if (!have) {
       missing++;
       missByFile[rel] = (missByFile[rel] || 0) + 1;

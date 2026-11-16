@@ -106,12 +106,13 @@ function lookup(rel, raw) {
   const g = files.groupOf(rel);
   const d = dicts[g] || {};
   const ov = d['@' + rel];
-  if (ov && ov[raw]) return ov[raw];
+  if (ov && typeof ov[raw] === 'string') return ov[raw];   // 파일별 칸은 빈 글자("")도 의도한 번역
   if (d[raw]) return d[raw];
   // 다른 묶음에 같은 원문이 있으면 빌려 씀(공통 낱말)
   for (const k of ['common', ...Object.keys(dicts)]) if (dicts[k] && dicts[k][raw]) return dicts[k][raw];
   return null;
 }
+function uEsc(t) { return t.replace(/[\u1100-\u11ff\u3130-\u318f\uac00-\ud7a3]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')); }
 function fitQuote(v, q) {
   // 따옴표 안에 들어갈 수 있게: 이미 \로 막힌 것은 그대로, 막히지 않은 같은 따옴표·줄바꿈만 막음
   let out = '';
@@ -146,6 +147,10 @@ for (const f of walk(EN)) {
       continue;
     }
     let v = lookup(rel, s.raw);
+    // 정규식(입력·서버 글 알아보기용, 화면에 보이지 않음)과 「=」(코드가 쓰는 값)은 뜻을 그대로 두고 한글만 \u 로 적음
+    if ((v == null && s.kind === 'js-re') || v === '=') {
+      if (s.kind === 'js-re' || s.kind === 'js-str' || s.kind === 'js-tpl') { out += uEsc(s.raw); applied++; continue; }
+    }
     if (v == null) { (missing[rel] = missing[rel] || []).push(s.raw); out += s.raw; continue; }
     if (s.kind === 'js-str' || s.kind === 'css-str') v = fitQuote(v, s.quote);
     else if (s.kind === 'js-tpl') v = fitQuote(v, '`');
