@@ -8,7 +8,7 @@
 (function () {
   'use strict';
   if (window.DS_DOCK) return; window.DS_DOCK = 1;
-  if (!/^\/(pet|workout|business|envelope|cv|asset|community)(\/|$)|^\/(index\.html|account\.html|support\.html|login\.html|welcome\.html)?$/.test(location.pathname)) return;
+  if (!/^\/(pet|workout|business|envelope|cv|asset|community)(\/|$)|^\/(index\.html|account\.html|support\.html|login\.html|welcome\.html)?$/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''))) return;
   var st = document.createElement('style');
   st.textContent = '.ds-dock-i,#ds-fab{transition:opacity .2s ease}body.ds-dock-off .ds-dock-i,.ds-dock-i.ds-dock-hit,#ds-fab.ds-dock-hit:not(.open){opacity:0!important;pointer-events:none!important}'
     + 'body::after{content:"";display:block;height:calc(96px + env(safe-area-inset-bottom));pointer-events:none}';

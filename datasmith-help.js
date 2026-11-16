@@ -8,7 +8,7 @@
 (function () {
   'use strict';
   if (window.__dsHelp) return; window.__dsHelp = 1;
-  var P = location.pathname;
+  var P = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '');
   if (/^\/(admin-|policies\/|login|dormant|404|version)/.test(P)) return;
 
   /* 움직이는 그림(datasmith-anim.js): 긴 설명을 펼치거나 ⓘ 를 열 때, 글 내용에 맞는 짧은 그림을 맨 위에 보여 줍니다(대표 지시 2026-11-12).

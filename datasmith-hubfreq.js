@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   if (window.DS_HUBFREQ) return; window.DS_HUBFREQ = 1;
-  var SCOPE = (location.pathname.split('/')[1] || 'home').replace(/\.html$/, ''), KEY = 'ds-hubfreq:' + SCOPE, MIN = 2, MAX = 3;
+  var SCOPE = (location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '').split('/')[1] || 'home').replace(/\.html$/, ''), KEY = 'ds-hubfreq:' + SCOPE, MIN = 2, MAX = 3;
   function load() { try { var o = JSON.parse(localStorage.getItem(KEY) || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
   function save(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
   function labelOf(t) { var b = t.querySelector('b'); return ((b ? b.textContent : t.textContent) || '').replace(/\s+/g, ' ').trim().slice(0, 40); }

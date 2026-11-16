@@ -8,7 +8,7 @@
 (function () {
   'use strict';
   if (window.__dsConsent) return; window.__dsConsent = 1;
-  var P = location.pathname;
+  var P = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '');
   if (/^\/(admin-|policies\/|login|dormant|404|version)/.test(P)) return;
   var VER = '2026-11-21', EFF = new Date('2026-11-21T00:00:00+09:00').getTime();   /* 11/14 에 보완한 Everwalk 내용도 7일 이상 미리 알리려고 시행일을 11/20 → 11/21 로 늦춤(v3.18.7). 이미 11/20판에 동의한 분께도 보완된 내용을 한 번 더 확인받습니다 */
   var CHANGES = [

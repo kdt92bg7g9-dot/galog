@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   if (window.__DS_ADMINLINK__) return; window.__DS_ADMINLINK__ = true;
-  if (/^\/(admin-|login|signup|policies\/|reset|auth|dormant)/.test(location.pathname)) return;
+  if (/^\/(admin-|login|signup|policies\/|reset|auth|dormant)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''))) return;
   try { if (window.top !== window.self) return; } catch (e) { return; }
   var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co', SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-', KEY = 'ds-is-super', TTL = 10 * 60 * 1000;
   var sb = null, tries = 0;

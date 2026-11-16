@@ -78,7 +78,7 @@
       if (typeof window === 'undefined' || Date.now() - lastStrike < 4000) return; lastStrike = Date.now();
       if (!window.supabase || !window.supabase.createClient) return;
       var sb = window.__dsGateSb || window.__dsGuardSb || (window.__dsGuardSb = window.supabase.createClient(SB_URL, SB_KEY));
-      sb.rpc('ds_input_strike', { p_kind: location.pathname.split('/')[1] || 'home', p_reason: why }).then(function (r) {
+      sb.rpc('ds_input_strike', { p_kind: location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '').split('/')[1] || 'home', p_reason: why }).then(function (r) {
         if (r.error || !r.data) return;
         var d = r.data, el = document.createElement('div');
         el.setAttribute('role', 'alert');
@@ -122,7 +122,7 @@
   var SAVE = /저장|등록|올리기|올려|보내기|보내|추가|적용|완료|게시|작성|반영|변환|만들기|시작|제출|확인|수정/, NOT = /취소|닫기|삭제|지우|뒤로|나가기|로그아웃|자세히|접기/;
   function attach() {
     if (typeof document === 'undefined' || document.__dsGuardOn) return; document.__dsGuardOn = 1;
-    if (/^\/(admin-|policies\/|login|404)/.test(location.pathname)) return;
+    if (/^\/(admin-|policies\/|login|404)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''))) return;
     document.addEventListener('click', function (e) {
       var b = e.target && e.target.closest && e.target.closest('button,[role=button],input[type=submit]'); if (!b) return;
       var lab = (b.textContent || b.value || b.getAttribute('aria-label') || '').trim();

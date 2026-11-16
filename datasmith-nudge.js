@@ -9,7 +9,7 @@
   'use strict';
   if (window.__dsNudge) return; window.__dsNudge = 1;
   try { if (window.top !== window.self) return; } catch (e) { return; }
-  var P = location.pathname;
+  var P = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '');
   var NAME = { asset: '가계부', pet: '반려동물', cv: '이력서', workout: '운동', envelope: '경조사', business: '매출·손익' };
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }

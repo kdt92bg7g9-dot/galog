@@ -6,7 +6,7 @@
   'use strict';
   if (window.DS_BACK) return; window.DS_BACK = 1;
   try {
-    var p = location.pathname;
+    var p = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '');
     if (p === '/' || p === '/index.html') return;
     if (!document.getElementById('ds-back-style')) {
       var st = document.createElement('style'); st.id = 'ds-back-style';
@@ -142,6 +142,6 @@
     /* 화면이 다시 그려져 사라져도 복구(Asset 같은 앱이 body 를 바꾸는 경우) */
     setInterval(function () { if (!document.getElementById('ds-back') || !document.getElementById('ds-reload')) put(); else putReload(); }, 2000);
     /* DS-REPORT: 실패 문구 옆 「DATASMITH팀에 보고하기」 (끄려면 이 줄과 datasmith-report.js 삭제) */
-    if (!/^\/admin-/.test(location.pathname) && !document.getElementById('ds-report-js')) { var rp = document.createElement('script'); rp.id = 'ds-report-js'; rp.src = '/datasmith-report.js?v=1'; rp.defer = true; document.head.appendChild(rp); }
+    if (!/^\/admin-/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-report-js')) { var rp = document.createElement('script'); rp.id = 'ds-report-js'; rp.src = '/datasmith-report.js?v=1'; rp.defer = true; document.head.appendChild(rp); }
   } catch (e) {}
 })();

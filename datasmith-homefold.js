@@ -4,7 +4,7 @@
    · 튜토리얼은 DS_HFOLD.peek(true) 로 잠깐 펼쳐 보여 줍니다. 되돌리기: index.html 의 이 파일 한 줄 삭제 */
 (function () {
   'use strict';
-  if (!/^\/(index\.html)?$/.test(location.pathname) || window.DS_HFOLD) return;
+  if (!/^\/(index\.html)?$/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) || window.DS_HFOLD) return;
   var KEY = 'ds.home.fold', root = document.documentElement, HIDE = '#ds-resume,#ds-ws-cred,#ds-ws-home,#ds-chal,#ds-cross,#os-widgets';
   function ls(v) { try { if (v === undefined) return localStorage.getItem(KEY); localStorage.setItem(KEY, v); } catch (e) {} return null; }
   function folded() { return ls() !== '0'; }

@@ -5,7 +5,7 @@
    · 색은 홈 토큰(--coal·--white·--mid·--hair·--hair2·--os-accent)만 씁니다. 되돌리기: index.html 의 이 파일 한 줄 삭제 */
 (function () {
   'use strict';
-  if (!/^\/(index\.html)?$/.test(location.pathname) || window.__dsChal) return; window.__dsChal = 1;
+  if (!/^\/(index\.html)?$/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) || window.__dsChal) return; window.__dsChal = 1;
   var H = null, L = null, started = false;
   var SC = { asset: '#8FBFE3', pet: '#7FD1B9', cv: '#C0CE7A', workout: '#F0A58F', envelope: '#D79AAE', business: '#E8B04B' };
   var NM = { any: '모든 서비스', asset: '가계부', pet: '반려동물', workout: '운동', business: '매출·손익' };

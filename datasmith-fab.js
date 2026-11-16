@@ -49,7 +49,7 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
   'use strict';
   if (window.__DS_FAB__) return; window.__DS_FAB__ = true;
   /* v3.14.6: 「입력」 화면으로 들어가는 길은 ＋ 하나만. Asset 은 자체 ＋ 단추가 작은 메뉴(개별·일괄 등록)를 열었는데, 그 대신 「입력」 화면으로 바로 보냅니다. */
-  if (/^\/asset(\/|$)/.test(location.pathname)) {
+  if (/^\/asset(\/|$)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''))) {
     document.addEventListener('click', function (e) {
       var b = e.target && e.target.closest ? e.target.closest('button[aria-label="자산 등록 메뉴"]') : null; if (!b) return;
       var bs = document.querySelectorAll('.ds-tabs button'), tb = null;
@@ -60,11 +60,11 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
     }, true);
     window.DS_QADD('asset', function () { return [['수입·지출 적기', 'book/?add=1', '쓴 돈·들어온 돈'], ['물건 적기', 'assets/new/', '가진 물건과 지금 가치'], ['물건 여러 개 한꺼번에', 'assets/bulk/', '목록으로 한 번에']]; },
       function (v) { location.href = '/asset/' + v; },
-      function () { return /^\/asset\/?(index\.html)?$/.test(location.pathname); },
+      function () { return /^\/asset\/?(index\.html)?$/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')); },
       function () { return document.getElementById('ds-tabs'); });
     return;
   }
-  var m = /^\/(pet|cv|workout|business|envelope)(\/|$)/.exec(location.pathname); if (!m) return;
+  var m = /^\/(pet|cv|workout|business|envelope)(\/|$)/.exec(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')); if (!m) return;
   var SVC = m[1];
   function q(s) { return document.querySelector(s); }
   function tabBtn(label) { var bs = document.querySelectorAll('.tabs button'); for (var i = 0; i < bs.length; i++) if ((bs[i].textContent || '').trim() === label) return bs[i]; return null; }

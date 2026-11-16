@@ -247,7 +247,7 @@ async function rvAct(btn){
 }
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-rv]');if(b)rvAct(b)});
 document.addEventListener('DOMContentLoaded',function(){
-  if(location.hash==='#embed'){Array.prototype.forEach.call(document.querySelectorAll('.wrap > .row a[href^="/admin-"]'),function(a){a.setAttribute('href',a.getAttribute('href')+'#embed')})}
+  if(location.hash==='#embed'){Array.prototype.forEach.call(document.querySelectorAll('.wrap > .row a[href*="/admin-"]'),function(a){a.setAttribute('href',a.getAttribute('href')+'#embed')})}
   $('rv-tab-p').addEventListener('click',function(){RV.tab='p';renderReview()});
   $('rv-tab-d').addEventListener('click',function(){RV.tab='d';renderReview()});
   $('rv-refresh').addEventListener('click',loadReview);

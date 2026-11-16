@@ -6,7 +6,7 @@
    · 되돌리기: index.html 의 이 파일 한 줄 삭제 */
 (function () {
   'use strict';
-  if (!/^\/(index\.html)?$/.test(location.pathname) || window.__dsCross) return; window.__dsCross = 1;
+  if (!/^\/(index\.html)?$/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) || window.__dsCross) return; window.__dsCross = 1;
   var V = '3.45.0';
   var SRC = [['asset', '가계부', '/asset-insight.js'], ['pet', '반려동물', '/pet/js/insight.js'], ['cv', '이력서', '/cv/insight.js'], ['workout', '운동', '/workout/insight.js'], ['business', '매출·손익', '/business/insight.js']];
   var H = null, started = false;

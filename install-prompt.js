@@ -8,7 +8,7 @@
   try { localStorage.getItem(KEY); } catch (e) { return; }
   try { if (window.top !== window.self) return; } catch (e) { return; }
   /* 로그인·첫 화면에서는 띄우지 않습니다 — 로그인 단추를 가려 그대로 나가는 일이 많았음(2026-11-13 이탈 구간) */
-  if (/^\/(login|welcome|signup|reset|dormant)/.test(location.pathname)) return;
+  if (/^\/(login|welcome|signup|reset|dormant)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''))) return;
   var standalone = false;
   try { standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) {}
   if (standalone) return;
@@ -23,7 +23,7 @@
   var state = { deferred: null };
   /* v3.13.2 시안: 서비스 화면에서는 그 서비스의 이름·아이콘으로, 계정당 한 번만(이 기기 기준) 안내합니다. */
   var BK = document.documentElement.getAttribute('data-ds-brand') || '';
-  var m = /^\/(asset|pet|cv|workout|envelope|business)\//.exec(location.pathname), SK = m ? m[1] : '';
+  var m = /^\/(asset|pet|cv|workout|envelope|business)\//.exec(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')), SK = m ? m[1] : '';
   var SV = (window.DS_SERVICES || []).filter(function (x) { return x.key === SK; })[0];
   var NAME = SV ? (({ asset: '가계부', pet: '반려동물', cv: '이력서', workout: '운동', envelope: '경조사', business: '매출·손익' })[SK] || SV.name) : 'DATASMITH', UID = '';
   /* v3.14.79 (2026-11-12 대표 지시): 서비스마다 따로, 주기적으로 한 번씩 안내합니다.

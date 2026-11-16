@@ -9,7 +9,7 @@
   var origFetch = window.fetch ? window.fetch.bind(window) : null; if (!origFetch) return;
   var okAt = 0, pending = null, shown = {}, count = 0, WAIT = 8000, email = '';
   var SVC = [['/asset', 'Asset'], ['/pet', 'Pet'], ['/cv', 'CV'], ['/business', 'Business'], ['/workout', 'Workout'], ['/envelope', 'Envelope']];
-  function svc() { var p = location.pathname; for (var i = 0; i < SVC.length; i++) if (p.indexOf(SVC[i][0]) === 0) return SVC[i][1]; return 'DATASMITH'; }
+  function svc() { var p = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''); for (var i = 0; i < SVC.length; i++) if (p.indexOf(SVC[i][0]) === 0) return SVC[i][1]; return 'DATASMITH'; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
   var unloading = false; window.addEventListener('pagehide', function () { unloading = true; }); window.addEventListener('beforeunload', function () { unloading = true; });

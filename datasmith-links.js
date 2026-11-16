@@ -12,7 +12,7 @@
     ['/version.html', '버전 관리']
   ];
   window.DS_LEGAL_LINKS = LIST;
-  function path(a) { try { return new URL(a.getAttribute('href'), location.href).pathname; } catch (e) { return ''; } }
+  function path(a) { try { return new URL(a.getAttribute('href'), location.href).pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''); } catch (e) { return ''; } }
   function fix(box) {
     if (!box || box.__dsl) return;
     var as = [].slice.call(box.querySelectorAll(':scope > a')), by = {}, lead = [], tail = [], seenCore = false;

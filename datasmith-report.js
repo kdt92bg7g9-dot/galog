@@ -10,7 +10,7 @@
   var MAIL = 'admin@datasmith.co.kr';
   var FAIL = /(못했|못해요|못합니다|못 했|실패|오류|에러|불러오지 못|저장하지 못|처리하지 못|문제가 (생|발생))/;
   var SEL = '.toast,#toast,[role="alert"],.err,.error,.er,.erm,.ds-err,.msg.bad,.msg.err,#ds-chat-err,#msg,#msgbox';
-  var P = location.pathname, MARK = 'data-ds-rp';
+  var P = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''), MARK = 'data-ds-rp';
   var errs = [], reqs = [];
 
   /* ---------- 가리기: 이메일·토큰·긴 영숫자 키·주소 인자 ---------- */
@@ -21,7 +21,7 @@
       .replace(/(sb_[a-z]+_|sk-|key=|apikey=|token=|access_token=)[A-Za-z0-9._-]{8,}/gi, '$1[가림]')
       .replace(/[A-Za-z0-9_-]{40,}/g, '[긴값]');
   }
-  function pathOnly(u) { try { var a = new URL(u, location.href); return a.pathname; } catch (e) { return red(String(u).split('?')[0]); } }
+  function pathOnly(u) { try { var a = new URL(u, location.href); return a.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''); } catch (e) { return red(String(u).split('?')[0]); } }
   function clip(s, n) { s = String(s == null ? '' : s); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
 
   /* ---------- 문제 코드 수집 ---------- */

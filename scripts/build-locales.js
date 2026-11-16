@@ -1,0 +1,232 @@
+#!/usr/bin/env node
+/* DATASMITH 한국어판(/kr) · 영어판(/en) 만들기 (2026-11-16, 배포 때 자동 실행)
+ *
+ *   node scripts/build-locales.js _site
+ *
+ * 원본은 지금처럼 한국어 하나만 둡니다. 배포할 때 이 스크립트가
+ *  1) 사이트 전체를 /kr/ 아래로 옮기고, 안의 주소(/pet/ → /kr/pet/)를 고칩니다.
+ *  2) /kr/ 을 /en/ 으로 복사한 뒤, 번역표(i18n/en/*.json)로 한글 조각을 영어로 바꿉니다.
+ *  3) 맨 위(/)에는 언어를 골라 보내는 첫 페이지와, 옛 주소를 새 주소로 보내는 404 페이지만 둡니다.
+ *     → 홈 화면 아이콘·즐겨찾기·알림 링크·이력서 열람 주소(/cv/코드)가 계속 열립니다.
+ *  4) /en 안에 한글이 한 글자라도 남으면 배포를 멈추고 어디에 남았는지 알려 줍니다.
+ *
+ * 이용자 데이터·서버(Supabase)와는 무관합니다. 화면 파일만 바꿉니다.
+ */
+'use strict';
+const fs = require('fs'), path = require('path');
+const { segmentsFor, hasKo, parseJs } = require('./i18n/segments');
+const files = require('./i18n/files');
+
+const ROOT = path.resolve(__dirname, '..');
+const SITE = path.resolve(process.argv[2] || '_site');
+const STRICT = !process.argv.includes('--loose');      // --loose: 한글이 남아도 멈추지 않음(작업 중 미리보기용)
+const LANGS = ['kr', 'en'];
+
+// 맨 위에 그대로 두는 것(언어와 무관)
+const ROOT_KEEP = new Set(['CNAME', '.nojekyll', '.well-known', 'sw.js', 'lifeties', 'admin-lifeties.html', 'datasmith-envbanner.js', 'favicon.ico', 'favicon.svg', 'favicon-light.svg',
+  'favicon-32.png', 'favicon-48.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable.png']);
+// 맨 위에도 남기고 /kr·/en 에도 복사하는 것(옛 경로로 직접 불러오는 아이콘 등)
+const ROOT_ALSO = new Set(['favicon.ico', 'favicon.svg', 'favicon-light.svg', 'favicon-32.png', 'favicon-48.png',
+  'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable.png']);
+const TEXT = /\.(html|js|mjs|css|json|webmanifest|txt|xml|md)$/i;
+
+function rmrf(p) { fs.rmSync(p, { recursive: true, force: true }); }
+function walk(dir, out = []) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) walk(p, out); else out.push(p);
+  }
+  return out;
+}
+function copyDir(a, b) { fs.cpSync(a, b, { recursive: true }); }
+
+/* ---------- 1) /kr 로 옮기기 ---------- */
+if (!fs.existsSync(path.join(SITE, 'index.html'))) { console.error('사이트 폴더가 아닙니다: ' + SITE); process.exit(1); }
+const KR = path.join(SITE, 'kr');
+if (fs.existsSync(KR)) { console.error('이미 /kr 이 있습니다(두 번 실행?): ' + SITE); process.exit(1); }
+const tmp = path.join(SITE, '.__kr');
+fs.mkdirSync(tmp);
+const moved = [];
+for (const name of fs.readdirSync(SITE)) {
+  if (name === '.__kr') continue;
+  if (ROOT_KEEP.has(name)) { if (ROOT_ALSO.has(name)) fs.copyFileSync(path.join(SITE, name), path.join(tmp, name)); continue; }
+  fs.renameSync(path.join(SITE, name), path.join(tmp, name));
+  moved.push(name);
+}
+fs.renameSync(tmp, KR);
+// sw.js 는 맨 위 하나만 씁니다(이미 받은 알림 구독이 계속 오도록). 주소 바꾸기에서 제외.
+const NAMES = moved.concat([...ROOT_ALSO]).filter(n => n !== 'sw.js' && !n.startsWith('.'));
+
+/* ---------- 주소 바꾸기 ---------- */
+const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// Asset(Next.js) 안의 "/community" 같은 앱 내부 경로는 사이트 경로와 이름이 같아도 그대로 둡니다.
+const assetRoutes = fs.existsSync(path.join(KR, 'asset')) ? fs.readdirSync(path.join(KR, 'asset')) : [];
+
+/* 주소 바꾸기 규칙
+ *  - HTML 속성(href·src·action …): 모든 사이트 주소 → /kr/… (눌렀을 때 바로 그 언어로)
+ *  - JS·CSS·인라인 스크립트: 파일 주소(.js·.css·.png·.json …)만 → /kr/… (불러오는 파일이 그 언어판이 되도록)
+ *    '/pet/' 같은 화면 주소 문자열은 그대로 둡니다 — 코드가 주소를 비교하는 데 쓰기 때문.
+ *    그 주소로 이동하면 맨 위 404 페이지가 마지막으로 쓴 언어(ds-lang)로 곧바로 보냅니다.
+ *  - Asset(Next.js) 빌드물: 앱 기준 주소(/asset)까지 모두 → /kr/asset (앱 안 경로 이름과 겹치는 것은 제외) */
+const FILE_EXT = /\.(js|mjs|css|png|svg|ico|json|webmanifest|jpe?g|webp|gif|mp4|webm|woff2?|ttf|txt|xml|md|pdf|wasm|traineddata(\.gz)?)$/i;
+function pathRe(names) {
+  return new RegExp('(^|[^\\w.:/\\-}\\])$])/((?:' + names.map(esc).join('|') + ')(?:/[\\w\\-./%@]*)?)(?=[?#"\'`)\\s,;\\\\]|$)', 'g');
+}
+const PATH_ALL = pathRe(NAMES);
+const PATH_ASSET = pathRe(NAMES.filter(n => !assetRoutes.includes(n)));
+const ATTR_RE = new RegExp('(\\s(?:href|src|action|poster|data-src|data-href|formaction)=(["\']))/((?:' + NAMES.map(esc).join('|') + ')(?=[/?#"\']))', 'g');
+
+function rewritePaths(dir, lang, only) {
+  let n = 0;
+  for (const f of (only || walk(dir))) {
+    if (!TEXT.test(f)) continue;
+    const rel = path.relative(dir, f).split(path.sep).join('/');
+    const isAsset = rel.startsWith('asset/');
+    let s = fs.readFileSync(f, 'utf8');
+    const before = s;
+    if (/\.html?$/i.test(f)) {
+      s = s.replace(ATTR_RE, (m, a, q, p) => { n++; return a + '/' + lang + '/' + p; });
+      s = s.replace(/(\s(?:href|action)=)(["'])\/\2/g, (m, a, q) => { n++; return a + q + '/' + lang + '/' + q; });
+    }
+    s = s.replace(isAsset ? PATH_ASSET : PATH_ALL, (m, pre, p) => {
+      if (!isAsset && !FILE_EXT.test(p)) return m;
+      n++; return pre + '/' + lang + '/' + p;
+    });
+    if (s !== before) fs.writeFileSync(f, s);
+  }
+  return n;
+}
+
+/* ---------- 2) /en 만들기 (번역 먼저, 주소는 그다음 — 번역표 열쇠가 원본 그대로 맞도록) ---------- */
+const EN = path.join(SITE, 'en');
+copyDir(KR, EN);
+
+const dicts = files.loadDicts(path.join(ROOT, 'i18n/en'));
+function lookup(rel, raw) {
+  const g = files.groupOf(rel);
+  const d = dicts[g] || {};
+  const ov = d['@' + rel];
+  if (ov && ov[raw]) return ov[raw];
+  if (d[raw]) return d[raw];
+  // 다른 묶음에 같은 원문이 있으면 빌려 씀(공통 낱말)
+  for (const k of ['common', ...Object.keys(dicts)]) if (dicts[k] && dicts[k][raw]) return dicts[k][raw];
+  return null;
+}
+function fitQuote(v, q) {
+  // 따옴표 안에 들어갈 수 있게: 이미 \로 막힌 것은 그대로, 막히지 않은 같은 따옴표·줄바꿈만 막음
+  let out = '';
+  for (let i = 0; i < v.length; i++) {
+    const c = v[i];
+    if (c === '\\') { out += c + (v[i + 1] || ''); i++; continue; }
+    if (c === q) { out += '\\' + c; continue; }
+    if (c === '\n' && q !== '`') { out += '\\n'; continue; }
+    out += c;
+  }
+  return out;
+}
+
+const missing = {};   // rel → [raw]
+let applied = 0;
+for (const f of walk(EN)) {
+  const ext = path.extname(f).toLowerCase();
+  if (!/\.(html|js|mjs|css|json|webmanifest)$/.test(ext)) continue;
+  const rel = path.relative(EN, f).split(path.sep).join('/');
+  let src = fs.readFileSync(f, 'utf8');
+  if (!hasKo(src)) continue;
+  let segs;
+  try { segs = segmentsFor(rel, src); }
+  catch (e) { (missing[rel] = missing[rel] || []).push('(읽기 실패) ' + e.message); continue; }
+  let out = '', pos = 0;
+  for (const s of segs) {
+    out += src.slice(pos, s.start);
+    pos = s.end;
+    if (s.kind === 'comment') {
+      // 주석은 지움(줄 주석은 줄바꿈 유지)
+      out += s.html ? '' : (s.block ? '/**/' : '');
+      continue;
+    }
+    let v = lookup(rel, s.raw);
+    if (v == null) { (missing[rel] = missing[rel] || []).push(s.raw); out += s.raw; continue; }
+    if (s.kind === 'js-str' || s.kind === 'css-str') v = fitQuote(v, s.quote);
+    else if (s.kind === 'js-tpl') v = fitQuote(v, '`');
+    else if (s.kind === 'html-attr') v = v.replace(/"/g, '&quot;');
+    out += v;
+    applied++;
+  }
+  out += src.slice(pos);
+  if (/\.html?$/.test(ext)) {
+    out = out.replace(/(<html\b[^>]*\blang=)(["'])ko\2/i, '$1$2en$2');
+  }
+  if (/\.(js|mjs)$/.test(ext) && out !== src) {
+    try { parseJs(out); } catch (e) { (missing[rel] = missing[rel] || []).push('(번역 후 문법 오류) ' + e.message); }
+  }
+  fs.writeFileSync(f, out);
+}
+const nKr = rewritePaths(KR, 'kr');
+const nEn = rewritePaths(EN, 'en');
+// Lifeties(별개 프로젝트)는 맨 위 그대로 두되, 함께 쓰는 공통 파일은 한국어판(/kr)을 불러오게
+{
+  const lt = [];
+  if (fs.existsSync(path.join(SITE, 'lifeties'))) lt.push(...walk(path.join(SITE, 'lifeties')));
+  if (fs.existsSync(path.join(SITE, 'admin-lifeties.html'))) lt.push(path.join(SITE, 'admin-lifeties.html'));
+  rewritePaths(SITE, 'kr', lt);
+}
+// 한국어판·영어판 표시 + 마지막으로 쓴 언어 기억(옛 주소·화면 주소로 이동할 때 같은 언어로 보내기 위해) + 검색엔진용 언어 짝
+for (const [lang, dir] of [['kr', KR], ['en', EN]]) {
+  for (const f of walk(dir)) {
+    if (!/\.html?$/.test(f)) continue;
+    const rel = path.relative(dir, f).split(path.sep).join('/');
+    const urlPath = '/' + rel.replace(/(^|\/)index\.html$/, '$1');
+    let s = fs.readFileSync(f, 'utf8');
+    let t = s.replace(/<html\b([^>]*)>/i, (m, a) => /data-ds-lang=/.test(a) ? m : '<html' + a + ' data-ds-lang="' + lang + '">');
+    const head = '<script>try{localStorage.setItem("ds-lang","' + lang + '")}catch(e){}</script>'
+      + '<link rel="alternate" hreflang="ko" href="https://datasmith.co.kr/kr' + urlPath + '">'
+      + '<link rel="alternate" hreflang="en" href="https://datasmith.co.kr/en' + urlPath + '">';
+    if (!/ds-lang"/.test(t)) t = t.replace(/<head\b[^>]*>/i, m => m + head);
+    if (t !== s) fs.writeFileSync(f, t);
+  }
+  // 설치형 앱(홈 화면 아이콘) 시작 주소를 그 언어의 홈으로
+  for (const f of walk(dir)) {
+    if (!/\.webmanifest$/.test(f)) continue;
+    try {
+      const j = JSON.parse(fs.readFileSync(f, 'utf8'));
+      const pre = '/' + lang;
+      for (const k of ['start_url']) if (typeof j[k] === 'string' && j[k].startsWith('/') && !j[k].startsWith(pre + '/')) j[k] = pre + j[k];
+      if (lang === 'en' && typeof j.id === 'string' && j.id.startsWith('/')) j.id = '/en' + j.id;
+      (j.shortcuts || []).forEach(x => { if (typeof x.url === 'string' && x.url.startsWith('/')) x.url = pre + x.url; });
+      (j.icons || []).forEach(x => { if (typeof x.src === 'string' && /^\/(?!kr\/|en\/)/.test(x.src)) x.src = pre + x.src; });
+      fs.writeFileSync(f, JSON.stringify(j, null, 2));
+    } catch (e) {}
+  }
+}
+
+/* ---------- 3) 맨 위 첫 페이지 · 404 ---------- */
+const tpl = p => fs.readFileSync(path.join(ROOT, 'scripts/i18n', p), 'utf8');
+fs.writeFileSync(path.join(SITE, 'index.html'), tpl('root-index.html'));
+fs.writeFileSync(path.join(SITE, '404.html'), tpl('root-404.html').replace('/*__NAMES__*/', JSON.stringify(NAMES)));
+// 옛 홈 화면 아이콘(설치형 앱)이 쓰는 맨 위 manifest — 시작 주소 "/" 는 첫 페이지가 언어에 맞게 보냄
+fs.copyFileSync(path.join(ROOT, 'manifest.webmanifest'), path.join(SITE, 'manifest.webmanifest'));
+fs.writeFileSync(path.join(SITE, 'robots.txt'), 'User-agent: *\nAllow: /\n');
+
+/* ---------- 4) /en 에 한글이 남았는지 ---------- */
+const left = [];
+for (const f of walk(EN)) {
+  if (!TEXT.test(f)) continue;
+  const s = fs.readFileSync(f, 'utf8');
+  if (hasKo(s)) left.push(path.relative(EN, f));
+}
+const missCount = Object.values(missing).reduce((a, b) => a + b.length, 0);
+console.log(`[locales] 주소 고침 /kr ${nKr}곳·/en ${nEn}곳 · /en 번역 ${applied}곳 적용 · 번역 없음 ${missCount}곳 · 한글 남은 파일 ${left.length}개`);
+if (missCount || left.length) {
+  const lines = [];
+  for (const [rel, arr] of Object.entries(missing)) {
+    lines.push('  ' + rel + ' (' + arr.length + ')');
+    arr.slice(0, 3).forEach(r => lines.push('      · ' + r.slice(0, 90).replace(/\n/g, ' ')));
+  }
+  for (const rel of left) if (!missing[rel]) lines.push('  ' + rel + ' (번역표 밖의 한글)');
+  console.log(lines.slice(0, 200).join('\n'));
+  if (STRICT) {
+    console.error('\n[locales] /en 에 한글이 남아 배포를 멈춥니다. node scripts/i18n/extract.js 로 빈 칸을 만든 뒤 i18n/en/*.json 을 채워 주세요.');
+    process.exit(1);
+  }
+}

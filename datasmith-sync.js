@@ -10,7 +10,7 @@
   'use strict';
   if (window.__dsSync) return; window.__dsSync = 1;
   try { if (window.top !== window.self) return; } catch (e) { return; }
-  if (/^\/(login|admin-|policies\/|welcome|dormant|404|unsubscribe|lifeties)/.test(location.pathname)) return;
+  if (/^\/(login|admin-|policies\/|welcome|dormant|404|unsubscribe|lifeties)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''))) return;
   var URL0 = 'https://rnyfvhttbqkuaixotloc.supabase.co', KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-', TK = 'sb-rnyfvhttbqkuaixotloc-auth-token';
   var cli = null, tok = '', uid = '', chans = [], timers = {};
 

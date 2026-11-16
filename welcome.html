@@ -25,6 +25,7 @@ a{color:inherit}
 /* 상단 메뉴 */
 .nav{position:sticky;top:0;z-index:20;background:rgba(10,10,11,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--hair)}
 .nav .wrap{height:62px;display:flex;align-items:center;gap:28px}
+.langsw{display:inline-flex;height:26px;border:1px solid rgba(244,243,239,.4);border-radius:7px;overflow:hidden;flex:0 0 auto}.langsw a{display:inline-flex;align-items:center;padding:0 8px;font-size:11px;font-weight:700;letter-spacing:.06em;color:rgba(244,243,239,.8);text-decoration:none}.langsw a.on{background:#F4F3EF;color:#0A0A0B}
 .nav img{height:22px;display:block}
 .nav .links{display:flex;gap:24px;margin-left:12px;font-size:14px;color:var(--mid)}
 .nav .links a{text-decoration:none;padding:8px 0}.nav .links a:hover{color:var(--white)}
@@ -483,6 +484,7 @@ html.wi-on body>*:not(#wi){visibility:hidden}
   <a class="slash" href="/welcome.html" aria-label="DATASMITH"><i aria-hidden="true"></i></a>
   <nav class="links" aria-label="페이지 메뉴"><a href="#oneline">한 줄 기록</a><a href="#why">서비스 개요</a><a href="#services">주요 서비스</a><a href="#together">협업·공유</a><a href="#safe">데이터 관리</a><a href="#faq">FAQ</a></nav>
   <span class="sp"></span>
+  <span class="langsw" role="group" aria-label="Language"><a href="#" data-ds-lang-to="kr" lang="ko">KR</a><a href="#" data-ds-lang-to="en" lang="en">EN</a></span>
   <a class="btn ghost sm" href="/login.html" data-go id="nav-in">로그인</a>
   <a class="btn sm" href="/login.html?mode=up" data-go id="nav-go">시작하기</a>
 </div></header>
@@ -806,4 +808,5 @@ html.wi-on body>*:not(#wi){visibility:hidden}
 <script src="/datasmith-touch.js?v=bdeb07cff2" defer></script>
 <script>(function(){var el=document.getElementById('slash');if(!el)return;try{new IntersectionObserver(function(es){es.forEach(function(e){el.classList.toggle('on',e.isIntersecting)})},{threshold:.3}).observe(el)}catch(e){el.classList.add('on')}})();</script>
 <script src="/ds-traffic.js?v=c7d6df8818" defer></script>   <!-- v3.50.4 서비스 소개(첫 화면)도 방문·이탈을 숫자로만 셉니다(이탈 구간 분석, 대표 지시) -->
+<script src="/datasmith-lang.js" defer></script>
 </body></html>

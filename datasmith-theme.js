@@ -6,7 +6,7 @@
   if (window.DS_THEME) return;
   var KEY = 'ds-theme', root = document.documentElement, mq = null;
   try { mq = window.matchMedia('(prefers-color-scheme: dark)'); } catch (e) {}
-  var themed = /^\/(pet|cv|asset|business|workout|envelope)(\/|$)|^\/community(\/|$)/.test(location.pathname);
+  var themed = /^\/(pet|cv|asset|business|workout|envelope)(\/|$)|^\/community(\/|$)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''));
   /* 기본은 다크(대표 지시 2026-11-11). 「시스템」을 고른 사람만 기기 설정을 따라갑니다. 이미 라이트·다크를 고른 기기는 그대로 둡니다 */
   /* v3.14.2(2026-11-12 대표 지시): 예전에 라이트로 골라 둔 기기도 한 번 기본(다크)으로 되돌립니다. 화면 모양 설정만 바뀌고 기록은 건드리지 않습니다. */
   try { if (localStorage.getItem(KEY + '-rev') !== '2') { localStorage.removeItem(KEY); localStorage.setItem(KEY + '-rev', '2'); } } catch (e) {}

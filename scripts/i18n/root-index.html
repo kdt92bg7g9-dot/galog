@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DATASMITH</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="alternate" hreflang="ko" href="https://datasmith.co.kr/kr/">
+<link rel="alternate" hreflang="en" href="https://datasmith.co.kr/en/">
+<link rel="alternate" hreflang="x-default" href="https://datasmith.co.kr/en/">
+<script>
+/* 첫 페이지: 고른 언어(없으면 브라우저 언어)로 보냅니다. 주소 뒤의 ?…·#… 는 그대로 넘깁니다(로그인 확인 메일 등). */
+(function () {
+  var lang = null;
+  try { lang = localStorage.getItem('ds-lang'); } catch (e) {}
+  if (lang !== 'kr' && lang !== 'en') {
+    var ls = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || '']);
+    lang = ls.some(function (l) { return /^ko\b/i.test(l || ''); }) ? 'kr' : 'en';
+  }
+  location.replace('/' + lang + '/' + location.search + location.hash);
+})();
+</script>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0A0A0B;color:#fff;font:600 14px/1.5 -apple-system,BlinkMacSystemFont,sans-serif}a{color:#fff;margin:0 10px}</style>
+</head><body><main><a href="/kr/">한국어</a> · <a href="/en/">English</a></main></body></html>

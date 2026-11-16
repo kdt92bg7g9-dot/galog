@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   if (window.DS_SVCTOUR) return;
-  var P = location.pathname;
+  var P = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '');
   var T = {
  "asset": {
   "name": "Asset",
@@ -384,7 +384,7 @@
   function get(k) { try { return localStorage.getItem(K(k)); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(K(k), v); } catch (e) {} }
   function clearRun() { try { sessionStorage.removeItem(RUN); } catch (e) {} }
-  function norm(p) { return String(p || '').replace(/index\.html$/, '').replace(/\/+$/, '') || '/'; }
+  function norm(p) { return String(p || '').replace(/^\/(?:kr|en)(?=\/|$)/, '').replace(/index\.html$/, '').replace(/\/+$/, '') || '/'; }
   function vis(el) {
     if (!el) return false;
     var r = el.getBoundingClientRect(), cs = getComputedStyle(el);
@@ -453,7 +453,7 @@
   function show(i) {
     var t = T[st.k], x = t.steps[i]; st.i = i; st.tk = (st.tk || 0) + 1; st.el = null;
     if (!x) { st.card.style.visibility = 'visible'; paint(); return; }        // 마지막(컨설팅) 장
-    if (x.url && norm(location.pathname) !== norm(x.url)) {
+    if (x.url && norm(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) !== norm(x.url)) {
       try { sessionStorage.setItem(RUN, JSON.stringify({ k: st.k, i: i, t: Date.now() })); } catch (e) {}
       st.card.innerHTML = '<p style="text-align:center;margin:8px 0">화면을 옮기는 중…</p>'; st.hole.className = 'hole none'; place();
       location.href = x.url; return;

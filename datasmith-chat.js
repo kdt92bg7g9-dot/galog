@@ -9,7 +9,7 @@
 (function () {
   'use strict';
   if (window.__DS_CHAT__) return; window.__DS_CHAT__ = true;
-  var P = location.pathname;
+  var P = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '');
   if (/^\/(admin-|login|reset|auth)/.test(P)) return;
   var ON_SUPPORT = /^\/support(\.html)?$/.test(P);
   var SVC = (function () { var m = /^\/(asset|pet|cv|workout|business|envelope)(\/|$)/.exec(P); if (!m) return null;

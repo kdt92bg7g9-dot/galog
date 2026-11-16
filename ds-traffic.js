@@ -12,7 +12,7 @@
   try {
     var h = location.hostname;
     if (!/(^|\.)datasmith\.co\.kr$/i.test(h)) return;               /* 운영 주소만 — 개발·시험 주소는 세지 않습니다 */
-    if (/^\/admin-/.test(location.pathname)) return;
+    if (/^\/admin-/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''))) return;
     if (navigator.doNotTrack === '1' || window.doNotTrack === '1') return;
     var ua = navigator.userAgent || '';
     if (/bot|crawl|spider|slurp|headless|lighthouse|preview|facebookexternalhit/i.test(ua)) return;
@@ -23,7 +23,7 @@
     try { scr = +sessionStorage.getItem('ds-trs') || 0; } catch (e) {}
 
     function service() {
-      var p = location.pathname || '/', S = window.DS_SERVICES || [];
+      var p = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '') || '/', S = window.DS_SERVICES || [];
       if (p === '/' || p === '/index.html') return 'home';
       if (p.indexOf('/community') === 0) return 'community';
       for (var i = 0; i < S.length; i++) if (S[i].key !== 'home' && S[i].prefix && p.indexOf(S[i].prefix) === 0) return S[i].key;
@@ -61,7 +61,7 @@
     }
     function send(svc, lab, isNew) {
       if (sent >= 300) return; sent++;
-      var path = (location.pathname || '/').replace(/index\.html$/, '').slice(0, 56) + (lab ? ' › ' + lab : '');
+      var path = (location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '') || '/').replace(/index\.html$/, '').slice(0, 56) + (lab ? ' › ' + lab : '');
       scr++; try { sessionStorage.setItem('ds-trs', String(scr)); } catch (e) {}
       cur = { svc: svc, path: path.slice(0, 80), at: Date.now(), n: scr }; exited = false;
       try {
@@ -98,7 +98,7 @@
     }
     function check(first) {
       if (document.hidden && !first) return;
-      var svc = service(), lab = label(svc), key = svc + '|' + location.pathname + '|' + lab;
+      var svc = service(), lab = label(svc), key = svc + '|' + location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '') + '|' + lab;
       if (key === lastKey) return; lastKey = key;
       var isNew = true;
       if (first) { try { isNew = !sessionStorage.getItem('ds-tr'); sessionStorage.setItem('ds-tr', '1'); } catch (e) {} } else isNew = false;

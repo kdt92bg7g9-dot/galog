@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   if (window.DS_ENGAGE) return;
-  var P = location.pathname, M = { 'asset': 'asset', 'pet': 'pet', 'cv': 'cv', 'workout': 'workout', 'business': 'business', 'envelope': 'envelope' };
+  var P = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''), M = { 'asset': 'asset', 'pet': 'pet', 'cv': 'cv', 'workout': 'workout', 'business': 'business', 'envelope': 'envelope' };
   var SVC = null, k; for (k in M) if (P.indexOf('/' + k + '/') === 0) SVC = M[k];
   if (!SVC) return;
   var NAME = { asset: '가계부 (Asset)', pet: '반려동물 (Pet)', cv: '이력서 (CV)', workout: '운동 (Workout)', business: '매출·손익 (Business)', envelope: '경조사 (Envelope)' }[SVC];

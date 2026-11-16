@@ -343,7 +343,7 @@
     try { var ld = $('os-lede'), mn = $('os-main'); if (ld && mn) mn.style.setProperty('--lede-top', Math.max(0, ld.offsetTop + (ld.offsetHeight - 30) / 2) + 'px'); } catch (e) {}
     var d = $('os-dock');
     d.classList.toggle('hide', P.dock === false);
-    var cur = location.pathname;
+    var cur = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '');
     var hid = P.dockHide || [];
     d.classList.toggle('editing', !!dockEdit);
     /* 화면 가운데 큼직한 서비스 마크 줄: 올리면 그 마크만 떠오르고 빛이 번지며 나머지는 물러나요(자체 디자인 — 특정 OS 의 독 모양·확대 방식을 따라 하지 않습니다) */

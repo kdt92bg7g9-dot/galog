@@ -8,7 +8,7 @@ window.DS_NUDGE = window.DS_NUDGE || (function () { var who = null; return { tak
 (function () { try { if (window.top !== window.self) { void window.top.location.href; } } catch (e) { try { document.documentElement.style.display = 'none'; window.top.location = window.self.location; } catch (_) {} } })();
 /* v2.74.0 BRAND: 서비스별 포인트 색 — <html data-ds-brand> 지정 + datasmith-brand.css 를 head 맨 끝에 연결(되돌리기: 이 블록 삭제) */
 (function () { try {
-  var m = /^\/(asset|pet|cv|workout|business|envelope)(\/|$)/.exec(location.pathname); if (!m) return;
+  var m = /^\/(asset|pet|cv|workout|business|envelope)(\/|$)/.exec(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')); if (!m) return;
   var r = document.documentElement; r.setAttribute('data-ds-brand', m[1]);
   /* Asset(Next)은 화면을 다시 그릴 때 <html> 속성을 지워서 공통 모양이 풀립니다 → 지워지면 바로 다시 붙입니다 */
   try { new MutationObserver(function () { if (r.getAttribute('data-ds-brand') !== m[1]) r.setAttribute('data-ds-brand', m[1]); }).observe(r, { attributes: true, attributeFilter: ['data-ds-brand'] }); } catch (e) {}
@@ -42,9 +42,9 @@ window.DS_PEN = window.DS_PEN || function (h) {
 } catch (e) {} })();
 
 /* v2.74.1 FAB: Pet·CV·Workout·Business 기록 ＋ 버튼 (본체 /datasmith-fab.js · 되돌리기: 이 블록 삭제) */
-(function () { try { if (document.getElementById('ds-fab-js') || !/^\/(pet|cv|workout|business|envelope|asset)(\/|$)/.test(location.pathname)) return; var t = document.createElement('script'); t.id = 'ds-fab-js'; t.src = '/datasmith-fab.js?v=acc6b67419'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
+(function () { try { if (document.getElementById('ds-fab-js') || !/^\/(pet|cv|workout|business|envelope|asset)(\/|$)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''))) return; var t = document.createElement('script'); t.id = 'ds-fab-js'; t.src = '/datasmith-fab.js?v=acc6b67419'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 /* v2.74.9 MENUICONS: 메뉴 카드·탭 앞 아이콘 (본체 /datasmith-menuicons.js · 되돌리기: 이 블록 삭제) */
-(function () { try { if (document.getElementById('ds-mi-js') || !/^\/(asset|pet|cv|workout|business|envelope)(\/|$)/.test(location.pathname)) return; var t = document.createElement('script'); t.id = 'ds-mi-js'; t.src = '/datasmith-menuicons.js?v=371cabf765'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
+(function () { try { if (document.getElementById('ds-mi-js') || !/^\/(asset|pet|cv|workout|business|envelope)(\/|$)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''))) return; var t = document.createElement('script'); t.id = 'ds-mi-js'; t.src = '/datasmith-menuicons.js?v=371cabf765'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 /* ===== v2.34.3: 서비스 전환 — 홈·Asset·Pet·CV 공통 목록 + Pet·CV Drawer 상단 주입 =====
    · window.DS_SERVICES 는 홈 Drawer(os-drawer.js)도 공유합니다. 현재 서비스는 강조되고, 누르면 Drawer 만 닫힙니다.
    · Pet·CV 는 Drawer(.rail / .admin .side) 맨 위에 #ds-svc 블록을 넣습니다 (재렌더로 지워지면 MutationObserver 가 복원). */
@@ -158,9 +158,9 @@ window.DS_LOGO = (function () {
 /* v3.03.0 CHAT: 실시간 채팅 문의 말풍선(SQL 1053 이 있을 때만 표시) — 되돌리기: 이 줄 삭제 */
 /* BETA-REMOVABLE: 베타 테스트 표시 (정식 오픈 때 이 줄과 /datasmith-beta.js 삭제 — docs/BETA-REMOVAL.md) */
 (function () { try { if (!document.getElementById('ds-beta-js')) { var bt = document.createElement('script'); bt.id = 'ds-beta-js'; bt.src = '/datasmith-beta.js?v=c8a5240a53'; bt.defer = true; document.head.appendChild(bt); } } catch (e) {} })();
-(function () { try { if (!/^\/admin-/.test(location.pathname) && !document.getElementById('ds-chat-js')) { var ch = document.createElement('script'); ch.id = 'ds-chat-js'; ch.src = '/datasmith-chat.js?v=7db51db4b9'; ch.defer = true; document.head.appendChild(ch); } } catch (e) {} })();
+(function () { try { if (!/^\/admin-/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-chat-js')) { var ch = document.createElement('script'); ch.id = 'ds-chat-js'; ch.src = '/datasmith-chat.js?v=7db51db4b9'; ch.defer = true; document.head.appendChild(ch); } } catch (e) {} })();
 /* v3.12.17 CONSENT: 약관이 바뀌면 다음 로그인 때 다시 동의받기(2026-11-21 시행분) — 되돌리기: 아래 한 줄 삭제 */
-(function () { try { if (!/^\/(admin-|policies\/|login)/.test(location.pathname) && !document.getElementById('ds-cs-js')) { var cs = document.createElement('script'); cs.id = 'ds-cs-js'; cs.src = '/datasmith-consent.js?v=f7cc638f6e'; cs.defer = true; document.head.appendChild(cs); } } catch (e) {} })();
+(function () { try { if (!/^\/(admin-|policies\/|login)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-cs-js')) { var cs = document.createElement('script'); cs.id = 'ds-cs-js'; cs.src = '/datasmith-consent.js?v=f7cc638f6e'; cs.defer = true; document.head.appendChild(cs); } } catch (e) {} })();
 /* v3.11.0 SHIELD: 클릭재킹(다른 사이트의 틀 안) 차단 · 복제 사이트 안내 · 콘솔 저작권/붙여넣기 사기 경고 — 되돌리기: 아래 한 줄 삭제 */
 /* 움직이는 그림 모음(튜토리얼·안내에서 긴 글 대신 씀) */
 (function () { try { if (!window.DS_ANIM && !document.getElementById('ds-an-js')) { var an = document.createElement('script'); an.id = 'ds-an-js'; an.src = '/datasmith-anim.js?v=d1957aa81d'; document.head.appendChild(an); } } catch (e) {} })();
@@ -168,20 +168,20 @@ window.DS_LOGO = (function () {
 (function () { try { if (!document.getElementById('ds-ia-js')) { var ia = document.createElement('script'); ia.id = 'ds-ia-js'; ia.src = '/datasmith-inapp.js?v=07f5b38c55'; document.head.appendChild(ia); } } catch (e) {} })();
 /* 이탈 줄이기(v3.16.13): 홈 「이어서 하기」 · 로그인 도움 · 플랜 화면 도움 — 되돌리기: 이 한 줄 삭제 */
 /* v3.33.0 홈 「한 줄로 바로 적기」(본체 /datasmith-qa.js · 되돌리기: 이 줄 삭제) */
-(function () { try { if (/^\/(index\.html)?$/.test(location.pathname) && !document.getElementById('ds-qa-js')) { var qj = document.createElement('script'); qj.id = 'ds-qa-js'; qj.src = '/datasmith-qa.js?v=3178e738fd'; qj.defer = true; document.head.appendChild(qj); } } catch (e) {} })();
+(function () { try { if (/^\/(index\.html)?$/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-qa-js')) { var qj = document.createElement('script'); qj.id = 'ds-qa-js'; qj.src = '/datasmith-qa.js?v=3178e738fd'; qj.defer = true; document.head.appendChild(qj); } } catch (e) {} })();
 (function () { try { if (!document.getElementById('ds-nudge-js')) { var nd = document.createElement('script'); nd.id = 'ds-nudge-js'; nd.src = '/datasmith-nudge.js?v=9dd41d17d1'; nd.defer = true; document.head.appendChild(nd); } } catch (e) {} })();
 /* 공유 기록 실시간 반영(v3.16.12): 연결된 사람이 공유 기록을 바꾸면 새로고침 없이 반영 — 되돌리기: 이 한 줄 삭제 */
 (function () { try { if (!document.getElementById('ds-sync-js')) { var sy = document.createElement('script'); sy.id = 'ds-sync-js'; sy.src = '/datasmith-sync.js?v=9a11a3a3b9'; sy.defer = true; document.head.appendChild(sy); } } catch (e) {} })();
 (function () { try { if (!document.getElementById('ds-live-js')) { var lv = document.createElement('script'); lv.id = 'ds-live-js'; lv.src = '/datasmith-live.js?v=6fa86a1043'; lv.defer = true; document.head.appendChild(lv); } } catch (e) {} })();
 /* v3.14.93 HUBFREQ: 「입력」·「관리」 목록 맨 위에 자주 찾는 항목(이 기기에만 기억) — 되돌리기: 아래 한 줄 삭제 */
-(function () { try { if (!document.getElementById('ds-datefmt-js') && !/^\/asset(\/|$)/.test(location.pathname)) { var df = document.createElement('script'); df.id = 'ds-datefmt-js'; df.src = '/datasmith-datefmt.js?v=d8cf1f2ab8'; df.defer = true; document.head.appendChild(df); } } catch (e) {} })();   /* 날짜 칸 글자를 2026.11.13 으로 맞춤(v3.16.9) */
+(function () { try { if (!document.getElementById('ds-datefmt-js') && !/^\/asset(\/|$)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''))) { var df = document.createElement('script'); df.id = 'ds-datefmt-js'; df.src = '/datasmith-datefmt.js?v=d8cf1f2ab8'; df.defer = true; document.head.appendChild(df); } } catch (e) {} })();   /* 날짜 칸 글자를 2026.11.13 으로 맞춤(v3.16.9) */
 (function () { try { if (!document.getElementById('ds-new-js')) { var nw = document.createElement('script'); nw.id = 'ds-new-js'; nw.src = '/datasmith-new.js?v=f5f94d1547'; nw.defer = true; document.head.appendChild(nw); } } catch (e) {} })();   /* 새 기능 「New」 표시(7일 뒤 자동으로 사라짐) */
 (function () { try { if (!document.getElementById('ds-hubfreq-js')) { var hf = document.createElement('script'); hf.id = 'ds-hubfreq-js'; hf.src = '/datasmith-hubfreq.js?v=b3048cd251'; hf.defer = true; document.head.appendChild(hf); } } catch (e) {} })();
 (function () { try { if (!document.getElementById('ds-sh-js')) { var sh = document.createElement('script'); sh.id = 'ds-sh-js'; sh.src = '/datasmith-shield.js?v=3faef03d23'; document.head.appendChild(sh); } } catch (e) {} })();
 /* v3.11.0 GUARD: 모든 서비스에서 공격용 코드(스크립트·SQL 공격·시스템 명령·자동화 요청)가 든 글은 저장 전에 막고 사유 안내, 경고 3번이면 자동 이용 제한(SQL 1087) — 되돌리기: 아래 한 줄 삭제 */
-(function () { try { if (!/^\/(admin-|policies\/|login)/.test(location.pathname) && !window.DS_GUARD && !document.getElementById('ds-gd-js')) { var gd = document.createElement('script'); gd.id = 'ds-gd-js'; gd.src = '/datasmith-guard.js?v=8ea530ba2a'; gd.defer = true; document.head.appendChild(gd); } } catch (e) {} })();
+(function () { try { if (!/^\/(admin-|policies\/|login)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !window.DS_GUARD && !document.getElementById('ds-gd-js')) { var gd = document.createElement('script'); gd.id = 'ds-gd-js'; gd.src = '/datasmith-guard.js?v=8ea530ba2a'; gd.defer = true; document.head.appendChild(gd); } } catch (e) {} })();
 /* v3.10.0 HELP: 긴 설명은 첫 문장 + 「자세히」(같은 창 안에서 펼침), ①②③ 순서는 단계 그림, A→B→C 는 흐름도 (OPERATING_RULES 16) — 되돌리기: 아래 한 줄 삭제 */
-(function () { try { if (/^\/(datasmith-(asset|pet|cv|workout|business|envelope)(\/|$)|account\.html|welcome\.html|support\.html|index\.html$|$)/.test(location.pathname) && !document.getElementById('ds-hp-js')) { var hp = document.createElement('script'); hp.id = 'ds-hp-js'; hp.src = '/datasmith-help.js?v=a8ebc6e721'; hp.defer = true; document.head.appendChild(hp); } } catch (e) {} })();
+(function () { try { if (/^\/(datasmith-(asset|pet|cv|workout|business|envelope)(\/|$)|account\.html|welcome\.html|support\.html|index\.html$|$)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-hp-js')) { var hp = document.createElement('script'); hp.id = 'ds-hp-js'; hp.src = '/datasmith-help.js?v=a8ebc6e721'; hp.defer = true; document.head.appendChild(hp); } } catch (e) {} })();
 /* v3.12.3 TOPNOTE: 맨 위 안내 띠(베타 안내·ADMIN CONSOLE 줄)에 상단 메뉴바가 가려지지 않게, 띠 아래 끝 위치(--ds-note-vis)를 재서 고정 상단 바가 그 밑에 놓이게 함 — 되돌리기: 아래 한 블록 삭제 */
 (function () { try {
   var raf = 0;
@@ -192,22 +192,23 @@ window.DS_LOGO = (function () {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 } catch (e) {} })();
 /* v3.12.1 ADMINLINK: 최고관리자에게만 맨 위 왼쪽에 「ADMIN CONSOLE」 바로가기 — 되돌리기: 아래 한 줄 삭제 */
-(function () { try { if (!/^\/(admin-|login|signup|policies\/|reset|auth|dormant)/.test(location.pathname) && !document.getElementById('ds-al-js')) { var al = document.createElement('script'); al.id = 'ds-al-js'; al.src = '/datasmith-adminlink.js?v=a268261067'; al.defer = true; document.head.appendChild(al); } } catch (e) {} })();
+(function () { try { if (!/^\/(admin-|login|signup|policies\/|reset|auth|dormant)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-al-js')) { var al = document.createElement('script'); al.id = 'ds-al-js'; al.src = '/datasmith-adminlink.js?v=a268261067'; al.defer = true; document.head.appendChild(al); } } catch (e) {} })();
 /* v3.9.1 RESTRICT: 부정 이용 감시로 제한된 계정은 관리자가 풀기 전까지 화면 이용 불가(SQL 1086 이 있을 때만 동작) — 되돌리기: 아래 한 줄 삭제 */
-(function () { try { if (!/^\/admin-/.test(location.pathname) && !document.getElementById('ds-rs-js')) { var rs = document.createElement('script'); rs.id = 'ds-rs-js'; rs.src = '/datasmith-restrict.js?v=223cd97353'; rs.defer = true; document.head.appendChild(rs); } } catch (e) {} })();
+(function () { try { if (!/^\/admin-/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-rs-js')) { var rs = document.createElement('script'); rs.id = 'ds-rs-js'; rs.src = '/datasmith-restrict.js?v=223cd97353'; rs.defer = true; document.head.appendChild(rs); } } catch (e) {} })();
 /* v3.9.0 TRIAL-END: 7일 무료 체험 종료 → 설문 → 플랜 추천 → 이용 코드 자동 발급(SQL 1085 가 있을 때만 동작) — 되돌리기: 아래 한 줄 삭제 */
-(function () { try { if (!/^\/admin-/.test(location.pathname) && !document.getElementById('ds-te-js')) { var te = document.createElement('script'); te.id = 'ds-te-js'; te.src = '/datasmith-trial-end.js?v=eb109b1d50'; te.defer = true; document.head.appendChild(te); } } catch (e) {} })();
+(function () { try { if (!/^\/admin-/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-te-js')) { var te = document.createElement('script'); te.id = 'ds-te-js'; te.src = '/datasmith-trial-end.js?v=eb109b1d50'; te.defer = true; document.head.appendChild(te); } } catch (e) {} })();
 /* v2.82.0 FEEDBACK: 서비스 평가 카드(SQL 1037 이 있을 때만 동작) — 되돌리기: 이 줄 삭제 */
-(function () { try { if (/^\/(asset|pet|cv|workout|business|envelope)(\/|$)/.test(location.pathname) && !document.getElementById('ds-fb-js')) { var fb = document.createElement('script'); fb.id = 'ds-fb-js'; fb.src = '/datasmith-feedback.js?v=790fb07116'; fb.defer = true; document.head.appendChild(fb); } } catch (e) {} })();
+(function () { try { if (/^\/(asset|pet|cv|workout|business|envelope)(\/|$)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-fb-js')) { var fb = document.createElement('script'); fb.id = 'ds-fb-js'; fb.src = '/datasmith-feedback.js?v=790fb07116'; fb.defer = true; document.head.appendChild(fb); } } catch (e) {} })();
 (function () { try { if (!window.DS_RATELIMIT && !document.getElementById('ds-rl-js')) { var rl = document.createElement('script'); rl.id = 'ds-rl-js'; rl.src = '/datasmith-ratelimit.js?v=8882971905'; document.head.appendChild(rl); } } catch (e) {} })();
 (function () { try { if (!window.DS_SAVEGUARD && !document.getElementById('ds-sg-js')) { var sg = document.createElement('script'); sg.id = 'ds-sg-js'; sg.src = '/datasmith-saveguard.js?v=5b00cf991e'; document.head.appendChild(sg); } } catch (e) {} })();
 (function () { try { if (!window.DS_LEGAL_LINKS && !document.getElementById('ds-links-js')) { var lk = document.createElement('script'); lk.id = 'ds-links-js'; lk.src = '/datasmith-links.js?v=096166dbcb'; document.head.appendChild(lk); } } catch (e) {} })();
+(function () { try { if (!window.DS_LANG_READY && !document.getElementById('ds-lang-js')) { var lg = document.createElement('script'); lg.id = 'ds-lang-js'; lg.src = '/datasmith-lang.js'; document.head.appendChild(lg); } } catch (e) {} })();   /* KR / EN 전환 (2026-11-16) */
 (function () { try { if (!window.DS_THEME && !document.getElementById('ds-theme-js')) { var th = document.createElement('script'); th.id = 'ds-theme-js'; th.src = '/datasmith-theme.js?v=a465d64d70'; document.head.appendChild(th); } } catch (e) {} })();
 (function () { try { if (document.getElementById('ds-st-js') || window.DS_SVCTOUR) return; var t = document.createElement('script'); t.id = 'ds-st-js'; t.src = '/service-tour.js?v=b16793e5af'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 (function () { try { if (document.getElementById('ds-eng-js') || window.DS_ENGAGE) return; var t = document.createElement('script'); t.id = 'ds-eng-js'; t.src = '/datasmith-engage.js?v=2f7742e824'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 (function () { try { if (document.getElementById('ds-intro-js')) return; var s = document.createElement('script'); s.id = 'ds-intro-js'; s.src = '/service-intro.js?v=d8e8021883'; s.defer = true; document.head.appendChild(s); } catch (e) {} })();
 function __dsMountSvc() {
-  var path = location.pathname;
+  var path = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '');
   if (path.indexOf('/pet') !== 0 && path.indexOf('/cv') !== 0) return;
   if (!document.getElementById('ds-svc-style')) {
     var st = document.createElement('style'); st.id = 'ds-svc-style';
@@ -463,7 +464,7 @@ function __dsMountSvc() {
   function mfaGate(session) {
     try {
       if (!session || !session.user || !sb || !sb.auth || !sb.auth.mfa || mfaOpen) return;
-      if (/^\/login(\.html)?$/.test(location.pathname)) return;
+      if (/^\/login(\.html)?$/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''))) return;
       var who = session.user.id + '|' + String(session.access_token || '').slice(-12);
       if (mfaSeen === who) return; mfaSeen = who;
       sb.auth.mfa.getAuthenticatorAssuranceLevel().then(function (r) {
@@ -600,13 +601,13 @@ function __dsMountSvc() {
    홈은 「/」, 서비스는 그 서비스 로고. 홈 ↔ 서비스, 서비스 ↔ 서비스로 옮길 때만(새로고침·같은 곳 안 이동은 생략), 약 1.7초.
    홈의 「/」는 전환 동안 펜처럼 물결을 씁니다(v3.42.0, 예전 홀로그램 대신). 움직임 줄이기 설정이면 생략. */
 (function () { try {
-  var m = /^\/(asset|pet|cv|workout|business|envelope)(\/|$)/.exec(location.pathname), home = /^\/(index\.html)?$/.test(location.pathname);
+  var m = /^\/(asset|pet|cv|workout|business|envelope)(\/|$)/.exec(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')), home = /^\/(index\.html)?$/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''));
   if ((!m && !home) || !window.DS_LOGO || !window.DS_LOGO.bare || window.top !== window.self) return;
   var k = m ? m[1] : 'home';
   /* 어디서 왔는지는 직전 주소(referrer)로 판단합니다. 예전엔 탭에 적어 둔 값으로 판단해서, 「뒤로」로 돌아온 뒤에는 연출이 빠지곤 했어요(v3.14.10 수정). */
   function from() {
     try { var r = document.referrer ? new URL(document.referrer) : null; if (!r || r.origin !== location.origin) return '';
-      var mm = /^\/(asset|pet|cv|workout|business|envelope)(\/|$)/.exec(r.pathname); return mm ? mm[1] : (/^\/(index\.html)?$/.test(r.pathname) ? 'home' : 'other'); } catch (e) { return ''; }
+      var mm = /^\/(asset|pet|cv|workout|business|envelope)(\/|$)/.exec(r.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')); return mm ? mm[1] : (/^\/(index\.html)?$/.test(r.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) ? 'home' : 'other'); } catch (e) { return ''; }
   }
   var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {}, last = from();
   window.addEventListener('pageshow', function (e) { if (e.persisted) play(''); });      /* 「뒤로」로 되살아난 화면에서도 한 번 보여 줍니다 */
@@ -647,7 +648,7 @@ function __dsMountCbar() {
   if (window.__DS_NAV_NOBAR) return;
   if (document.getElementById('ds-cbar')) return;
   var FONT = "'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif";
-  var path = location.pathname;
+  var path = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '');
   var LOCS = [
     ['/pet', 'Pet'], ['/cv', 'CV'], ['/asset', 'Asset'], ['/workout', 'Workout'], ['/envelope', 'Envelope'],
     ['/community', '커뮤니티'], ['/account.html', '내 계정 · 플랜'], ['/admin-codes.html', '이용 코드 관리'], ['/admin-credits.html', 'Credit 관리'],
@@ -671,6 +672,7 @@ function __dsMountCbar() {
     + '<a class="cb-brand" href="/" aria-label="DATASMITH 홈">' + __dsLogo(svcKey, 'on-dark', 14) + '</a>'
     + '<span class="cb-loc" id="cb-loc"></span>'
     + '<span class="cb-sp"></span>'
+    + '<span class="cb-lang" role="group" aria-label="Language"><a href="#" data-ds-lang-to="kr" lang="ko"><span>KR</span></a><a href="#" data-ds-lang-to="en" lang="en"><span>EN</span></a></span>'
     + (isLogin ? '' : '<a class="cb-ic" href="/?panel=search" id="cb-search" aria-label="통합 검색"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4-4"/></svg></a>')
     + '<a class="cb-ic" href="/?panel=notif" id="cb-bell" aria-label="알림 센터로 이동"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="cb-unread" id="cb-unread" hidden></span></a>'
     + '<a class="cb-ic" href="/account.html" aria-label="내 계정"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></a>'
@@ -690,6 +692,13 @@ function __dsMountCbar() {
     '#ds-cbar .cb-brand b{color:#E3C98F}',
     '#ds-cbar .cb-loc{flex:0 1 auto;min-width:0;font-size:11px;color:rgba(244,243,239,.72);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;word-break:keep-all}',
     '#ds-cbar .cb-sp{flex:1 1 auto}',
+    /* KR / EN 전환 (2026-11-16) — 같은 화면의 다른 언어판으로 */
+    '#ds-cbar .cb-lang{display:inline-flex;align-items:center;height:24px;border:1px solid currentColor;border-radius:6px;overflow:hidden;opacity:.85;flex:0 0 auto}',
+    '#ds-cbar .cb-lang a{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:100%;padding:0 5px;font-size:10.5px;font-weight:700;letter-spacing:.06em;color:inherit;text-decoration:none}',
+    '#ds-cbar .cb-lang a.on{background:currentColor}',
+    '#ds-cbar .cb-lang a.on span{color:#0A0A0B}',
+    'html[data-ds-themed="1"][data-ds-theme="light"] #ds-cbar .cb-lang a.on span{color:#fff}',
+    '@media (max-width:767px){#ds-cbar .cb-lang a{min-width:30px;height:100%}}',
     '#ds-cbar .cb-ic{position:relative;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:none;background:none;color:rgba(244,243,239,.85);cursor:pointer;text-decoration:none}',
     '#ds-cbar .cb-ic:hover{color:#fff}',
     '#ds-cbar .cb-unread{position:absolute;top:1px;right:0;min-width:14px;height:14px;padding:0 3px;box-sizing:border-box;border-radius:7px;background:#E3C98F;color:#0A0A0B;font-size:9px;font-weight:700;line-height:14px;text-align:center}',
@@ -919,7 +928,7 @@ function __dsMountCbar() {
         var nid = it.getAttribute('data-nid'), href = it.getAttribute('data-href') || '/';
         if (href.indexOf('ds-link:') === 0) href = '/?panel=notif';
         (popItems || []).forEach(function (n) { if (String(n.id) === String(nid) && !n.read_at) n.read_at = new Date().toISOString(); });
-        var here = false; try { var u = new URL(href, location.href); here = u.origin === location.origin && u.pathname === location.pathname && u.search === location.search; } catch (x) {}
+        var here = false; try { var u = new URL(href, location.href); here = u.origin === location.origin && u.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '') === location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '') && u.search === location.search; } catch (x) {}
         if (here) { popOpenBody[nid] = true; renderPop(); }
         var rp = sb2 ? Promise.resolve(sb2.rpc('mark_notification_read', { p_id: nid })).catch(function () {}) : Promise.resolve();
         rp.then(function () { poll(); });
@@ -1031,7 +1040,7 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
       ['/workout', '운동(Workout)의 칼로리·신체 분석은 공개된 일반 기준으로 계산한 참고용이며 의학적 진단이나 처방이 아닙니다. 통증이나 건강 문제가 있으면 의사·전문가와 상담하시길 바랍니다.'],
       ['/business', '매출·손익(Business)의 계산 결과는 참고용이며 세무·회계·법률 자문이 아닙니다. 신고·납부·계약 등 중요한 사항은 세무사·회계사 등 전문가와 상담하시길 바랍니다.']
     ];
-    var path = location.pathname, hit = null;
+    var path = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''), hit = null;
     NOTE.forEach(function (n) { if (path === n[0] || path.indexOf(n[0] + '/') === 0) hit = n; });
     if (!hit) return;
     function put() {
@@ -1053,14 +1062,14 @@ if (document.body) __dsMountCbar(); else document.addEventListener('DOMContentLo
 /* 뒤로가기 버튼 — 모든 화면(홈 제외) 왼쪽 아래 고정. 본체는 /datasmith-back.js (global-nav 가 없는 화면도 같은 파일을 직접 불러옵니다) */
 (function () { try { if (window.DS_ERRLOG) return; var t = document.createElement('script'); t.src = '/ds-errlog.js?v=e5fe75b151'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 (function () { try { if (window.DS_TRAFFIC) return; var t = document.createElement('script'); t.src = '/ds-traffic.js?v=14b34f2d53'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
-(function () { try { if (window.DS_COVER || /^\/admin-/.test(location.pathname)) return; var t = document.createElement('script'); t.src = '/datasmith-cover.js?v=4f7813737c'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
-(function () { try { if (window.DS_FOLD || !/^\/(pet|workout|business|envelope|cv|asset)(\/|$)/.test(location.pathname)) return; var t = document.createElement('script'); t.src = '/datasmith-fold.js?v=526a3f092f'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
+(function () { try { if (window.DS_COVER || /^\/admin-/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''))) return; var t = document.createElement('script'); t.src = '/datasmith-cover.js?v=4f7813737c'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
+(function () { try { if (window.DS_FOLD || !/^\/(pet|workout|business|envelope|cv|asset)(\/|$)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''))) return; var t = document.createElement('script'); t.src = '/datasmith-fold.js?v=526a3f092f'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 /* v3.14.16 TOUCH: PC 의 마우스 올림 움직임을 손가락 기기에서도(되돌리기: 이 줄 삭제) */
 (function () { try { if (window.DS_TOUCH || document.querySelector('script[src*="datasmith-touch"]')) return; var t = document.createElement('script'); t.src = '/datasmith-touch.js?v=7da3bdff25'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 /* v3.14.3 CHIPS: 고를 것이 적은 드롭다운을 버튼 줄로(되돌리기: 이 줄 삭제) */
 (function () { try { if (window.DS_ME || document.querySelector('script[src*="datasmith-mecolor"]')) return; var t = document.createElement('script'); t.src = '/datasmith-mecolor.js?v=b9b178d6c7'; document.head.appendChild(t); } catch (e) {} })();
-(function () { try { if (window.DS_CHIPS || !/^\/(pet|workout|business|envelope|cv)(\/|$)/.test(location.pathname)) return; var t = document.createElement('script'); t.src = '/datasmith-chips.js?v=86992165f8'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
-(function () { try { if (window.DS_DOCK || !/^\/(pet|workout|business|envelope|cv|asset|community)(\/|$)|^\/(index\.html|account\.html|support\.html|login\.html|welcome\.html)?$/.test(location.pathname)) return; var t = document.createElement('script'); t.src = '/datasmith-dock.js?v=60c3a082c9'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
+(function () { try { if (window.DS_CHIPS || !/^\/(pet|workout|business|envelope|cv)(\/|$)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''))) return; var t = document.createElement('script'); t.src = '/datasmith-chips.js?v=86992165f8'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
+(function () { try { if (window.DS_DOCK || !/^\/(pet|workout|business|envelope|cv|asset|community)(\/|$)|^\/(index\.html|account\.html|support\.html|login\.html|welcome\.html)?$/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''))) return; var t = document.createElement('script'); t.src = '/datasmith-dock.js?v=60c3a082c9'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 (function () { try { if (document.getElementById('ds-back-js') || window.DS_BACK) return; var t = document.createElement('script'); t.id = 'ds-back-js'; t.src = '/datasmith-back.js?v=1f1f4975c6'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 
 /* 한 줄 요약 속 강조 값(.glv[data-go]): 누르면 그 내용이 있는 곳으로 내려가 잠깐 표시합니다(전 서비스 공통). */

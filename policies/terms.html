@@ -40,6 +40,7 @@ th{background:#F4F3EF;font-weight:600;font-size:12.5px}
 strong{font-weight:600}
 @media (max-width:640px){.top{padding:16px 20px}.doc{padding:40px 20px 64px}h1{font-size:25px}h2{margin-top:44px}}
 .chg-sum{margin:8px 0 6px;padding-left:18px;line-height:1.7}.chg-sum li{margin:2px 0}.chg-more{margin:6px 0 8px}.chg-more summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center;gap:6px;text-decoration:underline;text-underline-offset:3px}.chg-more summary::after{content:"⌄"}.chg-more[open] summary::after{content:"⌃"}
+.langsw{display:inline-flex;height:24px;margin-left:auto;border:1px solid currentColor;border-radius:6px;overflow:hidden;opacity:.8;flex:0 0 auto}.langsw a{display:inline-flex;align-items:center;padding:0 7px;font-size:10.5px;font-weight:700;letter-spacing:.06em;color:inherit;text-decoration:none}.langsw a.on{background:var(--ink,#1A1A1D);color:var(--bg,#fff)}
 </style>
 
 <style id="ds-docfix">
@@ -65,6 +66,7 @@ strong{font-weight:600}
 <header class="top">
   <a class="bm" href="/" aria-label="DATASMITH 홈"><span class="ds-logo lg-lt" style="--h:16px"><img src="/brand/datasmith-on-light.svg?v=cba83bb4a0" alt=""></span><span class="ds-logo lg-dk" style="--h:16px"><img src="/brand/datasmith-on-dark.svg?v=31e8f82b17" alt=""></span></a>
   <nav class="links" data-ds-links><a href="/brand.html">BI/CI 소개</a><a href="/policies/privacy.html">개인정보 처리방침</a><a href="/policies/terms.html" aria-current="page">이용약관</a><a href="/policies/community.html">커뮤니티 정책</a><a href="/version.html">버전 관리</a></nav>
+  <span class="langsw" role="group" aria-label="Language"><a href="#" data-ds-lang-to="kr" lang="ko">KR</a><a href="#" data-ds-lang-to="en" lang="en">EN</a></span>
 </header>
 
 <main class="doc">
@@ -344,5 +346,6 @@ strong{font-weight:600}
   <script src="/install-prompt.js?v=38249c1edd" defer></script>
 <script src="/datasmith-back.js?v=7176ee1954" defer></script>
 <script src="/datasmith-beta.js?v=7c4e3e2194" defer></script><!-- BETA-REMOVABLE -->
+<script src="/datasmith-lang.js" defer></script>
 </body>
 </html>

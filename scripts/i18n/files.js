@@ -1,0 +1,44 @@
+/* DATASMITH 영어판 — 어떤 파일을 번역하는지, 번역표를 어떻게 묶는지 */
+'use strict';
+const fs = require('fs'), path = require('path');
+
+// 배포에 올라가지 않는 것(pages.yml 의 rsync 제외 목록과 같게) + Lifeties(별개 프로젝트)
+const SKIP_TOP = new Set(['.git', '.github', '_site', 'node_modules', 'datasmith-asset-src', 'netlify', 'sql',
+  'scripts', 'docs', 'lifeties', 'i18n', '.well-known', 'vendor']);
+const SKIP_FILES = new Set(['admin-lifeties.html', 'netlify.toml', 'package.json', 'package-lock.json', '_headers', '_redirects']);
+const SKIP_PATH = [/^intro-media\/src\//, /(^|\/)vendor\//, /(^|\/)tesseract\//, /\.min\.(js|css)$/, /(^|\/)node_modules\//];
+const EXT = /\.(html|js|mjs|css|json|webmanifest)$/i;
+
+function listSiteFiles(root) {
+  const out = [];
+  (function walk(dir, rel) {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const r = rel ? rel + '/' + e.name : e.name;
+      if (!rel && (SKIP_TOP.has(e.name) || SKIP_FILES.has(e.name))) continue;
+      if (SKIP_PATH.some(re => re.test(r + (e.isDirectory() ? '/' : '')))) continue;
+      if (e.isDirectory()) walk(path.join(dir, e.name), r);
+      else if (EXT.test(e.name)) out.push(r);
+    }
+  })(root, '');
+  return out.sort();
+}
+
+// 번역표 묶음: 서비스 폴더는 폴더 이름, 루트 파일은 성격별
+function groupOf(rel) {
+  const top = rel.split('/')[0];
+  if (rel.includes('/')) {
+    if (top === 'policies') return 'policies';
+    return top;                       // asset, pet, cv, workout, envelope, business, community, ...
+  }
+  if (/^admin-/.test(rel)) return 'admin';
+  return 'common';
+}
+
+function loadDicts(dir) {
+  const d = {};
+  if (!fs.existsSync(dir)) return d;
+  for (const f of fs.readdirSync(dir)) if (f.endsWith('.json')) d[f.slice(0, -5)] = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+  return d;
+}
+
+module.exports = { listSiteFiles, groupOf, loadDicts, SKIP_TOP };

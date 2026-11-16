@@ -6,7 +6,7 @@
    · 되돌리기: index.html 의 이 파일 한 줄 삭제 */
 (function () {
   'use strict';
-  if (!/^\/(index\.html)?$/.test(location.pathname) || window.__dsWsHome) return; window.__dsWsHome = 1;
+  if (!/^\/(index\.html)?$/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) || window.__dsWsHome) return; window.__dsWsHome = 1;
   var NAMES = { asset: '가계부', pet: '반려동물', cv: '이력서', workout: '운동', envelope: '경조사', business: '매출·손익', pc: '내 컴퓨터', cal: '캘린더', community: '커뮤니티', memo: '메모판', diary: '다이어리' };
   var SIX = ['asset', 'pet', 'cv', 'workout', 'envelope', 'business'];
   /* 점 색: 서비스 대표색(브랜드 표와 같음) · 공방 고정 물건은 DATASMITH 보라 · 메모지는 종이 노랑 */

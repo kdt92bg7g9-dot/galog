@@ -6,7 +6,7 @@
   'use strict';
   if (window.__dsLive) return; window.__dsLive = 1;
   try { if (window.top !== window.self) return; } catch (e) { return; }
-  var P = location.pathname, MAX = 12 * 36e5, el = null, iv = 0;
+  var P = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''), MAX = 12 * 36e5, el = null, iv = 0;
   if (/^\/(login|admin-|policies\/|dormant|404)/.test(P)) return;
   function read() {
     var out = [], now = Date.now();

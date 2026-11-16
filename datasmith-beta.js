@@ -11,7 +11,7 @@
   var LABEL = '베타테스터';            /* 이름 앞에 붙는 라벨 */
   if (!BETA_ON || window.DS_BETA_LOADED) return;
   window.DS_BETA_LOADED = 1;
-  var P = location.pathname;
+  var P = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '');
   if (/\/admin-/.test(P)) return;   /* 관리자 페이지만 제외 (약관·처리방침·브랜드·버전 페이지는 띠만 위에 얹고 본문은 건드리지 않음) */
 
   var NOTICE = '지금은 오픈 베타(OBT) 중입니다';

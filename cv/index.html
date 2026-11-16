@@ -4,7 +4,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://rnyfvhttbqkuaixotloc.supabase.co wss://rnyfvhttbqkuaixotloc.supabase.co https://cdn.jsdelivr.net https://api.emailjs.com https://api.mymemory.translated.net; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <script>
 /* GitHub Pages: /cv/{열람코드} 는 404.html 이 받아 여기로 보냅니다. 앱이 주소에서 코드를 읽기 전에 원래 주소로 복원합니다. */
-(function(){try{var s=sessionStorage.getItem('ds-spa-path');if(s){sessionStorage.removeItem('ds-spa-path');if(/^\/cv\//.test(s))history.replaceState(null,'',s);}}catch(e){}})();
+(function(){try{var s=sessionStorage.getItem('ds-spa-path');if(s){sessionStorage.removeItem('ds-spa-path');if(/^\/(?:(?:kr|en)\/)?cv\//.test(s))history.replaceState(null,'',s);}}catch(e){}})();
 </script>
 
 <meta charset="utf-8" />
@@ -1947,7 +1947,7 @@ async function handleAuthHash() {
   return true;
 }
 
-var SITE_BASE = /^\/cv(\/|$)/.test(location.pathname) ? "/cv" : "";
+var SITE_BASE = /^\/cv(\/|$)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) ? (location.pathname.match(/^\/(?:kr|en)(?=\/)/) || [""])[0] + "/cv" : "";
 
 async function boot() {
   const SB_URL = normalizeUrl(CONFIG.SUPABASE_URL);
@@ -4947,7 +4947,7 @@ function slugifyEmail(email) {
 }
 function mySlug() { return me && me.email ? slugifyEmail(me.email) : ""; }
 function routeSlug() {
-  try { return decodeURIComponent(location.pathname.split("/").filter(Boolean).filter(function(s){return s!=="resume" && s!=="datasmith-cv" && s!=="cv";})[0] || "").toLowerCase(); }
+  try { return decodeURIComponent(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '').split("/").filter(Boolean).filter(function(s){return s!=="resume" && s!=="datasmith-cv" && s!=="cv" && s!=="kr" && s!=="en";})[0] || "").toLowerCase(); }
   catch (e) { return ""; }
 }
 function myLink() { return location.origin + SITE_BASE + "/" + encodeURIComponent(mySlug()); }
@@ -4985,7 +4985,7 @@ function _slugDeniedUnused() {
 
 function slugifyEmail(email){ const l=String(email||"").split("@")[0].toLowerCase(); return l.replace(/[^a-z0-9._-]/g,"-").replace(/-+/g,"-").replace(/^[-.]+|[-.]+$/g,"")||"user"; }
 function mySlug(){ return me && me.email ? slugifyEmail(me.email) : ""; }
-function routeSlug(){ try{ return decodeURIComponent(location.pathname.split("/").filter(Boolean).filter(function(s){return s!=="resume" && s!=="datasmith-cv" && s!=="cv";})[0]||"").toLowerCase(); }catch(e){ return ""; } }
+function routeSlug(){ try{ return decodeURIComponent(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '').split("/").filter(Boolean).filter(function(s){return s!=="resume" && s!=="datasmith-cv" && s!=="cv" && s!=="kr" && s!=="en";})[0]||"").toLowerCase(); }catch(e){ return ""; } }
 function myLink(){ return location.origin + SITE_BASE + "/" + encodeURIComponent(mySlug()); }
 function myLinkPanel(){ return '<div class="panel"><div class="panel__head"><div><p class="panel__title">내 이력서 링크</p><p class="panel__note">이 링크로 들어오면 본인 이력서만 열립니다.</p></div></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><code style="font-family:var(--mono);font-size:12px;word-break:break-all">'+esc(myLink())+'</code><button class="btn btn--ghost btn--sm" data-act="copy-mylink">복사</button></div></div>'; }
 function viewDenied(){ return '<div class="auth"><div class="auth__card"><div class="auth__brand">'+BRAND(false)+'</div><h1 class="auth__title">권한이 없습니다</h1><p class="auth__desc">'+(ui.err?esc(ui.err):'이 링크는 다른 계정의 이력서에 연결돼 있습니다. 본인 계정의 이력서로 이동합니다.')+'</p><a class="btn btn--block" href="'+esc(myLink())+'">내 이력서로 이동</a><div class="auth__alt"><button class="linkbtn" data-act="logout">로그아웃</button></div></div></div>'; }

@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   if (window.DS_FOLD) return; window.DS_FOLD = 1;
-  var m = location.pathname.match(/^\/(pet|workout|business|envelope|cv|asset)(?:\/|$)/);   /* 주소에서 datasmith- 를 뗐습니다. 기기에 저장해 둔 이름(datasmith-pet 등)은 그대로 씁니다 */
+  var m = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '').match(/^\/(pet|workout|business|envelope|cv|asset)(?:\/|$)/);   /* 주소에서 datasmith- 를 뗐습니다. 기기에 저장해 둔 이름(datasmith-pet 등)은 그대로 씁니다 */
   if (!m) return;
   var SVC = 'datasmith-' + m[1], KEY = 'ds.fold.v1', busy = false, timer = 0, root = null, obs = null;
   var css = '.ds-fold-h{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;min-height:46px;align-items:center}'

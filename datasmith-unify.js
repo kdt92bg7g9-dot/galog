@@ -4,7 +4,7 @@
    · 삭제하려면 각 서비스 페이지의 이 스크립트 연결만 빼면 원래대로 돌아갑니다. */
 (function () {
   'use strict';
-  var p = location.pathname, SVC = p.indexOf('/pet') === 0 ? 'pet' : p.indexOf('/cv') === 0 ? 'cv' : p.indexOf('/asset') === 0 ? 'asset' : '';
+  var p = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''), SVC = p.indexOf('/pet') === 0 ? 'pet' : p.indexOf('/cv') === 0 ? 'cv' : p.indexOf('/asset') === 0 ? 'asset' : '';
   if (!SVC) return;
   var A = '/asset/';
   /* 탭: [키, 이름]. 입력·관리는 메뉴 카드 목록(hub), 나머지는 바로 이동 */
@@ -37,7 +37,7 @@
     var cur = '', key = '';
     if (SVC === 'pet') { var on = document.querySelector('#railNav .nav-item.on'); key = on ? on.getAttribute('data-v') : ''; }
     else if (SVC === 'cv') { var o = document.querySelector('.side__nav .is-on'); key = o ? o.getAttribute('data-tab') : ''; }
-    else { var path = location.pathname.replace(/index\.html$/, ''); key = path; }
+    else { var path = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '').replace(/index\.html$/, ''); key = path; }
     if (!key) return { tab: '', sub: '' };
     if (key === REG.dash || (SVC === 'asset' && (key === A || key === A.slice(0, -1)))) return { tab: 'dash', sub: '' };
     if (key === REG.rep || (SVC === 'asset' && key.indexOf(REG.rep) === 0)) return { tab: 'rep', sub: '' };
@@ -52,7 +52,7 @@
     closeHub();
     if (SVC === 'pet') { var b = document.querySelector('#railNav .nav-item[data-v="' + v + '"]'); if (b) b.click(); }
     else if (SVC === 'cv') { var c = document.querySelector('.side__nav [data-tab="' + v + '"]'); if (c) c.click(); }
-    else if (location.pathname.replace(/index\.html$/, '') !== v) location.href = v;
+    else if (location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '').replace(/index\.html$/, '') !== v) location.href = v;
     else window.scrollTo(0, 0);
   }
 

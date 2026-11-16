@@ -137,8 +137,8 @@
     if (!a || a.hasAttribute('data-ds-direct') || (a.target && a.target !== '_self') || a.hasAttribute('download')) return;
     var u; try { u = new URL(a.getAttribute('href'), location.href); } catch (x) { return; }
     if (u.origin !== location.origin) return;
-    var sv = byPath(u.pathname); if (!sv) return;
-    var here = byPath(location.pathname); if (here && here.key === sv.key) return;
+    var sv = byPath(u.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')); if (!sv) return;
+    var here = byPath(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')); if (here && here.key === sv.key) return;
     e.preventDefault(); e.stopPropagation();
     open(sv.key, { href: a.href });
   }, true);

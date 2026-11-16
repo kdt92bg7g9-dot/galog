@@ -5,7 +5,7 @@
    · 가계부(Asset)는 자체 날짜 칸을 쓰므로 건드리지 않습니다. 화면이 다시 그려져도 자동으로 다시 맞춥니다. */
 (function () {
   'use strict';
-  if (window.__dsDateFmt || /^\/asset(\/|$)/.test(location.pathname)) return;
+  if (window.__dsDateFmt || /^\/asset(\/|$)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''))) return;
   window.__dsDateFmt = 1;
   var SEL = 'input[type="date"],input[type="datetime-local"]';
   function p2(n) { return String(n).padStart(2, '0'); }
