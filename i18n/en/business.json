@@ -1856,5 +1856,11 @@
  },
  "<div class=\"card ds-recent\" data-ds-new=\"2026-11-16\"><h2 data-fold-label=\"최근 기록\">최근에 적은 기록</h2><ul class=\"rcl\">": "<div class=\"card ds-recent\" data-ds-new=\"2026-11-16\"><h2 data-fold-label=\"Recent\">Recent records</h2><ul class=\"rcl\">",
  "\">고치기</button><button type=\"button\" class=\"btn sm rdel\" data-act=\"rdel\" data-id=\"": "\">Edit</button><button type=\"button\" class=\"btn sm rdel\" data-act=\"rdel\" data-id=\"",
- "\">지우기</button></span>": "\">Delete</button></span>"
+ "\">지우기</button></span>": "\">Delete</button></span>",
+ "<div class=\"card\" data-ds-new=\"2026-11-17\"><h2>개인 가계부와 연동</h2><p class=\"sub\">": "<div class=\"card\" data-ds-new=\"2026-11-17\"><h2>Link to personal budget</h2><p class=\"sub\">",
+ " 영업이익 ": " operating profit ",
+ "(세금 전)을 개인 가계부에 사업소득으로 적을 수 있습니다. 가계부 홈에서도 이 사업장의 손익과 고정비를 함께 봅니다.</p><div class=\"row\"><a class=\"btn pri\" href=\"/asset/book/?add=1&amp;qa=1&amp;kind=income&amp;cat=biz&amp;amt=": " (pre-tax) can be added to your personal budget as business income. Your budget home also shows this business's P&L and fixed costs.</p><div class=\"row\"><a class=\"btn pri\" href=\"/asset/book/?add=1&amp;qa=1&amp;kind=income&amp;cat=biz&amp;amt=",
+ "내 사업장": "My business",
+ "월 영업이익": " operating profit",
+ "\">가계부에 사업소득으로 적기</a></div></div>": "\">Add to budget as business income</a></div></div>"
 }

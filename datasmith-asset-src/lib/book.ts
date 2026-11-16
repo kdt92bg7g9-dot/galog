@@ -52,6 +52,7 @@ export const EXPENSE_CATEGORIES: { key: string; label: string }[] = [
 export const INCOME_CATEGORIES: { key: string; label: string }[] = [
   { key: 'salary', label: '급여' },
   { key: 'side', label: '부수입' },
+  { key: 'biz', label: '사업소득' },   // 매출·손익(Business) 영업이익을 옮겨 적을 때(2026-11-17)
   { key: 'allowance', label: '용돈' },
   { key: 'finance', label: '이자·배당' },
   { key: 'etc_in', label: '기타 수입' },

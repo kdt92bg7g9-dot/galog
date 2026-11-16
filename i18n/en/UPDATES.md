@@ -1,3 +1,8 @@
+## v3.53.71 — See your business alongside your personal budget (2026-11-17)
+
+- If you run a business, your budget now shows this month's sales, costs, operating profit and business fixed costs.
+- Tap “Add to budget as business income” to move operating profit into your personal budget. Budget totals only include what you add yourself.
+
 ## v3.53.70 — Workshop and calendar tidy-up (2026-11-17)
 
 - Removed the "My computer" spot from the workshop.

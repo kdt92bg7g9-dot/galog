@@ -172,6 +172,8 @@
         kpi('운영비', won(t.F + t.V), '고정 ' + kfmt(t.F) + ' · 변동 ' + kfmt(t.V), '', false, 'expense') +
         '</div>' +
         '<div class="kpis"><div class="kpi hi" style="grid-column:1/-1;cursor:pointer" data-act="kgo" data-v="all" role="button" tabindex="0" aria-label="이 달 전체 내역 보기"><div class="l">영업이익(손실) (매출 − 원가 − 운영비)</div><div class="v num ' + (t.OP < 0 ? 'neg' : (t.OP > 0 ? 'pos' : '')) + '" style="font-size:24px">' + sgn(t.OP) + '</div><div class="s">영업이익률 ' + pct(t.OP, t.R) + '</div></div></div>';
+      /* 개인 가계부 연동(2026-11-17 대표 지시): 내가 만든 사업장이고 영업이익이 있으면, 가계부에 사업소득으로 옮겨 적는 길(저장은 가계부에서 이용자가 누름) */
+      if (curP() && curP().user_id === S.uid && t.OP > 0) html += '<div class="card" data-ds-new="2026-11-17"><h2>개인 가계부와 연동</h2><p class="sub">' + esc(mLabel(S.month)) + ' 영업이익 ' + won(t.OP) + '(세금 전)을 개인 가계부에 사업소득으로 적을 수 있습니다. 가계부 홈에서도 이 사업장의 손익과 고정비를 함께 봅니다.</p><div class="row"><a class="btn pri" href="/asset/book/?add=1&amp;qa=1&amp;kind=income&amp;cat=biz&amp;amt=' + Math.round(t.OP) + '&amp;memo=' + encodeURIComponent((String(curP().name || '내 사업장').slice(0, 40) + ' ' + (+S.month.slice(5, 7)) + '월 영업이익').slice(0, 80)) + '">가계부에 사업소득으로 적기</a></div></div>';
       if (canV('entry')) html += recentCard(rs[3] || []);
       html += fixedShareCard(t, pv) + rankCard(t) + surgeCard(t, pv);
       // 손익분기점

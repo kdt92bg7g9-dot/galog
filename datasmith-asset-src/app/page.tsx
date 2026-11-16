@@ -16,6 +16,7 @@ import { isCompleted } from '@/lib/disposal';
 import { summarizeLedger } from '@/lib/ledger';
 import AssetCard from '@/components/AssetCard';
 import FixedCostPanel from '@/components/FixedCostPanel';
+import BizLinkPanel from '@/components/BizLinkPanel';
 import SharedHomePanel from '@/components/SharedHomePanel';
 import BookHomePanel from '@/components/BookHomePanel';
 import MoneyStatement from '@/components/MoneyStatement';
@@ -238,6 +239,9 @@ export default function HomePage() {
           total: sharedFixedCostTotal(sharedItems),
         }}
       />
+
+      {/* 매출·손익 연동: 내 사업장의 영업이익·사업 고정비(가계부 합계와 따로) */}
+      <BizLinkPanel />
 
       {/* 함께 쓰는 사람이 나에게 공유한 항목 — 홈에서 바로 보입니다 */}
       <SharedHomePanel items={sharedItems} />

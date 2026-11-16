@@ -4668,5 +4668,6 @@
  "」 계획이 ": "” plans: ",
  "개입니다. 어느 계획입니까?": ". Which one?",
  "」 계획 · 날짜를 ": "” plan · change date to ",
- "날짜를 바꾸면 그날로 옮깁니다": "Change the date to move it to that day"
+ "날짜를 바꾸면 그날로 옮깁니다": "Change the date to move it to that day",
+ "가계부 · 내 사업 연동(영업이익을 사업소득으로 적기)": "Budget · business link (add operating profit as business income)"
 }

@@ -3,6 +3,7 @@
 // 가계부 화면 — 수입·지출 적기 · 한 달 요약 · 한 달 예산 · 날짜별 목록 · 함께 보기.
 //   · 저장은 이용자가 「저장하기」를 눌렀을 때만 합니다. 지우기는 두 번 눌러야 지워집니다.
 //   · 함께 보기는 내가 켠 상대만(보기 전용). 서버 준비가 안 된 곳에서는 그 영역을 보여 주지 않습니다.
+import BizLinkPanel from '@/components/BizLinkPanel';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import type { Asset } from '@/lib/types';
@@ -318,6 +319,9 @@ export default function BookPage() {
           </div>
         )}
       </section>
+
+      {/* 매출·손익 연동(내 사업장이 있을 때만) */}
+      <BizLinkPanel compact />
 
       {/* 날짜별 목록 */}
       <section className="card card-pad" aria-label="기록 목록">

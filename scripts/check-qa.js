@@ -76,7 +76,7 @@ for (const g of win.DS_QA._cmds) for (const r of g[2]) {
       ['김민수 결혼식 초대받음 다음달 12일', 'envelope', 'recout'], ['사람 추가 이영희', 'envelope', 'screen'], ['경조사 엑셀 내려받기', 'envelope', 'screen'], ['어제 축의금 수정', 'envelope', 'edit'],
       ['원두 2kg 입고', 'business', 'in'], ['원두 3개 사용', 'business', 'use'], ['매출 엑셀', 'business', 'screen'],
       ['여행 계획 만들기', 'project', 'screen'], ['가을 이사 예산 이사업체 80만원', 'project', 'cost'], ['가을 이사 함께 계획', 'project', 'share'], ['함께 계획하기', 'project', 'screen'],
-      ['고정비 추가 월세 100만원', 'asset', 'expense'], ['다크 모드', 'set', 'theme'], ['로그아웃', 'nav', '#pw-card'],
+      ['고정비 추가 월세 100만원', 'asset', 'expense'], ['다크 모드', 'set', 'theme'], ['사업소득 300만원', 'asset', 'income'], ['이번 달 순이익 가계부에 넣어줘', 'nav', '/asset/'], ['로그아웃', 'nav', '#pw-card'],
       ['점심 9000원', 'asset', ''], ['김민수 축의금 추가 10만원', 'envelope', ''], ['점심 기록', 'memo', '']]
   };
   win.DS_HOME = { uid: 'U1' };
