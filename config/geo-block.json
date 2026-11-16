@@ -1,0 +1,18 @@
+{
+  "_설명": "접속을 막는 나라·지역 목록(이용약관 제22조의2 · 영어 약관 2). 이 파일 하나만 고치면 됩니다: main 에 올라가면 GitHub Actions 「Geo block」이 Cloudflare 규칙을 자동으로 맞추고, scripts/check-geo-block.js 가 가입 화면(datasmith-lang.js SANCTION)·약관과 같은지 점검합니다. 안내: docs/GEO-BLOCK.md",
+  "updated": "2026-11-16",
+  "basis": "미국 재무부 OFAC 전면 제재(쿠바·이란·북한, 크림·도네츠크·루한스크) · 대한민국 남북교류협력법(북한). 시리아는 2025-2026 미국 전면 제재 해제로 뺌.",
+  "countries": [
+    { "code": "CU", "name": "Cuba", "ko": "쿠바" },
+    { "code": "IR", "name": "Iran", "ko": "이란" },
+    { "code": "KP", "name": "North Korea", "ko": "북한" }
+  ],
+  "regions": [
+    { "country": "UA", "code": "43", "name": "Crimea", "ko": "크림" },
+    { "country": "UA", "code": "40", "name": "Sevastopol", "ko": "세바스토폴(크림)" },
+    { "country": "UA", "code": "14", "name": "Donetsk", "ko": "도네츠크" },
+    { "country": "UA", "code": "09", "name": "Luhansk", "ko": "루한스크" }
+  ],
+  "status_code": 451,
+  "block_page": "<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>DATASMITH</title><style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif;background:#0e0e10;color:#f4f3ef;padding:24px;box-sizing:border-box}main{max-width:440px;line-height:1.7}h1{font-size:15px;letter-spacing:.2em;margin:0 0 16px}p{margin:0 0 12px;font-size:14px;opacity:.85}a{color:inherit}</style><main><h1>DATASMITH</h1><p>DATASMITH isn't available in your country or region because of international sanctions.</p><p>국제 제재로 인해 현재 계신 지역에서는 DATASMITH를 이용할 수 없습니다.</p><p>If you think this is a mistake, contact <a href=\"mailto:admin@datasmith.co.kr\">admin@datasmith.co.kr</a>.</p></main></html>"
+}

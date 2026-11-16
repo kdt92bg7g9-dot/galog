@@ -48,10 +48,13 @@
   /* 영어판 법적 안전장치 (2026-11-16 대표 결정, docs/LEGAL-GLOBAL.md)
      ① 유럽(EU·EEA)·영국·스위스 거주자는 아직 가입을 받지 않음 — 이용자가 직접 고른 거주 국가로만 판단(위치 조회 없음).
         대리인(GDPR 제27조·UK GDPR) 지정 후에 연다: BLOCK 목록에서 빼면 됨.
+     ③ 국제 제재 대상 나라(SANCTION)도 가입을 받지 않음(2026-11-16, 이용약관 제22조의2 · config/geo-block.json 과 같은 목록 — scripts/check-geo-block.js 가 맞는지 점검).
+        사이트 전체 IP 차단은 Cloudflare 규칙(docs/GEO-BLOCK.md)이 맡고, 여기는 가입 화면의 두 번째 안전장치.
      ② 영어판에서는 광고(마케팅) 메일 동의 칸을 숨기고 늘 「동의 안 함」 — 미국 CAN-SPAM 우편 주소 정한 뒤에 켠다. */
   if (cur === 'en') {
     var BLOCK = 'AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH'.split(' ');
-    var CODES = 'AF AL DZ AD AO AG AR AM AU AT AZ BS BH BD BB BY BE BZ BJ BT BO BA BW BR BN BG BF BI CV KH CM CA CF TD CL CN CO KM CG CD CR CI HR CU CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FJ FI FR GA GM GE DE GH GR GD GT GN GW GY HT HN HK HU IS IN ID IR IQ IE IL IT JM JP JO KZ KE KI KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MR MU MX FM MD MC MN ME MA MZ MM NA NR NP NL NZ NI NE NG MK NO OM PK PW PA PG PY PE PH PL PT PR QA RO RU RW KN LC VC WS SM ST SA SN RS SC SL SG SK SI SB SO ZA KR SS ES LK SD SR SE CH SY TW TJ TZ TH TL TG TO TT TN TR TM TV UG UA AE GB US UY UZ VU VA VE VN YE ZM ZW'.split(' ');
+    var SANCTION = 'CU IR KP'.split(' ');
+    var CODES = 'AF AL DZ AD AO AG AR AM AU AT AZ BS BH BD BB BY BE BZ BJ BT BO BA BW BR BN BG BF BI CV KH CM CA CF TD CL CN CO KM CG CD CR CI HR CU CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FJ FI FR GA GM GE DE GH GR GD GT GN GW GY HT HN HK HU IS IN ID IR IQ IE IL IT JM JP JO KZ KE KI KP KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MR MU MX FM MD MC MN ME MA MZ MM NA NR NP NL NZ NI NE NG MK NO OM PK PW PA PG PY PE PH PL PT PR QA RO RU RW KN LC VC WS SM ST SA SN RS SC SL SG SK SI SB SO ZA KR SS ES LK SD SR SE CH SY TW TJ TZ TH TL TG TO TT TN TR TM TV UG UA AE GB US UY UZ VU VA VE VN YE ZM ZW'.split(' ');
     var dn = null; try { dn = new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) {}
     function cname(c) { try { return dn ? dn.of(c) : c; } catch (e) { return c; } }
     function region() { var el = document.getElementById('ds-region'); return el ? el.value : ''; }
@@ -88,7 +91,7 @@
       var ag = ageOk();
       if (ageBlocked() || ag === false) { if (m) { m.textContent = 'Sorry, you must be at least 16 years old to use DATASMITH.'; m.style.display = 'block'; } return false; }
       if (r && ag === null && show) { if (m) { m.textContent = 'Choose your year of birth.'; m.style.display = 'block'; } return false; }
-      var bad = !r ? 'Choose the country or region where you live.' : (BLOCK.indexOf(r) >= 0 ? 'DATASMITH isn’t available to residents of the EU, EEA, UK or Switzerland yet. We’re working on it and will open sign-ups there as soon as we can.' : '');
+      var bad = !r ? 'Choose the country or region where you live.' : (SANCTION.indexOf(r) >= 0 ? 'DATASMITH isn’t available in this country or region because of international sanctions.' : BLOCK.indexOf(r) >= 0 ? 'DATASMITH isn’t available to residents of the EU, EEA, UK or Switzerland yet. We’re working on it and will open sign-ups there as soon as we can.' : '');
       if (m) { m.textContent = bad; m.style.display = bad && (show || r) ? 'block' : 'none'; }
       return !bad;
     }

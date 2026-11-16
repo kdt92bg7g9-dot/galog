@@ -1,3 +1,11 @@
+## v3.53.16 — 제재 대상 지역 접속 막기 구조(약관·가입 화면·Cloudflare 규칙) (2026-11-16)
+- 대표 지시: 국제 제재 대상(쿠바·이란·북한, 우크라이나 크림·도네츠크·루한스크) 이용 금지와 IP 차단. 시리아는 미국 전면 제재 해제로 뺌.
+- 약관: 한국어 제22조의2(이용할 수 없는 지역 · IP 로 막을 수 있음 · VPN 우회 금지) — 11월 21일판 16일 보완(법령 준수). 영어 약관 2 에 같은 내용.
+- 가입 화면(영어판): 국가 목록에 북한 추가, 제재 대상 나라를 고르면 가입을 막음(datasmith-lang.js SANCTION). 브라우저 시험: IR·KP·CU 막힘, DE 는 기존 유럽 안내, US 통과.
+- 사이트 입구 차단: config/geo-block.json(목록 원본) → scripts/geo-block.js 가 Cloudflare 규칙(ref ds-geo-block, 451 차단 화면) 생성·수정, 무료 플랜에서 지역·맞춤 화면이 거절되면 자동으로 낮춰 다시 시도(가짜 API 로 세 경우 시험). .github/workflows/geo-block.yml — 목록 파일이 main 에 올라갈 때만·수동 실행, 비밀값 없으면 안내만 하고 정상 종료.
+- scripts/check-geo-block.js: 목록·가입 화면·약관 두 곳이 같은지, 차단 화면 2KB 안인지 점검.
+- 대표 할 일: docs/GEO-BLOCK.md(Cloudflare 가입·DNS·메일 기록 확인·네임서버·토큰·비밀값). Cloudflare 를 켠 뒤 처리방침에 Cloudflare 위탁·국외 이전 추가(docs/LEGAL-GLOBAL.md 24).
+
 ## v3.53.15 — 영어판: Envelope 불러오기 규칙 영어로 (2026-11-16)
 - envelope/data.js 234곳 번역: 관계·형태 이름, 영어 표 머리글·값 알아듣기(date·given·received·wedding·funeral·cousin·coworker 등, 이 파일에서만 쓰도록 파일 범위), 경고 문구, AI 정리 지시문(달러 예시·가짜 이름), CSV 양식 예시(영어 머리글·$ 금액).
 - 영어판은 「금액이 1,000 미만이면 만원 단위 확인」 경고를 끔(_replace) — 달러 금액에 맞지 않음.
