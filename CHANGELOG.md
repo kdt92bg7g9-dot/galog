@@ -1,3 +1,8 @@
+## v3.53.54 — Everwalk 영어로 건넨 말에 맞는 답 (2026-11-16)
+- 대표 지적(everwalk.app 화면: "How are you?" 에 「And then? Tell me more」): 아이의 답을 고르는 규칙(data.js TALK 의 re)이 한글 낱말만 봐서 영어로 쓰면 늘 「못 알아들었을 때 답」이 나옴.
+  - TALK 22갈래마다 영어 규칙(en)을 더하고 petReply 가 re 또는 en 으로 고름. 한국어 동작은 그대로. 빠른 말 단추 8개의 영어 번역이 한국어와 같은 갈래로 가는지 확인.
+- everwalk 저장소: 영어 전용·전용 약관/처리방침·가입 엶·DATASMITH 이름 걷어내기(tools/build.py debrand) — docs/LEGAL-GLOBAL.md 26.
+
 ## v3.53.53 — 「한 목록에서 보고 고치기」 가계부·운동·매출·손익 (2026-11-16)
 - 대표 지시(반려동물 v3.53.42 에 이어 다른 서비스도): 대시보드에 「최근에 적은 기록」 — 줄마다 고치기·지우기. 새 저장 방식 없이 기존 동작을 그대로 부름.
   - 가계부(Asset 홈 BookHomePanel): 최근 5건, 고치기 = /book/?edit=<id>(BookPage 가 그 기록의 수정 칸을 엶 — 새로 더함), 지우기 = 가계부와 같은 두 번 눌러 지우기(removeBookRow).

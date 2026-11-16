@@ -567,7 +567,7 @@ function pickLine(key, arr, snack) { let i = Math.floor(Math.random() * arr.leng
 function petSay(text, ms = 6500) { petMsg = text; petTyped = ''; petMsgT = performance.now() + ms; lastSay = { s: text, st: Date.now() }; nextTalk = rand(30, 55); }
 function petReply(userText) {
   const t = userText.replace(/\s+/g, ' ');
-  for (const it of EW.TALK) if (it.re.test(t)) return pickLine(it.re.source, it.a);
+  for (const it of EW.TALK) if (it.re.test(t) || (it.en && it.en.test(t))) return pickLine(it.re.source, it.a);   /* en = 영어로 건넨 말(영어판·everwalk.app)도 같은 답으로 잇기 */
   return pickLine('fb', EW.FALLBACK);
 }
 function companionThink(d, i, dt) {

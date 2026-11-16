@@ -456,63 +456,63 @@
   /* ---------- 대화 ----------
      {me} 호칭 · {me가} {me는} {me를} {me랑} 처럼 조사를 붙이면 받침에 맞게 바뀝니다 · {name} 아이 이름 · {snack} 간식 · {play} 놀이 · {word} 종류 */
   var TALK = [
-    { re: /미안|죄책|내 ?탓|내가 더|못 ?해 ?줘|못해줬|지켜 ?주지|용서|후회/, a: [
+    { re: /미안|죄책|내 ?탓|내가 더|못 ?해 ?줘|못해줬|지켜 ?주지|용서|후회/, en: /\b(sorry|apologi[sz]e|my fault|guilt|forgive|regret|should(n't| not)? have|could(n't| not)? save|wish i (had|did|could)|let you down|blame myself)/i, a: [
       '미안해하지 마. {me}랑 산 날들이 내 평생 제일 행복했어.',
       '{me} 탓 아니야. 정말 하나도 아니야. {me가} 얼마나 애썼는지 나는 다 알아.',
       '나는 {me}한테 서운한 거 하나도 없어. 고마운 것만 가득해.',
       '그 마음 다 알아. 그러니까 이제 {me}도 {me}를 용서해 줘.'] },
-    { re: /마지막|곁에 ?없|혼자 ?(보내|가게|갔)|무서웠|아팠지/, a: [
+    { re: /마지막|곁에 ?없|혼자 ?(보내|가게|갔)|무서웠|아팠지/, en: /\b(last (day|moment|night|time|breath)|wasn't (there|with you)|was not (there|with you)|alone at the end|were you (scared|afraid)|did it hurt)/i, a: [
       '마지막에 하나도 안 무서웠어. {me가} 준 사랑이 다 같이 있었거든.',
       '나 혼자 아니었어. {me} 냄새랑 목소리가 계속 옆에 있었어.'] },
-    { re: /아프|아팠|아파|괜찮아\??$|괜찮니|안 ?아파/, a: [
+    { re: /아프|아팠|아파|괜찮아\??$|괜찮니|안 ?아파/, en: /\b(hurt|hurts|hurting|pain|painful|sick|ill|suffer\w*|are you (ok|okay|alright|all right|well)|you (ok|okay|alright)\b|feel(ing)? better)/i, a: [
       '이제 하나도 안 아파. 여기선 마음껏 뛰어다녀.',
       '봐봐, 다리도 튼튼하고 숨도 하나도 안 차. 걱정하지 마.',
       '여긴 아픈 게 없는 곳이야. 그러니까 {me}도 마음 놓아.'] },
-    { re: /보고 ?싶|그리워|그리웠|생각나/, a: [
+    { re: /보고 ?싶|그리워|그리웠|생각나/, en: /\b(miss(ed|ing)? (you|u)|missing you|think(ing)? (of|about) you|on my mind|long for you)/i, a: [
       '나도 {me} 매일매일 보고 싶었어. 그래도 나는 늘 {me} 곁에 있었어.',
       '{me가} 나 생각할 때마다, 나 여기서 꼬리 흔들고 있어.',
       '보고 싶을 땐 하늘 한 번 봐 줘. 나도 거기서 {me} 보고 있을게.'] },
-    { re: /사랑/, a: [
+    { re: /사랑/, en: /\b(love (you|u)|loved you|luv (you|u)|adore you|i love)/i, a: [
       '나도 {me} 사랑해. 세상에서 제일.',
       '{me가} 사랑해 줘서 나는 정말 행복한 {word}였어.',
       '그 말 들으니까 꼬리가 멈추질 않아.'] },
-    { re: /고마워|고맙/, a: [
+    { re: /고마워|고맙/, en: /\b(thank(s| you)|grateful|thx|appreciate)/i, a: [
       '내가 더 고마워. 나를 가족으로 만들어 줘서.',
       '{me}랑 함께한 하루하루가 다 선물이었어.'] },
-    { re: /울|슬퍼|슬프|눈물|힘들|외로|우울|허전|공허/, a: [
+    { re: /울|슬퍼|슬프|눈물|힘들|외로|우울|허전|공허/, en: /\b(cry|cried|crying|sad|tears?|hard without|so hard|tough|lonely|alone|depress\w*|empty|heartbroken|broken|grie(f|ve|ving)|can't stop)/i, a: [
       '울지 마, {me}. 나 여기서 잘 지내. {me가} 웃으면 나도 좋아.',
       '{me가} 슬플 땐 내가 옆에 와서 기대 있을게. 보이지 않아도 거기 있어.',
       '힘든 날엔 내 생각하면서 조금만 쉬어. {me}는 충분히 잘하고 있어.'] },
-    { re: /새로운? ?(아이|강아지|고양이|친구|가족)|입양|동생|다른 ?아이/, a: [
+    { re: /새로운? ?(아이|강아지|고양이|친구|가족)|입양|동생|다른 ?아이/, en: /\b(new (pet|dog|puppy|cat|kitten|baby|family member|one|companion)|adopt\w*|another (pet|dog|puppy|cat|kitten)|little (brother|sister)|sibling)/i, a: [
       '괜찮아. 그 아이한테도 사랑 많이 줘. 나는 질투 안 해, 정말이야.',
       '{me가} 다시 웃을 수 있으면 나는 그게 제일 좋아.',
       '그 아이한테 내 얘기도 해 줘. 먼저 와 있는 친구라고.'] },
-    { re: /다시 ?만나|또 ?만나|언젠가|기다려|만날 ?수/, a: [
+    { re: /다시 ?만나|또 ?만나|언젠가|기다려|만날 ?수/, en: /\b(see you again|meet (you )?again|someday|some day|one day|wait for me|will you wait|reunite|be together again|find you)/i, a: [
       '응, 나 여기서 기다릴게. 천천히, 아주 천천히 와도 돼.',
       '그날 제일 먼저 달려갈게. 약속.',
       '우리 꼭 다시 만나. 그때까지 {me}는 {me}의 하루를 잘 살아 줘.'] },
-    { re: /기억|잊|안 ?잊/, a: [
+    { re: /기억|잊|안 ?잊/, en: /\b(remember|forget|forgot|forgotten|memor(y|ies))/i, a: [
       '{me} 냄새, 목소리, 손 다 기억해. 절대 안 잊어.',
       '나도 {me}랑 걷던 길 하나하나 다 기억하고 있어.'] },
-    { re: /잘 ?지내|뭐 ?해|어떻게 ?지내|요즘/, a: [
+    { re: /잘 ?지내|뭐 ?해|어떻게 ?지내|요즘/, en: /\b(how are (you|u)|how're you|how r u|how have you been|how's it going|how is it going|what are you (doing|up to)|what's up|whats up|how do you feel|you doing|is it nice there|how is it there|how's (life|heaven|it up there))/i, a: [
       '응, 친구들이랑 들판에서 뛰어놀고 낮잠도 자. 매일 햇살이 따뜻해.',
       '잘 지내. 여기는 비도 안 오고 풀도 폭신해.',
       '{me} 생각하면서 지내. 그래서 하나도 안 심심해.'] },
-    { re: /행복/, a: ['응, 정말 행복해. {me}도 행복했으면 좋겠어.', '{me가} 행복하면 나는 두 배로 행복해.'] },
-    { re: /밥|간식|맛있|배고|먹/, a: [
+    { re: /행복/, en: /\b(happy(?! (birthday|bday|anniversary))|happiness|joy(ful)?|glad)/i, a: ['응, 정말 행복해. {me}도 행복했으면 좋겠어.', '{me가} 행복하면 나는 두 배로 행복해.'] },
+    { re: /밥|간식|맛있|배고|먹/, en: /\b(food|treats?|snacks?|yummy|tasty|delicious|hungry|eat(ing|en)?|ate|dinner|breakfast|lunch|meal)/i, a: [
       '여기 {snack} 엄청 많아. 근데 {me가} 주던 게 제일 맛있었어.',
       '{snack} 얘기하니까 침 나온다. 헤헤.'] },
-    { re: /산책|놀자|공|놀이|뛰/, a: [
+    { re: /산책|놀자|공|놀이|뛰/, en: /\b(walk(s|ing)?|play(ing|time)?|ball|fetch|run(ning)?|zoomies|toy|let's go)/i, a: [
       '좋아, 우리 {play} 하자. 나 이제 엄청 빨라졌어.',
       '{me}랑 걷는 거 제일 좋아. 오늘도 같이 걸어 줘서 고마워.'] },
-    { re: /착하|예쁘|이쁘|귀여|최고|멋있|잘했/, a: ['헤헤, {me가} 칭찬해 주는 게 제일 좋아.', '{me} 눈에만 그렇게 보이는 거 아니야?'] },
-    { re: /친구/, a: ['여기 친구들 많아. 같이 뛰다가도 {me} 오면 바로 달려와.', '친구들한테 {me} 자랑 많이 했어.'] },
-    { re: /무서|걱정/, a: ['걱정하지 마. 여긴 무서운 거 하나도 없어.', '{me}는 걱정 말고 {me}만 잘 챙겨.'] },
-    { re: /생일|기념일/, a: ['기억해 줘서 고마워. 여기서도 다 같이 축하했어.', '그날 {me가} 웃던 얼굴이 아직도 생각나.'] },
-    { re: /꿈/, a: ['꿈에서 만나자. 내가 먼저 꼬리 흔들고 있을게.', '오늘 밤 꿈에 놀러 갈게.'] },
-    { re: /잘 ?자|잘 ?가|갈게|가야|이만|안녕히/, a: ['응, 또 와. 나는 늘 여기 있어.', '잘 자, {me}. 꿈에 놀러 갈게.', '오늘 와 줘서 고마워. 다음에도 같이 걷자.'] },
-    { re: /안녕|하이|왔어|나 ?왔|반가/, a: ['{me}, 왔구나. 계속 기다리고 있었어.', '안녕. 오늘 와 줘서 정말 좋아.'] },
-    { re: /누구|이름/, a: ['나 {name}. {me}의 {name}.', '내 이름 불러 줘서 좋아. 한 번 더 불러 줘.'] }
+    { re: /착하|예쁘|이쁘|귀여|최고|멋있|잘했/, en: /\b(good (boy|girl|dog|cat|kitty|baby)|pretty|cute|cutest|beautiful|handsome|the best|best (boy|girl|dog|cat)|well done|good job|sweet|adorable|proud of you)/i, a: ['헤헤, {me가} 칭찬해 주는 게 제일 좋아.', '{me} 눈에만 그렇게 보이는 거 아니야?'] },
+    { re: /친구/, en: /\b(friends?|buddy|buddies|pals?)\b/i, a: ['여기 친구들 많아. 같이 뛰다가도 {me} 오면 바로 달려와.', '친구들한테 {me} 자랑 많이 했어.'] },
+    { re: /무서|걱정/, en: /\b(scared|afraid|scary|worr(y|ied|ying)|nervous|anxious|safe)/i, a: ['걱정하지 마. 여긴 무서운 거 하나도 없어.', '{me}는 걱정 말고 {me}만 잘 챙겨.'] },
+    { re: /생일|기념일/, en: /\b(birthday|bday|anniversary|gotcha day)/i, a: ['기억해 줘서 고마워. 여기서도 다 같이 축하했어.', '그날 {me가} 웃던 얼굴이 아직도 생각나.'] },
+    { re: /꿈/, en: /\b(dream(s|t|ed|ing)?)\b/i, a: ['꿈에서 만나자. 내가 먼저 꼬리 흔들고 있을게.', '오늘 밤 꿈에 놀러 갈게.'] },
+    { re: /잘 ?자|잘 ?가|갈게|가야|이만|안녕히/, en: /\b(good ?night|nighty|sleep (well|tight)|bye|goodbye|see (you|ya)( later| soon| tomorrow)?$|gotta go|got to go|have to go|i should go|take care|until next time)/i, a: ['응, 또 와. 나는 늘 여기 있어.', '잘 자, {me}. 꿈에 놀러 갈게.', '오늘 와 줘서 고마워. 다음에도 같이 걷자.'] },
+    { re: /안녕|하이|왔어|나 ?왔|반가/, en: /\b(hi|hello|hey|heya|i'm (here|back)|im (here|back)|i am (here|back)|good (morning|afternoon|evening)|nice to see you|it's me|its me)\b/i, a: ['{me}, 왔구나. 계속 기다리고 있었어.', '안녕. 오늘 와 줘서 정말 좋아.'] },
+    { re: /누구|이름/, en: /\b(who are you|your name|what's your name|name)\b/i, a: ['나 {name}. {me}의 {name}.', '내 이름 불러 줘서 좋아. 한 번 더 불러 줘.'] }
   ];
   var FALLBACK = ['응응, {me} 얘기 다 듣고 있어.', '{me} 목소리 들으니까 너무 좋아.', '그래서 그래서? 더 얘기해 줘.', '{me} 옆에 딱 붙어 있을게.'];
   var AMBIENT = ['걱정하지 마. 나 여기서 잘 지내.', '보고 싶었어, {me}.', '{me}랑 걷는 거 제일 좋아.', '여긴 하나도 안 아파.', '{me}, 밥 잘 챙겨 먹어.', '오늘 와 줘서 고마워.', '나 지금 엄청 행복해.', '{me가} 웃는 게 제일 좋아.', '천천히 와도 돼. 나 여기서 기다릴게.', '{me}는 나한테 최고의 가족이었어.', '오늘 하늘 정말 예쁘다. {me}도 봤어?', '{snack} 냄새 나는 것 같아.'];

@@ -1,3 +1,7 @@
+## v3.53.54 — Everwalk understands what you say in English (2026-11-16)
+
+- When you talk to your pet in Everwalk in English, the reply now fits what you said.
+
 ## v3.53.53 — Edit recent records from the dashboard (2026-11-16)
 
 - On the Budget, Workout and Sales & P&L dashboards, you can see your recent records in one list and edit or delete them right away.
