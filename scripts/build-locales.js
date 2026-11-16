@@ -153,6 +153,7 @@ for (const f of walk(EN)) {
       continue;
     }
     let v = files.CODE_ONLY.has(rel) ? '=' : lookup(rel, s.raw);
+    if (s.kind === 'js-key') { out += '"' + uEsc(s.raw) + '"'; applied++; continue; }
     // 정규식(입력·서버 글 알아보기용, 화면에 보이지 않음)과 「=」(코드가 쓰는 값)은 뜻을 그대로 두고 한글만 \u 로 적음
     if ((v == null && s.kind === 'js-re') || v === '=') {
       if (s.kind === 'js-re' || s.kind === 'js-str' || s.kind === 'js-tpl') { out += uEsc(s.raw); applied++; continue; }

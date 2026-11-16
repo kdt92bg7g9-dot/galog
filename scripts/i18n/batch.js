@@ -33,7 +33,7 @@ if (cmd === 'out') {
     if (files.CODE_ONLY.has(rel)) continue;
     const src = fs.readFileSync(path.join(ROOT, rel), 'utf8');
     for (const s of segmentsFor(rel, src)) {
-      if (s.kind === 'comment' || s.kind === 'js-re' || have(rel, s.raw)) continue;
+      if (s.kind === 'comment' || s.kind === 'js-re' || s.kind === 'js-key' || have(rel, s.raw)) continue;
       const k = files.groupOf(rel) + '\u0000' + s.raw;
       if (seen.has(k)) continue; seen.add(k);
       items.push({ id: items.length + 1, f: rel, k: s.kind, ko: s.raw });

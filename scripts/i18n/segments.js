@@ -53,6 +53,11 @@ function jsSegments(src, base) {
       }
     }
   });
+  // 한글 이름의 객체 키 { 오늘: 0 } — 화면 글이 아니라 코드가 쓰는 값: 배포 때 따옴표 키(\u)로 바꿈
+  walk.full(ast, node => {
+    if ((node.type === 'Property' || node.type === 'MethodDefinition') && !node.computed && node.key && node.key.type === 'Identifier' && hasKo(node.key.name) && !node.shorthand)
+      out.push({ kind: 'js-key', start: base + node.key.start, end: base + node.key.end, raw: node.key.name });
+  });
   walk.full(ast, node => {
     if (node.type !== 'Literal' || inside(node)) return;
     if (node.regex) {
