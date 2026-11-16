@@ -7,6 +7,7 @@
 --   · 되돌리기: 1182-project-records-rollback.sql
 -- ============================================================
 create table if not exists public.backup_1182_fn (sig text primary key, def text not null, saved_at timestamptz not null default now());
+alter table public.backup_1182_fn enable row level security;
 revoke all on public.backup_1182_fn from public, anon, authenticated;
 
 do $do$
