@@ -190,6 +190,7 @@ for (const f of walk(EN)) {
     }
     if (v == null) { (missing[rel] = missing[rel] || []).push(s.raw); out += s.raw; continue; }
     if (s.kind === 'js-str' || s.kind === 'css-str') v = fitQuote(v, s.quote);
+    else if (s.kind === 'js-q' && s.quote && s.quote !== '`') { let o = 0; v = fitQuote(v.replace(/"/g, () => (o++ % 2 ? '\u201D' : '\u201C')), s.quote); } // 긴 문자열 조각: 안쪽이 JSON 일 수 있어 곧은 큰따옴표는 둥근 따옴표로
     else if (s.kind === 'js-tpl' || s.kind === 'js-q') v = fitQuote(v, '`');
     else if (s.kind === 'html-attr') v = v.replace(/"/g, '&quot;');
     out += v;
@@ -208,6 +209,15 @@ for (const f of walk(EN)) {
 }
 const nKr = rewritePaths(KR, 'kr');
 const nEn = rewritePaths(EN, 'en');
+// Asset(Next.js) 의 index.txt 는 index.html 안 self.__next_f.push 자료를 이어 붙인 것과 같습니다 —
+// 번역·주소 고침이 끝난 영어 html 에서 다시 만들어 화면 이동 때도 영어가 보이게 합니다.
+for (const f of walk(path.join(EN, 'asset'))) {
+  if (!/index\.txt$/.test(f)) continue;
+  const h = f.replace(/\.txt$/, '.html'); if (!fs.existsSync(h)) continue;
+  const html = fs.readFileSync(h, 'utf8'); let s = '', ok = true; const re = /self\.__next_f\.push\((\[[\s\S]*?\])\)<\/script>/g; let m;
+  while ((m = re.exec(html))) { try { const a = JSON.parse(m[1]); if (a[0] === 1) s += a[1]; } catch (e) { ok = false; } }
+  if (ok && s) fs.writeFileSync(f, s); else (missing[path.relative(EN, f)] = missing[path.relative(EN, f)] || []).push('(index.txt 다시 만들기 실패)');
+}
 // 영어판: 구글 글꼴 대신 사이트가 직접 주는 글꼴(/fonts/en, 라틴 글자만) — 이용자 IP 가 글꼴 서버로 넘어가지 않게
 const GFONT = [
   ['Hahmlet:wght@500;600;700;800&family=IBM+Plex+Sans+KR', 'hahmlet-plex'],

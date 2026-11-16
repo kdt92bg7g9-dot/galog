@@ -113,7 +113,20 @@ function jsSegments(src, base) {
         out.push({ kind: 'js-re', start: base + s, end: base + e, raw: node.regex.pattern });
       }
     } else if (typeof node.value === 'string' && hasKo(node.raw)) {
-      out.push({ cmp: CMP.has(node), kind: 'js-str', start: base + node.start + 1, end: base + node.end - 1, raw: src.slice(node.start + 1, node.end - 1), quote: src[node.start] });
+      const raw = src.slice(node.start + 1, node.end - 1), q0 = src[node.start];
+      // 아주 긴 문자열(Asset 화면 미리 그리기 자료 등)은 태그·따옴표·\ 사이의 한글 글 조각으로 나눔 — 조각은 다른 파일과 같은 번역을 다시 씀
+      if (raw.length > 300 && !CMP.has(node) && !(WHOLE && WHOLE(raw))) {
+        const sep = /\\(?:u[0-9a-fA-F]{4}|x[0-9a-fA-F]{2}|[\s\S])|[<>"'`]/g; let m, from = 0;
+        const piece = (a, b) => {
+          let t = raw.slice(a, b); if (!hasKo(t)) return;
+          let st = a; const lead = t.length - t.replace(/^\s+/, '').length; t = t.slice(lead); st += lead; t = t.replace(/\s+$/, '');
+          if (t) out.push({ kind: 'js-q', start: base + node.start + 1 + st, end: base + node.start + 1 + st + t.length, raw: t, quote: q0 });
+        };
+        while ((m = sep.exec(raw))) { piece(from, m.index); from = m.index + m[0].length; }
+        piece(from, raw.length);
+        return;
+      }
+      out.push({ cmp: CMP.has(node), kind: 'js-str', start: base + node.start + 1, end: base + node.end - 1, raw, quote: q0 });
     }
   });
   return out;

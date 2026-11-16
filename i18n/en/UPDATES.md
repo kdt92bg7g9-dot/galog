@@ -1,3 +1,7 @@
+## v3.53.38 — Asset in English (2026-11-16)
+
+- Every Asset screen is now in English, with amounts shown in dollars.
+
 ## v3.53.37 — Everwalk now opens at everwalk.app (2026-11-16)
 
 - Type everwalk.app in your browser and Everwalk opens right away. Sign in to bring back your saved companion.
