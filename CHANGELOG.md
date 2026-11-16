@@ -1,6 +1,6 @@
 ## v3.53.75 — Everwalk 돌봄 기록 마무리: 알림 시간대·7일 체험·영어 글·단위 함께 보기·2단계 인증 (2026-11-17)
 - 대표 지시(「이거 다 마무리해줘」).
-  - sql/1189-everwalk-tz-trial.sql (+rollback): 투약·그루밍 알림을 이용자 시간대로(ds_user_tz), Everwalk 계정은 영어 글·/care/ 주소, ds_user_lang 이 Everwalk 계정을 영어로, 가입 때 7일 체험은 Everwalk 가입이면 주지 않음. **스테이징만 적용 — 운영은 대표 「실행해」 뒤.**
+  - sql/1189-everwalk-tz-trial.sql (+rollback): 투약·그루밍 알림을 이용자 시간대로(ds_user_tz), Everwalk 계정은 영어 글·/care/ 주소, ds_user_lang 이 Everwalk 계정을 영어로, 가입 때 7일 체험은 Everwalk 가입이면 주지 않음. 스테이징 적용 뒤 대표 「실행해」(2026-11-17 01:47)로 운영에도 적용 — 두 알림 함수 실행 오류 없음 확인.
   - i18n/en: Pet 영어 글 다듬기(Start walk · Getting started · No records overlap with allergies · Today: no records · Allergies).
   - everwalk 저장소: tools/care/units.js(미터 단위 옆에 lb·oz·mi·fl oz·in 함께 보기 — 기록은 미터 단위 그대로, 이 기기에만 기억, 미국은 기본 켬), 로그인 화면에 2단계 인증 코드 단계(2단계 인증을 켠 계정이 돌봄 기록에서 403 MFA_REQUIRED 로 막히던 문제), Everwalk 약관 동의가 없는 옛 계정은 로그인 화면에서 동의 한 단계.
   - 못 한 것: 함께 관리(가족 공유) Everwalk 화면 — 연결 요청·수락(ds_link_*)을 새 화면으로 만들어야 하고 Everwalk 처리방침에 공유 항목을 더해야 함. 새·거북·도마뱀·물고기 새 그래픽.
