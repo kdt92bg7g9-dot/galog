@@ -94,7 +94,6 @@ var GROUPS=[
   /* Lifeties 는 스테이징 전용(운영 사이트에는 화면이 없습니다) */
   ...(/staging|localhost|127\.0\.0\.1/.test(location.hostname) ? [{id:'lifeties',n:'Lifeties 접속 관리',i:'key',u:'/admin-lifeties.html',d:'별개 프로젝트 Lifeties에 들어갈 수 있는 계정을 정합니다.',super:1}] : []),
   {id:'dormant',n:'휴면 관리',i:'moon',u:'/admin-dormant.html',d:'휴면 예정·휴면 계정을 확인합니다.',super:1},
-  {id:'everwalk',n:'Everwalk 관리',i:'pulse',u:'/admin-everwalk.html',d:'Pet 산책 공간 Everwalk 의 저장된 프로필(숨김)과 서비스 설정(열기·함께 걷기·안내 문구)을 따로 관리합니다.',super:1},
   {id:'profiles',n:'프로필 관리',i:'pulse',u:'/admin-pets.html',d:'서비스별 프로필(Pet·CV·Business·Workout·커뮤니티 등)을 서비스별로 걸러서 조회합니다. 기록 내용은 볼 수 없고 조회는 감사 기록에 남습니다.',super:1}]},
  {t:'문의·소통',items:[
   {id:'chat',n:'실시간 문의',i:'chat',u:'/admin-chat.html',d:'회원 1:1 문의에 바로 답하고, 문의 유형·응답 시간·키워드를 분석합니다.',super:1},
@@ -108,7 +107,10 @@ var GROUPS=[
  {t:'보안·시스템',items:[
   {id:'health',n:'오류·상태',i:'pulse',u:'/admin-health.html',d:'이용자 화면 오류 모음, 공격 의심 내역(공격용 코드 입력·이용 제한·IP 차단) 집계, 알림 실패, 사이트 상태 점검.',super:1},
   {id:'audit',n:'관리자 활동 기록',i:'shield',u:'/admin-audit.html',d:'관리자가 한 조회·변경 기록(수정·삭제 불가). 2단계 인증 상태는 내 계정에서.',super:1},
-  {id:'site',n:'조건 설정',i:'sliders',u:'/admin-site.html',d:'서비스별 공개·점검 등 홈페이지 조건을 설정합니다.',super:1}]}
+  {id:'site',n:'조건 설정',i:'sliders',u:'/admin-site.html',d:'서비스별 공개·점검 등 홈페이지 조건을 설정합니다.',super:1}]},
+ /* everwalk.app 은 DATASMITH 와 별개 서비스라 맨 아래 따로 둡니다(2026-11-16 대표 지시) */
+ {t:'everwalk.app',items:[
+  {id:'everwalk',n:'everwalk.app 관리',i:'pulse',u:'/admin-everwalk.html',d:'everwalk.app 가입 통계(나라·날짜·가입 방법)와 이용 숫자, 저장된 프로필(숨김), 서비스 설정(들판 열기·함께 걷기·안내 문구)을 관리합니다.',super:1}]}
 ];
 /* 메뉴에는 없지만 주소(#codes · #credits)로는 열리는 화면: 권한 관리 화면 위쪽 탭에서 넘어갑니다 */
 var HIDDEN=[

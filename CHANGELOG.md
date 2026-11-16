@@ -1,3 +1,8 @@
+## v3.53.57 — Everwalk 아이의 답 다듬기 · 관리자 콘솔에 everwalk.app 갈래 (2026-11-16)
+- 대표 지적(정해진 말이 아니면 엉뚱한 답): data.js TALK 에 갈래 8개 추가(나는 괜찮아·피곤한 하루·들려?·어디야·날씨·웃음·오늘 있었던 일, miss me), 어느 갈래에도 안 맞으면 물음은 FALLBACK_Q, 긴 이야기는 FALLBACK_LONG, 그 밖에는 FALLBACK(「그래서 그래서?」 삭제) — 엉뚱한 답 대신 들어 주는 말. 영어 번역 23줄 함께. 여전히 미리 써 둔 말에서 고름(AI 아님 — 약관·처리방침의 「미리 써 둔 말」과 같음).
+- 관리자 콘솔: 「Everwalk 관리」를 회원 묶음에서 빼 맨 아래 「everwalk.app」 묶음의 「everwalk.app 관리」로. admin-everwalk.html 제목·설명도 같이.
+- 서버: everwalk_admin_stats 를 volatile 로(활동 기록을 남기는데 stable 이라 「read-only transaction」 오류 — 대표 화면에서 확인). 스테이징·운영 적용. 같은 문제가 있는 everwalk_admin_list 는 sql/1187(스테이징 적용, 운영은 대표 「실행해」 뒤).
+
 ## v3.53.56 — Everwalk: Enter 로 들판의 모두에게 말하기 (2026-11-16)
 - 대표 지시: 걷는 중에 Enter 를 누르면 대화 창이 「들판의 모두에게」로 열리고 바로 적을 수 있음(setChatTo). 적는 칸이 비었을 때 Enter·Esc 는 창을 닫음. 다른 창이 떠 있으면 동작하지 않음. PC 안내 글에 「Enter 로 모두에게 말하기」 추가(영어 번역 함께).
 - everwalk 저장소 약관: 「오픈 베타 동안 무료 · 정책은 바뀔 수 있음」으로 고침(대표 지시 — 평생 무료로 읽히면 안 됨).

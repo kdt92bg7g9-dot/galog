@@ -5,7 +5,7 @@
 --   나라(region)·시간대(tz)는 가입할 때 이용자가 고르거나 기기에서 읽은 값입니다. 위치 조회(IP)는 하지 않습니다.
 -- · 재실행 안전. 되돌리기: sql/1186-everwalk-admin-stats-rollback.sql
 create or replace function public.everwalk_admin_stats(p_days int default 30) returns jsonb
-language plpgsql stable security definer set search_path = public, auth, pg_temp as $f$
+language plpgsql volatile security definer set search_path = public, auth, pg_temp as $f$   -- 활동 기록을 남기므로(쓰기) stable 이면 안 됨
 declare d int := least(greatest(coalesce(p_days, 30), 7), 90); r jsonb;
 begin
   if not public.datasmith_is_super_admin() then raise exception 'FORBIDDEN'; end if;

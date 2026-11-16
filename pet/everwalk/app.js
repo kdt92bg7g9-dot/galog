@@ -568,6 +568,8 @@ function petSay(text, ms = 6500) { petMsg = text; petTyped = ''; petMsgT = perfo
 function petReply(userText) {
   const t = userText.replace(/\s+/g, ' ');
   for (const it of EW.TALK) if (it.re.test(t) || (it.en && it.en.test(t))) return pickLine(it.re.source, it.a);   /* en = 영어로 건넨 말(영어판·everwalk.app)도 같은 답으로 잇기 */
+  if (/[?？]\s*$/.test(t) || /^(what|why|how|when|where|who|which|do|does|did|are|is|am|can|could|will|would|should|have|has)\b/i.test(t.trim())) return pickLine('fbq', EW.FALLBACK_Q);
+  if (t.trim().length >= 28) return pickLine('fbl', EW.FALLBACK_LONG);
   return pickLine('fb', EW.FALLBACK);
 }
 function companionThink(d, i, dt) {

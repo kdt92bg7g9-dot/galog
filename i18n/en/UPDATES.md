@@ -1,3 +1,7 @@
+## v3.53.57 — Warmer replies from your pet in Everwalk (2026-11-16)
+
+- Your pet's replies in Everwalk now fit what you say more closely. Share your day or ask a question, and your pet answers like it's listening.
+
 ## v3.53.56 — Press Enter to talk in Everwalk (2026-11-16)
 
 - While walking in Everwalk, press Enter to start talking to everyone in the meadow right away.

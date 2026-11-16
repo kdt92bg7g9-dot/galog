@@ -464,11 +464,14 @@
     { re: /마지막|곁에 ?없|혼자 ?(보내|가게|갔)|무서웠|아팠지/, en: /\b(last (day|moment|night|time|breath)|wasn't (there|with you)|was not (there|with you)|alone at the end|were you (scared|afraid)|did it hurt)/i, a: [
       '마지막에 하나도 안 무서웠어. {me가} 준 사랑이 다 같이 있었거든.',
       '나 혼자 아니었어. {me} 냄새랑 목소리가 계속 옆에 있었어.'] },
+    { re: /^나는? ?(잘 ?지내|괜찮)|나는? ?잘 ?있어|나 ?잘 ?살/, en: /\b(i'?m (ok|okay|fine|good|alright|doing (ok|okay|well|fine|better|good))|i am (ok|okay|fine|good|alright)|doing better)\b/i, a: [
+      '다행이다. {me가} 잘 지내는 게 내 제일 큰 소원이야.',
+      '그 말 들으니까 마음이 놓여. 오늘도 잘 먹고 잘 자.'] },
     { re: /아프|아팠|아파|괜찮아\??$|괜찮니|안 ?아파/, en: /\b(hurt|hurts|hurting|pain|painful|sick|ill|suffer\w*|are you (ok|okay|alright|all right|well)|you (ok|okay|alright)\b|feel(ing)? better)/i, a: [
       '이제 하나도 안 아파. 여기선 마음껏 뛰어다녀.',
       '봐봐, 다리도 튼튼하고 숨도 하나도 안 차. 걱정하지 마.',
       '여긴 아픈 게 없는 곳이야. 그러니까 {me}도 마음 놓아.'] },
-    { re: /보고 ?싶|그리워|그리웠|생각나/, en: /\b(miss(ed|ing)? (you|u)|missing you|think(ing)? (of|about) you|on my mind|long for you)/i, a: [
+    { re: /보고 ?싶|그리워|그리웠|생각나/, en: /\b(miss(ed|ing)? (you|u|me)|missing you|think(ing)? (of|about) you|on my mind|long for you)/i, a: [
       '나도 {me} 매일매일 보고 싶었어. 그래도 나는 늘 {me} 곁에 있었어.',
       '{me가} 나 생각할 때마다, 나 여기서 꼬리 흔들고 있어.',
       '보고 싶을 땐 하늘 한 번 봐 줘. 나도 거기서 {me} 보고 있을게.'] },
@@ -510,11 +513,33 @@
     { re: /무서|걱정/, en: /\b(scared|afraid|scary|worr(y|ied|ying)|nervous|anxious|safe)/i, a: ['걱정하지 마. 여긴 무서운 거 하나도 없어.', '{me}는 걱정 말고 {me}만 잘 챙겨.'] },
     { re: /생일|기념일/, en: /\b(birthday|bday|anniversary|gotcha day)/i, a: ['기억해 줘서 고마워. 여기서도 다 같이 축하했어.', '그날 {me가} 웃던 얼굴이 아직도 생각나.'] },
     { re: /꿈/, en: /\b(dream(s|t|ed|ing)?)\b/i, a: ['꿈에서 만나자. 내가 먼저 꼬리 흔들고 있을게.', '오늘 밤 꿈에 놀러 갈게.'] },
+    { re: /피곤|지쳤|지쳐|힘든 하루|바빴|야근|스트레스/, en: /\b(tired|exhausted|worn out|long day|rough day|bad day|busy|stress(ed|ful)?|overwhelmed|burn(ed|t) out)\b/i, a: [
+      '오늘 많이 애썼구나. 여기 앉아서 좀 쉬어. 내가 옆에 있을게.',
+      '{me}, 오늘은 그만하면 충분해. 푹 쉬어.',
+      '힘든 날엔 여기 와서 나랑 걷자. 아무 말 안 해도 괜찮아.'] },
+    { re: /들려|듣고 ?있|거기 ?있|내 ?말|보여\?|보이니/, en: /\b(can you hear me|do you hear me|are you (there|listening|still there)|can you see me|you there|hear me)\b/i, a: [
+      '응, 다 들려. {me} 목소리는 멀리서도 알아.',
+      '나 여기 있어. {me} 바로 옆에.'] },
+    { re: /어디/, en: /\b(where are you|where did you go|where do you live|what('s| is) it like (there|up there)|where is this)\b/i, a: [
+      '햇볕 따뜻한 들판이야. 바람도 좋고 풀 냄새도 좋아.',
+      '멀리 있는 것 같아도 {me} 마음 바로 옆이야.'] },
+    { re: /날씨|비 ?와|비가|눈 ?와|눈이|덥|춥|바람/, en: /\b(weather|rain(y|ing)?|snow(y|ing)?|sunny|cold|hot|windy|chilly|freezing)\b/i, a: [
+      '여긴 늘 산책하기 좋은 날씨야. {me}도 따뜻하게 입고 다녀.',
+      '{me} 있는 곳 하늘도 예뻤으면 좋겠다.'] },
+    { re: /ㅋㅋ|ㅎㅎ|하하|웃/, en: /\b(haha+|hehe+|lol|lmao)\b/i, a: [
+      '{me가} 웃으니까 나도 꼬리가 저절로 흔들려.',
+      '그 웃음소리, 내가 제일 좋아하는 소리야.'] },
+    { re: /오늘|어제|회사|학교|다녀왔|일 ?했/, en: /\b(today|yesterday|work|school|office|this morning|tonight|went to|my day)\b/i, a: [
+      '그랬구나. {me} 하루 얘기 듣는 게 제일 좋아.',
+      '얘기해 줘서 고마워. 내일 일도 들려줘.'] },
     { re: /잘 ?자|잘 ?가|갈게|가야|이만|안녕히/, en: /\b(good ?night|nighty|sleep (well|tight)|bye|goodbye|see (you|ya)( later| soon| tomorrow)?$|gotta go|got to go|have to go|i should go|take care|until next time)/i, a: ['응, 또 와. 나는 늘 여기 있어.', '잘 자, {me}. 꿈에 놀러 갈게.', '오늘 와 줘서 고마워. 다음에도 같이 걷자.'] },
     { re: /안녕|하이|왔어|나 ?왔|반가/, en: /\b(hi|hello|hey|heya|i'm (here|back)|im (here|back)|i am (here|back)|good (morning|afternoon|evening)|nice to see you|it's me|its me)\b/i, a: ['{me}, 왔구나. 계속 기다리고 있었어.', '안녕. 오늘 와 줘서 정말 좋아.'] },
     { re: /누구|이름/, en: /\b(who are you|your name|what's your name|name)\b/i, a: ['나 {name}. {me}의 {name}.', '내 이름 불러 줘서 좋아. 한 번 더 불러 줘.'] }
   ];
-  var FALLBACK = ['응응, {me} 얘기 다 듣고 있어.', '{me} 목소리 들으니까 너무 좋아.', '그래서 그래서? 더 얘기해 줘.', '{me} 옆에 딱 붙어 있을게.'];
+  /* 어느 갈래에도 안 맞는 말: 물음이면 FALLBACK_Q, 긴 이야기면 FALLBACK_LONG, 그 밖에는 FALLBACK — 엉뚱한 답 대신 들어 주는 말(2026-11-16 대표 지시) */
+  var FALLBACK = ['응응, {me} 얘기 다 듣고 있어.', '{me} 목소리 들으니까 너무 좋아.', '무슨 말이든 좋아. {me가} 와 줘서 좋아.', '{me} 옆에 딱 붙어 있을게.', '{me} 마음, 나한테 다 전해졌어.'];
+  var FALLBACK_Q = ['음, 그건 나도 잘 모르겠어. 그래도 {me가} 물어봐 줘서 좋아.', '어려운 질문이네. 내가 확실히 아는 건 {me가} 제일 좋다는 거야.', '글쎄, 잘 모르겠어. 대신 {me} 옆에 꼭 붙어 있을게.'];
+  var FALLBACK_LONG = ['그랬구나. 얘기해 줘서 고마워. 하나도 안 놓치고 다 들었어.', '{me} 얘기 듣는 시간이 제일 좋아. 더 들려줘.', '그런 일이 있었구나. {me}는 늘 잘해 왔어.'];
   var AMBIENT = ['걱정하지 마. 나 여기서 잘 지내.', '보고 싶었어, {me}.', '{me}랑 걷는 거 제일 좋아.', '여긴 하나도 안 아파.', '{me}, 밥 잘 챙겨 먹어.', '오늘 와 줘서 고마워.', '나 지금 엄청 행복해.', '{me가} 웃는 게 제일 좋아.', '천천히 와도 돼. 나 여기서 기다릴게.', '{me}는 나한테 최고의 가족이었어.', '오늘 하늘 정말 예쁘다. {me}도 봤어?', '{snack} 냄새 나는 것 같아.'];
   var EVENTS = {
     reunion: ['{me}. 보고 싶었어.', '{me}, 왔구나. 나 여기 있어.'],
@@ -617,5 +642,5 @@
   var QUICK = ['보고 싶었어', '미안해', '사랑해', '잘 지내?', '이제 안 아파?', '고마워', '다시 만나자', '새 친구가 생겼어'];
 
   window.EW = { SPECIES: SPECIES, ORDER: ORDER, LIST: LIST, PATS: PATS, WHITES: WHITES, EARS: EARS, TAILS: TAILS, EXTRAS: EXTRAS, ACCS: ACCS, NECKS: NECKS, CLOTHES: CLOTHES, CALLS: CALLS,
-    parse: parse, resolve: resolve, TALK: TALK, PLAYS: PLAYS, PLAY_NAME: PLAY_NAME, PERSONA: PERSONA, SNACKS: SNACKS, SHOP: SHOP, GOALS: GOALS, WARM_LINES: WARM_LINES, GIFT_TOYS: GIFT_TOYS, GIFT_THANKS: GIFT_THANKS, SNACK_COL: SNACK_COL, FALLBACK: FALLBACK, AMBIENT: AMBIENT, EVENTS: EVENTS, QUICK: QUICK };
+    parse: parse, resolve: resolve, TALK: TALK, FALLBACK_Q: FALLBACK_Q, FALLBACK_LONG: FALLBACK_LONG, PLAYS: PLAYS, PLAY_NAME: PLAY_NAME, PERSONA: PERSONA, SNACKS: SNACKS, SHOP: SHOP, GOALS: GOALS, WARM_LINES: WARM_LINES, GIFT_TOYS: GIFT_TOYS, GIFT_THANKS: GIFT_THANKS, SNACK_COL: SNACK_COL, FALLBACK: FALLBACK, AMBIENT: AMBIENT, EVENTS: EVENTS, QUICK: QUICK };
 })();
