@@ -54,6 +54,9 @@
   if (cur === 'en') {
     var BLOCK = 'AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH'.split(' ');
     var SANCTION = 'CU IR KP'.split(' ');
+    /* ④ 1차 오픈 나라만 가입(2026-11-16 대표 결정: 호주·싱가포르 + 한국에 사는 외국인). 2차(말레이시아·캐나다 등)는 여기에 더하면 열림.
+       영어 약관 2 에 같은 나라를 적어 두었고 scripts/check-geo-block.js 가 맞는지 점검. 이미 가입한 계정은 그대로. */
+    var ALLOW = 'AU SG KR'.split(' ');
     var CODES = 'AF AL DZ AD AO AG AR AM AU AT AZ BS BH BD BB BY BE BZ BJ BT BO BA BW BR BN BG BF BI CV KH CM CA CF TD CL CN CO KM CG CD CR CI HR CU CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FJ FI FR GA GM GE DE GH GR GD GT GN GW GY HT HN HK HU IS IN ID IR IQ IE IL IT JM JP JO KZ KE KI KP KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MR MU MX FM MD MC MN ME MA MZ MM NA NR NP NL NZ NI NE NG MK NO OM PK PW PA PG PY PE PH PL PT PR QA RO RU RW KN LC VC WS SM ST SA SN RS SC SL SG SK SI SB SO ZA KR SS ES LK SD SR SE CH SY TW TJ TZ TH TL TG TO TT TN TR TM TV UG UA AE GB US UY UZ VU VA VE VN YE ZM ZW'.split(' ');
     var dn = null; try { dn = new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) {}
     function cname(c) { try { return dn ? dn.of(c) : c; } catch (e) { return c; } }
@@ -91,7 +94,7 @@
       var ag = ageOk();
       if (ageBlocked() || ag === false) { if (m) { m.textContent = 'Sorry, you must be at least 16 years old to use DATASMITH.'; m.style.display = 'block'; } return false; }
       if (r && ag === null && show) { if (m) { m.textContent = 'Choose your year of birth.'; m.style.display = 'block'; } return false; }
-      var bad = !r ? 'Choose the country or region where you live.' : (SANCTION.indexOf(r) >= 0 ? 'DATASMITH isn’t available in this country or region because of international sanctions.' : BLOCK.indexOf(r) >= 0 ? 'DATASMITH isn’t available to residents of the EU, EEA, UK or Switzerland yet. We’re working on it and will open sign-ups there as soon as we can.' : '');
+      var bad = !r ? 'Choose the country or region where you live.' : (SANCTION.indexOf(r) >= 0 ? 'DATASMITH isn’t available in this country or region because of international sanctions.' : BLOCK.indexOf(r) >= 0 ? 'DATASMITH isn’t available to residents of the EU, EEA, UK or Switzerland yet. We’re working on it and will open sign-ups there as soon as we can.' : ALLOW.indexOf(r) < 0 ? 'During the open beta, sign-ups are open to people who live in Australia, Singapore or South Korea. We plan to open more countries and will add yours as soon as we can.' : '');
       if (m) { m.textContent = bad; m.style.display = bad && (show || r) ? 'block' : 'none'; }
       return !bad;
     }

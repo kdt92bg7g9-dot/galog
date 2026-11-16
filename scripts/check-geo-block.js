@@ -28,6 +28,17 @@ else {
 if (c2) codes.forEach(c => { if (c2[1].split(' ').indexOf(c) < 0) errs.push('가입 화면 국가 목록(CODES)에 ' + c + ' 가 없어 고를 수 없음 — 넣어야 정직하게 고른 사람을 막을 수 있음'); });
 if (b) codes.forEach(c => { if (b[1].split(' ').indexOf(c) >= 0) errs.push(c + ' 가 BLOCK(유럽 보류)과 SANCTION 에 함께 있음'); });
 
+const al = lang.match(/var ALLOW = '([A-Z ]*)'\.split/);
+if (al) {
+  const names = { AU: 'Australia', SG: 'Singapore', KR: 'South Korea', MY: 'Malaysia', CA: 'Canada', US: 'United States', NZ: 'New Zealand', PH: 'Philippines' };
+  const enT = R('i18n/en/main/policies/terms.html');
+  al[1].split(' ').forEach(cc => {
+    if (codes.indexOf(cc) >= 0 || (b && b[1].split(' ').indexOf(cc) >= 0)) errs.push('가입 허용(ALLOW) ' + cc + ' 가 막는 목록에도 있음');
+    if (!names[cc]) errs.push('ALLOW ' + cc + ' 의 영어 이름을 이 점검표(names)에 넣어야 함');
+    else if (enT.indexOf(names[cc]) < 0) errs.push('영어 약관 2 에 가입 허용 나라 "' + names[cc] + '" 가 없음');
+  });
+  if (lang.indexOf(al[1].split(' ').map(cc => names[cc]).slice(0, -1).join(', ')) < 0) errs.push('가입 화면 안내 문구의 나라 이름이 ALLOW 와 다름');
+}
 const ko = R('policies/terms.html'), en = R('i18n/en/main/policies/terms.html');
 const koSec = (ko.split('<span class="no">제22조의2</span>')[1] || '').split('<h2')[0];
 if (!koSec) errs.push('한국어 이용약관에 제22조의2(이용할 수 없는 지역)가 없음');
