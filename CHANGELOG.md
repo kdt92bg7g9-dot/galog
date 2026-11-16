@@ -1,3 +1,11 @@
+## v3.53.72 — everwalk.app 돌봄 기록(/care) 만들기 준비 (2026-11-17)
+- 대표 지시(「돌봄 기록 실제 화면 복사, 시간대·단위·통화, 첫 화면 두 갈래」): Pet 영어 화면을 everwalk 저장소 tools/care_build.py 가 /care/ 로 복사(옮기기 아님 — DATASMITH Pet 은 그대로).
+  - pet/js/app.js · datasmith-unify.js: `window.EW_CARE`(everwalk.app/care 에서만 켜짐)일 때 커뮤니티·산책 파티·함께 관리 메뉴를 빼고, 아래 탭의 커뮤니티 자리를 투약으로. DATASMITH 화면은 달라지지 않음.
+  - i18n/en/pet.json: 품종·종류의 「직접 입력」이 "Enter an amount" 로 나오던 것을 "Other" 로.
+  - everwalk 저장소: tools/care_build.py · tools/care/boot.js(로그인·오픈 베타 권한 확인 뒤 화면 시작) · care.css(노을빛 색) · tools/branch.html(첫 화면 두 갈래, CARE_LINK 가 True 일 때만 넣음).
+  - 통화: 가입할 때 고른 나라의 통화 표시(숫자는 그대로). 시간: 기기 시간. 단위(lb·oz·mi)는 아직 — 미뤄 둔 일.
+  - sql/1188 은 아직 스테이징만(운영은 대표 「실행해」 뒤).
+
 ## v3.53.71 — 매출·손익 ↔ 개인 가계부 연동 (2026-11-17)
 - 대표 지시(「비즈니스 회원은 개인 가계부에도 연동 — 고정비·순이익 등 어울리는 곳에」):
   - Asset lib/bizLink.ts + components/BizLinkPanel.tsx: 내가 만든 사업장(biz_profiles.user_id = 나, 최대 5곳)만 읽어 지난달·이번 달 매출 / 원가·고정비·그 밖의 비용 / 영업이익(세금 전, Business 와 같은 계산)과 지금 나가는 사업 고정비(건수·매달 합계)를 보여 줌. 가계부 홈(월 고정비 칸 아래)과 가계부 화면(한 달 요약 아래, 이번 달만).

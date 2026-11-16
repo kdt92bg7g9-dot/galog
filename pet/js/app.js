@@ -396,7 +396,7 @@ function renderRail() {
     ['Insight', ['report', 'scan', 'food']],
     ['Community', ['community', 'party', 'share']],
     ['System', ['profile', 'bulk']]
-  ];
+  ].filter(g => !(window.EW_CARE && g[0] === 'Community'));   /* everwalk.app/care 에는 커뮤니티·산책 파티·함께 관리를 넣지 않음(2026-11-16 대표 지시) */
   const navBtn = n => `
     <button class="nav-item ${S.route === n.k ? 'on' : ''}" data-act="route" data-v="${n.k}">
       ${navIcon(n.k)}${n.label}
@@ -412,7 +412,7 @@ function renderRail() {
       <span class="pm-txt"><span class="nm">${esc(p.name)}</span><span class="mt">${esc(sp().label)} · ${visPets().length}마리</span></span>
       <span class="pm-sw">⇄</span>
     </button>`;
-  $('#mobileNav').innerHTML = ['today', 'health', 'activity', 'log', 'community'].map(k => {
+  $('#mobileNav').innerHTML = ['today', 'health', 'activity', 'log', window.EW_CARE ? 'meds' : 'community'].map(k => {
     const n = NAV.find(x => x.k === k);
     return `<button class="${S.route === k ? 'on' : ''}" data-act="route" data-v="${k}">
       <span style="font-size:11px;letter-spacing:-.02em">${n.label}</span><span class="dot"></span></button>`;
@@ -434,6 +434,7 @@ function render() {
   try { ensurePets(); } catch (e) {}
   const keepY = window.scrollY || 0, sameRoute = lastRenderRoute === S.route; lastRenderRoute = S.route;   // 저장·불러오기 뒤 다시 그려도 보던 자리를 지켜요(화면을 옮길 때만 맨 위로)
   try {
+  if (window.EW_CARE && ['community', 'party', 'share'].indexOf(S.route) >= 0) S.route = 'today';
   renderRail(); renderTopbar();
   const v = $('#view');
   if (S.route === 'today') v.innerHTML = viewToday();

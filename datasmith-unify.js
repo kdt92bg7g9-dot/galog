@@ -27,6 +27,7 @@
       manage: [[A + 'metrics/', '가치·비용 분석', '현재 가치·감가상각 분석'], [A + 'disposals/', '처분 관리', '매각·폐기 처리와 기록'], [A + 'community/', '커뮤니티', '다른 사용자와 소통'], [A + 'shared/', '함께 관리', '가족과 자산 공유']]
     }
   }[SVC];
+  if (window.EW_CARE && REG && REG.manage) REG.manage = REG.manage.filter(function (m) { return ['share', 'community', 'party'].indexOf(m[0]) < 0; });   /* everwalk.app/care: 커뮤니티·산책 파티·함께 관리 없음 */
   var LABEL = { pet: 'Pet', cv: 'CV', asset: 'Asset' }[SVC];
 
   function el(h) { var d = document.createElement('div'); d.innerHTML = h; return d.firstChild; }

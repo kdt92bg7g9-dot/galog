@@ -1,3 +1,7 @@
+## v3.53.72 — Wording tidy-up (2026-11-17)
+
+- Tidied the wording in the pet type and breed pickers and in bulk-add results.
+
 ## v3.53.71 — See your business alongside your personal budget (2026-11-17)
 
 - If you run a business, your budget now shows this month's sales, costs, operating profit and business fixed costs.
