@@ -1,3 +1,7 @@
+## v3.53.54 — Intro video paused (2026-11-16)
+
+- The intro video showed some screens that no longer match the service, so we have taken it down for now. A new video is on the way.
+
 ## v3.53.59 — Everwalk has moved to everwalk.app (2026-11-16)
 
 - You can now find Everwalk at everwalk.app.

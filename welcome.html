@@ -500,7 +500,6 @@ html.wi-on body>*:not(#wi){visibility:hidden}
   <div class="cta">
     <a class="btn lg" href="/login.html?mode=up" data-go>지금 바로 시작하기</a><a class="btn ghost lg" href="/try.html" data-ds-new="2026-11-16">가입 없이 둘러보기</a>
     <a class="btn ghost lg" href="#workshop">공방 미리 보기</a>
-    <a class="btn ghost lg" href="#video" id="to-video">1분 영상으로 보기</a>
   </div>
   <!-- BETA-REMOVABLE: 아래 줄의 「오픈 베타(OBT) 운영 중 · 」 -->
   <p class="note">오픈 베타(OBT) 운영 중 · 설치 없이 바로 시작 · 가입 후 7일 무료 체험(Business 제외)</p>
@@ -624,12 +623,12 @@ html.wi-on body>*:not(#wi){visibility:hidden}
   </div>
 </div></div></section>
 
-<section class="s" style="padding-top:0"><div class="wrap">
-  <div class="vid" id="video">
+<!-- 소개 영상: 2026-11-16 대표 지시로 내림(다이어리 장면 등 지금 화면과 다른 내용). 새 영상(콘티 ①)이 나오면 다시 엽니다 -->
+<section class="s" style="padding-top:0" hidden><div class="wrap">
+  <div class="vid" id="video" hidden style="display:none">
     <video id="v" preload="none" playsinline controls poster="/intro-media/intro-poster-v.jpg?v=3360" aria-label="DATASMITH 서비스 소개 영상(약 1분)"><source src="/intro-media/intro.mp4?v=3400" type="video/mp4"></video>
     <button class="play" id="play" type="button"><i></i><span>소개 영상 보기 · 약 1분 · 소리 포함</span></button>
   </div>
-  <p class="cap" style="text-align:center">영상 속 화면은 이해를 돕는 예시입니다. 실제 이용자 데이터가 아닙니다.</p>
 </div></section>
 
 
@@ -778,7 +777,7 @@ html.wi-on body>*:not(#wi){visibility:hidden}
   function start(){box.classList.add('on');try{v.muted=false;v.volume=.7;var p=v.play();if(p&&p.catch)p.catch(function(){})}catch(e){}}
   pl.addEventListener('click',start);
   v.addEventListener('play',function(){box.classList.add('on')});
-  document.getElementById('to-video').addEventListener('click',function(){setTimeout(start,350)});
+  var tv=document.getElementById('to-video');if(tv)tv.addEventListener('click',function(){setTimeout(start,350)});
 
   /* 고정 구역: 스크롤 위치로 보여 줄 항목을 정해요(서비스 6개 · 시작 3단계) */
   function pinSec(sec,items,inds,clickers){var cur=-1,tick=0,N=items.length;if(!sec||!N)return;
