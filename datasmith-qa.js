@@ -328,8 +328,15 @@
     if (ENV.test(t)) { var wt = strip(t, mm.raw); if (P) wt = wt.replace(P.raw, ' '); wt = wt.replace(/축의금|부의금|조의금|결혼식|장례식?|조문|돌잔치|경조사|청첩장|부조|보냄|보냈음|보냈다|냈음|냈다|줬음|줬다|받았음|받았다|받음|받은|보낸|에게|한테|님|씨|\d+|만원|원/g, ' ').replace(/\s+/g, ' ').trim(); if (/^[가-힣○△]{2,4}$/.test(wt)) who = wt; }
     if (ENV.test(t)) add({ svc: 'envelope', act: /받았|받은|받음|들어온/.test(t) ? 'recin' : 'recout', amt: amt, who: who, conf: 2, label: (/받았|받은|받음|들어온/.test(t) ? '받은' : '보낸') + ' 경조사비' + (who ? ' · ' + who : '') + (amt ? ' ' + amt.toLocaleString('ko-KR') + '원' : '') + (who ? '' : ' — 이름은 직접 적습니다') });
     /* 사업 */
+    /* 매출·손익을 쓰는 회원(Business 플랜·초대받은 멤버, 2026-11-16 대표 지적 「광고비 50000원 집행」이 가계부로만 감):
+       가게에서 주로 쓰는 비용 낱말이면 매출·손익 비용도 함께 보여 고르게 합니다(가계부 지출과 같이 확신이면 고르는 창이 뜸) */
+    var bizOn = false; try { var HH = window.DS_HOME || {}; bizOn = !!(HH.access && HH.access.business === true); } catch (e) {}
+    if (bizOn && !BIZ.test(t) && /광고|마케팅|홍보비|임대료|인건비|알바비|수수료|포장재|소모품|비품|세금계산서|부가세|외주|납품|발주|배달\s*대행|가게|매장/.test(t)) {
+      add({ svc: 'business', act: 'expense', bizOpt: 1, amt: amt, memo: strip(t, mm.raw).replace(/비용|지출|집행|결제|냈음|냈다|씀/g, '').trim().slice(0, 200), auto: !!amt, conf: 2,
+        label: '사업 비용' + (amt ? ' ' + amt.toLocaleString('ko-KR') + '원' : '') + (amt ? ' — 바로 저장합니다' : '') });
+    }
     if (BIZ.test(t)) {
-      var bk = /재고|입고|출고/.test(t) ? 'inv' : /외상|미수|받을\s*돈|줄\s*돈|미지급/.test(t) ? 'ar' : /원가|재료|매입/.test(t) ? 'cogs' : /비용|지출|임대료|인건비|월세|공과금/.test(t) ? 'expense' : /매출|판매|팔았|팔림|손님/.test(t) ? 'revenue' : '';
+      var bk = /재고|입고|출고/.test(t) ? 'inv' : /외상|미수|받을\s*돈|줄\s*돈|미지급/.test(t) ? 'ar' : /원가|재료|매입/.test(t) ? 'cogs' : /비용|지출|임대료|인건비|월세|공과금|광고|마케팅|홍보비|알바비|수수료|포장재|소모품|비품|외주/.test(t) ? 'expense' : /매출|판매|팔았|팔림|손님/.test(t) ? 'revenue' : '';
       var bkKo = { revenue: '매출', cogs: '원가', expense: '비용', inv: '재고', ar: '받을 돈·줄 돈' }[bk] || '사업 기록';
       add({ svc: 'business', act: bk || 'entry', amt: amt, memo: strip(t, mm.raw).replace(/매출|판매|비용|지출|원가|매입/g, '').trim().slice(0, 200), auto: !!(amt && /^(revenue|cogs|expense)$/.test(bk)),
         conf: bk ? 2 : 1, label: bkKo + (amt ? ' ' + amt.toLocaleString('ko-KR') + '원' : '') + (amt && /^(revenue|cogs|expense)$/.test(bk) ? ' — 바로 저장합니다' : '') });
@@ -389,7 +396,7 @@
       out.push(calCand(W, b2, raw, f.notes, 1));
     }
     /* 가계부(돈) */
-    if (amt && !out.some(function (o) { return o.svc === 'envelope' || o.svc === 'business'; })) {
+    if (amt && !out.some(function (o) { return o.svc === 'envelope' || (o.svc === 'business' && !o.bizOpt); })) {
       var inc = INC.filter(function (x) { return x[1].test(t); })[0], cat = inc ? inc[0] : ((CAT.filter(function (x) { return x[1].test(t); })[0] || ['etc'])[0]);
       add({ svc: 'asset', act: inc ? 'income' : 'expense', amt: amt, cat: cat, memo: strip(t, mm.raw).slice(0, 60), conf: out.length ? 1 : 2, label: (inc ? '수입 ' : '지출 ') + amt.toLocaleString('ko-KR') + '원 — 가계부 칸을 채웁니다' });
     }
@@ -455,6 +462,7 @@
     /* 이미 있는 계획을 이름·종류로 짚었으면 그 계획의 할 일이 먼저(금액이 함께 있으면 가계부와 고르게) */
     var pinP = out.filter(function (o) { return o.svc === 'project' && o.pin; })[0];
     if (pinP && !amt) { out.splice(out.indexOf(pinP), 1); out.unshift(pinP); out.forEach(function (o) { if (o !== pinP && o.svc !== 'memo') o.conf = 1; }); }
+    if (out.some(function (o) { return o.bizOpt; })) out.forEach(function (o) { if (o.svc === 'asset' && o.act === 'expense') o.conf = 2; });   /* 가게 비용 낱말: 매출·손익과 가계부 가운데 고르게 */
     var sure = out.filter(function (o) { return o.conf === 2; }), svcs = {};
     sure.forEach(function (o) { svcs[o.svc] = 1; });
     var top = sure[0] || out[0];
