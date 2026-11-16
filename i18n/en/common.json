@@ -3910,8 +3910,8 @@
  " 바로 가기": " — go",
  "\\\\s*(준비|계획|계획서)?\\\\s*(에서|에|의|:|-|—)?": "=",
  "홈에는 한 줄 기록만 둡니다. 내 이름을 누르면(마우스는 올려 두기만 해도) 내 공방, 기록 챌린지, 이어서 하기, 가족 공간, 올해의 기록, 크레딧으로 갈 수 있습니다.": "Home keeps just one line. Tap your name (or hover with a mouse) to jump to your workshop, challenges, recent services, family space, your year and credits.",
- "목욕·양치": "",
- "오늘 메모지로 붙이기": "",
- " 열기 — 오늘 기록함\"><i aria-hidden=\"true\"></i>": "",
+ "목욕·양치": "Bath & teeth",
+ "오늘 메모지로 붙이기": "Add to today’s sticky notes",
+ " 열기 — 오늘 기록함\"><i aria-hidden=\"true\"></i>": " — open (logged today)\"><i aria-hidden=\"true\"></i>",
  "사업 비용": "Business expense"
 }
