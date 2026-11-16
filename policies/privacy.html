@@ -75,7 +75,8 @@ strong{font-weight:600}
   <p class="meta-line">시행일자: <b>2026년 11월 21일</b> (2026년 11월 21일판 · 2026년 11월 11일 공지, 11월 12일·14일·16일 보완 공지 — 11월 14일에 보완한 내용도 7일 이상 미리 알려 드리기 위해 시행일을 11월 21일로 늦췄습니다) · 이 문서는 DATASMITH와 이에 연결된 모든 서비스에 공통으로 적용됩니다.</p>
   <div class="notice" style="margin-top:12px"><strong>이번 판(2026년 11월 21일판)에서 바뀐 점</strong><br>
     <ul class="chg-sum"><li>공방(꾸밈·칭호·방명록·랭킹·함께 놀기), 기록 보상, 다이어리·메모지, 친구 추천에 필요한 정보를 새로 저장합니다.</li><li>반려동물 산책 공간 Everwalk, 가계부, 그루밍, 체성분 기록 등 새 기능에 쓰는 정보를 추가했습니다.</li><li>탈퇴할 때 고른 이유(선택)와 가입 직후 고른 관심 서비스를 저장합니다. 탈퇴 통계는 누구인지 알 수 없는 형태로 보관합니다.</li><li>팩스 분석 보고서와 기록 챌린지 정보를 저장합니다. 여러 서비스를 함께 보는 분석, 사진·카드 문자 글자 읽기는 이용자 기기 안에서만 처리하고 서버로 보내지 않습니다.</li><li>처리 근거, 국외 이전(데이터 저장 위치: 아일랜드), 광고성 정보 기준, 처리 업체를 더 분명히 적었습니다.</li></ul>
-    <details class="chg-more"><summary>자세한 바뀐 점 49가지 보기</summary>
+    <details class="chg-more"><summary>자세한 바뀐 점 50가지 보기</summary>
+    · 처리 업체·국외 이전에 Cloudflare 추가(사이트 앞단 전송·보안, 접속 IP 로 대략적인 위치를 확인해 국제 제재 대상 지역의 접속을 막음 — 이용약관 제22조의2). DATASMITH 는 접속 IP·위치를 따로 저장하지 않음<br>
     · Project(계획서) 추가(2026년 11월 16일 보완) — 이용자가 직접 입력하는 계획(종류·이름·시작일·마감일·예산·메모·상태)과 그 안의 할 일·예산 항목·메모(이름·기한·마친 여부·금액·낸 여부·이어지는 서비스)를 저장함. 본인만 볼 수 있고, 다른 회원과 함께 쓰는 기능은 아직 없음<br>
     · 공방 팩스 분석 보고서 추가(2026년 11월 16일 보완) — 가입한 날을 기준으로 일간·주간·월간·분기·연간 기간마다 이용자 본인의 기록 숫자를 모은 보고서(기간·숫자 요약)와 받을 보고서·알림 설정을 저장함. 보고서는 본인만 봄<br>
     · 기록 챌린지 추가(2026년 11월 16일 보완) — 도전한 챌린지, 시작한 날, 진행 상태, 완주한 날, 보상 여부를 저장함. 기록한 날은 이미 저장된 「기록한 날」로 셈. 완주 보상은 크레딧 내역과 칭호에 남음<br>
@@ -283,6 +284,7 @@ strong{font-weight:600}
     <tr><th style="width:28%">위탁받는 업체</th><th style="width:36%">위탁 업무</th><th>비고</th></tr>
     <tr><td>Supabase</td><td>계정 인증, 데이터 저장, 첨부 파일(사진·백업 파일) 저장, 매시간 알림(이메일·브라우저 알림) 발송 작업 실행</td><td>클라우드 데이터 인프라</td></tr>
     <tr><td>GitHub (Pages · Actions)</td><td>웹사이트 호스팅, 하루 한 번 보내는 안내(플랜 만료·첫 기록·휴면 안내) 발송 작업 실행</td><td>정적 사이트 호스팅·자동 실행 작업</td></tr>
+    <tr><td>Cloudflare</td><td>사이트 앞단 연결 처리(전송·보안), 접속 IP 주소로 대략적인 위치를 확인해 국제 제재 대상 지역의 접속을 막기(이용약관 제22조의2)</td><td>웹사이트 앞단 보안·전송 · DATASMITH 는 접속 IP·위치를 따로 저장하지 않음</td></tr>
     <tr><td>Zoho (Zoho Mail)</td><td>알림·사업장 초대·회원이 보내는 이력서 메일 발송 계정(SMTP) 운영</td><td>발송용 메일 계정</td></tr>
     <tr><td>EmailJS</td><td>CV 열람 요청 접수·완료 안내 메일 발송 시 수신 이메일 주소와 안내 내용 전달</td><td>메일 발송 대행 · 이용자가 열람 요청을 제출할 때만 이용</td></tr>
     <tr><td>OpenStreetMap (지도 조각 제공)</td><td>Pet 산책 코스 이미지를 만들 때 지도 조각(타일) 주소를 통해 대략적인 지역이 전달되고, 접속 정보(IP 주소)가 지도 서버에 전달됨(이용자가 위치 기록 산책을 마칠 때만). 정확한 위치·이동 경로 좌표, 계정 정보는 전달하지 않음</td><td>OpenStreetMap Foundation 공개 지도 · 실패하면 지도 없이 코스만 그림</td></tr>
@@ -317,6 +319,7 @@ strong{font-weight:600}
     <tr><th>이전받는 자 (연락처: 각 업체 개인정보 문의 창구)</th><th>국가</th><th>이전 항목</th><th>목적</th><th>보유 기간</th></tr>
     <tr><td>Supabase, Inc. (<a href="https://supabase.com/privacy" target="_blank" rel="noopener">개인정보 문의</a>)</td><td>아일랜드(유럽연합) — 데이터베이스·파일 저장 위치</td><td>제2조의 계정 정보와 서비스 기록 전체, 첨부 파일</td><td>계정 인증, 데이터 저장, 매시간 알림(이메일·브라우저 알림) 발송 작업 실행</td><td>회원 탈퇴 또는 제3조의 보유 기간 종료 시까지</td></tr>
     <tr><td>GitHub, Inc. (<a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">개인정보 문의</a>)</td><td>미국</td><td>접속 정보(IP 주소 등 웹 요청 기록), 하루 한 번 보내는 안내 발송 시 이메일 주소·안내 내용</td><td>웹사이트 호스팅, 하루 한 번 보내는 안내 발송 작업 실행</td><td>처리 후 즉시 삭제(접속 기록은 GitHub 정책에 따름)</td></tr>
+    <tr><td>Cloudflare, Inc. (<a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">개인정보 문의</a>)</td><td>미국 등 세계 각지(접속한 곳과 가까운 서버)</td><td>접속 정보(IP 주소, 브라우저 정보, 요청한 주소)</td><td>사이트 전송·보안, 제재 대상 지역 접속 막기</td><td>Cloudflare 정책에 따름(DATASMITH 는 따로 저장하지 않음)</td></tr>
     <tr><td>Zoho Corporation (<a href="https://www.zoho.com/privacy.html" target="_blank" rel="noopener">개인정보 문의</a>)</td><td>미국</td><td>이메일 주소, 알림 메일의 제목·내용, 회원이 보내는 이력서 메일의 받는 주소·제목·내용·첨부 파일</td><td>서비스 안내·알림 메일 발송, 회원이 요청한 이력서 메일 발송</td><td>발송 기록은 Zoho 정책에 따름</td></tr>
     <tr><td>EmailJS Pte. Ltd. (<a href="https://www.emailjs.com/legal/privacy-policy/" target="_blank" rel="noopener">개인정보 문의</a>)</td><td>싱가포르</td><td>CV 열람 요청 시 받는 사람 이메일 주소와 안내 내용</td><td>열람 요청 안내 메일 발송</td><td>발송 후 EmailJS 정책에 따름</td></tr>
     <tr><td>Translated S.r.l. — MyMemory (<a href="https://translated.com/privacy" target="_blank" rel="noopener">개인정보 문의</a>)</td><td>이탈리아</td><td>번역할 CV 문장(계정 정보 제외)</td><td>CV 영문 자동 번역(이용자가 쓸 때만)</td><td>번역 처리 후 업체 정책에 따름</td></tr>
