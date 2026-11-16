@@ -635,7 +635,7 @@ function howtoClose() { if (!howtoEl) return; const el = howtoEl; howtoEl = null
 function howtoMoved() { if (howtoEl && !howtoT) howtoT = setTimeout(howtoClose, 2600); }
 function howtoShow() {
   if (REC || howtoEl) return; const touch = isTouch();
-  if (!touch) $('#hint').textContent = '방향키로 함께 걷습니다';
+  if (!touch) $('#hint').textContent = '방향키로 함께 걷습니다 · Enter 로 모두에게 말하기';
   try { if (localStorage.getItem(HOWTO_KEY)) return; } catch (e) { }
   const item = (pic, txt) => `<div class="hwItem"><div class="hwPic" aria-hidden="true">${pic}</div><span>${txt}</span></div>`;
   const keys = '<div class="hwKeys"><i class="k1">↑</i><i class="k2">←</i><i class="k3">↓</i><i class="k4">→</i></div>', joyP = '<div class="hwJoy"><i></i></div>', dragP = '<div class="hwDrag"><i></i></div>';
@@ -1122,7 +1122,15 @@ function openChat() {
   if (myPet && myPet.mode !== 'fetch' && myPet.mode !== 'return') { myPet.after = 'talk'; myPet.mode = 'come'; myPet.sitting = false; }
 }
 let chatTo = 'pet';
-document.querySelectorAll('#chatTo button').forEach(b => b.addEventListener('click', () => { chatTo = b.dataset.to; document.querySelectorAll('#chatTo button').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#quick').classList.toggle('hidden', chatTo !== 'pet'); $('#chatIn').placeholder = chatTo === 'pet' ? '하고 싶은 말을 적어 주시길 바랍니다' : '들판에 있는 모두에게 보낼 말'; }));
+function setChatTo(to) { chatTo = to; document.querySelectorAll('#chatTo button').forEach(x => x.setAttribute('aria-pressed', x.dataset.to === to)); $('#quick').classList.toggle('hidden', chatTo !== 'pet'); $('#chatIn').placeholder = chatTo === 'pet' ? '하고 싶은 말을 적어 주시길 바랍니다' : '들판에 있는 모두에게 보낼 말'; }
+document.querySelectorAll('#chatTo button').forEach(b => b.addEventListener('click', () => setChatTo(b.dataset.to)));
+/* Enter 한 번으로 들판의 모두에게 말하기(2026-11-16 대표 지시): 걷는 중에 Enter 를 누르면 대화 창이 「모두에게」로 열리고 바로 적을 수 있습니다. 적는 칸이 비어 있을 때 Enter·Esc 는 창을 닫습니다. */
+addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.isComposing || state !== 'walk') return;
+  const t = e.target, tag = t && t.tagName; if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || tag === 'A') return;
+  if ([...document.querySelectorAll('[role="dialog"], #howto')].some(el => !el.closest('#chat') && el.getClientRects().length)) return;   /* 다른 창이 떠 있으면 그 창이 먼저 */
+  e.preventDefault(); if ($('#chat').classList.contains('hidden')) openChat(); setChatTo('all'); setTimeout(() => { try { $('#chatIn').focus(); } catch (err) { } }, 30);
+});
 function sendChat(text) {
   text = String(text || '').trim().slice(0, 80); if (!text) return;
   if (bad(text)) { toast('들판을 함께 걷는 분들을 위해 욕설·야한 말·비방은 보낼 수 없습니다. 다른 말로 적어 주시길 바랍니다.', 4200); return; }
@@ -1135,7 +1143,7 @@ function sendChat(text) {
 }
 EW.QUICK.forEach(q => { const b = document.createElement('button'); b.className = 'chip'; b.type = 'button'; b.textContent = q; b.onclick = () => sendChat(q); $('#quick').appendChild(b); });
 $('#chatSend').addEventListener('click', () => sendChat($('#chatIn').value));
-$('#chatIn').addEventListener('keydown', e => { if (e.key === 'Enter') sendChat($('#chatIn').value); });
+$('#chatIn').addEventListener('keydown', e => { if (e.isComposing) return; if (e.key === 'Escape' || (e.key === 'Enter' && !$('#chatIn').value.trim())) { $('#chat').classList.add('hidden'); $('#chatIn').blur(); return; } if (e.key === 'Enter') sendChat($('#chatIn').value); });
 $('#chatClose').addEventListener('click', () => $('#chat').classList.add('hidden'));
 $('#lanternBtn').addEventListener('click', () => {
   const t = lastUserText || $('#chatIn').value.trim(); if (!t) { toast('먼저 하고 싶은 말을 보내 주시길 바랍니다.'); return; }

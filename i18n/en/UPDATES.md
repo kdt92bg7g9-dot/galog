@@ -1,3 +1,7 @@
+## v3.53.56 — Press Enter to talk in Everwalk (2026-11-16)
+
+- While walking in Everwalk, press Enter to start talking to everyone in the meadow right away.
+
 ## v3.53.55 — Behind-the-scenes maintenance (2026-11-16)
 
 - We tidied up the tools we use to run the service. Nothing changes on your screens.
