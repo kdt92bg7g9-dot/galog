@@ -118,6 +118,7 @@ a.mt{color:var(--white);text-decoration:underline;text-underline-offset:3px}
       <h2>서비스 설정</h2>
       <label class="sw"><input type="checkbox" id="sOpen"> 들판 열기 (끄면 들어온 사람에게 「잠시 문을 닫았습니다」를 보여 줍니다)</label>
       <label class="sw"><input type="checkbox" id="sTogether"> 함께 걷기 (끄면 각자 혼자 걷습니다)</label>
+      <label class="sw"><input type="checkbox" id="sCare"> 돌봄 기록 열기 (everwalk.app/care — 끄면 이용 권한을 더 이어 주지 않고, 이미 준 권한은 30일 안에 끝납니다)</label>
       <label for="sNotice">첫 화면 안내 (200자 이내, 비우면 보이지 않음)</label>
       <textarea id="sNotice" maxlength="200" style="min-height:70px"></textarea>
       <div class="row"><button class="primary" id="sSave">설정 저장</button></div>
@@ -173,12 +174,13 @@ async function loadSettings(){
   var r = await sb.from('everwalk_settings').select('key,value');
   if(r.error){ say('smsg','설정을 불러오지 못했습니다 — SQL(1141)을 먼저 실행해 주시길 바랍니다.', false); return; }
   var S = {open:true,together:true,notice:''}; (r.data||[]).forEach(function(x){ S[x.key]=x.value; });
-  $('sOpen').checked = S.open !== false; $('sTogether').checked = S.together !== false; $('sNotice').value = typeof S.notice==='string'?S.notice:'';
+  $('sOpen').checked = S.open !== false; $('sTogether').checked = S.together !== false; $('sCare').checked = S.care_open === true; $('sNotice').value = typeof S.notice==='string'?S.notice:'';
 }
 $('sSave').onclick = async function(){
   $('sSave').disabled = true;
   var a = await sb.rpc('everwalk_admin_setting',{p_key:'open',p_value:$('sOpen').checked});
   var b = a.error ? a : await sb.rpc('everwalk_admin_setting',{p_key:'together',p_value:$('sTogether').checked});
+  if(!b.error) b = await sb.rpc('everwalk_admin_setting',{p_key:'care_open',p_value:$('sCare').checked});
   var c = b.error ? b : await sb.rpc('everwalk_admin_setting',{p_key:'notice',p_value:$('sNotice').value.trim().slice(0,200)});
   $('sSave').disabled = false;
   if(c.error){ say('smsg','저장하지 못했습니다 — '+c.error.message, false); return; }

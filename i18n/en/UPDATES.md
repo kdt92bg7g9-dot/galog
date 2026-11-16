@@ -1,3 +1,7 @@
+## v3.53.74 — Admin tidy-up (2026-11-17)
+
+- Tidied an internal admin screen. Nothing changes on your screens.
+
 ## v3.53.73 — Turn an expense into an item (2026-11-17)
 
 - After adding an expense, tap “Add as item” to open the item form with the name, price and date filled in. You can also do it from the expense in the list.
