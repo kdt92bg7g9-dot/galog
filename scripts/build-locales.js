@@ -113,7 +113,7 @@ function lookup(rel, raw) {
   if (ov && typeof ov[raw] === 'string') return ov[raw];   // 파일별 칸은 빈 글자("")도 의도한 번역
   if (d[raw]) return d[raw];
   // 다른 묶음에 같은 원문이 있으면 빌려 씀(공통 낱말)
-  for (const k of ['common', ...Object.keys(dicts)]) if (dicts[k] && dicts[k][raw]) return dicts[k][raw];
+  for (const k of ['common', ...Object.keys(dicts)]) if (dicts[k] && dicts[k][raw] && dicts[k][raw] !== '=') return dicts[k][raw];
   return null;
 }
 function uEsc(t) { return t.replace(/[\u1100-\u11ff\u3130-\u318f\uac00-\ud7a3]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')); }

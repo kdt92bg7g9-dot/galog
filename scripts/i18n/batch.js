@@ -21,7 +21,7 @@ const dicts = files.loadDicts(DIR);
 
 function have(rel, raw) {
   const d = dicts[files.groupOf(rel)] || {};
-  return (d['@' + rel] && typeof d['@' + rel][raw] === 'string') || d[raw] || (dicts.common && dicts.common[raw]);
+  return (d['@' + rel] && typeof d['@' + rel][raw] === 'string') || d[raw] || (dicts.common && dicts.common[raw] && dicts.common[raw] !== '=' ? dicts.common[raw] : '');
 }
 
 if (cmd === 'out') {
