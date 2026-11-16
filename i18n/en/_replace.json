@@ -384,5 +384,15 @@
    "var lab = '「' + x.n + '」 '",
    "var lab = '“' + x.n + '” '"
   ]
+ ],
+ "pet/everwalk/app.js": [
+  [
+   "(P.me && P.me.nick) || '나';",
+   "(P.me && P.me.nick) || 'You';"
+  ],
+  [
+   "P.pet.name || '나')",
+   "P.pet.name || 'me')"
+  ]
  ]
 }
