@@ -750,7 +750,7 @@
   function deepLink() {
     var q; try { q = new URLSearchParams(location.search); } catch (e) { return; }
     var id = q.get('edit'), day = q.get('day') || '', to = q.get('to') || '', del = q.get('del') === '1';
-    if (!id) return;
+    if (!id) { if (/^\d{4}-\d{2}-\d{2}$/.test(day)) { try { history.replaceState(null, '', location.pathname + '?cal=1'); } catch (e) {} goDate(day); } return; }   /* 「내일 일정 뭐야」(2026-11-17): 그날로 바로 */
     try { history.replaceState(null, '', location.pathname + '?cal=1'); } catch (e) {}
     if (/^\d{4}-\d{2}-\d{2}$/.test(day)) goDate(day);
     var n = 0;

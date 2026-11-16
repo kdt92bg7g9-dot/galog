@@ -108,7 +108,17 @@
     [/\b(?:sell|sold|selling|dispose(?:\s+of)?|get\s+rid\s+of|got\s+rid\s+of)\b/i, K(' 처분 ')],
     [/\b(?:edit|fix|correct|change|update)\b/i, K(' 수정 ')],
     [/\b(?:delete|remove|erase)\b/i, K(' 삭제 ')],
-    [/\badd\s+(?:a\s+)?(?:photo|picture|note|receipt)\b/i, K(' 사진 추가 ')]
+    [/\badd\s+(?:a\s+)?(?:photo|picture|note|receipt)\b/i, K(' 사진 추가 ')],
+    // 상황별 한 줄(2026-11-17)
+    [/\b(?:finish|end|done\s+with)\s+(?:my\s+|the\s+)?workout\b|\bworkout\s+(?:done|finished|over)\b/i, K(' 운동 끝 ')],
+    [/\b(?:finish|end)\s+(?:the\s+)?walk\b|\bwalk\s+(?:done|finished|over)\b|\bback\s+from\s+(?:the\s+|a\s+)?walk\b/i, K(' 산책 끝 ')],
+    [/\bdark\s+mode\b/i, K(' 다크 모드 ')], [/\blight\s+mode\b/i, K(' 밝은 화면 ')],
+    [/\b(?:bigger|larger)\s+text\b|\btext\s+(?:bigger|larger)\b/i, K(' 글자 크게 ')], [/\bsmaller\s+text\b|\btext\s+smaller\b/i, K(' 글자 작게 ')],
+    [/\bhow\s+(?:do\s+i|to)\s+use\b|\bwhat\s+can\s+i\s+(?:type|write)\b/i, K(' 어떻게 써 ')],
+    [/\burine\s+(?:ph\s+)?test\b/i, K(' 소변 검사 ')], [/\ballerg(?:y|ic)(?:\s+to)?\b/i, K(' 알레르기 ')],
+    [/\b(?:shared|family|joint)\s+(?:calendar|schedule|events?)\b/i, K(' 공동 일정 ')],
+    [/\b(?:export|download)\b|\bto\s+(?:excel|csv)\b/i, K(' 엑셀 내려받기 ')],
+    [/\b(?:log|sign)\s*out\b/i, K(' 로그아웃 ')], [/\blife\s*events?\b|\benvelope\s+(?:records?|ledger)\b/i, K(' 경조사 ')]
   ];
   var NEG = /\b(didn'?t|did\s+not|skipped|missed|forgot\s+to|no)\b/i;
   var WD = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'], WD_K = '일월화수목금토';
@@ -206,7 +216,7 @@
       .replace(DROP, ' ').replace(/^(diary|journal)\s*[:\-]\s*/i, '');
     return t.replace(/\s+/g, ' ').replace(/^[\s,.\-:]+|[\s,.\-:]+$/g, '').trim();
   }
-  var ACT_EN = { 'walk-start': 'Start walk timer', walk: 'Walk record', water: 'Water intake', meds: 'Medication', food: 'Food & treats', weight: 'Weight', poop: 'Bowel movement', pee: 'Urination',
+  var ACT_EN = { 'walk-start': 'Start walk timer', 'walk-stop': 'Finish walk', utest: 'Urine pH test', allergy: 'Add allergy', walk: 'Walk record', water: 'Water intake', meds: 'Medication', food: 'Food & treats', weight: 'Weight', poop: 'Bowel movement', pee: 'Urination',
     view: 'Open history', vax: 'Vaccination', groom: 'Grooming', visit: 'Vet visit', outing: 'Outing', menu: 'Choose record type', behavior: 'Behavior record' };
   var CAT_EN = { pet: 'Pets', cafe: 'Coffee & snacks', food: 'Food', transport: 'Transport', health: 'Health', leisure: 'Leisure', beauty: 'Clothing & beauty', housing: 'Housing & bills', living: 'Household', education: 'Education', event: 'Gifts', etc: 'Other',
     salary: 'Salary', allowance: 'Allowance', finance: 'Interest & dividends', side: 'Other income' };
@@ -225,8 +235,10 @@
   }
   function labelEn(o, raw, txt) {
     var amt = o.amt ? money(o.amt) : '';
-    if (o.act === 'screen') return 'Open ' + (o.scrname || 'screen');
-    if (o.act === 'rec') return (o.recid === 'latest' ? 'Latest workout' : '\u201c' + String(o.recname || '').slice(0, 24) + '\u201d') + ' · ' + ({ edit: 'edit', del: 'delete', view: 'open', add: 'add details' }[o.recop] || 'open');
+    if (o.act === 'screen') return 'Open ' + (o.scren || o.scrname || 'screen');
+    if (o.act === 'rec') return (o.recid === 'latest' ? 'Latest workout' : '\u201c' + String(o.recname || '').slice(0, 24) + '\u201d') + ' · ' + ({ edit: 'edit', del: 'delete', view: 'open', add: 'add details', done: 'mark done', share: 'plan together', cost: 'add budget line', in: 'stock in', use: 'use stock', waste: 'discard stock', adjust: 'adjust stock' }[o.recop] || 'open');
+    if (o.svc === 'help') return 'How to use the one-line box';
+    if (o.svc === 'set') return o.act === 'theme' ? 'Display · ' + ({ dark: 'dark mode', light: 'light mode', system: 'follow device' }[o.v] || 'mode') : 'Text size · ' + ({ 1: 'normal', 2: 'large', 3: 'extra large' }[o.v] || 'normal');
     switch (o.svc) {
       case 'undo': return o.act === 'edit' ? 'Edit the last record' : 'Undo the last record';
       case 'nav': if (o.scrname) return 'Open ' + o.scrname; if (o.recop) return '\u201c' + String(o.recname || '').slice(0, 24) + '\u201d · ' + ({ move: 'move', dispose: 'dispose', edit: 'edit', add: 'add details', del: 'delete', view: 'open' }[o.recop] || 'open'); return 'Open screen';
@@ -254,7 +266,8 @@
           return o.start ? 'Start today\'s workout' : 'Workout record';
         }
         if (o.act === 'diet') return 'Meal record';
-        if (o.act === 'body') return 'Body stats (weight, composition)';
+        if (o.act === 'body') return o.kg ? 'My weight ' + o.kg + 'kg — body stats' : 'Body stats (weight, composition)';
+        if (o.act === 'finish') return 'Finish current workout';
         return 'Workout';
     }
     return o.label;

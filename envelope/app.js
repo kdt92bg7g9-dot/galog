@@ -113,6 +113,11 @@
       /* 홈 한 줄 「(이름) 고치기·지우기·보기」(2026-11-16): 그 사람의 가장 최근 기록 창을 엽니다(지우기는 그 창에서) */
       window.DS_REC_OPEN = function (op, id, qa) {
         var mine = S.rows.filter(function (x) { return qa && x.person === qa.recname; });
+        if (op === 'view' && qa && qa.recname && mine.length) { try { openPerson(D.key(qa.recname)); return true; } catch (e) {} }   /* 「김민수 기록 보기」「김민수한테 얼마 받았지」: 그 사람의 주고받은 합계·내역 */
+        if (!id && qa && qa.recday && !qa.recname) {   /* 이름 없이 날짜만(「어제 축의금 수정」, 2026-11-17): 그날 기록이 하나면 바로 열고, 여럿이면 장부에서 그날 것을 고르게 합니다 */
+          var dd = S.rows.filter(function (x) { return x.event_date === qa.recday; });
+          if (dd.length === 1) { mine = dd; } else { if (S.tab !== 'book') { S.tab = 'book'; try { render(); } catch (e) {} } toast(dd.length ? qa.recday.slice(5).replace('-', '/') + ' 기록이 ' + dd.length + '건입니다. 고칠 줄을 누르시길 바랍니다' : qa.recday.slice(5).replace('-', '/') + ' 기록이 없습니다'); return true; }
+        }
         var r = (qa && qa.recday && mine.filter(function (x) { return x.event_date === qa.recday; })[0]) || byId(id) || mine[0]; if (!r) return false;
         if (S.tab !== 'book') { S.tab = 'book'; try { render(); } catch (e) {} }
         openEntry(r); return true;

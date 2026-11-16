@@ -291,8 +291,13 @@
     (function w() {
       var p = (S.P || []).length ? byId(id) : null;
       if (!p) { if (++n < 60) return setTimeout(w, 150); return; }
-      S.cur = p.id; S.tab = 'dash'; S.sub = 'task'; render(); window.scrollTo(0, 0);
+      /* 「가을 이사 예산 이사업체 80만원」「가을 이사 함께 계획」(2026-11-17): 예산 칸을 채우거나 함께 계획 칸을 엽니다(저장·초대는 이용자가 누름) */
+      S.cur = p.id; S.tab = 'dash'; S.sub = op === 'cost' ? 'cost' : (op === 'share' && SHARE) ? 'mem' : 'task'; render(); window.scrollTo(0, 0);
+      if (op === 'cost') { var cT = root().querySelector('form[data-form="cost"] input[name=t]'), cA = root().querySelector('form[data-form="cost"] input[name=a]'); if (cT && qa && qa.costt) cT.value = String(qa.costt).slice(0, 120); if (cA && qa && +qa.amt) cA.value = (+qa.amt).toLocaleString('ko-KR'); if (cT) { try { (qa && qa.costt ? cA : cT).focus(); } catch (e) {} } toast('「' + p.title + '」 예산 칸을 채웠습니다. 「더하기」를 누르시길 바랍니다'); return; }
       if (op === 'edit' && !(qa && qa.rectask)) editProj(p);
+      if ((op === 'done' || op === 'archive') && !(qa && qa.rectask)) {   /* 「가을 이사 끝」「가을 이사 보관」: 그 단추를 눈에 띄게(누르기는 이용자) */
+        setTimeout(function () { var sb = root().querySelector('[data-act="status"][data-v="' + (op === 'done' ? 'done' : 'archived') + '"]'); if (sb) { try { sb.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} sb.style.outline = '2px solid var(--u-acc)'; } toast(sb ? '「' + sb.textContent + '」을 누르시길 바랍니다' : '계획 목록에서 바꿀 수 있습니다'); }, 120);
+      }
       if (qa && qa.rectask) {   /* 할 일 하나(2026-11-17): 그 줄로 가서 눈에 띄게 — 완료는 왼쪽 네모, 지우기는 휴지통을 이용자가 누름 */
         setTimeout(function () { var b = root().querySelector('[data-id="' + qa.rectask + '"]'); var li = b && b.closest('li'); if (!li) return; try { li.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} li.style.outline = '2px solid var(--u-acc)'; li.style.borderRadius = '10px'; setTimeout(function () { li.style.outline = ''; }, 4000);
           toast(op === 'done' ? '「' + (qa.recname || '') + '」 왼쪽 네모를 누르면 마친 할 일이 됩니다' : op === 'del' ? '「' + (qa.recname || '') + '」 오른쪽 지우기를 누르시길 바랍니다' : '「' + (qa.recname || '') + '」 할 일입니다'); }, 120);

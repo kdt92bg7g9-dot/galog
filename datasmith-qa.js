@@ -50,7 +50,7 @@
   }
   /* 이미 아는 낱말(분류에 쓰는 모든 낱말)은 오타로 고치지 않습니다 — 「주유」를 「우유」로 바꾸는 식의 잘못 고침 방지(v3.50.0) */
   /* 그대로 두는 낱말(고칠 대상도 아니고, 다른 낱말로 고치지도 않음) — 「배달」→「매달」, 「사기」→「사과」, 「보리」→「보기」 같은 잘못 고침 방지 */
-  var KEEP = ['이전', '주사', '백일해', '출산', '출생', '육아', '아기', '예방', '신고', '준비', '계획', '계획서', '배달', '배송', '택배', '발달', '매장', '매일', '피곤', '배당', '계단', '개발', '대출', '매출', '택시', '배터리', '배추', '배우', '배구', '개업', '계약', '세탁', '미팅', '회의', '회식', '일정', '이번', '내일', '모레', '주말', '청소', '장보기', '편의점', '관리비', '보험료', '수리', '안경', '우유', '라면', '김밥', '사기', '사러', '사옴', '샀음', '가기', '하기', '보기', '먹기', '찾기', '넣기', '빼기', '쓰기', '읽기', '두부'];
+  var KEEP = ['해지', '의자', '해약', '취소', '공유', '초대', '입고', '출고', '폐기', '사용', '소진', '알러지', '알레르기', '검사', '고정비', '엑셀', '주소록', '번역', '영어', '영문', '청첩장', '공동', '이전', '주사', '백일해', '출산', '출생', '육아', '아기', '예방', '신고', '준비', '계획', '계획서', '배달', '배송', '택배', '발달', '매장', '매일', '피곤', '배당', '계단', '개발', '대출', '매출', '택시', '배터리', '배추', '배우', '배구', '개업', '계약', '세탁', '미팅', '회의', '회식', '일정', '이번', '내일', '모레', '주말', '청소', '장보기', '편의점', '관리비', '보험료', '수리', '안경', '우유', '라면', '김밥', '사기', '사러', '사옴', '샀음', '가기', '하기', '보기', '먹기', '찾기', '넣기', '빼기', '쓰기', '읽기', '두부'];
   var KNOWN = null;
   function known() {
     if (KNOWN) return KNOWN; KNOWN = {};
@@ -139,6 +139,7 @@
     if ((m = /(\d+)\s*(분|시간)\s*(뒤|후|있다가)/.exec(t))) { d = new Date(now.getTime() + parseInt(m[1], 10) * (m[2] === '분' ? 60000 : 3600000)); rel = true; raw.push(m[0]); return { at: d, day: ymd(d), rel: true, future: true, raw: raw }; }
     if ((m = /(오늘|내일|모레|글피)/.exec(t))) { d.setDate(d.getDate() + { 오늘: 0, 내일: 1, 모레: 2, 글피: 3 }[m[1]]); dayHit = m[1] !== '오늘'; raw.push(m[0]); }
     else if ((m = /(\d+)\s*일\s*(뒤|후)/.exec(t))) { d.setDate(d.getDate() + parseInt(m[1], 10)); dayHit = true; raw.push(m[0]); }
+    else if ((m = /(다음\s*달|담달|이번\s*달)\s*(\d{1,2})\s*일/.exec(t))) { d = new Date(now.getFullYear(), now.getMonth() + (/이번/.test(m[1]) ? 0 : 1), parseInt(m[2], 10)); dayHit = true; raw.push(m[0]); }
     else if ((m = /(\d{1,2})\s*월\s*(\d{1,2})\s*일/.exec(t)) || (m = /(?:^|\s)(\d{1,2})\/(\d{1,2})(?:\s|$)/.exec(t))) { d = new Date(now.getFullYear(), parseInt(m[1], 10) - 1, parseInt(m[2], 10)); if (d < new Date(now.getFullYear(), now.getMonth(), now.getDate())) d.setFullYear(d.getFullYear() + 1); dayHit = true; raw.push(m[0]); }
     else if ((m = /(다음\s*주|담주|이번\s*주)?\s*([일월화수목금토])요일/.exec(t))) {
       var w = WD.indexOf(m[2]), add;
@@ -161,9 +162,11 @@
      · 내가 적은 기록의 이름(가계부 물건·경조사 사람·매출 거래처/품목/고정비/분류·계획서 계획·반려동물 약/접종)과
        「처분·고치기·지우기·덧붙이기·보기」 같은 말이 함께 오면, 그 기록의 그 화면으로 바로 갑니다(저장은 그 화면에서 이용자가 누름).
      · 이름 목록은 이 기기에만 둡니다(ds.idx.v1 — 서버 표는 본인이 볼 수 있는 줄의 이름·번호만, 10분마다 새로 읽음). */
-  var REC_OP = [['done', /완료|끝났|끝냄|끝냈|마쳤|마침|다\s*했|했음|했어|체크/], ['move', /옮겨|옮기|미뤄|미루|당겨|당기|연기해|날짜\s*(?:바꾸|바꿔|변경)/], ['dispose', /처분|팔[아았려기고]|판매|매각|중고|버리|버림|버렸|폐기|내놓|정리\s*(?:하|할|해)/], ['del', /삭제|지우|지워|없애|빼\s*줘/], ['edit', /수정|고치|고쳐|바꾸|바꿔|변경|편집|정정|틀렸|잘못/],
-    ['add', /추가|덧붙|더하|더해|붙여|붙이|넣어|사진|첨부|메모\s*(?:추가|남기|달)|할\s*일/], ['view', /보기|보여|열기|열어|확인|내역|상세|어디/]];
-  var REC_OPL = { done: '마친 할 일로 표시', move: '날짜 옮기기', dispose: '처분하기', del: '지우기', edit: '고치기', add: '덧붙이기', view: '열기' };
+  var REC_OP = [['done', /완료|끝났|끝냄|끝냈|끝남|끝$|마쳤|마침|다\s*했|했음|했어|체크/], ['archive', /보관/], ['move', /옮겨|옮기|미뤄|미루|당겨|당기|연기해|날짜\s*(?:바꾸|바꿔|변경)/], ['dispose', /처분|팔[아았려기고]|판매|매각|중고|버리|버림|버렸|폐기|내놓|정리\s*(?:하|할|해)/], ['del', /삭제|지우|지워|없애|빼\s*줘/], ['edit', /수정|고치|고쳐|바꾸|바꿔|변경|편집|정정|틀렸|잘못/],
+    ['share', /함께\s*(?:계획|하기|보기|쓰기)|같이\s*(?:계획|하기)|공유|초대/],
+    ['add', /추가|덧붙|더하|더해|붙여|붙이|넣어|사진|첨부|메모\s*(?:추가|남기|달)|할\s*일/], ['view', /보기|보여|열기|열어|확인|내역|상세|어디|얼마\s*(?:받|냈|줬|했|보냈)/],
+    ['cost', /예산|비용|금액|\d\s*만?\s*원/], ['pay', /받았|받음|입금|들어왔|줬음|보냈음|갚|지급|송금/], ['stock', /입고|들어왔|들어옴|채워|채움|출고|사용|썼|씀|소진|폐기|버림|버렸|재고\s*(?:조정|실사|맞추)/]];   /* cost: 계획의 예산 줄 · stock: 매출·손익 품목의 입고·사용·폐기·조정(2026-11-17) */
+  var REC_OPL = { done: '마친 할 일로 표시', move: '날짜 옮기기', dispose: '처분하기', del: '지우기', edit: '고치기', add: '덧붙이기', view: '열기', share: '함께 계획하기', archive: '보관하기', pay: '받을 돈·줄 돈 정리', cost: '예산 줄 더하기', in: '입고', use: '사용', waste: '폐기', adjust: '재고 맞추기' };
   function recItems() {
     var out = [], uid = (H().uid) || '';
     try {   /* 가계부 물건(Asset 이 이 기기에 둔 목록) */
@@ -224,12 +227,12 @@
     [/연동|함께\s*쓰기|통합\s*관리|가족\s*계정|계정\s*연결/, '/account.html#share', '함께 쓰기(연동)'], [/마케팅|광고\s*수신/, '/account.html#mkt-card', '마케팅 정보 수신'],
     [/친구\s*초대|추천\s*코드|초대\s*코드/, '/account.html#ref-card', '친구 초대'], [/백업|복원|전체\s*내려받|모든\s*기록\s*(?:내려|다운)/, '/account.html#backup-card', '통합 백업·복원'],
     [/로그인\s*연동|구글\s*로그인|연동된\s*로그인/, '/account.html#idn-card', '연동된 로그인'], [/2\s*단계|이중\s*인증/, '/account.html#mfa-card', '2단계 인증'],
-    [/튜토리얼|처음\s*안내|사용\s*안내\s*다시/, '/account.html#tut-card', '튜토리얼'], [/내\s*계정|계정\s*설정/, '/account.html', '내 계정'],
+    [/로그\s*아웃/, '/account.html#pw-card', '로그아웃(비밀번호 변경 칸 아래)'], [/튜토리얼|처음\s*안내|사용\s*안내\s*다시/, '/account.html#tut-card', '튜토리얼'], [/내\s*계정|계정\s*설정/, '/account.html', '내 계정'],
     [/이용\s*약관/, '/policies/terms.html', '이용약관'], [/개인\s*정보\s*처리\s*방침|처리\s*방침/, '/policies/privacy.html', '개인정보 처리방침'],
     [/커뮤니티\s*정책|커뮤니티\s*규칙/, '/policies/community.html', '커뮤니티 정책'], [/업데이트\s*소식|버전\s*(?:관리|기록)|새\s*기능/, '/version.html', '업데이트 소식'],
     [/문의|고객\s*센터|건의|불편\s*신고/, '/support.html', '문의하기'], [/둘러보기|체험해\s*보기/, '/try.html', '둘러보기'],
     [/캘린더|달력/, '/?cal=1', '캘린더'], [/메모지|메모판/, '/diary/?tab=memo', '메모지'], [/상점|크레딧/, '/workshop/?tab=shop', '크레딧·상점'],
-    [/공방\s*(?:꾸미|열|가|보)|내\s*공방|이웃\s*공방/, '/workshop/', '내 공방'], [/커뮤니티/, '/community/', '커뮤니티'], [/가족\s*공간/, '/family/', '가족 공간'], [/올해의\s*기록|한\s*해\s*돌아/, '/year/', '올해의 기록'],
+    [/메모(?:지|판|장)?\s*(?:지우|삭제|보기|보여|확인|정리|목록)/, '/diary/?tab=memo', '메모지'], [/공방\s*(?:꾸미|열|가|보|이웃|방문|구경)|내\s*공방|이웃\s*공방/, '/workshop/', '내 공방'], [/커뮤니티/, '/community/', '커뮤니티'], [/가족\s*공간/, '/family/', '가족 공간'], [/올해의\s*기록|한\s*해\s*돌아/, '/year/', '올해의 기록'],
     /* 가계부(Asset) */
     [/예산\s*(?:얼마|남|현황|확인)|얼마\s*(?:남았|썼)|이번\s*달\s*(?:지출|쓴\s*돈)/, '/asset/book/', '이번 달 가계부'], [/(?:가계부\s*)?예산\s*(?:정|설정|바꾸|수정|보|짜)|(?:한\s*달|월)\s*예산/, '/asset/book/?budget=1', '가계부 예산 정하기'], [/가계부\s*(?:엑셀|내보내|다운)/, '/asset/book/', '가계부 엑셀 받기'],
     [/(?:물건|자산)\s*(?:여러\s*개?|한꺼번에?|일괄)\s*(?:등록|적)|여러\s*(?:개의\s*)?물건/, '/asset/assets/bulk/', '물건 여러 개 등록'], [/(?:물건|자산)\s*일괄\s*(?:수정|고치)/, '/asset/assets/bulk-edit/', '물건 한꺼번에 고치기'],
@@ -244,7 +247,7 @@
     /* 이력서(CV) */
     [/(?:이력서\s*)?(?:보기|열람|공유)\s*코드|이력서\s*(?:공유|보내)/, 'cv:codes', '이력서 보기 코드'], [/(?:이력서\s*)?조회\s*기록|누가.{0,8}(?:봤|열어|읽었)/, 'cv:logs', '이력서 조회 기록'],
     [/정보\s*요청/, 'cv:inforeq', '정보 요청'], [/이력서\s*(?:파일|한\s*번에|일괄)|가진\s*이력서/, 'cv:bulk', '가진 이력서로 한 번에'],
-    [/이력서\s*(?:섹션|구성|항목\s*관리)/, 'cv:sections', '이력서 섹션 구성'], [/이력서\s*프로필|(?:이력서\s*)?(?:연락처|자기\s*소개)\s*(?:수정|고치|바꾸)/, 'cv:profile', '이력서 프로필'],
+    [/이력서\s*(?:섹션|구성|항목\s*관리)/, 'cv:sections', '이력서 섹션 구성'], [/이력서\s*(?:사진|프로필\s*사진)|이력서\s*프로필|(?:이력서\s*)?(?:연락처|자기\s*소개)\s*(?:수정|고치|바꾸)/, 'cv:profile', '이력서 프로필'],
     [/이력서\s*설정/, 'cv:settings', '이력서 설정'],
     /* 운동(Workout) */
     [/식단|식사\s*(?:기록|적)|먹은\s*(?:것|거)\s*(?:기록|적)/, 'workout:diet', '식단'], [/운동\s*파티|함께\s*운동|같이\s*운동/, 'workout:party', '함께 운동'],
@@ -272,6 +275,90 @@
     var c = BCAT.filter(function (x) { return x[1].test(t.replace(/예산/g, '')); })[0]; if (!c) return null;
     return { svc: 'nav', href: '/asset/book/?budget=1&cat=' + c[0] + '&amt=' + amt, conf: 3, t: t, scrname: '가계부 예산', label: '가계부 · ' + BCAT_KO[c[0]] + ' 한 달 예산 ' + amt.toLocaleString('ko-KR') + '원으로 정하기' };
   }
+  /* ---------- 상황별 한 줄(2026-11-17 대표 지시 「서비스 안에서 생길 수 있는 모든 상황을 한 줄로」 — docs/ONELINE-SCENARIOS.md) ----------
+     기록 적기·내 기록 찾아가기·화면 찾아가기로 풀리지 않던 상황을 하나씩 여기서 받습니다. 칸만 채우고 저장은 그 화면에서 이용자가 누릅니다 */
+  function scenHit(t, amt, W, names) {
+    var nameless = t.replace(/\s+/g, ''), m;
+    function nav(href, lab) { return { svc: 'nav', href: href, conf: 2, label: lab, scrname: lab }; }
+    function scr(svc, sc, lab, extra) { return Object.assign({ svc: svc, act: 'screen', scr: sc, conf: 2, label: lab, scrname: lab }, extra || {}); }
+    /* 화면 모양(이 기기에만 저장되는 보기 설정 — 기록은 건드리지 않음): 바로 바꿉니다 */
+    if (/다크\s*모드|어두운\s*(?:화면|모드)|검은\s*화면|밤\s*모드|라이트\s*모드|밝은\s*(?:화면|모드)|흰\s*화면|시스템\s*모드/.test(t) && !amt) {
+      var off = /끄|꺼|해제|그만/.test(t), dk = /다크|어두운|검은|밤/.test(t), th = /시스템/.test(t) ? 'system' : (dk !== off) ? 'dark' : 'light';
+      return { svc: 'set', act: 'theme', v: th, conf: 2, label: '화면 모양 · ' + { dark: '어두운 화면', light: '밝은 화면', system: '기기 설정 따르기' }[th] + '으로 바꾸기' };
+    }
+    if (/(?:글자|글씨)\s*(?:를\s*)?(?:더\s*)?(?:크게|키워|키우|작게|줄여|줄이|보통|원래)/.test(t) && !amt) {
+      var cur = '1'; try { cur = (window.DS_THEME && DS_THEME.fontSize && DS_THEME.fontSize()) || '1'; } catch (e) {}
+      var fv = /보통|원래/.test(t) ? '1' : /작게|줄여|줄이/.test(t) ? String(Math.max(1, +cur - 1)) : /아주|많이|더/.test(t) ? '3' : String(Math.min(3, +cur + 1));
+      return { svc: 'set', act: 'font', v: fv, conf: 2, label: '글자를 ' + { 1: '보통 크기로', 2: '크게', 3: '아주 크게' }[fv] + ' 바꾸기' };
+    }
+    /* 반려동물 약 이름 + 먹임(「넥스가드 먹임」): 약 기록으로 */
+    if (/먹였|먹임|먹여|투약|줬|주었|발랐|뿌렸|급여|넣었|넣어\s*줌/.test(t)) {
+      var md = recItems().filter(function (x) { return x.s === 'pet' && x.view === 'meds' && String(x.n).length >= 2 && t.indexOf(x.n) >= 0; })[0];
+      if (md) { var mp = names.filter(function (n) { return t.indexOf(n) >= 0; })[0] || ''; return { svc: 'pet', act: 'meds', pet: mp, conf: 2, label: (mp ? mp + ' · ' : '') + '약 기록 · 「' + md.n + '」 — 약 화면에서 「먹였습니다」를 누르시길 바랍니다' }; }
+    }
+    /* 그날 일정 보기 */
+    if ((/일정\s*(?:뭐|뭐야|뭐\s*있|있어|있나|있니|보여|알려)|무슨\s*일정|일정이\s*(?:뭐|있)/.test(t) || (/일정\s*(?:확인|보기)/.test(t) && /오늘|내일|모레|이번\s*주|다음\s*주|요일|\d\s*일/.test(t))) && !amt) {
+      var cd = (W && W.day) || recDay(t) || ymd(new Date());
+      return nav('/?cal=1&day=' + cd, '캘린더 · ' + cd.slice(5).replace('-', '/') + ' 일정 보기');
+    }
+    /* 홈 안의 칸(기록 챌린지·이어서 하기·서비스를 넘나드는 발견) */
+    if (/챌린지/.test(t) && !amt) return { svc: 'fold', v: 'ds-chal', conf: 2, label: '기록 챌린지 보기' };
+    if (/이어서\s*(?:하기|쓰기|적기)/.test(t) && !amt) return { svc: 'fold', v: 'ds-resume', conf: 2, label: '이어서 하기 보기' };
+    /* 적는 방법 묻기: 카드 문자·사진·음성 */
+    if (/카드\s*(?:승인\s*)?문자|문자\s*붙여/.test(t) && !amt) return { svc: 'tip', conf: 2, label: '카드 문자 적는 법', tip: '카드 승인 문자를 이 칸에 그대로 붙여 넣으면 가계부 지출로 읽습니다. 여러 건도 한 번에 됩니다.' };
+    if (/^(?:영수증|사진으로\s*(?:기록|적|입력)|사진\s*(?:찍어|읽어))/.test(t.trim()) && !amt) return { svc: 'tip', conf: 2, label: '사진으로 적기', tip: '사진으로 적기는 지원하지 않습니다. 「점심 9000원」처럼 내용과 금액을 한 줄로 적으시길 바랍니다.' };
+    if (/음성|말로\s*(?:기록|적|입력)|마이크/.test(t) && !amt) return { svc: 'tip', conf: 2, label: '말로 적기', tip: '입력칸 옆의 마이크 단추를 누르고 말하면 글자로 바꿔 칸에 넣습니다.' };
+    /* 사용법 */
+    if (/어떻게\s*(?:써|쓰|적|기록|사용)|사용\s*법|쓰는\s*법|명령어|도움말|뭐라고\s*(?:적|써)/.test(t) && !amt) return { svc: 'help', conf: 2, label: '한 줄 기록 사용법 열기' };
+    /* 함께 보기·공동 일정 */
+    if (/가계부.{0,8}(?:가족|함께|같이|공유|보여\s*주)/.test(t) && !amt) return nav('/asset/book/?share=1', '가계부 함께 보기');
+    if (/(?:공동|가족|함께|같이)\s*(?:보는\s*)?(?:일정|캘린더|달력)/.test(t) && !amt) return nav('/family/', '가족 공간 · 함께 보는 일정');
+    /* 구독·정기 결제 해지 → 고정 지출 */
+    if (/구독|정기\s*결제|자동\s*결제/.test(t) && /해지|취소|그만|끊|끝|해약|정리/.test(t) && !/플랜|DATASMITH|데이터\s*스미스|이용권/i.test(t)) return nav('/asset/', '가계부 · 고정 지출(구독) — 해지한 것은 그 물건에서 고정비를 끄시길 바랍니다');
+    /* 운동 끝 */
+    if (/(?:운동|헬스|러닝|달리기|세트|루틴).{0,4}(?:끝|종료|마침|마쳤|완료|다\s*했|그만)/.test(t) && !/\d/.test(t)) return { svc: 'workout', act: 'finish', conf: 2, label: '지금 하는 운동 마치기' };
+    /* 사람 몸무게(반려동물 이름·반려동물 낱말이 없을 때) */
+    if ((m = /^(?:내\s*|나\s*)?(?:체중|몸무게)\s*(\d+(?:\.\d+)?)\s*(?:kg|킬로|키로)?\s*$|^(\d+(?:\.\d+)?)\s*(?:kg|킬로|키로)\s*(?:체중|몸무게)?\s*(?:쟀음|잼|나옴|됐음|찍음)?$/i.exec(t.trim())) && !PET_STRONG.test(t) && !names.some(function (n) { return t.indexOf(n) >= 0; })) {
+      var kgv = m[1] || m[2], wb = { svc: 'workout', act: 'body', kg: kgv, conf: 2, label: '내 몸무게 ' + kgv + 'kg — 운동의 신체 정보 칸을 채웁니다' };
+      if (!names.length) return wb;
+      return { list: [wb, { svc: 'pet', act: 'weight', pet: '', num: kgv, unit: 'kg', conf: 2, label: '반려동물 몸무게 ' + kgv + 'kg' }], ambiguous: true, q: '누구의 몸무게입니까?' };
+    }
+    /* 경조사 초대·청첩장(앞으로 갈 일): 보낼 기록으로, 이름·날짜를 채움 */
+    if (ENV.test(t) && /초대|청첩장\s*(?:받|옴|왔)|예정|갈\s*(?:거|것)|가야/.test(t)) {
+      var iw = t.replace(/다음\s*달|담달|이번\s*달|\d{1,2}\s*월|\d{1,2}\s*일|\d[\d,]*\s*만?\s*원|오늘|내일|모레|다음\s*주|이번\s*주|[일월화수목금토]요일/g, ' ').replace(/축의금|부의금|조의금|결혼식|장례식?|조문|돌잔치|경조사|청첩장|부조|초대\s*받[았음은]*|초대|받았음|받음|받았다|왔음|옴|예정|갈\s*(?:거|것)|가야\s*함?|에|님|씨|의/g, ' ').replace(/\s+/g, ' ').trim();
+      var iwho = /^[가-힣○△]{2,4}$/.test(iw) ? iw : '';
+      return { svc: 'envelope', act: 'recout', amt: amt, who: iwho, date: W && W.day ? W.day : null, conf: 2, label: '보낼 경조사 · ' + (iwho || '이름은 직접') + (W && W.day ? ' · ' + W.day.slice(5).replace('-', '/') : '') + ' — 기록 칸을 채웁니다' };
+    }
+    /* 경조사 주소록에 사람 추가 */
+    if ((m = /(?:주소록에?\s*)?사람\s*(?:추가|등록)\s*([가-힣]{2,4})$|^([가-힣]{2,4})\s*(?:님\s*)?(?:주소록에?|경조사\s*주소록에?)\s*(?:추가|등록|넣어)/.exec(t.trim()))) return scr('envelope', 'ab>abadd', '경조사 주소록 · 「' + (m[1] || m[2]) + '」 추가', { fill: { '[data-f="name"]': m[1] || m[2] } });
+    /* 내려받기(엑셀·CSV) */
+    if (/엑셀|csv|내려\s*받|다운\s*로드|파일로\s*(?:받|저장)/i.test(t) && !/불러|가져|올리/.test(t)) {
+      if (/경조사|축의|부의|조의/.test(t)) return scr('envelope', 'set>csvexp', '경조사 장부 엑셀(CSV) 내려받기', { scren: 'life events export (CSV)', scrnote: '경조사 장부를 엑셀(CSV) 파일로 내려받았습니다.' });
+      if (/매출|손익|사업|장사|가게/.test(t)) return scr('business', 'rep', '매출·손익 보고서', { scren: 'sales report', scrnote: '보고서를 열었습니다. 「엑셀(CSV)」을 누르면 내려받습니다.' });
+      if (/가계부|자산|물건|지출|수입|모든\s*기록|전체/.test(t)) return nav('/account.html#backup-card', '통합 백업 · 내 기록 내려받기');
+    }
+    /* 고정비 추가: 가게 고정비(매출·손익을 쓰는 회원)와 내 고정 지출(가계부 매달 반복) */
+    if (/고정비|매달\s*나가는/.test(t) && amt) {
+      var fn = strip(t, moneyM(t).raw).replace(/고정비|매달\s*나가는\s*돈?|추가|등록|넣어\s*줘?|매달|매월/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
+      var fa = { svc: 'asset', act: 'expense', amt: amt, cat: ((CAT.filter(function (x) { return x[1].test(fn); })[0]) || ['housing'])[0], memo: fn, rep: 12, conf: 2, label: '내 고정 지출 ' + amt.toLocaleString('ko-KR') + '원' + (fn ? ' · ' + fn : '') + ' — 매달 12번, 가계부 칸을 채웁니다' };
+      var bz = false; try { bz = !!((window.DS_HOME || {}).access || {}).business; } catch (e) {}
+      if (!bz) return fa;
+      return { list: [scr('business', 'fix', '가게 고정비 · ' + (fn || '이름은 직접') + ' ' + amt.toLocaleString('ko-KR') + '원 — 고정비 칸을 채웁니다', { fill: { '#f-name': fn, '#f-amt': amt.toLocaleString('ko-KR') }, scren: 'business fixed cost', scrnote: '고정비 칸을 채웠습니다. 항목을 고르고 「등록」을 누르시길 바랍니다.' }), fa], ambiguous: true, q: '가게 고정비입니까, 내 고정 지출입니까?' };
+    }
+    /* 새 계획 만들기(종류별 틀) */
+    if ((m = /(여행|이사|출산|이직|취업|결혼|웨딩)\s*(?:준비\s*)?(?:계획서?|플랜|준비)\s*(?:새로\s*)?(?:만들|시작|세우|짜|쓰|작성)/.exec(t)) || /(?:새|새로운)\s*계획(?:서)?\s*(?:만들|시작|세우|짜|쓰)/.test(t.trim())) {
+      var kk = m ? ({ 여행: 'trip', 이사: 'move', 출산: 'baby', 이직: 'job', 취업: 'job', 결혼: 'wedding', 웨딩: 'wedding' })[m[1]] : '';
+      return scr('project', kk ? '>tpl=' + kk : 'prep', '계획서 · ' + (m ? m[1] + ' ' : '새 ') + '계획 만들기', { scrnote: '계획 틀을 열었습니다. 이름과 날짜를 적고 만드시길 바랍니다.' });
+    }
+    if (/(?:함께|같이)\s*계획|계획.{0,4}(?:초대|공유)/.test(t)) return scr('project', 'hub', '계획 목록 — 계획을 열고 「함께 계획하기」를 누르시길 바랍니다');
+    /* 반려동물 기록 공유(「보리 기록 공유」「보리 병원에 보여 주기」) */
+    if (names.some(function (n) { return t.indexOf(n) >= 0; }) && /공유|함께\s*보|보여\s*주/.test(t) && !amt) return scr('pet', 'share', '반려동물 기록 공유');
+    /* 반려동물 지우기(프로필 맨 아래) · 이력서 영어로 */
+    if (/(?:반려\s*동물|펫|강아지|고양이)\s*(?:프로필\s*)?(?:지우|삭제|없애)/.test(t)) return scr('pet', 'profile', '반려동물 프로필 — 지우기는 프로필 맨 아래에 있습니다');
+    if (/이력서.{0,6}(?:영어|영문|번역|english)/i.test(t)) return scr('cv', 'profile', '이력서 프로필 · 번역본(영어)');
+    if (/이력서.{0,8}(?:보내|공유|전달|메일|링크)/.test(t)) return scr('cv', 'codes', '이력서 보기 코드 — 코드를 만들어 보내시길 바랍니다');
+    return null;
+  }
   function screenHit(t0, raw) {
     var t = t0 + ' ' + (raw || '');   /* 고쳐 읽기 전 원문도 함께 봅니다(「누가」를 「나가」로 고쳐 읽는 경우 등) */
     if (/\d/.test(t0.replace(/2\s*단계|\d{1,2}\s*월\s*\d{1,2}\s*일/g, '')) && !/설정|목표|예산/.test(t0)) return null;   /* 금액·숫자가 있으면 기록 적기 쪽 */
@@ -298,6 +385,8 @@
     if (!best) {   /* 이름이 없어도: 「오늘 운동 고치기」「방금 운동 기록 지워」 → 가장 최근 운동 기록 */
       var wop = /수정|고치|고쳐|바꾸|바꿔|삭제|지우|지워/.exec(t);
       if (wop && /운동|헬스|러닝|달리기|수영|등산|요가|필라테스|세트/.test(t) && !/\d\s*(?:kg|회|세트|km|분)/i.test(t)) { var wd = /삭제|지우|지워/.test(t) ? 'del' : 'edit'; var wday = recDay(t); return { svc: 'workout', act: 'rec', recop: wd, recid: 'latest', recday: /오늘/.test(t) || !wday ? (/오늘/.test(t) ? wday : '') : wday, recname: '최근 운동', conf: 3, t: t, label: (wday && !/오늘/.test(t) ? wday.slice(5).replace('-', '/') + ' ' : /오늘/.test(t) ? '오늘 ' : '가장 최근 ') + '운동 기록 ' + REC_OPL[wd] }; }
+      var eday = recDay(t);
+      if (wop && eday && /경조사|축의|부의|조의|조문|돌잔치/.test(t)) return { svc: 'envelope', act: 'rec', recop: /삭제|지우|지워/.test(t) ? 'del' : 'edit', recid: '', recname: '', recday: eday, conf: 3, t: t, label: eday.slice(5).replace('-', '/') + ' 경조사 기록 ' + (/삭제|지우|지워/.test(t) ? '지우기' : '고치기') + ' — 그날 기록을 엽니다' };
       if (wop && !/\d/.test(t)) {   /* 「가계부 고치기」「경조사 기록 수정」처럼 서비스 이름 + 고치기: 고치고 지울 수 있는 목록 화면으로 */
         var lv = /가계부|지출|수입|쓴\s*돈/.test(t) ? ['/asset/book/', '가계부 기록'] : /경조사|축의|부의|조의/.test(t) ? ['/envelope/', '경조사 장부'] : /매출|손익|비용|원가/.test(t) ? ['/business/', '매출·손익 내역'] : /계획/.test(t) ? ['/project/', '계획서'] : null;
         if (lv) return { svc: 'nav', href: lv[0], conf: 2, t: t, recop: 'edit', recname: lv[1], label: lv[1] + ' 열기 — 줄마다 고치기·지우기가 있습니다' };
@@ -306,9 +395,22 @@
     }
     var x = best.x, rest = nt.replace(String(x.n).toLowerCase().replace(/\s+/g, ''), ' ');
     var op = (REC_OP.filter(function (o) { return o[1].test(rest); })[0] || ops[0])[0];
+    if (x.s === 'business' && x.t === 'item') {   /* 「원두 2kg 입고」「원두 3개 사용」: 그 품목의 재고 움직임 창(수량을 채움) */
+      var sk = /재고\s*(?:조정|실사|맞추)/.test(t) ? 'adjust' : /폐기|버림|버렸|상해/.test(t) ? 'waste' : /입고|들어왔|들어옴|채워|채움|받았/.test(t) ? 'in' : /출고|사용|썼|씀|소진/.test(t) && !/\d\s*만?\s*원/.test(t) ? 'use' : '';
+      if (sk) { var qm = /(\d+(?:\.\d+)?)\s*(?:kg|g|개|박스|봉|병|팩|l|리터|ml|키로|킬로|장|묶음|ea)?/i.exec(rest.replace(/\d+\s*만?\s*원/g, ' ')); return { svc: 'business', act: 'rec', rect: 'item', recop: sk, recid: x.id, recname: x.n, qty: qm ? +qm[1] : 0, conf: 3, t: t, label: '「' + x.n + '」 ' + REC_OPL[sk] + (qm ? ' ' + qm[0].trim() : '') + ' — 창을 열고 수량을 채웁니다' }; }
+    }
+    if (op === 'pay' || (x.s === 'business' && x.t === 'partner' && /받았|받음|입금|줬음|보냈음|갚|지급|송금/.test(rest))) {   /* 「동네 꽃집 20만원 받음」: 그 거래처의 받을 돈·줄 돈 창 */
+      if (x.s === 'business' && x.t === 'partner') return { svc: 'business', act: 'rec', rect: 'partner', recop: 'edit', recid: x.id, recname: x.n, conf: 3, t: t, label: '「' + x.n + '」 받을 돈·줄 돈 — 거래처 창을 엽니다(받은 날·금액은 그 창에서 적습니다)' };
+      return null;
+    }
+    if (op === 'stock') return null;
+    if (op === 'archive' && x.s !== 'project') return null;
+    if (op === 'cost' && x.s !== 'project') return null;
+    if (op === 'share' && x.s !== 'project') return null;   /* 「김민수 결혼식 초대받음」은 경조사 기록 열기가 아니라 새로 적기(상황별 한 줄) */
+    if (op === 'cost') { var cm = moneyM(t), ct = rest.replace(/예산|비용|금액|더하기|추가|넣어\s*줘?|\d[\d,]*\s*만?\s*원|\d[\d,]*/g, ' ').replace(/\s+/g, ' ').trim(); return { svc: 'project', act: 'rec', recop: 'cost', recid: x.id, recname: x.n, costt: ct.slice(0, 120), amt: cm.v || 0, conf: 3, t: t, label: '「' + x.n + '」 예산 · ' + (ct || '항목') + (cm.v ? ' ' + cm.v.toLocaleString('ko-KR') + '원' : '') + ' — 예산 칸을 채웁니다' }; }
     if (x.s !== 'asset' && op === 'dispose') op = 'edit';
     if (x.s !== 'cal' && op === 'move') op = 'edit';
-    if (op === 'done' && x.s !== 'ptask') return null;   /* 「완료·했음」은 계획의 할 일에만 */
+    if (op === 'done' && x.s !== 'ptask' && x.s !== 'project') return null;   /* 「완료·했음」은 계획의 할 일에만 */
     if (op === 'add' && (x.s === 'envelope' || x.s === 'project' || x.t === 'cat' || /\d/.test(rest))) return null;   /* 새 금액·새 기록은 평소처럼 새로 적기로(덧붙이기가 아님) */
     var lab = '「' + x.n + '」 ' + (x.k ? x.k + ' · ' : '') + REC_OPL[op], o = { conf: 3, t: t, label: lab, recop: op, recid: x.id, recname: x.n };
     if (x.s === 'ptask') { if (op === 'dispose' || op === 'move') op = 'edit'; o.svc = 'project'; o.act = 'rec'; o.recop = op === 'done' ? 'done' : op; o.recid = x.proj; o.rectask = x.id; o.label = '「' + x.n + '」 할 일 · ' + REC_OPL[o.recop]; return o; }
@@ -326,7 +428,7 @@
       o.svc = 'nav'; o.href = '/?cal=1&day=' + encodeURIComponent(x.day || '') + '&edit=' + encodeURIComponent(x.id) + (op === 'del' ? '&del=1' : '') + (to ? '&to=' + to : ''); return o;
     }
     if (x.s === 'pet') { o.svc = 'pet'; o.act = 'view'; o.view = x.view; o.pet = ''; o.label = '「' + x.n + '」 ' + x.k + ' 기록 열기 — 줄을 누르면 고치거나 지울 수 있습니다'; return o; }
-    o.svc = x.s; o.act = 'rec'; o.rect = x.t || ''; return o;
+    o.svc = x.s; o.act = 'rec'; o.rect = x.t || ''; if (x.s === 'project' && op === 'done') o.label = '「' + x.n + '」 계획 · 끝냄으로 표시'; if (x.s === 'envelope' && op === 'view') o.label = '「' + x.n + '」 님과 주고받은 경조사 보기'; return o;
   }
   function petNames() {
     var out = [];
@@ -337,8 +439,11 @@
   var PARTS = [['얼굴·눈', /얼굴|눈가|눈(?!\s*(?:을\s*)?비)|코|볼/], ['귀', /귀(?!\s*(?:를\s*)?털|털)/], ['입·턱', /입|턱|주둥이/], ['목', /목(?!욕)/], ['가슴·배', /가슴|배(?!변|뇨|달|송|급)/], ['옆구리', /옆구리/], ['등', /등(?!산|록)/], ['앞발', /앞발|앞다리/], ['뒷발', /뒷발|뒷다리/], ['겨드랑이', /겨드랑/], ['사타구니', /사타구니/], ['생식기', /생식기/], ['엉덩이', /엉덩이|똥꼬|항문/], ['꼬리 뿌리', /꼬리/]];
   var PET_STRONG = /강아지|고양이|반려|멍멍|댕댕|냥이|산책|사료|간식|츄르|동물병원|접종|백신|예방주사|대변|소변|배변|오줌|응가|쉬야|그루밍|빗질|발톱|구충|사상충|애견|펫/;
   var PET_ACTS = [
+    ['allergy', /알레르기|알러지/, '알레르기 등록'],
+    ['walk-stop', /산책.{0,6}(?:끝|종료|마침|마쳤|다녀왔|들어왔|그만|멈춰|멈춤)/, '산책 끝내기'],
+    ['utest', /소변\s*검사|요\s*검사|(?:소변|요)\s*스틱|pH\s*검사/i, '소변 pH 검사 기록'],
     ['walk-start', /산책.*(시작|출발|나가|나감|가자|갑니다|start)|산책\s*$/, '산책 타이머 시작'],
-    ['walk', /산책/, '산책 기록 화면'],
+    ['walk', /산책/, '지난 산책 적기'],
     ['water', /(^|\s)물(\s|$|\d|을|만|좀|마심|마셨)|음수/, '물 기록'],
     ['meds', /약(?!국|속|간)|구충|사상충|투약|영양제/, '약 기록'],
     ['food', /사료|간식|츄르|밥|급여|먹(었|음|임|여|이)|캔|사과|바나나|고구마|당근|닭가슴살|북어|연어|계란|달걀|황태|오이|수박|블루베리|브로콜리|치즈|우유|동결건조|져키|육포|\d\s*(g|그램)\b/i, '밥·간식 기록'],
@@ -435,6 +540,7 @@
     }
     /* 내 기록 + 할 일(처분·고치기·지우기·덧붙이기·보기): 그 기록의 그 화면으로 */
     if (!(o && o.fresh)) { var RH = recHit(t); if (RH) { RH.t = raw; RH.fixed = f.notes; return { top: RH, list: [RH], ambiguous: false, fixed: f.notes }; } }
+    { var SC = scenHit(t, amt, W, names); if (SC) { if (SC.list) { SC.list.forEach(function (x) { x.t = raw; x.fixed = f.notes; }); return { top: SC.list[0], list: SC.list, ambiguous: true, fixed: f.notes, q: SC.q }; } SC.t = raw; SC.fixed = f.notes; return { top: SC, list: [SC], ambiguous: false, fixed: f.notes }; } }
     { var BH = budgetHit(t, amt); if (BH) { BH.t = raw; BH.fixed = f.notes; return { top: BH, list: [BH], ambiguous: false, fixed: f.notes }; } }
     { var SH = screenHit(t, String(raw || '')); if (SH) { SH.t = raw; SH.fixed = f.notes; return { top: SH, list: [SH], ambiguous: false, fixed: f.notes }; } }
     var P = pastDay(t); if (P) W = null;
@@ -517,10 +623,11 @@
     /* 반려동물 · 그 밖의 기록 */
     if (!kind) {
       var pa = PET_ACTS.filter(function (x) { return x[1].test(body); })[0];
-      if (pa && (petCtx || pa[0] === 'walk-start' || pa[0] === 'walk')) {
+      if (pa && (petCtx || /^walk|^utest|^allergy/.test(pa[0]))) {
         var num = /(\d+(?:\.\d+)?)\s*(g|그램|ml|개|스푼|캡슐|컵|kg|킬로)?(?!\s*원|\d)/i.exec(body.replace(mm.raw || '\u0000', ' '));
         var vk = pa[0] === 'vax' ? (VAX.filter(function (v) { return v[0].test(body); })[0] || [])[1] || '' : '';
-        add({ svc: 'pet', act: pa[0], pet: pet, num: num ? num[1] : '', unit: num ? (num[2] || '') : '', vax: vk, conf: (petCtx || /^walk/.test(pa[0])) ? 2 : 1, label: (pet ? pet + ' · ' : '') + pa[2] + (num && /water|food|weight/.test(pa[0]) ? ' ' + num[1] + (num[2] || (pa[0] === 'water' ? 'ml' : pa[0] === 'weight' ? 'kg' : 'g')) : '') });
+        if (pa[0] === 'allergy') { var alg = body.replace(/알레르기|알러지|있음|있어요|있다|있어|등록|추가|반응|음식|성분/g, ' ').replace(/(에|에게|에는)(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim(); add({ svc: 'pet', act: 'allergy', pet: pet, allergen: alg.slice(0, 30), conf: 2, label: (pet ? pet + ' · ' : '') + '알레르기' + (alg ? ' 「' + alg + '」' : '') + ' 등록 — 프로필 칸을 채웁니다' }); }
+        else add({ svc: 'pet', act: pa[0], pet: pet, date: (pa[0] === 'walk' && P) ? P.day : undefined, mins: pa[0] === 'walk' ? (function () { var mh = /(\d+)\s*시간/.exec(body), mm2 = /(\d+)\s*분/.exec(body); return (mh ? +mh[1] * 60 : 0) + (mm2 ? +mm2[1] : 0); })() : 0, num: num ? num[1] : '', unit: num ? (num[2] || '') : '', vax: vk, conf: (petCtx || /^walk/.test(pa[0])) ? 2 : 1, label: (pet ? pet + ' · ' : '') + pa[2] + (num && /water|food|weight/.test(pa[0]) ? ' ' + num[1] + (num[2] || (pa[0] === 'water' ? 'ml' : pa[0] === 'weight' ? 'kg' : 'g')) : '') });
       } else if (pa) add({ svc: 'pet', act: pa[0], pet: '', conf: 1, label: '반려동물 · ' + pa[2] });
       else if (pet) add({ svc: 'pet', act: 'menu', pet: pet, conf: 1, label: pet + ' · 기록 종류 고르기' });
     }
@@ -599,7 +706,14 @@
     /* ① 돈 + 반려동물 행동(사료·병원·미용 등)이면 「산 것」 — 가계부(반려동물 분류)를 먼저, 반려동물 기록은 고를 수 있게 */
     if (amt >= 100 && /^(food|visit|outing|groom|meds|menu)$/.test((out.filter(function (o) { return o.svc === 'pet'; })[0] || {}).act || '') && !out.some(function (o) { return o.svc === 'envelope' || o.svc === 'business'; })) {
       var ac = out.filter(function (o) { return o.svc === 'asset'; })[0];
-      if (ac) { ac.conf = 2; ac.cat = 'pet'; out.splice(out.indexOf(ac), 1); out.unshift(ac); out.forEach(function (o) { if (o.svc === 'pet') o.conf = 1; }); }
+      if (ac) { ac.conf = 2; ac.cat = 'pet'; out.splice(out.indexOf(ac), 1); out.unshift(ac); out.forEach(function (o) { if (o.svc === 'pet' && o.act !== 'visit') o.conf = 1; }); }   /* 병원비는 가계부 지출과 병원 기록 가운데 고르게(2026-11-17) */
+    }
+    /* 물건을 샀다(「노트북 120만원에 샀음」, 2026-11-17): 가계부 지출과 함께 「물건으로 등록」도 고르게 — 오래 쓰는 물건만 */
+    var ax = out.filter(function (o) { return o.svc === 'asset' && o.act === 'expense'; })[0];
+    if (ax && amt >= 30000 && /샀|사\s*왔|구매|구입|장만|질렀|들였/.test(t) && !/^(food|cafe|transport|housing|health|education|event|pet)$/.test(ax.cat || '') && !(R && R.rp)) {
+      var inm = strip(t, mm.raw).replace(/샀(?:음|어|다|어요)?|사\s*왔(?:음|어|다)?|구매(?:함|했음|했다)?|구입(?:함|했음|했다)?|장만(?:함|했음)?|질렀(?:음|다)?|들였(?:음|다)?|에|으로|로|오늘|어제|새로|새/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
+      if (inm && P) inm = inm.replace(P.raw, ' ').trim();
+      if (inm) { ax.conf = 2; add({ svc: 'nav', href: '/asset/assets/new/?qa=1&name=' + encodeURIComponent(inm) + '&price=' + amt + (P ? '&date=' + P.day : ''), conf: 2, label: '「' + inm + '」 물건으로 등록(구입가 ' + amt.toLocaleString('ko-KR') + '원) — 처분·가치 계산까지 이어집니다' }); }
     }
     /* ② 여러 건(「점심 9000원 커피 4500원」): 금액마다 따로 고를 수 있게 */
     var MULTI = []; strip(t, '').replace(/([가-힣A-Za-z][가-힣A-Za-z\s]{0,12}?)\s*(\d{1,3}(?:,\d{3})+|\d{3,})\s*원/g, function (a, w, n) { MULTI.push({ w: w.trim(), v: parseInt(n.replace(/,/g, ''), 10) }); return a; });
@@ -769,11 +883,19 @@
       location.href = n.go;
     });
   }
+  var HINP = null;   /* 한 줄 입력칸(사용법 창의 예를 넣는 곳) */
   function run(o) {
     if (busy) return;
     if ((o.svc === 'pet' || o.svc === 'business' || o.svc === 'workout') && o.act !== 'rec' && o.act !== 'view' && o.act !== 'screen') {
       if (!o._chk) { setBusy(true); return needOf(o).then(function (n) { setBusy(false); if (n) return ask(o, n); run(Object.assign({}, o, { _chk: 1 })); }); }
     }
+    if (o.svc === 'set') {   /* 화면 모양·글자 크기: 이 기기의 보기 설정만 바꿉니다 */
+      try { if (o.act === 'theme') DS_THEME.set(o.v); else if (o.act === 'font') DS_THEME.fontSize(o.v); } catch (e) {}
+      say(esc(String(o.label || '').replace(/바꾸기$/, '바꿨습니다')) + '. 내 계정 화면에서도 바꿀 수 있습니다.'); return;
+    }
+    if (o.svc === 'tip') { say(esc(o.tip || o.label || '')); return; }
+    if (o.svc === 'fold') { try { if (window.DS_HFOLD && DS_HFOLD.show) { DS_HFOLD.show(o.v); var fe = document.getElementById(o.v); if (fe) fe.scrollIntoView({ block: 'start', behavior: 'smooth' }); say(esc(o.label || '')); return; } } catch (e) {} location.href = '/'; return; }
+    if (o.svc === 'help') { helpSheet(HINP || document.querySelector('#ds-qa input')); return; }
     if (o.svc === 'undo') return undoLast(o);
     if (o.svc !== 'memo' && o.svc !== 'cal' && o.svc !== 'nav') remember({ kind: 'svc', svc: o.svc, label: (SVC_KO[o.svc] || '') + ' · ' + String(o.label || o.t).slice(0, 30) });
     if (o.svc === 'memo') return insertMemo(o);
@@ -926,6 +1048,15 @@
       ["부가세 계산", "tax calculator", "매출·손익의 세금 계산", null, ""],
       ["비밀번호 변경", "change password", "내 계정의 그 칸으로", null, ""],
       ["알림 끄기", "notification settings", "알림 설정", null, ""]]],
+    ["sit", "이럴 때도 한 줄로", [
+      ["보리 산책 끝", "Bori finish walk", "시간을 재는 산책을 끝내고 기록합니다", "pet", "walk-stop"],
+      ["보리 소변 검사", "Bori urine test", "소변 pH 검사 기록 창을 엽니다", "pet", "utest"],
+      ["운동 끝", "finish workout", "지금 하는 운동을 마칩니다", "workout", "finish"],
+      ["다크 모드", "dark mode", "화면 모양을 바로 바꿉니다(글자 크게도 됩니다)", "set", "theme"],
+      ["공동 일정", "shared calendar", "가족 공간에서 함께 보는 일정을 엽니다", "", ""],
+      ["경조사 엑셀 내려받기", "export life events", "기록을 파일로 내려받습니다", "envelope", "screen"],
+      ["로그아웃", "log out", "내 계정의 로그아웃 단추로 갑니다", "", ""],
+      ["가계부 어떻게 써", "how do I use budget", "이 사용법 창을 엽니다", "help", ""]]],
     ["nav", "화면 열기 · 방금 기록", [
       ["가계부 열기", "open budget", "서비스 이름만 적어도 그 화면을 엽니다", "nav", ""],
       ["방금 기록 지워", "undo", "바로 전에 적은 기록을 지웁니다", "undo", ""],
@@ -1155,7 +1286,7 @@
     var dm = document.createElement('section'); dm.id = 'ds-qa-demo'; dm.hidden = true; dm.setAttribute('data-ds-new', '2026-11-15'); dm.setAttribute('aria-label', '한 줄로 바로 적기 사용법');
     dm.innerHTML = '<div class="hd"><span>이렇게 적어 보시길 바랍니다</span><button type="button" class="cl" aria-label="사용법 닫기">×</button></div><div class="mk" aria-hidden="true"><span class="ty"></span></div><span class="to" aria-hidden="true"></span><p>누르면 입력칸에 넣어 드립니다. 애매하면 어디에 기록할지 묻고, 고른 곳은 이 기기에 기억해 다음에는 바로 보냅니다.</p><div class="ls"></div><p class="mf"><button type="button" class="ds-qa-how" data-mem-clear="1">고른 곳 기억 지우기</button></p>';
     lede.parentNode.insertBefore(dm, lede.nextSibling); lede.parentNode.insertBefore(msg, lede.nextSibling); lede.parentNode.insertBefore(f, lede.nextSibling);
-    var inp = f.querySelector('input');
+    var inp = f.querySelector('input'); HINP = inp;
     f.addEventListener('submit', function (e) { e.preventDefault(); clearTimeout(pt); go(inp.value); });
     inp.addEventListener('input', function () { clearTimeout(pt); pt = setTimeout(function () { if (!busy) preview(inp.value); }, 180); });
     inp.addEventListener('focus', function () { if (!ls('ds.qa.tut')) demo(true); });

@@ -1026,5 +1026,8 @@
   "직장": "Work",
   "지인": "Acquaintances"
  },
- "@cmp": {}
+ "@cmp": {},
+ " 기록이 ": " has ",
+ "건입니다. 고칠 줄을 누르시길 바랍니다": " records. Please tap the one to edit",
+ " 기록이 없습니다": " has no records"
 }

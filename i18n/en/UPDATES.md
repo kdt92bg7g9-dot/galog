@@ -1,6 +1,12 @@
+## v3.53.66 — More you can do in one line (2026-11-17)
+
+- Type things like “finish walk”, “finish workout” or “add a budget line to a plan” and the right fields are filled in for you. You still tap save yourself.
+- “Dark mode” and “bigger text” switch right away, and asking about tomorrow's events opens that day in the calendar. Tap “?” in the box for more examples.
+
 ## v3.53.65 — New fur and grass in Everwalk (2026-11-17)
 
 - Dogs and cats in Everwalk now have visible fur, and fine grass grows across the meadow. How much detail you see can vary by device.
+
 
 ## v3.53.64 — Set budgets and finish to-dos in one line (2026-11-17)
 

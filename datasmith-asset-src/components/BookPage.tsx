@@ -96,6 +96,8 @@ export default function BookPage() {
       const mine = await loadBookShare();
       if (!mine.ok) return;   // 서버 준비 전이거나 연결이 없으면 이 영역을 보여 주지 않습니다
       setShareReady(true); setShared(mine.data);
+      /* 홈 한 줄 「가계부 가족과 함께 보기」(2026-11-17): ?share=1 이면 함께 보기 칸으로 내려 줍니다 */
+      if (/[?&]share=1/.test(window.location.search)) setTimeout(() => document.getElementById('bk-share')?.scrollIntoView({ block: 'start' }), 200);
       const h = await loadHousehold(); if (h.ok) setMembers(h.data.members);
       const o = await loadSharedBooks(); if (o.ok) setOthers(o.data);
     })();
@@ -344,7 +346,7 @@ export default function BookPage() {
 
       {/* 함께 보기 — 내가 켠 상대만 */}
       {shareReady && (
-        <section className="card card-pad" aria-label="가계부 함께 보기">
+        <section id="bk-share" className="card card-pad" aria-label="가계부 함께 보기">
           <h3 className="h-sec">가계부 함께 보기</h3>
           {members.length === 0 ? (
             <p className="sub-2 mt-1.5">함께 쓰는 사람을 먼저 연결하면 내 가계부를 보여 줄 수 있습니다. <Link prefetch={false} href="/shared/" className="bk-link">함께 쓰기 열기</Link></p>

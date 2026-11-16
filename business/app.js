@@ -1074,7 +1074,11 @@
     function wait(list, fn) { (function w() { var x = (S[list] || []).filter(function (y) { return y.id === id; })[0]; if (x) return fn(); if (++n < 60) setTimeout(w, 150); })(); }
     if (k === 'partner') { S.tab = 'ar'; render(); wait('partners', function () { ACT.partedit({ dataset: { id: id } }); }); return true; }
     if (k === 'fixed') { S.tab = 'fix'; render(); wait('fixes', function () { ACT.fixedit({ dataset: { id: id } }); }); return true; }
-    if (k === 'item') { S.tab = 'inv'; render(); return true; }
+    if (k === 'item') {   /* 「원두 2kg 입고」「원두 3개 사용」(2026-11-17): 그 품목의 입고·사용·폐기·조정 창을 열고 수량을 채웁니다(저장은 이용자가 누름) */
+      S.tab = 'inv'; render();
+      if (/^(in|use|waste|adjust)$/.test(op)) wait('items', function () { openMove(id, op); var qn = qa && +qa.qty; if (qn) setTimeout(function () { var e = document.querySelector('[data-f="qty"]'); if (e) { e.value = String(qn); e.dispatchEvent(new Event('input', { bubbles: true })); } }, 120); });
+      return true;
+    }
     if (k === 'cat') { ACT.kwcat({ dataset: { id: id } }); return true; }
     return false;
   };

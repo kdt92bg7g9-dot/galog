@@ -3,7 +3,7 @@ import DateField from '@/components/DateField';
 import {useSessionDraft} from '@/lib/sessionDraft';
 import {currentScope} from '@/lib/storage';
 
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { Asset, AssetCategoryKey, AssetStatus } from '@/lib/types';
 import { CATEGORY_KEYS, CATEGORY_META, STATUS_KEYS, STATUS_META, NON_DEPRECIATING_CATEGORIES, normalizeCategory } from '@/lib/categories';
@@ -122,6 +122,15 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
 
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) =>
     setForm((f) => ({ ...f, [key]: value }));
+
+  /* 홈 한 줄 「노트북 120만원에 샀음 → 물건으로 등록」(2026-11-17): ?qa=1&name=&price=&date= 로 들어오면 새 물건 칸을 채웁니다(저장은 이용자가 누름) */
+  useEffect(() => {
+    if (asset || typeof window === 'undefined') return;
+    const q = new URLSearchParams(window.location.search);
+    if (q.get('qa') !== '1') return;
+    const nm = (q.get('name') || '').slice(0, 60), pr = Math.max(0, Math.floor(Number(q.get('price') || 0))), dt = q.get('date') || '';
+    setForm((f) => ({ ...f, name: nm || f.name, purchasePrice: pr ? String(pr) : f.purchasePrice, purchaseDate: /^\d{4}-\d{2}-\d{2}$/.test(dt) ? dt : f.purchaseDate }));
+  }, [asset, setForm]);
 
   // 사진으로 자동 입력 — 읽은 값을 칸에 넣어 드립니다. 사진은 이 기기 안에서만 처리합니다.
   const [ocrBusy, setOcrBusy] = useState(false);

@@ -59,7 +59,7 @@ for (const g of win.DS_QA._cmds) for (const r of g[2]) {
   const REC = {
     ko: { 'assetly.u.U1.assets': [{ id: 'a1', name: 'QC45' }, { id: 'a2', name: '노트북 15인치' }], 'assetly.u.U1.book': [{ id: 'k1', type: 'entry', memo: '점심 국수', date: '2026-11-16', updatedAt: '2026-11-16' }, { id: 'k0', type: 'entry', memo: '점심 백반', date: '2026-11-03', updatedAt: '2026-11-03' }],
           'pet.v1.x': { pets: [{ id: 'p1', name: '보리' }], meds: [{ id: 'm1', name: '넥스가드' }] }, 'ds.proj.list': [{ id: 'j1', title: '가을 이사' }],
-          'ds.idx.v1': { uid: 'U1', at: Date.now(), items: [{ s: 'envelope', n: '김민수', id: 'e1', k: '경조사' }, { s: 'business', n: '동네 꽃집', id: 'b1', k: '거래처', t: 'partner' }, { s: 'ptask', n: '인터넷 이전 신청', id: 't1', k: '할 일', proj: 'j1' }, { s: 'cal', n: '치과', id: 'c9', k: '일정', day: '2026-11-18' }, { s: 'cv', n: '데이터 분석가', id: 'i1', k: '이력서 항목' }] } },
+          'ds.idx.v1': { uid: 'U1', at: Date.now(), items: [{ s: 'envelope', n: '김민수', id: 'e1', k: '경조사' }, { s: 'business', n: '동네 꽃집', id: 'b1', k: '거래처', t: 'partner' }, { s: 'business', n: '원두', id: 'b2', k: '품목', t: 'item' }, { s: 'ptask', n: '인터넷 이전 신청', id: 't1', k: '할 일', proj: 'j1' }, { s: 'cal', n: '치과', id: 'c9', k: '일정', day: '2026-11-18' }, { s: 'cv', n: '데이터 분석가', id: 'i1', k: '이력서 항목' }] } },
     cases: [['QC45 처분', 'nav', '/asset/disposals/new/?assetId=a1'], ['QC45 사진 추가', 'nav', '/asset/assets/edit/?id=a1'], ['노트북 처분할래', 'nav', '/asset/disposals/new/?assetId=a2'],
       ['점심 수정', 'nav', '/asset/book/?edit=k1'], ['김민수 축의금 수정', 'envelope', 'edit'], ['동네 꽃집 정보 수정', 'business', 'edit'], ['가을 이사 계획 수정', 'project', 'edit'],
       ['넥스가드 투약 기록 보기', 'pet', 'view'], ['보리 급여 수정', 'pet', 'view'], ['오늘 운동 고치기', 'workout', 'edit'], ['가계부 고치기', 'nav', '/asset/book/'],
@@ -67,8 +67,16 @@ for (const g of win.DS_QA._cmds) for (const r of g[2]) {
       ['치과 일정 수정', 'nav', '&edit=c9'], ['인터넷 이전 신청 완료', 'project', 'done'], ['식비 예산 30만원', 'nav', 'budget=1&cat=food&amt=300000'], ['이번 달 얼마 썼어', 'nav', '/asset/book/'], ['알림 꺼줘', 'nav', '#notif-prefs-root'], ['점심 먹었음', 'memo', ''], ['치과 금요일로 미뤄', 'nav', '&to='], ['치과 일정 지워', 'nav', '&del=1'], ['데이터 분석가 경력 수정', 'cv', 'screen'], ['내일 3시 치과', 'cal', ''], ['치과 3만원', 'asset', ''],
       ['가계부 예산 정하기', 'nav', '/asset/book/?budget=1'], ['비밀번호 변경', 'nav', '#pw-card'], ['알림 끄기', 'nav', '#notif-prefs-root'], ['처분 목록', 'nav', '/asset/disposals/'],
       ['이력서 보기 코드', 'cv', 'screen'], ['누가 내 이력서 봤어', 'cv', 'screen'], ['재고 보기', 'business', 'screen'], ['부가세 계산', 'business', 'screen'], ['식단 기록', 'workout', 'screen'],
-      ['루틴 짜기', 'workout', 'screen'], ['주소록', 'envelope', 'screen'], ['반려동물 추가', 'pet', 'screen'], ['계획 목록', 'project', 'screen'], ['글자 크게', 'nav', '#acct-ui'],
+      ['루틴 짜기', 'workout', 'screen'], ['주소록', 'envelope', 'screen'], ['반려동물 추가', 'pet', 'screen'], ['계획 목록', 'project', 'screen'], ['글자 크게', 'set', 'font'],
       ['물건 여러 개 등록', 'nav', '/asset/assets/bulk/'], ['탈퇴하고 싶어', 'nav', '#wd-card'],
+      /* 상황별 한 줄(2026-11-17, docs/ONELINE-SCENARIOS.md) */
+      ['가계부 가족과 함께 보기', 'nav', '/asset/book/?share=1'], ['음악 구독 해지', 'nav', '/asset/'], ['공동 일정', 'nav', '/family/'], ['가계부 어떻게 써', 'help', ''],
+      ['보리 산책 끝', 'pet', 'walk-stop'], ['보리 소변 검사', 'pet', 'utest'], ['보리 알레르기 닭고기', 'pet', 'allergy'], ['넥스가드 먹였어', 'pet', 'meds'], ['반려동물 지우기', 'pet', 'screen'], ['보리 기록 공유', 'pet', 'screen'], ['내일 일정 뭐야', 'nav', '/?cal=1&day='], ['챌린지 확인', 'fold', ''], ['가을 이사 끝', 'project', 'done'], ['동네 꽃집 20만원 받음', 'business', 'edit'], ['노트북 120만원에 샀음', 'asset', 'expense'],
+      ['이력서 메일로 보내기', 'cv', 'screen'], ['이력서 영어로', 'cv', 'screen'], ['운동 끝', 'workout', 'finish'],
+      ['김민수 결혼식 초대받음 다음달 12일', 'envelope', 'recout'], ['사람 추가 이영희', 'envelope', 'screen'], ['경조사 엑셀 내려받기', 'envelope', 'screen'], ['어제 축의금 수정', 'envelope', 'edit'],
+      ['원두 2kg 입고', 'business', 'in'], ['원두 3개 사용', 'business', 'use'], ['매출 엑셀', 'business', 'screen'],
+      ['여행 계획 만들기', 'project', 'screen'], ['가을 이사 예산 이사업체 80만원', 'project', 'cost'], ['가을 이사 함께 계획', 'project', 'share'], ['함께 계획하기', 'project', 'screen'],
+      ['고정비 추가 월세 100만원', 'asset', 'expense'], ['다크 모드', 'set', 'theme'], ['로그아웃', 'nav', '#pw-card'],
       ['점심 9000원', 'asset', ''], ['김민수 축의금 추가 10만원', 'envelope', ''], ['점심 기록', 'memo', '']]
   };
   win.DS_HOME = { uid: 'U1' };
