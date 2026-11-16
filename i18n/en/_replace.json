@@ -32,5 +32,11 @@
    "'「' + esc(sec.title || \"\") + '",
    "'In the “' + esc(sec.title || \"\") + '"
   ]
+ ],
+ "envelope/data.js": [
+  [
+   "else if (a > 0 && a < 1000) warn.push(",
+   "else if (a > 0 && a < 0) warn.push("
+  ]
  ]
 }
