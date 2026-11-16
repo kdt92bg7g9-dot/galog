@@ -3407,7 +3407,8 @@
   "번째, 하나씩 가계부 칸을 채웁니다": "=",
   " — 하지 않은 일로 읽었습니다": "=",
   "다이어리 · 오늘의 한 장(기분 ": "=",
-  " · 지난번에 고른 곳": "="
+  " · 지난번에 고른 곳": "=",
+  "로 고치기": ""
  },
  "@datasmith-chal.js": {
   "일 남음": " days left",
@@ -4663,5 +4664,8 @@
  "기록을 파일로 내려받습니다": "Downloads records as a file",
  "내 계정의 로그아웃 단추로 갑니다": "Goes to the log out button in My account",
  "가계부 어떻게 써": "=",
- "이 사용법 창을 엽니다": "Opens this guide"
+ "이 사용법 창을 엽니다": "Opens this guide",
+ "」 계획이 ": "” plans: ",
+ "개입니다. 어느 계획입니까?": ". Which one?",
+ "」 계획 · 날짜를 ": "” plan · change date to "
 }

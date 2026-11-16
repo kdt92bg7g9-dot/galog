@@ -185,7 +185,7 @@
         (st.meds || []).forEach(function (x) { if (x && x.name) out.push({ s: 'pet', n: String(x.name), id: x.id || '', k: '약', view: 'meds' }); });
         (st.vax || []).forEach(function (x) { if (x && x.name) out.push({ s: 'pet', n: String(x.name), id: x.id || '', k: '접종', view: 'health' }); }); }
     } catch (e) {}
-    try { (JSON.parse(ls('ds.proj.list') || '[]') || []).forEach(function (p) { if (p && p.id && p.title) out.push({ s: 'project', n: String(p.title), id: p.id, k: '계획' }); }); } catch (e) {}
+    try { (JSON.parse(ls('ds.proj.list') || '[]') || []).forEach(function (p) { if (p && p.id && p.title) out.push({ s: 'project', n: String(p.title), id: p.id, k: '계획', kind: p.kind || '' }); }); } catch (e) {}
     try { var X = JSON.parse(ls('ds.idx.v1') || 'null'); if (X && (!uid || X.uid === uid)) out = out.concat(X.items || []); } catch (e) {}
     return out;
   }
@@ -376,11 +376,20 @@
   }
   function recHit(t) {
     var ops = REC_OP.filter(function (o) { return o[1].test(t); }); if (!ops.length) return null;
-    var nt = (t + ' ' + (window.DS_QA_RAW || '')).toLowerCase().replace(/\s+/g, ''), best = null;
+    var kindW = '', nt = (t.replace(/^\u0000/, '') + ' ' + (window.DS_QA_RAW || '')).toLowerCase().replace(/\s+/g, ''), best = null;
     recItems().forEach(function (x) { var nn = String(x.n).toLowerCase().replace(/\s+/g, ''); if (nn.length < 2 || nt.indexOf(nn) < 0) return; if (!best || nn.length > best.nl) best = { x: x, nl: nn.length }; });
     if (!best) {   /* 이름의 첫 낱말만 적어도(「노트북 처분」 → 「노트북 15인치」), 그 낱말을 가진 기록이 하나뿐이면 그 기록으로 */
       var cand = recItems().filter(function (x) { var w = String(x.n).toLowerCase().split(/\s+/)[0]; return w.length >= 2 && !/^(내|나의|우리|새|헌|큰|작은|그|이)$/.test(w) && nt.indexOf(w) >= 0; });
       if (cand.length === 1) best = { x: cand[0], nl: 2 };
+    }
+    if (!best && !/^\u0000/.test(t)) {   /* 계획 이름 없이 종류 낱말만(「이사 날짜 바꾸기」「여행 계획 수정」, 2026-11-17 대표 질문): 그 종류·낱말의 계획이 하나면 그 계획, 여럿이면 고르게 */
+      var PKW = { 여행: 'trip', 이사: 'move', 출산: 'baby', 육아: 'baby', 이직: 'job', 취업: 'job', 결혼: 'wedding', 웨딩: 'wedding' };
+      var pk = Object.keys(PKW).filter(function (w) { return nt.indexOf(w) >= 0; })[0];
+      if (pk && !ENV.test(t) && (/수정|고치|고쳐|바꾸|바꿔|변경|편집|옮|미뤄|미루|당겨|끝|완료|마쳤|보관|함께|같이|공유|초대|지우|삭제|열기|열어|보기|보여/.test(t) || /예산|비용/.test(t))) {
+        var pls = recItems().filter(function (x) { return x.s === 'project' && (x.kind === PKW[pk] || String(x.n).indexOf(pk) >= 0); });
+        if (pls.length === 1) { best = { x: pls[0], nl: 2 }; kindW = pk; }
+        else if (pls.length > 1) { var pall = pls.slice(0, 6).map(function (x) { var r0 = recHit('\u0000' + x.n + ' ' + t); if (r0 && r0.costt) r0.costt = r0.costt.replace(pk, ' ').replace(/\s+/g, ' ').trim(); if (r0 && r0.recop === 'cost') r0.label = '「' + x.n + '」 예산 · ' + (r0.costt || '항목') + (r0.amt ? ' ' + r0.amt.toLocaleString('ko-KR') + '원' : '') + ' — 예산 칸을 채웁니다'; return r0; }).filter(Boolean); if (pall.length) return { list: pall, q: '「' + pk + '」 계획이 ' + pls.length + '개입니다. 어느 계획입니까?' }; }
+      }
     }
     if (!best) {   /* 이름이 없어도: 「오늘 운동 고치기」「방금 운동 기록 지워」 → 가장 최근 운동 기록 */
       var wop = /수정|고치|고쳐|바꾸|바꿔|삭제|지우|지워/.exec(t);
@@ -407,7 +416,7 @@
     if (op === 'archive' && x.s !== 'project') return null;
     if (op === 'cost' && x.s !== 'project') return null;
     if (op === 'share' && x.s !== 'project') return null;   /* 「김민수 결혼식 초대받음」은 경조사 기록 열기가 아니라 새로 적기(상황별 한 줄) */
-    if (op === 'cost') { var cm = moneyM(t), ct = rest.replace(/예산|비용|금액|더하기|추가|넣어\s*줘?|\d[\d,]*\s*만?\s*원|\d[\d,]*/g, ' ').replace(/\s+/g, ' ').trim(); return { svc: 'project', act: 'rec', recop: 'cost', recid: x.id, recname: x.n, costt: ct.slice(0, 120), amt: cm.v || 0, conf: 3, t: t, label: '「' + x.n + '」 예산 · ' + (ct || '항목') + (cm.v ? ' ' + cm.v.toLocaleString('ko-KR') + '원' : '') + ' — 예산 칸을 채웁니다' }; }
+    if (op === 'cost') { var cm = moneyM(t), ct = (kindW ? rest.replace(kindW, ' ') : rest).replace(/예산|비용|금액|더하기|추가|넣어\s*줘?|\d[\d,]*\s*만?\s*원|\d[\d,]*/g, ' ').replace(/\s+/g, ' ').trim(); return { svc: 'project', act: 'rec', recop: 'cost', recid: x.id, recname: x.n, costt: ct.slice(0, 120), amt: cm.v || 0, conf: 3, t: t, label: '「' + x.n + '」 예산 · ' + (ct || '항목') + (cm.v ? ' ' + cm.v.toLocaleString('ko-KR') + '원' : '') + ' — 예산 칸을 채웁니다' }; }
     if (x.s !== 'asset' && op === 'dispose') op = 'edit';
     if (x.s !== 'cal' && op === 'move') op = 'edit';
     if (op === 'done' && x.s !== 'ptask' && x.s !== 'project') return null;   /* 「완료·했음」은 계획의 할 일에만 */
@@ -428,6 +437,7 @@
       o.svc = 'nav'; o.href = '/?cal=1&day=' + encodeURIComponent(x.day || '') + '&edit=' + encodeURIComponent(x.id) + (op === 'del' ? '&del=1' : '') + (to ? '&to=' + to : ''); return o;
     }
     if (x.s === 'pet') { o.svc = 'pet'; o.act = 'view'; o.view = x.view; o.pet = ''; o.label = '「' + x.n + '」 ' + x.k + ' 기록 열기 — 줄을 누르면 고치거나 지울 수 있습니다'; return o; }
+    if (x.s === 'project' && op === 'edit' && /날짜|기한|마감|미뤄|미루|당겨|옮/.test(t)) { var Wp = when(t.replace(String(x.n), ' ')); if (Wp && Wp.day) { o.to = Wp.day; o.label = '「' + x.n + '」 계획 · 날짜를 ' + Wp.day.slice(5).replace('-', '/') + '로 고치기'; } }
     o.svc = x.s; o.act = 'rec'; o.rect = x.t || ''; if (x.s === 'project' && op === 'done') o.label = '「' + x.n + '」 계획 · 끝냄으로 표시'; if (x.s === 'envelope' && op === 'view') o.label = '「' + x.n + '」 님과 주고받은 경조사 보기'; return o;
   }
   function petNames() {
@@ -539,7 +549,7 @@
       return { top: cl[0], list: cl, ambiguous: cl.length > 1, fixed: [] };
     }
     /* 내 기록 + 할 일(처분·고치기·지우기·덧붙이기·보기): 그 기록의 그 화면으로 */
-    if (!(o && o.fresh)) { var RH = recHit(t); if (RH) { RH.t = raw; RH.fixed = f.notes; return { top: RH, list: [RH], ambiguous: false, fixed: f.notes }; } }
+    if (!(o && o.fresh)) { var RH = recHit(t); if (RH && RH.list) { RH.list.forEach(function (x) { x.t = raw; x.fixed = f.notes; }); return { top: RH.list[0], list: RH.list, ambiguous: true, fixed: f.notes, q: RH.q }; } if (RH) { RH.t = raw; RH.fixed = f.notes; return { top: RH, list: [RH], ambiguous: false, fixed: f.notes }; } }
     { var SC = scenHit(t, amt, W, names); if (SC) { if (SC.list) { SC.list.forEach(function (x) { x.t = raw; x.fixed = f.notes; }); return { top: SC.list[0], list: SC.list, ambiguous: true, fixed: f.notes, q: SC.q }; } SC.t = raw; SC.fixed = f.notes; return { top: SC, list: [SC], ambiguous: false, fixed: f.notes }; } }
     { var BH = budgetHit(t, amt); if (BH) { BH.t = raw; BH.fixed = f.notes; return { top: BH, list: [BH], ambiguous: false, fixed: f.notes }; } }
     { var SH = screenHit(t, String(raw || '')); if (SH) { SH.t = raw; SH.fixed = f.notes; return { top: SH, list: [SH], ambiguous: false, fixed: f.notes }; } }

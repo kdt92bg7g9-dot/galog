@@ -1,3 +1,7 @@
+## v3.53.68 — Edit a plan without its exact name (2026-11-17)
+
+- Mention just the kind of plan, like a move or a trip, with a new date and we'll find it and fill in the date. If you have several, you pick one.
+
 ## v3.53.67 — Everwalk's new look reaches more companions (2026-11-17)
 
 - Rabbits, hamsters and other small companions in Everwalk now have visible fur too. Your character's clothes and hat, and the trees in the meadow, look softer as well.
