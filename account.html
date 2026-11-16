@@ -368,11 +368,12 @@ body>.card{max-width:720px!important;width:100%;border-radius:22px!important;box
   <div class="msg" id="ref-msg" role="status"></div>
 </div>
 
-<div class="card rise d2">
+<div class="card rise d2" id="wd-card">
   <h2>회원 탈퇴</h2>
+  <details id="wd-box"><summary style="cursor:pointer;min-height:40px;display:flex;align-items:center;font-size:14px;color:var(--mid)">탈퇴 절차 보기</summary>
   <p class="warn">연결된 모든 서비스의 기록과 계정이 삭제됩니다. 삭제하면 되돌릴 수 없으니, 먼저 각 서비스에서 백업 파일을 내려받아 두는 걸 권합니다.</p>
-  <div id="wd-why" data-ds-new="2026-11-15">
-    <label>탈퇴하시는 이유를 알려 주시길 바랍니다 (선택, 여러 개 고를 수 있음)</label>
+  <div id="wd-why" data-ds-new="2026-11-16">
+    <label>탈퇴하시는 이유를 하나 이상 골라 주시길 바랍니다 (여러 개 고를 수 있음)</label>
     <div class="wd-ch" role="group" aria-label="탈퇴 이유">
       <label><input type="checkbox" value="feature"><span>필요한 기능이 없습니다</span></label>
       <label><input type="checkbox" value="hard"><span>쓰는 방법이 어렵습니다</span></label>
@@ -383,14 +384,15 @@ body>.card{max-width:720px!important;width:100%;border-radius:22px!important;box
       <label><input type="checkbox" value="privacy"><span>개인정보가 걱정됩니다</span></label>
       <label><input type="checkbox" value="noti"><span>알림이 너무 많습니다</span></label>
       <label><input type="checkbox" value="rejoin"><span>새 계정으로 다시 가입하려고 합니다</span></label>
-      <label><input type="checkbox" value="etc"><span>기타</span></label>
+      <label><input type="checkbox" value="etc"><span>기타 (아래에 직접 적기)</span></label>
     </div>
-    <input type="text" id="wd-note" maxlength="200" autocomplete="off" placeholder="더 하고 싶은 말씀 (선택, 200자까지)">
-    <p class="warn">이름·연락처는 적지 말아 주시길 바랍니다. 고르신 이유는 누구인지 알 수 없는 탈퇴 통계로만 남기고, 서비스를 고치는 데만 씁니다. 고르지 않아도 탈퇴할 수 있습니다.</p>
+    <input type="text" id="wd-note" maxlength="200" autocomplete="off" placeholder="어떤 점이 불편하셨는지 한 줄만 적어 주시면 서비스를 고치는 데 큰 도움이 됩니다 (200자까지)">
+    <p class="warn">이름·연락처는 적지 말아 주시길 바랍니다. 고르신 이유는 누구인지 알 수 없는 탈퇴 통계로만 남기고, 서비스를 고치는 데만 씁니다. 맞는 이유가 없으면 「기타」를 고르고 직접 적어 주시길 바랍니다.</p>
   </div>
   <label>진행하려면 <b>계정 영구 삭제</b>라고 입력하시길 바랍니다</label>
   <input type="text" id="confirm" autocomplete="off" placeholder="계정 영구 삭제">
   <div class="row"><button class="danger" id="btn-del">탈퇴 진행</button></div>
+  </details>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
@@ -446,7 +448,19 @@ $('btn-out-others').onclick=async function(){
   $('ref-share').onclick=function(){var tx='DATASMITH — 흩어진 일상의 기록을, 더욱 즐겁게. 내 추천 코드 '+d.code+' 로 가입하면 크레딧을 받습니다.';
     if(navigator.share)navigator.share({title:'DATASMITH 초대',text:tx,url:link}).catch(function(){});else{try{navigator.clipboard.writeText(tx+' '+link).then(function(){rm('초대 링크를 복사했습니다. 메신저에 붙여 넣어 보내시길 바랍니다.',true)})}catch(e){}}};
 }catch(e){}})();
+document.addEventListener('change',function(e){var t=e.target;if(!t||!t.closest||!t.closest('.wd-ch'))return;if(t.value==='etc'&&t.checked){var n=document.getElementById('wd-note');if(n)try{n.focus()}catch(x){}}});
+function finishCard(sb2){
+  if(document.getElementById('fin-card'))return;
+  var c=document.createElement('div');c.className='card rise d1';c.id='fin-card';c.setAttribute('data-ds-new','2026-11-16');c.style.borderColor='var(--gold,var(--os-accent))';
+  c.innerHTML='<h2>가입을 마무리해 주시길 바랍니다</h2><p class="warn" style="color:var(--mid)">아직 이용을 시작하지 않았습니다. 아래 단추를 누르면 7일 동안 무료로 써 볼 수 있고, 바로 홈으로 이동합니다. 기준은 이용약관을 따릅니다.</p><div class="row"><button type="button" id="fin-go">7일 무료로 시작하기</button><a href="/try.html" style="align-self:center;font-size:13px;color:var(--mid)">먼저 둘러보기</a></div><div class="msg" id="fin-msg" role="status"></div>';
+  var w=document.getElementById('who');(w&&w.parentNode?w.parentNode:document.body).insertBefore(c,w||null);
+  document.getElementById('fin-go').onclick=async function(){var b=this;b.disabled=true;var m=document.getElementById('fin-msg');m.className='msg';m.textContent='시작하고 있습니다';
+    try{var r=await sb2.rpc('start_free_trial',{p_service:null});if(!r.error||/FREE_ALREADY_USED|MEMBERSHIP_EXISTS/.test(r.error.message||'')){m.textContent='시작했습니다. 홈으로 이동합니다';setTimeout(function(){location.replace('/?tour=1')},500);return}
+      m.className='msg bad';m.textContent='시작하지 못했습니다. 아래 「플랜」에서 다시 시도해 주시길 바랍니다.';b.disabled=false}catch(e){m.className='msg bad';m.textContent='시작하지 못했습니다. 잠시 뒤 다시 눌러 주시길 바랍니다.';b.disabled=false}};
+}
 $('btn-del').onclick=async function(){
+  /* 탈퇴 이유는 하나 이상(대표 지시 2026-11-16) — 고르기 또는 직접 적기. 「기타」는 한 번 누르기로 충분하므로 탈퇴를 어렵게 하지 않음 */
+  if(!document.querySelector('.wd-ch input:checked')&&!$('wd-note').value.trim()){say('탈퇴하시는 이유를 하나 이상 고르거나 직접 적어 주시길 바랍니다.',false);try{$('wd-why').scrollIntoView({block:'center',behavior:'smooth'});var f0=document.querySelector('.wd-ch input');if(f0)f0.focus()}catch(e){}return}
   if($('confirm').value.trim()!=='계정 영구 삭제'){say('확인 문구를 똑같이 입력해 주시길 바랍니다.',false);return}
   if(!window.confirm('탈퇴하면 연결된 모든 서비스의 기록이 삭제되고, 되돌릴 수 없습니다. 계속하시겠습니까?'))return;
   say('탈퇴 처리 중입니다',true);
@@ -711,6 +725,9 @@ $('btn-del').onclick=async function(){
           }catch(e){openRedeem(pend.plan)}
         } else openRedeem(pend.plan);
       }
+      /* v3.52.1 가입 마무리 안내(대표 제보 — 오늘 탈퇴한 분은 간편 가입 뒤 이 화면에 도착해 홈을 보지 못하고 나감):
+         가입 준비 정보(datasmith.pending)가 없는 새 계정(다른 브라우저로 가입이 이어진 경우 등)에 플랜이 없으면, 맨 위에 「7일 무료로 시작하기」 한 번 누르기 */
+      if(!pend){try{var age=Date.now()-new Date(u.created_at).getTime();if(age<3*864e5){var mq3=await sb2.rpc('my_membership');if(!(mq3&&mq3.data&&mq3.data.tier))finishCard(sb2)}}catch(e){}}
       /* 가입이 끝나면 곧장 홈으로 이동해 튜토리얼 시작(클릭 수 줄이기) — 실패한 경우는 이 화면에 남아 안내 */
       if(pend&&goHome){setTimeout(function(){location.replace('/?tour=1')},700);return}
       if(window.DS_MEMBERSHIP)loadMembership().then(function(m){curTier=m?m.tier:null;if(location.hash==='#plans'&&M){$('btn-plans').click();try{$('ms-plans').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}}});

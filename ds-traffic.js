@@ -39,7 +39,8 @@
         var t = el && String(el.textContent || '').replace(/\s+/g, ' ').trim();
         if (t) return t.slice(0, 14);
       } catch (e) {}
-      var hs = String(location.hash || '').replace(/^#\/?/, '').split('?')[0].replace(/[^A-Za-z0-9가-힣_\/-]/g, '').slice(0, 24);
+      var hs0 = String(location.hash || ''); if (/access_token|refresh_token|token=|code=|error=/.test(hs0)) hs0 = '';   /* 로그인 처리 주소의 값은 남기지 않음(v3.50.4) */
+      var hs = hs0.replace(/^#\/?/, '').split('?')[0].replace(/[^A-Za-z0-9가-힣_\/-]/g, '').slice(0, 24);
       return hs;
     }
     /* 최고관리자 방문은 세지 않게(2026-11-13 고침): 로그인해 있으면 그 로그인 정보로 보내 서버가 최고관리자인지 확인합니다.
@@ -117,6 +118,8 @@
     }
     window.addEventListener('ds:write', function () { evt('save_ok'); });
     window.addEventListener('ds:savefail', function () { evt('save_fail'); });
+    /* 이탈 구간 단계(v3.51.0, SQL 1178): 둘러보기 열기·써 보기, 가입 시작, 첫 기록, 첫 7일 도전 — 이름만 숫자로 셉니다 */
+    window.addEventListener('ds:evt', function (e) { var n = e && e.detail && e.detail.name; if (/^(try_open|try_line|signup_start|first_record|chal7_start|nextday_tap)$/.test(n || '')) evt(n); });
     /* 이탈 구간: 화면이 숨겨지거나 닫힐 때 「마지막으로 본 화면」을 한 번 세고, 곧 다시 보이면 되돌립니다 */
     function exitSend(undo, c) {
       c = c || cur; if (!c) return;

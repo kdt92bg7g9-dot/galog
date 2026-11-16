@@ -136,6 +136,9 @@
 /datasmith-premium.css
   Cache-Control: public, max-age=31536000, immutable
 
+/datasmith-qa.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /datasmith-shell.css
   Cache-Control: public, max-age=31536000, immutable
 

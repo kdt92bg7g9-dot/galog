@@ -242,8 +242,8 @@
     }
     return out;
   }
-  function classify(raw) {
-    var names = petNames(), f = fix(normNum(String(raw || '').trim()), names), t = f.t, mm = moneyM(t), amt = mm.v, W = when(t), out = [];
+  function classify(raw, o) {
+    var names = (o && o.fresh) ? [] : petNames(),  /* fresh: 둘러보기처럼 이 기기에 저장된 개인 정보(반려동물 이름)를 쓰지 않음 */ f = fix(normNum(String(raw || '').trim()), names), t = f.t, mm = moneyM(t), amt = mm.v, W = when(t), out = [];
     /* 방금 기록 지우기·고치기 */
     if (UNDO.test(t) || EDIT.test(t)) {
       var L0 = lastRec(), ed = EDIT.test(t) && !UNDO.test(t);
@@ -714,16 +714,95 @@
   var IC_MIC = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
   var IC_CAM = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 
+  /* ---------- 9) 처음 5분 · 첫 기록 축하 · 첫 7일 도전 (v3.51.0, 2026-11-16 대표 지시 — 이탈 분석: 가입자 3/11 은 기록을 한 번도 안 함, 6/8 은 하루만 씀) ----------
+     · 기록이 하나도 없는 계정: 입력칸 아래에 「첫 기록을 하나 남겨 보시길 바랍니다」 + 관심 서비스 예시(누르면 입력칸에 넣음, 저장은 「적기」).
+     · 첫 기록이 생긴 뒤 처음 홈에 오면 한 번: 축하 + 「내일 한 줄 더」 + 「첫 7일 도전 시작」(ds_chal_join any7). 이 기기에만 기억(ds.qa.first). */
+  var FIRST_EX = { asset: '점심 9000원', pet: '산책 30분', cv: '자격증 추가', workout: '러닝 30분', envelope: '축의금 5만원', business: '오늘 매출 10만원' };
+  function evt(n) { try { window.dispatchEvent(new CustomEvent('ds:evt', { detail: { name: n } })); } catch (e) {} }
+  function firstRun(tries) {
+    tries = tries || 0;
+    var st = ls('ds.qa.first'); if (st === 'done') return;
+    var h = H(); if (!h.sb || !h.uid) { if (tries < 20) setTimeout(function () { firstRun(tries + 1); }, 500); return; }
+    Promise.resolve(h.sb.from('ds_engage_days').select('day').limit(1)).then(function (r) {
+      if (!r || r.error) return;
+      var has = (r.data || []).length > 0;
+      if (!has) return firstCard();
+      if (st === 'shown') return celebrate();   /* 처음 안내를 본 사람이 첫 기록을 남김 */
+      ls('ds.qa.first', 'done');                /* 이미 쓰던 사람 — 아무것도 띄우지 않음 */
+    }).catch(function () {});
+  }
+  function slot(id) {
+    var o = document.getElementById(id); if (o) return o;
+    var m = document.getElementById('ds-qa-msg'); if (!m) return null;
+    o = document.createElement('div'); o.id = id; o.setAttribute('data-ds-new', '2026-11-16'); m.parentNode.insertBefore(o, m.nextSibling); return o;
+  }
+  function firstCard() {
+    var el = slot('ds-qa-first'); if (!el) return; ls('ds.qa.first', 'shown');
+    var ints = []; try { ints = JSON.parse(localStorage.getItem('ds.interests') || '[]') || []; } catch (e) {}
+    var keys = ['asset', 'pet', 'cv', 'workout', 'envelope', 'business'].filter(function (k) { return !ints.length || ints.indexOf(k) >= 0; }).slice(0, 4);
+    el.className = 'ds-qa-fc';
+    el.innerHTML = '<b>첫 기록을 하나 남겨 보시길 바랍니다</b><span>아래 예시를 누르면 입력칸에 넣어 드립니다. 내 기록에 맞게 고친 뒤 「적기」를 누르시면 됩니다.</span><div>'
+      + keys.map(function (k) { return '<button type="button" data-ex="' + FIRST_EX[k] + '">' + FIRST_EX[k] + '</button>'; }).join('') + '</div>';
+  }
+  function celebrate() {
+    var el = slot('ds-qa-first'); if (!el) return; ls('ds.qa.first', 'done'); evt('first_record');
+    var ios = /iPhone|iPad|iPod/.test(navigator.userAgent || ''), sa = false; try { sa = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) {}
+    el.className = 'ds-qa-fc';
+    el.innerHTML = '<b>첫 기록을 남겼습니다</b><span>내일 한 줄만 더 남기면 이틀 연속입니다. 「첫 7일 도전」을 시작하면 7일 동안 날을 세어 드리고, 완주하면 보상을 받을 수 있습니다(기준은 이용약관을 따릅니다).'
+      + (ios && !sa ? ' 아이폰은 사파리의 공유 단추에서 「홈 화면에 추가」를 하면 알림을 받을 수 있습니다.' : '') + '</span>'
+      + '<div><button type="button" class="pri" data-c7="1">첫 7일 도전 시작</button><button type="button" data-fc-x="1">나중에</button></div>';
+  }
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest) return;
+    var c7 = e.target.closest('#ds-qa-first [data-c7]');
+    if (c7) {
+      c7.disabled = true;
+      Promise.resolve(H().sb.rpc('ds_chal_join', { p_key: 'any7' })).then(function (r) {
+        var d = r && r.data, el = document.getElementById('ds-qa-first');
+        if (d && (d.ok || d.why === 'on')) { evt('chal7_start'); if (el) el.innerHTML = '<b>첫 7일 도전을 시작했습니다</b><span>오늘부터 날을 셉니다. 진행은 아래 「기록 챌린지」에서 볼 수 있습니다.</span>'; setTimeout(function () { if (el) el.remove(); }, 6000); }
+        else { c7.disabled = false; say('도전을 시작하지 못했습니다. 아래 「기록 챌린지」에서 다시 시도해 주시길 바랍니다.'); }
+      }).catch(function () { c7.disabled = false; });
+      return;
+    }
+    if (e.target.closest('#ds-qa-first [data-fc-x]')) { var el2 = document.getElementById('ds-qa-first'); if (el2) el2.remove(); return; }
+    var ex = e.target.closest('#ds-qa-first [data-ex]');
+    if (ex) { var inp = document.getElementById('ds-qa-in'); if (inp) { inp.value = ex.getAttribute('data-ex'); preview(inp.value); try { inp.focus(); inp.setSelectionRange(0, inp.value.length); } catch (x) {} } }
+  });
+
+  /* ---------- 10) 오늘의 기록 지도 (v3.51.0, 2026-11-16 대표 지시 — 머무는 시간·서비스 넘나들기, 「하나로 엮인 생태계」) ----------
+     · 입력칸 아래 한 줄: 쓸 수 있는 서비스마다 오늘 기록했는지(채운 점) 보여 주고, 아직인 곳을 누르면 그 서비스로 갑니다.
+     · 읽기만 합니다(ds_engage_days 의 오늘 날짜). 기록이 하나라도 생긴 뒤부터 보입니다. */
+  var MAPK = [['asset', '가계부', 'asset'], ['pet', '반려동물', 'pet'], ['cv', '이력서', 'cv'], ['workout', '운동', 'workout'], ['envelope', '경조사', 'cnc'], ['business', '매출·손익', 'business']];
+  function todayMap() {
+    var h = H(); if (!h.sb || !h.uid) return;
+    var d = new Date(), td = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    Promise.all([h.sb.from('ds_engage_days').select('service').eq('day', td), h.sb.from('ds_engage_days').select('day').limit(1)]).then(function (a) {
+      if (!a[0] || a[0].error || !a[1] || a[1].error || !(a[1].data || []).length) return;
+      var on = {}; (a[0].data || []).forEach(function (x) { on[x.service] = 1; });
+      var acc = h.access || {}, L = MAPK.filter(function (k) { return acc[k[0]] === true; }); if (L.length < 2) return;
+      var n = L.filter(function (k) { return on[k[2]]; }).length, urls = h.urls || {};
+      var el = document.getElementById('ds-qa-map');
+      if (!el) { var m = document.getElementById('ds-qa-first') || document.getElementById('ds-qa-msg'); if (!m) return; el = document.createElement('nav'); el.id = 'ds-qa-map'; el.setAttribute('aria-label', '오늘의 기록 지도'); el.setAttribute('data-ds-new', '2026-11-16'); m.parentNode.insertBefore(el, m.nextSibling); }
+      el.innerHTML = '<span class="t">오늘 ' + (n ? n + '곳에 기록했습니다' : '아직 기록이 없습니다') + '</span>' + L.map(function (k) {
+        var u = urls[k[0]] || ('/' + k[0] + '/');
+        return on[k[2]] ? '<span class="c on" style="--c:var(--ds-c-' + k[0] + ')" aria-label="' + k[1] + ' 오늘 기록함"><i aria-hidden="true"></i>' + k[1] + '</span>'
+          : '<a class="c" href="' + u + '" style="--c:var(--ds-c-' + k[0] + ')" aria-label="' + k[1] + ' 열기 — 오늘 아직 기록 안 함"><i aria-hidden="true"></i>' + k[1] + '</a>';
+      }).join('');
+    }).catch(function () {});
+  }
+  window.addEventListener('ds:write', function () { setTimeout(todayMap, 1200); });
+
   function mount() {
     var lede = document.getElementById('os-lede'); if (!lede) return false;
     var old = document.getElementById('ds-qa'), oldMsg = document.getElementById('ds-qa-msg');
     if (old && old.getAttribute('data-v') === '2') return true;
     if (!document.getElementById('ds-qa2-css')) {
       var st = document.createElement('style'); st.id = 'ds-qa2-css';
-      st.textContent = '.os-hero-l{min-width:0}#ds-qa{display:flex;gap:8px;width:100%;box-sizing:border-box;max-width:min(520px,calc(100vw - 32px));margin:12px 0 2px}#ds-qa input{flex:1;min-width:0;min-height:48px;padding:0 14px;border-radius:14px;border:1.5px solid var(--u-hair2,var(--hair2,rgba(127,127,127,.3)));background:var(--u-surf,var(--coal,#141416));color:var(--u-ink,var(--white,#F3F1EC));font:inherit;font-size:15px}'
-        + '#ds-qa input:focus{outline:2px solid var(--u-acc,var(--gold,#C3B4F2));outline-offset:1px}#ds-qa button{flex:none;min-width:72px;min-height:48px;padding:0 16px;border-radius:14px;border:0;background:var(--u-acc,var(--gold,#C3B4F2));color:var(--u-on,var(--goldink,#141416));font:inherit;font-size:15px;font-weight:800;cursor:pointer}#ds-qa button:disabled{opacity:.7;cursor:progress}'
-        + '#ds-qa button.ic{min-width:44px;width:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--u-hair2,var(--hair2,rgba(127,127,127,.3)));background:transparent;color:var(--u-ink,var(--white,#F3F1EC))}#ds-qa button.ic.on{border-color:var(--u-acc,var(--gold,#C3B4F2));background:var(--u-acc,var(--gold,#C3B4F2));color:var(--u-on,var(--goldink,#141416));animation:dsQaPulse 1.2s ease-in-out infinite}@keyframes dsQaPulse{50%{opacity:.65}}'
-        + '#ds-qa [data-ds-new-on="1"]::before{right:50%;transform:translateX(50%);top:-10px}@media (max-width:360px){#ds-qa{gap:6px}#ds-qa button[type=submit]{min-width:60px;padding:0 12px}}'
+      st.textContent = '.os-hero-l{min-width:0}#ds-qa{display:flex;align-items:center;gap:4px;width:100%;box-sizing:border-box;max-width:min(560px,calc(100vw - 32px));margin:16px 0 4px;padding:6px;border-radius:20px;border:2px solid var(--u-acc,var(--gold,#C3B4F2));background:var(--u-surf,var(--coal,#141416));box-shadow:0 0 0 6px var(--u-soft,rgba(195,180,242,.14));transition:box-shadow .2s}#ds-qa:focus-within{box-shadow:0 0 0 8px var(--u-soft2,var(--u-soft,rgba(195,180,242,.22)))}#ds-qa input{flex:1;min-width:0;min-height:52px;padding:0 10px 0 12px;border:0;border-radius:14px;background:transparent;color:var(--u-ink,var(--white,#F3F1EC));font:inherit;font-size:17px;font-weight:600}#ds-qa input::placeholder{color:var(--u-mid,var(--mid,#8E8D8A));font-weight:500}#ds-qa input:focus{outline:none}#ds-qa input:focus-visible{outline:none}#ds-qa button{flex:none;min-width:76px;min-height:52px;padding:0 18px;border-radius:15px;border:0;background:var(--u-acc,var(--gold,#C3B4F2));color:var(--u-on,var(--goldink,#141416));font:inherit;font-size:16px;font-weight:800;cursor:pointer}#ds-qa button:focus-visible{outline:2px solid var(--u-ink,var(--white,#F3F1EC));outline-offset:2px}#ds-qa button:disabled{opacity:.7;cursor:progress}#ds-qa button.ic{min-width:44px;width:44px;min-height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:12px;background:transparent;color:var(--u-ink2,var(--u-ink,var(--white,#F3F1EC)))}#ds-qa button.ic:hover{background:var(--u-soft,rgba(195,180,242,.14))}#ds-qa button.ic.on{background:var(--u-acc,var(--gold,#C3B4F2));color:var(--u-on,var(--goldink,#141416));animation:dsQaPulse 1.2s ease-in-out infinite}@keyframes dsQaPulse{50%{opacity:.65}}'
+        + '.ds-qa-fc{max-width:min(520px,calc(100vw - 32px));margin:4px 0 10px;padding:14px 16px;border-radius:16px;border:1px dashed var(--u-acc,var(--os-accent,var(--gold,#C3B4F2)));display:flex;flex-direction:column;gap:6px}.ds-qa-fc b{font-size:15px}.ds-qa-fc span{font-size:12.5px;line-height:1.6;color:var(--u-mid,var(--mid,#8E8D8A))}.ds-qa-fc div{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.ds-qa-fc button{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--u-hair2,var(--hair2,rgba(127,127,127,.35)));background:transparent;color:var(--u-ink,var(--white,#F3F1EC));font:inherit;font-size:13px;cursor:pointer}.ds-qa-fc button.pri{background:var(--u-acc,var(--os-accent,#C3B4F2));border-color:transparent;color:var(--u-on,var(--goldink,#141416));font-weight:700}'
+        + ':root{--ds-c-asset:#8FBFE3;--ds-c-pet:#7FD1B9;--ds-c-cv:#C0CE7A;--ds-c-workout:#F0A58F;--ds-c-envelope:#D79AAE;--ds-c-business:#E8B04B}html[data-ds-theme="light"]{--ds-c-asset:#2F6E9E;--ds-c-pet:#23806A;--ds-c-cv:#66731F;--ds-c-workout:#B4553A;--ds-c-envelope:#94506A;--ds-c-business:#8A6413}'
+        + '#ds-qa-map{display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:min(520px,calc(100vw - 32px));margin:2px 0 10px}#ds-qa-map .t{font-size:12px;color:var(--u-mid,var(--mid,#8E8D8A));margin-right:4px}#ds-qa-map .c{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:0 10px;border-radius:999px;border:1px solid var(--u-hair2,var(--hair2,rgba(127,127,127,.35)));font-size:12px;color:var(--u-mid,var(--mid,#8E8D8A));text-decoration:none}#ds-qa-map .c i{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--c)}#ds-qa-map .c.on{color:var(--u-ink,var(--white,#F3F1EC));border-color:var(--c)}#ds-qa-map .c.on i{background:var(--c)}'
+        + '#ds-qa [data-ds-new-on="1"]::before{right:50%;transform:translateX(50%);top:-12px}#ds-qa-map[data-ds-new-on="1"]::before{position:static;order:9;transform:none;box-shadow:none}@media (max-width:380px){#ds-qa{gap:2px;padding:5px}#ds-qa input{font-size:16px;padding:0 6px 0 8px}#ds-qa button[type=submit]{min-width:60px;padding:0 12px}#ds-qa button.ic{min-width:40px;width:40px}}'
         + '#ds-qa-msg{font-size:13px;line-height:1.5;color:var(--u-mid,var(--mid,#8E8D8A));margin:6px 2px 0;min-height:1.5em;max-width:520px}#ds-qa-msg a{color:inherit}#ds-qa-msg b{color:var(--u-ink,var(--white,#F3F1EC))}#ds-qa-msg .fx,#ds-qa-pick .fx{color:var(--u-acc,var(--gold,#C3B4F2))}'
         + '.ds-qa-how,.ds-qa-undo{border:0;background:none;padding:6px 2px;margin:-6px 0;font:inherit;font-weight:700;color:var(--u-ink,var(--white,#F3F1EC));text-decoration:underline;text-underline-offset:3px;cursor:pointer}'
         + '.ds-qa-spin{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;border-radius:50%;border:2px solid var(--u-hair2,var(--hair2,rgba(127,127,127,.3)));border-top-color:var(--u-acc,var(--gold,#C3B4F2));animation:dsQaSpin .8s linear infinite}@keyframes dsQaSpin{to{transform:rotate(360deg)}}'
@@ -770,6 +849,7 @@
       var b = e.target.closest('[data-ex]'); if (b) { inp.value = b.getAttribute('data-ex'); preview(inp.value); demo(false); try { inp.focus(); } catch (x) {} }
     });
     window.addEventListener('pageshow', function () { setBusy(false); say(base()); });
+    setTimeout(firstRun, 600); setTimeout(todayMap, 900);
     return true;
   }
   window.DS_QA = { classify: classify, go: go, mount: mount, _fix: fix, _when: when, _norm: normNum, _mem: { put: memPut, apply: memApply }, _photo: fromPhoto };

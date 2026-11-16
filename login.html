@@ -162,6 +162,7 @@ html[data-ds-theme=light] .lg-lt,html[data-theme=light] .lg-lt{display:inline-bl
 .lg-top i{display:block;width:26px;height:52px;clip-path:polygon(62% 0,100% 0,38% 100%,0 100%);background:linear-gradient(115deg,#C3B4F2 0%,#C3B4F2 52%,#7DF9FF 62%,#FF8AD8 72%,#FFE27A 82%,#7DFFB2 91%,#C3B4F2 100%);background-size:420% 100%;animation:lgHolo 6s ease-in-out infinite;filter:drop-shadow(0 0 14px rgba(195,180,242,.45))}
 .lg-top b{font-size:19px;font-weight:800;letter-spacing:-.02em;line-height:1.4;text-align:center}
 .lg-top span{font-size:13px;color:var(--mid);margin-top:-8px}
+.lg-try{display:flex;flex-direction:column;align-items:center;gap:2px;margin:-12px 0 22px;padding:12px 14px;border-radius:16px;border:1px dashed var(--hair2);text-decoration:none;color:inherit}.lg-try b{font-size:14.5px}.lg-try span{font-size:12.5px;color:var(--mid)}.lg-try:hover,.lg-try:focus-visible{border-style:solid}
 @keyframes lgHolo{0%,55%{background-position:0% 50%}100%{background-position:100% 50%}}
 .tabs{border:1px solid var(--hair)!important;border-radius:999px;padding:4px;gap:4px;background:rgba(244,243,239,.04)}
 .tabs button{border-radius:999px;letter-spacing:0!important;text-indent:0!important;font-size:13.5px!important;padding:11px 0!important;transition:background .22s,color .22s,transform .15s}
@@ -209,6 +210,7 @@ button.primary{border-radius:999px!important;letter-spacing:0!important;text-ind
       <h1 id="h-title" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">DATASMITH 계정 로그인</h1>
       <p id="h-sub" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">DATASMITH 계정 하나로 모든 서비스를 쓸 수 있습니다. 서비스마다 따로 가입하지 않아도 됩니다.</p>
       <a class="lg-top rise" href="/welcome.html" aria-label="DATASMITH 소개 보기"><i aria-hidden="true"></i><b>일상의 기록, 계정 하나로</b><span>처음이면 「회원가입」을 눌러 주시길 바랍니다</span></a>
+      <a class="lg-try rise d1" href="/try.html" data-ds-new="2026-11-16"><b>가입 전에 먼저 둘러보기</b><span>한 줄 기록을 직접 써 볼 수 있습니다</span></a>
       <div class="tabs rise d1" id="tabs">
         <button type="button" id="tab-in" aria-pressed="true">로그인</button>
         <button type="button" id="tab-up" aria-pressed="false">회원가입</button>
@@ -307,7 +309,7 @@ function nextPath(){
   return '/';
 }
 $('tab-in').onclick=function(){setMode('in')};
-$('tab-up').onclick=function(){setMode('up')};
+$('tab-up').onclick=function(){setMode('up');try{window.dispatchEvent(new CustomEvent('ds:evt',{detail:{name:'signup_start'}}))}catch(e){}};   /* v3.51.0 가입 시작(숫자만) */
 function setMode(m){
   if(m==='up')setTimeout(upQuick,0);
   $('tab-in').setAttribute('aria-pressed',m==='in');
@@ -611,7 +613,7 @@ buildSso();
     }
     await claimRef();
     location.replace(nextPath());return}   // 이미 로그인 → 곧장
-  if(q.get('mode')==='up')setMode('up');else setMode('in');
+  if(q.get('mode')==='up'){setMode('up');setTimeout(function(){try{window.dispatchEvent(new CustomEvent('ds:evt',{detail:{name:'signup_start'}}))}catch(e){}},1800)}else setMode('in');
   if(FAMILY){
     var fem=(q.get('email')||'').trim();
     if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fem)){$('in-email').value=fem;$('up-email').value=fem}
