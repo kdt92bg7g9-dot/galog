@@ -55,7 +55,7 @@
   function known() {
     if (KNOWN) return KNOWN; KNOWN = {};
     var src = [];
-    try { [CAT, INC, PET_ACTS, KINDS, W_SPORT].forEach(function (L) { L.forEach(function (x) { x.forEach(function (y) { if (y instanceof RegExp) src.push(y.source); }); }); }); [ENV, BIZ, CV, W_GYM, W_DIET, W_BODY, REMIND, PET_STRONG].forEach(function (r) { src.push(r.source); }); } catch (e) {}
+    try { [CAT, INC, PET_ACTS, KINDS, W_SPORT].forEach(function (L) { L.forEach(function (x) { x.forEach(function (y) { if (y instanceof RegExp) src.push(y.source); }); }); }); [ENV, BIZ, CV, W_GYM, W_PART, W_DIET, W_BODY, REMIND, PET_STRONG].forEach(function (r) { src.push(r.source); }); } catch (e) {}
     src.join('|').replace(/[가-힣]{2,4}/g, function (w) { KNOWN[w] = 1; return w; });
     return KNOWN;
   }
@@ -179,7 +179,9 @@
     ['visit', /동물병원|병원|진료|검진|수술|입원/, '병원 기록'],
     ['outing', /미용실|애견\s*미용|미용|놀이터|호텔|유치원|애견\s*카페/, '외부 활동 기록']
   ];
-  var W_PART = /(가슴|등|어깨|팔|이두|삼두|복근|하체|다리|코어)\s*(?:운동|루틴|데이|날)?/;
+  var W_PART = /(가슴|등(?!록|산|급|기|본|장)|어깨|팔|이두|삼두|복근|하체|다리|코어)\s*(?:운동|루틴|데이|날)?/;   /* 「등록」「등산」을 등 운동으로 읽지 않음(2026-11-16) */
+  /* 요일 루틴(2026-11-16 대표 지시): 「월요일 운동 시작」「월 운동 시작」「화 루틴 ㄱㄱ」 → 그 요일에 저장해 둔 루틴. 「3월」「월세」처럼 붙은 말은 요일로 보지 않음 */
+  var W_DAY = /(?:^|\s)([월화수목금토일])(?:요일)?(?=\s|$)/, W_DKEY = { 일: 'sun', 월: 'mon', 화: 'tue', 수: 'wed', 목: 'thu', 금: 'fri', 토: 'sat' };
   var W_SPORT = [[/골프|라운딩|스크린\s*골프/, 'golf', '골프'], [/야구|배팅/, 'baseball', '야구'], [/축구|풋살/, 'soccer', '축구'], [/테니스/, 'tennis', '테니스'], [/러닝|달리기|조깅|마라톤|\d+\s*km/i, 'running', '러닝'], [/요가|필라테스|수영|등산|자전거|배드민턴|탁구|클라이밍|줄넘기|걷기/, 'etc', '운동']];
   var W_GYM = /운동|헬스|웨이트|스쿼트|벤치|데드|런지|풀업|턱걸이|푸시업|팔굽혀|PT|루틴/i;
   var W_DIET = /식단|단백질|칼로리|kcal|닭가슴살|프로틴|탄수화물/i;
@@ -320,8 +322,12 @@
       add({ svc: 'workout', act: 'gymset', ex: exn, w: kg ? kg[1] : '', reps: rp ? rp[1] : '', sets: st ? st[1] : '', start: start, conf: 2, label: exn + (kg ? ' ' + kg[1] + 'kg' : '') + (rp ? ' ' + rp[1] + '회' : '') + (st ? ' ' + st[1] + '세트' : '') + (start ? ' — 바로 시작' : ' — 담아 두기') });
     }
     else     if (sp && !(kind)) add({ svc: 'workout', act: start ? 'sport-start' : 'sport', sport: sp[1], conf: 2, label: sp[2] + (start ? ' 바로 시작' : ' 기록') });
-    else if (wp && (W_GYM.test(t) || start) && !kind) add({ svc: 'workout', act: 'gym', part: wp[1] === '하체' ? '다리' : wp[1] === '이두' || wp[1] === '삼두' ? '팔' : wp[1] === '코어' ? '복근' : wp[1], start: start, conf: 2, label: wp[1] + ' 운동 — ' + (start ? '저장해 둔 루틴으로 바로 시작' : '루틴 불러오기') });
-    else if (W_GYM.test(t) && !kind && !petCtx) add({ svc: 'workout', act: 'gym', part: '', start: start, conf: 2, label: start ? '오늘 운동 바로 시작' : '운동 기록' });
+    else if (amt && /헬스장|운동\s*등록|PT\s*등록|회원권|이용권/i.test(t)) { /* 헬스장·PT 등록비는 운동이 아니라 돈 — 가계부(여가)만(2026-11-16) */ }
+    else {
+      var wdm = (start || /루틴/.test(t)) && !/다음\s*주|다다음|내일|모레|글피|이번\s*주|\d+\s*일\s*(?:뒤|후)/.test(t) && !kind && !petCtx && !amt && (W_GYM.test(t) || wp) ? W_DAY.exec(t) : null, wday = wdm ? W_DKEY[wdm[1]] : '', wdk = wdm ? wdm[1] + '요일 ' : '';
+      if (wp && (W_GYM.test(t) || start) && !kind) add({ svc: 'workout', act: 'gym', part: wp[1] === '하체' ? '다리' : wp[1] === '이두' || wp[1] === '삼두' ? '팔' : wp[1] === '코어' ? '복근' : wp[1], day: wday, start: start, conf: 2, label: wdk + wp[1] + ' 운동 — ' + (start ? '저장해 둔 루틴으로 바로 시작' : '루틴 불러오기') });
+      else if (W_GYM.test(t) && !kind && !petCtx) add({ svc: 'workout', act: 'gym', part: '', day: wday, start: start, conf: 2, label: wday ? wdk + '루틴 — ' + (start ? '저장해 둔 루틴으로 바로 시작' : '루틴 불러오기') : start ? '오늘 운동 바로 시작' : '운동 기록' });
+    }
     if (W_DIET.test(t)) add({ svc: 'workout', act: 'diet', conf: 2, label: '식사 기록' });
     if (W_BODY.test(t) || (/체중|몸무게/.test(t) && !petCtx)) add({ svc: 'workout', act: 'body', num: (/(\d+(?:\.\d+)?)/.exec(t) || [])[1] || '', conf: W_BODY.test(t) ? 2 : 1, label: '내 몸 상태 기록(체중·체성분)' });
     /* 계획(Project): 「이사 준비 전입신고」「결혼 준비 예식장 알아보기」 → 그 계획의 할 일로. 한국어판에만(영어판에는 아직 계획이 없음) */
@@ -402,6 +408,9 @@
       var m0 = out.filter(function (o) { return o.svc === 'memo'; })[0];
       if (m0) { out.splice(out.indexOf(m0), 1); out.unshift(m0); }
     }
+    /* 요일 + 시작(「목요일 헬스 시작」)이면 「지금 그 요일 루틴으로 하겠다」는 뜻 — 캘린더 일정보다 먼저(일정은 고르는 창에 남김), 알림 메모지 후보는 뺌 */
+    var wdo = out.filter(function (o) { return o.svc === 'workout' && o.act === 'gym' && o.day && o.start; })[0];
+    if (wdo) { out = out.filter(function (o) { return !(o.svc === 'memo' && o.act === 'remind'); }); out.forEach(function (o) { if (o.svc === 'cal') o.conf = 1; }); out.splice(out.indexOf(wdo), 1); out.unshift(wdo); }
     /* 가장 맞는 것: 확신(2) 중 첫째. 서로 다른 서비스의 확신 후보가 둘 이상이면 고르게 합니다 */
     var sure = out.filter(function (o) { return o.conf === 2; }), svcs = {};
     sure.forEach(function (o) { svcs[o.svc] = 1; });
@@ -609,7 +618,7 @@
   }
 
   /* ---------- 7) 미리 보기 · 사용법(움직이는 예시) ---------- */
-  var EX = [['보리 얼굴 긁음', '반려동물 · 행동 기록(긁기 · 얼굴)'], ['산책 시작', '반려동물 · 산책 타이머 바로 시작'], ['등 운동 시작', '운동 · 저장해 둔 등 루틴으로 시작'], ['매출 100만원', '사업 · 매출로 바로 저장'],
+  var EX = [['보리 얼굴 긁음', '반려동물 · 행동 기록(긁기 · 얼굴)'], ['산책 시작', '반려동물 · 산책 타이머 바로 시작'], ['등 운동 시작', '운동 · 저장해 둔 등 루틴으로 시작'], ['월요일 운동 시작', '운동 · 월요일에 저장해 둔 루틴으로 시작'], ['매출 100만원', '사업 · 매출로 바로 저장'],
     ['점심 9000원', '가계부 · 지출 칸 채우기'], ['내일 3시 치과', '메모지 · 내일 오후 3시 알림'], ['축의금 10만원', '경조사 · 보낸 경조사비'], ['오늘 기분 좋음 산책 즐거웠다', '다이어리 · 오늘의 한 장'], ['우유 사기', '메모지 · 오늘 메모']];
   function preview(v) {
     v = String(v || '').trim(); if (!v) return say(base());

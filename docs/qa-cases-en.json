@@ -34,6 +34,9 @@
   {"t": "undo", "e": {"svc": "undo"}},
   {"t": "diary: long day but felt good", "e": {"svc": "diary"}},
   {"t": "add certification to resume", "e": {"svc": "cv"}},
-  {"t": "buy milk", "e": {"svc": "memo"}}
+  {"t": "buy milk", "e": {"svc": "memo"}},
+  {"t": "start monday workout", "e": {"svc": "workout", "act": "gym", "day": "mon"}},
+  {"t": "start my thursday routine", "e": {"svc": "workout", "act": "gym", "day": "thu"}},
+  {"t": "start leg day", "e": {"svc": "workout", "act": "gym", "part": "다리"}}
  ]
 }

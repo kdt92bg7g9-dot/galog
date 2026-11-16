@@ -1350,9 +1350,20 @@
   };
   /* 홈 「한 줄로 바로 적기」(2026-11-15 대표 지시): 「등 운동 시작」처럼 부위 + 시작을 적으면
      ① 그 부위가 든 저장 루틴(오늘 요일 먼저) → ② 그 부위를 한 최근 운동 → ③ 그 부위만 골라 둔 입력 화면 순서로 엽니다.
-     「시작」이 있고 종목이 정해져 있으면 바로 운동을 시작합니다. 이미 운동 중이면 그 화면을 그대로 둡니다. */
-  window.WK_QA = function (part, start) {
+     「시작」이 있고 종목이 정해져 있으면 바로 운동을 시작합니다. 이미 운동 중이면 그 화면을 그대로 둡니다.
+     요일(2026-11-16 대표 지시): 「월요일 운동 시작」「월 운동 시작」처럼 요일을 적으면 그 요일에 저장해 둔 루틴만 봅니다.
+     그 요일 루틴이 없으면(부위가 맞지 않아도) 'noday:' 를 붙여 알려 주고, 요일 없이 찾던 순서로 불러오기만 합니다(시작은 이용자가). */
+  window.WK_QA = function (part, start, day) {
     if (S.draft) { S.tab = 'input'; render(); return 'busy'; }
+    if (day && DKEYS.indexOf(day) >= 0) {
+      var dx = planFor(day);
+      if (dx && (!part || partsFor(dx).indexOf(part) >= 0)) {
+        var dq = queueFor(dx);
+        if (start && dq.length) { startSession('gym', partsFor(dx), '', dq); return 'plan-start'; }
+        S.sport = 'gym'; S.sel = partsFor(dx); S.queue = dq; S.tab = 'input'; S.pick = true; S.q = ''; render(); window.scrollTo(0, 0); return 'plan';
+      }
+      return 'noday:' + window.WK_QA(part, false);   /* 다른 루틴은 불러오기만 — 엉뚱한 운동이 바로 시작되지 않게 */
+    }
     var today = DKEYS[new Date().getDay()], ks = [today].concat(DKEYS.filter(function (k) { return k !== today; }));
     var hit = null; ks.some(function (k) { var x = planFor(k); if (x && (!part || partsFor(x).indexOf(part) >= 0)) { hit = { k: k, x: x }; return true; } return false; });
     if (hit) {

@@ -16,6 +16,8 @@ for (const set of ['dev', 'held']) for (const c of C[set]) {
   if (e.act && t.act !== e.act) why.push('종류 ' + t.act);
   if (e.amt !== undefined && (t.amt || 0) !== e.amt) why.push('금액 ' + (t.amt || 0));
   if (e.cat && t.cat !== e.cat) why.push('분류 ' + t.cat);
+  if (e.part !== undefined && (t.part || '') !== e.part) why.push('부위 ' + (t.part || '없음'));
+  if (e.day !== undefined && (t.day || '') !== e.day) why.push('요일 ' + (t.day || '없음'));
   if (e.amb !== undefined && r.ambiguous !== e.amb) why.push('묻기 ' + r.ambiguous);
   if (e.n && r.list.filter(x => x.svc === 'asset').length !== e.n) why.push('건수 ' + r.list.filter(x => x.svc === 'asset').length);
   if (e.at) { const at = t.at_time || (t.at ? new Date(t.at).toTimeString().slice(0, 5) : ''); if (at !== e.at) why.push('시각 ' + at); }
@@ -36,6 +38,8 @@ for (const c of CE.dev) {
   if (e.act && t.act !== e.act) why.push('종류 ' + t.act);
   if (e.amt !== undefined && (t.amt || 0) !== e.amt) why.push('금액 ' + (t.amt || 0));
   if (e.cat && t.cat !== e.cat) why.push('분류 ' + t.cat);
+  if (e.part !== undefined && (t.part || '') !== e.part) why.push('부위 ' + (t.part || '없음'));
+  if (e.day !== undefined && (t.day || '') !== e.day) why.push('요일 ' + (t.day || '없음'));
   if (e.n && r.list.filter(x => x.svc === 'asset').length !== e.n) why.push('건수 ' + r.list.filter(x => x.svc === 'asset').length);
   if (e.at) { const at = t.at_time || (t.at ? new Date(t.at).toTimeString().slice(0, 5) : ''); if (at !== e.at) why.push('시각 ' + at); }
   if (/[\uac00-\ud7a3]/.test((t.label || '') + (t.memo || '') + (t.title || '') + (t.body || ''))) why.push('한글 남음: ' + t.label);

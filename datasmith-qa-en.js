@@ -198,6 +198,7 @@
     salary: 'Salary', allowance: 'Allowance', finance: 'Interest & dividends', side: 'Other income' };
   var EX_EN = {}; [['벤치', 'Bench press'], ['스쿼트', 'Squat'], ['데드', 'Deadlift'], ['풀업', 'Pull-up'], ['푸시업', 'Push-up'], ['런지', 'Lunge'], ['플랭크', 'Plank']].forEach(function (x) { EX_EN[K(x[0])] = x[1]; });
   var KIND_EN = {}; [['눈 비비기', 'Eye rubbing'], ['귀 털기', 'Ear shaking'], ['긁기', 'Scratching'], ['핥기', 'Licking'], ['깨물기', 'Chewing'], ['문지르기', 'Rubbing'], ['구토', 'Vomiting'], ['재채기·기침', 'Sneezing or coughing']].forEach(function (x) { KIND_EN[K(x[0])] = x[1]; });
+  var WPART_EN = {}; [['가슴', 'chest'], ['등', 'back'], ['어깨', 'shoulder'], ['팔', 'arm'], ['복근', 'abs'], ['다리', 'leg']].forEach(function (x) { WPART_EN[K(x[0])] = x[1]; });
   var PART_EN = {}; [['얼굴·눈', 'face & eyes'], ['귀', 'ears'], ['입·턱', 'mouth & chin'], ['목', 'neck'], ['가슴·배', 'chest & belly'], ['옆구리', 'sides'], ['등', 'back'], ['앞발', 'front paws'], ['뒷발', 'hind paws'], ['겨드랑이', 'armpits'], ['사타구니', 'groin'], ['꼬리', 'tail'], ['엉덩이', 'rear']].forEach(function (x) { PART_EN[K(x[0])] = x[1]; });
   var SPORT_EN = { golf: 'Golf', baseball: 'Baseball', soccer: 'Soccer', tennis: 'Tennis', running: 'Running', etc: 'Workout' };
   function dayEn(day, time) {
@@ -229,7 +230,12 @@
       case 'workout':
         if (o.act === 'gymset') { var lb = /(\d+(?:\.\d+)?)\s*(lbs?|pounds?)\b/i.exec(raw); return (EX_EN[o.ex] || 'Exercise') + (lb ? ' ' + lb[1] + ' lb' : o.w ? ' ' + o.w + 'kg' : '') + (o.reps ? ' × ' + o.reps : '') + (o.sets ? ' · ' + o.sets + ' sets' : '') + (o.start ? ' — start now' : ' — save for later'); }
         if (/^sport/.test(o.act)) return (SPORT_EN[o.sport] || 'Workout') + (o.act === 'sport-start' ? ' — start now' : ' record');
-        if (o.act === 'gym') return o.start ? 'Start today\'s workout' : 'Workout record';
+        if (o.act === 'gym') {
+          var dnm = { sun: 'Sunday', mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday', sat: 'Saturday' }[o.day] || '', pnm = WPART_EN[o.part] || '';
+          if (dnm) return (o.start ? 'Start your ' : 'Load your ') + dnm + (pnm ? ' ' + pnm : '') + ' routine';
+          if (pnm) return (o.start ? 'Start ' : 'Load ') + pnm + ' workout from your saved routine';
+          return o.start ? 'Start today\'s workout' : 'Workout record';
+        }
         if (o.act === 'diet') return 'Meal record';
         if (o.act === 'body') return 'Body stats (weight, composition)';
         return 'Workout';

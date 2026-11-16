@@ -386,6 +386,109 @@
 "e": {
 "amt": 50000
 }
+},
+{
+"t": "월요일 운동 시작",
+"e": {
+"svc": "workout",
+"act": "gym",
+"day": "mon",
+"part": ""
+}
+},
+{
+"t": "월 운동 시작",
+"e": {
+"svc": "workout",
+"act": "gym",
+"day": "mon"
+}
+},
+{
+"t": "금 운동 ㄱㄱ",
+"e": {
+"svc": "workout",
+"act": "gym",
+"day": "fri"
+}
+},
+{
+"t": "목요일 헬스 시작",
+"e": {
+"svc": "workout",
+"act": "gym",
+"day": "thu"
+}
+},
+{
+"t": "일요일 운동 시작",
+"e": {
+"svc": "workout",
+"act": "gym",
+"day": "sun"
+}
+},
+{
+"t": "월요일 다리 운동 시작",
+"e": {
+"svc": "workout",
+"act": "gym",
+"day": "mon",
+"part": "다리"
+}
+},
+{
+"t": "다리 운동 시작",
+"e": {
+"svc": "workout",
+"act": "gym",
+"part": "다리",
+"day": ""
+}
+},
+{
+"t": "하체 운동 시작",
+"e": {
+"svc": "workout",
+"act": "gym",
+"part": "다리"
+}
+},
+{
+"t": "오늘 운동 시작",
+"e": {
+"svc": "workout",
+"act": "gym",
+"day": "",
+"part": ""
+}
+},
+{
+"t": "다음주 월요일 운동 시작",
+"e": {
+"svc": "cal"
+}
+},
+{
+"t": "월 헬스장 등록 5만원",
+"e": {
+"svc": "asset",
+"amt": 50000,
+"cat": "leisure"
+}
+},
+{
+"t": "3월 운동 계획",
+"e": {
+"day": ""
+}
+},
+{
+"t": "보리 다리 핥음",
+"e": {
+"svc": "pet",
+"act": "behavior"
+}
 }
 ],
 "held": [
