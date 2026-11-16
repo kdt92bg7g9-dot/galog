@@ -159,6 +159,9 @@
     var r = await sb.from('announcements').select('id,title,message,published_at')
       .eq('is_active', true).order('published_at', { ascending: false }).limit(1);
     var n = r && r.data && r.data[0];
+    /* 한국어·영어 공지: 제목·본문을 「‖EN‖」 앞(한국어)·뒤(영어)로 나눠 적습니다. 영어판은 영어 부분이 있을 때만 보여 줍니다(영어판에 한글이 보이지 않게). */
+    if (n) { var en = /^\/en(\/|$)/.test(location.pathname), pk = function (v) { var p = String(v || '').split('‖EN‖'); return en ? (p.length > 1 ? p[1].trim() : '') : p[0].trim(); };
+      n = { id: n.id, published_at: n.published_at, title: pk(n.title), message: pk(n.message) }; if (en && !n.message) n = null; }
     if (!n || sessionClosed) { window.__dsNotice = 'done'; return; }
     if (stillHidden(merged[String(n.id)])) {
       /* 이 기기에만 있던 기록은 계정에도 동기화 (기기 간 유지) */

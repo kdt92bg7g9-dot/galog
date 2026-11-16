@@ -1,3 +1,7 @@
+## v3.53.45 — Upcoming changes to our Terms and Privacy Policy (2026-11-16)
+
+- From December 16, 2026, plan tier names are going away and you will choose only the services you need. You can preview the updated Terms and Privacy Policy now.
+- Codes you already received and the access you have now stay the same. We will ask for your consent again the first time you visit on or after December 16.
 ## v3.53.44 — Everwalk's Instagram link now opens the new account (2026-11-16)
 
 - The Instagram buttons in the meadow and on the first screen now open the Everwalk account.
