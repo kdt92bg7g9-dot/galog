@@ -131,6 +131,11 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
         })();
         return true;
       }
+      if (SVC === 'pet' && a === 'newpet') {   /* 홈에서 「보리 얼굴 긁음」처럼 없는 이름을 적은 경우: 새 프로필 창을 열고 이름을 채움(저장은 이용자가 누름) */
+        busy(false); fireA('data-act', 'pet-add');
+        setTimeout(function () { var ni = document.getElementById('npName'); if (ni && qa.name) setV(ni, String(qa.name).slice(0, 24)); note('「' + (qa.name || '') + '」 프로필을 만든 뒤, 홈에서 다시 적으면 그 반려동물에 기록됩니다.'); }, 300);
+        return true;
+      }
       if (SVC === 'pet') {
         var st = null; try { st = S; } catch (e) {}   /* Pet 화면의 상태 */
         var sw = false;
@@ -141,6 +146,7 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
         } catch (e) {}
         setTimeout(function () {
           if (a === 'behavior' && window.PetBehavior && PetBehavior.start) { busy(false); if (!PetBehavior.start(qa.kind, qa.parts || [], qa.level || '', qa.mins || 0)) note('홈에서 적은 내용: ' + qa.t); else note((qa.pet ? qa.pet + ' · ' : '') + qa.kind + ' 기록을 남겼습니다. 부위·정도를 확인하고 「완료」를 누르시길 바랍니다.'); return; }
+          if (a === 'view') { busy(false); fireA('data-act', 'route', qa.view || 'health'); note((qa.pet ? qa.pet + ' · ' : '') + '내역을 열었습니다. 줄을 누르면 고치거나 지울 수 있습니다.'); return; }
           if (a === 'walk-start') { busy(false); fireA('data-act', 'walk-start'); return; }
           if (a === 'walk') { fireA('data-act', 'route', 'activity'); note('홈에서 적은 내용: ' + qa.t + ' — 산책은 「산책 시작」으로 기록합니다.'); return; }
           if (a === 'water') { if (qa.num) { fireA('data-iact', 'w-add'); setTimeout(function () { setV(document.getElementById('iw-ml'), qa.num); note('물 ' + qa.num + 'ml를 채웠습니다. 확인하고 저장하시길 바랍니다.'); }, 400); } else { fireA('data-iact', 'w-quick'); busy(false); } return; }

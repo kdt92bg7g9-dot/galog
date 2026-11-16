@@ -271,6 +271,27 @@
     /* 반려동물 · 행동 */
     var kind = KINDS.filter(function (k) { return k[1].test(body); })[0];
     var petCtx = !!pet || PET_STRONG.test(body) || !!kind;
+    /* 내역 보기(2026-11-16 대표 지적 「리즈 급여 내역」이 급여 적기로 감): 「내역·목록·기록 보기·지난」이면 적기가 아니라 그 기록 목록을 엽니다 */
+    var VIEW_RE = /내역|목록|히스토리|기록\s*(?:보기|보여|확인)|(?:보여|열어)\s*줘|지난\s*(?:기록|내역)|얼마나\s*(?:먹|마셨|했)|언제\s*(?:먹|했|맞)/;
+    if (VIEW_RE.test(t) && (pet || PET_STRONG.test(t) || kind || /급여|밥|사료|간식|물|산책|배변|대변|소변|체중|몸무게|병원|진료|약|영양제|목욕|양치|미용|행동|긁|핥/.test(t)) && !(W_BODY.test(t) && !pet)) {
+      var pv = /급여|밥|사료|간식|먹/.test(t) ? ['log', '급여'] : /물|마셨/.test(t) ? ['water', '물'] : /산책/.test(t) ? ['activity', '산책'] : /행동|긁|핥|깨물|문지|비비|털/.test(t) ? ['behavior', '행동'] : /병원|진료/.test(t) ? ['visits', '병원'] : /약|영양제/.test(t) ? ['meds', '약'] : /목욕|양치|미용|빗질/.test(t) ? ['groom', '목욕·양치'] : ['health', '건강'];
+      var pvo = { svc: 'pet', act: 'view', view: pv[0], pet: pet, conf: 2, t: raw, fixed: f.notes, label: (pet ? pet + ' · ' : '') + pv[1] + ' 내역 보기' };
+      return { top: pvo, list: [pvo], ambiguous: false, fixed: f.notes };
+    }
+    if (VIEW_RE.test(t)) {   /* 다른 서비스의 내역: 그 서비스 목록 화면으로 */
+      var gv = /지출|수입|쓴\s*돈|카드|가계부|고정비|구독/.test(t) ? ['/asset/book/', '가계부'] : /매출|손익|재고|거래처/.test(t) ? ['/business/', '매출·손익'] : /운동|헬스|러닝|체성분/.test(t) ? ['/workout/', '운동'] : /축의|부의|조의|경조사/.test(t) ? ['/envelope/', '경조사'] : /경력|이력/.test(t) ? ['/cv/', '이력서'] : (!/^\/en(\/|$)/.test(location.pathname) && /할\s*일|계획/.test(t)) ? ['/project/', '계획서'] : null;
+      if (gv) { var gvo = { svc: 'nav', href: gv[0], conf: 2, t: raw, label: gv[1] + ' 내역 보기', fixed: f.notes }; return { top: gvo, list: [], ambiguous: false, fixed: f.notes }; }
+    }
+    /* 등록되지 않은 이름(2026-11-16 대표 지적 「보리 얼굴 긁음」 — 보리가 없는데 다른 반려동물 셋을 고르게 함):
+       반려동물 기록인데 맨 앞 낱말이 이름처럼 보이고 내 반려동물 이름이 아니면 「○○ 프로필이 없습니다 — 새로 만들기」를 먼저 */
+    if (!pet && names.length && (kind || /설사|구토|토했|토함|접종|대변|소변|응가|오줌|발톱|헥헥|절뚝/.test(t)) && !W_BODY.test(t)) {
+      var nt = /^([가-힣]{1,4}?)(?:이가|이는|이를|이도|가|는|를|도|이)?\s+\S/.exec(t), nw = nt && nt[1];
+      if (nw && !known()[nw] && DICT.indexOf(nw) < 0 && KEEP.indexOf(nw) < 0 && !/^(오늘|어제|아까|방금|내일|지금|아침|점심|저녁|밤|새벽|우리|애기|아기|강아지|고양이|댕댕|냥이|멍멍|얼굴|발|귀|눈|배|등|꼬리|산책|사료|간식|밥|물|약|똥|오줌|병원)$/.test(nw)) {
+        var npo = { svc: 'pet', act: 'newpet', name: nw, conf: 2, t: raw, fixed: f.notes, label: '「' + nw + '」 반려동물 프로필 새로 만들기' };
+        return { top: npo, list: [npo, { svc: 'memo', act: 'memo', conf: 0, body: t, t: raw, fixed: f.notes, label: '오늘 메모지로 붙이기' }], ambiguous: true, fixed: f.notes,
+          q: '「' + nw + '」라는 반려동물 프로필이 아직 없습니다. 새로 만드시겠습니까? (등록된 반려동물: ' + names.slice(0, 4).join(', ') + ')' };
+      }
+    }
     if (kind) {
       var parts = /^(긁기|핥기|깨물기|문지르기)$/.test(kind[0]) ? PARTS.filter(function (p) { return p[1].test(body); }).map(function (p) { return p[0]; }) : [];
       var lv = /심하게|심함|심해|많이|계속|자주|피\s*날/.test(body) ? '심함' : /살짝|조금|약간|가볍|가끔/.test(body) ? '가벼움' : '';
@@ -282,7 +303,7 @@
     var NAV = [[/가계부|자산/, '/asset/', '가계부'], [/반려동물|펫/, '/pet/', '반려동물'], [/이력서/, '/cv/', '이력서'], [/운동/, '/workout/', '운동'], [/경조사/, '/envelope/', '경조사'], [/사업|매출\s*장부|손익/, '/business/', '사업'],
       [/다이어리|일기장/, '/diary/', '다이어리'], [/메모지|메모판|포스트잇/, '/diary/?tab=memo', '메모판'], [/프로젝트|큰\s*계획/, '/project/', '계획서'], [/공방/, '/workshop/', '내 공방'], [/커뮤니티/, '/community/', '커뮤니티'], [/알림\s*설정/, '/account.html#notif', '알림 설정'], [/플랜|구독|요금/, '/account.html#plans', '플랜'], [/내\s*계정|설정/, '/account.html', '내 계정']];
     /* 서비스 이름만 적으면(「계획서」「가계부」「반려동물 바로 가기」) 그 서비스 바로 가기 — 메모지보다 먼저(2026-11-16 대표 지시) */
-    var nm0 = t.trim(), nmV = /\s*(바로\s*가기|새로\s*쓰기|쓰기|만들기|작성하기|작성|시작하기|열어\s*줘|보여\s*줘|들어가기|들어가|열기|열어|가기|가자|보기|켜\s*줘|이동|화면)\s*$/;
+    var nm0 = t.trim(), nmV = /\s*(내역\s*보기|내역|목록|기록\s*보기|바로\s*가기|새로\s*쓰기|쓰기|만들기|작성하기|작성|시작하기|열어\s*줘|보여\s*줘|들어가기|들어가|열기|열어|가기|가자|보기|켜\s*줘|이동|화면)\s*$/;
     for (var nk = 0; nk < 3 && nmV.test(nm0); nk++) nm0 = nm0.replace(nmV, '');
     nm0 = nm0.replace(/\s+/g, '');
     var NAME1 = [[/^(가계부|자산|asset)$/i, '/asset/', '가계부'], [/^(반려동물|펫|pet)$/i, '/pet/', '반려동물'], [/^(이력서|cv)$/i, '/cv/', '이력서'], [/^(운동|workout)$/i, '/workout/', '운동'],
@@ -600,7 +621,7 @@
     var ov = document.createElement('div'); ov.id = 'ds-qa-pick'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'ds-qa-pt');
     var top = res.top, others = res.list.filter(function (o) { return o !== top || !top.conf; });   /* 확신 후보가 없으면 첫 후보(메모지)도 보기로 */
     var head = res.list.some(function (o) { return o.svc === 'cal' && o.conf === 2; }) ? '어떻게 기록하시겠습니까?' : '어디에 기록하시겠습니까?';
-    function bt(o) { return o.svc === 'cal' ? (o.act === 'repeat' ? '캘린더에 반복 일정으로 넣기' : '캘린더에 일정으로 넣기') : o.svc === 'memo' ? (o.at ? '알림 메모지로 붙이기' : '메모지에 붙이기') : SVC_KO[o.svc] + '에 기록하기'; }
+    function bt(o) { return (o.svc === 'pet' && o.act === 'newpet') ? '반려동물 프로필 만들기' : (o.act === 'view') ? '내역 보기' : o.svc === 'cal' ? (o.act === 'repeat' ? '캘린더에 반복 일정으로 넣기' : '캘린더에 일정으로 넣기') : o.svc === 'memo' ? (o.at ? '알림 메모지로 붙이기' : '메모지에 붙이기') : SVC_KO[o.svc] + '에 기록하기'; }
     var h = '<div class="c"><button type="button" class="x" aria-label="닫기">×</button><h3 id="ds-qa-pt">' + head + '</h3><p class="q">' + esc(res.q || top.t) + '</p>';
     if (res.fixed.length) h += '<p class="fx">' + esc(res.fixed.join(', ')) + '(으)로 읽었습니다.</p>';
     h += '<div class="r">';
@@ -820,7 +841,7 @@
       if (!el) { var m = document.getElementById('ds-qa-first') || document.getElementById('ds-qa-msg'); if (!m) return; el = document.createElement('nav'); el.id = 'ds-qa-map'; el.setAttribute('aria-label', '오늘의 기록 지도'); el.setAttribute('data-ds-new', '2026-11-16'); m.parentNode.insertBefore(el, m.nextSibling); }
       el.innerHTML = '<span class="t">오늘 ' + (n ? n + '곳에 기록했습니다' : '아직 기록이 없습니다') + '</span>' + L.map(function (k) {
         var u = urls[k[0]] || ('/' + k[0] + '/');
-        return on[k[2]] ? '<span class="c on" style="--c:var(--ds-c-' + k[0] + ')" aria-label="' + k[1] + ' 오늘 기록함"><i aria-hidden="true"></i>' + k[1] + '</span>'
+        return on[k[2]] ? '<a class="c on" href="' + u + '" style="--c:var(--ds-c-' + k[0] + ')" aria-label="' + k[1] + ' 열기 — 오늘 기록함"><i aria-hidden="true"></i>' + k[1] + '</a>'
           : '<a class="c" href="' + u + '" style="--c:var(--ds-c-' + k[0] + ')" aria-label="' + k[1] + ' 열기 — 오늘 아직 기록 안 함"><i aria-hidden="true"></i>' + k[1] + '</a>';
       }).join('');
     }).catch(function () {});

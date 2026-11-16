@@ -1,52 +1,95 @@
-/* DATASMITH 홈 접기·펼치기 (v3.49.0, 2026-11-16 대표 지시 — 「기본은 접어서 한 줄 기록이 메인이 되게」)
-   · 한 줄로 바로 적기 아래의 「이어서 하기 · 가족 공간·올해의 기록·크레딧 · 내 공방 · 기록 챌린지 · 서비스를 넘나드는 발견」을 한 단추로 접고 펼칩니다.
-   · 처음에는 접혀 있습니다. 펼친 상태는 이 기기(localStorage 'ds.home.fold')에만 기억합니다. 기록은 읽거나 바꾸지 않습니다.
-   · 튜토리얼은 DS_HFOLD.peek(true) 로 잠깐 펼쳐 보여 줍니다. 되돌리기: index.html 의 이 파일 한 줄 삭제 */
+/* DATASMITH 홈 — 한 줄 기록만(v3.53.28, 2026-11-16 대표 지시 「홈화면은 깔끔하게 검색창처럼 딱 한 줄 기록만」)
+   · 한 줄로 바로 적기 아래의 「이어서 하기 · 가족 공간·올해의 기록·크레딧 · 내 공방(아바타) · 기록 챌린지 · 서비스를 넘나드는 발견」은 늘 숨깁니다.
+   · 「안녕하십니까, ○○님」의 이름을 누르거나(마우스는 올려 두기만 해도) 바로 가기 목록이 열립니다:
+     내 공방 · 기록 챌린지 · 이어서 하기 · 계획서 · 가족 공간 · 올해의 기록 · 크레딧·상점 · 서비스를 넘나드는 발견.
+     홈 안에 있는 칸(챌린지·이어서 하기·발견)은 고르면 그 칸만 잠깐 보여 주고, 「한 줄 기록만 보기」로 다시 숨깁니다.
+   · 기록은 읽거나 바꾸지 않습니다. 이전의 접기 상태(localStorage 'ds.home.fold')는 쓰지 않습니다.
+   · 튜토리얼과 맞춤: DS_HFOLD.peek(true) 는 이제 이름 메뉴를 잠깐 열어 보여 줍니다. 되돌리기: 이 파일을 v3.53.27 판으로 */
 (function () {
   'use strict';
   if (!/^\/(index\.html)?$/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) || window.DS_HFOLD) return;
-  var KEY = 'ds.home.fold', root = document.documentElement, HIDE = '#ds-resume,#ds-ws-cred,#ds-ws-home,#ds-chal,#ds-cross,#os-widgets';
-  function ls(v) { try { if (v === undefined) return localStorage.getItem(KEY); localStorage.setItem(KEY, v); } catch (e) {} return null; }
-  function folded() { return ls() !== '0'; }
-  function apply() { if (folded()) root.setAttribute('data-ds-hfold', '1'); else root.removeAttribute('data-ds-hfold'); draw(); }
-  var st = document.createElement('style'); st.id = 'ds-hfold-css';
-  st.textContent = 'html[data-ds-hfold="1"]:not([data-ds-hfold-peek]) :is(' + HIDE + '){display:none!important}'
-    + '#ds-hfold{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin:14px 0 4px;padding:0 16px;box-sizing:border-box;border-radius:14px;border:1px dashed var(--u-hair2,var(--hair2,rgba(127,127,127,.35)));background:transparent;color:var(--u-mid,var(--mid,#8E8D8A));font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}'
-    + '#ds-hfold:hover{color:var(--u-ink,var(--white,#F3F1EC))}#ds-hfold:focus-visible{outline:2px solid var(--u-acc,var(--os-accent,#C3B4F2));outline-offset:2px}'
-    + '#ds-hfold svg{flex:none;transition:transform .2s}#ds-hfold[aria-expanded="true"] svg{transform:rotate(180deg)}@media (prefers-reduced-motion:reduce){#ds-hfold svg{transition:none}}';
-  document.head.appendChild(st);
-  var btn = null;
-  function draw() {
-    if (!btn) return;
-    var f = folded();
-    btn.setAttribute('aria-expanded', String(!f));
-    btn.innerHTML = '<span>' + (f ? '이어서 하기 · 내 공방 · 챌린지 펼치기' : '접어서 한 줄 적기만 보기') + '</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+  var root = document.documentElement, KO = !/^\/en(\/|$)/.test(location.pathname);
+  var HIDE = ['ds-resume', 'ds-ws-cred', 'ds-ws-home', 'ds-chal', 'ds-cross', 'os-widgets'], shown = '';
+  var ITEMS = [
+    ['go', '/workshop/', '내 공방', '공방 꾸미기 · 아바타 · 이웃'],
+    ['show', 'ds-chal', '기록 챌린지', '도전 중인 챌린지 보기'],
+    ['show', 'ds-resume', '이어서 하기', '최근에 쓰던 서비스로'],
+    ['go', '/project/', '계획서', '큰 일 준비 · 함께 계획하기', 'ko'],
+    ['go', '/family/', '가족 공간', '함께 쓰는 사람과 나누는 기록'],
+    ['go', '/year/', '올해의 기록', '한 해를 한 장으로'],
+    ['go', '/workshop/?tab=shop', '크레딧 · 상점', '기록으로 모은 크레딧 쓰기'],
+    ['show', 'ds-cross', '서비스를 넘나드는 발견', '여러 기록을 함께 본 결과']
+  ];
+  var st = document.createElement('style'); st.id = 'ds-hfold-css'; document.head.appendChild(st);
+  function css() {
+    st.textContent = HIDE.filter(function (id) { return id !== shown; }).map(function (id) { return '#' + id; }).join(',') + '{display:none!important}'
+      + '.ds-me-name{cursor:pointer;border-radius:8px;outline:none;-webkit-tap-highlight-color:transparent;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent)}'
+      + '.ds-me-name:focus-visible{outline:2px solid var(--u-acc,var(--os-accent,#C3B4F2));outline-offset:3px}'
+      + '.ds-me-name::after{content:"";display:inline-block;width:.36em;height:.36em;margin:0 0 .16em .22em;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg);opacity:.7}'
+      + '#ds-me-menu{position:absolute;z-index:2147482500;min-width:240px;max-width:min(320px,calc(100vw - 32px));padding:6px;border-radius:16px;border:1px solid var(--u-hair2,var(--hair2,rgba(127,127,127,.35)));background:var(--u-surf,var(--coal,#141416));color:var(--u-ink,var(--white,#F3F1EC));box-shadow:0 16px 40px rgba(0,0,0,.35)}'
+      + '#ds-me-menu[hidden]{display:none}#ds-me-menu a,#ds-me-menu button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:48px;padding:9px 12px;box-sizing:border-box;border:0;border-radius:10px;background:none;color:inherit;font:inherit;text-align:left;text-decoration:none;cursor:pointer}'
+      + '#ds-me-menu a:hover,#ds-me-menu button:hover,#ds-me-menu a:focus-visible,#ds-me-menu button:focus-visible{background:var(--u-soft,var(--hair,rgba(127,127,127,.12)));outline:none}'
+      + '#ds-me-menu b{font-size:14px;font-weight:700}#ds-me-menu small{font-size:12px;color:var(--u-mid,var(--mid,#8E8D8A))}'
+      + '#ds-hshow-x{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin:12px 0 4px;border-radius:14px;border:1px dashed var(--u-hair2,var(--hair2,rgba(127,127,127,.35)));background:none;color:var(--u-mid,var(--mid,#8E8D8A));font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}';
   }
-  function place() {
-    var hero = document.querySelector('#os-main > .os-hero'); if (!hero) return false;
-    if (!btn) {
-      btn = document.createElement('button'); btn.type = 'button'; btn.id = 'ds-hfold'; btn.setAttribute('data-ds-new', '2026-11-16');
-      btn.setAttribute('aria-controls', 'ds-ws-home');
-      btn.addEventListener('click', function () { root.removeAttribute('data-ds-hfold-peek'); ls(folded() ? '0' : '1'); apply(); try { window.dispatchEvent(new Event('resize')); } catch (e) {} });
-      draw();
+  css();
+  root.setAttribute('data-ds-hfold', '1');
+  var menu = null, name = null, closeT = 0, xbtn = null, byClick = false;
+  function show(id) {
+    shown = id || ''; css();
+    if (!xbtn) { xbtn = document.createElement('button'); xbtn.type = 'button'; xbtn.id = 'ds-hshow-x'; xbtn.textContent = '한 줄 기록만 보기'; xbtn.addEventListener('click', function () { show(''); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {} }); }
+    var hero = document.querySelector('#os-main > .os-hero');
+    if (shown && hero) { hero.parentNode.insertBefore(xbtn, hero.nextSibling); var el = document.getElementById(shown); if (el) setTimeout(function () { try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} try { window.dispatchEvent(new Event('resize')); } catch (e) {} }, 60); }
+    else if (xbtn.parentNode) xbtn.parentNode.removeChild(xbtn);
+  }
+  function build() {
+    if (menu) return menu;
+    menu = document.createElement('div'); menu.id = 'ds-me-menu'; menu.setAttribute('role', 'menu'); menu.hidden = true; menu.setAttribute('data-ds-new', '2026-11-16');
+    menu.innerHTML = ITEMS.filter(function (x) { return x[4] !== 'ko' || KO; }).map(function (x) {
+      return x[0] === 'go' ? '<a role="menuitem" href="' + x[1] + '"><b>' + x[2] + '</b><small>' + x[3] + '</small></a>'
+        : '<button type="button" role="menuitem" data-show="' + x[1] + '"><b>' + x[2] + '</b><small>' + x[3] + '</small></button>';
+    }).join('');
+    menu.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-show]'); if (b) { e.preventDefault(); close(); show(b.getAttribute('data-show')); } });
+    menu.addEventListener('mouseenter', function () { clearTimeout(closeT); });
+    menu.addEventListener('mouseleave', function () { if (!byClick) closeT = setTimeout(close, 350); });
+    document.body.appendChild(menu);
+    return menu;
+  }
+  function open() {
+    if (!name) return; build(); clearTimeout(closeT);
+    var r = name.getBoundingClientRect();
+    menu.hidden = false;
+    var left = Math.max(16, Math.min(r.left + window.scrollX, window.scrollX + document.documentElement.clientWidth - menu.offsetWidth - 16));
+    menu.style.left = left + 'px'; menu.style.top = (r.bottom + window.scrollY + 8) + 'px';
+    name.setAttribute('aria-expanded', 'true');
+  }
+  function close() { byClick = false; if (menu) menu.hidden = true; if (name) name.setAttribute('aria-expanded', 'false'); }
+  function bindName() {
+    var n = document.querySelector('#os-greet .ds-me-name'); if (!n || n === name) return !!n;
+    name = n; name.setAttribute('role', 'button'); name.setAttribute('tabindex', '0'); name.setAttribute('aria-haspopup', 'menu'); name.setAttribute('aria-expanded', 'false');
+    name.setAttribute('title', '내 공방 · 기록 챌린지 · 가족 공간 바로 가기');
+    name.addEventListener('click', function (e) { e.stopPropagation(); if (menu && !menu.hidden && byClick) { byClick = false; close(); } else { open(); byClick = true; } });
+    name.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); var f = menu.querySelector('a,button'); if (f) f.focus(); } });
+    if (window.matchMedia && matchMedia('(hover:hover)').matches) {
+      name.addEventListener('mouseenter', open);
+      name.addEventListener('mouseleave', function () { if (!byClick) closeT = setTimeout(close, 350); });
     }
-    if (hero.nextElementSibling !== btn) hero.parentNode.insertBefore(btn, hero.nextSibling);
     return true;
   }
-  apply();
+  document.addEventListener('click', function (e) { if (menu && !menu.hidden && !menu.contains(e.target) && e.target !== name) close(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && menu && !menu.hidden) { close(); if (name) name.focus(); } });
+  window.addEventListener('resize', function () { if (menu && !menu.hidden) open(); });
   function boot() {
-    var n = 0; (function t() { if (!place() && ++n < 60) setTimeout(t, 250); })();
-    try { new MutationObserver(function () { if (btn && btn.isConnected) { var h = document.querySelector('#os-main > .os-hero'); if (h && h.nextElementSibling !== btn) place(); } }).observe(document.getElementById('os-main') || document.body, { childList: true }); } catch (e) {}
+    var n = 0; (function t() { if (!bindName() && ++n < 80) setTimeout(t, 250); })();
+    var old = document.getElementById('ds-hfold'); if (old) old.remove();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
   window.DS_HFOLD = {
-    folded: folded,
-    set: function (f) { ls(f ? '1' : '0'); apply(); },
-    peek: function (on) {
-      if (!on) { root.removeAttribute('data-ds-hfold-peek'); return; }
-      root.setAttribute('data-ds-hfold-peek', '1');
-      /* 튜토리얼 창이 어떤 길로 닫혀도 펼친 상태가 남지 않게(v3.50.1, 대표 제보 「접어지지 않는다」) */
-      var n = 0, iv = setInterval(function () { if (!document.getElementById('ds-tour') && ++n > 2) { clearInterval(iv); root.removeAttribute('data-ds-hfold-peek'); } }, 700);
-    }
+    folded: function () { return true; },
+    set: function () {},
+    show: show,
+    open: open,
+    close: close,
+    peek: function (on) { if (on) open(); else close(); }
   };
 })();
