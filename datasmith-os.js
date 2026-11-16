@@ -13,7 +13,9 @@
     { key: 'cv', ti: '이력서', kw: ['이력서', '포트폴리오', 'PDF 저장'], kwx: ['영문 번역', '공유 코드', '조회 기록'], name: 'CV', ko: '이력서·포트폴리오', lbl: '이력서 · 포트폴리오', cd: '#C0CE7A', cl: '#5F6E1E', desc: '이력서 · 포트폴리오', url: '/cv/#/admin' },
     { key: 'workout', ti: '운동', kw: ['운동기록', '루틴', '분석'], kwx: ['동작 영상', '체성분', '커뮤니티', '랭킹'], name: 'Workout', ko: 'Workout', lbl: '운동기록 · 분석', cd: '#F0A58F', cl: '#9A3D2B', desc: '종합 운동 기록 · 분석 · 커뮤니티', url: '/workout/' },
     { key: 'envelope', ti: '경조사', kw: ['경조사', '축의금', '부의금'], kwx: ['주소록', '답례', '분석', '한 번에 불러오기'], name: 'Envelope', ko: 'Envelope', lbl: '경조사 · 축의·부의', cd: '#D79AAE', cl: '#94506A', desc: '경조사 장부 · 주고받은 경조사비', url: '/envelope/' },
-    { key: 'business', ti: '매출·손익', kw: ['매출', '손익', '재고'], kwx: ['고정비', '세금 계산', '거래처', '보고서'], name: 'Business', ko: 'Business', lbl: '매출 · 손익 관리', cd: '#E8B04B', cl: '#8A5F10', desc: '매출 · 손익 · 업종별 관리', url: '/business/' }
+    { key: 'business', ti: '매출·손익', kw: ['매출', '손익', '재고'], kwx: ['고정비', '세금 계산', '거래처', '보고서'], name: 'Business', ko: 'Business', lbl: '매출 · 손익 관리', cd: '#E8B04B', cl: '#8A5F10', desc: '매출 · 손익 · 업종별 관리', url: '/business/' },
+    /* 계획서(2026-11-16): 플랜과 관계없이 모든 회원 · 한국어판만(아래에서 영어판이면 뺍니다) */
+    { key: 'project', ti: '계획서', kw: ['계획서', '여행 준비', '이사 준비'], kwx: ['출산 준비', '결혼 준비', '이직 준비', '함께 계획하기'], name: 'Project', ko: '계획서', lbl: '계획서 · 큰 일 준비', cd: '#9AA6F2', cl: '#3B4699', desc: '여행 · 이사 · 결혼 준비 같은 큰 일의 할 일 · 예산', url: '/project/' }
   ];
   var WIDGETS_ON = false;
   var OPEN_APPS = {};
@@ -37,7 +39,9 @@
   var sb = null, P = null, mem = null, access = {}, notifs = [], unread = 0, email = '';
   var SVC_KO = { asset: '가계부 (Asset)', pet: '반려동물 (Pet)', cv: '이력서 (CV)', business: '매출·손익 (Business)', workout: '운동 (Workout)', envelope: '경조사 (Envelope)', project: '계획서 (Project)', os: 'DATASMITH' };
   var nfilter = 'all';
-  var SVC6 = ['asset', 'pet', 'cv', 'workout', 'business', 'envelope'];
+  var SVC6 = ['asset', 'pet', 'cv', 'workout', 'business', 'envelope', 'project'];
+  var KO_ONLY = !/^\/en(\/|$)/.test(location.pathname);
+  if (!KO_ONLY) APPS = APPS.filter(function (a) { return a.key !== 'project'; });
   function nmatch(n, k) { return k === 'all' || (k === 'os' ? SVC6.indexOf(n.svc) < 0 : n.svc === k); }   /* DATASMITH = 공통 알림(가입 알림·공지 등, 서비스 구분이 없는 것 포함) */
   function toast(msg) {
     var t = document.getElementById('os-toast'); if (!t) return;
@@ -459,7 +463,7 @@
     pushRow();
     var fbox = $('os-nfilter');
     if (fbox) {
-      fbox.innerHTML = ['all', 'os', 'asset', 'pet', 'cv', 'workout', 'envelope', 'business'].map(function (k) {
+      fbox.innerHTML = ['all', 'os', 'asset', 'pet', 'cv', 'workout', 'envelope', 'business'].concat(KO_ONLY ? ['project'] : []).map(function (k) {
         var cnt = notifs.filter(function (n) { return !n.read_at && nmatch(n, k); }).length;  /* 읽지 않은 알림 수 */
         return '<button type="button" class="nf' + (nfilter === k ? ' on' : '') + (cnt > 0 ? ' has' : '') + '" data-nf="' + k + '"' + (k === 'all' ? '' : ' aria-label="' + esc(nfName(k)) + ' 알림" title="' + esc(nfName(k)) + '"') + '>' + nfMark(k, 28) + '<span class="nfl">' + (k === 'all' ? '전체' : nfName(k)) + '</span>' + (cnt > 0 ? '<i>' + cnt + '</i>' : '') + '</button>';
       }).join('');
@@ -545,7 +549,8 @@
       mem = rs[0].d || null;
       access = {};
       (rs[1].d || []).forEach(function (r) { if (r && r.service_key) access[r.service_key] = r.allowed; });
-      if (access.workout === undefined) access.workout = true;   /* 플랜 개편(SQL 1020) 적용 전에는 Workout을 기존처럼 모든 회원에게 엽니다 */
+      if (access.workout === undefined) access.workout = true;
+      if (KO_ONLY) access.project = true;   /* 계획서: 모든 회원 */   /* 플랜 개편(SQL 1020) 적용 전에는 Workout을 기존처럼 모든 회원에게 엽니다 */
       var fb = APPS.filter(function (a) { return access[a.key] === undefined && !OPEN_APPS[a.key]; });
       /* Business 패밀리: 마스터가 초대한 멤버는 Business 플랜이 없어도 초대받은 사업장에 들어갑니다(메일 초대는 여기서 멤버로 바뀜) */
       if (!rs[1].err && !fb.length && access.business === false) {

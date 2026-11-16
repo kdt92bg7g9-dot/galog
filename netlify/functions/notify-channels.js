@@ -8,7 +8,7 @@
 const nodemailer = require("nodemailer");
 
 // ── 알림 메일 양식: 서비스·종류에 맞는 제목과 본문 ──
-const SVC_LABEL = { asset: "Asset", pet: "Pet", cv: "CV", business: "Business", workout: "Workout", envelope: "Envelope", os: "내 계정" };
+const SVC_LABEL = { asset: "Asset", pet: "Pet", cv: "CV", business: "Business", workout: "Workout", envelope: "Envelope", project: "계획서", os: "내 계정" };
 const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 // 광고성(마케팅) 알림: 마케팅 정보 수신에 동의한 이용자에게만 이메일로 보내고, 메일에 수신 거부 링크를 넣습니다(정보통신망법 제50조).
 const MARKETING = { "os:team.announced": 1, "os:engage.goal": 1, "os:engage.comeback": 1, "pet:everwalk.sky": 1, "pet:everwalk.miss": 1 };   // Everwalk 별빛 무지개·오랜만 안내(sql/1146)

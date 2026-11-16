@@ -80,7 +80,7 @@ begin
     select title into ttl from public.ds_proj where id = p_proj;
     eid := 'os:proj.invite:' || p_proj || ':' || who;
     insert into public.datasmith_notifications(user_id, svc, notification_type, title, body, href, important, category, event_id, dedupe_key)
-    values (who, 'os', 'event', public._ds_disp(me) || '님이 계획에 함께하자고 합니다',
+    values (who, 'project', 'event', public._ds_disp(me) || '님이 계획에 함께하자고 합니다',
             '「' || left(ttl, 40) || '」 계획입니다. 「함께하기」를 눌러야 들어갑니다.', '/project/?invite=1', false, '함께 쓰기', eid, eid)
     on conflict do nothing;
   end if;

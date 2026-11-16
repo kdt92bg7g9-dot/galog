@@ -49,6 +49,8 @@
       if (r[0].error) throw r[0].error; if (r[1].error) throw r[1].error;
       S.P = r[0].data || []; S.I = {}; (r[1].data || []).forEach(function (x) { (S.I[x.proj_id] = S.I[x.proj_id] || []).push(x); });
       S.missing = false;
+      /* 홈 한 줄 기록이 「출산 백일해 주사」처럼 계획 이름·종류만으로 이 계획을 찾게, 진행 중인 계획의 이름·종류만 이 기기에 적어 둡니다 */
+      try { localStorage.setItem('ds.proj.list', JSON.stringify(S.P.filter(function (p) { return p.status === 'on'; }).slice(0, 30).map(function (p) { return { id: p.id, kind: p.kind, title: p.title }; }))); } catch (e) {}
       if (!SHARE) return;
       var shared = S.P.filter(function (p) { return p.user_id !== S.uid; });
       return Promise.all([
@@ -330,10 +332,11 @@
     var qa = null; try { qa = JSON.parse(localStorage.getItem('ds.qa') || 'null'); } catch (e) {}
     if (!qa || qa.svc !== 'project' || Date.now() - (+qa.at || 0) > 120000) return;
     try { localStorage.removeItem('ds.qa'); } catch (e) {}
-    var on = S.P.filter(function (p) { return p.status === 'on' && (!qa.kind || p.kind === qa.kind); });
+    var on = S.P.filter(function (p) { return p.status === 'on' && (qa.proj ? p.id === qa.proj : (!qa.kind || p.kind === qa.kind)); });
+    if (!on.length && qa.proj) on = S.P.filter(function (p) { return p.status === 'on' && (!qa.kind || p.kind === qa.kind); });
     if (!on.length) { S.tab = 'prep'; S.tpl = qa.kind || 'etc'; render(); toast('먼저 ' + (KIND[qa.kind] ? KIND[qa.kind] + ' ' : '') + '계획을 만드시길 바랍니다. 만든 뒤 할 일을 더할 수 있습니다.'); return; }
     S.tab = 'dash'; S.cur = on[0].id; S.sub = 'task'; render();
-    var i = root().querySelector('form[data-form="task"] input[name=t]'); if (i && qa.task) { i.value = String(qa.task).slice(0, 120); try { i.focus(); } catch (e) {} toast('「' + on[0].title + '」 할 일 칸을 채웠습니다. 「더하기」를 누르시길 바랍니다.'); }
+    var i = root().querySelector('form[data-form="task"] input[name=t]'); if (i && qa.task) { i.value = String(qa.task).slice(0, 120); var dI = root().querySelector('form[data-form="task"] input[name=d]'); if (dI && /^\d{4}-\d{2}-\d{2}$/.test(qa.due || '')) dI.value = qa.due; try { i.focus(); } catch (e) {} toast('「' + on[0].title + '」 할 일 칸을 채웠습니다. 「더하기」를 누르시길 바랍니다.'); }
   }
   function init() {
     if (!window.supabase || !window.supabase.createClient) return setTimeout(init, 150);

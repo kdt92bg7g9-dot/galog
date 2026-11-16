@@ -7,7 +7,7 @@
   'use strict';
   if (window.__DS_CAL__) return; window.__DS_CAL__ = true;
 
-  var ORDER = ['asset', 'pet', 'cv', 'workout', 'envelope', 'business', 'mine', 'shared'];
+  var ORDER = ['asset', 'pet', 'cv', 'workout', 'envelope', 'business', 'project', 'mine', 'shared'];
   var SVC = {
     asset: { l: 'A', n: 'Asset', k: '가계부', d: '#8FBFE3', c: '#2E6E99' },
     pet: { l: 'P', n: 'Pet', k: '반려동물', d: '#7FD1B9', c: '#0F4A3F' },
@@ -15,6 +15,7 @@
     workout: { l: 'W', n: 'Workout', k: '운동', d: '#F0A58F', c: '#9A3D2B' },
     envelope: { l: 'E', n: 'Envelope', k: '경조사', d: '#D79AAE', c: '#94506A' },
     business: { l: 'B', n: 'Business', k: '매출·손익', d: '#E8B04B', c: '#8A5F10' },
+    project: { l: '/', n: 'Project', k: '계획서', d: '#9AA6F2', c: '#3B4699' },
     mine: { l: '', n: '내 일정', d: '#C3B4F2', c: '#6E58B8' },
     shared: { l: '', n: '공유받은 일정', d: '#9AD0E0', c: '#2C6C80' }   /* 연결된 계정이 「캘린더 공유」를 켠 경우에만(SQL 1123). 보기 전용 */
   };
@@ -122,6 +123,13 @@
       if (r.error) throw r.error;
       (r.data || []).forEach(function (s) { push(out, 'workout', new Date(s.started_at), s.title || (s.parts && s.parts.length ? s.parts.join('·') + ' 운동' : '운동'), s.duration_sec ? Math.round(s.duration_sec / 60) + '분 기록' : '기록'); });
     }), 'workout'));
+    /* 계획서(2026-11-16 대표 지시): 마치지 않은 할 일의 기한과 계획의 목표일(D-day)을 자동으로 보여 줍니다(읽기만). 함께 계획하는 계획도 포함. 한국어판만 */
+    if (ok('project')) jobs.push(safe(Promise.all([H.sb.from('ds_proj').select('id,title,due_on,status').neq('status', 'archived').limit(100),
+      H.sb.from('ds_proj_items').select('proj_id,title,due_on,done,link_svc').eq('type', 'task').eq('done', false).gte('due_on', a).lte('due_on', b).limit(500)]).then(function (r) {
+      if (r[0].error) throw r[0].error;
+      var PJ = {}; (r[0].data || []).forEach(function (p) { PJ[p.id] = p; if (p.status === 'on' && p.due_on && p.due_on >= a && p.due_on <= b) push(out, 'project', parse(p.due_on), (p.title || '계획') + ' D-day', '계획서 목표일', '/project/'); });
+      if (!r[1].error) (r[1].data || []).forEach(function (x) { var p = PJ[x.proj_id]; if (!p || x.link_svc === 'cal') return;   /* 「캘린더에 넣기」로 내 일정에 이미 넣은 할 일은 두 번 보이지 않게 */ push(out, 'project', parse(x.due_on), x.title, p.title || '계획서', '/project/'); });
+    }), 'project'));
     if (mineTable) jobs.push(H.sb.from('ds_calendar_items').select(SEL()).gte('day', a).lte('day', b).order('day').limit(1000).then(function (r) {
       if (r.error && shareCol && shareMissing(r.error)) { shareCol = false; return H.sb.from('ds_calendar_items').select(SEL()).gte('day', a).lte('day', b).order('day').limit(1000).then(function (r2) { if (!r2.error) (r2.data || []).forEach(function (x) { mine[x.id] = x; }); }); }
       if (r.error && extCols && extMissing(r.error)) { extCols = false; return H.sb.from('ds_calendar_items').select(SEL()).gte('day', a).lte('day', b).order('day').limit(1000).then(function (r2) { if (!r2.error) (r2.data || []).forEach(function (x) { mine[x.id] = x; }); }); }
