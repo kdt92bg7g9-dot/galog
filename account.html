@@ -804,7 +804,7 @@ $('btn-del').onclick=async function(){
     $s('sh-copy').onclick=function(){try{navigator.clipboard.writeText(c.data).then(function(){say('고유 ID를 복사했습니다.',true)},function(){say(c.data,true)})}catch(e){say(c.data,true)}};
     if(!calOk){try{var td=new Date().toISOString().slice(0,10),cq=await sbx.rpc('ds_calendar_shared',{p_from:td,p_to:td});if(!cq.error){calOk=true;SV.push(CALSV)}}catch(eC){}}
     /* Everwalk 공동 보호자(SQL 1145): 서버가 준비된 경우에만 Pet 바로 아래에 스위치를 보입니다 */
-    if(!ewOk){try{var eq=await sbx.rpc('everwalk_coguard_pets');if(!eq.error){ewOk=true;SV.splice(2,0,EWSV)}}catch(eE){}}
+    if(0&&!ewOk){/* Everwalk 는 everwalk.app 으로 옮겨(2026-11-16) 함께 쓰기의 「무지개 산책」 항목을 보이지 않게 함. 저장된 설정은 그대로 둠 */try{var eq=await sbx.rpc('everwalk_coguard_pets');if(!eq.error){ewOk=true;SV.splice(2,0,EWSV)}}catch(eE){}}
     var r=await sbx.rpc('ds_link_list');if(r.error){$s('sh-list').innerHTML='<p class="sub">'+esc(err(r.error))+'</p>';return}
     /* 공유 요청(상대에게 「공유해 주세요」를 보내고, 상대가 수락하면 상대의 공유가 켜짐). 서버 준비 전(SQL 1133)에는 단추를 보이지 않습니다 */
     var RQ=null;try{var rq=await sbx.rpc('ds_share_requests_list');if(!rq.error)RQ=rq.data||{incoming:[],outgoing:[]}}catch(eRq){}

@@ -445,9 +445,20 @@
       var i = l.indexOf('|'); return { name: i < 0 ? l : l.slice(0, i), spec: i < 0 ? '' : l.slice(i + 1) };
     });
   });
-  function resolve(sp, breedName) {
+  /* 이름이 목록에 없을 때(다른 언어판에서 저장한 품종 이름 등): 저장된 생김새(raw)와 가장 닮은 품종을 고릅니다. 생김새 값 자체는 저장된 것을 그대로 씁니다. */
+  function nearest(sp, raw) {
+    var S = SPECIES[sp] || SPECIES.dog, best = null, bd = Infinity;
+    (LIST[sp] || []).forEach(function (x) {
+      var o = Object.assign({}, parse(S.base), parse(x.spec)), d = 0, n = 0;
+      ['s', 'l', 'b', 'w', 'h', 'm', 'f', 'k', 'z'].forEach(function (k) { if (isFinite(+raw[k]) && isFinite(+o[k])) { d += Math.abs(+raw[k] - +o[k]) / (Math.abs(+o[k]) + .2); n++; } });
+      ['E', 'T', 'P', 'c1', 'c2'].forEach(function (k) { if (raw[k] != null && o[k] != null) { d += String(raw[k]).toLowerCase() === String(o[k]).toLowerCase() ? 0 : .6; n++; } });
+      if (n >= 4 && d / n < bd) { bd = d / n; best = x; }
+    });
+    return best;
+  }
+  function resolve(sp, breedName, raw) {
     var S = SPECIES[sp] || SPECIES.dog;
-    var b = (LIST[sp] || []).find(function (x) { return x.name === breedName; }) || (LIST[sp] || [])[0];
+    var b = (LIST[sp] || []).find(function (x) { return x.name === breedName; }) || (breedName && raw && typeof raw === 'object' ? nearest(sp, raw) : null) || (LIST[sp] || [])[0];
     var o = Object.assign({ W: '', P: 'solid', x: [], c4: null }, parse(S.base), parse(b ? b.spec : ''));
     o.sp = sp; o.br = b ? b.name : S.n;
     return o;

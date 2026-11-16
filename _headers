@@ -256,6 +256,9 @@
 /pet/everwalk/app.js
   Cache-Control: public, max-age=31536000, immutable
 
+/pet/everwalk/move.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /pet/js/aftercare.js
   Cache-Control: public, max-age=31536000, immutable
 

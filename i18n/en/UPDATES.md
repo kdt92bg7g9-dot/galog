@@ -1,3 +1,8 @@
+## v3.53.59 — Everwalk has moved to everwalk.app (2026-11-16)
+
+- You can now find Everwalk at everwalk.app.
+- Tap the button on the notice to bring along the companion and star pieces saved on your device. Anything saved to your account will be there when you sign in at everwalk.app.
+
 ## v3.53.58 — Breed search fixed in Everwalk (2026-11-16)
 
 - Breed search in Everwalk now finds matches regardless of capital letters or spacing.

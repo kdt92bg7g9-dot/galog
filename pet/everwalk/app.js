@@ -6,6 +6,7 @@ import { GAMES, playGame, playing } from './games.js';
 
 const EW = window.EW, GUARD = window.DS_GUARD;
 const SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co', SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
+if (window.__EW_MOVED) await new Promise(() => { });   /* 옛 주소(datasmith.co.kr)에서는 안내만 보여 주고 들판을 열지 않음(move.js) */
 const LS_KEY = 'everwalk-profile-v1';
 
 /* ---------------- 작은 도구 ---------------- */
@@ -313,7 +314,7 @@ const ACC_KEYS = EW.ACCS.map(a => a[0]), PAT_KEYS = EW.PATS.map(a => a[0]), EAR_
 function cleanPet(raw) {
   raw = raw && typeof raw === 'object' ? raw : {};
   const sp = EW.SPECIES[raw.sp] ? raw.sp : 'dog';
-  const o = EW.resolve(sp, String(raw.br || ''));
+  const o = EW.resolve(sp, String(raw.br || ''), raw);
   for (const k in NUM_KEYS) if (raw[k] !== undefined && isFinite(+raw[k])) o[k] = clamp(+raw[k], NUM_KEYS[k][0], NUM_KEYS[k][1]);
   for (const k of ['c1', 'c2', 'c3', 'e', 'n', 'c4', 'collar']) if (isHex(raw[k])) o[k] = raw[k];
   if (raw.c4 === null) o.c4 = null;
@@ -1116,16 +1117,18 @@ function playList() {
 
 /* ---------------- 대화 ---------------- */
 const chatLog = $('#chatLog');
-function logLine(text, who) { const d = document.createElement('div'); d.className = 'msg ' + who; d.textContent = text; chatLog.appendChild(d); chatLog.scrollTop = chatLog.scrollHeight; return d; }
+/* 대화 창은 하나(2026-11-16 대표 지시): 나·아이·함께 걷는 사람의 말이 한 줄기로 쌓이고, 말마다 누가 했는지 이름을 붙입니다. 「들판의 모두에게도 보이기」를 켠 말만 다른 사람에게 갑니다(기본 꺼짐). */
+function logLine(text, who, name) { const d = document.createElement('div'); d.className = 'msg ' + who; if (name) { const b = document.createElement('b'); b.className = 'who'; b.textContent = name; d.appendChild(b); } const t = document.createElement('span'); t.textContent = text; d.appendChild(t); d._t = t; chatLog.appendChild(d); chatLog.scrollTop = chatLog.scrollHeight; return d; }
+const petNm = () => P.pet.name || '우리 아이', myNm = () => (P.me && P.me.nick) || '나';
 let lastUserText = '';
 function openChat() {
   closePlay(); if (tug) { endTug(); setBusy(false); } $('#chat').classList.remove('hidden'); $('#chatTitle').textContent = (P.pet.name || '우리 아이') + '와 이야기하기';
-  if (!chatLog.children.length) logLine(fillT('{me}, 나한테 하고 싶은 말 있어?'), 'pet');
+  if (!chatLog.children.length) logLine(fillT('{me}, 나한테 하고 싶은 말 있어?'), 'pet', petNm());
   if (myPet && myPet.mode !== 'fetch' && myPet.mode !== 'return') { myPet.after = 'talk'; myPet.mode = 'come'; myPet.sitting = false; }
 }
 let chatTo = 'pet';
-function setChatTo(to) { chatTo = to; document.querySelectorAll('#chatTo button').forEach(x => x.setAttribute('aria-pressed', x.dataset.to === to)); $('#quick').classList.toggle('hidden', chatTo !== 'pet'); $('#chatIn').placeholder = chatTo === 'pet' ? '하고 싶은 말을 적어 주시길 바랍니다' : '들판에 있는 모두에게 보낼 말'; }
-document.querySelectorAll('#chatTo button').forEach(b => b.addEventListener('click', () => setChatTo(b.dataset.to)));
+function setChatTo(to) { chatTo = to; $('#chatAll').checked = to === 'all'; $('#quick').classList.toggle('hidden', chatTo !== 'pet'); $('#chatIn').placeholder = chatTo === 'pet' ? '하고 싶은 말을 적어 주시길 바랍니다' : '들판에 있는 모두에게 보낼 말'; }
+$('#chatAll').addEventListener('change', e => { setChatTo(e.target.checked ? 'all' : 'pet'); try { $('#chatIn').focus(); } catch (err) { } });
 /* Enter 한 번으로 들판의 모두에게 말하기(2026-11-16 대표 지시): 걷는 중에 Enter 를 누르면 대화 창이 「모두에게」로 열리고 바로 적을 수 있습니다. 적는 칸이 비어 있을 때 Enter·Esc 는 창을 닫습니다. */
 addEventListener('keydown', e => {
   if (e.key !== 'Enter' || e.isComposing || state !== 'walk') return;
@@ -1136,12 +1139,12 @@ addEventListener('keydown', e => {
 function sendChat(text) {
   text = String(text || '').trim().slice(0, 80); if (!text) return;
   if (bad(text)) { toast('들판을 함께 걷는 분들을 위해 욕설·야한 말·비방은 보낼 수 없습니다. 다른 말로 적어 주시길 바랍니다.', 4200); return; }
-  if (chatTo === 'all') { $('#chatIn').value = ''; logLine(text, 'me'); showMyMsg(text, 7000); if (chanReady && remotes.size) chan.send({ type: 'broadcast', event: 'talk', payload: { id: myId, t: text } }).catch(() => { }); else toast('지금 들판에 함께 있는 사람이 없습니다. 말풍선은 내 화면에만 보입니다.', 3800); return; }
+  if (chatTo === 'all') { $('#chatIn').value = ''; logLine(text, 'me', myNm() + ' · 모두에게'); showMyMsg(text, 7000); if (chanReady && remotes.size) chan.send({ type: 'broadcast', event: 'talk', payload: { id: myId, t: text } }).catch(() => { }); else toast('지금 들판에 함께 있는 사람이 없습니다. 말풍선은 내 화면에만 보입니다.', 3800); return; }
   $('#chatIn').value = ''; lastUserText = text; warmAdd(1);
-  logLine(text, 'me'); showMyMsg(text, 6000);
-  const typing = logLine('…', 'pet typing');
+  logLine(text, 'me', myNm()); showMyMsg(text, 6000);
+  const typing = logLine('…', 'pet typing', petNm());
   const reply = petReply(text);
-  setTimeout(() => { typing.classList.remove('typing'); typing.textContent = reply; chatLog.scrollTop = chatLog.scrollHeight; petSay(reply, 7000); if (myPet) { myPet.happy = 2; myPet.hop(1.8); } Snd.bell(880, .025); }, 900 + Math.min(1500, reply.length * 25));
+  setTimeout(() => { typing.classList.remove('typing'); typing._t.textContent = reply; chatLog.scrollTop = chatLog.scrollHeight; petSay(reply, 7000); if (myPet) { myPet.happy = 2; myPet.hop(1.8); } Snd.bell(880, .025); }, 900 + Math.min(1500, reply.length * 25));
 }
 EW.QUICK.forEach(q => { const b = document.createElement('button'); b.className = 'chip'; b.type = 'button'; b.textContent = q; b.onclick = () => sendChat(q); $('#quick').appendChild(b); });
 $('#chatSend').addEventListener('click', () => sendChat($('#chatIn').value));
@@ -1369,7 +1372,7 @@ function joinTogether() {
     chan.on('presence', { event: 'sync' }, syncPresence);
     chan.on('broadcast', { event: 'pos' }, ({ payload }) => { const r = remotes.get(String(payload && payload.id)); if (r) r.setPos(payload.p, payload.q); });
     chan.on('broadcast', { event: 'pat' }, ({ payload }) => { if (!payload || payload.to !== myId) return; const d = myPets[clamp(+payload.pi || 0, 0, myPets.length - 1)]; if (!d) return; const who = String(payload.n || '누군가').slice(0, 14); if (bad(who)) return; d.hop(2.6); d.happy = 3; for (let i = 0; i < 5; i++) setTimeout(() => heart(d.pos.x, d.pos.y + d.m.labelH, d.pos.z), i * 160); const n = d.cfg.name || '우리 아이'; toast(who + '님이 ' + n + (jong(n) ? '을' : '를') + ' 쓰다듬어 주었습니다'); });
-    chan.on('broadcast', { event: 'talk' }, ({ payload }) => { const r = remotes.get(String(payload && payload.id)); if (!r || !payload.t) return; const t = String(payload.t).slice(0, 80); if (bad(t)) return; r.say({ o: t }); const d = document.createElement('div'); d.className = 'msg other'; const b = document.createElement('b'); b.textContent = r.nick || '함께 걷는 사람'; d.appendChild(b); d.appendChild(document.createTextNode(t)); chatLog.appendChild(d); chatLog.scrollTop = chatLog.scrollHeight; if ($('#chat').classList.contains('hidden')) toast((r.nick || '누군가') + ': ' + t.slice(0, 30)); });
+    chan.on('broadcast', { event: 'talk' }, ({ payload }) => { const r = remotes.get(String(payload && payload.id)); if (!r || !payload.t) return; const t = String(payload.t).slice(0, 80); if (bad(t)) return; r.say({ o: t }); logLine(t, 'other', r.nick || '함께 걷는 사람'); if ($('#chat').classList.contains('hidden')) toast((r.nick || '누군가') + ': ' + t.slice(0, 30)); });
     chan.on('broadcast', { event: 'say' }, ({ payload }) => { const r = remotes.get(String(payload && payload.id)); if (r) r.say(payload); });
     chan.on('broadcast', { event: 'friend' }, ({ payload }) => { if (!payload || !myFp() || payload.to !== myFp()) return; const who = String(payload.n || '누군가').slice(0, 14); if (bad(who)) return; toast(payload.w === 'accepted' ? who + '님과 친구가 되었습니다' : who + '님이 친구 요청을 보냈습니다. 위쪽 친구 단추에서 수락할 수 있습니다.', 4600); refreshFriends(); });
     chan.on('broadcast', { event: 'game' }, ({ payload }) => gameInvite(payload));
