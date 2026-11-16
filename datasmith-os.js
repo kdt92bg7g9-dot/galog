@@ -40,7 +40,7 @@
   var SVC_KO = { asset: '가계부 (Asset)', pet: '반려동물 (Pet)', cv: '이력서 (CV)', business: '매출·손익 (Business)', workout: '운동 (Workout)', envelope: '경조사 (Envelope)', project: '계획서 (Project)', os: 'DATASMITH' };
   var nfilter = 'all';
   var SVC6 = ['asset', 'pet', 'cv', 'workout', 'business', 'envelope', 'project'];
-  var KO_ONLY = !/^\/en(\/|$)/.test(location.pathname);
+  var KO_ONLY = true;   /* 2026-11-16: 계획서도 영어판에 엽니다 */
   if (!KO_ONLY) APPS = APPS.filter(function (a) { return a.key !== 'project'; });
   function nmatch(n, k) { return k === 'all' || (k === 'os' ? SVC6.indexOf(n.svc) < 0 : n.svc === k); }   /* DATASMITH = 공통 알림(가입 알림·공지 등, 서비스 구분이 없는 것 포함) */
   function toast(msg) {

@@ -85,7 +85,7 @@ window.DS_SERVICES = [
     features: ['업종별 템플릿(카페·식당·프리랜서·1인 사업자)과 항목 직접 추가·수정', '매출·원가·운영비 입력, 영업이익(손실)·원가율 자동 계산', '손익분기점·월별 추이·손익 계산서 대시보드', '지출이 많은 항목 순위, 고정비 비중, 지난달보다 늘어난 항목 안내', '재고 관리: 재고 회전율, 유통기한 임박·안전재고 알림', '고정비 등록·입력 탭에서 불러오기·매달 한 번에 기록, 항목별 고정비·변동비 구분', '항목 이름이나 메모의 단어를 눌러 해당 내역만 모아보기(CSV 내보내기)', '자산 감가상각 자동 계산(내용연수 기준)', '세금 계산기(3.3% 원천징수·부가세·종합소득세·법인세) + 출처 링크·결과 저장', '월간·연간 보고서(PDF·엑셀·요약 복사)', '거래처·미수금/미지급금 관리(기한 알림), 월 매출·이익 목표와 지출 한도 달성률', '멤버 공유·권한: 초대 코드로 멤버를 초대하고 메뉴별 보기·편집 권한 설정', 'JSON 백업·복원', '대시보드 위쪽 한 줄 요약, 지출 순위 비중 그래프'],
     access: ['Business 등급 전용'], accessNote: '7일 무료 체험에는 포함되지 않습니다. 이용 코드로 Business 등급을 시작하면 쓸 수 있습니다.' },
   /* 계획(Project, 2026-11-16 대표 지시): 여섯 서비스를 잇는 큰 일. 지금은 한국어판에만(koOnly — 영어판 목록에서는 뺍니다). 모든 회원이 쓸 수 있습니다(플랜과 무관) */
-  { key: 'project', svc: 'project', cat: 'plan', koOnly: true, logo: 'project', name: 'Project', desc: '계획서 · 여러 서비스를 하나로', url: '/project/', prefix: '/project', light: '#3B4699', dark: '#9AA6F2',
+  { key: 'project', svc: 'project', cat: 'plan', logo: 'project', name: 'Project', desc: '계획서 · 여러 서비스를 하나로', url: '/project/', prefix: '/project', light: '#3B4699', dark: '#9AA6F2',
     overview: '여행·이사·출산 준비·이직 준비·결혼 준비처럼 오래 걸리는 계획을 하나로 묶어 할 일·예산·메모를 챙기는 서비스입니다.',
     purpose: '흩어진 준비를 한곳에 모으고, 가계부·캘린더·이력서·경조사·반려동물 같은 다른 서비스로 바로 이어 줍니다.',
     features: ['여행·이사·출산 준비·이직 준비·결혼 준비 계획 틀(많이 쓰는 할 일·예산 항목을 미리 채움)', '할 일 기한·진행 막대, 기한 지난 할 일 표시', '예산 항목과 쓴 돈 비교, 「가계부에도 남기기」', '할 일 기한·목표일을 홈 캘린더에 자동으로 표시', '이력서·경조사·반려동물 등 이어지는 서비스 바로 열기', '연동한 가족·지인 계정과 함께 계획하기'],
@@ -177,7 +177,7 @@ window.DS_LOGO = (function () {
 (function () { try { if (!document.getElementById('ds-ia-js')) { var ia = document.createElement('script'); ia.id = 'ds-ia-js'; ia.src = '/datasmith-inapp.js?v=07f5b38c55'; document.head.appendChild(ia); } } catch (e) {} })();
 /* 이탈 줄이기(v3.16.13): 홈 「이어서 하기」 · 로그인 도움 · 플랜 화면 도움 — 되돌리기: 이 한 줄 삭제 */
 /* v3.33.0 홈 「한 줄로 바로 적기」(본체 /datasmith-qa.js · 되돌리기: 이 줄 삭제) */
-(function () { try { if (/^\/(index\.html)?$/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-qa-js')) { var qj = document.createElement('script'); qj.id = 'ds-qa-js'; qj.src = '/datasmith-qa.js?v=28953fddd7'; qj.defer = true; document.head.appendChild(qj); } } catch (e) {} })();
+(function () { try { if (/^\/(index\.html)?$/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-qa-js')) { var qj = document.createElement('script'); qj.id = 'ds-qa-js'; qj.src = '/datasmith-qa.js?v=ac9888fcb8'; qj.defer = true; document.head.appendChild(qj); } } catch (e) {} })();
 (function () { try { if (!document.getElementById('ds-nudge-js')) { var nd = document.createElement('script'); nd.id = 'ds-nudge-js'; nd.src = '/datasmith-nudge.js?v=b6895158b6'; nd.defer = true; document.head.appendChild(nd); } } catch (e) {} })();
 /* 공유 기록 실시간 반영(v3.16.12): 연결된 사람이 공유 기록을 바꾸면 새로고침 없이 반영 — 되돌리기: 이 한 줄 삭제 */
 (function () { try { if (!document.getElementById('ds-sync-js')) { var sy = document.createElement('script'); sy.id = 'ds-sync-js'; sy.src = '/datasmith-sync.js?v=e481975169'; sy.defer = true; document.head.appendChild(sy); } } catch (e) {} })();
@@ -874,7 +874,7 @@ function __dsMountCbar() {
   function renderPop() {
     if (!pop) return;
     var box = pop.querySelector('.cnp-box'), fl = pop.querySelector('.cnp-filter'); if (!box) return;
-    if (fl) fl.innerHTML = (popItems && popItems.length) ? ['all', 'os', 'asset', 'pet', 'cv', 'workout', 'envelope', 'business'].concat(/^\/en(\/|$)/.test(location.pathname) ? [] : ['project']).map(function (k) {
+    if (fl) fl.innerHTML = (popItems && popItems.length) ? ['all', 'os', 'asset', 'pet', 'cv', 'workout', 'envelope', 'business'].concat(['project']).map(function (k) {
       var cnt = popItems.filter(function (n) { return !n.read_at && popMatch(n, k); }).length;
       return '<button type="button" class="cnp-f' + (popFilter === k ? ' on' : '') + '" data-pf="' + k + '"' + (k === 'all' ? '' : ' aria-label="' + POP_KO[k] + ' 알림" title="' + POP_KO[k] + '"') + '>' + (k === 'all' ? '전체' : popMark(k, 28)) + (cnt > 0 ? '<i>' + cnt + '</i>' : '') + '</button>';
     }).join('') : '';

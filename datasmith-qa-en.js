@@ -154,7 +154,7 @@
   }
   var NAVW = [[/budget|assets?|money|finances?/i, K('가계부')], [/pets?/i, K('반려동물')], [/r[ée]sum[ée]|cv/i, K('이력서')], [/workouts?|exercise|gym/i, K('운동')],
     [/life\s*events?|gift\s*ledger|envelope/i, K('경조사')], [/business|sales|p\s*&\s*l/i, K('사업')], [/diary|journal/i, K('다이어리')], [/sticky\s*notes?|note\s*board|notes/i, K('메모판')],
-    [/workshop/i, K('공방')], [/community/i, K('커뮤니티')], [/notification\s*settings/i, K('알림 설정')], [/plans?|billing|subscription/i, K('플랜')], [/account|settings/i, K('내 계정')]];
+    [/workshop/i, K('공방')], [/community/i, K('커뮤니티')], [/notification\s*settings/i, K('알림 설정')], [/\bprojects?\b|planner|to-?do\s*lists?/i, K('계획서')], [/plans?|billing|subscription/i, K('플랜')], [/account|settings/i, K('내 계정')]];
 
   function toEngine(raw) {
     var s = ' ' + String(raw || '') + ' ', amts = [];

@@ -105,3 +105,6 @@ Brand line: **DATASMITH | Craft Your Life with Data**
 ## Age requirement (2026-11-16 대표 결정)
 - English version: **16 years of age or older** everywhere (sign-up checkbox, consent modal, Terms, Privacy policy).
   Covers the strictest EU default (GDPR Art. 8: 16) as well as the US (COPPA: under 13) and UK (13). Korean version stays at 14.
+
+## Service name: 계획서 (2026-11-16)
+- 계획서 = **Plans** (tag line "Project"). A single plan = "plan"; items inside = "to-dos", "budget", "notes". 함께 계획하기 = "Plan together".

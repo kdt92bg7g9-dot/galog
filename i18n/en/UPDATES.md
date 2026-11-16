@@ -1,3 +1,25 @@
+## v3.53.43 — Plans, now in English (2026-11-16)
+
+- Plans is now available in the English version. Keep the to-dos, budget and notes for long-running plans like trips, moves and weddings in one place.
+- Plan together with accounts you've linked, see due dates on your home calendar, and add a to-do to a plan straight from the one-line input.
+- Plans is included in every plan, including the 7-day free trial, and stays available after the trial ends. Terms apply and may change.
+
+## v3.53.42 — Edit pet records from one list (2026-11-16)
+
+- The Pet dashboard now shows the last 3 days of records in one list, where you can edit or delete each one right away.
+
+## v3.53.41 — Plans in your summary reports (2026-11-16)
+
+- Weekly and monthly summary reports and your Year in Review now show to-dos you finished and money you spent in Plans.
+
+## v3.53.40 — English version fix (2026-11-16)
+
+- Fixed an issue that stopped the English version from updating.
+
+## v3.53.35 — Log business expenses in one line (2026-11-16)
+
+- If you use Sales & P&L, typing a business expense like "ads $50" lets you choose whether to record it in Sales & P&L or in Budget.
+
 ## v3.53.39 — English version complete (2026-11-16)
 
 - Every screen in the English version is now in English.

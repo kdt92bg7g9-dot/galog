@@ -227,7 +227,7 @@
       for (var y = 0; y < 7; y++) for (var x = 0; x < 7; x++) if (!used[x + ',' + y]) { used[x + ',' + y] = 1; L.it.push([k, x, y, 0]); return; }
     });
     /* 계획(2026-11-16): 한국어판 공방에 계획 보드가 없으면 빈 칸에 놓아 보여 줍니다(저장은 이용자가 공방을 저장할 때만) */
-    var ko = true; try { ko = !/^\/en(\/|$)/.test(location.pathname); } catch (e) {}
+    var ko = true;
     if (ko && !L.it.some(function (it) { var d = BY[it[0]]; return d && d.s === 'project'; })) {
       var PP = [[3, 0], [6, 1], [0, 2], [2, 6], [4, 6], [6, 6], [0, 5], [1, 0]];
       for (var j = 0; j < PP.length; j++) { var q2 = PP[j]; if (!used[q2[0] + ',' + q2[1]]) { used[q2[0] + ',' + q2[1]] = 1; L.it.push(['sv_project_0', q2[0], q2[1], 0]); return L; } }

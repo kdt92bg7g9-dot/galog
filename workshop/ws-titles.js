@@ -16,7 +16,6 @@
     ['business', '매출·손익', ['첫 매출 기록', '장사 열 줄', '가게 일지', '손익 계산꾼', '백 줄 매출부', '사장님의 장부', '천 줄의 경영 일지']],
     ['project', '계획서', ['첫 계획 한 줄', '준비 열 줄', '차근차근 준비꾼', '계획 정리가', '백 줄 계획서', '큰일 해결사', '천 줄의 계획서']]   /* 2026-11-16, sql/1182 */
   ];
-  if (typeof location !== 'undefined' && /^\/en(\/|$)/.test(location.pathname)) SV = SV.filter(function (x) { return x[0] !== 'project'; });   /* 영어판에는 계획서가 없음 */
   var STEPS = [1, 10, 30, 50, 100, 300, 1000], TIER = [1, 1, 2, 2, 3, 4, 5];
   var L = [];
   SV.forEach(function (s) { STEPS.forEach(function (n, i) { L.push(['s_' + s[0] + '_' + n, s[2][i], 'svc_' + s[0], n, s[1], TIER[i]]); }); });

@@ -279,7 +279,7 @@
       return { top: pvo, list: [pvo], ambiguous: false, fixed: f.notes };
     }
     if (VIEW_RE.test(t)) {   /* 다른 서비스의 내역: 그 서비스 목록 화면으로 */
-      var gv = /지출|수입|쓴\s*돈|카드|가계부|고정비|구독/.test(t) ? ['/asset/book/', '가계부'] : /매출|손익|재고|거래처/.test(t) ? ['/business/', '매출·손익'] : /운동|헬스|러닝|체성분/.test(t) ? ['/workout/', '운동'] : /축의|부의|조의|경조사/.test(t) ? ['/envelope/', '경조사'] : /경력|이력/.test(t) ? ['/cv/', '이력서'] : (!/^\/en(\/|$)/.test(location.pathname) && /할\s*일|계획/.test(t)) ? ['/project/', '계획서'] : null;
+      var gv = /지출|수입|쓴\s*돈|카드|가계부|고정비|구독/.test(t) ? ['/asset/book/', '가계부'] : /매출|손익|재고|거래처/.test(t) ? ['/business/', '매출·손익'] : /운동|헬스|러닝|체성분/.test(t) ? ['/workout/', '운동'] : /축의|부의|조의|경조사/.test(t) ? ['/envelope/', '경조사'] : /경력|이력/.test(t) ? ['/cv/', '이력서'] : /할\s*일|계획/.test(t) ? ['/project/', '계획서'] : null;
       if (gv) { var gvo = { svc: 'nav', href: gv[0], conf: 2, t: raw, label: gv[1] + ' 내역 보기', fixed: f.notes }; return { top: gvo, list: [], ambiguous: false, fixed: f.notes }; }
     }
     /* 등록되지 않은 이름(2026-11-16 대표 지적 「보리 얼굴 긁음」 — 보리가 없는데 다른 반려동물 셋을 고르게 함):
@@ -309,7 +309,7 @@
     var NAME1 = [[/^(가계부|자산|asset)$/i, '/asset/', '가계부'], [/^(반려동물|펫|pet)$/i, '/pet/', '반려동물'], [/^(이력서|cv)$/i, '/cv/', '이력서'], [/^(운동|workout)$/i, '/workout/', '운동'],
       [/^(경조사|envelope)$/i, '/envelope/', '경조사'], [/^(매출[·.]?손익|매출|손익|사업|business)$/i, '/business/', '매출·손익'], [/^(다이어리|일기장)$/, '/diary/', '다이어리'], [/^(메모판|메모지|메모장|포스트잇)$/, '/diary/?tab=memo', '메모판'],
       [/^(공방|내공방)$/, '/workshop/', '내 공방'], [/^커뮤니티$/, '/community/', '커뮤니티'], [/^(플랜|요금제)$/, '/account.html#plans', '플랜'], [/^(내계정|설정)$/, '/account.html', '내 계정']];
-    if (!/^\/en(\/|$)/.test((window.location && location.pathname) || '')) NAME1.push([/^(계획서|계획|프로젝트|project)$/i, '/project/', '계획서']);
+    NAME1.push([/^(계획서|계획|프로젝트|project)$/i, '/project/', '계획서']);
     var nm1 = nm0 && NAME1.filter(function (x) { return x[0].test(nm0) || x[0].test(nm0.replace(/(으로|로)$/, '')); })[0];
     if (nm1) return { top: { svc: 'nav', href: nm1[1], conf: 2, t: raw, label: nm1[2] + ' 바로 가기', fixed: f.notes }, list: [], ambiguous: false, fixed: f.notes };
     if (/(열기|열어|열어\s*줘|가기|가자|보기|보여\s*줘|들어가|켜\s*줘|이동)\s*$/.test(t) && t.replace(/(열기|열어|열어\s*줘|가기|가자|보기|보여\s*줘|들어가|켜\s*줘|이동)\s*$/, '').trim().length <= 12) {
@@ -369,9 +369,9 @@
     if (W_DIET.test(t)) add({ svc: 'workout', act: 'diet', conf: 2, label: '식사 기록' });
     if (W_BODY.test(t) || (/체중|몸무게/.test(t) && !petCtx)) add({ svc: 'workout', act: 'body', num: (/(\d+(?:\.\d+)?)/.exec(t) || [])[1] || '', conf: W_BODY.test(t) ? 2 : 1, label: '내 몸 상태 기록(체중·체성분)' });
     /* 계획(Project): 「이사 준비 전입신고」「결혼 준비 예식장 알아보기」 → 그 계획의 할 일로. 한국어판에만(영어판에는 아직 계획이 없음) */
-    var PJ = /^\/en(\/|$)/.test(location.pathname) ? null : /(여행|이사|결혼|웨딩|출산|이직|취업)\s*(준비|계획)|프로젝트|큰\s*계획/.exec(t);
+    var PJ = /(여행|이사|결혼|웨딩|출산|이직|취업)\s*(준비|계획)|프로젝트|큰\s*계획/.exec(t);
     /* 2026-11-16 대표 지적: 「출산 백일해 주사 맞기」처럼 이미 만든 계획의 종류·이름만 적어도 그 계획의 할 일로 — 계획 목록은 계획서 화면을 열 때 이 기기에 적어 둔 것(ds.proj.list) */
-    var PL = []; if (!(o && o.fresh) && !/^\/en(\/|$)/.test(location.pathname)) try { PL = JSON.parse(localStorage.getItem('ds.proj.list') || '[]') || []; } catch (e) {}
+    var PL = []; if (!(o && o.fresh)) try { PL = JSON.parse(localStorage.getItem('ds.proj.list') || '[]') || []; } catch (e) {}
     var PKW = /(여행|이사|결혼|웨딩|출산|육아|아기|이직|취업)/, PKIND = function (w) { return /여행/.test(w) ? 'trip' : /이사/.test(w) ? 'move' : /결혼|웨딩/.test(w) ? 'wedding' : /출산|육아|아기/.test(w) ? 'baby' : /이직|취업/.test(w) ? 'job' : ''; };
     var pHit = PL.filter(function (p) { var n = String(p.title || '').replace(/\(예시\)/g, '').trim(); return n.length >= 2 && t.indexOf(n) >= 0; })[0] || null, pHitW = pHit ? String(pHit.title).replace(/\(예시\)/g, '').trim() : '';
     var kw0 = !pHit && PKW.exec(t), kwPlans = kw0 ? PL.filter(function (p) { return p.kind === PKIND(kw0[1]); }) : [];
@@ -635,7 +635,7 @@
     h += '<div class="r">';
     if (top.conf) h += '<button type="button" class="pri" data-i="-1"><b>' + esc(bt(top)) + '</b><small>' + esc(top.label) + '</small></button>';
     others.forEach(function (o, i) { h += '<button type="button" data-i="' + i + '"' + (!top.conf && o.svc === 'memo' ? ' class="pri"' : '') + '><b>' + esc(bt(o)) + '</b><small>' + esc(o.label) + '</small></button>'; });
-    h += '</div><details class="more"><summary>다른 서비스에서 직접 적기</summary><div class="g">' + ['asset', 'pet', 'cv', 'workout', 'envelope', 'business'].concat(/^\/en(\/|$)/.test(location.pathname) ? [] : ['project']).map(function (s) { return '<button type="button" data-s="' + s + '">' + SVC_KO[s] + '</button>'; }).join('') + '</div></details>'
+    h += '</div><details class="more"><summary>다른 서비스에서 직접 적기</summary><div class="g">' + ['asset', 'pet', 'cv', 'workout', 'envelope', 'business'].concat(['project']).map(function (s) { return '<button type="button" data-s="' + s + '">' + SVC_KO[s] + '</button>'; }).join('') + '</div></details>'
       /* 서비스 제안하기(v3.48.4, 대표 지시): 「이런 것도 기록하고 싶다」를 바로 보냅니다 — 상담 창(ds_chat_start, 주제 「제안」)으로 접수, 답변은 오른쪽 아래 상담 창에서 */
       + '<div class="sg" data-ds-new="2026-11-16"><button type="button" class="sgb" data-sg="1" aria-expanded="false"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z"/></svg>서비스 제안하기</button>'
       + '<form class="sgf" hidden><label for="ds-qa-sg">어떤 기록이나 기능이 있으면 좋겠습니까?</label><textarea id="ds-qa-sg" maxlength="1000" rows="3">' + esc(top.t) + '</textarea><div class="sgr"><span class="sgm" role="status"></span><button type="submit">보내기</button></div></form></div></div>';
@@ -837,7 +837,7 @@
     var h = H(); if (!h.sb || !h.uid) return;
     var d = new Date(), td = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     /* 계획(2026-11-16): 플랜과 관계없이 모든 회원 · 한국어판만. 오늘 고치거나 만든 계획 항목이 있으면 「기록함」(읽기만) */
-    var ko = !/^\/en(\/|$)/.test(location.pathname), t0 = new Date(d.getFullYear(), d.getMonth(), d.getDate()).toISOString();
+    var ko = true, t0 = new Date(d.getFullYear(), d.getMonth(), d.getDate()).toISOString();
     var pj = ko ? Promise.all([h.sb.from('ds_proj_items').select('id', { count: 'exact', head: true }).gte('updated_at', t0), h.sb.from('ds_proj').select('id', { count: 'exact', head: true }).gte('updated_at', t0)]).catch(function () { return null; }) : Promise.resolve(null);
     Promise.all([h.sb.from('ds_engage_days').select('service').eq('day', td), h.sb.from('ds_engage_days').select('day').limit(1), pj]).then(function (a) {
       if (!a[0] || a[0].error || !a[1] || a[1].error || !(a[1].data || []).length) return;

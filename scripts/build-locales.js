@@ -105,7 +105,7 @@ function rewritePaths(dir, lang, only) {
 const EN = path.join(SITE, 'en');
 copyDir(KR, EN);
 // 한국어판에만 있는 서비스(2026-11-16 대표 지시: 계획은 한국어판 먼저) — 영어판에서는 빼고, 옛 주소로 오면 안내 한 장
-const KR_ONLY = ['project'];
+const KR_ONLY = [];   /* 2026-11-16 대표 지시: 계획서도 영어판에 엽니다(한국어·영어 늘 같게) */
 for (const d of KR_ONLY) {
   rmrf(path.join(EN, d)); fs.mkdirSync(path.join(EN, d), { recursive: true });
   fs.writeFileSync(path.join(EN, d, 'index.html'), '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>DATASMITH</title>'

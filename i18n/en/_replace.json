@@ -348,5 +348,41 @@
    "(dt.getMonth() + 1) + '/' + DOW[dt.getDay()]",
    "['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][dt.getMonth()] + ' · ' + DOW[dt.getDay()]"
   ]
+ ],
+ "project/app.js": [
+  [
+   "function won(n) { return (+n || 0).toLocaleString('ko-KR') + ''; }",
+   "function won(n) { return '$' + (+n || 0).toLocaleString('en-US'); }"
+  ],
+  [
+   "toast('「' + title + '",
+   "toast('“' + title + '"
+  ],
+  [
+   "window.prompt('「' + x.title + '",
+   "window.prompt('“' + x.title + '"
+  ],
+  [
+   "window.confirm('「' + x.title + '",
+   "window.confirm('Delete “' + x.title + '"
+  ],
+  [
+   "window.confirm('「' + p.title + '",
+   "window.confirm('Delete the “' + p.title + '"
+  ],
+  [
+   "toast('「' + on[0].title + '",
+   "toast('The “' + on[0].title + '"
+  ]
+ ],
+ "project/insight.js": [
+  [
+   "WD = '0123456';",
+   "WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];"
+  ],
+  [
+   "{ label: WD[dd.getDay()] + '-due to-dos' }",
+   "{ label: 'To-dos due on ' + WD[dd.getDay()] + 's' }"
+  ]
  ]
 }

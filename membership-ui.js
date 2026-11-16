@@ -59,7 +59,7 @@
   }
 
   /* 가입 화면용: welcome 의 등급 카드와 같은 모양. 눌러서 고릅니다. */
-  var KO = !/^\/en(\/|$)/.test(location.pathname);
+  var KO = true;   /* 2026-11-16: 계획서 안내는 영어판에도 */
   /* 계획서(Project, 2026-11-16 대표 지시): 무료 플랜을 포함한 모든 플랜에 기본 포함 — 일곱째 칸(남보라)은 늘 켜 둡니다. 한국어판만 */
   var PJ_NOTE = '<p class="lvp-pj" data-ds-new="2026-11-16" style="margin:10px 0 0;font-size:12.5px;line-height:1.6;color:var(--u-mid,var(--mid))"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#9AA6F2;margin-right:6px;vertical-align:0"></i>' + '계획서(Project)는 입문(7일 무료 체험)을 포함한 모든 플랜에 기본으로 들어 있고, 체험이 끝난 뒤에도 쓸 수 있습니다. 기준은 이용약관을 따르며 바뀔 수 있습니다.' + '</p>';
   var TIER_LV = { free: 0, plus: 1, premium: 2, elite: 3, master: 4, business: 3, super: 5 };

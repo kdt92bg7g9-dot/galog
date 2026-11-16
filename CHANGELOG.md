@@ -1,3 +1,10 @@
+## v3.53.43 — 계획서 영어판 열기 (2026-11-16)
+- 대표 지시(「계획서를 영어판에도」 + 「한국어·영어는 늘 같이」): 한국어판 전용 장치를 모두 걷어 냄 — build-locales KR_ONLY, i18n/files KR_ONLY_TOP·SKIP_TOP, global-nav koOnly·알림 거르기, datasmith-os KO_ONLY, membership-ui KO, ws-titles·ws-catalog 영어판 거르기, datasmith-qa 의 /en 거르기 5곳, welcome·login·brand 의 data-ko-only.
+- project/index.html·app.js·insight.js 영어 번역 275곳(i18n/en/project.json). 금액은 $(en-US), 날짜는 11/30, 요일 이름은 _replace 로. 영어 한 줄 기록: 「open project/planner/to-do list」 → 계획서 열기(datasmith-qa-en.js).
+- welcome 의 「지금은 한국어판에서만 제공합니다」 문장을 「플랜과 관계없이 … 바뀔 수 있습니다」로 바꿈.
+- 영어 업데이트 소식(i18n/en/UPDATES.md)에 v3.53.35·40·41·42·43 더함. 용어: 계획서 = Plans (GLOSSARY).
+- 운영과 같은 방식으로 /kr·/en 을 만들어 엄격 모드 통과(/en 한글 0, /en/project 0) 확인.
+
 ## v3.53.42 — 반려동물 대시보드에 「최근 3일 기록」 (2026-11-16)
 - 대표 지적(「Pet 내역 보는 게 너무 복잡, 등록·관리·수정이 쉬워야」): 대시보드 큰 단추 아래에 밥·물·산책·대변·소변·행동 기록을 지난 3일치 시간순 한 목록으로 모으고, 줄마다 「고치기」「지우기」. 고치기·지우기는 각 기록 화면에 있던 동작을 그대로 부름(지우기 확인도 같음, 새 저장 방식 없음). pet/js/soft.js·soft.css.
 
