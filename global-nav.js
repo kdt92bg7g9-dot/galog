@@ -42,7 +42,7 @@ window.DS_PEN = window.DS_PEN || function (h) {
 } catch (e) {} })();
 
 /* v2.74.1 FAB: Pet·CV·Workout·Business 기록 ＋ 버튼 (본체 /datasmith-fab.js · 되돌리기: 이 블록 삭제) */
-(function () { try { if (document.getElementById('ds-fab-js') || !/^\/(pet|cv|workout|business|envelope|asset|project)(\/|$)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''))) return; var t = document.createElement('script'); t.id = 'ds-fab-js'; t.src = '/datasmith-fab.js?v=ccc8680fce'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
+(function () { try { if (document.getElementById('ds-fab-js') || !/^\/(pet|cv|workout|business|envelope|asset|project)(\/|$)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''))) return; var t = document.createElement('script'); t.id = 'ds-fab-js'; t.src = '/datasmith-fab.js?v=3133a8483e'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 /* v2.74.9 MENUICONS: 메뉴 카드·탭 앞 아이콘 (본체 /datasmith-menuicons.js · 되돌리기: 이 블록 삭제) */
 (function () { try { if (document.getElementById('ds-mi-js') || !/^\/(asset|pet|cv|workout|business|envelope)(\/|$)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''))) return; var t = document.createElement('script'); t.id = 'ds-mi-js'; t.src = '/datasmith-menuicons.js?v=058de90fd5'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 /* ===== v2.34.3: 서비스 전환 — 홈·Asset·Pet·CV 공통 목록 + Pet·CV Drawer 상단 주입 =====
@@ -88,7 +88,7 @@ window.DS_SERVICES = [
   { key: 'project', svc: 'project', cat: 'plan', koOnly: true, logo: 'project', name: 'Project', desc: '계획서 · 여러 서비스를 하나로', url: '/project/', prefix: '/project', light: '#3B4699', dark: '#9AA6F2',
     overview: '여행·이사·출산 준비·이직 준비·결혼 준비처럼 오래 걸리는 계획을 하나로 묶어 할 일·예산·메모를 챙기는 서비스입니다.',
     purpose: '흩어진 준비를 한곳에 모으고, 가계부·캘린더·이력서·경조사·반려동물 같은 다른 서비스로 바로 이어 줍니다.',
-    features: ['여행·이사·출산 준비·이직 준비·결혼 준비 계획 틀(많이 쓰는 할 일·예산 항목을 미리 채움)', '할 일 기한·진행 막대, 기한 지난 할 일 표시', '예산 항목과 쓴 돈 비교, 「가계부에도 남기기」', '할 일을 캘린더 일정으로 넣기', '이력서·경조사·반려동물 등 이어지는 서비스 바로 열기'],
+    features: ['여행·이사·출산 준비·이직 준비·결혼 준비 계획 틀(많이 쓰는 할 일·예산 항목을 미리 채움)', '할 일 기한·진행 막대, 기한 지난 할 일 표시', '예산 항목과 쓴 돈 비교, 「가계부에도 남기기」', '할 일을 캘린더 일정으로 넣기', '이력서·경조사·반려동물 등 이어지는 서비스 바로 열기', '메일 주소로 부른 사람과 함께 계획하기(상대가 수락한 뒤부터)'],
     access: ['가입한 모든 회원'], accessNote: '계획서는 플랜과 관계없이 가입한 모든 회원이 쓸 수 있습니다. 기준은 이용약관을 따르며 바뀔 수 있습니다.' }
 ];
 /* 서비스 묶음: Wealth · Health · Social — 메뉴·둘러보기에서 같은 순서와 말로 보여 줍니다. 묶음을 바꾸려면 여기와 각 서비스의 cat 만 고칩니다. */
@@ -177,14 +177,14 @@ window.DS_LOGO = (function () {
 (function () { try { if (!document.getElementById('ds-ia-js')) { var ia = document.createElement('script'); ia.id = 'ds-ia-js'; ia.src = '/datasmith-inapp.js?v=07f5b38c55'; document.head.appendChild(ia); } } catch (e) {} })();
 /* 이탈 줄이기(v3.16.13): 홈 「이어서 하기」 · 로그인 도움 · 플랜 화면 도움 — 되돌리기: 이 한 줄 삭제 */
 /* v3.33.0 홈 「한 줄로 바로 적기」(본체 /datasmith-qa.js · 되돌리기: 이 줄 삭제) */
-(function () { try { if (/^\/(index\.html)?$/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-qa-js')) { var qj = document.createElement('script'); qj.id = 'ds-qa-js'; qj.src = '/datasmith-qa.js?v=883a6aeda3'; qj.defer = true; document.head.appendChild(qj); } } catch (e) {} })();
+(function () { try { if (/^\/(index\.html)?$/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) && !document.getElementById('ds-qa-js')) { var qj = document.createElement('script'); qj.id = 'ds-qa-js'; qj.src = '/datasmith-qa.js?v=8c11078936'; qj.defer = true; document.head.appendChild(qj); } } catch (e) {} })();
 (function () { try { if (!document.getElementById('ds-nudge-js')) { var nd = document.createElement('script'); nd.id = 'ds-nudge-js'; nd.src = '/datasmith-nudge.js?v=b6895158b6'; nd.defer = true; document.head.appendChild(nd); } } catch (e) {} })();
 /* 공유 기록 실시간 반영(v3.16.12): 연결된 사람이 공유 기록을 바꾸면 새로고침 없이 반영 — 되돌리기: 이 한 줄 삭제 */
 (function () { try { if (!document.getElementById('ds-sync-js')) { var sy = document.createElement('script'); sy.id = 'ds-sync-js'; sy.src = '/datasmith-sync.js?v=e481975169'; sy.defer = true; document.head.appendChild(sy); } } catch (e) {} })();
 (function () { try { if (!document.getElementById('ds-live-js')) { var lv = document.createElement('script'); lv.id = 'ds-live-js'; lv.src = '/datasmith-live.js?v=1137acf16d'; lv.defer = true; document.head.appendChild(lv); } } catch (e) {} })();
 /* v3.14.93 HUBFREQ: 「입력」·「관리」 목록 맨 위에 자주 찾는 항목(이 기기에만 기억) — 되돌리기: 아래 한 줄 삭제 */
 (function () { try { if (!document.getElementById('ds-datefmt-js') && !/^\/asset(\/|$)/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''))) { var df = document.createElement('script'); df.id = 'ds-datefmt-js'; df.src = '/datasmith-datefmt.js?v=3aa79eacac'; df.defer = true; document.head.appendChild(df); } } catch (e) {} })();   /* 날짜 칸 글자를 2026.11.13 으로 맞춤(v3.16.9) */
-(function () { try { if (!document.getElementById('ds-new-js')) { var nw = document.createElement('script'); nw.id = 'ds-new-js'; nw.src = '/datasmith-new.js?v=f5f94d1547'; nw.defer = true; document.head.appendChild(nw); } } catch (e) {} })();   /* 새 기능 「New」 표시(7일 뒤 자동으로 사라짐) */
+(function () { try { if (!document.getElementById('ds-new-js')) { var nw = document.createElement('script'); nw.id = 'ds-new-js'; nw.src = '/datasmith-new.js?v=25aa66aa16'; nw.defer = true; document.head.appendChild(nw); } } catch (e) {} })();   /* 새 기능 「New」 표시(7일 뒤 자동으로 사라짐) */
 (function () { try { if (!document.getElementById('ds-hubfreq-js')) { var hf = document.createElement('script'); hf.id = 'ds-hubfreq-js'; hf.src = '/datasmith-hubfreq.js?v=289b7d2a49'; hf.defer = true; document.head.appendChild(hf); } } catch (e) {} })();
 (function () { try { if (!document.getElementById('ds-sh-js')) { var sh = document.createElement('script'); sh.id = 'ds-sh-js'; sh.src = '/datasmith-shield.js?v=3faef03d23'; document.head.appendChild(sh); } } catch (e) {} })();
 /* v3.11.0 GUARD: 모든 서비스에서 공격용 코드(스크립트·SQL 공격·시스템 명령·자동화 요청)가 든 글은 저장 전에 막고 사유 안내, 경고 3번이면 자동 이용 제한(SQL 1087) — 되돌리기: 아래 한 줄 삭제 */
@@ -211,7 +211,7 @@ window.DS_LOGO = (function () {
 (function () { try { if (!window.DS_RATELIMIT && !document.getElementById('ds-rl-js')) { var rl = document.createElement('script'); rl.id = 'ds-rl-js'; rl.src = '/datasmith-ratelimit.js?v=8882971905'; document.head.appendChild(rl); } } catch (e) {} })();
 (function () { try { if (!window.DS_SAVEGUARD && !document.getElementById('ds-sg-js')) { var sg = document.createElement('script'); sg.id = 'ds-sg-js'; sg.src = '/datasmith-saveguard.js?v=01efec2a26'; document.head.appendChild(sg); } } catch (e) {} })();
 (function () { try { if (!window.DS_LEGAL_LINKS && !document.getElementById('ds-links-js')) { var lk = document.createElement('script'); lk.id = 'ds-links-js'; lk.src = '/datasmith-links.js?v=2b2e6ff091'; document.head.appendChild(lk); } } catch (e) {} })();
-(function () { try { if (!window.DS_LANG_READY && !document.getElementById('ds-lang-js')) { var lg = document.createElement('script'); lg.id = 'ds-lang-js'; lg.src = '/datasmith-lang.js?v=8363d2209e'; document.head.appendChild(lg); } } catch (e) {} })();   /* KR / EN 전환 (2026-11-16) */
+(function () { try { if (!window.DS_LANG_READY && !document.getElementById('ds-lang-js')) { var lg = document.createElement('script'); lg.id = 'ds-lang-js'; lg.src = '/datasmith-lang.js?v=c732a5fbcd'; document.head.appendChild(lg); } } catch (e) {} })();   /* KR / EN 전환 (2026-11-16) */
 (function () { try { if (!window.DS_THEME && !document.getElementById('ds-theme-js')) { var th = document.createElement('script'); th.id = 'ds-theme-js'; th.src = '/datasmith-theme.js?v=2e6dedc672'; document.head.appendChild(th); } } catch (e) {} })();
 (function () { try { if (document.getElementById('ds-st-js') || window.DS_SVCTOUR) return; var t = document.createElement('script'); t.id = 'ds-st-js'; t.src = '/service-tour.js?v=c4bd39d174'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();
 (function () { try { if (document.getElementById('ds-eng-js') || window.DS_ENGAGE) return; var t = document.createElement('script'); t.id = 'ds-eng-js'; t.src = '/datasmith-engage.js?v=8c6690ab34'; t.defer = true; document.head.appendChild(t); } catch (e) {} })();

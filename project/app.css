@@ -33,3 +33,16 @@
 .pj-inv{border-color:var(--gold)}
 .pj-ck:disabled{cursor:default;opacity:.6}
 .pj-acts .btn.pri{background:var(--gold);border-color:var(--gold);color:var(--goldink)}
+
+/* 2026-11-16 더하기 줄: 첫 줄은 글 칸 전체, 둘째 줄에 기한·금액과 더하기 */
+.pj-add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch}
+.pj-add>.in:first-child{grid-column:1/-1}
+.pj-add>.in,.pj-add .pj-due .in{min-height:46px;width:100%}
+.pj-add .btn{min-height:46px;padding:0 20px}
+.pj-add[data-form="note"]{grid-template-columns:minmax(0,1fr) auto}.pj-add[data-form="note"]>.in:first-child{grid-column:auto}
+.pj-due{display:flex;align-items:center;gap:8px;min-width:0;border:1px solid var(--hair2);border-radius:var(--r,14px);padding:0 4px 0 14px;background:var(--bg)}
+.pj-due span{flex:none;font-size:13px;color:var(--mid)}
+.pj-due .in{border:0;background:transparent;height:auto;min-height:44px;padding:0 6px;flex:1;min-width:0;-webkit-appearance:none;appearance:none;text-align:left}
+.pj-due .in::-webkit-date-and-time-value{text-align:left}
+.pj-acts .btn[data-act="idel"]{border-color:transparent;color:var(--mid)}
+.pj-share{border-color:var(--gold);color:var(--gold)}

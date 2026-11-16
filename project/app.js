@@ -7,7 +7,7 @@
   var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co';
   var SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
   /* 함께 관리하기(sql/1179 스테이징 → 운영 번호 1181): 약관·처리방침 판을 올리기 전까지 운영에서는 끕니다(2026-11-16). 켤 때 true */
-  var SHARE = /(^|\.)staging\.|pages\.dev$|localhost/.test(location.hostname);
+  var SHARE = true;   /* 2026-11-16 대표 지시로 운영에도 켬. 서버에 함께 계획하기(sql/1181)가 아직 없으면 아래 loadAll 에서 스스로 끕니다 */
   var S = { sb: null, uid: null, tab: 'dash', P: [], I: {}, cur: null, sub: 'task', missing: false, tpl: null, busy: false, ROLE: {}, INV: [], NEW: [], MEM: {} };
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -52,7 +52,7 @@
       if (!SHARE) return;
       var shared = S.P.filter(function (p) { return p.user_id !== S.uid; });
       return Promise.all([
-        S.sb.rpc('ds_proj_invites_mine').then(function (x) { S.INV = (x && !x.error && x.data) || []; }, function () { S.INV = []; }),
+        S.sb.rpc('ds_proj_invites_mine').then(function (x) { if (x && x.error && /PGRST202|function|schema cache/i.test((x.error.code || '') + ' ' + (x.error.message || ''))) SHARE = false; S.INV = (x && !x.error && x.data) || []; }, function () { S.INV = []; }),
         Promise.all(shared.map(function (p) { return S.sb.rpc('_ds_proj_role', { p_proj: p.id }).then(function (x) { S.ROLE[p.id] = (x && x.data) || 'view'; }, function () { S.ROLE[p.id] = 'view'; }); }))
       ]);
     });
@@ -77,7 +77,7 @@
       + '<div class="tabs" role="tablist">' + TABS.map(function (t) { return '<button role="tab" aria-selected="' + (S.tab === t[0]) + '" data-act="tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
   }
   function bar(p, lab) { return '<span class="pj-bar" role="progressbar" aria-label="' + esc(lab) + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + p + '"><u style="width:' + Math.max(2, Math.min(100, p)) + '%"></u></span>'; }
-  function foot() { return '<p class="note">' + (SHARE ? '계획 기록은 내 계정과, 내가 함께하자고 부르고 상대가 「함께하기」를 누른 사람에게만 보입니다.' : '계획 기록은 내 계정에만 저장되고 다른 이용자에게 공개되지 않습니다.') + ' 다른 서비스로 이어 주는 단추는 누를 때만 그 서비스의 입력 칸을 채우거나 화면을 엽니다. 할 일 목록은 많이 쓰는 준비 순서를 모은 참고용이며, 필요한 서류·기한은 해당 기관 안내를 따르시길 바랍니다.</p>'; }
+  function foot() { return '<p class="note">' + (SHARE ? '계획 기록은 내 계정과, 내가 「함께 계획하기」로 부르고 상대가 「함께하기」를 누른 사람에게만 보입니다.' : '계획 기록은 내 계정에만 저장되고 다른 이용자에게 공개되지 않습니다.') + ' 다른 서비스로 이어 주는 단추는 누를 때만 그 서비스의 입력 칸을 채우거나 화면을 엽니다. 할 일 목록은 많이 쓰는 준비 순서를 모은 참고용이며, 필요한 서류·기한은 해당 기관 안내를 따르시길 바랍니다.</p>'; }
 
   function card(p) {
     var s = stat(p), b = +p.budget || 0, n = s.next[0];
@@ -116,7 +116,7 @@
   /* 함께하는 사람 칸(계획 안). 주인은 부르기·권한 바꾸기·빼기, 함께하는 사람은 나가기 */
   function memBox(p) {
     var M = S.MEM[p.id], own = role(p) === 'owner';
-    if (!M) { loadMem(p.id); return '<div class="card pj-mem"><h2>함께하는 사람</h2><p class="sub">불러오는 중입니다.</p></div>'; }
+    if (!M) { loadMem(p.id); return '<div class="card pj-mem"><h2 data-fold-label="함께 계획">함께 계획하기</h2><p class="sub">불러오는 중입니다.</p></div>'; }
     var L = M.members || [];
     var h = '<div class="card pj-mem" data-ds-new="2026-11-16"><h2>함께하는 사람</h2><ul class="pj-l"><li><span><b>' + esc(M.owner) + (own ? ' (나)' : '') + '</b><small>만든 사람 · 모두 고칠 수 있음</small></span></li>'
       + L.map(function (m) {
@@ -137,9 +137,9 @@
       + '<div class="card pj-d"><div class="pj-top"><h2>' + esc(p.title) + '</h2>' + (p.due_on ? '<em class="pj-dd">' + dd(p.due_on) + '</em>' : '') + '</div>'
       + '<p class="sub">' + (p.start_on ? md(p.start_on) + ' 시작 · ' : '') + (p.due_on ? md(p.due_on) + ' 목표' : '목표일을 정하면 할 일 날짜를 맞춰 드립니다') + '</p>'
       + '<div class="kpis k3"><div class="kpi"><div class="l">할 일</div><div class="v num">' + s.td + '/' + s.tn + '</div></div><div class="kpi"><div class="l">쓴 돈</div><div class="v num">' + won(s.spent) + '</div></div><div class="kpi' + (b && s.spent > b ? ' hi' : '') + '"><div class="l">예산</div><div class="v num">' + (b ? won(b) : '—') + '</div></div></div>'
-      + (role(p) === 'owner' ? '<div class="row"><button class="btn sm" data-act="edit" data-id="' + p.id + '">계획 고치기</button>' + (p.status === 'on' ? '<button class="btn sm" data-act="status" data-id="' + p.id + '" data-v="done">끝냄으로 표시</button>' : '<button class="btn sm" data-act="status" data-id="' + p.id + '" data-v="on">다시 진행</button>') + '</div>' : '<p class="sub">' + (role(p) === 'edit' ? '함께 고치는 계획입니다.' : '보기만 하는 계획입니다.') + '</p>') + '</div>';
+      + (role(p) === 'owner' ? '<div class="row"><button class="btn sm" data-act="edit" data-id="' + p.id + '">계획 고치기</button>' + (SHARE ? '<button class="btn sm pj-share" data-act="sub" data-v="mem" data-ds-new="2026-11-16">함께 계획하기</button>' : '') + (p.status === 'on' ? '<button class="btn sm" data-act="status" data-id="' + p.id + '" data-v="done">끝냄으로 표시</button>' : '<button class="btn sm" data-act="status" data-id="' + p.id + '" data-v="on">다시 진행</button>') + '</div>' : '<p class="sub">' + (role(p) === 'edit' ? '함께 고치는 계획입니다.' : '보기만 하는 계획입니다.') + '</p>') + '</div>';
     var ed = canEdit(p);
-    h += '<div class="seg2 wide pj-seg" role="tablist">' + [['task', '할 일'], ['cost', '예산'], ['note', '메모']].concat(SHARE ? [['mem', '함께']] : []).map(function (x) { return '<button type="button" data-act="sub" data-v="' + x[0] + '" aria-pressed="' + (S.sub === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>';
+    h += '<div class="seg2 wide pj-seg" role="tablist">' + [['task', '할 일'], ['cost', '예산'], ['note', '메모']].concat(SHARE ? [['mem', '함께 계획']] : []).map(function (x) { return '<button type="button" data-act="sub" data-v="' + x[0] + '" aria-pressed="' + (S.sub === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>';
     if (S.sub === 'task') {
       var T = items(p.id, 'task').slice().sort(function (a, b) { return (a.done - b.done) || String(a.due_on || '9999').localeCompare(String(b.due_on || '9999')); });
       h += '<div class="card"><ul class="pj-l">' + (T.length ? T.map(function (x) {
@@ -148,7 +148,7 @@
           + '<span><b>' + esc(x.title) + '</b><small>' + (x.due_on ? md(x.due_on) + ' (' + dd(x.due_on) + ')' : '날짜 없음') + (!x.done && x.due_on && x.due_on < today() ? ' · <i class="pj-late">기한 지남</i>' : '') + '</small>'
           + '<span class="pj-acts">' + (lk ? '<a class="btn sm" href="' + lk[1] + '">' + lk[0] + '</a>' : '') + (x.due_on && !x.done ? '<button type="button" class="btn sm" data-act="tocal" data-id="' + x.id + '">캘린더에 넣기</button>' : '') + '<button type="button" class="btn sm" data-act="idel" data-id="' + x.id + '" aria-label="' + esc(x.title) + ' 지우기">지우기</button></span></span></li>';
       }).join('') : '<li class="pj-empty">할 일이 없습니다. 아래에서 더하시길 바랍니다.</li>') + '</ul>'
-        + '<form class="pj-add" data-form="task"><input class="in" name="t" maxlength="120" placeholder="할 일 더하기" aria-label="할 일"><input class="in" type="date" name="d" aria-label="기한"><button class="btn pri" type="submit">더하기</button></form></div>';
+        + '<form class="pj-add" data-form="task"><input class="in" name="t" maxlength="120" placeholder="할 일 더하기" aria-label="할 일"><label class="pj-due"><span>기한</span><input class="in" type="date" name="d" aria-label="기한"></label><button class="btn pri" type="submit">더하기</button></form></div>';
     } else if (S.sub === 'cost') {
       var C = items(p.id, 'cost');
       h += '<div class="card">' + (b ? '<p class="sub">예산 ' + won(b) + ' 가운데 ' + won(s.spent) + '를 썼습니다(쓴 것으로 표시한 항목 합계). 계획한 금액 합계는 ' + won(s.planned) + '입니다.</p>' + bar(Math.round(s.spent * 100 / b), '예산 사용') : '<p class="sub">「계획 고치기」에서 전체 예산을 정하면 쓴 돈과 비교해 보여 드립니다.</p>')
@@ -176,9 +176,9 @@
       + '<div class="fld"><label for="pj-t">이름</label><input class="in" id="pj-t" name="title" maxlength="60" required value="' + esc(k === 'etc' ? '' : KIND[k]) + '" placeholder="예: 가을 가족 여행"></div>'
       + '<div class="pj-2"><div class="fld"><label for="pj-s">시작일 (선택)</label><input class="in" type="date" id="pj-s" name="start" value="' + today() + '"></div><div class="fld"><label for="pj-d">목표일</label><input class="in" type="date" id="pj-d" name="due"></div></div>'
       + '<div class="fld"><label for="pj-b">전체 예산 (선택)</label><input class="in" id="pj-b" name="budget" inputmode="numeric" data-comma placeholder="0"></div>'
-      + (!SHARE ? '' : '<fieldset class="fld pj-who" data-ds-new="2026-11-16"><legend>함께 관리할 사람 (선택)</legend><p class="sub">메일 주소로 부르면, 상대가 「함께하기」를 누른 뒤부터 이 계획을 함께 봅니다.</p>'
+      + (!SHARE ? '' : '<fieldset class="fld pj-who" data-ds-new="2026-11-16"><legend>함께 계획하기 (선택)</legend><p class="sub">메일 주소로 부르면, 상대가 「함께하기」를 누른 뒤부터 이 계획을 함께 봅니다.</p>'
       + '<ul class="pj-l">' + S.NEW.map(function (x, i) { return '<li><span><b>' + esc(x.e) + '</b><small>' + (x.r === 'view' ? '보기만' : '함께 고치기') + '</small><span class="pj-acts"><button type="button" class="btn sm" data-act="newx" data-v="' + i + '">빼기</button></span></span></li>'; }).join('') + '</ul>'
-      + '<div class="pj-add"><input class="in" type="email" id="pj-me" maxlength="254" autocomplete="off" placeholder="메일 주소" aria-label="함께 관리할 사람의 메일 주소"><select class="in" id="pj-mr" aria-label="권한"><option value="edit">함께 고치기</option><option value="view">보기만</option></select><button type="button" class="btn" data-act="newadd">더하기</button></div></fieldset>')
+      + '<div class="pj-add"><input class="in" type="email" id="pj-me" maxlength="254" autocomplete="off" placeholder="메일 주소" aria-label="함께 계획할 사람의 메일 주소"><select class="in" id="pj-mr" aria-label="권한"><option value="edit">함께 고치기</option><option value="view">보기만</option></select><button type="button" class="btn" data-act="newadd">더하기</button></div></fieldset>')
       + (T.t.length ? '<p class="sub">할 일 ' + T.t.length + '개와 예산 항목 ' + T.c.length + '개를 미리 채웁니다. 목표일을 정하면 할 일 날짜를 거기에 맞춥니다.</p>' : '')
       + '<button class="btn pri" type="submit">계획 만들기</button></form>';
   }
