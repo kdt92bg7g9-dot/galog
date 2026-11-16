@@ -29,6 +29,8 @@
       + '#ds-me-menu[hidden]{display:none}#ds-me-menu a,#ds-me-menu button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:48px;padding:9px 12px;box-sizing:border-box;border:0;border-radius:10px;background:none;color:inherit;font:inherit;text-align:left;text-decoration:none;cursor:pointer}'
       + '#ds-me-menu a:hover,#ds-me-menu button:hover,#ds-me-menu a:focus-visible,#ds-me-menu button:focus-visible{background:var(--u-soft,var(--hair,rgba(127,127,127,.12)));outline:none}'
       + '#ds-me-menu b{font-size:14px;font-weight:700}#ds-me-menu small{font-size:12px;color:var(--u-mid,var(--mid,#8E8D8A))}'
+      /* PC 에서도 꽉 차게(2026-11-16 대표 지시): 인사말·한 줄 기록·오늘 기록 칩이 화면 너비를 다 씀 */
+      + 'html[data-ds-hfold="1"] .os-hero-l{flex:1 1 100%!important;width:100%!important;max-width:none!important}html[data-ds-hfold="1"] :is(#ds-qa,#ds-qa-map,.ds-qa-fc,#ds-qa-msg){max-width:none!important}'
       + '#ds-hshow-x{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin:12px 0 4px;border-radius:14px;border:1px dashed var(--u-hair2,var(--hair2,rgba(127,127,127,.35)));background:none;color:var(--u-mid,var(--mid,#8E8D8A));font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}';
   }
   css();
