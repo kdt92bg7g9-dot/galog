@@ -18,7 +18,11 @@
     mine: { l: '', n: '내 일정', d: '#C3B4F2', c: '#6E58B8' },
     shared: { l: '', n: '공유받은 일정', d: '#9AD0E0', c: '#2C6C80' }   /* 연결된 계정이 「캘린더 공유」를 켠 경우에만(SQL 1123). 보기 전용 */
   };
-  var WD = ['일', '월', '화', '수', '목', '금', '토'];
+  /* 영어판(/en): 요일·달 이름과 날짜 순서를 영어식으로(2026-11-16) */
+  var EN = /^\/en(\/|$)/.test(location.pathname);
+  var MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var WD = EN ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] : ['일', '월', '화', '수', '목', '금', '토'];
+  function mdEn(d) { return MN[d.getMonth()] + ' ' + d.getDate(); }
   var DAYS = 14;
   var H = null, root = null;
   var hidden = {}, prefsTable = true, mineTable = true, sharedFn = true, sharedSeen = false, mentionNames = [];   /* mentionNames: 내가 캘린더 공유를 켠 연결 계정 이름(SQL 1124). 비어 있으면 @이름 안내를 보이지 않음 */
@@ -40,7 +44,7 @@
   function today() { var t = new Date(); return new Date(t.getFullYear(), t.getMonth(), t.getDate()); }
   function monday(d) { var w = (d.getDay() + 6) % 7; return addD(d, -w); }
   function diff(a, b) { return Math.round((a - b) / 864e5); }
-  function dLabel(d) { return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + WD[d.getDay()] + ')'; }
+  function dLabel(d) { return EN ? WD[d.getDay()] + ', ' + mdEn(d) : (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + WD[d.getDay()] + ')'; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function lastDay(y, m) { return new Date(y, m + 1, 0).getDate(); }
   function onDay(y, m, day) { return new Date(y, m, Math.min(day, lastDay(y, m))); }
@@ -276,13 +280,13 @@
     var t = today(), days = [], i;
     for (i = 0; i < DAYS; i++) days.push(addD(start, i));
     var first = days[0], last = days[DAYS - 1];
-    var mLab = first.getMonth() === last.getMonth() ? first.getFullYear() + '년 ' + (first.getMonth() + 1) + '월' : (first.getMonth() + 1) + '월 – ' + (last.getMonth() + 1) + '월';
+    var mLab = EN ? (first.getMonth() === last.getMonth() ? MN[first.getMonth()] + ' ' + first.getFullYear() : MN[first.getMonth()] + ' – ' + MN[last.getMonth()]) : first.getMonth() === last.getMonth() ? first.getFullYear() + '년 ' + (first.getMonth() + 1) + '월' : (first.getMonth() + 1) + '월 – ' + (last.getMonth() + 1) + '월';
     var sd0 = parse(sel), mg = monthGrid(sd0);
-    if (view === 'month') mLab = sd0.getFullYear() + '년 ' + (sd0.getMonth() + 1) + '월';
+    if (view === 'month') mLab = EN ? MN[sd0.getMonth()] + ' ' + sd0.getFullYear() : sd0.getFullYear() + '년 ' + (sd0.getMonth() + 1) + '월';
     /* 월 보기: 월요일부터 일요일까지 7칸, 그 달 앞뒤 날짜는 흐리게 */
     var monthH = '';
     if (view === 'month') {
-      var cells = ['월', '화', '수', '목', '금', '토', '일'].map(function (w) { return '<span class="mw' + (w === '일' ? ' sun' : '') + '" aria-hidden="true">' + w + '</span>'; }).join('');
+      var cells = (EN ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] : ['월', '화', '수', '목', '금', '토', '일']).map(function (w, wi) { return '<span class="mw' + (wi === 6 ? ' sun' : '') + '" aria-hidden="true">' + w + '</span>'; }).join('');
       for (var md = mg.from; md <= mg.to; md = addD(md, 1)) {
         var mk = ymd(md), mit = itemsFor(mk), msv = [];
         mit.forEach(function (x) { if (msv.indexOf(x.svc) < 0) msv.push(x.svc); });
@@ -298,7 +302,7 @@
       var cls = 'dc' + (d.getDay() === 0 ? ' sun' : '') + (d < t ? ' past' : '') + (+d === +t ? ' today' : '') + (k === sel ? ' sel' : '') + (d.getDate() === 1 ? ' mon1' : '');
       var dots = svcs.slice(0, 4).map(function (s) { return '<i style="--sc:var(--cal-' + s + ')"></i>'; }).join('') + (svcs.length > 4 ? '<em>+</em>' : '');
       var aria = dLabel(d) + (it.length ? ' · 일정 ' + it.length + '개' : ' · 일정 없음');
-      return '<button type="button" class="' + cls + '" data-day="' + k + '" data-m="' + (d.getMonth() + 1) + '월" aria-label="' + esc(aria) + '" aria-pressed="' + (k === sel) + '"><span class="w">' + WD[d.getDay()] + '</span><span class="n">' + d.getDate() + '</span><span class="dots">' + dots + '</span></button>';
+      return '<button type="button" class="' + cls + '" data-day="' + k + '" data-m="' + (EN ? MN[d.getMonth()] : (d.getMonth() + 1) + '월') + '" aria-label="' + esc(aria) + '" aria-pressed="' + (k === sel) + '"><span class="w">' + WD[d.getDay()] + '</span><span class="n">' + d.getDate() + '</span><span class="dots">' + dots + '</span></button>';
     }).join('');
     var sd = parse(sel), items = itemsFor(sel);
     var rows = items.map(function (x) {
@@ -332,8 +336,8 @@
     var jmpH = '';
     if (root.dataset.jmp === '1') {
       var jy = sd.getFullYear(), jm = sd.getMonth() + 1, yo = '', mo = '', ty = today().getFullYear();
-      for (var yy = Math.max(2000, Math.min(jy, ty) - 10); yy <= Math.min(2100, Math.max(jy, ty) + 10); yy++) yo += '<option value="' + yy + '"' + (yy === jy ? ' selected' : '') + '>' + yy + '년</option>';
-      for (var m2 = 1; m2 <= 12; m2++) mo += '<option value="' + m2 + '"' + (m2 === jm ? ' selected' : '') + '>' + m2 + '월</option>';
+      for (var yy = Math.max(2000, Math.min(jy, ty) - 10); yy <= Math.min(2100, Math.max(jy, ty) + 10); yy++) yo += '<option value="' + yy + '"' + (yy === jy ? ' selected' : '') + '>' + yy + (EN ? '</option>' : '년</option>');
+      for (var m2 = 1; m2 <= 12; m2++) mo += '<option value="' + m2 + '"' + (m2 === jm ? ' selected' : '') + '>' + (EN ? MN[m2 - 1] + '</option>' : m2 + '월</option>');
       var ss = 'height:40px;padding:0 10px;border-radius:10px;border:1px solid var(--hair);background:var(--ink,#0A0A0B);color:inherit;font:inherit;font-size:16px';
       jmpH = '<div class="flt" role="group" aria-label="연도와 월 고르기" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><select id="ds-cal-jy" aria-label="연도" style="' + ss + '">' + yo + '</select><select id="ds-cal-jm" aria-label="월" style="' + ss + '">' + mo + '</select>'
         + '<input id="ds-cal-jd" type="number" inputmode="numeric" min="1" max="31" value="' + sd.getDate() + '" aria-label="일" style="' + ss + ';width:72px"><span style="font-size:13px;opacity:.8">일</span>'
@@ -341,7 +345,7 @@
     }
     var qa = mineTable ? '<form class="qa" autocomplete="off"><span class="seg" role="group" aria-label="입력 종류"><button type="button" data-mode="event" aria-pressed="' + (mode === 'event') + '">일정</button><button type="button" data-mode="memo" aria-pressed="' + (mode === 'memo') + '">메모</button></span>'
       + ((mode === 'event' && shareCol) ? '<span class="seg" role="group" aria-label="누구의 일정"><button type="button" data-scope="mine" aria-pressed="' + (scope === 'mine') + '">내 일정</button><button type="button" data-scope="shared" aria-pressed="' + (scope === 'shared') + '">공동 일정</button></span>' : '')
-      + '<input id="ds-cal-in" maxlength="' + (mode === 'memo' ? 1000 : 80) + '" placeholder="' + esc((sd.getMonth() + 1) + '월 ' + sd.getDate() + '일 ' + (mode === 'memo' ? '메모를 적어 주시길 바랍니다' : '일정을 적어 주시길 바랍니다')) + '" aria-label="' + (mode === 'memo' ? '빠른 메모' : '빠른 일정 입력') + '">'
+      + '<input id="ds-cal-in" maxlength="' + (mode === 'memo' ? 1000 : 80) + '" placeholder="' + esc((EN ? mdEn(sd) + ' — ' : (sd.getMonth() + 1) + '월 ' + sd.getDate() + '일 ') + (mode === 'memo' ? '메모를 적어 주시길 바랍니다' : '일정을 적어 주시길 바랍니다')) + '" aria-label="' + (mode === 'memo' ? '빠른 메모' : '빠른 일정 입력') + '">'
       + (mode === 'event' ? '<input id="ds-cal-tm" type="time" aria-label="시간 (선택)" value="' + nowHM() + '">' : '')
       + '<button type="submit" class="go"' + (busy ? ' disabled' : '') + '>' + (busy ? '저장 중입니다' : editId ? '고친 내용 저장' : '저장') + '</button>'
       + (editId ? '<button type="button" class="ib" data-editx="1" style="flex:0 0 auto">수정 취소</button>' : '')

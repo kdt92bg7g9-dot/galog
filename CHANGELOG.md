@@ -1,3 +1,6 @@
+## v3.53.4 — 영어판: 내 계정·캘린더 (2026-11-16)
+- 번역: account.html(324), datasmith-calendar.js(182). 캘린더는 요일·달 이름을 영어판에서 영어식으로(EN 분기 — 한국어 「월」이 요일·달 두 뜻이라 번역표만으로는 안 됨), 한국어 날짜 조각은 「=」.
+
 ## v3.53.3 — 영어판: 한국어·한국식 요소 제거 (2026-11-16)
 - 대표 지시: 영어판에는 한국어가 한 글자도 남으면 안 되고, 홍보·소개 예시는 외국 정서로(₩ 예시 등). CLAUDE.md 에 「영어판 — Global Area Director 기준」 추가.
 - 번역: datasmith-beta.js(베타 안내·앱처럼 쓰기), welcome-intro/oneline/workshop.js, workshop/ws-catalog.js(장인·물건·꾸미기 434개, 저고리·갓·한지는 영어권 이름으로).
