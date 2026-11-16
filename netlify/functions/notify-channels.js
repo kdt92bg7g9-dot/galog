@@ -13,11 +13,20 @@ const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&":
 // 광고성(마케팅) 알림: 마케팅 정보 수신에 동의한 이용자에게만 이메일로 보내고, 메일에 수신 거부 링크를 넣습니다(정보통신망법 제50조).
 const MARKETING = { "os:team.announced": 1, "os:engage.goal": 1, "os:engage.comeback": 1, "pet:everwalk.sky": 1, "pet:everwalk.miss": 1 };   // Everwalk 별빛 무지개·오랜만 안내(sql/1146)
 const SITE = "https://datasmith.co.kr";
-function notifMail(n, svc, unsub) {
-  const label = SVC_LABEL[svc] || "DATASMITH";
-  const title = String(n.title || "새 알림").trim();
+/* 영어판 이용자(user_metadata.lang === "en", 2026-11-16)에게는 메일 틀도 영어로. 알림 제목·본문은 서버(sql/1179)가 이미 영어로 저장합니다. */
+const LANG_CACHE = new Map();
+async function langOf(sb, uid) {
+  if (LANG_CACHE.has(uid)) return LANG_CACHE.get(uid);
+  let l = "kr";
+  try { const u = await sb.auth.admin.getUserById(uid); const um = u && u.data && u.data.user && u.data.user.user_metadata; if (um && um.lang === "en") l = "en"; } catch (e) {}
+  LANG_CACHE.set(uid, l); return l;
+}
+function notifMail(n, svc, unsub, en) {
+  const label = en && svc === "os" ? "Account" : (SVC_LABEL[svc] || "DATASMITH");
+  const title = String(n.title || (en ? "New notification" : "새 알림")).trim();
   const u0 = n.url || n.href;
-  const link = u0 ? (/^https?:\/\//.test(u0) ? u0 : "https://datasmith.co.kr" + (String(u0).startsWith("/") ? "" : "/") + u0) : "https://datasmith.co.kr/";
+  const lp = en ? "/en" : "";
+  const link = u0 ? (/^https?:\/\//.test(u0) ? u0 : "https://datasmith.co.kr" + lp + (String(u0).startsWith("/") ? "" : "/") + u0) : "https://datasmith.co.kr" + lp + "/";
   /* 오류 보고(관리자에게 가는 보고 양식)는 알림 문구·설정 안내 없이 보고 내용만 보냅니다 */
   if (title.indexOf("[오류 보고]") === 0) {
     const rb = String(n.body || "");
@@ -27,6 +36,21 @@ function notifMail(n, svc, unsub) {
       '<div style="font-size:13px;line-height:1.75;color:#334155;white-space:pre-wrap;word-break:break-all;">' + esc(rb) + '</div>' +
       '</div></div>';
     return { subject: "[DATASMITH] " + title, text: title + "\n\n" + rb, html: rhtml };
+  }
+  if (en) {
+    const subjectE = (unsub ? "(Ad) " : "") + "[DATASMITH " + label + "] " + title;
+    const unsubHtmlE = unsub ? '<p style="margin:8px 0 0;font-size:11px;line-height:1.6;color:#8A94A6;">Sent by DATASMITH (admin@datasmith.co.kr). You are receiving this promotional email because you agreed to marketing emails. To stop receiving them, select <a href="' + esc(unsub) + '" style="color:#475569;">Unsubscribe</a>.</p>' : "";
+    const textE = "[DATASMITH " + label + "] " + title + "\n\n" + (n.body ? n.body + "\n\n" : "") + "Open: " + link + "\n\nYou can choose which notifications you get in Account > Notification settings." + (unsub ? "\n\nSent by DATASMITH (admin@datasmith.co.kr)\nUnsubscribe from marketing emails: " + unsub : "");
+    const htmlE = '<div style="font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,sans-serif;max-width:560px;margin:0 auto;padding:28px 16px;background:#F7F8FA;">' +
+      '<div style="background:#fff;border:1px solid #E5E9F1;border-radius:12px;padding:26px;">' +
+      '<p style="margin:0 0 6px;font-size:11px;letter-spacing:.2em;color:#8A94A6;">DATASMITH ' + esc(label.toUpperCase()) + '</p>' +
+      '<h2 style="margin:0 0 14px;font-size:18px;line-height:1.4;color:#0F172A;">' + esc(title) + '</h2>' +
+      (n.body ? '<div style="font-size:14px;line-height:1.7;color:#475569;white-space:pre-wrap;">' + esc(n.body) + '</div>' : '') +
+      '<p style="margin:22px 0 0;"><a href="' + esc(link) + '" style="display:inline-block;padding:11px 20px;border-radius:10px;background:#0F172A;color:#fff;font-size:14px;font-weight:600;text-decoration:none;">View now</a></p>' +
+      '<hr style="border:none;border-top:1px solid #E5E9F1;margin:24px 0 12px;" />' +
+      '<p style="margin:0;font-size:11px;line-height:1.6;color:#8A94A6;">To get only the notifications you want, turn them on or off by service and type in Account &gt; Notification settings.</p>' + unsubHtmlE +
+      '</div></div>';
+    return { subject: subjectE, text: textE, html: htmlE };
   }
   const subject = (unsub ? "(광고) " : "") + "[DATASMITH " + label + "] " + title;
   const unsubText = unsub ? "\n\n보낸 곳: DATASMITH (admin@datasmith.co.kr)\n마케팅 정보 수신 거부: " + unsub : "";
@@ -107,7 +131,7 @@ exports.handler = async function () {
           }
           if (mail && !skipMkt) {
             const t = nodemailer.createTransport({ host: process.env.SMTP_HOST || "smtppro.zoho.com", port: Number(process.env.SMTP_PORT || 465), secure: true, auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } });
-            const m = notifMail(n, svc, unsub);
+            const m = notifMail(n, svc, unsub, (await langOf(sb, n.user_id)) === "en");
             await t.sendMail({ from: (process.env.MAIL_FROM_NAME || "DATASMITH") + " <" + process.env.SMTP_USER + ">", to: mail, subject: m.subject, text: m.text, html: m.html,
               headers: unsub ? { "List-Unsubscribe": "<" + unsub + ">" } : undefined });
             patch.emailed_at = new Date().toISOString(); summary.email++;
@@ -140,7 +164,7 @@ exports.handler = async function () {
           const { data: subs } = await sb.from((P + "push_subs")).select("*").eq("user_id", n.user_id);
           for (const s of subs || []) {
             try {
-              await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth_key } }, JSON.stringify(MARKETING[svc + ":" + evt] ? { title: "(광고) " + (n.title || "DATASMITH"), body: (n.body || "") + "\n수신 거부: DATASMITH 내 계정 › 알림 설정", url: n.url || n.href || "/" } : { title: n.title || "DATASMITH", body: n.body || "", url: n.url || n.href || "/" }), { TTL: 6 * 3600 });
+              await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth_key } }, JSON.stringify(MARKETING[svc + ":" + evt] ? ((await langOf(sb, n.user_id)) === "en" ? { title: "(Ad) " + (n.title || "DATASMITH"), body: (n.body || "") + "\nUnsubscribe: DATASMITH Account > Notification settings", url: n.url || n.href || "/" } : { title: "(광고) " + (n.title || "DATASMITH"), body: (n.body || "") + "\n수신 거부: DATASMITH 내 계정 › 알림 설정", url: n.url || n.href || "/" }) : { title: n.title || "DATASMITH", body: n.body || "", url: n.url || n.href || "/" }), { TTL: 6 * 3600 });
               summary.push_sent = (summary.push_sent || 0) + 1;
             } catch (e) {
               if (e && (e.statusCode === 404 || e.statusCode === 410)) { await sb.from((P + "push_subs")).delete().eq("endpoint", s.endpoint); summary.push_gone = (summary.push_gone || 0) + 1; }

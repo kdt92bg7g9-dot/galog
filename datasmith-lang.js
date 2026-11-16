@@ -29,6 +29,21 @@
     e.preventDefault();
     window.DS_switchLang(a.getAttribute('data-ds-lang-to'));
   });
+  /* 로그인한 계정에 언어 기억(서버 알림·메일을 이 언어로 보내기 위해, sql/1179). 기기마다 한 번만, 바뀌었을 때만. */
+  function syncLang(tries) {
+    var sb = window.__dsGateSb;
+    if (!sb || !sb.auth) { if ((tries || 0) < 20) setTimeout(function () { syncLang((tries || 0) + 1); }, 500); return; }
+    sb.auth.getSession().then(function (r) {
+      var s = r && r.data && r.data.session; if (!s) return;
+      var key = 'ds-lang-synced:' + s.user.id;
+      try { if (localStorage.getItem(key) === cur) return; } catch (e) {}
+      var meta = (s.user.user_metadata || {}).lang;
+      var p1 = meta === cur ? Promise.resolve() : sb.auth.updateUser({ data: { lang: cur } });
+      Promise.resolve(p1).then(function () { return sb.rpc('ds_set_lang', { p_lang: cur }); })
+        .then(function (x) { if (x && !x.error) { try { localStorage.setItem(key, cur); } catch (e) {} } }, function () {});
+    }, function () {});
+  }
+  syncLang(0);
   mark();
   var raf = 0;
   try { new MutationObserver(function () { if (!raf) raf = (window.requestAnimationFrame || setTimeout)(function () { raf = 0; mark(); }, 60); }).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
