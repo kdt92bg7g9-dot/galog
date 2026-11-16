@@ -112,7 +112,8 @@
     return page().then(function () { S.rows = all; sortRows(); S.missing = false;
       /* 홈 한 줄 「(이름) 고치기·지우기·보기」(2026-11-16): 그 사람의 가장 최근 기록 창을 엽니다(지우기는 그 창에서) */
       window.DS_REC_OPEN = function (op, id, qa) {
-        var r = byId(id) || S.rows.filter(function (x) { return qa && x.person === qa.recname; })[0]; if (!r) return false;
+        var mine = S.rows.filter(function (x) { return qa && x.person === qa.recname; });
+        var r = (qa && qa.recday && mine.filter(function (x) { return x.event_date === qa.recday; })[0]) || byId(id) || mine[0]; if (!r) return false;
         if (S.tab !== 'book') { S.tab = 'book'; try { render(); } catch (e) {} }
         openEntry(r); return true;
       };

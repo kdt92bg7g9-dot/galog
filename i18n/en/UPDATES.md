@@ -1,3 +1,9 @@
+## v3.53.63 — Open any screen in one line · Move calendar events (2026-11-17)
+
+- Type a feature name like “budget limits”, “résumé view codes” or “change password” to go straight to that screen.
+- When editing a calendar event, you can now change its date — or type “move dentist to Friday”.
+- Add a date like “yesterday” to pick the record from that day.
+
 ## v3.53.62 — Videos on Instagram (2026-11-16)
 
 - How-to videos and news are on Instagram @datasmith.co.kr, linked from the home page.

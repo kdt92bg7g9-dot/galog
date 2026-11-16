@@ -117,6 +117,21 @@ window.DS_QADD = function (svc, items, go, isDash, anchor) {
       var a = qa.act || '';
       if (a === 'review') { note('방금 남긴 기록은 이 서비스의 기록 목록에서 고치거나 지울 수 있습니다.'); return true; }
       /* 내 기록 찾아가기(2026-11-16): 홈에서 「(이름) 고치기·지우기·덧붙이기·보기」 — 이 서비스가 등록한 DS_REC_OPEN 으로 그 기록의 그 화면을 엽니다 */
+      /* 화면 찾아가기(2026-11-17): 홈 한 줄 「(화면 이름) 열기」 → 그 서비스의 그 탭 */
+      if (a === 'screen') {
+        var ns = 0;
+        (function scrGo() {
+          if (CFG && CFG.ready && !CFG.ready()) { if (++ns < 80) return setTimeout(scrGo, 150); }
+          busy(false);
+          var v = String(qa.scr || '');
+          if (SVC === 'cv') { var cb = q('.side__nav [data-tab="' + v + '"]'); if (cb) cb.click(); }
+          else if (SVC === 'pet') { if (v === 'pet-add') fireA('data-act', 'pet-add'); else fireA('data-act', 'route', v); }
+          else act('tab', { v: v });
+          window.scrollTo(0, 0);
+          note('「' + (qa.scrname || '') + '」 화면을 열었습니다.');
+        })();
+        return true;
+      }
       if (a === 'rec') {
         var nr = 0;
         (function recGo() {

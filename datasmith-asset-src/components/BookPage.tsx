@@ -68,6 +68,8 @@ export default function BookPage() {
     window.addEventListener('assetly-data-change', load);
     if (typeof window !== 'undefined' && /[?&]add=1/.test(window.location.search)) setTimeout(() => formRef.current?.scrollIntoView({ block: 'start' }), 50);
     /* 홈 「최근에 적은 기록」의 고치기(2026-11-16): ?edit=<id> 로 들어오면 그 기록을 고치는 칸을 엽니다 */
+    /* 홈 한 줄 「가계부 예산 정하기」(2026-11-17): ?budget=1 이면 예산 정하기 칸을 엽니다 */
+    if (typeof window !== 'undefined' && /[?&]budget=1/.test(window.location.search)) setTimeout(() => openBudget(), 80);
     if (typeof window !== 'undefined' && /[?&]edit=/.test(window.location.search)) {
       const eid = new URLSearchParams(window.location.search).get('edit');
       const hit = loadBook().find((r) => r.type === 'entry' && r.id === eid) as BookEntry | undefined;

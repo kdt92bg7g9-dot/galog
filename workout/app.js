@@ -491,11 +491,14 @@
     sheet(h).then(function (r) { if (r && r._m && r._m.indexOf('s:') === 0) showSess(r._m.slice(2)); });
   }
   /* 홈 한 줄 「오늘 운동 고치기·지워」(2026-11-16): 가장 최근 운동 기록의 고치기 화면 또는 지우기 확인 창 */
-  window.DS_REC_OPEN = function (op, id) {
+  window.DS_REC_OPEN = function (op, id, qa) {
     var n = 0;
     (function w() {
       if (!S.sessions || !S.sessions.length) { if (++n < 60) return setTimeout(w, 150); return; }
-      var sid = id === 'latest' ? S.sessions.slice().sort(function (a, b) { return String(b.started_at) < String(a.started_at) ? -1 : 1; })[0].id : id;
+      var srt = S.sessions.slice().sort(function (a, b) { return String(b.started_at) < String(a.started_at) ? -1 : 1; });
+      var dayHit = qa && qa.recday ? srt.filter(function (x) { var d = new Date(x.started_at); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') === qa.recday; })[0] : null;
+      if (qa && qa.recday && !dayHit) { toast(qa.recday.slice(5).replace('-', '/') + '에 적은 운동 기록이 없습니다', true); return; }
+      var sid = id === 'latest' ? (dayHit || srt[0]).id : id;
       if (op === 'del') delSess(sid); else if (op === 'edit') editSess(sid); else showSess(sid);
     })();
     return true;

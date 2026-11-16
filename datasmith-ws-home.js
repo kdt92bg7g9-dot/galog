@@ -235,7 +235,7 @@
       return;
     }
     if (!x) {
-      x = document.createElement('button'); x.type = 'button'; x.id = 'ds-cal-x'; x.textContent = '공방으로 돌아가기';
+      x = document.createElement('button'); x.type = 'button'; x.id = 'ds-cal-x'; x.textContent = '돌아가기';
       x.addEventListener('click', function () { calSheet(false); try { if (/[?&]cal=1/.test(location.search)) history.replaceState(null, '', location.pathname); } catch (e) {} });
       document.body.appendChild(x);
       window.addEventListener('popstate', function () { if (document.documentElement.classList.contains('ds-cal-open')) { calHist = false; calSheet(false); } });

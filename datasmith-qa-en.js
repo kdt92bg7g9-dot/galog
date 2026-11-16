@@ -10,6 +10,7 @@
 
   /* 1) 낱말: 긴 말부터. [영어 정규식, 엔진이 아는 말] */
   var LEX = [
+    [/\b(?:set\s+(?:a\s+|my\s+)?)?(?:monthly\s+)?budget\s+(?:limits?|settings?|plan)\b|\bset\s+(?:a\s+|my\s+)?(?:monthly\s+)?budget\b/i, K(' 가계부 예산 정하기 ')],
     // 내역 보기·물건(자산) 등록·사업 비용 (2026-11-16 명령어 안내)
     [/\bhistory\b/i, K(' 내역 ')],
     [/\b(?:as\s+(?:an?\s+)?asset|to\s+(?:my\s+)?assets)\b/i, K(' 자산 등록 ')],
@@ -99,6 +100,10 @@
     [/\b(bought|purchased)\s+(a|an|new)\b/i, K(' 구매 ')],
     // 하지 않음
     [/\b(didn'?t|did\s+not|skipped|missed|no)\b/i, K(' ')],
+    [/\b(?:move|reschedule|push(?:\s+back)?|postpone)\b/i, K(' 옮겨 ')],
+    // 화면 찾아가기(2026-11-17)
+    [/\bpassword\b/i, K(' 비밀번호 ')], [/\bsettings?\b/i, K(' 설정 ')], [/\bnotifications?\b/i, K(' 알림 ')], [/\btax(?:es)?\b/i, K(' 세금 ')],
+    [/\bcalculat\w*/i, K(' 계산 ')], [/\bview\s+codes?\b/i, K(' 보기 코드 ')], [/\bopen\b/i, K(' 열기 ')],
     // 내 기록 찾아가기(2026-11-16): sell/dispose · edit · delete · add photo/note
     [/\b(?:sell|sold|selling|dispose(?:\s+of)?|get\s+rid\s+of|got\s+rid\s+of)\b/i, K(' 처분 ')],
     [/\b(?:edit|fix|correct|change|update)\b/i, K(' 수정 ')],
@@ -220,10 +225,11 @@
   }
   function labelEn(o, raw, txt) {
     var amt = o.amt ? money(o.amt) : '';
+    if (o.act === 'screen') return 'Open ' + (o.scrname || 'screen');
     if (o.act === 'rec') return (o.recid === 'latest' ? 'Latest workout' : '\u201c' + String(o.recname || '').slice(0, 24) + '\u201d') + ' · ' + ({ edit: 'edit', del: 'delete', view: 'open', add: 'add details' }[o.recop] || 'open');
     switch (o.svc) {
       case 'undo': return o.act === 'edit' ? 'Edit the last record' : 'Undo the last record';
-      case 'nav': if (o.recop) return '\u201c' + String(o.recname || '').slice(0, 24) + '\u201d · ' + ({ dispose: 'dispose', edit: 'edit', add: 'add details', del: 'delete', view: 'open' }[o.recop] || 'open'); return 'Open screen';
+      case 'nav': if (o.scrname) return 'Open ' + o.scrname; if (o.recop) return '\u201c' + String(o.recname || '').slice(0, 24) + '\u201d · ' + ({ move: 'move', dispose: 'dispose', edit: 'edit', add: 'add details', del: 'delete', view: 'open' }[o.recop] || 'open'); return 'Open screen';
       case 'diary': return 'Diary · today\'s page';
       case 'cal': if (o.act === 'repeat' || o.rep || o.rp) return '\u201c' + String(o.title || txt || '').slice(0, 20) + '\u201d · repeating event';
         return dayEn(o.day, o.at_time) + (o.at_time ? '' : ' (all day)') + ' · “' + String(o.title || '').slice(0, 20) + '” event';

@@ -355,6 +355,7 @@
       + ((mode === 'event' && shareCol) ? '<span class="seg" role="group" aria-label="누구의 일정"><button type="button" data-scope="mine" aria-pressed="' + (scope === 'mine') + '">내 일정</button><button type="button" data-scope="shared" aria-pressed="' + (scope === 'shared') + '">공동 일정</button></span>' : '')
       + '<input id="ds-cal-in" maxlength="' + (mode === 'memo' ? 1000 : 80) + '" placeholder="' + esc((EN ? mdEn(sd) + ' — ' : (sd.getMonth() + 1) + '월 ' + sd.getDate() + '일 ') + (mode === 'memo' ? '메모를 적어 주시길 바랍니다' : '일정을 적어 주시길 바랍니다')) + '" aria-label="' + (mode === 'memo' ? '빠른 메모' : '빠른 일정 입력') + '">'
       + (mode === 'event' ? '<input id="ds-cal-tm" type="time" aria-label="시간 (선택)" value="' + nowHM() + '">' : '')
+      + (editId ? '<input id="ds-cal-dt" type="date" aria-label="날짜" title="날짜를 바꾸면 그날로 옮깁니다" data-ds-new="2026-11-17" style="flex:0 0 auto">' : '')
       + '<button type="submit" class="go"' + (busy ? ' disabled' : '') + '>' + (busy ? '저장 중입니다' : editId ? '고친 내용 저장' : '저장') + '</button>'
       + (editId ? '<button type="button" class="ib" data-editx="1" style="flex:0 0 auto">수정 취소</button>' : '')
       + ((mode === 'event' && extCols) ? '<button type="button" class="ib" data-more="1" aria-expanded="' + (root.dataset.more === '1') + '" data-ds-new="2026-11-13" style="flex:0 0 auto">' + (root.dataset.more === '1' ? '접기 ▴' : '펼치기 ▾') + '</button>'
@@ -648,6 +649,7 @@
         editId = er.id; mode = er.kind === 'memo' ? 'memo' : 'event'; if (shareCol) scope = er.share === 'shared' ? 'shared' : 'mine'; root.dataset.more = (mode === 'event' && extCols && (er.end_time || er.place || er.url || er.body)) ? '1' : (mode === 'event' && extCols ? '1' : '');
         render();
         var sv = function (id, v) { var el = document.getElementById(id); if (el) el.value = v == null ? '' : v; };
+        sv('ds-cal-dt', er.day || sel);
         sv('ds-cal-in', mode === 'memo' ? er.body : er.title); if (mode === 'event') { sv('ds-cal-tm', er.at_time || ''); sv('ds-cal-et', er.end_time || ''); sv('ds-cal-pl', er.place || ''); sv('ds-cal-ur', er.url || ''); sv('ds-cal-nt', er.body || ''); }
         var fi = document.getElementById('ds-cal-in'); if (fi) { try { fi.focus(); fi.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (eF) {} }
         toast('고칠 내용을 바꾼 뒤 「고친 내용 저장」을 눌러 주시길 바랍니다.');
@@ -672,15 +674,17 @@
         if (et && !row.at_time) { toast('끝나는 시각을 쓰려면 시작 시각도 적어 주시길 바랍니다.'); return; }
         row.end_time = et ? et.slice(0, 5) : null; row.place = gv('ds-cal-pl').slice(0, 120) || null; row.url = ur.slice(0, 500) || null; row.body = gv('ds-cal-nt').slice(0, 500);
       }
-      if (editId && mine[editId]) {   /* 고치기: 날짜는 그대로 두고 내용만 바꿉니다 */
+      if (editId && mine[editId]) {   /* 고치기: 내용과 날짜(2026-11-17 대표 지시 — 날짜 칸을 바꾸면 그날로 옮김) */
         var eid = editId, wasSh = mine[eid].share === 'shared', up = { title: row.title, body: row.body, at_time: row.at_time };
+        var dtEl = document.getElementById('ds-cal-dt'), nd = dtEl && /^\d{4}-\d{2}-\d{2}$/.test(dtEl.value) ? dtEl.value : '';
+        if (nd && nd !== mine[eid].day) up.day = nd;
         if (shareCol && mode === 'event') up.share = scope;
         if (mode === 'event' && extCols) { up.end_time = row.end_time === undefined ? mine[eid].end_time : row.end_time; up.place = row.place === undefined ? mine[eid].place : row.place; up.url = row.url === undefined ? mine[eid].url : row.url; if (root.dataset.more !== '1') up.body = mine[eid].body || ''; }
         busy = true; render();
         H.sb.from('ds_calendar_items').update(up).eq('id', eid).select(SEL()).single().then(function (x) {
           busy = false;
           if (x && x.error) { render(); toast(errText(x.error)); return; }
-          mine[eid] = x.data; editId = null; root.dataset.more = ''; render(); toast('고친 내용을 저장했습니다.');
+          mine[eid] = x.data; editId = null; root.dataset.more = ''; if (up.day) { goDate(up.day); toast('고친 내용을 저장하고 ' + up.day.slice(5).replace('-', '/') + '로 옮겼습니다.'); } else { render(); toast('고친 내용을 저장했습니다.'); }
           if (x.data.share === 'shared' && !wasSh) shareNotify(x.data.id);
         }).catch(function (er2) { busy = false; render(); toast(errText(er2)); });
         return;
@@ -739,7 +743,23 @@
     H.sb.rpc('ds_calendar_mention_names').then(function (r) { if (r && !r.error && Array.isArray(r.data) && r.data.length) { mentionNames = r.data.filter(function (n) { return typeof n === 'string' && n; }).slice(0, 8); if (!root.dataset.ld) render(); } }).catch(function () {});
     var g0 = monthGrid(today()), wins = [loadRange(addD(start, -1), addD(start, DAYS))];
     if (view === 'month') wins.push(loadRange(addD(g0.from, -1), addD(g0.to, 1)));
-    Promise.all([pp, loadBase()].concat(wins)).then(function () { delete root.dataset.ld; render(); });
+    Promise.all([pp, loadBase()].concat(wins)).then(function () { delete root.dataset.ld; render(); deepLink(); });
+  }
+  /* 홈 한 줄 기록에서 넘어온 일정 고치기·옮기기·지우기(2026-11-17): /?cal=1&day=YYYY-MM-DD&edit=<id>[&to=YYYY-MM-DD][&del=1]
+     그날로 가서 그 일정의 고치기 칸을 열고(옮기기는 날짜 칸을 미리 바꿔 둠), 저장·삭제는 이용자가 누릅니다. */
+  function deepLink() {
+    var q; try { q = new URLSearchParams(location.search); } catch (e) { return; }
+    var id = q.get('edit'), day = q.get('day') || '', to = q.get('to') || '', del = q.get('del') === '1';
+    if (!id) return;
+    try { history.replaceState(null, '', location.pathname + '?cal=1'); } catch (e) {}
+    if (/^\d{4}-\d{2}-\d{2}$/.test(day)) goDate(day);
+    var n = 0;
+    (function w() {
+      var b = root && root.querySelector('[data-' + (del ? 'del' : 'edit') + '="' + id + '"]');
+      if (!b) { if (++n < 40) return setTimeout(w, 150); toast('그 일정을 찾지 못했습니다. 날짜를 골라 직접 고쳐 주시길 바랍니다.'); return; }
+      b.click();
+      if (!del && /^\d{4}-\d{2}-\d{2}$/.test(to)) setTimeout(function () { var dt = document.getElementById('ds-cal-dt'); if (dt) { dt.value = to; toast(to.slice(5).replace('-', '/') + '로 옮기려면 「고친 내용 저장」을 눌러 주시길 바랍니다.'); } }, 120);
+    })();
   }
 
   /* 실시간 반영(2026-11-13): 연결된 사람이 일정을 바꾸면(datasmith-sync.js 신호) 보이는 기간을 다시 읽습니다. 화면으로 돌아왔을 때도 한 번 */

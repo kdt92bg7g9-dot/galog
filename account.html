@@ -331,7 +331,7 @@ body>.card{max-width:720px!important;width:100%;border-radius:22px!important;box
 })();
 </script>
 
-<div class="card rise d2">
+<div class="card rise d2" id="email-card">
   <h2>이메일 변경</h2>
   <p class="sub">새 이메일 주소로 확인 메일을 보냅니다. 메일의 링크를 눌러야 변경이 끝납니다.</p>
   <label>새 이메일 주소</label>
@@ -339,7 +339,7 @@ body>.card{max-width:720px!important;width:100%;border-radius:22px!important;box
   <div class="row"><button class="primary" id="btn-email">확인 메일 보내기</button></div>
 </div>
 
-<div class="card rise d2">
+<div class="card rise d2" id="pw-card">
   <h2>비밀번호 변경</h2>
   <label>새 비밀번호 (8자 이상)</label>
   <input type="password" id="pw1" autocomplete="new-password" minlength="8">
@@ -479,7 +479,7 @@ $('btn-del').onclick=async function(){
 };
 </script>
 
-<div class="card rise d2">
+<div class="card rise d2" id="backup-card">
   <h2>통합 백업 · 복원</h2>
   <p class="sub">연결된 모든 서비스의 데이터를 백업 파일 하나로 내려받고, 한 번에 복원할 수 있습니다. 이 기기에 있는 Asset 사진과 Pet 산책 코스·Workout 코스도 함께 담깁니다. 복원하면 현재 데이터가 백업했을 때의 내용으로 바뀝니다. 백업 파일에는 서비스별 전체 데이터와 함께 일괄 등록·수정 처리 이력, 이전 데이터 변환 정보(출처·변환 방식·스키마 버전)도 들어 있고, 복원할 때 같이 돌아옵니다.<br><span style="color:#E45B5B">*단, CV의 데이터 복원은 <a href="mailto:admin@datasmith.co.kr?subject=%5BCV%20%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EB%B3%B5%EC%9B%90%20%EC%9A%94%EC%B2%AD%5D&amp;body=CV%20%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EB%B3%B5%EC%9B%90%EC%9D%84%20%EC%9A%94%EC%B2%AD%ED%95%A9%EB%8B%88%EB%8B%A4.%0A%0A%E2%80%94%20%EA%B0%80%EC%9E%85%ED%95%9C%20%EC%9D%B4%EB%A9%94%EC%9D%BC%3A%20%0A%E2%80%94%20%EB%B3%B5%EC%9B%90%EC%9D%B4%20%ED%95%84%EC%9A%94%ED%95%9C%20%EB%82%B4%EC%9A%A9%3A%20%0A%E2%80%94%20%EB%B0%B1%EC%97%85%20%ED%8C%8C%EC%9D%BC%20%EB%B3%B4%EC%9C%A0%20%EC%97%AC%EB%B6%80%3A%20" style="color:#E45B5B;font-weight:700;text-decoration:underline">관리팀</a>에 문의해 주시길 바랍니다.</span></p>
   <div class="bk-row"><button id="btn-allexp" class="bk-btn">통합 백업 파일 내려받기</button><label for="file-allimp" id="lbl-allimp" class="bk-btn">통합 백업 파일 올리기 (복원)</label><input type="file" id="file-allimp" accept="application/json,.json" style="display:none"></div>
@@ -830,7 +830,8 @@ $('btn-del').onclick=async function(){
   }
   $s('sh-send').onclick=async function(){var v=($s('sh-t').value||'').trim();if(v.length<4){say('상대의 가입 이메일 또는 고유 ID를 입력해 주시길 바랍니다.',false);return}var b=this;b.disabled=true;var q=await sbx.rpc('ds_link_request',{p_target:v});b.disabled=false;if(q.error){say(err(q.error),false);return}if(q.data&&q.data.ok===false){say(q.data.error==='NOT_REGISTERED'?'가입된 계정이 아닙니다. 상대가 DATASMITH에 가입한 이메일(또는 고유 ID)이 맞는지 확인해 주시길 바랍니다.':q.data.error==='SELF'?'내 계정입니다. 상대의 이메일 또는 고유 ID를 입력해 주시길 바랍니다.':'요청을 보내지 못했습니다.',false);return}$s('sh-t').value='';if(q.data&&q.data.incoming){say('상대가 이미 나에게 요청을 보냈습니다. 위의 「받은 요청」에서 수락해 주시길 바랍니다.',true);load();return}say(q.data&&q.data.state==='accepted'?'이미 연결된 사용자입니다.':q.data&&q.data.state==='pending'?'요청을 보냈습니다. 상대가 알림에서 수락하면 연결됩니다. (이미 요청이 있었다면 그대로 유지됩니다.)':'요청을 처리했습니다. 상대가 가입된 계정이면 알림이 갑니다.',true);load()};
   load().catch(function(){});
-  if(location.hash==='#share')setTimeout(function(){var e=$s('share');if(e)e.scrollIntoView({behavior:'smooth'})},600);
+  /* 주소 뒤 #카드 로 들어오면(홈 한 줄 기록 「비밀번호 변경」 등, 2026-11-17) 그 카드로 */
+  if(/^#[a-z][a-z0-9-]*$/.test(location.hash))setTimeout(function(){var e=$s(location.hash.slice(1));if(e&&!e.hidden){e.scrollIntoView({behavior:'smooth',block:'start'})}},700);
 })();
 </script>
 <script src="/datasmith-saveguard.js?v=8260ea91e0"></script><script src="/datasmith-theme.js?v=7d229a4c85"></script><script>window.addEventListener("load",function(){setTimeout(function(){try{var b=document.getElementById("svc-tours");if(!b||!window.DS_SVCTOUR)return;b.innerHTML=DS_SVCTOUR.list().map(function(x){return '<button type="button" class="secondary" data-k="'+x.key+'">'+x.name.replace("DATASMITH ","")+"</button>"}).join("");b.onclick=function(e){var t=e.target.closest("button[data-k]");if(t)DS_SVCTOUR.start(t.getAttribute("data-k"))}}catch(e){}},700)})</script>
