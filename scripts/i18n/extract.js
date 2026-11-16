@@ -37,7 +37,7 @@ for (const rel of files.listSiteFiles(ROOT)) {
     if (s.kind === 'comment' || s.kind === 'js-re' || s.kind === 'js-key' || s.kind === 'js-id' || s.cmp || s.key) continue;
     total++;
     seen.add(s.raw);
-    const ov = d['@' + rel];
+    const ov = d['@' + files.scopeOf(rel)];
     const have = (ov && typeof ov[s.raw] === 'string') || d[s.raw];
     if (!have) {
       missing++;

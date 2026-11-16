@@ -23,7 +23,8 @@ delete dicts._replace;
 
 function have(rel, raw) {
   const d = dicts[files.groupOf(rel)] || {};
-  return (d['@' + rel] && typeof d['@' + rel][raw] === 'string') || d[raw] || (dicts.common && dicts.common[raw] && dicts.common[raw] !== '=' ? dicts.common[raw] : '');
+  const sc = '@' + files.scopeOf(rel);
+  return (d[sc] && typeof d[sc][raw] === 'string') || d[raw] || (dicts.common && dicts.common[raw] && dicts.common[raw] !== '=' ? dicts.common[raw] : '');
 }
 
 if (cmd === 'out') {
@@ -67,7 +68,7 @@ if (cmd === 'out') {
     if (why.length) { bad.push(id + ' [' + it.f + '] ' + why.join('·') + ' :: ' + it.ko.slice(0, 70).replace(/\n/g, ' ')); continue; }
     const g = files.groupOf(it.f);
     const d = dicts[g] || (dicts[g] = {});
-    if (fileScope) { (d['@' + it.f] = d['@' + it.f] || {})[it.ko] = en; }
+    if (fileScope) { const sc = '@' + files.scopeOf(it.f); (d[sc] = d[sc] || {})[it.ko] = en; }
     else d[it.ko] = en;
     ok++;
   }

@@ -10,7 +10,7 @@ const g = process.argv[2]; if (!g) { console.log('사용법: cmpsync.js <묶음>
 const dicts = files.loadDicts(DIR); delete dicts._replace;
 { const ks = files.allKeys(dicts); setWholeCheck(r => ks.has(r)); }
 const d = dicts[g] = dicts[g] || {};
-const look = (rel, raw) => { const ov = d['@' + rel]; if (ov && typeof ov[raw] === 'string' && ov[raw] !== '=') return ov[raw]; if (typeof d[raw] === 'string' && d[raw] && d[raw] !== '=') return d[raw]; return null; };
+const look = (rel, raw) => { const ov = d['@' + files.scopeOf(rel)]; if (ov && typeof ov[raw] === 'string' && ov[raw] !== '=') return ov[raw]; if (typeof d[raw] === 'string' && d[raw] && d[raw] !== '=') return d[raw]; return null; };
 const rels = files.listSiteFiles(ROOT).filter(r => files.groupOf(r) === g && /\.(js|html)$/.test(r));
 const cmp = new Set(), shown = {};
 for (const rel of rels) {

@@ -65,4 +65,6 @@ function allKeys(dicts) {
   }
   return set;
 }
-module.exports = { allKeys, CODE_ONLY, listSiteFiles, groupOf, loadDicts, SKIP_TOP, enMain };
+// Asset(Next.js) 화면 조각 파일 이름의 해시는 빌드마다 바뀔 수 있어, 파일별 번역·바꾸기 열쇠에서는 해시를 뺍니다.
+function scopeOf(rel) { return /^asset\/_next\//.test(rel) ? rel.replace(/-[0-9a-f]{16}(\.js)$/, '$1') : rel; }
+module.exports = { scopeOf, allKeys, CODE_ONLY, listSiteFiles, groupOf, loadDicts, SKIP_TOP, enMain };

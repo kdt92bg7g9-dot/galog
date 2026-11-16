@@ -3134,7 +3134,7 @@
  "c:{\\\"metadata\\\":[[\\\"$\\\",\\\"title\\\",\\\"0\\\",{\\\"children\\\":\\\"DATASMITH 개인정보 처리방침\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"1\\\",{\\\"name\\\":\\\"description\\\",\\\"content\\\":\\\"함께 사용하는 가계부. 수입·지출부터 가진 물건의 가치까지 한곳에서 봅니다.\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"2\\\",{\\\"name\\\":\\\"application-name\\\",\\\"content\\\":\\\"DATASMITH\\\"}],[\\\"$\\\",\\\"link\\\",\\\"3\\\",{\\\"rel\\\":\\\"manifest\\\",\\\"href\\\":\\\"/asset/manifest.webmanifest?v=151\\\",\\\"crossOrigin\\\":\\\"$undefined\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"4\\\",{\\\"name\\\":\\\"robots\\\",\\\"content\\\":\\\"index, follow\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"5\\\",{\\\"name\\\":\\\"mobile-web-app-capable\\\",\\\"content\\\":\\\"yes\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"6\\\",{\\\"name\\\":\\\"apple-mobile-web-app-title\\\",\\\"content\\\":\\\"DATASMITH Asset\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"7\\\",{\\\"name\\\":\\\"apple-mobile-web-app-status-bar-style\\\",\\\"content\\\":\\\"default\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"8\\\",{\\\"property\\\":\\\"og:title\\\",\\\"content\\\":\\\"DATASMITH Asset — 함께 사용하는 가계부\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"9\\\",{\\\"property\\\":\\\"og:description\\\",\\\"content\\\":\\\"수입·지출을 적고, 가진 물건의 지금 가치와 하루 사용 비용을 한곳에서 봅니다(참고용).\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"10\\\",{\\\"property\\\":\\\"og:site_name\\\",\\\"content\\\":\\\"DATASMITH\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"11\\\",{\\\"property\\\":\\\"og:locale\\\",\\\"content\\\":\\\"ko_KR\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"12\\\",{\\\"property\\\":\\\"og:image\\\",\\\"content\\\":\\\"https://datasmith.co.kr/brand/og.png?v=20261112\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"13\\\",{\\\"property\\\":\\\"og:image:width\\\",\\\"content\\\":\\\"1200\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"14\\\",{\\\"property\\\":\\\"og:image:height\\\",\\\"content\\\":\\\"630\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"15\\\",{\\\"property\\\":\\\"og:type\\\",\\\"content\\\":\\\"website\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"16\\\",{\\\"name\\\":\\\"twitter:card\\\",\\\"content\\\":\\\"summary_large_image\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"17\\\",{\\\"name\\\":\\\"twitter:title\\\",\\\"content\\\":\\\"DATASMITH Asset — 함께 사용하는 가계부\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"18\\\",{\\\"name\\\":\\\"twitter:description\\\",\\\"content\\\":\\\"수입·지출을 적고, 가진 물건의 지금 가치와 하루 사용 비용을 한곳에서 봅니다(참고용).\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"19\\\",{\\\"name\\\":\\\"twitter:image\\\",\\\"content\\\":\\\"https://datasmith.co.kr/brand/og.png?v=20261112\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"20\\\",{\\\"name\\\":\\\"twitter:image:width\\\",\\\"content\\\":\\\"1200\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"21\\\",{\\\"name\\\":\\\"twitter:image:height\\\",\\\"content\\\":\\\"630\\\"}],[\\\"$\\\",\\\"link\\\",\\\"22\\\",{\\\"rel\\\":\\\"icon\\\",\\\"href\\\":\\\"/asset/favicon.svg?v=151\\\",\\\"type\\\":\\\"image/svg+xml\\\"}],[\\\"$\\\",\\\"link\\\",\\\"23\\\",{\\\"rel\\\":\\\"icon\\\",\\\"href\\\":\\\"/asset/favicon-light.svg\\\",\\\"type\\\":\\\"image/svg+xml\\\",\\\"media\\\":\\\"(prefers-color-scheme: light)\\\"}],[\\\"$\\\",\\\"link\\\",\\\"24\\\",{\\\"rel\\\":\\\"icon\\\",\\\"href\\\":\\\"/asset/favicon-32.png?v=151\\\",\\\"sizes\\\":\\\"32x32\\\",\\\"type\\\":\\\"image/png\\\"}],[\\\"$\\\",\\\"link\\\",\\\"25\\\",{\\\"rel\\\":\\\"icon\\\",\\\"href\\\":\\\"/asset/icon-192.png?v=151\\\",\\\"sizes\\\":\\\"192x192\\\",\\\"type\\\":\\\"image/png\\\"}],[\\\"$\\\",\\\"link\\\",\\\"26\\\",{\\\"rel\\\":\\\"apple-touch-icon\\\",\\\"href\\\":\\\"/asset/apple-touch-icon.png?v=151\\\",\\\"sizes\\\":\\\"180x180\\\"}],[\\\"$\\\",\\\"$L13\\\",\\\"27\\\",{}]],\\\"error\\\":null,\\\"digest\\\":\\\"$undefined\\\"}\\n": "",
  "0:{\\\"P\\\":null,\\\"b\\\":\\\"GDx6BRJAlnE_QQ-LI_Lo1\\\",\\\"p\\\":\\\"/asset\\\",\\\"c\\\":[\\\"\\\",\\\"terms\\\",\\\"\\\"],\\\"i\\\":false,\\\"f\\\":[[[\\\"\\\",{\\\"children\\\":[\\\"terms\\\",{\\\"children\\\":[\\\"__PAGE__\\\",{}]}]},\\\"$undefined\\\",\\\"$undefined\\\",true],[\\\"\\\",[\\\"$\\\",\\\"$1\\\",\\\"c\\\",{\\\"children\\\":[[[\\\"$\\\",\\\"link\\\",\\\"0\\\",{\\\"rel\\\":\\\"stylesheet\\\",\\\"href\\\":\\\"/asset/_next/static/css/96b269790fbf26f4.css\\\",\\\"precedence\\\":\\\"next\\\",\\\"crossOrigin\\\":\\\"$undefined\\\",\\\"nonce\\\":\\\"$undefined\\\"}]],[\\\"$\\\",\\\"html\\\",null,{\\\"lang\\\":\\\"ko\\\",\\\"children\\\":[[\\\"$\\\",\\\"head\\\",null,{\\\"children\\\":[[\\\"$\\\",\\\"script\\\",null,{\\\"src\\\":\\\"/datasmith-saveguard.js\\\"}],[\\\"$\\\",\\\"script\\\",null,{\\\"src\\\":\\\"/datasmith-theme.js\\\"}],[\\\"$\\\",\\\"link\\\",null,{\\\"rel\\\":\\\"stylesheet\\\",\\\"href\\\":\\\"/datasmith-unify-asset.css\\\"}],[\\\"$\\\",\\\"script\\\",null,{\\\"src\\\":\\\"/datasmith-unify.js\\\",\\\"defer\\\":true}]]}],[\\\"$\\\",\\\"body\\\",null,{\\\"className\\\":\\\"min-h-screen\\\",\\\"children\\\":[[\\\"$\\\",\\\"script\\\",null,{\\\"dangerouslySetInnerHTML\\\":{\\\"__html\\\":\\\"window.DS_NAV_DRAWER=1\\\"}}],[\\\"$\\\",\\\"script\\\",null,{\\\"src\\\":\\\"/global-nav.js\\\",\\\"defer\\\":true}],[\\\"$\\\",\\\"$L2\\\",null,{\\\"src\\\":\\\"/service-gate.js\\\",\\\"data-service\\\":\\\"asset\\\",\\\"strategy\\\":\\\"beforeInteractive\\\"}],[\\\"$\\\",\\\"$L3\\\",null,{}],[\\\"$\\\",\\\"$L4\\\",null,{\\\"children\\\":[\\\"$\\\",\\\"$L5\\\",null,{\\\"parallelRouterKey\\\":\\\"children\\\",\\\"error\\\":\\\"$6\\\",\\\"errorStyles\\\":[],\\\"errorScripts\\\":[],\\\"template\\\":[\\\"$\\\",\\\"$L7\\\",null,{}],\\\"templateStyles\\\":\\\"$undefined\\\",\\\"templateScripts\\\":\\\"$undefined\\\",\\\"notFound\\\":[[[\\\"$\\\",\\\"title\\\",null,{\\\"children\\\":\\\"404: This page could not be found.\\\"}],[\\\"$\\\",\\\"div\\\",null,{\\\"style\\\":{\\\"fontFamily\\\":\\\"system-ui,\\\\\\\"Segoe UI\\\\\\\",Roboto,Helvetica,Arial,sans-serif,\\\\\\\"Apple Color Emoji\\\\\\\",\\\\\\\"Segoe UI Emoji\\\\\\\"\\\",\\\"height\\\":\\\"100vh\\\",\\\"textAlign\\\":\\\"center\\\",\\\"display\\\":\\\"flex\\\",\\\"flexDirection\\\":\\\"column\\\",\\\"alignItems\\\":\\\"center\\\",\\\"justifyContent\\\":\\\"center\\\"},\\\"children\\\":[\\\"$\\\",\\\"div\\\",null,{\\\"children\\\":[[\\\"$\\\",\\\"style\\\",null,{\\\"dangerouslySetInnerHTML\\\":{\\\"__html\\\":\\\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\\\"}}],[\\\"$\\\",\\\"h1\\\",null,{\\\"className\\\":\\\"next-error-h1\\\",\\\"style\\\":{\\\"display\\\":\\\"inline-block\\\",\\\"margin\\\":\\\"0 20px 0 0\\\",\\\"padding\\\":\\\"0 23px 0 0\\\",\\\"fontSize\\\":24,\\\"fontWeight\\\":500,\\\"verticalAlign\\\":\\\"top\\\",\\\"lineHeight\\\":\\\"49px\\\"},\\\"children\\\":404}],[\\\"$\\\",\\\"div\\\",null,{\\\"style\\\":{\\\"display\\\":\\\"inline-block\\\"},\\\"children\\\":[\\\"$\\\",\\\"h2\\\",null,{\\\"style\\\":{\\\"fontSize\\\":14,\\\"fontWeight\\\":400,\\\"lineHeight\\\":\\\"49px\\\",\\\"margin\\\":0},\\\"children\\\":\\\"This page could not be found.\\\"}]}]]}]}]],[]],\\\"forbidden\\\":\\\"$undefined\\\",\\\"unauthorized\\\":\\\"$undefined\\\"}]}]]}]]}]]}],{\\\"children\\\":[\\\"terms\\\",[\\\"$\\\",\\\"$1\\\",\\\"c\\\",{\\\"children\\\":[null,[\\\"$\\\",\\\"$L5\\\",null,{\\\"parallelRouterKey\\\":\\\"children\\\",\\\"error\\\":\\\"$undefined\\\",\\\"errorStyles\\\":\\\"$undefined\\\",\\\"errorScripts\\\":\\\"$undefined\\\",\\\"template\\\":[\\\"$\\\",\\\"$L7\\\",null,{}],\\\"templateStyles\\\":\\\"$undefined\\\",\\\"templateScripts\\\":\\\"$undefined\\\",\\\"notFound\\\":\\\"$undefined\\\",\\\"forbidden\\\":\\\"$undefined\\\",\\\"unauthorized\\\":\\\"$undefined\\\"}]]}],{\\\"children\\\":[\\\"__PAGE__\\\",[\\\"$\\\",\\\"$1\\\",\\\"c\\\",{\\\"children\\\":[[\\\"$\\\",\\\"main\\\",null,{\\\"className\\\":\\\"space-y-3\\\",\\\"children\\\":[[\\\"$\\\",\\\"div\\\",null,{\\\"className\\\":\\\"flex items-center gap-2\\\",\\\"children\\\":[[\\\"$\\\",\\\"$L8\\\",null,{\\\"prefetch\\\":false,\\\"href\\\":\\\"/settings/\\\",\\\"aria-label\\\":\\\"뒤로\\\",\\\"className\\\":\\\"flex h-9 w-9 items-center justify-center rounded-[9px] border border-slate-300 bg-white text-[13.5px] text-slate-600\\\",\\\"children\\\":\\\"←\\\"}],[\\\"$\\\",\\\"h2\\\",null,{\\\"className\\\":\\\"text-[16px] font-extrabold tracking-[-0.02em]\\\",\\\"children\\\":\\\"DATASMITH 이용약관\\\"}]]}],[\\\"$\\\",\\\"section\\\",null,{\\\"className\\\":\\\"card card-pad\\\",\\\"children\\\":[[\\\"$\\\",\\\"p\\\",null,{\\\"className\\\":\\\"sub\\\",\\\"children\\\":\\\"정책은 DATASMITH로 통합됐습니다. 잠시 후 이동합니다.\\\"}],[\\\"$\\\",\\\"p\\\",null,{\\\"className\\\":\\\"mt-1.5\\\",\\\"children\\\":[\\\"$\\\",\\\"a\\\",null,{\\\"href\\\":\\\"https://datasmith.co.kr/policies/terms.html\\\",\\\"className\\\":\\\"underline\\\",\\\"children\\\":\\\"DATASMITH 이용약관\\\"}]}]]}],[\\\"$\\\",\\\"script\\\",null,{\\\"dangerouslySetInnerHTML\\\":{\\\"__html\\\":\\\"window.location.replace('https://datasmith.co.kr/policies/terms.html');\\\"}}]]}],null,[\\\"$\\\",\\\"$L9\\\",null,{\\\"children\\\":[\\\"$La\\\",[\\\"$\\\",\\\"$Lb\\\",null,{\\\"promise\\\":\\\"$@c\\\"}]]}]]}],{},null,false]},null,false]},null,false],[\\\"$\\\",\\\"$1\\\",\\\"h\\\",{\\\"children\\\":[null,[[\\\"$\\\",\\\"$Ld\\\",null,{\\\"children\\\":\\\"$Le\\\"}],null],[\\\"$\\\",\\\"$Lf\\\",null,{\\\"children\\\":[\\\"$\\\",\\\"div\\\",null,{\\\"hidden\\\":true,\\\"children\\\":[\\\"$\\\",\\\"$10\\\",null,{\\\"fallback\\\":null,\\\"children\\\":\\\"$L11\\\"}]}]}]]}],false]],\\\"m\\\":\\\"$undefined\\\",\\\"G\\\":[\\\"$12\\\",[]],\\\"s\\\":false,\\\"S\\\":true}\\n": "",
  "c:{\\\"metadata\\\":[[\\\"$\\\",\\\"title\\\",\\\"0\\\",{\\\"children\\\":\\\"DATASMITH 이용약관\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"1\\\",{\\\"name\\\":\\\"description\\\",\\\"content\\\":\\\"함께 사용하는 가계부. 수입·지출부터 가진 물건의 가치까지 한곳에서 봅니다.\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"2\\\",{\\\"name\\\":\\\"application-name\\\",\\\"content\\\":\\\"DATASMITH\\\"}],[\\\"$\\\",\\\"link\\\",\\\"3\\\",{\\\"rel\\\":\\\"manifest\\\",\\\"href\\\":\\\"/asset/manifest.webmanifest?v=151\\\",\\\"crossOrigin\\\":\\\"$undefined\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"4\\\",{\\\"name\\\":\\\"robots\\\",\\\"content\\\":\\\"index, follow\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"5\\\",{\\\"name\\\":\\\"mobile-web-app-capable\\\",\\\"content\\\":\\\"yes\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"6\\\",{\\\"name\\\":\\\"apple-mobile-web-app-title\\\",\\\"content\\\":\\\"DATASMITH Asset\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"7\\\",{\\\"name\\\":\\\"apple-mobile-web-app-status-bar-style\\\",\\\"content\\\":\\\"default\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"8\\\",{\\\"property\\\":\\\"og:title\\\",\\\"content\\\":\\\"DATASMITH Asset — 함께 사용하는 가계부\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"9\\\",{\\\"property\\\":\\\"og:description\\\",\\\"content\\\":\\\"수입·지출을 적고, 가진 물건의 지금 가치와 하루 사용 비용을 한곳에서 봅니다(참고용).\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"10\\\",{\\\"property\\\":\\\"og:site_name\\\",\\\"content\\\":\\\"DATASMITH\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"11\\\",{\\\"property\\\":\\\"og:locale\\\",\\\"content\\\":\\\"ko_KR\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"12\\\",{\\\"property\\\":\\\"og:image\\\",\\\"content\\\":\\\"https://datasmith.co.kr/brand/og.png?v=20261112\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"13\\\",{\\\"property\\\":\\\"og:image:width\\\",\\\"content\\\":\\\"1200\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"14\\\",{\\\"property\\\":\\\"og:image:height\\\",\\\"content\\\":\\\"630\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"15\\\",{\\\"property\\\":\\\"og:type\\\",\\\"content\\\":\\\"website\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"16\\\",{\\\"name\\\":\\\"twitter:card\\\",\\\"content\\\":\\\"summary_large_image\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"17\\\",{\\\"name\\\":\\\"twitter:title\\\",\\\"content\\\":\\\"DATASMITH Asset — 함께 사용하는 가계부\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"18\\\",{\\\"name\\\":\\\"twitter:description\\\",\\\"content\\\":\\\"수입·지출을 적고, 가진 물건의 지금 가치와 하루 사용 비용을 한곳에서 봅니다(참고용).\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"19\\\",{\\\"name\\\":\\\"twitter:image\\\",\\\"content\\\":\\\"https://datasmith.co.kr/brand/og.png?v=20261112\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"20\\\",{\\\"name\\\":\\\"twitter:image:width\\\",\\\"content\\\":\\\"1200\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"21\\\",{\\\"name\\\":\\\"twitter:image:height\\\",\\\"content\\\":\\\"630\\\"}],[\\\"$\\\",\\\"link\\\",\\\"22\\\",{\\\"rel\\\":\\\"icon\\\",\\\"href\\\":\\\"/asset/favicon.svg?v=151\\\",\\\"type\\\":\\\"image/svg+xml\\\"}],[\\\"$\\\",\\\"link\\\",\\\"23\\\",{\\\"rel\\\":\\\"icon\\\",\\\"href\\\":\\\"/asset/favicon-light.svg\\\",\\\"type\\\":\\\"image/svg+xml\\\",\\\"media\\\":\\\"(prefers-color-scheme: light)\\\"}],[\\\"$\\\",\\\"link\\\",\\\"24\\\",{\\\"rel\\\":\\\"icon\\\",\\\"href\\\":\\\"/asset/favicon-32.png?v=151\\\",\\\"sizes\\\":\\\"32x32\\\",\\\"type\\\":\\\"image/png\\\"}],[\\\"$\\\",\\\"link\\\",\\\"25\\\",{\\\"rel\\\":\\\"icon\\\",\\\"href\\\":\\\"/asset/icon-192.png?v=151\\\",\\\"sizes\\\":\\\"192x192\\\",\\\"type\\\":\\\"image/png\\\"}],[\\\"$\\\",\\\"link\\\",\\\"26\\\",{\\\"rel\\\":\\\"apple-touch-icon\\\",\\\"href\\\":\\\"/asset/apple-touch-icon.png?v=151\\\",\\\"sizes\\\":\\\"180x180\\\"}],[\\\"$\\\",\\\"$L13\\\",\\\"27\\\",{}]],\\\"error\\\":null,\\\"digest\\\":\\\"$undefined\\\"}\\n": "",
- "@asset/_next/static/chunks/app/page-2e2fce7829e02367.js": {
+ "@asset/_next/static/chunks/app/page.js": {
   "% 사용 \\xb7 ": "% used \\xb7 ",
   " 넘었습니다": " over",
   " 남았습니다": " left",
@@ -3228,7 +3228,7 @@
   "현재는 ": "Currently set to ",
   "(으)로 설정되어 있습니다.": "."
  },
- "@asset/_next/static/chunks/1697-f4f944d0699eed5b.js": {
+ "@asset/_next/static/chunks/1697.js": {
   "만료": "Expired",
   " 님에게 보냈습니다. 상대가 [내 자산으로 받기]를 누르면 전달됩니다.": " — sent. It'll be transferred when they tap [Accept as my asset].",
   "받을 것 ": "To receive ",
@@ -3238,7 +3238,7 @@
   "받은 자산은 ": "Received assets can be found in ",
   " 목록에서 확인할 수 있습니다.": "."
  },
- "@asset/_next/static/chunks/2498-be14df9e990a8c6a.js": {
+ "@asset/_next/static/chunks/2498.js": {
   "정액": "Fixed amount",
   "정률": "Fixed rate",
   "정액법": "Straight-line",
@@ -3359,7 +3359,7 @@
   "시디즈": "Sidiz",
   "한샘": "Hanssem"
  },
- "@asset/_next/static/chunks/2748-d94a2362f309060b.js": {
+ "@asset/_next/static/chunks/2748.js": {
   "실거래": "Sold",
   "예상가": "Estimate",
   "당근": "Daangn",
@@ -3385,7 +3385,7 @@
   "원 ~ ": " to ",
   "원이고, 가운데 값은 ": ", with a median of "
  },
- "@asset/_next/static/chunks/3372-94a9236f22e8005c.js": {
+ "@asset/_next/static/chunks/3372.js": {
   "자산 ": " ",
   "처분 ": " ",
   "가구": "Furniture",
@@ -3415,7 +3415,7 @@
   "관리비": "maintenance fee",
   "보험료": "insurance"
  },
- "@asset/_next/static/chunks/3723-da346f0287dea9f1.js": {
+ "@asset/_next/static/chunks/3723.js": {
   "방법": "Method",
   "단계": "Stage",
   "상대방": "Other party",
@@ -3436,7 +3436,7 @@
   "곳": " ",
   "복사": "Copy"
  },
- "@asset/_next/static/chunks/4204-4ec64d9a368c35ed.js": {
+ "@asset/_next/static/chunks/4204.js": {
   " 값을 바꿨습니다.": " value changed.",
   " 내역을 추가했습니다.": " entry added.",
   "최근": "Latest",
@@ -3481,7 +3481,7 @@
   "취소": "Cancel",
   "년 ": "/"
  },
- "@asset/_next/static/chunks/4354-0aa263c8ff75e6f2.js": {
+ "@asset/_next/static/chunks/4354.js": {
   "코멘트": "Comments",
   "한 항목에 ": "Up to ",
   " 상대 계정과 주고받으려면 함께 쓰기 준비가 필요합니다.": " To exchange comments with another account, sharing needs to be set up.",
@@ -3508,7 +3508,7 @@
   "h\"시\" mm\"분\" ss\"초\"": "h\":\"mm\":\"ss"
  },
  "맑은 고딕": "Arial",
- "@asset/_next/static/chunks/7374-ca8b0018993fb36a.js": {
+ "@asset/_next/static/chunks/7374.js": {
   "상태": "Condition",
   "필수": "Required",
   "(확인필요 ": "(Check ",
@@ -3538,7 +3538,7 @@
   "옷장": "wardrobe",
   "선택": "Select"
  },
- "@asset/_next/static/chunks/7563-b5447f71b4743236.js": {
+ "@asset/_next/static/chunks/7563.js": {
   "오늘 확인할 일 ": "To check today ",
   "건 \\xb7 준비 중 ": " · in progress ",
   "건": " ",
@@ -3568,7 +3568,7 @@
   "전체 ": "View all ",
   "원": " USD"
  },
- "@asset/_next/static/chunks/9976-cf5b523a81754e60.js": {
+ "@asset/_next/static/chunks/9976.js": {
   "직거래": "Meet-up",
   "택배만": "Shipping only",
   "택배": "Shipping",
@@ -3622,7 +3622,7 @@
   "원": " USD",
   "0원": "$0"
  },
- "@asset/_next/static/chunks/app/assets/bulk-edit/page-c899025fb5de75d8.js": {
+ "@asset/_next/static/chunks/app/assets/bulk-edit/page.js": {
   "[수정금지] ": "[LOCKED] ",
   "등록자": "Created by",
   "수정자": "Updated by",
@@ -3664,7 +3664,7 @@
   "수량": "Quantity",
   "구매처": "Store"
  },
- "@asset/_next/static/chunks/app/assets/bulk/page-b883a50a22e4bd3f.js": {
+ "@asset/_next/static/chunks/app/assets/bulk/page.js": {
   "중복": "Duplicate",
   " 함께 보기 ": " Shared view set for ",
   " 공유 설정 ": " Sharing for ",
@@ -3697,7 +3697,7 @@
   "구매일": "Purchase date",
   "수량": "Quantity"
  },
- "@asset/_next/static/chunks/app/assets/new/page-e5d67b65cbaa906b.js": {
+ "@asset/_next/static/chunks/app/assets/new/page.js": {
   " \\xb7 최근 ": " · latest ",
   "매월 변동으로 바꿉니다. 지금 금액(": "Switching to “Changes monthly”. The current amount (",
   ")이 첫 내역으로 남고, 이후 가장 최근 금액이 월 고정비가 됩니다.": ") becomes the first entry, and the most recent amount becomes the monthly fixed cost.",
@@ -3712,7 +3712,7 @@
   "취소": "Cancel",
   "월 ": "/"
  },
- "@asset/_next/static/chunks/app/assets/page-106f21eb2c76de0b.js": {
+ "@asset/_next/static/chunks/app/assets/page.js": {
   "(없는 자산)": "(Missing asset)",
   "처분 기록 ": "Disposal records: ",
   "받은 금액 합계 ": "Total received ",
@@ -3747,7 +3747,7 @@
   "건": " ",
   "취소": "Cancel"
  },
- "@asset/_next/static/chunks/app/assets/view/page-3d53ce262c1f0479.js": {
+ "@asset/_next/static/chunks/app/assets/view/page.js": {
   "일시납": "Lump sum",
   "분할납": "Installment",
   "종료": "End",
@@ -3865,11 +3865,11 @@
   "이(가)": " ",
   "월 ": "/"
  },
- "@asset/_next/static/chunks/app/auth/confirm/page-213a15400b2f137e.js": {
+ "@asset/_next/static/chunks/app/auth/confirm/page.js": {
   "이메일이 ": "Your email has been changed to ",
   "(으)로 변경됐습니다. 다음 로그인부터 새 주소를 사용해 주시길 바랍니다.": ". Please use the new address from your next sign-in."
  },
- "@asset/_next/static/chunks/app/book/page-d476e7a79ef3f6a0.js": {
+ "@asset/_next/static/chunks/app/book/page.js": {
   "% 사용 \\xb7 ": "% used · ",
   " 넘었습니다": " over",
   " 남았습니다": " left",
@@ -3913,9 +3913,11 @@
   "건": " ",
   "원": " USD",
   "0원": "$0",
-  "월 ": "/"
+  "월 ": "/",
+  "오늘 ": "Today ",
+  ")을 적었습니다.": ") recorded."
  },
- "@asset/_next/static/chunks/app/community/page-77cd3aa14eb032e1.js": {
+ "@asset/_next/static/chunks/app/community/page.js": {
   "익명": "Anonymous",
   "별명": "Nickname",
   "답글 ": "Replies ",
@@ -3930,7 +3932,7 @@
   "삭제": "Delete",
   "일": " "
  },
- "@asset/_next/static/chunks/app/disposals/edit/page-b720504dec22c0a2.js": {
+ "@asset/_next/static/chunks/app/disposals/edit/page.js": {
   "수정됨 ": "Edited ",
   "구매가 대비 ": "vs. purchase price ",
   " \\xb7 필수": " · required",
@@ -3942,7 +3944,7 @@
   "회": " times",
   "차액": "Difference"
  },
- "@asset/_next/static/chunks/app/disposals/page-3480b324591b36e4.js": {
+ "@asset/_next/static/chunks/app/disposals/page.js": {
   "(없는 기록)": "(Missing record)",
   "함께 지운 장부 ": "Book entries deleted along with it: ",
   "선택 삭제 (": "Delete selected (",
@@ -3974,7 +3976,7 @@
   "차액": "Difference",
   "0원": "$0"
  },
- "@asset/_next/static/chunks/app/disposals/view/page-af16c574ce9bb323.js": {
+ "@asset/_next/static/chunks/app/disposals/view/page.js": {
   "안정적인 저장을 위해 한 기록에 사진 ": "For reliable saving, up to ",
   "사진 ": "Photos: ",
   "장 \\xb7 ": " · ",
@@ -4015,7 +4017,7 @@
   "차액": "Difference",
   "월 ": "/"
  },
- "@asset/_next/static/chunks/app/layout-53337be3163684b7.js": {
+ "@asset/_next/static/chunks/app/layout.js": {
   "저장됨": "Saved",
   "사진 자동 저장 실패: ": "Photo autosave failed: ",
   "미전송 ": "Unsent: ",
@@ -4032,12 +4034,12 @@
   "닫기": "Close",
   "건": " "
  },
- "@asset/_next/static/chunks/app/login/page-87814520cb09bb77.js": {
+ "@asset/_next/static/chunks/app/login/page.js": {
   "가입": "Sign up",
   "재설정": "Reset",
   "뒤로": "Back"
  },
- "@asset/_next/static/chunks/app/metrics/page-8947510fad57d86b.js": {
+ "@asset/_next/static/chunks/app/metrics/page.js": {
   "정리됨": "Closed out",
   "양도함": "Transferred",
   "기부함": "Donated",
@@ -4096,7 +4098,7 @@
   "차액": "Difference",
   "월 ": "/"
  },
- "@asset/_next/static/chunks/app/reports/page-f957bccfb53398f0.js": {
+ "@asset/_next/static/chunks/app/reports/page.js": {
   "판매 ": "Sales ",
   "건 \\xb7 보유 기간 합계 ": " · total time owned ",
   "판매 비용 포함: 하루 ": "With selling costs: per day ",
@@ -4122,13 +4124,13 @@
   "일": " ",
   "차액": "Difference"
  },
- "@asset/_next/static/chunks/app/reset/page-8b89f0a431961934.js": {
+ "@asset/_next/static/chunks/app/reset/page.js": {
   " 잠시 뒤 홈으로 이동합니다.": " Going to Home shortly.",
   "링크가 만료되었거나 이미 사용됐습니다. 재설정 링크는 ": "The link expired or was already used. A reset link can be used ",
   " 쓸 수 있고, 시간이 지나면 만료됩니다.": ", and it expires after a while.",
   "뒤로": "Back"
  },
- "@asset/_next/static/chunks/app/settings/page-1787a6de1c678523.js": {
+ "@asset/_next/static/chunks/app/settings/page.js": {
   " \\xb7 배포일 ": " · released ",
   "기본값: ": "Default: ",
   " 기록 형식이 잘못되었거나 번호가 중복됩니다. 원본 기록은 변경하지 않았습니다.": " records have an invalid format or duplicate IDs. Original records weren't changed.",
@@ -4156,7 +4158,7 @@
   "자산 ": " ",
   "점": " pts"
  },
- "@asset/_next/static/chunks/app/shared/page-40a4ccae34fdc0cd.js": {
+ "@asset/_next/static/chunks/app/shared/page.js": {
   " \\xb7 공동": " · shared",
   " 님이 공유": " shared",
   " \\xb7 고정비 포함": " · fixed costs included",
@@ -4239,7 +4241,7 @@
  "선물받았는데 안 써서": "A gift I don't use",
  "반품 기간이라서": "Still in the return window",
  "세금·법적 판단(증여세·양도소득·기부금영수증 요건·반품 기한)은 DATASMITH Asset가 정하지 않습니다.": "DATASMITH Asset doesn't make tax or legal determinations (gift tax, capital gains, donation receipt requirements, return deadlines).",
- "@asset/_next/static/chunks/9628-9b122cdbf1c46566.js": {
+ "@asset/_next/static/chunks/9628.js": {
   "공동": "Shared",
   "개인": "Personal"
  },
@@ -4248,7 +4250,7 @@
   "재설정": "Reset",
   "뒤로": "Back"
  },
- "@asset/_next/static/chunks/app/disposals/new/page-e4fe7507578d5e14.js": {
+ "@asset/_next/static/chunks/app/disposals/new/page.js": {
   "버리기": "Throw away"
  },
  "@asset/login/index.html": {
@@ -4269,5 +4271,10 @@
   "국내": "Korea",
   "모름": "Unknown",
   "수입": "Income"
- }
+ },
+ "홈에서 적은 내용을 채웠습니다. 맞으면 「저장」을 누르시길 바랍니다.": "Filled in what you wrote on Home. If it's right, tap “Save”.",
+ "자주 적는 기록": "Frequent entries",
+ "누르면 오늘 날짜로 바로 적힙니다.": "Tap to record it with today's date.",
+ "방금 적은 기록을 되돌렸습니다.": "Undid the entry you just made.",
+ "방금 적은 것 되돌리기": "Undo what I just recorded"
 }

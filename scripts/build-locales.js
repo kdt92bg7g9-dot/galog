@@ -144,7 +144,7 @@ delete dicts._replace;
 function lookup(rel, raw) {
   const g = files.groupOf(rel);
   const d = dicts[g] || {};
-  const ov = d['@' + rel];
+  const ov = d['@' + files.scopeOf(rel)];
   if (ov && typeof ov[raw] === 'string') return ov[raw];   // 파일별 칸은 빈 글자("")도 의도한 번역
   if (d[raw]) return d[raw];
   // 다른 묶음에 같은 원문이 있으면 빌려 씀(공통 낱말)
@@ -209,7 +209,7 @@ for (const f of walk(EN)) {
     out = out.replace(/(<html\b[^>]*\blang=)(["'])ko\2/i, '$1$2en$2');
   }
   // 한글이 아닌 한국식 요소(₩ 금액 예시·한국어 영상 등)는 i18n/en/_replace.json 에서 파일별로 바꿈
-  for (const [from, to] of (REPL[rel] || [])) out = out.split(from).join(to);
+  for (const [from, to] of (REPL[files.scopeOf(rel)] || [])) out = out.split(from).join(to);
   if (/\.(js|mjs)$/.test(ext) && out !== src) {
     try { parseJs(out); } catch (e) { (missing[rel] = missing[rel] || []).push('(번역 후 문법 오류) ' + e.message); }
   }

@@ -259,7 +259,7 @@
    "Failed: ${failN}"
   ]
  ],
- "asset/_next/static/chunks/9976-cf5b523a81754e60.js": [
+ "asset/_next/static/chunks/9976.js": [
   [
    ".concat(Math.abs(t).toLocaleString(\"ko-KR\"),\" USD\")",
    ".concat(\"$\",Math.abs(t).toLocaleString(\"en-US\"))"
@@ -277,7 +277,7 @@
    "\"$\".concat(t.toLocaleString(\"en-US\"))"
   ]
  ],
- "asset/_next/static/chunks/2498-be14df9e990a8c6a.js": [
+ "asset/_next/static/chunks/2498.js": [
   [
    ".concat(Math.abs(t).toLocaleString(\"ko-KR\"),\" USD\")",
    ".concat(\"$\",Math.abs(t).toLocaleString(\"en-US\"))"
@@ -295,7 +295,7 @@
    "\"$\".concat(t.toLocaleString(\"en-US\"))"
   ]
  ],
- "asset/_next/static/chunks/app/shared/page-40a4ccae34fdc0cd.js": [
+ "asset/_next/static/chunks/app/shared/page.js": [
   [
    ".concat(Math.abs(t).toLocaleString(\"ko-KR\"),\" USD\")",
    ".concat(\"$\",Math.abs(t).toLocaleString(\"en-US\"))"
@@ -313,7 +313,7 @@
    "\"$\".concat(t.toLocaleString(\"en-US\"))"
   ]
  ],
- "asset/_next/static/chunks/app/book/page-d476e7a79ef3f6a0.js": [
+ "asset/_next/static/chunks/app/book/page.js": [
   [
    ".concat(Math.abs(t).toLocaleString(\"ko-KR\"),\" USD\")",
    ".concat(\"$\",Math.abs(t).toLocaleString(\"en-US\"))"
@@ -331,7 +331,7 @@
    "\"$\".concat(t.toLocaleString(\"en-US\"))"
   ]
  ],
- "asset/_next/static/chunks/app/assets/view/page-3d53ce262c1f0479.js": [
+ "asset/_next/static/chunks/app/assets/view/page.js": [
   [
    "\"\".concat(Number(t[1]),\"/\").concat(Number(t[2]),\"/\").concat(Number(t[3]),\" \")",
    "\"\".concat(Number(t[2]),\"/\").concat(Number(t[3]),\"/\").concat(Number(t[1]))"
