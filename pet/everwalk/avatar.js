@@ -2,7 +2,7 @@
    (v3.18.16) 팔다리·몸을 가늘게, 소매·바짓단 고리 없앰(부풀어 보이지 않게). (v3.18.11) 아이들의 실사에 가까운 그림체와 어울리게: 머리는 작게(0.8배), 몸·다리는 길게(1.16배), 눈은 작고 차분하게, 볼 홍조는 옅게.
    arms[i] 는 어깨 축(Group)이고 arms[i].children[1] 이 손입니다(놀이에서 손 위치를 씁니다). */
 import * as THREE from 'three';
-import { std } from './pets.js';
+import { std, fuzz } from './pets.js';
 
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -185,6 +185,8 @@ export function makeAvatar(L) {
   const BODY_K = 1.16, HEAD_K = .72;
   body.children.forEach(c => { if (c === head) return; c.position.y *= BODY_K; c.scale.y *= BODY_K; });
   head.scale.setScalar(HEAD_K); head.position.y = 1.05;
+  /* 옷·모자·머리카락에 얇은 보송한 겉을 입혀 털 있는 아이들과 어울리게(2026-11-17) */
+  fuzz(root, m => [coat, coatD, coatL, hm, hmD].includes(m.material), .012, 4, 720); fuzz(root, m => m.material === hr, .016, 4, 620);
   let ph = 0;
   return {
     root, arms,

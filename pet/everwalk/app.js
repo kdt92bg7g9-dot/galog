@@ -1,6 +1,6 @@
 /* Everwalk 화면 — 들판·무지개 다리·산책·대화·저장·함께 걷기 */
 import * as THREE from 'three';
-import { makePet, std, FUR as FURCFG, FUR_ENV } from './pets.js';
+import { makePet, std, FUR as FURCFG, FUR_ENV, setFuzz } from './pets.js';
 import { makeAvatar } from './avatar.js';
 import { GAMES, playGame, playing } from './games.js';
 
@@ -64,7 +64,7 @@ function furEnv() { const k = .34; FUR_ENV.fSun.value.copy(sun.position).normali
 /* 느리면 스스로 가볍게: 걷는 중 3초 평균이 24장 아래면 털 겹 수와 풀을 줄이고 아이들을 다시 빚음(두 번까지) */
 let ftT = 0, ftN = 0, ftStep = 0;
 function furTune(dt) { if (REC || ftStep >= 2 || state !== 'walk' || document.hidden) return; ftT += dt; ftN++; if (ftT < 3) return; const fps = ftN / ftT; ftT = 0; ftN = 0; if (fps >= 24) return; ftStep++;
-  FURCFG.hero = ftStep === 1 ? 12 : 8; FURCFG.crowd = ftStep === 1 ? 5 : 4; FURCFG.res = 56; if (fineIM) fineIM.count = Math.floor(fineIM.count * .5);
+  setFuzz(false); FURCFG.hero = ftStep === 1 ? 12 : 8; FURCFG.crowd = ftStep === 1 ? 5 : 4; FURCFG.res = 56; if (fineIM) fineIM.count = Math.floor(fineIM.count * .5);
   const seen = new Set(); scene.traverse(o => { const p = o.userData && o.userData.petRef; if (p && !seen.has(p)) seen.add(p); }); seen.forEach(p => { try { const v = p.visible; p.build(p.cfg); if (p.setVisible) p.setVisible(v); } catch (e) { } }); }
 furEnv(); if (/[?&]fur=0/.test(location.search)) FURCFG.on = false; if ((navigator.hardwareConcurrency || 4) >= 8 && !/Android|iPhone|iPad/i.test(navigator.userAgent)) { FURCFG.hero = 24; FURCFG.crowd = 9; FURCFG.res = 76; }
 const fill = new THREE.DirectionalLight(0xcfe2ff, .6); fill.position.set(-30, 20, -20); scene.add(fill);
@@ -123,13 +123,13 @@ let fineIM = null; const fineU = { uC: { value: new THREE.Vector3() }, uT: timeU
   scene.add(im); flowerIM = im;
 }
 { // 나무
-  const trunk = std('#8a6a50', .9), leafs = ['#8fca73', '#a3d686', '#7dbb67', '#b8e09a'], blossom = ['#ffd3df', '#ffc2d3', '#ffe2ea'], SPH = new THREE.SphereGeometry(1, 18, 12), CYL = new THREE.CylinderGeometry(.14, .2, 2.2, 10);
+  const trunk = std('#8a6a50', .9), leafs = ['#8fca73', '#a3d686', '#7dbb67', '#b8e09a'], blossom = ['#ffd3df', '#ffc2d3', '#ffe2ea'], SPH = (() => { const g = new THREE.IcosahedronGeometry(1, 4), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), r = 1 + .15 * Math.sin(x * 5 + 1) * Math.sin(y * 6 + 2) * Math.sin(z * 5.5) + .09 * Math.sin(x * 12 + y * 9) * Math.sin(z * 11 + y * 7) + .05 * Math.sin(x * 23) * Math.sin(y * 21) * Math.sin(z * 19); p.setXYZ(i, x * r, y * r, z * r); } g.computeVertexNormals(); return g; })(), leafMat = {}, leafM = c => leafMat[c] || (leafMat[c] = (() => { const m = new THREE.MeshStandardMaterial({ color: c, roughness: .95 }); m.onBeforeCompile = sh => { sh.vertexShader = 'varying vec3 vLW;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vLW = (modelMatrix * vec4(transformed, 1.)).xyz;'); sh.fragmentShader = 'varying vec3 vLW;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n { vec3 q = floor(vLW * 7.); float h = fract(sin(dot(q, vec3(12.9898, 78.233, 37.719))) * 43758.5453), h2 = fract(sin(dot(floor(vLW * 19.), vec3(39.3, 11.1, 83.2))) * 24634.63); diffuseColor.rgb *= (.8 + .3 * h) * (.9 + .16 * h2) * mix(.72, 1.08, smoothstep(1.8, 4.2, vLW.y)); }'); }; return m; })()), CYL = new THREE.CylinderGeometry(.14, .2, 2.2, 10);
   let n = 0, tries = 0;
   while (n < 26 && tries < 500) {
     tries++; const a = Math.random() * TAU, r = rand(36, 54), x = Math.cos(a) * r, z = Math.sin(a) * r; if (z > 28 && Math.abs(x) < 16) continue;
     const g = new THREE.Group(); g.position.set(x, terrain(x, z) - .1, z); g.scale.setScalar(rand(.9, 1.5));
     const pal = Math.random() < .32 ? blossom : leafs; const t = new THREE.Mesh(CYL, trunk); t.position.y = 1.1; g.add(t);
-    for (let k = 0; k < 5; k++) { const m = new THREE.Mesh(SPH, std(pick(pal), .95)); m.position.set(rand(-.7, .7), rand(2.3, 3.3), rand(-.7, .7)); m.scale.setScalar(rand(.85, 1.35)); g.add(m); }
+    for (let k = 0; k < 7; k++) { const m = new THREE.Mesh(SPH, leafM(pick(pal))); m.position.set(rand(-.7, .7), rand(2.3, 3.3), rand(-.7, .7)); m.rotation.set(rand(0, 6), rand(0, 6), 0); m.scale.setScalar(rand(.85, 1.35)); g.add(m); }
     scene.add(g); n++;
   }
 }

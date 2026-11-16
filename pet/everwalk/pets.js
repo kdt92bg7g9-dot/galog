@@ -822,6 +822,34 @@ function furSculpt(pr, res, lenOf) {
     SI[i * 4] = a; SI[i * 4 + 1] = b; SI[i * 4 + 2] = c; SW[i * 4] = w[a] / tot; SW[i * 4 + 1] = w[b] / tot; SW[i * 4 + 2] = w[c] / tot; PT[i] = pr[bp].part; LN[i] = lenOf(x, y, z, pr[bp]); }
   g.setAttribute('position', new THREE.BufferAttribute(Pp, 3)); g.setAttribute('normal', new THREE.BufferAttribute(Nn, 3)); g.setAttribute('skinIndex', new THREE.BufferAttribute(SI, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(SW, 4)); g.setAttribute('len', new THREE.BufferAttribute(LN, 1)); g.setAttribute('part', new THREE.BufferAttribute(PT, 1));
   g.boundingSphere = new THREE.Sphere(new THREE.Vector3(cen[0], cen[1], cen[2]), ext * 1.9); return g; }
+/* 보송한 겉(옷·털모자·머리카락 같은 고정 모양에 얇은 털 겹을 입힘) — 사람 캐릭터가 털 있는 아이들과 어울리게. setFuzz(false) 로 한꺼번에 끕니다(느린 기기). */
+const FUZZ = []; let fuzzOn = true;
+const FZ_V = `uniform float t, flen; uniform vec3 uS; varying vec3 vB, vN, vW;
+void main(){ vB = position * uS; vec4 w = modelMatrix * vec4(position, 1.); vec3 wn = normalize(mat3(modelMatrix) * (normal / (uS * uS))); w.xyz += wn * flen * t; vW = w.xyz; vN = wn; gl_Position = projectionMatrix * viewMatrix * w; }`;
+const FZ_F = `uniform float t, dens; uniform vec3 uCol, fSun, fSunC, fSky, fGnd; varying vec3 vB, vN, vW;
+float h3(vec3 p){ p = fract(p*.3183099+.1); p *= 17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+void main(){ vec3 q = vB * dens; vec3 c = floor(q), f = fract(q) - .5; float r = h3(c); float ln = .35 + .65 * r; if (t > ln) discard; vec3 n = abs(normalize(vN));
+  float d = n.y > n.x && n.y > n.z ? length(f.xz) : (n.x > n.z ? length(f.yz) : length(f.xy)); if (d > .58 * (1. - t / ln * .8)) discard;
+  vec3 N = normalize(vN), V = normalize(cameraPosition - vW); float dif = clamp(dot(N, fSun) * .6 + .4, 0., 1.), rim = pow(1. - max(dot(N, V), 0.), 2.) * (.3 + .7 * max(dot(-V, fSun), 0.));
+  vec3 base = uCol * mix(.9, 1.08, h3(c + 3.1)); vec3 col = base * mix(.55, 1., t) * (mix(fGnd, fSky, N.y * .5 + .5) + fSunC * dif) + fSunC * rim * t * .3 * mix(base, vec3(1.), .3);
+  gl_FragColor = vec4(col, 1.);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}`;
+export function fuzz(root, pred, len, layers, dens) { const list = []; root.traverse(o => { if (o.isMesh && !o.userData.fz && pred(o)) list.push(o); });
+  list.forEach(o => { for (let i = 1; i <= layers; i++) { const m = new THREE.Mesh(o.geometry, new THREE.ShaderMaterial({ uniforms: Object.assign({ t: { value: i / layers }, flen: { value: len }, dens: { value: dens || 650 }, uS: { value: o.scale.clone() }, uCol: { value: o.material.color.clone() } }, FUR_ENV), vertexShader: FZ_V, fragmentShader: FZ_F })); m.userData.fz = 1; m.visible = fuzzOn; o.add(m); FUZZ.push(m); } }); }
+export function setFuzz(on) { fuzzOn = on; for (let i = FUZZ.length - 1; i >= 0; i--) { if (!FUZZ[i].parent) FUZZ.splice(i, 1); else FUZZ[i].visible = on; } }
+/* 캡슐 묶음 → 면 + 뼈대 + 털 겹. piv = 뼈마다 돌림 중심, par = 뼈의 부모. 돌려주는 B 의 뼈를 돌려 움직임을 냅니다. */
+function furRig(ctx, root, pr, piv, par, flen, lenOf, densK) {
+  const opt = ctx.opt || {}, hero = !!opt.hero, lay = hero ? FUR.hero : FUR.crowd, geo = furSculpt(pr, hero ? FUR.res : FUR.crowdRes, lenOf); ctx.geos.push(geo);
+  const B = {}, mats = []; FBONES.forEach(n => { B[n] = new THREE.Bone(); if (!piv[n]) piv[n] = piv[par[n] || 'root']; });
+  FBONES.forEach(n => { const q = piv[n], pn = n === 'root' ? null : (par[n] || 'root'), pp = pn ? piv[pn] : [0, 0, 0]; B[n].position.set(q[0] - pp[0], q[1] - pp[1], q[2] - pp[2]); if (pn) B[pn].add(B[n]); });
+  root.add(B.root); B.root.updateMatrixWorld(true); const skel = new THREE.Skeleton(FBONES.map(n => B[n]));
+  const mk = (t, base) => { const m = new THREE.ShaderMaterial({ uniforms: Object.assign({ t: { value: t }, flen: { value: flen }, dens: { value: (lay < 12 ? 400 : 560) * (densK || 1) }, uBase: { value: base ? 1 : 0 } }, ctx.U, FUR_ENV), vertexShader: FUR_VERT, fragmentShader: FUR_FRAG, side: base ? THREE.FrontSide : THREE.DoubleSide }); mats.push(m);
+    const sk = new THREE.SkinnedMesh(geo, m); sk.bind(skel, new THREE.Matrix4()); sk.frustumCulled = false; root.add(sk); return sk; };
+  mk(0, true).castShadow = true; for (let i = 1; i <= lay; i++) mk(i / lay, false);
+  return { B, mats };
+}
 function buildFurQuad(cfg0, ctx, root) {
   const cfg = Object.assign({}, cfg0, { h: (cfg0.h || 1) * 1.12, l: (cfg0.l || .3) * .84, m: (cfg0.m || 0) * .95, y: (cfg0.y || 1) * .92 });
   const sp = cfg.sp, isCat = sp === 'cat', isPig = sp === 'pig', isFerret = sp === 'ferret', x = cfg.x || [], fz = clamp(cfg.f || 0, 0, 1);
@@ -857,15 +885,9 @@ function buildFurQuad(cfg0, ctx, root) {
   const nose = snout ? [0, mb[1], mb[2] + ml + .01] : MZ > .03 ? [0, mb[1], mb[2] + ml + hr * .2] : [0, hc[1] - hr * .14, hc[2] + hr];
   const lenOf = (px, py, pz, p) => { let l = p.fl; const dn = Math.hypot(px - nose[0], py - nose[1], pz - nose[2]); l *= THREE.MathUtils.smoothstep(dn, hr * .2, hr * 1.2) * .75 + .25;
     for (const e of eyeD) l *= THREE.MathUtils.smoothstep(Math.hypot(px - e[0], py - e[1], pz - e[2]), hr * .12, hr * .42) * .88 + .12; if (py < .1) l *= .35 + py * 6.5; return l; };
-  const opt = ctx.opt || {}, hero = !!opt.hero, lay = hero ? FUR.hero : FUR.crowd, geo = furSculpt(pr, hero ? FUR.res : FUR.crowdRes, lenOf); ctx.geos.push(geo);
   const piv = { root: [0, bodyY, 0], neck: nk, head: hb, tail1: tb, tail2: tmid, fl1: [hx, hy, fzp], fl2: [hx, ky, fzp], fr1: [-hx, hy, fzp], fr2: [-hx, ky, fzp], hl1: [hx, hy, bzp], hl2: [hx, ky, bzp - .03], hr1: [-hx, hy, bzp], hr2: [-hx, ky, bzp - .03] };
-  const par = { neck: 'root', head: 'neck', tail1: 'root', tail2: 'tail1', fl1: 'root', fr1: 'root', hl1: 'root', hr1: 'root', fl2: 'fl1', fr2: 'fr1', hl2: 'hl1', hr2: 'hr1' }, B = {};
-  FBONES.forEach(n => { B[n] = new THREE.Bone(); }); FBONES.forEach(n => { const q = piv[n], pp = par[n] ? piv[par[n]] : [0, 0, 0]; B[n].position.set(q[0] - pp[0], q[1] - pp[1], q[2] - pp[2]); if (par[n]) B[par[n]].add(B[n]); });
-  root.add(B.root); B.root.updateMatrixWorld(true); const skel = new THREE.Skeleton(FBONES.map(n => B[n])), mats = [];
+  const { B, mats } = furRig(ctx, root, pr, piv, { neck: 'root', head: 'neck', tail1: 'root', tail2: 'tail1', fl1: 'root', fr1: 'root', hl1: 'root', hr1: 'root', fl2: 'fl1', fr2: 'fr1', hl2: 'hl1', hr2: 'hr1' }, flen, lenOf, isCat ? 1.25 : 1);
   ctx.U.uBodyY.value = bodyY; ctx.U.uSm.value = 1; ctx.U.uHead.value.set(hc[0], hc[1], hc[2], hr);
-  const mk = (t, base) => { const m = new THREE.ShaderMaterial({ uniforms: Object.assign({ t: { value: t }, flen: { value: flen }, dens: { value: (lay < 12 ? 400 : 560) * (isCat ? 1.25 : 1) }, uBase: { value: base ? 1 : 0 } }, ctx.U, FUR_ENV), vertexShader: FUR_VERT, fragmentShader: FUR_FRAG, side: base ? THREE.FrontSide : THREE.DoubleSide }); mats.push(m);
-    const sk = new THREE.SkinnedMesh(geo, m); sk.bind(skel, new THREE.Matrix4()); sk.frustumCulled = false; root.add(sk); return sk; };
-  mk(0, true).castShadow = true; for (let i = 1; i <= lay; i++) mk(i / lay, false);
   /* 얼굴(눈·코·입·수염)과 장신구는 예전 모양 그대로, 머리뼈·몸뼈에 붙임 */
   const body = new THREE.Group(); body.position.set(0, -bodyY, 0); B.root.add(body);
   const head = new THREE.Group(); head.position.set(hc[0] - hb[0], hc[1] - hb[1], hc[2] - hb[2]); B.head.add(head);
@@ -873,8 +895,9 @@ function buildFurQuad(cfg0, ctx, root) {
   if (snout) { const mg = new THREE.Group(); mg.position.set(0, -hr * .25, hr * .7); head.add(mg); P(mg, noseM, SPH, [0, 0, MZ + .05], [hr * .4 * MW, hr * .34 * MW, hr * .08]); for (const s of [-1, 1]) P(mg, pupilM, SPH, [s * hr * .14, 0, MZ + .058], [hr * .07, hr * .1, hr * .04]); mouth.position.set(0, -hr * .4, MZ + .05); mg.add(mouth); }
   else if (MZ > .03) { const mg = new THREE.Group(); mg.position.set(0, -hr * .32, hr * .55); mg.rotation.x = .1; head.add(mg); const rt = hr * .3 * MW, len = MZ;
     P(mg, noseM, SPH, [0, rt * .42, len + rt * .78], [rt * .62, rt * .45, rt * .4]); P(mg, whiteB, SPH, [-rt * .18, rt * .62, len + rt * 1.06], rt * .1);
+    for (const s2 of [-1, 1]) P(mg, darkM, ARC, [s2 * rt * .22, -rt * .2, len + rt * .9], rt * .22, [-.3, 0, Math.PI]);
     if (!isCat) { tongue = P(mg, tongueM, SPH, [0, -rt * 1.05, len * .8], [rt * .45, rt * .14, rt * .8], [.4, 0, 0]); tongue.visible = false; } mouth.position.set(0, -rt * .9, len + rt * .3); mg.add(mouth); }
-  else { P(head, noseM, SPH, [0, -hr * .14, hr * 1.02], [hr * .15, hr * .1, hr * .08]); if (!isCat) { tongue = P(head, tongueM, SPH, [0, -hr * .6, hr * .9], [hr * .14, hr * .04, hr * .2], [.4, 0, 0]); tongue.visible = false; } mouth.position.set(0, -hr * .55, hr * 1.05); head.add(mouth); }
+  else { P(head, noseM, SPH, [0, -hr * .14, hr * 1.02], [hr * .15, hr * .1, hr * .08]); for (const s2 of [-1, 1]) P(head, darkM, ARC, [s2 * hr * .085, -hr * .3, hr * 1.02], hr * .08, [-.25, 0, Math.PI]); if (!isCat) { tongue = P(head, tongueM, SPH, [0, -hr * .6, hr * .9], [hr * .14, hr * .04, hr * .2], [.4, 0, 0]); tongue.visible = false; } mouth.position.set(0, -hr * .55, hr * 1.05); head.add(mouth); }
   if (isCat) { const pts = []; for (const s of [-1, 1]) for (let i = 0; i < 3; i++) pts.push(s * hr * .3, -hr * .38, hr * .95, s * hr * 1.3, -hr * (.25 + i * .12), hr * (1.05 - i * .06)); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); ctx.geos.push(g); head.add(new THREE.LineSegments(g, whiskerM)); }
   eyes(ctx, head, hr * (1.0 + flen * .12 / hr), [[-.4, .08, .91], [.4, .08, .91]], hr * .13 * (cfg.y || 1) * (isCat ? 1.15 : 1), cfg, isCat);
   const fo = 1 + flen * .6 / .12, A = { torso: { parent: body, parts: [[[0, bodyY + .01, .01 * BL], [.142 * BW * fo, .162 * fo, .4 * BL * fo], BEAN]] }, neck: { parent: body, p: [0, bodyY + .09, .36 * BL + .03], r: .086 * BW * (isCat ? .85 : 1) * fo, rx: -1.0 }, top: { parent: head, y: hr * .9 * Fh + flen * .5, r: hr * (x.includes('bighead') ? 1.25 : 1) } };
@@ -893,12 +916,70 @@ function buildFurQuad(cfg0, ctx, root) {
   return { update, mouth, labelH: hc[1] + hr * 1.6 + flen, dispose: () => mats.forEach(m => m.dispose()) };
 }
 
+/* 토끼: 예전 치수 그대로 새 몸 + 털. 귀는 꼬리 뼈 자리(tail1·tail2)를 빌려 흔듭니다. */
+function buildFurRabbit(cfg, ctx, root) {
+  const { P } = ctx, W = cfg.w || 1, H = cfg.h || 1, fz = clamp(cfg.f || 0, 0, 1), G = 1 + fz * .08, ES = cfg.z || 1, x = cfg.x || [], hr = .1 * H, hc = [0, .34, .2], pr = [];
+  const add = (bone, part, a, b, r, r2, fl) => pr.push({ bone, part, a, b: b || a, r, r2: r2 ?? r, fl: fl ?? 1 });
+  add('root', PART.BODY, [0, .2, -.13], [0, .2, -.02], .152 * W * G, .14 * W * G); add('root', PART.BODY, [0, .19, .05], [0, .19, .11], .118 * W * G); add('root', PART.CHEST, [0, .15, .16], null, .078 * W, undefined, 1.2);
+  if (x.includes('mane')) add('root', PART.NECK, [0, .28, .14], null, .1, undefined, 1.9);
+  add('head', PART.HEAD, hc, null, hr * .97); for (const sd of [-1, 1]) add('head', PART.HEAD, [sd * hr * .5, hc[1] - hr * .3, hc[2] + hr * .4], null, hr * .58); add('head', PART.MUZZLE, [0, hc[1] - hr * .32, hc[2] + hr * .82], null, hr * .4, undefined, .4);
+  const earP = [];
+  for (const sd of [-1, 1]) { const lop = cfg.E === 'lop' || (cfg.E === 'half' && sd > 0), bn = sd < 0 ? 'tail1' : 'tail2';
+    const a = lop ? [sd * hr * .62, hc[1] + hr * .55, hc[2] - hr * .05] : [sd * hr * .32, hc[1] + hr * .8, hc[2] - hr * .15], b = lop ? [sd * hr * 1.0, hc[1] - hr * 1.5 * ES, hc[2]] : [sd * hr * .45, hc[1] + hr * (.8 + 2.1 * ES), hc[2] - hr * .4];
+    add(bn, PART.EAR, a, b, hr * .25, hr * .17, .35); earP.push(a); }
+  for (const sd of [-1, 1]) { add(sd < 0 ? 'fr1' : 'fl1', PART.LEGL, [sd * .05, .1, .14], [sd * .05, .035, .15], .027, .024, .5); add(sd < 0 ? 'fr1' : 'fl1', PART.PAW, [sd * .05, .018, .16], null, .026, undefined, .3);
+    add(sd < 0 ? 'hr1' : 'hl1', PART.LEGU, [sd * .1, .12, -.1], null, .082 * G); add(sd < 0 ? 'hr1' : 'hl1', PART.PAW, [sd * .1, .022, -.08], [sd * .1, .022, .03], .03, .028, .3); }
+  add('root', PART.TIP, [0, .23, -.27], null, .042, undefined, 1.7);
+  const flen = .014 + .05 * fz, eyeDirs = [[-.62, .22, .72], [.62, .22, .72]], eyeD = eyeDirs.map(d => { const v = new THREE.Vector3(d[0], d[1], d[2]).normalize().multiplyScalar(hr); return [v.x, hc[1] + v.y, hc[2] + v.z]; }), nz = [0, hc[1] - hr * .12, hc[2] + hr * 1.1];
+  const lenOf = (px, py, pz, p) => { let l = p.fl * (THREE.MathUtils.smoothstep(Math.hypot(px - nz[0], py - nz[1], pz - nz[2]), hr * .2, hr * 1.1) * .7 + .3); for (const e of eyeD) l *= THREE.MathUtils.smoothstep(Math.hypot(px - e[0], py - e[1], pz - e[2]), hr * .2, hr * .5) * .88 + .12; if (py < .06) l *= .4 + py * 10; return l; };
+  const hb = [0, .29, .15], piv = { root: [0, .2, 0], neck: hb, head: hb, tail1: earP[0], tail2: earP[1], fl1: [.05, .1, .14], fr1: [-.05, .1, .14], hl1: [.1, .13, -.1], hr1: [-.1, .13, -.1] };
+  const { B, mats } = furRig(ctx, root, pr, piv, { neck: 'root', head: 'neck', tail1: 'head', tail2: 'head' }, flen, lenOf, 1.3);
+  ctx.U.uSm.value = 1; ctx.U.uBodyY.value = .2; ctx.U.uHead.value.set(hc[0], hc[1], hc[2], hr);
+  const body = new THREE.Group(); body.position.set(0, -.2, 0); B.root.add(body); const head = new THREE.Group(); head.position.set(hc[0] - hb[0], hc[1] - hb[1], hc[2] - hb[2]); B.head.add(head);
+  const nose = P(head, std(cfg.n || '#e8a0a8', .4), SPH, [0, -hr * .12, hr * 1.13], [hr * .14, hr * .1, hr * .08]); eyes(ctx, head, hr * 1.02, eyeDirs, hr * .27 * (cfg.y || 1), cfg, false);
+  const fo = 1 + flen * 2, A = { torso: { parent: body, parts: [[[0, .2, -.06], [.17 * W * fo, .17 * fo, .2 * fo]], [[0, .19, .08], [.13 * W * fo, .14 * fo, .14 * fo]]] }, neck: { parent: body, p: [0, .27, .15], r: .085 * W * fo, rx: -.7 }, top: { parent: head, y: hr * .9 + flen * .5, r: hr * 1.05 } };
+  const halo = accessories(ctx, cfg, A), mouth = new THREE.Object3D(); mouth.position.set(0, -hr * .6, hr * 1.1); head.add(mouth); const st = { ph: 0 }, ry = B.root.position.y;
+  const update = (dt, spd, t, o, size) => { const run = clamp(spd / (1.8 * size + .6), 0, 1); st.ph += dt * (4 + spd / size * 2.2); const hop = Math.max(0, Math.sin(st.ph)) * run;
+    B.root.position.y = ry + hop * .12 + (o.jump || 0) / size - .04 * (o.down || 0); B.root.rotation.x = -Math.cos(st.ph) * .15 * run; B.head.rotation.x = (o.look || 0) * .6 + .3 * (o.sleep || 0); B.head.rotation.z = Math.sin(t * .7) * .08 * (1 - run);
+    B.hl1.rotation.x = B.hr1.rotation.x = -Math.cos(st.ph) * .5 * run; B.fl1.rotation.x = B.fr1.rotation.x = Math.sin(st.ph) * .5 * run; nose.scale.y = hr * .1 * (1 + Math.max(0, Math.sin(t * 14)) * .25);
+    B.tail1.rotation.z = Math.sin(t * 1.5) * .05 + Math.sin(st.ph) * .1 * run; B.tail2.rotation.z = Math.sin(t * 1.5 + 1) * .05 - Math.sin(st.ph) * .1 * run; if (halo) halo.position.y = halo.userData.y0 + Math.sin(t * 2) * .008; };
+  return { update, mouth, labelH: .34 + hr + hr * 2.2 * ES, dispose: () => mats.forEach(m => m.dispose()) };
+}
+/* 햄스터·기니피그·친칠라·고슴도치: 새 몸 + 털(고슴도치는 가시 그대로) */
+function buildFurRodent(cfg, ctx, root) {
+  const { P } = ctx, Bl = cfg.b || 1, W = cfg.w || 1, H = cfg.h || 1, fz = clamp(cfg.f || 0, 0, 1), G = 1 + fz * .08, ES = cfg.z || 1, sp = cfg.sp, x = cfg.x || [], bodyY = .12, hr = .085 * H, hc = [0, bodyY + .03, .13 * Bl], pr = [], hp = sp === 'hedgehog' ? PART.CHEST : PART.HEAD;
+  const add = (bone, part, a, b, r, r2, fl) => pr.push({ bone, part, a, b: b || a, r, r2: r2 ?? r, fl: fl ?? 1 });
+  add('root', PART.BODY, [0, bodyY, .035 * Bl], [0, bodyY - .004, -.075 * Bl], .098 * W * G, .1 * W * G); add('root', PART.CHEST, [0, bodyY - .02, .08 * Bl], null, .075 * W, undefined, .9);
+  add('head', hp, hc, null, hr * .96); if (sp === 'hamster') for (const sd of [-1, 1]) add('head', hp, [sd * hr * .58, hc[1] - hr * .3, hc[2] + hr * .32], null, hr * .55);
+  add('head', sp === 'hedgehog' ? PART.CHEST : PART.MUZZLE, [0, hc[1] - hr * .2, hc[2] + hr * .82], null, hr * .4, undefined, .4);
+  for (const sd of [-1, 1]) { if (cfg.E === 'petal') add('head', PART.EAR, [sd * hr * .78, hc[1] + hr * .5, hc[2] - hr * .2], null, hr * .24 * ES, undefined, .25); else { const k = cfg.E === 'biground' ? 1.7 * ES : ES; add('head', PART.EAR, [sd * hr * .6, hc[1] + hr * (.72 + .12 * k), hc[2] - hr * .1], null, hr * .26 * k, undefined, .25); } }
+  const flen = (sp === 'hedgehog' ? .004 : .012) + .045 * fz, eyeDirs = [[-.55, .25, .78], [.55, .25, .78]], eyeD = eyeDirs.map(d => { const v = new THREE.Vector3(d[0], d[1], d[2]).normalize().multiplyScalar(hr); return [v.x, hc[1] + v.y, hc[2] + v.z]; }), nz = [0, hc[1] - hr * .05, hc[2] + hr * 1.2];
+  const lenOf = (px, py, pz, p) => { let l = p.fl * (THREE.MathUtils.smoothstep(Math.hypot(px - nz[0], py - nz[1], pz - nz[2]), hr * .2, hr * 1.1) * .7 + .3); for (const e of eyeD) l *= THREE.MathUtils.smoothstep(Math.hypot(px - e[0], py - e[1], pz - e[2]), hr * .18, hr * .45) * .88 + .12; if (py < .04) l *= .4 + py * 15; return l; };
+  const hb = [0, bodyY + .01, .08 * Bl], { B, mats } = furRig(ctx, root, pr, { root: [0, bodyY, 0], neck: hb, head: hb }, { neck: 'root', head: 'neck' }, flen, lenOf, 1.5);
+  ctx.U.uSm.value = 1; ctx.U.uBodyY.value = bodyY; ctx.U.uHead.value.set(hc[0], hc[1], hc[2], hr);
+  const body = new THREE.Group(); body.position.set(0, -bodyY, 0); B.root.add(body); const head = new THREE.Group(); head.position.set(hc[0] - hb[0], hc[1] - hb[1], hc[2] - hb[2]); B.head.add(head);
+  const nose = P(head, std(cfg.n || '#e8a0a8', .4), SPH, [0, -hr * .05, hr * 1.22], hr * .13); eyes(ctx, head, hr * 1.01, eyeDirs, hr * .22 * (cfg.y || 1), cfg, false);
+  const feet = [], footM = std('#f0c4c0', .6); for (const [sx, sz] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) { const f = P(body, footM, SPH, [sx * .065 * W, .016, sz * .07 * Bl], [.022, .013, .03]); f.userData.z0 = f.position.z; feet.push(f); }
+  let tail = null; if (cfg.T && cfg.T !== 'none') tail = tailChain(ctx, body, cfg.T, 1 + fz * .35, [0, bodyY + .02, -.15 * Bl]);
+  if (x.includes('spines')) { const N = 190, g = new THREE.ConeGeometry(.012, .07, 5); g.translate(0, .035, 0); ctx.geos.push(g); const im = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .6 }), N), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), c = new THREE.Color(), c1 = new THREE.Color(cfg.c1), c2 = new THREE.Color(cfg.c2 || '#ffffff'); let i = 0;
+    while (i < N) { const d = new THREE.Vector3(Math.random() * 2 - 1, Math.random() * 1.2 - .2, Math.random() * 2 - 1.15); if (d.lengthSq() > 1 || d.lengthSq() < .1) continue; d.normalize(); if (d.y < -.15 || d.z > .55) continue;
+      q.setFromUnitVectors(up, d.clone().add(new THREE.Vector3(0, .15, -.6)).normalize()); m4.compose(new THREE.Vector3(d.x * .12 * W * .98, bodyY + d.y * .105 * .98, d.z * .14 * Bl * .98 - .02), q, new THREE.Vector3(1, .8 + Math.random() * .5, 1)); im.setMatrixAt(i, m4); im.setColorAt(i, c.copy(c1).lerp(c2, Math.random() < .35 ? .7 : 0)); i++; } body.add(im); }
+  const fo = 1 + flen * 3, A = { torso: { parent: body, parts: [[[0, bodyY, 0], [.12 * W * fo, .105 * fo, .14 * Bl * fo]]] }, neck: { parent: body, p: [0, bodyY + .02, .1 * Bl], r: .075 * W * fo, rx: -.6 }, top: { parent: head, y: hr * .9 + flen * .5, r: hr } };
+  const halo = accessories(ctx, cfg, A), mouth = new THREE.Object3D(); mouth.position.set(0, -hr * .45, hr * 1.2); head.add(mouth); const st = { ph: 0 }, ry = B.root.position.y;
+  const update = (dt, spd, t, o, size) => { const run = clamp(spd / (1.2 * size + .4), 0, 1); st.ph += dt * (6 + spd / size * 4);
+    feet.forEach((f, i) => f.position.z = f.userData.z0 + Math.sin(st.ph + (i % 2 ? Math.PI : 0) + (i > 1 ? Math.PI : 0)) * .025 * run);
+    B.root.position.y = ry + Math.abs(Math.sin(st.ph)) * .012 * run + (o.jump || 0) / size - .02 * (o.down || 0); B.root.rotation.z = Math.sin(st.ph) * .04 * run; B.head.rotation.x = (o.look || 0) * .5 + .25 * (o.sleep || 0); B.head.rotation.y = Math.sin(t * .9) * .25 * (1 - run);
+    nose.scale.setScalar(hr * .13 * (1 + Math.max(0, Math.sin(t * 16)) * .2)); if (tail) tail.base.rotation.z = Math.sin(t * 3) * .2; if (halo) halo.position.y = halo.userData.y0 + Math.sin(t * 2) * .006; };
+  return { update, mouth, labelH: bodyY + .03 + hr * 2.4, dispose: () => mats.forEach(m => m.dispose()) };
+}
+
 const BUILDERS = { quad: buildQuad, rabbit: buildRabbit, rodent: buildRodent, bird: buildBird, turtle: buildTurtle, lizard: buildLizard, fish: buildFish };
 
 /* 반려동물 하나 만들기 → { root, update, mouth, size, labelH, dispose } */
 export function makePet(cfg, kind, opt) {
   const ctx = ctxFor(cfg), root = new THREE.Group(); ctx.opt = opt || {};
-  const res = (kind === 'quad' && FUR.on ? buildFurQuad : (BUILDERS[kind] || buildQuad))(cfg, ctx, root);
+  const FB = { quad: buildFurQuad, rabbit: buildFurRabbit, rodent: buildFurRodent };
+  const res = ((FUR.on && FB[kind]) || BUILDERS[kind] || buildQuad)(cfg, ctx, root);
   root.updateMatrixWorld(true);
   root.traverse(o => { if (o.material && o.material.userData && o.material.userData.uRest) o.material.userData.uRest.value.copy(o.matrixWorld); });
   /* (v3.18.9) 실제 사람 모형 옆에서 자연스러운 크기로 조금 줄임 */

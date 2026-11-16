@@ -1,3 +1,7 @@
+## v3.53.67 — Everwalk's new look reaches more companions (2026-11-17)
+
+- Rabbits, hamsters and other small companions in Everwalk now have visible fur too. Your character's clothes and hat, and the trees in the meadow, look softer as well.
+
 ## v3.53.66 — More you can do in one line (2026-11-17)
 
 - Type things like “finish walk”, “finish workout” or “add a budget line to a plan” and the right fields are filled in for you. You still tap save yourself.
