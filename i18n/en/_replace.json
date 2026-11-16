@@ -342,5 +342,11 @@
    "WD = '0123456'",
    "WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']"
   ]
+ ],
+ "diary/app.js": [
+  [
+   "(dt.getMonth() + 1) + '/' + DOW[dt.getDay()]",
+   "['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][dt.getMonth()] + ' · ' + DOW[dt.getDay()]"
+  ]
  ]
 }

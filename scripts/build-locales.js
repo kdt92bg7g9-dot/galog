@@ -116,7 +116,15 @@ for (const d of KR_ONLY) {
 // 영어판 업데이트 소식은 영어로 쓴 별도 파일(i18n/en/UPDATES.md)을 씁니다 — 한국어 소식이 영어판에 섞이지 않도록.
 { const u = path.join(ROOT, 'i18n/en/UPDATES.md'); if (fs.existsSync(u)) fs.copyFileSync(u, path.join(EN, 'UPDATES.md')); }
 // 이용자가 보지 않는 내부 문서는 영어판에서 뺍니다.
-for (const f of ['DESIGN-SYSTEM-v3.md', 'GITHUB-PAGES-SETUP.txt']) rmrf(path.join(EN, f));
+for (const f of ['DESIGN-SYSTEM-v3.md', 'GITHUB-PAGES-SETUP.txt', 'ENV-NOTIFY-SETUP.txt', 'intro-media/README.txt']) rmrf(path.join(EN, f));
+// 영어로 따로 쓴 파일(i18n/en/files/…)이 있으면 그것으로 바꿉니다(LICENSE·SECURITY.md 등).
+{ const F = path.join(ROOT, 'i18n/en/files');
+  if (fs.existsSync(F)) for (const f of walk(F)) { const rel = path.relative(F, f); fs.mkdirSync(path.dirname(path.join(EN, rel)), { recursive: true }); fs.copyFileSync(f, path.join(EN, rel)); } }
+// 관리자 화면(운영자 전용·한국어)은 영어판에서 한국어판 관리자 화면으로 보냅니다.
+for (const f of fs.readdirSync(EN)) if (/^admin-[\w-]+\.html$/.test(f) && f !== 'admin-lifeties.html') {
+  fs.writeFileSync(path.join(EN, f), '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Admin · DATASMITH</title>'
+    + '<script>location.replace("/kr/' + f + '"+location.search+location.hash)</script></head><body style="font-family:system-ui,sans-serif;padding:24px"><p>Admin tools are available in the Korean version. <a href="/kr/' + f + '">Continue</a></p></body></html>');
+}
 // 약관·처리방침의 이전 판은 한국어 원문만 보관합니다 — 영어판에서는 원문으로 안내하는 한 장.
 { const A = path.join(EN, 'policies/archive');
   if (fs.existsSync(A)) for (const f of fs.readdirSync(A)) if (/\.html$/.test(f)) {
@@ -301,7 +309,8 @@ if (missCount || left.length) {
   }
   for (const rel of left) if (!missing[rel]) lines.push('  ' + rel + ' (번역표 밖의 한글)');
   console.log(lines.slice(0, 200).join('\n'));
-  if (STRICT) {
+  // 번역표에 없어도 _replace 로 바꿔 한글이 남지 않았다면 멈추지 않습니다(실제로 남은 한글만 기준).
+  if (STRICT && left.length) {
     console.error('\n[locales] /en 에 한글이 남아 배포를 멈춥니다. node scripts/i18n/extract.js 로 빈 칸을 만든 뒤 i18n/en/*.json 을 채워 주세요.');
     process.exit(1);
   }

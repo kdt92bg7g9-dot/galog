@@ -1850,5 +1850,8 @@
   "원가": "Cost of goods",
   "운영비": "Operating expenses",
   "개": "pcs"
+ },
+ "@cmp": {
+  "고정": "Fixed"
  }
 }

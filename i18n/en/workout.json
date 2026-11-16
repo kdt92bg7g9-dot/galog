@@ -2703,5 +2703,15 @@
  },
  "@workout/ref.js": {
   "유지": "Maintain"
+ },
+ "@cmp": {
+  "이번": "This time",
+  "좌우 균형": "Left-right balance",
+  "나이": "Age",
+  "초": " sec",
+  "성장": "Growth",
+  "체성분 값": "From body composition",
+  "구간 평균 시간": "Average segment time",
+  "구간 수": "Number of segments"
  }
 }

@@ -1,3 +1,7 @@
+## v3.53.39 — English version complete (2026-11-16)
+
+- Every screen in the English version is now in English.
+
 ## v3.53.38 — Asset in English (2026-11-16)
 
 - Every Asset screen is now in English, with amounts shown in dollars.

@@ -40,11 +40,11 @@ jobs:
             --exclude='./README.md' --exclude='./package.json' --exclude='./package-lock.json' --exclude='./VERSION' \
             --exclude='./OPERATING_RULES.md' --exclude='./DESIGN-SYSTEM-v3.md' --exclude='./CHANGELOG.md' --exclude='./CLAUDE.md' --exclude='./docs' --exclude='./SECURITY.md' --exclude='./intro-media/src' --exclude='./i18n' -cf - . | tar -xf - -C _site
           test -f _site/index.html && test -d _site/asset/_next
-      # 한국어판(/kr)·영어판(/en) — 스테이징은 번역 중인 영어판도 미리 볼 수 있게 한글이 남아도 멈추지 않음(--loose)
+      # 한국어판(/kr)·영어판(/en) — 운영과 같이 /en 에 한글이 남으면 멈춤
       - name: 한국어판·영어판 만들기 (/kr · /en)
         run: |
           npm i --no-save --no-audit --no-fund --prefix /tmp/i18n acorn@8 acorn-walk@8 parse5@7
-          node scripts/build-locales.js _site --loose
+          node scripts/build-locales.js _site
       - name: Make staging copy (test server swap + TEST banner + noindex + safety check)
         env:
           STAGING_SUPABASE_HOST: ${{ vars.STAGING_SUPABASE_HOST }}

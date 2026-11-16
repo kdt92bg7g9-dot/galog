@@ -1025,5 +1025,6 @@
   "학교": "School",
   "직장": "Work",
   "지인": "Acquaintances"
- }
+ },
+ "@cmp": {}
 }
