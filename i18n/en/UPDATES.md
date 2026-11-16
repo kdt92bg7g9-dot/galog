@@ -1,3 +1,7 @@
+## v3.53.52 — Photo auto-fill removed from asset entry (2026-11-16)
+
+- Removed photo auto-fill from adding assets and bulk import. You can still attach photos and receipts.
+
 ## v3.53.51 — Photo text reading removed · Community on today’s map (2026-11-16)
 
 - Removed reading text from photos of business receipts and pet food bags. Typing and voice input work as before.

@@ -18,6 +18,9 @@ import { awardXp } from '@/lib/gamification';
 import { currentScope, loadAssets, loadWorkspace, loadXp, newId, saveAssets, saveXp } from '@/lib/storage';
 import { CATEGORY_META, normalizeCategory } from '@/lib/categories';
 import { readReceiptFromImage, shrinkImageForOcr } from '@/lib/receiptOcr';
+
+/** 사진 글자 읽기(2026-11-16 대표 지시로 숨김 — 정확하지 않음) */
+const SHOW_PHOTO = false;
 import type { Asset, AssetCategoryKey } from '@/lib/types';
 import { formatKrw } from '@/lib/format';
 import { setShare } from '@/lib/household';
@@ -310,7 +313,8 @@ export default function BulkImport() {
         </ol>
       </section>
 
-      {/* 사진으로 빠르게 등록 — 표 없이 사진 한 장씩 등록합니다 */}
+      {/* 사진으로 빠르게 등록 — 2026-11-16 대표 지시로 숨김(글자 읽기가 정확하지 않음). 다시 켜려면 SHOW_PHOTO */}
+      {SHOW_PHOTO ? (
       <section className="card card-pad">
         <h3 className="h-sec">사진으로 빠르게 등록</h3>
         <p className="sub mt-1">
@@ -379,6 +383,7 @@ export default function BulkImport() {
           </div>
         ) : null}
       </section>
+      ) : null}
 
       {/* 3단계 — 파일 업로드 */}
       <section className="card card-pad">

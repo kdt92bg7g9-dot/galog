@@ -8,6 +8,9 @@ import { useRouter } from 'next/navigation';
 import type { Asset, AssetCategoryKey, AssetStatus } from '@/lib/types';
 import { CATEGORY_KEYS, CATEGORY_META, STATUS_KEYS, STATUS_META, NON_DEPRECIATING_CATEGORIES, normalizeCategory } from '@/lib/categories';
 import { readReceiptFromImage, shrinkImageForOcr } from '@/lib/receiptOcr';
+
+/** 사진으로 자동 입력(2026-11-16 대표 지시로 숨김 — 글자 읽기가 정확하지 않음) */
+const SHOW_PHOTO = false;
 import { computeDepreciation, todayString, parseDateStrict, applyDepMethod, normalizeDepMethod, DEP_METHODS, DEP_METHOD_HELP, type DepMethod } from '@/lib/depreciation';
 import { formatKrw } from '@/lib/format';
 import { newId, upsertAsset, loadWorkspace, loadAssets, loadPrefs } from '@/lib/storage';
@@ -399,6 +402,7 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
 
   return (
     <form onSubmit={onSubmit} className="space-y-5 pb-8" data-unsaved={JSON.stringify(form)!==initialForm?"true":"false"}>
+      {SHOW_PHOTO ? (
       <section className="space-y-3 card card-pad">
         <h2 className="h-sec">사진으로 자동 입력</h2>
         <p className="sub-2">
@@ -420,6 +424,7 @@ export default function AssetForm({ asset }: { asset?: Asset }) {
           </p>
         ) : null}
       </section>
+      ) : null}
 
       {profile.vendorLabel ? (
         <section className="space-y-3 card card-pad">
