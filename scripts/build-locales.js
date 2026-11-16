@@ -113,6 +113,22 @@ for (const d of KR_ONLY) {
     + '<body><div><h1 style="font-size:22px">Coming soon in English</h1><p>This feature is currently available only in the Korean version.</p><p><a href="/en/">Go to home</a></p></div></body></html>');
 }
 
+// 영어판 업데이트 소식은 영어로 쓴 별도 파일(i18n/en/UPDATES.md)을 씁니다 — 한국어 소식이 영어판에 섞이지 않도록.
+{ const u = path.join(ROOT, 'i18n/en/UPDATES.md'); if (fs.existsSync(u)) fs.copyFileSync(u, path.join(EN, 'UPDATES.md')); }
+// 이용자가 보지 않는 내부 문서는 영어판에서 뺍니다.
+for (const f of ['DESIGN-SYSTEM-v3.md', 'GITHUB-PAGES-SETUP.txt']) rmrf(path.join(EN, f));
+// 약관·처리방침의 이전 판은 한국어 원문만 보관합니다 — 영어판에서는 원문으로 안내하는 한 장.
+{ const A = path.join(EN, 'policies/archive');
+  if (fs.existsSync(A)) for (const f of fs.readdirSync(A)) if (/\.html$/.test(f)) {
+    const kind = /^privacy/.test(f) ? 'Privacy Policy' : /^terms/.test(f) ? 'Terms of Service' : 'policy';
+    const d = (f.match(/(\d{4})-(\d{2})-(\d{2})/) || []);
+    const when = d[0] ? new Date(Date.UTC(+d[1], +d[2] - 1, +d[3])).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }) : '';
+    fs.writeFileSync(path.join(A, f), '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Previous edition · DATASMITH</title>'
+      + '<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0A0A0B;color:#F4F3EF;font-family:system-ui,sans-serif;text-align:center;padding:24px}a{color:#C3B4F2;font-weight:700}p{color:#9C9B97;line-height:1.6;max-width:520px}</style></head>'
+      + '<body><div><h1 style="font-size:22px">Previous edition of the ' + kind + '</h1><p>The edition in effect until ' + when + ' and its full change log were published in Korean only. The Korean original is kept unchanged as the official record.</p>'
+      + '<p><a href="/kr/policies/archive/' + f + '" lang="ko">Open the Korean original</a></p><p><a href="/en/policies/' + (kind === 'Privacy Policy' ? 'privacy' : 'terms') + '.html">Back to the current edition</a></p></div></body></html>');
+  } }
+
 const dicts = files.loadDicts(path.join(ROOT, 'i18n/en'));
 { const _ks = files.allKeys(dicts); require('./i18n/segments').setWholeCheck(r => _ks.has(r)); }
 const REPL = dicts._replace || {};

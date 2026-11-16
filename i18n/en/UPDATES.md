@@ -1,0 +1,88 @@
+## v3.53.36 — English updates page (2026-11-16)
+
+- The updates page and links to previous policy editions are now in English.
+
+## v3.53.34 — Pet in English (2026-11-16)
+
+- Every Pet screen is now in English, including medications, walk buddies, walk parties and Everwalk.
+
+## v3.53.33 — Wider home on desktop (2026-11-16)
+
+- On desktop, the one-line entry box on Home now stretches to fit the screen.
+
+## v3.53.32 — Workout in English (2026-11-16)
+
+- Every Workout screen is now in English.
+
+## v3.53.31 — Business in English (2026-11-16)
+
+- Every Business screen is now in English, with amounts shown in dollars.
+
+## v3.53.30 — English polish (2026-11-16)
+
+- The brand page, tour, help guide and Workshop titles are now in English.
+
+## v3.53.29 — Envelope in English (2026-11-16)
+
+- Every Envelope screen is now in English, with amounts shown in dollars.
+
+## v3.53.28 — A cleaner Home (2026-11-16)
+
+- Home now keeps just the one-line entry. Tap your name in the greeting to jump to your Workshop, Record Challenge or Family Space.
+
+## v3.53.22 — Jump by name (2026-11-16)
+
+- Type just a service name in the one-line entry to go straight to that screen.
+
+## v3.53.17 — Start a workout by weekday (2026-11-16)
+
+- Type something like “Start Monday workout” in the one-line entry to start the routine saved for that day.
+
+## v3.53.16 — Unavailable regions (2026-11-16)
+
+- The Terms of Service now note that DATASMITH isn't available in regions under international sanctions.
+
+## v3.53.15 — Envelope imports (2026-11-16)
+
+- Envelope can import spreadsheets and files written in English.
+
+## v3.53.14 — CV in English (2026-11-16)
+
+- Every CV screen is now in English.
+
+## v3.53.12 — English legal pages (2026-11-16)
+
+- The Terms of Service, Privacy Policy and Community Policy are available in English.
+- Fonts now load directly from the DATASMITH site.
+
+## v3.53.11 — Age check at sign-up (2026-11-16)
+
+- Sign-up now asks you to choose your birth year. The year you choose isn't saved.
+
+## v3.53.10 — Choose your country at sign-up (2026-11-16)
+
+- Sign-up now asks where you live. Europe, the UK and Switzerland will open once we're ready.
+
+## v3.53.8 — Asset start screen in English (2026-11-16)
+
+- The Asset start screen (budget, assets, fixed costs, disposals) is now in English.
+
+## v3.53.7 — Consent prompts in English (2026-11-16)
+
+- The terms update prompt and marketing consent check are now in English.
+
+## v3.53.6 — Minimum age (2026-11-16)
+
+- The English version is available to people aged 16 and over.
+
+## v3.53.4 — Account and calendar in English (2026-11-16)
+
+- My Account and the calendar are now in English, with dates like “Mon, Nov 16”.
+
+## v3.53.2 — Automatic language (2026-11-16)
+
+- DATASMITH opens in English or Korean based on your browser's language. If you pick KR / EN yourself, we'll remember it.
+
+## v3.53.0 — DATASMITH in English (2026-11-16)
+
+- Switch between Korean and English with the KR / EN button at the top. Some screens are still being translated.
