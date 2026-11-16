@@ -391,8 +391,8 @@
    "(P.me && P.me.nick) || 'You';"
   ],
   [
-   "P.pet.name || '나')",
-   "P.pet.name || 'me')"
+   "<span class=\"me\">나</span>",
+   "<span class=\"me\">Me</span>"
   ]
  ]
 }
