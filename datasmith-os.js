@@ -35,7 +35,7 @@
   function fixN(a) { var f = window.DS_NAME_FIX; return f ? a.map(function (n) { n.title = f(n.title); n.body = f(n.body); return n; }) : a; }
   var uid = '', TODAY = { done: false, items: [] };
   var sb = null, P = null, mem = null, access = {}, notifs = [], unread = 0, email = '';
-  var SVC_KO = { asset: '가계부 (Asset)', pet: '반려동물 (Pet)', cv: '이력서 (CV)', business: '매출·손익 (Business)', workout: '운동 (Workout)', envelope: '경조사 (Envelope)', os: 'DATASMITH' };
+  var SVC_KO = { asset: '가계부 (Asset)', pet: '반려동물 (Pet)', cv: '이력서 (CV)', business: '매출·손익 (Business)', workout: '운동 (Workout)', envelope: '경조사 (Envelope)', project: '계획 (Project)', os: 'DATASMITH' };
   var nfilter = 'all';
   var SVC6 = ['asset', 'pet', 'cv', 'workout', 'business', 'envelope'];
   function nmatch(n, k) { return k === 'all' || (k === 'os' ? SVC6.indexOf(n.svc) < 0 : n.svc === k); }   /* DATASMITH = 공통 알림(가입 알림·공지 등, 서비스 구분이 없는 것 포함) */

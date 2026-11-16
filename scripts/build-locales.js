@@ -104,6 +104,14 @@ function rewritePaths(dir, lang, only) {
 /* ---------- 2) /en 만들기 (번역 먼저, 주소는 그다음 — 번역표 열쇠가 원본 그대로 맞도록) ---------- */
 const EN = path.join(SITE, 'en');
 copyDir(KR, EN);
+// 한국어판에만 있는 서비스(2026-11-16 대표 지시: 계획은 한국어판 먼저) — 영어판에서는 빼고, 옛 주소로 오면 안내 한 장
+const KR_ONLY = ['project'];
+for (const d of KR_ONLY) {
+  rmrf(path.join(EN, d)); fs.mkdirSync(path.join(EN, d), { recursive: true });
+  fs.writeFileSync(path.join(EN, d, 'index.html'), '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>DATASMITH</title>'
+    + '<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0A0A0B;color:#F4F3EF;font-family:system-ui,sans-serif;text-align:center;padding:24px}a{color:#C3B4F2;font-weight:700}p{color:#9C9B97;line-height:1.6}</style></head>'
+    + '<body><div><h1 style="font-size:22px">Coming soon in English</h1><p>This feature is currently available only in the Korean version.</p><p><a href="/en/">Go to home</a></p></div></body></html>');
+}
 
 const dicts = files.loadDicts(path.join(ROOT, 'i18n/en'));
 const REPL = dicts._replace || {};

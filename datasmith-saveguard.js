@@ -8,7 +8,7 @@
   var HOST = 'rnyfvhttbqkuaixotloc.supabase.co', MAIL_FN = 'https://' + HOST + '/functions/v1/send-mail', TO = 'admin@datasmith.co.kr';
   var origFetch = window.fetch ? window.fetch.bind(window) : null; if (!origFetch) return;
   var okAt = 0, pending = null, shown = {}, count = 0, WAIT = 8000, email = '';
-  var SVC = [['/asset', 'Asset'], ['/pet', 'Pet'], ['/cv', 'CV'], ['/business', 'Business'], ['/workout', 'Workout'], ['/envelope', 'Envelope']];
+  var SVC = [['/asset', 'Asset'], ['/pet', 'Pet'], ['/cv', 'CV'], ['/business', 'Business'], ['/workout', 'Workout'], ['/envelope', 'Envelope'], ['/project', 'Project']];
   function svc() { var p = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''); for (var i = 0; i < SVC.length; i++) if (p.indexOf(SVC[i][0]) === 0) return SVC[i][1]; return 'DATASMITH'; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 

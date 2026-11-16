@@ -335,10 +335,39 @@
     "s": [".card"]
    }
   ]
+ },
+ "project": {
+  "name": "Project",
+  "steps": [
+   {
+    "t": "대시보드: 진행 중인 계획",
+    "d": "여행·이사·결혼 준비처럼 오래 걸리는 계획을 한곳에서 봅니다. 앞으로 2주 안에 할 일과 계획마다 진행 막대가 보입니다. 기록은 내 계정에만 저장됩니다.",
+    "click": [".tabs [data-v=\"dash\"]"],
+    "s": [".tabs"]
+   },
+   {
+    "t": "＋ 단추: 새 계획 만들기",
+    "d": "오른쪽 아래 ＋ 단추로 새 계획을 만듭니다. 종류를 고르면 많이 쓰는 할 일과 예산 항목을 미리 채워 드립니다. 필요 없는 것은 지우시면 됩니다.",
+    "click": [".tabs [data-v=\"dash\"]"],
+    "s": [".card"]
+   },
+   {
+    "t": "관리 탭",
+    "d": "진행 중·끝난 계획·보관함을 나눠 보고, 계획을 열거나 보관합니다.",
+    "click": [".tabs [data-v=\"hub\"]"],
+    "s": [".card"]
+   },
+   {
+    "t": "보고서 탭",
+    "d": "마친 할 일, 기한 안에 마친 비율, 쓴 돈과 예산을 모아 보여 드립니다.",
+    "click": [".tabs [data-v=\"report\"]"],
+    "s": [".card"]
+   }
+  ]
  }
 };
   function svcKey() {
-    var m = P.match(/^\/(asset|pet|cv|business|workout|envelope)(\/|$)/); return m ? m[1] : null;
+    var m = P.match(/^\/(asset|pet|cv|business|workout|envelope|project)(\/|$)/); return m ? m[1] : null;
   }
   function colors(key) {
     var a = window.DS_SERVICES || [], x = a.filter(function (s) { return s.key === key; })[0] || {}, dk = document.documentElement.getAttribute('data-ds-theme') !== 'light';
@@ -421,9 +450,9 @@
     }
   }
   /* 단계마다 보여 줄 움직이는 그림(datasmith-anim.js) — 단계 순서와 같습니다 */
-  var TKO = { asset: '가계부', pet: '반려동물', cv: '이력서', workout: '운동', envelope: '경조사', business: '매출·손익' };   /* 안내 머리글은 한글 이름으로 */
+  var TKO = { asset: '가계부', pet: '반려동물', cv: '이력서', workout: '운동', envelope: '경조사', business: '매출·손익', project: '계획' };   /* 안내 머리글은 한글 이름으로 */
   var ANIM = { asset: ['tabs', 'form', 'chart', 'list', 'share'], pet: ['tabs', 'form', 'route', 'donut', 'share'], cv: ['doc', 'form', 'pdf', 'lock', 'bell'],
-    business: ['tabs', 'list', 'form', 'list', 'chart', 'share'], workout: ['tabs', 'plus', 'calendar', 'chart', 'form', 'share'], envelope: ['list', 'plus', 'chart', 'list'] };
+    business: ['tabs', 'list', 'form', 'list', 'chart', 'share'], workout: ['tabs', 'plus', 'calendar', 'chart', 'form', 'share'], envelope: ['list', 'plus', 'chart', 'list'], project: ['tabs', 'plus', 'list', 'chart'] };
   function paint() {
     var t = T[st.k], n = t.steps.length + 1, i = st.i, last = i === n - 1, c = st.card, dots = '';
     for (var j = 0; j < n; j++) dots += '<i' + (j === i ? ' class="on"' : '') + '></i>';

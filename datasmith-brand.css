@@ -23,19 +23,23 @@ html[data-ds-service] body,html[data-ds-brand] body{font-size:14.5px;line-height
 html[data-ds-brand="workout"]{--gold:#F0A58F;--goldink:#2A0F07}
 html[data-ds-brand="business"]{--gold:#E8B04B;--goldink:#1A1306}
 html[data-ds-brand="envelope"]{--gold:#D79AAE;--goldink:#2A1019}
+html[data-ds-brand="project"]{--gold:#9AA6F2;--goldink:#141833}
 /* 라이트(기기 설정 따름) */
 @media (prefers-color-scheme:light){
   html[data-ds-brand="workout"]:not([data-ds-theme]){--gold:#B4492B;--goldink:#FFFFFF}
   html[data-ds-brand="business"]:not([data-ds-theme]){--gold:#8A5F10;--goldink:#FFFFFF}
   html[data-ds-brand="envelope"]:not([data-ds-theme]){--gold:#94506A;--goldink:#FFFFFF}
+  html[data-ds-brand="project"]:not([data-ds-theme]){--gold:#3B4699;--goldink:#FFFFFF}
 }
 /* 라이트(사용자 선택) / 다크(사용자 선택) */
 html[data-ds-brand="workout"][data-ds-theme="light"]{--gold:#B4492B;--goldink:#FFFFFF}
 html[data-ds-brand="business"][data-ds-theme="light"]{--gold:#8A5F10;--goldink:#FFFFFF}
 html[data-ds-brand="envelope"][data-ds-theme="light"]{--gold:#94506A;--goldink:#FFFFFF}
+html[data-ds-brand="project"][data-ds-theme="light"]{--gold:#3B4699;--goldink:#FFFFFF}
 html[data-ds-brand="workout"][data-ds-theme="dark"]{--gold:#F0A58F;--goldink:#2A0F07}
 html[data-ds-brand="business"][data-ds-theme="dark"]{--gold:#E8B04B;--goldink:#1A1306}
 html[data-ds-brand="envelope"][data-ds-theme="dark"]{--gold:#D79AAE;--goldink:#2A1019}
+html[data-ds-brand="project"][data-ds-theme="dark"]{--gold:#9AA6F2;--goldink:#141833}
 /* 포인트 색 위의 글자색은 항상 --goldink (진한 색 위에 어두운 글씨가 되는 일 방지) */
 html[data-ds-brand] .chips button[aria-pressed=true]{color:var(--goldink)}
 
@@ -129,47 +133,47 @@ html[data-ds-brand] .kpi .v,html[data-ds-brand] .num,html[data-ds-brand] .tbl td
    · 겉모습 전용(기능·데이터·순서 변경 없음). 되돌리기: 이 블록 삭제.
    · Lifeties 는 global-nav 를 쓰지 않아 data-ds-brand 가 없으므로 영향 없음.
    ============================================================================ */
-html[data-ds-brand="business"],html[data-ds-brand="workout"],html[data-ds-brand="envelope"]{--r:14px;--soft:color-mix(in srgb,var(--gold) 13%,transparent)}
-html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"])[data-ds-theme="light"]{--bg:#FAFAFA;--surf:#FFFFFF;--coal:#FFFFFF;--hair:rgba(10,10,11,.09);--hair2:rgba(10,10,11,.16);--ink:#111113;--mid:#6E6E73}
-@media (prefers-color-scheme:light){html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]):not([data-ds-theme]){--bg:#FAFAFA;--surf:#FFFFFF;--coal:#FFFFFF;--hair:rgba(10,10,11,.09);--hair2:rgba(10,10,11,.16);--ink:#111113;--mid:#6E6E73}}
-html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) #app{max-width:880px;padding-top:24px}
-html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) h1{font-size:20px;font-weight:800;letter-spacing:-.02em;line-height:1.35}
-html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .head{margin-bottom:20px}
-html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .head .sub{font-size:14.5px;margin-top:4px}
-html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) h2{font-size:14.5px;font-weight:800;letter-spacing:-.01em}
-html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .sub{font-size:12px;line-height:1.6}
+html[data-ds-brand="business"],html[data-ds-brand="workout"],html[data-ds-brand="envelope"],html[data-ds-brand="project"]{--r:14px;--soft:color-mix(in srgb,var(--gold) 13%,transparent)}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"],[data-ds-brand="project"])[data-ds-theme="light"]{--bg:#FAFAFA;--surf:#FFFFFF;--coal:#FFFFFF;--hair:rgba(10,10,11,.09);--hair2:rgba(10,10,11,.16);--ink:#111113;--mid:#6E6E73}
+@media (prefers-color-scheme:light){html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"],[data-ds-brand="project"]):not([data-ds-theme]){--bg:#FAFAFA;--surf:#FFFFFF;--coal:#FFFFFF;--hair:rgba(10,10,11,.09);--hair2:rgba(10,10,11,.16);--ink:#111113;--mid:#6E6E73}}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"],[data-ds-brand="project"]) #app{max-width:880px;padding-top:24px}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"],[data-ds-brand="project"]) h1{font-size:20px;font-weight:800;letter-spacing:-.02em;line-height:1.35}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"],[data-ds-brand="project"]) .head{margin-bottom:20px}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"],[data-ds-brand="project"]) .head .sub{font-size:14.5px;margin-top:4px}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"],[data-ds-brand="project"]) h2{font-size:14.5px;font-weight:800;letter-spacing:-.01em}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"],[data-ds-brand="project"]) .sub{font-size:12px;line-height:1.6}
 /* 카드 */
-html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .card{border-radius:22px;padding:17px;margin-bottom:12px;border-color:var(--hair);box-shadow:0 1px 2px rgba(10,10,11,.03)}
-html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .card.tint{border-color:var(--hair);background:linear-gradient(180deg,var(--soft),transparent 70%),var(--surf)}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"],[data-ds-brand="project"]) .card{border-radius:22px;padding:17px;margin-bottom:12px;border-color:var(--hair);box-shadow:0 1px 2px rgba(10,10,11,.03)}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"],[data-ds-brand="project"]) .card.tint{border-color:var(--hair);background:linear-gradient(180deg,var(--soft),transparent 70%),var(--surf)}
 /* 지표: 둥근 아이콘 방울 + 큰 숫자 */
-html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .kpis{gap:10px;margin-bottom:12px}
-html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .kpi{position:relative;border-radius:20px;padding:14px 12px 13px 66px;min-height:70px;border-color:var(--hair);box-shadow:0 1px 2px rgba(10,10,11,.03);transition:transform .18s cubic-bezier(.2,.8,.2,1),border-color .2s ease}
-html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .kpi::before{content:'';position:absolute;left:14px;top:14px;width:40px;height:40px;border-radius:13px;background:var(--soft)}
-html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .kpi::after{content:'';position:absolute;left:24px;top:24px;width:20px;height:20px;background:var(--gold);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 17l6-6 4 4 8-8'/%3E%3Cpath d='M15 7h6v6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 17l6-6 4 4 8-8'/%3E%3Cpath d='M15 7h6v6'/%3E%3C/svg%3E") center/contain no-repeat}
-html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .kpi:nth-child(4n+2)::after{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E")}
-html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .kpi:nth-child(4n+3)::after{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20V10M10 20V4M16 20v-8M22 20H2'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20V10M10 20V4M16 20v-8M22 20H2'/%3E%3C/svg%3E")}
-html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .kpi:nth-child(4n+4)::after{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3C/svg%3E")}
-html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .kpi .l{font-size:12.5px;font-weight:500}
-html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .kpi .v{font-size:clamp(16px,4.5vw,22px);font-weight:800;letter-spacing:-.02em;margin-top:3px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
-html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .kpi .s{font-size:11.5px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (max-width:420px){html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .kpi{padding-left:52px;padding-right:8px}html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .kpi .v{font-size:clamp(13.5px,3.9vw,16px);letter-spacing:-.035em}html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .kpi.hi .v{font-size:20px}html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .kpi::before{left:10px;width:34px;height:34px;border-radius:11px}html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .kpi::after{left:18px;top:22px;width:18px;height:18px}}
-html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .kpi.hi{border-color:var(--gold)}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"],[data-ds-brand="project"]) .kpis{gap:10px;margin-bottom:12px}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"],[data-ds-brand="project"]) .kpi{position:relative;border-radius:20px;padding:14px 12px 13px 66px;min-height:70px;border-color:var(--hair);box-shadow:0 1px 2px rgba(10,10,11,.03);transition:transform .18s cubic-bezier(.2,.8,.2,1),border-color .2s ease}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"],[data-ds-brand="project"]) .kpi::before{content:'';position:absolute;left:14px;top:14px;width:40px;height:40px;border-radius:13px;background:var(--soft)}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"],[data-ds-brand="project"]) .kpi::after{content:'';position:absolute;left:24px;top:24px;width:20px;height:20px;background:var(--gold);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 17l6-6 4 4 8-8'/%3E%3Cpath d='M15 7h6v6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 17l6-6 4 4 8-8'/%3E%3Cpath d='M15 7h6v6'/%3E%3C/svg%3E") center/contain no-repeat}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"],[data-ds-brand="project"]) .kpi:nth-child(4n+2)::after{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E")}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"],[data-ds-brand="project"]) .kpi:nth-child(4n+3)::after{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20V10M10 20V4M16 20v-8M22 20H2'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20V10M10 20V4M16 20v-8M22 20H2'/%3E%3C/svg%3E")}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"],[data-ds-brand="project"]) .kpi:nth-child(4n+4)::after{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3C/svg%3E")}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"],[data-ds-brand="project"]) .kpi .l{font-size:12.5px;font-weight:500}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"],[data-ds-brand="project"]) .kpi .v{font-size:clamp(16px,4.5vw,22px);font-weight:800;letter-spacing:-.02em;margin-top:3px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"],[data-ds-brand="project"]) .kpi .s{font-size:11.5px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:420px){html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"],[data-ds-brand="project"]) .kpi{padding-left:52px;padding-right:8px}html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"],[data-ds-brand="project"]) .kpi .v{font-size:clamp(13.5px,3.9vw,16px);letter-spacing:-.035em}html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"],[data-ds-brand="project"]) .kpi.hi .v{font-size:20px}html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"],[data-ds-brand="project"]) .kpi::before{left:10px;width:34px;height:34px;border-radius:11px}html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"],[data-ds-brand="project"]) .kpi::after{left:18px;top:22px;width:18px;height:18px}}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"],[data-ds-brand="project"]) .kpi.hi{border-color:var(--gold)}
 /* 탭: 알약 */
-html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .tabs{border-radius:999px;padding:5px;margin-bottom:18px;background:var(--surf);border-color:var(--hair)}
-html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .tabs button{border-radius:999px;min-height:42px;font-size:13.5px;font-weight:600;transition:background-color .22s ease,color .22s ease,transform .15s ease}
-html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .tabs button:active{transform:scale(.96)}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"],[data-ds-brand="project"]) .tabs{border-radius:999px;padding:5px;margin-bottom:18px;background:var(--surf);border-color:var(--hair)}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"],[data-ds-brand="project"]) .tabs button{border-radius:999px;min-height:42px;font-size:13.5px;font-weight:600;transition:background-color .22s ease,color .22s ease,transform .15s ease}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"],[data-ds-brand="project"]) .tabs button:active{transform:scale(.96)}
 /* 버튼·입력 */
-html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .btn{border-radius:14px;font-weight:600;transition:transform .15s ease,background-color .2s ease,border-color .2s ease}
-html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .btn:active{transform:scale(.97)}
-html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .btn.sm{border-radius:999px}
-html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .in,html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .sel{border-radius:14px;border-color:var(--hair2)}
-@media (hover:hover){html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .kpi:hover{transform:translateY(-2px);border-color:var(--gold)}}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"],[data-ds-brand="project"]) .btn{border-radius:14px;font-weight:600;transition:transform .15s ease,background-color .2s ease,border-color .2s ease}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"],[data-ds-brand="project"]) .btn:active{transform:scale(.97)}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"],[data-ds-brand="project"]) .btn.sm{border-radius:999px}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"],[data-ds-brand="project"]) .in,html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"],[data-ds-brand="project"]) .sel{border-radius:14px;border-color:var(--hair2)}
+@media (hover:hover){html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"],[data-ds-brand="project"]) .kpi:hover{transform:translateY(-2px);border-color:var(--gold)}}
 @media (prefers-reduced-motion:reduce){html[data-ds-brand] .kpi,html[data-ds-brand] .btn,html[data-ds-brand] .tabs button{transition:none}}
 /* SOFT v1 보정: 좁은 3칸 지표는 아이콘 없이, 머리말 위 영문 표어는 숨김 */
-html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .head .tag{display:none}
-html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) :is(#kp .kpis,.kpis.k3) .kpi{padding:14px 12px 12px;min-height:0}
-html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) :is(#kp .kpis,.kpis.k3) .kpi::before,html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) :is(#kp .kpis,.kpis.k3) .kpi::after{display:none}
-html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) :is(#kp .kpis,.kpis.k3) .kpi .v{font-size:clamp(14px,4vw,17px)}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"],[data-ds-brand="project"]) .head .tag{display:none}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"],[data-ds-brand="project"]) :is(#kp .kpis,.kpis.k3) .kpi{padding:14px 12px 12px;min-height:0}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"],[data-ds-brand="project"]) :is(#kp .kpis,.kpis.k3) .kpi::before,html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"],[data-ds-brand="project"]) :is(#kp .kpis,.kpis.k3) .kpi::after{display:none}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"],[data-ds-brand="project"]) :is(#kp .kpis,.kpis.k3) .kpi .v{font-size:clamp(14px,4vw,17px)}
 
 /* ============================================================================
    SOFT v1 · 규격 맞춤 — Asset · Pet · CV 를 Business 기준과 같은 폭·좌우 간격·글자 크기·탭 모양으로.
@@ -189,7 +193,7 @@ html:is([data-ds-service],[data-ds-brand="asset"]) .ds-tabs button:active{transf
 html:is([data-ds-service],[data-ds-brand="asset"]) body{font-size:14.5px;line-height:1.7}
 html:is([data-ds-service="pet"],[data-ds-service="cv"],[data-ds-brand="asset"]) main h1,html[data-ds-service="pet"] .wrap h1{font-size:20px!important;font-weight:800!important;letter-spacing:-.02em!important;line-height:1.35!important}
 html:is([data-ds-service="pet"],[data-ds-service="cv"],[data-ds-brand="asset"]) main h2,html[data-ds-service="pet"] .wrap h2{font-size:14.5px!important;font-weight:800!important;letter-spacing:-.01em!important;line-height:1.4!important}
-html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) #app>.tag,html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) #app .tag:first-child{display:none}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"],[data-ds-brand="project"]) #app>.tag,html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"],[data-ds-brand="project"]) #app .tag:first-child{display:none}
 
 /* 서비스 메뉴 탭: 아이콘만(글자는 화면에서 숨기고, 화면 읽기·도움말용으로는 남겨요) */
 html[data-ds-brand] :is(.tabs,.ds-tabs) button.hasmi{font-size:0!important;line-height:0;gap:0;min-height:48px;flex-direction:row}
@@ -203,10 +207,10 @@ html[data-ds-brand] .kpi .l{display:flex;align-items:center;flex-wrap:wrap}
 html[data-ds-brand] :is(h2,h3):has(>.dsi){display:flex;align-items:center;flex-wrap:wrap}
 /* 규격 v2(2026-11-12): Business·Workout·Envelope 를 Asset 과 같은 글자 크기·상자 구성으로.
    제목 14.5 · 본문 12~13 · 이름표 12.5 · 지표 숫자 22(좁으면 자동 축소·한 줄) · 지표 왼쪽에 둥근 네모 아이콘 · 카드 안쪽 17 · 카드 사이 12 */
-html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .dsgl{border:1px solid var(--hair)!important;background:var(--surf)!important;border-radius:22px!important;padding:16px 17px!important;font-size:14px!important;font-weight:600;line-height:1.6;margin-bottom:12px}
-html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .card.tint{background:var(--surf)}
-html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .card p{font-size:12.5px}
-html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) .row,html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) td,html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"]) th{font-size:12.5px}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"],[data-ds-brand="project"]) .dsgl{border:1px solid var(--hair)!important;background:var(--surf)!important;border-radius:22px!important;padding:16px 17px!important;font-size:14px!important;font-weight:600;line-height:1.6;margin-bottom:12px}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"],[data-ds-brand="project"]) .card.tint{background:var(--surf)}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"],[data-ds-brand="project"]) .card p{font-size:12.5px}
+html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"],[data-ds-brand="project"]) .row,html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"],[data-ds-brand="project"]) td,html:is([data-ds-brand="business"],[data-ds-brand="workout"],[data-ds-brand="envelope"],[data-ds-brand="project"]) th{font-size:12.5px}
 .dsh-chips span{min-height:24px;font-size:11.5px}
 .dsi{width:16px;height:16px;font-size:10px;margin-left:5px}
 /* 메뉴 허브 v2(2026-11-12): 줄 목록 → 홈과 같은 큰 네모 아이콘 타일 + 한 단어 + 색 밑줄. 설명은 툴팁(title)으로. */

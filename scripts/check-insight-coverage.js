@@ -12,7 +12,8 @@ const SERVICES = [
   { key: 'cv', insight: 'cv/insight.js', db: 'cv' },
   { key: 'workout', insight: 'workout/insight.js', db: 'workout' },
   { key: 'envelope', insight: 'envelope/insight.js', db: 'envelope' },
-  { key: 'business', insight: 'business/insight.js', db: 'business' }
+  { key: 'business', insight: 'business/insight.js', db: 'business' },
+  { key: 'project', insight: 'project/insight.js', db: 'project' }
 ];
 let bad = 0;
 function fieldsOf(file) {
