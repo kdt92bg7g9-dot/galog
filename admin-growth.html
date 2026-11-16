@@ -47,6 +47,7 @@ body.embed .tag{display:none}
     <div class="card"><h2>월별 증감 (MoM · QoQ · YoY)</h2><p class="sub">끝난 달·분기끼리 비교해요(진행 중인 달은 제외). MoM = 지난달 대비, QoQ = 지난 분기 대비(분기 합계), YoY = 1년 전 같은 달 대비입니다. 비교할 이전 자료가 없으면 「-」로 보입니다.</p><div class="tw"><table><thead><tr><th>지표</th><th class="n">지난달</th><th class="n">MoM</th><th class="n">지난 분기</th><th class="n">QoQ</th><th class="n">YoY</th></tr></thead><tbody id="trend"></tbody></table></div><div class="tw"><table><thead><tr><th>월</th><th class="n">가입</th><th class="n">기록한 이용자</th><th class="n">화면 열림</th><th class="n">방문</th></tr></thead><tbody id="months"></tbody></table></div><p class="sub" style="margin-top:10px">「기록한 이용자」는 그 달에 한 번이라도 자료를 저장한 이용자 수입니다. 화면 열림·방문은 트래픽 집계(SQL 1061) 이후부터라 이전 달은 0으로 보입니다.</p></div>
     <div class="card" id="active" data-ds-new="2026-11-13"><h2>서비스별 활성 이용자</h2><p class="sub">기간마다 서비스별로 <b>꾸준히 활동한 사람 수</b>를 보여 주고, 괄호 안은 그 기간에 한 번이라도 활동한 사람 수입니다. 활동한 날 = 기록을 저장했거나 화면을 30초 넘게 실제로 본 날. 꾸준히 = 1일은 그날 활동 · 3·7일은 2일 이상 · 14일 이상은 7일씩 나눈 주의 절반 이상에서 활동. 최고관리자는 세지 않습니다.</p><p class="sub" id="act-sub"></p><div class="tw"><table><thead><tr><th>기간</th><th class="n">전체</th><th class="n">가계부</th><th class="n">반려동물</th><th class="n">이력서</th><th class="n">운동</th><th class="n">경조사</th><th class="n">매출·손익</th></tr></thead><tbody id="act-rows"><tr><td colspan="8" class="sub">불러오는 중입니다</td></tr></tbody></table></div></div>
     <div class="card"><h2>가입 후 이어지는 단계</h2><p class="sub">선택한 기간에 가입한 계정 기준입니다. 「이용 권한」은 무료 7일 또는 플랜이 시작된 계정입니다. 이 수가 가입자보다 적으면 무료 7일이 시작되지 못한 것입니다.</p><div id="funnel"></div></div>
+    <div class="card" id="funnel" data-ds-new="2026-11-16"><h2>방문부터 습관까지 (이탈 구간)</h2><p class="sub">위에서 고른 기간의 숫자입니다. 방문·둘러보기·가입 시작은 화면 횟수, 가입부터는 그 기간에 가입한 계정 수입니다. 둘러보기·가입 시작·7일 도전은 2026-11-16부터 셉니다.</p><div id="fn"></div></div>
     <div class="card"><h2>일별 가입</h2><div class="chart" id="signups"></div></div>
     <div class="card"><h2>다시 찾아오는 비율</h2><p class="sub">처음 기록을 남긴 날을 기준으로, 다음 날 다시 기록했는지와 7일 안에 다시 기록했는지를 봐요(전체 기간 기준).</p><div class="kp" id="ret"></div></div>
     <div class="card"><h2>계정당 재방문 · 체류 시간</h2><p class="sub">선택한 기간에 서비스를 이용한(기록을 남기거나 화면을 본) 계정 기준입니다. 「재방문」은 기간 안에 2일 이상 이용한 계정의 비율, 「꾸준히」는 4일 이상입니다. 체류 시간은 화면을 실제로 보고 있던 시간(최근 1분 안에 조작이 있을 때만)의 하루 합계입니다. 개인별 목록은 없고 합계·평균만 보입니다.</p>
@@ -148,7 +149,7 @@ async function load(){
   var r=await sb.rpc('admin_growth_summary',{p_days:+$('d').value});
   if(r.error){$('msg').className='msg bad';$('msg').textContent='불러오지 못했습니다 — '+r.error.message+' (SQL 1067 실행 여부를 확인해 주시길 바랍니다)';return}
   $('msg').textContent='';render(r.data||{});
-  loadActive();loadUsage();loadExit();loadDwell();loadJourney();loadOps();loadChurn();loadWhy();
+  loadActive();loadUsage();loadExit();loadDwell();loadJourney();loadOps();loadChurn();loadWhy();loadFunnel();
   var t=await sb.rpc('admin_growth_trend');if(!t.error)renderTrend(t.data||[]);else $('trend').innerHTML='<tr><td colspan="6" class="sub">월별 자료를 불러오지 못했습니다 — SQL 1067을 다시 실행해 주시길 바랍니다</td></tr>';
 }
 var TIERN={free:'입문',plus:'견습',premium:'숙련',elite:'달인',master:'명장',super:'장인'},KINDN={self:'직접 탈퇴',dormant:'장기 미이용 정리',admin:'운영자 정리'};
@@ -167,6 +168,13 @@ async function loadChurn(){
   $('ch-msg').textContent=(d.overdue>0?'주의: 7일이 지났는데 아직 남아 있는 탈퇴자 이메일이 '+d.overdue+'건 있습니다. 다음 새벽 자동 삭제 때 지워집니다. ':'7일이 지난 탈퇴자 이메일은 남아 있지 않습니다. ')+(d.purge_job?'자동 삭제 예약이 켜져 있습니다(매일 새벽 3시 23분).':'자동 삭제 예약이 꺼져 있습니다 — 확인이 필요합니다.');
 }
 var WHYN={feature:'필요한 기능이 없음',hard:'쓰는 방법이 어려움',idle:'자주 쓰지 않게 됨',other_app:'다른 방법으로 기록',bug:'오류·느림',price:'요금·플랜 부담',privacy:'개인정보 걱정',noti:'알림이 많음',rejoin:'새 계정으로 다시 가입',etc:'기타'};
+async function loadFunnel(){
+  var r=await sb.rpc('admin_funnel_summary',{p_days:+$('d').value});var el=$('fn');if(!el)return;
+  if(r.error||!r.data){el.innerHTML='<p class="sub">아직 준비 전입니다(SQL 1178).</p>';return}
+  var d=r.data,S=[['방문','visits'],['둘러보기 열기','try_open'],['둘러보기에서 써 봄','try_line'],['가입 시작','signup_start'],['가입','signups'],['첫 기록','first_record'],['가입한 날 첫 기록','first_day0'],['다음 날 다시 기록','next_day'],['이틀 이상 기록','days2'],['7일 이상 기록','days7'],['첫 7일 도전 시작','chal7_start'],['탈퇴','withdrawn']];
+  var mx=Math.max(1,+d.visits||0);
+  el.innerHTML='<div class="tw"><table><thead><tr><th>단계</th><th class="n">수</th><th>막대</th></tr></thead><tbody>'+S.map(function(x){var v=+d[x[1]]||0;return '<tr><td>'+x[0]+'</td><td class="n">'+num(v)+'</td><td><span style="display:block;height:8px;border-radius:4px;background:var(--gold,var(--os-accent,currentColor));opacity:.8;width:'+Math.max(1,Math.round(v*100/mx))+'%"></span></td></tr>'}).join('')+'</tbody></table></div>';
+}
 async function loadWhy(){
   var r=await sb.rpc('admin_withdrawal_reasons',{p_days:+$('d').value});
   if(r.error){$('ch-why').innerHTML='<p class="sub">탈퇴 이유를 불러오지 못했습니다 — SQL 1159 실행 전이면 실행 뒤에 보입니다.</p>';$('ch-note').innerHTML='';return}

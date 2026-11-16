@@ -118,6 +118,8 @@
     }
     window.addEventListener('ds:write', function () { evt('save_ok'); });
     window.addEventListener('ds:savefail', function () { evt('save_fail'); });
+    /* 이탈 구간 단계(v3.51.0, SQL 1178): 둘러보기 열기·써 보기, 가입 시작, 첫 기록, 첫 7일 도전 — 이름만 숫자로 셉니다 */
+    window.addEventListener('ds:evt', function (e) { var n = e && e.detail && e.detail.name; if (/^(try_open|try_line|signup_start|first_record|chal7_start|nextday_tap)$/.test(n || '')) evt(n); });
     /* 이탈 구간: 화면이 숨겨지거나 닫힐 때 「마지막으로 본 화면」을 한 번 세고, 곧 다시 보이면 되돌립니다 */
     function exitSend(undo, c) {
       c = c || cur; if (!c) return;

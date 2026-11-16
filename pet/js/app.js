@@ -2487,7 +2487,7 @@ function renderOnb() {
         ? `<button class="btn btn-line" data-act="onb-back">이전</button>`
         : `<div></div>`}
       <button class="btn btn-primary" style="flex:1" data-act="onb-next">${onbStep === 2 ? '시작하기' : '다음'}</button>
-      ${onbStep > 0 ? `<span class="onb-skip" data-act="onb-skip">건너뛰기</span>` : ''}
+      ${onbStep > 0 ? `<span class="onb-skip" data-act="onb-skip">건너뛰기</span>` : `<button type="button" class="onb-skip" data-act="onb-quick" data-ds-new="2026-11-16" style="background:none;border:0;font:inherit;cursor:pointer">이름과 종류만으로 바로 시작</button>`}
     </div>`;
 }
 
@@ -3112,6 +3112,17 @@ document.addEventListener('click', (e) => {
         toast(`${S.pet.name} 등록했습니다 · 알러지 ${petAllergens().length}개`);
       }
       renderOnb(); break;
+    }
+    case 'onb-quick': {   /* v3.51.0 가입 직후 이탈 줄이기: 이름·종류만 받고 바로 시작(품종·체중·알러지는 나중에 프로필에서) */
+      const nm = $('#onbName');
+      if (nm) onbDraft.name = nm.value.trim();
+      if (!onbDraft.name) { toast('아이 이름을 먼저 입력해 주시길 바랍니다'); if (nm) nm.focus(); break; }
+      S.pet = Object.assign({}, S.pet, { name: onbDraft.name, species: onbDraft.species });
+      S.onboarded = true;
+      $('#onb').className = 'onb';
+      render(); paintScan();
+      toast(`${S.pet.name} 등록했습니다 · 품종·체중·알러지는 프로필에서 언제든 더할 수 있습니다`);
+      break;
     }
     case 'onb-skip': {
       S.onboarded = true;
