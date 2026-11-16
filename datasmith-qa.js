@@ -161,9 +161,9 @@
      · 내가 적은 기록의 이름(가계부 물건·경조사 사람·매출 거래처/품목/고정비/분류·계획서 계획·반려동물 약/접종)과
        「처분·고치기·지우기·덧붙이기·보기」 같은 말이 함께 오면, 그 기록의 그 화면으로 바로 갑니다(저장은 그 화면에서 이용자가 누름).
      · 이름 목록은 이 기기에만 둡니다(ds.idx.v1 — 서버 표는 본인이 볼 수 있는 줄의 이름·번호만, 10분마다 새로 읽음). */
-  var REC_OP = [['move', /옮겨|옮기|미뤄|미루|당겨|당기|연기해|날짜\s*(?:바꾸|바꿔|변경)/], ['dispose', /처분|팔[아았려기고]|판매|매각|중고|버리|버림|버렸|폐기|내놓|정리\s*(?:하|할|해)/], ['del', /삭제|지우|지워|없애|빼\s*줘/], ['edit', /수정|고치|고쳐|바꾸|바꿔|변경|편집|정정|틀렸|잘못/],
+  var REC_OP = [['done', /완료|끝났|끝냄|끝냈|마쳤|마침|다\s*했|했음|했어|체크/], ['move', /옮겨|옮기|미뤄|미루|당겨|당기|연기해|날짜\s*(?:바꾸|바꿔|변경)/], ['dispose', /처분|팔[아았려기고]|판매|매각|중고|버리|버림|버렸|폐기|내놓|정리\s*(?:하|할|해)/], ['del', /삭제|지우|지워|없애|빼\s*줘/], ['edit', /수정|고치|고쳐|바꾸|바꿔|변경|편집|정정|틀렸|잘못/],
     ['add', /추가|덧붙|더하|더해|붙여|붙이|넣어|사진|첨부|메모\s*(?:추가|남기|달)|할\s*일/], ['view', /보기|보여|열기|열어|확인|내역|상세|어디/]];
-  var REC_OPL = { move: '날짜 옮기기', dispose: '처분하기', del: '지우기', edit: '고치기', add: '덧붙이기', view: '열기' };
+  var REC_OPL = { done: '마친 할 일로 표시', move: '날짜 옮기기', dispose: '처분하기', del: '지우기', edit: '고치기', add: '덧붙이기', view: '열기' };
   function recItems() {
     var out = [], uid = (H().uid) || '';
     try {   /* 가계부 물건(Asset 이 이 기기에 둔 목록) */
@@ -198,6 +198,7 @@
       q(h.sb.from('biz_fixed_costs').select('id,name').limit(100)),
       q(h.sb.from('biz_categories').select('id,name').eq('archived', false).limit(100)),
       q(h.sb.schema('datasmith_cv').from('items').select('id,title,org').eq('owner_id', h.uid).limit(300)),
+      q(h.sb.from('ds_proj_items').select('id,proj_id,title').eq('type', 'task').eq('done', false).limit(400)),
       q(h.sb.from('ds_calendar_items').select('id,title,day,kind').eq('user_id', h.uid).gte('day', new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10)).order('day', { ascending: false }).limit(300))
     ]).then(function (a) {
       var it = [], seen = {};
@@ -205,7 +206,8 @@
       [[1, '거래처', 'partner'], [2, '품목', 'item'], [3, '고정비', 'fixed'], [4, '분류', 'cat']].forEach(function (g) {
         a[g[0]].forEach(function (r) { var n = String(r.name || '').trim(); if (n.length >= 2) it.push({ s: 'business', n: n, id: r.id, k: g[1], t: g[2] }); }); });
       a[5].forEach(function (r) { [r.title, r.org].forEach(function (n) { n = String(n || '').trim(); if (n.length >= 2 && n.length <= 40) it.push({ s: 'cv', n: n, id: r.id, k: '이력서 항목' }); }); });
-      a[6].forEach(function (r) { var n = String(r.title || '').trim(); if (n.length >= 2 && n.length <= 40) it.push({ s: 'cal', n: n, id: r.id, k: r.kind === 'memo' ? '메모지' : '일정', day: r.day }); });
+      a[6].forEach(function (r) { var n = String(r.title || '').trim(); if (n.length >= 2 && n.length <= 60) it.push({ s: 'ptask', n: n, id: r.id, k: '할 일', proj: r.proj_id }); });
+      a[7].forEach(function (r) { var n = String(r.title || '').trim(); if (n.length >= 2 && n.length <= 40) it.push({ s: 'cal', n: n, id: r.id, k: r.kind === 'memo' ? '메모지' : '일정', day: r.day }); });
       ls('ds.idx.v1', JSON.stringify({ uid: h.uid, at: Date.now(), items: it.slice(0, 1200) }));
     });
   }
@@ -217,7 +219,7 @@
     /* 계정·공통 */
     [/비밀\s*번호/, '/account.html#pw-card', '비밀번호 변경'], [/이메일\s*(?:주소)?\s*(?:변경|바꾸)/, '/account.html#email-card', '이메일 변경'],
     [/탈퇴|계정\s*(?:삭제|지우)/, '/account.html#wd-card', '회원 탈퇴'], [/글자\s*크[기게]|글씨\s*크[기게]|큰\s*글씨|글자\s*작게|글씨\s*작게/, '/account.html#acct-ui', '글자 크기'],
-    [/나의\s*색|내\s*색|테마\s*색/, '/account.html#me-color-card', '나의 색'], [/알림\s*(?:설정|끄|켜|받|안\s*받)|푸시/, '/account.html#notif-prefs-root', '알림 설정'],
+    [/나의\s*색|내\s*색|테마\s*색/, '/account.html#me-color-card', '나의 색'], [/알림\s*(?:설정|끄|꺼|켜|받|안\s*받|그만|싫)|푸시/, '/account.html#notif-prefs-root', '알림 설정'],
     [/플랜|요금|이용\s*코드|코드\s*입력|구독\s*정보/, '/account.html#mship', '플랜'], [/저장\s*용량|용량\s*(?:추가|늘)/, '/account.html#fs-card', '저장 용량'],
     [/연동|함께\s*쓰기|통합\s*관리|가족\s*계정|계정\s*연결/, '/account.html#share', '함께 쓰기(연동)'], [/마케팅|광고\s*수신/, '/account.html#mkt-card', '마케팅 정보 수신'],
     [/친구\s*초대|추천\s*코드|초대\s*코드/, '/account.html#ref-card', '친구 초대'], [/백업|복원|전체\s*내려받|모든\s*기록\s*(?:내려|다운)/, '/account.html#backup-card', '통합 백업·복원'],
@@ -229,7 +231,7 @@
     [/캘린더|달력/, '/?cal=1', '캘린더'], [/메모지|메모판/, '/diary/?tab=memo', '메모지'], [/상점|크레딧/, '/workshop/?tab=shop', '크레딧·상점'],
     [/공방\s*(?:꾸미|열|가|보)|내\s*공방|이웃\s*공방/, '/workshop/', '내 공방'], [/커뮤니티/, '/community/', '커뮤니티'], [/가족\s*공간/, '/family/', '가족 공간'], [/올해의\s*기록|한\s*해\s*돌아/, '/year/', '올해의 기록'],
     /* 가계부(Asset) */
-    [/(?:가계부\s*)?예산\s*(?:정|설정|바꾸|수정|보|짜)|(?:한\s*달|월)\s*예산/, '/asset/book/?budget=1', '가계부 예산 정하기'], [/가계부\s*(?:엑셀|내보내|다운)/, '/asset/book/', '가계부 엑셀 받기'],
+    [/예산\s*(?:얼마|남|현황|확인)|얼마\s*(?:남았|썼)|이번\s*달\s*(?:지출|쓴\s*돈)/, '/asset/book/', '이번 달 가계부'], [/(?:가계부\s*)?예산\s*(?:정|설정|바꾸|수정|보|짜)|(?:한\s*달|월)\s*예산/, '/asset/book/?budget=1', '가계부 예산 정하기'], [/가계부\s*(?:엑셀|내보내|다운)/, '/asset/book/', '가계부 엑셀 받기'],
     [/(?:물건|자산)\s*(?:여러\s*개?|한꺼번에?|일괄)\s*(?:등록|적)|여러\s*(?:개의\s*)?물건/, '/asset/assets/bulk/', '물건 여러 개 등록'], [/(?:물건|자산)\s*일괄\s*(?:수정|고치)/, '/asset/assets/bulk-edit/', '물건 한꺼번에 고치기'],
     [/처분\s*(?:목록|내역|현황|중)|처분한\s*(?:물건|것)/, '/asset/disposals/', '처분 목록'], [/처분\s*방법/, '/asset/disposals/methods/', '처분 방법'],
     [/(?:물건|자산)\s*(?:목록|보기|전체)|내\s*물건/, '/asset/assets/', '물건 목록'], [/(?:가계부|자산)\s*(?:보고서|리포트|분석)/, '/asset/reports/', '가계부·자산 보고서'],
@@ -261,7 +263,15 @@
     /* 계획서(Project) */
     [/(?:모든|전체)\s*계획|계획\s*목록|끝난\s*계획|보관한\s*계획/, 'project:hub', '계획 목록'], [/계획\s*(?:보고서|리포트)/, 'project:report', '계획 보고서'], [/계획서?\s*설정/, 'project:set', '계획서 설정']
   ];
-  var NAV_VERB = /누가|열기|열어|보기|보여|가기|가\s*줘|이동|설정|관리|화면|페이지|어디|어떻게|하는\s*법|방법|하려면|하고\s*싶|켜기|끄기|켜\s*줘|꺼\s*줘|확인|정하기|정할|바꾸고|변경|짜기|짜\s*줘|만들|추가|등록|초대|신청|계산|불러|내려|받기|보고서|목록/;
+  var NAV_VERB = /누가|꺼|그만|얼마|열기|열어|보기|보여|가기|가\s*줘|이동|설정|관리|화면|페이지|어디|어떻게|하는\s*법|방법|하려면|하고\s*싶|켜기|끄기|켜\s*줘|꺼\s*줘|확인|정하기|정할|바꾸고|변경|짜기|짜\s*줘|만들|추가|등록|초대|신청|계산|불러|내려|받기|보고서|목록/;
+  var BCAT = [['food', /식비|밥값|외식|식사/], ['cafe', /카페|간식|커피/], ['transport', /교통|차비|기름|주유|대중\s*교통/], ['housing', /주거|관리비|월세|공과금/], ['living', /생활\s*용품|생필품|생활비/],
+    ['health', /의료|병원|건강|약값/], ['education', /교육|학원|공부/], ['leisure', /문화|여가|취미|여행|영화|구독/], ['beauty', /의류|옷|미용|화장품/], ['event', /경조사/], ['pet', /반려\s*동물|펫|강아지|고양이/], ['etc', /기타/]];
+  var BCAT_KO = { food: '식비', cafe: '카페·간식', transport: '교통', housing: '주거·관리', living: '생활용품', health: '의료·건강', education: '교육', leisure: '문화·여가', beauty: '의류·미용', event: '경조사', pet: '반려동물', etc: '기타' };
+  function budgetHit(t, amt) {   /* 「식비 예산 30만원」(2026-11-17): 그 분류의 한 달 예산 칸을 채운 채 예산 정하기를 엽니다(저장은 이용자가 누름) */
+    if (!/예산/.test(t) || !amt || /남|얼마|썼|확인|보기/.test(t)) return null;
+    var c = BCAT.filter(function (x) { return x[1].test(t.replace(/예산/g, '')); })[0]; if (!c) return null;
+    return { svc: 'nav', href: '/asset/book/?budget=1&cat=' + c[0] + '&amt=' + amt, conf: 3, t: t, scrname: '가계부 예산', label: '가계부 · ' + BCAT_KO[c[0]] + ' 한 달 예산 ' + amt.toLocaleString('ko-KR') + '원으로 정하기' };
+  }
   function screenHit(t0, raw) {
     var t = t0 + ' ' + (raw || '');   /* 고쳐 읽기 전 원문도 함께 봅니다(「누가」를 「나가」로 고쳐 읽는 경우 등) */
     if (/\d/.test(t0.replace(/2\s*단계|\d{1,2}\s*월\s*\d{1,2}\s*일/g, '')) && !/설정|목표|예산/.test(t0)) return null;   /* 금액·숫자가 있으면 기록 적기 쪽 */
@@ -298,8 +308,10 @@
     var op = (REC_OP.filter(function (o) { return o[1].test(rest); })[0] || ops[0])[0];
     if (x.s !== 'asset' && op === 'dispose') op = 'edit';
     if (x.s !== 'cal' && op === 'move') op = 'edit';
+    if (op === 'done' && x.s !== 'ptask') return null;   /* 「완료·했음」은 계획의 할 일에만 */
     if (op === 'add' && (x.s === 'envelope' || x.s === 'project' || x.t === 'cat' || /\d/.test(rest))) return null;   /* 새 금액·새 기록은 평소처럼 새로 적기로(덧붙이기가 아님) */
     var lab = '「' + x.n + '」 ' + (x.k ? x.k + ' · ' : '') + REC_OPL[op], o = { conf: 3, t: t, label: lab, recop: op, recid: x.id, recname: x.n };
+    if (x.s === 'ptask') { if (op === 'dispose' || op === 'move') op = 'edit'; o.svc = 'project'; o.act = 'rec'; o.recop = op === 'done' ? 'done' : op; o.recid = x.proj; o.rectask = x.id; o.label = '「' + x.n + '」 할 일 · ' + REC_OPL[o.recop]; return o; }
     var day = recDay(t); if (day) o.recday = day;
     if (x.s === 'book' && day && x.all) { var hitD = x.all.filter(function (e) { return e.d === day; })[0]; if (hitD) { x = Object.assign({}, x, { id: hitD.id }); o.recid = hitD.id; o.label = o.label.replace('」 ', '」 ' + day.slice(5).replace('-', '/') + ' '); } }
     if (x.s === 'book') { o.svc = 'nav'; o.href = op === 'view' ? '/asset/book/' : '/asset/book/?edit=' + encodeURIComponent(x.id); if (op === 'dispose') o.label = '「' + x.n + '」 가계부 · 고치기'; return o; }
@@ -423,6 +435,7 @@
     }
     /* 내 기록 + 할 일(처분·고치기·지우기·덧붙이기·보기): 그 기록의 그 화면으로 */
     if (!(o && o.fresh)) { var RH = recHit(t); if (RH) { RH.t = raw; RH.fixed = f.notes; return { top: RH, list: [RH], ambiguous: false, fixed: f.notes }; } }
+    { var BH = budgetHit(t, amt); if (BH) { BH.t = raw; BH.fixed = f.notes; return { top: BH, list: [BH], ambiguous: false, fixed: f.notes }; } }
     { var SH = screenHit(t, String(raw || '')); if (SH) { SH.t = raw; SH.fixed = f.notes; return { top: SH, list: [SH], ambiguous: false, fixed: f.notes }; } }
     var P = pastDay(t); if (P) W = null;
     var R = recur(t);

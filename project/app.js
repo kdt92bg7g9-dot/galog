@@ -286,13 +286,17 @@
     });
   }
   /* 홈 한 줄 「(계획 이름) 고치기·열기·지우기」(2026-11-16): 그 계획을 열고, 고치기는 「계획 고치기」 창까지(지우기는 열린 화면의 단추로) */
-  window.DS_REC_OPEN = function (op, id) {
+  window.DS_REC_OPEN = function (op, id, qa) {
     var n = 0;
     (function w() {
       var p = (S.P || []).length ? byId(id) : null;
       if (!p) { if (++n < 60) return setTimeout(w, 150); return; }
       S.cur = p.id; S.tab = 'dash'; S.sub = 'task'; render(); window.scrollTo(0, 0);
-      if (op === 'edit') editProj(p);
+      if (op === 'edit' && !(qa && qa.rectask)) editProj(p);
+      if (qa && qa.rectask) {   /* 할 일 하나(2026-11-17): 그 줄로 가서 눈에 띄게 — 완료는 왼쪽 네모, 지우기는 휴지통을 이용자가 누름 */
+        setTimeout(function () { var b = root().querySelector('[data-id="' + qa.rectask + '"]'); var li = b && b.closest('li'); if (!li) return; try { li.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} li.style.outline = '2px solid var(--u-acc)'; li.style.borderRadius = '10px'; setTimeout(function () { li.style.outline = ''; }, 4000);
+          toast(op === 'done' ? '「' + (qa.recname || '') + '」 왼쪽 네모를 누르면 마친 할 일이 됩니다' : op === 'del' ? '「' + (qa.recname || '') + '」 오른쪽 지우기를 누르시길 바랍니다' : '「' + (qa.recname || '') + '」 할 일입니다'); }, 120);
+      }
       if (op === 'add') { var i = root().querySelector('[data-form="task"] input[name="t"]'); if (i) try { i.focus(); } catch (e) {} }
     })();
     return true;

@@ -275,5 +275,8 @@
  "요일이 기한인 할 일": "-due to-dos",
  "기한 안에 마친 할 일": "To-dos finished on time",
  "할 일이 더 쌓이면 어떤 할 일을 기한 안에 마쳤는지 비교해 보여 드립니다.": "As more to-dos pile up, we'll compare which ones were finished on time.",
- "참고용 비교입니다. 기기에서만 계산합니다.": "A comparison for reference only. Calculated on your device only."
+ "참고용 비교입니다. 기기에서만 계산합니다.": "A comparison for reference only. Calculated on your device only.",
+ "」 왼쪽 네모를 누르면 마친 할 일이 됩니다": "” — tap the box on the left to mark it done",
+ "」 오른쪽 지우기를 누르시길 바랍니다": "” — tap Delete on the right",
+ "」 할 일입니다": "” to-do"
 }

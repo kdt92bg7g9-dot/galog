@@ -1,3 +1,8 @@
+## v3.53.64 — Set budgets and finish to-dos in one line (2026-11-17)
+
+- Type a category budget like “food budget $400” to fill in that monthly limit.
+- Type a to-do from Plans followed by “done” to jump straight to it.
+
 ## v3.53.63 — Open any screen in one line · Move calendar events (2026-11-17)
 
 - Type a feature name like “budget limits”, “résumé view codes” or “change password” to go straight to that screen.
