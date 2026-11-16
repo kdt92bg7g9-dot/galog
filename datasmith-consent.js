@@ -62,7 +62,7 @@
   function show() {
     css();
     var mk = !!(prev && prev.marketing);
-    var dt = new Date(EFF), effTxt = dt.getFullYear() + '년 ' + (dt.getMonth() + 1) + '월 ' + dt.getDate() + '일';
+    var dt = new Date(EFF), effTxt = (function (d) { return /^\/en(\/|$)/.test(location.pathname) ? d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; })(dt);
     root = document.createElement('div'); root.id = 'ds-cs'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-labelledby', 'ds-cs-h');
     root.innerHTML = '<div class="bx"><h2 id="ds-cs-h">이용약관과 개인정보 처리방침이 바뀝니다</h2>'
       + '<p class="sub">' + effTxt + '부터 적용됩니다. ' + (locked ? '계속 이용하려면 아래 내용에 동의해 주시길 바랍니다.' : '미리 확인하고 동의해 주시길 바랍니다.') + '</p>'
@@ -92,7 +92,7 @@
   function close() { if (root) { root.remove(); root = null; } window.__dsCs = 'done'; }
   function mktAsk() {
     css();
-    var d = new Date(Date.parse(prev.marketing_at)), dTxt = d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+    var d = new Date(Date.parse(prev.marketing_at)), dTxt = (function (d) { return /^\/en(\/|$)/.test(location.pathname) ? d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; })(d);
     root = document.createElement('div'); root.id = 'ds-cs'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-labelledby', 'ds-cs-h');
     root.innerHTML = '<div class="bx"><h2 id="ds-cs-h">마케팅 정보 수신, 계속 받으시겠습니까?</h2>'
       + '<p class="sub">' + dTxt + '에 새 기능·이벤트 소식(광고성 정보) 수신에 동의하셨습니다. 법에 따라 2년마다 계속 받으실지 여쭤봅니다.</p>'
