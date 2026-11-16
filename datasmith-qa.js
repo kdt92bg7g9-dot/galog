@@ -281,6 +281,16 @@
     /* 화면 열기: 「가계부 열기」「운동 보기」「알림 설정」 같은 이동 명령 */
     var NAV = [[/가계부|자산/, '/asset/', '가계부'], [/반려동물|펫/, '/pet/', '반려동물'], [/이력서/, '/cv/', '이력서'], [/운동/, '/workout/', '운동'], [/경조사/, '/envelope/', '경조사'], [/사업|매출\s*장부|손익/, '/business/', '사업'],
       [/다이어리|일기장/, '/diary/', '다이어리'], [/메모지|메모판|포스트잇/, '/diary/?tab=memo', '메모판'], [/프로젝트|큰\s*계획/, '/project/', '계획서'], [/공방/, '/workshop/', '내 공방'], [/커뮤니티/, '/community/', '커뮤니티'], [/알림\s*설정/, '/account.html#notif', '알림 설정'], [/플랜|구독|요금/, '/account.html#plans', '플랜'], [/내\s*계정|설정/, '/account.html', '내 계정']];
+    /* 서비스 이름만 적으면(「계획서」「가계부」「반려동물 바로 가기」) 그 서비스 바로 가기 — 메모지보다 먼저(2026-11-16 대표 지시) */
+    var nm0 = t.trim(), nmV = /\s*(바로\s*가기|새로\s*쓰기|쓰기|만들기|작성하기|작성|시작하기|열어\s*줘|보여\s*줘|들어가기|들어가|열기|열어|가기|가자|보기|켜\s*줘|이동|화면)\s*$/;
+    for (var nk = 0; nk < 3 && nmV.test(nm0); nk++) nm0 = nm0.replace(nmV, '');
+    nm0 = nm0.replace(/\s+/g, '');
+    var NAME1 = [[/^(가계부|자산|asset)$/i, '/asset/', '가계부'], [/^(반려동물|펫|pet)$/i, '/pet/', '반려동물'], [/^(이력서|cv)$/i, '/cv/', '이력서'], [/^(운동|workout)$/i, '/workout/', '운동'],
+      [/^(경조사|envelope)$/i, '/envelope/', '경조사'], [/^(매출[·.]?손익|매출|손익|사업|business)$/i, '/business/', '매출·손익'], [/^(다이어리|일기장)$/, '/diary/', '다이어리'], [/^(메모판|메모지|메모장|포스트잇)$/, '/diary/?tab=memo', '메모판'],
+      [/^(공방|내공방)$/, '/workshop/', '내 공방'], [/^커뮤니티$/, '/community/', '커뮤니티'], [/^(플랜|요금제)$/, '/account.html#plans', '플랜'], [/^(내계정|설정)$/, '/account.html', '내 계정']];
+    if (!/^\/en(\/|$)/.test((window.location && location.pathname) || '')) NAME1.push([/^(계획서|계획|프로젝트|project)$/i, '/project/', '계획서']);
+    var nm1 = nm0 && NAME1.filter(function (x) { return x[0].test(nm0) || x[0].test(nm0.replace(/(으로|로)$/, '')); })[0];
+    if (nm1) return { top: { svc: 'nav', href: nm1[1], conf: 2, t: raw, label: nm1[2] + ' 바로 가기', fixed: f.notes }, list: [], ambiguous: false, fixed: f.notes };
     if (/(열기|열어|열어\s*줘|가기|가자|보기|보여\s*줘|들어가|켜\s*줘|이동)\s*$/.test(t) && t.replace(/(열기|열어|열어\s*줘|가기|가자|보기|보여\s*줘|들어가|켜\s*줘|이동)\s*$/, '').trim().length <= 12) {
       var nv = NAV.filter(function (x) { return x[0].test(t); })[0];
       if (nv) return { top: { svc: 'nav', href: nv[1], conf: 2, t: raw, label: nv[2] + ' 화면 열기', fixed: f.notes }, list: [], ambiguous: false, fixed: f.notes };
