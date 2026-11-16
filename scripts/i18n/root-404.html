@@ -13,8 +13,13 @@
   var NAMES = /*__NAMES__*/;
   var p = location.pathname, q = location.search || '', h = location.hash || '', m;
   function go(u) { location.replace(u + q + h); }
-  var pref = 'kr';
-  try { if (localStorage.getItem('ds-lang') === 'en') pref = 'en'; } catch (e) {}
+  /* 언어: 사이트 안에서 이동 중이면 지금 보던 언어(ds-lang-last) → 직접 고른 언어(ds-lang-pick) → 브라우저 언어 */
+  var pref = null;
+  try { pref = localStorage.getItem('ds-lang-last') || localStorage.getItem('ds-lang-pick'); } catch (e) {}
+  if (pref !== 'kr' && pref !== 'en') {
+    var bl = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+    pref = !bl ? 'kr' : (/^ko\b/i.test(bl) ? 'kr' : 'en');
+  }
 
   m = p.match(/^\/(kr|en)(\/.*)?$/);
   if (!m) {

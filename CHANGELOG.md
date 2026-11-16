@@ -1,3 +1,7 @@
+## v3.53.2 — 브라우저 언어 따라가기 (2026-11-16)
+- 대표 지시: 위치·브라우저 언어에 따라 자동으로 한국어·영어. 첫 페이지는 KR/EN 을 직접 고른 값(ds-lang-pick)이 있으면 그것, 없으면 브라우저 첫 번째 언어(ko → /kr, 그 밖 → /en), 브라우저 언어를 알 수 없을 때만 시간대(Asia/Seoul → /kr). 위치(IP)는 외부 조회가 필요해 쓰지 않음(운영 원칙 1·개인정보).
+- 페이지가 열릴 때마다 저장하던 ds-lang 을 ds-lang-last(사이트 안 이동용)로 바꿔, 영어판을 한 번 봤다고 다음에도 영어로 고정되지 않게. 옛 주소(404)는 지금 보던 언어 → 고른 언어 → 브라우저 언어 순.
+
 ## v3.53.1 — 영어판 홈 번역 (2026-11-16)
 - 대표 제보(영어판 홈에 한국어가 섞여 보임): datasmith-os.js·datasmith-ws-home.js·datasmith-qa.js(화면 글만, 엔진 낱말은 「=」로 그대로)·datasmith-engage.js·datasmith-chal.js·datasmith-cross.js·datasmith-nudge.js 번역. 남은 조각 약 22,500.
 - 번역표: 「=」(코드가 쓰는 값)는 파일별 칸에만 두고 다른 파일로 빌려 가지 않게(build-locales·batch).

@@ -7,13 +7,19 @@
 <link rel="alternate" hreflang="en" href="https://datasmith.co.kr/en/">
 <link rel="alternate" hreflang="x-default" href="https://datasmith.co.kr/en/">
 <script>
-/* 첫 페이지: 고른 언어(없으면 브라우저 언어)로 보냅니다. 주소 뒤의 ?…·#… 는 그대로 넘깁니다(로그인 확인 메일 등). */
+/* 첫 페이지(2026-11-16 대표 지시): KR/EN 을 직접 고른 적이 있으면 그 언어, 아니면 브라우저 언어 설정을 따릅니다.
+   브라우저 언어를 알 수 없을 때만 기기 시간대(대한민국)로 정합니다. 주소 뒤의 ?…·#… 는 그대로 넘깁니다(로그인 확인 메일 등). */
 (function () {
   var lang = null;
-  try { lang = localStorage.getItem('ds-lang'); } catch (e) {}
+  try {
+    lang = localStorage.getItem('ds-lang-pick');
+    /* 사이트 안의 「홈」 링크로 왔으면 지금 보던 언어 그대로 */
+    if (!lang && document.referrer && document.referrer.indexOf(location.origin + '/') === 0) lang = localStorage.getItem('ds-lang-last');
+  } catch (e) {}
   if (lang !== 'kr' && lang !== 'en') {
-    var ls = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || '']);
-    lang = ls.some(function (l) { return /^ko\b/i.test(l || ''); }) ? 'kr' : 'en';
+    var ls = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || '']).filter(Boolean);
+    if (ls.length) lang = /^ko\b/i.test(ls[0]) ? 'kr' : 'en';
+    else { var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {} lang = /^Asia\/Seoul$/.test(tz) ? 'kr' : 'en'; }
   }
   location.replace('/' + lang + '/' + location.search + location.hash);
 })();

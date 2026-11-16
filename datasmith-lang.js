@@ -1,7 +1,7 @@
 /* DATASMITH 언어 전환 KR / EN (2026-11-16)
  *  - 지금 화면이 어느 언어판인지(window.DS_LANG = 'kr' | 'en') 알려 줍니다. 원본(주소에 /kr·/en 없음)은 'kr'.
  *  - [data-ds-lang-to="kr|en"] 를 누르면 같은 화면의 다른 언어판으로 갑니다(주소 뒤 ?…·#… 유지).
- *  - 고른 언어는 기기에 기억(ds-lang) — 첫 페이지·옛 주소가 이 언어로 보냅니다.
+ *  - KR/EN 을 직접 누른 경우만 기기에 기억(ds-lang-pick). 그 전에는 브라우저 언어를 따릅니다(2026-11-16 대표 지시).
  * 이용자 데이터와 무관합니다. */
 (function () {
   if (window.DS_LANG_READY) return; window.DS_LANG_READY = 1;
@@ -10,7 +10,7 @@
   window.DS_LANG = cur;
   window.DS_switchLang = function (to) {
     if (to !== 'kr' && to !== 'en') return;
-    try { localStorage.setItem('ds-lang', to); } catch (e) {}
+    try { localStorage.setItem('ds-lang-pick', to); localStorage.setItem('ds-lang-last', to); } catch (e) {}
     if (to === cur) return;
     var rest = location.pathname.replace(/^\/(kr|en)(?=\/|$)/, '') || '/';
     location.href = '/' + to + rest + location.search + location.hash;

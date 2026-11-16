@@ -70,7 +70,7 @@ const assetRoutes = fs.existsSync(path.join(KR, 'asset')) ? fs.readdirSync(path.
  *  - HTML 속성(href·src·action …): 모든 사이트 주소 → /kr/… (눌렀을 때 바로 그 언어로)
  *  - JS·CSS·인라인 스크립트: 파일 주소(.js·.css·.png·.json …)만 → /kr/… (불러오는 파일이 그 언어판이 되도록)
  *    '/pet/' 같은 화면 주소 문자열은 그대로 둡니다 — 코드가 주소를 비교하는 데 쓰기 때문.
- *    그 주소로 이동하면 맨 위 404 페이지가 마지막으로 쓴 언어(ds-lang)로 곧바로 보냅니다.
+ *    그 주소로 이동하면 맨 위 404 페이지가 지금 보던 언어(ds-lang-last)로 곧바로 보냅니다.
  *  - Asset(Next.js) 빌드물: 앱 기준 주소(/asset)까지 모두 → /kr/asset (앱 안 경로 이름과 겹치는 것은 제외) */
 const FILE_EXT = /\.(js|mjs|css|png|svg|ico|json|webmanifest|jpe?g|webp|gif|mp4|webm|woff2?|ttf|txt|xml|md|pdf|wasm|traineddata(\.gz)?)$/i;
 function pathRe(names) {
@@ -188,10 +188,10 @@ for (const [lang, dir] of [['kr', KR], ['en', EN]]) {
     const urlPath = '/' + rel.replace(/(^|\/)index\.html$/, '$1');
     let s = fs.readFileSync(f, 'utf8');
     let t = s.replace(/<html\b([^>]*)>/i, (m, a) => /data-ds-lang=/.test(a) ? m : '<html' + a + ' data-ds-lang="' + lang + '">');
-    const head = '<script>try{localStorage.setItem("ds-lang","' + lang + '")}catch(e){}</script>'
+    const head = '<script>try{localStorage.setItem("ds-lang-last","' + lang + '")}catch(e){}</script>'
       + '<link rel="alternate" hreflang="ko" href="https://datasmith.co.kr/kr' + urlPath + '">'
       + '<link rel="alternate" hreflang="en" href="https://datasmith.co.kr/en' + urlPath + '">';
-    if (!/ds-lang"/.test(t)) t = t.replace(/<head\b[^>]*>/i, m => m + head);
+    if (!/ds-lang-last"/.test(t)) t = t.replace(/<head\b[^>]*>/i, m => m + head);
     // 번역 중(--loose)인 영어판: 화면 아래에 작은 안내(닫으면 이 기기에서 다시 안 보임)
     if (lang === 'en' && !STRICT && !/id="ds-tr-note"/.test(t)) t = t.replace(/<\/body>/i, NOTE + '</body>');
     if (t !== s) fs.writeFileSync(f, t);
