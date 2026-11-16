@@ -5,10 +5,10 @@
 (function () {
   'use strict';
   if (window.DS_ENGAGE) return;
-  var P = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''), M = { 'asset': 'asset', 'pet': 'pet', 'cv': 'cv', 'workout': 'workout', 'business': 'business', 'envelope': 'envelope' };
+  var P = location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''), M = { 'asset': 'asset', 'pet': 'pet', 'cv': 'cv', 'workout': 'workout', 'business': 'business', 'envelope': 'envelope', 'project': 'project' };
   var SVC = null, k; for (k in M) if (P.indexOf('/' + k + '/') === 0) SVC = M[k];
   if (!SVC) return;
-  var NAME = { asset: '가계부 (Asset)', pet: '반려동물 (Pet)', cv: '이력서 (CV)', workout: '운동 (Workout)', business: '매출·손익 (Business)', envelope: '경조사 (Envelope)' }[SVC];
+  var NAME = { asset: '가계부 (Asset)', pet: '반려동물 (Pet)', cv: '이력서 (CV)', workout: '운동 (Workout)', business: '매출·손익 (Business)', envelope: '경조사 (Envelope)', project: '계획서 (Project)' }[SVC];
   var VAPID = 'BHB0raJJKss_mwywRSTJrTFRQUX_LY1vbKGlwRgOoPavLgAm6JIw__MIF3Ttb-YVkwAEBJIfNkis9u8xOxWY5J4';
   var sb = null, uid = null, S = null, CR = null, RS = null, chip = null, sheet = null;
   function ls(g, key, v) { try { if (g) return localStorage.getItem(key); localStorage.setItem(key, v); } catch (e) {} return null; }
@@ -296,6 +296,6 @@
     try { if (NEWBIE) watchHub(); } catch (e) {}
     if (window.__dsWriteAt) mark();
   }
-  window.DS_ENGAGE = { open: function () { if (S) open(); } };
+  window.DS_ENGAGE = { open: function () { if (S) open(); } , project: ['할 일 하나', '이번 계획에서 할 일 하나만 적으면 됩니다.', null] };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

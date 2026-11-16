@@ -13,8 +13,10 @@
     ['cv', '이력서', ['첫 이력 한 줄', '경력 정리꾼', '이력의 조각가', '커리어 기록가', '백 줄 이력', '경력의 연대기', '천 줄의 자서전']],
     ['workout', '운동', ['첫 땀방울', '열 번의 숨', '근육 일지', '땀의 기록가', '백 번의 운동', '강철 일지', '천 번의 단련']],
     ['envelope', '경조사', ['첫 마음 기록', '정 많은 사람', '경조사 수첩', '마음 장부 작가', '백 번의 마음', '인연의 기록가', '천 개의 인연']],
-    ['business', '매출·손익', ['첫 매출 기록', '장사 열 줄', '가게 일지', '손익 계산꾼', '백 줄 매출부', '사장님의 장부', '천 줄의 경영 일지']]
+    ['business', '매출·손익', ['첫 매출 기록', '장사 열 줄', '가게 일지', '손익 계산꾼', '백 줄 매출부', '사장님의 장부', '천 줄의 경영 일지']],
+    ['project', '계획서', ['첫 계획 한 줄', '준비 열 줄', '차근차근 준비꾼', '계획 정리가', '백 줄 계획서', '큰일 해결사', '천 줄의 계획서']]   /* 2026-11-16, sql/1182 */
   ];
+  if (typeof location !== 'undefined' && /^\/en(\/|$)/.test(location.pathname)) SV = SV.filter(function (x) { return x[0] !== 'project'; });   /* 영어판에는 계획서가 없음 */
   var STEPS = [1, 10, 30, 50, 100, 300, 1000], TIER = [1, 1, 2, 2, 3, 4, 5];
   var L = [];
   SV.forEach(function (s) { STEPS.forEach(function (n, i) { L.push(['s_' + s[0] + '_' + n, s[2][i], 'svc_' + s[0], n, s[1], TIER[i]]); }); });
@@ -41,7 +43,7 @@
   [['any7', '일주일 도전 완주', 2], ['pet7', '이레 돌봄 완주', 2], ['workout14', '두 주 단련 완주', 2], ['asset30', '한 달 장부 완주', 4], ['business30', '한 달 장사 일지 완주', 4], ['any30', '한 달 도전 완주', 4]].forEach(function (x) { add('t_chal_' + x[0], x[1], 'chal_' + x[0], 1, '도전', x[2]); });
   [[10, '동네 산책', 1], [50, '마실 고수', 3], [100, '온 동네 손님', 4]].forEach(function (x) { add('t_visited_' + x[0], x[1], 'visited', x[0], '이웃', x[2]); });
   var BY = {}; L.forEach(function (t) { BY[t[0]] = { k: t[0], n: t[1], st: t[2], t: t[3], g: t[4], tier: t[5] }; });
-  var GROUPS = ['가계부', '반려동물', '이력서', '운동', '경조사', '매출·손익', '모든 기록', '고루 기록', '꾸준함', '공방', '이웃'];
+  var GROUPS = ['가계부', '반려동물', '이력서', '운동', '경조사', '매출·손익'].concat(SV.some(function (x) { return x[0] === 'project'; }) ? ['계획서'] : []).concat(['모든 기록', '고루 기록', '꾸준함', '공방', '이웃']);
   root.WS_TITLES = { LIST: L.map(function (t) { return BY[t[0]]; }), BY: BY, GROUPS: GROUPS };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.WS_TITLES;
 })(typeof window !== 'undefined' ? window : this);

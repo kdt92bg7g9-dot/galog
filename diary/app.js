@@ -7,8 +7,8 @@
   'use strict';
   var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co';
   var SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
-  var SVC = { asset: ['가계부', '/asset/'], pet: ['반려동물', '/pet/'], cv: ['이력서', '/cv/#/admin'], workout: ['운동', '/workout/'], envelope: ['경조사', '/envelope/'], business: ['매출·손익', '/business/'] };
-  var ORDER = ['asset', 'pet', 'cv', 'workout', 'envelope', 'business'];
+  var SVC = { asset: ['가계부', '/asset/'], pet: ['반려동물', '/pet/'], cv: ['이력서', '/cv/#/admin'], workout: ['운동', '/workout/'], envelope: ['경조사', '/envelope/'], business: ['매출·손익', '/business/'], project: ['계획서', '/project/'] };
+  var ORDER = ['asset', 'pet', 'cv', 'workout', 'envelope', 'business', 'project'];
   var MOOD = [[1, '힘듦', '#7A8CA8'], [2, '지침', '#9FB4C9'], [3, '보통', '#C9C4B4'], [4, '좋음', '#E8C46A'], [5, '아주 좋음', '#E89A5A']];
   var COLS = [['y', '노랑'], ['p', '분홍'], ['b', '하늘'], ['g', '연두'], ['o', '주황']];
   var DOW = ['일', '월', '화', '수', '목', '금', '토'];

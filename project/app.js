@@ -222,7 +222,7 @@
   }
 
   /* ---------- 동작 ---------- */
-  function run(q, ok) { if (S.busy) return Promise.resolve(); S.busy = true; return Promise.resolve(q).then(function (r) { S.busy = false; if (r && r.error) throw r.error; return ok ? ok(r) : r; }).catch(function (e) { S.busy = false; toast(errMsg(e), true); }); }
+  function run(q, ok) { if (S.busy) return Promise.resolve(); S.busy = true; return Promise.resolve(q).then(function (r) { S.busy = false; if (r && r.error) throw r.error; try { window.dispatchEvent(new Event('ds:write')); } catch (e) {}   /* 기록한 날·기록 수(sql/1182) — 내용은 보내지 않고 「계획서에 적었다」만 */ return ok ? ok(r) : r; }).catch(function (e) { S.busy = false; toast(errMsg(e), true); }); }
   function reload() { return loadAll().then(render).catch(fail); }
   function create(f) {
     var k = S.tpl || 'etc', title = String(f.title.value || '').trim().slice(0, 60); if (!title) return toast('이름을 적어 주시길 바랍니다', true);

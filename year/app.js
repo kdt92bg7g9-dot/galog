@@ -7,7 +7,7 @@
   var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co';
   var SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
   var SV = [['asset', '가계부', '#8FBFE3'], ['pet', '반려동물', '#7FD1B9'], ['cv', '이력서', '#C0CE7A'], ['workout', '운동', '#F0A58F'], ['envelope', '경조사', '#D79AAE'], ['business', '매출·손익', '#E8B04B']];
-  var NM = {}; SV.forEach(function (s) { NM[s[0]] = s[1]; });
+  var NM = { project: '계획서' }; SV.forEach(function (s) { NM[s[0]] = s[1]; });
   var S = { sb: null, y: new Date().getFullYear(), W: null, img: null };
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }

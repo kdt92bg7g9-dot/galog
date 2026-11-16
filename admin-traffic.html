@@ -74,9 +74,9 @@ var sb=supabase.createClient('https://rnyfvhttbqkuaixotloc.supabase.co','sb_publ
 var $=function(i){return document.getElementById(i)};
 if(location.hash==='#embed')document.body.classList.add('embed');
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-var NAME={home:'홈',asset:'Asset',pet:'Pet',cv:'CV',workout:'Workout',envelope:'Envelope',business:'Business',community:'커뮤니티',platform:'로그인·계정 등'};
-var COL={home:'#F4F3EF',asset:'#8FBFE3',pet:'#7FD1B9',cv:'#C0CE7A',workout:'#F0A58F',envelope:'#E3C98F',business:'#B9A6F0',community:'#F0A5D0',platform:'#8E8D8A'};
-var ORDER=['home','asset','pet','cv','workout','envelope','business','community','platform'];
+var NAME={home:'홈',asset:'Asset',pet:'Pet',cv:'CV',workout:'Workout',envelope:'Envelope',business:'Business',project:'Project',community:'커뮤니티',platform:'로그인·계정 등'};
+var COL={home:'#F4F3EF',asset:'#8FBFE3',pet:'#7FD1B9',cv:'#C0CE7A',workout:'#F0A58F',envelope:'#E3C98F',business:'#B9A6F0',project:'#9AA6F2',community:'#F0A5D0',platform:'#8E8D8A'};
+var ORDER=['home','asset','pet','cv','workout','envelope','business','project','community','platform'];
 var DOW=['일','월','화','수','목','금','토'];
 function nm(s){return NAME[s]||s}
 function num(n){return (+n||0).toLocaleString('ko-KR')}
