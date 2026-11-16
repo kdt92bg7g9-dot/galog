@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob:; media-src 'self'; connect-src 'self' https://rnyfvhttbqkuaixotloc.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>DATASMITH — 흩어진 일상의 기록을, 더욱 즐겁게, 단 한 줄로</title>
@@ -805,4 +805,5 @@ html.wi-on body>*:not(#wi){visibility:hidden}
 <script src="/datasmith-inapp.js?v=e1b1509589" defer></script>
 <script src="/datasmith-touch.js?v=bdeb07cff2" defer></script>
 <script>(function(){var el=document.getElementById('slash');if(!el)return;try{new IntersectionObserver(function(es){es.forEach(function(e){el.classList.toggle('on',e.isIntersecting)})},{threshold:.3}).observe(el)}catch(e){el.classList.add('on')}})();</script>
+<script src="/ds-traffic.js?v=16fc51a356" defer></script>   <!-- v3.50.4 서비스 소개(첫 화면)도 방문·이탈을 숫자로만 셉니다(이탈 구간 분석, 대표 지시) -->
 </body></html>

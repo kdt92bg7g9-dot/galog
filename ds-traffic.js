@@ -39,7 +39,8 @@
         var t = el && String(el.textContent || '').replace(/\s+/g, ' ').trim();
         if (t) return t.slice(0, 14);
       } catch (e) {}
-      var hs = String(location.hash || '').replace(/^#\/?/, '').split('?')[0].replace(/[^A-Za-z0-9가-힣_\/-]/g, '').slice(0, 24);
+      var hs0 = String(location.hash || ''); if (/access_token|refresh_token|token=|code=|error=/.test(hs0)) hs0 = '';   /* 로그인 처리 주소의 값은 남기지 않음(v3.50.4) */
+      var hs = hs0.replace(/^#\/?/, '').split('?')[0].replace(/[^A-Za-z0-9가-힣_\/-]/g, '').slice(0, 24);
       return hs;
     }
     /* 최고관리자 방문은 세지 않게(2026-11-13 고침): 로그인해 있으면 그 로그인 정보로 보내 서버가 최고관리자인지 확인합니다.

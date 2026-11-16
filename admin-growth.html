@@ -166,7 +166,7 @@ async function loadChurn(){
   $('ch-recent').innerHTML=(d.recent||[]).length?(d.recent||[]).map(function(x){return '<tr><td>'+esc(x.email)+'</td><td>'+esc(kst(x.deleted_at))+'</td><td>'+esc(kst(x.purge_at))+' 이후 새벽</td></tr>'}).join(''):'<tr><td colspan="3" class="sub">최근 7일 안에 탈퇴한 계정이 없습니다</td></tr>';
   $('ch-msg').textContent=(d.overdue>0?'주의: 7일이 지났는데 아직 남아 있는 탈퇴자 이메일이 '+d.overdue+'건 있습니다. 다음 새벽 자동 삭제 때 지워집니다. ':'7일이 지난 탈퇴자 이메일은 남아 있지 않습니다. ')+(d.purge_job?'자동 삭제 예약이 켜져 있습니다(매일 새벽 3시 23분).':'자동 삭제 예약이 꺼져 있습니다 — 확인이 필요합니다.');
 }
-var WHYN={none:'말하고 싶지 않음',feature:'필요한 기능이 없음',hard:'쓰는 방법이 어려움',idle:'자주 쓰지 않게 됨',other_app:'다른 방법으로 기록',bug:'오류·느림',price:'요금·플랜 부담',privacy:'개인정보 걱정',noti:'알림이 많음',rejoin:'새 계정으로 다시 가입',etc:'기타'};
+var WHYN={feature:'필요한 기능이 없음',hard:'쓰는 방법이 어려움',idle:'자주 쓰지 않게 됨',other_app:'다른 방법으로 기록',bug:'오류·느림',price:'요금·플랜 부담',privacy:'개인정보 걱정',noti:'알림이 많음',rejoin:'새 계정으로 다시 가입',etc:'기타'};
 async function loadWhy(){
   var r=await sb.rpc('admin_withdrawal_reasons',{p_days:+$('d').value});
   if(r.error){$('ch-why').innerHTML='<p class="sub">탈퇴 이유를 불러오지 못했습니다 — SQL 1159 실행 전이면 실행 뒤에 보입니다.</p>';$('ch-note').innerHTML='';return}
