@@ -73,7 +73,7 @@
   /* ---------- 틀 ---------- */
   var TABS = [['dash', '대시보드'], ['hub', '관리'], ['report', '보고서'], ['set', '설정']];   /* 입력 화면(prep)은 떠 있는 ＋ 로만 엽니다(공통 규칙) */
   function head() {
-    return '<div class="head"><div class="grow"><div class="tag">Project</div><h1>계획</h1><p class="sub">여행·이사·결혼 준비처럼 오래 걸리는 계획을 한곳에서 챙깁니다</p></div></div>'
+    return '<div class="head"><div class="grow"><div class="tag">Project</div><h1>계획서</h1><p class="sub">여행·이사·결혼 준비처럼 오래 걸리는 계획을 한곳에서 챙깁니다</p></div></div>'
       + '<div class="tabs" role="tablist">' + TABS.map(function (t) { return '<button role="tab" aria-selected="' + (S.tab === t[0]) + '" data-act="tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
   }
   function bar(p, lab) { return '<span class="pj-bar" role="progressbar" aria-label="' + esc(lab) + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + p + '"><u style="width:' + Math.max(2, Math.min(100, p)) + '%"></u></span>'; }

@@ -8,7 +8,7 @@
   if (window.__DS_FB__) return; window.__DS_FB__ = true;
   var m = /^\/(asset|pet|cv|workout|business|envelope|project)(\/|$)/.exec(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')); if (!m) return;
   var SVC = m[1];
-  var NAME = { asset: '가계부 (Asset)', pet: '반려동물 (Pet)', cv: '이력서 (CV)', workout: '운동 (Workout)', business: '매출·손익 (Business)', envelope: '경조사 (Envelope)', project: '계획 (Project)' }[m[1]];
+  var NAME = { asset: '가계부 (Asset)', pet: '반려동물 (Pet)', cv: '이력서 (CV)', workout: '운동 (Workout)', business: '매출·손익 (Business)', envelope: '경조사 (Envelope)', project: '계획서 (Project)' }[m[1]];
   var VKEY = 'ds.fb.v.' + SVC, TKEY = 'ds.fb.t.' + SVC, SKEY = 'ds.fb.s.' + SVC;
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
   function ss(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) {} return null; }

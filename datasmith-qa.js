@@ -192,7 +192,7 @@
   var INC = [['salary', /월급|급여/], ['allowance', /용돈/], ['finance', /이자|배당/], ['side', /부수입|알바|입금|받음|들어옴/]];
   var CAT = [['pet', /동물병원|애견|반려|사료|펫\s*(용품|샵)|강아지\s*(옷|간식|미용)|고양이\s*(모래|간식)/], ['cafe', /커피|카페|라떼|아메리카노|빵|디저트|간식|음료|케이크|아이스크림/], ['food', /점심|저녁|아침|식사|밥|배달|마트|장보기|외식|치킨|피자|편의점|분식|김밥|라면|도시락|식당|회식|술|맥주|반찬|과일|고기|식비/], ['transport', /택시|버스|지하철|기차|주유|주차|교통|톨게이트|기름|고속도로|대리\s*운전|킥보드/], ['health', /병원|약국|약값|치과|한의원|진료|검진|안과|피부과|영양제/],
     ['leisure', /영화|공연|여행|게임|숙소|호텔|노래방|전시|캠핑|구독|헬스장|운동\s*등록|PT\s*등록/i], ['beauty', /옷|미용|화장품|헤어|네일|신발|가방/], ['housing', /관리비|월세|전기|가스|수도|통신|휴대폰|핸드폰|인터넷|요금|보험료/], ['living', /생활|휴지|세제|생필품|세탁|수리|청소/], ['education', /학원|강의|책|교재|수강/], ['event', /축의|부의|조의|선물/]];
-  var SVC_KO = { undo: '방금 기록', cal: '캘린더', diary: '다이어리', nav: '화면', asset: '가계부', pet: '반려동물', cv: '이력서', workout: '운동', envelope: '경조사', business: '사업', memo: '메모지', project: '계획' };
+  var SVC_KO = { undo: '방금 기록', cal: '캘린더', diary: '다이어리', nav: '화면', asset: '가계부', pet: '반려동물', cv: '이력서', workout: '운동', envelope: '경조사', business: '사업', memo: '메모지', project: '계획서' };
 
   function hhmm(d) { return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
   function calCand(W, title, raw, notes, conf) {
@@ -278,7 +278,7 @@
     }
     /* 화면 열기: 「가계부 열기」「운동 보기」「알림 설정」 같은 이동 명령 */
     var NAV = [[/가계부|자산/, '/asset/', '가계부'], [/반려동물|펫/, '/pet/', '반려동물'], [/이력서/, '/cv/', '이력서'], [/운동/, '/workout/', '운동'], [/경조사/, '/envelope/', '경조사'], [/사업|매출\s*장부|손익/, '/business/', '사업'],
-      [/다이어리|일기장/, '/diary/', '다이어리'], [/메모지|메모판|포스트잇/, '/diary/?tab=memo', '메모판'], [/프로젝트|큰\s*계획/, '/project/', '계획'], [/공방/, '/workshop/', '내 공방'], [/커뮤니티/, '/community/', '커뮤니티'], [/알림\s*설정/, '/account.html#notif', '알림 설정'], [/플랜|구독|요금/, '/account.html#plans', '플랜'], [/내\s*계정|설정/, '/account.html', '내 계정']];
+      [/다이어리|일기장/, '/diary/', '다이어리'], [/메모지|메모판|포스트잇/, '/diary/?tab=memo', '메모판'], [/프로젝트|큰\s*계획/, '/project/', '계획서'], [/공방/, '/workshop/', '내 공방'], [/커뮤니티/, '/community/', '커뮤니티'], [/알림\s*설정/, '/account.html#notif', '알림 설정'], [/플랜|구독|요금/, '/account.html#plans', '플랜'], [/내\s*계정|설정/, '/account.html', '내 계정']];
     if (/(열기|열어|열어\s*줘|가기|가자|보기|보여\s*줘|들어가|켜\s*줘|이동)\s*$/.test(t) && t.replace(/(열기|열어|열어\s*줘|가기|가자|보기|보여\s*줘|들어가|켜\s*줘|이동)\s*$/, '').trim().length <= 12) {
       var nv = NAV.filter(function (x) { return x[0].test(t); })[0];
       if (nv) return { top: { svc: 'nav', href: nv[1], conf: 2, t: raw, label: nv[2] + ' 화면 열기', fixed: f.notes }, list: [], ambiguous: false, fixed: f.notes };
@@ -328,7 +328,7 @@
     var PJ = /^\/en(\/|$)/.test(location.pathname) ? null : /(여행|이사|결혼|웨딩|출산|이직|취업)\s*(준비|계획)|프로젝트|큰\s*계획/.exec(t);
     if (PJ) { var pk = /여행/.test(PJ[0]) ? 'trip' : /이사/.test(PJ[0]) ? 'move' : /결혼|웨딩/.test(PJ[0]) ? 'wedding' : /출산/.test(PJ[0]) ? 'baby' : /이직|취업/.test(PJ[0]) ? 'job' : '';
       var pt = t.replace(PJ[0], ' ').replace(/\s+/g, ' ').trim();
-      add({ svc: 'project', act: 'task', kind: pk, task: pt.slice(0, 120), conf: 2, label: '계획 · ' + (pt ? '할 일 「' + pt.slice(0, 20) + '」 더하기' : '계획 열기') }); }
+      add({ svc: 'project', act: 'task', kind: pk, task: pt.slice(0, 120), conf: 2, label: '계획서 · ' + (pt ? '할 일 「' + pt.slice(0, 20) + '」 더하기' : '계획서 열기') }); }
     /* 이력서 */
     if (CV.test(t)) add({ svc: 'cv', act: 'sections', conf: 2, label: '이력서 항목 적기' });
     /* 알림 메모지: 내일·요일·날짜·「몇 분 뒤」가 있거나, 시각과 함께 약속·예약 같은 말이 있으면 */
@@ -772,14 +772,18 @@
   /* ---------- 10) 오늘의 기록 지도 (v3.51.0, 2026-11-16 대표 지시 — 머무는 시간·서비스 넘나들기, 「하나로 엮인 생태계」) ----------
      · 입력칸 아래 한 줄: 쓸 수 있는 서비스마다 오늘 기록했는지(채운 점) 보여 주고, 아직인 곳을 누르면 그 서비스로 갑니다.
      · 읽기만 합니다(ds_engage_days 의 오늘 날짜). 기록이 하나라도 생긴 뒤부터 보입니다. */
-  var MAPK = [['asset', '가계부', 'asset'], ['pet', '반려동물', 'pet'], ['cv', '이력서', 'cv'], ['workout', '운동', 'workout'], ['envelope', '경조사', 'cnc'], ['business', '매출·손익', 'business']];
+  var MAPK = [['asset', '가계부', 'asset'], ['pet', '반려동물', 'pet'], ['cv', '이력서', 'cv'], ['workout', '운동', 'workout'], ['envelope', '경조사', 'cnc'], ['business', '매출·손익', 'business'], ['project', '계획서', 'project']];
   function todayMap() {
     var h = H(); if (!h.sb || !h.uid) return;
     var d = new Date(), td = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-    Promise.all([h.sb.from('ds_engage_days').select('service').eq('day', td), h.sb.from('ds_engage_days').select('day').limit(1)]).then(function (a) {
+    /* 계획(2026-11-16): 플랜과 관계없이 모든 회원 · 한국어판만. 오늘 고치거나 만든 계획 항목이 있으면 「기록함」(읽기만) */
+    var ko = !/^\/en(\/|$)/.test(location.pathname), t0 = new Date(d.getFullYear(), d.getMonth(), d.getDate()).toISOString();
+    var pj = ko ? Promise.all([h.sb.from('ds_proj_items').select('id', { count: 'exact', head: true }).gte('updated_at', t0), h.sb.from('ds_proj').select('id', { count: 'exact', head: true }).gte('updated_at', t0)]).catch(function () { return null; }) : Promise.resolve(null);
+    Promise.all([h.sb.from('ds_engage_days').select('service').eq('day', td), h.sb.from('ds_engage_days').select('day').limit(1), pj]).then(function (a) {
       if (!a[0] || a[0].error || !a[1] || a[1].error || !(a[1].data || []).length) return;
       var on = {}; (a[0].data || []).forEach(function (x) { on[x.service] = 1; });
-      var acc = h.access || {}, L = MAPK.filter(function (k) { return acc[k[0]] === true; }); if (L.length < 2) return;
+      if (a[2] && a[2].some(function (r) { return r && !r.error && r.count > 0; })) on.project = 1;
+      var acc = h.access || {}, L = MAPK.filter(function (k) { return k[0] === 'project' ? ko : acc[k[0]] === true; }); if (L.length < 2) return;
       var n = L.filter(function (k) { return on[k[2]]; }).length, urls = h.urls || {};
       var el = document.getElementById('ds-qa-map');
       if (!el) { var m = document.getElementById('ds-qa-first') || document.getElementById('ds-qa-msg'); if (!m) return; el = document.createElement('nav'); el.id = 'ds-qa-map'; el.setAttribute('aria-label', '오늘의 기록 지도'); el.setAttribute('data-ds-new', '2026-11-16'); m.parentNode.insertBefore(el, m.nextSibling); }
@@ -800,7 +804,7 @@
       var st = document.createElement('style'); st.id = 'ds-qa2-css';
       st.textContent = '.os-hero-l{min-width:0}#ds-qa{display:flex;align-items:center;gap:4px;width:100%;box-sizing:border-box;max-width:min(560px,calc(100vw - 32px));margin:16px 0 4px;padding:6px;border-radius:20px;border:2px solid var(--u-acc,var(--gold,#C3B4F2));background:var(--u-surf,var(--coal,#141416));box-shadow:0 0 0 6px var(--u-soft,rgba(195,180,242,.14));transition:box-shadow .2s}#ds-qa:focus-within{box-shadow:0 0 0 8px var(--u-soft2,var(--u-soft,rgba(195,180,242,.22)))}#ds-qa input{flex:1;min-width:0;min-height:52px;padding:0 10px 0 12px;border:0;border-radius:14px;background:transparent;color:var(--u-ink,var(--white,#F3F1EC));font:inherit;font-size:17px;font-weight:600}#ds-qa input::placeholder{color:var(--u-mid,var(--mid,#8E8D8A));font-weight:500}#ds-qa input:focus{outline:none}#ds-qa input:focus-visible{outline:none}#ds-qa button{flex:none;min-width:76px;min-height:52px;padding:0 18px;border-radius:15px;border:0;background:var(--u-acc,var(--gold,#C3B4F2));color:var(--u-on,var(--goldink,#141416));font:inherit;font-size:16px;font-weight:800;cursor:pointer}#ds-qa button:focus-visible{outline:2px solid var(--u-ink,var(--white,#F3F1EC));outline-offset:2px}#ds-qa button:disabled{opacity:.7;cursor:progress}#ds-qa button.ic{min-width:44px;width:44px;min-height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:12px;background:transparent;color:var(--u-ink2,var(--u-ink,var(--white,#F3F1EC)))}#ds-qa button.ic:hover{background:var(--u-soft,rgba(195,180,242,.14))}#ds-qa button.ic.on{background:var(--u-acc,var(--gold,#C3B4F2));color:var(--u-on,var(--goldink,#141416));animation:dsQaPulse 1.2s ease-in-out infinite}@keyframes dsQaPulse{50%{opacity:.65}}'
         + '.ds-qa-fc{max-width:min(520px,calc(100vw - 32px));margin:4px 0 10px;padding:14px 16px;border-radius:16px;border:1px dashed var(--u-acc,var(--os-accent,var(--gold,#C3B4F2)));display:flex;flex-direction:column;gap:6px}.ds-qa-fc b{font-size:15px}.ds-qa-fc span{font-size:12.5px;line-height:1.6;color:var(--u-mid,var(--mid,#8E8D8A))}.ds-qa-fc div{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.ds-qa-fc button{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--u-hair2,var(--hair2,rgba(127,127,127,.35)));background:transparent;color:var(--u-ink,var(--white,#F3F1EC));font:inherit;font-size:13px;cursor:pointer}.ds-qa-fc button.pri{background:var(--u-acc,var(--os-accent,#C3B4F2));border-color:transparent;color:var(--u-on,var(--goldink,#141416));font-weight:700}'
-        + ':root{--ds-c-asset:#8FBFE3;--ds-c-pet:#7FD1B9;--ds-c-cv:#C0CE7A;--ds-c-workout:#F0A58F;--ds-c-envelope:#D79AAE;--ds-c-business:#E8B04B}html[data-ds-theme="light"]{--ds-c-asset:#2F6E9E;--ds-c-pet:#23806A;--ds-c-cv:#66731F;--ds-c-workout:#B4553A;--ds-c-envelope:#94506A;--ds-c-business:#8A6413}'
+        + ':root{--ds-c-asset:#8FBFE3;--ds-c-pet:#7FD1B9;--ds-c-cv:#C0CE7A;--ds-c-workout:#F0A58F;--ds-c-envelope:#D79AAE;--ds-c-business:#E8B04B;--ds-c-project:#9AA6F2}html[data-ds-theme="light"]{--ds-c-asset:#2F6E9E;--ds-c-pet:#23806A;--ds-c-cv:#66731F;--ds-c-workout:#B4553A;--ds-c-envelope:#94506A;--ds-c-business:#8A6413;--ds-c-project:#3B4699}'
         + '#ds-qa-map{display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:min(520px,calc(100vw - 32px));margin:2px 0 10px}#ds-qa-map .t{font-size:12px;color:var(--u-mid,var(--mid,#8E8D8A));margin-right:4px}#ds-qa-map .c{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:0 10px;border-radius:999px;border:1px solid var(--u-hair2,var(--hair2,rgba(127,127,127,.35)));font-size:12px;color:var(--u-mid,var(--mid,#8E8D8A));text-decoration:none}#ds-qa-map .c i{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--c)}#ds-qa-map .c.on{color:var(--u-ink,var(--white,#F3F1EC));border-color:var(--c)}#ds-qa-map .c.on i{background:var(--c)}'
         + '#ds-qa [data-ds-new-on="1"]::before{right:50%;transform:translateX(50%);top:-12px}#ds-qa-map[data-ds-new-on="1"]::before{position:static;order:9;transform:none;box-shadow:none}@media (max-width:380px){#ds-qa{gap:2px;padding:5px}#ds-qa input{font-size:16px;padding:0 6px 0 8px}#ds-qa button[type=submit]{min-width:60px;padding:0 12px}#ds-qa button.ic{min-width:40px;width:40px}}'
         + '#ds-qa-msg{font-size:13px;line-height:1.5;color:var(--u-mid,var(--mid,#8E8D8A));margin:6px 2px 0;min-height:1.5em;max-width:520px}#ds-qa-msg a{color:inherit}#ds-qa-msg b{color:var(--u-ink,var(--white,#F3F1EC))}#ds-qa-msg .fx,#ds-qa-pick .fx{color:var(--u-acc,var(--gold,#C3B4F2))}'

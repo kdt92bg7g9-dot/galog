@@ -7,10 +7,10 @@
 (function () {
   'use strict';
   if (!/^\/(index\.html)?$/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, '')) || window.__dsWsHome) return; window.__dsWsHome = 1;
-  var NAMES = { asset: '가계부', pet: '반려동물', cv: '이력서', workout: '운동', envelope: '경조사', business: '매출·손익', pc: '내 컴퓨터', cal: '캘린더', community: '커뮤니티', memo: '메모판', diary: '다이어리' };
+  var NAMES = { asset: '가계부', pet: '반려동물', cv: '이력서', workout: '운동', envelope: '경조사', business: '매출·손익', project: '계획서', pc: '내 컴퓨터', cal: '캘린더', community: '커뮤니티', memo: '메모판', diary: '다이어리' };
   var SIX = ['asset', 'pet', 'cv', 'workout', 'envelope', 'business'];
   /* 점 색: 서비스 대표색(브랜드 표와 같음) · 공방 고정 물건은 DATASMITH 보라 · 메모지는 종이 노랑 */
-  var DOT = { asset: '#8FBFE3', pet: '#7FD1B9', cv: '#C0CE7A', workout: '#F0A58F', envelope: '#D79AAE', business: '#E8B04B', cal: '#C3B4F2', community: '#C3B4F2', diary: '#C3B4F2', pc: '#C3B4F2', memo: '#F7E08A' };
+  var DOT = { asset: '#8FBFE3', pet: '#7FD1B9', cv: '#C0CE7A', workout: '#F0A58F', envelope: '#D79AAE', business: '#E8B04B', project: '#9AA6F2', cal: '#C3B4F2', community: '#C3B4F2', diary: '#C3B4F2', pc: '#C3B4F2', memo: '#F7E08A' };
   var H = null, stage = null, loaded = false;
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -81,7 +81,7 @@
     var el = document.getElementById('ds-ws-cred');
     if (!el) { el = document.createElement('div'); el.id = 'ds-ws-cred'; cal.parentNode.insertBefore(el, cal); placeCred(); try { window.addEventListener('resize', placeCred); } catch (x) {}
       el.addEventListener('click', function (e) { if (e.target.closest('[data-rq]')) { e.preventDefault(); quest(); } }); }
-    el.innerHTML = (/^\/en(\/|$)/.test(location.pathname) ? '' : '<a href="/project/" class="yr" data-ds-new="2026-11-16">' + ico('proj') + '계획</a>') + '<a href="/family/" class="yr">' + ico('fam') + '가족 공간</a><a href="/year/" class="yr">' + ico('year') + new Date().getFullYear() + ' 올해의 기록</a>' + '<a href="/workshop/?tab=shop" data-rq="1" aria-label="내 크레딧 ' + n.toLocaleString('ko-KR') + ' — 기록 보상 보기">' + ico('coin') + n.toLocaleString('ko-KR') + ' 크레딧<small>기록 보상</small></a>';
+    el.innerHTML = (/^\/en(\/|$)/.test(location.pathname) ? '' : '<a href="/project/" class="yr" data-ds-new="2026-11-16">' + ico('proj') + '계획서</a>') + '<a href="/family/" class="yr">' + ico('fam') + '가족 공간</a><a href="/year/" class="yr">' + ico('year') + new Date().getFullYear() + ' 올해의 기록</a>' + '<a href="/workshop/?tab=shop" data-rq="1" aria-label="내 크레딧 ' + n.toLocaleString('ko-KR') + ' — 기록 보상 보기">' + ico('coin') + n.toLocaleString('ko-KR') + ' 크레딧<small>기록 보상</small></a>';
   }
   /* 공방 자리: 좁은 화면에서는 캘린더 위(인사말 바로 아래), 넓은 화면에서는 왼쪽 칸(바로가기 자리) — 2026-11-14 대표 지시 */
   /* 「이어서 하기」 카드는 인사말 오른쪽(좁은 화면은 아래)에 — 아래는 공방이 넓게 차지합니다(대표 지시 2026-11-14) */

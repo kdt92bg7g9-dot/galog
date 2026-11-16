@@ -4136,5 +4136,15 @@
   "브라우저에서 ": "Press ",
   " 를 누르면 지금 화면이 즐겨찾기에 추가됩니다.": " in your browser to bookmark this page.",
   "<button type=\"button\" class=\"lvi-btn pri\" data-act=\"ok\">확인</button>": "<button type=\"button\" class=\"lvi-btn pri\" data-act=\"ok\">Got it</button>"
- }
+ },
+ "계획서 (Project)": "Plans (Project)",
+ "계획서 열기": "Open plans",
+ "계획서 · 여러 서비스를 하나로": "Plans · Bring your services together",
+ "계획서는 플랜과 관계없이 가입한 모든 회원이 쓸 수 있습니다. 기준은 이용약관을 따르며 바뀔 수 있습니다.": "Plans is available to all members regardless of plan. Terms apply and may change.",
+ "<span class=\"n\">07</span><b>PROJECT</b><span class=\"d\">계획서 · 큰 일도 한 줄로</span>": "<span class=\"n\">07</span><b>PROJECT</b><span class=\"d\">Plans · Big things, one line at a time</span>",
+ "다른 점 · 계획서 하나에 할 일·예산·메모를 모으고, 가계부·캘린더·이력서·경조사·반려동물로 바로 이어 줍니다": "What’s different · One plan holds tasks, budget and notes, and links straight to your budget, calendar, résumé, events and pets",
+ "계획서는 가입한 모든 회원이 쓸 수 있습니다. 지금은 한국어판에서만 제공합니다.": "Plans is available to all members. Currently offered in the Korean version only.",
+ "계획서": "Plan",
+ "계획서</a>": "Plans</a>",
+ "계획서 · ": "Plan · "
 }

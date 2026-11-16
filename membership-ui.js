@@ -2,7 +2,7 @@
    현재는 결제 없음: 유료 플랜(견습/숙련/달인)은 이용 코드로만 활성화됩니다. */
 (function () {
   var ALL = ['asset', 'pet', 'cv', 'workout'];   /* 서버(tier_info)에서 받은 목록으로 자동 갱신됩니다 */
-  var LABEL = { asset: '가계부 (Asset)', pet: '반려동물 (Pet)', cv: '이력서 (CV)', workout: '운동 (Workout)', envelope: '경조사 (Envelope)', business: '매출·손익 (Business)', project: '계획 (Project)' };   /* project 는 플랜과 무관하게 모든 회원(고르는 목록에는 서버 목록만 나옴) */
+  var LABEL = { asset: '가계부 (Asset)', pet: '반려동물 (Pet)', cv: '이력서 (CV)', workout: '운동 (Workout)', envelope: '경조사 (Envelope)', business: '매출·손익 (Business)', project: '계획서 (Project)' };   /* project 는 플랜과 무관하게 모든 회원(고르는 목록에는 서버 목록만 나옴) */
   var CAT = {
     asset: '함께 사용하는 가계부',
     pet: '반려동물 라이프 · 케어 기록',

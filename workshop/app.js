@@ -8,8 +8,8 @@
   var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co', SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
   var CONSENT = '2026-11-21', NEW = '2026-11-14';
   var C, E;
-  var URLS = { asset: '/asset/', pet: '/pet/', cv: '/cv/#/admin', workout: '/workout/', envelope: '/envelope/', business: '/business/', cal: '/?cal=1', community: '/community/', memo: '/diary/?tab=memo', diary: '/diary/' };
-  var SVCN = { asset: '가계부', pet: '반려동물', cv: '이력서', workout: '운동', envelope: '경조사', business: '매출·손익', pc: '내 컴퓨터', cal: '캘린더', community: '커뮤니티', memo: '메모판', diary: '다이어리' };
+  var URLS = { asset: '/asset/', pet: '/pet/', cv: '/cv/#/admin', workout: '/workout/', envelope: '/envelope/', business: '/business/', project: '/project/', cal: '/?cal=1', community: '/community/', memo: '/diary/?tab=memo', diary: '/diary/' };
+  var SVCN = { asset: '가계부', pet: '반려동물', cv: '이력서', workout: '운동', envelope: '경조사', business: '매출·손익', project: '계획서', pc: '내 컴퓨터', cal: '캘린더', community: '커뮤니티', memo: '메모판', diary: '다이어리' };
   /* 데이터스미스 장인 같은 슈퍼어드민 전용 추구미는 대표에게만 보입니다 */
   function THL() { return C.THEMES.filter(function (t) { return !t.a || (S.me && S.me.admin); }); }
   var S = { sb: null, me: null, lay: null, av: null, tab: 'mine', cat: 'floor', th: '', pick: null, sel: -1, moving: false, dirty: false, visit: null, stage: null, avk: 'hair', shop: 'theme' };
@@ -187,7 +187,7 @@
     var nb = $('ws-nb'); if (nb) nb.onclick = function () { nb.disabled = true; rpc('ds_ws_neighbor', { p_pub: S.visit.pub }).then(function (r) { nb.disabled = false; if (!r || !r.ok) return toast(why(r), true); S.visit.neighbor = r.on; $('ws-soc').outerHTML = socialLine(S.visit, false); bindSocial(); toast(r.on ? '이웃이 되었습니다. 「둘러보기 → 내 이웃」에서 바로 찾아갈 수 있습니다' : '이웃을 끊었습니다'); }).catch(function () { nb.disabled = false; toast('바꾸지 못했습니다', true); }); };
   }
   /* 이름표는 한 번만 만들고 자리만 옮깁니다 — iPhone 은 손가락이 닿은 사이 단추가 새로 그려지면 그 누름을 무시합니다 */
-  var DOT = { asset: '#8FBFE3', pet: '#7FD1B9', cv: '#C0CE7A', workout: '#F0A58F', envelope: '#D79AAE', business: '#E8B04B', cal: '#C3B4F2', community: '#C3B4F2', diary: '#C3B4F2', pc: '#C3B4F2', memo: '#F7E08A' };
+  var DOT = { asset: '#8FBFE3', pet: '#7FD1B9', cv: '#C0CE7A', workout: '#F0A58F', envelope: '#D79AAE', business: '#E8B04B', project: '#9AA6F2', cal: '#C3B4F2', community: '#C3B4F2', diary: '#C3B4F2', pc: '#C3B4F2', memo: '#F7E08A' };
   function lpick(k) { if (S.tab === 'edit') return; if (S.lsel === k) { S.lsel = ''; labels(); return openSvc(k); } S.lsel = k; labels(); }
   function labels() {
     var box = $('ws-lbls'); if (!box || !S.stage) return;
