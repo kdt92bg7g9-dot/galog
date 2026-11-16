@@ -37,6 +37,46 @@
   [
    "else if (a > 0 && a < 1000) warn.push(",
    "else if (a > 0 && a < 0) warn.push("
+  ],
+  [
+   "function roundWon(n) { if (n <= 0) return 0;",
+   "function roundWon(n) { if (n <= 0) return 0; return Math.max(5, Math.round(n / 5) * 5);"
+  ],
+  [
+   "else { out.suggest = roundWon(",
+   "else { out.suggest = 0 * roundWon("
+  ]
+ ],
+ "envelope/app.js": [
+  [
+   "function won(n) {",
+   "function won(n) { return '$' + (+n || 0).toLocaleString('en-US');"
+  ],
+  [
+   "function wonL(n) {",
+   "function wonL(n) { return '$' + (+n || 0).toLocaleString('en-US');"
+  ],
+  [
+   "function manwon(n) {",
+   "function manwon(n) { return '$' + (+n || 0).toLocaleString('en-US');"
+  ],
+  [
+   "function ymL(d) {",
+   "function ymL(d) { if (d !== D.UNK) { var q = String(d).split('-'); return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][(+q[1]) - 1] + ' ' + q[0]; }"
+  ],
+  [
+   "      + '<div><span>Commonly used range</span>",
+   "      + (0 ? '<div><span>Commonly used range</span>"
+  ],
+  [
+   "'</b><em>For reference only</em></div></div>'",
+   "'</b><em>For reference only</em></div>' : '') + '</div>'"
+  ]
+ ],
+ "envelope/insight.js": [
+  [
+   "var WD = '0123456';",
+   "var WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];"
   ]
  ]
 }
