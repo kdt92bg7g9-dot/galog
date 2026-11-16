@@ -114,6 +114,18 @@ a.mt{color:var(--white);text-decoration:underline;text-underline-offset:3px}
         <div><p class="h3">모두의 하늘 (최근 14일 · 온기 / 함께한 사람)</p><div class="ewbs" id="uSky"></div></div>
       </div>
     </div>
+    <div class="card" data-ds-new="2026-11-17">
+      <h2>Everwalk 탈퇴 사유</h2>
+      <p class="sub">everwalk.app 탈퇴 화면에서 이용자가 고른 사유입니다(선택 입력, 최근 90일). 이름·이메일 없이 남으며, 서비스 방향을 잡는 데만 씁니다.</p>
+      <div class="st" id="xStats"></div>
+      <div class="g2">
+        <div><p class="h3">고른 사유</p><div class="ewbs" id="xReason"></div></div>
+        <div><p class="h3">쓴 기간</p><div class="ewbs" id="xUsed"></div></div>
+      </div>
+      <p class="h3">남긴 말 (최근 100건)</p>
+      <div id="xNotes"></div>
+      <p class="msg" id="xmsg" role="status"></p>
+    </div>
     <div class="card">
       <h2>서비스 설정</h2>
       <label class="sw"><input type="checkbox" id="sOpen"> 들판 열기 (끄면 들어온 사람에게 「잠시 문을 닫았습니다」를 보여 줍니다)</label>
@@ -149,7 +161,19 @@ async function boot(){
   if(!(s && s.data && s.data.session)){ location.replace('/login.html?next='+encodeURIComponent('/admin-everwalk.html')); return; }
   if(window.DSMFA){try{await DSMFA.ensure(sb)}catch(e){}} var mr = await sb.rpc('datasmith_my_role');
   if(!(mr && mr.data === 'super_admin')){ $('blocked').style.display='block'; return; }
-  $('app').style.display='block'; loadSettings(); load(); loadStats();
+  $('app').style.display='block'; loadSettings(); load(); loadStats(); loadExits();
+}
+async function loadExits(){
+  var r = await sb.rpc('everwalk_admin_exits',{p_days:90});
+  if(r.error){ say('xmsg','탈퇴 사유를 불러오지 못했습니다 — SQL(1190)을 먼저 실행해 주시길 바랍니다. ('+r.error.message+')', false); return; }
+  var d = r.data || {}, RL = {feature:'필요한 기능이 없음',hard:'쓰는 방법이 어려움',idle:'자주 쓰지 않게 됨',other_app:'다른 방법으로 기록',bug:'오류·느림',price:'요금 부담',privacy:'개인정보 걱정',noti:'알림이 많음',rejoin:'새 계정으로 다시 가입',etc:'기타'};
+  function tile(n, t){ return '<div><b>'+nf(n)+'</b><span>'+t+'</span></div>' }
+  function bars(id, rows){ var mx = Math.max.apply(null, rows.map(function(x){return x.n||0}).concat([1]));
+    $(id).innerHTML = rows.length ? rows.map(function(x){ return '<div class="ewb"><span>'+esc(RL[x.k]||x.k)+'</span><i><u style="width:'+Math.round((x.n||0)/mx*100)+'%"></u></i><span class="v">'+nf(x.n)+'</span></div>' }).join('') : '<p class="sub">아직 없습니다.</p>' }
+  $('xStats').innerHTML = tile(d.total,'최근 90일 탈퇴')+tile(d.all_time,'전체')+tile(d.avg_days==null?0:d.avg_days,'평균 쓴 날');
+  bars('xReason', d.by_reason||[]); bars('xUsed', d.by_used||[]);
+  var ns = (d.notes||[]).filter(function(x){ return x.note || (x.reasons||[]).length });
+  $('xNotes').innerHTML = ns.length ? ns.map(function(x){ return '<p class="sub" style="margin:6px 0">'+esc(x.day)+' · '+nf(x.days_used||0)+'일 사용 · '+esc((x.reasons||[]).map(function(k){return RL[k]||k}).join(', ')||'사유 고르지 않음')+(x.note?' — <b>'+esc(x.note)+'</b>':'')+'</p>' }).join('') : '<p class="sub">아직 없습니다.</p>';
 }
 async function loadStats(){
   var r = await sb.rpc('everwalk_admin_stats',{p_days:30});

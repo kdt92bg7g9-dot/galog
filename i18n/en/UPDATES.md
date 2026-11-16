@@ -1,3 +1,7 @@
+## v3.53.79 — Admin tidy-up (2026-11-17)
+
+- Tidied an internal admin screen. Nothing changes on your screens.
+
 ## v3.53.78 — Owner's draw and business costs paid personally (2026-11-17)
 
 - Add one line per month for your owner's draw (sole proprietors) or director's salary (corporations) in your budget.
