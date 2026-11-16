@@ -46,3 +46,5 @@
 .pj-due .in::-webkit-date-and-time-value{text-align:left}
 .pj-acts .btn[data-act="idel"]{border-color:transparent;color:var(--mid)}
 .pj-share{border-color:var(--gold);color:var(--gold)}
+
+.pj-h3{font-size:14px;margin:18px 0 6px}.pj-picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.pj-picks .btn.pri,.pj-acts .btn.pri{background:var(--gold);border-color:var(--gold);color:var(--goldink)}

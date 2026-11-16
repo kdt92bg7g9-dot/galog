@@ -8,7 +8,7 @@
   var SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
   /* 함께 관리하기(sql/1179 스테이징 → 운영 번호 1181): 약관·처리방침 판을 올리기 전까지 운영에서는 끕니다(2026-11-16). 켤 때 true */
   var SHARE = true;   /* 2026-11-16 대표 지시로 운영에도 켬. 서버에 함께 계획하기(sql/1181)가 아직 없으면 아래 loadAll 에서 스스로 끕니다 */
-  var S = { sb: null, uid: null, tab: 'dash', P: [], I: {}, cur: null, sub: 'task', missing: false, tpl: null, busy: false, ROLE: {}, INV: [], NEW: [], MEM: {} };
+  var S = { sb: null, uid: null, tab: 'dash', P: [], I: {}, cur: null, sub: 'task', missing: false, tpl: null, busy: false, ROLE: {}, INV: [], NEW: [], MEM: {}, LINK: null, NEWL: {} };
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function z(n) { return (n < 10 ? '0' : '') + n; }
@@ -116,6 +116,12 @@
     }).join('') + '</ul><p class="sub">「함께하기」를 누르면 그 계획의 할 일·예산·메모를 함께 봅니다. 언제든 나올 수 있습니다.</p></div>';
   }
   /* 함께하는 사람 칸(계획 안). 주인은 부르기·권한 바꾸기·빼기, 함께하는 사람은 나가기 */
+  /* 통합 연동(2026-11-16 대표 지시): 메일을 적는 대신 「내 계정 > 연동」에서 서로 연결을 수락한 계정 중에서 고릅니다(sql/1183) */
+  function loadLinks() {
+    if (S.LINK) return; S.LINK = [];
+    S.sb.rpc('ds_link_list').then(function (r) { S.LINK = ((r && !r.error && r.data) || []).filter(function (x) { return x.status === 'accepted' && x.other_id; }).map(function (x) { return { id: x.other_id, name: x.name || '연결된 계정' }; }); render(); }, function () {});
+  }
+  function noLink() { return '<p class="sub">함께 계획할 사람은 <a href="/account.html#share">내 계정 › 연동</a>에서 서로 연결한 계정 중에서 고릅니다. 연결된 계정이 아직 없습니다.</p>'; }
   function memBox(p) {
     var M = S.MEM[p.id], own = role(p) === 'owner';
     if (!M) { loadMem(p.id); return '<div class="card pj-mem"><h2 data-fold-label="함께 계획">함께 계획하기</h2><p class="sub">불러오는 중입니다.</p></div>'; }
@@ -128,8 +134,15 @@
           + (!own && m.self ? '<button type="button" class="btn sm" data-act="mout" data-id="' + m.id + '" data-v="leave">이 계획에서 나오기</button>' : '')
           + '</span></span></li>';
       }).join('') + '</ul>';
-    if (own) h += '<form class="pj-add pj-inv-f" data-form="minv"><input class="in" type="email" name="e" maxlength="254" autocomplete="off" placeholder="함께할 사람의 메일 주소" aria-label="함께할 사람의 메일 주소"><select class="in" name="r" aria-label="권한"><option value="edit">함께 고치기</option><option value="view">보기만</option></select><button class="btn pri" type="submit">부르기</button></form>'
-      + '<p class="sub">상대가 DATASMITH 계정으로 「함께하기」를 눌러야 들어옵니다. 함께하는 사람은 할 일·예산·메모를 보고(함께 고치기면 고치고), 계획 이름·날짜·지우기는 만든 사람만 할 수 있습니다.</p>';
+    if (own) {
+      loadLinks();
+      var inP = {}; L.forEach(function (m) { if (m.uid) inP[m.uid] = 1; });
+      var cand = (S.LINK || []).filter(function (x) { return !inP[x.id]; });
+      h += '<h3 class="pj-h3">연결된 계정에서 더하기</h3>' + (!(S.LINK || []).length ? noLink() : '<ul class="pj-l">' + cand.map(function (x) {
+        return '<li><span><b>' + esc(x.name) + '</b><small>연결된 계정</small><span class="pj-acts"><button type="button" class="btn sm pri" data-act="ladd" data-u="' + x.id + '" data-v="edit">함께 고치기로 더하기</button><button type="button" class="btn sm" data-act="ladd" data-u="' + x.id + '" data-v="view">보기만으로 더하기</button></span></span></li>';
+      }).join('') + '</ul>')
+        + '<p class="sub">이미 서로 연결한 사이라 고르면 바로 함께합니다. 함께하는 사람은 할 일·예산·메모를 보고(함께 고치기면 고치고), 계획 이름·날짜·지우기는 만든 사람만 할 수 있습니다. 함께하는 사람은 언제든 나올 수 있습니다.</p>';
+    }
     return h + '</div>';
   }
   function loadMem(pid) { S.sb.rpc('ds_proj_members_list', { p_proj: pid }).then(function (r) { S.MEM[pid] = (r && !r.error && r.data) || { owner: '', members: [] }; if (S.cur === pid) render(); }); }
@@ -178,9 +191,9 @@
       + '<div class="fld"><label for="pj-t">이름</label><input class="in" id="pj-t" name="title" maxlength="60" required value="' + esc(k === 'etc' ? '' : KIND[k]) + '" placeholder="예: 가을 가족 여행"></div>'
       + '<div class="pj-2"><div class="fld"><label for="pj-s">시작일 (선택)</label><input class="in" type="date" id="pj-s" name="start" value="' + today() + '"></div><div class="fld"><label for="pj-d">목표일</label><input class="in" type="date" id="pj-d" name="due"></div></div>'
       + '<div class="fld"><label for="pj-b">전체 예산 (선택)</label><input class="in" id="pj-b" name="budget" inputmode="numeric" data-comma placeholder="0"></div>'
-      + (!SHARE ? '' : '<fieldset class="fld pj-who" data-ds-new="2026-11-16"><legend>함께 계획하기 (선택)</legend><p class="sub">메일 주소로 부르면, 상대가 「함께하기」를 누른 뒤부터 이 계획을 함께 봅니다.</p>'
-      + '<ul class="pj-l">' + S.NEW.map(function (x, i) { return '<li><span><b>' + esc(x.e) + '</b><small>' + (x.r === 'view' ? '보기만' : '함께 고치기') + '</small><span class="pj-acts"><button type="button" class="btn sm" data-act="newx" data-v="' + i + '">빼기</button></span></span></li>'; }).join('') + '</ul>'
-      + '<div class="pj-add"><input class="in" type="email" id="pj-me" maxlength="254" autocomplete="off" placeholder="메일 주소" aria-label="함께 계획할 사람의 메일 주소"><select class="in" id="pj-mr" aria-label="권한"><option value="edit">함께 고치기</option><option value="view">보기만</option></select><button type="button" class="btn" data-act="newadd">더하기</button></div></fieldset>')
+      + (!SHARE ? '' : (loadLinks(), '<fieldset class="fld pj-who" data-ds-new="2026-11-16"><legend>함께 계획하기 (선택)</legend>'
+        + (!(S.LINK || []).length ? noLink() : '<p class="sub">연결된 계정 가운데 함께할 사람을 고르면, 계획을 만들 때 바로 함께합니다.</p><div class="pj-picks">' + S.LINK.map(function (x) { var on = !!S.NEWL[x.id]; return '<button type="button" class="btn sm' + (on ? ' pri' : '') + '" data-act="lpick" data-u="' + x.id + '" aria-pressed="' + on + '">' + esc(x.name) + '</button>'; }).join('') + '</div>')
+        + '</fieldset>'))
       + (T.t.length ? '<p class="sub">할 일 ' + T.t.length + '개와 예산 항목 ' + T.c.length + '개를 미리 채웁니다. 목표일을 정하면 할 일 날짜를 거기에 맞춥니다.</p>' : '')
       + '<button class="btn pri" type="submit">계획 만들기</button></form>';
   }
@@ -234,10 +247,10 @@
       T.c.forEach(function (x, i) { rows.push({ proj_id: p.id, type: 'cost', title: x, sort: i }); });
       return (rows.length ? S.sb.from('ds_proj_items').insert(rows) : Promise.resolve({})).then(function (r2) {
         if (r2 && r2.error) toast(errMsg(r2.error), true);
-        var inv = S.NEW.slice(); S.NEW = [];
-        return Promise.all(inv.map(function (x) { return S.sb.rpc('ds_proj_invite', { p_proj: p.id, p_email: x.e, p_role: x.r }).then(function (q) { return !(q && q.error); }, function () { return false; }); })).then(function (ok) {
+        var inv = Object.keys(S.NEWL).filter(function (k) { return S.NEWL[k]; }); S.NEWL = {};
+        return Promise.all(inv.map(function (u) { return S.sb.rpc('ds_proj_add_linked', { p_proj: p.id, p_user: u, p_role: 'edit' }).then(function (q) { return !(q && q.error); }, function () { return false; }); })).then(function (ok) {
           var n = ok.filter(Boolean).length;
-          S.tpl = null; S.tab = 'dash'; S.cur = p.id; S.sub = 'task'; toast('「' + title + '」 계획을 만들었습니다' + (inv.length ? ' · ' + n + '명에게 함께하자고 보냈습니다' : '')); return reload();
+          S.tpl = null; S.tab = 'dash'; S.cur = p.id; S.sub = 'task'; toast('「' + title + '」 계획을 만들었습니다' + (inv.length ? ' · ' + n + '명과 함께 계획합니다' : '')); return reload();
         });
       });
     });
@@ -301,6 +314,8 @@
       if (S.NEW.length >= 10) return toast('한 계획에 함께할 수 있는 사람 수를 넘었습니다', true);
       var keep = keepPrep(); S.NEW.push({ e: v, r: r ? r.value : 'edit' }); render(); restorePrep(keep);
     },
+    lpick: function (b) { var u = b.getAttribute('data-u'), keep = keepPrep(); S.NEWL[u] = !S.NEWL[u]; render(); restorePrep(keep); },
+    ladd: function (b) { var p0 = byId(S.cur); if (!p0) return; run(S.sb.rpc('ds_proj_add_linked', { p_proj: p0.id, p_user: b.getAttribute('data-u'), p_role: b.getAttribute('data-v') }), function () { delete S.MEM[p0.id]; render(); toast('함께 계획합니다. 상대 홈 알림 센터에도 알렸습니다.'); }); },
     newx: function (b) { var keep = keepPrep(); S.NEW.splice(+b.getAttribute('data-v'), 1); render(); restorePrep(keep); },
     inv: function (b) {
       var yes = b.getAttribute('data-v') === '1';
