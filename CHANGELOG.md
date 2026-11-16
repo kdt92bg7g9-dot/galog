@@ -1,3 +1,7 @@
+## v3.53.1 — 영어판 홈 번역 (2026-11-16)
+- 대표 제보(영어판 홈에 한국어가 섞여 보임): datasmith-os.js·datasmith-ws-home.js·datasmith-qa.js(화면 글만, 엔진 낱말은 「=」로 그대로)·datasmith-engage.js·datasmith-chal.js·datasmith-cross.js·datasmith-nudge.js 번역. 남은 조각 약 22,500.
+- 번역표: 「=」(코드가 쓰는 값)는 파일별 칸에만 두고 다른 파일로 빌려 가지 않게(build-locales·batch).
+
 ## v3.53.0 — 영어판(/en) 공개 · 주소 /kr 이동 (2026-11-16)
 - 대표 지시 「영어본은 급한 대로 운영에도, 상단 KR/EN 잊지 말고」. 작업 브랜치 feature/en-locale 을 main 에 합침.
 - 구조: 원본은 한국어 하나, 배포 때 scripts/build-locales.js 가 /kr(그대로)·/en(번역표 i18n/en/*.json) 두 벌 생성. 맨 위 / 는 고른 언어(ds-lang)·브라우저 언어로 보냄, 옛 주소는 404.html 이 /kr 로(쿼리·# 유지, /cv/코드 포함). sw.js·아이콘·Lifeties 는 맨 위 그대로.
