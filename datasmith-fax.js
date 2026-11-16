@@ -6,7 +6,7 @@
 (function () {
   if (window.DS_FAX) return;
   var P = { daily: '일간', weekly: '주간', monthly: '월간', quarterly: '분기', yearly: '연간' }, ORDER = ['daily', 'weekly', 'monthly', 'quarterly', 'yearly'];
-  var SV = [['asset', 'Asset'], ['pet', 'Pet'], ['cv', 'CV'], ['workout', 'Workout'], ['envelope', 'Envelope'], ['business', 'Business']];
+  var SV = [['asset', 'Asset'], ['pet', 'Pet'], ['cv', 'CV'], ['workout', 'Workout'], ['envelope', 'Envelope'], ['business', 'Business'], ['project', 'Project']];
   var D = null, sbx = null;
   function sb() { return sbx || (window.DS_HOME && DS_HOME.sb) || window.__dsGateSb || null; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -81,6 +81,7 @@
       if (k === 'workout') { L.push('운동 ' + n0(a.sessions) + '번 · ' + fmt(a.minutes) + '분' + delta(a.minutes, b.minutes, '분')); if (a.volume) L.push('들어 올린 무게 합계 ' + fmt(a.volume) + 'kg' + (a.top_part ? ' · 가장 많이 한 부위 ' + esc(a.top_part) : '')); if (a.meal_days) L.push('식단 기록 ' + a.meal_days + '일' + (a.kcal_day ? ' · 하루 평균 ' + fmt(a.kcal_day) + 'kcal' : '')); if (a.body_n) L.push('체성분 기록 ' + a.body_n + '번'); }
       if (k === 'envelope') { if (a.out_n) L.push('보낸 경조사비 ' + a.out_n + '건 · ' + fmt(a.out_sum) + '원'); if (a.in_n) L.push('받은 경조사비 ' + a.in_n + '건 · ' + fmt(a.in_sum) + '원'); if (!a.out_n && !a.in_n) L.push('이번 기간 기록 없음'); }
       if (k === 'business') { L.push('매출 ' + fmt(a.revenue) + '원' + delta(a.revenue, b.revenue, '원')); L.push('지출 ' + fmt(a.expense) + '원' + (a.top_exp ? ' · 가장 큰 지출 ' + esc(a.top_exp) : '')); L.push('남은 돈 ' + fmt(n0(a.revenue) - n0(a.expense)) + '원'); }
+      if (k === 'project') { L.push('진행 중인 계획 ' + n0(a.plans) + '개'); L.push('마친 할 일 ' + n0(a.done) + '개' + delta(a.done, b.done, '개') + (a.added ? ' · 새로 적은 할 일 ' + a.added + '개' : '')); if (a.spent) L.push('낸 것으로 표시한 예산 ' + fmt(a.spent) + '원'); if (a.next_title) L.push('가장 가까운 목표일 ' + esc(a.next_title) + ' · ' + esc(String(a.next_due || '').slice(5).replace('-', '.'))); }
       out.push('<div class="fx-s"><h3>' + sv[1] + '</h3>' + L.map(function (x) { return '<p>' + x + '</p>'; }).join('') + '</div>');
     });
     if (out.length === 1 && !n0(c.active_days)) out.push('<div class="fx-s"><p>이번 기간에는 모을 기록이 없었습니다. 한 줄 기록부터 시작해 보시길 바랍니다.</p></div>');

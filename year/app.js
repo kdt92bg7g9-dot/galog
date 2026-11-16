@@ -6,7 +6,7 @@
   'use strict';
   var SB_URL = 'https://rnyfvhttbqkuaixotloc.supabase.co';
   var SB_KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';
-  var SV = [['asset', '가계부', '#8FBFE3'], ['pet', '반려동물', '#7FD1B9'], ['cv', '이력서', '#C0CE7A'], ['workout', '운동', '#F0A58F'], ['envelope', '경조사', '#D79AAE'], ['business', '매출·손익', '#E8B04B']];
+  var SV = [['asset', '가계부', '#8FBFE3'], ['pet', '반려동물', '#7FD1B9'], ['cv', '이력서', '#C0CE7A'], ['workout', '운동', '#F0A58F'], ['envelope', '경조사', '#D79AAE'], ['business', '매출·손익', '#E8B04B'], ['project', '계획서', '#9AA6F2']];
   var NM = { project: '계획서' }; SV.forEach(function (s) { NM[s[0]] = s[1]; });
   var S = { sb: null, y: new Date().getFullYear(), W: null, img: null };
   var $ = function (id) { return document.getElementById(id); };
@@ -40,6 +40,10 @@
     var b = N.business || {}; o.business = [];
     if (n0(b.entries)) o.business.push(['매출·비용 기록', num(b.entries) + '건', 1]);
     if (n0(b.revenue)) o.business.push(['매출', num(b.revenue) + '원', 0]);
+    var pj = N.project || {}; o.project = [];   /* 계획서(sql/1184) */
+    if (n0(pj.done)) o.project.push(['마친 할 일', num(pj.done) + '개', 1]);
+    if (n0(pj.added)) o.project.push(['새로 적은 할 일', num(pj.added) + '개', 1]);
+    if (n0(pj.spent)) o.project.push(['계획에 쓴 돈', num(pj.spent) + '원', 0]);
     return o;
   }
 

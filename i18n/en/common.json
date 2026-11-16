@@ -4356,5 +4356,10 @@
   "<a href=\"/brand.html\">BI/CI 소개</a><a href=\"/policies/privacy.html\">개인정보 처리방침</a><a href=\"/policies/terms.html\">이용약관</a><a href=\"/policies/community.html\">커뮤니티 정책</a><a href=\"/version.html\" aria-current=\"page\">버전 관리</a>": "<a href=\"/brand.html\">About BI/CI</a><a href=\"/policies/privacy.html\">Privacy Policy</a><a href=\"/policies/terms.html\">Terms of Service</a><a href=\"/policies/community.html\">Community Policy</a><a href=\"/version.html\" aria-current=\"page\">Version history</a>",
   "<p class=\"small\">표시할 소식이 없습니다.</p>": "<p class=\"small\">No updates to show.</p>",
   "<p class=\"small\" style=\"margin-top:28px\">업데이트 소식을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주시길 바랍니다.</p>": "<p class=\"small\" style=\"margin-top:28px\">Couldn't load updates. Please try again in a moment.</p>"
- }
+ },
+ "진행 중인 계획 ": "Active plans: ",
+ "마친 할 일 ": "Tasks done: ",
+ " · 새로 적은 할 일 ": " · new tasks: ",
+ "낸 것으로 표시한 예산 ": "Budget marked paid: ",
+ "가장 가까운 목표일 ": "Next target date: "
 }

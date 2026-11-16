@@ -93,5 +93,8 @@
   "<button type=\"button\" class=\"pri\" id=\"yr-sh\">공유하기</button>": "<button type=\"button\" class=\"pri\" id=\"yr-sh\">Share</button>",
   "\">이미지 저장</a></div>": "\">Save image</a></div>"
  },
- "@cmp": {}
+ "@cmp": {},
+ "마친 할 일": "Tasks done",
+ "새로 적은 할 일": "New tasks",
+ "계획에 쓴 돈": "Spent on plans"
 }
