@@ -3868,7 +3868,6 @@
  "할 일 기한·목표일을 홈 캘린더에 자동으로 표시": "Task due dates and target dates show on your home calendar automatically",
  "연동한 가족·지인 계정과 함께 계획하기": "Plan together with family and friends you’ve connected",
  "계획서(Project)는 입문(7일 무료 체험)을 포함한 모든 플랜에 기본으로 들어 있고, 체험이 끝난 뒤에도 쓸 수 있습니다. 기준은 이용약관을 따르며 바뀔 수 있습니다.": "Plans (Project) is included in every plan, including the 7-day free trial, and stays available after the trial ends. Terms apply and may change.",
-<<<<<<< Updated upstream
  "공방 꾸미기 · 아바타 · 이웃": "Decorate · Avatar · Neighbors",
  "도전 중인 챌린지 보기": "See your challenges",
  "이어서 하기": "Pick up where you left off",
@@ -3891,8 +3890,7 @@
  " 열기 — 오늘 기록함": " — open (logged today)",
  "내역 보기": "View history",
  " 내역 보기": " — view history",
- "내역을 열었습니다. 줄을 누르면 고치거나 지울 수 있습니다.": "History opened. Tap a row to edit or delete it."
-=======
+ "내역을 열었습니다. 줄을 누르면 고치거나 지울 수 있습니다.": "History opened. Tap a row to edit or delete it.",
  "<i class=\"sc\" style=\"background:#9AA6F2\"></i>남보라 #9AA6F2": "",
  "앞을 내다보는 새벽빛": "",
  "큰 일도 한 줄씩 준비합니다": "",
@@ -3919,5 +3917,4 @@
  "준비": "",
  " 바로 가기": "",
  "\\\\s*(준비|계획|계획서)?\\\\s*(에서|에|의|:|-|—)?": ""
->>>>>>> Stashed changes
 }
