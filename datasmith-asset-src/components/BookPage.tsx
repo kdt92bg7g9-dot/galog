@@ -67,6 +67,12 @@ export default function BookPage() {
     load();
     window.addEventListener('assetly-data-change', load);
     if (typeof window !== 'undefined' && /[?&]add=1/.test(window.location.search)) setTimeout(() => formRef.current?.scrollIntoView({ block: 'start' }), 50);
+    /* 홈 「최근에 적은 기록」의 고치기(2026-11-16): ?edit=<id> 로 들어오면 그 기록을 고치는 칸을 엽니다 */
+    if (typeof window !== 'undefined' && /[?&]edit=/.test(window.location.search)) {
+      const eid = new URLSearchParams(window.location.search).get('edit');
+      const hit = loadBook().find((r) => r.type === 'entry' && r.id === eid) as BookEntry | undefined;
+      if (hit) setTimeout(() => edit(hit), 80);
+    }
     /* 홈 「한 줄로 바로 적기」(2026-11-15 대표 지시): ?qa=1&amt=&memo=&kind=&cat= 로 들어오면 적기 칸을 미리 채웁니다(저장은 이용자가 누름) */
     if (typeof window !== 'undefined' && /[?&]qa=1/.test(window.location.search)) {
       const q = new URLSearchParams(window.location.search);

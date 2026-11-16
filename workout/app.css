@@ -382,3 +382,16 @@ button,[data-act],.stp input{touch-action:manipulation;-webkit-tap-highlight-col
 .ldm{display:grid;gap:6px}.ldm b{font-size:22px}.ldm small{color:var(--mid);font-size:12px}
 .ldt{margin:14px 0 0;padding:12px 0 0 18px;border-top:1px solid var(--hair2);font-size:13.5px;line-height:1.7}
 .ldt li{margin:4px 0}.ldn{color:var(--mid);font-size:12px;white-space:nowrap}
+
+/* 최근에 적은 기록(2026-11-16) — 한 목록에서 보고 바로 고치기·지우기 */
+.ds-recent .rcl{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column}
+.ds-recent .rcl li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--hair2)}
+.ds-recent .rcl li:first-child{border-top:0}
+.ds-recent .rct{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left;background:none;border:0;padding:0;font:inherit;color:var(--ink);cursor:default}
+button.ds-recent .rct,.ds-recent button.rct{cursor:pointer}
+.ds-recent .rct b{font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ds-recent .rct small{font-size:12.5px;color:var(--mid);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ds-recent .rca{display:flex;gap:6px;flex:none}
+.ds-recent .rca .btn{min-height:36px}
+.ds-recent .rca .rdel{color:var(--mid)}
+@media (max-width:340px){.ds-recent .rcl li{flex-wrap:wrap}.ds-recent .rca{width:100%;justify-content:flex-end}}

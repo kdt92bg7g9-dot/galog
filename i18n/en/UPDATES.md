@@ -1,3 +1,7 @@
+## v3.53.53 — Edit recent records from the dashboard (2026-11-16)
+
+- On the Budget, Workout and Sales & P&L dashboards, you can see your recent records in one list and edit or delete them right away.
+
 ## v3.53.52 — Photo auto-fill removed from asset entry (2026-11-16)
 
 - Removed photo auto-fill from adding assets and bulk import. You can still attach photos and receipts.

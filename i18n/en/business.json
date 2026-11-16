@@ -1853,5 +1853,8 @@
  },
  "@cmp": {
   "고정": "Fixed"
- }
+ },
+ "<div class=\"card ds-recent\" data-ds-new=\"2026-11-16\"><h2 data-fold-label=\"최근 기록\">최근에 적은 기록</h2><ul class=\"rcl\">": "<div class=\"card ds-recent\" data-ds-new=\"2026-11-16\"><h2 data-fold-label=\"Recent\">Recent records</h2><ul class=\"rcl\">",
+ "\">고치기</button><button type=\"button\" class=\"btn sm rdel\" data-act=\"rdel\" data-id=\"": "\">Edit</button><button type=\"button\" class=\"btn sm rdel\" data-act=\"rdel\" data-id=\"",
+ "\">지우기</button></span>": "\">Delete</button></span>"
 }

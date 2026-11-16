@@ -366,6 +366,7 @@
       + '<div class="kv" role="button" tabindex="0" data-act="dfl" data-v="mo"><div class="kv-l">이번 달 운동 시간</div><div class="kv-v num">' + mins(moSec) + '<small>' + mo.length + '회</small></div><div class="kv-bars" aria-hidden="true">' + dayBars + '</div><div class="kv-f">' + (delta(moSec, pmSec, mins(pmSec)) || '<span class="kv-n">1일 ~ ' + dim + '일</span>') + '</div></div>'
       + '<div class="kv" role="button" tabindex="0" data-act="dfl" data-v="vol"><div class="kv-l">이번 달 총 볼륨</div><div class="kv-v num">' + vol(moVol) + '</div><div class="kv-bars wide" aria-hidden="true">' + volBars + '</div><div class="kv-f">' + (delta(moVol, pmVol, vol(pmVol)) || '<span class="kv-n">운동별 볼륨 (횟수 × 무게)</span>') + '</div></div>'
       + '<div class="kv" role="button" tabindex="0" data-act="dfl" data-v="last"><div class="kv-l">마지막 운동</div><div class="kv-v num">' + lastTxt + '</div><div class="kv-dots" aria-label="최근 7일 운동한 날">' + dots + '</div><div class="kv-f kv-chips">' + lastParts + '</div></div></div>';
+    h += recentCard(d);
     h += recoveryCard(now) + loadCard(now) + weeksChart(d, wkStart) + partMix(now);
     h += routineHtml(false);
     h += '<div class="card"><h2 data-fold-label="운동 시작">오늘 운동하러 가시겠습니까?</h2><p class="sub">세트를 마칠 때마다 큰 완료 버튼만 누르면 됩니다.</p><button class="btn pri" data-act="tab" data-v="input" style="width:100%">운동 기록하기</button></div>';
@@ -377,7 +378,6 @@
     if (X('WK_MEAL')) h += WK_MEAL.dashCard();
     if (X('WK_SNAP')) h += WK_SNAP.dashCard();
     h += '<div class="card" data-ds-ins="workout"></div>';   /* 기록 조합 분석(2026-11-16, workout/insight.js) */
-    if (d.length) h += '<div class="card"><h2 data-fold-label="최근 기록">최근 기록</h2><div class="list">' + d.slice(0, 5).map(sessRow).join('') + '</div></div>';
     return h + foot();
   }
   /* 대시보드 위쪽 한 줄 요약 — 아래 카드(이번 주 링·마지막 운동·30일 부위 비중)가 쓰는 값으로만 만듭니다 */
@@ -489,6 +489,20 @@
         return '<button type="button" class="li tap" data-m="s:' + s.id + '" style="width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit"><div><b>' + dlabel(s.started_at) + '</b><div class="sub">' + esc((s.parts && s.parts.length ? s.parts.join('·') : SPORT_KO[s.sport]) + (s.title ? ' · ' + s.title : '')) + '</div></div><div class="num" style="text-align:right">' + (showVol ? vol(sessVol(s.id)) : (s.duration_sec ? mins(s.duration_sec) : '-')) + '<div class="sub">' + (showVol ? (s.duration_sec ? mins(s.duration_sec) : '') : (s.sport === 'gym' ? setsOf(s.id).length + '세트' : '')) + '</div></div></button>';
       }).join('') + '</div><div class="row" style="margin-top:12px"><button type="button" class="btn" data-m="cancel">닫기</button></div>';
     sheet(h).then(function (r) { if (r && r._m && r._m.indexOf('s:') === 0) showSess(r._m.slice(2)); });
+  }
+  function delSess(id) {
+    confirmDel('이 운동 기록').then(function (ok) {
+      if (!ok) return;
+      S.sb.from('wk_sessions').delete().eq('id', id).then(function (r) { if (r.error) return toast('삭제하지 못했습니다 — ' + r.error.message, true); S.sessions = S.sessions.filter(function (x) { return x.id !== id; }); S.sets = S.sets.filter(function (x) { return x.session_id !== id; }); toast('삭제했습니다'); render(); });
+    });
+  }
+  /* 최근에 적은 기록(2026-11-16 대표 지시 「등록·관리·수정이 쉬워야」): 대시보드 위쪽에서 최근 5건을 보고 바로 고치거나 지웁니다(기록 보기 창과 같은 동작) */
+  function recentCard(d) {
+    if (!d.length) return '';
+    return '<div class="card ds-recent" data-ds-new="2026-11-16"><h2 data-fold-label="최근 기록">최근에 적은 기록</h2><ul class="rcl">' + d.slice(0, 5).map(function (s) {
+      return '<li><button type="button" class="rct" data-act="sess" data-v="' + s.id + '"><b>' + dlabel(s.started_at) + '</b><small>' + esc((s.parts && s.parts.length ? s.parts.join('·') : SPORT_KO[s.sport]) + (s.title ? ' · ' + s.title : '') + (s.duration_sec ? ' · ' + mins(s.duration_sec) : '')) + '</small></button>'
+        + '<span class="rca"><button type="button" class="btn sm" data-act="redit" data-v="' + s.id + '">고치기</button><button type="button" class="btn sm rdel" data-act="rdel" data-v="' + s.id + '">지우기</button></span></li>';
+    }).join('') + '</ul></div>';
   }
   function sessRow(s) {
     return '<div class="li tap" tabindex="0" data-act="sess" data-v="' + s.id + '"><div><b>' + dlabel(s.started_at) + '</b><div class="sub">' + esc((s.parts && s.parts.length ? s.parts.join('·') : SPORT_KO[s.sport]) + (s.title ? ' · ' + s.title : '')) + '</div></div><div class="num" style="text-align:right">' + (s.duration_sec ? mins(s.duration_sec) : '-') + '<div class="sub">' + (s.sport === 'gym' ? setsOf(s.id).length + '세트' : '') + '</div></div></div>';
@@ -915,10 +929,7 @@
       if (v && v._m === 'snap') return WK_SNAP.open(id);
       if (v && v._m === 'pub') return S.sb.rpc('wk_set_public', { p_session: id, p_public: !s.is_public }).then(function (r) { if (r.error) return toast(comErr(r.error), true); s.is_public = !s.is_public; toast(s.is_public ? '커뮤니티에 공개했습니다' : '비공개로 바꿨습니다'); render(); });
       if (!v || v._m !== 'del') return;
-      confirmDel('이 운동 기록').then(function (ok) {
-        if (!ok) return;
-        S.sb.from('wk_sessions').delete().eq('id', id).then(function (r) { if (r.error) return toast('삭제하지 못했습니다 — ' + r.error.message, true); S.sessions = S.sessions.filter(function (x) { return x.id !== id; }); S.sets = S.sets.filter(function (x) { return x.session_id !== id; }); toast('삭제했습니다'); render(); });
-      });
+      delSess(id);
     });
   }
 
@@ -1331,6 +1342,8 @@
     },
     closeDone: function () { S.last = null; S.tab = 'dash'; render(); },
     sess: function (b) { showSess(b.getAttribute('data-v')); },
+    redit: function (b) { editSess(b.getAttribute('data-v')); },
+    rdel: function (b) { delSess(b.getAttribute('data-v')); },
     dfl: function (b) { dashFilter(b.getAttribute('data-v') || 'mo'); },
     mon: function (b) { var n = addM(S.month, +b.getAttribute('data-d')); if (n > ym(new Date())) return; S.month = n; render(); },
     bexp: function () {

@@ -767,3 +767,8 @@ input:not(.input-compact), select:not(.input-compact) { text-align: left; }
 @keyframes bkAiPulse { 0%, 30%, 100% { transform: scale(1); } 12% { transform: scale(1.18); } }
 @media (prefers-reduced-motion: reduce) { .bk-ai-steps i { animation: none; } }
 .bk-ai .btn-primary { align-self: flex-start; }
+
+/* 홈 가계부 영역의 「최근에 적은 기록」(2026-11-16) — 가계부 목록과 같은 줄 모양 */
+.bk-recent { margin-top: 14px; }
+.bk-recent ul { list-style: none; margin: 0; padding: 0; }
+.bk-rh { margin: 0 0 2px; font-size: 13px; font-weight: 700; color: var(--u-ink, inherit); }

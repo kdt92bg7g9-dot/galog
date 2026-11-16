@@ -172,6 +172,7 @@
         kpi('운영비', won(t.F + t.V), '고정 ' + kfmt(t.F) + ' · 변동 ' + kfmt(t.V), '', false, 'expense') +
         '</div>' +
         '<div class="kpis"><div class="kpi hi" style="grid-column:1/-1;cursor:pointer" data-act="kgo" data-v="all" role="button" tabindex="0" aria-label="이 달 전체 내역 보기"><div class="l">영업이익(손실) (매출 − 원가 − 운영비)</div><div class="v num ' + (t.OP < 0 ? 'neg' : (t.OP > 0 ? 'pos' : '')) + '" style="font-size:24px">' + sgn(t.OP) + '</div><div class="s">영업이익률 ' + pct(t.OP, t.R) + '</div></div></div>';
+      if (canV('entry')) html += recentCard(rs[3] || []);
       html += fixedShareCard(t, pv) + rankCard(t) + surgeCard(t, pv);
       // 손익분기점
       var bepHtml;
@@ -325,6 +326,18 @@
   function fList() { var src = fSrc(); return (fActive() ? src.filter(function (e) { return O.entryMatch(e, cat(e.category_id), S.f); }) : src).slice().sort(function (a, b) { return a.entry_date < b.entry_date ? 1 : a.entry_date > b.entry_date ? -1 : String(b.created_at) > String(a.created_at) ? 1 : -1; }); }
   function memoHtml(m) {
     return O.kwTokens(m).map(function (x) { return x.w ? '<button type="button" class="kw w' + (S.f.word && S.f.word.toLowerCase() === x.t.toLowerCase() ? ' on' : '') + '" data-act="kw" data-v="' + esc(x.t) + '" aria-label="「' + esc(x.t) + '」 내역만 보기">' + esc(x.t) + '</button>' : esc(x.t); }).join('');
+  }
+  /* 최근에 적은 기록(2026-11-16 대표 지시 「등록·관리·수정이 쉬워야」): 대시보드에서 이 달 최근 5건을 보고 바로 고치거나 지웁니다.
+     고치기는 내역 화면의 「기록 수정」 창(edit), 지우기는 같은 확인 창을 거칩니다. 고칠 권한이 있는 사람에게만 단추가 보입니다. */
+  function recentCard(list) {
+    if (!list.length) return '';
+    S.rows = list;   /* 같은 달 내역 — 고치기 창이 찾을 수 있게 */
+    var L = list.slice().sort(function (a, b) { var x = String(a.updated_at || a.created_at || ''), y = String(b.updated_at || b.created_at || ''); return x < y ? 1 : x > y ? -1 : 0; }).slice(0, 5), ed = canE('entry');
+    return '<div class="card ds-recent" data-ds-new="2026-11-16"><h2 data-fold-label="최근 기록">최근에 적은 기록</h2><ul class="rcl">' + L.map(function (e) {
+      var c = cat(e.category_id);
+      return '<li><span class="rct"><b>' + (c ? esc(c.name) : '(삭제된 항목)') + ' · ' + won(e.amount) + '</b><small>' + KIND_KO[c ? c.kind : 'expense'] + ' · ' + e.entry_date.slice(5).replace('-', '/') + (e.memo ? ' · ' + esc(String(e.memo).slice(0, 30)) : '') + '</small></span>'
+        + (ed ? '<span class="rca"><button type="button" class="btn sm" data-act="edit" data-id="' + e.id + '">고치기</button><button type="button" class="btn sm rdel" data-act="rdel" data-id="' + e.id + '">지우기</button></span>' : '') + '</li>';
+    }).join('') + '</ul></div>';
   }
   function entRow(e) {
     var c = cat(e.category_id), nm = S.nm || {};
@@ -1366,6 +1379,10 @@
         guard(function () { return S.sb.from('biz_entries').insert(rows).then(function (r) { if (r.error) throw r.error; toast(rows.length + '건을 불러왔습니다'); viewEntry(); }); });
       });
     },
+    rdel: function (b) {
+      var e = allRows().filter(function (x) { return x.id === b.dataset.id; })[0]; if (!e || !canE('entry')) return;
+      confirmDelete('이 기록', esc(won(e.amount)) + ' · ' + e.entry_date).then(function (ok) { if (!ok) return; guard(function () { return S.sb.from('biz_entries').delete().eq('id', e.id).then(function (r) { if (r.error) throw r.error; toast('삭제했습니다'); viewDash(); }); }); });
+    },
     edit: function (b) {
       var e = allRows().filter(function (x) { return x.id === b.dataset.id; })[0]; if (!e) return; var c = cat(e.category_id);
       var opts = S.cats.filter(function (x) { return x.kind === (c && c.kind) && (!x.archived || x.id === e.category_id); }).map(function (x) { return '<option value="' + x.id + '"' + (x.id === e.category_id ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('');
@@ -1374,10 +1391,10 @@
       ).then(function (v) {
         if (!v) return;
         if (v._m === 'del') {
-          return confirmDelete('이 기록', esc(won(e.amount)) + ' · ' + e.entry_date).then(function (ok) { if (!ok) return; guard(function () { return S.sb.from('biz_entries').delete().eq('id', e.id).then(function (r) { if (r.error) throw r.error; toast('삭제했습니다'); viewEntry(); }); }); });
+          return confirmDelete('이 기록', esc(won(e.amount)) + ' · ' + e.entry_date).then(function (ok) { if (!ok) return; guard(function () { return S.sb.from('biz_entries').delete().eq('id', e.id).then(function (r) { if (r.error) throw r.error; toast('삭제했습니다'); (S.tab === 'dash' ? viewDash() : viewEntry()); }); }); });
         }
         var a = +String(v.amt).replace(/[^0-9]/g, '');
-        guard(function () { return S.sb.from('biz_entries').update({ category_id: v.cat, entry_date: v.date, amount: a, memo: (v.memo || '').trim() || null, updated_at: new Date().toISOString() }).eq('id', e.id).then(function (r) { if (r.error) throw r.error; toast('수정했습니다'); viewEntry(); }); });
+        guard(function () { return S.sb.from('biz_entries').update({ category_id: v.cat, entry_date: v.date, amount: a, memo: (v.memo || '').trim() || null, updated_at: new Date().toISOString() }).eq('id', e.id).then(function (r) { if (r.error) throw r.error; toast('수정했습니다'); (S.tab === 'dash' ? viewDash() : viewEntry()); }); });
       });
     },
     suggc: function () {

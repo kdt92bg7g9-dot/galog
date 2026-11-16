@@ -4276,5 +4276,8 @@
  "자주 적는 기록": "Frequent entries",
  "누르면 오늘 날짜로 바로 적힙니다.": "Tap to record it with today's date.",
  "방금 적은 기록을 되돌렸습니다.": "Undid the entry you just made.",
- "방금 적은 것 되돌리기": "Undo what I just recorded"
+ "방금 적은 것 되돌리기": "Undo what I just recorded",
+ "최근에 적은 기록": "Recent records",
+ "고치기": "Edit",
+ "지우기": "Delete"
 }
