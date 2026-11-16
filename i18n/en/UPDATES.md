@@ -1,3 +1,7 @@
+## v3.53.75 — Wording tidy-up (2026-11-17)
+
+- Tidied a few labels in pet records.
+
 ## v3.53.74 — Admin tidy-up (2026-11-17)
 
 - Tidied an internal admin screen. Nothing changes on your screens.
