@@ -319,4 +319,4 @@ if (missCount || left.length) {
 }
 
 /* ---------- 5) 영어판을 닫아 둔 동안: 만들고 점검까지 한 /en 을 배포 묶음에서 뺍니다(주소로 들어오면 404 가 /kr 로 보냄) ---------- */
-if (!EN_PUBLIC) { fs.rmSync(EN, { recursive: true, force: true }); console.log('[locales] 영어판은 닫혀 있어 배포 묶음에서 뺐습니다(번역·점검은 그대로).'); }
+if (!EN_PUBLIC && process.env.DS_KEEP_EN !== '1') {   /* DS_KEEP_EN=1: everwalk.app 만들기(영어 전용)가 영어 묶음을 가져다 씀 */ fs.rmSync(EN, { recursive: true, force: true }); console.log('[locales] 영어판은 닫혀 있어 배포 묶음에서 뺐습니다(번역·점검은 그대로).'); }
