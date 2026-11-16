@@ -1,7 +1,8 @@
 ## v3.53.79 — Everwalk 탈퇴 사유(관리 화면) (2026-11-17)
 - 대표 지시(「탈퇴 사유도 적을 수 있게 · admin console 에서 서비스 고도화 방향 설정에 쓰기」).
   - everwalk.app/delete.html: 사유 고르기(8가지)·한 줄 메모(선택). 저장은 이미 있는 ds_withdrawal_reason → ds_withdrawals(이름·이메일 없음) 그대로, 메모 앞에 「[Everwalk]」 표식. Everwalk 처리방침에 한 줄 더함.
-  - sql/1190-everwalk-admin-exits.sql (+rollback): 그 표식 기록만 모아 주는 읽기 전용 함수 everwalk_admin_exits(최고 관리자). **스테이징만 — 운영은 대표 「실행해」 뒤.**
+  - sql/1190-everwalk-admin-exits.sql (+rollback): 그 표식 기록만 모아 주는 읽기 전용 함수 everwalk_admin_exits(최고 관리자). 스테이징 뒤 대표 「실행해」(2026-11-17 03:15)로 운영에도 적용.
+  - (같은 날 더함) everwalk.app 첫 화면: 다른 앱이 주소 뒤에 붙이는 추적 꼬리표(예: 인스타그램 프로필 링크)가 있어도 두 갈래 화면이 나오게 고침 — 전에는 주소 뒤에 무엇이든 붙으면 건너뛰었음. 들판 첫 화면 아래에 「Back to Everwalk」 링크.
   - admin-everwalk.html: 「Everwalk 탈퇴 사유」 카드(사유별·쓴 기간별·남긴 말).
 
 ## v3.53.78 — 매핑 2단계: 가져온 돈·대표 급여(한 달 한 줄) · 개인 돈으로 낸 사업 경비 (2026-11-17)
