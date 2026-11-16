@@ -224,7 +224,7 @@
   function myPC() {
     modal('<h3>내 컴퓨터</h3><p class="ws-note">공방에서 즐길 수 있는 작은 놀이를 모아 두었습니다.</p><div class="ws-pc">'
       + '<button type="button" data-pc="star"><b>별 줍기</b><small>내 공방에 떨어지는 별을 주워 점수를 냅니다. 이웃이 와 있으면 함께 겨룹니다.</small></button>'
-      + '<a href="/pet/everwalk/"><b>Everwalk</b><small>들판을 걸으며 먼저 떠난 반려동물과 다시 만나는 공간입니다.</small></a></div><div class="row"><button type="button" class="btn" data-x="close">닫기</button></div>',
+      + '</div><div class="row"><button type="button" class="btn" data-x="close">닫기</button></div>',
       function (ov, close) { ov.addEventListener('click', function (e) { var b = e.target.closest('[data-pc]'); if (!b) return; close(); var g = $('wsp-game'); if (S.tab !== 'mine') go('mine'); setTimeout(function () { var g2 = $('wsp-game'); if (g2) g2.click(); }, 300); }); });
   }
   function tap(h) {

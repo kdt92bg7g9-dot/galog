@@ -1,3 +1,7 @@
+## v3.53.58 — Breed search fixed in Everwalk (2026-11-16)
+
+- Breed search in Everwalk now finds matches regardless of capital letters or spacing.
+
 ## v3.53.57 — Warmer replies from your pet in Everwalk (2026-11-16)
 
 - Your pet's replies in Everwalk now fit what you say more closely. Share your day or ask a question, and your pet answers like it's listening.

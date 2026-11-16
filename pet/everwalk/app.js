@@ -1250,9 +1250,9 @@ function switchPet(i) {
   const n = P.pet.name; toast(n + (jong(n) ? '과' : '와') + ' 함께 합니다'); myPet.hop(2.6); myPet.happy = 1.5;
 }
 function buildBreeds() {
-  const q = $('#bsearch').value.trim().replace(/\s+/g, ''), all = EW.LIST[P.pet.sp] || [];
-  const list = all.filter(b => !q || b.name.replace(/\s+/g, '').includes(q));
-  $('#bcount').textContent = all.length + '종';
+  const norm = x => String(x).toLowerCase().replace(/[\s\-'’.()]+/g, ''), q = norm($('#bsearch').value), all = EW.LIST[P.pet.sp] || [];   /* 대소문자·띄어쓰기·붙임표를 가리지 않고 찾음(영어판에서 maltese 로 찾아도 나오게) */
+  const list = all.filter(b => !q || norm(b.name).includes(q));
+  $('#bcount').textContent = all.length + '개 품종';
   chips($('#breeds'), list.map(b => [b.name, b.name]), v => P.pet.br === v, v => { const keep = { name: P.pet.name, acc: P.pet.acc, collar: P.pet.collar, seed: P.pet.seed, size: P.pet.size, neck: P.pet.neck, cloth: P.pet.cloth, clothC: P.pet.clothC, card: P.pet.card, photo: P.pet.photo, hasPhoto: P.pet.hasPhoto }; P.pet = Object.assign(EW.resolve(P.pet.sp, v), keep); P.pets[P.cur] = P.pet; buildLookUI(); buildCoatUI(); changed(); });
 }
 function buildLookUI() {

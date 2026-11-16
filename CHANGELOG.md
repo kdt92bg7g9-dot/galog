@@ -1,3 +1,8 @@
+## v3.53.58 — Everwalk 품종 찾기 고침 · DATASMITH 안의 Everwalk 길 정리 (2026-11-16)
+- 대표 지적(영어판에서 maltese 로 찾으면 안 나옴): buildBreeds 가 대소문자를 가려 찾았음 → 대소문자·띄어쓰기·붙임표를 가리지 않게. 품종 수 표시 「223Species」 → 「223 breeds」(원문 「개 품종」).
+- 대표 지시(Everwalk 는 별개 — DATASMITH 안의 길 빼기): 프로필 관리(admin-pets)의 「Pet Everwalk」 거름 단추, 공방 「내 컴퓨터」 안의 Everwalk 줄 삭제(별 줍기는 그대로).
+- 서버 준비: sql/1188-everwalk-care-access.sql — everwalk.app 돌봄 기록용 권한(everwalk_care_join: 스위치 care_open 이 켜져 있고 Everwalk 약관 동의 계정이면 Pet 권한을 30일씩 이어 줌, 줄이거나 지우지 않음) + 관리 설정에 care_open. 스테이징 적용·확인. 운영은 돌봄 기록 화면이 준비된 뒤 대표 「실행해」.
+
 ## v3.53.57 — Everwalk 아이의 답 다듬기 · 관리자 콘솔에 everwalk.app 갈래 (2026-11-16)
 - 대표 지적(정해진 말이 아니면 엉뚱한 답): data.js TALK 에 갈래 8개 추가(나는 괜찮아·피곤한 하루·들려?·어디야·날씨·웃음·오늘 있었던 일, miss me), 어느 갈래에도 안 맞으면 물음은 FALLBACK_Q, 긴 이야기는 FALLBACK_LONG, 그 밖에는 FALLBACK(「그래서 그래서?」 삭제) — 엉뚱한 답 대신 들어 주는 말. 영어 번역 23줄 함께. 여전히 미리 써 둔 말에서 고름(AI 아님 — 약관·처리방침의 「미리 써 둔 말」과 같음).
 - 관리자 콘솔: 「Everwalk 관리」를 회원 묶음에서 빼 맨 아래 「everwalk.app」 묶음의 「everwalk.app 관리」로. admin-everwalk.html 제목·설명도 같이.
