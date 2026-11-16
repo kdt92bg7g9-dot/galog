@@ -104,5 +104,69 @@
    "['Time',m2+'분']",
    "['Time',m2+' min']"
   ]
+ ],
+ "business/app.js": [
+  [
+   "function won(n) {",
+   "function won(n) { return (n < 0 ? '-$' : '$') + Math.abs(Math.round(n || 0)).toLocaleString('en-US');"
+  ],
+  [
+   "function sgn(n) {",
+   "function sgn(n) { return (n < 0 ? '-$' : '$') + Math.abs(Math.round(n || 0)).toLocaleString('en-US');"
+  ],
+  [
+   "function kfmt(n) {",
+   "function kfmt(n) { var A = Math.abs(n), S = n < 0 ? '-$' : '$'; if (A >= 1e6) return S + (A / 1e6).toFixed(1).replace(/\\.0$/, '') + 'M'; if (A >= 1e3) return S + (A / 1e3).toFixed(1).replace(/\\.0$/, '') + 'K'; return S + Math.round(A).toLocaleString('en-US');"
+  ],
+  [
+   "[[10000, '+$10'], [50000, '+$50'], [100000, '+$100'], [500000, '+$500'], [1000000, '+$1,000']]",
+   "[[10, '+$10'], [50, '+$50'], [100, '+$100'], [500, '+$500'], [1000, '+$1,000']]"
+  ],
+  [
+   "'「'",
+   "'“'"
+  ],
+  [
+   "'」'",
+   "'”'"
+  ],
+  [
+   "  function lsSetSafe() {}",
+   "  HUB = HUB.filter(function (x) { return x.k !== 'tax'; });\n  function lsSetSafe() {}"
+  ],
+  [
+   "function mLabel(s) {",
+   "function mLabel(s) { var q = s.split('-'); return ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][(+q[1]) - 1] + ' ' + q[0];"
+  ],
+  [
+   "(+d.m.split('-')[1]) + '",
+   "['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][(+d.m.split('-')[1]) - 1] + '"
+  ],
+  [
+   "(+S.month.slice(5)) + '",
+   "['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][(+S.month.slice(5)) - 1] + '"
+  ],
+  [
+   "(+x.slice(5)) + '",
+   "['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][(+x.slice(5)) - 1] + '"
+  ],
+  [
+   "  var WD = [",
+   "  var WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], WD_KO = ["
+  ]
+ ],
+ "business/insight.js": [
+  [
+   "var WD = '0123456'",
+   "var WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']"
+  ],
+  [
+   ".toLocaleString('ko-KR') + ' or more)'",
+   ".toLocaleString('en-US') + ' or more)'"
+  ],
+  [
+   "'Higher sales than usual (' + Math.round(hi)",
+   "'Higher sales than usual ($' + Math.round(hi)"
+  ]
  ]
 }
