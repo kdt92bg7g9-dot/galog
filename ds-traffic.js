@@ -13,7 +13,7 @@
     var h = location.hostname;
     if (!/(^|\.)datasmith\.co\.kr$/i.test(h)) return;               /* 운영 주소만 — 개발·시험 주소는 세지 않습니다 */
     if (/^\/admin-/.test(location.pathname.replace(/^\/(?:kr|en)(?=\/|$)/, ''))) return;
-    if (navigator.doNotTrack === '1' || window.doNotTrack === '1') return;
+    if (navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.globalPrivacyControl === true) return;   // 「추적 안 함」·GPC(미국 주 개인정보법이 존중을 요구하는 신호)면 세지 않음
     var ua = navigator.userAgent || '';
     if (/bot|crawl|spider|slurp|headless|lighthouse|preview|facebookexternalhit/i.test(ua)) return;
     var URL_ = 'https://rnyfvhttbqkuaixotloc.supabase.co/rest/v1/rpc/ds_traffic_hit', KEY = 'sb_publishable_ORQT2nyVAI9mWN151sAc8A_leBcX5f-';

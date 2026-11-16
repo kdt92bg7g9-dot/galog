@@ -20,5 +20,11 @@
    "<p class=\"cap\" style=\"text-align:center\">Screens in the video are examples to help explain the service. They are not real user data.</p>",
    ""
   ]
+ ],
+ "install-prompt.js": [
+  [
+   "'「' + NAME + '",
+   "'Add ' + NAME + '"
+  ]
  ]
 }

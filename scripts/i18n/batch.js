@@ -31,7 +31,7 @@ if (cmd === 'out') {
   const want = args.length ? all.filter(f => args.some(a => f === a || f.startsWith(a.replace(/\/?$/, '/')) || (a.endsWith('*') && f.startsWith(a.slice(0, -1))))) : all;
   for (const rel of want) {
     if (files.CODE_ONLY.has(rel)) continue;
-    const src = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+    const src = files.enMain(rel, fs.readFileSync(path.join(ROOT, rel), 'utf8'));
     for (const s of segmentsFor(rel, src)) {
       if (s.kind === 'comment' || s.kind === 'js-re' || s.kind === 'js-key' || s.cmp || have(rel, s.raw)) continue;
       const k = files.groupOf(rel) + '\u0000' + s.raw;

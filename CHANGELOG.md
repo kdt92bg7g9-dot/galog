@@ -1,3 +1,11 @@
+## v3.53.12 — 영어판: 영어 약관·처리방침·커뮤니티 정책, 글꼴 직접 제공, 설치 안내 영어 (2026-11-16)
+- 영어판 전용 약관·처리방침 본문(i18n/en/main/policies/*.html, build-locales 가 /en 의 <main> 을 바꿔 끼움 — files.enMain). 한국어판 우선·모호하면 이용자에게 유리, 16세·유럽 보류·광고 메일 없음·AI 학습 안 함·미국 주 개인정보 권리·건강 정보 고지. 커뮤니티 정책은 번역(영어판 16세). 변호사 검토 권장.
+- 글꼴: Pretendard 를 /fonts/pretendard 에서 직접 제공(두 언어, jsDelivr 글꼴 요청 없앰). 영어판은 구글 글꼴 5종 묶음을 /fonts/en(라틴 글자만, OFL)으로 바꾸고 preconnect 제거 → 영어판에서 구글 글꼴 서버로 IP 가 가지 않음. 한국어판의 구글 글꼴은 그대로.
+- ds-traffic.js: GPC(Global Privacy Control) 신호도 「추적 안 함」처럼 세지 않음.
+- 설치·즐겨찾기 안내(install-prompt.js)·화면 설정(datasmith-theme.js)·뒤로/새로고침(datasmith-back.js) 번역, 영어 설치 안내 움직이는 그림 guide-ios-en.gif·guide-android-en.gif 새로 그림.
+- 영어 문구 점검: 「always open」「best plan」 고침, 민감 정보 안내 문구 영어판 보강. 약관 페이지 언어 단추(EN) 글자 대비 고침.
+- docs/LEGAL-GLOBAL.md 2·3·5·7·9·10·11·15~21 처리 기록.
+
 ## v3.53.11 — 영어판: 태어난 해로 나이 확인 (2026-11-16)
 - docs/LEGAL-GLOBAL.md 13: 「16세 이상입니다」 체크 대신 태어난 해 선택(필수, 미국 FTC 권고의 중립 질문). 16세 미만으로 보이면 가입 단추·구글 가입을 막고, 그 기기에서 30일 동안 다시 고쳐 골라도 막힘(localStorage ds-age-block). 조건이 맞으면 기존 cs-age 체크를 자동으로 켜서 기존 가입 흐름 그대로. 생년은 저장하지 않음. datasmith-lang.js(영어판에서만). 브라우저 시험 통과.
 

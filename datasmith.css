@@ -2,7 +2,7 @@
    DATASMITH Design System v2 (v1.6.0) — 미니멀 · 정제된 프리미엄 SaaS
    하나의 폰트(Pretendard) · 하나의 컬러 토큰 체계 · 공통 상단바 규격
    ============================================================ */
-@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');
+@import url('/fonts/pretendard/pretendardvariable-dynamic-subset.min.css');
 :root{
   /* Color tokens — Background / Surface / Text / Muted / Border / Primary / Status */
   --bg:#0A0A0B; --coal:#121214; --white:#F4F3EF; --mid:#8E8D8A;

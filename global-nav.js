@@ -279,7 +279,7 @@ function __dsMountSvc() {
     var css = document.createElement('style');
     css.id = 'ds-tokens';
     css.textContent = [
-      "@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');",
+      "@import url('/fonts/pretendard/pretendardvariable-dynamic-subset.min.css');",
       "html{--ds-nav-font:" + FONT + ";--ds-gnav-h:0px}",
       "html,body,button,input,select,textarea{font-family:" + FONT + " !important}"
     ].join('\n');

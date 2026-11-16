@@ -26,7 +26,7 @@ const missByFile = {};
 
 for (const rel of files.listSiteFiles(ROOT)) {
   if (files.CODE_ONLY.has(rel)) continue;
-  const src = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+  const src = files.enMain(rel, fs.readFileSync(path.join(ROOT, rel), 'utf8'));
   let segs;
   try { segs = segmentsFor(rel, src); } catch (e) { errors.push(rel + ': ' + e.message); continue; }
   const g = files.groupOf(rel);

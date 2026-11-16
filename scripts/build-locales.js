@@ -27,7 +27,7 @@ const NOTE = '<div id="ds-tr-note" role="status" style="position:fixed;left:50%;
   + '<script>(function(){try{if(localStorage.getItem("ds-tr-note"))return;var n=document.getElementById("ds-tr-note");n.style.display="flex";n.querySelector("button").onclick=function(){n.remove();try{localStorage.setItem("ds-tr-note","1")}catch(e){}}}catch(e){}})();</script>';
 
 // 맨 위에 그대로 두는 것(언어와 무관)
-const ROOT_KEEP = new Set(['CNAME', '.nojekyll', '.well-known', 'sw.js', 'lifeties', 'admin-lifeties.html', 'datasmith-envbanner.js', 'favicon.ico', 'favicon.svg', 'favicon-light.svg',
+const ROOT_KEEP = new Set(['CNAME', '.nojekyll', '.well-known', 'sw.js', 'lifeties', 'admin-lifeties.html', 'datasmith-envbanner.js', 'favicon.ico', 'favicon.svg', 'favicon-light.svg', 'fonts',
   'favicon-32.png', 'favicon-48.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable.png']);
 // 맨 위에도 남기고 /kr·/en 에도 복사하는 것(옛 경로로 직접 불러오는 아이콘 등)
 const ROOT_ALSO = new Set(['favicon.ico', 'favicon.svg', 'favicon-light.svg', 'favicon-32.png', 'favicon-48.png',
@@ -146,8 +146,8 @@ for (const f of walk(EN)) {
   const ext = path.extname(f).toLowerCase();
   if (!/\.(html|js|mjs|css|json|webmanifest)$/.test(ext)) continue;
   const rel = path.relative(EN, f).split(path.sep).join('/');
-  let src = fs.readFileSync(f, 'utf8');
-  if (!hasKo(src)) continue;
+  let src = files.enMain(rel, fs.readFileSync(f, 'utf8'));
+  if (!hasKo(src)) { fs.writeFileSync(f, src); continue; }
   let segs;
   try { segs = segmentsFor(rel, src); }
   catch (e) { (missing[rel] = missing[rel] || []).push('(읽기 실패) ' + e.message); continue; }
@@ -188,6 +188,26 @@ for (const f of walk(EN)) {
 }
 const nKr = rewritePaths(KR, 'kr');
 const nEn = rewritePaths(EN, 'en');
+// 영어판: 구글 글꼴 대신 사이트가 직접 주는 글꼴(/fonts/en, 라틴 글자만) — 이용자 IP 가 글꼴 서버로 넘어가지 않게
+const GFONT = [
+  ['Hahmlet:wght@500;600;700;800&family=IBM+Plex+Sans+KR', 'hahmlet-plex'],
+  ['Space+Grotesk:', 'space'],
+  ['Noto+Sans+KR:', 'noto-sans'],
+  ['IBM+Plex+Mono:', 'plex-serif'],
+  ['Bebas+Neue&', 'snap'],
+];
+let nFont = 0;
+for (const f of walk(EN)) {
+  if (!/\.(html?|js|css)$/.test(f)) continue;
+  let s = fs.readFileSync(f, 'utf8'); const b = s;
+  s = s.replace(/<link\b[^>]*href=["']https:\/\/fonts\.(?:googleapis|gstatic)\.com\/?["'][^>]*>\s*/gi, '');
+  s = s.replace(/https:\/\/fonts\.googleapis\.com\/css2\?family=([^"'\s)>]+)/g, (m, q) => {
+    const hit = GFONT.find(([k]) => q.replace(/&amp;/g, '&').startsWith(k));
+    if (!hit) { (missing[path.relative(EN, f)] = missing[path.relative(EN, f)] || []).push('(구글 글꼴 짝 없음) ' + q); return m; }
+    nFont++; return '/fonts/en/' + hit[1] + '.css';
+  });
+  if (s !== b) fs.writeFileSync(f, s);
+}
 // Lifeties(별개 프로젝트)는 맨 위 그대로 두되, 함께 쓰는 공통 파일은 한국어판(/kr)을 불러오게
 {
   const lt = [];
@@ -242,7 +262,7 @@ for (const f of walk(EN)) {
   if (hasKo(s)) left.push(path.relative(EN, f));
 }
 const missCount = Object.values(missing).reduce((a, b) => a + b.length, 0);
-console.log(`[locales] 주소 고침 /kr ${nKr}곳·/en ${nEn}곳 · /en 번역 ${applied}곳 적용 · 번역 없음 ${missCount}곳 · 한글 남은 파일 ${left.length}개`);
+console.log(`[locales] 주소 고침 /kr ${nKr}곳·/en ${nEn}곳 · /en 글꼴 ${nFont}곳 · /en 번역 ${applied}곳 적용 · 번역 없음 ${missCount}곳 · 한글 남은 파일 ${left.length}개`);
 if (missCount || left.length) {
   const lines = [];
   for (const [rel, arr] of Object.entries(missing)) {
