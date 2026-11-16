@@ -58,6 +58,13 @@ function jsSegments(src, base) {
     if ((node.type === 'Property' || node.type === 'MethodDefinition') && !node.computed && node.key && node.key.type === 'Identifier' && hasKo(node.key.name) && !node.shorthand)
       out.push({ kind: 'js-key', start: base + node.key.start, end: base + node.key.end, raw: node.key.name });
   });
+  // 비교에 쓰이는 문자열(=== '값', case '값':, .indexOf('값') 등)은 저장된 값과 맞춰 보는 코드일 수 있어 따로 표시
+  const CMP = new Set();
+  walk.full(ast, node => {
+    if (node.type === 'BinaryExpression' && /^[!=]==?$/.test(node.operator)) { CMP.add(node.left); CMP.add(node.right); }
+    else if (node.type === 'SwitchCase' && node.test) CMP.add(node.test);
+    else if (node.type === 'CallExpression' && node.callee.type === 'MemberExpression' && !node.callee.computed && /^(indexOf|includes|startsWith|endsWith|has|lastIndexOf)$/.test(node.callee.property.name || '')) node.arguments.forEach(a => CMP.add(a));
+  });
   walk.full(ast, node => {
     if (node.type !== 'Literal' || inside(node)) return;
     if (node.regex) {
@@ -66,7 +73,7 @@ function jsSegments(src, base) {
         out.push({ kind: 'js-re', start: base + s, end: base + e, raw: node.regex.pattern });
       }
     } else if (typeof node.value === 'string' && hasKo(node.raw)) {
-      out.push({ kind: 'js-str', start: base + node.start + 1, end: base + node.end - 1, raw: src.slice(node.start + 1, node.end - 1), quote: src[node.start] });
+      out.push({ cmp: CMP.has(node), kind: 'js-str', start: base + node.start + 1, end: base + node.end - 1, raw: src.slice(node.start + 1, node.end - 1), quote: src[node.start] });
     }
   });
   return out;

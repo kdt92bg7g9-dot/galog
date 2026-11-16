@@ -1,3 +1,7 @@
+## v3.53.5 — 영어판: 빠른 등록·플랜·체험 종료·서비스 안내 (2026-11-16)
+- 번역: datasmith-fab.js·datasmith-trial-end.js·membership-ui.js·service-catalog.js·service-gate.js·service-intro.js(279). 설문 희망 금액 보기를 달러 기준으로.
+- 안전장치: 비교 자리(=== '값', case, indexOf 등)의 한국어는 자동으로 그대로(\u) — 저장된 기록과 맞춰 보는 코드가 영어판에서 깨지지 않게. 화면 글과 비교하는 곳은 번역표 '@cmp' 에 영어를 적음(탈퇴 확인 문구). 한글 이름 객체 키도 \u 로.
+
 ## v3.53.4 — 영어판: 내 계정·캘린더 (2026-11-16)
 - 번역: account.html(324), datasmith-calendar.js(182). 캘린더는 요일·달 이름을 영어판에서 영어식으로(EN 분기 — 한국어 「월」이 요일·달 두 뜻이라 번역표만으로는 안 됨), 한국어 날짜 조각은 「=」.
 

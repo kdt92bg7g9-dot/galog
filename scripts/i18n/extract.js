@@ -33,7 +33,7 @@ for (const rel of files.listSiteFiles(ROOT)) {
   const d = dicts[g] || (dicts[g] = {});
   const seen = seenByGroup[g] || (seenByGroup[g] = new Set());
   for (const s of segs) {
-    if (s.kind === 'comment' || s.kind === 'js-re' || s.kind === 'js-key') continue;
+    if (s.kind === 'comment' || s.kind === 'js-re' || s.kind === 'js-key' || s.cmp) continue;
     total++;
     seen.add(s.raw);
     const ov = d['@' + rel];
