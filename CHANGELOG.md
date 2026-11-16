@@ -1,3 +1,7 @@
+## v3.53.44 — Everwalk 인스타그램 바로 가기 주소 변경(everwalk.app 계정) (2026-11-16)
+
+- 대표 알림: 인스타그램 계정 주소가 instagram.com/everwalk.app 으로 바뀜. 들판 위쪽 아이콘·첫 화면 글자 링크 두 곳과 영어 번역표(i18n/en/pet.json)의 같은 주소를 함께 바꿈. 읽어 주는 이름은 「Everwalk 인스타그램 열기」. everwalk.app 사이트도 다시 만들어 올림.
+
 ## v3.53.43 — 계획서 영어판 열기 (2026-11-16)
 - 대표 지시(「계획서를 영어판에도」 + 「한국어·영어는 늘 같이」): 한국어판 전용 장치를 모두 걷어 냄 — build-locales KR_ONLY, i18n/files KR_ONLY_TOP·SKIP_TOP, global-nav koOnly·알림 거르기, datasmith-os KO_ONLY, membership-ui KO, ws-titles·ws-catalog 영어판 거르기, datasmith-qa 의 /en 거르기 5곳, welcome·login·brand 의 data-ko-only.
 - project/index.html·app.js·insight.js 영어 번역 275곳(i18n/en/project.json). 금액은 $(en-US), 날짜는 11/30, 요일 이름은 _replace 로. 영어 한 줄 기록: 「open project/planner/to-do list」 → 계획서 열기(datasmith-qa-en.js).

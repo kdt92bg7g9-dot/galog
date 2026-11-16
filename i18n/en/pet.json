@@ -958,7 +958,7 @@
  "무지개 다리 너머,<br>다시 함께 걷는 길": "Beyond the rainbow bridge,<br>a path to walk together again",
  "먼저 떠난 아이들이 뛰어노는 푸른 들판이 있습니다.<br>오늘은 우리 아이와 같이 걸어 보시길 바랍니다.": "There's a green meadow where pets who went ahead run and play.<br>Today, take a walk with your pet.",
  "우리 아이 만나러 가기": "Go see my pet",
- "<a href=\"/\">DATASMITH 홈</a> · <a href=\"https://www.instagram.com/datasmith.co.kr\" target=\"_blank\" rel=\"noopener\">인스타그램</a> · <a href=\"#\" id=\"a2Intro\">홈 화면에 추가</a>": "",
+ "<a href=\"/\">DATASMITH 홈</a> · <a href=\"https://www.instagram.com/everwalk.app\" target=\"_blank\" rel=\"noopener\">인스타그램</a> · <a href=\"#\" id=\"a2Intro\">홈 화면에 추가</a>": "",
  "프로필 만들기": "Create profile",
  "종류": "",
  "모습": "",
@@ -1028,6 +1028,7 @@
  "프로필 고치기": "Edit profile",
  "DATASMITH 홈으로 가기": "",
  "DATASMITH 인스타그램 열기": "Open DATASMITH Instagram",
+ "Everwalk 인스타그램 열기": "Open Everwalk Instagram",
  "왼쪽 원을 밀면 함께 걷습니다": "Push the left circle to walk together",
  "공 던지기": "Throw ball",
  "말 걸기": "Talk",
@@ -6341,7 +6342,7 @@
   "초": "s"
  },
  "@pet/everwalk/index.html": {
-  "<a href=\"/\">DATASMITH 홈</a> · <a href=\"https://www.instagram.com/datasmith.co.kr\" target=\"_blank\" rel=\"noopener\">인스타그램</a> · <a href=\"#\" id=\"a2Intro\">홈 화면에 추가</a>": "<a href=\"/\">DATASMITH Home</a> · <a href=\"https://www.instagram.com/datasmith.co.kr\" target=\"_blank\" rel=\"noopener\">Instagram</a> · <a href=\"#\" id=\"a2Intro\">Add to Home Screen</a>",
+  "<a href=\"/\">DATASMITH 홈</a> · <a href=\"https://www.instagram.com/everwalk.app\" target=\"_blank\" rel=\"noopener\">인스타그램</a> · <a href=\"#\" id=\"a2Intro\">홈 화면에 추가</a>": "<a href=\"/\">DATASMITH Home</a> · <a href=\"https://www.instagram.com/everwalk.app\" target=\"_blank\" rel=\"noopener\">Instagram</a> · <a href=\"#\" id=\"a2Intro\">Add to Home Screen</a>",
   "모습": "Look",
   "프로필": "Profile",
   "이야기": "Story",

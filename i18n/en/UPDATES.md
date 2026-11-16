@@ -1,3 +1,7 @@
+## v3.53.44 — Everwalk's Instagram link now opens the new account (2026-11-16)
+
+- The Instagram buttons in the meadow and on the first screen now open the Everwalk account.
+
 ## v3.53.43 — Plans, now in English (2026-11-16)
 
 - Plans is now available in the English version. Keep the to-dos, budget and notes for long-running plans like trips, moves and weddings in one place.
