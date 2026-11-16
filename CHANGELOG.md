@@ -1,3 +1,12 @@
+## v3.53.37 — Everwalk 를 everwalk.app 에서 바로 열기 (2026-11-16)
+
+- 대표 지시: everwalk.app 주소를 넘겨 주기가 아니라 그 주소에서 바로 열리게.
+- 새 저장소 `kdt92bg7g9-dot/everwalk`(GitHub Pages, 도메인 everwalk.app, 가비아 DNS A 4개 + www CNAME). 원본은 이 저장소 pet/everwalk 하나 — 그 저장소의 `tools/build.py` 가 한국어·영어판을 만들고 주소를 고쳐 넣음(/kr/pet/everwalk/ → / , /en/pet/everwalk/ → /en/ , 내 계정·약관·글꼴은 datasmith.co.kr 로).
+- everwalk.app 전용 로그인 화면(이메일·비밀번호, 구글). 가입·비밀번호 찾기는 DATASMITH 로 보냄. 방금 만들어졌고 약관 동의 기록이 없는 계정은 들이지 않고 DATASMITH 에서 가입을 마치게 안내.
+- 주소가 달라 브라우저 저장 공간이 따로임: datasmith.co.kr 에서 기기에만 두던 아이·별조각은 everwalk.app 에 보이지 않고, 로그인도 따로. 계정에 저장한 것은 로그인하면 그대로.
+- 아직 안 한 것: datasmith.co.kr/pet/everwalk/ 를 everwalk.app 으로 넘기기(대표 확인 뒤), 기기에 남은 아이 정보 옮겨 주기, 구글 로그인용 Supabase 허용 주소(대표 설정).
+- CLAUDE.md 에 「Everwalk 를 고치면 everwalk 저장소도 다시 만들어 올리기」 규칙 추가. 이 저장소의 화면 파일은 바꾸지 않음.
+
 ## v3.53.36 — 영어판: 업데이트 소식·약관 이전 판 (2026-11-16)
 - 영어판 업데이트 소식은 영어로 쓴 i18n/en/UPDATES.md 를 씀(빌드에서 /en/UPDATES.md 로 복사). ship 도구에 영어 소식 한 줄 인자 추가.
 - 영어판 약관·처리방침 이전 판(archive)은 한국어 원문으로 안내하는 영어 한 장으로 바꿈(원문은 /kr 에 그대로 보관).

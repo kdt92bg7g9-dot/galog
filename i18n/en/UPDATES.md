@@ -1,3 +1,7 @@
+## v3.53.37 — Everwalk now opens at everwalk.app (2026-11-16)
+
+- Type everwalk.app in your browser and Everwalk opens right away. Sign in to bring back your saved companion.
+
 ## v3.53.36 — English updates page (2026-11-16)
 
 - The updates page and links to previous policy editions are now in English.
